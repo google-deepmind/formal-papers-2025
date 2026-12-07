@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mohammad Partohaghighi, Roummel Marcia,
    YangQuan Chen, "Effective Dimension Aware Fractional-Order Stochastic Gradient Descent for
-   Convex Optimization Problems", arXiv:2503.13764 (v1), https://arxiv.org/abs/2503.13764.
+   Convex Optimization Problems", arXiv:2503.13764 (v2), https://arxiv.org/abs/2503.13764.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,47 +17,48 @@ public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Gamma.BohrMollerup
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
 /-!
 # Caputo Fractional Derivative, 2SED Exponent Adaptation, and 2SEDFOSGD Iteration
 
-Formalization of Section 2.1–2.3 (`sec:frac_sgd_highlvl`) and Assumption 5
-(`sec:convergence_convex`) of `arXiv:2503.13764v1`:
+Formalization of Section 3.1–3.3 (`root.tex:255–303`) and Section 4.1, Assumption 5
+(`root.tex:336–339`) of `arXiv:2503.13764v2`:
 
-- **Definition 5 (`def:Caputo`)**: Caputo fractional derivative $D_t^\alpha f(t)$ for
+- **Definition 5 (`root.tex:260–267`)**: Caputo fractional derivative $D_t^\alpha f(t)$ for
   $n - 1 < \alpha < n$, together with vanishing on constant functions ($D_t^\alpha c = 0$).
-- **2SED Adaptive Fractional Order (`sec:modified_frac_sgd_2sed`)**: Layerwise exponent
+- **2SED Adaptive Fractional Order (Section 3.2, `root.tex:274–278`)**: Layerwise exponent
   $\alpha_t^{(j)} = \alpha_0 - \beta (d_\zeta^{(j)}(\varepsilon)|_t / d_{\max})$ and range
   preservation $\alpha_t^{(j)} \in [\alpha_0 - \beta, \alpha_0] \subseteq (0, 1]$.
-- **Gamma and Fractional Offset Power Bounds (Assumption 5)**: Positive two-sided bounds on
-  $\Gamma(2 - \alpha_t^{(j)})$ for $\alpha_t^{(j)} \in (0, 1]$ and on
-  $(\|\theta^j_t - \theta^j_{t-1}\| + \delta)^{1 - \alpha_t^{(j)}}$, yielding the effective
+- **Gamma and Fractional Offset Power Bounds (Section 4.1, Assumption 5, `root.tex:336–339`)**:
+  Positive two-sided bounds on $\Gamma(2 - \alpha_t^{(j)})$ for $\alpha_t^{(j)} \in (0, 1]$ and
+  on $(\|\theta^j_t - \theta^j_{t-1}\| + \delta)^{1 - \alpha_t^{(j)}}$, yielding the effective
   layerwise step-size bracket $\eta_t^j \in [\mu_t c_\Delta / C_\Gamma, \mu_t C_\Delta / c_\Gamma]$.
-- **Layer-Decomposed Parameter Space & 2SEDFOSGD Iteration (`alg:2sed_frac_sgd`)**: Canonical
-  Hilbert-space carrier `LayerParamSpace d := WithLp 2 (∀ j : Fin L, EuclideanSpace ℝ (Fin (d j)))`
+- **Layer-Decomposed Parameter Space & 2SEDFOSGD Iteration (Algorithm 1, `root.tex:280–303`)**:
+  Canonical Hilbert-space carrier
+  `LayerParamSpace d := WithLp 2 (∀ j : Fin L, EuclideanSpace ℝ (Fin (d j)))`
   and the recursive parameter update rule.
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.13764».caputoDeriv`: Definition 5 (`def:Caputo`).
-- `Papers.«arxiv-2503.13764».caputoDeriv_const`: vanishing of the Caputo derivative on constants.
-- `Papers.«arxiv-2503.13764».adaptiveFractionalOrder`: 2SED-modulated fractional exponent.
-- `Papers.«arxiv-2503.13764».baseStepSize`: schedule $\mu_t = \mu_0 / \sqrt{t}$.
-- `Papers.«arxiv-2503.13764».effectiveLayerStepSize`: layerwise effective step size $\eta_t^j$.
-- `Papers.«arxiv-2503.13764».gamma_two_sub_alpha_bounds`,
-  `Papers.«arxiv-2503.13764».fractional_offset_power_bounds`: repaired Assumption 5 bounds.
-- `Papers.«arxiv-2503.13764».LayerParamSpace`,
-  `Papers.«arxiv-2503.13764».IsTwoSedFosgdTrajectory`: Algorithm 1 (`alg:2sed_frac_sgd`).
+- `Papers.arxiv_2503_13764.caputoDeriv`: Definition 5 (`root.tex:260–267`).
+- `Papers.arxiv_2503_13764.caputoDeriv_const`: vanishing of the Caputo derivative on constants.
+- `Papers.arxiv_2503_13764.adaptiveFractionalOrder`: 2SED-modulated fractional exponent.
+- `Papers.arxiv_2503_13764.baseStepSize`: schedule $\mu_t = \mu_0 / \sqrt{t}$.
+- `Papers.arxiv_2503_13764.effectiveLayerStepSize`: layerwise effective step size $\eta_t^j$.
+- `Papers.arxiv_2503_13764.gamma_two_sub_alpha_bounds`,
+  `Papers.arxiv_2503_13764.fractional_offset_power_bounds`: repaired Assumption 5 bounds.
+- `Papers.arxiv_2503_13764.LayerParamSpace`,
+  `Papers.arxiv_2503_13764.IsTwoSedFosgdTrajectory`: Algorithm 1 (`root.tex:280–303`).
 
 ## Source correspondence
 
-- `root.tex`, Section `\label{sec:frac_sgd_highlvl}`
-  (`lines 255–303`) and Assumption 5 (`lines 336–339`).
+- `root.tex`, Section 3.1–3.3 (`lines 255–303`) and Section 4.1, Assumption 5 (`lines 336–339`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped Topology RealInnerProductSpace
@@ -66,9 +67,9 @@ namespace Papers.arxiv_2503_13764
 
 /-! ### Caputo fractional derivative (Definition 5) -/
 
-/-- **Definition 5 (`def:Caputo`)**: Caputo fractional derivative of order `α` (`n - 1 < α < n`)
-for a real function `f : ℝ → ℝ` at `t : ℝ`. -/
-noncomputable def caputoDeriv (α : ℝ) (n : ℕ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
+/-- **Definition 5 (`root.tex:260–267`)**: Caputo fractional derivative of order `α`
+(`n - 1 < α < n`) for a real function `f : ℝ → ℝ` at `t : ℝ`. -/
+@[expose] noncomputable def caputoDeriv (α : ℝ) (n : ℕ) (f : ℝ → ℝ) (t : ℝ) : ℝ :=
   (Real.Gamma ((n : ℝ) - α))⁻¹ *
     ∫ τ in (0 : ℝ)..t, iteratedDeriv n f τ / (t - τ) ^ (α - (n : ℝ) + 1)
 
@@ -95,11 +96,41 @@ theorem caputoDeriv_const (α : ℝ) {n : ℕ} (hn : 1 ≤ n) (c t : ℝ) :
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : n ≠ 0)
   simp [caputoDeriv, iteratedDeriv_succ_const]
 
+/-- Non-collapse evaluation of `caputoDeriv`: for `f x = x`, `n = 1`, `α = 1 / 2`, and `t = 1`,
+$D_t^{1/2} x \big|_{t=1} = 2 / \Gamma(1/2)$. -/
+theorem caputoDeriv_id_half_eq :
+    caputoDeriv (1 / 2) 1 (fun x : ℝ ↦ x) 1 = 2 / Real.Gamma (1 / 2) := by
+  rw [caputoDeriv_def]
+  have hGamma : ((1 : ℕ) : ℝ) - 1 / 2 = 1 / 2 := by norm_num
+  have hexp : (1 / 2 : ℝ) - (1 : ℕ) + 1 = 1 / 2 := by norm_num
+  have hderiv : ∀ τ : ℝ, iteratedDeriv 1 (fun x : ℝ ↦ x) τ = 1 := by
+    intro τ; simp
+  simp_rw [hGamma, hexp, hderiv, one_div]
+  have heq : ∀ᵐ τ : ℝ ∂volume, τ ∈ Set.uIoc (0 : ℝ) 1 →
+      ((1 - τ) ^ (2⁻¹ : ℝ))⁻¹ = (1 - τ) ^ (-(1 / 2 : ℝ)) := by
+    refine ae_of_all _ fun τ hτ ↦ ?_
+    rw [Set.uIoc_of_le zero_le_one] at hτ
+    rw [Real.rpow_neg (by linarith [hτ.1, hτ.2])]
+    norm_num
+  rw [intervalIntegral.integral_congr_ae heq,
+    intervalIntegral.integral_comp_sub_left (fun u : ℝ ↦ u ^ (-(1 / 2 : ℝ))) 1]
+  norm_num
+  have hint := integral_rpow (a := (0 : ℝ)) (b := 1) (r := -(1 / 2 : ℝ)) (Or.inl (by norm_num))
+  rw [hint]
+  norm_num
+  ring
+
+/-- Non-collapse positivity witness `0 < caputoDeriv (1 / 2) 1 (fun x ↦ x) 1`. -/
+theorem caputoDeriv_id_half_pos :
+    0 < caputoDeriv (1 / 2) 1 (fun x : ℝ ↦ x) 1 := by
+  rw [caputoDeriv_id_half_eq]
+  exact div_pos (by norm_num) (Real.Gamma_pos_of_pos (by norm_num))
+
 /-! ### 2SED adaptive fractional exponent and step-size bounds -/
 
 /-- 2SED-modulated layerwise fractional order
 $\alpha_t^{(j)} = \alpha_0 - \beta \cdot (d_{\mathrm{val}} / d_{\max})$. -/
-noncomputable def adaptiveFractionalOrder (α₀ β dVal dMax : ℝ) : ℝ :=
+@[expose] noncomputable def adaptiveFractionalOrder (α₀ β dVal dMax : ℝ) : ℝ :=
   α₀ - β * (dVal / dMax)
 
 /-- Definitional unfolding of `adaptiveFractionalOrder`. -/
@@ -120,7 +151,7 @@ theorem adaptiveFractionalOrder_mem_Icc {α₀ β dVal dMax : ℝ}
   refine ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩ <;> dsimp [adaptiveFractionalOrder] <;> linarith
 
 /-- Base learning rate schedule $\mu_t = \mu_0 / \sqrt{t}$ for $t \ge 1$ and $\mu_0$ at $t = 0$. -/
-noncomputable def baseStepSize (μ₀ : ℝ) (t : ℕ) : ℝ :=
+@[expose] noncomputable def baseStepSize (μ₀ : ℝ) (t : ℕ) : ℝ :=
   if t = 0 then μ₀ else μ₀ / Real.sqrt (t : ℝ)
 
 @[simp]
@@ -164,7 +195,7 @@ lemma baseStepSize_le_init {μ₀ : ℝ} (hμ₀ : 0 ≤ μ₀) (t : ℕ) :
 /-- Effective layerwise step size
 $\eta_t^j = \frac{\mu_t}{\Gamma(2 - \alpha_t^{(j)})}
 (\|\theta^j_t - \theta^j_{t-1}\| + \delta)^{1 - \alpha_t^{(j)}}$. -/
-noncomputable def effectiveLayerStepSize (μ_t α_tj diffNorm δ : ℝ) : ℝ :=
+@[expose] noncomputable def effectiveLayerStepSize (μ_t α_tj diffNorm δ : ℝ) : ℝ :=
   μ_t / Real.Gamma (2 - α_tj) * (diffNorm + δ) ^ (1 - α_tj)
 
 /-- Definitional unfolding of `effectiveLayerStepSize`. -/
@@ -264,7 +295,7 @@ decomposition `‖θ‖ ^ 2 = ∑ j, ‖θ.ofLp j‖ ^ 2`. -/
 abbrev LayerParamSpace {L : ℕ} (d : Fin L → ℕ) : Type :=
   WithLp 2 (∀ j : Fin L, EuclideanSpace ℝ (Fin (d j)))
 
-/-- **Algorithm 1 (`alg:2sed_frac_sgd`)**: Predicate stating that a sequence of parameter
+/-- **Algorithm 1 (`root.tex:280–303`)**: Predicate stating that a sequence of parameter
 iterates `θ : ℕ → LayerParamSpace d` follows the 2SEDFOSGD recurrence with initialization
 `θ 1 = θ 0 - μ₀ • g 0 (θ 0)` and layerwise updates for `t ≥ 1`:
 `θ (t + 1) j = θ t j - η t j • (g t (θ t)).ofLp j` where

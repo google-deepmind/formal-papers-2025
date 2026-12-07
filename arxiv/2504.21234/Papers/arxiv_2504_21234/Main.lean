@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyao Cui, Qunsong Zeng, Zhanwei Wang,
    Kaibin Huang, "Realizing Quantum Wireless Sensing Without Extra Reference Sources:
-   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v1),
+   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v2),
    https://arxiv.org/abs/2504.21234. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ public import Mathlib.Basic.Real.Basic
 /-!
 # Self-Heterodyne Quantum Wireless Sensing: Asymptotics, PDS Gradients, and Synthesis
 
-This module completes the formalization of `arXiv:2504.21234v1` (Cui, Zeng, Wang, and Huang)
+This module completes the formalization of `arXiv:2504.21234v2` (Cui, Zeng, Wang, and Huang)
 under standard Lean axioms, building on `Defs`, `Algorithm`, and `Sensitivity`:
 
 - **Section V-A Remarks 2 & 3**: linear power scaling and strict monotonicity of `etnSNR` versus

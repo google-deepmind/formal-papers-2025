@@ -20,29 +20,29 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Discrete Schemes, Stable Diffusion, and Appendix A Bayes Derivation
 
 Formalization in Lean 4 under standard Lean axioms of Section 4.3
-(`\eqref{eq:euler}`--`\eqref{eq:sig_n}`)
-and Appendix A (, ,
-`\eqref{eq:stable_formula}`--`\eqref{eq:sigma2_m_appendix}`) of
+(Eq. (4.19)--Eq. (4.24))
+and Appendix A (Proposition A.1, Lemma A.2,
+Eq. (A.2)--Eq. (A.4)) of
 `reverse_diff.tex`:
 
-1. **Euler--Maruyama discretization (`\eqref{eq:euler}`)**: `ouReverseEulerStep`, its Gaussian
+1. **Euler--Maruyama discretization (Eq. (4.19))**: `ouReverseEulerStep`, its Gaussian
    conditional transition law (`hasLaw_ouReverseEulerStep`), and a covariance/variance mismatch
    counterexample (`ouReverseEulerStepPaperRaw_variance_mismatch`) for the missing $\sqrt{2}$ in the
    noise coefficient of `reverse_diff.tex` line 914.
-2. **Exact integration of the frozen-$\overline{\mathbf{x}}_0$ linear SDE (`\eqref{eq:linear_SDE}`
-   $\to$ `\eqref{eq:euler_better}`)**: `ouReverseLinearSDEStep` and its Itô SDE characterization
+2. **Exact integration of the frozen-$\overline{\mathbf{x}}_0$ linear SDE (Eq. (4.20)
+   $\to$ Eq. (4.21))**: `ouReverseLinearSDEStep` and its Itô SDE characterization
    (`isMultiLocalItoProcess_ouReverseLinearSDEStepCoord`) and Gaussian step law
    (`hasLaw_ouReverseLinearSDEStep`).
-3. **Stable Diffusion equivalence (`\eqref{eq:stable_diffusion}`--`\eqref{eq:sig_n}`)**:
+3. **Stable Diffusion equivalence (Proposition 4.3, Eq. (4.22)--Eq. (4.24))**:
    `stableDiffusionMean`, `stableDiffusionVar`, `ouReverseStableDiffStep`, and exact algebraic and
-   distributional equivalence with `\eqref{eq:euler_better}`
+   distributional equivalence with Eq. (4.21)
    (`ouReverseStableDiffStep_eq_stableDiffusion`).
-4. **Product of isotropic Gaussians (Appendix A, Lemma `\ref{lem:product_gauss}`)**:
+4. **Product of isotropic Gaussians (Appendix A, Lemma A.2)**:
    `productGaussMean`, `productGaussVar`, pointwise density-product identity
    (`multivariateGaussianPDFReal_mul_eq`), and normalized measure-level Bayes posterior
    (`bayesPosterior_mul_multivariateGaussian_eq`).
-5. **Markov Bayes derivation of Stable Diffusion (Appendix A, `\eqref{eq:stable_formula}`--
-   `\eqref{eq:sigma2_m_appendix}`)**: `appendixStableMean`, `appendixStableVar`, exact
+5. **Markov Bayes derivation of Stable Diffusion (Appendix A, Eq. (A.2)--Eq. (A.4))**:
+   `appendixStableMean`, `appendixStableVar`, exact
    Ornstein--Uhlenbeck Bayes ratio (`ouTransitionDensity_bayes_ratio_eq`), identification with
    `stableDiffusionMean`/`stableDiffusionVar`, and regular conditional law of $X_{m-1}$ given
    $(X_m, X_0 = x_0)$ on the two-step Markov chain `ouTransitionKernel t_{m-1} x₀ ⊗ₘ
@@ -73,21 +73,21 @@ and Appendix A (, ,
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (`\eqref{eq:euler}`, `\eqref{eq:linear_SDE}`--`\eqref{eq:sig_n}`,
-  `\eqref{eq:stable_diffusion}`--`\eqref{eq:sig_n}`): Section 4.3 (module parts 1--3).
-*  (,
-  `\eqref{eq:stable_formula}`--`\eqref{eq:sigma2_m_appendix}`): Appendix A (module parts 4--5).
+* Section 4.3 (Eq. (4.19), Eq. (4.20)--Eq. (4.24),
+  Proposition 4.3): module parts 1--3.
+* Appendix A (Lemma A.2, Proposition A.1, Eq. (A.2)--Eq. (A.4)):
+  module parts 4--5.
 
 ## Formalization Notes
 
-* In `arXiv:2501.17054` (`reverse_diff.tex`, `\eqref{eq:euler}`, line 914), the Euler--Maruyama
-  discretization of `\eqref{eq:reverse_SDE_alternative_form}` writes the Gaussian noise term as
+* In `arXiv:2501.17054` (`reverse_diff.tex`, Eq. (4.19), line 914), the Euler--Maruyama
+  discretization of Eq. (4.6) writes the Gaussian noise term as
   $\sqrt{\Delta s_n}\,\epsilon_n$ rather than $\sqrt{2\,\Delta s_n}\,\epsilon_n$, omitting the
   $\sqrt{2}$ factor from the $\sqrt{2}\,\mathrm{d}B_s$ diffusion term
   (`ouReverseEulerStep`, `ouReverseEulerStepPaperRaw_variance_mismatch`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -102,8 +102,8 @@ local notation3 "Euc(" k ")" => EuclideanSpace ℝ (Fin k)
 
 section DiscreteSchemes
 
-/-- Corrected Euler--Maruyama discretization (`\eqref{eq:euler}`) of the reverse SDE
-`\eqref{eq:reverse_SDE_alternative_form}` with diffusion $\sqrt{2}\,\mathrm{d}B_s$ over step
+/-- Corrected Euler--Maruyama discretization (Eq. (4.19)) of the reverse SDE
+Eq. (4.6) with diffusion $\sqrt{2}\,\mathrm{d}B_s$ over step
 $\Delta s_n > 0$ at remaining forward time $t_n = T_* - s_n$:
 $$X_{\mathrm{next}} = x + \Delta s_n \left(x + 2\,\frac{\mathrm{e}^{-t_n}\overline{x}_0 - x}
 {1 - \mathrm{e}^{-2t_n}}\right) + \sqrt{2\,\Delta s_n}\,\epsilon.$$ -/
@@ -114,9 +114,10 @@ def ouReverseEulerStep {d : ℕ} (t_n Δs : ℝ) (xbar₀ x ε : Euc(d)) : Euc(d
 theorem ouReverseEulerStep_def {d : ℕ} (t_n Δs : ℝ) (xbar₀ x ε : Euc(d)) :
     ouReverseEulerStep t_n Δs xbar₀ x ε =
       x + Δs • (x + (2 / ouVariance t_n) • (Real.exp (-t_n) • xbar₀ - x)) +
-        Real.sqrt (2 * Δs) • ε := rfl
+        Real.sqrt (2 * Δs) • ε := by
+  unfold ouReverseEulerStep; rw [reverseDriftOfOrigin_apply]
 
-/-- Raw Euler--Maruyama formula printed in `reverse_diff.tex` (`\eqref{eq:euler}`, line 914), which
+/-- Raw Euler--Maruyama formula printed in `reverse_diff.tex` (Eq. (4.19), line 914), which
 omits the factor $\sqrt{2}$ in the Gaussian increment ($\sqrt{\Delta s}\,\epsilon$ instead of
 $\sqrt{2\,\Delta s}\,\epsilon$). -/
 def ouReverseEulerStepPaperRaw {d : ℕ} (t_n Δs : ℝ) (xbar₀ x ε : Euc(d)) : Euc(d) :=
@@ -143,11 +144,11 @@ theorem hasLaw_ouReverseEulerStep {d : ℕ} (t_n : ℝ) {Δs : ℝ} (hΔ : 0 ≤
       Real.sqrt (2 * Δs) • ε) = _
   rw [h1, hmap]
 
-/-- **Erratum witness (`reverse_diff.tex`, `\eqref{eq:euler}`, line 914)**: for every dimension
-$d \ge 1$ (`NeZero d`) and every positive step $\Delta s > 0$, the Gaussian step law of
+/-- **Noise-coefficient counterexample (`reverse_diff.tex`, Eq. (4.19), line 914)**: for every
+dimension $d \ge 1$ (`NeZero d`) and every positive step $\Delta s > 0$, the Gaussian step law of
 `ouReverseEulerStepPaperRaw` has covariance $\Delta s\,\mathrm{Id}$, which disagrees strictly with
 the true Euler--Maruyama discretization covariance $2\,\Delta s\,\mathrm{Id}$ of the reverse SDE
-`\eqref{eq:reverse_SDE_alternative_form}` (`\mathrm{d}B_s` coefficient $\sqrt{2}$). -/
+Eq. (4.6) ($\mathrm{d}B_s$ coefficient $\sqrt{2}$). -/
 theorem ouReverseEulerStepPaperRaw_variance_mismatch {d : ℕ} [NeZero d] (t_n : ℝ) {Δs : ℝ}
     (hΔ : 0 < Δs) (xbar₀ x : Euc(d)) :
     (stdGaussian (Euc(d))).map (ouReverseEulerStepPaperRaw t_n Δs xbar₀ x) =
@@ -189,13 +190,13 @@ theorem ouReverseEulerStepPaperRaw_variance_mismatch {d : ℕ} [NeZero d] (t_n :
   linarith
 
 /-- Exact pathwise integration of the frozen-$\overline{\mathbf{x}}_0$ linear SDE
-`\eqref{eq:linear_SDE}` over a step $[0, \Delta s_n]$ starting at $x_n$ with remaining forward time
+Eq. (4.20) over a step $[0, \Delta s_n]$ starting at $x_n$ with remaining forward time
 $t_n = T_* - s_n > \Delta s_n > 0$. This equals `ouReverseDiracProcess t_n Δs xbar₀ x_n`. -/
 def ouReverseLinearSDEStep {d : ℕ} (t_n : ℝ) (Δs : ℝ≥0) (xbar₀ x_n : Euc(d))
     (ω : MultiWienerSpace (Fin d)) : Euc(d) :=
   ouReverseDiracProcess t_n Δs xbar₀ x_n Δs ω
 
-/-- **Linear SDE verification (`\eqref{eq:linear_SDE}`)**: for $0 < \Delta s < t_n$, the process
+/-- **Linear SDE verification (Eq. (4.20))**: for $0 < \Delta s < t_n$, the process
 `u ↦ ouReverseDiracProcess t_n Δs xbar₀ x_n u ω` solves the frozen-$\overline{\mathbf{x}}_0$
 linear SDE $\mathrm{d}X_u = \big(-\tanh(\frac{t_n - u}{2}) X_u + \mathrm{csch}(t_n - u)
 (\overline{x}_0 - X_u)\big)\,\mathrm{d}u + \sqrt{2}\,\mathrm{d}B_u$ on $u \in [0, \Delta s]$
@@ -222,7 +223,7 @@ theorem isMultiLocalItoProcess_ouReverseLinearSDEStepCoord {d : ℕ} {t_n : ℝ}
     ouExpectedOrigin_dirac xbar₀ (sub_pos.mpr hu_lt)] at h1
   exact h1
 
-/-- **Exact Gaussian law of `\eqref{eq:euler_better}`**: for $0 < \Delta s < t_n$ and
+/-- **Exact Gaussian law of Eq. (4.21)**: for $0 < \Delta s < t_n$ and
 $t_{n+1} = t_n - \Delta s > 0$,
 $$\cev{X}_{s_{n+1}} \sim \mathcal{N}\!\left(\frac{\sinh t_{n+1}}{\sinh t_n}\,x_n +
 \frac{\sinh \Delta s}{\sinh t_n}\,\overline{x}_0,\;
@@ -238,7 +239,7 @@ theorem hasLaw_ouReverseLinearSDEStep {d : ℕ} {t_n : ℝ} {Δs : ℝ≥0} (hΔ
       (multiWienerMeasure (Fin d)) :=
   hasLaw_ouReverseDiracProcess (lt_of_le_of_lt Δs.coe_nonneg hΔ_lt) hΔ_lt le_rfl xbar₀ x_n
 
-/-- Conditional mean $\mu_{n+1}$ in the Stable Diffusion discrete formula (`\eqref{eq:mu_n}`):
+/-- Conditional mean $\mu_{n+1}$ in the Stable Diffusion discrete formula (Eq. (4.23)):
 $$\mu_{n+1} = \frac{\mathrm{e}^{-\Delta s_n}(1 - \mathrm{e}^{-2 t_{n+1}})}{1 - \mathrm{e}^{-2 t_n}}
 x_n + \frac{\mathrm{e}^{-t_{n+1}}(1 - \mathrm{e}^{-2\Delta s_n})}{1 - \mathrm{e}^{-2 t_n}}
 \overline{x}_0.$$ -/
@@ -247,13 +248,13 @@ def stableDiffusionMean {d : ℕ} (t_n t_next Δs : ℝ) (x_n xbar₀ : Euc(d)) 
     (Real.exp (-t_next) * (1 - Real.exp (-2 * Δs)) / (1 - Real.exp (-2 * t_n))) • xbar₀
 
 /-- Conditional scalar variance $\sigma_{n+1}^2$ in the Stable Diffusion discrete formula
-(`\eqref{eq:sig_n}`):
+(Eq. (4.24)):
 $$\sigma_{n+1}^2 = \frac{(1 - \mathrm{e}^{-2 t_{n+1}})(1 - \mathrm{e}^{-2\Delta s_n})}
 {1 - \mathrm{e}^{-2 t_n}}.$$ -/
 def stableDiffusionVar (t_n t_next Δs : ℝ) : ℝ :=
   (1 - Real.exp (-2 * t_next)) * (1 - Real.exp (-2 * Δs)) / (1 - Real.exp (-2 * t_n))
 
-/-- Stable Diffusion transition map (`\eqref{eq:stable_diffusion}`):
+/-- Stable Diffusion transition map (Eq. (4.22)):
 $X_{s_{n+1}} = \mu_{n+1} + \sigma_{n+1}\,\epsilon$. -/
 def ouReverseStableDiffStep {d : ℕ} (t_n t_next Δs : ℝ) (x_n xbar₀ ε : Euc(d)) : Euc(d) :=
   stableDiffusionMean t_n t_next Δs x_n xbar₀ + Real.sqrt (stableDiffusionVar t_n t_next Δs) • ε
@@ -324,7 +325,7 @@ theorem sinh_delta_div_sinh_eq_exp_weight {t_n Δs : ℝ} (ht_ne : t_n ≠ 0) :
       rw [show -2 * Δs = (-Δs) + (-Δs) by ring, Real.exp_add, Real.exp_neg, one_div]; ring]
   field_simp [hden1, hden2, hE2_ne, hE_pos.ne', hD_pos.ne']
 
-/-- **Hyperbolic-to-exponential variance identity (`\eqref{eq:sig_n}`)**: for
+/-- **Hyperbolic-to-exponential variance identity (Eq. (4.24))**: for
 $t_{n+1} = t_n - \Delta s$ ($t_n \ne 0$),
 $$2\,\sinh(t_{n+1})\frac{\sinh \Delta s}{\sinh t_n} = \mathrm{stableDiffusionVar}\;t_n\;
 (t_n - \Delta s)\;\Delta s.$$ -/
@@ -351,8 +352,8 @@ theorem two_sinh_mul_div_sinh_eq_stableDiffusionVar {t_n Δs : ℝ} (ht_ne : t_n
         show -(t_n - Δs) = Δs + (-t_n) by ring, Real.exp_add, Real.exp_neg, div_eq_mul_inv]; ring]
   field_simp [hden1, hden2, hE2_ne, hE_pos.ne', hD_pos.ne']
 
-/-- **Stable Diffusion equivalence (`\eqref{eq:euler_better}` $\iff$
-`\eqref{eq:stable_diffusion}`--`\eqref{eq:sig_n}`)**: for $0 < \Delta s < t_n$ and
+/-- **Stable Diffusion equivalence (Eq. (4.21) $\iff$ Proposition 4.3,
+Eq. (4.22)--Eq. (4.24))**: for $0 < \Delta s < t_n$ and
 $t_{n+1} = t_n - \Delta s$, the exact Gaussian step of the frozen-$\overline{\mathbf{x}}_0$ linear
 SDE `ouReverseLinearSDEStep` equals the distribution of the Stable Diffusion step
 `ouReverseStableDiffStep` when $\epsilon \sim \mathcal{N}(0, \mathrm{Id})$. -/
@@ -400,12 +401,12 @@ end DiscreteSchemes
 section AppendixA
 
 /-- Mean $\overline{\mu} = \frac{\sigma_2^2 \mu_1 + \sigma_1^2 \mu_2}{\sigma_1^2 + \sigma_2^2}$
-of the normalized product of two isotropic Gaussian densities (`\eqref{eq:mu_sigma2_lemma}`). -/
+of the normalized product of two isotropic Gaussian densities (Eq. (A.10)). -/
 def productGaussMean {d : ℕ} (σ₁ σ₂ : ℝ) (μ₁ μ₂ : Euc(d)) : Euc(d) :=
   (σ₂ ^ 2 / (σ₁ ^ 2 + σ₂ ^ 2)) • μ₁ + (σ₁ ^ 2 / (σ₁ ^ 2 + σ₂ ^ 2)) • μ₂
 
 /-- Variance $\overline{\sigma}^2 = \frac{\sigma_1^2 \sigma_2^2}{\sigma_1^2 + \sigma_2^2}$
-of the normalized product of two isotropic Gaussian densities (`\eqref{eq:mu_sigma2_lemma}`). -/
+of the normalized product of two isotropic Gaussian densities (Eq. (A.10)). -/
 def productGaussVar (σ₁ σ₂ : ℝ) : ℝ :=
   σ₁ ^ 2 * σ₂ ^ 2 / (σ₁ ^ 2 + σ₂ ^ 2)
 
@@ -434,7 +435,7 @@ private lemma multivariateGaussianPDFReal_smul_one {d : ℕ} {v : ℝ} (hv : 0 <
   congr 2
   ring
 
-/-- **Lemma `\ref{lem:product_gauss}`** (exact normalizing constant): for $\sigma_1, \sigma_2 > 0$,
+/-- **Lemma A.2** (exact normalizing constant): for $\sigma_1, \sigma_2 > 0$,
 $\mu_1, \mu_2, z \in \mathbb{R}^d$,
 $$f(z)\,g(z) = c(\mu_1, \mu_2)\,\mathrm{multivariateGaussianPDFReal}\;\overline{\mu}\;
 (\overline{\sigma}^2\,\mathrm{Id})\;z,$$
@@ -512,7 +513,7 @@ theorem multivariateGaussianPDFReal_mul_eq {d : ℕ} {σ₁ σ₂ : ℝ} (hσ₁
           Real.exp (-‖z - productGaussMean σ₁ σ₂ μ₁ μ₂‖ ^ 2 / (2 * productGaussVar σ₁ σ₂))) := by
           rw [Real.exp_add]; ring
 
-/-- Measure-level **Lemma `\ref{lem:product_gauss}`**: normalizing the product density of
+/-- Measure-level **Lemma A.2**: normalizing the product density of
 $\mathcal{N}(\mu_1, \sigma_1^2\,\mathrm{Id})$ and $\mathcal{N}(\mu_2, \sigma_2^2\,\mathrm{Id})$
 produces the multivariate Gaussian probability measure
 $\mathcal{N}(\overline{\mu}, \overline{\sigma}^2\,\mathrm{Id})$. -/
@@ -556,7 +557,7 @@ theorem bayesPosterior_mul_multivariateGaussian_eq {d : ℕ} {σ₁ σ₂ : ℝ}
   rw [ENNReal.inv_mul_cancel hc_ne0 hc_top, one_smul, ← multivariateGaussian_eq_withDensity hS_pd]
 
 /-- Mean $\overline{\mu}_{m-1}$ in the Appendix A Bayes derivation of Stable Diffusion
-(`\eqref{eq:mu_m_appendix}`):
+(Eq. (A.3)):
 $$\overline{\mu}_{m-1} = \frac{\mathrm{e}^{-\Delta t_m}(1 - \mathrm{e}^{-2t_{m-1}})}
 {1 - \mathrm{e}^{-2t_m}}\,X_m + \frac{\mathrm{e}^{-t_{m-1}}(1 - \mathrm{e}^{-2\Delta t_m})}
 {1 - \mathrm{e}^{-2t_m}}\,x_0,$$
@@ -567,7 +568,7 @@ def appendixStableMean {d : ℕ} (t_m t_prev : ℝ) (X_m x₀ : Euc(d)) : Euc(d)
     (Real.exp (-t_prev) * (1 - Real.exp (-2 * Δt)) / (1 - Real.exp (-2 * t_m))) • x₀
 
 /-- Variance $\overline{\sigma}_{m-1}^2$ in the Appendix A Bayes derivation of Stable Diffusion
-(`\eqref{eq:sigma2_m_appendix}`):
+(Eq. (A.4)):
 $$\overline{\sigma}_{m-1}^2 = \frac{(1 - \mathrm{e}^{-2\Delta t_m})(1 - \mathrm{e}^{-2t_{m-1}})}
 {1 - \mathrm{e}^{-2t_m}},$$
 with $\Delta t_m = t_m - t_{m-1}$. -/
@@ -575,13 +576,14 @@ def appendixStableVar (t_m t_prev : ℝ) : ℝ :=
   let Δt := t_m - t_prev
   (1 - Real.exp (-2 * Δt)) * (1 - Real.exp (-2 * t_prev)) / (1 - Real.exp (-2 * t_m))
 
-/-- Appendix A mean `\eqref{eq:mu_m_appendix}` equals `\eqref{eq:mu_n}`
+/-- Appendix A mean Eq. (A.3) equals Eq. (4.23)
 with $t_n = t_m$, $t_{n+1} = t_{m-1}$, $\Delta s_n = t_m - t_{m-1}$. -/
 theorem appendixStableMean_eq_stableDiffusionMean {d : ℕ} (t_m t_prev : ℝ) (X_m x₀ : Euc(d)) :
     appendixStableMean t_m t_prev X_m x₀ =
-      stableDiffusionMean t_m t_prev (t_m - t_prev) X_m x₀ := rfl
+      stableDiffusionMean t_m t_prev (t_m - t_prev) X_m x₀ := by
+  dsimp only [appendixStableMean, stableDiffusionMean]
 
-/-- Appendix A variance `\eqref{eq:sigma2_m_appendix}` equals `\eqref{eq:sig_n}`
+/-- Appendix A variance Eq. (A.4) equals Eq. (4.24)
 with $t_n = t_m$, $t_{n+1} = t_{m-1}$, $\Delta s_n = t_m - t_{m-1}$. -/
 theorem appendixStableVar_eq_stableDiffusionVar (t_m t_prev : ℝ) :
     appendixStableVar t_m t_prev = stableDiffusionVar t_m t_prev (t_m - t_prev) := by
@@ -629,8 +631,8 @@ private lemma ouTransitionDensity_rev_eq {d : ℕ} {Δt : ℝ} (hΔ : 0 < Δt) (
     hnorm, ← neg_div, hpref]
   ring
 
-/-- **Appendix A Bayes density ratio (`\eqref{eq:stable_formula}`--
-`\eqref{eq:sigma2_m_appendix}`)**: for any $0 < t_{m-1} < t_m$, $\Delta t_m = t_m - t_{m-1}$,
+/-- **Appendix A Bayes density ratio (Proposition A.1, Eq. (A.2)--Eq. (A.4))**:
+for any $0 < t_{m-1} < t_m$, $\Delta t_m = t_m - t_{m-1}$,
 and $x_0, X_m, z \in \mathbb{R}^d$,
 $$\frac{p_{\Delta t_m}(z, X_m)\,p_{t_{m-1}}(x_0, z)}{p_{t_m}(x_0, X_m)} =
 \mathrm{multivariateGaussianPDFReal}\;\overline{\mu}_{m-1}\;
@@ -738,7 +740,7 @@ theorem ouTransitionDensity_bayes_ratio_eq {d : ℕ} {t_prev t_m : ℝ} (ht_prev
     mul_div_cancel_left₀ _ (ouTransitionDensity_pos ht_m x₀ X_m).ne']
 
 /-- **Regular conditional distribution of $X_{m-1}$ given $(X_m, X_0 = x_0)$
-(`\eqref{eq:stable_formula}`)**: on the two-step Ornstein--Uhlenbeck Markov chain
+(Proposition A.1, Eq. (A.2))**: on the two-step Ornstein--Uhlenbeck Markov chain
 $$\Pi = (\mathrm{ouTransitionKernel}\;t_{m-1}\;x_0) \otimes_m
 (\mathrm{ouTransitionKernel}\;\Delta t_m)$$
 with $0 < t_{m-1} < t_m$, $\Delta t_m = t_m - t_{m-1}$, the joint probability of $X_{m-1} \in A$

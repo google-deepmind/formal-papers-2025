@@ -100,7 +100,9 @@ section Section44RadialPhase
 /-- Domain equivalence `(eq05b)`–`(eq06b)` for `r(ρ, t) = r₀(ρ)` and `φ(ρ, t) = C₁ t + ζ(ρ)` on
 an arbitrary spacetime region `Ω ⊆ ℝ × ℝ`. -/
 theorem solvesRadialPolarSystemOn_eq05b_iff (f g : ℝ → ℝ) (C₁ : ℝ)
-    (Ω : Set (ℝ × ℝ)) (r₀ ζ : ℝ → ℝ) :
+    (Ω : Set (ℝ × ℝ)) (r₀ ζ : ℝ → ℝ)
+    (hh_reg : ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
+    (hζ_reg : ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω → ContDiffAt ℝ 2 ζ ρ) :
     SolvesRadialPolarSystemOn f g Ω (fun ρ _ ↦ r₀ ρ) (fun ρ t ↦ C₁ * t + ζ ρ) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
       ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω →
@@ -112,19 +114,29 @@ theorem solvesRadialPolarSystemOn_eq05b_iff (f g : ℝ → ℝ) (C₁ : ℝ)
     deriv_const_add (C₁ * t)
   have hrad : ∀ ρ t : ℝ, radialOp (fun ρ' ↦ C₁ * t + ζ ρ') ρ = radialOp ζ ρ := fun ρ t ↦ by
     simp [radialOp_apply, deriv_const_add]
-  refine forall₄_congr fun ρ t _ _ ↦ ?_
-  rw [hdt, hdρ, hrad, deriv_const', zero_add]
-  exact ⟨fun ⟨h1, h2⟩ ↦ ⟨by linear_combination h1, h2⟩,
-    fun ⟨h1, h2⟩ ↦ ⟨by linear_combination h1, h2⟩⟩
+  refine ⟨fun H ρ t hρ hmem ↦ ?_, fun H ρ t hρ hmem ↦ ?_⟩
+  · have h0 := (H ρ t hρ hmem).2.2.2.2
+    rw [hdt, hdρ, hrad, deriv_const', zero_add] at h0
+    exact ⟨by linear_combination h0.1, h0.2⟩
+  · refine ⟨differentiableAt_const _,
+      ((hasDerivAt_id t).const_mul C₁ |>.add_const (ζ ρ)).differentiableAt,
+      hh_reg ρ t hρ hmem, contDiffAt_const.add (hζ_reg ρ t hρ hmem), ?_⟩
+    have h0 := H ρ t hρ hmem
+    rw [hdt, hdρ, hrad, deriv_const', zero_add]
+    exact ⟨by linear_combination h0.1, h0.2⟩
 
 /-- Global equivalence `(eq05b)`–`(eq06b)` on `ρ > 0`. -/
-theorem solvesRadialPolarSystem_eq05b_iff (f g : ℝ → ℝ) (C₁ : ℝ) (r₀ ζ : ℝ → ℝ) :
+theorem solvesRadialPolarSystem_eq05b_iff (f g : ℝ → ℝ) (C₁ : ℝ) (r₀ ζ : ℝ → ℝ)
+    (hh_reg : ∀ ρ : ℝ, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
+    (hζ_reg : ∀ ρ : ℝ, 0 < ρ → ContDiffAt ℝ 2 ζ ρ) :
     SolvesRadialPolarSystem f g (fun ρ _ ↦ r₀ ρ) (fun ρ t ↦ C₁ * t + ζ ρ) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
       ∀ ρ : ℝ, 0 < ρ →
         radialOp h ρ - h ρ * deriv ζ ρ ^ 2 - C₁ * r₀ ρ + r₀ ρ * g (r₀ ρ) = 0 ∧
           2 * deriv h ρ * deriv ζ ρ + h ρ * radialOp ζ ρ = 0 := by
-  rw [solvesRadialPolarSystem_iff_on_univ, solvesRadialPolarSystemOn_eq05b_iff]
+  rw [solvesRadialPolarSystem_iff_on_univ,
+    solvesRadialPolarSystemOn_eq05b_iff f g C₁ Set.univ r₀ ζ
+      (fun ρ _ hρ _ ↦ hh_reg ρ hρ) (fun ρ _ hρ _ ↦ hζ_reg ρ hρ)]
   exact ⟨fun H ρ hρ ↦ H ρ 0 hρ (Set.mem_univ _), fun H ρ _ hρ _ ↦ H ρ hρ⟩
 
 /-- Forward `(eq07b)`: when `h` is differentiable and nonzero on open `I`,
@@ -235,15 +247,20 @@ theorem eq07b_converse_quadrature {h ζ : ℝ → ℝ} {I : Set ℝ} {ρ₀ : �
 `deriv ζ ρ = C₂ ρ⁻¹ h(ρ)⁻²` reduces `(eq06b)` to the single ODE `(eq08b)`. -/
 theorem solvesRadialPolarSystemOn_eq08b_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ)
     {I : Set ℝ} (hI : IsOpen I) (r₀ ζ : ℝ → ℝ)
-    (hh_diff : ∀ ρ ∈ I, 0 < ρ → DifferentiableAt ℝ (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
+    (hh_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
     (hh_ne : ∀ ρ ∈ I, 0 < ρ → r₀ ρ * f (r₀ ρ) ≠ 0)
+    (hζ_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 ζ ρ)
     (hζ : ∀ ρ ∈ I, 0 < ρ → deriv ζ ρ = C₂ * ρ⁻¹ * (r₀ ρ * f (r₀ ρ))⁻¹ ^ 2) :
     SolvesRadialPolarSystemOn f g (I ×ˢ Set.univ)
         (fun ρ _ ↦ r₀ ρ) (fun ρ t ↦ C₁ * t + ζ ρ) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
       ∀ ρ ∈ I, 0 < ρ →
         radialOp h ρ - C₂ ^ 2 * ρ⁻¹ ^ 2 * (h ρ)⁻¹ ^ 3 - C₁ * r₀ ρ + r₀ ρ * g (r₀ ρ) = 0 := by
-  rw [solvesRadialPolarSystemOn_eq05b_iff]; dsimp only
+  rw [solvesRadialPolarSystemOn_eq05b_iff f g C₁ (I ×ˢ Set.univ) r₀ ζ
+    (fun ρ _ hρ hm ↦ hh_reg ρ hm.1 hρ) (fun ρ _ hρ hm ↦ hζ_reg ρ hm.1 hρ)]
+  dsimp only
+  have hh_diff : ∀ ρ ∈ I, 0 < ρ → DifferentiableAt ℝ (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ :=
+    fun ρ hρI hρ ↦ (hh_reg ρ hρI hρ).differentiableAt two_ne_zero
   have heq2 := eq07b_solves_second_eq hI hh_diff hh_ne hζ
   refine ⟨fun H ρ hρI hρ ↦ ?_, fun H ρ _ hρ ⟨hρI, _⟩ ↦ ⟨?_, heq2 ρ hρI hρ⟩⟩
   · have h1 := (H ρ 0 hρ ⟨hρI, Set.mem_univ _⟩).1
@@ -271,8 +288,7 @@ theorem solvesRadialNLSE2DOn_eq08b_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ)
       (fun ρ t _ _ ↦ ((hasDerivAt_id t).const_mul C₁ |>.add_const (ζ ρ)).differentiableAt)
       (fun ρ _ hρ hm ↦ hh_reg ρ hm.1 hρ)
       (fun ρ _ hρ hm ↦ contDiffAt_const.add (hζ_reg ρ hm.1 hρ)),
-    solvesRadialPolarSystemOn_eq08b_iff f g C₁ C₂ hI r₀ ζ
-      (fun ρ hρI hρ ↦ (hh_reg ρ hρI hρ).differentiableAt two_ne_zero) hh_ne hζ]
+    solvesRadialPolarSystemOn_eq08b_iff f g C₁ C₂ hI r₀ ζ hh_reg hh_ne hζ_reg hζ]
 
 /-- Cartesian lift of `(eq08b)`: equivalence between `(eq08b)` on open `I` and `SolvesNLSE2DOn`
 on `{(x, y, t) | (x, y) ≠ (0, 0) ∧ √(x² + y²) ∈ I}`. -/
@@ -365,8 +381,7 @@ theorem eq08b_witness (C₁ C₂ C₃ : ℝ) :
   have hζ_reg : ∀ ρ ∈ Set.Ioi (0 : ℝ), 0 < ρ → ContDiffAt ℝ 2 ζ ρ := fun ρ _ hρ ↦
     (contDiffAt_const.mul ((contDiffAt_id.inv hρ.ne').pow 2)).add contDiffAt_const
   have hpol := (solvesRadialPolarSystemOn_eq08b_iff (fun _ ↦ 1) g C₁ C₂ isOpen_Ioi (fun ρ ↦ ρ) ζ
-    (fun ρ hρI hρ ↦ (hh_reg ρ hρI hρ).differentiableAt two_ne_zero) hh_ne
-    (fun ρ _ hρ ↦ (hζ_hd ρ hρ).deriv)).mpr hode
+    hh_reg hh_ne hζ_reg (fun ρ _ hρ ↦ (hζ_hd ρ hρ).deriv)).mpr hode
   have hrad := (solvesRadialNLSE2DOn_eq08b_iff (fun _ ↦ 1) g C₁ C₂ isOpen_Ioi (fun ρ ↦ ρ) ζ
     (fun _ _ hρ ↦ hρ.le) hh_reg hh_ne hζ_reg (fun ρ _ hρ ↦ (hζ_hd ρ hρ).deriv)).mpr hode
   have hcart := (solvesNLSE2DOn_eq08b_iff (fun _ ↦ 1) g C₁ C₂ isOpen_Ioi (fun ρ ↦ ρ) ζ
@@ -378,6 +393,7 @@ theorem eq08b_witness (C₁ C₂ C₃ : ℝ) :
     rw [solvesRadialNLSE2DOn_iff] at hrad ⊢
     exact fun ρ t hρ _ ↦ hrad ρ t hρ ⟨hρ, Set.mem_univ _⟩
   · rw [← solvesNLSE2DOn_one_iff]; rw [solvesNLSE2DOn_iff] at hcart ⊢
+    dsimp only at hcart ⊢
     intro x y t hxy
     have hne : x ≠ 0 ∨ y ≠ 0 :=
       if hx : x = 0 then Or.inr fun hy ↦ hxy (by simp [hx, hy]) else Or.inl hx
@@ -388,7 +404,9 @@ theorem eq08b_witness (C₁ C₂ C₃ : ℝ) :
 /-- Remark 6: substituting `r(ρ, t) = r₀(ρ)`, `φ(ρ, t) = a(t) ζ(ρ) + b(t)` into `(eq04b)`
 yields the separated compatibility system on `I ×ˢ T`. -/
 theorem solvesRadialPolarSystemOn_remark6_iff (f g : ℝ → ℝ) (I T : Set ℝ) (r₀ ζ a b : ℝ → ℝ)
-    (ha_diff : ∀ t ∈ T, DifferentiableAt ℝ a t) (hb_diff : ∀ t ∈ T, DifferentiableAt ℝ b t) :
+    (ha_diff : ∀ t ∈ T, DifferentiableAt ℝ a t) (hb_diff : ∀ t ∈ T, DifferentiableAt ℝ b t)
+    (hh_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
+    (hζ_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 ζ ρ) :
     SolvesRadialPolarSystemOn f g (I ×ˢ T) (fun ρ _ ↦ r₀ ρ) (fun ρ t ↦ a t * ζ ρ + b t) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
       ∀ ρ ∈ I, ∀ t ∈ T, 0 < ρ →
@@ -407,10 +425,14 @@ theorem solvesRadialPolarSystemOn_remark6_iff (f g : ℝ → ℝ) (I T : Set ℝ
         fun r ↦ a t * (r * deriv ζ r) := by ext r; rw [hdρ]; ring
     rw [radialOp_apply, heq, deriv_const_mul_field, radialOp_apply]; ring
   refine ⟨fun H ρ hρI t htT hρ ↦ ?_, fun H ρ t hρ ⟨hρI, htT⟩ ↦ ?_⟩
-  · have h0 := H ρ t hρ ⟨hρI, htT⟩
+  · have h0 := (H ρ t hρ ⟨hρI, htT⟩).2.2.2.2
     rw [hdt ρ t htT, hdρ, hrad, deriv_const', zero_add] at h0
     exact ⟨by linear_combination h0.1, by linear_combination h0.2⟩
-  · have h0 := H ρ hρI t htT hρ
+  · refine ⟨differentiableAt_const _,
+      (((ha_diff t htT).hasDerivAt.mul_const (ζ ρ)).fun_add (hb_diff t htT).hasDerivAt
+        |>.differentiableAt),
+      hh_reg ρ hρI hρ, (contDiffAt_const.mul (hζ_reg ρ hρI hρ)).add contDiffAt_const, ?_⟩
+    have h0 := H ρ hρI t htT hρ
     rw [hdt ρ t htT, hdρ, hrad, deriv_const', zero_add]
     exact ⟨by linear_combination h0.1, by linear_combination h0.2⟩
 
@@ -430,10 +452,18 @@ theorem remark6_eq07b_reduction {f g : ℝ → ℝ} {I T : Set ℝ} {r₀ ζ a b
       (∀ ρ ∈ I, deriv (fun r ↦ r * h r ^ 2 * deriv ζ r) ρ = 0) ∧
       ∃ C₂ : ℝ, ∀ ρ ∈ I, deriv ζ ρ = C₂ * ρ⁻¹ * (h ρ)⁻¹ ^ 2 := by
   dsimp only; obtain ⟨t₀, ht₀, hat₀⟩ := ha_ne
+  have hh_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ := fun ρ hρ _ ↦
+    ((solvesRadialPolarSystemOn_iff _ _ _ _ _).mp hsol ρ t₀ (hI_pos ρ hρ) ⟨hρ, ht₀⟩).2.2.1
+  have hζ_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 ζ ρ := fun ρ hρ _ ↦ by
+    have hφ := ((solvesRadialPolarSystemOn_iff _ _ _ _ _).mp hsol
+      ρ t₀ (hI_pos ρ hρ) ⟨hρ, ht₀⟩).2.2.2.1
+    exact ((contDiffAt_const (c := (a t₀)⁻¹)).mul
+      (hφ.sub (contDiffAt_const (c := b t₀)))).congr_of_eventuallyEq
+      (Filter.Eventually.of_forall fun ρ' ↦ by dsimp only; field_simp [hat₀]; ring)
   have heq2 : ∀ ρ ∈ I, 2 * deriv (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ * deriv ζ ρ +
       (r₀ ρ * f (r₀ ρ)) * radialOp ζ ρ = 0 := fun ρ hρ ↦
-    (mul_eq_zero.mp ((solvesRadialPolarSystemOn_remark6_iff f g I T r₀ ζ a b ha_diff hb_diff).mp
-      hsol ρ hρ t₀ ht₀ (hI_pos ρ hρ)).2).resolve_left hat₀
+    (mul_eq_zero.mp ((solvesRadialPolarSystemOn_remark6_iff f g I T r₀ ζ a b
+      ha_diff hb_diff hh_reg hζ_reg).mp hsol ρ hρ t₀ ht₀ (hI_pos ρ hρ)).2).resolve_left hat₀
   exact ⟨heq2, eq07b_converse hI_open hI_conn hI_pos hh_diff hh_ne hdζ_diff heq2⟩
 
 end Section44RadialPhase
@@ -455,6 +485,7 @@ theorem radialQuadPhase_apply (a b : ℝ → ℝ) (ρ t : ℝ) :
 /-- Nonlinear ODE system `(eq10b)` on `T ⊆ ℝ` for `(eq09b)`. -/
 def SolvesRadialQuadPhaseODEOn (f g : ℝ → ℝ) (T : Set ℝ) (r₀ a b : ℝ → ℝ) : Prop :=
   ∀ t ∈ T,
+    DifferentiableAt ℝ r₀ t ∧ DifferentiableAt ℝ a t ∧ DifferentiableAt ℝ b t ∧
     deriv a t = -4 * a t ^ 2 * f (r₀ t) ∧
     deriv b t = g (r₀ t) ∧
     deriv r₀ t = -4 * a t * r₀ t * f (r₀ t)
@@ -462,6 +493,7 @@ def SolvesRadialQuadPhaseODEOn (f g : ℝ → ℝ) (T : Set ℝ) (r₀ a b : ℝ
 theorem solvesRadialQuadPhaseODEOn_iff (f g : ℝ → ℝ) (T : Set ℝ) (r₀ a b : ℝ → ℝ) :
     SolvesRadialQuadPhaseODEOn f g T r₀ a b ↔
       ∀ t ∈ T,
+        DifferentiableAt ℝ r₀ t ∧ DifferentiableAt ℝ a t ∧ DifferentiableAt ℝ b t ∧
         deriv a t = -4 * a t ^ 2 * f (r₀ t) ∧
         deriv b t = g (r₀ t) ∧
         deriv r₀ t = -4 * a t * r₀ t * f (r₀ t) :=
@@ -498,21 +530,30 @@ private lemma radialQuadPhase_pde_identities {f g : ℝ → ℝ} {r₀ a b : ℝ
 
 /-- Forward reduction `(eq10b) → (eq04b)` for `(eq09b)` on `{p : ℝ × ℝ | p.2 ∈ T}`. -/
 theorem radialQuadPhase_solvesRadialPolarSystemOn {f g : ℝ → ℝ} {T : Set ℝ} {r₀ a b : ℝ → ℝ}
+    (hr_diff : ∀ t ∈ T, DifferentiableAt ℝ r₀ t)
     (ha_diff : ∀ t ∈ T, DifferentiableAt ℝ a t) (hb_diff : ∀ t ∈ T, DifferentiableAt ℝ b t)
     (hode : SolvesRadialQuadPhaseODEOn f g T r₀ a b) :
     SolvesRadialPolarSystemOn f g {p : ℝ × ℝ | p.2 ∈ T}
       (fun _ t ↦ r₀ t) (radialQuadPhase a b) := by
   rw [solvesRadialPolarSystemOn_iff]; dsimp only
   rw [solvesRadialQuadPhaseODEOn_iff] at hode
-  intro ρ t hρ ht; obtain ⟨e1, e2, e3⟩ := hode t ht
+  intro ρ t hρ ht; obtain ⟨_, _, _, e1, e2, e3⟩ := hode t ht
   obtain ⟨id1, id2⟩ := radialQuadPhase_pde_identities (f := f) (g := g) (r₀ := r₀)
     hρ.ne' (ha_diff t ht) (hb_diff t ht)
-  dsimp only at id1 id2 ⊢; rw [id1, id2, e1, e2, e3]; constructor <;> ring
+  dsimp only at id1 id2 ⊢
+  refine ⟨hr_diff t ht,
+    ((ha_diff t ht).hasDerivAt.mul_const (ρ ^ 2)).fun_add
+      (hb_diff t ht).hasDerivAt |>.differentiableAt,
+    contDiffAt_const,
+    (contDiffAt_const.mul (contDiffAt_id.pow 2)).add contDiffAt_const, ?_, ?_⟩
+  · rw [id1, e1, e2]; ring
+  · rw [id2, e3]; ring
 
 /-- Equivalence `(eq04b) ↔ (eq10b)` for `(eq09b)` on `{p : ℝ × ℝ | 0 < p.1 ∧ p.2 ∈ T}`
 whenever `r₀(t) ≠ 0` on `T`, equating coefficients at two distinct positive radii. -/
 theorem radialQuadPhase_solvesRadialPolarSystemOn_iff {f g : ℝ → ℝ} {T : Set ℝ}
     {r₀ a b : ℝ → ℝ} (hr_ne : ∀ t ∈ T, r₀ t ≠ 0)
+    (hr_diff : ∀ t ∈ T, DifferentiableAt ℝ r₀ t)
     (ha_diff : ∀ t ∈ T, DifferentiableAt ℝ a t) (hb_diff : ∀ t ∈ T, DifferentiableAt ℝ b t) :
     SolvesRadialPolarSystemOn f g {p : ℝ × ℝ | 0 < p.1 ∧ p.2 ∈ T}
         (fun _ t ↦ r₀ t) (radialQuadPhase a b) ↔
@@ -525,14 +566,14 @@ theorem radialQuadPhase_solvesRadialPolarSystemOn_iff {f g : ℝ → ℝ} {T : S
         (deriv a t + 4 * a t ^ 2 * f (r₀ t)) * ρ ^ 2 + (deriv b t - g (r₀ t)) = 0 := fun ρ hρ ↦ by
       obtain ⟨id1, _⟩ := radialQuadPhase_pde_identities (f := f) (g := g) (r₀ := r₀)
         hρ.ne' (ha_diff t ht) (hb_diff t ht)
-      have h1 := (hsys ρ t hρ ⟨hρ, ht⟩).1; dsimp only at id1 h1; rw [h1] at id1
+      have h1 := (hsys ρ t hρ ⟨hρ, ht⟩).2.2.2.2.1; dsimp only at id1 h1; rw [h1] at id1
       exact (mul_eq_zero.mp id1.symm).resolve_left (neg_ne_zero.mpr (hr_ne t ht))
     have h1 := hP 1 one_pos; have h2 := hP 2 (by norm_num)
     obtain ⟨_, id2⟩ := radialQuadPhase_pde_identities (f := f) (g := g) (r₀ := r₀)
       one_ne_zero (ha_diff t ht) (hb_diff t ht)
-    have h3 := (hsys 1 t one_pos ⟨one_pos, ht⟩).2; dsimp only at id2 h3; rw [h3] at id2
-    exact ⟨by linarith, by linarith, by linarith⟩
-  · have hpol := radialQuadPhase_solvesRadialPolarSystemOn ha_diff hb_diff hode
+    have h3 := (hsys 1 t one_pos ⟨one_pos, ht⟩).2.2.2.2.2; dsimp only at id2 h3; rw [h3] at id2
+    exact ⟨hr_diff t ht, ha_diff t ht, hb_diff t ht, by linarith, by linarith, by linarith⟩
+  · have hpol := radialQuadPhase_solvesRadialPolarSystemOn hr_diff ha_diff hb_diff hode
     rw [solvesRadialPolarSystemOn_iff] at hpol ⊢
     exact fun ρ t hρ hm ↦ hpol ρ t hρ hm.2
 
@@ -561,7 +602,7 @@ theorem radialQuadPhase_solvesRadialNLSE2DOn {f g : ℝ → ℝ} {T : Set ℝ} {
     SolvesRadialNLSE2DOn f g {p : ℝ × ℝ | p.2 ∈ T}
       (fun ρ t ↦ (r₀ t : ℂ) * Complex.exp (((radialQuadPhase a b ρ t : ℝ) : ℂ) * Complex.I)) :=
   (radialQuadPhase_polarWave_iff hT hr_nonneg hr_diff ha_diff hb_diff).mpr
-    (radialQuadPhase_solvesRadialPolarSystemOn ha_diff hb_diff hode)
+    (radialQuadPhase_solvesRadialPolarSystemOn hr_diff ha_diff hb_diff hode)
 
 /-- Equivalence between `SolvesRadialNLSE2DOn` for `(eq09b)` and `(eq10b)` when `0 < r₀` on open
 `T`. -/
@@ -580,7 +621,7 @@ theorem radialQuadPhase_solvesRadialNLSE2DOn_iff {f g : ℝ → ℝ} {T : Set �
     rw [solvesRadialPolarSystemOn_iff, solvesRadialPolarSystemOn_iff]
     exact ⟨fun H ρ t hρ hm ↦ H ρ t hρ hm.2, fun H ρ t hρ ht ↦ H ρ t hρ ⟨hρ, ht⟩⟩
   rw [heq, radialQuadPhase_solvesRadialPolarSystemOn_iff (fun t ht ↦ (hr_pos t ht).ne')
-    ha_diff hb_diff]
+    hr_diff ha_diff hb_diff]
 
 /-- Cartesian lift of `(eq09b)`–`(eq10b)` to `SolvesNLSE2DOn` on
 `{(x, y, t) | (x, y) ≠ (0, 0) ∧ t ∈ T}`. -/
@@ -645,8 +686,8 @@ theorem eq10c_firstIntegral_of_ode {f g : ℝ → ℝ} {I : Set ℝ} {r₀ a b :
       ∃ C₁ : ℝ, ∀ t ∈ I, a t = C₁ * r₀ t ∧ deriv r₀ t = -4 * C₁ * r₀ t ^ 2 * f (r₀ t) := by
   rw [solvesRadialQuadPhaseODEOn_iff] at hode
   obtain ⟨hderiv, C₁, hC₁⟩ := eq10c_firstIntegral hI_open hI_conn hr₀_diff ha_diff hr₀_ne
-    (fun t ht ↦ (hode t ht).1) (fun t ht ↦ (hode t ht).2.2)
-  exact ⟨hderiv, C₁, fun t ht ↦ ⟨hC₁ t ht, by rw [(hode t ht).2.2, hC₁ t ht]; ring⟩⟩
+    (fun t ht ↦ (hode t ht).2.2.2.1) (fun t ht ↦ (hode t ht).2.2.2.2.2)
+  exact ⟨hderiv, C₁, fun t ht ↦ ⟨hC₁ t ht, by rw [(hode t ht).2.2.2.2.2, hC₁ t ht]; ring⟩⟩
 
 /-- Algebraic elimination `(eq10d)`: `a = C₁ r₀` and `r₀' = -4 a r₀ f(r₀)` give
 `r₀' = -4 C₁ r₀² f(r₀)`. -/
@@ -782,7 +823,8 @@ theorem eq10_reduced_solvesRadialQuadPhaseODEOn {f g r₀ : ℝ → ℝ} {I J : 
   intro t ht
   have ha_hd : HasDerivAt a (-4 * a t ^ 2 * f (r₀ t)) t :=
     ((hr₀_diff t ht).hasDerivAt.const_mul C₁).congr_deriv (by rw [hr₀_ode t ht]; dsimp [a]; ring)
-  exact ⟨ha_hd.deriv, (hb_hd t ht).deriv, by rw [hr₀_ode t ht]; dsimp [a]; ring⟩
+  exact ⟨hr₀_diff t ht, ha_hd.differentiableAt, (hb_hd t ht).differentiableAt,
+    ha_hd.deriv, (hb_hd t ht).deriv, by rw [hr₀_ode t ht]; dsimp [a]; ring⟩
 
 /-- Concrete non-vacuous closed-form witness for Section 4.5 `(eq09b)`–`(eq10f)`:
 `f ≡ 1`, `g ≡ 0`, `r₀(t) = (4 C₁ t + C₀)⁻¹`, `a(t) = C₁ r₀(t)`, `b(t) = C₃` on
@@ -822,7 +864,8 @@ theorem eq10_closedForm_witness (C₁ C₀ C₃ : ℝ) (hC : C₁ ≠ 0 ∨ 0 < 
     ((hr₀_hd t ht).const_mul C₁).congr_deriv (by dsimp only [a]; ring)
   have hode : SolvesRadialQuadPhaseODEOn (fun _ ↦ 1) (fun _ ↦ 0) T r₀ a b := by
     rw [solvesRadialQuadPhaseODEOn_iff]
-    exact fun t ht ↦ ⟨(ha_hd t ht).deriv, deriv_const t C₃, by
+    exact fun t ht ↦ ⟨(hr₀_hd t ht).differentiableAt, (ha_hd t ht).differentiableAt,
+      differentiableAt_const C₃, (ha_hd t ht).deriv, deriv_const t C₃, by
       rw [(hr₀_hd t ht).deriv]; dsimp only [a]; ring⟩
   have hint : ∀ t ∈ T, ∀ r₁ : ℝ, 0 < r₁ →
       ∫ s in r₁..r₀ t, (s ^ 2 * (1 : ℝ))⁻¹ = (r₁⁻¹ - C₀) - 4 * C₁ * t := fun t ht r₁ hr₁ ↦ by
@@ -837,6 +880,7 @@ theorem eq10_closedForm_witness (C₁ C₀ C₃ : ℝ) (hC : C₁ ≠ 0 ∨ 0 < 
       hcont.intervalIntegrable]
     dsimp only [r₀]; simp only [Pi.neg_apply, inv_inv]; ring
   have hpol := radialQuadPhase_solvesRadialPolarSystemOn
+    (fun t ht ↦ (hr₀_hd t ht).differentiableAt)
     (fun t ht ↦ (ha_hd t ht).differentiableAt) (fun _ _ ↦ differentiableAt_const _) hode
   have hrad := radialQuadPhase_solvesRadialNLSE2DOn hT_open (fun t ht ↦ (hr₀_pos t ht).le)
     (fun t ht ↦ (hr₀_hd t ht).differentiableAt) (fun t ht ↦ (ha_hd t ht).differentiableAt)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Jeong, Alex Townsend, Christopher
-   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v1),
+   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v3),
    https://arxiv.org/abs/2509.13582. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.Compact
 # Pivoted Cholesky Kernels, Schur-Complement Residuals, and Diagonal Lipschitz Regularity
 
 Core definitions and structural identities for the continuous pivoted Cholesky algorithm of
-Jeong, Townsend, and Wang (`arXiv:2509.13582v1`):
+Jeong, Townsend, and Wang (`arXiv:2509.13582v3`):
 
 1. **Iterative pivoted Cholesky (`choleskyResidual`, `choleskyApprox`)**: recursive rank-one
    updates $R_0 = K$, $R_{k+1}(x, y) = R_k(x, y) - R_k(x, z_k) R_k(z_k, y) / R_k(z_k, z_k)$.
@@ -55,7 +55,7 @@ Jeong, Townsend, and Wang (`arXiv:2509.13582v1`):
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2509.13582v1`):
+`main.tex` (`arXiv:2509.13582v3`):
 * Section 1:
   `choleskyApprox`, `choleskyResidual`, `IsDiagonalLipschitz`, `IsCompletePivoting`.
 * Section 2 (order invariance and diagonal monotonicity used in

@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2509.26559"
     source_category: "arxiv"
     arxiv: "2509.26559"
-    arxiv_version: "v2"
+    arxiv_version: "v1"
     submitted_date: "2025-09-30"
     updated_date: "2025-10-01"
     venue: "INTEGERS Vol 24 (2024) #A39"

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michaël Darche, Raphaël Assier, Sébastien
    Guenneau, Bruno Lombard, Marie Touboul, "Scattering of transient waves by an interface with
-   time-modulated jump conditions", arXiv:2503.23129 (v1), https://arxiv.org/abs/2503.23129.
+   time-modulated jump conditions", arXiv:2503.23129 (v2), https://arxiv.org/abs/2503.23129.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 Half-line integration-by-parts power identities, interface jump-power decomposition, total
 mechanical energy balance, compact-support wave-packet specialization, conservation and dissipation
 corollaries, and bidirectional sinusoidal modulation energy-rate witnesses for 1D wave scattering
-across a time-modulated imperfect interface (`arXiv:2503.23129v1`, Section 2.2) under standard Lean
+across a time-modulated imperfect interface (`arXiv:2503.23129v2`, Section 2.2) under standard Lean
 axioms.
 
 ## Main declarations
@@ -55,9 +55,9 @@ axioms.
 
 ## Source correspondence
 
-- `crmeca-V2_clean.tex`, Section 2.1 (`\eqref{JC1interf}`, fifth remark) and Section 2.2
-  (`\label{SecContinuNRJ}`, `\eqref{IPP1}`, `\eqref{IPP2}`, `\eqref{IPP3}`,
-  `\eqref{NRJv}`, `\eqref{NRJi}`, `\eqref{dEdT}`, and the five remarks following Proposition 1).
+- `crmeca-V2_clean.tex`, Section 2.1 (lines 270–283, fifth remark) and Section 2.2
+  (lines 294–356, `Eq. (2.6)`–`Eq. (2.13)`, `Proposition 1`, and the five remarks following
+  Proposition 1).
 
 ## Formalization Notes
 
@@ -613,120 +613,223 @@ private theorem hasDerivAt_totalEnergy_sinusoidal_wavePacket (ε : ℝ) (hε : |
       zero_le_one zero_le_one le_rfl le_rfl hε hε habs0 habs0
     ∃ v σ : ℝ → ℝ → ℝ,
       IsWaveFieldOff M 0 (fun _ _ ↦ 0) v σ ∧
-      HasModulatedJumpAt I 0 v σ 0 ∧
-      HasDerivAt (totalEnergy M I 0 v σ) (-4 * ε) 0 := by
+      (∀ t : ℝ, HasModulatedJumpAt I 0 v σ t) ∧
+      (∀ t : ℝ, ∃ R : ℝ, ∀ x, R ≤ |x| → v x t = 0 ∧ σ x t = 0) ∧
+      HasDerivAt (totalEnergy M I 0 v σ) (-ε) 0 := by
   intro M I
   let ψ : ContDiffBump (0 : ℝ) := ⟨1, 2, zero_lt_one, one_lt_two⟩
   have hψ_smooth : ContDiff ℝ (2 : ℕ∞) ψ := ψ.contDiff
-  have hψ_diff : Differentiable ℝ ψ := hψ_smooth.differentiable (by decide)
-  let amp (x : ℝ) : ℝ := if x < 0 then 2 - ε else 2 + ε
-  let v (x s : ℝ) : ℝ := amp x * ψ (x + s)
-  have hv_s (x s : ℝ) : HasDerivAt (fun τ ↦ v x τ) (amp x * deriv ψ (x + s)) s :=
-    (((hψ_diff (x + s)).hasDerivAt.comp s ((hasDerivAt_id s).const_add x)).const_mul
-      (amp x)).congr_deriv (by ring)
+  have hψ_d1 := (contDiff_succ_iff_deriv (n := (1 : ℕ∞))).mp hψ_smooth
+  have hψ_diff : Differentiable ℝ ψ := hψ_d1.1
+  have hdψ_diff : Differentiable ℝ (deriv ψ) := hψ_d1.2.2.differentiable (by decide)
+  let C : ℝ → ℝ := fun s ↦ 1 + ε * Real.sin s
+  let d : ℝ → ℝ := fun s ↦ -(ε * Real.cos s * ψ s + C s * deriv ψ s) / 2
+  let f : ℝ → ℝ := fun s ↦ ψ s - d s
+  let g : ℝ → ℝ := fun s ↦ ψ s + d s
+  have hC_deriv (s : ℝ) : HasDerivAt C (ε * Real.cos s) s :=
+    ((Real.hasDerivAt_sin s).const_mul ε).const_add 1
+  have hC_diff : Differentiable ℝ C := fun s ↦ (hC_deriv s).differentiableAt
+  have hd_diff : Differentiable ℝ d :=
+    ((((Real.differentiable_cos.const_mul ε).mul hψ_diff).add (hC_diff.mul hdψ_diff)).neg).div_const
+      2
+  have hf_diff : Differentiable ℝ f := hψ_diff.sub hd_diff
+  have hg_diff : Differentiable ℝ g := hψ_diff.add hd_diff
+  let v (x s : ℝ) : ℝ := if x < 0 then f (s - x) else g (s - x)
+  let σ (x s : ℝ) : ℝ := -v x s
+  have hv_s (x s : ℝ) :
+      HasDerivAt (fun τ ↦ v x τ) (if x < 0 then deriv f (s - x) else deriv g (s - x)) s := by
+    by_cases hx : x < 0
+    · simpa [v, hx, Function.comp_def] using ((hf_diff (s - x)).hasDerivAt.comp s
+        ((hasDerivAt_id s).sub_const x)).congr_deriv (by ring)
+    · simpa [v, hx, Function.comp_def] using ((hg_diff (s - x)).hasDerivAt.comp s
+        ((hasDerivAt_id s).sub_const x)).congr_deriv (by ring)
   have hv_x {x : ℝ} (hx : x ≠ 0) (s : ℝ) :
-      HasDerivAt (fun y ↦ v y s) (amp x * deriv ψ (x + s)) x := by
-    have hbase := ((hψ_diff (x + s)).hasDerivAt.comp_add_const x s).const_mul (amp x)
+      HasDerivAt (fun y ↦ v y s) (if x < 0 then -deriv f (s - x) else -deriv g (s - x)) x := by
     rcases lt_or_gt_of_ne hx with hlt | hgt
-    · refine hbase.congr_of_eventuallyEq ?_
+    · have hbase : HasDerivAt (fun y ↦ f (s - y)) (-deriv f (s - x)) x := by
+        simpa [Function.comp_def] using
+          ((hf_diff (s - x)).hasDerivAt.comp x ((hasDerivAt_id x).const_sub s)).congr_deriv
+            (mul_neg_one _)
+      rw [show (if x < 0 then -deriv f (s - x) else -deriv g (s - x)) = -deriv f (s - x) from
+        ite_eq_left_iff.mpr fun h ↦ absurd hlt h]
+      refine hbase.congr_of_eventuallyEq ?_
       filter_upwards [Iio_mem_nhds hlt] with y hy
-      simp [v, amp, ite_eq_left_iff.mpr fun h ↦ absurd hlt h,
-        ite_eq_left_iff.mpr fun h ↦ absurd hy.out h]
-    · refine hbase.congr_of_eventuallyEq ?_
+      simp [v, hy.out]
+    · have hbase : HasDerivAt (fun y ↦ g (s - y)) (-deriv g (s - x)) x := by
+        simpa [Function.comp_def] using
+          ((hg_diff (s - x)).hasDerivAt.comp x ((hasDerivAt_id x).const_sub s)).congr_deriv
+            (mul_neg_one _)
+      rw [show (if x < 0 then -deriv f (s - x) else -deriv g (s - x)) = -deriv g (s - x) from
+        ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_gt hgt)]
+      refine hbase.congr_of_eventuallyEq ?_
       filter_upwards [Ioi_mem_nhds hgt] with y hy
-      simp [v, amp, ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_gt hgt),
-        ite_eq_right_iff.mpr fun h ↦ absurd h (not_lt_of_gt hy.out)]
-  have hw_univ : IsWaveFieldOffOn M 0 univ (fun _ _ ↦ 0) v v := by
+      simp [v, not_lt_of_gt hy.out]
+  have hw_univ : IsWaveFieldOffOn M 0 univ (fun _ _ ↦ 0) v σ := by
     rw [isWaveFieldOffOn_def]; intro x hx s _
-    exact ⟨(hv_s x s).differentiableAt, (hv_x hx s).differentiableAt, (hv_x hx s).differentiableAt,
-      (hv_s x s).differentiableAt, by rw [(hv_s x s).deriv, (hv_x hx s).deriv]; simp [M],
-      by rw [(hv_s x s).deriv, (hv_x hx s).deriv]; simp [M]⟩
-  have hv_tr (s : ℝ) : HasSideLimitsAt (fun x ↦ v x s) 0 ∧
-      rightLimit (fun x ↦ v x s) 0 = (2 + ε) * ψ s ∧
-      leftLimit (fun x ↦ v x s) 0 = (2 - ε) * ψ s := by
-    have hc (a : ℝ) : Tendsto (fun x ↦ a * ψ (x + s)) (𝓝 0) (𝓝 (a * ψ s)) := by
-      have hcont : Continuous (fun x ↦ a * ψ (x + s)) :=
-        continuous_const.mul (ψ.continuous.comp (continuous_id.add continuous_const))
-      simpa using (hcont.continuousAt (x := 0)).tendsto
-    have hR := (hc (2 + ε)).mono_left (nhdsWithin_le_nhds (s := Ioi 0))
-    have hL := (hc (2 - ε)).mono_left (nhdsWithin_le_nhds (s := Iio 0))
-    rw [show (fun x ↦ v x s) = fun x ↦ if x < 0 then (2 - ε) * ψ (x + s) else (2 + ε) * ψ (x + s)
-      from funext fun x ↦ by dsimp [v, amp]; split_ifs <;> rfl]
-    exact ⟨hasSideLimitsAt_piecewise hR hL, rightLimit_piecewise hR, leftLimit_piecewise hL⟩
-  have hψ_one : ∀ s ∈ Ioo (-1 : ℝ) 1, ψ s = 1 := fun s hs ↦ ψ.one_of_mem_closedBall (by
-    rw [Metric.mem_closedBall, Real.dist_eq, sub_zero]; exact abs_le.mpr ⟨hs.1.le, hs.2.le⟩)
-  have hmean_ev : (fun s ↦ meanAt (fun x ↦ v x s) 0) =ᶠ[𝓝 0] fun _ ↦ 2 := by
-    filter_upwards [Ioo_mem_nhds (by norm_num : (-1 : ℝ) < 0) (by norm_num : (0 : ℝ) < 1)] with s hs
-    rw [meanAt_real_eq, (hv_tr s).2.1, (hv_tr s).2.2, hψ_one s hs]; ring
-  have hmod_deriv : HasDerivAt (fun s ↦ 1 + ε * Real.sin s) ε 0 :=
-    ((hasDerivAt_const (0 : ℝ) (1 : ℝ)).fun_add
-      ((Real.hasDerivAt_sin 0).const_mul ε)).congr_deriv (by simp)
-  have hC_deriv : HasDerivAt I.compliance ε 0 :=
-    (show I.compliance = fun s ↦ 1 + ε * Real.sin s by ext s; simp [I]) ▸ hmod_deriv
-  have hM_deriv : HasDerivAt I.inertia ε 0 :=
-    (show I.inertia = fun s ↦ 1 + ε * Real.sin s by ext s; simp [I]) ▸ hmod_deriv
-  have hj0 : HasModulatedJumpAt I 0 v v 0 := by
-    have hCσ : HasDerivAt (fun s ↦ I.compliance s * meanAt (fun x ↦ v x s) 0) (2 * ε) 0 :=
-      ((hC_deriv.mul_const 2).congr_deriv (by ring)).congr_of_eventuallyEq
-        (by filter_upwards [hmean_ev] with s hs; rw [hs])
-    have hMv : HasDerivAt (fun s ↦ I.inertia s * meanAt (fun x ↦ v x s) 0) (2 * ε) 0 :=
-      ((hM_deriv.mul_const 2).congr_deriv (by ring)).congr_of_eventuallyEq
-        (by filter_upwards [hmean_ev] with s hs; rw [hs])
+    have hσs : HasDerivAt (fun τ ↦ σ x τ)
+        (-(if x < 0 then deriv f (s - x) else deriv g (s - x))) s := (hv_s x s).fun_neg
+    have hσx : HasDerivAt (fun y ↦ σ y s)
+        (-(if x < 0 then -deriv f (s - x) else -deriv g (s - x))) x := (hv_x hx s).fun_neg
+    refine ⟨(hv_s x s).differentiableAt, hσx.differentiableAt, (hv_x hx s).differentiableAt,
+      hσs.differentiableAt, ?_, ?_⟩
+    · rw [(hv_s x s).deriv, hσx.deriv]; simp [M]; split_ifs <;> ring
+    · rw [hσs.deriv, (hv_x hx s).deriv]; simp [M]; split_ifs <;> ring
+  have htr (s : ℝ) : HasSideLimitsAt (fun x ↦ v x s) 0 ∧
+      HasSideLimitsAt (fun x ↦ σ x s) 0 ∧
+      rightLimit (fun x ↦ v x s) 0 = g s ∧
+      leftLimit (fun x ↦ v x s) 0 = f s ∧
+      rightLimit (fun x ↦ σ x s) 0 = -g s ∧
+      leftLimit (fun x ↦ σ x s) 0 = -f s := by
+    have hR : Tendsto (fun x ↦ g (s - x)) (𝓝[>] 0) (𝓝 (g s)) := by
+      have hc : Continuous (fun x ↦ g (s - x)) := hg_diff.continuous.comp (by fun_prop)
+      simpa using (hc.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    have hL : Tendsto (fun x ↦ f (s - x)) (𝓝[<] 0) (𝓝 (f s)) := by
+      have hc : Continuous (fun x ↦ f (s - x)) := hf_diff.continuous.comp (by fun_prop)
+      simpa using (hc.continuousAt (x := 0)).tendsto.mono_left nhdsWithin_le_nhds
+    have hv_eq : (fun x ↦ v x s) = fun x ↦ if x < 0 then f (s - x) else g (s - x) := rfl
+    have hσ_eq : (fun x ↦ σ x s) = fun x ↦ if x < 0 then -f (s - x) else -g (s - x) := by
+      ext x; dsimp [σ, v]; split_ifs <;> rfl
+    have hRσ : Tendsto (fun x ↦ -g (s - x)) (𝓝[>] 0) (𝓝 (-g s)) := hR.neg
+    have hLσ : Tendsto (fun x ↦ -f (s - x)) (𝓝[<] 0) (𝓝 (-f s)) := hL.neg
+    exact ⟨hv_eq ▸ hasSideLimitsAt_piecewise hR hL, hσ_eq ▸ hasSideLimitsAt_piecewise hRσ hLσ,
+      hv_eq ▸ rightLimit_piecewise hR, hv_eq ▸ leftLimit_piecewise hL,
+      hσ_eq ▸ rightLimit_piecewise hRσ, hσ_eq ▸ leftLimit_piecewise hLσ⟩
+  have hmean_v (s : ℝ) : meanAt (fun x ↦ v x s) 0 = ψ s := by
+    rw [meanAt_real_eq, (htr s).2.2.1, (htr s).2.2.2.1]; dsimp [f, g]; ring
+  have hmean_σ (s : ℝ) : meanAt (fun x ↦ σ x s) 0 = -ψ s := by
+    rw [meanAt_real_eq, (htr s).2.2.2.2.1, (htr s).2.2.2.2.2]; dsimp [f, g]; ring
+  have hC_eq : I.compliance = C := funext fun s ↦ by simp [I, C]
+  have hM_eq : I.inertia = C := funext fun s ↦ by simp [I, C]
+  have hCψ (t : ℝ) : HasDerivAt (fun s ↦ C s * ψ s)
+      (ε * Real.cos t * ψ t + C t * deriv ψ t) t :=
+    (hC_deriv t).mul (hψ_diff t).hasDerivAt
+  have hj_all (t : ℝ) : HasModulatedJumpAt I 0 v σ t := by
+    have hCσ : HasDerivAt (fun s ↦ I.compliance s * meanAt (fun x ↦ σ x s) 0)
+        (-(ε * Real.cos t * ψ t + C t * deriv ψ t)) t := by
+      simpa [hC_eq, hmean_σ] using (hCψ t).fun_neg
+    have hMv : HasDerivAt (fun s ↦ I.inertia s * meanAt (fun x ↦ v x s) 0)
+        (ε * Real.cos t * ψ t + C t * deriv ψ t) t := by
+      simpa [hM_eq, hmean_v] using hCψ t
     rw [hasModulatedJumpAt_def]
-    refine ⟨(hv_tr 0).1, (hv_tr 0).1, hCσ.differentiableAt, hMv.differentiableAt, ?_, ?_⟩ <;>
-    · rw [jumpAt_def, (hv_tr 0).2.1, (hv_tr 0).2.2, hψ_one 0 ⟨by norm_num, by norm_num⟩,
-        hmean_ev.eq_of_nhds]
-      try rw [hCσ.deriv]
-      try rw [hMv.deriv]
-      simp [I]; ring
-  have hsupp3 : ∀ x, 3 ≤ |x| → ∀ s ∈ Ioo (-1 : ℝ) 1, v x s = 0 ∧ v x s = 0 := fun x hx s hs ↦ by
-    have hd : ψ (x + s) = 0 := ψ.zero_of_le_dist <| by
-      rw [Real.dist_eq, sub_zero]; change 2 ≤ |x + s|
-      have habs := abs_sub_abs_le_abs_sub x (-s); rw [abs_neg, sub_neg_eq_add] at habs
-      linarith [abs_le.mpr ⟨hs.1.le, hs.2.le⟩]
-    exact ⟨by simp [v, hd], by simp [v, hd]⟩
-  refine ⟨v, v, (isWaveFieldOff_iff M 0 _ v v).mpr hw_univ, hj0, ?_⟩
-  obtain ⟨K, hK⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc (-4 : ℝ) 4)
-    (hψ_smooth.continuous_deriv (by decide)).continuousOn
-  let B : ℝ := max 3 (3 * max K 0)
-  have hB3 : 3 ≤ B := le_max_left _ _
+    refine ⟨(htr t).1, (htr t).2.1, hCσ.differentiableAt, hMv.differentiableAt, ?_, ?_⟩
+    · rw [jumpAt_def, (htr t).2.2.1, (htr t).2.2.2.1, hCσ.deriv]
+      simp [I, f, g, d]
+    · rw [jumpAt_def, (htr t).2.2.2.2.1, (htr t).2.2.2.2.2, hMv.deriv]
+      simp [I, f, g, d]; ring
+  have hzero_gt2 : ∀ r : ℝ, 2 < |r| → f r = 0 ∧ g r = 0 := fun r hr ↦ by
+    have hev : ψ =ᶠ[𝓝 r] 0 := by
+      have hopen : IsOpen {y : ℝ | 2 < |y|} := isOpen_lt continuous_const continuous_abs
+      filter_upwards [hopen.mem_nhds hr] with y hy
+      exact ψ.zero_of_le_dist (by rw [Real.dist_eq, sub_zero]; exact hy.le)
+    have hψr : ψ r = 0 := hev.eq_of_nhds
+    have hdψr : deriv ψ r = 0 :=
+      (hasDerivAt_const r (0 : ℝ)).congr_of_eventuallyEq hev |>.deriv
+    simp [f, g, d, hψr, hdψr]
+  have hsupp_all (t : ℝ) : ∃ R : ℝ, ∀ x, R ≤ |x| → v x t = 0 ∧ σ x t = 0 :=
+    ⟨|t| + 3, fun x hx ↦ by
+      have hr : 2 < |t - x| := by
+        have h1 := abs_sub_abs_le_abs_sub x t
+        rw [abs_sub_comm] at h1
+        linarith [abs_nonneg t]
+      obtain ⟨hf0, hg0⟩ := hzero_gt2 (t - x) hr
+      have hv0 : v x t = 0 := by dsimp [v]; split_ifs <;> assumption
+      exact ⟨hv0, by simp [σ, hv0]⟩⟩
+  have hsupp3 : ∀ x, 3 ≤ |x| → ∀ s ∈ Ioo (-1 : ℝ) 1, v x s = 0 ∧ σ x s = 0 := fun x hx s hs ↦ by
+    have hr : 2 < |s - x| := by
+      have h1 := abs_sub_abs_le_abs_sub x s
+      rw [abs_sub_comm] at h1
+      linarith [abs_lt.mpr hs]
+    obtain ⟨hf0, hg0⟩ := hzero_gt2 (s - x) hr
+    have hv0 : v x s = 0 := by dsimp [v]; split_ifs <;> assumption
+    exact ⟨hv0, by simp [σ, hv0]⟩
+  refine ⟨v, σ, (isWaveFieldOff_iff M 0 _ v σ).mpr hw_univ, hj_all, hsupp_all, ?_⟩
+  obtain ⟨K1, hK1⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc (-4 : ℝ) 4)
+    hf_diff.continuous.continuousOn
+  obtain ⟨K2, hK2⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc (-4 : ℝ) 4)
+    hg_diff.continuous.continuousOn
+  have hd_cont_deriv : Continuous (deriv d) := by
+    have hd_eq : deriv d = fun r ↦ -(((ε * -Real.sin r * ψ r + ε * Real.cos r * deriv ψ r) +
+        (ε * Real.cos r * deriv ψ r + C r * deriv (deriv ψ) r)) / 2) := by
+      ext r
+      have hd1 : HasDerivAt (fun τ ↦ ε * Real.cos τ * ψ τ)
+          (ε * (-Real.sin r) * ψ r + ε * Real.cos r * deriv ψ r) r :=
+        ((Real.hasDerivAt_cos r).const_mul ε).mul (hψ_diff r).hasDerivAt
+      have hd2 : HasDerivAt (fun τ ↦ C τ * deriv ψ τ)
+          (ε * Real.cos r * deriv ψ r + C r * deriv (deriv ψ) r) r :=
+        (hC_deriv r).mul (hdψ_diff r).hasDerivAt
+      exact ((((hd1.add hd2).fun_neg).div_const 2).congr_deriv (by ring)).deriv
+    rw [hd_eq]
+    have hddψ : Continuous (deriv (deriv ψ)) :=
+      ((contDiff_succ_iff_deriv (n := (0 : ℕ∞))).mp hψ_d1.2.2).2.2.continuous
+    have hψc : Continuous ψ := hψ_diff.continuous
+    have hdψc : Continuous (deriv ψ) := hdψ_diff.continuous
+    have hCc : Continuous C := hC_diff.continuous
+    exact (((((Real.continuous_sin.neg.const_mul ε).mul hψc).add
+      ((Real.continuous_cos.const_mul ε).mul hdψc)).add
+      (((Real.continuous_cos.const_mul ε).mul hdψc).add (hCc.mul hddψ))).div_const 2).neg
+  have hderiv_f_cont : Continuous (deriv f) := by
+    have hf_eq : deriv f = fun r ↦ deriv ψ r - deriv d r := funext fun r ↦
+      ((hψ_diff r).hasDerivAt.sub (hd_diff r).hasDerivAt).deriv
+    rw [hf_eq]; exact hdψ_diff.continuous.sub hd_cont_deriv
+  have hderiv_g_cont : Continuous (deriv g) := by
+    have hg_eq : deriv g = fun r ↦ deriv ψ r + deriv d r := funext fun r ↦
+      ((hψ_diff r).hasDerivAt.add (hd_diff r).hasDerivAt).deriv
+    rw [hg_eq]; exact hdψ_diff.continuous.add hd_cont_deriv
+  obtain ⟨K4, hK4⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc (-4 : ℝ) 4)
+    hderiv_f_cont.continuousOn
+  obtain ⟨K5, hK5⟩ := isCompact_Icc.exists_bound_of_continuousOn (s := Icc (-4 : ℝ) 4)
+    hderiv_g_cont.continuousOn
+  let B : ℝ := max 1 (max (max K1 K2) (max K4 K5))
+  have hB1 : 1 ≤ B := le_max_left _ _
   have hfield_B : ∀ x ≠ 0, |x| < 3 → ∀ s ∈ Ioo (-1 : ℝ) 1,
-      |v x s| ≤ B ∧ |v x s| ≤ B ∧
-        |deriv (fun τ ↦ v x τ) s| ≤ B ∧ |deriv (fun τ ↦ v x τ) s| ≤ B := by
+      |v x s| ≤ B ∧ |σ x s| ≤ B ∧
+        |deriv (fun τ ↦ v x τ) s| ≤ B ∧ |deriv (fun τ ↦ σ x τ) s| ≤ B := by
     intro x _ hlt3 s hs
-    obtain ⟨hx1, hx2⟩ := abs_lt.mp hlt3; obtain ⟨hε1, hε2⟩ := abs_lt.mp hε
-    have hamp : |amp x| ≤ 3 := by
-      dsimp [amp]; split_ifs <;> [rw [abs_of_pos (by linarith)]; rw [abs_of_pos (by linarith)]] <;>
-        linarith
-    have hψ1 : |ψ (x + s)| ≤ 1 := by rw [abs_of_nonneg ψ.nonneg]; exact ψ.le_one
-    have hdψ : |deriv ψ (x + s)| ≤ max K 0 :=
-      (Real.norm_eq_abs _ ▸ hK (x + s) ⟨by linarith [hs.1], by linarith [hs.2]⟩).trans
-        (le_max_left K 0)
+    obtain ⟨hx1, hx2⟩ := abs_lt.mp hlt3
+    have hmem : s - x ∈ Icc (-4 : ℝ) 4 := ⟨by linarith [hs.1], by linarith [hs.2]⟩
     have hvB : |v x s| ≤ B := by
-      dsimp [v]; rw [abs_mul]
-      exact (mul_le_mul hamp hψ1 (abs_nonneg _) (by norm_num)).trans (by linarith)
+      dsimp [v]; split_ifs
+      · exact (Real.norm_eq_abs _ ▸ hK1 _ hmem).trans
+          ((le_max_left K1 K2).trans ((le_max_left _ _).trans (le_max_right _ _)))
+      · exact (Real.norm_eq_abs _ ▸ hK2 _ hmem).trans
+          ((le_max_right K1 K2).trans ((le_max_left _ _).trans (le_max_right _ _)))
     have hdvB : |deriv (fun τ ↦ v x τ) s| ≤ B := by
-      rw [(hv_s x s).deriv, abs_mul]
-      exact (mul_le_mul hamp hdψ (abs_nonneg _) (by positivity)).trans (le_max_right _ _)
-    exact ⟨hvB, hvB, hdvB, hdvB⟩
-  have hw_on : IsWaveFieldOffOn M 0 (Ioo (-1 : ℝ) 1) (fun _ _ ↦ 0) v v := by
+      rw [(hv_s x s).deriv]; split_ifs
+      · exact (Real.norm_eq_abs _ ▸ hK4 _ hmem).trans
+          ((le_max_left K4 K5).trans ((le_max_right _ _).trans (le_max_right _ _)))
+      · exact (Real.norm_eq_abs _ ▸ hK5 _ hmem).trans
+          ((le_max_right K4 K5).trans ((le_max_right _ _).trans (le_max_right _ _)))
+    have hσB : |σ x s| ≤ B := by simpa [σ, abs_neg] using hvB
+    have hdσB : |deriv (fun τ ↦ σ x τ) s| ≤ B := by
+      rw [show (fun τ ↦ σ x τ) = fun τ ↦ -v x τ from rfl, deriv.fun_neg, abs_neg]; exact hdvB
+    exact ⟨hvB, hσB, hdvB, hdσB⟩
+  have hw_on : IsWaveFieldOffOn M 0 (Ioo (-1 : ℝ) 1) (fun _ _ ↦ 0) v σ := by
     rw [isWaveFieldOffOn_def] at hw_univ ⊢; exact fun x hx s _ ↦ hw_univ x hx s trivial
-  have hmean_diff := ((hasDerivAt_const 0 (2 : ℝ)).congr_of_eventuallyEq hmean_ev).differentiableAt
   have hconst1 : AEStronglyMeasurable (fun _ : ℝ ↦ (1 : ℝ)) volume := aestronglyMeasurable_const
+  have hψ0 : ψ 0 = 1 := ψ.one_of_mem_closedBall (by simp [ψ.rIn_pos.le])
+  have hC0 : HasDerivAt I.compliance ε 0 := by
+    simpa [hC_eq, Real.cos_zero] using hC_deriv 0
+  have hM0 : HasDerivAt I.inertia ε 0 := by
+    simpa [hM_eq, Real.cos_zero] using hC_deriv 0
+  have hmean_v_diff : DifferentiableAt ℝ (fun s ↦ meanAt (fun x ↦ v x s) 0) 0 := by
+    simp_rw [hmean_v]; exact hψ_diff 0
+  have hmean_σ_diff : DifferentiableAt ℝ (fun s ↦ meanAt (fun x ↦ σ x s) 0) 0 := by
+    simp_rw [hmean_σ]; exact (hψ_diff 0).neg
   exact (hasDerivAt_totalEnergy_of_compactSupport (R := 3) (B := B) hw_on
-    (Ioo_mem_nhds (by norm_num) (by norm_num)) hj0
-    hC_deriv.differentiableAt hM_deriv.differentiableAt hmean_diff hmean_diff
+    (Ioo_mem_nhds (by norm_num) (by norm_num)) (hj_all 0)
+    hC0.differentiableAt hM0.differentiableAt hmean_σ_diff hmean_v_diff
     ((show M.density = fun _ ↦ 1 by ext x; simp [M]) ▸ hconst1)
     ((show M.youngModulus = fun _ ↦ 1 by ext x; simp [M]) ▸ hconst1) aestronglyMeasurable_const
     hsupp3 (fun _ _ _ ↦ ⟨by simp [M]; linarith, by simp [M]; linarith⟩)
     (fun _ _ _ ↦ by simp; linarith) hfield_B).congr_deriv (by
-      rw [externalPower_zero_left, hM_deriv.deriv, hC_deriv.deriv, hmean_ev.eq_of_nhds]
+      rw [externalPower_zero_left, hM0.deriv, hC0.deriv, hmean_v, hmean_σ, hψ0]
       simp [I]; ring)
 
 /-- With zero body force (`F = 0`) and zero interface dissipation (`𝒬_C = 𝒬_M = 0`), sinusoidal
 interface modulations (`ε = -3/4` vs `ε = 3/4`) produce compactly supported classical scattered
-wave packets whose total mechanical energy rate `(d/dt) ℰ_m(0)` is strictly positive in one case
-and strictly negative in the other. -/
+wave packets solving the bulk PDE globally and the modulated jump condition for all `t ∈ ℝ`, whose
+total mechanical energy rate `(d/dt) ℰ_m(0)` is strictly positive in one case and strictly negative
+in the other. -/
 theorem exists_modulation_totalEnergy_deriv_pos_and_neg :
     let M := homogeneousMedium 1 1 zero_lt_one zero_lt_one
     let I_pos := sinusoidalInterfaceModulation 1 1 0 0 (-3 / 4) (-3 / 4) 0 0 1
@@ -735,20 +838,22 @@ theorem exists_modulation_totalEnergy_deriv_pos_and_neg :
       zero_le_one zero_le_one le_rfl le_rfl (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     ∃ v_pos σ_pos v_neg σ_neg : ℝ → ℝ → ℝ,
       IsWaveFieldOff M 0 (fun _ _ ↦ 0) v_pos σ_pos ∧
-      HasModulatedJumpAt I_pos 0 v_pos σ_pos 0 ∧
+      (∀ t : ℝ, HasModulatedJumpAt I_pos 0 v_pos σ_pos t) ∧
+      (∀ t : ℝ, ∃ R : ℝ, ∀ x, R ≤ |x| → v_pos x t = 0 ∧ σ_pos x t = 0) ∧
       DifferentiableAt ℝ (totalEnergy M I_pos 0 v_pos σ_pos) 0 ∧
       0 < deriv (totalEnergy M I_pos 0 v_pos σ_pos) 0 ∧
       IsWaveFieldOff M 0 (fun _ _ ↦ 0) v_neg σ_neg ∧
-      HasModulatedJumpAt I_neg 0 v_neg σ_neg 0 ∧
+      (∀ t : ℝ, HasModulatedJumpAt I_neg 0 v_neg σ_neg t) ∧
+      (∀ t : ℝ, ∃ R : ℝ, ∀ x, R ≤ |x| → v_neg x t = 0 ∧ σ_neg x t = 0) ∧
       DifferentiableAt ℝ (totalEnergy M I_neg 0 v_neg σ_neg) 0 ∧
       deriv (totalEnergy M I_neg 0 v_neg σ_neg) 0 < 0 := by
   intro M I_pos I_neg
-  obtain ⟨v_pos, σ_pos, hw_pos, hj_pos, hd_pos⟩ :=
+  obtain ⟨v_pos, σ_pos, hw_pos, hj_pos, hsupp_pos, hd_pos⟩ :=
     hasDerivAt_totalEnergy_sinusoidal_wavePacket (-3 / 4) (by norm_num) (by norm_num)
-  obtain ⟨v_neg, σ_neg, hw_neg, hj_neg, hd_neg⟩ :=
+  obtain ⟨v_neg, σ_neg, hw_neg, hj_neg, hsupp_neg, hd_neg⟩ :=
     hasDerivAt_totalEnergy_sinusoidal_wavePacket (3 / 4) (by norm_num) (by norm_num)
-  exact ⟨v_pos, σ_pos, v_neg, σ_neg, hw_pos, hj_pos, hd_pos.differentiableAt,
-    by rw [hd_pos.deriv]; norm_num, hw_neg, hj_neg, hd_neg.differentiableAt,
+  exact ⟨v_pos, σ_pos, v_neg, σ_neg, hw_pos, hj_pos, hsupp_pos, hd_pos.differentiableAt,
+    by rw [hd_pos.deriv]; norm_num, hw_neg, hj_neg, hsupp_neg, hd_neg.differentiableAt,
     by rw [hd_neg.deriv]; norm_num⟩
 
 /-- Integrated displacement-jump identity when `𝒬_C = 0`: if `I.complianceDissip = 0` on `(t₀, t)`,

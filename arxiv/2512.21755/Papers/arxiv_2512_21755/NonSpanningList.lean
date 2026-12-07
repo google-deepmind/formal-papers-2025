@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Himanshu Chandrakar, "On Shellability of
-   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v1),
+   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v2),
    https://arxiv.org/abs/2512.21755. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the explicit coordinate slices $C_i$ ($1 \le i \le 2m + 2n + 2mn - 2$) and
 the eight-regime coordinate list of non-spanning pairs from Section 4 of Himanshu Chandrakar,
-"On Shellability of 3-Cut Complexes of Hexagonal Grid Graphs" (`arXiv:2512.21755v1`), proved under
+"On Shellability of 3-Cut Complexes of Hexagonal Grid Graphs" (`arXiv:2512.21755v2`), proved under
 standard Lean axioms. We establish the exact equivalence between the explicit coordinate list and
 the structural family `hexNonSpanPairs`, deduce the empty-slice conditions, count the listed pairs,
 and derive the explicit coordinate formulations of the non-spanning and spanning pair lemmas.
@@ -45,7 +45,7 @@ and derive the explicit coordinate formulations of the non-spanning and spanning
 
 ## Source correspondence
 
-* Section 4 (`arXiv:2512.21755v1`, lines 52–85, explicit slices $C_i$ and empty-$C_i$ remark):
+* Section 4 (`arXiv:2512.21755v2`, lines 52–85, explicit slices $C_i$ and empty-$C_i$ remark):
   `hexCandidatePairsCi`, `IsExplicitNonSpanCoordPair`, `hexListedNonSpanPairsCi`,
   `hexListedNonSpanPairs`, `hexListedNonSpanPairsCi_eq_empty`.
 * Section 4, Lemma 4.3 and
@@ -58,7 +58,7 @@ and derive the explicit coordinate formulations of the non-spanning and spanning
 
 ## Formalization Notes
 
-* In Section 4 (`arXiv:2512.21755v1`), regime (8) prints $(i, i + m + 1)$ across the entire
+* In Section 4 (`arXiv:2512.21755v2`), regime (8) prints $(i, i + m + 1)$ across the entire
   punctured interval, whereas for the top-row range $i > 2n + 2mn$ ($m \ge 2$) the non-spanning
   pair is $(i, i + m)$ (`IsExplicitNonSpanCoordPair`), and Lemma 4.3 prints $6mn + 2m + 2n - 6$ in
   place of $\delta_{m,n} = 6mn + 2m + 2n - 4$ (`card_hexListedNonSpanPairs`); concrete

@@ -22,10 +22,10 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Topology.Instances.EReal.Lemmas
 
 /-!
-# Counterexamples for Boundary Regularity Omissions in `arXiv:2509.18304v1`
+# Counterexamples for Boundary Regularity Omissions in `arXiv:2509.18304v2`
 
 Formal counterexamples on `EuclideanSpace ℝ (Fin 2)` showing that two propositions in
-`main.tex` (`arXiv:2509.18304v1`) require additional boundary
+`main.tex` (`arXiv:2509.18304v2`) require additional boundary
 regularity beyond `IsBilevelSolvable`:
 
 1. `\label{prop:dist-g-strong-duality}` (`main.tex:230-247`): under `IsBilevelSolvable` and
@@ -51,7 +51,7 @@ regularity beyond `IsBilevelSolvable`:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2509.18304v1`):
+Anchored to `main.tex` (`arXiv:2509.18304v2`):
 - `\label{prop:dist-g-strong-duality}` (`main.tex:230-247`):
   `erratum_prop_dist_g_strong_duality_counterexample`.
 - `\label{prop:compact-equivalence}` (`main.tex:269-288`):

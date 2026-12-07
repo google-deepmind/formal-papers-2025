@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bruno Mera, Tomoki Ozawa, "Relaxation
-   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v1),
+   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v2),
    https://arxiv.org/abs/2511.11394, DOI: https://doi.org/10.1103/d766-sns5. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -45,7 +45,7 @@ import Mathlib.Tactic.Ring
 Formalizes the nonvanishing spectral gap, exact Berry curvature density, and Bloch-sphere
 homotopy invariance of the Chern number for the two-band massive Dirac model in Bruno Mera and
 Tomoki Ozawa, *Relaxation toward an Ideal Chern Band through Coupling to a Markovian Bath*
-(`arXiv:2511.11394v1`, Paragraph 7, `arxiv_v2.tex:219-242`), using standard Lean axioms:
+(`arXiv:2511.11394v2`, Paragraph 7, `arxiv_v2.tex:219-242`), using standard Lean axioms:
 
 1. **Gap nonvanishing and Berry curvature**: nonvanishing gap for $M \notin \{-2, 0, 2\}$ and the
    exact normalized Bloch-vector Berry curvature formula

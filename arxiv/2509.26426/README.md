@@ -1,5 +1,7 @@
 # A Linear-Time 1.5-Approximation for Broadcasting in k-Cycle Graphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Linear-Time 1.5-Approximation for Broadcasting in k-Cycle Graphs*
 (compiled TeX title: *Improved Approximation for Broadcasting in k-cycle Graphs*) by Jeffrey
 Bringolf, Anne-Laure Ehresmann, and Hovhannes A. Harutyunyan (`arXiv:2509.26426`).

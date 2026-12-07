@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2511.21696v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Wei Liu, Muhammad Aamir Ali, and Yanrong An, *New Interval Calculus with Application to Interval Differential Equations* (`arXiv:2511.21696v1`), inside `namespace Papers.arxiv_2511_21696`.
 
 ## Formalization Notes
@@ -39,7 +41,7 @@ The notes below record mathematical statement discrepancies identified in `New_i
 - **Counterexample and formalization**: Disproved in `erratum_diff_ghdiff_converse` ([`ErrataCounterexamples.lean`](Papers/arxiv_2511_21696/ErrataCounterexamples.lean)); the valid forward implication (`diff_ghdiff_forward`) and exact endpoint characterization (`differentiableOn_ri_iff_endpoints`) are proved in [`Derivative.lean`](Papers/arxiv_2511_21696/Derivative.lean).
 
 #### 7. Mixed global Moore vs new scalar scaling in Example 4.10 (L1474–1495)
-- **Source statement** (`New_interval_operator.tex`, L1474–1495): Defines $\overline{f} : \mathbb{R} \to \mathbb{R}_{\mathcal{I}}$ by $\overline{f}(x) = [0, 1](1 - x^2 \sin\frac{1}{x})$ for $x \neq 0$ ($\overline{f}(0) = [0, 1]$), then evaluates $\overline{f}_{gH}'(0)$ using Moore scaling $[0, 1] \odot (1 - h^2 \sin\frac{1}{h})$ (L1483–1484) and $\overline{f}'(0)$ using new scaling $(1 - h^2 \sin\frac{1}{h}) \cdot [0, 1]$ (L1490).
+- **Source statement** (`New_interval_operator.tex`, L1474–1495): Defines $\overline{f} : \mathbb{R} \to \mathbb{R}_{\mathcal{I}}$ by $\overline{f}(x) = [0, 1]\,(1 - x^2 \sin\frac{1}{x})$ for $x \neq 0$ ($\overline{f}(0) = [0, 1]$), then evaluates $\overline{f}_{gH}'(0)$ using Moore scaling $[0, 1] \odot (1 - h^2 \sin\frac{1}{h})$ (L1483–1484) and $\overline{f}'(0)$ using new scaling $(1 - h^2 \sin\frac{1}{h}) \cdot [0, 1]$ (L1490).
 - **Note**: The two scalar products disagree globally and Moore scaling leaves $\mathbb{R}_{\mathcal{I}}$ outside $(-1, 1)$: by the intermediate value theorem on $[1/2, 6/\pi]$, $1 - x^2 \sin\frac{1}{x}$ vanishes at some $x_0 \in [1/2, 6/\pi]$, yielding $[0, 1] \odot 0 = [0, 0] \notin \mathbb{R}_{\mathcal{I}}$, while at $x = 6/\pi$ one has $1 - x^2 \sin\frac{1}{x} < 0$ so Moore scaling yields $[1 - x^2 \sin\frac{1}{x}, 0]$ rather than $(1 - x^2 \sin\frac{1}{x}) \cdot [0, 1]$. Near $x = 0$ (e.g., on $[-1/2, 1/2]$), $1 - x^2 \sin\frac{1}{x} > 0$ so Moore scaling stays in $\mathbb{R}_{\mathcal{I}}$, and under global new scaling $\overline{f}_{\mathrm{new}}(x) = (1 - x^2 \sin\frac{1}{x}) \cdot [0, 1]$ both derivatives vanish at $0$.
 - **Counterexample & verification**: Disproved in `erratum_ex4_global_moore_scaling` ([`ErrataCounterexamples.lean`](Papers/arxiv_2511_21696/ErrataCounterexamples.lean)); both global new-scaling on $\mathbb{R}$ and local Moore scaling on $[-1/2, 1/2]$ are verified in `example_ex4_gh_vs_new` ([`Derivative.lean`](Papers/arxiv_2511_21696/Derivative.lean)).
 
@@ -101,7 +103,6 @@ Scope notes:
 
 ## Module Map
 
-- [Papers/arxiv_2511_21696.lean](Papers/arxiv_2511_21696/): public umbrella module re-exporting all submodules below.
 - [IntervalSpace.lean](Papers/arxiv_2511_21696/IntervalSpace.lean) (§2–§2.2.2): `RI` (non-degenerate intervals $[a_l, a_r]$ with $a_l < a_r$), center/radius accessors `RI.c`/`RI.w`/`RI.ofCR`, embedding `RI.toRealInterval`, orderings `LinearOrder RI` (`RI.phi`, `RI.le_iff_phi_nonpos`), `RI.preceq` ($\preccurlyeq$), `RI.subinterval` ($\subseteq$), `AddCommGroup RI`, `IsOrderedAddMonoid RI`, `Module ℝ RI`, and Moore comparisons (`RI.add_vs_mooreAdd`, `RI.smul_vs_mooreSmul`).
 - [Arithmetic.lean](Papers/arxiv_2511_21696/Arithmetic.lean) (§2.2.3–§2.3): subtraction and Hukuhara/`gH`-difference comparisons (`RI.hSub?`, `RI.ghSub`, `RI.sub_vs_moore_ghSub`), multiplication, powers, division (`RI.instCommRing`, `RI.instAlgebraReal`, `RI.ofReal`, `RI.div?`, `RI.inv?`), repaired multiplicative inverse (`RI.existsUnique_mul_inv`), repaired order-multiplication equivalences (`RI.mul_le_mul_iff_of_pos`, `RI.mul_le_mul_iff_of_neg`), repaired binomial expansion (`RI.add_pow_binomial`), and Moore multiplication/division non-comparability tables.
 - [HilbertSpace.lean](Papers/arxiv_2511_21696/HilbertSpace.lean) (§2.4): `NormedAddCommGroup RI`, `InnerProductSpace ℝ RI`, `CompleteSpace RI`, linear isometry `RI.toEuclidean`, repaired parallelogram law (`RI.parallelogram_law`), convergence characterization (`RI.tendsto_iff_c_w`), and multiplicative norm bound (`RI.norm_mul_le`).

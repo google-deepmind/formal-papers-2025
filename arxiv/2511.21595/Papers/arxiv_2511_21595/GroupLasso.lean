@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauro Bernardi, Antonio Canale, Marco
    Stefanucci, "Degrees of Freedom in Penalized Regression: Model Selection with Adaptive
-   Penalties", arXiv:2511.21595 (v1), https://arxiv.org/abs/2511.21595. Original paper copyright
+   Penalties", arXiv:2511.21595 (v3), https://arxiv.org/abs/2511.21595. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ unbiasedness, universal deterministic bounds, continuity along the regularizatio
 orthonormal and singleton-group closed-form specializations for fixed-weight Group Lasso from
 Section 2.2 (`secs/2_theory.tex`) and Appendices A and B (`secs/5_appendix_A.tex`,
 `secs/6_appendix_B.tex`) of Mauro Bernardi, Antonio Canale, and Marco Stefanucci, *"Degrees of
-Freedom in Penalized Regression: Model Selection with Adaptive Penalties"*, `arXiv:2511.21595v1`,
+Freedom in Penalized Regression: Model Selection with Adaptive Penalties"*, `arXiv:2511.21595v3`,
 proved under standard Lean axioms.
 
 ## Source correspondence

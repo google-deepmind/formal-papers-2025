@@ -43,7 +43,7 @@ open MeasureTheory ProbabilityTheory Real
 
 /-- **Counterexample to literal Theorem 2.3**: for $m = 1$, $p = 1/2$, and
 $a = 1/10 > 0$, a single centered fair Bernoulli variable $X_1 \in \{1/2, -1/2\}$ on the uniform
-probability space `Fin 2` satisfies all hypotheses of `\label{thm_corInPM}` while
+probability space `Fin 2` satisfies all hypotheses of Theorem 2.3 while
 $\mathrm{Pr}(|X_0| > 1/10) = 1 > \exp(-2(1/10)^2 / 1)$. -/
 theorem thm_corInPM_counterexample :
     ∃ (X : Fin 1 → Fin 2 → ℝ),

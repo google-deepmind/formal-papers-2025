@@ -42,7 +42,7 @@ dissipation and shallow water flow -- the dam-break problem* (`arXiv:2502.08329`
 ## Source correspondence
 
 Compiled source: `shallow_variable_2.tex` (`arXiv:2502.08329`).
-* Section 5, Lemma 5.2 (`\label{lemma_H}`, lines 1079–1113):
+* Section 5, Lemma 5.2 (`shallow_variable_2.tex:1079-1113`):
   `swEnergy_shock_diff_factor`, `leftShockEnergyProd_leftCriticalDepth`,
   `leftShockEnergyProd_pos`, `hasDerivAt_leftShockEnergyProd`, `strictMonoOn_leftShockEnergyProd`,
   `leftShockEnergyProd_nonneg`.

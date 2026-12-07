@@ -33,7 +33,7 @@ import Papers.arxiv_2508_14736.L2ToLInfty
 This module formalizes the single-step harmonic replacement approximation and inductive dyadic
 iteration (`\eqref{integral decay}`) inside the proof of Proposition 3.1
 (`\label{interior holder regularity}`) in Section 3 of *Borderline regularity in singular free
-boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`, lines 318–366), under standard Lean
+boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`, lines 318–366), under standard Lean
 axioms.
 
 Given a local minimizer `u ∈ W^{1,2}(B_1(0))` of `dirichletPotentialEnergy σ` in the normalized
@@ -51,7 +51,7 @@ smallness regime `⨍_{B_1(0)} u² ≤ 1` and `|σ(x, t)| ≤ δ`, we establish:
 
 ## Source correspondence
 
-* `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`), Section 3, proof of
+* `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`), Section 3, proof of
   Proposition 3.1 (`\label{interior holder regularity}`, lines 318–366) and `\eqref{integral
   decay}`: `exists_const_approx_step`, `exists_dyadic_const_approx`.
 

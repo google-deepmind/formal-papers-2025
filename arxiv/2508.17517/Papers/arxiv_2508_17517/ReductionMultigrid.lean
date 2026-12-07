@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Dargaville, R. P. Smedley-Stevenson, P.
    N. Smith, C. C. Pain, "Solving advection equations with reduction multigrids on GPUs",
-   arXiv:2508.17517, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
+   arXiv:2508.17517v3, https://arxiv.org/abs/2508.17517. Original paper copyright (c) 2025 the
    author(s) (UK Ministry of Defence © Crown owned copyright 2025/AWE), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -21,7 +21,7 @@ public import Mathlib.LinearAlgebra.Matrix.IsDiag
 
 Lean 4 formalization (under standard Lean axioms) of the algebraic reduction multigrid framework
 from Section 2 (`sec:reduction`) of Dargaville, Smedley-Stevenson, Smith, and Pain,
-"Solving advection equations with reduction multigrids on GPUs" (`arXiv:2508.17517`).
+"Solving advection equations with reduction multigrids on GPUs" (`arXiv:2508.17517v3`).
 
 ## Main declarations
 
@@ -69,7 +69,7 @@ Corresponds to `paper.tex`, Section 2 (`sec:reduction`,
 lines 232–286), equations `eq:air_two`, `eq:prolong`, `eq:z`, and `eq:f_point`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix
 
@@ -90,31 +90,31 @@ def cfMatrix (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R)
 theorem cfMatrix_def (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R)
     (A_cc : Matrix C C R) :
     cfMatrix A_ff A_fc A_cf A_cc = Matrix.fromBlocks A_ff A_fc A_cf A_cc :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem cfMatrix_apply₁₁ (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R)
     (A_cc : Matrix C C R) (i j : F) :
     cfMatrix A_ff A_fc A_cf A_cc (Sum.inl i) (Sum.inl j) = A_ff i j :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem cfMatrix_apply₁₂ (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R)
     (A_cc : Matrix C C R) (i : F) (j : C) :
     cfMatrix A_ff A_fc A_cf A_cc (Sum.inl i) (Sum.inr j) = A_fc i j :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem cfMatrix_apply₂₁ (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R)
     (A_cc : Matrix C C R) (i : C) (j : F) :
     cfMatrix A_ff A_fc A_cf A_cc (Sum.inr i) (Sum.inl j) = A_cf i j :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem cfMatrix_apply₂₂ (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R)
     (A_cc : Matrix C C R) (i j : C) :
     cfMatrix A_ff A_fc A_cf A_cc (Sum.inr i) (Sum.inr j) = A_cc i j :=
-  rfl
+  by rfl
 
 /-- Block prolongation operator `[W; I]` mapping coarse vectors `C → R` to `F ⊕ C → R`. -/
 def prolongationOp [DecidableEq C] [Zero R] [One R] (W : Matrix F C R) :
@@ -124,19 +124,19 @@ def prolongationOp [DecidableEq C] [Zero R] [One R] (W : Matrix F C R) :
 /-- Definitional expansion of `prolongationOp`. -/
 theorem prolongationOp_def [DecidableEq C] [Zero R] [One R] (W : Matrix F C R) :
     prolongationOp W = Matrix.fromRows W 1 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem prolongationOp_apply_inl [DecidableEq C] [Zero R] [One R] (W : Matrix F C R)
     (f : F) (c : C) :
     prolongationOp W (Sum.inl f) c = W f c :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem prolongationOp_apply_inr [DecidableEq C] [Zero R] [One R] (W : Matrix F C R)
     (c c' : C) :
     prolongationOp W (Sum.inr c) c' = (1 : Matrix C C R) c c' :=
-  rfl
+  by rfl
 
 /-- Classical one-point prolongation `[0; I]` extending coarse vectors by zero at F-points. -/
 def onePointProlongation (F C R : Type*) [DecidableEq C] [Zero R] [One R] :
@@ -146,19 +146,19 @@ def onePointProlongation (F C R : Type*) [DecidableEq C] [Zero R] [One R] :
 /-- Definitional expansion of `onePointProlongation`. -/
 theorem onePointProlongation_def (F C R : Type*) [DecidableEq C] [Zero R] [One R] :
     onePointProlongation F C R = prolongationOp (0 : Matrix F C R) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem onePointProlongation_apply_inl (F C R : Type*) [DecidableEq C] [Zero R] [One R]
     (f : F) (c : C) :
     onePointProlongation F C R (Sum.inl f) c = 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem onePointProlongation_apply_inr (F C R : Type*) [DecidableEq C] [Zero R] [One R]
     (c c' : C) :
     onePointProlongation F C R (Sum.inr c) c' = (1 : Matrix C C R) c c' :=
-  rfl
+  by rfl
 
 /-- Block restriction operator `[Z I]` mapping `F ⊕ C → R` to coarse vectors `C → R`. -/
 def restrictionOp [DecidableEq C] [Zero R] [One R] (Z : Matrix C F R) :
@@ -168,19 +168,19 @@ def restrictionOp [DecidableEq C] [Zero R] [One R] (Z : Matrix C F R) :
 /-- Definitional expansion of `restrictionOp`. -/
 theorem restrictionOp_def [DecidableEq C] [Zero R] [One R] (Z : Matrix C F R) :
     restrictionOp Z = Matrix.fromCols Z 1 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem restrictionOp_apply_inl [DecidableEq C] [Zero R] [One R] (Z : Matrix C F R)
     (c : C) (f : F) :
     restrictionOp Z c (Sum.inl f) = Z c f :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem restrictionOp_apply_inr [DecidableEq C] [Zero R] [One R] (Z : Matrix C F R)
     (c c' : C) :
     restrictionOp Z c (Sum.inr c') = (1 : Matrix C C R) c c' :=
-  rfl
+  by rfl
 
 end CFBlockDefs
 
@@ -237,7 +237,7 @@ noncomputable def idealRestrictionBlock {F C R : Type*} [Fintype F] [DecidableEq
 theorem idealRestrictionBlock_def {F C R : Type*} [Fintype F] [DecidableEq F] [CommRing R]
     (A_ff : Matrix F F R) (A_cf : Matrix C F R) :
     idealRestrictionBlock A_ff A_cf = -(A_cf * A_ff⁻¹) :=
-  rfl
+  by rfl
 
 /-- Ideal prolongation block `-A_ff⁻¹ * A_fc`. -/
 noncomputable def idealProlongationBlock {F C R : Type*} [Fintype F] [DecidableEq F] [CommRing R]
@@ -248,7 +248,7 @@ noncomputable def idealProlongationBlock {F C R : Type*} [Fintype F] [DecidableE
 theorem idealProlongationBlock_def {F C R : Type*} [Fintype F] [DecidableEq F] [CommRing R]
     (A_ff : Matrix F F R) (A_fc : Matrix F C R) :
     idealProlongationBlock A_ff A_fc = -(A_ff⁻¹ * A_fc) :=
-  rfl
+  by rfl
 
 /-- Approximate ideal restriction block `-A_cf * B_ff` for a sparse inverse `B_ff ≈ A_ff⁻¹`. -/
 def approxIdealRestrictionBlock {F C R : Type*} [Fintype F] [Ring R]
@@ -259,14 +259,14 @@ def approxIdealRestrictionBlock {F C R : Type*} [Fintype F] [Ring R]
 theorem approxIdealRestrictionBlock_def {F C R : Type*} [Fintype F] [Ring R]
     (A_cf : Matrix C F R) (B_ff : Matrix F F R) :
     approxIdealRestrictionBlock A_cf B_ff = -(A_cf * B_ff) :=
-  rfl
+  by rfl
 
 /-- When the approximate inverse equals `A_ff⁻¹`, `approxIdealRestrictionBlock` coincides with
 `idealRestrictionBlock`. -/
 theorem approxIdealRestrictionBlock_eq_ideal {F C R : Type*} [Fintype F] [DecidableEq F]
     [CommRing R] (A_ff : Matrix F F R) (A_cf : Matrix C F R) :
     approxIdealRestrictionBlock A_cf A_ff⁻¹ = idealRestrictionBlock A_ff A_cf :=
-  rfl
+  by rfl
 
 /-- When `A_ff` is a unit, `idealRestrictionBlock A_ff A_cf` solves `Z * A_ff = -A_cf`. -/
 theorem idealRestrictionBlock_mul {F C R : Type*} [Fintype F] [DecidableEq F] [CommRing R]
@@ -302,7 +302,7 @@ theorem coarseGalerkinOp_def [Semiring R] (A_ff : Matrix F F R) (A_fc : Matrix F
     (A_cf : Matrix C F R) (A_cc : Matrix C C R) (W : Matrix F C R) (Z : Matrix C F R) :
     coarseGalerkinOp A_ff A_fc A_cf A_cc W Z =
       restrictionOp Z * cfMatrix A_ff A_fc A_cf A_cc * prolongationOp W :=
-  rfl
+  by rfl
 
 /-- Bridge to `Matrix.amgCoarseMatrix`. -/
 theorem coarseGalerkinOp_eq_amgCoarseMatrix [Semiring R] (A_ff : Matrix F F R)
@@ -468,7 +468,7 @@ theorem fPointSmoothStep_def [Fintype F] [Fintype C] [Ring R] (A_ff : Matrix F F
     (e_f : F → R) :
     fPointSmoothStep A_ff A_fc B_ff r_f e_c e_f =
       e_f + B_ff *ᵥ (r_f - A_fc *ᵥ e_c - A_ff *ᵥ e_f) :=
-  rfl
+  by rfl
 
 /-- `k` consecutive up F-point smoothing steps holding `e_c` fixed. -/
 def fPointSmoothIter [Fintype F] [Fintype C] [Ring R] (A_ff : Matrix F F R)
@@ -482,7 +482,7 @@ def fPointSmoothIter [Fintype F] [Fintype C] [Ring R] (A_ff : Matrix F F R)
 theorem fPointSmoothIter_zero [Fintype F] [Fintype C] [Ring R] (A_ff : Matrix F F R)
     (A_fc : Matrix F C R) (B_ff : Matrix F F R) (r_f : F → R) (e_c : C → R) (e_f : F → R) :
     fPointSmoothIter A_ff A_fc B_ff r_f e_c 0 e_f = e_f :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem fPointSmoothIter_succ [Fintype F] [Fintype C] [Ring R] (A_ff : Matrix F F R)
@@ -491,7 +491,7 @@ theorem fPointSmoothIter_succ [Fintype F] [Fintype C] [Ring R] (A_ff : Matrix F 
     fPointSmoothIter A_ff A_fc B_ff r_f e_c (k + 1) e_f =
       fPointSmoothStep A_ff A_fc B_ff r_f e_c
         (fPointSmoothIter A_ff A_fc B_ff r_f e_c k e_f) :=
-  rfl
+  by rfl
 
 /-- Block smoother matrix `fromBlocks B_ff 0 0 0` acting solely on F-points. -/
 def fPointSmootherMatrix (C : Type*) [Zero R] (B_ff : Matrix F F R) :
@@ -501,31 +501,31 @@ def fPointSmootherMatrix (C : Type*) [Zero R] (B_ff : Matrix F F R) :
 /-- Definitional expansion of `fPointSmootherMatrix`. -/
 theorem fPointSmootherMatrix_def (C : Type*) [Zero R] (B_ff : Matrix F F R) :
     fPointSmootherMatrix C B_ff = Matrix.fromBlocks B_ff 0 0 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem fPointSmootherMatrix_apply₁₁ (C : Type*) [Zero R] (B_ff : Matrix F F R)
     (i j : F) :
     fPointSmootherMatrix C B_ff (Sum.inl i) (Sum.inl j) = B_ff i j :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem fPointSmootherMatrix_apply₁₂ (C : Type*) [Zero R] (B_ff : Matrix F F R)
     (i : F) (j : C) :
     fPointSmootherMatrix C B_ff (Sum.inl i) (Sum.inr j) = 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem fPointSmootherMatrix_apply₂₁ (C : Type*) [Zero R] (B_ff : Matrix F F R)
     (i : C) (j : F) :
     fPointSmootherMatrix C B_ff (Sum.inr i) (Sum.inl j) = 0 :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem fPointSmootherMatrix_apply₂₂ (C : Type*) [Zero R] (B_ff : Matrix F F R)
     (i j : C) :
     fPointSmootherMatrix C B_ff (Sum.inr i) (Sum.inr j) = 0 :=
-  rfl
+  by rfl
 
 /-- Full-vector up F-point smoothing step `e + fPointSmootherMatrix C B_ff *ᵥ (r - A *ᵥ e)` on
 `F ⊕ C`. -/
@@ -540,7 +540,7 @@ theorem fPointFullSmoothStep_def [Fintype F] [Fintype C] [Ring R]
     (B_ff : Matrix F F R) (r e : F ⊕ C → R) :
     fPointFullSmoothStep A_ff A_fc A_cf A_cc B_ff r e =
       e + fPointSmootherMatrix C B_ff *ᵥ (r - cfMatrix A_ff A_fc A_cf A_cc *ᵥ e) :=
-  rfl
+  by rfl
 
 /-- `k` consecutive full-vector up F-point smoothing steps on `F ⊕ C`. -/
 def fPointFullSmoothIter [Fintype F] [Fintype C] [Ring R]
@@ -555,7 +555,7 @@ theorem fPointFullSmoothIter_zero [Fintype F] [Fintype C] [Ring R]
     (A_ff : Matrix F F R) (A_fc : Matrix F C R) (A_cf : Matrix C F R) (A_cc : Matrix C C R)
     (B_ff : Matrix F F R) (r e : F ⊕ C → R) :
     fPointFullSmoothIter A_ff A_fc A_cf A_cc B_ff r 0 e = e :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem fPointFullSmoothIter_succ [Fintype F] [Fintype C] [Ring R]
@@ -564,7 +564,7 @@ theorem fPointFullSmoothIter_succ [Fintype F] [Fintype C] [Ring R]
     fPointFullSmoothIter A_ff A_fc A_cf A_cc B_ff r (k + 1) e =
       fPointFullSmoothStep A_ff A_fc A_cf A_cc B_ff r
         (fPointFullSmoothIter A_ff A_fc A_cf A_cc B_ff r k e) :=
-  rfl
+  by rfl
 
 @[simp, grind =]
 theorem fPointFullSmoothStep_inr [Fintype F] [Fintype C] [Ring R]
@@ -681,7 +681,7 @@ theorem coarseGridCorrectionOp_def [Ring R] (A_ff : Matrix F F R) (A_fc : Matrix
     (A_coarse_inv : Matrix C C R) :
     coarseGridCorrectionOp A_ff A_fc A_cf A_cc W Z A_coarse_inv =
       1 - prolongationOp W * A_coarse_inv * restrictionOp Z * cfMatrix A_ff A_fc A_cf A_cc :=
-  rfl
+  by rfl
 
 /-- Bridge from `coarseGridCorrectionOp` to `Matrix.amgErrorPropagation` when using the exact
 inverse of `coarseGalerkinOp`. -/
@@ -710,7 +710,7 @@ theorem twoGridReductionProp_def [Ring R] (A_ff : Matrix F F R) (A_fc : Matrix F
     twoGridReductionProp A_ff A_fc A_cf A_cc W Z A_coarse_inv B_ff_smooth =
       (1 - fPointSmootherMatrix C B_ff_smooth * cfMatrix A_ff A_fc A_cf A_cc) *
         coarseGridCorrectionOp A_ff A_fc A_cf A_cc W Z A_coarse_inv :=
-  rfl
+  by rfl
 
 /-- Under ideal restriction (`Z * A_ff = -A_cf`) and invertible `A_coarse = A_cc + Z * A_fc`,
 the coarse-grid correction operator simplifies to `fromBlocks 1 (-W) 0 0` for every `W`. -/
@@ -864,7 +864,7 @@ def vCycleCorrection.{u, v} {R : Type u} [Ring R] :
 theorem vCycleCorrection_coarsest.{u, v} {R : Type u} [Ring R] {n : Type v} [Fintype n]
     [DecidableEq n] (A A_inv : Matrix n n R) (b x₀ : n → R) :
     vCycleCorrection (ReductionHierarchy.coarsest A A_inv) b x₀ = x₀ + A_inv *ᵥ (b - A *ᵥ x₀) :=
-  rfl
+  by rfl
 
 /-- Exactness predicate on a `ReductionHierarchy R A`: at the coarsest level `A` is a unit with
 exact inverse `A_inv = A⁻¹`, and at each refinement level `A_ff` is a unit, `Z` is the ideal
@@ -1078,12 +1078,12 @@ def evenOddEquiv (n : ℕ) : Fin ((n + 1) / 2) ⊕ Fin (n / 2) ≃ Fin n where
 @[simp]
 theorem evenOddEquiv_inl (n : ℕ) (i : Fin ((n + 1) / 2)) :
     (evenOddEquiv n (Sum.inl i) : ℕ) = 2 * i.val :=
-  rfl
+  by rfl
 
 @[simp]
 theorem evenOddEquiv_inr (n : ℕ) (j : Fin (n / 2)) :
     (evenOddEquiv n (Sum.inr j) : ℕ) = 2 * j.val + 1 :=
-  rfl
+  by rfl
 
 /-- Odd/even red-black index bijection `Fin (n / 2) ⊕ Fin ((n + 1) / 2) ≃ Fin n` placing the
 odd points in `F` and the even points in `C`. -/
@@ -1093,12 +1093,12 @@ def oddEvenEquiv (n : ℕ) : Fin (n / 2) ⊕ Fin ((n + 1) / 2) ≃ Fin n :=
 @[simp]
 theorem oddEvenEquiv_inl (n : ℕ) (i : Fin (n / 2)) :
     (oddEvenEquiv n (Sum.inl i) : ℕ) = 2 * i.val + 1 :=
-  rfl
+  by rfl
 
 @[simp]
 theorem oddEvenEquiv_inr (n : ℕ) (j : Fin ((n + 1) / 2)) :
     (oddEvenEquiv n (Sum.inr j) : ℕ) = 2 * j.val :=
-  rfl
+  by rfl
 
 private theorem isDiag_of_even_step {n m : ℕ} {R : Type*} [Zero R] {A : Matrix (Fin n) (Fin n) R}
     (hA : A.IsTridiagonal) (f : Fin m → Fin n) (p : ℕ)

@@ -22,6 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2507.19008"
     source_category: "arxiv"
     arxiv: "2507.19008"
+    arxiv_version: "v1"
     submitted_date: "2025-07-25"
     updated_date: "2025-07-28"
     doi: "10.4204/EPTCS.423.3"

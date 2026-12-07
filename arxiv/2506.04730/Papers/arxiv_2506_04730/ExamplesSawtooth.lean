@@ -13,16 +13,16 @@ module
 public import PaperLib.Dynamics.LinearDynamics.Chaos.JClass
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Papers.arxiv_2506_04730.Examples
-public import Papers.arxiv_2506_04730.WeightedTranslation
 
 import Mathlib.MeasureTheory.Function.LpSeminorm.ChebyshevMarkov
 import Papers.arxiv_2506_04730.AperiodicCriteria
 import Papers.arxiv_2506_04730.AperiodicSufficiency
+import Papers.arxiv_2506_04730.WeightedTranslation
 
 /-!
 # Example 2.10: Nonzero $J$-Vector for a Non-Hypercyclic Sawtooth Weighted Translation
 
-This module formalizes Example 2.10 and Figure 1 (`a.eps`) of Imanzadeh Fard,
+This module formalizes Example 2.10 and Figure 1 (`a.pdf`) of Imanzadeh Fard,
 Azimi, and Akbarbaglu, *"$J$-class weighted translations on locally compact groups"*,
 `arXiv:2506.04730v2`, under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -273,6 +273,12 @@ theorem sawtoothWeight_le_two (x : Multiplicative ℝ) : sawtoothWeight x ≤ 2 
 theorem sawtoothWeight_bddAbove : BddAbove (Set.range sawtoothWeight) :=
   ⟨2, by rintro _ ⟨x, rfl⟩; exact sawtoothWeight_le_two x⟩
 
+theorem sawtoothWeight_memLp : MemLp sawtoothWeight ∞ lebesgueAddMult :=
+  memLp_top_of_bound sawtoothWeight_continuous.measurable.aestronglyMeasurable 2
+    (Filter.Eventually.of_forall fun x ↦ by
+      rw [Real.norm_of_nonneg (sawtoothWeight_pos x).le]
+      exact sawtoothWeight_le_two x)
+
 end SawtoothWeight
 
 /-! ### Example 2.10: $J$-vector $\chi_{[0, 1/4]}$ and non-hypercyclicity of $T_{2, \omega}$ -/
@@ -296,12 +302,12 @@ theorem example28_isJVector_indicator {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp_top 
     have hK : IsCompact K := isCompact_Icc.image continuous_ofAdd
     Dynamics.IsJVector
         (weightedTranslation lebesgueAddMult (p := p) a sawtoothWeight
-          sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_bddAbove)
+          sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_memLp)
         (MeasureTheory.indicatorConstLp p hK.measurableSet
           (IsCompact.measure_lt_top hK).ne (1 : ℂ)) ∧
       Dynamics.IsJClass
         (weightedTranslation lebesgueAddMult (p := p) a sawtoothWeight
-          sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_bddAbove) := by
+          sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_memLp) := by
   intro a K hK
   have : lebesgueAddMult.IsMulRightInvariant := lebesgueAddMult_isMulRightInvariant
   have : IsFiniteMeasureOnCompacts lebesgueAddMult := lebesgueAddMult_isFiniteMeasureOnCompacts
@@ -313,193 +319,193 @@ theorem example28_isJVector_indicator {p : ℝ≥0∞} [Fact (1 ≤ p)] (hp_top 
       ext t; simp [K]
     rw [hpre, Real.volume_Icc]
     norm_num
-  have h_cond : ∀ Δ : Set (Multiplicative ℝ), IsCompact Δ → 0 < lebesgueAddMult Δ →
+  have hi : ∀ Δ : Set (Multiplicative ℝ), IsCompact Δ → 0 < lebesgueAddMult Δ →
       ∃ (E : ℕ → Set (Multiplicative ℝ)) (n : ℕ → ℕ),
         StrictMono n ∧ (∀ k, E k ⊆ Δ) ∧ (∀ k, MeasurableSet (E k)) ∧
         Filter.Tendsto (fun k ↦ lebesgueAddMult (E k)) Filter.atTop (nhds (lebesgueAddMult Δ)) ∧
         Filter.Tendsto
           (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (invBackwardWeightProd a sawtoothWeight (n k) x))
             (lebesgueAddMult.restrict (E k)))
-          Filter.atTop (nhds 0) ∧
-        Filter.Tendsto
-          (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (forwardWeightProd a sawtoothWeight (n k) x))
-            (lebesgueAddMult.restrict K))
           Filter.atTop (nhds 0) := by
     intro Δ hΔ _
     refine ⟨fun _ ↦ Δ, fun k ↦ k, strictMono_id, fun _ ↦ Subset.rfl, fun _ ↦ hΔ.measurableSet,
-      tendsto_const_nhds, ?_, ?_⟩
-    · rcases Δ.eq_empty_or_nonempty with rfl | ⟨_, _⟩
-      · refine tendsto_const_nhds.congr fun k ↦ ?_
-        simp
-      obtain ⟨R, hR⟩ := hΔ.isBounded.subset_closedBall (1 : Multiplicative ℝ)
-      obtain ⟨N, hN⟩ := exists_nat_gt ((R + 1) / 2)
-      have h_large : ∀ (i : ℕ) (x : Multiplicative ℝ), N ≤ i → x ∈ Δ →
-          sawtoothWeight (x * a ^ (-(i : ℤ))) = 2 := by
-        intro i x hi hx
-        have hxR : |Multiplicative.toAdd x| ≤ R := by
-          have h1 : dist (Multiplicative.toAdd x)
-              (Multiplicative.toAdd (1 : Multiplicative ℝ)) ≤ R := Metric.mem_closedBall.mp (hR hx)
-          rwa [Real.dist_eq, toAdd_one, sub_zero] at h1
-        have hshift : Multiplicative.toAdd (x * a ^ (-(i : ℤ))) =
-            Multiplicative.toAdd x - 2 * (i : ℝ) := by
-          simp [a, sub_eq_add_neg]; ring
-        have hi_gt : R + 1 < 2 * (i : ℝ) := by
-          have h1 : (R + 1) / 2 < (i : ℝ) := hN.trans_le (Nat.cast_le.mpr hi)
-          linarith
-        have hle_neg1 : Multiplicative.toAdd (x * a ^ (-(i : ℤ))) ≤ -1 := by
-          rw [hshift]
-          have := (abs_le.mp hxR).2
-          linarith
-        exact sawtoothWeight_le_neg_one hle_neg1
-      have h_bound : ∀ (k : ℕ) (x : Multiplicative ℝ), x ∈ Δ →
-          invBackwardWeightProd a sawtoothWeight k x ≤ (8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k := by
-        intro k x hx
-        rw [invBackwardWeightProd_apply, inv_le_iff_one_le_mul₀'
-          (Finset.prod_pos fun _ _ ↦ sawtoothWeight_pos _)]
-        by_cases hkN : k ≤ N
-        · have hprod : ((4 : ℝ)⁻¹) ^ k ≤
-              ∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ))) := by
-            calc
-              ((4 : ℝ)⁻¹) ^ k = ∏ _i ∈ Finset.range k, (1 / 4 : ℝ) := by simp
-              _ ≤ ∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
-                prod_le_prod_nonneg _ (fun _ _ ↦ by norm_num) fun i _ ↦ sawtoothWeight_ge_quarter _
-          have h2k : (2 : ℝ) ^ k ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hkN
-          have h4k : (4 : ℝ) ^ k ≤ (4 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hkN
-          have h8 : (2 : ℝ) ^ N * (4 : ℝ) ^ N = (8 : ℝ) ^ N := by
-            rw [← mul_pow]; norm_num
+      tendsto_const_nhds, ?_⟩
+    rcases Δ.eq_empty_or_nonempty with rfl | ⟨_, _⟩
+    · refine tendsto_const_nhds.congr fun k ↦ ?_
+      simp
+    obtain ⟨R, hR⟩ := hΔ.isBounded.subset_closedBall (1 : Multiplicative ℝ)
+    obtain ⟨N, hN⟩ := exists_nat_gt ((R + 1) / 2)
+    have h_large : ∀ (i : ℕ) (x : Multiplicative ℝ), N ≤ i → x ∈ Δ →
+        sawtoothWeight (x * a ^ (-(i : ℤ))) = 2 := by
+      intro i x hi hx
+      have hxR : |Multiplicative.toAdd x| ≤ R := by
+        have h1 : dist (Multiplicative.toAdd x)
+            (Multiplicative.toAdd (1 : Multiplicative ℝ)) ≤ R := Metric.mem_closedBall.mp (hR hx)
+        rwa [Real.dist_eq, toAdd_one, sub_zero] at h1
+      have hshift : Multiplicative.toAdd (x * a ^ (-(i : ℤ))) =
+          Multiplicative.toAdd x - 2 * (i : ℝ) := by
+        simp [a, sub_eq_add_neg]; ring
+      have hi_gt : R + 1 < 2 * (i : ℝ) := by
+        have h1 : (R + 1) / 2 < (i : ℝ) := hN.trans_le (Nat.cast_le.mpr hi)
+        linarith
+      have hle_neg1 : Multiplicative.toAdd (x * a ^ (-(i : ℤ))) ≤ -1 := by
+        rw [hshift]
+        have := (abs_le.mp hxR).2
+        linarith
+      exact sawtoothWeight_le_neg_one hle_neg1
+    have h_bound : ∀ (k : ℕ) (x : Multiplicative ℝ), x ∈ Δ →
+        invBackwardWeightProd a sawtoothWeight k x ≤ (8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k := by
+      intro k x hx
+      rw [invBackwardWeightProd_apply, inv_le_iff_one_le_mul₀'
+        (Finset.prod_pos fun _ _ ↦ sawtoothWeight_pos _)]
+      by_cases hkN : k ≤ N
+      · have hprod : ((4 : ℝ)⁻¹) ^ k ≤
+            ∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ))) := by
           calc
-            1 = ((4 : ℝ)⁻¹) ^ k * ((2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k) * (4 : ℝ) ^ k := by
-              rw [← mul_pow, ← mul_pow, ← mul_pow]; norm_num
-            _ ≤ (∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
-                ((2 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) * (4 : ℝ) ^ N := by
-              have h_sub : ((4 : ℝ)⁻¹) ^ k * ((2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k) ≤
-                  (∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
-                    ((2 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) := by
-                have h2k' : (2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k ≤ (2 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k :=
-                  mul_le_mul_of_nonneg_right h2k (pow_nonneg (by norm_num) k)
-                exact mul_le_mul hprod h2k'
-                  (mul_nonneg (pow_nonneg (by norm_num) k) (pow_nonneg (by norm_num) k))
-                  (Finset.prod_nonneg fun _ _ ↦ (sawtoothWeight_pos _).le)
-              exact mul_le_mul h_sub h4k (pow_nonneg (by norm_num) k)
-                (mul_nonneg (Finset.prod_nonneg fun _ _ ↦ (sawtoothWeight_pos _).le)
-                  (mul_nonneg (pow_nonneg (by norm_num) N) (pow_nonneg (by norm_num) k)))
-            _ = (∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
-                ((8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) := by
-              rw [← h8]; ring
-        · push Not at hkN
-          have hsplit : Finset.range k = Finset.Ico 0 N ∪ Finset.Ico N k := by
-            rw [Finset.range_eq_Ico]
-            exact (Finset.Ico_union_Ico_eq_Ico (Nat.zero_le N) hkN.le).symm
-          rw [hsplit, Finset.prod_union (Finset.Ico_disjoint_Ico_consecutive 0 N k)]
-          have h1 : ((4 : ℝ)⁻¹) ^ N ≤
-              ∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))) := by
-            calc
-              ((4 : ℝ)⁻¹) ^ N = ∏ _i ∈ Finset.Ico 0 N, (1 / 4 : ℝ) := by simp
-              _ ≤ ∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
-                prod_le_prod_nonneg _ (fun _ _ ↦ by norm_num) fun i _ ↦ sawtoothWeight_ge_quarter _
-          have h2 : (2 : ℝ) ^ (k - N) ≤
-              ∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ))) := by
-            calc
-              (2 : ℝ) ^ (k - N) = ∏ _i ∈ Finset.Ico N k, (2 : ℝ) := by
-                simp [Finset.prod_const, Nat.card_Ico]
-              _ ≤ ∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
-                prod_le_prod_nonneg _ (fun _ _ ↦ by norm_num) fun i hi ↦
-                  (h_large i x (Finset.mem_Ico.mp hi).1 hx).ge
-          have hpow_eq : (2 : ℝ) ^ k = (2 : ℝ) ^ N * (2 : ℝ) ^ (k - N) := by
-            rw [← pow_add, Nat.add_sub_of_le hkN.le]
-          calc
-            1 = ((4 : ℝ) ^ N * ((4 : ℝ)⁻¹) ^ N) * ((2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k) := by
-              rw [← mul_pow, ← mul_pow]; norm_num
-            _ = ((4 : ℝ) ^ N * (2 : ℝ) ^ N * ((4 : ℝ)⁻¹) ^ N) *
-                  ((2 : ℝ) ^ (k - N) * ((2 : ℝ)⁻¹) ^ k) := by
-              rw [hpow_eq]; ring
-            _ ≤ ((8 : ℝ) ^ N *
-                  (∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))))) *
-                ((∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
-                  ((2 : ℝ)⁻¹) ^ k) := by
-              have h42_eq : (4 : ℝ) ^ N * (2 : ℝ) ^ N = (8 : ℝ) ^ N := by
-                rw [← mul_pow]; norm_num
-              rw [h42_eq]
-              have hleft : (8 : ℝ) ^ N * ((4 : ℝ)⁻¹) ^ N ≤
-                  (8 : ℝ) ^ N * ∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
-                mul_le_mul_of_nonneg_left h1 (pow_nonneg (by norm_num) N)
-              have hright : (2 : ℝ) ^ (k - N) * ((2 : ℝ)⁻¹) ^ k ≤
-                  (∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
-                    ((2 : ℝ)⁻¹) ^ k :=
-                mul_le_mul_of_nonneg_right h2 (pow_nonneg (by norm_num) k)
-              exact mul_le_mul hleft hright
-                (mul_nonneg (pow_nonneg (by norm_num) (k - N)) (pow_nonneg (by norm_num) k))
-                (mul_nonneg (pow_nonneg (by norm_num) N)
-                  (Finset.prod_nonneg fun _ _ ↦ (sawtoothWeight_pos _).le))
-            _ = (∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
-                (∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
-                ((8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) := by ring
-      have hb_tendsto : Filter.Tendsto (fun k : ℕ ↦ (8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k)
-          Filter.atTop (nhds 0) := by
-        simpa only [mul_zero] using tendsto_const_nhds.mul
-          (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2 : ℝ)⁻¹) (by norm_num) (by norm_num))
-      have hofReal : Filter.Tendsto (fun k : ℕ ↦ ENNReal.ofReal ((8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k))
-          Filter.atTop (nhds 0) := by
-        simpa only [ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal hb_tendsto
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hofReal (fun _ ↦ zero_le)
-        fun k ↦ essSup_ofReal_restrict_le lebesgueAddMult hΔ.measurableSet fun x hx ↦ h_bound k x hx
-    · have h_K_step : ∀ (i : ℕ) (x : Multiplicative ℝ), x ∈ K →
-          sawtoothWeight (x * a ^ (i + 1)) ≤ 11 / 16 := by
-        intro i x hx
-        rcases hx with ⟨t, ⟨ht0, ht14⟩, rfl⟩
-        have hshift : Multiplicative.toAdd (Multiplicative.ofAdd t * a ^ (i + 1)) =
-            t + 2 * ((i + 1 : ℕ) : ℝ) := by
-          simp [a, nsmul_eq_mul]; ring
-        have h_periodic : ∀ (m : ℕ) (s : ℝ), 0 ≤ s → s ≤ 1 / 4 →
-            sawtoothWeight (Multiplicative.ofAdd (s + 2 * (m : ℝ))) =
-              sawtoothWeight (Multiplicative.ofAdd s) := by
-          intro m
-          induction m with
-          | zero => intro s _ _; simp
-          | succ m ih =>
-            intro s hs0 hs14
-            have hgt1 : 1 < Multiplicative.toAdd
-                (Multiplicative.ofAdd (s + 2 * ((m + 1 : ℕ) : ℝ))) := by
-              simp; linarith
-            rw [sawtoothWeight_period_two hgt1]
-            have hsub : Multiplicative.ofAdd (s + 2 * ((m + 1 : ℕ) : ℝ)) *
-                Multiplicative.ofAdd (-2) =
-                Multiplicative.ofAdd (s + 2 * (m : ℝ)) := by
-              ext; simp; ring
-            rw [hsub]
-            exact ih s hs0 hs14
-        have heq_arg : Multiplicative.ofAdd t * a ^ (i + 1) =
-            Multiplicative.ofAdd (t + 2 * ((i + 1 : ℕ) : ℝ)) := by
-          ext; exact hshift
-        rw [heq_arg, h_periodic (i + 1) t ht0 ht14]
-        rcases eq_or_lt_of_le ht0 with rfl | ht_pos
-        · rw [sawtoothWeight_Ioc_neg_one_zero (by simp) (by simp)]
-          simp
-          norm_num
-        · rw [sawtoothWeight_Ioc_zero_one (by simpa using ht_pos) (by simp; linarith)]
-          simp only [toAdd_ofAdd]
-          linarith
-      have h_K_bound : ∀ (k : ℕ) (x : Multiplicative ℝ), x ∈ K →
-          forwardWeightProd a sawtoothWeight k x ≤ (11 / 16 : ℝ) ^ k := by
-        intro k x hx
-        rw [forwardWeightProd_apply]
+            ((4 : ℝ)⁻¹) ^ k = ∏ _i ∈ Finset.range k, (1 / 4 : ℝ) := by simp
+            _ ≤ ∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
+              prod_le_prod_nonneg _ (fun _ _ ↦ by norm_num) fun i _ ↦ sawtoothWeight_ge_quarter _
+        have h2k : (2 : ℝ) ^ k ≤ (2 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hkN
+        have h4k : (4 : ℝ) ^ k ≤ (4 : ℝ) ^ N := pow_le_pow_right₀ (by norm_num) hkN
+        have h8 : (2 : ℝ) ^ N * (4 : ℝ) ^ N = (8 : ℝ) ^ N := by
+          rw [← mul_pow]; norm_num
         calc
-          ∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (i + 1)) ≤
-              ∏ _i ∈ Finset.range k, (11 / 16 : ℝ) :=
-            prod_le_prod_nonneg _ (fun _ _ ↦ (sawtoothWeight_pos _).le) fun i _ ↦ h_K_step i x hx
-          _ = (11 / 16 : ℝ) ^ k := by rw [Finset.prod_const, Finset.card_range]
-      have hb_tendsto : Filter.Tendsto (fun k : ℕ ↦ (11 / 16 : ℝ) ^ k) Filter.atTop (nhds 0) :=
-        tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
-      have hofReal : Filter.Tendsto (fun k : ℕ ↦ ENNReal.ofReal ((11 / 16 : ℝ) ^ k))
-          Filter.atTop (nhds 0) := by
-        simpa only [ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal hb_tendsto
-      exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hofReal (fun _ ↦ zero_le)
-        fun k ↦ essSup_ofReal_restrict_le lebesgueAddMult hK.measurableSet
-          fun x hx ↦ h_K_bound k x hx
+          1 = ((4 : ℝ)⁻¹) ^ k * ((2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k) * (4 : ℝ) ^ k := by
+            rw [← mul_pow, ← mul_pow, ← mul_pow]; norm_num
+          _ ≤ (∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
+              ((2 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) * (4 : ℝ) ^ N := by
+            have h_sub : ((4 : ℝ)⁻¹) ^ k * ((2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k) ≤
+                (∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
+                  ((2 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) := by
+              have h2k' : (2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k ≤ (2 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k :=
+                mul_le_mul_of_nonneg_right h2k (pow_nonneg (by norm_num) k)
+              exact mul_le_mul hprod h2k'
+                (mul_nonneg (pow_nonneg (by norm_num) k) (pow_nonneg (by norm_num) k))
+                (Finset.prod_nonneg fun _ _ ↦ (sawtoothWeight_pos _).le)
+            exact mul_le_mul h_sub h4k (pow_nonneg (by norm_num) k)
+              (mul_nonneg (Finset.prod_nonneg fun _ _ ↦ (sawtoothWeight_pos _).le)
+                (mul_nonneg (pow_nonneg (by norm_num) N) (pow_nonneg (by norm_num) k)))
+          _ = (∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
+              ((8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) := by
+            rw [← h8]; ring
+      · push Not at hkN
+        have hsplit : Finset.range k = Finset.Ico 0 N ∪ Finset.Ico N k := by
+          rw [Finset.range_eq_Ico]
+          exact (Finset.Ico_union_Ico_eq_Ico (Nat.zero_le N) hkN.le).symm
+        rw [hsplit, Finset.prod_union (Finset.Ico_disjoint_Ico_consecutive 0 N k)]
+        have h1 : ((4 : ℝ)⁻¹) ^ N ≤
+            ∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))) := by
+          calc
+            ((4 : ℝ)⁻¹) ^ N = ∏ _i ∈ Finset.Ico 0 N, (1 / 4 : ℝ) := by simp
+            _ ≤ ∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
+              prod_le_prod_nonneg _ (fun _ _ ↦ by norm_num) fun i _ ↦ sawtoothWeight_ge_quarter _
+        have h2 : (2 : ℝ) ^ (k - N) ≤
+            ∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ))) := by
+          calc
+            (2 : ℝ) ^ (k - N) = ∏ _i ∈ Finset.Ico N k, (2 : ℝ) := by
+              simp [Finset.prod_const, Nat.card_Ico]
+            _ ≤ ∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
+              prod_le_prod_nonneg _ (fun _ _ ↦ by norm_num) fun i hi ↦
+                (h_large i x (Finset.mem_Ico.mp hi).1 hx).ge
+        have hpow_eq : (2 : ℝ) ^ k = (2 : ℝ) ^ N * (2 : ℝ) ^ (k - N) := by
+          rw [← pow_add, Nat.add_sub_of_le hkN.le]
+        calc
+          1 = ((4 : ℝ) ^ N * ((4 : ℝ)⁻¹) ^ N) * ((2 : ℝ) ^ k * ((2 : ℝ)⁻¹) ^ k) := by
+            rw [← mul_pow, ← mul_pow]; norm_num
+          _ = ((4 : ℝ) ^ N * (2 : ℝ) ^ N * ((4 : ℝ)⁻¹) ^ N) *
+                ((2 : ℝ) ^ (k - N) * ((2 : ℝ)⁻¹) ^ k) := by
+            rw [hpow_eq]; ring
+          _ ≤ ((8 : ℝ) ^ N *
+                (∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))))) *
+              ((∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
+                ((2 : ℝ)⁻¹) ^ k) := by
+            have h42_eq : (4 : ℝ) ^ N * (2 : ℝ) ^ N = (8 : ℝ) ^ N := by
+              rw [← mul_pow]; norm_num
+            rw [h42_eq]
+            have hleft : (8 : ℝ) ^ N * ((4 : ℝ)⁻¹) ^ N ≤
+                (8 : ℝ) ^ N * ∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ))) :=
+              mul_le_mul_of_nonneg_left h1 (pow_nonneg (by norm_num) N)
+            have hright : (2 : ℝ) ^ (k - N) * ((2 : ℝ)⁻¹) ^ k ≤
+                (∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
+                  ((2 : ℝ)⁻¹) ^ k :=
+              mul_le_mul_of_nonneg_right h2 (pow_nonneg (by norm_num) k)
+            exact mul_le_mul hleft hright
+              (mul_nonneg (pow_nonneg (by norm_num) (k - N)) (pow_nonneg (by norm_num) k))
+              (mul_nonneg (pow_nonneg (by norm_num) N)
+                (Finset.prod_nonneg fun _ _ ↦ (sawtoothWeight_pos _).le))
+          _ = (∏ i ∈ Finset.Ico 0 N, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
+              (∏ i ∈ Finset.Ico N k, sawtoothWeight (x * a ^ (-(i : ℤ)))) *
+              ((8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k) := by ring
+    have hb_tendsto : Filter.Tendsto (fun k : ℕ ↦ (8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k)
+        Filter.atTop (nhds 0) := by
+      simpa only [mul_zero] using tendsto_const_nhds.mul
+        (tendsto_pow_atTop_nhds_zero_of_lt_one (r := (2 : ℝ)⁻¹) (by norm_num) (by norm_num))
+    have hofReal : Filter.Tendsto (fun k : ℕ ↦ ENNReal.ofReal ((8 : ℝ) ^ N * ((2 : ℝ)⁻¹) ^ k))
+        Filter.atTop (nhds 0) := by
+      simpa only [ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal hb_tendsto
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hofReal (fun _ ↦ zero_le)
+      fun k ↦ essSup_ofReal_restrict_le lebesgueAddMult hΔ.measurableSet fun x hx ↦ h_bound k x hx
+  have hii : Filter.Tendsto
+      (fun k ↦ essSup (fun x ↦ ENNReal.ofReal (forwardWeightProd a sawtoothWeight k x))
+        (lebesgueAddMult.restrict K))
+      Filter.atTop (nhds 0) := by
+    have h_K_step : ∀ (i : ℕ) (x : Multiplicative ℝ), x ∈ K →
+        sawtoothWeight (x * a ^ (i + 1)) ≤ 11 / 16 := by
+      intro i x hx
+      rcases hx with ⟨t, ⟨ht0, ht14⟩, rfl⟩
+      have hshift : Multiplicative.toAdd (Multiplicative.ofAdd t * a ^ (i + 1)) =
+          t + 2 * ((i + 1 : ℕ) : ℝ) := by
+        simp [a, nsmul_eq_mul]; ring
+      have h_periodic : ∀ (m : ℕ) (s : ℝ), 0 ≤ s → s ≤ 1 / 4 →
+          sawtoothWeight (Multiplicative.ofAdd (s + 2 * (m : ℝ))) =
+            sawtoothWeight (Multiplicative.ofAdd s) := by
+        intro m
+        induction m with
+        | zero => intro s _ _; simp
+        | succ m ih =>
+          intro s hs0 hs14
+          have hgt1 : 1 < Multiplicative.toAdd
+              (Multiplicative.ofAdd (s + 2 * ((m + 1 : ℕ) : ℝ))) := by
+            simp; linarith
+          rw [sawtoothWeight_period_two hgt1]
+          have hsub : Multiplicative.ofAdd (s + 2 * ((m + 1 : ℕ) : ℝ)) *
+              Multiplicative.ofAdd (-2) =
+              Multiplicative.ofAdd (s + 2 * (m : ℝ)) := by
+            ext; simp; ring
+          rw [hsub]
+          exact ih s hs0 hs14
+      have heq_arg : Multiplicative.ofAdd t * a ^ (i + 1) =
+          Multiplicative.ofAdd (t + 2 * ((i + 1 : ℕ) : ℝ)) := by
+        ext; exact hshift
+      rw [heq_arg, h_periodic (i + 1) t ht0 ht14]
+      rcases eq_or_lt_of_le ht0 with rfl | ht_pos
+      · rw [sawtoothWeight_Ioc_neg_one_zero (by simp) (by simp)]
+        simp
+        norm_num
+      · rw [sawtoothWeight_Ioc_zero_one (by simpa using ht_pos) (by simp; linarith)]
+        simp only [toAdd_ofAdd]
+        linarith
+    have h_K_bound : ∀ (k : ℕ) (x : Multiplicative ℝ), x ∈ K →
+        forwardWeightProd a sawtoothWeight k x ≤ (11 / 16 : ℝ) ^ k := by
+      intro k x hx
+      rw [forwardWeightProd_apply]
+      calc
+        ∏ i ∈ Finset.range k, sawtoothWeight (x * a ^ (i + 1)) ≤
+            ∏ _i ∈ Finset.range k, (11 / 16 : ℝ) :=
+          prod_le_prod_nonneg _ (fun _ _ ↦ (sawtoothWeight_pos _).le) fun i _ ↦ h_K_step i x hx
+        _ = (11 / 16 : ℝ) ^ k := by rw [Finset.prod_const, Finset.card_range]
+    have hb_tendsto : Filter.Tendsto (fun k : ℕ ↦ (11 / 16 : ℝ) ^ k) Filter.atTop (nhds 0) :=
+      tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num) (by norm_num)
+    have hofReal : Filter.Tendsto (fun k : ℕ ↦ ENNReal.ofReal ((11 / 16 : ℝ) ^ k))
+        Filter.atTop (nhds 0) := by
+      simpa only [ENNReal.ofReal_zero] using ENNReal.tendsto_ofReal hb_tendsto
+    exact tendsto_of_tendsto_of_tendsto_of_le_of_le tendsto_const_nhds hofReal (fun _ ↦ zero_le)
+      fun k ↦ essSup_ofReal_restrict_le lebesgueAddMult hK.measurableSet
+        fun x hx ↦ h_K_bound k x hx
   have hJvec := isJVector_indicator_of_weight_conditions lebesgueAddMult hp_top a
     (passesThroughCompacts_real_of_ne_zero (by norm_num)) sawtoothWeight
-    sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_bddAbove hK hK_pos
-    h_cond
+    sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_memLp hK hK_pos
+    hi hii
   refine ⟨hJvec, hJvec.isJClass (fun h0 ↦ ?_)⟩
   have hp_ne_zero : p ≠ 0 := (zero_lt_one.trans_le (Fact.out (p := 1 ≤ p))).ne'
   have hnorm : ‖(MeasureTheory.indicatorConstLp p hK.measurableSet
@@ -518,11 +524,11 @@ theorem example28_not_isHypercyclic {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_t
     let a : Multiplicative ℝ := Multiplicative.ofAdd 2
     ¬ Dynamics.IsHypercyclic
         (weightedTranslation lebesgueAddMult (p := p) a sawtoothWeight
-          sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_bddAbove) := by
+          sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_memLp) := by
   intro a
   have : lebesgueAddMult.IsMulRightInvariant := lebesgueAddMult_isMulRightInvariant
   let T := weightedTranslation lebesgueAddMult (p := p) a sawtoothWeight
-    sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_bddAbove
+    sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_memLp
   have hp_ne_zero : p ≠ 0 := (zero_lt_one.trans_le hp.out).ne'
   let S : Set (Multiplicative ℝ) :=
     ⋃ k : ℤ, Multiplicative.ofAdd '' Set.Icc (2 * (k : ℝ) + 1 / 2) (2 * (k : ℝ) + 1)
@@ -621,7 +627,7 @@ theorem example28_not_isHypercyclic {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_t
       have hshift_ae : ∀ᵐ x ∂lebesgueAddMult, x * a ^ (-(n : ℤ)) ∈ S → f (x * a ^ (-(n : ℤ))) = 0 :=
         hmp.quasiMeasurePreserving.ae hf_ae_zero
       filter_upwards [weightedTranslation_pow_ae lebesgueAddMult (p := p) a sawtoothWeight
-        sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_bddAbove n f,
+        sawtoothWeight_continuous.measurable sawtoothWeight_pos sawtoothWeight_memLp n f,
         hshift_ae] with x hxT hxS hx_in_S
       rw [hxT, hxS ((hS_inv n x).mp hx_in_S), mul_zero]
     have hnorm_ge : ‖g₀‖ ≤ ‖(T ^ n) f - g₀‖ := by
@@ -658,6 +664,7 @@ theorem example28_not_isHypercyclic {p : ℝ≥0∞} [hp : Fact (1 ≤ p)] (hp_t
       by_cases hxS : x ∈ S
       · rw [Set.indicator_of_mem hxS, eNorm_mul]
         have hfw_ge : 1 ≤ forwardWeightProd a sawtoothWeight n x := by
+          rw [forwardWeightProd_apply]
           refine one_le_prod_of_one_le _ fun i _ ↦ hS_weight _ ?_
           have h_pos_mem : ∀ (m : ℕ) (z : Multiplicative ℝ), z ∈ S → z * a ^ m ∈ S := by
             intro m z hz

@@ -27,17 +27,17 @@ import TauCeti.Probability.Distributions.Gamma.Cdf
 
 This module defines the uniform metric `supDist`, the deficit renewal operator `deficitRenewalOp`,
 and the truncated tail distance `tailTruncDist`, proves contractivity of `deficitRenewalOp`
-(`supDist_deficitRenewalOp_le`, `\label{v(Tx,Ty)}`), and establishes the uniform continuity
+(`supDist_deficitRenewalOp_le`, eq. 21), and establishes the uniform continuity
 estimates for the defective deficit tail (`supDist_deficitTail_le`, `supDist_deficitTail_le_symm`,
-`supDist_deficitTail_le_of_ae_eq_Ioc`, `supDist_strictRuinProb_le`, Theorem 2
-`\label{theorem-deficit,KanDist-}`) in Section 3.2 of Lazaros Kanellopoulos, *"Some continuity
-estimates for ruin probability and other ruin-related quantities"* (`arXiv:2511.12218v1`), in
-standard Lean axioms.
+`supDist_deficitTail_le_of_ae_eq_Ioc`, `supDist_strictRuinProb_le`, Theorem 2, eq. 18) in
+Section 3.2 of Lazaros Kanellopoulos, *"Some continuity estimates for ruin probability and other
+ruin-related quantities"* (`arXiv:2511.12218v1`), in standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.«arxiv-2511.12218».supDist`, `Papers.«arxiv-2511.12218».deficitRenewalOp`,
-  `Papers.«arxiv-2511.12218».tailTruncDist`.
+  `Papers.«arxiv-2511.12218».tailTruncDist`,
+  `Papers.«arxiv-2511.12218».tailTruncDist_zero_eq_Ioc_add`.
 * `Papers.«arxiv-2511.12218».supDist_deficitRenewalOp_le`,
   `Papers.«arxiv-2511.12218».supDist_deficitTail_le`,
   `Papers.«arxiv-2511.12218».supDist_deficitTail_le_symm`,
@@ -46,11 +46,10 @@ standard Lean axioms.
 
 ## Source correspondence
 
-* Section 3.2, Theorem 2 (`\label{theorem-deficit,KanDist-}`), `\label{operator-3}`,
-  `\label{operator-4}`, `\label{v(Tx,Ty)}` (lines 360–421): `supDist`, `deficitRenewalOp`,
-  `supDist_deficitRenewalOp_le`, `tailTruncDist`, `supDist_deficitTail_le`,
-  `supDist_deficitTail_le_symm`, `supDist_deficitTail_le_of_ae_eq_Ioc`,
-  `supDist_strictRuinProb_le`.
+* Section 3.2, Theorem 2 (eq. 18) and eqs. (19)–(21) (lines 360–421): `supDist`,
+  `deficitRenewalOp`, `supDist_deficitRenewalOp_le`, `tailTruncDist`,
+  `tailTruncDist_zero_eq_Ioc_add`, `supDist_deficitTail_le`, `supDist_deficitTail_le_symm`,
+  `supDist_deficitTail_le_of_ae_eq_Ioc`, `supDist_strictRuinProb_le`.
 -/
 
 public section
@@ -58,6 +57,7 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2511_12218
@@ -171,7 +171,7 @@ theorem deficitRenewalOp_deficitTail {Ω : Type*} [MeasurableSpace Ω] {P : Meas
 private lemma integral_Ioi_zero_measureReal_Ioi {μX : Measure ℝ} [IsFiniteMeasure μX]
     (h_supp : μX (Set.Iio 0) = 0) (h_int : Integrable (fun x : ℝ ↦ |x|) μX) :
     (∫ t in Set.Ioi (0 : ℝ), μX.real (Set.Ioi t)) = ∫ x, x ∂μX :=
-  μX.setIntegral_Ioi_zero_measureReal_Ioi h_supp h_int
+  setIntegral_Ioi_zero_measureReal_Ioi h_supp h_int
 
 /-- Invariance of the unit-interval cone `{x | ∀ u ≥ 0, 0 ≤ x u ∧ x u ≤ 1}` under
 `deficitRenewalOp lam c z μX` when `0 ≤ z` and `claimLoadRatio lam μX c < 1`. -/
@@ -182,7 +182,7 @@ theorem deficitRenewalOp_mapsTo_unitInterval {lam c z : ℝ} {μX : Measure ℝ}
     (hx_meas : Measurable x) (hx_b : ∀ u ≥ 0, 0 ≤ x u ∧ x u ≤ 1) {u : ℝ} (hu : 0 ≤ u) :
     0 ≤ deficitRenewalOp lam c z μX x u ∧ deficitRenewalOp lam c z μX x u ≤ 1 := by
   have h_tail_int : ∀ a : ℝ, IntegrableOn (fun s ↦ μX.real (Set.Ioi s)) (Set.Ioi a) :=
-    fun a ↦ μX.integrableOn_Ioi_measureReal_Ioi h_int a
+    fun a ↦ integrableOn_Ioi_measureReal_Ioi h_int a
   have h_meas_tail : Measurable fun s : ℝ ↦ μX.real (Set.Ioi s) :=
     (Antitone.measurable (f := fun s : ℝ ↦ μX (Set.Ioi s)) fun _ _ hab ↦
       measure_mono (Set.Ioi_subset_Ioi hab)).ennreal_toReal
@@ -242,7 +242,7 @@ theorem supDist_deficitRenewalOp_le {lam c z : ℝ} {μX : Measure ℝ} [IsFinit
     rintro _ ⟨v, hv, rfl⟩
     exact (abs_sub (x v) (y v)).trans (add_le_add (hBx ⟨v, hv, rfl⟩) (hBy ⟨v, hv, rfl⟩))
   have h_tail_int : IntegrableOn (fun s ↦ μX.real (Set.Ioi s)) (Set.Ioi 0) :=
-    μX.integrableOn_Ioi_measureReal_Ioi h_int 0
+    integrableOn_Ioi_measureReal_Ioi h_int 0
   have h_meas_tail : Measurable fun s : ℝ ↦ μX.real (Set.Ioi s) :=
     (Antitone.measurable (f := fun s : ℝ ↦ μX (Set.Ioi s)) fun _ _ hab ↦
       measure_mono (Set.Ioi_subset_Ioi hab)).ennreal_toReal
@@ -331,10 +331,26 @@ theorem antitone_tailTruncDist {μ ν : Measure ℝ} [IsFiniteMeasure μ] [IsFin
     (hμ : Integrable (fun x : ℝ ↦ |x|) μ) (hν : Integrable (fun x : ℝ ↦ |x|) ν) :
     Antitone (fun y : ℝ ↦ tailTruncDist y μ ν) := fun y₁ y₂ hy ↦ by
   have hi : IntegrableOn (fun t ↦ |μ.real (Set.Ioi t) - ν.real (Set.Ioi t)|) (Set.Ioi y₁) :=
-    ((μ.integrableOn_Ioi_measureReal_Ioi hμ y₁).sub
-      (ν.integrableOn_Ioi_measureReal_Ioi hν y₁)).norm
+    ((integrableOn_Ioi_measureReal_Ioi hμ y₁).sub
+      (integrableOn_Ioi_measureReal_Ioi hν y₁)).norm
   exact setIntegral_mono_set hi (ae_of_all _ fun _ ↦ abs_nonneg _)
     (Eventually.of_forall fun _ ht ↦ Set.Ioi_subset_Ioi hy ht)
+
+/-- Decomposition of `\mathcal{Q}_0(\mu, \nu)` at any threshold `y ≥ 0` into the `(0, y]`
+contribution and `\mathcal{Q}_y(\mu, \nu)`:
+`tailTruncDist 0 μ ν = (∫ t in Set.Ioc 0 y, |μ.real (Set.Ioi t) - ν.real (Set.Ioi t)|) +
+tailTruncDist y μ ν`. -/
+theorem tailTruncDist_zero_eq_Ioc_add {y : ℝ} {μ ν : Measure ℝ} [IsFiniteMeasure μ]
+    [IsFiniteMeasure ν] (hμ : Integrable (fun x : ℝ ↦ |x|) μ)
+    (hν : Integrable (fun x : ℝ ↦ |x|) ν) (hy : 0 ≤ y) :
+    tailTruncDist 0 μ ν =
+      (∫ t in Set.Ioc 0 y, |μ.real (Set.Ioi t) - ν.real (Set.Ioi t)|) + tailTruncDist y μ ν := by
+  have hi : IntegrableOn (fun t ↦ |μ.real (Set.Ioi t) - ν.real (Set.Ioi t)|) (Set.Ioi 0) :=
+    ((integrableOn_Ioi_measureReal_Ioi hμ 0).sub
+      (integrableOn_Ioi_measureReal_Ioi hν 0)).norm
+  rw [tailTruncDist_apply, tailTruncDist_apply, ← Set.Ioc_union_Ioi_eq_Ioi hy,
+    setIntegral_union (Set.Ioc_disjoint_Ioi le_rfl) measurableSet_Ioi
+      (hi.mono_set Set.Ioc_subset_Ioi_self) (hi.mono_set (Set.Ioi_subset_Ioi hy))]
 
 private lemma stepDeficitTail_operator_diff_le {lam₁ lam₂ c y : ℝ} {μ₁ μ₂ : Measure ℝ}
     [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂] {x : ℝ → ℝ}
@@ -343,15 +359,14 @@ private lemma stepDeficitTail_operator_diff_le {lam₁ lam₂ c y : ℝ} {μ₁ 
     (hlam₁ : 0 ≤ lam₁) (hc : 0 < c) (hy : 0 ≤ y)
     (hx_meas : Measurable x) (hx_b : ∀ u ≥ 0, 0 ≤ x u ∧ x u ≤ 1) :
     supDist (deficitRenewalOp lam₁ c y μ₁ x) (deficitRenewalOp lam₂ c y μ₂ x) ≤
-      (lam₁ / c) * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-        (|lam₁ - lam₂| / c) * ∫ s, s ∂μ₂ := by
+      (lam₁ / c) * tailTruncDist 0 μ₁ μ₂ + (|lam₁ - lam₂| / c) * ∫ s, s ∂μ₂ := by
   have hm_tail : ∀ μ : Measure ℝ, Measurable fun s : ℝ ↦ μ.real (Set.Ioi s) := fun μ ↦
     (Antitone.measurable (f := fun s : ℝ ↦ μ (Set.Ioi s)) fun _ _ hab ↦
       measure_mono (Set.Ioi_subset_Ioi hab)).ennreal_toReal
   have ht₁ : ∀ a : ℝ, IntegrableOn (fun s ↦ μ₁.real (Set.Ioi s)) (Set.Ioi a) :=
-    fun a ↦ μ₁.integrableOn_Ioi_measureReal_Ioi h_int₁ a
+    fun a ↦ integrableOn_Ioi_measureReal_Ioi h_int₁ a
   have ht₂ : ∀ a : ℝ, IntegrableOn (fun s ↦ μ₂.real (Set.Ioi s)) (Set.Ioi a) :=
-    fun a ↦ μ₂.integrableOn_Ioi_measureReal_Ioi h_int₂ a
+    fun a ↦ integrableOn_Ioi_measureReal_Ioi h_int₂ a
   refine supDist_le_of_forall fun u hu ↦ ?_
   have h_conv_int : ∀ (μ : Measure ℝ), [IsFiniteMeasure μ] →
       (∀ a : ℝ, IntegrableOn (fun s ↦ μ.real (Set.Ioi s)) (Set.Ioi a)) →
@@ -373,19 +388,19 @@ private lemma stepDeficitTail_operator_diff_le {lam₁ lam₂ c y : ℝ} {μ₁ 
   have h_split : deficitRenewalOp lam₁ c y μ₁ x u - deficitRenewalOp lam₂ c y μ₂ x u =
       (lam₁ / c) * (I₁ - I₂) + ((lam₁ - lam₂) / c) * I₂ := by
     rw [deficitRenewalOp_apply, deficitRenewalOp_apply]; ring
-  have h_I₁_sub_I₂ : |I₁ - I₂| ≤ tailTruncDist y μ₁ μ₂ + tailTruncDist 0 μ₁ μ₂ := by
+  have h_I₁_sub_I₂ : |I₁ - I₂| ≤ tailTruncDist 0 μ₁ μ₂ := by
     have hd_int : ∀ a : ℝ, IntegrableOn (fun t ↦ |μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t)|)
         (Set.Ioi a) := fun a ↦ ((ht₁ a).sub (ht₂ a)).norm
     have h_d1 : |(∫ t in Set.Ioi (y + u), μ₁.real (Set.Ioi t)) -
-        ∫ t in Set.Ioi (y + u), μ₂.real (Set.Ioi t)| ≤ tailTruncDist y μ₁ μ₂ := by
-      rw [← integral_sub (ht₁ (y + u)) (ht₂ (y + u)), tailTruncDist_apply]
-      exact ((Real.norm_eq_abs _ ▸ norm_integral_le_integral_norm _).trans_eq
-        (setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ Real.norm_eq_abs _)).trans
-        (setIntegral_mono_set (hd_int y) (ae_of_all _ fun _ ↦ abs_nonneg _)
-          (Eventually.of_forall fun _ (ht_mem : y + u < _) ↦ show y < _ by linarith))
+        ∫ t in Set.Ioi (y + u), μ₂.real (Set.Ioi t)| ≤
+        ∫ t in Set.Ioi (y + u), |μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t)| := by
+      rw [← integral_sub (ht₁ (y + u)) (ht₂ (y + u))]
+      exact (Real.norm_eq_abs _ ▸ norm_integral_le_integral_norm _).trans_eq
+        (setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ Real.norm_eq_abs _)
     have h_d2 : |(∫ t in Set.Ioc 0 u, x (u - t) * μ₁.real (Set.Ioi t)) -
-        ∫ t in Set.Ioc 0 u, x (u - t) * μ₂.real (Set.Ioi t)| ≤ tailTruncDist 0 μ₁ μ₂ := by
-      rw [← integral_sub hc₁ hc₂, tailTruncDist_apply]
+        ∫ t in Set.Ioc 0 u, x (u - t) * μ₂.real (Set.Ioi t)| ≤
+        ∫ t in Set.Ioc 0 u, |μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t)| := by
+      rw [← integral_sub hc₁ hc₂]
       simp_rw [← mul_sub]
       have h_sub_norm : IntegrableOn
           (fun t ↦ |x (u - t) * (μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t))|) (Set.Ioc 0 u) :=
@@ -400,9 +415,20 @@ private lemma stepDeficitTail_operator_diff_le {lam₁ lam₂ c y : ℝ} {μ₁ 
                 rw [abs_mul, abs_of_nonneg (hx_b (u - t) (sub_nonneg.mpr ht_mem.2)).1]
                 exact mul_le_of_le_one_left (abs_nonneg _)
                   (hx_b (u - t) (sub_nonneg.mpr ht_mem.2)).2
-        _ ≤ ∫ t in Set.Ioi 0, |μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t)| :=
-            setIntegral_mono_set (hd_int 0) (ae_of_all _ fun _ ↦ abs_nonneg _)
-              (Eventually.of_forall fun _ ht_mem ↦ Set.Ioc_subset_Ioi_self ht_mem)
+    have h_sum_disj : (∫ t in Set.Ioc 0 u, |μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t)|) +
+        (∫ t in Set.Ioi (y + u), |μ₁.real (Set.Ioi t) - μ₂.real (Set.Ioi t)|) ≤
+        tailTruncDist 0 μ₁ μ₂ := by
+      rw [tailTruncDist_apply]
+      have h_disj : Disjoint (Set.Ioc 0 u) (Set.Ioi (y + u)) :=
+        Set.disjoint_left.mpr fun t ht1 ht2 ↦ by linarith [ht1.2, ht2.out]
+      rw [← setIntegral_union h_disj measurableSet_Ioi
+        ((hd_int 0).mono_set Set.Ioc_subset_Ioi_self)
+        ((hd_int 0).mono_set (Set.Ioi_subset_Ioi (by linarith)))]
+      exact setIntegral_mono_set (hd_int 0) (ae_of_all _ fun _ ↦ abs_nonneg _)
+        (Eventually.of_forall fun t ht_u ↦ by
+          rcases ht_u with ht1 | ht2
+          · exact ht1.1
+          · exact lt_of_le_of_lt (by linarith) ht2)
     have h_tri : |I₁ - I₂| ≤
         |(∫ t in Set.Ioi (y + u), μ₁.real (Set.Ioi t)) -
           ∫ t in Set.Ioi (y + u), μ₂.real (Set.Ioi t)| +
@@ -446,9 +472,8 @@ private lemma stepDeficitTail_operator_diff_le {lam₁ lam₂ c y : ℝ} {μ₁ 
     _ = (lam₁ / c) * |I₁ - I₂| + (|lam₁ - lam₂| / c) * I₂ := by
         rw [abs_mul, abs_of_nonneg (div_nonneg hlam₁ hc.le), abs_mul, abs_div,
           abs_of_pos hc, abs_of_nonneg h_I₂_nn]
-    _ ≤ (lam₁ / c) * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-        (|lam₁ - lam₂| / c) * ∫ s, s ∂μ₂ :=
-        add_le_add (mul_le_mul_of_nonneg_left (by linarith) (div_nonneg hlam₁ hc.le))
+    _ ≤ (lam₁ / c) * tailTruncDist 0 μ₁ μ₂ + (|lam₁ - lam₂| / c) * ∫ s, s ∂μ₂ :=
+        add_le_add (mul_le_mul_of_nonneg_left h_I₁_sub_I₂ (div_nonneg hlam₁ hc.le))
           (mul_le_mul_of_nonneg_left h_I₂_le (div_nonneg (abs_nonneg _) hc.le))
 
 private lemma supDist_stepDeficitTail_le {lam₁ lam₂ c y : ℝ} {μ₁ μ₂ : Measure ℝ}
@@ -460,8 +485,7 @@ private lemma supDist_stepDeficitTail_le {lam₁ lam₂ c y : ℝ} {μ₁ μ₂ 
     (hy : 0 ≤ y) :
     supDist (stepDeficitTail lam₁ μ₁ c y) (stepDeficitTail lam₂ μ₂ c y) ≤
       (1 / (c - lam₁ * ∫ s, s ∂μ₁)) *
-        (lam₁ * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-          |lam₁ - lam₂| * ∫ s, s ∂μ₂) := by
+        (lam₁ * tailTruncDist 0 μ₁ μ₂ + |lam₁ - lam₂| * ∫ s, s ∂μ₂) := by
   set ψ₁ := stepDeficitTail lam₁ μ₁ c y
   set ψ₂ := stepDeficitTail lam₂ μ₂ c y
   have h_supp₁_io : μ₁ (Set.Iio 0) = 0 := measure_mono_null Set.Iio_subset_Iic_self h_supp₁
@@ -503,18 +527,16 @@ private lemma supDist_stepDeficitTail_le {lam₁ lam₂ c y : ℝ} {μ₁ μ₂ 
     have h_lt : (lam₁ * ∫ s, s ∂μ₁) / c < 1 := by rwa [← claimLoadRatio_apply]
     linarith [(div_lt_one hc).mp h_lt]
   have h_one_sub : (1 - claimLoadRatio lam₁ μ₁ c) * supDist ψ₁ ψ₂ ≤
-      (lam₁ / c) * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-        (|lam₁ - lam₂| / c) * ∫ s, s ∂μ₂ := by
+      (lam₁ / c) * tailTruncDist 0 μ₁ μ₂ + (|lam₁ - lam₂| / c) * ∫ s, s ∂μ₂ := by
     linarith
   have h_mul_c := mul_le_mul_of_nonneg_left h_one_sub hc.le
   have h_lhs_c : c * ((1 - claimLoadRatio lam₁ μ₁ c) * supDist ψ₁ ψ₂) =
       (c - lam₁ * ∫ s, s ∂μ₁) * supDist ψ₁ ψ₂ := by
     rw [claimLoadRatio_apply]
     field_simp [hc.ne']
-  have h_rhs_c : c * ((lam₁ / c) * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
+  have h_rhs_c : c * ((lam₁ / c) * tailTruncDist 0 μ₁ μ₂ +
       (|lam₁ - lam₂| / c) * ∫ s, s ∂μ₂) =
-      lam₁ * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-        |lam₁ - lam₂| * ∫ s, s ∂μ₂ := by
+      lam₁ * tailTruncDist 0 μ₁ μ₂ + |lam₁ - lam₂| * ∫ s, s ∂μ₂ := by
     field_simp [hc.ne']
   rw [h_lhs_c, h_rhs_c] at h_mul_c
   rw [one_div_mul_eq_div, le_div_iff₀' h_denom_pos]
@@ -524,8 +546,10 @@ private lemma supDist_stepDeficitTail_le {lam₁ lam₂ c y : ℝ} {μ₁ μ₂ 
 Cramér–Lundberg risk processes with arrival rates `lam₁, lam₂ > 0`, common premium rate `c > 0`,
 and positive integrable claim laws `μ₁, μ₂` satisfying the net-profit conditions, for every `y ≥ 0`,
 `\sup_{u ≥ 0} |\overline{G}(u, y) - \overline{\widetilde{G}}(u, y)| ≤ \frac{1}{c - \lambda \mu}
-\left( \lambda (\mathcal{Q}_0(F, \widetilde{F}) + \mathcal{Q}_y(F, \widetilde{F}))
-+ |\lambda - \widetilde{\lambda}| \widetilde{\mu} \right)`. -/
+\left( \lambda \mathcal{Q}_0(F, \widetilde{F})
++ |\lambda - \widetilde{\lambda}| \widetilde{\mu} \right)`,
+where `\mathcal{Q}_0(F, \widetilde{F}) =
+\int_0^y |\overline{F}(t) - \overline{\widetilde{F}}(t)|\,dt + \mathcal{Q}_y(F, \widetilde{F})`. -/
 theorem supDist_deficitTail_le {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [MeasurableSpace Ω₂]
     {P₁ : Measure Ω₁} {P₂ : Measure Ω₂} [IsProbabilityMeasure P₁] [IsProbabilityMeasure P₂]
     {N₁ : ℝ → Ω₁ → ℕ} {T₁ : ℕ → Ω₁ → ℝ} {X₁ : ℕ → Ω₁ → ℝ}
@@ -551,8 +575,7 @@ theorem supDist_deficitTail_le {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁] [Me
     (h_net₂ : claimLoadRatio lam₂ μ₂ c < 1) (hy : 0 ≤ y) :
     supDist (fun u ↦ deficitTail P₁ u y c N₁ X₁) (fun u ↦ deficitTail P₂ u y c N₂ X₂) ≤
       (1 / (c - lam₁ * ∫ s, s ∂μ₁)) *
-        (lam₁ * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-          |lam₁ - lam₂| * ∫ s, s ∂μ₂) := by
+        (lam₁ * tailTruncDist 0 μ₁ μ₂ + |lam₁ - lam₂| * ∫ s, s ∂μ₂) := by
   let _ : IsProbabilityMeasure μ₁ := (hX₁_law 0).isProbabilityMeasure_iff.mp inferInstance
   let _ : IsProbabilityMeasure μ₂ := (hX₂_law 0).isProbabilityMeasure_iff.mp inferInstance
   have hb₁ : (fun u ↦ deficitTail P₁ u y c N₁ X₁) = stepDeficitTail lam₁ μ₁ c y :=
@@ -590,9 +613,8 @@ theorem supDist_deficitTail_le_symm {Ω₁ Ω₂ : Type*} [MeasurableSpace Ω₁
     (h_net₂ : claimLoadRatio lam₂ μ₂ c < 1) (hy : 0 ≤ y) :
     supDist (fun u ↦ deficitTail P₁ u y c N₁ X₁) (fun u ↦ deficitTail P₂ u y c N₂ X₂) ≤
       (1 / (c - lam₂ * ∫ s, s ∂μ₂)) *
-        (lam₂ * (tailTruncDist 0 μ₁ μ₂ + tailTruncDist y μ₁ μ₂) +
-          |lam₁ - lam₂| * ∫ s, s ∂μ₁) := by
-  rw [supDist_comm, tailTruncDist_comm 0 μ₁ μ₂, tailTruncDist_comm y μ₁ μ₂, abs_sub_comm lam₁ lam₂]
+        (lam₂ * tailTruncDist 0 μ₁ μ₂ + |lam₁ - lam₂| * ∫ s, s ∂μ₁) := by
+  rw [supDist_comm, tailTruncDist_comm 0 μ₁ μ₂, abs_sub_comm lam₁ lam₂]
   exact supDist_deficitTail_le hlam₂ hT₂_meas h0₂ hΔ₂_indep hΔ₂_law hN₂ hX₂_meas hX₂_indep
     hX₂_law h_indep₂ hlam₁ hT₁_meas h0₁ hΔ₁_indep hΔ₁_law hN₁ hX₁_meas hX₁_indep hX₁_law h_indep₁
     h_supp₂ h_supp₁ h_int₂ h_int₁ hc h_net₂ h_net₁ hy
@@ -681,9 +703,9 @@ theorem supDist_deficitTail_le_of_ae_eq_Ioc {Ω₁ Ω₂ : Type*} [MeasurableSpa
       (Antitone.measurable (f := fun s : ℝ ↦ μ (Set.Ioi s)) fun _ _ hab ↦
         measure_mono (Set.Ioi_subset_Ioi hab)).ennreal_toReal
     have ht₁ : ∀ a : ℝ, IntegrableOn (fun s ↦ μ₁.real (Set.Ioi s)) (Set.Ioi a) :=
-      fun a ↦ μ₁.integrableOn_Ioi_measureReal_Ioi h_int₁ a
+      fun a ↦ integrableOn_Ioi_measureReal_Ioi h_int₁ a
     have ht₂ : ∀ a : ℝ, IntegrableOn (fun s ↦ μ₂.real (Set.Ioi s)) (Set.Ioi a) :=
-      fun a ↦ μ₂.integrableOn_Ioi_measureReal_Ioi h_int₂ a
+      fun a ↦ integrableOn_Ioi_measureReal_Ioi h_int₂ a
     refine supDist_le_of_forall fun u hu ↦ ?_
     have h_conv_int : ∀ (μ : Measure ℝ), [IsFiniteMeasure μ] →
         (∀ a : ℝ, IntegrableOn (fun s ↦ μ.real (Set.Ioi s)) (Set.Ioi a)) →

@@ -1,5 +1,7 @@
 # A New Discretization of the Euler Equation via Finite Operator Theory (`arXiv:2507.05040v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Miguel A. Rodríguez and Piergiulio Tempesta, *"A new discretization of the Euler equation via the finite operator theory"* (`arXiv:2507.05040v1`, Open Comm. Nonl. Math. Phys. 12298 (2024)).
 
 ## Formalization Notes

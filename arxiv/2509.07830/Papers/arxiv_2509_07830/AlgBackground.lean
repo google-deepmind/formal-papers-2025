@@ -22,13 +22,13 @@ This module proves the foundational prime-spectrum, product-ring, and lattice-or
 results from Sections 2.2 and 4 of A. R. Aliabad and A. Taherifar, *An extension of $F$-spaces
 and its applications* (`arXiv:2509.07830`):
 
-- **Lemma 2.3(1) (`\label{p3}`)**: $\mathrm{Ann}(I) = \mathrm{Ann}(J) \iff
+- **Lemma 2.3(1)**: $\mathrm{Ann}(I) = \mathrm{Ann}(J) \iff
   \mathrm{int}_{\mathrm{Min}(R)} h_m(I) = \mathrm{int}_{\mathrm{Min}(R)} h_m(J)$ in reduced rings,
-- **Lemma 2.3(2) (`\label{p3}`)**: sharp finite-subset repair
+- **Lemma 2.3(2)**: sharp finite-subset repair
   (`hullMin_eq_interior_hullMin_of_finite`) and counterexample for general subsets
   (`exists_reduced_ring_subset_hullMin_ne_interior`),
-- **Lemma 2.4 (`\label{p4}`)**: minimal prime characterization via annihilators,
-- **Lemma 4.5 (`\label{42}`)**: component projections and injections of ideals in direct products,
+- **Lemma 2.4**: minimal prime characterization via annihilators,
+- **Lemma 4.5**: component projections and injections of ideals in direct products,
 - **$f$-Ring calculus and lattices $BZ(R)$ and $BZ^\circ(R)$**: `isFRing_continuousMap`,
   `hasBoundedInversion_continuousMap`, `isFRing_boundedPart`, `hasBoundedInversion_boundedPart`,
   `instDistribLatticeBZZZeroIdeal`, and `instDistribLatticeBZIdeal`.
@@ -47,12 +47,11 @@ and its applications* (`arXiv:2509.07830`):
 
 ## Source correspondence
 
-- `AN_EXTENSION_OF_F-SP.new.tex`: Lemma 2.3 (`\label{p3}`),
-  Lemma 2.4 (`\label{p4}`), and Lemma 4.5 (`\label{42}`).
+- `AN_EXTENSION_OF_F-SP.new.tex`: Lemma 2.3, Lemma 2.4, and Lemma 4.5.
 
 ## Formalization notes
 
-- Lemma 2.3(2) (`\label{p3}`): `exists_reduced_ring_subset_hullMin_ne_interior` exhibits an
+- Lemma 2.3(2): `exists_reduced_ring_subset_hullMin_ne_interior` exhibits an
   explicit counterexample to $h_m(S) = \mathrm{int}_{\mathrm{Min}(R)} h_m(S)$ for infinite
   $S \subseteq R$, alongside the sharp finite-subset version
   `hullMin_eq_interior_hullMin_of_finite`.
@@ -87,7 +86,7 @@ lemma mem_hullMin_iff {S : Set R} {P : MinSpec R} :
 
 variable {R}
 
-/-- **Lemma 2.4 (`\label{p4}`)**: In a reduced commutative ring $R$, a prime ideal $P$ is a
+/-- **Lemma 2.4**: In a reduced commutative ring $R$, a prime ideal $P$ is a
 minimal prime ideal if and only if for every $a \in P$ there exists $c \notin P$ with $a c = 0$. -/
 theorem mem_minimalPrimes_iff_forall_mem_exists_notMem_mul_eq_zero [IsReduced R]
     {P : Ideal R} (hP : P.IsPrime) :
@@ -135,7 +134,7 @@ private lemma interior_hullMin_eq_compl_hullMin_annihilator [IsReduced R] (I : I
     have hca : c * a = 0 := (mem_annihilator_iff.mp hc_ann) a haI
     exact (Q.1.isPrime.mem_or_mem (hca ▸ Q.1.asIdeal.zero_mem)).resolve_left hQc
 
-/-- **Lemma 2.3(1) (`\label{p3}` part 1)**: For two ideals $I, J$ of a reduced commutative ring $R$,
+/-- **Lemma 2.3(1) (part 1)**: For two ideals $I, J$ of a reduced commutative ring $R$,
 $\mathrm{Ann}(I) = \mathrm{Ann}(J)$ if and only if
 $\mathrm{int}_{\mathrm{Min}(R)} h_m(I) = \mathrm{int}_{\mathrm{Min}(R)} h_m(J)$. -/
 theorem annihilator_eq_iff_interior_hullMin_eq [IsReduced R] (I J : Ideal R) :
@@ -173,7 +172,7 @@ theorem annihilator_eq_iff_interior_hullMin_eq [IsReduced R] (I J : Ideal R) :
   rw [Ideal.sInf_minimalPrimes, Ideal.radical_bot_of_isReduced] at hzb_nil
   exact Ideal.mem_bot.mp hzb_nil
 
-/-- **Sharp repair of Lemma 2.3(2) (`\label{p3}` part 2)**: For every finite subset $S \subseteq R$
+/-- **Sharp repair of Lemma 2.3(2) (part 2)**: For every finite subset $S \subseteq R$
 of a reduced commutative ring $R$, $h_m(S) = \mathrm{int}_{\mathrm{Min}(R)} h_m(S)$. -/
 theorem hullMin_eq_interior_hullMin_of_finite [IsReduced R] {S : Set R} (hS : S.Finite) :
     hullMin R S = interior (hullMin R S) := by
@@ -207,7 +206,7 @@ theorem hullMin_eq_interior_hullMin_of_finite [IsReduced R] {S : Set R} (hS : S.
     exact hclosed_hull.isOpen_compl
   rw [hopen.interior_eq]
 
-/-- **Counterexample to unguarded Lemma 2.3(2) (`\label{p3}` part 2)**: In the reduced Boolean ring
+/-- **Counterexample to unguarded Lemma 2.3(2) (part 2)**: In the reduced Boolean ring
 $R = \mathbb{N} \to \mathbb{Z}/2\mathbb{Z}$, the infinite subset $S$ of finitely supported
 sequences satisfies $h_m(S) \ne \emptyset$ while
 $\mathrm{int}_{\mathrm{Min}(R)} h_m(S) = \emptyset$. -/
@@ -331,12 +330,12 @@ def piInjIdeal (lam : Λ) (I : Ideal (R lam)) : Ideal (∀ i, R i) where
   zero_mem' := ⟨I.zero_mem, fun _ _ ↦ rfl⟩
   smul_mem' := fun c {x} hx ↦ ⟨I.mul_mem_left (c lam) hx.1, fun i hi ↦ by simp [hx.2 i hi]⟩
 
-/-- **Lemma 4.5(1) (`\label{42}` part 1)**: $I \subseteq \prod_{\lambda \in \Lambda} I_\lambda$. -/
+/-- **Lemma 4.5(1) (part 1)**: $I \subseteq \prod_{\lambda \in \Lambda} I_\lambda$. -/
 theorem ideal_le_pi_proj (I : Ideal (∀ i, R i)) {x : ∀ i, R i} (hx : x ∈ I) (lam : Λ) :
     x lam ∈ piProjIdeal I lam :=
   Ideal.mem_map_of_mem _ hx
 
-/-- **Lemma 4.5(2) (`\label{42}` part 2)**:
+/-- **Lemma 4.5(2) (part 2)**:
 $\mathrm{Ann}\!\left(\prod_{\lambda \in \Lambda} I_\lambda\right) =
 \prod_{\lambda \in \Lambda} \mathrm{Ann}(I_\lambda)$. -/
 theorem annihilator_pi (I : ∀ i, Ideal (R i)) (x : ∀ i, R i) :
@@ -353,7 +352,7 @@ theorem annihilator_pi (I : ∀ i, Ideal (R i)) (x : ∀ i, R i) :
   have heq := congrFun (h (Pi.single i s) hsingle) i
   simpa using heq
 
-/-- **Lemma 4.5(3) (`\label{42}` part 3)**:
+/-- **Lemma 4.5(3) (part 3)**:
 $I_\lambda^c \subseteq I$ for every $\lambda \in \Lambda$. -/
 theorem injIdeal_le (I : Ideal (∀ i, R i)) (lam : Λ) :
     piInjIdeal lam (piProjIdeal I lam) ≤ I := by
@@ -372,7 +371,7 @@ theorem injIdeal_le (I : Ideal (∀ i, R i)) (lam : Λ) :
   rw [hxeq]
   exact I.mul_mem_left _ hyI
 
-/-- **Lemma 4.5(4) (`\label{42}` part 4)**: $x \in \prod_{\lambda \in \Lambda} R_\lambda$ is
+/-- **Lemma 4.5(4) (part 4)**: $x \in \prod_{\lambda \in \Lambda} R_\lambda$ is
 regular if and only if each $x_\lambda$ is regular in $R_\lambda$. -/
 theorem mem_nonZeroDivisors_pi_iff (x : ∀ i, R i) :
     x ∈ nonZeroDivisors (∀ i, R i) ↔ ∀ i, x i ∈ nonZeroDivisors (R i) := by
@@ -387,7 +386,7 @@ theorem mem_nonZeroDivisors_pi_iff (x : ∀ i, R i) :
     · simp [hji]
   simpa using congrFun (h (Pi.single i y) h0) i
 
-/-- **Lemma 4.5(5) (`\label{42}` part 5)**: $x \in \prod_{\lambda \in \Lambda} R_\lambda$ is a
+/-- **Lemma 4.5(5) (part 5)**: $x \in \prod_{\lambda \in \Lambda} R_\lambda$ is a
 unit if and only if each $x_\lambda$ is a unit in $R_\lambda$. -/
 theorem isUnit_pi_iff (x : ∀ i, R i) :
     IsUnit x ↔ ∀ i, IsUnit (x i) :=

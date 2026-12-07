@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.LeftRightNhds
 
 Provides concrete non-vacuity benchmarks for the repaired shadow wave and self-similar collapse
 theorems together with machine-checked genuine-carrier counterexamples for every erratum
-in Nedeljkov and Ružičić (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex`):
+in Nedeljkov and Ružičić (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex`):
 
 1. **Concrete smooth compactly supported test functions on `ℝ³ × (0, ∞)`**:
    - `testFnMass` (`φ_mass ≥ 0`, `φ_mass(0, t) = 1` on `[5/4, 11/4]`, supported in

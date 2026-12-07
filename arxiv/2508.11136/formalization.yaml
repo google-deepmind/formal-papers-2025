@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2508.11136"
     source_category: "arxiv"
     arxiv: "2508.11136"
+    arxiv_version: "v3"
     submitted_date: "2026-07-24"
     updated_date: "2026-07-27"
     venue: "Journal of Symbolic Computation, January-February 2027"

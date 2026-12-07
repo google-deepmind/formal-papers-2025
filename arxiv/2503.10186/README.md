@@ -1,12 +1,14 @@
-# Formalization of `arXiv:2503.10186v1`
+# Formalization of `arXiv:2503.10186v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 - **Title**: *Convergence and Connectivity: Dynamics of Multi-Agent Q-Learning in Random Networks*
 - **Authors**: Dan Leonte, Aamal Hussain, Raphaël Huser, Francesco Belardinelli, Dario Paccagnan
-- **Source**: `arXiv:2503.10186v1` (`cs.MA`, `cs.AI`, `cs.GT`, `math.DS`)
+- **Source**: `arXiv:2503.10186v2` (`cs.MA`, `cs.AI`, `cs.GT`, `math.DS`)
 
 ## Scope
 
-This repository formalizes the mathematical definitions, lemmas, propositions, and theorems of `arXiv:2503.10186v1` in Lean 4 (`v4.36.0`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
+This repository formalizes the mathematical definitions, lemmas, propositions, and theorems of `arXiv:2503.10186v2` in Lean 4 (`v4.36.0`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 2 (Network Polymatrix Games, Logit QRE, Variational Characterization, and Q-Learning Dynamics)**:
   - Network polymatrix games on simple graphs `SimpleGraph V` over Euclidean product spaces `EuclideanSpace ℝ (Σ k : V, Act k)`, joint strategy simplices, Nash equilibria (connected to `GameTheory.IsNashEquilibriumOn`), logit Quantal Response Equilibria (QRE), existence via Brouwer's fixed-point theorem (`TauCeti.brouwerFixedPoint_compactConvex`), and equivalence between QRE and fixed points of the discrete-time Q-learning update (`PolymatrixQRE.lean`).
@@ -36,11 +38,11 @@ This repository formalizes the mathematical definitions, lemmas, propositions, a
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled LaTeX source of Dan Leonte, Aamal Hussain, Raphaël Huser, Francesco Belardinelli, and Dario Paccagnan, *"Convergence and Connectivity: Dynamics of Multi-Agent Q-Learning in Random Networks"* (`arXiv:2503.10186v1`), together with executable Lean 4 counterexamples and sharp amended theorems.
+The notes below record mathematical discrepancies identified in the compiled LaTeX source of Dan Leonte, Aamal Hussain, Raphaël Huser, Francesco Belardinelli, and Dario Paccagnan, *"Convergence and Connectivity: Dynamics of Multi-Agent Q-Learning in Random Networks"* (`arXiv:2503.10186v2`), together with executable Lean 4 counterexamples and sharp amended theorems.
 
 ### Entry 1: Omission of the intensity factor $\delta_I$ in Theorems 1 and 2
 
-- **Source location**: `tex_files/convergence.tex` (`arXiv:2503.10186v1`), Theorem 1 (lines 114–120) and Theorem 2 (lines 122–134).
+- **Source location**: `tex_files/convergence.tex` (`arXiv:2503.10186v2`), Theorem 1 (lines 114–120) and Theorem 2 (lines 122–134).
 - **Statement in source**:
   - Theorem 1 states that if $T_k(N) > \rho^{ER}$ for all agents $k \in \mathcal{N}$, then with probability at least $1 - \epsilon$ there is a unique QRE $\mathbf{x}^* \in \Delta$ and all trajectories of the continuous-time Q-learning dynamics converge to $\mathbf{x}^*$.
   - Theorem 2 states that if $T_k(N) > \rho^{SB}$ for all agents $k \in \mathcal{N}$, then with probability at least $1 - \epsilon$ there is a unique QRE $\mathbf{x}^* \in \Delta$ and all trajectories of the continuous-time Q-learning dynamics converge to $\mathbf{x}^*$.

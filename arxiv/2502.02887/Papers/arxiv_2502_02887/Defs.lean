@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samir M. Perlaza, Gaetan Bisson,
    "Variations on the Expectation due to Changes in the Probability Measure", arXiv:2502.02887
-   (v1), https://arxiv.org/abs/2502.02887v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2502.02887v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Pointwise and Expected Expectation Variations on Euclidean Spaces
 
 This module formalizes Section 1 of Samir M. Perlaza and Gaetan Bisson,
-*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v1`),
+*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v2`),
 introducing pointwise expectation variations $\mathsf{G}_h(x, P_1, P_2)$, Borel conditional
 probability measures $\triangle(\mathbb{R}^m \mid \mathbb{R}^n)$ as Markov kernels, expected
 variations $\bar{\mathsf{G}}_h(P_{Y|X}^{(1)}, P_{Y|X}^{(2)}, P_X)$ with their joint
@@ -70,7 +70,7 @@ log-likelihood relative entropy bridged to `InformationTheory.klDiv`,
 
 ## Source correspondence
 
-* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v1`), Section 1:
+* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v2`), Section 1:
   Eq. (1), Definition 1,
   Eq. (2), Eq. (3) (joint expectation identity,
   lines 147–151), Eq. (4), and

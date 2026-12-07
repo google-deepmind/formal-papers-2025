@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Deterministic Cycling, Measure-Zero Initialization Sets, and Stochastic Non-Convergence
 
 Formalizes the remaining negative results of Section 6 (`sec:negative`) and Appendix E
-(`sec:proof_instability`) of Orabona and D'Orazio (`arXiv:2505.20219v1`):
+(`sec:proof_instability`) of Orabona and D'Orazio (`arXiv:2505.20219v2`):
 * Proposition 2 (`thm:cycle` / `prop:cycle`, `main.tex:608-610, 1459-1493`): strict period-3
   trajectory `x_k = cot(2^k π / 7)` on the smooth, strongly convex objective `h(x) = x^2 + 1`
   whose ergodic average stays strictly bounded away from `h* = 1` (`≥ 7 / 9 > 0.77` for all `t`).

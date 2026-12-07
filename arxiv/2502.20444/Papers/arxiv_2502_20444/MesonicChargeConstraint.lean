@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 
 Formalizes the fiber mesonic charge constraint of Section 5.2 of Luca Cassia and Kiril Hristov,
 *Constant maps in equivariant topological strings and geometric modeling of fluxes*
-(`arXiv:2502.20444v1`): the second-derivative operator
+(`arXiv:2502.20444v4`): the second-derivative operator
 $\sum_k n_k \partial_{\epsilon_k} \partial_{\lambda^i} \log \mathbb{V}_X$ at a fiber-mesonic twist,
 its fan-cokernel contraction identity recovering the reduced fluxes $p_\alpha = \sum_i v_\alpha^i
 n_i$, the explicit rational reduction on the resolved conifold
@@ -42,13 +42,13 @@ $\log \mathbb{V}_X$ from the total-space generating function $\log \mathbb{V}_Y$
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Section 5.2):
+- `main.tex` (`arXiv:2502.20444v4`, Section 5.2):
   `\label{eq:mesonicchargeconstraint}` (`main.tex` lines 1907–1922) and `main.tex` lines 1927–1935
   (resolved-conifold flux constraint).
 
 ## Formalization Notes
 
-- In `arXiv:2502.20444v1`, Section 5.2 (`\label{eq:mesonicchargeconstraint}`, `main.tex` lines
+- In `arXiv:2502.20444v4`, Section 5.2 (`\label{eq:mesonicchargeconstraint}`, `main.tex` lines
   1907–1921), $\log \mathbb{V}_Y$ is printed in place of $\log \mathbb{V}_X$. Because the two
   spindle poles shift fiber equivariant parameters unequally ($\nu_\alpha^+ \ne \nu_\alpha^-$),
   using $\log \mathbb{V}_X$ (`IsFiberMesonicChargeConstraint`) validates the fan-cokernel

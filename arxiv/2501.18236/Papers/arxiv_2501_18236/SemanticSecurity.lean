@@ -29,25 +29,25 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-In `arXiv:2501.18236`:
-- `sections/2-Semantic_Security.tex`, Definition 1 (`\label{def. Channel}`): `WiretapChannel`,
+In `arXiv:2501.18236v1`:
+- `sections/2-Semantic_Security.tex:5-15`, Definition 1: `WiretapChannel`,
   `WiretapChannel.bobKernel_isProbabilityMeasure`, `WiretapChannel.measurable_bobKernel_apply`,
   `WiretapChannel.measurable_bobKernel_real_apply`, `WiretapChannel.bobKernel_real_mem_Icc`,
   `WiretapChannel.eveKernel_isProbabilityMeasure`, `WiretapChannel.measurable_eveKernel_apply`,
   `WiretapChannel.measurable_eveKernel_real_apply`, `WiretapChannel.eveKernel_real_mem_Icc`.
-- `sections/2-Semantic_Security.tex`, Definition 2 (`\label{def. Wiretap Code}`) and rates (1)–(2):
+- `sections/2-Semantic_Security.tex:18-31`, Definition 2 and Eqs. (1)–(2):
   `memorylessKernel`, `WiretapCode`, `infoRate`, `randomnessRate`, `unifFinMeasure`,
   `eveCondOutput`, `msgEveJointMeasure`.
-- `sections/2-Semantic_Security.tex`, Examples 2.1–2.2: `firstBitPartition`, `singletonPartition`.
-- `sections/2-Semantic_Security.tex`, Definition 3 (`\label{def. Semantic}`): `semanticAdvantage`,
+- `sections/2-Semantic_Security.tex:37-43`, Examples 2.1–2.2:
+  `firstBitPartition`, `singletonPartition`.
+- `sections/2-Semantic_Security.tex:47-59`, Definition 3 (Eq. (3)): `semanticAdvantage`,
   `AchievesSemanticSecurity`.
-- `sections/2-Semantic_Security.tex`, Definition 4 (`\label{def. error}`) and
-  `sections/4-Main_Results.tex`, eqs. (28)–(29): `avgDecodingError`, `pairDecodingError`,
+- `sections/2-Semantic_Security.tex:65-71`, Definition 4 (Eq. (4)) and
+  `sections/4-Main_Results.tex:206-215`, Eqs. (41)–(42): `avgDecodingError`, `pairDecodingError`,
   `WiretapCode.ofPairDecoder`, `avgDecodingError_le_pairDecodingError`.
-- `sections/2-Semantic_Security.tex`, Definition 5 (`\label{def. Achievable}`):
+- `sections/2-Semantic_Security.tex:74-81`, Definition 5:
   `IsAchievableSecrecyRate`, `isAchievableSecrecyRate_zero`.
-- `sections/4-Main_Results.tex`, Definitions 6–7 (`\label{def. TV distance}`,
-  `\label{def. Distinguishing Security}`) and Theorem 4.1 (`\label{theo. Equivalence}`):
+- `sections/4-Main_Results.tex:7-41`, Definitions 6–7 (Eqs. (11)–(12)) and Theorem 4.1:
   `probTvDist_eq_iSup_measurableSet`, `distinguishingAdvantage`,
   `AchievesDistinguishingSecurity`, `semanticAdvantage_le_distinguishingAdvantage`,
   `distinguishingAdvantage_le_two_mul_semanticAdvantage`,
@@ -176,7 +176,9 @@ variable {X Y Z : Type*} [MeasurableSpace X] [MeasurableSpace Y] [MeasurableSpac
 
 /-- For every input `x : X`, Bob's channel output `T.bobKernel x` is a probability measure. -/
 theorem WiretapChannel.bobKernel_isProbabilityMeasure (T : WiretapChannel X Y Z) (x : X) :
-    IsProbabilityMeasure (T.bobKernel x) := IsMarkovKernel.isProbabilityMeasure x
+    IsProbabilityMeasure (T.bobKernel x) := by
+  have hM := T.isMarkov_bob
+  exact @IsMarkovKernel.isProbabilityMeasure _ _ _ _ T.bobKernel hM x
 
 /-- For every measurable event `F : Set Y`, `x ↦ T.bobKernel x F` is measurable on `X`. -/
 theorem WiretapChannel.measurable_bobKernel_apply (T : WiretapChannel X Y Z) {F : Set Y}
@@ -193,7 +195,9 @@ theorem WiretapChannel.bobKernel_real_mem_Icc (T : WiretapChannel X Y Z) (x : X)
 
 /-- For every input `x : X`, Eve's channel output `T.eveKernel x` is a probability measure. -/
 theorem WiretapChannel.eveKernel_isProbabilityMeasure (T : WiretapChannel X Y Z) (x : X) :
-    IsProbabilityMeasure (T.eveKernel x) := IsMarkovKernel.isProbabilityMeasure x
+    IsProbabilityMeasure (T.eveKernel x) := by
+  have hM := T.isMarkov_eve
+  exact @IsMarkovKernel.isProbabilityMeasure _ _ _ _ T.eveKernel hM x
 
 /-- For every measurable event `H : Set Z`, `x ↦ T.eveKernel x H` is measurable on `X`. -/
 theorem WiretapChannel.measurable_eveKernel_apply (T : WiretapChannel X Y Z) {H : Set Z}
@@ -619,7 +623,7 @@ def AchievesSemanticSecurity (κ_AE : Kernel X Z) [IsMarkovKernel κ_AE] {n L L�
   0 < δ ∧ semanticAdvantage κ_AE enc P_W ≤ δ
 
 /-- Characterization of `AchievesSemanticSecurity`. -/
-@[simp] theorem achievesSemanticSecurity_iff (κ_AE : Kernel X Z) [IsMarkovKernel κ_AE]
+theorem achievesSemanticSecurity_iff (κ_AE : Kernel X Z) [IsMarkovKernel κ_AE]
     {n L L₁ : ℕ} [NeZero L] (enc : Fin L → Fin L₁ → (Fin n → X)) (P_W : Measure (Fin L₁))
     (δ : ℝ) :
     AchievesSemanticSecurity κ_AE enc P_W δ ↔ 0 < δ ∧ semanticAdvantage κ_AE enc P_W ≤ δ :=
@@ -651,7 +655,7 @@ theorem avgDecodingError_def (κ_AB : Kernel X Y) [IsMarkovKernel κ_AB] {n L L�
 /-- Average decoding error probability is nonnegative. -/
 theorem avgDecodingError_nonneg (κ_AB : Kernel X Y) [IsMarkovKernel κ_AB] {n L L₁ : ℕ}
     (C : WiretapCode X Y n L L₁) : 0 ≤ avgDecodingError κ_AB C := by
-  rw [avgDecodingError_def]
+  rw [avgDecodingError_def κ_AB C]
   exact mul_nonneg (by positivity)
     (Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ measureReal_nonneg)
 
@@ -670,7 +674,8 @@ private lemma uniform_double_sum_le_one {L L₁ : ℕ} {f : Fin L₁ → Fin L �
 /-- Average decoding error probability is at most `1`. -/
 theorem avgDecodingError_le_one (κ_AB : Kernel X Y) [IsMarkovKernel κ_AB] {n L L₁ : ℕ}
     (C : WiretapCode X Y n L L₁) : avgDecodingError κ_AB C ≤ 1 := by
-  rw [avgDecodingError_def]; exact uniform_double_sum_le_one fun _ _ ↦ measureReal_le_one
+  rw [avgDecodingError_def κ_AB C]
+  exact uniform_double_sum_le_one fun _ _ ↦ measureReal_le_one
 
 /-- Joint message-and-randomness decoding error probability $P_{\mathcal{E}'}(\mathcal{C}_n, D_n)$
 for a pair decoder `decPair : (Fin n → Y) → Fin L × Fin L₁`. -/
@@ -715,7 +720,7 @@ theorem avgDecodingError_le_pairDecodingError (κ_AB : Kernel X Y) [IsMarkovKern
     {n L L₁ : ℕ} (C : WiretapCode X Y n L L₁) (decPair : (Fin n → Y) → Fin L × Fin L₁)
     (hdec : C.decode = Prod.fst ∘ decPair) :
     avgDecodingError κ_AB C ≤ pairDecodingError κ_AB C.encode decPair := by
-  rw [avgDecodingError_def, pairDecodingError_def]
+  rw [avgDecodingError_def κ_AB C, pairDecodingError_def]
   refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun w _ ↦ Finset.sum_le_sum fun m _ ↦ ?_)
     (by positivity)
   exact measureReal_mono fun y hy hpair ↦ hy (by rw [hdec, Function.comp_apply, hpair])
@@ -733,7 +738,7 @@ def IsAchievableSecrecyRate (T : WiretapChannel X Y Z) (R_s : ℝ) : Prop :=
           infoRate n (L n) ≥ R_s - ε₃
 
 /-- Characterization of `IsAchievableSecrecyRate`. -/
-@[simp] theorem isAchievableSecrecyRate_iff (T : WiretapChannel X Y Z) (R_s : ℝ) :
+theorem isAchievableSecrecyRate_iff (T : WiretapChannel X Y Z) (R_s : ℝ) :
     IsAchievableSecrecyRate T R_s ↔
       0 ≤ R_s ∧
         ∃ (L L₁ : ℕ → ℕ) (hL : ∀ n, NeZero (L n)) (_ : ∀ n, NeZero (L₁ n))
@@ -809,7 +814,7 @@ def AchievesDistinguishingSecurity (κ_AE : Kernel X Z) [IsMarkovKernel κ_AE] {
   0 < δ ∧ distinguishingAdvantage κ_AE enc P_W ≤ δ
 
 /-- Characterization of `AchievesDistinguishingSecurity`. -/
-@[simp] theorem achievesDistinguishingSecurity_iff (κ_AE : Kernel X Z) [IsMarkovKernel κ_AE]
+theorem achievesDistinguishingSecurity_iff (κ_AE : Kernel X Z) [IsMarkovKernel κ_AE]
     {n L L₁ : ℕ} [NeZero L] (enc : Fin L → Fin L₁ → (Fin n → X)) (P_W : Measure (Fin L₁))
     (δ : ℝ) :
     AchievesDistinguishingSecurity κ_AE enc P_W δ ↔

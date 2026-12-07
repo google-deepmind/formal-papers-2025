@@ -1,5 +1,7 @@
 # `arXiv:2504.04606v1` — *On the Deformed Algebras Applications to Quantum Physics*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the Deformed Algebras Applications to Quantum Physics* (`arXiv:2504.04606v1`, `math-ph`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero `sorry`s, and zero megatheorems. All paper-specific declarations live strictly inside `namespace Papers.arxiv_2504_04606`, built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 ## Source & Attribution

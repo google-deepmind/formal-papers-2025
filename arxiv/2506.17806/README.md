@@ -1,5 +1,7 @@
 # Convergence of $C$-Class Enriched Hardy–Rogers Contractions in Some Banach Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Arsalan Hojjat Ansari and Olaoluwa Jeremiah Omidire
 - **Source**: `arXiv:2506.17806v1` (`MANUSCRIPT_ANSARI_OMIDIRE__1_.tex`)
 - **Modules**: `Papers/arxiv_2506_17806/{ControlFunctions,Contractions,MainTheorems,ErrataDisproofs}.lean`

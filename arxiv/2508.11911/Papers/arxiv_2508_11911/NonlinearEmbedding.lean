@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 /-!
 # Nonlinear Symplectic Embeddings, Stiefel Characterization, and Direct HénonNet Lifts
 
-Formalization of Section 3.2 (`\label{sec:nonlinear}`, lines 725–809) of Yongsheng Chen, Wei Guo,
+Formalization of Section 3.2 (lines 725–809) of Yongsheng Chen, Wei Guo,
 Qi Tang, and Xinghui Zhong, *Reduced-order modeling of Hamiltonian dynamics based on symplectic
 neural networks* (`ex_article.tex`), proved under standard Lean
 axioms.
@@ -31,7 +31,7 @@ axioms.
 ## Main declarations
 
 - **Nonlinear symplectic embedding, Stiefel characterization,
-  one-sided pseudo-inverse, and Erratum 2**:
+  and one-sided pseudo-inverse**:
   `Papers.arxiv_2508_11911.le_of_mem_stiefelMatrixSet`,
   `Papers.arxiv_2508_11911.toEuclideanLin_injective_of_mem_stiefelMatrixSet`,
   `Papers.arxiv_2508_11911.nonlinearSymplecticLift`,
@@ -73,9 +73,8 @@ axioms.
 
 ## Source correspondence
 
-Corresponds to Section 3.2 (`\label{sec:nonlinear}`, lines 725–809) of
-`ex_article.tex`:
-- Lines 730–783 (`\label{eq:nonlinear-sym-lift}`, Stiefel theorem, one-sided pseudo-inverse):
+Corresponds to Section 3.2 (lines 725–809) of `ex_article.tex`:
+- Lines 730–783 (equation (3.6), Stiefel theorem, one-sided pseudo-inverse):
   `Matrix.stiefelMatrixSet`, `Papers.arxiv_2508_11911.nonlinearSymplecticLift`,
   `Papers.arxiv_2508_11911.euclidJacobian_nonlinearSymplecticLift`,
   `Papers.arxiv_2508_11911.isSymplecticMap_nonlinearSymplecticLift_iff`,
@@ -99,12 +98,12 @@ Corresponds to Section 3.2 (`\label{sec:nonlinear}`, lines 725–809) of
 
 ## Formalization Notes
 
-- **Erratum 2 (lines 764–782, omitted pseudo-inverse display formula and one-sidedness of `g⁺`)**:
+- **Omitted display formula and one-sidedness of `g⁺` (Definition 3.6, lines 764–782)**:
   In lines 764–771, the `definition` environment omits the display formula for the one-sided
   symplectic pseudo-inverse, while lines 772–782 write `g⁻¹` and give its Jacobian `Dg⁻¹` together
   with the symplectic inverse identity `Dg⁻¹ = J_{2k}ᵀ (Dg)ᵀ J_{2n}`. Reconstructing the unique
   map `g⁺(u, v) = (Pᵀ (-v + ∇V(u - η)), Pᵀ (u - η))` matching `Dg⁻¹` and inverting
-  `\eqref{eq:nonlinear-sym-lift}` on `range(g)`
+  (3.6) on `range(g)`
   (`Papers.arxiv_2508_11911.nonlinearSymplecticLiftPseudoInv`), `g⁺` is strictly a left inverse
   whenever `0 ≤ k < n` (`Papers.arxiv_2508_11911.not_surjective_nonlinearSymplecticLift_of_lt`,
   `Papers.arxiv_2508_11911.ne_id_nonlinearSymplecticLift_comp_pseudoInv_of_lt`, witnessed at

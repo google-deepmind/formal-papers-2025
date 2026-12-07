@@ -1,5 +1,7 @@
 # Operational Route Planning under Uncertainty for Demand Adaptive Systems (`arXiv:2503.07812`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, structural routing properties, finite-horizon Markov Decision Process (MDP), two-stage stochastic program, sample-based scenario decomposition, Theorem 1, consensus-based heuristic, and myopic policy from Benedikt Lienkamp, Mike Hewitt, Axel Parmentier, and Maximilian Schiffer, *Operational route planning under uncertainty for Demand Adaptive Systems* (`arXiv:2503.07812`, Sections 3 and 4).
 
 ## Scope & Verification
@@ -50,7 +52,7 @@ Notes on discrepancies encountered in the compiled LaTeX source of Benedikt Lien
 - **Title**: *Operational route planning under uncertainty for Demand Adaptive Systems*
 - **Author(s)**: Benedikt Lienkamp, Mike Hewitt, Axel Parmentier, Maximilian Schiffer
 - **Copyright**: Copyright © 2025 Benedikt Lienkamp, Mike Hewitt, Axel Parmentier, Maximilian Schiffer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.07812 (`arXiv:2503.07812`); arXiv math.OC
+- **Source**: https://arxiv.org/abs/2503.07812 (`arXiv:2503.07812v1`); arXiv math.OC
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

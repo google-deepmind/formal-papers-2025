@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ninoslav Truhar, Krešimir Veselić,
-   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640,
+   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640v1,
    https://arxiv.org/abs/2505.15640. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Analysis.Real.Sqrt
 # Phase-Space Optimization Criteria for Mechanical Vibrations
 
 Formalization of Sections 1 and 2 of Ninoslav Truhar and Krešimir Veselić,
-*Damping optimization of discrete mechanical systems -- rod/string model* (`arXiv:2505.15640`):
+*Damping optimization of discrete mechanical systems -- rod/string model* (`arXiv:2505.15640v1`):
 
 1. **Phase-space ODE reduction, spectral truncation, and energy norm**: reduction of
    `M x'' + v D x' + K x = 0` via `phaseSpaceTransform` to `y' = phaseSpaceMatrix Ω C *ᵥ y`
@@ -76,23 +76,20 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-Corresponds to `OptDampPositMC2025.tex`, Sections 1 and 2
-(`\label{subsec_opt_criteria}`, `\label{subsubsec_criterion_total_energy}`,
-`\label{subsubsec_criterion_total_disp}`):
-- `\eqref{MnSys}`, `\eqref{simult.diagofMK}`, `\eqref{MnSys-PhiT}`, `\eqref{FirstOrdODE}`,
-  `\eqref{OptA}`, `\eqref{Def:dampC}`, line 354: `phaseSpaceMatrix`, `phaseSpaceTransform`,
+Corresponds to `OptDampPositMC2025.tex`, Sections 1 and 2 (lines 316–602):
+- Eq. (1) and Eqs. (6)–(10) (lines 109–112, 322–355): `phaseSpaceMatrix`, `phaseSpaceTransform`,
   `hasDerivAt_phaseSpaceTransform`, `dotProduct_phaseSpaceTransform_self`.
-- `\eqref{def_Z}` (lines 195, 379): `freqCutDiag`, `energyCutMatrix`.
-- `\eqref{Trace_0}`--`\eqref{DualXandY}`: `trace_dual_lyapunov_eq`,
+- Eq. (13) (lines 195, 378–380): `freqCutDiag`, `energyCutMatrix`.
+- Eqs. (11)–(15) (lines 366–394): `trace_dual_lyapunov_eq`,
   `trace_infiniteControllabilityGramian_eq`.
-- `\eqref{defhatK}`--`\eqref{lyaphat}`: `dispRightHandSide`, `displacementWeightMatrix`,
+- Eqs. (18)–(22) (lines 445–479): `dispRightHandSide`, `displacementWeightMatrix`,
   `posDef_dispWeightBlock`, `displacementGramian`, `lyapunov_displacementGramian`,
   `dotProduct_displacementGramian_mulVec`.
-- Proposition 1 (lines 480--490): `posDef_of_lyapunov_disp`, `posDef_displacementGramian`.
-- Lines 492--525: `phaseSpaceJ`, `isSymm_phaseSpaceJ`, `phaseSpaceJ_mul_self`,
+- Proposition 1 (lines 480–490): `posDef_of_lyapunov_disp`, `posDef_displacementGramian`.
+- Lines 492–525: `phaseSpaceJ`, `isSymm_phaseSpaceJ`, `phaseSpaceJ_mul_self`,
   `phaseSpaceJ_conj_phaseSpaceMatrix`, `commute_phaseSpaceJ_fromBlocks_diag`,
   `trace_displacement_eq_trace_mul_primal`, `trace_displacement_mul_proj_eq`.
-- Example 1 (lines 532--602): `oscillatorMatrix1D`, `oscillatorLyap1D`, `lyapunov_oscillatorLyap1D`,
+- Example 1 (lines 532–602): `oscillatorMatrix1D`, `oscillatorLyap1D`, `lyapunov_oscillatorLyap1D`,
   `trace_oscillatorLyap1D_energy_min_iff`, `trace_oscillatorLyap1D_displacement_min_iff`.
 -/
 
@@ -157,7 +154,7 @@ theorem freqCutDiag_def (n s : ℕ) :
 @[simp, grind =] theorem freqCutDiag_apply (n s : ℕ) (i : Fin n) :
     freqCutDiag n s i = if i.1 < s then 1 else 0 := rfl
 
-/-- Spectral cutoff projection `Z = Z_s ⊕ Z_s` (`\eqref{def_Z}`) for calming the first `s`
+/-- Spectral cutoff projection `Z = Z_s ⊕ Z_s` (Eq. (13)) for calming the first `s`
 undamped eigenfrequencies. -/
 @[expose] def energyCutMatrix (n s : ℕ) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) ℝ :=
   Matrix.fromBlocks (Matrix.diagonal (freqCutDiag n s)) 0 0 (Matrix.diagonal (freqCutDiag n s))
@@ -360,7 +357,7 @@ section DispRHS
 
 variable {ι : Type*}
 
-/-- Displacement right-hand side `fromBlocks KhatInv 0 0 0` on `ι ⊕ ι` (`\eqref{Zfordisplacmt}`). -/
+/-- Displacement right-hand side `fromBlocks KhatInv 0 0 0` on `ι ⊕ ι` (Eq. (21)). -/
 @[expose] def dispRightHandSide (KhatInv : Matrix ι ι ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ :=
   Matrix.fromBlocks KhatInv 0 0 0
 

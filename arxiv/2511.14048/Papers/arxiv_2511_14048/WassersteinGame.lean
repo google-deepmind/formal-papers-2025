@@ -20,7 +20,7 @@ public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
 This module formalizes the primal problem formulation in Section 2 of Zifan Wang, Georgios
 Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein
 Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach*
-(`arXiv:2511.14048v1`), in Lean with standard axioms (see `DualSaddleGame` for the $\ell^1$
+(`arXiv:2511.14048v2`), in Lean with standard axioms (see `DualSaddleGame` for the $\ell^1$
 Kantorovich–Rubinstein dual saddle game):
 
 1. **Multi-agent decision and empirical uncertainty carriers**: individual decisions

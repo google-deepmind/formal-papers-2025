@@ -1,12 +1,14 @@
-# On the Redundancy of Function-Correcting Codes over Finite Fields (`arXiv:2504.14410v1`)
+# On the Redundancy of Function-Correcting Codes over Finite Fields (`arXiv:2504.14410v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to the compiled text of `ISTC.tex` (`arXiv:2504.14410v1`).
+All citations below refer to the compiled text of `ISTC.tex` (`arXiv:2504.14410v4`).
 
 ### 1. Domain Constraints for the Binary Upper Bound (Theorem 1)
 
-- **Source location**: Section 3-A, Theorem 1 (`\label{theo:bound_binary}`, lines 263–268; proof lines 282–317) of `ISTC.tex` (`arXiv:2504.14410v1`).
+- **Source location**: Section 3-A, Theorem 1 (`\label{theo:bound_binary}`, lines 263–268; proof lines 282–317) of `ISTC.tex` (`arXiv:2504.14410v4`).
 - **Note**: Theorem 1 states that for any function $f : \mathbb{F}_2^k \to \mathrm{Im}(f)$ with $\lvert\mathrm{Im}(f)\rvert \ge 2$ and $k \ge 2$,
   $$2t \le r_f(k, t) < \frac{t \log_2(2k)}{1 - \frac{t}{k} \log_2 \mathrm{e}},$$
   without imposing $t \ge 1$ or $\frac{t}{k} \log_2 \mathrm{e} < 1$. In the proof (lines 303–316), dividing $r(1 - \frac{t \log_2 \mathrm{e}}{k}) \le t \log_2(k) + \frac{t \log_2 \mathrm{e}}{k}$ by $1 - \frac{t \log_2 \mathrm{e}}{k}$ requires $1 - \frac{t}{k} \log_2 \mathrm{e} > 0$, whereas line 316 checks only $\frac{\log_2 \mathrm{e}}{k} < 1$ (the $t = 1$ case).
@@ -20,7 +22,7 @@ All citations below refer to the compiled text of `ISTC.tex` (`arXiv:2504.14410v
 
 ### 2. Domain Constraints in Section 3-C and Conjecture 1
 
-- **Source location**: Section 3-C, displayed comparison inequality (line 419) and Conjecture 1 (lines 426–434) of `ISTC.tex` (`arXiv:2504.14410v1`).
+- **Source location**: Section 3-C, displayed comparison inequality (line 419) and Conjecture 1 (lines 426–434) of `ISTC.tex` (`arXiv:2504.14410v4`).
 - **Note**: Line 419 states that for all $k \ge 2$,
   $$2t \le t \log_2(2k) < \frac{t \log_2(2k)}{1 - \frac{t}{k} \log_2 \mathrm{e}},$$
   and Conjecture 1 states the same upper bound for $q < k + 2t$ and for all finite fields $\mathbb{F}_q$ without assuming $k \ge 2$, $t \ge 1$, and $\frac{t}{k} \log_2 \mathrm{e} < 1$. At $k = 2, t = 2$, the right-hand side is strictly negative over every finite field $\mathbb{F}_q$ (including $q = 3 < 6 = k + 2t$ as well as $q = 7 \ge 6$), while $r_f(2, 2) \ge 4$.
@@ -33,14 +35,14 @@ All citations below refer to the compiled text of `ISTC.tex` (`arXiv:2504.14410v
 - **Title**: *On the Redundancy of Function-Correcting Codes over Finite Fields*
 - **Author(s)**: Hoang Ly, Emina Soljanin
 - **Copyright**: Copyright © 2025 Hoang Ly, Emina Soljanin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.14410 (`arXiv:2504.14410v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2504.14410 (`arXiv:2504.14410v4`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all compiled definitions, remarks, examples, propositions, theorems, and conditional conjecture reductions in `ISTC.tex` (`arXiv:2504.14410v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external axioms:
+This formalization covers all compiled definitions, remarks, examples, propositions, theorems, and conditional conjecture reductions in `ISTC.tex` (`arXiv:2504.14410v4`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external axioms:
 
 1. **System Model and Definitions (Section 2)**:
    - Systematic encoders $c : \mathbb{F}_q^k \to \mathbb{F}_q^{k+r}$, $(f, t)$-function-correcting codes (`IsFCC`), optimal FCC redundancy $r_f(k, t)$ (`optimalRedundancy`), and unambiguous channel decoding under at most $t$ symbol errors (`eq_of_add_error_of_hammingNorm_le`, `exists_decoder_of_isFCC`).
@@ -57,7 +59,7 @@ See `## Formalization Notes` for statement-scope clarifications and explicit cou
 
 ## Module Map
 
-| Source Section (`ISTC.tex`, `arXiv:2504.14410v1`) | Lean Module | Key Declarations |
+| Source Section (`ISTC.tex`, `arXiv:2504.14410v4`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2 (System Model, Defs 1–2, Remark 1, Example 1, Proposition 1) | `Papers/arxiv_2504_14410/SystemModel.lean` | `IsFCC`, `optimalRedundancy`, `exists_decoder_of_isFCC`, `remark1_*`, `multiOr`, `example1_or_optimalRedundancy`, `example1_bijective_binary_gt`, `proposition1_binary_lower_bound` |
 | Section 3 (Theorems 1–2, Section 3.3 Inequality, Conjecture 1, Counterexamples) | `Papers/arxiv_2504_14410/MainBounds.lean` | `theorem1_binary_redundancy_bounds`, `theorem2_finite_field_bounds`, `section3_log_ineq`, `conjecture1_all_fields_of_moderate_fields`, `errata_*` |

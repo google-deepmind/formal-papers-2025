@@ -1,8 +1,10 @@
 # Game-theoretic Regulated Decentralized Coordination for Airspace Sector Overload Mitigation
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the game-theoretic model, self-prioritizing cooperation threshold,
 potential-game and finite-termination analysis, and decentralized overload mitigation algorithm
-from `arXiv:2511.13770v1`. All theorems are proved under standard Lean axioms (`propext`,
+from `arXiv:2511.13770v3`. All theorems are proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -11,7 +13,7 @@ The notes below record mathematical discrepancies identified during the Lean 4 f
 
 - Jaehan Im, Daniel Delahaye, David Fridovich-Keil, and Ufuk Topcu,
   *Game-theoretic Regulated Decentralized Coordination for Airspace Sector Overload Mitigation*,
-  `arXiv:2511.13770v1` (2026), `main.tex` and `appendix.tex`.
+  `arXiv:2511.13770v3` (2026), `main.tex` and `appendix.tex`.
 
 ---
 
@@ -52,7 +54,7 @@ The notes below record mathematical discrepancies identified during the Lean 4 f
 - **Title**: *Game-theoretic Regulated Decentralized Coordination for Airspace Sector Overload Mitigation*
 - **Author(s)**: Jaehan Im, Daniel Delahaye, David Fridovich-Keil, Ufuk Topcu
 - **Copyright**: Copyright © 2026 Jaehan Im, Daniel Delahaye, David Fridovich-Keil, Ufuk Topcu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.13770 (`arXiv:2511.13770v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2511.13770 (`arXiv:2511.13770v3`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -60,7 +62,7 @@ The notes below record mathematical discrepancies identified during the Lean 4 f
 ## Scope & Summary
 
 This formalization covers all definitions, lemmas, theorems, proofs, and algorithmic specifications
-in Sections 3–5 and Appendix A of `arXiv:2511.13770v1`, together with formal counterexamples and
+in Sections 3–5 and Appendix A of `arXiv:2511.13770v3`, together with formal counterexamples and
 repairs for two discrepancies in Section 4.1 documented in
 `## Formalization Notes` (Section 6 and Appendices B–C report empirical
 evaluations on confidential European/BREST FIR flight traffic data and are outside the theoretical

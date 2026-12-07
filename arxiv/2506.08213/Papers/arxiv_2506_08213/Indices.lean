@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Degree-Based Topological Irregularity Indices on Finite Simple Graphs
 
 Core definitions and structural identities for the degree-based graph irregularity invariants
-studied in Section 1 of Hamoud and Kornosov (`arXiv:2506.08213v1`):
+studied in Section 1 of Hamoud and Kornosov (`arXiv:2506.08213v3`):
 the Albertson irregularity index $\mathrm{irr}(G)$, the $\sigma$-irregularity index
 $\sigma(G)$, the first and second Zagreb indices $M_1(G)$ and $M_2(G)$ (reusing
 `SimpleGraph.firstZagrebIndex` and `SimpleGraph.secondZagrebIndex`), the total irregularity
@@ -78,7 +78,7 @@ bridges to canonical `SimpleGraph.albertsonIrregularity`, `SimpleGraph.sigmaIrre
 ## Source correspondence
 
 Corresponds to Section 1 (`\section{Introduction}`) and Section 2 (`\section{Preliminaries}`)
-of `main.tex` (`arXiv:2506.08213v1`):
+of `main.tex` (`arXiv:2506.08213v3`):
 - Edge imbalance $\mathrm{imb}(uv) = \lvert d_u - d_v \rvert$ and Albertson irregularity
   $\mathrm{irr}(G) = \sum_{uv \in E(G)} \lvert d_u(G) - d_v(G) \rvert$:
   `edgeImbalance`, `albertsonIndex`, `SimpleGraph.albertsonIrregularity`.

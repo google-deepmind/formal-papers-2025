@@ -1,5 +1,7 @@
 # A Novel Viewpoint for Bayesian Inversion Based on the Poisson Point Process (`arXiv:2510.05994v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A novel viewpoint for Bayesian inversion based on the Poisson point process* by Zhiliang Deng, Zhiyuan Wang, Xiaomei Yang, and Xiaofei Guan (`arXiv:2510.05994v1`, `Poisson_v1.tex`, `arXiv math.NA`, 2025).
 
 ## Source & Attribution

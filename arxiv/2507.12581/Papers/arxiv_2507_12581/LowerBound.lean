@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,50 +19,50 @@ import TauCeti.Probability.Moments.Mixture
 /-!
 # Auxiliary-Covariate Lower Bounds and Imputation Pseudo-Outcomes
 
-Formalization of Section 2.1 (`sections/2.tex`, `sections/Lemma_lower_bound_rho_L.tex`) and the
+Formalization of Section 2.3.2 (`sections/2.tex`, `sections/Lemma_lower_bound_rho_L.tex`) and the
 imputation estimators of Appendix A.2 (`sections/Appendix_A_rho_estimation.tex`) of Bodik, Huang,
 and Yu, *Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects*
-(`arXiv:2507.12581v1`), under standard Lean axioms. Plug-in consistency in probability
+(`arXiv:2507.12581v2`), under standard Lean axioms. Plug-in consistency in probability
 (`sections/Appendix_A_rho_estimation.tex:19-30`, `sections/lemma_rho_consistency.tex`) is proved in
-`Papers.«arxiv-2507.12581».LowerBoundConsistency`.
+`Papers.arxiv_2507_12581.LowerBoundConsistency`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».auxCondMean₀`, `Papers.«arxiv-2507.12581».auxCondMean₁`,
-  `Papers.«arxiv-2507.12581».auxCondVar₀`, `Papers.«arxiv-2507.12581».auxCondVar₁`,
-  `Papers.«arxiv-2507.12581».margCondVar₀`, `Papers.«arxiv-2507.12581».margCondVar₁`,
-  `Papers.«arxiv-2507.12581».explainedCondCov`, `Papers.«arxiv-2507.12581».residualCondCov`,
-  `Papers.«arxiv-2507.12581».residualCondCovBound`: population auxiliary conditional moments and
+* `Papers.arxiv_2507_12581.auxCondMean₀`, `Papers.arxiv_2507_12581.auxCondMean₁`,
+  `Papers.arxiv_2507_12581.auxCondVar₀`, `Papers.arxiv_2507_12581.auxCondVar₁`,
+  `Papers.arxiv_2507_12581.margCondVar₀`, `Papers.arxiv_2507_12581.margCondVar₁`,
+  `Papers.arxiv_2507_12581.explainedCondCov`, `Papers.arxiv_2507_12581.residualCondCov`,
+  `Papers.arxiv_2507_12581.residualCondCovBound`: population auxiliary conditional moments and
   covariance decomposition components built from `ProbabilityTheory.condDistrib`.
-* `Papers.«arxiv-2507.12581».condDistrib_pair_ae_eq_comp_condDistrib`,
-  `Papers.«arxiv-2507.12581».cov_condDistrib_eq_explained_add_residual`,
-  `Papers.«arxiv-2507.12581».neg_residualCondCovBound_le_residualCondCov`,
-  `Papers.«arxiv-2507.12581».rhoLowerUnrestricted_le_crossWorldCorr`,
-  `Papers.«arxiv-2507.12581».rhoLowerPosCov_le_crossWorldCorr`: tower disintegration of regular
+* `Papers.arxiv_2507_12581.condDistrib_pair_ae_eq_comp_condDistrib`,
+  `Papers.arxiv_2507_12581.cov_condDistrib_eq_explained_add_residual`,
+  `Papers.arxiv_2507_12581.neg_residualCondCovBound_le_residualCondCov`,
+  `Papers.arxiv_2507_12581.rhoLowerUnrestricted_le_crossWorldCorr`,
+  `Papers.arxiv_2507_12581.rhoLowerPosCov_le_crossWorldCorr`: tower disintegration of regular
   conditional distributions, the conditional law of total covariance, the conditional
   Cauchy--Schwarz residual bound, and the auxiliary-covariate lower bounds on $\rho(x)$.
-* `Papers.«arxiv-2507.12581».outcomeRegImpute`, `Papers.«arxiv-2507.12581».cateImpute`,
-  `Papers.«arxiv-2507.12581».pseudoPotentialOutcome₀`,
-  `Papers.«arxiv-2507.12581».pseudoPotentialOutcome₁`,
-  `Papers.«arxiv-2507.12581».pseudoPotentialOutcome`,
-  `Papers.«arxiv-2507.12581».imputedCrossWorldCorr`,
-  `Papers.«arxiv-2507.12581».ensembleRhoImpute`: counterfactual outcome imputation, unit-level
+* `Papers.arxiv_2507_12581.outcomeRegImpute`, `Papers.arxiv_2507_12581.cateImpute`,
+  `Papers.arxiv_2507_12581.pseudoPotentialOutcome₀`,
+  `Papers.arxiv_2507_12581.pseudoPotentialOutcome₁`,
+  `Papers.arxiv_2507_12581.pseudoPotentialOutcome`,
+  `Papers.arxiv_2507_12581.imputedCrossWorldCorr`,
+  `Papers.arxiv_2507_12581.ensembleRhoImpute`: counterfactual outcome imputation, unit-level
   pseudo-potential-outcome pairs, imputation-based cross-world correlation, and multi-imputer
   ensembling.
 
 ## Source correspondence
 
-* `\label{eq:cov_decomp_lower}` (`sections/2.tex:98-107`,
+* `eq:cov_decomp_lower` (`sections/2.tex:98-107`,
   `sections/Lemma_lower_bound_rho_L.tex:42-47`): `auxCondMean₀`, `auxCondMean₁`,
   `explainedCondCov`, `residualCondCov`, `condDistrib_pair_ae_eq_comp_condDistrib`,
   `cov_condDistrib_eq_explained_add_residual`.
-* `\label{lemma_rho_L}`, `\label{eq:rho_lower}`, `\label{eq_rho_L}` (`sections/2.tex:110-121`,
+* `lemma_rho_L`, `eq:rho_lower`, `eq_rho_L` (`sections/2.tex:110-121`,
   `sections/Lemma_lower_bound_rho_L.tex:2-82`): `auxCondVar₀`, `auxCondVar₁`, `margCondVar₀`,
   `margCondVar₁`, `residualCondCovBound`, `neg_residualCondCovBound_le_residualCondCov`,
   `rhoLowerUnrestricted_le_crossWorldCorr`, `rhoLowerPosCov_le_crossWorldCorr`,
   `exists_nontrivial_rhoLower_witness`.
-* `\label{eq:Yhat_counterfactual_refined}`, `\label{eq:ert_refined}`,
-  `\label{eq:pseudo_pair_refined}`, `\label{eq:cov_tilde_refined}`
+* `eq:Yhat_counterfactual_refined`, `eq:ert_refined`,
+  `eq:pseudo_pair_refined`, `eq:cov_tilde_refined`
   (`sections/Appendix_A_rho_estimation.tex:36-75`): `outcomeRegImpute`, `cateImpute`,
   `cateImpute_of_eq_false`, `cateImpute_of_eq_true`, `pseudoPotentialOutcome₀`,
   `pseudoPotentialOutcome₁`, `pseudoPotentialOutcome`, `pseudoPotentialOutcome_observed`,

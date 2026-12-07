@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Barron Han, Danil Akhtiamov, Reza Ghane,
-   Babak Hassibi, "Robust Mean Estimation With Auxiliary Samples", arXiv:2501.18095 (v1),
-   https://arxiv.org/abs/2501.18095v1. Original paper copyright (c) 2025 the author(s), licensed
+   Babak Hassibi, "Robust Mean Estimation With Auxiliary Samples", arXiv:2501.18095 (v2),
+   https://arxiv.org/abs/2501.18095v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 This module establishes the measure-theoretic minimax mean estimation theorems on
 `Measure (EuclideanSpace ℝ (Fin d))` under standard Lean axioms for Barron Han, Danil Akhtiamov,
 Reza Ghane, and Babak Hassibi, *Robust Mean Estimation With Auxiliary Samples*
-(`arXiv:2501.18095v1`), combining the Gelbrich Gaussian and moment reductions from
+(`arXiv:2501.18095v2`), combining the Gelbrich Gaussian and moment reductions from
 `Formulation.lean` with the matrix saddle-point and uniqueness theorems from
 `MatrixOptimization.lean`.
 
@@ -46,7 +46,7 @@ Reza Ghane, and Babak Hassibi, *Robust Mean Estimation With Auxiliary Samples*
 
 ## Source correspondence
 
-- `template_isit25.tex` (`arXiv:2501.18095v1`):
+- `template_isit25.tex` (`arXiv:2501.18095v2`):
   - Section II (`\label{sec:form}`, line 164) and Section IV (`\label{sec:proof}`, line 349):
     large-`N` (`N ≫ 1`) asymptotic approximation `Σ_Z ≈ Σ_X`.
   - Section III:

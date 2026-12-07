@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -54,20 +54,17 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`):
-  Appendix `\ref{app:nos-scaling}` (`\eqref{eq:nos-scale-def}`--`\eqref{eq:nos-reading-margin}`),
-  Methods `\ref{sec:nos-design-guidance}` (`\eqref{eq:nos-surrogate}`--
-  `\eqref{eq:nos-bptt-window}`, `\eqref{eq:nm-exp-disc}`), Appendix `\ref{subsec:nos-resets}`
-  (`\eqref{eq:nos-exp-reset}`--`\eqref{eq:nos-cont-reset}`), and Appendix
-  `\ref{sec:delayed-gates}` (`\eqref{eq:qij}`--`\eqref{eq:nos-g-logistic}`).
+- `references.tex` (`arXiv:2509.23516v4`):
+  Appendix N (Equations (107)--(116)), Appendix D (Equations (16)--(18), (20)), Appendix E
+  (Equations (26)--(27)), and Appendix J (Equations (43)--(47)).
 
 ## Formalization notes
 
-See `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for Item 5: when $\xi$ is fixed
-to $1$ in both coordinate systems while $\tilde b = b$, $\tilde a = a T$, and $\tilde\mu = \mu T$,
-the ratio $\tilde a \tilde b / (\tilde a + \tilde\mu) = a b / (a + \mu)$ does not acquire a factor
-of $T$, refuting $\tilde\Lambda = T \Lambda$ for $T \ne 1$ and $a b \ne 0$; rescaling
-$\tilde\xi = \xi T$ restores exact invariance $\tilde\Lambda_{\tilde\xi} = T \Lambda_\xi$.
+See `## Formalization Notes` in `README.md` for Item 5: when $\xi$ is fixed to $1$ in both
+coordinate systems while $\tilde b = b$, $\tilde a = a T$, and $\tilde\mu = \mu T$, the ratio
+$\tilde a \tilde b / (\tilde a + \tilde\mu) = a b / (a + \mu)$ does not acquire a factor of $T$,
+refuting $\tilde\Lambda = T \Lambda$ for $T \ne 1$ and $a b \ne 0$; rescaling $\tilde\xi = \xi T$
+restores exact invariance $\tilde\Lambda_{\tilde\xi} = T \Lambda_\xi$.
 -/
 
 public section
@@ -675,7 +672,7 @@ theorem abs_effWeight_le {ι : Type*} (W : Matrix ι ι ℝ) (gate : ι → ι �
 
 /-- Dimensionless rescaling of the continuous-time graph-local delayed input
 $\tilde I_i(\tilde t) = \frac{T}{V} I_i(T \tilde t)$ with $\tilde\tau_{ij} = \tau_{ij} / T$
-for $T > 0$ (`\eqref{eq:nos-scale-input}`). -/
+for $T > 0$ (Equation (112)). -/
 theorem nosGraphDelayedInput_rescale {ι : Type*} [Fintype ι] {T : ℝ} (hT : 0 < T) (V : ℝ)
     (W : Matrix ι ι ℝ) (g : ℝ → ℝ) (q : ι → ι → ℝ → ℝ) (S : ι → ℝ → ℝ)
     (τ : ι → ι → ℝ) (η : ι → ℝ → ℝ) (i : ι) (tTilde : ℝ) :
@@ -692,7 +689,7 @@ theorem nosGraphDelayedInput_rescale {ι : Type*} [Fintype ι] {T : ℝ} (hT : 0
   ring
 
 /-- False-alarm threshold excursion bound $|v_{\mathrm{th}}(t) - v_{\mathrm{th,base}}| \le \sigma B$
-when $\sigma \ge 0$ and $|\xi(t)| \le B$ (`\eqref{eq:nos-adapt-params}`). -/
+when $\sigma \ge 0$ and $|\xi(t)| \le B$ (Equation (15)). -/
 theorem abs_adaptThreshold_sub_le {vThBase σ ξ B : ℝ} (hσ : 0 ≤ σ) (hξ : |ξ| ≤ B) :
     |adaptThreshold vThBase σ ξ - vThBase| ≤ σ * B := by
   rw [adaptThreshold_eq, add_sub_cancel_left, abs_mul, abs_of_nonneg hσ]
@@ -700,7 +697,7 @@ theorem abs_adaptThreshold_sub_le {vThBase σ ξ B : ℝ} (hσ : 0 ≤ σ) (hξ 
 
 /-- Conservative recovery adaptation: for $\kappa_{\mathrm{adapt}}, \overline{S}_i, b, \mu \ge 0$
 and $a_0 + \mu > 0$, the adapted recovery rate satisfies $a(t) \ge a_0$ and increases the net
-drain $\Lambda(a(t)) \ge \Lambda(a_0)$ (`\eqref{eq:nos-adapt-params}`). -/
+drain $\Lambda(a(t)) \ge \Lambda(a_0)$ (Equation (15)). -/
 theorem adaptRecoveryRate_ge_and_netDrain_le {β lam χ a₀ κAdapt sBar b μ : ℝ}
     (hκ : 0 ≤ κAdapt) (hs : 0 ≤ sBar) (ha₀μ : 0 < a₀ + μ) (hb : 0 ≤ b) (hμ : 0 ≤ μ) :
     a₀ ≤ adaptRecoveryRate a₀ κAdapt sBar ∧

@@ -3,14 +3,14 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingying Yu, Yashu Liu, Jiaxuan Li, Xin Li,
    Ye Ji, Chungang Zhu, "Regularity analysis and verification of Coons volume mappings",
-   arXiv:2512.21656, https://arxiv.org/abs/2512.21656. Original paper copyright (c) 2025 the
+   arXiv:2512.21656v1, https://arxiv.org/abs/2512.21656. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.NumericalAnalysis.Approximation.CoonsPatch
+import PaperLib.NumericalAnalysis.Approximation.CoonsPatch
 public import Papers.arxiv_2512_21656.Derivatives
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -23,20 +23,20 @@ import Mathlib.Tactic.Ring
 import Mathlib.Topology.Order.Compact
 
 /-!
-# General Regularity Criteria for Coons Volume Mappings (Theorem 1, Corollaries 1 and 2)
+# General Regularity Criteria for Coons Volume Mappings (Theorem 1, Corollaries 2 and 3)
 
-Formalizes Section 2.2 (Eqs. (10)–(29)) of `arXiv:2512.21656`:
-1. The maximum-norm bounds `ρ, h¹, h², h³, F, M` (Eqs. (10)–(13)) and **Theorem 1**: `det(φ₁,
-φ₂, φ₃) ≥ τ > 0` and `F^3 + 3 M F^2 + 3 F M^2 < τ` imply
+Formalizes Section 2.2 (Eqs. (10)–(39)) of `arXiv:2512.21656v1`:
+1. The maximum-norm bounds `ρ, h¹, h², h³, F, M` (Eqs. (10)–(13)) and **Theorem 1**:
+   `det(φ₁, φ₂, φ₃) ≥ τ > 0` and `F^3 + 3 M F^2 + 3 F M^2 < τ` imply
    strict positivity of the Jacobian determinant across `[0, 1]^3` (`jacobianDet_pos_of_norm_bound`
    and `jacobianDet_pos_of_sup_bounds`).
-2. Linear interpolation surfaces `A(v, w), B(v, w)` and deviation fields `Δ_δ, Δ_β` (Eqs. (19)–(20),
-   (24)), auxiliary vectors `H₁, H₂, H₃` (Eq. (21)), and **Corollary 1**:
+2. Linear interpolation surfaces `A(v, w), B(v, w)` and deviation fields `Δ_δ, Δ_β` (Eqs. (21)–(22),
+   (28)), auxiliary vectors `H₁, H₂, H₃` (Eq. (23)), and **Corollary 2**:
    opposite-face translations with `det(H₁, H₂, H₃) > τ > 0` imply regularity
    (`jacobianDet_pos_of_face_shifts`), together with a non-trivial curved-face translation witness.
-3. Bilinear boundary Coons patches via `CoonsPatch.bilinear`, **Corollary 2 (repaired)**
+3. Bilinear boundary Coons patches via `CoonsPatch.bilinear`, **Corollary 3 (repaired)**
    (`jacobianDet_pos_of_parallelepiped`), and a counterexample to the literal statement of
-   Corollary 2 (`corollary2_literal_counterexample`).
+   Corollary 3 (`corollary2_literal_counterexample`).
 
 ## Main declarations
 
@@ -49,24 +49,24 @@ Formalizes Section 2.2 (Eqs. (10)–(29)) of `arXiv:2512.21656`:
   `Papers.arxiv_2512_21656.lambda1_eq_delta_sub_beta`
 - `Papers.arxiv_2512_21656.H1`, `Papers.arxiv_2512_21656.H2`,
   `Papers.arxiv_2512_21656.H3`, `Papers.arxiv_2512_21656.jacobianDet_pos_of_face_shifts`
-  (Corollary 1), `Papers.arxiv_2512_21656.curved_translation_coons_witness`
+  (Corollary 2), `Papers.arxiv_2512_21656.curved_translation_coons_witness`
 - `Papers.arxiv_2512_21656.bilinearPatch`, `Papers.arxiv_2512_21656.trilinearVolume`,
-  `Papers.arxiv_2512_21656.jacobianDet_pos_of_parallelepiped` (Corollary 2, repaired),
+  `Papers.arxiv_2512_21656.jacobianDet_pos_of_parallelepiped` (Corollary 3, repaired),
   `Papers.arxiv_2512_21656.corollary2_literal_counterexample`
 
 ## Source correspondence
 
-From `manuscript_elsevier.tex` (`arXiv:2512.21656`):
-- Section 2.2: Eqs. (10)–(29),
-  Theorem 1, Corollary 1,
-  Corollary 2.
+From `manuscript_elsevier.tex` (`arXiv:2512.21656v1`):
+- Section 2.2: Eqs. (10)–(39),
+  Theorem 1, Corollary 2,
+  Corollary 3.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` for:
-1. Stray `= 0` typo in Eq. (15) (`F^3 + 3 M F^2 + 3 F M^2 = 0 < τ`), repaired to `< τ` as in
-   Eq. (18).
-2. Corollary 2 literal hypotheses allow non-parallelepiped / reversed-orientation configurations
+1. Stray `= 0` typo in Eq. (15) (`F^3 + 3 M F^2 + 3 F M^2 = 0 < τ`), repaired to `< τ` as in the
+   proof of Theorem 1 (`manuscript_elsevier.tex:475`).
+2. Corollary 3 literal hypotheses allow non-parallelepiped / reversed-orientation configurations
    with vanishing or negative Jacobian determinant (`corollary2_literal_counterexample`), repaired
    under positively oriented parallelepiped hypotheses (`jacobianDet_pos_of_parallelepiped`).
 -/
@@ -79,24 +79,53 @@ namespace Papers.arxiv_2512_21656
 noncomputable def blendDerivMax (B : BlendingPair) : ℝ :=
   sSup ((fun t ↦ |B.F₁' t|) '' Set.Icc (0 : ℝ) 1)
 
+/-- Definitional formula for `blendDerivMax`. -/
+theorem blendDerivMax_def (B : BlendingPair) :
+    blendDerivMax B = sSup ((fun t ↦ |B.F₁' t|) '' Set.Icc (0 : ℝ) 1) := by rfl
+
 /-- Product bound `h¹ = ρ · max_{(v, w) ∈ [0, 1]^2} ‖λ₁(v, w)‖` (Eq. (11a)). -/
 noncomputable def lambdaBound1 (B : BlendingPair) (S : BoundarySurfaces) : ℝ :=
   blendDerivMax B *
     sSup ((fun p : ℝ × ℝ ↦ ‖lambda1 B S p.1 p.2‖) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
+
+/-- Definitional formula for `lambdaBound1`. -/
+theorem lambdaBound1_def (B : BlendingPair) (S : BoundarySurfaces) :
+    lambdaBound1 B S =
+      blendDerivMax B *
+        sSup ((fun p : ℝ × ℝ ↦ ‖lambda1 B S p.1 p.2‖) ''
+          (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)) := by rfl
 
 /-- Product bound `h² = ρ · max_{(u, w) ∈ [0, 1]^2} ‖λ₂(u, w)‖` (Eq. (11b)). -/
 noncomputable def lambdaBound2 (B : BlendingPair) (S : BoundarySurfaces) : ℝ :=
   blendDerivMax B *
     sSup ((fun p : ℝ × ℝ ↦ ‖lambda2 B S p.1 p.2‖) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
 
+/-- Definitional formula for `lambdaBound2`. -/
+theorem lambdaBound2_def (B : BlendingPair) (S : BoundarySurfaces) :
+    lambdaBound2 B S =
+      blendDerivMax B *
+        sSup ((fun p : ℝ × ℝ ↦ ‖lambda2 B S p.1 p.2‖) ''
+          (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)) := by rfl
+
 /-- Product bound `h³ = ρ · max_{(u, v) ∈ [0, 1]^2} ‖λ₃(u, v)‖` (Eq. (11c)). -/
 noncomputable def lambdaBound3 (B : BlendingPair) (S : BoundarySurfaces) : ℝ :=
   blendDerivMax B *
     sSup ((fun p : ℝ × ℝ ↦ ‖lambda3 B S p.1 p.2‖) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
 
+/-- Definitional formula for `lambdaBound3`. -/
+theorem lambdaBound3_def (B : BlendingPair) (S : BoundarySurfaces) :
+    lambdaBound3 B S =
+      blendDerivMax B *
+        sSup ((fun p : ℝ × ℝ ↦ ‖lambda3 B S p.1 p.2‖) ''
+          (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)) := by rfl
+
 /-- Combined deviation norm bound `F = max {h¹, h², h³}` (Eq. (12)). -/
 noncomputable def lambdaMax (B : BlendingPair) (S : BoundarySurfaces) : ℝ :=
   max (lambdaBound1 B S) (max (lambdaBound2 B S) (lambdaBound3 B S))
+
+/-- Definitional formula for `lambdaMax`. -/
+theorem lambdaMax_def (B : BlendingPair) (S : BoundarySurfaces) :
+    lambdaMax B S = max (lambdaBound1 B S) (max (lambdaBound2 B S) (lambdaBound3 B S)) := by rfl
 
 /-- Combined boundary-tangent norm bound `M = max {max ‖φ₁‖, max ‖φ₂‖, max ‖φ₃‖}` on `[0, 1]^3`
 (Eq. (13)). -/
@@ -106,6 +135,16 @@ noncomputable def phiMax (B : BlendingPair)
   max (sSup ((fun p : ℝ × ℝ × ℝ ↦ ‖phi1 B dS₁u dS₂u dS₃u dS₄u p.1 p.2.1 p.2.2‖) '' cube))
     (max (sSup ((fun p : ℝ × ℝ × ℝ ↦ ‖phi2 B dS₁v dS₂v dS₅v dS₆v p.1 p.2.1 p.2.2‖) '' cube))
          (sSup ((fun p : ℝ × ℝ × ℝ ↦ ‖phi3 B dS₃w dS₄w dS₅w dS₆w p.1 p.2.1 p.2.2‖) '' cube)))
+
+/-- Definitional formula for `phiMax`. -/
+theorem phiMax_def (B : BlendingPair)
+    (dS₁u dS₂u dS₃u dS₄u dS₁v dS₂v dS₅v dS₆v dS₃w dS₄w dS₅w dS₆w : ℝ → ℝ → Vec3) :
+    phiMax B dS₁u dS₂u dS₃u dS₄u dS₁v dS₂v dS₅v dS₆v dS₃w dS₄w dS₅w dS₆w =
+      let cube := Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1
+      max (sSup ((fun p : ℝ × ℝ × ℝ ↦ ‖phi1 B dS₁u dS₂u dS₃u dS₄u p.1 p.2.1 p.2.2‖) '' cube))
+        (max (sSup ((fun p : ℝ × ℝ × ℝ ↦ ‖phi2 B dS₁v dS₂v dS₅v dS₆v p.1 p.2.1 p.2.2‖) '' cube))
+             (sSup ((fun p : ℝ × ℝ × ℝ ↦ ‖phi3 B dS₃w dS₄w dS₅w dS₆w p.1 p.2.1 p.2.2‖) '' cube))) :=
+  by rfl
 
 /-- **Theorem 1**: General sufficient condition for the regularity of a Coons
 volume mapping. If on `[0, 1]^3`, `∂_u T = F₁'(u) λ₁ + φ₁`, `∂_v T = F₁'(v) λ₂ + φ₂`,
@@ -289,23 +328,39 @@ theorem jacobianDet_pos_of_sup_bounds
   · intro x y z hx0 hx1 hy0 hy1 hz0 hz1
     exact (hp3_le x y z hx0 hx1 hy0 hy1 hz0 hz1).trans ((le_max_right _ _).trans (le_max_right _ _))
 
-/-- Ruled interpolation surface `A(v, w) = F₀(v) T(1, 0, w) + F₁(v) T(1, 1, w)` (Eq. (19a)). -/
+/-- Ruled interpolation surface `A(v, w) = F₀(v) T(1, 0, w) + F₁(v) T(1, 1, w)` (Eq. (21a)). -/
 def linearInterpA (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) : Vec3 :=
   B.F₀ v • S.S₅ 0 w + B.F₁ v • S.S₅ 1 w
 
-/-- Ruled interpolation surface `B(v, w) = F₀(v) T(0, 0, w) + F₁(v) T(0, 1, w)` (Eq. (19b)). -/
+/-- Definitional formula for `linearInterpA`. -/
+theorem linearInterpA_def (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) :
+    linearInterpA B S v w = B.F₀ v • S.S₅ 0 w + B.F₁ v • S.S₅ 1 w := by rfl
+
+/-- Ruled interpolation surface `B(v, w) = F₀(v) T(0, 0, w) + F₁(v) T(0, 1, w)` (Eq. (21b)). -/
 def linearInterpB (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) : Vec3 :=
   B.F₀ v • S.S₆ 0 w + B.F₁ v • S.S₆ 1 w
 
-/-- Deviation surface `Δ_δ(v, w) = S₅(v, w) - A(v, w)` (Eq. (20a)). -/
+/-- Definitional formula for `linearInterpB`. -/
+theorem linearInterpB_def (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) :
+    linearInterpB B S v w = B.F₀ v • S.S₆ 0 w + B.F₁ v • S.S₆ 1 w := by rfl
+
+/-- Deviation surface `Δ_δ(v, w) = S₅(v, w) - A(v, w)` (Eq. (22a)). -/
 def deltaDeviation (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) : Vec3 :=
   S.S₅ v w - linearInterpA B S v w
 
-/-- Deviation surface `Δ_β(v, w) = S₆(v, w) - B(v, w)` (Eq. (20b)). -/
+/-- Definitional formula for `deltaDeviation`. -/
+theorem deltaDeviation_def (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) :
+    deltaDeviation B S v w = S.S₅ v w - linearInterpA B S v w := by rfl
+
+/-- Deviation surface `Δ_β(v, w) = S₆(v, w) - B(v, w)` (Eq. (22b)). -/
 def betaDeviation (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) : Vec3 :=
   S.S₆ v w - linearInterpB B S v w
 
-/-- Identity Eq. (24): `λ₁(v, w) = Δ_δ(v, w) - Δ_β(v, w)` when `S₁` and `S₂` are ruled in `u`
+/-- Definitional formula for `betaDeviation`. -/
+theorem betaDeviation_def (B : BlendingPair) (S : BoundarySurfaces) (v w : ℝ) :
+    betaDeviation B S v w = S.S₆ v w - linearInterpB B S v w := by rfl
+
+/-- Identity Eq. (28): `λ₁(v, w) = Δ_δ(v, w) - Δ_β(v, w)` when `S₁` and `S₂` are ruled in `u`
 along `u ∈ [0, 1]` (or in general on opposite-face translations). -/
 theorem lambda1_eq_delta_sub_beta_of_ruled (B : BlendingPair) (S : BoundarySurfaces)
     (hS₁ : ∀ v, S.S₁ 0 v - S.S₁ 1 v =
@@ -321,17 +376,29 @@ theorem lambda1_eq_delta_sub_beta_of_ruled (B : BlendingPair) (S : BoundarySurfa
   simp only [PiLp.add_apply, PiLp.sub_apply, PiLp.smul_apply, smul_eq_mul]
   ring
 
-/-- Auxiliary vector `H₁` from Eq. (21a) for opposite-face translations. -/
+/-- Auxiliary vector `H₁` from Eq. (23a) for opposite-face translations. -/
 def H1 (dS₁u dS₃u : ℝ → ℝ → Vec3) (u v w : ℝ) : Vec3 :=
   dS₃u u w + dS₁u u v - dS₁u u 0
 
-/-- Auxiliary vector `H₂` from Eq. (21b) for opposite-face translations. -/
+/-- Definitional formula for `H1`. -/
+theorem H1_def (dS₁u dS₃u : ℝ → ℝ → Vec3) (u v w : ℝ) :
+    H1 dS₁u dS₃u u v w = dS₃u u w + dS₁u u v - dS₁u u 0 := by rfl
+
+/-- Auxiliary vector `H₂` from Eq. (23b) for opposite-face translations. -/
 def H2 (dS₁v dS₆v : ℝ → ℝ → Vec3) (u v w : ℝ) : Vec3 :=
   dS₁v u v + dS₆v v w - dS₁v 0 v
 
-/-- Auxiliary vector `H₃` from Eq. (21c) for opposite-face translations. -/
+/-- Definitional formula for `H2`. -/
+theorem H2_def (dS₁v dS₆v : ℝ → ℝ → Vec3) (u v w : ℝ) :
+    H2 dS₁v dS₆v u v w = dS₁v u v + dS₆v v w - dS₁v 0 v := by rfl
+
+/-- Auxiliary vector `H₃` from Eq. (23c) for opposite-face translations. -/
 def H3 (dS₃w dS₆w : ℝ → ℝ → Vec3) (u v w : ℝ) : Vec3 :=
   dS₆w v w + dS₃w u w - dS₃w 0 w
+
+/-- Definitional formula for `H3`. -/
+theorem H3_def (dS₃w dS₆w : ℝ → ℝ → Vec3) (u v w : ℝ) :
+    H3 dS₃w dS₆w u v w = dS₆w v w + dS₃w u w - dS₃w 0 w := by rfl
 
 /-- When opposite boundary faces are constant translations (`S₅ = S₆ + w₁`, `S₄ = S₃ + w₂`,
 `S₂ = S₁ + w₃`), the deviation vector fields `λ₁, λ₂, λ₃` vanish identically. -/
@@ -380,7 +447,7 @@ theorem lambda_eq_zero_of_face_shifts (B : BlendingPair) (S : BoundarySurfaces)
     ring
   exact ⟨h1, h2, h3⟩
 
-/-- **Corollary 1**: If opposite boundary faces are constant translations
+/-- **Corollary 2**: If opposite boundary faces are constant translations
 `S₅ = S₆ + w₁`, `S₄ = S₃ + w₂`, `S₂ = S₁ + w₃` with non-intersecting opposite-face images, and
 the auxiliary tangent vectors `H₁, H₂, H₃` satisfy `det(H₁, H₂, H₃) > τ > 0` on `[0, 1]^3`, then
 the Coons volume mapping is regular on `[0, 1]^3`. -/
@@ -390,9 +457,15 @@ theorem jacobianDet_pos_of_face_shifts
     (hshift1 : ∀ v w, S.S₅ v w = S.S₆ v w + w₁)
     (hshift2 : ∀ u w, S.S₄ u w = S.S₃ u w + w₂)
     (hshift3 : ∀ u v, S.S₂ u v = S.S₁ u v + w₃)
-    (_hdisj1 : Disjoint (Set.range (Function.uncurry S.S₅)) (Set.range (Function.uncurry S.S₆)))
-    (_hdisj2 : Disjoint (Set.range (Function.uncurry S.S₃)) (Set.range (Function.uncurry S.S₄)))
-    (_hdisj3 : Disjoint (Set.range (Function.uncurry S.S₁)) (Set.range (Function.uncurry S.S₂)))
+    (_hdisj1 : Disjoint
+      ((Function.uncurry S.S₅) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
+      ((Function.uncurry S.S₆) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)))
+    (_hdisj2 : Disjoint
+      ((Function.uncurry S.S₃) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
+      ((Function.uncurry S.S₄) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)))
+    (_hdisj3 : Disjoint
+      ((Function.uncurry S.S₁) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1))
+      ((Function.uncurry S.S₂) '' (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)))
     (hS₁u : ∀ u v, 0 ≤ u → u ≤ 1 → 0 ≤ v → v ≤ 1 → HasDerivAt (fun x ↦ S.S₁ x v) (dS₁u u v) u)
     (hS₃u : ∀ u w, 0 ≤ u → u ≤ 1 → 0 ≤ w → w ≤ 1 → HasDerivAt (fun x ↦ S.S₃ x w) (dS₃u u w) u)
     (hS₁v : ∀ u v, 0 ≤ u → u ≤ 1 → 0 ≤ v → v ≤ 1 → HasDerivAt (fun y ↦ S.S₁ u y) (dS₁v u v) v)
@@ -486,7 +559,7 @@ theorem jacobianDet_pos_of_face_shifts
   rw [jacobianDet_def, hdu.deriv, hdv.deriv, hdw.deriv]
   exact hτ.trans (hdetH u v w hu0 hu1 hv0 hv1 hw0 hw1)
 
-/-- Non-degenerate curved-face witness for Corollary 1: taking curved opposite left/right faces
+/-- Non-degenerate curved-face witness for Corollary 2: taking curved opposite left/right faces
 `S₆(v, w) = ((1/4)/(1 + v²), v, w)` and `S₅ = S₆ + (1, 0, 0)` together with ruled bottom/top
 and front/back faces `S₁(u, v) = ((1/4)/(1 + v²) + u, v, 0)`, `S₂ = S₁ + (0, 0, 1)`,
 `S₃(u, w) = (1/4 + u, 0, w)`, `S₄ = S₃ + (0, 1, 0)`, the Coons volume mapping has strictly positive
@@ -655,15 +728,15 @@ theorem curved_translation_coons_witness (B : BlendingPair) :
          try simp only [Fin.reduceFinMk, mkVec3_apply_two];
          ring))
     ?_ ?_ ?_ hS₁u hS₃u hS₁v hS₆v hS₃w hS₆w ?_ hu0 hu1 hv0 hv1 hw0 hw1
-  · rw [Set.disjoint_left]; rintro _ ⟨⟨y, z⟩, rfl⟩ ⟨⟨y', z'⟩, h⟩
+  · rw [Set.disjoint_left]; rintro _ ⟨⟨y, z⟩, _, rfl⟩ ⟨⟨y', z'⟩, _, h⟩
     have h0 := congrArg (fun p : Vec3 ↦ p 0) h
     simp only [S, Function.uncurry, mkVec3_apply_zero] at h0
     linarith [(hb_bounds y).1, (hb_bounds y').2]
-  · rw [Set.disjoint_left]; rintro _ ⟨⟨x, z⟩, rfl⟩ ⟨⟨x', z'⟩, h⟩
+  · rw [Set.disjoint_left]; rintro _ ⟨⟨x, z⟩, _, rfl⟩ ⟨⟨x', z'⟩, _, h⟩
     have h1 := congrArg (fun p : Vec3 ↦ p 1) h
     simp only [S, Function.uncurry, mkVec3_apply_one] at h1
     linarith
-  · rw [Set.disjoint_left]; rintro _ ⟨⟨x, y⟩, rfl⟩ ⟨⟨x', y'⟩, h⟩
+  · rw [Set.disjoint_left]; rintro _ ⟨⟨x, y⟩, _, rfl⟩ ⟨⟨x', y'⟩, _, h⟩
     have h2 := congrArg (fun p : Vec3 ↦ p 2) h
     simp only [S, Function.uncurry, mkVec3_apply_two] at h2
     linarith
@@ -712,12 +785,56 @@ def hexahedralBilinearBoundaries
   compat_S₄_S₆ := fun w ↦ by simp [bilinearPatch_def]
   compat_S₄_S₅ := fun w ↦ by simp [bilinearPatch_def]
 
+/-- Face `S₁` of `hexahedralBilinearBoundaries`. -/
+theorem hexahedralBilinearBoundaries_S₁
+    (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) :
+    (hexahedralBilinearBoundaries c000 c100 c010 c110 c001 c101 c011 c111).S₁ =
+      bilinearPatch c000 c100 c010 c110 := by rfl
+
+/-- Face `S₂` of `hexahedralBilinearBoundaries`. -/
+theorem hexahedralBilinearBoundaries_S₂
+    (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) :
+    (hexahedralBilinearBoundaries c000 c100 c010 c110 c001 c101 c011 c111).S₂ =
+      bilinearPatch c001 c101 c011 c111 := by rfl
+
+/-- Face `S₃` of `hexahedralBilinearBoundaries`. -/
+theorem hexahedralBilinearBoundaries_S₃
+    (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) :
+    (hexahedralBilinearBoundaries c000 c100 c010 c110 c001 c101 c011 c111).S₃ =
+      bilinearPatch c000 c100 c001 c101 := by rfl
+
+/-- Face `S₄` of `hexahedralBilinearBoundaries`. -/
+theorem hexahedralBilinearBoundaries_S₄
+    (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) :
+    (hexahedralBilinearBoundaries c000 c100 c010 c110 c001 c101 c011 c111).S₄ =
+      bilinearPatch c010 c110 c011 c111 := by rfl
+
+/-- Face `S₅` of `hexahedralBilinearBoundaries`. -/
+theorem hexahedralBilinearBoundaries_S₅
+    (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) :
+    (hexahedralBilinearBoundaries c000 c100 c010 c110 c001 c101 c011 c111).S₅ =
+      bilinearPatch c100 c110 c101 c111 := by rfl
+
+/-- Face `S₆` of `hexahedralBilinearBoundaries`. -/
+theorem hexahedralBilinearBoundaries_S₆
+    (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) :
+    (hexahedralBilinearBoundaries c000 c100 c010 c110 c001 c101 c011 c111).S₆ =
+      bilinearPatch c000 c010 c001 c011 := by rfl
+
 /-- Trilinear interpolation volume determined by eight corner vertices `c_{ijk}`. -/
 def trilinearVolume (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) (u v w : ℝ) : Vec3 :=
   ((1 - u) * (1 - v) * (1 - w)) • c000 + (u * (1 - v) * (1 - w)) • c100 +
   ((1 - u) * v * (1 - w)) • c010 + (u * v * (1 - w)) • c110 +
   ((1 - u) * (1 - v) * w) • c001 + (u * (1 - v) * w) • c101 +
   ((1 - u) * v * w) • c011 + (u * v * w) • c111
+
+/-- Definitional formula for `trilinearVolume`. -/
+theorem trilinearVolume_def (c000 c100 c010 c110 c001 c101 c011 c111 : Vec3) (u v w : ℝ) :
+    trilinearVolume c000 c100 c010 c110 c001 c101 c011 c111 u v w =
+      ((1 - u) * (1 - v) * (1 - w)) • c000 + (u * (1 - v) * (1 - w)) • c100 +
+      ((1 - u) * v * (1 - w)) • c010 + (u * v * (1 - w)) • c110 +
+      ((1 - u) * (1 - v) * w) • c001 + (u * (1 - v) * w) • c101 +
+      ((1 - u) * v * w) • c011 + (u * v * w) • c111 := by rfl
 
 /-- With linear blending and bilinear boundary patches, the Coons volume mapping coincides with
 the trilinear interpolation volume. -/
@@ -732,7 +849,7 @@ theorem coonsMap_hexahedralBilinear_eq_trilinear
     smul_eq_mul]
   ring
 
-/-- **Corollary 2 (repaired)**: For a hexahedral Coons volume with linear
+/-- **Corollary 3 (repaired)**: For a hexahedral Coons volume with linear
 blending and bilinear boundary faces forming a positively oriented non-degenerate parallelepiped
 spanned by edge vectors `e₁, e₂, e₃` (with `det(e₁, e₂, e₃) > 0`), the Jacobian determinant is
 identically equal to `det(e₁, e₂, e₃) > 0` everywhere on `[0, 1]^3`, so the Coons volume mapping
@@ -773,14 +890,14 @@ theorem jacobianDet_pos_of_parallelepiped (p₀ e₁ e₂ e₃ : Vec3) (hdet : 0
     rw [jacobianDet_def, hdu.deriv, hdv.deriv, hdw.deriv]
   exact ⟨heq, heq ▸ hdet⟩
 
-/-- **Counterexample to the literal statement of Corollary 2** (`arXiv:2512.21656`): A
-bilinearly parameterized Coons volume with linear blending whose front
-face `S₃` is the unit square parallelogram `[0, 1] × {0} × [0, 1]` and whose two edges incident to
-the adjacent vertices `(0, 0, 0)` and `(1, 0, 0)` of `S₃` are parallel and equal in length
-(`c₀₁₀ - c₀₀₀ = c₁₁₀ - c₁₀₀ = (0, 1, 0)`), while the top-back edge is collapsed
-(`c₀₁₁ = (0, 1, 0)`, `c₁₁₁ = (1, 1, 0)`), has all six faces bilinear and satisfies the literal
-hypotheses of Corollary 2, yet its Jacobian determinant vanishes at `v = 1` (indeed
-`jacobianDet = 1 - v`, so it is `0` on the face `v = 1`). -/
+/-- **Counterexample to the literal statement of Corollary 3** (`arXiv:2512.21656v1`): A
+bilinearly parameterized Coons volume with linear blending whose front face `S₃` is the unit
+square `[0, 1] × {0} × [0, 1]` and whose opposing top-back edge is tapered to
+`c₀₁₁ = (0, 1/2, 1/2)`, `c₁₁₁ = (1, 1/2, 1/2)` (keeping `c₁₀₀ - c₀₀₀ = c₁₀₁ - c₀₀₁`,
+`c₀₁₀ - c₀₀₀ = c₁₁₀ - c₁₀₀`, and `c₀₁₁ - c₀₀₁ = c₁₁₁ - c₁₀₁`) has all six boundary faces
+planar, injective on `[0, 1]^2`, and pairwise non-intersecting outside their shared edges
+(including disjoint opposite faces on `[0, 1]^2`), yet its Jacobian determinant
+`1 - v / 2 - w / 2` vanishes at `(1/2, 1, 1) ∈ [0, 1]^3`. -/
 theorem corollary2_literal_counterexample :
     let c000 := mkVec3 0 0 0
     let c100 := mkVec3 1 0 0
@@ -788,13 +905,20 @@ theorem corollary2_literal_counterexample :
     let c110 := mkVec3 1 1 0
     let c001 := mkVec3 0 0 1
     let c101 := mkVec3 1 0 1
-    let c011 := mkVec3 0 1 0
-    let c111 := mkVec3 1 1 0
+    let c011 := mkVec3 0 (1 / 2) (1 / 2)
+    let c111 := mkVec3 1 (1 / 2) (1 / 2)
     let S := hexahedralBilinearBoundaries c000 c100 c010 c110 c001 c101 c011 c111
+    let sq := Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1
     (c100 - c000 = c101 - c001) ∧
     (c010 - c000 = c110 - c100) ∧
-    jacobianDet (coonsMap linearBlending S) (1 / 2) 1 (1 / 2) = 0 := by
-  intro c000 c100 c010 c110 c001 c101 c011 c111 S
+    (c011 - c001 = c111 - c101) ∧
+    Disjoint ((Function.uncurry S.S₅) '' sq) ((Function.uncurry S.S₆) '' sq) ∧
+    Disjoint ((Function.uncurry S.S₃) '' sq) ((Function.uncurry S.S₄) '' sq) ∧
+    Disjoint ((Function.uncurry S.S₁) '' sq) ((Function.uncurry S.S₂) '' sq) ∧
+    Set.InjOn (Function.uncurry S.S₅) sq ∧
+    Set.InjOn (Function.uncurry S.S₆) sq ∧
+    jacobianDet (coonsMap linearBlending S) (1 / 2) 1 1 = 0 := by
+  intro c000 c100 c010 c110 c001 c101 c011 c111 S sq
   have hpar1 : c100 - c000 = c101 - c001 := by
     ext i
     fin_cases i <;>
@@ -805,7 +929,13 @@ theorem corollary2_literal_counterexample :
     fin_cases i <;>
       (simp only [c000, c100, c010, c110, PiLp.sub_apply];
        norm_num [mkVec3_apply_zero, mkVec3_apply_one, mkVec3_apply_two])
-  have hval : ∀ u v w, coonsMap linearBlending S u v w = mkVec3 u v ((1 - v) * w) := by
+  have hpar3 : c011 - c001 = c111 - c101 := by
+    ext i
+    fin_cases i <;>
+      (simp only [c001, c101, c011, c111, PiLp.sub_apply];
+       norm_num [mkVec3_apply_zero, mkVec3_apply_one, mkVec3_apply_two])
+  have hval : ∀ u v w, coonsMap linearBlending S u v w =
+      mkVec3 u (v * (1 - w / 2)) (w * (1 - v / 2)) := by
     intro u v w
     rw [coonsMap_hexahedralBilinear_eq_trilinear]
     ext i
@@ -816,12 +946,140 @@ theorem corollary2_literal_counterexample :
         PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.mk_one, mkVec3_apply_one]; ring
     · simp only [trilinearVolume, c000, c100, c010, c110, c001, c101, c011, c111,
         PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, Fin.reduceFinMk, mkVec3_apply_two]; ring
-  have hdw : HasDerivAt (fun z ↦ coonsMap linearBlending S (1 / 2) 1 z) (0 : Vec3) (1 / 2) := by
-    have hfun : (fun z ↦ coonsMap linearBlending S (1 / 2) 1 z) = fun _ ↦ mkVec3 (1 / 2) 1 0 :=
-      funext fun z ↦ by rw [hval]; simp
+  have hS_inj : ∀ {v₁ w₁ v₂ w₂ : ℝ},
+      0 ≤ v₁ → v₁ ≤ 1 → 0 ≤ w₁ → w₁ ≤ 1 →
+      0 ≤ v₂ → v₂ ≤ 1 → 0 ≤ w₂ → w₂ ≤ 1 →
+      v₁ * (1 - w₁ / 2) = v₂ * (1 - w₂ / 2) →
+      w₁ * (1 - v₁ / 2) = w₂ * (1 - v₂ / 2) →
+      v₁ = v₂ ∧ w₁ = w₂ := by
+    intro v₁ w₁ v₂ w₂ _ hv1' hw1 _ hv2 _ hw2 _ hy hz
+    have hdiff : v₁ - w₁ = v₂ - w₂ := by linarith
+    have hw_eq : w₂ = w₁ + (v₂ - v₁) := by linarith
+    have hfac : (v₂ - v₁) * (1 - (v₂ + w₁) / 2) = 0 := by
+      calc (v₂ - v₁) * (1 - (v₂ + w₁) / 2)
+          = v₂ * (1 - (w₁ + (v₂ - v₁)) / 2) - v₁ * (1 - w₁ / 2) := by ring
+        _ = v₂ * (1 - w₂ / 2) - v₁ * (1 - w₁ / 2) := by rw [← hw_eq]
+        _ = 0 := by linarith
+    rcases mul_eq_zero.mp hfac with hv | hdeg
+    · have : v₁ = v₂ := by linarith
+      exact ⟨this, by linarith⟩
+    · have hsum2 : v₂ + w₁ = 2 := by linarith
+      have hv2_eq : v₂ = 1 := by linarith
+      have hw1_eq : w₁ = 1 := by linarith
+      have hv1_eq : v₁ = 1 := by nlinarith
+      have hw2_eq : w₂ = 1 := by linarith
+      exact ⟨by linarith, by linarith⟩
+  have hS5_eval : ∀ v w, S.S₅ v w = mkVec3 1 (v * (1 - w / 2)) (w * (1 - v / 2)) := fun v w ↦ by
+    simpa [S, coonsMap_boundary_u1] using hval 1 v w
+  have hS6_eval : ∀ v w, S.S₆ v w = mkVec3 0 (v * (1 - w / 2)) (w * (1 - v / 2)) := fun v w ↦ by
+    simpa [S, coonsMap_boundary_u0] using hval 0 v w
+  have hS1_eval : ∀ u v, S.S₁ u v = mkVec3 u v 0 := fun u v ↦ by
+    simpa [S, coonsMap_boundary_w0] using hval u v 0
+  have hS2_eval : ∀ u v, S.S₂ u v = mkVec3 u (v / 2) (1 - v / 2) := fun u v ↦ by
+    have h := hval u v 1
+    simp only [coonsMap_boundary_w1] at h
+    rw [h]
+    ext c; fin_cases c
+    · simp only [Fin.zero_eta, mkVec3_apply_zero]
+    · simp only [Fin.mk_one, mkVec3_apply_one]; ring
+    · simp only [Fin.reduceFinMk, mkVec3_apply_two]; ring
+  have hS3_eval : ∀ u w, S.S₃ u w = mkVec3 u 0 w := fun u w ↦ by
+    simpa [S, coonsMap_boundary_v0] using hval u 0 w
+  have hS4_eval : ∀ u w, S.S₄ u w = mkVec3 u (1 - w / 2) (w / 2) := fun u w ↦ by
+    have h := hval u 1 w
+    simp only [coonsMap_boundary_v1] at h
+    rw [h]
+    ext c; fin_cases c
+    · simp only [Fin.zero_eta, mkVec3_apply_zero]
+    · simp only [Fin.mk_one, mkVec3_apply_one]; ring
+    · simp only [Fin.reduceFinMk, mkVec3_apply_two]; ring
+  have hdisj56 : Disjoint ((Function.uncurry S.S₅) '' sq) ((Function.uncurry S.S₆) '' sq) := by
+    rw [Set.disjoint_left]
+    rintro _ ⟨⟨v, w⟩, _, rfl⟩ ⟨⟨v', w'⟩, _, h⟩
+    have h0 := congrArg (fun p : Vec3 ↦ p 0) h
+    simp only [Function.uncurry, hS5_eval, hS6_eval, mkVec3_apply_zero] at h0
+    linarith
+  have hdisj34 : Disjoint ((Function.uncurry S.S₃) '' sq) ((Function.uncurry S.S₄) '' sq) := by
+    rw [Set.disjoint_left]
+    rintro _ ⟨⟨u, w⟩, _, rfl⟩ ⟨⟨u', w'⟩, hw', h⟩
+    have h1 := congrArg (fun p : Vec3 ↦ p 1) h
+    simp only [Function.uncurry, hS3_eval, hS4_eval, mkVec3_apply_one] at h1
+    have hw'1 : w' ≤ 1 := hw'.2.2
+    linarith
+  have hdisj12 : Disjoint ((Function.uncurry S.S₁) '' sq) ((Function.uncurry S.S₂) '' sq) := by
+    rw [Set.disjoint_left]
+    rintro _ ⟨⟨u, v⟩, _, rfl⟩ ⟨⟨u', v'⟩, hv', h⟩
+    have h2 := congrArg (fun p : Vec3 ↦ p 2) h
+    simp only [Function.uncurry, hS1_eval, hS2_eval, mkVec3_apply_two] at h2
+    have hv'1 : v' ≤ 1 := hv'.2.2
+    linarith
+  have hinj5 : Set.InjOn (Function.uncurry S.S₅) sq := by
+    rintro ⟨v₁, w₁⟩ h1 ⟨v₂, w₂⟩ h2 heq
+    have hy := congrArg (fun p : Vec3 ↦ p 1) heq
+    have hz := congrArg (fun p : Vec3 ↦ p 2) heq
+    simp only [Function.uncurry, hS5_eval, mkVec3_apply_one, mkVec3_apply_two] at hy hz
+    obtain ⟨hv, hw⟩ := hS_inj h1.1.1 h1.1.2 h1.2.1 h1.2.2 h2.1.1 h2.1.2 h2.2.1 h2.2.2 hy hz
+    exact Prod.ext hv hw
+  have hinj6 : Set.InjOn (Function.uncurry S.S₆) sq := by
+    rintro ⟨v₁, w₁⟩ h1 ⟨v₂, w₂⟩ h2 heq
+    have hy := congrArg (fun p : Vec3 ↦ p 1) heq
+    have hz := congrArg (fun p : Vec3 ↦ p 2) heq
+    simp only [Function.uncurry, hS6_eval, mkVec3_apply_one, mkVec3_apply_two] at hy hz
+    obtain ⟨hv, hw⟩ := hS_inj h1.1.1 h1.1.2 h1.2.1 h1.2.2 h2.1.1 h2.1.2 h2.2.1 h2.2.2 hy hz
+    exact Prod.ext hv hw
+  have hdu : HasDerivAt (fun x ↦ coonsMap linearBlending S x 1 1) (mkVec3 1 0 0) (1 / 2) := by
+    have hfun : (fun x ↦ coonsMap linearBlending S x 1 1) =
+        fun x ↦ x • mkVec3 1 0 0 + mkVec3 0 (1 / 2) (1 / 2) := funext fun x ↦ by
+      rw [hval]
+      ext c; fin_cases c <;>
+        (simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul];
+         try simp only [Fin.zero_eta, mkVec3_apply_zero];
+         try simp only [Fin.mk_one, mkVec3_apply_one];
+         try simp only [Fin.reduceFinMk, mkVec3_apply_two];
+         ring)
     rw [hfun]
-    exact hasDerivAt_const (1 / 2) (mkVec3 (1 / 2) 1 0)
-  refine ⟨hpar1, hpar2, ?_⟩
-  rw [jacobianDet_def, hdw.deriv, det3_zero_right]
+    have h0 : HasDerivAt (fun x : ℝ ↦ x • mkVec3 1 0 0 + mkVec3 0 (1 / 2) (1 / 2))
+        ((1 : ℝ) • mkVec3 1 0 0) ((1 : ℝ) / 2) :=
+      ((hasDerivAt_id' ((1 : ℝ) / 2)).smul_const (mkVec3 1 0 0)).add_const
+        (mkVec3 0 (1 / 2) (1 / 2))
+    rwa [one_smul] at h0
+  have hdv : HasDerivAt (fun y ↦ coonsMap linearBlending S (1 / 2) y 1)
+      (mkVec3 0 (1 / 2) (-1 / 2)) 1 := by
+    have hfun : (fun y ↦ coonsMap linearBlending S (1 / 2) y 1) =
+        fun y ↦ y • mkVec3 0 (1 / 2) (-1 / 2) + mkVec3 (1 / 2) 0 1 := funext fun y ↦ by
+      rw [hval]
+      ext c; fin_cases c <;>
+        (simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul];
+         try simp only [Fin.zero_eta, mkVec3_apply_zero];
+         try simp only [Fin.mk_one, mkVec3_apply_one];
+         try simp only [Fin.reduceFinMk, mkVec3_apply_two];
+         ring)
+    rw [hfun]
+    have h0 : HasDerivAt (fun y : ℝ ↦ y • mkVec3 0 (1 / 2) (-1 / 2) + mkVec3 (1 / 2) 0 1)
+        ((1 : ℝ) • mkVec3 0 (1 / 2) (-1 / 2)) (1 : ℝ) :=
+      ((hasDerivAt_id' (1 : ℝ)).smul_const (mkVec3 0 (1 / 2) (-1 / 2))).add_const
+        (mkVec3 (1 / 2) 0 1)
+    rwa [one_smul] at h0
+  have hdw : HasDerivAt (fun z ↦ coonsMap linearBlending S (1 / 2) 1 z)
+      (mkVec3 0 (-1 / 2) (1 / 2)) 1 := by
+    have hfun : (fun z ↦ coonsMap linearBlending S (1 / 2) 1 z) =
+        fun z ↦ z • mkVec3 0 (-1 / 2) (1 / 2) + mkVec3 (1 / 2) 1 0 := funext fun z ↦ by
+      rw [hval]
+      ext c; fin_cases c <;>
+        (simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul];
+         try simp only [Fin.zero_eta, mkVec3_apply_zero];
+         try simp only [Fin.mk_one, mkVec3_apply_one];
+         try simp only [Fin.reduceFinMk, mkVec3_apply_two];
+         ring)
+    rw [hfun]
+    have h0 : HasDerivAt (fun z : ℝ ↦ z • mkVec3 0 (-1 / 2) (1 / 2) + mkVec3 (1 / 2) 1 0)
+        ((1 : ℝ) • mkVec3 0 (-1 / 2) (1 / 2)) (1 : ℝ) :=
+      ((hasDerivAt_id' (1 : ℝ)).smul_const (mkVec3 0 (-1 / 2) (1 / 2))).add_const
+        (mkVec3 (1 / 2) 1 0)
+    rwa [one_smul] at h0
+  refine ⟨hpar1, hpar2, hpar3, hdisj56, hdisj34, hdisj12, hinj5, hinj6, ?_⟩
+  rw [jacobianDet_def, hdu.deriv, hdv.deriv, hdw.deriv, det3_eq]
+  simp only [mkVec3_apply_zero, mkVec3_apply_one, mkVec3_apply_two]
+  ring
 
 end Papers.arxiv_2512_21656

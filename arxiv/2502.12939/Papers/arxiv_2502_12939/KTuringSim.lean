@@ -36,11 +36,11 @@ by a `BSS_K` machine (`main.tex:642-657`, `main.tex:1580-1742`):
 
 ## Main results
 
-* `Papers.«arxiv-2502.12939».exists_bss_simulating_ktm`: per-input simulation with exact time
+* `Papers.arxiv_2502_12939.exists_bss_simulating_ktm`: per-input simulation with exact time
   `c * (t + |xs|² + |ys|² + 1)` and space `c * M.spaceUsed xs t + c`.
-* `Papers.«arxiv-2502.12939».lemma_turing`: Lemma `lemma:turing` (`main.tex:642-657`).
-* `Papers.«arxiv-2502.12939».ktm_inPK`, `Papers.«arxiv-2502.12939».ktm_inPSPACEK`,
-  `Papers.«arxiv-2502.12939».ktm_polySpaceComputable`: complexity-class transfer corollaries.
+* `Papers.arxiv_2502_12939.lemma_turing`: Lemma `lemma:turing` (`main.tex:642-657`).
+* `Papers.arxiv_2502_12939.ktm_inPK`, `Papers.arxiv_2502_12939.ktm_inPSPACEK`,
+  `Papers.arxiv_2502_12939.ktm_polySpaceComputable`: complexity-class transfer corollaries.
 -/
 
 public section

@@ -33,7 +33,7 @@ Formalizes Sections 5 and 6 of `arXiv:2501.00820` (`ms.tex`, lines 341–600):
 - Picard contraction `picardOp` on `ExpWeightedCont (2 * \tilde L) E` for `0 < \tilde L` in both
   forward (`t ≥ 0`) and backward (`t < 0`) time directions, yielding existence, uniqueness, and
   `exp (2 * \tilde L * |t|)` growth for the repaired Section 5 nonlinear `n`-th order IVP.
-- Formalized counterexamples to the two Section 5 source discrepancies (`ms.tex`, lines 344–356):
+- Formalized counterexamples to the two Section 5 source discrepancies (`ms.tex`, lines 341–353):
   omitted weighted growth condition `u ∈ \mathcal{C}_{\tilde L}` (`y(t) = e^{t^2} - 1`), and
   overlooked degenerate case `n = 1, L = 0` (`\tilde L = 0`, `y(t) = t`).
 - Section 6 quantitative Grönwall difference bound and uniform convergence on `[0, T]` for both
@@ -41,7 +41,7 @@ Formalizes Sections 5 and 6 of `arXiv:2501.00820` (`ms.tex`, lines 341–600):
   evaluation along the limit trajectory.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -56,7 +56,7 @@ section WeightedSpace
 
 /-- Predicate asserting that `g : ℝ → E` is continuous and satisfies the exponential growth bound
 `‖g t‖ ≤ K * Real.exp (r * |t|)` for some `K : ℝ`. -/
-def IsExpWeightedBound {E : Type*} [NormedAddCommGroup E] (r : ℝ) (g : ℝ → E) : Prop :=
+@[expose] def IsExpWeightedBound {E : Type*} [NormedAddCommGroup E] (r : ℝ) (g : ℝ → E) : Prop :=
   Continuous g ∧ ∃ K : ℝ, ∀ t : ℝ, ‖g t‖ ≤ K * Real.exp (r * |t|)
 
 theorem isExpWeightedBound_def {E : Type*} [NormedAddCommGroup E] (r : ℝ) (g : ℝ → E) :
@@ -132,7 +132,7 @@ theorem isExpWeightedBound (y : ExpWeightedCont r E) : IsExpWeightedBound r y :=
   ⟨y.continuous, y.weighted_bound⟩
 
 /-- Construct an element of `ExpWeightedCont r E` from an `IsExpWeightedBound` proof. -/
-def ofBound {g : ℝ → E} (hg : IsExpWeightedBound r g) : ExpWeightedCont r E :=
+@[expose] def ofBound {g : ℝ → E} (hg : IsExpWeightedBound r g) : ExpWeightedCont r E :=
   ⟨g, hg.1, hg.2⟩
 
 @[simp]
@@ -222,7 +222,7 @@ instance instModuleReal : Module ℝ (ExpWeightedCont r E) where
 
 variable (r E) in
 /-- Linear map `y ↦ (t ↦ exp (-r * |t|) • y t)` embedding `ExpWeightedCont r E` into `ℝ →ᵇ E`. -/
-def toWeightedBCF : ExpWeightedCont r E →ₗ[ℝ] (ℝ →ᵇ E) where
+@[expose] def toWeightedBCF : ExpWeightedCont r E →ₗ[ℝ] (ℝ →ᵇ E) where
   toFun y :=
     BoundedContinuousFunction.ofNormedAddCommGroup
       (fun t : ℝ ↦ Real.exp (-(r * |t|)) • y t)
@@ -262,7 +262,7 @@ theorem toWeightedBCF_injective : Function.Injective (toWeightedBCF r E) := by
 
 variable (r E) in
 /-- Inverse linear map `g ↦ (t ↦ exp (r * |t|) • g t)` from `ℝ →ᵇ E` to `ExpWeightedCont r E`. -/
-def ofWeightedBCF : (ℝ →ᵇ E) →ₗ[ℝ] ExpWeightedCont r E where
+@[expose] def ofWeightedBCF : (ℝ →ᵇ E) →ₗ[ℝ] ExpWeightedCont r E where
   toFun g :=
     { toFun := fun t ↦ Real.exp (r * |t|) • g t
       continuous_toFun :=
@@ -297,7 +297,7 @@ instance instNormedSpace : NormedSpace ℝ (ExpWeightedCont r E) where
 variable (r E) in
 /-- Isometric linear equivalence `ExpWeightedCont r E ≃ₗᵢ[ℝ] (ℝ →ᵇ E)` sending
 `y ↦ (t ↦ Real.exp (-(r * |t|)) • y t)`. -/
-def toWeightedBCFEquiv : ExpWeightedCont r E ≃ₗᵢ[ℝ] (ℝ →ᵇ E) where
+@[expose] def toWeightedBCFEquiv : ExpWeightedCont r E ≃ₗᵢ[ℝ] (ℝ →ᵇ E) where
   toLinearMap := toWeightedBCF r E
   invFun := ofWeightedBCF r E
   left_inv y := by
@@ -368,7 +368,7 @@ theorem dist_le_of_forall_le {x y : ExpWeightedCont r E} {K : ℝ} (hK : 0 ≤ K
   simpa only [sub_apply, dist_eq_norm] using hxy t
 
 /-- Constant functions belong to `ExpWeightedCont r E` whenever `0 ≤ r` (`ms.tex` line 364). -/
-def const {r : ℝ} (hr : 0 ≤ r) (c : E) : ExpWeightedCont r E where
+@[expose] def const {r : ℝ} (hr : 0 ≤ r) (c : E) : ExpWeightedCont r E where
   toFun := fun _ ↦ c
   continuous_toFun := continuous_const
   weighted_bound' := ⟨‖c‖, fun t ↦ le_mul_of_one_le_right (norm_nonneg c)
@@ -485,7 +485,7 @@ theorem continuous_of_lipschitz {F : E → E} {Ltilde : ℝ}
 
 /-- Post-composition `τ ↦ F (y τ)` inside `ExpWeightedCont (2 * Ltilde) E` for a globally
 `Ltilde`-Lipschitz map `F : E → E` with `0 < Ltilde` (`ms.tex` line 463). -/
-def compLip (F : E → E) {Ltilde : ℝ} (hLtilde : 0 < Ltilde)
+@[expose] def compLip (F : E → E) {Ltilde : ℝ} (hLtilde : 0 < Ltilde)
     (hF : ∀ x y : E, ‖F x - F y‖ ≤ Ltilde * ‖x - y‖)
     (y : ExpWeightedCont (2 * Ltilde) E) : ExpWeightedCont (2 * Ltilde) E where
   toFun := fun t ↦ F (y t)
@@ -535,7 +535,7 @@ theorem norm_compLip_le (F : E → E) {Ltilde : ℝ} (hLtilde : 0 < Ltilde)
 
 /-- Picard integral operator `(picardOp F hLtilde hF v y)(t) = ∫ τ in 0..t, (F (y τ) + v τ)`
 acting on `ExpWeightedCont (2 * Ltilde) E` (`ms.tex` lines 366–488). -/
-def picardOp (F : E → E) {Ltilde : ℝ} (hLtilde : 0 < Ltilde)
+@[expose] def picardOp (F : E → E) {Ltilde : ℝ} (hLtilde : 0 < Ltilde)
     (hF : ∀ x y : E, ‖F x - F y‖ ≤ Ltilde * ‖x - y‖)
     (v y : ExpWeightedCont (2 * Ltilde) E) : ExpWeightedCont (2 * Ltilde) E where
   toFun := fun t ↦ ∫ τ in (0 : ℝ)..t, (F (y τ) + v τ)
@@ -688,7 +688,7 @@ private lemma lipschitz_continuous_scalar {n : ℕ} {f : EuclideanSpace ℝ (Fin
       exact (hf_lip x y).trans (mul_le_mul_of_nonneg_right (le_max_left _ _) (norm_nonneg _))
   exact hlip.continuous
 
-/-- **Repaired Section 5 Existence & Uniqueness** (`ms.tex` lines 344–356):
+/-- **Repaired Section 5 Existence & Uniqueness** (`ms.tex` lines 341–353):
 assuming `0 < n`, `1 < n ∨ 0 < L` (so `\tilde L > 0`), `f` globally `L`-Lipschitz, and
 `u ∈ \mathcal{C}_{\tilde L}` (`IsExpWeightedBound (2 * companionLipConst n L) u`), the IVP
 `y^(n)(t) + f(ȳ(t)) = u(t)` with `y^(k)(0) = 0` (`k < n`) has a unique global `C^n` solution on
@@ -723,7 +723,7 @@ theorem scalar_ode_expWeighted_existsUnique {n : ℕ} (hn : 0 < n)
     (congrFun hYeq t)
   simpa only [stateJet_apply, iteratedDeriv_zero, y] using hpt
 
-/-- **Repaired Section 5 Exponential Growth Bound** (`ms.tex` line 354):
+/-- **Repaired Section 5 Exponential Growth Bound** (`ms.tex` line 351):
 every `C^n` solution `y` under the repaired Section 5 hypotheses satisfies
 `stateJet n y ∈ ExpWeightedCont (2 * companionLipConst n L) _` and hence
 `‖stateJet n y t‖ ≤ K * Real.exp (2 * companionLipConst n L * |t|)` and
@@ -763,7 +763,7 @@ theorem scalar_ode_expWeighted_growth {n : ℕ} (hn : 0 < n)
     exact ⟨hjet, hy_le.trans hjet⟩
 
 /-- Combined repaired Section 5 existence, global `C^n` uniqueness, and exponential growth
-theorem (`ms.tex` lines 344–356). -/
+theorem (`ms.tex` lines 341–353). -/
 theorem sec5_nonlinear_ode_existsUnique_bound {n : ℕ} (hn : 0 < n)
     {f : EuclideanSpace ℝ (Fin n) → ℝ} {L : ℝ}
     (hf_lip : ∀ x y : EuclideanSpace ℝ (Fin n), |f x - f y| ≤ L * ‖x - y‖)
@@ -786,13 +786,13 @@ theorem sec5_nonlinear_ode_existsUnique_bound {n : ℕ} (hn : 0 < n)
 
 end RepairedSection5
 
-/-! ### Section 5.4: Source Discrepancy Counterexamples (`ms.tex` lines 344–356) -/
+/-! ### Section 5.4: Source Discrepancy Counterexamples (`ms.tex` lines 341–353) -/
 
 section Section5Errata
 
-/-- **Section 5 Source Erratum A (`ms.tex` lines 344–356)**:
+/-- **Section 5 Source Erratum A (`ms.tex` lines 341–353)**:
 the source statement omits the growth hypothesis `u ∈ \mathcal{C}_{\tilde L}` (used on
-`ms.tex` line 455). For `n = 1, L = 1`, `f(y) = y` (`C^∞`, `1`-Lipschitz), and continuous
+`ms.tex` lines 450, 460). For `n = 1, L = 1`, `f(y) = y` (`C^∞`, `1`-Lipschitz), and continuous
 forcing `u(t) = (2t + 1) e^{t^2} - 1`, the unique `C^1` solution `y(t) = e^{t^2} - 1` violates
 `|y(t)| ≤ K e^{2 \tilde L |t|}` for every `K : ℝ`. -/
 theorem erratum_sec5_omitted_weighted_input_bound :
@@ -886,10 +886,11 @@ theorem erratum_sec5_omitted_weighted_input_bound :
     linarith
   exact ⟨hf_cd, hf_lip, hu_cont, hy_cd, hy_0, hy_ode, hu_nobound, hy_nobound⟩
 
-/-- **Section 5 Source Erratum B (`ms.tex` lines 344–356)**:
+/-- **Section 5 Source Erratum B (`ms.tex` lines 341–353)**:
 when `n = 1` and `L = 0`, we have `\tilde L = 0` (violating `0 < \tilde L` on `ms.tex` lines
-371, 420, 486). For `f ≡ 0` (`C^∞`, `0`-Lipschitz) and constant forcing `u ≡ 1 ∈ \mathcal{C}_0`,
-the unique `C^1` solution `y(t) = t` violates `|y(t)| ≤ K e^{2 \tilde L |t|} = K`. -/
+366, 415, 481, 485). For `f ≡ 0` (`C^∞`, `0`-Lipschitz) and constant forcing
+`u ≡ 1 ∈ \mathcal{C}_0`, the unique `C^1` solution `y(t) = t` violates
+`|y(t)| ≤ K e^{2 \tilde L |t|} = K`. -/
 theorem erratum_sec5_degenerate_zero_lip :
     let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun _ ↦ 0
     let u : ℝ → ℝ := fun _ ↦ 1

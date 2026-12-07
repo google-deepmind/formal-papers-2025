@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Javier Carballo, Christiana Pantelidou,
    Benjamin Withers, "Non-modal effects in black hole perturbation theory: Transient
-   Superradiance", arXiv:2503.05871 (v1), https://arxiv.org/abs/2503.05871v1, DOI:
+   Superradiance", arXiv:2503.05871 (v2), https://arxiv.org/abs/2503.05871v2, DOI:
    https://doi.org/10.1007/JHEP08(2025)179. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Perturbed Plane-Poiseuille Flow and Viscous Energy Dissipation
 
 This module formalizes the evolution and viscous energy dissipation theorem for perturbed
-plane-Poiseuille flow from Section 2 and Appendix A of `arXiv:2503.05871v1`, proved under standard
+plane-Poiseuille flow from Section 2 and Appendix A of `arXiv:2503.05871v2`, proved under standard
 Lean axioms on top of `Papers.arxiv_2503_05871.OrrSommerfeld`:
 - the `PerturbedPoiseuilleSolution` structure bundling the linearized $O(\epsilon)$ Orr–Sommerfeld
   PDE, the $O(\epsilon^2)$ zero-momentum diffusion equation,
@@ -63,7 +63,7 @@ Lean axioms on top of `Papers.arxiv_2503_05871.OrrSommerfeld`:
 
 ## Source correspondence
 
-- `paper.tex` (`arXiv:2503.05871v1`), Section 2 & Appendix A:
+- `paper.tex` (`arXiv:2503.05871v2`), Section 2 & Appendix A:
   - `\label{OSeq}`, `\label{deltaphieq}`: `PerturbedPoiseuilleSolution`,
     `modal_energy_balance_of_orrSommerfeld`.
   - `\label{dEviscous}`: `hasDerivAt_poiseuilleModalEnergy`,

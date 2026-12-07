@@ -1,5 +1,7 @@
 # On the Eigenvectors of the 5D Discrete Fourier Transform Number Operator in Newtonian Basis
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below apply to the compiled source of Natig Atakishiyev, *"On the eigenvectors of the 5D discrete Fourier transform number operator in Newtonian basis"*, `arXiv:2501.00148v1` (2024-12-30).

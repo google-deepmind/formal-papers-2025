@@ -3,17 +3,18 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingliang Du, Hua Wang, "Homogeneous
    fractional integral operators on weighted Lebesgue, Morrey and Campanato spaces",
-   arXiv:2510.00426, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
+   arXiv:2510.00426v1, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.HarmonicAnalysis.MuckenhouptWeight.WeightedMaximal
+public import PaperLib.Analysis.MetricMeasure.DoublingMeasure
 public import Papers.arxiv_2510_00426.Defs
 
 import Mathlib.MeasureTheory.Function.LpSeminorm.CompareExp
+import PaperLib.Analysis.HarmonicAnalysis.MuckenhouptWeight.WeightedMaximal
 import TauCeti.MeasureTheory.Integral.NormRpow
 
 /-!
@@ -63,19 +64,19 @@ $\mathbb{R}^n$.
 
 Corresponds to `Yang2.tex`:
 
-* Section 3, `\label{lem4}`: `weightMeasure_ball_mul_le`,
+* Section 3, Lemma 3.4 (`Yang2.tex:396--409`): `weightMeasure_ball_mul_le`,
   `exists_weightMeasure_ball_two_mul_le`, and `isDoublingMeasure_weightMeasure_of_isApWeight`.
-* Section 3, `\label{lem5}` (and Section 5, `\eqref{samething}`):
+* Section 3, Lemma 3.5 (`Yang2.tex:411--424`) and Section 5, Eq. (5.6) (`Yang2.tex:685`):
   `muckenhouptApConst_rpow_eq_of_one_lt`, `muckenhouptApConst_one_rpow_eq`,
   `isMuckenhouptWheeden_iff_rpow_isApWeight_of_one_lt`,
   `isMuckenhouptWheeden_one_iff_rpow_isApWeight_one`, and `isApWeight_rpow_of_sobolev_rpow`.
-* Section 4, `\eqref{wang2}`, `\eqref{wang3}`, and the local $L^{s'}$ estimate under
-  $A(p/s', \infty)$: `eLpNorm_ball_le_of_isMuckenhouptWheedenInfty`,
+* Section 4, Eq. (4.4) (`Yang2.tex:488`), Eq. (4.8) (`Yang2.tex:507`), and the local $L^{s'}$
+  estimate under $A(p/s', \infty)$: `eLpNorm_ball_le_of_isMuckenhouptWheedenInfty`,
   `setLIntegral_enorm_ball_le_of_isMuckenhouptWheedenInfty`,
   `integrableOn_ball_of_isMuckenhouptWheedenInfty`, and
   `locallyIntegrable_of_isMuckenhouptWheedenInfty`.
-* Section 5, `\eqref{cal22}`, `\eqref{cal23}`, and `\eqref{cal26}`:
-  `eLpNorm_ball_le_of_isMuckenhouptWheeden` and
+* Section 5, Eq. (5.2) (`Yang2.tex:659`), Eq. (5.4) (`Yang2.tex:671`), and Eq. (5.7)
+  (`Yang2.tex:750`): `eLpNorm_ball_le_of_isMuckenhouptWheeden` and
   `setLIntegral_enorm_ball_le_of_isMuckenhouptWheeden`.
 
 ## Formalization Notes
@@ -83,7 +84,7 @@ Corresponds to `Yang2.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise Topology

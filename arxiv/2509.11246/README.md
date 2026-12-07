@@ -1,5 +1,7 @@
 # Log-Concavity and Log-Convexity of Restricted Infinite Products
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of Krystian Gajdzica, Bernhard Heim, and
 Markus Neuhauser, *"Log-Concavity and Log-Convexity of Restricted Infinite Products"*,
 `arXiv:2509.11246v1` (https://arxiv.org/abs/2509.11246), under standard Lean axioms

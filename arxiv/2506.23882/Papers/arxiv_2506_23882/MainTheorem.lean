@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pei Gao, Qiyu Yang, "An improved upper
-   bound for the distribution of iterated Euler totient functions", arXiv:2506.23882 (v1),
+   bound for the distribution of iterated Euler totient functions", arXiv:2506.23882 (v2),
    https://arxiv.org/abs/2506.23882. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ This module formalizes the main upper bound for the iterated-totient counting fu
 $\#\{1 \le n \le x : \varphi^{[k+1]}(n) \ge c n\}$ (`totientIterateGeCount k c x`), its
 `Filter.atTop` asymptotic form, an intended-domain non-vacuity witness, and a necessity witness for
 $c > 0$, corresponding to Theorem 1 of Pei Gao and Qiyu Yang, *An improved upper bound for the
-distribution of iterated Euler totient functions* (`arXiv:2506.23882v1`), in Lean under standard
+distribution of iterated Euler totient functions* (`arXiv:2506.23882v2`), in Lean under standard
 Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ Lean axioms.
 
 ## Source correspondence
 
-`Eulertotient-v5.tex` (`arXiv:2506.23882v1`):
+`Eulertotient-v5.tex` (`arXiv:2506.23882v2`):
 - Section 1.2 (Theorem 1, Eq. (1.10), `GENERALIZES` from $0 < c < 1/2$,
   $0 < c_1 \le 1$, and $1 \le k \le \log_2 x / \log_4 x$ to all $c > 0$, $c_1 \le 1$,
   $x > \exp(\exp(\exp 1))$, and $k \ge 1$):

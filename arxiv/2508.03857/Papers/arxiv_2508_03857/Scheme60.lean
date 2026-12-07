@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Stapleton, "A 60-Addition, Rank-23
-   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v1),
-   https://arxiv.org/abs/2508.03857v1. Original paper copyright (c) 2025 the author(s), licensed
+   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v2),
+   https://arxiv.org/abs/2508.03857v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.IntervalCases
 
 This module formalizes the exact 83-operation straight-line program (`stapleton60Program`) and
 direct symbolic evaluation (`fast3x3Rank23`) from Section 5 and
-Appendix A of `arXiv:2508.03857v1`, proving:
+Appendix A of `arXiv:2508.03857v2`, proving:
 
 1. `stapleton60Program` is well-formed (`stapleton60Program_isWellFormed`), performs exactly `23`
    scalar multiplications (`stapleton60Program_mulCount`), `60` binary scalar additions/subtractions
@@ -50,7 +50,7 @@ Appendix A of `arXiv:2508.03857v1`, proving:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2508.03857v1`):
+* `main.tex` (`arXiv:2508.03857v2`):
   - Section 5 (`\label{sec:latex-algo}`, lines 145–237): equations for `t_0..t_5`, `u_0..u_5`,
     `M_0..M_{22}`, `v_0..v_8`, and `C`.
   - Appendix A (`\label{sec:python-verify}`, lines 263–362):

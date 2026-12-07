@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Avinash Kumar,
 "Choosing Augmentation Parameters in OSQP- A New Approach based on Conjugate Directions",
-arXiv:2503.05941 (v1), https://arxiv.org/abs/2503.05941v1.
+arXiv:2503.05941 (v2), https://arxiv.org/abs/2503.05941v2.
 Original paper copyright (c) 2025 Avinash Kumar, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ Lean 4 formalization of the conjugate-direction augmentation-selection theory, d
 algebraic equations, scalability-invariance, residual-based adaptive diagonal augmentation updates,
 online cached-conjugate-direction OSQP iteration, and concrete benchmark witnesses from Sections III
 and IV of Avinash Kumar, *Choosing Augmentation Parameters in OSQP- A New Approach based on
-Conjugate Directions* (`v1.tex`, `arXiv:2503.05941v1`):
+Conjugate Directions* (`v1.tex`, `arXiv:2503.05941v2`):
 
 1. **Standard-basis decomposition and expanded conjugacy identity**: standard basis vectors
    `stdBasisVec`, coordinate expansion `coordVec`, constraint-transpose columns `transposeCol`,
@@ -86,7 +86,7 @@ All declarations below reside in `namespace Papers.arxiv_2503_05941`:
 
 ## Source correspondence
 
-Anchored to `v1.tex` (`arXiv:2503.05941v1`, Sections III–IV):
+Anchored to `v1.tex` (`arXiv:2503.05941v2`, Sections III–IV):
 
 - `\label{prop1}`, `\label{eq_1}` (Proposition 1 and Equation (6)): `stdBasisVec`, `coordVec`,
   `transposeCol`, `transposeCol_eq_sum_stdBasisVec`, `primalCoordQuad`, `augCoordQuad`,

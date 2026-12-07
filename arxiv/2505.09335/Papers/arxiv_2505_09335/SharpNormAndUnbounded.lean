@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v7),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Sharp Operator Norms, $L^q_\alpha \to L^\infty$ Bounds, and Unbounded Regimes
 
 This module completes the formalization of *Boundedness and norm of certain $p$-adic
-Hardy--Littlewood--Pólya-type operators* (`arXiv:2505.09335v2`), covering:
+Hardy--Littlewood--Pólya-type operators* (`arXiv:2505.09335v7`), covering:
 
 1. **$L^q_\alpha \to L^\infty$ boundedness for $1 < q < \infty$** (Theorem 1.5,
    `HLP-p-adic.tex:218-234`, and Section 4.2, `HLP-p-adic.tex:781-818`): necessity by an

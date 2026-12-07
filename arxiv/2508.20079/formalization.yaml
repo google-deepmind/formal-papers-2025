@@ -23,7 +23,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2508.20079v1"
     source_category: "arxiv"
-    arxiv: "2508.20079v1"
+    arxiv: "2508.20079"
+    arxiv_version: "v1"
     submitted_date: "2025-08-27"
 
 classification:

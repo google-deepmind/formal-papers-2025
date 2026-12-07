@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Himmel, "Homogeneity",
-   arXiv:2509.25227 (v1), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
+   arXiv:2509.25227 (v2), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Convex.Midpoint
 # Homogeneity Functions of Only One Variable
 
 This module formalizes Theorems 1–5 in Section 5 of Martin Himmel, *Homogeneity*
-(`arXiv:2509.25227v1`), characterizing continuous and differentiable generators `f` whose
+(`arXiv:2509.25227v2`), characterizing continuous and differentiable generators `f` whose
 multiplicative, additive, exponential, or logarithmic homogeneity function is independent of one of
 its two variables `x` or `t`. Regularity-free Cauchy reductions (Remark 13) are formalized in
 `Papers.arxiv_2509_25227.SingleVariableCauchy`.

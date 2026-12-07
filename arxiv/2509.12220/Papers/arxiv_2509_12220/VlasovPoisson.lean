@@ -28,8 +28,7 @@ axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section VII (`\label{sec:eldyapp}`,
-  `\label{eqn:vpe}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section VII (`main.tex:2015--2147`, Eq. (19)).
 -/
 
 public section

@@ -1,5 +1,7 @@
 # L-Algebras and Their Ideals: From Simplicity to Semidirect Products (`arXiv:2512.08579v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Silvia Properzi and Yufei Qin, *L-algebras and their ideals: from simplicity to semidirect products* (`arXiv:2512.08579v1`).
 
 ## Source & Attribution

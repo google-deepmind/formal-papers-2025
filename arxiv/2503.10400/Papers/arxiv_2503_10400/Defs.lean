@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Sone, Akram Touil, Kenji Maeda, Paola
    Cappellaro, Sebastian Deffner, "No-go theorem for environment-assisted invariance in
-   non-unitary dynamics", arXiv:2503.10400 (v1), https://arxiv.org/abs/2503.10400, DOI:
+   non-unitary dynamics", arXiv:2503.10400 (v3), https://arxiv.org/abs/2503.10400, DOI:
    https://doi.org/10.1088/1367-2630/ade46f. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.Analysis.CStarAlgebra.MatrixOrder
 
 Shared definitions, canonical carrier bridges, bipartite and multipartite channel constructors,
 envariance conditions, subspace-unitarity and decoherence-free subspace (DFS) Kraus predicates,
-and quantum discord / POVM primitives for `arXiv:2503.10400v1`.
+and quantum discord / POVM primitives for `arXiv:2503.10400v3`.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ and quantum discord / POVM primitives for `arXiv:2503.10400v1`.
 
 ## Source correspondence
 
-Corresponds to `outputFinal.tex` (`arXiv:2503.10400v1`):
+Corresponds to `outputFinal.tex` (`arXiv:2503.10400v3`):
 Sections 2.1–2.3, 3.1–3.2, and Appendix A (`\label{eq:envariance_condition_2body}`,
 `\label{eq:reduced}`, `\label{eq:fixedpoint}`, `\label{eq:DFS_S}`, `\label{app:discord}`).
 

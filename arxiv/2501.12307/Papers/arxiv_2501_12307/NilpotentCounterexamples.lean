@@ -16,10 +16,10 @@ public import Mathlib.GroupTheory.Exponent
 public import Mathlib.GroupTheory.Nilpotent
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
-public import Papers.arxiv_2501_12307.Nilpotent
 
 import PaperLib.GroupTheory.SpecificGroups.Dihedral
 import PaperLib.GroupTheory.SpecificGroups.Quaternion
+import Papers.arxiv_2501_12307.Nilpotent
 import Mathlib.Data.Nat.Totient
 import Mathlib.GroupTheory.Perm.Cycle.Concrete
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
@@ -38,7 +38,7 @@ Ramesh Prasad Panda and Papi Ray (`arXiv:2501.12307`):
    `3 ≤ {g : G | orderOf g = 4}.encard`. When `Monoid.exponent P = 4`, uniqueness of a cyclic
    order-`4` subgroup in `P` is equivalent to `{g : G | orderOf g = 4}.encard = 2`.
 2. **Counterexamples to the literal Theorem 2.5**: defines `LiteralThm25Condition`, capturing the
-   literal wording of `main.tex` lines 327–336 (where condition (v) asks for a non-normal Sylow
+   literal wording of `main.tex` lines 277–288 (where condition (v) asks for a non-normal Sylow
    `2`-subgroup of exponent at least `4`), and exhibits both an abelian finite nilpotent
    counterexample `(Multiplicative (ZMod 4) × Multiplicative (ZMod 2)) × Multiplicative (ZMod 3)`
    (`|X_4| = 4`) and a non-abelian finite nilpotent counterexample
@@ -47,16 +47,16 @@ Ramesh Prasad Panda and Papi Ray (`arXiv:2501.12307`):
 3. **Contrast non-separable witness and three-prime witness**: shows that
    `DihedralGroup 4 × Multiplicative (ZMod 3)` (order `24`, `exp P_2 = 4`, unique cyclic subgroup
    of order `4`) has `¬ (Group.orderSupergraph _).IsCyclicallySeparable` while having `|X_2| = 5`
-   and `|X_6| = 10` (refuting the `main.tex` line 422 claim `|X_2| = 1, |X_6| = 2`), and
+   and `|X_6| = 10` (refuting the `main.tex` line 373 claim `|X_2| = 1, |X_6| = 2`), and
    verifies cyclic separability for `Multiplicative (ZMod 30)`.
-4. **Proof-step counterexamples**: records the order-formula errors in `main.tex` lines 344
-   (`C_{25} × C_2`, `orderOf (a ^ 2 * b) = 50`), 352 (`C_9 × C_2`, `orderOf (a ^ 2 * b) = 18`
-   adjacent to `a`), and 473 (`Equiv.Perm (Fin 4)` has `6` `4`-cycles rather than `4 - 1 = 3`).
+4. **Proof-step counterexamples**: records the order-formula errors in `main.tex` lines 295
+   (`C_{25} × C_2`, `orderOf (a ^ 2 * b) = 50`), 303 (`C_9 × C_2`, `orderOf (a ^ 2 * b) = 18`
+   adjacent to `a`), and 385 (`Equiv.Perm (Fin 4)` has `6` `4`-cycles rather than `4 - 1 = 3`).
 
 ## Main declarations
 
 * `Papers.arxiv_2501_12307.LiteralThm25Condition`: literal statement of the seven-condition
-  disjunction from `main.tex` lines 327–336.
+  disjunction from `main.tex` lines 277–288.
 * `Papers.arxiv_2501_12307.two_cyclic_four_subgroups_iff_four_le_encard_orderOf_four`,
   `Papers.arxiv_2501_12307.two_cyclic_four_subgroups_iff_three_le_encard_orderOf_four`,
   `Papers.arxiv_2501_12307.existsUnique_cyclic_four_subgroup_iff_encard_orderOf_four_eq_two`:
@@ -72,13 +72,13 @@ Ramesh Prasad Panda and Papi Ray (`arXiv:2501.12307`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.12307`, Theorem 2.5 condition (v) at
-  line 333, Subcase 2 size claim at line 422, proof steps at lines 344 and 352, and Theorem 2.6
-  cycle-count formula at line 473): all counterexamples and benchmarks in this module.
+* `main.tex` (`arXiv:2501.12307v2`, Theorem 2.5 condition (v) at
+  line 284, Subcase 2 size claim at line 373, proof steps at lines 295 and 303, and Theorem 2.6
+  cycle-count formula at line 385): all counterexamples and benchmarks in this module.
 
 ## Formalization notes
 
-* Formalizes the compiling witnesses supporting the notes in `Papers/arxiv_2501_12307/README.md`
+* Formalizes the compiling witnesses supporting the notes in `README.md`
   (`## Formalization Notes`), `Papers/arxiv_2501_12307/Nilpotent.lean`, and
   `Papers/arxiv_2501_12307/PrimePowerAndSymmetric.lean`.
 -/
@@ -89,7 +89,7 @@ namespace Papers.arxiv_2501_12307
 
 /-! ### 1. Literal Statement of Theorem 2.5 and General Obstruction Helpers -/
 
-/-- Literal form of the arithmetic/Sylow condition of Theorem 2.5 (`main.tex`, lines 327–336),
+/-- Literal form of the arithmetic/Sylow condition of Theorem 2.5 (`main.tex`, lines 277–288),
 including the unedited condition (v) requiring a non-normal Sylow `2`-subgroup of exponent at
 least `4`. -/
 def LiteralThm25Condition (G : Type*) [Group G] : Prop :=
@@ -114,6 +114,32 @@ def LiteralThm25Condition (G : Type*) [Group G] : Prop :=
           (∃ Q : Sylow 3 G, (Q : Subgroup G) ≠ ⊥)) ∨
         ((∃ P : Sylow 3 G, (P : Subgroup G) ≠ ⊥ ∧ 9 ≤ Monoid.exponent P) ∧
           (∃ Q : Sylow 2 G, (Q : Subgroup G) ≠ ⊥))))
+
+/-- Definitional unfolding of `LiteralThm25Condition`. -/
+theorem literalThm25Condition_def {G : Type*} [Group G] :
+    LiteralThm25Condition G ↔
+      3 ≤ (Nat.card G).primeFactors.card ∨
+        ((Nat.card G).primeFactors.card = 2 ∧
+          ((∃ p q : ℕ, p.Prime ∧ q.Prime ∧ 5 ≤ q ∧ q < p ∧ p * q ∣ Nat.card G) ∨
+            (∃ p q : ℕ, p.Prime ∧ 5 ≤ p ∧ (q = 2 ∨ q = 3) ∧
+              (∃ P : Sylow p G, (P : Subgroup G) ≠ ⊥ ∧ p ^ 2 ≤ Monoid.exponent P) ∧
+              (∃ Q : Sylow q G, (Q : Subgroup G) ≠ ⊥)) ∨
+            (∃ p q : ℕ, p.Prime ∧ 5 ≤ p ∧ (q = 2 ∨ q = 3) ∧
+              (∃ P : Sylow p G, (P : Subgroup G) ≠ ⊥ ∧ Monoid.exponent P = p) ∧
+              (∃ Q : Sylow q G,
+                (Q : Subgroup G) ≠ ⊥ ∧ (Nat.card Q ≠ q ∨ ¬ (Q : Subgroup G).Normal))) ∨
+            ((∃ P : Sylow 2 G,
+                (P : Subgroup G) ≠ ⊥ ∧ (Nat.card P ≠ 2 ∨ ¬ (P : Subgroup G).Normal)) ∧
+              (∃ Q : Sylow 3 G,
+                (Q : Subgroup G) ≠ ⊥ ∧ (Nat.card Q ≠ 3 ∨ ¬ (Q : Subgroup G).Normal))) ∨
+            ((∃ P : Sylow 2 G,
+                (P : Subgroup G) ≠ ⊥ ∧ 4 ≤ Monoid.exponent P ∧ ¬ (P : Subgroup G).Normal) ∧
+              (∃ Q : Sylow 3 G, (Q : Subgroup G) ≠ ⊥)) ∨
+            ((∃ P : Sylow 2 G, (P : Subgroup G) ≠ ⊥ ∧ 8 ≤ Monoid.exponent P) ∧
+              (∃ Q : Sylow 3 G, (Q : Subgroup G) ≠ ⊥)) ∨
+            ((∃ P : Sylow 3 G, (P : Subgroup G) ≠ ⊥ ∧ 9 ≤ Monoid.exponent P) ∧
+              (∃ Q : Sylow 2 G, (Q : Subgroup G) ≠ ⊥)))) :=
+  Iff.rfl
 
 private lemma normal_sylow_of_nilpotent {G : Type*} [Group G] [Finite G] [Group.IsNilpotent G]
     {p : ℕ} (hp : p.Prime) (P : Sylow p G) : (P : Subgroup G).Normal := by
@@ -531,7 +557,7 @@ theorem not_literalThm25Condition_zmod_four_prod_two_prod_three :
     rcases zmod2_eq_cases (Multiplicative.toAdd b) with h | h <;> rw [h] <;> decide
 
 /-- Abelian finite nilpotent counterexample (`(C_4 × C_2) × C_3`, order `24`) refuting the literal
-equivalence of Theorem 2.5 (`main.tex`, line 333). -/
+equivalence of Theorem 2.5 (`main.tex`, line 284). -/
 theorem not_literalThm25_iff_zmod_four_prod_two_prod_three :
     ¬ ((Group.orderSupergraph
           ((Multiplicative (ZMod 4) × Multiplicative (ZMod 2)) ×
@@ -647,7 +673,7 @@ theorem not_literalThm25Condition_quaternionTwo_prod_zmodThree :
   exact Monoid.pow_exponent_eq_one y
 
 /-- Non-abelian finite nilpotent counterexample (`Q_8 × C_3`, order `24`) refuting the literal
-equivalence of Theorem 2.5 (`main.tex`, line 333). -/
+equivalence of Theorem 2.5 (`main.tex`, line 284). -/
 theorem not_literalThm25_iff_quaternionTwo_prod_zmodThree :
     ¬ ((Group.orderSupergraph
           (QuaternionGroup 2 × Multiplicative (ZMod 3))).IsCyclicallySeparable ↔
@@ -732,7 +758,7 @@ private lemma orderOf_dih24_slices_iff (g : DihedralGroup 4 × Multiplicative (Z
 
 /-- In `DihedralGroup 4 × Multiplicative (ZMod 3)`, there are `2` elements of order `4`, `5`
 elements of order `2`, and `10` elements of order `6` (showing `|X_2| = 1, |X_6| = 2` at `main.tex`
-line 422 does not hold in general). -/
+line 373 does not hold in general). -/
 theorem encard_order_slices_dihedralFour_prod_zmodThree :
     {g : DihedralGroup 4 × Multiplicative (ZMod 3) | orderOf g = 4}.encard = 2 ∧
       {g : DihedralGroup 4 × Multiplicative (ZMod 3) | orderOf g = 2}.encard = 5 ∧
@@ -823,6 +849,55 @@ theorem not_isCyclicallySeparable_dihedralFour_prod_zmodThree :
     have hle : Monoid.exponent Q ≤ 3 := Nat.le_of_dvd (by decide) hexp_dvd
     omega
 
+/-- `DihedralGroup 4 × Multiplicative (ZMod 3)` is a finite nilpotent group with two prime
+factors, a nontrivial Sylow `2`-subgroup of exponent `4`, and a nontrivial Sylow `3`-subgroup,
+showing that merely dropping `not normal` from condition (v) of Theorem 2.5 fails. -/
+theorem sylow_two_exponent_four_dihedralFour_prod_zmodThree :
+    let G := DihedralGroup 4 × Multiplicative (ZMod 3)
+    Group.IsNilpotent G ∧ (Nat.card G).primeFactors.card = 2 ∧
+      (∃ P : Sylow 2 G, (P : Subgroup G) ≠ ⊥ ∧ Monoid.exponent P = 4) ∧
+      (∃ Q : Sylow 3 G, (Q : Subgroup G) ≠ ⊥) := by
+  intro G
+  have hnil : Group.IsNilpotent G := isNilpotent_dih24
+  have hpf2 : (Nat.card G).primeFactors.card = 2 := by
+    rw [card_dih24, primeFactors_twentyFour]; decide
+  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow 2 G))
+  obtain ⟨Q⟩ := (inferInstance : Nonempty (Sylow 3 G))
+  have hPbot : (P : Subgroup G) ≠ ⊥ := by
+    intro hbot
+    have hc : Nat.card P = 1 := by rw [hbot, Subgroup.card_bot]
+    have hfac : (24 : ℕ).factorization 2 = 3 := by
+      rw [show (24 : ℕ) = 2 ^ 3 * 3 ^ 1 from rfl,
+        Nat.factorization_mul (by decide) (by decide), Finsupp.coe_add, Pi.add_apply,
+        Nat.prime_two.factorization_pow, Nat.prime_three.factorization_pow]
+      simp
+    rw [P.card_eq_multiplicity, card_dih24, hfac] at hc
+    exact absurd hc (by decide)
+  have hexp_le : Monoid.exponent P ≤ 4 :=
+    exponent_sylow_two_le_four_of_pow_four (fun y ↦ by
+      have h := Monoid.pow_exponent_eq_one y
+      rwa [TauCeti.exponent_dihedralGroup_four] at h) P
+  let x₀ : G := (DihedralGroup.r 1, 1)
+  have hx₀_ord : orderOf x₀ = 4 := (orderOf_dih24_slices_iff x₀).1.mpr (Or.inl rfl)
+  have hx₀P : x₀ ∈ (P : Subgroup G) := mem_sylow_two_of_orderOf_eq_four P hx₀_ord
+  have h4_dvd : 4 ∣ Monoid.exponent P := by
+    have hord : orderOf (⟨x₀, hx₀P⟩ : P) = 4 :=
+      (Subgroup.orderOf_coe ⟨x₀, hx₀P⟩).symm.trans hx₀_ord
+    have hd := orderOf_dvd_iff_pow_eq_one.mpr (Monoid.pow_exponent_eq_one (⟨x₀, hx₀P⟩ : P))
+    rwa [hord] at hd
+  have hexp_dvd : Monoid.exponent P ∣ Nat.card P :=
+    Monoid.exponent_dvd.mpr fun x ↦ orderOf_dvd_natCard x
+  have hexp_pos : 0 < Monoid.exponent P := Nat.pos_of_ne_zero fun h0 ↦ by
+    rw [h0, zero_dvd_iff] at hexp_dvd
+    exact Nat.card_pos.ne' hexp_dvd
+  have h4_le : 4 ≤ Monoid.exponent P := Nat.le_of_dvd hexp_pos h4_dvd
+  have hQbot : (Q : Subgroup G) ≠ ⊥ := by
+    intro hbot
+    have hc : Nat.card Q = 1 := by rw [hbot, Subgroup.card_bot]
+    rw [sylow_three_card_of_card_twentyFour card_dih24 Q] at hc
+    exact absurd hc (by decide)
+  exact ⟨hnil, hpf2, ⟨P, hPbot, by omega⟩, ⟨Q, hQbot⟩⟩
+
 /-- Three-prime finite nilpotent witness for Theorem 2.5: `Multiplicative (ZMod 30)` has three
 distinct prime divisors (`{2, 3, 5}`), hence its order supergraph is cyclically separable. -/
 theorem isCyclicallySeparable_orderSupergraph_zmod_thirty :
@@ -836,9 +911,9 @@ theorem isCyclicallySeparable_orderSupergraph_zmod_thirty :
     Nat.prime_two.primeFactors, Nat.prime_three.primeFactors, Nat.prime_five.primeFactors]
   decide
 
-/-! ### 5. Proof-Step Counterexamples (`main.tex`, lines 344, 352, and 473) -/
+/-! ### 5. Proof-Step Counterexamples (`main.tex`, lines 295, 303, and 385) -/
 
-/-- Counterexample to the proof step at `main.tex` line 344: in `C_{25} × C_2`, `a` has order
+/-- Counterexample to the proof step at `main.tex` line 295: in `C_{25} × C_2`, `a` has order
 `5 ^ 2 = 25` and `b` has order `2`, yet `orderOf (a ^ 2 * b) = 50 ≠ 5 * 2 = 10`, whereas
 `orderOf (a ^ 5 * b) = 10`. -/
 theorem orderOf_a_sq_mul_b_zmod25_prod_zmod2 :
@@ -868,7 +943,7 @@ theorem orderOf_a_sq_mul_b_zmod25_prod_zmod2 :
   · rw [hmul2, Prod.orderOf, ha2, hb]; decide
   · rw [hmul5, Prod.orderOf, ha5, hb]; decide
 
-/-- Counterexample to the proof step at `main.tex` line 352: in `C_9 × C_2`, `a` has order `9` and
+/-- Counterexample to the proof step at `main.tex` line 303: in `C_9 × C_2`, `a` has order `9` and
 `b` has order `2`, yet `orderOf (a ^ 2 * b) = 18 ≠ 6` and `a` is adjacent to `a ^ 2 * b` in
 `Group.orderSupergraph`, whereas `orderOf (a ^ 3 * b) = 6` and `¬ Adj a (a ^ 3 * b)`. -/
 theorem orderOf_a_sq_mul_b_zmod9_prod_zmod2 :
@@ -1005,7 +1080,7 @@ private lemma four_cycle_fin_four_eq {σ : Equiv.Perm (Fin 4)} (hc : σ.IsCycle)
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ |
     ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ <;> simp [hmain]
 
-/-- Counterexample to the proof step at `main.tex` line 473: in `Equiv.Perm (Fin 4)` (`S_4`), the
+/-- Counterexample to the proof step at `main.tex` line 385: in `Equiv.Perm (Fin 4)` (`S_4`), the
 set of `4`-cycles has cardinality `4! / (4 · 1!) = 6 ≠ 4 - 1 = 3`. -/
 theorem encard_four_cycles_perm_fin_four :
     {σ : Equiv.Perm (Fin 4) | σ.IsCycle ∧ σ.support.card = 4}.encard = 6 ∧

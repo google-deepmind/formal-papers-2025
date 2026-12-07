@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Borna Khodabandeh, Amirabbas Afzali,
    Amirhossein Afsharrad, Seyed Shahabeddin Mousavi, Sanjay Lall, Sajjad Amini, Seyed-Mohsen
    Moosavi-Dezfooli, "LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders",
-   arXiv:2505.18884 (v1), https://arxiv.org/abs/2505.18884v1. Original paper copyright (c) 2025
+   arXiv:2505.18884 (v2), https://arxiv.org/abs/2505.18884v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_18884.Suboptimality
 # Lagrangian Duality, Slater Strong Duality, and Parametrization Gap Bounds
 
 This module formalizes Appendix B of LORE
-("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v1`):
+("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v2`):
 
 1. **Weak duality and $O(\xi)$ dual parametrization error**: weak duality in `EReal` and `ℝ`
    (`dualOptValEReal_le_primalOptValEReal`, `dualOptVal_le_primalOptVal`), Lagrangian sensitivity
@@ -66,7 +66,7 @@ Concrete counterexamples and joint non-vacuity witnesses live in
 
 ## Formalization Notes
 
-In `arXiv:2505.18884v1`, Appendix B (`sec/appendix.tex:309-342`) concludes $\tilde\lambda^* = 0$
+In `arXiv:2505.18884v2`, Appendix B (`sec/appendix.tex:309-342`) concludes $\tilde\lambda^* = 0$
 a.e. from complementary slackness, drops $-\eta \mathbb{E}[\tilde\lambda^*(x)]$ in passing from
 $d^* \ge \tilde p^* - \eta \mathbb{E}[\tilde\lambda^*(x)]$ to $d^* \ge \tilde p^*$, and drops $L_d$
 and pointwise slack alignment in the approximation step; `parametrization_gap_repaired` proves the

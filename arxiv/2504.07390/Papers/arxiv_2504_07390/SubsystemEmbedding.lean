@@ -396,13 +396,15 @@ lemma momentKernel_embedMat_reindex (e : κ ↪ S) {d : ℕ}
   have hId1 :
       (∏ j : Fin t, (1 : Matrix (compSites e → Fin d) (compSites e → Fin d) ℂ) (p2.1 j) (q2.1 j)) =
       (1 : Matrix (Fin t → compSites e → Fin d) (Fin t → compSites e → Fin d) ℂ) p2.1 q2.1 := by
-    simpa [tensorPowerMat_apply] using
-      congrFun (congrFun (tensorPowerMat_one (ι := compSites e → Fin d) t) p2.1) q2.1
+    simpa [Matrix.piKronecker_apply] using
+      congrFun (congrFun (Matrix.piKronecker_one (α := fun _ : Fin t ↦ compSites e → Fin d)
+        (R := ℂ)) p2.1) q2.1
   have hId2 :
       (∏ j : Fin t, (1 : Matrix (compSites e → Fin d) (compSites e → Fin d) ℂ) (p2.2 j) (q2.2 j)) =
       (1 : Matrix (Fin t → compSites e → Fin d) (Fin t → compSites e → Fin d) ℂ) p2.2 q2.2 := by
-    simpa [tensorPowerMat_apply] using
-      congrFun (congrFun (tensorPowerMat_one (ι := compSites e → Fin d) t) p2.2) q2.2
+    simpa [Matrix.piKronecker_apply] using
+      congrFun (congrFun (Matrix.piKronecker_one (α := fun _ : Fin t ↦ compSites e → Fin d)
+        (R := ℂ)) p2.2) q2.2
   rw [hId1, hId2, star_mul']
   have h1pair :
       (1 : Matrix (Fin t → compSites e → Fin d) (Fin t → compSites e → Fin d) ℂ) p2.1 q2.1 *
@@ -567,12 +569,14 @@ lemma momentKernel_embedMat_disjoint_reindex {κ₁ κ₂ : Type*}
   rw [hprod1, hprod2, star_mul']
   have hI1 : (∏ j : Fin t, (1 : Matrix (κ₁ → Fin d) (κ₁ → Fin d) ℂ) (p1.1 j) (q1.1 j)) =
       (1 : Matrix (Fin t → κ₁ → Fin d) (Fin t → κ₁ → Fin d) ℂ) p1.1 q1.1 := by
-    simpa [tensorPowerMat_apply] using
-      congrFun (congrFun (tensorPowerMat_one (ι := κ₁ → Fin d) t) p1.1) q1.1
+    simpa [Matrix.piKronecker_apply] using
+      congrFun (congrFun (Matrix.piKronecker_one (α := fun _ : Fin t ↦ κ₁ → Fin d)
+        (R := ℂ)) p1.1) q1.1
   have hI2 : (∏ j : Fin t, (1 : Matrix (κ₁ → Fin d) (κ₁ → Fin d) ℂ) (p1.2 j) (q1.2 j)) =
       (1 : Matrix (Fin t → κ₁ → Fin d) (Fin t → κ₁ → Fin d) ℂ) p1.2 q1.2 := by
-    simpa [tensorPowerMat_apply] using
-      congrFun (congrFun (tensorPowerMat_one (ι := κ₁ → Fin d) t) p1.2) q1.2
+    simpa [Matrix.piKronecker_apply] using
+      congrFun (congrFun (Matrix.piKronecker_one (α := fun _ : Fin t ↦ κ₁ → Fin d)
+        (R := ℂ)) p1.2) q1.2
   rw [hI1, hI2]
   have h1pair :
       (1 : Matrix (Fin t → κ₁ → Fin d) (Fin t → κ₁ → Fin d) ℂ) p1.1 q1.1 *
@@ -751,8 +755,7 @@ lemma restrictLayer_cons {S : Type*} [DecidableEq S] {d k : ℕ} (e₁ : Fin k �
     (h : ∀ x ∈ g :: rest, Disjoint (Set.range e₁) (Set.range x.emb)) :
     restrictLayer e₁ (g :: rest) h =
       ⟨restrictDisjointEmb e₁ g.emb (h g List.mem_cons_self), g.dist⟩ ::
-        restrictLayer e₁ rest (fun x hx ↦ h x (List.mem_cons_of_mem _ hx)) := by
-  rfl
+        restrictLayer e₁ rest (fun x hx ↦ h x (List.mem_cons_of_mem _ hx)) := by rfl
 
 lemma restrictLayer_length {S : Type*} [DecidableEq S] {d k : ℕ} (e₁ : Fin k ↪ S)
     (rest : List (PlacedEnsemble S d k))

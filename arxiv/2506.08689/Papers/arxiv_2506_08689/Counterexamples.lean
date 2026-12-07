@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eduardo Figueiredo, Steven Adams, Peyman
    Mohajerin Esfahani, Luca Laurenti, "Efficient Uncertainty Propagation with Guarantees in
-   Wasserstein Distance", arXiv:2506.08689 (v1), https://arxiv.org/abs/2506.08689. Original
+   Wasserstein Distance", arXiv:2506.08689 (v2), https://arxiv.org/abs/2506.08689. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_08689.DynamicalSystems
 
 This module constructs explicit counterexample witnesses on canonical probability and $L_\rho$
 spaces (`Measure`, `PiLp`, `WithLp`) for each mathematical discrepancy identified in *Efficient
-Uncertainty Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v1`). All
+Uncertainty Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v2`). All
 results are proved under standard Lean axioms while verifying every standing assumption of the
 corresponding statements:
 

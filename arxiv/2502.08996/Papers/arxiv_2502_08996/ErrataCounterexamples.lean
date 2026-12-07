@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifeng Xiong, Junsheng Mu, Shuangyang Li,
    Marco Lops, Jianhua Zhang, "Masked Modulation: High-Throughput Half-Duplex ISAC Transmission
-   Waveform Design", arXiv:2502.08996 (v1), https://arxiv.org/abs/2502.08996. Original paper
+   Waveform Design", arXiv:2502.08996 (v2), https://arxiv.org/abs/2502.08996. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,10 +23,10 @@ public import Papers.arxiv_2502_08996.SlowTime
 import Mathlib.Probability.Independence.InfinitePi
 
 /-!
-# Compiled Errata Counterexamples (`arXiv:2502.08996v1`)
+# Compiled Errata Counterexamples (`arXiv:2502.08996v2`)
 
 This module provides self-contained Lean 4 counterexamples demonstrating the exact scope of the
-three source equation inaccuracies in Xiong, Mu, Li, Lops, and Zhang (`arXiv:2502.08996v1`)
+three source equation inaccuracies in Xiong, Mu, Li, Lops, and Zhang (`arXiv:2502.08996v2`)
 documented in `README.md#formalization-notes`.
 
 ## Main declarations
@@ -42,7 +42,7 @@ documented in `README.md#formalization-notes`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.08996v1`):
+- `main.tex` (`arXiv:2502.08996v2`):
   - Erratum 1 (`\eqref{eirgi_data2}`, `main.tex:445-449`):
     `erratum_random_masks_odd_counterexample`, `erratum_random_masks_n_two_counterexample`.
   - Erratum 2 (`\eqref{atmr}`, `\eqref{asymptotic_atmr}`, `main.tex:599-605`):

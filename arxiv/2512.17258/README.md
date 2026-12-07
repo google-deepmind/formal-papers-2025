@@ -1,9 +1,11 @@
 # Quadratic Embedding Constants of Corona Graphs (`arxiv-2512.17258`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of:
 
 > Ferdi, Edy Tri Baskoro, Nobuaki Obata, and Aditya Purwa Santika,
-> *Quadratic Embedding Constants of Corona Graphs*, `arXiv:2512.17258v2` (December 2025),
+> *Quadratic Embedding Constants of Corona Graphs*, `arXiv:2512.17258v1` (December 2025),
 > `FBOS_QEC_CoronaGraph_20251219.tex`.
 
 ## Source & Attribution
@@ -11,7 +13,7 @@ Lean 4 (`v4.36.0`) formalization of:
 - **Title**: *Quadratic Embedding Constants of Corona Graphs*
 - **Author(s)**: Ferdi, Edy Tri Baskoro, Nobuaki Obata, Aditya Purwa Santika
 - **Copyright**: Copyright © 2025 Ferdi, Edy Tri Baskoro, Nobuaki Obata, Aditya Purwa Santika (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.17258 (`arXiv:2512.17258v2`)
+- **Source**: https://arxiv.org/abs/2512.17258 (`arXiv:2512.17258v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an
@@ -91,7 +93,7 @@ All paper declarations live strictly inside `namespace Papers.arxiv_2512_17258`:
 
 ## Formalization Notes
 
-- **Remark 5.8 extremal characterization (`FBOS_QEC_CoronaGraph_20251219.tex:2490`, `arXiv:2512.17258v2`)**:
+- **Remark 5.8 extremal characterization (`FBOS_QEC_CoronaGraph_20251219.tex:2490`, `arXiv:2512.17258v1`)**:
   In Remark 5.8 (`lines 2490–2492`), after showing $\mathrm{QEC}(G \odot H) > -2 + \sqrt{2}$
   whenever $|V_1| \ge 2$ and $|V_2| \ge 2$ (proved in
   `Papers.arxiv_2512_17258.connected_neg_two_add_sqrt_two_lt_qec_corona_of_nontrivial`), the

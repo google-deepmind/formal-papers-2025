@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Function.LpSpace.Indicator
 
 This module formalizes the foundational objects and function classes from Biagio Ricceri's
 *A constrained approximation theorem for integral functionals on $L^p$* (`arXiv:2512.08347`,
-`arXiv:2512.08347v1`):
+`arXiv:2512.08347v2`):
 
 1. **Carathéodory $L^p$-integrable class $\mathcal{A}(T \times E)$ and integral functionals
    $J_g$**: `Papers.«arxiv-2512.08347».caratheodoryIntegrableClass` and

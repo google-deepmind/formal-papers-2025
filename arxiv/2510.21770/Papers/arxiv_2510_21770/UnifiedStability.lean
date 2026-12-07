@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinwoo Baek, "Numerical Fragility in
    Transformers: A Layer-wise Theory for Risk Estimation and Selective Stabilization",
-   arXiv:2510.21770 (v1), https://arxiv.org/abs/2510.21770. Original paper copyright (c) 2026
+   arXiv:2510.21770 (v2), https://arxiv.org/abs/2510.21770. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -40,7 +40,7 @@ forward stability theorem for $L$-layer residual Transformer networks under stan
 
 ## Source correspondence
 
-- `camera_ready.tex` (`arXiv:2510.21770v1`):
+- `camera_ready.tex` (`arXiv:2510.21770v2`):
   - Section 3.5 (`\label{subsec:unified}`, lines 441–520): `attnFragilityCoeff`,
     `localFragilityMag`, and Theorem 5 (`\label{thm:unified}`, `unified_forward_stability`).
   - Lemma (`\label{lem:eff-closure}`, lines 1427–1471): `effRemainderClosure`.

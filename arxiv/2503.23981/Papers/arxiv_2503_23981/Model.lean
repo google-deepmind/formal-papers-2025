@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chenyi Huang, Xianchao Xiu, "Federated
-   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v1),
+   Structured Sparse PCA for Anomaly Detection in IoT Networks", arXiv:2503.23981 (v3),
    https://arxiv.org/abs/2503.23981. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.Analysis.Matrix.Frobenius
 Formalization under standard Lean axioms of the optimization problem formulations, variable-
 splitting penalty reformulations, Stiefel-manifold subproblem objectives, PCA reconstruction
 anomaly score, and binary anomaly detection evaluation metrics from Chenyi Huang and Xianchao Xiu,
-*"Federated Structured Sparse PCA for Anomaly Detection in IoT Networks"* (`arXiv:2503.23981v1`).
+*"Federated Structured Sparse PCA for Anomaly Detection in IoT Networks"* (`arXiv:2503.23981v3`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ anomaly score, and binary anomaly detection evaluation metrics from Chenyi Huang
 
 ## Source correspondence
 
-Anchored to `FedSSP.tex` (`arXiv:2503.23981v1`):
+Anchored to `FedSSP.tex` (`arXiv:2503.23981v3`):
 
 - **Section 1 (Introduction)**: distributed PCA model (`distributedPCAObj`), FedPG model
   (`fedPGObj`), and bi-sparse FedSSP model (`fedSSPObj`).

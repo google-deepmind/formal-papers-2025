@@ -19,7 +19,7 @@ import Mathlib.Tactic.Linarith
 
 Constructive `ε`-optimal non-anticipative policy proof establishing exact optimal-value equality
 between the backward Bellman dynamic program (`dpRec`) and the multi-stage stochastic optimization
-model `\label{eq:SO}` from Sections 3.3–3.4 of Wei Liu, Tianchun Li, Mengshi Lu, and Pengyi Shi,
+model Eq. (16) from Sections 3.3–3.4 of Wei Liu, Tianchun Li, Mengshi Lu, and Pengyi Shi,
 *Dynamic Redeployment of Nurses Across Hospitals: A Sample Robust Optimization Approach*
 (`arXiv:2509.07387`, `Nurse_transshipment_problem_2.tex`):
 
@@ -49,7 +49,7 @@ model `\label{eq:SO}` from Sections 3.3–3.4 of Wei Liu, Tianchun Li, Mengshi L
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -685,7 +685,7 @@ theorem exists_nearOpt_policy_stochasticObj {Ω : Type*} [Fintype Ω]
     nlinarith
   linarith
 
-/-- **Exact DP-vs-SO Optimal Value Equivalence (`\label{eq:SO}` vs. Section 3.3 DP)**:
+/-- **Exact DP-vs-SO Optimal Value Equivalence (Eq. (16) vs. Section 3.3 DP)**:
 when `1 ≤ minStay`, `0 ≤ capacity`, and scenario weights `w ≥ 0` sum to `1`, the infimum of the
 multi-stage stochastic program `stochasticObj` over all non-anticipative deploy-feasible policies
 equals `plannedCost spec a + dpRec spec a w ξ 0 0 0`. -/
@@ -716,10 +716,10 @@ theorem plannedCost_add_dpRec_zero_eq_sInf_stochasticObj {Ω : Type*} [Fintype �
     exact (csInf_le hbdd ⟨π, hπ, rfl⟩).trans hπ_le
   exact le_antisymm hub hlb
 
-/-- **Outer DP-vs-SO Optimal Value Equivalence (`\label{orginal_model:eq2a}` vs.
-`\label{eq:SO}`)**: taking the infimum over all planned-feasible schedules `a`
+/-- **Outer DP-vs-SO Optimal Value Equivalence (Eq. (9) vs. Eq. (16))**:
+taking the infimum over all planned-feasible schedules `a`
 (`IsPlannedFeasible spec a`), the two-stage Bellman dynamic program optimum equals the joint
-`(a, π)` infimum of the multi-stage stochastic optimization program `\label{eq:SO}`. -/
+`(a, π)` infimum of the multi-stage stochastic optimization program Eq. (16). -/
 theorem sInf_dp_outer_eq_sInf_stochasticObj {Ω : Type*} [Fintype Ω]
     (spec : NetworkSpec L T) (hω : ∀ i j, 1 ≤ spec.minStay i j)
     (hK : ∀ i, 0 ≤ spec.capacity i)
@@ -753,28 +753,164 @@ theorem sInf_dp_outer_eq_sInf_stochasticObj {Ω : Type*} [Fintype Ω]
     obtain ⟨π, hπ, hπ_le⟩ :=
       exists_nearOpt_policy_stochasticObj spec hω hK a w hw hwsum ξ hε
     exact ⟨stochasticObj spec w ξ a π, ⟨a, π, ha, hπ, rfl⟩, hπ_le⟩
-  have hbdd_iff : BddBelow S_dp ↔ BddBelow S_so := by
-    constructor
-    · rintro ⟨m, hm⟩
-      refine ⟨m, fun v hv ↦ ?_⟩
-      obtain ⟨u, hu, huv⟩ := h_dp_le_so v hv
-      exact (hm hu).trans huv
-    · rintro ⟨m, hm⟩
-      refine ⟨m, fun u hu ↦ le_of_forall_pos_le_add fun ε hε ↦ ?_⟩
-      obtain ⟨v, hv, hvu⟩ := h_so_le_dp u hu ε hε
-      exact (hm hv).trans hvu
+  have hB_so : BddBelow S_so := by
+    let M_b : ℝ := ∑ i : Fin L, |spec.capacity i|
+    let M_ξ : ℝ := ∑ ω : Ω, ∑ t : Fin T, ∑ i : Fin L, |ξ ω t i|
+    have hMb : 0 ≤ M_b := Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+    have hMξ : 0 ≤ M_ξ := Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦
+      Finset.sum_nonneg fun _ _ ↦ abs_nonneg _
+    have hs_le (s : TransferSchedule L T) (hs0 : ∀ t i j, 0 ≤ s t i j)
+        (hsc : ∀ t i, activeOut spec s t i ≤ spec.capacity i) (t : Fin T) (i j : Fin L) :
+        |s t i j| ≤ M_b := by
+      have h1 : s t i j ≤ ∑ k ∈ activeWindow (spec.minStay i j) t, s k i j :=
+        Finset.single_le_sum (fun k _ ↦ hs0 k i j) (self_mem_activeWindow (hω i j) t)
+      have h2 : ∑ k ∈ activeWindow (spec.minStay i j) t, s k i j ≤ activeOut spec s t i := by
+        rw [activeOut_def]
+        exact Finset.single_le_sum
+          (f := fun j' : Fin L ↦ ∑ k ∈ activeWindow (spec.minStay i j') t, s k i j')
+          (fun j' _ ↦ Finset.sum_nonneg fun k _ ↦ hs0 k i j') (Finset.mem_univ j)
+      have h3 : spec.capacity i ≤ M_b :=
+        (le_abs_self _).trans (Finset.single_le_sum (f := fun i' : Fin L ↦ |spec.capacity i'|)
+          (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i))
+      rw [abs_of_nonneg (hs0 t i j)]
+      exact h1.trans (h2.trans ((hsc t i).trans h3))
+    let M_plan : ℝ := ∑ t : Fin T, ∑ i : Fin L, ∑ j : Fin L,
+      |plannedUnitCost spec t i j| * M_b
+    let M_dep : ℝ := ∑ t : Fin T,
+      ((∑ i : Fin L, ∑ j : Fin L,
+        (|emergencyUnitCost spec t i j| * (2 * M_b) +
+          |cancelAdjUnitCost spec t i j| * (2 * M_b))) +
+        ∑ i : Fin L, |spec.shortageCost t i| *
+          (M_ξ + (|spec.capacity i| + (L : ℝ) * (T : ℝ) * M_b + (L : ℝ) * (T : ℝ) * M_b)))
+    have hMdep : 0 ≤ M_dep := Finset.sum_nonneg fun t _ ↦ add_nonneg
+      (Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ by positivity)
+      (Finset.sum_nonneg fun i _ ↦ mul_nonneg (abs_nonneg _) (by positivity))
+    have hB_so_lb : ∀ v ∈ S_so, -(M_plan + M_dep) ≤ v := by
+      rintro v ⟨a, π, ha, hπ, rfl⟩
+      have ha_le := hs_le a ha.1 ha.2.2
+      have hplan_le : |plannedCost spec a| ≤ M_plan := by
+        rw [plannedCost_def]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun t _ ↦ ?_)
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+        rw [abs_mul]
+        exact mul_le_mul_of_nonneg_left (ha_le t i j) (abs_nonneg _)
+      have hdep_le (ω : Ω) : |deployCost spec a (π (ξ ω)) (ξ ω)| ≤ M_dep := by
+        have hdepω := hπ.2 (ξ ω) ⟨ω, rfl⟩
+        have hb_le := hs_le (π (ξ ω)) hdepω.1 hdepω.2.2
+        have hξ_le (t : Fin T) (i : Fin L) : |ξ ω t i| ≤ M_ξ := by
+          have h1 : |ξ ω t i| ≤ ∑ i' : Fin L, |ξ ω t i'| :=
+            Finset.single_le_sum (f := fun i' : Fin L ↦ |ξ ω t i'|)
+              (fun _ _ ↦ abs_nonneg _) (Finset.mem_univ i)
+          have h2 : ∑ i' : Fin L, |ξ ω t i'| ≤ ∑ s' : Fin T, ∑ i' : Fin L, |ξ ω s' i'| :=
+            Finset.single_le_sum (f := fun s' : Fin T ↦ ∑ i' : Fin L, |ξ ω s' i'|)
+              (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _) (Finset.mem_univ t)
+          have h3 : ∑ s' : Fin T, ∑ i' : Fin L, |ξ ω s' i'| ≤ M_ξ :=
+            Finset.single_le_sum (f := fun ω' : Ω ↦ ∑ s' : Fin T, ∑ i' : Fin L, |ξ ω' s' i'|)
+              (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ abs_nonneg _)
+              (Finset.mem_univ ω)
+          exact h1.trans (h2.trans h3)
+        rw [deployCost_def]
+        refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun t _ ↦ ?_)
+        rw [dailyDeployCost_def]
+        refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+        · refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+          refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun j _ ↦ ?_)
+          have hm1 : |max (π (ξ ω) t i j - a t i j) 0| ≤ 2 * M_b := by
+            rw [abs_le]
+            refine ⟨by linarith [le_max_right (π (ξ ω) t i j - a t i j) 0],
+              max_le ?_ (by positivity)⟩
+            linarith [le_abs_self (π (ξ ω) t i j), neg_le_abs (a t i j), hb_le t i j, ha_le t i j]
+          have hm2 : |max (a t i j - π (ξ ω) t i j) 0| ≤ 2 * M_b := by
+            rw [abs_le]
+            refine ⟨by linarith [le_max_right (a t i j - π (ξ ω) t i j) 0],
+              max_le ?_ (by positivity)⟩
+            linarith [le_abs_self (a t i j), neg_le_abs (π (ξ ω) t i j), ha_le t i j, hb_le t i j]
+          refine (abs_add_le _ _).trans (add_le_add ?_ ?_)
+          · rw [abs_mul]; exact mul_le_mul_of_nonneg_left hm1 (abs_nonneg _)
+          · rw [abs_mul]; exact mul_le_mul_of_nonneg_left hm2 (abs_nonneg _)
+        · refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+          rw [abs_mul]
+          refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg _)
+          have hOut : |activeOut spec (π (ξ ω)) t i| ≤ (L : ℝ) * (T : ℝ) * M_b := by
+            rw [activeOut_def]
+            refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+            calc ∑ j : Fin L, |∑ k ∈ activeWindow (spec.minStay i j) t, π (ξ ω) k i j|
+                ≤ ∑ j : Fin L, ∑ k ∈ activeWindow (spec.minStay i j) t, |π (ξ ω) k i j| :=
+                  Finset.sum_le_sum fun j _ ↦ Finset.abs_sum_le_sum_abs _ _
+              _ ≤ ∑ _j : Fin L, (T : ℝ) * M_b := by
+                  refine Finset.sum_le_sum fun j _ ↦ ?_
+                  calc ∑ k ∈ activeWindow (spec.minStay i j) t, |π (ξ ω) k i j|
+                      ≤ ∑ _k ∈ activeWindow (spec.minStay i j) t, M_b :=
+                        Finset.sum_le_sum fun k _ ↦ hb_le k i j
+                    _ = ((activeWindow (spec.minStay i j) t).card : ℝ) * M_b := by
+                        simp [Finset.sum_const, nsmul_eq_mul]
+                    _ ≤ (T : ℝ) * M_b := by
+                        have hc : (activeWindow (spec.minStay i j) t).card ≤ T := by
+                          simpa [Fintype.card_fin] using
+                            Finset.card_le_univ (activeWindow (spec.minStay i j) t)
+                        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) hMb
+              _ = (L : ℝ) * (T : ℝ) * M_b := by simp [Finset.sum_const, nsmul_eq_mul, mul_assoc]
+          have hIn : |activeIn spec (π (ξ ω)) t i| ≤ (L : ℝ) * (T : ℝ) * M_b := by
+            rw [activeIn_def]
+            refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+            calc ∑ j : Fin L, |∑ k ∈ activeWindow (spec.minStay j i) t, π (ξ ω) k j i|
+                ≤ ∑ j : Fin L, ∑ k ∈ activeWindow (spec.minStay j i) t, |π (ξ ω) k j i| :=
+                  Finset.sum_le_sum fun j _ ↦ Finset.abs_sum_le_sum_abs _ _
+              _ ≤ ∑ _j : Fin L, (T : ℝ) * M_b := by
+                  refine Finset.sum_le_sum fun j _ ↦ ?_
+                  calc ∑ k ∈ activeWindow (spec.minStay j i) t, |π (ξ ω) k j i|
+                      ≤ ∑ _k ∈ activeWindow (spec.minStay j i) t, M_b :=
+                        Finset.sum_le_sum fun k _ ↦ hb_le k j i
+                    _ = ((activeWindow (spec.minStay j i) t).card : ℝ) * M_b := by
+                        simp [Finset.sum_const, nsmul_eq_mul]
+                    _ ≤ (T : ℝ) * M_b := by
+                        have hc : (activeWindow (spec.minStay j i) t).card ≤ T := by
+                          simpa [Fintype.card_fin] using
+                            Finset.card_le_univ (activeWindow (spec.minStay j i) t)
+                        exact mul_le_mul_of_nonneg_right (Nat.cast_le.mpr hc) hMb
+              _ = (L : ℝ) * (T : ℝ) * M_b := by simp [Finset.sum_const, nsmul_eq_mul, mul_assoc]
+          have himb : |staffingImbalance spec (π (ξ ω)) (ξ ω) t i| ≤
+              M_ξ + (|spec.capacity i| + (L : ℝ) * (T : ℝ) * M_b + (L : ℝ) * (T : ℝ) * M_b) := by
+            rw [staffingImbalance_def]
+            linarith [abs_sub (ξ ω t i)
+              (spec.capacity i - activeOut spec (π (ξ ω)) t i + activeIn spec (π (ξ ω)) t i),
+              abs_add_le (spec.capacity i - activeOut spec (π (ξ ω)) t i)
+                (activeIn spec (π (ξ ω)) t i),
+              abs_sub (spec.capacity i) (activeOut spec (π (ξ ω)) t i), hξ_le t i]
+          have hbound_nn :
+              0 ≤ M_ξ + (|spec.capacity i| + (L : ℝ) * (T : ℝ) * M_b +
+                (L : ℝ) * (T : ℝ) * M_b) := by
+            positivity
+          rw [abs_le]
+          refine ⟨by linarith [le_max_right (staffingImbalance spec (π (ξ ω)) (ξ ω) t i) 0],
+            max_le ((le_abs_self _).trans himb) hbound_nn⟩
+      have hsum_abs : |∑ ω : Ω, w ω * deployCost spec a (π (ξ ω)) (ξ ω)| ≤ M_dep := by
+        refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+        calc ∑ ω : Ω, |w ω * deployCost spec a (π (ξ ω)) (ξ ω)|
+            = ∑ ω : Ω, w ω * |deployCost spec a (π (ξ ω)) (ξ ω)| := by
+              refine Finset.sum_congr rfl fun ω _ ↦ ?_
+              rw [abs_mul, abs_of_nonneg (hw ω)]
+          _ ≤ ∑ ω : Ω, w ω * M_dep :=
+              Finset.sum_le_sum fun ω _ ↦ mul_le_mul_of_nonneg_left (hdep_le ω) (hw ω)
+          _ = (∑ ω : Ω, w ω) * M_dep := by rw [Finset.sum_mul]
+          _ = M_dep := by rw [hwsum, one_mul]
+      rw [stochasticObj_def]
+      linarith [(abs_le.mp hplan_le).1, (abs_le.mp hsum_abs).1]
+    exact ⟨-(M_plan + M_dep), hB_so_lb⟩
+  have hB : BddBelow S_dp := by
+    obtain ⟨m, hm⟩ := hB_so
+    refine ⟨m, fun u hu ↦ le_of_forall_pos_le_add fun ε hε ↦ ?_⟩
+    obtain ⟨v, hv, hvu⟩ := h_so_le_dp u hu ε hε
+    exact (hm hv).trans hvu
   change sInf S_dp = sInf S_so
-  by_cases hB : BddBelow S_dp
-  · have hB_so : BddBelow S_so := hbdd_iff.mp hB
-    refine le_antisymm ?_ ?_
-    · refine le_csInf hne_so fun v hv ↦ ?_
-      obtain ⟨u, hu, huv⟩ := h_dp_le_so v hv
-      exact (csInf_le hB hu).trans huv
-    · refine le_csInf hne_dp fun u hu ↦ le_of_forall_pos_le_add fun ε hε ↦ ?_
-      obtain ⟨v, hv, hvu⟩ := h_so_le_dp u hu ε hε
-      exact (csInf_le hB_so hv).trans hvu
-  · have hB_so : ¬ BddBelow S_so := mt hbdd_iff.mpr hB
-    rw [Real.sInf_of_not_bddBelow hB, Real.sInf_of_not_bddBelow hB_so]
+  refine le_antisymm ?_ ?_
+  · refine le_csInf hne_so fun v hv ↦ ?_
+    obtain ⟨u, hu, huv⟩ := h_dp_le_so v hv
+    exact (csInf_le hB hu).trans huv
+  · refine le_csInf hne_dp fun u hu ↦ le_of_forall_pos_le_add fun ε hε ↦ ?_
+    obtain ⟨v, hv, hvu⟩ := h_so_le_dp u hu ε hε
+    exact (csInf_le hB_so hv).trans hvu
 
 end StochasticEquiv
 

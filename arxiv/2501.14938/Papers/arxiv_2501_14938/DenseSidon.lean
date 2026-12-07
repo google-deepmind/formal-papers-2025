@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Jasper, Dustin G. Mixon, "Nearly tight
-   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938,
+   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938v1,
    https://arxiv.org/abs/2501.14938. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.FieldTheory.Finite.Trace
 import Mathlib.GroupTheory.Coset.Card
 
 /-!
-# Known Dense Sidon Sets (`arXiv:2501.14938`)
+# Known Dense Sidon Sets (`arXiv:2501.14938v1`)
 
 Dense Sidon set constructions over finite fields: Erdős--Turán (`(q^2, q)` in odd
 characteristic), Singer (`(q^2 + q + 1, q + 1)`), Bose (literal trace-`0` counterexample plus
@@ -52,7 +52,7 @@ sharp trace-`1` repair `(q^2 - 1, q)`), Spence (`(q(q - 1), q - 1)`), Hughes
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14938`):
+* `main.tex` (`arXiv:2501.14938v1`):
   * Proposition 9 (`main.tex:252-283`):
     `erdosTuranSidon`, `singerUnitSubgroup`, `singerGroup`, `singerSidon`,
     `boseZeroTraceSet` (literal), `boseTraceOneSet` (sharp repair), `spenceSidon`, `hughesSidon`,

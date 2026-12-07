@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tin Nwe Aye and Linus Carlsson,
    "Analyzing Smoothness and Dynamics in an SEIR^{T}R^{P}D Endemic Model with Distributed Delays",
-   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v1. Original paper copyright (c) 2025 the
+   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ Formalization of Section 2, the initial/history specification of
 Section 3, the total population conservation and monotonicity relations (`\eqref{eq:total}`), and
 global existence and uniqueness by the method of steps for the
 $\mathrm{SEIR}^{\mathrm{T}}\mathrm{R}^{\mathrm{P}}\mathrm{D}$ distributed-delay endemic model
-of Tin Nwe Aye and Linus Carlsson (`arXiv:2511.11246v1`).
+of Tin Nwe Aye and Linus Carlsson (`arXiv:2511.11246v2`).
 
 ## Main declarations
 

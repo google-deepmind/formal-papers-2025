@@ -63,11 +63,11 @@ spatially homogeneous Gaussian steady-state analysis of Ridgway, Dalwadi, Pearce
 
 ## Source correspondence
 
-- `\label{sec:model}` (`main.tex`, lines 66–114):
-  `\label{eqn:gov_eq_n}`, and spatial
+- Section 2 (`main.tex`, lines 66–114):
+  Eq. (2.1a), and spatial
   reflection symmetry $x \mapsto L - x$ (line 216).
-- `\label{sec:prelim}` (`main.tex`, lines 116–153):
-  `\label{eqn:canonical_density_ss}`, Dirac-delta limit (line 135), and positive
+- Section 3 (`main.tex`, lines 116–153):
+  Eq. (3.1a), Dirac-delta limit (line 135), and positive
   steady-state existence (line 150).
 
 ## Formalization Notes
@@ -75,7 +75,7 @@ spatially homogeneous Gaussian steady-state analysis of Ridgway, Dalwadi, Pearce
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -90,9 +90,9 @@ namespace Papers.arxiv_2510_20781
 function $g$ and linear decay rate $\lambda$. -/
 def kinetics (g : ℝ → ℝ) (lam u c : ℝ) : ℝ := g c - lam * u
 
-theorem kinetics_def (g : ℝ → ℝ) (lam u c : ℝ) : kinetics g lam u c = g c - lam * u := rfl
+theorem kinetics_def (g : ℝ → ℝ) (lam u c : ℝ) : kinetics g lam u c = g c - lam * u := by rfl
 @[simp, grind =]
-theorem kinetics_apply (g : ℝ → ℝ) (lam u c : ℝ) : kinetics g lam u c = g c - lam * u := rfl
+theorem kinetics_apply (g : ℝ → ℝ) (lam u c : ℝ) : kinetics g lam u c = g c - lam * u := by rfl
 
 /-- State-space diffusive-advective flux
 $\varepsilon \partial_u n(x, u, t) - f(u, c(x, t)) n(x, u, t)$. -/
@@ -101,11 +101,11 @@ def stateFlux (ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → 
 
 theorem stateFlux_def (ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ)
     (x u t : ℝ) :
-    stateFlux ε f n c x u t = ε * deriv (fun u' ↦ n x u' t) u - f u (c x t) * n x u t := rfl
+    stateFlux ε f n c x u t = ε * deriv (fun u' ↦ n x u' t) u - f u (c x t) * n x u t := by rfl
 @[simp, grind =]
 theorem stateFlux_apply (ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ)
     (x u t : ℝ) :
-    stateFlux ε f n c x u t = ε * deriv (fun u' ↦ n x u' t) u - f u (c x t) * n x u t := rfl
+    stateFlux ε f n c x u t = ε * deriv (fun u' ↦ n x u' t) u - f u (c x t) * n x u t := by rfl
 
 /-- Right-hand side $\mathcal{D}(u) \partial_x^2 n + \varepsilon \partial_u^2 n
 - \partial_u (f(u, c) n)$ of the structured cell-density PDE. -/
@@ -119,14 +119,14 @@ theorem cellDensityPDERHS_def (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → 
     cellDensityPDERHS D ε f n c x u t =
       D u * iteratedDeriv 2 (fun x' ↦ n x' u t) x +
         ε * iteratedDeriv 2 (fun u' ↦ n x u' t) u -
-        deriv (fun u' ↦ f u' (c x t) * n x u' t) u := rfl
+        deriv (fun u' ↦ f u' (c x t) * n x u' t) u := by rfl
 @[simp, grind =]
 theorem cellDensityPDERHS_apply (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ)
     (c : ℝ → ℝ → ℝ) (x u t : ℝ) :
     cellDensityPDERHS D ε f n c x u t =
       D u * iteratedDeriv 2 (fun x' ↦ n x' u t) x +
         ε * iteratedDeriv 2 (fun u' ↦ n x u' t) u -
-        deriv (fun u' ↦ f u' (c x t) * n x u' t) u := rfl
+        deriv (fun u' ↦ f u' (c x t) * n x u' t) u := by rfl
 
 /-- Residual $\partial_t n - \mathrm{RHS}_n$ of the structured cell-density PDE. -/
 def cellDensityResidual (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ)
@@ -136,12 +136,12 @@ def cellDensityResidual (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (
 theorem cellDensityResidual_def (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ)
     (c : ℝ → ℝ → ℝ) (x u t : ℝ) :
     cellDensityResidual D ε f n c x u t =
-      deriv (fun t' ↦ n x u t') t - cellDensityPDERHS D ε f n c x u t := rfl
+      deriv (fun t' ↦ n x u t') t - cellDensityPDERHS D ε f n c x u t := by rfl
 @[simp, grind =]
 theorem cellDensityResidual_apply (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ)
     (c : ℝ → ℝ → ℝ) (x u t : ℝ) :
     cellDensityResidual D ε f n c x u t =
-      deriv (fun t' ↦ n x u t') t - cellDensityPDERHS D ε f n c x u t := rfl
+      deriv (fun t' ↦ n x u t') t - cellDensityPDERHS D ε f n c x u t := by rfl
 
 /-- Right-hand side
 $D_c \partial_x^2 c - \beta c + \alpha_0 \int_0^\infty u n(x, u, t)\,\mathrm{d}u$ of the nonlocal
@@ -154,13 +154,13 @@ theorem signalPDERHS_def (Dc beta alpha0 : ℝ) (n : ℝ → ℝ → ℝ → ℝ
     (x t : ℝ) :
     signalPDERHS Dc beta alpha0 n c x t =
       Dc * iteratedDeriv 2 (fun x' ↦ c x' t) x - beta * c x t +
-        alpha0 * ∫ u in Ioi (0 : ℝ), u * n x u t := rfl
+        alpha0 * ∫ u in Ioi (0 : ℝ), u * n x u t := by rfl
 @[simp, grind =]
 theorem signalPDERHS_apply (Dc beta alpha0 : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ)
     (x t : ℝ) :
     signalPDERHS Dc beta alpha0 n c x t =
       Dc * iteratedDeriv 2 (fun x' ↦ c x' t) x - beta * c x t +
-        alpha0 * ∫ u in Ioi (0 : ℝ), u * n x u t := rfl
+        alpha0 * ∫ u in Ioi (0 : ℝ), u * n x u t := by rfl
 
 /-- Residual $\partial_t c - \mathrm{RHS}_c$ of the external autoinducer PDE. -/
 def signalResidual (Dc beta alpha0 : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ :=
@@ -169,12 +169,12 @@ def signalResidual (Dc beta alpha0 : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c :
 theorem signalResidual_def (Dc beta alpha0 : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ)
     (x t : ℝ) :
     signalResidual Dc beta alpha0 n c x t =
-      deriv (fun t' ↦ c x t') t - signalPDERHS Dc beta alpha0 n c x t := rfl
+      deriv (fun t' ↦ c x t') t - signalPDERHS Dc beta alpha0 n c x t := by rfl
 @[simp, grind =]
 theorem signalResidual_apply (Dc beta alpha0 : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ)
     (x t : ℝ) :
     signalResidual Dc beta alpha0 n c x t =
-      deriv (fun t' ↦ c x t') t - signalPDERHS Dc beta alpha0 n c x t := rfl
+      deriv (fun t' ↦ c x t') t - signalPDERHS Dc beta alpha0 n c x t := by rfl
 
 /-- Homogeneous Neumann (no-flux) boundary conditions in physical space at $x = 0$ and $x = L$
 for both $n$ and $c$. -/
@@ -187,13 +187,13 @@ theorem satisfiesSpatialNoFlux_def (L : ℝ) (D : ℝ → ℝ) (Dc : ℝ) (n : �
     (c : ℝ → ℝ → ℝ) (t : ℝ) :
     SatisfiesSpatialNoFlux L D Dc n c t ↔
       (∀ u > 0, D u * deriv (fun x ↦ n x u t) 0 = 0 ∧ D u * deriv (fun x ↦ n x u t) L = 0) ∧
-        Dc * deriv (fun x ↦ c x t) 0 = 0 ∧ Dc * deriv (fun x ↦ c x t) L = 0 := Iff.rfl
-@[simp, grind =]
+        Dc * deriv (fun x ↦ c x t) 0 = 0 ∧ Dc * deriv (fun x ↦ c x t) L = 0 := by rfl
+@[grind =]
 theorem satisfiesSpatialNoFlux_iff (L : ℝ) (D : ℝ → ℝ) (Dc : ℝ) (n : ℝ → ℝ → ℝ → ℝ)
     (c : ℝ → ℝ → ℝ) (t : ℝ) :
     SatisfiesSpatialNoFlux L D Dc n c t ↔
       (∀ u > 0, D u * deriv (fun x ↦ n x u t) 0 = 0 ∧ D u * deriv (fun x ↦ n x u t) L = 0) ∧
-        Dc * deriv (fun x ↦ c x t) 0 = 0 ∧ Dc * deriv (fun x ↦ c x t) L = 0 := Iff.rfl
+        Dc * deriv (fun x ↦ c x t) 0 = 0 ∧ Dc * deriv (fun x ↦ c x t) L = 0 := by rfl
 
 /-- Asymptotic no-flux boundary conditions in state space as $u \to 0^+$ and $u \to \infty$
 across the spatial domain $(0, L)$. -/
@@ -208,23 +208,23 @@ theorem satisfiesStateNoFlux_def (L ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ
     SatisfiesStateNoFlux L ε f n c t ↔
       ∀ x ∈ Ioo (0 : ℝ) L,
         Tendsto (fun u ↦ stateFlux ε f n c x u t) (𝓝[>] 0) (𝓝 0) ∧
-          Tendsto (fun u ↦ stateFlux ε f n c x u t) atTop (𝓝 0) := Iff.rfl
-@[simp, grind =]
+          Tendsto (fun u ↦ stateFlux ε f n c x u t) atTop (𝓝 0) := by rfl
+@[grind =]
 theorem satisfiesStateNoFlux_iff (L ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ)
     (c : ℝ → ℝ → ℝ) (t : ℝ) :
     SatisfiesStateNoFlux L ε f n c t ↔
       ∀ x ∈ Ioo (0 : ℝ) L,
         Tendsto (fun u ↦ stateFlux ε f n c x u t) (𝓝[>] 0) (𝓝 0) ∧
-          Tendsto (fun u ↦ stateFlux ε f n c x u t) atTop (𝓝 0) := Iff.rfl
+          Tendsto (fun u ↦ stateFlux ε f n c x u t) atTop (𝓝 0) := by rfl
 
 /-- Local spatial cell density $\rho(x, t) = \int_0^\infty n(x, u, t)\,\mathrm{d}u$. -/
 def localCellDensity (n : ℝ → ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := ∫ u in Ioi (0 : ℝ), n x u t
 
 theorem localCellDensity_def (n : ℝ → ℝ → ℝ → ℝ) (x t : ℝ) :
-    localCellDensity n x t = ∫ u in Ioi (0 : ℝ), n x u t := rfl
+    localCellDensity n x t = ∫ u in Ioi (0 : ℝ), n x u t := by rfl
 @[simp, grind =]
 theorem localCellDensity_apply (n : ℝ → ℝ → ℝ → ℝ) (x t : ℝ) :
-    localCellDensity n x t = ∫ u in Ioi (0 : ℝ), n x u t := rfl
+    localCellDensity n x t = ∫ u in Ioi (0 : ℝ), n x u t := by rfl
 
 /-- Spatially averaged global cell density
 $\rho^*(t) = L^{-1} \int_0^L \rho(x, t)\,\mathrm{d}x$. -/
@@ -232,10 +232,10 @@ def globalCellDensity (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (t : ℝ) : �
   L⁻¹ * ∫ x in (0 : ℝ)..L, localCellDensity n x t
 
 theorem globalCellDensity_def (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (t : ℝ) :
-    globalCellDensity L n t = L⁻¹ * ∫ x in (0 : ℝ)..L, localCellDensity n x t := rfl
+    globalCellDensity L n t = L⁻¹ * ∫ x in (0 : ℝ)..L, localCellDensity n x t := by rfl
 @[simp, grind =]
 theorem globalCellDensity_apply (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (t : ℝ) :
-    globalCellDensity L n t = L⁻¹ * ∫ x in (0 : ℝ)..L, localCellDensity n x t := rfl
+    globalCellDensity L n t = L⁻¹ * ∫ x in (0 : ℝ)..L, localCellDensity n x t := by rfl
 
 /-- Divergence form of the structured cell-density PDE right-hand side in $(x, u)$-space:
 when $u \mapsto n(x, u, t)$ is $C^2$ at $u$ and $u \mapsto f(u, c(x, t)) n(x, u, t)$ is
@@ -377,19 +377,19 @@ theorem globalCellDensity_eq_of_mem {L : ℝ} {n : ℝ → ℝ → ℝ → ℝ} 
 def reflectDensity (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (x u t : ℝ) : ℝ := n (L - x) u t
 
 theorem reflectDensity_def (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (x u t : ℝ) :
-    reflectDensity L n x u t = n (L - x) u t := rfl
+    reflectDensity L n x u t = n (L - x) u t := by rfl
 @[simp, grind =]
 theorem reflectDensity_apply (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (x u t : ℝ) :
-    reflectDensity L n x u t = n (L - x) u t := rfl
+    reflectDensity L n x u t = n (L - x) u t := by rfl
 
 /-- Spatial reflection $c(L - x, t)$ of an external autoinducer concentration on $(0, L)$. -/
 def reflectSignal (L : ℝ) (c : ℝ → ℝ → ℝ) (x t : ℝ) : ℝ := c (L - x) t
 
 theorem reflectSignal_def (L : ℝ) (c : ℝ → ℝ → ℝ) (x t : ℝ) :
-    reflectSignal L c x t = c (L - x) t := rfl
+    reflectSignal L c x t = c (L - x) t := by rfl
 @[simp, grind =]
 theorem reflectSignal_apply (L : ℝ) (c : ℝ → ℝ → ℝ) (x t : ℝ) :
-    reflectSignal L c x t = c (L - x) t := rfl
+    reflectSignal L c x t = c (L - x) t := by rfl
 
 private lemma deriv_comp_sub_left (L : ℝ) (g : ℝ → ℝ) (x : ℝ) :
     deriv (fun x' ↦ g (L - x')) x = -deriv g (L - x) := by
@@ -419,7 +419,7 @@ private lemma iteratedDeriv_two_comp_sub_left (L : ℝ) (g : ℝ → ℝ) (x : �
 theorem stateFlux_reflect (L ε : ℝ) (f : ℝ → ℝ → ℝ) (n : ℝ → ℝ → ℝ → ℝ) (c : ℝ → ℝ → ℝ)
     (x u t : ℝ) :
     stateFlux ε f (reflectDensity L n) (reflectSignal L c) x u t =
-      stateFlux ε f n c (L - x) u t := rfl
+      stateFlux ε f n c (L - x) u t := by rfl
 
 /-- Spatial reflection equivariance of `cellDensityPDERHS`. -/
 theorem cellDensityPDERHS_reflect (L : ℝ) (D : ℝ → ℝ) (ε : ℝ) (f : ℝ → ℝ → ℝ)
@@ -485,7 +485,7 @@ theorem satisfiesStateNoFlux_reflect_iff (L ε : ℝ) (f : ℝ → ℝ → ℝ)
 
 /-- Spatial reflection equivariance of `localCellDensity`. -/
 theorem localCellDensity_reflect (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (x t : ℝ) :
-    localCellDensity (reflectDensity L n) x t = localCellDensity n (L - x) t := rfl
+    localCellDensity (reflectDensity L n) x t = localCellDensity n (L - x) t := by rfl
 
 /-- Invariance of `globalCellDensity` under spatial reflection $x \mapsto L - x$. -/
 theorem globalCellDensity_reflect (L : ℝ) (n : ℝ → ℝ → ℝ → ℝ) (t : ℝ) :
@@ -501,20 +501,20 @@ $n^*(u) = N \exp\bigl(-\lambda (u - u^*)^2 / (2 \varepsilon)\bigr)$. -/
 def steadyDensity (N lam uStar ε u : ℝ) : ℝ := N * gaussKernel lam uStar ε u
 
 theorem steadyDensity_def (N lam uStar ε u : ℝ) :
-    steadyDensity N lam uStar ε u = N * gaussKernel lam uStar ε u := rfl
+    steadyDensity N lam uStar ε u = N * gaussKernel lam uStar ε u := by rfl
 @[simp, grind =]
 theorem steadyDensity_apply (N lam uStar ε u : ℝ) :
-    steadyDensity N lam uStar ε u = N * gaussKernel lam uStar ε u := rfl
+    steadyDensity N lam uStar ε u = N * gaussKernel lam uStar ε u := by rfl
 
 /-- Leading-order Gaussian steady-state normalization factor
 $N_0(\varepsilon) = \rho^* \sqrt{\lambda / (2 \pi \varepsilon)}$. -/
 def steadyNormLead (rhoStar lam ε : ℝ) : ℝ := rhoStar * Real.sqrt (lam / (2 * Real.pi * ε))
 
 theorem steadyNormLead_def (rhoStar lam ε : ℝ) :
-    steadyNormLead rhoStar lam ε = rhoStar * Real.sqrt (lam / (2 * Real.pi * ε)) := rfl
+    steadyNormLead rhoStar lam ε = rhoStar * Real.sqrt (lam / (2 * Real.pi * ε)) := by rfl
 @[simp, grind =]
 theorem steadyNormLead_apply (rhoStar lam ε : ℝ) :
-    steadyNormLead rhoStar lam ε = rhoStar * Real.sqrt (lam / (2 * Real.pi * ε)) := rfl
+    steadyNormLead rhoStar lam ε = rhoStar * Real.sqrt (lam / (2 * Real.pi * ε)) := by rfl
 
 /-- Leading-order normalized Gaussian steady-state density
 $n_0^*(u) = \rho^* \sqrt{\lambda / (2 \pi \varepsilon)}
@@ -524,11 +524,11 @@ def steadyDensityLead (rhoStar lam uStar ε u : ℝ) : ℝ :=
 
 theorem steadyDensityLead_def (rhoStar lam uStar ε u : ℝ) :
     steadyDensityLead rhoStar lam uStar ε u =
-      steadyNormLead rhoStar lam ε * gaussKernel lam uStar ε u := rfl
+      steadyNormLead rhoStar lam ε * gaussKernel lam uStar ε u := by rfl
 @[simp, grind =]
 theorem steadyDensityLead_apply (rhoStar lam uStar ε u : ℝ) :
     steadyDensityLead rhoStar lam uStar ε u =
-      steadyNormLead rhoStar lam ε * gaussKernel lam uStar ε u := rfl
+      steadyNormLead rhoStar lam ε * gaussKernel lam uStar ε u := by rfl
 
 /-- First derivative of `steadyDensity` with respect to $u$. -/
 theorem hasDerivAt_steadyDensity (N lam uStar ε u : ℝ) :
@@ -624,11 +624,11 @@ def exactNormFactor (rhoStar lam uStar ε : ℝ) : ℝ :=
 
 theorem exactNormFactor_def (rhoStar lam uStar ε : ℝ) :
     exactNormFactor rhoStar lam uStar ε =
-      rhoStar / ∫ u in Ioi (0 : ℝ), gaussKernel lam uStar ε u := rfl
+      rhoStar / ∫ u in Ioi (0 : ℝ), gaussKernel lam uStar ε u := by rfl
 @[simp, grind =]
 theorem exactNormFactor_apply (rhoStar lam uStar ε : ℝ) :
     exactNormFactor rhoStar lam uStar ε =
-      rhoStar / ∫ u in Ioi (0 : ℝ), gaussKernel lam uStar ε u := rfl
+      rhoStar / ∫ u in Ioi (0 : ℝ), gaussKernel lam uStar ε u := by rfl
 
 private lemma integral_Ioi_gaussKernel_pos {lam ε : ℝ} (hlam : 0 < lam) (hε : 0 < ε) (uStar : ℝ) :
     0 < ∫ u in Ioi (0 : ℝ), gaussKernel lam uStar ε u := by
@@ -838,7 +838,7 @@ theorem tendsto_integral_steadyDensityLead_mul (rhoStar : ℝ) {lam uStar : ℝ}
       (hϕ_cont.sub continuous_const).aestronglyMeasurable
     have hψ_poly : IsPolyBoundedOnIoi ψ uStar :=
       hϕ_poly.sub (IsPolyBoundedOnIoi.const (ϕ uStar) uStar)
-    rcases hψ_poly with ⟨Cp, hCp_nn, Np, hNp_bound⟩
+    rcases (isPolyBoundedOnIoi_iff ..).mp hψ_poly with ⟨Cp, hCp_nn, Np, hNp_bound⟩
     let R0 : ℝ := |rhoStar| + 1
     have hR0_pos : 0 < R0 := by positivity
     obtain ⟨δ₀, hδ₀_pos, hδ₀_ball⟩ := Metric.continuousAt_iff.mp
@@ -872,11 +872,11 @@ theorem tendsto_integral_steadyDensityLead_mul (rhoStar : ℝ) {lam uStar : ℝ}
     filter_upwards [self_mem_nhdsWithin,
       htail_tend.eventually (gt_mem_nhds (half_pos hη))] with ε (hε : 0 < ε) htail_lt
     rw [Real.dist_eq, sub_zero]
-    have hint_ψ := integrableOn_mul_gaussKernel_Ioi hlam hε hψ_meas ⟨Cp, hCp_nn, Np, hNp_bound⟩
+    have hint_ψ := integrableOn_mul_gaussKernel_Ioi hlam hε hψ_meas hψ_poly
     have hint_full : IntegrableOn (fun u ↦ steadyDensityLead rhoStar lam uStar ε u * ψ u)
         (Ioi (0 : ℝ)) :=
       IntegrableOn.congr_fun (hint_ψ.const_mul (steadyNormLead rhoStar lam ε))
-        (fun u _ ↦ by dsimp only [steadyDensityLead_apply]; ring) measurableSet_Ioi
+        (fun u _ ↦ by rw [steadyDensityLead_apply]; ring) measurableSet_Ioi
     have hsplit : (∫ u in Ioi (0 : ℝ), steadyDensityLead rhoStar lam uStar ε u * ψ u) =
         (∫ u in B, steadyDensityLead rhoStar lam uStar ε u * ψ u) +
           ∫ u in E, steadyDensityLead rhoStar lam uStar ε u * ψ u := by
@@ -963,9 +963,9 @@ theorem tendsto_integral_steadyDensityLead_mul (rhoStar : ℝ) {lam uStar : ℝ}
           |steadyNormLead rhoStar lam ε| * ∫ u in E, |ψS u| * gaussKernel lam uStar ε u := by
         rw [← integral_const_mul]
         refine setIntegral_congr_fun (measurableSet_Ioi.diff hB_meas) fun u hu ↦ ?_
-        dsimp only [ψS, steadyDensityLead_apply]
-        rw [indicator_of_mem (hE_sub_S hu), indicator_of_mem hu.1, Real.norm_eq_abs,
-          abs_mul, abs_mul, abs_of_pos (gaussKernel_pos _ _ _ _)]
+        dsimp only [ψS]
+        rw [steadyDensityLead_apply, indicator_of_mem (hE_sub_S hu), indicator_of_mem hu.1,
+          Real.norm_eq_abs, abs_mul, abs_mul, abs_of_pos (gaussKernel_pos _ _ _ _)]
         ring
       have h3 : |steadyNormLead rhoStar lam ε| * (∫ u in E, |ψS u| * gaussKernel lam uStar ε u) ≤
           |rhoStar| * Real.sqrt (lam / (2 * Real.pi)) *
@@ -993,10 +993,10 @@ theorem tendsto_integral_steadyDensityLead_mul (rhoStar : ℝ) {lam uStar : ℝ}
   have hi_lead_ϕ : IntegrableOn (fun u ↦ steadyDensityLead rhoStar lam uStar ε u * ϕ u)
       (Ioi (0 : ℝ)) :=
     IntegrableOn.congr_fun (hi_ϕ.const_mul (steadyNormLead rhoStar lam ε))
-      (fun u _ ↦ by dsimp only [steadyDensityLead_apply]; ring) measurableSet_Ioi
+      (fun u _ ↦ by rw [steadyDensityLead_apply]; ring) measurableSet_Ioi
   have hi_lead_1 : IntegrableOn (steadyDensityLead rhoStar lam uStar ε) (Ioi (0 : ℝ)) :=
     IntegrableOn.congr_fun (hi_1.const_mul (steadyNormLead rhoStar lam ε))
-      (fun u _ ↦ by dsimp only [steadyDensityLead_apply]; ring) measurableSet_Ioi
+      (fun u _ ↦ by rw [steadyDensityLead_apply]; ring) measurableSet_Ioi
   have hdiff_int :
       (∫ u in Ioi (0 : ℝ), steadyDensityLead rhoStar lam uStar ε u * (ϕ u - ϕ uStar)) =
         (∫ u in Ioi (0 : ℝ), steadyDensityLead rhoStar lam uStar ε u * ϕ u) -
@@ -1015,7 +1015,7 @@ private lemma isExpSmall_integral_exactNormFactor_sub_lead_mul (rhoStar : ℝ) {
       (∫ u in Ioi (0 : ℝ),
         steadyDensity (exactNormFactor rhoStar lam uStar ε) lam uStar ε u * ϕ u) -
       ∫ u in Ioi (0 : ℝ), steadyDensityLead rhoStar lam uStar ε u * ϕ u) := by
-  rcases hϕ_poly with ⟨Cp, hCp_nn, Np, hNp_bound⟩
+  rcases (isPolyBoundedOnIoi_iff ..).mp hϕ_poly with ⟨Cp, hCp_nn, Np, hNp_bound⟩
   obtain ⟨M₀, hM₀_pos, hM₀⟩ := exists_integral_abs_sub_pow_gaussKernel hlam 0
   obtain ⟨Mₙ, hMₙ_pos, hMₙ⟩ := exists_integral_abs_sub_pow_gaussKernel hlam Np
   have hd_abs : IsExpSmall (fun ε ↦ |exactNormFactor rhoStar lam uStar ε -
@@ -1027,7 +1027,7 @@ private lemma isExpSmall_integral_exactNormFactor_sub_lead_mul (rhoStar : ℝ) {
       ((hd_abs.mul_rpow (((Np : ℝ) + 1) / 2)).const_mul (Cp * Mₙ))
   refine hexp_dom.of_abs_le ?_
   filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  have hi_ϕ := integrableOn_mul_gaussKernel_Ioi hlam hε hϕ_meas ⟨Cp, hCp_nn, Np, hNp_bound⟩
+  have hi_ϕ := integrableOn_mul_gaussKernel_Ioi hlam hε hϕ_meas hϕ_poly
   have hdiff_eq :
       (∫ u in Ioi (0 : ℝ),
         steadyDensity (exactNormFactor rhoStar lam uStar ε) lam uStar ε u * ϕ u) -
@@ -1036,10 +1036,10 @@ private lemma isExpSmall_integral_exactNormFactor_sub_lead_mul (rhoStar : ℝ) {
         ∫ u in Ioi (0 : ℝ), ϕ u * gaussKernel lam uStar ε u := by
     rw [show (fun u ↦ steadyDensity (exactNormFactor rhoStar lam uStar ε) lam uStar ε u * ϕ u) =
         fun u ↦ exactNormFactor rhoStar lam uStar ε * (ϕ u * gaussKernel lam uStar ε u) from
-      funext fun _ ↦ by dsimp only [steadyDensity_apply]; ring,
+      funext fun _ ↦ by rw [steadyDensity_apply]; ring,
       show (fun u ↦ steadyDensityLead rhoStar lam uStar ε u * ϕ u) =
         fun u ↦ steadyNormLead rhoStar lam ε * (ϕ u * gaussKernel lam uStar ε u) from
-      funext fun _ ↦ by dsimp only [steadyDensityLead_apply]; ring,
+      funext fun _ ↦ by rw [steadyDensityLead_apply]; ring,
       integral_const_mul, integral_const_mul, ← sub_mul]
   have hmaj0 := integrable_abs_sub_pow_gaussKernel hlam hε uStar 0
   have hmajN := integrable_abs_sub_pow_gaussKernel hlam hε uStar Np
@@ -1113,7 +1113,7 @@ theorem isExpSmall_steadySignalSource_lead_sub (alpha0 rhoStar : ℝ) {lam uStar
     rw [integral_sub_pow_gaussKernel_of_odd lam uStar ε odd_one, sub_zero,
       show (fun u ↦ (u - uStar) * steadyDensityLead rhoStar lam uStar ε u) =
         fun u ↦ steadyNormLead rhoStar lam ε * ((u - uStar) ^ 1 * gaussKernel lam uStar ε u) from
-      funext fun _ ↦ by dsimp only [steadyDensityLead_apply]; rw [pow_one]; ring,
+      funext fun _ ↦ by rw [steadyDensityLead_apply, pow_one]; ring,
       integral_const_mul, hN]
     ring
   have h2 := isExpSmall_integral_steadyDensityLead_sub rhoStar hlam huStar
@@ -1124,13 +1124,13 @@ theorem isExpSmall_steadySignalSource_lead_sub (alpha0 rhoStar : ℝ) {lam uStar
       ((integrableOn_mul_gaussKernel_Ioi hlam hε continuous_id.aestronglyMeasurable
         (IsPolyBoundedOnIoi.id uStar)).const_mul (steadyNormLead rhoStar lam ε))
       (fun u _ ↦ by change steadyNormLead rhoStar lam ε * (u * gaussKernel lam uStar ε u) =
-        u * steadyDensityLead rhoStar lam uStar ε u; dsimp only [steadyDensityLead_apply]; ring)
+        u * steadyDensityLead rhoStar lam uStar ε u; rw [steadyDensityLead_apply]; ring)
       measurableSet_Ioi
   have hi_1 : IntegrableOn (steadyDensityLead rhoStar lam uStar ε) (Ioi (0 : ℝ)) :=
     IntegrableOn.congr_fun
       ((integrableOn_mul_gaussKernel_Ioi hlam hε aestronglyMeasurable_const
         (IsPolyBoundedOnIoi.const 1 uStar)).const_mul (steadyNormLead rhoStar lam ε))
-      (fun u _ ↦ by dsimp only [steadyDensityLead_apply]; ring) measurableSet_Ioi
+      (fun u _ ↦ by rw [steadyDensityLead_apply]; ring) measurableSet_Ioi
   have hsub_int : (∫ u in Ioi (0 : ℝ), (u - uStar) * steadyDensityLead rhoStar lam uStar ε u) =
       (∫ u in Ioi (0 : ℝ), u * steadyDensityLead rhoStar lam uStar ε u) -
         uStar * ∫ u in Ioi (0 : ℝ), steadyDensityLead rhoStar lam uStar ε u := by

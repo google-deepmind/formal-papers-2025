@@ -1,5 +1,7 @@
 # On ortho and disjointly compact operators acting to Fréchet spaces (`arXiv:2512.09857`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Svetlana Gorokhova's preprint *"On ortho and disjointly compact operators acting to Fréchet spaces"* (`arXiv:2512.09857v1`, submitted 2025-12-10, updated 2025-12-11; source file `d-and-ortho-compact-arXiv-11-12-2025.tex`), proved completely in **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.
 
 All paper-specific definitions, predicates, theorems, benchmarks, and counterexamples reside in `namespace Papers.arxiv_2512_09857` and are re-exported by [`Papers/arxiv_2512_09857.lean`](Papers/arxiv_2512_09857/).

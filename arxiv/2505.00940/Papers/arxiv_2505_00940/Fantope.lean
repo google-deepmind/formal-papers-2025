@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Papers.arxiv_2505_00940.Defs
 
 This module formalizes the convex Fantope relaxation, initialization, sorted eigendecomposition
 utilities, and Ky Fan variational principle from Sections 3.1, 3.2, and 5 of Wang, Liu, Lei, Bach,
-and Guo (`arXiv:2505.00940v1`):
+and Guo (`arXiv:2505.00940v3`):
 
 1. **The Fantope $\mathcal{F}^k$**: `fantope`, `rankKProjectors_subset_fantope`,
    `convex_fantope`, `isClosed_fantope`, `isCompact_fantope`, `fantope_nonempty_iff`,

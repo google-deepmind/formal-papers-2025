@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -74,13 +74,12 @@ modules.
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2506.18395v3`):
-- Section 1 (`Introduction`): Theorem 1.2 (`\label{y<x^2}`, `\label{y>x^2}`), Theorem 1.3,
+- Section 1 (`Introduction`): Theorem 1.2 (Eqs. (1.6)–(1.7)), Theorem 1.3,
   Subsection 1.2 `y = 2x²` asymptotics, the `y = x²` secondary main term remark, and the `W_U`
   cutoff family.
-- Sections 3.1–3.4 (`Proof of Theorem 1.2`): `s₃` contour shift, eq. `\eqref{C1}`,
-  Subsection 3.3 (`\label{discussion}`) eq. `(3.4)` `\eqref{eq:C_3}`, Remark `\ref{K}`, and
-  eq. `(3.5)` `\eqref{C3}`, and Subsection 3.4 eqs. `\eqref{C2}`, `\eqref{C4}`, `\eqref{R}`. Both
-  compiled `arXiv:2506.18395v3` (`*_v3` exports) and sharper `arXiv:2506.18395v2` `C₄` bounds are
+- Sections 3.1–3.4 (`Proof of Theorem 1.2`): `s₃` contour shift, Eq. (3.3),
+  Subsection 3.3 Eq. (3.4), Remark 3.1, and Eq. (3.5), and Subsection 3.4 Eqs. (3.6)–(3.8). Both
+  the compiled `arXiv:2506.18395v3` (`*_v3` exports) and sharper shifted-contour `C₄` bounds are
   exported.
 
 ## Formalization notes
@@ -88,7 +87,7 @@ Corresponds to `main.tex` (`arXiv:2506.18395v3`):
 See `README.md` (`## Formalization Notes`) and the upstream modules
 (`WeightAndMellin.lean`, `ZetaEstimates.lean`, `TermEstimates.lean`, `TermC3Estimates.lean`,
 `MainTheorem.lean`, `Theorem13.lean`) for compiled-source notes (`W` behavior at `0⁺`,
-eq. `(3.2)`, Case 2 & eq. `(3.5)` `\eqref{C3}`, and Remark `\ref{K}` missing `i`) and their
+Eq. (3.2), Subsection 3.3 Case 2 & Eq. (3.5), and Remark 3.1 missing `i`) and their
 unconditional Lean results.
 -/
 

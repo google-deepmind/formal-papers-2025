@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -25,7 +25,7 @@ identifying coordinate projections of orbit sets with forward iterates, Proposit
 characterizing lower and upper semicontinuity via Vietoris subbasic preimages, topological limits
 ($\liminf$ / $\limsup$), and closedness of the graph, Remarks 3.4--3.6 on Vietoris continuity,
 closed images, and upper semicontinuity/continuum preservation of Jones' set function
-$\mathcal{T}$ (together with the Case-1 counterexample on a disconnected compactum), and Theorems
+$\mathcal{T}$ (together with the counterexample on a disconnected compactum), and Theorems
 3.7--3.9 and Corollary 3.10 on preservation of semicontinuity and Vietoris continuity under
 composition and iteration, all proved under standard Lean axioms.
 
@@ -49,17 +49,18 @@ composition and iteration, all proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 2 (`\label{propB}`, `\label{defT}` / `[MS, Theorem 2.1.27]`), and
-  Section 3 (`\label{lem0}`, `\label{prophfg6tg}`, `\label{prop7uh}`, Remarks 3.4--3.6 /
-  `\label{defTT}`, `\label{theo9iuh67}`, `\label{theo8ucpa3}`, `\label{eqlscr}`,
-  `\label{theo9yr34rs}`, and Corollary 3.10).
+- `arXiv:2507.12272v1`, Section 2 (Proposition 2.1, Eq. (2.1) / `[MS, Theorem 2.1.27]`), and
+  Section 3 (Lemma 3.1, Propositions 3.2--3.3, Remarks 3.4--3.6, Theorems 3.7--3.9, Eq. (3.3),
+  and Corollary 3.10).
 
 ## Formalization notes
 
 See `README.md#formalization-notes` for the Section 2 (`main.tex:168--176`) connectedness
-omission in the statement of `[MS, Theorem 2.1.27]`, refuted by
+omission in the recall of `[MS, Theorem 2.1.27]` (refuted by
 `exists_compactum_not_isContinuum_jonesT_singleton` and repaired by
-`isContinuum_jonesT_of_isContinuum`.
+`isContinuum_jonesT_of_isContinuum`), the nonemptiness hypothesis in Lemma 3.1
+(`image_eval_orbitSet_eq_setMapIterSet`), and the `Set X` ($\mathcal{P}(X)$) codomain repair in
+Theorems 3.8--3.9 (`lowerHemicontinuous_setMapComp`, `lowerHemicontinuous_setMapIter`).
 -/
 
 public section
@@ -105,7 +106,7 @@ private lemma nonempty_diff_finset_of_perfectSpace [TopologicalSpace X] [T1Space
       exact ⟨z, hzV', hzy⟩
     · exact ⟨y, hy, hya⟩
 
-/-- Proposition 2.1 (`\label{propB}`): On a compact metric space `X` with no isolated points
+/-- Proposition 2.1: On a compact metric space `X` with no isolated points
 (`PerfectSpace X`), a continuous map `f : X → X` is transitive if and only if there exists a point
 `p : X` with a dense orbit. -/
 theorem isSingleTransitive_iff_exists_hasSingleDenseOrbit [MetricSpace X] [CompactSpace X]
@@ -241,7 +242,7 @@ private lemma exists_prefix_of_mem_setMapIterSet {F : X → Set X} {z : X} {k : 
         simp only [w', Fin.succ_castSucc, Fin.snoc_castSucc]
         exact hw j
 
-/-- Lemma 3.1 (`\label{lem0}`, general set-valued version): For any `F : X → Set X` with nonempty
+/-- Lemma 3.1 (general set-valued version): For any `F : X → Set X` with nonempty
 values, the `k`-th coordinate projection of `orbitSet F z` equals `setMapIterSet F k z`. -/
 theorem image_eval_orbitSet_eq_setMapIterSet {F : X → Set X} (hne : ∀ y : X, (F y).Nonempty)
     (z : X) (k : ℕ) :
@@ -262,7 +263,7 @@ theorem image_eval_orbitSet_eq_setMapIterSet {F : X → Set X} (hne : ∀ y : X,
     obtain ⟨x, hx, hx_eq⟩ := exists_orbit_extending_prefix hne w hw0 hw
     exact ⟨x, hx, (hx_eq ⟨k, Nat.lt_succ_self k⟩).trans hwk⟩
 
-/-- Lemma 3.1 (`\label{lem0}`, `NonemptyCompacts` version): The `k`-th coordinate projection of
+/-- Lemma 3.1 (`NonemptyCompacts` version): The `k`-th coordinate projection of
 `orbitSet (fun y ↦ (F y : Set X)) z` equals `setMapIter F k z`. -/
 theorem image_eval_orbitSet_eq_setMapIter [TopologicalSpace X]
     (F : X → TopologicalSpace.NonemptyCompacts X) (z : X) (k : ℕ) :
@@ -381,7 +382,7 @@ private lemma lowerHemicontinuous_of_subset_seqSetLiminf [PseudoMetricSpace X]
   rw [Real.dist_eq, sub_zero, abs_of_nonneg dist_nonneg]
   exact lt_trans (hy_dist n k hn) hk
 
-/-- Proposition 3.2 (`\label{prophfg6tg}`): For a compact-valued map `F : X → NonemptyCompacts X`
+/-- Proposition 3.2: For a compact-valued map `F : X → NonemptyCompacts X`
 on a metric space, lower hemicontinuity, openness of Vietoris lower subbasic preimages, and the
 $\liminf$ sequential condition are equivalent. -/
 theorem tfae_lowerHemicontinuous [PseudoMetricSpace X]
@@ -396,14 +397,14 @@ theorem tfae_lowerHemicontinuous [PseudoMetricSpace X]
   tfae_have 3 → 1 := lowerHemicontinuous_of_subset_seqSetLiminf
   tfae_finish
 
-/-- Proposition 3.2 (`\label{prophfg6tg}`, (1) ↔ (2)). -/
+/-- Proposition 3.2 ((1) ↔ (2)). -/
 theorem lowerHemicontinuous_iff_forall_isOpen_preimage_vietorisLower [PseudoMetricSpace X]
     (F : X → TopologicalSpace.NonemptyCompacts X) :
     LowerHemicontinuous (fun x ↦ (F x : Set X)) ↔
       ∀ V : Set X, IsOpen V → IsOpen (F ⁻¹' TopologicalSpace.NonemptyCompacts.vietorisLower V) :=
   (tfae_lowerHemicontinuous F).out 1 2
 
-/-- Proposition 3.2 (`\label{prophfg6tg}`, (1) ↔ (3)). -/
+/-- Proposition 3.2 ((1) ↔ (3)). -/
 theorem lowerHemicontinuous_iff_forall_tendsto_subset_seqSetLiminf [PseudoMetricSpace X]
     (F : X → TopologicalSpace.NonemptyCompacts X) :
     LowerHemicontinuous (fun x ↦ (F x : Set X)) ↔
@@ -461,7 +462,7 @@ private lemma upperHemicontinuous_of_isClosed_setGraph [PseudoMetricSpace X] [Co
   exact mem_setGraph_iff.mp
     (hcl.mem_of_tendsto hxy (Filter.Eventually.of_forall fun n ↦ mem_setGraph_iff.mpr (hy n)))
 
-/-- Proposition 3.3 (`\label{prop7uh}`): For a compact-valued map `F : X → NonemptyCompacts X`
+/-- Proposition 3.3: For a compact-valued map `F : X → NonemptyCompacts X`
 on a compact metric space, upper hemicontinuity, openness of Vietoris upper subbasic preimages,
 the $\limsup$ sequential inclusion, and closedness of the graph are equivalent. -/
 theorem tfae_upperHemicontinuous [MetricSpace X] [CompactSpace X]
@@ -478,14 +479,14 @@ theorem tfae_upperHemicontinuous [MetricSpace X] [CompactSpace X]
   tfae_have 4 → 1 := upperHemicontinuous_of_isClosed_setGraph
   tfae_finish
 
-/-- Proposition 3.3 (`\label{prop7uh}`, (1) ↔ (2)). -/
+/-- Proposition 3.3 ((1) ↔ (2)). -/
 theorem upperHemicontinuous_iff_forall_isOpen_preimage_vietorisUpper [MetricSpace X]
     [CompactSpace X] (F : X → TopologicalSpace.NonemptyCompacts X) :
     UpperHemicontinuous (fun x ↦ (F x : Set X)) ↔
       ∀ V : Set X, IsOpen V → IsOpen (F ⁻¹' TopologicalSpace.NonemptyCompacts.vietorisUpper V) :=
   (tfae_upperHemicontinuous F).out 1 2
 
-/-- Proposition 3.3 (`\label{prop7uh}`, (1) ↔ (3)). -/
+/-- Proposition 3.3 ((1) ↔ (3)). -/
 theorem upperHemicontinuous_iff_forall_tendsto_seqSetLimsup_subset [MetricSpace X] [CompactSpace X]
     (F : X → TopologicalSpace.NonemptyCompacts X) :
     UpperHemicontinuous (fun x ↦ (F x : Set X)) ↔
@@ -493,7 +494,7 @@ theorem upperHemicontinuous_iff_forall_tendsto_seqSetLimsup_subset [MetricSpace 
         TopologicalSpace.seqSetLimsup (fun n ↦ (F (x n) : Set X)) ⊆ (F x₀ : Set X) :=
   (tfae_upperHemicontinuous F).out 1 3
 
-/-- Proposition 3.3 (`\label{prop7uh}`, (1) ↔ (4)). -/
+/-- Proposition 3.3 ((1) ↔ (4)). -/
 theorem upperHemicontinuous_iff_isClosed_setGraph [MetricSpace X] [CompactSpace X]
     (F : X → TopologicalSpace.NonemptyCompacts X) :
     UpperHemicontinuous (fun x ↦ (F x : Set X)) ↔
@@ -809,11 +810,11 @@ theorem isContinuum_jonesT_singleton [TopologicalSpace X] [CompactSpace X] [Conn
   isContinuum_jonesT_of_isContinuum
     ⟨singleton_nonempty x, isCompact_singleton, isConnected_singleton⟩
 
-/-- Case-1 source erratum counterexample (`main.tex:168--176`): Section 2 states without
-connectedness of `X` that if `X` is a compactum and `W` is a subcontinuum of `X`, then
-`jonesT W` (and in particular `jonesT {x}`) is a subcontinuum of `X`. On the Cantor compactum
-`ℕ → Bool`, `{x}` is a subcontinuum, yet every subcontinuum is a singleton with empty interior,
-so `jonesT {x} = Set.univ`, which is disconnected. -/
+/-- Counterexample to the connectedness-free recall of `[MS, Theorem 2.1.27]` (`main.tex:168--176`):
+Section 2 states without connectedness of `X` that if `X` is a compactum and `W` is a subcontinuum
+of `X`, then `jonesT W` (and in particular `jonesT {x}`) is a subcontinuum of `X`. On the Cantor
+compactum `ℕ → Bool`, `{x}` is a subcontinuum, yet every subcontinuum is a singleton with empty
+interior, so `jonesT {x} = Set.univ`, which is disconnected. -/
 theorem exists_compactum_not_isContinuum_jonesT_singleton :
     ∃ (X : Type) (_ : MetricSpace X), CompactSpace X ∧ Nontrivial X ∧
       ∃ x : X, TopologicalSpace.IsContinuum ({x} : Set X) ∧
@@ -859,7 +860,7 @@ theorem exists_compactum_not_isContinuum_jonesT_singleton :
     cases h0
   exact hne (hsub_univ (mem_univ _) (mem_univ _))
 
-/-- Remark 3.6 (`\label{defTT}`): On a compact topological space `X`, Jones' set function
+/-- Remark 3.6: On a compact topological space `X`, Jones' set function
 $T(x) = \mathcal{T}(\{x\})$ takes values in `NonemptyCompacts X`. -/
 @[expose] def jonesNonemptyCompact [TopologicalSpace X] [CompactSpace X] (x : X) :
     TopologicalSpace.NonemptyCompacts X where
@@ -874,7 +875,7 @@ lemma jonesNonemptyCompact_def [TopologicalSpace X] [CompactSpace X] :
 lemma coe_jonesNonemptyCompact [TopologicalSpace X] [CompactSpace X] (x : X) :
     (jonesNonemptyCompact x : Set X) = jonesT {x} := by rfl
 
-/-- Remark 3.6 (`\label{defTT}`): On a compact Hausdorff space `X` (in particular, any compactum),
+/-- Remark 3.6: On a compact Hausdorff space `X` (in particular, any compactum),
 the set-valued map $T(x) = \mathcal{T}(\{x\})$ is upper hemicontinuous. -/
 theorem upperHemicontinuous_jonesT_singleton [TopologicalSpace X] [CompactSpace X] [T2Space X] :
     UpperHemicontinuous (fun x : X ↦ jonesT {x}) := by
@@ -917,7 +918,7 @@ section CompositionAndIteration
 variable {X : Type*}
 
 /-- Composition of upper hemicontinuous set-valued maps is upper hemicontinuous (used in
-Theorem 3.7, `\label{theo9iuh67}`). -/
+Theorem 3.7). -/
 theorem upperHemicontinuous_setMapComp [TopologicalSpace X] {G F : X → Set X}
     (hG : UpperHemicontinuous G) (hF : UpperHemicontinuous F) :
     UpperHemicontinuous (setMapComp G F) := by
@@ -931,7 +932,7 @@ theorem upperHemicontinuous_setMapComp [TopologicalSpace X] {G F : X → Set X}
   rw [hpre]
   exact hF (G ⁻¹' Iic V) hW_open
 
-/-- Theorem 3.7 (`\label{theo9iuh67}`): If `F : X → NonemptyCompacts X` is upper hemicontinuous,
+/-- Theorem 3.7: If `F : X → NonemptyCompacts X` is upper hemicontinuous,
 then every iterate `setMapIter F n` is upper hemicontinuous for all `n : ℕ`. -/
 theorem upperHemicontinuous_setMapIter [TopologicalSpace X]
     (F : X → TopologicalSpace.NonemptyCompacts X)
@@ -949,7 +950,7 @@ theorem upperHemicontinuous_setMapIter [TopologicalSpace X]
     rw [h_eq]
     exact upperHemicontinuous_setMapComp hF ih
 
-/-- Equation (`\label{eqlscr}`) from Theorem 3.8: For set-valued maps `F, G : X → Set X` and
+/-- Equation (3.3) from Theorem 3.8: For set-valued maps `F, G : X → Set X` and
 `V : Set X`, `{x | ((G ∘ F)(x) ∩ V).Nonempty} = {x | (F(x) ∩ {y | (G(y) ∩ V).Nonempty}).Nonempty}`.
 -/
 theorem preimage_setMapComp_vietorisLower (G F : X → Set X) (V : Set X) :
@@ -963,7 +964,7 @@ theorem preimage_setMapComp_vietorisLower (G F : X → Set X) (V : Set X) :
   · rintro ⟨y, hyF, z, hzG, hzV⟩
     exact ⟨z, ⟨y, hyF, hzG⟩, hzV⟩
 
-/-- Theorem 3.8 (`\label{theo8ucpa3}`): The composition `setMapComp G F` of two lower
+/-- Theorem 3.8: The composition `setMapComp G F` of two lower
 hemicontinuous set-valued maps `F, G : X → Set X` is lower hemicontinuous. -/
 theorem lowerHemicontinuous_setMapComp [TopologicalSpace X] {G F : X → Set X}
     (hG : LowerHemicontinuous G) (hF : LowerHemicontinuous F) :
@@ -973,7 +974,7 @@ theorem lowerHemicontinuous_setMapComp [TopologicalSpace X] {G F : X → Set X}
   rw [preimage_setMapComp_vietorisLower]
   exact hF _ (hG V hV)
 
-/-- Theorem 3.9 (`\label{theo9yr34rs}`): If `F : X → NonemptyCompacts X` is lower hemicontinuous,
+/-- Theorem 3.9: If `F : X → NonemptyCompacts X` is lower hemicontinuous,
 then every iterate `setMapIter F n` is lower hemicontinuous for all `n : ℕ`. -/
 theorem lowerHemicontinuous_setMapIter [TopologicalSpace X]
     (F : X → TopologicalSpace.NonemptyCompacts X)

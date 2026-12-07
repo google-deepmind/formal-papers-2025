@@ -1,14 +1,16 @@
-# Tensor Product Neural Networks for Functional ANOVA Model (`arXiv:2502.15215v1`)
+# Tensor Product Neural Networks for Functional ANOVA Model (`arXiv:2502.15215v5`)
 
-Lean 4 formalization of all mathematical definitions, propositions, lemmas, theorems, and corollaries in *"Tensor Product Neural Networks for Functional ANOVA Model"* (`arXiv:2502.15215v1`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom or external axioms.
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of all mathematical definitions, propositions, lemmas, theorems, and corollaries in *"Tensor Product Neural Networks for Functional ANOVA Model"* (`arXiv:2502.15215v5`) under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no custom or external axioms.
 
 ## Formalization Notes
 
-All citations refer to the compiled source `main.tex` of `arXiv:2502.15215v1` (*Tensor Product Neural Networks for Functional ANOVA Model*, Seokhun Park, Insung Kong, Yongchan Choi, Chanmoo Park, Yongdai Kim).
+All citations refer to the compiled source `main.tex` of `arXiv:2502.15215v5` (*Tensor Product Neural Networks for Functional ANOVA Model*, Seokhun Park, Insung Kong, Yongchan Choi, Chanmoo Park, Yongdai Kim).
 
 ### 1. Odd-order signs in Appendix F post-processing equations (Equations (6) and (7))
 
-- **Source location**: Appendix F (*Post-processing for sum-to-zero condition*), Equations (6)–(7) (Eq. (6) at `main.tex:2670-2672`, Eq. (7) at `main.tex:2677-2679`), `arXiv:2502.15215v1`.
+- **Source location**: Appendix F (*Post-processing for sum-to-zero condition*), Equations (6)–(7) (Eq. (6) at `main.tex:2670-2672`, Eq. (7) at `main.tex:2677-2679`), `arXiv:2502.15215v5`.
 - **Printed formulas**: For a component $\hat{f}_S$ with $|S| = d$ and proper subset $S' \subsetneq S$:
   - Eq. (6):
     $$\tilde{f}_S = \hat{f}_S + \sum_{k=1}^{d} \sum_{V \subseteq S,\, |V| = k} (-1)^{d - k} \int_{\mathcal{X}_V} \hat{f}_S \, d\prod_{j \in V} \mu_j.$$
@@ -25,14 +27,14 @@ All citations refer to the compiled source `main.tex` of `arXiv:2502.15215v1` (*
 - **Title**: *Tensor Product Neural Networks for Functional ANOVA Model*
 - **Author(s)**: Seokhun Park, Insung Kong, Yongchan Choi, Chanmoo Park, Yongdai Kim
 - **Copyright**: Copyright © 2025 Seokhun Park, Insung Kong, Yongchan Choi, Chanmoo Park, Yongdai Kim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.15215 (`arXiv:2502.15215v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2502.15215 (`arXiv:2502.15215v5`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- All theoretical results from Sections 2–3, Section 4.7, Appendix A, and the post-processing equations of Appendix F of `arXiv:2502.15215v1` are proved under standard Lean axioms inside `namespace Papers.arxiv_2502_15215`.
+- All theoretical results from Sections 2–3, Section 4.7, Appendix A, and the post-processing equations of Appendix F of `arXiv:2502.15215v5` are proved under standard Lean axioms inside `namespace Papers.arxiv_2502_15215`.
 - **Domain assumptions in universal approximation**: In `Theorem 3.3` (`theorem_approx`) and `Corollary 3.4` (`corollary_approx`), feature domains are closed bounded intervals $\mathcal{X}_j = [a_j, b_j]$ ($a_j < b_j$) whose marginal probability measures $\mu_j$ admit measurable densities $\rho_j$ bounded above and below by $0 < p_{L,j} \le \rho_j(x) \le p_{U,j}$ on $[a_j, b_j]$, matching Section 2.1, Section 3.3, and Appendix A of the preprint. Theorem 3.3 is stated for nonempty component subsets $S$ (`1 ≤ S.card`), while the constant intercept $S = \emptyset$ is incorporated directly in Corollary 3.4 (`corollary_approx`).
 - **Appendix F sign discrepancy**: Equations (6)–(7) of Appendix F match the exact inclusion–exclusion purification and absorption operators for even component orders (such as $d = 2$ used in Appendix F's experiments), but have opposite signs on odd-cardinality subsets ($d = 1, 3, \dots$). Both the exact repaired operators (`purifyStep`, `absorbTerm`) and Lean counterexamples on `[0, 1]^p` (`d = 1`, `d = 3`) are formalized in `PostProcessing.lean` and documented in `## Formalization Notes`.
 - Experimental and benchmark sections (Sections 4–5 outside Section 4.7, Appendices B–E, Appendix G, and empirical tables/plots in Appendix F) report numerical experiments rather than mathematical theorems and are not formalized.

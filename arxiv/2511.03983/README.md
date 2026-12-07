@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2511.03983v1` (*TwIST*)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory formalizes the mathematical results of `arXiv:2511.03983v1` (*TwIST: Rigging the
 Lottery in Transformers with Independent Subnetwork Training*) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), proving all sound architectural, combinatorial, resource, and
@@ -16,36 +18,6 @@ un-squared identity in Section 3.4 (`submission.tex:345`) that depends on them.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Under all standing and local hypotheses of `submission.tex`
-(`arXiv:2511.03983v1`), three key claims in Appendix A are formally disproved under standard Lean
-axioms on canonical product Gaussian spaces. See `## Formalization Notes` below for mathematical
-details, exact quantitative gaps, and joint non-vacuity witnesses.
-
-- **`thm:ffn_scale_factor` (`submission.tex:830-842`, `arXiv:2511.03983v1`)**: refuted by
-  `Papers.arxiv_2511_03983.not_thm_ffn_scale_factor` and
-  `Papers.arxiv_2511_03983.not_thm_ffn_scale_factor_general` (with quantitative gap
-  `Papers.arxiv_2511_03983.ffn_scale_factor_exact_gap_every_dim` at `d_inner = 2`,
-  `d'_inner = 1` for every `d_model ≥ 1`).
-- **`lma:attn_variance` (`submission.tex:913-920`, `arXiv:2511.03983v1`)**: refuted by
-  `Papers.arxiv_2511_03983.not_lma_attn_variance` and
-  `Papers.arxiv_2511_03983.not_lma_attn_variance_forall_heads` (with quantitative excess
-  `Papers.arxiv_2511_03983.attn_variance_exact_gap_N2` at `N = 2` for every `H ≥ 1`,
-  `d_head ≥ 1`, `d_model ≥ 1`).
-- **`thm:attn_scale_factor` (`submission.tex:931-937`, `arXiv:2511.03983v1`)**: refuted by
-  `Papers.arxiv_2511_03983.not_thm_attn_scale_factor` and
-  `Papers.arxiv_2511_03983.not_thm_attn_scale_factor_castLE` (with quantitative gap
-  `Papers.arxiv_2511_03983.attn_scale_factor_exact_gap_every_dim` at `N = 2`, `H = 2`,
-  `H' = 1`, `d_head = 1` for every `d_model ≥ 1`).
-
-Downstream results not formalized (depend on refuted `thm:ffn_scale_factor`, `lma:attn_variance`,
-`thm:attn_scale_factor`): the un-squared expected-norm identity
-`E[‖y'‖] = √(N_sub / N_full) E[‖y‖]` in Section 3.4 ("Correcting Activation Shift",
-`submission.tex:345`). The valid squared-norm counterparts under activation scaling are proved in
-`Papers.arxiv_2511_03983.ffnSubnet_scaleVecOutput_expected_norm_sq` and
-`Papers.arxiv_2511_03983.mhaSubnet_scaleSubnetOutput_expected_norm_sq`.
 
 ## Formalization Notes
 
@@ -134,6 +106,12 @@ Downstream results not formalized (depend on refuted `thm:ffn_scale_factor`, `lm
      spaces via `Papers.arxiv_2511_03983.exists_ffn_he_init_nonvacuous`,
      `Papers.arxiv_2511_03983.exists_mha_he_init_nonvacuous`, and the concrete layer witness
      `Papers.arxiv_2511_03983.exists_preLNTransformerLayer_nonvacuous`.
+   - Downstream results not formalized (depending on `thm:ffn_scale_factor`, `lma:attn_variance`,
+     and `thm:attn_scale_factor`): the un-squared expected-norm identity
+     `E[‖y'‖] = √(N_sub / N_full) E[‖y‖]` in Section 3.4 ("Correcting Activation Shift",
+     `submission.tex:345`). The valid squared-norm counterparts under activation scaling are proved in
+     `Papers.arxiv_2511_03983.ffnSubnet_scaleVecOutput_expected_norm_sq` and
+     `Papers.arxiv_2511_03983.mhaSubnet_scaleSubnetOutput_expected_norm_sq`.
    - Figure 1 (`_images/TwIST_Systems_Diagram.png`) and Figure 3 (`_images/TwISTVariants.pdf`) were
      inspected alongside Sections 3–4; empirical evaluation sections (`sec:experiments`,
      `sec:additional_experiments`, Figures 2 and 4–10) contain experimental benchmarks and plots

@@ -54,14 +54,14 @@ This module formalizes the three analytical ingredients in Appendix B of Rodrigo
 
 ## Source correspondence
 `main.tex` (`arXiv:2511.02100v1`, Appendix B):
-- Theorem 4 `\label{thm:matrix-chernoff}` (lines 433–465):
+- Theorem 4 (`main.tex:433-465`):
   `isHermitian_integral_sum_of_nonneg`, `matrixChernoff_maxEigenvalue_rpow`,
   `matrixChernoff_minEigenvalue_rpow`, `matrixChernoff_maxEigenvalue_rpow_exact`,
   `matrixChernoff_minEigenvalue_rpow_exact`, `matrixChernoff_maxEigenvalue_exp_div_three`,
   `matrixChernoff_minEigenvalue_exp_div_two`
-- Lemma 5 `\label{lem:scalar-factors}` (lines 469–476):
+- Lemma 5 (`main.tex:469-476`):
   `scalarFactor_upper_le_exp`, `scalarFactor_lower_le_exp`
-- Lemma 6 `\label{lem:ridge-contraction}` (lines 487–500):
+- Lemma 6 (`main.tex:487-500`):
   `ridgeSolution`, `isMinOn_ridgeSolution`, `ridgeSolution_eq_of_isMinOn`,
   `ridgeSolution_realizable_eq_inv_gram`, `ridgeSolution_realizable_eq`,
   `ellipsoidNorm_ridgeSolution_le`
@@ -183,27 +183,35 @@ private lemma integral_finset_sum_local {ι : Type*} (s : Finset ι) {f : ι →
     simp_rw [Finset.sum_insert ha]
     rw [integral_add ha_int hsum_int, ih hs'_int]
 
-omit [Nonempty d] [IsProbabilityMeasure μ] in
-/-- The expectation `∫ ω, ∑ t : Fin m, Y t ω ∂μ` of any finite sum of Loewner-nonnegative random
-matrices is symmetric (`IsHermitian`). -/
-theorem isHermitian_integral_sum_of_nonneg {m : ℕ} {Y : Fin m → Ω → Matrix d d ℝ}
-    (hY_nonneg : ∀ t : Fin m, ∀ ω, 0 ≤ Y t ω) :
-    (∫ ω, ∑ t : Fin m, Y t ω ∂μ).IsHermitian := by
-  by_cases hint : Integrable (fun ω ↦ ∑ t : Fin m, Y t ω) μ
-  · let T : Matrix d d ℝ →L[ℝ] Matrix d d ℝ :=
-      { toFun := conjTranspose
-        map_add' := conjTranspose_add
-        map_smul' := fun c M ↦ by simp
-        cont := continuous_matrix fun i j ↦ continuous_id.matrix_elem j i }
-    change T (∫ ω, ∑ t : Fin m, Y t ω ∂μ) = ∫ ω, ∑ t : Fin m, Y t ω ∂μ
-    exact (T.integral_comp_comm hint).symm.trans
-      (integral_congr_ae (Filter.Eventually.of_forall fun ω ↦
-        (Matrix.isHermitian_sum_of_nonneg (s := Finset.univ)
-          (fun t _ ω' ↦ hY_nonneg t ω') ω).eq))
-  · rw [integral_undef hint]
-    exact isHermitian_zero
+omit [Nonempty d] in
+/-- Finite sums of bounded measurable Loewner-nonnegative random matrices are integrable. -/
+theorem integrable_sum_of_nonneg_le {m : ℕ} {Y : Fin m → Ω → Matrix d d ℝ}
+    (hY_meas : ∀ t, AEMeasurable (Y t) μ) {R : ℝ} (hR : 0 < R)
+    (hY_nonneg : ∀ t : Fin m, ∀ ω, 0 ≤ Y t ω)
+    (hY_le : ∀ t : Fin m, ∀ᵐ ω ∂μ, Y t ω ≤ R • (1 : Matrix d d ℝ)) :
+    Integrable (fun ω ↦ ∑ t : Fin m, Y t ω) μ :=
+  integrable_finset_sum_local Finset.univ fun t _ ↦
+    integrable_of_posSemidef_le_local (hY_meas t) hR (hY_nonneg t) (hY_le t)
 
-/-- **Theorem 4 (`\label{thm:matrix-chernoff}`, Upper Tail, Power Form)**: for independent real
+omit [Nonempty d] [IsProbabilityMeasure μ] in
+/-- The expectation `∫ ω, ∑ t : Fin m, Y t ω ∂μ` of an integrable finite sum of
+Loewner-nonnegative random matrices is symmetric (`IsHermitian`). -/
+theorem isHermitian_integral_sum_of_nonneg {m : ℕ} {Y : Fin m → Ω → Matrix d d ℝ}
+    (hY_nonneg : ∀ t : Fin m, ∀ ω, 0 ≤ Y t ω)
+    (hint : Integrable (fun ω ↦ ∑ t : Fin m, Y t ω) μ) :
+    (∫ ω, ∑ t : Fin m, Y t ω ∂μ).IsHermitian := by
+  let T : Matrix d d ℝ →L[ℝ] Matrix d d ℝ :=
+    { toFun := conjTranspose
+      map_add' := conjTranspose_add
+      map_smul' := fun c M ↦ by simp
+      cont := continuous_matrix fun i j ↦ continuous_id.matrix_elem j i }
+  change T (∫ ω, ∑ t : Fin m, Y t ω ∂μ) = ∫ ω, ∑ t : Fin m, Y t ω ∂μ
+  exact (T.integral_comp_comm hint).symm.trans
+    (integral_congr_ae (Filter.Eventually.of_forall fun ω ↦
+      (Matrix.isHermitian_sum_of_nonneg (s := Finset.univ)
+        (fun t _ ω' ↦ hY_nonneg t ω') ω).eq))
+
+/-- **Theorem 4 (`main.tex:433-465`, Upper Tail, Power Form)**: for independent real
 symmetric PSD random matrices `Y_1, ..., Y_m` satisfying `0 ≤ Y_t ≤ R • 1` almost surely and
 `∑ t, ∫ ω, Y_t ω ∂μ ≤ mu_max • 1`, for every `eps ≥ 0`,
 `ℙ[λ_max(∑_t Y_t) ≥ (1 + eps) mu_max] ≤ d * (exp(eps) / (1 + eps)^(1 + eps))^(mu_max / R)`. -/
@@ -219,7 +227,7 @@ theorem matrixChernoff_maxEigenvalue_rpow {m : ℕ} {Y : Fin m → Ω → Matrix
   Matrix.probReal_maxEigenvalue_sum_ge_le_rpow hY_ind hY_meas hR
     (fun t _ ω ↦ hY_nonneg t ω) (fun t _ ↦ hY_le t) hmean heps
 
-/-- **Theorem 4 (`\label{thm:matrix-chernoff}`, Lower Tail, Power Form)**: for independent real
+/-- **Theorem 4 (`main.tex:433-465`, Lower Tail, Power Form)**: for independent real
 symmetric PSD random matrices `Y_1, ..., Y_m` satisfying `0 ≤ Y_t ≤ R • 1` almost surely and
 `mu_min • 1 ≤ ∑ t, ∫ ω, Y_t ω ∂μ`, for every `eps ∈ [0, 1]`,
 `ℙ[λ_min(∑_t Y_t) ≤ (1 - eps) mu_min] ≤ d * (exp(-eps) / (1 - eps)^(1 - eps))^(mu_min / R)`. -/
@@ -291,7 +299,7 @@ theorem matrixChernoff_minEigenvalue_rpow {m : ℕ} {Y : Fin m → Ω → Matrix
         rw [Real.rpow_def_of_pos h1d, mul_comm]
       simpa only [g, hrpow_eq] using hbd
 
-/-- **Theorem 4 (`\label{thm:matrix-chernoff}`, Upper Tail, Exact Expectation)**: for independent
+/-- **Theorem 4 (`main.tex:433-465`, Upper Tail, Exact Expectation)**: for independent
 real symmetric PSD random matrices `Y_1, ..., Y_m` satisfying `0 ≤ Y_t ≤ R • 1` almost surely,
 setting `M = E[∑_t Y_t]` and `mu_max = λ_max(M)`, for every `eps ≥ 0`,
 `ℙ[λ_max(∑_t Y_t) ≥ (1 + eps) mu_max] ≤ d * (exp(eps) / (1 + eps)^(1 + eps))^(mu_max / R)`. -/
@@ -299,23 +307,25 @@ theorem matrixChernoff_maxEigenvalue_rpow_exact {m : ℕ} {Y : Fin m → Ω → 
     (hY_ind : iIndepFun Y μ) (hY_meas : ∀ t, AEMeasurable (Y t) μ) {R eps : ℝ}
     (hR : 0 < R) (hY_nonneg : ∀ t : Fin m, ∀ ω, 0 ≤ Y t ω)
     (hY_le : ∀ t : Fin m, ∀ᵐ ω ∂μ, Y t ω ≤ R • (1 : Matrix d d ℝ)) (heps : 0 ≤ eps) :
-    let mu_max := (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg).maxEigenvalue
+    let mu_max := (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg
+      (integrable_sum_of_nonneg_le hY_meas hR hY_nonneg hY_le)).maxEigenvalue
     μ.real {ω | (1 + eps) * mu_max ≤
         (Matrix.isHermitian_sum_of_nonneg (s := Finset.univ)
           (fun t _ ω' ↦ hY_nonneg t ω') ω).maxEigenvalue} ≤
       (Fintype.card d : ℝ) * (Real.exp eps / (1 + eps) ^ (1 + eps)) ^ (mu_max / R) := by
   dsimp only
+  have hint := integrable_sum_of_nonneg_le hY_meas hR hY_nonneg hY_le
   have hsum_eq : ∫ ω, ∑ t : Fin m, Y t ω ∂μ = ∑ t : Fin m, ∫ ω, Y t ω ∂μ :=
     integral_finset_sum_local Finset.univ fun t _ ↦
       integrable_of_posSemidef_le_local (hY_meas t) hR (hY_nonneg t) (hY_le t)
   have hmean : ∑ t : Fin m, ∫ ω, Y t ω ∂μ ≤
-      (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg).maxEigenvalue •
+      (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg hint).maxEigenvalue •
         (1 : Matrix d d ℝ) :=
     hsum_eq ▸
-      le_maxEigenvalue_smul_one_local (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg)
+      le_maxEigenvalue_smul_one_local (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg hint)
   exact matrixChernoff_maxEigenvalue_rpow hY_ind hY_meas hR hY_nonneg hY_le hmean heps
 
-/-- **Theorem 4 (`\label{thm:matrix-chernoff}`, Lower Tail, Exact Expectation)**: for independent
+/-- **Theorem 4 (`main.tex:433-465`, Lower Tail, Exact Expectation)**: for independent
 real symmetric PSD random matrices `Y_1, ..., Y_m` satisfying `0 ≤ Y_t ≤ R • 1` almost surely,
 setting `M = E[∑_t Y_t]` and `mu_min = λ_min(M)`, for every `eps ∈ [0, 1]`,
 `ℙ[λ_min(∑_t Y_t) ≤ (1 - eps) mu_min] ≤ d * (exp(-eps) / (1 - eps)^(1 - eps))^(mu_min / R)`. -/
@@ -324,18 +334,20 @@ theorem matrixChernoff_minEigenvalue_rpow_exact {m : ℕ} {Y : Fin m → Ω → 
     (hR : 0 < R) (hY_nonneg : ∀ t : Fin m, ∀ ω, 0 ≤ Y t ω)
     (hY_le : ∀ t : Fin m, ∀ᵐ ω ∂μ, Y t ω ≤ R • (1 : Matrix d d ℝ))
     (heps0 : 0 ≤ eps) (heps1 : eps ≤ 1) :
-    let mu_min := (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg).minEigenvalue
+    let mu_min := (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg
+      (integrable_sum_of_nonneg_le hY_meas hR hY_nonneg hY_le)).minEigenvalue
     μ.real {ω | (Matrix.isHermitian_sum_of_nonneg (s := Finset.univ)
         (fun t _ ω' ↦ hY_nonneg t ω') ω).minEigenvalue ≤ (1 - eps) * mu_min} ≤
       (Fintype.card d : ℝ) * (Real.exp (-eps) / (1 - eps) ^ (1 - eps)) ^ (mu_min / R) := by
   dsimp only
+  have hint := integrable_sum_of_nonneg_le hY_meas hR hY_nonneg hY_le
   have hsum_eq : ∫ ω, ∑ t : Fin m, Y t ω ∂μ = ∑ t : Fin m, ∫ ω, Y t ω ∂μ :=
     integral_finset_sum_local Finset.univ fun t _ ↦
       integrable_of_posSemidef_le_local (hY_meas t) hR (hY_nonneg t) (hY_le t)
-  have hmean : (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg).minEigenvalue •
+  have hmean : (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg hint).minEigenvalue •
       (1 : Matrix d d ℝ) ≤ ∑ t : Fin m, ∫ ω, Y t ω ∂μ :=
     hsum_eq ▸
-      minEigenvalue_smul_one_le_local (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg)
+      minEigenvalue_smul_one_le_local (isHermitian_integral_sum_of_nonneg (μ := μ) hY_nonneg hint)
   exact matrixChernoff_minEigenvalue_rpow hY_ind hY_meas hR hY_nonneg hY_le hmean heps0 heps1
 
 /-- **Matrix Chernoff Upper Tail (`eps ∈ (0, 1/2)` Quadratic Form)**:
@@ -373,7 +385,7 @@ end MatrixChernoff
 
 section ScalarFactors
 
-/-- **Lemma 5 (`\label{lem:scalar-factors}`, Upper Factor)**: for `eps ∈ (0, 1 / 2)`,
+/-- **Lemma 5 (`main.tex:469-476`, Upper Factor)**: for `eps ∈ (0, 1 / 2)`,
 `exp(eps) / (1 + eps)^(1 + eps) ≤ exp(-eps^2 / 3)`. -/
 theorem scalarFactor_upper_le_exp {eps : ℝ} (heps0 : 0 < eps) (heps1 : eps < 1 / 2) :
     Real.exp eps / (1 + eps) ^ (1 + eps) ≤ Real.exp (-eps ^ 2 / 3) := by
@@ -386,7 +398,7 @@ theorem scalarFactor_upper_le_exp {eps : ℝ} (heps0 : 0 < eps) (heps1 : eps < 1
     div_le_div_of_nonneg_left (sq_nonneg eps) (by positivity) (by linarith)
   linarith [show -eps ^ 2 / 3 = -(eps ^ 2 / 3) by ring]
 
-/-- **Lemma 5 (`\label{lem:scalar-factors}`, Lower Factor)**: for `eps ∈ (0, 1 / 2)`,
+/-- **Lemma 5 (`main.tex:469-476`, Lower Factor)**: for `eps ∈ (0, 1 / 2)`,
 `exp(-eps) / (1 - eps)^(1 - eps) ≤ exp(-eps^2 / 2)`. -/
 theorem scalarFactor_lower_le_exp {eps : ℝ} (heps0 : 0 < eps) (heps1 : eps < 1 / 2) :
     Real.exp (-eps) / (1 - eps) ^ (1 - eps) ≤ Real.exp (-eps ^ 2 / 2) := by
@@ -406,7 +418,7 @@ section RidgeContraction
 variable {n d : Type*} [Fintype n] [Fintype d] [DecidableEq d]
 
 /-- The closed-form full-data ridge regression solution
-`thetaStar = (Xᵀ X + lam • I_d)⁻¹ (Xᵀ y)` (`Theorem \ref{thm:epsilon-close-ridge-full}`). -/
+`thetaStar = (Xᵀ X + lam • I_d)⁻¹ (Xᵀ y)` (Theorem 3, `main.tex:322`). -/
 def ridgeSolution (X : Matrix n d ℝ) (y : n → ℝ) (lam : ℝ) : d → ℝ :=
   (Matrix.ridgeGram X lam)⁻¹ *ᵥ (Xᵀ *ᵥ y)
 
@@ -449,7 +461,7 @@ theorem ridgeSolution_eq_of_isMinOn (X : Matrix n d ℝ) (y : n → ℝ) {lam : 
   have hsub_ne : theta - ridgeSolution X y lam ≠ 0 := sub_ne_zero.mpr hne
   exact (hA.re_dotProduct_pos hsub_ne).ne' (by simpa using hdot0)
 
-/-- **Lemma 6 (`\label{lem:ridge-contraction}`, First Algebraic Equality)**: when
+/-- **Lemma 6 (`main.tex:487-500`, First Algebraic Equality)**: when
 `y = X *ᵥ thetaLin`, `ridgeSolution X y lam = A⁻¹ *ᵥ ((Xᵀ * X) *ᵥ thetaLin)` where
 `A = Xᵀ X + lam • I_d`. -/
 theorem ridgeSolution_realizable_eq_inv_gram (X : Matrix n d ℝ) (lam : ℝ) (thetaLin : d → ℝ) :
@@ -457,7 +469,7 @@ theorem ridgeSolution_realizable_eq_inv_gram (X : Matrix n d ℝ) (lam : ℝ) (t
       (Matrix.ridgeGram X lam)⁻¹ *ᵥ ((Xᵀ * X) *ᵥ thetaLin) := by
   rw [ridgeSolution_def, Matrix.mulVec_mulVec thetaLin Xᵀ X]
 
-/-- **Lemma 6 (`\label{lem:ridge-contraction}`, Algebraic Shrinkage Identity)**: when
+/-- **Lemma 6 (`main.tex:487-500`, Algebraic Shrinkage Identity)**: when
 `y = X *ᵥ thetaLin` and `lam > 0`, `ridgeSolution X y lam = (1 - lam • A⁻¹) *ᵥ thetaLin`. -/
 theorem ridgeSolution_realizable_eq (X : Matrix n d ℝ) {lam : ℝ} (hlam : 0 < lam)
     (thetaLin : d → ℝ) :
@@ -466,7 +478,7 @@ theorem ridgeSolution_realizable_eq (X : Matrix n d ℝ) {lam : ℝ} (hlam : 0 <
   rw [ridgeSolution_def]
   exact Matrix.ridgeMinimizer_realizable_eq X hlam thetaLin
 
-/-- **Lemma 6 (`\label{lem:ridge-contraction}`, Ellipsoid-Norm Contraction)**: when
+/-- **Lemma 6 (`main.tex:487-500`, Ellipsoid-Norm Contraction)**: when
 `y = X *ᵥ thetaLin` and `lam > 0`, `‖ridgeSolution X y lam‖_A ≤ ‖thetaLin‖_A` where
 `A = Xᵀ X + lam • I_d`. -/
 theorem ellipsoidNorm_ridgeSolution_le (X : Matrix n d ℝ) {lam : ℝ} (hlam : 0 < lam)

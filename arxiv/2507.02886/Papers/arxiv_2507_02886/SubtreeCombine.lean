@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thi Kim Nhung Dang, Benedikt Peterseim,
    Milan Lopuhaä-Zwakenberg, Mariëlle Stoelinga, "Fuzzy Fault Trees: the Fast and the Formal",
-   arXiv:2507.02886 (v1), https://arxiv.org/abs/2507.02886v1, DOI:
+   arXiv:2507.02886 (v2), https://arxiv.org/abs/2507.02886v2, DOI:
    https://doi.org/10.1007/978-3-032-05792-1_14. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -21,7 +21,7 @@ import Mathlib.Data.Fintype.Card
 
 This module formalizes the two compositional operations used to construct large synthetic fault
 trees in Section 7.1 of *Fuzzy Fault Trees: the Fast and the Formal*
-(`arXiv:2507.02886v1`) under standard Lean axioms:
+(`arXiv:2507.02886v2`) under standard Lean axioms:
 
 1. **Horizontal combination (`FaultTree.horizontalCombine`)**: introduces a fresh top-event root
    `none` labeled with an intermediate gate `g` (`g ≠ .be`) with arcs to `T₁.root` and `T₂.root`,

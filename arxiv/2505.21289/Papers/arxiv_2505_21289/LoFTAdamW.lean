@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nurbek Tastan, Stefanos Laskaridis, Martin
    Takac, Karthik Nandakumar, Samuel Horvath, "LoFT: Low-Rank Adaptation That Behaves Like Full
-   Fine-Tuning", arXiv:2505.21289 (v1), https://arxiv.org/abs/2505.21289. Original paper
+   Fine-Tuning", arXiv:2505.21289 (v2), https://arxiv.org/abs/2505.21289. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NormNum
 # LoFT-AdamW Moment Calibration and Full-Rank Fine-Tuning Recovery (Sections 2.2–2.4, Algorithm 1)
 
 Formalizes Sections 2.2, 2.3, 2.4, and Algorithm 1 of *"LoFT: Low-Rank Adaptation That Behaves
-Like Full Fine-Tuning"* (`arXiv:2505.21289v1`, `iclr2026_conference.tex:218-309, 736-771`) under
+Like Full Fine-Tuning"* (`arXiv:2505.21289v2`, `iclr2026_conference.tex:218-309, 736-771`) under
 standard Lean axioms:
 
 1. **Calibration matrices and sequential orthogonal projections**: defines `calibMat Vprev Vcurr`

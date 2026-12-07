@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingyi Zhang, James C. Spall,
    "Autocovariance and Optimal Design for Random Walk Metropolis-Hastings Algorithm",
-   arXiv:2511.10967 (v1), https://arxiv.org/abs/2511.10967v1. Original paper copyright (c) 2026
+   arXiv:2511.10967 (v2), https://arxiv.org/abs/2511.10967v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import TauCeti.MeasureTheory.Integral.IntegralEqImproper
 # Optimal Proposal Design for Random-Walk Metropolis–Hastings
 
 This module formalizes the first part of Section 4 (`\section{Optimal Proposal Design}`,
-lines 364–484) of `arXiv:2511.10967v1`:
+lines 364–484) of `arXiv:2511.10967v2`:
 
 1. **Weight function and tail decay (Equation (11))**:
    the proposal weight function $w(y) = y^2\,[1 - \Pi_\mu(y)]$ (`proposalWeight`), Markov tail
@@ -211,7 +211,7 @@ theorem tendsto_setIntegral_sub_sq_mul_Ioi_atTop {π : ℝ → ℝ} (hπ : IsTar
     have hnot : x ∉ Ioi (y + μ) := by simp only [mem_Ioi, not_lt]; linarith
     exact (indicator_of_notMem hnot _).symm
 
-/-- **Equation (11)** of `arXiv:2511.10967v1`:
+/-- **Equation (11)** of `arXiv:2511.10967v2`:
 for any target density $\pi$ with finite second moment,
 $\lim_{y \to \infty} w(y) = \lim_{y \to \infty} y^2\,[1 - \Pi_\mu(y)] = 0$. -/
 theorem tendsto_proposalWeight_atTop {π : ℝ → ℝ} (hπ : IsTargetDensity π) (μ : ℝ) :
@@ -388,7 +388,7 @@ theorem hasDerivAt_proposalWeight {π : ℝ → ℝ} (hπ : IsProbDensity π) (�
     simpa using (hasDerivAt_const y (1 : ℝ)).fun_sub (hasDerivAt_centeredTargetCDF hπ μ hcont)
   exact (h1.fun_mul h2).congr_deriv (by ring)
 
-/-- **Equation (12)** of `arXiv:2511.10967v1`:
+/-- **Equation (12)** of `arXiv:2511.10967v2`:
 at any positive local maximizer $y^* > 0$ of `proposalWeight π μ` where $\pi$ is continuous at
 $y^* + \mu$, the first-order optimality condition
 $2\,[1 - \Pi_\mu(y^*)] = y^*\,\pi(y^* + \mu)$ holds. -/
@@ -488,7 +488,7 @@ theorem scaledHazardRate_eq_two_iff {π : ℝ → ℝ} {y : ℝ} (hCDF : targetC
   have hne : 1 - targetCDF π y ≠ 0 := sub_ne_zero.mpr hCDF.ne'
   rw [scaledHazardRate_apply, targetHazardRate_apply, ← mul_div_assoc, div_eq_iff hne, eq_comm]
 
-/-- **Remark 4.1** of `arXiv:2511.10967v1` (`root.tex:421-428`):
+/-- **Remark 4.1** of `arXiv:2511.10967v2` (`root.tex:421-428`):
 if the hazard rate $g(y) = \pi(y) / (1 - \Pi(y))$ is continuous and monotone nondecreasing on
 $[0, \infty)$ with $g(0) > 0$, then the equation $h(y) = 2$ admits a unique positive solution
 $y^* > 0$. -/

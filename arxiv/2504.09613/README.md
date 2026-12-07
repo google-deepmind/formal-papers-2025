@@ -1,15 +1,17 @@
-# Tropical Sampling from Feynman Measures (`arXiv:2504.09613v1`)
+# Tropical Sampling from Feynman Measures (`arXiv:2504.09613v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, constructions, identities, and theorems in
 Michael Borinsky and Mathijs Fraaije, *Tropical sampling from Feynman measures*
-(`feynsamp.tex`, `arXiv:2504.09613v1`).
+(`feynsamp.tex`, `arXiv:2504.09613v2`).
 
 ## Source & Attribution
 
 - **Title**: *Tropical sampling from Feynman measures*
 - **Author(s)**: Michael Borinsky, Mathijs Fraaije
 - **Copyright**: Copyright © 2025 Michael Borinsky, Mathijs Fraaije (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.09613 (`arXiv:2504.09613v1`); DOI: https://doi.org/10.1016/j.cpc.2025.109846; Computer Physics Communications 317, 2025, 109846
+- **Source**: https://arxiv.org/abs/2504.09613 (`arXiv:2504.09613v2`); DOI: https://doi.org/10.1016/j.cpc.2025.109846; Computer Physics Communications 317, 2025, 109846
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -27,7 +29,7 @@ Michael Borinsky and Mathijs Fraaije, *Tropical sampling from Feynman measures*
   without pointwise positivity assumptions to massive, partially-massive, and massless topologies;
   the matrix-level Schwinger representations in `SchwingerKernel` and `SchwingerParametrization`
   require only almost-everywhere propagator positivity (`∀ᵐ k, ∀ e, 0 < propagator M p m e k`).
-- Five minor typographical/sign discrepancies in `feynsamp.tex` (`arXiv:2504.09613v1`) are
+- Five minor typographical/sign discrepancies in `feynsamp.tex` (`arXiv:2504.09613v2`) are
   counterexample-witnessed and repaired in the formalization; see
   [Formalization Notes](#formalization-notes).
 - Purely empirical Monte Carlo visualizations (`fig:triangle_plot` / `triangle.pdf`,
@@ -72,20 +74,20 @@ Michael Borinsky and Mathijs Fraaije, *Tropical sampling from Feynman measures*
 ## Verification Summary
 
 All modules compile without `sorry` and import cleanly through `Papers/arxiv-2504.09613.lean`.
-Disproofs and sharp repairs for the five typographical discrepancies in `arXiv:2504.09613v1` are
+Disproofs and sharp repairs for the five typographical discrepancies in `arXiv:2504.09613v2` are
 verified under standard Lean axioms and documented in [Formalization Notes](#formalization-notes).
 
 ## Formalization Notes
 
 This document records the five minor typographical and sign discrepancies identified in
-`feynsamp.tex` (`arXiv:2504.09613v1`, *Tropical sampling from
+`feynsamp.tex` (`arXiv:2504.09613v2`, *Tropical sampling from
 Feynman measures* by Michael Borinsky and Mathijs Fraaije) during Lean 4 formalization, together
 with formal counterexample witnesses and sharp repairs verified under standard Lean axioms in
 `namespace Papers.arxiv_2504_09613`.
 
 ### Erratum 1: Subgraph Sum Index in Superficial Degree `ω₀` (`feynsamp.tex:129`)
 
-- **Location**: `feynsamp.tex:129` (`arXiv:2504.09613v1`), Section 2.2 (Preprocessing).
+- **Location**: `feynsamp.tex:129` (`arXiv:2504.09613v2`), Section 2.2 (Preprocessing).
 - **Discrepancy**: Line 129 prints `\omega_0 = \sum_{e \in \gamma} \nu_e - D L_G / 2`, summing over
   subgraph edges `e ∈ γ` instead of all graph edges `e ∈ E(G)`. As printed, the literal formula
   depends on the choice of subgraph `γ` rather than defining a graph-level constant.
@@ -100,7 +102,7 @@ with formal counterexample witnesses and sharp repairs verified under standard L
 
 ### Erratum 2: Transposition Convention in Cholesky Factorization (`feynsamp.tex:332`)
 
-- **Location**: `feynsamp.tex:332` (`arXiv:2504.09613v1`), Section 2.6 (Proof of the algorithm).
+- **Location**: `feynsamp.tex:332` (`arXiv:2504.09613v2`), Section 2.6 (Proof of the algorithm).
 - **Discrepancy**: Line 332 writes `L = Q^T Q` for a lower-triangular Cholesky factor `Q`, whereas
   Step 6 (`feynsamp.tex:185`) writes `L = Q Q^T` and Eq. (30) (`feynsamp.tex:329`) applies the
   change of variables `k = \sqrt{V / (2\lambda)} (Q^T)^{-1} q - L^{-1} u`, which yields
@@ -117,7 +119,7 @@ with formal counterexample witnesses and sharp repairs verified under standard L
 
 ### Erratum 3: Off-Diagonal Sign in Double-Triangle Inverse `Q⁻¹` (`feynsamp.tex:1316`)
 
-- **Location**: `feynsamp.tex:1316` (`arXiv:2504.09613v1`), Appendix A (Double-triangle worked
+- **Location**: `feynsamp.tex:1316` (`arXiv:2504.09613v2`), Appendix A (Double-triangle worked
   example).
 - **Discrepancy**: For the upper-triangular Cholesky matrix `Q` (`dtQ`, `feynsamp.tex:1301-1308`),
   line 1316 prints the `(0, 1)` matrix entry inside `\mathcal{U}(x)^{-1/2} (...)` as
@@ -131,7 +133,7 @@ with formal counterexample witnesses and sharp repairs verified under standard L
 
 ### Erratum 4: Double-Triangle Sector Integral and Exponents (`feynsamp.tex:1118, 1180-1188`)
 
-- **Location**: `feynsamp.tex:1118` and `feynsamp.tex:1180-1188` (`arXiv:2504.09613v1`), Appendix A.
+- **Location**: `feynsamp.tex:1118` and `feynsamp.tex:1180-1188` (`arXiv:2504.09613v2`), Appendix A.
 - **Discrepancy**: Along the double-triangle ordering sector `σ = (e_1, e_2, e_3, e_4, e_5)`
   (represented in `DoubleTriangle.lean` with 0-indexed edges `0, 1, 2, 3, 4 : Fin 5`):
   1. Line 1118 omits `-ω₀` from the outer factor of the sector integral denominator, printing
@@ -156,7 +158,7 @@ with formal counterexample witnesses and sharp repairs verified under standard L
 
 ### Erratum 5: Radicand Sign in Spherical Parametrization (`feynsamp.tex:535-536`)
 
-- **Location**: `feynsamp.tex:535-536` (`arXiv:2504.09613v1`), Section 3.2, Eq. (33).
+- **Location**: `feynsamp.tex:535-536` (`arXiv:2504.09613v2`), Section 3.2, Eq. (33).
 - **Discrepancy**: Lines 535–536 write `\sqrt{z_\ell (z_\ell - 1)}` for `z_\ell ∈ [0, 1]` instead of
   `\sqrt{z_\ell (1 - z_\ell)}` (needed for `cos θ = -1 + 2z`, `sin θ = 2\sqrt{z(1-z)}`). On the
   entire open interval `z ∈ (0, 1)`, the radicand `z(z - 1)` is strictly negative, so no real

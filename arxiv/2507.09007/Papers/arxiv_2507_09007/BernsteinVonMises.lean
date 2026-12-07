@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -36,18 +36,18 @@ Bernstein-von Mises theorems:
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».efficientScoreSeq`, `Papers.«arxiv-2507.09007».observedFisherMatrix`
-- `Papers.«arxiv-2507.09007».memLp_two_score_of_mem_compact`,
-  `Papers.«arxiv-2507.09007».exists_inv_fisherInfo_opNorm_bound`,
-  `Papers.«arxiv-2507.09007».integral_iidLaw_eval`, `Papers.«arxiv-2507.09007».cov_score_apply`
-- `Papers.«arxiv-2507.09007».tendstoInDistribution_whitened_score_subseq`,
-  `Papers.«arxiv-2507.09007».tendstoInDistribution_efficientScoreSeq`
-- `Papers.«arxiv-2507.09007».tendsto_unif_wald_outer_separation`
+- `Papers.arxiv_2507_09007.efficientScoreSeq`, `Papers.arxiv_2507_09007.observedFisherMatrix`
+- `Papers.arxiv_2507_09007.memLp_two_score_of_mem_compact`,
+  `Papers.arxiv_2507_09007.exists_inv_fisherInfo_opNorm_bound`,
+  `Papers.arxiv_2507_09007.integral_iidLaw_eval`, `Papers.arxiv_2507_09007.cov_score_apply`
+- `Papers.arxiv_2507_09007.tendstoInDistribution_whitened_score_subseq`,
+  `Papers.arxiv_2507_09007.tendstoInDistribution_efficientScoreSeq`
+- `Papers.arxiv_2507_09007.tendsto_unif_wald_outer_separation`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- `\label{SSS:efficiency}`, `\label{thm:bvm}` (`imreview.tex:528-537`): `efficientScoreSeq`,
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Section 3.3.2, Theorem 3 (`imreview.tex:523-536`): `efficientScoreSeq`,
   `observedFisherMatrix`, `tendstoInDistribution_efficientScoreSeq`, and
   `tendsto_unif_wald_outer_separation`.
 -/

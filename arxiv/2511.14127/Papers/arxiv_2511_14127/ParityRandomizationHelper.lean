@@ -15,7 +15,6 @@ public import CslibFrontier.Foundations.BooleanAnalysis.Fourier
 public import CslibFrontier.Foundations.BooleanAnalysis.LowDegree
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Data.ZMod.Basic
-public import Papers.arxiv_2511_14127.Defs
 
 import CslibFrontier.Foundations.Data.BitString.Basic
 import Mathlib.Algebra.BigOperators.Expect
@@ -29,6 +28,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2511_14127.Defs
 
 /-!
 # Helper Infrastructure for Parity Randomization of Low-Degree `𝔽₂`-Polynomials

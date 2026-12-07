@@ -1,5 +1,7 @@
 # Area Functional and Majorant Series Estimates in the Class of Bounded Functions in the Disk
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of R. S. Khasyanov, *"Area functional and majorant series estimates in the class of bounded functions in the disk"* (`arXiv:2503.16313v1`), built on canonical holomorphic, subordination, and majorization infrastructure in `Mathlib`, `TauCeti`, and `PaperLib`.
 
 All results are proved under standard Lean axioms with zero custom axioms. The conditional derivative Bohr radius formula (`Papers.arxiv_2503_16313.bohrRadiusInit_deriv_eq_upperBound_of_conjecture`) explicitly takes the open conjecture predicate `Complex.KhasyanovDerivBohrConjecture` (`PaperLib/Analysis/UnivalentFunctions/SubordinationMajorization.lean`) as a hypothesis; every other definition, theorem, corollary, extremal characterization, and table bound is proved unconditionally under standard Lean axioms. Minor statement and proof discrepancies in the source preprint are paired with formal counterexamples and sharp repaired theorems documented in [Formalization Notes](#formalization-notes).

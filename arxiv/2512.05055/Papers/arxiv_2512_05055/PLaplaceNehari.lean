@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Section 3.1: Nonvariational $p$-Laplace Nehari Theorem, Dual Minimum Remark, and Example 1
 
 This module completes Section 3.1 of Radu Precup and Andrei Stan, *A Nehari manifold method for
-nonvariational problems* (`arXiv:2512.05055v1`), proved under standard Lean axioms on canonical
+nonvariational problems* (`arXiv:2512.05055v2`), proved under standard Lean axioms on canonical
 `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 
 We formalize the endpoint growth condition `(H2)` (`\eqref{conditie r}`), the radial strict
@@ -54,7 +54,7 @@ ray-maximization theorem (`\label{pa1}`), the reversed-inequality dual ray-minim
 
 ## Formalization notes
 
-In Example 1 (line 1353 of `arXiv:2512.05055v1`), for $f(x, y) = x^p(1 + \frac{1}{1 + |y|})$, the
+In Example 1 (line 1353 of `arXiv:2512.05055v2`), for $f(x, y) = x^p(1 + \frac{1}{1 + |y|})$, the
 formulas for $f_0(x) = f(x, 0)$ and $f_\infty(x) = \lim_{y \to \infty} f(x, y)$ are transposed as
 $f_0(x) = |x|^p$ and $f_\infty(x) = 2|x|^p$; their true values for $x \ge 0$ are $f_0(x) = 2x^p$
 and $f_\infty(x) = x^p$ (`example1Kernel_f0`, `tendsto_example1Kernel_atTop`,
@@ -1136,7 +1136,7 @@ theorem tendsto_example1Kernel_atTop (p x : ℝ) :
   rw [mul_one] at hmul
   exact hmul.congr fun y ↦ (example1Kernel_apply p x y).symm
 
-/-- Erratum witness for Example 1 (line 1353 of `arXiv:2512.05055v1`): the source writes
+/-- Erratum witness for Example 1 (line 1353 of `arXiv:2512.05055v2`): the source writes
 $f_0(x) = |x|^p$ and $f_\infty(x) = 2|x|^p$, whereas for $p = 2, x = 1$ we have $f_0(1) = 2 \ne 1$
 and $\lim_{y \to \infty} f(1, y) = 1 \ne 2$. -/
 theorem not_example1_f0_eq_paper :

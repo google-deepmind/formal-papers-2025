@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,7 +12,6 @@ module
 -/
 
 public import Papers.arxiv_2508_07623.GameOperators
-public import Mathlib.Analysis.InnerProductSpace.Adjoint
 public import Mathlib.Topology.MetricSpace.Contracting
 
 import Mathlib.Analysis.Calculus.FDeriv.Bilinear
@@ -28,50 +27,56 @@ games with density constraints, formalized under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».IsIDDVISolution`,
-  `Papers.«arxiv-2508.07623».exists_isIDDVISolution_iff_isComponentwiseNNEVI`,
-  `Papers.«arxiv-2508.07623».isComponentwiseNNEVI_iff_isStrongNNE`,
-  `Papers.«arxiv-2508.07623».IsComponentwiseNNEVI.isNNE`,
-  `Papers.«arxiv-2508.07623».ae_eq_wap_of_isNNE`:
+- `Papers.arxiv_2508_07623.IsIDDVISolution`,
+  `Papers.arxiv_2508_07623.exists_isIDDVISolution_iff_isComponentwiseNNEVI`,
+  `Papers.arxiv_2508_07623.isComponentwiseNNEVI_iff_isStrongNNE`,
+  `Papers.arxiv_2508_07623.IsComponentwiseNNEVI.isNNE`,
+  `Papers.arxiv_2508_07623.ae_eq_wap_of_isNNE`:
   ID-DVI system characterization, unconditional equivalence between componentwise variational
   inequalities and the strengthened global a.e. equilibrium condition, deduction of `IsNNE`, and the
   indifference identity on positive-density supports.
-- `Papers.«arxiv-2508.07623».nneErrataCounterexampleGame`,
-  `Papers.«arxiv-2508.07623».errataCounterexampleDensity`,
-  `Papers.«arxiv-2508.07623».isCoerciveOperator_nneErrataCounterexampleGame`,
-  `Papers.«arxiv-2508.07623».isNNE_errataCounterexampleDensity`,
-  `Papers.«arxiv-2508.07623».not_isComponentwiseNNEVI_errataCounterexampleDensity`,
-  `Papers.«arxiv-2508.07623».exists_ne_isNNE_nneErrataCounterexampleGame`:
+- `Papers.arxiv_2508_07623.nneErrataCounterexampleGame`,
+  `Papers.arxiv_2508_07623.errataCounterexampleDensity`,
+  `Papers.arxiv_2508_07623.isCoerciveOperator_nneErrataCounterexampleGame`,
+  `Papers.arxiv_2508_07623.isNNE_errataCounterexampleDensity`,
+  `Papers.arxiv_2508_07623.not_isComponentwiseNNEVI_errataCounterexampleDensity`,
+  `Papers.arxiv_2508_07623.exists_ne_isNNE_nneErrataCounterexampleGame`:
   explicit coercive differential game witnessing non-equivalence of `IsNNE` and
   `IsComponentwiseNNEVI` as well as non-uniqueness of `IsNNE` under positive-definite `P`.
-- `Papers.«arxiv-2508.07623».quadraticPotential`,
-  `Papers.«arxiv-2508.07623».hasFDerivAt_quadraticPotential`,
-  `Papers.«arxiv-2508.07623».isFullPotentialGame_payoffVector_of_isSelfAdjoint`,
-  `Papers.«arxiv-2508.07623».isNNEVI_iff_isMinOn_quadraticPotential`,
-  `Papers.«arxiv-2508.07623».isComponentwiseNNEVI_iff_isNNEVI`:
-  quadratic full potential for self-adjoint `P` and equivalence of componentwise and product VIs.
-- `Papers.«arxiv-2508.07623».projAffineStep`, `Papers.«arxiv-2508.07623».projAffineIterSeq`,
-  `Papers.«arxiv-2508.07623».nneStepMap`, `Papers.«arxiv-2508.07623».nneIterSeq`,
-  `Papers.«arxiv-2508.07623».contractingWith_projAffineStep`,
-  `Papers.«arxiv-2508.07623».existsUnique_isNNEVI`,
-  `Papers.«arxiv-2508.07623».existsUnique_isStrongNNE`,
-  `Papers.«arxiv-2508.07623».tendsto_nneIterSeq`:
+- `Papers.arxiv_2508_07623.quadraticPotential`,
+  `Papers.arxiv_2508_07623.hasFDerivAt_quadraticPotential`,
+  `Papers.arxiv_2508_07623.isFullPotentialGame_payoffVector_of_isSelfAdjoint`,
+  `Papers.arxiv_2508_07623.isNNEVI_of_isMinOn_quadraticPotential`,
+  `Papers.arxiv_2508_07623.isNNEVI_iff_isMinOn_quadraticPotential`,
+  `Papers.arxiv_2508_07623.negPotentialCounterexampleGame`,
+  `Papers.arxiv_2508_07623.not_isMinOn_negPotentialCounterexampleGame`,
+  `Papers.arxiv_2508_07623.isComponentwiseNNEVI_iff_isNNEVI`:
+  quadratic full potential for self-adjoint `P`, unconditional minimizer-to-VI implication,
+  full equivalence under positive semidefiniteness, counterexample without semidefiniteness,
+  and equivalence of componentwise and product VIs.
+- `Papers.arxiv_2508_07623.projAffineStep`, `Papers.arxiv_2508_07623.projAffineIterSeq`,
+  `Papers.arxiv_2508_07623.nneStepMap`, `Papers.arxiv_2508_07623.nneIterSeq`,
+  `Papers.arxiv_2508_07623.contractingWith_projAffineStep`,
+  `Papers.arxiv_2508_07623.existsUnique_isNNEVI`,
+  `Papers.arxiv_2508_07623.existsUnique_isStrongNNE`,
+  `Papers.arxiv_2508_07623.tendsto_nneIterSeq`:
   reusable operator-parametric projected contraction theory, unique existence of variational
   inequality and strengthened NNE solutions, and geometric convergence of fixed-point iterates.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Section 3.1, `\eqref{76}` and Theorem 3.1 (`\label{11}`):
+- Section 3.1, Eq. (9), and Theorem 3.1:
   `IsIDDVISolution`, `exists_isIDDVISolution_iff_isComponentwiseNNEVI`,
   `isComponentwiseNNEVI_iff_isStrongNNE`, `IsComponentwiseNNEVI.isNNE`, `ae_eq_wap_of_isNNE`, and
   the Errata Item 1 counterexample (`nneErrataCounterexampleGame`).
-- Remark 3.1 (`\label{55}`) and Theorem 3.4 (`\label{59}`):
+- Remark 3.1 and Theorem 3.4:
   `quadraticPotential`, `hasFDerivAt_quadraticPotential`,
   `isFullPotentialGame_payoffVector_of_isSelfAdjoint`,
-  `isNNEVI_iff_isMinOn_quadraticPotential`, `isComponentwiseNNEVI_iff_isNNEVI`.
-- Equation `\eqref{17}`, `\eqref{81}`, and Theorem 3.5 (`\label{29}`):
+  `isNNEVI_of_isMinOn_quadraticPotential`, `isNNEVI_iff_isMinOn_quadraticPotential`,
+  `negPotentialCounterexampleGame`, `isComponentwiseNNEVI_iff_isNNEVI`.
+- Eq. (15), Eq. (16), and Theorem 3.5:
   `projAffineStep`, `projAffineIterSeq`, `isVariationalInequalitySol_iff_projAffineStep_fixed`,
   `contractingWith_projAffineStep`, `existsUnique_projAffineStep_fixed`,
   `tendsto_projAffineIterSeq`, `nneStepMap`, `nneIterSeq`, `isNNEVI_iff_nneStepMap_fixed`,
@@ -79,7 +84,7 @@ Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
   `tendsto_nneIterSeq`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped InnerProductSpace RealInnerProductSpace ENNReal NNReal
@@ -91,8 +96,8 @@ namespace Papers.arxiv_2508_07623
 /-- Solution predicate for the infinite-dimensional differential variational inequality system:
 `X_i` solves the forward demand equation under `u` for every `i`, `u ∈ U^n`, and `u` satisfies the
 componentwise payoff variational inequality. -/
-def IsIDDVISolution {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
-    (X : Fin n → C(Icc s T, SpatialL2 a b)) (u : MarketL2 a b n) : Prop :=
+@[expose] def IsIDDVISolution {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n)
+    (hsT : s ≤ T) (X : Fin n → C(Icc s T, SpatialL2 a b)) (u : MarketL2 a b n) : Prop :=
   u ∈ admissibleMarketSet a b n ∧
     (∀ i : Fin n, IsStateTrajectory G hsT u i (X i)) ∧
     ∀ i : Fin n, ∀ Z_i ∈ admissibleDensitySet a b, 0 ≤ ⟪marketPayoff G hsT u i, Z_i - u i⟫
@@ -106,7 +111,7 @@ theorem isIDDVISolution_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b 
         ∀ i : Fin n, ∀ Z_i ∈ admissibleDensitySet a b, 0 ≤ ⟪marketPayoff G hsT u i, Z_i - u i⟫) :=
   rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isIDDVISolution_iff {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s T n} {hsT : s ≤ T}
     {X : Fin n → C(Icc s T, SpatialL2 a b)} {u : MarketL2 a b n} :
     IsIDDVISolution G hsT X u ↔
@@ -349,7 +354,7 @@ theorem ae_eq_wap_of_isNNE {a b s T : ℝ} {n : ℕ} {G : DifferentialGame a b s
 
 /-- One-market linear-quadratic differential game on `[0, 1] × [0, 1]` with zero dynamics and
 running control payoff `F_1(t) = id`, used to separate `IsNNE` from `IsComponentwiseNNEVI`. -/
-noncomputable def nneErrataCounterexampleGame : DifferentialGame 0 1 0 1 1 where
+@[expose] noncomputable def nneErrataCounterexampleGame : DifferentialGame 0 1 0 1 1 where
   stateOp := fun _ ↦ ContinuousMap.const _ 0
   controlOp := fun _ _ ↦ ContinuousMap.const _ 0
   drift := fun _ ↦ ContinuousMap.const _ 0
@@ -360,7 +365,7 @@ noncomputable def nneErrataCounterexampleGame : DifferentialGame 0 1 0 1 1 where
   terminalPayoff := fun _ ↦ 0
 
 /-- Admissible density on `[0, 1]` equal to `2` on `[0, 1/2]` and `0` on `(1/2, 1]`. -/
-noncomputable def errataCounterexampleDensity : MarketL2 0 1 1 :=
+@[expose] noncomputable def errataCounterexampleDensity : MarketL2 0 1 1 :=
   WithLp.toLp 2 fun _ ↦
     indicatorConstLp 2 (measurableSet_Icc : MeasurableSet (Icc (0 : ℝ) (1 / 2)))
       (measure_ne_top (spatialMeasure 0 1) _) 2
@@ -377,7 +382,8 @@ private lemma backwardOperator_nneErrataCounterexampleGame :
   rw [hcurve, iccIntegral_zero, add_zero]
   rfl
 
-private lemma nneGameOperator_nneErrataCounterexampleGame :
+/-- Exact game operator `P = id` for `nneErrataCounterexampleGame`. -/
+theorem nneGameOperator_nneErrataCounterexampleGame :
     nneGameOperator nneErrataCounterexampleGame zero_le_one =
       ContinuousLinearMap.id ℝ (MarketL2 0 1 1) := by
   refine ContinuousLinearMap.ext fun u ↦ ?_
@@ -408,7 +414,8 @@ private lemma nneGameOperator_nneErrataCounterexampleGame :
   rw [hzero, iccIntegral_zero, zero_add, hid, iccIntegral_const]
   simp
 
-private lemma gamePayoffConst_nneErrataCounterexampleGame :
+/-- Exact payoff drift `Q = 0` for `nneErrataCounterexampleGame`. -/
+theorem gamePayoffConst_nneErrataCounterexampleGame :
     gamePayoffConst nneErrataCounterexampleGame zero_le_one = 0 := by
   refine PiLp.ext fun i ↦ ?_
   fin_cases i
@@ -450,6 +457,28 @@ private lemma spatialMeasure_01_Ioi_half_pos :
   rw [Measure.restrict_apply measurableSet_Ioc, hinter, Real.volume_Ioc]
   norm_num
 
+/-- Squared `L^2([0, 1])` norm of `errataCounterexampleDensity 0` equals `2`. -/
+theorem errataCounterexampleDensity_inner_self :
+    ⟪errataCounterexampleDensity 0, errataCounterexampleDensity 0⟫ = 2 := by
+  let S : Set ℝ := Icc (0 : ℝ) (1 / 2)
+  have hS : MeasurableSet S := measurableSet_Icc
+  let u0 : SpatialL2 0 1 :=
+    indicatorConstLp 2 hS (measure_ne_top (spatialMeasure 0 1) S) (2 : ℝ)
+  have hu0_def : errataCounterexampleDensity 0 = u0 := rfl
+  have hnorm := norm_indicatorConstLp (p := 2) (μ := spatialMeasure 0 1)
+    (hs := hS) (hμs := measure_ne_top (spatialMeasure 0 1) S) (c := (2 : ℝ))
+    (by norm_num) (by norm_num)
+  rw [hu0_def, real_inner_self_eq_norm_sq]
+  change ‖u0‖ ^ 2 = 2
+  rw [hnorm, spatialMeasure_01_real_half]
+  have h12 : (1 / 2 : ℝ) ^ (1 / ENNReal.toReal 2) = (Real.sqrt 2)⁻¹ := by
+    rw [ENNReal.toReal_ofNat, ← Real.sqrt_eq_rpow, Real.sqrt_div zero_le_one, Real.sqrt_one,
+      one_div]
+  rw [h12, Real.norm_of_nonneg (by norm_num)]
+  have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
+  field_simp [Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2)]
+  linarith [hsq2]
+
 /-- `nneErrataCounterexampleGame` satisfies coercivity (`IsCoerciveOperator 1 P`). -/
 theorem isCoerciveOperator_nneErrataCounterexampleGame :
     IsCoerciveOperator 1 (nneGameOperator nneErrataCounterexampleGame zero_le_one) := by
@@ -483,19 +512,8 @@ theorem isNNE_errataCounterexampleDensity :
     · simp [hxS]
     · simp [hxS]
   have hu0_norm_sq : ⟪u0, u0⟫ = 2 := by
-    have hnorm := norm_indicatorConstLp (p := 2) (μ := spatialMeasure 0 1)
-      (hs := hS) (hμs := measure_ne_top (spatialMeasure 0 1) S) (c := (2 : ℝ))
-      (by norm_num) (by norm_num)
-    rw [real_inner_self_eq_norm_sq]
-    change ‖u0‖ ^ 2 = 2
-    rw [hnorm, spatialMeasure_01_real_half]
-    have h12 : (1 / 2 : ℝ) ^ (1 / ENNReal.toReal 2) = (Real.sqrt 2)⁻¹ := by
-      rw [ENNReal.toReal_ofNat, ← Real.sqrt_eq_rpow, Real.sqrt_div zero_le_one, Real.sqrt_one,
-        one_div]
-    rw [h12, Real.norm_of_nonneg (by norm_num)]
-    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-    field_simp [Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2)]
-    linarith [hsq2]
+    rw [← hu0_def]
+    exact errataCounterexampleDensity_inner_self
   rw [isNNE_iff]
   refine ⟨mem_admissibleMarketSet_iff.mpr fun i ↦ ?_, fun i ↦ ?_⟩
   · fin_cases i
@@ -522,30 +540,13 @@ theorem not_isComponentwiseNNEVI_errataCounterexampleDensity :
       errataCounterexampleDensity).mp hcomp
   let S : Set ℝ := Icc (0 : ℝ) (1 / 2)
   have hS : MeasurableSet S := measurableSet_Icc
-  let u0 : SpatialL2 0 1 :=
-    indicatorConstLp 2 hS (measure_ne_top (spatialMeasure 0 1) S) (2 : ℝ)
-  have hu0_def : errataCounterexampleDensity 0 = u0 := rfl
-  have hnorm := norm_indicatorConstLp (p := 2) (μ := spatialMeasure 0 1)
-    (hs := hS) (hμs := measure_ne_top (spatialMeasure 0 1) S) (c := (2 : ℝ))
-    (by norm_num) (by norm_num)
-  have hu0_norm_sq : ⟪u0, u0⟫ = 2 := by
-    rw [real_inner_self_eq_norm_sq]
-    change ‖u0‖ ^ 2 = 2
-    rw [hnorm, spatialMeasure_01_real_half]
-    have h12 : (1 / 2 : ℝ) ^ (1 / ENNReal.toReal 2) = (Real.sqrt 2)⁻¹ := by
-      rw [ENNReal.toReal_ofNat, ← Real.sqrt_eq_rpow, Real.sqrt_div zero_le_one, Real.sqrt_one,
-        one_div]
-    rw [h12, Real.norm_of_nonneg (by norm_num)]
-    have hsq2 : Real.sqrt 2 ^ 2 = 2 := Real.sq_sqrt (by norm_num)
-    field_simp [Real.sqrt_ne_zero'.mpr (by norm_num : (0 : ℝ) < 2)]
-    linarith [hsq2]
   have hae := hstrong.2 0
-  rw [marketPayoff_nneErrataCounterexampleGame, hu0_def, hu0_norm_sq] at hae
+  rw [marketPayoff_nneErrataCounterexampleGame, errataCounterexampleDensity_inner_self] at hae
   have hae_nonmem : ∀ᵐ x ∂spatialMeasure 0 1, x ∉ Ioc (1 / 2 : ℝ) 1 := by
     filter_upwards [hae, indicatorConstLp_coeFn (p := 2) (μ := spatialMeasure 0 1)
       (hs := hS) (hμs := measure_ne_top (spatialMeasure 0 1) S) (c := (2 : ℝ))] with x hx1 hx2 hxIoc
     have hxnotS : x ∉ S := fun hxS ↦ by linarith [hxS.2, hxIoc.1]
-    have hx0 : u0 x = 0 := by
+    have hx0 : (errataCounterexampleDensity 0 : ℝ → ℝ) x = 0 := by
       change (indicatorConstLp 2 hS (measure_ne_top (spatialMeasure 0 1) S) (2 : ℝ) : ℝ → ℝ) x = 0
       rw [hx2, Set.indicator_of_notMem hxnotS]
     linarith [hx0]
@@ -606,7 +607,7 @@ theorem exists_ne_isNNE_nneErrataCounterexampleGame :
 /-! ### Full Potential Representation and Product Variational Inequality -/
 
 /-- Quadratic potential functional `K(u) = 2⁻¹ * ⟪P u, u⟫ + ⟪Q, u⟫` on `MarketL2 a b n`. -/
-noncomputable def quadraticPotential {a b : ℝ} {n : ℕ}
+@[expose] noncomputable def quadraticPotential {a b : ℝ} {n : ℕ}
     (P : MarketL2 a b n →L[ℝ] MarketL2 a b n) (Q u : MarketL2 a b n) : ℝ :=
   (2 : ℝ)⁻¹ * ⟪P u, u⟫ + ⟪Q, u⟫
 
@@ -657,6 +658,72 @@ theorem isFullPotentialGame_payoffVector_of_isSelfAdjoint {a b s T : ℝ} {n : �
   rw [payoffVector_eq_nneGameOperator_add G hsT u]
   exact hasFDerivAt_quadraticPotential hsa (gamePayoffConst G hsT) u
 
+private lemma quadraticPotential_sub_eq_of_isSelfAdjoint {a b : ℝ} {n : ℕ}
+    {P : MarketL2 a b n →L[ℝ] MarketL2 a b n} (hsa : ∀ x y, ⟪P x, y⟫ = ⟪x, P y⟫)
+    (Q x y : MarketL2 a b n) :
+    quadraticPotential P Q y - quadraticPotential P Q x =
+      ⟪P x + Q, y - x⟫ + (2 : ℝ)⁻¹ * ⟪P (y - x), y - x⟫ := by
+  have hy : y = x + (y - x) := (add_sub_cancel x y).symm
+  conv_lhs => rw [hy]
+  simp only [quadraticPotential_def, map_add, inner_add_left, inner_add_right]
+  have h1 : ⟪P (y - x), x⟫ = ⟪P x, y - x⟫ := by
+    have h' : ⟪P (y - x), x⟫ = ⟪y - x, P x⟫ := hsa (y - x) x
+    rw [h', real_inner_comm]
+  have hrhs : ⟪P x + Q, y - x⟫ = ⟪P x, y - x⟫ + ⟪Q, y - x⟫ := inner_add_left (P x) Q (y - x)
+  rw [h1]
+  change (2 : ℝ)⁻¹ * (⟪P x, x⟫ + ⟪P x, y - x⟫ + (⟪P x, y - x⟫ + ⟪P (y - x), y - x⟫)) +
+      (⟪Q, x⟫ + ⟪Q, y - x⟫) - ((2 : ℝ)⁻¹ * ⟪P x, x⟫ + ⟪Q, x⟫) =
+    ⟪P x, y - x⟫ + ⟪Q, y - x⟫ + (2 : ℝ)⁻¹ * ⟪P (y - x), y - x⟫
+  ring
+
+/-- Whenever `P := nneGameOperator G hsT` is self-adjoint (without requiring positive
+semidefiniteness), any global minimizer of `quadraticPotential P (gamePayoffConst G hsT)` over
+`admissibleMarketSet a b n` solves `IsNNEVI G hsT u` (Remark 3.1). -/
+theorem isNNEVI_of_isMinOn_quadraticPotential {a b s T : ℝ} {n : ℕ}
+    (G : DifferentialGame a b s T n) (hsT : s ≤ T)
+    (hsa : ∀ x y, ⟪nneGameOperator G hsT x, y⟫ = ⟪x, nneGameOperator G hsT y⟫)
+    {u : MarketL2 a b n} (hu : u ∈ admissibleMarketSet a b n)
+    (hmin : IsMinOn (quadraticPotential (nneGameOperator G hsT) (gamePayoffConst G hsT))
+      (admissibleMarketSet a b n) u) :
+    IsNNEVI G hsT u := by
+  let P := nneGameOperator G hsT
+  let Q := gamePayoffConst G hsT
+  rw [isNNEVI_iff]
+  refine ⟨hu, fun Z hZ ↦ ?_⟩
+  have hnonneg : ∀ t ∈ Ioo (0 : ℝ) 1,
+      0 ≤ quadraticPotential P Q (u + t • (Z - u)) - quadraticPotential P Q u := by
+    intro t ht
+    have hmem : u + t • (Z - u) ∈ admissibleMarketSet a b n := by
+      have hcomb : u + t • (Z - u) = (1 - t) • u + t • Z := by
+        rw [sub_smul, one_smul, smul_sub]
+        abel
+      rw [hcomb]
+      exact convex_admissibleMarketSet a b n hu hZ (sub_nonneg.mpr ht.2.le) ht.1.le
+        (sub_add_cancel 1 t)
+    exact sub_nonneg.mpr (hmin hmem)
+  have hdiv : ∀ t ∈ Ioo (0 : ℝ) 1,
+      0 ≤ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫) := by
+    intro t ht
+    have hd := quadraticPotential_sub_eq_of_isSelfAdjoint hsa Q u (u + t • (Z - u))
+    rw [add_sub_cancel_left, map_smul, real_inner_smul_left, real_inner_smul_right,
+      real_inner_smul_right] at hd
+    have hmul : 0 ≤ t * (⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫)) := by
+      have h := hnonneg t ht
+      rw [hd] at h
+      linarith
+    exact (mul_nonneg_iff_of_pos_left ht.1).mp hmul
+  have htend : Tendsto (fun t : ℝ ↦ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫))
+      (𝓝[>] (0 : ℝ)) (𝓝 ⟪P u + Q, Z - u⟫) := by
+    have ht0 : Tendsto (fun t : ℝ ↦ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫))
+        (𝓝[>] (0 : ℝ)) (𝓝 (⟪P u + Q, Z - u⟫ + 0 * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫))) :=
+      tendsto_const_nhds.add (continuousWithinAt_id.mul tendsto_const_nhds)
+    simpa using ht0
+  have hev : ∀ᶠ t : ℝ in 𝓝[>] 0,
+      0 ≤ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫) := by
+    filter_upwards [Ioo_mem_nhdsGT (zero_lt_one (α := ℝ))] with t ht
+    exact hdiv t ht
+  exact ge_of_tendsto htend hev
+
 /-- When `P := nneGameOperator G hsT` is self-adjoint and positive semidefinite (`0 ≤ ⟪P z, z⟫`),
 `IsNNEVI G hsT u` is equivalent to `u ∈ admissibleMarketSet a b n` minimizing
 `quadraticPotential P (gamePayoffConst G hsT)` over `admissibleMarketSet a b n`. -/
@@ -668,63 +735,160 @@ theorem isNNEVI_iff_isMinOn_quadraticPotential {a b s T : ℝ} {n : ℕ}
       u ∈ admissibleMarketSet a b n ∧
         IsMinOn (quadraticPotential (nneGameOperator G hsT) (gamePayoffConst G hsT))
           (admissibleMarketSet a b n) u := by
-  let P := nneGameOperator G hsT
-  let Q := gamePayoffConst G hsT
-  have hdiff : ∀ x y : MarketL2 a b n,
-      quadraticPotential P Q y - quadraticPotential P Q x =
-        ⟪P x + Q, y - x⟫ + (2 : ℝ)⁻¹ * ⟪P (y - x), y - x⟫ := by
-    intro x y
-    have hy : y = x + (y - x) := (add_sub_cancel x y).symm
-    conv_lhs => rw [hy]
-    simp only [quadraticPotential_def, map_add, inner_add_left, inner_add_right]
-    have h1 : ⟪P (y - x), x⟫ = ⟪P x, y - x⟫ := by
-      have h' : ⟪P (y - x), x⟫ = ⟪y - x, P x⟫ := hsa (y - x) x
-      rw [h', real_inner_comm]
-    have hrhs : ⟪P x + Q, y - x⟫ = ⟪P x, y - x⟫ + ⟪Q, y - x⟫ := inner_add_left (P x) Q (y - x)
-    rw [h1]
-    change (2 : ℝ)⁻¹ * (⟪P x, x⟫ + ⟪P x, y - x⟫ + (⟪P x, y - x⟫ + ⟪P (y - x), y - x⟫)) +
-        (⟪Q, x⟫ + ⟪Q, y - x⟫) - ((2 : ℝ)⁻¹ * ⟪P x, x⟫ + ⟪Q, x⟫) =
-      ⟪P x, y - x⟫ + ⟪Q, y - x⟫ + (2 : ℝ)⁻¹ * ⟪P (y - x), y - x⟫
-    ring
-  rw [isNNEVI_iff]
-  refine and_congr_right fun hu ↦ ⟨fun hvi y hy ↦ ?_, fun hmin Z hZ ↦ ?_⟩
-  · have hpos : 0 ≤ ⟪P u + Q, y - u⟫ + (2 : ℝ)⁻¹ * ⟪P (y - u), y - u⟫ :=
-      add_nonneg (hvi y hy) (mul_nonneg (by positivity) (hpsd (y - u)))
-    change quadraticPotential P Q u ≤ quadraticPotential P Q y
-    linarith [hdiff u y]
-  · have hnonneg : ∀ t ∈ Ioo (0 : ℝ) 1,
-        0 ≤ quadraticPotential P Q (u + t • (Z - u)) - quadraticPotential P Q u := by
-      intro t ht
-      have hmem : u + t • (Z - u) ∈ admissibleMarketSet a b n := by
-        have hcomb : u + t • (Z - u) = (1 - t) • u + t • Z := by
-          rw [sub_smul, one_smul, smul_sub]
-          abel
-        rw [hcomb]
-        exact convex_admissibleMarketSet a b n hu hZ (sub_nonneg.mpr ht.2.le) ht.1.le
-          (sub_add_cancel 1 t)
-      exact sub_nonneg.mpr (hmin hmem)
-    have hdiv : ∀ t ∈ Ioo (0 : ℝ) 1,
-        0 ≤ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫) := by
-      intro t ht
-      have hd := hdiff u (u + t • (Z - u))
-      rw [add_sub_cancel_left, map_smul, real_inner_smul_left, real_inner_smul_right,
-        real_inner_smul_right] at hd
-      have hmul : 0 ≤ t * (⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫)) := by
-        have h := hnonneg t ht
-        rw [hd] at h
-        linarith
-      exact (mul_nonneg_iff_of_pos_left ht.1).mp hmul
-    have htend : Tendsto (fun t : ℝ ↦ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫))
-        (𝓝[>] (0 : ℝ)) (𝓝 ⟪P u + Q, Z - u⟫) := by
-      have ht0 : Tendsto (fun t : ℝ ↦ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫))
-          (𝓝[>] (0 : ℝ)) (𝓝 (⟪P u + Q, Z - u⟫ + 0 * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫))) :=
-        tendsto_const_nhds.add (continuousWithinAt_id.mul tendsto_const_nhds)
-      simpa using ht0
-    have hev : ∀ᶠ t : ℝ in 𝓝[>] 0,
-        0 ≤ ⟪P u + Q, Z - u⟫ + t * ((2 : ℝ)⁻¹ * ⟪P (Z - u), Z - u⟫) := by
-      filter_upwards [Ioo_mem_nhdsGT (zero_lt_one (α := ℝ))] with t ht
-      exact hdiv t ht
-    exact ge_of_tendsto htend hev
+  refine ⟨fun hvi ↦ ⟨hvi.1, fun y hy ↦ ?_⟩,
+    fun h ↦ isNNEVI_of_isMinOn_quadraticPotential G hsT hsa h.1 h.2⟩
+  have hdiff := quadraticPotential_sub_eq_of_isSelfAdjoint hsa (gamePayoffConst G hsT) u y
+  have hpos : 0 ≤ ⟪nneGameOperator G hsT u + gamePayoffConst G hsT, y - u⟫ +
+      (2 : ℝ)⁻¹ * ⟪nneGameOperator G hsT (y - u), y - u⟫ :=
+    add_nonneg ((isNNEVI_iff.mp hvi).2 y hy) (mul_nonneg (by positivity) (hpsd (y - u)))
+  change quadraticPotential (nneGameOperator G hsT) (gamePayoffConst G hsT) u ≤
+    quadraticPotential (nneGameOperator G hsT) (gamePayoffConst G hsT) y
+  linarith
+
+/-- One-market linear-quadratic differential game on `[0, 1] × [0, 1]` with zero dynamics and
+running control payoff `F_1(t) = -id` (so `P = -id` is self-adjoint with `Q = 0`, yet not
+positive semidefinite), used to witness the necessity of `∀ z, 0 ≤ ⟪P z, z⟫` in Remark 3.1. -/
+@[expose] noncomputable def negPotentialCounterexampleGame : DifferentialGame 0 1 0 1 1 where
+  stateOp := fun _ ↦ ContinuousMap.const _ 0
+  controlOp := fun _ _ ↦ ContinuousMap.const _ 0
+  drift := fun _ ↦ ContinuousMap.const _ 0
+  initDemand := fun _ ↦ 0
+  basePayoff := fun _ ↦ 0
+  runningStatePayoff := fun _ ↦ ContinuousMap.const _ 0
+  runningControlPayoff := fun _ ↦ ContinuousMap.const _ (-ContinuousLinearMap.id ℝ (SpatialL2 0 1))
+  terminalPayoff := fun _ ↦ 0
+
+private lemma backwardOperator_negPotentialCounterexampleGame :
+    backwardOperator negPotentialCounterexampleGame zero_le_one 0 = ContinuousMap.const _ 0 := by
+  symm
+  refine eq_backwardOperator_of_isBackwardStrongSolution ?_
+  rw [isBackwardStrongSolution_iff_iccIntegral]
+  intro t
+  have hcurve :
+      backwardDriftCurve negPotentialCounterexampleGame 0 (ContinuousMap.const _ 0) = 0 := by
+    refine ContinuousMap.ext fun τ ↦ ?_
+    simp [backwardDriftCurve_apply, negPotentialCounterexampleGame]
+  rw [hcurve, iccIntegral_zero, add_zero]
+  rfl
+
+private lemma nneGameOperator_negPotentialCounterexampleGame :
+    nneGameOperator negPotentialCounterexampleGame zero_le_one =
+      -ContinuousLinearMap.id ℝ (MarketL2 0 1 1) := by
+  refine ContinuousLinearMap.ext fun u ↦ ?_
+  refine PiLp.ext fun i ↦ ?_
+  fin_cases i
+  have hbw := backwardOperator_negPotentialCounterexampleGame
+  rw [nneGameOperator_apply_coord]
+  change (∑ j : Fin 1, iccIntegral zero_le_one
+      ⟨fun t ↦ backwardOperator negPotentialCounterexampleGame zero_le_one 0 t
+          (negPotentialCounterexampleGame.controlOp 0 j t (u j)),
+        by fun_prop⟩ 0 1) +
+      iccIntegral zero_le_one
+        ⟨fun t ↦ negPotentialCounterexampleGame.runningControlPayoff 0 t (u 0),
+          by fun_prop⟩ 0 1 = -u 0
+  rw [Finset.univ_unique, Finset.sum_singleton]
+  have hzero :
+      (⟨fun t ↦ backwardOperator negPotentialCounterexampleGame zero_le_one 0 t
+          (negPotentialCounterexampleGame.controlOp 0 default t (u default)),
+        by fun_prop⟩ : C(Icc (0 : ℝ) 1, SpatialL2 0 1)) = 0 := by
+    refine ContinuousMap.ext fun t ↦ ?_
+    rw [hbw]
+    simp [negPotentialCounterexampleGame]
+  have hneg :
+      (⟨fun t ↦ negPotentialCounterexampleGame.runningControlPayoff 0 t (u 0),
+        by fun_prop⟩ : C(Icc (0 : ℝ) 1, SpatialL2 0 1)) =
+        ContinuousMap.const _ (-u 0) := by
+    refine ContinuousMap.ext fun _ ↦ ?_
+    simp [negPotentialCounterexampleGame]
+  rw [hzero, iccIntegral_zero, zero_add, hneg, iccIntegral_const]
+  simp
+
+private lemma gamePayoffConst_negPotentialCounterexampleGame :
+    gamePayoffConst negPotentialCounterexampleGame zero_le_one = 0 := by
+  refine PiLp.ext fun i ↦ ?_
+  fin_cases i
+  have hbw := backwardOperator_negPotentialCounterexampleGame
+  rw [gamePayoffConst_apply]
+  have hdrift0 :
+      (⟨fun t ↦ backwardOperator negPotentialCounterexampleGame zero_le_one 0 t
+          (negPotentialCounterexampleGame.drift 0 t),
+        by fun_prop⟩ : C(Icc (0 : ℝ) 1, SpatialL2 0 1)) = 0 := by
+    refine ContinuousMap.ext fun t ↦ ?_
+    rw [hbw]
+    simp [negPotentialCounterexampleGame]
+  change negPotentialCounterexampleGame.basePayoff 0 +
+      backwardOperator negPotentialCounterexampleGame zero_le_one 0
+        ⟨0, left_mem_Icc.mpr zero_le_one⟩ (negPotentialCounterexampleGame.initDemand 0) +
+      iccIntegral zero_le_one
+        ⟨fun t ↦ backwardOperator negPotentialCounterexampleGame zero_le_one 0 t
+            (negPotentialCounterexampleGame.drift 0 t), by fun_prop⟩ 0 1 = 0
+  rw [hdrift0, iccIntegral_zero, hbw]
+  simp [negPotentialCounterexampleGame]
+
+/-- `nneGameOperator negPotentialCounterexampleGame zero_le_one` is self-adjoint. -/
+theorem isSelfAdjoint_nneGameOperator_negPotentialCounterexampleGame :
+    ∀ x y, ⟪nneGameOperator negPotentialCounterexampleGame zero_le_one x, y⟫ =
+      ⟪x, nneGameOperator negPotentialCounterexampleGame zero_le_one y⟫ := by
+  intro x y
+  rw [nneGameOperator_negPotentialCounterexampleGame]
+  simp [inner_neg_left, inner_neg_right]
+
+/-- Remark 3.1 sharpness witness: on `negPotentialCounterexampleGame` (`P = -id`, self-adjoint,
+`Q = 0`), the uniform density `u₀ = const 1` solves `IsNNEVI`, yet does not globally minimize
+`quadraticPotential P Q` over `admissibleMarketSet 0 1 1` (since `errataCounterexampleDensity`
+achieves strictly smaller potential `-1 < -1 / 2`). -/
+theorem not_isMinOn_negPotentialCounterexampleGame :
+    let u₀ : MarketL2 0 1 1 := WithLp.toLp 2 fun _ ↦ constL2 0 1 1
+    IsNNEVI negPotentialCounterexampleGame zero_le_one u₀ ∧
+      ¬ IsMinOn (quadraticPotential (nneGameOperator negPotentialCounterexampleGame zero_le_one)
+          (gamePayoffConst negPotentialCounterexampleGame zero_le_one))
+        (admissibleMarketSet 0 1 1) u₀ := by
+  intro u₀
+  have hu₀_mem : u₀ ∈ admissibleMarketSet 0 1 1 := by
+    rw [mem_admissibleMarketSet_iff]
+    intro i
+    fin_cases i
+    simpa [u₀] using constL2_inv_sub_mem_admissibleDensitySet (zero_lt_one (α := ℝ))
+  have hvi : IsNNEVI negPotentialCounterexampleGame zero_le_one u₀ := by
+    rw [isNNEVI_iff, nneGameOperator_negPotentialCounterexampleGame,
+      gamePayoffConst_negPotentialCounterexampleGame]
+    refine ⟨hu₀_mem, fun Z hZ ↦ ?_⟩
+    rw [add_zero, neg_apply, ContinuousLinearMap.id_apply, inner_neg_left,
+      PiLp.inner_apply, Finset.univ_unique, Finset.sum_singleton, PiLp.sub_apply, inner_sub_right]
+    have hz1 : ⟪u₀ default, Z default⟫ = 1 := by
+      change ⟪constL2 0 1 1, Z default⟫ = 1
+      rw [inner_constL2_one_left]
+      exact admissibleDensitySet_integral_eq_one (mem_admissibleMarketSet_iff.mp hZ default)
+    have hu1 : ⟪u₀ default, u₀ default⟫ = 1 := by
+      change ⟪constL2 0 1 1, constL2 0 1 1⟫ = 1
+      rw [real_inner_self_eq_norm_sq, norm_constL2_sq zero_le_one 1]
+      norm_num
+    linarith
+  refine ⟨hvi, fun hmin ↦ ?_⟩
+  have hz_mem : errataCounterexampleDensity ∈ admissibleMarketSet 0 1 1 :=
+    isNNE_errataCounterexampleDensity.1
+  have hle : quadraticPotential (nneGameOperator negPotentialCounterexampleGame zero_le_one)
+        (gamePayoffConst negPotentialCounterexampleGame zero_le_one) u₀ ≤
+      quadraticPotential (nneGameOperator negPotentialCounterexampleGame zero_le_one)
+        (gamePayoffConst negPotentialCounterexampleGame zero_le_one)
+        errataCounterexampleDensity :=
+    hmin hz_mem
+  rw [quadraticPotential_def, quadraticPotential_def,
+    nneGameOperator_negPotentialCounterexampleGame,
+    gamePayoffConst_negPotentialCounterexampleGame] at hle
+  simp only [neg_apply, ContinuousLinearMap.id_apply, inner_neg_left,
+    inner_zero_left, add_zero] at hle
+  have hu_norm : ⟪u₀, u₀⟫ = 1 := by
+    rw [PiLp.inner_apply, Finset.univ_unique, Finset.sum_singleton]
+    change ⟪constL2 0 1 1, constL2 0 1 1⟫ = 1
+    rw [real_inner_self_eq_norm_sq, norm_constL2_sq zero_le_one 1]
+    norm_num
+  have hz_norm : ⟪errataCounterexampleDensity, errataCounterexampleDensity⟫ = 2 := by
+    rw [PiLp.inner_apply, Finset.univ_unique, Finset.sum_singleton]
+    change ⟪errataCounterexampleDensity 0, errataCounterexampleDensity 0⟫ = 2
+    exact errataCounterexampleDensity_inner_self
+  rw [hu_norm, hz_norm] at hle
+  norm_num at hle
 
 /-- Equivalence between the componentwise payoff variational inequality `IsComponentwiseNNEVI`
 and the product-space variational inequality `IsNNEVI`. -/
@@ -754,7 +918,7 @@ theorem isComponentwiseNNEVI_iff_isNNEVI {a b s T : ℝ} {n : ℕ}
 
 /-- One step of the projected affine iteration `u ↦ P_{U^n}(u - ε₀ • (P u + Q))` for a bounded
 linear operator `P : L(H^n)` and drift `Q ∈ H^n` when `a < b`. -/
-noncomputable def projAffineStep {a b : ℝ} (hab : a < b) {n : ℕ}
+@[expose] noncomputable def projAffineStep {a b : ℝ} (hab : a < b) {n : ℕ}
     (P : MarketL2 a b n →L[ℝ] MarketL2 a b n) (Q : MarketL2 a b n) (ε₀ : ℝ)
     (u : MarketL2 a b n) : MarketL2 a b n :=
   marketProjection hab n (u - ε₀ • (P u + Q))
@@ -786,7 +950,7 @@ theorem isVariationalInequalitySol_iff_projAffineStep_fixed {a b : ℝ} (hab : a
     (convex_admissibleMarketSet a b n) hε₀
 
 /-- Iterated sequence `m ↦ (projAffineStep hab P Q ε₀)^[m] u₀` starting from `u₀`. -/
-noncomputable def projAffineIterSeq {a b : ℝ} (hab : a < b) {n : ℕ}
+@[expose] noncomputable def projAffineIterSeq {a b : ℝ} (hab : a < b) {n : ℕ}
     (P : MarketL2 a b n →L[ℝ] MarketL2 a b n) (Q : MarketL2 a b n) (ε₀ : ℝ)
     (u₀ : MarketL2 a b n) (m : ℕ) : MarketL2 a b n :=
   (projAffineStep hab P Q ε₀)^[m] u₀
@@ -955,7 +1119,7 @@ theorem tendsto_projAffineIterSeq {a b : ℝ} (hab : a < b) {n : ℕ} [NeZero n]
 
 /-- Projected fixed-point map `M(u) = P_{U^n}(u - ε₀ • (P u + Q))` for the noncooperative
 game `G`. -/
-noncomputable def nneStepMap {a b s T : ℝ} (hab : a < b) {n : ℕ}
+@[expose] noncomputable def nneStepMap {a b s T : ℝ} (hab : a < b) {n : ℕ}
     (G : DifferentialGame a b s T n) (hsT : s ≤ T) (ε₀ : ℝ) (u : MarketL2 a b n) :
     MarketL2 a b n :=
   projAffineStep hab (nneGameOperator G hsT) (gamePayoffConst G hsT) ε₀ u
@@ -977,7 +1141,7 @@ theorem isNNEVI_iff_nneStepMap_fixed {a b s T : ℝ} (hab : a < b) {n : ℕ}
     (nneGameOperator G hsT) (gamePayoffConst G hsT) hε₀ u
 
 /-- Contraction iteration sequence `u^{(m)}` starting at the constant vector `(1, ..., 1) ∈ H^n`. -/
-noncomputable def nneIterSeq {a b s T : ℝ} (hab : a < b) {n : ℕ}
+@[expose] noncomputable def nneIterSeq {a b s T : ℝ} (hab : a < b) {n : ℕ}
     (G : DifferentialGame a b s T n) (hsT : s ≤ T) (ε₀ : ℝ) (m : ℕ) : MarketL2 a b n :=
   projAffineIterSeq hab (nneGameOperator G hsT) (gamePayoffConst G hsT) ε₀
     (WithLp.toLp 2 fun _ ↦ constL2 a b 1) m

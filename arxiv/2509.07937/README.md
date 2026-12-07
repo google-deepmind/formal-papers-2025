@@ -1,5 +1,7 @@
 # Improved Hamiltonian Learning and Sparsity Testing Through Bell Sampling (`arXiv:2509.07937`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Improved Hamiltonian learning and sparsity testing through Bell sampling*
 by Savar D. Sinha and Yu Tong (`arXiv:2509.07937`). Every Fact, Lemma, Algorithm, and Theorem in
 `main.tex` (Sections 2–5 and Appendix A) is formalized and proved
@@ -11,7 +13,7 @@ concrete non-degenerate multi-qubit joint non-vacuity witnesses.
 - **Title**: *Improved Hamiltonian learning and sparsity testing through Bell sampling*
 - **Author(s)**: Savar D. Sinha, Yu Tong
 - **Copyright**: Copyright © 2025 Savar D. Sinha, Yu Tong (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.07937 (`arXiv:2509.07937`)
+- **Source**: https://arxiv.org/abs/2509.07937 (`arXiv:2509.07937v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

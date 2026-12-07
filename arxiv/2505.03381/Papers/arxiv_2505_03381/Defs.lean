@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mariia O. Savchenko, Igor I. Skrypnik,
    Yevgeniia A. Yevgenieva, "On the continuity of solutions to the anisotropic N-Laplacian with
-   $L^1$ lower order term", arXiv:2505.03381v2, https://arxiv.org/abs/2505.03381v2, DOI:
+   $L^1$ lower order term", arXiv:2505.03381v1, https://arxiv.org/abs/2505.03381v1, DOI:
    https://doi.org/10.1007/s10231-026-01742-9. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:

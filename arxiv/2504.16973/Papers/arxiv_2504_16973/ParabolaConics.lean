@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes the affine and projective geometry of the two parabolas
 $V_1 = \{(x, x^2) : x \in F\}$ and $V_2 = \{(y, y^2 + 1) : y \in F\}$ in $AG(2, F)$ from
 Section 2 of József Solymosi, *On the Turán number of the $G_{3\times 3}$ in linear hypergraphs*
-(`arXiv:2504.16973v1`):
+(`arXiv:2504.16973v3`):
 
 1. **Two parabolas and projective conic representation**: `parabolaPt`, `shiftedParabolaPt`,
    `twoParabolaPt`, `twoParabolaPt_injective`, homogeneous embedding `toProj`, and symmetric

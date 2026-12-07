@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Concrete counterexamples on canonical carriers (`EuclideanSpace ℝ (Fin d)`, `HolderOnWith`,
 `fullCornerSeq`, `sampleSeq`, `outerFun`, and `approxKST`) documenting the boundary-cell and
 row-wrap hypotheses noted in `README.md#formalization-notes` for *Explicit Construction of
-Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v1`) under standard
+Approximate Kolmogorov Superpositions with C2 Smoothness* (`arXiv:2508.04392v2`) under standard
 Lean axioms.
 
 ## Main declarations

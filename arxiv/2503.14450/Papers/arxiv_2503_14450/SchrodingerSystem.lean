@@ -33,7 +33,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 This module formalizes under standard Lean axioms the bilinear Schrödinger control-to-state
 framework and the exact unitary propagator on the one-dimensional torus for
 Eugenio Pozzoli and Alessandro Scagliotti, *Approximation of diffeomorphisms for quantum state
-transfers* (`arXiv:2503.14450v1`).
+transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -66,14 +66,13 @@ transfers* (`arXiv:2503.14450v1`).
 
 ## Source correspondence
 
-* Section 1.1 (`\eqref{eq:schro}`, `\eqref{def:S}`, Definition 1, `main.tex:91–134`):
+* Section 1.1 (Eq. (1.1), Eq. (1.2), Definition 1, `main.tex:91–134`):
   `l2UnitSphere`, `IsWeakSchrodingerSol`, `IsRiemannianApproxReachable`,
   `IsRiemannianSmallTimeApproxReachable`, `IsRiemannianApproxControllable`,
   `IsRiemannianSmallTimeApproxControllable`.
-* Section 1.2 (`\eqref{eq:rotor}`, `main.tex:148–155`): `rotorFreq`, `rotorPotentials`.
-* Section 2 (`\eqref{eq:schro-simplified}`, `main.tex:180–212`): `freeSchrodingerGroup`,
-  `freeSchrodingerVolGroup`, `torusSchrodingerPropagator`, `IsTorusSmallTimeApproxReachable`,
-  `simplifiedPotentials`, and the unitary Duhamel residual estimate.
+* Section 1.2 (Eq. (1.3), `main.tex:148–153`): `rotorFreq`, `rotorPotentials`.
+* Section 2 (`main.tex:197–225`): `freeSchrodingerGroup`,
+  `freeSchrodingerVolGroup`, `torusSchrodingerPropagator`.
 
 ## Formalization notes
 

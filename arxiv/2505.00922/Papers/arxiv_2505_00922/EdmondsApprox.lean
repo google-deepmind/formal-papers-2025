@@ -4,7 +4,7 @@ Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nicola Galesi, Tony Huynh, Arnaud Patey,
 Fariba Ranjbar, "Cluster deletion in cographs, permutation graphs, and graphs with bounded
 clique number" ("Cluster deletion and clique partitioning in graphs with bounded clique
-number"), arXiv:2505.00922 (v1), https://arxiv.org/abs/2505.00922.
+number"), arXiv:2505.00922 (v2), https://arxiv.org/abs/2505.00922.
 Original paper copyright (c) 2025 the author(s) (\Copyright{Unknown}), licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Approximation Ratio of the `Greedy Edmonds` Algorithm
 
 Formalization of the `2 ω'(G) / (ω'(G) + 1)` approximation ratio for Algorithm 3
-(`Greedy Edmonds`) from Galesi, Huynh, Patey, and Ranjbar (`arXiv:2505.00922v1`, Section 1
+(`Greedy Edmonds`) from Galesi, Huynh, Patey, and Ranjbar (`arXiv:2505.00922v2`, Section 1
 lines 228–252 and Section 6 lines 546–619). All results are proved under standard Lean axioms.
 
 ## Main declarations

@@ -39,7 +39,7 @@ independently perturbed lattices*, `arXiv:2503.02627v1`, under standard Lean axi
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{lemma_exp_exp_stat}`, `\label{eq_expec_stat}` (lines 830–845): `lemma_exp_exp_stat`.
+  - Lemma 5.1, Eq. (42) (lines 830–845): `lemma_exp_exp_stat`.
 -/
 
 public section

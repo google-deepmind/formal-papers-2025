@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tung Nguyen, Alex Scott, Paul Seymour,
-   "Asymptotic structure. II. Path-width and additive quasi-isometry", arXiv:2509.09031 (v1),
-   https://arxiv.org/abs/2509.09031v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Asymptotic structure. II. Path-width and additive quasi-isometry", arXiv:2509.09031 (v3),
+   https://arxiv.org/abs/2509.09031v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Order.Zorn
 # Spanning Near-Geodesics and Geodesic Augmentation (`tidyneargeo`, `addgeo`, `addgeo0`)
 
 Formalizes Sections 5.2, 6.5, and 6.6 of Nguyen, Scott, and Seymour (*Asymptotic structure. II.
-Path-width and additive quasi-isometry*, `arXiv:2509.09031v1`) under standard Lean axioms:
+Path-width and additive quasi-isometry*, `arXiv:2509.09031v3`) under standard Lean axioms:
 - `not_tidyneargeo_disconnected`: disproof of the literal statement of `6.5`
   when `H.Connected` is omitted.
 - `tidyneargeo`: Theorem `6.5`, existence of a `2 * C ^ 2`-separated, `3 * C ^ 2`-spanning sequence

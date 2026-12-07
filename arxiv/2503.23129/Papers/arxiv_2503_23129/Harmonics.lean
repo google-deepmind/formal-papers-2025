@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michaël Darche, Raphaël Assier, Sébastien
    Guenneau, Bruno Lombard, Marie Touboul, "Scattering of transient waves by an interface with
-   time-modulated jump conditions", arXiv:2503.23129 (v1), https://arxiv.org/abs/2503.23129.
+   time-modulated jump conditions", arXiv:2503.23129 (v2), https://arxiv.org/abs/2503.23129.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,6 +21,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 import Mathlib.Analysis.SpecialFunctions.Exp
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.MeasureTheory.Function.JacobianOneDim
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.Algebra.InfiniteSum.Group
 import Mathlib.Topology.Algebra.InfiniteSum.Ring
@@ -30,7 +31,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 Floquet harmonic series ansatz, infinite and truncated tridiagonal scattering systems, sinusoidal
 and general periodic reflectionless impedance matching, periodic reciprocity shift invariance, and
-exact static reflection and transmission coefficients for `arXiv:2503.23129v1` under standard Lean
+exact static reflection and transmission coefficients for `arXiv:2503.23129v2` under standard Lean
 axioms.
 
 ## Main declarations
@@ -60,17 +61,16 @@ axioms.
 
 ## Source correspondence
 
-- `crmeca-V2_clean.tex`, Section 2.4 (`\label{SecContinuHarm}`, `\eqref{AnsatzRT}`,
-  `\eqref{SysPsi}`, `\eqref{SysPhi}`, `\eqref{RkTk}`, `\eqref{Z_KMT}`), Section 4.4 (periodic
-  reciprocity shift, line 1024), and Appendix A
-  (`\label{AppRT}`, `\eqref{NotaImpedance}`–`\eqref{RT}`).
+- `crmeca-V2_clean.tex`, Section 2.4 (`Eq. (2.15)`–`Eq. (2.23)`, `Proposition 4`, `Remark 2`,
+  lines 383–554), Section 4.4 (periodic reciprocity shift, line 1024), and Appendix A
+  (`Eq. (A.1)`–`Eq. (A.2)`, lines 1063–1088).
 
 ## Formalization Notes
 
-- Appendix A (`\eqref{NotaImpedance}`–`\eqref{RT}`, lines 1074–1088): `\eqref{NotaImpedance}` writes
-  `ω_♯² = 𝒞₀ ℳ₀ / 4` instead of `4 / (𝒞₀ ℳ₀)`, `\eqref{RT}` uses prefactor `2 Z₂ = 2 ρ₀ c₁` in
-  `T(ω)` instead of `2 Z₀ = 2 ρ₀ c₀` (or `2 Z₁ = 2 ρ₁ c₁` for stress), and `R(ω)` has opposite sign
-  from `R_v(ω)` on the non-cross terms while differing from `R_σ(ω)` on the cross-dissipation
+- Appendix A (`Eq. (A.1)`–`Eq. (A.2)`, lines 1074–1088): `Eq. (A.1)` writes `ω_♯² = 𝒞₀ ℳ₀ / 4`
+  instead of `4 / (𝒞₀ ℳ₀)`, `Eq. (A.2)` uses prefactor `2 Z₂ = 2 ρ₀ c₁` in `T(ω)` instead of
+  `2 Z₀ = 2 ρ₀ c₀` (or `2 Z₁ = 2 ρ₁ c₁` for stress), and `R(ω)` has opposite sign from
+  `R_v(ω)` on the non-cross terms while differing from `R_σ(ω)` on the cross-dissipation
   imaginary sign (witnessed by `printedStaticRT_discrepancy`).
 -/
 
@@ -789,13 +789,12 @@ theorem harmonicSystem_eq_of_impedance_matching {ρ c C₀ M₀ QC₀ QM₀ εC 
       simp only [reducedInertiaDissip_apply, reducedComplianceDissip_apply, hQM₀]; field_simp [hZ],
     hεM, hεQM, and_self]
 
-/-- General periodic impedance matching: for any `T`-periodic continuous modulation `IM`
-(with `𝒞 = 0` or `𝒞 > 0` everywhere) satisfying `ℳ(t) = Z² 𝒞(t)` and `𝒬_M(t) = Z² 𝒬_C(t)`,
+/-- General periodic impedance matching: for any `T`-periodic modulation `IM` (with no
+continuity assumption on `IM.compliance`) satisfying `ℳ(t) = Z² 𝒞(t)` and `𝒬_M(t) = Z² 𝒬_C(t)`,
 every right-outgoing wave with bounded reflected trace has zero reflection at all times. -/
 theorem general_periodic_impedance_matching_no_reflection (IM : InterfaceModulation) {Z T x₀ B : ℝ}
     {v σ : ℝ → ℝ → ℂ} (hZ : 0 < Z) (hT : 0 < T)
-    (hper : Function.Periodic IM.compliance T) (hcont : Continuous IM.compliance)
-    (hpos_or_zero : (∀ t : ℝ, IM.compliance t = 0) ∨ (∀ t : ℝ, 0 < IM.compliance t))
+    (hper : Function.Periodic IM.compliance T)
     (hM_match : ∀ t : ℝ, IM.inertia t = Z ^ 2 * IM.compliance t)
     (hQM_match : ∀ t : ℝ, IM.inertiaDissip t = Z ^ 2 * IM.complianceDissip t)
     (hjump : ∀ t : ℝ, HasComplexModulatedJumpAt IM x₀ v σ t)
@@ -844,65 +843,202 @@ theorem general_periodic_impedance_matching_no_reflection (IM : InterfaceModulat
               (Z : ℂ) * ((IM.complianceDissip t : ℝ) : ℂ) * ((Z : ℂ) * r t) := by ring
           _ = _ := by rw [hi]; ring]
     linear_combination -hj + (Z : ℂ) * ((IM.complianceDissip t : ℝ) : ℂ) * hm t
-  rcases hpos_or_zero with hzero | hpos
-  · intro t
-    have hd0 := (hqd t).unique (by
-      rw [show q = fun _ ↦ 0 from funext fun s ↦ by simp [q, hzero s]]
-      exact hasDerivAt_const t (0 : ℂ))
+  let ψ : ℝ → ℝ := fun s ↦ (q s).re * (q s).re + (q s).im * (q s).im
+  have hns (s : ℝ) : ψ s = ‖q s‖ ^ 2 := (normSq_apply (q s)).symm.trans (normSq_eq_norm_sq (q s))
+  have hψ_nonneg (s : ℝ) : 0 ≤ ψ s := by rw [hns s]; exact sq_nonneg _
+  have hψd (s : ℝ) : HasDerivAt ψ
+      (-2 * IM.compliance s * (2 / Z + IM.complianceDissip s) *
+        ((r s).re ^ 2 + (r s).im ^ 2)) s := by
+    have hre := (reCLM.hasFDerivAt (x := q s)).comp_hasDerivAt s (hqd s)
+    have him := (imCLM.hasFDerivAt (x := q s)).comp_hasDerivAt s (hqd s)
+    convert (hre.mul hre).add (him.mul him) using 1
+    · ext u; rfl
+    · dsimp only [Pi.add_apply, Pi.mul_apply, Function.comp_apply, q]
+      simp only [reCLM_apply, imCLM_apply, mul_re, mul_im, neg_re, neg_im, ofReal_re, ofReal_im]
+      ring
+  have hanti : Antitone ψ :=
+    antitone_of_deriv_nonpos (fun s ↦ (hψd s).differentiableAt) fun s ↦ by
+      rw [(hψd s).deriv]
+      exact mul_nonpos_of_nonpos_of_nonneg
+        (mul_nonpos_of_nonpos_of_nonneg
+          (mul_nonpos_of_nonpos_of_nonneg (by norm_num) (IM.compliance_nonneg s))
+          (add_pos_of_pos_of_nonneg (div_pos two_pos hZ) (IM.complianceDissip_nonneg s)).le)
+        (add_nonneg (sq_nonneg _) (sq_nonneg _))
+  by_cases hzero : ∃ t₀ : ℝ, IM.compliance t₀ = 0
+  · obtain ⟨t₀, ht₀⟩ := hzero
+    have hq_all_zero : q = fun _ ↦ 0 := funext fun t ↦ by
+      obtain ⟨n, hn⟩ := exists_nat_gt ((t₀ - t) / T)
+      have hle : t₀ - (n : ℝ) * T ≤ t := by
+        have h1 : t₀ - t < (n : ℝ) * T := (div_lt_iff₀ hT).mp hn
+        linarith
+      have hc0 : IM.compliance (t₀ - (n : ℝ) * T) = 0 := by
+        have hper_z := hper.int_mul (-n : ℤ) t₀
+        simpa [sub_eq_add_neg, Int.cast_neg, Int.cast_natCast, neg_mul] using hper_z.trans ht₀
+      have hψ0 : ψ (t₀ - (n : ℝ) * T) = 0 := by simp [ψ, q, hc0]
+      have hψt : ψ t = 0 := le_antisymm ((hanti hle).trans_eq hψ0) (hψ_nonneg t)
+      rw [hns t] at hψt
+      exact norm_eq_zero.mp (sq_eq_zero_iff.mp hψt)
+    intro t
+    have hd0 := (hqd t).unique (by rw [hq_all_zero]; exact hasDerivAt_const t (0 : ℂ))
     exact (mul_eq_zero.mp (neg_eq_zero.mp hd0)).resolve_left (by
       exact_mod_cast (add_pos_of_pos_of_nonneg (div_pos two_pos hZ)
         (IM.complianceDissip_nonneg t)).ne')
-  · obtain ⟨tmin, _, htmin⟩ := isCompact_Icc.exists_isMinOn ⟨0, left_mem_Icc.mpr hT.le⟩
-      hcont.continuousOn
-    obtain ⟨tmax, _, htmax⟩ := isCompact_Icc.exists_isMaxOn ⟨0, left_mem_Icc.mpr hT.le⟩
-      hcont.continuousOn
-    have hcb (t : ℝ) :
-        IM.compliance tmin ≤ IM.compliance t ∧ IM.compliance t ≤ IM.compliance tmax := by
-      obtain ⟨s, hs, hts⟩ := hper.exists_mem_Ico hT t 0; rw [zero_add] at hs
-      exact ⟨hts ▸ htmin (Ico_subset_Icc_self hs), hts ▸ htmax (Ico_subset_Icc_self hs)⟩
-    have hcmax : 0 < IM.compliance tmax := lt_of_lt_of_le (hpos tmin) ((hcb 0).1.trans (hcb 0).2)
-    set δ : ℝ := (2 / Z) / IM.compliance tmax; have hδ : 0 < δ := div_pos (div_pos two_pos hZ) hcmax
-    let φ : ℝ → ℝ := fun s ↦ Real.exp (2 * δ * s) * ((q s).re * (q s).re + (q s).im * (q s).im)
-    have hφd (s : ℝ) : HasDerivAt φ (Real.exp (2 * δ * s) * 2 * IM.compliance s *
-        ((r s).re ^ 2 + (r s).im ^ 2) *
-        (δ * IM.compliance s - (2 / Z + IM.complianceDissip s))) s := by
-      have hexp : HasDerivAt (fun u : ℝ ↦ Real.exp (2 * δ * u))
-          (Real.exp (2 * δ * s) * (2 * δ)) s := by
-        simpa [mul_comm] using ((hasDerivAt_id s).const_mul (2 * δ)).exp
-      have hre := (reCLM.hasFDerivAt (x := q s)).comp_hasDerivAt s (hqd s)
-      have him := (imCLM.hasFDerivAt (x := q s)).comp_hasDerivAt s (hqd s)
-      convert hexp.mul ((hre.mul hre).add (him.mul him)) using 1
-      · ext u; rfl
-      · dsimp only [Pi.add_apply, Pi.mul_apply, Function.comp_apply, q]
-        simp only [reCLM_apply, imCLM_apply, mul_re, mul_im, neg_re, neg_im, ofReal_re, ofReal_im]
+  · have hpos : ∀ t : ℝ, 0 < IM.compliance t := fun t ↦
+      lt_of_le_of_ne (IM.compliance_nonneg t) (Ne.symm (not_exists.mp hzero t))
+    intro t₀; by_contra hr0
+    have hq0_ne : q t₀ ≠ 0 := mul_ne_zero (by exact_mod_cast (hpos t₀).ne') hr0
+    let c₀ : ℝ := ψ t₀
+    have hc₀ : 0 < c₀ := by dsimp [c₀]; rw [hns t₀]; exact sq_pos_of_pos (norm_pos_iff.mpr hq0_ne)
+    let M₀ : ℝ := (IM.compliance t₀ * max B 0) ^ 2
+    have hψ_bdd : ∀ n : ℕ, ψ (t₀ - (n : ℝ) * T) ≤ M₀ := fun n ↦ by
+      rw [hns]
+      have hcn : IM.compliance (t₀ - (n : ℝ) * T) = IM.compliance t₀ := by
+        simpa [sub_eq_add_neg, Int.cast_neg, Int.cast_natCast, neg_mul] using
+          hper.int_mul (-n : ℤ) t₀
+      have hqn : ‖q (t₀ - (n : ℝ) * T)‖ ≤ IM.compliance t₀ * max B 0 := by
+        rw [show ‖q (t₀ - (n : ℝ) * T)‖ = IM.compliance (t₀ - (n : ℝ) * T) *
+            ‖r (t₀ - (n : ℝ) * T)‖ by
+          simp only [q, norm_mul, norm_real, Real.norm_of_nonneg (hpos _).le]]
+        rw [hcn]
+        exact mul_le_mul_of_nonneg_left ((hbound _).trans (le_max_left B 0)) (hpos t₀).le
+      exact pow_le_pow_left₀ (norm_nonneg _) hqn 2
+    let g : ℝ → ℝ := fun s ↦ -deriv ψ s
+    have hg_meas : Measurable g := (measurable_deriv ψ).neg
+    have hstep (n : ℕ) :
+        ∫⁻ x in Ioo (0 : ℝ) T, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x)) ≤
+          ENNReal.ofReal (ψ (t₀ - ((n : ℝ) + 1) * T) - ψ (t₀ - (n : ℝ) * T)) := by
+      let a := t₀ - ((n : ℝ) + 1) * T
+      let b := t₀ - (n : ℝ) * T
+      have hab : a ≤ b := by dsimp [a, b]; linarith
+      have hjac := MeasureTheory.lintegral_deriv_eq_volume_image_of_antitoneOn
+        measurableSet_Icc (fun s _ ↦ (hψd s).hasDerivWithinAt) (hanti.antitoneOn _)
+        (s := Icc a b)
+      have hsub_img : ψ '' Icc a b ⊆ Icc (ψ b) (ψ a) := by
+        rintro y ⟨s, hs, rfl⟩; exact ⟨hanti hs.2, hanti hs.1⟩
+      have hvol : MeasureTheory.volume (ψ '' Icc a b) ≤ ENNReal.ofReal (ψ a - ψ b) :=
+        (MeasureTheory.measure_mono hsub_img).trans_eq Real.volume_Icc
+      have hderiv_eq : ∀ s : ℝ, -((hψd s).differentiableAt |> fun _ ↦
+          (-2 * IM.compliance s * (2 / Z + IM.complianceDissip s) *
+            ((r s).re ^ 2 + (r s).im ^ 2))) = g s := fun s ↦ by
+        simp only [g, (hψd s).deriv]
+      have hIoo_le : ∫⁻ s in Ioo a b, ENNReal.ofReal (g s) ≤ ENNReal.ofReal (ψ a - ψ b) := by
+        have h1 : ∫⁻ s in Ioo a b, ENNReal.ofReal (g s) ≤
+            ∫⁻ s in Icc a b, ENNReal.ofReal (g s) :=
+          MeasureTheory.lintegral_mono_set Ioo_subset_Icc_self
+        have h2 : ∫⁻ s in Icc a b, ENNReal.ofReal (g s) =
+            ∫⁻ s in Icc a b, ENNReal.ofReal
+              (-(-2 * IM.compliance s * (2 / Z + IM.complianceDissip s) *
+                ((r s).re ^ 2 + (r s).im ^ 2))) :=
+          MeasureTheory.setLIntegral_congr_fun measurableSet_Icc fun s _ ↦ by
+            simp only [g, (hψd s).deriv]
+        rw [h2, hjac] at h1
+        exact h1.trans hvol
+      have htrans : ∫⁻ x in Ioo (0 : ℝ) T, ENNReal.ofReal (g (a + x)) =
+          ∫⁻ s in Ioo a b, ENNReal.ofReal (g s) := by
+        rw [← MeasureTheory.lintegral_indicator measurableSet_Ioo,
+          ← MeasureTheory.lintegral_indicator measurableSet_Ioo,
+          ← MeasureTheory.lintegral_add_left_eq_self
+            (Set.indicator (Ioo a b) (fun s ↦ ENNReal.ofReal (g s))) a]
+        congr 1; ext x
+        have hx_iff : a + x ∈ Ioo a b ↔ x ∈ Ioo (0 : ℝ) T := by
+          simp only [mem_Ioo, a, b]; constructor <;> intro ⟨h1, h2⟩ <;> constructor <;> linarith
+        by_cases hx : x ∈ Ioo (0 : ℝ) T
+        · rw [Set.indicator_of_mem hx, Set.indicator_of_mem (hx_iff.mpr hx)]
+        · rw [Set.indicator_of_notMem hx, Set.indicator_of_notMem (mt hx_iff.mp hx)]
+      exact htrans.trans_le hIoo_le
+    have htsum_le :
+        (∑' n : ℕ, ∫⁻ x in Ioo (0 : ℝ) T, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x))) ≤
+          ENNReal.ofReal M₀ := by
+      refine ENNReal.tsum_le_of_sum_range_le fun N ↦ ?_
+      have hsum_le :
+          (∑ n ∈ Finset.range N,
+              ∫⁻ x in Ioo (0 : ℝ) T, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x))) ≤
+            ∑ n ∈ Finset.range N,
+              ENNReal.ofReal (ψ (t₀ - ((n : ℝ) + 1) * T) - ψ (t₀ - (n : ℝ) * T)) :=
+        Finset.sum_le_sum fun n _ ↦ hstep n
+      have htele :
+          (∑ n ∈ Finset.range N,
+              ENNReal.ofReal (ψ (t₀ - ((n : ℝ) + 1) * T) - ψ (t₀ - (n : ℝ) * T))) =
+            ENNReal.ofReal (ψ (t₀ - (N : ℝ) * T) - ψ t₀) := by
+        rw [← ENNReal.ofReal_sum_of_nonneg (fun n _ ↦ sub_nonneg.mpr (hanti (by linarith)))]
+        congr 1
+        have hsum := Finset.sum_range_sub (fun n : ℕ ↦ ψ (t₀ - (n : ℝ) * T)) N
+        simpa [Nat.cast_add, Nat.cast_one, add_mul, one_mul] using hsum
+      refine hsum_le.trans (htele.trans_le (ENNReal.ofReal_le_ofReal ?_))
+      linarith [hψ_bdd N, hψ_nonneg t₀]
+    have hint_lt :
+        (∫⁻ x in Ioo (0 : ℝ) T, ∑' n : ℕ, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x))) < ⊤ := by
+      have htsum_eq :
+          (∫⁻ x in Ioo (0 : ℝ) T, ∑' n : ℕ, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x))) =
+            ∑' n : ℕ, ∫⁻ x in Ioo (0 : ℝ) T, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x)) :=
+        MeasureTheory.lintegral_tsum (β := ℕ)
+          (μ := MeasureTheory.volume.restrict (Ioo (0 : ℝ) T))
+          (f := fun (n : ℕ) (x : ℝ) ↦ ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x))) fun n ↦
+          (hg_meas.comp (measurable_const_add _)).ennreal_ofReal.aemeasurable
+      rw [htsum_eq]
+      exact htsum_le.trans_lt ENNReal.ofReal_lt_top
+    have hae_fin : ∀ᵐ x ∂(MeasureTheory.volume.restrict (Ioo (0 : ℝ) T)),
+        (∑' n : ℕ, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x))) < ⊤ :=
+      MeasureTheory.ae_lt_top' (AEMeasurable.tsum fun n ↦
+        (hg_meas.comp (measurable_const_add _)).ennreal_ofReal.aemeasurable) hint_lt.ne
+    have hvol_ne : MeasureTheory.volume (Ioo (0 : ℝ) T) ≠ 0 := by
+      rw [Real.volume_Ioo, sub_zero, ne_eq, ENNReal.ofReal_eq_zero]; linarith
+    have hne : (MeasureTheory.ae (MeasureTheory.volume.restrict (Ioo (0 : ℝ) T))).NeBot :=
+      MeasureTheory.ae_neBot.mpr
+        (by simpa [MeasureTheory.Measure.restrict_apply_univ] using hvol_ne)
+    obtain ⟨x, hx_fin, hx_mem⟩ :=
+      (hae_fin.and (MeasureTheory.ae_restrict_mem measurableSet_Ioo)).exists
+    have hCx : 0 < IM.compliance (t₀ + x) := hpos (t₀ + x)
+    let δ : ℝ := 2 * (2 / Z) * c₀ / IM.compliance (t₀ + x)
+    have hδ : 0 < δ := div_pos (mul_pos (mul_pos two_pos (div_pos two_pos hZ)) hc₀) hCx
+    have hlow (n : ℕ) : ENNReal.ofReal δ ≤
+        ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x)) := by
+      apply ENNReal.ofReal_le_ofReal
+      let tn := t₀ - ((n : ℝ) + 1) * T + x
+      have ht_le : tn ≤ t₀ := by dsimp [tn]; nlinarith [hx_mem.2]
+      have hψ_ge : c₀ ≤ ψ tn := hanti ht_le
+      have hC_eq : IM.compliance tn = IM.compliance (t₀ + x) := by
+        have hper_z := hper.int_mul (-(n + 1 : ℤ)) (t₀ + x)
+        have heq : tn = t₀ + x + ((-(n + 1 : ℤ) : ℤ) : ℝ) * T := by
+          dsimp [tn]; push_cast; ring
+        rw [heq]; exact hper_z
+      have hnorm_r : (r tn).re ^ 2 + (r tn).im ^ 2 = ‖r tn‖ ^ 2 := by
+        calc (r tn).re ^ 2 + (r tn).im ^ 2
+            = (r tn).re * (r tn).re + (r tn).im * (r tn).im := by ring
+          _ = ‖r tn‖ ^ 2 :=
+              (Complex.normSq_apply (r tn)).symm.trans (Complex.normSq_eq_norm_sq (r tn))
+      have hq_norm : ψ tn = (IM.compliance (t₀ + x)) ^ 2 * ‖r tn‖ ^ 2 := by
+        rw [hns tn]
+        simp only [q, norm_mul, norm_real, hC_eq, Real.norm_of_nonneg hCx.le]
         ring
-    have hanti : Antitone φ :=
-      antitone_of_deriv_nonpos (fun s ↦ (hφd s).differentiableAt) fun s ↦ by
-      rw [(hφd s).deriv]
-      have h1 : δ * IM.compliance s ≤ 2 / Z :=
-        (mul_le_mul_of_nonneg_left (hcb s).2 hδ.le).trans_eq (div_mul_cancel₀ _ hcmax.ne')
-      exact mul_nonpos_of_nonneg_of_nonpos
-        (mul_nonneg (mul_nonneg (mul_nonneg (Real.exp_pos _).le zero_le_two) (hpos s).le)
-          (add_nonneg (sq_nonneg _) (sq_nonneg _))) (by linarith [IM.complianceDissip_nonneg s])
-    intro t
-    have hns (s : ℝ) : (q s).re * (q s).re + (q s).im * (q s).im = ‖q s‖ ^ 2 :=
-      (normSq_apply (q s)).symm.trans (normSq_eq_norm_sq (q s))
-    have hφ_le : φ t ≤ 0 := le_of_tendsto_of_tendsto tendsto_const_nhds (by
-        simpa using (Real.tendsto_exp_atBot.comp
-          (Tendsto.const_mul_atBot (mul_pos two_pos hδ) tendsto_id)).mul_const
-          ((IM.compliance tmax * B) ^ 2)) <| by
-      filter_upwards [eventually_le_atBot t] with t₀ ht₀
-      have hbq : ‖q t₀‖ ≤ IM.compliance tmax * B := by
-        rw [show ‖q t₀‖ = IM.compliance t₀ * ‖r t₀‖ by
-          simp only [q, norm_mul, norm_real, Real.norm_of_nonneg (hpos t₀).le]]
-        exact mul_le_mul (hcb t₀).2 (hbound t₀) (norm_nonneg _) hcmax.le
-      calc φ t ≤ φ t₀ := hanti ht₀
-        _ = Real.exp (2 * δ * t₀) * ‖q t₀‖ ^ 2 := by simp [φ, hns]
-        _ ≤ Real.exp (2 * δ * t₀) * (IM.compliance tmax * B) ^ 2 := by gcongr
-    have hq0 : q t = 0 := norm_le_zero_iff.mp (by
-      have hsq0 := nonpos_of_mul_nonpos_right (by simpa [φ, hns] using hφ_le) (Real.exp_pos _)
-      nlinarith [norm_nonneg (q t)])
-    exact (mul_eq_zero.mp hq0).resolve_left (by exact_mod_cast (hpos t).ne')
+      have hg_eq : g tn = 2 * IM.compliance (t₀ + x) * (2 / Z + IM.complianceDissip tn) *
+          ‖r tn‖ ^ 2 := by
+        dsimp [g]; rw [(hψd tn).deriv, hC_eq, hnorm_r]; ring
+      rw [show t₀ - ((n : ℝ) + 1) * T + x = tn from rfl, hg_eq]
+      have h1 : 2 * (2 / Z) * IM.compliance (t₀ + x) * ‖r tn‖ ^ 2 ≤
+          2 * IM.compliance (t₀ + x) * (2 / Z + IM.complianceDissip tn) * ‖r tn‖ ^ 2 := by
+        have hdiss := IM.complianceDissip_nonneg tn
+        have hnonneg : 0 ≤ IM.compliance (t₀ + x) * ‖r tn‖ ^ 2 :=
+          mul_nonneg hCx.le (sq_nonneg _)
+        nlinarith
+      refine le_trans ?_ h1
+      rw [div_le_iff₀ hCx]
+      calc 2 * (2 / Z) * c₀
+          ≤ 2 * (2 / Z) * ψ tn := mul_le_mul_of_nonneg_left hψ_ge (by positivity)
+        _ = 2 * (2 / Z) * IM.compliance (t₀ + x) * ‖r tn‖ ^ 2 * IM.compliance (t₀ + x) := by
+            rw [hq_norm]; ring
+    obtain ⟨N, hN⟩ := ENNReal.exists_nat_mul_gt (a := ENNReal.ofReal δ)
+      (by simpa [ENNReal.ofReal_eq_zero] using hδ) hx_fin.ne
+    have hcontra : (N : ENNReal) * ENNReal.ofReal δ ≤
+        ∑' n : ℕ, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x)) := by
+      have h1 : (N : ENNReal) * ENNReal.ofReal δ ≤
+          ∑ n ∈ Finset.range N, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x)) := by
+        calc (N : ENNReal) * ENNReal.ofReal δ
+            = ∑ _ ∈ Finset.range N, ENNReal.ofReal δ := by simp
+          _ ≤ ∑ n ∈ Finset.range N, ENNReal.ofReal (g (t₀ - ((n : ℝ) + 1) * T + x)) :=
+              Finset.sum_le_sum fun n _ ↦ hlow n
+      exact h1.trans (sum_le_tsum (Finset.range N))
+    exact not_lt_of_ge hcontra hN
 
 /-- Sinusoidal impedance matching: in a homogeneous medium of impedance `Z = ρ c`, if
 `ℳ₀ = Z² 𝒞₀`, `𝒬_{M₀} = Z² 𝒬_{C₀}`, `ε_M = ε_C`, and `ε_{Q_M} = ε_{Q_C}`, then no reflected
@@ -938,12 +1074,6 @@ theorem sinusoidal_impedance_matching_no_reflection {ρ c C₀ M₀ QC₀ QM₀ 
           field_simp [hΩ]; ring, Real.sin_sub_two_pi]
       · rw [abs_of_pos hp, show Ω * (s + 2 * Real.pi / Ω) = Ω * s + 2 * Real.pi by
           field_simp [hΩ], Real.sin_add_two_pi])
-    (by rw [show IM.compliance = fun t ↦ C₀ * (1 + εC * Real.sin (Ω * t)) from funext fun t ↦
-          sinusoidalInterfaceModulation_compliance C₀ M₀ QC₀ QM₀ εC εM εQC εQM Ω
-            hC₀ hM₀ hQC₀ hQM₀ hεC hεM hεQC hεQM t]; fun_prop)
-    (hC₀.eq_or_lt.imp (fun h t ↦ by simp [IM, ← h]) (fun h t ↦ by
-      simp only [IM, sinusoidalInterfaceModulation_compliance]
-      exact mul_pos h (one_add_mul_sin_pos hεC (Ω * t))))
     (fun t ↦ by simp only [IM, sinusoidalInterfaceModulation_inertia,
       sinusoidalInterfaceModulation_compliance, hM₀_match, hεM_match]; ring)
     (fun t ↦ by simp only [IM, sinusoidalInterfaceModulation_inertiaDissip,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Himmel, "Homogeneity",
-   arXiv:2509.25227 (v1), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
+   arXiv:2509.25227 (v2), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,7 +15,7 @@ public import Papers.arxiv_2509_25227.Defs
 /-!
 # Algebraic Properties of Homogeneity Functionals
 
-This module formalizes Section 1.4 of Martin Himmel, *Homogeneity* (`arXiv:2509.25227v1`),
+This module formalizes Section 1.4 of Martin Himmel, *Homogeneity* (`arXiv:2509.25227v2`),
 analyzing the linearity, multiplicativity, dual multiplicativity, exponential/Möbius behavior, and
 generator-inversion identities of the additive, exponential, multiplicative, and logarithmic
 homogeneity functionals `addHom`, `expHom`, `mulHom`, and `logHom`.

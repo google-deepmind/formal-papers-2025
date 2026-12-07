@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Computability.Primrec.List
 # Primitive and $\mu$-Recursive Tuple Functions and Sequence Encodings
 
 This module formalizes the recursion-theoretic framework of Gkekas, Mitsiou, Souldatos, and
-Karagiannidis (`arXiv:2511.01414v1`) under standard Lean axioms: $n$-ary partial functions,
+Karagiannidis (`arXiv:2511.01414v2`) under standard Lean axioms: $n$-ary partial functions,
 composition, primitive recursion, unbounded minimization, primitive recursive and $\mu$-recursive
 functions and relations, their equivalence with Mathlib's `Primrec`, `Partrec`, `PrimrecPred`, and
 `ComputablePred`, closure properties under arithmetic, case splits, bounded minimization, Boolean

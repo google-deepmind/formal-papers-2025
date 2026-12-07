@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swantje Mahncke, Malte Ott, Lars C.
    Reining, Thomas S. A. Wallis, "Ideal Observer for Segmentation of Dead Leaves Images",
-   arXiv:2512.05539 (v1), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
+   arXiv:2512.05539 (v3), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,9 +17,9 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Leaf Probability Theorem and Antiderivative Interval Reduction
 
-Formalization of Theorem 2 (`\label{thm:leaf prob}`) and the open-interval Fubini reduction from
+Formalization of Theorem 2 and the open-interval Fubini reduction from
 Section 3.1.2 (`prior.tex`) of Mahncke, Ott, Reining, and Wallis, *"Ideal Observer for
-Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v1`), proved under standard Lean axioms.
+Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v3`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v1`), proved under standa
   `intervalIntegrable_mul_volume_nonEmptyPos_on_Ioo`: continuity and interval integrability on
   each open subinterval `(r_l, r_r)`.
 * `inclusionProb_eq_sum_sortedCriticalRadii_arcIntegrals`,
-  `prob_leafHitNonempty_eq_sum_sortedCriticalRadii_arcIntegrals`: `\label{thm:leaf prob}` for
+  `prob_leafHitNonempty_eq_sum_sortedCriticalRadii_arcIntegrals`: Theorem 2 for
   exact leaves `L_a = v` and non-empty leaves `L_a ≠ ∅`.
 * `inclusionProb_powerLaw_eq_sum_antideriv_integrals`,
   `prob_leafHitNonempty_powerLaw_eq_sum_antideriv_integrals`: power-law radius reduction to
@@ -42,11 +42,11 @@ Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v1`), proved under standa
 
 ## Source correspondence
 
-* Section 3.1.2 (`prior.tex`): `\label{thm:leaf prob}` (`prior.tex:1238-1255`, `1310-1311`),
-  repaired `\label{prop:constructive computation}` intermediate steps (`prior.tex:1536-1559`).
+* Section 3.1.2 (`prior.tex`): Theorem 2 (`prior.tex:818-835`, `887-891`),
+  repaired Proposition 1 intermediate steps (`prior.tex:1058-1071`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_05539
 
@@ -258,7 +258,7 @@ private lemma circle_arcIntegrals_possiblePos_eq
               (L[if k + 1 < L.length then k + 1 else 0]'(by split_ifs <;> omega)).2 r -
               arcAreaAntideriv x (L[k]'hk_len).1 (L[k]'hk_len).2 r)
           else 0 := fun k hk ↦ by
-      have hk_len : k < L.length := Finset.mem_range.mp (Finset.mem_filter.mp hk).1
+      have hk_len : k < L.length := (mem_activeElementaryArcIndices_iff.mp hk).1
       rw [dite_eq_left hk_len, integral_arcAreaIntegrand_eq_sub, hend_ev k hk_len,
         hstart_ev k hk_len]
       dsimp only [nextFin]
@@ -289,7 +289,7 @@ private lemma circle_arcIntegrals_possiblePos_eq
     · let G : EuclideanSpace ℝ (Fin 2) × Bool → ℝ := fun l ↦ arcAreaAntideriv x l.1 l.2 r
       have hact_eq : (Finset.range L.length).filter (· ∈ act) = act := by
         ext k; simp only [Finset.mem_filter, Finset.mem_range]
-        exact ⟨And.right, fun h ↦ ⟨Finset.mem_range.mp (Finset.mem_filter.mp h).1, h⟩⟩
+        exact ⟨And.right, fun h ↦ ⟨(mem_activeElementaryArcIndices_iff.mp h).1, h⟩⟩
       have hnext_prev : ∀ k < L.length,
           (let n := if k + 1 < L.length then k + 1 else 0
            if n = 0 then L.length - 1 else n - 1) = k := fun k hk ↦ by
@@ -470,11 +470,9 @@ theorem volume_nonEmptyPos_eq_wrap_add_sum_arcAreaAntideriv
     simp [isRelevantPoint_iff, isNonEmptyRelevantPoint_iff]
   have hact_eq : ∀ x l₀, nonEmptyActiveElementaryArcIndices a x l₀ r =
       activeElementaryArcIndices a ∅ x l₀ r := fun x l₀ ↦ by
-    ext k; refine ⟨fun hk ↦ ?_, fun hk ↦ ?_⟩
-    · have hk' := Finset.mem_filter.mp hk
-      exact Finset.mem_filter.mpr ⟨hk'.1, (hrel_iff _).mpr hk'.2⟩
-    · have hk' := Finset.mem_filter.mp hk
-      exact Finset.mem_filter.mpr ⟨hk'.1, (hrel_iff _).mp hk'.2⟩
+    ext k
+    simp only [mem_nonEmptyActiveElementaryArcIndices_iff,
+      mem_activeElementaryArcIndices_iff, hrel_iff]
   have harc_neg : ∀ x,
       (if h : (circleInterLabels a x r).Nonempty then
         let l₀ := Classical.choose h
@@ -813,9 +811,9 @@ private lemma adj_sortedCriticalRadii_mem_Icc {a : Finset (EuclideanSpace ℝ (F
   ⟨mem_criticalRadiusSet_mem_Icc hlt.le (mem_sortedCriticalRadii_iff.mp (List.getElem_mem _)),
    mem_criticalRadiusSet_mem_Icc hlt.le (mem_sortedCriticalRadii_iff.mp (List.getElem_mem _))⟩
 
-/-- Theorem 2 (`\label{thm:leaf prob}`), exact leaf `L_a = v`: splitting `inclusionProb env 0 a v`
+/-- Theorem 2, exact leaf `L_a = v`: splitting `inclusionProb env 0 a v`
 across critical-radius intervals `(r_l, r_{l+1})` into integrals of smooth circular boundary
-arc integrals (`prior.tex:1244`). -/
+arc integrals (`prior.tex:824`). -/
 theorem inclusionProb_eq_sum_sortedCriticalRadii_arcIntegrals
     {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     {rad : Ω → ℝ} {fX : ℝ → ℝ} {rMin rMax : ℝ}
@@ -884,9 +882,9 @@ theorem inclusionProb_eq_sum_sortedCriticalRadii_arcIntegrals
     exact intervalIntegrable_mul_volume_possiblePos_on_Ioo hv hva hrMin hmem_l.1 hmem_r.2 hdisj
       hadj_lt hfX_int
 
-/-- Theorem 2 (`\label{thm:leaf prob}`), non-empty leaf `L_a ≠ ∅`: splitting
+/-- Theorem 2, non-empty leaf `L_a ≠ ∅`: splitting
 `P(L_{a, 0} ≠ ∅)` across critical-radius intervals `(r_l, r_{l+1})` into integrals of smooth
-circular boundary arc integrals (`prior.tex:1252`). -/
+circular boundary arc integrals (`prior.tex:832`). -/
 theorem prob_leafHitNonempty_eq_sum_sortedCriticalRadii_arcIntegrals
     {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     {rad : Ω → ℝ} {fX : ℝ → ℝ} {rMin rMax : ℝ}
@@ -1018,7 +1016,7 @@ private lemma intervalIntegral_finset_sum_aux {ι : Type*} (s : Finset ι)
 /-- Power-law Fubini reduction on `(rMin, rMax)`: transforms `inclusionProb env 0 a v` into a
 sum over adjacent critical-radius intervals `(r_l, r_{l+1})` of branch-wrap logarithms and
 radius integrals `∫ r in r_l..r_{l+1}, 2 * r ^ (-3 : ℤ) * arcAreaAntideriv x y isPos r`
-(`prior.tex:1539-1559`). -/
+(`prior.tex:1059-1071`). -/
 theorem inclusionProb_powerLaw_eq_sum_antideriv_integrals
     {Ω : Type*} [MeasurableSpace Ω] (env : DeadLeavesEnvironment Ω)
     {rad : Ω → ℝ} {rMin rMax : ℝ} (hrMin : 0 < rMin) (hrlt : rMin < rMax)

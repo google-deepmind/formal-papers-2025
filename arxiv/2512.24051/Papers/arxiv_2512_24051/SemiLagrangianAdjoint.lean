@@ -27,7 +27,7 @@ transport-adjoint residual duality (`\eqref{HJ_pert}`–`\eqref{stima_1_semi}`),
 `O(\Delta t)` (Theorem 3.5, `\label{thm:stima_L1_semilag}`), and $L^p$ interpolation rate
 `O(\Delta t^{1/2 + 1/(2p)})` (Corollary 3.6, `\label{cor:stima_Lp_semilag}`) for Alessio Basti
 and Fabio Camilli, *"$L^p$ error estimates for numerical approximation of convex Hamilton–Jacobi
-equations"* (`arXiv:2512.24051v1`), proved under standard Lean axioms (`propext`,
+equations"* (`arXiv:2512.24051v2`), proved under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
@@ -49,7 +49,7 @@ equations"* (`arXiv:2512.24051v1`), proved under standard Lean axioms (`propext`
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`), lines 722–835:
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`), lines 722–835:
   - Theorem 3.5 (`\label{thm:stima_L1_semilag}`, lines 723–728): `thm_stima_L1_semilag` and
     `thm_stima_L1_semilag_eLpNorm`.
   - Nonlinear operator `F[u_{n+1}^{\Delta t}]`, time-linear interpolant

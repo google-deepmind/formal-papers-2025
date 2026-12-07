@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew Kroesche, Lance L. Littlejohn,
-   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v1),
+   Graeme Reinhart, "Carl Størmer and his Numbers", arXiv:2511.03030 (v3),
    https://arxiv.org/abs/2511.03030. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Zify
 # Injectivity, Characterization, and Density of Størmer Numbers
 
 This module formalizes the core structural theorems on Størmer numbers from Sections 2 and 3 of
-`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v1`), together
+`Carl_Stormer_and_His_Numbers_with_author_names_07_01_25__1_.tex` (`arXiv:2511.03030v3`), together
 with bridges to `PaperLib` predicates `Nat.IsStormerNumber`, `Nat.stormerNumbers`,
 `Nat.EverestHarmanStormerConjecture`, and `EulerProduct.mertensSecondSum`.
 

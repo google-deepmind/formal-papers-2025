@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Honghu Liu, Zi Wang, "Note on
-   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v2,
+   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v3,
    https://arxiv.org/abs/2503.11676. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 # The Birch--Erdős Completeness Theorem
 
 This module proves the Birch--Erdős theorem cited in Section 1 of Ding, Liu, and Wang, *Note on a
-theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v2`): for any coprime integers
+theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v3`): for any coprime integers
 $p, q > 1$, every sufficiently large integer $n$ can be written as a sum of distinct integers of
 the form $p^\alpha q^\beta$ ($\alpha, \beta \in \mathbb{N}$), i.e., $f_{p,q}(n) \ge 1$ for all
 sufficiently large $n$.

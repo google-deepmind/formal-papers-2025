@@ -1,5 +1,7 @@
 # Online Pseudo-average Shifting Attention(PASA) for Robust Low-precision LLM Inference: Algorithms and Numerical Analysis (`arXiv:2503.01873v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source of `arXiv:2503.01873v1` (`templateArxiv.tex`, strictly prior to `\end{document}`). Each discrepancy is accompanied by a compiling formal counterexample and amended statement in `Papers.arxiv_2503_01873` (`ErrataWitnesses.lean`, `ShiftingMatrix.lean`, and `PrecisionAnalysis.lean`).

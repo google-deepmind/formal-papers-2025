@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Jasper, Dustin G. Mixon, "Nearly tight
-   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938,
+   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938v1,
    https://arxiv.org/abs/2501.14938. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Complex.FiniteDimensional
 import Mathlib.LinearAlgebra.Matrix.PosDef
 
 /-!
-# Known Upper Bounds on Weighted `2`-Designs (`arXiv:2501.14938`)
+# Known Upper Bounds on Weighted `2`-Designs (`arXiv:2501.14938v1`)
 
 Roy--Scott bound via Sidon sets on `Additive H × F` and Iverson--King--Mixon bound via
 Carathéodory's theorem on trace-one Hermitian operators over `Sym^2(ℂ^d)`.
@@ -41,10 +41,10 @@ Carathéodory's theorem on trace-one Hermitian operators over `Sym^2(ℂ^d)`.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14938`):
-  * `\label{prop.known constructions}` part (b) (`main.tex:82`, Roy--Scott 2007):
+* `main.tex` (`arXiv:2501.14938v1`):
+  * Proposition 3, part (b) (`main.tex:82`, Roy--Scott 2007):
     `minWeightedTwoDesignSize_le_of_isPrimePow_mul_add_one`.
-  * `\label{prop.known constructions}` part (e) (`main.tex:88`, Iverson--King--Mixon 2021):
+  * Proposition 3, part (e) (`main.tex:88`, Iverson--King--Mixon 2021):
     `minWeightedTwoDesignSize_le_choose_sq`.
 
 ## Formalization Notes

@@ -57,10 +57,10 @@ condition"* (`arXiv:2501.12307`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.12307`, Theorem 2.1, lines 98–158,
+* `main.tex` (`arXiv:2501.12307v2`, Theorem 2.1, lines 108–165,
   including Figure 1): `isCyclicallySeparable_orderSupergraph_dihedralGroup_iff` and its forward
   and converse obstruction lemmas.
-* `main.tex` (`arXiv:2501.12307`, Theorem 2.2, lines 163–171):
+* `main.tex` (`arXiv:2501.12307v2`, Theorem 2.2, lines 169–177):
   `isCyclicallySeparable_orderSupergraph_quaternionGroup_iff` and
   `exists_isCyclicVertexCutset_quaternionGroup_of_odd_prime_dvd`.
 
@@ -87,14 +87,14 @@ private lemma not_exists_eq_two_pow_of_odd_prime_dvd {n p : ℕ} (hp : p.Prime) 
     (hdvd : p ∣ n) : ¬ ∃ k : ℕ, n = 2 ^ k := by
   rintro ⟨k, rfl⟩; have := Nat.le_of_dvd (by decide) (hp.dvd_of_dvd_pow hdvd); omega
 
-/-- Case 1 of Theorem 2.1 (`main.tex`, line 114): if `m > 0` has a prime divisor `p ≥ 5`, then
+/-- Case 1 of Theorem 2.1 (`main.tex`, line 124): if `m > 0` has a prime divisor `p ≥ 5`, then
 `4 ≤ m.totient`. -/
 theorem four_le_totient_of_prime_five_le_dvd {m p : ℕ} (hm : 0 < m) (hp : p.Prime)
     (hp5 : 5 ≤ p) (hdvd : p ∣ m) : 4 ≤ m.totient := by
   have hle := Nat.le_of_dvd (Nat.totient_pos.mpr hm) (Nat.totient_dvd_of_dvd hdvd)
   rw [Nat.totient_prime hp] at hle; omega
 
-/-- Case 2 of Theorem 2.1 (`main.tex`, line 118): an odd integer `m ≥ 5` with no prime divisor
+/-- Case 2 of Theorem 2.1 (`main.tex`, line 128): an odd integer `m ≥ 5` with no prime divisor
 `p ≥ 5` is divisible by `9`, hence satisfies `6 ≤ m.totient`. -/
 theorem nine_dvd_and_six_le_totient_of_odd {m : ℕ} (hodd : Odd m) (hm5 : 5 ≤ m)
     (hno : ¬ ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ m) : 9 ∣ m ∧ 6 ≤ m.totient := by
@@ -113,7 +113,7 @@ theorem nine_dvd_and_six_le_totient_of_odd {m : ℕ} (hodd : Odd m) (hm5 : 5 ≤
   have htot9 : (9 : ℕ).totient = 6 := by decide
   exact ⟨hdvd9, by omega⟩
 
-/-- Combining Cases 1 and 2 of Theorem 2.1 (`main.tex`, lines 114–118): every odd integer `m ≥ 5`
+/-- Combining Cases 1 and 2 of Theorem 2.1 (`main.tex`, lines 124–128): every odd integer `m ≥ 5`
 satisfies `4 ≤ m.totient`. -/
 theorem four_le_totient_of_odd_of_five_le {m : ℕ} (hodd : Odd m) (hm5 : 5 ≤ m) :
     4 ≤ m.totient := by
@@ -123,7 +123,7 @@ theorem four_le_totient_of_odd_of_five_le {m : ℕ} (hodd : Odd m) (hm5 : 5 ≤ 
   · have h6 := (nine_dvd_and_six_le_totient_of_odd hodd hm5 h).2
     omega
 
-/-- Arithmetic dichotomy in Theorem 2.1 (`main.tex`, line 122): if `n` has no odd divisor `m ≥ 5`,
+/-- Arithmetic dichotomy in Theorem 2.1 (`main.tex`, line 132): if `n` has no odd divisor `m ≥ 5`,
 is not a power of `2`, satisfies `5 ≤ n`, and `n ≠ 6, 12`, then `n = 3 * 2 ^ k` for some `k ≥ 3`. -/
 theorem exists_eq_three_mul_two_pow_of_no_odd_divisor {n : ℕ}
     (hno_odd : ¬ ∃ m : ℕ, m ∣ n ∧ Odd m ∧ 5 ≤ m)
@@ -196,7 +196,7 @@ theorem isClique_and_encard_dihedralReflections {n : ℕ} (hn : 0 < n) :
 
 /-! ### 3. Forward Direction of Theorem 2.1: Odd Divisors and Multiples of `24` -/
 
-/-- Forward branch 1 of Theorem 2.1 (`main.tex`, lines 110–120): when `m ∣ n` with `Odd m` and
+/-- Forward branch 1 of Theorem 2.1 (`main.tex`, lines 120–130): when `m ∣ n` with `Odd m` and
 `5 ≤ m`, the set `S = (TauCeti.dihedralRotations n : Set (DihedralGroup n)) \ {g | orderOf g = m}`
 is a cyclic vertex cutset of `Group.orderSupergraph (DihedralGroup n)`. -/
 theorem isCyclicVertexCutset_dihedralRotations_sdiff_of_odd_dvd {n m : ℕ} (hn : 0 < n)
@@ -232,7 +232,7 @@ theorem isCyclicVertexCutset_dihedralRotations_sdiff_of_odd_dvd {n m : ℕ} (hn 
     ((by decide : (3 : ℕ∞) ≤ 4).trans hcardA) ((by decide : (3 : ℕ∞) ≤ 5).trans hcardB)
     hdisj hno
 
-/-- Forward branch 2 of Theorem 2.1 (`main.tex`, line 122): when `24 ∣ n` (in particular for
+/-- Forward branch 2 of Theorem 2.1 (`main.tex`, line 132): when `24 ∣ n` (in particular for
 `n = 3 * 2 ^ k` with `k ≥ 3`) and `0 < n`, `{g | orderOf g = 3 ∨ orderOf g = 6}` and
 `{g | orderOf g = 8}` are disjoint anti-complete cliques of cardinality `4`, so their union's
 complement is a cyclic vertex cutset of `Group.orderSupergraph (DihedralGroup n)`. -/
@@ -274,7 +274,7 @@ theorem isCyclicVertexCutset_dihedralGroup_of_twentyFour_dvd {n : ℕ} (hn : 0 <
 
 /-! ### 4. Converse Obstructions of Theorem 2.1 (`n = 3`, `2 ^ k`, `6`, `12`) -/
 
-/-- Converse case `n = 3` of Theorem 2.1 (`main.tex`, line 124): `DihedralGroup 3` has `6` elements
+/-- Converse case `n = 3` of Theorem 2.1 (`main.tex`, line 134): `DihedralGroup 3` has `6` elements
 and a connected order supergraph, so it is not cyclically separable. -/
 theorem not_isCyclicallySeparable_orderSupergraph_dihedralGroup_three :
     ¬ (Group.orderSupergraph (DihedralGroup 3)).IsCyclicallySeparable := by
@@ -282,7 +282,7 @@ theorem not_isCyclicallySeparable_orderSupergraph_dihedralGroup_three :
     Group.connected_orderSupergraph.preconnected ?_
   rw [ENat.card_eq_coe_natCard, DihedralGroup.nat_card]; decide
 
-/-- Converse case `n = 2 ^ k` of Theorem 2.1 (`main.tex`, line 124): `DihedralGroup (2 ^ k)` is a
+/-- Converse case `n = 2 ^ k` of Theorem 2.1 (`main.tex`, line 134): `DihedralGroup (2 ^ k)` is a
 `2`-group, so its order supergraph is complete. -/
 theorem orderSupergraph_dihedralGroup_two_pow_eq_top (k : ℕ) :
     Group.orderSupergraph (DihedralGroup (2 ^ k)) = ⊤ := by
@@ -319,7 +319,7 @@ private lemma dvd_twelve_cases {d : ℕ} (hpos : 0 < d) (hdvd : d ∣ 12) :
       d = 7 ∨ d = 8 ∨ d = 9 ∨ d = 10 ∨ d = 11 ∨ d = 12 by omega) with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> simp_all
 
-/-- Converse case `n = 6` of Theorem 2.1 (`main.tex`, line 126): deleting the universal vertex set
+/-- Converse case `n = 6` of Theorem 2.1 (`main.tex`, line 136): deleting the universal vertex set
 `{g | orderOf g = 1 ∨ orderOf g = 6}` leaves `{g | orderOf g = 3}` (size `2`) and the clique
 `{g | orderOf g = 2}`, so `Group.orderSupergraph (DihedralGroup 6)` is not cyclically separable. -/
 theorem not_isCyclicallySeparable_orderSupergraph_dihedralGroup_six :
@@ -347,7 +347,7 @@ theorem not_isCyclicallySeparable_orderSupergraph_dihedralGroup_six :
     exact hle.trans (by decide)
   exact SimpleGraph.not_isCyclicallySeparable_of_clique_union_small hcov hclB hA
 
-/-- Converse case `n = 12` of Theorem 2.1 (`main.tex`, lines 128–155 and Figure 1): deleting the
+/-- Converse case `n = 12` of Theorem 2.1 (`main.tex`, lines 138–164 and Figure 1): deleting the
 universal vertex set `{g | orderOf g = 1 ∨ orderOf g = 12}` leaves the four-clique chain
 `A₁ = {orderOf = 4}` (`encard = 2`), `A₂ = {orderOf = 2}` (`encard = 13`), `A₃ = {orderOf = 6}`
 (`encard = 2`), and `A₄ = {orderOf = 3}` (`encard = 2`), so
@@ -393,7 +393,7 @@ theorem not_isCyclicallySeparable_orderSupergraph_dihedralGroup_twelve :
 
 /-! ### 5. Headline Theorem 2.1: Dihedral Order Supergraph Separability -/
 
-/-- **Theorem 2.1** (`arXiv:2501.12307`, `main.tex` lines 98–107): for any integer `n ≥ 3`, the
+/-- **Theorem 2.1** (`arXiv:2501.12307v2`, `main.tex` lines 108–117): for any integer `n ≥ 3`, the
 order supergraph `Group.orderSupergraph (DihedralGroup n)` is cyclically separable if and only if
 `n` is not a power of `2`, `5 ≤ n`, `n ≠ 6`, and `n ≠ 12`. -/
 theorem isCyclicallySeparable_orderSupergraph_dihedralGroup_iff {n : ℕ} (hn : 3 ≤ n) :
@@ -422,7 +422,7 @@ theorem isCyclicallySeparable_orderSupergraph_dihedralGroup_iff {n : ℕ} (hn : 
 
 /-! ### 6. Headline Theorem 2.2: Dicyclic (Generalized Quaternion) Groups -/
 
-/-- Converse branch of Theorem 2.2 (`main.tex`, line 168): `QuaternionGroup (2 ^ k)` has order
+/-- Converse branch of Theorem 2.2 (`main.tex`, line 174): `QuaternionGroup (2 ^ k)` has order
 `2 ^ (k + 2)` and hence complete order supergraph. -/
 theorem orderSupergraph_quaternionGroup_two_pow_eq_top (k : ℕ) :
     Group.orderSupergraph (QuaternionGroup (2 ^ k)) = ⊤ :=
@@ -458,7 +458,7 @@ private lemma encard_setOf_orderOf_eq_quaternionGroup {n d : ℕ} (hn : 0 < n) (
     | xa i => exact (hd4 (hg.symm.trans (QuaternionGroup.orderOf_xa i))).elim
   rw [heq, Subtype.val_injective.encard_image, Set.encard_coe_eq_coe_finsetCard, hF_card]
 
-/-- Forward branch of Theorem 2.2 (`main.tex`, lines 170–171): if `n ≥ 2` is divisible by an odd
+/-- Forward branch of Theorem 2.2 (`main.tex`, lines 176–177): if `n ≥ 2` is divisible by an odd
 prime `p ≥ 3`, then there exists `x : QuaternionGroup n` of order `2 * p` such that
 `{x} ∪ {g | orderOf g = p}` (clique of size `p ≥ 3`) and `{g | ∃ i, g = QuaternionGroup.xa i}`
 (clique of order-`4` elements of size `2 * n ≥ 4`) are disjoint and anti-complete, making the
@@ -529,7 +529,7 @@ theorem exists_isCyclicVertexCutset_quaternionGroup_of_odd_prime_dvd {n p : ℕ}
       · exact hn4p h4dvd
   exact SimpleGraph.isCyclicVertexCutset_compl_union_of_cliques hclC hclA hcardC hcardA hdisj hno
 
-/-- **Theorem 2.2** (`arXiv:2501.12307`, `main.tex` lines 163–165): for any integer `n ≥ 2`, the
+/-- **Theorem 2.2** (`arXiv:2501.12307v2`, `main.tex` lines 169–171): for any integer `n ≥ 2`, the
 order supergraph `Group.orderSupergraph (QuaternionGroup n)` is cyclically separable if and only if
 `n` is not a power of `2`. -/
 theorem isCyclicallySeparable_orderSupergraph_quaternionGroup_iff {n : ℕ} (hn : 2 ≤ n) :

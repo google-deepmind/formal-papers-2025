@@ -65,32 +65,31 @@ finite-sum operator assumptions, Tikhonov regularization, and discrete probabili
 
 Read against `brainlab.tex` (`arXiv:2509.04133`):
 
-* `\label{eq:vi_setting}` (lines 50–54): `IsCompositeVISol`,
+* Section 1, Eq. (1) (`brainlab.tex:50–54`): `IsCompositeVISol`,
   `isCompositeVISol_iff_forall_ereal_le`, `isCompositeVISol_iff_neg_mem_subdifferential`,
   `isCompositeVISol_iff_proxStep_eq_self`.
-* `\label{ex:convopt}`, `\label{eq:convregprob}` (lines 55–61):
+* Example 1 and Eq. (2) (`brainlab.tex:55–61`):
   `isCompositeVISol_grad_iff_forall_le`, `isCompositeVISol_grad_iff_isMinOn`.
-* `\label{ex:convconcsaddle}`, `\label{eq:convconcsaddle}` (lines 63–69): `saddleOp`, `saddleReg`,
+* Example 2 and Eq. (3) (`brainlab.tex:63–69`): `saddleOp`, `saddleReg`,
   `IsCompositeSaddlePoint`, `isCompositeVISol_saddleOp_iff_isCompositeSaddlePoint`.
-* `\label{eq:finite-sum}` (lines 76–78) and `\label{as:lipschitz}`,
-  `\label{as:bound}` (lines 174–182): `finiteSumOp`, `IsComponentLipschitz`,
-  `IsComponentStronglyMonotone`, `IsBoundedAtSol`, `existsUnique_isCompositeVISol`,
-  `existsUnique_isCompositeVISol_finiteSumOp`.
-* Proximal operator setup (lines 184–195), `\label{bi:Prox}` (line 509), and `\label{ineq:prox}`
-  (lines 522–524): `proxStep`, `eq_proxStep_iff`, `eq_proxStep_one_iff`,
+* Eq. (4) (`brainlab.tex:76–78`) and Assumptions 1–3 (`brainlab.tex:174–182`): `finiteSumOp`,
+  `IsComponentLipschitz`, `IsComponentStronglyMonotone`, `IsBoundedAtSol`,
+  `existsUnique_isCompositeVISol`, `existsUnique_isCompositeVISol_finiteSumOp`.
+* Proximal operator setup (`brainlab.tex:184–195`), Eq. (Prox) (`brainlab.tex:509`), and Eq. (7)
+  (`brainlab.tex:522–524`): `proxStep`, `eq_proxStep_iff`, `eq_proxStep_one_iff`,
   `proxStep_variational_ineq`, `proxStep_sub_smul_variational_ineq`, `norm_proxStep_sub_sq_le`,
   `norm_proxStep_sub_le`.
-* `\label{rem:eg}` (lines 265–267) and `\label{rem:egvr}` (lines 324–326): `IsComponentMonotone`,
+* Remark 1 (`brainlab.tex:265–267`) and Remark 2 (`brainlab.tex:324–326`): `IsComponentMonotone`,
   `tikhonovOp`, `tikhonovOp_stronglyMonotone`, `tikhonovOp_lipschitz`, `norm_tikhonov_sol_sub_le`,
   `tikhonov_sol_variational_residual_le`, `tikhonov_approx_variational_residual_le`.
-* `\label{B}` (`\label{bi:1}`, lines 501–510): `inner_le_div_add_mul_norm_sq`,
+* Appendix B (`brainlab.tex:501–510`, Eqs. (Scalar)–(Sum)): `inner_le_div_add_mul_norm_sq`,
   `two_mul_inner_le_div_add_mul_norm_sq`, `neg_div_sub_mul_norm_sq_le_inner`,
   `two_mul_inner_eq_norm_add_sq_sub`, `two_mul_inner_sub_eq_norm_sub_sq`, `norm_add_sq_le_two_mul`,
   `neg_two_mul_norm_sq_le`, `neg_norm_add_sq_le`, `neg_norm_sub_sq_le`,
   `norm_add_sq_le_one_add_inv_mul`, `norm_sub_sq_le_one_add_inv_mul`,
   `norm_sum_sq_le_card_mul_sum_norm_sq`, `norm_sum_fin_sq_le`.
-* Shuffling permutations (lines 204–248, 573) and Bernoulli updates (`\label{alg3:line11}`,
-  lines 290–293, 804–806): `pmfExpect`, `pmfVecExpect`, `uniformPermPMF`,
+* Shuffling permutations (`brainlab.tex:204–248, 573`) and Algorithm 3 line 11 Bernoulli updates
+  (`brainlab.tex:290–293, 804–806`): `pmfExpect`, `pmfVecExpect`, `uniformPermPMF`,
   `pmfExpect_uniformPermPMF_eval`, `pmfVecExpect_uniformPermPMF_apply_op`,
   `pmfExpect_uniformPermPMF_norm_sq`, `bernoulliBoolPMF`, `pmfExpect_bernoulliBoolPMF`.
 
@@ -99,7 +98,7 @@ Read against `brainlab.tex` (`arXiv:2509.04133`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -117,7 +116,7 @@ variable {H : Type*} [NormedAddCommGroup H]
 /-- Real-stepsize proximal operator $\mathrm{prox}_{\gamma g}(x)$, defined via
 `TauCeti.proximalMap g γ.toNNReal x` so that for `0 < γ` it minimizes
 `y ↦ g y + ‖x - y‖ ^ 2 / (2 * γ)`. -/
-def proxStep (g : H → EReal) (γ : ℝ) (x : H) : H := TauCeti.proximalMap g γ.toNNReal x
+@[expose] def proxStep (g : H → EReal) (γ : ℝ) (x : H) : H := TauCeti.proximalMap g γ.toNNReal x
 
 /-- Defining formula for `proxStep`. -/
 theorem proxStep_def (g : H → EReal) (γ : ℝ) (x : H) :
@@ -145,7 +144,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 `F : H → H` and an extended-real regularizer `g : H → EReal` when `g zStar` is finite and
 `0 ≤ ⟪F zStar, z - zStar⟫_ℝ + (g z).toReal - (g zStar).toReal` for every `z` where `g z` is
 finite. -/
-def IsCompositeVISol (F : H → H) (g : H → EReal) (zStar : H) : Prop :=
+@[expose] def IsCompositeVISol (F : H → H) (g : H → EReal) (zStar : H) : Prop :=
   g zStar ≠ ⊥ ∧ g zStar ≠ ⊤ ∧
     ∀ z : H, g z ≠ ⊥ → g z ≠ ⊤ → 0 ≤ ⟪F zStar, z - zStar⟫_ℝ + (g z).toReal - (g zStar).toReal
 
@@ -407,7 +406,7 @@ section SaddlePointDefs
 variable {Hx Hy : Type*}
 
 /-- Saddle-point operator `(x, y) ↦ (gradX x y, -gradY x y)` on `WithLp 2 (Hx × Hy)`. -/
-def saddleOp [Neg Hy] (gradX : Hx → Hy → Hx) (gradY : Hx → Hy → Hy)
+@[expose] def saddleOp [Neg Hy] (gradX : Hx → Hy → Hx) (gradY : Hx → Hy → Hy)
     (z : WithLp 2 (Hx × Hy)) : WithLp 2 (Hx × Hy) :=
   WithLp.toLp 2 (gradX z.ofLp.1 z.ofLp.2, -gradY z.ofLp.1 z.ofLp.2)
 
@@ -422,7 +421,7 @@ theorem saddleOp_def [Neg Hy] (gradX : Hx → Hy → Hx) (gradY : Hx → Hy → 
     saddleOp gradX gradY (WithLp.toLp 2 (x, y)) = WithLp.toLp 2 (gradX x y, -gradY x y) := rfl
 
 /-- Separable extended-real regularizer `(x, y) ↦ g₁ x + g₂ y` on `WithLp 2 (Hx × Hy)`. -/
-def saddleReg (g₁ : Hx → EReal) (g₂ : Hy → EReal) (z : WithLp 2 (Hx × Hy)) : EReal :=
+@[expose] def saddleReg (g₁ : Hx → EReal) (g₂ : Hy → EReal) (z : WithLp 2 (Hx × Hy)) : EReal :=
   g₁ z.ofLp.1 + g₂ z.ofLp.2
 
 /-- Defining formula for `saddleReg`. -/
@@ -460,7 +459,7 @@ theorem toReal_saddleReg {g₁ : Hx → EReal} {g₂ : Hy → EReal}
 /-- A pair `(xStar, yStar)` is a composite saddle point of `f(x, y) + g₁(x) - g₂(y)` when both
 components lie in the effective domains of `g₁, g₂`, `yStar` maximizes in `y` over `dom g₂`, and
 `xStar` minimizes in `x` over `dom g₁`. -/
-def IsCompositeSaddlePoint (f : Hx → Hy → ℝ) (g₁ : Hx → EReal) (g₂ : Hy → EReal)
+@[expose] def IsCompositeSaddlePoint (f : Hx → Hy → ℝ) (g₁ : Hx → EReal) (g₂ : Hy → EReal)
     (xStar : Hx) (yStar : Hy) : Prop :=
   g₁ xStar ≠ ⊤ ∧ g₂ yStar ≠ ⊤ ∧
     (∀ y : Hy, g₂ y ≠ ⊤ →
@@ -683,7 +682,7 @@ section FiniteSumNormedDefs
 variable {H : Type*}
 
 /-- Empirical average operator `F(z) = n⁻¹ • ∑ i : Fin n, F i z`. -/
-def finiteSumOp [AddCommMonoid H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (z : H) : H :=
+@[expose] def finiteSumOp [AddCommMonoid H] [Module ℝ H] {n : ℕ} (F : Fin n → H → H) (z : H) : H :=
   (n : ℝ)⁻¹ • ∑ i : Fin n, F i z
 
 /-- Defining formula for `finiteSumOp`. -/
@@ -694,7 +693,7 @@ theorem finiteSumOp_def [AddCommMonoid H] [Module ℝ H] {n : ℕ} (F : Fin n �
     (F : Fin n → H → H) (z : H) : finiteSumOp F z = (n : ℝ)⁻¹ • ∑ i : Fin n, F i z := rfl
 
 /-- Tikhonov-regularized operator `F̂(z) = G z + μ • (z - z₀)` anchored at `z₀ : H`. -/
-def tikhonovOp [AddCommGroup H] [Module ℝ H] (G : H → H) (μ : ℝ) (z₀ z : H) : H :=
+@[expose] def tikhonovOp [AddCommGroup H] [Module ℝ H] (G : H → H) (μ : ℝ) (z₀ z : H) : H :=
   G z + μ • (z - z₀)
 
 /-- Defining formula for `tikhonovOp`. -/
@@ -717,7 +716,7 @@ theorem finiteSumOp_tikhonovOp [AddCommGroup H] [Module ℝ H] {n : ℕ} (F : Fi
 variable [NormedAddCommGroup H]
 
 /-- Componentwise `L`-Lipschitz continuity of a family of operators `F : Fin n → H → H`. -/
-def IsComponentLipschitz {n : ℕ} (F : Fin n → H → H) (L : ℝ) : Prop :=
+@[expose] def IsComponentLipschitz {n : ℕ} (F : Fin n → H → H) (L : ℝ) : Prop :=
   ∀ (i : Fin n) (z₁ z₂ : H), ‖F i z₁ - F i z₂‖ ≤ L * ‖z₁ - z₂‖
 
 /-- Defining formula for `IsComponentLipschitz`. -/
@@ -745,7 +744,7 @@ theorem IsComponentLipschitz.norm_sub_sq_le {n : ℕ} {F : Fin n → H → H} {L
 variable [NormedSpace ℝ H]
 
 /-- Bounded second moment of component operators and full finite-sum operator at `zStar`. -/
-def IsBoundedAtSol {n : ℕ} (F : Fin n → H → H) (zStar : H) (σStar : ℝ) : Prop :=
+@[expose] def IsBoundedAtSol {n : ℕ} (F : Fin n → H → H) (zStar : H) (σStar : ℝ) : Prop :=
   ((n : ℝ)⁻¹ * ∑ i : Fin n, ‖F i zStar‖ ^ 2 ≤ σStar ^ 2) ∧ ‖finiteSumOp F zStar‖ ^ 2 ≤ σStar ^ 2
 
 /-- Defining formula for `IsBoundedAtSol`. -/
@@ -826,7 +825,7 @@ section FiniteSumInnerProduct
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
 /-- Componentwise monotonicity of a finite-sum family of operators `F : Fin n → H → H`. -/
-def IsComponentMonotone {n : ℕ} (F : Fin n → H → H) : Prop :=
+@[expose] def IsComponentMonotone {n : ℕ} (F : Fin n → H → H) : Prop :=
   ∀ (i : Fin n) (z₁ z₂ : H), 0 ≤ ⟪F i z₁ - F i z₂, z₁ - z₂⟫_ℝ
 
 /-- Defining formula for `IsComponentMonotone`. -/
@@ -837,7 +836,7 @@ theorem isComponentMonotone_def {n : ℕ} (F : Fin n → H → H) :
     IsComponentMonotone F ↔ ∀ (i : Fin n) (z₁ z₂ : H), 0 ≤ ⟪F i z₁ - F i z₂, z₁ - z₂⟫_ℝ := Iff.rfl
 
 /-- Componentwise `μ`-strong monotonicity of a family of operators `F : Fin n → H → H`. -/
-def IsComponentStronglyMonotone {n : ℕ} (F : Fin n → H → H) (μ : ℝ) : Prop :=
+@[expose] def IsComponentStronglyMonotone {n : ℕ} (F : Fin n → H → H) (μ : ℝ) : Prop :=
   ∀ (i : Fin n) (z₁ z₂ : H), μ * ‖z₁ - z₂‖ ^ 2 ≤ ⟪F i z₁ - F i z₂, z₁ - z₂⟫_ℝ
 
 /-- Defining formula for `IsComponentStronglyMonotone`. -/
@@ -1048,13 +1047,14 @@ end FiniteSumInnerProduct
 section DiscreteProbability
 
 /-- Real-valued expectation of `f : α → ℝ` under a finite-support `PMF`. -/
-def pmfExpect {α : Type*} [Fintype α] (p : PMF α) (f : α → ℝ) : ℝ := ∑ a : α, (p a).toReal * f a
+@[expose] def pmfExpect {α : Type*} [Fintype α] (p : PMF α) (f : α → ℝ) : ℝ :=
+  ∑ a : α, (p a).toReal * f a
 /-- Defining formula for `pmfExpect`. -/
 theorem pmfExpect_def {α : Type*} [Fintype α] (p : PMF α) (f : α → ℝ) :
     pmfExpect p f = ∑ a : α, (p a).toReal * f a := rfl
 
 /-- Vector-valued expectation of `f : α → E` under a finite-support `PMF`. -/
-def pmfVecExpect {α : Type*} [Fintype α] {E : Type*} [AddCommMonoid E] [Module ℝ E]
+@[expose] def pmfVecExpect {α : Type*} [Fintype α] {E : Type*} [AddCommMonoid E] [Module ℝ E]
     (p : PMF α) (f : α → E) : E := ∑ a : α, (p a).toReal • f a
 /-- Defining formula for `pmfVecExpect`. -/
 theorem pmfVecExpect_def {α : Type*} [Fintype α] {E : Type*} [AddCommMonoid E] [Module ℝ E]
@@ -1218,7 +1218,7 @@ theorem pmfVecExpect_eq_integral {α E : Type*} [Fintype α] [MeasurableSpace α
   (PMF.integral_eq_sum p f).symm
 
 /-- Uniform probability mass function over the symmetric group `Equiv.Perm (Fin n)`. -/
-def uniformPermPMF (n : ℕ) : PMF (Equiv.Perm (Fin n)) :=
+@[expose] def uniformPermPMF (n : ℕ) : PMF (Equiv.Perm (Fin n)) :=
   PMF.ofFintype (fun _ ↦ (Fintype.card (Equiv.Perm (Fin n)) : ℝ≥0∞)⁻¹) (by
     rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
     exact ENNReal.mul_inv_cancel (Nat.cast_ne_zero.2 Fintype.card_ne_zero)
@@ -1312,7 +1312,7 @@ equals the empirical second moment `(n : ℝ)⁻¹ * ∑ i : Fin n, ‖F i z‖ 
 
 /-- Bernoulli probability mass function on `Bool` assigning probability `p` (`0 ≤ p ≤ 1`) to `true`
 and `1 - p` to `false`. -/
-def bernoulliBoolPMF (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) : PMF Bool :=
+@[expose] def bernoulliBoolPMF (p : ℝ) (hp₀ : 0 ≤ p) (hp₁ : p ≤ 1) : PMF Bool :=
   PMF.ofFintype (fun b ↦ if b then ENNReal.ofReal p else ENNReal.ofReal (1 - p)) (by
     rw [Fintype.sum_bool]; simp only [↓reduceIte, Bool.false_eq_true]
     rw [← ENNReal.ofReal_add hp₀ (sub_nonneg.2 hp₁), add_sub_cancel, ENNReal.ofReal_one])

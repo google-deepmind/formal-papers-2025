@@ -12,6 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2504_07390.SingleLayerCircuit
+import Mathlib.Analysis.MeanInequalitiesPow
 import Mathlib.Tactic.NoncommRing
 
 /-!
@@ -22,11 +23,11 @@ and Yoshioka (`arXiv:2504.07390`, `main.tex` lines 231–268 and
 Appendix B `app:1D_bw`, lines 384–482):
 
 * `twoLayer_spectralGap_ge`: general two-layer quadratic spectral-gap comparison following the
-  exact orthogonal three-part decomposition and Loewner derivation of Appendix B (Eqs. 9–15,
+  exact orthogonal three-part decomposition and Loewner derivation of Appendix B (Eqs. 14–20,
   `eq:R_odd_layer_ineq`–`eq:prop_bw_prf4`, `main.tex` L415–482).
 * `brickworkOddLayer`, `brickworkEvenLayer`, `brickworkEnsemble`, `brickworkHaarEnsemble`, and
-  **Proposition 2** (`brickwork_spectralGap_ge`, `prop:brickwork_gap`, Eq. `eq:prop_bw_LB` /
-  Eq. `eq:spectral_gap_1Dbw`, L238–241 and L407–413):
+  **Proposition 2** (`brickwork_spectralGap_ge`, `prop:brickwork_gap`, Eq. 13 `eq:prop_bw_LB` /
+  Eq. 6 `eq:spectral_gap_1Dbw`, L238–241 and L407–413):
   `\Delta_{\nu_{\mathrm{bw}}}^{(t)} \ge`
   `(\Delta_{\mathrm{loc},\nu_{\mathrm{bw}}}^{(t)})^2`
   `\cdot \Delta_{\nu_{\mathrm{bw}}^{\mathrm{H}}}^{(t)}`.
@@ -34,9 +35,12 @@ Appendix B `app:1D_bw`, lines 384–482):
   `multilayer_spectralGap_ge_haar`: direct unconditional `l`-layer spectral-gap comparison
   `\Delta_{\nu_A}^{(t)} \ge (\Delta_{\mathrm{loc},\nu_A}^{(t)})^l \Delta_{\nu_A^{\mathrm{H}}}^{(t)}`
   proved by convex contraction peeling of each parallel layer.
-* `multilayer_spectralGap_ge` (Eq. 5, `eq:spectral_gap_multi`, L246–249), `multilayerHaarDepth`
-  (Eq. 6, `eq:depth_multi_layer_connected_Haar`, L252–255), and **Theorem 2**
+* `multilayer_spectralGap_ge` (Eq. 7, `eq:spectral_gap_multi`, L246–249), `multilayerHaarDepth`
+  (Eq. 8, `eq:depth_multi_layer_connected_Haar`, L252–255), and **Theorem 2**
   (`multilayer_connected_depth`, `thm:multilayer_connected_depth`, L260–266).
+* `timeVaryingArchitectureAvgGap`, `timeVarying_multilayer_connected_depth`, and
+  `timeVarying_brickwork_depth`: time-varying-block generalizations of Theorem 2 via Jensen's
+  inequality and the averaged local spectral gap across blocks.
 -/
 
 public section
@@ -868,7 +872,7 @@ theorem multilayer_spectralGap_ge_haar {S : Type*} [Fintype S] [DecidableEq S] {
   have hsg := one_sub_spectralGap (architectureBlockEnsemble layers) t
   linarith
 
-/-- **Eq. (5)** (`eq:spectral_gap_multi`, `main.tex` L246–249):
+/-- **Eq. (7)** (`eq:spectral_gap_multi`, `main.tex` L246–249):
 For any fixed architecture `A` of `l` parallel layers and any lower bound `LB` on the Haar block
 spectral gap (`LB \le \Delta_{\nu_A^{\mathrm{H}}}^{(t)}`, such as Belkin et al.'s `LB_A^{(t)}`),
 `\Delta_{\nu_A}^{(t)} \ge (\Delta_{\mathrm{loc},\nu_A}^{(t)})^l \cdot LB`. -/
@@ -909,7 +913,7 @@ lemma architectureMinLocalGap_eq_inf' {S : Type*} {d k l : ℕ} (hl : 1 ≤ l)
         (fun j ↦ layerMinLocalGap (layers j) t) :=
   singleLayerMinLocalGap_eq_inf' (Finset.univ_nonempty_iff.mpr ⟨⟨0, by omega⟩⟩) layers t
 
-/-- **Eq. (6)** (`eq:depth_multi_layer_connected_Haar`, `main.tex` L252–255):
+/-- **Eq. (8)** (`eq:depth_multi_layer_connected_Haar`, `main.tex` L252–255):
 Circuit depth `L_A^{\mathrm{H}} = LB^{-1} \cdot l (2 N t \log d - \log \varepsilon)` for a Haar
 random circuit with fixed `l`-layer-connected architecture `A`. -/
 noncomputable def multilayerHaarDepth (N d l t : ℕ) (LB ε : ℝ) : ℝ :=
@@ -1032,6 +1036,293 @@ theorem brickwork_depth {k d : ℕ} (hd : 1 ≤ d)
       simpa [Nat.cast_mul] using hK
     linarith
   exact isApproxUnitaryDesign_powMconv_of_gap_le (brickworkEnsemble ν_loc) K t hε hγ hgap hK'
+
+/-- Time-averaged block local spectral gap
+`\overline{\Delta}_{\mathrm{loc}}^{(t)} = \frac{1}{K} \sum_{b=1}^K \Delta_{\mathrm{loc}, b}^{(t)}`
+across `K` time-varying `l`-layer circuit blocks. -/
+noncomputable def timeVaryingArchitectureAvgGap {S : Type*} {d k K l : ℕ}
+    (layers : Fin K → Fin l → List (PlacedEnsemble S d k)) (t : ℕ) : ℝ :=
+  (∑ b : Fin K, architectureMinLocalGap (layers b) t) / (K : ℝ)
+
+/-- Time-averaged `l`-th power local spectral gap
+`\frac{1}{K} \sum_{b=1}^K (\Delta_{\mathrm{loc}, b}^{(t)})^l` across `K` time-varying `l`-layer
+circuit blocks. -/
+noncomputable def timeVaryingArchitectureAvgPowGap {S : Type*} {d k K l : ℕ}
+    (layers : Fin K → Fin l → List (PlacedEnsemble S d k)) (t : ℕ) : ℝ :=
+  (∑ b : Fin K, (architectureMinLocalGap (layers b) t) ^ l) / (K : ℝ)
+
+lemma timeVaryingArchitectureAvgGap_nonneg {S : Type*} {d k K l : ℕ}
+    (layers : Fin K → Fin l → List (PlacedEnsemble S d k))
+    (hprob : ∀ b j, IsProbLayer (layers b j)) (t : ℕ) :
+    0 ≤ timeVaryingArchitectureAvgGap layers t :=
+  div_nonneg (Finset.sum_nonneg fun b _ ↦
+    singleLayerMinLocalGap_nonneg Finset.univ (layers b) (fun j _ ↦ hprob b j) t)
+    (Nat.cast_nonneg K)
+
+lemma pow_timeVaryingArchitectureAvgGap_le_avgPowGap {S : Type*} {d k K l : ℕ}
+    (hK : 1 ≤ K) (layers : Fin K → Fin l → List (PlacedEnsemble S d k))
+    (hprob : ∀ b j, IsProbLayer (layers b j)) (t : ℕ) :
+    (timeVaryingArchitectureAvgGap layers t) ^ l ≤ timeVaryingArchitectureAvgPowGap layers t := by
+  have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast hK
+  have hjensen := Real.pow_arith_mean_le_arith_mean_pow (Finset.univ : Finset (Fin K))
+    (fun _ ↦ (K : ℝ)⁻¹) (fun b ↦ architectureMinLocalGap (layers b) t)
+    (fun _ _ ↦ inv_nonneg.mpr hK_pos.le)
+    (by simp [Finset.sum_const, nsmul_eq_mul, hK_pos.ne'])
+    (fun b _ ↦ singleLayerMinLocalGap_nonneg Finset.univ (layers b) (fun j _ ↦ hprob b j) t) l
+  have hlhs : (∑ b : Fin K, (K : ℝ)⁻¹ * architectureMinLocalGap (layers b) t) =
+      timeVaryingArchitectureAvgGap layers t := by
+    rw [← Finset.mul_sum, timeVaryingArchitectureAvgGap, div_eq_inv_mul]
+  have hrhs : (∑ b : Fin K, (K : ℝ)⁻¹ * (architectureMinLocalGap (layers b) t) ^ l) =
+      timeVaryingArchitectureAvgPowGap layers t := by
+    rw [← Finset.mul_sum, timeVaryingArchitectureAvgPowGap, div_eq_inv_mul]
+  simpa [hlhs, hrhs] using hjensen
+
+/-- Sharp time-varying generalization of Theorem 2 using the averaged `l`-th power local spectral
+gap `\frac{1}{K} \sum_{b=1}^K (\Delta_{\mathrm{loc}, b}^{(t)})^l`. -/
+theorem timeVarying_multilayer_connected_depth_avgPow {N d K l : ℕ} (hd : 1 ≤ d) (hl : 1 ≤ l)
+    (layers : Fin K → Fin l → List (PlacedEnsemble (Fin N) d 2))
+    (hpw : ∀ b j, PairwiseDisjointLayer (layers b j))
+    (hprob : ∀ b j, IsProbLayer (layers b j))
+    (t : ℕ) {LB ε : ℝ} (hε : 0 < ε) (hLB_pos : 0 < LB)
+    (hLB : ∀ b, LB ≤ spectralGap (architectureHaarBlockEnsemble (layers b)) t)
+    (hAvgPow : 0 < timeVaryingArchitectureAvgPowGap layers t)
+    (hK : (timeVaryingArchitectureAvgPowGap layers t)⁻¹ * multilayerHaarDepth N d l t LB ε ≤
+      ((K * l : ℕ) : ℝ)) :
+    IsApproxUnitaryDesign
+      (listMconv (List.ofFn fun b : Fin K ↦ architectureBlockEnsemble (layers b))) t ε := by
+  have hprob_blk : ∀ b : Fin K, IsProbabilityMeasure (architectureBlockEnsemble (layers b)) :=
+    fun b ↦ isProbabilityMeasure_architectureBlockEnsemble (layers b) (hprob b)
+  have : Nonempty (Fin N → Fin d) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+  have hK_ne : (K : ℝ) ≠ 0 := by
+    intro h0
+    simp [timeVaryingArchitectureAvgPowGap, h0] at hAvgPow
+  have hl_pos : (0 : ℝ) < (l : ℝ) := by exact_mod_cast hl
+  set μpow := timeVaryingArchitectureAvgPowGap layers t
+  have hsum_pow : ∑ b : Fin K, (architectureMinLocalGap (layers b) t) ^ l = (K : ℝ) * μpow := by
+    dsimp [μpow, timeVaryingArchitectureAvgPowGap]
+    field_simp [hK_ne]
+  have hgap_sum :
+      (K : ℝ) * μpow * LB ≤
+        ∑ b : Fin K, spectralGap (architectureBlockEnsemble (layers b)) t := by
+    calc
+      (K : ℝ) * μpow * LB
+        = (∑ b : Fin K, (architectureMinLocalGap (layers b) t) ^ l) * LB := by rw [hsum_pow]
+      _ = ∑ b : Fin K, (architectureMinLocalGap (layers b) t) ^ l * LB := Finset.sum_mul _ _ _
+      _ ≤ ∑ b : Fin K, spectralGap (architectureBlockEnsemble (layers b)) t :=
+          Finset.sum_le_sum fun b _ ↦
+            multilayer_spectralGap_ge (layers b) (hpw b) (hprob b) t (hLB b)
+  have hcard : (Fintype.card (Fin N → Fin d) : ℝ) = (d : ℝ) ^ N := by
+    simp [Fintype.card_fin]
+  have hlog : 2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) =
+      2 * (N : ℝ) * (t : ℝ) * Real.log (d : ℝ) := by
+    rw [hcard, Real.log_pow]
+    ring
+  have htarget :
+      2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) - Real.log ε ≤
+        ∑ b : Fin K, spectralGap (architectureBlockEnsemble (layers b)) t := by
+    have hmul := mul_le_mul_of_nonneg_right hK (mul_nonneg hAvgPow.le hLB_pos.le)
+    have hKl : μpow⁻¹ * multilayerHaarDepth N d l t LB ε * (μpow * LB) =
+        (l : ℝ) * (2 * (N : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε) := by
+      dsimp [multilayerHaarDepth]
+      field_simp [hAvgPow.ne', hLB_pos.ne']
+    have hKl' : (l : ℝ) * (2 * (N : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε) ≤
+        (l : ℝ) * ((K : ℝ) * μpow * LB) := by
+      calc
+        (l : ℝ) * (2 * (N : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε)
+          = μpow⁻¹ * multilayerHaarDepth N d l t LB ε * (μpow * LB) := hKl.symm
+        _ ≤ ((K * l : ℕ) : ℝ) * (μpow * LB) := hmul
+        _ = (l : ℝ) * ((K : ℝ) * μpow * LB) := by push_cast; ring
+    have hdiv : 2 * (N : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε ≤
+        (K : ℝ) * μpow * LB :=
+      le_of_mul_le_mul_left hKl' hl_pos
+    rw [hlog]
+    exact le_trans hdiv hgap_sum
+  rw [isApproxUnitaryDesign_iff, residualOp_eq]
+  refine ⟨hε.le, ?_⟩
+  have hnorm := momentOp_listMconv_sub_haar_norm_le
+    (fun b : Fin K ↦ architectureBlockEnsemble (layers b)) hprob_blk t
+  have hcard_pos : (0 : ℝ) < (Fintype.card (Fin N → Fin d) : ℝ) := by
+    exact_mod_cast Fintype.card_pos (α := Fin N → Fin d)
+  calc
+    opNormMat (momentOp (listMconv
+        (List.ofFn fun b : Fin K ↦ architectureBlockEnsemble (layers b))) t -
+        haarMomentOp (Fin N → Fin d) t)
+      ≤ Real.exp (-∑ b : Fin K, spectralGap (architectureBlockEnsemble (layers b)) t) := hnorm
+    _ ≤ Real.exp (Real.log ε -
+          2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ)) := by
+        apply Real.exp_le_exp.mpr
+        linarith
+    _ = ε / (Fintype.card (Fin N → Fin d) : ℝ) ^ (2 * t) := by
+        rw [Real.exp_sub, Real.exp_log hε]
+        have hpow : Real.exp (2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ)) =
+            (Fintype.card (Fin N → Fin d) : ℝ) ^ (2 * t) := by
+          have h1 : 2 * (t : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) =
+              ((2 * t : ℕ) : ℝ) * Real.log (Fintype.card (Fin N → Fin d) : ℝ) := by
+            push_cast; ring
+          rw [h1, mul_comm, Real.exp_mul, Real.exp_log hcard_pos, Real.rpow_natCast]
+        rw [hpow]
+
+/-- **Time-varying generalization of Theorem 2** (averaged local spectral gap):
+`K` time-varying `l`-layer circuit blocks (`l \ge 1`) on `N` qudits (`d \ge 1`) with blockwise
+Haar gap `\Delta_{\nu_{A, b}^{\mathrm{H}}}^{(t)} \ge LB > 0` and averaged local spectral gap
+`\overline{\Delta}_{\mathrm{loc}}^{(t)} > 0` form an `\varepsilon`-approximate unitary `t`-design
+whenever `K \cdot l \ge (\overline{\Delta}_{\mathrm{loc}}^{(t)})^{-l} L_A^{\mathrm{H}}`. -/
+theorem timeVarying_multilayer_connected_depth {N d K l : ℕ} (hd : 1 ≤ d) (hl : 1 ≤ l)
+    (layers : Fin K → Fin l → List (PlacedEnsemble (Fin N) d 2))
+    (hpw : ∀ b j, PairwiseDisjointLayer (layers b j))
+    (hprob : ∀ b j, IsProbLayer (layers b j))
+    (t : ℕ) {LB ε : ℝ} (hε : 0 < ε) (hLB_pos : 0 < LB)
+    (hLB : ∀ b, LB ≤ spectralGap (architectureHaarBlockEnsemble (layers b)) t)
+    (hΔavg : 0 < timeVaryingArchitectureAvgGap layers t)
+    (hK : ((timeVaryingArchitectureAvgGap layers t) ^ l)⁻¹ * multilayerHaarDepth N d l t LB ε ≤
+      ((K * l : ℕ) : ℝ)) :
+    IsApproxUnitaryDesign
+      (listMconv (List.ofFn fun b : Fin K ↦ architectureBlockEnsemble (layers b))) t ε := by
+  have hK1 : 1 ≤ K := by
+    by_contra hlt
+    have hK0 : K = 0 := by omega
+    simp [timeVaryingArchitectureAvgGap, hK0] at hΔavg
+  have hjensen := pow_timeVaryingArchitectureAvgGap_le_avgPowGap hK1 layers hprob t
+  have hAvgPow_pos : 0 < timeVaryingArchitectureAvgPowGap layers t :=
+    lt_of_lt_of_le (pow_pos hΔavg l) hjensen
+  have hK' : (timeVaryingArchitectureAvgPowGap layers t)⁻¹ * multilayerHaarDepth N d l t LB ε ≤
+      ((K * l : ℕ) : ℝ) := by
+    by_cases hMHD : 0 ≤ multilayerHaarDepth N d l t LB ε
+    · have hinv_le : (timeVaryingArchitectureAvgPowGap layers t)⁻¹ ≤
+          ((timeVaryingArchitectureAvgGap layers t) ^ l)⁻¹ :=
+        inv_anti₀ (pow_pos hΔavg l) hjensen
+      exact le_trans (mul_le_mul_of_nonneg_right hinv_le hMHD) hK
+    · have hlt : multilayerHaarDepth N d l t LB ε < 0 := lt_of_not_ge hMHD
+      have hneg : (timeVaryingArchitectureAvgPowGap layers t)⁻¹ *
+          multilayerHaarDepth N d l t LB ε < 0 :=
+        mul_neg_of_pos_of_neg (inv_pos.mpr hAvgPow_pos) hlt
+      exact le_trans hneg.le (Nat.cast_nonneg _)
+  exact timeVarying_multilayer_connected_depth_avgPow hd hl layers hpw hprob t hε hLB_pos hLB
+    hAvgPow_pos hK'
+
+/-- Time-averaged local spectral gap across `K` time-varying 1D brickwork blocks on `2 * k`
+qudits. -/
+noncomputable def timeVaryingBrickworkAvgGap {k d K : ℕ}
+    (ν_loc : Fin K → Fin (2 * k - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ))
+    (t : ℕ) : ℝ :=
+  (∑ b : Fin K, brickworkMinLocalGap (ν_loc b) t) / (K : ℝ)
+
+lemma timeVaryingBrickworkAvgGap_eq_div {k d K : ℕ}
+    (ν_loc : Fin K → Fin (2 * k - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ))
+    (t : ℕ) :
+    timeVaryingBrickworkAvgGap ν_loc t =
+      (∑ b : Fin K, brickworkMinLocalGap (ν_loc b) t) / (K : ℝ) := by
+  rw [timeVaryingBrickworkAvgGap]
+
+/-- Time-varying generalization of Proposition 2 + Theorem 2 for 1D brickwork circuits with
+time-dependent local two-qubit ensembles `ν_loc b` across `K` two-layer blocks. -/
+theorem timeVarying_brickwork_depth {k d K : ℕ} (hd : 1 ≤ d)
+    (ν_loc : Fin K → Fin (2 * k - 1) → Measure (Matrix.unitaryGroup (Fin 2 → Fin d) ℂ))
+    (hprob : ∀ b i, IsProbabilityMeasure (ν_loc b i))
+    (t : ℕ) {ε : ℝ} (hε : 0 < ε)
+    (hΔavg : 0 < timeVaryingBrickworkAvgGap ν_loc t)
+    (hΔH : 0 < spectralGap (brickworkHaarEnsemble k d) t)
+    (hK : ((timeVaryingBrickworkAvgGap ν_loc t) ^ 2)⁻¹ *
+        multilayerHaarDepth (2 * k) d 2 t (spectralGap (brickworkHaarEnsemble k d) t) ε ≤
+      ((K * 2 : ℕ) : ℝ)) :
+    IsApproxUnitaryDesign
+      (listMconv (List.ofFn fun b : Fin K ↦ brickworkEnsemble (ν_loc b))) t ε := by
+  have hprob_blk : ∀ b : Fin K, IsProbabilityMeasure (brickworkEnsemble (ν_loc b)) := by
+    intro b
+    have : IsProbabilityMeasure (layerMeasure (brickworkOddLayer (ν_loc b))) :=
+      isProbabilityMeasure_layerMeasure (brickworkOddLayer_isProb (ν_loc b) (hprob b))
+    have : IsProbabilityMeasure (layerMeasure (brickworkEvenLayer (ν_loc b))) :=
+      isProbabilityMeasure_layerMeasure (brickworkEvenLayer_isProb (ν_loc b) (hprob b))
+    rw [brickworkEnsemble]; infer_instance
+  have : Nonempty (Fin (2 * k) → Fin d) := ⟨fun _ ↦ ⟨0, by omega⟩⟩
+  have hK1 : 1 ≤ K := by
+    by_contra hlt
+    have hK0 : K = 0 := by omega
+    simp [timeVaryingBrickworkAvgGap, hK0] at hΔavg
+  have hK_pos : (0 : ℝ) < (K : ℝ) := by exact_mod_cast hK1
+  have hjensen := Real.pow_arith_mean_le_arith_mean_pow (Finset.univ : Finset (Fin K))
+    (fun _ ↦ (K : ℝ)⁻¹) (fun b ↦ brickworkMinLocalGap (ν_loc b) t)
+    (fun _ _ ↦ inv_nonneg.mpr hK_pos.le)
+    (by simp [Finset.sum_const, nsmul_eq_mul, hK_pos.ne'])
+    (fun b _ ↦ le_min
+      (layerMinLocalGap_nonneg (brickworkOddLayer_isProb (ν_loc b) (hprob b)) t)
+      (layerMinLocalGap_nonneg (brickworkEvenLayer_isProb (ν_loc b) (hprob b)) t)) 2
+  have hlhs : (∑ b : Fin K, (K : ℝ)⁻¹ * brickworkMinLocalGap (ν_loc b) t) =
+      timeVaryingBrickworkAvgGap ν_loc t := by
+    rw [← Finset.mul_sum, timeVaryingBrickworkAvgGap, div_eq_inv_mul]
+  rw [hlhs] at hjensen
+  have hsum_sq : (K : ℝ) * (timeVaryingBrickworkAvgGap ν_loc t) ^ 2 ≤
+      ∑ b : Fin K, (brickworkMinLocalGap (ν_loc b) t) ^ 2 := by
+    have hmul := mul_le_mul_of_nonneg_left hjensen hK_pos.le
+    rw [Finset.mul_sum] at hmul
+    have hrhs : ∑ b : Fin K, (K : ℝ) * ((K : ℝ)⁻¹ * (brickworkMinLocalGap (ν_loc b) t) ^ 2) =
+        ∑ b : Fin K, (brickworkMinLocalGap (ν_loc b) t) ^ 2 := by
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      field_simp [hK_pos.ne']
+    rwa [hrhs] at hmul
+  set Δavg := timeVaryingBrickworkAvgGap ν_loc t
+  set ΔH := spectralGap (brickworkHaarEnsemble k d) t
+  have hgap_sum :
+      (K : ℝ) * (Δavg ^ 2) * ΔH ≤
+        ∑ b : Fin K, spectralGap (brickworkEnsemble (ν_loc b)) t := by
+    calc
+      (K : ℝ) * (Δavg ^ 2) * ΔH
+        ≤ (∑ b : Fin K, (brickworkMinLocalGap (ν_loc b) t) ^ 2) * ΔH :=
+          mul_le_mul_of_nonneg_right hsum_sq hΔH.le
+      _ = ∑ b : Fin K, (brickworkMinLocalGap (ν_loc b) t) ^ 2 * ΔH :=
+          Finset.sum_mul _ _ _
+      _ ≤ ∑ b : Fin K, spectralGap (brickworkEnsemble (ν_loc b)) t :=
+          Finset.sum_le_sum fun b _ ↦ brickwork_spectralGap_ge (ν_loc b) (hprob b) t
+  have hcard : (Fintype.card (Fin (2 * k) → Fin d) : ℝ) = (d : ℝ) ^ (2 * k) := by
+    simp [Fintype.card_fin]
+  have hlog : 2 * (t : ℝ) * Real.log (Fintype.card (Fin (2 * k) → Fin d) : ℝ) =
+      2 * ((2 * k : ℕ) : ℝ) * (t : ℝ) * Real.log (d : ℝ) := by
+    rw [hcard, Real.log_pow]
+    ring
+  have htarget :
+      2 * (t : ℝ) * Real.log (Fintype.card (Fin (2 * k) → Fin d) : ℝ) - Real.log ε ≤
+        ∑ b : Fin K, spectralGap (brickworkEnsemble (ν_loc b)) t := by
+    have hmul := mul_le_mul_of_nonneg_right hK (mul_nonneg (pow_pos hΔavg 2).le hΔH.le)
+    have hlhs2 : (Δavg ^ 2)⁻¹ * multilayerHaarDepth (2 * k) d 2 t ΔH ε * (Δavg ^ 2 * ΔH) =
+        2 * (2 * ((2 * k : ℕ) : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε) := by
+      dsimp [multilayerHaarDepth]
+      field_simp [hΔavg.ne', hΔH.ne']
+    have hK2 : 2 * (2 * ((2 * k : ℕ) : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε) ≤
+        2 * ((K : ℝ) * Δavg ^ 2 * ΔH) := by
+      calc
+        2 * (2 * ((2 * k : ℕ) : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε)
+          = (Δavg ^ 2)⁻¹ * multilayerHaarDepth (2 * k) d 2 t ΔH ε * (Δavg ^ 2 * ΔH) :=
+            hlhs2.symm
+        _ ≤ ((K * 2 : ℕ) : ℝ) * (Δavg ^ 2 * ΔH) := hmul
+        _ = 2 * ((K : ℝ) * Δavg ^ 2 * ΔH) := by push_cast; ring
+    have hdiv : 2 * ((2 * k : ℕ) : ℝ) * (t : ℝ) * Real.log (d : ℝ) - Real.log ε ≤
+        (K : ℝ) * Δavg ^ 2 * ΔH := by linarith
+    rw [hlog]
+    exact le_trans hdiv hgap_sum
+  rw [isApproxUnitaryDesign_iff, residualOp_eq]
+  refine ⟨hε.le, ?_⟩
+  have hnorm := momentOp_listMconv_sub_haar_norm_le
+    (fun b : Fin K ↦ brickworkEnsemble (ν_loc b)) hprob_blk t
+  have hcard_pos : (0 : ℝ) < (Fintype.card (Fin (2 * k) → Fin d) : ℝ) := by
+    exact_mod_cast Fintype.card_pos (α := Fin (2 * k) → Fin d)
+  calc
+    opNormMat (momentOp (listMconv
+        (List.ofFn fun b : Fin K ↦ brickworkEnsemble (ν_loc b))) t -
+        haarMomentOp (Fin (2 * k) → Fin d) t)
+      ≤ Real.exp (-∑ b : Fin K, spectralGap (brickworkEnsemble (ν_loc b)) t) := hnorm
+    _ ≤ Real.exp (Real.log ε -
+          2 * (t : ℝ) * Real.log (Fintype.card (Fin (2 * k) → Fin d) : ℝ)) := by
+        apply Real.exp_le_exp.mpr
+        linarith
+    _ = ε / (Fintype.card (Fin (2 * k) → Fin d) : ℝ) ^ (2 * t) := by
+        rw [Real.exp_sub, Real.exp_log hε]
+        have hpow : Real.exp (2 * (t : ℝ) * Real.log (Fintype.card (Fin (2 * k) → Fin d) : ℝ)) =
+            (Fintype.card (Fin (2 * k) → Fin d) : ℝ) ^ (2 * t) := by
+          have h1 : 2 * (t : ℝ) * Real.log (Fintype.card (Fin (2 * k) → Fin d) : ℝ) =
+              ((2 * t : ℕ) : ℝ) * Real.log (Fintype.card (Fin (2 * k) → Fin d) : ℝ) := by
+            push_cast; ring
+          rw [h1, mul_comm, Real.exp_mul, Real.exp_log hcard_pos, Real.rpow_natCast]
+        rw [hpow]
 
 end GenericMultilayer
 

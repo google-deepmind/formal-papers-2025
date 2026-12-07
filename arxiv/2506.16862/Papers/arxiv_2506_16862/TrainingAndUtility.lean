@@ -30,12 +30,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 /-!
 # Depth Regularization Objective, Utility Instantiations, and ASTI Loss
 
-This module formalizes Sections 5, 6, and Section 9.2.1 (`\label{sec:objective}`,
-`\eqref{eq:depth_loss}`, `\eqref{eq:asti_loss}`) of Qian Qi, *"Optimal
-Depth of Neural Networks"* (`arXiv:2506.16862v1`).
+This module formalizes Sections 5, 6, and Section 9.2.1 (Eq. (11) and Eq. (18)) of Qian Qi,
+*"Optimal Depth of Neural Networks"* (`arXiv:2506.16862v1`).
 
 * **Section 5 (Depth Regularization Objective)**:
-  * `depthRegularizationLoss` (`\eqref{eq:depth_loss}`) and `totalTrainingObjective`, with
+  * `depthRegularizationLoss` (Eq. (11)) and `totalTrainingObjective`, with
     nonnegativity, monotonicity in horizon `L`, and termwise domination bounds.
   * `sq_expected_norm_residual_le_expected_sq`: Jensen's inequality
     `(E[‖f_l(h_l)‖])^2 ≤ E[‖f_l(h_l)‖^2]`.
@@ -57,7 +56,7 @@ Depth of Neural Networks"* (`arXiv:2506.16862v1`).
     inequality `mutualInfoRV_resnetState_succ_le`, and `infoUtility_succ_sub_lt_cost`.
   * Universal regularizer drift bounds `expected_utility_drift_le_of_depthRegularizationLoss` and
     `negative_expected_utility_drift_of_depthRegularizationLoss_strict`.
-  * `astiSampleLoss`, `intermediateSupervisionLoss`, and `expectedAstiLoss` (`\eqref{eq:asti_loss}`)
+  * `astiSampleLoss`, `intermediateSupervisionLoss`, and `expectedAstiLoss` (Eq. (18))
     decomposing into final task loss, `β`-weighted intermediate supervision, and
     `λ`-weighted depth regularization.
 * **Intended-Domain Witness**:
@@ -99,9 +98,9 @@ Depth of Neural Networks"* (`arXiv:2506.16862v1`).
 
 ## Source correspondence
 
-All labels and equation numbers below refer to `neurips_2025.tex`:
+All references and equation numbers below refer to `neurips_2025.tex`:
 
-* Section 5 (`\label{sec:objective}`, `\eqref{eq:depth_loss}`): `depthRegularizationLoss`,
+* Section 5 (Eq. (11)): `depthRegularizationLoss`,
   `depthRegularizationLoss_def`, `depthRegularizationLoss_zero`, `depthRegularizationLoss_succ`,
   `depthRegularizationLoss_nonneg`, `depthRegularizationLoss_mono`,
   `monotone_depthRegularizationLoss`, `term_le_depthRegularizationLoss`, `totalTrainingObjective`,
@@ -125,7 +124,7 @@ All labels and equation numbers below refer to `neurips_2025.tex`:
   `expected_utility_drift_le_of_depthRegularizationLoss_of_lipschitzWith`,
   `negative_expected_utility_drift_of_depthRegularizationLoss_strict`,
   `negative_expected_utility_drift_of_depthRegularizationLoss_strict_of_lipschitzWith`.
-* Section 9.2.1 (`\eqref{eq:asti_loss}`): `softmaxProb`, `softmaxProb_def`, `softmaxVec`,
+* Section 9.2.1 (Eq. (18)): `softmaxProb`, `softmaxProb_def`, `softmaxVec`,
   `softmaxVec_def`, `softmaxVec_apply`, `softmaxProb_pos`, `softmaxProb_nonneg`,
   `sum_softmaxProb_eq_one`, `softmaxProb_le_one`, `norm_softmaxVec_le_one`,
   `lipschitzWith_softmaxVec`, `softmaxConfidence`, `softmaxConfidence_def`,
@@ -142,7 +141,7 @@ All labels and equation numbers below refer to `neurips_2025.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped MeasureTheory NNReal ENNReal ProbabilityTheory
@@ -156,7 +155,7 @@ section DepthRegularizationObjective
 /-- Auxiliary depth-regularization loss
 `L_depth = ∑ l ∈ range L, w l * E[‖f_l(h_l)‖^2]` encouraging residual blocks to have small
 expected squared norm on deeper layers. -/
-noncomputable def depthRegularizationLoss {Ω E : Type*} [MeasurableSpace Ω]
+@[expose] noncomputable def depthRegularizationLoss {Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (w : ℕ → ℝ) (h₀ : Ω → E) (f : ℕ → E → E)
     (P : Measure Ω) (L : ℕ) : ℝ :=
   ∑ l ∈ Finset.range L, w l * ∫ x, ‖f l (resnetState h₀ f l x)‖ ^ 2 ∂P
@@ -166,8 +165,8 @@ theorem depthRegularizationLoss_def {Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (w : ℕ → ℝ) (h₀ : Ω → E) (f : ℕ → E → E)
     (P : Measure Ω) (L : ℕ) :
     depthRegularizationLoss w h₀ f P L =
-      ∑ l ∈ Finset.range L, w l * ∫ x, ‖f l (resnetState h₀ f l x)‖ ^ 2 ∂P :=
-  rfl
+      ∑ l ∈ Finset.range L, w l * ∫ x, ‖f l (resnetState h₀ f l x)‖ ^ 2 ∂P := by
+  rw [depthRegularizationLoss]
 
 /-- At horizon `L = 0`, `depthRegularizationLoss` vanishes. -/
 @[simp, grind =]
@@ -232,8 +231,8 @@ theorem totalTrainingObjective_def {Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] (lTask lam : ℝ) (w : ℕ → ℝ) (h₀ : Ω → E)
     (f : ℕ → E → E) (P : Measure Ω) (L : ℕ) :
     totalTrainingObjective lTask lam w h₀ f P L =
-      lTask + lam * depthRegularizationLoss w h₀ f P L :=
-  rfl
+      lTask + lam * depthRegularizationLoss w h₀ f P L := by
+  rw [totalTrainingObjective]
 
 /-- At horizon `L = 0`, `totalTrainingObjective` reduces to `lTask`. -/
 @[simp, grind =]
@@ -376,8 +375,8 @@ noncomputable def polyDepthWeight (α : ℝ) (l : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `polyDepthWeight`. -/
 theorem polyDepthWeight_def (α : ℝ) (l : ℕ) :
-    polyDepthWeight α l = (l + 1 : ℝ) ^ α :=
-  rfl
+    polyDepthWeight α l = (l + 1 : ℝ) ^ α := by
+  rw [polyDepthWeight]
 
 /-- `polyDepthWeight α l` is strictly positive for every exponent `α : ℝ` and layer `l : ℕ`. -/
 theorem polyDepthWeight_pos (α : ℝ) (l : ℕ) : 0 < polyDepthWeight α l :=
@@ -400,8 +399,8 @@ noncomputable def quadDepthWeight (L l : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `quadDepthWeight`. -/
 theorem quadDepthWeight_def (L l : ℕ) :
-    quadDepthWeight L l = ((l : ℝ) / (L : ℝ)) ^ 2 :=
-  rfl
+    quadDepthWeight L l = ((l : ℝ) / (L : ℝ)) ^ 2 := by
+  rw [quadDepthWeight]
 
 /-- `quadDepthWeight L l` is nonnegative for all `L, l : ℕ`. -/
 theorem quadDepthWeight_nonneg (L l : ℕ) : 0 ≤ quadDepthWeight L l :=
@@ -442,8 +441,8 @@ noncomputable def softmaxProb {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) (k : Fi
 
 /-- Definitional unfolding of `softmaxProb`. -/
 theorem softmaxProb_def {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) (k : Fin K) :
-    softmaxProb z k = Real.exp (z k) / ∑ j : Fin K, Real.exp (z j) :=
-  rfl
+    softmaxProb z k = Real.exp (z k) / ∑ j : Fin K, Real.exp (z j) := by
+  rw [softmaxProb]
 
 /-- Softmax probability vector `softmax(z) ∈ EuclideanSpace ℝ (Fin K)`. -/
 noncomputable def softmaxVec {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) :
@@ -452,14 +451,14 @@ noncomputable def softmaxVec {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) :
 
 /-- Definitional unfolding of `softmaxVec`. -/
 theorem softmaxVec_def {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) :
-    softmaxVec z = WithLp.toLp 2 (fun k ↦ softmaxProb z k) :=
-  rfl
+    softmaxVec z = WithLp.toLp 2 (fun k ↦ softmaxProb z k) := by
+  rw [softmaxVec]
 
 /-- Coordinate evaluation of `softmaxVec z` at class `k : Fin K`. -/
 @[simp, grind =]
 theorem softmaxVec_apply {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) (k : Fin K) :
-    softmaxVec z k = softmaxProb z k :=
-  rfl
+    softmaxVec z k = softmaxProb z k := by
+  rw [softmaxVec_def]
 
 private lemma sum_exp_pos {K : ℕ} [NeZero K] (z : EuclideanSpace ℝ (Fin K)) :
     0 < ∑ j : Fin K, Real.exp (z j) :=
@@ -615,8 +614,8 @@ noncomputable def softmaxConfidence {K : ℕ} [NeZero K] (z : EuclideanSpace ℝ
 
 /-- Definitional unfolding of `softmaxConfidence`. -/
 theorem softmaxConfidence_def {K : ℕ} [NeZero K] (z : EuclideanSpace ℝ (Fin K)) :
-    softmaxConfidence z = Finset.univ.sup' Finset.univ_nonempty (softmaxProb z) :=
-  rfl
+    softmaxConfidence z = Finset.univ.sup' Finset.univ_nonempty (softmaxProb z) := by
+  rw [softmaxConfidence]
 
 /-- Every class probability `softmaxProb z k` is bounded above by `softmaxConfidence z`. -/
 theorem softmaxProb_le_softmaxConfidence {K : ℕ} [NeZero K]
@@ -648,8 +647,8 @@ noncomputable def confidenceUtility {E : Type*} [NormedAddCommGroup E] [NormedSp
 /-- Definitional unfolding of `confidenceUtility`. -/
 theorem confidenceUtility_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : ℕ} [NeZero K] (head : E →L[ℝ] EuclideanSpace ℝ (Fin K)) (h : E) :
-    confidenceUtility head h = softmaxConfidence (head h) :=
-  rfl
+    confidenceUtility head h = softmaxConfidence (head h) := by
+  rw [confidenceUtility]
 
 /-- `confidenceUtility head` satisfies Assumption A1 (`IsBoundedUtility`) with bounds
 `gMin = 1 / K` and `gMax = 1`. -/
@@ -688,7 +687,8 @@ theorem lipschitzWith_softmaxConfidence {K : ℕ} [NeZero K] :
 theorem lipschitzWith_confidenceUtility {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {K : ℕ} [NeZero K] (head : E →L[ℝ] EuclideanSpace ℝ (Fin K)) :
     LipschitzWith ‖head‖₊ (confidenceUtility head) := by
-  have hcomp : confidenceUtility head = softmaxConfidence ∘ head := rfl
+  have hcomp : confidenceUtility head = softmaxConfidence ∘ head := by
+    ext h; rw [confidenceUtility_def]; rfl
   rw [hcomp]
   simpa only [one_mul] using (lipschitzWith_softmaxConfidence (K := K)).comp head.lipschitzWith
 
@@ -712,8 +712,8 @@ noncomputable def crossEntropyLoss {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) (y
 
 /-- Definitional unfolding of `crossEntropyLoss`. -/
 theorem crossEntropyLoss_def {K : ℕ} (z : EuclideanSpace ℝ (Fin K)) (y : Fin K) :
-    crossEntropyLoss z y = -Real.log (softmaxProb z y) :=
-  rfl
+    crossEntropyLoss z y = -Real.log (softmaxProb z y) := by
+  rw [crossEntropyLoss]
 
 /-- Task-performance utility `g_clf(h) = -L_CE(head(h), y)` from Section 6.1. -/
 noncomputable def clfUtility {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -723,8 +723,8 @@ noncomputable def clfUtility {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ
 /-- Definitional unfolding of `clfUtility`. -/
 theorem clfUtility_def {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : ℕ} (head : E →L[ℝ] EuclideanSpace ℝ (Fin K)) (y : Fin K) (h : E) :
-    clfUtility head y h = -crossEntropyLoss (head h) y :=
-  rfl
+    clfUtility head y h = -crossEntropyLoss (head h) y := by
+  rw [clfUtility]
 
 /-- `clfUtility head y h` equals `Real.log (softmaxProb (head h) y)`. -/
 @[simp, grind =]
@@ -807,8 +807,10 @@ theorem lipschitzWith_crossEntropyLoss {K : ℕ} (y : Fin K) :
 theorem lipschitzWith_clfUtility {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {K : ℕ} (head : E →L[ℝ] EuclideanSpace ℝ (Fin K)) (y : Fin K) :
     LipschitzWith (2 * ‖head‖₊) (clfUtility head y) := by
-  change LipschitzWith (2 * ‖head‖₊)
-    (((-id) ∘ fun z : EuclideanSpace ℝ (Fin K) ↦ crossEntropyLoss z y) ∘ head)
+  have hcomp : clfUtility head y =
+      ((-id) ∘ fun z : EuclideanSpace ℝ (Fin K) ↦ crossEntropyLoss z y) ∘ head := by
+    ext h; rw [clfUtility_def]; rfl
+  rw [hcomp]
   simpa only [one_mul] using
     (LipschitzWith.id.neg.comp (lipschitzWith_crossEntropyLoss y)).comp head.lipschitzWith
 
@@ -851,8 +853,8 @@ noncomputable def infoUtility {Ω E β : Type*} [MeasurableSpace Ω] [Measurable
 /-- Definitional unfolding of `infoUtility`. -/
 theorem infoUtility_def {Ω E β : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
     [MeasurableSpace β] (h_l : Ω → E) (Y : Ω → β) (P : Measure Ω) :
-    infoUtility h_l Y P = (InformationTheory.mutualInfoRV h_l Y P).toReal :=
-  rfl
+    infoUtility h_l Y P = (InformationTheory.mutualInfoRV h_l Y P).toReal := by
+  rw [infoUtility]
 
 /-- `infoUtility h_l Y P` is always nonnegative. -/
 theorem infoUtility_nonneg {Ω E β : Type*} [MeasurableSpace Ω] [MeasurableSpace E]
@@ -1005,7 +1007,7 @@ end InformationTheoreticAndUniversalDrift
 
 section AstiTrainingObjective
 
-/-- Per-sample ASTI training loss (`\eqref{eq:asti_loss}`) combining final task loss,
+/-- Per-sample ASTI training loss (Eq. (18)) combining final task loss,
 `β`-weighted intermediate early-exit supervision across layers `1 ≤ l < L`, and `λ`-weighted
 depth regularization across layers `0 ≤ l < L`. -/
 def astiSampleLoss {Ω E : Type*} [NormedAddCommGroup E] [Module ℝ E] {K : ℕ}
@@ -1024,8 +1026,8 @@ theorem astiSampleLoss_def {Ω E : Type*} [NormedAddCommGroup E] [Module ℝ E] 
     astiSampleLoss taskLoss head β lam w h₀ f y L x =
       taskLoss (head (resnetState h₀ f L x)) (y x) +
         β * ∑ l ∈ Finset.Ico 1 L, taskLoss (head (resnetState h₀ f l x)) (y x) +
-        lam * ∑ l ∈ Finset.range L, w l * ‖f l (resnetState h₀ f l x)‖ ^ 2 :=
-  rfl
+        lam * ∑ l ∈ Finset.range L, w l * ‖f l (resnetState h₀ f l x)‖ ^ 2 := by
+  rw [astiSampleLoss]
 
 /-- Pointwise nonnegativity of `astiSampleLoss` when `taskLoss` is nonnegative and `β`, `lam`, and
 layer weights `w l` (`l < L`) are nonnegative. -/
@@ -1057,10 +1059,10 @@ theorem intermediateSupervisionLoss_def {Ω E : Type*} [MeasurableSpace Ω]
     (head : E →L[ℝ] EuclideanSpace ℝ (Fin K))
     (h₀ : Ω → E) (f : ℕ → E → E) (y : Ω → Fin K) (P : Measure Ω) (L : ℕ) :
     intermediateSupervisionLoss taskLoss head h₀ f y P L =
-      ∑ l ∈ Finset.Ico 1 L, ∫ x, taskLoss (head (resnetState h₀ f l x)) (y x) ∂P :=
-  rfl
+      ∑ l ∈ Finset.Ico 1 L, ∫ x, taskLoss (head (resnetState h₀ f l x)) (y x) ∂P := by
+  rw [intermediateSupervisionLoss]
 
-/-- Expected ASTI training objective `E[astiSampleLoss ...]` (`\eqref{eq:asti_loss}`). -/
+/-- Expected ASTI training objective `E[astiSampleLoss ...]` (Eq. (18)). -/
 noncomputable def expectedAstiLoss {Ω E : Type*} [MeasurableSpace Ω]
     [NormedAddCommGroup E] [Module ℝ E] {K : ℕ}
     (taskLoss : EuclideanSpace ℝ (Fin K) → Fin K → ℝ)
@@ -1075,8 +1077,8 @@ theorem expectedAstiLoss_def {Ω E : Type*} [MeasurableSpace Ω]
     (head : E →L[ℝ] EuclideanSpace ℝ (Fin K)) (β lam : ℝ) (w : ℕ → ℝ)
     (h₀ : Ω → E) (f : ℕ → E → E) (y : Ω → Fin K) (P : Measure Ω) (L : ℕ) :
     expectedAstiLoss taskLoss head β lam w h₀ f y P L =
-      ∫ x, astiSampleLoss taskLoss head β lam w h₀ f y L x ∂P :=
-  rfl
+      ∫ x, astiSampleLoss taskLoss head β lam w h₀ f y L x ∂P := by
+  rw [expectedAstiLoss]
 
 private lemma integrable_and_integral_sum_fn {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     (s : Finset ι) {f : ι → Ω → ℝ} (hf : ∀ i ∈ s, Integrable (f i) P) :

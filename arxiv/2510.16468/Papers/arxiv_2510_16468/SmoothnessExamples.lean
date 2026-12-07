@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -30,25 +30,25 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 
 Formalization of the smoothness properties for `x ↦ ‖x‖ ^ n` (`2 ≤ n`), `x ↦ exp ⟪a, x⟫_ℝ`,
 single logistic loss, and finite-sum logistic regression from A. A. Vyguzov and F. S. Stonyakin,
-*Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468`, compiled source
+*Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth functions* (`arXiv:2510.16468v5`, compiled source
 `FW_L0,L1.tex`), on general real Hilbert spaces `E`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2510.16468».isTwiceDiffL0L1Smooth_exp_inner`,
-  `Papers.«arxiv-2510.16468».isL0L1Smooth_exp_inner`.
-- `Papers.«arxiv-2510.16468».convexOn_logisticLoss`,
-  `Papers.«arxiv-2510.16468».hasLipschitzGrad_logisticLoss`,
-  `Papers.«arxiv-2510.16468».hasLipschitzGrad_logisticLoss_sq`,
-  `Papers.«arxiv-2510.16468».isTwiceDiffL0L1Smooth_logisticLoss`,
-  `Papers.«arxiv-2510.16468».isL0L1Smooth_logisticLoss`,
-  `Papers.«arxiv-2510.16468».isLocalL0L1Smooth_logisticLoss`.
-- `Papers.«arxiv-2510.16468».isTwiceDiffL0L1Smooth_norm_pow`,
-  `Papers.«arxiv-2510.16468».isL0L1Smooth_norm_pow`.
-- `Papers.«arxiv-2510.16468».convexOn_logisticRegression`,
-  `Papers.«arxiv-2510.16468».hasLipschitzGrad_logisticRegression_quarter`,
-  `Papers.«arxiv-2510.16468».hasLipschitzGrad_logisticRegression`,
-  `Papers.«arxiv-2510.16468».exists_logisticRegression_not_l0l1Smooth_zero`.
+- `Papers.arxiv_2510_16468.isTwiceDiffL0L1Smooth_exp_inner`,
+  `Papers.arxiv_2510_16468.isL0L1Smooth_exp_inner`.
+- `Papers.arxiv_2510_16468.convexOn_logisticLoss`,
+  `Papers.arxiv_2510_16468.hasLipschitzGrad_logisticLoss`,
+  `Papers.arxiv_2510_16468.hasLipschitzGrad_logisticLoss_sq`,
+  `Papers.arxiv_2510_16468.isTwiceDiffL0L1Smooth_logisticLoss`,
+  `Papers.arxiv_2510_16468.isL0L1Smooth_logisticLoss`,
+  `Papers.arxiv_2510_16468.isLocalL0L1Smooth_logisticLoss`.
+- `Papers.arxiv_2510_16468.isTwiceDiffL0L1Smooth_norm_pow`,
+  `Papers.arxiv_2510_16468.isL0L1Smooth_norm_pow`.
+- `Papers.arxiv_2510_16468.convexOn_logisticRegression`,
+  `Papers.arxiv_2510_16468.hasLipschitzGrad_logisticRegression_quarter`,
+  `Papers.arxiv_2510_16468.hasLipschitzGrad_logisticRegression`,
+  `Papers.arxiv_2510_16468.exists_logisticRegression_not_l0l1Smooth_zero`.
 
 ## Source correspondence
 

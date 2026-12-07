@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,23 +53,20 @@ axioms:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Section 2.1: `(2)` `\eqref{RobustModel}` (`IsFirstStageFeasible`,
-  `firstStageCost`), `(3)` `\eqref{SubProblem}` (`IsSubproblemFeasible`, `subproblemObj`,
-  `recourseValue`).
+Corresponds to `arXiv:2501.03744v2`:
+- Section 2.1: `(2)` (`IsFirstStageFeasible`, `firstStageCost`), `(3)` (`IsSubproblemFeasible`,
+  `subproblemObj`, `recourseValue`).
 - Section 2.2, Section 2.3, and Appendix B:
-  `(7)` `\eqref{Decision-dependent bounded moment}` (`boundedLocMoment`),
-  `(10)` `\eqref{Decision-dependent moment}` (`unboundedLocMoment`),
-  `(8)` `\eqref{Capacity based moment constraints}` (`IsCapacityRangeFeasible`,
-  `IsCapFirstStageFeasible`), `(9)` `\eqref{Decision-dependent capacity moment}`
-  (`boundedCapMoment`), and `(30)` `\eqref{CapacityBasedMoment}` (`unboundedCapMoment`).
+  `(7)` (`boundedLocMoment`), `(10)` (`unboundedLocMoment`), `(8)` (`IsCapacityRangeFeasible`,
+  `IsCapFirstStageFeasible`), `(9)` (`boundedCapMoment`), and `(30)` (`unboundedCapMoment`).
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` for capacity-range index type `RangeIdx` across `(i, t)`
+and minor typographic repairs.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators
@@ -95,13 +92,13 @@ def demandNode {Supply Port Demand : Type*} : Demand → NetworkNode Supply Port
   fun j ↦ Sum.inr (Sum.inr j)
 
 lemma supplyNode_def {Supply Port Demand : Type*} (i : Supply) :
-    (supplyNode i : NetworkNode Supply Port Demand) = Sum.inl i := rfl
+    (supplyNode i : NetworkNode Supply Port Demand) = Sum.inl i := by rfl
 
 lemma portNode_def {Supply Port Demand : Type*} (i : Port) :
-    (portNode i : NetworkNode Supply Port Demand) = Sum.inr (Sum.inl i) := rfl
+    (portNode i : NetworkNode Supply Port Demand) = Sum.inr (Sum.inl i) := by rfl
 
 lemma demandNode_def {Supply Port Demand : Type*} (j : Demand) :
-    (demandNode j : NetworkNode Supply Port Demand) = Sum.inr (Sum.inr j) := rfl
+    (demandNode j : NetworkNode Supply Port Demand) = Sum.inr (Sum.inr j) := by rfl
 
 theorem supplyNode_injective {Supply Port Demand : Type*} :
     Function.Injective (@supplyNode Supply Port Demand) := Sum.inl_injective
@@ -151,7 +148,7 @@ def prevOpen {Supply : Type*} {T : ℕ} (x : Supply → Fin T → ℝ) (i : Supp
   if h : 0 < t.val then x i ⟨t.val - 1, by omega⟩ else 0
 
 lemma prevOpen_def {Supply : Type*} {T : ℕ} (x : Supply → Fin T → ℝ) (i : Supply) (t : Fin T) :
-    prevOpen x i t = if h : 0 < t.val then x i ⟨t.val - 1, by omega⟩ else 0 := rfl
+    prevOpen x i t = if h : 0 < t.val then x i ⟨t.val - 1, by omega⟩ else 0 := by rfl
 
 @[simp] theorem prevOpen_zero {Supply : Type*} {T : ℕ} (x : Supply → Fin T → ℝ)
     (i : Supply) (t : Fin T) (ht : t.val = 0) : prevOpen x i t = 0 := by simp [prevOpen, ht]
@@ -179,7 +176,7 @@ def cumCapacity {Supply : Type*} {T : ℕ} (y : Supply → Fin T → ℝ) (i : S
   ∑ t' ∈ Finset.univ.filter (· ≤ t), y i t'
 
 lemma cumCapacity_def {Supply : Type*} {T : ℕ} (y : Supply → Fin T → ℝ) (i : Supply)
-    (t : Fin T) : cumCapacity y i t = ∑ t' ∈ Finset.univ.filter (· ≤ t), y i t' := rfl
+    (t : Fin T) : cumCapacity y i t = ∑ t' ∈ Finset.univ.filter (· ≤ t), y i t' := by rfl
 
 @[simp] theorem cumCapacity_zero {Supply : Type*} {T : ℕ} (i : Supply) (t : Fin T) :
     cumCapacity (0 : Supply → Fin T → ℝ) i t = 0 := by simp [cumCapacity]
@@ -246,7 +243,7 @@ def IsWellPosedProgram {Supply Port Demand : Type*} {T : ℕ}
 lemma isWellPosedProgram_def {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) :
     IsWellPosedProgram P = ((∀ i t, 0 ≤ P.capLimit i t) ∧ (∀ j t, 0 ≤ P.demandLow j t) ∧
-      (∀ j t, P.demandLow j t ≤ P.demandHigh j t) ∧ (∀ j t, 0 ≤ P.meanRadius j t)) := rfl
+      (∀ j t, P.demandLow j t ≤ P.demandHigh j t) ∧ (∀ j t, 0 ≤ P.meanRadius j t)) := by rfl
 
 @[simp, grind =]
 lemma isWellPosedProgram_iff {Supply Port Demand : Type*} {T : ℕ}
@@ -284,7 +281,7 @@ lemma isFirstStageFeasible_def {Supply Port Demand : Type*} {T : ℕ}
     IsFirstStageFeasible P x y =
       ((∀ i t, y i t ≤ P.capLimit i t * x i t) ∧
         (∀ i (t : Fin T), 0 < t.val → prevOpen x i t ≤ x i t) ∧
-        (∀ i t, Optimization.IsBinary (x i t)) ∧ (∀ i t, 0 ≤ y i t)) := rfl
+        (∀ i t, Optimization.IsBinary (x i t)) ∧ (∀ i t, 0 ≤ y i t)) := by rfl
 
 @[simp, grind =]
 lemma isFirstStageFeasible_iff {Supply Port Demand : Type*} {T : ℕ}
@@ -426,16 +423,17 @@ def firstStageCost {Supply Port Demand : Type*} [Fintype Supply] {T : ℕ}
 lemma firstStageCost_def {Supply Port Demand : Type*} [Fintype Supply] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) (x y : Supply → Fin T → ℝ) :
     firstStageCost P x y = ∑ t : Fin T, ∑ i : Supply,
-      (P.setupCost i t * (x i t - prevOpen x i t) + P.varCapCost i t * y i t) := rfl
+      (P.setupCost i t * (x i t - prevOpen x i t) + P.varCapCost i t * y i t) := by rfl
 
 @[simp] theorem firstStageCost_zero {Supply Port Demand : Type*} [Fintype Supply] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) :
-    firstStageCost P 0 0 = 0 := by simp [firstStageCost]
+    firstStageCost P 0 0 = 0 := by simp [firstStageCost_def P]
 
 theorem continuous_firstStageCost {Supply Port Demand : Type*} [Fintype Supply] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) :
     Continuous (fun p : (Supply → Fin T → ℝ) × (Supply → Fin T → ℝ) ↦
       firstStageCost P p.1 p.2) := by
+  simp_rw [firstStageCost_def P]
   refine continuous_finsetSum _ fun t _ ↦ continuous_finsetSum _ fun i _ ↦ ?_
   have hx : Continuous (fun p : (Supply → Fin T → ℝ) × (Supply → Fin T → ℝ) ↦ p.1 i t) :=
     ((continuous_apply t (ι := Fin T) (A := fun _ ↦ ℝ)).comp
@@ -484,7 +482,7 @@ lemma isPeriodSubproblemFeasible_def {Supply Port Demand : Type*}
         (∀ i, vt i = ∑ j : Demand, zt (portNode i) (demandNode j)) ∧
         (∀ j, (∑ i : Supply, zt (supplyNode i) (demandNode j)) +
           (∑ i : Port, zt (portNode i) (demandNode j)) = ξt j) ∧
-        (∀ i, 0 ≤ ht i) ∧ (∀ u w, 0 ≤ zt u w) ∧ (∀ i, 0 ≤ vt i)) := rfl
+        (∀ i, 0 ≤ ht i) ∧ (∀ u w, 0 ≤ zt u w) ∧ (∀ i, 0 ≤ vt i)) := by rfl
 
 @[simp, grind =]
 lemma isPeriodSubproblemFeasible_iff {Supply Port Demand : Type*}
@@ -524,7 +522,7 @@ lemma periodSubproblemObj_def {Supply Port Demand : Type*}
         ∑ j : Demand, (((∑ i : Supply, P.transCost (supplyNode i) (demandNode j) t *
             zt (supplyNode i) (demandNode j)) +
           (∑ i : Port, P.transCost (portNode i) (demandNode j) t *
-            zt (portNode i) (demandNode j))) - P.revenue j t * ξt j) := rfl
+            zt (portNode i) (demandNode j))) - P.revenue j t * ξt j) := by rfl
 
 /-- Full-horizon operational feasibility of `(h, z, v)` given `y` and `ξ`. -/
 def IsSubproblemFeasible {Supply Port Demand : Type*}
@@ -550,7 +548,7 @@ lemma isSubproblemFeasible_def {Supply Port Demand : Type*}
         (∀ i t, v i t = ∑ j : Demand, z (portNode i) (demandNode j) t) ∧
         (∀ j t, (∑ i : Supply, z (supplyNode i) (demandNode j) t) +
           (∑ i : Port, z (portNode i) (demandNode j) t) = ξ j t) ∧
-        (∀ i t, 0 ≤ h i t) ∧ (∀ u w t, 0 ≤ z u w t) ∧ (∀ i t, 0 ≤ v i t)) := rfl
+        (∀ i t, 0 ≤ h i t) ∧ (∀ u w t, 0 ≤ z u w t) ∧ (∀ i t, 0 ≤ v i t)) := by rfl
 
 @[simp, grind =]
 lemma isSubproblemFeasible_iff {Supply Port Demand : Type*}
@@ -588,7 +586,7 @@ lemma subproblemObj_def {Supply Port Demand : Type*}
           ∑ j : Demand, (((∑ i : Supply, P.transCost (supplyNode i) (demandNode j) t *
               z (supplyNode i) (demandNode j) t) +
             (∑ p : Port, P.transCost (portNode p) (demandNode j) t *
-              z (portNode p) (demandNode j) t)) - P.revenue j t * ξ j t)) := rfl
+              z (portNode p) (demandNode j) t)) - P.revenue j t * ξ j t)) := by rfl
 
 theorem isSubproblemFeasible_iff_forall_period {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -613,7 +611,7 @@ theorem subproblemObj_eq_sum_periodSubproblemObj {Supply Port Demand : Type*}
     (z : NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ)
     (v : Port → Fin T → ℝ) :
     subproblemObj P ξ h z v = ∑ t : Fin T, periodSubproblemObj P t
-      (fun j ↦ ξ j t) (fun i ↦ h i t) (fun u w ↦ z u w t) (fun i ↦ v i t) := rfl
+      (fun j ↦ ξ j t) (fun i ↦ h i t) (fun u w ↦ z u w t) (fun i ↦ v i t) := by rfl
 
 /-- Single-period relatively complete recourse via port imports. -/
 theorem exists_isPeriodSubproblemFeasible {Supply Port Demand : Type*}
@@ -915,7 +913,7 @@ lemma periodRecourseValue_def {Supply Port Demand : Type*}
     periodRecourseValue P y ξt t =
       sInf ((fun q : PeriodFlowTuple Supply Port Demand ↦
         periodSubproblemObj P t ξt q.1 q.2.1 q.2.2) ''
-        {q | IsPeriodSubproblemFeasible y t ξt q.1 q.2.1 q.2.2}) := rfl
+        {q | IsPeriodSubproblemFeasible y t ξt q.1 q.2.1 q.2.2}) := by rfl
 
 lemma recourseValue_def {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -924,7 +922,7 @@ lemma recourseValue_def {Supply Port Demand : Type*}
     recourseValue P y ξ =
       sInf ((fun q : SubproblemFlowTuple Supply Port Demand T ↦
         subproblemObj P ξ q.1 q.2.1 q.2.2) ''
-        {q | IsSubproblemFeasible y ξ q.1 q.2.1 q.2.2}) := rfl
+        {q | IsSubproblemFeasible y ξ q.1 q.2.1 q.2.2}) := by rfl
 
 theorem periodRecourseValue_le_of_feasible {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -1150,13 +1148,13 @@ lemma boundedLocMoment_def {Supply Demand : Type*} [Fintype Supply] {T : ℕ}
     (barMu : Demand → Fin T → ℝ) (lamL : Supply → Demand → ℝ) (barB : Demand → Fin T → ℝ)
     (x : Supply → Fin T → ℝ) (j : Demand) (t : Fin T) :
     boundedLocMoment barMu lamL barB x j t =
-      min (barMu j t * (1 + ∑ i : Supply, lamL i j * x i t)) (barMu j t * (1 + barB j t)) := rfl
+      min (barMu j t * (1 + ∑ i : Supply, lamL i j * x i t)) (barMu j t * (1 + barB j t)) := by rfl
 
 @[simp] lemma boundedLocMoment_apply {Supply Demand : Type*} [Fintype Supply] {T : ℕ}
     (barMu : Demand → Fin T → ℝ) (lamL : Supply → Demand → ℝ) (barB : Demand → Fin T → ℝ)
     (x : Supply → Fin T → ℝ) (j : Demand) (t : Fin T) :
     boundedLocMoment barMu lamL barB x j t =
-      min (barMu j t * (1 + ∑ i : Supply, lamL i j * x i t)) (barMu j t * (1 + barB j t)) := rfl
+      min (barMu j t * (1 + ∑ i : Supply, lamL i j * x i t)) (barMu j t * (1 + barB j t)) := by rfl
 
 /-- Unbounded location-based affine mean demand function. -/
 def unboundedLocMoment {Supply Demand : Type*} [Fintype Supply] {T : ℕ}
@@ -1168,13 +1166,13 @@ lemma unboundedLocMoment_def {Supply Demand : Type*} [Fintype Supply] {T : ℕ}
     (barMu : Demand → Fin T → ℝ) (lamL : Supply → Demand → ℝ)
     (x : Supply → Fin T → ℝ) (j : Demand) (t : Fin T) :
     unboundedLocMoment barMu lamL x j t =
-      barMu j t * (1 + ∑ i : Supply, lamL i j * x i t) := rfl
+      barMu j t * (1 + ∑ i : Supply, lamL i j * x i t) := by rfl
 
 @[simp] lemma unboundedLocMoment_apply {Supply Demand : Type*} [Fintype Supply] {T : ℕ}
     (barMu : Demand → Fin T → ℝ) (lamL : Supply → Demand → ℝ)
     (x : Supply → Fin T → ℝ) (j : Demand) (t : Fin T) :
     unboundedLocMoment barMu lamL x j t =
-      barMu j t * (1 + ∑ i : Supply, lamL i j * x i t) := rfl
+      barMu j t * (1 + ∑ i : Supply, lamL i j * x i t) := by rfl
 
 theorem boundedLocMoment_le_unboundedLocMoment {Supply Demand : Type*} [Fintype Supply] {T : ℕ}
     (barMu : Demand → Fin T → ℝ) (lamL : Supply → Demand → ℝ) (barB : Demand → Fin T → ℝ)
@@ -1195,7 +1193,7 @@ lemma isCapacityRangeFeasible_def {Supply RangeIdx : Type*} [Fintype RangeIdx] {
     IsCapacityRangeFeasible l u M y e =
       ((∀ i t r, l i t r - M * (1 - e i t r) ≤ cumCapacity y i t ∧
           cumCapacity y i t ≤ u i t r + M * (1 - e i t r)) ∧
-        (∀ i t, ∑ r : RangeIdx, e i t r = 1) ∧ (∀ i t r, Optimization.IsBinary (e i t r))) := rfl
+        (∀ i t, ∑ r : RangeIdx, e i t r = 1) ∧ (∀ i t r, Optimization.IsBinary (e i t r))) := by rfl
 
 @[simp, grind =]
 lemma isCapacityRangeFeasible_iff {Supply RangeIdx : Type*} [Fintype RangeIdx] {T : ℕ}
@@ -1249,7 +1247,7 @@ lemma boundedCapMoment_def {Supply Demand RangeIdx : Type*}
     (j : Demand) (t : Fin T) :
     boundedCapMoment barMu lamC barB e j t =
       min (barMu j t * (1 + ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * e i t r))
-        (barMu j t * (1 + barB j t)) := rfl
+        (barMu j t * (1 + barB j t)) := by rfl
 
 @[simp] lemma boundedCapMoment_apply {Supply Demand RangeIdx : Type*}
     [Fintype Supply] [Fintype RangeIdx] {T : ℕ}
@@ -1258,7 +1256,7 @@ lemma boundedCapMoment_def {Supply Demand RangeIdx : Type*}
     (j : Demand) (t : Fin T) :
     boundedCapMoment barMu lamC barB e j t =
       min (barMu j t * (1 + ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * e i t r))
-        (barMu j t * (1 + barB j t)) := rfl
+        (barMu j t * (1 + barB j t)) := by rfl
 
 /-- Unbounded capacity-based affine mean demand function. -/
 def unboundedCapMoment {Supply Demand RangeIdx : Type*}
@@ -1272,14 +1270,14 @@ lemma unboundedCapMoment_def {Supply Demand RangeIdx : Type*}
     (barMu : Demand → Fin T → ℝ) (lamC : Supply → Demand → RangeIdx → ℝ)
     (e : Supply → Fin T → RangeIdx → ℝ) (j : Demand) (t : Fin T) :
     unboundedCapMoment barMu lamC e j t =
-      barMu j t * (1 + ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * e i t r) := rfl
+      barMu j t * (1 + ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * e i t r) := by rfl
 
 @[simp] lemma unboundedCapMoment_apply {Supply Demand RangeIdx : Type*}
     [Fintype Supply] [Fintype RangeIdx] {T : ℕ}
     (barMu : Demand → Fin T → ℝ) (lamC : Supply → Demand → RangeIdx → ℝ)
     (e : Supply → Fin T → RangeIdx → ℝ) (j : Demand) (t : Fin T) :
     unboundedCapMoment barMu lamC e j t =
-      barMu j t * (1 + ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * e i t r) := rfl
+      barMu j t * (1 + ∑ i : Supply, ∑ r : RangeIdx, lamC i j r * e i t r) := by rfl
 
 theorem boundedCapMoment_le_unboundedCapMoment {Supply Demand RangeIdx : Type*}
     [Fintype Supply] [Fintype RangeIdx] {T : ℕ}
@@ -1300,7 +1298,7 @@ lemma isCapFirstStageFeasible_def {Supply Port Demand RangeIdx : Type*}
     (l u : Supply → Fin T → RangeIdx → ℝ) (M : ℝ)
     (x y : Supply → Fin T → ℝ) (e : Supply → Fin T → RangeIdx → ℝ) :
     IsCapFirstStageFeasible P l u M x y e =
-      (IsFirstStageFeasible P x y ∧ IsCapacityRangeFeasible l u M y e) := rfl
+      (IsFirstStageFeasible P x y ∧ IsCapacityRangeFeasible l u M y e) := by rfl
 
 @[simp, grind =]
 lemma isCapFirstStageFeasible_iff {Supply Port Demand RangeIdx : Type*}

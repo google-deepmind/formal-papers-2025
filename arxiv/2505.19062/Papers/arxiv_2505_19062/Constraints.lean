@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,8 +25,8 @@ in Langer, Löscher, Steinbach, and Yang (`arXiv:2505.19062`):
 * Existence, uniqueness, and minimization equivalence for symmetric coercive variational
   inequalities on nonempty closed convex sets in real Hilbert spaces via Lax–Milgram and the
   Hilbert projection theorem (`exists_norm_eq_iInf_of_complete_convex`,
-  `norm_eq_iInf_iff_real_inner_le_zero`), specialized to `\eqref{Abstract VI}` and
-  `\eqref{Abstract VI Disk}`.
+  `norm_eq_iInf_iff_real_inner_le_zero`), specialized to Eq. (2.34) and
+  Eq. (2.35).
 * Regularization error estimates for constrained problems (`Lemma regularization error state
   constraint`), plus a concrete Hilbert-space counterexample to the printed `S`-norm typo
   `‖y_ρ - ȳ‖_S ≤ ‖ȳ‖_D`.
@@ -59,10 +59,10 @@ in Langer, Löscher, Steinbach, and Yang (`arXiv:2505.19062`):
 ## Source correspondence
 
 * `LLSY2024MCRF.tex` (`arXiv:2505.19062`), Section 2.5
-  (`\label{Subsection:AbstractOCP:Constraints}`, `\eqref{Abstract VI}` L1968–1973,
-  `\label{Lemma regularization error state constraint}` L1978–2073, `\eqref{Abstract VI Disk}`
+  (Eq. (2.34) L1968–1973,
+  Lemma 5 L1978–2073, Eq. (2.35)
   L2088–2099, Lemma 6 L2103–2208) and Section 3.7
-  (`\eqref{Eqn:AbstractOCP:DiscreteVariationalInequality4StateConstraints}` L3163–3204).
+  (Eq. (3.23) L3163–3204).
 
 ## Formalization Notes
 
@@ -197,8 +197,8 @@ variable {H_Y Y : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
 /-- Minimization equivalence for the state-constrained reduced cost functional
-`\eqref{Eqn:AbstractOCP:AbstractFunctionalD}` over a convex set `K ⊆ Y`: `y_ρ ∈ K` minimizes
-`reducedCost` on `K` iff `y_ρ` satisfies `\eqref{Abstract VI}`. -/
+Eq. (2.6) over a convex set `K ⊆ Y`: `y_ρ ∈ K` minimizes
+`reducedCost` on `K` iff `y_ρ` satisfies Eq. (2.34). -/
 theorem isMinOn_reducedCost_iff_vi (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] StrongDual ℝ Y}
     (hDsym : ∀ u v : Y, D u v = D v u) (hDpos : ∀ u : Y, 0 ≤ D u u)
     {ρ : ℝ} (hρ : 0 ≤ ρ) (yBar : H_Y) {K : Set Y} (hKcvx : Convex ℝ K)
@@ -245,8 +245,8 @@ theorem isMinOn_reducedCost_iff_vi (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] Str
       positivity
     linarith
 
-/-- Equivalent rearranged form of the variational inequality (`\eqref{Abstract VI}` /
-`\eqref{Abstract VI Disk}`):
+/-- Equivalent rearranged form of the variational inequality (Eq. (2.34) /
+Eq. (2.35)):
 `⟪yBar - ι_Y y_ρ, ι_Y (y - y_ρ)⟫ - ρ * D y_ρ (y - y_ρ) ≤ 0` for all `y ∈ K`. -/
 theorem vi_iff_sub_le_zero (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (ρ : ℝ) (yBar : H_Y) (K : Set Y) (y_ρ : Y) :
@@ -265,7 +265,7 @@ variable (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] StrongDual ℝ Y}
 include hD hDsym hρ Y_h hK_h_sub hK_h_ne hK_h_cl hK_h_cvx
 
 /-- Existence and uniqueness for the discrete Galerkin variational inequality
-`\eqref{Abstract VI Disk}` on a nonempty closed convex subset `K_h` of a complete conforming
+Eq. (2.35) on a nonempty closed convex subset `K_h` of a complete conforming
 subspace `Y_h ≤ Y`. -/
 theorem existsUnique_discreteViSolution (yBar : H_Y) :
     ∃! y_ρh : Y, y_ρh ∈ K_h ∧
@@ -288,7 +288,7 @@ theorem existsUnique_discreteViSolution (yBar : H_Y) :
   · exact congrArg Subtype.val <| hunique ⟨y', hK_h_sub hy'K⟩ ⟨hy'K, fun v hv ↦ by
       simpa [B_h, ℓ_h, regularizedBilin_apply] using hy'vi v.val hv⟩
 
-/-- The unique discrete Galerkin solution `y_{ρh} ∈ K_h` of `\eqref{Abstract VI Disk}`. -/
+/-- The unique discrete Galerkin solution `y_{ρh} ∈ K_h` of Eq. (2.35). -/
 def discreteViSolution (yBar : H_Y) : Y :=
   Classical.choose
     (existsUnique_discreteViSolution ι_Y hD hDsym hρ Y_h hK_h_sub hK_h_ne hK_h_cl hK_h_cvx yBar)
@@ -304,14 +304,14 @@ theorem discreteViSolution_mem_subspace (yBar : H_Y) :
     discreteViSolution ι_Y hD hDsym hρ Y_h hK_h_sub hK_h_ne hK_h_cl hK_h_cvx yBar ∈ Y_h :=
   hK_h_sub (discreteViSolution_mem ι_Y hD hDsym hρ Y_h hK_h_sub hK_h_ne hK_h_cl hK_h_cvx yBar)
 
-/-- Variational inequality `\eqref{Abstract VI Disk}` satisfied by `discreteViSolution`. -/
+/-- Variational inequality Eq. (2.35) satisfied by `discreteViSolution`. -/
 theorem discreteViSolution_vi (yBar : H_Y) {y_h : Y} (hy_h : y_h ∈ K_h) :
     let y_ρh := discreteViSolution ι_Y hD hDsym hρ Y_h hK_h_sub hK_h_ne hK_h_cl hK_h_cvx yBar
     ⟪yBar, ι_Y (y_h - y_ρh)⟫_ℝ ≤ ⟪ι_Y y_ρh, ι_Y (y_h - y_ρh)⟫_ℝ + ρ * D y_ρh (y_h - y_ρh) :=
   (Classical.choose_spec (existsUnique_discreteViSolution ι_Y hD hDsym hρ Y_h hK_h_sub hK_h_ne
     hK_h_cl hK_h_cvx yBar)).1.2 y_h hy_h
 
-/-- Uniqueness of the discrete variational inequality solution `\eqref{Abstract VI Disk}`. -/
+/-- Uniqueness of the discrete variational inequality solution Eq. (2.35). -/
 theorem eq_discreteViSolution {yBar : H_Y} {y_ρh : Y} (hy_ρh : y_ρh ∈ K_h)
     (hvi : ∀ y_h ∈ K_h,
       ⟪yBar, ι_Y (y_h - y_ρh)⟫_ℝ ≤ ⟪ι_Y y_ρh, ι_Y (y_h - y_ρh)⟫_ℝ + ρ * D y_ρh (y_h - y_ρh)) :
@@ -339,7 +339,7 @@ variable [CompleteSpace Y] (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] StrongDual 
 include hD hDsym hρ hKne hKcl hKcvx
 
 /-- Existence and uniqueness for the continuous state-constrained variational inequality
-`\eqref{Abstract VI}` over a nonempty closed convex set `K ⊆ Y`. -/
+Eq. (2.34) over a nonempty closed convex set `K ⊆ Y`. -/
 theorem existsUnique_viSolution (yBar : H_Y) :
     ∃! y_ρ : Y, y_ρ ∈ K ∧
       ∀ y ∈ K, ⟪yBar, ι_Y (y - y_ρ)⟫_ℝ ≤ ⟪ι_Y y_ρ, ι_Y (y - y_ρ)⟫_ℝ + ρ * D y_ρ (y - y_ρ) := by
@@ -349,7 +349,7 @@ theorem existsUnique_viSolution (yBar : H_Y) :
   simpa only [regularizedBilin_apply, ContinuousLinearMap.gelfandDual_apply] using h
 
 /-- The unique continuous solution `y_ρ ∈ K` of the constrained variational inequality
-`\eqref{Abstract VI}`. -/
+Eq. (2.34). -/
 def viSolution (yBar : H_Y) : Y :=
   Classical.choose (existsUnique_viSolution ι_Y hD hDsym hρ hKne hKcl hKcvx yBar)
 
@@ -358,13 +358,13 @@ theorem viSolution_mem (yBar : H_Y) :
     viSolution ι_Y hD hDsym hρ hKne hKcl hKcvx yBar ∈ K :=
   (Classical.choose_spec (existsUnique_viSolution ι_Y hD hDsym hρ hKne hKcl hKcvx yBar)).1.1
 
-/-- Variational inequality `\eqref{Abstract VI}` satisfied by `viSolution`. -/
+/-- Variational inequality Eq. (2.34) satisfied by `viSolution`. -/
 theorem viSolution_vi (yBar : H_Y) {y : Y} (hy : y ∈ K) :
     let y_ρ := viSolution ι_Y hD hDsym hρ hKne hKcl hKcvx yBar
     ⟪yBar, ι_Y (y - y_ρ)⟫_ℝ ≤ ⟪ι_Y y_ρ, ι_Y (y - y_ρ)⟫_ℝ + ρ * D y_ρ (y - y_ρ) :=
   (Classical.choose_spec (existsUnique_viSolution ι_Y hD hDsym hρ hKne hKcl hKcvx yBar)).1.2 y hy
 
-/-- Uniqueness of the continuous variational inequality solution `\eqref{Abstract VI}`. -/
+/-- Uniqueness of the continuous variational inequality solution Eq. (2.34). -/
 theorem eq_viSolution {yBar : H_Y} {y_ρ : Y} (hy_ρ : y_ρ ∈ K)
     (hvi : ∀ y ∈ K, ⟪yBar, ι_Y (y - y_ρ)⟫_ℝ ≤ ⟪ι_Y y_ρ, ι_Y (y - y_ρ)⟫_ℝ + ρ * D y_ρ (y - y_ρ)) :
     y_ρ = viSolution ι_Y hD hDsym hρ hKne hKcl hKcvx yBar :=
@@ -396,7 +396,7 @@ variable {H_Y Y : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
 /-- Constrained regularization error estimates for a general target `yBar ∈ H_Y` when `0 ∈ K`
-(Part 1 of `\label{Lemma regularization error state constraint}`):
+(Part 1 of Lemma 5):
 `‖ι_Y y_ρ - yBar‖ ≤ ‖yBar‖` and `‖y_ρ‖_D ≤ √(ρ⁻¹) * ‖yBar‖`. -/
 theorem lemma_constrained_reg_error_HY (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] StrongDual ℝ Y}
     (hDpos : ∀ u : Y, 0 ≤ D u u) {ρ : ℝ} (hρ : 0 < ρ)
@@ -443,7 +443,7 @@ private lemma constrained_target_energy_ineq (ι_Y : Y →L[ℝ] H_Y) {D : Y →
   rw [hnorm, inner_sub_left, hDsq]; linarith
 
 /-- Constrained regularization error estimates for a feasible target `yBar₀ ∈ K`
-(Part 2 of `\label{Lemma regularization error state constraint}`, with the proof's corrected
+(Part 2 of Lemma 5, with the proof's corrected
 `D`-norm bound `‖y_ρ - yBar₀‖_D ≤ ‖yBar₀‖_D`):
 `‖y_ρ - yBar₀‖_D ≤ ‖yBar₀‖_D`, `‖ι_Y y_ρ - ι_Y yBar₀‖ ≤ √ρ * ‖yBar₀‖_D`, and
 `‖y_ρ‖_D ≤ ‖yBar₀‖_D`. -/
@@ -503,7 +503,7 @@ theorem lemma_constrained_reg_error_K_energyS (ι_Y : Y →L[ℝ] H_Y)
 
 /-- Constrained regularization error estimates for a regular feasible target `yBar₀ ∈ K` with
 `D yBar₀ ∈ H_Y` represented by `wBar : H_Y` via `D yBar₀ = ι_Y.gelfandDual wBar`
-(Part 3 of `\label{Lemma regularization error state constraint}`):
+(Part 3 of Lemma 5):
 `‖ι_Y y_ρ - ι_Y yBar₀‖ ≤ ρ * ‖wBar‖` and `‖y_ρ - yBar₀‖_D ≤ √ρ * ‖wBar‖`. -/
 theorem lemma_constrained_reg_error_regular (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] StrongDual ℝ Y}
     (hDpos : ∀ u : Y, 0 ≤ D u u) {ρ : ℝ} (hρ : 0 < ρ)
@@ -603,7 +603,7 @@ variable {H_Y Y : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
 /-- Pointwise Falk a priori error estimate (`LLSY2024MCRF.tex`, Lemma 6 proof): for any `y_ρ : Y`,
-any discrete solution `y_{ρh}` satisfying `\eqref{Abstract VI Disk}` on `K_h`, any residual
+any discrete solution `y_{ρh}` satisfying Eq. (2.35) on `K_h`, any residual
 `r_ρ ∈ H_Y` representing `ρ D y_ρ + ι_Y y_ρ - yBar`, and any `y_h ∈ K_h`,
 `‖ι_Y y_ρ - ι_Y y_{ρh}‖² + 2 ρ ‖y_ρ - y_{ρh}‖_D² ≤`
 `2 (3 ‖ι_Y y_ρ - ι_Y y_h‖² + ρ ‖y_ρ - y_h‖_D²) + 4 ‖r_ρ‖²`. -/
@@ -776,7 +776,6 @@ def discreteBoxSet {ι : Type*} (g_m g_p : ι → ℝ) : Set (ι → ℝ) :=
   {y | ∀ k, g_m k ≤ y k ∧ y k ≤ g_p k}
 
 /-- Membership characterization for `discreteBoxSet`. -/
-@[simp]
 theorem mem_discreteBoxSet {ι : Type*} (g_m g_p y : ι → ℝ) :
     y ∈ discreteBoxSet g_m g_p ↔ ∀ k, g_m k ≤ y k ∧ y k ≤ g_p k :=
   Iff.rfl
@@ -819,7 +818,7 @@ theorem discreteBoxVi_iff_pdas {ι : Type*} [Fintype ι]
   exact forall_congr' fun k ↦ nodalComplementarity_iff_pdas (hg k) hc
 
 /-- Equivalence between the discrete state-constrained variational inequality
-`\eqref{Eqn:AbstractOCP:DiscreteVariationalInequality4StateConstraints}` and the primal-dual
+Eq. (3.23) and the primal-dual
 nonlinear system `(F_1 = 0, F_2 = 0)` (with the corrected `- max` sign in `F_2` matching line
 3183 of `LLSY2024MCRF.tex`). -/
 theorem discreteStateVi_iff_nonlinearSystem {ι : Type*} [Fintype ι]

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2503.11955v1`: A Generalization of Zwegers' Multivariable $\mu$-Function
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 This file documents mathematical discrepancies identified in the compiled LaTeX source `main.tex` (`arXiv:2503.11955v1`, dated 2025-03-15) for G. Shibukawa and S. Tsuchimi, *"A generalization of Zwegers' multivariable $\mu$-function"*. Each discrepancy has a compiling counterexample witness on the paper's domain in `Papers/arxiv_2503_11955/Errata.lean` and a proved adjusted formulation in the formalization.

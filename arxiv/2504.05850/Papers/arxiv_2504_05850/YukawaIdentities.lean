@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ public import Papers.arxiv_2504_05850.YukawaStarTriangle
 # Graphical Spin-Reduction Identities (`fig:Y4ids2`)
 
 Formalizes the two graphical spin-reduction identities of `fig:Y4ids2` (`Y4ids2.pdf`,
-`gft2.tex:2088--2101`) from Section 11 of `arXiv:2504.05850v1`:
+`gft2.tex:2088--2101`) from Section 11 of `arXiv:2504.05850v2`:
 
 * **Left triangle reduction** (`y4ids2_left_triangle_reduction`): in any dimension `D` and for
   arbitrary edge weights `ν₁, ν₂, ν₃, ν₄`, a fermion triangle loop with a doubled base reduces
@@ -27,7 +27,7 @@ Formalizes the two graphical spin-reduction identities of `fig:Y4ids2` (`Y4ids2.
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 11
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 11
 (lines 2088--2101), and source figure `Y4ids2.pdf`.
 -/
 

@@ -37,21 +37,22 @@ and Jiajie Zheng).
 3. McMullen-to-Schmidt transfer on general complete metric spaces (`main-4.tex:229, 280-282`):
    - `erratum_prop4_discrete_complete_metric_counterexample`: on the complete two-point space
      `{0, 1} ⊆ ℝ`, `∅` is `IsAbsWinning` yet fails `IsAlphaWinning α` for all `α ∈ (0, 1 / 2)`.
-4. System I constants and `Statement \ref{ih.2}` (`main-4.tex:380-383, 410-413, 465-466`):
+4. System I constants and Statement 2 (`ih.2`, `main-4.tex:380-383, 410-413, 465-466`):
    - `erratum_sysI_rhosys1_no_pos_solution`, `erratum_sysI_radiusproj_strict_lt`, and
      `erratum_sysI_ih2_inverted_counterexample`.
-5. `Proposition \ref{Iresultprop}` at relabeled Type-I levels (`main-4.tex:403-405, 427`):
+5. Proposition 5 (`Iresultprop`) at relabeled Type-I levels (`main-4.tex:403-405, 427`):
    - `sysITypeIRelabelBall`, `erratum_resultprop_typeI_relabeled`.
-6. `Lemma \ref{expandii}` discontinuity at `x = 1 / 2` (`main-4.tex:515-520`):
+6. Lemma 3 (`expandii`) discontinuity at `x = 1 / 2` (`main-4.tex:515-520`):
    - `erratum_expandii_vertex_not_differentiable`.
-7. System II `(r1nest)`, `(5.3.eqcompareNK)`, and `ih.2` (`main-4.tex:380-383, 577-617, 722`):
+7. System II Eq. (7) (`r1nest`), Eq. (13) (`5.3.eqcompareNK`), and Statement 2 (`ih.2`)
+   (`main-4.tex:380-383, 577-617, 722`):
    - `erratum_sysII_r1nest_counterexample`, `erratum_sysII_compareNK_counterexample`, and
      `erratum_sysII_ih2_inverted_counterexample`.
 
 ## Formalization notes
 
 Statement discrepancies and intermediate-step counterexamples documented in
-`Papers/arxiv-2512.04236/README.md` (`## Formalization Notes`).
+`README.md` (`## Formalization Notes`).
 -/
 
 public section
@@ -195,10 +196,10 @@ theorem erratum_systemI_nonint_three_halves :
 
 /-- At non-integer base `γ = 89 / 55` and `β = 1 / 4`, starting at Type-II interior ball
 `P = [55/89 ± 1/10000]` (unique order-`1` vertex `v₁ = 55/89`), Bob's legal response
-`Q = [55/89 - 1/10000, 55/89 - 3/100000]` skips Type-I levels `1, 2` and lands in another Type-II
-ball at level `2` (`diam(T^[2] Q) < (β / 2) / γ` with unique order-`3` vertex
-`v₂ = 435600 / 704969`), refuting both `dist v₁ v₂ ≥ (γ ^ 3)⁻¹` and non-consecutive Type-II balls
-(`Lemma \ref{lemmanoconsec2}`). -/
+`Q = [55/89 - 1/10000, 55/89 - 3/100000]` skips `0`-indexed Type-I level `1` (no order-`2`
+vertices) and lands in another Type-II ball at `0`-indexed level `2` (`diam(T^[2] Q) < (β / 2) / γ`
+with unique order-`3` vertex `v₂ = 435600 / 704969`), refuting both `dist v₁ v₂ ≥ (γ ^ 3)⁻¹` and
+non-consecutive Type-II balls (Lemma 2, `lemmanoconsec2`). -/
 theorem erratum_systemI_nonint_lemmanoconsec2 :
     let γ : ℝ := 89 / 55
     let β : ℝ := 1 / 4
@@ -378,7 +379,7 @@ theorem erratum_prop4_discrete_complete_metric_counterexample :
   obtain ⟨hAbs, hNotW⟩ := McMullenGame.isAbsWinning_empty_twoPointSet
   refine ⟨hcomp, hAbs, hNotW, fun α hα0 hα1 hA ↦ hNotW ⟨α, hα0, by linarith, hA⟩⟩
 
-/-! ### 4. System I `(rhosys1)`, `(Iradiusproj)`, and `ih.2` (`main-4.tex:380-466`) -/
+/-! ### 4. System I Eq. (2), Eq. (5), and Statement 2 (`ih.2`, `main-4.tex:380-466`) -/
 
 /-- For any `γ ≥ 2`, `0 < β < 1 / 3`, and `0 < ρ`, solving `(-log ρ - log β) / log γ = -4` forces
 `ρ = γ ^ 4 / β > 48 > 1` and `(-log ρ - log β) / log γ + 1 = -3`, while `β ^ (k + 4) * ρ < ρ` for
@@ -419,8 +420,8 @@ theorem erratum_sysI_radiusproj_strict_lt {γ β ρ : ℝ}
   have hpow_lt : β ^ (k + 4) < 1 := pow_lt_one₀ hβ0.le (by linarith) (by omega)
   nlinarith
 
-/-- Counterexample to the inverted `if / otherwise` branch of System I `Statement \ref{ih.2}`
-(`main-4.tex:380-383`): with `γ = 2`, `β = 1 / 4`, valid constants
+/-- Counterexample to the inverted `if / otherwise` branch of System I Statement 2 (`ih.2`,
+`main-4.tex:380-383`): with `γ = 2`, `β = 1 / 4`, valid constants
 `p : SysIConstants 2 (1 / 4) (2 ^ (-17 : ℤ))` (`rho = 2 ^ (-17 : ℤ)`, `expK = 5`), Type-II ball
 `P = [1/2 ± 2 ^ (-18 : ℤ)]`, and legal Bob move
 `Q = [1/2 + 3 * 2 ^ (-21 : ℤ), 1/2 + 7 * 2 ^ (-21 : ℤ)]`, there is a Type-II level (`0 < 1`)
@@ -602,7 +603,7 @@ theorem erratum_resultprop_typeI_relabeled (m : ℕ) :
       field_simp [hp]
     rw [hmul, Int.fract_eq_self.mpr ⟨by norm_num, by norm_num⟩]
 
-/-! ### 6. `Lemma \ref{expandii}` discontinuity at order-`n` vertices (`main-4.tex:515-520`) -/
+/-! ### 6. Lemma 3 (`expandii`) discontinuity at order-`n` vertices (`main-4.tex:515-520`) -/
 
 /-- At `x = 1 / 2 ∈ (0, 1)`, `GenContFract.gaussMap^[1] (1 / 2) = 0`, yet `gaussMap` has a jump
 discontinuity (`1` from the right vs. `0` at `1 / 2`), so it is neither continuous nor
@@ -641,7 +642,7 @@ theorem erratum_expandii_vertex_not_differentiable :
     linarith
   exact ⟨⟨by norm_num, by norm_num⟩, hval, hnotCont, fun hd ↦ hnotCont hd.continuousAt⟩
 
-/-! ### 7. System II `(r1nest)`, `(5.3.eqcompareNK)`, and `ih.2` (`main-4.tex:380-722`) -/
+/-! ### 7. System II Eq. (7), Eq. (13), and Statement 2 (`ih.2`, `main-4.tex:380-722`) -/
 
 /-- Concrete closed ball `[1/4, 9/10]` (`center = 23/40`, `radius = 13/40`) in `UnitInterval`. -/
 noncomputable def sysIIR1NestBall : ClosedBall UnitInterval :=
@@ -811,8 +812,8 @@ theorem erratum_sysII_compareNK_counterexample :
   · simpa using isOrderVertex_systemIIMap_one_unit_inv (k := 5) (by omega)
   · simpa using isOrderVertex_systemIIMap_one_unit_inv (k := 2) le_rfl
 
-/-- Counterexamples to the inverted `if / otherwise` branch of System II `Statement \ref{ih.2}`
-(`main-4.tex:380-383`) and the omitted `1 / 4` distortion factor at `main-4.tex:722`:
+/-- Counterexamples to the inverted `if / otherwise` branch of System II Statement 2 (`ih.2`,
+`main-4.tex:380-383`) and the omitted `1 / 4` distortion factor at `main-4.tex:722`:
 1. With `β = 1 / 5`, `ρ₀ = 1 / (4 * 10 ^ 12)`, valid `SysIIConstants (1 / 5) ρ₀` (`expK = 6`),
    Type-II ball `P = [1/2 ± ρ₀/2]`, and legal Bob move `Q = [1/2 + ρ₀/5, 1/2 + 2*ρ₀/5]`, there is a
    Type-II level (`0 < 1`) after the last Type-III level yet `diam (systemIIMap^[1] '' Q) < p.rho`.

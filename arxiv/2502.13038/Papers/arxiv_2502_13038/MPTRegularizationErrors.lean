@@ -53,13 +53,13 @@ commutator error indicators of Appendix B under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to `arXiv:2502.13038v1` (`mptnumanalpaperv8.tex`):
-* Section 5.2 (`\label{sect:errorscontproblem}`, lines 842–1026):
+* Section 5.2 (lines 842–1026):
   `abs_mptN0Matrix_sub_le`, `abs_mptRMatrix_sub_le`, `abs_mptIMatrix_sub_le`,
   `mptRegularizationTensorBounds`,
   `frobenius_commutator_sub_le`, `mptCommZ_reg_error_le`,
   `mptCommZ0_reg_error_le`,
   `mptCommZtilde_reg_error_exact_le`, `mptCommZtilde_reg_error_le`.
-* Appendix B (`\label{sect:appendix}`, lines 1613–1715):
+* Appendix B (lines 1613–1715):
   `regErrorIndN0`, `regErrorIndR`, `regErrorIndI`, `commErrorIndZ`,
   `commErrorIndZ0`,
   `commErrorIndZtilde`,
@@ -72,7 +72,7 @@ Corresponds to `arXiv:2502.13038v1` (`mptnumanalpaperv8.tex`):
 None in Section 5.2 or Appendix B.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_13038
 
@@ -285,12 +285,20 @@ theorem abs_mptIMatrix_sub_le {B Ω : Set Euclid3} (hsub : B ⊆ Ω)
             hcurlNormOn Ω (θ0Tilde j - θ0Tildeε j) (curlθ0Tilde j - curlθ0Tildeε j))) := by
   let u : Fin 3 → Euclid3 → Vec3C := fun k ξ ↦ θ1 k ξ + theta0Total θ0Tilde k ξ
   let uε : Fin 3 → Euclid3 → Vec3C := fun k ξ ↦ θ1ε k ξ + theta0Total θ0Tildeε k ξ
-  have hu_B (k : Fin 3) : MemLp (u k) 2 (volume.restrict B) :=
-    ((hθ1 k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
+  have hu_B (k : Fin 3) : MemLp (u k) 2 (volume.restrict B) := by
+    have h0 : theta0Total θ0Tilde k = θ0Tilde k + coordCrossField k :=
+      funext fun ξ ↦ theta0Total_apply _ _ ξ
+    change MemLp (θ1 k + theta0Total θ0Tilde k) 2 (volume.restrict B)
+    rw [h0]
+    exact ((hθ1 k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
       (((hθ0 k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
         (memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField k).continuous))
-  have huε_B (k : Fin 3) : MemLp (uε k) 2 (volume.restrict B) :=
-    ((hθ1ε k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
+  have huε_B (k : Fin 3) : MemLp (uε k) 2 (volume.restrict B) := by
+    have h0 : theta0Total θ0Tildeε k = θ0Tildeε k + coordCrossField k :=
+      funext fun ξ ↦ theta0Total_apply _ _ ξ
+    change MemLp (θ1ε k + theta0Total θ0Tildeε k) 2 (volume.restrict B)
+    rw [h0]
+    exact ((hθ1ε k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
       (((hθ0ε k).1.mono_measure (Measure.restrict_mono hsub le_rfl)).add
         (memLp_two_of_continuous_on_bounded hbddB (contDiff_coordCrossField k).continuous))
   have hdiff : (mptIMatrix B α ν θ0Tilde θ1 - mptIMatrix B α ν θ0Tildeε θ1ε) i j =
@@ -485,14 +493,16 @@ theorem frobenius_commutator_sub_le (A Aε B Bε : Matrix (Fin 3) (Fin 3) ℝ) :
 theorem mptCommZ_reg_error_le (R Rε I Iε : Matrix (Fin 3) (Fin 3) ℝ) :
     ‖mptCommZ R I - mptCommZ Rε Iε‖ ≤
       2 * (‖I‖ * ‖R - Rε‖ + ‖Rε‖ * ‖I - Iε‖) := by
-  refine (frobenius_commutator_sub_le R Rε I Iε).1.trans_eq (by ring)
+  rw [mptCommZ_def, mptCommZ_def]
+  exact (frobenius_commutator_sub_le R Rε I Iε).1.trans_eq (by ring)
 
 /-- Frobenius commutator regularization error bound for $\mathcal{Z}^{(0)}$
 (`mptnumanalpaperv8.tex`). -/
 theorem mptCommZ0_reg_error_le (N0 N0ε I Iε : Matrix (Fin 3) (Fin 3) ℝ) :
     ‖mptCommZ0 N0 I - mptCommZ0 N0ε Iε‖ ≤
       2 * (‖I‖ * ‖N0 - N0ε‖ + ‖N0ε‖ * ‖I - Iε‖) := by
-  refine (frobenius_commutator_sub_le N0 N0ε I Iε).1.trans_eq (by ring)
+  rw [mptCommZ0_def, mptCommZ0_def]
+  exact (frobenius_commutator_sub_le N0 N0ε I Iε).1.trans_eq (by ring)
 
 /-- Exact combined Frobenius commutator regularization error bound for $\tilde{\mathcal{Z}}$:
 $\|\tilde{\mathcal{Z}} - \tilde{\mathcal{Z}}^\varepsilon\|_F \le
@@ -502,7 +512,8 @@ theorem mptCommZtilde_reg_error_exact_le
     (N0 N0ε R Rε I Iε : Matrix (Fin 3) (Fin 3) ℝ) :
     ‖mptCommZtilde (N0 + R) I - mptCommZtilde (N0ε + Rε) Iε‖ ≤
       2 * (‖I‖ * ‖(N0 + R) - (N0ε + Rε)‖ + ‖N0ε + Rε‖ * ‖I - Iε‖) := by
-  refine (frobenius_commutator_sub_le (N0 + R) (N0ε + Rε) I Iε).1.trans_eq (by ring)
+  rw [mptCommZtilde_def, mptCommZtilde_def]
+  exact (frobenius_commutator_sub_le (N0 + R) (N0ε + Rε) I Iε).1.trans_eq (by ring)
 
 /-- Split Frobenius commutator regularization error bound for $\tilde{\mathcal{Z}}$
 (`mptnumanalpaperv8.tex`):
@@ -545,7 +556,8 @@ lemma regErrorIndN0_apply (B Ω : Set Euclid3) (α μr : ℝ)
     regErrorIndN0 B Ω α μr curlθ0Tildeε curlDiff0 i j =
       (α ^ 3 / 4) * ∫ ξ in Ω, (piecewisePermeability B μr ξ)⁻¹ *
         (RCLike.re ⟪curlDiff0 i ξ, curlθ0Tildeε j ξ⟫_ℂ +
-          RCLike.re ⟪curlθ0Tildeε i ξ, curlDiff0 j ξ⟫_ℂ) := rfl
+          RCLike.re ⟪curlθ0Tildeε i ξ, curlDiff0 j ξ⟫_ℂ) := by
+  rw [regErrorIndN0, Matrix.of_apply]
 
 /-- Constant-free symmetric residual error indicator matrix $\eta^{\mathcal{R}}$
 from Appendix B:
@@ -569,7 +581,8 @@ lemma regErrorIndR_apply (B Ω : Set Euclid3) (α μr : ℝ)
     regErrorIndR B Ω α μr curlθ1ε curlDiff1 i j =
       -(α ^ 3 / 4) * ∫ ξ in Ω, (piecewisePermeability B μr ξ)⁻¹ *
         (RCLike.re ⟪curlDiff1 i ξ, curlθ1ε j ξ⟫_ℂ +
-          RCLike.re ⟪curlθ1ε i ξ, curlDiff1 j ξ⟫_ℂ) := rfl
+          RCLike.re ⟪curlθ1ε i ξ, curlDiff1 j ξ⟫_ℂ) := by
+  rw [regErrorIndR, Matrix.of_apply]
 
 /-- Constant-free symmetric residual error indicator matrix $\eta^{\mathcal{I}}$
 from Appendix B:
@@ -594,7 +607,8 @@ lemma regErrorIndI_apply (B : Set Euclid3) (α ν : ℝ)
     regErrorIndI B α ν θ0Tildeε θ1ε diff0 diff1 i j =
       (α ^ 3 / 4) * ∫ ξ in B, ν *
         (RCLike.re ⟪diff1 i ξ + diff0 i ξ, θ1ε j ξ + theta0Total θ0Tildeε j ξ⟫_ℂ +
-          RCLike.re ⟪θ1ε i ξ + theta0Total θ0Tildeε i ξ, diff1 j ξ + diff0 j ξ⟫_ℂ) := rfl
+          RCLike.re ⟪θ1ε i ξ + theta0Total θ0Tildeε i ξ, diff1 j ξ + diff0 j ξ⟫_ℂ) := by
+  rw [regErrorIndI, Matrix.of_apply]
 
 /-- Exact symmetric bilinear expansion of `mptN0Matrix - mptN0Matrix_ε` into `regErrorIndN0` plus
 the quadratic remainder matrix `Q0` in the field difference `curlθ0Tilde - curlθ0Tildeε`. -/
@@ -790,9 +804,10 @@ noncomputable def commErrorIndZ (Rε Iε ηR ηI : Matrix (Fin 3) (Fin 3) ℝ) :
   2 * (‖Iε‖ * ‖ηR‖ + ‖Rε‖ * ‖ηI‖)
 
 /-- Definitional unfolding of `commErrorIndZ`. -/
-@[simp, grind =]
+@[grind =]
 lemma commErrorIndZ_def (Rε Iε ηR ηI : Matrix (Fin 3) (Fin 3) ℝ) :
-    commErrorIndZ Rε Iε ηR ηI = 2 * (‖Iε‖ * ‖ηR‖ + ‖Rε‖ * ‖ηI‖) := rfl
+    commErrorIndZ Rε Iε ηR ηI = 2 * (‖Iε‖ * ‖ηR‖ + ‖Rε‖ * ‖ηI‖) := by
+  rw [commErrorIndZ]
 
 /-- Constant-free commutator Frobenius error indicator $\eta^{\mathcal{Z}^{(0)}}$
 (`mptnumanalpaperv8.tex`):
@@ -802,9 +817,10 @@ noncomputable def commErrorIndZ0 (N0ε Iε ηN0 ηI : Matrix (Fin 3) (Fin 3) ℝ
   2 * (‖Iε‖ * ‖ηN0‖ + ‖N0ε‖ * ‖ηI‖)
 
 /-- Definitional unfolding of `commErrorIndZ0`. -/
-@[simp, grind =]
+@[grind =]
 lemma commErrorIndZ0_def (N0ε Iε ηN0 ηI : Matrix (Fin 3) (Fin 3) ℝ) :
-    commErrorIndZ0 N0ε Iε ηN0 ηI = 2 * (‖Iε‖ * ‖ηN0‖ + ‖N0ε‖ * ‖ηI‖) := rfl
+    commErrorIndZ0 N0ε Iε ηN0 ηI = 2 * (‖Iε‖ * ‖ηN0‖ + ‖N0ε‖ * ‖ηI‖) := by
+  rw [commErrorIndZ0]
 
 /-- Constant-free commutator Frobenius error indicator $\eta^{\tilde{\mathcal{Z}}}$
 (`mptnumanalpaperv8.tex`):
@@ -815,10 +831,11 @@ noncomputable def commErrorIndZtilde (N0ε Rε Iε ηN0 ηR ηI : Matrix (Fin 3)
   2 * (‖Iε‖ * (‖ηN0‖ + ‖ηR‖) + (‖N0ε‖ + ‖Rε‖) * ‖ηI‖)
 
 /-- Definitional unfolding of `commErrorIndZtilde`. -/
-@[simp, grind =]
+@[grind =]
 lemma commErrorIndZtilde_def (N0ε Rε Iε ηN0 ηR ηI : Matrix (Fin 3) (Fin 3) ℝ) :
     commErrorIndZtilde N0ε Rε Iε ηN0 ηR ηI =
-      2 * (‖Iε‖ * (‖ηN0‖ + ‖ηR‖) + (‖N0ε‖ + ‖Rε‖) * ‖ηI‖) := rfl
+      2 * (‖Iε‖ * (‖ηN0‖ + ‖ηR‖) + (‖N0ε‖ + ‖Rε‖) * ‖ηI‖) := by
+  rw [commErrorIndZtilde]
 
 /-- Exact linear-indicator-plus-quadratic-remainder bound for `mptCommZ` (Appendix B): whenever
 $R - R_\varepsilon = \eta^{\mathcal{R}} + Q_{\mathcal{R}}$ and
@@ -882,7 +899,7 @@ theorem mptCommZ0_error_le_commErrorIndZ0_add_quad
     ‖mptCommZ0 N0 I - mptCommZ0 N0ε Iε‖ ≤
       commErrorIndZ0 N0ε Iε ηN0 ηI +
         2 * (‖Iε‖ * ‖QN0‖ + ‖N0ε‖ * ‖QI‖ + ‖N0 - N0ε‖ * ‖I - Iε‖) := by
-  simpa [mptCommZ0_def, commErrorIndZ0_def, commErrorIndZ_def] using
+  simpa [mptCommZ_def, mptCommZ0_def, commErrorIndZ0_def, commErrorIndZ_def] using
     mptCommZ_error_le_commErrorIndZ_add_quad N0 N0ε I Iε ηN0 QN0 ηI QI hN0 hI
 
 /-- Exact linear-indicator-plus-quadratic-remainder bound for `mptCommZtilde` (Appendix B). -/

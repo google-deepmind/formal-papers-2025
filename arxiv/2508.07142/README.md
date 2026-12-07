@@ -1,13 +1,15 @@
-# Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training? (`arXiv:2508.07142v1`)
+# Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training? (`arXiv:2508.07142v4`)
 
-Lean 4 formalization of the gradient-shrinkage convergence theory for low-precision stochastic gradient descent (SGD) from Vincent-Daniel Yun, *Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training?* (`arXiv:2508.07142v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the gradient-shrinkage convergence theory for low-precision stochastic gradient descent (SGD) from Vincent-Daniel Yun, *Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training?* (`arXiv:2508.07142v4`).
 
 ## Source & Attribution
 
 - **Title**: *Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training?*
 - **Author(s)**: Vincent-Daniel Yun
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2508.07142 (`arXiv:2508.07142v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2508.07142 (`arXiv:2508.07142v4`); arXiv cs.LG (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -34,7 +36,7 @@ All definitions, intermediate descent lemmas, main convergence theorems, asympto
 
 ## Module Map
 
-| Source Section (`arXiv:2508.07142v1`) | Lean Module | Key Declarations |
+| Source Section (`arXiv:2508.07142v4`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 3 (`contents/3-analysis.tex`), Section 4 | `Papers/arxiv_2508_07142/Defs.lean` | `isQuantizedSgdIterates`, `isShrinkageGradient`, `effectiveStepsize`, `effectiveStepCoeff`, `tildeM`, `tildeMV`, `tildeMG`, `HasQuantizedMomentBounds`, `fixedStepLimit`, `diminishingStep`, `diminishingRateConst`, `fullPrecisionRateConst`, `inflationFactor` |
 | Section 4 & Appendix (`\label{assum1}`, `(1)`, `(10)`, `(15)`–`(16)`) | `Papers/arxiv_2508_07142/Assumptions.lean` | `smooth_quadratic_upper_bound`, `tildeMG_ge_effectiveStepCoeff_sq`, `condExp_norm_sq_le`, `hasQuantizedMomentBounds_of_shrinkage`, `strongly_convex_quadratic_lower_bound`, `polyak_lojasiewicz_of_strongly_convex`, `unique_minimizer_of_strongly_convex`, `existsUnique_minimizer_euclidean`, `strong_convex_le_smooth` |

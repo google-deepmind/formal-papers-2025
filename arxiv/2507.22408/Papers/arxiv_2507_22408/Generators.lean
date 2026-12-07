@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Chernov, "On the generators of
-   coordinate algebras of affine ind-varieties", arXiv:2507.22408 (v1),
+   coordinate algebras of affine ind-varieties", arXiv:2507.22408 (v3),
    https://arxiv.org/abs/2507.22408. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2507_22408.Basic
 /-!
 # Cardinality of the Set of Generators of an Affine Ind-Algebra (Section 2)
 
-This file formalizes Section 2 of `arXiv:2507.22408v1`:
+This file formalizes Section 2 of `arXiv:2507.22408v3`:
 
 - **Lemma 1**: If $\varphi : X \to Y$ is a closed immersion of affine varieties
   over $\mathbb{K}$ and $p \in Y \setminus \varphi(X)$ is a closed point, then

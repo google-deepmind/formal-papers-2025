@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 # Fourier Unitary Spectral Calculus and Parseval Moments for Rotation Quantum Walks
 
 This file builds the Fourier-space unitary spectral toolkit supporting Section 3.3.2 Lemma 3.6
-of `arXiv:2510.12038v1`: finite propagation speed (`rotQuantumWalk θ (basisVec 0 ξ) n (x, z) = 0`
+of `arXiv:2510.12038v2`: finite propagation speed (`rotQuantumWalk θ (basisVec 0 ξ) n (x, z) = 0`
 for `|x| > n`), the exact `B`-branch amplitude bridges, the `2 × 2` Fourier walk matrix
 `walkFourierMat θ k` and its Parseval moment formula for `(scaledDeriv n)^[m]`, and the smooth
 dispersion phase `dispPhase θ k = arccos(cos k * cos θ)` and spectral eigenprojections
@@ -47,7 +47,7 @@ dispersion phase `dispPhase θ k = arccos(cos k * cos θ)` and spectral eigenpro
 ## Source correspondence
 
 Supports the stationary-phase / Appendix Fourier proof of Section 3.3.2 Lemma 3.6
-(`Section3.tex`, lines 270–294) of `arXiv:2510.12038v1`.
+(`Section3.tex`, lines 270–294) of `arXiv:2510.12038v2`.
 -/
 
 public section

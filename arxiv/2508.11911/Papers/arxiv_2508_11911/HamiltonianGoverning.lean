@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -12,10 +12,11 @@ module
 -/
 
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-public import Papers.arxiv_2508_11911.SymplecticPhaseSpace
+public import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.SymplecticMap
 public import TauCeti.Geometry.Symplectic.Hamiltonian.Flow
 
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Papers.arxiv_2508_11911.SymplecticPhaseSpace
 import TauCeti.Analysis.Calculus.Gradient
 
 /-!
@@ -23,7 +24,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of Hamilton's equations, autonomous Hamiltonian flow conservation laws, implicit and
 separable Störmer–Verlet integration, nonlinear/linear symplectic embeddings, and the matrix
-symplectic inverse in Section 2 (`\label{sec:governing}`, lines 180–213 and 263–296) of Yongsheng
+symplectic inverse in Section 2 (lines 180–213 and 263–296) of Yongsheng
 Chen, Wei Guo, Qi Tang, and Xinghui Zhong, *Reduced-order modeling of Hamiltonian dynamics based on
 symplectic neural networks* (`ex_article.tex`), proved under
 standard Lean axioms.
@@ -34,6 +35,8 @@ standard Lean axioms.
   `Papers.arxiv_2508_11911.IsHamiltonianTrajectoryBlock`,
   `Papers.arxiv_2508_11911.IsHamiltonianTrajectory`,
   `Papers.arxiv_2508_11911.gradient_eq_phasePair`,
+  `Papers.arxiv_2508_11911.phaseQ_gradient_of_differentiableAt`,
+  `Papers.arxiv_2508_11911.phaseP_gradient_of_differentiableAt`,
   `Papers.arxiv_2508_11911.isHamiltonianTrajectory_phasePair_iff`,
   `Papers.arxiv_2508_11911.IsHamiltonianTrajectory.apply_eq`,
   `Papers.arxiv_2508_11911.isHamiltonianTrajectory_hamiltonianFlow`,
@@ -70,7 +73,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Section 2 (`\label{sec:governing}`, lines 180–213 and 263–296 of `ex_article.tex`):
+Section 2 (lines 180–213 and 263–296 of `ex_article.tex`):
 - Lines 180–192: Hamilton's
   equations (`Papers.arxiv_2508_11911.isHamiltonianTrajectory_phasePair_iff`), energy
   conservation (`Papers.arxiv_2508_11911.IsHamiltonianTrajectory.apply_eq`,
@@ -128,14 +131,14 @@ theorem isHamiltonianTrajectory_def (H : EuclideanSpace ℝ (Fin n ⊕ Fin n) �
     IsHamiltonianTrajectory H x =
       (∀ t, HasDerivAt x (Matrix.toEuclideanLin (poissonMatrix n) (gradient H (x t))) t) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isHamiltonianTrajectoryBlock_iff {H : EuclideanSpace ℝ (Fin n ⊕ Fin n) → ℝ}
     {q p : ℝ → EuclideanSpace ℝ (Fin n)} :
     IsHamiltonianTrajectoryBlock H q p ↔
       ∀ t, HasDerivAt q (gradient (fun p' ↦ H (phasePair (q t) p')) (p t)) t ∧
         HasDerivAt p (-gradient (fun q' ↦ H (phasePair q' (p t))) (q t)) t := Iff.rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isHamiltonianTrajectory_iff {H : EuclideanSpace ℝ (Fin n ⊕ Fin n) → ℝ}
     {x : ℝ → EuclideanSpace ℝ (Fin n ⊕ Fin n)} :
     IsHamiltonianTrajectory H x ↔
@@ -386,7 +389,7 @@ theorem isStormerVerletStep_def (H : EuclideanSpace ℝ (Fin n ⊕ Fin n) → �
         phaseP z₁ = pHalf -
           (Δt / 2) • gradient (fun q ↦ H (phasePair q pHalf)) (phaseQ z₁)) := by rfl
 
-@[simp, grind =] theorem isStormerVerletStep_iff {H : EuclideanSpace ℝ (Fin n ⊕ Fin n) → ℝ} {Δt : ℝ}
+@[grind =] theorem isStormerVerletStep_iff {H : EuclideanSpace ℝ (Fin n ⊕ Fin n) → ℝ} {Δt : ℝ}
     {z₀ : EuclideanSpace ℝ (Fin n ⊕ Fin n)} {pHalf : EuclideanSpace ℝ (Fin n)}
     {z₁ : EuclideanSpace ℝ (Fin n ⊕ Fin n)} :
     IsStormerVerletStep H Δt z₀ pHalf z₁ ↔

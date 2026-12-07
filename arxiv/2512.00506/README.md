@@ -1,5 +1,7 @@
 # Expected Cost of Greedy Online Facility Assignment on Regular Polygons
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical model, theoretical results, symmetry-reduced dynamic programming algorithm, and worked square validation in Md. Rawha Siddiqi Riad, Md. Tanzeem Rahat, and Md. Manzurul Hasan, *Expected Cost of Greedy Online Facility Assignment on Regular Polygons (v3)* (`arXiv:2512.00506`).
 
 ## Source & Attribution

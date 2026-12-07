@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: En-Jui Chang, "Quantum dual extended
-   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v1),
-   https://arxiv.org/abs/2503.05249v1, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
+   Hamming code immune to collective coherent errors", arXiv:2503.05249 (v5),
+   https://arxiv.org/abs/2503.05249v5, DOI: https://doi.org/10.1103/qzd2-b2mx. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ has exact Pauli distance `3`:
 ## Source correspondence
 
 - `arxiv.tex`, Section III (`Quantum dual extended Hamming code`,
-  lines 307-312) (formalized for `arXiv:2503.05249v1`).
+  lines 307-312) (formalized for `arXiv:2503.05249v5`).
 
 ## Formalization Notes
 
@@ -275,7 +275,7 @@ private lemma dualQ1_lt {r : ℕ} (hr : 1 ≤ r) : 2 ^ (r - 1) < 2 ^ r :=
   Nat.pow_lt_pow_right (by decide) (Nat.sub_lt hr Nat.zero_lt_one)
 
 /-- Weight-`3` logical witness `X_{2^{r-1}-1} Z_{2^{r-1}} X_{2^{r-1}-1+2^r}` (line 311 of
-`arXiv:2503.05249v1`). -/
+`arXiv:2503.05249v5`). -/
 @[nolint defsWithUnderscore]
 noncomputable def dualWitnessErr (r : ℕ) (hr : 2 ≤ r) : pauliQubitGroup (2 ^ (r + 1)) :=
   let q₀ : Fin (2 ^ r) := ⟨2 ^ (r - 1) - 1, dualQ0_lt r⟩

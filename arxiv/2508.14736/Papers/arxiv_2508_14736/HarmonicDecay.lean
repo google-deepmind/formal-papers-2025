@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Measure.OpenPos
 /-!
 # Harmonic decay, ball Poincaré inequality, and harmonic Taylor bounds
 
-This file formalizes Section 2.3 ("Useful estimates") of `arXiv:2508.14736v2`
+This file formalizes Section 2.3 ("Useful estimates") of `arXiv:2508.14736v1`
 (`ASTU4-FINAL.tex`, lines 289–296) covering Lemma 2.3
 (`\label{decay in terms of harmonic replac}`, Campanato gradient oscillation decay in terms of
 harmonic replacement), together with the ball Poincaré `L²` inequality and interior harmonic
@@ -44,7 +44,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source correspondence
 
-Coverage of `arXiv:2508.14736v2` (`ASTU4-FINAL.tex`):
+Coverage of `arXiv:2508.14736v1` (`ASTU4-FINAL.tex`):
 * Section 2.3, Lemma 2.3 (`\label{decay in terms of harmonic replac}`, `lines 289–296`):
   `Papers.«arxiv-2508.14736».harmonicReplacement_gradient_oscillation_decay_sq`,
   `Papers.«arxiv-2508.14736».harmonicReplacement_gradient_oscillation_decay`.

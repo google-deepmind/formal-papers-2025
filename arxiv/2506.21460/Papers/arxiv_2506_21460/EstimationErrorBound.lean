@@ -20,7 +20,7 @@ This module formalizes, under standard Lean axioms, the statistical estimation e
 wild complexity and convex wild refitting, as well as uniform-in-radius peeling concentration for
 projected noise complexity (both on the Rademacher sign space and under general independent
 symmetric observation noise) from Martin J. Wainwright, *"Wild refitting for black box prediction"*
-(`arXiv:2506.21460v1`).
+(`arXiv:2506.21460v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ symmetric observation noise) from Martin J. Wainwright, *"Wild refitting for bla
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 3.3,
     Section 5.2, and Section 5.2.2:
     Theorem 2 high-probability estimation error bounds via wild complexity and convex wild

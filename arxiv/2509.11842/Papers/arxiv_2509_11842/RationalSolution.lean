@@ -27,19 +27,19 @@ de Branges--Wilson integral (`Complex.deBrangesWilson_integral`).
 ## Main declarations
 
 * `Papers.arxiv_2509_11842.ratBoltzmann`: four-factor complex gamma pair Boltzmann weight
-  (`\label{integrableB4}`, Eq. (20)), with `_def`, `@[simp, grind =] _apply`, and outer-spin
+  (Eq. (2.20)), with `_def`, `@[simp, grind =] _apply`, and outer-spin
   symmetry `ratBoltzmann_symm` proved under standard Lean axioms.
 * `Papers.arxiv_2509_11842.ratParamsA`, `Papers.arxiv_2509_11842.ratParamsU`: continuous
-  and discrete parameter specializations (Eqs. (21)--(22)), with `_def`, component `@[simp]`
+  and discrete parameter specializations (Eqs. (2.21)--(2.22)), with `_def`, component `@[simp]`
   lemmas, `ratParamsA_sum`, and `ratParamsU_sum`.
 * `Papers.arxiv_2509_11842.ratSelfInteraction`, `Papers.arxiv_2509_11842.ratFactor`,
   `Papers.arxiv_2509_11842.ratContour`: self-interaction $S(\sigma_0)$ and spin-independent
-  factor $\mathcal{R}(p_1, p_2)$ (`\label{self4}`, Eq. (23)), with `_def`,
+  factor $\mathcal{R}(p_1, p_2)$ (Eq. (2.23)), with `_def`,
   `@[simp, grind =] ratSelfInteraction_apply`, `ratFactor_comm`, and the real contour functional
-  `ratContour` from `\label{hyper44}`.
+  `ratContour` from Eq. (2.15).
 * `Papers.arxiv_2509_11842.rat_complexPairGamma_neg_right`,
   `Papers.arxiv_2509_11842.rat_complexPairGamma_reflection`: index-negation and second
-  reflection identities (`\label{gamma}`, Eq. (19)), proved under standard Lean axioms via
+  reflection identities (Eq. (2.19)), proved under standard Lean axioms via
   `Complex.complexPairGamma_neg_right` and `Complex.complexPairGamma_reflection`.
 * `Papers.arxiv_2509_11842.rat_integrand_eq`, `Papers.arxiv_2509_11842.rat_rhs_eq`:
   exact integrand and right-hand side identifications with `Complex.deBrangesWilsonIntegrand` and
@@ -58,23 +58,23 @@ de Branges--Wilson integral (`Complex.deBrangesWilson_integral`).
 ## Source correspondence and notation remarks
 
 * `main.tex` (`arXiv:2509.11842v1`), Section 2.3:
-  - Eq. (`\label{hyper44}`, Eq. (15)): `ratContour`, `rat_integrand_eq`, `rat_rhs_eq`,
+  - Eq. (2.15): `ratContour`, `rat_integrand_eq`, `rat_rhs_eq`,
     `rat_decorationSolution`.
-  - Footnote 1 (`\gamma_h` lens limit remark, Eqs. (16)--(17)): expository heuristic remark
+  - Footnote 1 (`\gamma_h` lens limit remark, Eqs. (2.16)--(2.17)): expository heuristic remark
     describing a formal $r \to \infty$ dimensional reduction from the lens hyperbolic gamma
     function; it is not invoked by any formal derivation in Section 2.3, and its parameter pair
     lies outside `PaperLib.EllipticGamma.hyperbolicGamma`'s
     $\mathrm{Im}(\omega_1 / \omega_2) > 0$ domain.
-  - Eq. (`\label{Cgamma}`, Eq. (18)): `Complex.complexPairGamma`.
-  - Eq. (`\label{gamma}`, Eq. (19)): `rat_complexPairGamma_neg_right`,
+  - Eq. (2.18): `Complex.complexPairGamma`.
+  - Eq. (2.19): `rat_complexPairGamma_neg_right`,
     `rat_complexPairGamma_reflection`.
-  - Eq. (`\label{integrableB4}`, Eq. (20)): `ratBoltzmann`.
-    Note: `main.tex` Eq. (20) writes $W_{\alpha, \beta}$ as shorthand for $W_{\alpha_i, \beta_i}$
+  - Eq. (2.20): `ratBoltzmann`.
+    Note: `main.tex` Eq. (2.20) writes $W_{\alpha, \beta}$ as shorthand for $W_{\alpha_i, \beta_i}$
     and writes $(v_i, v_0)$ for the discrete spin components $(m_i, m_0)$ used in Eqs.
-    (21)--(22) and Section 2.
-  - Eqs. (21)--(22) (lines 245--252): `ratParamsA`, `ratParamsU`.
-  - Eq. (`\label{self4}`, Eq. (23)): `ratSelfInteraction`, `ratFactor`.
-    Note: `main.tex` Eq. (23) writes $v_0^2$ for the central discrete spin square $m_0^2$ and
+    (2.21)--(2.22) and Section 2.
+  - Eqs. (2.21)--(2.22) (lines 245--252): `ratParamsA`, `ratParamsU`.
+  - Eq. (2.23): `ratSelfInteraction`, `ratFactor`.
+    Note: `main.tex` Eq. (2.23) writes $v_0^2$ for the central discrete spin square $m_0^2$ and
     $\mathcal{R}(\alpha, \beta)$ as shorthand for $\mathcal{R}((\alpha_1, \beta_1),
     (\alpha_2, \beta_2))$.
 

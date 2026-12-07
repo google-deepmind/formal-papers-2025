@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher J. Geoga, Paul G. Beckman,
    "Fast nonparametric spectral density estimation from irregularly sampled data",
-   arXiv:2503.00492 (v1), https://arxiv.org/abs/2503.00492v1. Original paper copyright (c) 2025
+   arXiv:2503.00492 (v3), https://arxiv.org/abs/2503.00492v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.BesselI
 This module formalizes the closed-form Kaiser window Fourier transform pair (`\eqref{eq:kaiser}`)
 and the generalized prolate sinc-kernel matrix positivity and monotonicity properties
 (`\eqref{eq:GPSS-optimization}`–`\eqref{eq:GEP-matrices}`) from Section 2.3 of Geoga and Beckman
-(`arXiv:2503.00492v1`):
+(`arXiv:2503.00492v3`):
 
 - Exact Fourier transform of the Kaiser window on `[-1/2, 1/2]` via
   `PaperLib.Analysis.KaiserBessel.Window`, both uniformly in `Real.sincSq` and in the
@@ -38,7 +38,7 @@ and the generalized prolate sinc-kernel matrix positivity and monotonicity prope
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.00492v1`):
+- `main.tex` (`arXiv:2503.00492v3`):
   - Section 2.3: `\label{eq:kaiser}`, and `main.tex:1222-1225`.
 - See `README.md#formalization-notes` for the discrepancies in `\eqref{eq:kaiser}`
   and `main.tex:1222-1225`.

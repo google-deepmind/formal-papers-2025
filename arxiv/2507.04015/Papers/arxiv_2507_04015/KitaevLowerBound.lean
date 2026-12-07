@@ -14,17 +14,17 @@ public import Papers.arxiv_2507_04015.ProtocolRedCF
 public import Papers.arxiv_2507_04015.ProtocolRedCFAlice
 
 /-!
-# Lemma 1.7 Part 2 and Theorem 1.8: Unconditional Lower Bound on Quantum ROT
+# Lemma 1.8 Part 2 and Theorem 1.9: Unconditional Lower Bound on Quantum ROT
 
 Completes the security analysis of Protocol 5 (`redRabinToCF`) for cheating Bob and combines
-Lemma 1.7 with Kitaev's coin-flipping lower bound (`kitaev_lower_bound`) to prove the unconditional
+Lemma 1.8 with Kitaev's coin-flipping lower bound (`kitaev_lower_bound`) to prove the unconditional
 lower bound on quantum Rabin oblivious transfer (`main.tex:575-601, 859-864`).
 
 ## Main results
 
-* `redRabinToCF_bobCheatingProb`: Lemma 1.7 Part 2 (`P_{B,0} = P_B^*`).
-* `redRabinToCF_security`: Lemma 1.7 (`lemma:LB`, `P_{A,0} = 1/2 + (1/2) P_A^*`, `P_{B,0} = P_B^*`).
-* `rotGamma_ge_lower_bound`: Theorem 1.8 (`thm:LB`, `γ ≥ (2/3)(√7 - 1)` for every complete ROT).
+* `redRabinToCF_bobCheatingProb`: Lemma 1.8 Part 2 (`P_{B,0} = P_B^*`).
+* `redRabinToCF_security`: Lemma 1.8 (`lemma:LB`, `P_{A,0} = 1/2 + (1/2) P_A^*`, `P_{B,0} = P_B^*`).
+* `rotGamma_ge_lower_bound`: Theorem 1.9 (`thm:LB`, `γ ≥ (2/3)(√7 - 1)` for every complete ROT).
 * `lower_bound_gt_1097` and `lower_bound_gt_one`: `(2/3)(√7 - 1) > 1.097 > 1`.
 -/
 
@@ -294,7 +294,7 @@ private theorem redRabinToCF_bob_marg_formula (P : ROTProtocol)
     Finset.sum_congr rfl fun m _ => Finset.sum_congr rfl fun m_b _ =>
       Finset.sum_congr rfl fun b' _ => hperm a g m m_b b'
 
-/-! ### Lemma 1.7 Part 2: Cheating Bob in Protocol 5 (`main.tex:575-583, 859-864`) -/
+/-! ### Lemma 1.8 Part 2: Cheating Bob in Protocol 5 (`main.tex:575-583, 859-864`) -/
 
 private theorem redRabinToCF_bobCheatingProb_le_zero (P : ROTProtocol) (hR0 : P.rounds = 0)
     (T : CheatingBob (redRabinToCF P) Unit) :
@@ -1162,21 +1162,21 @@ private theorem redRabinToCF_bobCheatingProb_ge (P : ROTProtocol) :
     · intro hm; exact absurd (Finset.mem_univ _) hm
   exact hT_eq ▸ bobCheatAliceMarg_le_cfBobCheatingProb (redRabinToCF P) T false
 
-/-- Lemma 1.7 Part 2 (`lemma:LB`, `main.tex:575-583, 859-864`): dishonest Bob's cheating
+/-- Lemma 1.8 Part 2 (`lemma:LB`, `main.tex:575-583, 859-864`): dishonest Bob's cheating
 probability for `HEADS` (`0`) in Protocol 5 is `P_{B,0} = P_B^*`. -/
 theorem redRabinToCF_bobCheatingProb (P : ROTProtocol) :
     cfBobCheatingProb (redRabinToCF P) false = rotBobCheatingProb P :=
   le_antisymm (redRabinToCF_bobCheatingProb_le P) (redRabinToCF_bobCheatingProb_ge P)
 
-/-- Lemma 1.7 (`lemma:LB`, `main.tex:575-583`): exact cheating probabilities for Protocol 5. -/
+/-- Lemma 1.8 (`lemma:LB`, `main.tex:575-583`): exact cheating probabilities for Protocol 5. -/
 theorem redRabinToCF_security (P : ROTProtocol) :
     cfAliceCheatingProb (redRabinToCF P) false = 1 / 2 + (1 / 2) * rotAliceCheatingProb P ∧
     cfBobCheatingProb (redRabinToCF P) false = rotBobCheatingProb P :=
   ⟨redRabinToCF_aliceCheatingProb P, redRabinToCF_bobCheatingProb P⟩
 
-/-! ### Theorem 1.8: Unconditional Lower Bound on Quantum ROT (`main.tex:587-601`) -/
+/-! ### Theorem 1.9: Unconditional Lower Bound on Quantum ROT (`main.tex:587-601`) -/
 
-/-- Theorem 1.8 (`thm:LB`, `main.tex:599-601`): every complete quantum protocol for Rabin
+/-- Theorem 1.9 (`thm:LB`, `main.tex:599-601`): every complete quantum protocol for Rabin
 oblivious transfer has cheating advantage `γ ≥ (2/3)(√7 - 1)`. -/
 theorem rotGamma_ge_lower_bound (P : ROTProtocol) (hP : IsROTComplete P) :
     (2 / 3 : ℝ) * (Real.sqrt 7 - 1) ≤ rotGamma P := by

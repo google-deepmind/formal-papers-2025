@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Martin Himmel, "Homogeneity",
-   arXiv:2509.25227 (v1), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
+   arXiv:2509.25227 (v2), https://arxiv.org/abs/2509.25227. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Order.Interval.Set.OrdConnectedLinear
 # Generalized Homogeneity Functions: Core Definitions and Basic Equivalences
 
 This module defines the core notions of generalized homogeneity from Martin Himmel,
-*Homogeneity* (`arXiv:2509.25227v1`), together with dual homogeneity functions, bivariable
+*Homogeneity* (`arXiv:2509.25227v2`), together with dual homogeneity functions, bivariable
 homogeneity and mean functionals, Cauchy functional equation predicates, $k$-variable Cauchy
 quotients, additive and multiplicative even/odd decompositions, and bivariable weight functions.
 It also proves the introductory reciprocity, exponential-logarithmic conjugation equivalences,

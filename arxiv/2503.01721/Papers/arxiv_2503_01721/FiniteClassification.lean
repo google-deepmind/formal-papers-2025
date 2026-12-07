@@ -29,7 +29,7 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
 
 - **Iterated hyperbolic forms `iteratedHyperbolic F k`**: orthogonal sums `k × ℍ` of `k`
   copies of `hyperbolicPlane₂ F`, polar-nondegenerate in arbitrary characteristic.
-- **Theorem 2.1 (`thm:ClassificationQFFIniteFields`)**: complete isometry classification of
+- **Theorem 2.1 (`main.tex:186–205`)**: complete isometry classification of
   polar-nondegenerate quadratic forms over finite fields `F`:
   1. When `char(F) ≠ 2` (`[Invertible (2 : F)]`), `|Fˣ / (Fˣ)²| = 2`, and for a nonsquare `λ : F`,
      any polar-nondegenerate form of dimension `n ≥ 1` is equivalent to `k × ℍ ⊥ ⟨1⟩` or
@@ -38,7 +38,7 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
      `℘(x) = x² + x`; no polar-nondegenerate form has odd dimension, and for `n = 2k` (`k ≥ 1`)
      every polar-nondegenerate form is equivalent to `k × ℍ` or `(k - 1) × ℍ ⊥ [1, λ]` with
      `λ ∉ ℘(F)`, separated by `QuadraticForm.arfInvariant`.
-- **Remark 2.2 (`rem:finite_field_remarks`)**: determination of isometry class by dimension and
+- **Remark 2.2 (`main.tex:213–223`)**: determination of isometry class by dimension and
   discriminant (`char(F) ≠ 2`) or Arf invariant (`char(F) = 2`), universality in dimension `≥ 2`,
   binary dichotomy (hyperbolic vs. anisotropic), and roundness (`QuadraticMap.IsRound`) in
   positive even dimension.
@@ -46,8 +46,9 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
 ## Main declarations
 
 * `iteratedHyperbolic`, `iteratedHyperbolic_def`, `isNondegeneratePolar_iteratedHyperbolic`,
-  `iteratedHyperbolicSuccEquiv`, `equivalent_iteratedHyperbolic_succ`: iterated hyperbolic spaces
-  `k × ℍ` in arbitrary characteristic.
+  `iteratedHyperbolicSuccEquiv`, `equivalent_iteratedHyperbolic_succ`, `smul_prod_apply`,
+  `mem_similarityFactorGroup_prod`, `mem_similarityFactorGroup_iteratedHyperbolic`: iterated
+  hyperbolic spaces `k × ℍ` and similarity factors in arbitrary characteristic.
 * `oddModelOne`, `oddModelLam`, `evenModelHyp`, `evenModelAniso`, `evenModelCharTwoAniso`:
   canonical finite-field models.
 * `discr_formClass_hyperbolicPlane₂`, `discr_formClass_iteratedHyperbolic`,
@@ -63,13 +64,12 @@ Zimmermann, *Diameter and Girth of Representation Graphs of Quadratic Forms*
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`\label{sec:prelim}`,
-`arXiv:2503.01721v1`):
-* `\label{thm:ClassificationQFFIniteFields}`: `classification_finite_odd_dim_of_invertible_two`,
+Corresponds to `main.tex` (Section 2, `arXiv:2503.01721v1`):
+* Theorem 2.1 (`main.tex:186–205`): `classification_finite_odd_dim_of_invertible_two`,
   `classification_finite_even_dim_of_invertible_two`,
   `even_finrank_of_nondegeneratePolar_of_charTwo`, `index_artinSchreierHom_eq_two_of_charTwo`,
   `classification_finite_even_dim_of_charTwo`.
-* `\label{rem:finite_field_remarks}`:
+* Remark 2.2 (`main.tex:213–223`):
   `equivalent_iff_finrank_eq_and_arfInvariant_eq_of_finite_charTwo`,
   `unitRepSet_eq_compl_zero_of_finrank_ge_two`, `binary_dichotomy_and_isRound_of_finite`,
   `isRound_of_even_finrank_of_finite`.
@@ -79,7 +79,7 @@ Corresponds to `main.tex` (`\label{sec:prelim}`,
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01721
 
@@ -89,7 +89,7 @@ section IteratedHyperbolic
 
 /-- The `k`-fold orthogonal sum `k × ℍ` of the hyperbolic plane `hyperbolicPlane₂ F` on
 `Fin k → (Fin 2 → F)`, defined in arbitrary characteristic. -/
-def iteratedHyperbolic (F : Type*) [Field F] (k : ℕ) :
+@[expose, nolint defsWithUnderscore] def iteratedHyperbolic (F : Type*) [Field F] (k : ℕ) :
     QuadraticForm F (Fin k → (Fin 2 → F)) :=
   QuadraticMap.pi fun _ : Fin k ↦ hyperbolicPlane₂ F
 
@@ -137,6 +137,7 @@ theorem isNondegeneratePolar_iteratedHyperbolic (F : Type*) [Field F] (k : ℕ) 
 
 /-- Splitting `iteratedHyperbolic F (k + 1)` as
 `(hyperbolicPlane₂ F).prod (iteratedHyperbolic F k)`. -/
+@[nolint defsWithUnderscore]
 def iteratedHyperbolicSuccEquiv (F : Type*) [Field F] (k : ℕ) :
     (iteratedHyperbolic F (k + 1)).IsometryEquiv
       ((hyperbolicPlane₂ F).prod (iteratedHyperbolic F k)) where
@@ -226,7 +227,7 @@ theorem mem_similarityFactorGroup_prod {F V₁ V₂ : Type*} [Field F] [AddCommG
   rw [QuadraticMap.mem_similarityFactorGroup_iff] at h₁ h₂ ⊢
   have heq : ((u : F) • (q₁.prod q₂)).Equivalent (((u : F) • q₁).prod ((u : F) • q₂)) :=
     ⟨{ toLinearEquiv := LinearEquiv.refl F (V₁ × V₂)
-       map_app' := fun p ↦ by simp [QuadraticMap.prod_apply] }⟩
+       map_app' := fun p ↦ (smul_prod_apply (u : F) q₁ q₂ p).symm }⟩
   exact heq.trans (Equivalent.prod h₁ h₂)
 
 /-- Every unit `u : Fˣ` belongs to `(iteratedHyperbolic F k).similarityFactorGroup`. -/
@@ -242,7 +243,7 @@ theorem mem_similarityFactorGroup_iteratedHyperbolic (F : Type*) [Field F] (k : 
     exact mem_similarityFactorGroup_prod (mem_similarityFactorGroup_hyperbolicPlane₂ F u) ih
 
 /-- Canonical odd-dimensional split model `k × ℍ ⊥ ⟨1⟩` over `F`. -/
-def oddModelOne (F : Type*) [Field F] (k : ℕ) :
+@[expose, nolint defsWithUnderscore] def oddModelOne (F : Type*) [Field F] (k : ℕ) :
     QuadraticForm F ((Fin k → (Fin 2 → F)) × (Fin 1 → F)) :=
   (iteratedHyperbolic F k).prod (QuadraticMap.weightedSumSquares F ![(1 : F)])
 
@@ -252,7 +253,7 @@ lemma oddModelOne_def (F : Type*) [Field F] (k : ℕ) :
       (iteratedHyperbolic F k).prod (QuadraticMap.weightedSumSquares F ![(1 : F)]) := rfl
 
 /-- Canonical odd-dimensional twisted model `k × ℍ ⊥ ⟨lam⟩` over `F`. -/
-def oddModelLam (F : Type*) [Field F] (k : ℕ) (lam : F) :
+@[expose, nolint defsWithUnderscore] def oddModelLam (F : Type*) [Field F] (k : ℕ) (lam : F) :
     QuadraticForm F ((Fin k → (Fin 2 → F)) × (Fin 1 → F)) :=
   (iteratedHyperbolic F k).prod (QuadraticMap.weightedSumSquares F ![lam])
 
@@ -262,7 +263,7 @@ lemma oddModelLam_def (F : Type*) [Field F] (k : ℕ) (lam : F) :
       (iteratedHyperbolic F k).prod (QuadraticMap.weightedSumSquares F ![lam]) := rfl
 
 /-- Canonical even-dimensional split model `k × ℍ` over `F`. -/
-def evenModelHyp (F : Type*) [Field F] (k : ℕ) :
+@[expose, nolint defsWithUnderscore] def evenModelHyp (F : Type*) [Field F] (k : ℕ) :
     QuadraticForm F (Fin k → (Fin 2 → F)) :=
   iteratedHyperbolic F k
 
@@ -271,6 +272,7 @@ lemma evenModelHyp_def (F : Type*) [Field F] (k : ℕ) :
     evenModelHyp F k = iteratedHyperbolic F k := rfl
 
 /-- Canonical even-dimensional anisotropic-tail model `(k - 1) × ℍ ⊥ ⟨1, -lam⟩` over `F`. -/
+@[expose, nolint defsWithUnderscore]
 def evenModelAniso (F : Type*) [Field F] (k : ℕ) (lam : F) :
     QuadraticForm F ((Fin (k - 1) → (Fin 2 → F)) × (Fin 2 → F)) :=
   (iteratedHyperbolic F (k - 1)).prod (QuadraticMap.weightedSumSquares F ![(1 : F), -lam])
@@ -283,6 +285,7 @@ lemma evenModelAniso_def (F : Type*) [Field F] (k : ℕ) (lam : F) :
 
 /-- Canonical characteristic-`2` non-hyperbolic even-dimensional model `(k - 1) × ℍ ⊥ [1, lam]`
 over `F`. -/
+@[expose, nolint defsWithUnderscore]
 def evenModelCharTwoAniso (F : Type*) [Field F] (k : ℕ) (lam : F) :
     QuadraticForm F ((Fin (k - 1) → (Fin 2 → F)) × (Fin 2 → F)) :=
   (iteratedHyperbolic F (k - 1)).prod (binaryQuadForm (1 : F) lam)

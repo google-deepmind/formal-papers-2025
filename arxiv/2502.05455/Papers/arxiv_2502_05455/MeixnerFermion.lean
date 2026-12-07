@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_05455.FermionAlgebra
 /-!
 # Exactly Solvable Multi-Meixner Spinless Fermions
 
-Formalizes Section 3.2 of `arXiv:2502.05455v1` (`main.tex:498-548`, equations `(3.15)`–`(3.20)`):
+Formalizes Section 3.2 of `arXiv:2502.05455v2` (`main.tex:498-548`, equations `(3.15)`–`(3.20)`):
 the infinite-lattice spinless fermion system on `FockSpace (Fin n → ℕ)` associated with the
 multivariate Meixner Hamiltonian `meixnerHam`.
 

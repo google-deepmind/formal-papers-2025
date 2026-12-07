@@ -1,20 +1,22 @@
 # Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision Weights
 
-Lean 4 formalization of Lilith Orion Hafner and Adriano Meligrana, *"Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision Weights"* (`arXiv:2506.14062v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Lilith Orion Hafner and Adriano Meligrana, *"Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision Weights"* (`arXiv:2506.14062v2`).
 
 ## Source & Attribution
 
 - **Title**: *Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision Weights*
 - **Author(s)**: Lilith Orion Hafner, Adriano Meligrana
 - **Copyright**: Copyright © 2025 Lilith Orion Hafner and Adriano Meligrana
-- **Source**: https://arxiv.org/abs/2506.14062 (`arXiv:2506.14062v1`); arXiv cs.DS (2025)
+- **Source**: https://arxiv.org/abs/2506.14062 (`arXiv:2506.14062v2`); arXiv cs.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, algorithms, lemmas, theorems, and corollaries in Section 3 and Appendices A–C of `arXiv:2506.14062v1` are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+All mathematical definitions, algorithms, lemmas, theorems, and corollaries in Section 3 and Appendices A–C of `arXiv:2506.14062v2` are formalized and verified in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Section 3.1 & Appendix A (`Model`, `InterLevel`)**: exact finite-precision normalized weight model (`FloatFormat`, `NormalizedWeight`, `PositiveBinaryFloat`, `ieee64FloatFormat`), base-$2^b$ lazy boundary refinement (`boundaryRefinementPMF`, `map_fst_boundaryRefinementPMF_true`, `tsum_steps_boundaryRefinementPMF_le_two`), exact inter-level rejection sampling (`interLevelPMF_toReal_apply`), slow-path overhead (`interLevelTracePMF_expected_boundary_entries_le`), and expected scanned-level and total work bounds (`interLevelRound_expected_scanned_levels_le`, `interLevelTracePMF_expected_work_le`).
 - **Section 3.2 & Appendix A (`IntraLevel`)**: exact intra-level rejection sampling (`intraLevelPMF_toReal_apply_eq`, `intraLevelPMF_realVal_eq`), acceptance lower bound `> 1/4` (`one_fourth_lt_intraLevel_acc_prob`), `< 4` expected proposal iterations (`intraLevelTracePMF_expected_iterations_lt_four`), and slot-bijection invariance (`intraLevelItemPMF_apply_toReal`).
@@ -30,14 +32,14 @@ All mathematical definitions, algorithms, lemmas, theorems, and corollaries in S
 
 ## Formalization Notes
 
-All theorem, lemma, and corollary statements in `lineno-lipics-v2021-sample-article.tex` (`arXiv:2506.14062v1`) hold as stated. Two intermediate assertions inside compiled proofs are false as written and are replaced in the formalization by verified proof arguments, accompanied by concrete IEEE-64 counterexamples under standard Lean axioms:
+All theorem, lemma, and corollary statements in `lineno-lipics-v2021-sample-article.tex` (`arXiv:2506.14062v2`) hold as stated. Two intermediate assertions inside compiled proofs are false as written and are replaced in the formalization by verified proof arguments, accompanied by concrete IEEE-64 counterexamples under standard Lean axioms:
 
-1. **Stopping condition in the proof of Lemma `lem:boundary-refinement`** (`lineno-lipics-v2021-sample-article.tex:1007–1021`, `arXiv:2506.14062v1`, Appendix A):
+1. **Stopping condition in the proof of Lemma `lem:boundary-refinement`** (`lineno-lipics-v2021-sample-article.tex:1007–1021`, `arXiv:2506.14062v2`, Appendix A):
    - *Source proof assertion*: Taking the smallest integer `D ≥ 1` such that `M_ℓ B^D ∈ ℤ` (with `B = 2^b` and `M_ℓ = W_ℓ 2^G = SS_ℓ 2^{ℓ + G}`), line 1021 asserts that if all `D` digits agree, *"at that point the stopping condition `s ≥ 0` is triggered"*.
    - *Counterexample*: `Papers.arxiv_2506_14062.exists_min_terminating_digit_s_neg` ([`MainGuarantee.lean`](Papers/arxiv_2506_14062/MainGuarantee.lean)) exhibits an IEEE binary64 (`b = 64`) configuration with two items of significand `2^63` in level `ℓ = -128` at shift `G = 0`, giving `SS_ℓ = 2^64` and `M_ℓ = 2^(-64)`. Here `D = 1` satisfies `M_ℓ (2^64)^1 = 1 ∈ ℤ`, yet after `1` step `s_1 = 0 + (-128) + 64 = -64 < 0`, so `boundaryRefinementPMF` runs one more step (`D' = dyadicMinDigits 64 (-128) = 2`).
    - *Formalized proof (`InterLevel.lean`)*: Using `D' = ProbabilityTheory.dyadicMinDigits b (G + ℓ)` (the least `D' ≥ 1` with `0 ≤ G + ℓ + D' b`, matching `while true` with `if ... or s ≥ 0` in `alg:inter-level`) ensures both `0 ≤ G + ℓ + D' b` and `M_ℓ B^{D'} ∈ ℤ`, proving `lem:boundary-refinement` unconditionally (`toReal_map_fst_boundaryRefinementPMF_true`, `tsum_steps_boundaryRefinementPMF_le_two`).
 
-2. **Post-insertion safety of `H = max {G, G'}` in the proof of Theorem `thm:max-updated-levels`** (`lineno-lipics-v2021-sample-article.tex:844`, `arXiv:2506.14062v1`, Section 3.3):
+2. **Post-insertion safety of `H = max {G, G'}` in the proof of Theorem `thm:max-updated-levels`** (`lineno-lipics-v2021-sample-article.tex:844`, `arXiv:2506.14062v2`, Section 3.3):
    - *Source proof assertion*: For a policy shift change from `G` to `G'` with `H = max {G, G'}`, line 844 asserts: *"Because the shift change occurs according to the policy, both the old and new shift are safe by Theorem 3.5 (`thm:global-shift-adjustments`). In particular, `H` is safe, so `A(H) < 2^b`."*
    - *Counterexample*: `Papers.arxiv_2506_14062.exists_eagerDecrease_old_shift_post_insertion_unsafe` ([`MainGuarantee.lean`](Papers/arxiv_2506_14062/MainGuarantee.lean)) exhibits an IEEE binary64 single-item insertion under `ieee64ShiftSchedule` (`eMin = -1137`, `b = 64`) starting with one item of significand `2^63` at level `ℓ = -63` and safe pre-update shift `G = 63` (`A_old(63) = 2^63 + 1 < 2^64`). Inserting a second identical item triggers Rule 2 to shift down to `G' = 47 < G`, so `H = max G G' = 63`, where `A_new(63) = 2^64 + 1 ≥ 2^64` (`¬ IsSafeShift _ weights_new (max G G')`).
    - *Formalized proof (`ShiftPolicy.lean`, `DynamicUpdates.lean`)*: Fixed-weight safe shift transitions (such as Rule 5 lazy increases) follow from `card_approxLevelWeight_ne_of_safe_pair` (`ShiftPolicy.lean`), while insertion-triggered eager downward shifts (`G' ≤ G`) are proved in `card_approxLevelWeight_ne_eagerDecrease` (`ShiftPolicy.lean`, executed incrementally in `DynamicUpdates.lean`) directly from pre-update safety of `G` on `W_old`.

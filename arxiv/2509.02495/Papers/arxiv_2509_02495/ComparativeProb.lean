@@ -49,7 +49,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
   `JointlyWeaklyRepresents`, `PartiallyRepresentable`, `AlmostRepresentable`,
   `JointlyWeaklyRepresentable`, `JointlyRegularlyRepresentable`, `motzkin_transposition_rat`,
   `motzkin_transposition`, `xor_motzkin_transposition`.
-- Section 4.1 (`main.tex:794-947`), `\label{repr}`:
+- Section 4.1 (`main.tex:794-947`), Theorem 4.2 and Propositions 20--21:
   `SatisfiesGS`, `jointlyWeaklyRepresentable_iff_satisfiesGS`, `SatisfiesSPlusDom`,
   `SatisfiesSPlus`, `jointlyWeaklyRepresentable_iff_satisfiesSPlusDom`,
   `jointlyWeaklyRepresentable_iff_satisfiesSPlus`, `AtomPos`, `NotLtOfGe`, `CompA1`,
@@ -63,7 +63,7 @@ Source file: `main.tex` (`arXiv:2509.02495v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_02495
 
@@ -92,6 +92,7 @@ lemma occCount_lastCases {m : ℕ} (X : Set Ω) (A : Fin m → Set Ω) (ω : Ω)
 
 /-- Sequence dominance $A \le_0 B$: every state $\omega \in \Omega$ occurs at least as many times
 in $B$ as in $A$. -/
+@[expose]
 def SeqDomLe {n : ℕ} (A B : Fin n → Set Ω) : Prop := ∀ ω : Ω, occCount A ω ≤ occCount B ω
 lemma seqDomLe_iff {n : ℕ} {A B : Fin n → Set Ω} :
     SeqDomLe A B ↔ ∀ ω : Ω, occCount A ω ≤ occCount B ω := Iff.rfl
@@ -101,6 +102,7 @@ lemma SeqDomLe.trans {n : ℕ} {A B C : Fin n → Set Ω} (hAB : SeqDomLe A B) (
 
 /-- Strict vector sequence dominance: $A \le_0 B$ and at least one state $\omega \in \Omega$
 occurs strictly more times in $B$ than in $A$. -/
+@[expose]
 def SeqDomLt {n : ℕ} (A B : Fin n → Set Ω) : Prop :=
   SeqDomLe A B ∧ ∃ ω : Ω, occCount A ω < occCount B ω
 lemma seqDomLt_iff {n : ℕ} {A B : Fin n → Set Ω} :
@@ -108,13 +110,13 @@ lemma seqDomLt_iff {n : ℕ} {A B : Fin n → Set Ω} :
 
 /-- Strict vector sequence dominance `SeqDomLt A B` holds if and only if `SeqDomLe A B` and
 `¬ SeqDomLe B A`. -/
-@[simp]
 lemma seqDomLt_iff_seqDomLe_and_not_seqDomLe {n : ℕ} {A B : Fin n → Set Ω} :
     SeqDomLt A B ↔ SeqDomLe A B ∧ ¬ SeqDomLe B A := by
   simp only [seqDomLt_iff, seqDomLe_iff, not_forall, not_le]
 
 /-- Pointwise strict sequence dominance $A <_0 B$: every state $\omega \in \Omega$ occurs strictly
 more times in $B$ than in $A$. -/
+@[expose]
 def SeqDomStrict {n : ℕ} (A B : Fin n → Set Ω) : Prop := ∀ ω : Ω, occCount A ω < occCount B ω
 lemma seqDomStrict_iff {n : ℕ} {A B : Fin n → Set Ω} :
     SeqDomStrict A B ↔ ∀ ω : Ω, occCount A ω < occCount B ω := Iff.rfl
@@ -123,12 +125,12 @@ lemma SeqDomStrict.seqDomLe {n : ℕ} {A B : Fin n → Set Ω} (h : SeqDomStrict
 
 /-- Balanced event sequences $A \equiv_0 B$: every state $\omega \in \Omega$ occurs the same
 number of times in $A$ and in $B$. -/
+@[expose]
 def IsBalancedSeq {n : ℕ} (A B : Fin n → Set Ω) : Prop := ∀ ω : Ω, occCount A ω = occCount B ω
 lemma isBalancedSeq_iff {n : ℕ} {A B : Fin n → Set Ω} :
     IsBalancedSeq A B ↔ ∀ ω : Ω, occCount A ω = occCount B ω := Iff.rfl
 
 /-- Two sequences are balanced if and only if each dominates the other under `SeqDomLe`. -/
-@[simp]
 lemma isBalancedSeq_iff_seqDomLe_and_seqDomLe {n : ℕ} {A B : Fin n → Set Ω} :
     IsBalancedSeq A B ↔ SeqDomLe A B ∧ SeqDomLe B A :=
   ⟨fun h ↦ ⟨fun ω ↦ (h ω).le, fun ω ↦ (h ω).symm.le⟩,
@@ -185,6 +187,7 @@ lemma sum_eventProb_eq_of_isBalancedSeq [Fintype Ω] {n : ℕ} (μ : Ω → ℝ)
 
 /-- A weight function $\mu : \Omega \to \mathbb{R}$ partially represents $<$ if $A < B$ implies
 $\mu(A) < \mu(B)$. -/
+@[expose]
 def PartiallyRepresents [Fintype Ω] (μ : Ω → ℝ) (ltRel : Set Ω → Set Ω → Prop) : Prop :=
   ∀ A B : Set Ω, ltRel A B → eventProb μ A < eventProb μ B
 lemma partiallyRepresents_iff [Fintype Ω] {μ : Ω → ℝ} {ltRel : Set Ω → Set Ω → Prop} :
@@ -193,6 +196,7 @@ lemma partiallyRepresents_iff [Fintype Ω] {μ : Ω → ℝ} {ltRel : Set Ω →
 
 /-- A weight function $\mu : \Omega \to \mathbb{R}$ almost represents $\leqslant$ if $A \leqslant B$
 implies $\mu(A) \le \mu(B)$. -/
+@[expose]
 def AlmostRepresents [Fintype Ω] (μ : Ω → ℝ) (leRel : Set Ω → Set Ω → Prop) : Prop :=
   ∀ A B : Set Ω, leRel A B → eventProb μ A ≤ eventProb μ B
 lemma almostRepresents_iff [Fintype Ω] {μ : Ω → ℝ} {leRel : Set Ω → Set Ω → Prop} :
@@ -201,15 +205,16 @@ lemma almostRepresents_iff [Fintype Ω] {μ : Ω → ℝ} {leRel : Set Ω → Se
 
 /-- A weight function $\mu : \Omega \to \mathbb{R}$ jointly weakly represents $(<, \leqslant)$ if
 it partially represents $<$ and almost represents $\leqslant$. -/
+@[expose]
 def JointlyWeaklyRepresents [Fintype Ω] (μ : Ω → ℝ) (ltRel leRel : Set Ω → Set Ω → Prop) : Prop :=
   PartiallyRepresents μ ltRel ∧ AlmostRepresents μ leRel
-@[simp]
 lemma jointlyWeaklyRepresents_iff [Fintype Ω] {μ : Ω → ℝ} {ltRel leRel : Set Ω → Set Ω → Prop} :
     JointlyWeaklyRepresents μ ltRel leRel ↔
       PartiallyRepresents μ ltRel ∧ AlmostRepresents μ leRel := Iff.rfl
 
 /-- A binary relation $<$ on $\mathcal{P}(\Omega)$ is partially representable if some probability
 distribution $\mu$ on $\Omega$ partially represents $<$. -/
+@[expose]
 def PartiallyRepresentable [Fintype Ω] (ltRel : Set Ω → Set Ω → Prop) : Prop :=
   ∃ μ : Ω → ℝ, IsProbDist μ ∧ PartiallyRepresents μ ltRel
 lemma partiallyRepresentable_iff [Fintype Ω] {ltRel : Set Ω → Set Ω → Prop} :
@@ -218,6 +223,7 @@ lemma partiallyRepresentable_iff [Fintype Ω] {ltRel : Set Ω → Set Ω → Pro
 
 /-- A binary relation $\leqslant$ on $\mathcal{P}(\Omega)$ is almost representable if some
 probability distribution $\mu$ on $\Omega$ almost represents $\leqslant$. -/
+@[expose]
 def AlmostRepresentable [Fintype Ω] (leRel : Set Ω → Set Ω → Prop) : Prop :=
   ∃ μ : Ω → ℝ, IsProbDist μ ∧ AlmostRepresents μ leRel
 lemma almostRepresentable_iff [Fintype Ω] {leRel : Set Ω → Set Ω → Prop} :
@@ -225,6 +231,7 @@ lemma almostRepresentable_iff [Fintype Ω] {leRel : Set Ω → Set Ω → Prop} 
 
 /-- A pair $(<, \leqslant)$ on $\mathcal{P}(\Omega)$ is jointly weakly representable if some
 probability distribution $\mu$ on $\Omega$ jointly weakly represents $(<, \leqslant)$. -/
+@[expose]
 def JointlyWeaklyRepresentable [Fintype Ω] (ltRel leRel : Set Ω → Set Ω → Prop) : Prop :=
   ∃ μ : Ω → ℝ, IsProbDist μ ∧ JointlyWeaklyRepresents μ ltRel leRel
 lemma jointlyWeaklyRepresentable_iff [Fintype Ω] {ltRel leRel : Set Ω → Set Ω → Prop} :
@@ -233,6 +240,7 @@ lemma jointlyWeaklyRepresentable_iff [Fintype Ω] {ltRel leRel : Set Ω → Set 
 
 /-- A pair $(<, \leqslant)$ on $\mathcal{P}(\Omega)$ is jointly regularly representable if some
 regular probability distribution $\mu$ on $\Omega$ jointly weakly represents $(<, \leqslant)$. -/
+@[expose]
 def JointlyRegularlyRepresentable [Fintype Ω] (ltRel leRel : Set Ω → Set Ω → Prop) : Prop :=
   ∃ μ : Ω → ℝ, IsRegularProbDist μ ∧ JointlyWeaklyRepresents μ ltRel leRel
 lemma jointlyRegularlyRepresentable_iff [Fintype Ω] {ltRel leRel : Set Ω → Set Ω → Prop} :
@@ -662,11 +670,13 @@ theorem jointlyWeaklyRepresentable_iff_satisfiesSPlus [Fintype Ω]
 
 /-- Atomic positivity `(A0)`: every singleton strictly dominates the empty event
 ($\emptyset < \{\omega\}$). -/
+@[expose]
 def AtomPos (ltRel : Set Ω → Set Ω → Prop) : Prop := ∀ ω : Ω, ltRel ∅ {ω}
 lemma atomPos_iff {ltRel : Set Ω → Set Ω → Prop} : AtomPos ltRel ↔ ∀ ω : Ω, ltRel ∅ {ω} := Iff.rfl
 
 /-- Asymmetry between weak and reverse strict preference `(A1)`:
 $B \leqslant A \Rightarrow \neg (A < B)$. -/
+@[expose]
 def NotLtOfGe (ltRel leRel : Set Ω → Set Ω → Prop) : Prop :=
   ∀ A B : Set Ω, leRel B A → ¬ ltRel A B
 lemma notLtOfGe_iff {ltRel leRel : Set Ω → Set Ω → Prop} :
@@ -674,6 +684,7 @@ lemma notLtOfGe_iff {ltRel leRel : Set Ω → Set Ω → Prop} :
 
 /-- Inclusion of strict preference in weak preference `(A2)`:
 $A < B \Rightarrow A \leqslant B$. -/
+@[expose]
 def CompA1 (ltRel leRel : Set Ω → Set Ω → Prop) : Prop :=
   ∀ A B : Set Ω, ltRel A B → leRel A B
 lemma compA1_iff {ltRel leRel : Set Ω → Set Ω → Prop} :
@@ -681,6 +692,7 @@ lemma compA1_iff {ltRel leRel : Set Ω → Set Ω → Prop} :
 
 /-- Scott's balanced cancellation condition `(Scott)` for a weak relation: if $A \equiv_0 B$ and
 $B_i \leqslant A_i$ for all $i \le m$, then $A_i \leqslant B_i$ for all $i \le m$. -/
+@[expose]
 def SatisfiesJointScott (leRel : Set Ω → Set Ω → Prop) : Prop :=
   ∀ (m : ℕ) (A B : Fin (m + 1) → Set Ω),
     IsBalancedSeq A B → (∀ i : Fin (m + 1), leRel (B i) (A i)) →

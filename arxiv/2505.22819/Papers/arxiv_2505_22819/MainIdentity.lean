@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abdelhay Benmoussa, "A New Identity Linking
    Bernoulli Numbers, Stirling Numbers of the First Kind, and Bessel Numbers of the First Kind",
-   arXiv:2505.22819 (v1), https://arxiv.org/abs/2505.22819. Original paper copyright (c) 2025
+   arXiv:2505.22819 (v5), https://arxiv.org/abs/2505.22819. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.LinearAlgebra.LinearIndependent.Basic
 
 This module completes the formalization of Section 3 of Abdelhay Benmoussa,
 *A New Identity Linking Bernoulli Numbers, Stirling Numbers of the First Kind, and Bessel Numbers
-of the First Kind* (`arXiv:2505.22819v1`).
+of the First Kind* (`arXiv:2505.22819v5`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ of the First Kind* (`arXiv:2505.22819v1`).
 
 ## Source correspondence
 
-Source file: `bernoulli-bessel-stirling.tex` (`arXiv:2505.22819v1`):
+Source file: `bernoulli-bessel-stirling.tex` (`arXiv:2505.22819v5`):
 
 - Proof of Theorem 2, summation, Faulhaber, telescoping, and $m^1$ coefficient steps:
   `faulhaberPoly`, `eval_faulhaberPoly_natCast`, `coeff_one_faulhaberPoly`,
@@ -70,7 +70,7 @@ Source file: `bernoulli-bessel-stirling.tex` (`arXiv:2505.22819v1`):
 
 ## Formalization notes
 
-In `arXiv:2505.22819v1` (`bernoulli-bessel-stirling.tex`, line 224), the proof of Corollary 3
+In `arXiv:2505.22819v5` (`bernoulli-bessel-stirling.tex`, line 224), the proof of Corollary 3
 deduces termwise equality of coefficients from the scalar rational equality
 `sum_bernoulli_weight_mul_stirling_conv` by claiming that the rational weights
 $\frac{(-1)^i i!}{i + 1}$ are independent. That inference step is invalid for $n \ge 1$

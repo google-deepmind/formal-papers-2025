@@ -27,7 +27,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 
 This module completes the main equivalence theory, polynomial drift structure, and strict
 higher-order non-vacuity witnesses on `ℝ` for Jongwook Kim, *Random Processes with Stationary
-Increments and Intrinsic Random Functions on the Real Line* (`arXiv:2501.15680v1`,
+Increments and Intrinsic Random Functions on the Real Line* (`arXiv:2501.15680v2`,
 `arXiv:2501.15680`):
 
 1. **Banach and Hilbert iterated Steklov regularization**: elementary `intervalIntegral` smoothing

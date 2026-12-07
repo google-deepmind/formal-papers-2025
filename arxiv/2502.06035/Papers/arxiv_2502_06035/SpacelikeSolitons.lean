@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -41,19 +41,19 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Solitons Rotating Around a Space-Like Axis on the Minkowski Light-Cone
 
-This module formalizes Proposition 4.12 and the explicit global `C^∞` `μ < 0` soliton construction
+This module formalizes Proposition 4.17 and the explicit global `C^∞` `μ < 0` soliton construction
 in Section 4.3 of the source paper on space-periodic solitons of the third-order curvature flow
 rotating around a space-like axis (aligned with the `z`-axis `(0, 0, 1)`) on the right light-cone
-`LC*` in `𝔼₁³`, under standard Lean axioms. Remark 4.13, asymptotic radial bounds
-(Proposition 4.13), and angular cycle monotonicity (Corollary 4.14) are formalized in
+`LC*` in `𝔼₁³`, under standard Lean axioms. Remark 4.18, asymptotic radial bounds
+(Proposition 4.19), and angular cycle monotonicity (Corollary 4.20) are formalized in
 `Papers.arxiv_2502_06035.SpacelikeSolitonBounds`.
 
 ## Main declarations
 
 * `Papers.arxiv_2502_06035.spacelike_soliton_axis_conservation`,
   `Papers.arxiv_2502_06035.spacelike_soliton_prop412`,
-  `Papers.arxiv_2502_06035.spacelike_solitonPeriod_eq_integral`: Proposition 4.12 (`μ < 0`,
-  `ψ sin θ = -k_g / √(-μ)`, derivative relation `\eqref{mumd}`, zero-point slopes, and elliptic
+  `Papers.arxiv_2502_06035.spacelike_solitonPeriod_eq_integral`: Proposition 4.17 (`μ < 0`,
+  `ψ sin θ = -k_g / √(-μ)`, derivative relation (4.8), zero-point slopes, and elliptic
   period formula).
 * `Papers.arxiv_2502_06035.spacelikeSolitonBoost`,
   `Papers.arxiv_2502_06035.spacelikeSolitonWeight`,
@@ -65,9 +65,9 @@ rotating around a space-like axis (aligned with the `z`-axis `(0, 0, 1)`) on the
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4.3
-  (`Solitons rotating around a space-like axis`, `\eqref{spacematrix}`, Proposition 4.12,
-  `\eqref{mumd}`, and the global `μ < 0` soliton construction).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4.3
+  (`Solitons rotating around a space-like axis`, equation (4.7), Proposition 4.17,
+  equation (4.8), and the global `μ < 0` soliton construction).
 -/
 
 public section
@@ -77,7 +77,7 @@ namespace Papers.arxiv_2502_06035
 open Filter Matrix MeasureTheory Real Set TauCeti.Real
 open scoped ContDiff Interval Topology
 
-/-! ### 1. Proposition 4.12: `z`-axis soliton conservation, `\eqref{mumd}`, and period integral -/
+/-! ### 1. Proposition 4.17: `z`-axis soliton conservation, equation (4.8), and period integral -/
 
 /-- General space-like `z`-axis soliton conservation: if a positively oriented light-cone soliton
 curve rotates around the `z`-axis with nonzero Killing generator `c • vec3 0 0 1`, then
@@ -109,9 +109,9 @@ theorem spacelike_soliton_axis_conservation {r T Y : ℝ → Fin 3 → ℝ} {kg 
     simp only [lorentzInner3_apply, Pi.smul_apply, smul_eq_mul, vec3_zero, vec3_one, vec3_two] at h
     exact eq_div_of_mul_eq hc (by linarith)
 
-/-- Proposition 4.12: for a soliton rotating around the space-like `z`-axis with generator
+/-- Proposition 4.17: for a soliton rotating around the space-like `z`-axis with generator
 `(-√(-μ)) • vec3 0 0 1` (`μ < 0`), `k_g` solves the stationary KdV soliton ODE with parameter `μ`,
-`ψ sin θ = -k_g / √(-μ)`, `cos θ + ψ_s sin θ = -(k_g)_s / √(-μ)` (`\eqref{mumd}`), and at every
+`ψ sin θ = -k_g / √(-μ)`, `cos θ + ψ_s sin θ = -(k_g)_s / √(-μ)` (equation (4.8)), and at every
 zero of `k_g`, `sin θ = 0`, `cos θ = ±1`, and `(k_g)_s = -√(-μ) cos θ` (`±√(-μ)`). -/
 theorem spacelike_soliton_prop412 {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → ℝ} {μ : ℝ}
     (hμ : μ < 0) (hLift : HasPolarLift r ψ θ) (hLC : HasLightConeFrenet r T Y kg)
@@ -162,7 +162,7 @@ theorem spacelike_solitonPeriod_eq_integral {lam μ : ℝ}
   rw [cubicRoot_sum_mul hroots, neg_neg, cubicRoot_prod hroots] at h
   exact h
 
-/-! ### 2. Explicit global smooth `μ < 0` soliton with `ω > 0` and Remark 4.13 -/
+/-! ### 2. Explicit global smooth `μ < 0` soliton with `ω > 0` and Remark 4.18 -/
 
 /-- Auxiliary notation bundle for the depressed cubic roots and curvature of a `μ < 0` soliton. -/
 private noncomputable def slKg (lam μ : ℝ) : ℝ → ℝ :=
@@ -1368,7 +1368,7 @@ theorem spacelikeSolitonCurve_add_period {lam μ : ℝ} (hμ : μ < 0)
     linear_combination (slA lam μ s * slB lam μ s) * hexp_mul
 
 /-- The radial profile `spacelikeSolitonPsi lam μ` solves the second-order radial soliton ODE
-`\eqref{secod-ode}` (`SatisfiesSolitonPsiODE`). -/
+(`secod-ode`, `SatisfiesSolitonPsiODE`). -/
 theorem satisfiesSolitonPsiODE_spacelikeSolitonPsi {lam μ : ℝ} (hμ : μ < 0)
     (hroots : HasThreeRealCubicRoots lam μ) :
     SatisfiesSolitonPsiODE

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Borinsky, Mathijs Fraaije,
-   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v1),
+   "Tropical sampling from Feynman measures", arXiv:2504.09613 (v2),
    https://arxiv.org/abs/2504.09613, DOI: https://doi.org/10.1016/j.cpc.2025.109846. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,17 +21,17 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 # Double-Triangle Worked Example and Spherical Parametrization
 
 Formalizes Appendix A (`feynsamp.tex:1058-1330`) and the Section 3.2 spherical parametrization
-(`feynsamp.tex:533-550`), together with Errata 3, 4, and 5 (`arXiv:2504.09613v1`), under standard
+(`feynsamp.tex:533-550`), together with Errata 3, 4, and 5 (`arXiv:2504.09613v2`), under standard
 Lean axioms. (Section 4 topology examples and Section 6 multi-channelling live in
 `Papers.«arxiv-2504.09613».MultiChannelling`.)
 
 ## Implementation notes
 
-- Erratum 3 (`feynsamp.tex:1316`, `arXiv:2504.09613v1`): `Q⁻¹` prints `-x_3 / √(x_1+x_2+x_3)` at
+- Erratum 3 (`feynsamp.tex:1316`, `arXiv:2504.09613v2`): `Q⁻¹` prints `-x_3 / √(x_1+x_2+x_3)` at
   `(0,1)` instead of `+x_3 / √(x_1+x_2+x_3)`; `dtQ` (`1301-1308`) satisfies `Qᵀ * Q = L` (`332`).
-- Erratum 4 (`feynsamp.tex:1118, 1180-1188`, `arXiv:2504.09613v1`): line 1118 drops `-ω₀` from the
+- Erratum 4 (`feynsamp.tex:1118, 1180-1188`, `arXiv:2504.09613v2`): line 1118 drops `-ω₀` from the
   outer denominator, and lines 1180-1188 subtract all later `ω(γ_j)` terms instead of `ω(γ_{k+1})`.
-- Erratum 5 (`feynsamp.tex:535-536`, `arXiv:2504.09613v1`): `√(z(z-1))` has negative radicand on
+- Erratum 5 (`feynsamp.tex:535-536`, `arXiv:2504.09613v2`): `√(z(z-1))` has negative radicand on
   `(0, 1)` (totalized `‖...‖ = 0 ≠ 1` at `z = 1/2`), replacing `√(z(1-z))`.
 -/
 

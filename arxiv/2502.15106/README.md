@@ -1,5 +1,7 @@
 # Traveling-Wave Solutions for a Higher-Order Boussinesq System (`arXiv:2502.15106`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the traveling-wave existence theory, variational ground-state analysis, and spectral discretization identities for the one-dimensional fifth-order Boussinesq system, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the traveling-wave existence theory, variational ground-
 - **Title**: *Traveling-wave solutions for a higher-order Boussinesq system: existence and numerical analysis*
 - **Author(s)**: Roberto de A. Capistrano-Filho, Juan Carlos Muñoz, José R. Quintero
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2502.15106 (`arXiv:2502.15106`, compiled TeX `5-KdV-existence-numerics-R2.tex`, posted 2025-11-15)
+- **Source**: https://arxiv.org/abs/2502.15106 (`arXiv:2502.15106v3`, compiled TeX `5-KdV-existence-numerics-R2.tex`, posted 2025-11-15)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

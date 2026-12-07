@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Stapleton, "A 60-Addition, Rank-23
-   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v1),
-   https://arxiv.org/abs/2508.03857v1. Original paper copyright (c) 2025 the author(s), licensed
+   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v2),
+   https://arxiv.org/abs/2508.03857v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Algebra.BigOperators.Fin
 /-!
 # Constructive Arithmetic Upper Bounds and Concrete Ring Verification
 
-This module establishes the headline constructive complexity theorems of `arXiv:2508.03857v1`
+This module establishes the headline constructive complexity theorems of `arXiv:2508.03857v2`
 and concrete verification witnesses over `ℤ`, `ℚ`, and the noncommutative matrix ring
 `Matrix (Fin 2) (Fin 2) ℤ` (corresponding to the abstract, Sections 1–2 and 6–7, and Appendix A
 Listing 1).
@@ -44,7 +44,7 @@ Listing 1).
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2508.03857v1`):
+* `main.tex` (`arXiv:2508.03857v2`):
   - Abstract & Section 1 (Introduction): constructive upper bound of `23` multiplications and `60`
     additions (`83` scalar operations) for general noncommutative `3 × 3` matrix multiplication
     without change of basis, improving `61` and `62`.

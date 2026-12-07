@@ -13,11 +13,11 @@ public import Papers.arxiv_2512_24196.OrbifoldZnNotations
 public import Papers.arxiv_2512_24196.OrbifoldZnFormula
 
 /-!
-# Bryan–Cadman–Young $\mathbb{Z}_n$-Vertex Formula (`arXiv:2512.24196v1`, Section 2.3)
+# Bryan–Cadman–Young $\mathbb{Z}_n$-Vertex Formula (`arXiv:2512.24196v2`, Section 2.3)
 
 Completion of the zero-leg and one-leg specializations of Section 2.3 (Theorem 2.21, lines
 539–568) of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under standard Lean
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under standard Lean
 axioms (the general $(\lambda, \mu, \nu)$ formula and line-560 counterexample live in
 `OrbifoldZnGeneralVertex.lean`):
 

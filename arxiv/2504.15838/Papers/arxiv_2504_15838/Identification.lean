@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: András Sasfi, Ivan Markovsky, Alberto
    Padoan, Florian Dörfler, "Gaussian behaviors: representations and data-driven control",
-   arXiv:2504.15838 (v1), https://arxiv.org/abs/2504.15838, DOI:
+   arXiv:2504.15838 (v2), https://arxiv.org/abs/2504.15838, DOI:
    https://doi.org/10.1109/CDC57313.2025.11312426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 This module formalizes Section III.C ("Identifying linear Gaussian behaviors") of András Sasfi,
 Ivan Markovsky, Alberto Padoan, and Florian Dörfler, *"Gaussian behaviors: representations and
-data-driven control"* (`arXiv:2504.15838v1`).
+data-driven control"* (`arXiv:2504.15838v2`).
 
 ## Main declarations
 

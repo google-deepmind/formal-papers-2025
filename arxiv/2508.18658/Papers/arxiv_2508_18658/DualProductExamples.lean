@@ -43,20 +43,20 @@ $(2, 2)$-shuffle and quasi-shuffle examples.
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 2.5, Example 2.19 (`\label{examproduct1}`, lines 1376–1456) and Example 2.23
+  - Section 2.5, Example 2.19 (lines 1376–1456) and Example 2.23
     (lines 1712–1719): `example_shuffleMatrices_one_two_omega`, `example_dualMul_leafΩ_graft_leafΩ`.
-  - Section 2.5, Example 2.20 (`\label{examproduct2}`, lines 1458–1528) and Example 2.23
+  - Section 2.5, Example 2.20 (lines 1458–1528) and Example 2.23
     (lines 1720–1725): `example_shuffleMatrices_one_two_leafX`, `example_dualMul_leafX_graft_leafΩ`.
 
 ## Formalization notes
 
 All compiled source discrepancies below refer to `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
 
-1. Example 2.19 (`\label{examproduct1}`, line 1405): the second matrix in
+1. Example 2.19 (line 1405): the second matrix in
    $\mathcal{FM}_{(123)}(A, B)$ prints row `1` as `(\alpha, =, r, h)`, violating `rightR_right`
    (forbidden triple `(r, h, h)`), whereas $M(\bullet_\alpha B_\beta^+(\bullet_\gamma))$ has
    `(\alpha, =, r, r)`.
-2. Example 2.20 (`\label{examproduct2}`, line 1502): prints `\sigma=(311)` as a typo for
+2. Example 2.20 (line 1502): prints `\sigma=(311)` as a typo for
    `\sigma=(312)`.
 -/
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zoltán Füredi, András Imolay, Ádám
-   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v2,
+   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v1,
    https://arxiv.org/abs/2510.01509, DOI: https://doi.org/10.37236/14969. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liqian Qin, Yuchao Tang, Jigen Peng,
    "Nonlinear forward-backward-half forward splitting with momentum for monotone inclusions",
-   arXiv:2510.24489 (arXiv:2510.24489v1), https://arxiv.org/abs/2510.24489. Original paper
+   arXiv:2510.24489 (arXiv:2510.24489v2), https://arxiv.org/abs/2510.24489. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ public import Papers.arxiv_2510_24489.WarpedResolvent
 # Primal-Dual Saddle-Point Splitting Applications and Non-Vacuity Witnesses
 
 Formalizes the mathematical operator-splitting properties of Section 5 of Qin, Tang, and Peng
-(`arXiv:2510.24489v1`, L1108–1260), together with intended-domain joint non-vacuity witnesses for
+(`arXiv:2510.24489v2`, L1108–1260), together with intended-domain joint non-vacuity witnesses for
 Assumption 3.1, Theorem 3.1, and repaired Theorem 3.2:
 
 - **Section 5.1 Constrained Optimization Saddle-Point Splitting** (`\label{ABCxu}`, L1111–1149):

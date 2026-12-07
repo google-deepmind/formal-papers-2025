@@ -283,7 +283,7 @@ theorem pos_freq_of_isMisocpDelayFeasible {B_u p_u n_0 : ℝ} {gBar_u : Fin M �
     linarith
   · exact hpos
 
-/-- Soundness of the MISOCP delay constraint (`\label{56}` → `\label{equation28}`): if task `m`
+/-- Soundness of the MISOCP delay constraint (Eq. (36) → Eq. (33)): if task `m`
 satisfies `IsMisocpDelayFeasible` (with `0 ≤ α m < 1`), then for every distribution
 `P ∈ momentAmbiguitySet (μ m) (σ m)`, both the expected shortfall constraint
 `rvExpectedShortfall P (α m) (fun Δ_m ↦ Θ_m * Δ_m + θ_m^0) ≤ 0` and the linearized DRCC

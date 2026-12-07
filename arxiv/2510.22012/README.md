@@ -1,8 +1,10 @@
 # Formalization of *Lagrange and Hamilton geometries applied to a dynamical sistem governing COVID-19 disease* (`arXiv:2510.22012`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-The notes below record statement discrepancies encountered while formalizing Ana-Maria Boldeanu and Mircea Neagu, *Lagrange and Hamilton geometries applied to a dynamical sistem governing COVID-19 disease* (`arXiv:2510.22012v2`, compiled source `COVID_v2.tex`).
+The notes below record statement discrepancies encountered while formalizing Ana-Maria Boldeanu and Mircea Neagu, *Lagrange and Hamilton geometries applied to a dynamical sistem governing COVID-19 disease* (`arXiv:2510.22012v1`, compiled source `COVID_v2.tex`).
 
 Every discrepancy below is verified in Lean 4 on the strictly positive epidemiologically admissible parameter set `sampleCovidRates` (`β_s = 1/2`, `β_a = 1/4`, `β_h = 1/8`, `σ = 1/5`, `r = 1/2`, `φ_s = 1/10`, `γ_s = 1/14`, `γ_a = 1/10`, `γ_h = 1/14`, `δ_s = 1/100`, `δ_h = 1/50`, satisfying `IsEpidemiological sampleCovidRates`) and the strictly positive compartment state `sampleState = (10, 2, 4, 2, 1, 1)` (`N = 20`, `B = 21/8`) or the positive-population disease-free equilibrium `sampleDFE = (10, 0, 0, 0, 0, 5)` (`N = 15`) in `Papers/arxiv_2510_22012/ErrataWitnesses.lean`.
 
@@ -82,14 +84,14 @@ Every discrepancy below is verified in Lean 4 on the strictly positive epidemiol
 - **Title**: *Lagrange and Hamilton geometries applied to a dynamical sistem governing COVID-19 disease*
 - **Author(s)**: Ana-Maria Boldeanu, Mircea Neagu
 - **Copyright**: Copyright © 2025 Ana-Maria Boldeanu, Mircea Neagu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.22012 (`arXiv:2510.22012v2`, compiled source `COVID_v2.tex`); arXiv math.DG (2025)
+- **Source**: https://arxiv.org/abs/2510.22012 (`arXiv:2510.22012v1`, compiled source `COVID_v2.tex`); arXiv math.DG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This package formalizes, **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), the complete mathematical content of Sections 1–4 of Boldeanu and Neagu (`arXiv:2510.22012v2`, `COVID_v2.tex`).
+This package formalizes, **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), the complete mathematical content of Sections 1–4 of Boldeanu and Neagu (`arXiv:2510.22012v1`, `COVID_v2.tex`).
 
 The six-compartment COVID-19 autonomous dynamical system of Gumel et al. (2020) is modeled directly on `EuclideanSpace ℝ (Fin 6)` with coordinates `(x 0, x 1, x 2, x 3, x 4, x 5) = (S, E, I_s, I_a, I_h, R)` and open domain `{x | totalPop x ≠ 0}`, where `totalPop x = ∑ i, x i`. All differential-geometric objects are built directly on the canonical Fréchet-derivative and Lagrange–Hamilton geometry definitions in `PaperLib.Geometry.Finsler.Basic` and `PaperLib.Geometry.LagrangeHamilton`:
 

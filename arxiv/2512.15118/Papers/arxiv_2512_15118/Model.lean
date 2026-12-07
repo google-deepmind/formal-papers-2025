@@ -43,20 +43,24 @@ parameter sets from the numerical section.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2512.15118`,
-  Section `\ref{sec:modelformulation}`):
-  * Equation `\eqref{eq:ode-full}`, Figure `\ref{fig:SEIASRB}`, Table `\ref{tab:parameters}`:
+* `main.tex` (`arXiv:2512.15118v1`, Section 2):
+  * Eq. (1), Figure 1, Table 1:
     `EpidemiologicalRates`, `totalPop`, `forceOfInfection`, `odeDrift`.
-  * Equations `\eqref{eq:sde-full}` and `\eqref{eq:stochastic-system}`: `sdeDiff`.
-  * Section 3.1.1 (`\label{eq:Ito SDE}` local Lipschitz claim): `lipschitzWith_truncatedOdeDrift`,
+  * Eq. (2) and Eq. (3): `sdeDiff`.
+  * Section 3.1.1 (Eq. (4) local Lipschitz claim): `lipschitzWith_truncatedOdeDrift`,
     `lipschitzWith_truncatedSdeDiff`.
-  * Table `\ref{tab:parameterdescr}`: `baselineRates`, `endemicRates`.
+  * Table 2: `baselineRates`, `endemicRates`.
 
 ## Formalization Notes
 
-None in this module (Table `\ref{tab:parameters}` describes $d$ as symptomatic mortality while
-`\eqref{eq:ode-full}`, Figure `\ref{fig:SEIASRB}`, and `\eqref{eq:eq4}` apply $d$ to both $I_s$
-and $I_a$; our equations follow `\eqref{eq:ode-full}` and Figure `\ref{fig:SEIASRB}`).
+* Table 1 (`main.tex:258`) describes $d$ in prose as symptomatic mortality while Eq. (1),
+  Figure 1, Eq. (3), and Eq. (10) apply $d$ to both $I_s$ and $I_a$; our model equations follow
+  Eq. (1) and Eq. (3).
+* Table 2 (`main.tex:661-700`) omits printing a row for the asymptomatic noise intensity
+  $\sigma_a$ (field `sigmaIa` in `EpidemiologicalRates`, present in Eq. (2) and Eq. (3)). In
+  `baselineRates`, we set `sigmaIa := 5 / 100` to match the uniform baseline noise intensity `0.05`
+  printed for every other compartment ($\sigma_S = \sigma_e = \sigma_s = \sigma_B = 0.05$) and used
+  in Section 4.2 (`main.tex:777`, $\sigma_k = 0.050$ for $k = S, E, I_a, I_s$).
 -/
 
 public section
@@ -878,7 +882,9 @@ theorem measurable_odeDrift (p : EpidemiologicalRates) :
 
 /-! ## Concrete Parameter Witnesses from Table 2 -/
 
-/-- Baseline subcritical parameter set from Table 2 (`\ref{tab:parameterdescr}`). -/
+/-- Baseline subcritical parameter set from Table 2 (`main.tex:661-700`); Table 2 omits
+printing $\sigma_a$, so `sigmaIa` is set to `5 / 100` to match the uniform `0.05` baseline noise
+intensity printed for all other compartments and used in Section 4.2 (`main.tex:777`). -/
 def baselineRates : EpidemiologicalRates where
   Lambda := 30
   mu := 1 / 100

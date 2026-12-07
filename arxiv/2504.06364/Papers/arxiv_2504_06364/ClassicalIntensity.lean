@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Zheng Dong, Yao Xie, "Deep
-   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v1),
-   https://arxiv.org/abs/2504.06364v1. Original paper copyright (c) 2025 the author(s), licensed
+   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v2),
+   https://arxiv.org/abs/2504.06364v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 Formalizes Section 2 and the general kernel intensity formulation of
 Section 3.1 of Cheng, Dong, and Xie, *Deep Spatio-temporal Point Processes: Advances and New
-Directions* (`arXiv:2504.06364v1`):
+Directions* (`arXiv:2504.06364v2`):
 
 1. **Event history and counting measure**:
    - `causalHistory`: strict past event index set `{j : Fin n | (events j).1 < t}`
@@ -68,10 +68,10 @@ Directions* (`arXiv:2504.06364v1`):
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2504.06364v1`):
-  - Section 2 (`\label{sec:background}`, lines 152–196): $\mathcal{H}_t$, $\mathbb{N}(A)$,
+- `final.tex` (`arXiv:2504.06364v2`):
+  - Section 2 (lines 152–196): $\mathcal{H}_t$, $\mathbb{N}(A)$,
     instantaneous rate limit $\lambda(t, s \mid \mathcal{H}_t)$, temporal Hawkes process
-    `\eqref{eq:pp-with-influence-kernel}`, and ETAS model `\eqref{eq:general-form}`.
+    Eq. (1), and ETAS model Eq. (2).
   - Section 3.1 (lines 298–308): general event-space conditional intensity $\lambda(x)$.
 
 ## Formalization Notes
@@ -79,7 +79,7 @@ Directions* (`arXiv:2504.06364v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -100,7 +100,7 @@ def causalHistory {n : ℕ} (events : Fin n → ℝ × S) (t : ℝ) : Finset (Fi
 
 /-- Definitional expansion of `causalHistory`. -/
 theorem causalHistory_def {n : ℕ} (events : Fin n → ℝ × S) (t : ℝ) :
-    causalHistory events t = Finset.univ.filter fun j ↦ (events j).1 < t := rfl
+    causalHistory events t = Finset.univ.filter fun j ↦ (events j).1 < t := by rfl
 
 /-- Membership characterization for `causalHistory`. -/
 @[simp, grind =] theorem mem_causalHistory_iff {n : ℕ} {events : Fin n → ℝ × S}
@@ -127,7 +127,7 @@ def causalEventSet {n : ℕ} (events : Fin n → ℝ × S) (t : ℝ) : Set (ℝ 
 
 /-- Definitional expansion of `causalEventSet`. -/
 theorem causalEventSet_def {n : ℕ} (events : Fin n → ℝ × S) (t : ℝ) :
-    causalEventSet events t = {p | p.1 < t ∧ ∃ j, events j = p} := rfl
+    causalEventSet events t = {p | p.1 < t ∧ ∃ j, events j = p} := by rfl
 
 /-- Membership characterization for `causalEventSet` in terms of `causalHistory`. -/
 @[simp, grind =] theorem mem_causalEventSet_iff {n : ℕ} {events : Fin n → ℝ × S}
@@ -145,7 +145,7 @@ def countingMeasure [MeasurableSpace α] {n : ℕ} (events : Fin n → α) : Mea
 
 /-- Definitional expansion of `countingMeasure`. -/
 theorem countingMeasure_def [MeasurableSpace α] {n : ℕ} (events : Fin n → α) :
-    countingMeasure events = ∑ i : Fin n, Measure.dirac (events i) := rfl
+    countingMeasure events = ∑ i : Fin n, Measure.dirac (events i) := by rfl
 
 /-- Evaluation of `countingMeasure` on a measurable set `A`. -/
 theorem countingMeasure_apply [MeasurableSpace α] {n : ℕ} (events : Fin n → α)
@@ -362,7 +362,7 @@ end RateLimit
 section HawkesAndETAS
 
 /-- Temporal Hawkes conditional intensity `\lambda(t) = \mu(t) + \sum_{t_j < t} \phi(t - t_j)`
-corresponding to `\eqref{eq:pp-with-influence-kernel}` of `arXiv:2504.06364v1`. -/
+corresponding to Eq. (1) of `arXiv:2504.06364v2`. -/
 def temporalHawkesIntensity {S : Type*} {n : ℕ} (μ φ : ℝ → ℝ)
     (events : Fin n → ℝ × S) (t : ℝ) : ℝ :=
   μ t + ∑ j ∈ causalHistory events t, φ (t - (events j).1)
@@ -371,13 +371,13 @@ def temporalHawkesIntensity {S : Type*} {n : ℕ} (μ φ : ℝ → ℝ)
 theorem temporalHawkesIntensity_def {S : Type*} {n : ℕ} (μ φ : ℝ → ℝ)
     (events : Fin n → ℝ × S) (t : ℝ) :
     temporalHawkesIntensity μ φ events t =
-      μ t + ∑ j ∈ causalHistory events t, φ (t - (events j).1) := rfl
+      μ t + ∑ j ∈ causalHistory events t, φ (t - (events j).1) := by rfl
 
 /-- Evaluation of `temporalHawkesIntensity`. -/
 @[simp, grind =] theorem temporalHawkesIntensity_apply {S : Type*} {n : ℕ} (μ φ : ℝ → ℝ)
     (events : Fin n → ℝ × S) (t : ℝ) :
     temporalHawkesIntensity μ φ events t =
-      μ t + ∑ j ∈ causalHistory events t, φ (t - (events j).1) := rfl
+      μ t + ∑ j ∈ causalHistory events t, φ (t - (events j).1) := by rfl
 
 /-- Self-excitation lower bound: when the influence function `φ` is nonnegative on nonnegative
 lags, the temporal Hawkes intensity dominates the baseline rate `μ t`. -/
@@ -405,7 +405,7 @@ theorem temporalHawkesIntensity_add_kernel {S : Type*} {n : ℕ} (μ φ₁ φ₂
   simp only [temporalHawkesIntensity_apply, Finset.sum_add_distrib, add_assoc]
 
 /-- General event-space conditional intensity `\lambda(x) = \mu(x) + \sum_{j : t_j < t} k(x, x_j)`
-from Section 3.1 of `arXiv:2504.06364v1`, for an event space `X` with time map `timeOf : X → ℝ`. -/
+from Section 3.1 of `arXiv:2504.06364v2`, for an event space `X` with time map `timeOf : X → ℝ`. -/
 def generalKernelIntensity {X : Type*} {n : ℕ} (timeOf : X → ℝ)
     (μ : X → ℝ) (k : X → X → ℝ) (events : Fin n → X) (x : X) : ℝ :=
   μ x + ∑ j ∈ Finset.univ.filter (fun j ↦ timeOf (events j) < timeOf x), k x (events j)
@@ -415,14 +415,14 @@ theorem generalKernelIntensity_def {X : Type*} {n : ℕ} (timeOf : X → ℝ)
     (μ : X → ℝ) (k : X → X → ℝ) (events : Fin n → X) (x : X) :
     generalKernelIntensity timeOf μ k events x =
       μ x + ∑ j ∈ Finset.univ.filter (fun j ↦ timeOf (events j) < timeOf x),
-        k x (events j) := rfl
+        k x (events j) := by rfl
 
 /-- Evaluation of `generalKernelIntensity`. -/
 @[simp, grind =] theorem generalKernelIntensity_apply {X : Type*} {n : ℕ} (timeOf : X → ℝ)
     (μ : X → ℝ) (k : X → X → ℝ) (events : Fin n → X) (x : X) :
     generalKernelIntensity timeOf μ k events x =
       μ x + ∑ j ∈ Finset.univ.filter (fun j ↦ timeOf (events j) < timeOf x),
-        k x (events j) := rfl
+        k x (events j) := by rfl
 
 /-- Nonnegativity of `generalKernelIntensity` when the baseline `μ x` and kernel values
 `k x y` on strictly preceding events `timeOf y < timeOf x` are nonnegative. -/
@@ -436,7 +436,7 @@ theorem generalKernelIntensity_nonneg {X : Type*} {n : ℕ} (timeOf : X → ℝ)
 
 /-- Spatio-temporal Epidemic-Type Aftershock Sequence (ETAS) conditional intensity
 `\lambda(t, s) = \mu(t, s) + \sum_{t_j < t} k(t, t_j, s, s_j)` corresponding to
-`\eqref{eq:general-form}` of `arXiv:2504.06364v1`. -/
+Eq. (2) of `arXiv:2504.06364v2`. -/
 def etasIntensity {S : Type*} {n : ℕ} (μ : ℝ × S → ℝ) (k : ℝ → ℝ → S → S → ℝ)
     (events : Fin n → ℝ × S) (t : ℝ) (s : S) : ℝ :=
   μ (t, s) + ∑ j ∈ causalHistory events t, k t (events j).1 s (events j).2
@@ -445,13 +445,13 @@ def etasIntensity {S : Type*} {n : ℕ} (μ : ℝ × S → ℝ) (k : ℝ → ℝ
 theorem etasIntensity_def {S : Type*} {n : ℕ} (μ : ℝ × S → ℝ) (k : ℝ → ℝ → S → S → ℝ)
     (events : Fin n → ℝ × S) (t : ℝ) (s : S) :
     etasIntensity μ k events t s =
-      μ (t, s) + ∑ j ∈ causalHistory events t, k t (events j).1 s (events j).2 := rfl
+      μ (t, s) + ∑ j ∈ causalHistory events t, k t (events j).1 s (events j).2 := by rfl
 
 /-- Evaluation of `etasIntensity`. -/
 @[simp, grind =] theorem etasIntensity_apply {S : Type*} {n : ℕ} (μ : ℝ × S → ℝ)
     (k : ℝ → ℝ → S → S → ℝ) (events : Fin n → ℝ × S) (t : ℝ) (s : S) :
     etasIntensity μ k events t s =
-      μ (t, s) + ∑ j ∈ causalHistory events t, k t (events j).1 s (events j).2 := rfl
+      μ (t, s) + ∑ j ∈ causalHistory events t, k t (events j).1 s (events j).2 := by rfl
 
 /-- Nonnegativity of `etasIntensity` when the baseline `μ (t, s)` and kernel values on causal
 past events are nonnegative. -/
@@ -473,22 +473,22 @@ def stationaryETASIntensity {S : Type*} [Sub S] {n : ℕ} (μ : ℝ × S → ℝ
 theorem stationaryETASIntensity_def {S : Type*} [Sub S] {n : ℕ} (μ : ℝ × S → ℝ)
     (kLag : ℝ → S → ℝ) (events : Fin n → ℝ × S) (t : ℝ) (s : S) :
     stationaryETASIntensity μ kLag events t s =
-      μ (t, s) + ∑ j ∈ causalHistory events t, kLag (t - (events j).1) (s - (events j).2) := rfl
+      μ (t, s) + ∑ j ∈ causalHistory events t, kLag (t - (events j).1) (s - (events j).2) := by rfl
 
 /-- Evaluation of `stationaryETASIntensity`. -/
 @[simp, grind =] theorem stationaryETASIntensity_apply {S : Type*} [Sub S] {n : ℕ}
     (μ : ℝ × S → ℝ) (kLag : ℝ → S → ℝ) (events : Fin n → ℝ × S) (t : ℝ) (s : S) :
     stationaryETASIntensity μ kLag events t s =
-      μ (t, s) + ∑ j ∈ causalHistory events t, kLag (t - (events j).1) (s - (events j).2) := rfl
+      μ (t, s) + ∑ j ∈ causalHistory events t, kLag (t - (events j).1) (s - (events j).2) := by rfl
 
 /-- `stationaryETASIntensity` agrees with `etasIntensity` applied to the shift kernel
 `(t, t', s, s') ↦ kLag (t - t') (s - s')`. -/
 theorem stationaryETASIntensity_eq_etasIntensity {S : Type*} [Sub S] {n : ℕ}
     (μ : ℝ × S → ℝ) (kLag : ℝ → S → ℝ) (events : Fin n → ℝ × S) (t : ℝ) (s : S) :
     stationaryETASIntensity μ kLag events t s =
-      etasIntensity μ (fun t t' s s' ↦ kLag (t - t') (s - s')) events t s := rfl
+      etasIntensity μ (fun t t' s s' ↦ kLag (t - t') (s - s')) events t s := by rfl
 
-/-- Counting-measure integral representation `\eqref{eq:general-form}` of the ETAS conditional
+/-- Counting-measure integral representation (Eq. (2)) of the ETAS conditional
 intensity over `[0, t) × Sset`. -/
 theorem etasIntensity_eq_integral {S : Type*} [MeasurableSpace S] [MeasurableSingletonClass S]
     {n : ℕ} (μ : ℝ × S → ℝ) (k : ℝ → ℝ → S → S → ℝ) (events : Fin n → ℝ × S)
@@ -514,7 +514,7 @@ theorem etasIntensity_eq_temporalHawkes {S : Type*} {n : ℕ}
 theorem etasIntensity_eq_generalKernelIntensity {S : Type*} {n : ℕ}
     (μ : ℝ × S → ℝ) (k : ℝ → ℝ → S → S → ℝ) (events : Fin n → ℝ × S) (t : ℝ) (s : S) :
     etasIntensity μ k events t s =
-      generalKernelIntensity Prod.fst μ (fun x y ↦ k x.1 y.1 x.2 y.2) events (t, s) := rfl
+      generalKernelIntensity Prod.fst μ (fun x y ↦ k x.1 y.1 x.2 y.2) events (t, s) := by rfl
 
 /-- Kernel difference identity for `etasIntensity`: for a fixed baseline `μ`, the difference of
 two ETAS intensities equals the causal history sum of the kernel differences. -/

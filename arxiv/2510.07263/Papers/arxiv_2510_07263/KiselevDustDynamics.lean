@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Bijan Bagchi and Sauvik Sen, "Painlevé-Gullstrand coordinates for Kiselev black holes",
-arXiv:2510.07263v1, https://arxiv.org/abs/2510.07263
+arXiv:2510.07263v2, https://arxiv.org/abs/2510.07263
 (J. Theor. Exp. Appl. Phys. 2(3), 01-14, 2026).
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -49,12 +49,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Dust Kiselev Radial Dynamics, Horizon-Gap Comparison & Spacetime Chart (`arXiv:2510.07263v1`)
+# Dust Kiselev Radial Dynamics, Horizon-Gap Comparison & Spacetime Chart (`arXiv:2510.07263v2`)
 
 Formalization of the radial dynamics, asymptotic profiles, figure/text discrepancy verifications,
 and radiation-vs-dust horizon-gap comparison from Subsection 2.2 (lines 273–393, Figures 3–4) and
 Section 4 (lines 794–801) of Bijan Bagchi and Sauvik Sen, *"Painlevé-Gullstrand coordinates for
-Kiselev black holes"* (`arXiv:2510.07263v1`, https://arxiv.org/abs/2510.07263).
+Kiselev black holes"* (`arXiv:2510.07263v2`, https://arxiv.org/abs/2510.07263).
 
 ## Main declarations
 

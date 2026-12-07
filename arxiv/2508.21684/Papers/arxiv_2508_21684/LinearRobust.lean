@@ -49,7 +49,7 @@ Robust Control of Nonlinear Systems: An Application to Partial Differential Equa
 
 Corresponds to `main.tex` (`arXiv:2508.21684v1`, Section II-B,
 lines 218–279):
-- `\label{assn:B}` and Proposition 1 (`main.tex:218-276`): `mulVec_linearRobustTerm_eq`,
+- Assumption 2 and Proposition 1 (`main.tex:218-276`): `mulVec_linearRobustTerm_eq`,
   `linear_lyapunov_redesign_dissipation`, `linear_care_redesign_exp_stability`,
   `linear_lyapunov_redesign_asymptotic_stability`.
 - Remark 2 (`main.tex:277-279`): `linear_regularized_dissipation`,
@@ -249,8 +249,59 @@ private lemma continuous_linearQuadraticLyapunov [Fintype n] (P : Matrix n n ℝ
   dsimp only [dotProduct, Matrix.mulVec]
   fun_prop
 
+private lemma antitoneOn_of_nonneg_pos_hasDerivAt_nonpos {g : ℝ → ℝ}
+    (hg_nonneg : ∀ t : ℝ, 0 ≤ g t) (hg_cont : ContinuousOn g (Set.Ici 0))
+    (hg_nonpos : ∀ t : ℝ, 0 ≤ t → 0 < g t → ∃ dg : ℝ, HasDerivAt g dg t ∧ dg ≤ 0) :
+    AntitoneOn g (Set.Ici 0) := by
+  classical
+  intro t₀ ht₀ t₁ ht₁ ht₀₁
+  by_contra! hlt
+  have ht₀_lt_t₁ : t₀ < t₁ :=
+    lt_of_le_of_ne ht₀₁ (fun h ↦ by subst h; exact lt_irrefl _ hlt)
+  let S : Set ℝ := Set.Icc t₀ t₁ ∩ {s | g s ≤ g t₀}
+  have hg_cont_Icc : ContinuousOn g (Set.Icc t₀ t₁) :=
+    hg_cont.mono (fun _ hs ↦ le_trans ht₀ hs.1)
+  have hS_closed : IsClosed S :=
+    hg_cont_Icc.preimage_isClosed_of_isClosed isClosed_Icc isClosed_Iic
+  have hS_compact : IsCompact S :=
+    isCompact_Icc.of_isClosed_subset hS_closed Set.inter_subset_left
+  have ht_star_mem : sSup S ∈ S :=
+    hS_compact.sSup_mem ⟨t₀, ⟨⟨le_rfl, ht₀₁⟩, le_refl (g t₀)⟩⟩
+  set t_star : ℝ := sSup S
+  have hts : g t_star ≤ g t₀ := ht_star_mem.2
+  have ht_star_lt_t₁ : t_star < t₁ :=
+    lt_of_le_of_ne ht_star_mem.1.2 (fun h ↦ by linarith [h ▸ hts])
+  have hg_pos_on_Ioo : ∀ s ∈ Set.Ioo t_star t₁, 0 < g s := by
+    intro s hs
+    by_contra! hle
+    have hs_mem : s ∈ S :=
+      ⟨⟨le_trans ht_star_mem.1.1 (le_of_lt hs.1), le_of_lt hs.2⟩,
+        hle.trans (hg_nonneg t₀)⟩
+    linarith [le_csSup hS_compact.bddAbove hs_mem, hs.1]
+  let dg_fn : ℝ → ℝ := fun s ↦
+    if hs : s ∈ Set.Ioo t_star t₁ then
+      Classical.choose (hg_nonpos s
+        (le_trans ht₀ (le_trans ht_star_mem.1.1 (le_of_lt hs.1))) (hg_pos_on_Ioo s hs))
+    else 0
+  obtain ⟨c, hc_mem, hc_slope⟩ :=
+    exists_hasDerivAt_eq_slope g dg_fn ht_star_lt_t₁
+      (hg_cont_Icc.mono (Set.Icc_subset_Icc_left ht_star_mem.1.1))
+      (fun s hs ↦ by
+        simp only [dg_fn, hs, dite_true]
+        exact (Classical.choose_spec (hg_nonpos s
+          (le_trans ht₀ (le_trans ht_star_mem.1.1 (le_of_lt hs.1)))
+          (hg_pos_on_Ioo s hs))).1)
+  have hdgc_nonpos : dg_fn c ≤ 0 := by
+    simp only [dg_fn, hc_mem, dite_true]
+    exact (Classical.choose_spec (hg_nonpos c
+      (le_trans ht₀ (le_trans ht_star_mem.1.1 (le_of_lt hc_mem.1)))
+      (hg_pos_on_Ioo c hc_mem))).2
+  have hslope_pos : 0 < (g t₁ - g t_star) / (t₁ - t_star) :=
+    div_pos (by linarith) (sub_pos.mpr ht_star_lt_t₁)
+  linarith
+
 /-- **Proposition 1 (Strict Lyapunov Dissipation, `main.tex:259-276`)**:
-Under Assumption 2, along any closed-loop trajectory of the linear robust
+Under Assumption 2, along any closed-loop sliding-mode or classical trajectory of the linear robust
 controller `u(t, x) = -K x + u_d(t, x)`, whenever `x(t) ≠ 0` (`t ≥ 0`), the derivative of
 `V(x(t)) = (1/2) x(t)ᵀ P x(t)` satisfies
 `V'(x(t)) ≤ (‖d(t, x(t))‖ - λ(t, x(t))) ‖P x(t)‖ < 0`. -/
@@ -260,7 +311,7 @@ theorem linear_lyapunov_redesign_dissipation [Fintype n] [Fintype m] [Fintype n�
     (hcare : Matrix.IsContinuousARE sys.A sys.B R (Cᵀ * C) P)
     (hR : R.PosDef) (hP : P.PosDef) (hassn : IsLinearRobustAssumptions sys lam)
     {x : ℝ → (n → ℝ)}
-    (hx : IsControlAffineTrajectory sys.toControlAffine
+    (hx : IsSlidingControlAffineTrajectory sys.toControlAffine
       (linearRobustControl sys.B R P lam) x)
     {t : ℝ} (ht : 0 ≤ t) (hxt : x t ≠ 0) :
     ∃ dV : ℝ,
@@ -270,7 +321,7 @@ theorem linear_lyapunov_redesign_dissipation [Fintype n] [Fintype m] [Fintype n�
   have hPx_ne : P *ᵥ x t ≠ 0 := mulVec_ne_zero_of_posDef hP hxt
   obtain ⟨dV, hderiv, hle⟩ := linear_robust_lyapunov_deriv_bound hcare.1
     (care_closedLoop_quadForm_nonpos hcare hR) hassn.rank_B
-    (isControlAffineTrajectory_iff.mp hx t ht) hPx_ne
+    ((isSlidingControlAffineTrajectory_iff.mp hx).2 t ht hxt) hPx_ne
   refine ⟨dV, hderiv, hle, ?_⟩
   have hmargin : euclidNorm (sys.d t (x t)) - lam t (x t) < 0 :=
     sub_neg.mpr (hassn.disturbance_bound t ht (x t)).2
@@ -279,8 +330,9 @@ theorem linear_lyapunov_redesign_dissipation [Fintype n] [Fintype m] [Fintype n�
 /-- **Proposition 1 (Exponential and Lyapunov Stability for CARE Solutions, `main.tex:259-276`)**:
 When `P` solves the continuous algebraic Riccati equation with `P.PosDef`, `R.PosDef`, and
 `IsLinearRobustAssumptions sys lam` (`rank B = n` and `0 ≤ ‖d(t, x)‖ < λ(t, x)`), the closed-loop
-linear robust controller is both Lyapunov stable and globally exponentially stable (without
-requiring a uniform margin `δ > 0` on `λ - ‖d‖`):
+linear robust controller is both Lyapunov stable and globally exponentially stable across all
+sliding-mode and classical trajectories `IsSlidingControlAffineTrajectory` (without requiring a
+uniform margin `δ > 0` on `λ - ‖d‖`):
 1. Lyapunov stability: for every `ε > 0`, there exists `δ > 0` such that `euclidNorm (x 0) < δ`
    implies `euclidNorm (x t) < ε` for all `t ≥ 0`.
 2. Exponential convergence: there exist `C_exp > 0` and `α > 0` such that
@@ -293,14 +345,17 @@ theorem linear_care_redesign_exp_stability [Fintype n] [Fintype m] [Fintype n₁
     (hR : R.PosDef) (hP : P.PosDef) (hassn : IsLinearRobustAssumptions sys lam) :
     (∀ ε : ℝ, 0 < ε → ∃ δ : ℝ, 0 < δ ∧
       ∀ x : ℝ → (n → ℝ),
-        IsControlAffineTrajectory sys.toControlAffine (linearRobustControl sys.B R P lam) x →
+        IsSlidingControlAffineTrajectory sys.toControlAffine
+          (linearRobustControl sys.B R P lam) x →
         euclidNorm (x 0) < δ → ∀ t : ℝ, 0 ≤ t → euclidNorm (x t) < ε) ∧
     (∃ C_exp α : ℝ, 0 < C_exp ∧ 0 < α ∧
       ∀ x : ℝ → (n → ℝ),
-        IsControlAffineTrajectory sys.toControlAffine (linearRobustControl sys.B R P lam) x →
+        IsSlidingControlAffineTrajectory sys.toControlAffine
+          (linearRobustControl sys.B R P lam) x →
         ∀ t : ℝ, 0 ≤ t → euclidNorm (x t) ≤ C_exp * Real.exp (-α * t) * euclidNorm (x 0)) ∧
     (∀ x : ℝ → (n → ℝ),
-      IsControlAffineTrajectory sys.toControlAffine (linearRobustControl sys.B R P lam) x →
+      IsSlidingControlAffineTrajectory sys.toControlAffine
+        (linearRobustControl sys.B R P lam) x →
       Tendsto x atTop (𝓝 0)) := by
   by_cases hn : IsEmpty n
   · have hzero : ∀ x : ℝ → (n → ℝ), x = fun _ ↦ 0 := fun x ↦
@@ -325,7 +380,8 @@ theorem linear_care_redesign_exp_stability [Fintype n] [Fintype m] [Fintype n₁
     have hα_pos : 0 < α := half_pos hk_pos
     have hexp_bound :
         ∀ x : ℝ → (n → ℝ),
-          IsControlAffineTrajectory sys.toControlAffine (linearRobustControl sys.B R P lam) x →
+          IsSlidingControlAffineTrajectory sys.toControlAffine
+            (linearRobustControl sys.B R P lam) x →
           ∀ t : ℝ, 0 ≤ t → euclidNorm (x t) ≤ C_exp * Real.exp (-α * t) * euclidNorm (x 0) := by
       intro x hx t ht
       let v : ℝ → ℝ := fun τ ↦ linearQuadraticLyapunov P (x τ)
@@ -335,26 +391,25 @@ theorem linear_care_redesign_exp_stability [Fintype n] [Fintype m] [Fintype n₁
         have : 0 ≤ x τ ⬝ᵥ (P *ᵥ x τ) := by
           simpa only [star_trivial] using hP.posSemidef.dotProduct_mulVec_nonneg (x τ)
         linarith
-      have hv_deriv_le : ∀ τ : ℝ, 0 ≤ τ →
-          ∃ dv : ℝ, HasDerivAt v dv τ ∧ dv ≤ -k * v τ := by
-        intro τ hτ
-        by_cases hxτ : x τ = 0
-        · have hd := hasDerivAt_linearQuadraticLyapunov hcare.1
-            (isControlAffineTrajectory_iff.mp hx τ hτ)
-          have hmin : IsLocalMin v τ := Filter.Eventually.of_forall fun s ↦ by
-            have hvτ0 : v τ = 0 := by simp [v, hxτ]
-            rw [hvτ0]
-            exact hv_nonneg s
-          refine ⟨_, hd, ?_⟩
-          have hvτ0 : v τ = 0 := by simp [v, hxτ]
-          rw [hmin.hasDerivAt_eq_zero hd, hvτ0, mul_zero]
-        · exact care_robust_lyapunov_deriv_bound hm₀ hp₁ hm₀_bound hp₁_bound hcare hP hassn hτ
-            (isControlAffineTrajectory_iff.mp hx τ hτ) hxτ
+      have hv_cont : ContinuousOn v (Set.Ici 0) :=
+        (continuous_linearQuadraticLyapunov P).comp_continuousOn
+          (isSlidingControlAffineTrajectory_iff.mp hx).1
       let g : ℝ → ℝ := fun τ ↦ Real.exp (k * τ) * v τ
-      have hg_deriv : ∀ τ : ℝ, 0 ≤ τ →
+      have hg_nonneg : ∀ τ : ℝ, 0 ≤ g τ := fun τ ↦
+        mul_nonneg (Real.exp_pos _).le (hv_nonneg τ)
+      have hg_cont : ContinuousOn g (Set.Ici 0) :=
+        ((Real.continuous_exp.comp (continuous_const.mul continuous_id)).continuousOn).mul
+          hv_cont
+      have hg_nonpos : ∀ τ : ℝ, 0 ≤ τ → 0 < g τ →
           ∃ dg : ℝ, HasDerivAt g dg τ ∧ dg ≤ 0 := by
-        intro τ hτ
-        obtain ⟨dv, hd, hdv_le⟩ := hv_deriv_le τ hτ
+        intro τ hτ hgτ
+        have hvτ_pos : 0 < v τ := pos_of_mul_pos_right hgτ (Real.exp_pos _).le
+        have hxτ : x τ ≠ 0 := by
+          intro hzero
+          have hvτ0 : v τ = 0 := by simp [v, hzero]
+          linarith
+        obtain ⟨dv, hd, hdv_le⟩ := care_robust_lyapunov_deriv_bound hm₀ hp₁ hm₀_bound hp₁_bound
+          hcare hP hassn hτ ((isSlidingControlAffineTrajectory_iff.mp hx).2 τ hτ hxτ) hxτ
         have hexp_d : HasDerivAt (fun s ↦ Real.exp (k * s)) (Real.exp (k * τ) * k) τ := by
           simpa [mul_one] using ((hasDerivAt_id τ).const_mul k).exp
         refine ⟨_, hexp_d.mul hd, ?_⟩
@@ -364,14 +419,7 @@ theorem linear_care_redesign_exp_stability [Fintype n] [Fintype m] [Fintype n₁
         rw [hdg_eq]
         exact mul_nonpos_of_nonneg_of_nonpos (Real.exp_pos _).le (by linarith)
       have hg_anti : AntitoneOn g (Set.Ici 0) :=
-        antitoneOn_of_deriv_nonpos (convex_Ici 0)
-          (fun τ hτ ↦ (Classical.choose_spec (hg_deriv τ hτ)).1.continuousAt.continuousWithinAt)
-          (fun τ hτ ↦
-            (Classical.choose_spec
-              (hg_deriv τ (interior_subset hτ))).1.differentiableAt.differentiableWithinAt)
-          (fun τ hτ ↦ by
-            have hspec := Classical.choose_spec (hg_deriv τ (interior_subset hτ))
-            rw [hspec.1.deriv]; exact hspec.2)
+        antitoneOn_of_nonneg_pos_hasDerivAt_nonpos hg_nonneg hg_cont hg_nonpos
       have hgt : g t ≤ g 0 := hg_anti self_mem_Ici ht ht
       dsimp only [g, v] at hgt
       rw [mul_zero, Real.exp_zero, one_mul] at hgt

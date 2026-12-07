@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,24 +22,25 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 /-!
 # Marginal, Credal, Classification-Risk, and Conformal Conditioning Extensions
 
-Extensions to `CredalAndApproximation` and `MarginalAndBeyond` for `arXiv:2507.09007`:
-1. **Bernoulli IM necessity-gap witness** (`\label{A:possibility}`, `imreview.tex:981`):
+Extensions to `CredalAndApproximation` and `MarginalAndBeyond` for `arXiv:2507.09007v2`:
+1. **Bernoulli IM necessity-gap witness** (Appendix A, `imreview.tex:943`):
    `bernoulliParam`, `bernoulliParamMeasure`, `bernoulliLikelihood`,
    `possibilisticIMContour_bernoulli_true`, `necessity_bernoulli_confidenceSet_gt` (`1/2 > 1/4`).
-2. **Topological frontier bridge & discontinuous witness** (`\label{SS:computation}`,
-   `imreview.tex:614-615`): `frontier_imConfidenceSet_subset_levelSet`,
-   `frontier_imStrongCut_subset_levelSet`, `frontier_imConfidenceSet_eq_levelSet`,
+2. **Topological frontier bridge & discontinuous witness** (Section 3.5, `imreview.tex:582`):
+   `frontier_imConfidenceSet_subset_levelSet`, `frontier_imStrongCut_subset_levelSet`,
+   `frontier_imConfidenceSet_eq_levelSet`,
+   `isInnerProbabilisticApprox_bind_of_continuous_frontier`,
    `not_isInnerProbabilisticApprox_of_frontier_discontinuous`.
-3. **Ellipsoidal outer approximation geometry** (`\label{fig:bean}`, `imreview.tex:620-644`):
+3. **Ellipsoidal outer approximation geometry** (Figure 3, `imreview.tex:590-612`):
    `ellipsoidalConfidenceSet`, `coverage_ellipsoidalConfidenceSet_of_subset`,
    `exists_non_containing_ellipsoid_violating_coverage` on `d = 1` Gaussian location.
-4. **Plug-in profile marginal contours** (`\label{S:marginal}`, `imreview.tex:798-800`):
+4. **Plug-in profile marginal contours** (Section 5, Trick 2, `imreview.tex:770-773`):
    `pluginProfileContourFull`, `pluginProfileContourSplit`, normalization, `IsPossibilityContour`,
    and pivotal collapse.
-5. **Zero-one classification loss & `imreview.tex:839` discrepancy** (`\label{S:beyond}`):
+5. **Zero-one classification loss & `imreview.tex:819` discrepancy** (Section 6.2):
    `literalZeroOneMatchLoss` refuted by `not_bayesOptimal_literalZeroOneMatchLoss` and repaired
    with `zeroOneLoss` (`1{y ≠ c_θ(x)}`) in `populationRisk_zeroOneLoss_bayesOptimal`.
-6. **Orbit / permutation-invariant `condExp`** (`\label{S:beyond}`, `imreview.tex:874-875`):
+6. **Orbit / permutation-invariant `condExp`** (Section 6.3, `imreview.tex:853-858`):
    `permInvariantMeasurableSpace`, `permAvg`, `permAvg_ae_eq_condExp`, and conformal connection.
 -/
 
@@ -134,7 +135,7 @@ theorem possibilisticIMContour_bernoulli_true (θ : Icc (0 : ℝ) 1) :
       · simp
     rw [hsing, measureReal_def, bernoulliParamMeasure_apply]; simp [ENNReal.toReal_ofReal θ.2.1]
 
-/-- **Genuine Bernoulli IM Necessity-Gap Witness (`imreview.tex:981`)**: at `z = true` and
+/-- **Genuine Bernoulli IM Necessity-Gap Witness (`imreview.tex:943`)**: at `z = true` and
 `α = 3 / 4`, the Bernoulli possibilistic IM gives `C_{3/4}(true) = [1/2, 1]` and
 `∐_{true}(C_{3/4}(true)) = 1 / 2 > 1 - 3 / 4`. -/
 theorem necessity_bernoulli_confidenceSet_gt :
@@ -227,7 +228,127 @@ theorem frontier_imConfidenceSet_eq_levelSet {Z TT : Type*} [TopologicalSpace TT
     mem_closure_iff.mp (hreg hθ) (interior (imConfidenceSet π β z)) isOpen_interior hint
   exact not_lt_of_ge (mem_imConfidenceSet_iff.mp (interior_subset hϑ_int)) hϑ_lt
 
-/-- **Discontinuous Frontier Counterexample (`imreview.tex:614-615`)**: on the discontinuous
+/-- Under continuity of `π z`, any mixture `(uniformMeasure 0 1).bind K_z` whose Markov kernel
+`K_z β` concentrates mass `1` on `frontier (imConfidenceSet π β z)` for
+`uniformMeasure 0 1`-almost every `β` satisfies
+`IsInnerProbabilisticApprox π z ((uniformMeasure 0 1).bind K_z)`. -/
+theorem isInnerProbabilisticApprox_bind_of_continuous_frontier {Z TT : Type*} [TopologicalSpace TT]
+    [MeasurableSpace TT] [OpensMeasurableSpace TT] {π : Z → TT → ℝ} {z : Z}
+    (hcont : Continuous (π z)) (h01 : ∀ θ : TT, 0 ≤ π z θ ∧ π z θ ≤ 1)
+    {K_z : Kernel ℝ TT} [IsMarkovKernel K_z]
+    (hK_front : ∀ᵐ β ∂(TauCeti.Probability.uniformMeasure 0 1),
+      (K_z β).real (frontier (imConfidenceSet π β z)) = 1) :
+    IsInnerProbabilisticApprox π z ((TauCeti.Probability.uniformMeasure 0 1).bind K_z) := by
+  let U : Measure ℝ := TauCeti.Probability.uniformMeasure 0 1
+  have hmeas : Measurable (π z) := hcont.measurable
+  have hQ_eq : ∀ α ∈ Icc (0 : ℝ) 1,
+      (U.bind K_z).real (imConfidenceSet π α z) = 1 - α := by
+    intro α hα
+    have hs_meas : MeasurableSet (imConfidenceSet π α z) :=
+      imConfidenceSet_def π α z ▸ measurableSet_Ici.preimage hmeas
+    have hbind : (U.bind K_z) (imConfidenceSet π α z) =
+        ∫⁻ β, K_z β (imConfidenceSet π α z) ∂U :=
+      Measure.bind_apply hs_meas (Kernel.aemeasurable K_z)
+    have h_ae_ind : (fun β ↦ K_z β (imConfidenceSet π α z)) =ᵐ[U]
+        (Set.Ici α).indicator (fun _ ↦ 1) := by
+      filter_upwards [hK_front] with β hβ_front
+      have hprob : IsProbabilityMeasure (K_z β) := inferInstance
+      have hfront_one : (K_z β) (frontier (imConfidenceSet π β z)) = 1 := by
+        rw [← ENNReal.ofReal_one, ← hβ_front, measureReal_def,
+          ENNReal.ofReal_toReal (measure_ne_top _ _)]
+      by_cases hαβ : α ≤ β
+      · rw [Set.indicator_of_mem hαβ]
+        have hclosed : IsClosed (imConfidenceSet π β z) :=
+          imConfidenceSet_def π β z ▸ isClosed_Ici.preimage hcont
+        have hsub : frontier (imConfidenceSet π β z) ⊆ imConfidenceSet π α z := fun θ hmem ↦ by
+          have hβmem : θ ∈ imConfidenceSet π β z := hclosed.closure_eq ▸ hmem.1
+          exact mem_imConfidenceSet_iff.mpr (hαβ.trans (mem_imConfidenceSet_iff.mp hβmem))
+        exact le_antisymm prob_le_one (hfront_one.symm.trans_le (measure_mono hsub))
+      · rw [Set.indicator_of_notMem hαβ]
+        have hlt : β < α := lt_of_not_ge hαβ
+        have hdisj : Disjoint (frontier (imConfidenceSet π β z)) (imConfidenceSet π α z) :=
+          Set.disjoint_left.mpr fun θ hθ hθs ↦
+            ne_of_lt (lt_of_lt_of_le hlt (mem_imConfidenceSet_iff.mp hθs))
+              (frontier_imConfidenceSet_subset_levelSet hcont β hθ).symm
+        have hcompl : (K_z β) (frontier (imConfidenceSet π β z))ᶜ = 0 := by
+          rw [measure_compl measurableSet_frontier (measure_ne_top _ _), hfront_one,
+            measure_univ, tsub_self]
+        exact le_antisymm ((measure_mono hdisj.subset_compl_left).trans hcompl.le) zero_le
+    have hU_Ici : U (Ici α) = ENNReal.ofReal (1 - α) := by
+      have hinter : Ici α ∩ Ioc (0 : ℝ) 1 =ᵐ[volume] Ioc α 1 := by
+        rcases hα.1.eq_or_lt with rfl | hα_pos
+        · filter_upwards with x
+          simp only [mem_inter_iff, mem_Ici, mem_Ioc, and_iff_right_iff_imp]
+          exact fun h ↦ h.1.le
+        · have hae : ({α} : Set ℝ)ᶜ ∈ ae volume := by
+            rw [mem_ae_iff, compl_compl, Real.volume_singleton]
+          filter_upwards [hae] with x hx
+          simp only [mem_compl_iff, mem_singleton_iff] at hx
+          simp only [mem_inter_iff, mem_Ici, mem_Ioc]
+          exact ⟨fun ⟨h1, _, h2⟩ ↦ ⟨lt_of_le_of_ne h1 (Ne.symm hx), h2⟩,
+            fun ⟨h1, h2⟩ ↦ ⟨h1.le, hα_pos.trans h1, h2⟩⟩
+      change TauCeti.Probability.uniformMeasure 0 1 (Ici α) = ENNReal.ofReal (1 - α)
+      rw [TauCeti.Probability.uniformMeasure_apply, measure_congr hinter, Real.volume_Ioc]
+      simp
+    rw [measureReal_def, hbind, lintegral_congr_ae h_ae_ind,
+      lintegral_indicator_const measurableSet_Ici, one_mul, hU_Ici,
+      ENNReal.toReal_ofReal (sub_nonneg.mpr hα.2)]
+  refine isInnerProbabilisticApprox_iff.mpr
+    ⟨(mem_imCredalSet_iff_imConfidenceSet hmeas h01).mpr fun α hα ↦ ?_, hQ_eq⟩
+  rw [hQ_eq α hα]
+
+/-- Non-vacuity witness for `isInnerProbabilisticApprox_bind_of_continuous_frontier`: on the
+continuous ramp contour `π _ θ := max 0 (min 1 θ)` and deterministic frontier kernel `K β = δ_β`,
+`(K β).real (frontier (imConfidenceSet π β ())) = 1` holds for `Unif(0, 1)`-almost every `β`
+and `(Unif(0, 1)).bind K` is an inner probabilistic approximation. -/
+theorem exists_isInnerProbabilisticApprox_continuous_frontier :
+    let π : Unit → ℝ → ℝ := fun _ θ ↦ max 0 (min 1 θ)
+    let K : Kernel ℝ ℝ := Kernel.deterministic id measurable_id
+    IsPossibilityContour (π ()) ∧ Continuous (π ()) ∧
+      (∀ θ : ℝ, 0 ≤ π () θ ∧ π () θ ≤ 1) ∧
+      (∀ᵐ β ∂(TauCeti.Probability.uniformMeasure 0 1),
+        (K β).real (frontier (imConfidenceSet π β ())) = 1) ∧
+      IsInnerProbabilisticApprox π () ((TauCeti.Probability.uniformMeasure 0 1).bind K) := by
+  intro π K
+  have hcont : Continuous (π ()) := continuous_const.max (continuous_const.min continuous_id)
+  have h01 : ∀ θ : ℝ, 0 ≤ π () θ ∧ π () θ ≤ 1 := fun θ ↦
+    ⟨le_max_left _ _, max_le zero_le_one (min_le_left _ _)⟩
+  have hposs : IsPossibilityContour (π ()) := by
+    refine ⟨h01, le_antisymm (csSup_le (Set.range_nonempty _) ?_)
+      (le_csSup ⟨1, ?_⟩ ⟨1, by simp [π]⟩)⟩
+    · rintro _ ⟨θ, rfl⟩; exact (h01 θ).2
+    · rintro _ ⟨θ, rfl⟩; exact (h01 θ).2
+  have hU_Ioo : ∀ᵐ β ∂(TauCeti.Probability.uniformMeasure 0 1), β ∈ Ioo (0 : ℝ) 1 := by
+    rw [ae_iff]
+    change TauCeti.Probability.uniformMeasure 0 1 (Ioo (0 : ℝ) 1)ᶜ = 0
+    have hinter : (Ioo (0 : ℝ) 1)ᶜ ∩ Ioc (0 : ℝ) 1 = {1} := by
+      ext x; simp only [mem_inter_iff, mem_compl_iff, mem_Ioo, not_and, not_lt, mem_Ioc,
+        mem_singleton_iff]
+      exact ⟨fun ⟨h1, h2, h3⟩ ↦ le_antisymm h3 (h1 h2),
+        fun h ↦ by subst h; exact ⟨fun _ ↦ le_rfl, zero_lt_one, le_rfl⟩⟩
+    rw [TauCeti.Probability.uniformMeasure_apply, hinter, Real.volume_singleton, mul_zero]
+  have hK_front : ∀ᵐ β ∂(TauCeti.Probability.uniformMeasure 0 1),
+      (K β).real (frontier (imConfidenceSet π β ())) = 1 := by
+    filter_upwards [hU_Ioo] with β hβ
+    have hset : imConfidenceSet π β () = Ici β := by
+      ext θ
+      simp only [mem_imConfidenceSet_iff, π, mem_Ici]
+      constructor
+      · intro h
+        by_contra hlt
+        have hlt' : θ < β := lt_of_not_ge hlt
+        have : max 0 (min 1 θ) < β := by
+          rcases le_total θ 0 with h0 | h0
+          · rw [min_eq_right (h0.trans zero_le_one), max_eq_left h0]; exact hβ.1
+          · rw [min_eq_right (hlt'.le.trans hβ.2.le), max_eq_right h0]; exact hlt'
+        exact not_le_of_gt this h
+      · intro h; exact le_max_of_le_right (le_min hβ.2.le h)
+    rw [hset, frontier_Ici]
+    simp [K, Kernel.deterministic_apply]
+  exact ⟨hposs, hcont, h01, hK_front,
+    isInnerProbabilisticApprox_bind_of_continuous_frontier hcont h01 hK_front⟩
+
+/-- **Discontinuous Frontier Counterexample (`imreview.tex:582`)**: on the discontinuous
 ramp contour `π _ θ := if θ ∈ [0, 1] then θ else 0`, `K β = if β = 0 then δ_0 else δ_1` has
 full mass `1` on `frontier (imConfidenceSet π β ())` for `β ∈ (0, 1)`, yet `(Unif(0, 1)).bind K`
 is not an inner probabilistic approximation. -/
@@ -287,7 +408,7 @@ theorem not_isInnerProbabilisticApprox_of_frontier_discontinuous :
 
 end FrontierBridge
 
-/-! ### 3. Ellipsoidal Outer Approximation Geometry (`fig:bean`) -/
+/-! ### 3. Ellipsoidal Outer Approximation Geometry (Figure 3) -/
 
 section EllipsoidalOuterApproximation
 
@@ -306,7 +427,7 @@ lemma mem_ellipsoidalConfidenceSet_iff {d : ℕ} {m : EuclideanSpace ℝ (Fin d)
     {S : Matrix (Fin d) (Fin d) ℝ} {r : ℝ} {θ : EuclideanSpace ℝ (Fin d)} :
     θ ∈ ellipsoidalConfidenceSet m S r ↔ mahalanobisForm S (θ - m) ≤ r := by rfl
 
-/-- **Ellipsoidal Outer-Bound Coverage Preservation (`fig:bean`)**: any data-dependent ellipsoid
+/-- **Ellipsoidal Outer-Bound Coverage Preservation (Figure 3)**: any data-dependent ellipsoid
 containing `imConfidenceSet π α z` preserves uniform `(1 - α)` frequentist coverage. -/
 theorem coverage_ellipsoidalConfidenceSet_of_subset {d : ℕ} {Z : Type*} [MeasurableSpace Z]
     {P : EuclideanSpace ℝ (Fin d) → Measure Z} [∀ θ, IsProbabilityMeasure (P θ)]
@@ -348,7 +469,7 @@ private lemma map_ofLp_zero_multivariateGaussian_one :
     hzero]
   exact (measurePreserving_eval (fun _ : Fin 1 ↦ gaussianReal (0 : ℝ) 1) 0).map_eq
 
-/-- **Non-Containing Ellipsoid Coverage Failure (`fig:bean`)**: in `d = 1` Gaussian location
+/-- **Non-Containing Ellipsoid Coverage Failure (Figure 3)**: in `d = 1` Gaussian location
 `P_θ = N(θ, 1)`, the IM contour is strongly valid at `α = 1 / 10`, yet `ellipsoidalConfidenceSet z
 1 (1 / 4)` fails `C_{1/10}(0) ⊆ C_bad 0` and strictly violates `1 - α` coverage at `θ = 0`. -/
 theorem exists_non_containing_ellipsoid_violating_coverage :
@@ -455,14 +576,14 @@ theorem exists_non_containing_ellipsoid_violating_coverage :
 
 end EllipsoidalOuterApproximation
 
-/-! ### 4. Plug-in Profile Marginal Contours (`imreview.tex:798-800`) -/
+/-! ### 4. Plug-in Profile Marginal Contours (`imreview.tex:770-773`) -/
 
 section PluginProfileContours
 
 variable {Z TT Phi Lam : Type*}
 
 /-- Full-parameter plug-in profile marginal IM contour
-`π_z^{pr}(φ) = P_{θ̂_z}{ R^{pr}(Z, g(θ̂_z)) ≤ R^{pr}(z, φ) }` (`imreview.tex:798`). -/
+`π_z^{pr}(φ) = P_{θ̂_z}{ R^{pr}(Z, g(θ̂_z)) ≤ R^{pr}(z, φ) }` (`imreview.tex:771`). -/
 def pluginProfileContourFull [MeasurableSpace Z] (P : TT → Measure Z) (p : TT → Z → ℝ)
     (g : TT → Phi) (θHat : Z → TT) (z : Z) (φ : Phi) : ℝ :=
   (P (θHat z)).real {w : Z |
@@ -485,7 +606,7 @@ lemma pluginProfileContourFull_eq_oracleProfileContourFull [MeasurableSpace Z]
   rw [pluginProfileContourFull_def, oracleProfileContourFull_def]
 
 /-- Split-parameter plug-in profile marginal IM contour
-`π_z^{pr}(φ) = P_{(φ, λ̂_z)}{ R^{pr}(Z, φ) ≤ R^{pr}(z, φ) }` (`imreview.tex:799`). -/
+`π_z^{pr}(φ) = P_{(φ, λ̂_z)}{ R^{pr}(Z, φ) ≤ R^{pr}(z, φ) }` (`imreview.tex:772`). -/
 def pluginProfileContourSplit [MeasurableSpace Z] (P : Phi × Lam → Measure Z)
     (p : Phi × Lam → Z → ℝ) (lamHat : Z → Lam) (z : Z) (φ : Phi) : ℝ :=
   (P (φ, lamHat z)).real {w : Z |
@@ -618,11 +739,11 @@ theorem pluginProfileContourFull_eq_profileMarginalContour_of_global_pivot [Meas
 
 end PluginProfileContours
 
-/-! ### 5. Zero-One Classification Loss Bayes Optimality & `imreview.tex:839` Errata -/
+/-! ### 5. Zero-One Classification Loss Bayes Optimality & `imreview.tex:819` Sign Discrepancy -/
 
 section ZeroOneClassification
 
-/-- Literal match indicator `1{y = c_θ(x)}` written in `imreview.tex:839` (inverts the
+/-- Literal match indicator `1{y = c_θ(x)}` written in `imreview.tex:819` (inverts the
 classification zero-one loss and is refuted by `not_bayesOptimal_literalZeroOneMatchLoss`). -/
 def literalZeroOneMatchLoss {X Y TT : Type*} (c : TT → X → Y) (θ : TT) (z : X × Y) : ℝ :=
   by classical exact if z.2 = c θ z.1 then 1 else 0
@@ -636,7 +757,7 @@ lemma literalZeroOneMatchLoss_apply {X Y TT : Type*} (c : TT → X → Y) (θ : 
     literalZeroOneMatchLoss c θ z =
       (by classical exact if z.2 = c θ z.1 then 1 else 0) := by rfl
 
-/-- **Refutation of `imreview.tex:839` (`literalZeroOneMatchLoss`)**: on a `(2/3, 1/3)` Bernoulli
+/-- **Refutation of `imreview.tex:819` (`literalZeroOneMatchLoss`)**: on a `(2/3, 1/3)` Bernoulli
 distribution on `Bool`, the Bayes-optimal constant classifier `true` has strictly larger expected
 `literalZeroOneMatchLoss` (`2/3`) than the suboptimal constant classifier `false` (`1/3`). -/
 theorem not_bayesOptimal_literalZeroOneMatchLoss :
@@ -812,7 +933,7 @@ private lemma measurable_permAvg_permInvariant {n : ℕ} {Z : Type*} [Measurable
       hf.comp (measurable_pi_iff.mpr fun i ↦ measurable_pi_apply (σ i)))
   exact hm hA
 
-/-- **Orbit Conditional Expectation Identity (`imreview.tex:874-875`)**: for any
+/-- **Orbit Conditional Expectation Identity (`imreview.tex:853-858`)**: for any
 permutation-invariant probability measure `P` on `Fin (n + 1) → Z` and measurable `P`-integrable
 `f`, `permAvg f =ᵐ[P] P[f | permInvariantMeasurableSpace n Z]`. -/
 theorem permAvg_ae_eq_condExp {n : ℕ} {Z : Type*} [MeasurableSpace Z]
@@ -866,7 +987,7 @@ theorem permAvg_indicator_snoc_eq_permPredictiveContour {n : ℕ} {Z : Type*}
   rw [permAvg_apply, permPredictiveContour_def, inv_mul_eq_div]; congr 1; simp [Finset.sum_boole]
 
 /-- Conditional expectation and conformal-contour identification for symmetric conformity rankings
-(`imreview.tex:874-875`). -/
+(`imreview.tex:853-858`). -/
 theorem condExp_indicator_eq_permAvg_and_conformal {n : ℕ} {Z : Type*} [MeasurableSpace Z]
     (P : Measure (Fin (n + 1) → Z)) [IsProbabilityMeasure P]
     (hinv : ∀ σ : Equiv.Perm (Fin (n + 1)), P.map (fun w ↦ w ∘ σ) = P)

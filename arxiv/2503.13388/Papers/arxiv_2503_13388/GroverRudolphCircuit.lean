@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -21,7 +21,7 @@ inductive stage synthesis on lines 1444--1527, Section 4.3 powers-of-two circuit
 1530--1596, and Section 4.4 numerical tent-density circuit and Figure `fig:quantikz-circuit` on
 lines 1601--1714) of Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, *"A
 mathematical model for a universal digital quantum computer with an application to the
-Grover-Rudolph algorithm"* (`arXiv:2503.13388v1`).
+Grover-Rudolph algorithm"* (`arXiv:2503.13388v5`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -49,7 +49,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`article_v5.tex` (`arXiv:2503.13388v1`):
+`article_v5.tex` (`arXiv:2503.13388v5`):
 - Theorem 4.1 (`\label{theorem:Grover-Rudolph}`, lines 1072--1081): `grover_rudolph`,
   `grover_rudolph_canonicalUDQC`, `grover_rudolph_rot_of_mem_Ioc`, `grover_rudolph_rot_le`.
 - Theorem 4.3 (`\label{theorem:Grover-RudolphX}`, lines 1286--1293, proof on lines 1444--1527):
@@ -1234,7 +1234,7 @@ theorem powersOfTwo_repaired_circuit {Q : UniversalDigitalQuantumComputer 3}
   rw [Q.evolve_eq, stateEvolution_udqcInitialState, hvec,
     (example2_powersOfTwo_quantumLaw hQ k).2, integral_powersOfTwoDensity_dyadic]
 
-/-- Literal 4-gate circuit printed on line 1593 of `arXiv:2503.13388v1` (with $\theta_0 = \pi / 2$
+/-- Literal 4-gate circuit printed on line 1593 of `arXiv:2503.13388v5` (with $\theta_0 = \pi / 2$
 in place of $\pi / 4$ and $\theta = \pi / 6$ in place of $\arccos\sqrt{2/3}$). -/
 noncomputable def powersOfTwoLiteralCircuitGates : List (Matrix.unitaryGroup (Fin (2 ^ 3)) ℂ) :=
   [prefixControlGateEmbedding (0 : Fin 3) ![0, 0] (rotUnitary (Real.pi / 2)),

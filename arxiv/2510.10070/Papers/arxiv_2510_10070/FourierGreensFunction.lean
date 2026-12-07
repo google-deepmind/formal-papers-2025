@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Rendon Restrepo, O. Gressel, "An
    efficient spectral Poisson solver for the nirvana-III code: the shearing-box case with
-   vertical vacuum boundary conditions", arXiv:2510.10070 (v1),
-   https://arxiv.org/abs/2510.10070v1, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
+   vertical vacuum boundary conditions", arXiv:2510.10070 (v2),
+   https://arxiv.org/abs/2510.10070v2, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,11 +33,11 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Integral
 import Mathlib.Topology.Algebra.Order.Field
 
 /-!
-# Vertical Fourier Transform of the Truncated Green's Function (`arXiv:2510.10070v1`)
+# Vertical Fourier Transform of the Truncated Green's Function (`arXiv:2510.10070v2`)
 
 Formalization of Section 2.3 and Appendix A of S. Rendon Restrepo and O. Gressel, *"An efficient
 spectral Poisson solver for the nirvana-III code: the shearing-box case with vertical vacuum
-boundary conditions"* (`arXiv:2510.10070v1`, `A&A` 706, A65, 2026), establishing the closed-form
+boundary conditions"* (`arXiv:2510.10070v2`, `A&A` 706, A65, 2026), establishing the closed-form
 Fourier-space Green's function `𝒢̂^L(k, k_z)`, its regularization at `(k, k_z) = (0, 0)`, the
 screening discontinuity as `k → 0⁺`, the vertical Fourier convolution identity, and the exact
 inverse Fourier transform potential recovery (Eq. (15)).
@@ -68,7 +68,7 @@ inverse Fourier transform potential recovery (Eq. (15)).
 
 ## Source correspondence
 
-Compiled source `aa57659-25.tex` (`arXiv:2510.10070v1`), Section 2.3
+Compiled source `aa57659-25.tex` (`arXiv:2510.10070v2`), Section 2.3
 and Appendix A.
 
 ## Formalization Notes

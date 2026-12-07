@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Maximal Rank 3 Positive Cylinder Characterization (`Section 5.7–5.8`)
 
-Formalization of `Lemma 5.7` (`\label{lem:three_cols}`) and `Theorem 5.8` (`\label{Thm:main_3xn}`)
+Formalization of `Lemma 5.7` and `Theorem 5.8`
 of David Whiting, *Boundary measurements of positive networks on a cylinder of maximal rank 2 and
 3*, `arXiv:2503.19275`.
 
@@ -31,7 +31,7 @@ of David Whiting, *Boundary measurements of positive networks on a cylinder of m
   strictly positive `3 × 3` minors is constructible from `I₃` by elementary column operations.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
@@ -69,7 +69,7 @@ private lemma fin3_eq_or_eq_or_eq (r k k' k'' : Fin 3)
     r = k ∨ r = k' ∨ r = k'' := by
   fin_cases r <;> fin_cases k <;> fin_cases k' <;> fin_cases k'' <;> simp_all
 
-/-- `Lemma 5.7` (`\label{lem:three_cols}`): If `M` is a nonnegative `3 × (n + 1)` matrix of rank `3`
+/-- `Lemma 5.7`: If `M` is a nonnegative `3 × (n + 1)` matrix of rank `3`
 with strictly positive `3 × 3` minors and no column is `⪯`-below either of its cyclic neighbors,
 then `n + 1 = 3` and either every row and column has a unique zero entry, or every row and column
 has a unique nonzero entry. -/
@@ -589,7 +589,7 @@ private theorem isConstructibleFrom_one_of_posMaximalThreeMinors :
           simpa using hpos (RelEmbedding.refl (· ≤ ·))
         exact isConstructibleFrom_one_fin3_monomial M hM hdet hrow1 hcol1
 
-/-- **Theorem 5.8** (`\label{Thm:main_3xn}`): Every non-negative `3 × n` real matrix `M` of rank `3`
+/-- **Theorem 5.8**: Every non-negative `3 × n` real matrix `M` of rank `3`
 with strictly positive maximal (`3 × 3`) minors can be constructed from `I₃` by elementary column
 operations (`ColOpStep`). -/
 theorem Thm_main_3xn {n : ℕ} (M : Matrix (Fin 3) (Fin n) ℝ)

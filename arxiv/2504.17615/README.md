@@ -1,5 +1,7 @@
 # Linear-Time Multilevel Graph Partitioning via Edge Sparsification (`arXiv:2504.17615`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results in *Linear-Time Multilevel Graph Partitioning via Edge Sparsification* by Lars Gottesbüren, Nikolai Maas, Dominik Rosch, Peter Sanders, and Daniel Seemaier (`arXiv:2504.17615`). All theorems and lemmas are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2504_17615` (`Papers/arxiv_2504_17615/`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of the mathematical results in *Linear-Time Multilevel Grap
 - **Title**: *Linear-Time Multilevel Graph Partitioning via Edge Sparsification*
 - **Author(s)**: Lars Gottesbüren, Nikolai Maas, Dominik Rosch, Peter Sanders, Daniel Seemaier
 - **Copyright**: Copyright © 2025 Lars Gottesbüren, Nikolai Maas, Dominik Rosch, Peter Sanders, and Daniel Seemaier
-- **Source**: https://arxiv.org/abs/2504.17615 (`arXiv:2504.17615`, version `v1`)
+- **Source**: https://arxiv.org/abs/2504.17615 (`arXiv:2504.17615v1`, version `v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

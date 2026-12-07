@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Artavazd Maranjyan, El Mehdi Saad, Peter
    Richtárik, Francesco Orabona, "ATA: Adaptive Task Allocation for Efficient Resource
-   Management in Distributed Machine Learning", arXiv:2502.00775 (v1),
+   Management in Distributed Machine Learning", arXiv:2502.00775 (v2),
    https://arxiv.org/abs/2502.00775. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_00775.RegretBounds
 Formalization of the repaired regret bound for `ATA-Empirical` (`thm:main2`), its specialization
 to `1 ≤ η`, the total expected computation time guarantees (`cor:main`) for both `ATA` and
 `ATA-Empirical`, and a concrete Rademacher product-measure witness instantiating the full
-theorem suite (`arXiv:2502.00775v1`).
+theorem suite (`arXiv:2502.00775v2`).
 
 ## Main declarations
 

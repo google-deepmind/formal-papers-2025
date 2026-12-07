@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Borna Khodabandeh, Amirabbas Afzali,
    Amirhossein Afsharrad, Seyed Shahabeddin Mousavi, Sanjay Lall, Sajjad Amini, Seyed-Mohsen
    Moosavi-Dezfooli, "LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders",
-   arXiv:2505.18884 (v1), https://arxiv.org/abs/2505.18884v1. Original paper copyright (c) 2025
+   arXiv:2505.18884 (v2), https://arxiv.org/abs/2505.18884v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_18884.Basic
 # Generalization Gap in Adversarial Training and Cosine Similarity Deviation
 
 This module formalizes Appendices E and F of LORE
-("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v1`):
+("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v2`):
 
 1. **Adversarial Generalization Gap (Appendix E, Theorem E.1)**:
    * Norm-based pointwise adversarial loss `advNormLoss` and induced loss class `advNormLossClass`.

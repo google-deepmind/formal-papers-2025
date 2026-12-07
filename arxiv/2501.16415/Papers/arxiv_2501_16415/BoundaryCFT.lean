@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yicheng Tang, Pradip Kattel, J. H. Pixley,
    Natan Andrei, "Two Channel Kondo behavior in the quantum XX chain with a boundary defect",
-   arXiv:2501.16415 (v1), https://arxiv.org/abs/2501.16415v1, DOI:
+   arXiv:2501.16415 (v2), https://arxiv.org/abs/2501.16415v2, DOI:
    https://doi.org/10.1103/t78z-pyfr. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 # Boundary Conformal Field Theory and Ising Modular $S$-Matrix
 
 This module formalizes the boundary conformal field theory (bCFT) data of the critical Ising
-model used in Section II of Tang–Kattel–Pixley–Andrei (`arXiv:2501.16415v1`, Eqs. (10)–(11)) to
+model used in Section II of Tang–Kattel–Pixley–Andrei (`arXiv:2501.16415v2`, Eqs. (10)–(11)) to
 derive the universal $g$-function ratio $g = g_{\mathrm{UV}} / g_{\mathrm{IR}} = \sqrt{2}$
 and impurity boundary entropy $S_{\mathrm{imp}} = \ln \sqrt{2} = \frac{1}{2} \ln 2$ for the
 Neumann-to-Dirichlet boundary RG flow in the $J < \sqrt{2}$ overscreened Kondo regime.

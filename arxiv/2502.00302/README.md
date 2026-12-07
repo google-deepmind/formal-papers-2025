@@ -1,10 +1,12 @@
 # Learning to Fuse Temporal Proximity Networks: A Case Study in Chimpanzee Social Interactions
 
-Lean 4 formalization of the mathematical theory in **arXiv:2502.00302v1**, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in **arXiv:2502.00302v3**, proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All mathematical theorems and propositions in `arXiv:2502.00302v1` hold as stated under standard tacit assumptions (such as distinct node pairs $i \ne j$ and $n_t \ge 2$ active nodes at time step $t$ in the same-community probability formula, and $0$-based `Fin T` indexing in Lean corresponding to $1$-based indexing in the paper).
+All mathematical theorems and propositions in `arXiv:2502.00302v3` hold as stated under standard tacit assumptions (such as distinct node pairs $i \ne j$ and $n_t \ge 2$ active nodes at time step $t$ in the same-community probability formula, and $0$-based `Fin T` indexing in Lean corresponding to $1$-based indexing in the paper).
 
 - **Proposition B.4 (`hasLaw_sameCommunityIndicator` in `CommunitySimilarity.lean`)**: The paper's statement loosely assumes that "all nodes have the same i.i.d. community assignment distribution," which taken literally with probabilities $|\mathcal{C}_k^t|/n_t$ would yield $\sum_{k=1}^{K_t} (|\mathcal{C}_k^t|/n_t)^2$ rather than the stated hypergeometric formula $\sum_{k=1}^{K_t} \frac{|\mathcal{C}_k^t|(|\mathcal{C}_k^t|-1)}{n_t(n_t-1)}$ computed in the paper's proof via $\binom{|\mathcal{C}_k^t|}{2} / \binom{n_t}{2}$. To match the paper's hypergeometric proof without weakening the intended claim, the formalization models the random community assignment as a uniform random permutation `Equiv.Perm s` of the active node set `s` onto a finite partition `P : Finpartition s` (with `i ≠ j` and `2 ≤ s.card`).
 
@@ -13,14 +15,14 @@ All mathematical theorems and propositions in `arXiv:2502.00302v1` hold as state
 - **Title**: *Learning to Fuse Temporal Proximity Networks: A Case Study in Chimpanzee Social Interactions*
 - **Author(s)**: Yixuan He, Aaron Sandel, David Wipf, Mihai Cucuringu, John Mitani, Gesine Reinert
 - **Copyright**: Copyright © 2025 Yixuan He, Aaron Sandel, David Wipf, Mihai Cucuringu, John Mitani, Gesine Reinert (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.00302 (`arXiv:2502.00302v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2502.00302 (`arXiv:2502.00302v3`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all formalizable mathematical definitions, propositions, and theorems in `arXiv:2502.00302v1` under standard Lean axioms:
+This formalization covers all formalizable mathematical definitions, propositions, and theorems in `arXiv:2502.00302v3` under standard Lean axioms:
 
 1. **Parametric Multiplex Network Fusion & ProxFuse Objective** (Sections 3–5, Appendix C.2): hierarchical cumulative weights, raw and ancillary adjacency fusion, synthetic network decomposition and exact ground-truth adjacency recovery, co-existing subnetworks, row cosine similarity, normalized weighted node degrees, the ProxFuse loss (`similarityLoss`, `degreeLoss`, `regLoss`, `proxFuseLoss`) with nonnegativity and scale invariance under positive scalar evolution, and smooth softplus/logistic reparametrizations.
 2. **Count Similarity & Poisson–Binomial Distribution** (Section 6.1, Appendix B.1): cumulative success count $C_t$ for independent non-identically distributed Bernoulli trials, distributional identification with `TauCeti.Probability.poissonBinomialMeasure`, exact boundary masses and recurrence, and total probability normalization.

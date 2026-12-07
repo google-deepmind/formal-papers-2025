@@ -119,7 +119,7 @@ variable {T : Type*} [MeasurableSpace T]
 
 /-- Pointwise multiplication on `B(T, ℝ)` is commutative. -/
 theorem mul_comm (u v : BoundedMeasurableFun T ℝ) : u * v = v * u :=
-  ext fun t ↦ _root_.mul_comm (u t) (v t)
+  ext fun t ↦ by simpa [mul_apply] using _root_.mul_comm (u t) (v t)
 
 /-- Positive part commutes with multiplication by a nonnegative `χ ∈ B(T, ℝ)`. -/
 theorem posPart_mul_of_nonneg {u χ : BoundedMeasurableFun T ℝ} (hχ : ∀ s, 0 ≤ χ s) :
@@ -142,7 +142,8 @@ variable {X : Type*} [MetricSpace X] [AddCommMonoid X] [DistribMulAction ℝ X] 
 @[simp, grind =]
 theorem smulFun_zero (u : BoundedMeasurableFun T ℝ) :
     u.smulFun (0 : BoundedMeasurableFun T X) = 0 :=
-  ext fun _ ↦ smul_zero _
+  ext fun t ↦ by
+    rw [u.smulFun_apply (0 : BoundedMeasurableFun T X) t, zero_apply, smul_zero]
 
 /-- Multiplying `u.signedLift x` pointwise by a nonnegative `χ ∈ B(T, ℝ)` equals
 `(u * χ).signedLift x`. -/
@@ -174,7 +175,7 @@ theorem omegaDistProfile_def (ω : ModulusOfContinuity) (t : T) :
 @[simp, grind =]
 theorem omegaDistProfile_apply (ω : ModulusOfContinuity) (t s : T) :
     omegaDistProfile ω t s = ω (dist t s) := by
-  rfl
+  simp [omegaDistProfile_def]
 
 /-- At the basepoint `t`, `omegaDistProfile ω t t` vanishes. -/
 theorem omegaDistProfile_apply_self (ω : ModulusOfContinuity) (t : T) :
@@ -183,13 +184,14 @@ theorem omegaDistProfile_apply_self (ω : ModulusOfContinuity) (t : T) :
 
 /-- The distance profile `omegaDistProfile ω t` is pointwise nonnegative. -/
 theorem omegaDistProfile_nonneg (ω : ModulusOfContinuity) (t s : T) :
-    0 ≤ omegaDistProfile ω t s :=
-  ω.apply_nonneg dist_nonneg
+    0 ≤ omegaDistProfile ω t s := by
+  rw [omegaDistProfile_apply]; exact ω.apply_nonneg dist_nonneg
 
 /-- Coerced to `T → ℝ`, `omegaDistProfile ω t` belongs to `H^ω(T, ℝ)`. -/
 theorem omegaDistProfile_mem_hoelderClass (ω : ModulusOfContinuity) (t : T) :
-    (omegaDistProfile ω t : T → ℝ) ∈ hoelderClass ω T ℝ :=
-  dist_point_mem_hoelderClass t
+    (omegaDistProfile ω t : T → ℝ) ∈ hoelderClass ω T ℝ := by
+  simpa only [mem_hoelderClass_iff, omegaDistProfile_apply] using
+    mem_hoelderClass_iff.mp (dist_point_mem_hoelderClass t)
 
 end OmegaDistProfile
 
@@ -234,7 +236,8 @@ theorem measuring_device_deviation_le (hΛ : IsLambdaPhiOperator lam φ Λ)
   have hinv_nonneg : 0 ≤ (φ χ)⁻¹ := inv_nonneg.mpr hχ_pos.le
   rw [← hconst, IsLSpace.dist_smul_eq, abs_of_nonneg hinv_nonneg]
   refine mul_le_mul_of_nonneg_left ((hΛ.dist_map_le _ _).trans ?_) hinv_nonneg
-  refine isMonotoneFunctional_iff.mp hΛ.monotoneFunctional (fun _ ↦ dist_nonneg) fun s ↦ ?_
+  refine isMonotoneFunctional_iff.mp hΛ.monotoneFunctional
+    (fun _ ↦ by rw [BoundedMeasurableFun.distFun_apply]; exact dist_nonneg) fun s ↦ ?_
   simp only [BoundedMeasurableFun.distFun_apply, BoundedMeasurableFun.compNonexpansive_apply,
     BoundedMeasurableFun.smulConst_apply, BoundedMeasurableFun.smulFun_apply,
     BoundedMeasurableFun.ofHoelder_apply, BoundedMeasurableFun.mul_apply, omegaDistProfile_apply]
@@ -292,8 +295,9 @@ theorem iSup_edist_measuring_device_deviation_le (hΛ : IsLambdaPhiOperator lam 
 /-- Pointwise nonnegativity of `χ * omegaDistProfile ω t` when `χ ≥ 0`. -/
 theorem chi_mul_omegaDistProfile_nonneg {χ : BoundedMeasurableFun T ℝ}
     (hχ_nonneg : ∀ s, 0 ≤ χ s) (ω : ModulusOfContinuity) (t s : T) :
-    0 ≤ (χ * omegaDistProfile ω t) s :=
-  mul_nonneg (hχ_nonneg s) (omegaDistProfile_nonneg ω t s)
+    0 ≤ (χ * omegaDistProfile ω t) s := by
+  rw [BoundedMeasurableFun.mul_apply]
+  exact mul_nonneg (hχ_nonneg s) (omegaDistProfile_nonneg ω t s)
 
 /-- Nonnegativity of the single-measurement deviation upper bound
 `(φ χ)⁻¹ * φ (χ * ω(dist t ·))`. -/

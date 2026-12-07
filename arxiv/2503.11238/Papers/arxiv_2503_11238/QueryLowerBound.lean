@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. Lakshmanan, "Computational Complexity of
-   Finding Subgroups of a Given Order", arXiv:2503.11238 (v1), https://arxiv.org/abs/2503.11238.
+   Finding Subgroups of a Given Order", arXiv:2503.11238 (v2), https://arxiv.org/abs/2503.11238.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Algebra.Order.Archimedean.Real.Basic
 
 This module formalizes Section 4, Proposition 4.1 (`recnew.tex`,
 lines 264--270) of K. Lakshmanan, *Computational Complexity of Finding Subgroups of a Given Order*
-(`arXiv:2503.11238v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2503.11238v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 Proposition 4.1 claims that for a finite group $G$ of order $n$ given by its Cayley table, any
@@ -60,7 +60,7 @@ $n^2$ table entries ($\Omega(n^2)$ queries). In the deterministic Cayley-table q
 
 ## Source correspondence & errata
 
-- `recnew.tex` (`arXiv:2503.11238v1`), Section 4, lines 264--270
+- `recnew.tex` (`arXiv:2503.11238v2`), Section 4, lines 264--270
   (Proposition 4.1): refuted for finite groups given by their Cayley table by
   `refutation_prop_4_1_subquadratic_subgroup_query_complexity` (with standing-hypothesis witness
   `nonvacuity_prop_4_1_standing_hypotheses` and $0$-query $m = n$ witness

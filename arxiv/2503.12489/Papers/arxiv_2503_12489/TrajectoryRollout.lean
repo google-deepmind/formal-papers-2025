@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amir Shakouri, Henk J. van Waarde, M. Kanat
    Camlibel, "A new perspective on Willems' fundamental lemma: Universality of persistently
-   exciting inputs", arXiv:2503.12489 (v1), https://arxiv.org/abs/2503.12489v1, DOI:
+   exciting inputs", arXiv:2503.12489 (v2), https://arxiv.org/abs/2503.12489v2, DOI:
    https://doi.org/10.1109/LCSYS.2025.3576276. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ public import Papers.arxiv_2503_12489.CyclicConstruction
 
 This module proves the trajectory rollout formulas and left-orthogonal annihilation identity for
 the backward matrix recurrence `E_i = A E_{i+1} + ζ η_iᵀ` used in Lemma `\label{lem:henk}` and
-Proposition `\label{prop:m1}` of Shakouri, van Waarde, and Camlibel (`arXiv:2503.12489v1`):
+Proposition `\label{prop:m1}` of Shakouri, van Waarde, and Camlibel (`arXiv:2503.12489v2`):
 
 1. **Kernel annihilation**: `kernel_sum_eq_zero` extracts
    `∑_{i=0}^{k-1} η_i ⬝ᵥ u(t + i) = 0` from `ηᵀ H_k(u) = 0`.

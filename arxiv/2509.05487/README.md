@@ -1,13 +1,15 @@
 # Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Christopher D. Sinclair and Jonathan M. Wells, *Hyperpfaffian Correlations
-for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
+for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v2`).
 
 ## Formalization Notes
 
 Source inspected: `pfaffianext2_revised.tex` (Christopher D.
 Sinclair and Jonathan M. Wells, *Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even
-Square Integer*, `arXiv:2509.05487v1`).
+Square Integer*, `arXiv:2509.05487v2`).
 
 All main theorems of the paper hold under the stated framework once seven local statement
 discrepancies (exponent shifts, sign/normalization conventions, double-factorial parity, and
@@ -171,7 +173,7 @@ genuine carriers satisfying all standing assumptions of the paper (in
 - **Title**: *Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer*
 - **Author(s)**: Christopher D. Sinclair, Jonathan M. Wells
 - **Copyright**: Copyright © 2026 Christopher D. Sinclair, Jonathan M. Wells (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.05487 (`arXiv:2509.05487v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2509.05487 (`arXiv:2509.05487v2`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -190,7 +192,7 @@ The five PDF figures in `pfaffianext2_revised.tex` (`fig:2pt`, `fig:2pt2`, `fig:
 coefficients for small `β` and `M`; the underlying exact algebraic and trigonometric formulas for
 `R_2(θ)` at `β = 4, M = 2` and `β = 16, M ∈ {4, 5, 6}` are formally proved in full.
 
-Seven mathematical statement discrepancies in `arXiv:2509.05487v1` (exponent shifts, sign and
+Seven mathematical statement discrepancies in `arXiv:2509.05487v2` (exponent shifts, sign and
 normalization conventions, double-factorial parity, and boundary hypotheses) are documented with
 compiling counterexamples on genuine carriers under all standing paper assumptions and repaired
 mathematically; see `## Formalization Notes` and `SourceErrata.lean`.
@@ -200,7 +202,7 @@ mathematically; see `## Formalization Notes` and `SourceErrata.lean`.
 All paper declarations live strictly inside `namespace Papers.arxiv_2509_05487` and are
 re-exported by `Papers/arxiv-2509.05487.lean`.
 
-| Source Item (`arXiv:2509.05487v1`) | Key Lean Declaration(s) | Module |
+| Source Item (`arXiv:2509.05487v2`) | Key Lean Declaration(s) | Module |
 |:--- |:--- |:--- |
 | Sec. 2.1 (`subsec:point-process`): point processes, cylinder `σ`-algebra, exchangeability, `m`-point correlation & occupation moments | `occupationCount`, `cylinderMeasurableSpace`, `map_perm_withDensity_eq_iff`, `marginalCorrelation`, `marginalCorrelationReal`, `integral_prod_occupationCount_mul` | `BetaEnsemble.lean` |
 | Sec. 2.2 (`subsec:beta-ensemble`): `β`-ensembles, gauge `c(x)`, unified complex weight `u(x)` | `betaPartitionFn`, `betaCorrelationFn`, `IsBetaGauge`, `realBetaGauge`, `circleBetaGauge`, `complexEnsembleWeight`, `ofReal_betaPartitionFn_eq_unifiedPartitionFn`, `ofReal_betaCorrelationFn_eq_unifiedCorrelationFn` | `BetaEnsemble.lean` |

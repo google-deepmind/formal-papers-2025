@@ -89,7 +89,7 @@ generalizations.
 
 ## Formalization Notes
 
-* Erratum #2 (`kp_kpp_sobolevinfty_sphere`, `main.tex:531-536`): For
+* Section 3.6, Equation `(48)` (`kp_kpp_sobolevinfty_sphere`, `main.tex:531-536`): For
   $K(x, y) = 48 \exp(-12 \|x - y\|_2)$ on $\mathbb{S}^2$, the exact spherical mean embedding and
   double integral equal $(1 - 25 e^{-24}) / 6$ rather than $1 - e^{-48}$ (proved distinct in
   `sobolevInftySphereKernel_paper_counterexample`). The formula $1 - e^{-48}$ holds when the

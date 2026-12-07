@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Satyam Tyagi, Ganesh Murugesan, "Measuring
    Ransomware Lateral Movement Susceptibility via Privilege-Weighted Adjacency Matrix
-   Exponentiation", arXiv:2508.21005 (v1), https://arxiv.org/abs/2508.21005v1. Original paper
+   Exponentiation", arXiv:2508.21005 (v2), https://arxiv.org/abs/2508.21005v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,10 +28,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! # Worked Examples, Lifted Example, and Service-Class Contrast (`arXiv:2508.21005v1`)
+/-! # Worked Examples, Lifted Example, and Service-Class Contrast (`arXiv:2508.21005v2`)
 
 Formalizes the concrete worked examples, lifted running example, and service-class comparisons
-from Tyagi and Murugesan (`arXiv:2508.21005v1`) under standard Lean axioms.
+from Tyagi and Murugesan (`arXiv:2508.21005v2`) under standard Lean axioms.
 
 ## Main declarations
 

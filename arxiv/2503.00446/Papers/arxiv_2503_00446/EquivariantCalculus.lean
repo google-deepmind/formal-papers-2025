@@ -25,7 +25,7 @@ import TauCeti.Analysis.InnerProductSpace.NormPow
 /-!
 # Equivariant Calculus: Derivatives and $C^1$ Real Extension (`arXiv:2503.00446`, Lemma 4.5(2)-(3))
 
-Formalizes Parts (2) and (3) of Lemma 4.5 (`\label{RPl2}`) on top of `EquivariantPolar.lean`:
+Formalizes Parts (2) and (3) of Lemma 4.5 on top of `EquivariantPolar.lean`:
 - Continuity and boundary positivity/vanishing of `partialG D.f k l` on `nonnegSlice D.A`;
 - Right-hand coordinate partial derivatives `hasDerivWithinAt_radiusMap_Ici` and interior two-sided
   derivatives `hasDerivAt_radiusMap_of_pos`;
@@ -35,7 +35,7 @@ Formalizes Parts (2) and (3) of Lemma 4.5 (`\label{RPl2}`) on top of `Equivarian
 
 ## Formalization notes
 
-Parts (2) and (3) of Lemma 4.5 (`\label{RPl2}`) hold unconditionally for every open
+Parts (2) and (3) of Lemma 4.5 hold unconditionally for every open
 `(Fin n → Circle)`-invariant `A, B ⊆ Fin n → ℂ` containing `0`, using the `Circle`-valued phase
 `phaseUnit` from `EquivariantPolar.lean`; see `README.md#formalization-notes`.
 -/

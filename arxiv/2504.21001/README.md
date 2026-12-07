@@ -1,5 +1,7 @@
 # Regular Orders for Triangular Fuzzy Numbers and the Weak Law of Trichotomy
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete Lean 4 formalization of *Regular orders for triangular fuzzy numbers and the Weak Law of Trichotomy* (`arXiv:2504.21001v1`) by Jaime Cesar dos Santos Filho, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

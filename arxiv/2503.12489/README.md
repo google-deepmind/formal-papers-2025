@@ -1,9 +1,11 @@
 # Formalization of "A new perspective on Willems' fundamental lemma: Universality of persistently exciting inputs"
 
-- **arXiv ID**: `arXiv:2503.12489v1` (`https://arxiv.org/abs/2503.12489`)
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **arXiv ID**: `arXiv:2503.12489v2` (`https://arxiv.org/abs/2503.12489`)
 - **DOI**: `10.1109/LCSYS.2025.3576276`
 - **Authors**: Amir Shakouri, Henk J. van Waarde, M. Kanat Camlibel
-- **Formalized Version**: `arXiv:2503.12489v1` (compiled TeX source `root.tex`)
+- **Formalized Version**: `arXiv:2503.12489v2` (compiled TeX source `root.tex`)
 - **Namespace**: `Papers.arxiv_2503_12489`
 - **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 
@@ -12,22 +14,22 @@
 - **Canonical carriers**: Built directly on `PaperLib.Optimization.BehavioralControl.Willems` (`Matrix.IsControllable`, `Matrix.controlTrajectory`, `Matrix.ltiOutput`, `Matrix.ltiBehavior`, `Matrix.hankelMatrix`, `Matrix.IsPersistentlyExciting`, `Matrix.ioHankelMatrix`, `Matrix.ioHankelSpan`, `Matrix.stateInputMatrix`).
 - **Indexing alignment**: The paper indexes the backward matrix recursion from `E_{k-1} = 0` down to `B = E_{-1}` and sets `x(0) = -∑_{i=0}^{k-2} E_i u(i)`. In Lean (`ℕ`-indexed), `backwardMatrixSeq A ζ η i` shifts indices by `+1` so `backwardMatrixSeq A ζ η k = 0`, `backwardMatrixSeq A ζ η 0 = B`, and `specialInitialState k (fun i ↦ E (i + 1)) u` matches `-∑_{i=0}^{k-2} E_{i+1} u(i)` identically.
 
-No mathematical discrepancies were found in the compiled LaTeX source `root.tex` (`arXiv:2503.12489v1`).
+No mathematical discrepancies were found in the compiled LaTeX source `root.tex` (`arXiv:2503.12489v2`).
 
 ### Minor Notation & Indexing Alignments
 
 1. **Negative index `-1` in the backward matrix recursion**:
-   - In `arXiv:2503.12489v1`, the backward recurrence is indexed over `i ∈ {-1, 0, …, k - 1}` with terminal condition `E_{k-1} = 0`, step `E_i = A E_{i+1} + ζ η_{i+1}ᵀ`, input matrix `B = E_{-1}`, and initial state `x(0) = -∑_{i=0}^{k-2} E_i u(i)`.
+   - In `arXiv:2503.12489v2`, the backward recurrence is indexed over `i ∈ {-1, 0, …, k - 1}` with terminal condition `E_{k-1} = 0`, step `E_i = A E_{i+1} + ζ η_{i+1}ᵀ`, input matrix `B = E_{-1}`, and initial state `x(0) = -∑_{i=0}^{k-2} E_i u(i)`.
    - In Lean (`ℕ`-indexed), `backwardMatrixSeq A ζ η` shifts indices by `+1` (`E_lean(i) = E_paper(i - 1)`), so `E_lean(k) = 0`, `E_lean(0) = B`, `E_lean(i) = A * E_lean(i + 1) + outerVecMat ζ (η i)` for `i < k`, and `specialInitialState k (fun i ↦ E_lean (i + 1)) u` equals `-∑_{i=0}^{k-2} E_lean(i + 1) *ᵥ u(i)`. All mathematical statements and proofs are identical under this `ℕ`-index shift.
 2. **Dimensional positivity hypotheses**:
-   - In `arXiv:2503.12489v1`, `n, m, p, L, T ∈ ℕ` denote positive dimensions and horizons (`n ≥ 1`, `m ≥ 1`, `p ≥ 1`, `L ≥ 1`, `L ≤ T`). In Lean, `ℕ` includes `0`, so the hypotheses `(hn1 : 1 ≤ n)`, `(hm1 : 1 ≤ m)`, `(hp1 : 1 ≤ p)`, and `(hL1 : 1 ≤ L)` are stated explicitly where needed (e.g. so `Fin n` and `Fin m` are nonempty, `lastCoordVec n hn1` exists, and output dimension `p ≥ 1` allows embedding `wᵀ` into the first row of `C : Matrix (Fin p) (Fin n) ℝ` in Theorem `\label{th:2}`).
+   - In `arXiv:2503.12489v2`, `n, m, p, L, T ∈ ℕ` denote positive dimensions and horizons (`n ≥ 1`, `m ≥ 1`, `p ≥ 1`, `L ≥ 1`, `L ≤ T`). In Lean, `ℕ` includes `0`, so the hypotheses `(hn1 : 1 ≤ n)`, `(hm1 : 1 ≤ m)`, `(hp1 : 1 ≤ p)`, and `(hL1 : 1 ≤ L)` are stated explicitly where needed (e.g. so `Fin n` and `Fin m` are nonempty, `lastCoordVec n hn1` exists, and output dimension `p ≥ 1` allows embedding `wᵀ` into the first row of `C : Matrix (Fin p) (Fin n) ℝ` in Theorem `\label{th:2}`).
 
 ## Source & Attribution
 
 - **Title**: *A new perspective on Willems' fundamental lemma: Universality of persistently exciting inputs*
 - **Author(s)**: Amir Shakouri, Henk J. van Waarde, M. Kanat Camlibel
 - **Copyright**: Copyright © 2025 Amir Shakouri, Henk J. van Waarde, M. Kanat Camlibel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.12489 (`arXiv:2503.12489v1`); DOI: https://doi.org/10.1109/LCSYS.2025.3576276; arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2503.12489 (`arXiv:2503.12489v2`); DOI: https://doi.org/10.1109/LCSYS.2025.3576276; arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

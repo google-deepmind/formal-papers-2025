@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaehan Im, Daniel Delahaye, David
    Fridovich-Keil, Ufuk Topcu, "Game-theoretic Regulated Decentralized Coordination for Airspace
-   Sector Overload Mitigation", arXiv:2511.13770 (v1), https://arxiv.org/abs/2511.13770.
+   Sector Overload Mitigation", arXiv:2511.13770 (v3), https://arxiv.org/abs/2511.13770.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 # Decentralized Overload Mitigation Algorithm
 
 This module formalizes Algorithm 1 and the local admissible best-response optimization problem
-(Eq. (17)) from Section 5 of Im, Delahaye, Fridovich-Keil, and Topcu (`arXiv:2511.13770v1`),
+(Eq. (17)) from Section 5 of Im, Delahaye, Fridovich-Keil, and Topcu (`arXiv:2511.13770v3`),
 together with proofs of finite-step termination and equilibrium / feasibility soundness.
 
 ## Main declarations
@@ -42,7 +42,7 @@ together with proofs of finite-step termination and equilibrium / feasibility so
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2511.13770v1`):
+Anchored to `main.tex` (`arXiv:2511.13770v3`):
 
 - Equation (17) (`main.tex`):
   `chooseAdmissibleBestResponse`, `chooseAdmissibleBestResponse_spec`.

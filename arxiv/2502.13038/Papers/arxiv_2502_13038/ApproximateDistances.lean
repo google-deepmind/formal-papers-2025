@@ -39,13 +39,13 @@ application to object characterisation and identification in metal detection"*
   - `Papers.arxiv_2502_13038.commutatorDist`: `d_C(A, B) = ‖[A, B]‖`, symmetry, vanishing iff
     `Commute A B`, order-one homogeneity in each argument, concrete failure of the triangle
     inequality on `3 × 3` symmetric matrices with strictly decreasing eigenvalues, and Frobenius
-    inner-product and angle identities (eq. 19).
+    inner-product and angle identities (eq. 18, line 406).
 * **Hoffman–Wielandt permutation bounds and semi-metrics `d_E^±`**:
   - `Papers.arxiv_2502_13038.hoffman_wielandt_two_sided_bounds`: lower and upper permutation
-    bounds on `‖A - B‖ ^ 2` over `Equiv.Perm (Fin n)` (eqs. 10–11), attained at `1` and
-    `Fin.revPerm`, plus the relative-rotation identity `‖A - B‖ = ‖Λ_A - R Λ_B Rᵀ‖` (eq. 12).
+    bounds on `‖A - B‖ ^ 2` over `Equiv.Perm (Fin n)` (lines 257–267), attained at `1` and
+    `Fin.revPerm`, plus the relative-rotation identity `‖A - B‖ = ‖Λ_A - R Λ_B Rᵀ‖` (line 276).
   - `Papers.arxiv_2502_13038.dEPlus`, `Papers.arxiv_2502_13038.dEMinus`,
-    `Papers.arxiv_2502_13038.minAbsDE`: permutation semi-metrics (eq. 14), closed forms
+    `Papers.arxiv_2502_13038.minAbsDE`: permutation semi-metrics (line 285), closed forms
     `dEPlus = ‖A - B‖ ^ 2 - ∑ i, (λ_i(A) - λ_i(B)) ^ 2`, `dEMinus = -dEPlus`,
     `minAbsDE = dEPlus ≥ 0`, symmetry, and concrete failure of the triangle inequality.
 * **Small-angle expansions and normalizing matrix `M(A, B)`**:
@@ -56,25 +56,25 @@ application to object characterisation and identification in metal detection"*
     remainder), paired with
     `Papers.arxiv_2502_13038.lemma_3_1_missing_factor_two_erratum_counterexample`.
   - `Papers.arxiv_2502_13038.normMatrixM`: diagonal non-positive definite matrix `M(A, B)` from
-    Lemma 3.2 (eqs. 17–18), quadratic-form identity, Rayleigh bounds, repaired Remark 3.3
+    Lemma 3.2 (eqs. 14a–c, 15), quadratic-form identity, Rayleigh bounds, repaired Remark 3.3
     deviatoric operator-norm bound (`-4 * ‖dev A‖_{op} * ‖dev B‖_{op}`), and
     `Papers.arxiv_2502_13038.remark_3_3_erratum_counterexample`.
 
 ## Source correspondence
 
 Corresponds to `mptnumanalpaperv8.tex` (`arXiv:2502.13038v1`):
-* Section 3.3 (`\label{sect:femmes}`, lines 237–252): commutator semi-metric `d_C`, homogeneity,
+* Section 3.3 (lines 237–252): commutator semi-metric `d_C`, homogeneity,
   and non-satisfaction of the triangle inequality.
-* Section 3.3.1 (`\label{connect:measEwithmetR}`, lines 254–387): Hoffman–Wielandt two-sided
+* Section 3.3.1 (lines 254–387): Hoffman–Wielandt two-sided
   bounds, `d_E^±`, Lemmas 3.1 and 3.2, and Remark 3.3.
-* Section 3.3.2 (lines 389–408): Frobenius inner-product and angle identity (eq. 19). (Lemmas 3.4
-  and 3.5, `d_{E,θ}`, `d_{C,θ}`, and Section 3.4 rotational invariance continue in
+* Section 3.3.2 (lines 389–408): Frobenius inner-product and angle identity (eq. 18, line 406).
+  (Lemmas 3.4 and 3.5, `d_{E,θ}`, `d_{C,θ}`, and Section 3.4 rotational invariance continue in
   `CommutatorApproximations`.)
 
 ## Formalization Notes
 
 Two mathematical discrepancies in Section 3.3.1 of `arXiv:2502.13038v1` are verified here:
-1. Lemma 3.1 (`\label{lemma:dRconnectdE}`, lines 294–332) omits a factor of `2` when passing from
+1. Lemma 3.1 (eq. 10, lines 294–332) omits a factor of `2` when passing from
    `tr(A B) - tr(Λ_A Λ_B)` to `‖A - B‖ ^ 2 - ‖Λ_A - Λ_B‖ ^ 2 = -2 (tr(A B) - tr(Λ_A Λ_B))`: for
    `A = diag(2, 1, 0)` and `B(θ) = exp(θ K)ᵀ A exp(θ K)` with `k = (1, 0, 0)`, one has
    `minAbsDE = 2 sin² θ` and `|tr(K² Λ_B Λ_A) - tr(K Λ_A K Λ_B)| = 1`, so the un-halved ratio
@@ -385,7 +385,7 @@ theorem commutatorDist_sq_eq_two_mul_norm_sq_sub_inner {n : ℕ} {A B : Matrix (
   rw [commutatorDist_eq_norm_sub, norm_sub_sq_real, frobenius_norm_mul_comm_of_isHermitian hA hB]
   ring
 
-/-- **Frobenius angle identity for `commutatorDist` (eq. 19)**. -/
+/-- **Frobenius angle identity for `commutatorDist` (eq. 18)**. -/
 theorem commutatorDist_div_norm_mul_eq_sqrt {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (hAB : A * B ≠ 0) :
     commutatorDist A B / ‖A * B‖ =
@@ -444,7 +444,7 @@ theorem sum_sq_sub_perm_le_revPerm_of_antitone {n : ℕ} {a b : Fin n → ℝ} (
     simp_rw [hpt, Finset.sum_sub_distrib, Finset.sum_add_distrib, ← Finset.mul_sum]
   rw [hexp σ, hexp Fin.revPerm, hsq1, hsq2]; linarith
 
-/-- **Hoffman–Wielandt lower bound on `orderedEigenvalues` (eq. 11)**. -/
+/-- **Hoffman–Wielandt lower bound on `orderedEigenvalues` (eq. 5)**. -/
 theorem sum_sq_orderedEigenvalues_sub_le_frobenius_norm_sub_sq {n : ℕ}
     {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ∑ i : Fin n, (orderedEigenvalues hA i - orderedEigenvalues hB i) ^ 2 ≤ ‖A - B‖ ^ 2 := by
@@ -457,7 +457,7 @@ theorem sum_sq_orderedEigenvalues_sub_le_frobenius_norm_sub_sq {n : ℕ}
     rw [orderedEigenvalues_def, orderedEigenvalues_def]; rfl
   rw [hsum]; exact Matrix.IsHermitian.sum_sq_eigenvalues₀_sub_le_frobenius_norm_sub_sq hA hB
 
-/-- **Hoffman–Wielandt upper bound on `orderedEigenvalues` (eq. 10, right inequality)**. -/
+/-- **Hoffman–Wielandt upper bound on `orderedEigenvalues` (eq. 4, right inequality)**. -/
 theorem frobenius_norm_sub_sq_le_sum_sq_orderedEigenvalues_sub_revPerm {n : ℕ}
     {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ‖A - B‖ ^ 2 ≤
@@ -477,7 +477,7 @@ theorem frobenius_norm_sub_sq_le_sum_sq_orderedEigenvalues_sub_revPerm {n : ℕ}
     exact Finset.sum_congr rfl fun _ _ ↦ by ring
   linarith
 
-/-- **Two-sided Hoffman–Wielandt permutation bounds (eqs. 10–11)**. -/
+/-- **Two-sided Hoffman–Wielandt permutation bounds (eqs. 3–5)**. -/
 theorem hoffman_wielandt_two_sided_bounds {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) :
     let hne : (Finset.univ : Finset (Equiv.Perm (Fin n))).Nonempty := ⟨1, Finset.mem_univ 1⟩
@@ -501,7 +501,7 @@ theorem hoffman_wielandt_two_sided_bounds {n : ℕ} {A B : Matrix (Fin n) (Fin n
   exact ⟨hinf, hsup, hinf ▸ sum_sq_orderedEigenvalues_sub_le_frobenius_norm_sub_sq hA hB,
     hsup ▸ frobenius_norm_sub_sq_le_sum_sq_orderedEigenvalues_sub_revPerm hA hB⟩
 
-/-- **Relative-rotation Frobenius identity (eq. 12)**: `‖A - B‖ = ‖Λ_A - R Λ_B Rᵀ‖` for
+/-- **Relative-rotation Frobenius identity (eq. 6)**: `‖A - B‖ = ‖Λ_A - R Λ_B Rᵀ‖` for
 `R = Q_A Q_Bᵀ`. -/
 theorem frobenius_norm_sub_eq_of_spectral {n : ℕ}
     (QA QB : Matrix.specialOrthogonalGroup (Fin n) ℝ)
@@ -522,7 +522,7 @@ theorem frobenius_norm_sub_eq_of_spectral {n : ℕ}
   rw [← hrew, hinv, frobenius_norm_mul_specialOrthogonal _ (QA⁻¹),
     frobenius_norm_specialOrthogonal_mul]
 
-/-- The upper Hoffman–Wielandt permutation semi-metric `d_E^+(A, B)` (eq. 14). -/
+/-- The upper Hoffman–Wielandt permutation semi-metric `d_E^+(A, B)` (lines 284–286). -/
 def dEPlus {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ℝ :=
   (Finset.univ : Finset (Equiv.Perm (Fin n))).sup' ⟨1, Finset.mem_univ 1⟩ fun σ ↦
@@ -536,7 +536,7 @@ theorem dEPlus_def {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermit
         ‖A - B‖ ^ 2 - ∑ i : Fin n, (orderedEigenvalues hA i - orderedEigenvalues hB (σ i)) ^ 2 :=
   (rfl)
 
-/-- The lower Hoffman–Wielandt permutation semi-metric `d_E^-(A, B)` (eq. 14). -/
+/-- The lower Hoffman–Wielandt permutation semi-metric `d_E^-(A, B)` (lines 284–286). -/
 def dEMinus {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ℝ :=
   (Finset.univ : Finset (Equiv.Perm (Fin n))).inf' ⟨1, Finset.mem_univ 1⟩ fun σ ↦
@@ -550,7 +550,7 @@ theorem dEMinus_def {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermi
         -‖A - B‖ ^ 2 + ∑ i : Fin n, (orderedEigenvalues hA i - orderedEigenvalues hB (σ i)) ^ 2 :=
   (rfl)
 
-/-- The combined Hoffman–Wielandt semi-metric `min_{±} |d_E^±(A, B)|` (eq. 14). -/
+/-- The combined Hoffman–Wielandt semi-metric `min_{±} |d_E^±(A, B)|` (lines 284–286). -/
 def minAbsDE {n : ℕ} {A B : Matrix (Fin n) (Fin n) ℝ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     ℝ :=
   min |dEPlus hA hB| |dEMinus hA hB|
@@ -838,7 +838,7 @@ theorem frobenius_sub_sq_trace_expansion {dA dB : Fin 3 → ℝ} {k : Fin 3 → 
       ← trace_mul_transpose_eq_frobenius_inner Λ_A Λ_B, Matrix.diagonal_transpose]; ring
   rw [hdiff, trace_mul_rodrigues_expansion hk QA QB θ hR]; ring
 
-/-- **Repaired Lemma 3.1 (`\label{lemma:dRconnectdE}`, Taylor expansion)**: `dEPlus hA hB` equals
+/-- **Repaired Lemma 3.1 (Taylor expansion)**: `dEPlus hA hB` equals
 `-2 * θ ^ 2 * (tr(K² Λ_B Λ_A) - tr(K Λ_A K Λ_B))` up to an explicit `O(|θ| ^ 3)` remainder. -/
 theorem dEPlus_taylor_two_mul_theta_sq {dA dB : Fin 3 → ℝ} (hdA : Antitone dA) (hdB : Antitone dB)
     {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1) (QA QB : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
@@ -936,7 +936,7 @@ theorem dEPlus_taylor_two_mul_theta_sq {dA dB : Fin 3 → ℝ} (hdA : Antitone d
         ((K ^ 2 * Λ_A * K * Λ_B).trace - (K ^ 2 * Λ_B * K * Λ_A).trace))
       (-2 * (1 - Real.cos θ) ^ 2 * (K ^ 2 * Λ_A * K ^ 2 * Λ_B).trace)]
 
-/-- **Erratum 1 counterexample (`\label{lemma:dRconnectdE}`, missing factor of `2`)**. -/
+/-- **Lemma 3.1 discrepancy counterexample (missing factor of `2`)**. -/
 theorem lemma_3_1_missing_factor_two_erratum_counterexample :
     let d₀ : Fin 3 → ℝ := ![2, 1, 0]
     let k₀ : Fin 3 → ℝ := ![1, 0, 0]
@@ -1042,7 +1042,7 @@ theorem lemma_3_1_missing_factor_two_erratum_counterexample :
     nlinarith [sq_pos_of_pos hθ_pos]
   exact hcub.trans_le h1
 
-/-- The `3 × 3` diagonal normalizing matrix `M(A, B)` of Lemma 3.2 (eq. 17). -/
+/-- The `3 × 3` diagonal normalizing matrix `M(A, B)` of Lemma 3.2 (eqs. 14a–c). -/
 def normMatrixM {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.diagonal
@@ -1066,21 +1066,21 @@ theorem normMatrixM_def {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
             (orderedEigenvalues hB 0 - orderedEigenvalues hB 1)] :=
   (rfl)
 
-/-- Diagonal entries `M_{11}`, `M_{22}`, `M_{33}` of `normMatrixM` (eqs. 17a–c). -/
+/-- Diagonal entries `M_{11}`, `M_{22}`, `M_{33}` of `normMatrixM` (eqs. 14a–c). -/
 @[simp]
 theorem normMatrixM_apply_zero {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) :
     normMatrixM hA hB 0 0 = -(orderedEigenvalues hA 1 - orderedEigenvalues hA 2) *
       (orderedEigenvalues hB 1 - orderedEigenvalues hB 2) := (rfl)
 
-/-- Entry `(1, 1)` (`M_{22}`) of `normMatrixM` (eq. 17b). -/
+/-- Entry `(1, 1)` (`M_{22}`) of `normMatrixM` (eq. 14b). -/
 @[simp]
 theorem normMatrixM_apply_one {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) :
     normMatrixM hA hB 1 1 = -(orderedEigenvalues hA 0 - orderedEigenvalues hA 2) *
       (orderedEigenvalues hB 0 - orderedEigenvalues hB 2) := (rfl)
 
-/-- Entry `(2, 2)` (`M_{33}`) of `normMatrixM` (eq. 17c). -/
+/-- Entry `(2, 2)` (`M_{33}`) of `normMatrixM` (eq. 14c). -/
 @[simp]
 theorem normMatrixM_apply_two {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) :
@@ -1127,7 +1127,8 @@ theorem dotProduct_mulVec_normMatrixM_nonpos {A B : Matrix (Fin 3) (Fin 3) ℝ} 
   exact Finset.sum_nonpos fun i _ ↦
     mul_nonpos_of_nonpos_of_nonneg (normMatrixM_diag_nonpos hA hB i) (sq_nonneg _)
 
-/-- Strict negativity `M(A, B)_{ii} < 0` when `A` and `B` have distinct eigenvalues (eq. 17). -/
+/-- Strict negativity `M(A, B)_{ii} < 0` when `A` and `B` have distinct eigenvalues
+(eqs. 14a–c). -/
 theorem normMatrixM_diag_neg_of_strictAnti {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) (hsA : StrictAnti hA.eigenvalues₀) (hsB : StrictAnti hB.eigenvalues₀)
     (i : Fin 3) :
@@ -1139,7 +1140,7 @@ theorem normMatrixM_diag_neg_of_strictAnti {A B : Matrix (Fin 3) (Fin 3) ℝ} (h
   · nlinarith [hA' (show (0 : Fin 3) < 2 by decide), hB' (show (0 : Fin 3) < 2 by decide)]
   · nlinarith [hA' (show (0 : Fin 3) < 1 by decide), hB' (show (0 : Fin 3) < 1 by decide)]
 
-/-- **Lemma 3.2 (`\label{lemma:dRconnectdEapprox}`, quadratic-form identity)**:
+/-- **Lemma 3.2 (quadratic-form identity)**:
 `tr(K² Λ_B Λ_A) - tr(K Λ_A K Λ_B) = kᵀ M(A, B) k`. -/
 theorem trace_sub_eq_quadForm_normMatrixM {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) (k : Fin 3 → ℝ) :
@@ -1155,7 +1156,7 @@ theorem trace_sub_eq_quadForm_normMatrixM {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA
   simp
   ring
 
-/-- **Rayleigh quotient bounds for `normMatrixM` (eq. 18)** for unit `k` (`k ⬝ᵥ k = 1`). -/
+/-- **Rayleigh quotient bounds for `normMatrixM` (eq. 15)** for unit `k` (`k ⬝ᵥ k = 1`). -/
 theorem rayleigh_bounds_normMatrixM {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1) :
     Finset.univ.inf' Finset.univ_nonempty (fun i ↦ normMatrixM hA hB i i) ≤
@@ -1187,7 +1188,7 @@ theorem quadForm_normMatrixM_neg_of_strictAnti {A B : Matrix (Fin 3) (Fin 3) ℝ
     ((Finset.sup'_lt_iff Finset.univ_nonempty).mpr fun i _ ↦
       normMatrixM_diag_neg_of_strictAnti hA hB hsA hsB i)
 
-/-- **Repaired Lemma 3.1 (`\label{eqn:approxdr}`, normalized `d_R ^ 2` form)** with explicit
+/-- **Repaired Lemma 3.1 (eq. 10, normalized `d_R ^ 2` form)** with explicit
 `θ`-independent `O(|θ| ^ 3)` error constant depending only on `k` and the ordered spectra of
 `A` and `B`. -/
 theorem riemannianDistSO3_sq_approx_minAbsDE {A B : Matrix (Fin 3) (Fin 3) ℝ}
@@ -1281,6 +1282,41 @@ theorem riemannianDistSO3_sq_approx_minAbsDE_uniform {dA dB : Fin 3 → ℝ}
   have hmain := (riemannianDistSO3_sq_approx_minAbsDE hA hB hsA hsB hk QA QB hθ hR
     hAspec' hBspec').2
   simpa only [heigA, heigB] using hmain
+
+/-- **Asymptotic (`O(θ³)`) form of repaired Lemma 3.1**: for fixed strictly decreasing spectra
+`dA, dB`, unit rotation axis `k`, and families `QA θ, QB θ ∈ SO(3)`, `A θ, B θ` parametrized by
+`θ : ℝ` with `QA θ * (QB θ)ᵀ = exp(θ • K)` and spectral decompositions near `θ = 0`, we have
+`d_R(Q_A, Q_B)^2 - min_± |d_E^±(A, B)| / (2 |c₀|) = O(θ^3)` as `θ → 0` without any explicit
+`|θ| ≤ 1` hypothesis. -/
+theorem riemannianDistSO3_sq_approx_minAbsDE_isBigO {dA dB : Fin 3 → ℝ}
+    (hdA : StrictAnti dA) (hdB : StrictAnti dB) {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1)
+    (QA QB : ℝ → Matrix.specialOrthogonalGroup (Fin 3) ℝ)
+    (A B : ℝ → Matrix (Fin 3) (Fin 3) ℝ)
+    (hA : ∀ θ, (A θ).IsHermitian) (hB : ∀ θ, (B θ).IsHermitian)
+    (hR : Filter.Eventually
+      (fun θ ↦ (QA θ).1 * (QB θ).1ᵀ = NormedSpace.exp (θ • TauCeti.crossProductMatrix ℝ k))
+      (nhds (0 : ℝ)))
+    (hAspec : Filter.Eventually
+      (fun θ ↦ A θ = (QA θ).1ᵀ * Matrix.diagonal dA * (QA θ).1) (nhds (0 : ℝ)))
+    (hBspec : Filter.Eventually
+      (fun θ ↦ B θ = (QB θ).1ᵀ * Matrix.diagonal dB * (QB θ).1) (nhds (0 : ℝ))) :
+    let Λ_A := Matrix.diagonal dA
+    let Λ_B := Matrix.diagonal dB
+    let K := TauCeti.crossProductMatrix ℝ k
+    let c₀ := (K ^ 2 * Λ_B * Λ_A).trace - (K * Λ_A * K * Λ_B).trace
+    Asymptotics.IsBigO (nhds (0 : ℝ))
+      (fun θ ↦ riemannianDistSO3 (QA θ) (QB θ) ^ 2 - minAbsDE (hA θ) (hB θ) / (2 * |c₀|))
+      (fun θ : ℝ ↦ θ ^ 3) := by
+  intro Λ_A Λ_B K c₀
+  obtain ⟨_, C, _, hC⟩ := riemannianDistSO3_sq_approx_minAbsDE_uniform hdA hdB hk
+  rw [Asymptotics.isBigO_iff]
+  refine ⟨C, ?_⟩
+  have hθ1 : Filter.Eventually (fun θ : ℝ ↦ |θ| ≤ 1) (nhds (0 : ℝ)) :=
+    Metric.eventually_nhds_iff.mpr ⟨1, zero_lt_one, fun {θ} hθ ↦ by
+      rw [Real.dist_eq, sub_zero] at hθ; exact hθ.le⟩
+  filter_upwards [hθ1, hR, hAspec, hBspec] with θ hθ hRθ hAθ hBθ
+  simpa only [Real.norm_eq_abs, abs_pow] using
+    hC (QA θ) (QB θ) hθ hRθ (hA θ) (hB θ) hAθ hBθ
 
 /-- Ordered eigenvalues of `deviatoric3 A`: `λ_i(dev A) = λ_i(A) - tr(A) / 3`. -/
 theorem orderedEigenvalues_deviatoric3 {A : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)

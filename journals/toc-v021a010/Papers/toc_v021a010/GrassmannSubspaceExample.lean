@@ -50,6 +50,8 @@ globally consistent linear functions inside a zoomed-in Grassmann graph) of Khot
 
 * `Papers.«toc-v021a010».exists_unique_f2InnerProd`.
 * `Papers.«toc-v021a010».subspaceExample_edgeConsistent`,
+  `Papers.«toc-v021a010».subspaceExample_density_ge`,
+  `Papers.«toc-v021a010».subspaceExample_isGrassmannJDAssignment`,
   `Papers.«toc-v021a010».subspaceExample_global_agreement_le`,
   `Papers.«toc-v021a010».subspaceExample_zoom_agreement_eq` (§2.2.1–2.2.2).
 * `Papers.«toc-v021a010».card_zoomAgreement_ge_le` (Theorem 2.6 / §C.2).
@@ -574,6 +576,529 @@ theorem subspaceExample_zoom_agreement_eq {n ℓ : ℕ} (Z : Submodule (ZMod 2) 
     refine ⟨fun ⟨hzL, hS, _⟩ => ⟨hzL, hS⟩, fun ⟨hzL, hS⟩ => ⟨hzL, hS, ?_⟩⟩
     exact (mem_subspaceExampleAssignment Z L _).2 ⟨z, ⟨hzL, hzZ⟩, hz0, rfl⟩
   rw [hfilt]
+
+/-- Number of `k`-subspaces of a subspace `Z ≤ 𝔽₂ⁿ` equals `[dim Z choose k]_2`. -/
+private theorem card_subspaces_le_submodule {n k : ℕ}
+    (Z : Submodule (ZMod 2) (F2Vec n)) (hk : k ≤ Module.finrank (ZMod 2) Z)
+    [Fintype (GrassmannVertex (ZMod 2) (F2Vec n) k)]
+    [DecidablePred fun K : GrassmannVertex (ZMod 2) (F2Vec n) k => K.1 ≤ Z] :
+    ((Finset.univ.filter fun K : GrassmannVertex (ZMod 2) (F2Vec n) k => K.1 ≤ Z).card : ℝ) =
+      qBinom 2 (Module.finrank (ZMod 2) Z) k := by
+  classical
+  have heq : (Finset.univ.filter fun K : GrassmannVertex (ZMod 2) (F2Vec n) k => K.1 ≤ Z).card =
+      Fintype.card (GrassmannVertex (ZMod 2) Z k) := by
+    rw [← Fintype.card_coe]
+    refine Fintype.card_congr
+      { toFun := fun K => ⟨K.1.1.comap Z.subtype, by
+          have hle : K.1.1 ≤ Z := (Finset.mem_filter.1 K.2).2
+          have hmap : (K.1.1.comap Z.subtype).map Z.subtype = K.1.1 :=
+            map_comap_subtype_eq_self hle
+          rw [← finrank_map_of_injective (Submodule.injective_subtype Z), hmap, K.1.2]⟩
+        invFun := fun M => ⟨⟨M.1.map Z.subtype, by
+          rw [finrank_map_of_injective (Submodule.injective_subtype Z), M.2]⟩, by
+          refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+          intro x hx
+          rcases Submodule.mem_map.1 hx with ⟨y, _, rfl⟩
+          exact y.2⟩
+        left_inv := fun K => by
+          ext x
+          have hle : K.1.1 ≤ Z := (Finset.mem_filter.1 K.2).2
+          exact Submodule.ext_iff.1 (map_comap_subtype_eq_self hle) x
+        right_inv := fun M => by
+          ext y
+          simp [Submodule.mem_comap, Submodule.mem_map] }
+  rw [heq, card_grassmannVertex hk, ZMod.card]
+
+/-- For `5 ≤ ℓ`, `2 * ℓ ≤ n`, `dim Z = n - ℓ`, and any `2`-subspace `Q ≤ Z`, at least `3 / 4` of
+`Zoom_Q` consists of `ℓ`-subspaces `L` with `L ⊓ Z = Q`. -/
+private theorem card_zoom_inter_eq_ge {n ℓ : ℕ} (h5 : 5 ≤ ℓ) (h2ℓ : 2 * ℓ ≤ n)
+    (Z : Submodule (ZMod 2) (F2Vec n)) (hZ : Module.finrank (ZMod 2) Z = n - ℓ)
+    {Q : Submodule (ZMod 2) (F2Vec n)} (hQ : Module.finrank (ZMod 2) Q = 2) (hQZ : Q ≤ Z)
+    [Fintype (GrassmannVertex (ZMod 2) (F2Vec n) ℓ)]
+    [DecidablePred fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ => L.1 ⊓ Z = Q] :
+    (3 / 4 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) ≤
+      ((Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+        L.1 ⊓ Z = Q).card : ℝ) := by
+  classical
+  have hn_rk : Module.finrank (ZMod 2) (F2Vec n) = n := Module.finrank_fin_fun (ZMod 2)
+  have hq_rk : Module.finrank (ZMod 2) (F2Vec n ⧸ Q) = n - 2 := by
+    have h := Submodule.finrank_quotient_add_finrank Q
+    rw [hn_rk, hQ] at h
+    omega
+  let e : (F2Vec n ⧸ Q) ≃ₗ[ZMod 2] F2Vec (n - 2) :=
+    LinearEquiv.ofFinrankEq (F2Vec n ⧸ Q) (F2Vec (n - 2))
+      (by rw [hq_rk, Module.finrank_fin_fun])
+  let H : Submodule (ZMod 2) (F2Vec (n - 2)) := (Z.map Q.mkQ).map e.toLinearMap
+  have hH_rk : Module.finrank (ZMod 2) H = n - ℓ - 2 := by
+    have hrn := LinearMap.finrank_range_add_finrank_ker (Q.mkQ.domRestrict Z)
+    have hrange : LinearMap.range (Q.mkQ.domRestrict Z) = Z.map Q.mkQ := by
+      ext y; simp [Submodule.mem_map]
+    have hker : LinearMap.ker (Q.mkQ.domRestrict Z) = Q.comap Z.subtype := by
+      ext x; simp [Submodule.mem_comap]
+    have hker_rk : Module.finrank (ZMod 2) (Q.comap Z.subtype) = 2 := by
+      rw [← finrank_map_of_injective (Submodule.injective_subtype Z),
+        map_comap_subtype_eq_self hQZ, hQ]
+    rw [hrange, hker, hker_rk, hZ] at hrn
+    dsimp [H]
+    rw [finrank_map_of_injective e.injective]
+    omega
+  have hmap_rk : ∀ L : Submodule (ZMod 2) (F2Vec n),
+      Module.finrank (ZMod 2) L = ℓ → Q ≤ L →
+      Module.finrank (ZMod 2) (L.map Q.mkQ) = ℓ - 2 := by
+    intro L hL hQL
+    have hrn := LinearMap.finrank_range_add_finrank_ker (Q.mkQ.domRestrict L)
+    have hrange : LinearMap.range (Q.mkQ.domRestrict L) = L.map Q.mkQ := by
+      ext y; simp [Submodule.mem_map]
+    have hker : LinearMap.ker (Q.mkQ.domRestrict L) = Q.comap L.subtype := by
+      ext x; simp [Submodule.mem_comap]
+    have hker_rk : Module.finrank (ZMod 2) (Q.comap L.subtype) = 2 := by
+      rw [← finrank_map_of_injective (Submodule.injective_subtype L),
+        map_comap_subtype_eq_self hQL, hQ]
+    rw [hrange, hker, hker_rk, hL] at hrn
+    omega
+  have hcomap_rk : ∀ M : Submodule (ZMod 2) (F2Vec n ⧸ Q),
+      Module.finrank (ZMod 2) M = ℓ - 2 →
+      Module.finrank (ZMod 2) (M.comap Q.mkQ) = ℓ := by
+    intro M hM
+    have hQL : Q ≤ M.comap Q.mkQ := fun x hx => by
+      simp [Submodule.mem_comap, (Submodule.Quotient.mk_eq_zero Q).2 hx]
+    have hrn := LinearMap.finrank_range_add_finrank_ker (Q.mkQ.domRestrict (M.comap Q.mkQ))
+    have hrange : LinearMap.range (Q.mkQ.domRestrict (M.comap Q.mkQ)) = M := by
+      ext y
+      simp only [LinearMap.mem_range, LinearMap.domRestrict_apply, Subtype.exists]
+      refine ⟨fun ⟨x, hx, hxy⟩ => hxy ▸ hx, fun hy => ?_⟩
+      obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective Q y
+      exact ⟨x, hy, rfl⟩
+    have hker : LinearMap.ker (Q.mkQ.domRestrict (M.comap Q.mkQ)) =
+        Q.comap (M.comap Q.mkQ).subtype := by
+      ext x; simp [Submodule.mem_comap]
+    have hker_rk : Module.finrank (ZMod 2) (Q.comap (M.comap Q.mkQ).subtype) = 2 := by
+      rw [← finrank_map_of_injective (Submodule.injective_subtype (M.comap Q.mkQ)),
+        map_comap_subtype_eq_self hQL, hQ]
+    rw [hrange, hker, hker_rk, hM] at hrn
+    omega
+  have hdisj_iff : ∀ L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ, Q ≤ L.1 →
+      (L.1 ⊓ Z = Q ↔ Disjoint (L.1.map Q.mkQ) (Z.map Q.mkQ)) := by
+    intro L hQL
+    constructor
+    · intro hinter
+      rw [Submodule.disjoint_def]
+      intro y hyL hyZ
+      rcases Submodule.mem_map.1 hyL with ⟨a, ha, rfl⟩
+      rcases Submodule.mem_map.1 hyZ with ⟨b, hb, hab⟩
+      have hdiff : a - b ∈ Q := by
+        rw [← Submodule.Quotient.mk_eq_zero]
+        change Q.mkQ (a - b) = 0
+        rw [map_sub, sub_eq_zero, hab]
+      have haZ : a ∈ Z := by
+        have := Z.add_mem (hQZ hdiff) hb
+        simpa [sub_add_cancel] using this
+      have haQ : a ∈ Q := hinter ▸ Submodule.mem_inf.2 ⟨ha, haZ⟩
+      change Q.mkQ a = 0
+      exact (Submodule.Quotient.mk_eq_zero Q).2 haQ
+    · intro hdisj
+      apply le_antisymm
+      · intro x hx
+        have hmem : Q.mkQ x ∈ L.1.map Q.mkQ ⊓ Z.map Q.mkQ :=
+          ⟨Submodule.mem_map_of_mem hx.1, Submodule.mem_map_of_mem hx.2⟩
+        rw [hdisj.eq_bot] at hmem
+        exact (Submodule.Quotient.mk_eq_zero Q).1 hmem
+      · exact le_inf hQL hQZ
+  have hcard_eq :
+      (Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ => L.1 ⊓ Z = Q).card =
+      (Finset.univ.filter fun M : GrassmannVertex (ZMod 2) (F2Vec (n - 2)) (ℓ - 2) =>
+        Disjoint M.1 H).card := by
+    rw [← Fintype.card_coe, ← Fintype.card_coe]
+    refine Fintype.card_congr
+      { toFun := fun L =>
+          let hLinf : L.1.1 ⊓ Z = Q := (Finset.mem_filter.1 L.2).2
+          let hQL : Q ≤ L.1.1 := le_of_eq_of_le hLinf.symm inf_le_left
+          ⟨⟨(L.1.1.map Q.mkQ).map e.toLinearMap, by
+            rw [finrank_map_of_injective e.injective, hmap_rk L.1.1 L.1.2 hQL]⟩, by
+            refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+            have hd := (hdisj_iff L.1 hQL).1 hLinf
+            rw [Submodule.disjoint_def] at hd ⊢
+            intro y hy1 hy2
+            rcases Submodule.mem_map.1 hy1 with ⟨a, ha, rfl⟩
+            rcases Submodule.mem_map.1 hy2 with ⟨b, hb, hab⟩
+            have hab' : a = b := e.injective hab.symm
+            rw [hab'] at ha
+            rw [hab', hd b ha hb, map_zero]⟩
+        invFun := fun M =>
+          let M₀ : Submodule (ZMod 2) (F2Vec n ⧸ Q) := M.1.1.comap e.toLinearMap
+          have hM₀ : Module.finrank (ZMod 2) M₀ = ℓ - 2 := by
+            have hmap : M₀.map e.toLinearMap = M.1.1 :=
+              Submodule.map_comap_eq_of_le (by
+                rw [LinearMap.range_eq_top.2 e.surjective]; exact le_top)
+            rw [← finrank_map_of_injective e.injective, hmap, M.1.2]
+          let L₀ : GrassmannVertex (ZMod 2) (F2Vec n) ℓ :=
+            ⟨M₀.comap Q.mkQ, hcomap_rk M₀ hM₀⟩
+          have hQL₀ : Q ≤ L₀.1 := fun x hx => by
+            simp [L₀, Submodule.mem_comap, (Submodule.Quotient.mk_eq_zero Q).2 hx]
+          ⟨L₀, by
+            refine Finset.mem_filter.2 ⟨Finset.mem_univ _, ?_⟩
+            refine (hdisj_iff L₀ hQL₀).2 ?_
+            have hL₀map : L₀.1.map Q.mkQ = M₀ := by
+              ext y
+              simp only [L₀, Submodule.mem_map, Submodule.mem_comap]
+              refine ⟨fun ⟨x, hx, hxy⟩ => hxy ▸ hx, fun hy => ?_⟩
+              obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective Q y
+              exact ⟨x, hy, rfl⟩
+            rw [hL₀map]
+            have hd := (Finset.mem_filter.1 M.2).2
+            rw [Submodule.disjoint_def] at hd ⊢
+            intro x hx1 hx2
+            exact e.injective (by rw [hd (e x) hx1 (Submodule.mem_map_of_mem hx2), map_zero])⟩
+        left_inv := fun L => by
+          have hLinf : L.1.1 ⊓ Z = Q := (Finset.mem_filter.1 L.2).2
+          have hQL : Q ≤ L.1.1 := le_of_eq_of_le hLinf.symm inf_le_left
+          have hcomap_e : ((L.1.1.map Q.mkQ).map e.toLinearMap).comap e.toLinearMap =
+              L.1.1.map Q.mkQ :=
+            Submodule.comap_map_eq_of_injective e.injective _
+          have hcomap_q : (L.1.1.map Q.mkQ).comap Q.mkQ = L.1.1 := by
+            ext y
+            simp only [Submodule.mem_comap, Submodule.mem_map]
+            refine ⟨fun ⟨z, hz, hzy⟩ => ?_, fun hy => ⟨y, hy, rfl⟩⟩
+            have hdiff : y - z ∈ Q := by
+              rw [← Submodule.Quotient.mk_eq_zero]
+              change Q.mkQ (y - z) = 0
+              rw [map_sub, sub_eq_zero, hzy]
+            simpa [sub_add_cancel] using L.1.1.add_mem (hQL hdiff) hz
+          apply Subtype.ext
+          apply Subtype.ext
+          dsimp only
+          rw [hcomap_e, hcomap_q]
+        right_inv := fun M => by
+          have hmap_q : ((M.1.1.comap e.toLinearMap).comap Q.mkQ).map Q.mkQ =
+              M.1.1.comap e.toLinearMap := by
+            ext z
+            simp only [Submodule.mem_map, Submodule.mem_comap]
+            refine ⟨fun ⟨x, hx, hxz⟩ => hxz ▸ hx, fun hz => ?_⟩
+            obtain ⟨x, rfl⟩ := Submodule.mkQ_surjective Q z
+            exact ⟨x, hz, rfl⟩
+          have hmap_e : (M.1.1.comap e.toLinearMap).map e.toLinearMap = M.1.1 :=
+            Submodule.map_comap_eq_of_le (by
+              rw [LinearMap.range_eq_top.2 e.surjective]; exact le_top)
+          apply Subtype.ext
+          apply Subtype.ext
+          dsimp only
+          rw [hmap_q, hmap_e] }
+  rw [hcard_eq]
+  have hdens := density_disjoint_grassmann_ge H hH_rk (show ℓ - 2 ≤ n - 2 by omega)
+  rw [density_eq_card_div] at hdens
+  have hcard_m : (Fintype.card (GrassmannVertex (ZMod 2) (F2Vec (n - 2)) (ℓ - 2)) : ℝ) =
+      qBinom 2 (n - 2) (ℓ - 2) := by
+    have h := card_grassmannVertex (F := ZMod 2) (V := F2Vec (n - 2)) (ℓ := ℓ - 2)
+      (by rw [Module.finrank_fin_fun]; omega)
+    rwa [ZMod.card, Module.finrank_fin_fun] at h
+  have hcard_pos : (0 : ℝ) < Fintype.card (GrassmannVertex (ZMod 2) (F2Vec (n - 2)) (ℓ - 2)) := by
+    exact_mod_cast card_grassmannVertex_pos (F := ZMod 2) (V := F2Vec (n - 2))
+      (by rw [Module.finrank_fin_fun]; omega)
+  rw [le_div_iff₀ hcard_pos, hcard_m] at hdens
+  have hexp : ((n - ℓ - 2 : ℕ) : ℤ) + ((ℓ - 2 : ℕ) : ℤ) - ((n - 2 : ℕ) : ℤ) = -2 := by omega
+  rw [hexp] at hdens
+  norm_num at hdens
+  exact hdens
+
+/-- For `5 ≤ ℓ ≤ n` and any `2`-subspace `K ≤ 𝔽₂ⁿ`, at most `3 / 8` of `Zoom_K` makes
+`⟨z, ·⟩|_L = 0` for some nonzero `z ∈ K`. -/
+private theorem card_badK_le {n ℓ : ℕ} (h5 : 5 ≤ ℓ) (hℓn : ℓ ≤ n)
+    (K : GrassmannVertex (ZMod 2) (F2Vec n) 2)
+    [Fintype (GrassmannVertex (ZMod 2) (F2Vec n) ℓ)]
+    [DecidablePred fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+      K.1 ≤ L.1 ∧ ∃ z : F2Vec n, z ∈ K.1 ∧ z ≠ 0 ∧ (f2InnerProd z).domRestrict L.1 = 0] :
+    ((Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+        K.1 ≤ L.1 ∧ ∃ z : F2Vec n, z ∈ K.1 ∧ z ≠ 0 ∧
+          (f2InnerProd z).domRestrict L.1 = 0).card : ℝ) ≤
+      (3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) := by
+  classical
+  have hn_rk : Module.finrank (ZMod 2) (F2Vec n) = n := Module.finrank_fin_fun (ZMod 2)
+  let K_nz : Finset (F2Vec n) := Finset.univ.filter fun z => z ∈ K.1 ∧ z ≠ 0
+  let hit (z : F2Vec n) : Finset (GrassmannVertex (ZMod 2) (F2Vec n) ℓ) :=
+    Finset.univ.filter fun L => K.1 ≤ L.1 ∧ L.1 ≤ LinearMap.ker (f2InnerProd z)
+  have hbad_sub :
+      (Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+        K.1 ≤ L.1 ∧ ∃ z : F2Vec n, z ∈ K.1 ∧ z ≠ 0 ∧ (f2InnerProd z).domRestrict L.1 = 0) ⊆
+      K_nz.biUnion hit := by
+    intro L hL
+    rcases (Finset.mem_filter.1 hL).2 with ⟨hKL, z, hzK, hzne, hdom⟩
+    refine Finset.mem_biUnion.2 ⟨z, Finset.mem_filter.2 ⟨Finset.mem_univ _, hzK, hzne⟩,
+      Finset.mem_filter.2 ⟨Finset.mem_univ _, hKL, fun x hx => ?_⟩⟩
+    rw [LinearMap.mem_ker]
+    have hpt := congrArg (fun φ => φ ⟨x, hx⟩) hdom
+    simpa only [LinearMap.domRestrict_apply, LinearMap.zero_apply] using hpt
+  have hK_nz_card : K_nz.card = 3 := by
+    have hKc : (Finset.univ.filter fun z : F2Vec n => z ∈ K.1).card = 4 := by
+      rw [← Fintype.card_subtype, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card, K.2]
+      norm_num
+    have h0 : (0 : F2Vec n) ∈ Finset.univ.filter fun z : F2Vec n => z ∈ K.1 := by simp
+    have hf : K_nz = (Finset.univ.filter fun z : F2Vec n => z ∈ K.1).erase 0 := by
+      ext z; simp [K_nz, and_comm]
+    rw [hf, Finset.card_erase_of_mem h0, hKc]
+  have hzoom_K :
+      ((Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ => K.1 ≤ L.1).card : ℝ) =
+        qBinom 2 (n - 2) (ℓ - 2) := by
+    have h := card_zoomSet_eq_qBinom K.1 K.2 (show 2 ≤ ℓ by omega) (by rw [hn_rk]; omega)
+    rwa [ZMod.card, hn_rk] at h
+  have h1 :
+      ((Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+        K.1 ≤ L.1 ∧ ∃ z : F2Vec n, z ∈ K.1 ∧ z ≠ 0 ∧
+          (f2InnerProd z).domRestrict L.1 = 0).card : ℝ) ≤
+      ∑ z ∈ K_nz, ((hit z).card : ℝ) := by
+    calc _ ≤ ((K_nz.biUnion hit).card : ℝ) := by exact_mod_cast Finset.card_le_card hbad_sub
+      _ ≤ _ := by exact_mod_cast Finset.card_biUnion_le
+  have h2 : ∑ z ∈ K_nz, ((hit z).card : ℝ) ≤
+      ∑ _z ∈ K_nz, (1 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) := by
+    refine Finset.sum_le_sum fun z hz => ?_
+    have hznz : z ≠ 0 := (Finset.mem_filter.1 hz).2.2
+    by_cases hKH : K.1 ≤ LinearMap.ker (f2InnerProd z)
+    · have hle := card_zoom_in_hyperplane_le K.2 (finrank_ker_f2InnerProd hznz) hKH
+        (by omega) hℓn
+      rw [hzoom_K] at hle
+      change ((hit z).card : ℝ) ≤ (2 : ℝ) ^ ((2 : ℤ) - (ℓ : ℤ)) * qBinom 2 (n - 2) (ℓ - 2) at hle
+      have hpow_le : (2 : ℝ) ^ ((2 : ℤ) - (ℓ : ℤ)) ≤ (1 / 8 : ℝ) := by
+        have he : ((2 : ℤ) - (ℓ : ℤ)) ≤ -3 := by omega
+        calc (2 : ℝ) ^ ((2 : ℤ) - (ℓ : ℤ))
+            ≤ (2 : ℝ) ^ (-3 : ℤ) := zpow_le_zpow_right₀ (by norm_num) he
+          _ = 1 / 8 := by norm_num
+      have hqb_nn : 0 ≤ qBinom 2 (n - 2) (ℓ - 2) := by rw [← hzoom_K]; positivity
+      nlinarith
+    · have hempty : hit z = ∅ := by
+        rw [Finset.filter_eq_empty_iff]
+        intro L _ ⟨hKL, hLH⟩
+        exact hKH (hKL.trans hLH)
+      rw [hempty, Finset.card_empty, Nat.cast_zero, ← hzoom_K]
+      positivity
+  rw [Finset.sum_const, hK_nz_card, nsmul_eq_mul] at h2
+  linarith
+
+/-- Lower bound on the number of `L ∈ subspaceExampleSet Z` with `L ⊓ Z = K` for `K ≤ Z`. -/
+private theorem card_goodK_ge {n ℓ : ℕ} (h5 : 5 ≤ ℓ) (h2ℓ : 2 * ℓ ≤ n)
+    (Z : Submodule (ZMod 2) (F2Vec n)) (hZ : Module.finrank (ZMod 2) Z = n - ℓ)
+    (K : GrassmannVertex (ZMod 2) (F2Vec n) 2) (hKZ : K.1 ≤ Z)
+    [Fintype (GrassmannVertex (ZMod 2) (F2Vec n) ℓ)]
+    [DecidablePred fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+      L.1 ⊓ Z = K.1 ∧ L ∈ subspaceExampleSet Z] :
+    (3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) ≤
+      ((Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+        L.1 ⊓ Z = K.1 ∧ L ∈ subspaceExampleSet Z).card : ℝ) := by
+  classical
+  let disjK : Finset (GrassmannVertex (ZMod 2) (F2Vec n) ℓ) :=
+    Finset.univ.filter fun L => L.1 ⊓ Z = K.1
+  let badK : Finset (GrassmannVertex (ZMod 2) (F2Vec n) ℓ) :=
+    Finset.univ.filter fun L =>
+      K.1 ≤ L.1 ∧ ∃ z : F2Vec n, z ∈ K.1 ∧ z ≠ 0 ∧ (f2InnerProd z).domRestrict L.1 = 0
+  have hdisj_sub : disjK \ badK ⊆
+      Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+        L.1 ⊓ Z = K.1 ∧ L ∈ subspaceExampleSet Z := by
+    intro L hL
+    rw [Finset.mem_sdiff] at hL
+    have hLinf : L.1 ⊓ Z = K.1 := (Finset.mem_filter.1 hL.1).2
+    have hKL : K.1 ≤ L.1 := by rw [← hLinf]; exact inf_le_left
+    rw [Finset.mem_filter]
+    refine ⟨Finset.mem_univ _, hLinf, ?_⟩
+    simp only [subspaceExampleSet, Finset.mem_filter, Finset.mem_univ, true_and]
+    refine ⟨by rw [hLinf]; exact K.2, ?_⟩
+    intro z hz hzne hzero
+    apply hL.2
+    rw [Finset.mem_filter]
+    exact ⟨Finset.mem_univ _, hKL, z, by rwa [← hLinf], hzne, hzero⟩
+  have hcard_sdiff : ((disjK.card : ℝ) - (badK.card : ℝ)) ≤
+      ((Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+        L.1 ⊓ Z = K.1 ∧ L ∈ subspaceExampleSet Z).card : ℝ) := by
+    have h1 : disjK.card - badK.card ≤ (disjK \ badK).card := by
+      have := Finset.card_sdiff_add_card_inter disjK badK
+      have := Finset.card_le_card (Finset.inter_subset_right (s₁ := disjK) (s₂ := badK))
+      omega
+    have h2 : (disjK \ badK).card ≤
+        (Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+          L.1 ⊓ Z = K.1 ∧ L ∈ subspaceExampleSet Z).card := Finset.card_le_card hdisj_sub
+    have h3 : (disjK.card : ℝ) - (badK.card : ℝ) ≤ ((disjK.card - badK.card : ℕ) : ℝ) := by
+      rcases le_or_gt badK.card disjK.card with hle | hgt
+      · rw [Nat.cast_sub hle]
+      · rw [Nat.sub_eq_zero_of_le hgt.le, Nat.cast_zero]
+        have : (badK.card : ℝ) > (disjK.card : ℝ) := by exact_mod_cast hgt
+        linarith
+    have h4 : ((disjK.card - badK.card : ℕ) : ℝ) ≤
+        ((Finset.univ.filter fun L : GrassmannVertex (ZMod 2) (F2Vec n) ℓ =>
+          L.1 ⊓ Z = K.1 ∧ L ∈ subspaceExampleSet Z).card : ℝ) := by
+      exact_mod_cast h1.trans h2
+    linarith
+  have hdisj_ge : (3 / 4 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) ≤ (disjK.card : ℝ) :=
+    card_zoom_inter_eq_ge h5 h2ℓ Z hZ K.2 hKZ
+  have hbad_le : (badK.card : ℝ) ≤ (3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) :=
+    card_badK_le h5 (by omega) K
+  linarith
+
+/-- Factorization `[n choose ℓ]_2 = ((2^n - 1)/(2^ℓ - 1)) * ((2^n - 2)/(2^ℓ - 2)) *
+[n - 2 choose ℓ - 2]_2` for `2 ≤ ℓ ≤ n`. -/
+private theorem qBinom_two_step {n ℓ : ℕ} (h2 : 2 ≤ ℓ) (hℓn : ℓ ≤ n) :
+    qBinom 2 n ℓ =
+      (((2 : ℝ) ^ n - 1) / ((2 : ℝ) ^ ℓ - 1)) *
+        (((2 : ℝ) ^ n - 2) / ((2 : ℝ) ^ ℓ - 2)) * qBinom 2 (n - 2) (ℓ - 2) := by
+  obtain ⟨m, rfl⟩ : ∃ m, ℓ = m + 2 := ⟨ℓ - 2, by omega⟩
+  rw [Nat.add_sub_cancel, qBinom_eq_prod, qBinom_eq_prod, Finset.prod_range_succ',
+    Finset.prod_range_succ']
+  simp only [Nat.cast_ofNat, pow_zero]
+  have hstep :
+      ∏ i ∈ Finset.range m,
+        (((2 : ℝ) ^ n - (2 : ℝ) ^ (i + 1 + 1)) / ((2 : ℝ) ^ (m + 2) - (2 : ℝ) ^ (i + 1 + 1))) =
+        ∏ i ∈ Finset.range m,
+          (((2 : ℝ) ^ (n - 2) - (2 : ℝ) ^ i) / ((2 : ℝ) ^ m - (2 : ℝ) ^ i)) := by
+    refine Finset.prod_congr rfl fun i _ => ?_
+    have hn2 : n = (n - 2) + 2 := by omega
+    have hi2 : i + 1 + 1 = i + 2 := by omega
+    conv_lhs => rw [hn2, hi2, pow_add, pow_add, pow_add]
+    have h4 : ((2 : ℝ) ^ 2) ≠ 0 := by norm_num
+    field_simp [h4]
+  rw [hstep]
+  ring
+
+/-- **Section 2.2.1 (constant positive density)**: for `5 ≤ ℓ`, `2 * ℓ ≤ n`, and any
+`(n - ℓ)`-dimensional subspace `Z ≤ 𝔽₂ⁿ`, `subspaceExampleSet Z` has density at least `1 / 32`. -/
+theorem subspaceExample_density_ge {n ℓ : ℕ} (h5 : 5 ≤ ℓ) (h2ℓ : 2 * ℓ ≤ n)
+    (Z : Submodule (ZMod 2) (F2Vec n)) (hZ : Module.finrank (ZMod 2) Z = n - ℓ) :
+    (1 / 32 : ℝ) ≤ density (subspaceExampleSet (ℓ := ℓ) Z) := by
+  classical
+  have hn_rk : Module.finrank (ZMod 2) (F2Vec n) = n := Module.finrank_fin_fun (ZMod 2)
+  rw [density_eq_card_div]
+  have htot_eq : (Fintype.card (GrassmannVertex (ZMod 2) (F2Vec n) ℓ) : ℝ) = qBinom 2 n ℓ := by
+    have h := card_grassmannVertex (F := ZMod 2) (V := F2Vec n) (ℓ := ℓ) (by rw [hn_rk]; omega)
+    rwa [ZMod.card, hn_rk] at h
+  have htot_pos : (0 : ℝ) < Fintype.card (GrassmannVertex (ZMod 2) (F2Vec n) ℓ) := by
+    exact_mod_cast card_grassmannVertex_pos (F := ZMod 2) (V := F2Vec n) (by rw [hn_rk]; omega)
+  rw [le_div_iff₀ htot_pos]
+  let KSet : Finset (GrassmannVertex (ZMod 2) (F2Vec n) 2) :=
+    Finset.univ.filter fun K => K.1 ≤ Z
+  let goodK (K : GrassmannVertex (ZMod 2) (F2Vec n) 2) :
+      Finset (GrassmannVertex (ZMod 2) (F2Vec n) ℓ) :=
+    Finset.univ.filter fun L => L.1 ⊓ Z = K.1 ∧ L ∈ subspaceExampleSet Z
+  have hdisj : Set.PairwiseDisjoint (KSet : Set (GrassmannVertex (ZMod 2) (F2Vec n) 2)) goodK := by
+    intro K₁ _ K₂ _ hne
+    dsimp [Function.onFun]
+    rw [Finset.disjoint_left]
+    intro L hL₁ hL₂
+    simp only [goodK, Finset.mem_filter, Finset.mem_univ, true_and] at hL₁ hL₂
+    exact hne (Subtype.ext (hL₁.1.symm.trans hL₂.1))
+  have hsub_S : KSet.biUnion goodK ⊆ subspaceExampleSet Z := by
+    intro L hL
+    rcases Finset.mem_biUnion.1 hL with ⟨_, _, hLK⟩
+    exact (Finset.mem_filter.1 hLK).2.2
+  have hgoodK_ge : ∀ K ∈ KSet,
+      (3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) ≤ ((goodK K).card : ℝ) :=
+    fun K hK => card_goodK_ge h5 h2ℓ Z hZ K (Finset.mem_filter.1 hK).2
+  have hS_ge : ((KSet.card : ℝ) * ((3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2))) ≤
+      ((subspaceExampleSet (ℓ := ℓ) Z).card : ℝ) := by
+    have h1 : (KSet.biUnion goodK).card ≤ (subspaceExampleSet (ℓ := ℓ) Z).card :=
+      Finset.card_le_card hsub_S
+    have h2 : (KSet.biUnion goodK).card = ∑ K ∈ KSet, (goodK K).card :=
+      Finset.card_biUnion hdisj
+    have h3 : (KSet.card : ℝ) * ((3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2)) ≤
+        ∑ K ∈ KSet, ((goodK K).card : ℝ) := by
+      calc (KSet.card : ℝ) * ((3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2))
+          = ∑ _K ∈ KSet, (3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2) := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ K ∈ KSet, ((goodK K).card : ℝ) := Finset.sum_le_sum hgoodK_ge
+    have h4 : (∑ K ∈ KSet, ((goodK K).card : ℝ)) ≤
+        ((subspaceExampleSet (ℓ := ℓ) Z).card : ℝ) := by
+      exact_mod_cast h2 ▸ h1
+    linarith
+  have hKSet_eq : (KSet.card : ℝ) = qBinom 2 (n - ℓ) 2 := by
+    have h := card_subspaces_le_submodule (k := 2) Z (by rw [hZ]; omega)
+    rwa [hZ] at h
+  have hqZ : qBinom 2 (n - ℓ) 2 =
+      (((2 : ℝ) ^ (n - ℓ) - 1) / 3) * (((2 : ℝ) ^ (n - ℓ) - 2) / 2) := by
+    rw [qBinom_eq_prod, Finset.prod_range_succ', Finset.prod_range_one]
+    norm_num
+    ring
+  have hqtot : qBinom 2 n ℓ =
+      (((2 : ℝ) ^ n - 1) / ((2 : ℝ) ^ ℓ - 1)) *
+        (((2 : ℝ) ^ n - 2) / ((2 : ℝ) ^ ℓ - 2)) * qBinom 2 (n - 2) (ℓ - 2) :=
+    qBinom_two_step (by omega) (by omega)
+  have hqb_pos : 0 < qBinom 2 (n - 2) (ℓ - 2) := by
+    have hcard : (Fintype.card (GrassmannVertex (ZMod 2) (F2Vec (n - 2)) (ℓ - 2)) : ℝ) =
+        qBinom 2 (n - 2) (ℓ - 2) := by
+      have h := card_grassmannVertex (F := ZMod 2) (V := F2Vec (n - 2)) (ℓ := ℓ - 2)
+        (by rw [Module.finrank_fin_fun]; omega)
+      rwa [ZMod.card, Module.finrank_fin_fun] at h
+    rw [← hcard]
+    exact_mod_cast card_grassmannVertex_pos (F := ZMod 2) (V := F2Vec (n - 2))
+      (by rw [Module.finrank_fin_fun]; omega)
+  have h2nl_ge : (32 : ℝ) ≤ (2 : ℝ) ^ (n - ℓ) := by
+    have h : (2 : ℝ) ^ 5 ≤ (2 : ℝ) ^ (n - ℓ) := pow_le_pow_right₀ (by norm_num) (by omega)
+    linarith [show (2 : ℝ) ^ 5 = 32 by norm_num]
+  have h2l_ge : (32 : ℝ) ≤ (2 : ℝ) ^ ℓ := by
+    have h : (2 : ℝ) ^ 5 ≤ (2 : ℝ) ^ ℓ := pow_le_pow_right₀ (by norm_num) h5
+    linarith [show (2 : ℝ) ^ 5 = 32 by norm_num]
+  have h2n_eq : (2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ ℓ = (2 : ℝ) ^ n := by
+    rw [← pow_add, Nat.sub_add_cancel (by omega)]
+  have hnum_bnd :
+      ((2 : ℝ) ^ n - 1) * ((2 : ℝ) ^ n - 2) ≤
+        2 * (((2 : ℝ) ^ (n - ℓ) - 1) * ((2 : ℝ) ^ (n - ℓ) - 2) *
+          (((2 : ℝ) ^ ℓ - 1) * ((2 : ℝ) ^ ℓ - 2))) := by
+    have h1 : (31 / 32 : ℝ) * (2 : ℝ) ^ (n - ℓ) ≤ (2 : ℝ) ^ (n - ℓ) - 1 := by linarith
+    have h2 : (15 / 16 : ℝ) * (2 : ℝ) ^ (n - ℓ) ≤ (2 : ℝ) ^ (n - ℓ) - 2 := by linarith
+    have h3 : (31 / 32 : ℝ) * (2 : ℝ) ^ ℓ ≤ (2 : ℝ) ^ ℓ - 1 := by linarith
+    have h4 : (15 / 16 : ℝ) * (2 : ℝ) ^ ℓ ≤ (2 : ℝ) ^ ℓ - 2 := by linarith
+    have hp1 : 0 ≤ (2 : ℝ) ^ (n - ℓ) := by positivity
+    have hp2 : 0 ≤ (2 : ℝ) ^ ℓ := by positivity
+    have hmul1 : (31 / 32 : ℝ) * (15 / 16 : ℝ) * ((2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ (n - ℓ)) ≤
+        ((2 : ℝ) ^ (n - ℓ) - 1) * ((2 : ℝ) ^ (n - ℓ) - 2) := by
+      nlinarith
+    have hmul2 : (31 / 32 : ℝ) * (15 / 16 : ℝ) * ((2 : ℝ) ^ ℓ * (2 : ℝ) ^ ℓ) ≤
+        ((2 : ℝ) ^ ℓ - 1) * ((2 : ℝ) ^ ℓ - 2) := by
+      nlinarith
+    have hprod :
+        ((31 / 32 : ℝ) * (15 / 16 : ℝ)) ^ 2 * ((2 : ℝ) ^ n * (2 : ℝ) ^ n) ≤
+          ((2 : ℝ) ^ (n - ℓ) - 1) * ((2 : ℝ) ^ (n - ℓ) - 2) *
+            (((2 : ℝ) ^ ℓ - 1) * ((2 : ℝ) ^ ℓ - 2)) := by
+      have hsq : ((2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ (n - ℓ)) * ((2 : ℝ) ^ ℓ * (2 : ℝ) ^ ℓ) =
+          (2 : ℝ) ^ n * (2 : ℝ) ^ n := by
+        calc ((2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ (n - ℓ)) * ((2 : ℝ) ^ ℓ * (2 : ℝ) ^ ℓ)
+            = ((2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ ℓ) * ((2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ ℓ) := by ring
+          _ = (2 : ℝ) ^ n * (2 : ℝ) ^ n := by rw [h2n_eq]
+      have ha : 0 ≤ (31 / 32 : ℝ) * (15 / 16 : ℝ) * ((2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ (n - ℓ)) := by
+        positivity
+      have hb : 0 ≤ (31 / 32 : ℝ) * (15 / 16 : ℝ) * ((2 : ℝ) ^ ℓ * (2 : ℝ) ^ ℓ) := by positivity
+      calc ((31 / 32 : ℝ) * (15 / 16 : ℝ)) ^ 2 * ((2 : ℝ) ^ n * (2 : ℝ) ^ n)
+          = ((31 / 32 : ℝ) * (15 / 16 : ℝ) * ((2 : ℝ) ^ (n - ℓ) * (2 : ℝ) ^ (n - ℓ))) *
+              ((31 / 32 : ℝ) * (15 / 16 : ℝ) * ((2 : ℝ) ^ ℓ * (2 : ℝ) ^ ℓ)) := by
+            rw [← hsq]; ring
+        _ ≤ _ := mul_le_mul hmul1 hmul2 hb (ha.trans hmul1)
+    have hconst : (1 / 2 : ℝ) ≤ ((31 / 32 : ℝ) * (15 / 16 : ℝ)) ^ 2 := by norm_num
+    have h2n_nn : (0 : ℝ) ≤ (2 : ℝ) ^ n * (2 : ℝ) ^ n := by positivity
+    have h2n_ge : (1 : ℝ) ≤ (2 : ℝ) ^ n := one_le_pow₀ (by norm_num)
+    nlinarith
+  have hmain : (1 / 32 : ℝ) * qBinom 2 n ℓ ≤
+      qBinom 2 (n - ℓ) 2 * ((3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2)) := by
+    rw [hqtot, hqZ]
+    have h2l_1 : (0 : ℝ) < (2 : ℝ) ^ ℓ - 1 := by linarith
+    have h2l_2 : (0 : ℝ) < (2 : ℝ) ^ ℓ - 2 := by linarith
+    rw [show (1 / 32 : ℝ) * ((((2 : ℝ) ^ n - 1) / ((2 : ℝ) ^ ℓ - 1)) *
+        (((2 : ℝ) ^ n - 2) / ((2 : ℝ) ^ ℓ - 2)) * qBinom 2 (n - 2) (ℓ - 2)) =
+        (((2 : ℝ) ^ n - 1) * ((2 : ℝ) ^ n - 2) / (32 * (((2 : ℝ) ^ ℓ - 1) * ((2 : ℝ) ^ ℓ - 2)))) *
+          qBinom 2 (n - 2) (ℓ - 2) by field_simp]
+    rw [show (((2 : ℝ) ^ (n - ℓ) - 1) / 3) * (((2 : ℝ) ^ (n - ℓ) - 2) / 2) *
+        ((3 / 8 : ℝ) * qBinom 2 (n - 2) (ℓ - 2)) =
+        (((2 : ℝ) ^ (n - ℓ) - 1) * ((2 : ℝ) ^ (n - ℓ) - 2) / 16) *
+          qBinom 2 (n - 2) (ℓ - 2) by ring]
+    refine mul_le_mul_of_nonneg_right ?_ hqb_pos.le
+    rw [div_le_div_iff₀ (by positivity) (by positivity)]
+    linarith
+  rw [htot_eq]
+  rw [hKSet_eq] at hS_ge
+  linarith
+
+/-- **Section 2.2.1 (`(3, 1 / 32)`-assignment)**: for `5 ≤ ℓ`, `2 * ℓ ≤ n`, and any
+`(n - ℓ)`-dimensional subspace `Z ≤ 𝔽₂ⁿ`, `(subspaceExampleSet Z, subspaceExampleAssignment Z)`
+is a `(3, 1 / 32)`-assignment to `G(𝔽₂ⁿ, ℓ)`. -/
+theorem subspaceExample_isGrassmannJDAssignment {n ℓ : ℕ} (h5 : 5 ≤ ℓ) (h2ℓ : 2 * ℓ ≤ n)
+    (Z : Submodule (ZMod 2) (F2Vec n)) (hZ : Module.finrank (ZMod 2) Z = n - ℓ) :
+    IsGrassmannJDAssignment n ℓ 3 (1 / 32 : ℝ)
+      (subspaceExampleSet (ℓ := ℓ) Z) (subspaceExampleAssignment (ℓ := ℓ) Z) :=
+  ⟨subspaceExample_density_ge h5 h2ℓ Z hZ,
+   fun _ hL => card_subspaceExampleAssignment Z hL,
+   fun _ hL₁ _ hL₂ hadj => subspaceExample_edgeConsistent Z hL₁ hL₂ hadj⟩
 
 /-! ### Theorem 2.6 (Section C.2): Blinovsky list-decoding upper bound -/
 

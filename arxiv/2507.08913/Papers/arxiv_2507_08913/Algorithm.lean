@@ -35,39 +35,38 @@ control for He–Yu–Chen–Huang (`arXiv:2507.08913v1`), formalized under stan
 ## Main declarations
 
 - **Finite-sum objective & smoothness predicates**:
-  `Papers.«arxiv-2507.08913».finiteSumObj`, `Papers.«arxiv-2507.08913».objInf`,
-  `Papers.«arxiv-2507.08913».IsL0L1HessianSmooth`,
-  `Papers.«arxiv-2507.08913».IsAlmostEverywhereLSmooth`.
+  `Papers.arxiv_2507_08913.finiteSumObj`, `Papers.arxiv_2507_08913.objInf`,
+  `Papers.arxiv_2507_08913.IsL0L1HessianSmooth`,
+  `Papers.arxiv_2507_08913.IsAlmostEverywhereLSmooth`.
 - **Standing assumptions**:
-  `Papers.«arxiv-2507.08913».HasSubquadraticComponentSmoothness`,
-  `Papers.«arxiv-2507.08913».HasBoundedGradientVariance`.
+  `Papers.arxiv_2507_08913.HasSubquadraticComponentSmoothness`,
+  `Papers.arxiv_2507_08913.HasBoundedGradientVariance`.
 - **Shuffling algorithm & stopping time**:
-  `Papers.«arxiv-2507.08913».shufflingEpoch`, `Papers.«arxiv-2507.08913».shufflingIterate`,
-  `Papers.«arxiv-2507.08913».epochIter`, `Papers.«arxiv-2507.08913».epochGradError`,
-  `Papers.«arxiv-2507.08913».escapeTime`, `Papers.«arxiv-2507.08913».rrMeasure`.
-- **Core lemmas & erratum**:
-  `Papers.«arxiv-2507.08913».norm_component_grad_le`,
-  `Papers.«arxiv-2507.08913».norm_shufflingEpoch_sub_le`,
-  `Papers.«arxiv-2507.08913».norm_epochIter_sub_le`,
-  `Papers.«arxiv-2507.08913».lemma_epsilon_sq_counterexample`,
-  `Papers.«arxiv-2507.08913».norm_epochGradError_sq_le_of_norm_grad_le`,
-  `Papers.«arxiv-2507.08913».epoch_descent_le`.
+  `Papers.arxiv_2507_08913.shufflingEpoch`, `Papers.arxiv_2507_08913.shufflingIterate`,
+  `Papers.arxiv_2507_08913.epochIter`, `Papers.arxiv_2507_08913.epochGradError`,
+  `Papers.arxiv_2507_08913.escapeTime`, `Papers.arxiv_2507_08913.rrMeasure`.
+- **Core lemmas & counterexample**:
+  `Papers.arxiv_2507_08913.norm_component_grad_le`,
+  `Papers.arxiv_2507_08913.norm_shufflingEpoch_sub_le`,
+  `Papers.arxiv_2507_08913.norm_epochIter_sub_le`,
+  `Papers.arxiv_2507_08913.lemma_epsilon_sq_counterexample`,
+  `Papers.arxiv_2507_08913.norm_epochGradError_sq_le_of_norm_grad_le`,
+  `Papers.arxiv_2507_08913.epoch_descent_le`.
 
 ## Source correspondence
 
 From `icml_2025.tex` (`arXiv:2507.08913v1`):
 - Equation `(P)` (`icml_2025.tex:122-125`): `finiteSumObj`.
-- Definitions 2.1, `\label{def:gs}`, `\label{def:gs2}` (`icml_2025.tex:169-195`):
+- Definitions 2.1, 2.2, 2.3 (`icml_2025.tex:169-195`):
   `IsL0L1HessianSmooth`, `Optimization.IsBallLSmooth`, `IsAlmostEverywhereLSmooth`.
-- Algorithm 1 `\label{alg:shuffle}` (`icml_2025.tex:216-231`): `shufflingEpoch`, `shufflingIterate`.
-- Assumptions `\label{assumption:first}`, `\label{assumption:lsmooth}`,
-  `\label{assumption:varianceexpectation}` (`icml_2025.tex:242-280`): `objInf`,
+- Algorithm 1 (`icml_2025.tex:216-231`): `shufflingEpoch`, `shufflingIterate`.
+- Assumptions 4.1, 4.2, 4.3 (`icml_2025.tex:242-280`): `objInf`,
   `HasSubquadraticComponentSmoothness`, `HasBoundedGradientVariance`.
-- `\label{Lemma:rlsmooth}`, `\label{Lemma:G'}`, `\label{Lemma:gradienttodiff}`, stopping time
-  `\tau` (`icml_2025.tex:625-677`): `norm_component_grad_le`, `escapeTime`, `epochGradError`.
-- `\label{Lemma:epsilon}` (`icml_2025.tex:681-684`): `norm_epochIter_sub_le` (repaired from
-  the squared-norm typo) and `lemma_epsilon_sq_counterexample`.
-- Inequality `\label{ineq:deltaF}` (`icml_2025.tex:754-760`): `epoch_descent_le`.
+- Lemmas A.1, A.2, A.3 and stopping time `τ` (`icml_2025.tex:625-677`):
+  `norm_component_grad_le`, `escapeTime`, `epochGradError`.
+- Lemma A.4 (`icml_2025.tex:681-684`): `norm_epochIter_sub_le` (repaired from
+  the squared-norm discrepancy) and `lemma_epsilon_sq_counterexample`.
+- Equation (6) (`icml_2025.tex:754-760`): `epoch_descent_le`.
 -/
 
 public section
@@ -139,13 +138,14 @@ theorem isL0L1HessianSmooth_def {d : ℕ} (L₀ L₁ : ℝ) (f : EuclideanSpace 
       (0 < L₀ ∧ 0 < L₁ ∧ ContDiff ℝ 2 f ∧
         ∀ w, ‖fderiv ℝ (gradient f) w‖ ≤ L₀ + L₁ * ‖gradient f w‖) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isL0L1HessianSmooth_iff {d : ℕ} (L₀ L₁ : ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) :
     IsL0L1HessianSmooth L₀ L₁ f ↔
       0 < L₀ ∧ 0 < L₁ ∧ ContDiff ℝ 2 f ∧
         ∀ w, ‖fderiv ℝ (gradient f) w‖ ≤ L₀ + L₁ * ‖gradient f w‖ := by rfl
 
-/-- Almost-everywhere Hessian formulation of `ℓ`-smoothness (`\label{def:gs2}`). -/
+/-- Almost-everywhere Hessian formulation of `ℓ`-smoothness
+(Definition 2.3, `icml_2025.tex:188-195`). -/
 def IsAlmostEverywhereLSmooth {d : ℕ} (ℓ : ℝ → ℝ) (f : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ContinuousOn ℓ (Set.Ici 0) ∧ MonotoneOn ℓ (Set.Ici 0) ∧ (∀ u, 0 ≤ u → 0 < ℓ u) ∧
     Differentiable ℝ f ∧
@@ -192,7 +192,8 @@ theorem IsL0L1HessianSmooth.isAlmostEverywhereLSmooth {d : ℕ} {L₀ L₁ : ℝ
     fun u hu ↦ by nlinarith, hc2.differentiable (by decide),
     Eventually.of_forall fun w ↦ ⟨hgrad_diff w, hbound w⟩⟩
 
-/-- Component and finite-sum sub-quadratic `ℓ`-smoothness (`\label{assumption:lsmooth}`). -/
+/-- Component and finite-sum sub-quadratic `ℓ`-smoothness
+(Assumption 4.2, `icml_2025.tex:247-250`). -/
 def HasSubquadraticComponentSmoothness {d n : ℕ} (ℓ : ℝ → ℝ)
     (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   Optimization.IsSubquadraticModulus ℓ ∧
@@ -207,7 +208,7 @@ theorem hasSubquadraticComponentSmoothness_def {d n : ℕ} (ℓ : ℝ → ℝ)
         Optimization.IsBallLSmooth ℓ (finiteSumObj f) ∧
         ∀ i : Fin n, Optimization.IsBallLSmooth ℓ (f i)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasSubquadraticComponentSmoothness_iff {d n : ℕ} (ℓ : ℝ → ℝ)
     (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ) :
     HasSubquadraticComponentSmoothness ℓ f ↔
@@ -231,7 +232,7 @@ theorem HasSubquadraticComponentSmoothness.comp_smooth {d n : ℕ} {ℓ : ℝ �
     (i : Fin n) :
     Optimization.IsBallLSmooth ℓ (f i) := h.2.2 i
 
-/-- Affine bounded gradient variance (`\label{assumption:varianceexpectation}`):
+/-- Affine bounded gradient variance (Assumption 4.3, `icml_2025.tex:273-280`):
 `(1/n) ∑ i, ‖∇ f(w; i) - ∇ F(w)‖² ≤ A ‖∇ F(w)‖² + σ²` for constants `A, σ > 0`. -/
 def HasBoundedGradientVariance {d n : ℕ} (A σ : ℝ)
     (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
@@ -249,7 +250,7 @@ theorem hasBoundedGradientVariance_def {d n : ℕ} (A σ : ℝ)
           (n : ℝ)⁻¹ * ∑ i : Fin n, ‖gradient (f i) w - gradient (finiteSumObj f) w‖ ^ 2 ≤
             A * ‖gradient (finiteSumObj f) w‖ ^ 2 + σ ^ 2) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem hasBoundedGradientVariance_iff {d n : ℕ} (A σ : ℝ)
     (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ) :
     HasBoundedGradientVariance A σ f ↔
@@ -281,7 +282,7 @@ end ObjectiveAndDefinitions
 
 section AlgorithmAndStoppingTime
 
-/-- One inner epoch of Algorithm 1 (`\label{alg:shuffle}`): starting from `w₀`, update along
+/-- One inner epoch of Algorithm 1 (`icml_2025.tex:216-231`): starting from `w₀`, update along
 permutation `π` with stepsize `η` via `w_{j+1} = w_j - (η / n) • ∇ f (π j) w_j` for `j < n`. -/
 noncomputable def shufflingEpoch {d n : ℕ} (f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ) (η : ℝ)
     (π : Equiv.Perm (Fin n)) (w₀ : EuclideanSpace ℝ (Fin d)) : ℕ → EuclideanSpace ℝ (Fin d)
@@ -636,12 +637,13 @@ theorem integral_ite_lt_escapeTime_eq {d n T : ℕ} [MeasurableSpace (Equiv.Perm
 
 end AlgorithmAndStoppingTime
 
-/-! ### Component gradient bound, iterate radius, erratum counterexample, and descent -/
+/-! ### Component gradient bound, iterate radius, counterexample, and descent -/
 
 section CoreLemmas
 
-/-- Component gradient bound (`\label{Lemma:G'}`): under `HasBoundedGradientVariance A σ f`
-and `1 ≤ n`, `‖∇ f(w; i)‖ ≤ √(2(1 + nA)) ‖∇ F(w)‖ + √(2n) σ`. -/
+/-- Component gradient bound (Lemma A.2, `icml_2025.tex:634-638`): under
+`HasBoundedGradientVariance A σ f` and `1 ≤ n`,
+`‖∇ f(w; i)‖ ≤ √(2(1 + nA)) ‖∇ F(w)‖ + √(2n) σ`. -/
 theorem norm_component_grad_le {d n : ℕ} {A σ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
     (hvar : HasBoundedGradientVariance A σ f) (w : EuclideanSpace ℝ (Fin d)) (i : Fin n) :
@@ -696,9 +698,9 @@ theorem norm_component_grad_le {d n : ℕ} {A σ : ℝ}
   have habs := sq_le_sq.1 hle_sq
   rwa [abs_of_nonneg (norm_nonneg _), abs_of_nonneg hrhs_nonneg] at habs
 
-/-- Inner-epoch iterate radius bound (`\label{Lemma:epsilon}`, general component-gradient version):
-if `‖∇ f(w₀; i)‖ ≤ G'` for all `i`, `L := ℓ (2 * G')`, `0 ≤ η ≤ 1 / (2 * L)`, and `k ≤ n`
-(`1 ≤ n`), then `‖w_k - w₀‖ ≤ G' / L`. -/
+/-- Inner-epoch iterate radius bound (Lemma A.4, `icml_2025.tex:681-684`, general
+component-gradient version): if `‖∇ f(w₀; i)‖ ≤ G'` for all `i`, `L := ℓ (2 * G')`,
+`0 ≤ η ≤ 1 / (2 * L)`, and `k ≤ n` (`1 ≤ n`), then `‖w_k - w₀‖ ≤ G' / L`. -/
 theorem norm_shufflingEpoch_sub_le {d n : ℕ} {ℓ : ℝ → ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
     (hsmooth : ∀ i : Fin n, Optimization.IsBallLSmooth ℓ (f i))
@@ -765,9 +767,9 @@ theorem norm_shufflingEpoch_sub_le {d n : ℕ} {ℓ : ℝ → ℝ}
           _ ≤ (1 / (2 * ℓ (2 * G'))) * (2 * G') := mul_le_mul_of_nonneg_right hη (by positivity)
           _ = G' / ℓ (2 * G') := by field_simp [hL_pos.ne']
 
-/-- Stopping-time form of `norm_shufflingEpoch_sub_le` (`\label{Lemma:epsilon}`, repaired without
-the extraneous square): for `t < escapeTime ... H`, `0 ≤ η_t ≤ 1 / (2 * L)`, and
-`k ≤ n`, `‖w_k^{(t+1)} - w_0^{(t+1)}‖ ≤ G' / ℓ (2 * G')`. -/
+/-- Stopping-time form of `norm_shufflingEpoch_sub_le` (Lemma A.4, `icml_2025.tex:681-684`,
+repaired without the extraneous square): for `t < escapeTime ... H`, `0 ≤ η_t ≤ 1 / (2 * L)`,
+and `k ≤ n`, `‖w_k^{(t+1)} - w_0^{(t+1)}‖ ≤ G' / ℓ (2 * G')`. -/
 theorem norm_epochIter_sub_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hn : 1 ≤ n)
     (hlow : BddBelow (Set.range (finiteSumObj f)))
@@ -797,11 +799,11 @@ theorem norm_epochIter_sub_le {d n T : ℕ} {ℓ : ℝ → ℝ} {A σ : ℝ}
     (norm_component_grad_le hn hvar _ i).trans (by gcongr)
   exact norm_shufflingEpoch_sub_le hn hsmooth.comp_smooth hgrad_comp hη0 hη (πSeq t) hk
 
-/-- Genuine counterexample refuting the literal squared-norm statement of `\label{Lemma:epsilon}`
-(`icml_2025.tex:683`) under the standing Appendix A.1.1 parameter `H = 4 * Δ₁ / δ` (`0 < δ < 1`):
-`‖w_0^{(t)} - w_k^{(t)}‖^2 ≤ G' / ℓ(2G')` fails on `d = 1, n = 1`, `f_0(w) = ‖w‖² / 2`, `ℓ ≡ 1`,
-`A = 1`, `σ = 1`, `w_0 = 100` (`Δ₁ = 5000`), `δ = 1/4` (`H = 80000`, `G = 400`), `η = 1/2`, where
-`‖w_0 - w_1‖ = 50 ≤ 800 + √2 = G'/ℓ(2G')`, yet
+/-- Genuine counterexample refuting the literal squared-norm statement of Lemma A.4
+(`icml_2025.tex:681-684`) under the standing Appendix A.1.1 parameter `H = 4 * Δ₁ / δ`
+(`0 < δ < 1`): `‖w_0^{(t)} - w_k^{(t)}‖^2 ≤ G' / ℓ(2G')` fails on `d = 1, n = 1`,
+`f_0(w) = ‖w‖² / 2`, `ℓ ≡ 1`, `A = 1`, `σ = 1`, `w_0 = 100` (`Δ₁ = 5000`), `δ = 1/4`
+(`H = 80000`, `G = 400`), `η = 1/2`, where `‖w_0 - w_1‖ = 50 ≤ 800 + √2 = G'/ℓ(2G')`, yet
 `‖w_0 - w_1‖^2 = 2500 > 800 + √2 = G'/ℓ(2G')`. -/
 theorem lemma_epsilon_sq_counterexample :
     ∃ (f : Fin 1 → EuclideanSpace ℝ (Fin 1) → ℝ) (ℓ : ℝ → ℝ) (A σ δ : ℝ)
@@ -992,7 +994,7 @@ theorem norm_epochGradError_sq_le_of_norm_grad_le {d n : ℕ} {ℓ : ℝ → ℝ
     _ = (ℓ (2 * G') ^ 2 / (n : ℝ)) * ∑ j : Fin n, ‖shufflingEpoch f η π w₀ j - w₀‖ ^ 2 := by
         field_simp [hn_pos.ne']
 
-/-- General per-epoch quadratic descent inequality (`\label{ineq:deltaF}`):
+/-- General per-epoch quadratic descent inequality (Equation (6), `icml_2025.tex:754-760`):
 when `‖∇ f(w₀; i)‖ ≤ G'` for all `i`, `0 ≤ η ≤ 1 / (2 * ℓ (2 * G'))`, and `L := ℓ (2 * G')`,
 `F(w_n) - F(w₀) ≤ -(η / 2) ‖∇ F(w₀)‖^2 + (η L^2 / (2 n)) ∑ j < n, ‖w_j - w₀‖^2`. -/
 theorem epoch_descent_le_of_norm_grad_le {d n : ℕ} {ℓ : ℝ → ℝ}
@@ -1070,7 +1072,7 @@ theorem epoch_descent_le_of_norm_grad_le {d n : ℕ} {ℓ : ℝ → ℝ}
             ∑ j : Fin n, ‖shufflingEpoch f η π w₀ j - w₀‖ ^ 2 := by ring
   linarith [hquad2, hstep1, herr_mul]
 
-/-- Stopping-time per-epoch quadratic descent inequality (`\label{ineq:deltaF}`):
+/-- Stopping-time per-epoch quadratic descent inequality (Equation (6), `icml_2025.tex:754-760`):
 for `t < escapeTime f ηSeq πSeq w₀ T H` and `0 ≤ ηSeq t ≤ 1 / (2 * L)`,
 `F(w_0^{(t+2)}) - F(w_0^{(t+1)}) ≤ -(η_t / 2) ‖∇ F(w_0^{(t+1)})‖^2`
 `+ (η_t L^2 / (2 n)) ∑ j < n, ‖w_j^{(t+1)} - w_0^{(t+1)}‖^2`. -/

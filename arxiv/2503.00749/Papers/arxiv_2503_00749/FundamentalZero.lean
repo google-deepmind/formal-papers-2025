@@ -25,7 +25,7 @@ import TauCeti.Algebra.Lie.HighestWeight.Trivial
 
 This module formalizes Section 4.1 (`Proposition \label{prop1}` and its proof) of
 Vyacheslav Futorny and Santanu Tantubay, *Representations of Hamiltonian Lie algebras*
-(`arXiv:2503.00749v1`, `Type_H.tex`, lines 282–305), under standard
+(`arXiv:2503.00749v3`, `Type_H.tex`, lines 282–305), under standard
 Lean axioms.
 
 For a trivial `sp (Fin n) ℂ`-module `V` of dimension `1` (in particular, the zeroth fundamental
@@ -74,7 +74,7 @@ irreducible:
 
 ## Source correspondence
 
-In `Type_H.tex` (`arXiv:2503.00749v1`):
+In `Type_H.tex` (`arXiv:2503.00749v3`):
 * Section 4.1, Proposition `\label{prop1}` (lines 285–292):
   `isIrreducible_shenLarsson_of_isTrivial_iff`, `isIrreducible_shenLarsson_fundWeightZero_iff`,
   `isIrreducible_shenLarsson_of_equiv_fundWeightZero_iff`.

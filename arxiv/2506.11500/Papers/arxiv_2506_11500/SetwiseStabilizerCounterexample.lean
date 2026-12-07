@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, J. D. Mitchell, Y.
-   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500,
+   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500v2,
    https://arxiv.org/abs/2506.11500. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,8 +17,8 @@ import PaperLib.GroupTheory.Perm.FinitaryTopology
 /-!
 # Counterexample to Lemma 4.2 when $x = y$ (`setwiseStabilizerPair_self_not_isClosed`)
 
-Lemma 4.2 (`\label{sstab(x,y) closed}`, lines 795–803 of
-`Group_paper__Serhii_version___1_.tex`, `arXiv:2506.11500v1`)
+Lemma 4.2 (lines 795–803 of
+`Group_paper__Serhii_version___1_.tex`, `arXiv:2506.11500v2`)
 states that $\mathrm{Sym}(X)_{\{x, y\}}$ is closed in
 $(\mathrm{Sym}(X), \mathfrak{Z}(\mathrm{Sym}(X)))$ for all $x, y \in X$, using the transposition
 $\phi_{x, y}$ swapping $x$ and $y$.
@@ -29,7 +29,7 @@ $(\mathrm{Sym}(X), \mathfrak{Z}(\mathrm{Sym}(X)))$ for every infinite set $X$. T
 `setwiseStabilizerPair_self_not_isClosed` on `Equiv.Perm ℕ` at `x = y = 0`.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib Set Topology
 

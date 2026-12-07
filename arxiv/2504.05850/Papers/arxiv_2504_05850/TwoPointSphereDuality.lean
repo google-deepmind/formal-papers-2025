@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import TauCeti.Probability.Distributions.Uniform.Sphere.Moments
 /-!
 # Two-Point Sphere Integration, Moments, and Period Coefficients
 
-Section 5 of `arXiv:2504.05850v1` (`gft2.tex:590--613`): closing a two-point graph $G$ by
+Section 5 of `arXiv:2504.05850v2` (`gft2.tex:590--613`): closing a two-point graph $G$ by
 appending the weight-$\nu_{01}$ edge $01$ to form a scale-invariant period graph $G_0$
 (`\label{nu01}`, repaired), uniform sphere $2$- and $4$-moments via `TauCeti.Probability`, and the
 relation between one-point and two-point period coefficients (`\label{ex2pt}`, repaired at spin 4).
@@ -32,7 +32,7 @@ relation between one-point and two-point period coefficients (`\label{ex2pt}`, r
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 5
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 5
 (`\label{nu01}`, `\label{ex2pt}`, lines 590--613).
 
 ## Formalization notes

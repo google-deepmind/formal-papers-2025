@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2509_09122.Defs
 
 Formalization of Sections 3.1–3.2, Theorem 1, Algorithm S.1,
 and Figure 2 of Yuntao Lu and Yunxin Zhang, *Approximation Error of the Burst Approximation for a
-Stochastic Gene Expression Model* (`arXiv:2509.09122v1`), proved under standard Lean axioms:
+Stochastic Gene Expression Model* (`arXiv:2509.09122v3`), proved under standard Lean axioms:
 
 1. **Steady-state recurrence (`bmHierarchyEquation`, `SatisfiesSteadyStateHierarchy`)**: the
    coupled steady-state linear system `\eqref{BM_hierachy}` for matrix-valued binomial moments
@@ -57,7 +57,7 @@ Stochastic Gene Expression Model* (`arXiv:2509.09122v1`), proved under standard 
 
 ## Formalization notes
 
-* `main.tex` (`arXiv:2509.09122v1`, lines 136–141, Eq.
+* `main.tex` (`arXiv:2509.09122v3`, lines 136–141, Eq.
   `\eqref{BM_hierachy}`): setting `𝓑_{0,0} = I_N` makes the `(p, q) = (0, 0)` equation read
   `I_N D = D = 0`, which fails whenever `D ≠ 0` (see
   `figOneRates_bmHierarchyEquation_zero_zero_ne_zero`). Restricting Eq. `\eqref{BM_hierachy}` to

@@ -18,13 +18,13 @@ import TauCeti.Probability.Distributions.Gaussian.Affine
 import TauCeti.Probability.Distributions.Gaussian.L2
 
 /-!
-# Erratum 1 Counterexamples, Noise-Prediction Ansatz, and Three-Step Reconstruction
+# Bias--Variance Counterexamples, Noise-Prediction Ansatz, and Three-Step Reconstruction
 
-Formalization in Lean 4 under standard Lean axioms of Section 4.4 (`\eqref{eq:loss3}`,
-`\eqref{eq:X_t_explicit}`--`\eqref{eq:loss_score_matching}`, lines 1057--1065) and Section 4.5
+Formalization in Lean 4 under standard Lean axioms of Section 4.4 (Eq. (4.29),
+Eq. (4.31)--Eq. (4.34), lines 1057--1065) and Section 4.5
 (line 1068) of `reverse_diff.tex`:
 
-1. **Erratum 1 counterexamples (`reverse_diff.tex:1024, 1032`)**: explicit witnesses
+1. **Bias--variance counterexamples (`reverse_diff.tex`, lines 1024 and 1032)**: explicit witnesses
    (`erratum1_interval_loss_counterexample`, `erratum1_pointwise_stdGaussian_counterexample`)
    showing that the unconditional variance
    $\mathrm{Var}[c(t)\,\overline{\mathbf{x}}_0(X_t, t)]$ can strictly exceed $\ell_{\mathrm{total}}$
@@ -32,7 +32,7 @@ Formalization in Lean 4 under standard Lean axioms of Section 4.4 (`\eqref{eq:lo
    $\mu_0 = \mathcal{N}(0, 1)$.
 2. **Noise-prediction ansatz and discrete loss**: `forwardExplicitSample`
    (`hasLaw_forwardExplicitSample`, `map_prod_forwardExplicitSample_eq_ouJointLaw`),
-   `originFromNoiseAnsatz`, `\eqref{eq:loss_total}` = `\eqref{eq:loss_total_ep}`
+   `originFromNoiseAnsatz`, Eq. (4.30) = Eq. (4.33)
    (`pointwiseTotalLoss_originFromNoiseAnsatz_eq`), `discreteNoiseLoss`, optimal noise predictor
    `ouExpectedNoise`, and optimality/uniqueness (`discreteNoiseLoss_ouExpectedNoise_le`,
    `discreteNoiseLoss_eq_ouExpectedNoise_iff`).
@@ -65,17 +65,17 @@ Formalization in Lean 4 under standard Lean axioms of Section 4.4 (`\eqref{eq:lo
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (compiled Section 4):
-  * `\eqref{eq:loss3}` (`reverse_diff.tex:1024, 1032`): `erratum1_interval_loss_counterexample`,
+* Section 4.4--4.5:
+  * Eq. (4.29) (`reverse_diff.tex`, lines 1024 and 1032): `erratum1_interval_loss_counterexample`,
     `erratum1_pointwise_stdGaussian_counterexample`.
-  * `\eqref{eq:X_t_explicit}`--`\eqref{eq:loss_score_matching}`, lines 1057--1068:
+  * Eq. (4.31)--Eq. (4.34), lines 1057--1068:
     `forwardExplicitSample`, `originFromNoiseAnsatz`, `pointwiseTotalLoss_originFromNoiseAnsatz_eq`,
     `discreteNoiseLoss`, `ouExpectedNoise`, `discreteNoiseLoss_ouExpectedNoise_le`,
     `discreteNoiseLoss_eq_ouExpectedNoise_iff`, `threeStepScoreReconstruction_eq`.
 
 ## Formalization Notes
 
-* In `arXiv:2501.17054` (`reverse_diff.tex`, lines 1024 and 1032, `\eqref{eq:loss3}`), the
+* In `arXiv:2501.17054` (`reverse_diff.tex`, lines 1024 and 1032, Eq. (4.29)), the
   bias--variance rewriting subtracts the unconditional variance
   $\mathrm{Var}_{t \sim U([0, T_*]),\, X_0 \sim \rho_0}[c(t)\,\overline{\mathbf{x}}_0(X_t, t)]$
   rather than the expected conditional variance
@@ -85,7 +85,7 @@ Formalization in Lean 4 under standard Lean axioms of Section 4.4 (`\eqref{eq:lo
   `erratum1_pointwise_stdGaussian_counterexample` ($\mu_0 = \mathcal{N}(0, 1)$ at $t = 1$).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,7 +96,7 @@ namespace Papers.arxiv_2501_17054
 
 local notation3 "Euc(" k ")" => EuclideanSpace ℝ (Fin k)
 
-/-! ### 3. Erratum 1 Counterexamples for `\eqref{eq:loss3}` (`reverse_diff.tex:1024, 1032`) -/
+/-! ### 3. Eq. (4.29) Counterexamples (`reverse_diff.tex`, lines 1024 and 1032) -/
 
 section Erratum1Counterexamples
 
@@ -136,7 +136,9 @@ private lemma variance_scoreWeightC_uniformTimeMeasure_pos :
       intro t ⟨hnot, ht1, _⟩; apply hnot
       rw [Real.norm_of_nonneg (scoreWeightC_pos (lt_trans zero_lt_one ht1)).le]
       exact (strictAntiOn_scoreWeightC zero_lt_one (lt_trans zero_lt_one ht1) ht1).le
-    rw [ae_iff, show μ = (ENNReal.ofReal (2 - 1 : ℝ)⁻¹) • volume.restrict (Ioc 1 2) from rfl,
+    rw [ae_iff,
+      show μ = (ENNReal.ofReal (2 - 1 : ℝ)⁻¹) • volume.restrict (Ioc 1 2) from
+        uniformTimeMeasure_def 1 2,
       smul_apply, Measure.restrict_apply' measurableSet_Ioc, hempty, measure_empty, smul_zero]
   refine lt_of_le_of_ne (variance_nonneg _ _) (fun hzero ↦ ?_)
   have hae := ae_eq_integral_of_variance_eq_zero hmemLp hzero.symm
@@ -280,19 +282,21 @@ end Erratum1Counterexamples
 
 section NoisePrediction
 
-/-- Explicit Ornstein--Uhlenbeck sampling map (`\eqref{eq:X_t_explicit}`):
+/-- Explicit Ornstein--Uhlenbeck sampling map (Eq. (4.31)):
 $X_t = \mathrm{e}^{-t} x_0 + \sqrt{1 - \mathrm{e}^{-2t}}\,\varepsilon$. -/
 def forwardExplicitSample {d : ℕ} (t : ℝ) (x₀ ε : Euc(d)) : Euc(d) :=
   Real.exp (-t) • x₀ + Real.sqrt (ouVariance t) • ε
 
 /-- Definitional unfolding of `forwardExplicitSample`. -/
 theorem forwardExplicitSample_def {d : ℕ} (t : ℝ) (x₀ ε : Euc(d)) :
-    forwardExplicitSample t x₀ ε = Real.exp (-t) • x₀ + Real.sqrt (ouVariance t) • ε := rfl
+    forwardExplicitSample t x₀ ε = Real.exp (-t) • x₀ + Real.sqrt (ouVariance t) • ε := by
+  unfold forwardExplicitSample; rfl
 
 /-- Evaluation of `forwardExplicitSample`. -/
 @[simp, grind =]
 theorem forwardExplicitSample_apply {d : ℕ} (t : ℝ) (x₀ ε : Euc(d)) :
-    forwardExplicitSample t x₀ ε = Real.exp (-t) • x₀ + Real.sqrt (ouVariance t) • ε := rfl
+    forwardExplicitSample t x₀ ε = Real.exp (-t) • x₀ + Real.sqrt (ouVariance t) • ε := by
+  unfold forwardExplicitSample; rfl
 
 /-- When $\varepsilon \sim \mathcal{N}(0, \mathrm{Id})$ and $t \ge 0$, `forwardExplicitSample t x₀`
 has law `ouTransitionKernel t x₀`. -/
@@ -331,14 +335,14 @@ theorem map_prod_forwardExplicitSample_eq_ouJointLaw {d : ℕ} (μ₀ : Measure 
   rw [hpre, ← Measure.map_apply (by unfold forwardExplicitSample; fun_prop) hmeas_sec,
     (hasLaw_forwardExplicitSample ht x₀).map_eq]
 
-/-- Exact inversion of `forwardExplicitSample` (`\eqref{eq:X_t_explicit}`). -/
+/-- Exact inversion of `forwardExplicitSample` (Eq. (4.31)). -/
 theorem originFromExplicitSample {d : ℕ} (t : ℝ) (x₀ ε : Euc(d)) :
     Real.exp t • forwardExplicitSample t x₀ ε -
         (Real.exp t * Real.sqrt (ouVariance t)) • ε = x₀ := by
   rw [forwardExplicitSample_apply, smul_add, smul_smul, ← Real.exp_add, add_neg_cancel,
     Real.exp_zero, one_smul, smul_smul, add_sub_cancel_right]
 
-/-- Noise-based origin prediction ansatz (`\eqref{eq:x_0_ansatz}`). -/
+/-- Noise-based origin prediction ansatz (Eq. (4.32)). -/
 def originFromNoiseAnsatz {d : ℕ} (eps_θ : Euc(d) → ℝ → Euc(d)) (x : Euc(d)) (t : ℝ) :
     Euc(d) :=
   Real.exp t • x - (Real.exp t * Real.sqrt (ouVariance t)) • eps_θ x t
@@ -347,16 +351,18 @@ def originFromNoiseAnsatz {d : ℕ} (eps_θ : Euc(d) → ℝ → Euc(d)) (x : Eu
 theorem originFromNoiseAnsatz_def {d : ℕ} (eps_θ : Euc(d) → ℝ → Euc(d)) (x : Euc(d))
     (t : ℝ) :
     originFromNoiseAnsatz eps_θ x t =
-      Real.exp t • x - (Real.exp t * Real.sqrt (ouVariance t)) • eps_θ x t := rfl
+      Real.exp t • x - (Real.exp t * Real.sqrt (ouVariance t)) • eps_θ x t := by
+  unfold originFromNoiseAnsatz; rfl
 
 /-- Evaluation of `originFromNoiseAnsatz`. -/
 @[simp, grind =]
 theorem originFromNoiseAnsatz_apply {d : ℕ} (eps_θ : Euc(d) → ℝ → Euc(d)) (x : Euc(d))
     (t : ℝ) :
     originFromNoiseAnsatz eps_θ x t =
-      Real.exp t • x - (Real.exp t * Real.sqrt (ouVariance t)) • eps_θ x t := rfl
+      Real.exp t • x - (Real.exp t * Real.sqrt (ouVariance t)) • eps_θ x t := by
+  unfold originFromNoiseAnsatz; rfl
 
-/-- Pointwise integrand equivalence (`\eqref{eq:loss_total_ep}`) for $t > 0$. -/
+/-- Pointwise integrand equivalence (Eq. (4.33)) for $t > 0$. -/
 theorem pointwise_noise_loss_eq {d : ℕ} (eps_θ : Euc(d) → ℝ → Euc(d)) {t : ℝ} (ht : 0 < t)
     (x₀ ε : Euc(d)) :
     scoreWeightC t ^ 2 *
@@ -382,7 +388,7 @@ theorem pointwise_noise_loss_eq {d : ℕ} (eps_θ : Euc(d) → ℝ → Euc(d)) {
   congr 1; field_simp [hv.ne']
   rw [← mul_pow, ← Real.exp_add, neg_add_cancel, Real.exp_zero, one_pow]
 
-/-- Product-space expectation equivalence for `\eqref{eq:loss_total_ep}` for $t > 0$. -/
+/-- Product-space expectation equivalence for Eq. (4.33) for $t > 0$. -/
 theorem integral_prod_originFromNoiseAnsatz_eq {d : ℕ} (μ₀ : Measure (Euc(d)))
     (eps_θ : Euc(d) → ℝ → Euc(d)) {t : ℝ} (ht : 0 < t) :
     scoreWeightC t ^ 2 * ∫ q : Euc(d) × Euc(d),
@@ -394,7 +400,7 @@ theorem integral_prod_originFromNoiseAnsatz_eq {d : ℕ} (μ₀ : Measure (Euc(d
   rw [← integral_const_mul, ← integral_const_mul]
   exact integral_congr_ae (.of_forall fun q ↦ pointwise_noise_loss_eq eps_θ ht q.1 q.2)
 
-/-- **Total loss equivalence (`\eqref{eq:loss_total}` = `\eqref{eq:loss_total_ep}`)**. -/
+/-- **Total loss equivalence (Eq. (4.30) = Eq. (4.33))**. -/
 theorem pointwiseTotalLoss_originFromNoiseAnsatz_eq {d : ℕ} (μ₀ : Measure (Euc(d)))
     [IsProbabilityMeasure μ₀] (eps_θ : Euc(d) → ℝ → Euc(d)) {t : ℝ} (ht : 0 < t)
     (heps_m : AEStronglyMeasurable (fun x ↦ eps_θ x t) (ouForwardMeasure μ₀ t)) :
@@ -463,7 +469,7 @@ theorem intervalTotalLoss_originFromNoiseAnsatz_eq {d : ℕ} (μ₀ : Measure (E
           ‖eps_θ (forwardExplicitSample t q.1 q.2) t - q.2‖ ^ 2
           ∂(μ₀.prod (stdGaussian (Euc(d)))) ∂volume := by
   rw [intervalTotalLoss_def, ← integral_uniformTimeMeasure ht_lt,
-    ← integral_uniformTimeMeasure ht_lt]
+    ← integral_uniformTimeMeasure ht_lt, uniformTimeMeasure_def]
   refine integral_congr_ae (Measure.ae_smul_measure ?_ _)
   rw [ae_restrict_iff' measurableSet_Ioc]
   exact .of_forall fun t hmem ↦
@@ -484,7 +490,8 @@ theorem discreteNoiseLoss_def {d m : ℕ} (μ₀ : Measure (Euc(d))) (t : Fin m 
       (m : ℝ)⁻¹ * ∑ k : Fin m,
         ∫ x₀ : Euc(d), ∫ ε : Euc(d),
           ‖eps_θ (forwardExplicitSample (t k) x₀ ε) (t k) - ε‖ ^ 2
-            ∂(stdGaussian (Euc(d))) ∂μ₀ := rfl
+            ∂(stdGaussian (Euc(d))) ∂μ₀ := by
+  unfold discreteNoiseLoss; rfl
 
 /-- Nonnegativity of `discreteNoiseLoss`. -/
 theorem discreteNoiseLoss_nonneg {d m : ℕ} (μ₀ : Measure (Euc(d))) (t : Fin m → ℝ)
@@ -692,7 +699,10 @@ theorem threeStepScoreReconstruction_eq {d : ℕ} (eps_θ : Euc(d) → ℝ → E
       x0_tilde = ouExpectedOrigin μ₀ t x ∧
       s_tilde = eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ t z)) x := by
   intro eps_tilde x0_tilde s_tilde
-  refine ⟨reconstructedScore_eq eps_θ x ht, fun μ₀ _ h_eq ↦ ?_⟩
+  refine ⟨?_, fun μ₀ _ h_eq ↦ ?_⟩
+  · have hrec := reconstructedScore_eq eps_θ x ht
+    rw [reconstructedScore, scoreAnsatz_apply] at hrec
+    simpa only [s_tilde, x0_tilde, eps_tilde, scoreAnsatz_apply] using hrec
   subst h_eq
   have hx0 : x0_tilde = ouExpectedOrigin μ₀ t x := originFromNoiseAnsatz_ouExpectedNoise μ₀ ht x
   refine ⟨hx0, ?_⟩

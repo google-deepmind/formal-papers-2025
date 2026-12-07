@@ -1,6 +1,8 @@
 # Formalization of arXiv:2503.12775 — *A study of the Antlion Random Walk*
 
-- **Paper**: Akihiro Narimatsu and Tomoki Yamagami, *A study of the Antlion Random Walk* ([arXiv:2503.12775v2](https://arxiv.org/abs/2503.12775v2))
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+- **Paper**: Akihiro Narimatsu and Tomoki Yamagami, *A study of the Antlion Random Walk* ([arXiv:2503.12775v3](https://arxiv.org/abs/2503.12775v3))
 - **Source**: `00_paper_antlion.tex`
 - **Root umbrella**: `Papers/arxiv-2503.12775.lean` (`Papers.arxiv_2503_12775`)
 - **Reused foundations**:
@@ -98,7 +100,7 @@ counterexample satisfying all remaining original hypotheses, and (4) sharp amend
 - **Title**: *A study of the Antlion Random Walk*
 - **Author(s)**: Akihiro Narimatsu, Tomoki Yamagami
 - **Copyright**: Copyright © 2025 Akihiro Narimatsu, Tomoki Yamagami (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.12775v2 (`arXiv:2503.12775v2`); DOI: https://doi.org/10.1088/1742-5468/ae0560; Journal of Statistical Mechanics: Theory and Experiment, Vol. 2025, Art. No. 093407, 2025
+- **Source**: https://arxiv.org/abs/2503.12775v3 (`arXiv:2503.12775v3`); DOI: https://doi.org/10.1088/1742-5468/ae0560; Journal of Statistical Mechanics: Theory and Experiment, Vol. 2025, Art. No. 093407, 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2503.12775v2` (CC BY 4.0). No endorsement by or affiliation with the original authors or copyright holders is implied.

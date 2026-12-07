@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. V. Anikin,
-   "Complexity of Radon transforms", arXiv:2506.18911 (v2),
+   "Complexity of Radon transforms", arXiv:2506.18911 (v3),
    https://arxiv.org/abs/2506.18911 (DOI: 10.54546/NaturalSciRev.100501).
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -19,10 +19,10 @@ import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
 
 /-!
-# Hybrid Wigner-Like Transforms and Transverse Reconstruction (`arXiv:2506.18911v2`)
+# Hybrid Wigner-Like Transforms and Transverse Reconstruction (`arXiv:2506.18911v3`)
 
 This module formalizes Sections 4--5 of I. V. Anikin, *Complexity of Radon transforms*
-(`arXiv:2506.18911v2`, *Natural Sci.Rev.* 2 (2025) 5, 100501), developing the 3D-to-2D slicing
+(`arXiv:2506.18911v3`, *Natural Sci.Rev.* 2 (2025) 5, 100501), developing the 3D-to-2D slicing
 calculus, Schwartz-space lifts of the continuous and discrete hybrid transforms $F$ and
 $\widetilde{F}$, commutativity with `radonTransform2D`, non-reality witnesses
 ($\mathrm{Im} \neq 0$), and exact transverse reconstruction via 1D Fourier inversion, `ZMod` DFT,

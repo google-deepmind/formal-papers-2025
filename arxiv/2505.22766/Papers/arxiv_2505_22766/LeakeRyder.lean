@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula M. S. Fialho, Aldo Procacci, "On the
-   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v1),
+   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v2),
    https://arxiv.org/abs/2505.22766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Leake–Ryder Bounds for Simplicial and Claw-Free Graphs
 
 This module formalizes the Leake–Ryder zero-free bounds for the univariate independence polynomial
-of simplicial and claw-free graphs as stated in Fialho–Procacci (`arXiv:2505.22766v1`):
+of simplicial and claw-free graphs as stated in Fialho–Procacci (`arXiv:2505.22766v2`):
 
 * **Simplicial cliques and simplicial graphs**: `IsSimplicialClique`, `IsSimplicialGraph`, and a
   proof that every finite line graph is simplicial (`isSimplicialGraph_lineGraph`).

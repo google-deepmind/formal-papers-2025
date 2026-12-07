@@ -1,5 +1,7 @@
 # Efficient DFT of Zadoff-Chu Sequences using lmFH Pattern (`arXiv:2507.23200v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Fanping Du, *Efficient DFT of Zadoff-Chu Sequences using lmFH Pattern* (`arXiv:2507.23200v1`, 2025). Every theorem, proposition, equation, algorithm invariant, flowchart formula, and Appendix derivation in the compiled manuscript is formalized on canonical `Mathlib` and `PaperLib` carriers inside `namespace Papers.arxiv_2507_23200` and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero open-conjecture hypotheses.
 
 ## Formalization Notes

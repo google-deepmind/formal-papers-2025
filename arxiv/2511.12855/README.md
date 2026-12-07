@@ -1,5 +1,7 @@
 # Formalization of *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$* (`arXiv:2511.12855v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Adapted from Marc Stromberg, *Compact Schemes for $A^+B$, $A^+AB$ and $AA^+B$* (`arXiv:2511.12855v2`, `https://arxiv.org/abs/2511.12855`, Copyright © 2025 Marc Stromberg, CC BY 4.0).

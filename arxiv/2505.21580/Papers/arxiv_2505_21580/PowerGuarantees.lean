@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the two-sided rejection probability lower bound under an 
 alternative `IRG(p₁)`, the level-`α` asymptotic power lower bounds under open and closed null
 acceptance calibration, and a concrete non-degenerate Gaussian-kernel intended-domain witness from
 Anum Fatima and Gesine Reinert, *A Pure Hypothesis Test for Inhomogeneous Random Graph Models Based
-on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
+on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 5 Remark 5.3(2) (`\label{rem:sssparse}`, line 439) and Section A Remark A.2
   (`\label{rem:power}`, `\eqref{power1}`, lines 941–968):
   `irgPower_twoSided_ge`, `irgPower_level_alpha_ge`, `irgPower_level_alpha_closed_ge`.

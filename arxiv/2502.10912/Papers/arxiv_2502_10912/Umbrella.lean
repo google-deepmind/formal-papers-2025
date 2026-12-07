@@ -35,7 +35,7 @@ public import Papers.arxiv_2502_10912.Examples
 # Orbits on a Product of Two Flags and a Line and the Bruhat Order, I
 
 Formalization of Mark Colarusso and Sam Evens, *Orbits on a product of two flags and a line and
-the Bruhat order, I* (`arXiv:2502.10912v1`, *Journal of Pure and Applied Algebra*, 2025,
+the Bruhat order, I* (`arXiv:2502.10912v2`, *Journal of Pure and Applied Algebra*, 2025,
 DOI: `https://doi.org/10.1016/j.jpaa.2025.108100`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 

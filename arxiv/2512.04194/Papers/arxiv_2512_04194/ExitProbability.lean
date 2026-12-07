@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matisse Teuwen, Mathijs Schuurmans,
    Panagiotis Patrinos, "Probabilistic Safety under Arbitrary Disturbance Distributions using
-   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194,
+   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194v1,
    https://arxiv.org/abs/2512.04194. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Probability.Quantile.Map
 
 This module formalizes the finite-horizon probabilistic safety guarantees and quantile-based
 verification results for piecewise-affine control barrier functions (pCBFs) from Sections 2 and
-3.1 of Teuwen, Schuurmans, and Patrinos (`arXiv:2512.04194`).
+3.1 of Teuwen, Schuurmans, and Patrinos (`arXiv:2512.04194v1`).
 
 ## Main results
 
@@ -57,14 +57,14 @@ verification results for piecewise-affine control barrier functions (pCBFs) from
 
 ## Formalization notes
 
-* In Equation (6c) (`eq:d-b`) of `arXiv:2512.04194`, the shifted facet offset is written as
+* In Equation (6c) (`eq:d-b`) of `arXiv:2512.04194v1`, the shifted facet offset is written as
   `\tilde{b}_{ij}(x) := b_{ij} - \alpha h(x)` instead of `b_{ij} + \alpha h(x)`. Since
   `h_i(y) - \alpha h(x) = \max_j (⟪c_{ij}, y⟫ - b_{ij}) - \alpha h(x) = \max_j (⟪c_{ij}, y⟫ -
-  (b_{ij} + \alpha h(x)))`, the minus sign makes Lemma 1 (`lem:bound-single`) and Proposition 2
+  (b_{ij} + \alpha h(x)))`, the minus sign makes Lemma 3.1 (`lem:bound-single`) and Proposition 3.1
   (`prop:combined-bound`) false whenever `h(x) > 0` and `\alpha > 0` (witnessed by
   `erratum_bTilde_sign_counterexample`). `PiecewiseAffineBarrier.bTilde` uses the repaired offset
   `B.b i j + α * B.barrier x`.
-* In Lemma 2 (`lem:union-bound`), equality in the union bound requires pairwise disjointness of
+* In Lemma 3.2 (`lem:union-bound`), equality in the union bound requires pairwise disjointness of
   the `α * B.barrier x`-sublevel polyhedra `B.sublevelPolyhedron (α * B.barrier x) i` rather than
   merely pairwise disjointness of the `0`-sublevel open polyhedra `B.openPolyhedron i` (for example,
   in `ℝ²` with `P₀ = {y | y₀ < 0 ∧ y₁ < 0}` and `P₁ = {y | y₀ > 0 ∧ y₁ > 0}`, `P₀ ∩ P₁ = ∅`,
@@ -743,11 +743,12 @@ theorem step_prob_ge_of_quantile [NeZero d] [∀ i, NeZero (p i)]
   rw [hcompl, probReal_compl_eq_one_sub hset_meas] at hlt
   linarith
 
-/-- **Combined pCBF verification and finite-horizon safety theorem.**
-If `0 < N`, `δ ≤ 1 - (1 - ε) ^ (1 / N)`, and for every step `k < N` and safe state `x ∈ B.safeSet`
+/-- **Combined pCBF verification and finite-horizon safety theorem (Corollary 3.1,
+`cor:specs`).**
+If `δ ≤ 1 - (1 - ε) ^ (1 / N)`, and for every step `k < N` and safe state `x ∈ B.safeSet`
 the feedback input `π k x ∈ U` satisfies the quantile-tightened facet condition for some
-per-polyhedron tolerances `δi` summing to at most `δ`, then `B.barrier` is a `δ`-pCBF and the
-`N`-step exit probability from every safe state is at most `ε`. -/
+per-polyhedron tolerances `δi` (possibly depending on `k` and `x`) summing to at most `δ`, then
+`B.barrier` is a `δ`-pCBF and the `N`-step exit probability from every safe state is at most `ε`. -/
 theorem isProbCBF_and_exitProb_le [NeZero d] [∀ i, NeZero (p i)]
     {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {P : Measure Ω} [IsProbabilityMeasure P] (ℱ : Filtration ℕ mΩ)
@@ -762,26 +763,32 @@ theorem isProbCBF_and_exitProb_le [NeZero d] [∀ i, NeZero (p i)]
     (hf : Measurable (Function.uncurry f))
     (hg : Measurable (Function.uncurry g))
     (U : Set (EuclideanSpace ℝ (Fin m)))
-    (N : ℕ) (hN : 0 < N) {ε δ α : ℝ}
+    (N : ℕ) {ε δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (hδ_le : δ ≤ 1 - (1 - ε) ^ ((N : ℝ)⁻¹))
-    (δi : Fin d → ℝ)
-    (hδi : ∀ i, δi i ∈ Set.Ioo (0 : ℝ) 1) (hδ_sum : ∑ i : Fin d, δi i ≤ δ)
     (π : ℕ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (hπ_meas : ∀ k, Measurable (π k))
     (hπ_U : ∀ k < N, ∀ x ∈ B.safeSet, π k x ∈ U)
-    (hπ_quant : ∀ k < N, ∀ x ∈ B.safeSet, ∀ i : Fin d, ∃ j : Fin (p i),
-      -(Pξ.map (fun ξ ↦ ⟪B.c i j, g x ξ⟫_ℝ)).quantile (δi i) ≤
-        ⟪B.c i j, f x (π k x)⟫_ℝ - B.bTilde α i j x) :
+    (hπ_quant : ∀ k < N, ∀ x ∈ B.safeSet,
+      ∃ δi : Fin d → ℝ, (∀ i, δi i ∈ Set.Ioo (0 : ℝ) 1) ∧ ∑ i : Fin d, δi i ≤ δ ∧
+        ∀ i : Fin d, ∃ j : Fin (p i),
+          -(Pξ.map (fun ξ ↦ ⟪B.c i j, g x ξ⟫_ℝ)).quantile (δi i) ≤
+            ⟪B.c i j, f x (π k x)⟫_ℝ - B.bTilde α i j x) :
     IsProbCBF Pξ f g U B.barrier δ ∧
       ∀ x ∈ B.safeSet, exitProb P f g ξ B.safeSet N x π ≤ ε := by
+  have hN : 0 < N := by
+    by_contra hN0
+    have hN_eq : N = 0 := Nat.eq_zero_of_not_pos hN0
+    subst hN_eq
+    simp only [Nat.cast_zero, inv_zero, Real.rpow_zero, sub_self] at hδ_le
+    linarith [hδ.1]
   have hbar_meas : Measurable B.barrier := measurable_barrier B
   have hstep : ∀ k < N, ∀ y, 0 ≤ B.barrier y →
       1 - δ ≤ Pξ.real {w | α * B.barrier y ≤ B.barrier (f y (π k y) + g y w)} := by
     intro k hk y hy
     have hgy : Measurable (g y) := hg.comp (measurable_const.prodMk measurable_id)
-    exact step_prob_ge_of_quantile Pξ B f g α y (π k y) hgy δi hδi hδ_sum
-      (hπ_quant k hk y ((B.mem_safeSet_iff y).mpr hy))
+    obtain ⟨δi, hδi, hδ_sum, hq⟩ := hπ_quant k hk y ((B.mem_safeSet_iff y).mpr hy)
+    exact step_prob_ge_of_quantile Pξ B f g α y (π k y) hgy δi hδi hδ_sum hq
   refine ⟨?_, ?_⟩
   · rw [IsProbCBF_def]
     refine ⟨α, hα, fun x hx ↦ ?_⟩
@@ -917,14 +924,13 @@ theorem nonvacuity_twoPolyhedron_2D :
         refine Finset.sup'_le _ _ fun ⟨j, hj⟩ _ ↦ ?_
         have hj0 : j = 0 := Nat.lt_one_iff.mp hj
         subst hj0
-        simp [B]
+        simp [B, PiecewiseAffineBarrier.facetVal_def]
       have hp1 : B.polyBarrier 1 x ≤ ⟪c1, x⟫_ℝ + 1 := by
         rw [B.polyBarrier_def]
         refine Finset.sup'_le _ _ fun ⟨j, hj⟩ _ ↦ ?_
         have hj0 : j = 0 := Nat.lt_one_iff.mp hj
         subst hj0
-        have h10 : (1 : Fin 2) ≠ 0 := by decide
-        simp [B, h10]
+        simp [B, PiecewiseAffineBarrier.facetVal_def]
       have hsum : ⟪c0, x⟫_ℝ + ⟪c1, x⟫_ℝ = 0 := by
         simp [c0, c1, e, EuclideanSpace.inner_eq_star_dotProduct, dotProduct, Fin.sum_univ_two]
       linarith
@@ -992,17 +998,17 @@ theorem nonvacuity_twoPolyhedron_2D :
       rw [hq_eq, hf0, inner_zero_right, B.bTilde_def, hbb, zero_sub]
       linarith
   have hmain := isProbCBF_and_exitProb_le ℱ hξ_meas hξ_indep hξ_law B hf hg
-    (Set.univ : Set (EuclideanSpace ℝ (Fin 2))) 2 (by norm_num) hε hδ hα hδ_le
-    δi hδi hδ_sum π hπ_meas hπ_U hπ_quant
+    (Set.univ : Set (EuclideanSpace ℝ (Fin 2))) 2 hε hδ hα hδ_le
+    π hπ_meas hπ_U (fun k hk x hx ↦ ⟨δi, hδi, hδ_sum, hπ_quant k hk x hx⟩)
   have h0_safe : (0 : EuclideanSpace ℝ (Fin 2)) ∈ B.safeSet := by
     rw [B.mem_safeSet_iff, B.barrier_def, Finset.le_inf'_iff]
     intro i _
     rw [B.polyBarrier_def, Finset.le_sup'_iff]
     refine ⟨⟨0, (hp i).pos⟩, Finset.mem_univ _, ?_⟩
-    simp [B]
+    simp [B, PiecewiseAffineBarrier.facetVal_def]
   exact ⟨p, hp, rfl, B, Pξ, hPξ, f, g, π, h0_safe, hmain.1, hmain.2⟩
 
-/-- **Counterexample to the source sign convention `b_{ij} - α h(x)` in `arXiv:2512.04194`.**
+/-- **Counterexample to the source sign convention `b_{ij} - α h(x)` in `arXiv:2512.04194v1`.**
 On a 1D single-polyhedron system (`n = 1, d = 1, p = ![1]`) with `c = 1`, `b = 0`, deterministic
 disturbance `Pξ = dirac 0`, `α = 1`, safe state `x = 1` (`B.barrier x = 1`), and `f x u = 0`,
 `g x ξ = 0`, the literal paper expression `b_paper := B.b 0 0 - α * B.barrier x = -1` satisfies
@@ -1015,6 +1021,8 @@ theorem erratum_bTilde_sign_counterexample :
       (f : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
       (g : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
       (x u : EuclideanSpace ℝ (Fin 1)),
+      Measurable (Function.uncurry f) ∧
+      Measurable (Function.uncurry g) ∧
       x ∈ B.safeSet ∧
       -(Pξ.map (fun w ↦ ⟪B.c 0 0, g x w⟫_ℝ)).quantile (1 / 2) ≤
         ⟪B.c 0 0, f x u⟫_ℝ - (B.b 0 0 - 1 * B.barrier x) ∧
@@ -1039,14 +1047,14 @@ theorem erratum_bTilde_sign_counterexample :
       refine Finset.sup'_le _ _ fun ⟨j, hj⟩ _ ↦ ?_
       have hj0 : j = 0 := Nat.lt_one_iff.mp hj
       subst hj0
-      simp [B, c0, x]
+      simp [B, PiecewiseAffineBarrier.facetVal_def, c0, x]
     · rw [B.barrier_def, Finset.le_inf'_iff]
       intro ⟨i, hi⟩ _
       have hi0 : i = 0 := Nat.lt_one_iff.mp hi
       subst hi0
       rw [B.polyBarrier_def, Finset.le_sup'_iff]
       refine ⟨0, Finset.mem_univ 0, ?_⟩
-      simp [B, c0, x]
+      simp [B, PiecewiseAffineBarrier.facetVal_def, c0, x]
   have h0_bar : B.barrier 0 = 0 := by
     refine le_antisymm ?_ ?_
     · rw [B.barrier_def]
@@ -1055,14 +1063,14 @@ theorem erratum_bTilde_sign_counterexample :
       refine Finset.sup'_le _ _ fun ⟨j, hj⟩ _ ↦ ?_
       have hj0 : j = 0 := Nat.lt_one_iff.mp hj
       subst hj0
-      simp [B]
+      simp [B, PiecewiseAffineBarrier.facetVal_def]
     · rw [B.barrier_def, Finset.le_inf'_iff]
       intro ⟨i, hi⟩ _
       have hi0 : i = 0 := Nat.lt_one_iff.mp hi
       subst hi0
       rw [B.polyBarrier_def, Finset.le_sup'_iff]
       refine ⟨0, Finset.mem_univ 0, ?_⟩
-      simp [B]
+      simp [B, PiecewiseAffineBarrier.facetVal_def]
   have hx_safe : x ∈ B.safeSet := by
     rw [B.mem_safeSet_iff, hx_bar]
     norm_num
@@ -1082,7 +1090,7 @@ theorem erratum_bTilde_sign_counterexample :
           ((Measure.dirac (0 : ℝ)).quantile (1 / 2)) :=
         (Measure.quantile_le_iff _ (by norm_num) (by norm_num)).mp le_rfl
       linarith
-  refine ⟨B, Pξ, hPξ, f, g, x, u, hx_safe, ?_, ?_⟩
+  refine ⟨B, Pξ, hPξ, f, g, x, u, measurable_const, measurable_const, hx_safe, ?_, ?_⟩
   · rw [hmap, hq, hx_bar]
     simp [B, f]
   · have huniv : {w | B.barrier (f x u + g x w) < 1 * B.barrier x} = Set.univ := by
@@ -1092,7 +1100,7 @@ theorem erratum_bTilde_sign_counterexample :
     simp [Pξ]
     norm_num
 
-/-- **Counterexample to equality in Lemma 2 (`lem:union-bound`) for disjoint open polyhedra.**
+/-- **Counterexample to equality in Lemma 3.2 (`lem:union-bound`) for disjoint open polyhedra.**
 In `ℝ²` with `d = 2`, `p = ![2, 2]`, `P₀ = {y | y₀ < 0 ∧ y₁ < 0}`, and
 `P₁ = {y | y₀ > 0 ∧ y₁ > 0}`, the open polyhedra `B.openPolyhedron 0` and `B.openPolyhedron 1` are
 disjoint, yet at safe state `x = (1, -1)` (`B.barrier x = 1`) with `α = 1` and deterministic
@@ -1106,6 +1114,8 @@ theorem erratum_union_bound_disjoint_open_counterexample :
         (f : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
         (g : EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2) → EuclideanSpace ℝ (Fin 2))
         (x u : EuclideanSpace ℝ (Fin 2)),
+        Measurable (Function.uncurry f) ∧
+        Measurable (Function.uncurry g) ∧
         Pairwise (Disjoint on B.openPolyhedron) ∧
         x ∈ B.safeSet ∧
         Pξ.real {w | B.deltaH f g 1 x u w < 0} ≠
@@ -1206,16 +1216,17 @@ theorem erratum_union_bound_disjoint_open_counterexample :
     refine le_antisymm ?_ ?_
     · exact (Finset.inf'_le _ (Finset.mem_univ 0)).trans (hp_zero 0).le
     · refine Finset.le_inf' _ _ fun i _ ↦ (hp_zero i).ge
-  refine ⟨p, hp, rfl, B, Pξ, hPξ, f, g, x, u, hdisj, hx_safe, ?_⟩
+  refine ⟨p, hp, rfl, B, Pξ, hPξ, f, g, x, u, measurable_const, measurable_const,
+    hdisj, hx_safe, ?_⟩
   have hL : {w | B.deltaH f g 1 x u w < 0} = Set.univ := by
     ext w
-    simp [f, g, hbar_zero, hbar_x]
+    simp [PiecewiseAffineBarrier.deltaH_def, f, g, hbar_zero, hbar_x]
   have hR0 : {w | B.deltaHi f g 1 0 x u w < 0} = Set.univ := by
     ext w
-    simp [f, g, hp_zero 0, hbar_x]
+    simp [PiecewiseAffineBarrier.deltaHi_def, f, g, hp_zero 0, hbar_x]
   have hR1 : {w | B.deltaHi f g 1 1 x u w < 0} = Set.univ := by
     ext w
-    simp [f, g, hp_zero 1, hbar_x]
+    simp [PiecewiseAffineBarrier.deltaHi_def, f, g, hp_zero 1, hbar_x]
   rw [Fin.sum_univ_two, hL, hR0, hR1]
   simp [Pξ]
 

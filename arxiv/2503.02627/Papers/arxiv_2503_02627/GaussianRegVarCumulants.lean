@@ -15,12 +15,13 @@ public import Papers.arxiv_2503_02627.GaussianDimThreeHeavyTail
 
 import PaperLib.Probability.Moments.MultivariateCumulant.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Papers.arxiv_2503_02627.PartitionCombinatorics
 
 /-!
 # Higher Cumulant Bounds Under Regularly Varying Characteristic Functions
 
 Formalizes the measurable slowly varying surrogate construction and the critical-exponent
-($\alpha = d$) cumulant bound `\eqref{eq_bound_kappa_m_L}` (`|\kappa_m(T_r^0)| \le C_m L(1/r) +
+($\alpha = d$) cumulant bound Eq. (25) (`|\kappa_m(T_r^0)| \le C_m L(1/r) +
 O(r^{-1})`) from the regularly varying characteristic-function subsection
 of Gabriel Mastrilli, *Asymptotic fluctuations of smooth linear statistics of independently
 perturbed lattices*, `arXiv:2503.02627v1`, using standard Lean axioms.
@@ -35,7 +36,7 @@ perturbed lattices*, `arXiv:2503.02627v1`, using standard Lean axioms.
   `HasCharFunRadialAsymptotic`.
 - `Papers.arxiv_2503_02627.diagCumulant_regVar_eq_dim_bound`:
   critical-exponent bound $|\kappa_m(T_r^0)| \le C_1 L(1/r) + C_2 r^{-1}$ for $m \ge 3$ and
-  $\alpha = d$ (`\eqref{eq_bound_kappa_m_L}`).
+  $\alpha = d$ (Eq. (25)).
 - `Papers.arxiv_2503_02627.tendsto_diagCumulant_regVar_eq_dim_zero`:
   vanishing of rescaled cumulants $\kappa_m(L(1/r)^{-1/2}(T_r^0 - r^d \int f)) \to 0$ ($m \ge 3$)
   when $\alpha = d$ and $L(u) \to \infty$ as $u \to 0^+$.
@@ -398,7 +399,7 @@ private noncomputable def partPowRegVar {d m : ℕ} (f : 𝓢(EuclideanSpace ℝ
   powSchwartz f (Q.parts.equivFin.symm i).1.card
     (Finset.one_le_card.mpr (Q.nonempty_of_mem_parts (Q.parts.equivFin.symm i).2))
 
-/-- Critical-exponent cumulant bound `\eqref{eq_bound_kappa_m_L}`: for $d \ge 1$, $m \ge 3$,
+/-- Critical-exponent cumulant bound Eq. (25): for $d \ge 1$, $m \ge 3$,
 $\alpha = d \in (0, 2]$, and `HasCharFunRadialAsymptotic (perturbationCharFun (ξ 0) P) α L`,
 there exist $C_1, C_2 \ge 0$ such that $|\kappa_m(T_r^0)| \le C_1 L(1/r) + C_2 r^{-1}$ eventually
 as $r \to \infty$. -/

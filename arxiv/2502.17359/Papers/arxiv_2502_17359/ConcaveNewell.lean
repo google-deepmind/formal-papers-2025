@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Hammerl, Ravi Seshadri, Thomas
    Kjær Rasmussen, Otto Anker Nielsen, "Travel Time Reliability in Stochastic Kinematic Flow
-   Models", arXiv:2502.17359, https://arxiv.org/abs/2502.17359v1. Original paper copyright (c)
-   2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   Models", arXiv:2502.17359 (v2), https://arxiv.org/abs/2502.17359v2. Original paper copyright
+   (c) 2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
    endorsement by the original authors is implied. See README.md.
@@ -25,11 +25,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # General Concave Newell-Lax-Hopf Variational Principle (Lemma 2.1)
 
-Formalization of Lemma 2.1 (`\label{lemma:newell}`, `Reliability_KinematicFlow.tex:154-157`),
+Formalization of Lemma 2.1 (`Reliability_KinematicFlow.tex:154-157`),
 the integral conservation law Eq. (1), and the classical PDE conservation law Eqs. (2)-(4) for an
-arbitrary bell-shaped strictly concave fundamental diagram `D : FundamentalDiagramData` (arbitrary
-`kj > 0`, `l > 0`, `qbn > 0`, and `TrafficNetwork.IsConcaveTrafficFlux D.kj D.q`), together with
-a non-unit Greenshields rarefaction witness (`kj = 3`, `u_max = 2`, `l = 2`, `q_max = 3 / 2`).
+arbitrary concave fundamental diagram `D : FundamentalDiagramData` (arbitrary `kj > 0`, `l > 0`,
+`qbn > 0`, and `IsConcaveDiagramFlux D.kj D.q`), together with a non-unit Greenshields rarefaction
+witness (`kj = 3`, `u_max = 2`, `l = 2`, `q_max = 3 / 2`).
 
 All results are proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -78,28 +78,27 @@ theorem concaveNewellVariationalCount_apply (Q : ℝ → ℝ) (kj : ℝ) (N0 : �
       sInf { y : ℝ | ∃ s < t, y = concaveNewellCharCount Q kj N0 x t s } := by rfl
 
 private lemma concave_tangent_bound {Q : ℝ → ℝ} {kj w k₀ k : ℝ}
-    (hk : TrafficNetwork.IsConcaveTrafficFlux kj Q)
+    (hk : ConcaveOn ℝ (Set.Icc (0 : ℝ) kj) Q)
     (hk₀ : k₀ ∈ Set.Icc (0 : ℝ) kj) (hQ : HasDerivAt Q w k₀)
     (hk_mem : k ∈ Set.Icc (0 : ℝ) kj) :
     Q k - w * k ≤ Q k₀ - w * k₀ := by
-  have hconc := hk.strictConcaveOn.concaveOn
   rcases lt_trichotomy k k₀ with hlt | rfl | hgt
-  · have hslope := hconc.deriv_le_slope hk_mem hk₀ hlt hQ.differentiableAt
+  · have hslope := hk.deriv_le_slope hk_mem hk₀ hlt hQ.differentiableAt
     rw [hQ.deriv, slope_def_field] at hslope
     have hmul := mul_le_mul_of_nonneg_right hslope (sub_pos.mpr hlt).le
     rw [div_mul_cancel₀ _ (sub_pos.mpr hlt).ne'] at hmul
     linarith
   · exact le_rfl
-  · have hslope := hconc.slope_le_deriv hk₀ hk_mem hgt hQ.differentiableAt
+  · have hslope := hk.slope_le_deriv hk₀ hk_mem hgt hQ.differentiableAt
     rw [hQ.deriv, slope_def_field] at hslope
     have hmul := mul_le_mul_of_nonneg_right hslope (sub_pos.mpr hgt).le
     rw [div_mul_cancel₀ _ (sub_pos.mpr hgt).ne'] at hmul
     linarith
 
-/-- Legendre-Fenchel attainment for a strictly concave traffic flux: if `k₀ ∈ (0, k_j)` and
-`Q'(k₀) = w`, then `R(w) = Q(k₀) - w k₀`. -/
+/-- Legendre-Fenchel attainment for a concave traffic flux: if `k₀ ∈ (0, k_j)` and `Q'(k₀) = w`,
+then `R(w) = Q(k₀) - w k₀`. -/
 theorem concaveLegendreFlux_eq_of_hasDerivAt {Q : ℝ → ℝ} {kj w k₀ : ℝ}
-    (hk : TrafficNetwork.IsConcaveTrafficFlux kj Q)
+    (hk : ConcaveOn ℝ (Set.Icc (0 : ℝ) kj) Q)
     (hk₀ : k₀ ∈ Set.Ioo (0 : ℝ) kj) (hQ : HasDerivAt Q w k₀) :
     concaveLegendreFlux Q kj w = Q k₀ - w * k₀ := by
   let S : Set ℝ := { y : ℝ | ∃ k ∈ Set.Icc (0 : ℝ) kj, y = Q k - w * k }
@@ -114,7 +113,7 @@ theorem concaveLegendreFlux_eq_of_hasDerivAt {Q : ℝ → ℝ} {kj w k₀ : ℝ}
 locally inverts `Q'` into `(0, k_j)` near `w₀`, then `HasDerivAt (concaveLegendreFlux Q kj)
 (-kInv w₀) w₀`. -/
 theorem concaveLegendreFlux_hasDerivAt {Q : ℝ → ℝ} {kj : ℝ} {kInv : ℝ → ℝ} {w₀ : ℝ}
-    (hk : TrafficNetwork.IsConcaveTrafficFlux kj Q)
+    (hk : ConcaveOn ℝ (Set.Icc (0 : ℝ) kj) Q)
     (hkCont : ContinuousAt kInv w₀)
     (hkProp : ∀ᶠ w in 𝓝 w₀, kInv w ∈ Set.Ioo (0 : ℝ) kj ∧ HasDerivAt Q w (kInv w)) :
     HasDerivAt (concaveLegendreFlux Q kj) (-kInv w₀) w₀ := by
@@ -154,7 +153,7 @@ theorem concaveLegendreFlux_hasDerivAt {Q : ℝ → ℝ} {kj : ℝ} {kInv : ℝ 
 /-! ## Characteristic Derivatives and General Concave Lemma 2.1 -/
 
 private lemma hasDerivAt_mul_concaveLegendreFlux {Q : ℝ → ℝ} {kj : ℝ} {kInv : ℝ → ℝ}
-    {x u : ℝ} (hk : TrafficNetwork.IsConcaveTrafficFlux kj Q) (hu : 0 < u)
+    {x u : ℝ} (hk : ConcaveOn ℝ (Set.Icc (0 : ℝ) kj) Q) (hu : 0 < u)
     (hkCont : ContinuousAt kInv (x / u))
     (hkProp : ∀ᶠ w in 𝓝 (x / u), kInv w ∈ Set.Ioo (0 : ℝ) kj ∧ HasDerivAt Q w (kInv w)) :
     HasDerivAt (fun u' ↦ u' * concaveLegendreFlux Q kj (x / u')) (Q (kInv (x / u))) u := by
@@ -174,7 +173,7 @@ private lemma hasDerivAt_mul_concaveLegendreFlux {Q : ℝ → ℝ} {kj : ℝ} {k
 
 /-- Spatial partial derivative of the concave Newell-Lax-Hopf characteristic count along `s < t`. -/
 theorem concaveNewellCharCount_hasDerivAt_x {Q : ℝ → ℝ} {kj : ℝ} {N0 kInv : ℝ → ℝ}
-    {x t s : ℝ} (hk : TrafficNetwork.IsConcaveTrafficFlux kj Q) (hs : s < t)
+    {x t s : ℝ} (hk : ConcaveOn ℝ (Set.Icc (0 : ℝ) kj) Q) (hs : s < t)
     (hkCont : ContinuousAt kInv (x / (t - s)))
     (hkProp : ∀ᶠ w in 𝓝 (x / (t - s)),
       kInv w ∈ Set.Ioo (0 : ℝ) kj ∧ HasDerivAt Q w (kInv w)) :
@@ -191,7 +190,7 @@ theorem concaveNewellCharCount_hasDerivAt_x {Q : ℝ → ℝ} {kj : ℝ} {N0 kIn
 
 /-- Temporal partial derivative of the concave Newell-Lax-Hopf characteristic count on `s < t`. -/
 theorem concaveNewellCharCount_hasDerivAt_t {Q : ℝ → ℝ} {kj : ℝ} {N0 kInv : ℝ → ℝ}
-    {x t s : ℝ} (hk : TrafficNetwork.IsConcaveTrafficFlux kj Q) (hs : s < t)
+    {x t s : ℝ} (hk : ConcaveOn ℝ (Set.Icc (0 : ℝ) kj) Q) (hs : s < t)
     (hkCont : ContinuousAt kInv (x / (t - s)))
     (hkProp : ∀ᶠ w in 𝓝 (x / (t - s)),
       kInv w ∈ Set.Ioo (0 : ℝ) kj ∧ HasDerivAt Q w (kInv w)) :
@@ -203,8 +202,8 @@ theorem concaveNewellCharCount_hasDerivAt_t {Q : ℝ → ℝ} {kj : ℝ} {N0 kIn
   simpa only [concaveNewellCharCount_apply, Function.comp_apply,
     mul_one] using hcomp.const_add (N0 s)
 
-/-- Variational upper bound for general concave fundamental diagrams (`\label{lemma:newell}`,
-`Reliability_KinematicFlow.tex:154-157`). -/
+/-- Variational upper bound for general concave fundamental diagrams
+(`Reliability_KinematicFlow.tex:154-157`). -/
 theorem lemma_2_1_concave_variational_le {Q : ℝ → ℝ} {kj : ℝ} {N0 : ℝ → ℝ} {x t s : ℝ}
     (hbdd : BddBelow { y : ℝ | ∃ s' < t, y = concaveNewellCharCount Q kj N0 x t s' })
     (hs : s < t) :
@@ -225,7 +224,7 @@ theorem lemma_2_1_concave_characteristic_attains {Q : ℝ → ℝ} {kj : ℝ} {N
     (le_csInf hne fun _ ⟨s, hs, h⟩ ↦ h ▸ hmin s hs)
 
 /-- Spatial and temporal partial derivatives of the general concave Newell-Lax-Hopf variational
-count `N(x, t)` (`\label{lemma:newell}`, `Reliability_KinematicFlow.tex:154-157`) at any
+count `N(x, t)` (`Reliability_KinematicFlow.tex:154-157`) at any
 differentiability point attained by `s₀ < t`. -/
 theorem lemma_2_1_concave_derivs_of_differentiable (D : FundamentalDiagramData)
     {N0 kInv : ℝ → ℝ} {x t s₀ : ℝ} (hs₀ : s₀ < t)
@@ -263,16 +262,18 @@ theorem lemma_2_1_concave_derivs_of_differentiable (D : FundamentalDiagramData)
     rw [hatt, sub_self]
     exact sub_nonneg.mpr (lemma_2_1_concave_variational_le ht'.1 ht'.2)
   have hx0 := hmin_x.hasDerivAt_eq_zero
-    ((concaveNewellCharCount_hasDerivAt_x (N0 := N0) D.hk hs₀ hkCont hkProp).sub hdx.hasDerivAt)
+    ((concaveNewellCharCount_hasDerivAt_x (N0 := N0) D.hk.concaveOn hs₀ hkCont hkProp).sub
+      hdx.hasDerivAt)
   have ht0 := hmin_t.hasDerivAt_eq_zero
-    ((concaveNewellCharCount_hasDerivAt_t (N0 := N0) D.hk hs₀ hkCont hkProp).sub hdt.hasDerivAt)
+    ((concaveNewellCharCount_hasDerivAt_t (N0 := N0) D.hk.concaveOn hs₀ hkCont hkProp).sub
+      hdt.hasDerivAt)
   exact ⟨(show deriv (fun x' ↦ concaveNewellVariationalCount D.q D.kj N0 x' t) x =
       -kInv (x / (t - s₀)) by linarith) ▸ hdx.hasDerivAt,
     (show deriv (fun t' ↦ concaveNewellVariationalCount D.q D.kj N0 x t') t =
       D.q (kInv (x / (t - s₀))) by linarith) ▸ hdt.hasDerivAt⟩
 
 /-- General concave integral conservation law (Eq. (1),
-`Reliability_KinematicFlow.tex:78-81`) for Lemma 2.1 (`\label{lemma:newell}`, lines 154-157). -/
+`Reliability_KinematicFlow.tex:78-81`) for Lemma 2.1 (lines 154-157). -/
 theorem lemma_2_1_concave_integral_conservation (D : FundamentalDiagramData)
     {N0 : ℝ → ℝ} {k : ℝ → ℝ → ℝ} {kInv₁ kInv₂ : ℝ → ℝ} {x₁ x₂ t s₁ s₂ : ℝ}
     (hx : x₁ ≤ x₂)
@@ -481,7 +482,8 @@ theorem lemma_2_1_concave_witness :
     let D : FundamentalDiagramData :=
       { kj := 3
         q := TrafficNetwork.greenshieldsFlux 2 3
-        hk := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux (by norm_num) (by norm_num)
+        hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux
+          (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux (by norm_num) (by norm_num))
         l := 2
         hl := by norm_num
         qbn := 1
@@ -509,9 +511,10 @@ theorem lemma_2_1_concave_witness :
   let q₁ : ℝ := D.q (k 2 (1 / 2))
   let q₂ : ℝ := D.q (k 2 (3 / 2))
   have hkCrit : D.kCrit = 3 / 2 := by
-    simp [FundamentalDiagramData.kCrit_def, D,
-      TrafficNetwork.fluxMaximizer_greenshieldsFlux (by norm_num : (0 : ℝ) < 2)
-        (by norm_num : (0 : ℝ) < 3)]
+    rw [D.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux (by norm_num) (by norm_num))]
+    exact TrafficNetwork.fluxMaximizer_greenshieldsFlux (by norm_num : (0 : ℝ) < 2)
+      (by norm_num : (0 : ℝ) < 3)
   have hqMax : D.qMax = 3 / 2 := by
     rw [FundamentalDiagramData.qMax_def, hkCrit]; simp [D, TrafficNetwork.greenshieldsFlux_apply]
     norm_num

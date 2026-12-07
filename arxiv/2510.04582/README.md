@@ -1,10 +1,12 @@
 # Constrained Dikin–Langevin Diffusion for Polyhedra
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, stochastic differential equations, sampling and
 optimization algorithms, and analytical benchmark calculations from:
 
 > James Chok and Domenic Petzinna, *Constrained Dikin–Langevin diffusion for polyhedra*,
-> `arXiv:2510.04582v1` (2026).
+> `arXiv:2510.04582v3` (2026).
 
 All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), without custom axioms or external megatheorems.
@@ -13,14 +15,14 @@ All declarations are proved under standard Lean axioms (`propext`, `Classical.ch
 
 The notes below record two minor analytical statement discrepancies identified while formalizing
 Section 4 of James Chok and Domenic Petzinna, *Constrained Dikin–Langevin diffusion for polyhedra*
-(`arXiv:2510.04582v1`). Both items concern auxiliary closed-form expressions in the numerical
+(`arXiv:2510.04582v3`). Both items concern auxiliary closed-form expressions in the numerical
 benchmark section and do not affect the main theoretical results of Section 3 or Appendix A.
 
 ---
 
 ### 1. Unit-Ball Inverse Barrier Hessian Denominator (Section 4.1, `main.tex` line 480)
 
-#### Source statement (`arXiv:2510.04582v1`)
+#### Source statement (`arXiv:2510.04582v3`)
 
 In Section 4.1 (`main.tex`, lines 477–481), for the unit-ball logarithmic barrier
 $J(x) = -\log(1 - \|x\|^2)$ on the open unit ball $B_1(0) \subset \mathbb{R}^d$, the paper states:
@@ -62,7 +64,7 @@ recovers the paper's second displayed formula for $\nabla \cdot C(x)$ on line 48
 
 ### 2. Stationary Points of the 1D Multimodal Coordinate Function (Section 4.3, `main.tex` lines 558–569)
 
-#### Source statement (`arXiv:2510.04582v1`)
+#### Source statement (`arXiv:2510.04582v3`)
 
 In Section 4.3 (`main.tex`, lines 554–569), for the one-dimensional function
 $g(t) = t^2 - \cos(6\pi t^2)$ on $[-1, 1]$, the paper states that in addition to the unique global
@@ -117,7 +119,7 @@ inward to the solutions of $\sin(6\pi t^2) = -\frac{1}{6\pi}$.
 - **Title**: *Constrained Dikin-Langevin diffusion for polyhedra*
 - **Author(s)**: James Chok, Domenic Petzinna
 - **Copyright**: Copyright © 2026 James Chok, Domenic Petzinna (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.04582 (`arXiv:2510.04582v1`); arXiv stat.CO (2026)
+- **Source**: https://arxiv.org/abs/2510.04582 (`arXiv:2510.04582v3`); arXiv stat.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -125,7 +127,7 @@ inward to the solutions of $\sin(6\pi t^2) = -\frac{1}{6\pi}$.
 ## Mathematical Scope
 
 This formalization covers the mathematical definitions, propositions, theorems, algorithms, and
-analytical benchmark derivations of `arXiv:2510.04582v1`:
+analytical benchmark derivations of `arXiv:2510.04582v3`:
 
 1. **Polyhedral Barrier Geometry & Appendix A Matrix Bounds (`PolyhedronBarrier.lean`)**:
    - Polyhedral domains $U = \{x \in \mathbb{R}^d : a_i \cdot x \le b_i,\; i = 1, \dots, K\}$ and

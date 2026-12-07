@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2507.20708"
     source_category: "arxiv"
     arxiv: "2507.20708"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2026-06-16"
     updated_date: "2026-06-17"
     venue: "European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases, Applied Data Science Track, 2026"

@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Jasper, Dustin G. Mixon, "Nearly tight
-   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938,
+   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938v1,
    https://arxiv.org/abs/2501.14938. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Papers.arxiv_2501_14938.KnownConstructions
 import PaperLib.NumberTheory.Sieve.ShortIntervalPrimes
 
 /-!
-# Main Asymptotic Bound and Known-Construction Synthesis (`arXiv:2501.14938`)
+# Main Asymptotic Bound and Known-Construction Synthesis (`arXiv:2501.14938v1`)
 
 Entanglement breaking rank formulations of the SIC-POVM lower bound, Singer and Bose weighted
 `2`-design bounds, unified known-construction summaries, Sidon subset monotonicity, parameter-tie
@@ -48,11 +48,11 @@ Sidon sets and Baker--Harman--Pintz short-interval primes.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14938`):
-  * `\label{prop.bound of zauner}` (`main.tex:54-59, 64`):
+* `main.tex` (`arXiv:2501.14938v1`):
+  * Proposition 1 (`main.tex:54-59, 64`):
     `sq_le_entanglementBreakingRank_pandeyChannel`,
     `entanglementBreakingRank_pandeyChannel_eq_sq_iff_zaunerConjectureFor`.
-  * `\label{prop.known constructions}` (`main.tex:76-97`):
+  * Proposition 3 (`main.tex:76-97`):
     `minWeightedTwoDesignSize_le_sq_add_one_of_isPrimePow_sub_one`,
     `minWeightedTwoDesignSize_le_sq_add_sub_one_of_isPrimePow`, `prop_knownConstructions`,
     `prop_knownConstructions_ebr`.
@@ -60,7 +60,7 @@ Sidon sets and Baker--Harman--Pintz short-interval primes.
     `minSidonGroupSize_mono`, `minSidonGroupSize_le_hughes_of_le`,
     `minWeightedTwoDesignSize_le_hughes_of_le`, `minWeightedTwoDesignSize_le_singer_tie`,
     `minWeightedTwoDesignSize_le_bose_tie`, `minWeightedTwoDesignSize_le_spence_tie`.
-  * `\label{thm.main}` (`main.tex:102-105, 293-297`):
+  * Theorem 4 (`main.tex:102-105, 293-297`):
     `exists_minSidonGroupSize_le_sq_add_const_mul_rpow_atTop`, `minSidonGroupSize_sub_sq_isBigO`,
     `exists_minWeightedTwoDesignSize_le_sq_add_const_mul_rpow_atTop`,
     `minWeightedTwoDesignSize_sub_sq_isBigO`,

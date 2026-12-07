@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,12 +16,12 @@ import PaperLib.Optimization.SecondOrder.SecondOrderStationarity
 import TauCeti.Analysis.Convex.EffectiveDomain
 
 /-!
-# Accelerated Proximal-Gradient Definitions and Energy Identity (`arXiv:2506.21730v1`, Section 4)
+# Accelerated Proximal-Gradient Definitions and Energy Identity (`arXiv:2506.21730v2`, Section 4)
 
 Core definitions, proximal descent inequalities, subdifferential Polyak–Łojasiewicz framework,
 discrete energy identity, and statement-discrepancy counterexample for Section 4 of Zepeng Wang
 and Juan Peypouquet, *Fast convex optimization via inertial systems with asymptotically vanishing
-viscosity and Hessian-driven damping* (`arXiv:2506.21730v1`, `2025-07-17`), verified under
+viscosity and Hessian-driven damping* (`arXiv:2506.21730v2`, `2025-07-17`), verified under
 standard Lean axioms.
 
 For a real Hilbert space `H`, a convex `L`-smooth function `f : H → ℝ`, and a proper, convex,
@@ -62,7 +62,7 @@ lower semicontinuous extended-real regularizer `g : H → EReal`, this module pr
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`,
+Read against `main.tex` (`arXiv:2506.21730v2`, `2025-07-17`,
 Section 4, lines 612–728):
 
 * Problem (4.1), Algorithm `(APM)`, and identity Eq. (4.2) (lines 614–633):

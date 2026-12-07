@@ -13,8 +13,9 @@ module
 public import Mathlib.Analysis.Matrix.MeasurableSpace
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Real
 public import Mathlib.MeasureTheory.Constructions.Pi
-public import Papers.arxiv_2504_12650.Geometry
 public import TauCeti.Probability.Process.Filtration.AmbientNullAugmentation
+
+import Papers.arxiv_2504_12650.Geometry
 
 /-!
 # Continuous Adapted $\mathrm{SO}(n)$ Modification on Null-Augmented Filtrations

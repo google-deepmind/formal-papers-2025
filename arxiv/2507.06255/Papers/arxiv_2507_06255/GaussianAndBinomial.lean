@@ -25,18 +25,18 @@ This module formalizes Sections 4B1, 4B3, and 4B4 of Pravabati Chingangbam, *On 
 nature of Betti numbers and
 Euler characteristic of smooth random fields* (`arXiv:2507.06255v1`):
 
-1. **Analytic Gaussian Euler characteristic expectation (`\label{eq:chig}`, lines 500–504)**:
+1. **Analytic Gaussian Euler characteristic expectation (Section 4B1, lines 500–504)**:
    `gaussianEulerMean2D r_c ν = A₂ ν exp(-ν² / 2)` with `A₂ = 1 / (4 √2 π^{3/2} r_c²)`,
    together with its odd reflection symmetry `⟨χ(-ν)⟩ = -⟨χ(ν)⟩`, vanishing at `ν = 0`, and
    sign agreement with `ν`.
-2. **Binomial modeling of basis multiplicities (`\label{sec:s4b3}`,
-   `\label{eq:mmj}`–`\label{eq:sb1_bino}`, lines 586–627)**: using Mathlib's
+2. **Binomial modeling of basis multiplicities (Section 4B3,
+   lines 586–627)**: using Mathlib's
    `ProbabilityTheory.binomial` (`Bin(N, p)`), exact first and second moments `P[m_j] = p_j N` and
    `Var[m_j; P] = N p_j (1 - p_j)`, the resulting mean and variance of `b₀` under independent
    binomial multiplicities, the exact moments of `j * m_j`, and the mean and variance of `b₁` when
    `m̃_j` is modeled as `Bin(N, p̃_j)`.
-3. **Semi-analytic Gaussian threshold inversion (`\label{sec:s4b4}`,
-   `\label{eq:p+}`–`\label{eq:s-}`, lines 651–681 and 719)**: exact inversion of `(⟨χ(ν)⟩, σ_χ²)`
+3. **Semi-analytic Gaussian threshold inversion (Section 4B4,
+   lines 651–681 and 719)**: exact inversion of `(⟨χ(ν)⟩, σ_χ²)`
    for `(N(ν), p₀(ν))` in the positive-threshold regime `ν > 0` and `(N(ν), p_{j_max}(ν))` in the
    negative-threshold regime `ν < 0`, as well as the non-existence of a Binomial fit at `ν = 0`
    where `⟨χ(0)⟩ = 0` and `σ_χ² > 0` (line 719).
@@ -65,25 +65,25 @@ Euler characteristic of smooth random fields* (`arXiv:2507.06255v1`):
 Compiled source `main.tex` (`arXiv:2507.06255v1`, Sections 4B1, 4B3,
 and 4B4):
 
-* Gaussian Euler characteristic `\label{eq:chig}` (lines 500–504): `gaussianEulerAmp2D`,
+* Gaussian Euler characteristic (Section 4B1, lines 500–504): `gaussianEulerAmp2D`,
   `gaussianEulerMean2D`, `gaussianEulerMean2D_neg`, `gaussianEulerMean2D_zero`.
-* Binomial model `\label{eq:mmj}`–`\label{eq:sb1_bino}` (lines 586–627):
+* Binomial model (Section 4B3, lines 586–627):
   `variance_of_hasLaw_binomial`, `integral_and_variance_randBetti0_2D_binomial`,
   `integral_and_variance_mul_of_hasLaw_binomial`, `integral_and_variance_sum_binomial`.
-* Gaussian threshold inversion `\label{eq:p+}`–`\label{eq:s-}` and `ν = 0` breakdown (lines
+* Gaussian threshold inversion and `ν = 0` breakdown (Section 4B4, lines
   651–681, 719): `binomial_pos_threshold_inversion`, `binomial_neg_threshold_inversion`,
   `no_binomial_fit_at_zero_mean`.
 * Hypergeometric limit (line 727): `hypergeomProb`, `tendsto_hypergeomProb_binomial`.
 
 ## Formalization Notes
 
-In Section 4B3 (Eq. (38), lines 612–615), the paper states that if `m_j` is Binomial-distributed
+In Section 4B3 (lines 612–615), the paper states that if `m_j` is Binomial-distributed
 then `m̃_j ≡ j m_j` is also Binomial-distributed (and prints `^N C_j` instead of `^N C_k`); for
 `j ≥ 2`, `j m_j` is supported on multiples of `j` and has variance `j² N p_j (1 - p_j)`. See
 `Papers.arxiv_2507_06255.ErrataCounterexamples` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped Topology unitInterval
@@ -93,14 +93,24 @@ namespace Papers.arxiv_2507_06255
 /-! ### Gaussian 2D Euler characteristic expectation formula -/
 
 /-- Amplitude prefactor `A₂ = 1 / (4 √2 π^{3/2} r_c²)` in the Gaussian 2D Euler characteristic
-formula (`\label{eq:chig}`, line 503). -/
+formula (Section 4B1, line 503). -/
 noncomputable def gaussianEulerAmp2D (r_c : ℝ) : ℝ :=
   1 / (4 * Real.sqrt 2 * Real.pi ^ ((3 : ℝ) / 2) * r_c ^ 2)
 
+/-- Definitional unfolding of `gaussianEulerAmp2D`. -/
+theorem gaussianEulerAmp2D_def (r_c : ℝ) :
+    gaussianEulerAmp2D r_c = 1 / (4 * Real.sqrt 2 * Real.pi ^ ((3 : ℝ) / 2) * r_c ^ 2) := by
+  rfl
+
 /-- Analytic ensemble expectation per unit area `⟨χ(ν)⟩ = A₂ ν exp(-ν² / 2)` for a 2D Gaussian
-random field (`\label{eq:chig}`, line 500). -/
+random field (Section 4B1, line 500). -/
 noncomputable def gaussianEulerMean2D (r_c ν : ℝ) : ℝ :=
   gaussianEulerAmp2D r_c * ν * Real.exp (- ν ^ 2 / 2)
+
+/-- Definitional unfolding of `gaussianEulerMean2D`. -/
+theorem gaussianEulerMean2D_def (r_c ν : ℝ) :
+    gaussianEulerMean2D r_c ν = gaussianEulerAmp2D r_c * ν * Real.exp (- ν ^ 2 / 2) := by
+  rfl
 
 /-- Positivity of `A₂` for any nonzero coherence scale `r_c ≠ 0`. -/
 theorem gaussianEulerAmp2D_pos {r_c : ℝ} (hr : r_c ≠ 0) : 0 < gaussianEulerAmp2D r_c := by
@@ -253,7 +263,7 @@ private lemma binomial_sum_sq_eq (n : ℕ) (p : I) :
   · rw [Nat.cast_sub hn, Nat.cast_one]
     ring
 
-/-- **Variance of a Binomial random variable (`\label{eq:smj}`, line 593)**: if `X` has law
+/-- **Variance of a Binomial random variable (Section 4B3, line 593)**: if `X` has law
 `Bin(ℝ, N, p)` under `P`, then `Var[X; P] = N * p * (1 - p)` (and `X` is `L²`). -/
 theorem variance_of_hasLaw_binomial {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     {X : Ω → ℝ} {N : ℕ} {p : I}
@@ -280,7 +290,7 @@ theorem variance_of_hasLaw_binomial {Ω : Type*} [MeasurableSpace Ω] {P : Measu
     ring
   exact ⟨hmem, hvar⟩
 
-/-- **Mean and variance of `b₀` under Binomial multiplicities (`\label{eq:mb0}`, lines
+/-- **Mean and variance of `b₀` under Binomial multiplicities (Section 4B3, lines
 606–609)**: when `m_0, ..., m_{j_max}` are pairwise independent with
 `m_j ~ Bin(N, p_j)`, `P[b₀] = ∑_j p_j N` and `Var[b₀; P] = ∑_j p_j (1 - p_j) N`. -/
 theorem integral_and_variance_randBetti0_2D_binomial {Ω : Type*} [MeasurableSpace Ω]
@@ -288,8 +298,8 @@ theorem integral_and_variance_randBetti0_2D_binomial {Ω : Type*} [MeasurableSpa
     {m : Fin (j_max + 1) → Ω → ℝ}
     (hlaw : ∀ j, HasLaw (m j) Bin(ℝ, N, p j) P)
     (hindep : Pairwise (fun j k ↦ m j ⟂ᵢ[P] m k)) :
-    P[randBetti0_2D m] = ∑ j : Fin (j_max + 1), (p j : ℝ) * (N : ℝ) ∧
-    Var[randBetti0_2D m; P] =
+    P[randBettiZero2D m] = ∑ j : Fin (j_max + 1), (p j : ℝ) * (N : ℝ) ∧
+    Var[randBettiZero2D m; P] =
       ∑ j : Fin (j_max + 1), (p j : ℝ) * (1 - (p j : ℝ)) * (N : ℝ) := by
   have hm : ∀ j, MemLp (m j) 2 P := fun j ↦ (variance_of_hasLaw_binomial (hlaw j)).1
   refine ⟨?_, ?_⟩
@@ -312,7 +322,7 @@ theorem integral_and_variance_mul_of_hasLaw_binomial {Ω : Type*} [MeasurableSpa
   · rw [variance_const_mul, (variance_of_hasLaw_binomial hX).2]
 
 /-- **Mean and variance of `b₁ = ∑_{j=1}^{j_max} m̃_j` under Binomial `m̃_j ~ Bin(N, p̃_j)`
-(`\label{eq:mb1}`, lines 623–626)**. -/
+(Section 4B3, lines 623–626)**. -/
 theorem integral_and_variance_sum_binomial {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {j_max N : ℕ} {p_tilde : Fin j_max → I}
     {m_tilde : Fin j_max → Ω → ℝ}
@@ -332,10 +342,9 @@ theorem integral_and_variance_sum_binomial {Ω : Type*} [MeasurableSpace Ω]
     rw [(variance_of_hasLaw_binomial (hlaw r)).2]
     ring
 
-/-! ### Semi-analytic Gaussian threshold inversion
-(`\label{sec:s4b4}`, `\label{eq:p+}`–`\label{eq:s-}`) -/
+/-! ### Semi-analytic Gaussian threshold inversion (Section 4B4, lines 651–681) -/
 
-/-- **Positive-threshold Binomial inversion (`\label{eq:p+}`, lines 651–659)**:
+/-- **Positive-threshold Binomial inversion (Section 4B4, lines 651–659)**:
 given `μ = ⟨χ(ν)⟩ > 0` and variance `σ_sq` with `0 < σ_sq < μ`, setting
 `N = μ² / (μ - σ_sq)` and `p₀ = 1 - σ_sq / μ` yields `0 < N`, `0 < p₀ < 1`,
 `p₀ = μ / N`, and `σ_sq = μ * (1 - μ / N) = N * p₀ * (1 - p₀)`. -/
@@ -357,7 +366,7 @@ theorem binomial_pos_threshold_inversion {μ σ_sq : ℝ} (hσ_pos : 0 < σ_sq) 
   · field_simp [hμ_pos.ne', hdiff_pos.ne']
     ring
 
-/-- **Negative-threshold Binomial inversion (`\label{eq:p-}`, lines 673–681)**:
+/-- **Negative-threshold Binomial inversion (Section 4B4, lines 673–681)**:
 given `μ = ⟨χ(ν)⟩ < 0` and variance `σ_sq` with `0 < σ_sq < -μ`, setting
 `N = μ² / (-μ - σ_sq)` and `p_max = 1 + σ_sq / μ` yields `0 < N`, `0 < p_max < 1`,
 `p_max = -μ / N`, and `σ_sq = -μ * (1 + μ / N) = N * p_max * (1 - p_max)`. -/
@@ -398,6 +407,12 @@ drawing `k` successes in `N` draws without replacement from a population of size
 `K` successes. -/
 noncomputable def hypergeomProb (M K N k : ℕ) : ℝ :=
   ((K.choose k : ℝ) * ((M - K).choose (N - k) : ℝ)) / (M.choose N : ℝ)
+
+/-- Definitional unfolding of `hypergeomProb`. -/
+theorem hypergeomProb_def (M K N k : ℕ) :
+    hypergeomProb M K N k =
+      ((K.choose k : ℝ) * ((M - K).choose (N - k) : ℝ)) / (M.choose N : ℝ) := by
+  rfl
 
 private lemma choose_mul_factorial_eq_prod (n k : ℕ) :
     (n.choose k : ℝ) * (k.factorial : ℝ) = ∏ i ∈ Finset.range k, ((n : ℝ) - (i : ℝ)) := by

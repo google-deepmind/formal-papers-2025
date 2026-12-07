@@ -1,5 +1,7 @@
 # Beamfocusing Capabilities of a Uniform Linear Array in the Holographic Regime
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xavier Mestre and Adrian Agustin, *"Beamfocusing Capabilities of a Uniform Linear Array in the Holographic Regime"* (`arXiv:2502.07318v1`).
 
 ## Formalization Notes

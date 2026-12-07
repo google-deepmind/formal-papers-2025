@@ -1,5 +1,7 @@
 # Reconstruction of the Non-Linear Wave at a Buoy from Shoreline Data (`arXiv:2510.14177`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory in Bobrovnikov, Jones, Prasanna, Smith, Rybkin, and Pelinovsky, *Reconstruction of the non-linear wave at a buoy from shoreline data and applications to the tsunami inverse problem for piece-wise sloping bathymetry* (`arXiv:2510.14177v2`).
 
 ## Source & Attribution

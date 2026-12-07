@@ -58,7 +58,7 @@ Section 4.1 (`Papers.«arxiv-2508.08157».WassersteinStability`):
 
 ## Source correspondence
 
-* Supports `arXiv:2508.08157v2`, Section 4.1 (Lemma `\ref{4.3}` and Lemma `\ref{stab}`).
+* Supports `arXiv:2508.08157v1`, Section 4.1 (Lemma `\ref{4.3}` and Lemma `\ref{stab}`).
 
 ## Formalization Notes
 

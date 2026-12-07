@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Guyon, Thibault Jeannin, Benjamin
    Jourdain, "On the surjectivity of the conditional expectation given a real random variable",
-   arXiv:2508.02416 (v1), https://arxiv.org/abs/2508.02416v1. Original paper copyright (c) 2025
+   arXiv:2508.02416 (v2), https://arxiv.org/abs/2508.02416v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Papers.arxiv_2508_02416.Preliminary
 
 Formalizes Lemma `\label{soussolution}` (`conter_soussolution`), Lemma `\label{mainlemma}`
 (`conter_mainlemma`), and Theorem `\label{conter}`
-(`exists_measure_hasRepPlus_of_snd_diracSet_eq_zero`) from Section 2.6 of `arXiv:2508.02416v1`,
+(`exists_measure_hasRepPlus_of_snd_diracSet_eq_zero`) from Section 2.6 of `arXiv:2508.02416v2`,
 showing that `conterLaw` satisfies `ν(D) = 0`, `¬ HasDiracCond conterLaw`, `μ ≪ λ`, `ν ≪ λ`,
 and `HasRepPlus conterLaw`.
 
@@ -46,12 +46,12 @@ and `HasRepPlus conterLaw`.
 ## Source correspondence
 
 Corresponds to Theorem `\label{conter}` (Section 2.2) and its proof in Section 2.6 (Lemmas
-`\label{soussolution}` and `\label{mainlemma}`) of `arXiv:2508.02416v1`.
+`\label{soussolution}` and `\label{mainlemma}`) of `arXiv:2508.02416v2`.
 
 ## Formalization Notes
 
 See `Papers/arxiv_2508_02416/CounterexampleDefs.lean` (`eq_pi_conditional_printed_mass_ne_one`) for
-the errata in eq. `\label{eq:pi-conditional}` (`arXiv:2508.02416v1`, Section 2.6).
+the errata in eq. `\label{eq:pi-conditional}` (`arXiv:2508.02416v2`, Section 2.6).
 -/
 
 public section
@@ -186,7 +186,7 @@ private lemma conterMuSumDensity_const_on_Ioo {m k : ℕ} (hm : 3 ≤ m) (hk_lo 
       simp only [hx1, hy1, and_true]
       rw [hnat_le N x hx, hnat_le N y hy]
 
-/-- Lemma `\label{soussolution}` (Section 2.6 of `arXiv:2508.02416v1`): on each interior dyadic
+/-- Lemma `\label{soussolution}` (Section 2.6 of `arXiv:2508.02416v2`): on each interior dyadic
 interval `I_m^k = [k α_m, (k + 1) α_m)` with `α_m = 2 · 4⁻ᵐ`, `m ≥ 3`, `2 ≤ k`, `k + 3 ≤ 4ᵐ/2`,
 for any measurable `A : Set ℝ` (in particular `A ∈ B([0, 1])`, since `I_m^k ⊆ [0, 1]`),
 there exists a Borel set `A_m^k ⊆ A ∩ I_m^k` and a non-negative measurable `g ∈ L¹(ν)` supported in
@@ -502,7 +502,7 @@ private lemma ae_one_sided_density_real {A : Set ℝ} :
     rw [ENNReal.toReal_div, ENNReal.toReal_ofReal (le_of_lt hε)]
   exact ⟨toReal_lim _ hleft_enn, toReal_lim _ hright_enn⟩
 
-/-- Lemma `\label{mainlemma}` (Section 2.6 of `arXiv:2508.02416v1`): for every Borel `A ⊆ [0, 1]`,
+/-- Lemma `\label{mainlemma}` (Section 2.6 of `arXiv:2508.02416v2`): for every Borel `A ⊆ [0, 1]`,
 there exist a Borel subset `Â ⊆ A`, a non-negative measurable `g ∈ L¹(ν)`, and `m ≥ 3` such that
 `λ(Â) ≥ (1 / 80) λ(A)`, `∫ g dπ_{X=x} = 1_Â(x)` `μ`-a.e., and `{g > 0} ⊆ conterInterval m`. -/
 theorem conter_mainlemma {A : Set ℝ} (hA_meas : MeasurableSet A) (hA_sub : A ⊆ Icc (0 : ℝ) 1) :
@@ -1199,7 +1199,7 @@ private theorem conterLaw_indicator_rep {B : Set ℝ} (hB_meas : MeasurableSet B
 theorem hasRepPlus_conterLaw : HasRepPlus conterLaw :=
   hasRepPlus_of_forall_indicator conterLaw fun _ hB ↦ conterLaw_indicator_rep hB
 
-/-- Theorem `\label{conter}` (`arXiv:2508.02416v1`, Section 2.2 & Section 2.6): there exists a
+/-- Theorem `\label{conter}` (`arXiv:2508.02416v2`, Section 2.2 & Section 2.6): there exists a
 probability measure `π` on `ℝ × ℝ` such that `ν(D) = 0` (in particular condition `(D)` fails),
 both marginals `μ` and `ν` are absolutely continuous with respect to Lebesgue measure, and
 condition `(R_+)` holds. -/

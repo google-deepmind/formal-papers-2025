@@ -1,5 +1,7 @@
 # Formalization of *A fractal-like configuration of point-line pairs for the minimal distance problem* (`arXiv:2511.10509v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `main.tex` of `arXiv:2511.10509v1` (2025-11-13). Neither item affects the main theorems of the paper (Theorem 1.1 and Theorem 2.1), both of which hold unconditionally as stated.

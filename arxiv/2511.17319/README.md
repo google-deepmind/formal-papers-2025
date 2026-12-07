@@ -1,5 +1,7 @@
 # ATMPlace: Analytical Thermo-Mechanical-Aware Placement Framework for 2.5D-IC (`arXiv:2511.17319v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record formula and prose-versus-table discrepancies observed in the compiled LaTeX manuscript of Qipan Wang, Tianxiang Zhu, Tianyu Jia, Yibo Lin, Runsheng Wang, and Ru Huang, *ATMPlace: Analytical Thermo-Mechanical-Aware Placement Framework for 2.5D-IC* (`arXiv:2511.17319v1`, dated `2025-11-21`). Each item cites the exact compiled `.tex` location in `arXiv:2511.17319v1`, explains the mathematical discrepancy, points to a compiling Lean 4 witness on genuine well-posed placement objects, and identifies the amended statement proved in `namespace ChipletPlacement`.

@@ -2,24 +2,27 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
    authors is implied. See README.md. -/
+public import PaperLib.NumericalAnalysis.FiniteElement.ConformingMesh.SimplicialSobolev
 public import PaperLib.NumericalAnalysis.FiniteElement.StiffnessMatrix.Poisson
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Krylov.ConjugateGradient
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Preconditioning
 public import Papers.arxiv_2505_19062.Defs
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.RootsExtrema
 /-! # Algebraic Solvers, Spectral Equivalence, PCG Rates, and Nested Iteration
-Formalizes Sections 2.4, 3.5, and 3.6 of Langer, Löscher, Steinbach, and Yang (`arXiv:2505.19062`)
-plus a concrete 1D `P_1` instantiation, under standard Lean axioms.
+Formalizes Sections 2.4, 3.5, and 3.6 of Langer, Löscher, Steinbach, and Yang (`arXiv:2505.19062`),
+general-`d` assembled simplicial mass-lumping and Lemma 7 inverse-inequality reductions (including
+conforming `d`-simplex `P_1` inverse bounds), plus a concrete 1D `P_1` instantiation, under standard
+Lean axioms.
 ## Formalization Notes
-1. In `\eqref{Eqn:AbstractOCP:AlgebraicSystem4Control}`, `B_h` is `N × M` (`Fin N × Fin M`).
+1. In Eq. (2.32), `B_h` is `N × M` (`Fin N × Fin M`).
 2. In Algorithm 1's fallback return, `(c_L, y_L, e_L, y_L)` should be `(c_L, ũ_L, e_L, y_L)`.
-3. In Remark 2 (`\eqref{Eqn:lump Masse}`), upper constant `1` holds against element-lumped
+3. In Remark 2 (Eq. (3.19)), upper constant `1` holds against element-lumped
    `∑_ℓ R_ℓᵀ lump(M_{τ_ℓ}) R_ℓ` (`3/8 > 1/3` for `m = 1` interior node on `(0, 1)`). -/
 public section
 noncomputable section
@@ -159,7 +162,7 @@ def IsSpectrallyEquivalent (C S : Matrix I I ℝ) (c₁ c₂ : ℝ) : Prop :=
   0 < c₁ ∧ ∀ v : I → ℝ, c₁ * dotProduct v (C *ᵥ v) ≤ dotProduct v (S *ᵥ v) ∧
     dotProduct v (S *ᵥ v) ≤ c₂ * dotProduct v (C *ᵥ v)
 /-- Characterization of `IsSpectrallyEquivalent`. -/
-@[simp] theorem isSpectrallyEquivalent_iff {C S : Matrix I I ℝ} {c₁ c₂ : ℝ} :
+theorem isSpectrallyEquivalent_iff {C S : Matrix I I ℝ} {c₁ c₂ : ℝ} :
     IsSpectrallyEquivalent C S c₁ c₂ ↔ 0 < c₁ ∧ ∀ v : I → ℝ,
       c₁ * dotProduct v (C *ᵥ v) ≤ dotProduct v (S *ᵥ v) ∧
         dotProduct v (S *ᵥ v) ≤ c₂ * dotProduct v (C *ᵥ v) := by rfl
@@ -894,5 +897,599 @@ theorem isSpectrallyEquivalent_poissonP1StateSystem (m : ℕ) :
   rwa [show (1 : ℝ) / (((1 : ℕ) : ℝ) + 2) = 1 / 3 by norm_num,
     show 1 + Real.sqrt 12 ^ 2 = 13 by rw [Real.sq_sqrt (by norm_num)]; norm_num] at hlem
 end ConcretePoisson1D
+
+section GeneralSimplicialLemma7
+
+/-- Local-to-global vertex incidence matrix `R_ℓ[a, j] = 1` iff `idx ℓ a = j`. -/
+@[expose] def elemIncidenceMatrix {nElem nLoc M : ℕ} (idx : Fin nElem → Fin nLoc → Fin M)
+    (ℓ : Fin nElem) : Matrix (Fin nLoc) (Fin M) ℝ :=
+  Matrix.of fun a j ↦ if idx ℓ a = j then 1 else 0
+
+/-- Entry formula for `elemIncidenceMatrix`. -/
+@[simp]
+theorem elemIncidenceMatrix_apply {nElem nLoc M : ℕ} (idx : Fin nElem → Fin nLoc → Fin M)
+    (ℓ : Fin nElem) (a : Fin nLoc) (j : Fin M) :
+    elemIncidenceMatrix idx ℓ a j = if idx ℓ a = j then 1 else 0 := rfl
+
+/-- Mass lumping commutes with finite-element assembly for injective local-to-global maps. -/
+theorem assembleMatrix_lumpMatrix {nElem nLoc M : ℕ} (idx : Fin nElem → Fin nLoc → Fin M)
+    (_hidx : ∀ ℓ, Function.Injective (idx ℓ)) (E : Fin nElem → Matrix (Fin nLoc) (Fin nLoc) ℝ) :
+    assembleMatrix (elemIncidenceMatrix idx) (fun ℓ ↦ lumpMatrix (E ℓ)) =
+      lumpMatrix (assembleMatrix (elemIncidenceMatrix idx) E) := by
+  ext j k
+  dsimp only [assembleMatrix]
+  simp only [Matrix.sum_apply, Matrix.mul_apply, Matrix.transpose_apply,
+    elemIncidenceMatrix_apply, lumpMatrix_apply]
+  have hL : ∀ ℓ, (∑ a : Fin nLoc, (∑ x : Fin nLoc,
+        (if idx ℓ x = j then (1 : ℝ) else 0) *
+          (if x = a then ∑ b : Fin nLoc, E ℓ x b else 0)) *
+          (if idx ℓ a = k then 1 else 0)) =
+      if j = k then ∑ a : Fin nLoc, (if idx ℓ a = j then ∑ b : Fin nLoc, E ℓ a b else 0)
+      else 0 := fun ℓ ↦ by
+    have hinner : ∀ a : Fin nLoc,
+        (∑ x : Fin nLoc, (if idx ℓ x = j then (1 : ℝ) else 0) *
+          (if x = a then ∑ b : Fin nLoc, E ℓ x b else 0)) =
+        (if idx ℓ a = j then (1 : ℝ) else 0) * ∑ b : Fin nLoc, E ℓ a b := fun a ↦ by
+      rw [Finset.sum_eq_single a]
+      · simp
+      · intro x _ hne; simp [hne]
+      · simp
+    simp_rw [hinner]
+    by_cases hjk : j = k
+    · subst hjk
+      simp only [↓reduceIte]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      by_cases hx : idx ℓ a = j <;> simp [hx]
+    · simp only [hjk, ↓reduceIte]
+      refine Finset.sum_eq_zero fun a _ ↦ ?_
+      by_cases hx : idx ℓ a = j <;> simp [hx, hjk]
+  have hR : ∀ ℓ, (∑ k' : Fin M, ∑ a : Fin nLoc, (∑ x : Fin nLoc,
+        (if idx ℓ x = j then (1 : ℝ) else 0) * E ℓ x a) *
+          (if idx ℓ a = k' then 1 else 0)) =
+      ∑ a : Fin nLoc, (if idx ℓ a = j then ∑ b : Fin nLoc, E ℓ a b else 0) := fun ℓ ↦ by
+    rw [Finset.sum_comm]
+    have h1 : ∀ a : Fin nLoc, (∑ k' : Fin M, (∑ x : Fin nLoc,
+          (if idx ℓ x = j then (1 : ℝ) else 0) * E ℓ x a) *
+            (if idx ℓ a = k' then 1 else 0)) =
+        ∑ x : Fin nLoc, (if idx ℓ x = j then (1 : ℝ) else 0) * E ℓ x a := fun a ↦ by
+      rw [← Finset.mul_sum]; simp [Finset.sum_ite_eq]
+    simp_rw [h1]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun x _ ↦ ?_
+    by_cases hx : idx ℓ x = j <;> simp [hx]
+  simp_rw [hL]
+  by_cases hjk : j = k
+  · subst hjk
+    simp only [↓reduceIte]
+    conv_rhs => rw [Finset.sum_comm]
+    exact Finset.sum_congr rfl fun ℓ _ ↦ (hR ℓ).symm
+  · simp [hjk]
+
+/-- Unconditional `d`-dimensional global assembled `P_1` mass-lumping spectral equivalence
+`(1 / (d + 2)) lump(M_h) ≤ M_h ≤ lump(M_h)`. -/
+theorem isSpectrallyEquivalent_lumpMatrix_assembled_p1Mass {nElem M : ℕ} (d : ℕ)
+    (idx : Fin nElem → Fin (d + 1) → Fin M) (hidx : ∀ ℓ, Function.Injective (idx ℓ))
+    (vol : Fin nElem → ℝ) (hvol : ∀ ℓ, 0 < vol ℓ) :
+    let M_h := assembleMatrix (elemIncidenceMatrix idx) (fun ℓ ↦ p1MassElem d (vol ℓ))
+    IsSpectrallyEquivalent (lumpMatrix M_h) M_h (1 / ((d : ℝ) + 2)) 1 := by
+  intro M_h
+  have hass := isSpectrallyEquivalent_assembleMatrix (elemIncidenceMatrix idx)
+    (c₁ := 1 / ((d : ℝ) + 2)) (c₂ := 1) (by positivity)
+    fun ℓ ↦ isSpectrallyEquivalent_p1MassElem d (hvol ℓ)
+  rwa [assembleMatrix_lumpMatrix idx hidx (fun ℓ ↦ p1MassElem d (vol ℓ))] at hass
+
+private lemma precondMatrix_sq_eq {I : Type*} [Fintype I] [DecidableEq I]
+    {M_h K_h : Matrix I I ℝ} (hM : M_h.PosDef) :
+    precondMatrix M_h K_h * precondMatrix M_h K_h =
+      precondMatrix M_h (K_h * M_h⁻¹ * K_h) := by
+  let L := CFC.sqrt M_h
+  have ⟨_, hLL, hU, _⟩ := sqrt_props hM
+  have hdet : IsUnit L.det := L.isUnit_iff_isUnit_det.mp hU
+  have hLinv2 : L⁻¹ * L⁻¹ = M_h⁻¹ := (Matrix.inv_eq_right_inv <| by
+    calc M_h * (L⁻¹ * L⁻¹) = (L * L) * (L⁻¹ * L⁻¹) := by rw [hLL]
+      _ = L * (L * L⁻¹) * L⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = L * 1 * L⁻¹ := by rw [Matrix.mul_nonsing_inv L hdet]
+      _ = 1 := by rw [Matrix.mul_one, Matrix.mul_nonsing_inv L hdet]).symm
+  dsimp only [precondMatrix]
+  calc (L⁻¹ * K_h * L⁻¹) * (L⁻¹ * K_h * L⁻¹)
+      = L⁻¹ * K_h * (L⁻¹ * L⁻¹) * K_h * L⁻¹ := by simp only [Matrix.mul_assoc]
+    _ = L⁻¹ * (K_h * M_h⁻¹ * K_h) * L⁻¹ := by rw [hLinv2]; simp only [Matrix.mul_assoc]
+
+/-- Second-order `L²`-type inverse inequality `K_h M_h⁻¹ K_h ≤ λ² M_h` derived from the
+first-order inverse inequality `0 ≤ K_h ≤ λ M_h` for symmetric positive definite `M_h` and
+symmetric positive semidefinite `K_h`. -/
+theorem dotProduct_mulVec_sq_inv_le_of_le {I : Type*} [Fintype I] [DecidableEq I]
+    {M_h K_h : Matrix I I ℝ} (hM : M_h.PosDef) (hK : K_h.IsSymm) {lam : ℝ} (_hlam : 0 ≤ lam)
+    (hK_nn : ∀ v : I → ℝ, 0 ≤ dotProduct v (K_h *ᵥ v))
+    (hK_le : ∀ v : I → ℝ, dotProduct v (K_h *ᵥ v) ≤ lam * dotProduct v (M_h *ᵥ v))
+    (v : I → ℝ) :
+    dotProduct v ((K_h * M_h⁻¹ * K_h) *ᵥ v) ≤ lam ^ 2 * dotProduct v (M_h *ᵥ v) := by
+  let S := precondMatrix M_h K_h
+  have hS_sym : S.IsSymm := isSymm_precondMatrix hM hK
+  have hS : S.IsHermitian := Matrix.isHermitian_iff_isSymm.mpr hS_sym
+  have heig : ∀ i : I, hS.eigenvalues i ∈ Set.Icc 0 lam := fun i ↦ by
+    set u : I → ℝ := ⇑(hS.eigenvectorBasis i)
+    have hu1 : dotProduct u u = 1 := by
+      rw [show dotProduct u u = ∑ j, u j ^ 2 by simp [dotProduct, sq],
+        ← EuclideanSpace.real_norm_sq_eq, hS.eigenvectorBasis.orthonormal.1 i, one_pow]
+    have hquad : dotProduct u (S *ᵥ u) = hS.eigenvalues i := by
+      rw [hS.mulVec_eigenvectorBasis i, dotProduct_smul, smul_eq_mul, hu1, mul_one]
+    have ⟨hp1, hp2⟩ := precond_quad_pullback (S := K_h) hM u
+    rw [← hquad, hp1]
+    exact ⟨hK_nn _, (hK_le _).trans_eq (by rw [hp2, hu1, mul_one])⟩
+  let w : I → ℝ := (CFC.sqrt M_h) *ᵥ v
+  have hw_pull : (CFC.sqrt M_h)⁻¹ *ᵥ w = v := by
+    have ⟨_, _, hU, _⟩ := sqrt_props hM
+    rw [mulVec_mulVec, Matrix.nonsing_inv_mul _ ((CFC.sqrt M_h).isUnit_iff_isUnit_det.mp hU),
+      one_mulVec]
+  have ⟨hp1, hp2⟩ := precond_quad_pullback (S := K_h * M_h⁻¹ * K_h) hM w
+  rw [hw_pull] at hp1 hp2
+  rw [← hp1, hp2, ← precondMatrix_sq_eq hM]
+  set wE : EuclideanSpace ℝ I := WithLp.toLp 2 w
+  let b := hS.eigenvectorBasis
+  have hlin_b : ∀ i : I, S.toEuclideanLin (b i) = hS.eigenvalues i • b i := fun i ↦ by
+    ext j; exact congr_fun (hS.mulVec_eigenvectorBasis i) j
+  have hrepr : ∀ (z : EuclideanSpace ℝ I) (i : I),
+      b.repr (S.toEuclideanLin z) i = hS.eigenvalues i * b.repr z i := fun z i ↦ by
+    rw [b.repr_apply_apply]; conv_lhs => rw [← b.sum_repr z]
+    simp only [map_sum, map_smul, hlin_b, smul_smul, inner_sum, real_inner_smul_right,
+      orthonormal_iff_ite.mp b.orthonormal]; simp [mul_comm]
+  have hS_sq : dotProduct w ((S * S) *ᵥ w) =
+      ∑ i : I, (hS.eigenvalues i) ^ 2 * (b.repr wE i) ^ 2 := by
+    have h1 : dotProduct w ((S * S) *ᵥ w) = dotProduct (S *ᵥ w) (S *ᵥ w) := by
+      rw [← mulVec_mulVec, dotProduct_mulVec, ← Matrix.vecMul_transpose S w, hS_sym.eq]
+    have hinner : dotProduct (S *ᵥ w) (S *ᵥ w) =
+        ⟪S.toEuclideanLin wE, S.toEuclideanLin wE⟫_ℝ := by
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]; rfl
+    rw [h1, hinner, ← b.repr.inner_map_map, EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    simp only [dotProduct, hrepr]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  have hw_norm : dotProduct w w = ∑ i : I, (b.repr wE i) ^ 2 := by
+    have hw_inner : dotProduct w w = ⟪wE, wE⟫_ℝ := by
+      rw [EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    rw [hw_inner, ← b.repr.inner_map_map, EuclideanSpace.inner_eq_star_dotProduct, star_trivial]
+    simp only [dotProduct]
+    exact Finset.sum_congr rfl fun _ _ ↦ by ring
+  rw [hS_sq, hw_norm, Finset.mul_sum]
+  refine Finset.sum_le_sum fun i _ ↦ ?_
+  have hsq : (hS.eigenvalues i) ^ 2 ≤ lam ^ 2 :=
+    pow_le_pow_left₀ (heig i).1 (heig i).2 2
+  exact mul_le_mul_of_nonneg_right hsq (sq_nonneg _)
+
+/-- Inverse monotonicity `uᵀ M_w⁻¹ u ≤ w_min⁻¹ uᵀ M_h⁻¹ u` when `0 < w_min` and
+`w_min M_h ≤ M_w` in the quadratic-form order. -/
+theorem dotProduct_mulVec_inv_le_of_le {I : Type*} [Fintype I] [DecidableEq I]
+    {M_h M_w : Matrix I I ℝ} (hM : M_h.PosDef) (hMw : M_w.PosDef) {w_min : ℝ} (hw : 0 < w_min)
+    (hlo : ∀ v : I → ℝ, w_min * dotProduct v (M_h *ᵥ v) ≤ dotProduct v (M_w *ᵥ v)) (u : I → ℝ) :
+    dotProduct u (M_w⁻¹ *ᵥ u) ≤ w_min⁻¹ * dotProduct u (M_h⁻¹ *ᵥ u) := by
+  set x := M_w⁻¹ *ᵥ u
+  set y := w_min⁻¹ • (M_h⁻¹ *ᵥ u)
+  have hMwx : M_w *ᵥ x = u := by
+    rw [mulVec_mulVec, Matrix.mul_nonsing_inv _ (M_w.isUnit_iff_isUnit_det.mp hMw.isUnit),
+      one_mulVec]
+  have hMhy : M_h *ᵥ y = w_min⁻¹ • u := by
+    rw [mulVec_smul, mulVec_mulVec,
+      Matrix.mul_nonsing_inv _ (M_h.isUnit_iff_isUnit_det.mp hM.isUnit), one_mulVec]
+  have hnn : 0 ≤ dotProduct (y - x) (M_h *ᵥ (y - x)) := by
+    simpa [star_trivial] using hM.posSemidef.dotProduct_mulVec_nonneg (y - x)
+  have hexp : dotProduct (y - x) (M_h *ᵥ (y - x)) =
+      dotProduct y (M_h *ᵥ y) - 2 * dotProduct x (M_h *ᵥ y) + dotProduct x (M_h *ᵥ x) := by
+    rw [mulVec_sub, sub_dotProduct, dotProduct_sub, dotProduct_sub,
+      hM.isHermitian.isSymm.dotProduct_mulVec_comm (x := y) (y := x)]; ring
+  have hMx : w_min * dotProduct x (M_h *ᵥ x) ≤ dotProduct u x := by
+    simpa [hMwx, dotProduct_comm] using hlo x
+  have hMx' : dotProduct x (M_h *ᵥ x) ≤ w_min⁻¹ * dotProduct u x := by
+    rw [inv_mul_eq_div, le_div_iff₀' hw]; exact hMx
+  have hxy : dotProduct x (M_h *ᵥ y) = w_min⁻¹ * dotProduct u x := by
+    rw [hMhy, dotProduct_smul, smul_eq_mul, dotProduct_comm]
+  have hyy : dotProduct y (M_h *ᵥ y) = w_min⁻¹ * (w_min⁻¹ * dotProduct u (M_h⁻¹ *ᵥ u)) := by
+    rw [hMhy, dotProduct_smul, smul_dotProduct, smul_eq_mul, smul_eq_mul,
+      dotProduct_comm (M_h⁻¹ *ᵥ u) u]
+  rw [show dotProduct u (M_w⁻¹ *ᵥ u) = dotProduct u x from rfl]
+  have hdiff : 0 ≤ w_min⁻¹ * (w_min⁻¹ * dotProduct u (M_h⁻¹ *ᵥ u) - dotProduct u x) := by
+    linarith
+  exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hdiff (inv_pos.mpr hw))
+
+/-- **Lemma 7** for constant `L²` regularization (`S_{ρh} = M_h + ρ K_h C_h⁻¹ K_h`, `ρ = h⁴`),
+deriving the spectral equivalence `(1 / (d + 2)) C_h ≤ S_{ρh} ≤ (1 + c²) C_h` directly from the
+first-order stiffness-to-mass inverse inequality `0 ≤ K_h ≤ (c / h²) M_h`. -/
+theorem spectralEquivalence_L2_of_firstOrder_inverse {I : Type*} [Fintype I] [DecidableEq I]
+    {C_h M_h K_h : Matrix I I ℝ} (hC : C_h.PosDef) (hM : M_h.PosDef) (hK : K_h.IsSymm)
+    {h c : ℝ} (hh : 0 < h) (hc : 0 ≤ c) (d : ℕ)
+    (hM_lo : ∀ v : I → ℝ,
+      (1 / ((d : ℝ) + 2)) * dotProduct v (C_h *ᵥ v) ≤ dotProduct v (M_h *ᵥ v))
+    (hM_hi : ∀ v : I → ℝ, dotProduct v (M_h *ᵥ v) ≤ dotProduct v (C_h *ᵥ v))
+    (hK_nn : ∀ v : I → ℝ, 0 ≤ dotProduct v (K_h *ᵥ v))
+    (hK_inv : ∀ v : I → ℝ, dotProduct v (K_h *ᵥ v) ≤ (c / h ^ 2) * dotProduct v (M_h *ᵥ v)) :
+    IsSpectrallyEquivalent C_h (M_h + h ^ 4 • (K_h * C_h⁻¹ * K_h))
+      (1 / ((d : ℝ) + 2)) (1 + c ^ 2) := by
+  refine spectralEquivalence_lumped_L2_operator hC hM hK (by positivity) d c hM_lo hM_hi
+    fun v ↦ ?_
+  rw [smul_mulVec, dotProduct_smul, smul_eq_mul]
+  have hsq := dotProduct_mulVec_sq_inv_le_of_le hM hK (div_nonneg hc (sq_nonneg h))
+    hK_nn hK_inv v
+  exact (mul_le_mul_of_nonneg_left hsq (by positivity)).trans_eq (by
+    field_simp [hh.ne'])
+
+/-- **Lemma 7** for variable `L²` regularization (`S_{ρh} = M_h + K_h M_{1/ρ_h,h}⁻¹ K_h`),
+deriving `(1 / (d + 2)) C_h ≤ S_{ρh} ≤ (1 + c² / w_min) C_h` from `0 ≤ K_h ≤ (c / h²) M_h`
+and `w_min M_h ≤ h⁴ M_{1/ρ_h,h}`. -/
+theorem spectralEquivalence_variableL2_of_firstOrder_inverse {I : Type*} [Fintype I]
+    [DecidableEq I] {C_h M_h M_inv_ρ K_h : Matrix I I ℝ}
+    (hM : M_h.PosDef) (hM_inv : M_inv_ρ.PosDef) (hK : K_h.IsSymm)
+    {h c w_min : ℝ} (hh : 0 < h) (hc : 0 ≤ c) (hw : 0 < w_min) (d : ℕ)
+    (hM_lo : ∀ v : I → ℝ,
+      (1 / ((d : ℝ) + 2)) * dotProduct v (C_h *ᵥ v) ≤ dotProduct v (M_h *ᵥ v))
+    (hM_hi : ∀ v : I → ℝ, dotProduct v (M_h *ᵥ v) ≤ dotProduct v (C_h *ᵥ v))
+    (hMw_lo : ∀ v : I → ℝ,
+      w_min * dotProduct v (M_h *ᵥ v) ≤ h ^ 4 * dotProduct v (M_inv_ρ *ᵥ v))
+    (hK_nn : ∀ v : I → ℝ, 0 ≤ dotProduct v (K_h *ᵥ v))
+    (hK_inv : ∀ v : I → ℝ, dotProduct v (K_h *ᵥ v) ≤ (c / h ^ 2) * dotProduct v (M_h *ᵥ v)) :
+    IsSpectrallyEquivalent C_h (M_h + K_h * M_inv_ρ⁻¹ * K_h)
+      (1 / ((d : ℝ) + 2)) (1 + (c / Real.sqrt w_min) ^ 2) := by
+  refine spectralEquivalence_stateSystem_of_lump d (c / Real.sqrt w_min) hM_lo hM_hi
+    (fun v ↦ ?_) (fun v ↦ ?_)
+  · rw [dotProduct_mulVec_symm_conj hK]
+    simpa [star_trivial] using hM_inv.inv.posSemidef.dotProduct_mulVec_nonneg (K_h *ᵥ v)
+  · rw [dotProduct_mulVec_symm_conj hK]
+    have hinv_m := dotProduct_mulVec_inv_le_of_le hM hM_inv (div_pos hw (pow_pos hh 4))
+      (fun w ↦ by
+        rw [div_mul_eq_mul_div, div_le_iff₀ (pow_pos hh 4)]
+        simpa [mul_comm] using hMw_lo w) (K_h *ᵥ v)
+    have hsq := dotProduct_mulVec_sq_inv_le_of_le hM hK (div_nonneg hc (sq_nonneg h))
+      hK_nn hK_inv v
+    rw [dotProduct_mulVec_symm_conj hK] at hsq
+    calc dotProduct (K_h *ᵥ v) (M_inv_ρ⁻¹ *ᵥ (K_h *ᵥ v))
+        ≤ (w_min / h ^ 4)⁻¹ * dotProduct (K_h *ᵥ v) (M_h⁻¹ *ᵥ (K_h *ᵥ v)) := hinv_m
+      _ ≤ (w_min / h ^ 4)⁻¹ * ((c / h ^ 2) ^ 2 * dotProduct v (M_h *ᵥ v)) :=
+        mul_le_mul_of_nonneg_left hsq (inv_nonneg.mpr (div_nonneg hw.le (by positivity)))
+      _ = (c / Real.sqrt w_min) ^ 2 * dotProduct v (M_h *ᵥ v) := by
+        simp only [div_pow, Real.sq_sqrt hw.le]; field_simp [hh.ne', hw.ne']
+
+/-- **General-`d` conforming simplicial `P_1` inverse inequalities** derived from
+`FiniteElement.exists_simplicial_l2_inverse_ineq` on any `(σ, Q)`-conforming simplicial mesh
+`hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q` (`d ≥ 1`):
+1. Variable `H⁻¹` inverse bound with local weights `diam(T)²`.
+2. Uniform `H⁻¹` inverse bound `h² ∫_Ω ‖∇_h q‖² ≤ (C_inv * Q)² ‖q‖_{L²(Ω)}²`. -/
+theorem exists_conformingMesh_p1_inverse_ineq (d : ℕ) [NeZero d] (σ : ℝ) :
+    ∃ C_inv > 0, ∀ {Ω : Set (EuclideanSpace ℝ (Fin d))}
+      {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)} {Q : ℝ}
+      (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+      (q : FiniteElement.ConformingScalarFE hmesh 1),
+      (∑ T ∈ mesh, (Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2 ≤ C_inv ^ 2 * ‖q‖ ^ 2) ∧
+      (FiniteElement.simplexMeshDiam mesh ^ 2 * ∫ x in Ω, ‖q.grad x‖ ^ 2 ≤
+          (C_inv * Q) ^ 2 * ‖q‖ ^ 2) := by
+  obtain ⟨C_inv, hC_pos, hC_ineq⟩ := FiniteElement.exists_simplicial_l2_inverse_ineq d 1 σ
+  refine ⟨C_inv, hC_pos, fun {Ω mesh Q} hmesh q ↦ ?_⟩
+  have hcell : ∀ T ∈ mesh,
+      (Metric.diam T.closedInterior) ^ 2 * ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2 ≤
+        C_inv ^ 2 * ∫ x in T.closedInterior, (q x) ^ 2 := fun T hT ↦ by
+    let p := FiniteElement.localPolyRep hT (FiniteElement.ConformingFE.toSubmoduleLM q)
+    have hgrad_ae : q.grad =ᵐ[MeasureTheory.volume.restrict T.closedInterior]
+        gradient (p : EuclideanSpace ℝ (Fin d) → ℝ) :=
+      hmesh.piecewiseGrad_ae_eq_on_closedInterior hT _
+    have hq_eq : Set.EqOn (q : EuclideanSpace ℝ (Fin d) → ℝ)
+        (p : EuclideanSpace ℝ (Fin d) → ℝ) T.closedInterior :=
+      FiniteElement.eqOn_localPolyRep hT (FiniteElement.ConformingFE.toSubmoduleLM q)
+    have hint1 : ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2 =
+        ∫ x in T.closedInterior, ‖gradient (p : EuclideanSpace ℝ (Fin d) → ℝ) x‖ ^ 2 :=
+      MeasureTheory.integral_congr_ae (hgrad_ae.mono fun x hx ↦ by simp [hx])
+    have hint2 : ∫ x in T.closedInterior, (q x) ^ 2 =
+        ∫ x in T.closedInterior, ((p : EuclideanSpace ℝ (Fin d) → ℝ) x) ^ 2 :=
+      MeasureTheory.setIntegral_congr_fun
+        (FiniteElement.isClosed_closedInterior T).measurableSet
+        fun x hx ↦ congrArg (· ^ 2) (hq_eq hx)
+    have hdiam_pos : 0 < Metric.diam T.closedInterior :=
+      FiniteElement.diam_closedInterior_pos T
+    have hineq := hC_ineq T (hmesh.isShapeRegularSimplex hT)
+      (p : EuclideanSpace ℝ (Fin d) → ℝ) p.2
+    rw [hint1, hint2]
+    calc (Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ‖gradient (p : EuclideanSpace ℝ (Fin d) → ℝ) x‖ ^ 2
+        ≤ (Metric.diam T.closedInterior) ^ 2 *
+            ((C_inv * (Metric.diam T.closedInterior)⁻¹) ^ 2 *
+              ∫ x in T.closedInterior, ((p : EuclideanSpace ℝ (Fin d) → ℝ) x) ^ 2) :=
+          mul_le_mul_of_nonneg_left hineq (sq_nonneg _)
+      _ = C_inv ^ 2 * ∫ x in T.closedInterior, ((p : EuclideanSpace ℝ (Fin d) → ℝ) x) ^ 2 := by
+          field_simp [hdiam_pos.ne']
+  have hint_q : MeasureTheory.IntegrableOn (fun x ↦ (q x) ^ 2) Ω MeasureTheory.volume :=
+    ((q.continuousOn_closure.pow 2).integrableOn_compact
+      hmesh.isCompact_closure).mono_set _root_.subset_closure
+  have hsum_q : ∑ T ∈ mesh, ∫ x in T.closedInterior, (q x) ^ 2 = ‖q‖ ^ 2 := by
+    rw [← hmesh.setIntegral_eq_sum_closedInterior hint_q, q.norm_sq_eq_setIntegral]
+    refine MeasureTheory.setIntegral_congr_fun hmesh.isOpen.measurableSet fun x _ ↦ ?_
+    simp [Real.norm_eq_abs, sq_abs]
+  have hvar : ∑ T ∈ mesh, (Metric.diam T.closedInterior) ^ 2 *
+      ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2 ≤ C_inv ^ 2 * ‖q‖ ^ 2 := by
+    calc ∑ T ∈ mesh, (Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2
+        ≤ ∑ T ∈ mesh, C_inv ^ 2 * ∫ x in T.closedInterior, (q x) ^ 2 :=
+          Finset.sum_le_sum fun T hT ↦ hcell T hT
+      _ = C_inv ^ 2 * ∑ T ∈ mesh, ∫ x in T.closedInterior, (q x) ^ 2 := by
+          rw [Finset.mul_sum]
+      _ = C_inv ^ 2 * ‖q‖ ^ 2 := by rw [hsum_q]
+  have hgrad_int : MeasureTheory.IntegrableOn (fun x ↦ ‖q.grad x‖ ^ 2)
+      Ω MeasureTheory.volume := by
+    have h : MeasureTheory.IntegrableOn
+        (fun x ↦ ‖FiniteElement.piecewiseGrad
+          (FiniteElement.ConformingFE.toSubmoduleLM q) x‖ ^ 2) Ω MeasureTheory.volume :=
+      ((FiniteElement.memLp_piecewiseGrad hmesh
+        (FiniteElement.ConformingFE.toSubmoduleLM q)).norm).integrable_sq
+    exact h
+  refine ⟨hvar, ?_⟩
+  rw [hmesh.setIntegral_eq_sum_closedInterior hgrad_int, Finset.mul_sum]
+  calc ∑ T ∈ mesh, FiniteElement.simplexMeshDiam mesh ^ 2 *
+          ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2
+      ≤ ∑ T ∈ mesh, (Q * Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2 := by
+        refine Finset.sum_le_sum fun T hT ↦ mul_le_mul_of_nonneg_right ?_
+          (MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _)
+        exact pow_le_pow_left₀ (FiniteElement.simplexMeshDiam_nonneg mesh)
+          (hmesh.simplexMeshDiam_le_mul_diam hT) 2
+    _ = Q ^ 2 * ∑ T ∈ mesh, (Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ‖q.grad x‖ ^ 2 := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun T _ ↦ by ring
+    _ ≤ Q ^ 2 * (C_inv ^ 2 * ‖q‖ ^ 2) := mul_le_mul_of_nonneg_left hvar (sq_nonneg Q)
+    _ = (C_inv * Q) ^ 2 * ‖q‖ ^ 2 := by ring
+
+private lemma p1Gram_grad_inner_integrableOn {d : ℕ} [NeZero d] {σ Q : ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)}
+    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+    {I : Type*} (φ : I → FiniteElement.ConformingScalarFE hmesh 1) (i j : I) :
+    MeasureTheory.IntegrableOn (fun x ↦ ⟪(φ i).grad x, (φ j).grad x⟫_ℝ) Ω MeasureTheory.volume := by
+  have hlp : ∀ k : I, MeasureTheory.IntegrableOn
+      (fun x ↦ ‖(φ k).grad x‖ ^ 2) Ω MeasureTheory.volume := fun k ↦
+    ((FiniteElement.memLp_piecewiseGrad hmesh
+      (FiniteElement.ConformingFE.toSubmoduleLM (φ k))).norm).integrable_sq
+  refine MeasureTheory.Integrable.mono' ((hlp i).add (hlp j)) ?_ ?_
+  · exact ((FiniteElement.memLp_piecewiseGrad hmesh
+      (FiniteElement.ConformingFE.toSubmoduleLM (φ i))).aestronglyMeasurable).inner
+      (FiniteElement.memLp_piecewiseGrad hmesh
+        (FiniteElement.ConformingFE.toSubmoduleLM (φ j))).aestronglyMeasurable
+  · filter_upwards with x
+    have hcs := abs_real_inner_le_norm ((φ i).grad x) ((φ j).grad x)
+    have ham : ‖(φ i).grad x‖ * ‖(φ j).grad x‖ ≤
+        ‖(φ i).grad x‖ ^ 2 + ‖(φ j).grad x‖ ^ 2 := by
+      nlinarith [sq_nonneg (‖(φ i).grad x‖ - ‖(φ j).grad x‖),
+        norm_nonneg ((φ i).grad x), norm_nonneg ((φ j).grad x)]
+    simpa [Real.norm_eq_abs] using hcs.trans ham
+
+private lemma p1Gram_mass_quad_eq {d : ℕ} {σ Q : ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)}
+    (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+    {I : Type*} [Fintype I] (φ : I → FiniteElement.ConformingScalarFE hmesh 1) (v : I → ℝ) :
+    dotProduct v ((Matrix.of fun i j ↦ ⟪φ i, φ j⟫_ℝ) *ᵥ v) = ‖∑ i : I, v i • φ i‖ ^ 2 := by
+  rw [← real_inner_self_eq_norm_sq, sum_inner]
+  simp only [dotProduct, Matrix.mulVec, Matrix.of_apply]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [real_inner_smul_left, inner_sum, Finset.mul_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [real_inner_smul_right]; ring
+
+private lemma p1Gram_grad_norm_sq_eq {d : ℕ} [NeZero d] {σ Q : ℝ}
+    {Ω : Set (EuclideanSpace ℝ (Fin d))}
+    {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)}
+    {hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q}
+    {I : Type*} [Fintype I] (φ : I → FiniteElement.ConformingScalarFE hmesh 1) (v : I → ℝ)
+    (x : EuclideanSpace ℝ (Fin d)) :
+    ‖(∑ i : I, v i • φ i).grad x‖ ^ 2 =
+      ∑ i : I, ∑ j : I, v i * v j * ⟪(φ i).grad x, (φ j).grad x⟫_ℝ := by
+  have hgrad_sum : (∑ i : I, v i • φ i).grad x = ∑ i : I, v i • (φ i).grad x := by
+    have h1 : (∑ i : I, v i • φ i).grad = ∑ i : I, v i • (φ i).grad := by
+      change FiniteElement.ConformingFE.gradLM (∑ i : I, v i • φ i) =
+        ∑ i : I, v i • FiniteElement.ConformingFE.gradLM (φ i)
+      simp only [map_sum, map_smul]
+    simpa using congrFun h1 x
+  rw [hgrad_sum, ← real_inner_self_eq_norm_sq, sum_inner]
+  refine Finset.sum_congr rfl fun i _ ↦ ?_
+  rw [real_inner_smul_left, inner_sum, Finset.mul_sum]
+  refine Finset.sum_congr rfl fun j _ ↦ ?_
+  rw [real_inner_smul_right]; ring
+
+/-- Conforming `P_1` stiffness-to-mass Gram matrix inverse inequality `0 ≤ K_h ≤ (c / h²) M_h`
+with `c = (C_inv * Q)²` and `h = simplexMeshDiam mesh` for any nodal basis
+`φ : I → FiniteElement.ConformingScalarFE hmesh 1` on a `(σ, Q)`-conforming simplicial mesh. -/
+theorem p1Gram_stiffness_le_mass (d : ℕ) [NeZero d] (σ : ℝ) :
+    ∃ C_inv > 0, ∀ {Ω : Set (EuclideanSpace ℝ (Fin d))}
+      {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)} {Q : ℝ}
+      (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+      {I : Type*} [Fintype I] [DecidableEq I]
+      (φ : I → FiniteElement.ConformingScalarFE hmesh 1),
+      let M_h : Matrix I I ℝ := Matrix.of fun i j ↦ ⟪φ i, φ j⟫_ℝ
+      let K_h : Matrix I I ℝ := Matrix.of fun i j ↦ ∫ x in Ω, ⟪(φ i).grad x, (φ j).grad x⟫_ℝ
+      M_h.IsSymm ∧ K_h.IsSymm ∧
+      (∀ v : I → ℝ, 0 ≤ dotProduct v (K_h *ᵥ v)) ∧
+      (∀ v : I → ℝ, dotProduct v (K_h *ᵥ v) ≤
+        ((C_inv * Q) ^ 2 / FiniteElement.simplexMeshDiam mesh ^ 2) *
+          dotProduct v (M_h *ᵥ v)) := by
+  obtain ⟨C_inv, hC_pos, hC⟩ := exists_conformingMesh_p1_inverse_ineq d σ
+  refine ⟨C_inv, hC_pos, fun {Ω mesh Q} hmesh {I} _ _ φ ↦ ?_⟩
+  intro M_h K_h
+  have hM_sym : M_h.IsSymm := by ext i j; simp [M_h, real_inner_comm]
+  have hK_sym : K_h.IsSymm := by
+    ext i j; simp only [K_h, Matrix.transpose_apply, Matrix.of_apply]
+    exact MeasureTheory.setIntegral_congr_fun hmesh.isOpen.measurableSet
+      fun _ _ ↦ real_inner_comm _ _
+  have hquad_K : ∀ v : I → ℝ,
+      dotProduct v (K_h *ᵥ v) = ∫ x in Ω, ‖(∑ i : I, v i • φ i).grad x‖ ^ 2 := fun v ↦ by
+    simp_rw [p1Gram_grad_norm_sq_eq φ v]
+    rw [MeasureTheory.integral_finsetSum _ fun i _ ↦
+      MeasureTheory.integrable_finsetSum _ fun j _ ↦
+        (p1Gram_grad_inner_integrableOn hmesh φ i j).const_mul (v i * v j)]
+    simp only [dotProduct, Matrix.mulVec, K_h, Matrix.of_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [MeasureTheory.integral_finsetSum _ fun j _ ↦
+      (p1Gram_grad_inner_integrableOn hmesh φ i j).const_mul (v i * v j), Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_
+    rw [MeasureTheory.integral_const_mul]; ring
+  refine ⟨hM_sym, hK_sym, fun v ↦ ?_, fun v ↦ ?_⟩
+  · rw [hquad_K]; exact MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _
+  · rw [hquad_K, p1Gram_mass_quad_eq hmesh φ v]
+    rw [div_mul_eq_mul_div, le_div_iff₀' (sq_pos_of_pos hmesh.simplexMeshDiam_pos)]
+    exact (hC hmesh (∑ i : I, v i • φ i)).2
+
+/-- **Lemma 7** for constant `H⁻¹` regularization (`S_{ρh} = M_h + ρ K_h`, `ρ = h²`),
+deriving `(1 / (d + 2)) C_h ≤ S_{ρh} ≤ (1 + c²) C_h` from `0 ≤ K_h ≤ (c² / h²) M_h`. -/
+theorem spectralEquivalence_H1_of_firstOrder_inverse {I : Type*} [Fintype I]
+    {C_h M_h K_h : Matrix I I ℝ} {h c : ℝ} (hh : 0 < h) (d : ℕ)
+    (hM_lo : ∀ v : I → ℝ,
+      (1 / ((d : ℝ) + 2)) * dotProduct v (C_h *ᵥ v) ≤ dotProduct v (M_h *ᵥ v))
+    (hM_hi : ∀ v : I → ℝ, dotProduct v (M_h *ᵥ v) ≤ dotProduct v (C_h *ᵥ v))
+    (hK_nn : ∀ v : I → ℝ, 0 ≤ dotProduct v (K_h *ᵥ v))
+    (hK_inv : ∀ v : I → ℝ,
+      dotProduct v (K_h *ᵥ v) ≤ (c ^ 2 / h ^ 2) * dotProduct v (M_h *ᵥ v)) :
+    IsSpectrallyEquivalent C_h (M_h + h ^ 2 • K_h) (1 / ((d : ℝ) + 2)) (1 + c ^ 2) := by
+  refine spectralEquivalence_stateSystem_of_lump d c hM_lo hM_hi (fun v ↦ ?_) fun v ↦ ?_
+  · rw [smul_mulVec, dotProduct_smul, smul_eq_mul]
+    exact mul_nonneg (sq_nonneg h) (hK_nn v)
+  · rw [smul_mulVec, dotProduct_smul, smul_eq_mul]
+    exact (mul_le_mul_of_nonneg_left (hK_inv v) (sq_nonneg h)).trans_eq (by field_simp [hh.ne'])
+
+/-- Conforming `P_1` variable-stiffness Gram matrix inverse inequality
+`0 ≤ K_{ρ_h,h} ≤ C_inv² M_h` with element weights `ρ_h|_T = diam(T)²` for any nodal basis
+`φ : I → FiniteElement.ConformingScalarFE hmesh 1` on a `(σ, Q)`-conforming simplicial mesh. -/
+theorem p1Gram_variableStiffness_le_mass (d : ℕ) [NeZero d] (σ : ℝ) :
+    ∃ C_inv > 0, ∀ {Ω : Set (EuclideanSpace ℝ (Fin d))}
+      {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)} {Q : ℝ}
+      (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+      {I : Type*} [Fintype I] [DecidableEq I]
+      (φ : I → FiniteElement.ConformingScalarFE hmesh 1),
+      let M_h : Matrix I I ℝ := Matrix.of fun i j ↦ ⟪φ i, φ j⟫_ℝ
+      let K_var : Matrix I I ℝ := Matrix.of fun i j ↦ ∑ T ∈ mesh,
+        (Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ⟪(φ i).grad x, (φ j).grad x⟫_ℝ
+      M_h.IsSymm ∧ K_var.IsSymm ∧ (∀ v : I → ℝ, 0 ≤ dotProduct v (K_var *ᵥ v)) ∧
+      (∀ v : I → ℝ, dotProduct v (K_var *ᵥ v) ≤ C_inv ^ 2 * dotProduct v (M_h *ᵥ v)) := by
+  obtain ⟨C_inv, hC_pos, hC⟩ := exists_conformingMesh_p1_inverse_ineq d σ
+  refine ⟨C_inv, hC_pos, fun {Ω mesh Q} hmesh {I} _ _ φ ↦ ?_⟩; intro M_h K_var
+  have hM_sym : M_h.IsSymm := by ext i j; simp [M_h, real_inner_comm]
+  have hK_sym : K_var.IsSymm := by
+    ext i j; simp only [K_var, Matrix.transpose_apply, Matrix.of_apply]
+    refine Finset.sum_congr rfl fun T _ ↦ congrArg _ (MeasureTheory.setIntegral_congr_fun
+      (FiniteElement.isClosed_closedInterior T).measurableSet fun _ _ ↦ real_inner_comm _ _)
+  have hcell_int : ∀ T ∈ mesh, ∀ i j : I, MeasureTheory.IntegrableOn
+      (fun x ↦ ⟪(φ i).grad x, (φ j).grad x⟫_ℝ) T.closedInterior MeasureTheory.volume :=
+    fun T hT i j ↦ ((MeasureTheory.integrableOn_congr_set_ae hmesh.ae_eq_closure).mp
+      (p1Gram_grad_inner_integrableOn hmesh φ i j)).mono_set
+      (hmesh.closedInterior_subset_closure hT)
+  have hquad_K : ∀ v : I → ℝ, dotProduct v (K_var *ᵥ v) = ∑ T ∈ mesh,
+      (Metric.diam T.closedInterior) ^ 2 *
+        ∫ x in T.closedInterior, ‖(∑ i : I, v i • φ i).grad x‖ ^ 2 := fun v ↦ by
+    have hcell : ∀ T ∈ mesh,
+        (Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ‖(∑ i : I, v i • φ i).grad x‖ ^ 2 =
+        ∑ i : I, ∑ j : I, v i * v j * ((Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ⟪(φ i).grad x, (φ j).grad x⟫_ℝ) := fun T hT ↦ by
+      simp_rw [p1Gram_grad_norm_sq_eq φ v]
+      rw [MeasureTheory.integral_finsetSum _ fun i _ ↦ MeasureTheory.integrable_finsetSum _
+        fun j _ ↦ (hcell_int T hT i j).const_mul (v i * v j), Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      rw [MeasureTheory.integral_finsetSum _ fun j _ ↦
+        (hcell_int T hT i j).const_mul (v i * v j), Finset.mul_sum]
+      exact Finset.sum_congr rfl fun j _ ↦ by rw [MeasureTheory.integral_const_mul]; ring
+    rw [Finset.sum_congr rfl fun T hT ↦ hcell T hT, Finset.sum_comm]
+    simp_rw [Finset.sum_comm (s := mesh)]
+    simp only [dotProduct, Matrix.mulVec, K_var, Matrix.of_apply]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_; rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ ↦ ?_; simp_rw [Finset.sum_mul, Finset.mul_sum]
+    exact Finset.sum_congr rfl fun T _ ↦ by ring
+  refine ⟨hM_sym, hK_sym, fun v ↦ ?_, fun v ↦ ?_⟩
+  · rw [hquad_K]; exact Finset.sum_nonneg fun _ _ ↦
+      mul_nonneg (sq_nonneg _) (MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _)
+  · rw [hquad_K, p1Gram_mass_quad_eq hmesh φ v]; exact (hC hmesh (∑ i : I, v i • φ i)).1
+
+/-- End-to-end **Lemma 7** on conforming simplicial `P_1` meshes for constant `H⁻¹`
+regularization (`S_{ρh} = M_h + h² K_h`). -/
+theorem isSpectrallyEquivalent_p1Gram_H1 (d : ℕ) [NeZero d] (σ : ℝ) :
+    ∃ C_inv > 0, ∀ {Ω : Set (EuclideanSpace ℝ (Fin d))}
+      {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)} {Q : ℝ}
+      (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+      {I : Type*} [Fintype I] [DecidableEq I]
+      (φ : I → FiniteElement.ConformingScalarFE hmesh 1) (C_h : Matrix I I ℝ),
+      let M_h : Matrix I I ℝ := Matrix.of fun i j ↦ ⟪φ i, φ j⟫_ℝ
+      let K_h : Matrix I I ℝ := Matrix.of fun i j ↦ ∫ x in Ω, ⟪(φ i).grad x, (φ j).grad x⟫_ℝ
+      let h := FiniteElement.simplexMeshDiam mesh
+      (∀ v : I → ℝ, (1 / ((d : ℝ) + 2)) * dotProduct v (C_h *ᵥ v) ≤ dotProduct v (M_h *ᵥ v)) →
+      (∀ v : I → ℝ, dotProduct v (M_h *ᵥ v) ≤ dotProduct v (C_h *ᵥ v)) →
+      IsSpectrallyEquivalent C_h (M_h + h ^ 2 • K_h)
+        (1 / ((d : ℝ) + 2)) (1 + (C_inv * Q) ^ 2) := by
+  obtain ⟨C_inv, hC_pos, hG⟩ := p1Gram_stiffness_le_mass d σ
+  refine ⟨C_inv, hC_pos, fun {Ω mesh Q} hmesh {I} _ _ φ C_h ↦ ?_⟩; intro M_h K_h h hlo hhi
+  obtain ⟨_, _, hK_nn, hK_inv⟩ := hG hmesh φ
+  exact spectralEquivalence_H1_of_firstOrder_inverse hmesh.simplexMeshDiam_pos d hlo hhi hK_nn
+    hK_inv
+
+/-- End-to-end **Lemma 7** on conforming simplicial `P_1` meshes for variable `H⁻¹`
+regularization (`S_{ρh} = M_h + K_{ρ_h,h}` with `ρ_h|_T = diam(T)²`). -/
+theorem isSpectrallyEquivalent_p1Gram_variableH1 (d : ℕ) [NeZero d] (σ : ℝ) :
+    ∃ C_inv > 0, ∀ {Ω : Set (EuclideanSpace ℝ (Fin d))}
+      {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)} {Q : ℝ}
+      (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+      {I : Type*} [Fintype I] [DecidableEq I]
+      (φ : I → FiniteElement.ConformingScalarFE hmesh 1) (C_h : Matrix I I ℝ),
+      let M_h : Matrix I I ℝ := Matrix.of fun i j ↦ ⟪φ i, φ j⟫_ℝ
+      let K_var : Matrix I I ℝ := Matrix.of fun i j ↦ ∑ T ∈ mesh,
+        (Metric.diam T.closedInterior) ^ 2 *
+          ∫ x in T.closedInterior, ⟪(φ i).grad x, (φ j).grad x⟫_ℝ
+      (∀ v : I → ℝ, (1 / ((d : ℝ) + 2)) * dotProduct v (C_h *ᵥ v) ≤ dotProduct v (M_h *ᵥ v)) →
+      (∀ v : I → ℝ, dotProduct v (M_h *ᵥ v) ≤ dotProduct v (C_h *ᵥ v)) →
+      IsSpectrallyEquivalent C_h (M_h + K_var) (1 / ((d : ℝ) + 2)) (1 + C_inv ^ 2) := by
+  obtain ⟨C_inv, hC_pos, hG⟩ := p1Gram_variableStiffness_le_mass d σ
+  refine ⟨C_inv, hC_pos, fun {Ω mesh Q} hmesh {I} _ _ φ C_h ↦ ?_⟩; intro M_h K_var hlo hhi
+  obtain ⟨_, _, hK_nn, hK_inv⟩ := hG hmesh φ
+  exact spectralEquivalence_stateSystem_of_lump d C_inv hlo hhi hK_nn hK_inv
+
+/-- End-to-end **Lemma 7** on conforming simplicial `P_1` meshes for constant `L²`
+regularization (`S_{ρh} = M_h + h⁴ K_h C_h⁻¹ K_h`). -/
+theorem isSpectrallyEquivalent_p1Gram_L2 (d : ℕ) [NeZero d] (σ : ℝ) :
+    ∃ C_inv > 0, ∀ {Ω : Set (EuclideanSpace ℝ (Fin d))}
+      {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)} {Q : ℝ}
+      (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+      {I : Type*} [Fintype I] [DecidableEq I]
+      (φ : I → FiniteElement.ConformingScalarFE hmesh 1) (C_h : Matrix I I ℝ),
+      let M_h : Matrix I I ℝ := Matrix.of fun i j ↦ ⟪φ i, φ j⟫_ℝ
+      let K_h : Matrix I I ℝ := Matrix.of fun i j ↦ ∫ x in Ω, ⟪(φ i).grad x, (φ j).grad x⟫_ℝ
+      let h := FiniteElement.simplexMeshDiam mesh
+      C_h.PosDef → M_h.PosDef →
+      (∀ v : I → ℝ, (1 / ((d : ℝ) + 2)) * dotProduct v (C_h *ᵥ v) ≤ dotProduct v (M_h *ᵥ v)) →
+      (∀ v : I → ℝ, dotProduct v (M_h *ᵥ v) ≤ dotProduct v (C_h *ᵥ v)) →
+      IsSpectrallyEquivalent C_h (M_h + h ^ 4 • (K_h * C_h⁻¹ * K_h))
+        (1 / ((d : ℝ) + 2)) (1 + ((C_inv * Q) ^ 2) ^ 2) := by
+  obtain ⟨C_inv, hC_pos, hG⟩ := p1Gram_stiffness_le_mass d σ
+  refine ⟨C_inv, hC_pos, fun {Ω mesh Q} hmesh {I} _ _ φ C_h ↦ ?_⟩; intro M_h K_h h hC hM hlo hhi
+  obtain ⟨_, hK_sym, hK_nn, hK_inv⟩ := hG hmesh φ
+  exact spectralEquivalence_L2_of_firstOrder_inverse hC hM hK_sym
+    hmesh.simplexMeshDiam_pos (sq_nonneg _) d hlo hhi hK_nn hK_inv
+
+/-- End-to-end **Lemma 7** on conforming simplicial `P_1` meshes for variable `L²`
+regularization (`S_{ρh} = M_h + K_h M_{1/ρ_h,h}⁻¹ K_h`). -/
+theorem isSpectrallyEquivalent_p1Gram_variableL2 (d : ℕ) [NeZero d] (σ : ℝ) :
+    ∃ C_inv > 0, ∀ {Ω : Set (EuclideanSpace ℝ (Fin d))}
+      {mesh : Finset (Affine.Simplex ℝ (EuclideanSpace ℝ (Fin d)) d)} {Q : ℝ}
+      (hmesh : FiniteElement.IsConformingMesh Ω mesh σ Q)
+      {I : Type*} [Fintype I] [DecidableEq I]
+      (φ : I → FiniteElement.ConformingScalarFE hmesh 1) (C_h M_inv_ρ : Matrix I I ℝ)
+      {w_min : ℝ},
+      let M_h : Matrix I I ℝ := Matrix.of fun i j ↦ ⟪φ i, φ j⟫_ℝ
+      let K_h : Matrix I I ℝ := Matrix.of fun i j ↦ ∫ x in Ω, ⟪(φ i).grad x, (φ j).grad x⟫_ℝ
+      let h := FiniteElement.simplexMeshDiam mesh
+      0 < w_min → M_h.PosDef → M_inv_ρ.PosDef →
+      (∀ v : I → ℝ, (1 / ((d : ℝ) + 2)) * dotProduct v (C_h *ᵥ v) ≤ dotProduct v (M_h *ᵥ v)) →
+      (∀ v : I → ℝ, dotProduct v (M_h *ᵥ v) ≤ dotProduct v (C_h *ᵥ v)) →
+      (∀ v : I → ℝ, w_min * dotProduct v (M_h *ᵥ v) ≤ h ^ 4 * dotProduct v (M_inv_ρ *ᵥ v)) →
+      IsSpectrallyEquivalent C_h (M_h + K_h * M_inv_ρ⁻¹ * K_h)
+        (1 / ((d : ℝ) + 2)) (1 + ((C_inv * Q) ^ 2 / Real.sqrt w_min) ^ 2) := by
+  obtain ⟨C_inv, hC_pos, hG⟩ := p1Gram_stiffness_le_mass d σ
+  refine ⟨C_inv, hC_pos, fun {Ω mesh Q} hmesh {I} _ _ φ C_h M_inv_ρ {w_min} ↦ ?_⟩
+  intro M_h K_h h hw hM hMw hlo hhi hMw_lo
+  obtain ⟨_, hK_sym, hK_nn, hK_inv⟩ := hG hmesh φ
+  exact spectralEquivalence_variableL2_of_firstOrder_inverse hM hMw hK_sym
+    hmesh.simplexMeshDiam_pos (sq_nonneg _) hw d hlo hhi hMw_lo hK_nn hK_inv
+
+end GeneralSimplicialLemma7
 end SimplexLumpingAndLemma7
 end Papers.arxiv_2505_19062

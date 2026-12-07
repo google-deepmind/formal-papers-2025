@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Shirin Jalali,
-"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v1),
+"Bayesian Despeckling of Structured Sources", arXiv:2501.11860 (v2),
 https://arxiv.org/abs/2501.11860. Original paper copyright (c) 2025 the author(s),
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 # Structured Memoryless Source and Thresholding Despeckler
 
 This module formalizes Section 3.1 of *Bayesian Despeckling of Structured Sources*
-(`arXiv:2501.11860v1`): the `k = 1` spike-and-slab / atom-mixture source
+(`arXiv:2501.11860v2`): the `k = 1` spike-and-slab / atom-mixture source
 `(1 - q_0) δ_{x_m} + q_0 Uniform(x_m, x_M)`, its quantized cell weights and regularizer
 simplification, the symbol-by-symbol BD-QMAP thresholding estimator, and the exact bridge
 theorems connecting `bdqmapQuantizedObj` and `IsBdqmapMinimizer` to `memorylessSymbolObj`.

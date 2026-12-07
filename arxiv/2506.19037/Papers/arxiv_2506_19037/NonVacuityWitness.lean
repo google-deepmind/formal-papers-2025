@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Luxembourg, Haim Permuter, Eliya
    Nachmani, "Plan for Speed: Dilated Scheduling for Masked Diffusion Language Models",
-   arXiv:2506.19037 (v1), https://arxiv.org/abs/2506.19037v1. Original paper copyright (c) 2026
+   arXiv:2506.19037 (v5), https://arxiv.org/abs/2506.19037v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,10 +20,10 @@ public import Mathlib.Probability.HasLaw
 public import Papers.arxiv_2506_19037.FastMixingMI
 public import Papers.arxiv_2506_19037.JointEntropyGap
 public import Papers.arxiv_2506_19037.MarkovMixingLaw
-public import Papers.arxiv_2506_19037.PlannerObjective
-public import Papers.arxiv_2506_19037.Schedule
 public import TauCeti.Probability.Process.MarkovChain
 
+import Papers.arxiv_2506_19037.PlannerObjective
+import Papers.arxiv_2506_19037.Schedule
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 import TauCeti.Probability.Kernel.Matrix.Basic
@@ -500,15 +500,16 @@ theorem joint_nonVacuity_dus_fastMixing_xor (U₀ : Finset ℤ) (hU₀ : ∀ p �
       exact ⟨⟨s - 1, by omega⟩, x, by simpa [Nat.sub_add_cancel hs_icc.1] using hxs, rfl⟩
   have hlow := parallel_bounds_lower X S₀ xorVLMCMeasure hXa hS₀ B_all 3 I_part hpart_disj hpart_cov
   have hup := parallel_bounds_upper X S₀ xorVLMCMeasure hXa hS₀ B_all 3 I_part hpart_disj hpart_cov
-  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_le hX hVLMC
+  obtain ⟨C, hC, ρ, hρ, hround⟩ := dus_round_entropyGap_pow_le hX hVLMC
   refine ⟨hVLMC, ⟨hpart_cov, hpart_disj⟩, ⟨hlow, hup⟩, C, hC, ρ, hρ, fun t ht1 ht3 ↦ ?_⟩
   let U_t := U₀ ∪ (dusUnmasked 8 2 (t - 1)).image (Nat.cast : ℕ → ℤ)
   let hUt : AEMeasurable (coordBlock X U_t) xorVLMCMeasure := aemeasurable_coordBlock hXa U_t
   let B_t := (dusBatch 8 2 t).image (Nat.cast : ℕ → ℤ)
   have hgap_t : entropyGap X xorVLMCMeasure B_t (coordBlock X U_t) ≤
       (((dusBatch 8 2 t).card - 1 : ℕ) : ℝ) * C * ρ ^ (2 ^ (3 - t)) := by
-    have hr := hround 3 t U₀ ht1 ht3 hU₀
-    rwa [show (2 ^ 3 : ℕ) = 8 from rfl] at hr
+    have hr := hround 2 3 t U₀ (by decide) ht1 ht3 hU₀
+    norm_num at hr
+    exact hr
   have hsurr_t : parallelMarginalsLoss X xorVLMCMeasure hXa hUt B_t -
       idealJointLoss X xorVLMCMeasure B_t (coordBlock X U_t) ≤
       (((dusBatch 8 2 t).card - 1 : ℕ) : ℝ) * C * ρ ^ (2 ^ (3 - t)) := by

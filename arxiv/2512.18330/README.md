@@ -1,5 +1,7 @@
 # Learning Generalized Nash Equilibria in Non-Monotone Games with Quadratic Costs (`arXiv:2512.18330v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tatiana Tatarenko and Lucas Wey Hacker, *"Learning Generalized Nash Equilibria in Non-Monotone Games with Quadratic Costs"* (`arXiv:2512.18330v1`), carried out completely inside `namespace Papers.arxiv_2512_18330` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

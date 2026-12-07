@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Beomhan Baek, Minhak Song, Chulhee Yun,
    "Implicit Bias of Per-sample Adam on Separable Data: Departure from the Full-batch Regime",
-   arXiv:2510.26303 (v1), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
+   arXiv:2510.26303 (v3), https://arxiv.org/abs/2510.26303. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import TauCeti.AlgebraicTopology.Singular.BrouwerFixedPoint
 Primal-dual existence and uniqueness, Karush–Kuhn–Tucker optimality, continuity of the primal and
 dual solution maps, Brouwer fixed-point existence, fixed-point iteration, and analytical examples
 for the parametric Mahalanobis quadratic program $P_{\mathrm{Adam}}(\mathbf{c})$ of
-`arXiv:2510.26303v1`, proved completely under standard Lean axioms.
+`arXiv:2510.26303v3`, proved completely under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ for the parametric Mahalanobis quadratic program $P_{\mathrm{Adam}}(\mathbf{c})$
 
 ## Source correspondence
 
-Anchored to `arXiv:2510.26303v1` (`0_main_iclr2026.tex`, `1_appendix.tex`):
+Anchored to `arXiv:2510.26303v3` (`0_main_iclr2026.tex`, `1_appendix.tex`):
 - Section 4 (`0_main_iclr2026.tex:336-359`) & Appendix F (`1_appendix.tex:748-799`):
   Theorem 2 (`thm:fixed_pt`) uniqueness and parts (a)–(c).
 - Section 4 (`0_main_iclr2026.tex:366-381`): Algorithm 3 (`alg:fixed_point`).

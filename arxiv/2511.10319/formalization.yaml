@@ -13,16 +13,17 @@ sources:
     authors:
       - "Sajal Mukherjee"
       - "Pritam Chandra Pramanik"
-    id: "https://arxiv.org/abs/2511.10319v1"
+    id: "https://arxiv.org/abs/2511.10319v2"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2511.10319v1"
+    url: "https://arxiv.org/abs/2511.10319v2"
     source_category: "arxiv"
-    arxiv: "2511.10319v1"
+    arxiv: "2511.10319"
+    arxiv_version: "v2"
     venue: "arXiv math.CO (2025)"
 
 related_formalizations:

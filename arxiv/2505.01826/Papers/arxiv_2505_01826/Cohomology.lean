@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v1 (2025),
+Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v2 (2025),
 https://arxiv.org/abs/2505.01826. Original paper copyright (c) 2025 Noah Lanier, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -34,7 +34,7 @@ import TauCeti.LinearAlgebra.Projectivization.Action
 # Group Cohomology Machinery for Anomalous Actions on Tensor Categories
 
 Formalizes Sections 2.2, 3, and 4.2 of Noah Lanier, "Anomalous Actions of Groups on Tensor
-Categories" (`arXiv:2505.01826v1`).
+Categories" (`arXiv:2505.01826v2`).
 
 ## Main declarations
 * `NormalizedCochain₃`, `coboundary₃`, `coboundary₃_def`, `coboundary₃_eq_one_of_mem_ker`,
@@ -52,7 +52,7 @@ Categories" (`arXiv:2505.01826v1`).
 
 ## Source correspondence
 * `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`
-  (`arXiv:2505.01826v1`): Sections 2.2, 3 (eqs. (2.1)-(2.2)), and 4.2.
+  (`arXiv:2505.01826v2`): Sections 2.2, 3 (eqs. (2.1)-(2.2)), and 4.2.
 ## Formalization Notes
 None.
 -/

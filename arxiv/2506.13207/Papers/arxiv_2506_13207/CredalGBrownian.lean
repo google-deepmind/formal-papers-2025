@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ziyu Li, Chen Fei, Weiyin Fei, "Research on
    Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty",
-   arXiv:2506.13207v1, https://arxiv.org/abs/2506.13207v1. Original paper copyright (c) 2026 the
+   arXiv:2506.13207v2, https://arxiv.org/abs/2506.13207v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes the Denis–Hu–Peng volatility-uncertainty representati
 $G$-Brownian motion on canonical Wiener space
 `(SingleWienerSpace, singleWienerFiltration, stdWienerInfinitePi, gluedWienerProcess)` together
 with the sublinear Law of Large Numbers empirical-average interval laws motivating exploratory
-stochastic dynamics and exploratory rewards under Knightian uncertainty in `arXiv:2506.13207v1`:
+stochastic dynamics and exploratory rewards under Knightian uncertainty in `arXiv:2506.13207v2`:
 
 1. **Denis–Hu–Peng volatility-uncertainty set, $G$-Brownian path, and quasi-sure calculus**:
    strongly predictable volatility scenarios valued in `[\underline{\sigma}, \overline{\sigma}]`
@@ -55,7 +55,7 @@ stochastic dynamics and exploratory rewards under Knightian uncertainty in `arXi
 
 ## Source correspondence
 
-* `document.tex` (`arXiv:2506.13207v1`), Section II-A
+* `document.tex` (`arXiv:2506.13207v2`), Section II-A
   (Definition 1, Remark 1, $G$-normal moments and quasi-sure capacity): `IsAdmissibleVolatility`,
   `gBrownianPath`, `gUpperExp`, `gLowerExp`, `gUpperCapacity`, `HoldsQuasiSurely`,
   `holdsQuasiSurely_iff_gUpperCapacity_compl_eq_zero`, `isSublinearExpectation_gUpperExp`,
@@ -64,7 +64,7 @@ stochastic dynamics and exploratory rewards under Knightian uncertainty in `arXi
   `half_gUpperExp_mul_sq_gBrownianPath_one`, `half_gLowerExp_mul_sq_gBrownianPath_one`,
   `gLowerExp_lt_gUpperExp_sq_gBrownianPath_one`, `gUpperExp_sq_sub_gBrownianPath`,
   `gLowerExp_sq_sub_gBrownianPath`.
-* `document.tex` (`arXiv:2506.13207v1`), Section II-B
+* `document.tex` (`arXiv:2506.13207v2`), Section II-B
   (`\label{eq:4}`, lines 226–258, discounted reward empirical interval lines
   280–288, and zero-ambiguity reduction line 295):
   `sublinear_empiricalMean_scaled_interval_law`,

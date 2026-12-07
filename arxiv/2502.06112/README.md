@@ -1,17 +1,19 @@
 # Pcodec: Better Compression for Numerical Sequences
 
-Lean 4 formalization of Martin Loncaric, Niels Jeppesen, and Ben Zinberg, *Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v1`), proved under standard Lean axioms.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Martin Loncaric, Niels Jeppesen, and Ben Zinberg, *Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v2`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-Two minor discrepancies in the appendices of Martin Loncaric, Niels Jeppesen, and Ben Zinberg, *Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v1`, `pcodec_arxiv.tex`), were identified during formalization and repaired with compiling counterexamples.
+Three minor discrepancies and clarifications in Martin Loncaric, Niels Jeppesen, and Ben Zinberg, *Pcodec: Better Compression for Numerical Sequences* (`arXiv:2502.06112v2`, `pcodec_arxiv.tex`), were identified during formalization and addressed with compiling counterexamples and repairs.
 
 ### 1. Greedy Monotonic Binning Lemma (Appendix A, `pcodec_arxiv.tex` lines 540–572)
 
-- **Compiled statement & proof**: Lemma `\label{lemma:binning_construction}` states that for any monotonic PMF $X$ and any $k$, there exists a binning with at most $k$ bins such that each bin is either trivial (length $1$) or has weight at most $\frac{3}{2(k - 1)}$. Its proof assigns trivial bins to singletons with $P(x) > \frac{3}{2(k - 1)}$ and claims that all remaining bins produced by greedy accumulation at threshold $\frac{3}{2(k - 1)}$ are nontrivial.
+- **Compiled statement & proof**: Lemma 1 (Appendix A) states that for any monotonic PMF $X$ and any $k$, there exists a binning with at most $k$ bins such that each bin is either trivial (length $1$) or has weight at most $\frac{3}{2(k - 1)}$. Its proof assigns trivial bins to singletons with $P(x) > \frac{3}{2(k - 1)}$ and claims that all remaining bins produced by greedy accumulation at threshold $\frac{3}{2(k - 1)}$ are nontrivial.
 - **Note**: Medium-mass atoms with $\frac{3}{4(k - 1)} < P(x) \le \frac{3}{2(k - 1)}$ can satisfy $P(x) + P(x + 1) > \frac{3}{2(k - 1)}$, causing the greedy loop to emit trivial (singleton) bins whose weights fall below $\frac{1}{k - 1}$. More fundamentally, on $T = 9$ with uniform distribution $P(x) = 1/9$ (which is both nondecreasing and nonincreasing) and $k = 8$, every partition of $\{0, \ldots, 8\}$ into at most $8$ bins must have a nontrivial bin of length at least $2$ and weight at least $2/9 > 3/14 = \frac{3}{2(8 - 1)}$.
 - **Counterexample and formalization**:
-  - Counterexample: `Papers.arxiv_2502_06112.lemma_binning_construction_erratum_counterexample` (and `InformationTheory.exists_fin_nine_uniform_no_small_nontrivial_bin`).
+  - Counterexample: `Papers.arxiv_2502_06112.lemma_binning_construction_erratum_counterexample` (and `PaperLib.InformationTheory.exists_fin_nine_uniform_no_small_nontrivial_bin`).
   - Repairs: Pairing consecutive atoms in $(\frac{3}{4(k - 1)}, \frac{3}{2(k - 1)}]$ into $2$-element bins (`Papers.arxiv_2502_06112.binning_construction_paired`) or raising the greedy threshold to $\frac{2}{k - 1}$ (`Papers.arxiv_2502_06112.binning_construction_weight_le`) restores the bin-count bound $\le k$ and preserves the exact constant $3$ in `monotonic_binning_bound` and `mixture_binning_bound`.
 
 ### 2. Residual Collision-Entropy Optimization (Appendix B, `pcodec_arxiv.tex` lines 731–733)
@@ -21,21 +23,26 @@ Two minor discrepancies in the appendices of Martin Loncaric, Niels Jeppesen, an
 - **Note**: Each of the $m - 1$ secondary residues must have probability $(1 - p) / (m - 1)$ rather than $1 - p$ so that the probabilities sum to $1$. With unnormalized secondary weights $(p, 1 - p, \ldots, 1 - p)$, the total mass is $1 + (m - 2)(1 - p) > 1$ for all $m \ge 3$ and $p < 1$; furthermore, for $m = 10$ and $p \le 1$, $p^3 + 9(1 - p)^3 \ge 9/16 > 1/2$, so the equation $p^3 + (m - 1)(1 - p)^3 = \alpha$ has no root $p \in [0, 1]$ at $\alpha = 1/2$.
 - **Counterexample and formalization**:
   - Counterexamples: `Papers.arxiv_2502_06112.appendixB_residual_weights_sum_gt_one`, `Papers.arxiv_2502_06112.appendixB_cubic_ge_nine_sixteenths`, and `Papers.arxiv_2502_06112.appendixB_cubic_no_root`.
-  - Repair: Assigning probability $(1 - p)/(m - 1)$ to each secondary residue (`Papers.arxiv_2502_06112.repairedResidualPMF`) yields entropy $-p \log_2(p) - (1 - p)\log_2((1 - p)/(m - 1))$ (`pmfEntropyBase_repairedResidualPMF_eq_logb`) and cubic constraint $p^3 + (1 - p)^3 / (m - 1)^2 = \alpha$, which admits a unique root $p \in [1/m, 1]$ for every $\alpha \in [1/m^2, 1]$ (`existsUnique_repairedResidual_root`, `existsUnique_intMult_residual_param`) and uniquely maximizes base-2 Shannon entropy (`pmfEntropyBase_le_repairedResidualPMF`).
+  - Repair: Assigning probability $(1 - p)/(m - 1)$ to each secondary residue (`Papers.arxiv_2502_06112.repairedResidualPMF`) yields entropy $-p \log_2(p) - (1 - p)\log_2((1 - p)/(m - 1))$ (`pmfEntropyBase_repairedResidualPMF_eq_logb`) and cubic constraint $p^3 + (1 - p)^3 / (m - 1)^2 = \alpha$, which admits a unique root $p \in [1/m, 1]$ for every $\alpha \in [1/m^2, 1]$ (`existsUnique_repairedResidual_root`, `existsUnique_intMult_residual_param`; every `PMF (Fin m)` has cubic sum in $[1/m^2, 1]$ by `inv_sq_le_sum_cube_pmf` and `sum_cube_pmf_le_one`) and globally maximizes base-2 Shannon entropy (`pmfEntropyBase_le_repairedResidualPMF`).
+
+### 3. Theorem 1 Hypotheses and Simplified Bound (Section 3.1 and Appendix A, `pcodec_arxiv.tex` lines 308–328 and 661–673)
+
+- **Compiled statement & discussion**: Theorem 1 states that for a mixture $X$ over $\{0, \ldots, T - 1\}$ of $s$ disjoint monotonic integer distributions and any $k > 2s$, there is a binning of at most $k$ bins with $\hat{H} \le H + \frac{3s \log_2(T)}{k - 2s}\frac{T}{T - 1}$, and remarks informally that $T / (T - 1) \approx 1$ gives $\hat{H} \le H + \frac{3s \log_2(T)}{k - 2s}$ in practice.
+- **Note**: Formalizing Theorem 1 makes the implicit non-degeneracy assumptions explicit (`1 ≤ s`, `2 ≤ T`, and `2 * s < k` which implies `2 ≤ k`; the `T = 1` case for `s = 1` is covered separately by `monotonic_binning_bound_of_pos`, while `T = 0` and `s = 0` admit no probability mass function or convex mixture). In accordance with the bin-concatenation proof in Appendix A (`pcodec_arxiv.tex` lines 664–673), "disjoint monotonic integer distributions" means components supported and monotonic on contiguous disjoint intervals partitioning $\{0, \ldots, T - 1\}$ (`DisjointIntervalMixture`, proved equivalent to `IsPiecewiseMonotone` in `PaperLib`). Finally, replacing the informal approximation $T/(T - 1) \approx 1$ with the rigorous uniform bound $T/(T - 1) \le 2$ for all $T \ge 2$ gives the simplified bound with factor $6$ (`mixture_binning_simplified_bound`), while the concrete $64$-bit guarantee `< 0.76` bits per latent (`mixture_binning_64bit_default_bound`) is derived directly from the exact bound `mixture_binning_bound`.
 
 ## Source & Attribution
 
 - **Title**: *Pcodec: Better Compression for Numerical Sequences*
 - **Author(s)**: Martin Loncaric, Niels Jeppesen, Ben Zinberg
 - **Copyright**: Copyright © 2025 Martin Loncaric, Niels Jeppesen, Ben Zinberg (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.06112 (`arXiv:2502.06112v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2502.06112 (`arXiv:2502.06112v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope & Summary
 
-This formalization covers the mathematical definitions, algorithms, and theorems of `arXiv:2502.06112v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers the mathematical definitions, algorithms, and theorems of `arXiv:2502.06112v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Modes and order-preserving latent bijections** (`Papers.arxiv_2502_06112.Modes`, Section 2.1, Tables 1–2):
   - `Classic` mode bijections on `(n + 1)`-bit IEEE-754 floating-point patterns (`classicFloatEquiv`) and two's-complement signed integers (`classicIntEquiv`), proving strict order preservation (`classicFloatEncode_le_iff`, `classicFloatEncode_lt_iff`, `classicIntEncode_lt_iff_slt`) and verifying the six concrete IEEE-754 float32 examples (`-NaN < -2.0 < -0.0 < +0.0 < +2.0 < +NaN`).
@@ -55,12 +62,10 @@ Empirical benchmark runs on external datasets (Section 3.2, Tables 3–4, and Fi
 
 ## Module Map
 
-- `Papers/arxiv_2502_06112.lean`: Root export module importing all four paper submodules.
 - `Papers/arxiv_2502_06112/Modes.lean`: Pcodec compression modes and order-preserving latent bijections.
 - `Papers/arxiv_2502_06112/DeltaAndBinning.lean`: Delta encodings, tight exclusive histograms, and DP bin optimization.
 - `Papers/arxiv_2502_06112/IntMultDetection.lean`: `IntMult` triple-GCD detection and residual collision-entropy optimality.
 - `Papers/arxiv_2502_06112/BinningBound.lean`: Binned bit-cost convergence bounds for monotonic PMFs and mixtures.
-- `## Formalization Notes`: Statement discrepancies identified in `arXiv:2502.06112v1` with counterexamples and repairs.
-- `PaperLib/InformationTheory/IntervalBinning/Defs.lean`: Reusable contiguous interval partitions, bin weights, partial entropy, and binned bit cost.
-- `PaperLib/InformationTheory/IntervalBinning/Monotonic.lean`: Reusable greedy/paired-singleton partitions and monotonic PMF convergence bounds.
-- `PaperLib/InformationTheory/IntervalBinning/Convergence.lean`: Reusable piecewise-monotonic and disjoint-interval mixture convergence bounds.
+- `PaperLib/InformationTheory/SourceCoding/IntervalBinning/Defs.lean`: Reusable contiguous interval partitions, bin weights, partial entropy, and binned bit cost.
+- `PaperLib/InformationTheory/SourceCoding/IntervalBinning/Monotonic.lean`: Reusable greedy/paired-singleton partitions and monotonic PMF convergence bounds.
+- `PaperLib/InformationTheory/SourceCoding/IntervalBinning/Convergence.lean`: Reusable piecewise-monotonic and disjoint-interval mixture convergence bounds.

@@ -31,7 +31,7 @@ constant does not hold unconditionally, and genuine-carrier disproofs of the lit
 All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -57,7 +57,7 @@ theorem adaNAGSimpleRNet_def (g : E → E) (x₀ : E) (L₀ L : ℝ) (xStar : E)
     adaNAGSimpleRNet g x₀ L₀ L xStar =
       2 * (adaNAGSimpleVM1 g x₀ (adaNAGSimpleR0 / L₀) xStar -
         ((adaNAGSimpleR0 / L₀) * alphaSimple 0 * thetaSimple 2 / (2 * L)) * ‖g x₀‖ ^ 2 -
-        (1 / 2) * (15 / 508) * (adaNAGSimpleR0 / L₀) ^ 2 * ‖g x₀‖ ^ 2) := rfl
+        (1 / 2) * (15 / 508) * (adaNAGSimpleR0 / L₀) ^ 2 * ‖g x₀‖ ^ 2) := by rfl
 
 /-- Exact rational expansion of `adaNAGSimpleRNet`. -/
 theorem adaNAGSimpleRNet_eq (g : E → E) (x₀ : E) (L₀ L : ℝ) (xStar : E) :
@@ -75,7 +75,7 @@ def adaNAGSimpleR (g : E → E) (x₀ : E) (L₀ L : ℝ) (xStar : E) : ℝ :=
 /-- Definitional unfolding of `adaNAGSimpleR`. -/
 theorem adaNAGSimpleR_def (g : E → E) (x₀ : E) (L₀ L : ℝ) (xStar : E) :
     adaNAGSimpleR g x₀ L₀ L xStar =
-      ‖x₀ - xStar‖ ^ 2 + (3 / 20) * (1 / L₀) * (1 / L₀ - 2 / L) * ‖g x₀‖ ^ 2 := rfl
+      ‖x₀ - xStar‖ ^ 2 + (3 / 20) * (1 / L₀) * (1 / L₀ - 2 / L) * ‖g x₀‖ ^ 2 := by rfl
 
 /-- Exact comparison `(118 / 5) * R_net ≤ 24 * R` when `0 < L₀` and `0 < L`. -/
 theorem adaNAGSimpleRNet_mul_le_24 (g : E → E) (x₀ : E) {L₀ L : ℝ} (hL₀ : 0 < L₀) (hL : 0 < L)
@@ -438,7 +438,8 @@ theorem adaNAGSimple_grad_norm_sum_net {f : E → ℝ} {g : E → E} {L : ℝ}
         have hL_pos := lt_of_le_of_ne (adaNAGSimpleL_nonneg hconv hf x₀ s₀ (m + 1)) (Ne.symm hL0)
         have hdiv_ge := div_le_div₀
           (mul_nonneg (adaNAGSimpleS_pos hconv hf x₀ hs₀ (m + 2)).le (alphaSimple_pos (m + 2)).le)
-          hsa_ip1 hL_pos (stepLipEst_le_of_hasLipschitzGrad hL hconv hsmooth _ _)
+          hsa_ip1 hL_pos ((adaNAGSimpleL_def ..).trans_le
+            (stepLipEst_le_of_hasLipschitzGrad hL hconv hsmooth _ _))
         have hC_sq : (9 / 127 : ℝ) ^ 2 / L ^ 2 ≤ ((9 / 127 : ℝ) / L) / L := by
           rw [div_div, ← sq]; exact div_le_div_of_nonneg_right (by norm_num) (sq_nonneg L)
         rw [adaNAGSimpleA_def, mul_assoc (alphaSimple (m + 2))]
@@ -575,7 +576,7 @@ def adaNAGSimpleLitRatioS (k : ℕ) : ℝ :=
 
 /-- Definitional unfolding of `adaNAGSimpleLitRatioS`. -/
 theorem adaNAGSimpleLitRatioS_def (k : ℕ) :
-    adaNAGSimpleLitRatioS k = ((k : ℝ) * ((k : ℝ) + 3)) / (((k : ℝ) + 1) * ((k : ℝ) + 2)) := rfl
+    adaNAGSimpleLitRatioS k = ((k : ℝ) * ((k : ℝ) + 3)) / (((k : ℝ) + 1) * ((k : ℝ) + 2)) := by rfl
 
 /-- Literal curvature step-size coefficient `k²(k+3)/(3k³+13k²+16k+8)` from `alg:AdaNAG-S`
 line 55. -/
@@ -587,7 +588,7 @@ def adaNAGSimpleLitRatioL (k : ℕ) : ℝ :=
 theorem adaNAGSimpleLitRatioL_def (k : ℕ) :
     adaNAGSimpleLitRatioL k =
       ((k : ℝ) ^ 2 * ((k : ℝ) + 3)) /
-        (3 * (k : ℝ) ^ 3 + 13 * (k : ℝ) ^ 2 + 16 * (k : ℝ) + 8) := rfl
+        (3 * (k : ℝ) ^ 3 + 13 * (k : ℝ) ^ 2 + 16 * (k : ℝ) + 8) := by rfl
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 
@@ -640,31 +641,31 @@ def adaNAGSimpleLitV0 (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) 
 
 /-- Initial primary iterate `adaNAGSimpleLitX ... 0 = x₀`. -/
 @[simp] theorem adaNAGSimpleLitX_zero (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGSimpleLitX z1Factor f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGSimpleLitX z1Factor f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial auxiliary iterate `adaNAGSimpleLitZ ... 0 = x₀`. -/
 @[simp] theorem adaNAGSimpleLitZ_zero (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGSimpleLitZ z1Factor f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGSimpleLitZ z1Factor f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial step size `adaNAGSimpleLitS ... 0 = s₀`. -/
 @[simp] theorem adaNAGSimpleLitS_zero (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGSimpleLitS z1Factor f g x₀ s₀ 0 = s₀ := rfl
+    adaNAGSimpleLitS z1Factor f g x₀ s₀ 0 = s₀ := by rfl
 
 /-- Step `k = 0` auxiliary iterate `z_1` of literal `alg:AdaNAG-S`. -/
 theorem adaNAGSimpleLitZ_one (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGSimpleLitZ z1Factor f g x₀ s₀ 1 = x₀ - (s₀ * z1Factor) • g x₀ := rfl
+    adaNAGSimpleLitZ z1Factor f g x₀ s₀ 1 = x₀ - (s₀ * z1Factor) • g x₀ := by rfl
 
 /-- Step `k = 0` primary iterate `x_1` of literal `alg:AdaNAG-S`. -/
 theorem adaNAGSimpleLitX_one (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
     adaNAGSimpleLitX z1Factor f g x₀ s₀ 1 =
       (3 / 5 : ℝ) • (x₀ - s₀ • g x₀) +
-        (2 / 5 : ℝ) • adaNAGSimpleLitZ z1Factor f g x₀ s₀ 1 := rfl
+        (2 / 5 : ℝ) • adaNAGSimpleLitZ z1Factor f g x₀ s₀ 1 := by rfl
 
 /-- Step `k = 0` step size `s_1` of literal `alg:AdaNAG-S`. -/
 theorem adaNAGSimpleLitS_one (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
     adaNAGSimpleLitS z1Factor f g x₀ s₀ 1 =
       adaMinInv ((320 / 381 : ℝ) * s₀) (50 / 177)
-        (stepLipEst f g x₀ (adaNAGSimpleLitX z1Factor f g x₀ s₀ 1)) := rfl
+        (stepLipEst f g x₀ (adaNAGSimpleLitX z1Factor f g x₀ s₀ 1)) := by rfl
 
 /-- Auxiliary iterate update `z_{m+2}` for literal `alg:AdaNAG-S` (`m + 1 ≥ 1`). -/
 theorem adaNAGSimpleLitZ_succ_succ (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
@@ -672,7 +673,7 @@ theorem adaNAGSimpleLitZ_succ_succ (z1Factor : ℝ) (f : E → ℝ) (g : E → E
     adaNAGSimpleLitZ z1Factor f g x₀ s₀ (m + 2) =
       adaNAGSimpleLitZ z1Factor f g x₀ s₀ (m + 1) -
         (((((m + 1 : ℕ) : ℝ) + 2) / 4) * adaNAGSimpleLitS z1Factor f g x₀ s₀ (m + 1)) •
-          g (adaNAGSimpleLitX z1Factor f g x₀ s₀ (m + 1)) := rfl
+          g (adaNAGSimpleLitX z1Factor f g x₀ s₀ (m + 1)) := by rfl
 
 /-- Primary iterate update `x_{m+2}` for literal `alg:AdaNAG-S` (`m + 1 ≥ 1`). -/
 theorem adaNAGSimpleLitX_succ_succ (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
@@ -682,7 +683,7 @@ theorem adaNAGSimpleLitX_succ_succ (z1Factor : ℝ) (f : E → ℝ) (g : E → E
         (adaNAGSimpleLitX z1Factor f g x₀ s₀ (m + 1) -
           adaNAGSimpleLitS z1Factor f g x₀ s₀ (m + 1) •
             g (adaNAGSimpleLitX z1Factor f g x₀ s₀ (m + 1)))) +
-        (2 / (((m + 1 : ℕ) : ℝ) + 5)) • adaNAGSimpleLitZ z1Factor f g x₀ s₀ (m + 2) := rfl
+        (2 / (((m + 1 : ℕ) : ℝ) + 5)) • adaNAGSimpleLitZ z1Factor f g x₀ s₀ (m + 2) := by rfl
 
 /-- Step-size update `s_{m+2}` for literal `alg:AdaNAG-S` (`m + 1 ≥ 1`). -/
 theorem adaNAGSimpleLitS_succ_succ (z1Factor : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
@@ -691,7 +692,7 @@ theorem adaNAGSimpleLitS_succ_succ (z1Factor : ℝ) (f : E → ℝ) (g : E → E
       adaMinInv (adaNAGSimpleLitRatioS (m + 1) * adaNAGSimpleLitS z1Factor f g x₀ s₀ (m + 1))
         (adaNAGSimpleLitRatioL (m + 1))
         (stepLipEst f g (adaNAGSimpleLitX z1Factor f g x₀ s₀ (m + 1))
-          (adaNAGSimpleLitX z1Factor f g x₀ s₀ (m + 2))) := rfl
+          (adaNAGSimpleLitX z1Factor f g x₀ s₀ (m + 2))) := by rfl
 
 end LiteralAlgAdaNAGS
 
@@ -825,8 +826,9 @@ private theorem ce_init_and_steps :
     rw [adaNAGSimpleS_succ_succ, hs1, hL2, adaMinInv_of_ne_zero one_ne_zero, div_one]
     norm_num [alphaSimple_succ]
   have hs3 : adaNAGSimpleS f g x₀ s₀ 3 = 126 / 635 := by
-    have hL3_le : adaNAGSimpleL f g x₀ s₀ 2 ≤ 1 :=
-      stepLipEst_le_of_hasLipschitzGrad zero_lt_one (ceFun_props hd hd1).1
+    have hL3_le : adaNAGSimpleL f g x₀ s₀ 2 ≤ 1 := by
+      rw [adaNAGSimpleL_def]
+      exact stepLipEst_le_of_hasLipschitzGrad zero_lt_one (ceFun_props hd hd1).1
         (ceFun_props hd hd1).2.1 _ _
     have hs3_lb : 126 / 635 ≤ adaNAGSimpleS f g x₀ s₀ 3 := by
       have := adaNAGSimple_stepsize_lowerbound_L_smooth (ceFun_props hd hd1).1

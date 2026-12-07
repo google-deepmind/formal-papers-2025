@@ -1,17 +1,19 @@
-# Formalization of `arXiv:2506.13207v1`
+# Formalization of `arXiv:2506.13207v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Research on Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty*
 - **Author(s)**: Ziyu Li, Chen Fei, Weiyin Fei
 - **Copyright**: Copyright © 2026 Ziyu Li, Chen Fei, Weiyin Fei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.13207 (`arXiv:2506.13207v1`); arXiv math.OC (2026)
+- **Source**: https://arxiv.org/abs/2506.13207 (`arXiv:2506.13207v2`); arXiv math.OC (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 *Title and version note*: This formalization targets `document.tex`
-(`arXiv:2506.13207v1`), whose compiled `\title` is *"Randomized Optimal Control Problem via
+(`arXiv:2506.13207v2`), whose compiled `\title` is *"Randomized Optimal Control Problem via
 Reinforcement Learning under Knightian Uncertainty"* while the arXiv record metadata lists *"Research
 on Optimal Control Problem Based on Reinforcement Learning under Knightian Uncertainty"*.
 
@@ -26,9 +28,9 @@ The formalization builds on canonical shared carriers from `Mathlib`, `TauCeti`,
 (including `SingleWienerSpace`, `IsSublinearExpectation`, `IsMultiItoProcess`,
 `densityDiffEntropy`, `densityRelEntropy`, `gaussianReal`, `gaussianPDFReal`, and
 `ProbabilityMeasure`) to cover every sound mathematical definition, theorem, proposition, lemma,
-and example in `arXiv:2506.13207v1`, together with standard-Lean-axiom disproofs (and proved
+and example in `arXiv:2506.13207v2`, together with standard-Lean-axiom disproofs (and proved
 repairs where applicable) of four erroneous claims/formulas listed in
-[Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes) (Remark 2 / Table I Mode B /
+[Formalization Notes](#formalization-notes) (Remark 2 / Table I Mode B /
 Table III / Fig. 3 discount-rate monotonicity, fixed-`x` Lemma 1 / Proposition 2 `(b) → (a)`,
 Appendix A necessity `ρ > α`, and the literal algebraic factors in `(17)`–`(20)`, `(22)`, and
 Table II):
@@ -73,68 +75,6 @@ Proposition 2–4 solutions across all simulated parameter ranges, the variance-
 behavior mentioned in Section VI, and the analytical variance trend in Fig. 3 are formally verified
 or disproved as detailed below.
 
-## Refuted Key Results
-
-Several statements and formulas in `arXiv:2506.13207v1` (`document.tex`)
-contain algebraic, sign, or quantifier discrepancies under the paper's standing assumptions. Every
-refuted claim below has a public zero-`sorry` standard-Lean-axiom disproof theorem inside
-`namespace Papers.arxiv_2506_13207` under all standing and local paper hypotheses:
-
-* **Remark 2, Table I Mode B, Table III Verification Criteria, and Fig. 3 discount-rate monotonicity
-  (`Remark 2`, `document.tex:702–704`, `1098`, `1169`, `1260–1271`, `fig3.eps`, `arXiv:2506.13207v1`)**:
-  The paper asserts $\partial\mathrm{Var}/\partial\rho < 0$ for the optimal Gaussian policy
-  variance $\sigma_2^2 = \lambda / (K - k_2 D^2 \overline{\sigma}^2)$, reporting $\sigma^2 = 0.28$
-  at $\rho = 0.1$ and $\sigma^2 = 0.07$ at $\rho = 1.5$ in the Appendix C indoor temperature system.
-  Under all standing positive-definite LQ assumptions ($K > 0$, $I^2 / K < M$, $D \neq 0$,
-  $0 < \underline{\sigma} \le \overline{\sigma}$, $\lambda > 0$),
-  `Papers.arxiv_2506_13207.not_remark2_policyVar_decreasing_of_pos_def` disproves
-  $\mathrm{Var}(\rho_2) \le \mathrm{Var}(\rho_1)$ for $\rho_1 < \rho_2$ (proving strict increase
-  via `Papers.arxiv_2506_13207.riccati_root_strictMono_ρ` and
-  `Papers.arxiv_2506_13207.lqOptimalPolicyVar_strictMono_ρ`). Concretely on Appendix C
-  ($\overline{\sigma} = 1$, $\lambda = 3/5$),
-  `Papers.arxiv_2506_13207.indoorTemp_remark2_fig3_refutation` proves strict monotonicity across
-  $\rho \in \{1/10, 3/10, 4/5, 3/2\}$ with $\mathrm{Var}(1/10) < 1/14 < 77/1000 < \mathrm{Var}(3/2)$
-  and refutes $\mathrm{Var}(3/2) \le \mathrm{Var}(1/10)$ and the reported values $(0.28, 0.07)$,
-  alongside joint standing-hypothesis non-vacuity in
-  `Papers.arxiv_2506_13207.indoorTemp_pos_def_and_open` and
-  `Papers.arxiv_2506_13207.indoorTemp_well_posed_all_figs` (see [Formalization Notes](#formalization-notes) §1).
-* **Fixed-`x` Lemma 1 `(i)`/`(ii)` and fixed-`x` Proposition 2 `(b) → (a)`
-  (`Lemma 1` / `Proposition 2`, `document.tex:735–766`, `894`, `arXiv:2506.13207v1`)**:
-  Appendix A fixes a single initial state $x$, and Proposition 2 is stated pointwise at $x \in
-  \mathbb{R}$. At $x = 0$, `Papers.arxiv_2506_13207.lemma1_fixed_x_counterexample` constructs an
-  admissible parameter configuration satisfying all standing assumptions (`0 < σLow ≤ σHigh`,
-  `0 < ρ`, `0 ≤ M`, `0 < K`, `0 < lam`) and concave HJB equations `(17)`/`(22)` where $x^* \equiv
-  0$ satisfies non-exploratory admissibility, `(i)`, and `(ii)` ($V^{\mathrm{ne}}(0) = 0$) while
-  $X^*$ fails `(i)`, `(ii)`, and exploratory admissibility. Quantified **globally over all**
-  $x \in \mathbb{R}$, Lemma 1 (`Papers.arxiv_2506_13207.lemma1_global_iff`,
-  `Papers.arxiv_2506_13207.lemma1_global_admissible_iff`) and Proposition 2
-  (`Papers.arxiv_2506_13207.proposition2_equivalence`,
-  `Papers.arxiv_2506_13207.proposition2_of_pos_def`) hold unconditionally, preserving Propositions
-  1, 3, and 4 (`Papers.arxiv_2506_13207.proposition3_explorationCost_of_statementA`,
-  `Papers.arxiv_2506_13207.proposition4_vanishing_exploration_of_statementB`; see
-  [Formalization Notes](#formalization-notes) §2).
-* **Appendix A necessity claim $\rho > \alpha$ and singular `1 / α` division at `α = 0`
-  (`Appendix A`, `document.tex:949, 979, 983, 1008, 1017, 1021, 1057–1061`, `arXiv:2506.13207v1`)**:
-  `Papers.arxiv_2506_13207.not_appendixA_alpha_necessary` exhibits admissible positive-definite LQ
-  parameters where both HJB equations `(17)`/`(22)`, global admissibility, transversality `(i)`,
-  and $L^2$ integrability `(ii)` hold for every $x \in \mathbb{R}$ while refuting $\alpha < \rho$
-  ($\rho = 1 \le 4 = \alpha$); the sufficient half $\alpha < \rho$ is proved in
-  `Papers.arxiv_2506_13207.appendixA_alpha_sufficient`, and the $\alpha = 0$ division
-  singularity in `(A.2)`/`(A.4)` is avoided via integral Grönwall bounds for all $\alpha \in
-  \mathbb{R}$ (see [Formalization Notes](#formalization-notes) §3).
-* **Completion-of-square `1 / 2` factor and `ρ` vs `1 / ρ` division in `(17)`, `(18)`–`(20)`,
-  `(22)`, and Table II `solve_hjb` (`Eq. (18)` / `Table II`, `document.tex:538, 562–576, 721,
-  1134–1136`, `arXiv:2506.13207v1`)**:
-  `Papers.arxiv_2506_13207.exists_root_literal_displayed_eq18` and
-  `Papers.arxiv_2506_13207.not_hjb_of_literal_displayed_eq18` establish that the literal displayed
-  formula `(18)` admits a negative root $k_2 \in (-4, -3)$ on admissible LQ parameters that cannot
-  solve the exploratory LQ HJB equation; the corrected algebraic system (`IsExploratoryLQHJBRoot`,
-  `IsNonExploratoryLQHJBRoot`) is verified in `LQAlgebra.lean` (see [Formalization Notes](#formalization-notes) §4).
-
-Downstream results not formalized (depend on refuted `Remark 2` / `Fig. 3`, fixed-`x` `Lemma 1` / `Proposition 2`, `Appendix A` necessity $\rho > \alpha$, or literal `(18)`): None — Propositions 1–4 and Appendix C model well-posedness do not depend on the refuted `Remark 2` monotonicity or `Appendix A` necessity, and all hold under the repaired algebraic HJB characterization (`IsExploratoryLQHJBRoot`, `IsNonExploratoryLQHJBRoot`) and global-over-`x` formulation of Lemma 1 and Proposition 2.
-
-See [Formalization Notes](#formalization-notes) for detailed mathematical explanations and line references.
-
 ## Module Map
 
 | Module | Paper Section | Key Declarations |
@@ -163,17 +103,22 @@ lake exe axioms --module 'Papers.arxiv_2506_13207'
 ## Formalization Notes
 
 This document records statement discrepancies and algebraic slips observed while formalizing
-`document.tex` (`arXiv:2506.13207v1`, *"Randomized Optimal Control
+`document.tex` (`arXiv:2506.13207v2`, *"Randomized Optimal Control
 Problem via Reinforcement Learning under Knightian Uncertainty"*, Ziyu Li, Chen Fei, Weiyin Fei).
 All counterexamples and repaired results below are formally proved in Lean 4 inside
 `namespace Papers.arxiv_2506_13207` under standard Lean axioms (`propext`, `Classical.choice`,
-`Quot.sound`).
+`Quot.sound`), with every disproof verified under all standing and local paper hypotheses. None of
+the downstream results in the paper were left unformalized: Propositions 1–4 and Appendix C model
+well-posedness do not depend on the `Remark 2` / `Fig. 3` monotonicity claim, fixed-`x`
+`Lemma 1` / `Proposition 2`, `Appendix A` necessity $\rho > \alpha$, or literal `(18)`, and all
+hold under the repaired algebraic HJB characterization (`IsExploratoryLQHJBRoot`,
+`IsNonExploratoryLQHJBRoot`) and global-over-`x` formulation of Lemma 1 and Proposition 2.
 
 ---
 
 ### 1. Discount-Rate Monotonicity in Remark 2, Table I Mode B, and Fig. 3
 
-* **Compiled source locations (`arXiv:2506.13207v1`)**:
+* **Compiled source locations (`arXiv:2506.13207v2`)**:
   `document.tex:702–704` (Remark 2), `document.tex:1098` (Appendix B Table I Mode B),
   `document.tex:1169` (Appendix B Table III Verification Criteria),
   `document.tex:1260–1271` and `fig3.eps` (Appendix C.3).
@@ -215,7 +160,7 @@ All counterexamples and repaired results below are formally proved in Lean 4 ins
 
 ### 2. Fixed-`x` Quantifier Scope in Lemma 1 and Proposition 2 `(b) → (a)`
 
-* **Compiled source locations (`arXiv:2506.13207v1`)**:
+* **Compiled source locations (`arXiv:2506.13207v2`)**:
   `document.tex:735–753` (Proposition 2), `document.tex:763–766` (Lemma 1), and
   `document.tex:894` (Appendix A: `"Throughout this proof, we let x be fixed"`).
 * **Reported claim**:
@@ -249,14 +194,17 @@ All counterexamples and repaired results below are formally proved in Lean 4 ins
     `Papers.arxiv_2506_13207.lemma1_global_admissible_iff` (`ClosedLoopStability.lean`) characterize
     global-in-$x$ `(i)`, `(ii)`, and admissibility as mutually equivalent to closed-loop discount
     dominance $2 A_1 + \overline{\sigma}^2 \mathcal{B}_1^2 < \rho$, and
-    `Papers.arxiv_2506_13207.proposition2_equivalence` (`ExplorationEquivalence.lean`) proves
-    global Proposition 2 `(a) ↔ (b)` in all parameter regimes.
+    `Papers.arxiv_2506_13207.proposition2_equivalence` and
+    `Papers.arxiv_2506_13207.proposition2_of_pos_def` (`ExplorationEquivalence.lean`) prove
+    global Proposition 2 `(a) ↔ (b)` in all parameter regimes, preserving Propositions 1, 3, and 4
+    (`Papers.arxiv_2506_13207.proposition3_explorationCost_of_statementA`,
+    `Papers.arxiv_2506_13207.proposition4_vanishing_exploration_of_statementB`).
 
 ---
 
 ### 3. Non-Necessity and Division-by-Zero Singularity in Appendix A `(A.1)`–`(A.4)`
 
-* **Compiled source locations (`arXiv:2506.13207v1`)**:
+* **Compiled source locations (`arXiv:2506.13207v2`)**:
   `document.tex:949, 979, 983, 1008, 1017, 1021, 1057–1061` (Appendix A).
 * **Discrepancy**:
   1. **Division by $\alpha = 0$**: Equations `(A.2)` and `(A.4)` (`document.tex:979, 983, 1017, 1021`)
@@ -283,7 +231,7 @@ All counterexamples and repaired results below are formally proved in Lean 4 ins
 
 ### 4. Algebraic Factors (`1 / 2` and `ρ` vs `1 / ρ`) in `(17)`–`(20)`, `(22)`, and Table II
 
-* **Compiled source locations (`arXiv:2506.13207v1`)**:
+* **Compiled source locations (`arXiv:2506.13207v2`)**:
   `document.tex:538` (Eq. `(17)`), `document.tex:555–557` (unnumbered Riccati display),
   `document.tex:562–576` (Eqs. `(18)`–`(20)`), `document.tex:721` (Eq. `(22)`), and
   `document.tex:1134–1136` (Appendix B Table II `solve_hjb`).
@@ -314,7 +262,7 @@ All counterexamples and repaired results below are formally proved in Lean 4 ins
 
 ### 5. Inequality Sign in the Proof of Proposition 1 (`document.tex:627–650`)
 
-* **Compiled source location (`arXiv:2506.13207v1`)**:
+* **Compiled source location (`arXiv:2506.13207v2`)**:
   `document.tex:627–650` (Proof of Proposition 1).
 * **Discrepancy**:
   In the upper-bound verification direction ($V(x) \le v(x)$), `document.tex:627–635` substitutes

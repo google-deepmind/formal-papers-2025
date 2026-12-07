@@ -28,7 +28,7 @@ import Mathlib.Probability.Distributions.Gaussian.Real
 This module formalizes the stochastic-process foundations, stationarity hierarchy, structure
 functions, intrinsic covariance functions, and forward equivalence theorems on `ℝ` for Jongwook Kim,
 *Random Processes with Stationary Increments and Intrinsic Random Functions on the Real Line*
-(`arXiv:2501.15680v1`, `arXiv:2501.15680`):
+(`arXiv:2501.15680v2`, `arXiv:2501.15680`):
 
 1. **Mean-square process embedding and signed-measure pairing**: the canonical `L²(P)` curve
    `processToL2 P X : ℝ → Lp ℝ 2 P` of a real-valued random process `X : ℝ → Ω → ℝ`, continuity

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zoltán Füredi, András Imolay, Ádám
-   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v2,
+   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v1,
    https://arxiv.org/abs/2510.01509, DOI: https://doi.org/10.37236/14969. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,12 +20,12 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Explicit Lower Bound for Binary XOR-Powers of Kneser Graphs (`arXiv:2510.01509v2`, Section 2.1)
+# Explicit Lower Bound for Binary XOR-Powers of Kneser Graphs (`arXiv:2510.01509v1`, Section 2.1)
 
 Formalizes the explicit grid-and-complement semi-intersecting hypergraph construction and the
 resulting lower bound
 `f_2(n, k) ≥ ⌊n / k⌋ + C(2k, k) * k / 2 - k` for all `k ≥ 1` and
-`n ≥ (C(2k, k) - 2) * k^2 / 2` from Füredi, Imolay, and Schweitzer (`arXiv:2510.01509v2`), under
+`n ≥ (C(2k, k) - 2) * k^2 / 2` from Füredi, Imolay, and Schweitzer (`arXiv:2510.01509v1`), under
 standard Lean axioms.
 
 ## Main declarations

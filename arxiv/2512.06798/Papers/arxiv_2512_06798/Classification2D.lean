@@ -38,7 +38,7 @@ Jendoubi, and Damdji (`arXiv:2512.06798`), building on `Papers.arxiv_2512_06798.
   `connesCocycleSubmodule`, `HomSplitEquiv.isVectorConnesCocycle_iff`,
   `isVectorConnesCocycle_basis_iff`: vector-valued Connes cocycles on a `HomMagma`, their
   submodule, basis characterization, and transfer along split Hom-algebra isomorphisms.
-- `twoDimA1` .. `twoDimA7`, `twoDimA5_equiv_twoDimA6`, `twoDim_pairwise_nonEquiv`,
+- `twoDimA1` .. `twoDimA7`, `twoDimA5EquivTwoDimA6`, `twoDim_pairwise_nonEquiv`,
   `twoDimExtraUntwisted`, `twoDimExtraZeroTwist`, `twoDimExtraUntwisted_not_equiv_classified`,
   `twoDimExtraZeroTwist_not_equiv_classified`: the seven 2-dimensional algebras of the source
   list, proof that `twoDimA4` is multiplicative, isomorphism `twoDimA5 ≃ twoDimA6`, pairwise
@@ -56,7 +56,7 @@ Jendoubi, and Damdji (`arXiv:2512.06798`), building on `Papers.arxiv_2512_06798.
     `isMultiplicativeSplit_basis_iff`, `isWeakHomRhizaform_basis_iff`,
     `not_source_basis_mult_eq`, `not_source_basis_rhizaform_eqs`.
   - Section 7 classification of 2-dimensional Hom-rhizaform algebras: `twoDimA1` .. `twoDimA7`,
-    `twoDimA5_equiv_twoDimA6`, `twoDim_pairwise_nonEquiv`, `twoDimExtraUntwisted`,
+    `twoDimA5EquivTwoDimA6`, `twoDim_pairwise_nonEquiv`, `twoDimExtraUntwisted`,
     `twoDimExtraZeroTwist`.
   - Section 7 classification of 2-dimensional Connes cocycles: `IsVectorConnesCocycle`,
     `twoDimA1Cocycle` .. `twoDimA7Cocycle`,
@@ -75,14 +75,14 @@ Jendoubi, and Damdji (`arXiv:2512.06798`), building on `Papers.arxiv_2512_06798.
 - In the 2-dimensional classification list:
   1. `twoDimA4` has duplicate printing `e₂ ≺ e₁ = e₁` and is labeled `(nm)`, whereas `twoDimA4`
      is multiplicative (`instIsHomRhizaform_twoDimA4`).
-  2. `twoDimA5` and `twoDimA6` are isomorphic via swapping `e₀ ↔ e₁` (`twoDimA5_equiv_twoDimA6`),
+  2. `twoDimA5` and `twoDimA6` are isomorphic via swapping `e₀ ↔ e₁` (`twoDimA5EquivTwoDimA6`),
      and both satisfy `IsWeakHomRhizaform` while failing `IsMultiplicativeSplit`.
   3. The list omits genuine multiplicative 2-dimensional Hom-rhizaform algebras such as
      `twoDimExtraUntwisted` (`e₀ ≻ e₀ = e₁`, `≺ = 0`, `α = id`) and `twoDimExtraZeroTwist`
      (`e₀ ≻ e₀ = e₀`, `≺ = 0`, `α = 0`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 
@@ -97,7 +97,7 @@ namespace HomSplitAlgebra
 variable {R : Type u} [CommRing R] {ι : Type w} [Fintype ι]
 
 /-- Bilinear multiplication on `ι → R` defined by structure constants `C i j k`. -/
-def structureConstantsMul (C : ι → ι → ι → R) : (ι → R) →ₗ[R] (ι → R) →ₗ[R] (ι → R) where
+@[expose] def structureConstantsMul (C : ι → ι → ι → R) : (ι → R) →ₗ[R] (ι → R) →ₗ[R] (ι → R) where
   toFun x :=
     { toFun := fun y k ↦ ∑ i : ι, ∑ j : ι, x i * y j * C i j k
       map_add' := fun y₁ y₂ ↦ by
@@ -118,7 +118,7 @@ def structureConstantsMul (C : ι → ι → ι → R) : (ι → R) →ₗ[R] (�
 /-- Construct a `HomSplitAlgebra R (ι → R)` from twist matrix entries `αMat k i`
 (`α(e_i) = ∑ k, αMat k i • e_k`) and structure constants `precC i j k`, `succC i j k`
 (`e_i ≺ e_j = ∑ k, precC i j k • e_k`, `e_i ≻ e_j = ∑ k, succC i j k • e_k`). -/
-def ofStructureConstants (αMat : ι → ι → R) (precC succC : ι → ι → ι → R) :
+@[expose] def ofStructureConstants (αMat : ι → ι → R) (precC succC : ι → ι → ι → R) :
     HomSplitAlgebra R (ι → R) where
   twist :=
     { toFun := fun x k ↦ ∑ i : ι, αMat k i * x i
@@ -393,7 +393,7 @@ variable {R : Type u} [CommRing R] {A : Type v} [AddCommGroup A] [Module R A]
 /-- A vector-valued *Connes cocycle* on a Hom-magma `H = (A, *, α)` is an `R`-bilinear map
 `ω : A →ₗ[R] A →ₗ[R] A` satisfying twist equivariance `α(ω(x, y)) = ω(α(x), α(y))` and the
 cyclic cocycle identity `ω(a * b, α(c)) + ω(b * c, α(a)) + ω(c * a, α(b)) = 0`. -/
-def IsVectorConnesCocycle (H : HomMagma R A) (ω : A →ₗ[R] A →ₗ[R] A) : Prop :=
+@[expose] def IsVectorConnesCocycle (H : HomMagma R A) (ω : A →ₗ[R] A →ₗ[R] A) : Prop :=
   (∀ x y : A, H.twist (ω x y) = ω (H.twist x) (H.twist y)) ∧
   (∀ a b c : A,
     ω (H.mul a b) (H.twist c) + ω (H.mul b c) (H.twist a) + ω (H.mul c a) (H.twist b) = 0)
@@ -417,7 +417,7 @@ theorem isVectorConnesCocycle_iff (H : HomMagma R A) (ω : A →ₗ[R] A →ₗ[
   Iff.rfl
 
 /-- The `R`-submodule of all vector-valued Connes cocycles on a Hom-magma `H`. -/
-def connesCocycleSubmodule (H : HomMagma R A) : Submodule R (A →ₗ[R] A →ₗ[R] A) where
+@[expose] def connesCocycleSubmodule (H : HomMagma R A) : Submodule R (A →ₗ[R] A →ₗ[R] A) where
   carrier := {ω | IsVectorConnesCocycle H ω}
   zero_mem' := ⟨fun _ _ ↦ by simp, fun _ _ _ ↦ by simp⟩
   add_mem' {ω₁ ω₂} h₁ h₂ := by
@@ -487,7 +487,7 @@ theorem map_totalMagma_mul (e : HomSplitEquiv D₁ D₂) (x y : A) :
 
 /-- Transport an `R`-bilinear map `ω : A →ₗ[R] A →ₗ[R] A` along a split Hom-algebra equivalence
 `e : HomSplitEquiv D₁ D₂` via `x ↦ y ↦ e (ω (e.symm x) (e.symm y))`. -/
-def mapBilinear (e : HomSplitEquiv D₁ D₂) (ω : A →ₗ[R] A →ₗ[R] A) :
+@[expose] def mapBilinear (e : HomSplitEquiv D₁ D₂) (ω : A →ₗ[R] A →ₗ[R] A) :
     B →ₗ[R] B →ₗ[R] B where
   toFun x :=
     e.toLinearEquiv.toLinearMap.comp ((ω (e.symm x)).comp e.symm.toLinearEquiv.toLinearMap)
@@ -537,7 +537,7 @@ variable (R : Type u) [CommRing R]
 
 /-- Build an `R`-linear endomorphism of `Fin 2 → R` from its matrix entries `a₀₀, a₀₁, a₁₀, a₁₁`
 (`x ↦ ![a₀₀ * x 0 + a₀₁ * x 1, a₁₀ * x 0 + a₁₁ * x 1]`). -/
-def twoDimLinearMap (a₀₀ a₀₁ a₁₀ a₁₁ : R) : (Fin 2 → R) →ₗ[R] (Fin 2 → R) where
+@[expose] def twoDimLinearMap (a₀₀ a₀₁ a₁₀ a₁₁ : R) : (Fin 2 → R) →ₗ[R] (Fin 2 → R) where
   toFun x := ![a₀₀ * x 0 + a₀₁ * x 1, a₁₀ * x 0 + a₁₁ * x 1]
   map_add' x y := by ext i; fin_cases i <;> (simp; ring)
   map_smul' r x := by ext i; fin_cases i <;> (simp; ring)
@@ -546,7 +546,7 @@ def twoDimLinearMap (a₀₀ a₀₁ a₁₀ a₁₁ : R) : (Fin 2 → R) →ₗ
 `c000 .. c111` where the `0`-th coordinate is
 `c000*x0*y0 + c010*x0*y1 + c100*x1*y0 + c110*x1*y1` and the `1`-st coordinate is
 `c001*x0*y0 + c011*x0*y1 + c101*x1*y0 + c111*x1*y1`. -/
-def twoDimBilinMap (c000 c010 c100 c110 c001 c011 c101 c111 : R) :
+@[expose] def twoDimBilinMap (c000 c010 c100 c110 c001 c011 c101 c111 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) where
   toFun x :=
     { toFun := fun y ↦
@@ -562,62 +562,62 @@ end Helpers
 variable (R : Type u) [CommRing R]
 
 /-- Representative `A₁(m)`: `e₁ ≻ e₁ = e₀`, `e₁ ≺ e₁ = e₀`, `α(e₀) = e₀`, `α(e₁) = e₀ + e₁`. -/
-def twoDimA1 : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimA1 : HomSplitAlgebra R (Fin 2 → R) where
   twist := twoDimLinearMap R 1 1 0 1
   prec := twoDimBilinMap R 0 0 0 1 0 0 0 0
   succ := twoDimBilinMap R 0 0 0 1 0 0 0 0
 
 /-- Representative `A₂(m)`: `e₀ ≻ e₁ = e₀`, `e₁ ≻ e₀ = e₀`, `e₁ ≻ e₁ = e₀`, `e₀ ≺ e₁ = e₀`,
 `α(e₀) = 0`, `α(e₁) = e₀`. -/
-def twoDimA2 : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimA2 : HomSplitAlgebra R (Fin 2 → R) where
   twist := twoDimLinearMap R 0 1 0 0
   prec := twoDimBilinMap R 0 1 0 0 0 0 0 0
   succ := twoDimBilinMap R 0 1 1 1 0 0 0 0
 
 /-- Representative `A₃(m)`: `e₀ ≻ e₁ = e₀`, `e₁ ≻ e₀ = e₀`, `e₁ ≻ e₁ = e₀`, `e₀ ≺ e₁ = e₀`,
 `e₁ ≺ e₀ = e₀`, `α(e₀) = 0`, `α(e₁) = e₀`. -/
-def twoDimA3 : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimA3 : HomSplitAlgebra R (Fin 2 → R) where
   twist := twoDimLinearMap R 0 1 0 0
   prec := twoDimBilinMap R 0 1 1 0 0 0 0 0
   succ := twoDimBilinMap R 0 1 1 1 0 0 0 0
 
 /-- Representative `A₄`: `e₀ ≻ e₁ = e₀`, `e₁ ≻ e₀ = e₀`, `e₁ ≻ e₁ = e₀`, `e₁ ≺ e₀ = e₀`,
 `e₁ ≺ e₁ = e₀`, `α(e₀) = 0`, `α(e₁) = e₀`. -/
-def twoDimA4 : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimA4 : HomSplitAlgebra R (Fin 2 → R) where
   twist := twoDimLinearMap R 0 1 0 0
   prec := twoDimBilinMap R 0 0 1 1 0 0 0 0
   succ := twoDimBilinMap R 0 1 1 1 0 0 0 0
 
 /-- Non-multiplicative representative `A₅(nm)`: `e₀ ≻ e₀ = e₁`, `e₀ ≻ e₁ = e₁`, `e₁ ≻ e₀ = e₁`,
 `e₀ ≺ e₀ = e₁`, `e₀ ≺ e₁ = e₁`, `e₁ ≺ e₀ = e₁`, `α(e₀) = 0`, `α(e₁) = e₁`. -/
-def twoDimA5 : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimA5 : HomSplitAlgebra R (Fin 2 → R) where
   twist := twoDimLinearMap R 0 0 0 1
   prec := twoDimBilinMap R 0 0 0 0 1 1 1 0
   succ := twoDimBilinMap R 0 0 0 0 1 1 1 0
 
 /-- Non-multiplicative representative `A₆(nm)`: `e₀ ≻ e₁ = e₀`, `e₁ ≻ e₀ = e₀`, `e₁ ≻ e₁ = e₀`,
 `e₀ ≺ e₁ = e₀`, `e₁ ≺ e₀ = e₀`, `e₁ ≺ e₁ = e₀`, `α(e₀) = e₀`, `α(e₁) = 0`. -/
-def twoDimA6 : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimA6 : HomSplitAlgebra R (Fin 2 → R) where
   twist := twoDimLinearMap R 1 0 0 0
   prec := twoDimBilinMap R 0 1 1 1 0 0 0 0
   succ := twoDimBilinMap R 0 1 1 1 0 0 0 0
 
 /-- Representative `A₇(m)`: `e₀ ≻ e₀ = e₁`, `e₀ ≺ e₀ = e₁`, `α = id`. -/
-def twoDimA7 : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimA7 : HomSplitAlgebra R (Fin 2 → R) where
   twist := LinearMap.id
   prec := twoDimBilinMap R 0 0 0 0 1 0 0 0
   succ := twoDimBilinMap R 0 0 0 0 1 0 0 0
 
 /-- Additional untwisted multiplicative 2-dimensional Hom-rhizaform algebra omitted from the
 classification: `e₀ ≻ e₀ = e₁`, `≺ = 0`, `α = id`. -/
-def twoDimExtraUntwisted : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimExtraUntwisted : HomSplitAlgebra R (Fin 2 → R) where
   twist := LinearMap.id
   prec := 0
   succ := twoDimBilinMap R 0 0 0 0 1 0 0 0
 
 /-- Additional zero-twist multiplicative 2-dimensional Hom-rhizaform algebra omitted from the
 classification: `e₀ ≻ e₀ = e₀`, `≺ = 0`, `α = 0`. -/
-def twoDimExtraZeroTwist : HomSplitAlgebra R (Fin 2 → R) where
+@[expose] def twoDimExtraZeroTwist : HomSplitAlgebra R (Fin 2 → R) where
   twist := 0
   prec := 0
   succ := twoDimBilinMap R 1 0 0 0 0 0 0 0
@@ -813,7 +813,7 @@ section
 variable (R)
 
 /-- Explicit isomorphism `twoDimA5 R ≃ twoDimA6 R` obtained by swapping `e₀ ↔ e₁`. -/
-def twoDimA5_equiv_twoDimA6 :
+@[expose] def twoDimA5EquivTwoDimA6 :
     HomSplitEquiv (twoDimA5 R) (twoDimA6 R) where
   toLinearEquiv :=
     { toFun := fun x ↦ ![x 1, x 0]
@@ -830,11 +830,11 @@ end
 
 @[simp, grind =]
 theorem twoDimA5_equiv_twoDimA6_apply (x : Fin 2 → R) :
-    twoDimA5_equiv_twoDimA6 R x = ![x 1, x 0] := rfl
+    twoDimA5EquivTwoDimA6 R x = ![x 1, x 0] := rfl
 
 @[simp, grind =]
 theorem twoDimA5_equiv_twoDimA6_symm_apply (y : Fin 2 → R) :
-    (twoDimA5_equiv_twoDimA6 R).symm y = ![y 1, y 0] := rfl
+    (twoDimA5EquivTwoDimA6 R).symm y = ![y 1, y 0] := rfl
 
 section NonEquivInvariants
 
@@ -904,7 +904,7 @@ variable (R)
 
 /-- The six distinct 2-dimensional classified representatives
 `twoDimA1, twoDimA2, twoDimA3, twoDimA4, twoDimA5, twoDimA7` indexed by `Fin 6`. -/
-def twoDimClassifiedRep :
+@[expose] def twoDimClassifiedRep :
     Fin 6 → HomSplitAlgebra R (Fin 2 → R)
   | 0 => twoDimA1 R
   | 1 => twoDimA2 R
@@ -914,7 +914,7 @@ def twoDimClassifiedRep :
   | 5 => twoDimA7 R
 
 /-- The seven 2-dimensional algebras `twoDimA1 .. twoDimA7` indexed by `Fin 7`. -/
-def twoDimAllRep :
+@[expose] def twoDimAllRep :
     Fin 7 → HomSplitAlgebra R (Fin 2 → R)
   | 0 => twoDimA1 R
   | 1 => twoDimA2 R
@@ -1149,43 +1149,43 @@ variable (R : Type u) [CommRing R]
 
 /-- Parametric family of vector-valued Connes cocycles for `twoDimA1`:
 `ω(e₁, e₀) = c₂₁ e₀`, `ω(e₁, e₁) = c₂₂ e₀ + c₂₁ e₁`. -/
-def twoDimA1Cocycle (c21 c22 : R) :
+@[expose] def twoDimA1Cocycle (c21 c22 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
   twoDimBilinMap R 0 0 c21 c22 0 0 0 c21
 
 /-- Parametric family of vector-valued Connes cocycles for `twoDimA2`:
 `ω(e₀, e₁) = c₁₂ e₀`, `ω(e₁, e₀) = c₂₁ e₀`, `ω(e₁, e₁) = c₂₂ e₀`. -/
-def twoDimA2Cocycle (c12 c21 c22 : R) :
+@[expose] def twoDimA2Cocycle (c12 c21 c22 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
   twoDimBilinMap R 0 c12 c21 c22 0 0 0 0
 
 /-- Parametric family of vector-valued Connes cocycles for `twoDimA3`:
 `ω(e₀, e₁) = c₁₂ e₀`, `ω(e₁, e₀) = c₂₁ e₀`, `ω(e₁, e₁) = c₂₂ e₀`. -/
-def twoDimA3Cocycle (c12 c21 c22 : R) :
+@[expose] def twoDimA3Cocycle (c12 c21 c22 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
   twoDimA2Cocycle R c12 c21 c22
 
 /-- Parametric family of vector-valued Connes cocycles for `twoDimA4`:
 `ω(e₀, e₁) = c₁₂ e₀`, `ω(e₁, e₀) = c₂₁ e₀`, `ω(e₁, e₁) = c₂₂ e₀`. -/
-def twoDimA4Cocycle (c12 c21 c22 : R) :
+@[expose] def twoDimA4Cocycle (c12 c21 c22 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
   twoDimA2Cocycle R c12 c21 c22
 
 /-- Parametric family of vector-valued Connes cocycles for `twoDimA5`:
 `ω(e₀, e₀) = c₁₁ e₀`, `ω(e₀, e₁) = c₁₂ e₀`, `ω(e₁, e₀) = c₂₁ e₀`. -/
-def twoDimA5Cocycle (c11 c12 c21 : R) :
+@[expose] def twoDimA5Cocycle (c11 c12 c21 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
   twoDimBilinMap R c11 c12 c21 0 0 0 0 0
 
 /-- Parametric family of vector-valued Connes cocycles for `twoDimA6`:
 `ω(e₀, e₁) = c₁₂ e₁`, `ω(e₁, e₀) = c₂₁ e₁`, `ω(e₁, e₁) = c₂₂ e₁`. -/
-def twoDimA6Cocycle (c12 c21 c22 : R) :
+@[expose] def twoDimA6Cocycle (c12 c21 c22 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
   twoDimBilinMap R 0 0 0 0 0 c12 c21 c22
 
 /-- Parametric family of vector-valued Connes cocycles for `twoDimA7`:
 `ω(e₀, e₀) = c₁₁¹ e₀ + c₁₁² e₁`, `ω(e₀, e₁) = c₁₂¹ e₀ + c₁₂² e₁`. -/
-def twoDimA7Cocycle (c111 c112 c121 c122 : R) :
+@[expose] def twoDimA7Cocycle (c111 c112 c121 c122 : R) :
     (Fin 2 → R) →ₗ[R] (Fin 2 → R) →ₗ[R] (Fin 2 → R) :=
   twoDimBilinMap R c111 c121 0 0 c112 c122 0 0
 
@@ -1243,9 +1243,9 @@ private theorem fin2_bilin_ext {R : Type u} [CommRing R]
 private theorem vec2_zero {R : Type u} [CommRing R] : (![0, 0] : Fin 2 → R) = 0 := by
   ext i; fin_cases i <;> rfl
 
-private theorem mapBilinear_twoDimA5_equiv_twoDimA6 {R : Type u} [CommRing R]
+private theorem mapBilinear_twoDimA5EquivTwoDimA6 {R : Type u} [CommRing R]
     (c12 c21 c22 : R) :
-    (twoDimA5_equiv_twoDimA6 R).mapBilinear (twoDimA5Cocycle R c22 c21 c12) =
+    (twoDimA5EquivTwoDimA6 R).mapBilinear (twoDimA5Cocycle R c22 c21 c12) =
       twoDimA6Cocycle R c12 c21 c22 := by
   refine LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ ?_
   ext i
@@ -1426,12 +1426,12 @@ theorem isVectorConnesCocycle_twoDimA5_iff
     exact ⟨fun x y ↦ by ext i; fin_cases i <;> simp, fun a b c ↦ by ext i; fin_cases i <;> simp⟩
 
 /-- Exact characterization of vector-valued Connes cocycles on `twoDimA6`, transported from
-`twoDimA5` via `twoDimA5_equiv_twoDimA6`. -/
+`twoDimA5` via `twoDimA5EquivTwoDimA6`. -/
 theorem isVectorConnesCocycle_twoDimA6_iff
     (ω : (Fin 2 → F) →ₗ[F] (Fin 2 → F) →ₗ[F] (Fin 2 → F)) :
     IsVectorConnesCocycle (twoDimA6 F).totalMagma ω ↔
       ∃ c12 c21 c22 : F, ω = twoDimA6Cocycle F c12 c21 c22 := by
-  let e := twoDimA5_equiv_twoDimA6 F
+  let e := twoDimA5EquivTwoDimA6 F
   have hω : ω = e.mapBilinear (e.symm.mapBilinear ω) :=
     LinearMap.ext fun x ↦ LinearMap.ext fun y ↦ by simp [HomSplitEquiv.mapBilinear_apply]
   constructor
@@ -1440,9 +1440,9 @@ theorem isVectorConnesCocycle_twoDimA6_iff
       (e.symm.isVectorConnesCocycle_iff ω).mp h
     obtain ⟨c22, c21, c12, hc⟩ := (isVectorConnesCocycle_twoDimA5_iff (e.symm.mapBilinear ω)).mp h5
     refine ⟨c12, c21, c22, ?_⟩
-    rw [hω, hc, mapBilinear_twoDimA5_equiv_twoDimA6]
+    rw [hω, hc, mapBilinear_twoDimA5EquivTwoDimA6]
   · rintro ⟨c12, c21, c22, rfl⟩
-    rw [← mapBilinear_twoDimA5_equiv_twoDimA6 c12 c21 c22]
+    rw [← mapBilinear_twoDimA5EquivTwoDimA6 c12 c21 c22]
     exact (e.isVectorConnesCocycle_iff _).mp
       ((isVectorConnesCocycle_twoDimA5_iff _).mpr ⟨c22, c21, c12, rfl⟩)
 

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shohei Satake, "On cyclotomic
-   nearly-doubly-regular tournaments", arXiv:2502.12090v1, https://arxiv.org/abs/2502.12090v1.
+   nearly-doubly-regular tournaments", arXiv:2502.12090v2, https://arxiv.org/abs/2502.12090v2.
    Original paper copyright (c) 2025 Shohei Satake, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the quartic cyclotomic structure of $\mathbb{F}_q$ when $q \equiv 5 \pmod 8$
 and proves Theorem 8, Remark 9, Lemma 12, and
 Remark 13 from Sections 2 and 3 of Shohei Satake, *On cyclotomic nearly-doubly-regular tournaments*
-(`arXiv:2502.12090v1`):
+(`arXiv:2502.12090v2`):
 
 1. **Quartic and quadratic cyclotomic cosets for $q \equiv 5 \pmod 8$**:
    - Explicit power-exponent description, cardinalities, pairwise disjointness, union identities,

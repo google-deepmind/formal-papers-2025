@@ -24,24 +24,23 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 # Sharp Growth Rate Inequality on the Periodic Slab
 
 Formalizes $\Lambda = \sup_{k \in L^{-1}\mathbb{Z}\setminus\{0\}} \lambda_1(k)$
-(`\eqref{GrowthRate}`), uniform Rayleigh upper bounds, high-wavenumber negativity, finite-lattice
-attainment of $\Lambda$, full 2D Proposition 4.1 (`\label{PropSharpGrowthRate}`, Eq.
-`\eqref{eq:4.27}`, `Navier-revision.tex`, lines 593–600) via horizontal Fourier decomposition
-(`AddCircle`) and Parseval's identity under `NavierSlip.HasZeroHorizMean`, and
-`counterexample_constant_shear_growth_rate` on $(1, 0)$.
+(Eq. (4.1)), uniform Rayleigh upper bounds, high-wavenumber negativity, finite-lattice
+attainment of $\Lambda$, full 2D Proposition 4.1 (Eq. (4.8), `Navier-revision.tex`, lines 593–600)
+via horizontal Fourier decomposition (`AddCircle`) and Parseval's identity under
+`NavierSlip.HasZeroHorizMean`, and `counterexample_constant_shear_growth_rate` on $(1, 0)$.
 
 ## Source correspondence
 
 - Definition (`Navier-revision.tex` (`arXiv:2512.23946v2`),
-  `\eqref{GrowthRate}`, line 507): `rayleighGrowth1D`, `firstGrowthRate`, `maxGrowthRate`,
+  Eq. (4.1), line 507): `rayleighGrowth1D`, `firstGrowthRate`, `maxGrowthRate`,
   `bddAbove_growthRates_over_lattice`, `exists_maxGrowthRate`.
-- Proposition 4.1 (`\label{PropSharpGrowthRate}`, Eq. `\eqref{eq:4.27}`, `Navier-revision.tex`,
+- Proposition 4.1 (Eq. (4.8), `Navier-revision.tex`,
   lines 593–600): `modewise_slab_energy_le`, `complex_modewise_slab_energy_le`,
   `propSharpGrowthRate`, `propSharpGrowthRate_maxGrowthRate`, `propSharpGrowthRate_periodicCell`.
 
 ## Formalization notes
 
-- Proposition 4.1 (`\label{PropSharpGrowthRate}`, `\eqref{eq:4.27}`, `Navier-revision.tex`,
+- Proposition 4.1 (Eq. (4.8), `Navier-revision.tex`,
   lines 593–600) omits the horizontal zero-mean condition
   $\int_{2\pi L \mathbb{T}} w_1(x_1, x_2)\,dx_1 = 0$, witnessed by
   `counterexample_constant_shear_growth_rate` on $\mathbf{w} = (1, 0)$.
@@ -58,7 +57,7 @@ open scoped Interval ContDiff Topology ENNReal NNReal
 
 /-! ### 1D Rayleigh quotient, `firstGrowthRate`, `maxGrowthRate`, and attainment -/
 
-/-- 1D Rayleigh quotient on $\tilde{H}^2((-1, 1))$ (`\label{PropLambda1}`). -/
+/-- 1D Rayleigh quotient on $\tilde{H}^2((-1, 1))$ (Proposition 3.3). -/
 def rayleighGrowth1D (k μ : ℝ) (Ξ : ℝ × ℝ) (ϕ : H2ZeroSlab) : ℝ :=
   (Ξ.1 * (ϕ.deriv (-1)) ^ 2 + Ξ.2 * (ϕ.deriv 1) ^ 2 -
     μ * ∫ x in (-1 : ℝ)..1,
@@ -95,7 +94,7 @@ theorem firstGrowthRate_eq_rayleigh (k μ : ℝ) (Ξ : ℝ × ℝ) :
   simp only [mem_ofPred_eq, H2ZeroSlab.deriv2Lp_ne_zero_iff]
 
 /-- Maximum linear growth rate $\Lambda = \sup_{k \in L^{-1}\mathbb{Z}\setminus\{0\}}
-\lambda_1(k)$ from `\eqref{GrowthRate}`. -/
+\lambda_1(k)$ from Eq. (4.1). -/
 def maxGrowthRate (L μ : ℝ) (Ξ : ℝ × ℝ) : ℝ :=
   sSup { r : ℝ | ∃ n : ℤ, n ≠ 0 ∧ r = firstGrowthRate ((n : ℝ) / L) μ Ξ }
 
@@ -633,7 +632,7 @@ private lemma iterated_sum_fin2 {L : ℝ} (hL : 0 < L) {f : Fin 2 → Vec2 → �
       simp [Fin.sum_univ_two]).trans (intervalIntegral.integral_add ((hii 0).1 x₁ hx₁)
       ((hii 1).1 x₁ hx₁)), intervalIntegral.integral_add (hii 0).2 (hii 1).2]
 
-/-- **Proposition 4.1** (`\label{PropSharpGrowthRate}`, Eq. `\eqref{eq:4.27}`,
+/-- **Proposition 4.1** (Eq. (4.8),
 `Navier-revision.tex`, lines 593–600, `arXiv:2512.23946v2`): for any $C^2$ horizontally
 $2\pi L$-periodic divergence-free velocity field $\mathbf{w} = (w_1, w_2)$ on
 $\mathbb{R} \times [-1, 1]$ satisfying impermeability $w_2(x_1, \pm 1) = 0$ and
@@ -888,9 +887,8 @@ theorem norm_fderiv_sq_le_frobenius (T : Vec2 →L[ℝ] Vec2) :
         (T (EuclideanSpace.single 1 1)) 1 - v 1 * (T (EuclideanSpace.single 0 1)) 1)])
       (mul_nonneg (Real.sqrt_nonneg S) (norm_nonneg v)))
 
-/-- Period-cell formulation of Proposition 4.1 (`\label{PropSharpGrowthRate}`,
-Eq. `\eqref{eq:4.27}`, `Navier-revision.tex`, lines 593–600) using `NavierSlip.periodicCell L`
-and `NavierSlip.cellL2NormSq L w`. -/
+/-- Period-cell formulation of Proposition 4.1 (Eq. (4.8), `Navier-revision.tex`, lines 593–600)
+using `NavierSlip.periodicCell L` and `NavierSlip.cellL2NormSq L w`. -/
 theorem propSharpGrowthRate_periodicCell {L μ Λ : ℝ} {Ξ : ℝ × ℝ} {U : Set Vec2} {w : Vec2 → Vec2}
     (hL : 0 < L) (hμ : 0 < μ) (hU : IsOpen U) (hstrip : NavierSlip.closedChannelStrip ⊆ U)
     (hw : ContDiffOn ℝ 2 w U)
@@ -918,9 +916,8 @@ theorem propSharpGrowthRate_periodicCell {L μ Λ : ℝ} {Ξ : ℝ × ℝ} {U : 
     ← mkVec2_eq_pt2, NavierSlip.cellL2NormSq_apply, ← mkVec2_eq_pt2]
   exact propSharpGrowthRate hL hμ hU hstrip hw hdiv hw_per hw_bdry hw_mean hΛ
 
-/-- Explicit counterexample showing why Proposition 4.1 (`\label{PropSharpGrowthRate}`,
-Eq. `\eqref{eq:4.27}`, `Navier-revision.tex`, lines 593–600, `arXiv:2512.23946v2`) omits
-and requires the horizontal zero-mean condition
+/-- Explicit counterexample showing why Proposition 4.1 (Eq. (4.8), `Navier-revision.tex`,
+lines 593–600, `arXiv:2512.23946v2`) omits and requires the horizontal zero-mean condition
 $\int_{2\pi L \mathbb{T}} w_1(x_1, x_2)\,dx_1 = 0$: for the constant horizontal shear flow
 $\mathbf{w}(x_1, x_2) = (1, 0)$ on $(0, 2\pi L) \times (-1, 1)$ ($L > 0$), whenever
 $2\Lambda < \xi_+ + \xi_-$, the boundary-slip energy $2\pi L(\xi_+ + \xi_-)$ strictly exceeds

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruifen Ma, Yanjing Sun, Xiaofei Qi,
    "Several kinds of Gaussian quantum channels related to Einstein-Podolsky-Rosen steering",
-   arXiv:2511.05003 (v1), https://arxiv.org/abs/2511.05003. Original paper copyright (c) 2026
+   arXiv:2511.05003 (v2), https://arxiv.org/abs/2511.05003. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2511_05003.SteeringDefs
 
 /-!
-# Source Discrepancies, Counterexamples, and Sharp Repairs (`arXiv:2511.05003v1`)
+# Source Discrepancies, Counterexamples, and Sharp Repairs (`arXiv:2511.05003v2`)
 
 This module records compiling genuine-carrier counterexamples and sharp repairs for three
 discrepancies in Ruifen Ma, Yanjing Sun, and Xiaofei Qi, *"Several kinds of Gaussian quantum
-channels related to Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v1`:
+channels related to Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v2`:
 
 1. **Theorem 8 (`\label{TH300}`, Eq. `\eqref{N51}`, Section IV & Appendix) and Section II.C
    strict inclusion**: `erratumChannel1` on `Fin 1 ⊕ Fin 1` ($K = \begin{pmatrix} 0_2 & 0_2 \\

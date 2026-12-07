@@ -16,7 +16,7 @@ public import Papers.arxiv_2508_05284.ErrorModels
 public import PaperLib.InformationTheory.Coding.RationalFunction.PolynomialQuotient
 public import PaperLib.InformationTheory.Coding.RationalFunction.SplitPolynomial
 public import PaperLib.InformationTheory.Coding.RationalFunction.CoprimeTupleCount
-public import TauCeti.Probability.Distributions.Uniform.Finite
+public import Mathlib.Probability.Distributions.Uniform
 public import Mathlib.Algebra.Field.ZMod
 
 /-!
@@ -94,7 +94,7 @@ private theorem sum_Icc_one_pow (r : ℝ) (hr : 1 < r) (ν : ℕ) :
         ext k; simp only [Finset.mem_Icc, Finset.mem_insert]; omega
       rw [hIcc, Finset.sum_insert (by simp), ih]; field_simp [hr0, hden0]; ring
 
-/-- **Lemma 2.6** (`\label{lm:EulerFormula}`, `main.tex:673-685`), natural-number cardinality. -/
+/-- **Lemma 2.6** (`main.tex:673-685`), natural-number cardinality. -/
 theorem ncard_coprimeTupleSet_divisor [Fintype F] [DecidableEq F] {Λ η : F[X]} (ℓ : ℕ)
     (hΛm : Λ.Monic) (hΛs : Λ.Splits) (hηm : η.Monic) (hηd : η ∣ Λ) :
     (Polynomial.coprimeTupleSet Λ η ℓ).ncard =
@@ -102,7 +102,7 @@ theorem ncard_coprimeTupleSet_divisor [Fintype F] [DecidableEq F] {Λ η : F[X]}
         (Fintype.card F ^ ℓ - 1) * Fintype.card F ^ (ℓ * ((Λ / η).rootMultiplicity a - 1)) :=
   Polynomial.ncard_coprimeTupleSet ℓ hΛm hΛs hηm hηd
 
-/-- **Lemma 2.6** (`\label{lm:EulerFormula}`, `main.tex:673-685`), real-valued Euler product. -/
+/-- **Lemma 2.6** (`main.tex:673-685`), real-valued Euler product. -/
 theorem real_ncard_coprimeTupleSet_divisor [Fintype F] [DecidableEq F] {Λ η : F[X]} (ℓ : ℕ)
     (hΛm : Λ.Monic) (hΛs : Λ.Splits) (hηm : η.Monic) (hηd : η ∣ Λ) :
     ((Polynomial.coprimeTupleSet Λ η ℓ).ncard : ℝ) =
@@ -110,7 +110,7 @@ theorem real_ncard_coprimeTupleSet_divisor [Fintype F] [DecidableEq F] {Λ η : 
         ∏ _a ∈ (Λ / η).roots.toFinset, (1 - 1 / (Fintype.card F : ℝ) ^ ℓ) :=
   Polynomial.real_ncard_coprimeTupleSet ℓ hΛm hΛs hηm hηd
 
-/-- **Lemma 2.16** (`\label{lm:sumOverDivisorsPOLY}`, `main.tex:1062-1099`): divisor sum. -/
+/-- **Lemma 2.16** (`main.tex:1062-1099`): divisor sum. -/
 theorem sum_monicDivisors_prod_roots_eq [DecidableEq F] {Λ : F[X]}
     (hΛm : Λ.Monic) (hΛs : Λ.Splits) (f : ℕ → ℝ) (hf0 : f 0 = 1) :
     ∑ η ∈ (Polynomial.finite_monicDvd hΛm.ne_zero).toFinset,
@@ -559,7 +559,7 @@ private theorem coprimeTupleSet_card_factor_ratio {F : Type*} [Field F] [Decidab
       Nat.card_coe_set_eq]
   rw [hcard_sub, hcard_tot]; ring
 
-/-- **Lemma 2.15** (`\label{lm:probagpe}`, `main.tex:981-1059`), generalized to arbitrary monic
+/-- **Lemma 2.15** (`main.tex:981-1059`), generalized to arbitrary monic
 splitting modulus `Λ` and cutoff `C : ℤ`. -/
 theorem prob_coprimeTupleSet_mul_mem_polyModDegLe_le
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]

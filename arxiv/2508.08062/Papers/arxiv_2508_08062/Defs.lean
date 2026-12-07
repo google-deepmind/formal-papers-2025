@@ -33,12 +33,12 @@ LP"* (`arXiv:2508.08062`, dated 2026-07-10).
 ## Source correspondence
 
 Anchored to `INFORMS-IJOC-Template.tex` (`arXiv:2508.08062`, dated
-2026-07-10), Section `\label{se:problem-satement}` (lines 241–309):
-- `\eqref{LP-O}`: `LPBoxProblem`, `LPBoxProblem.IsBoxWellPosed`, `LPBoxProblem.primalBox`,
+2026-07-10), Section 2.1 (`INFORMS-IJOC-Template.tex:241–309`):
+- Eq. (2): `LPBoxProblem`, `LPBoxProblem.IsBoxWellPosed`, `LPBoxProblem.primalBox`,
   `LPBoxProblem.IsPrimalFeasible`, `LPBoxProblem.IsPrimalOptimal`.
-- `\eqref{LAG}`, `\eqref{DUAL-1}`: `effLowerPairing`, `effUpperPairing`,
+- Eqs. (3), (4): `effLowerPairing`, `effUpperPairing`,
   `LPBoxProblem.lagrangian`, `LPBoxProblem.dualObj`, `LPBoxProblem.dualStationary`.
-- `\eqref{lambda-case}`, `\eqref{DUAL-2}`: `LPBoxProblem.K`, `LPBoxProblem.q`,
+- Eqs. (5), (6): `LPBoxProblem.K`, `LPBoxProblem.q`,
   `LPBoxProblem.dualCone`, `dualBoundInterval`, `LPBoxProblem.dualBoundCone`,
   `LPBoxProblem.IsDualFeasible`, `LPBoxProblem.IsDualOptimal`, `LPBoxProblem.IsKKTSolution`.
 

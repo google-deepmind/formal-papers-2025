@@ -1,14 +1,16 @@
 # Probabilistic Construction of Some Extremal $p$-Groups
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: *Probabilistic construction of some extremal $p$-groups*
 - **Authors**: Sean Eberhard, Luca Sabatini
-- **Version**: `arXiv:2502.05821v1` (`https://arxiv.org/abs/2502.05821`)
+- **Version**: `arXiv:2502.05821v2` (`https://arxiv.org/abs/2502.05821`)
 - **Journal / DOI**: *Journal of Algebra* (2025), DOI `10.1016/j.jalgebra.2025.06.013`
 - **Lean Namespace**: `Papers.arxiv_2502_05821` (`Papers/arxiv-2502.05821.lean`)
 
 ## Overview & Scope
 
-This formalization covers all definitions, lemmas, propositions, main existence theorems, and explicit Appendix A.2 computational witnesses from `main.tex` (`arXiv:2502.05821v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This formalization covers all definitions, lemmas, propositions, main existence theorems, and explicit Appendix A.2 computational witnesses from `main.tex` (`arXiv:2502.05821v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Extremal bounds for ab-maximal and $d$-maximal $p$-groups (Section 2)**:
    - Thompson's theorem (`Theorem 2.1`: $G' \le Z(G)$ for ab-maximal $p$-groups) and the sharp bound $|G : G'| \ge |Z(G)| p^3$ for nonabelian ab-maximal $p$-groups (`Lemma 2.2`).

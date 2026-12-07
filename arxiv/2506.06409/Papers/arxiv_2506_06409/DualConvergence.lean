@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dor Tsur, Carol Xuan Long, Claudio Mayrink
    Verdun, Hsiang Hsu, Chen-Fu Chen, Haim Permuter, Sajani Vithana, Flavio P. Calmon,
    "HeavyWater and SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token
-   Predictions", arXiv:2506.06409 (v1), https://arxiv.org/abs/2506.06409v1. Original paper
+   Predictions", arXiv:2506.06409 (v2), https://arxiv.org/abs/2506.06409v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,9 +12,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Probability.StrongLaw
+public import Mathlib.Probability.IdentDistrib
+public import Mathlib.Probability.Independence.Basic
 public import Papers.arxiv_2506_06409.OptimalTransportDuality
 public import TauCeti.Topology.Semicontinuity.GammaConvergence
+
+import Mathlib.Probability.StrongLaw
 
 /-!
 # Coercivity, Population Dual Objective, and Almost-Sure Dual Convergence
@@ -23,7 +26,7 @@ This module formalizes the population dual objective, coercivity on the normaliz
 hyperplane, equicoercivity, and Theorem `thm:minimizer_convergence` (`appendix.tex:534-615`) of
 Tsur, Long, Mayrink Verdun, Hsu, Chen, Permuter, Vithana, and Calmon, *"HeavyWater and
 SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predictions"*,
-`arXiv:2506.06409v1`.
+`arXiv:2506.06409v2`.
 
 ## Main declarations
 
@@ -51,10 +54,12 @@ SimplexWater: Distortion-Free LLM Watermarks for Low-Entropy Next-Token Predicti
 
 ## Formalization Notes
 
-None in this module.
+See `README.md#formalization-notes`: `tendsto_primalOTValue_ae` and
+`tendsto_minimizer_of_unique_ae` explicitly assume full token support `∀ i : ι, 0 < (p i).toReal`
+to ensure coercivity on `NormPot ι i₀` (matching finite softmax logits in the paper).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_06409
 
@@ -74,7 +79,7 @@ def normalizePot {ι : Type*} (i₀ : ι) (α : ι → ℝ) : NormPot ι i₀ :=
   ⟨fun i ↦ α i - α i₀, sub_self _⟩
 
 lemma normalizePot_val {ι : Type*} (i₀ : ι) (α : ι → ℝ) (i : ι) :
-    (normalizePot i₀ α).1 i = α i - α i₀ := rfl
+    (normalizePot i₀ α).1 i = α i - α i₀ := (rfl)
 
 lemma isClosed_normPot {ι : Type*} (i₀ : ι) : IsClosed {α : ι → ℝ | α i₀ = 0} :=
   isClosed_eq (continuous_apply i₀) continuous_const
@@ -173,7 +178,7 @@ noncomputable def popDualObj (p : PMF ι) (Z : ι → Ω → ℝ) (P : Measure �
 lemma popDualObj_def (p : PMF ι) (Z : ι → Ω → ℝ) (P : Measure Ω) (α : ι → ℝ) :
     popDualObj p Z P α =
       ∑ x : ι, (p x).toReal * α x +
-        ∫ ω, Finset.univ.sup' Finset.univ_nonempty (fun x ↦ Z x ω - α x) ∂P := rfl
+        ∫ ω, Finset.univ.sup' Finset.univ_nonempty (fun x ↦ Z x ω - α x) ∂P := (rfl)
 
 /-- Integrability of `ω ↦ max_x (Z x ω - α x)` whenever each coordinate `Z x` is integrable. -/
 lemma integrable_sup'_sub {Z : ι → Ω → ℝ} {P : Measure Ω} [IsFiniteMeasure P]
@@ -556,7 +561,7 @@ def sampleScore (Z : ℕ → ι → Ω → ℝ) (k : ℕ) (ω : Ω) : ι → Fin
   fun i s ↦ Z s.1 i ω
 
 lemma sampleScore_def (Z : ℕ → ι → Ω → ℝ) (k : ℕ) (ω : Ω) :
-    sampleScore Z k ω = fun i (s : Fin (k + 1)) ↦ Z s.1 i ω := rfl
+    sampleScore Z k ω = fun i (s : Fin (k + 1)) ↦ Z s.1 i ω := (rfl)
 
 lemma tendsto_fin_avg_of_strong_law {X : ℕ → ℝ} {L : ℝ}
     (h : Tendsto (fun n : ℕ ↦ (∑ s ∈ Finset.range n, X s) / (n : ℝ)) atTop (𝓝 L)) :

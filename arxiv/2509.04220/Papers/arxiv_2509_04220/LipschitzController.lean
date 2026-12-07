@@ -21,7 +21,7 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 /-!
 # Local Lipschitz Continuity of the Multi-ECBF QP Controller (Lemma 3)
 
-Formalizes Lemma 3 (`\label{lemma:lipschitz}`, `main.tex:311–340`) of Cohen, Lavretsky, and
+Formalizes Lemma 3 (`main.tex:311–340`) of Cohen, Lavretsky, and
 Ames (`arXiv:2509.04220v1`):
 
 1. **Finite continuous Lipschitz selection (`lipschitzOnWith_of_continuousOn_of_mem_finite`)**:
@@ -48,7 +48,7 @@ Ames (`arXiv:2509.04220v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Filter Matrix Optimization Set Topology
 open scoped Matrix.Norms.Frobenius NNReal RealInnerProductSpace
@@ -400,6 +400,9 @@ output channel `i`. -/
 def IsValidActiveSet (m : ℕ) (I : Finset (Fin m ⊕ Fin m)) : Prop :=
   ∀ i : Fin m, ¬(Sum.inl i ∈ I ∧ Sum.inr i ∈ I)
 
+theorem isValidActiveSet_def (m : ℕ) (I : Finset (Fin m ⊕ Fin m)) :
+    IsValidActiveSet m I = ∀ i : Fin m, ¬(Sum.inl i ∈ I ∧ Sum.inr i ∈ I) := by rfl
+
 /-- At most `m` constraints in the multi-ECBF QP can be simultaneously active
 (`main.tex:320-329`, Lemma 3). -/
 theorem card_le_of_isValidActiveSet {m : ℕ} {I : Finset (Fin m ⊕ Fin m)}
@@ -499,6 +502,24 @@ noncomputable def multiECBFActiveBranch (sys : ControlAffineSystem n m)
   let M_I := D_I * (G x)⁻¹ * D_Iᵀ
   let lam_I := -(M_I⁻¹ *ᵥ (c_I + D_I *ᵥ (kd x).ofLp))
   exact WithLp.toLp 2 ((kd x).ofLp + (G x)⁻¹ *ᵥ (D_Iᵀ *ᵥ lam_I))
+
+theorem multiECBFActiveBranch_def (sys : ControlAffineSystem n m)
+    (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
+    (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
+    (G : EuclideanSpace ℝ (Fin n) → Matrix (Fin m) (Fin m) ℝ)
+    (kd : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+    (I : Finset (Fin m ⊕ Fin m)) (x : EuclideanSpace ℝ (Fin n)) :
+    multiECBFActiveBranch sys y r hr α yMin yMax G kd I x =
+      let D_I : Matrix {j // j ∈ I} (Fin m) ℝ :=
+        Matrix.of fun a l ↦ (multiECBFConstraintDir sys y r x a.1).ofLp l
+      let c_I : {j // j ∈ I} → ℝ :=
+        fun a ↦ multiECBFConstraintVec sys y r hr α yMin yMax x a.1
+      let M_I := D_I * (G x)⁻¹ * D_Iᵀ
+      let lam_I := -(M_I⁻¹ *ᵥ (c_I + D_I *ᵥ (kd x).ofLp))
+      WithLp.toLp 2 ((kd x).ofLp + (G x)⁻¹ *ᵥ (D_Iᵀ *ᵥ lam_I)) := by
+  classical
+  rfl
 
 private lemma posDef_of_isHermitian_of_dotProduct_mulVec_pos {ι : Type*} [Fintype ι]
     {M : Matrix ι ι ℝ} (hH : M.IsHermitian) (hpos : ∀ v : ι → ℝ, v ≠ 0 → 0 < v ⬝ᵥ (M *ᵥ v)) :

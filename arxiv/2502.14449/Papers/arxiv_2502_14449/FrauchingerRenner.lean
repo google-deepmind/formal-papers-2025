@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Helling, "Bohmian Mechanics fails
-   to compute multi-time correlations", arXiv:2502.14449 (v1), https://arxiv.org/abs/2502.14449v1.
+   to compute multi-time correlations", arXiv:2502.14449 (v2), https://arxiv.org/abs/2502.14449v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.Integral.Prod
 # Frauchinger–Renner States, Two-Box Spatial Analog, and Classical Realizability
 
 Appendix (`GHZbohm.tex`, L669–798) of R. C. Helling, *Bohmian Mechanics fails to compute
-multi-time correlations*, `arXiv:2502.14449v1`, proved under standard Lean axioms.
+multi-time correlations*, `arXiv:2502.14449v2`, proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ multi-time correlations*, `arXiv:2502.14449v1`, proved under standard Lean axiom
 
 ## Source correspondence
 
-* `GHZbohm.tex` (`arXiv:2502.14449v1`, Appendix, L669–798): `\leftarrow/\rightarrow`,
+* `GHZbohm.tex` (`arXiv:2502.14449v2`, Appendix, L669–798): `\leftarrow/\rightarrow`,
   `\circlearrowleft/\circlearrowright`, `\Psi_{FR}`, `f(x)/b(x)`, `P^\pm_t`, `L737, L753, L763`,
   and `L770–797`.
 

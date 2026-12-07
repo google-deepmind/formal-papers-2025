@@ -1,8 +1,10 @@
 # Robust Feedback Control of Collisional Plasma Dynamics in Presence of Uncertainties
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Giacomo Albi, Giacomo Dimarco, Federica Ferrarese, and Lorenzo Pareschi,
 *Robust feedback control of collisional plasma dynamics in presence of uncertainties*
-(`arXiv:2505.19992v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`,
+(`arXiv:2505.19992v2`), proved under **standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Source & Attribution
@@ -10,7 +12,7 @@ Lean 4 formalization of Giacomo Albi, Giacomo Dimarco, Federica Ferrarese, and L
 - **Title**: *Robust feedback control of collisional plasma dynamics in presence of uncertainties*
 - **Author(s)**: Giacomo Albi, Giacomo Dimarco, Federica Ferrarese, Lorenzo Pareschi
 - **Copyright**: Copyright © 2025 Giacomo Albi, Giacomo Dimarco, Federica Ferrarese, Lorenzo Pareschi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.19992 (`arXiv:2505.19992v1`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2505.19992 (`arXiv:2505.19992v2`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,7 +22,7 @@ Lean 4 formalization of Giacomo Albi, Giacomo Dimarco, Federica Ferrarese, and L
 All proofs in `Papers/arxiv-2505.19992/` are checked under **standard Lean axioms** (`propext`,
 `Classical.choice`, `Quot.sound`):
 
-- **Formalized analytical & numerical framework (`arXiv:2505.19992v1`)**:
+- **Formalized analytical & numerical framework (`arXiv:2505.19992v2`)**:
   - **Section 1 & Section 2.1 (`VlasovBGKModel.lean`)**: 2D orthogonal magnetic cross-product
     $\mathbf{v}_\perp \times \mathbf{B}_{\mathrm{ext}}$, Lorentz force, self-consistent collisional
     Vlasov–Poisson–BGK residual, macroscopic moments $(\rho, \mathbf{U}, T)$, normalized 2D
@@ -66,7 +68,7 @@ All proofs in `Papers/arxiv-2505.19992/` are checked under **standard Lean axiom
 
 ## Module Map
 
-| Source (`arXiv:2505.19992v1`) | Lean Module | Key Declarations |
+| Source (`arXiv:2505.19992v2`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 1 & Section 2.1 (Vlasov–Poisson–BGK equations and continuous control objective) | `Papers/arxiv-2505.19992/VlasovBGKModel.lean` | `orthogonalCrossB`, `lorentzForce`, `vlasovBGKResidual`, `chargeDensity`, `meanVelocity`, `temperature`, `localMaxwellian`, `bgkOperator`, `relaxationStep`, `moments_localMaxwellian`, `bgkOperator_conserves_moments`, `relaxationStep_conserves_moments`, `hasDerivAt_relaxationStep_eq_bgkOperator`, `linearDiscrepancyD`, `momentFunctional`, `momentVarianceFunctional`, `runningCostD`, `statOperator`, `expectationOperator`, `worstCaseOperator`, `introControlObjective`, `continuousControlObjective` |
 | Section 2.2 (Poisson coupling, uncertainty moments, Algorithm 1) & Section 4.1.1 (collocation error diagnostic) | `Papers/arxiv-2505.19992/StochasticCollocation.lean` | `IsPoissonPotential`, `poisson_divergence_eq`, `uncertaintyExpectation`, `uncertaintyVariance`, `uncertaintyVariance_eq_variance`, `scExpectation`, `scVariance`, `scMeasure`, `isProbabilityMeasure_scMeasure`, `memLp_scMeasure`, `gaussLegendreCollocationExpectation`, `gaussLegendreCollocation_exact_poly`, `abs_integral_sub_gaussLegendre_le_bernsteinEllipse`, `abs_expectation_sub_gaussLegendre_le_of_isUniform`, `scCollocationInfError`, `le_scCollocationInfError` |

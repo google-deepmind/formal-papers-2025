@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Papers.arxiv_2506_11303.Defs
 
 import Mathlib.Tactic.LinearCombination
@@ -11,32 +20,32 @@ Identities for a pair of primitive axes `a` and `b` of Jordan type $1/2$ in a co
 nonassociative algebra equipped with a Frobenius bilinear form over a field of characteristic
 $\ne 2$, proved under standard Lean axioms. This module formalizes Section 4 (Part 1) and the
 introductory summary theorem of Yoav Segev, *Two axes in non-associative algebras with a Frobenius
-form* (`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+form* (`arXiv:2506.11303v6`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
-- Lemma 4.1 (`\label{Q}`): `lemmaQ_part1`, `lemmaQ_part2`, `lemmaQ_part3a`, `lemmaQ_part3b`,
+- Lemma 4.1: `lemmaQ_part1`, `lemmaQ_part2`, `lemmaQ_part3a`, `lemmaQ_part3b`,
   `frobenius_bZero_self`, `lemmaQ_part3c`, `lemmaQ_part3d`, `lemmaQ_part3e`, `lemmaQ_part4`,
   `lemmaQ_part5a`, `lemmaQ_part5b`
-- Lemma 4.2 (`\label{P}`): `lemmaP_part1`, `lemmaP_part1'`, `lemmaP_part2`, `lemmaP_part3`,
+- Lemma 4.2: `lemmaP_part1`, `lemmaP_part1'`, `lemmaP_part2`, `lemmaP_part3`,
   `lemmaP_part4a`, `lemmaP_part4b`, `lemmaP_part4c`, `lemmaP_part4d`, `lemmaP_part5a`,
   `lemmaP_part5b`, `lemmaP_part5c`, `lemmaP_part5d`, `lemmaP_part6`, `lemmaP_part7`,
   `lemmaP_part8a`, `lemmaP_part8b`, `lemmaP_part9`, `lemmaP_part10a`, `lemmaP_part10b`
-- Lemma 4.6 (`\label{P1}`): `lemmaP1_part1`, `lemmaP1_part2`, `lemmaP1_part3`, `lemmaP1_part4`,
+- Lemma 4.6: `lemmaP1_part1`, `lemmaP1_part2`, `lemmaP1_part3`, `lemmaP1_part4`,
   `lemmaP1_part5`
-- Lemma 4.8 (`\label{Pa0}`): `lemmaPa0_part1`, `lemmaPa0_part2`, `lemmaPa0_part3`, `lemmaPa0_part4`
-- Theorem 4.9 (`\label{SI}` / Intro Theorem `\label{ISI}`): `thmSI_part1`, `thmSI_part2`,
+- Lemma 4.8: `lemmaPa0_part1`, `lemmaPa0_part2`, `lemmaPa0_part3`, `lemmaPa0_part4`
+- Theorem 4.9 / Theorem 1.4: `thmSI_part1`, `thmSI_part2`,
   `thmSI_part3`, `thmSI_part4a`, `thmSI_part4b`, `thmSI_part5`, `thmSI_part6`, `thmSI_part7`,
   `thmSI_part8`, `thmSI`
 
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 4, Lemma 4.1 (`\label{Q}`, lines 980–1145)
-  - Section 4, Lemma 4.2 (`\label{P}`, lines 1148–1965)
-  - Section 4, Lemma 4.6 (`\label{P1}`, lines 2554–2591)
-  - Section 4, Lemma 4.8 (`\label{Pa0}`, lines 2631–2706)
-  - Section 4, Theorem 4.9 (`\label{SI}`, lines 2711–2747) and Section 1, Theorem `\label{ISI}`
+  - Section 4, Lemma 4.1 (lines 980–1145)
+  - Section 4, Lemma 4.2 (lines 1148–1965)
+  - Section 4, Lemma 4.6 (lines 2554–2591)
+  - Section 4, Lemma 4.8 (lines 2631–2706)
+  - Section 4, Theorem 4.9 (lines 2711–2747) and Section 1, Theorem 1.4
     (lines 365–398)
 -/
 
@@ -66,7 +75,7 @@ private lemma two_inv_mul_two_inv {K : Type*} [Field K] [NeZero (2 : K)] :
     (2⁻¹ : K) * (2⁻¹ : K) = 4⁻¹ := by
   have := NeZero.ne (2 : K); have := four_ne_zero (K := K); field_simp; ring
 
-/-! ### 1. Lemma 4.1 (`\label{Q}`) -/
+/-! ### 1. Lemma 4.1 -/
 
 section LemmaQ
 
@@ -489,7 +498,7 @@ theorem lemmaQ_part5b {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B)
 
 end LemmaQ
 
-/-! ### 2. Lemma 4.2 (`\label{P}`) -/
+/-! ### 2. Lemma 4.2 -/
 
 section LemmaP
 
@@ -1071,7 +1080,7 @@ theorem lemmaP_part10b {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B)
 
 end LemmaP
 
-/-! ### 3. Lemma 4.6 (`\label{P1}`) -/
+/-! ### 3. Lemma 4.6 -/
 
 section LemmaP1
 
@@ -1182,7 +1191,7 @@ theorem lemmaP1_part5 {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B)
 
 end LemmaP1
 
-/-! ### 4. Lemma 4.7 (`\label{Pa0}`) -/
+/-! ### 4. Lemma 4.8 -/
 
 section LemmaPa0
 
@@ -1299,7 +1308,7 @@ theorem lemmaPa0_part4 {B : LinearMap.BilinForm K A} (hB : IsFrobeniusForm B)
 
 end LemmaPa0
 
-/-! ### 5. Theorem 4.8 (`\label{SI}` / Intro Theorem `\label{ISI}`) -/
+/-! ### 5. Theorem 4.9 / Theorem 1.4 -/
 
 section TheoremSI
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William De Deyn, Michael Herty, Giovanni
    Samaey, "Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based
-   Optimization", arXiv:2511.21466 (v1), https://arxiv.org/abs/2511.21466. Original paper
+   Optimization", arXiv:2511.21466 (v3), https://arxiv.org/abs/2511.21466. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Measure.Prod
 # Discrete Empirical Optimal Transport CBO for Two-Layer Neural Networks
 
 This module formalizes Section 5.3 (*Example 4: Square Approximation*, lines 608–636) of De Deyn,
-Herty, and Samaey (`arXiv:2511.21466v1`) under standard Lean axioms (`propext`, `Classical.choice`,
+Herty, and Samaey (`arXiv:2511.21466v3`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **Empirical parameter measures (`\eqref{eq:empirical_measures_experiment}`)**:

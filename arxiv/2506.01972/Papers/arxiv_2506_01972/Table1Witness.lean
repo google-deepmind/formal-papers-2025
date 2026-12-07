@@ -44,7 +44,7 @@ Table I and Section V of `arXiv:2506.01972v1`:
 
 - `final.tex`, Section V, Table I. Note that Table I line 561 prints `g_m^h = 42 dB` as a
   subscript typo
-  for the UAV-to-HAP antenna gain `g_n^h` introduced in Section III-B, Eq. (10).
+  for the UAV-to-HAP antenna gain `g_n^h` introduced in Section III-B, Eq. (12).
 -/
 
 public section

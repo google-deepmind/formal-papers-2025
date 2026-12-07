@@ -13,46 +13,53 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.CatchingUpScheme
-public import Papers.arxiv_2501_04781.WeakCompactConvergence
+public import Papers.arxiv_2501_04781.Defs
 
+import Papers.arxiv_2501_04781.ApproxProjStability
+import Papers.arxiv_2501_04781.CatchingUpScheme
+import Papers.arxiv_2501_04781.ProxRegular
+import Papers.arxiv_2501_04781.WeakCompactConvergence
 import PaperLib.Analysis.ODE.LebesgueGronwall
 import PaperLib.Analysis.ODE.SqrtDissipation
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
+import TauCeti.Analysis.Normed.Module.DoubleDual
+import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
 
 /-!
-# Convergence and Rate Estimate for Uniformly Prox-Regular Moving Sets
+# Grönwall Bound, Normal-Cone Coincidence, and Uniqueness for Prox-Regular Sets
 
-Formalization of Section 4 of Garrido–Lioi–Vilches (`arXiv:2501.04781`):
+Helper lemmas and the uniqueness clause of Theorem 4.1 in Section 4 of Garrido–Lioi–Vilches
+(`arXiv:2501.04781`):
 
-- **Theorem 4.1 (`inexactCatchingUp_tendsto_of_isUniformlyProxRegular` &
-  `isSweepingProcessSol_unique_of_isUniformlyProxRegular`)**: Uniform convergence of the inexact
-  catching-up sequence `(x_n)` to the unique Lipschitz continuous solution $x(\cdot)$ of
-  `\eqref{SP}` when $C(t)$ is $\rho$-uniformly prox-regular and $F(t, \cdot)$ satisfies the
-  one-sided Lipschitz monotonicity condition `\eqref{monotonicity}` on bounded balls.
-- **Remark 4.3 (`inexactCatchingUp_rate_of_isUniformlyProxRegular`)**: Quantitative $L^\infty$
-  convergence rate estimate
-  $$\|x_n(t) - x(t)\|^2 \le A_n \exp\!\left(\frac{16\Gamma}{\rho}T + 4\int_0^T k(s)\,ds\right)$$
-  with $A_n \le D\bigl(\sqrt{\varepsilon_n} + \eta_n + \mu_n + \frac{\sqrt{\varepsilon_n}}{\mu_n}
-  + \frac{\eta_n}{\mu_n} + \sqrt{\eta_n \mu_n}\bigr)$.
+- **Integral Grönwall bound (`norm_sq_le_of_isAbsolutelyContinuousOn_ae_inner_le`)**: $L^\infty$
+  bound for $\|u(t)\|^2$ along an absolutely continuous curve satisfying
+  $2\langle u(t), \dot{u}(t)\rangle \le A + w(t)\|u(t)\|^2$ a.e. on $[0, T]$.
+- **Prox-regular normal-cone coincidence
+  (`clarkeNormalCone_eq_proximalNormalCone_of_isUniformlyProxRegular`)**: Equality of Clarke and
+  proximal normal cones for $\rho$-uniformly prox-regular sets ($\rho > 0$).
+- **Theorem 4.1 uniqueness (`isSweepingProcessSol_unique_of_isUniformlyProxRegular`)**:
+  Uniqueness of solutions to Eq. (6) when $C(t)$ is $\rho$-uniformly prox-regular,
+  $F(t, \cdot)$ satisfies Eq. (15) on bounded balls, and
+  $\sup_{y \in F(t, x)} \|y\| \le c(t)(\|x\| + 1)$ for all $x \in \mathcal{H}$ and a.e.
+  $t \in [0, T]$.
 
 ## Main declarations
 
+- `Papers.arxiv_2501_04781.norm_sq_le_of_isAbsolutelyContinuousOn_ae_inner_le`
+- `Papers.arxiv_2501_04781.clarkeNormalCone_eq_proximalNormalCone_of_isUniformlyProxRegular`
 - `Papers.arxiv_2501_04781.isSweepingProcessSol_unique_of_isUniformlyProxRegular`
-- `Papers.arxiv_2501_04781.inexactCatchingUp_tendsto_of_isUniformlyProxRegular`
-- `Papers.arxiv_2501_04781.inexactCatchingUp_rate_of_isUniformlyProxRegular`
 
 ## Source correspondence
 
 - `Inexact_Catching-Up_Algorithm_for_Moreau_s_Sweeping_Processes_arxiv.tex` (`arXiv:2501.04781`):
-  - Section 4, Theorem 4.1, and Remark 4.3.
+  - Section 4, Theorem 4.1 (uniqueness).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -538,8 +545,9 @@ lemma clarkeNormalCone_eq_proximalNormalCone_of_isUniformlyProxRegular {ρ : ℝ
 
 /-- **Theorem 4.1 (Uniqueness, `arXiv:2501.04781`)**: when `C(t)` is `ρ`-uniformly prox-regular
 (`0 < ρ`) for all `t ∈ [0, T]`, `F(t, ·)` satisfies the one-sided Lipschitz monotonicity condition
-`\eqref{monotonicity}` on bounded balls, and `sup_{y ∈ F(t, x)} ‖y‖ ≤ c(t)(‖x‖ + 1)` for some
-`c ∈ L¹([0, T]; ℝ₊)`, the sweeping process `\eqref{SP}` has at most one solution on `[0, T]`. -/
+Eq. (15) on bounded balls, and `sup_{y ∈ F(t, x)} ‖y‖ ≤ c(t)(‖x‖ + 1)` for all
+`x ∈ H` and a.e. `t ∈ [0, T]` with `c ∈ L¹([0, T]; ℝ₊)`, Eq. (6) has at
+most one solution on `[0, T]`. -/
 theorem isSweepingProcessSol_unique_of_isUniformlyProxRegular
     {C : ℝ → Set H} {F : ℝ → H → Set H} {T : ℝ} {ρ : ℝ≥0∞} {x₀ : H}
     (hT : 0 < T) (hρ : 0 < ρ)
@@ -552,7 +560,8 @@ theorem isSweepingProcessSol_unique_of_isUniformlyProxRegular
     (hF_lin : ∃ c : ℝ → ℝ,
       (∀ t ∈ Set.Icc 0 T, 0 ≤ c t) ∧
       IntervalIntegrable c volume 0 T ∧
-      ∀ t ∈ Set.Icc 0 T, ∀ x : H, ∀ y ∈ F t x, ‖y‖ ≤ c t * (‖x‖ + 1))
+      ∀ᵐ t ∂(MeasureTheory.volume.restrict (Set.Icc 0 T)),
+        ∀ x : H, ∀ y ∈ F t x, ‖y‖ ≤ c t * (‖x‖ + 1))
     {x₁ x₂ : ℝ → H}
     (hx₁ : IsSweepingProcessSol C F T x₀ x₁)
     (hx₂ : IsSweepingProcessSol C F T x₀ x₂) :
@@ -603,8 +612,10 @@ theorem isSweepingProcessSol_unique_of_isUniformlyProxRegular
         2 * ⟪x₁ t - x₂ t, du⟫ ≤ 0 + w_gron t * ‖x₁ t - x₂ t‖ ^ 2 := by
     filter_upwards [ae_restrict_mem measurableSet_Icc, hx₁_sol, hx₂_sol,
       ODE.IsAbsolutelyContinuousOn.ae_hasDerivAt hT.le hu₁_int hu₁_rep,
-      ODE.IsAbsolutelyContinuousOn.ae_hasDerivAt hT.le hu₂_int hu₂_rep] with
-      t ht ⟨v₁, hv₁_nc, w₁, hw₁_F, hdx₁⟩ ⟨v₂, hv₂_nc, w₂, hw₂_F, hdx₂⟩ hdu₁ hdu₂ du hdu
+      ODE.IsAbsolutelyContinuousOn.ae_hasDerivAt hT.le hu₂_int hu₂_rep,
+      hc_bound] with
+      t ht ⟨v₁, hv₁_nc, w₁, hw₁_F, hdx₁⟩ ⟨v₂, hv₂_nc, w₂, hw₂_F, hdx₂⟩
+      hdu₁ hdu₂ hc_t du hdu
     have hdu_eq : du = (-v₁ + w₁) - (-v₂ + w₂) := hdu.unique (hdx₁.sub hdx₂)
     have hu₁_eq : -v₁ + w₁ = u₁ t := hdx₁.unique hdu₁
     have hu₂_eq : -v₂ + w₂ = u₂ t := hdx₂.unique hdu₂
@@ -617,7 +628,7 @@ theorem isSweepingProcessSol_unique_of_isUniformlyProxRegular
     have hv₁_norm : ‖v₁‖ ≤ c t * (r + 1) + ‖u₁ t‖ := by
       have hv1 : v₁ = w₁ - u₁ t := by rw [← hu₁_eq]; abel
       have hw1 : ‖w₁‖ ≤ c t * (r + 1) := by
-        have h1 := hc_bound t ht (x₁ t) w₁ hw₁_F
+        have h1 := hc_t (x₁ t) w₁ hw₁_F
         have hx1 : ‖x₁ t‖ ≤ r := by
           simpa [Metric.mem_closedBall, dist_zero_right] using hx₁_ball t ht
         exact h1.trans (mul_le_mul_of_nonneg_left (by linarith) (hc_nn t ht))
@@ -626,7 +637,7 @@ theorem isSweepingProcessSol_unique_of_isUniformlyProxRegular
     have hv₂_norm : ‖v₂‖ ≤ c t * (r + 1) + ‖u₂ t‖ := by
       have hv2 : v₂ = w₂ - u₂ t := by rw [← hu₂_eq]; abel
       have hw2 : ‖w₂‖ ≤ c t * (r + 1) := by
-        have h1 := hc_bound t ht (x₂ t) w₂ hw₂_F
+        have h1 := hc_t (x₂ t) w₂ hw₂_F
         have hx2 : ‖x₂ t‖ ≤ r := by
           simpa [Metric.mem_closedBall, dist_zero_right] using hx₂_ball t ht
         exact h1.trans (mul_le_mul_of_nonneg_left (by linarith) (hc_nn t ht))

@@ -1,10 +1,12 @@
-# Near-Optimal List-Recovery of Linear Code Families (`arXiv:2502.13877v1`)
+# Near-Optimal List-Recovery of Linear Code Families (`arXiv:2502.13877v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 ### 1. Theorem 5.1 (`main.tex`, lines 355–389): Non-Strict Inequality `L ≥ ℓ ^ ⌊R / ε⌋` vs. Strict Inequality `L > ℓ ^ ⌊R / ε⌋` under Definition 2.1
 
-- **Compiled source location (`arXiv:2502.13877v1`)**: Section 5, Theorem 5.1 (`main.tex` lines 355–358) and the concluding line of its proof (`main.tex` line 387), compared against Section 1, Theorem 1.5 (`main.tex` lines 146–149), the remark at `main.tex` line 155, and the definition of `(ρ, ℓ, L)`-list-recoverability in Section 2 (`main.tex` lines 175–177).
+- **Compiled source location (`arXiv:2502.13877v2`)**: Section 5, Theorem 5.1 (`main.tex` lines 355–358) and the concluding line of its proof (`main.tex` line 387), compared against Section 1, Theorem 1.5 (`main.tex` lines 146–149), the remark at `main.tex` line 155, and the definition of `(ρ, ℓ, L)`-list-recoverability in Section 2 (`main.tex` lines 175–177).
 - **Description of discrepancy**:
   In Section 2 (`main.tex` lines 175–177), a code $\mathcal{C} \subseteq \Sigma^n$ is defined to be $(\rho, \ell, L)$-list-recoverable if every $\rho$-radius list-recovery ball $B_\rho(S_1, \dots, S_n)$ with $|S_i| \le \ell$ satisfies the non-strict cardinality bound $|B_\rho(S_1, \dots, S_n) \cap \mathcal{C}| \le L$. In the proof of Theorem 5.1 (`main.tex` lines 384–387), the authors construct a family $\mathcal{L} \subseteq \mathcal{C}$ of $|\mathcal{L}| = \ell^{m+1} \ge \ell^{\lfloor R / \varepsilon \rfloor}$ distinct codewords lying inside a single $(1 - R - \varepsilon, \ell)$-list-recovery ball. Under the definition $|B_\rho(S_1, \dots, S_n) \cap \mathcal{C}| \le L$, this construction establishes the non-strict inequality
   $$L \ge \ell^{m+1} \ge \ell^{\lfloor R / \varepsilon \rfloor}$$
@@ -21,7 +23,7 @@
 
 ### 2. Section 4 (`main.tex`, lines 329–334): Sign Typo in $1 - q^{-\varepsilon^* n + b^2}$ and Fixed-$n$ $\varepsilon^* \to 0^+$ Limit
 
-- **Compiled source location (`arXiv:2502.13877v1`)**: Section 4, proof of Corollary 4.1 (`main.tex` lines 329–334), applying Theorem 2.1 (part 1, `main.tex` line 228).
+- **Compiled source location (`arXiv:2502.13877v2`)**: Section 4, proof of Corollary 4.1 (`main.tex` lines 329–334), applying Theorem 2.1 (part 1, `main.tex` line 228).
 - **Description of discrepancy**:
   1. At `main.tex` lines 331 and 333, the displayed contrapositive of Theorem 2.1(1) drops the minus sign in $-\varepsilon^* n + b^2$ from `main.tex` line 228 and writes $1 - q^{\varepsilon^* n + b^2}$. Whenever $q \ge 2$, $n \ge 1$, $\varepsilon > 0$, and $\varepsilon^* > 0$, the positive exponent gives $q^{\varepsilon^* n + b^2} > 1$, so $1 - q^{\varepsilon^* n + b^2} < 0 < 2 q^{-\varepsilon n / 8}$ and the comparison $\Pr[\mathcal{C}\text{ satisfies }\mathcal{P}] < 1 - q^{\varepsilon^* n + b^2}$ is unconditionally false as printed.
   2. Even after restoring the minus sign to $1 - q^{-\varepsilon^* n + b^2}$, lines 329–334 pass $\varepsilon^* \to 0^+$ without noting that the block length $N$ in Theorem 2.1(1) and Theorem 3.1 must grow with $1/\varepsilon^*$: for any fixed $n \ge 1$, $q \ge 2$, and $b = L + 1 \ge 1$, taking $\varepsilon^* = 1/(2n) > 0$ yields $-\varepsilon^* n + b^2 = b^2 - 1/2 \ge 1/2 > 0$, again giving $1 - q^{-\varepsilon^* n + b^2} < 0 < 2 q^{-\varepsilon n / 8}$. To conclude $R \le R_{\mathcal{P}}$, Theorem 2.1(1) and Theorem 3.1 must be applied at sufficiently large block lengths $N \ge N_0(\varepsilon^*, R, \varepsilon, L)$ (with $k_N = \lfloor R N \rfloor$ and $R_N = k_N / N \le R$ using radius monotonicity of list-recovery) for each $\varepsilon^* > 0$ before letting $\varepsilon^* \to 0^+$.
@@ -36,14 +38,14 @@
 - **Title**: *Near-Optimal List-Recovery of Linear Code Families*
 - **Author(s)**: Ray Li, Nikhil Shagrithaya
 - **Copyright**: Copyright © 2025 Ray Li, Nikhil Shagrithaya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.13877 (`arXiv:2502.13877v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2502.13877 (`arXiv:2502.13877v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Mathematical Scope
 
-This directory contains the Lean 4 formalization of Ray Li and Nikhil Shagrithaya, *"Near-Optimal List-Recovery of Linear Code Families"* (`arXiv:2502.13877v1`). All declarations in `Papers/arxiv_2502_13877/` live inside `namespace Papers.arxiv_2502_13877` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero megatheorems.
+This directory contains the Lean 4 formalization of Ray Li and Nikhil Shagrithaya, *"Near-Optimal List-Recovery of Linear Code Families"* (`arXiv:2502.13877v2`). All declarations in `Papers/arxiv_2502_13877/` live inside `namespace Papers.arxiv_2502_13877` and are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms and zero megatheorems.
 
 - **Unconditional results under standard Lean axioms**:
   - **Section 3 (Random Linear Codes)**: Lemma 3.2 (Tamo's subspace list-size bound `lemma_3_2_tamo_subspace_list_size`, `isListRecoverable_of_subspace_dim_le`), Equation (4) (`eqn_4_entropy_req`, `eqn_4_entropy_req_qaryEntropyBase`), Lemma 3.3 (Zyablov–Pinsker type subspace-dimension bound `lemma_3_3_zyablov_pinsker`, `lemma_3_3_zyablov_pinsker_paper`), the Gilbert–Varshamov relative-distance tail bound for uniformly sampled generator matrices (`rlc_gilbert_varshamov_distance_prob`), Theorem 3.1 (`theorem_3_1_list_recovery_rlc`, `theorem_3_1_list_recovery_rlc_paper`), Theorem 1.1 (`theorem_1_1_main_rlc`), and joint parameter non-vacuity witnesses (`theorem_3_1_nonvacuous_zmod_257`, `theorem_3_1_nonvacuous_ell_two`).

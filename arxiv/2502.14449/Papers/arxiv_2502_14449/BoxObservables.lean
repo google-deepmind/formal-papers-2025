@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Helling, "Bohmian Mechanics fails
-   to compute multi-time correlations", arXiv:2502.14449 (v1), https://arxiv.org/abs/2502.14449v1.
+   to compute multi-time correlations", arXiv:2502.14449 (v2), https://arxiv.org/abs/2502.14449v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Particle-in-a-Box Observables and Heisenberg Evolution (`arXiv:2502.14449v1`)
+# Particle-in-a-Box Observables and Heisenberg Evolution (`arXiv:2502.14449v2`)
 
 Section 3 (`GHZbohm.tex`, L326–381, L744–749) unitary Schrödinger time evolution
 `dirichletEvolution` / `boxEvolution`, 1D Dirichlet PDE compatibility with
@@ -46,7 +46,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `GHZbohm.tex` (`arXiv:2502.14449v1`, Section 3, L326–381, Appendix L744–749):
+* `GHZbohm.tex` (`arXiv:2502.14449v2`, Section 3, L326–381, Appendix L744–749):
   `\label{sigmaex}`, and `L744–749`.
 
 ## Formalization Notes

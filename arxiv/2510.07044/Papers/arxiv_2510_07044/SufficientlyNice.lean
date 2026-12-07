@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hendrik Bernd Zarucha, Peter Jung, Giuseppe
    Caire, "Robustness of Covariance Estimators with Application in Activity Detection",
-   arXiv:2510.07044 (v1), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
+   arXiv:2510.07044 (v2), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Topology.MetricSpace.Bounded
 # Robustness of Covariance Estimators for Sufficiently Nice Tuples
 
 Spectral bounds, sublevel-set compactness, minimizer existence, quantitative objective continuity,
-and operator-norm estimation-error stability for sufficiently nice tuples in `arXiv:2510.07044v1`.
+and operator-norm estimation-error stability for sufficiently nice tuples in `arXiv:2510.07044v2`.
 
 ## Main declarations
 

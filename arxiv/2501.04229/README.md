@@ -1,14 +1,16 @@
 # Formalization of `arXiv:2501.04229`
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Jifeng Ge and Juan Zhang
 - **Title**: *Three-Precision Iterative Refinement with Parameter Regularization and Prediction for Solving Large Sparse Linear Systems*
-- **Source**: `arXiv:2501.04229v2` (`math.NA`, 2025-03-21 e-print staged at `docsiamart.tex`)
-- **Umbrella Module**: `Papers.arxiv_2501_04229` (`Papers/arxiv_2501_04229.lean`)
+- **Source**: `arXiv:2501.04229v5` (`math.NA`, 2025-03-21 e-print staged at `docsiamart.tex`)
+- **Modules**: `Papers.arxiv_2501_04229.*` (`Papers/arxiv_2501_04229/`)
 - **Axiom Profile**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); zero imported megatheorems and zero open-conjecture hypotheses
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing Jifeng Ge and Juan Zhang, *Three-Precision Iterative Refinement with Parameter Regularization and Prediction for Solving Large Sparse Linear Systems*, `arXiv:2501.04229v2` (2025-03-21 e-print staged at `docsiamart.tex`). Each item cites the exact compiled source locations and lines in `docsiamart.tex`, explains the mathematical discrepancy in understated terms, points to compiling Lean counterexamples on canonical `Matrix` / `EuclideanSpace` carriers, and identifies the amended theorem proved in this formalization.
+The notes below record statement discrepancies identified while formalizing Jifeng Ge and Juan Zhang, *Three-Precision Iterative Refinement with Parameter Regularization and Prediction for Solving Large Sparse Linear Systems*, `arXiv:2501.04229v5` (2025-03-21 e-print staged at `docsiamart.tex`). Each item cites the exact compiled source locations and lines in `docsiamart.tex`, explains the mathematical discrepancy in understated terms, points to compiling Lean counterexamples on canonical `Matrix` / `EuclideanSpace` carriers, and identifies the amended theorem proved in this formalization.
 
 ---
 
@@ -80,13 +82,14 @@ The notes below record statement discrepancies identified while formalizing Jife
 
 ### Note 6: Positive-Semidefinite Hypothesis in (3.2)–(3.3) and Non-Antitonicity of `κ̂₂(HS)` in `α`
 
-- **Location**: `docsiamart.tex`, Sections 3.1–3.2, `lines 980–985` (eq. (3.2)), `lines 995–1008` (eq. (3.3)), and `lines 1076–1092`.
+- **Location**: `docsiamart.tex`, Sections 3.1–3.2, `lines 980–985` (eq. (3.2)), `lines 995–1008` (eq. (3.3)), `line 1065` (eq. (3.5)), and `lines 1076–1092`.
 - **Note**:
-  1. Equation (3.2) states `κ₂(αI + U) = (α + σ_max(U)) / (α + σ_min(U))` (used in eq. (3.3) for `U = M, N`) without specifying that `U` is Hermitian positive semidefinite. For general accretive (e.g., skew-Hermitian) or symmetric indefinite matrices, the singular values of `αI + U` do not shift additively by `α`. (Line 1001 also omits a factor of `2` on `+ α²`, which is restored as `4α²` in line 1003.)
+  1. Equation (3.2) states `κ₂(αI + U) = (α + σ_max(U)) / (α + σ_min(U))` (used in eq. (3.3) for `U = M, N`) without specifying that `U` is Hermitian positive semidefinite. For general accretive (e.g., skew-Hermitian) or symmetric indefinite matrices, the singular values of `αI + U` do not shift additively by `α`, and `αI + U` can even be singular for indefinite invertible `U`. (Line 1001 also omits a factor of `2` on `+ α²`, restored as `4α²` in line 1003, and line 1065 omits the factor `γ` present in line 1063 and Theorem 2.6.)
   2. Lines 1007–1008 state that `κ̂₂(HS)` in (3.3) is monotonically decreasing with respect to `α` (and lines 1076–1092 infer that `f(α, u_r, u_f)` is decreasing in `α`). Because `κ̂₂(HS) → 4` as `α → ∞` while `κ̂₂(HS)` can be `< 4` at moderate `α` (for example `κ̂₂ = 3/2` when `M = N = I` and `α = 1`), `κ̂₂(HS)` is not antitone in `α` even when `M` and `N` are Hermitian positive definite.
 - **Lean Counterexamples (`RegularizationAnalysis.lean`)**:
   - `Papers.arxiv_2501_04229.not_eq_l2CondNumber_smul_one_add_skewHermitian_fin_three`: for skew-Hermitian accretive `U = [[0, -2, 0], [2, 0, 0], [0, 0, 0]]` on `Fin 3` and `α = 1`, `κ₂(I + U) = √5 ≠ 3 = (1 + σ_max(U)) / (1 + σ_min(U))`.
-  - `Papers.arxiv_2501_04229.not_eq_l2CondNumber_smul_one_add_indefinite_fin_two`: for symmetric `U = diag(1, -1)` on `Fin 2` and `α = 1`, `I + U` is singular (`κ₂(I + U) = 0 ≠ 1`).
+  - `Papers.arxiv_2501_04229.not_eq_l2CondNumber_smul_one_add_indefinite_fin_two`: for symmetric invertible `U = diag(1, -1)` on `Fin 2` and `α = 1`, `I + U` is singular (`¬ IsUnit (I + U)`, `σ_min(I + U) = 0`), whereas `(1 + σ_max(U)) / (1 + σ_min(U)) = 1`.
+  - `Papers.arxiv_2501_04229.not_eq_l2CondNumber_smul_one_add_indefinite_nonsingular_fin_two`: for symmetric invertible `U = diag(1, -1/2)` on `Fin 2` and `α = 1`, `I + U = diag(2, 1/2)` is invertible with `κ₂(I + U) = 4 ≠ 4/3 = (1 + σ_max(U)) / (1 + σ_min(U))`.
   - `Papers.arxiv_2501_04229.not_antitone_gadiHatKappa_one` and `Papers.arxiv_2501_04229.not_antitone_gadiAlphaBPrecision_alpha_one`: for positive-definite `M = N = I` on `Fin 2`, `κ̂₂(αI + M, αI + N)` increases strictly from `3/2` at `α = 1` to `20/9` at `α = 2`, and `f(1, u_r, u_f) < f(2, u_r, u_f)`.
 - **Amended Statements (`RegularizationAnalysis.lean`)**:
   - `Papers.arxiv_2501_04229.posSemidef_singularValues_smul_one_add`, `Papers.arxiv_2501_04229.posSemidef_l2CondNumber_smul_one_add`, `Papers.arxiv_2501_04229.posSemidef_l2CondNumber_smul_one_add_antitone`, and `Papers.arxiv_2501_04229.posSemidef_gadiHatKappa_eq` establish equations (3.2)–(3.3) and antitonicity of `κ₂(αI + U)` under `U.PosSemidef` (`M.PosSemidef`, `N.PosSemidef`) and `0 < α`.
@@ -97,14 +100,14 @@ The notes below record statement discrepancies identified while formalizing Jife
 - **Title**: *Three-precision iterative refinement with parameter regularization and prediction for solving large sparse linear systems*
 - **Author(s)**: Jifeng Ge, Juan Zhang
 - **Copyright**: Copyright © 2025 Jifeng Ge, Juan Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.04229 (`arXiv:2501.04229v2`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2501.04229 (`arXiv:2501.04229v5`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview and Scope
 
-This directory formalizes the mathematical definitions, GADI convergence theory, mixed-precision iterative refinement (`GADI-IR`) forward and backward rounding-error analyses, regularization condition-number identities and asymptotics, and benchmark discretizations and matrix equations from `arXiv:2501.04229v2` (`docsiamart.tex`).
+This directory formalizes the mathematical definitions, GADI convergence theory, mixed-precision iterative refinement (`GADI-IR`) forward and backward rounding-error analyses, regularization condition-number identities and asymptotics, and benchmark discretizations and matrix equations from `arXiv:2501.04229v5` (`docsiamart.tex`).
 
 All matrices, vectors, operator norms, singular values, condition numbers, accretive splittings, and Kronecker sums are modeled on canonical types (`Matrix ι ι 𝕜`, `EuclideanSpace 𝕜 ι`, `LinearMap.singularValues`, `Matrix.l2CondNumber`, `Matrix.IsAccretive`, `Matrix.IsStrictlyAccretive`, `Matrix.accretiveCayley`, `Matrix.PosSemidef`, `Matrix.PosDef`, `Matrix.kroneckerSum`, and `Matrix.kroneckerSum3`) over `ℝ` and `ℂ` (`[RCLike 𝕜]`).
 
@@ -114,7 +117,7 @@ All matrices, vectors, operator norms, singular values, condition numbers, accre
 
 | Source Section (`docsiamart.tex`) | Module | Key Declarations |
 |:--- |:--- |:--- |
-| §1.4 & §2.1 (`lines 399–445`, Eq. (2.1), Theorem 2.1) | `Papers/arxiv_2501_04229/GadiConvergence.lean` | `Papers.arxiv_2501_04229.gadiH`, `Papers.arxiv_2501_04229.gadiS`, `Papers.arxiv_2501_04229.gadiIterMatrix`, `Papers.arxiv_2501_04229.gadiHalfStep`, `Papers.arxiv_2501_04229.gadiStep`, `Papers.arxiv_2501_04229.gadiStep_iterate_sub`, `Papers.arxiv_2501_04229.gadiIterMatrix_conj_accretiveCayley`, `Papers.arxiv_2501_04229.tendsto_gadiStep_iterate_of_mulVec_eq`, `Papers.arxiv_2501_04229.spectralRadius_gadiIterMatrix_lt_one`, `Papers.arxiv_2501_04229.spectralRadius_map_gadiIterMatrix_lt_one` |
+| §1.4 & §2.1 (`lines 399–445`, Eq. (2.3), Theorem 2.1) | `Papers/arxiv_2501_04229/GadiConvergence.lean` | `Papers.arxiv_2501_04229.gadiH`, `Papers.arxiv_2501_04229.gadiS`, `Papers.arxiv_2501_04229.gadiIterMatrix`, `Papers.arxiv_2501_04229.gadiHalfStep`, `Papers.arxiv_2501_04229.gadiStep`, `Papers.arxiv_2501_04229.gadiStep_iterate_sub`, `Papers.arxiv_2501_04229.gadiIterMatrix_conj_accretiveCayley`, `Papers.arxiv_2501_04229.tendsto_gadiStep_iterate_of_mulVec_eq`, `Papers.arxiv_2501_04229.spectralRadius_gadiIterMatrix_lt_one`, `Papers.arxiv_2501_04229.spectralRadius_map_gadiIterMatrix_lt_one` |
 | §2.2–§2.3 (`lines 516–596`, `807–845`, Lemma 2.2, Lemma 2.5) | `Papers/arxiv_2501_04229/PerturbationBounds.lean` | `Papers.arxiv_2501_04229.gadiPerturbBound`, `Papers.arxiv_2501_04229.gadiHatKappa`, `Papers.arxiv_2501_04229.mul_l2_opNorm_inv_mul_inv_mul_le_gadiHatKappa_of_splitting`, `Papers.arxiv_2501_04229.leftPerturbFactor`, `Papers.arxiv_2501_04229.rightPerturbFactor`, `Papers.arxiv_2501_04229.isUnit_add_and_inv_eq_one_add_mul_inv`, `Papers.arxiv_2501_04229.isUnit_add_and_inv_eq_inv_mul_one_add` |
 | §2.1–§2.2 (`lines 473–486`, `511–804`, GADI-IR Algorithm, Theorem 2.3, Corollary 2.4) | `Papers/arxiv_2501_04229/ForwardError.lean` | `Papers.arxiv_2501_04229.gadiAlphaF`, `Papers.arxiv_2501_04229.gadiBetaF`, `Papers.arxiv_2501_04229.gadiTheta`, `Papers.arxiv_2501_04229.norm_sub_gadiIR_le`, `Papers.arxiv_2501_04229.norm_sub_gadiIR_le_of_bound`, `Papers.arxiv_2501_04229.norm_sub_iterate_le_of_rec`, `Papers.arxiv_2501_04229.gadiIR_forward_error_limsup` |
 | §2.3 (`lines 807–959`, Theorem 2.6) | `Papers/arxiv_2501_04229/BackwardError.lean` | `Papers.arxiv_2501_04229.gadiAlphaB`, `Papers.arxiv_2501_04229.gadiBetaB`, `Papers.arxiv_2501_04229.gadiEta`, `Papers.arxiv_2501_04229.one_sub_smul_mul_inv_gadiS_mul_inv_gadiH_eq_conj`, `Papers.arxiv_2501_04229.l2_opNorm_yk_le_of_dxk_bound`, `Papers.arxiv_2501_04229.div_norm_residual_gadiIR_le_of_bound`, `Papers.arxiv_2501_04229.div_norm_residual_gadiIR_le` |

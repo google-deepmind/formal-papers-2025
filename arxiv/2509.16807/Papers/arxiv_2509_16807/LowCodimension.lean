@@ -76,7 +76,7 @@ sections of B. Deręgowska, S. Foucart, and B. Lewandowska,
   `isometricallyIsomorphic_linfty_fin_two_iff` explicitly require `deltaVec f g k l ≠ 0`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped BigOperators ENNReal
@@ -88,7 +88,7 @@ namespace Papers.arxiv_2509_16807
 section CodimensionOne
 
 /-- The `N × 1` column matrix whose single column is `f : Fin N → ℝ`. -/
-def colMatrix {N : ℕ} (f : Fin N → ℝ) : Matrix (Fin N) (Fin 1) ℝ :=
+@[expose] def colMatrix {N : ℕ} (f : Fin N → ℝ) : Matrix (Fin N) (Fin 1) ℝ :=
   Matrix.of fun i _ ↦ f i
 
 /-- Definitional formula for `colMatrix`. -/
@@ -235,7 +235,7 @@ end CodimensionOne
 section CodimensionTwoAlgebra
 
 /-- The `N × 2` matrix whose columns are `f, g : Fin N → ℝ`. -/
-def twoColMatrix {N : ℕ} (f g : Fin N → ℝ) : Matrix (Fin N) (Fin 2) ℝ :=
+@[expose] def twoColMatrix {N : ℕ} (f g : Fin N → ℝ) : Matrix (Fin N) (Fin 2) ℝ :=
   Matrix.of fun i j ↦ if j = 0 then f i else g i
 
 /-- Definitional formula for `twoColMatrix`. -/
@@ -278,7 +278,7 @@ theorem mem_subspaceOfCols_twoColMatrix_iff {N : ℕ} (f g : Fin N → ℝ)
     · simpa [twoColMatrix_apply_one] using hg
 
 /-- The `2 × 2` determinantal vectors `Δ^k = f_k • g - g_k • f` (`Codim_v3.tex`, line 346). -/
-def deltaVec {N : ℕ} (f g : Fin N → ℝ) (k : Fin N) : Fin N → ℝ :=
+@[expose] def deltaVec {N : ℕ} (f g : Fin N → ℝ) (k : Fin N) : Fin N → ℝ :=
   f k • g - g k • f
 
 /-- Definitional formula for `deltaVec`. -/

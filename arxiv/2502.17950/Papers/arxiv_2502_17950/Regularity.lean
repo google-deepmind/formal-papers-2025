@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 /-!
 # Spectral Barron Regularity of Electronic Wave Functions
 
-This module formalizes the second half of Section 4 (`\label{sec4}`, lines 862–1038) of
+This module formalizes the second half of Section 4 (`paper.tex:887–1063`) of
 Harry Yserentant, *The regularity of electronic wave functions in Barron spaces*
 (`arXiv:2502.17950`, ESAIM: M2AN 60, 2026, 689–699): the extension of the momentum-space
 iteration operator $T(\lambda)$ to $X_0 = \widehat{H}^1 \cap L^1$ (Lemma 4.4), the high-frequency
@@ -29,42 +29,40 @@ Barron regularity corollary `(4.14)`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».schrodingerIterInter`,
-  `Papers.«arxiv-2502.17950».norm_schrodingerIterInter_toBs_le`: Lemma 4.4 (`\label{lm4.4}`,
-  `\label{eq4.8}`), continuous extension of $T(\lambda)$ from $X_0$ into $X_s$ ($s < 1$).
-* `Papers.«arxiv-2502.17950».highFreqChi`, `Papers.«arxiv-2502.17950».highFreqCutoffL2`,
-  `Papers.«arxiv-2502.17950».highFreqCutoffL1`, `Papers.«arxiv-2502.17950».highFreqCutoffInter`:
+* `Papers.arxiv_2502_17950.schrodingerIterInter`,
+  `Papers.arxiv_2502_17950.norm_schrodingerIterInter_toBs_le`: Lemma 4.4 (eq. `(4.8)`),
+  continuous extension of $T(\lambda)$ from $X_0$ into $X_s$ ($s < 1$).
+* `Papers.arxiv_2502_17950.highFreqChi`, `Papers.arxiv_2502_17950.highFreqCutoffL2`,
+  `Papers.arxiv_2502_17950.highFreqCutoffL1`, `Papers.arxiv_2502_17950.highFreqCutoffInter`:
   the high-frequency cutoff operator $P$ multiplying by $\chi_{\|\omega\| \ge \Omega}$.
-* `Papers.«arxiv-2502.17950».highFreq_eq_of_isMomentumEigenfunction`: Eq. `(4.9)`.
-* `Papers.«arxiv-2502.17950».norm_highFreqCutoff_schrodingerIterH1_le`: Lemma 4.5 (`\label{lm4.5}`,
-  `\label{eq4.10}`).
-* `Papers.«arxiv-2502.17950».norm_highFreqCutoff_schrodingerIterInter_toBs_le`: Lemma 4.6
-  (`\label{lm4.6}`, `\label{eq4.11}`, with the repaired nonnegativity hypothesis $0 \le \vartheta$).
-* `Papers.«arxiv-2502.17950».exists_interSpace_zero_of_isMomentumEigenfunction`,
-  `Papers.«arxiv-2502.17950».main_theorem_momentum_regularity`,
-  `Papers.«arxiv-2502.17950».main_theorem_momentum_regularity_explicit`,
-  `Papers.«arxiv-2502.17950».main_theorem_barron_norm_bound`: Main Theorem (`\label{eq4.12}`–
-  `\label{eq4.13}`).
-* `Papers.«arxiv-2502.17950».main_theorem_barron_regularity`: position-space spectral Barron
-  regularity corollary (`\label{eq4.14}`, `paper.tex:1022–1038`).
+* `Papers.arxiv_2502_17950.highFreq_eq_of_isMomentumEigenfunction`: Eq. `(4.9)`.
+* `Papers.arxiv_2502_17950.norm_highFreqCutoff_schrodingerIterH1_le`: Lemma 4.5 (eq. `(4.10)`).
+* `Papers.arxiv_2502_17950.norm_highFreqCutoff_schrodingerIterInter_toBs_le`: Lemma 4.6
+  (eq. `(4.11)`, with the repaired nonnegativity hypothesis $0 \le \vartheta$).
+* `Papers.arxiv_2502_17950.exists_interSpace_zero_of_isMomentumEigenfunction`,
+  `Papers.arxiv_2502_17950.main_theorem_momentum_regularity`,
+  `Papers.arxiv_2502_17950.main_theorem_momentum_regularity_explicit`,
+  `Papers.arxiv_2502_17950.main_theorem_barron_norm_bound`: Main Theorem (`(4.12)`–`(4.13)`).
+* `Papers.arxiv_2502_17950.main_theorem_barron_regularity`: position-space spectral Barron
+  regularity corollary (eq. `(4.14)`, `paper.tex:1047–1063`).
 
 ## Source correspondence
 
-* `paper.tex` (`\label{sec4}`):
-  * `\label{lm4.4}`, `\label{eq4.8}`: `schrodingerIterInter`, `schrodingerIterInter_toH1`,
+* `paper.tex` (Section 4):
+  * Lemma 4.4, eq. `(4.8)`: `schrodingerIterInter`, `schrodingerIterInter_toH1`,
     `norm_schrodingerIterInter_toBs_le`, `memLp_barron_schrodingerIterH1`,
     `integral_barron_schrodingerIterH1_le`.
-  * `\label{eq4.9}`: `highFreqChi`, `highFreqCutoffL2`, `highFreqCutoffL1`, `highFreqCutoffInter`,
+  * Eq. `(4.9)`: `highFreqChi`, `highFreqCutoffL2`, `highFreqCutoffL1`, `highFreqCutoffInter`,
     `highFreq_eq_of_isMomentumEigenfunction`.
-  * `\label{lm4.5}`, `\label{eq4.10}`: `norm_highFreqCutoff_schrodingerIterH1_le`.
-  * `\label{lm4.6}`, `\label{eq4.11}`: `norm_highFreqCutoff_schrodingerIterInter_toBs_le`
-    (adds the sharp nonnegativity hypothesis `0 ≤ ϑ` omitted in `paper.tex:939–951`; a compiling
+  * Lemma 4.5, eq. `(4.10)`: `norm_highFreqCutoff_schrodingerIterH1_le`.
+  * Lemma 4.6, eq. `(4.11)`: `norm_highFreqCutoff_schrodingerIterInter_toBs_le`
+    (adds the sharp nonnegativity hypothesis `0 ≤ ϑ` omitted in `paper.tex:964–987`; a compiling
     counterexample on the hydrogen ground state is given in `HydrogenWitness.lean` and recorded in
     `README.md#formalization-notes`).
-  * Main Theorem (`\label{eq4.12}`–`\label{eq4.13}`): `lowFreqPartInter`,
+  * Main Theorem (eqs. `(4.12)`–`(4.13)`): `lowFreqPartInter`,
     `exists_interSpace_zero_of_isMomentumEigenfunction`, `main_theorem_momentum_regularity`,
     `main_theorem_momentum_regularity_explicit`, `main_theorem_barron_norm_bound`.
-  * Position-space Barron regularity (`\label{eq4.14}`, `paper.tex:1022–1038`):
+  * Position-space Barron regularity (eq. `(4.14)`, `paper.tex:1047–1063`):
     `main_theorem_barron_regularity`.
 -/
 
@@ -77,7 +75,7 @@ namespace Papers.arxiv_2502_17950
 open Filter MeasureTheory Module Real Set Topology
 open scoped ENNReal InnerProductSpace RealInnerProductSpace SchwartzMap
 
-/-! ### Lemma 4.4: Extension of $T(\lambda)$ to $X_0 \to X_s$ (`\label{lm4.4}`, `\label{eq4.8}`) -/
+/-! ### Lemma 4.4: Extension of $T(\lambda)$ to $X_0 \to X_s$ (Eq. `(4.8)`) -/
 
 section Lemma43
 
@@ -243,7 +241,7 @@ theorem integral_barron_schrodingerIterH1_le {N K : ℕ} (a : Fin K → Vec3) (Z
 
 end Lemma43
 
-/-! ### High-Frequency Cutoff Operator $P$ (`paper.tex:900–918`, `\label{eq4.9}`) -/
+/-! ### High-Frequency Cutoff Operator $P$ (`paper.tex:925–943`, Eq. `(4.9)`) -/
 
 /-- The high-frequency cutoff indicator $\chi(\omega) = \mathbf{1}_{\|\omega\| \ge \Omega}$. -/
 def highFreqChi {E : Type*} [NormedAddCommGroup E] (Ω : ℝ) (ω : E) : ℝ :=
@@ -459,13 +457,15 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 @[simp]
 theorem highFreqCutoffInter_toH1 {s : ℝ} (Ω : ℝ) (u : InterSpace E s) :
     (highFreqCutoffInter E s Ω u).toH1 = highFreqCutoffL2 E 1 Ω u.toH1 := by
-  rw [highFreqCutoffInter]; rfl
+  rw [highFreqCutoffInter]
+  exact (rfl : highFreqCutoffL2 E 1 Ω u.toH1 = _)
 
 /-- The `WeightedL1 E s` component of `highFreqCutoffInter`. -/
 @[simp]
 theorem highFreqCutoffInter_toBs {s : ℝ} (Ω : ℝ) (u : InterSpace E s) :
     (highFreqCutoffInter E s Ω u).toBs = highFreqCutoffL1 E s Ω u.toBs := by
-  rw [highFreqCutoffInter]; rfl
+  rw [highFreqCutoffInter]
+  exact (rfl : highFreqCutoffL1 E s Ω u.toBs = _)
 
 /-- Frequency-gain estimate in $\widehat{H}^1$: for `0 ≤ Ω` and `f ∈ WeightedL2 E 2`,
 `‖P f‖_{2,1} ≤ (1 / (1 + Ω^2))^(1/2) * ‖f‖_{2,2}`. -/
@@ -561,7 +561,7 @@ theorem norm_highFreqCutoffL1_shift_le {s ϑ Ω : ℝ} (hϑ : 0 ≤ ϑ) (hΩ : 0
 
 end CutoffAPI
 
-/-! ### High-Frequency Equation `(4.9)` and Lemmas 4.5–4.6 (`\label{lm4.5}`, `\label{lm4.6}`) -/
+/-! ### High-Frequency Equation `(4.9)` and Lemmas 4.5–4.6 (Eqs. `(4.10)`–`(4.11)`) -/
 
 section HighFreqLemmas
 
@@ -639,7 +639,7 @@ theorem norm_highFreqCutoff_schrodingerIterInter_toBs_le {N K : ℕ} (a : Fin K 
 
 end HighFreqLemmas
 
-/-! ### Main Theorem (`\label{eq4.12}`–`\label{eq4.13}`) & Barron Corollary (`\label{eq4.14}`) -/
+/-! ### Main Theorem (`(4.12)`–`(4.13)`) & Barron Corollary (`(4.14)`) -/
 
 section MainTheorem
 

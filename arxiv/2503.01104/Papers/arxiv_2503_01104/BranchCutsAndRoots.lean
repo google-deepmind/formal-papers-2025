@@ -352,6 +352,17 @@ def IsCompleteBranchCutSet (B : Finset ℂ) (cuts : Set ℂ) : Prop :=
       ∀ z₁ ∈ B, ∀ z₂ ∈ B,
         TauCeti.Contour.windingNumber γ a b z₁ = TauCeti.Contour.windingNumber γ a b z₂
 
+theorem isCompleteBranchCutSet_iff (B : Finset ℂ) (cuts : Set ℂ) :
+    IsCompleteBranchCutSet B cuts ↔
+      (↑B : Set ℂ) ⊆ cuts ∧
+        (∀ c ∈ cuts, ∃ z ∈ B, c ∈ connectedComponentIn cuts z) ∧
+        ∀ (γ : ℝ → ℂ) (a b : ℝ),
+          TauCeti.IsPiecewiseC1On γ a b → γ a = γ b →
+          (∀ t ∈ Set.uIcc a b, γ t ∉ cuts) →
+          ∀ z₁ ∈ B, ∀ z₂ ∈ B,
+            TauCeti.Contour.windingNumber γ a b z₁ = TauCeti.Contour.windingNumber γ a b z₂ :=
+  Iff.rfl
+
 /-- A complete branch-cut set for finite branch points `B` together with `∞`: every closed
 piecewise-$C^1$ loop avoiding `cuts` has winding number `0` around every point of `B` (enclosing
 neither `B` nor `∞`). -/
@@ -361,6 +372,15 @@ def IsCompleteBranchCutSetWithInfty (B : Finset ℂ) (cuts : Set ℂ) : Prop :=
       TauCeti.IsPiecewiseC1On γ a b → γ a = γ b →
       (∀ t ∈ Set.uIcc a b, γ t ∉ cuts) →
       ∀ z ∈ B, TauCeti.Contour.windingNumber γ a b z = 0
+
+theorem isCompleteBranchCutSetWithInfty_iff (B : Finset ℂ) (cuts : Set ℂ) :
+    IsCompleteBranchCutSetWithInfty B cuts ↔
+      IsCompleteBranchCutSet B cuts ∧
+        ∀ (γ : ℝ → ℂ) (a b : ℝ),
+          TauCeti.IsPiecewiseC1On γ a b → γ a = γ b →
+          (∀ t ∈ Set.uIcc a b, γ t ∉ cuts) →
+          ∀ z ∈ B, TauCeti.Contour.windingNumber γ a b z = 0 :=
+  Iff.rfl
 
 theorem starConvex_neg_one_compl_nonnegRealRay : StarConvex ℝ (-1 : ℂ) nonnegRealRayᶜ := by
   intro z hz a b ha hb hab

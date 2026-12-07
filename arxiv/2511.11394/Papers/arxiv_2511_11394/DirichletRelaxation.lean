@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bruno Mera, Tomoki Ozawa, "Relaxation
-   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v1),
+   toward an Ideal Chern Band through Coupling to a Markovian Bath", arXiv:2511.11394 (v2),
    https://arxiv.org/abs/2511.11394, DOI: https://doi.org/10.1103/d766-sns5. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -45,7 +45,7 @@ import TauCeti.Analysis.Normed.Algebra.Exponential
 
 This module formalizes the periodic integration by parts and functional-derivative calculus of
 Bruno Mera and Tomoki Ozawa, *Relaxation toward an Ideal Chern Band through Coupling to a
-Markovian Bath* (`arXiv:2511.11394v1`, `arxiv_v2.tex:183-198`), using standard Lean axioms:
+Markovian Bath* (`arXiv:2511.11394v2`, `arxiv_v2.tex:183-198`), using standard Lean axioms:
 
 1. **Periodic integration by parts on $\mathrm{BZ}^2 = [0, 2\pi]^2$**: vanishing integrals of
    partial derivatives, scalar and matrix-trace integration by parts, and the anisotropic

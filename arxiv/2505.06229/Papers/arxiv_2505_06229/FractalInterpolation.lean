@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Fractal Interpolation Functions and $\alpha$-Fractal Approximation
 
 Formalizes Sections 2 and 3 of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`), developing:
-1. From Section 2 (`\label{sec2}`, Eqs. (`\ref{ln}`)–(`\ref{rb1}`)): the complete metric subspaces
+1. From Section 2 (Eqs. (2)–(5)): the complete metric subspaces
    $X_{y_0}^{y_N} \subseteq C([a, b], \mathbb{R})$
    (`Papers.arxiv_2505_06229.endpointInterpSpace`) and
    $X_{y_0}^{y_N}(\mathbf{C}) \subseteq C([a, b], \mathbb{R})$ taking values in a
@@ -35,9 +35,9 @@ Formalizes Sections 2 and 3 of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`),
    fractal interpolation function `Papers.arxiv_2505_06229.generalFIF`, node interpolation,
    functional equation, and planar graph union invariance
    (`Papers.arxiv_2505_06229.generalFIFGraph_eq_iUnion`).
-3. From Section 3 (`\label{sec3}`, Eqs. (`\ref{l2}`)–(`\ref{b1}`) and Theorem 3.1
-   `\label{Thm31}`): general Barnsley–Navascués $\alpha$-fractal interpolation functions
-   $f^\alpha = f_{\Delta, \ss}^\alpha$ (`Papers.arxiv_2505_06229.alphaFractalFun`,
+3. From Section 3 (Eqs. (6)–(10) and Theorem 3.1): general Barnsley–Navascués $\alpha$-fractal
+   interpolation functions $f^\alpha = f_{\Delta, \ss}^\alpha$
+   (`Papers.arxiv_2505_06229.alphaFractalFun`,
    `Papers.arxiv_2505_06229.alphaFractalMap`) built via `Dynamics.univariateFIF`, together with
    the characterization, graph invariance, uniform error bound
    (`Papers.arxiv_2505_06229.norm_alphaFractalMap_sub_le`), and uniform convergence as
@@ -84,7 +84,7 @@ Formalizes Sections 2 and 3 of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`),
 ## Source correspondence
 
 - `AA_AK_MI_Fractal_2026.tex` (`arXiv:2505.06229v2`):
-  - Section 2 (`\label{sec2}`, lines 132–188, Eqs. (`\ref{ln}`)–(`\ref{rb1}`)): endpoint
+  - Section 2 (lines 132–188, Eqs. (2)–(5)): endpoint
     interpolation spaces $X_{y_0}^{y_N}$ and $X_{y_0}^{y_N}(\mathbf{C})$, horizontal
     homeomorphisms $\pounds_i$, general RB operator $T$, nonlinear FIF, and graph invariance:
     `Papers.arxiv_2505_06229.endpointInterpSpace`,
@@ -96,9 +96,9 @@ Formalizes Sections 2 and 3 of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`),
     `Papers.arxiv_2505_06229.generalFIF_eq_on_Icc`,
     `Papers.arxiv_2505_06229.generalFIF_L_eq`,
     `Papers.arxiv_2505_06229.generalFIFGraph_eq_iUnion`
-  - Section 3 (`\label{sec3}`, Eqs. (`\ref{l2}`)–(`\ref{b1}`), lines 196–216, and Theorem 3.1
-    `\label{Thm31}`, lines 290–303): general $\alpha$-fractal function $f^\alpha$, uniform error
-    bound (cf. Eq. (`\ref{er}`)), and uniform convergence as $|\alpha|_\infty \to 0$:
+  - Section 3 (Eqs. (6)–(10), lines 196–216, and Theorem 3.1,
+    lines 290–303): general $\alpha$-fractal function $f^\alpha$, uniform error
+    bound (cf. Eq. (17)), and uniform convergence as $|\alpha|_\infty \to 0$:
     `Papers.arxiv_2505_06229.isFIFEndpointJoined_alphaFractal`,
     `Papers.arxiv_2505_06229.alphaFractalFun`, `Papers.arxiv_2505_06229.alphaFractalMap`,
     `Papers.arxiv_2505_06229.alphaFractalFun_node`,
@@ -113,7 +113,7 @@ Formalizes Sections 2 and 3 of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`),
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_06229
 
@@ -123,7 +123,7 @@ open Set
 
 /-- Closed affine subspace $X_{y_0}^{y_N} := \{\phi \in C([a, b], \mathbb{R}) \mid
 \phi(a) = y_0 \text{ and } \phi(b) = y_N\}$. -/
-def endpointInterpSpace (a b y₀ yN : ℝ) : Set C(Set.Icc a b, ℝ) :=
+@[expose] def endpointInterpSpace (a b y₀ yN : ℝ) : Set C(Set.Icc a b, ℝ) :=
   {φ : C(Set.Icc a b, ℝ) |
     (∀ ha : a ∈ Set.Icc a b, φ ⟨a, ha⟩ = y₀) ∧
     (∀ hb : b ∈ Set.Icc a b, φ ⟨b, hb⟩ = yN)}
@@ -190,7 +190,7 @@ lemma nonempty_coe_endpointInterpSpace {a b : ℝ} (hab : a < b) (y₀ yN : ℝ)
 /-- Closed subspace $X_{y_0}^{y_N}(C) := \{\phi \in X_{y_0}^{y_N} \mid \forall x, \phi(x) \in C\}$
 of continuous endpoint-interpolating functions taking values in a target subset
 $C \subseteq \mathbb{R}$. -/
-def endpointInterpSpaceIn (a b y₀ yN : ℝ) (C : Set ℝ) : Set C(Set.Icc a b, ℝ) :=
+@[expose] def endpointInterpSpaceIn (a b y₀ yN : ℝ) (C : Set ℝ) : Set C(Set.Icc a b, ℝ) :=
   {φ ∈ endpointInterpSpace a b y₀ yN | ∀ x, φ x ∈ C}
 
 lemma endpointInterpSpaceIn_def (a b y₀ yN : ℝ) (C : Set ℝ) :
@@ -255,7 +255,7 @@ lemma fifSubInvMap_mem_Icc {N : ℕ} {p : Fin (N + 1) → ℝ} (hp : StrictMono 
   exact ht
 
 /-- Clamps a real number `x` to `[a, b]` via `min (max x a) b`. -/
-def clampIcc {a b : ℝ} (hab : a ≤ b) (x : ℝ) : Set.Icc a b :=
+@[expose] def clampIcc {a b : ℝ} (hab : a ≤ b) (x : ℝ) : Set.Icc a b :=
   ⟨min (max x a) b, le_min (le_max_right x a) hab, min_le_right _ _⟩
 lemma clampIcc_def {a b : ℝ} (hab : a ≤ b) (x : ℝ) :
     clampIcc hab x = ⟨min (max x a) b, le_min (le_max_right x a) hab, min_le_right _ _⟩ := rfl
@@ -313,7 +313,7 @@ theorem isHorizontalHomeoFamily_fifSubMap {N : ℕ} {p : Fin (N + 1) → ℝ} (h
 /-- General Read–Bajraktarević operator $T$ gluing the branches
 $x \mapsto F_i(\mathcal{L}_i^{-1}(x), \varphi(\mathcal{L}_i^{-1}(x)))$ across $[p_i, p_{i+1}]$,
 with fallback $\varphi$ outside $\bigcup_{i \in \mathrm{Fin}\,N} [p_i, p_{i+1}]$. -/
-noncomputable def generalRBOp {N : ℕ} (p : Fin (N + 1) → ℝ) (Linv : Fin N → ℝ → ℝ)
+@[expose] noncomputable def generalRBOp {N : ℕ} (p : Fin (N + 1) → ℝ) (Linv : Fin N → ℝ → ℝ)
     (F : Fin N → ℝ → ℝ → ℝ) (φ : ℝ → ℝ) (x : ℝ) : ℝ :=
   Set.piecewiseCover (fun i : Fin N ↦ Set.Icc (p i.castSucc) (p i.succ))
     (fun i x ↦ F i (Linv i x) (φ (Linv i x))) φ x
@@ -325,7 +325,7 @@ lemma generalRBOp_def {N : ℕ} (p : Fin (N + 1) → ℝ) (Linv : Fin N → ℝ 
 
 /-- Skew-product IFS map $\lambda_i(x, z) := (\mathcal{L}_i(x), F_i(x, z))$ on
 $\mathbb{R} \times \mathbb{R}$ for the general Read–Bajraktarević scheme. -/
-def generalIFSSkewMap {N : ℕ} (L : Fin N → ℝ → ℝ) (F : Fin N → ℝ → ℝ → ℝ)
+@[expose] def generalIFSSkewMap {N : ℕ} (L : Fin N → ℝ → ℝ) (F : Fin N → ℝ → ℝ → ℝ)
     (i : Fin N) (u : ℝ × ℝ) : ℝ × ℝ :=
   (L i u.1, F i u.1 u.2)
 lemma generalIFSSkewMap_def {N : ℕ} (L : Fin N → ℝ → ℝ) (F : Fin N → ℝ → ℝ → ℝ)
@@ -500,7 +500,7 @@ variable {N : ℕ} [NeZero N] {p y : Fin (N + 1) → ℝ} {α : Fin N → ℝ}
   (hF_right : ∀ i : Fin N, F i (p (Fin.last N)) (y (Fin.last N)) = y i.succ)
 
 /-- Bundled Read–Bajraktarević operator mapping $X_{y_0}^{y_N}(C)$ into itself. -/
-noncomputable def generalRBEndo
+@[expose] noncomputable def generalRBEndo
     (φ : endpointInterpSpaceIn (p 0) (p (Fin.last N)) (y 0) (y (Fin.last N)) C) :
     endpointInterpSpaceIn (p 0) (p (Fin.last N)) (y 0) (y (Fin.last N)) C :=
   let hab : p 0 ≤ p (Fin.last N) := hp.monotone (Fin.zero_le _)
@@ -642,12 +642,12 @@ variable {N : ℕ} [NeZero N] {p y : Fin (N + 1) → ℝ} {α : Fin N → ℝ}
 
 /-- Unique nonlinear fractal interpolation function $\phi^\alpha \in C([p_0, p_N], \mathbb{R})$
 taking values in $C$ for the general Read–Bajraktarević scheme. -/
-noncomputable def generalFIFMap : C(Set.Icc (p 0) (p (Fin.last N)), ℝ) :=
+@[expose] noncomputable def generalFIFMap : C(Set.Icc (p 0) (p (Fin.last N)), ℝ) :=
   (generalFIFFixedPt hp hL hF_maps hF_cont hF_lip hF_left hF_right hC hC_ne hα).1
 
 /-- Unique nonlinear fractal interpolation function $\phi^\alpha : \mathbb{R} \to \mathbb{R}$,
 clamped to $[p_0, p_N]$. -/
-noncomputable def generalFIF (x : ℝ) : ℝ :=
+@[expose] noncomputable def generalFIF (x : ℝ) : ℝ :=
   generalFIFMap hp hC hC_ne hL hα hF_maps hF_cont hF_lip hF_left hF_right
     (clampIcc (hp.monotone (Fin.zero_le _)) x)
 
@@ -793,7 +793,7 @@ theorem eqOn_generalFIF_of_functional_eq {φ : ℝ → ℝ}
 
 /-- Planar graph $G(\phi^\alpha) := \{(x, \phi^\alpha(x)) \mid x \in [p_0, p_N]\}$ of
 `generalFIF`. -/
-noncomputable def generalFIFGraph : Set (ℝ × ℝ) :=
+@[expose] noncomputable def generalFIFGraph : Set (ℝ × ℝ) :=
   (fun x : ℝ ↦ (x, generalFIF hp hC hC_ne hL hα hF_maps hF_cont hF_lip hF_left hF_right x)) ''
     Set.Icc (p 0) (p (Fin.last N))
 lemma generalFIFGraph_def :
@@ -887,7 +887,7 @@ variable {N : ℕ} [NeZero N] {p : Fin (N + 1) → ℝ} {α : Fin N → ℝ} {s 
 /-- The $\alpha$-fractal interpolation function $f^\alpha = f_{\Delta, \ss}^\alpha : \mathbb{R} \to
 \mathbb{R}$ associated with $f$, base function $\ss$, partition $p$, and scaling vector $\alpha$,
 defined via `Dynamics.univariateFIF`. -/
-noncomputable def alphaFractalFun : ℝ → ℝ :=
+@[expose] noncomputable def alphaFractalFun : ℝ → ℝ :=
   univariateFIF hp hα (continuousOn_alphaFractalVertical hs hf hp)
     (isFIFEndpointJoined_alphaFractal p α hp h0 hN)
 lemma alphaFractalFun_def :
@@ -907,7 +907,7 @@ theorem continuousOn_alphaFractalFun :
   (continuous_alphaFractalFun hp hα hs hf h0 hN).continuousOn
 
 /-- Bundled $\alpha$-fractal interpolation function $f^\alpha \in C([p_0, p_N], \mathbb{R})$. -/
-noncomputable def alphaFractalMap : C(Set.Icc (p 0) (p (Fin.last N)), ℝ) :=
+@[expose] noncomputable def alphaFractalMap : C(Set.Icc (p 0) (p (Fin.last N)), ℝ) :=
   ⟨(Set.Icc (p 0) (p (Fin.last N))).domRestrict (alphaFractalFun hp hα hs hf h0 hN),
     (continuousOn_alphaFractalFun hp hα hs hf h0 hN).domRestrict⟩
 lemma alphaFractalMap_def :
@@ -989,7 +989,7 @@ theorem eqOn_alphaFractalFun_iff_Icc {φ : ℝ → ℝ}
 
 /-- Planar graph $G(f^\alpha) := \{(x, f^\alpha(x)) \mid x \in [p_0, p_N]\}$ of
 `alphaFractalFun`. -/
-noncomputable def alphaFractalGraph : Set (ℝ × ℝ) :=
+@[expose] noncomputable def alphaFractalGraph : Set (ℝ × ℝ) :=
   univariateFIFGraph hp hα (continuousOn_alphaFractalVertical hs hf hp)
     (isFIFEndpointJoined_alphaFractal p α hp h0 hN)
 
@@ -1019,7 +1019,7 @@ theorem alphaFractalGraph_eq_iUnion :
 
 /-- Uniform approximation error bound
 $\|f^\alpha - f\|_\infty \le \frac{|\alpha|_\infty}{1 - |\alpha|_\infty} \|f - \ss\|_\infty$
-(Theorem 3.1, cf. Eq. (`\ref{er}`)). -/
+(Theorem 3.1, cf. Eq. (17)). -/
 theorem norm_alphaFractalMap_sub_le :
     ‖alphaFractalMap hp hα hs hf h0 hN - ⟨_, hf.domRestrict⟩‖ ≤
       (rbMaxScale α : ℝ) / (1 - (rbMaxScale α : ℝ)) *

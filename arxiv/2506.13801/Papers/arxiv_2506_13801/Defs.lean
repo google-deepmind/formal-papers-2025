@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurenţiu Leuştean, Dafina Trufaş,
-   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v1),
-   https://arxiv.org/abs/2506.13801v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v3),
+   https://arxiv.org/abs/2506.13801v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,10 +14,10 @@ public import PaperLib.Logic.ProofTheory.MatchingLogic.Semantics
 public import PaperLib.Logic.ProofTheory.MatchingLogic.Substitution
 
 /-!
-# Proof Systems and Abstract Preliminaries for Applicative Matching Logic (`arXiv:2506.13801v1`)
+# Proof Systems and Abstract Preliminaries for Applicative Matching Logic (`arXiv:2506.13801v3`)
 
 Defines the Hilbert-style proof systems studied in Laurenţiu Leuştean and Dafina Trufaş,
-*"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v1`), over the canonical shared
+*"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v3`), over the canonical shared
 carriers `MatchingLogic.Pattern` and `MatchingLogic.HilbertCalculus`, together with the restricted
 generalization relation for the Deduction Theorem, the singleton/existence extension, propositional
 subcalculus lifting helpers, and the Appendix D results.

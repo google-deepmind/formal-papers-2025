@@ -143,6 +143,9 @@ theorem card_pairIdx (k : ℕ) : Fintype.card (PairIdx k) = k.choose 2 := by
 noncomputable def pairIdxEquivFin (k : ℕ) : PairIdx k ≃ Fin (k.choose 2) :=
   Fintype.equivFinOfCardEq (card_pairIdx k)
 
+theorem pairIdxEquivFin_def (k : ℕ) :
+    pairIdxEquivFin k = Fintype.equivFinOfCardEq (card_pairIdx k) := by rfl
+
 /-- Canonical column equivalence
 `(PairIdx k × Fin x) ⊕ (Fin k × Fin y) ≃ Fin (k * y + k.choose 2 * x)` assigning the first
 `k * y` indices to `y` copies of `I_k` and the remaining `k.choose 2 * x` indices to `E_{i, j}`. -/
@@ -789,5 +792,70 @@ theorem exists_gkRepMatrix_isRecoveryComplete_clog {k x y : ℕ}
       Nat.pow_le_pow_right (by omega) (le_max_right 1 _)
     omega
   exact exists_gkRepMatrix_isRecoveryComplete hk hy ht hx
+
+/-- Single-identity-copy (`G_k(x) = G_k(x, 1)`) form of the repaired Lemma 4 (`main.tex:673`)
+with `t = max 1 (Nat.clog 2 (x * k.choose 2 - 1))`. -/
+theorem exists_gkMatrix_isRecoveryComplete_clog {k x : ℕ} (hk : 2 ≤ k) :
+    let t := max 1 (Nat.clog 2 (x * k.choose 2 - 1))
+    ∃ (β : (GaloisField 2 (t * k))ˣ) (exps : PairIdx k × Fin x → ℕ),
+      IsRecoveryComplete (gkMatrix (β : GaloisField 2 (t * k)) exps) :=
+  exists_gkRepMatrix_isRecoveryComplete_clog hk (y := 1) le_rfl
+
+/-- Unmodified literal-exponent Lemma 4 (`t = Nat.clog 2 (x * k.choose 2 - 1)`) in the
+non-degenerate regime `3 ≤ x * k.choose 2` (i.e., `k ≥ 3` with `x ≥ 1`, or `k = 2` with
+`x ≥ 3`), where `t ≥ 1` holds without `max 1`. -/
+theorem exists_gkRepMatrix_isRecoveryComplete_literal {k x y : ℕ}
+    (hk : 2 ≤ k) (hy : 1 ≤ y) (hx : 3 ≤ x * k.choose 2) :
+    let t := Nat.clog 2 (x * k.choose 2 - 1)
+    1 ≤ t ∧ ∃ (β : (GaloisField 2 (t * k))ˣ) (exps : PairIdx k × Fin x → ℕ),
+      IsRecoveryComplete (gkRepMatrix (β : GaloisField 2 (t * k)) exps y) := by
+  intro t
+  have hlog : x * k.choose 2 - 1 ≤ 2 ^ t := Nat.le_pow_clog (by omega) _
+  have ht : 1 ≤ t := by
+    rcases Nat.eq_zero_or_pos t with h0 | hpos
+    · rw [h0, pow_zero] at hlog; omega
+    · exact hpos
+  have hx_cap : x * k.choose 2 ≤ 2 ^ t + 1 := by omega
+  exact ⟨ht, exists_gkRepMatrix_isRecoveryComplete hk hy ht hx_cap⟩
+
+/-- Single-identity-copy (`G_k(x)`) unmodified literal-exponent Lemma 4 (`main.tex:673`) for
+`3 ≤ x * k.choose 2`. -/
+theorem exists_gkMatrix_isRecoveryComplete_literal {k x : ℕ}
+    (hk : 2 ≤ k) (hx : 3 ≤ x * k.choose 2) :
+    let t := Nat.clog 2 (x * k.choose 2 - 1)
+    1 ≤ t ∧ ∃ (β : (GaloisField 2 (t * k))ˣ) (exps : PairIdx k × Fin x → ℕ),
+      IsRecoveryComplete (gkMatrix (β : GaloisField 2 (t * k)) exps) :=
+  exists_gkRepMatrix_isRecoveryComplete_literal hk (y := 1) le_rfl hx
+
+/-- Combined Construction 1 (`main.tex:631-651`) and Lemma 4 (`main.tex:672-674`) witness: for
+`2 ≤ k` and `t = max 1 (Nat.clog 2 (x * k.choose 2 - 1))`, there exists a subset `S` of
+`ZMod (2 ^ (t * k) - 1)` of size at least `x * k.choose 2` satisfying signed-sum avoidance,
+together with a primitive element `β` and exponents `exps` making `gkMatrix β exps` recovery
+complete. -/
+theorem exists_gkMatrix_construction1_clog {k x : ℕ} (hk : 2 ≤ k) :
+    let t := max 1 (Nat.clog 2 (x * k.choose 2 - 1))
+    ∃ (S : Finset (ZMod (2 ^ (t * k) - 1))),
+      x * k.choose 2 ≤ S.card ∧
+      (∀ I : Finset (ZMod (2 ^ (t * k) - 1)),
+        (I : Set (ZMod (2 ^ (t * k) - 1))) ⊆ (S : Set (ZMod (2 ^ (t * k) - 1))) →
+        I.card ≤ k →
+        ∀ ε : ZMod (2 ^ (t * k) - 1) → ℤ,
+          (∀ e ∈ I, ε e = 1 ∨ ε e = -1) →
+          (∃ e ∈ I, ε e = 1) → (∃ e ∈ I, ε e = -1) →
+          ∑ e ∈ I, ε e • e ≠ 0) ∧
+      ∃ (β : (GaloisField 2 (t * k))ˣ) (exps : PairIdx k × Fin x → ℕ),
+        IsRecoveryComplete (gkMatrix (β : GaloisField 2 (t * k)) exps) := by
+  intro t
+  have ht : 1 ≤ t := le_max_left 1 _
+  have hx : x * k.choose 2 ≤ 2 ^ t + 1 := by
+    have hlog := Nat.le_pow_clog (by omega : 1 < 2) (x * k.choose 2 - 1)
+    have hpow : 2 ^ Nat.clog 2 (x * k.choose 2 - 1) ≤ 2 ^ t :=
+      Nat.pow_le_pow_right (by omega : 1 ≤ 2) (le_max_right 1 _)
+    omega
+  obtain ⟨S, hS_card, h0S, _, hSidon⟩ := exists_boseChowla_two_pow ht hk
+  refine ⟨S, hS_card.symm ▸ hx, fun I hI hIcard ε hε hpos hneg ↦ ?_,
+    exists_gkMatrix_isRecoveryComplete_clog hk⟩
+  exact hSidon.sum_signed_ne_zero h0S hI (hIcard.trans (Nat.sub_add_cancel (by omega)).symm.le)
+    ε hε hpos hneg
 
 end Papers.arxiv_2501_12274

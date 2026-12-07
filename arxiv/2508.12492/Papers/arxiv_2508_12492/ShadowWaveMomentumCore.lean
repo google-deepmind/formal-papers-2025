@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 Formalizes the spherical dipole expansion on `S²` together with the spacetime integrability and
 exterior continuity lemmas used for the weak momentum residual in Section 2 of Nedeljkov and
-Ružičić (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` lines 350–460):
+Ružičić (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` lines 350–460):
 
 - `sphere_coord_mul_testFunction_bound`: proves
   `|(∫ θ : S², θ_i φ(R θ, t)) - (4 π / 3) R ∂_{x_i} φ(0, t)| ≤ 4 π M₂ R²` for `R ≥ 0`.

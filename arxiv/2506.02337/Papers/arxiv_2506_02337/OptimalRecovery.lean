@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrienne M. Propp, Jonas A. Actor, Elise
    Walker, Houman Owhadi, Nathaniel Trask, Daniel M. Tartakovsky, "Discovery of Probabilistic
-   Dirichlet-to-Neumann Maps on Graphs", arXiv:2506.02337 (v1),
+   Dirichlet-to-Neumann Maps on Graphs", arXiv:2506.02337 (v2),
    https://arxiv.org/abs/2506.02337. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the reproducing kernel Hilbert space (RKHS) optimal recovery results
 for Gaussian process regression in Propp et al., *Discovery of Probabilistic Dirichlet-to-Neumann
-Maps on Graphs* (`arXiv:2506.02337v1`): the squared-exponential RBF kernel, the finite-data
+Maps on Graphs* (`arXiv:2506.02337v2`): the squared-exponential RBF kernel, the finite-data
 representer reduction, the closed-form value of the regularized GP recovery objective, and the
 quadratic form bound for the RKHS norm of the posterior kernel section.
 

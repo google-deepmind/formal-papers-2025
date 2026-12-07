@@ -47,7 +47,7 @@ Water"*, `arXiv:2510.03505v1`, under standard Lean axioms.
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  `\label{R1expr}`–`\label{R2exprineq}` (L355–379) and `\label{condition on bottom}` (L290–292).
+  Equations (19)–(22) (L355–379) and Equation (12) (L290–292).
 -/
 
 public section
@@ -109,7 +109,7 @@ theorem bottom_integral_right_char_eq_and_le
     (hX₁_τ : X₁ τ₁ = a₁) (hX₁_t : X₁ t = x)
     (hX₁_deriv : ∀ s ∈ Set.Ioo τ₁ t, HasDerivAt X₁ (lam₁ s (X₁ s)) s)
     (hlam₁_ge : ∀ s ∈ Set.Ioo τ₁ t, c₁ ≤ lam₁ s (X₁ s))
-    (hdb_int : IntegrableOn (fun r ↦ max (deriv b r) 0) (Set.Ioo a₁ a₂) volume) :
+    (hdb_int : IntegrableOn (deriv b) (Set.Ioo a₁ a₂) volume) :
     (∫ s in τ₁..t, deriv b (X₁ s)) =
         (∫ r in a₁..x, deriv b r / lam₁ (Function.invFunOn X₁ (Set.Ioo τ₁ t) r) r) ∧
       (∫ s in τ₁..t, deriv b (X₁ s)) ≤ (1 / c₁) * posBottomVariation a₁ a₂ b := by
@@ -136,31 +136,83 @@ theorem bottom_integral_right_char_eq_and_le
       integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo, ← hrhs_eq, ← hjac, himg]
   refine ⟨heq, ?_⟩
   rw [heq, intervalIntegral.integral_of_le hx.1.le, integral_Ioc_eq_integral_Ioo]
-  by_cases hg_int : IntegrableOn g (Set.Ioo a₁ x) volume
-  · have hmax_sub := (hdb_int.mono_set (Set.Ioo_subset_Ioo_right hx.2.le)).const_mul (1 / c₁)
-    have hpt : ∀ r ∈ Set.Ioo a₁ x, g r ≤ (1 / c₁) * max (deriv b r) 0 := by
-      intro r hr
-      obtain ⟨s, hs, rfl⟩ := himg.symm ▸ hr
-      have hge : c₁ ≤ lam₁ s (X₁ s) := hlam₁_ge s hs
-      have hpos : 0 < lam₁ s (X₁ s) := lt_of_lt_of_le hc₁ hge
-      dsimp [g]; rw [hinj.leftInvOn_invFunOn hs]
-      rcases le_or_gt (deriv b (X₁ s)) 0 with hle | hgt
-      · exact (div_nonpos_of_nonpos_of_nonneg hle hpos.le).trans
-          (mul_nonneg (by positivity) (le_max_right _ _))
-      · rw [max_eq_left hgt.le, one_div_mul_eq_div]
-        exact div_le_div_of_nonneg_left hgt.le hc₁ hge
-    calc
-      (∫ r in Set.Ioo a₁ x, g r)
-          ≤ ∫ r in Set.Ioo a₁ x, (1 / c₁) * max (deriv b r) 0 :=
-            setIntegral_mono_on hg_int hmax_sub measurableSet_Ioo hpt
-      _ = (1 / c₁) * ∫ r in Set.Ioo a₁ x, max (deriv b r) 0 := integral_const_mul _ _
-      _ ≤ (1 / c₁) * ∫ r in Set.Ioo a₁ a₂, max (deriv b r) 0 :=
-            mul_le_mul_of_nonneg_left (setIntegral_mono_set hdb_int
-              (Eventually.of_forall fun _ ↦ le_max_right _ _)
-              (Eventually.of_forall (Set.Ioo_subset_Ioo_right hx.2.le))) (by positivity)
-      _ = (1 / c₁) * posBottomVariation a₁ a₂ b := by rw [integral_max_deriv_eq_posBottomVariation]
-  · rw [integral_undef hg_int]
-    exact mul_nonneg (by positivity) (posBottomVariation_nonneg a₁ a₂ b)
+  let invX : ℝ → ℝ := fun r ↦
+    if r ≤ a₁ then τ₁ else if x ≤ r then t else Function.invFunOn X₁ S r
+  have hinvX_mem : ∀ r ∈ Set.Ioo a₁ x, Function.invFunOn X₁ S r ∈ S :=
+    fun r hr ↦ Function.invFunOn_mem (himg.symm.subset hr)
+  have hinvX_eq : ∀ r ∈ Set.Ioo a₁ x, X₁ (Function.invFunOn X₁ S r) = r :=
+    fun r hr ↦ Function.invFunOn_eq (himg.symm.subset hr)
+  have hinvX_mono : Monotone invX := by
+    intro r₁ r₂ hr₁₂
+    dsimp [invX]
+    by_cases h₂a : r₂ ≤ a₁
+    · simp [h₂a, hr₁₂.trans h₂a]
+    · by_cases h₁x : x ≤ r₁
+      · have h₂x : x ≤ r₂ := h₁x.trans hr₁₂
+        have h₁a : ¬ r₁ ≤ a₁ := by linarith [hx.1]
+        simp [h₁a, h₂a, h₁x, h₂x]
+      · by_cases h₁a : r₁ ≤ a₁
+        · by_cases h₂x : x ≤ r₂
+          · simp [h₁a, h₂a, h₂x, hτ₁.le]
+          · simp only [h₁a, ↓reduceIte, h₂a, h₂x]
+            exact (hinvX_mem r₂ ⟨lt_of_not_ge h₂a, lt_of_not_ge h₂x⟩).1.le
+        · by_cases h₂x : x ≤ r₂
+          · simp only [h₁a, ↓reduceIte, h₁x, h₂a, h₂x]
+            exact (hinvX_mem r₁ ⟨lt_of_not_ge h₁a, lt_of_not_ge h₁x⟩).2.le
+          · simp only [h₁a, ↓reduceIte, h₁x, h₂a, h₂x]
+            have hm₁ := hinvX_mem r₁ ⟨lt_of_not_ge h₁a, lt_of_not_ge h₁x⟩
+            have hm₂ := hinvX_mem r₂ ⟨lt_of_not_ge h₂a, lt_of_not_ge h₂x⟩
+            have he₁ := hinvX_eq r₁ ⟨lt_of_not_ge h₁a, lt_of_not_ge h₁x⟩
+            have he₂ := hinvX_eq r₂ ⟨lt_of_not_ge h₂a, lt_of_not_ge h₂x⟩
+            refine not_lt.mp fun hlt ↦ ?_
+            have := hX₁_mono (Set.Ioo_subset_Icc_self hm₂) (Set.Ioo_subset_Icc_self hm₁) hlt
+            linarith
+  have hg_meas : AEStronglyMeasurable g (volume.restrict (Set.Ioo a₁ x)) := by
+    have hm : Measurable (fun r ↦ deriv b r / deriv X₁ (invX r)) :=
+      (measurable_deriv b).div ((measurable_deriv X₁).comp hinvX_mono.measurable)
+    refine hm.aestronglyMeasurable.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
+    have hmem : Function.invFunOn X₁ S r ∈ S := hinvX_mem r hr
+    have hinv_eq : invX r = Function.invFunOn X₁ S r := by
+      simp [invX, hr.1.not_ge, hr.2.not_ge]
+    rw [hinv_eq, (hX₁_deriv _ hmem).deriv, hinvX_eq r hr]
+  have hg_int : IntegrableOn g (Set.Ioo a₁ x) volume := by
+    have hbound : IntegrableOn (fun r ↦ (1 / c₁) * ‖deriv b r‖) (Set.Ioo a₁ x) volume :=
+      ((hdb_int.mono_set (Set.Ioo_subset_Ioo_right hx.2.le)).norm).const_mul (1 / c₁)
+    refine hbound.mono' hg_meas ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
+    obtain ⟨s, hs, rfl⟩ := himg.symm.subset hr
+    have hge : c₁ ≤ lam₁ s (X₁ s) := hlam₁_ge s hs
+    have hpos : 0 < lam₁ s (X₁ s) := lt_of_lt_of_le hc₁ hge
+    dsimp [g]
+    rw [hinj.leftInvOn_invFunOn hs]
+    simp only [abs_div, abs_of_pos hpos]
+    rw [div_eq_mul_inv, mul_comm, one_div]
+    exact mul_le_mul_of_nonneg_right (inv_anti₀ hc₁ hge) (abs_nonneg _)
+  have hdb_max_int : IntegrableOn (fun r ↦ max (deriv b r) 0) (Set.Ioo a₁ a₂) volume :=
+    hdb_int.sup (integrableOn_const (hs := measure_Ioo_lt_top.ne))
+  have hmax_sub := (hdb_max_int.mono_set (Set.Ioo_subset_Ioo_right hx.2.le)).const_mul (1 / c₁)
+  have hpt : ∀ r ∈ Set.Ioo a₁ x, g r ≤ (1 / c₁) * max (deriv b r) 0 := by
+    intro r hr
+    obtain ⟨s, hs, rfl⟩ := himg.symm.subset hr
+    have hge : c₁ ≤ lam₁ s (X₁ s) := hlam₁_ge s hs
+    have hpos : 0 < lam₁ s (X₁ s) := lt_of_lt_of_le hc₁ hge
+    dsimp [g]; rw [hinj.leftInvOn_invFunOn hs]
+    rcases le_or_gt (deriv b (X₁ s)) 0 with hle | hgt
+    · exact (div_nonpos_of_nonpos_of_nonneg hle hpos.le).trans
+        (mul_nonneg (by positivity) (le_max_right _ _))
+    · rw [max_eq_left hgt.le, one_div_mul_eq_div]
+      exact div_le_div_of_nonneg_left hgt.le hc₁ hge
+  calc
+    (∫ r in Set.Ioo a₁ x, g r)
+        ≤ ∫ r in Set.Ioo a₁ x, (1 / c₁) * max (deriv b r) 0 :=
+          setIntegral_mono_on hg_int hmax_sub measurableSet_Ioo hpt
+    _ = (1 / c₁) * ∫ r in Set.Ioo a₁ x, max (deriv b r) 0 := integral_const_mul _ _
+    _ ≤ (1 / c₁) * ∫ r in Set.Ioo a₁ a₂, max (deriv b r) 0 :=
+          mul_le_mul_of_nonneg_left (setIntegral_mono_set hdb_max_int
+            (Eventually.of_forall fun _ ↦ le_max_right _ _)
+            (Eventually.of_forall (Set.Ioo_subset_Ioo_right hx.2.le))) (by positivity)
+    _ = (1 / c₁) * posBottomVariation a₁ a₂ b := by rw [integral_max_deriv_eq_posBottomVariation]
 
 /-- Upper bound for the bed-slope integral along a strictly decreasing left characteristic `X₂`. -/
 theorem bottom_integral_left_char_le
@@ -170,7 +222,7 @@ theorem bottom_integral_left_char_le
     (hX₂_τ : X₂ τ₂ = a₂) (hX₂_t : X₂ t = x)
     (hX₂_deriv : ∀ s ∈ Set.Ioo τ₂ t, HasDerivAt X₂ (lam₂ s (X₂ s)) s)
     (hlam₂_le : ∀ s ∈ Set.Ioo τ₂ t, lam₂ s (X₂ s) ≤ -c₂)
-    (hdb_int : IntegrableOn (fun r ↦ max (deriv b r) 0) (Set.Ioo a₁ a₂) volume) :
+    (hdb_int : IntegrableOn (deriv b) (Set.Ioo a₁ a₂) volume) :
     (∫ s in τ₂..t, deriv b (X₂ s)) ≤ (1 / c₂) * posBottomVariation a₁ a₂ b := by
   let S : Set ℝ := Set.Ioo τ₂ t
   have hinj : Set.InjOn X₂ S := (hX₂_anti.mono Set.Ioo_subset_Icc_self).injOn
@@ -192,36 +244,83 @@ theorem bottom_integral_left_char_le
     dsimp [g]; rw [hinj.leftInvOn_invFunOn hs, abs_of_neg hneg,
       mul_div_cancel₀ _ (neg_pos.mpr hneg).ne']
   rw [intervalIntegral.integral_of_le hτ₂.le, integral_Ioc_eq_integral_Ioo, ← hrhs_eq, ← hjac, himg]
-  by_cases hg_int : IntegrableOn g (Set.Ioo x a₂) volume
-  · have hmax_sub := (hdb_int.mono_set (Set.Ioo_subset_Ioo_left hx.1.le)).const_mul (1 / c₂)
-    have hpt : ∀ r ∈ Set.Ioo x a₂, g r ≤ (1 / c₂) * max (deriv b r) 0 := by
-      intro r hr
-      obtain ⟨s, hs, rfl⟩ := himg.symm ▸ hr
-      have hge : c₂ ≤ -lam₂ s (X₂ s) := by linarith [hlam₂_le s hs]
-      have hpos : 0 < -lam₂ s (X₂ s) := lt_of_lt_of_le hc₂ hge
-      dsimp [g]; rw [hinj.leftInvOn_invFunOn hs]
-      rcases le_or_gt (deriv b (X₂ s)) 0 with hle | hgt
-      · exact (div_nonpos_of_nonpos_of_nonneg hle hpos.le).trans
-          (mul_nonneg (by positivity) (le_max_right _ _))
-      · rw [max_eq_left hgt.le, one_div_mul_eq_div]
-        exact div_le_div_of_nonneg_left hgt.le hc₂ hge
-    calc
-      (∫ r in Set.Ioo x a₂, g r)
-          ≤ ∫ r in Set.Ioo x a₂, (1 / c₂) * max (deriv b r) 0 :=
-            setIntegral_mono_on hg_int hmax_sub measurableSet_Ioo hpt
-      _ = (1 / c₂) * ∫ r in Set.Ioo x a₂, max (deriv b r) 0 := integral_const_mul _ _
-      _ ≤ (1 / c₂) * ∫ r in Set.Ioo a₁ a₂, max (deriv b r) 0 :=
-            mul_le_mul_of_nonneg_left (setIntegral_mono_set hdb_int
-              (Eventually.of_forall fun _ ↦ le_max_right _ _)
-              (Eventually.of_forall (Set.Ioo_subset_Ioo_left hx.1.le))) (by positivity)
-      _ = (1 / c₂) * posBottomVariation a₁ a₂ b := by rw [integral_max_deriv_eq_posBottomVariation]
-  · rw [integral_undef hg_int]
-    exact mul_nonneg (by positivity) (posBottomVariation_nonneg a₁ a₂ b)
-
-private lemma integrableOn_max_deriv_of_continuousOn
-    {a₁ a₂ : ℝ} {b : ℝ → ℝ} (hdb_cont : ContinuousOn (deriv b) (Set.Icc a₁ a₂)) :
-    IntegrableOn (fun r ↦ max (deriv b r) 0) (Set.Ioo a₁ a₂) volume :=
-  ((hdb_cont.sup continuousOn_const).integrableOn_Icc).mono_set Set.Ioo_subset_Icc_self
+  let invX : ℝ → ℝ := fun r ↦
+    if r ≤ x then t else if a₂ ≤ r then τ₂ else Function.invFunOn X₂ S r
+  have hinvX_mem : ∀ r ∈ Set.Ioo x a₂, Function.invFunOn X₂ S r ∈ S :=
+    fun r hr ↦ Function.invFunOn_mem (himg.symm.subset hr)
+  have hinvX_eq : ∀ r ∈ Set.Ioo x a₂, X₂ (Function.invFunOn X₂ S r) = r :=
+    fun r hr ↦ Function.invFunOn_eq (himg.symm.subset hr)
+  have hinvX_anti : Antitone invX := by
+    intro r₁ r₂ hr₁₂
+    dsimp [invX]
+    by_cases h₁x : r₁ ≤ x
+    · by_cases h₂x : r₂ ≤ x
+      · simp [h₁x, h₂x]
+      · by_cases h₂a : a₂ ≤ r₂
+        · simp [h₁x, h₂x, h₂a, hτ₂.le]
+        · simp only [h₁x, ↓reduceIte, h₂x, h₂a]
+          exact (hinvX_mem r₂ ⟨lt_of_not_ge h₂x, lt_of_not_ge h₂a⟩).2.le
+    · have h₂x : ¬ r₂ ≤ x := fun h ↦ h₁x (hr₁₂.trans h)
+      by_cases h₂a : a₂ ≤ r₂
+      · by_cases h₁a : a₂ ≤ r₁
+        · simp [h₁x, h₂x, h₁a, h₂a]
+        · simp only [h₁x, ↓reduceIte, h₁a, h₂x, h₂a]
+          exact (hinvX_mem r₁ ⟨lt_of_not_ge h₁x, lt_of_not_ge h₁a⟩).1.le
+      · have h₁a : ¬ a₂ ≤ r₁ := fun h ↦ h₂a (h.trans hr₁₂)
+        simp only [h₁x, ↓reduceIte, h₁a, h₂x, h₂a]
+        have hm₁ := hinvX_mem r₁ ⟨lt_of_not_ge h₁x, lt_of_not_ge h₁a⟩
+        have hm₂ := hinvX_mem r₂ ⟨lt_of_not_ge h₂x, lt_of_not_ge h₂a⟩
+        have he₁ := hinvX_eq r₁ ⟨lt_of_not_ge h₁x, lt_of_not_ge h₁a⟩
+        have he₂ := hinvX_eq r₂ ⟨lt_of_not_ge h₂x, lt_of_not_ge h₂a⟩
+        refine not_lt.mp fun hlt ↦ ?_
+        have := hX₂_anti (Set.Ioo_subset_Icc_self hm₁) (Set.Ioo_subset_Icc_self hm₂) hlt
+        linarith
+  have hg_meas : AEStronglyMeasurable g (volume.restrict (Set.Ioo x a₂)) := by
+    have hm : Measurable (fun r ↦ deriv b r / (-deriv X₂ (invX r))) :=
+      (measurable_deriv b).div ((measurable_deriv X₂).comp hinvX_anti.measurable).neg
+    refine hm.aestronglyMeasurable.congr ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
+    have hmem : Function.invFunOn X₂ S r ∈ S := hinvX_mem r hr
+    have hinv_eq : invX r = Function.invFunOn X₂ S r := by
+      simp [invX, hr.1.not_ge, hr.2.not_ge]
+    rw [hinv_eq, (hX₂_deriv _ hmem).deriv, hinvX_eq r hr]
+  have hg_int : IntegrableOn g (Set.Ioo x a₂) volume := by
+    have hbound : IntegrableOn (fun r ↦ (1 / c₂) * ‖deriv b r‖) (Set.Ioo x a₂) volume :=
+      ((hdb_int.mono_set (Set.Ioo_subset_Ioo_left hx.1.le)).norm).const_mul (1 / c₂)
+    refine hbound.mono' hg_meas ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with r hr
+    obtain ⟨s, hs, rfl⟩ := himg.symm.subset hr
+    have hge : c₂ ≤ -lam₂ s (X₂ s) := by linarith [hlam₂_le s hs]
+    have hpos : 0 < -lam₂ s (X₂ s) := lt_of_lt_of_le hc₂ hge
+    dsimp [g]
+    rw [hinj.leftInvOn_invFunOn hs]
+    simp only [abs_div, abs_of_pos hpos]
+    rw [div_eq_mul_inv, mul_comm, one_div]
+    exact mul_le_mul_of_nonneg_right (inv_anti₀ hc₂ hge) (abs_nonneg _)
+  have hdb_max_int : IntegrableOn (fun r ↦ max (deriv b r) 0) (Set.Ioo a₁ a₂) volume :=
+    hdb_int.sup (integrableOn_const (hs := measure_Ioo_lt_top.ne))
+  have hmax_sub := (hdb_max_int.mono_set (Set.Ioo_subset_Ioo_left hx.1.le)).const_mul (1 / c₂)
+  have hpt : ∀ r ∈ Set.Ioo x a₂, g r ≤ (1 / c₂) * max (deriv b r) 0 := by
+    intro r hr
+    obtain ⟨s, hs, rfl⟩ := himg.symm.subset hr
+    have hge : c₂ ≤ -lam₂ s (X₂ s) := by linarith [hlam₂_le s hs]
+    have hpos : 0 < -lam₂ s (X₂ s) := lt_of_lt_of_le hc₂ hge
+    dsimp [g]; rw [hinj.leftInvOn_invFunOn hs]
+    rcases le_or_gt (deriv b (X₂ s)) 0 with hle | hgt
+    · exact (div_nonpos_of_nonpos_of_nonneg hle hpos.le).trans
+        (mul_nonneg (by positivity) (le_max_right _ _))
+    · rw [max_eq_left hgt.le, one_div_mul_eq_div]
+      exact div_le_div_of_nonneg_left hgt.le hc₂ hge
+  calc
+    (∫ r in Set.Ioo x a₂, g r)
+        ≤ ∫ r in Set.Ioo x a₂, (1 / c₂) * max (deriv b r) 0 :=
+          setIntegral_mono_on hg_int hmax_sub measurableSet_Ioo hpt
+    _ = (1 / c₂) * ∫ r in Set.Ioo x a₂, max (deriv b r) 0 := integral_const_mul _ _
+    _ ≤ (1 / c₂) * ∫ r in Set.Ioo a₁ a₂, max (deriv b r) 0 :=
+          mul_le_mul_of_nonneg_left (setIntegral_mono_set hdb_max_int
+            (Eventually.of_forall fun _ ↦ le_max_right _ _)
+            (Eventually.of_forall (Set.Ioo_subset_Ioo_left hx.1.le))) (by positivity)
+    _ = (1 / c₂) * posBottomVariation a₁ a₂ b := by rw [integral_max_deriv_eq_posBottomVariation]
 
 /-- Pointwise lower bound on `R₁(t, x)` in terms of upstream inlet data and `posBottomVariation`. -/
 theorem riemannInvRight_lower_bound
@@ -266,7 +365,7 @@ theorem riemannInvRight_lower_bound
   have hint_le := (bottom_integral_right_char_eq_and_le hc₁ hτ₁.2 hx hX_cont hX_mono hX_τ hX_t
     (fun s hs ↦ (hX_deriv s hs).2)
     (fun s hs ↦ hlam₁_ge s ⟨hτ₁.1.trans hs.1, hs.2.trans ht.2⟩ (X₁ s) (hX_deriv' s hs).1)
-    (integrableOn_max_deriv_of_continuousOn hdb_cont)).2
+    (hdb_cont.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)).2
   refine ⟨τ₁, hτ₁, ?_⟩
   rw [hX_τ, riemannInvRight_apply g u h τ₁ a₁] at halong
   have hg_mul : g * ∫ s in τ₁..t, deriv b (X₁ s) ≤ (g / c₁) * posBottomVariation a₁ a₂ b := by
@@ -317,7 +416,7 @@ theorem riemannInvLeft_lower_bound
   have hint_le := bottom_integral_left_char_le hc₂ hτ₂.2 hx hX_cont hX_anti hX_τ hX_t
     (fun s hs ↦ (hX_deriv s hs).2)
     (fun s hs ↦ hspd₂ s ⟨hτ₂.1.trans hs.1, hs.2.trans ht.2⟩ (X₂ s) (hX_deriv' s hs).1)
-    (integrableOn_max_deriv_of_continuousOn hdb_cont)
+    (hdb_cont.integrableOn_Icc.mono_set Set.Ioo_subset_Icc_self)
   refine ⟨τ₂, hτ₂, ?_⟩
   rw [hX_τ, riemannInvLeft_apply g u h τ₂ a₂] at halong
   have hg_mul : g * ∫ s in τ₂..t, deriv b (X₂ s) ≤ (g / c₂) * posBottomVariation a₁ a₂ b := by

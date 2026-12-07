@@ -9,14 +9,17 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2509_05765.Defs
+public import PaperLib.Optimization.VariationalAnalysis.HighOrderMoreau
+public import PaperLib.Optimization.VariationalAnalysis.InfimalConvolution
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+
 import PaperLib.Data.EReal.Lattice
 
 /-!
 # Dynamic Programming and Optimal Changepoint Partitions for Separable Fused Zero-Norms
 
 This module formalizes prefix/concatenation Euclidean operators, forward-difference jump count,
-and Subsection A.2 (`\label{ass-proxBx}`, `\eqref{Hnexpress}`) of Yuqia Wu, Pengcheng Wu, Yaohua
+and Subsection A.2 (`Assumption 5`, `Eq. (38)`) of Yuqia Wu, Pengcheng Wu, Yaohua
 Hu, Shaohua Pan, and Xiaoqi Yang, *A Globalized Semismooth Newton Method for Prox-regular
 Optimization Problems* (`arXiv:2509.05765v1`).
 
@@ -38,15 +41,15 @@ Optimization Problems* (`arXiv:2509.05765v1`).
   `mem_highOrderProxOp_of_changepointPartition`,
   `subsingleton_highOrderProxOp_of_unique_partition`,
   `highOrderProxOp_eq_singleton_of_unique_partition`: optimal changepoint partitions
-  (`\eqref{Hnexpress}`), telescoped optimal-value decomposition, global proximal-point assembly,
+  (`Eq. (38)`), telescoped optimal-value decomposition, global proximal-point assembly,
   and single-valuedness under partition and block uniqueness.
 
 ## Source correspondence
 
-- Coordinatewise box zero-norm decomposition `\eqref{fusedl0-prox}`
+- Coordinatewise box zero-norm decomposition `Eq. (34)`
   (`Final_version.tex:1146-1158`).
-- Assumption A.1 `\label{ass-proxBx}` and dynamic programming (`Final_version.tex:1291-1317`).
-- Optimal changepoint partitioning `\eqref{Hnexpress}` (`Final_version.tex:1318-1333`).
+- Assumption 5 and dynamic programming (`Final_version.tex:1291-1317`).
+- Optimal changepoint partitioning `Eq. (38)` (`Final_version.tex:1318-1333`).
 
 ## Source clarifications
 
@@ -148,7 +151,7 @@ def boxSet {n : ℕ} (l u : EuclideanSpace ℝ (Fin n)) : Set (EuclideanSpace �
 theorem boxSet_def {n : ℕ} (l u : EuclideanSpace ℝ (Fin n)) :
     boxSet l u = {x | ∀ i : Fin n, x i ∈ Set.Icc (l i) (u i)} := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem mem_boxSet_iff {n : ℕ} {l u x : EuclideanSpace ℝ (Fin n)} :
     x ∈ boxSet l u ↔ ∀ i : Fin n, x i ∈ Set.Icc (l i) (u i) := by rfl
 
@@ -414,7 +417,7 @@ theorem isSeparableBlockProxAccessible_def {n : ℕ} (ϑ : Fin n → ℝ → ERe
         ∀ j k : Fin n, j ≤ k → ∀ γ > (0 : ℝ), ∀ β : ℝ,
           (highOrderProxOp (fun α : ℝ ↦ ∑ i ∈ Finset.Icc j k, ϑ i α) 2 γ β).Nonempty) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isSeparableBlockProxAccessible_iff {n : ℕ} {ϑ : Fin n → ℝ → EReal} :
     IsSeparableBlockProxAccessible ϑ ↔
       (∀ i : Fin n, ∀ α : ℝ, ϑ i α ≠ ⊥) ∧
@@ -882,12 +885,12 @@ theorem sepChangepointObj_isMin_iff_concat_isMin {n : ℕ} {lam₀ : ℝ} (hlam�
 
 end SeparableDP
 
-/-! ### Optimal Changepoint Partitions (`\eqref{Hnexpress}`) -/
+/-! ### Optimal Changepoint Partitions (`Eq. (38)`) -/
 
 section SeparableChangepointPartition
 
 /-- Optimal decreasing changepoint partition `n = cp 0 > cp 1 > ... > cp m = 0` achieving the
-DP recurrence `\eqref{Hnexpress}`: `H(cp r) = H(cp (r+1)) + Q(cp (r+1), cp r) + λ₀` for
+DP recurrence `Eq. (38)`: `H(cp r) = H(cp (r+1)) + Q(cp (r+1), cp r) + λ₀` for
 intermediate steps and `H(cp (m-1)) = Q(0, cp (m-1))` (using `H(0) = -λ₀`). -/
 def IsChangepointPartition {n : ℕ} (lam₀ : ℝ) (ϑ : Fin n → ℝ → EReal)
     (z : EuclideanSpace ℝ (Fin n)) (m : ℕ) (cp : Fin (m + 1) → ℕ) : Prop :=
@@ -906,7 +909,7 @@ theorem isChangepointPartition_def {n : ℕ} (lam₀ : ℝ) (ϑ : Fin n → ℝ 
             sepOptVal lam₀ ϑ z (cp r.succ) (Nat.le_trans hi.le hs) +
               sepBlockMinVal ϑ z (cp r.castSucc) hs ⟨cp r.succ, hi⟩ + (lam₀ : EReal)) := by rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isChangepointPartition_iff {n : ℕ} {lam₀ : ℝ} {ϑ : Fin n → ℝ → EReal}
     {z : EuclideanSpace ℝ (Fin n)} {m : ℕ} {cp : Fin (m + 1) → ℕ} :
     IsChangepointPartition lam₀ ϑ z m cp ↔
@@ -987,7 +990,7 @@ private theorem isMinOn_sepBlockObj_congr {n : ℕ} (ϑ : Fin n → ℝ → ERea
       IsMinOn (sepBlockObj ϑ z s₂ hs₂ i₂) Set.univ α := by
   subst hs_eq; have hi : i₁ = i₂ := Fin.ext hi_eq; subst hi; rfl
 
-/-- Final-block specialization of `\eqref{Hnexpress}`: `H(cp (m - 1)) = Q(0, cp (m - 1))`. -/
+/-- Final-block specialization of `Eq. (38)`: `H(cp (m - 1)) = Q(0, cp (m - 1))`. -/
 theorem IsChangepointPartition.eq_sepBlockMinVal_of_last {n : ℕ} {lam₀ : ℝ}
     {ϑ : Fin n → ℝ → EReal} {z : EuclideanSpace ℝ (Fin n)} {m : ℕ} {cp : Fin (m + 1) → ℕ}
     (hP : IsChangepointPartition lam₀ ϑ z m cp) {r : Fin m} (hr : r.1 + 1 = m) :
@@ -1322,7 +1325,7 @@ private theorem exists_partition_of_sepPrefixObj_eq {n : ℕ} {lam₀ : ℝ} (hl
           hj' ⟨j.1, Nat.lt_of_lt_of_le hj2 hle_i⟩ hj1 hj2⟩
 
 /-- Existence of an optimal changepoint partition for any `z ∈ ℝⁿ` (`1 ≤ n`) under `0 ≤ lam₀`
-and block scalar proximal accessibility (`\eqref{Hnexpress}`). -/
+and block scalar proximal accessibility (`Eq. (38)`). -/
 theorem exists_changepointPartition {n : ℕ} {lam₀ : ℝ} (hlam₀ : 0 ≤ lam₀)
     {ϑ : Fin n → ℝ → EReal} (hϑ : IsSeparableBlockProxAccessible ϑ)
     (z : EuclideanSpace ℝ (Fin n)) (hn : 1 ≤ n) :

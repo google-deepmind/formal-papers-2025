@@ -45,10 +45,10 @@ Monadic Containers"* (`arXiv:2503.17191v2`).
 ## Source correspondence
 
 - `mainmatter/monadic-cont.tex`:
-  - List monadic container (`\label{list-mcont}`, `mainmatter/monadic-cont.tex:138`):
+  - List monadic container (Example 3.11, `mainmatter/monadic-cont.tex:138`):
     `listMonadicContainer`, `listSigmaUniverse`, `listMonadicContainer_pr_prefix_spec`.
   - State monadic container (`mainmatter/monadic-cont.tex:151`): `stateMonadicContainer`.
-  - Coproduct monadic container (`\label{coprod-mcont}`, `mainmatter/monadic-cont.tex:163`):
+  - Coproduct monadic container (Example 3.13, `mainmatter/monadic-cont.tex:163`):
     `coprodMonadicContainer`, `coprodSigmaUniverse`.
   - Writer monadic container and bijection with monoids (`mainmatter/monadic-cont.tex:181`):
     `writerMonadicContainer`, `monadicContainerConstPUnitEquivMonoid`.
@@ -56,7 +56,7 @@ Monadic Containers"* (`arXiv:2503.17191v2`).
   `mainmatter/mixed-distr-laws.tex:72`: `readerMonadicContainer`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -240,6 +240,7 @@ lemma list_assoc_decompose {s : ℕ} {f : Fin s → ℕ} {g : (Σ p : Fin s, Fin
 
 /-- The list monadic container on `ℕ ◁ Fin`, with `ι = 1`, `σ n f = ∑ i : Fin n, f i`, and
 `pr = finSigmaFinEquiv.symm`. -/
+@[expose]
 def listMonadicContainer : MonadicContainer listContainer where
   ι := 1
   σ n f := ∑ i : Fin n, f i
@@ -313,6 +314,7 @@ end ListContainer
 
 /-- The state monadic container on `(S → S) ◁ (λ_. S)`, with `ι = id`, `σ f g x = g x (f x)`,
 and `pr x = ⟨x, f x⟩`. -/
+@[expose]
 def stateMonadicContainer (S : Type u) : MonadicContainer (stateContainer S) where
   ι := _root_.id
   σ f g x := g x (f x)
@@ -334,6 +336,7 @@ lemma stateMonadicContainer_σ (S : Type u) (f : S → S) (g : S → S → S) (x
 /-! ### 3. Coproduct (exception) monadic container and Sigma-universe -/
 
 /-- The coproduct/exception monadic container on `(⊤ + E) ◁ Tr` (Example `coprod-mcont`). -/
+@[expose]
 def coprodMonadicContainer (E : Type u) : MonadicContainer (coprodContainer E) where
   ι := .inl .unit
   σ
@@ -409,6 +412,7 @@ def coprodSigmaUniverse (E : Type u) : SigmaUniverse (coprodContainer E) where
 /-! ### 4. Writer monadic container and bijection with monoids -/
 
 /-- The writer monadic container on `A ◁ (λ_. ⊤)` induced by a monoid `(A, *, 1)`. -/
+@[expose]
 def writerMonadicContainer (A : Type u) [Monoid A] : MonadicContainer (constPUnitContainer A) where
   ι := 1
   σ a f := a * f .unit
@@ -423,6 +427,7 @@ def writerMonadicContainer (A : Type u) [Monoid A] : MonadicContainer (constPUni
   assoc_pos_22 _ := HEq.rfl
 
 /-- Bijection between monadic containers on `A ◁ (λ_. ⊤)` and `Monoid A` structures. -/
+@[expose]
 def monadicContainerConstPUnitEquivMonoid (A : Type u) :
     MonadicContainer (constPUnitContainer A) ≃ Monoid A where
   toFun M :=
@@ -460,6 +465,7 @@ lemma monadicContainerConstPUnitEquivMonoid_symm_apply (A : Type u) (inst : Mono
 /-! ### 5. Reader monadic container -/
 
 /-- The reader monadic container on `⊤ ◁ (λ_. A)` for any type `A`. -/
+@[expose]
 def readerMonadicContainer (A : Type u) : MonadicContainer (readerContainer A) where
   ι := .unit
   σ _ _ := .unit

@@ -1,5 +1,7 @@
 # Isolated Vertices in Two Duplication-Divergence Models with Edge Deletion (`arXiv:2501.11077v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, recursion formulas, martingale
 concentration tools, and asymptotic degree-count theorems of `arXiv:2501.11077v1` inside
 `namespace Papers.arxiv_2501_11077`, verified under standard Lean axioms (`propext`,

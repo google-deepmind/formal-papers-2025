@@ -1,15 +1,17 @@
 # Landau-Type Theorems for Certain Bounded Poly-Analytic and Reduced Poly-Analytic Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vasudevarao Allu, Raju Biswas, Rajib Mandal, and Hiroshi Yanagihara,
 *"Landau-type theorems for certain bounded poly-analytic and reduced poly-analytic functions"*,
-`arXiv:2508.17020v1` (2025).
+`arXiv:2508.17020v2` (2025).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies identified during the formalization of
 Vasudevarao Allu, Raju Biswas, Rajib Mandal, and Hiroshi Yanagihara,
 *"Landau-type theorems for certain bounded poly-analytic and reduced poly-analytic functions"*,
-`arXiv:2508.17020v1` (2025).
+`arXiv:2508.17020v2` (2025).
 
 ### 1. Lemma 2.1(ii) (, Section 2, line 152): Missing Normalization `H(0) = 0`
 
@@ -80,7 +82,7 @@ Vasudevarao Allu, Raju Biswas, Rajib Mandal, and Hiroshi Yanagihara,
 - **Title**: *Landau-type theorems for certain bounded poly-analytic and reduced poly-analytic functions*
 - **Author(s)**: Vasudevarao Allu, Raju Biswas, Rajib Mandal, Hiroshi Yanagihara
 - **Copyright**: Copyright © 2025 Vasudevarao Allu, Raju Biswas, Rajib Mandal, Hiroshi Yanagihara (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.17020 (`arXiv:2508.17020v1`); arXiv math.CV (2025)
+- **Source**: https://arxiv.org/abs/2508.17020 (`arXiv:2508.17020v2`); arXiv math.CV (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -88,10 +90,10 @@ Vasudevarao Allu, Raju Biswas, Rajib Mandal, and Hiroshi Yanagihara,
 ## Scope
 
 All definitions, lemmas, propositions, theorems, sharpness constructions, and remarks in
-`arXiv:2508.17020v1` are formalized in Lean 4 under standard Lean axioms (`propext`,
+`arXiv:2508.17020v2` are formalized in Lean 4 under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
-Where a theorem in `arXiv:2508.17020v1` omits an edge-case hypothesis required for the
+Where a theorem in `arXiv:2508.17020v2` omits an edge-case hypothesis required for the
 conclusion to hold in full generality (specifically `H(0) = 0` in Lemma 2.1(ii), the
 non-degeneracy condition `(m, M_0) ≠ (1, 1)` in Theorem 3.3 and `¬ (M_0 = 1 ∧ ∀ 1 ≤ k < m, M_k = 0)`
 in Theorems 3.2 and 3.5, and the boundary Schwarz factor `r_2` in the schlicht disk radius `r_3`
@@ -101,7 +103,7 @@ counterexample on genuine complex-analytic objects demonstrating necessity; see
 
 ## Module Map
 
-| Source Reference (`arXiv:2508.17020v1`) | Lean Module | Main Declarations |
+| Source Reference (`arXiv:2508.17020v2`) | Lean Module | Main Declarations |
 |---|---|---|
 | Section 1 (poly-analytic & reduced poly-analytic functions, Jacobian, dilation bounds, sense-preserving, fully starlike, Wirtinger calculus, PDE `∂^m F / ∂\bar{z}^m = 0`) | `Papers/arxiv_2508_17020/Defs.lean` | `polyAnalyticFun`, `reducedPolyAnalyticFun`, `isGreatest_norm_dir_deriv`, `isLeast_norm_dir_deriv`, `IsFullyStarlikeOn`, `hasDerivAt_im_log_polar`, `hasDerivAt_arg_polar`, `wirtingerDeriv_polyAnalyticFun`, `conjWirtingerDeriv_polyAnalyticFun`, `wirtingerDeriv_reducedPolyAnalyticFun`, `conjWirtingerDeriv_reducedPolyAnalyticFun`, `iteratedConjWirtingerDeriv_polyAnalyticFun_eq_zero`, `exists_eqOn_polyAnalyticFun_iff_iteratedConjWirtingerDeriv_eq_zero` |
 | Section 1.1, Theorems A, B, and C (harmonic & Abdulhadi–Hajj poly-analytic Landau theorems) | `Papers/arxiv_2508_17020/HarmonicLandau.lean` | `theorem_A_harmonic_landau`, `theorem_B_harmonic_landau`, `theorem_C_polyAnalytic_landau` |

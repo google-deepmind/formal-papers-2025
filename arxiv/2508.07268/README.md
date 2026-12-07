@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2508.07268v5` in Lean 4
+# Formalization of `arXiv:2508.07268v2` in Lean 4
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-Two minor typographical/domain slips in the compiled `arXiv:2508.07268v5` source (`beta-control-v5_arxiv.tex`) are documented below and formally verified in `Papers/arxiv_2508_07268/BlowUp.lean` (`erratum_sec4_branch_mismatch`, `erratum_sec4_branch_mismatch_witness`, `erratum_prop53_blowup_domain_counterexample`, and `erratum_prop53_unconditional_counterexample`).
+Two minor typographical/domain slips in the compiled `arXiv:2508.07268v2` source (`beta-control-v5_arxiv.tex`) are documented below and formally verified in `Papers/arxiv_2508_07268/BlowUp.lean` (`erratum_sec4_branch_mismatch`, `erratum_sec4_branch_mismatch_witness`, `erratum_prop53_blowup_domain_counterexample`, and `erratum_prop53_unconditional_counterexample`).
 
 ---
 
 ### 1. Section 4, Equation Display Before Eq. (4.2) (Line 485): Denominator Typo $\ell$ vs. $\ell_1$
 
-- **Source Location**: `beta-control-v5_arxiv.tex` (`arXiv:2508.07268v5`), Section 4, line 485, unnumbered piecewise display immediately preceding Eq. (4.2).
+- **Source Location**: `beta-control-v5_arxiv.tex` (`arXiv:2508.07268v2`), Section 4, line 485, unnumbered piecewise display immediately preceding Eq. (4.2).
 - **Original Text**: For $\ell > \ell_1 := \tau v_{\max} / G$, the paper displays
   $$V(X) = \begin{cases} v_{\max} & \text{if } \ell_1 < \ell - X, \\ v_{\max} \left\lvert \dfrac{\ell - X}{\ell} \right\rvert^\beta & \text{if } \ell_1 \ge \ell - X, \end{cases}$$
   and then writes in Eq. (4.2):
@@ -20,7 +22,7 @@ Two minor typographical/domain slips in the compiled `arXiv:2508.07268v5` source
 
 ### 2. Section 5, Proposition 5.3(iii) (Line 667): Unqualified Time Domain $(t > 0)$
 
-- **Source Location**: `beta-control-v5_arxiv.tex` (`arXiv:2508.07268v5`), Section 5, Proposition 5.3(iii), lines 664–668.
+- **Source Location**: `beta-control-v5_arxiv.tex` (`arXiv:2508.07268v2`), Section 5, Proposition 5.3(iii), lines 664–668.
 - **Original Text**: Proposition 5.3(iii) states without qualification on $w_0, \tilde{w}_0 \in (0, 1)$:
   $$w_0 < \tilde{w}_0 \implies z(t; \beta, w_0) < z(t; \beta, \tilde{w}_0) \quad (t > 0).$$
 - **Note**: By Proposition 5.3(i), whenever $\tilde{w}_0 \in (g(\beta), 1)$, the transformed solution $z(t; \beta, \tilde{w}_0) = (1 - u(t; \beta, \tilde{w}_0))^{-1}$ blows up in finite time at $T_*(\beta, \tilde{w}_0) > 1$ (where $u(T_*; \beta, \tilde{w}_0) = 1$) and does not exist as a positive blow-up solution of Eq. (5.1) for $t \ge T_*(\beta, \tilde{w}_0)$; moreover, for $t > T_*(\beta, \tilde{w}_0)$ one has $u(t; \beta, \tilde{w}_0) > 1$ so $(1 - u(t; \beta, \tilde{w}_0))^{-1} < 0 < z(t; \beta, w_0)$ whenever $w_0 \in (0, g(\beta)]$. Thus the comparison $z(t; \beta, w_0) < z(t; \beta, \tilde{w}_0)$ holds on the common existence interval $\{t > 0 \mid u(t; \beta, \tilde{w}_0) < 1\} = (0, T_*(\beta, \tilde{w}_0))$ (which equals $(0, \infty)$ when $\tilde{w}_0 \le g(\beta)$), rather than for all $t > 0$.
@@ -31,7 +33,7 @@ Two minor typographical/domain slips in the compiled `arXiv:2508.07268v5` source
 - **Title**: *Threshold dynamics in time-delay systems: polynomial $\beta$-control in a pressing process and connections to blow-up*
 - **Author(s)**: Masato Kimura, Hirotaka Kuma, Yikan Liu, Kazunori Matsui, Masahiro Yamamoto, Zhenxing Yang
 - **Copyright**: Copyright © 2025 Masato Kimura, Hirotaka Kuma, Yikan Liu, Kazunori Matsui, Masahiro Yamamoto, Zhenxing Yang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.07268 (`arXiv:2508.07268v5`, compiled source `beta-control-v5_arxiv.tex`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2508.07268 (`arXiv:2508.07268v2`, compiled source `beta-control-v5_arxiv.tex`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode); see `SOURCE_LICENSE.txt`.
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Si Zhang, Paul Mingzheng Tang, Hoong Chuin
    Lau, "A Nurse Staffing and Scheduling Problem with Bounded Flexibility and Demand
-   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v1. Original paper copyright
+   Uncertainty", arXiv:2505.22124, https://arxiv.org/abs/2505.22124v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 4.2 (`Section-solution method-GFN`, `Section-flow networks`,
 `Section-training objective`, `Section-Generative nurse scheduling approach`) and Appendix K
 (`app-proof-prop-2`) of Si Zhang, Paul Mingzheng Tang, and Hoong Chuin Lau, *A Nurse Staffing
-and Scheduling Problem with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v1`).
+and Scheduling Problem with Bounded Flexibility and Demand Uncertainty* (`arXiv:2505.22124v2`).
 
 ## Main definitions and results
 1. **GFN flow conservation & Theorem 2 / Proposition 2 (`proposition-bybengio`)**:

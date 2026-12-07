@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ninoslav Truhar, Krešimir Veselić,
-   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640,
+   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640v1,
    https://arxiv.org/abs/2505.15640. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,51 +10,52 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_15640.HarmonicTrigBounds
-public import Papers.arxiv_2505_15640.ModalReduction
+public import Papers.arxiv_2505_15640.StringChainModel
 
+import Papers.arxiv_2505_15640.HarmonicTrigBounds
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 
 /-!
 # Asymptotic Slopes for Total Average Energy and Total Average Displacement
 
 Dominated-convergence limits for the discrete modal coefficients `a(n)/n`, `b₁(n)/n`, `b₂(n)/n`,
 `b₃(n)/n`, `b(n)/n` (Section 3.3) and `a_K(n)/n³`, `b_{K1}(n)/n³`, `b_{K2}(n)/n³`, `b_{K3}(n)/n³`,
-`b_K(n)/n³` (Section 3.4) as the number of masses `n → ∞` at fixed spectral cutoff `s` and
-irrational continuous damper position `p` (`Irrational p`).
+`b_K(n)/n³` (Section 3.4) of `arXiv:2505.15640v1` as the number of masses `n → ∞` at fixed
+spectral cutoff `s` and non-nodal continuous damper position `p`
+(`∀ k ∈ Finset.Icc 1 s, sin(π k p) ≠ 0`, satisfied in particular by all irrational `p` and unit
+fractions `p = 1/q` with `q > s`).
 
 ## Main declarations
 
-* Asymptotic energy slopes (`\eqref{Limit_pat_der_a}`, `\eqref{Limit_pat_der_b1}`,
-  `\eqref{LimitBovern}`): `energyLimitA`, `energyLimitB1`, `energyLimitB2`, `energyLimitB3`,
-  `energyLimitB`, `energyLimitA_pos`, `energyLimitB_pos`, `tendsto_stringEnergyA_div_n`,
-  `tendsto_stringEnergyB1_div_n`, `tendsto_stringEnergyB2_div_n`, `tendsto_stringEnergyB3_div_n`,
-  `tendsto_stringEnergyB_div_n`.
-* Asymptotic displacement slopes (`\eqref{LimitaK}`, `\eqref{LimitbK1}`, `\eqref{LimitbK3}`,
-  `\eqref{LimitBKovern3}`): `dispLimitATrue`, `dispLimitAPaper`, `dispLimitB1`, `dispLimitB2`,
-  `dispLimitB3`, `dispLimitB`, `dispLimitAPaper_eq_two_mul_dispLimitATrue`, `dispLimitATrue_pos`,
-  `dispLimitB_pos`, `tendsto_stringDispATrue_div_n_cube`, `tendsto_stringDispAPaper_div_n_cube`,
+* Asymptotic energy slopes (Eqs. (48), (49), (54)): `energyLimitA`, `energyLimitB1`,
+  `energyLimitB2`, `energyLimitB3`, `energyLimitB`, `energyLimitA_pos`, `energyLimitB_pos`,
+  `tendsto_stringEnergyA_div_n`, `tendsto_stringEnergyB1_div_n`, `tendsto_stringEnergyB2_div_n`,
+  `tendsto_stringEnergyB3_div_n`, `tendsto_stringEnergyB_div_n`.
+* Asymptotic displacement slopes (Eqs. (63), (64), (66), (68)): `dispLimitATrue`,
+  `dispLimitAPaper`, `dispLimitB1`, `dispLimitB2`, `dispLimitB3`, `dispLimitB`,
+  `dispLimitAPaper_eq_two_mul_dispLimitATrue`, `dispLimitATrue_pos`, `dispLimitB_pos`,
+  `tendsto_stringDispATrue_div_n_cube`, `tendsto_stringDispAPaper_div_n_cube`,
   `tendsto_stringDispB1_div_n_cube`, `tendsto_stringDispB2_div_n_cube`,
   `tendsto_stringDispB3_div_n_cube`, `tendsto_stringDispB_div_n_cube`.
 
 ## Source correspondence
 
 * `OptDampPositMC2025.tex`:
-  * Section 3.3 (`\eqref{Limit_pat_der_a}`, `\eqref{Limit_pat_der_b1}`, `\eqref{LimitBovern}`,
-    lines 977–1085): `energyLimitA`, `energyLimitB1`, `energyLimitB2`, `energyLimitB3`,
-    `energyLimitB`, `tendsto_stringEnergyA_div_n`, `tendsto_stringEnergyB1_div_n`,
-    `tendsto_stringEnergyB2_div_n`, `tendsto_stringEnergyB3_div_n`, `tendsto_stringEnergyB_div_n`.
-  * Section 3.4 (`\eqref{LimitaK}`, `\eqref{LimitbK1}`, `\eqref{LimitbK3}`,
-    `\eqref{LimitBKovern3}`, lines 1221–1286): `dispLimitATrue`, `dispLimitAPaper`,
+  * Section 3.3 (Eqs. (48)–(55), lines 971–1112): `energyLimitA`, `energyLimitB1`, `energyLimitB2`,
+    `energyLimitB3`, `energyLimitB`, `tendsto_stringEnergyA_div_n`,
+    `tendsto_stringEnergyB1_div_n`, `tendsto_stringEnergyB2_div_n`,
+    `tendsto_stringEnergyB3_div_n`, `tendsto_stringEnergyB_div_n`.
+  * Section 3.4 (Eqs. (63)–(68), lines 1221–1286): `dispLimitATrue`, `dispLimitAPaper`,
     `dispLimitB1`, `dispLimitB2`, `dispLimitB3`, `dispLimitB`,
     `tendsto_stringDispATrue_div_n_cube`, `tendsto_stringDispAPaper_div_n_cube`,
     `tendsto_stringDispB1_div_n_cube`, `tendsto_stringDispB2_div_n_cube`,
     `tendsto_stringDispB3_div_n_cube`, `tendsto_stringDispB_div_n_cube`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,22 +88,22 @@ private lemma tendsto_sin_sq_mode_arg (j : ℕ) (p : ℝ) :
 
 section SlopeDefinitions
 
-/-- Asymptotic energy slope `α₁(s, p) = ∑_{k=1}^s 1 / sin²(π k p)` (`\eqref{Limit_pat_der_a}`). -/
+/-- Asymptotic energy slope `α₁(s, p) = ∑_{k=1}^s 1 / sin²(π k p)` (Eq. (48)). -/
 def energyLimitA (s : ℕ) (p : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 s, 1 / Real.sin (Real.pi * (k : ℝ) * p) ^ 2
 
 theorem energyLimitA_def (s : ℕ) (p : ℝ) :
-    energyLimitA s p = ∑ k ∈ Finset.Icc 1 s, 1 / Real.sin (Real.pi * (k : ℝ) * p) ^ 2 := rfl
+    energyLimitA s p = ∑ k ∈ Finset.Icc 1 s, 1 / Real.sin (Real.pi * (k : ℝ) * p) ^ 2 := by rfl
 
 /-- Exact asymptotic first `b`-slope `β₁₁(s, p) = ∑_{k=1}^s sin²(π k p) / (π² k²)`
-(limit of `b₁(n) / n`, correcting the factor-of-`2` typo in `\eqref{Limit_pat_der_b1}`). -/
+(limit of `b₁(n) / n`, correcting the factor-of-`2` typo in Eq. (49)). -/
 def energyLimitB1 (s : ℕ) (p : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ^ 2 / (Real.pi ^ 2 * (k : ℝ) ^ 2)
 
 theorem energyLimitB1_def (s : ℕ) (p : ℝ) :
     energyLimitB1 s p =
       ∑ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ^ 2 /
-        (Real.pi ^ 2 * (k : ℝ) ^ 2) := rfl
+        (Real.pi ^ 2 * (k : ℝ) ^ 2) := by rfl
 
 /-- Asymptotic second `b`-slope `β₁₂(s, p)` (limit of `b₂(n) / n`). -/
 def energyLimitB2 (s : ℕ) (p : ℝ) : ℝ :=
@@ -124,9 +125,9 @@ theorem energyLimitB2_def (s : ℕ) (p : ℝ) :
             2 * (k : ℝ) ^ 2 * (3 * Real.sin (Real.pi * (j : ℝ) * p) ^ 2 +
               Real.sin (Real.pi * (k : ℝ) * p) ^ 2)) /
             (Real.pi ^ 2 * ((j : ℝ) ^ 2 - (k : ℝ) ^ 2) ^ 2)
-        else 0 := rfl
+        else 0 := by rfl
 
-/-- Asymptotic third `b`-slope `β₁₃(s, p)` (limit of `b₃(n) / n`, eq. (1071)). -/
+/-- Asymptotic third `b`-slope `β₁₃(s, p)` (limit of `b₃(n) / n`, `OptDampPositMC2025.tex:1071`). -/
 def energyLimitB3 (s : ℕ) (p : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 s,
     (1 / Real.sin (Real.pi * (k : ℝ) * p) ^ 2) *
@@ -144,14 +145,14 @@ theorem energyLimitB3_def (s : ℕ) (p : ℝ) :
             if 1 ≤ j ∧ j ≠ k then
               2 * (k : ℝ) * Real.sin (Real.pi * (j : ℝ) * p) ^ 2 /
                 (Real.pi * ((k : ℝ) ^ 2 - (j : ℝ) ^ 2))
-            else 0) ^ 2 := rfl
+            else 0) ^ 2 := by rfl
 
 /-- Total asymptotic energy `b`-slope `β₁(s, p) = β₁₁(s, p) + β₁₂(s, p) + β₁₃(s, p)`. -/
 def energyLimitB (s : ℕ) (p : ℝ) : ℝ :=
   energyLimitB1 s p + energyLimitB2 s p + energyLimitB3 s p
 
 theorem energyLimitB_def (s : ℕ) (p : ℝ) :
-    energyLimitB s p = energyLimitB1 s p + energyLimitB2 s p + energyLimitB3 s p := rfl
+    energyLimitB s p = energyLimitB1 s p + energyLimitB2 s p + energyLimitB3 s p := by rfl
 
 /-- Exact asymptotic displacement `a`-slope
 `γ₁^{true}(s, p) = ∑_{k=1}^s 1 / (2 k² π² sin²(π k p))`. -/
@@ -161,17 +162,17 @@ def dispLimitATrue (s : ℕ) (p : ℝ) : ℝ :=
 theorem dispLimitATrue_def (s : ℕ) (p : ℝ) :
     dispLimitATrue s p =
       ∑ k ∈ Finset.Icc 1 s,
-        1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 * Real.sin (Real.pi * (k : ℝ) * p) ^ 2) := rfl
+        1 / (2 * (k : ℝ) ^ 2 * Real.pi ^ 2 * Real.sin (Real.pi * (k : ℝ) * p) ^ 2) := by rfl
 
 /-- Printed asymptotic displacement `a`-slope `γ₁(s, p) = ∑_{k=1}^s 1 / (k² π² sin²(π k p))`
-(`\eqref{LimitaK}`). -/
+(Eq. (63)). -/
 def dispLimitAPaper (s : ℕ) (p : ℝ) : ℝ :=
   ∑ k ∈ Finset.Icc 1 s, 1 / ((k : ℝ) ^ 2 * Real.pi ^ 2 * Real.sin (Real.pi * (k : ℝ) * p) ^ 2)
 
 theorem dispLimitAPaper_def (s : ℕ) (p : ℝ) :
     dispLimitAPaper s p =
       ∑ k ∈ Finset.Icc 1 s,
-        1 / ((k : ℝ) ^ 2 * Real.pi ^ 2 * Real.sin (Real.pi * (k : ℝ) * p) ^ 2) := rfl
+        1 / ((k : ℝ) ^ 2 * Real.pi ^ 2 * Real.sin (Real.pi * (k : ℝ) * p) ^ 2) := by rfl
 
 theorem dispLimitAPaper_eq_two_mul_dispLimitATrue (s : ℕ) (p : ℝ) :
     dispLimitAPaper s p = 2 * dispLimitATrue s p := by
@@ -195,7 +196,7 @@ def dispLimitB1 (s : ℕ) (p : ℝ) : ℝ :=
 theorem dispLimitB1_def (s : ℕ) (p : ℝ) :
     dispLimitB1 s p =
       ∑ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ^ 2 /
-        (Real.pi ^ 4 * (k : ℝ) ^ 4) := rfl
+        (Real.pi ^ 4 * (k : ℝ) ^ 4) := by rfl
 
 /-- Asymptotic second displacement `b`-slope `γ₂₂(s, p)`. -/
 def dispLimitB2 (s : ℕ) (p : ℝ) : ℝ :=
@@ -211,7 +212,7 @@ theorem dispLimitB2_def (s : ℕ) (p : ℝ) :
         if 1 ≤ j ∧ j ≠ k then
           2 * (2 * Real.sin (Real.pi * (j : ℝ) * p) ^ 2 + Real.sin (Real.pi * (k : ℝ) * p) ^ 2) /
             (Real.pi ^ 4 * ((j : ℝ) ^ 2 - (k : ℝ) ^ 2) ^ 2)
-        else 0 := rfl
+        else 0 := by rfl
 
 /-- Asymptotic third displacement `b`-slope `γ₂₃(s, p)`. -/
 def dispLimitB3 (s : ℕ) (p : ℝ) : ℝ :=
@@ -231,14 +232,14 @@ theorem dispLimitB3_def (s : ℕ) (p : ℝ) :
             if 1 ≤ j ∧ j ≠ k then
               2 * Real.sin (Real.pi * (j : ℝ) * p) ^ 2 /
                 (Real.pi ^ 2 * ((k : ℝ) ^ 2 - (j : ℝ) ^ 2))
-            else 0) ^ 2 := rfl
+            else 0) ^ 2 := by rfl
 
 /-- Total asymptotic displacement `b`-slope `γ₂(s, p) = γ₂₁(s, p) + γ₂₂(s, p) + γ₂₃(s, p)`. -/
 def dispLimitB (s : ℕ) (p : ℝ) : ℝ :=
   dispLimitB1 s p + dispLimitB2 s p + dispLimitB3 s p
 
 theorem dispLimitB_def (s : ℕ) (p : ℝ) :
-    dispLimitB s p = dispLimitB1 s p + dispLimitB2 s p + dispLimitB3 s p := rfl
+    dispLimitB s p = dispLimitB1 s p + dispLimitB2 s p + dispLimitB3 s p := by rfl
 
 end SlopeDefinitions
 
@@ -246,12 +247,12 @@ end SlopeDefinitions
 
 section SlopePositivity
 
-/-- Positivity of `energyLimitA s p` for `1 ≤ s` and `Irrational p`. -/
-theorem energyLimitA_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Irrational p) :
+/-- Positivity of `energyLimitA s p` for `1 ≤ s` and `sin(π p) ≠ 0`. -/
+theorem energyLimitA_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Real.sin (Real.pi * p) ≠ 0) :
     0 < energyLimitA s p := by
   rw [energyLimitA]
   refine Finset.sum_pos' (fun k _ ↦ by positivity) ⟨1, Finset.mem_Icc.mpr ⟨le_refl 1, hs⟩, ?_⟩
-  have hne := sin_pi_mul_pos_ne_zero_of_irrational hp (le_refl 1)
+  have hne : Real.sin (Real.pi * ((1 : ℕ) : ℝ) * p) ≠ 0 := by simpa using hp
   exact one_div_pos.mpr (sq_pos_of_ne_zero hne)
 
 private lemma energyLimitB2_nonneg (s : ℕ) (p : ℝ) : 0 ≤ energyLimitB2 s p := by
@@ -262,33 +263,33 @@ private lemma energyLimitB3_nonneg (s : ℕ) (p : ℝ) : 0 ≤ energyLimitB3 s p
   rw [energyLimitB3]
   exact Finset.sum_nonneg fun k _ ↦ by positivity
 
-/-- Positivity of `energyLimitB s p` for `1 ≤ s` and `Irrational p`. -/
-theorem energyLimitB_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Irrational p) :
+/-- Positivity of `energyLimitB s p` for `1 ≤ s` and `sin(π p) ≠ 0`. -/
+theorem energyLimitB_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Real.sin (Real.pi * p) ≠ 0) :
     0 < energyLimitB s p := by
   rw [energyLimitB, energyLimitB1]
   have hb1 : 0 < ∑ k ∈ Finset.Icc 1 s,
       Real.sin (Real.pi * (k : ℝ) * p) ^ 2 / (Real.pi ^ 2 * (k : ℝ) ^ 2) := by
     refine Finset.sum_pos' (fun k _ ↦ by positivity) ⟨1, Finset.mem_Icc.mpr ⟨le_refl 1, hs⟩, ?_⟩
-    have hne := sin_pi_mul_pos_ne_zero_of_irrational hp (le_refl 1)
+    have hne : Real.sin (Real.pi * ((1 : ℕ) : ℝ) * p) ≠ 0 := by simpa using hp
     exact div_pos (sq_pos_of_ne_zero hne) (by positivity)
   linarith [energyLimitB2_nonneg s p, energyLimitB3_nonneg s p]
 
-/-- Positivity of `dispLimitATrue s p` for `1 ≤ s` and `Irrational p`. -/
-theorem dispLimitATrue_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Irrational p) :
+/-- Positivity of `dispLimitATrue s p` for `1 ≤ s` and `sin(π p) ≠ 0`. -/
+theorem dispLimitATrue_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Real.sin (Real.pi * p) ≠ 0) :
     0 < dispLimitATrue s p := by
   rw [dispLimitATrue]
   refine Finset.sum_pos' (fun k _ ↦ by positivity) ⟨1, Finset.mem_Icc.mpr ⟨le_refl 1, hs⟩, ?_⟩
-  have hne := sin_pi_mul_pos_ne_zero_of_irrational hp (le_refl 1)
+  have hne : Real.sin (Real.pi * ((1 : ℕ) : ℝ) * p) ≠ 0 := by simpa using hp
   exact one_div_pos.mpr (mul_pos (by positivity) (sq_pos_of_ne_zero hne))
 
-/-- Positivity of `dispLimitB s p` for `1 ≤ s` and `Irrational p`. -/
-theorem dispLimitB_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Irrational p) :
+/-- Positivity of `dispLimitB s p` for `1 ≤ s` and `sin(π p) ≠ 0`. -/
+theorem dispLimitB_pos {s : ℕ} (hs : 1 ≤ s) {p : ℝ} (hp : Real.sin (Real.pi * p) ≠ 0) :
     0 < dispLimitB s p := by
   rw [dispLimitB, dispLimitB1, dispLimitB2, dispLimitB3]
   have hb1 : 0 < ∑ k ∈ Finset.Icc 1 s,
       Real.sin (Real.pi * (k : ℝ) * p) ^ 2 / (Real.pi ^ 4 * (k : ℝ) ^ 4) := by
     refine Finset.sum_pos' (fun k _ ↦ by positivity) ⟨1, Finset.mem_Icc.mpr ⟨le_refl 1, hs⟩, ?_⟩
-    have hne := sin_pi_mul_pos_ne_zero_of_irrational hp (le_refl 1)
+    have hne : Real.sin (Real.pi * ((1 : ℕ) : ℝ) * p) ≠ 0 := by simpa using hp
     exact div_pos (sq_pos_of_ne_zero hne) (by positivity)
   have hb2 : 0 ≤ ∑ k ∈ Finset.Icc 1 s, ∑' j : ℕ,
       if 1 ≤ j ∧ j ≠ k then
@@ -312,8 +313,10 @@ end SlopePositivity
 
 section EnergyLimits
 
-/-- Equation `\eqref{Limit_pat_der_a}`: `lim_{n → ∞} a(n) / n = α₁(s, p)`. -/
-theorem tendsto_stringEnergyA_div_n (s : ℕ) {p : ℝ} (hp : Irrational p) :
+/-- Eq. (48): `lim_{n → ∞} a(n) / n = α₁(s, p)` for any `p` with
+`sin(π k p) ≠ 0` (`1 ≤ k ≤ s`). -/
+theorem tendsto_stringEnergyA_div_n (s : ℕ) {p : ℝ}
+    (hp : ∀ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ≠ 0) :
     Tendsto (fun n : ℕ ↦ stringEnergyA s n p / (n : ℝ)) atTop (nhds (energyLimitA s p)) := by
   rw [energyLimitA]
   have hsum :
@@ -322,13 +325,12 @@ theorem tendsto_stringEnergyA_div_n (s : ℕ) {p : ℝ} (hp : Irrational p) :
             Real.sin (Real.pi * (k : ℝ) * (n : ℝ) * p / ((n : ℝ) + 1)) ^ 2)
         atTop (nhds (∑ k ∈ Finset.Icc 1 s, 1 / Real.sin (Real.pi * (k : ℝ) * p) ^ 2)) := by
     refine tendsto_finset_sum_real _ fun k hk ↦ ?_
-    have hne := sin_pi_mul_pos_ne_zero_of_irrational hp (Finset.mem_Icc.mp hk).1
-    exact tendsto_nat_add_one_div_nat.div (tendsto_sin_sq_mode_arg k p) (pow_ne_zero 2 hne)
+    exact tendsto_nat_add_one_div_nat.div (tendsto_sin_sq_mode_arg k p) (pow_ne_zero 2 (hp k hk))
   refine hsum.congr fun n ↦ ?_
   rw [stringEnergyA_def, Finset.sum_div]
   refine Finset.sum_congr rfl fun k _ ↦ ?_; ring
 
-/-- Equation `\eqref{Limit_pat_der_b1}`: `lim_{n → ∞} b₁(n) / n = β₁₁(s, p)`. -/
+/-- Eq. (49): `lim_{n → ∞} b₁(n) / n = β₁₁(s, p)`. -/
 theorem tendsto_stringEnergyB1_div_n (s : ℕ) (p : ℝ) :
     Tendsto (fun n : ℕ ↦ stringEnergyB1 s n p / (n : ℝ)) atTop (nhds (energyLimitB1 s p)) := by
   rw [energyLimitB1]
@@ -846,8 +848,10 @@ private lemma tendsto_inner_cot_sum {s k : ℕ} (hk1 : 1 ≤ k) (hks : k ≤ s) 
   refine Finset.sum_congr rfl fun j hj ↦ by
     dsimp only [f]; rw [ite_eq_left hj]
 
-/-- Equation `\eqref{Limit_pat_der_b3}`: `lim_{n → ∞} b₃(n) / n = β₁₃(s, p)`. -/
-theorem tendsto_stringEnergyB3_div_n (s : ℕ) {p : ℝ} (hp : Irrational p) :
+/-- Eq. (52): `lim_{n → ∞} b₃(n) / n = β₁₃(s, p)` for any `p` with
+`sin(π k p) ≠ 0` (`1 ≤ k ≤ s`). -/
+theorem tendsto_stringEnergyB3_div_n (s : ℕ) {p : ℝ}
+    (hp : ∀ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ≠ 0) :
     Tendsto (fun n : ℕ ↦ stringEnergyB3 s n p / (n : ℝ)) atTop (nhds (energyLimitB3 s p)) := by
   rw [energyLimitB3]
   have hsum :
@@ -871,7 +875,7 @@ theorem tendsto_stringEnergyB3_div_n (s : ℕ) {p : ℝ} (hp : Irrational p) :
     refine tendsto_finset_sum_real _ fun k hk ↦ ?_
     have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
     have hks : k ≤ s := (Finset.mem_Icc.mp hk).2
-    have hne := sin_pi_mul_pos_ne_zero_of_irrational hp hk1
+    have hne := hp k hk
     have hsk' : Tendsto
         (fun n : ℕ ↦ ((n : ℝ) + 1) * Real.sin (Real.pi * (k : ℝ) / (2 * (n : ℝ) + 2)))
         atTop (nhds (Real.pi * (k : ℝ) / 2)) :=
@@ -942,9 +946,10 @@ theorem tendsto_stringEnergyB3_div_n (s : ℕ) {p : ℝ} (hp : Irrational p) :
     field_simp
   rw [hS]; field_simp
 
-/-- Total asymptotic energy `b`-slope limit (`\eqref{LimitBovern}`):
-`lim_{n → ∞} b(n) / n = β₁(s, p)`. -/
-theorem tendsto_stringEnergyB_div_n (s : ℕ) {p : ℝ} (hp : Irrational p) :
+/-- Total asymptotic energy `b`-slope limit (Eq. (54)):
+`lim_{n → ∞} b(n) / n = β₁(s, p)` for any `p` with `sin(π k p) ≠ 0` (`1 ≤ k ≤ s`). -/
+theorem tendsto_stringEnergyB_div_n (s : ℕ) {p : ℝ}
+    (hp : ∀ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ≠ 0) :
     Tendsto (fun n : ℕ ↦ stringEnergyB s n p / (n : ℝ)) atTop (nhds (energyLimitB s p)) := by
   rw [energyLimitB]
   have hlim := ((tendsto_stringEnergyB1_div_n s p).add (tendsto_stringEnergyB2_div_n s p)).add
@@ -959,8 +964,10 @@ end EnergyLimits
 section DisplacementLimits
 
 /-- Exact asymptotic displacement `a`-slope limit:
-`lim_{n → ∞} a_K^{true}(n) / n³ = γ₁^{true}(s, p)`. -/
-theorem tendsto_stringDispATrue_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational p) :
+`lim_{n → ∞} a_K^{true}(n) / n³ = γ₁^{true}(s, p)` for any `p` with
+`sin(π k p) ≠ 0` (`1 ≤ k ≤ s`). -/
+theorem tendsto_stringDispATrue_div_n_cube (s : ℕ) {p : ℝ}
+    (hp : ∀ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ≠ 0) :
     Tendsto (fun n : ℕ ↦ stringDispATrue s n p / (n : ℝ) ^ 3)
       atTop (nhds (dispLimitATrue s p)) := by
   rw [dispLimitATrue]
@@ -974,7 +981,7 @@ theorem tendsto_stringDispATrue_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational 
     refine tendsto_finset_sum_real _ fun k hk ↦ ?_
     have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
     have hk_ne : (k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-    have hne := sin_pi_mul_pos_ne_zero_of_irrational hp hk1
+    have hne := hp k hk
     have hden :
         Tendsto (fun n : ℕ ↦
             8 * ((n : ℝ) * Real.sin (Real.pi * (k : ℝ) / (2 * ((n : ℝ) + 1)))) ^ 2 *
@@ -993,9 +1000,10 @@ theorem tendsto_stringDispATrue_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational 
   rw [stringDispATrue_def, Finset.sum_div]
   refine Finset.sum_congr rfl fun k _ ↦ ?_; ring
 
-/-- Printed asymptotic displacement `a`-slope limit (`\eqref{LimitaK}`):
-`lim_{n → ∞} a_K(n) / n³ = γ₁(s, p)`. -/
-theorem tendsto_stringDispAPaper_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational p) :
+/-- Printed asymptotic displacement `a`-slope limit (Eq. (63)):
+`lim_{n → ∞} a_K(n) / n³ = γ₁(s, p)` for any `p` with `sin(π k p) ≠ 0` (`1 ≤ k ≤ s`). -/
+theorem tendsto_stringDispAPaper_div_n_cube (s : ℕ) {p : ℝ}
+    (hp : ∀ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ≠ 0) :
     Tendsto (fun n : ℕ ↦ stringDispAPaper s n p / (n : ℝ) ^ 3)
       atTop (nhds (dispLimitAPaper s p)) := by
   rw [dispLimitAPaper_eq_two_mul_dispLimitATrue]
@@ -1003,7 +1011,7 @@ theorem tendsto_stringDispAPaper_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational
   refine hlim.congr fun n ↦ ?_
   rw [stringDispAPaper_eq_two_mul_stringDispATrue]; ring
 
-/-- Asymptotic first displacement `b`-slope limit (`\eqref{LimitbK1}`):
+/-- Asymptotic first displacement `b`-slope limit (Eq. (64)):
 `lim_{n → ∞} b_{K1}(n) / n³ = γ₂₁(s, p)`. -/
 theorem tendsto_stringDispB1_div_n_cube (s : ℕ) (p : ℝ) :
     Tendsto (fun n : ℕ ↦ stringDispB1 s n p / (n : ℝ) ^ 3)
@@ -1240,8 +1248,10 @@ theorem tendsto_stringDispB2_div_n_cube (s : ℕ) (p : ℝ) :
   refine hsum.congr fun n ↦ ?_
   rw [stringDispB2_def, Finset.sum_div]
 
-/-- Equation `\eqref{LimitbK3}`: `lim_{n → ∞} b_{K3}(n) / n³ = γ₂₃(s, p)`. -/
-theorem tendsto_stringDispB3_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational p) :
+/-- Eq. (66): `lim_{n → ∞} b_{K3}(n) / n³ = γ₂₃(s, p)` for any `p` with
+`sin(π k p) ≠ 0` (`1 ≤ k ≤ s`). -/
+theorem tendsto_stringDispB3_div_n_cube (s : ℕ) {p : ℝ}
+    (hp : ∀ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ≠ 0) :
     Tendsto (fun n : ℕ ↦ stringDispB3 s n p / (n : ℝ) ^ 3)
       atTop (nhds (dispLimitB3 s p)) := by
   rw [dispLimitB3]
@@ -1265,7 +1275,7 @@ theorem tendsto_stringDispB3_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational p) 
     refine tendsto_finset_sum_real _ fun k hk ↦ ?_
     have hk1 : 1 ≤ k := (Finset.mem_Icc.mp hk).1
     have hks : k ≤ s := (Finset.mem_Icc.mp hk).2
-    have hne := sin_pi_mul_pos_ne_zero_of_irrational hp hk1
+    have hne := hp k hk
     have hpref :
         Tendsto
           (fun n : ℕ ↦ (((n : ℝ) + 1) / (n : ℝ)) ^ 3 /
@@ -1299,9 +1309,10 @@ theorem tendsto_stringDispB3_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational p) 
     field_simp
   rw [hS]; field_simp
 
-/-- Total asymptotic displacement `b`-slope limit (`\eqref{LimitBKovern3}`):
-`lim_{n → ∞} b_K(n) / n³ = γ₂(s, p)`. -/
-theorem tendsto_stringDispB_div_n_cube (s : ℕ) {p : ℝ} (hp : Irrational p) :
+/-- Total asymptotic displacement `b`-slope limit (Eq. (68)):
+`lim_{n → ∞} b_K(n) / n³ = γ₂(s, p)` for any `p` with `sin(π k p) ≠ 0` (`1 ≤ k ≤ s`). -/
+theorem tendsto_stringDispB_div_n_cube (s : ℕ) {p : ℝ}
+    (hp : ∀ k ∈ Finset.Icc 1 s, Real.sin (Real.pi * (k : ℝ) * p) ≠ 0) :
     Tendsto (fun n : ℕ ↦ stringDispB s n p / (n : ℝ) ^ 3)
       atTop (nhds (dispLimitB s p)) := by
   rw [dispLimitB]

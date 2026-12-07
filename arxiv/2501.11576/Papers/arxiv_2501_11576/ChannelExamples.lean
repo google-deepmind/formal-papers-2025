@@ -48,39 +48,39 @@ Section IV of `arXiv:2501.11576v1`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.11576».IsSeparableBipartite`,
-  `Papers.«arxiv-2501.11576».IsEntanglementBreaking`,
-  `Papers.«arxiv-2501.11576».rankOneKrausOp`,
-  `Papers.«arxiv-2501.11576».rankOneKrausChannel`,
-  `Papers.«arxiv-2501.11576».rankOneKrausChannel_apply`,
-  `Papers.«arxiv-2501.11576».isEntanglementBreaking_rankOneKrausChannel`.
-- `Papers.«arxiv-2501.11576».pauliX`, `Papers.«arxiv-2501.11576».pauliY`,
-  `Papers.«arxiv-2501.11576».pauliZ`, `Papers.«arxiv-2501.11576».pauliChannel`,
-  `Papers.«arxiv-2501.11576».pauliChannel_apply`, `Papers.«arxiv-2501.11576».pauliChannel_one`,
-  `Papers.«arxiv-2501.11576».pauliBenchmarkChannel`.
-- `Papers.«arxiv-2501.11576».wangDuanKrausE`, `Papers.«arxiv-2501.11576».wangDuanKrausD`,
-  `Papers.«arxiv-2501.11576».wangDuanChannel`, `Papers.«arxiv-2501.11576».wangDuanChannel_apply`,
-  `Papers.«arxiv-2501.11576».holevoChi_wangDuanChannel_eq_one`,
-  `Papers.«arxiv-2501.11576».depolarizedWangDuanChannel`,
-  `Papers.«arxiv-2501.11576».holevoChi_depolarizedWangDuanChannel_zero`,
-  `Papers.«arxiv-2501.11576».holevoChi_depolarizedWangDuanChannel_one`.
+- `Papers.arxiv_2501_11576.IsSeparableBipartite`,
+  `Papers.arxiv_2501_11576.IsEntanglementBreaking`,
+  `Papers.arxiv_2501_11576.rankOneKrausOp`,
+  `Papers.arxiv_2501_11576.rankOneKrausChannel`,
+  `Papers.arxiv_2501_11576.rankOneKrausChannel_apply`,
+  `Papers.arxiv_2501_11576.isEntanglementBreaking_rankOneKrausChannel`.
+- `Papers.arxiv_2501_11576.pauliX`, `Papers.arxiv_2501_11576.pauliY`,
+  `Papers.arxiv_2501_11576.pauliZ`, `Papers.arxiv_2501_11576.pauliChannel`,
+  `Papers.arxiv_2501_11576.pauliChannel_apply`, `Papers.arxiv_2501_11576.pauliChannel_one`,
+  `Papers.arxiv_2501_11576.pauliBenchmarkChannel`.
+- `Papers.arxiv_2501_11576.wangDuanKrausE`, `Papers.arxiv_2501_11576.wangDuanKrausD`,
+  `Papers.arxiv_2501_11576.wangDuanChannel`, `Papers.arxiv_2501_11576.wangDuanChannel_apply`,
+  `Papers.arxiv_2501_11576.holevoChi_wangDuanChannel_eq_one`,
+  `Papers.arxiv_2501_11576.depolarizedWangDuanChannel`,
+  `Papers.arxiv_2501_11576.holevoChi_depolarizedWangDuanChannel_zero`,
+  `Papers.arxiv_2501_11576.holevoChi_depolarizedWangDuanChannel_one`.
 
 ## Source correspondence
 
 - `arxiv_v1.tex` (`arXiv:2501.11576v1`), Section IV, lines 348–413:
-  - Entanglement-breaking channels (lines 348–351, `\label{tab:eb}`): `IsSeparableBipartite`,
+  - Entanglement-breaking channels (lines 348–370, Table 3): `IsSeparableBipartite`,
     `IsEntanglementBreaking`, `rankOneKrausOp`, `rankOneKrausChannel`,
     `isEntanglementBreaking_rankOneKrausChannel`.
   - Qubit Pauli channels (lines 375–399): `pauliX`, `pauliY`, `pauliZ`, `pauliChannel`,
     `pauliBenchmarkChannel`.
   - Special qutrit channel $\mathcal{N}_\alpha$ and
-    $\mathcal{D}_\lambda^{(3)} \circ \mathcal{N}_\alpha$ (lines 404–412, `\label{fig:WDchannel}`):
+    $\mathcal{D}_\lambda^{(3)} \circ \mathcal{N}_\alpha$ (lines 404–412, Figure 2):
     `wangDuanKrausE`, `wangDuanKrausD`, `wangDuanChannel`, `holevoChi_wangDuanChannel_eq_one`,
     `depolarizedWangDuanChannel`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_11576
 
@@ -108,7 +108,8 @@ private lemma map_real_smul {n k : Type*} [Fintype n] [Fintype k]
   rw [← algebraMap_smul ℂ r x, map_smul, algebraMap_smul]
 
 private lemma toDensityMatrix_eq_pureState {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
-    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) := rfl
+    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) :=
+  PureStateSphere.toDensityMatrix_def ψ
 
 private lemma pureStateSphere_sum_mul_star {k : Type*} [Fintype k] (ψ : PureStateSphere k) :
     ∑ i : k, WithLp.ofLp ψ.1 i * star (WithLp.ofLp ψ.1 i) = 1 := by
@@ -252,7 +253,7 @@ theorem isSeparableBipartite_def {n k : Type*} [Fintype n] [Fintype k]
         (∀ i, CStarMatrix.IsDensityMatrix (σA i)) ∧
         (∀ i, CStarMatrix.IsDensityMatrix (σB i)) ∧
         ρ = ∑ i, p i • CStarMatrix.ofMatrix
-          (CStarMatrix.ofMatrix.symm (σA i) ⊗ₖ CStarMatrix.ofMatrix.symm (σB i)) := rfl
+          (CStarMatrix.ofMatrix.symm (σA i) ⊗ₖ CStarMatrix.ofMatrix.symm (σB i)) := by rfl
 
 /-- A quantum channel $\Phi : \mathrm{QuantumChannel}\,n\,k$ is *entanglement-breaking* if
 $(\mathrm{id}_r \otimes \Phi)(\rho)$ is separable for every finite auxiliary system `r` and every
@@ -269,7 +270,7 @@ theorem isEntanglementBreaking_def {n k : Type*} [Fintype n] [Fintype k]
     IsEntanglementBreaking Φ =
       ∀ (r : Type) [Fintype r] (ρ : CStarMatrix (r × n) (r × n) ℂ),
         CStarMatrix.IsDensityMatrix ρ →
-          IsSeparableBipartite (((QuantumChannel.id r).kronecker Φ) ρ) := rfl
+          IsSeparableBipartite (((QuantumChannel.id r).kronecker Φ) ρ) := by rfl
 
 /-- Rank-one Kraus operator $|w\rangle\langle v| \in \mathrm{CStarMatrix}\,k\,n\,\mathbb{C}$ with
 `(a, b)`-entry `w a * star (v b)`. -/
@@ -280,12 +281,12 @@ def rankOneKrausOp {n k : Type*} (w : EuclideanSpace ℂ k) (v : EuclideanSpace 
 /-- Definitional unfolding of `rankOneKrausOp`. -/
 theorem rankOneKrausOp_def {n k : Type*} (w : EuclideanSpace ℂ k) (v : EuclideanSpace ℂ n) :
     rankOneKrausOp w v =
-      CStarMatrix.ofMatrix (Matrix.of fun a b ↦ w.ofLp a * star (v.ofLp b)) := rfl
+      CStarMatrix.ofMatrix (Matrix.of fun a b ↦ w.ofLp a * star (v.ofLp b)) := by rfl
 
 /-- Entrywise evaluation of `rankOneKrausOp`. -/
 @[simp, grind =] theorem rankOneKrausOp_apply {n k : Type*}
     (w : EuclideanSpace ℂ k) (v : EuclideanSpace ℂ n) (a : k) (b : n) :
-    rankOneKrausOp w v a b = w.ofLp a * star (v.ofLp b) := rfl
+    rankOneKrausOp w v a b = w.ofLp a * star (v.ofLp b) := by rfl
 
 /-- Completeness of rank-one projectors $\sum_i |b_i\rangle\langle b_i| = \mathbb{I}_n$ for any
 orthonormal basis `b : OrthonormalBasis ι ℂ (EuclideanSpace ℂ n)`. -/
@@ -1384,8 +1385,9 @@ theorem holevoChi_wangDuanChannel_eq_one (α : ℝ) :
       rw [holevoChiEnsemble_def, Fin.sum_univ_two, Fin.sum_univ_two]
       simp only [p, ρ, Matrix.cons_val_zero, Matrix.cons_val_one,
         wangDuanChannel_basis_zero, wangDuanChannel_basis_one]
-      have hent0 : entropy2 (PureStateSphere.basis (Fin 3) 1).toDensityMatrix = 0 :=
-        entropy2_pureState (pureStateSphere_sum_mul_star (PureStateSphere.basis (Fin 3) 1))
+      have hent0 : entropy2 (PureStateSphere.basis (Fin 3) 1).toDensityMatrix = 0 := by
+        rw [PureStateSphere.toDensityMatrix_def]
+        exact entropy2_pureState (pureStateSphere_sum_mul_star (PureStateSphere.basis (Fin 3) 1))
       have hent1 : entropy2 (wangDuanBasisOneOutput α) = binEntropy2 (Real.sin α ^ 2) := by
         have h1 :
             wangDuanBasisOneOutput α =

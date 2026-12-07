@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # 3D Navier–Stokes–Poisson System, Spherical Reduction, and Exact Benchmarks
 
-Formalization of Section 1 of Nedeljkov and Ružičić (`arXiv:2508.12492v2`,
+Formalization of Section 1 of Nedeljkov and Ružičić (`arXiv:2508.12492v1`,
 `Gravitational_collapse_HE_v2.tex` lines 95–206), together with non-vacuity and benchmark PDE
 solutions:
 

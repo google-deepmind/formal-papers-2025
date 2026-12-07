@@ -33,18 +33,18 @@ Measure-theoretic, concentration, and information-theoretic foundations for `arX
 under standard Lean axioms:
 
 - **Total variation positive-part identity, singular-part correction, and kernel measurability**
-  (`sections/8-Appendix.tex`, Lemma `rewrite TV distance`, and `sections/4-Main_Results.tex`):
+  (`sections/8-Appendix.tex:3-8`, Lemma 7, and `sections/4-Main_Results.tex:51-53`):
   `probTvDist_eq_integral_posPart_add_singular`, `probTvDist_eq_integral_posPart_of_ac`,
   `integrable_posPart_rnDeriv_sub_one`, `exists_counterexample_probTvDist_posPart_without_ac`,
   `exists_counterexample_kernel_marginal_ac`, and `measurable_probTvDist_kernel`.
-- **Tonelli product integration and tail-probability expectation** (`sections/8-Appendix.tex`,
-  Theorem `Theo. Tonelli` and Lemma `Lem. non negative`): `lintegral_prod_eq_iterated`,
+- **Tonelli product integration and tail-probability expectation** (`sections/8-Appendix.tex:11-25`,
+  Theorem 8.1 and Lemma 8): `lintegral_prod_eq_iterated`,
   `integral_nonneg_prod_eq_iterated`, `integral_prod_eq_iterated`,
   `integral_iterated_swap_of_nonneg`, `integral_nonneg_eq_integral_tail`, and
   `integral_posPart_sub_one_eq_integral_tail`.
 - **Multiplicative Chernoff–Bernstein and McDiarmid concentration inequalities**
-  (`sections/8-Appendix.tex`, Lemma `lem. chernoff`, and `sections/4-Main_Results.tex`,
-  Theorem `theo. McDiarmid Inequality`): `measureReal_sum_ge_one_add_mul_le_exp_chernoff`,
+  (`sections/8-Appendix.tex:27-33`, Lemma 9, and `sections/4-Main_Results.tex:77-86`,
+  Theorem 4.3): `measureReal_sum_ge_one_add_mul_le_exp_chernoff`,
   `measureReal_sub_integral_ge_le_mcdiarmid`, and
   `measureReal_sub_integral_ge_le_mcdiarmid_indep`.
 - **Information density, finite MGF regularity, Rényi Definition 8 bridge, and additivity**
@@ -62,7 +62,7 @@ namespace Papers.arxiv_2501_18236
 
 /-! ### Total variation positive-part representation, counterexamples, and measurability
 
-Source correspondence: `sections/8-Appendix.tex:3-9` (`\label{rewrite TV distance}`) and
+Source correspondence: `sections/8-Appendix.tex:3-8` (Lemma 7) and
 `sections/4-Main_Results.tex:51-53`. -/
 
 section TotalVariation
@@ -173,8 +173,8 @@ end TotalVariation
 
 /-! ### Tonelli's theorem and tail-probability expectation formula
 
-Source correspondence: `sections/8-Appendix.tex:11-25` (`\label{Theo. Tonelli}` and
-`\label{Lem. non negative}`) and `sections/8-Appendix.tex:39-42`. -/
+Source correspondence: `sections/8-Appendix.tex:11-25` (Theorem 8.1 and Lemma 8) and
+`sections/8-Appendix.tex:39-42`. -/
 
 section TonelliAndLayerCake
 
@@ -247,8 +247,8 @@ end TonelliAndLayerCake
 
 /-! ### Multiplicative Chernoff–Bernstein and McDiarmid concentration inequalities
 
-Source correspondence: `sections/8-Appendix.tex:27-33` (`\label{lem. chernoff}`) and
-`sections/4-Main_Results.tex:77-86` (`\label{theo. McDiarmid Inequality}`). -/
+Source correspondence: `sections/8-Appendix.tex:27-33` (Lemma 9) and
+`sections/4-Main_Results.tex:77-86` (Theorem 4.3). -/
 
 section Concentration
 
@@ -389,8 +389,8 @@ end Concentration
 
 /-! ### Information density, finite MGF regularity, Rényi Definition 8 bridge, and additivity
 
-Source correspondence: `sections/4-Main_Results.tex:47-60` (`\label{eq. def. information density}`),
-`sections/4-Main_Results.tex:160-165` (`\label{def. Renyi}`), and
+Source correspondence: `sections/4-Main_Results.tex:47-60` (Eq. (13)),
+`sections/4-Main_Results.tex:160-165` (Definition 8, Eq. (29)), and
 `sections/8-Appendix.tex:104-128`. -/
 
 section InfoDensityAndRenyi
@@ -467,7 +467,7 @@ theorem hasFiniteInfoDensityMGF_def (Q_X : Measure α) (κ : Kernel α β) :
         ∫⁻ p : α × β,
           Kernel.rnDeriv κ (Kernel.const α (κ ∘ₘ Q_X)) p.1 p.2 ^ t ∂(Q_X ⊗ₘ κ) < ⊤) := by rfl
 /-- Characterization of `HasFiniteInfoDensityMGF` by a positive-tilt `rnDeriv` moment. -/
-@[simp, grind =]
+@[grind =]
 theorem hasFiniteInfoDensityMGF_iff {Q_X : Measure α} {κ : Kernel α β} :
     HasFiniteInfoDensityMGF Q_X κ ↔
       ∃ t : ℝ, 0 < t ∧
@@ -479,7 +479,8 @@ theorem hasFiniteInfoDensityMGF_iff_exp_infoDensity {Q_X : Measure α} {κ : Ker
     HasFiniteInfoDensityMGF Q_X κ ↔
       ∃ t : ℝ, 0 < t ∧
         ∫⁻ p : α × β, EReal.exp ((t : EReal) * infoDensity κ (κ ∘ₘ Q_X) p.1 p.2)
-          ∂(Q_X ⊗ₘ κ) < ⊤ := by simp
+          ∂(Q_X ⊗ₘ κ) < ⊤ := by
+  rw [hasFiniteInfoDensityMGF_iff]; simp
 /-- Fiberwise absolute continuity $\kappa(x, \cdot) \ll \kappa \circ Q_X$ for $Q_X$-a.e. $x$
 deduced from `HasFiniteInfoDensityMGF Q_X κ`. -/
 theorem HasFiniteInfoDensityMGF.ae_kernel_ac {Q_X : Measure α} [IsProbabilityMeasure Q_X]

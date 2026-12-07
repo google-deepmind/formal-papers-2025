@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingye Li, Alex Bespalov, Jinglai Li,
    "Nemytskii neural operator: a nonlinear model reduction method for parametrized partial
-   differential equations", arXiv:2511.07684v1, https://arxiv.org/abs/2511.07684. Original paper
+   differential equations", arXiv:2511.07684v2, https://arxiv.org/abs/2511.07684. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Function.AEEqOfIntegral
 # Parametrized Steady-State PDEs, Reduced Basis Methods, and Variational PINNs
 
 This module formalizes the background mathematical framework of Section 2 (`sec:background`) of
-Li, Bespalov, and Li (`arXiv:2511.07684v1`), covering:
+Li, Bespalov, and Li (`arXiv:2511.07684v2`), covering:
 
 * weak formulations of parametrized steady-state partial differential equations on a real Hilbert
   space `V`,

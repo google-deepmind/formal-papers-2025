@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 Exact closed-form analytical solvers for `min_{‖x‖_p = 1} (‖x‖_∞ - ⟨x, s⟩)` at `p = ⊤` and `p = 1`
 (Appendix A, Algorithm A.1) together with Remark A.1 nonconstancy corollaries and non-binary `p = 1`
 output witnesses in Sihong Shao, Chuan Yang, and Xinyang Ye, *Conductance Estimation in Digraphs:
-Submodular Transformation, Lovász Extension, and Dinkelbach Iteration* (`arXiv:2506.23131v2`,
+Submodular Transformation, Lovász Extension, and Dinkelbach Iteration* (`arXiv:2506.23131v1`,
 `article.tex`, Appendix A), developed in
 `namespace Papers.arxiv_2506_23131` on top of `Papers.arxiv_2506_23131.RelaxedDsi`.
 
@@ -52,7 +52,7 @@ Submodular Transformation, Lovász Extension, and Dinkelbach Iteration* (`arXiv:
 ## Formalization Notes
 
 - `article.tex`, Section 3.2, Theorem 3.5 proof (line 978,
-  `arXiv:2506.23131v2`): claims Algorithm A.1 (`p = 1`) must output binary solutions
+  `arXiv:2506.23131v1`): claims Algorithm A.1 (`p = 1`) must output binary solutions
   `x^* / ‖x^*‖_∞ ∈ {-1, 1}^n`; in fact, when `algA1M0 s π < Fintype.card V`, Algorithm A.1 outputs
   vectors with zero coordinates (`exists_nonbinary_algA1Vec_subdiff_directedPath3`), unlike `p = ⊤`
   (`solveSubproblemTop`).

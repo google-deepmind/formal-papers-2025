@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Jeong, Alex Townsend, Christopher
-   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v1),
+   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v3),
    https://arxiv.org/abs/2509.13582. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 # Concrete Kernel Instantiations, Unconditional Witnesses, and Statement Counterexamples
 
 Intended-domain instantiations, unconditional joint-hypothesis witnesses for Sections 2–6, and
-statement-discrepancy counterexamples accompanying Jeong, Townsend, and Wang (`arXiv:2509.13582v1`):
+statement-discrepancy counterexamples accompanying Jeong, Townsend, and Wang (`arXiv:2509.13582v3`):
 
 1. **Ornstein--Uhlenbeck / Matérn-$\frac{1}{2}$ kernel (`isDiagonalLipschitz_maternC0Kernel`,
    `maternC0Kernel_completePivoting_bound`, `maternC0Kernel_exists_completePivoting_bound`,
@@ -78,7 +78,7 @@ statement-discrepancy counterexamples accompanying Jeong, Townsend, and Wang (`a
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2509.13582v1`):
+`main.tex` (`arXiv:2509.13582v3`):
 * Section 1 (`main.tex:73-85, 109`): `isDiagonalLipschitz_maternC0Kernel`,
   `maternC0Kernel_completePivoting_bound`, `maternC0Kernel_exists_completePivoting_bound`,
   `shiftedBrownianKernel1D`, `shiftedBrownianKernel1D_exists_completePivoting_bound`.

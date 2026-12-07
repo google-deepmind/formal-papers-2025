@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Momin Abbas, Ali Falahati, Hossein Goli,
    Mohammad Mohammadi Amiri, "Medix: Out-of-Distribution Detection from Unlabeled Wild Data via
-   Robust Gradient Statistics", arXiv:2510.06505 (v1), https://arxiv.org/abs/2510.06505.
+   Robust Gradient Statistics", arXiv:2510.06505 (v2), https://arxiv.org/abs/2510.06505.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module formalizes the stochastic Huber contamination partition `(I(ω), O(�
 `(M_in(ω), M_out(ω))`, observed wild gradients `wildGradient`, expected mixture counts, exact
 Huber marginal law `(1 - π) P_in + π P_out`, and Assumptions 4.1 (`\label{ass:subgauss}`),
 4.3 (`\label{ass:subgauss-out}`), and C.1 (`\label{assump:reference_ewm_accuracy}`) of
-`arXiv:2510.06505v1`.
+`arXiv:2510.06505v2`.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ Huber marginal law `(1 - π) P_in + π P_out`, and Assumptions 4.1 (`\label{ass:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2510.06505v1`):
+From `main.tex` (`arXiv:2510.06505v2`):
 
 - Section 4 Setup & Table 1 (lines 405–415, 1173–1180): `inlierSet`, `outlierSet`, `inlierCount`,
   `outlierCount`, `wildGradient`, `IsHuberIndicatorFamily`,

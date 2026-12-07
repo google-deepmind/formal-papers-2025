@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "A Radius of
-   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v1),
+   Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407 (v2),
    https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 
 This module formalizes Section 2 (Preliminaries) of Vanshika Datta and C. Nahak,
 *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain*
-(`arXiv:2510.19407v1`), under standard Lean axioms:
+(`arXiv:2510.19407v2`), under standard Lean axioms:
 
 1. **Reference cones and semi-infinite linear feasibility**: `referenceCone` as the closed convex
    conic hull of `{(0, 1)} ∪ {(a i, b i) | i : ι}`, membership lemmas, the dual feasibility

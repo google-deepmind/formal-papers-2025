@@ -25,9 +25,11 @@ polynomial-space complexity classes (`QMA^D`, `PQP^D`, `polyQCPH^D`, and `PSPACE
 * `Papers.arxiv_2504_19470.PromiseQMAWithDistOracle`, `QMAWithDistOracle`: `QMA^D`.
 * `Papers.arxiv_2504_19470.PromisePolyQCSigmaWithDistOracle`,
   `PromisePolyQCPHWithDistOracle`, `PolyQCPHWithDistOracle`: `polyQCPH^D`.
-* `Papers.arxiv_2504_19470.PromisePQPPerDrawWithDistOracle`,
-  `PromisePSPACEPerDrawWithDistOracle`, `PromisePQPWithDistOracle`,
-  `PromisePSPACEWithDistOracle`: per-draw and averaged `PQP^D` / `PSPACE^D`.
+* `Papers.arxiv_2504_19470.PromiseQMASharedWitnessPerDrawWithDistOracle`,
+  `PromisePQPPerDrawWithDistOracle`, `PromisePSPACEPerDrawWithDistOracle`,
+  `PromisePSPACESingleDrawAvgWithDistOracle`, `PromisePQPWithDistOracle`, `PQPWithDistOracle`,
+  `PromisePSPACEWithDistOracle`: per-draw, single-draw bounded-error, and averaged `QMA^D` /
+  `PQP^D` / `PSPACE^D`.
 -/
 
 public section
@@ -61,13 +63,19 @@ by zeros above `M`. -/
 
 theorem extendPrefix_of_le (D : DistributionalOracle) (M : ℕ)
     (r : ∀ m : Fin (M + 1), Fin (D.indexBits m) → Bool) {n : ℕ} (h : n ≤ M) :
-    D.extendPrefix M r n = r ⟨n, Nat.lt_succ_of_le h⟩ :=
-  dite_eq_left h
+    D.extendPrefix M r n = r ⟨n, Nat.lt_succ_of_le h⟩ := by
+  unfold extendPrefix
+  exact show (if h' : n ≤ M then r ⟨n, Nat.lt_succ_of_le h'⟩
+      else fun _ : Fin (D.indexBits n) => false) = r ⟨n, Nat.lt_succ_of_le h⟩ from
+    dite_eq_left h
 
 theorem extendPrefix_of_gt (D : DistributionalOracle) (M : ℕ)
     (r : ∀ m : Fin (M + 1), Fin (D.indexBits m) → Bool) {n : ℕ} (h : M < n) :
-    D.extendPrefix M r n = fun _ => false :=
-  dite_eq_right (Nat.not_le_of_gt h)
+    D.extendPrefix M r n = fun _ => false := by
+  unfold extendPrefix
+  exact show (if h' : n ≤ M then r ⟨n, Nat.lt_succ_of_le h'⟩
+      else fun _ : Fin (D.indexBits n) => false) = (fun _ : Fin (D.indexBits n) => false) from
+    dite_eq_right (Nat.not_le_of_gt h)
 
 /-- Finite average of a real-valued observable over uniform random indices up to level `M`. -/
 @[expose] noncomputable def expectUpTo (D : DistributionalOracle) (M : ℕ)
@@ -84,8 +92,9 @@ theorem expectUpTo_eq_div (D : DistributionalOracle) (M : ℕ)
 
 theorem expectUpTo_nonneg (D : DistributionalOracle) (M : ℕ)
     {f : (∀ n, Fin (D.indexBits n) → Bool) → ℝ} (hf : ∀ r, 0 ≤ f r) :
-    0 ≤ D.expectUpTo M f :=
-  div_nonneg (Finset.sum_nonneg fun _ _ => hf _) (Nat.cast_nonneg _)
+    0 ≤ D.expectUpTo M f := by
+  rw [D.expectUpTo_eq_div]
+  exact div_nonneg (Finset.sum_nonneg fun _ _ => hf _) (Nat.cast_nonneg _)
 
 theorem expectUpTo_le_one (D : DistributionalOracle) (M : ℕ)
     {f : (∀ n, Fin (D.indexBits n) → Bool) → ℝ} (hf : ∀ r, f r ≤ 1) :
@@ -185,6 +194,16 @@ theorem mem_PolyQCPHWithDistOracle_iff {D : DistributionalOracle} {A : Set (List
     A ∈ PolyQCPHWithDistOracle D ↔ PromiseProblem.ofSet A ∈ PromisePolyQCPHWithDistOracle D :=
   Iff.rfl
 
+/-- Per-draw `QMA^D` with a single `r`-independent quantum witness `ψ` (matching Section 5's
+prover model where the witness cannot depend on the sampled index `r`). -/
+@[expose] def PromiseQMASharedWitnessPerDrawWithDistOracle (D : DistributionalOracle) :
+    Set (PromiseProblem (List Bool)) :=
+  {L | ∃ V : UniformUnitaryOracleVerifierFamily,
+    (∀ x ∈ L.yes, ∃ ψ : Qubits (V.witnessLength x.length), ‖ψ‖ = 1 ∧
+      ∀ r, (2 : ℝ) / 3 ≤ V.acceptProb (classicalPhaseOracle (D.oracle r)) x ψ) ∧
+    (∀ x ∈ L.no, ∀ ψ : Qubits (V.witnessLength x.length), ‖ψ‖ = 1 →
+      ∀ r, V.acceptProb (classicalPhaseOracle (D.oracle r)) x ψ ≤ 1 / 3)}
+
 /-- Per-draw `PQP^D`: a single uniform circuit decides `L` with `PQP` bounds for every realization
 `D.oracle r` of the distributional oracle. -/
 @[expose] def PromisePQPPerDrawWithDistOracle (D : DistributionalOracle) :
@@ -203,6 +222,22 @@ theorem mem_PolyQCPHWithDistOracle_iff {D : DistributionalOracle} {A : Set (List
     (∀ x ∈ L.yes, M.run (D.oracle r) x = some true) ∧
     (∀ x ∈ L.no, M.run (D.oracle r) x = some false)}
 
+/-- Single-draw bounded-error `PSPACE^D`: a single polynomial-space machine halting on every draw
+`D.oracle r` whose `r`-averaged acceptance probability is `≥ 2/3` on YES and `≤ 1/3` on NO. -/
+@[expose] def PromisePSPACESingleDrawAvgWithDistOracle (D : DistributionalOracle) :
+    Set (PromiseProblem (List Bool)) :=
+  {L | ∃ M : OracleSpaceMachine,
+    (∀ x ∈ L.yes ∪ L.no, ∀ r, (M.run (D.oracle r) x).isSome) ∧
+    (∀ x ∈ L.yes, (2 : ℝ) / 3 ≤ D.expectUpTo (M.space x.length) fun r =>
+      if M.run (D.oracle r) x = some true then 1 else 0) ∧
+    (∀ x ∈ L.no, (D.expectUpTo (M.space x.length) fun r =>
+      if M.run (D.oracle r) x = some true then (1 : ℝ) else 0) ≤ 1 / 3)}
+
+/-- Decision-language single-draw bounded-error `PSPACE^D`. -/
+@[expose] def PSPACESingleDrawAvgWithDistOracle (D : DistributionalOracle) :
+    Set (Set (List Bool)) :=
+  {A | PromiseProblem.ofSet A ∈ PromisePSPACESingleDrawAvgWithDistOracle D}
+
 /-- Averaged `PQP^D`: acceptance probability averaged over sampled indices `r` satisfies the `PQP`
 bounds `≥ 1/2 + 2^{-q(n)}` vs `≤ 1/2`. -/
 @[expose] def PromisePQPWithDistOracle (D : DistributionalOracle) :
@@ -210,6 +245,10 @@ bounds `≥ 1/2 + 2^{-q(n)}` vs `≤ 1/2`. -/
   {L | ∃ (q : Polynomial ℕ) (V : UniformUnitaryOracleCircuitFamily),
     (∀ x ∈ L.yes, (1 : ℝ) / 2 + (1 : ℝ) / 2 ^ (q.eval x.length) ≤ D.circuitAcceptProb V x) ∧
     (∀ x ∈ L.no, D.circuitAcceptProb V x ≤ 1 / 2)}
+
+/-- Decision-language averaged `PQP^D`. -/
+@[expose] def PQPWithDistOracle (D : DistributionalOracle) : Set (Set (List Bool)) :=
+  {A | PromiseProblem.ofSet A ∈ PromisePQPWithDistOracle D}
 
 /-- Parse a unary prefix `1^k 0 rest` returning `(k, rest)`. -/
 private def parseUnaryPrefix : List Bool → ℕ × List Bool
@@ -267,8 +306,19 @@ theorem indexedDistOracle_enc (D : DistributionalOracle) (M : ℕ) (blocks : Lis
       D.oracle (fun n i => (blocks.getD n []).getD i.1 false) q := by
   unfold indexedDistOracle encIndexedDistQuery
   dsimp only
-  rw [List.append_assoc, List.cons_append, parseUnaryPrefix_replicate, ← hbl,
-    parseBitBlocks_flatMap]
+  have hpair :
+      parseBitBlocks
+          ((parseUnaryPrefix (List.replicate M true ++ false ::
+            (blocks.flatMap fun b => List.replicate b.length true ++ false :: b) ++ q)).1 + 1)
+          (parseUnaryPrefix (List.replicate M true ++ false ::
+            (blocks.flatMap fun b => List.replicate b.length true ++ false :: b) ++ q)).2 =
+        (blocks, q) := by
+    rw [List.append_assoc, List.cons_append, parseUnaryPrefix_replicate, ← hbl,
+      parseBitBlocks_flatMap]
+  exact congrArg
+    (fun p : List (List Bool) × List Bool =>
+      D.oracle (fun n i => (p.1.getD n []).getD i.1 false) p.2)
+    hpair
 
 /-- `PSPACE^D` with indexed access to the distributional oracle (allowing summation over sampled
 indices `r` in polynomial space). -/

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daiki Komoto, Kenta Kasai, "Explicit
    Construction of Quantum Quasi-Cyclic Low-Density Parity-Check Codes with Column Weight 2 and
-   Girth 12", arXiv:2501.13444 (v1), https://arxiv.org/abs/2501.13444v1. Original paper copyright
+   Girth 12", arXiv:2501.13444 (v2), https://arxiv.org/abs/2501.13444v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ This module combines the classical girth-12 analysis (`ClassicalGirth`), orthogo
 pairs and finite-field extensions (`QuantumOrthogonal`), and spatially coupled QC-LDPC codes
 (`SpatialCoupling`) from Daiki Komoto and Kenta Kasai, *Explicit Construction of Quantum
 Quasi-Cyclic Low-Density Parity-Check Codes with Column Weight 2 and Girth 12*
-(`arXiv:2501.13444v1`), under standard Lean axioms.
+(`arXiv:2501.13444v2`), under standard Lean axioms.
 
 ## Main declarations
 

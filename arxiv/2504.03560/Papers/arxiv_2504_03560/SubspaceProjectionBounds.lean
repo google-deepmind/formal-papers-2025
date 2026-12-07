@@ -28,7 +28,7 @@ This module defines the generic subspace asymptotic normality assumptions
 restriction isomorphism and its Moore–Penrose covariance identity, and establishes uniform and
 Cesàro bounds for Polyak–Juditsky averaging weights (`pjPhi`, `pj_unroll_sum`,
 `pj_weights_bound_and_cesaro`) for *Stochastic Optimization with Optimal Importance Sampling*
-(`arXiv:2504.03560v2`), under standard Lean axioms.
+(`arXiv:2504.03560v3`), under standard Lean axioms.
 -/
 
 public section

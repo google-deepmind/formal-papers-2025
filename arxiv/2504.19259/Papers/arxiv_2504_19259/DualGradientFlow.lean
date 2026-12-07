@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adwait Datar, Nihat Ay, "Convergence
-   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v1),
+   Properties of Natural Gradient Descent for Minimizing KL Divergence", arXiv:2504.19259 (v2),
    https://arxiv.org/abs/2504.19259. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 
 Continuous-time Euclidean (`η`-, `θ`-coordinate) and Fisher–Rao natural gradient flows minimizing
 the dual (reverse) Kullback–Leibler divergence `L^*_p(q) = D(q ‖ p)` on `openSimplex n` from
-`arXiv:2504.19259v1` under standard Lean axioms (`gradient_flow_of_L_star.tex`, lines 1–92):
+`arXiv:2504.19259v2` under standard Lean axioms (`gradient_flow_of_L_star.tex`, lines 1–92):
 1. **Local compactness and convexity of dual KL sublevel sets**: Pinsker localization in mixture
    coordinates (`convex_sublevelOn_lossLStarEta`, `sublevelOn_lossLStarEta_subset_closedBall`,
    `isCompact_sublevelOn_lossLStarEta_of_le`, `exists_delta_isCompact_sublevelOn_lossLStarEta`),

@@ -56,6 +56,9 @@ Gessner, Karvonen, and Mahsereci, *A Dictionary of Closed-Form Kernel Mean Embed
 * `Papers.arxiv_2504_18830.powerSeriesKernel_mean_gaussian_diag`,
   `Papers.arxiv_2504_18830.powerSeriesKernel_double_gaussian_diag`: closed-form $K_P(x)$ and
   $K_{PP}$ under centered diagonal Gaussian measures (Equations `(43)`–`(44)`).
+* `Papers.arxiv_2504_18830.powerSeriesKernel_infinite_witness`: non-vacuity witness showing that
+  all four absolute-summability hypotheses hold simultaneously for a nontrivial infinite power
+  series.
 
 ## Source correspondence
 
@@ -73,7 +76,13 @@ Gessner, Karvonen, and Mahsereci, *A Dictionary of Closed-Form Kernel Mean Embed
 
 ## Formalization Notes
 
-None.
+* Equations `(41)`–`(44)` (`main.tex:501-513`): `main.tex:500-514` integrates the infinite
+  multi-index power series term-by-term without stating explicit convergence assumptions.
+  `powerSeriesKernel_mean_uniform`, `powerSeriesKernel_double_uniform`,
+  `powerSeriesKernel_mean_gaussian_diag`, and `powerSeriesKernel_double_gaussian_diag` make the
+  sharp Fubini/Tonelli absolute-summability hypotheses `hsum` explicit;
+  `powerSeriesKernel_infinite_witness` shows that all four hold simultaneously for a nontrivial
+  infinite power series.
 -/
 
 open MeasureTheory Set ProbabilityTheory
@@ -787,6 +796,192 @@ theorem powerSeriesKernel_double_gaussian_diag {ι : Type*} [Fintype ι]
     rw [hprod]
     ring
   · ring
+
+private lemma doubleFactorial_le_factorial : ∀ m : ℕ, m‼ ≤ m.factorial
+  | 0 => by simp
+  | 1 => by simp
+  | m + 2 => by
+    rw [Nat.doubleFactorial_add_two, Nat.factorial_succ, Nat.factorial_succ]
+    have ih := doubleFactorial_le_factorial m
+    exact Nat.mul_le_mul_left (m + 2) (ih.trans (Nat.le_mul_of_pos_left _ (Nat.succ_pos m)))
+
+/-- Non-vacuity witness showing that a genuine infinite power series
+($c_\alpha = ((2\alpha_0)!)^{-3} > 0$) satisfies all four Fubini/Tonelli absolute-summability
+hypotheses of `powerSeriesKernel_mean_uniform`, `powerSeriesKernel_double_uniform`,
+`powerSeriesKernel_mean_gaussian_diag`, and `powerSeriesKernel_double_gaussian_diag` on
+`Fin 1 → ℝ`. -/
+theorem powerSeriesKernel_infinite_witness :
+    let c : (Fin 1 → ℕ) → ℝ := fun α ↦ (((2 * α 0).factorial : ℝ) ^ 3)⁻¹
+    let a : Fin 1 → ℝ := fun _ ↦ -1
+    let b : Fin 1 → ℝ := fun _ ↦ 1
+    let x : Fin 1 → ℝ := fun _ ↦ 2
+    let σ : Fin 1 → ℝ := fun _ ↦ 1
+    (∀ α, 0 < c α) ∧
+      kernelMeanEmbedding (powerSeriesKernel c) (uniformBoxMeasure a b) x =
+        ∑' α : Fin 1 → ℕ, c α * (∏ i, x i ^ α i) *
+          ∏ i, ((b i) ^ (α i + 1) - (a i) ^ (α i + 1)) /
+            (((α i + 1 : ℕ) : ℝ) * (b i - a i)) ∧
+      kernelDoubleIntegral (powerSeriesKernel c)
+          (uniformBoxMeasure a b) (uniformBoxMeasure a b) =
+        ∑' α : Fin 1 → ℕ, c α *
+          (∏ i, ((b i) ^ (α i + 1) - (a i) ^ (α i + 1)) /
+            (((α i + 1 : ℕ) : ℝ) * (b i - a i))) ^ 2 ∧
+      kernelMeanEmbedding (powerSeriesKernel c)
+          (Measure.pi fun i ↦ ProbabilityTheory.gaussianReal 0 (Real.toNNReal (σ i ^ 2))) x =
+        ∑' α : Fin 1 → ℕ, (if ∀ i, Even (α i) then
+          c α * (∏ i, x i ^ α i) * ∏ i, σ i ^ α i * ((α i - 1 : ℕ)‼ : ℝ) else 0) ∧
+      kernelDoubleIntegral (powerSeriesKernel c)
+          (Measure.pi fun i ↦ ProbabilityTheory.gaussianReal 0 (Real.toNNReal (σ i ^ 2)))
+          (Measure.pi fun i ↦ ProbabilityTheory.gaussianReal 0 (Real.toNNReal (σ i ^ 2))) =
+        ∑' α : Fin 1 → ℕ, if ∀ i, Even (α i) then
+          c α * (∏ i, σ i ^ α i * ((α i - 1 : ℕ)‼ : ℝ)) ^ 2 else 0 := by
+  intro c a b x σ
+  have hc_pos : ∀ α, 0 < c α :=
+    fun α ↦ inv_pos.mpr (pow_pos (Nat.cast_pos.mpr (Nat.factorial_pos _)) 3)
+  have hab : ∀ i : Fin 1, a i < b i := fun _ ↦ by norm_num [a, b]
+  have hσ : ∀ i : Fin 1, 0 < σ i := fun _ ↦ by norm_num [σ]
+  have h_even_pow_div_fac : ∀ r : ℝ,
+      Summable (fun n : ℕ ↦ r ^ (2 * n) / ((2 * n).factorial : ℝ)) := by
+    intro r
+    exact (Real.summable_pow_div_factorial r).comp_injective (fun m n h ↦ by omega)
+  have hfac_ge_one : ∀ n : ℕ, (1 : ℝ) ≤ ((2 * n).factorial : ℝ) :=
+    fun n ↦ Nat.one_le_cast.mpr (Nat.factorial_pos _)
+  let e : ℕ ≃ (Fin 1 → ℕ) :=
+    { toFun := fun n _ ↦ n
+      invFun := fun α ↦ α 0
+      left_inv := fun _ ↦ rfl
+      right_inv := fun α ↦ by ext i; rw [Subsingleton.elim i 0] }
+  have hmean_unif_sum : Summable fun α : Fin 1 → ℕ ↦
+      |c α| * (∏ i, |x i| ^ α i) * (∏ i, (max |a i| |b i|) ^ α i) := by
+    rw [← e.summable_iff]
+    refine Summable.of_nonneg_of_le
+      (fun _ ↦ mul_nonneg (mul_nonneg (abs_nonneg _) (Finset.prod_nonneg fun _ _ ↦ by positivity))
+        (Finset.prod_nonneg fun _ _ ↦ by positivity))
+      (fun n ↦ ?_) ((h_even_pow_div_fac 2).mul_left 1)
+    dsimp [Function.comp_def, e, c, a, b, x]
+    simp only [Fin.prod_univ_one]
+    have h1 : (max |(-1 : ℝ)| |1|) = 1 := by norm_num
+    have h2 : |(2 : ℝ)| = 2 := by norm_num
+    rw [h1, h2, one_pow, mul_one, abs_of_pos (inv_pos.mpr (pow_pos (Nat.cast_pos.mpr
+      (Nat.factorial_pos _)) 3))]
+    have hf : (1 : ℝ) ≤ ((2 * n).factorial : ℝ) := hfac_ge_one n
+    have hf3 : ((2 * n).factorial : ℝ) ≤ ((2 * n).factorial : ℝ) ^ 3 := by
+      nlinarith [sq_nonneg ((2 * n).factorial : ℝ)]
+    have hp : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ (2 * n) :=
+      pow_le_pow_right₀ (by norm_num) (by omega)
+    calc
+      (((2 * n).factorial : ℝ) ^ 3)⁻¹ * (2 : ℝ) ^ n
+        = (2 : ℝ) ^ n / ((2 * n).factorial : ℝ) ^ 3 := by ring
+      _ ≤ (2 : ℝ) ^ (2 * n) / ((2 * n).factorial : ℝ) := by gcongr
+      _ = 1 * ((2 : ℝ) ^ (2 * n) / ((2 * n).factorial : ℝ)) := (one_mul _).symm
+  have hdouble_unif_sum : Summable fun α : Fin 1 → ℕ ↦
+      |c α| * (∏ i, (max |a i| |b i|) ^ α i) ^ 2 := by
+    rw [← e.summable_iff]
+    refine Summable.of_nonneg_of_le
+      (fun _ ↦ mul_nonneg (abs_nonneg _) (sq_nonneg _))
+      (fun n ↦ ?_) (h_even_pow_div_fac 1)
+    dsimp [Function.comp_def, e, c, a, b]
+    simp only [Fin.prod_univ_one]
+    have h1 : (max |(-1 : ℝ)| |1|) = 1 := by norm_num
+    rw [h1, one_pow, one_pow, mul_one, abs_of_pos (inv_pos.mpr (pow_pos (Nat.cast_pos.mpr
+      (Nat.factorial_pos _)) 3)), one_pow, one_div]
+    have hf : (1 : ℝ) ≤ ((2 * n).factorial : ℝ) := hfac_ge_one n
+    have hf3 : ((2 * n).factorial : ℝ) ≤ ((2 * n).factorial : ℝ) ^ 3 := by
+      nlinarith [sq_nonneg ((2 * n).factorial : ℝ)]
+    exact inv_anti₀ (Nat.cast_pos.mpr (Nat.factorial_pos _)) hf3
+  have hgauss_mom_le : ∀ n : ℕ,
+      ∫ y, |y| ^ n ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal ((1 : ℝ) ^ 2)) ≤
+        2 * ((2 * n).factorial : ℝ) := by
+    intro n
+    rw [one_pow]
+    have hprob : IsProbabilityMeasure (ProbabilityTheory.gaussianReal 0 (Real.toNNReal 1)) :=
+      inferInstance
+    have hpt : ∀ y : ℝ, |y| ^ n ≤ 1 + y ^ (2 * n) := by
+      intro y
+      by_cases hy : |y| ≤ 1
+      · have h1 : |y| ^ n ≤ 1 := pow_le_one₀ (abs_nonneg y) hy
+        have h2 : (0 : ℝ) ≤ y ^ (2 * n) := by rw [pow_mul]; positivity
+        linarith
+      · have hy1 : 1 ≤ |y| := (not_le.mp hy).le
+        have h1 : |y| ^ n ≤ |y| ^ (2 * n) := pow_le_pow_right₀ hy1 (by omega)
+        have h2 : |y| ^ (2 * n) = y ^ (2 * n) := by
+          rw [pow_mul, pow_mul, sq_abs]
+        linarith
+    have hint1 : Integrable (fun y : ℝ ↦ |y| ^ n)
+        (ProbabilityTheory.gaussianReal 0 (Real.toNNReal 1)) :=
+      (integrable_pow_gaussianReal 0 _ n).norm.congr (Filter.Eventually.of_forall fun _ ↦ by simp)
+    have hint2 : Integrable (fun y : ℝ ↦ (1 : ℝ) + y ^ (2 * n))
+        (ProbabilityTheory.gaussianReal 0 (Real.toNNReal 1)) :=
+      (integrable_const 1).add (integrable_pow_gaussianReal 0 _ (2 * n))
+    have hmono : ∫ y, |y| ^ n ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal 1) ≤
+        ∫ y, (1 + y ^ (2 * n)) ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal 1) :=
+      integral_mono hint1 hint2 hpt
+    rw [integral_add (integrable_const 1) (integrable_pow_gaussianReal 0 _ (2 * n)),
+      integral_const, probReal_univ, one_smul] at hmono
+    have hmom2n : ∫ y, y ^ (2 * n) ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal 1) =
+        ((2 * n - 1 : ℕ)‼ : ℝ) := by
+      have h0 := integral_pow_gaussianReal_zero (by norm_num : (0 : ℝ) < 1) (2 * n)
+      have hev : Even (2 * n) := even_two_mul n
+      simp only [hev, ite_true, one_pow, one_mul] at h0
+      exact h0
+    rw [hmom2n] at hmono
+    have hdf : ((2 * n - 1 : ℕ)‼ : ℝ) ≤ ((2 * n).factorial : ℝ) := by
+      exact_mod_cast (doubleFactorial_le_factorial (2 * n - 1)).trans (Nat.factorial_le (by omega))
+    have hf1 : (1 : ℝ) ≤ ((2 * n).factorial : ℝ) := hfac_ge_one n
+    linarith
+  have hmean_gauss_sum : Summable fun α : Fin 1 → ℕ ↦
+      |c α| * (∏ i, |x i| ^ α i) *
+        ∏ i, ∫ y, |y| ^ α i ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal (σ i ^ 2)) := by
+    rw [← e.summable_iff]
+    refine Summable.of_nonneg_of_le
+      (fun _ ↦ mul_nonneg (mul_nonneg (abs_nonneg _) (Finset.prod_nonneg fun _ _ ↦ by positivity))
+        (Finset.prod_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ pow_nonneg (abs_nonneg _) _))
+      (fun n ↦ ?_) ((h_even_pow_div_fac 2).mul_left 2)
+    dsimp [Function.comp_def, e, c, x, σ]
+    simp only [Fin.prod_univ_one]
+    have h2 : |(2 : ℝ)| = 2 := by norm_num
+    rw [h2, abs_of_pos (inv_pos.mpr (pow_pos (Nat.cast_pos.mpr (Nat.factorial_pos _)) 3))]
+    have hm := hgauss_mom_le n
+    have hf : (1 : ℝ) ≤ ((2 * n).factorial : ℝ) := hfac_ge_one n
+    have hf_pos : (0 : ℝ) < ((2 * n).factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+    have hp : (2 : ℝ) ^ n ≤ (2 : ℝ) ^ (2 * n) := pow_le_pow_right₀ (by norm_num) (by omega)
+    calc
+      (((2 * n).factorial : ℝ) ^ 3)⁻¹ * (2 : ℝ) ^ n *
+          ∫ y, |y| ^ n ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal ((1 : ℝ) ^ 2))
+        ≤ (((2 * n).factorial : ℝ) ^ 3)⁻¹ * (2 : ℝ) ^ (2 * n) * (2 * ((2 * n).factorial : ℝ)) := by
+          gcongr
+      _ = 2 * ((2 : ℝ) ^ (2 * n) / ((2 * n).factorial : ℝ) ^ 2) := by
+          field_simp [hf_pos.ne']
+      _ ≤ 2 * ((2 : ℝ) ^ (2 * n) / ((2 * n).factorial : ℝ)) := by
+          have hsq : ((2 * n).factorial : ℝ) ≤ ((2 * n).factorial : ℝ) ^ 2 := by nlinarith
+          gcongr
+  have hdouble_gauss_sum : Summable fun α : Fin 1 → ℕ ↦
+      |c α| *
+        (∏ i, ∫ y, |y| ^ α i ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal (σ i ^ 2))) ^ 2 := by
+    rw [← e.summable_iff]
+    refine Summable.of_nonneg_of_le
+      (fun _ ↦ mul_nonneg (abs_nonneg _) (sq_nonneg _))
+      (fun n ↦ ?_) ((h_even_pow_div_fac 1).mul_left 4)
+    dsimp [Function.comp_def, e, c, σ]
+    simp only [Fin.prod_univ_one]
+    rw [abs_of_pos (inv_pos.mpr (pow_pos (Nat.cast_pos.mpr (Nat.factorial_pos _)) 3))]
+    have hm := hgauss_mom_le n
+    have hf_pos : (0 : ℝ) < ((2 * n).factorial : ℝ) := Nat.cast_pos.mpr (Nat.factorial_pos _)
+    have hnn : 0 ≤ ∫ y, |y| ^ n ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal ((1 : ℝ) ^ 2)) :=
+      integral_nonneg fun _ ↦ pow_nonneg (abs_nonneg _) _
+    calc
+      (((2 * n).factorial : ℝ) ^ 3)⁻¹ *
+          (∫ y, |y| ^ n ∂ProbabilityTheory.gaussianReal 0 (Real.toNNReal ((1 : ℝ) ^ 2))) ^ 2
+        ≤ (((2 * n).factorial : ℝ) ^ 3)⁻¹ * (2 * ((2 * n).factorial : ℝ)) ^ 2 := by
+          gcongr
+      _ = 4 * ((1 : ℝ) ^ (2 * n) / ((2 * n).factorial : ℝ)) := by
+          field_simp [hf_pos.ne']
+          ring
+  exact ⟨hc_pos,
+    powerSeriesKernel_mean_uniform c hab x hmean_unif_sum,
+    powerSeriesKernel_double_uniform c hab hdouble_unif_sum,
+    by convert powerSeriesKernel_mean_gaussian_diag c hσ x hmean_gauss_sum,
+    by convert powerSeriesKernel_double_gaussian_diag c hσ hdouble_gauss_sum⟩
 
 end PowerSeriesKernel
 

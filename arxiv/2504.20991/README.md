@@ -1,8 +1,10 @@
 # Quantum Hypothesis Testing Lemma for Deterministic Identification over Quantum Channels
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Pau Colomer, Christian Deppe, Holger Boche, Andreas Winter
 - **Title**: *Quantum Hypothesis Testing Lemma for Deterministic Identification over Quantum Channels*
-- **Source**: `arXiv:2504.20991v1` ([https://arxiv.org/abs/2504.20991](https://arxiv.org/abs/2504.20991))
+- **Source**: `arXiv:2504.20991v2` ([https://arxiv.org/abs/2504.20991](https://arxiv.org/abs/2504.20991))
 - **Categories**: `cs.IT`, `math.IT`, `quant-ph`
 - **Root Module**: `Papers/arxiv_2504_20991.lean` (`namespace Papers.arxiv_2504_20991`)
 
@@ -11,14 +13,14 @@
 - **Title**: *Quantum Hypothesis Testing Lemma for Deterministic Identification over Quantum Channels*
 - **Author(s)**: Pau Colomer, Christian Deppe, Holger Boche, Andreas Winter
 - **Copyright**: Copyright © 2025 Pau Colomer, Christian Deppe, Holger Boche, Andreas Winter. Retained under the Creative Commons Attribution 4.0 International License.
-- **Source**: [https://arxiv.org/abs/2504.20991](https://arxiv.org/abs/2504.20991) (formalized version: `arXiv:2504.20991v1`, submitted 2025-07-24)
+- **Source**: [https://arxiv.org/abs/2504.20991](https://arxiv.org/abs/2504.20991) (formalized version: `arXiv:2504.20991v2`, submitted 2025-07-24)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work is provided "as-is" and without warranties of any kind, as set forth in Section 5 of the `CC BY 4.0` license ([https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2504_20991.lean` and `Papers/arxiv_2504_20991/` together with `README.md` constitute an AI-generated Lean 4 formalization adapted from `arXiv:2504.20991v1`, translating the paper's mathematical definitions, lemmas, theorems, corollaries, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2504_20991.lean` and `Papers/arxiv_2504_20991/` together with `README.md` constitute an AI-generated Lean 4 formalization adapted from `arXiv:2504.20991v2`, translating the paper's mathematical definitions, lemmas, theorems, corollaries, and proofs into Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes the mathematical definitions, intermediate lemmas, equations, theorems, and corollaries of `arXiv:2504.20991v1` inside `namespace Papers.arxiv_2504_20991`, stated on canonical shared matrix, quantum-entropy, and metric box-dimension carriers and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+This directory formalizes the mathematical definitions, intermediate lemmas, equations, theorems, and corollaries of `arXiv:2504.20991v2` inside `namespace Papers.arxiv_2504_20991`, stated on canonical shared matrix, quantum-entropy, and metric box-dimension carriers and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Section I — Introduction & Classical Hypothesis Testing Lemma**:
    - Lemma I.1 (`\label{lemma:HTL}`, `classical_hypothesis_testing_lemma`): classical hypothesis testing lemma for $n$-fold product distributions on a finite alphabet $Y$ using the entropy-typical subset $\mathcal{T}_{x^n}^\delta$.
@@ -50,7 +52,7 @@ This directory formalizes the mathematical definitions, intermediate lemmas, equ
 
 ## Formalization Notes
 
-1. **Section IV, Theorem IV.4 (`\label{thm:optimistic}`, `Arxiv.tex:498`, `arXiv:2504.20991v1`)**:
+1. **Section IV, Theorem IV.4 (`\label{thm:optimistic}`, `Arxiv.tex:498`, `arXiv:2504.20991v2`)**:
    - **Printed display**: The middle term of the displayed chain of inequalities prints
      $\limsup_{n \to \infty} \frac{1}{n \log n} N_{\mathrm{DI}}(n, \lambda_1, \lambda_2) \le \frac{1}{2} \overline{d}_M(\sqrt{\widetilde{\mathcal{X}}})$,
      omitting $\log$ before $N_{\mathrm{DI}}(n, \lambda_1, \lambda_2)$ (compare Theorem IV.2 at `Arxiv.tex:421` and Corollary IV.3 at `Arxiv.tex:483`).

@@ -15,8 +15,6 @@ public import CslibFrontier.Foundations.BooleanAnalysis.LowDegree
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.ZMod.Basic
 public import Papers.arxiv_2511_14127.Defs
-public import Papers.arxiv_2511_14127.ParityRandomizationHelper
-public import Papers.arxiv_2511_14127.ParityRandomizationSubspace
 
 import CslibFrontier.Foundations.Data.BitString.Basic
 import Mathlib.Algebra.BigOperators.Expect
@@ -33,11 +31,13 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2511_14127.ParityRandomizationHelper
+import Papers.arxiv_2511_14127.ParityRandomizationSubspace
 
 /-!
 # Parity Randomization Theorem and Sparse `𝔽₂`-Parity Representation
 
-This module derives `Theorem \ref{parity randomization theorem}` (`char.tex:494-499`) from the
+This module derives Theorem 4.17 (`parity randomization theorem`, `char.tex:494-499`) from the
 subspace re-randomization theorem (`subspace_parity_randomization`), connects it to the output
 parity of `d`-local functions, and records the boundary witness for `log₂(1 / δ)`:
 
@@ -56,7 +56,7 @@ namespace Papers.arxiv_2511_14127
 
 public section
 
-/-- **Theorem `\ref{parity randomization theorem}` (`char.tex:494-499`, CHHLZ STOC 2020 Thm 3.1)**:
+/-- **Theorem 4.17 (`parity randomization theorem`, `char.tex:494-499`, CHHLZ STOC 2020 Thm 3.1)**:
 for every degree-`d` polynomial `p : BitString n → ZMod 2` and every `δ ∈ (0, 1 / 2)`, there
 exists `R ⊆ Fin n` of size `|R| ≤ (log₂(2 / δ)) ^ ((27 * max d 1) ^ d)` such that with
 probability at least `1 - δ` over uniform `x_{Rᶜ}`,

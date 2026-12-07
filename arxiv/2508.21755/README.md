@@ -1,5 +1,7 @@
 # Analysis of Semantic Communication for Logic-based Hypothesis Deduction (`arXiv:2508.21755v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, derivations, lemmas, and theorems of
 Ahmet Faruk Saz, Siheng Xiong, and Faramarz Fekri, *Analysis of Semantic Communication for
 Logic-based Hypothesis Deduction*, `arXiv:2508.21755v2` (`cs.IT`), verified under standard Lean
@@ -49,8 +51,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
     `Papers.arxiv_2508_21755.theorem1_reflexive_loop_not_constituent_representable` and
     `Papers.arxiv_2508_21755.theorem1_triangle_not_constituent_representable`.
   - Sharp Hintikka constituent representation theorem on `IsConstituentFragment` /
-    `IsConstituentDetermined`:
-    `Papers.arxiv_2508_21755.fol_representation_in_infinite_world` and
+    `IsConstituentDetermined` (including the exact necessity-and-sufficiency characterization):
+    `Papers.arxiv_2508_21755.fol_representation_in_infinite_world`,
+    `Papers.arxiv_2508_21755.fol_representation_in_infinite_world_of_isConstituentDetermined`,
+    `Papers.arxiv_2508_21755.fol_representation_in_infinite_world_iff`, and
     `Papers.arxiv_2508_21755.fol_representation_in_infinite_world_semantic`.
 
 ### 2. Section V Optimization Equivalence, KKT Uniqueness, and Remark 5 (`main.tex`, lines 310–317, 332–336, and 355–357)
@@ -94,11 +98,14 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
     `Papers.arxiv_2508_21755.widthCrossEntropy_alignmentObjective_discrepancy`,
     `Papers.arxiv_2508_21755.kkt_stationary_asymmetric_counterexample`, and
     `Papers.arxiv_2508_21755.symmetricAllocation_not_global_max_counterexample`.
-  - Repaired optimality in the minimal-width ($w = f$) and product-maximization regimes, plus
-    exact Euclidean box-simplex projection equivalence:
+  - Repaired optimality in the minimal-width ($w = f$) and product-maximization regimes (for
+    alignment objective, cross-entropy, and KL divergence), plus exact Euclidean box-simplex
+    projection equivalence:
     `Papers.arxiv_2508_21755.alignmentObjective_le_symmetricAllocation_of_eq_f`,
     `Papers.arxiv_2508_21755.prod_le_prod_continuousWaterFill`,
     `Papers.arxiv_2508_21755.alignmentObjective_le_continuousWaterFill_of_eq_f`,
+    `Papers.arxiv_2508_21755.widthCrossEntropy_continuousWaterFill_le_of_eq_f`,
+    `Papers.arxiv_2508_21755.widthKLDiv_continuousWaterFill_le_of_eq_f`,
     `Papers.arxiv_2508_21755.continuousWaterFill_eq_boxSimplexProj_symmetricAllocation`, and
     `Papers.arxiv_2508_21755.isMinOn_half_norm_sq_continuousWaterFill`.
 
@@ -139,6 +146,45 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
     ($\max_j |N_j^{(T')} / T' - \mathrm{WF}_j^{(T')} / T'| \le 1 / T' \le f / T'$):
     `Papers.arxiv_2508_21755.lemma2_shortTerm_cumulative_bound` and
     `Papers.arxiv_2508_21755.lemma2_shortTerm_normalized_rate`.
+
+### 4. Lemma 3 (`main.tex`, lines 407–414, Equation 25)
+
+- **Source location**: `main.tex:407-414` (Lemma 3 and Equation 25), in `arXiv:2508.21755v2`.
+- **Statement in compiled TeX**:
+  $$\max_{j=1,\dots,f} \left| N_j^{\text{final}} - \mathrm{WF}_j^{\text{final}} \right| = \mathcal{O}(1). \qquad (25)$$
+- **Discrepancy (missing pool-diversity hypothesis and capacity-bound scaling)**:
+  1. Without a pool-diversity/completeness assumption on the candidate pool $\mathbf{M}$, literal
+     Lemma 3 ($\mathcal{O}(1)$ error as $T' \to \infty$) is false for the same reason as Lemma 2:
+     for every $T' \ge 1$, $M \ge T'$, $f = 2$, $B \ge 0$, capacities $n_0, n_1 \ge T' B$, and valid
+     candidate pool `pool _ = ![B, 0]`, an optimal $T'$-subset $\mathcal{S}^*$ exists yet every
+     feasible $T'$-subset (and hence $\mathcal{S}^*$) incurs
+     $\max_j |N_j^{\mathrm{final}} - \mathrm{WF}_j^{\mathrm{final}}| = T' B / 2$, which grows
+     linearly in $T'$ whenever $B > 0$ (`lemma3_arbitrary_pool_counterexample`). Moreover, a
+     finite-capacity box bound $\le C_{\max} = \max_j n_j$ (`lemma3_longTerm_uniform_bound`,
+     `lemma3_longTerm_optimal_uniform_bound`) cannot remain $\mathcal{O}(1)$ as $T' \to \infty$,
+     since candidate validity (`IsValidCandidate`) and subset feasibility force
+     $T' B \le \sum_j n_j \le f C_{\max}$, i.e. $T' B / f \le C_{\max}$
+     (`cmax_ge_mul_budget_div_of_isFeasibleCandidateSubset`).
+  2. When $\mathbf{M}$ is complete over feasible single-round integer allocations
+     (`IsIntegerPool` and `IsCompleteIntegerPool` with $T' B \le \sum_j n_j$), every optimal
+     long-term $T'$-subset $\mathcal{S}^*$ satisfies the genuine $T'$- and capacity-independent
+     bound $\max_j |N_j^{\mathrm{final}} - \mathrm{WF}_j^{\mathrm{final}}| < 1$ (and $\le 1$),
+     which pairs with the $\ge 1/2$ granularity lower-bound witness for odd $T' = 2k + 1$
+     (`lemma3_longTerm_granularity_witness`) to yield a sharp $\Theta(1)$ rate as $T' \to \infty$.
+- **Compiling Lean counterexamples and amended theorems**
+  (`Papers/arxiv_2508_21755/MultiRoundConvergence.lean`):
+  - Arbitrary-pool counterexample and linear capacity lower bound:
+    `Papers.arxiv_2508_21755.lemma3_arbitrary_pool_counterexample` and
+    `Papers.arxiv_2508_21755.cmax_ge_mul_budget_div_of_isFeasibleCandidateSubset`.
+  - Repaired $T'$-independent $\mathcal{O}(1)$ bound ($< 1$ and $\le 1$) under complete pools,
+    existence, finite-capacity box bounds, and $\Omega(1)$ granularity floor:
+    `Papers.arxiv_2508_21755.lemma3_longTerm_optimal_bound_of_complete`,
+    `Papers.arxiv_2508_21755.exists_lemma3_longTerm_optimal_of_complete`,
+    `Papers.arxiv_2508_21755.lemma3_longTerm_uniform_bound`,
+    `Papers.arxiv_2508_21755.lemma3_longTerm_optimal_uniform_bound`,
+    `Papers.arxiv_2508_21755.lemma3_longTerm_optimal_le_feasible`,
+    `Papers.arxiv_2508_21755.lemma3_longTerm_granularity_lower_bound`, and
+    `Papers.arxiv_2508_21755.lemma3_longTerm_granularity_witness`.
 
 ## Scope
 
@@ -182,9 +228,10 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
     and greedy per-round sequential selection (`IsGreedyShortTermStep`, `exists_greedySchedule`).
   - **Section VIII** (*Convergence Analysis*):
     Lemma 2 (with the normalization and complete-pool repair documented in `## Formalization Notes`,
-    Eq. 24) and Lemma 3 (uniform $\mathcal{O}(1)$ capacity bound, optimal subset dominance, and
-    $\Omega(1)$ granularity lower-bound witness, Eq. 25), plus an end-to-end infinite-world
-    non-vacuity witness (`intended_domain_pipeline_nonvacuity`).
+    Eq. 24) and Lemma 3 (arbitrary-pool counterexample, repaired $T'$-independent $< 1$ bound under
+    `IsCompleteIntegerPool`, finite-capacity box bounds, optimal subset dominance, and $\Omega(1)$
+    granularity lower-bound witness, Eq. 25, documented in `## Formalization Notes`), plus an
+    end-to-end infinite-world non-vacuity witness (`intended_domain_pipeline_nonvacuity`).
   - **Section IX** (*Simulation Results and Discussion*): Empirical simulation plots over synthetic
     Dirichlet–multinomial runs (`plotty.png`) contain no additional mathematical theorems.
 
@@ -192,8 +239,8 @@ axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 | Paper Section | Source Items | Lean Module | Key Declarations |
 |:--- |:--- |:--- |:--- |
-| Section III.A | Definitions 1–3, Theorem 1 (Eqs. 1–3) | `Papers/arxiv_2508_21755/FOLWorld.lean` | `binaryRelLanguage`, `relWorldStructure`, `QSentenceIndex`, `qSentence`, `qSentenceFormula`, `AttributiveIndex`, `attributiveConstituent`, `attributiveConstituentFormula`, `ConstituentIndex`, `constituentWidth`, `conjunctiveConstituent`, `constituentHolds`, `constituentHolds_iff_polarity`, `constituentSentence`, `worldConstituent`, `existsUnique_constituentHolds`, `natCard_constituentIndex`, `IsConstituentFragment`, `fol_representation_in_infinite_world`, `theorem1_reflexive_loop_not_constituent_representable`, `theorem1_triangle_not_constituent_representable` |
+| Section III.A | Definitions 1–3, Theorem 1 (Eqs. 1–3) | `Papers/arxiv_2508_21755/FOLWorld.lean` | `binaryRelLanguage`, `relWorldStructure`, `QSentenceIndex`, `qSentence`, `qSentenceFormula`, `AttributiveIndex`, `attributiveConstituent`, `attributiveConstituentFormula`, `ConstituentIndex`, `constituentWidth`, `conjunctiveConstituent`, `constituentHolds`, `constituentHolds_iff_polarity`, `constituentSentence`, `worldConstituent`, `existsUnique_constituentHolds`, `natCard_constituentIndex`, `IsConstituentFragment`, `fol_representation_in_infinite_world`, `fol_representation_in_infinite_world_iff`, `theorem1_reflexive_loop_not_constituent_representable`, `theorem1_triangle_not_constituent_representable` |
 | Section III.B & App. C | Definitions 4–5 (Eqs. 4–5), Model Events | `Papers/arxiv_2508_21755/FOLWorld.lean` | `sentenceEvent`, `sentenceProb`, `sentenceProb_not`, `sentenceProb_sup`, `entailingConstituents`, `inductiveLogicalProb`, `sum_inductiveLogicalProb_constituent_eq_one`, `inductiveLogicalProb_eq_sum_entailingConstituents`, `contInfo`, `contInfoOfProb`, `inductiveLogicalProb_add_contInfo`, `confirmingCount`, `entityTypeCount`, `sum_entityTypeCount_worldConstituent_eq_length` |
 | Section IV | Eqs. 6–13 | `Papers/arxiv_2508_21755/PosteriorDistribution.lean` | `IsSCLDOptimalMessage`, `exists_isSCLDOptimalMessage`, `isSCLDOptimalMessage_contInfo_iff`, `widthKLDiv`, `IsMAPHypothesis`, `isMAPHypothesis_inductiveLogicalProb_iff`, `exists_isMAPHypothesis_inductiveLogicalProb`, `totalAttributiveConstituentCount`, `totalAttributiveConstituentCount_eq_natCard_attributiveIndex`, `bayesPosterior`, `pochhammer`, `pochhammer_eq_Gamma_div_Gamma`, `realPochhammer`, `hintikkaPosterior`, `sum_choose_mul_hintikkaPosterior_eq_one`, `hintikkaPosterior_eq_bayesPosterior`, `stirlingPochhammer`, `approxExponent`, `approxCoeff`, `approxPosterior`, `hintikkaPosterior_stirling_eq_approxPosterior`, `tendsto_hintikkaPosterior_div_approxPosterior` |
-| Section V | Eqs. 14–21, Lemma 1, Remark 5 | `Papers/arxiv_2508_21755/SingleRoundWaterFilling.lean` | `widthCrossEntropy`, `widthShannonEntropy`, `widthKLDiv_eq_widthCrossEntropy_sub_widthShannonEntropy`, `widthCrossEntropy_alignmentObjective_discrepancy`, `alignmentObjective`, `IsIntegerAllocationFeasible`, `IsContinuousAllocationFeasible`, `alignmentLagrangian`, `alignmentObjective_comp_perm`, `differentiableAt_alignmentObjective`, `symmetricAllocation`, `kkt_stationary_symmetricAllocation`, `kkt_stationary_asymmetric_counterexample`, `symmetricAllocation_not_global_max_counterexample`, `waterFillAtLevel`, `waterFillLevel`, `continuousWaterFill`, `continuousWaterFill_eq_boxSimplexProj_symmetricAllocation`, `prod_le_prod_continuousWaterFill`, `alignmentObjective_le_continuousWaterFill_of_eq_f`, `IsRoundedAllocation`, `exists_isRoundedAllocation`, `lemma1_rounding_linf_bound`, `lemma1_rounding_l1_bound`, `exists_lemma1_waterFill_rounding` |
-| Sections VI–VIII | Eqs. 22–25, Lemmas 2–3 | `Papers/arxiv_2508_21755/MultiRoundConvergence.lean` | `longTermWaterFillLevel`, `longTermWaterFill`, `remainingCapacity`, `shortTermRemaining`, `shortTermWaterFill`, `shortTerm_cumulative_eq_longTermWaterFill`, `IsValidCandidate`, `subsetCumulativeAlloc`, `IsFeasibleCandidateSubset`, `IsLongTermOptimalSubset`, `exists_isLongTermOptimalSubset`, `scheduleCumulativeAlloc`, `IsGreedyShortTermStep`, `exists_greedySchedule_of_completeIntegerPool`, `lemma2_unnormalized_integer_counterexample`, `lemma2_arbitrary_pool_counterexample`, `lemma2_shortTerm_cumulative_bound`, `lemma2_shortTerm_normalized_rate`, `lemma3_longTerm_uniform_bound`, `lemma3_longTerm_optimal_uniform_bound`, `lemma3_longTerm_optimal_le_feasible`, `lemma3_longTerm_granularity_witness`, `intended_domain_pipeline_nonvacuity` |
+| Section V | Eqs. 14–21, Lemma 1, Remark 5 | `Papers/arxiv_2508_21755/SingleRoundWaterFilling.lean` | `widthCrossEntropy`, `widthShannonEntropy`, `widthKLDiv_eq_widthCrossEntropy_sub_widthShannonEntropy`, `widthCrossEntropy_alignmentObjective_discrepancy`, `alignmentObjective`, `IsIntegerAllocationFeasible`, `IsContinuousAllocationFeasible`, `alignmentLagrangian`, `alignmentObjective_comp_perm`, `differentiableAt_alignmentObjective`, `symmetricAllocation`, `kkt_stationary_symmetricAllocation`, `kkt_stationary_asymmetric_counterexample`, `symmetricAllocation_not_global_max_counterexample`, `waterFillAtLevel`, `waterFillLevel`, `continuousWaterFill`, `continuousWaterFill_eq_boxSimplexProj_symmetricAllocation`, `prod_le_prod_continuousWaterFill`, `alignmentObjective_le_continuousWaterFill_of_eq_f`, `widthCrossEntropy_continuousWaterFill_le_of_eq_f`, `widthKLDiv_continuousWaterFill_le_of_eq_f`, `IsRoundedAllocation`, `exists_isRoundedAllocation`, `lemma1_rounding_linf_bound`, `lemma1_rounding_l1_bound`, `exists_lemma1_waterFill_rounding` |
+| Sections VI–VIII | Eqs. 22–25, Lemmas 2–3 | `Papers/arxiv_2508_21755/MultiRoundConvergence.lean` | `longTermWaterFillLevel`, `longTermWaterFill`, `remainingCapacity`, `shortTermRemaining`, `shortTermWaterFill`, `shortTerm_cumulative_eq_longTermWaterFill`, `IsValidCandidate`, `subsetCumulativeAlloc`, `IsFeasibleCandidateSubset`, `IsLongTermOptimalSubset`, `exists_isLongTermOptimalSubset`, `scheduleCumulativeAlloc`, `IsGreedyShortTermStep`, `exists_greedySchedule_of_completeIntegerPool`, `lemma2_unnormalized_integer_counterexample`, `lemma2_arbitrary_pool_counterexample`, `lemma2_shortTerm_cumulative_bound`, `lemma2_shortTerm_normalized_rate`, `lemma3_longTerm_uniform_bound`, `lemma3_longTerm_optimal_uniform_bound`, `cmax_ge_mul_budget_div_of_isFeasibleCandidateSubset`, `lemma3_longTerm_optimal_le_feasible`, `lemma3_arbitrary_pool_counterexample`, `lemma3_longTerm_optimal_bound_of_complete`, `exists_lemma3_longTerm_optimal_of_complete`, `lemma3_longTerm_granularity_lower_bound`, `lemma3_longTerm_granularity_witness`, `intended_domain_pipeline_nonvacuity` |

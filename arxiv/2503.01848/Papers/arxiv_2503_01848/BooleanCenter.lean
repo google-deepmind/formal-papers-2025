@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -19,7 +19,7 @@ import Mathlib.Tactic.TFAE
 # Implicative-Boolean Center of an Implicative Orthomodular Lattice
 
 This module formalizes Section 5 of Lavinia Corina Ciungu,
-*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`), introducing the
+*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`), introducing the
 divisibility relation $x \mathrel{\mathcal{D}} y$ on implicative ortholattices, proving its
 equivalence with commutativity $x \mathrel{\mathcal{C}} y$, characterizing implicative Boolean
 algebras among implicative orthomodular lattices, defining the implicative-Boolean center
@@ -66,7 +66,7 @@ Corresponds to Section 5 of `Implicative-ortholattices_as_orthogonality_spaces.t
 
 ## Formalization Notes
 
-In `arXiv:2503.01848v1`, Theorem 5.6(e)–(f)
+In `arXiv:2503.01848v5`, Theorem 5.6(e)–(f)
 (`Implicative-ortholattices_as_orthogonality_spaces.tex:1329-1330`) and Corollary 5.13
 (`:1423-1426`) write $x \mathrel{\mathcal{C}} y = y \mathrel{\mathcal{C}} x$ and
 $x \mathrel{\mathcal{D}} y = y \mathrel{\mathcal{D}} x$ as conditions equivalent to an

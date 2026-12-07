@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthieu Cornillault, Samuel Belliard,
    "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and
-   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v1, DOI:
+   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v3, DOI:
    https://doi.org/10.21468/SciPostPhys.20.3.076. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).

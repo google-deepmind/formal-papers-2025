@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -37,7 +37,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.ContDiff
 
 Smooth convolution kernels, local interval regularisation, shifted half-line smooth approximation,
 and derivative continuity for differentiable concave functions, supporting Section 4.2
-("Regularisation") of Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v1`).
+("Regularisation") of Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v2`).
 
 ## Main declarations
 
@@ -79,7 +79,7 @@ and derivative continuity for differentiable concave functions, supporting Secti
 ## Source correspondence
 
 Read against Section 4.2 ("Regularisation", lines 823–885) of `loewner_theorem_review.tex`
-(`arXiv:2510.00121v1`):
+(`arXiv:2510.00121v2`):
 * Smooth unit mollifier conditions (lines 824–829): `OperatorMonotone.IsSmoothUnitMollifier`,
   `OperatorMonotone.standardMollifier`, `OperatorMonotone.isSmoothUnitMollifier_standardMollifier`.
 * `\eqref{regularisation-equation}` and substitution identity (lines 831–839):

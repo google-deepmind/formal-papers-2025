@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2501.01296"
     source_category: "arxiv"
     arxiv: "2501.01296"
+    arxiv_version: "v1"
     doi: "10.4064/sm250201-5-12"
     venue: "Studia Mathematica"
 

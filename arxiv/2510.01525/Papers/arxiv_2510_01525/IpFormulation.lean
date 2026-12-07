@@ -64,7 +64,7 @@ layer, and `oneIp_literal_W_L_counterexample` demonstrates the strict discrepanc
 $W^L, b^L$ expression on a concrete 1-hidden-layer BNN.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01525
 
@@ -77,6 +77,7 @@ section LayerPropLinear
 
 /-- Linearized propagation inequalities for an input-layer neuron with `q`-quantized inputs
 `x₀` and binary output `x₁`. -/
+@[expose]
 def IsInputPropLinear {n : ℕ} (q : ℕ) (w : Fin n → SignType) (b : ℤ) (x₀ : Fin n → ℝ)
     (x₁ : ℝ) : Prop :=
   (refThresholdInput q w b - (weightLB w : ℝ) + 1 / (q : ℝ)) * x₁ + (weightLB w : ℝ) ≤
@@ -108,6 +109,7 @@ lemma isInputPropLinear_iff {n : ℕ} (q : ℕ) (w : Fin n → SignType) (b : �
 
 /-- Linearized propagation inequalities for a hidden-layer neuron with binary inputs `xPrev`
 and binary output `xCur`. -/
+@[expose]
 def IsHiddenPropLinear {n : ℕ} (w : Fin n → SignType) (b : ℤ) (xPrev : Fin n → ℝ)
     (xCur : ℝ) : Prop :=
   ((refThresholdHidden w b : ℝ) - (weightLB w : ℝ) + 1) * xCur + (weightLB w : ℝ) ≤
@@ -265,6 +267,7 @@ section InputPerturbation
 
 /-- Linear integer-programming constraints for quantized input perturbations:
 `x₀ ≥ 0`, `y ≥ 0`, `y = q * x₀`, `y ≤ q`, and `lpNorm p (x₀ - xbar) ≤ ε`. -/
+@[expose]
 def IsInputIpFeasible {L : ℕ} (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (ε : ℝ) (x₀ : Fin (net.width 0) → ℝ)
     (y : Fin (net.width 0) → ℤ) : Prop :=
@@ -286,7 +289,7 @@ lemma isInputIpFeasible_iff {L : ℕ} (net : BinarizedNetwork L) (q : ℕ) (p : 
     IsInputIpFeasible net q p xbar ε x₀ y ↔
       (∀ j, 0 ≤ x₀ j) ∧ (∀ j, 0 ≤ y j) ∧ (∀ j, (y j : ℝ) = (q : ℝ) * x₀ j) ∧
         (∀ j, y j ≤ (q : ℤ)) ∧ lpNorm p (x₀ - xbar) ≤ ε :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalence between membership in `net.perturbedInputs` and existence of an integer
 quantization vector `y` satisfying `IsInputIpFeasible` when `0 < q`. -/
@@ -318,6 +321,7 @@ theorem mem_perturbedInputs_iff_exists_isInputIpFeasible {L : ℕ} (net : Binari
 
 /-- Epigraph formulation for the $\ell_2$ norm perturbation bound `lpNorm 2 (x₀ - xbar) ≤ ε`
 using nonnegative auxiliary variables `u` representing `|x₀ j - xbar j|`. -/
+@[expose]
 def IsL2EpigraphFeasible {n : ℕ} (x₀ xbar u : Fin n → ℝ) (ε : ℝ) : Prop :=
   (∀ j, 0 ≤ u j) ∧ (∀ j, x₀ j - xbar j ≤ u j) ∧ (∀ j, -(x₀ j - xbar j) ≤ u j) ∧
     ∑ j, u j ^ 2 ≤ ε ^ 2
@@ -362,6 +366,7 @@ section ManyAndSingleIp
 
 /-- Feasibility constraints for the nonlinear integer-programming formulation of the BNN
 verification problem. -/
+@[expose]
 def IsOrigIpFeasible {L : ℕ} (net : BinarizedNetwork L) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (ε : ℝ)
     (x : (ℓ : Fin (L + 1)) → Fin (net.width ℓ.castSucc) → ℝ) : Prop :=
@@ -388,7 +393,7 @@ lemma isOrigIpFeasible_iff {L : ℕ} (net : BinarizedNetwork L) (q : ℕ) (p : E
         (∀ ℓ : Fin L, ∀ i, Optimization.IsBinary (x ℓ.succ i)) ∧
         ∀ ℓ : Fin L,
           x ℓ.succ = fun i ↦ binaryStep (net.layerAffine ℓ.castSucc (x ℓ.castSucc) i) :=
-  Iff.rfl
+  by rfl
 
 private lemma isOrigIpFeasible_evalLayer {L : ℕ} (net : BinarizedNetwork L) {q : ℕ}
     {p : ENNReal} {xbar : Fin (net.width 0) → ℝ} {ε : ℝ} {x₀ : Fin (net.width 0) → ℝ}
@@ -417,6 +422,7 @@ theorem isOrigIpFeasible_iff_evalLayer {L : ℕ} (net : BinarizedNetwork L) (q :
 
 /-- Objective difference `a_t^{L + 1}(x^L) - a_{tbar}^{L + 1}(x^L)` for the nonlinear IP and
 Many-IP formulations. -/
+@[expose]
 noncomputable def origIpObj {L : ℕ} (net : BinarizedNetwork L)
     (xL : Fin (net.width (Fin.last L).castSucc) → ℝ)
     (t tbar : Fin (net.width (Fin.last (L + 1)))) : ℝ :=
@@ -447,6 +453,7 @@ theorem isEpsVerified_iff_forall_isOrigIpFeasible {L : ℕ} (net : BinarizedNetw
 
 /-- Linear integer-programming feasibility constraints for the Many-IP formulation on a BNN with
 at least one hidden layer (`L + 1` hidden layers). -/
+@[expose]
 def IsManyIpFeasible {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (ε : ℝ)
     (x : (ℓ : Fin (L + 2)) → Fin (net.width ℓ.castSucc) → ℝ)
@@ -483,7 +490,7 @@ lemma isManyIpFeasible_iff {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) 
           (x (0 : Fin (L + 1)).succ i)) ∧
         ∀ ℓ : Fin L, ∀ i, IsHiddenPropLinear (net.weight ℓ.succ.castSucc i)
           (net.bias ℓ.succ.castSucc i) (x ℓ.succ.castSucc) (x ℓ.succ.succ i) :=
-  Iff.rfl
+  by rfl
 
 /-- Equivalence between existence of an integer quantization vector `y` making `(x, y)` feasible
 for Many-IP and feasibility of `x` in the nonlinear IP formulation when `0 < q`. -/
@@ -510,6 +517,7 @@ theorem exists_isManyIpFeasible_iff_isOrigIpFeasible {L : ℕ} (net : BinarizedN
         (hxbin ℓ'.castSucc) (hxbin ℓ'.succ)).mp (hprop ℓ'.succ)
 
 /-- Feasible objective-value set for the Many-IP subproblem at alternative class `t`. -/
+@[expose]
 noncomputable def manyIpObjSet {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (t tbar : Fin (net.width (Fin.last (L + 2))))
     (ε : ℝ) : Set ℝ :=
@@ -531,9 +539,10 @@ lemma mem_manyIpObjSet_iff {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) 
     r ∈ manyIpObjSet net q p xbar t tbar ε ↔
       ∃ x y, IsManyIpFeasible net q p xbar ε x y ∧
         r = origIpObj net (x (Fin.last (L + 1))) t tbar :=
-  Iff.rfl
+  by rfl
 
 /-- Optimal objective value `z_ε^*(xbar, t)` of the Many-IP subproblem for alternative class `t`. -/
+@[expose]
 noncomputable def manyIpObj {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (t tbar : Fin (net.width (Fin.last (L + 2))))
     (ε : ℝ) : ℝ :=
@@ -611,6 +620,7 @@ theorem isEpsVerified_iff_forall_manyIpObj_nonpos {L : ℕ} (net : BinarizedNetw
 
 /-- Feasibility constraints for the single-IP formulation incorporating the alternative class
 selection variable `z` and linearization product variables `v`. -/
+@[expose]
 def IsSingleIpFeasible {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 2)))) (ε : ℝ)
     (x : (ℓ : Fin (L + 2)) → Fin (net.width ℓ.castSucc) → ℝ)
@@ -656,10 +666,11 @@ lemma isSingleIpFeasible_iff {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ
         (∀ t i, v t i ≤ z t) ∧
         (∀ t, Optimization.IsBinary (z t)) ∧
         (∀ t i, Optimization.IsBinary (v t i)) :=
-  Iff.rfl
+  by rfl
 
 /-- Repaired linear objective for the single-IP formulation, using the true output-layer
 parameters `net.weight (Fin.last (L + 1))` and `net.bias (Fin.last (L + 1))`. -/
+@[expose]
 noncomputable def singleIpObj {L : ℕ} (net : BinarizedNetwork (L + 1))
     (tbar : Fin (net.width (Fin.last (L + 2))))
     (z : {t : Fin (net.width (Fin.last (L + 2))) // t ≠ tbar} → ℝ)
@@ -854,6 +865,7 @@ theorem singleIp_to_origIp {L : ℕ} (net : BinarizedNetwork (L + 1)) {q : ℕ} 
   exact singleIpObj_eq_origIpObj_of_one_hot net tbar (x (Fin.last (L + 1))) z v tStar hz1 hz0 hv
 
 /-- Feasible objective-value set for the repaired Single-IP formulation. -/
+@[expose]
 noncomputable def singleIpObjSet {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ) (p : ENNReal)
     (xbar : Fin (net.width 0) → ℝ) (tbar : Fin (net.width (Fin.last (L + 2))))
     (ε : ℝ) : Set ℝ :=
@@ -875,7 +887,7 @@ lemma mem_singleIpObjSet_iff {L : ℕ} (net : BinarizedNetwork (L + 1)) (q : ℕ
     r ∈ singleIpObjSet net q p xbar tbar ε ↔
       ∃ x y z v, IsSingleIpFeasible net q p xbar tbar ε x y z v ∧
         r = singleIpObj net tbar z v :=
-  Iff.rfl
+  by rfl
 
 /-- For `0 < q`, the Single-IP feasible objective set coincides with `net.verifObjSet`. -/
 theorem singleIpObjSet_eq_verifObjSet {L : ℕ} (net : BinarizedNetwork (L + 1))
@@ -897,6 +909,7 @@ theorem singleIpObjSet_eq_verifObjSet {L : ℕ} (net : BinarizedNetwork (L + 1))
     exact ⟨net.evalLayer x₀, y, z, v, hfeas, hobj.symm⟩
 
 /-- Optimal objective value `sSup (singleIpObjSet ...)` of the repaired Single-IP formulation. -/
+@[expose]
 noncomputable def BinarizedNetwork.singleIpObj {L : ℕ} (net : BinarizedNetwork (L + 1))
     (q : ℕ) (p : ENNReal) (xbar : Fin (net.width 0) → ℝ)
     (tbar : Fin (net.width (Fin.last (L + 2)))) (ε : ℝ) : ℝ :=
@@ -959,6 +972,7 @@ section LiteralDiscrepancy
 /-- Literal objective expression using the last hidden layer weights and biases `(W^L, b^L)`
 instead of the output layer `(W^{L + 1}, b^{L + 1})`, under equal layer widths so the indexing
 typechecks. -/
+@[expose]
 noncomputable def literalSingleIpObj {L : ℕ} (net : BinarizedNetwork (L + 1))
     (hrow : net.width (Fin.last (L + 2)) = net.width (Fin.last L).castSucc.succ)
     (hcol : net.width (Fin.last (L + 1)).castSucc = net.width (Fin.last L).castSucc.castSucc)
@@ -1007,6 +1021,7 @@ lemma literalSingleIpObj_def {L : ℕ} (net : BinarizedNetwork (L + 1))
 
 /-- Concrete 1-hidden-layer BNN (`width = 2` throughout) with ternary weights `{-1, 0, 1}` and
 nonzero integer biases separating the output layer from the hidden layer. -/
+@[expose]
 def literalObjNet : BinarizedNetwork 1 where
   width _ := 2
   weight
@@ -1017,6 +1032,7 @@ def literalObjNet : BinarizedNetwork 1 where
     | ⟨1, _⟩ => ![2, -1]
 
 /-- Non-binary `4`-quantized input vector `![3 / 4, 1 / 4]` for `literalObjNet`. -/
+@[expose]
 noncomputable def literalInput : Fin (literalObjNet.width 0) → ℝ :=
   ![3 / 4, 1 / 4]
 

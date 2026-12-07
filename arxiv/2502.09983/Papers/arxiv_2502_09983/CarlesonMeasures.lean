@@ -54,7 +54,7 @@ From `main.tex` (`arXiv:2502.09983v1`):
   Fock-Carleson measure (`counterexample_theorem2_5`, `counterexample_theorem2_8`).
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Metric Set TopologicalSpace Topology
 open scoped Real ENNReal NNReal ComplexConjugate

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinghui Chen, Edward Furman, X. Sheldon
    Lin, "Static marginal expected shortfall: Systemic risk measurement under dependence
-   uncertainty", arXiv:2504.19953 (v1), https://arxiv.org/abs/2504.19953. Original paper
+   uncertainty", arXiv:2504.19953 (v2), https://arxiv.org/abs/2504.19953. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ This module defines the risk functionals, quantile rearrangement copies, joint m
 $p$-concentration predicates, unconstrained and factor-constrained $\mathrm{MES}$ bounds,
 dependence-uncertainty spreads $\delta_{j,p}$, linear-regression constrained bounds
 $m_j^l(p), M_j^l(p)$, and Systemic Risk Criticality Indices ($\mathrm{SRCI}$s) $\beta_{j,p}$ and
-$\beta_{j,p}^f$ for `arXiv:2504.19953v1`.
+$\beta_{j,p}^f$ for `arXiv:2504.19953v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ $\beta_{j,p}^f$ for `arXiv:2504.19953v1`.
 ## Source correspondence
 
 * Sections 1, 2.1, 2.2, 3, 4, and 5.4 of `MES_under_dependence_uncertainty_v4.tex`
-  (`arXiv:2504.19953v1`).
+  (`arXiv:2504.19953v2`).
 
 ## Formalization notes
 

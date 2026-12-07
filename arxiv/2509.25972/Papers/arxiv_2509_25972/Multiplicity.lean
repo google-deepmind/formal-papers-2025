@@ -66,7 +66,7 @@ substitution group $\mathcal{J}(Z)$ from `arXiv:2509.25972v1`, using standard Le
 * Section 2, Proposition 2: `strictMultiplicity_le_of_pow_eq`,
   `strictMultiplicity_le_strictMultiplicity_pow`.
 * Section 3 (general commutative-ring multiplicity preservation, unique root extraction, and
-  invertible-order iterative coefficient extraction supporting Theorem `\label{theo.bg}`, the
+  invertible-order iterative coefficient extraction supporting Theorem 3, the
   multiplicity-equality proposition, Corollary 7, and the $\mathcal{J}(\mathbb{Z})$
   URE-property): `coeff_pow_of_le_strictMultiplicity`,
   `strictMultiplicity_pow_eq_of_isSMulRegular`, `pow_injective_of_isSMulRegular`,

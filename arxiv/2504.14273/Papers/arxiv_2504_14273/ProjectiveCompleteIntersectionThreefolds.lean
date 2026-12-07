@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Masao Jinzenji, Ken Kuwata, "Elliptic
    Virtual Structure Constants and Gromov-Witten Invariants for Complete Intersections in
-   Weighted Projective Space", arXiv:2504.14273v2, https://arxiv.org/abs/2504.14273, DOI:
+   Weighted Projective Space", arXiv:2504.14273v5, https://arxiv.org/abs/2504.14273, DOI:
    https://doi.org/10.3842/SIGMA.2026.023. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes under standard Lean axioms the two projective threefold complete intersection examples of
 Section 5.3 of M. Jinzenji and K. Kuwata, *"Elliptic Virtual Structure Constants and Gromov–Witten
-Invariants for Complete Intersections in Weighted Projective Space"*, `arXiv:2504.14273v2`,
+Invariants for Complete Intersections in Weighted Projective Space"*, `arXiv:2504.14273v5`,
 SIGMA 22 (2026), 023 (`sigma26-023.tex`, lines 733–821):
 
 - **Explicit quasi-smooth threefold models**: `ciProj222_7` ($(2, 2, 2)_7$) and `ciProj223_7`

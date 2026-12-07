@@ -1,17 +1,19 @@
 # Learning What to Learn: Experimental Design when Combining Experimental with Observational Evidence
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Authors**: Aristotelis Epanomeritakis, Davide Viviano
-* **Source**: `arXiv:2510.23434v1` (`https://arxiv.org/abs/2510.23434`)
+* **Source**: `arXiv:2510.23434v6` (`https://arxiv.org/abs/2510.23434`)
 * **Lean Toolchain**: `leanprover/lean4:v4.36.0` (`module` system)
 * **Axioms**: Standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`); zero `sorry`s, zero custom axioms.
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of *Learning What to Learn: Experimental Design when Combining Experimental with Observational Evidence* (`arXiv:2510.23434v1`). The paper studies experimental design $(\mathcal{E}, \Sigma)$—optionally paired with a linear or nonlinear estimator—when combining unbiased randomized experiments with potentially misspecified observational estimates whose bias $b$ lies in $B\mathcal{C}$ (or whose second moments lie in an audience prior class $\Pi_B$) with unknown bias scale $B \ge 0$, under the worst-case proportional regret criterion relative to an oracle knowing $B$.
+This directory contains a complete Lean 4 formalization of *Learning What to Learn: Experimental Design when Combining Experimental with Observational Evidence* (`arXiv:2510.23434v6`). The paper studies experimental design $(\mathcal{E}, \Sigma)$—optionally paired with a linear or nonlinear estimator—when combining unbiased randomized experiments with potentially misspecified observational estimates whose bias $b$ lies in $B\mathcal{C}$ (or whose second moments lie in an audience prior class $\Pi_B$) with unknown bias scale $B \ge 0$, under the worst-case proportional regret criterion relative to an oracle knowing $B$.
 
 ## Module Structure & Source Correspondence
 
-| Module | Source Coverage (`arXiv:2510.23434v1`) | Key Definitions & Main Theorems |
+| Module | Source Coverage (`arXiv:2510.23434v6`) | Key Definitions & Main Theorems |
 | --- | --- | --- |
 | [`Setup.lean`](Papers/arxiv_2510_23434/Setup.lean) | Section 2 & Section 5.3 | `ExperimentDesign`, `UncertaintySet`, `dualSeminormSq`, `alphaVar`, `betaSens`, `riskCurve`, `regretRatio`, `IsReportedEstimateLaw`, `IsReportedEstimateRV`, `IsFeasibleDesignSet`, `linearizedTarget`, `jacobianMatrix`, `linear_risk_curve_eq`, `multivariate_risk_curve_eq` |
 | [`LinearRegret.lean`](Papers/arxiv_2510_23434/LinearRegret.lean) | Section 3, Section 5.2, Section 5.3 | `linearEstimatorWeights`, `linearEstimatorThetaHat`, `IsAdmissibleWeightMatrix`, `weightedLeastSquaresObj_min`, `oracleMinRisk`, `alphaStar`, `betaStar`, `mseProportionalRegret_eq_max`, `restrictedMSEProportionalRegret_eq_max`, `multivalued_mseProportionalRegret_eq_max`, `linfUncertaintySet`, `betaSens_directWeightEstimator` |
@@ -28,7 +30,7 @@ This directory contains a complete Lean 4 formalization of *Learning What to Lea
 - **Title**: *Learning What to Learn: Experimental Design when Combining Experimental with Observational Evidence*
 - **Author(s)**: Aristotelis Epanomeritakis, Davide Viviano
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2510.23434 (`arXiv:2510.23434v1`); arXiv econ.EM (2026)
+- **Source**: https://arxiv.org/abs/2510.23434 (`arXiv:2510.23434v6`); arXiv econ.EM (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

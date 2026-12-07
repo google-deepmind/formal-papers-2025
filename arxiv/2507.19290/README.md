@@ -1,5 +1,7 @@
 # Query Efficient Structured Matrix Learning (`arXiv:2507.19290v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Query Efficient Structured Matrix Learning* (`arXiv:2507.19290v2`,
 COLT 2026 / PMLR 336:158-194). All declarations in `Papers/arxiv_2507_19290/` are strictly isolated
 inside `namespace Papers.arxiv_2507_19290` and verified under standard Lean axioms (`propext`,

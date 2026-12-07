@@ -23,17 +23,17 @@ import Mathlib.Algebra.Lie.OfAssociative
 import TauCeti.RingTheory.MvPolynomial.Symmetric.Schur.MurnaghanNakayama
 
 /-!
-# Partition Fock-Space Vertex Operators and Exchange Laws (`arXiv:2512.24196v1`, Section 2.1)
+# Partition Fock-Space Vertex Operators and Exchange Laws (`arXiv:2512.24196v2`, Section 2.1)
 
 Formalization of Section 2.1 (lines 237–328) of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), under standard Lean axioms:
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), under standard Lean axioms:
 `\label{interlacing}`, `PartFock`/`CompPartFock` and `dualEnd`, $\Gamma_\pm, \Gamma'_\pm$, color
 weights, Heisenberg modes $\alpha_{\pm n}$, $E_\pm(x)$,
 $\Gamma_\pm = \Gamma'_\pm E_\pm$, Lemma 2.3,
 and `\label{vertex-exchange3}`.
 
 ## Formalization Notes
-- **`\label{interlacing}` (`arXiv:2512.24196v1`, line 253)**: Section 2.1 uses `0`-indexed columns,
+- **`\label{interlacing}` (`arXiv:2512.24196v2`, line 253)**: Section 2.1 uses `0`-indexed columns,
   while condition `(ii)` writes $\lambda'_i - \mu'_i \in \{0, 1\}$ for $i \ge 1$, omitting $i = 0$
   (`lemma2_1_unrepaired_counterexample`); including $i = 0$ restores equivalence.
 -/

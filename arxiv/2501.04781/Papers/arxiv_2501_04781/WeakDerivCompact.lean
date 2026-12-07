@@ -13,8 +13,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.CatchingUpScheme
+public import Papers.arxiv_2501_04781.Defs
 
+import Papers.arxiv_2501_04781.CatchingUpGrid
+import Papers.arxiv_2501_04781.CatchingUpScheme
 import Mathlib.Analysis.Convex.Combination
 import Mathlib.Analysis.LocallyConvex.WeakSpace
 import Mathlib.MeasureTheory.Function.ConvergenceInMeasure
@@ -50,7 +52,7 @@ Garrido–Lioi–Vilches (`arXiv:2501.04781`).
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology

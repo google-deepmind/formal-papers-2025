@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Zoen-Git Hiew, Tongseok Lim, Brendan
    Pass, Marcelo Cruz de Souza, "Data denoising with self consistency, variance maximization,
-   and the Kantorovich dominance", arXiv:2502.02925 (v1), https://arxiv.org/abs/2502.02925.
+   and the Kantorovich dominance", arXiv:2502.02925 (v2), https://arxiv.org/abs/2502.02925.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Topology.ContinuousMap.Ascoli
 
 Formalization of Section 2 of Joshua Zoen-Git Hiew, Tongseok Lim, Brendan Pass, and Marcelo Cruz
 de Souza, *"Data denoising with self consistency, variance maximization, and the Kantorovich
-dominance"* (`arXiv:2502.02925v1`).
+dominance"* (`arXiv:2502.02925v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ dominance"* (`arXiv:2502.02925v1`).
 ## Source correspondence
 
 Section 2 of `KantorovichOrder-SIMODS-ver3.tex`
-(`arXiv:2502.02925v1`).
+(`arXiv:2502.02925v2`).
 
 ## Formalization Notes
 

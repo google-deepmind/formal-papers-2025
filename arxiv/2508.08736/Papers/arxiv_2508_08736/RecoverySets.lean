@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Optimum 1-Step
-   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v1),
+   Majority-Logic Decoding of Binary Reed-Muller Codes", arXiv:2508.08736 (v3),
    https://arxiv.org/abs/2508.08736. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Recovery Sets of Binary Reed–Muller Codes
 
 This module formalizes Section 4 of Hoang Ly and Emina Soljanin, *"Optimum 1-Step Majority-Logic
-Decoding of Binary Reed–Muller Codes"* (`arXiv:2508.08736v1`): Reed's coset partition for highest-
+Decoding of Binary Reed–Muller Codes"* (`arXiv:2508.08736v3`): Reed's coset partition for highest-
 order symbols (Theorem 3), the canonical `2^ℓ`-element kernel subspace recovery set for an order-`ℓ`
 message symbol (Theorem 4), the uniqueness and `2^(r+1) - 2^ℓ` size lower bound for all other
 minimal recovery sets (Theorem 5), the exact enumeration and `1`-design property of all
@@ -50,7 +50,7 @@ minimal recovery sets (Theorem 5), the exact enumeration and `1`-design property
 
 ## Source correspondence
 
-- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v1`, Section 4):
+- `RM_Decoding_arxiv.tex` (`arXiv:2508.08736v3`, Section 4):
   - Theorem 3: `rmCosetFlatFinset`, `thm_reed_decoding`.
   - Theorem 4: `rmKernelSubmodule`, `rmKernelFinset`, `recovery_set_kernel`.
   - Theorem 5: `recovery_set_size_lower_bound`, `recovery_set_size_lt`,

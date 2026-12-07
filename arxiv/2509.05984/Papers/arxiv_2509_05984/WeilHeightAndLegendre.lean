@@ -47,10 +47,10 @@ quotients and Legendre's approximation criterion from Sections 2.2 and 2.3 of Ma
 
 ## Source correspondence
 
-* Section 2.2, `\label{heights}` (`lines 124–132`): `absLogHeight₁_rat_reduced`,
+* Section 2.2, Eq. (7) (`lines 124–132`): `absLogHeight₁_rat_reduced`,
   `absLogHeight₁_div_int_le`, `absLogHeight₁_add_le`, `absLogHeight₁_sub_le`,
   `absLogHeight₁_mul_le`, `absLogHeight₁_div_le`, `absLogHeight₁_zpow_elem`.
-* Section 2.3, `\label{lg}` (`lines 172–183`): `cfPartialQuotient`, `cfMaxPartialQuotient`,
+* Section 2.3, Lemma 3 (`lines 172–183`): `cfPartialQuotient`, `cfMaxPartialQuotient`,
   `legendre_convergent_of_lt`, `legendre_lower_bound_of_lt_den`.
 
 ## Formalization Notes

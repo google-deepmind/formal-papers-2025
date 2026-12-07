@@ -37,7 +37,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 
 This module formalizes the Bhowmik–King spherical polar density factorization on `S^{k_n - 1}`
 and the one-dimensional residual regime (`k_n = 1`) for Appendix B.2 ("Linear Regression", lines
-535–557 of `arxivsubmission.tex`, `arXiv:2502.04208v1`) under
+535–557 of `arxivsubmission.tex`, `arXiv:2502.04208v2`) under
 standard Lean axioms:
 
 1. **Spherical polar density factorization on `S^{k_n - 1}` (`\label{eq:linreg}`)**:
@@ -70,7 +70,7 @@ standard Lean axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Appendix B.2):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Appendix B.2):
 
 - Lines 535–547 (Bhowmik–King spherical factorization
   `f^{U_n}_δ(u_n) = q_n(u_n) f_{StudT(ν, λ)}(t_n(u_n))`):

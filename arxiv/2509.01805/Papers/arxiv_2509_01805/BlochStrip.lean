@@ -38,8 +38,10 @@ for the height-modulated elastic strip under standard Lean axioms.
   $\tilde{\nu}^* = n/\lambda_{\mathrm{mod}} \pm \tilde{\nu}$ and lock-in / rational subharmonic /
   irrational quasi-periodic classification.
 * `blochCellCoord`, `blochExtend`, `isBlochPerturbation_blochExtend`, `blochExtend_eqOn_Ico`,
-  `blochExtend_re_eq`, `continuous_blochExtend`: repaired periodic unit-cell Bloch extension and
-  global continuity under the Bloch boundary gluing condition.
+  `blochExtend_re_eq`, `continuous_blochExtend`, `paperBlochReconstruction`,
+  `paperReconstruction_not_blochPeriodic_example`: repaired periodic unit-cell Bloch extension,
+  global continuity under the Bloch boundary gluing condition, and discrepancy/non-periodicity
+  witness for the printed reconstruction formula.
 * `stripDFTConjugateSymmetry`, `stripDFTConjugateSymmetry_norm`, `experimentalStrip`,
   `feBlochStrip`: real-signal DFT conjugate symmetry at $n_{\mathrm{fft}} = 2^{14}$ and
   experimental / finite-element strip instantiations.
@@ -58,7 +60,7 @@ for the height-modulated elastic strip under standard Lean axioms.
 * `experimentalStrip`, `feBlochStrip`: ll. 197–199, 775, 900.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped ComplexConjugate Real Topology ZMod
@@ -87,6 +89,7 @@ structure ModulatedStrip where
 
 /-- Spatial height profile $H(x) = H_0 + H_1 \cos(2\pi x / \lambda_{\mathrm{mod}})$ of a
 modulated elastic strip. -/
+@[expose]
 noncomputable def heightProfile (s : ModulatedStrip) (x : ℝ) : ℝ :=
   s.H0 + s.H1 * Real.cos (2 * Real.pi / s.lamMod * x)
 
@@ -101,12 +104,12 @@ theorem heightProfile_apply (s : ModulatedStrip) (x : ℝ) :
 
 /-- At `x = 0`, the strip height equals `H0 + H1`. -/
 theorem heightProfile_zero (s : ModulatedStrip) : heightProfile s 0 = s.H0 + s.H1 := by
-  simp
+  rw [heightProfile_apply s 0]; simp
 
 /-- Reflection symmetry of the cosine height profile: `heightProfile s (-x) = heightProfile s x`. -/
 theorem heightProfile_neg (s : ModulatedStrip) (x : ℝ) :
     heightProfile s (-x) = heightProfile s x := by
-  simp [mul_neg, Real.cos_neg]
+  rw [heightProfile_apply s (-x), heightProfile_apply s x, mul_neg, Real.cos_neg]
 
 /-- When `s.lamMod ≠ 0`, `heightProfile s` is `s.lamMod`-periodic. -/
 theorem heightProfile_periodic (s : ModulatedStrip) (hlam : s.lamMod ≠ 0) :
@@ -129,6 +132,7 @@ theorem heightProfile_pos (s : ModulatedStrip) (hamp : |s.H1| < s.H0) (x : ℝ) 
 
 /-- Theoretical buckling wavelength $\lambda_{\mathrm{rec}} = 3.256 H_0$ of an unmodulated
 rectangular strip of nominal height $H_0$. -/
+@[expose]
 noncomputable def lamRec (H0 : ℝ) : ℝ := 3.256 * H0
 
 /-- Definitional formula for `lamRec`. -/
@@ -139,6 +143,7 @@ theorem lamRec_pos {H0 : ℝ} (hH0 : 0 < H0) : 0 < lamRec H0 := by
   unfold lamRec; positivity
 
 /-- Normalized modulation wavelength $\lambda_{\mathrm{mod}} / \lambda_{\mathrm{rec}}$. -/
+@[expose]
 noncomputable def lamModRatio (s : ModulatedStrip) : ℝ := s.lamMod / lamRec s.H0
 
 /-- Definitional formula for `lamModRatio`. -/
@@ -175,6 +180,7 @@ theorem lamModRatio_eq_five_fifty {s : ModulatedStrip} (hH0 : s.H0 = 5)
   exact ⟨heq, heq ▸ ⟨by norm_num, by norm_num⟩⟩
 
 /-- Post-buckling geometric imperfection amplitude scale factor $\varepsilon = 0.05 t$. -/
+@[expose]
 noncomputable def postbucklingScaleFactor (s : ModulatedStrip) : ℝ := 0.05 * s.t
 
 /-- Definitional formula for `postbucklingScaleFactor`. -/
@@ -194,6 +200,7 @@ section BlochBoundaryConditions
 
 /-- Complex Bloch phase multiplier $\exp(i 2\pi \tilde{\nu} L^*)$ across a unit cell of length
 $L^*$. -/
+@[expose]
 noncomputable def blochFactor (Lstar nu : ℝ) : ℂ :=
   Complex.exp (Complex.I * 2 * (Real.pi : ℂ) * (nu : ℂ) * (Lstar : ℂ))
 
@@ -249,6 +256,7 @@ theorem blochFactor_one_div_sub (Lstar : ℝ) (hL : Lstar ≠ 0) (nu : ℝ) :
 
 /-- Bloch-periodic boundary condition for a 3D complex displacement perturbation `u : ℝ → Fin 3 → ℂ`
 on a unit cell of length `Lstar`: `u (x + Lstar) = exp (i 2π ν L*) • u x` for all `x : ℝ`. -/
+@[expose]
 def IsBlochPerturbation (Lstar nu : ℝ) (u : ℝ → Fin 3 → ℂ) : Prop :=
   ∀ x : ℝ, u (x + Lstar) =
     Complex.exp (Complex.I * 2 * (Real.pi : ℂ) * (nu : ℂ) * (Lstar : ℂ)) • u x
@@ -328,6 +336,7 @@ theorem exists_firstBrillouin_half_of_Ico {Lstar nu : ℝ} (hL : Lstar ≠ 0)
 
 /-- Expected unmodulated fundamental buckling wavenumber $\tilde{\nu}_{\mathrm{unmod}} =
 1 / \lambda_{\mathrm{rec}}(H_0) = 1 / (3.256 H_0)$. -/
+@[expose]
 noncomputable def nuUnmod (H0 : ℝ) : ℝ := 1 / lamRec H0
 
 /-- Definitional formula for `nuUnmod`. -/
@@ -356,6 +365,7 @@ section ExtendedSpectrumAndPeriodicity
 
 /-- Extended reciprocal-space wavenumber $\tilde{\nu}^* = n / \lambda_{\mathrm{mod}} +
 \mathrm{sgn} \cdot \tilde{\nu}$ ($n \in \mathbb{Z}$, $\mathrm{sgn} \in \{\pm 1\}$). -/
+@[expose]
 noncomputable def extendedWavenumber (lamMod : ℝ) (n sgn : ℤ) (nu : ℝ) : ℝ :=
   (n : ℝ) / lamMod + (sgn : ℝ) * nu
 
@@ -395,6 +405,7 @@ theorem blochFactor_extendedWavenumber_neg_one {lamMod : ℝ} (hlam : lamMod ≠
 /-- Real physical Bloch wave mode
 $\mathrm{Re}(e^{i 2\pi \tilde{\nu} x} \mathbf{u}_{\mathrm{env}}(x))$ with periodic Bloch
 envelope `uEnv`. -/
+@[expose]
 noncomputable def reBlochMode (nu : ℝ) (uEnv : ℝ → Fin 3 → ℂ) (x : ℝ)
     (j : Fin 3) : ℝ :=
   (Complex.exp (Complex.I * 2 * (Real.pi : ℂ) * (nu : ℂ) * (x : ℂ)) * uEnv x j).re
@@ -522,6 +533,7 @@ end ExtendedSpectrumAndPeriodicity
 section UnitCellReconstruction
 
 /-- Cell-local spatial coordinate $x_{\mathrm{cell}} = x - \lfloor x / L^* \rfloor L^*$. -/
+@[expose]
 noncomputable def blochCellCoord (Lstar x : ℝ) : ℝ :=
   x - (⌊x / Lstar⌋ : ℝ) * Lstar
 
@@ -570,6 +582,7 @@ theorem blochCellCoord_add_self {Lstar : ℝ} (hL : Lstar ≠ 0) (x : ℝ) :
 
 /-- Full-strip complex Bloch extension of a unit-cell eigenmode `uCell : ℝ → Fin 3 → ℂ` at
 unit-cell length `Lstar` and wavenumber `nu`. -/
+@[expose]
 noncomputable def blochExtend (Lstar nu : ℝ) (uCell : ℝ → Fin 3 → ℂ) (x : ℝ) : Fin 3 → ℂ :=
   Complex.exp (Complex.I * 2 * (Real.pi : ℂ) * (nu : ℂ) * (Lstar : ℂ) * (⌊x / Lstar⌋ : ℂ)) •
     uCell (blochCellCoord Lstar x)
@@ -703,21 +716,96 @@ theorem continuous_blochExtend {Lstar nu : ℝ} (hL : 0 < Lstar) {uCell : ℝ �
       rw [← hk_eq, hk_sub]; linarith
     exact (hunion.mono hsub).continuousAt (Icc_mem_nhds hkm1 hlt)
 
-/-- Discrepancy witness for the unscaled sine-cosine reconstruction formula
-`uRe * sin(2π L* η) + uIm * cos(2π L* η)` on a constant real unit mode `(uRe, uIm) = (1, 0)` at
-`Lstar = 1.5`, `nu = 0`, `x = 1.5`: the true Bloch-extended mode is `1`, whereas the printed
-formula evaluates to `0`. -/
+/-- Printed unit-cell reconstruction formula from Appendix D.2 of `mainPRL.tex`:
+`u^Re(x / L*) * sin(2π L* ⌊x / L*⌋) + u^Im(x / L*) * cos(2π L* ⌊x / L*⌋)`. -/
+@[expose]
+noncomputable def paperBlochReconstruction (Lstar : ℝ) (uCell : ℝ → Fin 3 → ℂ) (x : ℝ)
+    (j : Fin 3) : ℝ :=
+  (uCell (x / Lstar) j).re * Real.sin (2 * Real.pi * Lstar * (⌊x / Lstar⌋ : ℝ)) +
+    (uCell (x / Lstar) j).im * Real.cos (2 * Real.pi * Lstar * (⌊x / Lstar⌋ : ℝ))
+
+/-- Unfolded formula for `paperBlochReconstruction`. -/
+theorem paperBlochReconstruction_def (Lstar : ℝ) (uCell : ℝ → Fin 3 → ℂ) (x : ℝ) (j : Fin 3) :
+    paperBlochReconstruction Lstar uCell x j =
+      (uCell (x / Lstar) j).re * Real.sin (2 * Real.pi * Lstar * (⌊x / Lstar⌋ : ℝ)) +
+        (uCell (x / Lstar) j).im * Real.cos (2 * Real.pi * Lstar * (⌊x / Lstar⌋ : ℝ)) := rfl
+
+/-- Discrepancy and non-Bloch-periodicity witness for the printed sine-cosine reconstruction
+formula `paperBlochReconstruction`:
+1. On a constant real unit mode `(uRe, uIm) = (1, 0)` at `Lstar = 1.5`, `nu = 0`, `x = 1.5`, the
+   true Bloch-extended mode `blochExtend` equals `1`, whereas the printed formula evaluates to `0`.
+2. On a constant imaginary unit mode `(uRe, uIm) = (0, 1)` at `Lstar = 1.5`, `nu = 0` (which
+   satisfies the `nu = 0` Bloch boundary gluing condition), `paperBlochReconstruction` evaluates to
+   `1` at `x = 0` and `-1` at `x = 1.5`, so it fails both `1.5`-periodicity and
+   `IsBlochPerturbation 1.5 0`.
+3. On `(uRe, uIm) = (1, 0)` at `Lstar = 1.25`, `nu = 0`, `paperBlochReconstruction` evaluates to
+   `0` at `x = 0` and `1` at `x = 1.25`, so it fails both `1.25`-periodicity and
+   `IsBlochPerturbation 1.25 0`. -/
 theorem paperReconstruction_not_blochPeriodic_example :
     let uCell : ℝ → Fin 3 → ℂ := fun _ _ ↦ 1
+    let uCellIm : ℝ → Fin 3 → ℂ := fun _ _ ↦ Complex.I
     (blochExtend 1.5 0 uCell 1.5 0).re = 1 ∧
       (1 : ℝ) * Real.sin (2 * Real.pi * 1.5 * (⌊(1.5 : ℝ) / 1.5⌋ : ℝ)) +
-        (0 : ℝ) * Real.cos (2 * Real.pi * 1.5 * (⌊(1.5 : ℝ) / 1.5⌋ : ℝ)) = 0 := by
-  intro uCell
-  have hfl : ⌊(1.5 : ℝ) / 1.5⌋ = 1 := by norm_num
-  refine ⟨by simp [uCell], ?_⟩
-  rw [hfl, Int.cast_one, mul_one, zero_mul, add_zero, one_mul,
-    show 2 * Real.pi * (1.5 : ℝ) = 3 * Real.pi by ring]
-  simp [show (3 : ℝ) * Real.pi = Real.pi + 2 * Real.pi by ring]
+        (0 : ℝ) * Real.cos (2 * Real.pi * 1.5 * (⌊(1.5 : ℝ) / 1.5⌋ : ℝ)) = 0 ∧
+      paperBlochReconstruction 1.5 uCell 1.5 0 = 0 ∧
+      uCellIm 1.5 = blochFactor 1.5 0 • uCellIm 0 ∧
+      paperBlochReconstruction 1.5 uCellIm 0 0 = 1 ∧
+      paperBlochReconstruction 1.5 uCellIm (0 + 1.5) 0 = -1 ∧
+      ¬ Function.Periodic (paperBlochReconstruction 1.5 uCellIm) 1.5 ∧
+      ¬ IsBlochPerturbation 1.5 0 (fun x j ↦ (paperBlochReconstruction 1.5 uCellIm x j : ℂ)) ∧
+      uCell 1.25 = blochFactor 1.25 0 • uCell 0 ∧
+      paperBlochReconstruction 1.25 uCell 0 0 = 0 ∧
+      paperBlochReconstruction 1.25 uCell (0 + 1.25) 0 = 1 ∧
+      ¬ Function.Periodic (paperBlochReconstruction 1.25 uCell) 1.25 ∧
+      ¬ IsBlochPerturbation 1.25 0 (fun x j ↦ (paperBlochReconstruction 1.25 uCell x j : ℂ)) := by
+  intro uCell uCellIm
+  have hfl15 : ⌊(1.5 : ℝ) / 1.5⌋ = 1 := by norm_num
+  have hfl125 : ⌊(1.25 : ℝ) / 1.25⌋ = 1 := by norm_num
+  have hsin3pi : Real.sin (2 * Real.pi * 1.5 * (⌊(1.5 : ℝ) / 1.5⌋ : ℝ)) = 0 := by
+    rw [hfl15, Int.cast_one, mul_one, show 2 * Real.pi * (1.5 : ℝ) = 3 * Real.pi by ring]
+    simp [show (3 : ℝ) * Real.pi = Real.pi + 2 * Real.pi by ring]
+  have hcos3pi : Real.cos (2 * Real.pi * 1.5 * (⌊(1.5 : ℝ) / 1.5⌋ : ℝ)) = -1 := by
+    rw [hfl15, Int.cast_one, mul_one, show 2 * Real.pi * (1.5 : ℝ) = 3 * Real.pi by ring]
+    simp [show (3 : ℝ) * Real.pi = Real.pi + 2 * Real.pi by ring]
+  have hsin25pi : Real.sin (2 * Real.pi * 1.25 * (⌊(1.25 : ℝ) / 1.25⌋ : ℝ)) = 1 := by
+    rw [hfl125, Int.cast_one, mul_one,
+      show 2 * Real.pi * (1.25 : ℝ) = Real.pi / 2 + 2 * Real.pi by ring]
+    simp
+  have him0 : paperBlochReconstruction 1.5 uCellIm 0 0 = 1 := by
+    simp [paperBlochReconstruction_def, uCellIm]
+  have him15 : paperBlochReconstruction 1.5 uCellIm (0 + 1.5) 0 = -1 := by
+    simpa [paperBlochReconstruction_def, uCellIm] using hcos3pi
+  have hre0 : paperBlochReconstruction 1.25 uCell 0 0 = 0 := by
+    simp [paperBlochReconstruction_def, uCell]
+  have hre125 : paperBlochReconstruction 1.25 uCell (0 + 1.25) 0 = 1 := by
+    simpa [paperBlochReconstruction_def, uCell] using hsin25pi
+  refine ⟨by simp [uCell], ?_, ?_, by simp [uCellIm], him0, him15, ?_, ?_,
+    by simp [uCell], hre0, hre125, ?_, ?_⟩
+  · rw [hsin3pi]; ring
+  · rw [paperBlochReconstruction_def]; simp only [uCell, Complex.one_re,
+      Complex.one_im, one_mul, zero_mul, add_zero, hsin3pi]
+  · intro hper
+    have h0 := congrFun (hper 0) 0
+    rw [him15, him0] at h0
+    norm_num at h0
+  · intro hbloch
+    have h0 := congrFun (hbloch 0) 0
+    simp only [Pi.smul_apply, smul_eq_mul, Complex.ofReal_zero, mul_zero, zero_mul,
+      Complex.exp_zero, one_mul] at h0
+    have h1 := congrArg Complex.re h0
+    simp only [Complex.ofReal_re] at h1
+    linarith [him15, him0]
+  · intro hper
+    have h0 := congrFun (hper 0) 0
+    rw [hre125, hre0] at h0
+    norm_num at h0
+  · intro hbloch
+    have h0 := congrFun (hbloch 0) 0
+    simp only [Pi.smul_apply, smul_eq_mul, Complex.ofReal_zero, mul_zero, zero_mul,
+      Complex.exp_zero, one_mul] at h0
+    have h1 := congrArg Complex.re h0
+    simp only [Complex.ofReal_re] at h1
+    linarith [hre125, hre0]
 
 end UnitCellReconstruction
 
@@ -739,6 +827,7 @@ theorem stripDFTConjugateSymmetry_norm (z : ZMod (2 ^ 14) → ℝ) (k : ZMod (2 
 
 /-- Experimental modulated strip configuration (`H0 = 5`, `H1 = 2.5`, `t = 0.5`, `L = 200` mm)
 parameterized by modulation wavelength `lamMod`. -/
+@[expose]
 noncomputable def experimentalStrip (lamMod : ℝ) : ModulatedStrip where
   H0 := 5
   H1 := 2.5
@@ -748,6 +837,7 @@ noncomputable def experimentalStrip (lamMod : ℝ) : ModulatedStrip where
 
 /-- Finite-element Bloch-wave modulated strip configuration (`H0 = 5`, `H1 = 1.25`, `lamMod = 11.4`,
 `t = 0.5`, `L = 1200` mm). -/
+@[expose]
 noncomputable def feBlochStrip : ModulatedStrip where
   H0 := 5
   H1 := 1.25

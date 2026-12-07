@@ -1,5 +1,7 @@
 # Modules Determined by Their Newton Polytopes (`arXiv:2501.07310`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Peigen Cao, *"Modules determined by their Newton polytopes"*
 (`arXiv:2501.07310`), proving that indecomposable $\tau$-rigid modules and left finite bricks
 over a finite-dimensional basic algebra $A$ over an arbitrary field $K$ are uniquely determined up
@@ -61,7 +63,7 @@ to isomorphism by the Newton polytopes spanned by the dimension vectors of their
 - **Title**: *Modules determined by their Newton polytopes*
 - **Author(s)**: Peigen Cao
 - **Copyright**: Copyright © 2026 Peigen Cao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.07310 (`arXiv:2501.07310`); DOI: https://doi.org/10.1016/j.jpaa.2026.108310; Journal of Pure and Applied Algebra
+- **Source**: https://arxiv.org/abs/2501.07310 (`arXiv:2501.07310v2`); DOI: https://doi.org/10.1016/j.jpaa.2026.108310; Journal of Pure and Applied Algebra
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

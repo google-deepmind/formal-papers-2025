@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yicheng Tang, Pradip Kattel, J. H. Pixley,
    Natan Andrei, "Two Channel Kondo behavior in the quantum XX chain with a boundary defect",
-   arXiv:2501.16415 (v1), https://arxiv.org/abs/2501.16415v1, DOI:
+   arXiv:2501.16415 (v2), https://arxiv.org/abs/2501.16415v2, DOI:
    https://doi.org/10.1103/t78z-pyfr. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 
 This module formalizes the Jordan–Wigner transformation and Majorana fermion decomposition of the
 spin-$\frac{1}{2}$ quantum $XX$ chain with a boundary defect $\sigma_0^x \sigma_1^x$
-(Eqs. (1)–(3) of Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v1`), reusing the Jordan–Wigner
+(Eqs. (1)–(3) of Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v2`), reusing the Jordan–Wigner
 string operator `QuantumInformation.jordanWignerStringOp` and Majorana operators
 `QuantumInformation.majoranaAOp`, `QuantumInformation.majoranaBOp` from
 `PaperLib.LinearAlgebra.QuantumInformation.JordanWignerExt`.
@@ -381,7 +381,7 @@ lemma anticommutatorOp_majoranaOp {N : ℕ} (a b : Fin (2 * N + 2)) :
 
 /-! ### 3. Majorana Hamiltonian, Unitary Equivalence, and Decoupling (Eq. 3) -/
 
-/-- The Majorana fermion Hamiltonian $H_m$ from Eq. (3) of `arXiv:2501.16415v1`:
+/-- The Majorana fermion Hamiltonian $H_m$ from Eq. (3) of `arXiv:2501.16415v2`:
 $$H_m = i J \gamma_0 \gamma_1 + \sum_{l=1}^{N-1} i (\gamma_{2l} \gamma_{2l+1} -
 \gamma_{2l-1} \gamma_{2l+2}).$$ -/
 noncomputable def majoranaHamiltonian (N : ℕ) (J : ℝ) :

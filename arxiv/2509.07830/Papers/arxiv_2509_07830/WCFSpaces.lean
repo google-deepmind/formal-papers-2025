@@ -37,11 +37,11 @@ A. R. Aliabad and A. Taherifar, *An extension of $F$-spaces and its applications
 - **Proposition 3.6**: every cozero-complemented space is a $WCF$-space
   (`IsCozeroComplemented.isWCFSpace`), and every $WCF$ quasi-$F$-space is an $F'$-space
   (`IsWCFSpace.isFPrimeSpace_of_isQuasiFSpace`).
-- **Theorem 3.13 (`\label{sara}`)**: invariance of $WCF$-spaces under dense $z$-embeddings
+- **Theorem 3.13**: invariance of $WCF$-spaces under dense $z$-embeddings
   (`isWCFSpace_subtype_iff_of_dense_isZEmbedded`), dense $C^*$-embeddings
   (`isWCFSpace_subtype_iff_of_dense_isCStarEmbedded`), and heredity to cozero-sets
   (`isZEmbedded_of_mem_cozeroSets`, `IsWCFSpace.of_mem_cozeroSets`).
-- **Corollary 3.14 (`\label{1}`)**: invariance of $WCF$-spaces between $X$, $\beta X$,
+- **Corollary 3.14**: invariance of $WCF$-spaces between $X$, $\beta X$,
   intermediate subspaces $X \subseteq Y \subseteq \beta X$, and $\upsilon X$ for Tychonoff spaces
   (`isWCFSpace_iff_stoneCech`, `isWCFSpace_iff_intermediate_stoneCech`,
   `isWCFSpace_iff_hewittRealcompactification`).
@@ -71,7 +71,7 @@ A. R. Aliabad and A. Taherifar, *An extension of $F$-spaces and its applications
 ## Source correspondence
 
 - `AN_EXTENSION_OF_F-SP.new.tex`: Remark 3.3, Proposition 3.4,
-  Example 3.5, Proposition 3.6, Theorem 3.13 (`\label{sara}`), Corollary 3.14 (`\label{1}`),
+  Example 3.5, Proposition 3.6, Theorem 3.13, Corollary 3.14,
   Proposition 3.15, and Proposition 3.16.
 
 ## Formalization notes
@@ -567,13 +567,13 @@ theorem exists_nontrivial_t35_isQuasiFSpace_isFPrimeSpace :
 
 end Proposition36
 
-/-! ### 5. Theorem 3.13 (`\label{sara}`): Dense Embeddings and Cozero-Sets -/
+/-! ### 5. Theorem 3.13: Dense Embeddings and Cozero-Sets -/
 
 section Theorem313
 
 variable {X : Type*} [TopologicalSpace X]
 
-/-- **Theorem 3.13 (1) (`\label{sara}`)**: Let $Y$ be a dense $z$-embedded subspace of $X$.
+/-- **Theorem 3.13 (1)**: Let $Y$ be a dense $z$-embedded subspace of $X$.
 Then $Y$ is a $WCF$-space if and only if $X$ is a $WCF$-space. -/
 theorem isWCFSpace_subtype_iff_of_dense_isZEmbedded {Y : Set X}
     (hdense : Dense Y) (hz : TopologicalSpace.IsZEmbedded Y) : IsWCFSpace Y ↔ IsWCFSpace X := by
@@ -659,7 +659,7 @@ theorem isWCFSpace_subtype_iff_of_dense_isZEmbedded {Y : Set X}
       (interior_maximal (hG_sub.trans Set.inter_subset_left) hGo hyG)
       (interior_maximal (hG_sub.trans Set.inter_subset_right) hGo hyG)
 
-/-- **Theorem 3.13 (2) (`\label{sara}`)**: Let $Y$ be a dense $C^*$-embedded subspace of $X$.
+/-- **Theorem 3.13 (2)**: Let $Y$ be a dense $C^*$-embedded subspace of $X$.
 Then $Y$ is a $WCF$-space if and only if $X$ is a $WCF$-space. -/
 theorem isWCFSpace_subtype_iff_of_dense_isCStarEmbedded {Y : Set X}
     (hdense : Dense Y) (hc : TopologicalSpace.IsCStarEmbedded Y) :
@@ -681,7 +681,7 @@ theorem isZEmbedded_of_mem_cozeroSets {U : Set X} (hU : U ∈ TopologicalSpace.c
   rw [mul_eq_zero, or_iff_left (abs_ne_zero.mpr y.2)]
   exact min_one_abs_eq_zero_iff (h y)
 
-/-- **Theorem 3.13 (3) (`\label{sara}`)**: Every cozero-set $U \in \mathrm{Coz}(X)$ in a
+/-- **Theorem 3.13 (3)**: Every cozero-set $U \in \mathrm{Coz}(X)$ in a
 $WCF$-space $X$ is a $WCF$-space. -/
 theorem IsWCFSpace.of_mem_cozeroSets (hwcf : IsWCFSpace X) {U : Set X}
     (hU : U ∈ TopologicalSpace.cozeroSets X) : IsWCFSpace U := by
@@ -730,7 +730,7 @@ theorem IsWCFSpace.of_mem_cozeroSets (hwcf : IsWCFSpace X) {U : Set X}
 
 end Theorem313
 
-/-! ### 6. Corollary 3.14 (`\label{1}`): Stone--Čech and Hewitt Realcompactifications -/
+/-! ### 6. Corollary 3.14: Stone--Čech and Hewitt Realcompactifications -/
 
 section Corollary314
 
@@ -754,7 +754,7 @@ private lemma isCStarEmbedded_range_stoneCechUnit :
   rw [BoundedContinuousFunction.stoneCechContinuousMapRingEquiv_apply_stoneCechUnit]
   rfl
 
-/-- **Corollary 3.14 (1) (`\label{1}`)**: A Tychonoff ($T_{3\frac{1}{2}}$) space $X$ is a
+/-- **Corollary 3.14 (1)**: A Tychonoff ($T_{3\frac{1}{2}}$) space $X$ is a
 $WCF$-space if and only if its Stone--Čech compactification $\beta X$ is a $WCF$-space. -/
 theorem isWCFSpace_iff_stoneCech : IsWCFSpace X ↔ IsWCFSpace (StoneCech X) := by
   let e : X ≃ₜ Set.range (stoneCechUnit : X → StoneCech X) :=
@@ -764,7 +764,7 @@ theorem isWCFSpace_iff_stoneCech : IsWCFSpace X ↔ IsWCFSpace (StoneCech X) := 
   exact he.trans (isWCFSpace_subtype_iff_of_dense_isCStarEmbedded
     denseRange_stoneCechUnit isCStarEmbedded_range_stoneCechUnit)
 
-/-- **Corollary 3.14 (2) (`\label{1}`)**: For any Tychonoff ($T_{3\frac{1}{2}}$) space $X$ and any
+/-- **Corollary 3.14 (2)**: For any Tychonoff ($T_{3\frac{1}{2}}$) space $X$ and any
 intermediate subspace $X \subseteq Y \subseteq \beta X$, $X$ is a $WCF$-space if and only if $Y$ is
 a $WCF$-space. -/
 theorem isWCFSpace_iff_intermediate_stoneCech {Y : Set (StoneCech X)}
@@ -803,7 +803,7 @@ theorem isWCFSpace_iff_intermediate_stoneCech {Y : Set (StoneCech X)}
     (isWCFSpace_subtype_iff_of_dense_isCStarEmbedded
       (denseRange_stoneCechUnit.mono hXY) hY_cstar).symm
 
-/-- **Corollary 3.14 (3) (`\label{1}`)**: A Tychonoff ($T_{3\frac{1}{2}}$) space $X$ is a
+/-- **Corollary 3.14 (3)**: A Tychonoff ($T_{3\frac{1}{2}}$) space $X$ is a
 $WCF$-space if and only if its Hewitt realcompactification $\upsilon X$ is a $WCF$-space. -/
 theorem isWCFSpace_iff_hewittRealcompactification :
     IsWCFSpace X ↔ IsWCFSpace (TopologicalSpace.hewittRealcompactification X) :=

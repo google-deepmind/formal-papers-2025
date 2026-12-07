@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William De Deyn, Michael Herty, Giovanni
    Samaey, "Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based
-   Optimization", arXiv:2511.21466 (v1), https://arxiv.org/abs/2511.21466. Original paper
+   Optimization", arXiv:2511.21466 (v3), https://arxiv.org/abs/2511.21466. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 # Repaired Empirical Wasserstein Barycenter Theorems (Proposition 2)
 
 This module formalizes three sharp repaired theorems for Section 5.1, Proposition 2 of De Deyn,
-Herty, and Samaey (`arXiv:2511.21466v1`), proved under standard Lean axioms, complementing the
+Herty, and Samaey (`arXiv:2511.21466v3`), proved under standard Lean axioms, complementing the
 unrestricted counterexample in `Papers.«arxiv-2511.21466».EmpiricalBarycenterCounterexample`:
 
 1. **Restricted $M$-atom optimization** (`empiricalBarycenterSupportEnergy`,

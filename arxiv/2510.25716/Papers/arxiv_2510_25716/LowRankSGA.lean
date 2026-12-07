@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Vater, Katherine Rossella Foglia,
    Vittorio Colao, Alfio Borzì, "A Low-Rank Symplectic Gradient Adjustment Method for Computing
-   Nash Equilibria", arXiv:2510.25716 (v1), https://arxiv.org/abs/2510.25716v1. Original paper
+   Nash Equilibria", arXiv:2510.25716 (v2), https://arxiv.org/abs/2510.25716v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 This module formalizes the LRSGA algorithm, its fixed-point characterization, and its secant and
 spectral-norm approximation bounds from Vater, Foglia, Colao, and Borzì,
 *A Low-Rank Symplectic Gradient Adjustment Method for Computing Nash Equilibria*
-(`arXiv:2510.25716v1`, Sections 3 and 5):
+(`arXiv:2510.25716v2`, Sections 3 and 5):
 
 * Rank-one least-change Broyden secant updates `(eq:UpdateMixedDerivativesF)`–
   `(eq:UpdateMixedDerivativesG)`, mixed-derivative block extraction `lrsgaExtractM`,

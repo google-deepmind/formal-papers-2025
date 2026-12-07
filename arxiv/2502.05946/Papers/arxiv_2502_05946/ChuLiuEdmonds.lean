@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasily Buslov, "Algorithm for Constructing
-   Related Spanning Directed Forests of Minimum Weight", arXiv:2502.05946 (v1),
-   https://arxiv.org/abs/2502.05946v1. Original paper copyright (c) 2025 the author(s), licensed
+   Related Spanning Directed Forests of Minimum Weight", arXiv:2502.05946 (v2),
+   https://arxiv.org/abs/2502.05946v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ This module formalizes the Chu–Liu–Edmonds cycle-contraction algorithm for m
 entering trees with a prescribed root and its complement-contraction reduction computing the
 rootless subset minimum $\mu^\circ_{\mathcal{S}}$ and an attaining forest in
 $\mathcal{F}^\circ_{\mathcal{S}}$ for Vasily Buslov's paper *Algorithm for Constructing Related
-Spanning Directed Forests of Minimum Weight* (`arXiv:2502.05946v1`), proved in Lean with standard
+Spanning Directed Forests of Minimum Weight* (`arXiv:2502.05946v2`), proved in Lean with standard
 axioms:
 
 1. **Full-digraph rooted spanning entering trees**:

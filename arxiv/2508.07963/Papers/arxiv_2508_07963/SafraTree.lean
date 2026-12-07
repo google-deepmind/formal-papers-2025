@@ -14,6 +14,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Option
 import Mathlib.Data.Fintype.Pi
+import Mathlib.Data.Fintype.Powerset
 
 /-!
 # Safra Trees and Deterministic Transition Structure
@@ -90,19 +91,19 @@ def safraStateEquiv (Q : Type*) [Fintype Q] :
 
 variable {Q Symbol : Type*} [Fintype Q]
 
-noncomputable instance : Fintype (SafraState Q) :=
+instance : Fintype (SafraState Q) :=
   Fintype.ofEquiv _ (safraStateEquiv Q).symm
 
 /-- Explicit cardinality upper bound on `SafraState Q`:
 `Fintype.card (SafraState Q) ≤ 2 ^ (16 * (Fintype.card Q + 1) ^ 2)`. -/
-theorem card_safraState_le :
+theorem card_safraState_le [Fintype (SafraState Q)] :
     Fintype.card (SafraState Q) ≤ 2 ^ (16 * (Fintype.card Q + 1) ^ 2) := by
   classical
   set N := Fintype.card Q
   set M := 2 * N + 1
   have hcard : Fintype.card (SafraState Q) =
       (2 ^ N) ^ M * (M + 1) ^ M * (2 ^ M) ^ M * 2 ^ M := by
-    rw [Fintype.card_congr (safraStateEquiv Q)]
+    refine (Fintype.card_congr (safraStateEquiv Q)).trans ?_
     simp only [Fintype.card_prod, Fintype.card_fun, Fintype.card_option, Fintype.card_bool,
       Fintype.card_fin, SafraNode, Fintype.card_finset, N, M]
     ring
@@ -125,18 +126,19 @@ theorem card_safraState_le :
   exact h1.trans (Nat.pow_le_pow_right (by omega) hexp)
 
 /-- One-step nondeterministic image of a set of NBA states under letter `σ`. -/
-noncomputable def postSet (A : NA.Buchi Q Symbol) (S : Finset Q) (σ : Symbol) : Finset Q := by
-  classical
-  exact Finset.univ.filter fun q' => ∃ q ∈ S, A.Tr q σ q'
+def postSet (A : NA.Buchi Q Symbol) [∀ q σ q', Decidable (A.Tr q σ q')]
+    (S : Finset Q) (σ : Symbol) : Finset Q :=
+  Finset.univ.filter fun q' => ∃ q ∈ S, A.Tr q σ q'
 
 /-- Membership characterization for `postSet`. -/
-theorem mem_postSet {A : NA.Buchi Q Symbol} {S : Finset Q} {σ : Symbol} {q' : Q} :
+theorem mem_postSet {A : NA.Buchi Q Symbol} [∀ q σ q', Decidable (A.Tr q σ q')]
+    {S : Finset Q} {σ : Symbol} {q' : Q} :
     q' ∈ postSet A S σ ↔ ∃ q ∈ S, A.Tr q σ q' := by
-  classical
   simp [postSet]
 
 /-- Monotonicity of `postSet` in the state set. -/
-theorem postSet_mono {A : NA.Buchi Q Symbol} {S₁ S₂ : Finset Q} (h : S₁ ⊆ S₂) (σ : Symbol) :
+theorem postSet_mono {A : NA.Buchi Q Symbol} [∀ q σ q', Decidable (A.Tr q σ q')]
+    {S₁ S₂ : Finset Q} (h : S₁ ⊆ S₂) (σ : Symbol) :
     postSet A S₁ σ ⊆ postSet A S₂ σ := by
   intro q' hq'
   rw [mem_postSet] at hq' ⊢
@@ -383,27 +385,27 @@ theorem isValidSafra_root_nonempty_of_active {t : SafraState Q} (ht : IsValidSaf
       exact ih p (by omega) hpne
 
 /-- Initial Safra tree for NBA `A`: root labelled by `A.start`, all other nodes empty. -/
-noncomputable def safraInit (A : NA.Buchi Q Symbol) : SafraState Q := by
-  classical
-  exact
-    { label := fun v => if v = safraRoot Q then Finset.univ.filter (· ∈ A.start) else ∅
-      parent := fun _ => none
-      older := fun _ _ => false
-      green := fun _ => false }
+def safraInit (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)] : SafraState Q :=
+  { label := fun v => if v = safraRoot Q then Finset.univ.filter (· ∈ A.start) else ∅
+    parent := fun _ => none
+    older := fun _ _ => false
+    green := fun _ => false }
 
 /-- Membership in the initial Safra tree's node labels. -/
-theorem mem_safraInit_label_iff (A : NA.Buchi Q Symbol) (v : SafraNode Q) (q : Q) :
+theorem mem_safraInit_label_iff (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)]
+    (v : SafraNode Q) (q : Q) :
     q ∈ (safraInit A).label v ↔ v = safraRoot Q ∧ q ∈ A.start := by
-  classical
   simp only [safraInit]
   split_ifs with h <;> simp [h]
 
-theorem safraInit_green (A : NA.Buchi Q Symbol) (v : SafraNode Q) :
-    (safraInit A).green v = false := by classical rfl
+theorem safraInit_green (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)]
+    (v : SafraNode Q) :
+    (safraInit A).green v = false := by
+  unfold safraInit; rfl
 
 /-- The initial Safra tree is valid. -/
-theorem isValidSafra_safraInit (A : NA.Buchi Q Symbol) : IsValidSafra (safraInit A) := by
-  classical
+theorem isValidSafra_safraInit (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)] :
+    IsValidSafra (safraInit A) := by
   refine
     { root_parent := rfl
       parent_some_of_active := fun v hne hv => by
@@ -420,22 +422,18 @@ theorem isValidSafra_safraInit (A : NA.Buchi Q Symbol) : IsValidSafra (safraInit
       older_total := fun _ _ _ h => by simp [safraInit] at h }
 
 /-- Spawn map assigning each active node `v` a unique inactive node slot in `SafraNode Q`. -/
-noncomputable def spawnSlot (t : SafraState Q) (v : SafraNode Q) : Option (SafraNode Q) := by
-  classical
+def spawnSlot (t : SafraState Q) (v : SafraNode Q) : Option (SafraNode Q) :=
   let activeL := (Finset.univ.filter fun u => (t.label u).Nonempty).sort (· ≤ ·)
   let freeL := (Finset.univ.filter fun u => ¬ (t.label u).Nonempty).sort (· ≤ ·)
-  exact
-    if h : ∃ i : Fin activeL.length, activeL[i] = v then
-      let i := h.choose
-      if hi : i.val < freeL.length then some freeL[i.val] else none
-    else none
+  match (List.finRange activeL.length).find? (fun i => activeL[i] == v) with
+  | some i => if hi : i.val < freeL.length then some freeL[i.val] else none
+  | none => none
 
 /-- Specification of `spawnSlot`: active nodes map injectively to inactive slots. -/
 theorem spawnSlot_spec {t : SafraState Q} (ht : IsValidSafra t) :
     (∀ v, (t.label v).Nonempty → ∃ w, spawnSlot t v = some w ∧ ¬ (t.label w).Nonempty) ∧
     (∀ v, ¬ (t.label v).Nonempty → spawnSlot t v = none) ∧
     (∀ v₁ v₂ w, spawnSlot t v₁ = some w → spawnSlot t v₂ = some w → v₁ = v₂) := by
-  classical
   set active := Finset.univ.filter fun u => (t.label u).Nonempty
   set free := Finset.univ.filter fun u => ¬ (t.label u).Nonempty
   set activeL := active.sort (· ≤ ·)
@@ -457,122 +455,146 @@ theorem spawnSlot_spec {t : SafraState Q} (ht : IsValidSafra t) :
   · intro v hv
     have hmv : v ∈ activeL := (hmem_act v).mpr hv
     obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hmv
-    have hex : ∃ i : Fin activeL.length, activeL[i] = v := ⟨⟨idx, hidx⟩, hget⟩
-    have hi : hex.choose.val < freeL.length := lt_trans hex.choose.isLt hle_free
-    refine ⟨freeL[hex.choose.val], ?_, (hmem_free _).mp (List.getElem_mem hi)⟩
-    change (if h : ∃ i : Fin activeL.length, activeL[i] = v then
-      if hi : h.choose.val < freeL.length then some freeL[h.choose.val] else none
-      else none) = some freeL[hex.choose.val]
-    simp only [hex, ↓reduceDIte, hi]
+    have hne_none :
+        (List.finRange activeL.length).find? (fun i => activeL[i] == v) ≠ none := by
+      intro hnone
+      have hfalse := List.find?_eq_none.mp hnone ⟨idx, hidx⟩ (List.mem_finRange _)
+      simp [hget] at hfalse
+    obtain ⟨i, hi_eq⟩ := Option.ne_none_iff_exists'.mp hne_none
+    have hi_lt : i.val < freeL.length := lt_trans i.isLt hle_free
+    refine ⟨freeL[i.val], ?_, (hmem_free _).mp (List.getElem_mem hi_lt)⟩
+    change (match (List.finRange activeL.length).find? (fun j => activeL[j] == v) with
+      | some j => if hj : j.val < freeL.length then some freeL[j.val] else none
+      | none => none) = some freeL[i.val]
+    rw [hi_eq]
+    simp [hi_lt]
   · intro v hv
-    have hnot : ¬ ∃ i : Fin activeL.length, activeL[i] = v := by
-      rintro ⟨i, hi⟩
-      exact hv ((hmem_act v).mp (hi ▸ List.getElem_mem i.isLt))
-    change (if h : ∃ i : Fin activeL.length, activeL[i] = v then _ else none) = none
-    simp only [hnot, ↓reduceDIte]
+    have hnone :
+        (List.finRange activeL.length).find? (fun i => activeL[i] == v) = none := by
+      rw [List.find?_eq_none]
+      intro i _
+      simp only [beq_iff_eq]
+      intro heq
+      exact hv ((hmem_act v).mp (heq ▸ List.getElem_mem i.isLt))
+    change (match (List.finRange activeL.length).find? (fun i => activeL[i] == v) with
+      | some i => if hi : i.val < freeL.length then some freeL[i.val] else none
+      | none => none) = none
+    rw [hnone]
   · intro v₁ v₂ w hw₁ hw₂
-    change (if h : ∃ i : Fin activeL.length, activeL[i] = v₁ then
-      if hi : h.choose.val < freeL.length then some freeL[h.choose.val] else none
-      else none) = some w at hw₁
-    change (if h : ∃ i : Fin activeL.length, activeL[i] = v₂ then
-      if hi : h.choose.val < freeL.length then some freeL[h.choose.val] else none
-      else none) = some w at hw₂
-    split_ifs at hw₁ with h1 hi1
-    · split_ifs at hw₂ with h2 hi2
-      · have hval : freeL[h1.choose.val] = freeL[h2.choose.val] :=
-          Option.some.inj (hw₁.trans hw₂.symm)
-        have hidx : h1.choose.val = h2.choose.val :=
-          (List.Nodup.getElem_inj_iff hnodup_free).mp hval
-        have hfin : h1.choose = h2.choose := Fin.ext hidx
-        rw [← h1.choose_spec, ← h2.choose_spec, hfin]
+    change (match (List.finRange activeL.length).find? (fun i => activeL[i] == v₁) with
+      | some i => if hi : i.val < freeL.length then some freeL[i.val] else none
+      | none => none) = some w at hw₁
+    change (match (List.finRange activeL.length).find? (fun i => activeL[i] == v₂) with
+      | some i => if hi : i.val < freeL.length then some freeL[i.val] else none
+      | none => none) = some w at hw₂
+    cases hf1 : (List.finRange activeL.length).find? (fun i => activeL[i] == v₁) with
+    | none => rw [hf1] at hw₁; cases hw₁
+    | some i₁ =>
+      cases hf2 : (List.finRange activeL.length).find? (fun i => activeL[i] == v₂) with
+      | none => rw [hf2] at hw₂; cases hw₂
+      | some i₂ =>
+        rw [hf1] at hw₁; rw [hf2] at hw₂
+        dsimp only at hw₁ hw₂
+        split_ifs at hw₁ with hi1
+        split_ifs at hw₂ with hi2
+        have hval : freeL[i₁.val] = freeL[i₂.val] := Option.some.inj (hw₁.trans hw₂.symm)
+        have hidx : i₁.val = i₂.val := (List.Nodup.getElem_inj_iff hnodup_free).mp hval
+        have hfin : i₁ = i₂ := Fin.ext hidx
+        have hv1 : activeL[i₁] = v₁ := beq_iff_eq.mp
+          (List.find?_some (p := fun i : Fin activeL.length => activeL[i] == v₁) hf1)
+        have hv2 : activeL[i₂] = v₂ := beq_iff_eq.mp
+          (List.find?_some (p := fun i : Fin activeL.length => activeL[i] == v₂) hf2)
+        rw [← hv1, ← hv2, hfin]
 
 /-- The subset of accepting states of `A` currently in `t.label v`. -/
-noncomputable def labelAccept (A : NA.Buchi Q Symbol) (t : SafraState Q) (v : SafraNode Q) :
-    Finset Q := by
-  classical
-  exact (t.label v).filter (· ∈ A.accept)
+def labelAccept (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    (t : SafraState Q) (v : SafraNode Q) : Finset Q :=
+  (t.label v).filter (· ∈ A.accept)
 
-theorem mem_labelAccept {A : NA.Buchi Q Symbol} {t : SafraState Q} {v : SafraNode Q} {q : Q} :
+theorem mem_labelAccept {A : NA.Buchi Q Symbol} [DecidablePred (· ∈ A.accept)]
+    {t : SafraState Q} {v : SafraNode Q} {q : Q} :
     q ∈ labelAccept A t v ↔ q ∈ t.label v ∧ q ∈ A.accept := by
-  classical
   simp [labelAccept]
 
-theorem labelAccept_subset (A : NA.Buchi Q Symbol) (t : SafraState Q) (v : SafraNode Q) :
-    labelAccept A t v ⊆ t.label v := by
-  classical
-  exact Finset.filter_subset _ _
+theorem labelAccept_subset (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    (t : SafraState Q) (v : SafraNode Q) :
+    labelAccept A t v ⊆ t.label v :=
+  Finset.filter_subset _ _
 
 /-- The unique active node `v` (if any) that spawns inactive node `w` in Stage 1. -/
-noncomputable def spawnParent (A : NA.Buchi Q Symbol) (t : SafraState Q) (w : SafraNode Q) :
-    Option (SafraNode Q) := by
-  classical
-  exact if h : ∃ v, spawnSlot t v = some w ∧ (labelAccept A t v).Nonempty then
-    some h.choose else none
+def spawnParent (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    (t : SafraState Q) (w : SafraNode Q) : Option (SafraNode Q) :=
+  (List.finRange (2 * Fintype.card Q + 1)).find? fun v =>
+    decide (spawnSlot t v = some w ∧ (labelAccept A t v).Nonempty)
 
 /-- Characterization of `spawnParent A t w = some p` for a valid tree `t`. -/
-theorem spawnParent_eq_some_iff {A : NA.Buchi Q Symbol} {t : SafraState Q} (ht : IsValidSafra t)
-    {w p : SafraNode Q} :
+theorem spawnParent_eq_some_iff {A : NA.Buchi Q Symbol} [DecidablePred (· ∈ A.accept)]
+    {t : SafraState Q} (ht : IsValidSafra t) {w p : SafraNode Q} :
     spawnParent A t w = some p ↔ spawnSlot t p = some w ∧ (labelAccept A t p).Nonempty := by
-  classical
   obtain ⟨_, _, hsp_inj⟩ := spawnSlot_spec ht
   unfold spawnParent
   constructor
   · intro h
-    split_ifs at h with hex
-    · have heq : hex.choose = p := Option.some.inj h
-      exact heq ▸ hex.choose_spec
+    exact of_decide_eq_true (List.find?_some
+      (p := fun v => decide (spawnSlot t v = some w ∧ (labelAccept A t v).Nonempty)) h)
   · rintro ⟨hsp, hF⟩
-    have hex : ∃ v, spawnSlot t v = some w ∧ (labelAccept A t v).Nonempty := ⟨p, hsp, hF⟩
-    simp only [hex, ↓reduceDIte]
-    congr 1
-    exact hsp_inj hex.choose p w hex.choose_spec.1 hsp
+    have hne : ((List.finRange (2 * Fintype.card Q + 1)).find? fun v =>
+        decide (spawnSlot t v = some w ∧ (labelAccept A t v).Nonempty)) ≠ none := by
+      intro hnone
+      have hfalse := List.find?_eq_none.mp hnone p (List.mem_finRange p)
+      simp [hsp, hF] at hfalse
+    obtain ⟨v, hv⟩ := Option.ne_none_iff_exists'.mp hne
+    have hspec := of_decide_eq_true (List.find?_some
+      (p := fun v => decide (spawnSlot t v = some w ∧ (labelAccept A t v).Nonempty)) hv)
+    have hvp : v = p := hsp_inj v p w hspec.1 hsp
+    rw [hv, hvp]
 
 /-- Execute Steps 1–3 of Safra's transition on `t` with letter `σ`. -/
-noncomputable def safraStage1 (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol) :
-    SafraStage1 Q := by
-  classical
-  exact
-    { label := fun u =>
-        if (t.label u).Nonempty then postSet A (t.label u) σ
-        else match spawnParent A t u with
-          | some v => postSet A (labelAccept A t v) σ
-          | none => ∅
-      parent := fun u =>
-        if (t.label u).Nonempty then t.parent u
-        else spawnParent A t u
-      older := fun u₁ u₂ =>
-        if (t.label u₁).Nonempty ∧ (t.label u₂).Nonempty then t.older u₁ u₂
-        else match spawnParent A t u₂ with
-          | some v => decide ((t.label u₁).Nonempty ∧ t.parent u₁ = some v)
-          | none => false }
+def safraStage1 (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] (t : SafraState Q) (σ : Symbol) :
+    SafraStage1 Q :=
+  { label := fun u =>
+      if (t.label u).Nonempty then postSet A (t.label u) σ
+      else match spawnParent A t u with
+        | some v => postSet A (labelAccept A t v) σ
+        | none => ∅
+    parent := fun u =>
+      if (t.label u).Nonempty then t.parent u
+      else spawnParent A t u
+    older := fun u₁ u₂ =>
+      if (t.label u₁).Nonempty ∧ (t.label u₂).Nonempty then t.older u₁ u₂
+      else match spawnParent A t u₂ with
+        | some v => decide ((t.label u₁).Nonempty ∧ t.parent u₁ = some v)
+        | none => false }
 
 /-- Stage 4 deduplicated labels: remove states appearing in any older sibling of any ancestor. -/
-noncomputable def safraLabel2 (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol)
-    (v : SafraNode Q) : Finset Q := by
-  classical
+def safraLabel2 [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] (t : SafraState Q) (σ : Symbol)
+    (v : SafraNode Q) : Finset Q :=
   let s1 := safraStage1 A t σ
-  exact (s1.label v).filter fun q =>
+  (s1.label v).filter fun q =>
     ∀ a ∈ ancList s1.parent (Fintype.card Q + 1) v, ∀ u, s1.older u a = true → q ∉ s1.label u
 
 /-- Stage 6 green predicate: `p` is nonempty and covered by the union of its Stage-1 children. -/
-noncomputable def safraIsGreen2 (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol)
-    (p : SafraNode Q) : Bool := by
-  classical
+def safraIsGreen2 [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] (t : SafraState Q) (σ : Symbol)
+    (p : SafraNode Q) : Bool :=
   let s1 := safraStage1 A t σ
-  exact decide ((safraLabel2 A t σ p).Nonempty ∧
+  decide ((safraLabel2 A t σ p).Nonempty ∧
     safraLabel2 A t σ p ⊆
       (Finset.univ.filter fun c => s1.parent c = some p).biUnion (safraLabel2 A t σ))
 
 /-- Stages 5–6 survival predicate: nonempty and no proper ancestor is green. -/
-noncomputable def safraSurvives (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol)
-    (v : SafraNode Q) : Bool := by
-  classical
+def safraSurvives [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] (t : SafraState Q) (σ : Symbol)
+    (v : SafraNode Q) : Bool :=
   let s1 := safraStage1 A t σ
-  exact decide ((safraLabel2 A t σ v).Nonempty ∧
+  decide ((safraLabel2 A t σ v).Nonempty ∧
     ∀ a ∈ propAncList s1.parent (Fintype.card Q + 1) v, safraIsGreen2 A t σ a = false)
 
 /-- Full deterministic transition step of Safra's automaton. -/
-noncomputable def safraStep (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol) :
+def safraStep [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] (t : SafraState Q) (σ : Symbol) :
     SafraState Q where
   label v := if safraSurvives A t σ v then safraLabel2 A t σ v else ∅
   parent v := if safraSurvives A t σ v then (safraStage1 A t σ).parent v else none
@@ -580,32 +602,39 @@ noncomputable def safraStep (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Sym
   green v := safraSurvives A t σ v && safraIsGreen2 A t σ v
 
 /-- The Safra deterministic Rabin automaton for a finite nondeterministic Büchi automaton `A`. -/
-noncomputable def safraDRA (A : NA.Buchi Q Symbol) : DRA (SafraState Q) Symbol where
+def safraDRA [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)]
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')] :
+    DRA (SafraState Q) Symbol where
   tr := safraStep A
   start := safraInit A
   accept := Set.range fun v : SafraNode Q =>
     ({ t : SafraState Q | t.green v = true }, { t : SafraState Q | t.label v = ∅ })
 
-@[simp] theorem safraStep_label (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol)
-    (v : SafraNode Q) :
+@[simp] theorem safraStep_label [DecidableEq Q] (A : NA.Buchi Q Symbol)
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    (t : SafraState Q) (σ : Symbol) (v : SafraNode Q) :
     (safraStep A t σ).label v = if safraSurvives A t σ v then safraLabel2 A t σ v else ∅ := by rfl
 
-@[simp] theorem safraStep_parent (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol)
-    (v : SafraNode Q) :
+@[simp] theorem safraStep_parent [DecidableEq Q] (A : NA.Buchi Q Symbol)
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    (t : SafraState Q) (σ : Symbol) (v : SafraNode Q) :
     (safraStep A t σ).parent v =
       if safraSurvives A t σ v then (safraStage1 A t σ).parent v else none := by rfl
 
-@[simp] theorem safraStep_older (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol)
-    (u v : SafraNode Q) :
+@[simp] theorem safraStep_older [DecidableEq Q] (A : NA.Buchi Q Symbol)
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    (t : SafraState Q) (σ : Symbol) (u v : SafraNode Q) :
     (safraStep A t σ).older u v =
       (safraSurvives A t σ u && safraSurvives A t σ v && (safraStage1 A t σ).older u v) := by rfl
 
-@[simp] theorem safraStep_green (A : NA.Buchi Q Symbol) (t : SafraState Q) (σ : Symbol)
-    (v : SafraNode Q) :
+@[simp] theorem safraStep_green [DecidableEq Q] (A : NA.Buchi Q Symbol)
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    (t : SafraState Q) (σ : Symbol) (v : SafraNode Q) :
     (safraStep A t σ).green v = (safraSurvives A t σ v && safraIsGreen2 A t σ v) := by rfl
 
 /-- Complete characterization of Stage 1 properties for a valid Safra tree `t`. -/
-theorem stage1_props {A : NA.Buchi Q Symbol} {t : SafraState Q} (ht : IsValidSafra t) (σ : Symbol) :
+theorem stage1_props {A : NA.Buchi Q Symbol} [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {t : SafraState Q} (ht : IsValidSafra t) (σ : Symbol) :
     let s1 := safraStage1 A t σ
     (∀ v, (t.label v).Nonempty → s1.label v = postSet A (t.label v) σ ∧ s1.parent v = t.parent v) ∧
     (∀ c p, s1.parent c = some p →
@@ -626,7 +655,6 @@ theorem stage1_props {A : NA.Buchi Q Symbol} {t : SafraState Q} (ht : IsValidSaf
     (∀ v, (t.label v).Nonempty → (labelAccept A t v).Nonempty →
       ∃ w, spawnSlot t v = some w ∧ ¬ (t.label w).Nonempty ∧
         s1.parent w = some v ∧ s1.label w = postSet A (labelAccept A t v) σ) := by
-  classical
   obtain ⟨hsp_some, hsp_none, _⟩ := spawnSlot_spec ht
   set s1 := safraStage1 A t σ
   have h1 : ∀ v, (t.label v).Nonempty →
@@ -771,9 +799,10 @@ theorem stage1_props {A : NA.Buchi Q Symbol} {t : SafraState Q} (ht : IsValidSaf
   exact ⟨h1, h2, hroot_par, hroot_old, h4_sib, h4_irrefl, h4_trans, h4_total, h5, h6, h7⟩
 
 /-- `safraStep` preserves `IsValidSafra`. -/
-theorem isValidSafra_safraStep {A : NA.Buchi Q Symbol} {t : SafraState Q} (ht : IsValidSafra t)
+theorem isValidSafra_safraStep [DecidableEq Q] {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    {t : SafraState Q} (ht : IsValidSafra t)
     (σ : Symbol) : IsValidSafra (safraStep A t σ) := by
-  classical
   obtain ⟨_, h2, hroot_par, _, h4_sib, h4_irrefl, h4_trans, h4_total,
     ⟨rk, hrk_le, hrk_lt⟩, h6, _⟩ := stage1_props (A := A) ht σ
   set s1 := safraStage1 A t σ
@@ -922,7 +951,9 @@ theorem isValidSafra_safraStep {A : NA.Buchi Q Symbol} {t : SafraState Q} (ht : 
         exact h4_total u v p hpu hpv hne }
 
 /-- Every state along the run of `safraDRA A` on any ω-word `w` is a valid Safra tree. -/
-theorem isValidSafra_run (A : NA.Buchi Q Symbol) (w : ωSequence Symbol) (k : ℕ) :
+theorem isValidSafra_run [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)]
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    (w : ωSequence Symbol) (k : ℕ) :
     IsValidSafra ((safraDRA A).run w k) := by
   induction k with
   | zero => exact isValidSafra_safraInit A
@@ -934,48 +965,53 @@ theorem isValidSafra_run (A : NA.Buchi Q Symbol) (w : ωSequence Symbol) (k : �
 theorem propAncList_eq (par : SafraNode Q → Option (SafraNode Q)) (B : ℕ) (v : SafraNode Q) :
     propAncList par B v = match par v with | none => [] | some p => ancList par B p := by rfl
 
-theorem safraDRA_run_zero (A : NA.Buchi Q Symbol) (w : ωSequence Symbol) :
+theorem safraDRA_run_zero [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)]
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    (w : ωSequence Symbol) :
     (safraDRA A).run w 0 = safraInit A := by rfl
 
-theorem safraDRA_run_succ (A : NA.Buchi Q Symbol) (w : ωSequence Symbol) (t : ℕ) :
+theorem safraDRA_run_succ [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)]
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    (w : ωSequence Symbol) (t : ℕ) :
     (safraDRA A).run w (t + 1) = safraStep A ((safraDRA A).run w t) (w t) := by rfl
 
-theorem safraDRA_accept (A : NA.Buchi Q Symbol) :
+theorem safraDRA_accept [DecidableEq Q] (A : NA.Buchi Q Symbol) [DecidablePred (· ∈ A.start)]
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')] :
     (safraDRA A).accept = Set.range fun v : SafraNode Q =>
       ({ t : SafraState Q | t.green v = true }, { t : SafraState Q | t.label v = ∅ }) := by rfl
 
-theorem mem_safraLabel2_iff {A : NA.Buchi Q Symbol} {t : SafraState Q} {σ : Symbol}
-    {v : SafraNode Q} {q : Q} :
+theorem mem_safraLabel2_iff [DecidableEq Q] {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    {t : SafraState Q} {σ : Symbol} {v : SafraNode Q} {q : Q} :
     q ∈ safraLabel2 A t σ v ↔
       q ∈ (safraStage1 A t σ).label v ∧
         ∀ a ∈ ancList (safraStage1 A t σ).parent (Fintype.card Q + 1) v,
           ∀ u, (safraStage1 A t σ).older u a = true → q ∉ (safraStage1 A t σ).label u := by
-  classical
   simp [safraLabel2]
 
-theorem safraIsGreen2_eq_true_iff {A : NA.Buchi Q Symbol} {t : SafraState Q} {σ : Symbol}
-    {p : SafraNode Q} :
+theorem safraIsGreen2_eq_true_iff [DecidableEq Q] {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    {t : SafraState Q} {σ : Symbol} {p : SafraNode Q} :
     safraIsGreen2 A t σ p = true ↔
       (safraLabel2 A t σ p).Nonempty ∧
         ∀ q ∈ safraLabel2 A t σ p,
           ∃ c, (safraStage1 A t σ).parent c = some p ∧ q ∈ safraLabel2 A t σ c := by
-  classical
   simp [safraIsGreen2, Finset.subset_iff, Finset.mem_biUnion]
 
-theorem safraSurvives_eq_true_iff {A : NA.Buchi Q Symbol} {t : SafraState Q} {σ : Symbol}
-    {v : SafraNode Q} :
+theorem safraSurvives_eq_true_iff [DecidableEq Q] {A : NA.Buchi Q Symbol}
+    [DecidablePred (· ∈ A.accept)] [∀ q σ q', Decidable (A.Tr q σ q')]
+    {t : SafraState Q} {σ : Symbol} {v : SafraNode Q} :
     safraSurvives A t σ v = true ↔
       (safraLabel2 A t σ v).Nonempty ∧
         ∀ a ∈ propAncList (safraStage1 A t σ).parent (Fintype.card Q + 1) v,
           safraIsGreen2 A t σ a = false := by
-  classical
   simp [safraSurvives]
 
 /-- If the root of a valid Safra tree is empty, its Stage-1 label remains empty. -/
-theorem safraStage1_root_label_of_empty {A : NA.Buchi Q Symbol} {t : SafraState Q}
+theorem safraStage1_root_label_of_empty {A : NA.Buchi Q Symbol} [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {t : SafraState Q}
     (ht : IsValidSafra t) (σ : Symbol) (hr : ¬ (t.label (safraRoot Q)).Nonempty) :
     (safraStage1 A t σ).label (safraRoot Q) = ∅ := by
-  classical
   unfold safraStage1
   simp only [hr, ↓reduceIte]
   cases hsp : spawnParent A t (safraRoot Q) with
@@ -991,10 +1027,10 @@ theorem safraStage1_root_label_of_empty {A : NA.Buchi Q Symbol} {t : SafraState 
 
 /-- Any Stage-1 node strictly older than an old active node `x` was already strictly older than
 `x` in `t`. -/
-theorem safraStage1_older_of_old {A : NA.Buchi Q Symbol} {t : SafraState Q} (ht : IsValidSafra t)
+theorem safraStage1_older_of_old {A : NA.Buchi Q Symbol} [DecidablePred (· ∈ A.accept)]
+    [∀ q σ q', Decidable (A.Tr q σ q')] {t : SafraState Q} (ht : IsValidSafra t)
     (σ : Symbol) {u x : SafraNode Q} (hx : (t.label x).Nonempty)
     (hord : (safraStage1 A t σ).older u x = true) : t.older u x = true := by
-  classical
   unfold safraStage1 at hord
   simp only [hx, and_true] at hord
   split_ifs at hord with hu

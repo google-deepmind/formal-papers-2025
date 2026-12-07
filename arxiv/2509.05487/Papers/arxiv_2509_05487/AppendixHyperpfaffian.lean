@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.WedgePairing
 Proves the universal degree-`4` hyperpfaffian polynomial and Fourier-cosine identities for the
 parameterized `4`-vectors `appendixGammaFourVec` at `β = 16` and `M ∈ {4, 5, 6}` (Appendix Cases
 I–III, lines 1437–1564) of Christopher D. Sinclair and Jonathan M. Wells, *Hyperpfaffian
-Correlations for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v1`).
+Correlations for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Correlations for Beta-Ensembles: Beta an Even Square Integer* (`arXiv:2509.05487
 
 ## Source correspondence & errata
 
-* Appendix Cases I–III (`pfaffianext2_revised.tex`, lines 1437–1564) of `arXiv:2509.05487v1`.
+* Appendix Cases I–III (`pfaffianext2_revised.tex`, lines 1437–1564) of `arXiv:2509.05487v2`.
   No source discrepancies for the polynomial and Fourier formulas formalized in this module.
 -/
 

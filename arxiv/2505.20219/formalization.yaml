@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "Papers/arxiv-2505.20219"
-  description: "Lean 4 formalization of `arXiv:2505.20219v1` in namespace `Papers.arxiv_2505_20219`. All definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks in the compiled paper are formalized and proved from first principles under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms."
+  description: "Lean 4 formalization of `arXiv:2505.20219v2` in namespace `Papers.arxiv_2505_20219`. All definitions, lemmas, propositions, theorems, corollaries, and mathematical remarks in the compiled paper are formalized and proved from first principles under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2505.20219"
     source_category: "arxiv"
     arxiv: "2505.20219"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     language: "en"
 
 classification:

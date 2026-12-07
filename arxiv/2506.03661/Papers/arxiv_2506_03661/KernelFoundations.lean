@@ -112,8 +112,11 @@ standard Lean axioms.
   diverges everywhere on `W × W` (`not_summable_taylorKernel_of_diam_only`). Replacing `D_W` with
   the set radius `setRadius W = sup_{w ∈ W} ‖w‖` ensures `|⟪u, v⟫| ≤ (setRadius W)²` on `W × W`
   (`abs_inner_le_setRadius_sq`), under which `isUniversalContinuousKernel_taylorKernel` holds
-  unconditionally; in `sections/univ_kernel.tex` the embedding sends a basepoint to `0`, where
-  `setRadius W ≤ diam(W)` and the paper's downstream bounds hold unchanged.
+  unconditionally; for the paper's embeddings (`Set.range (ell2Embed xSeq hq)`,
+  `discretizedJointSet`, and `truncatedJointSet`), `setRadius W ≤ diam(X)` holds unconditionally
+  (`setRadius_range_ell2Embed_le_diam`, `setRadius_discretizedJointSet_le`,
+  `setRadius_truncatedJointSet_le`), so the paper's downstream universality results hold under
+  convergence on `[-diam(X)², diam(X)²]`.
 -/
 
 public section

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ramón H. Ruiz-Medina, Victor M. Lara-Gómez,
-   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v1,
-   https://arxiv.org/abs/2503.14511v1. Public domain dedication under CC0 1.0
+   "Green relations over finite monoids of $G$-equivariant functions", arXiv:2503.14511v2,
+   https://arxiv.org/abs/2503.14511v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -52,7 +52,7 @@ standard axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.14511v1`), Section 4:
+- `main.tex` (`arXiv:2503.14511v2`), Section 4:
   - Proposition 23 (`[x ↦ y] ~_L [y ↦ x]`): `greenL_elemTrans_symm`.
   - Lemma 24 (`[x ↦ y]` and `[y ↦ x]` not $\mathcal{R}$-related when `Gx ≠ Gy`):
     `not_greenR_elemTrans_symm`.
@@ -77,7 +77,7 @@ standard axioms.
 
 ## Formalization notes
 
-- In Section 4 of `main.tex` (`arXiv:2503.14511v1`), Proposition 25
+- In Section 4 of `main.tex` (`arXiv:2503.14511v2`), Proposition 25
   claiming `[x ↦ y] ~_R [x ↦ y']` assumes only that `[x ↦ y]` and `[x ↦ y']` exist
   (`G_x ≤ G_y` and `G_x ≤ G_{y'}`), omitting `Gx ≠ Gy` and `Gx ≠ Gy'`. When `Gx = Gy` and
   `Gx ≠ Gy'`, `[x ↦ y]` is bijective whereas `[x ↦ y']` is not surjective

@@ -22,7 +22,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Geometrically Decaying Subgradient Descent Algorithms and Linear Convergence
 
 Generalized subgradient descent with geometrically decaying step sizes under a positive Clarke
-condition number (`arXiv:2508.13569v1`, Section 3).
+condition number (`arXiv:2508.13569v3`, Section 3).
 
 ## Main declarations
 
@@ -66,7 +66,7 @@ condition number (`arXiv:2508.13569v1`, Section 3).
 
 ## Source correspondence
 
-- `revisit.tex` (`arXiv:2508.13569v1`):
+- `revisit.tex` (`arXiv:2508.13569v3`):
   - Section 3, Algorithm 1: `alg1StepSize`, `IsAlg1Seq`,
     `exists_isAlg1Seq`.
   - Section 3, Theorem 1: `theorem1_active`,
@@ -82,7 +82,7 @@ condition number (`arXiv:2508.13569v1`, Section 3).
 
 ## Formalization notes
 
-- In `revisit.tex:259-291, 328-366` (`arXiv:2508.13569v1`, Section 3, Theorems 1 and 2), when
+- In `revisit.tex:259-291, 328-366` (`arXiv:2508.13569v3`, Section 3, Theorems 1 and 2), when
   $\mathcal{X}^*$ contains more than one minimizer, an algorithm run may hit
   $0 \in \partial^\circ f(x_T)$ at a minimizer $x_T \neq x^*$ and terminate (`Break`), so
   $\|x_t - x^*\| \le \rho^{t/2} \|x_0 - x^*\|$ holds for all pre-termination steps

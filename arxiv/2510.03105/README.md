@@ -1,5 +1,7 @@
 # Lower Bound for a Polynomial on a Product of Hyperellipsoids Using Geometric Programming
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mehdi Ghasemi and Murray Marshall, *"Lower Bound for a Polynomial on a
 product of hyperellipsoids using geometric programming"* (`arXiv:2510.03105`, submitted
 `2025-10-03`, updated `2025-10-06`; compiled against `new_short_version3.tex`, exact `vN`
@@ -54,7 +56,7 @@ recorded in the local source metadata).
 - **Title**: *Lower Bound for a Polynomial on a product of hyperellipsoids using geometric programming*
 - **Author(s)**: Mehdi Ghasemi, Murray Marshall
 - **Copyright**: Copyright © 2025 Mehdi Ghasemi, Murray Marshall (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.03105 (`arXiv:2510.03105`, submitted `2025-10-03`, updated `2025-10-06`; source TeX `new_short_version3.tex`, exact `vN` revision not recorded in local metadata); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2510.03105 (`arXiv:2510.03105v1`, submitted `2025-10-03`, updated `2025-10-06`; source TeX `new_short_version3.tex`, exact `vN` revision not recorded in local metadata); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # SVD method for sparse recovery (`arXiv:2506.11379v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Long Li and Liang Ding, *"SVD method for sparse recovery"* (`arXiv:2506.11379v1`), on general real Hilbert spaces under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`; zero `sorry`, zero extra axioms, and zero `megatheorem`s).
 
 ## Formalization Notes

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Positivity
 
 This module proves two families of multiplicative fourth-moment and GCD-sum estimates for the
 formalization of Bera–Malavika (*Metric Poissonian pair correlation and additive energy*,
-`arXiv:2506.15274`):
+`arXiv:2506.15274v2`):
 
 - **Bloom–Walker multiplicative energy bound for $r_A$**: using the planar Szemerédi–Trotter
   point–line incidence theorem (`AffineSubspace.pointLineIncidences_le_szemerediTrotter`) on
@@ -39,23 +39,23 @@ formalization of Bera–Malavika (*Metric Poissonian pair correlation and additi
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».bloomWalker_multEnergy_repFun_le_const`
-- `Papers.«arxiv-2506.15274».bloomWalker_multEnergy_repFun_le`
-- `Papers.«arxiv-2506.15274».card_coprime_pairs_ge`
-- `Papers.«arxiv-2506.15274».sum_gcd_div_sqrt_Icc_ge`
-- `Papers.«arxiv-2506.15274».card_mul_eq_mul_Icc_le`
+- `Papers.arxiv_2506_15274.bloomWalker_multEnergy_repFun_le_const`
+- `Papers.arxiv_2506_15274.bloomWalker_multEnergy_repFun_le`
+- `Papers.arxiv_2506_15274.card_coprime_pairs_ge`
+- `Papers.arxiv_2506_15274.sum_gcd_div_sqrt_Icc_ge`
+- `Papers.arxiv_2506_15274.card_mul_eq_mul_Icc_le`
 
 ## Source correspondence
 
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 307–310):
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 330–333, Theorem 3.2):
   `bloomWalker_multEnergy_repFun_le_const`, `bloomWalker_multEnergy_repFun_le`.
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 262–270, counterexample estimates):
-  `card_coprime_pairs_ge`, `sum_gcd_div_sqrt_Icc_ge`, `card_mul_eq_mul_Icc_le` (establishing the
-  quantitative bounds needed to construct the unnormalized counterexample family to the Section 3
-  GCD-sum inequality when $\|f\|_2 < 1$).
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 278–327, counterexample estimates for
+  Theorem 3.1): `card_coprime_pairs_ge`, `sum_gcd_div_sqrt_Icc_ge`, `card_mul_eq_mul_Icc_le`
+  (establishing the quantitative bounds needed to construct the unnormalized counterexample family
+  to the Section 3 GCD-sum inequality when $\|f\|_2 < 1$).
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators RealInnerProductSpace
 

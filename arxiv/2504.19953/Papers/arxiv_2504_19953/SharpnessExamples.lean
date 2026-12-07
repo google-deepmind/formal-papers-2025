@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinghui Chen, Edward Furman, X. Sheldon
    Lin, "Static marginal expected shortfall: Systemic risk measurement under dependence
-   uncertainty", arXiv:2504.19953 (v1), https://arxiv.org/abs/2504.19953. Original paper
+   uncertainty", arXiv:2504.19953 (v2), https://arxiv.org/abs/2504.19953. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Quantile.Map
 
 Formalization of Examples 2.1 and 2.4 (Section 2.3) and continuous-law counterexamples to the
 three interleaved cross-links in Theorem 2.1 (Eq. (2.2)) of Chen, Furman, and Lin
-(`arXiv:2504.19953v1`), under standard Lean axioms.
+(`arXiv:2504.19953v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ three interleaved cross-links in Theorem 2.1 (Eq. (2.2)) of Chen, Furman, and Li
 
 * Section 2.1 (`\label{upper bound}`), Section 2.3.1 (Example 2.1), and Section 2.3.2 (Example
   2.4, `\label{cond com not upper}`) of `MES_under_dependence_uncertainty_v4.tex`
-  (`arXiv:2504.19953v1`).
+  (`arXiv:2504.19953v2`).
 -/
 
 @[expose] public section

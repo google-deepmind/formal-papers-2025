@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "On the
-   Redundancy of Function-Correcting Codes over Finite Fields", arXiv:2504.14410 (v1),
-   https://arxiv.org/abs/2504.14410v1. Original paper copyright (c) 2025 the author(s), licensed
+   Redundancy of Function-Correcting Codes over Finite Fields", arXiv:2504.14410 (v4),
+   https://arxiv.org/abs/2504.14410v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.InformationTheory.Hamming
 
 This module formalizes Section 2 of Hoang Ly and Emina
 Soljanin, *On the Redundancy of Function-Correcting Codes over Finite Fields*
-(`arXiv:2504.14410v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+(`arXiv:2504.14410v4`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ Soljanin, *On the Redundancy of Function-Correcting Codes over Finite Fields*
 
 ## Source correspondence
 
-* `ISTC.tex` (`arXiv:2504.14410v1`, Section 2):
+* `ISTC.tex` (`arXiv:2504.14410v4`, Section 2):
   * Figure 1 & Section 2.2: `eq_of_add_error_of_hammingNorm_le`,
     `exists_decoder_of_isFCC`.
   * Definition 1: `IsFCC`.

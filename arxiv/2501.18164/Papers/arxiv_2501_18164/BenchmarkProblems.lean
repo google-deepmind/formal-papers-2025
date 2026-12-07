@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -32,7 +32,7 @@ import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 Formalization of Sections 4.1–4.2 (`main.tex:248–300`), Appendix C (`main.tex:505`,
 Proposition 1 at `main.tex:514`), and a joint curved-`S²` non-vacuity witness for Kanata Oowada and
 Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch
-Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
+Size*, `arXiv:2501.18164v6`, proved under standard Lean axioms:
 
 1. **Principal component analysis on the Stiefel manifold (Section 4.1, `main.tex:248`,
    Table 3)**: column-frame linear equivalence `matrixFrameEquiv` /
@@ -96,12 +96,12 @@ Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
 
 ## Formalization notes
 
-* In Section 4.1 (`arXiv:2501.18164v1`, line 271), the Stiefel manifold is written as
+* In Section 4.1 (`arXiv:2501.18164v6`, line 271), the Stiefel manifold is written as
   `{U ∈ ℝ^{r × n} | Uᵀ U = I_n}` while using `U * Uᵀ * x_j` and later writing `U ∈ ℝ^{n × r}`
   (Section 4.2); for every `r < n`, no `r × n` matrix satisfies `Uᵀ * U = 1`
   (`stiefel_transpose_shape_empty_of_lt`), and `Matrix.stiefelMatrixSet (Fin n) (Fin r)`
   formalizes the well-typed `n × r` orthonormal-column manifold.
-* In Appendix C (`arXiv:2501.18164v1`, lines 520–531), the displayed intermediate derivative of
+* In Appendix C (`arXiv:2501.18164v6`, lines 520–531), the displayed intermediate derivative of
   `w ↦ √|⟪x_j, w⟫|` omits the scalar factor `1 / 2` from
   `(d/du) √|u| = (1 / 2) sign(u) |u|^{-1/2}`, giving prefactor `1 / N` instead of `1 / (2 N)`
   (`prop11_displayed_grad_factor_counterexample`); the exact prefactor `1 / (2 N)` is proved in
@@ -815,7 +815,7 @@ theorem mvfderiv_coe_mgradient_sphereSqrtInnerObj
   rw [hgrad, hu]
 
 /-- Genuine `S¹` counterexample to the unscaled `1 / N` prefactor in the displayed intermediate
-formula of Appendix C (`arXiv:2501.18164v1`, line 531): for `n = 1`, `N = 1`, `x_0 = e_0`, and
+formula of Appendix C (`arXiv:2501.18164v6`, line 531): for `n = 1`, `N = 1`, `x_0 = e_0`, and
 `w = (e_0 + e_1) / √2` on `Metric.sphere (0 : EuclideanSpace ℝ (Fin 2)) 1`, `⟪x_0, w⟫ ≠ 0` holds,
 yet the true Riemannian gradient differs from the unscaled `1 / N` expression by `1 / 2`. -/
 theorem prop11_displayed_grad_factor_counterexample :

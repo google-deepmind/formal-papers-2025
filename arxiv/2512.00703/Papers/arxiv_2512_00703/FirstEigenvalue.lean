@@ -41,7 +41,7 @@ of Finsler metric measure manifolds* (`arXiv:2512.00703v1`), under standard Lean
   `firstClosedEigenvalue_mul_finslerVariance_le`, `firstClosedEigenvalue_reverseFinsler`,
   `firstClosedEigenvalue_pos`.
 - Exponential concentration (`arXiv:2512.00703v1`, §6, Theorem 6.1,
-  eq. `\label{lambda-con}`, L703–746): `measureReal_le_of_finslerDist_ge`,
+  eq. (6.1), L703–746): `measureReal_le_of_finslerDist_ge`,
   `one_sub_measureReal_backwardThickening_finslerDist_le_exp`,
   `one_sub_measureReal_forwardThickening_finslerDist_le_exp`,
   `concentrationFunction_finslerDist_le_exp_firstClosedEigenvalue`,
@@ -1178,7 +1178,7 @@ theorem one_sub_measureReal_forwardThickening_finslerDist_le_exp [T2Space M] [Co
     simp_rw [finslerDist_reverseFinsler hF]
   rwa [hth_eq, firstClosedEigenvalue_reverseFinsler] at hrev
 
-/-- **Theorem 6.1, Concentration Function Estimate** (`\label{lambda-con}`, eq. (6.1),
+/-- **Theorem 6.1, Concentration Function Estimate** (eq. (6.1),
 `arXiv:2512.00703v1`, L705–707):
 `concentrationFunction (finslerDist n F) 𝔪 r ≤ exp (-r * √(λ₁(M)) * (log 2 / √2))` for `r > 0`. -/
 theorem concentrationFunction_finslerDist_le_exp_firstClosedEigenvalue [T2Space M]
@@ -1192,7 +1192,7 @@ theorem concentrationFunction_finslerDist_le_exp_firstClosedEigenvalue [T2Space 
   · rw [hmin]; exact one_sub_measureReal_forwardThickening_finslerDist_le_exp hF 𝔪 hA hμA hr
   · rw [hmin]; exact one_sub_measureReal_backwardThickening_finslerDist_le_exp hF 𝔪 hA hμA hr
 
-/-- **Theorem 6.1, Quantitative Exponential Concentration** (`\label{con-L}`,
+/-- **Theorem 6.1, Quantitative Exponential Concentration** (§6,
 `arXiv:2512.00703v1`, L703–708): every closed connected smooth Finsler probability manifold of
 dimension `1 ≤ n` satisfies `HasExponentialConcentrationWith` with `C = 1` and
 `c = √(λ₁(M)) (log 2 / √2) > 0`. -/
@@ -1208,7 +1208,7 @@ theorem hasExponentialConcentrationWith_finslerDist_of_closed (hn : 1 ≤ n) [T2
   refine (concentrationFunction_finslerDist_le_exp_firstClosedEigenvalue hF 𝔪 hr).trans_eq ?_
   congr 1; ring
 
-/-- **Theorem 6.1, Exponential Concentration** (`\label{con-L}`, `arXiv:2512.00703v1`, L703–708):
+/-- **Theorem 6.1, Exponential Concentration** (§6, `arXiv:2512.00703v1`, L703–708):
 every closed connected smooth Finsler metric measure probability manifold has exponential
 concentration. -/
 theorem hasExponentialConcentration_finslerDist_of_closed [T2Space M] [SecondCountableTopology M]

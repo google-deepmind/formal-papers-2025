@@ -1,7 +1,9 @@
 # A Pseudorandom Generator for Functions of Low-Degree Polynomial Threshold Functions
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Pseudorandom Generator for Functions of Low-Degree Polynomial Threshold
-Functions* by Penghui Yao and Mingnan Zhao (`arXiv:2504.10904v1`).
+Functions* by Penghui Yao and Mingnan Zhao (`arXiv:2504.10904v2`).
 
 All definitions, intermediate lemmas, main theorems (Theorem 3.1, Lemma 4.1, Theorem 4.2,
 Theorem 1.3), and formalization-note counterexamples are proved **unconditionally under standard
@@ -14,7 +16,7 @@ axioms, and zero megatheorem dependencies. All declarations reside in
 - **Title**: *A Pseudorandom Generator for Functions of Low-Degree Polynomial Threshold Functions*
 - **Author(s)**: Penghui Yao, Mingnan Zhao
 - **Copyright**: Copyright © 2025 Penghui Yao, Mingnan Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.10904 (`arXiv:2504.10904v1`)
+- **Source**: https://arxiv.org/abs/2504.10904 (`arXiv:2504.10904v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -79,11 +81,11 @@ The formalization builds directly on canonical `Mathlib`, `TauCeti`, and `CslibF
 
 ## Formalization Notes
 
-During formalization of `arXiv:2504.10904v1`, five technical discrepancies in the preprint were
+During formalization of `arXiv:2504.10904v2`, five technical discrepancies in the preprint were
 identified, verified with compiling counterexamples under standard Lean axioms, and repaired so
 that the entire proof chain and main theorem (Theorem 1.3) go through unconditionally:
 
-1. **Vector-valued codomain in Theorem 2.1 (`preliminary.tex:15-22`, `arXiv:2504.10904v1`)**:
+1. **Vector-valued codomain in Theorem 2.1 (`preliminary.tex:15-22`, `arXiv:2504.10904v2`)**:
    The statement writes $f : \mathbb{R}^n \to \mathbb{R}^n$ with a single intermediate point
    $z = c x + (1-c) y$ ($c \in (0, 1)$) for the Lagrange remainder. As is classical for
    vector-valued functions, a common intermediate point need not exist across multiple coordinates
@@ -92,7 +94,7 @@ that the entire proof chain and main theorem (Theorem 1.3) go through unconditio
    scalar-valued ($f : \mathbb{R}^n \to \mathbb{R}$), which is formalized and proved in
    `Papers.arxiv_2504_10904.multidim_taylor_fderiv`.
 
-2. **Piecewise formula for the transition bump $\rho$ (`preliminary.tex:38-44`, Fact 2.3, `preliminary.tex:48-50`, `arXiv:2504.10904v1`)**:
+2. **Piecewise formula for the transition bump $\rho$ (`preliminary.tex:38-44`, Fact 2.3, `preliminary.tex:48-50`, `arXiv:2504.10904v2`)**:
    In addition to a variable typo `t - 1` for `x - 1`, the displayed piecewise formula
    $\rho_{\mathrm{lit}}(x) = e \cdot \exp(1 / ((x-1)^2 - 1))$ on $(0, 1)$ with $1$ on $[1, \infty)$
    has $\lim_{x \to 1^-} \rho_{\mathrm{lit}}''(x) = -2 \neq 0 = \lim_{x \to 1^+} \rho_{\mathrm{lit}}''(x)$,
@@ -102,7 +104,7 @@ that the entire proof chain and main theorem (Theorem 1.3) go through unconditio
    `bumpPsi`, which satisfies all required support, monotonicity, and derivative bounds
    (`Papers.arxiv_2504_10904.fact_deri2`, `Papers.arxiv_2504_10904.fact_deri2_explicit`).
 
-3. **Constant-free bound in Fact 2.4 (`preliminary.tex:52-55`, `app.tex:53-72`, `arXiv:2504.10904v1`)**:
+3. **Constant-free bound in Fact 2.4 (`preliminary.tex:52-55`, `app.tex:53-72`, `arXiv:2504.10904v2`)**:
    The stated bound $|\partial_u^n \partial_v^m r(u, v)| \le (n+m)^{6(n+m)} / (|u|^n |v|^m)$ fails at
    $(n, m) = (1, 0)$ for *every* $C^1$ transition function $\rho$ satisfying $\rho|_{(-\infty,0]} = 0$
    and $\rho|_{[1,\infty)} = 1$, because $\rho'(0) = 0$ and $\int_0^1 \rho' = 1$ force
@@ -112,7 +114,7 @@ that the entire proof chain and main theorem (Theorem 1.3) go through unconditio
    (`Papers.arxiv_2504_10904.fact_deri_repaired`) and the literal $(n+m)^{6(n+m)}$ bound for
    $n + m = 0$ or $n + m \ge 13$ (`Papers.arxiv_2504_10904.fact_deri_eventually`).
 
-4. **Sign reversal in the multilinear expansion step of Lemma 4.1 (`discrete.tex:140-147`, `arXiv:2504.10904v1`)**:
+4. **Sign reversal in the multilinear expansion step of Lemma 4.1 (`discrete.tex:140-147`, `arXiv:2504.10904v2`)**:
    The proof expands an arbitrary Boolean function $f : \{0, 1\}^k \to \{0, 1\}$ as a multilinear
    polynomial $\sum_S c_S \prod_{j \in S} z_j$ and replaces each monomial by its shifted upper
    bound; however, negative coefficients $c_S < 0$ reverse the direction of the inequality (witnessed
@@ -123,7 +125,7 @@ that the entire proof chain and main theorem (Theorem 1.3) go through unconditio
    instead of $2^{2k} \varepsilon$), and `Papers.arxiv_2504_10904.lem_discrete_two_k` constructs a
    direct $2k$-PTF upper envelope giving $1 \cdot \varepsilon$ and zero exponential dependence on $k$.
 
-5. **Omitted polylogarithmic factor in Theorem 4.2 (`discrete.tex:234-239`, `discrete.tex:284-285`, `arXiv:2504.10904v1`)**:
+5. **Omitted polylogarithmic factor in Theorem 4.2 (`discrete.tex:234-239`, `discrete.tex:284-285`, `arXiv:2504.10904v2`)**:
    In the proof of Theorem 4.2 (`discrete.tex:284-285`), the parameters
    $L = \Theta((k^4 d^9 / \varepsilon^2) \log^{15}(kd/\varepsilon))$,
    $R = \Theta(\log(kd/\varepsilon))$, and $M = \Theta(k d \log(kdn/\varepsilon))$ multiply to

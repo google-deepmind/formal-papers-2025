@@ -1,5 +1,7 @@
 # Boundary values and zeros of Harmonic Product of Complex-valued Harmonic Functions in a simply connected bounded Domain
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ayantu Guteta Fite and Hunduma Legesse Geleta**, *"Boundary values and zeros of Harmonic Product of Complex-valued Harmonic Functions in a simply connected bounded Domain"*, `arXiv:2503.08105` (`arXiv:2503.08105v1`, submitted 2025-03-11).
 
 ## Formalization Notes

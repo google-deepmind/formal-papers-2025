@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chloe Ngo, Christian Parkinson, Weinan
    Wang, "Optimal Control of an SIR Model with Noncompliance as a Social Contagion",
-   arXiv:2509.09075 (v1), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
+   arXiv:2509.09075 (v3), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Sobolev.WeakDeriv.Interval
 First-order Sobolev regularity $(H^1(0, T))^6$ of the control-to-state map $\mathcal{S}$,
 distributional weak formulation (`\eqref{eq:weakForm}`) and equivalence with Carathéodory
 solutions, and $L^2$-Lipschitz continuity of $\mathcal{S}$ (Lemma 3.2, `\label{lem:CSlip}`) for
-Section 3.1 (`\label{sec:OptControl}`) of Ngo, Parkinson, and Wang (`arXiv:2509.09075v1`).
+Section 3.1 (`\label{sec:OptControl}`) of Ngo, Parkinson, and Wang (`arXiv:2509.09075v3`).
 
 ## Main declarations
 

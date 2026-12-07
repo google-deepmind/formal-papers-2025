@@ -23,7 +23,7 @@ import PaperLib.Analysis.OperatorDilation.SchurAglerRealization
 # Existence of Desingularized Models, Unitary Realizations, and Bidisc Comparison
 
 Formalizes the main existence theorems and bidisc specialization of Agler--Evans--Lykova--Young,
-*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`),
+*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`),
 all under standard Lean axioms:
 
 * `isCPointOfModel_desingGeneralizedModel`: `τ ∈ 𝕋^d` is a `C`-point of `desingGeneralizedModel`.

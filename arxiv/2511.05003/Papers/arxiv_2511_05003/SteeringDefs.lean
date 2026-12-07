@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ruifen Ma, Yanjing Sun, Xiaofei Qi,
    "Several kinds of Gaussian quantum channels related to Einstein-Podolsky-Rosen steering",
-   arXiv:2511.05003 (v1), https://arxiv.org/abs/2511.05003. Original paper copyright (c) 2026
+   arXiv:2511.05003 (v2), https://arxiv.org/abs/2511.05003. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import PaperLib.InformationTheory.QuantumChannel.GaussianChannel
 
 Core definitions and structural equivalences from Sections II, III, and IV of Ruifen Ma,
 Yanjing Sun, and Xiaofei Qi, *"Several kinds of Gaussian quantum channels related to
-Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v1` (*Phys. Rev. A* 113, 042422 (2026)):
+Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v2` (*Phys. Rev. A* 113, 042422 (2026)):
 
 - Partial symplectic matrices $0_{2m} \oplus \Omega_n$ (`partSympAB`) and
   $\Omega_m \oplus 0_{2n}$ (`partSympBA`) on bipartite mode spaces, together with standard-form

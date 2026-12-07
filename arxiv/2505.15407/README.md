@@ -1,5 +1,7 @@
 # Efficient Differentiable Approximation of Generalized Low-Rank Regularization (`arXiv:2505.15407v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical discrepancies in the compiled source `arxiv.tex` (`arXiv:2505.15407v1`) identified during formalization, together with the Lean 4 counterexamples in [Errata.lean](Papers/arxiv_2505_15407/Errata.lean) and the amended theorems in [DeterministicApprox.lean](Papers/arxiv_2505_15407/DeterministicApprox.lean) and [Convergence.lean](Papers/arxiv_2505_15407/Convergence.lean).

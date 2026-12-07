@@ -10,10 +10,16 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.toc_v021a010.Defs
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.RotationMap.TowerTable.Family
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Bool
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Nat.Bits
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.PolyTime
+public import CslibFrontier.Computability.PolyTime.CSP.ToCNF
 public import CslibFrontier.Foundations.Combinatorics.Expander.AffineFamily
+public import CslibFrontier.Logics.Propositional.CSP.Boolean
 public import CslibFrontier.Logics.Propositional.CSP.Occurrence
 
+import Papers.toc_v021a010.Defs
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Finite
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.List
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Complexity.PolyTime.Nat
@@ -25,7 +31,6 @@ import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Finite
 import CslibFrontier.Computability.Machines.Turing.MultiTape.Internal.EqualityPrimitives
 import CslibFrontier.Computability.PolyTime.CSP.DistinctVars
 import CslibFrontier.Computability.PolyTime.CSP.Occurrence
-import CslibFrontier.Computability.PolyTime.CSP.ToCNF
 import CslibFrontier.Computability.PolyTime.CSP.Vars
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Ring

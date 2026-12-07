@@ -1,9 +1,11 @@
-# Transformers are Inherently Succinct (`arXiv:2510.19315v1`)
+# Transformers are Inherently Succinct (`arXiv:2510.19315v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms of all 15
 compiled mathematical claims (4 theorems, 7 propositions, 1 lemma, and 3 corollaries) in
 Pascal Bergsträßer, Ryan Cotterell, and Anthony W. Lin, *Transformers are Inherently Succinct*
-(`arXiv:2510.19315v1`).
+(`arXiv:2510.19315v3`).
 
 Every declaration lives inside `namespace Papers.arxiv_2510_19315` across the 31 leaf modules under
 `Papers/arxiv_2510_19315/`, reusing canonical upstream carriers from `Mathlib` (`Language`,
@@ -17,14 +19,14 @@ Every declaration lives inside `namespace Papers.arxiv_2510_19315` across the 31
 - **Title**: *Transformers are Inherently Succinct*
 - **Author(s)**: Pascal Bergsträßer, Ryan Cotterell, Anthony W. Lin
 - **Copyright**: Copyright © 2025 Pascal Bergsträßer, Ryan Cotterell, Anthony W. Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.19315 (`arXiv:2510.19315v1`)
+- **Source**: https://arxiv.org/abs/2510.19315 (`arXiv:2510.19315v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Fidelity Table (All 15 Compiled Claims in `main.tex`)
 
-All line numbers refer to `main.tex` (`arXiv:2510.19315v1`).
+All line numbers refer to `main.tex` (`arXiv:2510.19315v3`).
 
 | Source label (file:line) | Lean declaration(s) | Hypotheses: source vs Lean | Conclusion: source vs Lean | Definitions used | Fidelity rules checked | Verdict |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
@@ -46,7 +48,7 @@ All line numbers refer to `main.tex` (`arXiv:2510.19315v1`).
 
 ## Formalization Notes
 
-- **Manuscript revision (`arXiv:2510.19315v1`)**: All definitions, theorem statements, and line citations match the staged `arXiv:2510.19315v1` manuscript (`main.tex`), including `RealRNN` over $\mathbb{R}^d$ with fixed $k$-bit precision (`main.tex:425–449`), the single-witness exponential/doubly exponential succinctness relations `ExpMoreSuccinct` and `DoubleExpMoreSuccinct` (`main.tex:458–466`), and `Lemma 9` (`lem:equality`, `main.tex:577–584`) used alongside `Proposition 8` (`prop:UHAT-hardness`, `main.tex:560–574`).
+- **Manuscript revision (`arXiv:2510.19315v3`)**: All definitions, theorem statements, and line citations match the staged `arXiv:2510.19315v3` manuscript (`main.tex`), including `RealRNN` over $\mathbb{R}^d$ with fixed $k$-bit precision (`main.tex:425–449`), the single-witness exponential/doubly exponential succinctness relations `ExpMoreSuccinct` and `DoubleExpMoreSuccinct` (`main.tex:458–466`), and `Lemma 9` (`lem:equality`, `main.tex:577–584`) used alongside `Proposition 8` (`prop:UHAT-hardness`, `main.tex:560–574`).
 - **Non-empty word domain**: Matching `main.tex:292`, `main.tex:348`, and `main.tex:388` ($n \ge 1$), `LTLRecognizer.language`, `UHAT.language`, and `BRASPProgram.language` range over non-empty words $\Sigma^+$ (`0 < w.length`). `RealRNN.language` (`main.tex:425–437`) is defined over all words $\Sigma^*$; on `binaryCounterUHAT n` (whose shortest accepted word has length $\ge 2^{2^n}$), language equivalence in `Corollary 17` (`uhat_expMoreSuccinct_rnn`) forces any equivalent `RealRNN` to reject the empty word.
 - **Dimension, alphabet, and size guards**: `equalityAttentionLayer_spec` (`Lemma 9`) takes the explicit positive-dimension hypothesis `0 < d` matching `main.tex:339` ($r > 0$), and `ltl_to_uhat_polyTime` (`Proposition 15`) takes `0 < R.alphSize` matching `UHAT.WellFormed` (`main.tex:327`). In `Corollary 17` (`uhat_expMoreSuccinct_rnn`), fixed-precision RNNs are measured by `M.dim + M.prec` ($d + k$, with precision $k$ included in unary per `main.tex:454–457`).
 

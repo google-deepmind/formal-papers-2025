@@ -1,5 +1,7 @@
 # Fast Stochastic Greedy Algorithm for $k$-Submodular Cover Problem (`arXiv:2511.00869v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Fast Stochastic Greedy Algorithm for $k$-Submodular Cover Problem*
@@ -23,13 +25,6 @@ All well-posed definitions and sound mathematical results of `arXiv:2511.00869v1
 
 The empirical runtime plots and experiments on real-world graph datasets in Section 4 (`main.tex:490–514`) are outside the scope of formal proof, while the mathematical claim that the Section 4 extended Product Revenue objective is monotone and $k$-submodular (`main.tex:496–498`) is formalized and proved (`isMonotoneK_revenueFn`, `isKSubmodular_revenueFn`).
 
-## Refuted Key Results
-
-- **Theorem 1 (`main.tex:395–437`, `arXiv:2511.00869v1`)**: Refuted under all standing hypotheses of Sections 1–2 and all local hypotheses of Algorithm 1 and Theorem 1 by `Papers.arxiv_2511_00869.theorem1_refutation_approx`, `Papers.arxiv_2511_00869.theorem1_refutation_approx_truncated`, `Papers.arxiv_2511_00869.theorem1_refutation_small_exact`, `Papers.arxiv_2511_00869.theorem1_refutation_support_size`, `Papers.arxiv_2511_00869.theorem1_refutation_step_eq14`, `Papers.arxiv_2511_00869.theorem1_refutation_sample_size_breakdown`, and `Papers.arxiv_2511_00869.theorem1_sample_size_breakdown_at_tenth` (standing-hypothesis non-vacuity verified by `Papers.arxiv_2511_00869.standing_hypotheses_nonvacuous`).
-- **Theorem 2 (`main.tex:459–489`, `arXiv:2511.00869v1`)**: Directly refuted under all standing and local hypotheses (and also dependent on Theorem 1) by `Papers.arxiv_2511_00869.theorem2_refutation_bicriteria_impossible` (algorithm-independent impossibility for $\epsilon = 1/4, \delta = 1/2$, since $\frac{5}{4}\ln 2 < 1$) and `Papers.arxiv_2511_00869.theorem2_refutation_argmax_rule` (direct refutation of Algorithm 2's literal `argmax` rule at `main.tex:451` for $\epsilon = 1/4, \delta = 1/5$, violating both Theorem 2's and Table 1's size bounds).
-
-Downstream results not formalized (depend on refuted Theorem 1 and Theorem 2): none beyond the two directly refuted main theorems themselves (no further downstream theorems appear in `arXiv:2511.00869v1`).
-
 ## Formalization Notes
 
 During formalization of `arXiv:2511.00869v1`, several statement discrepancies and notational slips in the compiled LaTeX source (`main.tex`) were identified and addressed:
@@ -48,8 +43,9 @@ During formalization of `arXiv:2511.00869v1`, several statement discrepancies an
    - Consequently, the claimed high-probability approximation bound of Theorem 1 fails on concrete instances satisfying all standing and local hypotheses (`Papers.arxiv_2511_00869.theorem1_refutation_approx`, `Papers.arxiv_2511_00869.theorem1_refutation_approx_truncated`, `Papers.arxiv_2511_00869.theorem1_refutation_small_exact`), the claimed support-size equality $|\mathrm{supp}(\mathbf{s})| = (1 + \ln(1/\delta)) v$ can exceed $|V|$ (`Papers.arxiv_2511_00869.theorem1_refutation_support_size`), and for all $\delta < e^{-2}$ the iteration count $\lceil \frac{v}{2}\ln(1/\delta) \rceil$ exceeds $v$ so the sample-size denominator $v - j + 1$ vanishes (`Papers.arxiv_2511_00869.theorem1_refutation_sample_size_breakdown`, `Papers.arxiv_2511_00869.theorem1_sample_size_breakdown_at_tenth`).
 
 4. **Theorem 2 (`main.tex:459–489`) — statement discrepancies**:
-   - Because Theorem 2 states a bicriteria ratio of $((1+\epsilon)\ln(1/\delta), (1-\delta)/2)$ for all $\epsilon, \delta \in (0, 1)$, whenever $(1+\epsilon)\ln(1/\delta) < 1$ (e.g. $\epsilon = 1/4, \delta = 1/2$) no $k$-set can simultaneously have support size $< 1$ and positive value when $\mathsf{opt} = 1$ (`Papers.arxiv_2511_00869.theorem2_refutation_bicriteria_impossible`).
-   - In addition, Algorithm 2 Line 4 (`main.tex:451`) takes $\arg\max \{ f(\mathbf{s}_v) : |\mathrm{supp}(\mathbf{s}_v)| \le v \ln(1/\epsilon), v \in O \}$, which maximizes $f(\mathbf{s}_v)$ over all guesses $v \in O$ rather than minimizing support size among candidates meeting the utility threshold (noted inconsistently in the prose at `main.tex:457`); `Papers.arxiv_2511_00869.theorem2_refutation_argmax_rule` shows this forces an oversized output violating both Theorem 2's and Table 1's size bounds.
+   - Because Theorem 2 states a bicriteria ratio of $((1+\epsilon)\ln(1/\delta), (1-\delta)/2)$ for all $\epsilon, \delta \in (0, 1)$, whenever $(1+\epsilon)\ln(1/\delta) < 1$ (e.g. $\epsilon = 1/4, \delta = 1/2$, since $\frac{5}{4}\ln 2 < 1$) no $k$-set can simultaneously have support size $< 1$ and positive value when $\mathsf{opt} = 1$ (`Papers.arxiv_2511_00869.theorem2_refutation_bicriteria_impossible`).
+   - In addition, Algorithm 2 Line 4 (`main.tex:451`) takes $\arg\max \{ f(\mathbf{s}_v) : |\mathrm{supp}(\mathbf{s}_v)| \le v \ln(1/\epsilon), v \in O \}$, which maximizes $f(\mathbf{s}_v)$ over all guesses $v \in O$ rather than minimizing support size among candidates meeting the utility threshold (noted inconsistently in the prose at `main.tex:457`); `Papers.arxiv_2511_00869.theorem2_refutation_argmax_rule` shows (for $\epsilon = 1/4, \delta = 1/5$) this forces an oversized output violating both Theorem 2's and Table 1's size bounds.
+   - No further downstream theorems appear in `arXiv:2511.00869v1` beyond Theorem 1 and Theorem 2.
 
 5. **Minor typographical clarifications**:
    - In Definition 1 (`main.tex:149`), $T \le \max_{\mathbf{x} \in (k+1)^V} \mathrm{supp}(\mathbf{x})$ is formalized as the intended feasibility condition $T \le \max_{\mathbf{x} \in (k+1)^V} f(\mathbf{x})$ (`KSCInstance.feasible`).

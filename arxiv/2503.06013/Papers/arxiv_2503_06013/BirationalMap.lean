@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module provides shared infrastructure for birational automorphisms, field embeddings,
 monomial power substitutions, and integer-iteration laws on rational function fields
 $\mathbb{C}(x_0, \dots, x_{n-1})$ used in Section 3 of
-Nobutaka Nakazono's paper (`arXiv:2503.06013v1`).
+Nobutaka Nakazono's paper (`arXiv:2503.06013v4`).
 
 ## Main declarations
 

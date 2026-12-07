@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malihe Nobakht Kooshkghazi, Salman
    Ahmadi-Asl, Hamidreza Afshin, "Efficient iterative techniques for solving tensor problems
-   with the T-product", arXiv:2504.17861, https://arxiv.org/abs/2504.17861. Original paper
+   with the T-product", arXiv:2504.17861v1, https://arxiv.org/abs/2504.17861. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,13 +12,16 @@ module
 -/
 
 public import Papers.arxiv_2504_17861.Preliminaries
+public import Mathlib.LinearAlgebra.Matrix.PosDef
+public import Mathlib.LinearAlgebra.Matrix.RowCol
+public import Mathlib.LinearAlgebra.Matrix.Vec
 import Mathlib.LinearAlgebra.Dimension.Finrank
 
 /-!
 # T-Transpose, Trace, Invertibility, Parseval, T-SPD, and Orthogonal Sequences
 
 Second half of Section 2 of *Efficient iterative techniques for solving tensor problems with
-the T-product* (`arXiv:2504.17861`), covering tensor transpose, trace and first-slice trace,
+the T-product* (`arXiv:2504.17861v1`), covering tensor transpose, trace and first-slice trace,
 identity and T-product inverse, Frobenius inner product and Fourier Parseval identities,
 T-symmetric and T-SPD/T-SPSD tensors, vectorization-Kronecker identities, and finite-step
 bounds on orthogonal and C-orthogonal tensor sequences.
@@ -41,15 +44,15 @@ bounds on orthogonal and C-orthogonal tensor sequences.
 ## Source correspondence
 
 - `Revised-Final.tex`:
-  - Section 2, Definitions 2.5–2.8 (lines 232–270): `tTranspose`, `tTranspose_tProd`,
+  - Section 2, Definitions 2.5–2.8 (lines 218–249): `tTranspose`, `tTranspose_tProd`,
     `tTrace`, `tTrace_tProd_comm`, `firstSliceTrace`, `tIdentity`, `IsTInvertible`, `tInv`.
-  - Section 2, Definition 2.9 & Remark 2.10 (`\label{m2}`, lines 272–294): `tInner_eq_sum`,
+  - Section 2, Definition 2.9 & Remark 2.10 (Eq. (2.1), lines 250–271): `tInner_eq_sum`,
     `inner_eq_inv_n3_bdiag_fft3Real`, `norm_eq_inv_sqrt_n3_bdiag_fft3Real`,
     `inner_eq_firstSliceTrace`, `inner_tProd_left`, `IsTOrthogonal`.
-  - Section 2, Definitions 2.11–2.12 & Corollary 2.13 (lines 302–319): `IsTSymmetric`,
+  - Section 2, Definitions 2.11–2.12 & Corollary 2.13 (lines 272–289): `IsTSymmetric`,
     `IsTSymmPosDef`, `IsTSymmPosSemidef`, `IsTSymmPosDef.firstSliceTrace_quad_nonneg`,
     `IsTSymmPosDef.isTInvertible`.
-  - Section 2, Definitions 2.14–2.15 (lines 330–346):
+  - Section 2, Definitions 2.14–2.15 (lines 290–306):
     `vec_col_mul_transpose`, `vec_mul_mul_eq_kronecker_mulVec`,
     `IsOrthogonalTensorSeq`, `IsCOrthogonalTensorSeq`,
     `card_le_of_isFiniteOrthogonalTensorSeq`, `card_le_of_isFiniteCOrthogonalTensorSeq`,
@@ -60,7 +63,7 @@ bounds on orthogonal and C-orthogonal tensor sequences.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Kronecker InnerProductSpace ComplexOrder
 
@@ -73,38 +76,52 @@ def tTranspose {R : Type*} {n₁ n₂ n₃ : ℕ} (C : Tensor3 R n₁ n₂ n₃)
   tensor3OfSlices fun k ↦ (frontalSlice C (-k))ᵀ
 /-- Unfolding equation for `tTranspose`. -/
 theorem tTranspose_def {R : Type*} {n₁ n₂ n₃ : ℕ} (C : Tensor3 R n₁ n₂ n₃) :
-    tTranspose C = tensor3OfSlices fun k ↦ (frontalSlice C (-k))ᵀ := rfl
+    tTranspose C = tensor3OfSlices fun k ↦ (frontalSlice C (-k))ᵀ := by rfl
 /-- Entry evaluation of `tTranspose`. -/
 @[simp, grind =] theorem tTranspose_apply {R : Type*} {n₁ n₂ n₃ : ℕ} (C : Tensor3 R n₁ n₂ n₃)
-    (i : Fin n₂) (j : Fin n₁) (k : Fin n₃) : tTranspose C (i, j, k) = C (j, i, -k) := rfl
+    (i : Fin n₂) (j : Fin n₁) (k : Fin n₃) : tTranspose C (i, j, k) = C (j, i, -k) := by
+  simp only [tTranspose_def, tensor3OfSlices_apply, Matrix.transpose_apply, frontalSlice_apply]
 /-- Frontal slices of `tTranspose C` are `(frontalSlice C (-k))ᵀ`. -/
 @[simp] theorem frontalSlice_tTranspose {R : Type*} {n₁ n₂ n₃ : ℕ}
     (C : Tensor3 R n₁ n₂ n₃) (k : Fin n₃) :
-    frontalSlice (tTranspose C) k = (frontalSlice C (-k))ᵀ := by ext i j; rfl
+    frontalSlice (tTranspose C) k = (frontalSlice C (-k))ᵀ := by
+  ext i j
+  rw [frontalSlice_apply, tTranspose_apply, Matrix.transpose_apply, frontalSlice_apply]
 /-- `bcirc` intertwines `tTranspose` with matrix transpose. -/
 @[simp] theorem bcirc_tTranspose {R : Type*} {n₁ n₂ n₃ : ℕ} (C : Tensor3 R n₁ n₂ n₃) :
     bcirc (tTranspose C) = (bcirc C)ᵀ := by
-  rw [bcirc_def, bcirc_def, Matrix.transpose_blockCirculant]; rfl
+  rw [bcirc_def, bcirc_def, Matrix.transpose_blockCirculant]
+  congr 1; funext k; exact frontalSlice_tTranspose C k
 /-- Involutive property `tTranspose (tTranspose C) = C`. -/
 @[simp] theorem tTranspose_tTranspose {R : Type*} {n₁ n₂ n₃ : ℕ} (C : Tensor3 R n₁ n₂ n₃) :
-    tTranspose (tTranspose C) = C := by ext i j k; simp
+    tTranspose (tTranspose C) = C :=
+  frontalSlice_ext_iff.mpr fun _ ↦ by
+    simp only [frontalSlice_tTranspose, neg_neg, Matrix.transpose_transpose]
 /-- Zero preservation of `tTranspose`. -/
 @[simp] theorem tTranspose_zero {R : Type*} [AddCommGroup R] {n₁ n₂ n₃ : ℕ} :
-    tTranspose (0 : Tensor3 R n₁ n₂ n₃) = 0 := by ext i j k; rfl
+    tTranspose (0 : Tensor3 R n₁ n₂ n₃) = 0 :=
+  frontalSlice_ext_iff.mpr fun _ ↦ by
+    simp only [frontalSlice_tTranspose, frontalSlice_zero, Matrix.transpose_zero]
 /-- Additivity of `tTranspose`. -/
 theorem tTranspose_add {R : Type*} [AddCommGroup R] {n₁ n₂ n₃ : ℕ}
-    (C D : Tensor3 R n₁ n₂ n₃) : tTranspose (C + D) = tTranspose C + tTranspose D := by
-  ext i j k; rfl
+    (C D : Tensor3 R n₁ n₂ n₃) : tTranspose (C + D) = tTranspose C + tTranspose D :=
+  frontalSlice_ext_iff.mpr fun _ ↦ by
+    simp only [frontalSlice_tTranspose, frontalSlice_add, Matrix.transpose_add]
 /-- Subtraction compatibility of `tTranspose`. -/
 theorem tTranspose_sub {R : Type*} [AddCommGroup R] {n₁ n₂ n₃ : ℕ}
-    (C D : Tensor3 R n₁ n₂ n₃) : tTranspose (C - D) = tTranspose C - tTranspose D := by
-  ext i j k; rfl
+    (C D : Tensor3 R n₁ n₂ n₃) : tTranspose (C - D) = tTranspose C - tTranspose D :=
+  frontalSlice_ext_iff.mpr fun _ ↦ by
+    simp only [frontalSlice_tTranspose, frontalSlice_sub, Matrix.transpose_sub]
 /-- Negation compatibility of `tTranspose`. -/
 theorem tTranspose_neg {R : Type*} [AddCommGroup R] {n₁ n₂ n₃ : ℕ} (C : Tensor3 R n₁ n₂ n₃) :
-    tTranspose (-C) = -tTranspose C := by ext i j k; rfl
+    tTranspose (-C) = -tTranspose C :=
+  frontalSlice_ext_iff.mpr fun _ ↦ by
+    simp only [frontalSlice_tTranspose, frontalSlice_neg, Matrix.transpose_neg]
 /-- Scalar-multiplication compatibility of `tTranspose`. -/
 theorem tTranspose_smul {S R : Type*} [SMul S R] {n₁ n₂ n₃ : ℕ}
-    (s : S) (C : Tensor3 R n₁ n₂ n₃) : tTranspose (s • C) = s • tTranspose C := by ext i j k; rfl
+    (s : S) (C : Tensor3 R n₁ n₂ n₃) : tTranspose (s • C) = s • tTranspose C :=
+  frontalSlice_ext_iff.mpr fun _ ↦ by
+    simp only [frontalSlice_tTranspose, frontalSlice_smul, Matrix.transpose_smul]
 /-- Anti-multiplicativity `(C ⋆ D)ᵀ = Dᵀ ⋆ Cᵀ` over a commutative semiring. -/
 @[simp] theorem tTranspose_tProd {R : Type*} [CommSemiring R] {n₁ n₂ l n₃ : ℕ}
     (C : Tensor3 R n₁ n₂ n₃) (D : Tensor3 R n₂ l n₃) :
@@ -129,11 +146,12 @@ def tTrace {R : Type*} [AddCommMonoid R] {m n : ℕ} (C : Tensor3 R m m n) : R :
   ∑ i : Fin m, ∑ k : Fin n, C (i, i, k)
 /-- Unfolding equation for `tTrace`. -/
 theorem tTrace_def {R : Type*} [AddCommMonoid R] {m n : ℕ} (C : Tensor3 R m m n) :
-    tTrace C = ∑ i : Fin m, ∑ k : Fin n, C (i, i, k) := rfl
+    tTrace C = ∑ i : Fin m, ∑ k : Fin n, C (i, i, k) := by rfl
 /-- `tTrace C` equals the sum of traces of all frontal slices of `C`. -/
 theorem tTrace_eq_sum_frontalSlice_trace {R : Type*} [AddCommMonoid R] {m n : ℕ}
     (C : Tensor3 R m m n) : tTrace C = ∑ k : Fin n, (frontalSlice C k).trace := by
-  rw [tTrace_def, Finset.sum_comm]; rfl
+  rw [tTrace_def, Finset.sum_comm]
+  simp only [Matrix.trace, Matrix.diag, frontalSlice_apply]
 /-- Zero preservation of `tTrace`. -/
 @[simp] theorem tTrace_zero {R : Type*} [AddCommGroup R] {m n : ℕ} :
     tTrace (0 : Tensor3 R m m n) = 0 := by
@@ -162,7 +180,8 @@ theorem tTrace_linear_comb {R : Type*} [Ring R] {m n : ℕ}
 @[simp] theorem tTrace_tTranspose {R : Type*} [AddCommMonoid R] {m n : ℕ} (C : Tensor3 R m m n) :
     tTrace (tTranspose C) = tTrace C := by
   rw [tTrace_def, tTrace_def]
-  exact Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_equiv (Equiv.neg (Fin n)) _ _ fun _ ↦ rfl
+  exact Finset.sum_congr rfl fun _ _ ↦ Fintype.sum_equiv (Equiv.neg (Fin n)) _ _ fun _ ↦
+    tTranspose_apply C _ _ _
 
 /-- Cyclic commutativity of `tTrace` under the T-product over a commutative semiring. -/
 theorem tTrace_tProd_comm {R : Type*} [CommSemiring R] {m p n : ℕ}
@@ -197,7 +216,7 @@ def firstSliceTrace {R : Type*} [AddCommMonoid R] {m n₃ : ℕ} (C : Tensor3 R 
   if h : 0 < n₃ then (frontalSlice C ⟨0, h⟩).trace else 0
 /-- Unfolding equation for `firstSliceTrace`. -/
 theorem firstSliceTrace_def {R : Type*} [AddCommMonoid R] {m n₃ : ℕ} (C : Tensor3 R m m n₃) :
-    firstSliceTrace C = if h : 0 < n₃ then (frontalSlice C ⟨0, h⟩).trace else 0 := rfl
+    firstSliceTrace C = if h : 0 < n₃ then (frontalSlice C ⟨0, h⟩).trace else 0 := by rfl
 /-- For `n₃ ≠ 0`, `firstSliceTrace C` is `(frontalSlice C 0).trace`. -/
 @[simp] theorem firstSliceTrace_eq_trace_zero {R : Type*} [AddCommMonoid R] {m n₃ : ℕ} [NeZero n₃]
     (C : Tensor3 R m m n₃) : firstSliceTrace C = (frontalSlice C 0).trace := by
@@ -241,7 +260,7 @@ theorem firstSliceTrace_smul {S R : Type*} [AddCommMonoid R] [DistribSMul S R] {
     (C : Tensor3 R m m n₃) : firstSliceTrace (tTranspose C) = firstSliceTrace C := by
   rw [firstSliceTrace_def, firstSliceTrace_def]
   split_ifs with h
-  · have : NeZero n₃ := ⟨h.ne'⟩; have h0 : (⟨0, h⟩ : Fin n₃) = 0 := rfl
+  · have : NeZero n₃ := ⟨h.ne'⟩; have h0 : (⟨0, h⟩ : Fin n₃) = 0 := by rfl
     rw [h0, frontalSlice_tTranspose, neg_zero, Matrix.trace_transpose]
   · rfl
 /-- Cyclic commutativity of `firstSliceTrace` under the T-product over a commutative semiring. -/
@@ -250,7 +269,7 @@ theorem firstSliceTrace_tProd_comm {R : Type*} [CommSemiring R] {m p n₃ : ℕ}
     firstSliceTrace (tProd C D) = firstSliceTrace (tProd D C) := by
   rw [firstSliceTrace_def, firstSliceTrace_def]
   split_ifs with h
-  · have : NeZero n₃ := ⟨h.ne'⟩; have h0 : (⟨0, h⟩ : Fin n₃) = 0 := rfl
+  · have : NeZero n₃ := ⟨h.ne'⟩; have h0 : (⟨0, h⟩ : Fin n₃) = 0 := by rfl
     rw [h0, frontalSlice_tProd, frontalSlice_tProd, Matrix.trace_sum, Matrix.trace_sum]
     refine (Fintype.sum_equiv (Equiv.neg (Fin n₃)) _ _ fun s ↦ ?_).symm
     simp only [Equiv.neg_apply, zero_sub, neg_neg]
@@ -263,7 +282,7 @@ def tIdentity {R : Type*} [Zero R] [One R] (n₁ n₃ : ℕ) : Tensor3 R n₁ n�
 /-- Unfolding equation for `tIdentity`. -/
 theorem tIdentity_def {R : Type*} [Zero R] [One R] (n₁ n₃ : ℕ) :
     (tIdentity n₁ n₃ : Tensor3 R n₁ n₁ n₃) =
-      tensor3OfSlices fun k ↦ if (k : ℕ) = 0 then 1 else 0 := rfl
+      tensor3OfSlices fun k ↦ if (k : ℕ) = 0 then 1 else 0 := by rfl
 /-- Entry evaluation of `tIdentity`. -/
 @[simp, grind =] theorem tIdentity_apply {R : Type*} [Zero R] [One R] (n₁ n₃ : ℕ)
     (i j : Fin n₁) (k : Fin n₃) :
@@ -314,8 +333,8 @@ theorem isTInvertible_def {R : Type*} [Semiring R] {n₁ n₃ : ℕ} (C : Tensor
     IsTInvertible C ↔
       ∃ D : Tensor3 R n₁ n₁ n₃, tProd C D = tIdentity n₁ n₃ ∧ tProd D C = tIdentity n₁ n₃ :=
   Iff.rfl
-/-- Simp characterization of `IsTInvertible`. -/
-@[simp, grind =] theorem isTInvertible_iff {R : Type*} [Semiring R] {n₁ n₃ : ℕ}
+/-- Characterization of `IsTInvertible`. -/
+@[grind =] theorem isTInvertible_iff {R : Type*} [Semiring R] {n₁ n₃ : ℕ}
     {C : Tensor3 R n₁ n₁ n₃} :
     IsTInvertible C ↔
       ∃ D : Tensor3 R n₁ n₁ n₃, tProd C D = tIdentity n₁ n₃ ∧ tProd D C = tIdentity n₁ n₃ :=
@@ -377,58 +396,63 @@ theorem tNorm_eq_sqrt_sum_sq {n₁ n₂ n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n
     ‖C‖ = Real.sqrt (∑ i₁ : Fin n₁, ∑ i₂ : Fin n₂, ∑ i₃ : Fin n₃, C (i₁, i₂, i₃) ^ 2) := by
   rw [tNorm_eq_sqrt_inner, tInner_eq_sum]; simp_rw [sq]
 
-private lemma dftMatrix_tube_parseval {n₃ : ℕ} [NeZero n₃] (u v : Fin n₃ → ℂ) :
+private lemma dftMatrix_tube_parseval {n₃ : ℕ} (u v : Fin n₃ → ℂ) :
     star (dftMatrix n₃ *ᵥ u) ⬝ᵥ (dftMatrix n₃ *ᵥ v) = (n₃ : ℂ) * (star u ⬝ᵥ v) := by
   rw [Matrix.star_mulVec, ← Matrix.dotProduct_mulVec, Matrix.mulVec_mulVec,
     dftMatrix_conjTranspose_mul_self, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_smul,
     smul_eq_mul]
 
-/-- Fourier Parseval identity for the scalar inner product (`n₃ ≠ 0`):
+/-- Fourier Parseval identity for the scalar inner product:
 `(⟪C, D⟫_ℝ : ℂ) = (1 / n₃) * (star (vec (bdiag (fft3Real C))) ⬝ᵥ vec (bdiag (fft3Real D)))`. -/
-theorem inner_eq_inv_n3_bdiag_fft3Real {n₁ n₂ n₃ : ℕ} [NeZero n₃]
+theorem inner_eq_inv_n3_bdiag_fft3Real {n₁ n₂ n₃ : ℕ}
     (C D : Tensor3 ℝ n₁ n₂ n₃) :
     (⟪C, D⟫_ℝ : ℂ) =
       (1 / (n₃ : ℂ)) *
         (star (Matrix.vec (bdiag (fft3Real C))) ⬝ᵥ Matrix.vec (bdiag (fft3Real D))) := by
-  have hnne : (n₃ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (NeZero.ne n₃)
-  have hvec :
-      star (Matrix.vec (bdiag (fft3Real C))) ⬝ᵥ Matrix.vec (bdiag (fft3Real D)) =
-        ∑ k₁ : Fin n₁, ∑ k₂ : Fin n₂, ∑ k₃ : Fin n₃,
-          star (fft3Real C (k₁, k₂, k₃)) * fft3Real D (k₁, k₂, k₃) := by
-    rw [dotProduct, Fintype.sum_prod_type]; simp_rw [Fintype.sum_prod_type]
-    have hcollapse (q₁ : Fin n₃) (k₂ : Fin n₂) :
-        ∑ p₁ : Fin n₃, ∑ k₁ : Fin n₁,
-            star (Matrix.vec (bdiag (fft3Real C)) ((q₁, k₂), (p₁, k₁))) *
-              Matrix.vec (bdiag (fft3Real D)) ((q₁, k₂), (p₁, k₁)) =
-          ∑ k₁ : Fin n₁, star (fft3Real C (k₁, k₂, q₁)) * fft3Real D (k₁, k₂, q₁) := by
-      rw [Finset.sum_eq_single q₁]
-      · simp [Matrix.vec, bdiag_apply]
-      · intro p₁ _ hp₁; simp [Matrix.vec, bdiag_apply, hp₁]
-      · exact fun hm ↦ absurd (Finset.mem_univ _) hm
-    simp_rw [Pi.star_apply, hcollapse]
-    calc
-      ∑ x : Fin n₃, ∑ y : Fin n₂, ∑ z : Fin n₁,
-          star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) =
-        ∑ y : Fin n₂, ∑ x : Fin n₃, ∑ z : Fin n₁,
-          star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) := Finset.sum_comm
-      _ = ∑ y : Fin n₂, ∑ z : Fin n₁, ∑ x : Fin n₃,
-          star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) :=
-        Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
-      _ = ∑ z : Fin n₁, ∑ y : Fin n₂, ∑ x : Fin n₃,
-          star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) := Finset.sum_comm
-  rw [hvec]
-  have htube (k₁ : Fin n₁) (k₂ : Fin n₂) :
-      ∑ k₃ : Fin n₃, star (fft3Real C (k₁, k₂, k₃)) * fft3Real D (k₁, k₂, k₃) =
-        (n₃ : ℂ) * ∑ m : Fin n₃, (C (k₁, k₂, m) : ℂ) * (D (k₁, k₂, m) : ℂ) := by
-    change star (dftMatrix n₃ *ᵥ tube (toComplex3 C) k₁ k₂) ⬝ᵥ
-        (dftMatrix n₃ *ᵥ tube (toComplex3 D) k₁ k₂) = _
-    rw [dftMatrix_tube_parseval]; congr 1; simp [dotProduct, tube_apply]
-  simp_rw [htube, ← Finset.mul_sum]
-  rw [← mul_assoc, one_div, inv_mul_cancel₀ hnne, one_mul, tInner_eq_sum]; push_cast; rfl
+  rcases Nat.eq_zero_or_pos n₃ with rfl | hn₃
+  · simp [tInner_eq_sum]
+  · have : NeZero n₃ := ⟨hn₃.ne'⟩
+    have hnne : (n₃ : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn₃.ne'
+    have hvec :
+        star (Matrix.vec (bdiag (fft3Real C))) ⬝ᵥ Matrix.vec (bdiag (fft3Real D)) =
+          ∑ k₁ : Fin n₁, ∑ k₂ : Fin n₂, ∑ k₃ : Fin n₃,
+            star (fft3Real C (k₁, k₂, k₃)) * fft3Real D (k₁, k₂, k₃) := by
+      rw [dotProduct, Fintype.sum_prod_type]; simp_rw [Fintype.sum_prod_type]
+      have hcollapse (q₁ : Fin n₃) (k₂ : Fin n₂) :
+          ∑ p₁ : Fin n₃, ∑ k₁ : Fin n₁,
+              star (Matrix.vec (bdiag (fft3Real C)) ((q₁, k₂), (p₁, k₁))) *
+                Matrix.vec (bdiag (fft3Real D)) ((q₁, k₂), (p₁, k₁)) =
+            ∑ k₁ : Fin n₁, star (fft3Real C (k₁, k₂, q₁)) * fft3Real D (k₁, k₂, q₁) := by
+        rw [Finset.sum_eq_single q₁]
+        · simp [Matrix.vec, bdiag_apply]
+        · intro p₁ _ hp₁; simp [Matrix.vec, bdiag_apply, hp₁]
+        · exact fun hm ↦ absurd (Finset.mem_univ _) hm
+      simp_rw [Pi.star_apply, hcollapse]
+      calc
+        ∑ x : Fin n₃, ∑ y : Fin n₂, ∑ z : Fin n₁,
+            star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) =
+          ∑ y : Fin n₂, ∑ x : Fin n₃, ∑ z : Fin n₁,
+            star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) := Finset.sum_comm
+        _ = ∑ y : Fin n₂, ∑ z : Fin n₁, ∑ x : Fin n₃,
+            star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) :=
+          Finset.sum_congr rfl fun _ _ ↦ Finset.sum_comm
+        _ = ∑ z : Fin n₁, ∑ y : Fin n₂, ∑ x : Fin n₃,
+            star (fft3Real C (z, y, x)) * fft3Real D (z, y, x) := Finset.sum_comm
+    rw [hvec]
+    have htube (k₁ : Fin n₁) (k₂ : Fin n₂) :
+        ∑ k₃ : Fin n₃, star (fft3Real C (k₁, k₂, k₃)) * fft3Real D (k₁, k₂, k₃) =
+          (n₃ : ℂ) * ∑ m : Fin n₃, (C (k₁, k₂, m) : ℂ) * (D (k₁, k₂, m) : ℂ) := by
+      have hlhs : ∑ k₃ : Fin n₃, star (fft3Real C (k₁, k₂, k₃)) * fft3Real D (k₁, k₂, k₃) =
+          star (dftMatrix n₃ *ᵥ tube (toComplex3 C) k₁ k₂) ⬝ᵥ
+            (dftMatrix n₃ *ᵥ tube (toComplex3 D) k₁ k₂) := by
+        simp only [dotProduct, Pi.star_apply, fft3Real_apply]
+      rw [hlhs, dftMatrix_tube_parseval]; congr 1; simp [dotProduct, tube_apply]
+    simp_rw [htube, ← Finset.mul_sum]
+    rw [← mul_assoc, one_div, inv_mul_cancel₀ hnne, one_mul, tInner_eq_sum]; push_cast; rfl
 
-/-- Real trace form of the Fourier Parseval identity (`n₃ ≠ 0`):
+/-- Real trace form of the Fourier Parseval identity:
 `⟪C, D⟫_ℝ = (1 / n₃) * ((bdiag (fft3Real C))ᴴ * bdiag (fft3Real D)).trace.re`. -/
-theorem inner_eq_inv_n3_re_trace_bdiag_fft3Real {n₁ n₂ n₃ : ℕ} [NeZero n₃]
+theorem inner_eq_inv_n3_re_trace_bdiag_fft3Real {n₁ n₂ n₃ : ℕ}
     (C D : Tensor3 ℝ n₁ n₂ n₃) :
     ⟪C, D⟫_ℝ = (1 / (n₃ : ℝ)) * ((bdiag (fft3Real C))ᴴ * bdiag (fft3Real D)).trace.re := by
   have h := congrArg Complex.re (inner_eq_inv_n3_bdiag_fft3Real C D)
@@ -437,38 +461,41 @@ theorem inner_eq_inv_n3_re_trace_bdiag_fft3Real {n₁ n₂ n₃ : ℕ} [NeZero n
     Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero] at h
   exact h
 
-/-- Fourier Parseval identity for the Frobenius norm (`n₃ ≠ 0`):
+/-- Fourier Parseval identity for the Frobenius norm:
 `‖C‖ = (1 / √n₃) * √(∑_{p, q} ‖bdiag (fft3Real C) p q‖ ^ 2)`. -/
-theorem norm_eq_inv_sqrt_n3_bdiag_fft3Real {n₁ n₂ n₃ : ℕ} [NeZero n₃]
+theorem norm_eq_inv_sqrt_n3_bdiag_fft3Real {n₁ n₂ n₃ : ℕ}
     (C : Tensor3 ℝ n₁ n₂ n₃) :
     ‖C‖ =
       (1 / Real.sqrt n₃) *
         Real.sqrt (∑ p : Fin n₃ × Fin n₁, ∑ q : Fin n₃ × Fin n₂,
           ‖bdiag (fft3Real C) p q‖ ^ 2) := by
-  have h := congrArg Complex.re (inner_eq_inv_n3_bdiag_fft3Real C C)
-  have hnorm_sum :
-      (star (Matrix.vec (bdiag (fft3Real C))) ⬝ᵥ Matrix.vec (bdiag (fft3Real C))).re =
-        ∑ p : Fin n₃ × Fin n₁, ∑ q : Fin n₃ × Fin n₂, ‖bdiag (fft3Real C) p q‖ ^ 2 := by
-    rw [dotProduct, Fintype.sum_prod_type, Complex.re_sum, Finset.sum_comm]
-    refine Finset.sum_congr rfl fun p _ ↦ ?_
-    rw [Complex.re_sum]; refine Finset.sum_congr rfl fun q _ ↦ ?_
-    simp only [Pi.star_apply, Matrix.vec, RCLike.star_def, Complex.mul_re, Complex.conj_re,
-      Complex.conj_im, neg_mul, sub_neg_eq_add]
-    rw [← Complex.normSq_apply, Complex.normSq_eq_norm_sq]
-  rw [Complex.ofReal_re, ← tNorm_sq_eq_inner,
-    show (1 / (n₃ : ℂ)) = (((1 / (n₃ : ℝ)) : ℝ) : ℂ) by push_cast; rfl,
-    Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, hnorm_sum] at h
-  have hsq := congrArg Real.sqrt h
-  rw [Real.sqrt_sq (norm_nonneg C), Real.sqrt_mul (by positivity), one_div,
-    Real.sqrt_inv, ← one_div] at hsq
-  exact hsq
+  rcases Nat.eq_zero_or_pos n₃ with rfl | hn₃
+  · have hC : C = 0 := by ext i j k; exact k.elim0
+    simp [hC]
+  · have h := congrArg Complex.re (inner_eq_inv_n3_bdiag_fft3Real C C)
+    have hnorm_sum :
+        (star (Matrix.vec (bdiag (fft3Real C))) ⬝ᵥ Matrix.vec (bdiag (fft3Real C))).re =
+          ∑ p : Fin n₃ × Fin n₁, ∑ q : Fin n₃ × Fin n₂, ‖bdiag (fft3Real C) p q‖ ^ 2 := by
+      rw [dotProduct, Fintype.sum_prod_type, Complex.re_sum, Finset.sum_comm]
+      refine Finset.sum_congr rfl fun p _ ↦ ?_
+      rw [Complex.re_sum]; refine Finset.sum_congr rfl fun q _ ↦ ?_
+      simp only [Pi.star_apply, Matrix.vec, RCLike.star_def, Complex.mul_re, Complex.conj_re,
+        Complex.conj_im, neg_mul, sub_neg_eq_add]
+      rw [← Complex.normSq_apply, Complex.normSq_eq_norm_sq]
+    rw [Complex.ofReal_re, ← tNorm_sq_eq_inner,
+      show (1 / (n₃ : ℂ)) = (((1 / (n₃ : ℝ)) : ℝ) : ℂ) by push_cast; rfl,
+      Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero, hnorm_sum] at h
+    have hsq := congrArg Real.sqrt h
+    rw [Real.sqrt_sq (norm_nonneg C), Real.sqrt_mul (by positivity), one_div,
+      Real.sqrt_inv, ← one_div] at hsq
+    exact hsq
 
 /-- Scalar inner product of real tensors equals the first-frontal-slice trace of `Dᵀ ⋆ C`. -/
 theorem inner_eq_firstSliceTrace {n₁ n₂ n₃ : ℕ} (C D : Tensor3 ℝ n₁ n₂ n₃) :
     ⟪C, D⟫_ℝ = firstSliceTrace (tProd (tTranspose D) C) := by
   rw [firstSliceTrace_def]
   split_ifs with h
-  · have : NeZero n₃ := ⟨h.ne'⟩; have h0 : (⟨0, h⟩ : Fin n₃) = 0 := rfl
+  · have : NeZero n₃ := ⟨h.ne'⟩; have h0 : (⟨0, h⟩ : Fin n₃) = 0 := by rfl
     rw [h0, tInner_eq_sum, frontalSlice_tProd, Matrix.trace_sum]
     simp_rw [Matrix.trace, Matrix.diag, Matrix.mul_apply, frontalSlice_apply, tTranspose_apply,
       zero_sub, neg_neg]
@@ -558,8 +585,8 @@ def IsTSymmPosDef {n n₃ : ℕ} (C : Tensor3 ℝ n n n₃) : Prop :=
 theorem isTSymmPosDef_def {n n₃ : ℕ} (C : Tensor3 ℝ n n n₃) :
     IsTSymmPosDef C ↔ IsTSymmetric C ∧ ∀ k : Fin n₃, (frontalSlice (fft3Real C) k).PosDef :=
   Iff.rfl
-/-- Simp characterization of `IsTSymmPosDef`. -/
-@[simp, grind =] theorem isTSymmPosDef_iff {n n₃ : ℕ} {C : Tensor3 ℝ n n n₃} :
+/-- Characterization of `IsTSymmPosDef`. -/
+@[grind =] theorem isTSymmPosDef_iff {n n₃ : ℕ} {C : Tensor3 ℝ n n n₃} :
     IsTSymmPosDef C ↔ IsTSymmetric C ∧ ∀ k : Fin n₃, (frontalSlice (fft3Real C) k).PosDef :=
   Iff.rfl
 /-- Underlying T-symmetry of a T-symmetric positive definite tensor. -/
@@ -574,8 +601,8 @@ def IsTSymmPosSemidef {n n₃ : ℕ} (C : Tensor3 ℝ n n n₃) : Prop :=
 theorem isTSymmPosSemidef_def {n n₃ : ℕ} (C : Tensor3 ℝ n n n₃) :
     IsTSymmPosSemidef C ↔
       IsTSymmetric C ∧ ∀ k : Fin n₃, (frontalSlice (fft3Real C) k).PosSemidef := Iff.rfl
-/-- Simp characterization of `IsTSymmPosSemidef`. -/
-@[simp, grind =] theorem isTSymmPosSemidef_iff {n n₃ : ℕ} {C : Tensor3 ℝ n n n₃} :
+/-- Characterization of `IsTSymmPosSemidef`. -/
+@[grind =] theorem isTSymmPosSemidef_iff {n n₃ : ℕ} {C : Tensor3 ℝ n n n₃} :
     IsTSymmPosSemidef C ↔
       IsTSymmetric C ∧ ∀ k : Fin n₃, (frontalSlice (fft3Real C) k).PosSemidef := Iff.rfl
 /-- Every T-symmetric positive definite tensor is T-symmetric positive semidefinite. -/
@@ -598,7 +625,7 @@ theorem IsTSymmPosDef.add_posSemidef {n n₃ : ℕ} {C D : Tensor3 ℝ n n n₃}
   refine ⟨by rw [isTSymmetric_iff, tTranspose_add, hC.1, hD.1], fun k ↦ ?_⟩
   rw [fft3Real_add, frontalSlice_add]; exact (hC.2 k).add_posSemidef (hD.2 k)
 
-private lemma inner_tProd_eq_inv_n3_sum_re_quad {n l n₃ : ℕ} [NeZero n₃]
+private lemma inner_tProd_eq_inv_n3_sum_re_quad {n l n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (X : Tensor3 ℝ n l n₃) :
     ⟪tProd C X, X⟫_ℝ =
       (1 / (n₃ : ℝ)) * ∑ k : Fin n₃, ∑ j : Fin l,
@@ -655,11 +682,9 @@ private lemma inner_tProd_eq_inv_n3_sum_re_quad {n l n₃ : ℕ} [NeZero n₃]
 /-- Nonnegativity of `⟪C ⋆ X, X⟫_ℝ` for T-symmetric positive semidefinite `C`. -/
 theorem IsTSymmPosSemidef.inner_tProd_nonneg {n l n₃ : ℕ} {C : Tensor3 ℝ n n n₃}
     (hC : IsTSymmPosSemidef C) (X : Tensor3 ℝ n l n₃) : 0 ≤ ⟪tProd C X, X⟫_ℝ := by
-  rcases Nat.eq_zero_or_pos n₃ with rfl | hn₃
-  · simp [tInner_eq_sum]
-  · have : NeZero n₃ := ⟨hn₃.ne'⟩; rw [inner_tProd_eq_inv_n3_sum_re_quad]
-    refine mul_nonneg (by positivity) (Finset.sum_nonneg fun k _ ↦ Finset.sum_nonneg fun j _ ↦ ?_)
-    exact (Complex.nonneg_iff.mp ((hC.2 k).dotProduct_mulVec_nonneg _)).1
+  rw [inner_tProd_eq_inv_n3_sum_re_quad]
+  refine mul_nonneg (by positivity) (Finset.sum_nonneg fun k _ ↦ Finset.sum_nonneg fun j _ ↦ ?_)
+  exact (Complex.nonneg_iff.mp ((hC.2 k).dotProduct_mulVec_nonneg _)).1
 /-- Nonnegativity `0 ≤ firstSliceTrace ((Xᵀ ⋆ C) ⋆ X)` for T-SPD `C`. -/
 theorem IsTSymmPosDef.firstSliceTrace_quad_nonneg {n l n₃ : ℕ} {C : Tensor3 ℝ n n n₃}
     (hC : IsTSymmPosDef C) (X : Tensor3 ℝ n l n₃) :
@@ -689,7 +714,7 @@ theorem IsTSymmPosDef.inner_tProd_pos {n l n₃ : ℕ} {C : Tensor3 ℝ n n n₃
         (Complex.nonneg_iff.mp ((hC.2 k₀).posSemidef.dotProduct_mulVec_nonneg _)).1) ⟨j₀,
           Finset.mem_univ _, ?_⟩⟩)
   have hv_ne : (fun i : Fin n ↦ frontalSlice (fft3Real X) k₀ i j₀) ≠ 0 :=
-    fun hv0 ↦ hne (congrFun hv0 i₀)
+    fun hv0 ↦ hne (by rw [← frontalSlice_apply (fft3Real X) k₀ i₀ j₀]; exact congrFun hv0 i₀)
   exact (Complex.pos_iff.mp ((hC.2 k₀).dotProduct_mulVec_pos hv_ne)).1
 
 /-- Strict positivity `0 < firstSliceTrace ((Xᵀ ⋆ C) ⋆ X)` for T-SPD `C` and nonzero `X`. -/
@@ -712,62 +737,66 @@ theorem IsTSymmPosDef.tProd_eq_zero_iff {n l n₃ : ℕ} {C : Tensor3 ℝ n n n�
     rw [firstSliceTrace_quad_eq_inner, h0, inner_zero_left]),
     fun h0 ↦ by subst h0; simp⟩
 
-/-- Every T-symmetric positive definite tensor `C` is T-invertible (`n₃ ≠ 0`). -/
-theorem IsTSymmPosDef.isTInvertible {n n₃ : ℕ} [NeZero n₃] {C : Tensor3 ℝ n n n₃}
+/-- Every T-symmetric positive definite tensor `C` is T-invertible. -/
+theorem IsTSymmPosDef.isTInvertible {n n₃ : ℕ} {C : Tensor3 ℝ n n n₃}
     (hC : IsTSymmPosDef C) : IsTInvertible C := by
-  have hdet : ∀ k : Fin n₃, IsUnit (frontalSlice (fft3Real C) k).det :=
-    fun k ↦ (Matrix.isUnit_iff_isUnit_det _).mp (hC.2 k).isUnit
-  let D_hat : Tensor3 ℂ n n n₃ := tensor3OfSlices fun k ↦ (frontalSlice (fft3Real C) k)⁻¹
-  let D : Tensor3 ℝ n n n₃ := tensor3OfFn fun i j k ↦ (ifft3 D_hat (i, j, k)).re
-  have hD_hat_conj : ∀ k : Fin n₃,
-      frontalSlice D_hat (-k) = (frontalSlice D_hat k).map star := fun k ↦ by
-    simp only [D_hat, frontalSlice_tensor3OfSlices, frontalSlice_fft3Real_neg]
-    have hmul :
-        (frontalSlice (fft3Real C) k).map star * (frontalSlice (fft3Real C) k)⁻¹.map star = 1 := by
-      have hmap :
-          (frontalSlice (fft3Real C) k * (frontalSlice (fft3Real C) k)⁻¹).map
-              (starRingEnd ℂ) =
-            (frontalSlice (fft3Real C) k).map (starRingEnd ℂ) *
-              (frontalSlice (fft3Real C) k)⁻¹.map (starRingEnd ℂ) :=
-        Matrix.map_mul
-      rw [Matrix.mul_nonsing_inv _ (hdet k)] at hmap
-      have h1 : (1 : Matrix (Fin n) (Fin n) ℂ).map (starRingEnd ℂ) = 1 := by
-        ext a b; simp [Matrix.one_apply, apply_ite]
-      rw [h1] at hmap
-      exact hmap.symm
-    exact Matrix.inv_eq_right_inv hmul
-  have hD_complex : toComplex3 D = ifft3 D_hat := by
-    ext i j k; simp only [D, toComplex3_apply, tensor3OfFn_apply]
-    have hre : (ifft3 D_hat (i, j, k)).im = 0 := by
-      have him : star (ifft3 D_hat (i, j, k)) = ifft3 D_hat (i, j, k) := by
-        simp only [ifft3_apply, Matrix.mulVec, dotProduct, tube_apply, Matrix.smul_apply,
-          Matrix.conjTranspose_apply, smul_eq_mul, star_sum, star_mul']
-        refine (Fintype.sum_equiv (Equiv.neg (Fin n₃)) _ _ fun m ↦ ?_).symm
-        have hdm : D_hat (i, j, -m) = star (D_hat (i, j, m)) := by
-          have := congrFun (congrFun (hD_hat_conj m) i) j; simpa using this
-        have hdft : dftMatrix n₃ (-m) k = star (dftMatrix n₃ m k) := by
-          have h1 := dftMatrix_neg_right k (-m)
-          have ht (a b : Fin n₃) : dftMatrix n₃ a b = dftMatrix n₃ b a :=
-            congrFun (congrFun (dftMatrix_transpose n₃).symm a) b
-          rw [ht k (-m), neg_neg, ht k m] at h1
-          exact (star_eq_iff_star_eq.mp h1.symm).symm
-        have hnat : star ((n₃ : ℂ)⁻¹) = (n₃ : ℂ)⁻¹ := by simp
-        simp only [Equiv.neg_apply, hdm, hdft, hnat, star_star]
-      exact Complex.conj_eq_iff_im.mp (by simpa [RCLike.star_def] using him)
-    exact Complex.ext rfl hre.symm
-  have hfft_D : fft3Real D = D_hat := by rw [fft3Real_def, hD_complex, fft3_ifft3]
-  refine ⟨D, (eq_tProd_iff_bdiag_fft3Real.mpr ?_).symm,
-    (eq_tProd_iff_bdiag_fft3Real.mpr ?_).symm⟩
-  · rw [← bdiag_fft3Real_tProd, bdiag_fft3Real_tProd, hfft_D, bdiag_mul]
-    rw [bdiag_def, bdiag_def]; congr 1; funext k
-    rw [frontalSlice_fft3Real_tIdentity]
-    simp only [D_hat, frontalSlice_tensor3OfSlices]
-    exact (Matrix.mul_nonsing_inv _ (hdet k)).symm
-  · rw [← bdiag_fft3Real_tProd, bdiag_fft3Real_tProd, hfft_D, bdiag_mul]
-    rw [bdiag_def, bdiag_def]; congr 1; funext k
-    rw [frontalSlice_fft3Real_tIdentity]
-    simp only [D_hat, frontalSlice_tensor3OfSlices]
-    exact (Matrix.nonsing_inv_mul _ (hdet k)).symm
+  rcases Nat.eq_zero_or_pos n₃ with rfl | hn₃
+  · exact ⟨0, by ext i j k; exact k.elim0, by ext i j k; exact k.elim0⟩
+  · have : NeZero n₃ := ⟨hn₃.ne'⟩
+    have hdet : ∀ k : Fin n₃, IsUnit (frontalSlice (fft3Real C) k).det :=
+      fun k ↦ (Matrix.isUnit_iff_isUnit_det _).mp (hC.2 k).isUnit
+    let D_hat : Tensor3 ℂ n n n₃ := tensor3OfSlices fun k ↦ (frontalSlice (fft3Real C) k)⁻¹
+    let D : Tensor3 ℝ n n n₃ := tensor3OfFn fun i j k ↦ (ifft3 D_hat (i, j, k)).re
+    have hD_hat_conj : ∀ k : Fin n₃,
+        frontalSlice D_hat (-k) = (frontalSlice D_hat k).map star := fun k ↦ by
+      simp only [D_hat, frontalSlice_tensor3OfSlices, frontalSlice_fft3Real_neg]
+      have hmul :
+          (frontalSlice (fft3Real C) k).map star *
+            (frontalSlice (fft3Real C) k)⁻¹.map star = 1 := by
+        have hmap :
+            (frontalSlice (fft3Real C) k * (frontalSlice (fft3Real C) k)⁻¹).map
+                (starRingEnd ℂ) =
+              (frontalSlice (fft3Real C) k).map (starRingEnd ℂ) *
+                (frontalSlice (fft3Real C) k)⁻¹.map (starRingEnd ℂ) :=
+          Matrix.map_mul
+        rw [Matrix.mul_nonsing_inv _ (hdet k)] at hmap
+        have h1 : (1 : Matrix (Fin n) (Fin n) ℂ).map (starRingEnd ℂ) = 1 := by
+          ext a b; simp [Matrix.one_apply, apply_ite]
+        rw [h1] at hmap
+        exact hmap.symm
+      exact Matrix.inv_eq_right_inv hmul
+    have hD_complex : toComplex3 D = ifft3 D_hat := by
+      ext i j k; simp only [D, toComplex3_apply, tensor3OfFn_apply]
+      have hre : (ifft3 D_hat (i, j, k)).im = 0 := by
+        have him : star (ifft3 D_hat (i, j, k)) = ifft3 D_hat (i, j, k) := by
+          simp only [ifft3_apply, Matrix.mulVec, dotProduct, tube_apply, Matrix.smul_apply,
+            Matrix.conjTranspose_apply, smul_eq_mul, star_sum, star_mul']
+          refine (Fintype.sum_equiv (Equiv.neg (Fin n₃)) _ _ fun m ↦ ?_).symm
+          have hdm : D_hat (i, j, -m) = star (D_hat (i, j, m)) := by
+            have := congrFun (congrFun (hD_hat_conj m) i) j; simpa using this
+          have hdft : dftMatrix n₃ (-m) k = star (dftMatrix n₃ m k) := by
+            have h1 := dftMatrix_neg_right k (-m)
+            have ht (a b : Fin n₃) : dftMatrix n₃ a b = dftMatrix n₃ b a :=
+              congrFun (congrFun (dftMatrix_transpose n₃).symm a) b
+            rw [ht k (-m), neg_neg, ht k m] at h1
+            exact (star_eq_iff_star_eq.mp h1.symm).symm
+          have hnat : star ((n₃ : ℂ)⁻¹) = (n₃ : ℂ)⁻¹ := by simp
+          simp only [Equiv.neg_apply, hdm, hdft, hnat, star_star]
+        exact Complex.conj_eq_iff_im.mp (by simpa [RCLike.star_def] using him)
+      exact Complex.ext rfl hre.symm
+    have hfft_D : fft3Real D = D_hat := by rw [fft3Real_def, hD_complex, fft3_ifft3]
+    refine ⟨D, (eq_tProd_iff_bdiag_fft3Real.mpr ?_).symm,
+      (eq_tProd_iff_bdiag_fft3Real.mpr ?_).symm⟩
+    · rw [← bdiag_fft3Real_tProd, bdiag_fft3Real_tProd, hfft_D, bdiag_mul]
+      rw [bdiag_def, bdiag_def]; congr 1; funext k
+      rw [frontalSlice_fft3Real_tIdentity]
+      simp only [D_hat, frontalSlice_tensor3OfSlices]
+      exact (Matrix.mul_nonsing_inv _ (hdet k)).symm
+    · rw [← bdiag_fft3Real_tProd, bdiag_fft3Real_tProd, hfft_D, bdiag_mul]
+      rw [bdiag_def, bdiag_def]; congr 1; funext k
+      rw [frontalSlice_fft3Real_tIdentity]
+      simp only [D_hat, frontalSlice_tensor3OfSlices]
+      exact (Matrix.nonsing_inv_mul _ (hdet k)).symm
 
 /-- The identity tensor `tIdentity n n₃` is T-symmetric positive definite. -/
 theorem isTSymmPosDef_tIdentity (n n₃ : ℕ) : IsTSymmPosDef (tIdentity n n₃) :=
@@ -796,7 +825,7 @@ theorem vec_mul_mul_eq_kronecker_mulVec {R m p q n : Type*} [NonUnitalCommSemiri
       ∑ x : q, ∑ x_1 : p, D x j * C i x_1 * X x_1 x :=
       Finset.sum_congr rfl fun x _ ↦ Finset.sum_congr rfl fun x_1 _ ↦ by
         simp only [mul_left_comm, mul_comm]
-    _ = ∑ x : q, ∑ x_1 : p, D x j * C i x_1 * X x_1 x := rfl
+    _ = ∑ x : q, ∑ x_1 : p, D x j * C i x_1 * X x_1 x := by rfl
 
 /-- Infinite orthogonal sequence predicate: `R k ≠ 0` and pairwise orthogonal (`⟪R j, R k⟫ = 0`). -/
 def IsOrthogonalTensorSeq {n n₂ n₃ : ℕ} (R : ℕ → Tensor3 ℝ n n₂ n₃) : Prop :=
@@ -805,8 +834,8 @@ def IsOrthogonalTensorSeq {n n₂ n₃ : ℕ} (R : ℕ → Tensor3 ℝ n n₂ n�
 theorem isOrthogonalTensorSeq_def {n n₂ n₃ : ℕ} (R : ℕ → Tensor3 ℝ n n₂ n₃) :
     IsOrthogonalTensorSeq R ↔ (∀ k : ℕ, R k ≠ 0) ∧ ∀ j k : ℕ, j ≠ k → ⟪R j, R k⟫_ℝ = 0 :=
   Iff.rfl
-/-- Simp characterization of `IsOrthogonalTensorSeq`. -/
-@[simp, grind =] theorem isOrthogonalTensorSeq_iff {n n₂ n₃ : ℕ} {R : ℕ → Tensor3 ℝ n n₂ n₃} :
+/-- Characterization of `IsOrthogonalTensorSeq`. -/
+@[grind =] theorem isOrthogonalTensorSeq_iff {n n₂ n₃ : ℕ} {R : ℕ → Tensor3 ℝ n n₂ n₃} :
     IsOrthogonalTensorSeq R ↔ (∀ k : ℕ, R k ≠ 0) ∧ ∀ j k : ℕ, j ≠ k → ⟪R j, R k⟫_ℝ = 0 :=
   Iff.rfl
 
@@ -820,8 +849,8 @@ theorem isCOrthogonalTensorSeq_def {n n₂ n₃ : ℕ}
     IsCOrthogonalTensorSeq C P ↔
       (∀ k : ℕ, P k ≠ 0) ∧ ∀ j k : ℕ, j ≠ k → ⟪tProd C (P j), P k⟫_ℝ = 0 :=
   Iff.rfl
-/-- Simp characterization of `IsCOrthogonalTensorSeq`. -/
-@[simp, grind =] theorem isCOrthogonalTensorSeq_iff {n n₂ n₃ : ℕ}
+/-- Characterization of `IsCOrthogonalTensorSeq`. -/
+@[grind =] theorem isCOrthogonalTensorSeq_iff {n n₂ n₃ : ℕ}
     {C : Tensor3 ℝ n n n₃} {P : ℕ → Tensor3 ℝ n n₂ n₃} :
     IsCOrthogonalTensorSeq C P ↔
       (∀ k : ℕ, P k ≠ 0) ∧ ∀ j k : ℕ, j ≠ k → ⟪tProd C (P j), P k⟫_ℝ = 0 :=
@@ -833,8 +862,8 @@ def IsPairwiseTOrthogonal {n n₂ n₃ : ℕ} (R : ℕ → Tensor3 ℝ n n₂ n�
 /-- Unfolding characterization of `IsPairwiseTOrthogonal`. -/
 theorem isPairwiseTOrthogonal_def {n n₂ n₃ : ℕ} (R : ℕ → Tensor3 ℝ n n₂ n₃) :
     IsPairwiseTOrthogonal R ↔ ∀ j k : ℕ, j ≠ k → ⟪R j, R k⟫_ℝ = 0 := Iff.rfl
-/-- Simp characterization of `IsPairwiseTOrthogonal`. -/
-@[simp, grind =] theorem isPairwiseTOrthogonal_iff {n n₂ n₃ : ℕ} {R : ℕ → Tensor3 ℝ n n₂ n₃} :
+/-- Characterization of `IsPairwiseTOrthogonal`. -/
+@[grind =] theorem isPairwiseTOrthogonal_iff {n n₂ n₃ : ℕ} {R : ℕ → Tensor3 ℝ n n₂ n₃} :
     IsPairwiseTOrthogonal R ↔ ∀ j k : ℕ, j ≠ k → ⟪R j, R k⟫_ℝ = 0 := Iff.rfl
 
 /-- Finite pairwise `C`-orthogonal sequence predicate on `Tensor3 ℝ`. -/
@@ -845,8 +874,8 @@ def IsPairwiseTCOrthogonal {n n₂ n₃ : ℕ}
 theorem isPairwiseTCOrthogonal_def {n n₂ n₃ : ℕ}
     (C : Tensor3 ℝ n n n₃) (P : ℕ → Tensor3 ℝ n n₂ n₃) :
     IsPairwiseTCOrthogonal C P ↔ ∀ j k : ℕ, j ≠ k → ⟪tProd C (P j), P k⟫_ℝ = 0 := Iff.rfl
-/-- Simp characterization of `IsPairwiseTCOrthogonal`. -/
-@[simp, grind =] theorem isPairwiseTCOrthogonal_iff {n n₂ n₃ : ℕ}
+/-- Characterization of `IsPairwiseTCOrthogonal`. -/
+@[grind =] theorem isPairwiseTCOrthogonal_iff {n n₂ n₃ : ℕ}
     {C : Tensor3 ℝ n n n₃} {P : ℕ → Tensor3 ℝ n n₂ n₃} :
     IsPairwiseTCOrthogonal C P ↔ ∀ j k : ℕ, j ≠ k → ⟪tProd C (P j), P k⟫_ℝ = 0 := Iff.rfl
 
@@ -858,8 +887,8 @@ theorem isFiniteOrthogonalTensorSeq_def {m n n₂ n₃ : ℕ} (R : Fin m → Ten
     IsFiniteOrthogonalTensorSeq R ↔
       (∀ k : Fin m, R k ≠ 0) ∧ ∀ j k : Fin m, j ≠ k → ⟪R j, R k⟫_ℝ = 0 :=
   Iff.rfl
-/-- Simp characterization of `IsFiniteOrthogonalTensorSeq`. -/
-@[simp, grind =] theorem isFiniteOrthogonalTensorSeq_iff {m n n₂ n₃ : ℕ}
+/-- Characterization of `IsFiniteOrthogonalTensorSeq`. -/
+@[grind =] theorem isFiniteOrthogonalTensorSeq_iff {m n n₂ n₃ : ℕ}
     {R : Fin m → Tensor3 ℝ n n₂ n₃} :
     IsFiniteOrthogonalTensorSeq R ↔
       (∀ k : Fin m, R k ≠ 0) ∧ ∀ j k : Fin m, j ≠ k → ⟪R j, R k⟫_ℝ = 0 :=
@@ -875,8 +904,8 @@ theorem isFiniteCOrthogonalTensorSeq_def {m n n₂ n₃ : ℕ}
     IsFiniteCOrthogonalTensorSeq C P ↔
       (∀ k : Fin m, P k ≠ 0) ∧ ∀ j k : Fin m, j ≠ k → ⟪tProd C (P j), P k⟫_ℝ = 0 :=
   Iff.rfl
-/-- Simp characterization of `IsFiniteCOrthogonalTensorSeq`. -/
-@[simp, grind =] theorem isFiniteCOrthogonalTensorSeq_iff {m n n₂ n₃ : ℕ}
+/-- Characterization of `IsFiniteCOrthogonalTensorSeq`. -/
+@[grind =] theorem isFiniteCOrthogonalTensorSeq_iff {m n n₂ n₃ : ℕ}
     {C : Tensor3 ℝ n n n₃} {P : Fin m → Tensor3 ℝ n n₂ n₃} :
     IsFiniteCOrthogonalTensorSeq C P ↔
       (∀ k : Fin m, P k ≠ 0) ∧ ∀ j k : Fin m, j ≠ k → ⟪tProd C (P j), P k⟫_ℝ = 0 :=

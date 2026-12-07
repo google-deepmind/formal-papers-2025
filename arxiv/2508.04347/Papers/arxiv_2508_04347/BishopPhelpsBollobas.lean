@@ -54,17 +54,17 @@ loop-homotopy winding-number obstruction used in the disk-inclusion proofs of Se
 
 * `main.tex` (`arXiv:2508.04347v1`, Section 5):
   - Definition 5.1: `spatialPairSet`, `banachNumericalRange`.
-  - Theorem 5.2 (`\label{T3.1}`): `bishop_phelps_bollobas`.
+  - Theorem 5.2 (`main.tex:466-472`): `bishop_phelps_bollobas`.
   - Theorem 5.3: `banachNumericalRange_subset_realDual`,
     `banachNumericalRange_realDual_subset_closure`,
     `banachNumericalRange_realDual_eq_of_surjective_doubleDual`.
   - Theorem 5.4: `realPointSpectrum_subset_banachNumericalRange`,
     `realApproxPointSpectrum_subset_closure_banachNumericalRange`,
     `realSpectrum_subset_closure_banachNumericalRange`.
-  - Lemma 5.5 (`\label{circle}`): `sphere_subset_banachNumericalRange_add`.
+  - Lemma 5.5 (`main.tex:575-580`): `sphere_subset_banachNumericalRange_add`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -79,26 +79,26 @@ variable (X : Type*) [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 /-- The set `Π(X) = {(x, x^*) ∈ X × X^* | ‖x‖ = ‖x^*‖ = x^*(x) = 1}` of normalized dual pairs
 on a complex normed space `X` (Section 5). -/
-def spatialPairSet : Set (X × StrongDual ℂ X) :=
+@[expose] def spatialPairSet : Set (X × StrongDual ℂ X) :=
   {p : X × StrongDual ℂ X | ‖p.1‖ = 1 ∧ ‖p.2‖ = 1 ∧ p.2 p.1 = 1}
 
 variable {X}
 
 @[simp]
 theorem mem_spatialPairSet_iff {p : X × StrongDual ℂ X} :
-    p ∈ spatialPairSet X ↔ ‖p.1‖ = 1 ∧ ‖p.2‖ = 1 ∧ p.2 p.1 = 1 :=
-  Iff.rfl
+    p ∈ spatialPairSet X ↔ ‖p.1‖ = 1 ∧ ‖p.2‖ = 1 ∧ p.2 p.1 = 1 := by
+  exact Iff.rfl
 
 /-- **Definition 5.1**: The spatial numerical range `W(Φ) = {x^*(Φ x) | (x, x^*) ∈ Π(X)}` of a
 continuous real-linear operator `Φ : X →L[ℝ] X`. -/
-def banachNumericalRange (Φ : X →L[ℝ] X) : Set ℂ :=
+@[expose] def banachNumericalRange (Φ : X →L[ℝ] X) : Set ℂ :=
   {z : ℂ | ∃ x : X, ∃ x' : StrongDual ℂ X, (x, x') ∈ spatialPairSet X ∧ x' (Φ x) = z}
 
 @[simp]
 theorem mem_banachNumericalRange_iff (Φ : X →L[ℝ] X) (z : ℂ) :
     z ∈ banachNumericalRange Φ ↔
-      ∃ x : X, ∃ x' : StrongDual ℂ X, (x, x') ∈ spatialPairSet X ∧ x' (Φ x) = z :=
-  Iff.rfl
+      ∃ x : X, ∃ x' : StrongDual ℂ X, (x, x') ∈ spatialPairSet X ∧ x' (Φ x) = z := by
+  exact Iff.rfl
 
 theorem exp_smul_mem_spatialPairSet {x : X} {x' : StrongDual ℂ X}
     (hp : (x, x') ∈ spatialPairSet X) (θ : ℝ) :
@@ -151,7 +151,7 @@ section BishopPhelpsBollobas
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X] [CompleteSpace X]
 
-/-- **Theorem 5.2** (`\label{T3.1}`, Bishop--Phelps--Bollobás theorem; Bonsall--Duncan
+/-- **Theorem 5.2** (`main.tex:466-472`, Bishop--Phelps--Bollobás theorem; Bonsall--Duncan
 Theorem 16.1): if `‖x‖ ≤ 1`, `‖x^*‖ = 1`, and `|x^*(x) - 1| < ε² / 4`, then there exists
 `(y, y^*) ∈ Π(X)` with `‖y - x‖ < ε` and `‖y^* - x^*‖ < ε`. -/
 theorem bishop_phelps_bollobas {ε : ℝ} (hε : 0 < ε) {x : X} {x' : StrongDual ℂ X}
@@ -713,7 +713,7 @@ theorem realSpectrum_subset_closure_banachNumericalRange [CompleteSpace X] (Φ :
   exact union_subset (realApproxPointSpectrum_subset_closure_banachNumericalRange Φ)
     (realSurjectiveSpectrum_subset_closure_banachNumericalRange Φ)
 
-/-- **Lemma 5.5** (`\label{circle}`): For any `T : X →L[ℂ] X`, `A : X →L⋆[ℂ] X`, and
+/-- **Lemma 5.5** (`main.tex:575-580`): For any `T : X →L[ℂ] X`, `A : X →L⋆[ℂ] X`, and
 `(x, x^*) ∈ Π(X)`, the circle `{z ∈ ℂ | ‖z - x^*(T x)‖ = ‖x^*(A x)‖}` is contained in
 `W(T + A)`. -/
 theorem sphere_subset_banachNumericalRange_add (T : X →L[ℂ] X) (A : X →L⋆[ℂ] X)

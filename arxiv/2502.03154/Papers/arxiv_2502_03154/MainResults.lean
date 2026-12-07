@@ -10,14 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2502_03154.Defs
-public import Papers.arxiv_2502_03154.Theorem1Lower
-public import Papers.arxiv_2502_03154.Theorem1Upper
 public import Papers.arxiv_2502_03154.Theorem2Phase
-public import Papers.arxiv_2502_03154.Theorem2Lower
-public import Papers.arxiv_2502_03154.Theorem2Upper
+public import TauCeti.NumberTheory.Height.House
 
 import Mathlib.Algebra.Polynomial.Degree.SmallDegree
+import Papers.arxiv_2502_03154.Theorem1Lower
+import Papers.arxiv_2502_03154.Theorem1Upper
+import Papers.arxiv_2502_03154.Theorem2Lower
+import Papers.arxiv_2502_03154.Theorem2Upper
 
 /-!
 # Main Irrationality, Degree, and Transcendence Theorems for Infinite Products
@@ -27,15 +29,15 @@ and concrete quadratic algebraic-integer non-vacuity witnesses for *Infinite pro
 algebraic numbers* by Simon Kristensen and Mathias Løkkegaard Laursen (`arXiv:2502.03154v1`),
 verified under standard Lean axioms:
 
-1. **Theorem 1 (, `main.tex:128–144`)**:
+1. **Theorem 1 (`thm:main1`, `main.tex:128–144`)**:
    - `Papers.arxiv_2502_03154.thm_main1`: lower bound
      `deg_{ℚ(α_1, α_2, …)} (∏_{n=1}^∞ (1 + b_n / α_n)) > D` for `e ∈ {-1, 1}` with non-vanishing
-     factor guard `α_n ≠ -b_n`.
+     factor guard `α_n ≠ -b_n` when `e = -1`.
    - `Papers.arxiv_2502_03154.thm_main1_pos_sign`: specialization to `e = 1`, where `α_n ≠ -b_n`
      follows automatically from `Re(α_n / b_n) + 1/2 ≥ 0` and `1 ≤ b_n`.
    - `Papers.arxiv_2502_03154.thm_main1_transcendental`: transcendence of
      `∏_{n=1}^∞ (1 + b_n / α_n)` over `ℚ(α_1, α_2, …)` when root divergence holds for all `D ≥ 1`.
-2. **Theorem 2 & Remark Variants (, `main.tex:150–187`)**:
+2. **Theorem 2 & Remark Variants (`thm:main2`, `main.tex:150–187`)**:
    - `Papers.arxiv_2502_03154.thm_main2_of_phaseCondition`: unified degree lower bound
      `deg_{ℚ(α_{n,m})} (∏_{m=1}^∞ (1 + ∑_{n=1}^∞ b_{n,m} / α_{n,m})) > D` under `PhaseCondition`.
    - `Papers.arxiv_2502_03154.thm_main2`: Theorem 2 as stated (`Re(α_{n,m}) ≥ 0` and
@@ -60,15 +62,14 @@ verified under standard Lean axioms:
    - `Papers.arxiv_2502_03154.nonvacuous_thm_main1`: instantiates all hypotheses of Theorem 1 on
      quadratic imaginary Gaussian integers generating `ℚ(i)` for both `e = 1` and `e = -1` and
      every `D ≥ 1`, yielding transcendental infinite products over `ℚ(i)`.
-   - `Papers.arxiv_2502_03154.nonvacuous_thm_main2`,
+   - `Papers.arxiv_2502_03154.nonvacuous_thm_main2` (covering both Theorem 2 and Remark Bullet 2),
      `Papers.arxiv_2502_03154.nonvacuous_thm_main2_remark_bullet1`,
-     `Papers.arxiv_2502_03154.nonvacuous_thm_main2_remark_bullet2`,
      `Papers.arxiv_2502_03154.nonvacuous_thm_main2_remark_bullet3`: instantiates all hypotheses
      of Theorem 2 and all three Remark bullets on quadratic Gaussian integers generating `ℚ(i)` for
      every `D ≥ 1`, yielding transcendental infinite products of series over `ℚ(i)`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 
@@ -77,11 +78,11 @@ open scoped Topology
 
 /-! ### 1. Theorem 1 and Corollaries -/
 
-/-- **Theorem 1 (, `main.tex:128–144`)**: Let `D ≥ 1`, `ε > 0`, `a ∈ (0, 1)`,
+/-- **Theorem 1 (`thm:main1`, `main.tex:128–144`)**: Let `D ≥ 1`, `ε > 0`, `a ∈ (0, 1)`,
 `e ∈ {-1, 1}`, `{b_n}_{n ≥ 1}` positive integers, and `{α_n}_{n ≥ 1}` nonzero algebraic integers
-with `α_n ≠ -b_n` satisfying `⌈α_n⌉ b_n ≤ ‖α_n‖ 2^((log_2 ‖α_n‖)^a)`, `‖α_n‖ ≤ ‖α_{n+1}‖`,
-`‖α_n‖ > n^(1 + ε)` eventually, `(Re(α_n / b_n) + 1/2) e ≥ 0` for all `n ≥ 1` with strict
-inequality infinitely often, and divergence in `ℝ` of
+with `α_n ≠ -b_n` when `e = -1` satisfying `⌈α_n⌉ b_n ≤ ‖α_n‖ 2^((log_2 ‖α_n‖)^a)`,
+`‖α_n‖ ≤ ‖α_{n+1}‖`, `‖α_n‖ > n^(1 + ε)` eventually, `(Re(α_n / b_n) + 1/2) e ≥ 0` for all
+`n ≥ 1` with strict inequality infinitely often, and divergence in `ℝ` of
 `‖α_n‖ ^ (1 / (D^n ∏_{i=1}^{n-1} (D_i + d_i)))`. Then
 `deg_{ℚ(α_1, α_2, …)} (∏_{n=1}^∞ (1 + b_n / α_n)) > D`. -/
 theorem thm_main1 {D : ℕ} (hD : 1 ≤ D) {ε a e : ℝ} (hε : 0 < ε) (ha0 : 0 < a) (ha1 : a < 1)
@@ -89,7 +90,7 @@ theorem thm_main1 {D : ℕ} (hD : 1 ≤ D) {ε a e : ℝ} (hε : 0 < ε) (ha0 : 
     (hb : ∀ n : ℕ, 1 ≤ n → 1 ≤ b n)
     (hα_int : ∀ n : ℕ, 1 ≤ n → IsIntegral ℤ (α n))
     (hα_ne : ∀ n : ℕ, 1 ≤ n → α n ≠ 0)
-    (hne_neg : ∀ n : ℕ, 1 ≤ n → α n ≠ -(b n : ℂ))
+    (hne_neg : e = -1 → ∀ n : ℕ, 1 ≤ n → α n ≠ -(b n : ℂ))
     (hhouse : ∀ n : ℕ, 1 ≤ n →
       TauCeti.house (α n) * (b n : ℝ) ≤ ‖α n‖ * (2 : ℝ) ^ ((Real.logb 2 ‖α n‖) ^ a))
     (hmono : ∀ n : ℕ, 1 ≤ n → ‖α n‖ ≤ ‖α (n + 1)‖)
@@ -136,17 +137,10 @@ theorem thm_main1_pos_sign {D : ℕ} (hD : 1 ≤ D) {ε a : ℝ} (hε : 0 < ε) 
         ∏ i ∈ Finset.Icc 1 (n - 1), (seqAbsDeg α i + seqRelDeg α i) : ℕ) : ℝ)))
       Filter.atTop (𝓝 L)) :
     (D : ℕ∞) < algDeg (IntermediateField.adjoin ℚ (α '' Set.Ici 1))
-      (∏' k : ℕ, (1 + (b (k + 1) : ℂ) / α (k + 1))) := by
-  have hne_neg : ∀ n : ℕ, 1 ≤ n → α n ≠ -(b n : ℂ) := by
-    intro n hn heq
-    have hb_ne : (b n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp (hb n hn))
-    have h1 := hre n hn
-    rw [heq, neg_div, div_self hb_ne] at h1
-    norm_num at h1
-  refine thm_main1 hD hε ha0 ha1 (Or.inr rfl) hb hα_int hα_ne hne_neg hhouse hmono hgrow
-    (fun n hn ↦ by simpa using hre n hn)
-    (hre_io.mono fun n hlt ↦ by simpa using hlt)
-    hdiv
+      (∏' k : ℕ, (1 + (b (k + 1) : ℂ) / α (k + 1))) :=
+  thm_main1 hD hε ha0 ha1 (Or.inr rfl) hb hα_int hα_ne (fun h ↦ absurd h (by norm_num))
+    hhouse hmono hgrow (fun n hn ↦ by simpa using hre n hn)
+    (hre_io.mono fun n hlt ↦ by simpa using hlt) hdiv
 
 /-- Transcendence corollary of Theorem 1: if the root-divergence condition holds for every
 `D ≥ 1`, then `∏_{n=1}^∞ (1 + b_n / α_n)` is transcendental over `ℚ(α_1, α_2, …)`. -/
@@ -155,7 +149,7 @@ theorem thm_main1_transcendental {ε a e : ℝ} (hε : 0 < ε) (ha0 : 0 < a) (ha
     (hb : ∀ n : ℕ, 1 ≤ n → 1 ≤ b n)
     (hα_int : ∀ n : ℕ, 1 ≤ n → IsIntegral ℤ (α n))
     (hα_ne : ∀ n : ℕ, 1 ≤ n → α n ≠ 0)
-    (hne_neg : ∀ n : ℕ, 1 ≤ n → α n ≠ -(b n : ℂ))
+    (hne_neg : e = -1 → ∀ n : ℕ, 1 ≤ n → α n ≠ -(b n : ℂ))
     (hhouse : ∀ n : ℕ, 1 ≤ n →
       TauCeti.house (α n) * (b n : ℝ) ≤ ‖α n‖ * (2 : ℝ) ^ ((Real.logb 2 ‖α n‖) ^ a))
     (hmono : ∀ n : ℕ, 1 ≤ n → ‖α n‖ ≤ ‖α (n + 1)‖)
@@ -179,7 +173,7 @@ theorem thm_main1_transcendental {ε a e : ℝ} (hε : 0 < ε) (ha0 : 0 < a) (ha
 
 /-! ### 2. Theorem 2 and Remark Variants (`main.tex:150–187`) -/
 
-/-- Unified master version of Theorem 2 ( and the subsequent Remark,
+/-- Unified master version of Theorem 2 (`thm:main2` and the subsequent Remark,
 `main.tex:150–187`): under the standing integrality, non-vanishing, monotonicity, polynomial
 growth, antidiagonal sum/house bounds, any of the four phase conditions `PhaseCondition α b`, and
 the factorial-root `limsup = ⊤` hypothesis, the infinite product of series `doubleProd α b` has
@@ -229,7 +223,7 @@ theorem thm_main2_of_phaseCondition {D : ℕ} (hD : 1 ≤ D) {ε : ℝ} (hε : 0
     lemma_upper_bound_2_lt hD hD_seq hε hmono hgrow' hlimsup 1 zero_lt_one M
   exact hlt.not_ge (hM N hNM)
 
-/-- **Theorem 2 (, `main.tex:150–176`)**: Degree lower bound
+/-- **Theorem 2 (`thm:main2`, `main.tex:150–176`)**: Degree lower bound
 `deg_{ℚ(α_{n,m})} (∏_{m=1}^∞ (1 + ∑_{n=1}^∞ b_{n,m} / α_{n,m})) > D` under the quadrant phase
 condition `Re(α_{n,m}) ≥ 0` and `e Im(α_{n,m}) ≥ 0` (`e ∈ {-1, 1}`). -/
 theorem thm_main2 {D : ℕ} (hD : 1 ≤ D) {ε e : ℝ} (hε : 0 < ε) (he : e = -1 ∨ e = 1)
@@ -253,7 +247,7 @@ theorem thm_main2 {D : ℕ} (hD : 1 ≤ D) {ε e : ℝ} (hε : 0 < ε) (he : e =
       (IntermediateField.adjoin ℚ {z | ∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ z = α n m})
       (doubleProd α b) :=
   thm_main2_of_phaseCondition hD hε hb hα_int hα_ne hmono hgrow hsum_diag hprod_house
-    (Or.inl ⟨e, he, hquad⟩) hlimsup
+    ((PhaseCondition_def α b).mpr (Or.inl ⟨e, he, hquad⟩)) hlimsup
 
 /-- **Remark after Theorem 2, Bullet 1 (`main.tex:183`)**: Degree lower bound `> D` when
 `Re(α_{n,m} / b_{n,m}) ≥ -1/2` for sufficiently large `n + m` with strict inequality infinitely
@@ -288,7 +282,9 @@ theorem thm_main2_remark_bullet1 {D : ℕ} (hD : 1 ≤ D) {ε e : ℝ} (hε : 0 
     obtain ⟨k, hMk, n, m, hn, hm, hknm, hlt⟩ := (Filter.frequently_atTop.mp hre_io) M
     exact ⟨n, m, hn, hm, hMk.trans hknm, hlt⟩
   exact thm_main2_of_phaseCondition hD hε hb hα_int hα_ne hmono hgrow hsum_diag hprod_house
-    (Or.inr (Or.inl ⟨e, he, ⟨M₀, fun n m hn hm hM ↦ hM₀ M₀ le_rfl n m hn hm hM⟩, hre_io', hsector⟩))
+    ((PhaseCondition_def α b).mpr
+      (Or.inr (Or.inl ⟨e, he, ⟨M₀, fun n m hn hm hM ↦ hM₀ M₀ le_rfl n m hn hm hM⟩,
+        hre_io', hsector⟩)))
     hlimsup
 
 /-- **Remark after Theorem 2, Bullet 2 (`main.tex:184`)**: Degree lower bound `> D` when
@@ -314,7 +310,7 @@ theorem thm_main2_remark_bullet2 {D : ℕ} (hD : 1 ≤ D) {ε : ℝ} (hε : 0 < 
       (IntermediateField.adjoin ℚ {z | ∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ z = α n m})
       (doubleProd α b) :=
   thm_main2_of_phaseCondition hD hε hb hα_int hα_ne hmono hgrow hsum_diag hprod_house
-    (Or.inr (Or.inr (Or.inl hcone))) hlimsup
+    ((PhaseCondition_def α b).mpr (Or.inr (Or.inr (Or.inl hcone)))) hlimsup
 
 /-- **Remark after Theorem 2, Bullet 3 (`main.tex:185`)**: Degree lower bound `> D` in the left
 half-plane cone `Re(α_{n,m}) ≤ 0`, `|Im(α_{n,m})| ≤ R |Re(α_{n,m})|` under row-sum bound `X < 1`
@@ -342,7 +338,8 @@ theorem thm_main2_remark_bullet3 {D : ℕ} (hD : 1 ≤ D) {ε X R : ℝ} (hε : 
       (IntermediateField.adjoin ℚ {z | ∃ n m : ℕ, 1 ≤ n ∧ 1 ≤ m ∧ z = α n m})
       (doubleProd α b) :=
   thm_main2_of_phaseCondition hD hε hb hα_int hα_ne hmono hgrow hsum_diag hprod_house
-    (Or.inr (Or.inr (Or.inr ⟨X, R, hX0, hX1, hR0, hXR, hXsum, hleft⟩))) hlimsup
+    ((PhaseCondition_def α b).mpr
+      (Or.inr (Or.inr (Or.inr ⟨X, R, hX0, hX1, hR0, hXR, hXsum, hleft⟩)))) hlimsup
 
 /-- Transcendence corollary of Theorem 2: if the factorial-root `limsup = ⊤` condition holds for
 every `D ≥ 1`, then `doubleProd α b` is transcendental over `ℚ(α_{n,m} : n, m ≥ 1)`. -/
@@ -805,7 +802,7 @@ theorem nonvacuous_thm_main1 (e : ℝ) (he : e = -1 ∨ e = 1) :
     rw [← hadjoin_eq]
     obtain ⟨n₀, -, hgrow_fn⟩ := hgrow
     exact thm_main1_transcendental zero_lt_one (by norm_num) (by norm_num) he hb1 hα_int hα_ne
-      hne_neg hhouse hmono (eventually_atTop.mpr ⟨n₀, hgrow_fn⟩) hre
+      (fun _ ↦ hne_neg) hhouse hmono (eventually_atTop.mpr ⟨n₀, hgrow_fn⟩) hre
       (Filter.frequently_atTop.mpr fun M ↦
         ⟨max M 1, le_max_left _ _, hre_pos _ (le_max_right _ _)⟩)
       hdiv
@@ -1197,7 +1194,7 @@ theorem nonvacuous_thm_main2 :
     rw [hre_eq, him_eq, abs_of_nonneg (Nat.cast_nonneg _)]
     linarith [Nat.cast_nonneg (α := ℝ) (diagWitnessScale (n + m))]
   exact ⟨b, α, hb1, hα_int, hα_ne, hmono, hgrow, hsum_diag, hprod_house, hquad, hcone, habs_two,
-    hadjoin_eq, htrans (Or.inl ⟨1, Or.inr rfl, hquad⟩)⟩
+    hadjoin_eq, htrans ((PhaseCondition_def α b).mpr (Or.inl ⟨1, Or.inr rfl, hquad⟩))⟩
 
 /-- **Joint-hypothesis non-vacuity and transcendence witness for Remark Bullet 1 (`main.tex:183`)**:
 concrete Gaussian integers `α_{n,m} = S_{n+m} (1 + 2 i)` and `b_{n,m} = 1` generate `ℚ(i)`
@@ -1242,10 +1239,10 @@ theorem nonvacuous_thm_main2_remark_bullet1 :
     have him_eq : (α n m).im = 2 * (diagWitnessScale (n + m) : ℝ) := by simp [α]; ring
     rw [hre_eq, him_eq, abs_of_nonneg (Nat.cast_nonneg _)]
     linarith [Nat.cast_nonneg (α := ℝ) (diagWitnessScale (n + m))]
-  have hphase : PhaseCondition α b := Or.inr (Or.inl ⟨1, Or.inr rfl,
+  have hphase : PhaseCondition α b := (PhaseCondition_def α b).mpr (Or.inr (Or.inl ⟨1, Or.inr rfl,
     ⟨0, fun n m hn hm _ ↦ (hre_gt n m hn hm).le⟩,
     fun M ↦ ⟨M + 1, 1, Nat.succ_pos M, le_rfl, by omega, hre_gt (M + 1) 1 (Nat.succ_pos M) le_rfl⟩,
-    hsector⟩)
+    hsector⟩))
   exact ⟨b, α, hb1, hα_int, hα_ne, hmono, hgrow, hsum_diag, hprod_house, hre_gt, hsector,
     habs_two, hadjoin_eq, htrans hphase⟩
 
@@ -1329,9 +1326,9 @@ theorem nonvacuous_thm_main2_remark_bullet3 :
     refine ⟨by linarith, ?_⟩
     rw [abs_of_nonpos (by linarith), abs_of_nonpos (by linarith)]
     linarith
-  have hphase : PhaseCondition α b :=
-    Or.inr (Or.inr (Or.inr ⟨1 / 4, 1 / 2, by norm_num, by norm_num, by norm_num, hXR,
-      hXsum, hleft⟩))
+  have hphase : PhaseCondition α b := (PhaseCondition_def α b).mpr
+    (Or.inr (Or.inr (Or.inr ⟨1 / 4, 1 / 2, by norm_num, by norm_num, by norm_num, hXR,
+      hXsum, hleft⟩)))
   exact ⟨1 / 4, 1 / 2, b, α, by norm_num, by norm_num, by norm_num, hXR, hb1, hα_int, hα_ne,
     hmono, hgrow, hsum_diag, hprod_house, hXsum, hleft, habs_two, hadjoin_eq, htrans hphase⟩
 

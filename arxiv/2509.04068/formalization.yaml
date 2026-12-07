@@ -3,7 +3,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2509.04068"
-  description: "Lean 4 formalization of \"Classification of thin Jordan schemes\" (arXiv:2509.04068v1)."
+  description: "Lean 4 formalization of \"Classification of thin Jordan schemes\" (arXiv:2509.04068v3)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -21,10 +21,10 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2026
-    url: "https://arxiv.org/abs/2509.04068v1"
+    url: "https://arxiv.org/abs/2509.04068v3"
     source_category: "arxiv"
     arxiv: "2509.04068"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     doi: "10.5802/alco.489"
 
 related_formalizations:
@@ -41,9 +41,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

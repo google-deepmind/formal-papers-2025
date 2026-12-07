@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xun Tang, Haoxuan Chen, Yuehaw Khoo, Lexing
    Ying, "Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State",
-   arXiv:2512.03333 (v1), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
+   arXiv:2512.03333 (v2), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Probability.ProbabilityMassFunction.Integrals
 # Random Pauli Classical Shadow Protocol and Unbiasedness
 
 This module formalizes the single-qubit and multi-qubit random Pauli classical shadow protocol
-(`huang2020predicting`) from `arXiv:2512.03333v1` (`sn-article.tex` §2, §3.2, §4.2):
+(`huang2020predicting`) from `arXiv:2512.03333v2` (`sn-article.tex` §2, §3.2, §4.2):
 
 * Single-qubit Pauli eigenprojectors `singlePauliProj` and single-qubit snapshots `singleSnapshot`.
 * Multi-qubit measurement projectors `pauliMeasurementProj`, outcome probability `pauliOutcomeProb`,

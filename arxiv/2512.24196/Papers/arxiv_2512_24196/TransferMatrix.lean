@@ -15,10 +15,10 @@ public import Papers.arxiv_2512_24196.VertexOperators
 public import Papers.arxiv_2512_24196.SymmetricInterlacing
 
 /-!
-# Transfer-Matrix Operator Products and Generating Series (`arXiv:2512.24196v1`, Section 4.1)
+# Transfer-Matrix Operator Products and Generating Series (`arXiv:2512.24196v2`, Section 4.1)
 
 First half of Section 4.1 (lines 1923–2010) of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under standard Lean axioms
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under standard Lean axioms
 (with the color weight operators and staircase factorizations of lines 1926–2295 in
 `StaircaseTransfer.lean`):
 

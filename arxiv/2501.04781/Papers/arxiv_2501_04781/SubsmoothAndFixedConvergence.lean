@@ -13,8 +13,13 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.ProxRegularConvergence
+public import Papers.arxiv_2501_04781.Defs
 
+import Papers.arxiv_2501_04781.CatchingUpGrid
+import Papers.arxiv_2501_04781.CatchingUpScheme
+import Papers.arxiv_2501_04781.ProxRegularConvergence
+import Papers.arxiv_2501_04781.WeakCompactConvergence
+import Papers.arxiv_2501_04781.WeakDerivCompact
 import Mathlib.Analysis.LocallyConvex.WeakSpace
 import TauCeti.Analysis.Normed.Module.Dual.Reflexive.WeakCompact
 import TauCeti.Topology.ContinuousMap.Ascoli
@@ -28,11 +33,11 @@ Formalization of Sections 5 and 6 of Garrido–Lioi–Vilches
 - **Theorem 5.1 (`inexactCatchingUp_subseq_tendsto_of_isEquiUniformlySubsmooth`)**: When the moving
   sets `(C(t))_{t \in [0, T]}` are equi-uniformly subsmooth and ball-compact, the inexact
   catching-up sequence `(x_n)` converges uniformly (up to a subsequence) to a Lipschitz continuous
-  solution $x(\cdot)$ of `\eqref{SP}`.
+  solution $x(\cdot)$ of Eq. (6).
 - **Theorem 6.1 (`inexactCatchingUp_subseq_tendsto_fixedSet`)**: When the moving set is fixed
   $C(t) \equiv C_0$ with $C_0$ closed and ball-compact (with no regularity assumption on $C_0$),
   `(x_n)` converges uniformly (up to a subsequence) to a Lipschitz solution $x(\cdot)$ of
-  `\eqref{fixed-set-SP}` satisfying $\|\dot{x}(t)\| \le 2(h(x(t)) + \sqrt{\gamma})$ a.e. on
+  Eq. (18) satisfying $\|\dot{x}(t)\| \le 2(h(x(t)) + \sqrt{\gamma})$ a.e. on
   $[0, T]$.
 
 ## Main declarations
@@ -51,7 +56,7 @@ Formalization of Sections 5 and 6 of Garrido–Lioi–Vilches
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -375,9 +380,11 @@ private lemma catchingUp_subseq_mazur_data [CompleteSpace H]
       rw [Set.uIoc_of_le hT.le, ae_restrict_iff' measurableSet_Ioc]
       filter_upwards [ae_restrict_iff' measurableSet_Icc |>.mp (hf_norm_ae z)] with s hs hmem
       exact hs (Set.Ioc_subset_Icc_self hmem)
+    have : Fact (volume (Set.uIoc 0 T) < ⊤) := ⟨measure_Ioc_lt_top⟩
     exact intervalIntegrable_iff.mpr
-      (Measure.integrableOn_of_bounded measure_Ioc_lt_top.ne
-        (hF3.2 z).1.aestronglyMeasurable hae_uIoc)
+      (Integrable.of_bound
+        ((hF3.2 z).1.mono_set (by rw [Set.uIoc_of_le hT.le]; exact Set.Ioc_subset_Icc_self))
+        (h z + Real.sqrt γ) hae_uIoc)
   have hcurve_ac_props : ∀ n > 0,
       IntervalIntegrable (inexactCatchingUpDeriv T n f (xGrid n)) volume 0 T ∧
       (∀ t ∈ Set.Icc 0 T,
@@ -631,7 +638,7 @@ section SubsmoothConvergence
 /-- **Theorem 5.1 (`arXiv:2501.04781`, Section 5)**: if `(C(t))_{t ∈ [0, T]}` is
 equi-uniformly subsmooth and each `C(t)` is ball-compact, then the inexact catching-up sequence
 `(x_n)` converges uniformly on `[0, T]` (up to a subsequence) to a Lipschitz continuous solution
-`x` of the perturbed sweeping process `\eqref{SP}`. -/
+`x` of the perturbed sweeping process (Eq. (6)). -/
 theorem inexactCatchingUp_subseq_tendsto_of_isEquiUniformlySubsmooth {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
     {C : ℝ → Set H} {F : ℝ → H → Set H} {f : ℝ → H → H} {h : H → ℝ} {T L_h γ L_C : ℝ} {x₀ : H}
@@ -796,7 +803,7 @@ section FixedSetConvergence
 
 /-- **Theorem 6.1 (`arXiv:2501.04781`, Section 6)**: if `C₀ : Set H` is closed and ball-compact
 (with no regularity assumption on `C₀`), then the inexact catching-up sequence `(x_n)` for the
-fixed-set sweeping process `\eqref{fixed-set-SP}` converges uniformly on `[0, T]` (up to a
+fixed-set sweeping process (Eq. (18)) converges uniformly on `[0, T]` (up to a
 subsequence) to a Lipschitz solution `x` satisfying
 `‖deriv x t‖ ≤ 2 * (h (x t) + Real.sqrt γ)` almost everywhere on `[0, T]`. -/
 theorem inexactCatchingUp_subseq_tendsto_fixedSet {H : Type*}

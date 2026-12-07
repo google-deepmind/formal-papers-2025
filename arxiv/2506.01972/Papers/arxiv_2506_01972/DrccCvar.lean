@@ -48,8 +48,8 @@ Formalization of the first part of Section IV-B of `arXiv:2506.01972v1`:
 ## Source correspondence
 
 - `final.tex`, Section IV-B:
-  - Problem **P1** and `\label{51}`: `IsP1Feasible`, `IsTaskDrccFeasible`.
-  - `\label{equation30}` and CVaR-DRCC relation: `prob_le_rvExpectedShortfall_ge`,
+  - Problem **P1** (Eq. (26)) and Eq. (27): `IsP1Feasible`, `IsTaskDrccFeasible`.
+  - Eq. (28) and CVaR-DRCC relation: `prob_le_rvExpectedShortfall_ge`,
     `drcc_of_forall_rvExpectedShortfall_nonpos`, `drcc_of_worstCaseCvar_nonpos`,
     `exists_drcc_true_worstCaseCvar_pos_nonlinear`.
 
@@ -304,11 +304,29 @@ inequality, in fact `4 / 5 ≤ P.real {ξ | φ ξ ≤ 0}`), yet `worstCaseCvar 0
 (attained on `bernoulliMeasure (5 / 2) (-2 / 5) (4 / 29)`). -/
 theorem exists_drcc_true_worstCaseCvar_pos_nonlinear :
     ∃ (μ σ α : ℝ) (φ : ℝ → ℝ),
-      0 < α ∧ α < 1 ∧
+      0 < σ ∧ 0 < α ∧ α < 1 ∧
+      Continuous φ ∧ Measurable φ ∧ ConvexOn ℝ Set.univ φ ∧
+      (∀ P ∈ momentAmbiguitySet μ σ, Integrable φ P) ∧
       (∀ P ∈ momentAmbiguitySet μ σ, α ≤ P.real {ξ : ℝ | φ ξ ≤ 0}) ∧
       0 < worstCaseCvar μ σ φ α := by
   let φ : ℝ → ℝ := fun ξ ↦ max (ξ - 2) 0
-  refine ⟨0, 1, 1 / 2, φ, by norm_num, by norm_num, ?_, ?_⟩
+  have hcont : Continuous φ := (continuous_id.sub continuous_const).max continuous_const
+  have hmeas : Measurable φ := hcont.measurable
+  have hconv : ConvexOn ℝ Set.univ φ := by
+    refine ⟨convex_univ, fun x _ y _ a b ha hb hab ↦ ?_⟩
+    simp only [φ, smul_eq_mul]
+    have hlin : a * x + b * y - 2 = a * (x - 2) + b * (y - 2) := by
+      calc
+        a * x + b * y - 2 = a * x + b * y - 2 * (a + b) := by rw [hab, mul_one]
+        _ = a * (x - 2) + b * (y - 2) := by ring
+    rw [hlin]
+    refine max_le (add_le_add (mul_le_mul_of_nonneg_left (le_max_left _ _) ha)
+      (mul_le_mul_of_nonneg_left (le_max_left _ _) hb)) ?_
+    exact add_nonneg (mul_nonneg ha (le_max_right _ _)) (mul_nonneg hb (le_max_right _ _))
+  have hint : ∀ Q ∈ momentAmbiguitySet 0 1, Integrable φ Q := fun Q hQ ↦ by
+    rcases mem_momentAmbiguitySet_iff.mp hQ with ⟨_, hQ_Lp, _, _⟩
+    exact ((hQ_Lp.integrable one_le_two).sub (integrable_const (2 : ℝ))).sup (integrable_const 0)
+  refine ⟨0, 1, 1 / 2, φ, by norm_num, by norm_num, by norm_num, hcont, hmeas, hconv, hint, ?_, ?_⟩
   · intro P hP
     rcases mem_momentAmbiguitySet_iff.mp hP with ⟨hprob, hLp, hmean, hvar⟩
     have hvar' : variance id P = 1 := by simpa using hvar

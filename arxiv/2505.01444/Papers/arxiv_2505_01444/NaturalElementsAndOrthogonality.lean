@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,7 +11,9 @@ module
 -/
 
 public import Papers.arxiv_2505_01444.SimpleIdealsAndOrthogonality
+public import PaperLib.Algebra.EvolutionAlgebra.NaturalVector
 public import Mathlib.Data.Set.Card
+public import Mathlib.Order.SupIndep
 
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 import Mathlib.LinearAlgebra.Basis.VectorSpace
@@ -27,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Natural Elements, Separating Bases, and Orthogonal Idempotent Families
 
 This module formalizes the middle part of Section 4.2 (`main.tex` lines 1070–1104) of Alejandro
-González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`) under
+González Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`) under
 standard Lean axioms: coherent choices of minimal elements and socle dimension bounds, separating
 bases, natural elements and idempotents, and orthogonal minimal and natural idempotent families.
 
@@ -53,10 +55,10 @@ bases, natural elements and idempotents, and orthogonal minimal and natural idem
 
 ## Source correspondence
 
-`main.tex`, Section 4.2 (lines 1070–1104): Def `\ref{81}` & Prop
-`\ref{82}` L1070–1078 (`MinId`, `IsCoherentChoice`, `prop82CounterAlg`,
+`main.tex`, Section 4.2 (lines 1070–1104): Def 81 & Prop
+82 L1070–1078 (`MinId`, `IsCoherentChoice`, `prop82CounterAlg`,
 `iSupIndep_minId_of_isSemiprimeAlg`, `card_nonLinear_minId_le_of_isSemiprimeAlg`); Defs
-`\ref{83}`–`\ref{84}` & Prop `\ref{85}` L1080–1098 (`BasisSeparates`, `IsNaturalElement`,
+83–84 & Prop 85 L1080–1098 (`BasisSeparates`, `IsNaturalElement`,
 `IsNaturalIdempotent`, `isMinimalIdempotent_of_isNaturalIdempotent`,
 `exists_smul_self_isMinimalIdempotent_of_mul_mem_span`); discussion L1100–1104
 (`isNonzeroIdempotent_add_of_isMinimalIdempotent_ne`,
@@ -64,8 +66,8 @@ bases, natural elements and idempotents, and orthogonal minimal and natural idem
 `mem_iInter_span_compl_of_naturalIdempotents`,
 `algSpan_eq_span_and_isEvolutionIdeal_of_naturalIdempotents`,
 `algSpan_eq_span_and_isEvolutionSubalgebra_of_minimalIdempotents`). Note: lines 1106–1129
-(`elemDim`, Defs `\ref{86}`–`\ref{87}`, and Theorem `\ref{88}`) continue in
-`Papers.«arxiv-2505.01444».OrthogonalBipartiteBases`.
+(`elemDim`, Defs 86–87, and Theorem 88) continue in
+`Papers.arxiv_2505_01444.OrthogonalBipartiteBases`.
 
 ## Formalization notes
 
@@ -73,7 +75,7 @@ bases, natural elements and idempotents, and orthogonal minimal and natural idem
   `C ∩ D = ∅`; the disjointness condition `Disjoint C D` is required for separation (as used in
   line 1100 where `D = B \ {e₁}`) and makes `BasisSeparates b c d` equivalent to disjoint basis
   supports (`basisSeparates_iff_disjoint_support`).
-- Proposition `\ref{82}` (lines 1072–1078): pairwise trivial intersections `I ∩ J = ⊥` among
+- Proposition 82 (lines 1072–1078): pairwise trivial intersections `I ∩ J = ⊥` among
   distinct minimal ideals do not imply supremum independence (`iSupIndep`), so the dimension bound
   `#(non-linear minimal ideals) ≤ dim(soc(A)) - dim(span(range f))` fails in general even for
   finite-dimensional commutative associative algebras. On the 6D commutative associative `ℚ`-algebra
@@ -82,12 +84,12 @@ bases, natural elements and idempotents, and orthogonal minimal and natural idem
   (`prop82CounterAlg_not_bound`). Supremum independence of minimal ideals holds under
   semiprimeness (`iSupIndep_minId_of_isSemiprimeAlg`), yielding the sharp repaired bound
   (`card_nonLinear_minId_le_of_isSemiprimeAlg`).
-- Note on Proposition `\ref{85}` (lines 1090–1092): an idempotent `a ≠ 0` satisfying `A a = K a`
+- Note on Proposition 85 (lines 1090–1092): an idempotent `a ≠ 0` satisfying `A a = K a`
   is a minimal idempotent but need not be natural over fields of characteristic `2`
   (`prop85NotNaturalAlg_witness` over `ZMod 2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -110,7 +112,7 @@ def MinIdSet : Set (Submodule K A) :=
   {I | IsMinimalIdeal K I}
 
 theorem minIdSet_def :
-    MinIdSet K A = {I : Submodule K A | IsMinimalIdeal K I} := rfl
+    MinIdSet K A = {I : Submodule K A | IsMinimalIdeal K I} := by rfl
 
 @[simp, grind =] theorem mem_minIdSet_iff
     {I : Submodule K A} : I ∈ MinIdSet K A ↔ IsMinimalIdeal K I := Iff.rfl
@@ -125,9 +127,9 @@ def IsCoherentChoice (f : MinId K A → A) : Prop :=
   ∀ I : MinId K A, tidSpan K {f I} = I.1
 
 theorem isCoherentChoice_def (f : MinId K A → A) :
-    IsCoherentChoice K f = (∀ I : MinId K A, tidSpan K {f I} = I.1) := rfl
+    IsCoherentChoice K f = (∀ I : MinId K A, tidSpan K {f I} = I.1) := by rfl
 
-@[simp, grind =] theorem isCoherentChoice_iff (f : MinId K A → A) :
+@[grind =] theorem isCoherentChoice_iff (f : MinId K A → A) :
     IsCoherentChoice K f ↔ ∀ I : MinId K A, tidSpan K {f I} = I.1 := Iff.rfl
 
 /-- The `K`-linear subspace spanned by the range of a choice `f : MinId K A → A`. -/
@@ -135,7 +137,7 @@ def coherentChoiceSpan (f : MinId K A → A) : Submodule K A :=
   Submodule.span K (Set.range f)
 
 theorem coherentChoiceSpan_def (f : MinId K A → A) :
-    coherentChoiceSpan K f = Submodule.span K (Set.range f) := rfl
+    coherentChoiceSpan K f = Submodule.span K (Set.range f) := by rfl
 
 variable {K}
 
@@ -146,7 +148,7 @@ theorem IsCoherentChoice.mem {f : MinId K A → A} (hf : IsCoherentChoice K f) (
 theorem IsCoherentChoice.ne_zero {f : MinId K A → A} (hf : IsCoherentChoice K f)
     (I : MinId K A) : f I ≠ 0 := by
   intro h0
-  apply I.2.1
+  apply ((isMinimalIdeal_iff K _).mp I.2).1
   rw [← hf I, h0, tidSpan_singleton_zero]
 
 theorem IsCoherentChoice.injective {f : MinId K A → A} (hf : IsCoherentChoice K f) :
@@ -303,8 +305,11 @@ instance : IsScalarTower ℚ prop82CounterAlg prop82CounterAlg where
 instance : SMulCommClass ℚ prop82CounterAlg prop82CounterAlg where
   smul_comm r x y := by ext <;> simp [qIMul] <;> ring
 
-theorem isAssociativeAlg_prop82CounterAlg : IsAssociativeAlg prop82CounterAlg := mul_assoc
-theorem isCommutativeAlg_prop82CounterAlg : IsCommutativeAlg prop82CounterAlg := mul_comm
+theorem isAssociativeAlg_prop82CounterAlg : IsAssociativeAlg prop82CounterAlg := by
+  rw [isAssociativeAlg_def]; exact mul_assoc
+
+theorem isCommutativeAlg_prop82CounterAlg : IsCommutativeAlg prop82CounterAlg := by
+  rw [isCommutativeAlg_def]; exact mul_comm
 
 theorem finrank_prop82CounterAlg : Module.finrank ℚ prop82CounterAlg = 6 := by
   let e : prop82CounterAlg ≃ₗ[ℚ] (ℚ × ℚ) × (ℚ × ℚ) × (ℚ × ℚ) :=
@@ -325,7 +330,7 @@ def prop82CounterIdeal (q : Fin 5) : Submodule ℚ prop82CounterAlg where
     simp only [prop82CounterAlg_smul_v, prop82CounterAlg_smul_u]
     rw [ha.2, smul_comm]⟩
 
-@[simp, grind =] theorem mem_prop82CounterIdeal_iff (q : Fin 5) {w : prop82CounterAlg} :
+@[grind =] theorem mem_prop82CounterIdeal_iff (q : Fin 5) {w : prop82CounterAlg} :
     w ∈ prop82CounterIdeal q ↔ w.z = 0 ∧ w.v = (q : ℚ) • w.u := Iff.rfl
 
 theorem prop82CounterIdeal_injective : Function.Injective prop82CounterIdeal := by
@@ -338,6 +343,7 @@ theorem prop82CounterIdeal_injective : Function.Injective prop82CounterIdeal := 
 
 theorem isMinimalIdeal_prop82CounterIdeal (q : Fin 5) :
     IsMinimalIdeal ℚ (prop82CounterIdeal q) := by
+  rw [isMinimalIdeal_iff]
   refine ⟨fun hbot ↦ ?_, ⟨fun a x hx ↦ ?_, fun x hx a ↦ ?_⟩, fun J hJ hJne hJI ↦
     le_antisymm hJI fun y hy ↦ ?_⟩
   · have hm : (⟨(0, 0), (1, 0), ((q : ℚ), 0)⟩ : prop82CounterAlg) ∈ prop82CounterIdeal q :=
@@ -394,6 +400,7 @@ private lemma socle_prop82CounterAlg_eq : socle ℚ prop82CounterAlg = prop82Soc
   refine le_antisymm ?_ ?_
   · rw [socle_eq_iSup_minId]
     refine iSup_le fun I x hx ↦ ?_
+    have hI := (isMinimalIdeal_iff ℚ _).mp I.2
     by_contra hx1
     rw [mem_prop82SocleIdeal_iff] at hx1
     let zInv : ℚ × ℚ :=
@@ -417,13 +424,13 @@ private lemma socle_prop82CounterAlg_eq : socle ℚ prop82CounterAlg = prop82Soc
           rw [prop82CounterAlg_mul_v]
           change qIMul x.z (qIMul y.v zInv) + qIMul (0, 0) x.v = y.v
           rw [hv]; simp [qIMul])
-      exact hmul ▸ I.2.2.1.2 x hx b
+      exact hmul ▸ hI.2.1.2 x hx b
     have hM_ne : prop82SocleIdeal ≠ ⊥ := fun hbot ↦ by
       have hm : (⟨(0, 0), (1, 0), (0, 0)⟩ : prop82CounterAlg) ∈ prop82SocleIdeal := rfl
       rw [hbot, Submodule.mem_bot] at hm
       have h0 := congrArg (fun x : prop82CounterAlg ↦ x.u.1) hm
       simp at h0
-    have hM_eq := I.2.2.2 prop82SocleIdeal
+    have hM_eq := hI.2.2 prop82SocleIdeal
       ⟨fun a u hu ↦ by rw [mem_prop82SocleIdeal_iff] at hu ⊢; simp [hu, qIMul],
        fun u hu a ↦ by rw [mem_prop82SocleIdeal_iff] at hu ⊢; simp [hu, qIMul]⟩
       hM_ne hM_le
@@ -499,11 +506,13 @@ private lemma disjoint_of_ne_minId {K A : Type*} [Semiring K] [NonUnitalNonAssoc
     [Module K A] {I J : MinId K A} (hIJ : I ≠ J) : Disjoint I.1 J.1 := by
   rw [disjoint_iff]
   by_contra hne
+  have hI := (isMinimalIdeal_iff K _).mp I.2
+  have hJ := (isMinimalIdeal_iff K _).mp J.2
   have hinf_id : NonAssocAlgebra.IsTwoSidedIdealSubmodule K (I.1 ⊓ J.1) :=
-    ⟨fun a x hx ↦ ⟨I.2.2.1.1 a x hx.1, J.2.2.1.1 a x hx.2⟩,
-     fun x hx a ↦ ⟨I.2.2.1.2 x hx.1 a, J.2.2.1.2 x hx.2 a⟩⟩
-  have hI_eq : I.1 ⊓ J.1 = I.1 := I.2.2.2 (I.1 ⊓ J.1) hinf_id hne inf_le_left
-  have hJ_eq : I.1 ⊓ J.1 = J.1 := J.2.2.2 (I.1 ⊓ J.1) hinf_id hne inf_le_right
+    ⟨fun a x hx ↦ ⟨hI.2.1.1 a x hx.1, hJ.2.1.1 a x hx.2⟩,
+     fun x hx a ↦ ⟨hI.2.1.2 x hx.1 a, hJ.2.1.2 x hx.2 a⟩⟩
+  have hI_eq : I.1 ⊓ J.1 = I.1 := hI.2.2 (I.1 ⊓ J.1) hinf_id hne inf_le_left
+  have hJ_eq : I.1 ⊓ J.1 = J.1 := hJ.2.2 (I.1 ⊓ J.1) hinf_id hne inf_le_right
   exact hIJ (Subtype.ext (hI_eq.symm.trans hJ_eq))
 
 /-- In any semiprime `K`-algebra `A`, the family of all minimal two-sided ideals is supremum
@@ -516,12 +525,14 @@ theorem iSupIndep_minId_of_isSemiprimeAlg {K A : Type*} [CommSemiring K]
   rw [disjoint_iff]
   let S : Submodule K A := ⨆ (J : MinId K A) (_ : J ≠ I), J.1
   change I.1 ⊓ S = ⊥
+  have hI := (isMinimalIdeal_iff K _).mp I.2
   have hS_id : NonAssocAlgebra.IsTwoSidedIdealSubmodule K S :=
-    isTwoSidedIdealSubmodule_iSup fun J ↦ isTwoSidedIdealSubmodule_iSup fun _ ↦ J.2.2.1
+    isTwoSidedIdealSubmodule_iSup fun J ↦
+      isTwoSidedIdealSubmodule_iSup fun _ ↦ ((isMinimalIdeal_iff K _).mp J.2).2.1
   have hinf_id : NonAssocAlgebra.IsTwoSidedIdealSubmodule K (I.1 ⊓ S) :=
-    ⟨fun a x hx ↦ ⟨I.2.2.1.1 a x hx.1, hS_id.1 a x hx.2⟩,
-     fun x hx a ↦ ⟨I.2.2.1.2 x hx.1 a, hS_id.2 x hx.2 a⟩⟩
-  refine hsemi (I.1 ⊓ S) hinf_id ?_
+    ⟨fun a x hx ↦ ⟨hI.2.1.1 a x hx.1, hS_id.1 a x hx.2⟩,
+     fun x hx a ↦ ⟨hI.2.1.2 x hx.1 a, hS_id.2 x hx.2 a⟩⟩
+  refine (isSemiprimeAlg_iff K A).mp hsemi (I.1 ⊓ S) hinf_id ?_
   rw [← le_bot_iff, NonAssocAlgebra.mulSubmodule_le_iff]
   intro x hx y hy
   rw [Submodule.mem_bot]
@@ -533,7 +544,7 @@ theorem iSupIndep_minId_of_isSemiprimeAlg {K A : Type*} [CommSemiring K]
     induction hz using Submodule.iSup_induction' with
     | mem hJI w hw =>
       exact (Submodule.mem_bot K).mp <| (disjoint_of_ne_minId hJI.symm).eq_bot ▸
-        ⟨I.2.2.1.2 x hxI w, J.2.2.1.1 x w hw⟩
+        ⟨hI.2.1.2 x hxI w, ((isMinimalIdeal_iff K _).mp J.2).2.1.1 x w hw⟩
     | zero => exact mul_zero x
     | add _ _ _ _ hu hv => rw [mul_add, hu, hv, add_zero]
   | zero => exact mul_zero x
@@ -571,10 +582,11 @@ theorem card_nonLinear_minId_le_of_iSupIndep {K A : Type*} [Field K]
   have hfin_minId : Finite (MinId K A) := hli.finite
   let _ : Fintype (MinId K A) := Fintype.ofFinite (MinId K A)
   have hchoose : ∀ I : T, ∃ x : A, x ∈ I.1.1 ∧ x ∉ K ∙ f I.1 := fun I ↦ by
+    have hI := (isMinimalIdeal_iff K _).mp I.1.2
     obtain ⟨a, ha⟩ := hT I.1 I.2
     rcases ha with hal | har
-    · exact ⟨a * f I.1, I.1.2.2.1.1 a (f I.1) (hf.mem I.1), hal⟩
-    · exact ⟨f I.1 * a, I.1.2.2.1.2 (f I.1) (hf.mem I.1) a, har⟩
+    · exact ⟨a * f I.1, hI.2.1.1 a (f I.1) (hf.mem I.1), hal⟩
+    · exact ⟨f I.1 * a, hI.2.1.2 (f I.1) (hf.mem I.1) a, har⟩
   choose x hx_mem hx_not using hchoose
   let P : MinId K A → Submodule K A := fun I ↦
     (K ∙ f I) ⊔ ⨆ (h : I ∈ T), K ∙ x ⟨I, h⟩
@@ -621,7 +633,7 @@ end Prop82Repaired
 
 end CoherentChoices
 
-/-! ### 2. Basis separation (Definition `\ref{83}`) -/
+/-! ### 2. Basis separation (Definition 83) -/
 
 section BasisSeparation
 
@@ -638,9 +650,9 @@ def BasisSeparates (b : Module.Basis ι K A) (c d : A) : Prop :=
 theorem basisSeparates_def (b : Module.Basis ι K A) (c d : A) :
     BasisSeparates b c d =
       (∃ C D : Set ι, Disjoint C D ∧ C ∪ D = Set.univ ∧
-        c ∈ Submodule.span K (b '' C) ∧ d ∈ Submodule.span K (b '' D)) := rfl
+        c ∈ Submodule.span K (b '' C) ∧ d ∈ Submodule.span K (b '' D)) := by rfl
 
-@[simp, grind =] theorem basisSeparates_iff (b : Module.Basis ι K A) (c d : A) :
+@[grind =] theorem basisSeparates_iff (b : Module.Basis ι K A) (c d : A) :
     BasisSeparates b c d ↔
       ∃ C D : Set ι, Disjoint C D ∧ C ∪ D = Set.univ ∧
         c ∈ Submodule.span K (b '' C) ∧ d ∈ Submodule.span K (b '' D) := Iff.rfl
@@ -666,7 +678,7 @@ end Def83
 
 end BasisSeparation
 
-/-! ### 3. Natural elements, natural idempotents, and Proposition `\ref{85}` -/
+/-! ### 3. Natural elements, natural idempotents, and Proposition 85 -/
 
 section NaturalElementsAndProp85
 
@@ -674,53 +686,53 @@ section NaturalDefs
 
 variable (K : Type*) {A : Type*} [CommSemiring K] [NonUnitalNonAssocSemiring A] [Module K A]
 
-/-- An element `a : A` is a natural element if it belongs to some natural basis of `A`. -/
-def IsNaturalElement (a : A) : Prop :=
-  ∃ (s : Set A) (b : Module.Basis s K A), EvolutionAlgebra.IsNaturalBasis b ∧ a ∈ Set.range b
+/-- An element `a : A` is a natural element if it belongs to some natural basis of `A`
+(reusing `PaperLib.Algebra.EvolutionAlgebra.IsNaturalVector`). -/
+abbrev IsNaturalElement (a : A) : Prop :=
+  EvolutionAlgebra.IsNaturalVector K A a
 
 theorem isNaturalElement_def (a : A) :
     IsNaturalElement K a =
       (∃ (s : Set A) (b : Module.Basis s K A),
-        EvolutionAlgebra.IsNaturalBasis b ∧ a ∈ Set.range b) :=
-  rfl
+        EvolutionAlgebra.IsNaturalBasis b ∧ a ∈ Set.range b) := by
+  apply propext
+  constructor
+  · rintro ⟨T, b, hb, hval, haT⟩
+    exact ⟨T, b, hb, ⟨⟨a, haT⟩, hval ⟨a, haT⟩⟩⟩
+  · rintro ⟨s, b, hb, i, rfl⟩
+    exact EvolutionAlgebra.IsNaturalVector.of_basis b hb i
 
-@[simp, grind =] theorem isNaturalElement_iff (a : A) :
+@[grind =] theorem isNaturalElement_iff (a : A) :
     IsNaturalElement K a ↔
       ∃ (s : Set A) (b : Module.Basis s K A), EvolutionAlgebra.IsNaturalBasis b ∧ a ∈ Set.range b :=
-  Iff.rfl
+  (isNaturalElement_def K a).to_iff
 
 /-- An element `e : A` is a natural idempotent if `e * e = e` and `e` is a natural element. -/
 def IsNaturalIdempotent (e : A) : Prop :=
   e * e = e ∧ IsNaturalElement K e
 
 theorem isNaturalIdempotent_def (e : A) :
-    IsNaturalIdempotent K e = (e * e = e ∧ IsNaturalElement K e) := rfl
+    IsNaturalIdempotent K e = (e * e = e ∧ IsNaturalElement K e) := by rfl
 
-@[simp, grind =] theorem isNaturalIdempotent_iff (e : A) :
+@[grind =] theorem isNaturalIdempotent_iff (e : A) :
     IsNaturalIdempotent K e ↔ e * e = e ∧ IsNaturalElement K e := Iff.rfl
 
 variable {K}
 
-theorem isNaturalElement_of_basis [Nontrivial K] {ι : Type*} (b : Module.Basis ι K A)
+theorem isNaturalElement_of_basis {ι : Type*} (b : Module.Basis ι K A)
     (hb : EvolutionAlgebra.IsNaturalBasis b) (i : ι) :
-    IsNaturalElement K (b i) := by
-  let e : ι ≃ Set.range b := Equiv.ofInjective b b.injective
-  refine ⟨Set.range b, b.reindex e, fun x y hxy ↦ ?_, ⟨⟨b i, i, rfl⟩, ?_⟩⟩
-  · simp only [Module.Basis.reindex_apply]
-    exact hb _ _ (fun h ↦ hxy (e.symm.injective h))
-  · simp only [Module.Basis.reindex_apply]
-    exact congrArg b (Equiv.symm_apply_apply e i)
+    IsNaturalElement K (b i) :=
+  EvolutionAlgebra.IsNaturalVector.of_basis b hb i
 
-theorem IsNaturalElement.ne_zero [Nontrivial K] {a : A} (ha : IsNaturalElement K a) : a ≠ 0 := by
-  rcases ha with ⟨s, b, _, i, rfl⟩
-  exact b.ne_zero i
+theorem IsNaturalElement.ne_zero [Nontrivial K] {a : A} (ha : IsNaturalElement K a) : a ≠ 0 :=
+  EvolutionAlgebra.IsNaturalVector.ne_zero ha
 
 theorem not_isNaturalElement_zero [Nontrivial K] : ¬ IsNaturalElement K (0 : A) := fun h ↦
   h.ne_zero rfl
 
 theorem IsNaturalElement.isEvolutionAlgebra {a : A} (ha : IsNaturalElement K a) :
     EvolutionAlgebra.IsEvolutionAlgebra K A :=
-  let ⟨s, b, hb, _⟩ := ha; ⟨s, b, hb⟩
+  EvolutionAlgebra.IsNaturalVector.isEvolutionAlgebra ha
 
 theorem IsNaturalIdempotent.ne_zero [Nontrivial K] {e : A} (he : IsNaturalIdempotent K e) :
     e ≠ 0 :=
@@ -754,17 +766,17 @@ def rightLeftMulRange [IsScalarTower K A A] [SMulCommClass K A A] (a : A) : Subm
 
 variable {K}
 
-@[simp, grind =] theorem mem_leftMulRange_iff [IsScalarTower K A A] {a y : A} :
+@[grind =] theorem mem_leftMulRange_iff [IsScalarTower K A A] {a y : A} :
     y ∈ leftMulRange K a ↔ ∃ x : A, x * a = y := Iff.rfl
 
-@[simp, grind =] theorem mem_rightMulRange_iff [SMulCommClass K A A] {a y : A} :
+@[grind =] theorem mem_rightMulRange_iff [SMulCommClass K A A] {a y : A} :
     y ∈ rightMulRange K a ↔ ∃ x : A, a * x = y := Iff.rfl
 
-@[simp, grind =] theorem mem_leftRightMulRange_iff [IsScalarTower K A A] [SMulCommClass K A A]
+@[grind =] theorem mem_leftRightMulRange_iff [IsScalarTower K A A] [SMulCommClass K A A]
     {a y : A} :
     y ∈ leftRightMulRange K a ↔ ∃ x : A, a * (x * a) = y := Iff.rfl
 
-@[simp, grind =] theorem mem_rightLeftMulRange_iff [IsScalarTower K A A] [SMulCommClass K A A]
+@[grind =] theorem mem_rightLeftMulRange_iff [IsScalarTower K A A] [SMulCommClass K A A]
     {a y : A} :
     y ∈ rightLeftMulRange K a ↔ ∃ x : A, (a * x) * a = y := Iff.rfl
 
@@ -779,6 +791,7 @@ omit [IsScalarTower K A A] [SMulCommClass K A A] in
 private lemma isMinimalIdeal_of_twoSided_eq_span_singleton {I : Submodule K A}
     (hI : NonAssocAlgebra.IsTwoSidedIdealSubmodule K I) {w : A} (hw0 : w ≠ 0) (hwI : I = K ∙ w) :
     IsMinimalIdeal K I := by
+  rw [isMinimalIdeal_iff]
   refine ⟨fun hbot ↦ hw0 ?_, hI, fun J _ hJne hJI ↦ le_antisymm hJI ?_⟩
   · exact (Submodule.mem_bot K).mp (hbot ▸ hwI ▸ Submodule.mem_span_singleton_self w)
   · have hex : ∃ x ∈ J, x ≠ 0 := by
@@ -793,7 +806,7 @@ private lemma isMinimalIdeal_of_twoSided_eq_span_singleton {I : Submodule K A}
     rw [hwI, Submodule.span_le, Set.singleton_subset_iff]
     exact hwJ
 
-/-- Proposition `\ref{85}` (part 1): every natural idempotent `e` of an evolution algebra over a
+/-- Proposition 85 (part 1): every natural idempotent `e` of an evolution algebra over a
 field `K` is a minimal idempotent, and `tidSpan K {e} = A e = e A = e (A e) = (e A) e = K ∙ e`
 has dimension `1`. -/
 theorem isMinimalIdempotent_of_isNaturalIdempotent {e : A} (he : IsNaturalIdempotent K e) :
@@ -804,7 +817,9 @@ theorem isMinimalIdempotent_of_isNaturalIdempotent {e : A} (he : IsNaturalIdempo
       rightMulRange K e = K ∙ e ∧
       leftRightMulRange K e = K ∙ e ∧
       rightLeftMulRange K e = K ∙ e := by
-  rcases he with ⟨hesq, s, b, hb, i₀, rfl⟩
+  rw [isNaturalIdempotent_def, isNaturalElement_iff] at he
+  rcases he with ⟨hesq, s, b, hb, i₀, hi₀⟩
+  rw [← hi₀] at hesq ⊢
   have he_ne : b i₀ ≠ 0 := b.ne_zero i₀
   have hmul_left : ∀ x : A, x * b i₀ = b.repr x i₀ • b i₀ := fun x ↦ by
     rw [hb.mul_basis_eq_smul_mul_self x i₀, hesq]
@@ -854,9 +869,9 @@ theorem isMinimalIdempotent_of_isNaturalIdempotent {e : A} (he : IsNaturalIdempo
   have hmin : IsMinimalIdeal K (tidSpan K {b i₀}) :=
     isMinimalIdeal_of_twoSided_eq_span_singleton
       (isTwoSidedIdealSubmodule_tidSpan {b i₀}) he_ne htid
-  exact ⟨⟨hesq, hmin⟩, hmin, hdim, htid, hL, hR, hLR, hRL⟩
+  exact ⟨(isMinimalIdempotent_iff K _).mpr ⟨hesq, hmin⟩, hmin, hdim, htid, hL, hR, hLR, hRL⟩
 
-/-- Proposition `\ref{85}` (part 2): in an evolution algebra `A` over a field `K`, if `a ≠ 0`
+/-- Proposition 85 (part 2): in an evolution algebra `A` over a field `K`, if `a ≠ 0`
 satisfies `A a = K ∙ a`, then `a * a = r • a` for some `r : K`, and whenever `r ≠ 0`, `r⁻¹ • a`
 is a minimal idempotent generating `tidSpan K {r⁻¹ • a} = K ∙ a`. -/
 theorem exists_smul_self_isMinimalIdempotent_of_mul_mem_span
@@ -867,7 +882,7 @@ theorem exists_smul_self_isMinimalIdempotent_of_mul_mem_span
   have haa : a * a ∈ K ∙ a := hmul ▸ ⟨a, rfl⟩
   obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp haa
   refine ⟨r, hr.symm, fun hr0 ↦ ?_⟩
-  have hcomm := isCommutativeAlg_of_isEvolutionAlgebra hA
+  have hcomm := (isCommutativeAlg_def A).mp (isCommutativeAlg_of_isEvolutionAlgebra hA)
   have hspan_id : NonAssocAlgebra.IsTwoSidedIdealSubmodule K (K ∙ a) := by
     rw [NonAssocAlgebra.isTwoSidedIdealSubmodule_span_singleton_iff]
     refine ⟨fun x ↦ ?_, fun x ↦ ?_⟩
@@ -888,7 +903,7 @@ theorem exists_smul_self_isMinimalIdempotent_of_mul_mem_span
   have hsq : (r⁻¹ • a) * (r⁻¹ • a) = r⁻¹ • a := by
     rw [smul_mul_assoc, mul_smul_comm, smul_smul, ← hr, smul_smul,
       mul_assoc, inv_mul_cancel₀ hr0, mul_one]
-  exact ⟨⟨hsq, hmin⟩, htid⟩
+  exact ⟨(isMinimalIdempotent_iff K _).mpr ⟨hsq, hmin⟩, htid⟩
 
 private lemma zmod2_prop85_check (u₀ u₁ u₂ v₀ v₁ v₂ : ZMod 2)
     (hu0 : ¬ (u₀ = 0 ∧ u₁ = 0 ∧ u₂ = 0))
@@ -905,7 +920,7 @@ private lemma zmod2_prop85_check (u₀ u₁ u₂ v₀ v₁ v₂ : ZMod 2)
     (try exact huv ⟨rfl, rfl, rfl⟩) <;>
     exact absurd hdot (by decide)
 
-/-- Witness for the caveat in Proposition `\ref{85}` ("not necessarily natural"): over `ZMod 2`,
+/-- Witness for the caveat in Proposition 85 ("not necessarily natural"): over `ZMod 2`,
 the 3D evolution algebra with `e_i² = e₀ + e₁ + e₂` has `a = e₀ + e₁ + e₂` satisfying `A a = K ∙ a`
 and `a * a = a ≠ 0` (so `a` is a minimal idempotent), yet `a` belongs to no natural basis. -/
 theorem prop85NotNaturalAlg_witness :
@@ -944,7 +959,9 @@ theorem prop85NotNaturalAlg_witness :
     have h := (hmin_imp (hr1 ▸ one_ne_zero)).1
     simpa [hr1] using h
   refine ⟨ha0, hL, by simp [haa], hmin, ?_⟩
-  rintro ⟨s, b, hb, i₀, hi₀⟩
+  rintro ⟨s, b, hb, hval, ha_mem⟩
+  let i₀ : s := ⟨a, ha_mem⟩
+  have hi₀ : b i₀ = a := hval i₀
   classical
   have : Module.Finite (ZMod 2) (EvolutionAlgebra.OfMatrix ω) :=
     Module.Finite.of_basis (EvolutionAlgebra.stdBasis ω)
@@ -1010,6 +1027,10 @@ theorem isNonzeroIdempotent_add_of_isMinimalIdempotent_ne {e u : A}
     (he : IsMinimalIdempotent K e) (hu : IsMinimalIdempotent K u)
     (hne : tidSpan K {e} ≠ tidSpan K {u}) :
     e * u = 0 ∧ u * e = 0 ∧ NonAssocAlgebra.IsNonzeroIdempotent (e + u) := by
+  have he' := (isMinimalIdempotent_iff K e).mp he
+  have hu' := (isMinimalIdempotent_iff K u).mp hu
+  have heMin := (isMinimalIdeal_iff K _).mp he'.2
+  have huMin := (isMinimalIdeal_iff K _).mp hu'.2
   have hdisj : Disjoint (tidSpan K {e}) (tidSpan K {u}) := by
     rw [disjoint_iff]
     by_contra hbot
@@ -1018,8 +1039,8 @@ theorem isNonzeroIdempotent_add_of_isMinimalIdempotent_ne {e u : A}
           (isTwoSidedIdealSubmodule_tidSpan {u}).1 a x hx.2⟩,
        fun x hx a ↦ ⟨(isTwoSidedIdealSubmodule_tidSpan {e}).2 x hx.1 a,
           (isTwoSidedIdealSubmodule_tidSpan {u}).2 x hx.2 a⟩⟩
-    have h1 := he.2.2.2 _ hinf_id hbot inf_le_left
-    have h2 := hu.2.2.2 _ hinf_id hbot inf_le_right
+    have h1 := heMin.2.2 _ hinf_id hbot inf_le_left
+    have h2 := huMin.2.2 _ hinf_id hbot inf_le_right
     exact hne (h1.symm.trans h2)
   have he_mem : e ∈ tidSpan K {e} := mem_tidSpan_of_mem (Set.mem_singleton e)
   have hu_mem : u ∈ tidSpan K {u} := mem_tidSpan_of_mem (Set.mem_singleton u)
@@ -1032,9 +1053,9 @@ theorem isNonzeroIdempotent_add_of_isMinimalIdempotent_ne {e u : A}
   have hsum_ne : e + u ≠ 0 := fun h0 ↦ by
     have hueq : u = -e := eq_neg_of_add_eq_zero_right h0
     have hu_in_E : u ∈ tidSpan K {e} := hueq ▸ (tidSpan K {e}).neg_mem he_mem
-    exact hne (tidSpan_singleton_eq_of_isMinimalIdeal he.2 hu_in_E hu.ne_zero).symm
+    exact hne (tidSpan_singleton_eq_of_isMinimalIdeal he'.2 hu_in_E hu.ne_zero).symm
   have hsum_sq : (e + u) * (e + u) = e + u := by
-    rw [add_mul, mul_add, mul_add, he.1, hu.1, heu, hue, add_zero, zero_add]
+    rw [add_mul, mul_add, mul_add, he'.1, hu'.1, heu, hue, add_zero, zero_add]
   exact ⟨heu, hue, hsum_ne, hsum_sq⟩
 
 /-- Any natural idempotent `e = b i₀` and any minimal idempotent `u` generating a distinct minimal
@@ -1103,6 +1124,8 @@ theorem algSpan_eq_span_and_isEvolutionIdeal_of_naturalIdempotents {m : ℕ} (e 
       tidSpan K (Set.range e) = Submodule.span K (Set.range e) ∧
       IsEvolutionIdeal K (tidSpan K (Set.range e)) ∧
       Module.finrank K (tidSpan K (Set.range e)) = m := by
+  have he_sq : ∀ i : Fin m, e i * e i = e i :=
+    fun i ↦ ((isNaturalIdempotent_iff K _).mp (he i)).1
   have hne_id : ∀ i j : Fin m, i ≠ j → tidSpan K {e i} ≠ tidSpan K {e j} := by
     intro i j hij heq
     have hprop := isMinimalIdempotent_of_isNaturalIdempotent (he i)
@@ -1112,9 +1135,9 @@ theorem algSpan_eq_span_and_isEvolutionIdeal_of_naturalIdempotents {m : ℕ} (e 
     obtain ⟨r, hr⟩ := Submodule.mem_span_singleton.mp hj_mem
     have hsq : r • e i = (r * r) • e i := by
       calc r • e i = e j := hr
-        _ = e j * e j := (he j).1.symm
+        _ = e j * e j := (he_sq j).symm
         _ = (r • e i) * (r • e i) := by rw [← hr]
-        _ = (r * r) • e i := by rw [smul_mul_assoc, mul_smul_comm, smul_smul, (he i).1]
+        _ = (r * r) • e i := by rw [smul_mul_assoc, mul_smul_comm, smul_smul, he_sq i]
     have hr_sq : r = r * r := by
       have h0 : (r - r * r) • e i = 0 := by rw [sub_smul, hsq, sub_self]
       exact sub_eq_zero.mp ((smul_eq_zero.mp h0).resolve_right (he i).ne_zero)
@@ -1127,7 +1150,7 @@ theorem algSpan_eq_span_and_isEvolutionIdeal_of_naturalIdempotents {m : ℕ} (e 
       (isMinimalIdempotent_of_isNaturalIdempotent (he j)).1
       (hne_id i j hij)).1
   have hli : LinearIndependent K e :=
-    linearIndependent_of_orthogonal_idempotents e (fun i ↦ (he i).1) (fun i ↦ (he i).ne_zero) horth
+    linearIndependent_of_orthogonal_idempotents e he_sq (fun i ↦ (he i).ne_zero) horth
   have hsp_id : NonAssocAlgebra.IsTwoSidedIdealSubmodule K (Submodule.span K (Set.range e)) := by
     have hsingle : ∀ i : Fin m, NonAssocAlgebra.IsTwoSidedIdealSubmodule K (K ∙ e i) := fun i ↦ by
       rw [← (isMinimalIdempotent_of_isNaturalIdempotent (he i)).2.2.2.1]
@@ -1147,7 +1170,7 @@ theorem algSpan_eq_span_and_isEvolutionIdeal_of_naturalIdempotents {m : ℕ} (e 
     rw [algSpan_le_iff]
     exact Submodule.subset_span
   have hev : IsEvolutionIdeal K (tidSpan K (Set.range e)) := by
-    rw [htid]
+    rw [htid, isEvolutionIdeal_def]
     refine ⟨hsp_id, ?_⟩
     let e' : Fin m → idealToSubalgebra hsp_id := fun i ↦ ⟨e i, Submodule.subset_span ⟨i, rfl⟩⟩
     have hli' : LinearIndependent K e' := LinearIndependent.of_comp
@@ -1163,6 +1186,7 @@ theorem algSpan_eq_span_and_isEvolutionIdeal_of_naturalIdempotents {m : ℕ} (e 
         exact Submodule.add_mem _ ihu ihv
       · intro r u hu ihu
         exact Submodule.smul_mem _ r ihu
+    rw [isEvolutionSubalgebra_iff]
     refine EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli' hsp') fun i j hij ↦
       Subtype.ext ?_
     rw [Module.Basis.mk_apply, Module.Basis.mk_apply]
@@ -1180,10 +1204,12 @@ theorem algSpan_eq_span_and_isEvolutionSubalgebra_of_minimalIdempotents {m : ℕ
       (algSpan K (Set.range e)).toSubmodule = Submodule.span K (Set.range e) ∧
       IsEvolutionSubalgebra K (algSpan K (Set.range e)) ∧
       Module.finrank K (algSpan K (Set.range e)) = m := by
+  have he_sq : ∀ i : Fin m, e i * e i = e i :=
+    fun i ↦ ((isMinimalIdempotent_iff K _).mp (he i)).1
   have horth : ∀ i j : Fin m, i ≠ j → e i * e j = 0 := fun i j hij ↦
     (isNonzeroIdempotent_add_of_isMinimalIdempotent_ne (he i) (he j) (hne i j hij)).1
   have hli : LinearIndependent K e :=
-    linearIndependent_of_orthogonal_idempotents e (fun i ↦ (he i).1) (fun i ↦ (he i).ne_zero) horth
+    linearIndependent_of_orthogonal_idempotents e he_sq (fun i ↦ (he i).ne_zero) horth
   let S : NonUnitalSubalgebra K A :=
     { carrier := Submodule.span K (Set.range e)
       add_mem' := Submodule.add_mem _
@@ -1200,7 +1226,7 @@ theorem algSpan_eq_span_and_isEvolutionSubalgebra_of_minimalIdempotents {m : ℕ
           (fun r u _ hu ↦ by rw [mul_smul_comm]; exact Submodule.smul_mem _ r hu) hy
         rintro _ ⟨j, rfl⟩
         by_cases hij : i = j
-        · subst hij; rw [(he i).1]; exact Submodule.subset_span ⟨i, rfl⟩
+        · subst hij; rw [he_sq i]; exact Submodule.subset_span ⟨i, rfl⟩
         · rw [horth i j hij]; exact Submodule.zero_mem _ }
   have halg_eq : algSpan K (Set.range e) = S :=
     le_antisymm (algSpan_le_iff.mpr Submodule.subset_span)
@@ -1226,6 +1252,7 @@ theorem algSpan_eq_span_and_isEvolutionSubalgebra_of_minimalIdempotents {m : ℕ
       · exact Submodule.zero_mem _
       · intro u v hu hv ihu ihv; exact Submodule.add_mem _ ihu ihv
       · intro r u hu ihu; exact Submodule.smul_mem _ r ihu
+    rw [isEvolutionSubalgebra_iff]
     refine EvolutionAlgebra.IsEvolutionAlgebra.of_basis (Module.Basis.mk hli' hsp') fun i j hij ↦
       Subtype.ext ?_
     rw [Module.Basis.mk_apply, Module.Basis.mk_apply]

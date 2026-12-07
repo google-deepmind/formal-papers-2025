@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xun Tang, Haoxuan Chen, Yuehaw Khoo, Lexing
    Ying, "Sketch Tomography: Hybridizing Classical Shadow and Matrix Product State",
-   arXiv:2512.03333 (v1), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
+   arXiv:2512.03333 (v2), https://arxiv.org/abs/2512.03333. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ public import TauCeti.LinearAlgebra.Matrix.Pauli
 # Single-Qubit and Multi-Qubit Pauli Bases and Density Coefficient Tensors
 
 This module formalizes the orthonormal Pauli basis and density-matrix Pauli coefficient tensor
-from `arXiv:2512.03333v1`:
+from `arXiv:2512.03333v2`:
 
 * Single-qubit Pauli matrices `pauliAxis` ($X, Y, Z$) via `TauCeti.pauli`, unscaled four-element
   basis `pauliUnscaled`, and scaled orthonormal basis `scaledPauli` ($\frac{1}{\sqrt{2}}(I,X,Y,Z)$).

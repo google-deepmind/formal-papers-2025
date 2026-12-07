@@ -1,5 +1,7 @@
 # Minimizing Vertical Length in Linked Bar Charts
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Minimizing Vertical Length in Linked Bar Charts* by Steven van den Broek, Marc van Kreveld, Wouter Meulemans, and Arjen Simons (`arXiv:2511.16812`). Every compiled lemma, observation, and theorem of `main.tex` (12 results in total, including explicit `TimeM ℕ` running-time bounds and a self-contained strong NP-hardness reduction chain) is formally proved in `namespace Papers.arxiv_2511_16812` strictly under standard Lean axioms.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of *Minimizing Vertical Length in Linked Bar Charts* by Ste
 - **Title**: *Minimizing Vertical Length in Linked Bar Charts*
 - **Author(s)**: Steven van den Broek, Marc van Kreveld, Wouter Meulemans, Arjen Simons
 - **Copyright**: \Copyright{Steven van den Broek, Marc van Kreveld, Wouter Meulemans and Arjen Simons}
-- **Source**: https://arxiv.org/abs/2511.16812 (`arXiv:2511.16812`)
+- **Source**: https://arxiv.org/abs/2511.16812 (`arXiv:2511.16812v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

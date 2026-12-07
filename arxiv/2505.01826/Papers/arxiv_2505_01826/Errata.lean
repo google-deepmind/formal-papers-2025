@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v1 (2025),
+Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v2 (2025),
 https://arxiv.org/abs/2505.01826. Original paper copyright (c) 2025 Noah Lanier, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -15,7 +15,7 @@ public import Papers.arxiv_2505_01826.Cohomology
 
 Formalizes finite-group counterexamples and universal repairs for three scalar statement
 discrepancies in Section 3 of Noah Lanier, "Anomalous Actions of Groups on Tensor Categories"
-(`arXiv:2505.01826v1`):
+(`arXiv:2505.01826v2`):
 
 1. **Unnormalized monoidal and pseudonatural scalars** (`rawPsiScalar`, `rawChiScalar`):
    `rawPsiScalar ω sec q 1 1 = ω (sec q)⁻¹ (sec q) (sec q)⁻¹` need not equal `1` for normalized `ω`.
@@ -54,12 +54,12 @@ discrepancies in Section 3 of Noah Lanier, "Anomalous Actions of Groups on Tenso
 
 ## Source correspondence
 * `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`
-  (`arXiv:2505.01826v1`): Definition 3.2 (line 779), Lemma 3.3 (lines 786–1063), Definition 3.4
+  (`arXiv:2505.01826v2`): Definition 3.2 (line 779), Lemma 3.3 (lines 786–1063), Definition 3.4
   (line 1072), Lemma 3.5 and eq. (11) (lines 1076–1372, diagram line 1345), Definition 3.6
   (line 1434), and Theorem 1.1 proof (lines 1718–1866, eq. on line 1864).
 
 ## Formalization Notes
-* Documents and repairs the three Section 3 scalar statement discrepancies of `arXiv:2505.01826v1`
+* Documents and repairs the three Section 3 scalar statement discrepancies of `arXiv:2505.01826v2`
   listed above, with compiling finite-group counterexamples satisfying all standing assumptions.
 -/
 

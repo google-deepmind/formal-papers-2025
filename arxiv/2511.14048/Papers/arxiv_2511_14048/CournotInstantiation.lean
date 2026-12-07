@@ -19,7 +19,7 @@ This module formalizes the nine Table 1 parameter configurations and joint non-v
 the $N = 5$ stochastic Nash–Cournot oligopoly model in Section 4.2 of Zifan Wang, Georgios
 Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein
 Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach*
-(`arXiv:2511.14048v1`), in Lean with standard axioms:
+(`arXiv:2511.14048v2`), in Lean with standard axioms:
 
 1. **Table 1 ($N = 5$) configurations**: the nine risk-aversion profiles `table1Rho`, reciprocal
    penalties `table1Lam`, and heterogeneous empirical sample counts

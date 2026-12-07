@@ -77,10 +77,10 @@ elementary modular bounds and finite-range enumeration engine (`DecimalElementar
 ## Source correspondence
 
 - `main.tex` (Subsection 4.1, lines 1174–1282):
-  - Step-1 linear form $\Gamma_3$ and gap bound $l - m \le 39$ (`\label{dp}`, lines 1178–1225):
+  - Step-1 linear form $\Gamma_3$ and gap bound $l - m \le 39$ (Eq. (90), lines 1178–1225):
     `Papers.arxiv_2507_12906.decimal_diff_b_bounds`,
     `Papers.arxiv_2507_12906.decimal_diff_gap_le_39`.
-  - Step-2 reduction for $b \in \{3, 7, 9, 11\}$ (`\label{ineq:diff_final_app}`, lines 1237–1246):
+  - Step-2 reduction for $b \in \{3, 7, 9, 11\}$ (Eq. (91), lines 1237–1246):
     `Papers.arxiv_2507_12906.decimal_diff_b3_n_le`,
     `Papers.arxiv_2507_12906.decimal_diff_b7_n_le`,
     `Papers.arxiv_2507_12906.decimal_diff_b9_n_le`,

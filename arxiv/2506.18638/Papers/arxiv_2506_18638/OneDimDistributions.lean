@@ -11,13 +11,13 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
-public import Papers.arxiv_2506_18638.FourierConventions
 public import Papers.arxiv_2506_18638.SchwartzCriteria
 
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2506_18638.FourierConventions
 import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
 
 /-!
@@ -820,7 +820,7 @@ theorem fourierEng_unitGaussianDist : 𝓕 unitGaussianDist = unitGaussianDist :
 /-- The constant function $1$ viewed as a tempered distribution in
 $\mathcal{S}'(\mathbb{R}, \mathbb{C})$.
 
-Source correspondence: Proposition `\ref{const}` (`main.tex:325-327`). -/
+Source correspondence: Proposition 3.6 (`main.tex:325-327`). -/
 noncomputable def constOneDist : 𝓢'(ℝ, ℂ) :=
   volume.toTemperedDistribution
 
@@ -920,11 +920,11 @@ private theorem integral_norm_le_two_seminormQ (φ : 𝓢(ℝ, ℂ)) :
         refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
           hint_rhs (Filter.Eventually.of_forall fun x ↦ ?_)
         dsimp only
-        have hq := le_schwartzSeminormQ 1 2 (schwartzRealEquiv φ) (Nat.zero_le 2) (realEquivRn1 x)
+        have hq := one_add_norm_pow_mul_norm_le_schwartzSeminormQ 1 2
+          (schwartzRealEquiv φ) (realEquivRn1 x)
         have hnorm_x : ‖realEquivRn1 x‖ = |x| := by
           rw [LinearIsometryEquiv.norm_map, Real.norm_eq_abs]
-        have hval : ‖iteratedFDeriv ℝ 0 (schwartzRealEquiv φ) (realEquivRn1 x)‖ = ‖φ x‖ := by
-          rw [norm_iteratedFDeriv_zero, schwartzRealEquiv_apply, realEquivRn1_apply]
+        have hval : ‖schwartzRealEquiv φ (realEquivRn1 x)‖ = ‖φ x‖ := by
           simp
         rw [hnorm_x, hval] at hq
         have hnonneg : (0 : ℝ) ≤ 1 + |x| := by positivity
@@ -943,7 +943,7 @@ private theorem integral_norm_le_two_seminormQ (φ : 𝓢(ℝ, ℂ)) :
 /-- Explicit $N = 2$, $C_2 = 2$ Schwartz seminorm bound establishing that the constant function
 $1$ is a tempered distribution.
 
-Source correspondence: Proposition `\ref{const}` (`main.tex:325-338`). -/
+Source correspondence: Proposition 3.6 (`main.tex:325-338`). -/
 theorem constOneDist_bound (φ : 𝓢(ℝ, ℂ)) :
     ‖constOneDist φ‖ ≤ 2 * schwartzSeminormQ 1 2 (schwartzRealEquiv φ) := by
   calc

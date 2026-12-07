@@ -1,13 +1,15 @@
 # Regularized Least Squares Learning with Heavy-Tailed Noise Is Minimax Optimal
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Mattes Mollenhauer, Nicole Mücke, Dimitri Meunier, and Arthur Gretton,
-*Regularized least squares learning with heavy-tailed noise is minimax optimal* (`arXiv:2505.14214v1`),
+*Regularized least squares learning with heavy-tailed noise is minimax optimal* (`arXiv:2505.14214v3`),
 proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 1. **Missing kernel qualification factor in Proposition 3.1 (`content.tex:660–708`, and bias bound `appendix.tex:346–348`)**:
-   In `arXiv:2505.14214v1`, Proposition 3.1 and Appendix B.1.2 state the deterministic bias bound as
+   In `arXiv:2505.14214v3`, Proposition 3.1 and Appendix B.1.2 state the deterministic bias bound as
    $\lVert I_\pi f_\alpha - f_\star \rVert_{L^2(\pi)} \le R \alpha^{\min\{\nu, 1\}}$. By Lemma E.1
    (`appendix.tex:2158–2170`), however, the sharp bound over the
    spectrum $[0, \kappa^2]$ of $\mathcal{T}_\pi$ is
@@ -42,7 +44,7 @@ proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.soun
 - **Title**: *Regularized least squares learning with heavy-tailed noise is minimax optimal*
 - **Author(s)**: Mattes Mollenhauer, Nicole Mücke, Dimitri Meunier, Arthur Gretton
 - **Copyright**: Copyright © 2025 Mattes Mollenhauer, Nicole Mücke, Dimitri Meunier, Arthur Gretton (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.14214 (`arXiv:2505.14214v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2505.14214 (`arXiv:2505.14214v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,7 +52,7 @@ proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.soun
 ## Mathematical Scope & Verification Boundary
 
 Every mathematical definition, assumption, lemma, proposition, corollary, and proof in
-`arXiv:2505.14214v1` (`content.tex` and `appendix.tex`) is formalized under **standard Lean axioms**
+`arXiv:2505.14214v3` (`content.tex` and `appendix.tex`) is formalized under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axioms:
 
 - **Shared Probability Foundations (`PaperLib`)**:
@@ -94,7 +96,7 @@ Every mathematical definition, assumption, lemma, proposition, corollary, and pr
 
 ## Module Map
 
-| Source (`arXiv:2505.14214v1`) | Lean Module | Key Declarations |
+| Source (`arXiv:2505.14214v3`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Upstream Hilbert concentration (Pinelis 1986/1994, Smale–Zhou 2007) | `PaperLib/Probability/Concentration/HilbertPinelis.lean` | `ProbabilityTheory.cosh_mul_norm_add_le`, `ProbabilityTheory.iIndepFun.measureReal_norm_average_ge_le_hoeffding`, `ProbabilityTheory.iIndepFun.one_sub_le_measureReal_norm_average_sub_mean_le_bennett`, `ProbabilityTheory.exists_nontrivial_hilbertPinelis_witness` |
 | Appendix E (Qualification Lemma E.1, Cordes Inequality Lemma E.2, Moment Interpolation Lemma E.3, Polylog Bound Lemma E.4) | `Papers/arxiv_2505_14214/MiscInequalities.lean` | `tikhonov_qualification_le`, `rpow_add_half_div_add_le`, `cordes_inequality_real`, `moment_interp_le`, `polylog_rpow_le`, `sSup_polylog_rpow_eq` |

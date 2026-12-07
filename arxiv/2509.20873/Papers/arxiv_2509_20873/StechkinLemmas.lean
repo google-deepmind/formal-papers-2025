@@ -22,11 +22,13 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Stechkin Differencing Lemmas, Numerical Bounds, and Zeta/Digamma Estimates
 
 This module formalizes Section 3 of Creech–Hamieh–Khunger–Sinha–Streipel–Tsang
-(Stechkin differencing, McCurley's `t = 0` and `3t` bounds, and the generalized `M`/`C`
-digamma difference bound), establishes the concrete numerical bounds and Taylor exponential
-estimates used throughout the zero-free region proof, proves zero-sum symmetrization and
-zero-isolation inequalities on `TauCeti.LFunctions.AnalyticLFunctionData`, and proves the
-Stechkin-differenced Riemann zeta and shifted half-digamma estimates under standard Lean axioms.
+(Lemma 3.1: `stechkin_lemma_a`, `stechkin_lemma_b`; Lemma 3.2: `mccurley_eq22_lemma`;
+Lemma 3.3: `stechkin_three_t_lemma`; Lemma 3.4: `digamma_stechkin_diff_bound`;
+Corollary 3.5: `digamma_stechkin_diff_le_main_add_const`), establishes the concrete numerical
+bounds and Taylor exponential estimates used throughout the zero-free region proof, proves
+zero-sum symmetrization and zero-isolation inequalities on
+`TauCeti.LFunctions.AnalyticLFunctionData`, and proves the Stechkin-differenced Riemann zeta
+and shifted half-digamma estimates under standard Lean axioms.
 -/
 
 public section

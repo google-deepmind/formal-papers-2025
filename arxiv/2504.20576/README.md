@@ -1,6 +1,8 @@
-# Formalization of *From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach* (`arXiv:2504.20576v1`)
+# Formalization of *From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach* (`arXiv:2504.20576v2`)
 
-This directory contains a Lean 4 formalization of `arXiv:2504.20576v1` by Gaia Marangon, Antonio
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a Lean 4 formalization of `arXiv:2504.20576v2` by Gaia Marangon, Antonio
 Ponno, and Lorenzo Zanelli, developing the Hamiltonian Birkhoff normal-form reduction from the
 coupled Klein–Gordon–Wave (KGW) system to the Schrödinger–Wave (SW) and Schrödinger–Poisson (SP)
 systems at first and second perturbative order.
@@ -8,7 +10,7 @@ systems at first and second perturbative order.
 ## Formalization Notes
 
 The notes below record two minor typographical discrepancies in intermediate display equations of
-`main.tex` (`arXiv:2504.20576v1`, Gaia Marangon, Antonio Ponno, and
+`main.tex` (`arXiv:2504.20576v2`, Gaia Marangon, Antonio Ponno, and
 Lorenzo Zanelli, *"From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach"*). Neither
 discrepancy affects the paper's main Theorem 1 or the final reduced Schrödinger–Wave equations in
 Sections 3.1 and 3.2.
@@ -18,7 +20,7 @@ Sections 3.1 and 3.2.
 ### 1. Missing Overall Minus Sign in the Conjugate First-Order Hamilton Equation (`main.tex`, line 497)
 
 - **Source location**: `main.tex`, Section 3.1, unnumbered display
-  system at lines 493–504 (specifically line 497), `arXiv:2504.20576v1`.
+  system at lines 493–504 (specifically line 497), `arXiv:2504.20576v2`.
 - **Compiled source equation**: For the first-order truncated normal-form Hamiltonian
   $$\widetilde{H}_{(1)} = H_0 + \varepsilon Z_1 = \left[ \int |\psi|^2 + \int \frac{p_\phi^2}{2} \right] + \varepsilon \left[ \int \frac{|\nabla \phi|^2}{2} + \frac{|\nabla \psi|^2}{2} + \phi |\psi|^2 \right],$$
   lines 494 and 497 state the conjugate pair of $\psi$-equations as
@@ -51,7 +53,7 @@ Sections 3.1 and 3.2.
 ### 2. Untransformed $\psi$ Instead of $\Psi$ in the Slow-Time Second-Order $\phi$-Equation (`main.tex`, line 590)
 
 - **Source location**: `main.tex`, Section 3.2, unnumbered display
-  system at lines 581–597 (specifically line 590), `arXiv:2504.20576v1`.
+  system at lines 581–597 (specifically line 590), `arXiv:2504.20576v2`.
 - **Compiled source equation**: Starting from the fast-time second-order Hamilton equation
   (lines 568–571)
   $$\partial_\tau \phi = \frac{\delta \widetilde{H}_{(2)}}{\delta p_\phi} = p_\phi + \varepsilon^2 \left[ \frac{i}{16} (\psi^* \Delta \psi - \psi \Delta \psi^*) \right],$$
@@ -89,7 +91,7 @@ Sections 3.1 and 3.2.
 - **Title**: *From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach*
 - **Author(s)**: Gaia Marangon, Antonio Ponno, Lorenzo Zanelli
 - **Copyright**: Copyright © 2026 Gaia Marangon, Antonio Ponno, Lorenzo Zanelli (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.20576 (`arXiv:2504.20576v1`); DOI: https://doi.org/10.1088/1751-8121/ae31c4; *J. Phys. A: Math. Theor.* **59** 015202 (2026)
+- **Source**: https://arxiv.org/abs/2504.20576 (`arXiv:2504.20576v2`); DOI: https://doi.org/10.1088/1751-8121/ae31c4; *J. Phys. A: Math. Theor.* **59** 015202 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -150,7 +152,7 @@ in the paper, are formalized explicitly:
 
 ## Section-to-Module Mapping
 
-| Paper section (`arXiv:2504.20576v1`) | Module | Principal contents |
+| Paper section (`arXiv:2504.20576v2`) | Module | Principal contents |
 |:--- |:--- |:--- |
 | Umbrella export | [`Papers/arxiv-2504.20576.lean`](Papers/arxiv_2504_20576/) | Re-exports all modules of `Papers.arxiv_2504_20576`. |
 | Sec. 2 (Schwartz field algebra & Green's identity) | [`SchwartzFieldAlgebra.lean`](Papers/arxiv_2504_20576/SchwartzFieldAlgebra.lean) | `Space3`, `RealFieldPhaseSpace`, `BirkhoffPhaseSpace`, `schwartzMul`, `gradDot`, `integral_gradDot_eq_neg_integral_mul_laplacian`. |

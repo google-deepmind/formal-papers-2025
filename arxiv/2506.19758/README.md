@@ -1,5 +1,7 @@
 # The Nilpotent Graph of a Finite-Dimensional Lie Algebra (`arXiv:2506.19758v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors:** David Towers, Ismael Gutierrez, Luis Fernandez
 - **Paper:** *The nilpotent graph of a finite-dimensional Lie algebra*
 - **Source version:** `arXiv:2506.19758v1` (2025-06-24), compiled from

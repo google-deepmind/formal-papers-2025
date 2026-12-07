@@ -27,8 +27,8 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Nusselt Linearization, Fourier Dispersion, and Unstable Mode Count
 
-This module formalizes Section 3.2 (`sub:control_with_full_information`, equations `(3.7)`–`(3.9)`)
-and Section 4.2 (`sub:estimation_and_control`, `fig:flux-comparision` and equation `(4.17)`) of
+This module formalizes Section 3.2 (`sub:control_with_full_information`, equations `(3.8)`–`(3.10)`)
+and Section 4.2 (`sub:estimation_and_control`, `fig:flux-comparision` and equation `(4.11)`) of
 Oscar Holroyd, Radu Cimpeanu, and Susana N. Gomes, *Non-linear estimators for the observation and
 stabilisation of falling liquid films* (`arXiv:2506.16987v1`), in Lean with standard Lean axioms.
 
@@ -36,29 +36,44 @@ stabilisation of falling liquid films* (`arXiv:2506.16987v1`), in Lean with stan
 
 - `linBenneyRHS`, `linWRHeightRHS`, `linWRFluxRHS`: linearized Benney (`eqn:lin_benney`) and
   coupled weighted-residual (`eqn:lin_wr1`, `eqn:lin_wr2`) PDE operators around `(1, 2/3, 0)`.
-- `hasDerivAt_benneyRHS_nusselt`, `hasDerivAt_wrFluxRate_nusselt`: exact Gateaux/Fréchet
+- `hasDerivAt_benneyRHS_nusselt`, `hasDerivAt_weightedResidual_nusselt`: exact Gateaux/Fréchet
   linearization of the nonlinear Benney and weighted-residual equations at the Nusselt state.
-- `leadingOrderFlux`, `leadingOrderFlux_nusselt_expansion`: leading-order flux closure
-  `q_0(h) = (2/3) h^3` vs Nusselt flux `2/3` (`fig:flux-comparision`).
+- `leadingOrderFlux`, `leadingOrderFlux_nusselt_expansion`, `printedLeadingOrderFlux`,
+  `printedLeadingOrderFlux_nusselt_deviation`, `abs_printedLeadingOrderFlux_sub_lt`,
+  `printedLeadingOrderFlux_discrepancy_witness`: leading-order lubrication flux closure
+  `q_0(h) = (2/3) h^3` vs. the literal printed linear approximation `q = 2h/3`
+  (`article-arxiv.tex:391,395`, `fig:flux-comparision`) and its underestimation of deviations from
+  `q_N = 2/3`.
 - `benneyGrowthRate`, `criticalReynolds`, `benneyGrowthRate_re_pos_iff`,
   `wrDispersionPoly`, `wrDispersionPoly_roots_re_lt_zero_iff`: spatial Fourier dispersion
   analysis proving that both Benney and weighted-residual models share the exact neutral
   stability curve `k^2 = Ca ((8/5) Re - 2 cot θ)` and critical Reynolds number
   `Re_c = (5/4) cot θ`.
 - `unstableModeCount`, `unstableModeCount_eq_card`, `unstableModeCount_benchmark_re50`:
-  exact linearly unstable Fourier mode count `(4.17)` and the `Re = 50, Ca = 0.01` benchmark
+  exact linearly unstable Fourier mode count `(4.11)` and the `Re = 50, Ca = 0.01` benchmark
   (`n_u = 9`).
 
-## Source correspondence (`article-arxiv.tex`, Sections 3.2 & 4.2, lines 266–275 & 394–420)
+## Source correspondence (`article-arxiv.tex`, Sections 3.2 & 4.2, lines 266–275 & 391–420)
 
-- `sub:control_with_full_information` (equations `(3.7)`–`(3.9)`): `linBenneyRHS`,
+- `sub:control_with_full_information` (equations `(3.8)`–`(3.10)`): `linBenneyRHS`,
   `linWRHeightRHS`, `linWRFluxRHS`, `hasDerivAt_benneyRHS_nusselt`,
-  `hasDerivAt_wrFluxRate_nusselt`.
-- `sub:estimation_and_control` (`fig:flux-comparision`, lines 394–398): `leadingOrderFlux`,
+  `hasDerivAt_weightedResidual_nusselt`.
+- `sub:estimation_and_control` (`fig:flux-comparision`, lines 391–398): `printedLeadingOrderFlux`,
+  `printedLeadingOrderFlux_nusselt_deviation`, `abs_printedLeadingOrderFlux_sub_lt`,
+  `printedLeadingOrderFlux_discrepancy_witness`, `leadingOrderFlux`,
   `leadingOrderFlux_nusselt_expansion`.
-- `sub:estimation_and_control` (equation `(4.17)`, lines 415–420): `benneyGrowthRate`,
+- `sub:estimation_and_control` (equation `(4.11)`, lines 415–420): `benneyGrowthRate`,
   `criticalReynolds`, `wrDispersionPoly`, `wrDispersionPoly_roots_re_lt_zero_iff`,
   `unstableModeCount`, `unstableModeCount_eq_card`, `unstableModeCount_benchmark_re50`.
+
+## Formalization Notes
+
+In Section 4.2 (`article-arxiv.tex:391,395`, `fig:flux-comparision`), the text and caption print
+the linear leading-order approximation `q = 2h/3` (`printedLeadingOrderFlux`), whereas the `O(1)`
+lubrication closure from `(2.14)`–`(2.15)` is `q_0(h) = (2/3) h^3` (`leadingOrderFlux`). Both
+agree at the Nusselt equilibrium `h = 1` (`2/3`), while `printedLeadingOrderFlux` strictly
+underestimates `|q - 2/3|` relative to `leadingOrderFlux` at every non-Nusselt positive film
+height (`abs_printedLeadingOrderFlux_sub_lt`).
 -/
 
 public section
@@ -82,28 +97,28 @@ def linBenneyRHS (P : ThinFilmParams) (hHat fHat : ℝ → ℝ) (x : ℝ) : ℝ 
 theorem linBenneyRHS_def (P : ThinFilmParams) (hHat fHat : ℝ → ℝ) (x : ℝ) :
     linBenneyRHS P hHat fHat x =
       -2 * deriv hHat x + ((2 * Real.cot P.θ) / 3 - 8 * P.Re / 15) * iteratedDeriv 2 hHat x -
-        (1 / (3 * P.Ca)) * iteratedDeriv 4 hHat x + fHat x + (2 * P.Re / 3) * deriv fHat x := by
-  rfl
+        (1 / (3 * P.Ca)) * iteratedDeriv 4 hHat x + fHat x + (2 * P.Re / 3) * deriv fHat x :=
+  by rfl
 
 @[simp, grind =]
 theorem linBenneyRHS_apply (P : ThinFilmParams) (hHat fHat : ℝ → ℝ) (x : ℝ) :
     linBenneyRHS P hHat fHat x =
       -2 * deriv hHat x + ((2 * Real.cot P.θ) / 3 - 8 * P.Re / 15) * iteratedDeriv 2 hHat x -
-        (1 / (3 * P.Ca)) * iteratedDeriv 4 hHat x + fHat x + (2 * P.Re / 3) * deriv fHat x := by
-  rfl
+        (1 / (3 * P.Ca)) * iteratedDeriv 4 hHat x + fHat x + (2 * P.Re / 3) * deriv fHat x :=
+  by rfl
 
 /-- Linearized weighted-residual height equation (`eqn:lin_wr1`): `ĥ_t = -q̂_x + f̂`. -/
 def linWRHeightRHS (qHat fHat : ℝ → ℝ) (x : ℝ) : ℝ :=
   -deriv qHat x + fHat x
 
 theorem linWRHeightRHS_def (qHat fHat : ℝ → ℝ) (x : ℝ) :
-    linWRHeightRHS qHat fHat x = -deriv qHat x + fHat x := by
-  rfl
+    linWRHeightRHS qHat fHat x = -deriv qHat x + fHat x :=
+  by rfl
 
 @[simp, grind =]
 theorem linWRHeightRHS_apply (qHat fHat : ℝ → ℝ) (x : ℝ) :
-    linWRHeightRHS qHat fHat x = -deriv qHat x + fHat x := by
-  rfl
+    linWRHeightRHS qHat fHat x = -deriv qHat x + fHat x :=
+  by rfl
 
 /-- Linearized weighted-residual flux equation (`eqn:lin_wr2`):
 `q̂_t = [5 / Re + (4/7 - (5 cot θ)/(3 Re)) ∂_x + (5 / (6 Re Ca)) ∂_{xxx}] ĥ -
@@ -117,16 +132,16 @@ theorem linWRFluxRHS_def (P : ThinFilmParams) (hHat qHat fHat : ℝ → ℝ) (x 
     linWRFluxRHS P hHat qHat fHat x =
       (5 / P.Re) * hHat x + (4 / 7 - 5 * Real.cot P.θ / (3 * P.Re)) * deriv hHat x +
         (5 / (6 * P.Re * P.Ca)) * iteratedDeriv 3 hHat x -
-        (5 / (2 * P.Re)) * qHat x - (34 / 21) * deriv qHat x + (1 / 3) * fHat x := by
-  rfl
+        (5 / (2 * P.Re)) * qHat x - (34 / 21) * deriv qHat x + (1 / 3) * fHat x :=
+  by rfl
 
 @[simp, grind =]
 theorem linWRFluxRHS_apply (P : ThinFilmParams) (hHat qHat fHat : ℝ → ℝ) (x : ℝ) :
     linWRFluxRHS P hHat qHat fHat x =
       (5 / P.Re) * hHat x + (4 / 7 - 5 * Real.cot P.θ / (3 * P.Re)) * deriv hHat x +
         (5 / (6 * P.Re * P.Ca)) * iteratedDeriv 3 hHat x -
-        (5 / (2 * P.Re)) * qHat x - (34 / 21) * deriv qHat x + (1 / 3) * fHat x := by
-  rfl
+        (5 / (2 * P.Re)) * qHat x - (34 / 21) * deriv qHat x + (1 / 3) * fHat x :=
+  by rfl
 
 /-- Exact spatial derivatives of `ξ ↦ 1 + ε * hHat ξ` for smooth `hHat`. -/
 private lemma deriv_one_add_smul {hHat : ℝ → ℝ} (hh : ContDiff ℝ 5 hHat) (ε x : ℝ) :
@@ -314,14 +329,14 @@ def wrFluxRate (P : ThinFilmParams) (h q f : ℝ → ℝ) (x : ℝ) : ℝ :=
 
 theorem wrFluxRate_def (P : ThinFilmParams) (h q f : ℝ → ℝ) (x : ℝ) :
     wrFluxRate P h q f x =
-      (weightedResidualRHS P h q f x - q x) / ((2 * P.Re / 5) * h x ^ 2) := by
-  rfl
+      (weightedResidualRHS P h q f x - q x) / ((2 * P.Re / 5) * h x ^ 2) :=
+  by rfl
 
 @[simp, grind =]
 theorem wrFluxRate_apply (P : ThinFilmParams) (h q f : ℝ → ℝ) (x : ℝ) :
     wrFluxRate P h q f x =
-      (weightedResidualRHS P h q f x - q x) / ((2 * P.Re / 5) * h x ^ 2) := by
-  rfl
+      (weightedResidualRHS P h q f x - q x) / ((2 * P.Re / 5) * h x ^ 2) :=
+  by rfl
 
 /-- **Gateaux/Fréchet linearization of the coupled weighted-residual system (`eqn:lin_wr1`,
 `eqn:lin_wr2`).** Differentiating both the height equation `-∂_x(2/3 + ε qHat) + ε fHat` and
@@ -430,7 +445,10 @@ theorem hasDerivAt_weightedResidual_nusselt (P : ThinFilmParams) {hHat qHat fHat
 
 /-! ### 2. Leading-Order Flux Comparison (`fig:flux-comparision`) -/
 
-/-- Leading-order lubrication flux closure `q_0(h) = (2/3) h^3` (`article-arxiv.tex:394`). -/
+/-- Nonlinear `O(1)` lubrication flux closure `q_0(h) = (2/3) h^3` from `(2.14)`–`(2.15)`
+(`eqn:benney`, `eqn:wr` at leading order in `ε` and `Re`). Note that Section 4.2
+(`article-arxiv.tex:391,395`, `fig:flux-comparision`) instead prints the linear approximation
+`q = 2h/3` (`printedLeadingOrderFlux`). -/
 def leadingOrderFlux (h : ℝ → ℝ) (x : ℝ) : ℝ :=
   (2 / 3 : ℝ) * h x ^ 3
 
@@ -443,15 +461,88 @@ theorem leadingOrderFlux_apply (h : ℝ → ℝ) (x : ℝ) :
     leadingOrderFlux h x = (2 / 3 : ℝ) * h x ^ 3 := by
   rfl
 
-/-- Exact perturbation expansion `q_0(1 + ĥ) - 2/3 = 2 ĥ + 2 ĥ^2 + (2/3) ĥ^3` around the
-Nusselt flux `q_N = 2/3` (`fig:flux-comparision`, lines 394–398). -/
+/-- Exact perturbation expansion `q_0(1 + ĥ) - 2/3 = 2 ĥ + 2 ĥ^2 + (2/3) ĥ^3` of the
+lubrication closure `(2/3) h^3` around the Nusselt flux `q_N = 2/3`. -/
 theorem leadingOrderFlux_nusselt_expansion (hHat : ℝ) :
     leadingOrderFlux (fun _ ↦ 1 + hHat) 0 - 2 / 3 =
       2 * hHat + 2 * hHat ^ 2 + (2 / 3) * hHat ^ 3 := by
   simp only [leadingOrderFlux_apply]
   ring
 
-/-! ### 3. Spatial Fourier Modal Dispersion, Critical Reynolds Number & Mode Count `(4.17)` -/
+/-- Literal printed leading-order flux approximation `q = 2h/3` in Section 4.2
+(`article-arxiv.tex:391,395`, `fig:flux-comparision`). -/
+def printedLeadingOrderFlux (h : ℝ → ℝ) (x : ℝ) : ℝ :=
+  (2 / 3 : ℝ) * h x
+
+theorem printedLeadingOrderFlux_def (h : ℝ → ℝ) (x : ℝ) :
+    printedLeadingOrderFlux h x = (2 / 3 : ℝ) * h x := by
+  rfl
+
+@[simp, grind =]
+theorem printedLeadingOrderFlux_apply (h : ℝ → ℝ) (x : ℝ) :
+    printedLeadingOrderFlux h x = (2 / 3 : ℝ) * h x := by
+  rfl
+
+/-- Exact deviation `(2/3)(1 + ĥ) - 2/3 = (2/3) ĥ` of `printedLeadingOrderFlux` from the
+Nusselt flux `q_N = 2/3` (`article-arxiv.tex:391,395,398`). -/
+theorem printedLeadingOrderFlux_nusselt_deviation (hHat : ℝ) :
+    printedLeadingOrderFlux (fun _ ↦ 1 + hHat) 0 - 2 / 3 = (2 / 3 : ℝ) * hHat := by
+  simp only [printedLeadingOrderFlux_apply]
+  ring
+
+/-- **Deviation underestimation (`article-arxiv.tex:398`).** At every non-Nusselt positive film
+height `0 < h x` (`h x ≠ 1`), the printed linear approximation `q = 2h/3` strictly underestimates
+the magnitude of the deviation from the Nusselt flux `q_N = 2/3` relative to the lubrication flux
+`(2/3) h^3`. -/
+theorem abs_printedLeadingOrderFlux_sub_lt {h : ℝ → ℝ} {x : ℝ} (hh_pos : 0 < h x)
+    (hh_ne : h x ≠ 1) :
+    |printedLeadingOrderFlux h x - 2 / 3| < |leadingOrderFlux h x - 2 / 3| := by
+  simp only [printedLeadingOrderFlux_apply, leadingOrderFlux_apply]
+  have h1 : (2 / 3 : ℝ) * h x - 2 / 3 = (2 / 3 : ℝ) * (h x - 1) := by ring
+  have h3 : (2 / 3 : ℝ) * h x ^ 3 - 2 / 3 =
+      ((2 / 3 : ℝ) * (h x - 1)) * (h x ^ 2 + h x + 1) := by ring
+  rw [h1, h3, abs_mul ((2 / 3 : ℝ) * (h x - 1)) (h x ^ 2 + h x + 1)]
+  have hpos_diff : 0 < |(2 / 3 : ℝ) * (h x - 1)| := by
+    rw [abs_pos]
+    exact mul_ne_zero (by norm_num) (sub_ne_zero.mpr hh_ne)
+  have hgt1 : 1 < |h x ^ 2 + h x + 1| := by
+    have hpos_quad : 0 < h x ^ 2 + h x + 1 := by positivity
+    rw [abs_of_pos hpos_quad]
+    nlinarith
+  exact lt_mul_of_one_lt_right hpos_diff hgt1
+
+/-- Smooth positive `L`-periodic witness `h(x) = 1 + (1/4) sin(2π x / L)` showing that at
+`x = L / 4`, `printedLeadingOrderFlux` (`5/6`) strictly differs from `leadingOrderFlux`
+(`125/96`) and strictly underestimates `|q - 2/3|`. -/
+theorem printedLeadingOrderFlux_discrepancy_witness (P : ThinFilmParams) :
+    let h : ℝ → ℝ := fun x ↦ 1 + (1 / 4 : ℝ) * Real.sin (2 * Real.pi * x / P.L)
+    (∀ x, 0 < h x) ∧
+      Function.Periodic h P.L ∧
+      ContDiff ℝ ⊤ h ∧
+      printedLeadingOrderFlux h (P.L / 4) ≠ leadingOrderFlux h (P.L / 4) ∧
+      |printedLeadingOrderFlux h (P.L / 4) - 2 / 3| <
+        |leadingOrderFlux h (P.L / 4) - 2 / 3| := by
+  dsimp only
+  have hpos : ∀ x : ℝ, 0 < 1 + (1 / 4 : ℝ) * Real.sin (2 * Real.pi * x / P.L) := fun x ↦ by
+    have hsin := Real.neg_one_le_sin (2 * Real.pi * x / P.L)
+    linarith
+  have hval : 1 + (1 / 4 : ℝ) * Real.sin (2 * Real.pi * (P.L / 4) / P.L) = 5 / 4 := by
+    have harg : 2 * Real.pi * (P.L / 4) / P.L = Real.pi / 2 := by
+      field_simp [P.L_pos.ne']
+      ring
+    rw [harg, Real.sin_pi_div_two]
+    norm_num
+  refine ⟨hpos, fun x ↦ ?_, ?_, ?_, ?_⟩
+  · have harg : 2 * Real.pi * (x + P.L) / P.L = 2 * Real.pi * x / P.L + 2 * Real.pi := by
+      field_simp [P.L_pos.ne']
+    simp [harg, Real.sin_add_two_pi]
+  · exact contDiff_const.add (contDiff_const.mul (Real.contDiff_sin.comp
+      ((contDiff_const.mul contDiff_id).div_const P.L)))
+  · simp only [printedLeadingOrderFlux_apply, leadingOrderFlux_apply, hval]
+    norm_num
+  · exact abs_printedLeadingOrderFlux_sub_lt (hpos (P.L / 4)) (by rw [hval]; norm_num)
+
+/-! ### 3. Spatial Fourier Modal Dispersion, Critical Reynolds Number & Mode Count `(4.11)` -/
 
 /-- Complex temporal growth rate `σ(k)` of Fourier mode `exp(i k x)` under the linearized
 Benney equation (`eqn:lin_benney`) with `f̂ = 0`. -/
@@ -464,16 +555,16 @@ theorem benneyGrowthRate_def (P : ThinFilmParams) (k : ℝ) :
     benneyGrowthRate P k =
       -2 * Complex.I * (k : ℂ) -
         (((2 * Real.cot P.θ) / 3 - 8 * P.Re / 15 : ℝ) : ℂ) * (k : ℂ) ^ 2 -
-        ((1 / (3 * P.Ca) : ℝ) : ℂ) * (k : ℂ) ^ 4 := by
-  rfl
+        ((1 / (3 * P.Ca) : ℝ) : ℂ) * (k : ℂ) ^ 4 :=
+  by rfl
 
 /-- Critical Reynolds number `Re_c = (5/4) cot θ` above which long-wave modes become unstable. -/
 def criticalReynolds (P : ThinFilmParams) : ℝ :=
   (5 / 4 : ℝ) * Real.cot P.θ
 
 theorem criticalReynolds_def (P : ThinFilmParams) :
-    criticalReynolds P = (5 / 4 : ℝ) * Real.cot P.θ := by
-  rfl
+    criticalReynolds P = (5 / 4 : ℝ) * Real.cot P.θ :=
+  by rfl
 
 /-- Real part of the Benney Fourier growth rate `Re σ(k)`. -/
 theorem benneyGrowthRate_re (P : ThinFilmParams) (k : ℝ) :
@@ -652,7 +743,7 @@ private lemma quadratic_roots_re_lt_zero_iff (a1 a0 : ℂ) (ha1 : 0 < a1.re) :
 /-- **Equivalence of Benney and weighted-residual neutral stability curves.** Every root `σ` of
 the weighted-residual dispersion polynomial `wrDispersionPoly P k` satisfies `σ.re < 0` if and
 only if `0 < k^2` and `Ca ((8/5) Re - 2 cot θ) < k^2`, matching the exact linear stability
-boundary of the Benney equation (`benneyGrowthRate_re_pos_iff` and `eqn:4.17`). -/
+boundary of the Benney equation (`benneyGrowthRate_re_pos_iff` and equation `(4.11)`). -/
 theorem wrDispersionPoly_roots_re_lt_zero_iff (P : ThinFilmParams) (k : ℝ) :
     (∀ σ : ℂ, (wrDispersionPoly P k).IsRoot σ → σ.re < 0) ↔
       0 < k ^ 2 ∧ P.Ca * ((8 / 5) * P.Re - 2 * Real.cot P.θ) < k ^ 2 := by
@@ -715,7 +806,7 @@ theorem wrDispersionPoly_roots_re_lt_zero_iff (P : ThinFilmParams) (k : ℝ) :
   · rintro ⟨hk2, hgt⟩
     exact mul_pos (mul_pos hpref_pos hk2) (sub_pos.mpr hgt)
 
-/-- Number of linearly unstable Fourier modes (`eqn:4.17`, line 417):
+/-- Number of linearly unstable Fourier modes (equation `(4.11)`, line 417):
 `n_u = 1 + 2 * ⌊(L / (2π)) * √(Ca * ((8/5) * Re - 2 * cot θ))⌋`. -/
 def unstableModeCount (P : ThinFilmParams) : ℕ :=
   1 + 2 * Nat.floor ((P.L / (2 * Real.pi)) * Real.sqrt (P.Ca * ((8 / 5) * P.Re - 2 * Real.cot P.θ)))
@@ -723,10 +814,10 @@ def unstableModeCount (P : ThinFilmParams) : ℕ :=
 theorem unstableModeCount_def (P : ThinFilmParams) :
     unstableModeCount P =
       1 + 2 * Nat.floor ((P.L / (2 * Real.pi)) *
-        Real.sqrt (P.Ca * ((8 / 5) * P.Re - 2 * Real.cot P.θ))) := by
-  rfl
+        Real.sqrt (P.Ca * ((8 / 5) * P.Re - 2 * Real.cot P.θ))) :=
+  by rfl
 
-/-- **Exact cardinality characterization of `unstableModeCount` (`eqn:4.17`).** When
+/-- **Exact cardinality characterization of `unstableModeCount` (equation `(4.11)`).** When
 `Re > (5/4) cot θ` (`criticalReynolds P < P.Re`), `unstableModeCount P` equals the exact number
 of integer Fourier wavenumbers `m : ℤ` with `(2π m / L)^2 ≤ Ca ((8/5) Re - 2 cot θ)` (the
 `m = 0` marginal mode together with all `m ≠ 0` unstable modes). -/

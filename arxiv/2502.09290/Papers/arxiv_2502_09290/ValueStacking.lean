@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_09290.ValueStackingModel
 Lean 4 formalization of Section 4.3 ("Value-Stacking Rolling Horizon Optimization Problem" `S1`,
 lines 473–496) of Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon
 Optimization for Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties*
-(`main.tex`, `arXiv:2502.09290v1`), building on the Section 4.1
+(`main.tex`, `arXiv:2502.09290v2`), building on the Section 4.1
 value-stacking model in `Papers/arxiv-2502.09290/ValueStackingModel.lean`.
 
 ## Main declarations
@@ -55,7 +55,7 @@ value-stacking model in `Papers/arxiv-2502.09290/ValueStackingModel.lean`.
 ## Source correspondence
 
 Corresponds to Section 4.3 (`S1`, lines 473–496) of `main.tex`
-(`arXiv:2502.09290v1`); see `README.md#formalization-notes` for details on the Section 4.1 and
+(`arXiv:2502.09290v2`); see `README.md#formalization-notes` for details on the Section 4.1 and
 Section 4.3 formalization notes:
 - Full constraint system `eq1`–`eq24`, `eq26`, and substation voltage anchoring:
   `Papers.arxiv_2502_09290.IsVSFeasible`.

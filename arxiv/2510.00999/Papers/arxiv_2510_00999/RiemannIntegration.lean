@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -40,7 +40,7 @@ singular block pullbacks.
 ## Source correspondence
 
 Corresponds to `sections/repercussions-of-trisection-lemma.tex`
-(`\label{dfn:integration}`, Remark on $\int_{\partial c} \omega = \int_{\partial B} c^* \omega$)
+(Definition 5, lines 114–122, and Remark 3, lines 123–128)
 and `sections/exterior-derivative.tex` (classical $C^1$ Stokes pullback).
 
 ## Formalization Notes
@@ -140,7 +140,9 @@ def chainIntegral {n k : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (c : Singul
     (b : SingularBlock U k) (m : ℤ)
     (ω : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [⋀^Fin k]→L[ℝ] ℝ) :
     chainIntegral (Finsupp.single b m) ω = (m : ℝ) * singularBlockIntegral b ω := by
-  classical simp [chainIntegral, Finsupp.sum_single_index]
+  classical
+  exact Finsupp.sum_single_index (a := b) (b := m)
+    (h := fun b' (m' : ℤ) ↦ (m' : ℝ) * singularBlockIntegral b' ω) (by simp)
 
 /-- Additivity of `chainIntegral` in the singular chain argument. -/
 theorem chainIntegral_add {n k : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))} (c₁ c₂ : SingularChain U k)
@@ -824,7 +826,7 @@ theorem singularBlockIntegrable_def {n k : ℕ} {U : Set (EuclideanSpace ℝ (Fi
     (c : SingularBlock U k)
     (ω : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) [⋀^Fin k]→L[ℝ] ℝ) :
     SingularBlockIntegrable c ω ↔
-      BlockFormIntegrable c.box (formPullbackWithin (boxIccEuc c.box) c.toFun ω) := Iff.rfl
+      BlockFormIntegrable c.box (formPullbackWithin (boxIccEuc c.box) c.toFun ω) := by rfl
 
 /-- Unfolding formula for `singularBlockIntegral`. -/
 theorem singularBlockIntegral_def {n k : ℕ} {U : Set (EuclideanSpace ℝ (Fin n))}

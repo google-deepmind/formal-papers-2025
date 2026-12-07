@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.04554v1`: Non-linear Multi-objective Optimization with Probabilistic Branch and Bound
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Hao Huang and Zelda B. Zabinsky, *Non-linear Multi-objective Optimization with Probabilistic Branch and Bound* (`arXiv:2506.04554v1`, June 2025). All paper definitions, algorithms, lemmas, theorems, benchmark characterizations, and counterexamples are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with zero external axiomatized megatheorems or `sorry`.
 
 ## Formalization Notes

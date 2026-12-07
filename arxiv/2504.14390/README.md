@@ -1,5 +1,7 @@
 # A Note on the Complexity of Defensive Domination
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of *A Note on the Complexity of Defensive Domination* by Steven
 Chaplick, Grzegorz Gutowski, and Tomasz Krawczyk (`arXiv:2504.14390`, MFCS 2025,
 DOI: https://doi.org/10.4230/LIPIcs.MFCS.2025.35). Every definition, observation, lemma,
@@ -11,7 +13,7 @@ under standard Lean axioms on canonical `Mathlib`, `Cslib.Complexity`, and `Pape
 - **Title**: *A Note on the Complexity of Defensive Domination*
 - **Author(s)**: Steven Chaplick, Grzegorz Gutowski, Tomasz Krawczyk
 - **Copyright**: Copyright (c) 2025 Steven Chaplick, Grzegorz Gutowski, Tomasz Krawczyk (`\Copyright{Steven Chaplick, Grzegorz Gutowski, Tomasz Krawczyk}`)
-- **Source**: https://arxiv.org/abs/2504.14390 (`arXiv:2504.14390`); DOI: https://doi.org/10.4230/LIPIcs.MFCS.2025.35; Published (MFCS 2025, LIPIcs vol. 345, pp. 35:1–35:13)
+- **Source**: https://arxiv.org/abs/2504.14390 (`arXiv:2504.14390v1`); DOI: https://doi.org/10.4230/LIPIcs.MFCS.2025.35; Published (MFCS 2025, LIPIcs vol. 345, pp. 35:1–35:13)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -12,40 +12,43 @@ module
 -/
 
 public import Papers.arxiv_2512_14404.Alignment
+public import Papers.arxiv_2512_14404.TrajectoryRecovery
 
 /-!
 # Errata Counterexamples for `arXiv:2512.14404v1`
 
 Formal counterexamples refuting the literal compiled statements with mathematical discrepancies in
-`arxiv_main.tex` (`arXiv:2512.14404v1`) under all standing and
-local hypotheses of the paper (full column rank, unit-norm columns, nonzero target `y`), with
-zero `sorry`s and standard Lean axioms only (`propext`, `Classical.choice`, `Quot.sound`).
+`arxiv_main.tex` (`arXiv:2512.14404v1`) under all standing and local hypotheses of the paper
+(full column rank, unit-norm columns, nonzero target `y`), with zero `sorry`s and standard Lean
+axioms only (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations
 
+* `counterexample_kaszas_haller_literal`: refutes the literal `L²` Kaszás–Haller bound
+  Eq. `(B.1)` in Appendix B (`‖xε t - x0 t‖ ≤ ε * (∫ Λ_s^t + δ) * ‖g(x0)‖_{L²}`).
 * `counterexample_szedmak_swapped_inclusion`: refutes the swapped subspace-inclusion direction
-  in Appendix A.3 (`\cite{Szedmak24}` Theorem 8).
-* `counterexample_score_strict_ineq`: refutes the strict inequality `\eqref{S-5}`.
+  in Appendix C (Lemma 4 / Szedmák Theorem 8).
+* `counterexample_score_strict_ineq`: refutes the strict inequality Eq. `(3.3)`.
 * `counterexample_ideal_erase_rhs_typo`: refutes the ideal-case erasure formula missing the
   index deletion on the right-hand projection.
-* `counterexample_prop3_literal`: refutes literal Proposition `\ref{P1.2}` (`\eqref{S-11}` with
-  `ℓ` instead of `√ℓ`) on an explicit `4 × 4` upper-triangular unit-column dictionary.
+* `counterexample_prop3_literal`: refutes literal Proposition 3 (`Eq. (4.3)` with `ℓ` instead of
+  `√ℓ`) on an explicit `4 × 4` upper-triangular unit-column dictionary.
 * `counterexample_thm1_literal_disjoint_sets`: refutes the literal `J^{k-1} = A_{n-k}` equality
-  in Theorem `\ref{P1.3}` even when both repaired Proposition `\ref{P1.2}` and `\eqref{S-12}`
-  hold (`J 0` and `A 1` are disjoint).
+  in Theorem 1 even when both repaired Proposition 3 and Eq. `(4.4)` hold (`J 0` and `A 1` are
+  disjoint).
 * `counterexample_thm1_literal_remark_and_stepcount`: refutes the literal `k`-step remark
   `{j 0, ..., j (k - 1)} = [n] \ S⁰` and `k`-step equality `J^{k-1} = A_{n-k}` when `k < n - k`.
 * `counterexample_thm1_literal_2k_minus_1`: refutes the literal `(2k - 1)` gap condition in
-  `\eqref{S-12}` even for the repaired step count `n - k` and repaired conclusion
-  `J^{n - k - 1} = S⁰`.
+  Eq. `(4.4)` even for the repaired step count `n - k` and repaired conclusion `J^{n - k - 1} = S⁰`.
 
 ## Source correspondence
 
-* Appendix A.3 (lines 1202–1204): `counterexample_szedmak_swapped_inclusion`.
-* Section 3.1 (`\eqref{S-5}`, line 490): `counterexample_score_strict_ineq`.
+* Appendix B (Eq. `(B.1)`, lines 1156–1157): `counterexample_kaszas_haller_literal`.
+* Appendix C (lines 1201–1204): `counterexample_szedmak_swapped_inclusion`.
+* Section 3.1 (Eq. `(3.3)`, lines 489–491): `counterexample_score_strict_ineq`.
 * Section 4.2 (lines 661–662): `counterexample_ideal_erase_rhs_typo`.
-* Section 4.3 (`\label{P1.2}`, `\eqref{S-11}`, lines 689–702): `counterexample_prop3_literal`.
-* Section 4.3 (`\label{P1.3}`, `\eqref{S-12}`, Remark, lines 708–718):
+* Section 4.3 (Proposition 3, Eq. `(4.3)`, lines 689–702): `counterexample_prop3_literal`.
+* Section 4.3 (Theorem 1, Eq. `(4.4)`, Remark, lines 708–718):
   `counterexample_thm1_literal_disjoint_sets`,
   `counterexample_thm1_literal_remark_and_stepcount`,
   `counterexample_thm1_literal_2k_minus_1`.
@@ -262,8 +265,8 @@ end Helpers
 
 section SzedmakAndScoreAndIdeal
 
-/-- Counterexample to the swapped subspace-inclusion direction in Appendix A.3
-(`\cite{Szedmak24}` Theorem 8, `arxiv_main.tex:1202–1204`): exhibits subspaces
+/-- Counterexample to the swapped subspace-inclusion direction in Appendix C
+(Lemma 4 / Szedmák Theorem 8, `arxiv_main.tex:1202–1204`): exhibits subspaces
 `U ≤ V` with `U ≠ ⊥` and `U ≠ V` in `EuclideanSpace ℝ (Fin 2)` such that
 `U.starProjection - V.starProjection` is not idempotent. -/
 theorem counterexample_szedmak_swapped_inclusion :
@@ -296,7 +299,7 @@ theorem counterexample_szedmak_swapped_inclusion :
     exact he1_not_U (hle Submodule.mem_top)
   exact ⟨U, V, le_top, hU_ne_bot, hU_ne_V, hnot_idem⟩
 
-/-- Counterexample to the strict inequality `\eqref{S-5}` (`arxiv_main.tex:490`):
+/-- Counterexample to the strict inequality Eq. `(3.3)` (`arxiv_main.tex:490`):
 on the normalized full-column-rank dictionary `D = 1` in `Fin 2`, with `y = e₀`, `S = Finset.univ`
 (`S.card = 2`), and `i = 0 ∈ S`, we have `itemScore D i y = dictScore D S y`. -/
 theorem counterexample_score_strict_ineq :
@@ -494,10 +497,10 @@ private lemma prop3D_dictProj_03_1 :
         Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]
       norm_num)
 
-/-- Counterexample to literal Proposition `\ref{P1.2}` (`\eqref{S-11}` with `ℓ` in place of
+/-- Counterexample to literal Proposition 3 (Eq. `(4.3)` with `ℓ` in place of
 `√ℓ`, `arxiv_main.tex:689–702`): on the `4 × 4` unit-column full-column-rank dictionary `prop3D`
 with `S₀ = {0, 1}` (`k = 2`), `c = ![1, 1, 1/5, 1/5]`, `λ₁ = 1`, `λ₂ = 1/5`, and `ε = 0`,
-the literal strict `\eqref{S-11}` holds for every `2`-element `T` with `1 ≤ |T ∩ S₀|`, yet
+the literal strict Eq. `(4.3)` holds for every `2`-element `T` with `1 ≤ |T ∩ S₀|`, yet
 `dictScore prop3D {0, 1} prop3Y < dictScore prop3D (univ \ S₀) prop3Y`, so `univ \ S₀` is not
 an ESR removal set and `D₂ ≠ S₀`. -/
 theorem counterexample_prop3_literal :
@@ -712,10 +715,10 @@ end PropThreeCounterexample
 
 section TheoremOneCounterexamples
 
-/-- Counterexample to the literal equality `J^{k-1} = A_{n-k}` in Theorem `\ref{P1.3}`
+/-- Counterexample to the literal equality `J^{k-1} = A_{n-k}` in Theorem 1
 (`arxiv_main.tex:708–718`): on `D = 1` in `Fin 2` (`n = 2`, `k = 1`) with `S₀ = {0}`,
 `c = ![2, 1/4]`, `λ₁ = 2`, `λ₂ = 1/4`, `ε = 0`, and `ω = 1/2`, every hypothesis of both
-repaired Proposition `\ref{P1.2}` and literal Theorem `\ref{P1.3}` holds, yet the unique ESR
+repaired Proposition 3 and literal Theorem 1 holds, yet the unique ESR
 removal set `A = {1}` and every GBSR terminal set `J 0 = {0} = S₀` are disjoint. -/
 theorem counterexample_thm1_literal_disjoint_sets :
     ∃ (D : Matrix (Fin 2) (Fin 2) ℝ) (y e : EuclideanSpace ℝ (Fin 2))
@@ -838,7 +841,7 @@ theorem counterexample_thm1_literal_disjoint_sets :
 /-- Counterexample to the literal `k`-step Remark (`{j 0, ..., j (k - 1)} = [n] \ S⁰`,
 `arxiv_main.tex:717`) and literal `k`-step equality `J^{k-1} = A_{n-k}` when `k < n - k`:
 on `D = 1` in `Fin 3` (`n = 3`, `k = 1`, `n - k = 2`), even when BOTH repaired Proposition
-`\ref{P1.2}` and repaired `\eqref{S-12}` hold, any `k`-step GBSR run (`k = 1`) removes at most
+Proposition 3 and repaired Eq. `(4.4)` hold, any `k`-step GBSR run (`k = 1`) removes at most
 one element and therefore satisfies `(Finset.range 1).image j ≠ Finset.univ \ S₀`,
 `J (1 - 1) ≠ S₀`, and `J (1 - 1) ≠ A` for every ESR removal set `A` of size `n - k = 2`. -/
 theorem counterexample_thm1_literal_remark_and_stepcount :
@@ -1127,7 +1130,7 @@ private lemma thm1D_dictProj_0_y :
     Matrix.cons_val_one, Matrix.cons_val]
   norm_num
 
-/-- Counterexample refuting the literal `(2k - 1)` gap condition in `\eqref{S-12}`
+/-- Counterexample refuting the literal `(2k - 1)` gap condition in Eq. `(4.4)`
 (`arxiv_main.tex:712`) even for the repaired step count `n - k` and repaired conclusion
 `J^{n - k - 1} = S⁰` (and `{j 0, ..., j (n - k - 1)} = [n] \ S⁰`): on the normalized
 full-column-rank `3 × 3` dictionary `thm1D` (`n = 3`, `k = 1`, `n - k = 2`) with `S₀ = {0}`,
@@ -1284,5 +1287,88 @@ theorem counterexample_thm1_literal_2k_minus_1 :
       exact (by decide : (0 : Fin 3) ∉ Finset.univ \ thm1S₀) h0_mem
 
 end TheoremOneCounterexamples
+
+section KaszasHallerCounterexample
+
+/-- Explicit counterexample refuting the literal `L²` Kaszás–Haller bound Eq. `(B.1)`
+(`arxiv_main.tex:1156–1157`): on `E = EuclideanSpace ℝ (Fin 1)` with `f = 0` (`C^1` and
+`0`-Lipschitz), unit constant perturbation `g = fun _ ↦ EuclideanSpace.single 0 1`
+(`0`-Lipschitz), `t₀ = 0`, `t = 1 / 4`, `x₀ = 0`, and `δ = 1 / 8`, for every `ε₀ > 0` there exist
+`0 < ε < ε₀` and exact trajectories `x0, xε` on `[0, 1 / 4]` whose terminal difference satisfies
+`‖xε (1 / 4) - x0 (1 / 4)‖ = ε / 4`, strictly exceeding the literal right-hand side
+`ε * ((∫ s in 0..(1/4), Λ_s^t(x0 s)) + δ) * √(∫ s in 0..(1/4), ‖g (x0 s)‖^2) = (3 / 16) * ε`. -/
+theorem counterexample_kaszas_haller_literal :
+    ContDiff ℝ 1 (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) ∧
+      LipschitzWith 0 (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) ∧
+      LipschitzWith 0
+        (fun _ : EuclideanSpace ℝ (Fin 1) ↦ EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) ∧
+      ∀ ε₀ : ℝ, 0 < ε₀ → ∃ ε : ℝ, 0 < ε ∧ ε < ε₀ ∧
+        ∃ x0 xε : ℝ → EuclideanSpace ℝ (Fin 1),
+          x0 0 = 0 ∧ xε 0 = 0 ∧
+          (∀ s ∈ Set.Icc (0 : ℝ) (1 / 4),
+            HasDerivAt x0
+              ((0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) (x0 s)) s) ∧
+          (∀ s ∈ Set.Icc (0 : ℝ) (1 / 4),
+            HasDerivAt xε
+              ((0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) (xε s) +
+                ε • EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) s) ∧
+          ε * ((∫ s in (0 : ℝ)..(1 / 4),
+              gramMaxEigenvalue (fundamentalMatrix
+                (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+                (1 / 4) s (x0 s))) + (1 / 8 : ℝ)) *
+          Real.sqrt (∫ s in (0 : ℝ)..(1 / 4),
+              ‖(fun _ : EuclideanSpace ℝ (Fin 1) ↦
+                EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) (x0 s)‖ ^ 2) <
+            ‖xε (1 / 4) - x0 (1 / 4)‖ := by
+  have hf_lip : LipschitzWith 0 (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) :=
+    fun x y ↦ by simp
+  have hg_lip : LipschitzWith 0
+      (fun _ : EuclideanSpace ℝ (Fin 1) ↦ EuclideanSpace.single (0 : Fin 1) (1 : ℝ)) :=
+    fun x y ↦ by simp
+  refine ⟨contDiff_zero_fun, hf_lip, hg_lip, fun ε₀ hε₀ ↦ ?_⟩
+  let e₀ : EuclideanSpace ℝ (Fin 1) := EuclideanSpace.single (0 : Fin 1) (1 : ℝ)
+  have he₀ : ‖e₀‖ = 1 := by simp [e₀, EuclideanSpace.single, PiLp.norm_single]
+  let ε : ℝ := min 1 (ε₀ / 2)
+  have hε_pos : 0 < ε := lt_min one_pos (half_pos hε₀)
+  have hε_lt : ε < ε₀ := (min_le_right _ _).trans_lt (half_lt_self hε₀)
+  let x0 : ℝ → EuclideanSpace ℝ (Fin 1) := fun _ ↦ 0
+  let xε : ℝ → EuclideanSpace ℝ (Fin 1) := fun s ↦ (ε * s) • e₀
+  refine ⟨ε, hε_pos, hε_lt, x0, xε, rfl, by simp [xε], ?_, ?_, ?_⟩
+  · intro s _
+    simpa [x0] using hasDerivAt_const s (0 : EuclideanSpace ℝ (Fin 1))
+  · intro s _
+    have hd : HasDerivAt (fun u : ℝ ↦ (ε * u) • e₀) ((ε * 1) • e₀) s :=
+      ((hasDerivAt_id' s).const_mul ε).smul_const e₀
+    simpa [xε, e₀] using hd
+  · have haut : ∀ r y, ODE.autFlow (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) r y =
+        y := fun r y ↦ Eq.symm <| ODE.eq_autFlow_of_hasDerivAt hf_lip rfl
+      (fun u ↦ by simpa using hasDerivAt_const u y) r
+    have hgram : ∀ s : ℝ,
+        gramMaxEigenvalue (fundamentalMatrix
+          (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) (1 / 4) s (x0 s)) = 1 := by
+      intro s
+      rw [gramMaxEigenvalue_eq_opNorm_sq, fundamentalMatrix_def]
+      have hid : ODE.autFlow (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1))
+          ((1 / 4 : ℝ) - s) = fun y ↦ y := funext (haut _)
+      rw [hid, fderiv_fun_id, ContinuousLinearMap.norm_id, one_pow]
+    have hint1 : ∫ s in (0 : ℝ)..(1 / 4 : ℝ),
+        gramMaxEigenvalue (fundamentalMatrix
+          (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) (1 / 4) s (x0 s)) = 1 / 4 := by
+      have hfn : (fun s : ℝ ↦ gramMaxEigenvalue (fundamentalMatrix
+          (0 : EuclideanSpace ℝ (Fin 1) → EuclideanSpace ℝ (Fin 1)) (1 / 4) s (x0 s))) =
+          fun _ ↦ 1 := funext hgram
+      rw [hfn, intervalIntegral.integral_const, smul_eq_mul, mul_one, sub_zero]
+    have hint2 : ∫ s in (0 : ℝ)..(1 / 4 : ℝ), ‖e₀‖ ^ 2 = 1 / 4 := by
+      simp [he₀, intervalIntegral.integral_const]
+    have hsqrt : Real.sqrt (1 / 4 : ℝ) = 1 / 2 := by
+      rw [one_div, Real.sqrt_inv, show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq (by norm_num),
+        ← one_div]
+    have hnorm : ‖xε (1 / 4) - x0 (1 / 4)‖ = ε / 4 := by
+      simp [xε, x0, norm_smul, he₀, abs_of_pos hε_pos]
+      ring
+    rw [hint1, hint2, hsqrt, hnorm]
+    linarith
+
+end KaszasHallerCounterexample
 
 end Papers.arxiv_2512_14404

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: L. Sunil Chandran, Jinia Ghosh,
-   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v1),
+   "Boxicity and Cubicity of Divisor Graphs and Power Graphs", arXiv:2501.16233 (v2),
    https://arxiv.org/abs/2501.16233. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of Lemma 2 from Section 1.2 of
 L. Sunil Chandran and Jinia Ghosh, *"Boxicity and Cubicity of Divisor Graphs and Power Graphs"*
-([arXiv:2501.16233v1](https://arxiv.org/abs/2501.16233)), originally due to Adiga, Bhowmick, and
+([arXiv:2501.16233v2](https://arxiv.org/abs/2501.16233)), originally due to Adiga, Bhowmick, and
 Chandran (2011):
 
 1. Upper bound $\mathrm{dim}(P) \le 2 \cdot \mathrm{box}(\Gamma_P)$ for every finite non-chain

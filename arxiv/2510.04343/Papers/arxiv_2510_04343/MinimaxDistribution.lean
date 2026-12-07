@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Tactic.FinCases
 This module formalizes the minimax revenue objective, its reduction to the worst-case
 full-information optimal revenue, and the $(N + 1)$-point adversarial mean–MAD distribution
 family `wcdProbMeasure` and `wcdProdMeasure` (`\eqref{def:wcd}`) from Section 2.2, Section 3.1,
-and Section 4 of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`).
+and Section 4 of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v2`).
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ and Section 4 of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`).
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Section 2.2 (`\eqref{eq:minmax_intro}`) & Section 3.2 (`\eqref{eq:opt}`): `minimaxRevenue`,
     `minimaxRevenue_eq_sInf_optRevenue`.
   - Section 4 (, `\eqref{def:wcd}`): `wcdAlpha`, `wcdPoint`, `wcdWeight`,

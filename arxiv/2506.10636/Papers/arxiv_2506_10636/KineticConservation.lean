@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Chen, Giacomo Dimarco, Lorenzo
    Pareschi, "Structure and asymptotic preserving deep neural surrogates for uncertainty
-   quantification in multiscale kinetic equations", arXiv:2506.10636,
+   quantification in multiscale kinetic equations", arXiv:2506.10636 (v2),
    https://arxiv.org/abs/2506.10636. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,10 +25,11 @@ import Mathlib.Analysis.Calculus.ParametricIntegral
 
 Formalizes collisional mass, momentum, and energy conservation for the BGK and Boltzmann operators,
 time-invariance of $(\rho, u, T)$ and $M[f]$ along spatially homogeneous BGK solutions, the
-kinetic moment system `\eqref{moment}`, its compressible Euler equilibrium closure `\eqref{Euler}`,
-and Boltzmann/BGK $H$-theorem entropy dissipation `\eqref{eq:H}` from Sections 1, 4, and 5 of
-Wei Chen, Giacomo Dimarco, and Lorenzo Pareschi, *Structure and asymptotic preserving deep neural
-surrogates for uncertainty quantification in multiscale kinetic equations* (`arXiv:2506.10636`).
+kinetic moment system Eq. (1.4) (`moment`), its compressible Euler equilibrium closure Eq. (1.6)
+(`Euler`), and Boltzmann/BGK $H$-theorem entropy dissipation Eq. (1.5) (`eq:H`) from Sections 1, 4,
+and 5 of Wei Chen, Giacomo Dimarco, and Lorenzo Pareschi, *Structure and asymptotic preserving deep
+neural surrogates for uncertainty quantification in multiscale kinetic equations*
+(`arXiv:2506.10636v2`).
 
 ## Main declarations
 
@@ -44,8 +45,8 @@ surrogates for uncertainty quantification in multiscale kinetic equations* (`arX
   mass, momentum, and energy conservation for `MeasureTheory.boltzmannCollisionOp`.
 * `Papers.arxiv_2506_10636.kinetic_moment_conservation_law`,
   `Papers.arxiv_2506_10636.euler_of_localMaxwellian_moment_eq`:
-  general macroscopic moment conservation equations `\eqref{moment}` and exact compressible Euler
-  system `\eqref{Euler}` at local Maxwellian equilibrium for arbitrary spatial-to-velocity
+  general macroscopic moment conservation equations Eq. (1.4) (`moment`) and exact compressible
+  Euler system Eq. (1.6) (`Euler`) at local Maxwellian equilibrium for arbitrary spatial-to-velocity
   embeddings `proj : Fin dx ↪ Fin dv`.
 * `Papers.arxiv_2506_10636.integral_bgkCollisionOperator_mul_log_nonpos`,
   `Papers.arxiv_2506_10636.boltzmannEntropyFunctional_bgk_nonincreasing`,
@@ -389,7 +390,7 @@ theorem integral_half_norm_sq_mul_boltzmannCollisionOp_eq_zero
   rw [h_eq, integral_const_mul,
     MeasureTheory.integral_boltzmannCollisionOp_mul_norm_sq hB hf hGain hLoss, mul_zero]
 
-/-- Macroscopic moment conservation law `\eqref{moment}` (`ex_article.tex`, lines 105–108,
+/-- Macroscopic moment conservation law Eq. (1.4) (`moment`, `ex_article.tex`, lines 105–108,
 769–773): if $f(t, x, v)$ satisfies the kinetic transport-collision equation
 $\partial_t f + \sum_{k : \mathrm{Fin}\, d_x} v_{\mathrm{proj}(k)} \partial_{x_k} f =
 \varepsilon^{-1} Q(t, x, v)$ along an embedding `proj : Fin dx ↪ Fin dv`, and $Q$ annihilates
@@ -448,8 +449,8 @@ theorem kinetic_moment_conservation_law {dx dv : ℕ} (proj : Fin dx ↪ Fin dv)
   simp_rw [← h_dx_eq, h_dx_deriv]
   rw [h_combine, integral_const_mul, h_coll_inv, mul_zero]
 
-/-- Compressible Euler system `\eqref{Euler}` (`ex_article.tex`, lines 119–130) derived
-unconditionally from the kinetic moment system `\eqref{moment}` evaluated at the local
+/-- Compressible Euler system Eq. (1.6) (`Euler`, `ex_article.tex`, lines 119–130) derived
+unconditionally from the kinetic moment system Eq. (1.4) (`moment`) evaluated at the local
 Maxwellian equilibrium $f(t, x, v) = M[\rho(t, x), u(t, x), T(t, x)](v)$ with $R > 0$ and
 $T(t, x) > 0$, where $p = \rho R T$ and $E = \rho (\lVert u \rVert^2 + d_v R T) / 2$. -/
 theorem euler_of_localMaxwellian_moment_eq {dx dv : ℕ} (proj : Fin dx ↪ Fin dv)

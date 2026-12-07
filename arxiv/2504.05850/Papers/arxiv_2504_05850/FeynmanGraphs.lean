@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Spin Feynman Graphs and Position-Space Feynman Integrals
 
-Section 3 of `arXiv:2504.05850v1` (`gft2.tex`): numerator and differential propagators
+Section 3 of `arXiv:2504.05850v2` (`gft2.tex`): numerator and differential propagators
 `edgePropagator`, oriented graphs `SpinFeynmanGraph`, scaling weight $N_G$ (`\label{NGdef}`),
 Feynman integrals $A_G^\alpha$ (`\label{Adef}`), spin-zero domination (`gft2.tex:419--420`),
 translation/parity/scaling/orthogonal symmetries, and disjoint-union Fubini factorization.
@@ -41,7 +41,7 @@ translation/parity/scaling/orthogonal symmetries, and disjoint-union Fubini fact
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 3
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 3
 (`\label{Adef}`, `\label{NGdef}`, lines 404--421) and `\label{sectproduct}` (lines 908--914).
 
 ## Formalization notes

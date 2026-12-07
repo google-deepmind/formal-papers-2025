@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Mouhamad Al Sayed Ali, Stéphane Balac,
    Germain Bourcier, Gabriel Caloz, Monique Dauge, Arnaud Fernandez, Olivier Llopis, Fabrice
    Mahé, "Numerical simulation of Lugiato-Lefever equation for Kerr combs generation in
-   Fabry-Perot resonators", arXiv:2502.02136 (v1), https://arxiv.org/abs/2502.02136v1. Original
+   Fabry-Perot resonators", arXiv:2502.02136 (v2), https://arxiv.org/abs/2502.02136v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ non-resonant Fourier tail estimate used in the proof of Proposition `prop:1443` 
 
 ## Source correspondence
 
-- `article_1.tex` (`arXiv:2502.02136v1`), Section 2.4,
+- `article_1.tex` (`arXiv:2502.02136v2`), Section 2.4,
   Proposition `prop:1443` (uniform $L^\infty$ estimate step).
 -/
 

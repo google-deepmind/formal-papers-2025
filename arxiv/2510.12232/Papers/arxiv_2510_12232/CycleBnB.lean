@@ -23,6 +23,8 @@ public import Papers.arxiv_2510_12232.Heuristics
 public import Papers.arxiv_2510_12232.LinearForest
 public import Papers.arxiv_2510_12232.MatchingBnB
 
+import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import Mathlib.Combinatorics.SimpleGraph.Paths
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Fintype.Card
 import Mathlib.Tactic.Abel
@@ -36,7 +38,8 @@ Formalizes Section 2.3.3 (`sssec:bnb-cycles`, `main.tex:433-452`) of
 
 ## Main definitions
 
-- `IsExtendableCycle`, `IsPartialCycle`: extendability and valid partial states for `C_k`.
+- `IsExtendableCycle`, `IsPartialCycle`, `CanExtendCycle`: extendability, valid partial states,
+  and the local four-case `D_end` extension predicate for `C_k`.
 - `cycleNextCandidates`, `cycleBnBExtend`, `cycleBnBSolve`: the tailored cycle BnB solver
   combining `DominationRule`, `CycleExtensionRule`, minimum-branching selection, and `3`-scattered
   pruning (`main.tex:438-445`).
@@ -804,10 +807,26 @@ theorem cycle_extend_D2_same_iff [DecidableEq V] {G : SimpleGraph V} [DecidableR
       tauto
 
 /-- Valid partial `C_k`-assignment state (`main.tex:436-445`): either a proper linear forest
-satisfying the segment gap bound `ℓ ≤ k - |A|`, or a completed induced `k`-cycle. -/
+(`|A| < k`) satisfying the segment gap bound `ℓ ≤ k - |A|`, or a completed connected `2`-regular
+subgraph of size `|A| = k`. -/
 def IsPartialCycle (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (A : Finset V) : Prop :=
   (A.card < k ∧ IsInducedLinearForest G A ∧ segmentCount G A ≤ k - A.card) ∨
-  (A.card = k ∧ Nonempty (G.induce (A : Set V) ≃g cyclePattern k))
+  (A.card = k ∧ (∀ u ∈ A, inducedDeg G A u = 2) ∧ (G.induce (A : Set V)).Connected)
+
+/-- Characterization of `IsPartialCycle`. -/
+theorem isPartialCycle_iff {G : SimpleGraph V} [DecidableRel G.Adj] {k : ℕ} {A : Finset V} :
+    IsPartialCycle G k A ↔
+      (A.card < k ∧ IsInducedLinearForest G A ∧ segmentCount G A ≤ k - A.card) ∨
+      (A.card = k ∧ (∀ u ∈ A, inducedDeg G A u = 2) ∧ (G.induce (A : Set V)).Connected) := by
+  rfl
+
+private lemma connected_of_iso_cyclePattern {G : SimpleGraph V} {k : ℕ} (hk : 3 ≤ k)
+    {A : Finset V} (e : G.induce (A : Set V) ≃g cyclePattern k) :
+    (G.induce (A : Set V)).Connected := by
+  obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  have hcc : (cyclePattern (m + 3)).Connected := SimpleGraph.connected_cycleGraph_add_one
+  have : Nonempty ↑(A : Set V) := ⟨e.symm ⟨0, by omega⟩⟩
+  exact ⟨fun x y ↦ by simpa using (hcc.preconnected (e x) (e y)).map e.symm.toHom⟩
 
 /-- Every extendable cycle set satisfies `IsPartialCycle`. -/
 theorem IsExtendableCycle.isPartialCycle {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -818,7 +837,11 @@ theorem IsExtendableCycle.isPartialCycle {G : SimpleGraph V} [DecidableRel G.Adj
   have hScard : S.card = k := by simpa using hS.card_eq
   by_cases heq : A = S
   · subst heq
-    exact Or.inr ⟨hScard, (isDominatingPattern_iff.1 hS).2⟩
+    obtain ⟨_, ⟨e⟩⟩ := isDominatingPattern_iff.1 hS
+    have hdeg2 : ∀ u ∈ A, inducedDeg G A u = 2 := fun u huA ↦ by
+      rw [← inducedDeg_eq_degree_induce huA, ← e.degree_eq ⟨u, huA⟩]
+      exact cyclePattern_degree_of_three_le hk _
+    exact Or.inr ⟨hScard, hdeg2, connected_of_iso_cyclePattern hk e⟩
   · have hssub : A ⊂ S := Finset.ssubset_iff_subset_ne.2 ⟨hAS, heq⟩
     have hlt : A.card < k := hScard ▸ Finset.card_lt_card hssub
     have hlf := isInducedLinearForest_of_ssubset_cycle hk hssub (isDominatingPattern_iff.1 hS).2
@@ -829,10 +852,388 @@ theorem IsExtendableCycle.isPartialCycle {G : SimpleGraph V} [DecidableRel G.Adj
       omega
     exact Or.inl ⟨hlt, hlf, hdiff ▸ hgap⟩
 
+private lemma walk_reachable_erase [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    {A : Finset V} {v w₁ w₂ : V} (hfilt : (A.erase v).filter (G.Adj v) = {w₁, w₂})
+    (hw₁B : w₁ ∈ A.erase v) (hw₂B : w₂ ∈ A.erase v)
+    (hreach_w : (G.induce ((A.erase v : Finset V) : Set V)).Reachable ⟨w₁, hw₁B⟩ ⟨w₂, hw₂B⟩) :
+    ∀ (n : ℕ) (a b : ↑(A : Set V)) (p : (G.induce (A : Set V)).Walk a b),
+      p.length ≤ n → ∀ (ha : a.1 ∈ A.erase v) (hb : b.1 ∈ A.erase v),
+        (G.induce ((A.erase v : Finset V) : Set V)).Reachable ⟨a.1, ha⟩ ⟨b.1, hb⟩ := by
+  let B := A.erase v
+  intro n
+  induction n with
+  | zero =>
+    intro a b p hp ha hb
+    have hlen0 : p.length = 0 := by omega
+    obtain rfl : a = b := SimpleGraph.Walk.eq_of_length_eq_zero hlen0
+    exact SimpleGraph.Reachable.refl _
+  | succ n ihn =>
+    intro a b p hp ha hb
+    cases p with
+    | nil => exact SimpleGraph.Reachable.refl _
+    | @cons _ m _ ham tail =>
+      by_cases hmB : m.1 ∈ B
+      · have htail := ihn m b tail (by simp at hp; omega) hmB hb
+        exact SimpleGraph.Reachable.trans
+          (SimpleGraph.Adj.reachable (show (G.induce (B : Set V)).Adj ⟨a.1, ha⟩ ⟨m.1, hmB⟩
+            from ham)) htail
+      · have hmv : m.1 = v := by
+          by_contra hne
+          exact hmB (Finset.mem_erase.2 ⟨hne, m.2⟩)
+        cases tail with
+        | nil => exact False.elim (hmB (hmv ▸ hb))
+        | @cons _ q _ hmq rest =>
+          have hqv : q.1 ≠ v := by
+            intro hq
+            have hadj : G.Adj m.1 q.1 := hmq
+            rw [hmv, hq] at hadj
+            exact G.loopless.irrefl v hadj
+          have hqB : q.1 ∈ B := Finset.mem_erase.2 ⟨hqv, q.2⟩
+          have ham' : G.Adj v a.1 := hmv ▸ (show G.Adj m.1 a.1 from ham.symm)
+          have hmq' : G.Adj v q.1 := hmv ▸ (show G.Adj m.1 q.1 from hmq)
+          have ha_mem : a.1 = w₁ ∨ a.1 = w₂ := by
+            have := hfilt ▸ Finset.mem_filter.2 ⟨ha, ham'⟩; simpa using this
+          have hq_mem : q.1 = w₁ ∨ q.1 = w₂ := by
+            have := hfilt ▸ Finset.mem_filter.2 ⟨hqB, hmq'⟩; simpa using this
+          have haq : (G.induce (B : Set V)).Reachable ⟨a.1, ha⟩ ⟨q.1, hqB⟩ := by
+            rcases ha_mem with ha1 | ha2 <;> rcases hq_mem with hq1 | hq2
+            · rw [show (⟨a.1, ha⟩ : ↑(B : Set V)) = ⟨q.1, hqB⟩ from
+                Subtype.ext (ha1.trans hq1.symm)]
+            · rw [show (⟨a.1, ha⟩ : ↑(B : Set V)) = ⟨w₁, hw₁B⟩ from Subtype.ext ha1,
+                show (⟨q.1, hqB⟩ : ↑(B : Set V)) = ⟨w₂, hw₂B⟩ from Subtype.ext hq2]
+              exact hreach_w
+            · rw [show (⟨a.1, ha⟩ : ↑(B : Set V)) = ⟨w₂, hw₂B⟩ from Subtype.ext ha2,
+                show (⟨q.1, hqB⟩ : ↑(B : Set V)) = ⟨w₁, hw₁B⟩ from Subtype.ext hq1]
+              exact hreach_w.symm
+            · rw [show (⟨a.1, ha⟩ : ↑(B : Set V)) = ⟨q.1, hqB⟩ from
+                Subtype.ext (ha2.trans hq2.symm)]
+          exact haq.trans (ihn q b rest (by simp at hp; omega) hqB hb)
+
+/-- At full cardinality `|A| = k ≥ 3`, `IsPartialCycle G k A` implies `G[A] ≃g C_k`. -/
+theorem IsPartialCycle.iso_cyclePattern_of_card_eq {G : SimpleGraph V}
+    [DecidableRel G.Adj] {k : ℕ} (hk : 3 ≤ k) {A : Finset V}
+    (hC : IsPartialCycle G k A) (hcard : A.card = k) :
+    Nonempty (G.induce (A : Set V) ≃g cyclePattern k) := by
+  classical
+  rcases hC with ⟨hlt, _, _⟩ | ⟨_, hdeg2, hconn⟩
+  · omega
+  · obtain ⟨v, hvA⟩ := Finset.card_pos.1 (by omega : 0 < A.card)
+    let B : Finset V := A.erase v
+    have hvB : v ∉ B := Finset.notMem_erase v A
+    have hins : insert v B = A := Finset.insert_erase hvA
+    have hBcard : B.card = k - 1 := by
+      have := Finset.card_erase_of_mem hvA
+      change B.card = A.card - 1 at this
+      omega
+    have hBfilt_eq : B.filter (G.Adj v) = A.filter (G.Adj v) := by
+      ext u
+      simp only [Finset.mem_filter, B, Finset.mem_erase]
+      exact ⟨fun ⟨⟨_, huA⟩, hvu⟩ ↦ ⟨huA, hvu⟩,
+        fun ⟨huA, hvu⟩ ↦ ⟨⟨fun h ↦ G.loopless.irrefl v (h ▸ hvu), huA⟩, hvu⟩⟩
+    have hcard_filt : (B.filter (G.Adj v)).card = 2 := by
+      rw [hBfilt_eq, ← inducedDeg_eq_card_filter]; exact hdeg2 v hvA
+    obtain ⟨w₁, w₂, hne, hfilt⟩ := Finset.card_eq_two.1 hcard_filt
+    obtain ⟨hw₁B, hvw₁⟩ := Finset.mem_filter.1 (hfilt ▸ Finset.mem_insert_self w₁ {w₂})
+    obtain ⟨hw₂B, hvw₂⟩ :=
+      Finset.mem_filter.1 (hfilt ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self w₂))
+    have hdegB : ∀ u ∈ B, inducedDeg G B u ≤ 2 := fun u huB ↦ by
+      have hupd := inducedDeg_insert_of_notMem (G := G) hvB (u := u)
+      rw [hins] at hupd
+      have := hdeg2 u (Finset.mem_of_mem_erase huB)
+      omega
+    have mk_end : ∀ w ∈ B, G.Adj v w → w ∈ segmentEnds G B := fun w hwB hvw ↦ by
+      refine mem_segmentEnds_iff.2 ⟨hwB, ?_⟩
+      have hupd := inducedDeg_insert_of_notMem (G := G) hvB (u := w)
+      rw [hins, hdeg2 w (Finset.mem_of_mem_erase hwB)] at hupd
+      have hadj : G.Adj w v := hvw.symm
+      simp only [hadj, ↓reduceIte] at hupd
+      omega
+    have hBacyc : (G.induce (B : Set V)).IsAcyclic := by
+      intro x₀ c hc
+      let S₀ : Finset V := B.filter fun u ↦ ∃ h : u ∈ B, (⟨u, h⟩ : ↑(B : Set V)) ∈ c.support
+      have hx₀S : x₀.1 ∈ S₀ :=
+        Finset.mem_filter.2 ⟨x₀.2, x₀.2, SimpleGraph.Walk.start_mem_support c⟩
+      have hvnotS : v ∉ S₀ := fun h ↦ hvB (Finset.mem_filter.1 h).1
+      have hclosed : ∀ y ∈ S₀, ∀ z ∈ A, G.Adj y z → z ∈ S₀ := by
+        intro y hyS z hzA hyz
+        obtain ⟨hyB, hyB', hy_supp⟩ := Finset.mem_filter.1 hyS
+        let y₀ : ↑(B : Set V) := ⟨y, hyB'⟩
+        let c' := c.rotate y₀ hy_supp
+        have hc' : c'.IsCycle := (SimpleGraph.Walk.isCycle_rotate hy_supp).2 hc
+        have hlen : 3 ≤ c'.length := hc'.three_le_length
+        cases hc'_eq : c' with
+        | nil => rw [hc'_eq] at hlen; simp at hlen
+        | @cons _ a _ hya rest =>
+          have hrest_path : rest.IsPath := by
+            rw [hc'_eq] at hc'
+            exact SimpleGraph.Walk.IsPath.mk'
+              (by simpa [SimpleGraph.Walk.support_cons] using hc'.support_nodup)
+          cases hrev_eq : rest.reverse with
+          | nil =>
+            have hlen_r : rest.length = 0 := by
+              have := congrArg SimpleGraph.Walk.length hrev_eq; simpa using this
+            rw [hc'_eq, SimpleGraph.Walk.length_cons, hlen_r] at hlen; omega
+          | @cons _ b _ hyb midRev =>
+            have hab_ne : a ≠ b := by
+              intro heq
+              have hmid_path : midRev.IsPath := by
+                have := hrest_path.reverse; rw [hrev_eq] at this; exact this.of_cons
+              subst heq
+              have hlen_mid : midRev.length = 0 := SimpleGraph.Walk.length_eq_zero_iff.2 (by
+                cases midRev with
+                | nil => exact SimpleGraph.Walk.Nil.nil
+                | cons _ _ => have := hmid_path.support_nodup; simp at this)
+              have hrest_len : rest.length = 1 := by
+                have := congrArg SimpleGraph.Walk.length hrev_eq
+                simp only [SimpleGraph.Walk.length_reverse, SimpleGraph.Walk.length_cons,
+                  hlen_mid] at this
+                omega
+              rw [hc'_eq, SimpleGraph.Walk.length_cons, hrest_len] at hlen; omega
+            have ha_supp : a ∈ c.support := by
+              rw [← SimpleGraph.Walk.mem_support_rotate_iff c y₀ hy_supp]
+              change a ∈ c'.support; rw [hc'_eq]; simp
+            have hb_supp : b ∈ c.support := by
+              rw [← SimpleGraph.Walk.mem_support_rotate_iff c y₀ hy_supp]
+              change b ∈ c'.support; rw [hc'_eq]
+              have hmem_rev : b ∈ rest.reverse.support := by rw [hrev_eq]; simp
+              rw [SimpleGraph.Walk.support_reverse, List.mem_reverse] at hmem_rev
+              simp [hmem_rev]
+            have hsub_pair : ({a.1, b.1} : Finset V) ⊆ S₀.filter (G.Adj y) := by
+              intro t ht
+              rcases Finset.mem_insert.1 ht with rfl | htb
+              · exact Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨a.2, a.2, ha_supp⟩, hya⟩
+              · rw [Finset.mem_singleton.1 htb]
+                exact Finset.mem_filter.2 ⟨Finset.mem_filter.2 ⟨b.2, b.2, hb_supp⟩, hyb⟩
+            have hsub_A : S₀.filter (G.Adj y) ⊆ A.filter (G.Adj y) :=
+              Finset.filter_subset_filter _
+                (Finset.Subset.trans (Finset.filter_subset _ _) (Finset.erase_subset _ _))
+            have hcard_le : (A.filter (G.Adj y)).card ≤ (S₀.filter (G.Adj y)).card := by
+              have h2 : (A.filter (G.Adj y)).card = 2 := by
+                rw [← inducedDeg_eq_card_filter]; exact hdeg2 y (Finset.mem_of_mem_erase hyB)
+              have hne_val : a.1 ≠ b.1 := fun h ↦ hab_ne (Subtype.ext h)
+              have hle := Finset.card_le_card hsub_pair
+              rw [Finset.card_pair hne_val] at hle; omega
+            have heq_filt := Finset.eq_of_subset_of_card_le hsub_A hcard_le
+            exact (Finset.mem_filter.1 (heq_filt ▸ Finset.mem_filter.2 ⟨hzA, hyz⟩)).1
+      have hwalk_closed : ∀ {u w : ↑(A : Set V)} (p : (G.induce (A : Set V)).Walk u w),
+          u.1 ∈ S₀ → w.1 ∈ S₀ := by
+        intro u w p huS
+        induction p with
+        | nil => exact huS
+        | @cons a m b ham tail ih => exact ih (hclosed a.1 huS m.1 m.2 ham)
+      obtain ⟨p⟩ := hconn.preconnected ⟨x₀.1, Finset.mem_of_mem_erase x₀.2⟩ ⟨v, hvA⟩
+      exact hvnotS (hwalk_closed p hx₀S)
+    have hBlf : IsInducedLinearForest G B := isInducedLinearForest_iff.2 ⟨hdegB, hBacyc⟩
+    have hreach_w : (G.induce (B : Set V)).Reachable ⟨w₁, hw₁B⟩ ⟨w₂, hw₂B⟩ := by
+      by_contra hnotreach
+      have hAacyc : (G.induce (A : Set V)).IsAcyclic := by
+        rw [← hins]
+        refine (isAcyclic_induce_insert_iff hvB hBacyc).2
+          fun u₁ h₁ u₂ h₂ hv₁ hv₂ hu₁₂ hru ↦ ?_
+        have hm₁ : u₁ = w₁ ∨ u₁ = w₂ := by
+          have := hfilt ▸ Finset.mem_filter.2 ⟨h₁, hv₁⟩; simpa using this
+        have hm₂ : u₂ = w₁ ∨ u₂ = w₂ := by
+          have := hfilt ▸ Finset.mem_filter.2 ⟨h₂, hv₂⟩; simpa using this
+        rcases hm₁ with rfl | rfl <;> rcases hm₂ with rfl | rfl
+        · exact hu₁₂ rfl
+        · exact hnotreach hru
+        · exact hnotreach hru.symm
+        · exact hu₁₂ rfl
+      have heuler := card_edgeFinset_add_card_connectedComponent_of_isAcyclic hAacyc
+      have hcomp1 : Nat.card (G.induce (A : Set V)).ConnectedComponent = 1 := by
+        have : Subsingleton (G.induce (A : Set V)).ConnectedComponent :=
+          ⟨fun c₁ c₂ ↦ by
+            obtain ⟨x, rfl⟩ := c₁.exists_rep; obtain ⟨y, rfl⟩ := c₂.exists_rep
+            exact SimpleGraph.ConnectedComponent.sound (hconn.preconnected x y)⟩
+        have : Nonempty (G.induce (A : Set V)).ConnectedComponent :=
+          ⟨(G.induce (A : Set V)).connectedComponentMk ⟨v, hvA⟩⟩
+        exact Nat.card_unique
+      have hsum_deg := (G.induce (A : Set V)).sum_degrees_eq_twice_card_edges
+      have hdeg_sum : ∑ x : ↑(A : Set V), (G.induce (A : Set V)).degree x = 2 * A.card := by
+        have hconst : ∀ x : ↑(A : Set V), (G.induce (A : Set V)).degree x = 2 := fun x ↦ by
+          rw [inducedDeg_eq_degree_induce x.2]; exact hdeg2 x.1 x.2
+        simp [hconst, mul_comm]
+      have hVcard : Fintype.card ↑(A : Set V) = A.card := by simp
+      omega
+    have hreach_all : ∀ x : ↑(B : Set V), (G.induce (B : Set V)).Reachable x ⟨w₁, hw₁B⟩ := by
+      intro x
+      obtain ⟨p⟩ := hconn.preconnected ⟨x.1, Finset.mem_of_mem_erase x.2⟩
+        ⟨w₁, Finset.mem_of_mem_erase hw₁B⟩
+      exact walk_reachable_erase hfilt hw₁B hw₂B hreach_w p.length _ _ p (le_refl _) x.2 hw₁B
+    have hscB : segmentCount G B = 1 := by
+      rw [segmentCount_eq]
+      have : Subsingleton (G.induce (B : Set V)).ConnectedComponent :=
+        ⟨fun c₁ c₂ ↦ by
+          obtain ⟨x, rfl⟩ := c₁.exists_rep; obtain ⟨y, rfl⟩ := c₂.exists_rep
+          exact SimpleGraph.ConnectedComponent.sound ((hreach_all x).trans (hreach_all y).symm)⟩
+      have : Nonempty (G.induce (B : Set V)).ConnectedComponent :=
+        ⟨(G.induce (B : Set V)).connectedComponentMk ⟨w₁, hw₁B⟩⟩
+      exact Nat.card_unique
+    obtain ⟨S, hAS, ⟨e⟩⟩ := (cycle_extend_D2_same_iff hk hBlf hvB hne hfilt
+      (mk_end w₁ hw₁B hvw₁) (mk_end w₂ hw₂B hvw₂) hreach_w).2 ⟨hscB, by omega⟩
+    rw [hins] at hAS
+    have hScard : S.card = k := by simpa [Fintype.card_coe] using Fintype.card_congr e.toEquiv
+    have hSA : A = S := Finset.eq_of_subset_of_card_le hAS (by omega)
+    subst hSA
+    exact ⟨e⟩
+
+/-- Local four-case `D_end` extension predicate for `BnB-Solver for Cycles` (`main.tex:440-445`):
+adding `v ∉ A` to a proper partial cycle `A` (`|A| < k`) is permitted iff `v` has no neighbor
+among internal vertices of `A` and satisfies one of:
+- `D_end = 0`: `segmentCount G A + 1 ≤ k - (A.card + 1)`;
+- `D_end = 1`: `segmentCount G A ≤ k - (A.card + 1)`;
+- `D_end = 2` (distinct segments): `segmentCount G A - 1 ≤ k - (A.card + 1)`;
+- `D_end = 2` (same segment): `segmentCount G A = 1 ∧ A.card + 1 = k`. -/
+def CanExtendCycle [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (k : ℕ) (A : Finset V) (v : V) : Prop :=
+  v ∉ A ∧
+  (∀ w ∈ A, G.Adj v w → w ∈ segmentEnds G A) ∧
+  ((endDomCount G A v = 0 ∧ segmentCount G A + 1 ≤ k - (A.card + 1)) ∨
+   (endDomCount G A v = 1 ∧ segmentCount G A ≤ k - (A.card + 1)) ∨
+   (∃ w₁ w₂ : V, ∃ (hw₁ : w₁ ∈ segmentEnds G A) (hw₂ : w₂ ∈ segmentEnds G A),
+     w₁ ≠ w₂ ∧ A.filter (G.Adj v) = {w₁, w₂} ∧
+     ((¬ (G.induce (A : Set V)).Reachable
+         ⟨w₁, (mem_segmentEnds_iff.1 hw₁).1⟩ ⟨w₂, (mem_segmentEnds_iff.1 hw₂).1⟩ ∧
+       segmentCount G A - 1 ≤ k - (A.card + 1)) ∨
+      ((G.induce (A : Set V)).Reachable
+         ⟨w₁, (mem_segmentEnds_iff.1 hw₁).1⟩ ⟨w₂, (mem_segmentEnds_iff.1 hw₂).1⟩ ∧
+       segmentCount G A = 1 ∧ A.card + 1 = k))))
+
+/-- Characterization of `CanExtendCycle`. -/
+theorem canExtendCycle_iff [DecidableEq V] {G : SimpleGraph V} [DecidableRel G.Adj]
+    {k : ℕ} {A : Finset V} {v : V} :
+    CanExtendCycle G k A v ↔
+      v ∉ A ∧
+      (∀ w ∈ A, G.Adj v w → w ∈ segmentEnds G A) ∧
+      ((endDomCount G A v = 0 ∧ segmentCount G A + 1 ≤ k - (A.card + 1)) ∨
+       (endDomCount G A v = 1 ∧ segmentCount G A ≤ k - (A.card + 1)) ∨
+       (∃ w₁ w₂ : V, ∃ (hw₁ : w₁ ∈ segmentEnds G A) (hw₂ : w₂ ∈ segmentEnds G A),
+         w₁ ≠ w₂ ∧ A.filter (G.Adj v) = {w₁, w₂} ∧
+         ((¬ (G.induce (A : Set V)).Reachable
+             ⟨w₁, (mem_segmentEnds_iff.1 hw₁).1⟩ ⟨w₂, (mem_segmentEnds_iff.1 hw₂).1⟩ ∧
+           segmentCount G A - 1 ≤ k - (A.card + 1)) ∨
+          ((G.induce (A : Set V)).Reachable
+             ⟨w₁, (mem_segmentEnds_iff.1 hw₁).1⟩ ⟨w₂, (mem_segmentEnds_iff.1 hw₂).1⟩ ∧
+           segmentCount G A = 1 ∧ A.card + 1 = k)))) := by
+  rfl
+
+private lemma endDomCount_eq_inducedDeg_of_subset_ends {G : SimpleGraph V}
+    [DecidableRel G.Adj] {A : Finset V} {v : V}
+    (hsub : ∀ w ∈ A, G.Adj v w → w ∈ segmentEnds G A) :
+    endDomCount G A v = inducedDeg G A v ∧
+    (segmentEnds G A).filter (G.Adj v) = A.filter (G.Adj v) := by
+  have hfilt : (segmentEnds G A).filter (G.Adj v) = A.filter (G.Adj v) := by
+    ext w
+    simp only [Finset.mem_filter]
+    exact ⟨fun ⟨hw, hadj⟩ ↦ ⟨(mem_segmentEnds_iff.1 hw).1, hadj⟩,
+      fun ⟨hwA, hadj⟩ ↦ ⟨hsub w hwA hadj, hadj⟩⟩
+  refine ⟨?_, hfilt⟩
+  rw [endDomCount_eq, hfilt, inducedDeg_eq_card_filter]
+
+/-- Every valid cycle-extendable extension `insert v A` (`v ∉ A`) of an induced linear forest `A`
+satisfies the local four-case `D_end` condition `CanExtendCycle G k A v`. -/
+theorem IsExtendableCycle.canExtendCycle [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {k : ℕ} (hk : 3 ≤ k) {A : Finset V} (hA : IsInducedLinearForest G A)
+    {v : V} (hv : v ∉ A) (hext' : IsExtendableCycle G k (insert v A)) :
+    CanExtendCycle G k A v := by
+  classical
+  obtain ⟨S, hsub, hS⟩ := hext'
+  have hSiso : Nonempty (G.induce (S : Set V) ≃g cyclePattern k) := (isDominatingPattern_iff.1 hS).2
+  have hno_int : ∀ w ∈ A, G.Adj v w → w ∈ segmentEnds G A := by
+    intro w hwA hvw
+    by_contra hnot
+    have hdw_le := (isInducedLinearForest_iff.1 hA).1 w hwA
+    have hdw_not_le : ¬ inducedDeg G A w ≤ 1 := fun h ↦ hnot (mem_segmentEnds_iff.2 ⟨hwA, h⟩)
+    exact not_extendable_cycle_of_adj_internal hk hv
+      (mem_segmentInternals_iff.2 ⟨hwA, by omega⟩) hvw ⟨S, hsub, hSiso⟩
+  have hdeg_le2 : inducedDeg G A v ≤ 2 := by
+    by_contra h3
+    exact not_extendable_cycle_of_three_le_deg hk (by omega) ⟨S, hsub, hSiso⟩
+  obtain ⟨hend_eq, _⟩ := endDomCount_eq_inducedDeg_of_subset_ends hno_int
+  refine ⟨hv, hno_int, ?_⟩
+  have hend_le2 : endDomCount G A v ≤ 2 := hend_eq ▸ hdeg_le2
+  rcases Nat.lt_trichotomy (endDomCount G A v) 1 with h0 | h1 | hgt1
+  · have hend0 : endDomCount G A v = 0 := by omega
+    left; exact ⟨hend0, (cycle_extend_D0_spec hk hA hv (hend_eq ▸ hend0)).2.2 ⟨S, hsub, hSiso⟩⟩
+  · right; left
+    have hdeg1 : (A.filter (G.Adj v)).card = 1 := by
+      rw [← inducedDeg_eq_card_filter, ← hend_eq, h1]
+    obtain ⟨w, hfilt⟩ := Finset.card_eq_one.1 hdeg1
+    obtain ⟨hwA, hvw⟩ := Finset.mem_filter.1 (hfilt ▸ Finset.mem_singleton_self w)
+    exact ⟨h1, (cycle_extend_D1_spec hk hA hv hfilt (hno_int w hwA hvw)).2.2 ⟨S, hsub, hSiso⟩⟩
+  · right; right
+    have hend2 : endDomCount G A v = 2 := by omega
+    have hdeg2 : (A.filter (G.Adj v)).card = 2 := by
+      rw [← inducedDeg_eq_card_filter, ← hend_eq, hend2]
+    obtain ⟨w₁, w₂, hne, hfilt⟩ := Finset.card_eq_two.1 hdeg2
+    obtain ⟨hw₁A, hvw₁⟩ := Finset.mem_filter.1 (hfilt ▸ Finset.mem_insert_self w₁ {w₂})
+    obtain ⟨hw₂A, hvw₂⟩ :=
+      Finset.mem_filter.1 (hfilt ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self w₂))
+    have hw₁_end := hno_int w₁ hw₁A hvw₁
+    have hw₂_end := hno_int w₂ hw₂A hvw₂
+    refine ⟨w₁, w₂, hw₁_end, hw₂_end, hne, hfilt, ?_⟩
+    by_cases hreach : (G.induce (A : Set V)).Reachable
+        ⟨w₁, (mem_segmentEnds_iff.1 hw₁_end).1⟩ ⟨w₂, (mem_segmentEnds_iff.1 hw₂_end).1⟩
+    · right; exact ⟨hreach,
+        (cycle_extend_D2_same_iff hk hA hv hne hfilt hw₁_end hw₂_end hreach).1 ⟨S, hsub, hSiso⟩⟩
+    · left; exact ⟨hreach,
+        (cycle_extend_D2_diff_spec hk hA hv hne hfilt hw₁_end hw₂_end hreach).2.2 ⟨S, hsub, hSiso⟩⟩
+
+/-- Extending a proper partial cycle `A` (`|A| < k`) by a candidate satisfying `CanExtendCycle`
+yields a valid partial cycle state `IsPartialCycle G k (insert v A)`. -/
+theorem CanExtendCycle.isPartialCycle [DecidableEq V] {G : SimpleGraph V}
+    [DecidableRel G.Adj] {k : ℕ} (hk : 3 ≤ k) {A : Finset V}
+    (hA : IsPartialCycle G k A) (hlt : A.card < k) {v : V}
+    (hcan : CanExtendCycle G k A v) :
+    IsPartialCycle G k (insert v A) := by
+  classical
+  rcases hA with ⟨_, hAlf, _⟩ | ⟨heq, _⟩
+  · obtain ⟨hv, hno_int, hcases⟩ := hcan
+    obtain ⟨hend_eq, _⟩ := endDomCount_eq_inducedDeg_of_subset_ends hno_int
+    have hcard_ins : (insert v A).card = A.card + 1 := Finset.card_insert_of_notMem hv
+    rcases hcases with ⟨h0, hgap⟩ | ⟨h1, hgap⟩ |
+        ⟨w₁, w₂, hw₁, hw₂, hne, hfilt, hdiff | hsame⟩
+    · obtain ⟨hlf', hsc', _⟩ := cycle_extend_D0_spec hk hAlf hv (hend_eq ▸ h0)
+      left; refine ⟨by omega, hlf', ?_⟩; rw [hcard_ins, hsc']; exact hgap
+    · have hdeg1 : (A.filter (G.Adj v)).card = 1 := by
+        rw [← inducedDeg_eq_card_filter, ← hend_eq, h1]
+      obtain ⟨w, hfilt⟩ := Finset.card_eq_one.1 hdeg1
+      obtain ⟨hwA, hvw⟩ := Finset.mem_filter.1 (hfilt ▸ Finset.mem_singleton_self w)
+      obtain ⟨hlf', hsc', _⟩ := cycle_extend_D1_spec hk hAlf hv hfilt (hno_int w hwA hvw)
+      have hsc_pos : 0 < segmentCount G A := by
+        rw [segmentCount_eq, Nat.card_pos_iff]
+        exact ⟨⟨(G.induce (A : Set V)).connectedComponentMk ⟨w, hwA⟩⟩, inferInstance⟩
+      left; refine ⟨by omega, hlf', ?_⟩; rw [hcard_ins, hsc']; exact hgap
+    · obtain ⟨hlf', hsc', _⟩ :=
+        cycle_extend_D2_diff_spec hk hAlf hv hne hfilt hw₁ hw₂ hdiff.1
+      have hsc2 : 2 ≤ segmentCount G A := by
+        let c₁ := (G.induce (A : Set V)).connectedComponentMk ⟨w₁, (mem_segmentEnds_iff.1 hw₁).1⟩
+        let c₂ := (G.induce (A : Set V)).connectedComponentMk ⟨w₂, (mem_segmentEnds_iff.1 hw₂).1⟩
+        have hcne : c₁ ≠ c₂ := fun h ↦ hdiff.1 (SimpleGraph.ConnectedComponent.exact h)
+        let _ : Fintype (G.induce (A : Set V)).ConnectedComponent := Fintype.ofFinite _
+        rw [segmentCount_eq, Nat.card_eq_fintype_card, ← Finset.card_univ]
+        have hle := Finset.card_le_card
+          (show ({c₁, c₂} : Finset (G.induce (A : Set V)).ConnectedComponent) ⊆ Finset.univ
+            from Finset.subset_univ _)
+        rwa [Finset.card_pair hcne] at hle
+      left; refine ⟨by omega, hlf', ?_⟩
+      rw [hcard_ins, show segmentCount G (insert v A) = segmentCount G A - 1 by omega]
+      exact hdiff.2
+    · obtain ⟨S, hsub, ⟨e⟩⟩ :=
+        (cycle_extend_D2_same_iff hk hAlf hv hne hfilt hw₁ hw₂ hsame.1).2 hsame.2
+      have hScard : S.card = k := by simpa [Fintype.card_coe] using Fintype.card_congr e.toEquiv
+      have hSins : insert v A = S := Finset.eq_of_subset_of_card_le hsub (by omega)
+      subst hSins
+      have hdeg2 : ∀ u ∈ insert v A, inducedDeg G (insert v A) u = 2 := fun u hu ↦ by
+        rw [← inducedDeg_eq_degree_induce hu, ← e.degree_eq ⟨u, hu⟩]
+        exact cyclePattern_degree_of_three_le hk _
+      right; exact ⟨hScard, hdeg2, connected_of_iso_cyclePattern hk e⟩
+  · omega
+
 /-- Branching candidate selection for `BnB-Solver for Cycles` (`main.tex:438-445`): chooses the
 smaller candidate finset among the minimum-degree `DominationRule` pivot (when an undominated
-vertex exists) and the minimum-degree `CycleExtensionRule` segment endpoint, filtered by
-`IsPartialCycle G k (insert v A)`. -/
+vertex exists) and the minimum-degree `CycleExtensionRule` segment endpoint, filtered by the
+local four-case `D_end` condition `CanExtendCycle G k A v`. -/
 noncomputable def cycleNextCandidates [Fintype V] [DecidableEq V]
     (G : SimpleGraph V) [DecidableRel G.Adj] (k : ℕ) (A : Finset V) : Finset V := by
   classical
@@ -851,7 +1252,7 @@ noncomputable def cycleNextCandidates [Fintype V] [DecidableEq V]
       let uExt := Classical.choose (ends.exists_min_image (fun u ↦ G.degree u) hE)
       G.neighborFinset uExt
     else ∅
-  exact raw.filter fun v ↦ v ∉ A ∧ IsPartialCycle G k (insert v A)
+  exact raw.filter fun v ↦ CanExtendCycle G k A v
 
 /-- Safety of `cycleNextCandidates` (`main.tex:438-445`). -/
 theorem cycleNextCandidates_safe [Fintype V] [DecidableEq V] {G : SimpleGraph V}
@@ -883,12 +1284,12 @@ theorem cycleNextCandidates_safe [Fintype V] [DecidableEq V] {G : SimpleGraph V}
   · simp only [hU, ↓reduceDIte, hE]
     split_ifs
     · obtain ⟨x, hx, hxnotA, hext'⟩ := hdom_branch hU
-      exact ⟨x, Finset.mem_filter.2 ⟨hx, hxnotA, hext'.isPartialCycle hk⟩, hxnotA, hext'⟩
+      exact ⟨x, Finset.mem_filter.2 ⟨hx, hext'.canExtendCycle hk hlf hxnotA⟩, hxnotA, hext'⟩
     · obtain ⟨x, hx, hxnotA, hext'⟩ := hext_branch
-      exact ⟨x, Finset.mem_filter.2 ⟨hx, hxnotA, hext'.isPartialCycle hk⟩, hxnotA, hext'⟩
+      exact ⟨x, Finset.mem_filter.2 ⟨hx, hext'.canExtendCycle hk hlf hxnotA⟩, hxnotA, hext'⟩
   · simp only [hU, ↓reduceDIte, hE]
     obtain ⟨x, hx, hxnotA, hext'⟩ := hext_branch
-    exact ⟨x, Finset.mem_filter.2 ⟨hx, hxnotA, hext'.isPartialCycle hk⟩, hxnotA, hext'⟩
+    exact ⟨x, Finset.mem_filter.2 ⟨hx, hext'.canExtendCycle hk hlf hxnotA⟩, hxnotA, hext'⟩
 
 /-- Recursive search kernel of the tailored **BnB-Solver for Cycles** (`main.tex:433-445`). -/
 noncomputable def cycleBnBExtend [Fintype V] [DecidableEq V]
@@ -915,7 +1316,7 @@ noncomputable def cycleBnBSolve [Fintype V] [DecidableEq V]
     cycleBnBExtend G k S (k - 1) {u}
 
 private lemma cycleBnBExtend_sound [Fintype V] [DecidableEq V] {G : SimpleGraph V}
-    [DecidableRel G.Adj] {k : ℕ} {S : Finset V} :
+    [DecidableRel G.Adj] {k : ℕ} (hk : 3 ≤ k) {S : Finset V} :
     ∀ (fuel : ℕ) (A : Finset V), IsPartialCycle G k A →
       ∀ M, cycleBnBExtend G k S fuel A = some M →
         IsDominatingPattern G (cyclePattern k) (M : Set V) := by
@@ -930,9 +1331,7 @@ private lemma cycleBnBExtend_sound [Fintype V] [DecidableEq V] {G : SimpleGraph 
       by_cases hdom : G.IsDominatingSet (A : Set V)
       · simp only [hdom, ↓reduceIte, Option.some.injEq] at hres
         subst hres
-        rcases hA with ⟨hlt, _, _⟩ | ⟨_, hiso⟩
-        · omega
-        · exact isDominatingPattern_iff.2 ⟨hdom, hiso⟩
+        exact isDominatingPattern_iff.2 ⟨hdom, hA.iso_cyclePattern_of_card_eq hk hcard⟩
       · simp only [hdom, ↓reduceIte] at hres; cases hres
     · simp only [hcard, ↓reduceIte, ite_self] at hres; cases hres
   | succ fuel' ih =>
@@ -943,9 +1342,7 @@ private lemma cycleBnBExtend_sound [Fintype V] [DecidableEq V] {G : SimpleGraph 
       by_cases hdom : G.IsDominatingSet (A : Set V)
       · simp only [hdom, ↓reduceIte, Option.some.injEq] at hres
         subst hres
-        rcases hA with ⟨hlt, _, _⟩ | ⟨_, hiso⟩
-        · omega
-        · exact isDominatingPattern_iff.2 ⟨hdom, hiso⟩
+        exact isDominatingPattern_iff.2 ⟨hdom, hA.iso_cyclePattern_of_card_eq hk hcard⟩
       · simp only [hdom, ↓reduceIte] at hres; cases hres
     · simp only [hcard, ↓reduceIte] at hres
       by_cases hpr : k < A.card + (undominatedThreeScattered G S A).card
@@ -954,9 +1351,14 @@ private lemma cycleBnBExtend_sound [Fintype V] [DecidableEq V] {G : SimpleGraph 
         obtain ⟨_, u, _, hsplit, hrec, _⟩ := List.findSome?_eq_some_iff.1 hres
         have hu : u ∈ cycleNextCandidates G k A :=
           Finset.mem_toList.1 (by rw [hsplit]; simp)
-        have hA' : IsPartialCycle G k (insert u A) := by
+        have hcan : CanExtendCycle G k A u := by
           unfold cycleNextCandidates at hu
-          exact (Finset.mem_filter.1 hu).2.2
+          exact (Finset.mem_filter.1 hu).2
+        have hlt : A.card < k := by
+          rcases hA with ⟨hlt, _, _⟩ | ⟨heq, _⟩
+          · exact hlt
+          · exact False.elim (hcard heq)
+        have hA' : IsPartialCycle G k (insert u A) := hcan.isPartialCycle hk hA hlt
         exact ih (insert u A) hA' M hrec
 
 private lemma cycleBnBExtend_complete [Fintype V] [DecidableEq V] {G : SimpleGraph V}
@@ -1018,7 +1420,7 @@ theorem cycleBnBSolve_isSome_iff [Fintype V] [DecidableEq V]
       refine ⟨by simp; omega, isInducedLinearForest_singleton G u, ?_⟩
       rw [segmentCount_singleton, Finset.card_singleton]
       omega
-    exact hasDominatingPattern_iff.2 ⟨(M : Set V), cycleBnBExtend_sound (k - 1) {u} hsingle M hM⟩
+    exact hasDominatingPattern_iff.2 ⟨(M : Set V), cycleBnBExtend_sound hk (k - 1) {u} hsingle M hM⟩
   · intro hhas
     obtain ⟨T, hT⟩ := hasDominatingPattern_iff.1 hhas
     let M : Finset V := T.toFinset

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,35 +16,35 @@ public import Papers.arxiv_2507_12581.SubGaussLemma
 # General Gaussian $CW(\rho)$ Marginal Coverage and Coverage-Variance Regimes
 
 Marginal $CW(\tilde\rho)$ validity under conditional bivariate Gaussianity, CATE bias control,
-and the coverage-variance expectation condition (`\label{theorem_general_gaussian}` and
+and the coverage-variance expectation condition (Theorem 2 / `theorem_general_gaussian` and
 Observations 1–2, `sections/4.tex:9-36`, `sections/Theorem_general_rho.tex:1-79`) for Bodik,
 Huang, and Yu, *Cross-World Assumption and Refining Prediction Intervals for Individual Treatment
-Effects* (`arXiv:2507.12581v1`). Counterexamples delineating the sharpness of `lemma_subGauss`,
+Effects* (`arXiv:2507.12581v2`). Counterexamples delineating the sharpness of `lemma_subGauss`,
 `cwVarWeight`, and Observation 1 line 71 live in
-`Papers.«arxiv-2507.12581».GaussianCounterexamples`.
+`Papers.arxiv_2507_12581.GaussianCounterexamples`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».cwTangentWeight_mem_Icc_of_mul_le`,
-  `Papers.«arxiv-2507.12581».cwTangentWeight_self_mem_Icc`,
-  `Papers.«arxiv-2507.12581».cwUpper_coverage_mono`: valid regimes for `cwTangentWeight` and
+* `Papers.arxiv_2507_12581.cwTangentWeight_mem_Icc_of_mul_le`,
+  `Papers.arxiv_2507_12581.cwTangentWeight_self_mem_Icc`,
+  `Papers.arxiv_2507_12581.cwUpper_coverage_mono`: valid regimes for `cwTangentWeight` and
   monotonicity of marginal coverage in $\rho$.
-* `Papers.«arxiv-2507.12581».coverage_variance_of_cond_coverage`,
-  `Papers.«arxiv-2507.12581».coverage_variance_of_similarity`,
-  `Papers.«arxiv-2507.12581».coverage_variance_of_const_weight`,
-  `Papers.«arxiv-2507.12581».cwVarWeight_const_and_extremes`,
-  `Papers.«arxiv-2507.12581».corrAdjEuclidDist_neg_one_bias_eq`: sufficient conditions for the
+* `Papers.arxiv_2507_12581.coverage_variance_of_cond_coverage`,
+  `Papers.arxiv_2507_12581.coverage_variance_of_similarity`,
+  `Papers.arxiv_2507_12581.coverage_variance_of_const_weight`,
+  `Papers.arxiv_2507_12581.cwVarWeight_const_and_extremes`,
+  `Papers.arxiv_2507_12581.corrAdjEuclidDist_neg_one_bias_eq`: sufficient conditions for the
   coverage-variance condition (Observation 1) and the $\rho = -1$ bias identity (Observation 2).
-* `Papers.«arxiv-2507.12581».theorem_general_gaussian_tangent`,
-  `Papers.«arxiv-2507.12581».theorem_general_gaussian_nonpos_corr`,
-  `Papers.«arxiv-2507.12581».theorem_general_gaussian_zero_corr`,
-  `Papers.«arxiv-2507.12581».theorem_general_gaussian_of_cond_coverage`,
-  `Papers.«arxiv-2507.12581».theorem_general_gaussian_of_similarity`: marginal validity of
+* `Papers.arxiv_2507_12581.theorem_general_gaussian_tangent`,
+  `Papers.arxiv_2507_12581.theorem_general_gaussian_nonpos_corr`,
+  `Papers.arxiv_2507_12581.theorem_general_gaussian_zero_corr`,
+  `Papers.arxiv_2507_12581.theorem_general_gaussian_of_cond_coverage`,
+  `Papers.arxiv_2507_12581.theorem_general_gaussian_of_similarity`: marginal validity of
   `cwUpper` under `cwTangentWeight` and valid `cwVarWeight` regimes.
 
 ## Source correspondence
 
-* `\label{theorem_general_gaussian}` (`sections/4.tex:9-36`,
+* Theorem 2 / `theorem_general_gaussian` (`sections/4.tex:9-36`,
   `sections/Theorem_general_rho.tex:1-56`): `cwUpper_coverage_mono`,
   `theorem_general_gaussian_tangent`, `theorem_general_gaussian_nonpos_corr`,
   `theorem_general_gaussian_zero_corr`, `theorem_general_gaussian_of_cond_coverage`,

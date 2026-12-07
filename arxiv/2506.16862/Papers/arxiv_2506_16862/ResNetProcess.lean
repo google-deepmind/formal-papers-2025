@@ -81,14 +81,13 @@ weights over an input probability space `(Ω, P)` taking values in a real normed
 
 All labels and equation numbers below refer to `neurips_2025.tex`:
 
-* Section 2.1 (`\eqref{eq:resnet}`): `resnetState`, `resnetState_def`, `resnetState_zero`,
+* Section 2.1 (Eq. (1)): `resnetState`, `resnetState_def`, `resnetState_zero`,
   `resnetState_succ`, `resnetState_succ_eq_comp`, `measurable_resnetState`,
   `stronglyMeasurable_resnetState`.
 * Section 2.2: `IsFiniteStoppingTime`, `isFiniteStoppingTime_def`,
   `isFiniteStoppingTime_iff`, `isFiniteStoppingTime_const`,
   `isFiniteStoppingTime_iff_isAdmissibleStoppingTime`.
-* Section 2.2 (`\label{def:snell_envelope}`, `\eqref{eq:snell_base}`, `\eqref{eq:snell_step}`,
-  `\eqref{eq:snell_rule}`): `resnetSnellEnvelope`, `resnetSnellEnvelope_def`,
+* Section 2.2 (Definition 2.2, Eqs. (3)–(5)): `resnetSnellEnvelope`, `resnetSnellEnvelope_def`,
   `resnetSnellEnvelope_self`, `resnetSnellEnvelope_of_lt`,
   `rewardProcess_le_resnetSnellEnvelope`, `resnetOptimalStoppingTime`,
   `resnetOptimalStoppingTime_def`, `isAdmissible_resnetOptimalStoppingTime`,
@@ -99,9 +98,9 @@ All labels and equation numbers below refer to `neurips_2025.tex`:
   `resnetFiltration_def`, `stronglyAdapted_resnetState`, `measurable_resnetState_filtration`,
   `comap_resnetState_le_resnetFiltration`, `sigmaFiniteFiltration_resnetFiltration`,
   `markov_property_resnet`, `markov_property_resnet_eq_indicator`.
-* Section 3.3 (`\eqref{eq:reward_func}`): `rewardProcess`, `rewardProcess_def`,
+* Section 3.3 (Eq. (6)): `rewardProcess`, `rewardProcess_def`,
   `rewardProcess_apply`, `measurable_rewardProcess`, `stronglyAdapted_rewardProcess`.
-* Section 4.1 (`\textbf{A1.}`, `\textbf{A2.}`): `IsBoundedUtility`, `isBoundedUtility_def`,
+* Section 4.1 (`A1.`, `A2.`): `IsBoundedUtility`, `isBoundedUtility_def`,
   `isBoundedUtility_iff`, `HasCompactLipschitzTrajectory`, `hasCompactLipschitzTrajectory_def`,
   `hasCompactLipschitzTrajectory_iff`, `integrable_rewardProcess_of_isBoundedUtility`,
   `integrable_utility_of_hasCompactLipschitzTrajectory`,
@@ -114,7 +113,7 @@ All labels and equation numbers below refer to `neurips_2025.tex`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped MeasureTheory NNReal ENNReal ProbabilityTheory
@@ -128,7 +127,7 @@ section StateAndFiltration
 /-- Hidden representation trajectory `(h_l)_{l ≥ 0}` of a Residual Network with initial
 representation `h₀ : Ω → E` and layer residual functions `f : ℕ → E → E`, defined recursively
 by `h_0(x) = h₀(x)` and `h_{l + 1}(x) = h_l(x) + f l (h_l(x))`. -/
-def resnetState {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E) : ℕ → Ω → E
+@[expose] def resnetState {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E) : ℕ → Ω → E
   | 0 => h₀
   | l + 1 => fun x ↦ resnetState h₀ f l x + f l (resnetState h₀ f l x)
 
@@ -142,20 +141,21 @@ theorem resnetState_def {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E 
 /-- At layer `0`, `resnetState h₀ f 0` agrees pointwise with the initial representation `h₀`. -/
 @[simp, grind =]
 theorem resnetState_zero {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E) (x : Ω) :
-    resnetState h₀ f 0 x = h₀ x :=
-  rfl
+    resnetState h₀ f 0 x = h₀ x := by
+  rw [resnetState]
 
 /-- At layer `l + 1`, `resnetState h₀ f (l + 1)` equals `h_l + f l h_l`. -/
 @[simp, grind =]
 theorem resnetState_succ {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E) (l : ℕ) (x : Ω) :
-    resnetState h₀ f (l + 1) x = resnetState h₀ f l x + f l (resnetState h₀ f l x) :=
-  rfl
+    resnetState h₀ f (l + 1) x = resnetState h₀ f l x + f l (resnetState h₀ f l x) := by
+  rw [resnetState]
 
 /-- Function-level recurrence expressing `resnetState h₀ f (l + 1)` as the composition of
 `fun v ↦ v + f l v` with `resnetState h₀ f l`. -/
 theorem resnetState_succ_eq_comp {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E) (l : ℕ) :
-    resnetState h₀ f (l + 1) = (fun v ↦ v + f l v) ∘ resnetState h₀ f l :=
-  rfl
+    resnetState h₀ f (l + 1) = (fun v ↦ v + f l v) ∘ resnetState h₀ f l := by
+  ext x
+  exact resnetState_succ h₀ f l x
 
 /-- Each layer state `resnetState h₀ f l` is measurable when `h₀` and every `f k` are measurable. -/
 theorem measurable_resnetState {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCommGroup E]
@@ -189,8 +189,8 @@ theorem resnetFiltration_def {Ω E : Type*} {mΩ : MeasurableSpace Ω} [NormedAd
     [MeasurableSpace E] [BorelSpace E] [SecondCountableTopology E]
     (h₀ : Ω → E) (f : ℕ → E → E) (hh₀ : Measurable h₀) (hf : ∀ l, Measurable (f l)) (l : ℕ) :
     resnetFiltration h₀ f hh₀ hf l =
-      ⨆ j ≤ l, MeasurableSpace.comap (resnetState h₀ f j) inferInstance :=
-  rfl
+      ⨆ j ≤ l, MeasurableSpace.comap (resnetState h₀ f j) inferInstance := by
+  rw [resnetFiltration]; rfl
 
 /-- The hidden-state process `resnetState h₀ f` is strongly adapted to its natural filtration
 `resnetFiltration h₀ f hh₀ hf`. -/
@@ -241,8 +241,8 @@ def IsFiniteStoppingTime {Ω : Type*} {mΩ : MeasurableSpace Ω}
 theorem isFiniteStoppingTime_def {Ω : Type*} {mΩ : MeasurableSpace Ω}
     (ℱ : Filtration ℕ mΩ) (L : ℕ) (τ : Ω → ℕ) :
     IsFiniteStoppingTime ℱ L τ =
-      ((∀ x, τ x ≤ L) ∧ ∀ l ≤ L, MeasurableSet[ℱ l] {x | τ x = l}) :=
-  rfl
+      ((∀ x, τ x ≤ L) ∧ ∀ l ≤ L, MeasurableSet[ℱ l] {x | τ x = l}) := by
+  rw [IsFiniteStoppingTime]
 
 /-- Equivalence characterizing `IsFiniteStoppingTime` via range bound and level-set
 measurability. -/
@@ -250,8 +250,8 @@ measurability. -/
 theorem isFiniteStoppingTime_iff {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℕ mΩ} {L : ℕ} {τ : Ω → ℕ} :
     IsFiniteStoppingTime ℱ L τ ↔
-      (∀ x, τ x ≤ L) ∧ ∀ l ≤ L, MeasurableSet[ℱ l] {x | τ x = l} :=
-  Iff.rfl
+      (∀ x, τ x ≤ L) ∧ ∀ l ≤ L, MeasurableSet[ℱ l] {x | τ x = l} := by
+  rw [isFiniteStoppingTime_def]
 
 /-- Any deterministic layer `k ≤ L` defines a valid finite stopping time with horizon `L`. -/
 theorem isFiniteStoppingTime_const {Ω : Type*} {mΩ : MeasurableSpace Ω}
@@ -329,15 +329,15 @@ def rewardProcess {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E)
 /-- Definitional unfolding of `rewardProcess`. -/
 theorem rewardProcess_def {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E) (g : E → ℝ)
     (c : ℝ) :
-    rewardProcess h₀ f g c = fun l x ↦ g (resnetState h₀ f l x) - c * (l : ℝ) :=
-  rfl
+    rewardProcess h₀ f g c = fun l x ↦ g (resnetState h₀ f l x) - c * (l : ℝ) := by
+  ext l x; rw [rewardProcess]
 
 /-- Pointwise evaluation of `rewardProcess` at layer `l` and sample `x`. -/
 @[simp, grind =]
 theorem rewardProcess_apply {Ω E : Type*} [Add E] (h₀ : Ω → E) (f : ℕ → E → E) (g : E → ℝ)
     (c : ℝ) (l : ℕ) (x : Ω) :
-    rewardProcess h₀ f g c l x = g (resnetState h₀ f l x) - c * (l : ℝ) :=
-  rfl
+    rewardProcess h₀ f g c l x = g (resnetState h₀ f l x) - c * (l : ℝ) := by
+  rw [rewardProcess]
 
 /-- Each slice `rewardProcess h₀ f g c l` is measurable when `h₀`, all `f k`, and `g` are
 measurable. -/
@@ -360,23 +360,24 @@ theorem stronglyAdapted_rewardProcess {Ω E : Type*} {mΩ : MeasurableSpace Ω} 
 
 /-- Assumption A1: the utility function `g : E → ℝ` is globally bounded between constants `gMin`
 and `gMax`, i.e., `gMin ≤ g h ≤ gMax` for all `h : E`. -/
-def IsBoundedUtility {E : Type*} (g : E → ℝ) (gMin gMax : ℝ) : Prop :=
+@[expose] def IsBoundedUtility {E : Type*} (g : E → ℝ) (gMin gMax : ℝ) : Prop :=
   ∀ h : E, gMin ≤ g h ∧ g h ≤ gMax
 
 /-- Definitional unfolding of `IsBoundedUtility`. -/
 theorem isBoundedUtility_def {E : Type*} (g : E → ℝ) (gMin gMax : ℝ) :
-    IsBoundedUtility g gMin gMax = (∀ h : E, gMin ≤ g h ∧ g h ≤ gMax) :=
-  rfl
+    IsBoundedUtility g gMin gMax = (∀ h : E, gMin ≤ g h ∧ g h ≤ gMax) := by
+  rw [IsBoundedUtility]
 
 /-- Pointwise characterization of `IsBoundedUtility`. -/
 @[simp, grind =]
 theorem isBoundedUtility_iff {E : Type*} {g : E → ℝ} {gMin gMax : ℝ} :
-    IsBoundedUtility g gMin gMax ↔ ∀ h : E, gMin ≤ g h ∧ g h ≤ gMax :=
-  Iff.rfl
+    IsBoundedUtility g gMin gMax ↔ ∀ h : E, gMin ≤ g h ∧ g h ≤ gMax := by
+  rw [isBoundedUtility_def]
 
 /-- Assumption A2: all hidden-state trajectories `(h_l(x))_{l ≥ 0}` remain inside a compact
 subset `K ⊆ E`, and the utility function `g` is `Kg`-Lipschitz continuous on `K`. -/
-def HasCompactLipschitzTrajectory {Ω E : Type*} [Add E] [TopologicalSpace E] [PseudoMetricSpace E]
+@[expose] def HasCompactLipschitzTrajectory {Ω E : Type*} [Add E] [TopologicalSpace E]
+    [PseudoMetricSpace E]
     (h₀ : Ω → E) (f : ℕ → E → E) (g : E → ℝ) (K : Set E) (Kg : NNReal) : Prop :=
   IsCompact K ∧ (∀ l x, resnetState h₀ f l x ∈ K) ∧ LipschitzOnWith Kg g K
 
@@ -384,16 +385,16 @@ def HasCompactLipschitzTrajectory {Ω E : Type*} [Add E] [TopologicalSpace E] [P
 theorem hasCompactLipschitzTrajectory_def {Ω E : Type*} [Add E] [TopologicalSpace E]
     [PseudoMetricSpace E] (h₀ : Ω → E) (f : ℕ → E → E) (g : E → ℝ) (K : Set E) (Kg : NNReal) :
     HasCompactLipschitzTrajectory h₀ f g K Kg =
-      (IsCompact K ∧ (∀ l x, resnetState h₀ f l x ∈ K) ∧ LipschitzOnWith Kg g K) :=
-  rfl
+      (IsCompact K ∧ (∀ l x, resnetState h₀ f l x ∈ K) ∧ LipschitzOnWith Kg g K) := by
+  rw [HasCompactLipschitzTrajectory]
 
 /-- Characterization of `HasCompactLipschitzTrajectory`. -/
 @[simp, grind =]
 theorem hasCompactLipschitzTrajectory_iff {Ω E : Type*} [Add E] [TopologicalSpace E]
     [PseudoMetricSpace E] {h₀ : Ω → E} {f : ℕ → E → E} {g : E → ℝ} {K : Set E} {Kg : NNReal} :
     HasCompactLipschitzTrajectory h₀ f g K Kg ↔
-      IsCompact K ∧ (∀ l x, resnetState h₀ f l x ∈ K) ∧ LipschitzOnWith Kg g K :=
-  Iff.rfl
+      IsCompact K ∧ (∀ l x, resnetState h₀ f l x ∈ K) ∧ LipschitzOnWith Kg g K := by
+  rw [hasCompactLipschitzTrajectory_def]
 
 /-- Under Assumption A1 (`IsBoundedUtility`) and measurability of `h₀`, `f`, and `g`, each
 slice `rewardProcess h₀ f g c l` is integrable with respect to `P`. -/
@@ -556,8 +557,8 @@ theorem resnetSnellEnvelope_def {Ω E : Type*} [MeasurableSpace Ω] [NormedAddCo
     (g : E → ℝ) (c : ℝ) (P : Measure Ω) (L l : ℕ) (x : Ω) :
     resnetSnellEnvelope h₀ f hh₀ hf g c P L l x =
       ProbabilityTheory.snellEnvelope (rewardProcess h₀ f g c)
-        (resnetFiltration h₀ f hh₀ hf) P L l x :=
-  rfl
+        (resnetFiltration h₀ f hh₀ hf) P L l x := by
+  rw [resnetSnellEnvelope]
 
 /-- At the terminal horizon `L`, the Snell envelope `U_L` agrees pointwise with `Y_L`. -/
 @[simp, grind =]
@@ -615,8 +616,8 @@ theorem resnetOptimalStoppingTime_def {Ω E : Type*} [MeasurableSpace Ω] [Norme
     (g : E → ℝ) (c : ℝ) (P : Measure Ω) (L : ℕ) (x : Ω) :
     resnetOptimalStoppingTime h₀ f hh₀ hf g c P L x =
       ProbabilityTheory.firstOptimalStoppingTime (rewardProcess h₀ f g c)
-        (resnetFiltration h₀ f hh₀ hf) P L 0 x :=
-  rfl
+        (resnetFiltration h₀ f hh₀ hf) P L 0 x := by
+  rw [resnetOptimalStoppingTime]
 
 /-- `resnetOptimalStoppingTime` is an admissible stopping time on `[0, L]` with respect to
 `resnetFiltration`. -/

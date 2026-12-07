@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jifeng Ge, Juan Zhang, "Three-precision
    iterative refinement with parameter regularization and prediction for solving large sparse
-   linear systems", arXiv:2501.04229, https://arxiv.org/abs/2501.04229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   linear systems", arXiv:2501.04229v5, https://arxiv.org/abs/2501.04229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -15,16 +15,17 @@ public import PaperLib.LinearAlgebra.Determinant.UpperHessenberg
 public import PaperLib.NumericalAnalysis.FiniteDifference.DirichletLaplacian
 public import PaperLib.NumericalAnalysis.LinearAlgebra.Sylvester
 public import Papers.arxiv_2501_04229.GadiConvergence
-public import Papers.arxiv_2501_04229.PerturbationBounds
 public import Papers.arxiv_2501_04229.ForwardError
 public import Papers.arxiv_2501_04229.BackwardError
 
+import Papers.arxiv_2501_04229.PerturbationBounds
+
 /-!
-# Benchmark Model Applications and Joint Non-Vacuity Witness (`arXiv:2501.04229`)
+# Benchmark Model Applications and Joint Non-Vacuity Witness (`arXiv:2501.04229v5`)
 
 Formalizes the three numerical benchmark matrix constructions and GADI convergence verifications
 from Section 4 of Jifeng Ge and Juan Zhang, *Three-Precision Iterative Refinement with Parameter
-Regularization and Prediction for Solving Large Sparse Linear Systems* (`arXiv:2501.04229`,
+Regularization and Prediction for Solving Large Sparse Linear Systems* (`arXiv:2501.04229v5`,
 `docsiamart.tex`, lines 1168–1615), together with a joint
 intended-domain non-vacuity witness simultaneously realizing the convergence, perturbation,
 forward-error, and backward-error theorems on a non-diagonal, non-symmetric `2 × 2` system with
@@ -84,8 +85,8 @@ nonzero perturbations and IEEE FP16/FP64 machine epsilons:
 ## Source correspondence
 
 * `docsiamart.tex`:
-  - Section 4 (`\label{sec:ne}`, lines 1168–1615):
-  - Section 4.1 (`\label{subsec:3de}`, lines 1174–1200): `convDiffTridiagX`,
+  - Section 4 (`lines 1168–1615`):
+  - Section 4.1 (`lines 1174–1200`): `convDiffTridiagX`,
     `convDiffTridiagYZ`, `convDiffMatrix3D`, `convDiffHssH`, `convDiffHssS`,
     `convDiffMatrix3D_eq_add_HSS`, `convDiffHssH_eq_kroneckerSum3_poissonTridiag`,
     `isStrictlyAccretive_convDiffHssH`, `isAccretive_convDiffHssS`, `convDiff3D_gadi_converges`.

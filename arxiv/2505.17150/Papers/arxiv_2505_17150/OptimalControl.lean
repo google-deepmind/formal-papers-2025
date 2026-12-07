@@ -21,8 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Sum
 # Optimal Posterior Control Term for a Linear Prior SDE
 
 This module formalizes the general linear-Gaussian optimal control results of Section 3.1
-(`\label{sec:optimal-control}`, Equation 3 `\label{eq:exact_control}` and Proposition 2
-`\label{eq:optimal-control-term}`, Equations 4–6) of Rembert Daems, Manfred Opper, Guillaume
+(Equation 3 and Proposition 2, Equations 4–6) of Rembert Daems, Manfred Opper, Guillaume
 Crevecoeur, and Tolga Birdal, *Efficient Training of Neural SDEs Using Stochastic Optimal
 Control* (`arXiv:2505.17150v1`), under standard Lean axioms.
 
@@ -30,7 +29,7 @@ Control* (`arXiv:2505.17150v1`), under standard Lean axioms.
 
 - `Papers.arxiv_2505_17150.hjbeExactControl`, `hjbeExactControl_apply`,
   `hjbeExactControl_stateIndependent`: exact posterior control from the transformed HJBE
-  (`\label{eq:exact_control}`, Equation 3).
+  (Equation 3).
 - `Papers.arxiv_2505_17150.gaussianMarginalLikelihood_eq_multivariateGaussianPDFReal`,
   `integral_multivariateGaussian_obsLikelihood_eq`,
   `integral_obsLikelihood_eq_of_hasLaw_multivariateGaussian`: Gaussian marginalization identities
@@ -44,21 +43,21 @@ Control* (`arXiv:2505.17150v1`), under standard Lean axioms.
 - `Papers.arxiv_2505_17150.linearOptimalControlCLM`, `linearOptimalControlCLM_apply`,
   `linearOptimalControlMatrix`, `linearOptimalControlMatrix_apply`,
   `adjoint_toEuclideanLin_apply`: operator and matrix Jacobian forms of the closed-form optimal
-  control formula (`\label{eq:optimal-control-term}`, Equation 5).
+  control formula (Equation 5).
 - `Papers.arxiv_2505_17150.hjbeExactControl_gaussian_eq_linearOptimalControl`,
   `hjbeExactControl_gaussian_clm_eq`, `hjbeExactControl_gaussian_matrix_eq`,
-  `hjbeExactControl_hasLaw_gaussian_matrix_eq`: Proposition 2 (`\label{eq:optimal-control-term}`,
-  Equations 4–6) for any $\mathbf{C} \succeq 0$ and $\boldsymbol{\Sigma}_0 \succ 0$.
+  `hjbeExactControl_hasLaw_gaussian_matrix_eq`: Proposition 2 (Equations 4–6) for any
+  $\mathbf{C} \succeq 0$ and $\boldsymbol{\Sigma}_0 \succ 0$.
 - `Papers.arxiv_2505_17150.exists_counterexample_zeroMean_obsLikelihood_hjbe`: counterexample
   to the literal mean-zero observation likelihood
-  $\mathcal{N}(\mathbf{O}; 0, \boldsymbol{\Sigma}_0)$ in `main.tex:182` (Erratum 2).
+  $\mathcal{N}(\mathbf{O}; 0, \boldsymbol{\Sigma}_0)$ in `main.tex:182`.
 
 ## Source correspondence
 
 - `main.tex`:
   - Equation (3): `hjbeExactControl`, `hjbeExactControl_apply`,
     `hjbeExactControl_stateIndependent`.
-  - Proposition 2 (`\label{eq:optimal-control-term}`, Equations 4–6):
+  - Proposition 2 (Equations 4–6):
     `gaussianMarginalLikelihood_eq_multivariateGaussianPDFReal`,
     `integral_multivariateGaussian_obsLikelihood_eq`,
     `integral_obsLikelihood_eq_of_hasLaw_multivariateGaussian`,
@@ -70,7 +69,7 @@ Control* (`arXiv:2505.17150v1`), under standard Lean axioms.
     `hjbeExactControl_gaussian_eq_linearOptimalControl`,
     `hjbeExactControl_gaussian_clm_eq`, `hjbeExactControl_gaussian_matrix_eq`,
     `hjbeExactControl_hasLaw_gaussian_matrix_eq`.
-  - Erratum 2 (`main.tex:182`): `exists_counterexample_zeroMean_obsLikelihood_hjbe`.
+  - Formalization Note 2 (`main.tex:182`): `exists_counterexample_zeroMean_obsLikelihood_hjbe`.
 -/
 
 public section
@@ -616,8 +615,8 @@ theorem hjbeExactControl_gaussian_matrix_eq
   rw [hclm.2, linearOptimalControlCLM_apply, adjoint_toEuclideanLin_apply,
     linearOptimalControlMatrix_apply]
 
-/-- Random-variable (`HasLaw`) formulation of Proposition 2 (`\label{eq:optimal-control-term}`,
-Equations 4–6): if for each initial state $y \in \mathbb{R}^D$ the prior observation-time vector
+/-- Random-variable (`HasLaw`) formulation of Proposition 2 (Equations 4–6):
+if for each initial state $y \in \mathbb{R}^D$ the prior observation-time vector
 $\mathbf{X}_y(\mathbf{T}) : \Omega \to \mathbb{R}^M$ has law
 $\mathcal{N}(\mathbf{m}_x(y), \mathbf{C})$ under $P$ with $\mathbf{C} \succeq 0$ and
 $\boldsymbol{\Sigma}_0 \succ 0$, and $D_x \mathbf{m}_x = \nabla_x \mathbf{m}_x$, then the exact

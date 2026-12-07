@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ninoslav Truhar, Krešimir Veselić,
-   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640,
+   "Damping optimization of discrete mechanical systems -- rod/string model", arXiv:2505.15640v1,
    https://arxiv.org/abs/2505.15640. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ line 1011, and non-nodal lower bounds for continuous damper positions `p`.
 
 ## Main declarations
 
-* Harmonic partial-fraction series (`\eqref{defSk}`, `\eqref{DefTodn}`): `harmonicNumber`,
+* Harmonic partial-fraction series (Eqs. (50), (53)): `harmonicNumber`,
   `inv_sq_sub_sq_eq`, `sum_inv_sq_sub_sq_Icc`, `tendsto_sum_inv_sq_sub_sq_Icc`,
   `summable_one_div_sq_sub_sq`, `tsum_inv_sq_sub_sq_Ioi`.
 * Trigonometric limits and uniform bounds: `tendsto_nat_div_nat_add_one`,
@@ -42,15 +42,15 @@ line 1011, and non-nodal lower bounds for continuous damper positions `p`.
 ## Source correspondence
 
 * `OptDampPositMC2025.tex`:
-  * Section 3.3 (`\eqref{defSk}`, `\eqref{DefTodn}`, lines 975–1041): `harmonicNumber`,
+  * Section 3.3 (Eqs. (50), (53), lines 975–1041): `harmonicNumber`,
     `sum_inv_sq_sub_sq_Icc`, `tendsto_sum_inv_sq_sub_sq_Icc`, `summable_one_div_sq_sub_sq`,
     `tsum_inv_sq_sub_sq_Ioi`, `abs_cos_sub_cos_ge_of_add_le`, `abs_cos_sub_cos_ge_of_add_gt`,
     `exists_counterexample_gamma_bound_1011`, `sin_pi_mul_pos_ne_zero_of_irrational`,
     `exists_pos_le_sin_sq_of_irrational`.
-  * Section 3.4 (`\eqref{limitomega2n2}`, line 1208): `tendsto_nat_sq_mul_stringEigenfreqNat_sq`.
+  * Section 3.4 (Eq. (59), line 1208): `tendsto_nat_sq_mul_stringEigenfreqNat_sq`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_15640
 
@@ -376,7 +376,7 @@ theorem tendsto_nat_mul_sin_div (c : ℝ) :
   have hn1 : (n : ℝ) + 1 ≠ 0 := by positivity
   field_simp
 
-/-- Equation `\eqref{limitomega2n2}`: `lim_{n → ∞} n² ω_k(n)² = k² π²`. -/
+/-- Eq. (59) (`OptDampPositMC2025.tex:1209`): `lim_{n → ∞} n² ω_k(n)² = k² π²`. -/
 theorem tendsto_nat_sq_mul_stringEigenfreqNat_sq (k : ℕ) :
     Tendsto (fun n : ℕ ↦ (n : ℝ) ^ 2 * stringEigenfreqNat n k ^ 2)
       atTop (nhds ((k : ℝ) ^ 2 * Real.pi ^ 2)) := by
@@ -574,12 +574,13 @@ theorem abs_cos_sub_cos_ge_of_add_gt {j k s n : ℕ} (hk1 : 1 ≤ k) (hks : k �
   nlinarith
 
 /-- **Finite-`n` counterexample to the upper bound on line 1011**:
-at `n = 2`, `k = 1`, `j = 2`, `p = 1/2`, `stringEnergyGamma 2 1 2 (1/2) = 5/4 > 4 / π²`. -/
+at `n = 2`, `k = 1`, `j = 2`, `p = 1/2`,
+`Γ(2, 1, 1/2) = stringEnergyGamma 2 1 2 (1/2) / 2 = 5/8 > 4 / π²`. -/
 theorem exists_counterexample_gamma_bound_1011 :
     4 * ((2 : ℝ) + 1) * ((2 : ℝ) ^ 2 + 2 * (1 : ℝ) ^ 2) /
         (Real.pi ^ 2 * (2 : ℝ) * ((2 : ℝ) - (1 : ℝ)) ^ 2 * ((2 : ℝ) + (1 : ℝ)) ^ 2) <
-      stringEnergyGamma 2 1 2 (1 / 2) := by
-  have hval : stringEnergyGamma 2 1 2 (1 / 2) = 5 / 4 := by
+      stringEnergyGamma 2 1 2 (1 / 2) / 2 := by
+  have hval : stringEnergyGamma 2 1 2 (1 / 2) / 2 = 5 / 8 := by
     rw [stringEnergyGamma_def]
     push_cast
     rw [show Real.pi * 2 / (2 * 2 + 2) = Real.pi / 3 by ring,

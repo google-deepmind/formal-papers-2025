@@ -48,11 +48,11 @@ Möbius symmetry `H_p(x) = H_p(-1) * aperyMobiusPoly p` for primes `p ≥ 5` (`a
 ## Source correspondence
 
 `apery.tex`:
-* Section 2, `\label{lem:sigmaH}` (L370–405): `one_sub_two_X_mul_franelSeriesZ_eq_subst`,
+* Section 2, Lemma 7 (L370–405): `one_sub_two_X_mul_franelSeriesZ_eq_subst`,
   `HPoly_eval_neg_one_eq_g27Poly_eval_one`, `HPoly_eval_neg_one_of_mod_six_eq_one`,
   `HPoly_eval_neg_one_of_mod_six_eq_five`, `aperyMobiusPoly`,
   `HPoly_eq_eval_neg_one_mul_aperyMobiusPoly`.
-* Section 3.2, `\label{ssec:AZ}` (L531): `HPoly_az_palindromic`, `HPoly_az_revPoly_eq`.
+* Section 3.2 (L531): `HPoly_az_palindromic`, `HPoly_az_revPoly_eq`.
 -/
 
 public section
@@ -813,7 +813,7 @@ private theorem mobiusHomog_mul_UV {p m a b : ℕ} (Q : (ZMod p)[X]) (hdeg : Q.n
       Polynomial.coeff_eq_zero_of_natDegree_lt (lt_of_le_of_lt hdeg hmn), map_zero,
       zero_mul, zero_mul]
 
-/-- Polynomial form of the Apéry symmetry (`\label{lem:sigmaH}`, `apery.tex:370–376`):
+/-- Polynomial form of the Apéry symmetry (Lemma 7, `apery.tex:370–376`):
 for every prime `p ≥ 5` (`p ≠ 2, 3`), `HPoly p = C ((HPoly p).eval (-1)) * aperyMobiusPoly p`. -/
 theorem HPoly_eq_eval_neg_one_mul_aperyMobiusPoly {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hp3 : p ≠ 3) :

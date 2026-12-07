@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ suboptimality bound and the asymptotic `o(1 / k^{2 α})` convergence rate for `(
 under convexity and the Polyak–Łojasiewicz inequality from Section 3.2 (Theorem 3.3 and Remark 3.4)
 of Zepeng Wang and Juan Peypouquet, *"Fast convex optimization via inertial systems with
 asymptotically vanishing viscosity and Hessian-driven damping"*
-(`arXiv:2506.21730v1`, `2025-07-17`).
+(`arXiv:2506.21730v2`, `2025-07-17`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ asymptotically vanishing viscosity and Hessian-driven damping"*
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`):
+Read against `main.tex` (`arXiv:2506.21730v2`, `2025-07-17`):
 
 * Section 3.2, Theorem 3.3 and Remark 3.4 (lines 437–522):
   `agmPLTurnIndex`, `isGreatest_agmPLTurnIndex`, `agm_suboptimality_le_of_isGreatest`,

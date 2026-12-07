@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2503.05249"
     source_category: "arxiv"
     arxiv: "2503.05249"
-    arxiv_version: "v1"
+    arxiv_version: "v5"
     submitted_date: "2025-11-13"
     updated_date: "2025-11-14"
     doi: "10.1103/qzd2-b2mx"

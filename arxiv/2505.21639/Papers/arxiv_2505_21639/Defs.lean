@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mauricio Junca, Esteban Leiva,
    "Apprenticeship learning with prior beliefs using inverse optimization", arXiv:2505.21639
-   (v1), https://arxiv.org/abs/2505.21639, DOI: https://doi.org/10.1007/s10994-026-07019-9.
+   (v2), https://arxiv.org/abs/2505.21639, DOI: https://doi.org/10.1007/s10994-026-07019-9.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Mathlib.Order.SaddlePoint
 
 This module formalizes the foundational objects and problem formulations of Mauricio Junca and
 Esteban Leiva, *"Apprenticeship learning with prior beliefs using inverse optimization"*
-(`arXiv:2505.21639v1`), stated on canonical shared carriers
+(`arXiv:2505.21639v2`), stated on canonical shared carriers
 (`ProbabilityTheory.IsMDPTransitionKernel`, `ProbabilityTheory.IsStochasticMatrix`,
 `ProbabilityTheory.IsProbDist`, `ProbabilityTheory.mdpPolicyValue`,
 `ProbabilityTheory.mdpOptimalValue`, `EuclideanSpace`, `Matrix`, and `MeasureTheory.Measure`),

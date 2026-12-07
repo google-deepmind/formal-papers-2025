@@ -29,7 +29,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Splitting Decomposition and Regularity (`arXiv:2508.07420`, §§2.2, 5.1–5.2)
 
 This module re-exports `Papers.arxiv_2508_07420.DecompositionExamples` and formalizes the explicit
-double-splitting construction `(2.5a)`–`(2.5b)` (`decompSmallB`, `decompCapB`), both piecewise and
+double-splitting construction `(2.7a)`–`(2.7b)` (`decompSmallB`, `decompCapB`), both piecewise and
 integral representations, the general $C^1$ splitting theorem, the sharp repaired Lemma 2.4
 (`IsRegularDiffusionPhi`), and concrete verifications on the porous medium equations and the
 Section 5.2 doubly-degenerate saturating model from Javed, Mitra, and Pop (`arXiv:2508.07420v1`)
@@ -41,11 +41,13 @@ under standard Lean axioms.
   `isCanonicalSplitting_decomp`: explicit double-splitting functions and canonical transition
   property.
 * `Papers.arxiv_2508_07420.isLinearlyCoercive_decompCapB_of_tendsto`,
-  `isSplittingPair_decomp_of_tendsto`: linear coercivity of `decompCapB` and general $C^1$
-  splitting theorem.
+  `strictMono_decompCapB_of_tendsto`, `isSplittingPair_decomp_of_tendsto`: linear coercivity,
+  global strict monotonicity of `decompCapB`, and general $C^1$ splitting theorem.
 * `Papers.arxiv_2508_07420.IsRegularDiffusionPhi`,
   `IsRegularDiffusionPhi.isSplittingPair_decomp`,
   `IsRegularDiffusionPhi.isCanonicalSplitting_decomp`,
+  `IsRegularDiffusionPhi.isLinearlyCoercive_decompCapB`,
+  `IsRegularDiffusionPhi.strictMono_decompCapB`,
   `IsRegularDiffusionPhi.lipschitzWith_deriv_decompCapB`,
   `IsRegularDiffusionPhi.lipschitzWith_deriv_decompSmallB`,
   `IsRegularDiffusionPhi.decompSmallB_eq_integral_min`,
@@ -53,14 +55,14 @@ under standard Lean axioms.
   Lipschitz derivatives $(b', B')$ and integral representations.
 * `Papers.arxiv_2508_07420.exists_splittingPair_pmeThreeHalvesPhi`,
   `isRegularDiffusionPhi_pmeQuadPhi`, `isRegularDiffusionPhi_toyPhi`,
-  `decompSmallB_toyPhi_eq_paperToySmallB`, `decompCapB_toyPhi_eq_paperToyCapB_of_nonneg`: concrete
-  model verifications.
+  `decompSmallB_toyPhi_eq_paperToySmallB`, `decompCapB_toyPhi_eq_paperToyCapB_of_nonneg`,
+  `isSplittingPair_paperToySmallB`, `isSplittingPair_paperToy`: concrete model verifications.
 
 ## Source correspondence
 
 * `main.tex:455-484`
   in `arXiv:2508.07420v1`: Assumption `(B.1)`, explicit double-splitting integral formulas
-  `(2.5a)`–`(2.5b)`, and Lemma 2.4 regularity of $(b, B)$.
+  `(2.7a)`–`(2.7b)`, and Lemma 2.4 regularity of $(b, B)$.
 * `main.tex:1702-1709, 1810-1833` in `arXiv:2508.07420v1`:
   splitting verifications for porous medium equations and the doubly-degenerate saturating model.
 
@@ -73,6 +75,14 @@ under standard Lean axioms.
   additionally requires Lipschitz continuity of $\Phi'$ on $(0, u^*)$, an inverse-slope Lipschitz
   estimate on $(u^*, \omega)$, and vertical tangency at $\omega$ when $\Phi$ is bounded above, as
   captured by `IsRegularDiffusionPhi`.
+* For $s \ge 0$, `decompCapB Φ uStar s` agrees with `(2.7b)` (`B(s) = Φ(s)` on $[0, u^*]$ and
+  $\Phi(u^*) + s - u^*$ on $[u^*, \infty)$), and `decompCapB_eq_integral_guarded` is restricted
+  to $0 \le s$. For $s < 0$, instead of the constant-$0$ extension permitted at `main.tex:434` and
+  written explicitly in Section 5.2 (`main.tex:1828`, `paperToyCapB`), `decompCapB` uses the $C^1$
+  extension $\alpha_0 s + \frac{1}{2}(1 - \alpha_0)(s - \arctan s)$ ($\alpha_0 = \Phi'(0^+)$) so
+  that `decompCapB` is globally strictly monotone and linearly coercive (`strictMono_decompCapB`,
+  `isLinearlyCoercive_decompCapB`), whereas `paperToyCapB` satisfies `IsSplittingPair`
+  (`isSplittingPair_paperToy`) without global strict monotonicity or linear coercivity.
 -/
 
 public section
@@ -223,7 +233,7 @@ private theorem strictMono_of_Iic_Icc_Ici {f : ℝ → ℝ} {uStar : ℝ} (hu : 
     exact if hxu : uStar ≤ x then h₃ hxu (hxu.trans hxy.le) hxy
       else (h12 (lt_of_not_ge hxu).le le_rfl (lt_of_not_ge hxu)).trans (h₃ le_rfl hyu.le hyu)
 
-/-! ### Explicit Double-Splitting Construction `(2.5a)`–`(2.5b)` -/
+/-! ### Explicit Double-Splitting Construction `(2.7a)`–`(2.7b)` -/
 
 /-- Right-hand limit $\alpha_0 := \lim_{u \to 0^+} \Phi'(u)$ used to extend $B$ to $s < 0$. -/
 noncomputable def rightSlopeZero (Φ : ℝ → ℝ) : ℝ := (𝓝[>] (0 : ℝ)).limUnder (deriv Φ)
@@ -245,9 +255,11 @@ theorem decompSmallB_of_le (ω : EReal) (Φ : ℝ → ℝ) {uStar s : ℝ} (hs :
     decompSmallB ω Φ uStar s = s := by
   unfold decompSmallB; exact ite_eq_left_iff.mpr fun h ↦ absurd hs h
 
-/-- Explicit strictly increasing coercive splitting component $B(s)$, agreeing with $\Phi(s)$ on
-$[0, u^*]$, continuing linearly with unit slope on $[u^*, \infty)$, and smoothly extended to
-$(-\infty, 0)$. -/
+/-- Explicit strictly increasing coercive splitting component $B(s)$: agrees with `(2.7b)`
+($\Phi(s)$ on $[0, u^*]$, $\Phi(u^*) + s - u^*$ on $[u^*, \infty)$) for $s \ge 0$, and on
+$(-\infty, 0)$ replaces constant-$0$ extension (`main.tex:434, 1828`) with the custom $C^1$ strictly
+increasing coercive branch $\alpha_0 s + \frac{1}{2}(1 - \alpha_0)(s - \arctan s)$, where
+$\alpha_0 =$ `rightSlopeZero Φ`. -/
 noncomputable def decompCapB (Φ : ℝ → ℝ) (uStar s : ℝ) : ℝ :=
   if s < 0 then
     rightSlopeZero Φ * s + (1 / 2 : ℝ) * (1 - rightSlopeZero Φ) * (s - Real.arctan s)
@@ -888,19 +900,6 @@ theorem isSplittingPair_decomp_of_tendsto {ω : EReal} {Φ : ℝ → ℝ} {uStar
             simp [decompCapBDeriv, not_lt.mpr (hu0.trans hs).le, (hu0.trans hs).ne',
               not_lt.mpr hs.le]
           linarith [(hb'_bounds s).1]
-      strictMono_B := by
-        refine strictMono_of_Iic_Icc_Ici hu0.le
-          (strictMonoOn_of_deriv_pos (convex_Iic 0) hCB.continuous.continuousOn fun s hs ↦ ?_)
-          (fun x hx y hy hxy ↦ ?_) (fun x hx y hy hxy ↦ ?_)
-        · rw [interior_Iic, mem_Iio] at hs; rw [(hdB s).deriv]
-          simp only [decompCapBDeriv, hs, ↓reduceIte, hr]
-          exact (negBranchDeriv_bounds hα_mem hs).1
-        · rw [decompCapB_of_mem_Icc Φ hx, decompCapB_of_mem_Icc Φ hy]
-          exact hΦ.strictMonoOn_admissibleHalfOpen
-            (mem_admissibleHalfOpen_iff.mpr ⟨hx.1, (EReal.coe_le_coe_iff.mpr hx.2).trans_lt huω⟩)
-            (mem_admissibleHalfOpen_iff.mpr ⟨hy.1, (EReal.coe_le_coe_iff.mpr hy.2).trans_lt huω⟩)
-            hxy
-        · rw [decompCapB_of_ge Φ hu0.le hx, decompCapB_of_ge Φ hu0.le hy]; linarith
       b_le_omega := fun s _ ↦ by
         by_cases hs : s ≤ uStar
         · rw [decompSmallB_of_le ω Φ hs]; exact (EReal.coe_le_coe_iff.mpr hs).trans huω.le
@@ -926,7 +925,30 @@ theorem isSplittingPair_decomp_of_tendsto {ω : EReal} {Φ : ℝ → ℝ} {uStar
         rw [decompCapB_of_ge Φ hu0.le hsu.le]
         exact (not_exists_inv_imp_omega_one hΦ hreg hsu hnot).2.2.1 u hu |>.le }
 
-/-! ### Sharp Repaired Lemma 2.4 & Integral Representations `(2.5a)`–`(2.5b)` -/
+/-- **Global strict monotonicity of `decompCapB`**: whenever $\lim_{u \to 0^+} \Phi'(u) = \alpha_0$
+exists, `decompCapB Φ uStar` is strictly increasing on all of $\mathbb{R}$ (using its custom
+`arctan` branch on $(-\infty, 0)$). -/
+theorem strictMono_decompCapB_of_tendsto {ω : EReal} {Φ : ℝ → ℝ} {uStar α₀ : ℝ}
+    (hΦ : IsDiffusionPhi ω Φ) (hreg : HasExtraRegularity ω Φ uStar)
+    (hα₀ : Tendsto (deriv Φ) (𝓝[>] 0) (𝓝 α₀)) :
+    StrictMono (decompCapB Φ uStar) := by
+  obtain ⟨hu0, huω⟩ := mem_admissibleOpen_iff.mp hreg.uStar_mem
+  have hr : rightSlopeZero Φ = α₀ := hα₀.limUnder_eq
+  have hα_mem := mem_Icc_of_tendsto_deriv_zero hΦ hreg hα₀
+  obtain ⟨hdB, hCB⟩ := hasDerivAt_and_contDiff_decompCapB hΦ hreg hα₀
+  refine strictMono_of_Iic_Icc_Ici hu0.le
+    (strictMonoOn_of_deriv_pos (convex_Iic 0) hCB.continuous.continuousOn fun s hs ↦ ?_)
+    (fun x hx y hy hxy ↦ ?_) (fun x hx y hy hxy ↦ ?_)
+  · rw [interior_Iic, mem_Iio] at hs; rw [(hdB s).deriv]
+    simp only [decompCapBDeriv, hs, ↓reduceIte, hr]
+    exact (negBranchDeriv_bounds hα_mem hs).1
+  · rw [decompCapB_of_mem_Icc Φ hx, decompCapB_of_mem_Icc Φ hy]
+    exact hΦ.strictMonoOn_admissibleHalfOpen
+      (mem_admissibleHalfOpen_iff.mpr ⟨hx.1, (EReal.coe_le_coe_iff.mpr hx.2).trans_lt huω⟩)
+      (mem_admissibleHalfOpen_iff.mpr ⟨hy.1, (EReal.coe_le_coe_iff.mpr hy.2).trans_lt huω⟩) hxy
+  · rw [decompCapB_of_ge Φ hu0.le hx, decompCapB_of_ge Φ hu0.le hy]; linarith
+
+/-! ### Sharp Repaired Lemma 2.4 & Integral Representations `(2.7a)`–`(2.7b)` -/
 
 /-- Regularity conditions on $(\omega, \Phi, u^*)$ with constants $(K_1, K_2)$ ensuring that
 `(decompSmallB ω Φ uStar, decompCapB Φ uStar)` forms a canonical splitting pair with linearly
@@ -1001,6 +1023,12 @@ theorem isLinearlyCoercive_decompCapB {ω : EReal} {Φ : ℝ → ℝ} {uStar : �
     IsLinearlyCoercive (decompCapB Φ uStar) :=
   let ⟨_, _, hα₀⟩ := h.exists_tendsto_deriv_zero
   isLinearlyCoercive_decompCapB_of_tendsto h.toIsDiffusionPhi h.toHasExtraRegularity hα₀
+
+theorem strictMono_decompCapB {ω : EReal} {Φ : ℝ → ℝ} {uStar : ℝ} {K₁ K₂ : ℝ≥0}
+    (h : IsRegularDiffusionPhi ω Φ uStar K₁ K₂) :
+    StrictMono (decompCapB Φ uStar) :=
+  let ⟨_, _, hα₀⟩ := h.exists_tendsto_deriv_zero
+  strictMono_decompCapB_of_tendsto h.toIsDiffusionPhi h.toHasExtraRegularity hα₀
 
 /-- For regular $(\omega, \Phi, u^*)$, `deriv (decompCapB Φ uStar)` is globally
 `max 1 K₁`-Lipschitz. -/
@@ -1298,5 +1326,86 @@ theorem isSplittingPair_paperToySmallB :
   rw [← funext decompSmallB_toyPhi_eq_paperToySmallB]
   exact ⟨isRegularDiffusionPhi_toyPhi.isSplittingPair_decomp,
     isRegularDiffusionPhi_toyPhi.lipschitzWith_deriv_decompSmallB⟩
+
+/-- The paper's actual Section 5.2 splitting `(paperToySmallB, paperToyCapB)` (with constant-$0$
+extension of `paperToyCapB` on $(-\infty, 0]$) satisfies `IsSplittingPair 1 toyPhi` directly. -/
+theorem isSplittingPair_paperToy :
+    IsSplittingPair 1 toyPhi paperToySmallB paperToyCapB := by
+  obtain ⟨hsq2_pos, _, hu_lt1, _⟩ := toy_uStar_facts
+  have hsp : IsSplittingPair 1 toyPhi paperToySmallB (decompCapB toyPhi (1 / Real.sqrt 2)) :=
+    isSplittingPair_paperToySmallB.1
+  let B := decompCapB toyPhi (1 / Real.sqrt 2)
+  have hB0 : deriv B 0 = 0 := by
+    have hcont : Tendsto (deriv B) (𝓝[>] (0 : ℝ)) (𝓝 (deriv B 0)) :=
+      (hsp.contDiff_B.continuous_deriv le_rfl).continuousAt.tendsto.mono_left nhdsWithin_le_nhds
+    have hlim : Tendsto (fun x : ℝ ↦ x / Real.sqrt (1 - x ^ 2)) (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+      have h0 : ContinuousAt (fun x : ℝ ↦ x / Real.sqrt (1 - x ^ 2)) 0 :=
+        continuousAt_id.div (((continuous_const.sub (continuous_pow 2)).sqrt).continuousAt)
+          (by norm_num)
+      simpa using h0.tendsto.mono_left nhdsWithin_le_nhds
+    have hev : deriv B =ᶠ[𝓝[>] (0 : ℝ)] fun x ↦ x / Real.sqrt (1 - x ^ 2) := by
+      filter_upwards [Ioo_mem_nhdsGT (div_pos one_pos hsq2_pos)] with x hx
+      have hBeq : B =ᶠ[𝓝 x] toyPhi := by
+        filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
+          using decompCapB_of_mem_Icc toyPhi ⟨hy.1.le, hy.2.le⟩
+      rw [hBeq.deriv_eq, deriv_toyPhi_of_mem_Ioo ⟨hx.1, hx.2.trans hu_lt1⟩]
+    exact tendsto_nhds_unique hcont (hlim.congr' hev.symm)
+  let dB : ℝ → ℝ := fun s ↦ if s ≤ 0 then 0 else deriv B s
+  have hpt_cont : Continuous paperToyCapB := by
+    refine continuous_of_Iic_Ici (0 : ℝ)
+      ((continuous_const (y := (0 : ℝ))).continuousOn.congr fun s hs ↦ by
+        rw [paperToyCapB_def]; exact ite_eq_left_iff.mpr fun h ↦ absurd (mem_Iic.mp hs) h)
+      (hsp.contDiff_B.continuous.continuousOn.congr fun s hs ↦
+        (decompCapB_toyPhi_eq_paperToyCapB_of_nonneg hs).symm)
+  have hdB_cont : Continuous dB := by
+    refine continuous_of_Iic_Ici (0 : ℝ)
+      ((continuous_const (y := (0 : ℝ))).continuousOn.congr fun s hs ↦
+        ite_eq_left_iff.mpr fun h ↦ absurd (mem_Iic.mp hs) h)
+      ((hsp.contDiff_B.continuous_deriv le_rfl).continuousOn.congr fun s hs ↦ by
+        rcases eq_or_lt_of_le (mem_Ici.mp hs) with rfl | hpos
+        · dsimp [dB]; rw [ite_eq_left_iff.mpr fun h ↦ absurd le_rfl h, hB0]
+        · exact ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hpos))
+  obtain ⟨hd, hCB⟩ := hasDerivAt_and_contDiff_of_off_finset {0} hpt_cont hdB_cont fun s hs ↦ by
+    have hs0 : s ≠ 0 := fun h ↦ hs (by simp [h])
+    rcases lt_or_gt_of_ne hs0 with hlt | hgt
+    · have hev : paperToyCapB =ᶠ[𝓝 s] fun _ ↦ (0 : ℝ) := by
+        filter_upwards [Iio_mem_nhds hlt] with t ht
+          using by rw [paperToyCapB_def, ite_eq_left_iff.mpr fun h ↦ absurd ht.le h]
+      dsimp [dB]; rw [ite_eq_left_iff.mpr fun h ↦ absurd hlt.le h]
+      exact (hasDerivAt_const s (0 : ℝ)).congr_of_eventuallyEq hev
+    · have hev : paperToyCapB =ᶠ[𝓝 s] B := by
+        filter_upwards [Ioi_mem_nhds hgt] with t ht
+          using (decompCapB_toyPhi_eq_paperToyCapB_of_nonneg ht.le).symm
+      dsimp [dB]; rw [ite_eq_right_iff.mpr fun h ↦ absurd h (not_le.mpr hgt)]
+      exact (hsp.contDiff_B.differentiable one_ne_zero s).hasDerivAt.congr_of_eventuallyEq hev
+  have hd_eq (s : ℝ) : deriv paperToyCapB s = dB s := (hd s).deriv
+  refine
+    { contDiff_b := hsp.contDiff_b
+      contDiff_B := hCB
+      b_zero := hsp.b_zero
+      B_zero := by rw [paperToyCapB_def, ite_eq_left_iff.mpr fun h ↦ absurd le_rfl h]
+      deriv_b_nonneg := hsp.deriv_b_nonneg
+      deriv_b_le_one := hsp.deriv_b_le_one
+      deriv_B_nonneg := fun s ↦ by
+        rw [hd_eq]; dsimp [dB]; split_ifs
+        · exact le_rfl
+        · exact hsp.deriv_B_nonneg s
+      deriv_B_le_one := fun s ↦ by
+        rw [hd_eq]; dsimp [dB]; split_ifs
+        · exact zero_le_one
+        · exact hsp.deriv_B_le_one s
+      deriv_sum_ge_one := fun s ↦ by
+        rw [hd_eq]; dsimp [dB]; split_ifs with hs
+        · have hev : paperToySmallB =ᶠ[𝓝 s] id := by
+            filter_upwards [Iio_mem_nhds (hs.trans_lt (div_pos one_pos hsq2_pos))] with t ht
+            rw [paperToySmallB_def, ite_eq_left_iff.mpr fun h ↦ absurd ht.le h]; rfl
+          rw [hev.deriv_eq, (hasDerivAt_id s).deriv, add_zero]
+        · exact hsp.deriv_sum_ge_one s
+      b_le_omega := hsp.b_le_omega
+      comp_eq_of_lt := fun s hs hlt ↦ by
+        rw [← decompCapB_toyPhi_eq_paperToyCapB_of_nonneg hs]; exact hsp.comp_eq_of_lt s hs hlt
+      ge_of_eq_omega := fun s hs hEq u hu ↦ by
+        rw [← decompCapB_toyPhi_eq_paperToyCapB_of_nonneg hs]
+        exact hsp.ge_of_eq_omega s hs hEq u hu }
 
 end Papers.arxiv_2508_07420

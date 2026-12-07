@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2510.00979"
     source_category: "arxiv"
     arxiv: "2510.00979"
+    arxiv_version: "v1"
     venue: "arXiv math.CT (2025)"
     note: "Staged source provenance records unversioned arXiv:2510.00979 (no arxiv_version suffix)."
 

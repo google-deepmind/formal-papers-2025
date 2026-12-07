@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.MetricSpace.Basic
 /-!
 # Global Lipschitz Continuity, Demand Ambiguity Set, and Two-Stage DRO Formulation
 
-This module builds on `Papers.arxiv-2501.03744.Model` to formalize under standard Lean axioms:
+This module builds on `Papers.arxiv_2501_03744.Model` to formalize under standard Lean axioms:
 
 1. **Global Lipschitz bounds and continuity of the recourse value**:
    `abs_periodRecourseValue_sub_le`, `exists_lipschitz_recourseValue_pair`,
@@ -47,19 +47,17 @@ This module builds on `Papers.arxiv-2501.03744.Model` to formalize under standar
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Section 2.1: `(1)` `\eqref{eq:U(x)}` (`demandSupport`,
-  `ambiguitySet`), `(2)` `\eqref{RobustModel}` (`robustObjective`, `IsRobustOptimal`), and
-  `(4)` `\eqref{InnerModel}` (`worstCaseExpectedCost`).
-- Section 2.2 & Appendix B:
-  `(8)` `\eqref{Capacity based moment constraints}` (`capRobustObjective`, `IsCapRobustOptimal`).
+Corresponds to `arXiv:2501.03744v2`:
+- Section 2.1: `(1)` (`demandSupport`, `ambiguitySet`), `(2)` (`robustObjective`,
+  `IsRobustOptimal`), and `(4)` (`worstCaseExpectedCost`).
+- Section 2.2 & Appendix B: `(8)` (`capRobustObjective`, `IsCapRobustOptimal`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators
@@ -84,7 +82,7 @@ lemma periodLipConst_def {Supply Port Demand : Type*}
       (∑ i : Supply, |P.prodCost i t|) + (∑ p : Port, |P.importCost p t|) +
         2 * (∑ j : Demand, ((∑ i : Supply, |P.transCost (supplyNode i) (demandNode j) t|) +
           (∑ p : Port, |P.transCost (portNode p) (demandNode j) t|))) +
-        (∑ j : Demand, |P.revenue j t|) := rfl
+        (∑ j : Demand, |P.revenue j t|) := by rfl
 
 theorem periodLipConst_nonneg {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -142,8 +140,9 @@ private lemma periodRecourseValue_sub_le_of_y {Supply Port Demand : Type*}
       periodLipConst P t * ∑ i : Supply, |cumCapacity y₁ i t - cumCapacity y₂ i t| := by
   classical
   let p₀ : Port := Classical.arbitrary Port
-  obtain ⟨h₁, z₁, v₁, ⟨hc1, hc2, hc3, hc4, hc5, hc6, hc7⟩, heq₁⟩ :=
+  obtain ⟨h₁, z₁, v₁, hf₁, heq₁⟩ :=
     exists_feasible_periodRecourseValue_eq P hy₁ t hξ
+  rcases isPeriodSubproblemFeasible_iff.mp hf₁ with ⟨hc1, hc2, hc3, hc4, hc5, hc6, hc7⟩
   let α : Supply → ℝ := fun i ↦
     if h₁ i ≤ cumCapacity y₂ i t then 1 else cumCapacity y₂ i t / h₁ i
   have hα : ∀ i, 0 ≤ α i ∧ α i ≤ 1 ∧ α i * h₁ i ≤ cumCapacity y₂ i t ∧
@@ -168,7 +167,7 @@ private lemma periodRecourseValue_sub_le_of_y {Supply Port Demand : Type*}
       | _, _ => 0
   let v' : Port → ℝ := fun p ↦ v₁ p + if p = p₀ then ∑ i : Supply, (1 - α i) * h₁ i else 0
   have hf' : IsPeriodSubproblemFeasible y₂ t ξt h' z' v' := by
-    refine ⟨fun i ↦ (hα i).2.2.1,
+    refine isPeriodSubproblemFeasible_iff.mpr ⟨fun i ↦ (hα i).2.2.1,
       fun i ↦ by
         simp only [h', z', supplyNode_def, demandNode_def, ← Finset.mul_sum]
         have hc2_i := hc2 i
@@ -356,8 +355,9 @@ private lemma periodRecourseValue_sub_le_of_xi {Supply Port Demand : Type*}
       periodLipConst P t * ∑ j : Demand, |ξt₁ j - ξt₂ j| := by
   classical
   let p₀ : Port := Classical.arbitrary Port
-  obtain ⟨h₁, z₁, v₁, ⟨hc1, hc2, hc3, hc4, _, hc6, _⟩, heq₁⟩ :=
+  obtain ⟨h₁, z₁, v₁, hf₁, heq₁⟩ :=
     exists_feasible_periodRecourseValue_eq P hy t hξ₁
+  rcases isPeriodSubproblemFeasible_iff.mp hf₁ with ⟨hc1, hc2, hc3, hc4, _, hc6, _⟩
   let β : Demand → ℝ := fun j ↦ if ξt₁ j ≤ ξt₂ j then 1 else ξt₂ j / ξt₁ j
   let δ : Demand → ℝ := fun j ↦ if ξt₁ j ≤ ξt₂ j then ξt₂ j - ξt₁ j else 0
   have hβδ : ∀ j, 0 ≤ β j ∧ β j ≤ 1 ∧ 0 ≤ δ j ∧
@@ -380,8 +380,9 @@ private lemma periodRecourseValue_sub_le_of_xi {Supply Port Demand : Type*}
   let v' : Port → ℝ := fun p ↦
     (∑ j : Demand, β j * z₁ (portNode p) (demandNode j)) + if p = p₀ then ∑ j : Demand, δ j else 0
   have hf' : IsPeriodSubproblemFeasible y t ξt₂ h' z' v' := by
-    refine ⟨fun i ↦ (Finset.sum_le_sum fun j _ ↦ mul_le_of_le_one_left (hc6 _ _)
-      (hβδ j).2.1).trans ((hc2 i).symm.le.trans (hc1 i)), fun _ ↦ rfl,
+    refine isPeriodSubproblemFeasible_iff.mpr ⟨fun i ↦ (Finset.sum_le_sum fun j _ ↦
+      mul_le_of_le_one_left (hc6 _ _) (hβδ j).2.1).trans ((hc2 i).symm.le.trans (hc1 i)),
+      fun _ ↦ by simp [h', z', supplyNode_def, demandNode_def],
       fun p ↦ by
         simp only [v', z', portNode_def, demandNode_def]
         split_ifs <;> simp [Finset.sum_add_distrib],
@@ -784,7 +785,7 @@ def demandSupport {Supply Port Demand : Type*} {T : ℕ}
 
 lemma demandSupport_def {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) :
-    demandSupport P = {ξ | ∀ j t, P.demandLow j t ≤ ξ j t ∧ ξ j t ≤ P.demandHigh j t} := rfl
+    demandSupport P = {ξ | ∀ j t, P.demandLow j t ≤ ξ j t ∧ ξ j t ≤ P.demandHigh j t} := by rfl
 
 @[simp, grind =]
 lemma mem_demandSupport_iff {Supply Port Demand : Type*} {T : ℕ}
@@ -796,7 +797,8 @@ theorem demandSupport_eq_univ_pi {Supply Port Demand : Type*} {T : ℕ}
     demandSupport P =
       Set.pi Set.univ fun j ↦
         Set.pi Set.univ fun t ↦ Set.Icc (P.demandLow j t) (P.demandHigh j t) := by
-  ext ξ; simp only [mem_demandSupport_iff, Set.mem_pi, Set.mem_univ, forall_true_left, Set.mem_Icc]
+  rw [demandSupport_def P]
+  ext ξ; simp only [Set.mem_ofPred_eq, Set.mem_pi, Set.mem_univ, forall_true_left, Set.mem_Icc]
 
 theorem demandSupport_nonempty {Supply Port Demand : Type*} {T : ℕ}
     {P : HydrogenExpansionProgram Supply Port Demand T}
@@ -805,22 +807,22 @@ theorem demandSupport_nonempty {Supply Port Demand : Type*} {T : ℕ}
 
 theorem isCompact_demandSupport {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) : IsCompact (demandSupport P) := by
-  rw [demandSupport_eq_univ_pi]
+  rw [demandSupport_eq_univ_pi P]
   exact isCompact_univ_pi fun _ ↦ isCompact_univ_pi fun _ ↦ isCompact_Icc
 
 theorem convex_demandSupport {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) : Convex ℝ (demandSupport P) := by
-  rw [demandSupport_eq_univ_pi]
+  rw [demandSupport_eq_univ_pi P]
   exact convex_pi fun _ _ ↦ convex_pi fun _ _ ↦ convex_Icc _ _
 
 theorem isClosed_demandSupport {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) : IsClosed (demandSupport P) := by
-  rw [demandSupport_eq_univ_pi]
+  rw [demandSupport_eq_univ_pi P]
   exact isClosed_set_pi fun _ _ ↦ isClosed_set_pi fun _ _ ↦ isClosed_Icc
 
 theorem measurableSet_demandSupport {Supply Port Demand : Type*} [Countable Demand] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) : MeasurableSet (demandSupport P) := by
-  rw [demandSupport_eq_univ_pi]
+  rw [demandSupport_eq_univ_pi P]
   exact MeasurableSet.univ_pi fun _ ↦ MeasurableSet.univ_pi fun _ ↦ measurableSet_Icc
 
 /-- Moment-based Borel probability ambiguity set supported on `demandSupport P`. -/
@@ -835,7 +837,7 @@ lemma ambiguitySet_def {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) (m : Demand → Fin T → ℝ) :
     ambiguitySet P m = {μ | IsProbabilityMeasure μ ∧ μ (demandSupport P)ᶜ = 0 ∧
       ∀ j t, m j t - P.meanRadius j t ≤ (∫ ξ, ξ j t ∂μ) ∧
-        (∫ ξ, ξ j t ∂μ) ≤ m j t + P.meanRadius j t} := rfl
+        (∫ ξ, ξ j t ∂μ) ≤ m j t + P.meanRadius j t} := by rfl
 
 @[simp, grind =]
 lemma mem_ambiguitySet_iff {Supply Port Demand : Type*} {T : ℕ}
@@ -867,10 +869,10 @@ def momentConstraintFn {Demand : Type*} {T : ℕ} :
   | Sum.inr p, ξ => -ξ p.1 p.2
 
 @[simp] lemma momentConstraintFn_inl {Demand : Type*} {T : ℕ} (p : Demand × Fin T)
-    (ξ : Demand → Fin T → ℝ) : momentConstraintFn (Sum.inl p) ξ = ξ p.1 p.2 := rfl
+    (ξ : Demand → Fin T → ℝ) : momentConstraintFn (Sum.inl p) ξ = ξ p.1 p.2 := by rfl
 
 @[simp] lemma momentConstraintFn_inr {Demand : Type*} {T : ℕ} (p : Demand × Fin T)
-    (ξ : Demand → Fin T → ℝ) : momentConstraintFn (Sum.inr p) ξ = -ξ p.1 p.2 := rfl
+    (ξ : Demand → Fin T → ℝ) : momentConstraintFn (Sum.inr p) ξ = -ξ p.1 p.2 := by rfl
 
 /-- Right-hand-side vector for `Optimization.momentAmbiguitySet`. -/
 def momentConstraintRHS {Supply Port Demand : Type*} {T : ℕ}
@@ -882,12 +884,12 @@ def momentConstraintRHS {Supply Port Demand : Type*} {T : ℕ}
 @[simp] lemma momentConstraintRHS_inl {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) (m : Demand → Fin T → ℝ)
     (p : Demand × Fin T) :
-    momentConstraintRHS P m (Sum.inl p) = m p.1 p.2 + P.meanRadius p.1 p.2 := rfl
+    momentConstraintRHS P m (Sum.inl p) = m p.1 p.2 + P.meanRadius p.1 p.2 := by rfl
 
 @[simp] lemma momentConstraintRHS_inr {Supply Port Demand : Type*} {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) (m : Demand → Fin T → ℝ)
     (p : Demand × Fin T) :
-    momentConstraintRHS P m (Sum.inr p) = -(m p.1 p.2 - P.meanRadius p.1 p.2) := rfl
+    momentConstraintRHS P m (Sum.inr p) = -(m p.1 p.2 - P.meanRadius p.1 p.2) := by rfl
 
 /-- Exact bridge identifying `ambiguitySet P m` with `Optimization.momentAmbiguitySet`. -/
 theorem ambiguitySet_eq_momentAmbiguitySet {Supply Port Demand : Type*} {T : ℕ}
@@ -1003,7 +1005,7 @@ lemma worstCaseExpectedCost_def {Supply Port Demand : Type*}
     (P : HydrogenExpansionProgram Supply Port Demand T)
     (m : Demand → Fin T → ℝ) (y : Supply → Fin T → ℝ) :
     worstCaseExpectedCost P m y =
-      sSup ((fun μ ↦ ∫ ξ, recourseValue P y ξ ∂μ) '' ambiguitySet P m) := rfl
+      sSup ((fun μ ↦ ∫ ξ, recourseValue P y ξ ∂μ) '' ambiguitySet P m) := by rfl
 
 /-- Upper-boundedness of expected recourse costs across `ambiguitySet P m`, guarding `sSup`. -/
 theorem bddAbove_expectedRecourseValue {Supply Port Demand : Type*}
@@ -1042,14 +1044,14 @@ lemma robustObjective_def {Supply Port Demand : Type*}
     (P : HydrogenExpansionProgram Supply Port Demand T)
     (μ : (Supply → Fin T → ℝ) → (Supply → Fin T → ℝ) → Demand → Fin T → ℝ)
     (x y : Supply → Fin T → ℝ) :
-    robustObjective P μ x y = firstStageCost P x y + worstCaseExpectedCost P (μ x y) y := rfl
+    robustObjective P μ x y = firstStageCost P x y + worstCaseExpectedCost P (μ x y) y := by rfl
 
 @[simp] lemma robustObjective_apply {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T)
     (μ : (Supply → Fin T → ℝ) → (Supply → Fin T → ℝ) → Demand → Fin T → ℝ)
     (x y : Supply → Fin T → ℝ) :
-    robustObjective P μ x y = firstStageCost P x y + worstCaseExpectedCost P (μ x y) y := rfl
+    robustObjective P μ x y = firstStageCost P x y + worstCaseExpectedCost P (μ x y) y := by rfl
 
 /-- Optimality predicate for the two-stage decision-dependent distributionally robust problem. -/
 def IsRobustOptimal {Supply Port Demand : Type*}
@@ -1067,7 +1069,7 @@ lemma isRobustOptimal_def {Supply Port Demand : Type*}
     (x y : Supply → Fin T → ℝ) :
     IsRobustOptimal P μ x y = (IsFirstStageFeasible P x y ∧
       ∀ x' y', IsFirstStageFeasible P x' y' →
-        robustObjective P μ x y ≤ robustObjective P μ x' y') := rfl
+        robustObjective P μ x y ≤ robustObjective P μ x' y') := by rfl
 
 @[simp, grind =]
 lemma isRobustOptimal_iff {Supply Port Demand : Type*}
@@ -1093,7 +1095,7 @@ lemma capRobustObjective_def {Supply Port Demand RangeIdx : Type*}
     (μCap : (Supply → Fin T → RangeIdx → ℝ) → Demand → Fin T → ℝ)
     (x y : Supply → Fin T → ℝ) (e : Supply → Fin T → RangeIdx → ℝ) :
     capRobustObjective P μCap x y e =
-      firstStageCost P x y + worstCaseExpectedCost P (μCap e) y := rfl
+      firstStageCost P x y + worstCaseExpectedCost P (μCap e) y := by rfl
 
 @[simp] lemma capRobustObjective_apply {Supply Port Demand RangeIdx : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -1101,7 +1103,7 @@ lemma capRobustObjective_def {Supply Port Demand RangeIdx : Type*}
     (μCap : (Supply → Fin T → RangeIdx → ℝ) → Demand → Fin T → ℝ)
     (x y : Supply → Fin T → ℝ) (e : Supply → Fin T → RangeIdx → ℝ) :
     capRobustObjective P μCap x y e =
-      firstStageCost P x y + worstCaseExpectedCost P (μCap e) y := rfl
+      firstStageCost P x y + worstCaseExpectedCost P (μCap e) y := by rfl
 
 /-- Optimality predicate for the capacity-based distributionally robust expansion problem. -/
 def IsCapRobustOptimal {Supply Port Demand RangeIdx : Type*}
@@ -1122,7 +1124,7 @@ lemma isCapRobustOptimal_def {Supply Port Demand RangeIdx : Type*}
     (x y : Supply → Fin T → ℝ) (e : Supply → Fin T → RangeIdx → ℝ) :
     IsCapRobustOptimal P l u M μCap x y e = (IsCapFirstStageFeasible P l u M x y e ∧
       ∀ x' y' e', IsCapFirstStageFeasible P l u M x' y' e' →
-        capRobustObjective P μCap x y e ≤ capRobustObjective P μCap x' y' e') := rfl
+        capRobustObjective P μCap x y e ≤ capRobustObjective P μCap x' y' e') := by rfl
 
 @[simp, grind =]
 lemma isCapRobustOptimal_iff {Supply Port Demand RangeIdx : Type*}

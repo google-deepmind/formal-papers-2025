@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar Dobriban, "Solving a Research Problem
-   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v1,
-   https://arxiv.org/abs/2511.18828v1. Original paper copyright (c) 2025 the author(s), licensed
+   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v3,
+   https://arxiv.org/abs/2511.18828v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,30 +23,30 @@ Pointwise risk analysis and minimax upper bounds for the multivariate kernel den
 
 ## Main definitions and results
 
-* `Papers.«arxiv-2511.18828».integral_kdeEstimator`,
-  `Papers.«arxiv-2511.18828».integrable_sq_kdeEstimator_sub`, and
-  `Papers.«arxiv-2511.18828».pointwiseSquaredRisk_kdeEstimator_le`: expectation, square
+* `Papers.arxiv_2511_18828.integral_kdeEstimator`,
+  `Papers.arxiv_2511_18828.integrable_sq_kdeEstimator_sub`, and
+  `Papers.arxiv_2511_18828.pointwiseSquaredRisk_kdeEstimator_le`: expectation, square
   integrability, and bias–variance decomposition for `kdeEstimator`.
-* `Papers.«arxiv-2511.18828».kde_variance_le`: variance upper bound `M (∫ K²) / (n h^p)`.
-* `Papers.«arxiv-2511.18828».kde_smoothness_bias_le`: `s`-Hölder smoothness bias upper bound
+* `Papers.arxiv_2511_18828.kde_variance_le`: variance upper bound `M (∫ K²) / (n h^p)`.
+* `Papers.arxiv_2511_18828.kde_smoothness_bias_le`: `s`-Hölder smoothness bias upper bound
   `L (∫ |K(u)| ‖u‖^s du) h^s`.
-* `Papers.«arxiv-2511.18828».kde_risk_le_of_wassersteinOne`,
-  `Papers.«arxiv-2511.18828».kde_risk_le_euclidean_quadratic`,
-  `Papers.«arxiv-2511.18828».kde_risk_le_general_lp`, and
-  `Papers.«arxiv-2511.18828».kde_risk_le_classical`: unconditional KDE pointwise risk upper
+* `Papers.arxiv_2511_18828.kde_risk_le_of_wassersteinOne`,
+  `Papers.arxiv_2511_18828.kde_risk_le_euclidean_quadratic`,
+  `Papers.arxiv_2511_18828.kde_risk_le_general_lp`, and
+  `Papers.arxiv_2511_18828.kde_risk_le_classical`: unconditional KDE pointwise risk upper
   bounds without extra density, moment, or transport hypotheses.
-* `Papers.«arxiv-2511.18828».eminimaxRisk_le_classical`,
-  `Papers.«arxiv-2511.18828».minimaxRisk_le_classical`,
-  `Papers.«arxiv-2511.18828».eminimaxRisk_le_wassersteinOne`,
-  `Papers.«arxiv-2511.18828».minimaxRisk_le_wassersteinOne`,
-  `Papers.«arxiv-2511.18828».eminimaxRisk_le_euclidean_quadratic`,
-  `Papers.«arxiv-2511.18828».minimaxRisk_le_euclidean_quadratic`,
-  `Papers.«arxiv-2511.18828».eminimaxRisk_le_general_lp`,
-  `Papers.«arxiv-2511.18828».minimaxRisk_le_general_lp`,
-  `Papers.«arxiv-2511.18828».holderMinimaxRisk_le_general_lp`,
-  `Papers.«arxiv-2511.18828».holderMinimaxRisk_le_euclidean_quadratic`,
-  `Papers.«arxiv-2511.18828».holderMinimaxRisk_le_wassersteinOne`, and
-  `Papers.«arxiv-2511.18828».holderMinimaxRisk_le_classical`: unconditional `eminimaxRisk`,
+* `Papers.arxiv_2511_18828.eminimaxRisk_le_classical`,
+  `Papers.arxiv_2511_18828.minimaxRisk_le_classical`,
+  `Papers.arxiv_2511_18828.eminimaxRisk_le_wassersteinOne`,
+  `Papers.arxiv_2511_18828.minimaxRisk_le_wassersteinOne`,
+  `Papers.arxiv_2511_18828.eminimaxRisk_le_euclidean_quadratic`,
+  `Papers.arxiv_2511_18828.minimaxRisk_le_euclidean_quadratic`,
+  `Papers.arxiv_2511_18828.eminimaxRisk_le_general_lp`,
+  `Papers.arxiv_2511_18828.minimaxRisk_le_general_lp`,
+  `Papers.arxiv_2511_18828.holderMinimaxRisk_le_general_lp`,
+  `Papers.arxiv_2511_18828.holderMinimaxRisk_le_euclidean_quadratic`,
+  `Papers.arxiv_2511_18828.holderMinimaxRisk_le_wassersteinOne`, and
+  `Papers.arxiv_2511_18828.holderMinimaxRisk_le_classical`: unconditional `eminimaxRisk`,
   `minimaxRisk`, and `(s', L')`-Hölder `holderMinimaxRisk` rate upper bounds across all
   contamination regimes.
 
@@ -1131,8 +1131,9 @@ theorem minimaxRisk_le_wassersteinOne (p : ℕ) {s L M : ℝ} (hs : 0 < s) (hL :
     simpa only [ENNReal.ofReal_one] using hW
   exact kde_risk_le_of_wassersteinOne hn hs hL hε hf hfTilde hf_hol hfTilde_bdd hW1 hK x₀
 
-/-- **Unconditional `(q, r) = (2, 2)` `eminimaxRisk` upper bound (`arXiv:2511.18828`, Theorem 1).**
-Eliminates all auxiliary density, moment, and transport hypotheses under standard Lean axioms. -/
+/-- **Unconditional `(q, r) = (2, 2)` `eminimaxRisk` upper bound (`arXiv:2511.18828v3`,
+Theorem 2.1).** Eliminates all auxiliary density, moment, and transport hypotheses under standard
+Lean axioms. -/
 theorem eminimaxRisk_le_euclidean_quadratic (p : ℕ) {s L M : ℝ} (hs : 0 < s) (hL : 0 < L)
     (x₀ : EuclideanSpace ℝ (Fin p)) :
     ∃ C > 0, ∃ K : EuclideanSpace ℝ (Fin p) → ℝ, IsOrderKernel (holderOrder s) K ∧
@@ -1150,8 +1151,9 @@ theorem eminimaxRisk_le_euclidean_quadratic (p : ℕ) {s L M : ℝ} (hs : 0 < s)
     fun _ hK _ hn _ hε _ _ hcontam ↦
       kde_risk_le_euclidean_quadratic hn hs hL hε hcontam hK x₀
 
-/-- **Unconditional `(q, r) = (2, 2)` `minimaxRisk` upper bound (`arXiv:2511.18828`, Theorem 1).**
-Eliminates all auxiliary density, moment, and transport hypotheses under standard Lean axioms. -/
+/-- **Unconditional `(q, r) = (2, 2)` `minimaxRisk` upper bound (`arXiv:2511.18828v3`,
+Theorem 2.1).** Eliminates all auxiliary density, moment, and transport hypotheses under standard
+Lean axioms. -/
 theorem minimaxRisk_le_euclidean_quadratic (p : ℕ) {s L M : ℝ} (hs : 0 < s) (hL : 0 < L)
     (x₀ : EuclideanSpace ℝ (Fin p)) :
     ∃ C > 0, ∃ K : EuclideanSpace ℝ (Fin p) → ℝ, IsOrderKernel (holderOrder s) K ∧
@@ -1169,9 +1171,9 @@ theorem minimaxRisk_le_euclidean_quadratic (p : ℕ) {s L M : ℝ} (hs : 0 < s) 
     fun _ hK _ hn _ hε _ _ hcontam ↦
       kde_risk_le_euclidean_quadratic hn hs hL hε hcontam hK x₀
 
-/-- **Unconditional general `ℓ_q^r` `eminimaxRisk` upper bound (`arXiv:2511.18828`, Theorem 1).**
-Covers all `1 ≤ p`, `q ∈ [1, ∞]`, and `1 ≤ r` without auxiliary density, moment, or transport
-hypotheses. -/
+/-- **Unconditional general `ℓ_q^r` `eminimaxRisk` upper bound (`arXiv:2511.18828v3`,
+Theorem 2.1).** Covers all `1 ≤ p`, `q ∈ [1, ∞]`, and `1 ≤ r` without auxiliary density, moment, or
+transport hypotheses. -/
 theorem eminimaxRisk_le_general_lp {p : ℕ} (hp : 1 ≤ p) {s L M r : ℝ}
     (hs : 0 < s) (hL : 0 < L) (hr : 1 ≤ r)
     {q : ℝ≥0∞} [Fact (1 ≤ q)] (x₀ : EuclideanSpace ℝ (Fin p)) :
@@ -1189,7 +1191,7 @@ theorem eminimaxRisk_le_general_lp {p : ℕ} (hp : 1 ≤ p) {s L M r : ℝ}
     (kdeGeneralLpConst p s L M q r) fun _ hK _ hn _ hε _ _ hcontam ↦
       kde_risk_le_general_lp hp hn hs hL hr hε hcontam hK x₀
 
-/-- **Unconditional general `ℓ_q^r` `minimaxRisk` upper bound (`arXiv:2511.18828`, Theorem 1).**
+/-- **Unconditional general `ℓ_q^r` `minimaxRisk` upper bound (`arXiv:2511.18828v3`, Theorem 2.1).**
 Covers all `1 ≤ p`, `q ∈ [1, ∞]`, and `1 ≤ r` without auxiliary density, moment, or transport
 hypotheses. -/
 theorem minimaxRisk_le_general_lp {p : ℕ} (hp : 1 ≤ p) {s L M r : ℝ}
@@ -1227,8 +1229,8 @@ private lemma holderMinimaxRisk_le_minimaxRisk {p n : ℕ} {s L s' L' : ℝ}
       isHolderSmooth_density_le_holderDensityBound hf_dens hf_hol x)
 
 /-- **Unconditional general `ℓ_q^r` `(s', L')`-Hölder `holderMinimaxRisk` upper bound
-(`arXiv:2511.18828`, Theorem 1).** Reduces `(s', L')`-Hölder perturbations to bounded densities via
-`isHolderSmooth_density_le_holderDensityBound`. -/
+(`arXiv:2511.18828v3`, Theorem 2.1).** Reduces `(s', L')`-Hölder perturbations to bounded densities
+via `isHolderSmooth_density_le_holderDensityBound`. -/
 theorem holderMinimaxRisk_le_general_lp {p : ℕ} (hp : 1 ≤ p) {s L s' L' r : ℝ}
     (hs : 0 < s) (hL : 0 < L) (_hs' : 0 < s') (_hL' : 0 < L') (hr : 1 ≤ r)
     {q : ℝ≥0∞} [Fact (1 ≤ q)] (x₀ : EuclideanSpace ℝ (Fin p)) :
@@ -1249,7 +1251,7 @@ theorem holderMinimaxRisk_le_general_lp {p : ℕ} (hp : 1 ≤ p) {s L s' L' r : 
         (isHolderWassersteinContaminated_to_bounded h)⟩⟩
 
 /-- **Unconditional `(q, r) = (2, 2)` `(s', L')`-Hölder `holderMinimaxRisk` upper bound
-(`arXiv:2511.18828`, Theorem 1).** Holds under standard Lean axioms via
+(`arXiv:2511.18828v3`, Theorem 2.1).** Holds under standard Lean axioms via
 `minimaxRisk_le_euclidean_quadratic`. -/
 theorem holderMinimaxRisk_le_euclidean_quadratic (p : ℕ) {s L s' L' : ℝ}
     (hs : 0 < s) (hL : 0 < L) (_hs' : 0 < s') (_hL' : 0 < L')

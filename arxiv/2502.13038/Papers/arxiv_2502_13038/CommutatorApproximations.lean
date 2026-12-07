@@ -27,7 +27,7 @@ commuting? With an application to object characterisation and identification in 
 
 * **Normalizing constant `C(K, Λ_A, Λ_B)` and Lemma 3.4**:
   - `Papers.arxiv_2502_13038.commutatorNormConst`: normalizing trace functional
-    `C(K, Λ_A, Λ_B)` (eq. 20b).
+    `C(K, Λ_A, Λ_B)` (eq. 20, line 419).
   - `Papers.arxiv_2502_13038.norm_mul_sq_eq_trace_rot`,
     `Papers.arxiv_2502_13038.norm_mul_sq_rodrigues_expansion`,
     `Papers.arxiv_2502_13038.norm_mul_sq_taylor`,
@@ -36,7 +36,7 @@ commuting? With an application to object characterisation and identification in 
     bounds for `‖A * B‖ ^ 2` and `⟪A * B, B * A⟫_ℝ`.
   - `Papers.arxiv_2502_13038.commutatorDist_sq_taylor_theta_sq` and
     `Papers.arxiv_2502_13038.riemannianDistSO3_sq_approx_commutatorDist`: small-angle quadratic
-    asymptotics for `d_C(A, B) ^ 2` and `d_R(Q_A, Q_B) ^ 2` (Lemma 3.4, eq. 20a).
+    asymptotics for `d_C(A, B) ^ 2` and `d_R(Q_A, Q_B) ^ 2` (Lemma 3.4, eq. 19).
 * **Normalizing matrix `N(A, B)` and Lemma 3.5**:
   - `Papers.arxiv_2502_13038.normMatrixN`: diagonal positive semidefinite matrix `N(A, B)`
     (eqs. 21a–c).
@@ -46,21 +46,22 @@ commuting? With an application to object characterisation and identification in 
     eigenvalue-free Rayleigh bounds, and strict positivity for distinct eigenvalues (Lemma 3.5).
 * **Practical angle estimators `d_{E,θ}` and `d_{C,θ}`**:
   - `Papers.arxiv_2502_13038.maxAbsNormM`, `Papers.arxiv_2502_13038.minAbsNormM`,
-    `Papers.arxiv_2502_13038.approxDistDE_LB`, `Papers.arxiv_2502_13038.approxDistDE_UB`,
+    `Papers.arxiv_2502_13038.approxDistDELB`, `Papers.arxiv_2502_13038.approxDistDEUB`,
     `Papers.arxiv_2502_13038.maxNormN`, `Papers.arxiv_2502_13038.minNormN`,
-    `Papers.arxiv_2502_13038.approxDistDC_LB`, and
-    `Papers.arxiv_2502_13038.approxDistDC_UB`: eigenvalue-only lower/upper angle estimators with
+    `Papers.arxiv_2502_13038.approxDistDCLB`, and
+    `Papers.arxiv_2502_13038.approxDistDCUB`: eigenvalue-only lower/upper angle estimators with
     nonnegativity, symmetry, vanishing criteria, and Rayleigh sandwiching.
 * **Rotational invariance and generator tensor transformation (Section 3.4)**:
   - `Papers.arxiv_2502_13038.rotateSymm`: coordinate rotation `Q_{Rot} A Q_{Rot}ᵀ`, preserving
     symmetry, ordered eigenvalues, and spectral decompositions.
   - Rotational invariance of `riemannianDistSO3`, `chordalDistSOn`, `minSignRotDist`,
     `distinctSymmProdDist`, `dEPlus`, `dEMinus`, `minAbsDE`, `commutatorDist`, `normMatrixM`,
-    `normMatrixN`, `approxDistDE_LB`/`approxDistDE_UB`, and `approxDistDC_LB`/`approxDistDC_UB`.
+    `normMatrixN`, `approxDistDELB`/`approxDistDEUB`, and `approxDistDCLB`/`approxDistDCUB`.
   - `Papers.arxiv_2502_13038.rotateSymm_exp_smul`,
     `Papers.arxiv_2502_13038.rotateSymm_crossProductMatrix`, and
     `Papers.arxiv_2502_13038.charpoly_crossProductMatrix_of_unit`: skew-generator conjugation
-    (eq. 22) and characteristic polynomial `X * (X ^ 2 + 1)` with complex eigenvalues `{0, ±i}`.
+    (lines 541–545) and characteristic polynomial `X * (X ^ 2 + 1)` with complex eigenvalues
+    `{0, ±i}`.
 
 ## Source correspondence
 
@@ -87,7 +88,8 @@ namespace Papers.arxiv_2502_13038
 
 /-! ### Section 3.3.2: Normalizing constant `C(K, Λ_A, Λ_B)` and Rodrigues trace expansions -/
 
-/-- The normalizing constant `C(K, Λ_A, Λ_B)` in the small-angle commutator expansion (eq. 20b). -/
+/-- The normalizing constant `C(K, Λ_A, Λ_B)` in the small-angle commutator expansion
+(eq. 20, line 419). -/
 def commutatorNormConst (K Λ_A Λ_B : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   2 * (Λ_A ^ 2 * K ^ 2 * Λ_B ^ 2 - Λ_A ^ 2 * K * Λ_B ^ 2 * K).trace -
     4 * (K * Λ_A * Λ_B * K * Λ_A * Λ_B + K ^ 2 * Λ_A ^ 2 * Λ_B ^ 2 -
@@ -810,7 +812,7 @@ theorem commutatorDistTaylorConst_nonneg (K Λ_A Λ_B : Matrix (Fin 3) (Fin 3) �
   dsimp only
   positivity
 
-/-- **Lemma 3.4 (`\label{lemma:dRconnectdC}`, Taylor expansion)**: `d_C(A, B) ^ 2` equals
+/-- **Lemma 3.4 (Taylor expansion)**: `d_C(A, B) ^ 2` equals
 `C(K, Λ_A, Λ_B) * θ ^ 2` up to an explicit `θ`-independent `O(|θ| ^ 3)` error bound with constant
 `commutatorDistTaylorConst K Λ_A Λ_B` for `|θ| ≤ 1`. -/
 theorem commutatorDist_sq_taylor_theta_sq {dA dB : Fin 3 → ℝ} {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1)
@@ -989,7 +991,7 @@ theorem normMatrixN_diag_pos_of_strictAnti {A B : Matrix (Fin 3) (Fin 3) ℝ} (h
       sub_pos.mpr (hB' (by decide))
     positivity
 
-/-- **Lemma 3.5 (`\label{eqn:Nconstest}`, quadratic-form identity)**:
+/-- **Lemma 3.5 (quadratic-form identity)**:
 `C(K, Λ_A, Λ_B) = kᵀ N(A, B) k`. -/
 theorem commutatorNormConst_eq_quadForm_normMatrixN {A B : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (k : Fin 3 → ℝ) :
@@ -1004,7 +1006,7 @@ theorem commutatorNormConst_eq_quadForm_normMatrixN {A B : Matrix (Fin 3) (Fin 3
   simp
   ring
 
-/-- **Rayleigh quotient bounds for `normMatrixN` (Lemma 3.5, eq. 21d `\label{eqn:bdconstemsdc}`)**
+/-- **Rayleigh quotient bounds for `normMatrixN` (Lemma 3.5, eq. 22)**
 for unit `k` (`k ⬝ᵥ k = 1`). -/
 theorem rayleigh_bounds_normMatrixN {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1) :
@@ -1038,7 +1040,7 @@ theorem quadForm_normMatrixN_pos_of_strictAnti {A B : Matrix (Fin 3) (Fin 3) ℝ
     normMatrixN_diag_pos_of_strictAnti hA hB hsA hsB i).trans_le
     (rayleigh_bounds_normMatrixN hA hB hk).1
 
-/-- **Lemma 3.4 (`\label{lemma:dRconnectdC}`, normalized `d_R ^ 2` form, eq. 20a)**: for `3 × 3`
+/-- **Lemma 3.4 (normalized `d_R ^ 2` form, eq. 19)**: for `3 × 3`
 symmetric `A, B` with strictly decreasing eigenvalues, `|θ| ≤ 1`, and `Q_A Q_Bᵀ = exp(θ K)`
 (`k ⬝ᵥ k = 1`), `C(K, Λ_A, Λ_B) > 0` and `|d_R(Q_A, Q_B) ^ 2 - d_C(A, B) ^ 2 / C(K, Λ_A, Λ_B)|`
 is bounded by `(commutatorDistTaylorConst K Λ_A Λ_B / C(K, Λ_A, Λ_B)) * |θ| ^ 3`, with explicit
@@ -1134,6 +1136,37 @@ theorem riemannianDistSO3_sq_approx_commutatorDist_uniform {dA dB : Fin 3 → �
     hAspec' hBspec').2
   simpa only [heigA, heigB] using hmain
 
+/-- **Asymptotic (`O(θ³)`) form of Lemma 3.4**: `d_R(Q_A, Q_B)^2 - d_C(A, B)^2 / C = O(θ^3)`
+as `θ → 0` without any explicit `|θ| ≤ 1` hypothesis. -/
+theorem riemannianDistSO3_sq_approx_commutatorDist_isBigO {dA dB : Fin 3 → ℝ}
+    (hdA : StrictAnti dA) (hdB : StrictAnti dB) {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1)
+    (QA QB : ℝ → Matrix.specialOrthogonalGroup (Fin 3) ℝ)
+    (A B : ℝ → Matrix (Fin 3) (Fin 3) ℝ)
+    (hA : ∀ θ, (A θ).IsHermitian) (hB : ∀ θ, (B θ).IsHermitian)
+    (hR : Filter.Eventually
+      (fun θ ↦ (QA θ).1 * (QB θ).1ᵀ = NormedSpace.exp (θ • TauCeti.crossProductMatrix ℝ k))
+      (nhds (0 : ℝ)))
+    (hAspec : Filter.Eventually
+      (fun θ ↦ A θ = (QA θ).1ᵀ * Matrix.diagonal dA * (QA θ).1) (nhds (0 : ℝ)))
+    (hBspec : Filter.Eventually
+      (fun θ ↦ B θ = (QB θ).1ᵀ * Matrix.diagonal dB * (QB θ).1) (nhds (0 : ℝ))) :
+    let Λ_A := Matrix.diagonal dA
+    let Λ_B := Matrix.diagonal dB
+    let K := TauCeti.crossProductMatrix ℝ k
+    let c₀ := commutatorNormConst K Λ_A Λ_B
+    Asymptotics.IsBigO (nhds (0 : ℝ))
+      (fun θ ↦ riemannianDistSO3 (QA θ) (QB θ) ^ 2 - commutatorDist (A θ) (B θ) ^ 2 / c₀)
+      (fun θ : ℝ ↦ θ ^ 3) := by
+  intro Λ_A Λ_B K c₀
+  obtain ⟨_, C, _, hC⟩ := riemannianDistSO3_sq_approx_commutatorDist_uniform hdA hdB hk
+  rw [Asymptotics.isBigO_iff]; refine ⟨C, ?_⟩
+  have hθ1 : Filter.Eventually (fun θ : ℝ ↦ |θ| ≤ 1) (nhds (0 : ℝ)) :=
+    Metric.eventually_nhds_iff.mpr ⟨1, zero_lt_one, fun {θ} hθ ↦ by
+      rw [Real.dist_eq, sub_zero] at hθ; exact hθ.le⟩
+  filter_upwards [hθ1, hR, hAspec, hBspec] with θ hθ hRθ hAθ hBθ
+  simpa only [Real.norm_eq_abs, abs_pow] using
+    hC (QA θ) (QB θ) hθ hRθ (hA θ) (hB θ) hAθ hBθ
+
 /-! ### Practical eigenvalue-only angle estimators `d_{E,θ}` and `d_{C,θ}` -/
 
 /-- Maximum absolute diagonal entry `max_i |M(A, B)_{ii}|` of `normMatrixM`. -/
@@ -1146,12 +1179,12 @@ def minAbsNormM {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian) (hB : B.
 
 /-- Practical lower-bound angle estimator `d_{E,θ}^{LB}(A, B)` (Section 3.3.1 & Section 4,
 line 679), incorporating the repaired factor `2` from Lemma 3.1. -/
-def approxDistDE_LB {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
+def approxDistDELB {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) : ℝ :=
   Real.sqrt (minAbsDE hA hB / (2 * maxAbsNormM hA hB))
 
 /-- Practical upper-bound angle estimator `d_{E,θ}^{UB}(A, B)`. -/
-def approxDistDE_UB {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
+def approxDistDEUB {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) : ℝ :=
   Real.sqrt (minAbsDE hA hB / (2 * minAbsNormM hA hB))
 
@@ -1165,53 +1198,53 @@ def minNormN {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian) (hB : B.IsH
 
 /-- Practical lower-bound commutator angle estimator `d_{C,θ}^{LB}(A, B)` (Section 3.3.2 &
 Section 4, lines 494 & 679). -/
-def approxDistDC_LB (A B : Matrix (Fin 3) (Fin 3) ℝ) (hA : A.IsHermitian)
+def approxDistDCLB (A B : Matrix (Fin 3) (Fin 3) ℝ) (hA : A.IsHermitian)
     (hB : B.IsHermitian) : ℝ :=
   commutatorDist A B / Real.sqrt (maxNormN hA hB)
 
 /-- Practical upper-bound commutator angle estimator `d_{C,θ}^{UB}(A, B)`. -/
-def approxDistDC_UB (A B : Matrix (Fin 3) (Fin 3) ℝ) (hA : A.IsHermitian)
+def approxDistDCUB (A B : Matrix (Fin 3) (Fin 3) ℝ) (hA : A.IsHermitian)
     (hB : B.IsHermitian) : ℝ :=
   commutatorDist A B / Real.sqrt (minNormN hA hB)
 
-/-- Nonnegativity of `approxDistDE_LB` and `approxDistDE_UB`. -/
+/-- Nonnegativity of `approxDistDELB` and `approxDistDEUB`. -/
 theorem approxDistDE_nonneg {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) :
-    0 ≤ approxDistDE_LB hA hB ∧ 0 ≤ approxDistDE_UB hA hB :=
+    0 ≤ approxDistDELB hA hB ∧ 0 ≤ approxDistDEUB hA hB :=
   ⟨Real.sqrt_nonneg _, Real.sqrt_nonneg _⟩
 
-/-- Nonnegativity of `approxDistDC_LB` and `approxDistDC_UB`. -/
+/-- Nonnegativity of `approxDistDCLB` and `approxDistDCUB`. -/
 theorem approxDistDC_nonneg {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) :
-    0 ≤ approxDistDC_LB A B hA hB ∧ 0 ≤ approxDistDC_UB A B hA hB :=
+    0 ≤ approxDistDCLB A B hA hB ∧ 0 ≤ approxDistDCUB A B hA hB :=
   ⟨div_nonneg (commutatorDist_nonneg A B) (Real.sqrt_nonneg _),
     div_nonneg (commutatorDist_nonneg A B) (Real.sqrt_nonneg _)⟩
 
-/-- Symmetry of `approxDistDE_LB` and `approxDistDE_UB` in `(A, B)`. -/
+/-- Symmetry of `approxDistDELB` and `approxDistDEUB` in `(A, B)`. -/
 theorem approxDistDE_comm {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) :
-    approxDistDE_LB hA hB = approxDistDE_LB hB hA ∧
-      approxDistDE_UB hA hB = approxDistDE_UB hB hA := by
+    approxDistDELB hA hB = approxDistDELB hB hA ∧
+      approxDistDEUB hA hB = approxDistDEUB hB hA := by
   have hm : normMatrixM hA hB = normMatrixM hB hA := normMatrixM_comm hA hB
-  simp [approxDistDE_LB, approxDistDE_UB, maxAbsNormM, minAbsNormM, dEPlus_comm hA hB, hm]
+  simp [approxDistDELB, approxDistDEUB, maxAbsNormM, minAbsNormM, dEPlus_comm hA hB, hm]
 
-/-- Symmetry of `approxDistDC_LB` and `approxDistDC_UB` in `(A, B)`. -/
+/-- Symmetry of `approxDistDCLB` and `approxDistDCUB` in `(A, B)`. -/
 theorem approxDistDC_comm {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian)
     (hB : B.IsHermitian) :
-    approxDistDC_LB A B hA hB = approxDistDC_LB B A hB hA ∧
-      approxDistDC_UB A B hA hB = approxDistDC_UB B A hB hA := by
+    approxDistDCLB A B hA hB = approxDistDCLB B A hB hA ∧
+      approxDistDCUB A B hA hB = approxDistDCUB B A hB hA := by
   have hn : normMatrixN hA hB = normMatrixN hB hA := normMatrixN_comm hA hB
-  simp [approxDistDC_LB, approxDistDC_UB, maxNormN, minNormN, commutatorDist_comm A B, hn]
+  simp [approxDistDCLB, approxDistDCUB, maxNormN, minNormN, commutatorDist_comm A B, hn]
 
-/-- Rayleigh sandwiching of the normalized `d_E` angle ratio between `approxDistDE_LB` and
-`approxDistDE_UB` for any unit axis `k` and strictly decreasing eigenvalues. -/
+/-- Rayleigh sandwiching of the normalized `d_E` angle ratio between `approxDistDELB` and
+`approxDistDEUB` for any unit axis `k` and strictly decreasing eigenvalues. -/
 theorem approxDistDE_rayleigh_sandwich {A B : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (hsA : StrictAnti hA.eigenvalues₀)
     (hsB : StrictAnti hB.eigenvalues₀) {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1) :
-    approxDistDE_LB hA hB ≤
+    approxDistDELB hA hB ≤
         Real.sqrt (minAbsDE hA hB / (2 * |k ⬝ᵥ (normMatrixM hA hB *ᵥ k)|)) ∧
       Real.sqrt (minAbsDE hA hB / (2 * |k ⬝ᵥ (normMatrixM hA hB *ᵥ k)|)) ≤
-        approxDistDE_UB hA hB := by
+        approxDistDEUB hA hB := by
   have hneg := quadForm_normMatrixM_neg_of_strictAnti hA hB hsA hsB hk
   have hray := rayleigh_bounds_normMatrixM hA hB hk
   have hmin_pos : 0 < minAbsNormM hA hB :=
@@ -1240,15 +1273,15 @@ theorem approxDistDE_rayleigh_sandwich {A B : Matrix (Fin 3) (Fin 3) ℝ}
   · exact div_le_div_of_nonneg_left hdE_nn (by positivity) (by linarith)
   · exact div_le_div_of_nonneg_left hdE_nn (by positivity) (by linarith)
 
-/-- Rayleigh sandwiching of the normalized `d_C` angle ratio between `approxDistDC_LB` and
-`approxDistDC_UB` for any unit axis `k` and strictly decreasing eigenvalues. -/
+/-- Rayleigh sandwiching of the normalized `d_C` angle ratio between `approxDistDCLB` and
+`approxDistDCUB` for any unit axis `k` and strictly decreasing eigenvalues. -/
 theorem approxDistDC_rayleigh_sandwich {A B : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian) (hsA : StrictAnti hA.eigenvalues₀)
     (hsB : StrictAnti hB.eigenvalues₀) {k : Fin 3 → ℝ} (hk : k ⬝ᵥ k = 1) :
-    approxDistDC_LB A B hA hB ≤
+    approxDistDCLB A B hA hB ≤
         commutatorDist A B / Real.sqrt (k ⬝ᵥ (normMatrixN hA hB *ᵥ k)) ∧
       commutatorDist A B / Real.sqrt (k ⬝ᵥ (normMatrixN hA hB *ᵥ k)) ≤
-        approxDistDC_UB A B hA hB := by
+        approxDistDCUB A B hA hB := by
   have hpos := quadForm_normMatrixN_pos_of_strictAnti hA hB hsA hsB hk
   have hray := rayleigh_bounds_normMatrixN hA hB hk
   have hmin_pos : 0 < minNormN hA hB :=
@@ -1415,21 +1448,21 @@ theorem normMatrix_rotateSymm (Qrot : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
   rw [normMatrixM_def, normMatrixM_def, normMatrixN_def, normMatrixN_def, hA', hB']
   exact ⟨rfl, rfl⟩
 
-/-- **Rotational invariance of the practical estimators `approxDistDE_LB`/`UB` and
-`approxDistDC_LB`/`UB`** (Section 3.4, lines 528 & 537). -/
+/-- **Rotational invariance of the practical estimators `approxDistDELB`/`UB` and
+`approxDistDCLB`/`UB`** (Section 3.4, lines 528 & 537). -/
 theorem approxDist_rotateSymm (Qrot : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
     {A B : Matrix (Fin 3) (Fin 3) ℝ} (hA : A.IsHermitian) (hB : B.IsHermitian) :
     let hA' := IsHermitian.rotateSymm Qrot hA
     let hB' := IsHermitian.rotateSymm Qrot hB
-    approxDistDE_LB hA' hB' = approxDistDE_LB hA hB ∧
-      approxDistDE_UB hA' hB' = approxDistDE_UB hA hB ∧
-      approxDistDC_LB (rotateSymm Qrot A) (rotateSymm Qrot B) hA' hB' = approxDistDC_LB A B hA hB ∧
-      approxDistDC_UB (rotateSymm Qrot A) (rotateSymm Qrot B) hA' hB' =
-        approxDistDC_UB A B hA hB := by
+    approxDistDELB hA' hB' = approxDistDELB hA hB ∧
+      approxDistDEUB hA' hB' = approxDistDEUB hA hB ∧
+      approxDistDCLB (rotateSymm Qrot A) (rotateSymm Qrot B) hA' hB' = approxDistDCLB A B hA hB ∧
+      approxDistDCUB (rotateSymm Qrot A) (rotateSymm Qrot B) hA' hB' =
+        approxDistDCUB A B hA hB := by
   intro hA' hB'
   obtain ⟨hM, hN⟩ := normMatrix_rotateSymm Qrot hA hB
   have hdEp : dEPlus hA' hB' = dEPlus hA hB := (dE_rotateSymm Qrot hA hB).1
-  simp [approxDistDE_LB, approxDistDE_UB, approxDistDC_LB, approxDistDC_UB,
+  simp [approxDistDELB, approxDistDEUB, approxDistDCLB, approxDistDCUB,
     maxAbsNormM, minAbsNormM, maxNormN, minNormN, hdEp, hM, hN, commutatorDist_rotateSymm]
 
 /-- Matrix exponential conjugation under `rotateSymm`:
@@ -1446,7 +1479,7 @@ theorem rotateSymm_exp_smul {n : ℕ} (Qrot : Matrix.specialOrthogonalGroup (Fin
   rw [rotateSymm_def, ← hinv, hsmul, Matrix.exp_conj _ _ hunit]
 
 /-- Rank-two skew-tensor transformation of `crossProductMatrix` under `rotateSymm`
-(Section 3.4, eq. 22, lines 541–545). -/
+(Section 3.4, lines 541–545). -/
 theorem rotateSymm_crossProductMatrix (Qrot : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
     (k : Fin 3 → ℝ) :
     rotateSymm Qrot (TauCeti.crossProductMatrix ℝ k) =

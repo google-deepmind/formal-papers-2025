@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Convex.Continuous
 
 Convexity, subdifferential chain rule, LSUC and quadratic growth (Theorem 1), one-step LSUC
 descent (Lemma 1), equivalence with the Polyak stepsize (Theorem 2), deterministic rates, and
-Fejér-monotone last-iterate convergence for `polyakSurrogate` (`arXiv:2505.20219v1`).
+Fejér-monotone last-iterate convergence for `polyakSurrogate` (`arXiv:2505.20219v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Fejér-monotone last-iterate convergence for `polyakSurrogate` (`arXiv:2505.2021
 
 ## Source correspondence & errata
 
-Read against `main.tex` (`arXiv:2505.20219v1`, lines 228–367 and
+Read against `main.tex` (`arXiv:2505.20219v2`, lines 228–367 and
 953–1001). Three source-statement refinements are documented in `README.md#formalization-notes`:
 1. `thm:curv-polyak` item 1 (`main.tex:279, 962`): full `‖g_y‖ ^ 2`-LSUC fails at nonsmooth
    points and `g_y = 0`; proved for `(f y - f xStar) • g`, differentiable points, and bounded `∂f`.

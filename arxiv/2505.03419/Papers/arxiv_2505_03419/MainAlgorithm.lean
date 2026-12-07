@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christine Awofeso, Patrick Greaves, Oded
-   Lachish, Felix Reidl, "A practical algorithm for 2-admissibility", arXiv:2505.03419 (v1),
+   Lachish, Felix Reidl, "A practical algorithm for 2-admissibility", arXiv:2505.03419 (v2),
    https://arxiv.org/abs/2505.03419. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.Combinatorics.SimpleGraph.DegreeSum
 
 This module formalizes the greedy peeling algorithm `Main`, its Oracle execution trace, cumulative
 work and space functionals, amortized runtime and call-frequency bounds, main correctness/complexity
-theorem, and concrete graph witnesses for `arXiv:2505.03419v1` (*A practical algorithm for
+theorem, and concrete graph witnesses for `arXiv:2505.03419v2` (*A practical algorithm for
 2-admissibility*) under standard Lean axioms.
 
 ## Main declarations

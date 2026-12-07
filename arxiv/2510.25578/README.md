@@ -1,5 +1,7 @@
 # Weight Distributions of Two Classes of Linear Codes Derived from Weil Sums (`arXiv:2510.25578v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Mrinal Kanti Bose and Abhay Kumar Singh**, *"Weight distributions of two classes of linear codes with few weights derived from Weil sums"* (`arXiv:2510.25578v2`), `main.tex`.
 
 ## Source & Attribution
@@ -14,7 +16,7 @@ Lean 4 formalization of **Mrinal Kanti Bose and Abhay Kumar Singh**, *"Weight di
 
 ## Overview
 
-This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2510.25578v2` inside `namespace Papers.arxiv_2510_25578`, exported through the root umbrella module [`Papers.arxiv_2510_25578`](Papers/arxiv_2510_25578/).
+This directory contains a complete, `sorry`-free Lean 4 formalization of `arXiv:2510.25578v2` inside `namespace Papers.arxiv_2510_25578`, organized across the 21 modules in [`Papers/arxiv_2510_25578/`](Papers/arxiv_2510_25578/).
 
 For distinct odd primes $p \neq \ell$ and $k \ge 1$ such that $p$ is a primitive root modulo $2\ell^k$ (so $e = \phi(\ell^k)$ is even, $q = p^e$, and $N = (q - 1)/(2\ell^k)$), the paper constructs two families of $p$-ary linear codes $\mathcal{C}_D = \{(\mathrm{Tr}_1^e(\gamma x + \delta y))_{(x,y) \in D} : \gamma, \delta \in \mathbb{F}_q\}$ over $\mathbb{F}_p$:
 
@@ -71,7 +73,6 @@ During formalization against `main.tex` (`arXiv:2510.25578v2`), one family of od
 
 ## Module Structure
 
-- [`Papers/arxiv_2510_25578.lean`](Papers/arxiv_2510_25578/) — root umbrella module exporting all 21 modules of `Papers.arxiv_2510_25578`.
 - [`Papers/arxiv_2510_25578/Defs.lean`](Papers/arxiv_2510_25578/Defs.lean) — standing parameters, exponential sums, defining sets $D_u$ and $D'$, canonical `TauCeti.LinearCode` carriers, and Lidl–Niederreiter bridges.
 - [`Papers/arxiv_2510_25578/Partitions.lean`](Papers/arxiv_2510_25578/Partitions.lean) — index set $P = \{0, \dots, 2\ell^k - 1\}$, subpartitions $P_1 \dots P_4$, discrete logarithm index `negIndMod`, and fiber counts.
 - [`Papers/arxiv_2510_25578/RootTrace.lean`](Papers/arxiv_2510_25578/RootTrace.lean) — primitive root orders and trace evaluations $\mathrm{Tr}_1^e(\xi^i)$ (Lemma 5).

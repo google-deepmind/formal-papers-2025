@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -13,10 +13,10 @@ module
 
 public import PaperLib.Optimization.FirstOrder.ProximalGradient
 public import Papers.arxiv_2510_16468.FixedStepsize
-public import Papers.arxiv_2510_16468.LinearConvergence
-public import Papers.arxiv_2510_16468.Smoothness
 public import Papers.arxiv_2510_16468.StronglyConvexSet
 
+import Papers.arxiv_2510_16468.Smoothness
+import Papers.arxiv_2510_16468.LinearConvergence
 import PaperLib.Optimization.FirstOrder.Smoothness
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Papers.arxiv_2510_16468.SmoothnessExamples
@@ -34,27 +34,27 @@ $(L_0, L_1)$-Frank–Wolfe algorithm from A. A. Vyguzov and F. S. Stonyakin,
 ## Main declarations
 
 - **Counterexamples confirming `min {1 / 2, ...}` contraction rates fail**:
-  `Papers.«arxiv-2510.16468».exists_not_min_rate_of_isStronglyConvexSet`,
-  `Papers.«arxiv-2510.16468».exists_not_min_rate_of_isPolyakLojasiewicz`.
+  `Papers.arxiv_2510_16468.exists_not_min_rate_of_isStronglyConvexSet`,
+  `Papers.arxiv_2510_16468.exists_not_min_rate_of_isPolyakLojasiewicz`.
 - **Joint 2D intended-domain non-vacuity witnesses**:
-  `Papers.«arxiv-2510.16468».exists_theorem1_logistic_ball_witness`,
-  `Papers.«arxiv-2510.16468».exists_theorem2_pl_ball_witness`.
+  `Papers.arxiv_2510_16468.exists_theorem1_logistic_ball_witness`,
+  `Papers.arxiv_2510_16468.exists_theorem2_pl_ball_witness`.
 
 ## Source correspondence
 
 Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`), which states Theorems 1–2 and Table 1 with
 `max {1 / 2, ...}`:
 
-- Section 3.1, `\label{th:linear_strong_conv_set}` and Section 2,
-  `\label{tab:fw_convergence_summary}`:
-  `Papers.«arxiv-2510.16468».exists_not_min_rate_of_isStronglyConvexSet` (confirms `min` fails at
+- Section 3.1, Theorem 1 (`FW_L0,L1.tex`, lines 331–340) and Section 2, Table 1
+  (`FW_L0,L1.tex`, lines 120–163):
+  `Papers.arxiv_2510_16468.exists_not_min_rate_of_isStronglyConvexSet` (confirms `min` fails at
   `k = 0` on `EuclideanSpace ℝ (Fin 2)`),
-  `Papers.«arxiv-2510.16468».exists_theorem1_logistic_ball_witness`.
-- Section 3.2, `\label{th:linear_conv_pl_cond}` and Section 2,
-  `\label{tab:fw_convergence_summary}`:
-  `Papers.«arxiv-2510.16468».exists_not_min_rate_of_isPolyakLojasiewicz` (confirms `min` fails at
+  `Papers.arxiv_2510_16468.exists_theorem1_logistic_ball_witness`.
+- Section 3.2, Theorem 2 (`FW_L0,L1.tex`, lines 444–454) and Section 2, Table 1
+  (`FW_L0,L1.tex`, lines 120–163):
+  `Papers.arxiv_2510_16468.exists_not_min_rate_of_isPolyakLojasiewicz` (confirms `min` fails at
   `k = 0` on `EuclideanSpace ℝ (Fin 2)`),
-  `Papers.«arxiv-2510.16468».exists_theorem2_pl_ball_witness`.
+  `Papers.arxiv_2510_16468.exists_theorem2_pl_ball_witness`.
 -/
 
 public section
@@ -64,7 +64,7 @@ namespace Papers.arxiv_2510_16468
 open Optimization Filter Metric Set
 open scoped Gradient InnerProductSpace RealInnerProductSpace
 
-/-! ### Errata counterexamples and joint 2D intended-domain witnesses -/
+/-! ### Counterexamples to `min` rates and joint 2D intended-domain witnesses -/
 
 section Witnesses
 
@@ -133,7 +133,7 @@ smooth convex `(L₀, L₁)`-smooth function `f` with `‖gradient f y‖ > c > 
 theorem exists_not_min_rate_of_isStronglyConvexSet :
     ∃ (f : EuclideanSpace ℝ (Fin 2) → ℝ) (L₀ L₁ c : ℝ)
       (xStar : EuclideanSpace ℝ (Fin 2)) (x s : ℕ → EuclideanSpace ℝ (Fin 2)),
-      let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
+      (let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
       let lam : ℝ := 1 / 8
       0 < L₀ ∧ 0 < L₁ ∧ 0 < c ∧ Convex ℝ Q ∧ IsCompact Q ∧
         IsStronglyConvexSet Q lam ∧ ConvexOn ℝ Q f ∧
@@ -145,7 +145,7 @@ theorem exists_not_min_rate_of_isStronglyConvexSet :
             largeGradCount L₀ L₁ (fun i ↦ gradient f (x i)) 1 *
           (min (1 / 2) (1 - lam * c / (2 * Real.exp 1 * L₀))) ^
             smallGradCount L₀ L₁ (fun i ↦ gradient f (x i)) 1 <
-        f (x 1) - f xStar := by
+        f (x 1) - f xStar) := by
   let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) 1
   have he₀ : ‖e₀‖ = 1 := norm_single_zero_fin2
   let f : EuclideanSpace ℝ (Fin 2) → ℝ := fun y ↦ ⟪e₀, y⟫_ℝ
@@ -203,7 +203,7 @@ theorem exists_not_min_rate_of_isStronglyConvexSet :
 literal `min` contraction bound fails strictly at `k = 0`. -/
 theorem exists_not_min_rate_of_isPolyakLojasiewicz :
     ∃ x s : ℕ → EuclideanSpace ℝ (Fin 2),
-      let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
+      (let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
       let f : EuclideanSpace ℝ (Fin 2) → ℝ := fun z ↦ ‖z‖ ^ 2 / 2
       let xStar : EuclideanSpace ℝ (Fin 2) := 0
       let r : ℝ := 1; let D : ℝ := 4; let mu : ℝ := 1; let L₀ : ℝ := 100; let L₁ : ℝ := 100
@@ -217,7 +217,7 @@ theorem exists_not_min_rate_of_isPolyakLojasiewicz :
             largeGradCount L₀ L₁ (fun i ↦ gradient f (x i)) 1 *
           (min (1 / 2) (1 - r ^ 2 * mu / (2 * Real.exp 1 * L₀ * D ^ 2))) ^
             smallGradCount L₀ L₁ (fun i ↦ gradient f (x i)) 1 <
-        f (x 1) - f xStar := by
+        f (x 1) - f xStar) := by
   let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) 1
   have he₀ : ‖e₀‖ = 1 := norm_single_zero_fin2
   let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
@@ -287,7 +287,7 @@ all `k : ℕ`. -/
 theorem exists_theorem1_logistic_ball_witness :
     ∃ (f : EuclideanSpace ℝ (Fin 2) → ℝ) (L₀ L₁ lam c : ℝ)
       (xStar : EuclideanSpace ℝ (Fin 2)) (x s : ℕ → EuclideanSpace ℝ (Fin 2)),
-      let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
+      (let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
       0 < L₀ ∧ 0 < L₁ ∧ 0 < c ∧ Convex ℝ Q ∧ IsCompact Q ∧
         IsStronglyConvexSet Q lam ∧ ConvexOn ℝ Q f ∧
         IsLocalL0L1Smooth L₀ L₁ f ∧ IsL0L1Smooth L₀ L₁ f ∧
@@ -298,7 +298,7 @@ theorem exists_theorem1_logistic_ball_witness :
             (max (1 / 2) (1 - lam / (2 * Real.exp 1 * L₁))) ^
               largeGradCount L₀ L₁ (fun i ↦ gradient f (x i)) (k + 1) *
             (max (1 / 2) (1 - lam * c / (2 * Real.exp 1 * L₀))) ^
-              smallGradCount L₀ L₁ (fun i ↦ gradient f (x i)) (k + 1) := by
+              smallGradCount L₀ L₁ (fun i ↦ gradient f (x i)) (k + 1)) := by
   let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) 1
   have he₀ : ‖e₀‖ = 1 := norm_single_zero_fin2
   let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 1
@@ -359,7 +359,7 @@ obey the repaired `max` rate for all `k : ℕ`. -/
 theorem exists_theorem2_pl_ball_witness :
     ∃ (f : EuclideanSpace ℝ (Fin 2) → ℝ) (L₀ L₁ mu D : ℝ)
       (x s : ℕ → EuclideanSpace ℝ (Fin 2)),
-      let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
+      (let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2
       let xStar : EuclideanSpace ℝ (Fin 2) := 0
       let r : ℝ := 1
       0 < L₀ ∧ 0 < L₁ ∧ 0 < r ∧ 0 < D ∧ Convex ℝ Q ∧ IsCompact Q ∧
@@ -372,7 +372,7 @@ theorem exists_theorem2_pl_ball_witness :
             (max (1 / 2) (1 - r / (4 * Real.exp 1 * L₁ * D ^ 2))) ^
               largeGradCount L₀ L₁ (fun i ↦ gradient f (x i)) (k + 1) *
             (max (1 / 2) (1 - r ^ 2 * mu / (2 * Real.exp 1 * L₀ * D ^ 2))) ^
-              smallGradCount L₀ L₁ (fun i ↦ gradient f (x i)) (k + 1) := by
+              smallGradCount L₀ L₁ (fun i ↦ gradient f (x i)) (k + 1)) := by
   let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single (0 : Fin 2) 1
   have he₀ : ‖e₀‖ = 1 := norm_single_zero_fin2
   let Q : Set (EuclideanSpace ℝ (Fin 2)) := Metric.closedBall 0 2

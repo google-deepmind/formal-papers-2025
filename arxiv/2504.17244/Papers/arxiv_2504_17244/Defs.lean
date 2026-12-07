@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "Service Rate
    Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs", arXiv:2504.17244
-   (v1), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2504.17244. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import PaperLib.InformationTheory.Coding.StreamingCode.Superregular
 
 This module formalizes the foundational objects and basic properties of Section 2 of Ly and
 Soljanin (*Service Rate Regions of MDS Codes & Fractional Matchings in Quasi-uniform Hypergraphs*,
-`arXiv:2504.17244v1`):
+`arXiv:2504.17244v2`):
 
 - Systematic `[k + n, k]` MDS generator matrices `IsSystematicMDSMatrix` over arbitrary fields `F`
   and explicit existence over finite fields of size `q ≥ k + n - 1` (covering `q ≥ k + n + 1`).
@@ -49,7 +49,7 @@ Soljanin (*Service Rate Regions of MDS Codes & Fractional Matchings in Quasi-uni
 
 ## Source correspondence
 
-- `SRR_of_MDS_T-IT_revision1.tex` (`arXiv:2504.17244v1`):
+- `SRR_of_MDS_T-IT_revision1.tex` (`arXiv:2504.17244v2`):
   - Section 2.1 (L180–198): `IsSystematicMDSMatrix`, `exists_systematicMDSMatrix_of_le_card`,
     `mdsInterpMatrix`, `mdsInterpMatrix_col_eq_of_ne`, `isMDS_generatedBy_mdsInterpMatrix`.
   - Section 2.2 (L234–255, Eqs. (1)–(3)):

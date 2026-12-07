@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -21,13 +21,15 @@ import Papers.arxiv_2512_20826.SupLinear
 # Optimal Sup-Affine and Mixed Sup-Inf-Affine Convex Programs (`arxiv-2512.20826`)
 
 Formalization of Section 3.1 convex optimization programs for constructing optimal sup-affine
-estimators (`\label{ThmConstruction}`, `\eqref{OptProgGWCE}`) and optimal mixed sup-inf-affine
-estimators (`\label{ThmConstruction2}`), their Section 2.3 inaccurate-observation `K × B_p^m`
-specializations (`isSupLinearProgFeasible_prod_lpBall_iff`,
-`isMixedSupInfProgFeasible_prod_lpBall_iff`), binomial constraint counts (`card_subsets_eq_choose`,
-`card_dualSubsets_eq_choose`), and unconditional non-degenerate joint-hypothesis witnesses
-(`supLinearProg_nonvacuity_witness`, `mixedSupInfProg_nonvacuity_witness`) of `arXiv:2512.20826v3`.
-(The fixed-estimator worst-case error program `\label{PropGWCEFixed}` lives in
+estimators (Proposition 5, Eq. (10)) and optimal mixed sup-inf-affine
+estimators (Proposition 6), their Section 2.3 inaccurate-observation `K × B_p^m` and
+`K × ε B_p^m` specializations (`isSupLinearProgFeasible_prod_lpBall_iff`,
+`isSupLinearProgFeasible_prod_lpBall_radius_iff`, `isMixedSupInfProgFeasible_prod_lpBall_iff`,
+`isMixedSupInfProgFeasible_prod_lpBall_radius_iff`), binomial constraint counts
+(`card_subsets_eq_choose`, `card_dualSubsets_eq_choose`), and unconditional non-degenerate
+joint-hypothesis witnesses (`supLinearProg_nonvacuity_witness`,
+`mixedSupInfProg_nonvacuity_witness`) of `arXiv:2512.20826v1`.
+(The fixed-estimator worst-case error program (Proposition 4) lives in
 `Papers.«arxiv-2512.20826».FixedErrorProg`; line 1105 of the source writes `\cS^{I_{b_\star}}`
 for `\tau^{(a_\star, b_\star)}`, meaning `\cS^{J_{b_\star}}` as used in line 1114.)
 -/
@@ -94,6 +96,56 @@ private lemma esupportFun_prod_lpBall_obs_le_iff {F : Type*} [AddCommGroup F] [M
   have hnorm : ‖WithLp.toLp q ((-s) • c)‖ = ‖WithLp.toLp q (s • c)‖ := by
     rw [neg_smul]; change ‖-WithLp.toLp q (s • c)‖ = ‖WithLp.toLp q (s • c)‖; exact norm_neg _
   rw [hfun, esupportFun_prod_lpBall_le_iff hK_ne (p := p) (q := q)
+    (fun f ↦ s * φ f - s * ∑ k : Fin m, c k * Λ f k) c (-s) κ, hnorm]
+
+private lemma esupportFun_prod_lpBall_radius_le_iff {F : Type*} {m : ℕ} {K : Set F}
+    (hK_ne : K.Nonempty) {p q : ℝ≥0∞} [p.HolderConjugate q] {ε : ℝ} (hε : 0 ≤ ε)
+    (g : F → ℝ) (c : Fin m → ℝ) (s κ : ℝ) :
+    esupportFun (K ×ˢ lpBall m p ε) (fun r ↦ g r.1 + s * ∑ k : Fin m, c k * r.2 k) ≤
+        (κ : EReal) ↔ esupportFun K g ≤ ((κ - ε * ‖WithLp.toLp q (s • c)‖ : ℝ) : EReal) := by
+  have hp1 : 1 ≤ p := ENNReal.HolderConjugate.one_le p q
+  let _ : Fact (1 ≤ p) := ⟨hp1⟩
+  have h0_lp : (0 : Fin m → ℝ) ∈ lpBall m p ε := zero_mem_lpBall hε
+  have hE_ne : (lpBall m p ε).Nonempty := ⟨0, h0_lp⟩
+  have hRewrite : (fun r : F × (Fin m → ℝ) ↦ g r.1 + s * ∑ k : Fin m, c k * r.2 k) =
+      fun r ↦ g r.1 + ∑ k : Fin m, (s • c) k * r.2 k := by
+    ext ⟨f, u⟩; simp [Finset.mul_sum, mul_assoc]
+  rw [hRewrite, esupportFun_le_coe_iff, esupportFun_le_coe_iff]
+  obtain ⟨hbdd_lp, hsup_lp⟩ := supportFun_lpBall_radius (p := p) (q := q) hε (s • c)
+  refine ⟨fun h f hf ↦ ?_, fun h ⟨f, u⟩ ⟨hf, hu⟩ ↦ ?_⟩
+  · have hbdd_g : BddAbove (g '' K) :=
+      ⟨κ, by rintro _ ⟨f', hf', rfl⟩; simpa using h (f', 0) ⟨hf', h0_lp⟩⟩
+    obtain ⟨_, hsup_prod⟩ := supportFun_prod_add hK_ne hE_ne hbdd_g hbdd_lp
+    have hprod_le : supportFun (K ×ˢ lpBall m p ε)
+        (fun r ↦ g r.1 + ∑ k : Fin m, (s • c) k * r.2 k) ≤ κ :=
+      ((bddAbove_and_supportFun_le_iff (hK_ne.prod hE_ne)).mpr h).2
+    linarith [apply_le_supportFun hbdd_g hf]
+  · have hu_le : ∑ k : Fin m, (s • c) k * u k ≤ ε * ‖WithLp.toLp q (s • c)‖ :=
+      hsup_lp ▸ apply_le_supportFun hbdd_lp hu
+    linarith [h f hf]
+
+private lemma esupportFun_prod_lpBall_radius_obs_le_iff {F : Type*} [AddCommGroup F] [Module ℝ F]
+    {m : ℕ} {K : Set F} (hK_ne : K.Nonempty) (Λ : F →ₗ[ℝ] (Fin m → ℝ))
+    {p q : ℝ≥0∞} [p.HolderConjugate q] {ε : ℝ} (hε : 0 ≤ ε)
+    (φ : F →ₗ[ℝ] ℝ) (c : Fin m → ℝ) (s κ : ℝ) :
+    esupportFun (K ×ˢ lpBall m p ε)
+        (fun r ↦ s * (φ.comp (LinearMap.fst ℝ F (Fin m → ℝ))) r -
+          s * ∑ k : Fin m, c k * inexactObs Λ r k) ≤ (κ : EReal) ↔
+      esupportFun K (fun f ↦ s * φ f - s * ∑ k : Fin m, c k * Λ f k) ≤
+        ((κ - ε * ‖WithLp.toLp q (s • c)‖ : ℝ) : EReal) := by
+  have hq1 : 1 ≤ q := ENNReal.HolderConjugate.one_le q p
+  let _ : Fact (1 ≤ q) := ⟨hq1⟩
+  have hfun : (fun r : F × (Fin m → ℝ) ↦
+      s * (φ.comp (LinearMap.fst ℝ F (Fin m → ℝ))) r -
+        s * ∑ k : Fin m, c k * inexactObs Λ r k) =
+      fun r ↦ (s * φ r.1 - s * ∑ k : Fin m, c k * Λ r.1 k) +
+        (-s) * ∑ k : Fin m, c k * r.2 k := by
+    ext ⟨f, u⟩
+    simp only [LinearMap.comp_apply, LinearMap.fst_apply, inexactObs_apply, Pi.add_apply,
+      mul_add, Finset.sum_add_distrib]; ring
+  have hnorm : ‖WithLp.toLp q ((-s) • c)‖ = ‖WithLp.toLp q (s • c)‖ := by
+    rw [neg_smul]; change ‖-WithLp.toLp q (s • c)‖ = ‖WithLp.toLp q (s • c)‖; exact norm_neg _
+  rw [hfun, esupportFun_prod_lpBall_radius_le_iff hK_ne (p := p) (q := q) hε
     (fun f ↦ s * φ f - s * ∑ k : Fin m, c k * Λ f k) c (-s) κ, hnorm]
 
 /-! ### 1. Optimal sup-affine construction convex program and `K × B_p^m` specialization -/
@@ -281,6 +333,38 @@ theorem isSupLinearProgFeasible_prod_lpBall_iff {K : Set F} (hK_ne : K.Nonempty)
         (∑ i : I, (σ iStar).weights i • γᵢ i).comp (LinearMap.fst ℝ F (Fin m → ℝ)) :=
       LinearMap.ext fun r ↦ by simp
     have h := esupportFun_prod_lpBall_obs_le_iff (p := p) (q := q) hK_ne Λ
+      (∑ i : I, (σ iStar).weights i • γᵢ i) (c iStar) (-1) (e'' iStar)
+    have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
+    have hnorm : ‖WithLp.toLp q ((-1 : ℝ) • c iStar)‖ = ‖WithLp.toLp q (c iStar)‖ := by
+      rw [neg_one_smul]; change ‖-WithLp.toLp q (c iStar)‖ =
+        ‖WithLp.toLp q (c iStar)‖; exact norm_neg _
+    simpa [hlin, hnorm] using h
+
+/-- Inaccurate-observation `K × ε B_p^m` equivalence for `IsSupLinearProgFeasible`: under additive
+observation errors `u ∈ lpBall m p ε` (`0 ≤ ε`) with Hölder conjugate exponent `q`, feasibility on
+`K ×ˢ lpBall m p ε` reduces to feasibility on `K` with dual-norm tightenings
+`e' iStar - ε * ‖c iStar‖_q` and `e'' iStar - ε * ‖c iStar‖_q`. -/
+theorem isSupLinearProgFeasible_prod_lpBall_radius_iff {K : Set F} (hK_ne : K.Nonempty)
+    {Λ : F →ₗ[ℝ] (Fin m → ℝ)} {γᵢ : I → F →ₗ[ℝ] ℝ} {p q : ℝ≥0∞} [p.HolderConjugate q]
+    {ε : ℝ} (hε : 0 ≤ ε)
+    {e : ℝ} {e' e'' : I → ℝ} {c : I → Fin m → ℝ} {σ : I → Convexity.StdSimplex ℝ I} :
+    IsSupLinearProgFeasible (K ×ˢ lpBall m p ε) (inexactObs Λ)
+        (fun i ↦ (γᵢ i).comp (LinearMap.fst ℝ F (Fin m → ℝ))) e e' e'' c σ ↔
+      (∀ iStar, e' iStar + e'' iStar ≤ 2 * e) ∧
+      (∀ iStar, esupportFun K (fun f ↦ γᵢ iStar f - ∑ k : Fin m, c iStar k * Λ f k) ≤
+        ((e' iStar - ε * ‖WithLp.toLp q (c iStar)‖ : ℝ) : EReal)) ∧
+      (∀ iStar, esupportFun K
+          (fun f ↦ -∑ i : I, (σ iStar).weights i * γᵢ i f + ∑ k : Fin m, c iStar k * Λ f k) ≤
+        ((e'' iStar - ε * ‖WithLp.toLp q (c iStar)‖ : ℝ) : EReal)) := by
+  rw [isSupLinearProgFeasible_iff]
+  refine and_congr_right fun _ ↦ and_congr (forall_congr' fun iStar ↦ ?_)
+    (forall_congr' fun iStar ↦ ?_)
+  · simpa using esupportFun_prod_lpBall_radius_obs_le_iff hK_ne Λ hε (γᵢ iStar) (c iStar) 1
+      (e' iStar)
+  · have hlin : (∑ i : I, (σ iStar).weights i • ((γᵢ i).comp (LinearMap.fst ℝ F (Fin m → ℝ)))) =
+        (∑ i : I, (σ iStar).weights i • γᵢ i).comp (LinearMap.fst ℝ F (Fin m → ℝ)) :=
+      LinearMap.ext fun r ↦ by simp
+    have h := esupportFun_prod_lpBall_radius_obs_le_iff (p := p) (q := q) hK_ne Λ hε
       (∑ i : I, (σ iStar).weights i • γᵢ i) (c iStar) (-1) (e'' iStar)
     have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
     have hnorm : ‖WithLp.toLp q ((-1 : ℝ) • c iStar)‖ = ‖WithLp.toLp q (c iStar)‖ := by
@@ -604,6 +688,46 @@ theorem isMixedSupInfProgFeasible_prod_lpBall_iff {K : Set F} (hK_ne : K.Nonempt
       rw [neg_one_smul]; change ‖-WithLp.toLp q (c a b)‖ = ‖WithLp.toLp q (c a b)‖; exact norm_neg _
     simpa [hlin, hnorm] using h
 
+/-- Inaccurate-observation `K × ε B_p^m` equivalence for `IsMixedSupInfProgFeasible`: under
+additive observation errors `u ∈ lpBall m p ε` (`0 ≤ ε`) with Hölder conjugate exponent `q`,
+feasibility on `K ×ˢ lpBall m p ε` reduces to feasibility on `K` with dual-norm tightenings
+`e' a b - ε * ‖c a b‖_q` and `e'' a b - ε * ‖c a b‖_q`. -/
+theorem isMixedSupInfProgFeasible_prod_lpBall_radius_iff {K : Set F} (hK_ne : K.Nonempty)
+    {Λ : F →ₗ[ℝ] (Fin m → ℝ)} {I_ : A → Set ι} {J_ : B → Set ι}
+    [∀ a, Fintype (I_ a)] [∀ b, Fintype (J_ b)] {γᵢ : ι → F →ₗ[ℝ] ℝ}
+    {p q : ℝ≥0∞} [p.HolderConjugate q] {ε : ℝ} (hε : 0 ≤ ε)
+    {e : ℝ} {e' e'' : A → B → ℝ} {c : A → B → Fin m → ℝ}
+    {σ : (a : A) → B → Convexity.StdSimplex ℝ (I_ a)}
+    {τ : A → (b : B) → Convexity.StdSimplex ℝ (J_ b)} :
+    IsMixedSupInfProgFeasible (K ×ˢ lpBall m p ε) (inexactObs Λ) I_ J_
+        (fun i ↦ (γᵢ i).comp (LinearMap.fst ℝ F (Fin m → ℝ))) e e' e'' c σ τ ↔
+      (∀ a b, e' a b + e'' a b ≤ 2 * e) ∧
+      (∀ a b, esupportFun K
+          (fun f ↦ ∑ i : I_ a, (σ a b).weights i * γᵢ i.1 f - ∑ k : Fin m, c a b k * Λ f k) ≤
+        ((e' a b - ε * ‖WithLp.toLp q (c a b)‖ : ℝ) : EReal)) ∧
+      (∀ a b, esupportFun K
+          (fun f ↦ -∑ j : J_ b, (τ a b).weights j * γᵢ j.1 f + ∑ k : Fin m, c a b k * Λ f k) ≤
+        ((e'' a b - ε * ‖WithLp.toLp q (c a b)‖ : ℝ) : EReal)) := by
+  rw [isMixedSupInfProgFeasible_iff]
+  refine and_congr_right fun _ ↦
+    and_congr (forall₂_congr fun a b ↦ ?_) (forall₂_congr fun a b ↦ ?_)
+  · have hlin : (∑ i : I_ a, (σ a b).weights i •
+        ((γᵢ i.1).comp (LinearMap.fst ℝ F (Fin m → ℝ)))) =
+        (∑ i : I_ a, (σ a b).weights i • γᵢ i.1).comp (LinearMap.fst ℝ F (Fin m → ℝ)) :=
+      LinearMap.ext fun r ↦ by simp
+    simpa [hlin] using esupportFun_prod_lpBall_radius_obs_le_iff hK_ne Λ hε
+      (∑ i : I_ a, (σ a b).weights i • γᵢ i.1) (c a b) 1 (e' a b)
+  · have hlin : (∑ j : J_ b, (τ a b).weights j •
+        ((γᵢ j.1).comp (LinearMap.fst ℝ F (Fin m → ℝ)))) =
+        (∑ j : J_ b, (τ a b).weights j • γᵢ j.1).comp (LinearMap.fst ℝ F (Fin m → ℝ)) :=
+      LinearMap.ext fun r ↦ by simp
+    have h := esupportFun_prod_lpBall_radius_obs_le_iff (p := p) (q := q) hK_ne Λ hε
+      (∑ j : J_ b, (τ a b).weights j • γᵢ j.1) (c a b) (-1) (e'' a b)
+    have : Fact (1 ≤ q) := ⟨ENNReal.HolderConjugate.one_le q p⟩
+    have hnorm : ‖WithLp.toLp q ((-1 : ℝ) • c a b)‖ = ‖WithLp.toLp q (c a b)‖ := by
+      rw [neg_one_smul]; change ‖-WithLp.toLp q (c a b)‖ = ‖WithLp.toLp q (c a b)‖; exact norm_neg _
+    simpa [hlin, hnorm] using h
+
 end MixedSupInfProgram
 
 /-- Normed-space specialization of `exists_optimal_mixedSupInfProg_linear` for continuous linear
@@ -657,7 +781,7 @@ theorem card_dualSubsets_eq_choose {d ℓ : ℕ} (hℓ₁ : 1 ≤ ℓ) (hℓd : 
 
 section NonVacuityWitness
 
-/-- Unconditional non-degenerate joint-hypothesis witness for `\label{ThmConstruction}` on
+/-- Unconditional non-degenerate joint-hypothesis witness for Proposition 5 on
 `EuclideanSpace ℝ (Fin 2)` with `K = Metric.closedBall 0 1`, `I = Fin 2`, `m = 1`, and
 `0 < intrinsicError K Λ γ`, instantiating `exists_optimal_supLinearProg` and
 `optimal_supAffine_of_isLeast_supLinearProg`. -/
@@ -722,7 +846,7 @@ theorem supLinearProg_nonvacuity_witness :
   exact ⟨hK, h0, hγ, hbdd_eb, heb_pos,
     ⟨intrinsicError K Λ γ, eHat', eHat'', cHat, σHat, hfeas, hmin, heq, hbdd_wc, hwc_eq⟩⟩
 
-/-- Unconditional non-degenerate joint-hypothesis witness for `\label{ThmConstruction2}` on
+/-- Unconditional non-degenerate joint-hypothesis witness for Proposition 6 on
 `EuclideanSpace ℝ (Fin 3)` for the median (`d = 3`, `ℓ = 2`) on `K = Metric.closedBall 0 1` with
 `m = 1` and `0 < intrinsicError K Λ γ`, instantiating `exists_optimal_mixedSupInfProg` and
 `optimal_supInfAffine_of_isLeast_mixedSupInfProg`. -/

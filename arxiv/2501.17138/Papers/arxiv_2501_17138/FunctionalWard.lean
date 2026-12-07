@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovani Peruzzo, "Useful trick to compute
-   correlation functions of composite operators", arXiv:2501.17138 (v1),
+   correlation functions of composite operators", arXiv:2501.17138 (v3),
    https://arxiv.org/abs/2501.17138. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,6 +23,8 @@ public import Mathlib.RingTheory.PowerSeries.Exp
 public import Mathlib.RingTheory.PowerSeries.Log
 
 import PaperLib.Probability.Moments.Isserlis
+import Papers.arxiv_2501_17138.FormalSeriesInverse
+import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.RingTheory.MvPowerSeries.Inverse
 import Mathlib.RingTheory.PowerSeries.Derivative
 import TauCeti.MeasureTheory.Integral.Pi
@@ -35,10 +37,11 @@ import TauCeti.RingTheory.MvPowerSeries.Substitution
 /-!
 # Functional Ward Identity and Perturbative Master Equation
 
-Formalizes the Appendix A Ward-identity derivation of the Master Equation (Eq. (228)) for
-connected correlators of composite operators `O(x)` via `B(x)` and `α`, and constructs an
-unconditional perturbative Gaussian QFT realization proving the Ward identity from Gaussian IBP.
-All results hold under standard Lean axioms.
+Formalizes the Appendix A Ward-identity derivation of the Master Equation (Eq. (10)) for
+connected correlators of composite operators `O(x)` via `B(x)` and `α`, including the
+intermediate 1PI effective action `Γ'_B` Ward identity (Eq. (25)) and formal Legendre transform
+(Eq. (26)), and constructs an unconditional perturbative Gaussian QFT realization proving the
+Ward identities from Gaussian IBP. All results hold under standard Lean axioms.
 -/
 
 public section
@@ -320,19 +323,19 @@ theorem satisfiesWardIdentity_of_Z_eq [Algebra ℚ R] {Z : MvPowerSeries (Source
   refine (isUnit_iff_constantCoeff.mpr (by rw [hZ₀]; exact isUnit_one)).mul_left_inj.mp ?_
   simp only [map_neg, neg_mul, sub_mul, mul_assoc, pderiv_seriesLog_mul hZ₀]; rw [hZ x]; ring
 /-- Connected `r`-point function of `B` as a formal power series in `α` (`J_φ = J_B = ρ = 0`). -/
-noncomputable def connCorrB_series (W' : MvPowerSeries (SourceVar V) R) {r : ℕ}
+noncomputable def connCorrBSeries (W' : MvPowerSeries (SourceVar V) R) {r : ℕ}
     (xs : Fin r → V) : PowerSeries R :=
   (-1 : R) ^ (r - 1) • restrictAlpha V R (iteratedPDeriv (fun i ↦ jBVar (xs i)) W')
 theorem connCorrB_series_def (W' : MvPowerSeries (SourceVar V) R) {r : ℕ} (xs : Fin r → V) :
-    connCorrB_series W' xs = (-1 : R) ^ (r - 1) •
+    connCorrBSeries W' xs = (-1 : R) ^ (r - 1) •
       restrictAlpha V R (iteratedPDeriv (fun i ↦ jBVar (xs i)) W') := by
-  dsimp only [connCorrB_series]
+  dsimp only [connCorrBSeries]
 @[simp] theorem coeff_connCorrB_series (W' : MvPowerSeries (SourceVar V) R) {r : ℕ}
-    (xs : Fin r → V) (m : ℕ) : PowerSeries.coeff m (connCorrB_series W' xs) = (-1 : R) ^ (r - 1) *
+    (xs : Fin r → V) (m : ℕ) : PowerSeries.coeff m (connCorrBSeries W' xs) = (-1 : R) ^ (r - 1) *
       coeff (Finsupp.single alphaVar m) (iteratedPDeriv (fun i ↦ jBVar (xs i)) W') := by
   rw [connCorrB_series_def, map_smul, coeff_restrictAlpha, smul_eq_mul]
 theorem connCorrB_series_restrictRhoZero (W' : MvPowerSeries (SourceVar V) R) {r : ℕ}
-    (xs : Fin r → V) : connCorrB_series (restrictRhoZero V R W') xs = connCorrB_series W' xs := by
+    (xs : Fin r → V) : connCorrBSeries (restrictRhoZero V R W') xs = connCorrBSeries W' xs := by
   rw [connCorrB_series_def, connCorrB_series_def, iteratedPDeriv_jBVar_restrictRhoZero,
     restrictAlpha_restrictRhoZero]
 /-- Connected `r`-point function of `O` at `J_φ = J_B = ρ = α = 0`. -/
@@ -418,17 +421,17 @@ theorem master_equation {K : Type*} [Field K] [CharZero K] {W' : MvPowerSeries (
 /-- Series-coefficient form of Eq. (228) over any `ℚ`-algebra `R`. -/
 theorem coeff_connCorrB_series_eq_connCorrO [Algebra ℚ R] {W' : MvPowerSeries (SourceVar V) R}
     (hW : SatisfiesWardIdentity W') {r : ℕ} (xs : Fin r → V) :
-    PowerSeries.coeff r (connCorrB_series W' xs) = connCorrO W' xs := by
+    PowerSeries.coeff r (connCorrBSeries W' xs) = connCorrO W' xs := by
   have hu : IsUnit (r ! : R) := by
     simpa using (IsUnit.mk0 (r ! : ℚ) (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r))).map
       (algebraMap ℚ R)
   rw [← hu.mul_right_inj, coeff_connCorrB_series, mul_left_comm, ← constantCoeff_iterate_pderiv,
     master_equation_factorial hW xs]
-/-- Derivative form of Eq. (228) on the `α`-series `connCorrB_series`. -/
+/-- Derivative form of Eq. (228) on the `α`-series `connCorrBSeries`. -/
 theorem constantCoeff_iterate_deriv_connCorrB_series {K : Type*} [Field K] [CharZero K]
     {W' : MvPowerSeries (SourceVar V) K} (hW : SatisfiesWardIdentity W') {r : ℕ}
     (xs : Fin r → V) : (r ! : K)⁻¹ * PowerSeries.constantCoeff
-      ((PowerSeries.derivative)^[r] (connCorrB_series W' xs)) = connCorrO W' xs := by
+      ((PowerSeries.derivative)^[r] (connCorrBSeries W' xs)) = connCorrO W' xs := by
   rw [PowerSeries.constantCoeff_iterate_derivative, ← mul_assoc,
     inv_mul_cancel₀ (Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero r)), one_mul,
     coeff_connCorrB_series_eq_connCorrO hW xs]
@@ -674,11 +677,11 @@ noncomputable def pertZ'B : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
 noncomputable def pertW'B : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
   -seriesLog (pertZ'B C V_int O)
 /-- Generating functional `Z_B[J_φ, J_B, α]` (`ρ = 0`, Eq. (175)). -/
-noncomputable def pertZ_B : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
+noncomputable def pertZB : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
   MvPowerSeries.C (pertNormFactor C V_int)⁻¹ * gExp C (intFactor V_int * seriesExp (srcBExp O))
 /-- Connected generating functional `W_B[J_φ, J_B, α] = -log Z_B` (Eq. (421)). -/
-noncomputable def pertW_B : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
-  -seriesLog (pertZ_B C V_int O)
+noncomputable def pertWB : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
+  -seriesLog (pertZB C V_int O)
 /-- Normalized generating functional `Z[J_φ, ρ]` of the original theory `S` (Eq. (152)). -/
 noncomputable def pertZ : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
   MvPowerSeries.C (pertNormFactor C V_int)⁻¹ * phiExpS C (phiIntSer V_int O)
@@ -686,7 +689,7 @@ noncomputable def pertZ : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
 noncomputable def pertW : MvPowerSeries (SourceVar V) (PowerSeries ℝ) :=
   -seriesLog (pertZ C V_int O)
 theorem pertW'B_def : pertW'B C V_int O = -seriesLog (pertZ'B C V_int O) := by dsimp only [pertW'B]
-theorem pertW_B_def : pertW_B C V_int O = -seriesLog (pertZ_B C V_int O) := by dsimp only [pertW_B]
+theorem pertW_B_def : pertWB C V_int O = -seriesLog (pertZB C V_int O) := by dsimp only [pertWB]
 theorem pertW_def : pertW C V_int O = -seriesLog (pertZ C V_int O) := by dsimp only [pertW]
 @[simp] theorem constantCoeff_pertNormFactor :
     PowerSeries.constantCoeff (pertNormFactor C V_int) = 1 := by
@@ -745,8 +748,8 @@ theorem satisfiesWardIdentity_pertW'B : SatisfiesWardIdentity (pertW'B C V_int O
     (pderiv_jBVar_pertZ'B C V_int O)
 /-- Eq. (421): `W'_B[J_φ, J_B, 0, α] = W_B[J_φ, J_B, α]`. -/
 theorem restrictRhoZero_pertW'B :
-    restrictRhoZero V (PowerSeries ℝ) (pertW'B C V_int O) = pertW_B C V_int O := by
-  have hz : restrictRhoZero V (PowerSeries ℝ) (pertZ'B C V_int O) = pertZ_B C V_int O := by
+    restrictRhoZero V (PowerSeries ℝ) (pertW'B C V_int O) = pertWB C V_int O := by
+  have hz : restrictRhoZero V (PowerSeries ℝ) (pertZ'B C V_int O) = pertZB C V_int O := by
     rw [pertZ'B, map_mul, restrictRhoZero_C, gExp, restrictRhoZero, ← mc_maskVec,
       ← restrictRhoZero, intSer, map_mul, intFactor, restrictRhoZero_C, restrictRhoZero,
       rescaleAlgHom_seriesExp _ (by simp [srcExp, srcBExp]), ← restrictRhoZero,
@@ -784,14 +787,14 @@ theorem restrictJBAlphaZero_pertW'B :
 /-- **Perturbative Master Equation (Eq. (228))** for all `r : ℕ`, any propagator matrix `C`,
 any polynomial interaction `V_int`, and any polynomial `O`. -/
 theorem perturbative_master_equation {r : ℕ} (xs : Fin r → V) :
-    PowerSeries.coeff r (connCorrB_series (pertW_B C V_int O) xs) =
+    PowerSeries.coeff r (connCorrBSeries (pertWB C V_int O) xs) =
       connCorrO (pertW C V_int O) xs := by
   rw [← restrictRhoZero_pertW'B C V_int O, connCorrB_series_restrictRhoZero,
     coeff_connCorrB_series_eq_connCorrO (satisfiesWardIdentity_pertW'B C V_int O) xs,
     ← restrictJBAlphaZero_pertW'B C V_int O, connCorrO_restrictJBAlphaZero]
 /-- Perturbative Master Equation specialized to `O(x) = φ(x)^n / n!` (Eq. (105)). -/
 theorem perturbative_master_equation_compositePower (n : ℕ) {r : ℕ} (xs : Fin r → V) :
-    PowerSeries.coeff r (connCorrB_series (pertW_B C V_int (compositePowerMvPoly n)) xs) =
+    PowerSeries.coeff r (connCorrBSeries (pertWB C V_int (compositePowerMvPoly n)) xs) =
       connCorrO (pertW C V_int (compositePowerMvPoly n)) xs :=
   perturbative_master_equation C V_int (compositePowerMvPoly n) xs
 end PerturbativeDefs
@@ -873,9 +876,619 @@ theorem connCorrO_phi4_two_point_ne_zero (lam : ℝ) :
 /-- Concrete Master Equation witness at `r = 2` on `λφ⁴`: the `α^2` Taylor coefficient of
 `⟨B(0) B(0)⟩_c^{S_B}` equals `⟨O(0) O(0)⟩_c^S`, with `ε^0` term `1 / 2`. -/
 theorem connCorrB_phi4_two_point_coeff_two (lam : ℝ) :
-    PowerSeries.constantCoeff (PowerSeries.coeff 2 (connCorrB_series
-      (pertW_B (1 : Matrix (Fin 2) (Fin 2) ℝ) (phi4Interaction lam)
+    PowerSeries.constantCoeff (PowerSeries.coeff 2 (connCorrBSeries
+      (pertWB (1 : Matrix (Fin 2) (Fin 2) ℝ) (phi4Interaction lam)
         (compositePowerMvPoly 2)) ![0, 0])) = 1 / 2 := by
   rw [perturbative_master_equation, connCorrO_phi4_two_point_constCoeff]
 end ConcreteWitness
+
+/-! ### 5. 1PI Effective Action `Γ'_B`, Formal Legendre Transform, and `Γ'_B` Ward Identity -/
+
+section EffectiveActionGamma
+
+section FieldVars
+variable {V : Type*}
+/-- Formal field variables `(φ, B, ρ, α)` for the 1PI effective action `Γ'_B[φ, B, ρ, α]`. -/
+abbrev FieldVar (V : Type*) := V ⊕ V ⊕ V ⊕ Unit
+/-- Classical field `φ(x)`. -/
+def phiFieldVar (x : V) : FieldVar V := Sum.inl x
+/-- Classical auxiliary field `B(x)`. -/
+def bFieldVar (x : V) : FieldVar V := Sum.inr (Sum.inl x)
+/-- Composite-operator source `ρ(x)`. -/
+def rhoFieldVar (x : V) : FieldVar V := Sum.inr (Sum.inr (Sum.inl x))
+/-- Auxiliary coupling parameter `α`. -/
+def alphaFieldVar : FieldVar V := Sum.inr (Sum.inr (Sum.inr ()))
+theorem phiFieldVar_def (x : V) : phiFieldVar x = Sum.inl x := by dsimp only [phiFieldVar]
+theorem bFieldVar_def (x : V) : bFieldVar x = Sum.inr (Sum.inl x) := by dsimp only [bFieldVar]
+theorem rhoFieldVar_def (x : V) : rhoFieldVar x = Sum.inr (Sum.inr (Sum.inl x)) := by
+  dsimp only [rhoFieldVar]
+theorem alphaFieldVar_def : (alphaFieldVar : FieldVar V) = Sum.inr (Sum.inr (Sum.inr ())) := by
+  dsimp only [alphaFieldVar]
+@[simp] theorem phiFieldVar_inj {x y : V} : phiFieldVar x = phiFieldVar y ↔ x = y := by
+  simp [phiFieldVar_def]
+@[simp] theorem bFieldVar_inj {x y : V} : bFieldVar x = bFieldVar y ↔ x = y := by
+  simp [bFieldVar_def]
+@[simp] theorem rhoFieldVar_inj {x y : V} : rhoFieldVar x = rhoFieldVar y ↔ x = y := by
+  simp [rhoFieldVar_def]
+@[simp] theorem phiFieldVar_ne_bFieldVar (x y : V) : phiFieldVar x ≠ bFieldVar y := by
+  simp [phiFieldVar_def, bFieldVar_def]
+@[simp] theorem phiFieldVar_ne_rhoFieldVar (x y : V) : phiFieldVar x ≠ rhoFieldVar y := by
+  simp [phiFieldVar_def, rhoFieldVar_def]
+@[simp] theorem phiFieldVar_ne_alphaFieldVar (x : V) : phiFieldVar x ≠ alphaFieldVar := by
+  simp [phiFieldVar_def, alphaFieldVar_def]
+@[simp] theorem bFieldVar_ne_rhoFieldVar (x y : V) : bFieldVar x ≠ rhoFieldVar y := by
+  simp [bFieldVar_def, rhoFieldVar_def]
+@[simp] theorem bFieldVar_ne_alphaFieldVar (x : V) : bFieldVar x ≠ alphaFieldVar := by
+  simp [bFieldVar_def, alphaFieldVar_def]
+@[simp] theorem rhoFieldVar_ne_alphaFieldVar (x : V) : rhoFieldVar x ≠ alphaFieldVar := by
+  simp [rhoFieldVar_def, alphaFieldVar_def]
+end FieldVars
+
+section LegendreDuality
+variable {V R : Type*} [CommRing R]
+/-- **1PI Effective Action Ward Identity (Eq. (25))**:
+`∂_{B(x)} Γ'_B[φ, B, ρ, α] = B(x) - α ∂_{ρ(x)} Γ'_B[φ, B, ρ, α]`. -/
+def SatisfiesGammaWardIdentity (Γ' : MvPowerSeries (FieldVar V) R) : Prop := ∀ x : V,
+  pderiv (bFieldVar x) Γ' = X (bFieldVar x) - X alphaFieldVar * pderiv (rhoFieldVar x) Γ'
+theorem satisfiesGammaWardIdentity_def (Γ' : MvPowerSeries (FieldVar V) R) :
+    SatisfiesGammaWardIdentity Γ' = (∀ x : V, pderiv (bFieldVar x) Γ' =
+      X (bFieldVar x) - X alphaFieldVar * pderiv (rhoFieldVar x) Γ') := by
+  dsimp only [SatisfiesGammaWardIdentity]
+theorem satisfiesGammaWardIdentity_iff {Γ' : MvPowerSeries (FieldVar V) R} :
+    SatisfiesGammaWardIdentity Γ' ↔ ∀ x : V, pderiv (bFieldVar x) Γ' =
+      X (bFieldVar x) - X alphaFieldVar * pderiv (rhoFieldVar x) Γ' := by
+  rw [satisfiesGammaWardIdentity_def]
+/-- Substitution sending `(J_φ, J_B, ρ, α)` to `(jPhi, jB, ρ, α)` in `FieldVar V`. -/
+noncomputable def legendreJMap (jPhi jB : V → MvPowerSeries (FieldVar V) R) :
+    SourceVar V → MvPowerSeries (FieldVar V) R :=
+  Sum.elim jPhi (Sum.elim jB (Sum.elim (fun x ↦ X (rhoFieldVar x)) (fun _ ↦ X alphaFieldVar)))
+theorem hasSubst_legendreJMap [Finite V] {jPhi jB : V → MvPowerSeries (FieldVar V) R}
+    (h1 : ∀ x, constantCoeff (jPhi x) = 0) (h2 : ∀ x, constantCoeff (jB x) = 0) :
+    HasSubst (legendreJMap jPhi jB) :=
+  hasSubst_of_constantCoeff_zero fun s ↦ by
+    rcases s with x | x | x | ⟨⟩ <;> simp [legendreJMap, h1, h2]
+/-- Formal Legendre transform (Eq. (26)) defining `Γ'_B` from `W'_B`. -/
+noncomputable def legendreGamma [Fintype V] (W' : MvPowerSeries (SourceVar V) R)
+    (jPhi jB : V → MvPowerSeries (FieldVar V) R) : MvPowerSeries (FieldVar V) R :=
+  subst (legendreJMap jPhi jB) W' - ∑ x : V, (jPhi x * X (phiFieldVar x) + jB x * X (bFieldVar x))
+/-- **Eq. (26)**: `W'_B[J_φ, J_B, ρ, α] = Γ'_B + ∑ x, (J_φ φ + J_B B)`. -/
+theorem subst_legendreJMap_eq_legendreGamma [Fintype V] (W' : MvPowerSeries (SourceVar V) R)
+    (jPhi jB : V → MvPowerSeries (FieldVar V) R) :
+    subst (legendreJMap jPhi jB) W' = legendreGamma W' jPhi jB +
+      ∑ x : V, (jPhi x * X (phiFieldVar x) + jB x * X (bFieldVar x)) := by
+  rw [legendreGamma, sub_add_cancel]
+private lemma pderiv_sum_legendre_J [Fintype V]
+    (jPhi jB : V → MvPowerSeries (FieldVar V) R) (v : FieldVar V) :
+    pderiv v (∑ x : V, (jPhi x * X (phiFieldVar x) + jB x * X (bFieldVar x))) =
+      ∑ x : V, (pderiv v (jPhi x) * X (phiFieldVar x) + pderiv v (jB x) * X (bFieldVar x)) +
+        ∑ x : V, (jPhi x * pderiv v (X (phiFieldVar x)) + jB x * pderiv v (X (bFieldVar x))) := by
+  have hswap (x : V) :
+      jPhi x * pderiv v (X (phiFieldVar x)) + X (phiFieldVar x) * pderiv v (jPhi x) +
+        (jB x * pderiv v (X (bFieldVar x)) + X (bFieldVar x) * pderiv v (jB x)) =
+      (pderiv v (jPhi x) * X (phiFieldVar x) + pderiv v (jB x) * X (bFieldVar x)) +
+        (jPhi x * pderiv v (X (phiFieldVar x)) + jB x * pderiv v (X (bFieldVar x))) := by ring
+  simp only [map_sum, map_add, Derivation.leibniz, smul_eq_mul]
+  simp_rw [hswap, Finset.sum_add_distrib]
+private lemma pderiv_subst_legendreJMap [Fintype V]
+    (W' : MvPowerSeries (SourceVar V) R) {jPhi jB : V → MvPowerSeries (FieldVar V) R}
+    (ha : HasSubst (legendreJMap jPhi jB))
+    (hphi : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) W') = X (phiFieldVar x))
+    (hB : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jBVar x) W') = X (bFieldVar x))
+    (v : FieldVar V) : pderiv v (subst (legendreJMap jPhi jB) W') =
+      ∑ x : V, (pderiv v (jPhi x) * X (phiFieldVar x) + pderiv v (jB x) * X (bFieldVar x)) +
+        ∑ x : V, subst (legendreJMap jPhi jB) (pderiv (rhoVar x) W') *
+          pderiv v (X (rhoFieldVar x)) +
+        subst (legendreJMap jPhi jB) (pderiv alphaVar W') * pderiv v (X alphaFieldVar) := by
+  rw [MvPowerSeries.pderiv_subst ha W' v, Fintype.sum_sum_type, Fintype.sum_sum_type,
+    Fintype.sum_sum_type, Fintype.sum_unique (ι := Unit)]
+  have h1 (x : V) : subst (legendreJMap jPhi jB) (pderiv (Sum.inl x) W') *
+      pderiv v (legendreJMap jPhi jB (Sum.inl x)) = pderiv v (jPhi x) * X (phiFieldVar x) := by
+    change subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) W') * pderiv v (jPhi x) = _
+    rw [hphi x, mul_comm]
+  have h2 (x : V) : subst (legendreJMap jPhi jB) (pderiv (Sum.inr (Sum.inl x)) W') *
+      pderiv v (legendreJMap jPhi jB (Sum.inr (Sum.inl x))) =
+      pderiv v (jB x) * X (bFieldVar x) := by
+    change subst (legendreJMap jPhi jB) (pderiv (jBVar x) W') * pderiv v (jB x) = _
+    rw [hB x, mul_comm]
+  simp only [h1, h2]; rw [← add_assoc, ← Finset.sum_add_distrib, ← add_assoc]
+  dsimp only [legendreJMap, Sum.elim_inr, rhoVar, alphaVar]; rfl
+private lemma sum_mul_pderiv_X_eq [Fintype V] {σ : Type*} (f : V → MvPowerSeries σ R)
+    (v : V → σ) (hv : Function.Injective v) (y : V) :
+    (∑ x : V, f x * pderiv (v y) (X (v x) : MvPowerSeries σ R)) = f y := by
+  classical
+  rw [Finset.sum_eq_single y (fun x _ h ↦ by rw [pderiv_X_of_ne (hv.ne h), mul_zero])
+    fun h ↦ absurd (Finset.mem_univ y) h, pderiv_X_self, mul_one]
+private lemma sum_pderiv_X_mul_eq [Fintype V] {σ : Type*} (f : V → MvPowerSeries σ R)
+    (v : V → σ) (hv : Function.Injective v) (y : V) :
+    (∑ x : V, pderiv (v y) (X (v x) : MvPowerSeries σ R) * f x) = f y := by
+  classical
+  rw [Finset.sum_eq_single y (fun x _ h ↦ by rw [pderiv_X_of_ne (hv.ne h), zero_mul])
+    fun h ↦ absurd (Finset.mem_univ y) h, pderiv_X_self, one_mul]
+/-- Dual Legendre relation `∂_{φ(y)} Γ'_B = -J_φ(y)`. -/
+theorem pderiv_phiFieldVar_legendreGamma [Fintype V]
+    (W' : MvPowerSeries (SourceVar V) R) {jPhi jB : V → MvPowerSeries (FieldVar V) R}
+    (ha : HasSubst (legendreJMap jPhi jB))
+    (hphi : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) W') = X (phiFieldVar x))
+    (hB : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jBVar x) W') = X (bFieldVar x)) (y : V) :
+    pderiv (phiFieldVar y) (legendreGamma W' jPhi jB) = -jPhi y := by
+  classical
+  rw [legendreGamma, map_sub, pderiv_subst_legendreJMap W' ha hphi hB, pderiv_sum_legendre_J]
+  simp only [Finset.sum_add_distrib]
+  rw [sum_mul_pderiv_X_eq jPhi phiFieldVar (fun _ _ h ↦ by simpa using h) y]
+  simp only [pderiv_X_of_ne (phiFieldVar_ne_alphaFieldVar y).symm, mul_zero, add_zero,
+    show ∀ x, pderiv (phiFieldVar y) (X (rhoFieldVar x) : MvPowerSeries (FieldVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (phiFieldVar_ne_rhoFieldVar y x).symm,
+    show ∀ x, pderiv (phiFieldVar y) (X (bFieldVar x) : MvPowerSeries (FieldVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (phiFieldVar_ne_bFieldVar y x).symm, Finset.sum_const_zero]; ring
+/-- Dual Legendre relation `∂_{B(y)} Γ'_B = -J_B(y)`. -/
+theorem pderiv_bFieldVar_legendreGamma [Fintype V]
+    (W' : MvPowerSeries (SourceVar V) R) {jPhi jB : V → MvPowerSeries (FieldVar V) R}
+    (ha : HasSubst (legendreJMap jPhi jB))
+    (hphi : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) W') = X (phiFieldVar x))
+    (hB : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jBVar x) W') = X (bFieldVar x)) (y : V) :
+    pderiv (bFieldVar y) (legendreGamma W' jPhi jB) = -jB y := by
+  classical
+  rw [legendreGamma, map_sub, pderiv_subst_legendreJMap W' ha hphi hB, pderiv_sum_legendre_J]
+  simp only [Finset.sum_add_distrib]
+  rw [sum_mul_pderiv_X_eq jB bFieldVar (fun _ _ h ↦ by simpa using h) y]
+  simp only [pderiv_X_of_ne (bFieldVar_ne_alphaFieldVar y).symm, mul_zero, zero_add, add_zero,
+    show ∀ x, pderiv (bFieldVar y) (X (rhoFieldVar x) : MvPowerSeries (FieldVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (bFieldVar_ne_rhoFieldVar y x).symm,
+    show ∀ x, pderiv (bFieldVar y) (X (phiFieldVar x) : MvPowerSeries (FieldVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (phiFieldVar_ne_bFieldVar x y), Finset.sum_const_zero]; ring
+/-- Envelope identity for the spectator source `ρ`: `∂_{ρ(y)} Γ'_B = (∂_{ρ(y)} W'_B)|_J`. -/
+theorem pderiv_rhoFieldVar_legendreGamma [Fintype V]
+    (W' : MvPowerSeries (SourceVar V) R) {jPhi jB : V → MvPowerSeries (FieldVar V) R}
+    (ha : HasSubst (legendreJMap jPhi jB))
+    (hphi : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) W') = X (phiFieldVar x))
+    (hB : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jBVar x) W') = X (bFieldVar x)) (y : V) :
+    pderiv (rhoFieldVar y) (legendreGamma W' jPhi jB) =
+      subst (legendreJMap jPhi jB) (pderiv (rhoVar y) W') := by
+  classical
+  rw [legendreGamma, map_sub, pderiv_subst_legendreJMap W' ha hphi hB, pderiv_sum_legendre_J,
+    sum_mul_pderiv_X_eq _ rhoFieldVar (fun _ _ h ↦ by simpa using h) y]
+  simp only [pderiv_X_of_ne (rhoFieldVar_ne_alphaFieldVar y).symm, mul_zero, add_zero,
+    show ∀ x, pderiv (rhoFieldVar y) (X (phiFieldVar x) : MvPowerSeries (FieldVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (phiFieldVar_ne_rhoFieldVar x y),
+    show ∀ x, pderiv (rhoFieldVar y) (X (bFieldVar x) : MvPowerSeries (FieldVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (bFieldVar_ne_rhoFieldVar x y), Finset.sum_const_zero]; ring
+/-- **Eq. (27) implies Eq. (25)** under the formal Legendre transform Eq. (26). -/
+theorem satisfiesGammaWardIdentity_of_satisfiesWardIdentity [Fintype V]
+    {W' : MvPowerSeries (SourceVar V) R} (hW : SatisfiesWardIdentity W')
+    {jPhi jB : V → MvPowerSeries (FieldVar V) R} (ha : HasSubst (legendreJMap jPhi jB))
+    (hphi : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) W') = X (phiFieldVar x))
+    (hB : ∀ x, subst (legendreJMap jPhi jB) (pderiv (jBVar x) W') = X (bFieldVar x)) :
+    SatisfiesGammaWardIdentity (legendreGamma W' jPhi jB) := fun x ↦ by
+  have hs := congrArg (subst (legendreJMap jPhi jB)) (satisfiesWardIdentity_iff.mp hW x)
+  have hlj1 : legendreJMap jPhi jB (jBVar x) = jB x := rfl
+  have hlj2 : legendreJMap jPhi jB alphaVar = X alphaFieldVar := rfl
+  rw [subst_sub ha, subst_mul ha, ← substAlgHom_apply ha, map_neg, substAlgHom_apply ha,
+    subst_X ha (jBVar x), subst_X ha alphaVar, hlj1, hlj2] at hs
+  rw [pderiv_bFieldVar_legendreGamma W' ha hphi hB x,
+    pderiv_rhoFieldVar_legendreGamma W' ha hphi hB x, hs, hB x]
+/-- Inverse Legendre substitution sending `(φ, B, ρ, α)` to `(phiMap, bMap, ρ, α)`. -/
+noncomputable def legendrePhiMap (phiMap bMap : V → MvPowerSeries (SourceVar V) R) :
+    FieldVar V → MvPowerSeries (SourceVar V) R :=
+  Sum.elim phiMap (Sum.elim bMap (Sum.elim (fun x ↦ X (rhoVar x)) (fun _ ↦ X alphaVar)))
+theorem hasSubst_legendrePhiMap [Finite V] {phiMap bMap : V → MvPowerSeries (SourceVar V) R}
+    (h1 : ∀ x, constantCoeff (phiMap x) = 0) (h2 : ∀ x, constantCoeff (bMap x) = 0) :
+    HasSubst (legendrePhiMap phiMap bMap) :=
+  hasSubst_of_constantCoeff_zero fun s ↦ by
+    rcases s with x | x | x | ⟨⟩ <;> simp [legendrePhiMap, h1, h2]
+/-- Inverse Legendre transform (Eq. (26)) recovering `W'_B` from `Γ'_B`. -/
+noncomputable def legendreW [Fintype V] (Γ' : MvPowerSeries (FieldVar V) R)
+    (phiMap bMap : V → MvPowerSeries (SourceVar V) R) : MvPowerSeries (SourceVar V) R :=
+  subst (legendrePhiMap phiMap bMap) Γ' +
+    ∑ x : V, (X (jPhiVar x) * phiMap x + X (jBVar x) * bMap x)
+private lemma pderiv_sum_legendre_Phi [Fintype V]
+    (phiMap bMap : V → MvPowerSeries (SourceVar V) R) (v : SourceVar V) :
+    pderiv v (∑ x : V, (X (jPhiVar x) * phiMap x + X (jBVar x) * bMap x)) =
+      ∑ x : V, (X (jPhiVar x) * pderiv v (phiMap x) + X (jBVar x) * pderiv v (bMap x)) +
+        ∑ x : V, (pderiv v (X (jPhiVar x)) * phiMap x + pderiv v (X (jBVar x)) * bMap x) := by
+  have hswap (x : V) :
+      X (jPhiVar x) * pderiv v (phiMap x) + phiMap x * pderiv v (X (jPhiVar x)) +
+        (X (jBVar x) * pderiv v (bMap x) + bMap x * pderiv v (X (jBVar x))) =
+      (X (jPhiVar x) * pderiv v (phiMap x) + X (jBVar x) * pderiv v (bMap x)) +
+        (pderiv v (X (jPhiVar x)) * phiMap x + pderiv v (X (jBVar x)) * bMap x) := by ring
+  simp only [map_sum, map_add, Derivation.leibniz, smul_eq_mul]
+  simp_rw [hswap, Finset.sum_add_distrib]
+private lemma pderiv_subst_legendrePhiMap [Fintype V]
+    (Γ' : MvPowerSeries (FieldVar V) R) {phiMap bMap : V → MvPowerSeries (SourceVar V) R}
+    (ha : HasSubst (legendrePhiMap phiMap bMap))
+    (hphi : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (phiFieldVar x) Γ') = -X (jPhiVar x))
+    (hB : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (bFieldVar x) Γ') = -X (jBVar x))
+    (v : SourceVar V) : pderiv v (subst (legendrePhiMap phiMap bMap) Γ') =
+      -(∑ x : V, (X (jPhiVar x) * pderiv v (phiMap x) + X (jBVar x) * pderiv v (bMap x))) +
+        ∑ x : V, subst (legendrePhiMap phiMap bMap) (pderiv (rhoFieldVar x) Γ') *
+          pderiv v (X (rhoVar x)) +
+        subst (legendrePhiMap phiMap bMap) (pderiv alphaFieldVar Γ') * pderiv v (X alphaVar) := by
+  rw [MvPowerSeries.pderiv_subst ha Γ' v, Fintype.sum_sum_type, Fintype.sum_sum_type,
+    Fintype.sum_sum_type, Fintype.sum_unique (ι := Unit)]
+  have h1 (x : V) : subst (legendrePhiMap phiMap bMap) (pderiv (Sum.inl x) Γ') *
+      pderiv v (legendrePhiMap phiMap bMap (Sum.inl x)) =
+      -(X (jPhiVar x) * pderiv v (phiMap x)) := by
+    change subst (legendrePhiMap phiMap bMap) (pderiv (phiFieldVar x) Γ') * pderiv v (phiMap x) = _
+    rw [hphi x, neg_mul]
+  have h2 (x : V) : subst (legendrePhiMap phiMap bMap) (pderiv (Sum.inr (Sum.inl x)) Γ') *
+      pderiv v (legendrePhiMap phiMap bMap (Sum.inr (Sum.inl x))) =
+      -(X (jBVar x) * pderiv v (bMap x)) := by
+    change subst (legendrePhiMap phiMap bMap) (pderiv (bFieldVar x) Γ') * pderiv v (bMap x) = _
+    rw [hB x, neg_mul]
+  simp only [h1, h2, Finset.sum_neg_distrib]
+  rw [← add_assoc, ← neg_add, ← Finset.sum_add_distrib, ← add_assoc]
+  dsimp only [legendrePhiMap, Sum.elim_inr, rhoFieldVar, alphaFieldVar]; rfl
+/-- Dual Legendre relation `∂_{J_B(y)} W'_B = B(y)`. -/
+theorem pderiv_jBVar_legendreW [Fintype V]
+    (Γ' : MvPowerSeries (FieldVar V) R) {phiMap bMap : V → MvPowerSeries (SourceVar V) R}
+    (ha : HasSubst (legendrePhiMap phiMap bMap))
+    (hphi : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (phiFieldVar x) Γ') = -X (jPhiVar x))
+    (hB : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (bFieldVar x) Γ') = -X (jBVar x))
+    (y : V) : pderiv (jBVar y) (legendreW Γ' phiMap bMap) = bMap y := by
+  classical
+  rw [legendreW, map_add, pderiv_subst_legendrePhiMap Γ' ha hphi hB, pderiv_sum_legendre_Phi]
+  simp only [Finset.sum_add_distrib]
+  rw [sum_pderiv_X_mul_eq bMap jBVar (fun _ _ h ↦ by simpa using h) y]
+  simp only [pderiv_X_of_ne (jBVar_ne_alphaVar y).symm, mul_zero, zero_mul, zero_add, add_zero,
+    show ∀ x, pderiv (jBVar y) (X (rhoVar x) : MvPowerSeries (SourceVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (jBVar_ne_rhoVar y x).symm,
+    show ∀ x, pderiv (jBVar y) (X (jPhiVar x) : MvPowerSeries (SourceVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (jPhiVar_ne_jBVar x y), Finset.sum_const_zero]; ring
+/-- Envelope identity for `ρ`: `∂_{ρ(y)} W'_B = (∂_{ρ(y)} Γ'_B)|_{φ, B}`. -/
+theorem pderiv_rhoVar_legendreW [Fintype V]
+    (Γ' : MvPowerSeries (FieldVar V) R) {phiMap bMap : V → MvPowerSeries (SourceVar V) R}
+    (ha : HasSubst (legendrePhiMap phiMap bMap))
+    (hphi : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (phiFieldVar x) Γ') = -X (jPhiVar x))
+    (hB : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (bFieldVar x) Γ') = -X (jBVar x))
+    (y : V) : pderiv (rhoVar y) (legendreW Γ' phiMap bMap) =
+      subst (legendrePhiMap phiMap bMap) (pderiv (rhoFieldVar y) Γ') := by
+  classical
+  rw [legendreW, map_add, pderiv_subst_legendrePhiMap Γ' ha hphi hB, pderiv_sum_legendre_Phi,
+    sum_mul_pderiv_X_eq _ rhoVar (fun _ _ h ↦ by simpa using h) y]
+  simp only [pderiv_X_of_ne (rhoVar_ne_alphaVar y).symm, mul_zero, zero_mul, add_zero,
+    show ∀ x, pderiv (rhoVar y) (X (jPhiVar x) : MvPowerSeries (SourceVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (jPhiVar_ne_rhoVar x y),
+    show ∀ x, pderiv (rhoVar y) (X (jBVar x) : MvPowerSeries (SourceVar V) R) = 0 from
+      fun x ↦ pderiv_X_of_ne (jBVar_ne_rhoVar x y), Finset.sum_const_zero]; ring
+/-- **Eq. (25) implies Eq. (27)** under the Legendre transform Eq. (26) (Appendix A derivation). -/
+theorem satisfiesWardIdentity_of_satisfiesGammaWardIdentity [Fintype V]
+    {Γ' : MvPowerSeries (FieldVar V) R} (hG : SatisfiesGammaWardIdentity Γ')
+    {phiMap bMap : V → MvPowerSeries (SourceVar V) R} (ha : HasSubst (legendrePhiMap phiMap bMap))
+    (hphi : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (phiFieldVar x) Γ') = -X (jPhiVar x))
+    (hB : ∀ x, subst (legendrePhiMap phiMap bMap) (pderiv (bFieldVar x) Γ') = -X (jBVar x)) :
+    SatisfiesWardIdentity (legendreW Γ' phiMap bMap) := fun x ↦ by
+  have hs := congrArg (subst (legendrePhiMap phiMap bMap)) (satisfiesGammaWardIdentity_iff.mp hG x)
+  have hlp1 : legendrePhiMap phiMap bMap (bFieldVar x) = bMap x := rfl
+  have hlp2 : legendrePhiMap phiMap bMap alphaFieldVar = X alphaVar := rfl
+  rw [subst_sub ha, subst_mul ha, subst_X ha (bFieldVar x), subst_X ha alphaFieldVar, hlp1, hlp2]
+    at hs
+  rw [pderiv_jBVar_legendreW Γ' ha hphi hB x,
+    pderiv_rhoVar_legendreW Γ' ha hphi hB x, ← hs, hB x]
+end LegendreDuality
+
+section PerturbativeGammaB
+private lemma mvPolynomial_coeff_aeval_neg {V : Type*} (Q : MvPolynomial V ℝ) (d : V →₀ ℕ) :
+    (MvPolynomial.aeval (fun i ↦ -(MvPolynomial.X i : MvPolynomial V ℝ)) Q).coeff d =
+      (-1 : ℝ) ^ (d.sum fun _ k ↦ k) * Q.coeff d := by
+  classical
+  induction Q using MvPolynomial.induction_on' with
+  | add p q hp hq =>
+    simp only [map_add, AddMonoidAlgebra.coeff_add, Finsupp.add_apply, hp, hq, mul_add]
+  | monomial e c =>
+    have hm (i : V) (k : ℕ) : (-(MvPolynomial.X i : MvPolynomial V ℝ)) ^ k =
+        MvPolynomial.C ((-1 : ℝ) ^ k) * MvPolynomial.X i ^ k := by
+      induction k with | zero => simp | succ k ih =>
+        rw [pow_succ, ih, pow_succ, pow_succ]; simp [mul_comm, mul_left_comm, mul_assoc]
+    have hp : (e.prod fun i k ↦ MvPolynomial.C ((-1 : ℝ) ^ k) * MvPolynomial.X i ^ k) =
+        MvPolynomial.C ((-1 : ℝ) ^ (e.sum fun _ k ↦ k)) * MvPolynomial.monomial e 1 := by
+      rw [Finsupp.prod_mul]; congr 1
+      · change (∏ i ∈ e.support, MvPolynomial.C ((-1 : ℝ) ^ e i)) = _
+        rw [← map_prod, Finset.prod_pow_eq_pow_sum]; rfl
+      · rw [MvPolynomial.monomial_eq, map_one, one_mul]
+    rw [MvPolynomial.aeval_monomial, MvPolynomial.algebraMap_eq]; simp_rw [hm]
+    rw [hp, ← mul_assoc, ← map_mul, MvPolynomial.C_mul_monomial, mul_one,
+      MvPolynomial.coeff_monomial, MvPolynomial.coeff_monomial]
+    by_cases h : e = d <;> simp [h, mul_comm]
+private lemma phiExpectationPoly_odd_eq_zero {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) (Q : MvPolynomial V ℝ)
+    (hQ : MvPolynomial.aeval (fun i ↦ -MvPolynomial.X i) Q = -Q) :
+    phiExpectationPoly C Q = 0 := by
+  rw [phiExpectationPoly_def]
+  have hodd : ∀ d ∈ Q.support, Odd (d.sum fun _ k ↦ k) := fun d hd ↦ by
+    have hc := congrArg (fun p : MvPolynomial V ℝ ↦ p.coeff d) hQ
+    rw [mvPolynomial_coeff_aeval_neg, MvPolynomial.coeff_neg] at hc
+    rcases Nat.even_or_odd (d.sum fun _ k ↦ k) with hev | hod
+    · rw [hev.neg_one_pow, one_mul] at hc
+      exact absurd (by linarith : Q.coeff d = 0) (MvPolynomial.mem_support_iff.mp hd)
+    · exact hod
+  have hsum_eval (phi : EuclideanSpace ℝ V) : MvPolynomial.eval (fun i ↦ phi i) Q =
+      ∑ d ∈ Q.support, Q.coeff d * (∏ i : V, phi i ^ d i) := by
+    conv_lhs => rw [Q.as_sum]; simp only [map_sum, MvPolynomial.eval_monomial]
+    exact Finset.sum_congr rfl fun d _ ↦ congrArg (Q.coeff d * ·)
+      (Finsupp.prod_of_support_subset d (Finset.subset_univ _) _ fun _ _ ↦ pow_zero _)
+  simp_rw [hsum_eval]
+  rw [MeasureTheory.integral_finsetSum _ fun d _ ↦ by
+    simpa [MvPolynomial.eval_prod] using (integrable_eval_multivariateGaussian_zero C
+      (∏ i : V, MvPolynomial.X i ^ d i)).const_mul (Q.coeff d)]
+  refine Finset.sum_eq_zero fun d hd ↦ ?_
+  rw [MeasureTheory.integral_const_mul, mul_eq_zero]; right
+  let s : Finset (Σ _ : V, ℕ) := Finset.univ.sigma fun i ↦ Finset.range (d i)
+  have hcard : s.card = d.sum fun _ k ↦ k := by
+    simp only [s, Finset.card_sigma, Finset.card_range]
+    exact (Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦
+      Finsupp.notMem_support_iff.mp hi).symm
+  have hprod_eq (phi : EuclideanSpace ℝ V) : (∏ i : V, phi i ^ d i) = ∏ u ∈ s, phi u.1 := by
+    simp only [s, Finset.prod_sigma, Finset.prod_const, Finset.card_range]
+  simp_rw [hprod_eq]
+  by_cases hC : C.PosSemidef
+  · exact integral_prod_eval_multivariateGaussian_zero_of_odd hC (by simpa [hcard] using hodd d hd)
+      Sigma.fst
+  · rw [ProbabilityTheory.multivariateGaussian_of_not_posSemidef 0 hC,
+      MeasureTheory.integral_dirac]
+    have hsne : s.Nonempty := Finset.card_pos.mp (hcard.symm ▸ (hodd d hd).pos)
+    exact Finset.prod_eq_zero hsne.choose_spec (by simp)
+private lemma coeff_constantCoeff_gExp {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) (F : PS2 V) (k : ℕ) :
+    PowerSeries.coeff k (constantCoeff (gExp C F)) =
+      gaussianExpectationPoly C (PowerSeries.coeff k (constantCoeff F)) := rfl
+private lemma coeff_phiExp {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) (p : PowerSeries (MvPolynomial V ℝ)) (k : ℕ) :
+    PowerSeries.coeff k (phiExp C p) = phiExpectationPoly C (PowerSeries.coeff k p) := rfl
+private lemma constantCoeff_pderiv_jPhiVar_of_even {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) {V_int : MvPolynomial V ℝ}
+    (hV : MvPolynomial.aeval (fun i ↦ -MvPolynomial.X i) V_int = V_int)
+    (O : V → MvPolynomial V ℝ) (x : V) :
+    constantCoeff (pderiv (jPhiVar x) (pertW'B C V_int O)) = 0 := by
+  have hz0 := constantCoeff_pertZ'B C V_int O
+  have hlog := congrArg constantCoeff (pderiv_seriesLog_mul hz0 (jPhiVar x))
+  rw [map_mul, hz0, mul_one] at hlog; rw [pertW'B_def, map_neg, map_neg, neg_eq_zero, hlog]
+  have hpz : constantCoeff (pderiv (jPhiVar x) (pertZ'B C V_int O)) =
+      (pertNormFactor C V_int)⁻¹ *
+        phiExp C (-(PowerSeries.C (MvPolynomial.X x) * expV0 V_int)) := by
+    rw [pertZ'B, Derivation.leibniz, pderiv_C, smul_zero, add_zero, smul_eq_mul, map_mul,
+      constantCoeff_C]; congr 1
+    have hsrc : pderiv (jPhiVar x) (srcExp O) = -cc2 (MvPolynomial.X (.inl x)) := by
+      classical simp [srcExp, srcBExp, Derivation.leibniz, cc2, jPhiVar, jBVar, rhoVar, alphaVar,
+        pderiv_X, Pi.single_apply]
+    rw [gExp, mc_pderiv, ← gExp, intSer, Derivation.leibniz, intFactor, pderiv_C, smul_zero,
+      add_zero, smul_eq_mul, pderiv_seriesExp (by simp [srcExp, srcBExp]), hsrc]
+    ext k
+    rw [coeff_constantCoeff_gExp, coeff_phiExp, map_mul MvPowerSeries.constantCoeff,
+      MvPowerSeries.constantCoeff_C, map_mul MvPowerSeries.constantCoeff,
+      map_neg MvPowerSeries.constantCoeff, cc2, MvPowerSeries.constantCoeff_C,
+      constantCoeff_seriesExp (by simp [srcExp, srcBExp]), mul_one]
+    have hmap : PowerSeries.map (renameInlHom V) (-(PowerSeries.C (MvPolynomial.X x) *
+        expV0 V_int)) = PowerSeries.map (renameInlHom V) (expV0 V_int) *
+        (-PowerSeries.C (MvPolynomial.X (.inl x))) := by
+      simp [map_neg, map_mul, renameInlHom, mul_comm]
+    rw [← hmap, PowerSeries.coeff_map]
+    change gaussianExpectationPoly C (MvPolynomial.rename Sum.inl _) = _
+    rw [gExpPoly_inl]
+  rw [hpz, mul_eq_zero]; right; ext k
+  rw [coeff_phiExp, map_neg, map_zero,
+    show ∀ q, phiExpectationPoly C (-q) = -phiExpectationPoly C q from
+      fun q ↦ by simp [phiExpectationPoly_def, integral_neg],
+    neg_eq_zero, PowerSeries.coeff_C_mul]
+  refine phiExpectationPoly_odd_eq_zero C _ ?_
+  have hev : MvPolynomial.aeval (fun i ↦ -MvPolynomial.X i) (PowerSeries.coeff k (expV0 V_int)) =
+      PowerSeries.coeff k (expV0 V_int) := by
+    let σHom : MvPolynomial V ℝ →+* MvPolynomial V ℝ :=
+      (MvPolynomial.aeval (fun i ↦ -(MvPolynomial.X i : MvPolynomial V ℝ))).toRingHom
+    have hsub : PowerSeries.HasSubst
+        (-(PowerSeries.X : PowerSeries (MvPolynomial V ℝ)) * PowerSeries.C V_int) :=
+      PowerSeries.HasSubst.of_constantCoeff_zero' (by simp)
+    have hmap : PowerSeries.map σHom (expV0 V_int) = expV0 V_int := by
+      change MvPowerSeries.map σHom (expV0 V_int) = expV0 V_int
+      rw [expV0, seriesExp_def, PowerSeries.map_subst hsub, PowerSeries.map_exp]
+      have harg : MvPowerSeries.map σHom (-(PowerSeries.X : PowerSeries (MvPolynomial V ℝ)) *
+          PowerSeries.C V_int) = -PowerSeries.X * PowerSeries.C V_int := by
+        rw [map_mul, map_neg]
+        refine congrArg₂ (· * ·) (congrArg Neg.neg (PowerSeries.map_X σHom)) ?_
+        change PowerSeries.map σHom (PowerSeries.C V_int) = PowerSeries.C V_int
+        rw [PowerSeries.map_C, show σHom V_int = V_int from hV]
+      rw [harg]
+    simpa [PowerSeries.coeff_map, σHom] using congrArg (PowerSeries.coeff k) hmap
+  rw [map_mul, MvPolynomial.aeval_X, hev, neg_mul]
+private lemma constantCoeff_pderiv_jBVar_pertW'B {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) (V_int : MvPolynomial V ℝ) (O : V → MvPolynomial V ℝ) (x : V) :
+    constantCoeff (pderiv (jBVar x) (pertW'B C V_int O)) = 0 := by
+  have hcc := congrArg constantCoeff (satisfiesWardIdentity_pertW'B C V_int O x)
+  simp only [map_neg, map_sub, map_mul, constantCoeff_X, zero_mul, sub_zero, neg_zero] at hcc
+  exact hcc.symm
+private lemma phiExpectationPoly_X_mul_X {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) (hC : C.PosSemidef) (x y : V) :
+    phiExpectationPoly C (MvPolynomial.X x * MvPolynomial.X y) = C x y := by
+  rw [phiExpectationPoly_def]; simp only [map_mul, MvPolynomial.eval_X]
+  have hcov := ProbabilityTheory.covariance_eval_multivariateGaussian (μ := 0) hC x y
+  have hmean (z : V) : (∫ phi : EuclideanSpace ℝ V, phi z ∂multivariateGaussian 0 C) = 0 := by
+    have hmp := measurePreserving_eval_multivariateGaussian (μ := 0) hC (i := z)
+    simp only [PiLp.zero_apply] at hmp
+    rw [show (∫ phi : EuclideanSpace ℝ V, phi z ∂multivariateGaussian 0 C) =
+      ∫ t : ℝ, t ∂gaussianReal 0 (C z z).toNNReal from by
+        rw [← hmp.map_eq, integral_map (by fun_prop) (by fun_prop)], integral_id_gaussianReal]
+  have hmem (z : V) :
+      MemLp (fun phi : EuclideanSpace ℝ V ↦ phi z) 2 (multivariateGaussian 0 C) :=
+    (memLp_id_gaussianReal 2).comp_measurePreserving
+      (measurePreserving_eval_multivariateGaussian (μ := 0) hC)
+  rw [ProbabilityTheory.covariance_eq_sub (hmem x) (hmem y), hmean x, hmean y, mul_zero,
+    sub_zero] at hcov; exact hcov
+private lemma const_pderiv2_pertZ'B {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) (hC : C.PosSemidef) (V_int : MvPolynomial V ℝ)
+    (O : V → MvPolynomial V ℝ) (u v : V ⊕ V) :
+    PowerSeries.constantCoeff (constantCoeff (pderiv (Sum.elim jPhiVar jBVar v)
+      (pderiv (Sum.elim jPhiVar jBVar u) (pertZ'B C V_int O)))) = match u, v with
+      | .inl x, .inl y => C x y | .inr x, .inr y => if x = y then 1 else 0 | _, _ => 0 := by
+  let pTerm : V ⊕ V → Poly2 V :=
+    Sum.elim (fun x ↦ -MvPolynomial.X (.inl x)) (fun x ↦ -MvPolynomial.X (.inr x))
+  have hp_src (w : V ⊕ V) : pderiv (Sum.elim jPhiVar jBVar w) (srcExp O) = cc2 (pTerm w) := by
+    rcases w with x | x <;> classical simp [srcExp, srcBExp, Derivation.leibniz, cc2, pTerm,
+      jPhiVar, jBVar, pderiv_X, Pi.single_apply, rhoVar, alphaVar]
+  have hp_int : pderiv (Sum.elim jPhiVar jBVar v)
+      (pderiv (Sum.elim jPhiVar jBVar u) (intSer V_int O)) =
+      intFactor V_int * (cc2 (pTerm u * pTerm v) * seriesExp (srcExp O)) := by
+    rw [intSer, Derivation.leibniz, intFactor, pderiv_C, smul_zero, add_zero, smul_eq_mul,
+      pderiv_seriesExp (by simp [srcExp, srcBExp]), hp_src u, Derivation.leibniz, pderiv_C,
+      smul_zero, add_zero, smul_eq_mul, Derivation.leibniz, pderiv_C, smul_zero, add_zero,
+      smul_eq_mul, pderiv_seriesExp (by simp [srcExp, srcBExp]), hp_src v]
+    simp only [cc2, map_mul]; ring
+  have hcc_Z : PowerSeries.constantCoeff (constantCoeff (pderiv (Sum.elim jPhiVar jBVar v)
+      (pderiv (Sum.elim jPhiVar jBVar u) (pertZ'B C V_int O)))) =
+      gaussianExpectationPoly C (pTerm u * pTerm v) := by
+    rw [pertZ'B, Derivation.leibniz, pderiv_C, smul_zero, add_zero, smul_eq_mul,
+      Derivation.leibniz, pderiv_C, smul_zero, add_zero, smul_eq_mul, gExp, mc_pderiv, mc_pderiv,
+      hp_int, map_mul MvPowerSeries.constantCoeff, MvPowerSeries.constantCoeff_C, map_mul,
+      PowerSeries.constantCoeff_inv, constantCoeff_pertNormFactor, inv_one, one_mul, ← gExp,
+      ← PowerSeries.coeff_zero_eq_constantCoeff, coeff_constantCoeff_gExp]
+    rw [PowerSeries.coeff_zero_eq_constantCoeff, map_mul (MvPowerSeries.constantCoeff)]
+    dsimp only [intFactor]
+    rw [MvPowerSeries.constantCoeff_C, map_mul (MvPowerSeries.constantCoeff)]
+    dsimp only [cc2]
+    rw [MvPowerSeries.constantCoeff_C, constantCoeff_seriesExp (by simp [srcExp, srcBExp]), mul_one,
+      map_mul PowerSeries.constantCoeff, ← PowerSeries.coeff_zero_eq_constantCoeff,
+      PowerSeries.coeff_map, PowerSeries.coeff_zero_eq_constantCoeff, cc_expV0, map_one, one_mul,
+      PowerSeries.coeff_C]; simp
+  rw [hcc_Z]; rcases u with x | x <;> rcases v with y | y
+  · dsimp only [pTerm, Sum.elim_inl]
+    rw [neg_mul_neg, show MvPolynomial.X (Sum.inl x) * MvPolynomial.X (Sum.inl y) =
+      MvPolynomial.rename Sum.inl (MvPolynomial.X x * MvPolynomial.X y) by simp,
+      gExpPoly_inl, phiExpectationPoly_X_mul_X C hC x y]
+  · simp only [pTerm, Sum.elim_inl, Sum.elim_inr, neg_mul_neg]
+    rw [mul_comm, gExpPoly_X_mul, ← MvPolynomial.rename_X Sum.inl x, pderiv_inr_rename_inl]
+    simp [gaussianExpectationPoly_def]
+  · simp only [pTerm, Sum.elim_inr, Sum.elim_inl, neg_mul_neg]
+    rw [gExpPoly_X_mul, ← MvPolynomial.rename_X Sum.inl y, pderiv_inr_rename_inl]
+    simp [gaussianExpectationPoly_def]
+  · simp only [pTerm, Sum.elim_inr, neg_mul_neg]; rw [gExpPoly_X_mul, MvPolynomial.pderiv_X]
+    by_cases hxy : x = y
+    · subst hxy; simp [gaussianExpectationPoly_def]
+    · simp [Ne.symm hxy, hxy, gaussianExpectationPoly_def]
+/-- **Existence of Constructive Formal Legendre Inverse and `Γ'_B` (Eqs. (25)–(26))**. -/
+theorem exists_pertGamma'B_of_vev_zero {V : Type*} [Fintype V] [DecidableEq V]
+    (C : Matrix V V ℝ) (hC : C.PosSemidef) (hdet : C.det ≠ 0)
+    (V_int : MvPolynomial V ℝ) (O : V → MvPolynomial V ℝ)
+    (hvev : ∀ x : V, constantCoeff (pderiv (jPhiVar x) (pertW'B C V_int O)) = 0) :
+    ∃ (jPhi jB : V → MvPowerSeries (FieldVar V) (PowerSeries ℝ))
+      (Γ' : MvPowerSeries (FieldVar V) (PowerSeries ℝ)), HasSubst (legendreJMap jPhi jB) ∧
+      (∀ x : V, subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) (pertW'B C V_int O)) =
+        X (phiFieldVar x)) ∧
+      (∀ x : V, subst (legendreJMap jPhi jB) (pderiv (jBVar x) (pertW'B C V_int O)) =
+        X (bFieldVar x)) ∧
+      subst (legendreJMap jPhi jB) (pertW'B C V_int O) =
+        Γ' + ∑ x : V, (jPhi x * X (phiFieldVar x) + jB x * X (bFieldVar x)) ∧
+      SatisfiesGammaWardIdentity Γ' := by
+  let W' := pertW'B C V_int O
+  let F : SourceVar V → MvPowerSeries (SourceVar V) (PowerSeries ℝ) := fun s ↦ match s with
+    | .inl x => pderiv (jPhiVar x) W' | .inr (.inl x) => pderiv (jBVar x) W'
+    | .inr (.inr (.inl x)) => X (rhoVar x) | .inr (.inr (.inr ())) => X alphaVar
+  have hF0 : ∀ s, constantCoeff (F s) = 0 := by
+    rintro (x | x | x | ⟨⟩) <;>
+      first | exact hvev x | exact constantCoeff_pderiv_jBVar_pertW'B C V_int O x | simp [F]
+  let M : Matrix (SourceVar V) (SourceVar V) (PowerSeries ℝ) :=
+    Matrix.of fun i j ↦ coeff (Finsupp.single j 1) (F i)
+  let B_ur : Matrix (V ⊕ V) (V ⊕ Unit) ℝ := Matrix.of fun i j ↦ PowerSeries.constantCoeff
+    (coeff (Finsupp.single (.inr (.inr j)) 1) (F (Sum.elim jPhiVar jBVar i)))
+  let B : Matrix ((V ⊕ V) ⊕ (V ⊕ Unit)) ((V ⊕ V) ⊕ (V ⊕ Unit)) ℝ :=
+    Matrix.fromBlocks (Matrix.fromBlocks (-C) (0 : Matrix V V ℝ) (0 : Matrix V V ℝ)
+      (-1 : Matrix V V ℝ)) B_ur 0 (1 : Matrix (V ⊕ Unit) (V ⊕ Unit) ℝ)
+  let eAss : (V ⊕ V) ⊕ (V ⊕ Unit) ≃ SourceVar V := Equiv.sumAssoc V V (V ⊕ Unit)
+  have hsplit : Matrix.reindex eAss.symm eAss.symm (M.map PowerSeries.constantCoeff) = B := by
+    have hz0 : constantCoeff (pertZ'B C V_int O) = 1 := constantCoeff_pertZ'B C V_int O
+    have hlog2 (u v : V ⊕ V) : PowerSeries.constantCoeff (coeff
+        (Finsupp.single (Sum.elim jPhiVar jBVar v) 1) (pderiv (Sum.elim jPhiVar jBVar u) W')) =
+        -PowerSeries.constantCoeff (constantCoeff (pderiv (Sum.elim jPhiVar jBVar v)
+          (pderiv (Sum.elim jPhiVar jBVar u) (pertZ'B C V_int O)))) := by
+      have hcc (w : V ⊕ V) : PowerSeries.constantCoeff (constantCoeff
+          (pderiv (Sum.elim jPhiVar jBVar w) (pertZ'B C V_int O))) = 0 := by
+        have hp := congrArg constantCoeff (pderiv_seriesLog_mul hz0 (Sum.elim jPhiVar jBVar w))
+        rw [map_mul, hz0, mul_one] at hp
+        have hw0 : constantCoeff (pderiv (Sum.elim jPhiVar jBVar w) W') = 0 := by
+          rcases w with x | x <;>
+            [exact hvev x; exact constantCoeff_pderiv_jBVar_pertW'B C V_int O x]
+        dsimp only [W'] at hw0
+        rw [pertW'B_def, map_neg, map_neg, neg_eq_zero] at hw0; rw [hp] at hw0; rw [hw0, map_zero]
+      have hd := congrArg (constantCoeff ∘ pderiv (Sum.elim jPhiVar jBVar v))
+        (pderiv_seriesLog_mul hz0 (Sum.elim jPhiVar jBVar u))
+      simp only [Function.comp_apply, Derivation.leibniz, map_add, map_mul, hz0, smul_eq_mul,
+        one_mul] at hd
+      have hc := congrArg PowerSeries.constantCoeff hd
+      simp only [map_add, map_mul, hcc v, mul_zero, zero_add] at hc
+      have h1 := constantCoeff_iterate_pderiv (v := Sum.elim jPhiVar jBVar v) (r := 1)
+        (pderiv (Sum.elim jPhiVar jBVar u) (seriesLog (pertZ'B C V_int O)))
+      simp only [Nat.factorial_one, Nat.cast_one, one_mul, Function.iterate_one] at h1
+      dsimp only [W']; rw [pertW'B_def, map_neg, map_neg, map_neg, ← h1, hc]
+    ext i j
+    rcases i with (x | x) | (x | ⟨⟩) <;> rcases j with (y | y) | (y | ⟨⟩)
+    · simpa [B, M, F, eAss, Matrix.fromBlocks, jPhiVar] using (hlog2 (.inl x) (.inl y)).trans
+        (congrArg Neg.neg (const_pderiv2_pertZ'B C hC V_int O (.inl x) (.inl y)))
+    · simpa [B, M, F, eAss, Matrix.fromBlocks, jPhiVar, jBVar] using
+        (hlog2 (.inl x) (.inr y)).trans (congrArg Neg.neg
+          (const_pderiv2_pertZ'B C hC V_int O (.inl x) (.inr y)))
+    · rfl
+    · rfl
+    · simpa [B, M, F, eAss, Matrix.fromBlocks, jPhiVar, jBVar] using
+        (hlog2 (.inr x) (.inl y)).trans (congrArg Neg.neg
+          (const_pderiv2_pertZ'B C hC V_int O (.inr x) (.inl y)))
+    · simpa [B, M, F, eAss, Matrix.fromBlocks, jBVar, Matrix.one_apply, eq_comm] using
+        (hlog2 (.inr x) (.inr y)).trans (congrArg Neg.neg
+          (const_pderiv2_pertZ'B C hC V_int O (.inr x) (.inr y)))
+    all_goals simp [B, M, F, eAss, B_ur, Matrix.fromBlocks, Matrix.one_apply, rhoVar, alphaVar,
+      jPhiVar, jBVar, coeff_X, Finsupp.single_eq_single_iff, eq_comm]
+  have hunit : IsUnit M.det := by
+    rw [PowerSeries.isUnit_iff_constantCoeff, isUnit_iff_ne_zero, RingHom.map_det]
+    change (M.map PowerSeries.constantCoeff).det ≠ 0
+    have hdetM : (M.map PowerSeries.constantCoeff).det = B.det := by
+      rw [← hsplit, Matrix.det_reindex_self]
+    have hBdet : B.det =
+        (-1 : ℝ) ^ Fintype.card V * C.det * ((-1 : ℝ) ^ Fintype.card V * 1) * 1 := by
+      dsimp only [B]; rw [Matrix.det_fromBlocks_zero₂₁, Matrix.det_fromBlocks_zero₂₁,
+        Matrix.det_neg, Matrix.det_neg, Matrix.det_one, Matrix.det_one]
+    have hsq : (-1 : ℝ) ^ Fintype.card V * (-1 : ℝ) ^ Fintype.card V = 1 := by
+      rw [← mul_pow]; norm_num
+    rw [hdetM, hBdet, show
+      (-1 : ℝ) ^ Fintype.card V * C.det * ((-1 : ℝ) ^ Fintype.card V * 1) * 1 = C.det by
+        linear_combination C.det * hsq]; exact hdet
+  let uInv : PowerSeries ℝ := ((hunit.unit⁻¹ : (PowerSeries ℝ)ˣ) : PowerSeries ℝ)
+  let M_inv : Matrix (SourceVar V) (SourceVar V) (PowerSeries ℝ) := uInv • M.adjugate
+  have hMinv : M * M_inv = 1 := by
+    have hinv_det : uInv * M.det = 1 :=
+      (congrArg (uInv * ·) hunit.unit_spec.symm).trans (Units.inv_mul hunit.unit)
+    exact (Matrix.mul_smul ..).trans ((congrArg (uInv • ·)
+      (Matrix.mul_adjugate M)).trans (by rw [smul_smul, hinv_det, one_smul]))
+  obtain ⟨G, hG0, hGF⟩ := mvPowerSeries_inverse_exists F hF0 M_inv hMinv
+  have haG : HasSubst G := hasSubst_of_constantCoeff_zero hG0
+  let jPhi : V → MvPowerSeries (FieldVar V) (PowerSeries ℝ) := fun x ↦ G (jPhiVar x)
+  let jB : V → MvPowerSeries (FieldVar V) (PowerSeries ℝ) := fun x ↦ G (jBVar x)
+  have ha : HasSubst (legendreJMap jPhi jB) :=
+    hasSubst_legendreJMap (fun x ↦ hG0 (jPhiVar x)) (fun x ↦ hG0 (jBVar x))
+  have hG_eq : G = legendreJMap jPhi jB := by
+    ext1 s; rcases s with x | x | x | ⟨⟩ <;> first | rfl |
+      simpa [F, legendreJMap, rhoVar, rhoFieldVar, subst_X haG] using hGF (rhoVar x) |
+      simpa [F, legendreJMap, alphaVar, alphaFieldVar, subst_X haG] using hGF alphaVar
+  have hphi_st (x : V) : subst (legendreJMap jPhi jB) (pderiv (jPhiVar x) W') =
+      X (phiFieldVar x) := by rw [← hG_eq]; exact hGF (jPhiVar x)
+  have hB_st (x : V) : subst (legendreJMap jPhi jB) (pderiv (jBVar x) W') =
+      X (bFieldVar x) := by rw [← hG_eq]; exact hGF (jBVar x)
+  exact ⟨jPhi, jB, legendreGamma W' jPhi jB, ha, hphi_st, hB_st,
+    subst_legendreJMap_eq_legendreGamma W' jPhi jB,
+    satisfiesGammaWardIdentity_of_satisfiesWardIdentity
+      (satisfiesWardIdentity_pertW'B C V_int O) ha hphi_st hB_st⟩
+/-- Concrete `λφ⁴` witness for the constructive 1PI effective action `Γ'_B`. -/
+theorem phi4_exists_pertGamma'B (lam : ℝ) :
+    ∃ (jPhi jB : Fin 2 → MvPowerSeries (FieldVar (Fin 2)) (PowerSeries ℝ))
+      (Γ' : MvPowerSeries (FieldVar (Fin 2)) (PowerSeries ℝ)),
+      HasSubst (legendreJMap jPhi jB) ∧
+      (∀ x : Fin 2, subst (legendreJMap jPhi jB)
+        (pderiv (jPhiVar x) (pertW'B 1 (phi4Interaction lam) (compositePowerMvPoly 2))) =
+        X (phiFieldVar x)) ∧
+      (∀ x : Fin 2, subst (legendreJMap jPhi jB)
+        (pderiv (jBVar x) (pertW'B 1 (phi4Interaction lam) (compositePowerMvPoly 2))) =
+        X (bFieldVar x)) ∧
+      subst (legendreJMap jPhi jB) (pertW'B 1 (phi4Interaction lam) (compositePowerMvPoly 2)) =
+        Γ' + ∑ x : Fin 2, (jPhi x * X (phiFieldVar x) + jB x * X (bFieldVar x)) ∧
+      SatisfiesGammaWardIdentity Γ' := by
+  refine exists_pertGamma'B_of_vev_zero (1 : Matrix (Fin 2) (Fin 2) ℝ) .one (by simp)
+    (phi4Interaction lam) (compositePowerMvPoly 2) (constantCoeff_pderiv_jPhiVar_of_even _ ?_ _)
+  have h4 (t : MvPolynomial (Fin 2) ℝ) : (-t) ^ 4 = t ^ 4 := by ring
+  simp [phi4Interaction, map_smul, map_add, map_pow, h4]
+end PerturbativeGammaB
+end EffectiveActionGamma
 end Papers.arxiv_2501_17138

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Max Getter, "Digital implementations of
-   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v1),
+   deep feature extractors are intrinsically informative", arXiv:2502.15004 (v3),
    https://arxiv.org/abs/2502.15004, DOI: https://doi.org/10.1109/SampTA64769.2025.11133552.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,12 +21,12 @@ import Mathlib.MeasureTheory.Measure.Count
 # General LCA Group Scattering Energy Decay (Theorem III.4 and Appendix D)
 
 Formalizes Section III.B (Theorem III.4) and Appendix D of Max Getter, *"Digital implementations
-of deep feature extractors are intrinsically informative"* (`arXiv:2502.15004v1`), plus concrete
+of deep feature extractors are intrinsically informative"* (`arXiv:2502.15004v3`), plus concrete
 intended-domain non-vacuity witnesses on $G_2 = \mathrm{Multiplicative}(\mathbb{Z}/2\mathbb{Z})$
 and $G_4 = \mathrm{Multiplicative}(\mathbb{Z}/4\mathbb{Z})$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 

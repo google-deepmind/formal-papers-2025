@@ -1,5 +1,7 @@
 # Asymptotic Fluctuations of Smooth Linear Statistics of Independently Perturbed Lattices
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Gabriel Mastrilli, *Asymptotic fluctuations of smooth linear
 statistics of independently perturbed lattices* (`arXiv:2503.02627v1`).
 
@@ -41,11 +43,11 @@ The following six discrepancies were identified in `main.tex`
 `Papers/arxiv_2503_02627/`:
 
 1. **Missing $4\pi^2$ factor in the $L^2$ dimension-$2$ limiting variance** (Theorem 1.1(2),
-   `main.tex:105-106`, and Theorem 3.2, `main.tex:377-390`): under the paper's
-   characteristic-function convention $\varphi(t) = \mathbb{E}[e^{2\pi i t \cdot \xi_0}]$
+   `main.tex:105-106`, Theorem 3.2, `main.tex:377-390`, and Eq. (10), `main.tex:303`): under the
+   paper's characteristic-function convention $\varphi(t) = \mathbb{E}[e^{2\pi i t \cdot \xi_0}]$
    (Section 1.4, `main.tex:159`),
    $1 - |\varphi(x/r)|^2 = 2\,\mathbb{E}[\sin^2(\pi(\xi - \xi')\cdot x / r)]$ rather than
-   $2\,\mathbb{E}[\sin^2((\xi - \xi')\cdot x / (2r))]$ (`main.tex:384`), giving limiting variance
+   $2\,\mathbb{E}[\sin^2((\xi - \xi')\cdot x / (2r))]$ (`main.tex:303,384`), giving limiting variance
    coefficient $2\pi^2$ rather than $1/2$.
    - Counterexample: `Papers.arxiv_2503_02627.not_thm_tcl_var_bouded_half_coeff`
      (`Papers/arxiv_2503_02627/GaussianDimTwoL2.lean`, with $f(x) = e^{-\|x\|^2}$ and
@@ -87,7 +89,8 @@ The following six discrepancies were identified in `main.tex`
 
 5. **Omitted non-degeneracy assumptions in the stationary $L^2$-coupling lemma** (Lemma 5.2,
    `main.tex:847-852`): unlike Theorem 1.1 (`main.tex:99`) and Lemma 3.1 (`main.tex:288`),
-   Lemma 5.2 omits $\exists x_0,\, f(x_0) \neq 0$ and non-degeneracy
+   Lemma 5.2 omits $\exists x_0,\, f(x_0) \neq 0$ (which ensures $\mathrm{Var}[T_r^0] > 0$ for the
+   ratio $\mathbb{E}[(T_r^0 - T_r^1)^2] / \mathrm{Var}[T_r^0]$) and non-degeneracy
    $\neg \exists c,\, \xi_0 = c\text{ a.s.}$; when $\xi_x \equiv 0$, $d = 1$, and
    $f(x) = e^{-\pi \|x\|^2}$, $\mathrm{Var}[T_r^0] = 0$ while $\mathbb{E}[(T_r^0 - T_r^1)^2] > 0$.
    - Counterexample: `Papers.arxiv_2503_02627.not_lemma_diff_non_stat_stat_of_const`
@@ -103,11 +106,21 @@ The following six discrepancies were identified in `main.tex`
    - Repaired statements: `Papers.arxiv_2503_02627.lemma_char_and_moment`,
      `Papers.arxiv_2503_02627.lemma_char_and_moment_perturbationCharFun` ($0 \le \mu < \alpha$).
 
+Minor formalization adjustments:
+- **Unused parameter in Lemma 4.2** (`main.tex:704`): the statement lists an unused parameter
+  $t \in \mathbb{R}$, which is omitted in `Papers.arxiv_2503_02627.lemma_al_sup_1remainder_term`
+  (`Papers/arxiv_2503_02627/AlphaStableTailBounds.lean`).
+- **Measurability in Karamata's representation** (Proposition B.1, `main.tex:1036-1045`):
+  `Papers.arxiv_2503_02627.prop_slwy` (`Papers/arxiv_2503_02627/Appendix.lean`) includes the
+  standard Borel measurability hypothesis `Measurable L` required by Karamata's representation
+  theorem; `Papers/arxiv_2503_02627/GaussianRegVarCumulants.lean` constructs a measurable
+  surrogate $L_1 \sim L$ from `HasCharFunRadialAsymptotic` so Theorems 1.1(4) and 3.4 do not
+  require measurability of $L$.
+
 ## Module Map
 
 | Module | Contents |
 | --- | --- |
-| `Papers/arxiv_2503_02627.lean` | Umbrella module re-exporting all 23 paper modules. |
 | `FourierCharFun.lean` | Lattice embedding $\mathbb{Z}^d \hookrightarrow \mathbb{R}^d$, uniform cube measure, $2\pi$-Fourier transform $\mathcal{F}[f]$, perturbation characteristic function $\varphi$, Schwartz dilations/powers, and iterated convolutions. |
 | `Defs.lean` | Non-stationary and stationary linear statistics $T_r^0, T_r^1, T_r^i$, dimension-$1$ Euclidean/Schwartz equivalences, symmetric $\alpha$-stable law $S_\alpha$, and block-count cumulant partition identity. |
 | `Appendix.lean` | Appendix A (`prop_lim_al`, `lemma_char_and_moment`, and counterexample `not_integrable_norm_rpow_neg_one_gaussian`) and Appendix B (`prop_slwy`). |

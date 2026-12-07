@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,8 +19,8 @@ import Mathlib.Topology.Order.LiminfLimsup
 /-!
 # Sensitivity Notions and Tent-Map Counterexamples
 
-This module formalizes Section 6 of `arXiv:2507.12272` under standard Lean axioms, establishing the
-implication hierarchy among strong sensitivity, Hausdorff set-sensitivity, weak sensitivity, and
+This module formalizes Section 6 of `arXiv:2507.12272v1` under standard Lean axioms, establishing
+the implication hierarchy among strong sensitivity, Hausdorff set-sensitivity, weak sensitivity, and
 Li--Yorke sensitivity for compact-valued upper semicontinuous correspondences, together with the
 constant-map remark and the tent-map counterexamples separating each implication.
 
@@ -29,19 +29,18 @@ constant-map remark and the tent-map counterexamples separating each implication
 - Hierarchy implications: `isSetSensitive_of_isStronglySensitive`,
   `isWeaklySensitive_of_isSetSensitive`, `isWeaklySensitive_of_isStronglySensitive`
   (Proposition 6.1), `isWeaklySensitive_of_isDevaneySensitive` (Lemma 6.2), and
-  `isSetSensitive_of_isLiYorkeSensitive` (Proposition 6.4).
+  `isSetSensitive_of_isLiYorkeSensitive` (Proposition 6.6).
 - Constant-map remark: `constUnivMap` and `isWeaklySensitive_and_not_isSetSensitive_constUnivMap`.
 - Tent-map examples: `tentMap`, `isDevaneySensitive_tentMap`,
   `exists_hasSingleDenseOrbit_tentMap`, `sensExampleF`,
-  `isSetSensitive_and_not_isStronglySensitive_sensExampleF` (Example 6.3, Affirmation 1),
+  `isSetSensitive_and_not_isStronglySensitive_sensExampleF` (Example 6.3, Affirmation 6.4),
   `sensExampleG`, `isWeaklySensitive_and_not_isSetSensitive_sensExampleG` (Example 6.3,
-  Affirmation 2), and `not_isLiYorkeSensitive_sensExampleF` (Example 6.5).
+  Affirmation 6.5), and `not_isLiYorkeSensitive_sensExampleF` (Example 6.7).
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 6 (`\label{Sensitive}`): Proposition 6.1 (`\label{prop8uy61}`),
-  constant-map remark, Lemma 6.2 (`\label{lem1}`), Example 6.3 (`\label{ex00}`, `\label{aff1}`),
-  Proposition 6.4 (`\label{propbshdgst}`), and Example 6.5.
+- `arXiv:2507.12272v1`, Section 6: Proposition 6.1, constant-map remark, Lemma 6.2,
+  Example 6.3 (Affirmations 6.4 and 6.5), Proposition 6.6, and Example 6.7.
 
 ## Formalization notes
 
@@ -179,7 +178,7 @@ end SetValuedIterHelpers
 
 section HierarchyAndExamples
 
-/-- **Proposition 6.1 (`\label{prop8uy61}`, `(1) → (2)`)**: Every strongly sensitive compact-valued
+/-- **Proposition 6.1 (`(1) → (2)`)**: Every strongly sensitive compact-valued
 map on a compact metric space is Hausdorff set-sensitive. -/
 theorem isSetSensitive_of_isStronglySensitive {X : Type*} [MetricSpace X] [CompactSpace X]
     {F : X → TopologicalSpace.NonemptyCompacts X}
@@ -198,7 +197,7 @@ theorem isSetSensitive_of_isStronglySensitive {X : Type*} [MetricSpace X] [Compa
     (hausdorffEDist_setMapIter_ne_top F m m x y)
   exact not_lt_of_ge (hvnot u hux) (dist_comm u v ▸ huv)
 
-/-- **Proposition 6.1 (`\label{prop8uy61}`, `(2) → (3)`)**: Every Hausdorff set-sensitive
+/-- **Proposition 6.1 (`(2) → (3)`)**: Every Hausdorff set-sensitive
 upper semicontinuous compact-valued map on a metric space is weakly sensitive. -/
 theorem isWeaklySensitive_of_isSetSensitive {X : Type*} [MetricSpace X]
     {F : X → TopologicalSpace.NonemptyCompacts X}
@@ -280,7 +279,7 @@ theorem isWeaklySensitive_and_not_isSetSensitive_constUnivMap
       Metric.hausdorffDist_self_zero] at hhaus
     linarith
 
-/-- **Lemma 6.2 (`\label{lem1}`)**: If `f : X → X` is sensitive in the sense of Devaney and
+/-- **Lemma 6.2**: If `f : X → X` is sensitive in the sense of Devaney and
 `f^n(x) ∈ F^n(x)` for all `x ∈ X` and `n ≥ 1`, then `F` is weakly sensitive. -/
 theorem isWeaklySensitive_of_isDevaneySensitive {X : Type*} [MetricSpace X]
     {F : X → TopologicalSpace.NonemptyCompacts X} {f : X → X}
@@ -507,7 +506,7 @@ private lemma exists_min_zero_iterate {t : unitInterval} {j : ℕ} (hj : tentMap
   have hex : ∃ n : ℕ, tentMap^[n] t = 0 := ⟨j, hj⟩
   exact ⟨Nat.find hex, Nat.find_min' hex hj, Nat.find_spec hex, fun l hl ↦ Nat.find_min hex hl⟩
 
-/-- **Example 6.3, Affirmation 1 (`\label{ex00}`, `\label{aff1}`)**: The correspondence
+/-- **Example 6.3, Affirmation 6.4**: The correspondence
 `sensExampleF` is Hausdorff set-sensitive but not strongly sensitive. -/
 theorem isSetSensitive_and_not_isStronglySensitive_sensExampleF :
     IsSetSensitive sensExampleF ∧ ¬ IsStronglySensitive sensExampleF := by
@@ -710,7 +709,7 @@ private lemma hausdorffDist_setMapIter_sensExampleG_le (t₀ x y : unitInterval)
     · exact ⟨tentMap^[n] x, mem_insert _ _, dist_comm (tentMap^[n] y) (tentMap^[n] x) ▸ le_rfl⟩
     · exact ⟨v, mem_insert_of_mem _ hvS, by simp⟩
 
-/-- **Example 6.3, Affirmation 2 (`\label{ex00}`)**: When `t₀ ∈ [0, 1]` has a dense orbit under
+/-- **Example 6.3, Affirmation 6.5**: When `t₀ ∈ [0, 1]` has a dense orbit under
 the tent map, the correspondence `G(t) = {t₀, T(t)}` is weakly sensitive but not Hausdorff
 set-sensitive. -/
 theorem isWeaklySensitive_and_not_isSetSensitive_sensExampleG {t₀ : unitInterval}
@@ -774,7 +773,7 @@ theorem isWeaklySensitive_and_not_isSetSensitive_sensExampleG {t₀ : unitInterv
     have h2 := hnear_univ m y hm_ge
     linarith
 
-/-- **Proposition 6.4 (`\label{propbshdgst}`)**: Every Li--Yorke sensitive compact-valued map
+/-- **Proposition 6.6**: Every Li--Yorke sensitive compact-valued map
 on a metric space is Hausdorff set-sensitive. -/
 theorem isSetSensitive_of_isLiYorkeSensitive {X : Type*} [MetricSpace X]
     {F : X → TopologicalSpace.NonemptyCompacts X}
@@ -794,7 +793,7 @@ theorem isSetSensitive_of_isLiYorkeSensitive {X : Type*} [MetricSpace X]
   obtain ⟨n, hn⟩ := hfreq.exists
   exact ⟨y, hy, n + 1, Nat.succ_pos n, le_of_lt hn⟩
 
-/-- **Example 6.5**: The correspondence `sensExampleF` of Example 6.3 is Hausdorff set-sensitive
+/-- **Example 6.7**: The correspondence `sensExampleF` of Example 6.3 is Hausdorff set-sensitive
 but not Li--Yorke sensitive. -/
 theorem not_isLiYorkeSensitive_sensExampleF :
     ¬ IsLiYorkeSensitive sensExampleF := by

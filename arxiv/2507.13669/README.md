@@ -1,5 +1,7 @@
 # Formalization of *A Note on Helicoidal Singular Minimal Surfaces*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Rafael López, *"A Note on Helicoidal Singular Minimal Surfaces"* (`arXiv:2507.13669v1`), proving the rigidity and classification of helicoidal $\alpha$-singular minimal surfaces in Euclidean 3-space.
 
 ## Source & Attribution

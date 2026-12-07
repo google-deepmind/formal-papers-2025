@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Zheng Dong, Yao Xie, "Deep
-   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v1),
-   https://arxiv.org/abs/2504.06364v1. Original paper copyright (c) 2025 the author(s), licensed
+   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v2),
+   https://arxiv.org/abs/2504.06364v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,10 +24,10 @@ import Mathlib.MeasureTheory.Function.L2Space
 /-!
 # Mercer Truncation, Discrete-Grid Kernel Rank, and Softplus Deep Kernels
 
-Formalizes Section 3.2 (Mercer's theorem `\eqref{eqn:kernel1}` and finite-rank asymmetric /
-indefinite kernel decomposition `\eqref{kernel}`), the Section 3.3 discrete-grid temporal kernel
+Formalizes Section 3.2 (Mercer's theorem Eq. (3) and finite-rank asymmetric /
+indefinite kernel decomposition Eq. (4)), the Section 3.3 discrete-grid temporal kernel
 rank comparison, and Section 3.4 (Softplus MLP deep kernels) of Cheng, Dong, and Xie, *Deep
-Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v1`).
+Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v2`).
 
 ## Main declarations
 
@@ -48,13 +48,13 @@ Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2504.06364v1`): Section 3.2
-  (`\eqref{eqn:kernel1}`, `\eqref{kernel}`, lines 312–342), Section 3.3 (lines 374–381), and
+- `final.tex` (`arXiv:2504.06364v2`): Section 3.2
+  (Eqs. (3)–(4), lines 312–342), Section 3.3 (lines 374–381), and
   Section 3.4 (lines 383–412).
 
 ## Formalization Notes
 
-- Section 3.3 (line 380 of `arXiv:2504.06364v1`) reports rank $197$ for the $200 \times 200$
+- Section 3.3 (line 380 of `arXiv:2504.06364v2`) reports rank $197$ for the $200 \times 200$
   zero-filled causal grid matrix of $k(t, t')$. Over exact real arithmetic, every subdiagonal
   entry at $t = t' + 1$ ($t' = 1, \ldots, 199$) is nonzero by `irrational_pi`, giving exact rank
   $N - 1 = 199$ (`syntheticCausalKernelMatrix_rank_200`,
@@ -76,7 +76,7 @@ namespace Papers.arxiv_2504_06364
 section MercerFiniteRank
 
 /-- Finite-rank asymmetric/indefinite kernel $k(x, x') = \sum_{r=1}^R \nu_r \psi_r(x) \phi_r(x')$
-(`\eqref{kernel}`, Section 3.2 of `arXiv:2504.06364v1`). -/
+(Eq. (4), Section 3.2 of `arXiv:2504.06364v2`). -/
 def finiteRankKernel {X : Type*} {R : ℕ} (ν : Fin R → ℝ) (ψ φ : Fin R → X → ℝ) (x x' : X) : ℝ :=
   ∑ r : Fin R, ν r * ψ r x * φ r x'
 /-- Definitional unfolding of `finiteRankKernel`. -/
@@ -111,8 +111,8 @@ theorem posSemidef_finiteRankKernel_symm {X : Type*} {R : ℕ}
       Finset.sum_congr rfl fun _ _ ↦ Finset.sum_congr rfl fun _ _ ↦ by ring
   rw [hquad]; exact Finset.sum_nonneg fun r _ ↦ mul_nonneg (hν r) (sq_nonneg _)
 
-/-- **Mercer's theorem and uniform finite-rank kernel approximation** (`\eqref{eqn:kernel1}`,
-`\eqref{kernel}`): on a compact metric space `(X, μ)` with finite open-positive Borel measure, any
+/-- **Mercer's theorem and uniform finite-rank kernel approximation** (Eqs. (3)–(4)):
+on a compact metric space `(X, μ)` with finite open-positive Borel measure, any
 continuous PSD kernel `K : C(X × X, ℝ)` admits eigenvalues `ν ≥ 0` and continuous eigenfunctions
 `φ` orthonormal on `{r | ν r ≠ 0}` whose symmetric `finiteRankKernel` truncations converge
 uniformly to `K` on `X × X` as `R → ∞`. -/

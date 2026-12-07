@@ -1,5 +1,7 @@
 # Fast and Simple Multiclass Data Segmentation (`arXiv:2508.09738`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, propositions, lemmas, theorems,
 corollaries, and appendix proofs of `arXiv:2508.09738` inside `namespace Papers.arxiv_2508_09738`,
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -8,7 +10,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
 
 - **Title**: *Fast and Simple Multiclass Data Segmentation: An Eigendecomposition and Projection-Free Approach*
 - **Authors**: Chiara Faccio, Margherita Porcelli, Francesco Rinaldi, Martin Stoll
-- **Source**: `arXiv:2508.09738` (https://arxiv.org/abs/2508.09738; DOI: https://doi.org/10.1137/25m1787719)
+- **Source**: `arXiv:2508.09738v2` (https://arxiv.org/abs/2508.09738; DOI: https://doi.org/10.1137/25m1787719)
 
 None.
 

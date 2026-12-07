@@ -45,7 +45,7 @@ and weighted $\tau$-SACP. All results are proved under standard Lean axioms.
   $L^1(\Sigma', X)$).
 - `tendsto_of_tendsto_genRadius_iff_forall_diam_lt`: Theorem 3.10 (diameter of $\delta$-centers).
 -/
-@[expose] public section
+public section
 open Bornology Filter MeasureTheory Metric Set Topology
 open scoped BigOperators ENNReal NNReal
 universe u
@@ -141,9 +141,9 @@ private lemma tendstoTau_smul {E : Type*} [NormedAddCommGroup E] [NormedSpace �
 
 end InternalHelpers
 
-/-! ### Proposition 3.6 (`\label{P5}`): Coordinate norm attainment -/
+/-! ### Proposition 3.4: Coordinate norm attainment -/
 
-section Proposition3_6
+section Proposition3_4
 
 private lemma sum_coord_eq_mul_of_gammaDualPair_eq_one
     {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -166,7 +166,7 @@ private lemma sum_coord_eq_mul_of_gammaDualPair_eq_one
   linarith [(Finset.sum_eq_zero_iff_of_nonneg fun j _ ↦ sub_nonneg.mpr (hle_i j)).mp
     hdiff_zero i (Finset.mem_univ i)]
 
-/-- **Proposition 3.6 (`\label{P5}`)**: If `f ∈ \ell_{\gamma^\circ}^N(X^*)` attains its unit norm
+/-- **Proposition 3.4**: If `f ∈ \ell_{\gamma^\circ}^N(X^*)` attains its unit norm
 at `x ∈ S_{\ell_\gamma^N(X)}`, then for every coordinate `i : Fin N` with `f_i ≠ 0` and
 `x_i ≠ 0`, `‖f_i‖⁻¹ • f_i` attains its norm on `S_X` (at `‖x_i‖⁻¹ • x_i`). -/
 theorem normAttainingDuals_coord_of_gammaDualPair_attained
@@ -188,7 +188,7 @@ theorem normAttainingDuals_coord_of_gammaDualPair_attained
         (‖x.toFun i‖⁻¹ * ‖x.toFun i‖) * (‖f.toFun i‖⁻¹ * ‖f.toFun i‖) by ring,
       inv_mul_cancel₀ hxi_pos.ne', inv_mul_cancel₀ hfi_pos.ne', mul_one]
 
-/-- **Proposition 3.6 (`\label{P5}`, smooth-norm case)**: When the monotone norm $\gamma$ on
+/-- **Proposition 3.4** (smooth-norm case): When the monotone norm $\gamma$ on
 $\mathbb{R}^N$ is additionally Fréchet smooth, every nonzero coordinate $f_i$ of a norm-attaining
 functional $(f_0, \dots, f_{N-1}) \in NA(\ell_\gamma^N(X))$ satisfies
 $\|f_i\|^{-1} f_i \in NA(X)$. -/
@@ -252,9 +252,9 @@ theorem not_normAttainingDuals_coord_of_nonSmooth
   refine ⟨γ, hγ, f, mem_normAttainingDuals_iff.mpr ⟨hf_norm, x, hx_norm, hfx⟩,
     fun h0 ↦ by have : ‖f₁‖ = 0 := (by simpa [f] using congrArg norm h0); linarith, ?_⟩
   have h1 : f.toFun 1 = f₁ := rfl; rw [h1, hf₁_norm, inv_one, one_smul]; exact hf₁_not
-end Proposition3_6
-/-! ### Theorem 3.7 (`\label{T9}`): $\tau$-ALUR stability of $\ell_\gamma^N(X)$ -/
-section Theorem3_7
+end Proposition3_4
+/-! ### Theorem 3.5: $\tau$-ALUR stability of $\ell_\gamma^N(X)$ -/
+section Theorem3_5
 private lemma rnNorm_eq_of_unit_pair
     {N : ℕ} [NeZero N] {γ : (Fin N → ℝ) → ℝ} [hγ : IsMonotoneRnNorm γ]
     (hγ_sc : IsStrictConvexRnNorm γ) {a w w₀ : Fin N → ℝ}
@@ -333,7 +333,7 @@ private lemma tendstoTau_gammaLp_of_coord
       ((WeakSpace.map (GammaLp.singleCoord γ i)).continuous.tendsto
         (toWeakSpace ℝ X (x.toFun i))).comp (hcoord i)
 
-/-- **Theorem 3.7 (`\label{T9}`)**: If $X$ is $\tau$-ALUR, then for every $N \ge 1$ and every
+/-- **Theorem 3.5**: If $X$ is $\tau$-ALUR, then for every $N \ge 1$ and every
 strictly convex monotone norm $\gamma : \mathbb{R}^N \to \mathbb{R}_{\ge 0}$, the product space
 $\ell_\gamma^N(X)$ is $\tau$-ALUR. -/
 theorem isTauALUR_gammaLp {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -417,20 +417,20 @@ theorem isTauALUR_gammaLp {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
         dsimp [v]; rw [smul_smul, mul_inv_cancel₀ (hc_pos n).ne', one_smul]]
       exact tendstoTau_smul mode hc_lim hy_i
   choose x hx using hex_coord; exact ⟨GammaLp.ofFun x, tendstoTau_gammaLp_of_coord hx⟩
-end Theorem3_7
-/-! ### Theorem 3.8: Characterization of $\tau$-ALUR via $\tau$-$\mathscr{F}_{scmn}$-SACP -/
-section Theorem3_8
+end Theorem3_5
+/-! ### Theorem 3.6: Characterization of $\tau$-ALUR via $\tau$-$\mathscr{F}_{scmn}$-SACP -/
+section Theorem3_6
 
-/-- Notation 3.2(3): the function family $\mathscr{F}_{scmn}$ induced by strictly convex
+/-- Section 3 Notation(3): the function family $\mathscr{F}_{scmn}$ induced by strictly convex
 monotone norms on $\mathbb{R}^N$ ($N \ge 1$). -/
-def familyScmn {X : Type*} : FunctionFamily X :=
+@[expose] def familyScmn {X : Type*} : FunctionFamily X :=
   gammaFamily fun _ γ ↦ IsMonotoneStrictConvexRnNorm γ
 
 /-- Bandyopadhyay–Li–Lin–Narayana (2008, Theorem 2.11): a Banach space $E$ is $\tau$-ALUR if and
 only if every proximinal nonempty closed convex subset of $E$ is approximatively $\tau$-compact
 and Chebyshev. -/
-def BandyopadhyayLiLinNarayanaThm211 (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (mode : TopologyMode) : Prop :=
+@[expose] def BandyopadhyayLiLinNarayanaThm211 (E : Type*) [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (mode : TopologyMode) : Prop :=
   IsTauALUR E mode ↔ ∀ V ∈ NonemptyClosedConvexSets E, NormedSpace.IsProximinal V →
       IsApproxTauCompact mode V ∧ NormedSpace.IsChebyshev V
 
@@ -693,7 +693,7 @@ private lemma isProximinal_diagSet_of_hasRestrictedFCenterProp
   have hm := (mem_restrictedCent_gammaFn_iff hF_fin.isBounded s V v).mp hv
   rwa [show GammaLp.ofFun (fun i ↦ (s i : X)) = x from GammaLp.ext fun _ ↦ rfl] at hm
 
-/-- Forward implication `(a) → (b)` of **Theorem 3.8**: if a Banach space $X$ is $\tau$-ALUR,
+/-- Forward implication `(a) → (b)` of **Theorem 3.6**: if a Banach space $X$ is $\tau$-ALUR,
 then for every $V \in \mathcal{CC}(X)$ such that $(X, V, \mathcal{F}(X))$ has
 $\mathscr{F}_{scmn}$-rcp, $(X, V, \mathcal{F}(X))$ has $\tau$-$\mathscr{F}_{scmn}$-SACP and
 $\mathrm{Cent}_V^\gamma(F)$ is a singleton for every $F \in \mathcal{F}(X)$ of size $N$
@@ -722,7 +722,7 @@ theorem isTauALUR_imp_hasTauFSACP_scmn {X : Type*} [NormedAddCommGroup X] [Norme
   have : IsMonotoneRnNorm γ := ⟨hγ.1, hγ.2.1⟩
   exact (hT2.2 F hF N γ e hN hγ).mpr ((hdiag N γ hN hγ).2 _)
 
-/-- Reverse implication `(b) → (c)` of **Theorem 3.8** on any nonempty closed convex set `V`
+/-- Reverse implication `(b) → (c)` of **Theorem 3.6** on any nonempty closed convex set `V`
 satisfying $\mathscr{F}_{scmn}$-rcp. -/
 theorem isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_scmn
     {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -752,7 +752,7 @@ theorem isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_scmn
   exact ⟨v₀, by dsimp only; rw [NormedSpace.mem_metricProjSet_iff, ← hgen, ← hrad]; exact hv₀,
     fun v hv ↦ hv₀_uniq v (by dsimp only; rw [mem_restrictedCent_iff, hgen, hrad]; exact hv)⟩
 
-/-- **Theorem 3.8** (full 3-way equivalence in reflexive Banach spaces): for a reflexive Banach
+/-- **Theorem 3.6** (full 3-way equivalence in reflexive Banach spaces): for a reflexive Banach
 space $X$, $\tau$-ALUR is equivalent to $\tau$-$\mathscr{F}_{scmn}$-SACP with singleton
 restricted centers on closed convex sets, and to approximative $\tau$-compactness plus the
 Chebyshev property for proximinal closed convex subsets. Here `(a) → (b)` and `(a) ↔ (c)` hold
@@ -810,9 +810,9 @@ theorem isTauALUR_tfae_of_reflexive (X : Type*) [NormedAddCommGroup X] [NormedSp
     obtain ⟨hsacp, hcent⟩ := h2 V hV hrcp
     exact isApproxTauCompact_and_isChebyshev_of_hasTauFSACP_scmn hV.1 hsacp hcent
   tfae_finish
-end Theorem3_8
-/-! ### Theorem 3.9: Weighted $\tau$-SACP in $\tau$-CLUR spaces -/
-section Theorem3_9
+end Theorem3_6
+/-! ### Theorem 3.7: Weighted $\tau$-SACP in $\tau$-CLUR spaces -/
+section Theorem3_7
 
 private lemma weightedFn_nonneg {α : Type*} {F : Set α} (hF : F.Nonempty)
     (ρ φ : BoundedNonnegFn F) : 0 ≤ weightedFn ρ φ := by
@@ -963,14 +963,14 @@ theorem hasWeightedTauSACP_of_isTauCLUR {X : Type*} [NormedAddCommGroup X] [Norm
         simpa [v_lim, map_add] using hsmul.add tendsto_const_nhds
     exact ⟨v_lim, mem_of_isClosedTau_of_tendstoTau hV_tau_cl (fun k ↦ hvV (φ (ψ k))) hv_sub_lim,
       φ ∘ ψ, hφ_mono.comp hψ_mono, hv_sub_lim⟩
-end Theorem3_9
-/-! ### Theorem 3.10 (`\label{5}`) and Corollary 3.11: $L$-embedded subspaces -/
-section Theorem3_10_Corollary3_11
+end Theorem3_7
+/-! ### Theorem 3.8 and Corollary 3.9: $L$-embedded subspaces -/
+section Theorem3_8_Corollary3_9
 
 /-- Harmand–Werner–Werner (1993, Theorem IV.1.2): for an $L$-embedded subspace $Y$ of an
 $L$-embedded Banach space $X$, the $L$-projection $P : X^{**} \to X^{**}$ onto $\iota_X(X)$ maps
 the weak-$*$ closure of $\iota_X(Y)$ into $\iota_X(Y)$. -/
-def HarmandWernerWernerThmIV12 {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
+@[expose] def HarmandWernerWernerThmIV12 {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
     (P : StrongDual ℝ (StrongDual ℝ X) →L[ℝ] StrongDual ℝ (StrongDual ℝ X))
     (Y : Submodule ℝ X) : Prop :=
   ∀ Λ ∈ closure (NormedSpace.inclusionInDoubleDualWeak ℝ X '' (toWeakSpace ℝ X '' (Y : Set X))),
@@ -1356,7 +1356,7 @@ theorem IsLEmbedded.of_norm_le_one_proj {E : Type*} [NormedAddCommGroup E] [Norm
       _ ≤ ‖Ψ‖ := ((bidualMap j).le_opNorm Ψ).trans
         (mul_le_of_le_one_left (norm_nonneg Ψ) ((opNorm_bidualMap_le j).trans Y.norm_subtypeL_le))
 
-/-- **Theorem 3.10 (`\label{5}`)**: Let $X$ be an $L$-embedded Banach space and $Y \subseteq X$ be
+/-- **Theorem 3.8**: Let $X$ be an $L$-embedded Banach space and $Y \subseteq X$ be
 an $L$-embedded subspace. Then $(X, Y, \mathcal{F}(X))$ has weak-$\mathscr{F}_{cwmc}$-SACP. -/
 theorem hasTauFSACP_weak_of_isLEmbedded
     {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
@@ -1380,7 +1380,7 @@ theorem hasTauFSACP_weak_of_isLEmbedded
     (completeSpace_coe_iff_isComplete.mp ‹CompleteSpace Y›).isClosed Y.convex)
     (fun k ↦ hyY (φ k)) hφ_lim', φ, hφ_mono, hφ_lim'⟩
 
-/-- **Corollary 3.11**: Let $L^1(\Sigma, X)$ be an $L$-embedded Bochner space and
+/-- **Corollary 3.9**: Let $L^1(\Sigma, X)$ be an $L$-embedded Bochner space and
 $\Sigma' \subseteq \Sigma$ a sub-$\sigma$-algebra with $\sigma$-finite restriction. Then
 $(L^1(\Sigma, X), L^1(\Sigma', X), \mathcal{F}(L^1(\Sigma, X)))$ has
 weak-$\mathscr{F}_{cwmc}$-SACP. -/
@@ -1408,13 +1408,13 @@ theorem hasTauFSACP_weak_lpMeas_one {Ω : Type*} {m₀ : MeasurableSpace Ω} [m 
     exact Submodule.isLSummand_iff.mpr ⟨0, NormedSpace.isLProjection_zero,
       by ext Ψ; simp [Subsingleton.eq_zero Ψ]⟩
 
-end Theorem3_10_Corollary3_11
+end Theorem3_8_Corollary3_9
 
-/-! ### Theorem 3.12: Convergence of minimizing sequences and diameter of $\delta$-centers -/
+/-! ### Theorem 3.10: Convergence of minimizing sequences and diameter of $\delta$-centers -/
 
-section Theorem3_12
+section Theorem3_10
 
-/-- **Theorem 3.12**: Let $V$ be a nonempty closed subset of a Banach space $X$,
+/-- **Theorem 3.10**: Let $V$ be a nonempty closed subset of a Banach space $X$,
 $F \in \mathcal{F}(X)$, and $f \in \mathscr{F}_{cm}(F)$. Then every sequence $(v_n) \subseteq V$
 with $r_f(v_n, F) \to \mathrm{rad}_V^f(F)$ converges in norm if and only if for every
 $\varepsilon > 0$ there exists $\delta > 0$ such that $\delta\text{-}\mathrm{Cent}_V^f(F)$ is
@@ -1437,8 +1437,8 @@ theorem tendsto_of_tendsto_genRadius_iff_forall_diam_lt
         (by simpa using tendsto_const_nhds.add (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)))
         (fun n ↦ restrictedRad_le_genRadius hf.1 hF (huV n)) hu_le
     let C (n : ℕ) := approxRestrictedCent (1 / ((n : ℝ) + 1)) V f hF
-    choose w hwV hw_le using fun n : ℕ ↦ approxRestrictedCent_nonempty (V := V) (f := f) hV_ne hF
-        (by positivity : (0 : ℝ) < 1 / ((n : ℝ) + 1))
+    choose w hwV hw_le using fun n : ℕ ↦ approxRestrictedCent_nonempty (V := V) (f := f) hV_ne
+        hf.1 hF (by positivity : (0 : ℝ) < 1 / ((n : ℝ) + 1))
     obtain ⟨v₀, hv₀_lim⟩ := hconv w hwV (hrad_of hwV hw_le)
     have hv₀_rad : genRadius f v₀ hF = restrictedRad V f hF := tendsto_nhds_unique
       (((continuous_genRadius hne hf hF).tendsto v₀).comp hv₀_lim) (hrad_of hwV hw_le)
@@ -1480,5 +1480,5 @@ theorem tendsto_of_tendsto_genRadius_iff_forall_diam_lt
     exact ⟨N, fun m hm n hn ↦ (Metric.dist_le_diam_of_mem hbdd ⟨hvV m, (hN m hm).le⟩
       ⟨hvV n, (hN n hn).le⟩).trans_lt hdiam_lt⟩
 
-end Theorem3_12
+end Theorem3_10
 end Papers.arxiv_2501_03347

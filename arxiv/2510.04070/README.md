@@ -1,5 +1,7 @@
 # Markov Kernels in Mathlib's Probability Library (`arXiv:2510.04070v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, characterizations, examples,
 counterexamples, and theorems presented in Rémy Degenne, *"Markov kernels in Mathlib's
 probability library"* (`arXiv:2510.04070v2`).

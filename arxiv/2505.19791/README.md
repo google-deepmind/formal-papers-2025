@@ -1,5 +1,7 @@
 # Opinion Dynamics for an Increasing Population of Agents (`arXiv:2505.19791v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`module` system) of Ioannis Markou, *"Opinion dynamics for an increasing population of agents. A symmetric continuous agent model"* (`arXiv:2505.19791v1`, 2025-05-26).
 
 All declarations in `Papers/arxiv_2505_19791/` live inside `namespace Papers.arxiv_2505_19791`, are re-exported by [`Papers/arxiv_2505_19791.lean`](Papers/arxiv_2505_19791/), and are verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms.

@@ -90,7 +90,7 @@ SO(n)* (`arXiv:2504.12650v1`):
   $\frac{\tau(R)}{4n}(R - R^T)$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -154,7 +154,7 @@ variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- The tangent space $T_R \mathrm{SO}(n) = \{R Z \mid Z \in \mathfrak{so}(n)\}$
 at $R \in \mathrm{SO}(n)$. -/
-def tangentSpaceSO (R : Matrix.specialOrthogonalGroup ι ℝ) : Submodule ℝ (Matrix ι ι ℝ) :=
+@[expose] def tangentSpaceSO (R : Matrix.specialOrthogonalGroup ι ℝ) : Submodule ℝ (Matrix ι ι ℝ) :=
   (skewSymmSubmodule ι).map (LinearMap.mulLeft ℝ (R : Matrix ι ι ℝ))
 
 /-- Membership characterization for `tangentSpaceSO`. -/
@@ -168,7 +168,7 @@ theorem mul_mem_tangentSpaceSO {R : Matrix.specialOrthogonalGroup ι ℝ} {Z : M
 
 /-- The normal space $N_R \mathrm{SO}(n) = \{R C \mid C \in \mathrm{Sym}(n)\}$
 at $R \in \mathrm{SO}(n)$. -/
-def normalSpaceSO (R : Matrix.specialOrthogonalGroup ι ℝ) : Submodule ℝ (Matrix ι ι ℝ) :=
+@[expose] def normalSpaceSO (R : Matrix.specialOrthogonalGroup ι ℝ) : Submodule ℝ (Matrix ι ι ℝ) :=
   (symmSubmodule ι).map (LinearMap.mulLeft ℝ (R : Matrix ι ι ℝ))
 
 /-- Membership characterization for `normalSpaceSO`. -/
@@ -209,7 +209,8 @@ def tangentProjSO (R : Matrix.specialOrthogonalGroup ι ℝ) (A : Matrix ι ι �
 
 /-- Definitional expansion of `tangentProjSO`. -/
 theorem tangentProjSO_def (R : Matrix.specialOrthogonalGroup ι ℝ) (A : Matrix ι ι ℝ) :
-    tangentProjSO R A = (1 / 2 : ℝ) • (A - (R : Matrix ι ι ℝ) * Aᵀ * (R : Matrix ι ι ℝ)) := rfl
+    tangentProjSO R A = (1 / 2 : ℝ) • (A - (R : Matrix ι ι ℝ) * Aᵀ * (R : Matrix ι ι ℝ)) := by
+  unfold tangentProjSO; rfl
 
 /-- Orthogonal projection $\Pi_R^\perp(A) = \frac{1}{2}(A + R A^T R)$ onto $N_R \mathrm{SO}(n)$. -/
 def normalProjSO (R : Matrix.specialOrthogonalGroup ι ℝ) (A : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
@@ -217,7 +218,8 @@ def normalProjSO (R : Matrix.specialOrthogonalGroup ι ℝ) (A : Matrix ι ι �
 
 /-- Definitional expansion of `normalProjSO`. -/
 theorem normalProjSO_def (R : Matrix.specialOrthogonalGroup ι ℝ) (A : Matrix ι ι ℝ) :
-    normalProjSO R A = (1 / 2 : ℝ) • (A + (R : Matrix ι ι ℝ) * Aᵀ * (R : Matrix ι ι ℝ)) := rfl
+    normalProjSO R A = (1 / 2 : ℝ) • (A + (R : Matrix ι ι ℝ) * Aᵀ * (R : Matrix ι ι ℝ)) := by
+  unfold normalProjSO; rfl
 
 /-- Every matrix decomposes as `tangentProjSO R A + normalProjSO R A = A`. -/
 @[simp, grind =]
@@ -305,7 +307,8 @@ def skewBasisElem {n : ℕ} (r s : Fin n) : Matrix (Fin n) (Fin n) ℝ :=
 
 /-- Definitional expansion of `skewBasisElem`. -/
 theorem skewBasisElem_def {n : ℕ} (r s : Fin n) :
-    skewBasisElem r s = Matrix.single r s 1 - Matrix.single s r 1 := rfl
+    skewBasisElem r s = Matrix.single r s 1 - Matrix.single s r 1 := by
+  unfold skewBasisElem; rfl
 
 /-- `skewBasisElem r s` is skew-symmetric (`D_{rs} ∈ \mathfrak{so}(n)`). -/
 theorem skewBasisElem_mem_skewSymmSubmodule {n : ℕ} (r s : Fin n) :
@@ -479,7 +482,7 @@ def stratonovichToItoDrift {d : ℕ} (BoS : Matrix ι ι ℝ → Matrix ι ι �
 
 /-- Effective tangent drift $B_e(R) = B_{o,I}(R) - \frac{1}{2}\sum_{j=1}^d B_j(R)^2$
 driving the Euclidean tangent SDE `(6)` (`eq:TaSP`, line 188). -/
-def effectiveTangentDrift {d : ℕ} (BoI : Matrix ι ι ℝ → Matrix ι ι ℝ)
+@[expose] def effectiveTangentDrift {d : ℕ} (BoI : Matrix ι ι ℝ → Matrix ι ι ℝ)
     (B : Fin d → Matrix ι ι ℝ → Matrix ι ι ℝ) (R : Matrix ι ι ℝ) : Matrix ι ι ℝ :=
   BoI R - (1 / 2 : ℝ) • ∑ j : Fin d, (B j R) ^ 2
 
@@ -568,7 +571,8 @@ def stateDepNoiseScale {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ) : ℝ :=
 
 /-- Definitional expansion of `stateDepNoiseScale`. -/
 theorem stateDepNoiseScale_def {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ) :
-    stateDepNoiseScale R = (1 / 2 : ℝ) - (1 / (2 * (n : ℝ))) * R.trace := rfl
+    stateDepNoiseScale R = (1 / 2 : ℝ) - (1 / (2 * (n : ℝ))) * R.trace := by
+  unfold stateDepNoiseScale; rfl
 
 /-- Directional derivative of `stateDepNoiseScale` along `H` is $-\frac{1}{2n}\mathrm{tr}(H)$. -/
 theorem hasFDerivAt_stateDepNoiseScale {n : ℕ} (R : Matrix (Fin n) (Fin n) ℝ) :

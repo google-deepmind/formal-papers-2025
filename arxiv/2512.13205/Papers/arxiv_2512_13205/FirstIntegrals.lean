@@ -44,8 +44,7 @@ of the transverse velocity profile, and sign constancy of the shifted velocity `
 
 ## Source correspondence
 
-- `NSF-scaling-submitted-arXiv.tex` (`arXiv:2512.13205v1`), lines 120-127, Eqs. `\eqref{NSF1}`-
-  `\eqref{NSF3}`.
+- `NSF-scaling-submitted-arXiv.tex` (`arXiv:2512.13205v1`), lines 120-127, Eqs. (1)-(3).
 -/
 
 namespace Papers.arxiv_2512_13205

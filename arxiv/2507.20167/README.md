@@ -1,5 +1,7 @@
 # Degenerate Sheffer-Type Polynomials and Degenerate Sheffer Polynomials Associated with a Random Variable
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Taekyun Kim, Dae San Kim
 - **arXiv**: `arXiv:2507.20167v1` (https://arxiv.org/abs/2507.20167)
 - **Source**: `TK_Kim_136.tex`

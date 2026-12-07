@@ -516,7 +516,7 @@ theorem maxMult_le_one_of_isProjectiveMultiArc_of_gt {k n s : ℕ} [Fintype (ℙ
           Finset.sum_le_sum_of_subset (Finset.subset_univ _)
   omega
 
-/-- **Lemma 3 (`\label{lem: long implies projective and cap}`)**: for `3 ≤ k`, any
+/-- **Lemma 3**: for `3 ≤ k`, any
 `(n, k + s - 1)`-multi-arc `M` in `ℙ F (Fin k → F)` with `s * (q + 1) + k - 1 < n` meets every
 `(k - 3)`-flat (`finrank = k - 2`) in weight at most `k - 2`, and consequently is a set
 (`M.maxMult ≤ 1`). -/

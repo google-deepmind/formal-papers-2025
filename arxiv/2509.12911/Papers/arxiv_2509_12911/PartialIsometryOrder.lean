@@ -29,7 +29,7 @@ and final projection below `f`, used in Section 3 of van Luijk, Stottmeister, an
 * `Papers.arxiv_2509_12911.exists_maximal_partialIsometry_between`
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped InnerProductSpace InnerProduct ComplexOrder

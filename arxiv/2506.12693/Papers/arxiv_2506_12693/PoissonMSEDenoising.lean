@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ali Zafari, Xi Chen, Shirin Jalali,
    "Zero-shot Denoising via Neural Compression: Theoretical and algorithmic framework",
-   arXiv:2506.12693 (v1), https://arxiv.org/abs/2506.12693v1. Original paper copyright (c) 2025
+   arXiv:2506.12693 (v2), https://arxiv.org/abs/2506.12693v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ This module formalizes the non-asymptotic reconstruction guarantee for compressi
 denoising via the normalized squared-error surrogate objective $\|c - \frac{1}{\alpha} y\|_2^2$
 from Section 3 and Appendix A.5 of Ali Zafari, Xi Chen, and Shirin Jalali,
 *Zero-shot Denoising via Neural Compression: Theoretical and algorithmic framework*
-(`arXiv:2506.12693v1`), proved under standard Lean axioms:
+(`arXiv:2506.12693v2`), proved under standard Lean axioms:
 
 1. **Normalized squared-error Poisson denoising constant and high-probability bounds**
    (`poissonMSEConst`, `poisson_mse_denoising_error_bound`, `poissonMSEDenoiser_error_bound`,
@@ -61,7 +61,7 @@ from Section 3 and Appendix A.5 of Ali Zafari, Xi Chen, and Shirin Jalali,
 
 ## Formalization Notes
 
-In `arXiv:2506.12693v1`, Section 3 Theorem 3 (`thm:4`, `main.tex` lines 329–335) inherits the
+In `arXiv:2506.12693v2`, Section 3 Theorem 3 (`thm:4`, `main.tex` lines 329–335) inherits the
 lossy compression setup (`main.tex` line 249) where the decoder $g : \{1, \ldots, 2^R\} \to
 \mathbb{R}^n$ is unconstrained outside $(x_{\min}, x_{\max})^n$, whereas Appendix A.5 (`main.tex`
 lines 1363–1370) bounds the error-vector weights $w_i = c_i - x_i$ using $|w_i| \le x_{\max}$ and

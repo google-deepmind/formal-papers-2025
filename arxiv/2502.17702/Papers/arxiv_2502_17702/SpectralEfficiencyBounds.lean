@@ -17,7 +17,7 @@ public import Mathlib.Analysis.Convex.Function
 public import Mathlib.Analysis.Matrix.Normed
 public import Mathlib.Analysis.Matrix.PosDef
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Papers.arxiv_2502_17702.ChannelModel
@@ -68,8 +68,11 @@ unbounded power growth, and the high-power Gordon–Haus decline `SE + log₂ P 
   `gaussianLowerBound_se_le`, `gaussianLowerBound_erratum_ne`: matrix Jensen inequality under the
   Frobenius norm and Section 4.2 Gaussian-input lower bound.
 * `solSpectralEfficiency`, `solSpectralEfficiency_eq`, `solSpectralEfficiency_eq_of_equiv`,
+  `solSpectralEfficiency_noPropTotalCov_eq_reduced`,
   `solSpectralEfficiency_noPropTotalCov_one`, `solSpectralEfficiency_noPropTotalCov_one_of_det_one`,
   `solSpectralEfficiency_noGHMeanCov_eq`, `tendsto_solSpectralEfficiency_noGHMeanCov_atTop`,
+  `tendsto_solSpectralEfficiency_noGHMeanCov_atTop_of_sublinear_log_det`,
+  `tendsto_solSpectralEfficiency_noGHMeanCov_atTop_of_det_le`,
   `tendsto_solSpectralEfficiency_noPropTotalCov_Ls_zero`, `det_gordonHausD1_mul_conjTranspose`,
   `tendsto_solSpectralEfficiency_noPropTotalCov_add_logb_atTop`,
   `tendsto_solSpectralEfficiency_noPropTotalCov_atBot`: Sections 5–6 single-amplifier invariance,
@@ -77,13 +80,11 @@ unbounded power growth, and the high-power Gordon–Haus decline `SE + log₂ P 
 
 ## Source correspondence
 
-Formalized from `nlse_cap_sub_18_02_25.tex` (`arXiv:2502.17702v1`,
-lines 509–685): `\eqref{Minkowski_ineq}`, `\eqref{GaussianEntropy_inequality}`,
-`\eqref{SE_upper_bound}`, `\eqref{SE_Gaussian_expression}`, `\eqref{eq:SnoGH}`,
-`\eqref{eq:SsimpleGH}`, and lines 656–685.
+Formalized from `nlse_cap_sub_18_02_25.tex` (`arXiv:2502.17702v1`, lines 509–685):
+Eq. (45), Eq. (46), Eq. (47), Eq. (49), Eq. (53), Eq. (54), and lines 656–685.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_17702
 
@@ -231,7 +232,8 @@ private lemma gaussianNoiseEntropyBits_eq {ι : Type*} [Fintype ι] [DecidableEq
     (S : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ) :
     gaussianNoiseEntropyBits S =
       2⁻¹ * Real.logb 2 (S.det).re +
-        (Fintype.card ι : ℝ) * Real.logb 2 (Real.pi * Real.exp 1) := rfl
+        (Fintype.card ι : ℝ) * Real.logb 2 (Real.pi * Real.exp 1) :=
+  gaussianNoiseEntropyBits_def S
 
 /-- Explicit equivalence splitting `ιScat N Nc` into conjugate pairs
 `(Fin N ⊕ (Fin N ⊕ Fin Nc)) ⊕ (Fin N ⊕ (Fin N ⊕ Fin Nc))`. -/
@@ -277,7 +279,7 @@ private lemma re_det_smul_ampCov {M N Nc : ℕ} (hdof : 2 * M = 4 * N + 2 * Nc) 
   rw [card_ιScat, ← hdof] at h
   rw [h, ← Complex.ofReal_pow, Complex.ofReal_re]
 
-/-- Multi-amplifier Minkowski determinant bound (`\eqref{Minkowski_ineq}`, repaired from
+/-- Multi-amplifier Minkowski determinant bound (Eq. (45), line 515, repaired from
 exponent `1 / M` to `1 / (2 M)`): `K * ε² ≤ (Re(det S))^(1 / (2 M))`. -/
 theorem minkowski_totalCov_bound {K M N Nc : ℕ} (hM : 0 < M)
     (hdof : 2 * M = 4 * N + 2 * Nc) {εSq : ℝ} (hε : 0 ≤ εSq)
@@ -306,7 +308,7 @@ theorem minkowski_totalCov_bound {K M N Nc : ℕ} (hM : 0 < M)
   rw [hsum_eq, hlhs, hcard] at hmink
   exact hmink
 
-/-- Erratum witness for Eq. (45) (line 515, `\eqref{Minkowski_ineq}`, `arXiv:2502.17702v1`):
+/-- Erratum witness for Eq. (45) (line 515, Section 4.1, `arXiv:2502.17702v1`):
 using exponent `1 / M` instead of `1 / (2 M)` yields `K * ε⁴ ≠ K * ε²`. -/
 theorem minkowski_totalCov_erratum_ne {K M N Nc : ℕ} (hK : 0 < K) (hM : 0 < M)
     (hdof : 2 * M = 4 * N + 2 * Nc) {εSq : ℝ} (hε0 : 0 < εSq) (hε1 : εSq ≠ 1)
@@ -572,7 +574,7 @@ theorem gaussianMaxEntropy_bits_le_of_eq {ι : Type*} [Fintype ι]
     (by rw [hhU]; exact EReal.coe_ne_bot _) hD hbound
   rwa [hhU, EReal.toReal_coe, mul_div_cancel_right₀ _ hlog2] at h
 
-/-- **Section 4.1 Shannon upper bound (general diffusivity `D > 0`)** (`\eqref{SE_upper_bound}`):
+/-- **Section 4.1 Shannon upper bound (general diffusivity `D > 0`)** (Eq. (47), lines 528–532):
 `(hU - E[h_G(S)]) / M ≤ log₂(D / (K ε²))`. -/
 theorem shannon_spectralEfficiency_upper_bound {K M N Nc : ℕ} {ι Ω : Type*}
     [Fintype ι] [DecidableEq ι] [MeasurableSpace Ω] {P_U : Measure Ω} [IsProbabilityMeasure P_U]
@@ -623,7 +625,7 @@ theorem shannon_spectralEfficiency_upper_bound {K M N Nc : ℕ} {ι Ω : Type*}
   field_simp [hKpos.ne', hε.ne']
 
 /-- **Section 4.1 Shannon upper bound (unit diffusivity `D = 1` physical specialization)**
-(`\eqref{SE_upper_bound}`): under `signalDiffusivity P R B ts = 1`,
+(Eq. (47), lines 528–532): under `signalDiffusivity P R B ts = 1`,
 `(hU - E[h_G(S)]) / M ≤ log₂(P / (K σ² B))`. -/
 theorem shannon_spectralEfficiency_upper_bound_unit {K M N Nc : ℕ} {ι Ω : Type*}
     [Fintype ι] [DecidableEq ι] [MeasurableSpace Ω] {P_U : Measure Ω} [IsProbabilityMeasure P_U]
@@ -789,7 +791,7 @@ theorem integral_gaussianNoiseEntropyBits_le {Ω ι : Type*} [MeasurableSpace Ω
     integral_const, probReal_univ, one_smul]
   linarith [integral_logb_re_det_le hS hpos hlog]
 
-/-- **Section 4.2 Gaussian-input lower bound** (repaired `\eqref{SE_Gaussian_expression}`,
+/-- **Section 4.2 Gaussian-input lower bound** (repaired Eq. (49), lines 550–554,
 without the spurious `1 / 2` factor on `log₂(P / (K B σ²))`):
 `log₂(P / (K B σ²)) - (1 / (2 M)) log₂ Re(det((1 / K) ∑ E[M_k])) ≤ (hU_gauss - E[h_G(S)]) / M`.
 When `Nc = 0` (`2 M = 4 N`), the penalty coefficient `(2 M)⁻¹` equals `(4 N)⁻¹`. -/
@@ -942,7 +944,7 @@ theorem gaussianLowerBound_se_le {K M N Nc : ℕ} {ι Ω : Type*} [Fintype ι] [
   field_simp [hMpos.ne']
   ring_nf; exact le_rfl
 
-/-- Erratum witness for Eq. (49) (line 553, `\eqref{SE_Gaussian_expression}`, `arXiv:2502.17702v1`):
+/-- Erratum witness for Eq. (49) (line 553, Section 4.2, `arXiv:2502.17702v1`):
 the paper's `1 / 2 * log₂(P / (K B σ²))` disagrees with `log₂(P / (K B σ²))` whenever
 `P ≠ K B σ²`. -/
 theorem gaussianLowerBound_erratum_ne {P K B σSq : ℝ}
@@ -970,13 +972,15 @@ end GaussianLowerBound
 section AsymptoticAnalysis
 
 private lemma gordonHausD1_eq {N : ℕ} (Δlam : Matrix (Fin N) (Fin N) ℂ) :
-    gordonHausD1 Δlam = Matrix.fromBlocks (I • Δlam) 0 0 ((-I) • Δlam.map star) := rfl
+    gordonHausD1 Δlam = Matrix.fromBlocks (I • Δlam) 0 0 ((-I) • Δlam.map star) :=
+  gordonHausD1_def Δlam
 
 private lemma noPropReducedCov_eq {N : ℕ} (K : ℕ) (εSq : ℝ) (M0 : Matrix (ιSol N) (ιSol N) ℂ)
     (D1 : Matrix (ιMu N) (ιLam N) ℂ) (Ls : ℝ) :
     noPropReducedCov K εSq M0 D1 Ls = ((K : ℝ) * εSq : ℂ) •
       Matrix.fromBlocks M0.toBlocks₁₁ M0.toBlocks₁₂ M0.toBlocks₂₁
-        (M0.toBlocks₂₂ + (gordonHausVariance K Ls : ℂ) • (D1 * M0.toBlocks₁₁ * D1ᴴ)) := rfl
+        (M0.toBlocks₂₂ + (gordonHausVariance K Ls : ℂ) • (D1 * M0.toBlocks₁₁ * D1ᴴ)) :=
+  noPropReducedCov_def K εSq M0 D1 Ls
 
 /-- Spectral efficiency (in bits per complex degree of freedom) associated with a `2M × 2M`
 noise covariance matrix `S : Matrix κ κ ℂ` under unit signal diffusivity `D = 1`:
@@ -1010,13 +1014,22 @@ theorem solSpectralEfficiency_eq_of_equiv {κ ι : Type*} [Fintype κ] [Decidabl
   · have hne : (Fintype.card ι : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hpos.ne'
     push_cast; field_simp [hne]; ring
 
+/-- Exact spectral-efficiency invariance under the Section 6 mean-shear reduction
+(Eq. (54), lines 663–676): `solSpectralEfficiency (noPropTotalCov ...) =
+solSpectralEfficiency (noPropReducedCov ...)` for `0 < K`. -/
+theorem solSpectralEfficiency_noPropTotalCov_eq_reduced {K N : ℕ} (hK : 0 < K) (εSq : ℝ)
+    (M0 : Matrix (ιSol N) (ιSol N) ℂ) (D1 D0 : Matrix (ιMu N) (ιLam N) ℂ) (Ls : ℝ) :
+    solSpectralEfficiency (noPropTotalCov K εSq M0 D1 D0 Ls) =
+      solSpectralEfficiency (noPropReducedCov K εSq M0 D1 Ls) := by
+  rw [solSpectralEfficiency_eq, solSpectralEfficiency_eq, det_noPropTotalCov_eq_reduced hK]
+
 /-- Single-amplifier invariance (`K = 1`): `solSpectralEfficiency (noPropTotalCov 1 εSq ...)`
 equals `solSpectralEfficiency (εSq • M0)`, independent of `D1`, `D0`, and `Ls`. -/
 theorem solSpectralEfficiency_noPropTotalCov_one {N : ℕ} (εSq : ℝ)
     (M0 : Matrix (ιSol N) (ιSol N) ℂ) (D1 D0 : Matrix (ιMu N) (ιLam N) ℂ) (Ls : ℝ) :
     solSpectralEfficiency (noPropTotalCov 1 εSq M0 D1 D0 Ls) =
       solSpectralEfficiency ((εSq : ℂ) • M0) := by
-  rw [solSpectralEfficiency_eq, solSpectralEfficiency_eq, det_noPropTotalCov_eq_reduced Nat.one_pos]
+  rw [solSpectralEfficiency_noPropTotalCov_eq_reduced Nat.one_pos]
   have hvar : gordonHausVariance 1 Ls = 0 := by rw [gordonHausVariance_def]; norm_num
   have hred : noPropReducedCov 1 εSq M0 D1 Ls = (εSq : ℂ) • M0 := by
     rw [noPropReducedCov_eq, hvar, Complex.ofReal_zero, zero_smul, add_zero,
@@ -1037,7 +1050,7 @@ theorem solSpectralEfficiency_noPropTotalCov_one_of_det_one {N : ℕ} (hN : 0 < 
   have hNne : (N : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hN.ne'
   push_cast; field_simp [hNne]
 
-/-- Exact spectral-efficiency identity for `\eqref{eq:SnoGH}` (omitting Gordon–Haus terms). -/
+/-- Exact spectral-efficiency identity for Eq. (53) (lines 657–660, omitting Gordon–Haus terms). -/
 theorem solSpectralEfficiency_noGHMeanCov_eq {K N Nc : ℕ} (hK : 0 < K) (hpos : 0 < 2 * N + Nc)
     {εSq : ℝ} (hε : 0 < εSq) {M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ}
     (hM0 : ∀ k, (M0 k).PosDef) :
@@ -1055,33 +1068,74 @@ theorem solSpectralEfficiency_noGHMeanCov_eq {K N Nc : ℕ} (hK : 0 < K) (hpos :
     exact_mod_cast (by omega : 4 * N + 2 * Nc ≠ 0)
   push_cast; field_simp [hne]; ring
 
-/-- Without the Gordon–Haus effect (`\eqref{eq:SnoGH}`), the spectral efficiency grows to `+∞`
+/-- Without the Gordon–Haus effect (Eq. (53), lines 657–660), even when `M0 P k` varies with input
+power `P`, the spectral efficiency grows to `+∞` as `P → +∞` whenever the normalized
+log-determinant `(4 N + 2 N_c)⁻¹ log₂ Re(det ∑_k M0(P)_k)` grows strictly sublinearly in
+`log₂ P` (`≤ θ log₂ P + C` with `θ < 1`). -/
+theorem tendsto_solSpectralEfficiency_noGHMeanCov_atTop_of_sublinear_log_det {K N Nc : ℕ}
+    (hK : 0 < K) (hpos : 0 < 2 * N + Nc) {β₂ γ B σSq : ℝ} (hβ₂ : 0 < β₂) (hγ : 0 < γ)
+    (hB : 0 < B) (hσ : 0 < σSq)
+    {M0 : ℝ → Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ}
+    (hM0 : ∀ᶠ P in atTop, ∀ k, (M0 P k).PosDef)
+    {θ C : ℝ} (hθ : θ < 1)
+    (hdet : ∀ᶠ P in atTop,
+      (4 * N + 2 * Nc : ℝ)⁻¹ * Real.logb 2 ((∑ k : Fin K, M0 P k).det.re) ≤
+        θ * Real.logb 2 P + C) :
+    Tendsto (fun P : ℝ ↦ solSpectralEfficiency (noGHMeanCov
+        (rescaledNoiseVar σSq (canonicalAmpScale β₂ γ P B) (canonicalTimeScale β₂ γ P B))
+        (M0 P)))
+      atTop atTop := by
+  have hlog_top : Tendsto (fun P : ℝ ↦ Real.logb 2 P) atTop atTop :=
+    Real.tendsto_log_atTop.atTop_div_const (Real.log_pos one_lt_two)
+  have h1θ : 0 < 1 - θ := sub_pos.mpr hθ
+  have hlin_top : Tendsto (fun P : ℝ ↦
+      (1 - θ) * Real.logb 2 P + (-Real.logb 2 (σSq * B) - C)) atTop atTop :=
+    (hlog_top.const_mul_atTop h1θ).atTop_add tendsto_const_nhds
+  refine tendsto_atTop_mono' atTop ?_ hlin_top
+  filter_upwards [eventually_gt_atTop (0 : ℝ), hM0, hdet] with P hP hM0_P hdet_P
+  obtain ⟨hts, hR, _, _, _, hdiff⟩ := canonical_scaling_satisfies hβ₂ hγ hP hB
+  have hε_eq := rescaledNoiseVar_eq_of_signalDiffusivity_eq_one (σSq := σSq) hB hR hts hdiff
+  have hε_pos : 0 < rescaledNoiseVar σSq (canonicalAmpScale β₂ γ P B)
+      (canonicalTimeScale β₂ γ P B) := by rw [hε_eq]; positivity
+  rw [solSpectralEfficiency_noGHMeanCov_eq hK hpos hε_pos hM0_P, hε_eq, inv_div,
+    Real.logb_div hP.ne' (mul_pos hσ hB).ne']
+  linarith
+
+/-- Specialization of `tendsto_solSpectralEfficiency_noGHMeanCov_atTop_of_sublinear_log_det`
+when `Re(det ∑_k M0(P)_k)` is uniformly bounded above by a constant `C` for large `P`. -/
+theorem tendsto_solSpectralEfficiency_noGHMeanCov_atTop_of_det_le {K N Nc : ℕ}
+    (hK : 0 < K) (hpos : 0 < 2 * N + Nc) {β₂ γ B σSq : ℝ} (hβ₂ : 0 < β₂) (hγ : 0 < γ)
+    (hB : 0 < B) (hσ : 0 < σSq)
+    {M0 : ℝ → Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ}
+    (hM0 : ∀ᶠ P in atTop, ∀ k, (M0 P k).PosDef)
+    {C : ℝ} (hdet : ∀ᶠ P in atTop, (∑ k : Fin K, M0 P k).det.re ≤ C) :
+    Tendsto (fun P : ℝ ↦ solSpectralEfficiency (noGHMeanCov
+        (rescaledNoiseVar σSq (canonicalAmpScale β₂ γ P B) (canonicalTimeScale β₂ γ P B))
+        (M0 P)))
+      atTop atTop := by
+  refine tendsto_solSpectralEfficiency_noGHMeanCov_atTop_of_sublinear_log_det
+    hK hpos hβ₂ hγ hB hσ hM0 (θ := 0) (C := (4 * N + 2 * Nc : ℝ)⁻¹ * Real.logb 2 C)
+    zero_lt_one ?_
+  filter_upwards [hM0, hdet] with P hM0_P hdet_P
+  have hsum_pos : (∑ k : Fin K, M0 P k).PosDef :=
+    Matrix.posDef_sum ⟨⟨0, hK⟩, Finset.mem_univ _⟩ fun k _ ↦ hM0_P k
+  have hdet_pos : 0 < (∑ k : Fin K, M0 P k).det.re := posDef_re_det_pos hsum_pos
+  have hlog_le : Real.logb 2 ((∑ k : Fin K, M0 P k).det.re) ≤ Real.logb 2 C :=
+    Real.logb_le_logb_of_le one_lt_two hdet_pos hdet_P
+  have hinv_nn : (0 : ℝ) ≤ (4 * N + 2 * Nc : ℝ)⁻¹ := by positivity
+  simpa using mul_le_mul_of_nonneg_left hlog_le hinv_nn
+
+/-- Without the Gordon–Haus effect (Eq. (53), lines 657–660), the spectral efficiency grows to `+∞`
 as input power `P → +∞`. -/
 theorem tendsto_solSpectralEfficiency_noGHMeanCov_atTop {K N Nc : ℕ} (hK : 0 < K)
     (hpos : 0 < 2 * N + Nc) {β₂ γ B σSq : ℝ} (hβ₂ : 0 < β₂) (hγ : 0 < γ) (hB : 0 < B)
     (hσ : 0 < σSq) {M0 : Fin K → Matrix (ιScat N Nc) (ιScat N Nc) ℂ} (hM0 : ∀ k, (M0 k).PosDef) :
     Tendsto (fun P : ℝ ↦ solSpectralEfficiency (noGHMeanCov
         (rescaledNoiseVar σSq (canonicalAmpScale β₂ γ P B) (canonicalTimeScale β₂ γ P B)) M0))
-      atTop atTop := by
-  have hlog_top : Tendsto (fun P : ℝ ↦ Real.logb 2 P) atTop atTop :=
-    Real.tendsto_log_atTop.atTop_div_const (Real.log_pos one_lt_two)
-  have hev : (fun P : ℝ ↦ solSpectralEfficiency (noGHMeanCov (rescaledNoiseVar σSq
-      (canonicalAmpScale β₂ γ P B) (canonicalTimeScale β₂ γ P B)) M0)) =ᶠ[atTop]
-      fun P : ℝ ↦ Real.logb 2 P - Real.logb 2 (σSq * B) -
-        (4 * N + 2 * Nc : ℝ)⁻¹ * Real.logb 2 ((∑ k : Fin K, M0 k).det.re) := by
-    filter_upwards [eventually_gt_atTop (0 : ℝ)] with P hP
-    obtain ⟨hts, hR, _, _, _, hdiff⟩ := canonical_scaling_satisfies hβ₂ hγ hP hB
-    have hε_eq := rescaledNoiseVar_eq_of_signalDiffusivity_eq_one (σSq := σSq) hB hR hts hdiff
-    have hε_pos : 0 < rescaledNoiseVar σSq (canonicalAmpScale β₂ γ P B)
-        (canonicalTimeScale β₂ γ P B) := by rw [hε_eq]; positivity
-    rw [solSpectralEfficiency_noGHMeanCov_eq hK hpos hε_pos hM0, hε_eq, inv_div,
-      Real.logb_div hP.ne' (mul_pos hσ hB).ne']
-  rw [tendsto_congr' hev]
-  have hlim : Tendsto (fun P : ℝ ↦ Real.logb 2 P +
-      (-Real.logb 2 (σSq * B) -
-        (4 * N + 2 * Nc : ℝ)⁻¹ * Real.logb 2 ((∑ k : Fin K, M0 k).det.re))) atTop atTop :=
-    hlog_top.atTop_add tendsto_const_nhds
-  exact hlim.congr fun _ ↦ by ring
+      atTop atTop :=
+  tendsto_solSpectralEfficiency_noGHMeanCov_atTop_of_det_le hK hpos hβ₂ hγ hB hσ
+    (Eventually.of_forall fun _ ↦ hM0)
+    (Eventually.of_forall fun _ ↦ le_rfl)
 
 /-- Small-distance (`L_s → 0`) limit of `solSpectralEfficiency (noPropTotalCov ...)`, recovering
 the linear channel scaling `log₂((K ε²)⁻¹)` plus the initial Jacobian term. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Zoen-Git Hiew, Tongseok Lim, Brendan
    Pass, Marcelo Cruz de Souza, "Data denoising with self consistency, variance maximization,
-   and the Kantorovich dominance", arXiv:2502.02925 (v1), https://arxiv.org/abs/2502.02925.
+   and the Kantorovich dominance", arXiv:2502.02925 (v2), https://arxiv.org/abs/2502.02925.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,13 +28,13 @@ Self-contained one-dimensional counterexamples on the canonical Wasserstein spac
 `W2Space 1 = TauCeti.WassersteinSpace 2 (EuclideanSpace ℝ (Fin 1))`, satisfying every standing
 and local assumption of Joshua Zoen-Git Hiew, Tongseok Lim, Brendan Pass, and Marcelo Cruz de
 Souza, *"Data denoising with self consistency, variance maximization, and the Kantorovich
-dominance"* (`arXiv:2502.02925v1`), together with the sharp repaired theorems proved under
+dominance"* (`arXiv:2502.02925v2`), together with the sharp repaired theorems proved under
 standard Lean axioms.
 
 ## Source discrepancies verified
 
 1. **Denoising recovery bound without $\Omega$-support (Section 4, Theorem 4.1(ii),
-   `KantorovichOrder-SIMODS-ver3.tex`, lines 826–830, `arXiv:2502.02925v1`)**:
+   `KantorovichOrder-SIMODS-ver3.tex`, lines 826–830, `arXiv:2502.02925v2`)**:
    On $\Omega = \overline{B}_1(0) \subset \mathbb{R}^1$ and
    $\nu = \sigma_1 \in \mathcal{P}_{2,0}(\Omega)$, the rational two-shell measure
    $\rho = \frac{8}{11}\sigma_{9/10} + \frac{3}{11}\sigma_{6/5}$ (`denoisingCounterexampleRho`)
@@ -49,7 +49,7 @@ standard Lean axioms.
    $\rho \in \mathcal{P}_2(\Omega)$ restores the bound (`kdrOptSet_denoising_bound_repaired`).
 2. **Domain $\mathcal{W}_2$-closedness in stability (Section 2 Proposition `Stability of the
    relaxed problem`, lines 646–648, and Section 4.1 Theorem 4.5 `thm:stability`, lines 868–870,
-   `arXiv:2502.02925v1`)**:
+   `arXiv:2502.02925v2`)**:
    The contraction-closed domain $\mathcal{D} = \{c_\#\nu \mid c \in [0, 1)\}$
    (`openContractionDomain`) satisfies both `IsApproachableFromInterior` and
    `IsApproachableFromInteriorIn` on $\Omega = \overline{B}_1(0)$, and for
@@ -59,7 +59,7 @@ standard Lean axioms.
    `exists_kdrOptSet_stability_counterexample_without_isClosed`). Adding `IsClosed D` repairs
    the relaxed stability proposition (`relaxedOptSet_stability_repaired`).
 3. **$\Omega$-support of interior approximants in stability (Section 4.1 Definition 4.2 and
-   Theorem 4.5, lines 849–851 and 868–877, `arXiv:2502.02925v1`)**:
+   Theorem 4.5, lines 849–851 and 868–877, `arXiv:2502.02925v2`)**:
    Even when $\mathcal{D}$ is $\mathcal{W}_2$-compact and $\mathcal{W}_2$-closed
    (`errataClosedStabilityDomain`), $\Omega = \overline{B}_1(0)$ is compact, convex, and contains
    $0$, $\nu, \nu_n \in \mathcal{P}_{2,0}(\Omega)$ with $\nu_n \to \nu$, and Definition 4.2

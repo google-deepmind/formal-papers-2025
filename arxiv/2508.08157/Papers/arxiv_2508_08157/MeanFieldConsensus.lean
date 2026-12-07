@@ -26,7 +26,7 @@ public import Papers.arxiv_2508_08157.WassersteinStability
 Unconditional exponential consensus decay for both time-delayed leader-follower mean-field regimes
 on `EuclideanSpace ℝ (Fin d)` via quantitative `W_1` empirical particle passage, together with the
 unified global well-posedness, regularity, characteristic pushforward, uniqueness, and consensus
-theorems (`arXiv:2508.08157v2`, Theorem `\ref{1.7}` and Section 4.2).
+theorems (`arXiv:2508.08157v1`, Theorem `\ref{1.7}` and Section 4.2).
 
 ## Main declarations
 * `caseOne_consensus_decay_of_isCaseOneSol`, `caseOne_consensus_decay_window`.

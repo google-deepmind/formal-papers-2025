@@ -1,5 +1,7 @@
 # Markov Matrix Perturbations to Optimize Dynamical and Entropy Functionals
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Markov matrix perturbations to optimize dynamical and entropy functionals* (`arXiv:2507.14040v2`, compiled from `revised_arxiv.tex`). Every mathematical definition, assumption, perturbation bound, linear-response theorem, constrained optimization optimality proof, continuous-time PDE/ODE identity, perturbative matrix-logarithm drift expansion, Method 1 / Method 2 equivalence result, and finite-state minor-discrepancy counterexample and repair is formalized inside `namespace Papers.arxiv_2507_14040` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

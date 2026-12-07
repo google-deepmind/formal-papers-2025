@@ -46,17 +46,15 @@ Formalization of the single-neuron convex hull theorem (`theo:singleConvHullExt`
 
 ## Source correspondence
 
-Corresponds to `section2.tex` (Section 2.3, equations
-`\eqref{eq:singleConvHull}` and `\eqref{eq:singleConvHullIneq}`, Theorem
-`\ref{theo:singleConvHullExt}`) and `appendix.tex` (Appendix A.3)
-for `arXiv:2510.01525v1`.
+Corresponds to `section2.tex` (Section 2.3, Eqs. (13) and (14), Theorem 3)
+and `appendix.tex` (Appendix A.3) for `arXiv:2510.01525v1`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01525
 
@@ -68,6 +66,7 @@ section Definitions
 
 /-- Binary single-neuron activation graph
 `{(x, u) ∈ {0, 1}^n × {0, 1} | u = binaryStep (∑ j, w_j (2 x_j - 1) + b)}`. -/
+@[expose]
 def singleNeuronSet {n : ℕ} (w : Fin n → SignType) (b : ℤ) : Set ((Fin n → ℝ) × ℝ) :=
   {p | (∀ j, Optimization.IsBinary (p.1 j)) ∧ Optimization.IsBinary p.2 ∧
     p.2 = binaryStep (∑ j, ((w j : ℤ) : ℝ) * (2 * p.1 j - 1) + (b : ℝ))}
@@ -88,6 +87,7 @@ lemma mem_singleNeuronSet_iff {n : ℕ} (w : Fin n → SignType) (b : ℤ)
 
 /-- Subset-indexed convex-hull linear inequality relaxation for a single hidden-layer neuron with
 ternary weights `w` and integer bias `b`. -/
+@[expose]
 def singleNeuronHullSet {n : ℕ} (w : Fin n → SignType) (b : ℤ) : Set ((Fin n → ℝ) × ℝ) :=
   {p | (∀ j, 0 ≤ p.1 j ∧ p.1 j ≤ 1) ∧ 0 ≤ p.2 ∧ p.2 ≤ 1 ∧
     ∀ J : Finset (Fin n), (∀ j ∈ J, w j ≠ 0) →
@@ -120,6 +120,7 @@ lemma mem_singleNeuronHullSet_iff {n : ℕ} (w : Fin n → SignType) (b : ℤ)
 
 /-- Standard two-inequality big-M LP relaxation for a single hidden-layer neuron over
 `[0, 1]^n × [0, 1]`. -/
+@[expose]
 def singleNeuronBigMRelaxation {n : ℕ} (w : Fin n → SignType) (b : ℤ) :
     Set ((Fin n → ℝ) × ℝ) :=
   {p | (∀ j, 0 ≤ p.1 j ∧ p.1 j ≤ 1) ∧ 0 ≤ p.2 ∧ p.2 ≤ 1 ∧
@@ -152,6 +153,7 @@ lemma mem_singleNeuronBigMRelaxation_iff {n : ℕ} (w : Fin n → SignType) (b :
   Iff.rfl
 
 /-- Active-input binary branch where the neuron outputs `1`. -/
+@[expose]
 def posBranch {n : ℕ} (w : Fin n → SignType) (b : ℤ) : Set (Fin n → ℝ) :=
   {x | (∀ j, Optimization.IsBinary (x j)) ∧
     0 ≤ ∑ j, ((w j : ℤ) : ℝ) * (2 * x j - 1) + (b : ℝ)}
@@ -170,6 +172,7 @@ lemma mem_posBranch_iff {n : ℕ} (w : Fin n → SignType) (b : ℤ) (x : Fin n 
   Iff.rfl
 
 /-- Inactive-input binary branch where the neuron outputs `0`. -/
+@[expose]
 def negBranch {n : ℕ} (w : Fin n → SignType) (b : ℤ) : Set (Fin n → ℝ) :=
   {x | (∀ j, Optimization.IsBinary (x j)) ∧
     ∑ j, ((w j : ℤ) : ℝ) * (2 * x j - 1) + (b : ℝ) < 0}
@@ -188,6 +191,7 @@ lemma mem_negBranch_iff {n : ℕ} (w : Fin n → SignType) (b : ℤ) (x : Fin n 
   Iff.rfl
 
 /-- Linear box relaxation of the positive branch `posBranch w b`. -/
+@[expose]
 def posBox {n : ℕ} (w : Fin n → SignType) (b : ℤ) : Set (Fin n → ℝ) :=
   {x | (∀ j, 0 ≤ x j ∧ x j ≤ 1) ∧
     ((refThresholdHidden w b + 1 : ℤ) : ℝ) / 2 ≤ ∑ j, ((w j : ℤ) : ℝ) * x j}
@@ -206,6 +210,7 @@ lemma mem_posBox_iff {n : ℕ} (w : Fin n → SignType) (b : ℤ) (x : Fin n →
   Iff.rfl
 
 /-- Linear box relaxation of the negative branch `negBranch w b`. -/
+@[expose]
 def negBox {n : ℕ} (w : Fin n → SignType) (b : ℤ) : Set (Fin n → ℝ) :=
   {x | (∀ j, 0 ≤ x j ∧ x j ≤ 1) ∧
     ∑ j, ((w j : ℤ) : ℝ) * x j ≤ ((refThresholdHidden w b - 1 : ℤ) : ℝ) / 2}
@@ -1152,10 +1157,12 @@ section Witness
 
 /-- Concrete 2-input ternary weight vector `![1, -1]` (matching layer `2`, neuron `0` of
 `witnessNet`). -/
+@[expose]
 def witnessWeights : Fin 2 → SignType :=
   ![1, -1]
 
 /-- Concrete nonzero integer bias `1` (matching layer `2`, neuron `0` of `witnessNet`). -/
+@[expose]
 def witnessBias : ℤ :=
   1
 

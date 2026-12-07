@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keishi Sando, Hideitsu Hino, "Complex
-   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v1),
+   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v2),
    https://arxiv.org/abs/2507.12503, DOI: https://doi.org/10.1093/comnet/cnaf012. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -63,12 +63,12 @@ spectral analysis of eigenpair pushforwards under standard Lean axioms.
 ## Source correspondence
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
-  `arXiv:2507.12503v1`, `main.tex`
+  `arXiv:2507.12503v2`, `main.tex`
   (Section 3.2, Theorem 1, Eq. (7), and the unlabelled corollary, lines 486–569).
 
 ## Formalization Notes
 
-- **Unlabelled Corollary (`main.tex`, lines 561–565, `arXiv:2507.12503v1`)**: The compiled
+- **Unlabelled Corollary (`main.tex`, lines 561–565, `arXiv:2507.12503v2`)**: The compiled
   statement claims without qualification that if $(\lambda, u) \in \mathbb{C} \times
   \mathbb{C}^{2m}$ is an eigenpair of $B_\alpha$, then $(\lambda, (u_\alpha^{\mathrm{out}},
   u_\alpha^{\mathrm{in}})^\top)$ is an eigenpair of the $2n \times 2n$ block matrix

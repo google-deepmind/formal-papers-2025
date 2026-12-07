@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,7 +52,7 @@ velocity-rescaled Dirac system, all proved under standard Lean axioms.
 ## Source correspondence
 
 Formalizes Proposition 4.3 (PDE part), Remark 4.4, and Remark 4.5 in Section 4 of
-`arXiv:2510.12038v1` (with `L²` norm conservation in `TelegraphConservation.lean` and the
+`arXiv:2510.12038v2` (with `L²` norm conservation in `TelegraphConservation.lean` and the
 single-jump expansion and chirality counterexample in `TelegraphTransport.lean`):
 * Section 4, Proposition (`\label{prop: 4.3}`, `\label{PDE1}`, `Section4.tex`, lines 65–123):
   `hasDerivWithinAt_quantumScalingSol_characteristic_Ici`,

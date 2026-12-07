@@ -23,10 +23,11 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2511.23179v2"
+    url: "https://arxiv.org/abs/2511.23179v1"
     doi: "10.1007/s00041-026-10308-5"
     source_category: "arxiv"
-    arxiv: "2511.23179v2"
+    arxiv: "2511.23179"
+    arxiv_version: "v1"
     submitted_date: "2025-11-28"
     updated_date: "2025-12-01"
 

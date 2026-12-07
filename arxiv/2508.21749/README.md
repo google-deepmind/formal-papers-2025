@@ -1,5 +1,7 @@
 # Formalization of *When Many Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure* (`arXiv:2508.21749v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every definition, lemma, proposition, theorem, and corollary from Mathias Weller and Norbert Zeh, *When Many Trees Go to War: On Sets of Phylogenetic Trees With Almost No Common Structure*.
 
 ## Formalization Notes

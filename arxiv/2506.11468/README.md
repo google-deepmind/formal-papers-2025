@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.11468v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of De-xuan Xu, Zhun Gou, and Nan-jing Huang,
 *Linear-quadratic stochastic nonzero-sum differential games between graphon teams*
 (`arXiv:2506.11468v1`, compiled from `LQSNDGBGFT.tex`), inside
@@ -14,15 +16,15 @@ Lean 4 formalization of De-xuan Xu, Zhun Gou, and Nan-jing Huang,
 - **Source**: https://arxiv.org/abs/2506.11468 (`arXiv:2506.11468`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - **Pinned version**: `arXiv:2506.11468v1` (`LQSNDGBGFT.tex`).
 - **Equilibrium notions and source discrepancy**:
   - Problem 1.1 (`LQSNDGBGFT.tex:96–102`) defines an **open-loop** two-team Nash
-    equilibrium (`IsTwoTeamNashEquilibrium`), whereas Proposition 2.1 (and Eq. (7), line 252)
-    evaluates `ū²_s = K̄₂(s, x_s)` along the deviated trajectory `x_s`, proving a
+    equilibrium (`IsTwoTeamNashEquilibrium`), whereas Proposition 2.1 (proof lines 250–259,
+    Eq. (7)) evaluates `ū²_s = K̄₂(s, x_s)` along the deviated trajectory `x_s`, proving a
     closed-loop **feedback** Nash equilibrium (`IsFeedbackNashEquilibrium`). Literal open-loop
     `IsTwoTeamNashEquilibrium` fails for Proposition 2.1 and Theorem 2.1 whenever `ε ≠ 0` under
     `TeamGameParams.IsStandard` — refuted constructively at `ε = 1` and for arbitrarily small
@@ -43,7 +45,6 @@ Lean 4 formalization of De-xuan Xu, Zhun Gou, and Nan-jing Huang,
 
 | Module | Contents |
 | :--- | :--- |
-| [Papers/arxiv-2506.11468.lean](Papers/arxiv_2506_11468/) | Root export umbrella for all 12 paper modules |
 | [GraphonOperators.lean](Papers/arxiv_2506_11468/GraphonOperators.lean) | `TeamSpace = L²([0, 1], ℝ)`, `JointStateSpace`, `SignedGraphon`, `graphonOp`, `TeamGameParams`, block game operators, and trace-class covariance operators |
 | [Tikhonov.lean](Papers/arxiv_2506_11468/Tikhonov.lean) | Terminal-value ODE integral equivalence, Banach contraction (`B_{r,τ}`), and Banach-space Tikhonov regular perturbation theorem |
 | [Dynamics.lean](Papers/arxiv_2506_11468/Dynamics.lean) | `IsJointQWiener`, `IsAdmissibleControl`, `IsStateTrajectory`, `stateTrajectory`, closed-loop Dyson propagators, expected costs, and `IsTwoTeamNashEquilibrium` |
@@ -84,7 +85,7 @@ differential games between graphon teams*, `arXiv:2506.11468v1`
 - **Location**: Problem 1.1 (`LQSNDGBGFT.tex:96–102`), Proposition 2.1 (and Eq. (6)–Eq. (7), `LQSNDGBGFT.tex:204–262`), Theorem 2.1 (and Eq. (10), `LQSNDGBGFT.tex:297–322`), and abstract/Section 1 equilibrium statements (`LQSNDGBGFT.tex:54, 108–109`) in `arXiv:2506.11468v1`.
 - **Mathematical discrepancy**:
   1. `Problem 1.1` literally defines an **open-loop** two-team Nash equilibrium (`Papers.arxiv_2506_11468.IsTwoTeamNashEquilibrium` in [Dynamics.lean](Papers/arxiv_2506_11468/Dynamics.lean)): each team's unilateral admissible deviation `vⁱ` is compared against the opponent's fixed open-loop control `uʲ`.
-  2. `Proposition 2.1` and `Theorem 2.1` state that the linear state-feedback controls `ūⁱ = K̄ᵢ(t, x) = -(2/Rᵢᵢ) Bᵢ* Πⁱ(t) x` solve **Problem 1.1**. However, the dynamic-programming verification proof (Eq. (7), `LQSNDGBGFT.tex:252`) evaluates the opponent's strategy `ū²_s = K̄₂(s, x_s)` along the **deviated** state trajectory `x_s`, which establishes a **closed-loop feedback Nash equilibrium** (`Papers.arxiv_2506_11468.IsFeedbackNashEquilibrium`), not an open-loop Problem 1.1 equilibrium.
+  2. `Proposition 2.1` and `Theorem 2.1` state that the linear state-feedback controls `ūⁱ = K̄ᵢ(t, x) = -(2/Rᵢᵢ) Bᵢ* Πⁱ(t) x` solve **Problem 1.1**. However, the dynamic-programming verification proof (lines 250–259, leading to Eq. (7)) evaluates the opponent's strategy `ū²_s = K̄₂(s, x_s)` along the **deviated** state trajectory `x_s`, which establishes a **closed-loop feedback Nash equilibrium** (`Papers.arxiv_2506_11468.IsFeedbackNashEquilibrium`), not an open-loop Problem 1.1 equilibrium.
   3. Whenever cross-team coupling `ε ≠ 0`, the literal open-loop Problem 1.1 claim fails under `TeamGameParams.IsStandard` (`T > 0`, `Q̄ᵢ ≥ 0`, `Q̄ᵢf ≥ 0`, `Rᵢᵢ > 0`). On the standard-parameter counterexample `Papers.arxiv_2506_11468.cexParams` (`T = 1/100`, `B₁ = B₂ = F₂ = R₁₁ = R₁₂ = R₂₂ = 1`, `Q̄₂f = 2`, vanishing noise, running-state, and team-1 terminal weights, proved standard in `Papers.arxiv_2506_11468.cexParams_isStandard`) with initial state `Papers.arxiv_2506_11468.cexInitialState` (`x₀ = (0, 1)`), coupled Riccati solutions `(Π¹, Π²)` exist both at unit coupling `ε = 1` and for small `ε ∈ [-ε₀, ε₀]` and yield Proposition 2.1 value functions and closed-loop feedback Nash equilibria, yet `(ū¹, ū²)` satisfies `(Π¹)''(T)₁₂ = 4 ε² M̄ ≠ 0`, forcing `ū¹ ≠ 0` and hence open-loop `J¹(0, ū²) < J¹(ū¹, ū²)`.
 - **Formal disproofs (standard Lean axioms)**:
   - `Papers.arxiv_2506_11468.thm_openLoopNash_false_unitCoupling` ([OpenLoopDisproof.lean](Papers/arxiv_2506_11468/OpenLoopDisproof.lean)): exhibits a coupled Riccati solution, `C^{1,2}` HJB verification functions, and an `IsFeedbackNashEquilibrium` at `ε = 1` for `cexParams` and `cexInitialState`, together with `¬ IsTwoTeamNashEquilibrium cexParams 1 ℱ μP cexInitialState W ubar₁ ubar₂`.
@@ -94,6 +95,14 @@ differential games between graphon teams*, `arXiv:2506.11468v1`
   - **General coupling `ε` (Proposition 2.1, Theorem 2.1, small-`ε` Theorem 3.2)**: replacing literal open-loop `IsTwoTeamNashEquilibrium` with closed-loop feedback Nash `Papers.arxiv_2506_11468.IsFeedbackNashEquilibrium` restores Proposition 2.1 (`Papers.arxiv_2506_11468.prop_nashVerification`), Theorem 2.1 (`Papers.arxiv_2506_11468.thm_feedbackNash_value_of_riccati`, `Papers.arxiv_2506_11468.thm_isFeedbackNashEquilibrium_of_riccati`), and the small-coupling equilibrium theorems (`Papers.arxiv_2506_11468.thm_exists_feedbackNash_value_smallEps`, `Papers.arxiv_2506_11468.thm_exists_feedbackNashEquilibrium_smallEps`).
   - **Zero coupling `ε = 0`**: when cross-team coupling vanishes, the decoupled feedback laws depend only on each team's own state component, so literal open-loop Problem 1.1 (`IsTwoTeamNashEquilibrium`) holds unconditionally (`Papers.arxiv_2506_11468.thm_openLoopNash_zeroCoupling`).
 
-### 2. Minor Typographical Note
+### 2. Explicit `C^{1,2}` Continuity, Growth Bounds, and Standard Parameter Hypotheses
+
+- **Location**: Proposition 2.1(i) (`LQSNDGBGFT.tex:207`) and standing hypotheses (`LQSNDGBGFT.tex:63, 93`).
+- **Details**:
+  - Proposition 2.1(i) prints only pointwise differentiability in `t` and twice Fréchet differentiability in `x`, whereas its proof (lines 231–262, citing Ichikawa [17], Lemma 4.1) applies infinite-dimensional Itô's formula and takes expectations assuming the stochastic integral has mean zero. Without joint continuity and growth bounds, even smooth solutions of `V_t + ℒ V = 0` with `V(T, ·) = 0` can fail uniqueness or integrability under `L²`-admissible controls.
+  - `IsC12ValueFunction` ([C12ItoPrelims.lean](Papers/arxiv_2506_11468/C12ItoPrelims.lean), used by `prop_nashVerification` in [NashVerification.lean](Papers/arxiv_2506_11468/NashVerification.lean)) makes explicit the standard joint continuity of `V_t`, `V_x`, `V_{xx}` on `[0, T] × ℋ²` and quadratic/linear/constant growth bounds (`|V_t(t, y)| ≤ C(1 + ‖y‖²)`, `‖V_x(t, y)‖ ≤ C(1 + ‖y‖)`, `‖V_{xx}(t, y)‖ ≤ C`). For the quadratic value functions `Vⁱ(t, y) = ⟪Πⁱ(t) y, y⟫ + qⁱ(t)` of Theorem 2.1, `isC12ValueFunction_quad` discharges all conditions automatically from `IsCoupledRiccatiSolution`.
+  - `TeamGameParams.IsStandard` ([GraphonOperators.lean](Papers/arxiv_2506_11468/GraphonOperators.lean)) explicitly packages `0 < P.T` (`LQSNDGBGFT.tex:63`) together with `0 ≤ Q̄ᵢ`, `0 ≤ Q̄ᵢf`, and `0 < Rᵢᵢ` (`LQSNDGBGFT.tex:93`).
+
+### 3. Minor Typographical Note
 
 - `LQSNDGBGFT.tex:304` (Theorem 2.1): prints `v^i(t, x)` in place of `V^i(t, x)` for team `i`'s quadratic value function `⟪Π^i(t) x, x⟫ + q^i(t)`. Formalized as `V₁`, `V₂` in [NashVerification.lean](Papers/arxiv_2506_11468/NashVerification.lean).

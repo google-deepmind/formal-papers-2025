@@ -57,32 +57,32 @@ gradient `∇ φ₀` in the quadratic Euclidean setting.
   any compact set under Assumptions (A1)–(A2) via Caffarelli's contraction theorem (Theorem 2.2)
   and the Chewi–Pooladian theorem (Theorem 2.3), strictly generalizing the source by omitting
   Assumption (A3) and connectedness.
-* `Papers.arxiv_2502_00084.main_theorem_gradients`: Theorem 1.2 (`thm:main_theorem_gradients`),
+* `Papers.arxiv_2502_00084.main_theorem_gradients`: Theorem 1.2,
   establishing `‖∇ (φ ε) x - ∇ φ₀ x‖ ≤ C_grad * ε ^ (1 / (d + 4))` uniformly on compact sets for
   any smooth-gradient Brenier potential `φ₀` and continuous entropic potentials `(φ ε, ψ ε)` under
   Assumptions (A1)–(A2).
 * `Papers.arxiv_2502_00084.uniform_potential_rate_of_gradient_rate_and_l2_bound` and
-  `Papers.arxiv_2502_00084.main_theorem_potentials`: Theorem 1.3 (`thm:main_theorem_potentials`),
+  `Papers.arxiv_2502_00084.main_theorem_potentials`: Theorem 1.3,
   establishing `|φ ε x - φ₀ x| ≤ C_pot * (ε ^ (1 / (d + 4)) + ε)` uniformly on compact sets for
   mean-zero normalized potentials under Assumptions (A1)–(A2).
 
 ## Source correspondence
 
-* `main.tex` Section 3 (`\label{sec:section3}`):
-  * Theorem 3.1 (`\label{thm:gn_inequality}`, $(L^\infty, L^2, L^\infty)$ specialization Eq. (20)):
+* `main.tex`, Section 3:
+  * Theorem 3.1 ($(L^\infty, L^2, L^\infty)$ specialization, Eq. (20)):
     `MeasureTheory.norm_gradient_le_gnInfGradConst_mul`.
-  * Equation before `\label{lem:correction}`:
+  * Hessian upper-bound comparison before Lemma 3.2:
     `Papers.arxiv_2502_00084.chewiPooladian_upper_le_sqrt_div`.
-  * Cutoff construction in Step 1 of `\label{thm:main_theorem_gradients}`:
+  * Cutoff construction in Step 1 of Theorem 1.2:
     `Papers.arxiv_2502_00084.exists_ball_large_measure_and_bump`.
-  * Conditional Jensen estimate in `\label{lem:correction}`:
+  * Conditional Jensen estimate in Lemma 3.2:
     `Papers.arxiv_2502_00084.integral_norm_conditionalMean_sq_le`.
-  * Lemma 3.2 (`\label{lem:correction}`):
+  * Lemma 3.2:
     `Papers.arxiv_2502_00084.exists_correction_point`.
-  * Theorem 1.2 (`\label{thm:main_theorem_gradients}`):
+  * Theorem 1.2:
     `Papers.arxiv_2502_00084.exists_uniform_gradient_and_potential_rate`,
     `Papers.arxiv_2502_00084.main_theorem_gradients`.
-  * Theorem 1.3 (`\label{thm:main_theorem_potentials}`):
+  * Theorem 1.3:
     `Papers.arxiv_2502_00084.uniform_potential_rate_of_gradient_rate_and_l2_bound`,
     `Papers.arxiv_2502_00084.main_theorem_potentials`.
 -/

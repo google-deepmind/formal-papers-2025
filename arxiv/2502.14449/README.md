@@ -1,18 +1,20 @@
-# Bohmian Mechanics fails to compute multi-time correlations (`arXiv:2502.14449v1`)
+# Bohmian Mechanics fails to compute multi-time correlations (`arXiv:2502.14449v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Bohmian Mechanics fails to compute multi-time correlations*
 - **Author(s)**: Robert C. Helling
 - **Copyright**: Copyright © 2025 Robert C. Helling (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.14449 (`arXiv:2502.14449v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2502.14449 (`arXiv:2502.14449v2`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all compiled mathematical definitions, constructions, calculations, and theorems in `GHZbohm.tex` (lines `1–806`, terminating at `\end{document}`, `arXiv:2502.14449v1`). Trailing uncompiled notes after `\end{document}` (lines `807–857`) are outside the compiled paper scope and are not formalized. The empirical 1,000-sample Mathematica Monte Carlo simulation generating the orange trajectory curves in Figs. 4–5 (`L483–490`) is a numerical simulation rather than a deductive theorem; the corresponding analytical equal-time prediction (`integral_boxCube_sign_bohmDensity`), constructive non-nodal Bohmian equivariance on `[a, b] ⊂ (0, π / 9)` (`bohm_equivariance_boxGHZWavefunTime_equal_time`, `bohm_equivariance_boxGHZWavefunTime_sign_equal_time`, and `bohm_equivariance_boxGHZWavefunTime_witness` on `[π/36, π/18]`), and multi-time trajectory no-go theorem (`no_classical_trajectory_model_boxGHZ`) are proved analytically in full.
+This formalization covers all compiled mathematical definitions, constructions, calculations, and theorems in `GHZbohm.tex` (lines `1–806`, terminating at `\end{document}`, `arXiv:2502.14449v2`). Trailing uncompiled notes after `\end{document}` (lines `807–857`) are outside the compiled paper scope and are not formalized. The empirical 1,000-sample Mathematica Monte Carlo simulation generating the orange trajectory curves in Figs. 4–5 (`L483–490`) is a numerical simulation rather than a deductive theorem; the corresponding analytical equal-time prediction (`integral_boxCube_sign_bohmDensity`), constructive non-nodal Bohmian equivariance on `[a, b] ⊂ (0, π / 9)` (`bohm_equivariance_boxGHZWavefunTime_equal_time`, `bohm_equivariance_boxGHZWavefunTime_sign_equal_time`, and `bohm_equivariance_boxGHZWavefunTime_witness` on `[π/36, π/18]`), and multi-time trajectory no-go theorem (`no_classical_trajectory_model_boxGHZ`) are proved analytically in full.
 
 Every theorem and lemma in `Papers.arxiv_2502_14449` is proved strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or open conjectures. Five mathematical discrepancies identified during formalization (regarding the mass/time convention in Figs. 4–5 and the Appendix, the `←` sign in the qubit FR basis, the initial spatial FR probability `p₄`, the classical lower bound `3c - 2` for three `+c` `XYY` correlations, and the classical realizability of the spatial FR probabilities at `c = 8/(3π)`) are documented with compiling Lean counterexamples and repaired statements in [Formalization Notes](#formalization-notes).
 
@@ -38,11 +40,11 @@ Every theorem and lemma in `Papers.arxiv_2502_14449` is proved strictly under st
 
 ## Formalization Notes
 
-All source references below point strictly to the compiled body of `GHZbohm.tex` (lines `1–806`, terminating at `\end{document}`, `arXiv:2502.14449v1`).
+All source references below point strictly to the compiled body of `GHZbohm.tex` (lines `1–806`, terminating at `\end{document}`, `arXiv:2502.14449v2`).
 
 ### 1. Mass Parameter and Time Scale in Figs. 4–5 and the Appendix
 
-- **Source location (`arXiv:2502.14449v1`)**: `GHZbohm.tex`, Section 3 (`L329`: `H = -d²/dx²`, `m_i = 1/2`), Figs. 4–5 (`L474–500`, `GHZequaltimes.pdf`, `GHZtwotimes.pdf`), and Appendix (`L737`, `L753`, `L763`).
+- **Source location (`arXiv:2502.14449v2`)**: `GHZbohm.tex`, Section 3 (`L329`: `H = -d²/dx²`, `m_i = 1/2`), Figs. 4–5 (`L474–500`, `GHZequaltimes.pdf`, `GHZtwotimes.pdf`), and Appendix (`L737`, `L753`, `L763`).
 - **Discrepancy**: With mass `m = 1/2` (`L329`), the eigenenergies are `E_g = 1`, `E_e = 4`, so `ΔE = 3` and the quadrature time `π / (2 ΔE)` equals `π/6`. However, the blue curves plotted over `t ∈ [0, π/3]` in Fig. 4 (`-cos((9/2) t) (8/(3π))³`, with zeros at `π/9` and `π/3` and peak at `2π/9`) and Fig. 5 (`-cos(3t) (8/(3π))³`, with zero at `π/6` and peak at `π/3`), as well as the Appendix expectations evaluated at `t = π/3` (`L737, L753, L763`), correspond to `ΔE = 3/2`, i.e. mass `m = 1` (`t = π / (2 ΔE) = π/3`), rather than `m = 1/2`.
 - **Compiling Lean disproofs**:
   - `erratum_1_boxGHZ_m_half_vs_one_at_pi_div_three` (`Papers/arxiv_2502_14449/WaysOut.lean`) contrasts the `m = 1` values plotted at `t ∈ {π/9, π/6, 2π/9, π/3}` against the `m = 1/2` predictions at the same times.
@@ -51,28 +53,28 @@ All source references below point strictly to the compiled body of `GHZbohm.tex`
 
 ### 2. Sign Convention for `←` in the Qubit Frauchinger–Renner Basis
 
-- **Source location (`arXiv:2502.14449v1`)**: `GHZbohm.tex`, Appendix, `L676–677` vs. `L684, L687, L690, L693`.
+- **Source location (`arXiv:2502.14449v2`)**: `GHZbohm.tex`, Appendix, `L676–677` vs. `L684, L687, L690, L693`.
 - **Discrepancy**: `L676–677` defines `← = (↓ - ↑) / √2`, which disagrees in relative sign with the four algebraic expressions for `Ψ_FR` in `L684, L687, L690, L693`. Replacing `←` by `(↑ - ↓) / √2` makes all four lines coincide vectorially (`L684 = L687 = L690 = L693`).
 - **Compiling Lean disproof**: `erratum_2_frLeftPaper_discrepancies` (`Papers/arxiv_2502_14449/FrauchingerRenner.lean`) proves that under `frLeftPaper = (↓ - ↑) / √2`, none of lines 1, 3, or 4 (`frQubitStateLine1`, `frQubitStateLine3`, `frQubitStateLine4`) equals line 2 (`frQubitStateLine2`).
 - **Repaired statement**: `frQubitState_four_forms_eq` (`Papers/arxiv_2502_14449/FrauchingerRenner.lean`) proves exact equality of all four forms using `frLeftFixed = (↑ - ↓) / √2`.
 
 ### 3. Initial Right-Half Probability `p₄` in the Spatial Frauchinger–Renner System
 
-- **Source location (`arXiv:2502.14449v1`)**: `GHZbohm.tex`, Appendix, `L773`.
+- **Source location (`arXiv:2502.14449v2`)**: `GHZbohm.tex`, Appendix, `L773`.
 - **Discrepancy**: `L773` states that with probability `1/12` both box particles are initially in the right halves of their intervals (`P^+_0 ⊗ P^+_0`). While `1/12` is the qubit (`c = 1`) probability `|⟪→ ⊗ →, Ψ_FR⟫|²`, the spatial box position-sign operator has overlap `c = 8/(3π) < 1`, so the true initial probability is `1/4 - c/3 + c²/6 = 1/4 - 8/(9π) + 32/(27π²) ≈ 0.08714 ≠ 1/12`.
 - **Compiling Lean disproof**: `erratum_3_spatial_fr_initial_right_half_ne_one_twelfth` (`Papers/arxiv_2502_14449/FrauchingerRenner.lean`) proves `(⟪frBoxState, twoBoxOp (halfProjPosWith m 0) (halfProjPosWith m 0) frBoxState⟫_ℂ).re ≠ 1/12`.
 - **Repaired statement**: `inner_frBoxState_p4` (`Papers/arxiv_2502_14449/FrauchingerRenner.lean`) establishes the exact value `1/4 - 8/(9π) + 32/(27π²)`.
 
 ### 4. Classical Lower Bound on `𝔼[X_a X_b X_c]` from Three `+c` `XYY` Correlations
 
-- **Source location (`arXiv:2502.14449v1`)**: `GHZbohm.tex`, Section 3, `L458–463`.
+- **Source location (`arXiv:2502.14449v2`)**: `GHZbohm.tex`, Section 3, `L458–463`.
 - **Discrepancy**: From the three `XYY` correlations equal to `c = (8/(3π))³`, `L458–463` concludes that in a realistic model the product `X_a X_b X_c` is "more likely positive" (`𝔼[X_a X_b X_c] > 0`). By Mermin's inequality `𝔼[X_a Y_b Y_c + Y_a X_b Y_c + Y_a Y_b X_c - X_a X_b X_c] ≤ 2`, the sharp classical lower bound is `𝔼[X_a X_b X_c] ≥ 3c - 2`. At `c = (8/(3π))³`, `3c - 2 ≈ -0.165 < 0`, so positive `XYY` correlations of strength `c` do not force `𝔼[X_a X_b X_c] ≥ 0`. Nevertheless, `4c > 2` (equivalently `3c - 2 > -c`), so the quantum correlation `-c` remains impossible for any classical trajectory model.
 - **Compiling Lean counterexample**: `erratum_4_three_xyy_correlations_do_not_force_pos_xxx` (`Papers/arxiv_2502_14449/BohmianNoGo.lean`) constructs an explicit 32-point probability space on `Bool × Bool × Bool × Fin 4` with `±1`-valued observables whose 1-body and 2-body expectations all vanish, whose three `XYY` expectations all equal `c = (8/(3π))³`, and whose `XXX` expectation is `3c - 2 < 0`.
 - **Repaired statements**: `erratum_4_sharp_classical_lower_bound` and `no_classical_trajectory_model_boxGHZ` (using `four_mul_boxGHZ_coeff_gt_two` in `Papers/arxiv_2502_14449/BohmianNoGo.lean`).
 
 ### 5. Union-Bound Threshold and Classical Realizability of the Spatial FR Probabilities
 
-- **Source location (`arXiv:2502.14449v1`)**: `GHZbohm.tex`, Appendix, `L770–778` and `L795–797`.
+- **Source location (`arXiv:2502.14449v2`)**: `GHZbohm.tex`, Appendix, `L770–778` and `L795–797`.
 - **Discrepancy**: `L770–778` argues that combining the three small spatial FR probabilities (`p₁ ≈ 0.0591`, `p₂ ≈ 0.0484`, `p₃ ≈ 0.0591`) yields a contradiction with `p₄` as in the qubit case `(0, 0, 0, 1/12)`. As a function of the fidelity factor `c`, the union-bound margin `(p₁ + p₂ + p₃) - p₄` equals `1/2 - (7/12) c²`, which is negative only when `c² > 6/7` (`c > √(6/7) ≈ 0.9258`). At `c = 8/(3π) ≈ 0.8488`, the spatial quantum probabilities satisfy `p₄ < p₁ + p₂ + p₃` (`margin ≈ 0.0795 > 0`), and a joint classical probability distribution exists reproducing all four spatial FR probabilities and all eight one- and two-time `σ` expectations. (Unlike the GHZ no-go theorem in Section 3, the spatial FR probabilities do not violate the four-event union bound.)
 - **Compiling Lean counterexamples / classical realization**:
   - `spatialFR_union_bound_holds` (`Papers/arxiv_2502_14449/FrauchingerRenner.lean`) proves `0 < p₁ + p₂ + p₃ - p₄` for the quantum spatial FR probabilities at `c = 8/(3π)`.

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Mouhamad Al Sayed Ali, Stéphane Balac,
    Germain Bourcier, Gabriel Caloz, Monique Dauge, Arnaud Fernandez, Olivier Llopis, Fabrice
    Mahé, "Numerical simulation of Lugiato-Lefever equation for Kerr combs generation in
-   Fabry-Perot resonators", arXiv:2502.02136 (v1), https://arxiv.org/abs/2502.02136v1. Original
+   Fabry-Perot resonators", arXiv:2502.02136 (v2), https://arxiv.org/abs/2502.02136v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -63,7 +63,7 @@ variation indicator.
 
 ## Source correspondence
 
-- `article_1.tex` (`arXiv:2502.02136v1`), Sections 3.1, 3.2, 3.3,
+- `article_1.tex` (`arXiv:2502.02136v2`), Sections 3.1, 3.2, 3.3,
   and 4: `\ref{sec:S3F4LLE}`, `\eqref{eq:9418k}`, `\eqref{eq:9419k}`, `\eqref{eq:9420k}`,
   `\eqref{eq:0954}`, `\ref{sec:1640}`, `\eqref{eq:2202}`, `\eqref{eq:0858}`, `\eqref{eq:1218}`,
   `\eqref{eq:1010}`, `\eqref{eq:1025}`, `\ref{sec:3.3}`, `\eqref{eq:1540}`, `\eqref{eq:1639}`,

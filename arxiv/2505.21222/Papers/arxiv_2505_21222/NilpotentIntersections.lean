@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Lisi, Luca Sabatini, "Sylow
-   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222,
-   https://arxiv.org/abs/2505.21222, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222v3,
+   https://arxiv.org/abs/2505.21222v3, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,28 +23,28 @@ import PaperLib.GroupTheory.SylowIntersection.OddOrderHall
 /-!
 # Hypercenter Reduction and Nilpotent Subgroup Intersections in Odd-Order Groups
 
-Formalization of Section 2 (`\label{sec2}`) of
-`Syl_Sync_Small.tex`:
+Formalization of Section 2 of `Syl_Sync_Small.tex`:
 
-- **Section 2.1 (`\label{thHyper}`, `\label{lemRedHyp}`)**: $\mathcal{H}(G) \le F(G)$, Baer's three
-  hypercenter characterizations (intersection of maximal nilpotent subgroups, intersection of Sylow
-  normalizers, kernel of the action on $\mathcal{DS}(G)$), $F(G / \mathcal{H}(G)) = F(G) /
-  \mathcal{H}(G)$, and invariance of `Group.CoreSylowSynchronizationFor` and
-  `Group.SylowSynchronizationFor` modulo $\mathcal{H}(G)$.
-- **Section 2.2 (`\label{lemIntCen}`, `\label{thIto}`, `\label{thMZ}`, `\label{thBialoHall}`,
-  `\label{thZenkovG}`, `\label{lemInj}`, `\label{lemImprov}`)**: $C_K(v) = K \cap K^v$ in
+- **Section 2.1 (Theorem 2.1, Lemma 2.2)**: $\mathcal{H}(G) \le F(G)$
+  (`hypercenter_le_fittingSubgroup`), Baer's three hypercenter characterizations (intersection of
+  maximal nilpotent subgroups, intersection of Sylow normalizers, kernel of the action on
+  $\mathcal{DS}(G)$), $F(G / \mathcal{H}(G)) = F(G) / \mathcal{H}(G)$, and invariance of
+  `Group.CoreSylowSynchronizationFor` and `Group.SylowSynchronizationFor` modulo $\mathcal{H}(G)$.
+- **Section 2.2 (Lemma 2.4, Theorems 2.5–2.8, Lemmas 2.9–2.10)**: $C_K(v) = K \cap K^v$ in
   $G = V \rtimes K$, Itô's theorem (Theorem 2.5), unconditional special cases of Mazurov–Zenkov's
-  theorem (Theorem 2.6), Brodkey's theorem, Bialostocki's theorem (Theorem 2.7), wreath-product
-  core sharpness $H_0 \wr C_n$, Zenkov's abelian intersection theorem (Theorem 2.8), Mann's
-  Fitting-containing intersection theorem (Lemma 2.9), and Lemma 2.10 on maximal and
-  Fitting-coprime nilpotent subgroups in odd-order groups.
+  theorem (Theorem 2.6), Brodkey's theorem
+  (`hasSylowCoreIntersectionAt_of_isMulCommutative_sylow`), Bialostocki's theorem (Theorem 2.7),
+  wreath-product core sharpness $H_0 \wr C_n$ (`natCard_iInf_conj_wreathVanishingZero_ge`),
+  Zenkov's abelian intersection theorem (Theorem 2.8), Mann's Fitting-containing intersection
+  theorem (Lemma 2.9), and Lemma 2.10 on maximal and Fitting-coprime nilpotent subgroups in
+  odd-order groups.
 
 ## Formalization notes
 
-- Cited background Theorem 2.6 (`\label{thMZ}`, Mazurov–Zenkov 1996, a CFSG-dependent literature
-  result not used in any proof in this paper) is not formalized in full generality across all
-  finite simple groups; unconditional special cases (abelian prime-order cyclic simple groups,
-  $A_5$, and sufficiently large $A_n$) are proved under standard Lean axioms.
+- Cited background Theorem 2.6 (Mazurov–Zenkov 1996, a CFSG-dependent literature result not used
+  in any proof in this paper) is not formalized in full generality across all finite simple
+  groups; unconditional special cases (abelian prime-order cyclic simple groups, $A_5$, and
+  sufficiently large $A_n$) are proved under standard Lean axioms.
 - The general odd-order declarations for Theorems 2.5, 2.7 and Lemmas 2.9, 2.10 invoke the
   Feit–Thompson Odd Order Theorem (`Group.isSolvable_of_odd_natCard`), derived from the
   `PaperLib` CFSG megatheorem
@@ -52,7 +52,7 @@ Formalization of Section 2 (`\label{sec2}`) of
   paired with a `[Group.IsSolvable G]` companion proved strictly under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise commutatorElement
 

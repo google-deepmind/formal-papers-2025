@@ -42,23 +42,23 @@ and Pesquet (`arXiv:2503.01070v1`), proved under standard Lean axioms.
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-- `\label{eq:gamma}`, `\label{eqt:stepsize}` (lines 945–981): `stepsize1AuxFun`,
+- Subsection 4.2, Eq. (38)–(39) (lines 945–981): `stepsize1AuxFun`,
   `stepsize1AuxFun_eq_zero_iff`, `existsUnique_pos_stepsize1AuxFun_eq_zero`, `stepsize1Root`,
   `stepsize1AuxFun_nonpos_iff`.
-- `\label{lem1}`, `\label{eq:19}` (lines 983–1037): `stepsizeEta`, `stepsize1Root_le_stepsizeEta`,
+- Lemma 1, Eq. (40) (lines 983–1037): `stepsizeEta`, `stepsize1Root_le_stepsizeEta`,
   `stepsize1Root_lt_stepsizeEta_of_lt`, `stepsize1Root_lt_stepsizeEta_of_pos_coeff`,
   `stepsize1Root_eq_stepsizeEta_of_zero_coeffs`.
-- `\label{eq:stepQCQP}` and fractional cubic reduction (lines 1039–1071): `stepsize1Root_qcqp_eq`,
+- Eq. (44) and fractional cubic reduction (lines 1039–1071): `stepsize1Root_qcqp_eq`,
   `stepsize1Root_qcqp_zero_eq`, `stepsize1Root_quadFrac_iff_cubic`,
   `existsUnique_pos_quadFrac_cubic`, `stepsize1Root_quadFrac_eq_sqrt`.
-- `\label{eq:gammahat}`, `\label{eq:5}` (lines 1209–1232): `stepsize1MinBound`,
+- Eq. (55)–(56) (lines 1209–1232): `stepsize1MinBound`,
   `stepsize1MinBound_pos`, `stepsize1MinBound_le_stepsize1Root_min_sigma`.
-- `\label{eq:condition}`, `\label{ineq1}` (lines 1294–1332):
+- Remark 4(ii), Eq. (61), Eq. (63) (lines 1294–1332):
   `weakMintyRhoMax`, `weakMintyRhoMax_pos`, `weakMinty_contraction_margin_alphaMax_le`.
 
 ## Formalization Notes
 
-- **Boundary equality in `\eqref{eq:19}` (lines 993, 1036)**: Step 2(a) of Stepsize Choice 1
+- **Boundary equality in Lemma 1, Eq. (40) (lines 993, 1036)**: Step 2(a) of Stepsize Choice 1
   (line 943) allows $\alpha_k \in [\alpha_{\min}, \alpha_{\max}]$ and Assumption 1(vi) allows
   $a(x_k) = b(x_k) = c(x_k) = 0$. At that boundary, `stepsize1Root_eq_stepsizeEta_of_zero_coeffs`
   shows $\bar{\gamma}_k = \eta$. Unconditional weak inequality $\bar{\gamma}_k \le \eta$ holds
@@ -71,7 +71,7 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
   `weakMinty_contraction_margin_alphaMax_le`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -147,7 +147,7 @@ noncomputable def stepsizeEta (LB αMax : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `stepsizeEta`. -/
 theorem stepsizeEta_def (LB αMax : ℝ) :
-    stepsizeEta LB αMax = Real.sqrt (αMax / (2 * LB ^ 2)) := rfl
+    stepsizeEta LB αMax = Real.sqrt (αMax / (2 * LB ^ 2)) := by rfl
 
 /-- When $L_B > 0$ and $\alpha_{\max} > 0$, `stepsizeEta LB αMax` is strictly positive. -/
 theorem stepsizeEta_pos {LB αMax : ℝ} (hLB : 0 < LB) (hαMax : 0 < αMax) :
@@ -175,12 +175,12 @@ noncomputable def stepsize1AuxFun (LB a b c d θ β α : ℝ) (γ : ℝ) : ℝ :
 theorem stepsize1AuxFun_def (LB a b c d θ β α : ℝ) :
     stepsize1AuxFun LB a b c d θ β α = fun γ ↦
       2 * b * d ^ (θ - 2) * γ ^ θ + 2 * c * d ^ (β - 2) * γ ^ β +
-        2 * (a + LB ^ 2) * γ ^ 2 - α := rfl
+        2 * (a + LB ^ 2) * γ ^ 2 - α := by rfl
 
 @[simp, grind =] theorem stepsize1AuxFun_apply (LB a b c d θ β α γ : ℝ) :
     stepsize1AuxFun LB a b c d θ β α γ =
       2 * b * d ^ (θ - 2) * γ ^ θ + 2 * c * d ^ (β - 2) * γ ^ β +
-        2 * (a + LB ^ 2) * γ ^ 2 - α := rfl
+        2 * (a + LB ^ 2) * γ ^ 2 - α := by rfl
 
 /-- Evaluation of `stepsize1AuxFun` at $\gamma = 0$ when $\theta \ge 2$ and $\beta \ge 2$. -/
 theorem stepsize1AuxFun_zero {LB a b c d θ β α : ℝ} (hθ : 2 ≤ θ) (hβ : 2 ≤ β) :
@@ -268,7 +268,7 @@ theorem stepsize1Root_def (LB a b c d θ β α : ℝ) :
     stepsize1Root LB a b c d θ β α = by
       classical
       exact if h : ∃ γ : ℝ, 0 < γ ∧ stepsize1AuxFun LB a b c d θ β α γ = 0 then Classical.choose h
-        else 0 := rfl
+        else 0 := by rfl
 
 /-- Totalized-value guard: when no positive root of `stepsize1AuxFun` exists, `stepsize1Root`
 returns `0`. -/
@@ -434,7 +434,7 @@ noncomputable def stepsize1MinBound (LB αMin σ R₁ R₂ R₃ θ β αMax : �
 theorem stepsize1MinBound_def (LB αMin σ R₁ R₂ R₃ θ β αMax : ℝ) :
     stepsize1MinBound LB αMin σ R₁ R₂ R₃ θ β αMax =
       min σ (Real.sqrt (αMin / (2 * (LB ^ 2 + R₁ + R₂ * stepsizeEta LB αMax ^ (θ - 2) +
-        R₃ * stepsizeEta LB αMax ^ (β - 2))))) := rfl
+        R₃ * stepsizeEta LB αMax ^ (β - 2))))) := by rfl
 
 /-- Strict positivity of `stepsize1MinBound` when $L_B > 0$, $\alpha_{\min} > 0$, $\sigma > 0$, and
 $R_1, R_2, R_3 \ge 0$. -/
@@ -517,7 +517,7 @@ theorem weakMintyRhoMax_def (LB αMin αMax Rₐ R_b R_c θ β : ℝ) :
       (2 : ℝ) ^ (-(3 / 2 : ℝ)) * Real.sqrt αMin * (1 - Real.sqrt αMax) /
         ((1 + Real.sqrt αMax) *
           Real.sqrt (LB ^ 2 + Rₐ + R_b * stepsizeEta LB αMax ^ (θ - 2) +
-            R_c * stepsizeEta LB αMax ^ (β - 2))) := rfl
+            R_c * stepsizeEta LB αMax ^ (β - 2))) := by rfl
 
 /-- Strict positivity of `weakMintyRhoMax` when $L_B > 0$, $\alpha_{\min} > 0$,
 $0 \le \alpha_{\max} < 1$, and $R_a, R_b, R_c \ge 0$. -/

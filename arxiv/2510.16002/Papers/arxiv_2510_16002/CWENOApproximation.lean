@@ -43,7 +43,7 @@ This module provides reusable third-order CWENO-Z approximation infrastructure f
 ## Source correspondence
 
 - `review1_ex_article.tex`: Sections 4.2.1 (`cwenoRecon2D`),
-  4.2.3, and 4.2.4 (`\label{sec:4.2.4}`, Remark 2).
+  4.2.3, and 4.2.4 (Remark 2).
 
 ## Formalization Notes
 

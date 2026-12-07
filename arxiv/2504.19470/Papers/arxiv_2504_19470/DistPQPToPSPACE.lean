@@ -452,6 +452,30 @@ theorem PromisePQPPerDrawWithDistOracle_subset_PromisePSPACEPerDrawWithDistOracl
       not_lt.mpr ((hdraw r).2 x hx)
     rw [decide_eq_false hle]
 
+/-- Per-draw `PSPACE^D` is contained in single-draw bounded-error `PSPACE^D`. -/
+theorem PromisePSPACEPerDrawWithDistOracle_subset_PromisePSPACESingleDrawAvgWithDistOracle
+    (D : DistributionalOracle) :
+    PromisePSPACEPerDrawWithDistOracle D ⊆ PromisePSPACESingleDrawAvgWithDistOracle D := by
+  rintro L ⟨M, hM⟩
+  refine ⟨M, fun x hx r => ?_, fun x hx => ?_, fun x hx => ?_⟩
+  · rcases hx with hxy | hxn
+    · simp [(hM r).left x hxy]
+    · simp [(hM r).right x hxn]
+  · have hsum : ∀ r, (if M.run (D.oracle r) x = some true then (1 : ℝ) else 0) = 1 := fun r => by
+      simp [(hM r).left x hx]
+    simp_rw [hsum]
+    have hpos : (0 : ℝ) <
+        (Fintype.card (∀ m : Fin (M.space x.length + 1), Fin (D.indexBits m) → Bool) : ℝ) := by
+      exact_mod_cast Fintype.card_pos
+    rw [DistributionalOracle.expectUpTo_eq_div, Finset.sum_const, Finset.card_univ, nsmul_eq_mul,
+      mul_one, div_self hpos.ne']
+    norm_num
+  · have hsum : ∀ r, (if M.run (D.oracle r) x = some true then (1 : ℝ) else 0) = 0 := fun r => by
+      simp [(hM r).right x hx]
+    simp_rw [hsum]
+    rw [DistributionalOracle.expectUpTo_eq_div, Finset.sum_const_zero, zero_div]
+    norm_num
+
 /-! ### Lemma 5.1 (Part 3): Averaged Distributional `PQP^D ⊆ PSPACE^D` -/
 
 /-- Slice a flat bit-list of `(M + 1) * B` bits into `M + 1` blocks of length `B`. -/

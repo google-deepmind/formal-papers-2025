@@ -1,5 +1,7 @@
 # Analogues of $s$-Potential and $s$-Energy of Mass Distribution on Cantor Dyadic Group and Their Relation to Hausdorff Dimension (`arXiv:2509.12054v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the paper by **Valentin Skvortsov** (`arXiv:2509.12054v1`).
 
 ## Source & Attribution

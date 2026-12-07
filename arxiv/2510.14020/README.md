@@ -1,5 +1,7 @@
 # Formalization of arXiv:2510.14020 (`Papers.arxiv_2510_14020`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: Rohan Shenoy, *The discrete renewal theorem with bounded interevent times* (`arXiv:2510.14020v1`, November 2021; published in *The Mathematical Gazette* 107(569), 2023).  
 **Status**: `sorry`-free Lean 4 (`v4.36.0`, `module` system) formalization under **standard Lean axioms** of all definitions, identities, observations, generating functions, Markov chain links, and sharp repaired convergence theorems, together with formal disproofs under standard Lean axioms of the two unguarded convergence statements that lack aperiodicity (see `## Formalization Notes`).
 

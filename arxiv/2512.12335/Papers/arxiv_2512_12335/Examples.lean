@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2512_12335.BuildUp
 
 /-!
-# Section 3 Examples 1–4: Build-Up Constructions (`arXiv:2512.12335v1`)
+# Section 3 Examples 1–4: Build-Up Constructions (`arXiv:2512.12335v2`)
 
 Formalizes the four concrete Section 3 examples (`L592–L638`, `L765–L810`, `L949–L982`,
 `L1071–L1103`) of Anup Kushwaha and Om Prakash, *Hulls of Free Linear Codes over a Non-Unital
-Ring* (`arXiv:2512.12335v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+Ring* (`arXiv:2512.12335v2`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 * **Example 1 (`L592–L638`, Construction I)**: `[6, 4]` code with hull rank `2` lifted to a free

@@ -1,5 +1,7 @@
 # Soliton Surfaces and the Geometry of Integrable Deformations of the $\mathbb{CP}^{N-1}$ Model (`arXiv:2509.05081v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below document nine minor typographical, sign, coefficient, or implicit-domain discrepancies in `current_draft.tex` (`arXiv:2509.05081v1`). Each literal paper expression is proved false via an explicit counterexample theorem in `namespace Papers.arxiv_2509_05081` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), and its amended form together with all downstream results is formalized and proved in full. In Section 4 (`Papers/arxiv_2509_05081/InstantonPreservation.lean`), Lagrangians are modeled over first-order jets $L(g, \varphi, \partial\varphi)$ (closed under the algebraic Hilbert stress-tensor flow $\partial_\gamma \mathcal{L} = f(g, T)$ with explicit background-metric contractions $g$).

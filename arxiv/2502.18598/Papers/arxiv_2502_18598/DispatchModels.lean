@@ -13,7 +13,6 @@ module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
@@ -39,25 +38,25 @@ This module formalizes Section III-A and Section III-B of Ning Qi and Bolun Xu,
    $\underline{E}_s, \overline{E}_s$, one-way efficiency $\eta_s$, initial state of charge
    $e_{s,-1}$).
 2. **Oracle Economic Dispatch (`OEDSchedule`, `oedObjective`, `IsOEDFeasible`)**: multi-period
-   deterministic dispatch problem (`\label{ED}`, eqs. (1a)–(1k)) minimizing total generation and
-   storage degradation cost subject to system power balance (`\eqref{pb}`), DC-OPF line flow
-   limits (`\eqref{power-flow}`), generator capacity and reserve headroom bounds
-   (`\eqref{rgulbound}`), system spinning reserve adequacy (`\eqref{rs}`), inter-temporal ramping
-   (`\eqref{rgramp}`), storage charge/discharge limits (`\eqref{pcbound}`–`\eqref{pdbound}`),
-   charging/discharging complementarity (`\eqref{st}`), state-of-charge (SoC) bounds
-   (`\eqref{rsulbound}`), and SoC transition dynamics (`\eqref{SoC}`).
+   deterministic dispatch problem (OED, eqs. (1a)–(1k)) minimizing total generation and
+   storage degradation cost subject to system power balance (eq. (1b)), DC-OPF line flow
+   limits (eq. (1c)), generator capacity and reserve headroom bounds
+   (eq. (1d)), system spinning reserve adequacy (eq. (1e)), inter-temporal ramping
+   (eq. (1f)), storage charge/discharge limits (eqs. (1g)–(1h)),
+   charging/discharging complementarity (eq. (1i)), state-of-charge (SoC) bounds
+   (eq. (1j)), and SoC transition dynamics (eq. (1k)).
 3. **Dual variables and Locational Marginal Price (`OEDDuals`, `lmp`)**: system energy price
    $\lambda_t$, transmission line congestion duals $\underline{\omega}_{l,t},
    \overline{\omega}_{l,t}$, storage opportunity value dual $\theta_{s,t}$ (Remark 1), and
    $\mathrm{LMP}_{n,t} = \lambda_t - \sum_l \pi_{l-n}(\overline{\omega}_{l,t} -
    \underline{\omega}_{l,t})$.
 4. **Single-Period Economic Dispatch (`SEDDispatch`, `sedObjective`, `IsSEDFeasible`)**:
-   single-period market-clearing problem (`\label{sed}`, eqs. (2a)–(2c)) with SoC-induced power
-   bounds (`\eqref{sed:pcbound}`–`\eqref{sed:pdbound}`), and primal feasibility inheritance from
+   single-period market-clearing problem (SED, eqs. (2a)–(2c)) with SoC-induced power
+   bounds (eqs. (2b)–(2c)), and primal feasibility inheritance from
    any OED-feasible schedule (`IsOEDFeasible.isSEDFeasible_at`).
 5. **Optimal hindsight storage marginal costs (`hindsightDischargeCost`, `hindsightChargeCost`)**:
-   discharge marginal cost $A_{s,t} = M_s + \theta_{s,t}/\eta_s$ (`\eqref{dischargebid}`), charge
-   marginal cost $B_{s,t} = \theta_{s,t}\eta_s - M_s$ (`\eqref{chargebid}`), partial derivative
+   discharge marginal cost $A_{s,t} = M_s + \theta_{s,t}/\eta_s$ (eq. (3a)), charge
+   marginal cost $B_{s,t} = \theta_{s,t}\eta_s - M_s$ (eq. (3b)), partial derivative
    identities (`hasDerivAt_dischargeLagrangian`, `hasDerivAt_chargeLagrangian`), and exact partial
    Lagrangian decomposition (`oed_soCLagrangian_eq_sed_sum`, `sum_theta_soc_diff_eq`).
 6. **Non-degenerate 2-node, 1-line, 2-generator, 1-storage, 2-period witness
@@ -82,10 +81,10 @@ This module formalizes Section III-A and Section III-B of Ning Qi and Bolun Xu,
 ## Source correspondence
 
 - `CCOP.tex` (`arXiv:2502.18598v3`, Section III-A):
-  `\label{ED}`, `\eqref{obj}`–`\eqref{SoC}`, LMP definition, Remark 1.
+  OED eqs. `(1a)`–`(1k)`, LMP definition, Remark 1.
 - `CCOP.tex` (`arXiv:2502.18598v3`, Section III-B):
-  `\label{sed}`, `\eqref{sed:obj}`, `\eqref{sed:pcbound}`–`\eqref{sed:pdbound}`,
-  `\label{defaultbid}`, `\eqref{dischargebid}`–`\eqref{chargebid}`.
+  SED eqs. `(2a)`–`(2c)`,
+  eqs. `(3a)`–`(3b)`.
 -/
 
 public section
@@ -94,7 +93,7 @@ namespace Papers.arxiv_2502_18598
 
 /-- Power network with conventional generators `G`, energy storage units `S`, buses `N`, and
 transmission lines `L` for multi-period and single-period DC economic dispatch
-(`\label{ED}`, `\label{sed}`). -/
+(OED, SED). -/
 @[ext]
 structure PowerNetwork (G S N L : Type*) where
   /-- Production cost function $C_i : \mathbb{R} \to \mathbb{R}$ of generator $i$. -/
@@ -132,7 +131,8 @@ structure PowerNetwork (G S N L : Type*) where
   /-- Initial state of charge $e_{s,-1}$ of storage $s$ prior to period $0$ [MWh]. -/
   eInit : S → ℝ
 
-/-- Primal decision schedule for the $H$-period Oracle Economic Dispatch problem (`\label{ED}`). -/
+/-- Primal decision schedule for the $H$-period Oracle Economic Dispatch problem
+(OED, eqs. (1a)–(1k)). -/
 @[ext]
 structure OEDSchedule (G S : Type*) (H : ℕ) where
   /-- Dispatched energy $g_{i,t}$ of conventional generator $i$ in period $t$ [MWh]. -/
@@ -161,19 +161,19 @@ theorem prevGen_def {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
       match t with
       | ⟨0, _⟩ => net.gInit i
       | ⟨k + 1, hk⟩ => g i ⟨k, Nat.lt_of_succ_lt hk⟩ :=
-  (rfl)
+  by rfl
 
 /-- At period `0`, `prevGen` equals the initial generator output `net.gInit i`. -/
 @[simp]
 theorem prevGen_zero {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (g : G → Fin H → ℝ) (i : G) (h0 : 0 < H) :
-    prevGen net g i ⟨0, h0⟩ = net.gInit i := (rfl)
+    prevGen net g i ⟨0, h0⟩ = net.gInit i := by rfl
 
 /-- At period `k + 1`, `prevGen` equals the period-`k` output `g i ⟨k, _⟩`. -/
 @[simp]
 theorem prevGen_succ {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (g : G → Fin H → ℝ) (i : G) (k : ℕ) (hk : k + 1 < H) :
-    prevGen net g i ⟨k + 1, hk⟩ = g i ⟨k, Nat.lt_of_succ_lt hk⟩ := (rfl)
+    prevGen net g i ⟨k + 1, hk⟩ = g i ⟨k, Nat.lt_of_succ_lt hk⟩ := by rfl
 
 /-- Previous-period storage SoC $e_{s,t-1}$ (`net.eInit s` at `t = 0`, `e s k` at `t = k + 1`). -/
 def prevSoC {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
@@ -189,21 +189,21 @@ theorem prevSoC_def {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
       match t with
       | ⟨0, _⟩ => net.eInit s
       | ⟨k + 1, hk⟩ => e s ⟨k, Nat.lt_of_succ_lt hk⟩ :=
-  (rfl)
+  by rfl
 
 /-- At period `0`, `prevSoC` equals the initial storage state of charge `net.eInit s`. -/
 @[simp]
 theorem prevSoC_zero {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (e : S → Fin H → ℝ) (s : S) (h0 : 0 < H) :
-    prevSoC net e s ⟨0, h0⟩ = net.eInit s := (rfl)
+    prevSoC net e s ⟨0, h0⟩ = net.eInit s := by rfl
 
 /-- At period `k + 1`, `prevSoC` equals the period-`k` state of charge `e s ⟨k, _⟩`. -/
 @[simp]
 theorem prevSoC_succ {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (e : S → Fin H → ℝ) (s : S) (k : ℕ) (hk : k + 1 < H) :
-    prevSoC net e s ⟨k + 1, hk⟩ = e s ⟨k, Nat.lt_of_succ_lt hk⟩ := (rfl)
+    prevSoC net e s ⟨k + 1, hk⟩ = e s ⟨k, Nat.lt_of_succ_lt hk⟩ := by rfl
 
-/-- Total multi-period system operating cost (`\eqref{obj}`, eq. (1a)). -/
+/-- Total multi-period system operating cost (eq. (1a)). -/
 def oedObjective {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
     (net : PowerNetwork G S N L) (sched : OEDSchedule G S H) : ℝ :=
   ∑ t : Fin H,
@@ -217,7 +217,7 @@ theorem oedObjective_def {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
       ∑ t : Fin H,
         ((∑ i : G, net.cost i (sched.g i t)) +
           ∑ s : S, net.degCost s * (sched.p s t + sched.b s t)) :=
-  (rfl)
+  by rfl
 
 /-- Evaluation of `oedObjective`. -/
 @[simp, grind =]
@@ -227,9 +227,9 @@ theorem oedObjective_apply {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
       ∑ t : Fin H,
         ((∑ i : G, net.cost i (sched.g i t)) +
           ∑ s : S, net.degCost s * (sched.p s t + sched.b s t)) :=
-  (rfl)
+  by rfl
 
-/-- Net power injection at bus `n` in period `t` (`\eqref{power-flow}`, eq. (1c)). -/
+/-- Net power injection at bus `n` in period `t` (eq. (1c)). -/
 noncomputable def nodalInjection {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
     (net : PowerNetwork G S N L) (d : N → Fin H → ℝ)
     (g : G → Fin H → ℝ) (p b : S → Fin H → ℝ) (n : N) (t : Fin H) : ℝ :=
@@ -244,7 +244,7 @@ theorem nodalInjection_def {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
       (∑ i : G, ({j : G | net.genNode j = n}).indicator (fun j ↦ g j t) i) +
         (∑ s : S, ({u : S | net.storageNode u = n}).indicator (fun u ↦ p u t - b u t) s) -
         d n t :=
-  (rfl)
+  by rfl
 
 /-- Pointwise evaluation of `nodalInjection`. -/
 @[simp, grind =]
@@ -255,7 +255,7 @@ theorem nodalInjection_apply {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
       (∑ i : G, ({j : G | net.genNode j = n}).indicator (fun j ↦ g j t) i) +
         (∑ s : S, ({u : S | net.storageNode u = n}).indicator (fun u ↦ p u t - b u t) s) -
         d n t :=
-  (rfl)
+  by rfl
 
 /-- Filtered-sum representation of `nodalInjection` over generators and storage units located at
 bus `n`. -/
@@ -272,7 +272,7 @@ theorem nodalInjection_eq_filter_sum {G S N L : Type*} [Fintype G] [Fintype S] [
   · refine Finset.sum_congr rfl fun s _ ↦ ?_
     by_cases h : net.storageNode s = n <;> simp [Set.indicator, h]
 
-/-- System-wide power balance constraint (`\eqref{pb}`, eq. (1b)) in period `t`. -/
+/-- System-wide power balance constraint (eq. (1b)) in period `t`. -/
 def IsPowerBalancedAt {G S N : Type*} [Fintype G] [Fintype S] [Fintype N] {H : ℕ}
     (d : N → Fin H → ℝ) (g : G → Fin H → ℝ) (p b : S → Fin H → ℝ) (t : Fin H) : Prop :=
   (∑ i : G, g i t) + ∑ s : S, (p s t - b s t) = ∑ n : N, d n t
@@ -285,7 +285,7 @@ theorem isPowerBalancedAt_iff {G S N : Type*} [Fintype G] [Fintype S] [Fintype N
       (∑ i : G, g i t) + ∑ s : S, (p s t - b s t) = ∑ n : N, d n t :=
   Iff.rfl
 
-/-- DC-OPF transmission line thermal limit constraint (`\eqref{power-flow}`, eq. (1c)) on line `l`
+/-- DC-OPF transmission line thermal limit constraint (eq. (1c)) on line `l`
 in period `t`. -/
 def IsLineFlowFeasibleAt {G S N L : Type*} [Fintype G] [Fintype S] [Fintype N] {H : ℕ}
     (net : PowerNetwork G S N L) (d : N → Fin H → ℝ)
@@ -299,22 +299,22 @@ theorem isLineFlowFeasibleAt_iff {G S N L : Type*} [Fintype G] [Fintype S] [Fint
     (g : G → Fin H → ℝ) (p b : S → Fin H → ℝ) (l : L) (t : Fin H) :
     IsLineFlowFeasibleAt net d g p b l t ↔
       |∑ n : N, net.ptdf l n * nodalInjection net d g p b n t| ≤ net.fMax l :=
-  Iff.rfl
+  by rfl
 
-/-- Conventional generator output and reserve headroom bounds (`\eqref{rgulbound}`, eq. (1d)) for
+/-- Conventional generator output and reserve headroom bounds (eq. (1d)) for
 unit `i` in period `t`. -/
 def IsGenWithinBoundsAt {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (g r : G → Fin H → ℝ) (i : G) (t : Fin H) : Prop :=
   net.gMin i ≤ g i t ∧ g i t ≤ net.gMax i - r i t
 
 /-- Equivalence characterizing `IsGenWithinBoundsAt`. -/
-@[simp, grind =]
+@[grind =]
 theorem isGenWithinBoundsAt_iff {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (g r : G → Fin H → ℝ) (i : G) (t : Fin H) :
     IsGenWithinBoundsAt net g r i t ↔ net.gMin i ≤ g i t ∧ g i t ≤ net.gMax i - r i t :=
-  Iff.rfl
+  by rfl
 
-/-- System spinning reserve adequacy constraint (`\eqref{rs}`, eq. (1e)) in period `t`. -/
+/-- System spinning reserve adequacy constraint (eq. (1e)) in period `t`. -/
 def IsReserveAdequateAt {G S N L : Type*} [Fintype G] [Fintype N] {H : ℕ}
     (net : PowerNetwork G S N L) (d : N → Fin H → ℝ) (r : G → Fin H → ℝ) (t : Fin H) : Prop :=
   net.reserveRatio * ∑ n : N, d n t ≤ ∑ i : G, r i t
@@ -324,37 +324,36 @@ def IsReserveAdequateAt {G S N L : Type*} [Fintype G] [Fintype N] {H : ℕ}
 theorem isReserveAdequateAt_iff {G S N L : Type*} [Fintype G] [Fintype N] {H : ℕ}
     (net : PowerNetwork G S N L) (d : N → Fin H → ℝ) (r : G → Fin H → ℝ) (t : Fin H) :
     IsReserveAdequateAt net d r t ↔ net.reserveRatio * ∑ n : N, d n t ≤ ∑ i : G, r i t :=
-  Iff.rfl
+  by rfl
 
-/-- Conventional generator inter-temporal ramp-down and ramp-up limits (`\eqref{rgramp}`, eq. (1f))
+/-- Conventional generator inter-temporal ramp-down and ramp-up limits (eq. (1f))
 for unit `i` in period `t`. -/
 def IsGenRampFeasibleAt {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (g : G → Fin H → ℝ) (i : G) (t : Fin H) : Prop :=
   -net.rampDown i ≤ g i t - prevGen net g i t ∧ g i t - prevGen net g i t ≤ net.rampUp i
 
 /-- Equivalence characterizing `IsGenRampFeasibleAt`. -/
-@[simp, grind =]
+@[grind =]
 theorem isGenRampFeasibleAt_iff {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (g : G → Fin H → ℝ) (i : G) (t : Fin H) :
     IsGenRampFeasibleAt net g i t ↔
       -net.rampDown i ≤ g i t - prevGen net g i t ∧ g i t - prevGen net g i t ≤ net.rampUp i :=
-  Iff.rfl
+  by rfl
 
-/-- Storage charge and discharge power rating limits (`\eqref{pcbound}`–`\eqref{pdbound}`,
-eqs. (1g)–(1h)) for unit `s` in period `t`. -/
+/-- Storage charge and discharge power rating limits (eqs. (1g)–(1h)) for unit `s` in period `t`. -/
 def IsStoragePowerFeasibleAt {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (p b : S → Fin H → ℝ) (s : S) (t : Fin H) : Prop :=
   0 ≤ b s t ∧ b s t ≤ net.pMax s ∧ 0 ≤ p s t ∧ p s t ≤ net.pMax s
 
 /-- Equivalence characterizing `IsStoragePowerFeasibleAt`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStoragePowerFeasibleAt_iff {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (p b : S → Fin H → ℝ) (s : S) (t : Fin H) :
     IsStoragePowerFeasibleAt net p b s t ↔
       0 ≤ b s t ∧ b s t ≤ net.pMax s ∧ 0 ≤ p s t ∧ p s t ≤ net.pMax s :=
-  Iff.rfl
+  by rfl
 
-/-- Storage charging and discharging complementarity constraint (`\eqref{st}`, eq. (1i)) preventing
+/-- Storage charging and discharging complementarity constraint (eq. (1i)) preventing
 simultaneous charge and discharge of unit `s` in period `t`. -/
 def IsComplementaryAt {S : Type*} {H : ℕ}
     (p b : S → Fin H → ℝ) (s : S) (t : Fin H) : Prop :=
@@ -367,20 +366,20 @@ theorem isComplementaryAt_iff {S : Type*} {H : ℕ}
     IsComplementaryAt p b s t ↔ b s t * p s t = 0 :=
   Iff.rfl
 
-/-- Storage state-of-charge lower and upper energy limits (`\eqref{rsulbound}`, eq. (1j)) for
+/-- Storage state-of-charge lower and upper energy limits (eq. (1j)) for
 unit `s` in period `t`. -/
 def IsSoCWithinBoundsAt {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (e : S → Fin H → ℝ) (s : S) (t : Fin H) : Prop :=
   net.eMin s ≤ e s t ∧ e s t ≤ net.eMax s
 
 /-- Equivalence characterizing `IsSoCWithinBoundsAt`. -/
-@[simp, grind =]
+@[grind =]
 theorem isSoCWithinBoundsAt_iff {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (e : S → Fin H → ℝ) (s : S) (t : Fin H) :
     IsSoCWithinBoundsAt net e s t ↔ net.eMin s ≤ e s t ∧ e s t ≤ net.eMax s :=
-  Iff.rfl
+  by rfl
 
-/-- Storage inter-temporal state-of-charge transition equation (`\eqref{SoC}`, eq. (1k)) for
+/-- Storage inter-temporal state-of-charge transition equation (eq. (1k)) for
 unit `s` in period `t`. -/
 def IsSoCBalancedAt {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S N L)
     (p b e : S → Fin H → ℝ) (s : S) (t : Fin H) : Prop :=
@@ -392,42 +391,42 @@ theorem isSoCBalancedAt_iff {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S 
     (p b e : S → Fin H → ℝ) (s : S) (t : Fin H) :
     IsSoCBalancedAt net p b e s t ↔
       e s t - prevSoC net e s t = -p s t / net.η s + b s t * net.η s :=
-  Iff.rfl
+  by rfl
 
 /-- Full primal feasibility of an $H$-period schedule for the Oracle Economic Dispatch problem
-(`\label{ED}`, constraints `\eqref{pb}`–`\eqref{SoC}`, eqs. (1b)–(1k)). -/
+(OED, constraints (1b)–(1k)). -/
 structure IsOEDFeasible {G S N L : Type*} [Fintype G] [Fintype S] [Fintype N] [Fintype L]
     {H : ℕ} (net : PowerNetwork G S N L) (d : N → Fin H → ℝ)
     (sched : OEDSchedule G S H) : Prop where
-  /-- Power balance `\eqref{pb}` holds in every period. -/
+  /-- Power balance eq. (1b) holds in every period. -/
   powerBalance : ∀ t : Fin H, IsPowerBalancedAt d sched.g sched.p sched.b t
-  /-- Line thermal limits `\eqref{power-flow}` hold on every line in every period. -/
+  /-- Line thermal limits eq. (1c) hold on every line in every period. -/
   lineFlow : ∀ (l : L) (t : Fin H), IsLineFlowFeasibleAt net d sched.g sched.p sched.b l t
-  /-- Generator capacity and reserve headroom bounds `\eqref{rgulbound}` hold. -/
+  /-- Generator capacity and reserve headroom bounds eq. (1d) hold. -/
   genBounds : ∀ (i : G) (t : Fin H), IsGenWithinBoundsAt net sched.g sched.r i t
-  /-- System spinning reserve requirement `\eqref{rs}` holds in every period. -/
+  /-- System spinning reserve requirement eq. (1e) holds in every period. -/
   reserve : ∀ t : Fin H, IsReserveAdequateAt net d sched.r t
-  /-- Generator ramping limits `\eqref{rgramp}` hold in every period. -/
+  /-- Generator ramping limits eq. (1f) hold in every period. -/
   genRamp : ∀ (i : G) (t : Fin H), IsGenRampFeasibleAt net sched.g i t
-  /-- Storage charge and discharge power limits `\eqref{pcbound}`–`\eqref{pdbound}` hold. -/
+  /-- Storage charge and discharge power limits eqs. (1g)–(1h) hold. -/
   storagePower : ∀ (s : S) (t : Fin H), IsStoragePowerFeasibleAt net sched.p sched.b s t
-  /-- Storage charge/discharge complementarity `\eqref{st}` holds in every period. -/
+  /-- Storage charge/discharge complementarity eq. (1i) holds in every period. -/
   complementarity : ∀ (s : S) (t : Fin H), IsComplementaryAt sched.p sched.b s t
-  /-- Storage state-of-charge limits `\eqref{rsulbound}` hold in every period. -/
+  /-- Storage state-of-charge limits eq. (1j) hold in every period. -/
   socBounds : ∀ (s : S) (t : Fin H), IsSoCWithinBoundsAt net sched.e s t
-  /-- Storage state-of-charge dynamics `\eqref{SoC}` hold in every period. -/
+  /-- Storage state-of-charge dynamics eq. (1k) hold in every period. -/
   socDynamics : ∀ (s : S) (t : Fin H), IsSoCBalancedAt net sched.p sched.b sched.e s t
 
-/-- Dual variables for the multi-period Oracle Economic Dispatch problem (`\label{ED}`). -/
+/-- Dual variables for the multi-period Oracle Economic Dispatch problem (OED, eqs. (1a)–(1k)). -/
 @[ext]
 structure OEDDuals (S N L : Type*) (H : ℕ) where
-  /-- Dual variable $\lambda_t$ of system power balance `\eqref{pb}`. -/
+  /-- Dual variable $\lambda_t$ of system power balance eq. (1b). -/
   lam : Fin H → ℝ
-  /-- Lower line-flow dual variable $\underline{\omega}_{l,t}$ of `\eqref{power-flow}`. -/
+  /-- Lower line-flow dual variable $\underline{\omega}_{l,t}$ of eq. (1c). -/
   omegaUnder : L → Fin H → ℝ
-  /-- Upper line-flow dual variable $\overline{\omega}_{l,t}$ of `\eqref{power-flow}`. -/
+  /-- Upper line-flow dual variable $\overline{\omega}_{l,t}$ of eq. (1c). -/
   omegaOver : L → Fin H → ℝ
-  /-- Dual variable $\theta_{s,t}$ of SoC dynamics `\eqref{SoC}` (Remark 1). -/
+  /-- Dual variable $\theta_{s,t}$ of SoC dynamics eq. (1k) (Remark 1). -/
   theta : S → Fin H → ℝ
 
 /-- Locational Marginal Price $\mathrm{LMP}_{n,t} = \lambda_t - \sum_{l \in \mathcal{L}}
@@ -441,7 +440,7 @@ theorem lmp_def {G S N L : Type*} [Fintype L] {H : ℕ}
     (net : PowerNetwork G S N L) (duals : OEDDuals S N L H) :
     lmp net duals = fun n t ↦
       duals.lam t - ∑ l : L, net.ptdf l n * (duals.omegaOver l t - duals.omegaUnder l t) :=
-  (rfl)
+  by rfl
 
 /-- Pointwise evaluation of `lmp`. -/
 @[simp, grind =]
@@ -449,7 +448,7 @@ theorem lmp_apply {G S N L : Type*} [Fintype L] {H : ℕ}
     (net : PowerNetwork G S N L) (duals : OEDDuals S N L H) (n : N) (t : Fin H) :
     lmp net duals n t =
       duals.lam t - ∑ l : L, net.ptdf l n * (duals.omegaOver l t - duals.omegaUnder l t) :=
-  (rfl)
+  by rfl
 
 /-- When line congestion duals vanish on every line, the LMP at every bus equals the system energy
 price $\lambda_t$. -/
@@ -457,9 +456,12 @@ theorem lmp_eq_lam_of_uncongested {G S N L : Type*} [Fintype L] {H : ℕ}
     (net : PowerNetwork G S N L) (duals : OEDDuals S N L H) (n : N) (t : Fin H)
     (hCong : ∀ l : L, duals.omegaOver l t = duals.omegaUnder l t) :
     lmp net duals n t = duals.lam t := by
-  simp [lmp_apply, hCong]
+  rw [lmp_apply]
+  have hZero : ∑ l : L, net.ptdf l n * (duals.omegaOver l t - duals.omegaUnder l t) = 0 :=
+    Finset.sum_eq_zero fun l _ ↦ by simp [hCong l]
+  linarith
 
-/-- Decision variables for the Single-Period Economic Dispatch problem (`\label{sed}`). -/
+/-- Decision variables for the Single-Period Economic Dispatch problem (SED, eqs. (2a)–(2c)). -/
 @[ext]
 structure SEDDispatch (G S : Type*) where
   /-- Single-period dispatched energy $g_{i,t}$ of conventional generator $i$ [MWh]. -/
@@ -478,6 +480,13 @@ def OEDSchedule.dispatchAt {G S : Type*} {H : ℕ} (sched : OEDSchedule G S H) (
   r i := sched.r i t
   p s := sched.p s t
   b s := sched.b s t
+
+/-- Unfolding identity for `OEDSchedule.dispatchAt`. -/
+theorem OEDSchedule.dispatchAt_def {G S : Type*} {H : ℕ} (sched : OEDSchedule G S H)
+    (t : Fin H) :
+    sched.dispatchAt t = ⟨fun i ↦ sched.g i t, fun i ↦ sched.r i t,
+      fun s ↦ sched.p s t, fun s ↦ sched.b s t⟩ :=
+  (rfl)
 
 /-- Generator output component of `OEDSchedule.dispatchAt`. -/
 @[simp, grind =]
@@ -499,7 +508,7 @@ theorem OEDSchedule.dispatchAt_p {G S : Type*} {H : ℕ} (sched : OEDSchedule G 
 theorem OEDSchedule.dispatchAt_b {G S : Type*} {H : ℕ} (sched : OEDSchedule G S H)
     (t : Fin H) (s : S) : (sched.dispatchAt t).b s = sched.b s t := (rfl)
 
-/-- Single-period economic dispatch objective (`\eqref{sed:obj}`, eq. (2a)). -/
+/-- Single-period economic dispatch objective (eq. (2a)). -/
 def sedObjective {G S N L : Type*} [Fintype G] [Fintype S]
     (net : PowerNetwork G S N L) (bidA bidB : S → ℝ) (disp : SEDDispatch G S) : ℝ :=
   (∑ i : G, net.cost i (disp.g i)) + ∑ s : S, (bidA s * disp.p s - bidB s * disp.b s)
@@ -509,7 +518,7 @@ theorem sedObjective_def {G S N L : Type*} [Fintype G] [Fintype S]
     (net : PowerNetwork G S N L) (bidA bidB : S → ℝ) :
     sedObjective net bidA bidB = fun disp : SEDDispatch G S ↦
       (∑ i : G, net.cost i (disp.g i)) + ∑ s : S, (bidA s * disp.p s - bidB s * disp.b s) :=
-  (rfl)
+  by rfl
 
 /-- Evaluation of `sedObjective`. -/
 @[simp, grind =]
@@ -517,7 +526,7 @@ theorem sedObjective_apply {G S N L : Type*} [Fintype G] [Fintype S]
     (net : PowerNetwork G S N L) (bidA bidB : S → ℝ) (disp : SEDDispatch G S) :
     sedObjective net bidA bidB disp =
       (∑ i : G, net.cost i (disp.g i)) + ∑ s : S, (bidA s * disp.p s - bidB s * disp.b s) :=
-  (rfl)
+  by rfl
 
 /-- Single-period net power injection at bus `n`. -/
 noncomputable def singlePeriodNodalInjection {G S N L : Type*} [Fintype G] [Fintype S]
@@ -532,7 +541,7 @@ theorem singlePeriodNodalInjection_def {G S N L : Type*} [Fintype G] [Fintype S]
     singlePeriodNodalInjection net d g p b = fun n ↦
       (∑ i : G, ({j : G | net.genNode j = n}).indicator g i) +
         (∑ s : S, ({u : S | net.storageNode u = n}).indicator (fun u ↦ p u - b u) s) - d n :=
-  (rfl)
+  by rfl
 
 /-- Pointwise evaluation of `singlePeriodNodalInjection`. -/
 @[simp, grind =]
@@ -541,29 +550,29 @@ theorem singlePeriodNodalInjection_apply {G S N L : Type*} [Fintype G] [Fintype 
     singlePeriodNodalInjection net d g p b n =
       (∑ i : G, ({j : G | net.genNode j = n}).indicator g i) +
         (∑ s : S, ({u : S | net.storageNode u = n}).indicator (fun u ↦ p u - b u) s) - d n :=
-  (rfl)
+  by rfl
 
-/-- Primal feasibility of a single-period dispatch (`\label{sed}`, eqs. (2a)–(2c)) given current
+/-- Primal feasibility of a single-period dispatch (SED, eqs. (2a)–(2c)) given current
 netload `d`, prior generator output `gPrev`, and prior storage SoC `ePrev`. -/
 structure IsSEDFeasible {G S N L : Type*} [Fintype G] [Fintype S] [Fintype N] [Fintype L]
     (net : PowerNetwork G S N L) (d : N → ℝ)
     (gPrev : G → ℝ) (ePrev : S → ℝ) (disp : SEDDispatch G S) : Prop where
-  /-- Single-period power balance `\eqref{pb}`. -/
+  /-- Single-period power balance eq. (1b). -/
   powerBalance : (∑ i : G, disp.g i) + ∑ s : S, (disp.p s - disp.b s) = ∑ n : N, d n
-  /-- Single-period transmission line flow limits `\eqref{power-flow}`. -/
+  /-- Single-period transmission line flow limits eq. (1c). -/
   lineFlow : ∀ l : L,
     |∑ n : N, net.ptdf l n * singlePeriodNodalInjection net d disp.g disp.p disp.b n| ≤
       net.fMax l
-  /-- Single-period generator output and reserve headroom bounds `\eqref{rgulbound}`. -/
+  /-- Single-period generator output and reserve headroom bounds eq. (1d). -/
   genBounds : ∀ i : G, net.gMin i ≤ disp.g i ∧ disp.g i ≤ net.gMax i - disp.r i
-  /-- Single-period spinning reserve adequacy `\eqref{rs}`. -/
+  /-- Single-period spinning reserve adequacy eq. (1e). -/
   reserve : net.reserveRatio * ∑ n : N, d n ≤ ∑ i : G, disp.r i
-  /-- Single-period generator ramp limits `\eqref{rgramp}` relative to `gPrev`. -/
+  /-- Single-period generator ramp limits eq. (1f) relative to `gPrev`. -/
   genRamp : ∀ i : G, -net.rampDown i ≤ disp.g i - gPrev i ∧ disp.g i - gPrev i ≤ net.rampUp i
-  /-- SoC-constrained single-period storage charge power bound `\eqref{sed:pcbound}`. -/
+  /-- SoC-constrained single-period storage charge power bound eq. (2b). -/
   storageChargeBound : ∀ s : S,
     0 ≤ disp.b s ∧ disp.b s ≤ min (net.pMax s) ((net.eMax s - ePrev s) / net.η s)
-  /-- SoC-constrained single-period storage discharge power bound `\eqref{sed:pdbound}`. -/
+  /-- SoC-constrained single-period storage discharge power bound eq. (2c). -/
   storageDischargeBound : ∀ s : S,
     0 ≤ disp.p s ∧ disp.p s ≤ min (net.pMax s) ((ePrev s - net.eMin s) * net.η s)
 
@@ -578,8 +587,8 @@ private lemma prevSoC_bounds {G S N L : Type*} {H : ℕ} (net : PowerNetwork G S
   · exact hSoC ⟨k, Nat.lt_of_succ_lt hk⟩
 
 /-- Any OED-feasible multi-period schedule restricts at every period `t` to a feasible solution
-of the Single-Period Economic Dispatch problem (`\label{sed}`, `\eqref{sed:pcbound}`–
-`\eqref{sed:pdbound}`) whenever efficiencies are positive and initial SoC lies within bounds. -/
+of the Single-Period Economic Dispatch problem (SED, eqs. (2b)–(2c)) whenever efficiencies
+are positive and initial SoC lies within bounds. -/
 theorem IsOEDFeasible.isSEDFeasible_at {G S N L : Type*} [Fintype G] [Fintype S]
     [Fintype N] [Fintype L] {H : ℕ}
     {net : PowerNetwork G S N L} {d : N → Fin H → ℝ} {sched : OEDSchedule G S H}
@@ -620,7 +629,7 @@ theorem IsOEDFeasible.isSEDFeasible_at {G S N L : Type*} [Fintype G] [Fintype S]
     · rw [hpZero]; exact mul_nonneg (by linarith) (le_of_lt (hη s))
 
 /-- Optimal hindsight storage discharge marginal cost $A_{s,t} = M_s + \theta_{s,t} / \eta_s$
-(`\eqref{dischargebid}`, eq. (3a)). -/
+(eq. (3a)). -/
 noncomputable def hindsightDischargeCost (M η θ : ℝ) : ℝ :=
   M + θ / η
 
@@ -636,7 +645,7 @@ theorem hindsightDischargeCost_apply (M η θ : ℝ) :
   (rfl)
 
 /-- Optimal hindsight storage charge marginal cost $B_{s,t} = \theta_{s,t} \eta_s - M_s$
-(`\eqref{chargebid}`, eq. (3b)). -/
+(eq. (3b)). -/
 def hindsightChargeCost (M η θ : ℝ) : ℝ :=
   θ * η - M
 
@@ -653,7 +662,7 @@ theorem hindsightChargeCost_apply (M η θ : ℝ) :
 
 /-- Partial derivative of the SoC-relaxed discharge Lagrangian term
 $p \mapsto M p + \theta p / \eta$ equals `hindsightDischargeCost M η θ`
-(`\eqref{dischargebid}`, eq. (3a)). -/
+(eq. (3a)). -/
 theorem hasDerivAt_dischargeLagrangian (M η θ p : ℝ) :
     HasDerivAt (fun x ↦ M * x + θ * x / η) (hindsightDischargeCost M η θ) p := by
   have hFun : (fun x ↦ M * x + θ * x / η) = fun x ↦ (M + θ / η) * x := by ext x; ring
@@ -662,14 +671,14 @@ theorem hasDerivAt_dischargeLagrangian (M η θ p : ℝ) :
 
 /-- Negative partial derivative of the SoC-relaxed charge Lagrangian term
 $b \mapsto -(M b - \theta b \eta)$ equals `hindsightChargeCost M η θ`
-(`\eqref{chargebid}`, eq. (3b)). -/
+(eq. (3b)). -/
 theorem hasDerivAt_chargeLagrangian (M η θ b : ℝ) :
     HasDerivAt (fun x ↦ -(M * x - θ * x * η)) (hindsightChargeCost M η θ) b := by
   have hFun : (fun x ↦ -(M * x - θ * x * η)) = fun x ↦ (θ * η - M) * x := by ext x; ring
   rw [hFun, hindsightChargeCost_apply]
   simpa using (hasDerivAt_id b).const_mul (θ * η - M)
 
-/-- Partial Lagrangian relaxing the inter-temporal SoC dynamics `\eqref{SoC}` with multipliers
+/-- Partial Lagrangian relaxing the inter-temporal SoC dynamics eq. (1k) with multipliers
 $\theta_{s,t}$ (Remark 1 and Section III-B). -/
 noncomputable def oedSoCLagrangian {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
     (net : PowerNetwork G S N L) (sched : OEDSchedule G S H) (θ : S → Fin H → ℝ) : ℝ :=
@@ -686,7 +695,7 @@ theorem oedSoCLagrangian_def {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
         ∑ t : Fin H, ∑ s : S,
           θ s t * (sched.e s t - prevSoC net sched.e s t + sched.p s t / net.η s -
             sched.b s t * net.η s) :=
-  (rfl)
+  by rfl
 
 /-- Evaluation of `oedSoCLagrangian`. -/
 @[simp, grind =]
@@ -697,9 +706,9 @@ theorem oedSoCLagrangian_apply {G S N L : Type*} [Fintype G] [Fintype S] {H : �
         ∑ t : Fin H, ∑ s : S,
           θ s t * (sched.e s t - prevSoC net sched.e s t + sched.p s t / net.η s -
             sched.b s t * net.η s) :=
-  (rfl)
+  by rfl
 
-/-- On any schedule satisfying the SoC dynamics `\eqref{SoC}`, the partial SoC Lagrangian equals
+/-- On any schedule satisfying the SoC dynamics eq. (1k), the partial SoC Lagrangian equals
 the OED objective. -/
 theorem oedSoCLagrangian_eq_oedObjective_of_feasible {G S N L : Type*} [Fintype G] [Fintype S]
     {H : ℕ} (net : PowerNetwork G S N L) (sched : OEDSchedule G S H) (θ : S → Fin H → ℝ)
@@ -717,9 +726,9 @@ theorem oedSoCLagrangian_eq_oedObjective_of_feasible {G S N L : Type*} [Fintype 
     rw [hDiff, mul_zero]
   simp [oedSoCLagrangian_apply, hZero]
 
-/-- Exact partial Lagrangian relaxation identity (Remark 1 & eq. (3)): relaxing `\eqref{SoC}`
+/-- Exact partial Lagrangian relaxation identity (Remark 1 & eq. (3)): relaxing eq. (1k)
 with multipliers $\theta_{s,t}$ decomposes `oedSoCLagrangian` into the sum of single-period SED
-objectives (`\eqref{sed:obj}`) evaluated at `hindsightDischargeCost` and `hindsightChargeCost`
+objectives (eq. (2a)) evaluated at `hindsightDischargeCost` and `hindsightChargeCost`
 plus the SoC multiplier terms $\sum_{s,t} \theta_{s,t}(e_{s,t} - e_{s,t-1})$. -/
 theorem oed_soCLagrangian_eq_sed_sum {G S N L : Type*} [Fintype G] [Fintype S] {H : ℕ}
     (net : PowerNetwork G S N L) (sched : OEDSchedule G S H) (θ : S → Fin H → ℝ) :

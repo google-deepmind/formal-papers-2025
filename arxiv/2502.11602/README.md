@@ -1,5 +1,7 @@
 # Cheesemap: A High-Performance Point-Indexing Data Structure for Neighbor Search in LiDAR Data
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the data structures, spatial indexing algorithms, correctness
 proofs, complexity and memory-overhead bounds, and point-cloud density definitions from Ruben Laso
 and Miguel Yermo, *"Cheesemap: A High-Performance Point-Indexing Data Structure for Neighbor Search
@@ -10,7 +12,7 @@ in LiDAR Data"* (`arXiv:2502.11602`).
 - **Title**: *Cheesemap: A High-Performance Point-Indexing Data Structure for Neighbor Search in LiDAR Data*
 - **Author(s)**: Ruben Laso, Miguel Yermo
 - **Copyright**: Copyright © 2025 Ruben Laso, Miguel Yermo (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.11602 (`arXiv:2502.11602`)
+- **Source**: https://arxiv.org/abs/2502.11602 (`arXiv:2502.11602v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

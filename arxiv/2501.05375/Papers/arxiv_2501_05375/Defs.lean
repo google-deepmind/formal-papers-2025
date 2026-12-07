@@ -22,10 +22,10 @@ import Mathlib.NumberTheory.Padics.RingHoms
 import Mathlib.RingTheory.DedekindDomain.Basic
 
 /-!
-# Shared Definitions and Valuation Bridges for `arXiv:2501.05375v4`
+# Shared Definitions and Valuation Bridges for `arXiv:2501.05375v2`
 
 Shared definitions and canonical carrier bridges for the formalization of *Some factorization
-results for formal power series* (`arXiv:2501.05375v4`, Rishu Garg and Jitender Singh).
+results for formal power series* (`arXiv:2501.05375v2`, Rishu Garg and Jitender Singh).
 
 ## Main declarations
 

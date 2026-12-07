@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.20702`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record mathematical statement discrepancies and minor typographical observations identified while formalizing the compiled LaTeX source of Andrea Gloppen Johnsen, Lesia Mitridati, Jalal Kazempour, and Line Roald, *"Electrolyzers Bidding in Electricity Markets under Green Hydrogen Regulations and Uncertainty"* (`arXiv:2507.20702`, the source archive). Each mathematical discrepancy below is backed by a compiling formal counterexample in [MarketPropertiesAndCaseStudy.lean](Papers/arxiv_2507_20702/MarketPropertiesAndCaseStudy.lean) on intended-domain carriers satisfying all standing paper assumptions (`Electrolyzer.IsPositive` and `GreenScenarios.IsOrderedDist`).
@@ -39,7 +41,7 @@ The notes below record mathematical statement discrepancies and minor typographi
 - **Title**: *Electrolyzers Bidding in Electricity Markets under Green Hydrogen Regulations and Uncertainty*
 - **Author(s)**: Andrea Gloppen Johnsen, Lesia Mitridati, Jalal Kazempour, Line Roald
 - **Copyright**: Copyright © 2025 Andrea Gloppen Johnsen, Lesia Mitridati, Jalal Kazempour, Line Roald (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20702 (`arXiv:2507.20702`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2507.20702 (`arXiv:2507.20702v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

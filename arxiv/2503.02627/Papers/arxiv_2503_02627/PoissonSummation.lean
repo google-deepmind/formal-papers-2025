@@ -54,7 +54,7 @@ open scoped ENNReal FourierTransform NNReal Real RealInnerProductSpace SchwartzM
 
 /-! ### 1. Smooth Localized Functions -/
 
-/-- Smooth localized function class of Lemmas 6.1 and 6.3: $f \in C^\infty(\mathbb{R}^d)$ with
+/-- Smooth localized function class of Lemmas 6.1 and 6.2: $f \in C^\infty(\mathbb{R}^d)$ with
 bounded and integrable derivatives of all orders and $|f(x)| \le C (1 + \|x\|^{2d})^{-1}$. -/
 def IsSmoothLocalized {d : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ContDiff ℝ (⊤ : ℕ∞) f ∧
@@ -215,7 +215,7 @@ theorem isSmoothLocalized_inv_one_add_norm_sq_pow {d l : ℕ} (hd : 1 ≤ d) (hl
       rw [pow_mul]; exact pow_le_pow_left₀ (by positivity) (by linarith) d
     linarith
 
-/-! ### 2. Multivariate Poisson Summation Formula (Theorem 6.2) -/
+/-! ### 2. Multivariate Poisson Summation Formula (Theorem 6.1) -/
 
 /-- Supremum norm of a lattice vector `m : Fin d → ℤ` is bounded by its Euclidean norm. -/
 theorem norm_pi_int_le_intLatticeVec {d : ℕ} (m : Fin d → ℤ) : ‖m‖ ≤ ‖intLatticeVec m‖ :=
@@ -241,7 +241,7 @@ private theorem summable_one_add_norm_intLatticeVec_rpow {d : ℕ} {r : ℝ} (hr
     (lt_of_lt_of_le (norm_pos_iff.2 hm) (norm_pi_int_le_intLatticeVec m))
     (by linarith) (by linarith [Nat.cast_nonneg (α := ℝ) d])
 
-/-- Complex-valued multivariate Poisson summation formula (Theorem 6.2). -/
+/-- Complex-valued multivariate Poisson summation formula (Theorem 6.1). -/
 theorem thm_poisson_complex {d : ℕ} {g : EuclideanSpace ℝ (Fin d) → ℂ}
     (hg_cont : Continuous g)
     (hg_decay : ∃ C ≥ 0, ∃ δ > 0, ∀ x : EuclideanSpace ℝ (Fin d),
@@ -417,7 +417,7 @@ theorem thm_poisson_complex {d : ℕ} {g : EuclideanSpace ℝ (Fin d) → ℂ}
   simp_rw [hmF0, smul_eq_mul, mul_one, hcoeff]
   exact (Equiv.neg (Fin d → ℤ)).tsum_eq fun m ↦ fourierPaper g (intLatticeVec m)
 
-/-- Real-valued multivariate Poisson summation formula (Theorem 6.2). -/
+/-- Real-valued multivariate Poisson summation formula (Theorem 6.1). -/
 theorem thm_poisson {d : ℕ} {g : EuclideanSpace ℝ (Fin d) → ℝ}
     (hg_cont : Continuous g)
     (hg_decay : ∃ C ≥ 0, ∃ δ > 0, ∀ x : EuclideanSpace ℝ (Fin d),
@@ -802,7 +802,7 @@ theorem lemma_fourier_convol {d n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (hn :
   rw [hs_y, inv_pow, ← div_eq_inv_mul, le_div_iff₀' (by positivity), ← mul_assoc, ← mul_pow]
   exact hN
 
-/-! ### 4. Perturbed-Lattice Poisson Summation (Lemma 6.3) -/
+/-! ### 4. Perturbed-Lattice Poisson Summation (Lemma 6.2) -/
 
 /-- Uniform upper bound on the shifted lattice sum
 `$\sum_{x \in \mathbb{Z}^d} (1 + \|x + y\|^{2d})^{-1}$` across all $y \in \mathbb{R}^d$. -/
@@ -875,7 +875,7 @@ theorem uniform_tsum_inv_one_add_norm_pow_two_mul {d : ℕ} :
           hsum_z.tsum_le_tsum hterm_le (hsum_k.mul_left A)
       _ = A * ∑' k : Fin d → ℤ, (1 + ‖intLatticeVec k‖) ^ (-((2 * d : ℕ) : ℝ)) := tsum_mul_left
 
-/-- Perturbed-lattice Poisson summation formula (Lemma 6.3). -/
+/-- Perturbed-lattice Poisson summation formula (Lemma 6.2). -/
 theorem lemma_poisson_k {d n : ℕ} {Ω : Type*} [MeasurableSpace Ω] (hn : 1 ≤ n)
     {f : Fin n → EuclideanSpace ℝ (Fin d) → ℝ} (hf : ∀ i, IsSmoothLocalized (f i))
     {P : Measure Ω} [IsProbabilityMeasure P]

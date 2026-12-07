@@ -1,5 +1,7 @@
 # Fast and Accurate Reconstruction of Voronoi Generators in Large Tessellations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the deterministic mathematical theory in Carlos M Hernandez-Suarez, *Fast and Accurate Reconstruction of Voronoi Generators in Large Tessellations* (`arXiv:2506.19076v1`, `VoronoiFast.tex`).
 
 ## Formalization Notes

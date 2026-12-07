@@ -1,6 +1,8 @@
 # Cost-Free Personalization via Information-Geometric Projection in Bayesian Federated Learning
 
-Lean 4 formalization of the mathematical theory of **`arXiv:2509.10132v1`**, proved under standard
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory of **`arXiv:2509.10132v2`**, proved under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -8,7 +10,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 The notes below record boundary-case statement discrepancies noted while formalizing the compiled
 LaTeX source of Nour Jamoussi, Giuseppe Serra, Photios A. Stavrou, and Marios Kountouris,
 *"Cost-Free Personalization via Information-Geometric Projection in Bayesian Federated Learning"*
-(`arXiv:2509.10132v1`, `main.tex`), together with the corresponding genuine-carrier counterexamples
+(`arXiv:2509.10132v2`, `main.tex`), together with the corresponding genuine-carrier counterexamples
 and amended theorems proved in `Papers.arxiv_2509_10132` under standard Lean axioms.
 
 ### 1. Zero Personalization Radius `r_k = 0` in Theorem 1 (`main.tex:201–203`, `239–251`, `466`)
@@ -165,7 +167,7 @@ and amended theorems proved in `Papers.arxiv_2509_10132` under standard Lean axi
 - **Title**: *Cost-Free Personalization via Information-Geometric Projection in Bayesian Federated Learning*
 - **Author(s)**: Nour Jamoussi, Giuseppe Serra, Photios A. Stavrou, Marios Kountouris
 - **Copyright**: Copyright © 2026 Nour Jamoussi, Giuseppe Serra, Photios A. Stavrou, Marios Kountouris (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.10132 (`arXiv:2509.10132v1`); Transactions on Machine Learning Research (TMLR), 2026
+- **Source**: https://arxiv.org/abs/2509.10132 (`arXiv:2509.10132v2`); Transactions on Machine Learning Research (TMLR), 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -175,7 +177,7 @@ and amended theorems proved in `Papers.arxiv_2509_10132` under standard Lean axi
 All mathematical definitions, optimization problems, aggregation operators, duality theorems,
 closed-form Gaussian barycenter and projection formulas, forward-KL mixture-of-experts and
 moment-projection identities, and statement-boundary counterexamples from Sections 3–4 and
-Appendices A, D.2, E.1, and F of `arXiv:2509.10132v1` are formalized in
+Appendices A, D.2, E.1, and F of `arXiv:2509.10132v2` are formalized in
 `namespace Papers.arxiv_2509_10132` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with no imported megatheorems or external hypotheses.
 

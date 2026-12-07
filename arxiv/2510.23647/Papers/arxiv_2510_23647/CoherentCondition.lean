@@ -18,7 +18,7 @@ public import Mathlib.Order.Closure
 /-!
 # Class Operators, Coherent Conditions, and Radical Congruences
 
-This module formalizes Sections 1.1, 2.1, and 2.2 of `arXiv:2510.23647v2` inside
+This module formalizes Sections 1.1, 2.1, and 2.2 of `arXiv:2510.23647v1` inside
 `namespace Papers.arxiv_2510_23647` on top of `FirstOrder.Language` and
 `PaperLib.ModelTheory.UniversalAlgebra`:
 
@@ -52,7 +52,7 @@ This module formalizes Sections 1.1, 2.1, and 2.2 of `arXiv:2510.23647v2` inside
 
 ## Source correspondence
 
-- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29):
+- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29):
   Section 1.1, Section 2.1 (Propositions 2.1–2.3, Lemma 2.4, Theorem 2.5), and Section 2.2
   (Proposition 2.6, Lemma 2.7, Corollary 2.8, Theorems 2.9–2.10, Corollary 2.11).
 -/

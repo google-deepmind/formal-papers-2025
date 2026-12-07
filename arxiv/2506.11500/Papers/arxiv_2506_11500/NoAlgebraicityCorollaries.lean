@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, J. D. Mitchell, Y.
-   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500,
+   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500v2,
    https://arxiv.org/abs/2506.11500. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Separation.Hausdorff
 This module formalizes the nice Zariski neighbourhood basis, the finite partial-bijection
 extension argument of Section 3, and the resulting hyperconnectedness and separation theorems
 (Theorems 1.8, 1.12 and Corollaries 1.13, 1.15, 3.4) of S. Bardyla, L. Elliott, J. D. Mitchell,
-and Y. Péresse, *A note on intrinsic topologies of groups* (`arXiv:2506.11500`):
+and Y. Péresse, *A note on intrinsic topologies of groups* (`arXiv:2506.11500v2`):
 
 1. **Lemma 3.2 (`isTopologicalBasis_nice_zariskiSet`)**: for every cancellative monoid $S$, the
    sets $N_{A, B}$ (`RaggedMatrix.zariskiSet A B`) arising from nice ragged matrices $(A, B)$
@@ -70,16 +70,16 @@ and Y. Péresse, *A note on intrinsic topologies of groups* (`arXiv:2506.11500`)
 ## Source correspondence
 
 * `Group_paper__Serhii_version___1_.tex`:
-  Section 1 (`\label{thmain1}` at line 242, `\label{hype}` at line 264, `\label{CorolD}` at
-  line 270, Corollary 1.15 at line 283) and Section 3 (`\label{SN nice zariski neighbourhood}`
-  at line 426, folklore Lemma 3.3 at line 533, and lines 615–708).
+  Section 1 (Theorem 1.8 at line 242, Theorem 1.12 at line 264, Corollary 1.13 at
+  line 270, Corollary 1.15 at line 283) and Section 3 (Lemma 3.2 at line 426, folklore
+  Lemma 3.3 at line 533, and lines 615–708).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open PaperLib Set Topology
 
@@ -603,7 +603,7 @@ private lemma exists_finset_semigroupPolynomial_subset {S : Type*} [Semigroup S]
     simp only [A, B, Equiv.apply_symm_apply] at hi
     exact hi
 
-/-- **Lemma 3.2** (`\label{SN nice zariski neighbourhood}`, Section 3): For every cancellative
+/-- **Lemma 3.2** (Section 3): For every cancellative
 monoid $S$, the semigroup Zariski topology $\mathfrak{Z}(S)$ admits a topological basis
 consisting of the sets $N_{A, B}$ (`RaggedMatrix.zariskiSet A B`) where $(A, B)$ are
 $k$-rowed ragged matrices over $S$ satisfying `RaggedMatrix.IsNice A B`, i.e., for every row
@@ -744,7 +744,7 @@ private lemma fromOpPoly_eval {M : Type*} [Monoid M] (q : MonoidPolynomial Mᵐ�
       evalFactors_append_singleton] at ih ⊢
     rw [MulOpposite.op_mul, MulOpposite.op_mul, MulOpposite.op_unop, ih, ← mul_assoc, ← mul_assoc]
 
-/-- **Theorem 1.12** (`\label{hype}`): For every infinite set $X$ and every subgroup
+/-- **Theorem 1.12**: For every infinite set $X$ and every subgroup
 $G \le \mathrm{Sym}(X)$ with no algebraicity, the semigroup Zariski topology $\mathfrak{Z}(G)$
 is hyperconnected (`PreirreducibleSpace`). -/
 theorem preirreducibleSpace_semigroupZariskiTopology_of_hasNoAlgebraicity
@@ -911,7 +911,7 @@ theorem preirreducibleSpace_semigroupZariskiTopology_of_hasNoAlgebraicity
     simp only [A₂Op, B₂Op, toOpPoly_eval, ne_eq, MulOpposite.op_inj] at hi
     exact hi
 
-/-- **Corollary 1.13** (`\label{CorolD}`): For every infinite set $X$ and every subgroup
+/-- **Corollary 1.13**: For every infinite set $X$ and every subgroup
 $G \le \mathrm{Sym}(X)$ with no algebraicity, $\mathfrak{Z}_3^{\pm}(G)$ is hyperconnected and
 hence non-discrete. -/
 theorem preirreducibleSpace_boundedGroupZariskiTopology_three
@@ -951,7 +951,7 @@ theorem not_discreteTopology_boundedGroupZariskiTopology_three
   have : PreirreducibleSpace G := hpre
   exact not_preirreducible_nontrivial_t2 G
 
-/-- **Theorem 1.8** (`\label{thmain1}`): For every infinite set $X$ and every subgroup $G$ with
+/-- **Theorem 1.8**: For every infinite set $X$ and every subgroup $G$ with
 $\mathrm{Sym}_\omega(X) \le G \le \mathrm{Sym}(X)$,
 $\mathfrak{Z}_4^{\pm}(G) = \mathfrak{Z}^{\pm}(G) \neq \mathfrak{Z}(G)$. -/
 theorem boundedGroupZariskiTopology_four_ne_semigroupZariskiTopology

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Kosut, Daniel A. Lidar, Herschel
-   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v1),
+   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v2),
    https://arxiv.org/abs/2507.01215. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ crosstalk Hamiltonians on `nS × nQ`, proved under standard Lean axioms.
 
 ## Source correspondence & formalization notes
 
-Corresponds to Appendix C (`\label{sec:extend}`, lines 2765–3099) of `arXiv:2507.01215v1`:
+Corresponds to Appendix C (`\label{sec:extend}`, lines 2765–3099) of `arXiv:2507.01215v2`:
 C.2 (`\label{eq:rhos}`–`\label{eq:R evo}`), C.3 (`\label{eq:SABsys}`–`\label{eq:Ham sb ab}`),
 C.4 (`\label{eq:Hmult}`–`\label{eq:TOmunc mlev}`), and C.5 (`\label{eq:Hcross}`–
 `\label{eq:TOmunc cross}`).

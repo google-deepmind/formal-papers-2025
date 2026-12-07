@@ -32,14 +32,14 @@ Section 2 of the preprint violates the squared-norm formula, from Konstantin A. 
 
 - **Diagonal `L²` norm**: `memLp_fbmKernel_diag`, `memLp_fbmKernel_diag_Icc`,
   `integrableOn_fbmKernel_sq_Ioo`, `integral_Ioo_fbmKernel_sq`.
-- **2D `L²([0, T]²)` norm (`\label{eqKHSquaredNorm}`)**: `memLp_fbmKernel_Icc_prod`,
+- **2D `L²([0, T]²)` norm (Eq. (4))**: `memLp_fbmKernel_Icc_prod`,
   `integral_sq_fbmKernel_Icc_prod`.
 - **Prefactor counterexample (`fbmKernelLiteral`)**: `integral_sq_fbmKernelLiteral_ne`.
 
 ## Source correspondence
 
 Read against `Rybakov_arXiv_v3.tex` (`arXiv:2503.04575v3`):
-Section 2 (squared `L²([0, T]²)` norm `\label{eqKHSquaredNorm}`, lines 127–134; unlabelled
+Section 2 (squared `L²([0, T]²)` norm Eq. (4), lines 127–134; unlabelled
 literal kernel display at line 106).
 -/
 
@@ -154,7 +154,7 @@ theorem memLp_fbmKernel_Icc_prod {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (hT : 0
   rw [Measure.prod_restrict, ← Measure.volume_eq_prod, lintegral_fbmKernel_sq_Icc_prod hH0 hH1 hT]
   exact ENNReal.ofReal_lt_top
 
-/-- **Squared `L²([0, T]²)` norm of the Decreusefond–Üstünel kernel (`\label{eqKHSquaredNorm}`)**:
+/-- **Squared `L²([0, T]²)` norm of the Decreusefond–Üstünel kernel (Eq. (4))**:
 for `0 < H < 1` and `0 ≤ T`,
 `∫ p in (Set.Icc 0 T) ×ˢ (Set.Icc 0 T), k_H(p.1, p.2)^2 dp = T^{2H + 1} / (2H + 1)`. -/
 theorem integral_sq_fbmKernel_Icc_prod {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (hT : 0 ≤ T) :
@@ -171,7 +171,7 @@ theorem integral_sq_fbmKernel_Icc_prod {H T : ℝ} (hH0 : 0 < H) (hH1 : H < 1) (
 
 /-- **Prefactor counterexample for the literal display (`fbmKernelLiteral`)**: at `H = 1 / 4` and
 `T = 1`, the literal kernel formula from Section 2 (line 106) of `Rybakov_arXiv_v3.tex` omitting
-the `1 / Γ(H + 1 / 2)` prefactor violates `\label{eqKHSquaredNorm}` because `Γ(3 / 4) > 1`. -/
+the `1 / Γ(H + 1 / 2)` prefactor violates Eq. (4) because `Γ(3 / 4) > 1`. -/
 theorem integral_sq_fbmKernelLiteral_ne :
     ∫ p in (Set.Icc (0 : ℝ) 1) ×ˢ (Set.Icc (0 : ℝ) 1),
         fbmKernelLiteral (1 / 4) p.1 p.2 ^ 2 ≠

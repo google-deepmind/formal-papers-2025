@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Finite-horizon norm bounds along gradient flows of lower-bounded losses and the core perturbed
 cone-difference Grönwall estimate needed for Lemma `\label{init_dl3_Lhm}` in Section 3.2 and
-Appendix C of Kumar & Haupt, `arXiv:2502.15952v1`.
+Appendix C of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

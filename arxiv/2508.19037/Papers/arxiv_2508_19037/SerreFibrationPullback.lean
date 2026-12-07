@@ -35,7 +35,7 @@ induction on mapping spaces:
   spheres preserves weak homotopy equivalences.
 -/
 
-@[expose] public section
+public section
 
 universe u v
 
@@ -57,7 +57,7 @@ abbrev StdSphere (k : ℕ) : Type :=
   Metric.sphere (0 : EuclideanSpace ℝ (Fin (k + 1))) 1
 
 /-- Canonical boundary inclusion `S^k ↪ D^{k+1}`. -/
-def stdSphereToBall (k : ℕ) : C(StdSphere k, StdClosedBall k) where
+@[expose] def stdSphereToBall (k : ℕ) : C(StdSphere k, StdClosedBall k) where
   toFun x := ⟨x.1, Metric.sphere_subset_closedBall x.2⟩
   continuous_toFun := continuous_subtype_val.subtype_mk _
 
@@ -67,6 +67,7 @@ theorem stdSphereToBall_apply (k : ℕ) (x : StdSphere k) :
     stdSphereToBall k x = ⟨x.1, Metric.sphere_subset_closedBall x.2⟩ := rfl
 
 /-- Universe-lifted boundary inclusion `ULift.{u} S^k ↪ ULift.{u} D^{k+1}`. -/
+@[expose]
 def uliftSphereToBall (k : ℕ) : C(ULift.{u} (StdSphere k), ULift.{u} (StdClosedBall k)) where
   toFun x := ⟨stdSphereToBall k x.down⟩
   continuous_toFun :=
@@ -78,13 +79,13 @@ theorem uliftSphereToBall_apply (k : ℕ) (x : ULift.{u} (StdSphere k)) :
     uliftSphereToBall k x = ⟨stdSphereToBall k x.down⟩ := rfl
 
 /-- Post-composition map `C(K, Y₁) → C(K, Y₂)` induced by `f : C(Y₁, Y₂)`. -/
-def postcompMap (K : Type*) [TopologicalSpace K] {Y₁ Y₂ : Type*} [TopologicalSpace Y₁]
+@[expose] def postcompMap (K : Type*) [TopologicalSpace K] {Y₁ Y₂ : Type*} [TopologicalSpace Y₁]
     [TopologicalSpace Y₂] (f : C(Y₁, Y₂)) : C(C(K, Y₁), C(K, Y₂)) where
   toFun g := f.comp g
   continuous_toFun := ContinuousMap.continuous_postcomp f
 
 /-- Pre-composition map `C(L, Y) → C(K, Y)` induced by `i : C(K, L)`. -/
-def precompMap {K L : Type*} [TopologicalSpace K] [TopologicalSpace L]
+@[expose] def precompMap {K L : Type*} [TopologicalSpace K] [TopologicalSpace L]
     (Y : Type*) [TopologicalSpace Y] (i : C(K, L)) : C(C(L, Y), C(K, Y)) where
   toFun g := g.comp i
   continuous_toFun := ContinuousMap.continuous_precomp i

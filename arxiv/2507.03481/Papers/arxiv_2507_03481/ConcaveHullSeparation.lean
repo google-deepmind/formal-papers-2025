@@ -15,13 +15,13 @@ public import Papers.arxiv_2507_03481.CKMDuality
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# Concave-Hull Separation Between $E_{\mathrm{x}}'$ and $E_{\mathrm{x}}$ (`arXiv:2507.03481v1`)
+# Concave-Hull Separation Between $E_{\mathrm{x}}'$ and $E_{\mathrm{x}}$ (`arXiv:2507.03481v3`)
 
 Explicit counterexample channel demonstrating strict separation between Csiszár–Körner–Marton's
 expurgated exponent $E_{\mathrm{x}}(\lambda)$ and the upper concave hull
 $\mathrm{concHull}_{[1,\infty)}(E_{\mathrm{x}}')(\lambda)$ on $[1, \infty)$ for Moeini and
 Guillén i Fàbregas, *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Section IV, `ITW-2025_v02.tex`, lines 507–509):
+(`arXiv:2507.03481v3`, Section IV, `ITW-2025_v02.tex`, lines 507–509):
 
 * `sepChannel`: explicit 61-input discrete memoryless channel combining one noiseless symbol
   (`Sum.inl ()`) with a 60-symbol symmetric noisy subchannel (`Sum.inr i`) having off-diagonal

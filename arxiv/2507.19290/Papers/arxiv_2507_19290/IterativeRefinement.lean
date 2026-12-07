@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Iterative One-Sided Candidate Refinement
 
 Formalization of the second half of Section 3.1 of
-`arXiv:2507.19290v1` (L341–380):
+`arXiv:2507.19290v2` (L341–380):
 
 - `oneSidedRefinementRounds`, `oneSidedRefinementRoundCols`, `oneSidedRefinementQueries`,
   `oneSidedRefinementMeasure`: `T` rounds of `ℓ` Rademacher right matvec queries, clamping

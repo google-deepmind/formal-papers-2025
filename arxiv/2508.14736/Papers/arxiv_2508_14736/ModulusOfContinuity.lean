@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 
 This module formalizes the modulus-of-continuity interface and the continuous dyadic
 interpolant construction used in Section 5 (`\label{C1 regularity at free boundary}`) of
-*Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v2`,
+*Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v1`,
 `ASTU4-FINAL.tex`), under standard Lean axioms.
 
 ## Main declarations
@@ -42,14 +42,14 @@ interpolant construction used in Section 5 (`\label{C1 regularity at free bounda
 ## Source correspondence
 
 Corresponds to Section 5 (`\label{C1 regularity at free boundary}`) of `ASTU4-FINAL.tex`
-(`arXiv:2508.14736v2`):
+(`arXiv:2508.14736v1`):
 * Dyadic modulus construction: `IsModulusOfContinuity`, `dyadicModulus`,
   `isModulusOfContinuity_dyadicModulus`, `le_dyadicModulus_of_pow_le`,
   `le_dyadicModulus_of_pow_lt`.
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 5,
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 5,
   `\label{C1 regularity at free boundary}`), the modulus of continuity built from the dyadic decay
   sequence is defined as a piecewise constant step function, which is discontinuous at dyadic
   points `2⁻¹ ^ k`. We instead define `dyadicModulus` as the supremum of saturated linear ramps

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2511.07453v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Guillermo Federico Umbricht, Diana Rubio, and Domingo Alberto Tarzia, *"Theoretical analysis of a two-dimensional bilayer convection-diffusion-reaction-source problem"* (`arXiv:2511.07453v1`, International Journal of Thermal Sciences 220 (2026), 110381).
 
 ## Source & Attribution

@@ -13,9 +13,9 @@ public import Papers.arxiv_2511_13298.Defs
 public import Papers.arxiv_2511_13298.ProjectivePrelims
 
 /-!
-# Isogonal Conjugates of the Perpendicular Bisector (Lemma 2.6)
+# Isogonal Conjugates of the Perpendicular Bisector (Lemma 2.7)
 
-Formalization of **Lemma 2.6** from `arXiv:2511.13298v1`
+Formalization of **Lemma 2.7** from `arXiv:2511.13298v1`
 (`A_Family_of_Eight-Point_Conics_arXiv.tex`):
 
 * Barycentric and Cartesian equations of the perpendicular bisector of `BC` and its isogonal
@@ -23,14 +23,14 @@ Formalization of **Lemma 2.6** from `arXiv:2511.13298v1`
   `perpBisectorIsogonalMatrix`, `mem_baryLine_perpBisectorBaryCoeffs_iff`).
 * Projective isogonal conjugate of a circumconic of $BC$ with respect to $\triangle ABC$
   (`isogonalConicBaryMatrix`, `isogonalConicMatrix`, `isogonalConicMatrix_isSymm`).
-* **Lemma 2.6**: For four distinct points $A, B, C, D$ on a circle (in general
+* **Lemma 2.7**: For four distinct points $A, B, C, D$ on a circle (in general
   position `dist D B ≠ dist D C` and `¬ IsAffineOnConic H₁ A`), both $\mathcal{H}_1$ and its
   isogonal conjugate $\mathcal{H}_2$ with respect to $\triangle ABC$ are rectangular hyperbolas
   whose unique center is `midpoint ℝ B C` (`perpBisector_isogonal_rectangularHyperbolas`).
 
 ## Source correspondence
 * `A_Family_of_Eight-Point_Conics_arXiv.tex` (`arXiv:2511.13298v1`),
-  Section 2.1, Lemma 2.6.
+  Section 2.2, Lemma 2.7.
 
 ## Formalization Notes
 None.
@@ -254,7 +254,7 @@ private lemma unit_alpha_props {w : ℂ} (hw_norm : ‖w‖ = 1) :
 
 end ComplexConicHelpers
 
-/-! ### Lemma 2.6: Isogonal Conjugates of the Perpendicular Bisector -/
+/-! ### Lemma 2.7: Isogonal Conjugates of the Perpendicular Bisector -/
 
 section PerpendicularBisectorIsogonals
 
@@ -1239,7 +1239,7 @@ private lemma dist_baryPoint_eq_iff_of_dist_eq {B C D O : P2} {R x y z : ℝ}
       x * y * hBC + y * z * hCD + z * x * hDB
   rw [← sq_eq_sq₀ dist_nonneg (hB ▸ dist_nonneg), ← sub_eq_zero, hsq, neg_eq_zero]
 
-/-- **Lemma 2.6**: for a cyclic quadrilateral `IsCyclicQuad A B C D O R` in general position
+/-- **Lemma 2.7**: for a cyclic quadrilateral `IsCyclicQuad A B C D O R` in general position
 where `D` does not lie on the perpendicular bisector of `BC` (`dist D B ≠ dist D C`) and `A`
 does not lie on the isogonal conjugate $\mathcal{H}_1$ of the perpendicular bisector of `BC`
 with respect to $\triangle BCD$, both $\mathcal{H}_1$ and its isogonal conjugate $\mathcal{H}_2$

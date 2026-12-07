@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Sunmook Choi, Yassir Jedra,
    Maryam Fazel, Sarah Dean, "Sub-optimality of the Separation Principle for Quadratic Control
-   from Bilinear Observations", arXiv:2504.11555, https://arxiv.org/abs/2504.11555. Original
+   from Bilinear Observations", arXiv:2504.11555v2, https://arxiv.org/abs/2504.11555. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,44 +29,47 @@ End-to-end closed-loop stochastic optimal control theorems connecting `expectedF
    `map_ldsboHistory_ldsboState_eq_compProd` and independence of $w_1$ yields exact Bellman
    representation `expectedFiniteHorizonCost ... μ = (Q * cov₀).trace + x₀ᵀ Q x₀ + R-term +
    𝔼[lastStageStepValue(..., μ 1 I₁)]`, proving pointwise and expected-cost optimality of the
-   stage-1 LQG policy `μ₁ = lqgAdmissiblePolicy ... 1` (Eq. `(5)` / Eq. `(25)`), together with the
-   exact closed-loop expected cost formula `bellmanTwoStepObj A B C₀ C ... (μ 0 h₀) +
-   (P₁ * covW).trace` when paired with stage-1 LQG feedback.
-2. **Closed-loop Theorem 1 (`\label{thrm:negative result}`)**: on the well-posed $1 \times 1$
+   stage-1 LQG policy `μ₁ = lqgAdmissiblePolicy ... 1` (Eq. `(3.3)` / `newfile.tex:1413-1419`),
+   together with the exact closed-loop expected cost formula `bellmanTwoStepObj A B C₀ C ...
+   (μ 0 h₀) + (P₁ * covW).trace` when paired with stage-1 LQG feedback.
+2. **Closed-loop Theorem 1 (`newfile.tex:1337-1339`)**: on the well-posed $1 \times 1$
    canonical Gaussian shock space matching `separation_principle_suboptimal`, for any affine policy
    $\mu_0(h_0) = L \hat{x}_0 + d, \mu_1(h_1) = L_1 \hat{x}_{1|0}(h_1) + d_1$, there exists
    $\hat{x}_0 \in \mathbb{R}$ and a measurable finite-cost policy achieving strictly lower
    `expectedFiniteHorizonCost` (`¬ ∀ xhat₀, IsOptimalAdmissiblePolicy ...`), and
-   `lqgAdmissiblePolicy` is strictly suboptimal for problem `(2)`.
-3. **Closed-loop Theorem 2 (`\label{thrm:nonlinear special case}`)**: under Theorem 2's scalar
+   `lqgAdmissiblePolicy` is strictly suboptimal for Eq. `(2.2)` (generalized to all $T \ge 2$ in
+   `GeneralHorizonControl.lean`).
+3. **Closed-loop Theorem 2 (`newfile.tex:1342-1356`)**: under Theorem 2's scalar
    $T = 2$ regime ($\Sigma_z < C_1^2 A^2 \Sigma_0^2 P_1 / (B^2 K_1 + R)$ and
    $C_0 = -u_0^{\mathrm{LQG}} C_1$) on `CanonicalGaussianShockSpace`: (a) `lqgAdmissiblePolicy`
-   strictly locally maximizes the stage-0 objective and is strictly suboptimal for
-   `expectedFiniteHorizonCost`; (b) the nonlinear policies `(u_{0,±}^\star, u_1^{\mathrm{LQG}})`
-   with `scalarNonlinearOptPlus`/`scalarNonlinearOptMinus` satisfy `IsOptimalAdmissiblePolicy` over
-   all `IsFiniteCostPolicy` admissible policies.
+   strictly locally maximizes the stage-0 objective on `expectedFiniteHorizonCost` and is strictly
+   suboptimal for `expectedFiniteHorizonCost`; (b) the nonlinear policies
+   `(u_{0,±}^\star, u_1^{\mathrm{LQG}})` with `scalarNonlinearOptPlus`/`scalarNonlinearOptMinus`
+   satisfy `IsOptimalAdmissiblePolicy` over all `IsFiniteCostPolicy` admissible policies.
 
 ## Main declarations
 
-- `Papers.«arxiv-2504.11555».expectedFiniteHorizonCost_two_eq`,
-  `Papers.«arxiv-2504.11555».expectedFiniteHorizonCost_two_bellman_ge`,
-  `Papers.«arxiv-2504.11555».expectedFiniteHorizonCost_two_lqgStage1_eq`,
-  `Papers.«arxiv-2504.11555».expectedFiniteHorizonCost_two_theorem1_suboptimal`,
-  `Papers.«arxiv-2504.11555».expectedFiniteHorizonCost_two_lqg_suboptimal_theorem1`,
-  `Papers.«arxiv-2504.11555».expectedFiniteHorizonCost_two_lqg_suboptimal_theorem2`,
-  `Papers.«arxiv-2504.11555».isOptimalAdmissiblePolicy_two_nonlinear_theorem2`.
+- `Papers.arxiv_2504_11555.expectedFiniteHorizonCost_two_eq`,
+  `Papers.arxiv_2504_11555.expectedFiniteHorizonCost_two_bellman_ge`,
+  `Papers.arxiv_2504_11555.expectedFiniteHorizonCost_two_lqgStage1_eq`,
+  `Papers.arxiv_2504_11555.expectedFiniteHorizonCost_two_theorem1_suboptimal`,
+  `Papers.arxiv_2504_11555.expectedFiniteHorizonCost_two_lqg_suboptimal_theorem1`,
+  `Papers.arxiv_2504_11555.expectedFiniteHorizonCost_two_lqg_suboptimal_theorem2`,
+  `Papers.arxiv_2504_11555.expectedFiniteHorizonCost_two_lqg_strict_local_max_theorem2`,
+  `Papers.arxiv_2504_11555.isOptimalAdmissiblePolicy_two_nonlinear_theorem2`.
 
 ## Source correspondence
 
-Formalized from `newfile.tex` (`arXiv:2504.11555`):
-- `\label{eqn:bilinear LQG}` & `\label{eqn:u_Tm2_Bellman}` (`T = 2`):
+Formalized from `newfile.tex` (`arXiv:2504.11555v2`):
+- Eq. `(2.2)` (`newfile.tex:1254-1259`) & Eq. `(3.3)` (`newfile.tex:1324`, `T = 2`):
   `expectedFiniteHorizonCost_two_eq`, `expectedFiniteHorizonCost_two_bellman_ge`,
   `expectedFiniteHorizonCost_two_lqgStage1_eq`.
-- `\label{thrm:negative result}`:
+- Theorem 1 (`newfile.tex:1337-1339`):
   `expectedFiniteHorizonCost_two_theorem1_suboptimal`,
   `expectedFiniteHorizonCost_two_lqg_suboptimal_theorem1`.
-- `\label{thrm:nonlinear special case}`:
+- Theorem 2 (`newfile.tex:1342-1356`):
   `expectedFiniteHorizonCost_two_lqg_suboptimal_theorem2`,
+  `expectedFiniteHorizonCost_two_lqg_strict_local_max_theorem2`,
   `isOptimalAdmissiblePolicy_two_nonlinear_theorem2`.
 -/
 
@@ -947,7 +950,8 @@ theorem expectedFiniteHorizonCost_two_bellman_ge.{u} {m n : Type u} {p Ω : Type
   exact add_le_add (le_refl _) hmono
 
 /-- Exact closed-loop $T = 2$ expected quadratic cost when stage $0$ applies $u_0$ and stage $1$
-applies the separation-principle LQG feedback law $u_1^{\mathrm{LQG}}$ (Eq. `(28)`). -/
+applies the separation-principle LQG feedback law $u_1^{\mathrm{LQG}}$
+(Eq. `(3.1)`, `newfile.tex:1307, 1413-1419`). -/
 theorem expectedFiniteHorizonCost_two_lqgStage1_eq.{u} {m n : Type u} {p Ω : Type*}
     [Fintype n] [Fintype p] [Fintype m] [DecidableEq n] [DecidableEq p] [DecidableEq m]
     [MeasurableSpace Ω]
@@ -1079,8 +1083,8 @@ end ClosedLoopDynamicProgramming
 
 section ClosedLoopMainTheorems
 
-/-- **Theorem 1** (`\label{thrm:negative result}`, full closed-loop statement): on the well-posed
-$1 \times 1$ $\mathrm{LDS\text{-}BO}$ with $T = 2$
+/-- **Theorem 1** (`newfile.tex:1337-1339`, full closed-loop statement for $T = 2$): on the
+well-posed $1 \times 1$ $\mathrm{LDS\text{-}BO}$ with $T = 2$
 ($A = B = Q = Q_T = R = \Sigma_0 = \Sigma_w = C_1 = 1$, $C_0 = 0$, $\Sigma_z = 1/10$) realized on
 `CanonicalGaussianShockSpace (Fin 1) (Fin 1)`, for every
 affine policy $\mu_{\mathrm{aff}}$ with stage-$0$ law $\mu_{\mathrm{aff}, 0}(\mathcal{I}_0) =
@@ -1133,7 +1137,7 @@ theorem expectedFiniteHorizonCost_two_theorem1_suboptimal
 
 /-- **Theorem 1** specialized to the separation-principle LQG controller `lqgAdmissiblePolicy`:
 for $T = 2$ on the $1 \times 1$ $\mathrm{LDS\text{-}BO}$ realized on `CanonicalGaussianShockSpace`,
-`lqgAdmissiblePolicy` is strictly suboptimal for problem `(2)`. -/
+`lqgAdmissiblePolicy` is strictly suboptimal for Eq. `(2.2)` (`newfile.tex:1254-1259`). -/
 theorem expectedFiniteHorizonCost_two_lqg_suboptimal_theorem1 :
     let AM := finOneMat 1; let BM := finOneMat 1; let C₀M := finOneMat 0
     let C₁M : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ finOneMat 1
@@ -1193,11 +1197,37 @@ private lemma scalar_twoStep_stage0_lqg_eq (A B Q Q_T R xhat₀ : ℝ) :
       Fin.default_eq_zero, Finset.sum_singleton, Matrix.transpose_apply, AM, BM, finOneMat_apply, K]
     field_simp [hden]
 
-/-- **Theorem 2(a)** (`\label{thrm:nonlinear special case}`, closed-loop sub-optimality of LQG):
+private lemma theorem2_scalar_setup {A B C₀ C₁ Q Q_T R covW covZ cov₀ : ℝ}
+    (hQ : 0 < Q) (hQT : 0 < Q_T) (hR : 0 < R)
+    (hcov₀ : 0 < cov₀) (hcovW : 0 ≤ covW) (hcovZ : 0 < covZ) (xhat₀ : ℝ)
+    (hC₀ : C₀ = -(lqgPolicyInput (finOneMat A) (finOneMat B) (finOneMat Q) (finOneMat Q_T)
+      (finOneMat R) 2 0 (fun _ ↦ xhat₀) 0) * C₁) :
+    let AM := finOneMat A; let BM := finOneMat B
+    let QM := finOneMat Q; let QTM := finOneMat Q_T; let RM := finOneMat R
+    let covWM := finOneMat covW; let covZM := finOneMat covZ; let cov₀M := finOneMat cov₀
+    let K := lqgRiccatiK AM BM QM QTM RM 2 1 0 0
+    IsWellPosedCostMatrices QM QTM RM ∧
+      IsWellPosedNoiseCov cov₀M covWM covZM ∧
+      0 < B ^ 2 * K + R ∧
+      0 < covZ * cov₀⁻¹ ∧
+      C₀ = ((B * K * A) * xhat₀ / (B ^ 2 * K + R)) * C₁ := by
+  intro AM BM QM QTM RM covWM covZM cov₀M K
+  have hCost : IsWellPosedCostMatrices QM QTM RM :=
+    isWellPosedCostMatrices_iff.mpr ⟨posDef_finOneMat hQT, posDef_finOneMat hQ, posDef_finOneMat hR⟩
+  have hCov : IsWellPosedNoiseCov cov₀M covWM covZM :=
+    isWellPosedNoiseCov_iff.mpr
+      ⟨(posDef_finOneMat hcov₀).posSemidef, posSemidef_finOneMat_of_nonneg hcovW,
+       posDef_finOneMat hcovZ⟩
+  have hK_nn : 0 ≤ K := (posSemidef_lqgRiccatiK AM BM hCost 2 1).diag_nonneg
+  have hC₀' : C₀ = ((B * K * A) * xhat₀ / (B ^ 2 * K + R)) * C₁ := by
+    rw [hC₀, scalar_twoStep_stage0_lqg_eq]; ring
+  exact ⟨hCost, hCov, by positivity, by positivity, hC₀'⟩
+
+/-- **Theorem 2(a)** (`newfile.tex:1342-1356`, closed-loop sub-optimality of LQG):
 in the $1 \times 1$ $\mathrm{LDS\text{-}BO}$ with $T = 2$ on `CanonicalGaussianShockSpace` when
 $C_0 = -u_0^{\mathrm{LQG}} C_1$, $C_1 \neq 0$, and $\alpha \kappa^2 < \gamma C_1^2$ (i.e.,
 $\Sigma_z < C_1^2 A^2 \Sigma_0^2 P_1 / (B^2 K_1 + R)$), `lqgAdmissiblePolicy` is strictly
-suboptimal for the finite-horizon stochastic optimal control problem `(2)`. -/
+suboptimal for Eq. `(2.2)` (`newfile.tex:1254-1259`). -/
 theorem expectedFiniteHorizonCost_two_lqg_suboptimal_theorem2
     {A B C₀ C₁ Q Q_T R covW covZ cov₀ : ℝ}
     (hQ : 0 < Q) (hQT : 0 < Q_T) (hR : 0 < R)
@@ -1220,21 +1250,11 @@ theorem expectedFiniteHorizonCost_two_lqg_suboptimal_theorem2
         canonicalInitialState canonicalProcessNoise canonicalMeasNoise
         (lqgAdmissiblePolicy AM BM C₀M C₁M QM QTM RM covWM covZM (fun _ ↦ xhat₀) cov₀M 2) := by
   intro AM BM C₀M C₁M QM QTM RM covWM covZM cov₀M P hOpt
-  have hCost : IsWellPosedCostMatrices QM QTM RM :=
-    isWellPosedCostMatrices_iff.mpr ⟨posDef_finOneMat hQT, posDef_finOneMat hQ, posDef_finOneMat hR⟩
-  have hCov : IsWellPosedNoiseCov cov₀M covWM covZM :=
-    isWellPosedNoiseCov_iff.mpr
-      ⟨(posDef_finOneMat hcov₀).posSemidef, posSemidef_finOneMat_of_nonneg hcovW,
-       posDef_finOneMat hcovZ⟩
+  obtain ⟨hCost, hCov, hα, hκ, hC₀'⟩ :=
+    theorem2_scalar_setup hQ hQT hR hcov₀ hcovW hcovZ xhat₀ hC₀
   have hReal := isGaussianLDSBORealization_canonical (fun _ ↦ xhat₀) hCov
   set K := lqgRiccatiK AM BM QM QTM RM 2 1 0 0
   set P1 := lqgRiccatiP AM BM QM QTM RM 2 1 0 0
-  have hK_nn : 0 ≤ K :=
-    (posSemidef_lqgRiccatiK AM BM hCost 2 1).diag_nonneg
-  have hα : 0 < B ^ 2 * K + R := by positivity
-  have hκ : 0 < covZ * cov₀⁻¹ := by positivity
-  have hC₀' : C₀ = ((B * K * A) * xhat₀ / (B ^ 2 * K + R)) * C₁ := by
-    rw [hC₀, scalar_twoStep_stage0_lqg_eq]; ring
   have hmin := scalarTwoStepObj_nonlinear_minimizers hα hκ hC₁ hC₀' hreg
   have hloc := scalarTwoStepObj_lqg_strict_local_max hα hκ hC₁ hC₀' hreg
   obtain ⟨δ, hδ, hstrict⟩ := hloc.2.2.2
@@ -1293,12 +1313,78 @@ theorem expectedFiniteHorizonCost_two_lqg_suboptimal_theorem2
     linarith
   exact not_lt_of_ge (hmin_lqg μplus hFin_plus) hlt_cost
 
-/-- **Theorem 2(b)** (`\label{thrm:nonlinear special case}`, closed-loop global optimality of the
-two nonlinear policies): under the hypotheses of Theorem 2, both closed-loop policies
+/-- **Theorem 2(a)** (`newfile.tex:1348`, local maximality of $u_0^{\mathrm{LQG}}$): in the
+$1 \times 1$ $\mathrm{LDS\text{-}BO}$ with $T = 2$ on `CanonicalGaussianShockSpace` when
+$C_0 = -u_0^{\mathrm{LQG}} C_1$, $C_1 \neq 0$, and $\alpha \kappa^2 < \gamma C_1^2$, there exists
+$\delta > 0$ such that every nonzero stage-$0$ perturbation $u_0$ with
+$0 < |u_0 - u_0^{\mathrm{LQG}}| < \delta$, paired with the optimal stage-$1$ LQG feedback law,
+yields strictly smaller closed-loop expected cost in Eq. `(2.2)` (`newfile.tex:1254-1259`) than
+`lqgAdmissiblePolicy`. -/
+theorem expectedFiniteHorizonCost_two_lqg_strict_local_max_theorem2
+    {A B C₀ C₁ Q Q_T R covW covZ cov₀ : ℝ}
+    (hQ : 0 < Q) (hQT : 0 < Q_T) (hR : 0 < R)
+    (hcov₀ : 0 < cov₀) (hcovW : 0 ≤ covW) (hcovZ : 0 < covZ) (hC₁ : C₁ ≠ 0) (xhat₀ : ℝ)
+    (hC₀ : C₀ = -(lqgPolicyInput (finOneMat A) (finOneMat B) (finOneMat Q) (finOneMat Q_T)
+      (finOneMat R) 2 0 (fun _ ↦ xhat₀) 0) * C₁)
+    (hreg :
+      let AM := finOneMat A; let BM := finOneMat B; let QM := finOneMat Q
+      let QTM := finOneMat Q_T; let RM := finOneMat R
+      let K := lqgRiccatiK AM BM QM QTM RM 2 1 0 0
+      let P1 := lqgRiccatiP AM BM QM QTM RM 2 1 0 0
+      (B ^ 2 * K + R) * (covZ * cov₀⁻¹) ^ 2 < (covZ * A ^ 2 * P1) * C₁ ^ 2) :
+    let AM := finOneMat A; let BM := finOneMat B
+    let C₀M := finOneMat C₀; let C₁M : Fin 1 → Matrix (Fin 1) (Fin 1) ℝ := fun _ ↦ finOneMat C₁
+    let QM := finOneMat Q; let QTM := finOneMat Q_T; let RM := finOneMat R
+    let covWM := finOneMat covW; let covZM := finOneMat covZ; let cov₀M := finOneMat cov₀
+    let P := canonicalGaussianShockMeasure (n := Fin 1) (m := Fin 1)
+      (fun _ ↦ xhat₀) cov₀M covWM covZM
+    let uLQG := lqgPolicyInput AM BM QM QTM RM 2 0 (fun _ ↦ xhat₀) 0
+    ∃ δ : ℝ, 0 < δ ∧ ∀ u₀ : ℝ, 0 < |u₀ - uLQG| → |u₀ - uLQG| < δ →
+      expectedFiniteHorizonCost AM BM C₀M C₁M QM QTM RM 2 P
+        canonicalInitialState canonicalProcessNoise canonicalMeasNoise
+        (twoStepStage1LQGPolicy AM BM C₀M C₁M QM QTM RM covWM covZM
+          (fun _ ↦ xhat₀) cov₀M (fun _ ↦ u₀)) <
+      expectedFiniteHorizonCost AM BM C₀M C₁M QM QTM RM 2 P
+        canonicalInitialState canonicalProcessNoise canonicalMeasNoise
+        (lqgAdmissiblePolicy AM BM C₀M C₁M QM QTM RM covWM covZM (fun _ ↦ xhat₀) cov₀M 2) := by
+  intro AM BM C₀M C₁M QM QTM RM covWM covZM cov₀M P uLQG
+  obtain ⟨hCost, hCov, hα, hκ, hC₀'⟩ :=
+    theorem2_scalar_setup hQ hQT hR hcov₀ hcovW hcovZ xhat₀ hC₀
+  have hReal := isGaussianLDSBORealization_canonical (fun _ ↦ xhat₀) hCov
+  set K := lqgRiccatiK AM BM QM QTM RM 2 1 0 0
+  set P1 := lqgRiccatiP AM BM QM QTM RM 2 1 0 0
+  have hloc := scalarTwoStepObj_lqg_strict_local_max hα hκ hC₁ hC₀' hreg
+  obtain ⟨δ, hδ, hstrict⟩ := hloc.2.2.2
+  have huLQG_eq : uLQG = -((B * K * A) * xhat₀ / (B ^ 2 * K + R)) :=
+    scalar_twoStep_stage0_lqg_eq A B Q Q_T R xhat₀
+  refine ⟨δ, hδ, fun u₀ hpos hlt ↦ ?_⟩
+  rw [huLQG_eq] at hpos hlt
+  have hlt_scalar := hstrict u₀ hpos hlt
+  have hCost_u₀ := expectedFiniteHorizonCost_two_lqgStage1_eq AM BM C₀M C₁M hCost hCov
+    (fun _ ↦ xhat₀) hReal (fun _ ↦ u₀)
+  have hCost_lqg := (expectedFiniteHorizonCost_two_lqg_eq AM BM C₀M C₁M hCost hCov
+    (fun _ ↦ xhat₀) hReal).2
+  have hu0_lqg_vec : lqgPolicyInput AM BM QM QTM RM 2 0 (fun _ ↦ xhat₀) = fun _ ↦ uLQG := by
+    ext i; fin_cases i; rfl
+  rw [hu0_lqg_vec, huLQG_eq] at hCost_lqg
+  have hBell_u₀ := bellmanTwoStepObj_eq_add AM BM C₀M C₁M hCost covWM (posDef_finOneMat hcovZ)
+    (posDef_finOneMat hcov₀) 2 (fun _ ↦ xhat₀) (fun _ ↦ u₀)
+  have hBell_lqg := bellmanTwoStepObj_eq_add AM BM C₀M C₁M hCost covWM (posDef_finOneMat hcovZ)
+    (posDef_finOneMat hcov₀) 2 (fun _ ↦ xhat₀) (fun _ ↦ -((B * K * A) * xhat₀ / (B ^ 2 * K + R)))
+  have hRed_u₀ := bellmanTwoStepObj_finOne_eq_scalarTwoStepObj A B C₀ C₁ Q Q_T R covZ cov₀
+    hcovZ hcov₀ 2 xhat₀ u₀
+  have hRed_lqg := bellmanTwoStepObj_finOne_eq_scalarTwoStepObj A B C₀ C₁ Q Q_T R covZ cov₀
+    hcovZ hcov₀ 2 xhat₀ (-((B * K * A) * xhat₀ / (B ^ 2 * K + R)))
+  simp only [Nat.reduceSub] at hRed_u₀ hRed_lqg
+  dsimp only [K, P1] at hlt_scalar hCost_u₀ hCost_lqg hBell_u₀ hBell_lqg hRed_u₀ hRed_lqg
+  linarith
+
+/-- **Theorem 2(b)** (`newfile.tex:1342-1356`, closed-loop global optimality of the two nonlinear
+policies): under the hypotheses of Theorem 2, both closed-loop policies
 `(u_{0,+}^\star, u_1^{\mathrm{LQG}})` and `(u_{0,-}^\star, u_1^{\mathrm{LQG}})` with
 `scalarNonlinearOptPlus` / `scalarNonlinearOptMinus` are globally optimal
-(`IsOptimalAdmissiblePolicy`) over all finite-cost measurable admissible policies for
-problem `(2)`. -/
+(`IsOptimalAdmissiblePolicy`) over all finite-cost measurable admissible policies for Eq. `(2.2)`
+(`newfile.tex:1254-1259`). -/
 theorem isOptimalAdmissiblePolicy_two_nonlinear_theorem2
     {A B C₀ C₁ Q Q_T R covW covZ cov₀ : ℝ}
     (hQ : 0 < Q) (hQT : 0 < Q_T) (hR : 0 < R)
@@ -1330,19 +1416,9 @@ theorem isOptimalAdmissiblePolicy_two_nonlinear_theorem2
       IsOptimalAdmissiblePolicy AM BM C₀M C₁M QM QTM RM 2 P
         canonicalInitialState canonicalProcessNoise canonicalMeasNoise (mkPol uminus) := by
   intro AM BM C₀M C₁M QM QTM RM covWM covZM cov₀M K P1 uplus uminus P mkPol
-  have hCost : IsWellPosedCostMatrices QM QTM RM :=
-    isWellPosedCostMatrices_iff.mpr ⟨posDef_finOneMat hQT, posDef_finOneMat hQ, posDef_finOneMat hR⟩
-  have hCov : IsWellPosedNoiseCov cov₀M covWM covZM :=
-    isWellPosedNoiseCov_iff.mpr
-      ⟨(posDef_finOneMat hcov₀).posSemidef, posSemidef_finOneMat_of_nonneg hcovW,
-       posDef_finOneMat hcovZ⟩
+  obtain ⟨hCost, hCov, hα, hκ, hC₀'⟩ :=
+    theorem2_scalar_setup hQ hQT hR hcov₀ hcovW hcovZ xhat₀ hC₀
   have hReal := isGaussianLDSBORealization_canonical (fun _ ↦ xhat₀) hCov
-  have hK_nn : 0 ≤ K :=
-    (posSemidef_lqgRiccatiK AM BM hCost 2 1).diag_nonneg
-  have hα : 0 < B ^ 2 * K + R := by positivity
-  have hκ : 0 < covZ * cov₀⁻¹ := by positivity
-  have hC₀' : C₀ = ((B * K * A) * xhat₀ / (B ^ 2 * K + R)) * C₁ := by
-    rw [hC₀, scalar_twoStep_stage0_lqg_eq]; ring
   have hmin := scalarTwoStepObj_nonlinear_minimizers hα hκ hC₁ hC₀' hreg
   have h_opt_of_min : ∀ u₀ : ℝ,
       scalarTwoStepObj (B ^ 2 * K + R) (B * K * A) (covZ * A ^ 2 * P1) (covZ * cov₀⁻¹)

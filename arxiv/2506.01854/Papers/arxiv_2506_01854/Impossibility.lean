@@ -19,8 +19,6 @@ public import CslibFrontier.Languages.Probabilistic.Oracle.QueryCount
 public import Papers.arxiv_2506_01854.Compiler
 public import Papers.arxiv_2506_01854.CompilerBase
 public import Papers.arxiv_2506_01854.Defs
-public import Papers.arxiv_2506_01854.Hypercontractivity
-public import Papers.arxiv_2506_01854.InformationTheory
 import CslibFrontier.Computability.Probabilistic.Oracle.Composition
 import CslibFrontier.Crypto.Negligible.Basic
 import CslibFrontier.Foundations.Data.Nat.PolynomialBound.Closure
@@ -36,6 +34,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.arxiv_2506_01854.Hypercontractivity
+import Papers.arxiv_2506_01854.InformationTheory
 
 /-!
 # Impossibility of Pseudorandom Codes from Random and Black-Box Crypto Oracles
@@ -47,7 +47,7 @@ Formalizes the main theorems of Garg, Gunn, and Wang (`arXiv:2506.01854`):
   soundness, `m`-sample pseudorandomness, and `Enc`/`Dec` query bounds identically.
 - **Standard-model gap**: `standard_prc_completeness_soundness_gap` shows `1 - dist single
   unifSingle ≤ δ + μ` for every `StandardZeroBitPRC`.
-- **Theorem 3 (`\label{thm:ro-main}`, `04-prc-ro.tex:162-170`)**: `theorem_ro_main_finite`
+- **Theorem 3 (`04-prc-ro.tex:162-170`)**: `theorem_ro_main_finite`
   (explicit finite-`m` bound) and `theorem_ro_main` (unbounded-query bound
   `δ + μ ≥ 1 - Q² · λ^{-C(1-ρ)} - (Q² + 1) · √(2 ε n)`).
 - **Informal Theorem 1 (`01-intro.tex:37-40`)**: `impossibility_random_oracle` proves that no
@@ -434,7 +434,7 @@ theorem standard_prc_completeness_soundness_gap {ℓ n : ℕ} (C : StandardZeroB
   have hlo := (abs_sub_le_iff.mp hd).1
   linarith
 
-/-! ### Theorem 3 (`\label{thm:ro-main}`, `04-prc-ro.tex:162-170`) -/
+/-! ### Theorem 3 (`04-prc-ro.tex:162-170`) -/
 
 /-- **Theorem 3 (finite-`m` quantitative form, `04-prc-ro.tex:162-170`)**:
 For any zero-bit ROM PRC `C` making at most `Q` queries in `KeyGen`, `Enc`, and `Dec`, any noise
@@ -492,12 +492,16 @@ theorem theorem_ro_main_finite {qLen ℓ n Q m : ℕ} (C : ROZeroBitPRC qLen ℓ
       (C'.keyGen.bind fun sk' => (PMF.uniformOfFintype (BitString n)).map (sk', ·)) ≤ _ at hgap
   linarith
 
-/-- **Theorem 3 (`\label{thm:ro-main}`, `04-prc-ro.tex:162-170`)**: For any zero-bit ROM PRC `C`
-making at most `Q` queries in `KeyGen`, `Enc`, and `Dec`, any noise rate `ρ ∈ [0, 1]`, any
-constant `c > 0`, and any `lam ≥ 1`: if `C` is `δ`-complete, `μ`-sound, and `ε`-pseudorandom
-against every finite sample count `m > 0`, then
+/-- **Theorem 3 (`ℓ''/m`-free unbounded-query form, `04-prc-ro.tex:162-170`)**: For any zero-bit
+ROM PRC `C` making at most `Q` queries in `KeyGen`, `Enc`, and `Dec`, any noise rate `ρ ∈ [0, 1]`,
+any constant `c > 0`, and any `lam ≥ 1`: under the stronger unbounded-sample pseudorandomness
+hypothesis (`∀ m > 0`) for the fixed finite scheme `C` (which eliminates `2 √ε / m + ℓ'' / m`
+and, via `lam' → ∞`, `2^{-lam'} Q / τ`),
 `δ + μ ≥ 1 - Q² · lam^{-c (1 - ρ)} - (Q² + 1) · √(2 ε n)`
-(and in particular `≥ 1 - Q² · lam^{-c (1 - ρ)} - 2 Q² √(2 ε n)` whenever `1 ≤ Q`). -/
+(and in particular `≥ 1 - Q² · lam^{-c (1 - ρ)} - 2 Q² √(2 ε n)` whenever `1 ≤ Q`).
+All asymptotic impossibility results (`impossibility_random_oracle`,
+`corollary_crypto_oracle_impossibility`) use the finite-`m` polynomial-query form
+`theorem_ro_main_finite` rather than this wrapper. -/
 theorem theorem_ro_main {qLen ℓ n Q : ℕ} (C : ROZeroBitPRC qLen ℓ n)
     (lam : ℕ) (hlam : 1 ≤ lam) {c ρ δ μ ε : ℝ} (hc : 0 < c) (hρ0 : 0 ≤ ρ) (hρ1 : ρ ≤ 1)
     (hkg : C.keyGen.IsQueryBounded Q)

@@ -22,7 +22,7 @@ import Mathlib.SetTheory.Cardinal.Finite
 # Full-Shift Automorphism Embeddings and the Conveyor-Belt Toy Proposition
 
 This module formalizes the opening results of Section 6 (lines 1440–1693)
-of Barbieri, Carrasco-Vargas, and Rivera-Burgos (`arXiv:2501.14463v1`) under standard Lean axioms:
+of Barbieri, Carrasco-Vargas, and Rivera-Burgos (`arXiv:2501.14463v2`) under standard Lean axioms:
 Observation 6.1 (`embedFullShiftAutOfGroupInj`, `embedFullShiftAutOfGroupInj_injective`,
 `obs_trivial_embedding_when_group_and_alphabet_is_same`) and Proposition 6.2 (Figure 4:
 `conveyorDecode`,

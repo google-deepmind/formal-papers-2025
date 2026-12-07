@@ -1,5 +1,7 @@
 # (Almost) Perfect Discrete Iterative Load Balancing
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *"(Almost) Perfect Discrete Iterative Load Balancing"* by Petra Berenbrink,
 Robert Elsässer, Tom Friedetzky, Hamed Hosseinpour, Dominik Kaaser, Peter Kling, and Thomas
 Sauerwald (`arXiv:2510.15473v1`, `Camera-Ready-arXiv-long.tex`).

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Papers.arxiv_2507_12272.DendriteOrbits
 /-!
 # The Gehman Dendrite as an Orbit Set
 
-This module formalizes Example 4.5 (`\label{exoif6hdt7}`) of `arXiv:2507.12272` under standard Lean
+This module formalizes Example 4.5 of `arXiv:2507.12272v1` under standard Lean
 axioms, realizing the Gehman dendrite as the orbit set $\mathcal{O}_F(0)$ of an upper
 semicontinuous map on `[0, 1]` and proving its arc decomposition, dyadic diameter formula, local
 connectedness, absence of simple closed curves, and dendrite structure.
@@ -39,8 +39,8 @@ connectedness, absence of simple closed curves, and dendrite structure.
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 4 (`\label{MoreOrbits}`): Example 4.5 (`\label{exoif6hdt7}`),
-  Figure 3 (`\label{figCantor}`).
+- `arXiv:2507.12272v1`, Section 4: Example 4.5,
+  Figure 3.
 
 ## Formalization notes
 
@@ -56,7 +56,7 @@ open scoped PiCountable
 
 section Example45GehmanDendrite
 
-/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ in Example 4.5 (`\label{exoif6hdt7}`):
+/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ in Example 4.5:
 $F(t) = [0, 1]$ for $t \in \{0, 1\}$ and $F(t) = \{t\}$ for $t \in (0, 1)$. -/
 noncomputable def gehmanDendriteMap (t : unitInterval) :
     TopologicalSpace.NonemptyCompacts unitInterval :=
@@ -83,8 +83,7 @@ theorem upperHemicontinuous_gehmanDendriteMap :
                    · rw [mem_singleton_iff.mp h1, coe_gehmanDendriteMap_one])
     (fun _ ht ↦ coe_gehmanDendriteMap_of_ne (fun h0 ↦ ht (Or.inl h0)) (fun h1 ↦ ht (Or.inr h1)))
 
-/-- The open arc $A_\emptyset = \{(0, t, t, \ldots) : t \in (0, 1)\}$ in Example 4.5
-(`\label{exoif6hdt7}`). -/
+/-- The open arc $A_\emptyset = \{(0, t, t, \ldots) : t \in (0, 1)\}$ in Example 4.5. -/
 def gehmanArcEmpty : Set (ℕ → unitInterval) :=
   {x : ℕ → unitInterval | x 0 = 0 ∧ ∃ t ∈ Set.Ioo (0 : unitInterval) 1, ∀ n ≥ 1, x n = t}
 lemma gehmanArcEmpty_def :
@@ -97,7 +96,7 @@ lemma mem_gehmanArcEmpty_iff {x : ℕ → unitInterval} :
   exact Iff.rfl
 
 /-- The open arc $A_{a_1 \cdots a_k} = \{(0, a_1, \ldots, a_k, t, t, \ldots) : t \in (0, 1)\}$
-indexed by a finite binary word `w : List Bool` in Example 4.5 (`\label{exoif6hdt7}`). -/
+indexed by a finite binary word `w : List Bool` in Example 4.5. -/
 def gehmanArcWord (w : List Bool) : Set (ℕ → unitInterval) :=
   {x : ℕ → unitInterval | x 0 = 0 ∧
     (∀ i : Fin w.length, x (i.1 + 1) = if w[i] = true then 1 else 0) ∧
@@ -114,7 +113,7 @@ lemma mem_gehmanArcWord_iff {w : List Bool} {x : ℕ → unitInterval} :
       ∃ t ∈ Set.Ioo (0 : unitInterval) 1, ∀ n ≥ w.length + 1, x n = t := by exact Iff.rfl
 
 /-- Parameterization `t ↦ (0, w_0, ..., w_{k-1}, t, t, ...)` of the closed arc
-$\overline{A_{a_1 \cdots a_k}}$ in Example 4.5 (`\label{exoif6hdt7}`). -/
+$\overline{A_{a_1 \cdots a_k}}$ in Example 4.5. -/
 def gehmanWordEmb (w : List Bool) (t : unitInterval) : ℕ → unitInterval
   | 0 => 0
   | k + 1 => if h : k < w.length then (if w[k] then 1 else 0) else t
@@ -190,19 +189,19 @@ private lemma closure_gehmanArcWord_eq (w : List Bool) :
     rw [show w.length + 1 + k = (w.length + k) + 1 by omega]
     exact gehmanWordEmb_succ_of_le w s (Nat.le_add_right _ _)
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\overline{A_{a_1 \cdots a_k}}$ is an arc for every
+/-- Example 4.5: $\overline{A_{a_1 \cdots a_k}}$ is an arc for every
 word $(a_1, \ldots, a_k) \in \{0, 1\}^k$. -/
 theorem isArc_closure_gehmanArcWord (w : List Bool) :
     TopologicalSpace.IsArcSubset (closure (gehmanArcWord w)) :=
   ⟨((isClosedEmbedding_gehmanWordEmb w).isEmbedding.toHomeomorph.trans
     (Homeomorph.setCongr (closure_gehmanArcWord_eq w).symm)).symm⟩
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\overline{A_\emptyset}$ is an arc. -/
+/-- Example 4.5: $\overline{A_\emptyset}$ is an arc. -/
 theorem isArc_closure_gehmanArcEmpty :
     TopologicalSpace.IsArcSubset (closure gehmanArcEmpty) := by
   rw [← gehmanArcWord_nil]; exact isArc_closure_gehmanArcWord []
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): The open arcs $A_{a_1 \cdots a_k}$ are pairwise disjoint. -/
+/-- Example 4.5: The open arcs $A_{a_1 \cdots a_k}$ are pairwise disjoint. -/
 theorem pairwise_disjoint_gehmanArcWord : Pairwise (Function.onFun Disjoint gehmanArcWord) := by
   intro v w hne; refine Set.disjoint_left.mpr fun x hxv hxw ↦ ?_
   obtain ⟨-, hv, tv, htv, htv_eq⟩ := mem_gehmanArcWord_iff.mp hxv
@@ -247,19 +246,19 @@ private lemma closure_gehmanArcWord_inter_append (w : List Bool) (b : Bool) :
   · rintro rfl
     exact ⟨⟨_, rfl⟩, ⟨if b then 1 else 0, gehmanWordEmb_append_bool w b⟩⟩
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\overline{A_{a_1 \cdots a_k}} \cap
+/-- Example 4.5: $\overline{A_{a_1 \cdots a_k}} \cap
 \overline{A_{a_1 \cdots a_k 0}} = \{(0, a_1, \ldots, a_k, 0, 0, \ldots)\}$. -/
 theorem closure_gehmanArcWord_inter_append_false (w : List Bool) :
     closure (gehmanArcWord w) ∩ closure (gehmanArcWord (w ++ [false])) = {gehmanWordEmb w 0} := by
   simpa using closure_gehmanArcWord_inter_append w false
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\overline{A_{a_1 \cdots a_k}} \cap
+/-- Example 4.5: $\overline{A_{a_1 \cdots a_k}} \cap
 \overline{A_{a_1 \cdots a_k 1}} = \{(0, a_1, \ldots, a_k, 1, 1, \ldots)\}$. -/
 theorem closure_gehmanArcWord_inter_append_true (w : List Bool) :
     closure (gehmanArcWord w) ∩ closure (gehmanArcWord (w ++ [true])) = {gehmanWordEmb w 1} := by
   simpa using closure_gehmanArcWord_inter_append w true
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\mathrm{diam}(\overline{A_{a_1 \cdots a_k}}) = 1/2^k$
+/-- Example 4.5: $\mathrm{diam}(\overline{A_{a_1 \cdots a_k}}) = 1/2^k$
 under the product metric (`PiCountable.dist`). -/
 theorem diam_closure_gehmanArcWord_eq (w : List Bool) :
     Metric.diam (closure (gehmanArcWord w)) = (1 / 2 : ℝ) ^ w.length := by
@@ -307,7 +306,7 @@ theorem diam_closure_gehmanArcWord_eq (w : List Bool) :
       (isCompact_range (isClosedEmbedding_gehmanWordEmb w).continuous).isBounded
       (mem_range_self 0) (mem_range_self 1)
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\mathrm{diam}(\overline{A_{a_1 \cdots a_k}}) \le 1/2^k$. -/
+/-- Example 4.5: $\mathrm{diam}(\overline{A_{a_1 \cdots a_k}}) \le 1/2^k$. -/
 theorem diam_closure_gehmanArcWord_le (w : List Bool) :
     Metric.diam (closure (gehmanArcWord w)) ≤ (1 / 2 : ℝ) ^ w.length :=
   (diam_closure_gehmanArcWord_eq w).le
@@ -340,7 +339,7 @@ private lemma mem_orbitSet_gehman_of_step {x : ℕ → unitInterval} (hx0 : x 0 
     · rw [h0, coe_gehmanDendriteMap_zero]; exact mem_univ _
     · rw [h1, coe_gehmanDendriteMap_one]; exact mem_univ _
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): Decomposition of $\mathcal{O}_F(0)$ into open arcs and
+/-- Example 4.5: Decomposition of $\mathcal{O}_F(0)$ into open arcs and
 the Cantor endpoint set $\{0\} \times \{0, 1\}^{\mathbb{N}}$. -/
 theorem orbitSet_gehmanDendriteMap_zero :
     orbitSet (fun t ↦ (gehmanDendriteMap t : Set unitInterval)) 0 =
@@ -382,7 +381,7 @@ theorem orbitSet_gehmanDendriteMap_zero :
         Or.inl ((ht_eq (n + 1) (by omega)).trans (ht_eq n hn).symm)
     · exact mem_orbitSet_gehman_of_step hx0 fun n hn ↦ Or.inr (hend n hn)
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\mathcal{O}_F(0)$ is a continuum (the Gehman dendrite). -/
+/-- Example 4.5: $\mathcal{O}_F(0)$ is a continuum (the Gehman dendrite). -/
 theorem isContinuum_orbitSet_gehmanDendriteMap_zero :
     TopologicalSpace.IsContinuum
       (orbitSet (fun t ↦ (gehmanDendriteMap t : Set unitInterval)) 0) := by
@@ -954,7 +953,7 @@ private lemma not_isSimpleClosedCurve_gehman
     ⟨a, ⟨haS, ne_of_lt hma⟩, hma⟩ ⟨b, ⟨hbS, ne_of_gt hmb⟩, hmb⟩
   exact lt_asymm hz1 hz2
 
-/-- Example 4.5 (`\label{exoif6hdt7}`): $\mathcal{O}_F(0)$ is a dendrite (the Gehman dendrite). -/
+/-- Example 4.5: $\mathcal{O}_F(0)$ is a dendrite (the Gehman dendrite). -/
 theorem isDendrite_orbitSet_gehmanDendriteMap_zero :
     IsDendrite ↥(orbitSet (fun t ↦ (gehmanDendriteMap t : Set unitInterval)) 0) :=
   isDendrite_iff.mpr

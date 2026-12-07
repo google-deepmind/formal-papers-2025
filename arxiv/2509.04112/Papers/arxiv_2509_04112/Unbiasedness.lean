@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amirmohammad Farzaneh, Matteo Zecchin,
    Osvaldo Simeone, "Synthetic Counterfactual Labels for Efficient Conformal Counterfactual
-   Inference", arXiv:2509.04112 (v1), https://arxiv.org/abs/2509.04112. Original paper copyright
+   Inference", arXiv:2509.04112 (v3), https://arxiv.org/abs/2509.04112. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Compiled source `neurips_2026.tex` (`arXiv:2509.04112v1`):
+Compiled source `neurips_2026.tex` (`arXiv:2509.04112v3`):
 - Section 4.2, Eqs. (13)–(17) (lines 271–306): importance weights $w_i$ and $\tilde{w}_j$,
   group estimator $\hat{\ell}_{i,\eta}$, empirical estimator $\hat{L}_\eta$, and almost-sure
   interval bound $[-1/e_{\min},\, 1/e_{\min} + 1/(1 - e_{\max})]$ of width $C$.

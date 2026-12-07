@@ -13,7 +13,7 @@ public import Papers.arxiv_2512_24196.OrbifoldZnNotations
 public import Papers.arxiv_2512_24196.VertexOperators
 
 /-!
-# Finite-Window Transfer Matrix for the $\mathbb{Z}_n$-Vertex (`arXiv:2512.24196v1`, Section 2.3)
+# Finite-Window Transfer Matrix for the $\mathbb{Z}_n$-Vertex (`arXiv:2512.24196v2`, Section 2.3)
 
 Finite-window vertex-operator normal-ordering and slice-chain bijection for the
 Bryan–Cadman–Young $\mathbb{Z}_n$-vertex formula (Theorem 2.21, lines 557–568,

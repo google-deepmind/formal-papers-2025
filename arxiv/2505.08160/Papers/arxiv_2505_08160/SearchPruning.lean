@@ -20,7 +20,7 @@ import TauCeti.NumberTheory.ArithmeticFunction.Sigma.Basic
 
 Algorithmic pruning criteria and divisor-sum bounds from Section 3 of Satvik Beri and Joshua
 Zelinsky, *On near superperfect numbers, the Goormaghtigh conjecture, and Mertens' theorem*
-(`arXiv:2505.08160v1`), eliminating candidates from the search set `Q` of near or deficient
+(`arXiv:2505.08160v2`), eliminating candidates from the search set `Q` of near or deficient
 superperfect numbers (`IsNearOrDeficientSuperperfect`) without computing `σ 1 (σ 1 n)` in full,
 together with the sharpened upper bound on `σ 1 n` for near superperfect numbers.
 
@@ -49,18 +49,18 @@ together with the sharpened upper bound on `σ 1 n` for near superperfect number
 
 ## Source correspondence
 
-`arXiv:2505.08160v1` (`main.tex`, Section 3, lines 288–363):
+`arXiv:2505.08160v2` (`main.tex`, Section 3, lines 288–363):
 - Proposition 21 (`main.tex` lines 305–309, odd candidate proposition and odd `σ` characterization):
   `odd_sigma_one_iff_exists_two_pow_mul_odd_sq`,
   `IsNearOrDeficientSuperperfect.exists_sigma_eq_two_pow_mul_odd_sq`.
-- Lemma 22 (`\label{sigma(n) at most 3n when n near super}`, `main.tex` line 314):
+- Lemma 22 (`main.tex` line 314):
   `IsNearOrDeficientSuperperfect.sigma_le_three_mul`.
 - Lemma 23 (`main.tex` lines 319–322, even abundant `σ(n)` exclusion):
   `not_isNearOrDeficientSuperperfect_of_two_dvd_sigma_of_two_mul_lt`.
 - Lemma 24 (`main.tex` lines 325–326, `6 ∣ n` structure lemma):
   `IsNearOrDeficientSuperperfect.exists_two_pow_mul_odd_sq_of_six_dvd`,
   `IsNearOrDeficientSuperperfect.exists_eq_two_pow_mul_odd_sq_of_six_dvd`.
-- Lemma 25 (`\label{no 8s lemma}`, `main.tex` lines 330–333):
+- Lemma 25 (`main.tex` lines 330–333):
   `not_isNearOrDeficientSuperperfect_of_isExactDivisor_eight_of_gt`,
   `not_isNearOrDeficientSuperperfect_of_eight_dvd_of_not_sixteen_dvd`.
 - Lemma 26 (`main.tex` lines 338–339, `3 ∥ n` and `p ∥ n` with odd prime `p ≡ 2 (mod 3)`):
@@ -82,7 +82,7 @@ near superperfect numbers (`2n + d = σ(σ(n))`), citing *deficient-perfect* num
 by analogy. Two lines later (`main.tex` line 303), `Q` is written literally as the set of numbers
 that are "either near superperfect or are deficient perfect" instead of "deficient superperfect".
 Under that literal reading (`IsNearSuperperfect n ∨ IsDeficientPerfect n`), the exclusions
-for `8 ∥ n` (`n > 8`, Lemma 25, `\label{no 8s lemma}`) and for `2 ∣ n` with `5 ∥ n` (Lemma 28,
+for `8 ∥ n` (`n > 8`, Lemma 25) and for `2 ∣ n` with `5 ∥ n` (Lemma 28,
 `main.tex` line 358) do not hold: `n = 136 = 8 · 17` satisfies `8 ∥ 136`, `136 > 8`, and
 `σ(136) = 270 = 2 · 136 - 2` (`counterexample_literal_q_lemma25_one_thirty_six`), while `n = 10`
 satisfies `2 ∣ 10`, `5 ∥ 10`, and `σ(10) = 18 = 2 · 10 - 2`

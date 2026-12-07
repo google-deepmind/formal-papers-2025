@@ -19,7 +19,7 @@ public import Papers.arxiv_2511_14048.LagrangianFormulation
 This module formalizes Lemma 2, Definition 3, and Remark 4 in Section 2 of Zifan Wang, Georgios
 Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein
 Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach*
-(`arXiv:2511.14048v1`), in Lean with standard axioms:
+(`arXiv:2511.14048v2`), in Lean with standard axioms:
 
 1. **Optimal-transport duality reformulation (Lemma 2)**: the finite-sum empirical envelope
    `lagrangianAgentCost` equals the supremum of `penalizedTransportObj` over
@@ -62,7 +62,7 @@ Source file: `ifacconf.tex` (`\label{sec:1_problem}`, lines
 
 ## Formalization Notes
 
-In `arXiv:2511.14048v1` (`ifacconf.tex`, lines 196–208), `\label{eq:obj0}` penalizes the unpowered
+In `arXiv:2511.14048v2` (`ifacconf.tex`, lines 196–208), `\label{eq:obj0}` penalizes the unpowered
 $p$-Wasserstein distance $W_p$, whereas `\label{lem:DR_reformulation}` cites Sinha et al. (2017)
 for linear optimal-transport penalization (coinciding with $W_1$ at $p = 1$). See
 `Papers.arxiv_2511_14048.LagrangianCounterexample` and `README.md#formalization-notes`.

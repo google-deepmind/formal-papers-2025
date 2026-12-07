@@ -19,7 +19,7 @@ import Mathlib.Data.Finset.Powerset
 /-!
 # Clean Independent Sets in Planar Graphs: Existence Theorem
 
-This module formalizes Lemma `\label{lem:condition}` in Section 3.3 (`\label{sec:clean}`) of
+This module formalizes Lemma 26 in Section 3.3 of
 Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for Independent Set Reconfiguration in
 Planar Graphs* (`arXiv:2506.03319v2`), proving that every planar instance with at least `21 * k`
 vertices in $2$-classes contains an independent set `I ⊆ classC2 G (keyVertices I_s I_t)` of size at
@@ -29,7 +29,7 @@ most `2 * k` that is clean for both `I_s` and `I_t`.
 
 - `lem_condition_strong`: strong two-sided clean-set existence theorem recording the good-class
   cardinality bound whenever `I` is not `I_s`-greedy or not `I_t`-greedy.
-- `lem_condition`: Lemma `\label{lem:condition}`.
+- `lem_condition`: Lemma 26.
 
 ## Source correspondence
 
@@ -43,7 +43,7 @@ namespace Papers.arxiv_2506_03319
 
 open PaperLib PaperLib.SimpleGraph _root_.SimpleGraph Finset
 
-/-! ### 4. Lemma `\label{lem:condition}`: Constructing Clean Independent Sets -/
+/-! ### 4. Lemma 26: Constructing Clean Independent Sets -/
 
 section RFHelpers
 
@@ -693,7 +693,7 @@ private lemma card_smallL_le_one_of_maximal {G : SimpleGraph V} [DecidableRel G.
     refine Finset.mem_singleton.mpr (by_contra fun hne ↦
       Finset.disjoint_left.mp (disjoint_projClass hne) htC (Finset.mem_inter.mp (hTsub ht)).2)
 
-/-- One-sided construction for Lemma `\label{lem:condition}` (`k ≥ 3`): from an independent set
+/-- One-sided construction for Lemma 26 (`k ≥ 3`): from an independent set
 `I_0 ⊆ classC2 G X` with `2 * |I_0| ≥ 9 * k`, extracts a `k`-element clean subset `I' ⊆ I_0` for
 `I_s` (and records `(I_0 ∩ goodClassC2 G X I_s).card < k` whenever `I'` is not `I_s`-greedy). -/
 private lemma exists_clean_subset_of_indep {G : SimpleGraph V} [DecidableRel G.Adj]
@@ -1096,7 +1096,7 @@ private lemma exists_clean_subset_of_indep {G : SimpleGraph V} [DecidableRel G.A
           exact ⟨I', hI'I0, hI'card, isClean_iff.mpr (Or.inr (isWeaklyClean_iff.mpr (Or.inl h3c))),
             fun _ ↦ hgood⟩
 
-/-- **Strong Lemma `\label{lem:condition}`**: in a planar graph `G` with independent sets
+/-- **Strong Lemma 26**: in a planar graph `G` with independent sets
 `I_s, I_t` of size `k` and at least `21 * k` vertices in $2$-classes, there exists an independent
 set `I ⊆ classC2 G (keyVertices I_s I_t)` of size at most `2 * k` that is clean for both `I_s` and
 `I_t`; moreover, whenever `I` fails to be `I_s`-greedy (resp. `I_t`-greedy), the good $2$-classes
@@ -1245,7 +1245,7 @@ theorem lem_condition_strong {G : SimpleGraph V} [DecidableRel G.Adj]
       fun hn ↦ hgood_bound I_s (hnot_s fun hg ↦ hn (hg.mono_right Finset.subset_union_left hIind)),
       fun hn ↦ hgood_bound I_t (hnot_t fun hg ↦ hn (hg.mono_right Finset.subset_union_right hIind))⟩
 
-/-- **Lemma `\label{lem:condition}`**: if `G` is a planar graph and `I_s, I_t` are independent sets
+/-- **Lemma 26**: if `G` is a planar graph and `I_s, I_t` are independent sets
 of size `k` such that at least `21 * k` vertices lie in $2$-classes relative to
 `keyVertices I_s I_t`, then there exists an independent set `I ⊆ classC2 G (keyVertices I_s I_t)`
 of size at most `2 * k` that is clean for both `I_s` and `I_t`. -/

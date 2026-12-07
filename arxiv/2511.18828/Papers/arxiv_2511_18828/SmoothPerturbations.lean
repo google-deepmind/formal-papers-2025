@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Edgar Dobriban, "Solving a Research Problem
-   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v1,
-   https://arxiv.org/abs/2511.18828v1. Original paper copyright (c) 2025 the author(s), licensed
+   in Mathematical Statistics with AI Assistance", arXiv:2511.18828v3,
+   https://arxiv.org/abs/2511.18828v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -238,7 +238,7 @@ attribute [irreducible] baseHolderConst
 @[expose] noncomputable def pertField1D (t : ℝ) : ℝ := t * pertBump1D t
 
 /-- Derivative of `pertField1D`, yielding a `C^∞` zero-mean function supported on `(-1, 1)`. -/
-@[expose] noncomputable def pertBump1D_deriv (t : ℝ) : ℝ := deriv pertField1D t
+@[expose] noncomputable def pertBump1DDeriv (t : ℝ) : ℝ := deriv pertField1D t
 
 private lemma contDiff_pertField1D : ContDiff ℝ ∞ pertField1D :=
   contDiff_id.mul pertBump1D.contDiff
@@ -248,54 +248,54 @@ private lemma pertField1D_eq_zero_of_le_abs {t : ℝ} (ht : 1 ≤ |t|) : pertFie
     pertBump1D.zero_of_le_dist (by simpa [pertBump1D, dist_zero_right, Real.norm_eq_abs] using ht),
     mul_zero]
 
-private lemma contDiff_pertBump1D_deriv : ContDiff ℝ ∞ pertBump1D_deriv := by
-  have heq : pertBump1D_deriv = fun t ↦ fderiv ℝ pertField1D t 1 := funext fun t ↦
+private lemma contDiff_pertBump1DDeriv : ContDiff ℝ ∞ pertBump1DDeriv := by
+  have heq : pertBump1DDeriv = fun t ↦ fderiv ℝ pertField1D t 1 := funext fun t ↦
     ((contDiff_pertField1D.of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω))).differentiable
       one_ne_zero t).hasFDerivAt.hasDerivAt.deriv
   rw [heq]; exact (contDiff_pertField1D.fderiv_right (m := ∞) (by simp)).clm_apply contDiff_const
 
-private lemma pertBump1D_deriv_zero : pertBump1D_deriv 0 = 1 := by
+private lemma pertBump1DDeriv_zero : pertBump1DDeriv 0 = 1 := by
   have hev : pertField1D =ᶠ[𝓝 0] fun t : ℝ ↦ t := by
     filter_upwards [pertBump1D.eventuallyEq_one] with t ht; simp [pertField1D, ht]
-  rw [pertBump1D_deriv, hev.deriv_eq, deriv_id'']
+  rw [pertBump1DDeriv, hev.deriv_eq, deriv_id'']
 
-private lemma pertBump1D_deriv_eq_zero_of_gt_abs {t : ℝ} (ht : 1 < |t|) :
-    pertBump1D_deriv t = 0 := by
+private lemma pertBump1DDeriv_eq_zero_of_gt_abs {t : ℝ} (ht : 1 < |t|) :
+    pertBump1DDeriv t = 0 := by
   have hev : pertField1D =ᶠ[𝓝 t] fun _ : ℝ ↦ 0 := by
     filter_upwards [(isOpen_lt continuous_const continuous_abs).mem_nhds ht] with u hu
     exact pertField1D_eq_zero_of_le_abs hu.le
-  rw [pertBump1D_deriv, hev.deriv_eq, deriv_const]
+  rw [pertBump1DDeriv, hev.deriv_eq, deriv_const]
 
-private lemma pertBump1D_deriv_eq_zero_of_le_abs {t : ℝ} (ht : 1 ≤ |t|) :
-    pertBump1D_deriv t = 0 := by
+private lemma pertBump1DDeriv_eq_zero_of_le_abs {t : ℝ} (ht : 1 ≤ |t|) :
+    pertBump1DDeriv t = 0 := by
   rcases ht.eq_or_lt with heq | hlt
   · let dir : ℝ := if 0 ≤ t then 1 else -1
     have hlim : Tendsto (fun k : ℕ ↦ t + ((k : ℝ) + 1)⁻¹ * dir) atTop (𝓝 t) := by
       simpa using tendsto_const_nhds.add
         ((tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).mul tendsto_const_nhds)
-    have hval : ∀ k : ℕ, pertBump1D_deriv (t + ((k : ℝ) + 1)⁻¹ * dir) = 0 := fun k ↦ by
-      refine pertBump1D_deriv_eq_zero_of_gt_abs ?_
+    have hval : ∀ k : ℕ, pertBump1DDeriv (t + ((k : ℝ) + 1)⁻¹ * dir) = 0 := fun k ↦ by
+      refine pertBump1DDeriv_eq_zero_of_gt_abs ?_
       have hk : (0 : ℝ) < ((k : ℝ) + 1)⁻¹ := by positivity
       dsimp [dir]; split_ifs at * with ht0
       · rw [abs_of_nonneg ht0] at heq; rw [abs_of_pos (by linarith)]; linarith
       · push Not at ht0; rw [abs_of_neg ht0] at heq; rw [abs_of_neg (by linarith)]; linarith
-    have hcomp := contDiff_pertBump1D_deriv.continuous.continuousAt.tendsto.comp hlim
+    have hcomp := contDiff_pertBump1DDeriv.continuous.continuousAt.tendsto.comp hlim
     simp_rw [Function.comp_def, hval] at hcomp
     exact tendsto_nhds_unique hcomp tendsto_const_nhds
-  · exact pertBump1D_deriv_eq_zero_of_gt_abs hlt
+  · exact pertBump1DDeriv_eq_zero_of_gt_abs hlt
 
-private lemma integral_pertBump1D_deriv : ∫ t : ℝ, pertBump1D_deriv t = 0 := by
-  have hsupp : ∀ t ∉ Icc (-2 : ℝ) 2, pertBump1D_deriv t = 0 := fun t ht ↦
-    pertBump1D_deriv_eq_zero_of_le_abs (by
+private lemma integral_pertBump1DDeriv : ∫ t : ℝ, pertBump1DDeriv t = 0 := by
+  have hsupp : ∀ t ∉ Icc (-2 : ℝ) 2, pertBump1DDeriv t = 0 := fun t ht ↦
+    pertBump1DDeriv_eq_zero_of_le_abs (by
       rw [mem_Icc, not_and_or, not_le, not_le] at ht
       rcases ht with h1 | h2 <;> [rw [abs_of_neg (by linarith)]; rw [abs_of_pos (by linarith)]] <;>
         linarith)
   have hcd : ContDiff ℝ 1 pertField1D := contDiff_pertField1D.of_le (by simp)
   have hint : IntervalIntegrable (fun t ↦ deriv pertField1D t) volume (-2) 2 :=
-    contDiff_pertBump1D_deriv.continuous.intervalIntegrable (-2) 2
+    contDiff_pertBump1DDeriv.continuous.intervalIntegrable (-2) 2
   rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hsupp, integral_Icc_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le (by norm_num)]
-  simp only [pertBump1D_deriv]
+  simp only [pertBump1DDeriv]
   rw [intervalIntegral.integral_deriv_eq_sub (fun x _ ↦ hcd.differentiable one_ne_zero x) hint,
     pertField1D_eq_zero_of_le_abs (by norm_num),
     pertField1D_eq_zero_of_le_abs (by norm_num), sub_self]
@@ -315,7 +315,7 @@ divergence generates the zero-mean perturbation `perturbationBump p`. -/
 @[expose] noncomputable def perturbationBump (p : ℕ) (x : EuclideanSpace ℝ (Fin p)) : ℝ :=
   if hp : 1 ≤ p then
     let i₀ : Fin p := ⟨0, hp⟩
-    pertBump1D_deriv (x i₀) * ∏ j ∈ Finset.univ.erase i₀, pertBump1D (x j)
+    pertBump1DDeriv (x i₀) * ∏ j ∈ Finset.univ.erase i₀, pertBump1D (x j)
   else 0
 
 lemma contDiff_perturbationField (p : ℕ) : ContDiff ℝ ∞ (perturbationField p) := by
@@ -355,20 +355,20 @@ lemma hasCompactSupport_perturbationField (p : ℕ) : HasCompactSupport (perturb
 
 lemma perturbationBump_zero {p : ℕ} (hp : 1 ≤ p) : perturbationBump p 0 = 1 := by
   unfold perturbationBump; rw [dite_eq_left hp]; dsimp only
-  rw [show (0 : EuclideanSpace ℝ (Fin p)) ⟨0, hp⟩ = 0 from rfl, pertBump1D_deriv_zero, one_mul]
+  rw [show (0 : EuclideanSpace ℝ (Fin p)) ⟨0, hp⟩ = 0 from rfl, pertBump1DDeriv_zero, one_mul]
   exact Finset.prod_eq_one fun j _ ↦
     pertBump1D.one_of_mem_closedBall (Metric.mem_closedBall_self pertBump1D.rIn_pos.le)
 
 lemma perturbationBump_eq_zero_of_exists_le_abs {p : ℕ} {x : EuclideanSpace ℝ (Fin p)}
     (hx : ∃ i, 1 ≤ |x i|) : perturbationBump p x = 0 := by
   unfold perturbationBump; split_ifs with hp
-  · exact pertProd_eq_zero_of_exists_le_abs hp (fun _ ↦ pertBump1D_deriv_eq_zero_of_le_abs) hx
+  · exact pertProd_eq_zero_of_exists_le_abs hp (fun _ ↦ pertBump1DDeriv_eq_zero_of_le_abs) hx
   · rfl
 
 lemma contDiff_perturbationBump (p : ℕ) : ContDiff ℝ ∞ (perturbationBump p) := by
   unfold perturbationBump; split_ifs with hp
-  · exact (show ContDiff ℝ ∞ (pertBump1D_deriv ∘ (EuclideanSpace.proj (⟨0, hp⟩ : Fin p))) from
-        contDiff_pertBump1D_deriv.comp
+  · exact (show ContDiff ℝ ∞ (pertBump1DDeriv ∘ (EuclideanSpace.proj (⟨0, hp⟩ : Fin p))) from
+        contDiff_pertBump1DDeriv.comp
           ((EuclideanSpace.proj (⟨0, hp⟩ : Fin p)).contDiff (𝕜 := ℝ))).mul
       (contDiff_prod fun j _ ↦
         show ContDiff ℝ ∞ ((pertBump1D : ℝ → ℝ) ∘ (EuclideanSpace.proj j)) from
@@ -382,16 +382,16 @@ lemma integral_perturbationBump (p : ℕ) :
     ∫ x : EuclideanSpace ℝ (Fin p), perturbationBump p x = 0 := by
   unfold perturbationBump; split_ifs with hp
   · set i₀ : Fin p := ⟨0, hp⟩
-    let g : Fin p → ℝ → ℝ := fun i t ↦ if i = i₀ then pertBump1D_deriv t else pertBump1D t
+    let g : Fin p → ℝ → ℝ := fun i t ↦ if i = i₀ then pertBump1DDeriv t else pertBump1D t
     have heq : (fun x : EuclideanSpace ℝ (Fin p) ↦
-          pertBump1D_deriv (x i₀) * ∏ j ∈ Finset.univ.erase i₀, pertBump1D (x j)) =
+          pertBump1DDeriv (x i₀) * ∏ j ∈ Finset.univ.erase i₀, pertBump1D (x j)) =
         fun x ↦ ∏ i : Fin p, g i (x i) := by
       ext x; rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀)]
       simp only [g, ↓reduceIte]; congr 1
       exact Finset.prod_congr rfl fun j hj ↦ by simp [(Finset.mem_erase.mp hj).1]
     rw [heq, integral_prod_euclideanSpace g,
       ← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ i₀)]
-    simp [g, integral_pertBump1D_deriv]
+    simp [g, integral_pertBump1DDeriv]
   · simp
 
 lemma integral_perturbationBump_sq_pos {p : ℕ} (hp : 1 ≤ p) :
@@ -417,7 +417,7 @@ lemma div_perturbationField_eq_perturbationBump {p : ℕ} (hp : 1 ≤ p)
           fun y ↦ ∏ j ∈ Finset.univ.erase i₀, pertBump1D (y j) := funext fun y ↦ by
       simp [perturbationField, hp, i₀]
     rw [hcoord]
-    have hdiff₁ : HasDerivAt pertField1D (pertBump1D_deriv (x i₀)) (x i₀) :=
+    have hdiff₁ : HasDerivAt pertField1D (pertBump1DDeriv (x i₀)) (x i₀) :=
       ((contDiff_pertField1D.of_le (by simp : (1 : ℕ∞ω) ≤ (∞ : ℕ∞ω))).differentiable
         one_ne_zero (x i₀)).hasDerivAt
     have hf₂ : DifferentiableAt ℝ

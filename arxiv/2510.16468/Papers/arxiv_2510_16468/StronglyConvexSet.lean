@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -19,44 +19,44 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Formalization of strongly convex sets, positive/negative witnesses, and the scaling condition
 from A. A. Vyguzov and F. S. Stonyakin, *Frank-Wolfe Algorithms for $(L_0, L_1)$-smooth
-functions* (`arXiv:2510.16468`, compiled source `FW_L0,L1.tex`),
+functions* (`arXiv:2510.16468v5`, compiled source `FW_L0,L1.tex`),
 on real normed and inner product spaces `E`.
 
 ## Main declarations
 
 - **Strongly convex sets and midpoint/convexity properties**:
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet` (`_def`, `_iff`, `.pos`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet` (`_def`, `_iff`, `.pos`,
   `.mem_of_norm_sub_midpoint_le`, `.midpoint_mem`, `.mono`, `.convex_of_isClosed`).
 - **Positive and negative witnesses**:
-  `Papers.«arxiv-2510.16468».isStronglyConvexSet_closedBall` (closed ball witness with modulus
-  `(8 * R)⁻¹`), `Papers.«arxiv-2510.16468».not_isStronglyConvexSet_box`,
-  `Papers.«arxiv-2510.16468».not_exists_isStronglyConvexSet_box` (closed unit box negative
+  `Papers.arxiv_2510_16468.isStronglyConvexSet_closedBall` (closed ball witness with modulus
+  `(8 * R)⁻¹`), `Papers.arxiv_2510_16468.not_isStronglyConvexSet_box`,
+  `Papers.arxiv_2510_16468.not_exists_isStronglyConvexSet_box` (closed unit box negative
   witness in `EuclideanSpace ℝ (Fin 2)`).
 - **Scaling conditions and LMO uniqueness**:
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.two_mul_le_neg_inner`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.scaling_ineq`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.eq_of_isMinOn_inner`.
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.two_mul_le_neg_inner`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.scaling_ineq`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.eq_of_isMinOn_inner`.
 
 ## Source correspondence
 
-Read against `FW_L0,L1.tex`:
+Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
 
-- Section 2, `\label{def:strongly_conv_sets}`:
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet`,
-  `Papers.«arxiv-2510.16468».isStronglyConvexSet_def`,
-  `Papers.«arxiv-2510.16468».isStronglyConvexSet_iff`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.pos`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.mem_of_norm_sub_midpoint_le`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.midpoint_mem`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.mono`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.convex_of_isClosed`,
-  `Papers.«arxiv-2510.16468».isStronglyConvexSet_closedBall`,
-  `Papers.«arxiv-2510.16468».not_isStronglyConvexSet_box`,
-  `Papers.«arxiv-2510.16468».not_exists_isStronglyConvexSet_box`.
-- Section 3.1, `\label{def:scaling_condition}`:
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.two_mul_le_neg_inner`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.scaling_ineq`,
-  `Papers.«arxiv-2510.16468».IsStronglyConvexSet.eq_of_isMinOn_inner`.
+- Section 3.1, Definition 3 (`FW_L0,L1.tex`, lines 308–315):
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet`,
+  `Papers.arxiv_2510_16468.isStronglyConvexSet_def`,
+  `Papers.arxiv_2510_16468.isStronglyConvexSet_iff`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.pos`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.mem_of_norm_sub_midpoint_le`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.midpoint_mem`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.mono`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.convex_of_isClosed`,
+  `Papers.arxiv_2510_16468.isStronglyConvexSet_closedBall`,
+  `Papers.arxiv_2510_16468.not_isStronglyConvexSet_box`,
+  `Papers.arxiv_2510_16468.not_exists_isStronglyConvexSet_box`.
+- Section 3.1, Proposition 1 (`FW_L0,L1.tex`, lines 319–329):
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.two_mul_le_neg_inner`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.scaling_ineq`,
+  `Papers.arxiv_2510_16468.IsStronglyConvexSet.eq_of_isMinOn_inner`.
 -/
 
 public section
@@ -86,7 +86,7 @@ theorem isStronglyConvexSet_def (Q : Set E) (lam : ℝ) :
         ‖z - (1 / 2 : ℝ) • (x + y)‖ ≤ lam * ‖x - y‖ ^ 2 → z ∈ Q) := by rfl
 
 /-- Characterization of `IsStronglyConvexSet`. -/
-@[simp, grind =]
+@[grind =]
 theorem isStronglyConvexSet_iff {Q : Set E} {lam : ℝ} :
     IsStronglyConvexSet Q lam ↔
       0 < lam ∧ ∀ x ∈ Q, ∀ y ∈ Q, ∀ z : E,

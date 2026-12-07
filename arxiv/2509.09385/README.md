@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.09385v1` — *Symmetric Toeplitz determinants of some classes of univalent functions*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 One statement discrepancy (Theorem 2(iv) bound `3/16` vs. sharp `1/4`) is shown not to hold as stated by a compiling Lean counterexample (`Papers.arxiv_2509_09385.extremalFunFour`) and repaired in [`ClassUBounds.lean`](Papers/arxiv_2509_09385/ClassUBounds.lean), together with minor typographical/arithmetic notes below.
@@ -48,13 +50,15 @@ Section 2 together with several minor typographical and arithmetic notes below.
      `‖PaperLib.Complex.taylorSymmToeplitzDet f 3 2‖ ≤ 1 / 4` for every `f ∈ PaperLib.Complex.IsAksentievClassU`
      with `a_2(f) = 0`, sharp on `extremalFunFour`.
 
+No subsequent lemma or theorem in `MN_2025_3_v1.tex` depends on the `3/16` bound; every definition, lemma, and theorem in Sections 1 and 2 is formalized in full.
+
 ---
 
 ### Typographical and Arithmetic Notes
 
 1. **Section 1 displayed $q \times q$ Hankel matrix (`MN_2025_3_v1.tex`, `arXiv:2509.09385v1`, lines 109–118)**:
    The bottom-right entry of the general $q \times q$ Hankel determinant display prints $a_{n+q-2}$
-   instead of $a_{n+2q-2}$ (whereas `\eqref{e10}` at $q = 2, n = 2$ uses $H_{2,2}(f) = a_2 a_4 - a_3^2$
+   instead of $a_{n+2q-2}$ (whereas Eq. (2) at $q = 2, n = 2$ uses $H_{2,2}(f) = a_2 a_4 - a_3^2$
    with bottom-right entry $a_4 = a_{2+2\cdot 2-2}$). The formalization reuses
    `Complex.coeffHankelMatrix` and `Complex.taylorHankelDet` (`a_{n+i+j}` for `0 ≤ i, j < q`), and
    `Papers.arxiv_2509_09385.coeffHankelMatrix_two_two_koebeFun_bottomRight_ne` witnesses on
@@ -62,7 +66,7 @@ Section 2 together with several minor typographical and arithmetic notes below.
 
 2. **Lemma 2(b) and Theorem 1(v) proof arithmetic (`MN_2025_3_v1.tex`, `arXiv:2509.09385v1`, lines 218, 244, and 281–282)**:
    - Line 218 (Lemma 2(b)) prints $|H_{2,3}(f)| \le 1.4946575\ldots$, while the proof of Theorem 1(v)
-     (line 282) uses $1.4846575\ldots$ (from the cited reference `[tartu]`, verified as
+     (line 282) uses $1.4846575\ldots$ (from the cited reference [10], Obradović–Tuneski 2023, verified as
      `≤ 14846576 / 10000000` in `Papers.arxiv_2509_09385.norm_taylorHankelDet_two_three_le_of_isAksentievClassU`).
    - Line 282 computes $8 \cdot (25 + 1.4846575\ldots) = 211.4846575\ldots$, whereas
      $8 \cdot (25 + 1.4846575) = 211.87726$ (exceeding the stated Theorem 1(v) bound $211.8771\ldots$
@@ -103,10 +107,6 @@ Section 2 together with several minor typographical and arithmetic notes below.
 - **Lean library**: `Papers_arxiv_2509_09385` (`Papers/arxiv_2509_09385/*.lean`, namespace `Papers.arxiv_2509_09385`)
 - **Covered sections**: Sections 1 and 2 of `MN_2025_3_v1.tex` (`arXiv:2509.09385v1`), including all definitions (on canonical `PaperLib.Complex.IsAksentievClassU`, `Complex.IsSchlicht`, `Complex.taylorHankelDet`, `PaperLib.Matrix.symmToeplitzSubmatrix`, and `PaperLib.Complex.taylorSymmToeplitzDet`), Theorem A, Lemmas 1–3, Theorems 1–4, all sharpness extremals ($f_1, f_2, f_3, f_4$), and the counterexample/repair for Theorem 2(iv).
 
-## Refuted Key Results
-
-- `Theorem 2(iv) (MN_2025_3_v1.tex:299, arXiv:2509.09385v1)`: asserts $|T_{3,2}(f)| \le \frac{3}{16}$ for $f \in \mathcal{U}$ with $a_2 = 0$. Formally refuted under standard Lean axioms in `Papers.arxiv_2509_09385.not_forall_isAksentievClassU_taylorSymmToeplitzDet_three_two_le_three_div_sixteen` (with standing-hypothesis non-vacuity witness `Papers.arxiv_2509_09385.exists_isAksentievClassU_taylorCoeffZero_two_eq_zero`, realized on `Papers.arxiv_2509_09385.extremalFunFour` where `‖taylorSymmToeplitzDet extremalFunFour 3 2‖ = 1 / 4 > 3 / 16`), and amended to `≤ 1 / 4` in `Papers.arxiv_2509_09385.norm_taylorSymmToeplitzDet_three_two_le_of_two_eq_zero_of_isAksentievClassU`. See [Formalization Notes](#formalization-notes). No subsequent lemma or theorem in `MN_2025_3_v1.tex` depends on the `3/16` bound; every definition, lemma, and theorem in Sections 1 and 2 is formalized in full.
-
 ---
 
 ## Mathematical Overview
@@ -115,7 +115,7 @@ Section 2 together with several minor typographical and arithmetic notes below.
    - Exposes `taylorHankelDet_two_two` and `taylorHankelDet_two_three` on canonical `Complex.taylorHankelDet`, bridges `PaperLib.Matrix.symmToeplitzSubmatrix` to `Matrix.toeplitz` (`symmToeplitzSubmatrix_taylorCoeffZero_eq_toeplitz`, `isToeplitz_symmToeplitzSubmatrix_taylorCoeffZero`), specializes `PaperLib.Complex.taylorSymmToeplitzDet` at `(2, 2)`, `(2, 3)`, `(3, 1)`, `(3, 2)`, and `(3, 3)` with the triangle bound `norm_taylorSymmToeplitzDet_three_le`, and records `coeffHankelMatrix_two_two_koebeFun_bottomRight_ne`.
    - Proves the Lemma 1 holomorphic characterization `isAksentievClassU_iff_exists_omega` / `isAksentievClassU_iff_exists_omega_div` and `norm_taylorCoeffZero_two_le_of_isAksentievClassU` on canonical `PaperLib.Complex.IsAksentievClassU` (reusing `PaperLib.Complex.IsAksentievClassU.isSchlicht`, `PaperLib.Complex.isAksentievClassU_iff_punctured`, and `PaperLib.Complex.isAksentievClassU_koebe` from `PaperLib.Analysis.Complex.SchlichtSubclasses.Subclasses`).
 2. **Lemma 1 Coefficient Bounds and Lemma 2 Hankel Bounds ([`ClassULemmas.lean`](Papers/arxiv_2509_09385/ClassULemmas.lean))**:
-   - Proves exact `\eqref{eq-3}` formulas (`taylorCoeffZero_{three,four,five}_eq_of_dslope_inv_eq`, `taylorCoeffZero_three_four_five_eq_of_div_eq`), Schur-type derivative coefficient inequalities `\eqref{eq-5}` (`norm_taylorCoeffZero_{one,two,three}_le_of_norm_deriv_le`, via `PaperLib.Complex.schwarzPick_norm_deriv_zero_le_one_sub_sq` and `PaperLib.Complex.carlson_norm_taylorCoeffZero_two_le`), and the bundled `exists_omega_coeff_bounds_of_isAksentievClassU`.
+   - Proves exact Eq. (5) formulas (`taylorCoeffZero_{three,four,five}_eq_of_dslope_inv_eq`, `taylorCoeffZero_three_four_five_eq_of_div_eq`), Schur-type derivative coefficient inequalities Eq. (6) (`norm_taylorCoeffZero_{one,two,three}_le_of_norm_deriv_le`, via `PaperLib.Complex.schwarzPick_norm_deriv_zero_le_one_sub_sq` and `PaperLib.Complex.carlson_norm_taylorCoeffZero_two_le`), and the bundled `exists_omega_coeff_bounds_of_isAksentievClassU`.
    - Proves Lemma 2(a) (`|H_{2,2}(f)| ≤ 1`), Lemma 2(c) (`|H_{2,3}(f)| ≤ 1` when `a_2 = 0`), and conditional Lemma 2(b) under `‖a_3‖ ≤ 3` (`≤ 1.4846576`).
 3. **Extremals $f_1, f_2, f_3, f_4$ ([`Extremals.lean`](Papers/arxiv_2509_09385/Extremals.lean))**:
    - Places `Complex.rotatedKoebeFun` in `PaperLib.Complex.IsAksentievClassU` (complementing `PaperLib.Complex.isAksentievClassU_koebe`, and verifying sharpness of Lemma 2(a) on `koebeFun`), constructs `rotatedOddKoebeFun u` (verifying sharpness of Lemma 2(c) on `rotatedOddKoebeFun 1`), and evaluates `extremalFunOne` ($f_1$), `extremalFunTwo` ($f_2$), and `extremalFunThree` ($f_3$).
@@ -134,17 +134,17 @@ All paper declarations live in `namespace Papers.arxiv_2509_09385`.
 
 | Source Item (`MN_2025_3_v1.tex`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
-| Sec. 1, $\mathcal{A}, \mathcal{S}$ (`\eqref{e1}`, lines 100–104) | `PaperLib` | `Complex.IsNormalizedAnalytic`, `Complex.IsSchlicht`, `Complex.taylorCoeffZero` |
-| Sec. 1, $H_{q,n}$ & `\eqref{e10}` (lines 108–136) | `Defs.lean` | `Complex.coeffHankelMatrix`, `Complex.taylorHankelDet`, `taylorHankelDet_two_two`, `taylorHankelDet_two_three`, `coeffHankelMatrix_two_two_koebeFun_bottomRight_ne` |
-| Sec. 1, $T_{q,n}$ & `\eqref{e3}` (lines 147–167) | `PaperLib`, `Defs.lean` | `PaperLib.Matrix.symmToeplitzSubmatrix`, `PaperLib.Complex.taylorSymmToeplitzDet`, `taylorSymmToeplitzDet_{two_two,two_three,three_one,three_two,three_three}`, `norm_taylorSymmToeplitzDet_three_le` |
+| Sec. 1, $\mathcal{A}, \mathcal{S}$ (Eq. (1), lines 100–104) | `PaperLib` | `Complex.IsNormalizedAnalytic`, `Complex.IsSchlicht`, `Complex.taylorCoeffZero` |
+| Sec. 1, $H_{q,n}$ & Eq. (2) (lines 108–136) | `Defs.lean` | `Complex.coeffHankelMatrix`, `Complex.taylorHankelDet`, `taylorHankelDet_two_two`, `taylorHankelDet_two_three`, `coeffHankelMatrix_two_two_koebeFun_bottomRight_ne` |
+| Sec. 1, $T_{q,n}$ & Eq. (3) (lines 147–167) | `PaperLib`, `Defs.lean` | `PaperLib.Matrix.symmToeplitzSubmatrix`, `PaperLib.Complex.taylorSymmToeplitzDet`, `taylorSymmToeplitzDet_{two_two,two_three,three_one,three_two,three_three}`, `norm_taylorSymmToeplitzDet_three_le` |
 | Sec. 1, Theorem A (lines 176–180) | `SchlichtBounds.lean`, `Extremals.lean` | `norm_taylorSymmToeplitzDet_{two_two,two_three,three_one}_le_of_isSchlicht`, `extremalFunOne`, `exists_isSchlicht_sharp_theorem_A` |
 | Sec. 1, class $\mathcal{U} \subset \mathcal{S}$ (lines 188–190) | `PaperLib` | `PaperLib.Complex.IsAksentievClassU`, `PaperLib.Complex.isAksentievClassU_iff_punctured`, `PaperLib.Complex.IsAksentievClassU.isSchlicht` |
-| Sec. 1, Lemma 1 (`\label{lem-1}`, `\eqref{star}`, `\eqref{eq-3}`, `\eqref{eq-5}`, lines 196–209) | `Defs.lean`, `ClassULemmas.lean` | `isAksentievClassU_iff_exists_omega`, `isAksentievClassU_iff_exists_omega_div`, `taylorCoeffZero_{three,four,five}_eq_of_dslope_inv_eq`, `taylorCoeffZero_three_four_five_eq_of_div_eq`, `norm_taylorCoeffZero_{one,two,three}_le_of_norm_deriv_le`, `exists_omega_coeff_bounds_of_isAksentievClassU` |
-| Sec. 1, Lemma 2 (`\label{lem-2}`, lines 214–222) | `ClassULemmas.lean`, `Extremals.lean`, `SchlichtBounds.lean` | `norm_taylorHankelDet_two_two_le_of_isAksentievClassU`, `norm_taylorHankelDet_two_three_le_of_isAksentievClassU`, `norm_taylorHankelDet_two_three_le_paper_of_isAksentievClassU`, `norm_taylorHankelDet_two_three_le_of_two_eq_zero_of_isAksentievClassU`, `norm_taylorHankelDet_two_two_koebeFun`, `norm_taylorHankelDet_two_three_rotatedOddKoebeFun_one`, `exists_isAksentievClassU_norm_taylorHankelDet_two_two_eq`, `exists_isAksentievClassU_two_eq_zero_norm_taylorHankelDet_two_three_eq` |
-| Sec. 1, Lemma 3 (`\label{lem-3}`, lines 224–231) | `SchlichtBounds.lean` | `norm_taylorHankelDet_two_two_le_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_three_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_two_of_two_eq_zero_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_of_two_eq_zero_of_isSchlicht` |
-| Sec. 2, Theorem 1 (`\label{th-1}`, lines 237–291) | `ClassUBounds.lean`, `Extremals.lean` | `norm_taylorSymmToeplitzDet_{two_two,two_three,three_one,three_two,three_three}_le_of_isAksentievClassU`, `norm_taylorSymmToeplitzDet_*_extremalFunOne`, `exists_isAksentievClassU_sharp_theorem_one` |
+| Sec. 1, Lemma 1 (Eqs. (4), (5), (6), lines 196–209) | `Defs.lean`, `ClassULemmas.lean` | `isAksentievClassU_iff_exists_omega`, `isAksentievClassU_iff_exists_omega_div`, `taylorCoeffZero_{three,four,five}_eq_of_dslope_inv_eq`, `taylorCoeffZero_three_four_five_eq_of_div_eq`, `norm_taylorCoeffZero_{one,two,three}_le_of_norm_deriv_le`, `exists_omega_coeff_bounds_of_isAksentievClassU` |
+| Sec. 1, Lemma 2 (lines 214–222) | `ClassULemmas.lean`, `Extremals.lean`, `SchlichtBounds.lean` | `norm_taylorHankelDet_two_two_le_of_isAksentievClassU`, `norm_taylorHankelDet_two_three_le_of_isAksentievClassU`, `norm_taylorHankelDet_two_three_le_paper_of_isAksentievClassU`, `norm_taylorHankelDet_two_three_le_of_two_eq_zero_of_isAksentievClassU`, `norm_taylorHankelDet_two_two_koebeFun`, `norm_taylorHankelDet_two_three_rotatedOddKoebeFun_one`, `exists_isAksentievClassU_norm_taylorHankelDet_two_two_eq`, `exists_isAksentievClassU_two_eq_zero_norm_taylorHankelDet_two_three_eq` |
+| Sec. 1, Lemma 3 (lines 224–231) | `SchlichtBounds.lean` | `norm_taylorHankelDet_two_two_le_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_three_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_two_of_two_eq_zero_of_isSchlicht`, `norm_taylorHankelDet_two_three_le_of_two_eq_zero_of_isSchlicht` |
+| Sec. 2, Theorem 1 (lines 237–291) | `ClassUBounds.lean`, `Extremals.lean` | `norm_taylorSymmToeplitzDet_{two_two,two_three,three_one,three_two,three_three}_le_of_isAksentievClassU`, `norm_taylorSymmToeplitzDet_*_extremalFunOne`, `exists_isAksentievClassU_sharp_theorem_one` |
 | Sec. 2, Theorem 2 (lines 293–331) | `Extremals.lean`, `ClassUBounds.lean` | `norm_taylorSymmToeplitzDet_*_le_of_two_eq_zero_of_isAksentievClassU`, `extremalFunTwo`, `extremalFunThree`, `extremalFunFour`, `omegaFour_eq_integral`, `div_extremalFunFour_eq_integral`, `exists_isAksentievClassU_taylorCoeffZero_two_eq_zero`, `not_forall_isAksentievClassU_taylorSymmToeplitzDet_three_two_le_three_div_sixteen`, `exists_isAksentievClassU_two_eq_zero_sharp_theorem_two` |
-| Sec. 2, Theorem 3 (`\label{th-3}`, lines 334–362) | `SchlichtBounds.lean` | `norm_taylorSymmToeplitzDet_three_two_le_of_isSchlicht`, `norm_taylorSymmToeplitzDet_two_three_le_paper_of_isSchlicht`, `norm_taylorSymmToeplitzDet_three_three_le_of_isSchlicht` |
+| Sec. 2, Theorem 3 (lines 334–362) | `SchlichtBounds.lean` | `norm_taylorSymmToeplitzDet_three_two_le_of_isSchlicht`, `norm_taylorSymmToeplitzDet_two_three_le_paper_of_isSchlicht`, `norm_taylorSymmToeplitzDet_three_three_le_of_isSchlicht` |
 | Sec. 2, Theorem 4 (lines 366–377) | `SchlichtBounds.lean` | `norm_taylorSymmToeplitzDet_three_two_le_of_two_eq_zero_of_isSchlicht`, `norm_taylorSymmToeplitzDet_two_three_le_paper_of_two_eq_zero_of_isSchlicht`, `norm_taylorSymmToeplitzDet_three_three_le_of_two_eq_zero_of_isSchlicht` |
 
 ---

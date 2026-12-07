@@ -28,14 +28,13 @@ Formalization of Section 3 (*Main Results*, lines 1357–1707) of Barker, Dong, 
 "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`): supersolutions,
 subsolutions, and quasi upper/lower solutions (`IsSupersolution`, `IsSubsolution`,
 `IsQuasiUpperSolution`, `IsQuasiLowerSolution`), piecewise Green's kernel integration by parts
-(`\label{lemma:third_order_cphi3}`, `piecewise_green_ibp`), regularity bootstrap (`\label{smooth1}`,
+(Lemma 3.14, `piecewise_green_ibp`), regularity bootstrap (Theorem 3.15,
 `F_op_mem_gamma`, `F_op_iter2_w3Infty`, `F_op_iter3_memBCk_three`, `isUpperSolution_F_op_iter3`,
-`isLowerSolution_F_op_iter3`), and existence (`\label{cor:existence_Gamma}`, `\label{the main3}`,
-`\label{lem:main3}`).
+`isLowerSolution_F_op_iter3`), and existence (Corollary 3.16, Lemma 3.17, Lemma 3.18).
 
 ## Formalization notes
 
-* In Lemma `\label{lemma:third_order_cphi3}` (line 1467), the source prints `- D G(t - t_i)` in the
+* In Lemma 3.14 (line 1467), the source prints `- D G(t - t_i)` in the
   jump coefficient; differentiating `G(t - s)` with respect to `s` introduces a minus sign
   `d/ds [G(t - s)] = -G'(t - s)`, so with the true derivative `G'` the jump coefficient is
   `c G'(t - t_i) + D G(t - t_i)`, as formalized in `piecewise_green_ibp`.
@@ -54,112 +53,124 @@ open scoped BoundedContinuousFunction ContDiff ENNReal Interval Topology
 
 section PiecewiseDefinitions
 
-/-- A bounded continuous function `ϕ : ℝ → ℝ` is a *supersolution* of Eq. `\eqref{5.3}` if there
-exist finitely many sorted corners `t : Fin m → ℝ` such that `ϕ', ϕ''` are locally absolutely
-continuous off `Set.range t`, one-sided limits `dR i ≤ dL i` of `ϕ'` exist at each `t i`,
-`ϕ', ϕ'', ϕ'''` are bounded off `Set.range t`, and `c ϕ''' + D ϕ'' - c ϕ' + f_c(ϕ_·) ≤ 0` off
-`Set.range t`. -/
+/-- A bounded continuous function `ϕ : ℝ → ℝ` is a *supersolution* of Eq. (3.3) (Definition 3.12)
+if there exist finitely many sorted corners `t : Fin m → ℝ` such that `ϕ` is `C^2` off
+`Set.range t`, `ϕ', ϕ''` are locally absolutely continuous off `Set.range t`, one-sided limits
+`dR i ≤ dL i` of `ϕ'` exist at each `t i`, `ϕ', ϕ'', ϕ'''` are bounded off `Set.range t`, and
+`c ϕ''' + D ϕ'' - c ϕ' + f_c(ϕ_·) ≤ 0` at every `ξ ∉ Set.range t` where `ϕ''` is differentiable. -/
 @[expose] def IsSupersolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : Prop :=
   ∃ (hcont : Continuous ϕ), BddAbove (range fun x : ℝ ↦ ‖ϕ x‖) ∧
-    ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧ (∀ a b : ℝ, Disjoint
-      (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
-        AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
-      Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
-        Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dR i ≤ dL i) ∧
+    ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧
+      ContDiffOn ℝ 2 ϕ {x : ℝ | x ∉ range t} ∧ (∀ a b : ℝ, Disjoint
+        (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
+          AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
+        Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
+          Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dR i ≤ dL i) ∧
       BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖deriv ϕ x.1‖) ∧
       BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 2 ϕ x.1‖) ∧
       BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 3 ϕ x.1‖) ∧
-      ∀ ξ : ℝ, ξ ∉ range t → c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
-        scaledReaction c hc hτ f (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) ≤ 0
+      ∀ ξ : ℝ, ξ ∉ range t → DifferentiableAt ℝ (iteratedDeriv 2 ϕ) ξ →
+        c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
+          scaledReaction c hc hτ f (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) ≤ 0
 
 /-- Definitional expansion of `IsSupersolution`. -/
 theorem isSupersolution_def (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : IsSupersolution c D hc hτ f ϕ =
       (∃ (hcont : Continuous ϕ), BddAbove (range fun x : ℝ ↦ ‖ϕ x‖) ∧
-        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧ (∀ a b : ℝ, Disjoint
-          (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
-            AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
-          Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
-            Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dR i ≤ dL i) ∧
+        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧
+          ContDiffOn ℝ 2 ϕ {x : ℝ | x ∉ range t} ∧ (∀ a b : ℝ, Disjoint
+            (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
+              AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
+            Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
+              Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dR i ≤ dL i) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖deriv ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 2 ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 3 ϕ x.1‖) ∧
-          ∀ ξ : ℝ, ξ ∉ range t → c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
-            scaledReaction c hc hτ f
-              (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) ≤ 0) := rfl
+          ∀ ξ : ℝ, ξ ∉ range t → DifferentiableAt ℝ (iteratedDeriv 2 ϕ) ξ →
+            c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
+              scaledReaction c hc hτ f
+                (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) ≤ 0) := rfl
 
 /-- Characterization of `IsSupersolution`. -/
 @[simp, grind =] theorem isSupersolution_iff (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : IsSupersolution c D hc hτ f ϕ ↔
       ∃ (hcont : Continuous ϕ), BddAbove (range fun x : ℝ ↦ ‖ϕ x‖) ∧
-        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧ (∀ a b : ℝ, Disjoint
-          (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
-            AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
-          Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
-            Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dR i ≤ dL i) ∧
+        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧
+          ContDiffOn ℝ 2 ϕ {x : ℝ | x ∉ range t} ∧ (∀ a b : ℝ, Disjoint
+            (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
+              AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
+            Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
+              Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dR i ≤ dL i) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖deriv ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 2 ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 3 ϕ x.1‖) ∧
-          ∀ ξ : ℝ, ξ ∉ range t → c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
-            scaledReaction c hc hτ f
-              (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) ≤ 0 := Iff.rfl
+          ∀ ξ : ℝ, ξ ∉ range t → DifferentiableAt ℝ (iteratedDeriv 2 ϕ) ξ →
+            c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
+              scaledReaction c hc hτ f
+                (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) ≤ 0 := Iff.rfl
 
-/-- A bounded continuous function `ϕ : ℝ → ℝ` is a *subsolution* of Eq. `\eqref{5.3}` if there
-exist finitely many sorted corners `t : Fin m → ℝ` such that `ϕ', ϕ''` are locally absolutely
-continuous off `Set.range t`, one-sided limits `dL i ≤ dR i` of `ϕ'` exist at each `t i`,
-`ϕ', ϕ'', ϕ'''` are bounded off `Set.range t`, and `0 ≤ c ϕ''' + D ϕ'' - c ϕ' + f_c(ϕ_·)` off
-`Set.range t`. -/
+/-- A bounded continuous function `ϕ : ℝ → ℝ` is a *subsolution* of Eq. (3.3) (Definition 3.12)
+if there exist finitely many sorted corners `t : Fin m → ℝ` such that `ϕ` is `C^2` off
+`Set.range t`, `ϕ', ϕ''` are locally absolutely continuous off `Set.range t`, one-sided limits
+`dL i ≤ dR i` of `ϕ'` exist at each `t i`, `ϕ', ϕ'', ϕ'''` are bounded off `Set.range t`, and
+`0 ≤ c ϕ''' + D ϕ'' - c ϕ' + f_c(ϕ_·)` at every `ξ ∉ Set.range t` where `ϕ''` is differentiable. -/
 @[expose] def IsSubsolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : Prop :=
   ∃ (hcont : Continuous ϕ), BddAbove (range fun x : ℝ ↦ ‖ϕ x‖) ∧
-    ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧ (∀ a b : ℝ, Disjoint
-      (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
-        AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
-      Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
-        Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dL i ≤ dR i) ∧
+    ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧
+      ContDiffOn ℝ 2 ϕ {x : ℝ | x ∉ range t} ∧ (∀ a b : ℝ, Disjoint
+        (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
+          AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
+        Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
+          Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dL i ≤ dR i) ∧
       BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖deriv ϕ x.1‖) ∧
       BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 2 ϕ x.1‖) ∧
       BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 3 ϕ x.1‖) ∧
-      ∀ ξ : ℝ, ξ ∉ range t → 0 ≤ c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ -
-        c * deriv ϕ ξ + scaledReaction c hc hτ f
-          (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ)
+      ∀ ξ : ℝ, ξ ∉ range t → DifferentiableAt ℝ (iteratedDeriv 2 ϕ) ξ →
+        0 ≤ c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ -
+          c * deriv ϕ ξ + scaledReaction c hc hτ f
+            (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ)
 
 /-- Definitional expansion of `IsSubsolution`. -/
 theorem isSubsolution_def (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : IsSubsolution c D hc hτ f ϕ =
       (∃ (hcont : Continuous ϕ), BddAbove (range fun x : ℝ ↦ ‖ϕ x‖) ∧
-        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧ (∀ a b : ℝ, Disjoint
-          (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
-            AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
-          Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
-            Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dL i ≤ dR i) ∧
+        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧
+          ContDiffOn ℝ 2 ϕ {x : ℝ | x ∉ range t} ∧ (∀ a b : ℝ, Disjoint
+            (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
+              AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
+            Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
+              Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dL i ≤ dR i) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖deriv ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 2 ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 3 ϕ x.1‖) ∧
-          ∀ ξ : ℝ, ξ ∉ range t → 0 ≤ c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ -
-            c * deriv ϕ ξ + scaledReaction c hc hτ f
-              (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ)) := rfl
+          ∀ ξ : ℝ, ξ ∉ range t → DifferentiableAt ℝ (iteratedDeriv 2 ϕ) ξ →
+            0 ≤ c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ -
+              c * deriv ϕ ξ + scaledReaction c hc hτ f
+                (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ)) := rfl
 
 /-- Characterization of `IsSubsolution`. -/
 @[simp, grind =] theorem isSubsolution_iff (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : IsSubsolution c D hc hτ f ϕ ↔
       ∃ (hcont : Continuous ϕ), BddAbove (range fun x : ℝ ↦ ‖ϕ x‖) ∧
-        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧ (∀ a b : ℝ, Disjoint
-          (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
-            AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
-          Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
-            Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dL i ≤ dR i) ∧
+        ∃ (m : ℕ) (t : Fin m → ℝ) (dL dR : Fin m → ℝ), StrictMono t ∧
+          ContDiffOn ℝ 2 ϕ {x : ℝ | x ∉ range t} ∧ (∀ a b : ℝ, Disjoint
+            (uIcc a b) (range t) → AbsolutelyContinuousOnInterval (deriv ϕ) a b ∧
+              AbsolutelyContinuousOnInterval (iteratedDeriv 2 ϕ) a b) ∧ (∀ i : Fin m,
+            Tendsto (deriv ϕ) (nhdsWithin (t i) (Iio (t i))) (nhds (dL i)) ∧
+              Tendsto (deriv ϕ) (nhdsWithin (t i) (Ioi (t i))) (nhds (dR i)) ∧ dL i ≤ dR i) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖deriv ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 2 ϕ x.1‖) ∧
           BddAbove (range fun x : {x : ℝ // x ∉ range t} ↦ ‖iteratedDeriv 3 ϕ x.1‖) ∧
-          ∀ ξ : ℝ, ξ ∉ range t → 0 ≤ c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ -
-            c * deriv ϕ ξ + scaledReaction c hc hτ f
-              (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) := Iff.rfl
+          ∀ ξ : ℝ, ξ ∉ range t → DifferentiableAt ℝ (iteratedDeriv 2 ϕ) ξ →
+            0 ≤ c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ -
+              c * deriv ϕ ξ + scaledReaction c hc hτ f
+                (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hcont ξ) := Iff.rfl
 
-/-- A function `ϕ ∈ BC^1(ℝ, ℝ)` is a *quasi upper solution* of Eq. `\eqref{5.3}` if there exist
-finitely many sorted corners `t : Fin m → ℝ` such that `ϕ` is `C^3` off `Set.range t`, `ϕ'', ϕ'''`
-are locally absolutely continuous and bounded off `Set.range t`, and
+/-- A function `ϕ ∈ BC^1(ℝ, ℝ)` is a *quasi upper solution* of Eq. (3.3) (Definition 3.13) if there
+exist finitely many sorted corners `t : Fin m → ℝ` such that `ϕ` is `C^3` off `Set.range t`,
+`ϕ'', ϕ'''` are locally absolutely continuous and bounded off `Set.range t`, and
 `c ϕ''' + D ϕ'' - c ϕ' + f_c(ϕ_·) ≤ 0` off `Set.range t`. -/
 @[expose] def IsQuasiUpperSolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : Prop :=
@@ -199,9 +210,9 @@ theorem isQuasiUpperSolution_def (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 �
           scaledReaction c hc hτ f (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ
             hϕ.1.continuous ξ) ≤ 0 := Iff.rfl
 
-/-- A function `ϕ ∈ BC^1(ℝ, ℝ)` is a *quasi lower solution* of Eq. `\eqref{5.3}` if there exist
-finitely many sorted corners `t : Fin m → ℝ` such that `ϕ` is `C^3` off `Set.range t`, `ϕ'', ϕ'''`
-are locally absolutely continuous and bounded off `Set.range t`, and
+/-- A function `ϕ ∈ BC^1(ℝ, ℝ)` is a *quasi lower solution* of Eq. (3.3) (Definition 3.13) if there
+exist finitely many sorted corners `t : Fin m → ℝ` such that `ϕ` is `C^3` off `Set.range t`,
+`ϕ'', ϕ'''` are locally absolutely continuous and bounded off `Set.range t`, and
 `0 ≤ c ϕ''' + D ϕ'' - c ϕ' + f_c(ϕ_·)` off `Set.range t`. -/
 @[expose] def IsQuasiLowerSolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : Prop :=
@@ -273,7 +284,8 @@ theorem IsQuasiUpperSolution.isSupersolution {c D : ℝ} {hc : 0 < c} {τ : ℝ}
   obtain ⟨hϕ1, m, t, ht, hcd, hac23, hb2, hb3, hineq⟩ := h
   obtain ⟨hb0, hac12, hlim, hb1⟩ := quasi_imp_piecewise_data hϕ1 hcd hac23
   exact ⟨hϕ1.1.continuous, hb0, m, t, fun i ↦ deriv ϕ (t i), fun i ↦ deriv ϕ (t i), ht,
-    hac12, fun i ↦ ⟨(hlim i).1, (hlim i).2, le_rfl⟩, hb1, hb2, hb3, hineq⟩
+    hcd.of_le (by norm_num), hac12, fun i ↦ ⟨(hlim i).1, (hlim i).2, le_rfl⟩, hb1, hb2, hb3,
+    fun ξ hξ _ ↦ hineq ξ hξ⟩
 
 /-- Every quasi lower solution is a subsolution (with continuous first derivative at each
 corner). -/
@@ -283,7 +295,8 @@ theorem IsQuasiLowerSolution.isSubsolution {c D : ℝ} {hc : 0 < c} {τ : ℝ} {
   obtain ⟨hϕ1, m, t, ht, hcd, hac23, hb2, hb3, hineq⟩ := h
   obtain ⟨hb0, hac12, hlim, hb1⟩ := quasi_imp_piecewise_data hϕ1 hcd hac23
   exact ⟨hϕ1.1.continuous, hb0, m, t, fun i ↦ deriv ϕ (t i), fun i ↦ deriv ϕ (t i), ht,
-    hac12, fun i ↦ ⟨(hlim i).1, (hlim i).2, le_rfl⟩, hb1, hb2, hb3, hineq⟩
+    hcd.of_le (by norm_num), hac12, fun i ↦ ⟨(hlim i).1, (hlim i).2, le_rfl⟩, hb1, hb2, hb3,
+    fun ξ hξ _ ↦ hineq ξ hξ⟩
 
 private lemma memBCk3_quasi_fields {ϕ : ℝ → ℝ} (hϕ3 : MemBCk 3 ϕ)
     (hac3 : ∀ a b : ℝ, AbsolutelyContinuousOnInterval (iteratedDeriv 3 ϕ) a b) :
@@ -330,7 +343,7 @@ theorem IsLowerSolution.isQuasiLowerSolution {c D : ℝ} {hc : 0 < c} {τ : ℝ}
 
 end PiecewiseDefinitions
 
-/-! ### 2. Piecewise integration by parts (`\label{lemma:third_order_cphi3}`) -/
+/-! ### 2. Piecewise integration by parts (Lemma 3.14) -/
 
 section PiecewiseGreenIBP
 
@@ -772,7 +785,7 @@ private lemma piecewise_green_integrable {c D β lam₁ lam₂ lam₃ : ℝ} (hc
   exact ((mul_le_mul (hG_bd (t₀ - s)).1 hL_bd (abs_nonneg _) (by positivity)).trans_eq
     (by dsimp [C_tot]; ring))
 
-/-- Lemma `\label{lemma:third_order_cphi3}` (piecewise integration by parts with Green's kernel):
+/-- Lemma 3.14 (piecewise integration by parts with Green's kernel):
 for a piecewise `C^3` continuous function `ϕ` with sorted corners `t : Fin m → ℝ`, one-sided
 first-derivative limits `(dL, dR)`, and one-sided second-derivative limits `(ddL, ddR)`,
 `∫_{-∞}^∞ G(t₀ - s) (L ϕ)(s) ds` equals `ϕ(t₀)` plus the boundary jump sum at the corners `t_i`. -/
@@ -891,7 +904,10 @@ private lemma integrable_greenKernel_mul_bounded {c lam₁ lam₂ lam₃ M : ℝ
   rw [Real.norm_eq_abs, abs_mul]
   exact (mul_le_mul (hG_bd (t₀ - s)).1 (hh_bd s) (abs_nonneg _) (by positivity)).trans_eq (by ring)
 
-private lemma phi_sub_F_op_piecewise_eq {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ}
+/-- Piecewise Green representation of `ϕ(t₀) - F(ϕ)(t₀)` for a `BC^1` function `ϕ ∈ BC(ℝ, [0, K])`
+that is `C^3` off finitely many sorted corners `t_1 < ... < t_m` with one-sided second-derivative
+limits `(ddL, ddR)`. -/
+theorem phi_sub_F_op_piecewise_eq {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) {τ : ℝ}
     (hτ : 0 ≤ τ) {K : ℝ} {f : HistorySpace τ → ℝ} (hC2 : CondC2 c hc hτ K β f)
     (hC3 : CondC3 c hc hτ K β f) {lam₁ lam₂ lam₃ : ℝ} (h₁₂ : lam₁ < lam₂) (h₂₀ : lam₂ < 0)
     (h₀₃ : 0 < lam₃) (hr₁ : charPoly c D β (lam₁ : ℂ) = 0) (hr₂ : charPoly c D β (lam₂ : ℂ) = 0)

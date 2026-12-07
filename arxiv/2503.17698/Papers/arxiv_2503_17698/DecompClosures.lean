@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -41,13 +41,13 @@ This module formalizes Subsection 4.2 of `arXiv:2503.17698` (`TilEnumbyTNC_prepv
 
 ## Source correspondence
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`):
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`):
   Subsection 4.2, lines 1216–1221, `\label{pro:I1}` (lines 1274–1279), and `\label{pro:O4}`
   (lines 1324–1338).
 
 ## Formalization Notes
 
-* **Erratum 4 (`\label{pro:O4}`, lines 1324–1338 of `arXiv:2503.17698v1`)**: Proposition 4.3
+* **Erratum 4 (`\label{pro:O4}`, lines 1324–1338 of `arXiv:2503.17698v4`)**: Proposition 4.3
   assumes only (1) $\mathcal{T}$ contains $\langle \sharp, 1, \sharp, \sharp \rangle$ with weight
   $1$ and (2) horizontal character $2'$ does not appear in $\mathcal{T}$. When $\mathcal{T}$ also
   contains another tile with top character $1$ (e.g., $\langle \sharp, 1, 2, \sharp \rangle$ in

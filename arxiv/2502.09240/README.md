@@ -1,5 +1,7 @@
 # Composing Quantum Algorithms (`arXiv:2502.09240`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the self-contained mathematical definitions, equations, and
 proofs in Stacey Jeffery, *"Composing Quantum Algorithms"* (`arXiv:2502.09240`, ACM SIGACT News
 Complexity Theory Column, DOI `10.1145/3710795.3710801`), proved unconditionally under standard
@@ -11,7 +13,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`
 - **Title**: *Composing Quantum Algorithms*
 - **Author(s)**: Stacey Jeffery
 - **Copyright**: Copyright © 2025 Stacey Jeffery (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.09240 (`arXiv:2502.09240`); DOI: https://doi.org/10.1145/3710795.3710801
+- **Source**: https://arxiv.org/abs/2502.09240 (`arXiv:2502.09240v1`); DOI: https://doi.org/10.1145/3710795.3710801
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashot Djrbashian, Milena Safaryan, "An
    Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations",
-   arXiv:2503.07616 (v1), https://arxiv.org/abs/2503.07616. Original paper copyright (c) 2025
+   arXiv:2503.07616 (v2), https://arxiv.org/abs/2503.07616. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ComplexDeriv
 
 Formalizes Section 3, Examples 1–4 of Ashot Djrbashian and Milena Safaryan,
 *An Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations*
-(`arXiv:2503.07616v1`), verifying both the intermediate first-order functions `φ(t)` and the
+(`arXiv:2503.07616v2`), verifying both the intermediate first-order functions `φ(t)` and the
 final particular solutions `y_p(t)` for each constant-coefficient second-order equation.
 
 ## Main declarations

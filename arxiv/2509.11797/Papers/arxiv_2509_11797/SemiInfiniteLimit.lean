@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthieu Cornillault, Samuel Belliard,
    "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and
-   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v1, DOI:
+   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v3, DOI:
    https://doi.org/10.21468/SciPostPhys.20.3.076. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -33,7 +33,7 @@ import Mathlib.Tactic.Ring
 # Semi-Infinite Lattice Thermodynamic Limit (Section 2.3.1)
 
 This module formalizes Section 2.3.1 (`The semi-infinite lattice`) of Cornillault–Belliard
-(`arXiv:2509.11797v1`, lines 620–646) in Lean under standard Lean axioms:
+(`arXiv:2509.11797v3`, lines 620–646) in Lean under standard Lean axioms:
 
 1. **Column factorization Eq `(626)`**:
    `det_homogColMatrix_comm`, `partitionFn_homog_factorize_rankOnePrefactor`, and
@@ -54,7 +54,7 @@ This module formalizes Section 2.3.1 (`The semi-infinite lattice`) of Cornillaul
 
 ## Source correspondence
 
-- Section 2.3.1 (`arXiv:2509.11797v1`, lines 620–646):
+- Section 2.3.1 (`arXiv:2509.11797v3`, lines 620–646):
   - Eq `(626)`: `partitionFn_homog_factorize_rankOnePrefactor`,
     `partitionFn_homog_factorize_div`.
   - Eqs `(631)`–`(637)` (repaired `O(d^{r(r-1)/2} ‖x/(x+c)‖^d)` remainder):
@@ -70,7 +70,7 @@ This module formalizes Section 2.3.1 (`The semi-infinite lattice`) of Cornillaul
 
 ## Formalization Notes
 
-- Section 2.3.1, Eqs `(631)`–`(637)` (`arXiv:2509.11797v1`, lines 631–637): when `r = min(n, m)`
+- Section 2.3.1, Eqs `(631)`–`(637)` (`arXiv:2509.11797v3`, lines 631–637): when `r = min(n, m)`
   is fixed and `d = |n - m| → ∞`, the shifted Pascal entries `choose(d + i + j - 2, i - 1)` grow as
   `O(d^{i-1})` rather than remaining constant, so factoring `1 + O((x/(x+c))^d)` from each
   `(i, j)` entry introduces a polynomial factor `d^{r(r-1)/2}` in the determinant remainder. For

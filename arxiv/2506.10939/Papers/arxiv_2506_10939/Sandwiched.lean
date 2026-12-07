@@ -11,9 +11,10 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2506_10939.Basic
+import Papers.arxiv_2506_10939.Basic
 public import Papers.arxiv_2506_10939.Reciprocal
 public import Papers.arxiv_2506_10939.TSubspaces
+import Mathlib.Tactic.FinCases
 
 /-!
 # Sandwiched Sets in Convergence Spaces (Section 7)
@@ -40,7 +41,7 @@ Formalization of Section 7 ("Sandwiched sets") of Bryan Castro Herrejón and Fr�
 
 namespace Papers.arxiv_2506_10939
 
-@[expose] public section
+public section
 
 open Filter Set FilterConvergence
 
@@ -50,7 +51,7 @@ variable {X : Type*}
 
 /-- A subset `B : Set X` is *sandwiched by* `A : Set X` in `(X, L)` if `A` is `L`-connected and
 `A ⊆ B ⊆ FilterConvergence.closure L A` (Castro Herrejón & Mynard, Section 7). -/
-def IsSandwichedBy (L : Filter X → Set X) (B A : Set X) : Prop :=
+@[expose] def IsSandwichedBy (L : Filter X → Set X) (B A : Set X) : Prop :=
   IsConnectedSubset L A ∧ A ⊆ B ∧ B ⊆ FilterConvergence.closure L A
 
 /-- Definitional unfolding of `IsSandwichedBy`. -/
@@ -66,7 +67,7 @@ lemma isSandwichedBy_iff {L : Filter X → Set X} {B A : Set X} :
 
 /-- A subset `B : Set X` is *sandwiched* in `(X, L)` if there exists an `L`-connected subset `A`
 such that `A ⊆ B ⊆ FilterConvergence.closure L A` (Castro Herrejón & Mynard, Section 7). -/
-def IsSandwiched (L : Filter X → Set X) (B : Set X) : Prop :=
+@[expose] def IsSandwiched (L : Filter X → Set X) (B : Set X) : Prop :=
   ∃ A : Set X, IsSandwichedBy L B A
 
 /-- Definitional unfolding of `IsSandwiched`. -/
@@ -239,20 +240,20 @@ private lemma isLimitSpace_topologicalModification {X : Type*} {L : Filter X →
 theorem isConnectedSubset_topologicalModification_forkLimit_abd :
     IsConnectedSubset (topologicalModification forkLimit) ({0, 1, 3} : Set (Fin 4)) := by
   let S : Set (Fin 4) := {0, 1, 3}
-  have hlim : IsLimitSpace (subspace (topologicalModification forkLimit) S) :=
-    (isLimitSpace_topologicalModification isPretopologicalSpace_forkLimit.1).subspace S
-  rw [isConnectedSubset_iff, isConnected_iff_isWeaklyConnectedDigraph hlim]
+  have hkent : IsKentSpace (subspace (topologicalModification forkLimit) S) :=
+    (isLimitSpace_topologicalModification isPretopologicalSpace_forkLimit.1).isKentSpace.subspace S
+  rw [isConnectedSubset_iff, isConnected_iff_isWeaklyConnectedDigraph hkent]
   have h01 : digraphAdj (subspace (topologicalModification forkLimit) S)
       ⟨0, by simp [S]⟩ ⟨1, by simp [S]⟩ := by
     simp only [digraphAdj_iff, mem_subspace_iff, Filter.map_pure]
     exact (mem_topologicalModification_pure_iff_reflTransGen
-      isPretopologicalSpace_forkLimit.isLimitSpace).mpr
+      isPretopologicalSpace_forkLimit.1).mpr
       (Relation.ReflTransGen.single digraphAdj_forkLimit_zero_one)
   have h31 : digraphAdj (subspace (topologicalModification forkLimit) S)
       ⟨3, by simp [S]⟩ ⟨1, by simp [S]⟩ := by
     simp only [digraphAdj_iff, mem_subspace_iff, Filter.map_pure]
     exact (mem_topologicalModification_pure_iff_reflTransGen
-      isPretopologicalSpace_forkLimit.isLimitSpace).mpr
+      isPretopologicalSpace_forkLimit.1).mpr
       (Relation.ReflTransGen.head digraphAdj_forkLimit_three_two
         (Relation.ReflTransGen.single digraphAdj_forkLimit_two_one))
   have r01 : Relation.ReflTransGen (undirectedAdj (subspace (topologicalModification forkLimit) S))
@@ -283,10 +284,10 @@ theorem not_isSandwiched_forkLimit_abd :
   rintro ⟨A, hAconn, hAsub, hAcl⟩
   have h03_not : ¬ ((0 : Fin 4) ∈ A ∧ (3 : Fin 4) ∈ A) := by
     rintro ⟨h0A, h3A⟩
-    have hlim : IsLimitSpace (subspace forkLimit A) :=
-      isPretopologicalSpace_forkLimit.isLimitSpace.subspace A
+    have hkent : IsKentSpace (subspace forkLimit A) :=
+      isPretopologicalSpace_forkLimit.1.subspace A
     have hwc : IsWeaklyConnectedDigraph (subspace forkLimit A) :=
-      (isConnected_iff_isWeaklyConnectedDigraph hlim).mp hAconn
+      (isConnected_iff_isWeaklyConnectedDigraph hkent).mp hAconn
     have hstep : ∀ x y : A, undirectedAdj (subspace forkLimit A) x y →
         x = ⟨3, h3A⟩ → y = ⟨3, h3A⟩ := by
       rintro ⟨v, hv⟩ y (hxy | hyx) hx3
@@ -399,10 +400,11 @@ theorem isConnectedSubset_topologicalModification_reciprocalModification_forkLim
       (isKentSpace_reciprocalModification isPretopologicalSpace_forkLimit.1)
   · intro hconn
     let S : Set (Fin 4) := {0, 2}
-    have hlim : IsLimitSpace (subspace (topologicalModification forkLimit) S) :=
-      (isLimitSpace_topologicalModification isPretopologicalSpace_forkLimit.1).subspace S
+    have hkent : IsKentSpace (subspace (topologicalModification forkLimit) S) :=
+      (isLimitSpace_topologicalModification
+        isPretopologicalSpace_forkLimit.1).isKentSpace.subspace S
     have hwc : IsWeaklyConnectedDigraph (subspace (topologicalModification forkLimit) S) :=
-      (isConnected_iff_isWeaklyConnectedDigraph hlim).mp hconn
+      (isConnected_iff_isWeaklyConnectedDigraph hkent).mp hconn
     have h01_closed : FilterConvergence.IsClosed forkLimit ({0, 1} : Set (Fin 4)) := by
       rw [isClosed_iff_adherence_subset, adherence_forkLimit]
       intro y hy
@@ -514,10 +516,10 @@ private lemma not_isConnectedSubset_directedStepLimit_zero_two :
     ¬ IsConnectedSubset directedStepLimit ({0, 2} : Set (Fin 3)) := by
   intro hconn
   let S : Set (Fin 3) := {0, 2}
-  have hlim : IsLimitSpace (subspace directedStepLimit S) :=
-    isPretopologicalSpace_directedStepLimit.isLimitSpace.subspace S
+  have hkent : IsKentSpace (subspace directedStepLimit S) :=
+    isPretopologicalSpace_directedStepLimit.1.subspace S
   have hwc : IsWeaklyConnectedDigraph (subspace directedStepLimit S) :=
-    (isConnected_iff_isWeaklyConnectedDigraph hlim).mp hconn
+    (isConnected_iff_isWeaklyConnectedDigraph hkent).mp hconn
   have hstep : ∀ x y : S, undirectedAdj (subspace directedStepLimit S) x y →
       x = ⟨0, by simp [S]⟩ → y = ⟨0, by simp [S]⟩ := by
     rintro ⟨v, hv⟩ y (hxy | hyx) hx0
@@ -617,6 +619,26 @@ theorem isConnectedSubset_of_iUnion_iteratedAdherence_reciprocalModification
     exact hsup
   exact (isConnectedSubset_reciprocalModification_iff hL B).mpr
     (isConnectedSubset_of_subset_adherence hLr hUconn hsub hBadh)
+
+/-- Counterexample for the omitted `0 < α` condition in Proposition `prop:basicsandwichedset` (5):
+when `α = 0`, `⋃_{β < 0} adh_{rξ}^β A = ∅ ⊆ {0, 2} ⊆ Set.univ = adh_{rξ}^0 Set.univ` holds for the
+connected subset `Set.univ` of `directedStepLimit` on `Fin 3`, yet `{0, 2}` is not connected. -/
+theorem not_isConnectedSubset_of_iUnion_iteratedAdherence_reciprocalModification_zero :
+    let A : Set (Fin 3) := Set.univ
+    let B : Set (Fin 3) := {0, 2}
+    IsConnectedSubset directedStepLimit A ∧
+      (⋃ (β : Ordinal.{0}) (_ : β < 0),
+        iteratedAdherence (reciprocalModification directedStepLimit) β A) ⊆ B ∧
+      B ⊆ iteratedAdherence (reciprocalModification directedStepLimit) (0 : Ordinal.{0}) A ∧
+      ¬ IsConnectedSubset directedStepLimit B := by
+  intro A B
+  refine ⟨(isConnectedSubset_univ directedStepLimit).mpr isConnected_directedStepLimit, ?_, ?_,
+    not_isConnectedSubset_directedStepLimit_zero_two⟩
+  · intro x hx
+    simp only [Set.mem_iUnion, exists_prop] at hx
+    rcases hx with ⟨β, hβ, _⟩
+    exact False.elim (not_lt_of_ge (bot_le : (0 : Ordinal.{0}) ≤ β) hβ)
+  · simp [A, B]
 
 /-- **Corollary** (Castro Herrejón & Mynard, Section 7): every transfinite iterated adherence
 `adh_ξ^α A` of a `ξ`-connected subset `A` of a Kent convergence space `(X, ξ)` is both

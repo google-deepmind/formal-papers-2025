@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixtus Dakurah, "Topologically Invariant
-   Permutation Test", arXiv:2511.06153 (v1), https://arxiv.org/abs/2511.06153v1. Original paper
+   Permutation Test", arXiv:2511.06153 (v2), https://arxiv.org/abs/2511.06153v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the persistence barcode geometry, optimal transport characterizations, and
 metric properties for Section 2.4 (`draft.article.tex:166-171, 274-285`, Equations `(15)`–`(17)`)
-of Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v1`):
+of Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v2`):
 
 1. **Dimension Identity & Canonical Sorting**: `birthBarcodeDim p + deathBarcodeDim p = p(p - 1)/2`
    for `1 ≤ p`, and canonical sorting `sortBarcode : (Fin m → ℝ) → SortedBarcode m` via

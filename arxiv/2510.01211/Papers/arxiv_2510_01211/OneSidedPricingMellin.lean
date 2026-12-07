@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.Vertical
 # One-Sided Negative Tempered Stable Option Pricing: Mellin–Barnes Representation
 
 Formalization of Section 6.1 (`sections/5_option_pricing_one_sided_ts.tex`, lines 1–82) of
-Agazzotti and Aguilar (`arXiv:2510.01211v1`) under standard Lean axioms:
+Agazzotti and Aguilar (`arXiv:2510.01211v2`) under standard Lean axioms:
 - **Framework**: `tsMinusGammaParam`, `tsMinusCompensator`, `complexMGF_tsMinusMeasure`,
   `neg_log_integral_exp_tsMinusMeasure`, `tsMinus{CN,AN,EUR}Price`, payoff decomposition, and
   survival tail-integral representations (`tsMinus{CN,AN}Price_eq_*_integral_Ioi`).
@@ -218,7 +218,7 @@ theorem neg_log_integral_exp_tsMinusMeasure {α β lam : ℝ} (hα : 0 < α) (h�
   rw [(integrable_and_integral_exp_tsMinusMeasure hα hβ0 hβ1 hlam).2, Real.log_exp, neg_neg]
 
 /-- Counterexample refuting the source typo on line 13 of
-`sections/5_option_pricing_one_sided_ts.tex` (`arXiv:2510.01211v1`), which prints
+`sections/5_option_pricing_one_sided_ts.tex` (`arXiv:2510.01211v2`), which prints
 $-a((\lambda - 1)^\beta - \lambda^\beta)$ instead of $+a((\lambda + 1)^\beta - \lambda^\beta)$
 for $\zeta_{\mathrm{TS}_-}$. -/
 theorem tsMinusCompensator_ne_source_typo :
@@ -1075,7 +1075,7 @@ theorem tsMinusANPrice_eq_mellinBarnesIntegral {S₀ K r q α β lam T : ℝ} {c
   exact tsMinus_multiVerticalIntegral_eq_mellinBarnesIntegral haT (by linarith) hk hc1
 
 /-- Counterexample refuting the denominator typo in `\eqref{eq:digital-ts-one-sided}` (line 38 of
-`sections/5_option_pricing_one_sided_ts.tex`, compiled Section 6.1, `arXiv:2510.01211v1`), which
+`sections/5_option_pricing_one_sided_ts.tex`, compiled Section 6.1, `arXiv:2510.01211v2`), which
 prints $\bm{\Gamma}^\pi[U^-\bm{s} \mid U^-\bm{s}]$ rather than
 $\bm{\Gamma}^\pi[U^-\bm{s} \mid D^-\bm{s}]$: at $\beta = 1/2$ and $\bm{s} = (-2, 1)$,
 the printed ratio equals $1$ whereas the true ratio equals $12$. -/

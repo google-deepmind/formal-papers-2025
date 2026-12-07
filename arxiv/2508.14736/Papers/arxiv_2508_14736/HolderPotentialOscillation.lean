@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.Measure.OpenPos
 
 This module formalizes the harmonic replacement approximation and Campanato gradient mean
 oscillation decay in the proof of Section 3, Proposition 3.3 (`\label{holder sigma}`) of
-*Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v2`,
+*Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v1`,
 `ASTU4-FINAL.tex`, lines 483–510), under standard Lean axioms.
 
 ## Main declarations (in `namespace Papers.«arxiv-2508.14736»`)
@@ -51,7 +51,7 @@ oscillation decay in the proof of Section 3, Proposition 3.3 (`\label{holder sig
 
 ## Source correspondence
 
-Coverage of `arXiv:2508.14736v2` (`ASTU4-FINAL.tex`), Section 3
+Coverage of `arXiv:2508.14736v1` (`ASTU4-FINAL.tex`), Section 3
 (`lines 483–510`):
 * Equations `\eqref{fermi}`, `\eqref{trieste}`, and `\eqref{Cariri7}` (`lines 483–500`):
   `harmonicReplacement_gradient_sub_sq_le_of_holder_potential`.
@@ -61,7 +61,7 @@ Coverage of `arXiv:2508.14736v2` (`ASTU4-FINAL.tex`), Section 3
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 3, `\eqref{trieste}`, lines 491–495), the
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 3, `\eqref{trieste}`, lines 491–495), the
   proof invokes the Sobolev conjugate exponent $2^\ast = 2d / (d - 2)$, which requires dimension
   $d \ge 3$. Here `\eqref{Cariri7}` is proved via weighted AM-GM
   (`Real.geom_mean_le_arith_mean2_weighted`) combined with the $L^2$ ball Poincaré inequality on

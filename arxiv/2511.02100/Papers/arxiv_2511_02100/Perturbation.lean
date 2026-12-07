@@ -50,7 +50,7 @@ bounds (`(A)` and `(Q)`) from Section 1 and Appendix B of Rodrigo Mendoza-Smith,
 
 ## Source correspondence
 `main.tex` (`arXiv:2511.02100v1`):
-- Section 1 (`\label{thm:epsilon-close-ridge-full}`, lines 315–342) and Appendix B proof
+- Section 1 (Theorem 3, `main.tex:315-342`) and Appendix B proof
   (lines 685–775): `sketchedDesignMatrix`, `sketchedTargetVector`, `sketchedRidgeGram`,
   `sketchedRidgeRhs`, `sketchedRidgeEstimator`, `dualEllipsoidNorm`,
   `sketchedRidgeRhs_sub_eq_of_realizable`,

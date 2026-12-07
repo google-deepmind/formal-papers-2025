@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# Smooth-Space Hyperbolic Cosine Increment Inequality (arXiv:2512.10012)
+# Smooth-Space Hyperbolic Cosine Increment Inequality (arXiv:2512.10012v2)
 
 Formalization of Pinelis's deterministic `(2, D)`-smooth Banach space hyperbolic cosine
 increment inequality (Pinelis 1994, proof of Theorem 3.1, backing Section 4.3 Lemma 4.1 of
-Mollenhauer–Fiedler 2025, *"Fuk–Nagaev inequality in smooth Banach spaces"*, `arXiv:2512.10012`):
+Mollenhauer–Fiedler 2025, *"Fuk–Nagaev inequality in smooth Banach spaces"*, `arXiv:2512.10012v2`):
 
 * `Papers.arxiv_2512_10012.sinhDivNorm`: radial derivative factor
   `t * Real.sinh (t * ‖x‖) / ‖x‖` (defaulting to `0` at `‖x‖ = 0`).
@@ -43,7 +43,7 @@ Mollenhauer–Fiedler 2025, *"Fuk–Nagaev inequality in smooth Banach spaces"*,
   Pinelis 1994, proof of Theorem 3.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_10012
 
@@ -53,6 +53,7 @@ open scoped Topology
 /-! ### 1. Deterministic smooth-space hyperbolic cosine increment inequality -/
 
 /-- Radial derivative factor `t * Real.sinh (t * ‖x‖) / ‖x‖` (defaulting to `0` at `‖x‖ = 0`). -/
+@[expose]
 noncomputable def sinhDivNorm {E : Type*} [SeminormedAddCommGroup E] (t : ℝ) (x : E) : ℝ :=
   if ‖x‖ = 0 then 0 else t * Real.sinh (t * ‖x‖) / ‖x‖
 

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -46,54 +46,54 @@ inferential models (IMs) from `arXiv:2507.09007v2`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».false_confidence_theorem`,
-  `Papers.«arxiv-2507.09007».false_confidence_theorem_subspace`,
-  `Papers.«arxiv-2507.09007».false_confidence_theorem_openBall_compl`,
-  `Papers.«arxiv-2507.09007».exists_gaussian_openBall_compl_false_confidence`
-- `Papers.«arxiv-2507.09007».impreciseLowerProb_le_impreciseUpperProb`,
-  `Papers.«arxiv-2507.09007».impreciseLowerProb_compl`,
-  `Papers.«arxiv-2507.09007».impreciseLowerProb_all_probs_eq_zero`,
-  `Papers.«arxiv-2507.09007».impreciseUpperProb_all_probs_eq_one`
-- `Papers.«arxiv-2507.09007».relativeLikelihood_mem_Icc`,
-  `Papers.«arxiv-2507.09007».relativeLikelihood_mle_eq_one`,
-  `Papers.«arxiv-2507.09007».possibilisticIMContour_mle_eq_one`,
-  `Papers.«arxiv-2507.09007».isPossibilityContour_possibilisticIMContour`
-- `Papers.«arxiv-2507.09007».stronglyValid_possibilisticIMContour`,
-  `Papers.«arxiv-2507.09007».coverage_imConfidenceSet`,
-  `Papers.«arxiv-2507.09007».isConfidenceRegion_imConfidenceSet`,
-  `Papers.«arxiv-2507.09007».valid_possibilisticIMUpper`,
-  `Papers.«arxiv-2507.09007».isValidUpperIM_iff_lowerProb_exceedance`,
-  `Papers.«arxiv-2507.09007».typeIError_possibilisticIMTest_le`,
-  `Papers.«arxiv-2507.09007».lowerProbFCR_possibilisticIMLower_le`,
-  `Papers.«arxiv-2507.09007».isUniformlyValidUpperIM_iff_isStronglyValidContour`,
-  `Papers.«arxiv-2507.09007».uniformlyValid_possibilisticIMUpper`
-- `Papers.«arxiv-2507.09007».scalarRankingFocalSet`,
-  `Papers.«arxiv-2507.09007».plausibility_assocFocalSet_eq_measureReal_inter`,
-  `Papers.«arxiv-2507.09007».sSup_measureReal_plausibility_assocFocalSet_le`,
-  `Papers.«arxiv-2507.09007».plausibility_scalarRanking_eq_possibilisticIMUpper`,
-  `Papers.«arxiv-2507.09007».belief_scalarRanking_eq_possibilisticIMLower`
+- `Papers.arxiv_2507_09007.false_confidence_theorem`,
+  `Papers.arxiv_2507_09007.false_confidence_theorem_subspace`,
+  `Papers.arxiv_2507_09007.false_confidence_theorem_openBall_compl`,
+  `Papers.arxiv_2507_09007.exists_gaussian_openBall_compl_false_confidence`
+- `Papers.arxiv_2507_09007.impreciseLowerProb_le_impreciseUpperProb`,
+  `Papers.arxiv_2507_09007.impreciseLowerProb_compl`,
+  `Papers.arxiv_2507_09007.impreciseLowerProb_all_probs_eq_zero`,
+  `Papers.arxiv_2507_09007.impreciseUpperProb_all_probs_eq_one`
+- `Papers.arxiv_2507_09007.relativeLikelihood_mem_Icc`,
+  `Papers.arxiv_2507_09007.relativeLikelihood_mle_eq_one`,
+  `Papers.arxiv_2507_09007.possibilisticIMContour_mle_eq_one`,
+  `Papers.arxiv_2507_09007.isPossibilityContour_possibilisticIMContour`
+- `Papers.arxiv_2507_09007.stronglyValid_possibilisticIMContour`,
+  `Papers.arxiv_2507_09007.coverage_imConfidenceSet`,
+  `Papers.arxiv_2507_09007.isConfidenceRegion_imConfidenceSet`,
+  `Papers.arxiv_2507_09007.valid_possibilisticIMUpper`,
+  `Papers.arxiv_2507_09007.isValidUpperIM_iff_lowerProb_exceedance`,
+  `Papers.arxiv_2507_09007.typeIError_possibilisticIMTest_le`,
+  `Papers.arxiv_2507_09007.lowerProbFCR_possibilisticIMLower_le`,
+  `Papers.arxiv_2507_09007.isUniformlyValidUpperIM_iff_isStronglyValidContour`,
+  `Papers.arxiv_2507_09007.uniformlyValid_possibilisticIMUpper`
+- `Papers.arxiv_2507_09007.scalarRankingFocalSet`,
+  `Papers.arxiv_2507_09007.plausibility_assocFocalSet_eq_measureReal_inter`,
+  `Papers.arxiv_2507_09007.sSup_measureReal_plausibility_assocFocalSet_le`,
+  `Papers.arxiv_2507_09007.plausibility_scalarRanking_eq_possibilisticIMUpper`,
+  `Papers.arxiv_2507_09007.belief_scalarRanking_eq_possibilisticIMLower`
 
 ## Source correspondence
 
 Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
-- `\label{SS:false.conf}`, `\label{thm:fct}`, `\label{eq:fcscore}` (`imreview.tex:268-280`):
+- Section 2.4, Theorem 1, and Eq. (1) (`imreview.tex:252-272`):
   `false_confidence_theorem`, `false_confidence_theorem_subspace`,
   `false_confidence_theorem_openBall_compl`, `exists_gaussian_openBall_compl_false_confidence`.
-- `\label{SS:what}` (`imreview.tex:364-365`): `impreciseLowerProb_le_impreciseUpperProb`,
+- Section 2.5 (`imreview.tex:359-361`): `impreciseLowerProb_le_impreciseUpperProb`,
   `impreciseLowerProb_compl`, `impreciseLowerProb_all_probs_eq_zero`,
   `impreciseUpperProb_all_probs_eq_one`.
-- `\label{SS:construction}`, `\label{eq:contour}`, `\label{eq:maxitive}` (`imreview.tex:409-424`):
+- Section 3.2, Eqs. (2)–(3) (`imreview.tex:406-423`):
   `relativeLikelihood_mem_Icc`, `isPossibilityContour_relativeLikelihood`,
   `relativeLikelihood_mle_eq_one`, `possibilisticIMContour_mle_eq_one`,
   `isPossibilityContour_possibilisticIMContour`.
-- `\label{SSS:valid}`, `\label{thm:valid}`, `\label{cor:coverage}`, `\label{eq:valid.alt}`,
-  `\label{cor:uniform}` (`imreview.tex:450-501`): `stronglyValid_possibilisticIMContour`,
+- Section 3.3.1, Theorem 2, Corollaries 1–2, Eq. (6), and Appendix C Remark 2
+  (`imreview.tex:449-494, 999-1004`): `stronglyValid_possibilisticIMContour`,
   `coverage_imConfidenceSet_of_isStronglyValidContour`, `coverage_imConfidenceSet`,
   `isConfidenceRegion_imConfidenceSet`, `isValidUpperIM_iff_lowerProb_exceedance`,
   `valid_possibilisticIMUpper`, `typeIError_possibilisticIMTest_le`,
   `lowerProbFCR_possibilisticIMLower_le`, `isCalibratedLowerProbIM_possibilisticIMLower`,
   `isUniformlyValidUpperIM_iff_isStronglyValidContour`, `uniformlyValid_possibilisticIMUpper`.
-- `\label{A:old.vs.new}` (`imreview.tex:996-1018`): `combinedFocalSet_assocFocalSet_eq`,
+- Appendix B (`imreview.tex:957-975`): `combinedFocalSet_assocFocalSet_eq`,
   `plausibility_assocFocalSet_eq_measureReal_inter`,
   `sSup_measureReal_plausibility_assocFocalSet_le`, `scalarRankingFocalSet`,
   `combinedFocalSet_scalarRankingFocalSet_sublevelPRS`,

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Diego García-Pérez, Emilio Parrado-Hernández,
 John Shawe-Taylor, "Some theoretical improvements on the tightness of PAC-Bayes risk certificates
-for neural networks", arXiv:2510.07935 (v1), https://arxiv.org/abs/2510.07935v1. Original paper
+for neural networks", arXiv:2510.07935 (v2), https://arxiv.org/abs/2510.07935v2. Original paper
 copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -22,7 +22,7 @@ This module formalizes the closed-form PAC-Bayes risk bounds, Bernoulli Kullback
 bounds, and closed-form inversion equivalences from Sections 2.1 and 3 and Appendix A of
 Diego García-Pérez, Emilio Parrado-Hernández, and John Shawe-Taylor, *"Some theoretical
 improvements on the tightness of PAC-Bayes risk certificates for neural networks"*
-(`arXiv:2510.07935v1`):
+(`arXiv:2510.07935v2`):
 
 1. **Five closed-form bound functions and corresponding KL lower bounds**:
    - Classic Pinsker: `classicPinskerBound` ($p + \sqrt{K/2}$, Eq. (3)),

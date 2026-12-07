@@ -26,17 +26,17 @@ $S^2 \times S^1$ trigonometric beta integral (`QCalculus.trigonometricBetaIntegr
 ## Main declarations
 
 * `Papers.arxiv_2509_11842.trigPair`, `Papers.arxiv_2509_11842.trigBoltzmann`:
-  four-factor infinite $q$-Pochhammer Boltzmann weight (`\label{integrableB3}`, Eq. (11)), with
+  four-factor infinite $q$-Pochhammer Boltzmann weight (Eq. (2.11)), with
   `_def`, `@[simp, grind =] _apply`, and outer-spin symmetry `trigBoltzmann_symm` proved under
   standard Lean axioms.
 * `Papers.arxiv_2509_11842.trigParamsA`, `Papers.arxiv_2509_11842.trigParamsU`:
-  fugacity and magnetic-flux specialization (Eqs. (12)--(13)), with `_def`, component `@[simp]`
+  fugacity and magnetic-flux specialization (Eqs. (2.12)--(2.13)), with `_def`, component `@[simp]`
   lemmas, product `trigParamsA_prod`, and sum `trigParamsU_sum`.
 * `Papers.arxiv_2509_11842.trigSelfInteraction`, `Papers.arxiv_2509_11842.trigFactor`,
   `Papers.arxiv_2509_11842.trigContour`, `Papers.arxiv_2509_11842.trigComp`:
   self-interaction $S(\sigma_0)$ and spin-independent factor $\mathcal{R}(\alpha, \beta)$
-  (`\label{self3}`, Eq. (14)) plus Eq. (10) contour integral and spectral composition rule;
-  `trigFactor_eq_qPochhammer` matches the explicit $q$-Pochhammer expression of Eq. (14) under
+  (Eq. (2.14)) plus Eq. (2.10) contour integral and spectral composition rule;
+  `trigFactor_eq_qPochhammer` matches the explicit $q$-Pochhammer expression of Eq. (2.14) under
   standard Lean axioms.
 * `Papers.arxiv_2509_11842.trig_integrand_eq`, `Papers.arxiv_2509_11842.trig_rhs_eq`:
   exact integrand and right-hand side identifications with `QCalculus.trigonometricBetaIntegrand`
@@ -55,23 +55,23 @@ $S^2 \times S^1$ trigonometric beta integral (`QCalculus.trigonometricBetaIntegr
 ## Source correspondence and notation remarks
 
 * `main.tex` (`arXiv:2509.11842v1`), Section 2.2:
-  - Eq. (`\label{s2s1int}`, Eq. (10)): `trigContour`, `trig_integrand_eq`, `trig_rhs_eq`.
-  - Eq. (`\label{integrableB3}`, Eq. (11)): `trigPair`, `trigBoltzmann`.
-    Note: `main.tex` Eq. (11) writes $W_{\alpha, \beta}$ as shorthand for $W_{\alpha_i, \beta_i}$
+  - Eq. (2.10): `trigContour`, `trig_integrand_eq`, `trig_rhs_eq`.
+  - Eq. (2.11): `trigPair`, `trigBoltzmann`.
+    Note: `main.tex` Eq. (2.11) writes $W_{\alpha, \beta}$ as shorthand for $W_{\alpha_i, \beta_i}$
     (with $(v_i, v_0)$ matching the discrete spin notation $(m_i, m_0)$ used elsewhere in the
     paper).
-  - Eqs. (12)--(13) (lines 190–197): `trigParamsA`, `trigParamsU`.
-    Note: `main.tex` Eq. (13) line 194 has the typographical error `\alpha_2{-1}` for
+  - Eqs. (2.12)--(2.13) (lines 190–197): `trigParamsA`, `trigParamsU`.
+    Note: `main.tex` Eq. (2.13) line 194 has the typographical error `\alpha_2{-1}` for
     `\alpha_2^{-1}`.
-  - Eq. (`\label{self3}`, Eq. (14)): `trigSelfInteraction`, `trigFactor`,
+  - Eq. (2.14): `trigSelfInteraction`, `trigFactor`,
     `trigFactor_eq_qPochhammer`.
-    Note: `main.tex` Eq. (14) writes $\mathcal{R}(\alpha, \beta)$ as shorthand for
+    Note: `main.tex` Eq. (2.14) writes $\mathcal{R}(\alpha, \beta)$ as shorthand for
     $\mathcal{R}((\alpha_1, \beta_1), (\alpha_2, \beta_2))$.
 
 ## Formalization Notes
 
-None (the omitted caret `\alpha_2{-1}` in Eq. (13) on line 194 and the suppressed parameter
-subscripts $W_{\alpha, \beta}$ in Eq. (11) / $\mathcal{R}(\alpha, \beta)$ in Eq. (14) are
+None (the omitted caret `\alpha_2{-1}` in Eq. (2.13) on line 194 and the suppressed parameter
+subscripts $W_{\alpha, \beta}$ in Eq. (2.11) / $\mathcal{R}(\alpha, \beta)$ in Eq. (2.14) are
 benign typographical/notational shorthands noted above).
 -/
 
@@ -331,7 +331,7 @@ theorem trigFactor_def (q : ℂ) (p₁ p₂ : ℂ × ℤ) :
         trigPair q ((p₁.1 * p₂.1) ^ (-2 : ℤ)) (-2 * (p₁.2 + p₂.2)) := by
   rw [trigFactor]
 
-/-- Explicit $q$-Pochhammer form of `trigFactor` matching `\label{self3}`. -/
+/-- Explicit $q$-Pochhammer form of `trigFactor` matching Eq. (2.14). -/
 theorem trigFactor_eq_qPochhammer {q : ℂ} (hq₀ : q ≠ 0) (p₁ p₂ : ℂ × ℤ) :
     trigFactor q p₁ p₂ =
       ((TauCeti.qPochhammerInf (q ^ (1 - p₁.2) * p₁.1 ^ 2) q /

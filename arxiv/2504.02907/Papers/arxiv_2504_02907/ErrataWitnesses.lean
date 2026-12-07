@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 /-!
 # Formal Counterexamples Backing `README.md#formalization-notes`
 
-Formal verification of the three source discrepancies documented in
+Formal verification of the four source discrepancies documented in
 `README.md#formalization-notes` for Alexander Thomas, *Circular isoptics in Flatland*
 (`arXiv:2504.02907v1`):
 
@@ -41,6 +41,11 @@ Formal verification of the three source discrepancies documented in
    $\alpha_0$-isoptic $C_{\alpha_0}$ ($\alpha_0 = \text{angleOfSight}\ C\ P_0$) at any $t > 0$,
    showing that $\partial C$ smoothness is required for the outer billiard map to be globally
    defined.
+4. **Nonempty interior in Section 1 exterior foliation (`erratum_foliation_empty_interior`)**:
+   a degenerate compact convex segment $S = \mathrm{conv}\{(-1, 0), (1, 0)\}$ has empty interior
+   and admits exterior points $P = (2, 0) \notin S$ collinear with $S$ whose angle of sight is
+   $0 \notin (0, \pi)$, so $S^c = \bigcup_{\alpha \in (0, \pi)} S_\alpha$ requires
+   `(interior (S : Set Plane)).Nonempty`.
 
 ## Main declarations
 
@@ -51,11 +56,15 @@ Formal verification of the three source discrepancies documented in
   parameterization counterexample for Proposition 2.5.
 - `Papers.arxiv_2504_02907.erratum_polygonal_outer_billiard_no_return`: polygonal outer
   billiard non-return counterexample for Section 3.
+- `Papers.arxiv_2504_02907.erratum_foliation_empty_interior`: degenerate-segment
+  counterexample showing the necessity of `(interior (S : Set Plane)).Nonempty` for Section 1's
+  exterior foliation.
 
 ## Source correspondence
 
 Source: `Circular-isoptics-final.tex` (`arXiv:2504.02907v1`).
 
+- Section 1 (`\section{Flatland}`, line 209): `erratum_foliation_empty_interior`.
 - Section 2 (`\section{Dynamical viewpoint}`, lines 465–475):
   `erratum_odd_reflection_not_differentiable`,
   `erratum_odd_reflection_not_differentiable_small`, `erratum_polar_angle_functional_eq_fails`.
@@ -77,6 +86,11 @@ $\beta(t) = \pi / 4 + \theta_0(t)$ for $t \le \pi / 2$ and
 $\beta(t) = \pi / 4 - \theta_0(t - \pi / 2)$ for $t > \pi / 2$. -/
 noncomputable def oddReflectionTwoArc (θ₀ : ℝ → ℝ) (t : ℝ) : ℝ :=
   if t ≤ Real.pi / 2 then Real.pi / 4 + θ₀ t else Real.pi / 4 - θ₀ (t - Real.pi / 2)
+
+/-- Definitional unfolding of `oddReflectionTwoArc`. -/
+theorem oddReflectionTwoArc_def (θ₀ : ℝ → ℝ) (t : ℝ) :
+    oddReflectionTwoArc θ₀ t =
+      if t ≤ Real.pi / 2 then Real.pi / 4 + θ₀ t else Real.pi / 4 - θ₀ (t - Real.pi / 2) := (rfl)
 
 /-- For $q = 2$ ($\alpha = \pi / 2$) and any $k \ne 0$, the smooth function
 $\theta_0(t) = k \sin(4 t)$ satisfies $\theta_0(0) = \theta_0(\pi / 2) = 0$ and
@@ -229,6 +243,10 @@ theorem erratum_odd_reflection_not_differentiable_small {ε : ℝ} (hε : 0 < ε
 noncomputable def polarChordProfile (k φ : ℝ) : ℝ :=
   Real.pi / 4 + k * Real.sin (2 * φ)
 
+/-- Definitional unfolding of `polarChordProfile`. -/
+theorem polarChordProfile_def (k φ : ℝ) :
+    polarChordProfile k φ = Real.pi / 4 + k * Real.sin (2 * φ) := (rfl)
+
 /-- For $\alpha = \pi / 2$ ($p = 1, q = 2$) and $0 < |k| < \pi / 4$, parameterizing $\beta$ by the
 circle point polar angle $\phi$ via $\beta_{\text{polar}}(\phi) = \pi / 4 + k \sin(2 \phi)$ fails
 the chord-angle sum relation
@@ -283,8 +301,14 @@ theorem erratum_polar_angle_functional_eq_fails {k : ℝ} (hk0 : k ≠ 0) (hk_lt
 noncomputable def mkPlane (x y : ℝ) : Plane :=
   !₂[x, y]
 
-private lemma mkPlane_zero (x y : ℝ) : (mkPlane x y).ofLp 0 = x := rfl
-private lemma mkPlane_one (x y : ℝ) : (mkPlane x y).ofLp 1 = y := rfl
+/-- Definitional unfolding of `mkPlane`. -/
+theorem mkPlane_def (x y : ℝ) : mkPlane x y = !₂[x, y] := (rfl)
+
+/-- First coordinate of `mkPlane x y`. -/
+theorem mkPlane_zero (x y : ℝ) : (mkPlane x y).ofLp 0 = x := by simp [mkPlane]
+
+/-- Second coordinate of `mkPlane x y`. -/
+theorem mkPlane_one (x y : ℝ) : (mkPlane x y).ofLp 1 = y := by simp [mkPlane]
 
 /-- The compact convex triangle $C = \mathrm{conv}\{(0, 0), (-1, 1), (1/10, 1)\}$. -/
 noncomputable def counterexampleTriangle : ConvexBody Plane where
@@ -299,7 +323,13 @@ noncomputable def counterexampleTriangle : ConvexBody Plane where
       subset_convexHull ℝ ({mkPlane 0 0, mkPlane (-1) 1, mkPlane (1 / 10) 1} : Set Plane)
         (mem_insert _ _)⟩
 
-private lemma mem_counterexampleTriangle_bounds {X : Plane}
+/-- Underlying set of `counterexampleTriangle`. -/
+theorem coe_counterexampleTriangle :
+    (counterexampleTriangle : Set Plane) =
+      convexHull ℝ ({mkPlane 0 0, mkPlane (-1) 1, mkPlane (1 / 10) 1} : Set Plane) := (rfl)
+
+/-- Coordinate bounds satisfied by every point of `counterexampleTriangle`. -/
+theorem mem_counterexampleTriangle_bounds {X : Plane}
     (hX : X ∈ (counterexampleTriangle : Set Plane)) :
     0 ≤ X 1 ∧ X 1 ≤ 1 ∧ -X 1 ≤ X 0 ∧ 10 * X 0 ≤ X 1 := by
   have hsub : (counterexampleTriangle : Set Plane) ⊆
@@ -315,6 +345,75 @@ private lemma mem_counterexampleTriangle_bounds {X : Plane}
       calc a * Z₁ 1 + b * Z₂ 1 ≤ a * 1 + b * 1 := by nlinarith
         _ = 1 := by linarith
   exact hsub hX
+
+/-- The triangle `counterexampleTriangle` has nonempty interior. -/
+theorem interior_counterexampleTriangle_nonempty :
+    (interior (counterexampleTriangle : Set Plane)).Nonempty := by
+  set c : Plane := mkPlane (-(1 / 4)) (3 / 4)
+  refine ⟨c, mem_interior.mpr ⟨Metric.ball c (1 / 100), ?_, Metric.isOpen_ball,
+    Metric.mem_ball_self (by norm_num)⟩⟩
+  intro Z hZ
+  have hdist : ‖Z - c‖ < 1 / 100 := by simpa [Metric.mem_ball, dist_eq_norm] using hZ
+  have hsq : (Z 0 - c 0) ^ 2 + (Z 1 - c 1) ^ 2 < (1 / 100 : ℝ) ^ 2 := by
+    have h := sq_lt_sq' (by linarith [norm_nonneg (Z - c)]) hdist
+    rwa [norm_sq_plane_eq] at h
+  have hz0_sq : (Z 0 - c 0) ^ 2 < (1 / 100 : ℝ) ^ 2 := by nlinarith [sq_nonneg (Z 1 - c 1)]
+  have hz1_sq : (Z 1 - c 1) ^ 2 < (1 / 100 : ℝ) ^ 2 := by nlinarith [sq_nonneg (Z 0 - c 0)]
+  have hc0 : c 0 = -(1 / 4) := mkPlane_zero _ _
+  have hc1 : c 1 = 3 / 4 := mkPlane_one _ _
+  have hz0_lo : -(1 / 100 : ℝ) < Z 0 - c 0 := by
+    by_contra hle; push Not at hle; nlinarith
+  have hz0_hi : Z 0 - c 0 < 1 / 100 := by
+    by_contra hle; push Not at hle; nlinarith
+  have hz1_lo : -(1 / 100 : ℝ) < Z 1 - c 1 := by
+    by_contra hle; push Not at hle; nlinarith
+  have hz1_hi : Z 1 - c 1 < 1 / 100 := by
+    by_contra hle; push Not at hle; nlinarith
+  set a : ℝ := 1 - Z 1
+  set b : ℝ := (Z 1 - 10 * Z 0) / 11
+  set d : ℝ := 10 * (Z 0 + Z 1) / 11
+  have ha : 0 ≤ a := by linarith
+  have hb : 0 ≤ b := by dsimp [b]; linarith
+  have hd : 0 ≤ d := by dsimp [d]; linarith
+  have hsum : a + b + d = 1 := by dsimp [a, b, d]; ring
+  have hcomb : a • mkPlane 0 0 + b • mkPlane (-1) 1 + d • mkPlane (1 / 10) 1 = Z := by
+    apply plane_eq_of_coords
+    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, mkPlane_zero]
+      dsimp [a, b, d]; ring
+    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, mkPlane_one]
+      dsimp [a, b, d]; ring
+  rw [← hcomb, coe_counterexampleTriangle]
+  have h0 : mkPlane 0 0 ∈
+      convexHull ℝ ({mkPlane 0 0, mkPlane (-1) 1, mkPlane (1 / 10) 1} : Set Plane) :=
+    subset_convexHull ℝ _ (by simp)
+  have h1 : mkPlane (-1) 1 ∈
+      convexHull ℝ ({mkPlane 0 0, mkPlane (-1) 1, mkPlane (1 / 10) 1} : Set Plane) :=
+    subset_convexHull ℝ _ (by simp)
+  have h2 : mkPlane (1 / 10) 1 ∈
+      convexHull ℝ ({mkPlane 0 0, mkPlane (-1) 1, mkPlane (1 / 10) 1} : Set Plane) :=
+    subset_convexHull ℝ _ (by simp)
+  have hconv := convex_convexHull ℝ
+    ({mkPlane 0 0, mkPlane (-1) 1, mkPlane (1 / 10) 1} : Set Plane)
+  have h01 : (a + b) = 0 ∨ 0 < a + b := by
+    rcases eq_or_lt_of_le (add_nonneg ha hb) with h | h
+    · exact Or.inl h.symm
+    · exact Or.inr h
+  rcases h01 with hab0 | hab_pos
+  · have ha0 : a = 0 := by linarith
+    have hb0 : b = 0 := by linarith
+    have hd1 : d = 1 := by linarith
+    simpa [ha0, hb0, hd1] using h2
+  · have hab_le : a + b ≤ 1 := by linarith
+    have hpt01 : (a / (a + b)) • mkPlane 0 0 + (b / (a + b)) • mkPlane (-1) 1 ∈
+        convexHull ℝ ({mkPlane 0 0, mkPlane (-1) 1, mkPlane (1 / 10) 1} : Set Plane) :=
+      hconv h0 h1 (div_nonneg ha hab_pos.le) (div_nonneg hb hab_pos.le) (by
+        rw [← add_div, div_self hab_pos.ne'])
+    have hpt := hconv hpt01 h2 hab_pos.le hd (by linarith)
+    convert hpt using 1
+    simp only [smul_add, smul_smul]
+    have ha' : (a + b) * (a / (a + b)) = a := mul_div_cancel₀ a hab_pos.ne'
+    have hb' : (a + b) * (b / (a + b)) = b := mul_div_cancel₀ b hab_pos.ne'
+    rw [ha', hb']
 
 private lemma isSupportTangentRay_counterexampleTriangle {x₀ : ℝ} (hx₀ : x₀ < 0)
     (hnot_mem : mkPlane x₀ 0 ∉ (counterexampleTriangle : Set Plane)) :
@@ -591,5 +690,111 @@ theorem erratum_polygonal_outer_billiard_no_return :
   · rcases mem_isoptic_iff.mp hiso with ⟨hPt_not_mem, hPt_ang⟩
     have hub := angleOfSight_counterexampleTriangle_le_of_gt ht_gt hPt_not_mem
     linarith [Real.pi_pos]
+
+/-! ### Note 4: Empty interior in Section 1 exterior foliation -/
+
+/-- The nontrivial degenerate compact convex segment $S = \mathrm{conv}\{(-1, 0), (1, 0)\}$. -/
+noncomputable def counterexampleSegment : ConvexBody Plane where
+  carrier := convexHull ℝ ({mkPlane (-1) 0, mkPlane 1 0} : Set Plane)
+  convex' := convex_convexHull ℝ _
+  isCompact' :=
+    (Set.toFinite ({mkPlane (-1) 0, mkPlane 1 0} : Set Plane)).isCompact_convexHull (𝕜 := ℝ)
+  nonempty' :=
+    ⟨mkPlane (-1) 0,
+      subset_convexHull ℝ ({mkPlane (-1) 0, mkPlane 1 0} : Set Plane) (mem_insert _ _)⟩
+
+/-- Underlying set of `counterexampleSegment`. -/
+theorem coe_counterexampleSegment :
+    (counterexampleSegment : Set Plane) =
+      convexHull ℝ ({mkPlane (-1) 0, mkPlane 1 0} : Set Plane) := (rfl)
+
+/-- Coordinate bounds satisfied by every point of `counterexampleSegment`. -/
+theorem mem_counterexampleSegment_bounds {X : Plane}
+    (hX : X ∈ (counterexampleSegment : Set Plane)) :
+    X 1 = 0 ∧ -1 ≤ X 0 ∧ X 0 ≤ 1 := by
+  let B : Set Plane := {Z : Plane | Z 1 = 0 ∧ -1 ≤ Z 0 ∧ Z 0 ≤ 1}
+  have hconv : Convex ℝ B := by
+    rintro x ⟨hx1, hx0lo, hx0hi⟩ y ⟨hy1, hy0lo, hy0hi⟩ a b ha hb hab
+    refine ⟨?_, ?_, ?_⟩
+    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul, hx1, hy1, mul_zero, add_zero]
+    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      nlinarith
+    · simp only [PiLp.add_apply, PiLp.smul_apply, smul_eq_mul]
+      nlinarith
+  have hsub : ({mkPlane (-1) 0, mkPlane 1 0} : Set Plane) ⊆ B := by
+    intro Z hZ
+    rcases hZ with rfl | hZ
+    · simp [B, mkPlane_zero, mkPlane_one]
+    · rw [mem_singleton_iff.mp hZ]
+      simp [B, mkPlane_zero, mkPlane_one]
+  exact (convexHull_min hsub hconv) hX
+
+/-- The nontrivial compact convex segment `counterexampleSegment = conv{(-1, 0), (1, 0)}` has
+empty interior, and the exterior point `(2, 0) ∉ counterexampleSegment` sees it under angle `0`, so
+`(2, 0)` lies outside `⋃ α ∈ Ioo 0 Real.pi, isoptic counterexampleSegment α`. -/
+theorem erratum_foliation_empty_interior :
+    mkPlane (-1) 0 ∈ (counterexampleSegment : Set Plane) ∧
+    mkPlane 1 0 ∈ (counterexampleSegment : Set Plane) ∧
+    mkPlane (-1) 0 ≠ mkPlane 1 0 ∧
+    interior (counterexampleSegment : Set Plane) = ∅ ∧
+    mkPlane 2 0 ∉ (counterexampleSegment : Set Plane) ∧
+    angleOfSight counterexampleSegment (mkPlane 2 0) = 0 ∧
+    mkPlane 2 0 ∉ ⋃ α ∈ Ioo 0 Real.pi, isoptic counterexampleSegment α := by
+  have hm1 : mkPlane (-1) 0 ∈ (counterexampleSegment : Set Plane) :=
+    subset_convexHull ℝ _ (mem_insert _ _)
+  have hp1 : mkPlane 1 0 ∈ (counterexampleSegment : Set Plane) :=
+    subset_convexHull ℝ _ (by simp)
+  have hne : mkPlane (-1) 0 ≠ mkPlane 1 0 := by
+    intro h
+    have h0 := congr_arg (fun p : Plane ↦ p 0) h
+    simp only [mkPlane_zero] at h0
+    norm_num at h0
+  have hint : interior (counterexampleSegment : Set Plane) = ∅ := by
+    rw [Set.eq_empty_iff_forall_notMem]
+    intro X hX
+    have hX_mem : X ∈ (counterexampleSegment : Set Plane) := interior_subset hX
+    have hX_bd := mem_counterexampleSegment_bounds hX_mem
+    obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp (mem_interior_iff_mem_nhds.mp hX)
+    have he1_norm : ‖mkPlane (0 : ℝ) 1‖ = 1 := by
+      have hsq : ‖mkPlane (0 : ℝ) 1‖ ^ 2 = 1 := by
+        rw [norm_sq_plane_eq, mkPlane_zero, mkPlane_one]
+        norm_num
+      nlinarith [norm_nonneg (mkPlane (0 : ℝ) 1)]
+    have hy_ball : X + (ε / 2) • mkPlane 0 1 ∈ Metric.ball X ε := by
+      rw [Metric.mem_ball, dist_self_add_left, norm_smul,
+        Real.norm_of_nonneg (by positivity), he1_norm, mul_one]
+      linarith
+    have hy_bd := mem_counterexampleSegment_bounds (hball hy_ball)
+    have hy1 : (X + (ε / 2) • mkPlane 0 1) 1 = ε / 2 := by
+      simp [mkPlane_one, hX_bd.1]
+    linarith [hy_bd.1]
+  have hp2_not_mem : mkPlane 2 0 ∉ (counterexampleSegment : Set Plane) := by
+    intro hmem
+    have h := mem_counterexampleSegment_bounds hmem
+    simp only [mkPlane_zero] at h
+    norm_num at h
+  have hang0 : angleOfSight counterexampleSegment (mkPlane 2 0) = 0 := by
+    refine le_antisymm ?_ (angleOfSight_nonneg counterexampleSegment (mkPlane 2 0))
+    rw [angleOfSight_le_iff]
+    intro Q₁ hQ₁ Q₂ hQ₂
+    have hbd₁ := mem_counterexampleSegment_bounds hQ₁
+    have hbd₂ := mem_counterexampleSegment_bounds hQ₂
+    have hq₁_eq : Q₁ - mkPlane 2 0 = (2 - Q₁ 0) • mkPlane (-1) 0 := by
+      apply plane_eq_of_coords <;> simp [mkPlane_zero, mkPlane_one, hbd₁.1]
+    have hq₂_eq : Q₂ - mkPlane 2 0 = (2 - Q₂ 0) • mkPlane (-1) 0 := by
+      apply plane_eq_of_coords <;> simp [mkPlane_zero, mkPlane_one, hbd₂.1]
+    have hne_u : mkPlane (-1) 0 ≠ 0 := by
+      intro h
+      have h0 := congr_arg (fun p : Plane ↦ p 0) h
+      simp only [mkPlane_zero, PiLp.zero_apply] at h0
+      norm_num at h0
+    rw [hq₁_eq, hq₂_eq,
+      InnerProductGeometry.angle_smul_left_of_pos _ _ (by linarith [hbd₁.2.2]),
+      InnerProductGeometry.angle_smul_right_of_pos _ _ (by linarith [hbd₂.2.2]),
+      InnerProductGeometry.angle_self hne_u]
+  refine ⟨hm1, hp1, hne, hint, hp2_not_mem, hang0, ?_⟩
+  simp only [mem_iUnion, exists_prop, mem_Ioo, mem_isoptic_iff]
+  rintro ⟨α, ⟨hα0, _⟩, _, hαeq⟩
+  linarith
 
 end Papers.arxiv_2504_02907

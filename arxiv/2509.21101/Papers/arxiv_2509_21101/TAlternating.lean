@@ -19,12 +19,12 @@ public import Papers.arxiv_2509_21101.EqualAndSymmetric
 This module formalizes Section 3.3 of Kalita, Prajapati, and Sharma (*On structured condition
 number of rational matrix functions*, `arXiv:2509.21101`):
 
-1. **Theorem 3.8** (`\label{eq:Teven}`): exact formula
+1. **Theorem 3.8**: exact formula
    $\kappa^{\mathrm{even}_T}(\lambda, G) = \beta \cdot \kappa(\lambda, G)$ (`scond_tEven_eq`),
    split-parity numerator identity (`tEvenNum_eq_odd`, `tEvenNum_eq_even`), and equality
    characterizations for $\lambda \neq 0$ (`scond_tEven_eq_ucond_iff`) and $\lambda = 0$
    (`scond_tEven_zero_eq_ucond_iff`).
-2. **Theorem 3.9** (`\label{eq:Todd}`): exact formula
+2. **Theorem 3.9**: exact formula
    $\kappa^{\mathrm{odd}_T}(\lambda, G) = \gamma \cdot \kappa(\lambda, G)$ (`scond_tOdd_eq`),
    split-parity numerator identity (`tOddNum_eq_odd`, `tOddNum_eq_even`), and equality
    characterization $\kappa^{\mathrm{odd}_T}(\lambda, G) = \kappa(\lambda, G) \iff x^T y = 0$
@@ -32,12 +32,12 @@ number of rational matrix functions*, `arXiv:2509.21101`):
 
 ## Source correspondence
 
-- Theorem 3.8 (`\label{eq:Teven}`): `tEvenNum`, `scond_tEven_eq`, `scond_tEven_eq_ucond_iff`,
+- Theorem 3.8: `tEvenNum`, `scond_tEven_eq`, `scond_tEven_eq_ucond_iff`,
   `scond_tEven_zero_eq_ucond_iff`.
-- Theorem 3.9 (`\label{eq:Todd}`): `tOddNum`, `scond_tOdd_eq`, `scond_tOdd_eq_ucond_iff`.
+- Theorem 3.9: `tOddNum`, `scond_tOdd_eq`, `scond_tOdd_eq_ucond_iff`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -50,10 +50,10 @@ section TAlternating
 
 variable {d m n : ℕ}
 
-/-- Numerator of the $T$-even scaling factor $\beta$ in Theorem 3.8 (`\label{eq:Teven}`):
+/-- Numerator of the $T$-even scaling factor $\beta$ in Theorem 3.8:
 $\sum_{k \text{ even}} |\lambda|^k + c \sum_{k \text{ odd}} |\lambda|^k +
 \sum_{j \in X_e} |w_j(\lambda)| + c \sum_{j \in X_o} |w_j(\lambda)|$. -/
-noncomputable def tEvenNum (d m : ℕ) (isEven : Fin m → Bool)
+@[expose] noncomputable def tEvenNum (d m : ℕ) (isEven : Fin m → Bool)
     (G : RationalMatrixFunction d m n) (lam : ℂ) (c : ℝ) : ℝ :=
   (∑ k : Fin (d + 1), (if Even k.1 then 1 else c) * ‖lam‖ ^ k.1) +
     ∑ j : Fin m, (if isEven j then 1 else c) * ‖G.weight j lam‖
@@ -65,10 +65,10 @@ theorem tEvenNum_def (d m : ℕ) (isEven : Fin m → Bool)
       (∑ k : Fin (d + 1), (if Even k.1 then 1 else c) * ‖lam‖ ^ k.1) +
         ∑ j : Fin m, (if isEven j then 1 else c) * ‖G.weight j lam‖ := rfl
 
-/-- Numerator of the $T$-odd scaling factor $\gamma$ in Theorem 3.9 (`\label{eq:Todd}`):
+/-- Numerator of the $T$-odd scaling factor $\gamma$ in Theorem 3.9:
 $c \sum_{k \text{ even}} |\lambda|^k + \sum_{k \text{ odd}} |\lambda|^k +
 c \sum_{j \in X_e} |w_j(\lambda)| + \sum_{j \in X_o} |w_j(\lambda)|$. -/
-noncomputable def tOddNum (d m : ℕ) (isEven : Fin m → Bool)
+@[expose] noncomputable def tOddNum (d m : ℕ) (isEven : Fin m → Bool)
     (G : RationalMatrixFunction d m n) (lam : ℂ) (c : ℝ) : ℝ :=
   (∑ k : Fin (d + 1), (if Even k.1 then c else 1) * ‖lam‖ ^ k.1) +
     ∑ j : Fin m, (if isEven j then c else 1) * ‖G.weight j lam‖
@@ -223,11 +223,12 @@ private theorem inner_conjVec_eq_zero_of_sqrt_eq_one {n : ℕ}
   have hnorm0 : ‖⟪conjVec x, y⟫_ℂ‖ = 0 := by nlinarith [norm_nonneg ⟪conjVec x, y⟫_ℂ]
   exact norm_eq_zero.mp hnorm0
 
-/-- **Theorem 3.8** (`\label{eq:Teven}`, Section 3.3): For a $T$-even RMF $G$ and normalized
-eigentriplet $(\lambda, x, y)$,
+/-- **Theorem 3.8** (Section 3.3): For a $T$-even RMF $G$ and normalized
+eigentriplet $(\lambda, x, y)$ at a simple eigenvalue $\lambda$,
 $\kappa^{\mathrm{even}_T}(\lambda, G) = \beta \cdot \kappa(\lambda, G)$. -/
 theorem scond_tEven_eq (G : RationalMatrixFunction d m n) (isEven : Fin m → Bool)
-    (lam : ℂ) {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
+    {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
     scond (tEvenSet d m n isEven) G lam x y =
       (tEvenNum d m isEven G lam (Real.sqrt (1 - ‖⟪conjVec x, y⟫_ℂ‖ ^ 2)) /
         unstrWeightSum G lam) * ucond G lam x y := by
@@ -237,7 +238,9 @@ theorem scond_tEven_eq (G : RationalMatrixFunction d m n) (isEven : Fin m → Bo
   have hc_symm : Real.sqrt (1 - ‖⟪conjVec y, x⟫_ℂ‖ ^ 2) = c := by
     rw [inner_conjVec_symm y x]
   have hunstr_ne : unstrWeightSum G lam ≠ 0 := (unstrWeightSum_pos G lam).ne'
-  rw [ucond_eq G htrip, scond_def, div_mul_div_cancel₀ hunstr_ne]
+  rw [ucond_eq G hsimple htrip,
+    scond_eq_scondVar (tEvenSet_isRealSubspace isEven).toIsRealCone G hsimple htrip,
+    scondVar_def, div_mul_div_cancel₀ hunstr_ne]
   congr 1
   have ⟨hne, hbdd⟩ :=
     scond_set_nonempty_bddAbove (tEvenSet_isRealSubspace isEven).zero_mem G lam hx1 hy1
@@ -371,7 +374,7 @@ theorem scond_tEven_eq_ucond_iff (G : RationalMatrixFunction d m n) (isEven : Fi
     (hassump : G.SatisfiesAssumption lam) {x y : EuclideanSpace ℂ (Fin n)}
     (htrip : G.IsEigenTriplet lam x y) :
     scond (tEvenSet d m n isEven) G lam x y = ucond G lam x y ↔ ⟪conjVec x, y⟫_ℂ = 0 := by
-  rw [scond_tEven_eq G isEven lam htrip]
+  rw [scond_tEven_eq G isEven hassump.1 htrip]
   have hu_pos : 0 < ucond G lam x y := ucond_pos G hassump.1 htrip
   have hunstr_pos : 0 < unstrWeightSum G lam := unstrWeightSum_pos G lam
   let c : ℝ := Real.sqrt (1 - ‖⟪conjVec x, y⟫_ℂ‖ ^ 2)
@@ -416,7 +419,7 @@ theorem scond_tEven_zero_eq_ucond_iff (G : RationalMatrixFunction d m n) (isEven
     {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet 0 x y) :
     scond (tEvenSet d m n isEven) G 0 x y = ucond G 0 x y ↔
       ⟪conjVec x, y⟫_ℂ = 0 ∨ ∀ j : Fin m, isEven j = true := by
-  rw [scond_tEven_eq G isEven 0 htrip]
+  rw [scond_tEven_eq G isEven hassump.1 htrip]
   have hu_pos : 0 < ucond G 0 x y := ucond_pos G hassump.1 htrip
   have hunstr_pos : 0 < unstrWeightSum G 0 := unstrWeightSum_pos G 0
   let c : ℝ := Real.sqrt (1 - ‖⟪conjVec x, y⟫_ℂ‖ ^ 2)
@@ -468,11 +471,12 @@ theorem scond_tEven_zero_eq_ucond_iff (G : RationalMatrixFunction d m n) (isEven
       change (tEvenNum d m isEven G 0 c / unstrWeightSum G 0) * ucond G 0 x y = ucond G 0 x y
       rw [hnum_eq, div_self hunstr_pos.ne', one_mul]
 
-/-- **Theorem 3.9** (`\label{eq:Todd}`, Section 3.3): For a $T$-odd RMF $G$ and normalized
-eigentriplet $(\lambda, x, y)$,
+/-- **Theorem 3.9** (Section 3.3): For a $T$-odd RMF $G$ and normalized
+eigentriplet $(\lambda, x, y)$ at a simple eigenvalue $\lambda$,
 $\kappa^{\mathrm{odd}_T}(\lambda, G) = \gamma \cdot \kappa(\lambda, G)$. -/
 theorem scond_tOdd_eq (G : RationalMatrixFunction d m n) (isEven : Fin m → Bool)
-    (lam : ℂ) {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
+    {lam : ℂ} (hsimple : G.IsSimpleEigenvalue lam) {x y : EuclideanSpace ℂ (Fin n)}
+    (htrip : G.IsEigenTriplet lam x y) :
     scond (tOddSet d m n isEven) G lam x y =
       (tOddNum d m isEven G lam (Real.sqrt (1 - ‖⟪conjVec x, y⟫_ℂ‖ ^ 2)) /
         unstrWeightSum G lam) * ucond G lam x y := by
@@ -482,7 +486,9 @@ theorem scond_tOdd_eq (G : RationalMatrixFunction d m n) (isEven : Fin m → Boo
   have hc_symm : Real.sqrt (1 - ‖⟪conjVec y, x⟫_ℂ‖ ^ 2) = c := by
     rw [inner_conjVec_symm y x]
   have hunstr_ne : unstrWeightSum G lam ≠ 0 := (unstrWeightSum_pos G lam).ne'
-  rw [ucond_eq G htrip, scond_def, div_mul_div_cancel₀ hunstr_ne]
+  rw [ucond_eq G hsimple htrip,
+    scond_eq_scondVar (tOddSet_isRealSubspace isEven).toIsRealCone G hsimple htrip,
+    scondVar_def, div_mul_div_cancel₀ hunstr_ne]
   congr 1
   have ⟨hne, hbdd⟩ :=
     scond_set_nonempty_bddAbove (tOddSet_isRealSubspace isEven).zero_mem G lam hx1 hy1
@@ -619,7 +625,7 @@ theorem scond_tOdd_eq_ucond_iff (G : RationalMatrixFunction d m n) (isEven : Fin
     {lam : ℂ} (hassump : G.SatisfiesAssumption lam)
     {x y : EuclideanSpace ℂ (Fin n)} (htrip : G.IsEigenTriplet lam x y) :
     scond (tOddSet d m n isEven) G lam x y = ucond G lam x y ↔ ⟪conjVec x, y⟫_ℂ = 0 := by
-  rw [scond_tOdd_eq G isEven lam htrip]
+  rw [scond_tOdd_eq G isEven hassump.1 htrip]
   have hu_pos : 0 < ucond G lam x y := ucond_pos G hassump.1 htrip
   have hunstr_pos : 0 < unstrWeightSum G lam := unstrWeightSum_pos G lam
   let c : ℝ := Real.sqrt (1 - ‖⟪conjVec x, y⟫_ℂ‖ ^ 2)

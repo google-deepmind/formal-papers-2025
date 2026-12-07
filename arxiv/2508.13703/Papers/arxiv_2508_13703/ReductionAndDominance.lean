@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolai Antonov, Prěmysl Šůcha, Mikoláš
    Janota, Jan Hůla, "Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for
-   Single-Machine Scheduling", arXiv:2508.13703 (v1), https://arxiv.org/abs/2508.13703, DOI:
+   Single-Machine Scheduling", arXiv:2508.13703 (v2), https://arxiv.org/abs/2508.13703, DOI:
    https://doi.org/10.1016/j.cor.2025.107281. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes the reduced problem construction and Reduction Theorem (`\label{the:reduction_theorem}`,
 Section 4.2, Equations (1)–(3)) and the pairwise Dominance Rule (`\label{the:dominance_theorem}`,
-Section 5.2.1) of Antonov, Šůcha, Janota, and Hůla (`arXiv:2508.13703v1`, citing Baptiste et al.,
+Section 5.2.1) of Antonov, Šůcha, Janota, and Hůla (`arXiv:2508.13703v2`, citing Baptiste et al.,
 2010).
 
 ## Main declarations
@@ -55,7 +55,7 @@ Corresponds to `main.tex`:
 
 ## Formalization notes
 
-In `main.tex` (`arXiv:2508.13703v1`,
+In `main.tex` (`arXiv:2508.13703v2`,
 `\label{the:reduction_theorem}`), the prose before Theorem 1 assumes job `j` is fixed as early
 (`D_j = d_j`) or tardy (`D_j = \tilde{d}_j`), whereas the theorem statement omits `j ∈ E_s` in
 the `D_j = d_j` case and writes exact set equality `E'_s = E_s \setminus \{j\}` rather than

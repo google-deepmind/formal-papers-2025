@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the weight admissibility characterization and two-sided tail-sum recurrence
 brackets from Section 3.2 of *Explicit Construction of Approximate Kolmogorov Superpositions with
-C2 Smoothness* (`arXiv:2508.04392v1`).
+C2 Smoothness* (`arXiv:2508.04392v2`).
 
 ## Main declarations
 

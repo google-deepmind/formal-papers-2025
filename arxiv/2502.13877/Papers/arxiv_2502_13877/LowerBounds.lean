@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ray Li, Nikhil Shagrithaya, "Near-Optimal
-   List-Recovery of Linear Code Families", arXiv:2502.13877 (v1),
+   List-Recovery of Linear Code Families", arXiv:2502.13877 (v2),
    https://arxiv.org/abs/2502.13877. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import TauCeti.InformationTheory.Coding.Systematic.Basic
 
 This module formalizes Section 5 (`\label{sec:list-rec-impossibility}`, `main.tex` lines 353–406)
 and Theorem 1.3 (`\label{thm:lb}`, `main.tex` lines 146–149) of Ray Li and Nikhil Shagrithaya,
-*"Near-Optimal List-Recovery of Linear Code Families"* (`arXiv:2502.13877v1`):
+*"Near-Optimal List-Recovery of Linear Code Families"* (`arXiv:2502.13877v2`):
 
 * **Footnote 2 (`main.tex` line 387)**: For `k > 2 * R ^ 2 / ε ^ 2`, `k' = ⌈(ε / R) * k⌉₊`, and
   `m = (k - 1) / (k' + 1)`, we have `⌊R / ε⌋₊ ≤ m + 1` (`footnote_2_exponent_ge_floor`).

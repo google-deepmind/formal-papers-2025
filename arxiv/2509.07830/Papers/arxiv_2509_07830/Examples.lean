@@ -20,7 +20,7 @@ import Mathlib.Topology.UrysohnsLemma
 /-!
 # Section 3 Examples: Disjoint Unions, Stone--Čech Remainder, $L(D)$, and $\alpha D$
 
-This module formalizes Examples 3.7, 3.8 (`\label{fati}`), and 3.9 of A. R. Aliabad and
+This module formalizes Examples 3.7, 3.8, and 3.9 of A. R. Aliabad and
 A. Taherifar, *An extension of $F$-spaces and its applications* (`arXiv:2509.07830`):
 
 - **Example 3.7**: disjoint-union invariance of $WCF$-spaces, cozero-complemented spaces, and
@@ -33,7 +33,7 @@ A. Taherifar, *An extension of $F$-spaces and its applications* (`arXiv:2509.078
   `isFSpace_stoneCechRemainderNat`, `not_isCozeroComplemented_stoneCechRemainderNat`), and the
   unconditional $T_{3.5}$ witness `exists_t35_isWCFSpace_not_isCozeroComplemented_not_isFSpace`
   via $(\beta\mathbb{N} \setminus \mathbb{N}) \oplus [0, 1]$.
-- **Example 3.8 (`\label{fati}`, Gillman–Jerison 14.N)**: the one-point Lindelöfication
+- **Example 3.8 (Gillman–Jerison 14.N)**: the one-point Lindelöfication
   `TopologicalSpace.OnePointLindelof D` is a $P$-space and hence a $WCF$-space
   (`isWCFSpace_onePointLindelof`), while for any uncountable type $D$ (and in particular
   $D = \mathbb{R}$) it is not a $WED$-space (`not_isWEDSpace_onePointLindelof_of_uncountable`,
@@ -59,8 +59,7 @@ A. Taherifar, *An extension of $F$-spaces and its applications* (`arXiv:2509.078
 
 ## Source correspondence
 
-- `AN_EXTENSION_OF_F-SP.new.tex`: Examples 3.7, 3.8
-  (`\label{fati}`), and 3.9.
+- `AN_EXTENSION_OF_F-SP.new.tex`: Examples 3.7, 3.8, and 3.9.
 
 ## Formalization notes
 
@@ -989,7 +988,7 @@ theorem exists_t35_isWCFSpace_not_isCozeroComplemented_not_isFSpace :
 
 end Example37
 
-/-! ### 2. Example 3.8 (`\label{fati}`): $L(D)$ is a $WCF$-Space but not a $WED$-Space -/
+/-! ### 2. Example 3.8: $L(D)$ is a $WCF$-Space but not a $WED$-Space -/
 
 section Example38
 
@@ -1013,13 +1012,13 @@ private lemma isWCFSpace_of_isPSpace {X : Type*} [TopologicalSpace X]
     disjoint_compl_left, Subset.rfl,
     fun y hyB ↦ by_contra fun hyf ↦ Set.disjoint_left.mp hdisj hyf hyB⟩
 
-/-- **Example 3.8 (`\label{fati}`, part 1)**: For any type $D$, the one-point Lindelöfication
+/-- **Example 3.8 (part 1)**: For any type $D$, the one-point Lindelöfication
 `TopologicalSpace.OnePointLindelof D` is a $P$-space, hence a $WCF$-space. -/
 theorem isWCFSpace_onePointLindelof (D : Type*) :
     IsWCFSpace (TopologicalSpace.OnePointLindelof D) :=
   isWCFSpace_of_isPSpace inferInstance
 
-/-- **Example 3.8 (`\label{fati}`, Gillman–Jerison 14.N)**: For any uncountable type $D$, the
+/-- **Example 3.8 (Gillman–Jerison 14.N)**: For any uncountable type $D$, the
 one-point Lindelöfication $L(D)$ is not a $WED$-space. -/
 theorem not_isWEDSpace_onePointLindelof_of_uncountable (D : Type*) [Uncountable D] :
     ¬ IsWEDSpace (TopologicalSpace.OnePointLindelof D) := by
@@ -1106,7 +1105,7 @@ theorem not_isWEDSpace_onePointLindelof_of_uncountable (D : Type*) [Uncountable 
     exact h12_open.interior_eq.symm.subset ⟨hinf₁, hinf₂⟩
   exact Set.disjoint_left.mp hZdisj hinf_int.1 hinf_int.2
 
-/-- **Example 3.8 (`\label{fati}`, Gillman–Jerison 14.N)**: The one-point Lindelöfication
+/-- **Example 3.8 (Gillman–Jerison 14.N)**: The one-point Lindelöfication
 $L(\mathbb{R})$ of the uncountable discrete space $\mathbb{R}$ is a $WCF$-space that is not a
 $WED$-space. -/
 theorem not_isWEDSpace_onePointLindelof_real :

@@ -24,16 +24,22 @@ three-dimensional Lorentzian Walker manifolds.
 
 * `Papers.arxiv_2508_10217.IsWalkerReducedSolitonSystemIndepX`,
   `Papers.arxiv_2508_10217.isWalkerReducedSolitonSystem_of_partialX_eq_zero_iff`,
-  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_indepX_quadY_walkerBox3_iff`: repaired
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_of_isWalkerReducedSolitonSystemIndepX`,
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_indepX_quadY_walkerBox3_iff`,
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_indepX_quadY_local_iff`: repaired
   Corollary 3.2 (`eq3.7`) for `f(t,x,y) = a(t) y² + b(t) y + d(t)`.
 * `Papers.arxiv_2508_10217.walkerFlatSolitonA`,
   `Papers.arxiv_2508_10217.IsFlatWalkerReducedSolitonSystem`,
   `Papers.arxiv_2508_10217.isWalkerReducedSolitonSystem_flat_iff`,
-  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_flat_quadY_walkerBox3_iff`: repaired
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_of_isFlatWalkerReducedSolitonSystem`,
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_flat_quadY_walkerBox3_iff`,
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_flat_quadY_local_iff`: repaired
   Corollary 3.3 (`eq3.8`) for flat 3D Walker manifolds `f(y) = α y² + β y + γ`.
 * `Papers.arxiv_2508_10217.IsStrictWalkerReducedSolitonSystem`,
   `Papers.arxiv_2508_10217.isWalkerReducedSolitonSystem_strict_iff`,
-  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_strict_quadY_walkerBox3_iff`: repaired
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_of_isStrictWalkerReducedSolitonSystem`,
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_strict_quadY_walkerBox3_iff`,
+  `Papers.arxiv_2508_10217.isPseudoRicciSoliton_strict_quadY_local_iff`: repaired
   Corollary 3.4 (`eq3.12`) for strict 3D Walker manifolds `f(x,y) = a(x) y² + b(x) y + d(x)`.
 * `Papers.arxiv_2508_10217.exists_nontrivial_lorentzian_walker_ricciSoliton`,
   `Papers.arxiv_2508_10217.exists_nontrivial_lorentzian_walker_shrinking_soliton`,
@@ -47,11 +53,17 @@ three-dimensional Lorentzian Walker manifolds.
 
 * Section 3 of Diatta, Ciss, and Diallo (`arXiv:2508.10217`):
   - Corollary 3.2: `IsWalkerReducedSolitonSystemIndepX`,
-    `isPseudoRicciSoliton_indepX_quadY_walkerBox3_iff`.
+    `isPseudoRicciSoliton_of_isWalkerReducedSolitonSystemIndepX`,
+    `isPseudoRicciSoliton_indepX_quadY_walkerBox3_iff`,
+    `isPseudoRicciSoliton_indepX_quadY_local_iff`.
   - Corollary 3.3: `IsFlatWalkerReducedSolitonSystem`,
-    `isPseudoRicciSoliton_flat_quadY_walkerBox3_iff`.
+    `isPseudoRicciSoliton_of_isFlatWalkerReducedSolitonSystem`,
+    `isPseudoRicciSoliton_flat_quadY_walkerBox3_iff`,
+    `isPseudoRicciSoliton_flat_quadY_local_iff`.
   - Corollary 3.4: `IsStrictWalkerReducedSolitonSystem`,
-    `isPseudoRicciSoliton_strict_quadY_walkerBox3_iff`.
+    `isPseudoRicciSoliton_of_isStrictWalkerReducedSolitonSystem`,
+    `isPseudoRicciSoliton_strict_quadY_walkerBox3_iff`,
+    `isPseudoRicciSoliton_strict_quadY_local_iff`.
   - Abstract and Section 2 existence of non-trivial (non-Einstein) Ricci solitons on 3D
     Lorentzian Walker manifolds: `exists_nontrivial_lorentzian_walker_ricciSoliton` and
     shrinking/steady/expanding specializations.
@@ -147,6 +159,34 @@ theorem isWalkerReducedSolitonSystem_of_partialX_eq_zero_iff {U : Opens E3} {f H
     refine ⟨h1, h2, h3, h4, h5, h6, ?_⟩
     linarith
 
+private theorem partialCoord_quadY_eq_zero {U : Opens E3} {f a b d : E3 → ℝ}
+    (ha : ContDiffOn ℝ ∞ a (U : Set E3)) (hb : ContDiffOn ℝ ∞ b (U : Set E3))
+    (hd : ContDiffOn ℝ ∞ d (U : Set E3))
+    (hf_eq : ∀ q ∈ (U : Set E3), f q = a q * q 2 ^ 2 + b q * q 2 + d q)
+    (i : Fin 3) (hi : i ≠ 2)
+    (hai : ∀ q ∈ (U : Set E3), partialCoord i a q = 0)
+    (hbi : ∀ q ∈ (U : Set E3), partialCoord i b q = 0)
+    (hdi : ∀ q ∈ (U : Set E3), partialCoord i d q = 0)
+    {p : E3} (hp : p ∈ (U : Set E3)) :
+    partialCoord i f p = 0 := by
+  have heq := partialCoord_eqOn_of_eqOn hf_eq i hp
+  have ha_d := differentiableAt_of_contDiffOn ha hp
+  have hb_d := differentiableAt_of_contDiffOn hb hp
+  have hd_d := differentiableAt_of_contDiffOn hd hp
+  have hy_d : DifferentiableAt ℝ (fun q : E3 ↦ q 2) p := differentiableAt_coord 2 p
+  have hy2_d : DifferentiableAt ℝ (fun q : E3 ↦ q 2 ^ 2) p := by
+    simpa only [sq] using hy_d.fun_mul hy_d
+  have hy2_i : partialCoord i (fun q : E3 ↦ q 2 ^ 2) p = 0 := by
+    have hsq : (fun q : E3 ↦ q 2 ^ 2) = fun q : E3 ↦ q 2 * q 2 := by funext q; ring
+    rw [hsq, partialCoord_mul hy_d hy_d i, partialCoord_proj]
+    simp [hi]
+  rw [heq,
+    partialCoord_add ((ha_d.fun_mul hy2_d).fun_add (hb_d.fun_mul hy_d)) hd_d i,
+    partialCoord_add (ha_d.fun_mul hy2_d) (hb_d.fun_mul hy_d) i,
+    partialCoord_mul ha_d hy2_d i, partialCoord_mul hb_d hy_d i,
+    hy2_i, partialCoord_proj, hai p hp, hbi p hp, hdi p hp]
+  simp [hi]
+
 /-- **Repaired Corollary 3.2 (box equivalence for `f(t, x, y) = a y² + b y + d` with
 `∂_x a = ∂_x b = ∂_x d = 0`)**: on any open box `U = walkerBox3 t₀ t₁ x₀ x₁ y₀ y₁` (`t₀ < t₁`,
 `x₀ < x₁`), when `a, b, d` are smooth and independent of `x` (in particular for
@@ -179,29 +219,62 @@ theorem isPseudoRicciSoliton_indepX_quadY_walkerBox3_iff {t₀ t₁ x₀ x₁ y�
           walkerFieldCoeff (walkerBox3 t₀ t₁ x₀ x₁ y₀ y₁) X 2 p =
             walkerSolitonC H K ε p := by
   let U := walkerBox3 t₀ t₁ x₀ x₁ y₀ y₁
-  have hfx : ∀ p ∈ (U : Set E3), partialX f p = 0 := by
-    intro p hp
-    have heq := partialCoord_eqOn_of_eqOn hf_eq 1 hp
-    have ha_d := differentiableAt_of_contDiffOn ha hp
-    have hb_d := differentiableAt_of_contDiffOn hb hp
-    have hd_d := differentiableAt_of_contDiffOn hd hp
-    have hy_d : DifferentiableAt ℝ (fun q : E3 ↦ q 2) p := differentiableAt_coord 2 p
-    have hy2_d : DifferentiableAt ℝ (fun q : E3 ↦ q 2 ^ 2) p := by
-      simpa only [sq] using hy_d.fun_mul hy_d
-    have hy2_x : partialCoord 1 (fun q : E3 ↦ q 2 ^ 2) p = 0 := by
-      have hsq : (fun q : E3 ↦ q 2 ^ 2) = fun q : E3 ↦ q 2 * q 2 := by funext q; ring
-      rw [hsq, partialCoord_mul hy_d hy_d 1, partialCoord_proj]
-      simp
-    rw [partialX_def, heq,
-      partialCoord_add ((ha_d.fun_mul hy2_d).fun_add (hb_d.fun_mul hy_d)) hd_d 1,
-      partialCoord_add (ha_d.fun_mul hy2_d) (hb_d.fun_mul hy_d) 1,
-      partialCoord_mul ha_d hy2_d 1, partialCoord_mul hb_d hy_d 1,
-      hy2_x, partialCoord_proj, ← partialX_def, ← partialX_def, ← partialX_def,
-      hax p hp, hbx p hp, hdx p hp]
-    simp
+  have hfx : ∀ p ∈ (U : Set E3), partialX f p = 0 := fun p hp ↦
+    (partialX_def f p).trans (partialCoord_quadY_eq_zero ha hb hd hf_eq 1 (by decide)
+      (fun q hq ↦ (partialX_def a q).symm.trans (hax q hq))
+      (fun q hq ↦ (partialX_def b q).symm.trans (hbx q hq))
+      (fun q hq ↦ (partialX_def d q).symm.trans (hdx q hq)) hp)
   rw [isPseudoRicciSoliton_walkerBox3_iff ht hx hf hε X lam]
   refine and_congr_right fun _ ↦ exists₃_congr fun H K N ↦ ?_
   rw [isWalkerReducedSolitonSystem_of_partialX_eq_zero_iff hfx ε lam]
+
+/-- **Sufficiency direction of repaired Corollary 3.2 on arbitrary open subsets `U ⊆ ℝ³`**: when
+`∂_x f = 0` on `U` and `(H, K, N)` satisfies `IsWalkerReducedSolitonSystemIndepX U f H K N ε lam`,
+`X` defines a Ricci soliton on `(U, g_f)`. -/
+theorem isPseudoRicciSoliton_of_isWalkerReducedSolitonSystemIndepX {U : Opens E3}
+    {f H K N : E3 → ℝ} (hf : ContDiffOn ℝ ∞ f (U : Set E3))
+    (hfx : ∀ q ∈ (U : Set E3), partialX f q = 0) {ε : ℝ} (hε : ε ^ 2 = 1) (lam : ℝ)
+    (hsys : IsWalkerReducedSolitonSystemIndepX U f H K N ε lam) :
+    IsPseudoRicciSoliton (walkerMetric U f hf ε hε)
+      (walkerField U (fun q ↦ mkWalkerPt (walkerSolitonA f H K N ε lam q)
+        (walkerSolitonB H lam q) (walkerSolitonC H K ε q))) lam :=
+  isPseudoRicciSoliton_of_isWalkerReducedSolitonSystem hf hε lam
+    ((isWalkerReducedSolitonSystem_of_partialX_eq_zero_iff hfx ε lam).2 hsys)
+
+/-- **Repaired Corollary 3.2 (local equivalence on arbitrary open subsets `U ⊆ ℝ³` for
+`f(t, x, y) = a y² + b y + d` with `∂_x a = ∂_x b = ∂_x d = 0`)**: on any open subset
+`U : Opens E3`, `(U, g_f, X, λ)` is a Ricci soliton if and only if `X` is smooth and locally on
+open neighborhoods `V ⊆ U` has coordinate functions
+`(walkerSolitonA, walkerSolitonB, walkerSolitonC)` for `(H, K, N)` solving the repaired
+`x`-independent reduced system. -/
+theorem isPseudoRicciSoliton_indepX_quadY_local_iff {U : Opens E3} {f a b d : E3 → ℝ}
+    (hf : ContDiffOn ℝ ∞ f (U : Set E3))
+    (ha : ContDiffOn ℝ ∞ a (U : Set E3)) (hb : ContDiffOn ℝ ∞ b (U : Set E3))
+    (hd : ContDiffOn ℝ ∞ d (U : Set E3))
+    (hf_eq : ∀ q ∈ (U : Set E3), f q = a q * q 2 ^ 2 + b q * q 2 + d q)
+    (hax : ∀ q ∈ (U : Set E3), partialX a q = 0)
+    (hbx : ∀ q ∈ (U : Set E3), partialX b q = 0)
+    (hdx : ∀ q ∈ (U : Set E3), partialX d q = 0)
+    {ε : ℝ} (hε : ε ^ 2 = 1) (X : Π p : U, TangentSpace I3 p) (lam : ℝ) :
+    IsPseudoRicciSoliton (walkerMetric U f hf ε hε) X lam ↔
+      ContMDiff I3 I3.tangent ∞ (fun p : U ↦ TotalSpace.mk' E3 p (X p)) ∧
+      ∀ p ∈ (U : Set E3), ∃ V : Opens E3, p ∈ (V : Set E3) ∧ (V : Set E3) ⊆ (U : Set E3) ∧
+        ∃ H K N : E3 → ℝ,
+          IsWalkerReducedSolitonSystemIndepX V f H K N ε lam ∧
+          ∀ q ∈ (V : Set E3),
+            walkerFieldCoeff U X 0 q = walkerSolitonA f H K N ε lam q ∧
+            walkerFieldCoeff U X 1 q = walkerSolitonB H lam q ∧
+            walkerFieldCoeff U X 2 q = walkerSolitonC H K ε q := by
+  have hfx : ∀ p ∈ (U : Set E3), partialX f p = 0 := fun p hp ↦
+    (partialX_def f p).trans (partialCoord_quadY_eq_zero ha hb hd hf_eq 1 (by decide)
+      (fun q hq ↦ (partialX_def a q).symm.trans (hax q hq))
+      (fun q hq ↦ (partialX_def b q).symm.trans (hbx q hq))
+      (fun q hq ↦ (partialX_def d q).symm.trans (hdx q hq)) hp)
+  rw [isPseudoRicciSoliton_walkerMetric_local_iff hf hε X lam]
+  refine and_congr_right fun _ ↦ forall₂_congr fun p _ ↦
+    exists_congr fun V ↦ and_congr_right fun _ ↦ and_congr_right fun hVU ↦
+      exists₃_congr fun H K N ↦ ?_
+  rw [isWalkerReducedSolitonSystem_of_partialX_eq_zero_iff (fun q hq ↦ hfx q (hVU hq)) ε lam]
 
 /-! ### 2. Corollary 3.3: Flat 3D Walker Manifolds `f(y) = α y² + β y + γ` (`eq3.8`) -/
 
@@ -374,6 +447,68 @@ theorem isPseudoRicciSoliton_flat_quadY_walkerBox3_iff {t₀ t₁ x₀ x₁ y₀
   refine and_congr_right fun _ ↦ forall₂_congr fun p hp ↦ ?_
   rw [walkerSolitonA_eq_walkerFlatSolitonA ε lam (hft p hp)]
 
+/-- **Sufficiency direction of repaired Corollary 3.3 on arbitrary open subsets `U ⊆ ℝ³`**: when
+`∂_t f = 0` and `∂_x f = 0` on `U` and `(H, K, F)` satisfies
+`IsFlatWalkerReducedSolitonSystem U f H K F ε lam`, `X` defines a Ricci soliton on `(U, g_f)`.
+-/
+theorem isPseudoRicciSoliton_of_isFlatWalkerReducedSolitonSystem {U : Opens E3}
+    {f H K F : E3 → ℝ} (hf : ContDiffOn ℝ ∞ f (U : Set E3))
+    (hft : ∀ q ∈ (U : Set E3), partialT f q = 0)
+    (hfx : ∀ q ∈ (U : Set E3), partialX f q = 0)
+    {ε : ℝ} (hε : ε ^ 2 = 1) (lam : ℝ)
+    (hsys : IsFlatWalkerReducedSolitonSystem U f H K F ε lam) :
+    IsPseudoRicciSoliton (walkerMetric U f hf ε hε)
+      (walkerField U (fun q ↦ mkWalkerPt (walkerFlatSolitonA H K F ε lam q)
+        (walkerSolitonB H lam q) (walkerSolitonC H K ε q))) lam := by
+  have hsys' : IsWalkerReducedSolitonSystem U f H K F ε lam :=
+    (isWalkerReducedSolitonSystem_flat_iff hf hft hfx hε lam).2 hsys
+  have hsol := isPseudoRicciSoliton_of_isWalkerReducedSolitonSystem hf hε lam hsys'
+  refine hsol.congr_field ?_
+  funext p
+  simp [walkerField_def, walkerSolitonA_eq_walkerFlatSolitonA ε lam (hft p.1 p.2)]
+
+/-- **Repaired Corollary 3.3 (local equivalence on arbitrary open subsets `U ⊆ ℝ³` for flat 3D
+Walker manifolds `f(y) = α y² + β y + γ`)**: on any open subset `U : Opens E3`, `(U, g_f, X, λ)`
+is a Ricci soliton if and only if `X` is smooth and locally on open neighborhoods `V ⊆ U` has
+coordinate functions `(walkerFlatSolitonA, walkerSolitonB, walkerSolitonC)` for `(H, K, F)`
+solving `IsFlatWalkerReducedSolitonSystem`. -/
+theorem isPseudoRicciSoliton_flat_quadY_local_iff {U : Opens E3} (α β γ : ℝ)
+    {ε : ℝ} (hε : ε ^ 2 = 1) (X : Π p : U, TangentSpace I3 p) (lam : ℝ) :
+    IsPseudoRicciSoliton
+        (walkerMetric U (fun q : E3 ↦ α * q 2 ^ 2 + β * q 2 + γ)
+          (contDiff_quadY α β γ).contDiffOn ε hε) X lam ↔
+      ContMDiff I3 I3.tangent ∞ (fun p : U ↦ TotalSpace.mk' E3 p (X p)) ∧
+      ∀ p ∈ (U : Set E3), ∃ V : Opens E3, p ∈ (V : Set E3) ∧ (V : Set E3) ⊆ (U : Set E3) ∧
+        ∃ H K F : E3 → ℝ,
+          IsFlatWalkerReducedSolitonSystem V
+            (fun q : E3 ↦ α * q 2 ^ 2 + β * q 2 + γ) H K F ε lam ∧
+          ∀ q ∈ (V : Set E3),
+            walkerFieldCoeff U X 0 q = walkerFlatSolitonA H K F ε lam q ∧
+            walkerFieldCoeff U X 1 q = walkerSolitonB H lam q ∧
+            walkerFieldCoeff U X 2 q = walkerSolitonC H K ε q := by
+  let f : E3 → ℝ := fun q ↦ α * q 2 ^ 2 + β * q 2 + γ
+  have hf : ContDiffOn ℝ ∞ f (U : Set E3) := (contDiff_quadY α β γ).contDiffOn
+  have hft : ∀ p : E3, partialT f p = 0 := by
+    intro p
+    rw [← mkWalkerPt_eta p]
+    refine partialT_eq_of_hasDerivAt
+      ((contDiff_quadY α β γ).differentiable (by simp) _).hasFDerivAt.differentiableAt ?_
+    dsimp [f]; simp [hasDerivAt_const]
+  have hfx : ∀ p : E3, partialX f p = 0 := by
+    intro p
+    rw [← mkWalkerPt_eta p]
+    refine partialX_eq_of_hasDerivAt
+      ((contDiff_quadY α β γ).differentiable (by simp) _).hasFDerivAt.differentiableAt ?_
+    dsimp [f]; simp [hasDerivAt_const]
+  rw [isPseudoRicciSoliton_walkerMetric_local_iff hf hε X lam]
+  refine and_congr_right fun _ ↦ forall₂_congr fun p _ ↦
+    exists_congr fun V ↦ and_congr_right fun _ ↦ and_congr_right fun hVU ↦
+      exists₃_congr fun H K F ↦ ?_
+  rw [isWalkerReducedSolitonSystem_flat_iff (hf.mono hVU) (fun q _ ↦ hft q)
+    (fun q _ ↦ hfx q) hε lam]
+  refine and_congr_right fun _ ↦ forall₂_congr fun q _ ↦ ?_
+  rw [walkerSolitonA_eq_walkerFlatSolitonA ε lam (hft q)]
+
 /-! ### 3. Corollary 3.4: Strict 3D Walker Manifolds `f(x, y) = a(x) y² + b(x) y + d(x)` -/
 
 /-- Reduced PDE system for `(H, K, N)` in repaired Corollary 3.4 when `∂_t f = 0` (`f = f(x, y)`,
@@ -480,31 +615,72 @@ theorem isPseudoRicciSoliton_strict_quadY_walkerBox3_iff {t₀ t₁ x₀ x₁ y�
           walkerFieldCoeff (walkerBox3 t₀ t₁ x₀ x₁ y₀ y₁) X 2 p =
             walkerSolitonC H K ε p := by
   let U := walkerBox3 t₀ t₁ x₀ x₁ y₀ y₁
-  have hft : ∀ p ∈ (U : Set E3), partialT f p = 0 := by
-    intro p hp
-    have heq := partialCoord_eqOn_of_eqOn hf_eq 0 hp
-    have ha_d := differentiableAt_of_contDiffOn ha hp
-    have hb_d := differentiableAt_of_contDiffOn hb hp
-    have hd_d := differentiableAt_of_contDiffOn hd hp
-    have hy_d : DifferentiableAt ℝ (fun q : E3 ↦ q 2) p := differentiableAt_coord 2 p
-    have hy2_d : DifferentiableAt ℝ (fun q : E3 ↦ q 2 ^ 2) p := by
-      simpa only [sq] using hy_d.fun_mul hy_d
-    have hy2_t : partialCoord 0 (fun q : E3 ↦ q 2 ^ 2) p = 0 := by
-      have hsq : (fun q : E3 ↦ q 2 ^ 2) = fun q : E3 ↦ q 2 * q 2 := by funext q; ring
-      rw [hsq, partialCoord_mul hy_d hy_d 0, partialCoord_proj]
-      simp
-    rw [partialT_def, heq,
-      partialCoord_add ((ha_d.fun_mul hy2_d).fun_add (hb_d.fun_mul hy_d)) hd_d 0,
-      partialCoord_add (ha_d.fun_mul hy2_d) (hb_d.fun_mul hy_d) 0,
-      partialCoord_mul ha_d hy2_d 0, partialCoord_mul hb_d hy_d 0,
-      hy2_t, partialCoord_proj, ← partialT_def, ← partialT_def, ← partialT_def,
-      hat p hp, hbt p hp, hdt p hp]
-    simp
+  have hft : ∀ p ∈ (U : Set E3), partialT f p = 0 := fun p hp ↦
+    (partialT_def f p).trans (partialCoord_quadY_eq_zero ha hb hd hf_eq 0 (by decide)
+      (fun q hq ↦ (partialT_def a q).symm.trans (hat q hq))
+      (fun q hq ↦ (partialT_def b q).symm.trans (hbt q hq))
+      (fun q hq ↦ (partialT_def d q).symm.trans (hdt q hq)) hp)
   rw [isPseudoRicciSoliton_walkerBox3_iff ht hx hf hε X lam]
   refine and_congr_right fun _ ↦ exists₃_congr fun H K N ↦ ?_
   rw [isWalkerReducedSolitonSystem_strict_iff hf hft hε lam]
   refine and_congr_right fun _ ↦ forall₂_congr fun p hp ↦ ?_
   rw [walkerSolitonA_eq_walkerFlatSolitonA ε lam (hft p hp)]
+
+/-- **Sufficiency direction of repaired Corollary 3.4 on arbitrary open subsets `U ⊆ ℝ³`**: when
+`∂_t f = 0` on `U` (strict Walker manifold) and `(H, K, N)` satisfies
+`IsStrictWalkerReducedSolitonSystem U f H K N ε lam`, `X` defines a Ricci soliton on `(U, g_f)`.
+-/
+theorem isPseudoRicciSoliton_of_isStrictWalkerReducedSolitonSystem {U : Opens E3}
+    {f H K N : E3 → ℝ} (hf : ContDiffOn ℝ ∞ f (U : Set E3))
+    (hft : ∀ q ∈ (U : Set E3), partialT f q = 0) {ε : ℝ} (hε : ε ^ 2 = 1) (lam : ℝ)
+    (hsys : IsStrictWalkerReducedSolitonSystem U f H K N ε lam) :
+    IsPseudoRicciSoliton (walkerMetric U f hf ε hε)
+      (walkerField U (fun q ↦ mkWalkerPt (walkerFlatSolitonA H K N ε lam q)
+        (walkerSolitonB H lam q) (walkerSolitonC H K ε q))) lam := by
+  have hsys' : IsWalkerReducedSolitonSystem U f H K N ε lam :=
+    (isWalkerReducedSolitonSystem_strict_iff hf hft hε lam).2 hsys
+  have hsol := isPseudoRicciSoliton_of_isWalkerReducedSolitonSystem hf hε lam hsys'
+  refine hsol.congr_field ?_
+  funext p
+  simp [walkerField_def, walkerSolitonA_eq_walkerFlatSolitonA ε lam (hft p.1 p.2)]
+
+/-- **Repaired Corollary 3.4 (local equivalence on arbitrary open subsets `U ⊆ ℝ³` for strict
+3D Walker manifolds `f(x, y) = a y² + b y + d` with `∂_t a = ∂_t b = ∂_t d = 0`)**: on any open
+subset `U : Opens E3`, `(U, g_f, X, λ)` is a Ricci soliton if and only if `X` is smooth and
+locally on open neighborhoods `V ⊆ U` has coordinate functions
+`(walkerFlatSolitonA, walkerSolitonB, walkerSolitonC)` for `(H, K, N)` solving
+`IsStrictWalkerReducedSolitonSystem`. -/
+theorem isPseudoRicciSoliton_strict_quadY_local_iff {U : Opens E3} {f a b d : E3 → ℝ}
+    (hf : ContDiffOn ℝ ∞ f (U : Set E3))
+    (ha : ContDiffOn ℝ ∞ a (U : Set E3)) (hb : ContDiffOn ℝ ∞ b (U : Set E3))
+    (hd : ContDiffOn ℝ ∞ d (U : Set E3))
+    (hf_eq : ∀ q ∈ (U : Set E3), f q = a q * q 2 ^ 2 + b q * q 2 + d q)
+    (hat : ∀ q ∈ (U : Set E3), partialT a q = 0)
+    (hbt : ∀ q ∈ (U : Set E3), partialT b q = 0)
+    (hdt : ∀ q ∈ (U : Set E3), partialT d q = 0)
+    {ε : ℝ} (hε : ε ^ 2 = 1) (X : Π p : U, TangentSpace I3 p) (lam : ℝ) :
+    IsPseudoRicciSoliton (walkerMetric U f hf ε hε) X lam ↔
+      ContMDiff I3 I3.tangent ∞ (fun p : U ↦ TotalSpace.mk' E3 p (X p)) ∧
+      ∀ p ∈ (U : Set E3), ∃ V : Opens E3, p ∈ (V : Set E3) ∧ (V : Set E3) ⊆ (U : Set E3) ∧
+        ∃ H K N : E3 → ℝ,
+          IsStrictWalkerReducedSolitonSystem V f H K N ε lam ∧
+          ∀ q ∈ (V : Set E3),
+            walkerFieldCoeff U X 0 q = walkerFlatSolitonA H K N ε lam q ∧
+            walkerFieldCoeff U X 1 q = walkerSolitonB H lam q ∧
+            walkerFieldCoeff U X 2 q = walkerSolitonC H K ε q := by
+  have hft : ∀ p ∈ (U : Set E3), partialT f p = 0 := fun p hp ↦
+    (partialT_def f p).trans (partialCoord_quadY_eq_zero ha hb hd hf_eq 0 (by decide)
+      (fun q hq ↦ (partialT_def a q).symm.trans (hat q hq))
+      (fun q hq ↦ (partialT_def b q).symm.trans (hbt q hq))
+      (fun q hq ↦ (partialT_def d q).symm.trans (hdt q hq)) hp)
+  rw [isPseudoRicciSoliton_walkerMetric_local_iff hf hε X lam]
+  refine and_congr_right fun _ ↦ forall₂_congr fun p _ ↦
+    exists_congr fun V ↦ and_congr_right fun _ ↦ and_congr_right fun hVU ↦
+      exists₃_congr fun H K N ↦ ?_
+  have hftV : ∀ q ∈ (V : Set E3), partialT f q = 0 := fun q hq ↦ hft q (hVU hq)
+  rw [isWalkerReducedSolitonSystem_strict_iff (hf.mono hVU) hftV hε lam]
+  refine and_congr_right fun _ ↦ forall₂_congr fun q hq ↦ ?_
+  rw [walkerSolitonA_eq_walkerFlatSolitonA ε lam (hftV q hq)]
 
 /-! ### 4. Constructive Existence of Non-Trivial (Non-Einstein) 3D Lorentzian Ricci Solitons -/
 

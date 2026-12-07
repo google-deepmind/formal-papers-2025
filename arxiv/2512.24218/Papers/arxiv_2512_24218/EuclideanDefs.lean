@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Calculus.Gradient
 Foundational Euclidean coordinate splitting, coordinate-swap isometries, order/monotonicity
 predicates, and Rademacher's theorem on open sets for the formalization of Yuhki Hosoya's
 "An Equivalence Result on the Order of Differentiability in Frobenius' Theorem"
-(`arXiv:2512.24218v1`).
+(`arXiv:2512.24218v3`).
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ predicates, and Rademacher's theorem on open sets for the formalization of Yuhki
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 2.1 (lines 97-102, 137 fn 4, 197 fn 5): Euclidean coordinates, orthants, vector orders,
   real intervals, monotone intervals, and monotone transforms.
 - Section 2.2 (lines 104-110): local Lipschitz characterization on compact subsets and

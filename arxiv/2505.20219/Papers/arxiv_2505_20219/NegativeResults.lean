@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Instability and Bounded-Stepsize Subregions for the Deterministic Polyak Map
 
-Negative results for `detPolyakMap h G` when `h > 0` (`arXiv:2505.20219v1`, Section 6 and
+Negative results for `detPolyakMap h G` when `h > 0` (`arXiv:2505.20219v2`, Section 6 and
 Appendix E).
 
 ## Main declarations
@@ -43,7 +43,7 @@ Appendix E).
   `Papers.arxiv_2505_20219.exists_bounded_subregion_of_quadGrowth`: stepsize bounds on
   nonempty subregions of the unstable regions.
 
-## Source correspondence (`main.tex`, `arXiv:2505.20219v1`)
+## Source correspondence (`main.tex`, `arXiv:2505.20219v2`)
 
 * Lemma 4 (`\label{thm:unstable-gap}`, `1379-1392`): `sub_lt_mul_iff_sub_lt_div_add_one_mul`.
 * Proposition 1 (`\label{thm:local-unstable}`, `580-586, 1396-1430`):

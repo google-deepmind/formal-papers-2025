@@ -23,7 +23,7 @@ import TauCeti.Analysis.Complex.Conformal.UnitDisc.Automorphism.Classification
 # Julia's Inequality Equality Case and Scalar Boundary Schwarz Rigidity
 
 Formalization of Proposition `prop:julia` and Theorem `th:scalar-equality-intro` from David Kalaj,
-*Boundary Schwarz lemmas for holomorphic and conformal minimal disks* (`arXiv:2509.09471v1`).
+*Boundary Schwarz lemmas for holomorphic and conformal minimal disks* (`arXiv:2509.09471v4`).
 
 ## Main results
 

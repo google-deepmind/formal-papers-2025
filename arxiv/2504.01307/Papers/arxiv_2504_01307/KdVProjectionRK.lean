@@ -59,7 +59,7 @@ eq. (26).
 
 ## Formalization Notes
 
-* Section 4.1, eq. (26) (`\label{projmethod1}`, lines 491–493 of `arXiv:2504.01307v1`) prints
+* Section 4.1, eq. (26) (`\label{projmethod1}`, lines 491–493 of `arXiv:2504.01307v2`) prints
   `u^{k+1}(x) = u^k(x) + h 𝓟(u^{k+1}(x), u^k(x))(ψ_h(u^k(x)) - u^k(x))` with an extraneous step-size
   factor `h` in front of `𝓟(u^{k+1}, u^k)(ψ_h(u^k) - u^k)` (cf. eq. (13) `\label{projmethod2}`,
   where `𝓟` already acts on the full step increment `ψ_h(u^k) - u^k = O(h)`). Because
@@ -455,7 +455,7 @@ section PrintedEq26Erratum
 variable {l : ℝ}
 
 /-- Literal printed update in eq. (26) (`\label{projmethod1}`, Section 4.1, line 492 of
-`arXiv:2504.01307v1`), which contains an extraneous factor `h` multiplying
+`arXiv:2504.01307v2`), which contains an extraneous factor `h` multiplying
 `𝓟(u^{k+1}, u^k)(ψ_h(u^k) - u^k)`:
 `u^{k+1} = u^k + h • 𝓟(u^{k+1}, u^k)(ψ_h(u^k) - u^k)`. -/
 @[expose] def IsPrintedKdVProjectionStep [Fact (0 < l)] (α ν : ℝ)

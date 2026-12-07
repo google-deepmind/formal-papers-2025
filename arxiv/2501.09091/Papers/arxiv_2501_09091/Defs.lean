@@ -251,6 +251,7 @@ instance (I : TimeInterval) (t : ℕ) : Decidable (I.contains t) :=
 
 /-- Cardinality of `I.toFinset` equals `I.len`. -/
 @[simp] theorem card_toFinset (I : TimeInterval) : #I.toFinset = I.len := by
+  cases I
   simp [toFinset, len]
 
 /-- Inclusion of half-open intervals when `I₁` is nonempty (`lo < hi`). -/

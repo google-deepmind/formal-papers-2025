@@ -63,17 +63,17 @@ spectra of antilinear operators.
   - Definition 4.1: `realSpectrum`, `realResolventSet`, `realResolventEquiv`.
   - Empty-spectrum example: `realRotationExample`, `realSpectrum_rotationExample_eq_empty`.
   - Definition 4.2: `realPointSpectrum`, `realApproxPointSpectrum`, `realSurjectiveSpectrum`.
-  - Theorem 4.3 (`\label{T4.3}`): `realPointSpectrum_subset_realApproxPointSpectrum`,
+  - Theorem 4.3 (`main.tex:351-371`): `realPointSpectrum_subset_realApproxPointSpectrum`,
     `realSpectrum_eq_point_union_surjective`, `realSpectrum_eq_approx_union_surjective`,
     `realSpectrum_subset_closedBall`, `realApproxPointSpectrum_realDual`,
     `realSurjectiveSpectrum_realDual`, `realSpectrum_realDual`, `isCompact_realApproxPointSpectrum`,
     `isCompact_realSurjectiveSpectrum`, `isCompact_realSpectrum`, `frontier_realSpectrum_subset`.
-  - Theorem 4.4 (`\label{T4.4}`): `exp_mul_mem_realPointSpectrum`,
+  - Theorem 4.4 (`main.tex:425-433`): `exp_mul_mem_realPointSpectrum`,
     `exp_mul_mem_realApproxPointSpectrum`, `exp_mul_mem_realSurjectiveSpectrum`,
     `exp_mul_mem_realSpectrum`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -265,11 +265,11 @@ variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℂ X]
 
 /-- **Definition 4.1**: The spectrum `σ(Φ)` of a continuous real-linear operator `Φ : X →L[ℝ] X`,
 defined as `{λ ∈ ℂ | Φ - λ I is not bijective}`. -/
-def realSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
+@[expose] def realSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
   {z : ℂ | ¬ Function.Bijective (Φ - z • ContinuousLinearMap.id ℝ X)}
 
 /-- The resolvent set `ℂ \ σ(Φ)` of a continuous real-linear operator `Φ : X →L[ℝ] X`. -/
-def realResolventSet (Φ : X →L[ℝ] X) : Set ℂ :=
+@[expose] def realResolventSet (Φ : X →L[ℝ] X) : Set ℂ :=
   (realSpectrum Φ)ᶜ
 
 /-- For `z ∉ σ(Φ)` on a complex Banach space `X`, the continuous real-linear inverse
@@ -283,31 +283,31 @@ noncomputable def realResolventEquiv [CompleteSpace X] (Φ : X →L[ℝ] X) {z :
 @[simp]
 theorem realResolventEquiv_apply [CompleteSpace X] (Φ : X →L[ℝ] X) {z : ℂ}
     (hz : z ∉ realSpectrum Φ) (x : X) :
-    realResolventEquiv Φ hz x = (Φ - z • ContinuousLinearMap.id ℝ X) x := rfl
+    realResolventEquiv Φ hz x = (Φ - z • ContinuousLinearMap.id ℝ X) x := by rfl
 
 /-- **Definition 4.2 (i)**: The point spectrum `σ_p(Φ)` of `Φ : X →L[ℝ] X`. -/
-def realPointSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
+@[expose] def realPointSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
   {z : ℂ | ¬ Function.Injective (Φ - z • ContinuousLinearMap.id ℝ X)}
 
 /-- **Definition 4.2 (ii)**: The approximate point spectrum `σ_{ap}(Φ)` of `Φ : X →L[ℝ] X`,
 consisting of all `λ ∈ ℂ` such that `Φ - λ I` is not bounded below. -/
-def realApproxPointSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
+@[expose] def realApproxPointSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
   {z : ℂ | ¬ ∃ c > (0 : ℝ), ∀ x : X, c * ‖x‖ ≤ ‖(Φ - z • ContinuousLinearMap.id ℝ X) x‖}
 
 /-- **Definition 4.2 (iii)**: The surjective spectrum `σ_{sur}(Φ)` of `Φ : X →L[ℝ] X`. -/
-def realSurjectiveSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
+@[expose] def realSurjectiveSpectrum (Φ : X →L[ℝ] X) : Set ℂ :=
   {z : ℂ | ¬ Function.Surjective (Φ - z • ContinuousLinearMap.id ℝ X)}
 
 @[simp]
 theorem mem_realPointSpectrum_iff (Φ : X →L[ℝ] X) (z : ℂ) :
-    z ∈ realPointSpectrum Φ ↔ ¬ Function.Injective (Φ - z • ContinuousLinearMap.id ℝ X) :=
-  Iff.rfl
+    z ∈ realPointSpectrum Φ ↔ ¬ Function.Injective (Φ - z • ContinuousLinearMap.id ℝ X) := by
+  exact Iff.rfl
 
 @[simp]
 theorem mem_realApproxPointSpectrum_iff (Φ : X →L[ℝ] X) (z : ℂ) :
     z ∈ realApproxPointSpectrum Φ ↔
-      ¬ ∃ c > (0 : ℝ), ∀ x : X, c * ‖x‖ ≤ ‖(Φ - z • ContinuousLinearMap.id ℝ X) x‖ :=
-  Iff.rfl
+      ¬ ∃ c > (0 : ℝ), ∀ x : X, c * ‖x‖ ≤ ‖(Φ - z • ContinuousLinearMap.id ℝ X) x‖ := by
+  exact Iff.rfl
 
 end SpectralDefs
 
@@ -325,7 +325,7 @@ noncomputable def realRotationExample : (ℂ × ℂ) →L[ℝ] (ℂ × ℂ) wher
 
 @[simp]
 theorem realRotationExample_apply (p : ℂ × ℂ) :
-    realRotationExample p = (conj p.2, -conj p.1) := rfl
+    realRotationExample p = (conj p.2, -conj p.1) := by rfl
 
 /-- **Section 4 example**: The spectrum of `realRotationExample` on `ℂ × ℂ` is empty. -/
 theorem realSpectrum_rotationExample_eq_empty :

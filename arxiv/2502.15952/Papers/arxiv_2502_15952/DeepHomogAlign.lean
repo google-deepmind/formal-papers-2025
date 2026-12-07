@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_15952.DeepHomogStage2
 # Near-Origin Alignment Lemma for Deep Homogeneous Neural Networks (`init_align_Lhm`)
 
 Formalization of Lemma `\label{init_align_Lhm}` from Section 3.2 and Appendix C of Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Niels Krausch, Martin Doff-Sotta, Mark
    Cannon, Peter Neubauer, Mariano Nicolas Cruz Bournazou, "Deep learning adaptive Model
    Predictive Control of Fed-Batch Cultivations", arXiv:2502.01488,
-   https://arxiv.org/abs/2502.01488v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2502.01488v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ public import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 Formalizes Section 3 of Niels Krausch, Martin Doff-Sotta, Mark Cannon,
 Peter Neubauer, and Mariano Nicolas Cruz Bournazou, *"Deep learning adaptive Model Predictive
-Control of Fed-Batch Cultivations"* (`arXiv:2502.01488v1`, `batch_bioreactor_tmpc.tex:345-459`).
+Control of Fed-Batch Cultivations"* (`arXiv:2502.01488v2`, `batch_bioreactor_tmpc.tex:345-459`).
 
 ## Main declarations
 
@@ -88,7 +88,7 @@ Control of Fed-Batch Cultivations"* (`arXiv:2502.01488v1`, `batch_bioreactor_tmp
 
 ## Formalization Notes
 
-In `batch_bioreactor_tmpc.tex:371-383` (`arXiv:2502.01488v1`), the prose states that convexity
+In `batch_bioreactor_tmpc.tex:371-383` (`arXiv:2502.01488v2`), the prose states that convexity
 of `f_i` implies each component is "upper-bounded" by its Jacobian linearisation and prints `≥`
 in `\label{eq:s_dynamics}`(a) (which carries `+\delta \max_{w \in \mathbb{W}} w_k`) and `≤` in
 `\label{eq:s_dynamics}`(b) (which carries `+\delta \min_{w \in \mathbb{W}} w_k`). Because a
@@ -607,7 +607,7 @@ theorem exists_dc_perturbation_standing_hypotheses :
     exact hw.2 i
 
 /-- **Disproof of Literal Display Inequality Directions in `\label{eq:s_dynamics}`(a)--(b)**
-(`batch_bioreactor_tmpc.tex:374-383`, `arXiv:2502.01488v1`):
+(`batch_bioreactor_tmpc.tex:374-383`, `arXiv:2502.01488v2`):
 Under all standing Section 3 assumptions on `Fin 4 → ℝ` (including admissible nominal and
 perturbed states/inputs in `\mathbb{X} \times \mathbb{U}`, exact `HasFDerivAt` Jacobians, and
 exact `IsLeast`/`IsGreatest` disturbance extrema), the literal printed directions

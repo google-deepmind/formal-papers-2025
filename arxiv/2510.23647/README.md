@@ -1,14 +1,16 @@
 # Formalization of `arXiv:2510.23647`: *Coherent Conditions: Algebraic Geometry for Arbitrary Classes of Algebras*
 
-Lean 4 formalization of K. R. van Nispen, *Coherent Conditions: Algebraic Geometry for Arbitrary Classes of Algebras* (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29), from `UAGfromCoherentConditions.tex`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of K. R. van Nispen, *Coherent Conditions: Algebraic Geometry for Arbitrary Classes of Algebras* (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29), from `UAGfromCoherentConditions.tex`.
 
 ## Formalization Notes
 
 - **Title**: *Coherent Conditions: Algebraic Geometry for Arbitrary Classes of Algebras*
 - **Author**: K. R. van Nispen
-- **Source**: `arXiv:2510.23647v2` (submitted `2025-10-25`, updated `2025-10-29`, `UAGfromCoherentConditions.tex`)
+- **Source**: `arXiv:2510.23647v1` (submitted `2025-10-25`, updated `2025-10-29`, `UAGfromCoherentConditions.tex`)
 
-All results of `arXiv:2510.23647v2` are formalized in Lean 4 under standard Lean axioms (`propext`,
+All results of `arXiv:2510.23647v1` are formalized in Lean 4 under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`). Four compiled statements require a minor hypothesis adjustment or
 quantifier/carrier clarification; each discrepancy is verified by a self-contained counterexample on
 standard topological or ring-theoretic carriers alongside the amended theorem.
@@ -129,7 +131,7 @@ standard topological or ring-theoretic carriers alongside the amended theorem.
 - **Title**: *Coherent Conditions: Algebraic Geometry for Arbitrary Classes of Algebras*
 - **Author(s)**: K. R. van Nispen
 - **Copyright**: Copyright © 2025 K. R. van Nispen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.23647 (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29); arXiv math.RA (2025)
+- **Source**: https://arxiv.org/abs/2510.23647 (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29); arXiv math.RA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

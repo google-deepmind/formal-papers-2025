@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Asymptotic Bounds and Angular Cycles of Light-Like Solitons on the Light-Cone
 
-This module formalizes Proposition 4.10 and Corollary 4.11 in Section 4.2 of the source paper on
+This module formalizes Proposition 4.14 and Corollary 4.15 in Section 4.2 of the source paper on
 solitons rotating around a light-like
 axis on the Minkowski light-cone `LC*`, under standard Lean axioms.
 
@@ -33,16 +33,16 @@ axis on the Minkowski light-cone `LC*`, under standard Lean axioms.
 * Parabolic rotation iteration and classification: `lightlike_rot_iterate`,
   `lightlike_psi_add_nat_mul_period`, `spacelikeRotMatrix_conj_lightlikeRotMatrix`,
   `lightlike_periodic_soliton_rotation`.
-* Proposition 4.10: `lightlike_soliton_psi_unbounded_and_sInf_zero`,
+* Proposition 4.14: `lightlike_soliton_psi_unbounded_and_sInf_zero`,
   `lightlike_periodic_soliton_unbounded_and_sInf_zero`, `lightlikePsi_unbounded_and_sInf_zero`.
-* Corollary 4.11: `lightlike_soliton_angle_cycle_trig`,
+* Corollary 4.15: `lightlike_soliton_angle_cycle_trig`,
   `lightlike_soliton_angle_cycle_bounds_and_limit`, `lightlike_periodic_soliton_cor_4_11`,
   `lightlikeTheta_cor_4_11`.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 4.2,
-  Proposition 4.10, and Corollary 4.11.
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 4.2,
+  Proposition 4.14, and Corollary 4.15.
 -/
 
 public section
@@ -57,7 +57,7 @@ private theorem fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cas
 private lemma cos_eq_one_of_mul_zero {c p : ℝ} (hp : 0 < p) (h : (1 - c) * p = 0) : c = 1 :=
   (mul_eq_zero.mp h).elim (fun h1 ↦ by linarith) (fun h2 ↦ absurd h2 hp.ne')
 
-/-! ### 4. Proposition 4.10 -/
+/-! ### 4. Proposition 4.14 -/
 
 /-- Iterated parabolic Lorentz rotation along `r(s + T) = lightlikeRotMatrix rot *ᵥ r(s)`:
 `r(s + n T) = lightlikeRotMatrix (n * rot) *ᵥ r(s)` for all `n : ℕ`. -/
@@ -267,7 +267,7 @@ theorem lightlike_periodic_soliton_rotation {r T Y : ℝ → Fin 3 → ℝ} {kg 
           rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, hconj]
           simp only [r₁, sub_add_cancel]
 
-/-- Proposition 4.10 (`\label{prop-b-lignt}`, abstract parabolic-rotation form): for any
+/-- Proposition 4.14 (`prop-b-lignt`, abstract parabolic-rotation form): for any
 light-cone curve with polar lift `(ψ, θ)` and nontrivial parabolic rotation symmetry
 `r(s + T) = lightlikeRotMatrix rot *ᵥ r(s)` (`rot ≠ 0`) whose angle attains both `cos θ = 1` and
 `cos θ ≠ 1`, the radial profile `ψ` is unbounded above and satisfies `sInf (Set.range ψ) = 0`. -/
@@ -380,7 +380,7 @@ theorem lightlike_soliton_psi_unbounded_and_sInf_zero {r : ℝ → Fin 3 → ℝ
     exact le_trans (csInf_le ⟨0, by rintro y ⟨s, rfl⟩; exact (hLift.ψ_pos s).le⟩ ⟨sn + n * T, rfl⟩)
       (le_trans hψ_le hval_lt.le)
 
-/-- Proposition 4.10 for any non-constant periodic soliton rotating
+/-- Proposition 4.14 for any non-constant periodic soliton rotating
 around the light-like axis `(1, 1, 0)`: `ψ` is unbounded above and has infimum `0`. -/
 theorem lightlike_periodic_soliton_unbounded_and_sInf_zero {r T Y : ℝ → Fin 3 → ℝ}
     {kg ψ θ : ℝ → ℝ} {b P : ℝ} (hb : 0 < b) (hP : 0 < P)
@@ -403,7 +403,7 @@ theorem lightlike_periodic_soliton_unbounded_and_sInf_zero {r T Y : ℝ → Fin 
     nlinarith [sqrt_pos.mpr hlam]⟩
   exact lightlike_soliton_psi_unbounded_and_sInf_zero hLift hω_pos.ne' hrot hzero hneg
 
-/-- Proposition 4.10 specialized to the explicit global `μ = 0` soliton `lightlikePsi lam`. -/
+/-- Proposition 4.14 specialized to the explicit global `μ = 0` soliton `lightlikePsi lam`. -/
 theorem lightlikePsi_unbounded_and_sInf_zero {lam : ℝ} (hlam : 0 < lam) :
     ¬ BddAbove (Set.range (lightlikePsi lam)) ∧ sInf (Set.range (lightlikePsi lam)) = 0 := by
   set T₀ := solitonPeriod (-√lam) 0 (√lam)
@@ -418,7 +418,7 @@ theorem lightlikePsi_unbounded_and_sInf_zero {lam : ℝ} (hlam : 0 < lam) :
     (lightlikeIntegral_period_pos hlam).ne' (lightlikeCurve_add_period hlam) hzero
     ⟨0, by rw [lightlikeTheta_zero, cos_pi]; norm_num⟩
 
-/-! ### 5. Corollary 4.11 -/
+/-! ### 5. Corollary 4.15 -/
 
 /-- Trigonometric values of `θ(n T)` when `θ(0) = π` and
 `r(s + T) = lightlikeRotMatrix rot *ᵥ r(s)`:
@@ -522,7 +522,7 @@ private lemma lightlike_angle_crossing_ind {θ : ℝ → ℝ} {T z₀ : ℝ}
     (((n + 1 : ℕ) : ℝ) * T) ⟨by push_cast; linarith [hz₀.2], by push_cast; linarith [hz₀.1]⟩
   push_cast at hlt ⊢; linarith
 
-/-- Corollary 4.11: when a light-like soliton satisfies `θ(0) = π`,
+/-- Corollary 4.15: when a light-like soliton satisfies `θ(0) = π`,
 `r(s + T) = lightlikeRotMatrix rot *ᵥ r(s)` (`rot > 0`), and `cos θ(s) = 1` occurs precisely once
 per period at `z₀ + ℤ T` (`z₀ ∈ (0, T)`), then for every `n ≥ 1`,
 `2 n π < θ(n T) < (2 n + 1) π`, `θ(n T) - 2 n π = 2 arctan (1 / (n * rot))`, the sequence
@@ -595,7 +595,7 @@ theorem lightlike_soliton_angle_cycle_bounds_and_limit {r : ℝ → Fin 3 → �
     simpa [arctan_zero] using ((continuous_arctan.tendsto 0).comp hdiv).const_mul 2
   exact ⟨hbounds, harctan_eq, hanti, hlim⟩
 
-/-- Corollary 4.11 for any non-constant periodic soliton rotating around
+/-- Corollary 4.15 for any non-constant periodic soliton rotating around
 the light-like axis `(1, 1, 0)` with initial angle `θ(0) = π`. -/
 theorem lightlike_periodic_soliton_cor_4_11 {r T Y : ℝ → Fin 3 → ℝ} {kg ψ θ : ℝ → ℝ} {b P : ℝ}
     (hb : 0 < b) (hP : 0 < P) (hLift : HasPolarLift r ψ θ) (hLC : HasLightConeFrenet r T Y kg)
@@ -636,7 +636,7 @@ theorem lightlike_periodic_soliton_cor_4_11 {r T Y : ℝ → Fin 3 → ℝ} {kg 
   exact ⟨lam, hlam, hω_pos, fun n ↦ lightlike_soliton_angle_cycle_trig hLift hθ0 hrot n,
     hbd, hanti, hlim⟩
 
-/-- Corollary 4.11 specialized to the explicit global `μ = 0` soliton `lightlikeTheta lam`. -/
+/-- Corollary 4.15 specialized to the explicit global `μ = 0` soliton `lightlikeTheta lam`. -/
 theorem lightlikeTheta_cor_4_11 {lam : ℝ} (hlam : 0 < lam) :
     let T₀ := solitonPeriod (-√lam) 0 (√lam)
     let rot := lightlikeIntegral lam T₀

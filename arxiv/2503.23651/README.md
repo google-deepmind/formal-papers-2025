@@ -1,5 +1,7 @@
 # The Face Group of a Simplicial Complex
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Gregory Lupton, Nicholas A. Scoville, and P. Christopher Staecker**, *"The Face Group of a Simplicial Complex"*, `arXiv:2503.23651v2` (2025-05-21).
 
 ## Formalization Notes

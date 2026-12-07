@@ -1,5 +1,7 @@
 # Delay-Tolerant Augmented-Consensus-based Distributed Directed Optimization (`arXiv:2510.02889v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algebraic graph and augmented consensus matrix
 machinery, convex optimization and machine-learning objective properties, small-gain spectral
 analysis, and linear convergence proof from Mohammadreza Doostmohammadian, Narahari Kasagatta

@@ -1,5 +1,7 @@
 # A Benamou–Brenier Formulation for the Multi-Marginal Optimal Transport Problem with Infimal Convolution Cost (`arXiv:2512.12555`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 No mathematical discrepancies were found in the theorem statements of Friedemann Krannich, *A Benamou-Brenier formulation for the multi-marginal optimal transport problem with infimal convolution cost* (`arXiv:2512.12555`, submitted 2025-12-14, updated 2025-12-16, source file `paper_arxiv_version.tex`). All theorem statements in Sections 1–3 are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). The following minor notational and proof-methodology conventions are recorded for transparency:
@@ -26,7 +28,7 @@ No mathematical discrepancies were found in the theorem statements of Friedemann
 - **Title**: *A Benamou-Brenier formulation for the multi-marginal optimal transport problem with infimal convolution cost*
 - **Author(s)**: Friedemann Krannich
 - **Copyright**: Copyright © 2025 Friedemann Krannich (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.12555 (`arXiv:2512.12555`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2512.12555 (`arXiv:2512.12555v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pio Ong, Haejoon Lee, Tamas G. Molnar,
    Dimitra Panagou, Aaron D. Ames, "Combinatorial Control Barrier Functions: Nested Boolean and
-   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v1),
+   p-choose-r Compositions of Safety Constraints", arXiv:2509.10716 (v2),
    https://arxiv.org/abs/2509.10716, DOI: https://doi.org/10.1109/LCSYS.2025.3640191. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,14 +26,14 @@ public import Papers.arxiv_2509_10716.MultiAgentPatrolling
 - **Title**: Combinatorial Control Barrier Functions: Nested Boolean and $p$-choose-$r$
   Compositions of Safety Constraints
 - **Authors**: Pio Ong, Haejoon Lee, Tamas G. Molnar, Dimitra Panagou, and Aaron D. Ames
-- **Source**: `arXiv:2509.10716v1` (`eess.SY` / `math.OC`), IEEE Control Systems Letters,
+- **Source**: `arXiv:2509.10716v2` (`eess.SY` / `math.OC`), IEEE Control Systems Letters,
   DOI `10.1109/LCSYS.2025.3640191`
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
 
 ## Scope and Axiom Footprint
 
 This module and its seven submodules formalize all deductive mathematical definitions,
-constructions, remarks, examples, propositions, and theorems of `arXiv:2509.10716v1` inside
+constructions, remarks, examples, propositions, and theorems of `arXiv:2509.10716v2` inside
 `namespace Papers.«arxiv-2509.10716»` under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`). Numerical ODE integration plots from Figures 1–3 are not deductive claims, while all
 analytical safe-set characterizations, combinatorial counts, Clarke/Dini chain rules, CBF-QP

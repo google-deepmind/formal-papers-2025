@@ -36,17 +36,23 @@ and asymptotic work-rate comparison of Section 5 of Beck, Liu, von Schwerin, and
    on $\mathbb{R}^2$, shows
    $0 \le (\mathbbm{1}_{[0.25, 0.5] \times [-0.5, -0.25]} * \varphi)(\mathbf{x}) \le 1$,
    and constructs the bounded linear QoI functional
-   $Q : L^2(\mathcal{D}) \toL[\mathbb{R}] \mathbb{R}$ of Eq. (18) with operator norm
+   $Q : L^2(\mathcal{D}) \toL[\mathbb{R}] \mathbb{R}$ of Eq. (65) with operator norm
    $\|Q\| \le \sqrt{2}$.
 3. **Uniform vs. adaptive $Q_1$-FEM asymptotic complexity comparison**
-   (`slitUniformRates`, `slitAdaptiveRates`, `slitAdaptive_beats_slitUniform_mlmc`,
-   `slitAdaptive_beats_slitUniform_mlqmc`):
-   formalizes the benchmark exponents ($\alpha_U = 1, \beta_U = 2, \chi_U = 2$ for uniform
-   meshes vs.\ $\alpha_A = 1, \beta_A = 2, \chi_A = 1$ for adaptive meshes with $p = 1$, $d = 2$,
-   and pre-asymptotic RQMC exponent $\lambda = 1.6$) and proves that goal-oriented adaptivity
-   improves asymptotic work scaling from $\mathcal{O}(\mathrm{TOL}^{-2}(\log \mathrm{TOL}^{-1})^2)$
-   to $\mathcal{O}(\mathrm{TOL}^{-2})$ in MLMC and from $\mathcal{O}(\mathrm{TOL}^{-2})$ to
-   $\mathcal{O}(\mathrm{TOL}^{-1.25})$ in MLQMC.
+   (`slitUniformRates`, `slitAdaptiveRates`, `slitUniformRatesDim`, `slitAdaptiveRatesDim`,
+   `isMLQMCAssumptions_slitUniform`, `isMLQMCAssumptions_slitAdaptive`,
+   `exists_isMLQMCAssumptions_slitUniform`, `exists_isMLQMCAssumptions_slitAdaptive_two`,
+   `exists_isMLQMCAssumptions_slitAdaptive_ge_three`, `slitAdaptive_beats_slitUniform_mlmc`,
+   `slitAdaptive_beats_slitUniform_mlqmc`, `slitAdaptive_beats_slitUniform_mlqmc_asymptotic`,
+   `slitTable1_twoD_mlqmc_complexity_and_mse`, `slitTable1_threeD_mlqmc_complexity_and_mse`,
+   `slitTable1_dD_mlqmc_complexity_and_mse`):
+   formalizes the benchmark exponents ($\alpha = 1, \beta = 2, \chi_U = d$ for uniform meshes
+   vs.\ $\alpha = 1, \beta = 2, \chi_A = d / 2$ for adaptive meshes with $p = 1$ and
+   $\lambda = 2 - \epsilon$),
+   verifies `QMC.IsMLQMCAssumptions` with non-vacuous witnesses, and instantiates the full
+   randomly shifted (`rpdeMLQMCEstimator`) and Owen-scrambled Sobol'
+   (`rpdeScrambledSobolMLQMCEstimator`) MSE + KSSSU complexity theorems on all Table 2 rows
+   ($d = 2$, $d = 3$, and general $d \ge 3$).
 
 ## Main declarations
 
@@ -65,16 +71,27 @@ and asymptotic work-rate comparison of Section 5 of Beck, Liu, von Schwerin, and
   `Papers.arxiv_2508_02925.norm_slitQoIFunctional_le`
 - `Papers.arxiv_2508_02925.slitUniformRates`,
   `Papers.arxiv_2508_02925.slitAdaptiveRates`,
+  `Papers.arxiv_2508_02925.slitUniformRatesDim`,
+  `Papers.arxiv_2508_02925.slitAdaptiveRatesDim`,
+  `Papers.arxiv_2508_02925.isMLQMCAssumptions_slitUniform`,
+  `Papers.arxiv_2508_02925.isMLQMCAssumptions_slitAdaptive`,
+  `Papers.arxiv_2508_02925.exists_isMLQMCAssumptions_slitUniform`,
+  `Papers.arxiv_2508_02925.exists_isMLQMCAssumptions_slitAdaptive_two`,
+  `Papers.arxiv_2508_02925.exists_isMLQMCAssumptions_slitAdaptive_ge_three`,
   `Papers.arxiv_2508_02925.slitAdaptive_beats_slitUniform_mlmc`,
-  `Papers.arxiv_2508_02925.slitAdaptive_beats_slitUniform_mlqmc`
+  `Papers.arxiv_2508_02925.slitAdaptive_beats_slitUniform_mlqmc`,
+  `Papers.arxiv_2508_02925.slitAdaptive_beats_slitUniform_mlqmc_asymptotic`,
+  `Papers.arxiv_2508_02925.slitTable1_twoD_mlqmc_complexity_and_mse`,
+  `Papers.arxiv_2508_02925.slitTable1_threeD_mlqmc_complexity_and_mse`,
+  `Papers.arxiv_2508_02925.slitTable1_dD_mlqmc_complexity_and_mse`
 
 ## Source correspondence
 
-- `numex_MLQMC.tex`: Section 5.1 (`\label{sec:numex_workflow}`),
-  Section 5.2 (`\label{eq:QoI_general}`, Tables 1--2).
+- `problem_MLQMC.tex`: Section 3.3, Table 2, and Eq. (46).
+- `numex_MLQMC.tex`: Section 5.1, Section 5.2 (Eq. (65), Tables 3--4).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,7 +123,7 @@ def slitDirichletBoundary : Set (Fin 2 → ℝ) :=
   frontier slitDomain \ slitNeumannBoundary
 
 /-- Target subregion $[0.25, 0.5] \times [-0.5, -0.25] \subset \mathcal{D}$ for the convolved
-quantity of interest in Eq. (18). -/
+quantity of interest in Eq. (65). -/
 def slitTargetSubregion : Set (Fin 2 → ℝ) :=
   Set.univ.pi fun i : Fin 2 ↦
     if i = 0 then Set.Icc (1 / 4 : ℝ) (1 / 2) else Set.Icc (-1 / 2 : ℝ) (-1 / 4)
@@ -153,6 +170,7 @@ section SlitQoIFunctional
 
 /-- Normalized 2-D Gaussian mollification kernel
 $\varphi(\mathbf{x}) = \frac{8}{\pi} \exp(-8 \mathbf{x}^T \mathbf{x})$ of Section 5.2. -/
+@[expose]
 def slitGaussianKernel (x : Fin 2 → ℝ) : ℝ :=
   (8 / Real.pi) * Real.exp (-8 * (x 0 ^ 2 + x 1 ^ 2))
 
@@ -194,7 +212,8 @@ theorem integral_slitGaussianKernel_eq_one :
 /-- Convolved QoI spatial weight function
 $w(\mathbf{x}) = (\mathbbm{1}_{[0.25, 0.5] \times [-0.5, -0.25]} * \varphi)(\mathbf{x}) =
 \int_{[0.25, 0.5] \times [-0.5, -0.25]} \varphi(\mathbf{x} - \mathbf{z})\,\mathrm{d}\mathbf{z}$
-from Eq. (18). -/
+from Eq. (65). -/
+@[expose]
 def slitQoIWeight (x : Fin 2 → ℝ) : ℝ :=
   ∫ z in slitTargetSubregion, slitGaussianKernel (x - z)
 
@@ -267,7 +286,7 @@ private lemma isFiniteMeasure_restrict_slitDomain :
   rw [not_lt_top_iff] at htop
   simp [Measure.real, htop] at hvol
 
-/-- The goal-oriented linear quantity of interest functional of Eq. (18):
+/-- The goal-oriented linear quantity of interest functional of Eq. (65):
 $Q(u) = \int_{\mathcal{D}} u(\mathbf{x})\,
 (\mathbbm{1}_{[0.25, 0.5] \times [-0.5, -0.25]} * \varphi)(\mathbf{x})\,\mathrm{d}\mathbf{x}$
 as a bounded linear functional on $L^2(\mathcal{D})$. -/
@@ -370,7 +389,7 @@ $\chi_A = \gamma_A d = 1$). -/
 def slitAdaptiveRates : ℝ × ℝ × ℝ := (1, 2, 1)
 
 /-- **MLMC Asymptotic Rate Advantage of Adaptive Meshes on the 2-D Slit Benchmark**
-(Section 3.1, Eq. (177)): uniform meshes lie in the borderline regime $\beta_U = \chi_U = 2$ with
+(Section 3.1, Eq. (16)): uniform meshes lie in the borderline regime $\beta_U = \chi_U = 2$ with
 complexity $\mathcal{O}(\mathrm{TOL}^{-2}(\log \mathrm{TOL}^{-1})^2)$, whereas goal-oriented
 adaptive meshes lie in the optimal regime $\beta_A = 2 > 1 = \chi_A$ with complexity
 $\mathcal{O}(\mathrm{TOL}^{-2})$, removing the squared logarithmic factor. -/
@@ -398,7 +417,7 @@ theorem slitAdaptive_beats_slitUniform_mlqmc :
   norm_num
 
 /-- **Asymptotic MLQMC Rate Advantage on the 2-D Slit Benchmark**
-(Section 3.3, Eqs. (323), (331), and Table 1): for every $\epsilon \in (0, 1)$ with RQMC rate
+(Section 3.3, Eq. (46), and Table 2): for every $\epsilon \in (0, 1)$ with RQMC rate
 $\lambda = 2 - \epsilon$, uniform meshes lie in the work-dominated regime $\beta_U < \lambda \chi_U$
 with complexity exponent $-2/\lambda - (\lambda\chi_U - \beta_U)/(\alpha_U \lambda) = -2$
 ($\mathcal{O}(\mathrm{TOL}^{-2})$), whereas goal-oriented adaptive meshes lie in the optimal
@@ -418,6 +437,591 @@ theorem slitAdaptive_beats_slitUniform_mlqmc_asymptotic {ε : ℝ}
     ring
   · rw [lt_div_iff₀ hlam_pos]
     linarith
+
+/-- Dimension-indexed $Q_1$-FEM convergence exponents $(\alpha_U, \beta_U, \chi_U) = (1, 2, d)$
+on uniform meshes ($\gamma_U = 1$, $\chi_U = d$). -/
+@[expose]
+def slitUniformRatesDim (d : ℕ) : ℝ × ℝ × ℝ := (1, 2, (d : ℝ))
+
+/-- At $d = 2$, `slitUniformRatesDim` agrees with `slitUniformRates`. -/
+@[simp]
+lemma slitUniformRatesDim_two : slitUniformRatesDim 2 = slitUniformRates := by
+  norm_num [slitUniformRatesDim, slitUniformRates]
+
+/-- Dimension-indexed $Q_1$-FEM convergence exponents $(\alpha_A, \beta_A, \chi_A) = (1, 2, d / 2)$
+on adaptive meshes ($\gamma_A = 1 / 2$, $\chi_A = d / 2$). -/
+@[expose]
+def slitAdaptiveRatesDim (d : ℕ) : ℝ × ℝ × ℝ := (1, 2, (d : ℝ) / 2)
+
+/-- At $d = 2$, `slitAdaptiveRatesDim` agrees with `slitAdaptiveRates`. -/
+@[simp]
+lemma slitAdaptiveRatesDim_two : slitAdaptiveRatesDim 2 = slitAdaptiveRates := by
+  norm_num [slitAdaptiveRatesDim, slitAdaptiveRates]
+
+/-- Verification of `QMC.IsMLQMCAssumptions` for any $d$-dimensional ($d \ge 2$) uniform $Q_1$-FEM
+hierarchy with rates $(\alpha, \beta, \chi, \lambda) = (1, 2, d, 2 - \epsilon)$
+($0 < \epsilon < 1$). -/
+theorem isMLQMCAssumptions_slitUniform {d : ℕ} (hd : 2 ≤ d) {ε : ℝ} (_hε0 : 0 < ε) (hε1 : ε < 1)
+    {c₁ c₂ c₃ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc₃ : 0 < c₃) {B VQ Cost : ℕ → ℝ}
+    (hB : ∀ k, |B k| ≤ c₁ * (2 : ℝ) ^ (-(1 : ℝ) * (k : ℝ)))
+    (hV : ∀ k, 0 < VQ k ∧ VQ k ≤ c₂ * (2 : ℝ) ^ (-(2 : ℝ) * (k : ℝ)))
+    (hC : ∀ k, 0 < Cost k ∧ Cost k ≤ c₃ * (2 : ℝ) ^ ((d : ℝ) * (k : ℝ))) :
+    QMC.IsMLQMCAssumptions 1 2 (d : ℝ) (2 - ε) c₁ c₂ c₃ B VQ Cost := by
+  have hd_pos : (0 : ℝ) < d := by exact_mod_cast Nat.lt_of_lt_of_le (by norm_num) hd
+  exact ⟨zero_lt_one, zero_lt_two, hd_pos, by linarith,
+    by linarith [min_le_left (2 : ℝ) ((2 - ε) * (d : ℝ))], hc₁, hc₂, hc₃, hB, hV, hC⟩
+
+/-- Verification of `QMC.IsMLQMCAssumptions` for any $d$-dimensional ($d \ge 2$) adaptive $Q_1$-FEM
+hierarchy with rates $(\alpha, \beta, \chi, \lambda) = (1, 2, d / 2, 2 - \epsilon)$
+($0 < \epsilon < 1$). -/
+theorem isMLQMCAssumptions_slitAdaptive {d : ℕ} (hd : 2 ≤ d) {ε : ℝ} (_hε0 : 0 < ε) (hε1 : ε < 1)
+    {c₁ c₂ c₃ : ℝ} (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hc₃ : 0 < c₃) {B VQ Cost : ℕ → ℝ}
+    (hB : ∀ k, |B k| ≤ c₁ * (2 : ℝ) ^ (-(1 : ℝ) * (k : ℝ)))
+    (hV : ∀ k, 0 < VQ k ∧ VQ k ≤ c₂ * (2 : ℝ) ^ (-(2 : ℝ) * (k : ℝ)))
+    (hC : ∀ k, 0 < Cost k ∧ Cost k ≤ c₃ * (2 : ℝ) ^ (((d : ℝ) / 2) * (k : ℝ))) :
+    QMC.IsMLQMCAssumptions 1 2 ((d : ℝ) / 2) (2 - ε) c₁ c₂ c₃ B VQ Cost := by
+  have hd_pos : (0 : ℝ) < (d : ℝ) / 2 := by
+    have : (2 : ℝ) ≤ d := by exact_mod_cast hd
+    linarith
+  exact ⟨zero_lt_one, zero_lt_two, hd_pos, by linarith,
+    by linarith [min_le_left (2 : ℝ) ((2 - ε) * ((d : ℝ) / 2))], hc₁, hc₂, hc₃, hB, hV, hC⟩
+
+/-- Non-vacuity witness for `QMC.IsMLQMCAssumptions` on the $d$-dimensional ($d \ge 2$) uniform
+row of Table 2 in the work-dominated regime $\beta < \lambda \chi$. -/
+theorem exists_isMLQMCAssumptions_slitUniform {d : ℕ} (hd : 2 ≤ d) {ε : ℝ}
+    (hε0 : 0 < ε) (hε1 : ε < 1) :
+    ∃ c₁ c₂ c₃ B VQ Cost,
+      QMC.IsMLQMCAssumptions 1 2 (d : ℝ) (2 - ε) c₁ c₂ c₃ B VQ Cost ∧
+        2 < (2 - ε) * (d : ℝ) := by
+  have hd2 : (2 : ℝ) ≤ d := by exact_mod_cast hd
+  refine ⟨1, 1, 1, fun k ↦ (2 : ℝ) ^ (-(1 : ℝ) * (k : ℝ)),
+    fun k ↦ (2 : ℝ) ^ (-(2 : ℝ) * (k : ℝ)), fun k ↦ (2 : ℝ) ^ ((d : ℝ) * (k : ℝ)),
+    isMLQMCAssumptions_slitUniform hd hε0 hε1 zero_lt_one zero_lt_one zero_lt_one
+      (fun k ↦ by rw [abs_of_pos (Real.rpow_pos_of_pos zero_lt_two _)]; simp)
+      (fun k ↦ ⟨Real.rpow_pos_of_pos zero_lt_two _, by simp⟩)
+      (fun k ↦ ⟨Real.rpow_pos_of_pos zero_lt_two _, by simp⟩),
+    ?_⟩
+  nlinarith
+
+/-- Non-vacuity witness for `QMC.IsMLQMCAssumptions` on the 2-D adaptive row of Table 2 in the
+optimal regime $\lambda \chi < \beta$. -/
+theorem exists_isMLQMCAssumptions_slitAdaptive_two {ε : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1) :
+    ∃ c₁ c₂ c₃ B VQ Cost,
+      QMC.IsMLQMCAssumptions 1 2 1 (2 - ε) c₁ c₂ c₃ B VQ Cost ∧
+        (2 - ε) * 1 < 2 := by
+  refine ⟨1, 1, 1, fun k ↦ (2 : ℝ) ^ (-(1 : ℝ) * (k : ℝ)),
+    fun k ↦ (2 : ℝ) ^ (-(2 : ℝ) * (k : ℝ)), fun k ↦ (2 : ℝ) ^ (((2 : ℕ) : ℝ) / 2 * (k : ℝ)),
+    ?_, by linarith⟩
+  have h := isMLQMCAssumptions_slitAdaptive (d := 2) le_rfl hε0 hε1
+    (B := fun k ↦ (2 : ℝ) ^ (-(1 : ℝ) * (k : ℝ)))
+    (VQ := fun k ↦ (2 : ℝ) ^ (-(2 : ℝ) * (k : ℝ)))
+    (Cost := fun k ↦ (2 : ℝ) ^ (((2 : ℕ) : ℝ) / 2 * (k : ℝ)))
+    zero_lt_one zero_lt_one zero_lt_one
+    (fun k ↦ by rw [abs_of_pos (Real.rpow_pos_of_pos zero_lt_two _)]; simp)
+    (fun k ↦ ⟨Real.rpow_pos_of_pos zero_lt_two _, by simp⟩)
+    (fun k ↦ ⟨Real.rpow_pos_of_pos zero_lt_two _, by simp⟩)
+  simpa using h
+
+/-- Non-vacuity witness for `QMC.IsMLQMCAssumptions` on the $d$-dimensional ($d \ge 3$) adaptive
+row of Table 2 in the work-dominated regime $\beta < \lambda \chi$. -/
+theorem exists_isMLQMCAssumptions_slitAdaptive_ge_three {d : ℕ} (hd : 3 ≤ d) {ε : ℝ}
+    (hε0 : 0 < ε) (hε23 : ε < 2 / 3) :
+    ∃ c₁ c₂ c₃ B VQ Cost,
+      QMC.IsMLQMCAssumptions 1 2 ((d : ℝ) / 2) (2 - ε) c₁ c₂ c₃ B VQ Cost ∧
+        2 < (2 - ε) * ((d : ℝ) / 2) := by
+  have hd3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  refine ⟨1, 1, 1, fun k ↦ (2 : ℝ) ^ (-(1 : ℝ) * (k : ℝ)),
+    fun k ↦ (2 : ℝ) ^ (-(2 : ℝ) * (k : ℝ)), fun k ↦ (2 : ℝ) ^ (((d : ℝ) / 2) * (k : ℝ)),
+    isMLQMCAssumptions_slitAdaptive (le_trans (by norm_num) hd) hε0 (by linarith)
+      zero_lt_one zero_lt_one zero_lt_one
+      (fun k ↦ by rw [abs_of_pos (Real.rpow_pos_of_pos zero_lt_two _)]; simp)
+      (fun k ↦ ⟨Real.rpow_pos_of_pos zero_lt_two _, by simp⟩)
+      (fun k ↦ ⟨Real.rpow_pos_of_pos zero_lt_two _, by simp⟩),
+    ?_⟩
+  nlinarith
+
+private lemma slit_worst_regime_exponent {lam χ : ℝ} (hlam : lam ≠ 0) :
+    -2 / lam - (lam * χ - 2) / (1 * lam) = -χ := by
+  field_simp [hlam]; ring
+
+/-- **Table 2 (2-D Slit Benchmark) End-to-End MLQMC MSE and Complexity Instantiation**:
+for $d = 2$ and $\lambda = 2 - \epsilon$ ($\epsilon \in (0, 1)$), any uniform hierarchy
+($\alpha = 1, \beta = 2, \chi = 2$) and adaptive hierarchy ($\alpha = 1, \beta = 2, \chi = 1$)
+achieve $\mathrm{MSE} < \mathrm{TOL}^2$ with complexities $\mathcal{O}(\mathrm{TOL}^{-2})$
+and $\mathcal{O}(\mathrm{TOL}^{-2/(2-\epsilon)})$ respectively, for both randomly shifted QMC
+(`rpdeMLQMCEstimator`) and dyadic Owen-scrambled Sobol' nets
+(`rpdeScrambledSobolMLQMCEstimator`). -/
+theorem slitTable1_twoD_mlqmc_complexity_and_mse
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {s : ℕ} (hs : 1 ≤ s) {VU VA : ℕ → Type*}
+    (QU : ∀ k : ℕ, VU k → ℝ) (uU : ∀ k : ℕ, (Fin (s + 1) → ℝ) → VU k) (qTU : (Fin s → ℝ) → ℝ)
+    (QA : ∀ k : ℕ, VA k → ℝ) (uA : ∀ k : ℕ, (Fin (s + 1) → ℝ) → VA k) (qTA : (Fin s → ℝ) → ℝ)
+    {ε c₁U c₂U c₃U c₁A c₂A c₃A : ℝ} (hε0 : 0 < ε) (hε1 : ε < 1)
+    (hc₁U : 0 < c₁U) (hc₂U : 0 < c₂U) (hc₃U : 0 < c₃U)
+    (hc₁A : 0 < c₁A) (hc₂A : 0 < c₂A) (hc₃A : 0 < c₃A)
+    {VQU CostU VQA CostA : ℕ → ℝ}
+    (hBU : ∀ ℓ, |∫ yRest, (reducedLevelQoI QU uU ℓ yRest - qTU yRest) ∂QMC.stdGaussianPi s| ≤
+      c₁U * (2 : ℝ) ^ (-(1 : ℝ) * (ℓ : ℝ)))
+    (hVU : ∀ ℓ, 0 < VQU ℓ ∧ VQU ℓ ≤ c₂U * (2 : ℝ) ^ (-(2 : ℝ) * (ℓ : ℝ)))
+    (hCU : ∀ ℓ, 0 < CostU ℓ ∧ CostU ℓ ≤ c₃U * (2 : ℝ) ^ ((2 : ℝ) * (ℓ : ℝ)))
+    (hBA : ∀ ℓ, |∫ yRest, (reducedLevelQoI QA uA ℓ yRest - qTA yRest) ∂QMC.stdGaussianPi s| ≤
+      c₁A * (2 : ℝ) ^ (-(1 : ℝ) * (ℓ : ℝ)))
+    (hVA : ∀ ℓ, 0 < VQA ℓ ∧ VQA ℓ ≤ c₂A * (2 : ℝ) ^ (-(2 : ℝ) * (ℓ : ℝ)))
+    (hCA : ∀ ℓ, 0 < CostA ℓ ∧ CostA ℓ ≤ c₃A * (2 : ℝ) ^ ((1 : ℝ) * (ℓ : ℝ)))
+    {R : ℕ} (hR : 1 ≤ R) :
+    let lam : ℝ := 2 - ε
+    let t₀ := ∑ j : Fin s, j.1
+    ((∀ tol : ℝ, 0 < tol → ∀ pts : ℕ → ℕ → ℕ → Fin s → ℝ, ∀ shifts : ℕ → ℕ → Ω → Fin s → ℝ,
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let NU := QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU
+        (∀ ℓ < KU + 1, Integrable (reducedLevelQoI QU uU ℓ) (QMC.stdGaussianPi s)) →
+        Integrable qTU (QMC.stdGaussianPi s) →
+        (∀ ℓ < KU + 1, ∀ r < R, MemLp (fun ω ↦ QMC.qmcEstimate (NU ℓ)
+          (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+          (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) 2 P) →
+        (↑(Finset.range (KU + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+          (fun p q ↦ IndepFun
+            (fun ω ↦ QMC.qmcEstimate (NU p.1)
+              (fun i ↦ QMC.unitCubeShift (pts p.1 p.2 i) (shifts p.1 p.2 ω))
+              (fun t ↦ reducedLevelDiff QU uU p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)))
+            (fun ω ↦ QMC.qmcEstimate (NU q.1)
+              (fun i ↦ QMC.unitCubeShift (pts q.1 q.2 i) (shifts q.1 q.2 ω))
+              (fun t ↦ reducedLevelDiff QU uU q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P) →
+        (∀ ℓ < KU + 1, ∀ r < R,
+          ∫ ω, QMC.qmcEstimate (NU ℓ) (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ∂P =
+            ∫ yRest, reducedLevelDiff QU uU ℓ yRest ∂QMC.stdGaussianPi s) →
+        (∀ ℓ < KU + 1, ∀ r < R,
+          variance (fun ω ↦ QMC.qmcEstimate (NU ℓ)
+            (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P ≤
+            VQU ℓ / (NU ℓ : ℝ) ^ lam) →
+        meanSquaredError (rpdeMLQMCEstimator QU uU KU R NU pts shifts)
+          (∫ yRest, qTU yRest ∂QMC.stdGaussianPi s) P < tol ^ 2) ∧
+      (∀ tol : ℝ, 0 < tol →
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let mU := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU ℓ))
+        (∀ ℓ ≤ KU, QMC.IsTMSNet 2 t₀ (mU ℓ) s (sobolPrefixNet s (mU ℓ))) ∧
+        (∀ ωs : ℕ → ℕ → Ω → QMC.OwenSpace 2 s,
+          (∀ ℓ < KU + 1, Integrable (reducedLevelQoI QU uU ℓ) (QMC.stdGaussianPi s)) →
+          Integrable qTU (QMC.stdGaussianPi s) →
+          (∀ ℓ < KU + 1, ∀ r < R,
+            MemLp (fun ω ↦ QMC.scrambledQMC 2 (mU ℓ) s (sobolPrefixNet s (mU ℓ))
+              (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) 2 P) →
+          (↑(Finset.range (KU + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+            (fun p q ↦ IndepFun
+              (fun ω ↦ QMC.scrambledQMC 2 (mU p.1) s (sobolPrefixNet s (mU p.1))
+                (fun t ↦ reducedLevelDiff QU uU p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs p.1 p.2 ω))
+              (fun ω ↦ QMC.scrambledQMC 2 (mU q.1) s (sobolPrefixNet s (mU q.1))
+                (fun t ↦ reducedLevelDiff QU uU q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs q.1 q.2 ω)) P) →
+          (∀ ℓ < KU + 1, ∀ r < R,
+            ∫ ω, QMC.scrambledQMC 2 (mU ℓ) s (sobolPrefixNet s (mU ℓ))
+              (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω) ∂P =
+              ∫ yRest, reducedLevelDiff QU uU ℓ yRest ∂QMC.stdGaussianPi s) →
+          (∀ ℓ < KU + 1, ∀ r < R,
+            variance (fun ω ↦ QMC.scrambledQMC 2 (mU ℓ) s (sobolPrefixNet s (mU ℓ))
+              (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) P ≤
+              VQU ℓ / ((2 ^ (mU ℓ) : ℕ) : ℝ) ^ lam) →
+          meanSquaredError (rpdeScrambledSobolMLQMCEstimator QU uU KU R mU ωs)
+            (∫ yRest, qTU yRest ∂QMC.stdGaussianPi s) P < tol ^ 2)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        QMC.mlqmcTotalCost (KU + 1) R
+          (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU) CostU ≤
+          C₀ * tol ^ (-2 : ℝ)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let mU := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU ℓ))
+        QMC.mlqmcTotalCost (KU + 1) R (fun ℓ ↦ 2 ^ (mU ℓ)) CostU ≤ C₀ * tol ^ (-2 : ℝ))) ∧
+    ((∀ tol : ℝ, 0 < tol → ∀ pts : ℕ → ℕ → ℕ → Fin s → ℝ, ∀ shifts : ℕ → ℕ → Ω → Fin s → ℝ,
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let NA := QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA
+        (∀ ℓ < KA + 1, Integrable (reducedLevelQoI QA uA ℓ) (QMC.stdGaussianPi s)) →
+        Integrable qTA (QMC.stdGaussianPi s) →
+        (∀ ℓ < KA + 1, ∀ r < R, MemLp (fun ω ↦ QMC.qmcEstimate (NA ℓ)
+          (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+          (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) 2 P) →
+        (↑(Finset.range (KA + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+          (fun p q ↦ IndepFun
+            (fun ω ↦ QMC.qmcEstimate (NA p.1)
+              (fun i ↦ QMC.unitCubeShift (pts p.1 p.2 i) (shifts p.1 p.2 ω))
+              (fun t ↦ reducedLevelDiff QA uA p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)))
+            (fun ω ↦ QMC.qmcEstimate (NA q.1)
+              (fun i ↦ QMC.unitCubeShift (pts q.1 q.2 i) (shifts q.1 q.2 ω))
+              (fun t ↦ reducedLevelDiff QA uA q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P) →
+        (∀ ℓ < KA + 1, ∀ r < R,
+          ∫ ω, QMC.qmcEstimate (NA ℓ) (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ∂P =
+            ∫ yRest, reducedLevelDiff QA uA ℓ yRest ∂QMC.stdGaussianPi s) →
+        (∀ ℓ < KA + 1, ∀ r < R,
+          variance (fun ω ↦ QMC.qmcEstimate (NA ℓ)
+            (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P ≤
+            VQA ℓ / (NA ℓ : ℝ) ^ lam) →
+        meanSquaredError (rpdeMLQMCEstimator QA uA KA R NA pts shifts)
+          (∫ yRest, qTA yRest ∂QMC.stdGaussianPi s) P < tol ^ 2) ∧
+      (∀ tol : ℝ, 0 < tol →
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let mA := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA ℓ))
+        (∀ ℓ ≤ KA, QMC.IsTMSNet 2 t₀ (mA ℓ) s (sobolPrefixNet s (mA ℓ))) ∧
+        (∀ ωs : ℕ → ℕ → Ω → QMC.OwenSpace 2 s,
+          (∀ ℓ < KA + 1, Integrable (reducedLevelQoI QA uA ℓ) (QMC.stdGaussianPi s)) →
+          Integrable qTA (QMC.stdGaussianPi s) →
+          (∀ ℓ < KA + 1, ∀ r < R,
+            MemLp (fun ω ↦ QMC.scrambledQMC 2 (mA ℓ) s (sobolPrefixNet s (mA ℓ))
+              (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) 2 P) →
+          (↑(Finset.range (KA + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+            (fun p q ↦ IndepFun
+              (fun ω ↦ QMC.scrambledQMC 2 (mA p.1) s (sobolPrefixNet s (mA p.1))
+                (fun t ↦ reducedLevelDiff QA uA p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs p.1 p.2 ω))
+              (fun ω ↦ QMC.scrambledQMC 2 (mA q.1) s (sobolPrefixNet s (mA q.1))
+                (fun t ↦ reducedLevelDiff QA uA q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs q.1 q.2 ω)) P) →
+          (∀ ℓ < KA + 1, ∀ r < R,
+            ∫ ω, QMC.scrambledQMC 2 (mA ℓ) s (sobolPrefixNet s (mA ℓ))
+              (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω) ∂P =
+              ∫ yRest, reducedLevelDiff QA uA ℓ yRest ∂QMC.stdGaussianPi s) →
+          (∀ ℓ < KA + 1, ∀ r < R,
+            variance (fun ω ↦ QMC.scrambledQMC 2 (mA ℓ) s (sobolPrefixNet s (mA ℓ))
+              (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) P ≤
+              VQA ℓ / ((2 ^ (mA ℓ) : ℕ) : ℝ) ^ lam) →
+          meanSquaredError (rpdeScrambledSobolMLQMCEstimator QA uA KA R mA ωs)
+            (∫ yRest, qTA yRest ∂QMC.stdGaussianPi s) P < tol ^ 2)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        QMC.mlqmcTotalCost (KA + 1) R
+          (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA) CostA ≤
+          C₀ * tol ^ (-2 / lam)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let mA := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA ℓ))
+        QMC.mlqmcTotalCost (KA + 1) R (fun ℓ ↦ 2 ^ (mA ℓ)) CostA ≤ C₀ * tol ^ (-2 / lam))) := by
+  intro lam t₀
+  have hAU := isMLQMCAssumptions_slitUniform (d := 2) le_rfl hε0 hε1 hc₁U hc₂U hc₃U hBU hVU hCU
+  have hAA : QMC.IsMLQMCAssumptions 1 2 1 lam c₁A c₂A c₃A
+      (fun ℓ ↦ ∫ yRest, (reducedLevelQoI QA uA ℓ yRest - qTA yRest) ∂QMC.stdGaussianPi s)
+      VQA CostA := by
+    simpa using isMLQMCAssumptions_slitAdaptive (d := 2) le_rfl hε0 hε1 hc₁A hc₂A hc₃A hBA hVA
+      (fun k ↦ by simpa using hCA k)
+  have hU_sh := rpdeMLQMCEstimator_complexity_and_mse (P := P) QU uU qTU hAU hR
+  have hU_sb := rpdeScrambledSobolMLQMCEstimator_complexity_and_mse (P := P) hs QU uU qTU hAU hR
+  have hA_sh := rpdeMLQMCEstimator_complexity_and_mse (P := P) QA uA qTA hAA hR
+  have hA_sb := rpdeScrambledSobolMLQMCEstimator_complexity_and_mse (P := P) hs QA uA qTA hAA hR
+  have hlam0 : (2 - ε) ≠ 0 := by linarith
+  have hexpU : -2 / (2 - ε) - ((2 - ε) * ((2 : ℕ) : ℝ) - 2) / (1 * (2 - ε)) = (-2 : ℝ) :=
+    slit_worst_regime_exponent hlam0
+  have hregU : (2 : ℝ) < (2 - ε) * ((2 : ℕ) : ℝ) := by norm_num; linarith
+  have hregA : (2 - ε) * 1 < (2 : ℝ) := by linarith
+  refine ⟨⟨hU_sh.1, hU_sb.1, ?_, ?_⟩, ⟨hA_sh.1, hA_sb.1, hA_sh.2.1 hregA, hA_sb.2.1 hregA⟩⟩
+  · have h := hU_sh.2.2.2 hregU; rw [hexpU] at h; exact h
+  · have h := hU_sb.2.2.2 hregU; rw [hexpU] at h; exact h
+
+/-- **Table 2 ($d$-D Slit Benchmark, $d \ge 3$) End-to-End MLQMC MSE and Complexity Instantiation**:
+for $d \ge 3$ and $\lambda = 2 - \epsilon$ ($\epsilon \in (0, 2/3)$), uniform meshes
+($\alpha = 1, \beta = 2, \chi_U = d$) achieve $\mathcal{O}(\mathrm{TOL}^{-d})$ and adaptive meshes
+($\alpha = 1, \beta = 2, \chi_A = d / 2$) achieve $\mathcal{O}(\mathrm{TOL}^{-d/2})$, jointly with
+$\mathrm{MSE} < \mathrm{TOL}^2$ for both randomly shifted QMC (`rpdeMLQMCEstimator`) and dyadic
+Owen-scrambled Sobol' nets (`rpdeScrambledSobolMLQMCEstimator`). -/
+theorem slitTable1_dD_mlqmc_complexity_and_mse
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {d s : ℕ} (hd : 3 ≤ d) (hs : 1 ≤ s) {VU VA : ℕ → Type*}
+    (QU : ∀ k : ℕ, VU k → ℝ) (uU : ∀ k : ℕ, (Fin (s + 1) → ℝ) → VU k) (qTU : (Fin s → ℝ) → ℝ)
+    (QA : ∀ k : ℕ, VA k → ℝ) (uA : ∀ k : ℕ, (Fin (s + 1) → ℝ) → VA k) (qTA : (Fin s → ℝ) → ℝ)
+    {ε c₁U c₂U c₃U c₁A c₂A c₃A : ℝ} (hε0 : 0 < ε) (hε23 : ε < 2 / 3)
+    (hc₁U : 0 < c₁U) (hc₂U : 0 < c₂U) (hc₃U : 0 < c₃U)
+    (hc₁A : 0 < c₁A) (hc₂A : 0 < c₂A) (hc₃A : 0 < c₃A)
+    {VQU CostU VQA CostA : ℕ → ℝ}
+    (hBU : ∀ ℓ, |∫ yRest, (reducedLevelQoI QU uU ℓ yRest - qTU yRest) ∂QMC.stdGaussianPi s| ≤
+      c₁U * (2 : ℝ) ^ (-(1 : ℝ) * (ℓ : ℝ)))
+    (hVU : ∀ ℓ, 0 < VQU ℓ ∧ VQU ℓ ≤ c₂U * (2 : ℝ) ^ (-(2 : ℝ) * (ℓ : ℝ)))
+    (hCU : ∀ ℓ, 0 < CostU ℓ ∧ CostU ℓ ≤ c₃U * (2 : ℝ) ^ ((d : ℝ) * (ℓ : ℝ)))
+    (hBA : ∀ ℓ, |∫ yRest, (reducedLevelQoI QA uA ℓ yRest - qTA yRest) ∂QMC.stdGaussianPi s| ≤
+      c₁A * (2 : ℝ) ^ (-(1 : ℝ) * (ℓ : ℝ)))
+    (hVA : ∀ ℓ, 0 < VQA ℓ ∧ VQA ℓ ≤ c₂A * (2 : ℝ) ^ (-(2 : ℝ) * (ℓ : ℝ)))
+    (hCA : ∀ ℓ, 0 < CostA ℓ ∧ CostA ℓ ≤ c₃A * (2 : ℝ) ^ (((d : ℝ) / 2) * (ℓ : ℝ)))
+    {R : ℕ} (hR : 1 ≤ R) :
+    let lam : ℝ := 2 - ε
+    let t₀ := ∑ j : Fin s, j.1
+    ((∀ tol : ℝ, 0 < tol → ∀ pts : ℕ → ℕ → ℕ → Fin s → ℝ, ∀ shifts : ℕ → ℕ → Ω → Fin s → ℝ,
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let NU := QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU
+        (∀ ℓ < KU + 1, Integrable (reducedLevelQoI QU uU ℓ) (QMC.stdGaussianPi s)) →
+        Integrable qTU (QMC.stdGaussianPi s) →
+        (∀ ℓ < KU + 1, ∀ r < R, MemLp (fun ω ↦ QMC.qmcEstimate (NU ℓ)
+          (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+          (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) 2 P) →
+        (↑(Finset.range (KU + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+          (fun p q ↦ IndepFun
+            (fun ω ↦ QMC.qmcEstimate (NU p.1)
+              (fun i ↦ QMC.unitCubeShift (pts p.1 p.2 i) (shifts p.1 p.2 ω))
+              (fun t ↦ reducedLevelDiff QU uU p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)))
+            (fun ω ↦ QMC.qmcEstimate (NU q.1)
+              (fun i ↦ QMC.unitCubeShift (pts q.1 q.2 i) (shifts q.1 q.2 ω))
+              (fun t ↦ reducedLevelDiff QU uU q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P) →
+        (∀ ℓ < KU + 1, ∀ r < R,
+          ∫ ω, QMC.qmcEstimate (NU ℓ) (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ∂P =
+            ∫ yRest, reducedLevelDiff QU uU ℓ yRest ∂QMC.stdGaussianPi s) →
+        (∀ ℓ < KU + 1, ∀ r < R,
+          variance (fun ω ↦ QMC.qmcEstimate (NU ℓ)
+            (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P ≤
+            VQU ℓ / (NU ℓ : ℝ) ^ lam) →
+        meanSquaredError (rpdeMLQMCEstimator QU uU KU R NU pts shifts)
+          (∫ yRest, qTU yRest ∂QMC.stdGaussianPi s) P < tol ^ 2) ∧
+      (∀ tol : ℝ, 0 < tol →
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let mU := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU ℓ))
+        (∀ ℓ ≤ KU, QMC.IsTMSNet 2 t₀ (mU ℓ) s (sobolPrefixNet s (mU ℓ))) ∧
+        (∀ ωs : ℕ → ℕ → Ω → QMC.OwenSpace 2 s,
+          (∀ ℓ < KU + 1, Integrable (reducedLevelQoI QU uU ℓ) (QMC.stdGaussianPi s)) →
+          Integrable qTU (QMC.stdGaussianPi s) →
+          (∀ ℓ < KU + 1, ∀ r < R,
+            MemLp (fun ω ↦ QMC.scrambledQMC 2 (mU ℓ) s (sobolPrefixNet s (mU ℓ))
+              (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) 2 P) →
+          (↑(Finset.range (KU + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+            (fun p q ↦ IndepFun
+              (fun ω ↦ QMC.scrambledQMC 2 (mU p.1) s (sobolPrefixNet s (mU p.1))
+                (fun t ↦ reducedLevelDiff QU uU p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs p.1 p.2 ω))
+              (fun ω ↦ QMC.scrambledQMC 2 (mU q.1) s (sobolPrefixNet s (mU q.1))
+                (fun t ↦ reducedLevelDiff QU uU q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs q.1 q.2 ω)) P) →
+          (∀ ℓ < KU + 1, ∀ r < R,
+            ∫ ω, QMC.scrambledQMC 2 (mU ℓ) s (sobolPrefixNet s (mU ℓ))
+              (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω) ∂P =
+              ∫ yRest, reducedLevelDiff QU uU ℓ yRest ∂QMC.stdGaussianPi s) →
+          (∀ ℓ < KU + 1, ∀ r < R,
+            variance (fun ω ↦ QMC.scrambledQMC 2 (mU ℓ) s (sobolPrefixNet s (mU ℓ))
+              (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) P ≤
+              VQU ℓ / ((2 ^ (mU ℓ) : ℕ) : ℝ) ^ lam) →
+          meanSquaredError (rpdeScrambledSobolMLQMCEstimator QU uU KU R mU ωs)
+            (∫ yRest, qTU yRest ∂QMC.stdGaussianPi s) P < tol ^ 2)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        QMC.mlqmcTotalCost (KU + 1) R
+          (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU) CostU ≤
+          C₀ * tol ^ (-(d : ℝ))) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let mU := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU ℓ))
+        QMC.mlqmcTotalCost (KU + 1) R (fun ℓ ↦ 2 ^ (mU ℓ)) CostU ≤ C₀ * tol ^ (-(d : ℝ)))) ∧
+    ((∀ tol : ℝ, 0 < tol → ∀ pts : ℕ → ℕ → ℕ → Fin s → ℝ, ∀ shifts : ℕ → ℕ → Ω → Fin s → ℝ,
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let NA := QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA
+        (∀ ℓ < KA + 1, Integrable (reducedLevelQoI QA uA ℓ) (QMC.stdGaussianPi s)) →
+        Integrable qTA (QMC.stdGaussianPi s) →
+        (∀ ℓ < KA + 1, ∀ r < R, MemLp (fun ω ↦ QMC.qmcEstimate (NA ℓ)
+          (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+          (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) 2 P) →
+        (↑(Finset.range (KA + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+          (fun p q ↦ IndepFun
+            (fun ω ↦ QMC.qmcEstimate (NA p.1)
+              (fun i ↦ QMC.unitCubeShift (pts p.1 p.2 i) (shifts p.1 p.2 ω))
+              (fun t ↦ reducedLevelDiff QA uA p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)))
+            (fun ω ↦ QMC.qmcEstimate (NA q.1)
+              (fun i ↦ QMC.unitCubeShift (pts q.1 q.2 i) (shifts q.1 q.2 ω))
+              (fun t ↦ reducedLevelDiff QA uA q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P) →
+        (∀ ℓ < KA + 1, ∀ r < R,
+          ∫ ω, QMC.qmcEstimate (NA ℓ) (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ∂P =
+            ∫ yRest, reducedLevelDiff QA uA ℓ yRest ∂QMC.stdGaussianPi s) →
+        (∀ ℓ < KA + 1, ∀ r < R,
+          variance (fun ω ↦ QMC.qmcEstimate (NA ℓ)
+            (fun i ↦ QMC.unitCubeShift (pts ℓ r i) (shifts ℓ r ω))
+            (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))) P ≤
+            VQA ℓ / (NA ℓ : ℝ) ^ lam) →
+        meanSquaredError (rpdeMLQMCEstimator QA uA KA R NA pts shifts)
+          (∫ yRest, qTA yRest ∂QMC.stdGaussianPi s) P < tol ^ 2) ∧
+      (∀ tol : ℝ, 0 < tol →
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let mA := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA ℓ))
+        (∀ ℓ ≤ KA, QMC.IsTMSNet 2 t₀ (mA ℓ) s (sobolPrefixNet s (mA ℓ))) ∧
+        (∀ ωs : ℕ → ℕ → Ω → QMC.OwenSpace 2 s,
+          (∀ ℓ < KA + 1, Integrable (reducedLevelQoI QA uA ℓ) (QMC.stdGaussianPi s)) →
+          Integrable qTA (QMC.stdGaussianPi s) →
+          (∀ ℓ < KA + 1, ∀ r < R,
+            MemLp (fun ω ↦ QMC.scrambledQMC 2 (mA ℓ) s (sobolPrefixNet s (mA ℓ))
+              (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) 2 P) →
+          (↑(Finset.range (KA + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+            (fun p q ↦ IndepFun
+              (fun ω ↦ QMC.scrambledQMC 2 (mA p.1) s (sobolPrefixNet s (mA p.1))
+                (fun t ↦ reducedLevelDiff QA uA p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs p.1 p.2 ω))
+              (fun ω ↦ QMC.scrambledQMC 2 (mA q.1) s (sobolPrefixNet s (mA q.1))
+                (fun t ↦ reducedLevelDiff QA uA q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+                (ωs q.1 q.2 ω)) P) →
+          (∀ ℓ < KA + 1, ∀ r < R,
+            ∫ ω, QMC.scrambledQMC 2 (mA ℓ) s (sobolPrefixNet s (mA ℓ))
+              (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω) ∂P =
+              ∫ yRest, reducedLevelDiff QA uA ℓ yRest ∂QMC.stdGaussianPi s) →
+          (∀ ℓ < KA + 1, ∀ r < R,
+            variance (fun ω ↦ QMC.scrambledQMC 2 (mA ℓ) s (sobolPrefixNet s (mA ℓ))
+              (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t))
+              (ωs ℓ r ω)) P ≤
+              VQA ℓ / ((2 ^ (mA ℓ) : ℕ) : ℝ) ^ lam) →
+          meanSquaredError (rpdeScrambledSobolMLQMCEstimator QA uA KA R mA ωs)
+            (∫ yRest, qTA yRest ∂QMC.stdGaussianPi s) P < tol ^ 2)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        QMC.mlqmcTotalCost (KA + 1) R
+          (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA) CostA ≤
+          C₀ * tol ^ (-(d : ℝ) / 2)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let mA := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA ℓ))
+        QMC.mlqmcTotalCost (KA + 1) R (fun ℓ ↦ 2 ^ (mA ℓ)) CostA ≤ C₀ * tol ^ (-(d : ℝ) / 2))) := by
+  intro lam t₀
+  have hd2 : 2 ≤ d := le_trans (by norm_num) hd
+  have hd3 : (3 : ℝ) ≤ d := by exact_mod_cast hd
+  have hε1 : ε < 1 := by linarith
+  have hAU := isMLQMCAssumptions_slitUniform hd2 hε0 hε1 hc₁U hc₂U hc₃U hBU hVU hCU
+  have hAA := isMLQMCAssumptions_slitAdaptive hd2 hε0 hε1 hc₁A hc₂A hc₃A hBA hVA hCA
+  have hU_sh := rpdeMLQMCEstimator_complexity_and_mse (P := P) QU uU qTU hAU hR
+  have hU_sb := rpdeScrambledSobolMLQMCEstimator_complexity_and_mse (P := P) hs QU uU qTU hAU hR
+  have hA_sh := rpdeMLQMCEstimator_complexity_and_mse (P := P) QA uA qTA hAA hR
+  have hA_sb := rpdeScrambledSobolMLQMCEstimator_complexity_and_mse (P := P) hs QA uA qTA hAA hR
+  have hlam0 : (2 - ε) ≠ 0 := by linarith
+  have hexpU : -2 / (2 - ε) - ((2 - ε) * (d : ℝ) - 2) / (1 * (2 - ε)) = -(d : ℝ) :=
+    slit_worst_regime_exponent hlam0
+  have hexpA : -2 / (2 - ε) - ((2 - ε) * ((d : ℝ) / 2) - 2) / (1 * (2 - ε)) = -(d : ℝ) / 2 := by
+    rw [slit_worst_regime_exponent hlam0]; ring
+  have hregU : (2 : ℝ) < (2 - ε) * (d : ℝ) := by nlinarith
+  have hregA : (2 : ℝ) < (2 - ε) * ((d : ℝ) / 2) := by nlinarith
+  refine ⟨⟨hU_sh.1, hU_sb.1, ?_, ?_⟩, ⟨hA_sh.1, hA_sb.1, ?_, ?_⟩⟩
+  · have h := hU_sh.2.2.2 hregU; rw [hexpU] at h; exact h
+  · have h := hU_sb.2.2.2 hregU; rw [hexpU] at h; exact h
+  · have h := hA_sh.2.2.2 hregA; rw [hexpA] at h; exact h
+  · have h := hA_sb.2.2.2 hregA; rw [hexpA] at h; exact h
+
+/-- **Table 2 (3-D Slit Benchmark) End-to-End MLQMC MSE and Complexity Instantiation**:
+specializes `slitTable1_dD_mlqmc_complexity_and_mse` to $d = 3$, yielding
+$\mathcal{O}(\mathrm{TOL}^{-3})$ for uniform meshes and $\mathcal{O}(\mathrm{TOL}^{-1.5})$ for
+adaptive meshes jointly with $\mathrm{MSE} < \mathrm{TOL}^2$. -/
+theorem slitTable1_threeD_mlqmc_complexity_and_mse
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {s : ℕ} (hs : 1 ≤ s) {VU VA : ℕ → Type*}
+    (QU : ∀ k : ℕ, VU k → ℝ) (uU : ∀ k : ℕ, (Fin (s + 1) → ℝ) → VU k) (qTU : (Fin s → ℝ) → ℝ)
+    (QA : ∀ k : ℕ, VA k → ℝ) (uA : ∀ k : ℕ, (Fin (s + 1) → ℝ) → VA k) (qTA : (Fin s → ℝ) → ℝ)
+    {ε c₁U c₂U c₃U c₁A c₂A c₃A : ℝ} (hε0 : 0 < ε) (hε23 : ε < 2 / 3)
+    (hc₁U : 0 < c₁U) (hc₂U : 0 < c₂U) (hc₃U : 0 < c₃U)
+    (hc₁A : 0 < c₁A) (hc₂A : 0 < c₂A) (hc₃A : 0 < c₃A)
+    {VQU CostU VQA CostA : ℕ → ℝ}
+    (hBU : ∀ ℓ, |∫ yRest, (reducedLevelQoI QU uU ℓ yRest - qTU yRest) ∂QMC.stdGaussianPi s| ≤
+      c₁U * (2 : ℝ) ^ (-(1 : ℝ) * (ℓ : ℝ)))
+    (hVU : ∀ ℓ, 0 < VQU ℓ ∧ VQU ℓ ≤ c₂U * (2 : ℝ) ^ (-(2 : ℝ) * (ℓ : ℝ)))
+    (hCU : ∀ ℓ, 0 < CostU ℓ ∧ CostU ℓ ≤ c₃U * (2 : ℝ) ^ ((3 : ℝ) * (ℓ : ℝ)))
+    (hBA : ∀ ℓ, |∫ yRest, (reducedLevelQoI QA uA ℓ yRest - qTA yRest) ∂QMC.stdGaussianPi s| ≤
+      c₁A * (2 : ℝ) ^ (-(1 : ℝ) * (ℓ : ℝ)))
+    (hVA : ∀ ℓ, 0 < VQA ℓ ∧ VQA ℓ ≤ c₂A * (2 : ℝ) ^ (-(2 : ℝ) * (ℓ : ℝ)))
+    (hCA : ∀ ℓ, 0 < CostA ℓ ∧ CostA ℓ ≤ c₃A * (2 : ℝ) ^ ((3 / 2 : ℝ) * (ℓ : ℝ)))
+    {R : ℕ} (hR : 1 ≤ R) :
+    let lam : ℝ := 2 - ε
+    let t₀ := ∑ j : Fin s, j.1
+    ((∀ tol : ℝ, 0 < tol → ∀ qmcEst : ℕ → ℕ → ((Fin s → ℝ) → ℝ) → Ω → ℝ,
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let NU := QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU
+        (∀ ℓ < KU + 1, Integrable (reducedLevelQoI QU uU ℓ) (QMC.stdGaussianPi s)) →
+        Integrable qTU (QMC.stdGaussianPi s) →
+        (∀ ℓ < KU + 1, ∀ r < R, MemLp (fun ω ↦ qmcEst ℓ r
+          (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω) 2 P) →
+        (↑(Finset.range (KU + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+          (fun p q ↦ IndepFun
+            (fun ω ↦ qmcEst p.1 p.2
+              (fun t ↦ reducedLevelDiff QU uU p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω)
+            (fun ω ↦ qmcEst q.1 q.2
+              (fun t ↦ reducedLevelDiff QU uU q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω) P) →
+        (∀ ℓ < KU + 1, ∀ r < R,
+          ∫ ω, qmcEst ℓ r
+            (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω ∂P =
+            ∫ yRest, reducedLevelDiff QU uU ℓ yRest ∂QMC.stdGaussianPi s) →
+        (∀ ℓ < KU + 1, ∀ r < R,
+          variance (fun ω ↦ qmcEst ℓ r
+            (fun t ↦ reducedLevelDiff QU uU ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω) P ≤
+            VQU ℓ / (NU ℓ : ℝ) ^ lam) →
+        meanSquaredError (rpdeGeneralMLQMCEstimator QU uU KU R qmcEst)
+          (∫ yRest, qTU yRest ∂QMC.stdGaussianPi s) P < tol ^ 2) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        QMC.mlqmcTotalCost (KU + 1) R
+          (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU) CostU ≤
+          C₀ * tol ^ (-3 : ℝ)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KU := ⌈Real.logb 2 (2 * c₁U / tol) / 1⌉₊
+        let mU := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KU + 1) R (tol ^ 2) lam VQU CostU ℓ))
+        QMC.mlqmcTotalCost (KU + 1) R (fun ℓ ↦ 2 ^ (mU ℓ)) CostU ≤ C₀ * tol ^ (-3 : ℝ))) ∧
+    ((∀ tol : ℝ, 0 < tol → ∀ qmcEst : ℕ → ℕ → ((Fin s → ℝ) → ℝ) → Ω → ℝ,
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let NA := QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA
+        (∀ ℓ < KA + 1, Integrable (reducedLevelQoI QA uA ℓ) (QMC.stdGaussianPi s)) →
+        Integrable qTA (QMC.stdGaussianPi s) →
+        (∀ ℓ < KA + 1, ∀ r < R, MemLp (fun ω ↦ qmcEst ℓ r
+          (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω) 2 P) →
+        (↑(Finset.range (KA + 1) ×ˢ Finset.range R) : Set (ℕ × ℕ)).Pairwise
+          (fun p q ↦ IndepFun
+            (fun ω ↦ qmcEst p.1 p.2
+              (fun t ↦ reducedLevelDiff QA uA p.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω)
+            (fun ω ↦ qmcEst q.1 q.2
+              (fun t ↦ reducedLevelDiff QA uA q.1 (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω) P) →
+        (∀ ℓ < KA + 1, ∀ r < R,
+          ∫ ω, qmcEst ℓ r
+            (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω ∂P =
+            ∫ yRest, reducedLevelDiff QA uA ℓ yRest ∂QMC.stdGaussianPi s) →
+        (∀ ℓ < KA + 1, ∀ r < R,
+          variance (fun ω ↦ qmcEst ℓ r
+            (fun t ↦ reducedLevelDiff QA uA ℓ (QMC.gaussianQuantileVec (fun _ ↦ 1) t)) ω) P ≤
+            VQA ℓ / (NA ℓ : ℝ) ^ lam) →
+        meanSquaredError (rpdeGeneralMLQMCEstimator QA uA KA R qmcEst)
+          (∫ yRest, qTA yRest ∂QMC.stdGaussianPi s) P < tol ^ 2) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        QMC.mlqmcTotalCost (KA + 1) R
+          (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA) CostA ≤
+          C₀ * tol ^ (-3 / 2 : ℝ)) ∧
+      (∃ C₀ > 0, ∀ tol ∈ Ioo (0 : ℝ) (1 / 2),
+        let KA := ⌈Real.logb 2 (2 * c₁A / tol) / 1⌉₊
+        let mA := fun ℓ ↦
+          max t₀ (Nat.clog 2 (QMC.mlqmcOptimalSampleCount (KA + 1) R (tol ^ 2) lam VQA CostA ℓ))
+        QMC.mlqmcTotalCost (KA + 1) R (fun ℓ ↦ 2 ^ (mA ℓ)) CostA ≤ C₀ * tol ^ (-3 / 2 : ℝ))) := by
+  intro lam t₀
+  have hε1 : ε < 1 := by linarith
+  have hAU : QMC.IsMLQMCAssumptions 1 2 ((3 : ℕ) : ℝ) (2 - ε) c₁U c₂U c₃U _ VQU CostU :=
+    isMLQMCAssumptions_slitUniform (d := 3) (by norm_num) hε0 hε1 hc₁U hc₂U hc₃U hBU hVU hCU
+  have hAA : QMC.IsMLQMCAssumptions 1 2 (((3 : ℕ) : ℝ) / 2) (2 - ε) c₁A c₂A c₃A _ VQA CostA :=
+    isMLQMCAssumptions_slitAdaptive (d := 3) (by norm_num) hε0 hε1 hc₁A hc₂A hc₃A hBA hVA
+      (fun ℓ ↦ by simpa using hCA ℓ)
+  have hU_gen := rpdeGeneralMLQMCEstimator_complexity_and_mse (P := P) QU uU qTU hAU hR
+  have hA_gen := rpdeGeneralMLQMCEstimator_complexity_and_mse (P := P) QA uA qTA hAA hR
+  have hd3 := slitTable1_dD_mlqmc_complexity_and_mse (P := P) (d := 3) le_rfl hs QU uU qTU QA uA qTA
+    hε0 hε23 hc₁U hc₂U hc₃U hc₁A hc₂A hc₃A hBU hVU hCU hBA hVA (fun ℓ ↦ by simpa using hCA ℓ) hR
+  refine ⟨⟨hU_gen.1, ?_, ?_⟩, ⟨hA_gen.1, ?_, ?_⟩⟩
+  · simpa using hd3.1.2.2.1
+  · simpa using hd3.1.2.2.2
+  · simpa using hd3.2.2.2.1
+  · simpa using hd3.2.2.2.2
 
 end SlitComplexityRates
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Jozsef Solymosi, "On the Turán number of the $G_{3\times 3}$ in linear hypergraphs",
-arXiv:2504.16973v1, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
+arXiv:2504.16973v3, https://arxiv.org/abs/2504.16973. Original paper copyright (c) 2025 Jozsef
 Solymosi, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_16973.ParabolaConics
 Formalization of the Pascal-theorem $G_{3\times 3}$-exclusion argument, collinear `(2, 1)`-split
 linearity criterion, secant-root intersection sets, and two-parabola `3`-uniform hypergraphs from
 Section 2 of József Solymosi, *On the Turán number of the $G_{3\times 3}$ in linear hypergraphs*
-(`arXiv:2504.16973v1`):
+(`arXiv:2504.16973v3`):
 
 1. **Pascal grid-exclusion theorem**: in characteristic $\ne 2$, any `3`-uniform hypergraph on
    `F ⊕ F` whose edges are collinear under `twoParabolaPt` with uniform `(2, 1)` or `(1, 2)`

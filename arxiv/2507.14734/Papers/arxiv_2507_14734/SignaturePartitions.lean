@@ -46,7 +46,7 @@ vector-partition theorem for $B(n; j)$.
 ## Source correspondence
 
 Corresponds to Section 2 (`eq:2.5`) and Section 7 (`eq:7.1`, `eq:7.2`, `eq:7.3`, `thm:6`) of
-K. Alladi, *Basis partitions and their signature* (`arXiv:2507.14734v1`).
+K. Alladi, *Basis partitions and their signature* (`arXiv:2507.14734v2`).
 
 ## Formalization notes
 

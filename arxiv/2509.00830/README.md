@@ -1,5 +1,7 @@
 # Multispecies TASEP with Long-Range Swap (`arXiv:2509.00830v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eunghyun Lee, *Multispecies totally asymmetric simple exclusion process with
 long-range swap* (`arXiv:2509.00830v1`), formalized completely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2509_00830`.

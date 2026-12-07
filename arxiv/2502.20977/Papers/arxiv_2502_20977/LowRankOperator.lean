@@ -28,7 +28,7 @@ Problems* (`arXiv:2502.20977v1`).
   operator `\mathcal{L}(\bm{x}) = \mathrm{diag}(U^T \mathcal{M}(\bm{x}) V)` and its adjoint
   `\mathcal{L}^*(y) = \mathcal{M}^{-1}(U \mathrm{diag}^*(y) V^T)`.
 * `Papers.arxiv_2502_20977.lowRankOp_adjoint_inner`,
-  `Papers.arxiv_2502_20977.adjoint_lowRankOp_eq`: exact adjoint formula `\eqref{eq:Ladj}`.
+  `Papers.arxiv_2502_20977.adjoint_lowRankOp_eq`: exact adjoint formula (`main.tex:177–179`).
 * `Papers.arxiv_2502_20977.lowRankOp_lowRankAdj`, `Papers.arxiv_2502_20977.lowRankAdj_norm_eq`:
   co-isometry (`\mathcal{L}\mathcal{L}^* = \mathrm{id}`) and isometric embedding of `\mathcal{L}^*`
   whenever `U` and `V` have orthonormal columns.
@@ -38,7 +38,8 @@ Problems* (`arXiv:2502.20977v1`).
   \mathrm{id}` in general when `N T > r`.
 * `Papers.arxiv_2502_20977.lowRankOp_svd_eq`,
   `Papers.arxiv_2502_20977.glrFunctional_eq_lowRankOp_l1`: exact recovery of singular values
-  and equivalence of `\eqref{eq:GLR}` and `\eqref{eq:GLR_alt}`.
+  and equivalence of nuclear-norm GLR (`main.tex:162–164`) and `\ell^1` operator GLR
+  (`main.tex:205–207`).
 * `Papers.arxiv_2502_20977.onesOp`, `Papers.arxiv_2502_20977.onesAdj`,
   `Papers.arxiv_2502_20977.onesOp_onesAdj`,
   `Papers.arxiv_2502_20977.not_diagonal_mulVec_ones_outer_eq_self_fin_two`: formalization of
@@ -47,23 +48,21 @@ Problems* (`arXiv:2502.20977v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex`, Section 2 (`\label{eq:opL}`,
-Proposition 1 `\label{prop:L_is_unitary}`, and Remark,
-lines 169–213).
+Corresponds to `main.tex`, Section 2 (Proposition 1 and Remark, lines 169–213).
 
 ## Formalization Notes
 
-In Proposition 1 (`\label{prop:L_is_unitary}`, lines 175–202), the source states that `\mathcal{L}`
+In Proposition 1 (`main.tex:175–202`), the source states that `\mathcal{L}`
 is unitary by simplifying `\mathrm{diag}^*(\mathrm{diag}(U^T \mathcal{M}(\bm{x}) V))` to
 `U^T \mathcal{M}(\bm{x}) V` and `U U^T`, `V V^T` to identities at lines 198–199. In fact,
-`\mathcal{L}^*` is the exact adjoint (`\eqref{eq:Ladj}`) and `\mathcal{L}\mathcal{L}^* =
+`\mathcal{L}^*` is the exact adjoint (`main.tex:178`) and `\mathcal{L}\mathcal{L}^* =
 \mathrm{id}_{\mathbb{R}^r}` holds (making `\mathcal{L}` a co-isometry / Parseval tight frame),
 while `\mathcal{L}^*\mathcal{L}` is the orthogonal projection onto `\mathrm{span}\{\mathcal{M}^{-1}
 (u_i v_i^T)\}` and fails to be `\mathrm{id}_{\mathbb{R}^{NT}}` whenever `NT > r` (witnessed by
 `not_lowRankAdj_lowRankOp_eq_self_fin_two`). See `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_20977
 
@@ -74,7 +73,7 @@ open scoped Matrix Matrix.Norms.Frobenius
 section LowRankOperators
 
 /-- The low-rank analysis operator
-`\mathcal{L} : \bm{x} \mapsto \mathrm{diag}(U^T \mathcal{M}(\bm{x}) V)` from `\eqref{eq:opL}`. -/
+`\mathcal{L} : \bm{x} \mapsto \mathrm{diag}(U^T \mathcal{M}(\bm{x}) V)` (`main.tex:171`). -/
 def lowRankOp {T Nr Nc r : ℕ}
     (U : Matrix (Fin (Nr * Nc)) (Fin r) ℝ) (V : Matrix (Fin T) (Fin r) ℝ) :
     ImageSeq T Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin r) where
@@ -90,17 +89,17 @@ def lowRankOp {T Nr Nc r : ℕ}
 theorem lowRankOp_def {T Nr Nc r : ℕ}
     (U : Matrix (Fin (Nr * Nc)) (Fin r) ℝ) (V : Matrix (Fin T) (Fin r) ℝ) :
     ⇑(lowRankOp U V) =
-      fun x : ImageSeq T Nr Nc ↦ WithLp.toLp 2 (Matrix.diag (Uᵀ * casoratiOp T Nr Nc x * V)) :=
+      fun x : ImageSeq T Nr Nc ↦ WithLp.toLp 2 (Matrix.diag (Uᵀ * casoratiOp T Nr Nc x * V)) := by
   rfl
 
 @[simp, grind =]
 theorem lowRankOp_apply {T Nr Nc r : ℕ}
     (U : Matrix (Fin (Nr * Nc)) (Fin r) ℝ) (V : Matrix (Fin T) (Fin r) ℝ)
     (x : ImageSeq T Nr Nc) (i : Fin r) :
-    WithLp.ofLp (lowRankOp U V x) i = (Uᵀ * casoratiOp T Nr Nc x * V) i i := rfl
+    WithLp.ofLp (lowRankOp U V x) i = (Uᵀ * casoratiOp T Nr Nc x * V) i i := by rfl
 
 /-- The adjoint synthesis operator
-`\mathcal{L}^* : y \mapsto \mathcal{M}^{-1}(U \mathrm{diag}^*(y) V^T)` from `\eqref{eq:Ladj}`. -/
+`\mathcal{L}^* : y \mapsto \mathcal{M}^{-1}(U \mathrm{diag}^*(y) V^T)` (`main.tex:178`). -/
 def lowRankAdj {T Nr Nc r : ℕ}
     (U : Matrix (Fin (Nr * Nc)) (Fin r) ℝ) (V : Matrix (Fin T) (Fin r) ℝ) :
     EuclideanSpace ℝ (Fin r) →ₗ[ℝ] ImageSeq T Nr Nc where
@@ -122,7 +121,7 @@ theorem lowRankAdj_def {T Nr Nc r : ℕ}
     (U : Matrix (Fin (Nr * Nc)) (Fin r) ℝ) (V : Matrix (Fin T) (Fin r) ℝ) :
     ⇑(lowRankAdj U V) =
       fun y : EuclideanSpace ℝ (Fin r) ↦
-        casoratiInv T Nr Nc (U * Matrix.diagonal (WithLp.ofLp y) * Vᵀ) :=
+        casoratiInv T Nr Nc (U * Matrix.diagonal (WithLp.ofLp y) * Vᵀ) := by
   rfl
 
 @[simp, grind =]
@@ -134,7 +133,7 @@ theorem casoratiOp_lowRankAdj {T Nr Nc r : ℕ}
 
 /-- Exact adjointness
 `\langle \mathcal{L}\bm{x}, y \rangle = \langle \bm{x}, \mathcal{L}^* y \rangle`
-(`Proposition 1`, `\eqref{eq:Ladj}`). -/
+(`Proposition 1`, `main.tex:177–179`). -/
 theorem lowRankOp_adjoint_inner {T Nr Nc r : ℕ}
     (U : Matrix (Fin (Nr * Nc)) (Fin r) ℝ) (V : Matrix (Fin T) (Fin r) ℝ)
     (x : ImageSeq T Nr Nc) (y : EuclideanSpace ℝ (Fin r)) :
@@ -256,7 +255,7 @@ theorem not_lowRankAdj_lowRankOp_eq_self_fin_two :
 
 end LowRankOperators
 
-/-! ### 2. Exact Recovery of Singular Values and Alternative GLR Formulation (`\eqref{eq:GLR_alt}`)
+/-! ### 2. Exact Recovery of Singular Values and Alternative GLR Formulation (`main.tex:205–207`)
 -/
 
 section GLREquivalence
@@ -302,12 +301,12 @@ theorem sum_abs_lowRankOp_eq_nuclearNorm {T Nr Nc r : ℕ}
   refine Finset.sum_congr rfl fun i _ ↦ ?_
   exact abs_of_nonneg (hs i)
 
-/-- Alternative GLR formulation (`\eqref{eq:GLR_alt}`):
+/-- Alternative GLR formulation (`main.tex:205–207`):
 `\mathrm{GLR}(\bm{f}) = \|\bm{\mathcal{A}}\bm{f} - \bm{m}\|_2^2 +
 \lambda \|\mathcal{L}\bm{f}\|_1`. -/
-theorem glrFunctional_eq_lowRankOp_l1 {T Nr Nc M r : ℕ}
-    (A : Fin T → ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin M))
-    (m : MeasurementSeq T M) (lam : ℝ)
+theorem glrFunctional_eq_lowRankOp_l1 {T Nr Nc r : ℕ} {M : Fin T → ℕ}
+    (A : ∀ t : Fin T, ImageFrame Nr Nc →ₗ[ℝ] EuclideanSpace ℝ (Fin (M t)))
+    (m : MeasurementSeq M) (lam : ℝ)
     {D : Matrix.CompactSVD (Nr * Nc) T r} {f : ImageSeq T Nr Nc}
     (hD : D.IsCompactSVD (casoratiOp T Nr Nc f)) :
     glrFunctional A m lam f =
@@ -325,10 +324,10 @@ section RemarkOnesOperator
 def onesVec (r : ℕ) : Fin r → ℝ := fun _ ↦ 1
 
 /-- Definitional expansion of `onesVec`. -/
-theorem onesVec_def (r : ℕ) : onesVec r = fun _ ↦ 1 := rfl
+theorem onesVec_def (r : ℕ) : onesVec r = fun _ ↦ 1 := by rfl
 
 @[simp, grind =]
-theorem onesVec_apply (r : ℕ) (i : Fin r) : onesVec r i = 1 := rfl
+theorem onesVec_apply (r : ℕ) (i : Fin r) : onesVec r i = 1 := by rfl
 
 /-- On diagonal matrices `\Sigma = \mathrm{diag}^*(d)`, `\mathrm{diag}(\Sigma)` and
 `\Sigma\mathbf{1}` agree (`Remark`, line 211). -/

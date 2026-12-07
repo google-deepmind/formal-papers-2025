@@ -8,7 +8,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zaihui Gan, Renjin Jiang, Fanghua Lin,
    "Improved Berezin-Li-Yau inequality and Kröger inequality and consequences", arXiv:2507.20330
-   (v1), https://arxiv.org/abs/2507.20330. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2507.20330. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ import TauCeti.MeasureTheory.Function.SchwarzRearrangement.Lipschitz
 
 Formalization of the Neumann Parseval identities, Eq. (3.1), and Theorem 1.3 (Eq. (1.17)) from
 Sections 1 and 3 of Zaihui Gan, Renjin Jiang, and Fanghua Lin, *Improved Berezin-Li-Yau inequality
-and Kröger inequality and consequences* (`arXiv:2507.20330v1`). Laptev (Eq. (1.8)), Kröger
+and Kröger inequality and consequences* (`arXiv:2507.20330v2`). Laptev (Eq. (1.8)), Kröger
 (Eq. (1.6)), Theorem 3.1, Corollary 1.4, and Euclidean ball Rellich–Kondrachov compactness are
 proved in `NeumannPolya.lean`.
 

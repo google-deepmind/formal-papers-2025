@@ -1,5 +1,7 @@
 # The Popkov–Schütz Two-Lane Lattice Gas: Universality for General Jump Rates (`arXiv:2510.12678v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Herbert Spohn, *"The Popkov-Schütz two-lane lattice gas: Universality for general jump rates"* (`arXiv:2510.12678v2`, `PSgeneralLongRiv.tex`).
 
 ## Formalization Notes

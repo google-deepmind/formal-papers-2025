@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Section 2 Foundations: Stabilizer Commutation, CSS Codespace, Cayley Graphs, and Torus Codes
 
 This module proves the foundational Section 2 lemmas (`L246–385`) of Arnault, Gaborit, and Saussay
-(`arXiv:2507.21237v2`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
+(`arXiv:2507.21237v1`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers:
 
 1. **Pauli operators, stabilizer commutation, CSS codespace, and dimension (`L246–275`)**:
    `pauliOp`, multiplication/commutation of Pauli products, matrix commutation condition

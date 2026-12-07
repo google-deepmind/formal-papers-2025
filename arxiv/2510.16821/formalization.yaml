@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2510.16821"
     source_category: "arxiv"
     arxiv: "2510.16821"
+    arxiv_version: "v1"
     submitted_date: "2026-04-22"
     doi: "10.1088/1361-6420/ae57d4"
     venue: "Inverse Problems (Rank #114)"

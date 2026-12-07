@@ -32,18 +32,18 @@ hyperbolic inner functions"* (`arXiv:2511.20502`), built directly on canonical `
 - `openCircleArc`, `closedCircleArc`, `IsCircleArc`, `arcLength`: arcs of `∂𝔻` and their
   unnormalized arc length (`|I| = 2π λ(I)`).
 - `IsShrinkingTarget`, `HitsTarget`: Definition 2.1.
-- `ae_not_hitsTarget_of_summable`: Lemma `\ref{BEF+A}`, proved unconditionally under standard
+- `ae_not_hitsTarget_of_summable`: Lemma 2.2, proved unconditionally under standard
   Lean axioms for all sequences of holomorphic self-maps of `𝔻` fixing `0`.
 - `moebiusAtOrigin`, `moebiusAtOriginInv`, `two_mul_sin_half_arcLength_preimage_moebiusAtOrigin`:
-  Lemma `\ref{Mn}` on the Möbius recentering `M_n` sending `0` to `f^[n] 0` and the chord
+  Lemma 2.3 on the Möbius recentering `M_n` sending `0` to `f^[n] 0` and the chord
   formula for `|M_n⁻¹(J_n)|`.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2511.20502`), Section 2:
+- `main.tex` (`arXiv:2511.20502v2`), Section 2:
   - Definition 2.1 (`110–117`): `IsShrinkingTarget`, `HitsTarget`.
-  - Lemma `\ref{BEF+A}` (`121–127`): `ae_not_hitsTarget_of_summable`.
-  - Lemma `\ref{Mn}` (`132–143`): `moebiusAtOrigin`,
+  - Lemma 2.2 (`121–127`): `ae_not_hitsTarget_of_summable`.
+  - Lemma 2.3 (`132–143`): `moebiusAtOrigin`,
     `two_mul_sin_half_arcLength_preimage_moebiusAtOrigin`.
 
 ## Formalization Notes
@@ -52,7 +52,7 @@ None in Section 2 (note `\theta` in `\theta_n < \varphi_n < \theta + 2\pi` at `m
 is understood as `\theta_n`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -66,11 +66,11 @@ namespace Papers.arxiv_2511_20502
 section CircleArcs
 
 /-- Open arc `(e^{iθ}, e^{iφ})` on `Complex.unitCircleSet`. -/
-def openCircleArc (θ φ : ℝ) : Set ℂ :=
+@[expose] def openCircleArc (θ φ : ℝ) : Set ℂ :=
   Complex.unitCircleParam '' Set.Ioo θ φ
 
 /-- Closed arc `[e^{iθ}, e^{iφ}]` on `Complex.unitCircleSet`. -/
-def closedCircleArc (θ φ : ℝ) : Set ℂ :=
+@[expose] def closedCircleArc (θ φ : ℝ) : Set ℂ :=
   Complex.unitCircleParam '' Set.Icc θ φ
 
 /-- Definitional formula for `openCircleArc`. -/
@@ -83,11 +83,11 @@ theorem closedCircleArc_def (θ φ : ℝ) :
 
 /-- An arc `I ⊆ ∂𝔻` parameterized by endpoints `θ ≤ φ ≤ θ + 2π`, allowing open, closed, or
 half-open endpoint conventions. -/
-def IsCircleArc (I : Set ℂ) : Prop :=
+@[expose] def IsCircleArc (I : Set ℂ) : Prop :=
   ∃ θ φ : ℝ, θ ≤ φ ∧ φ ≤ θ + 2 * π ∧ openCircleArc θ φ ⊆ I ∧ I ⊆ closedCircleArc θ φ
 
 /-- Unnormalized arc length `|I| = 2π λ(I)` relative to `Complex.unitCircleMeasure`. -/
-def arcLength (I : Set ℂ) : ℝ :=
+@[expose] def arcLength (I : Set ℂ) : ℝ :=
   2 * π * Complex.unitCircleMeasure.real I
 
 /-- Definitional formula for `arcLength`. -/
@@ -325,12 +325,12 @@ theorem arcLength_closedCircleArc {θ φ : ℝ} (hθφ : θ ≤ φ) (hφθ : φ 
 
 /-- Definition 2.1(i): `(I n)` is a shrinking target if each `I n` is an arc of `∂𝔻` and
 `|I_n| → 0` as `n → ∞`. -/
-def IsShrinkingTarget (I : ℕ → Set ℂ) : Prop :=
+@[expose] def IsShrinkingTarget (I : ℕ → Set ℂ) : Prop :=
   (∀ n : ℕ, IsCircleArc (I n)) ∧ Tendsto (fun n : ℕ ↦ arcLength (I n)) atTop (𝓝 0)
 
 /-- Definition 2.1(ii): `(F_n(ζ))` hits the target `(I n)` if `F_n^*(ζ) ∈ I_n` infinitely
 often. -/
-def HitsTarget (F : ℕ → ℂ → ℂ) (I : ℕ → Set ℂ) (ζ : ℂ) : Prop :=
+@[expose] def HitsTarget (F : ℕ → ℂ → ℂ) (I : ℕ → Set ℂ) (ζ : ℂ) : Prop :=
   ∃ᶠ n : ℕ in atTop, Complex.innerRadialMap (F n) ζ ∈ I n
 
 theorem isShrinkingTarget_def (I : ℕ → Set ℂ) :
@@ -344,7 +344,7 @@ theorem hitsTarget_def (F : ℕ → ℂ → ℂ) (I : ℕ → Set ℂ) (ζ : ℂ
 
 end CircleArcs
 
-/-! ### Lemma `\ref{BEF+A}`: Borel–Cantelli Non-Hitting Criterion -/
+/-! ### Lemma 2.2: Borel–Cantelli Non-Hitting Criterion -/
 
 section BEFA
 
@@ -581,7 +581,7 @@ private lemma unitCircleMeasure_preimage_closed_le {F : ℂ → ℂ}
     subst hempty
     simp
 
-/-- **Lemma `\ref{BEF+A}`** (`arXiv:2511.20502`, Section 2, citing Benini–Evdoridou–Fagella–Rippon–
+/-- **Lemma 2.2** (`arXiv:2511.20502v2`, Section 2, citing Benini–Evdoridou–Fagella–Rippon–
 Stallard 2024, Theorem A): if `(F n)` is a sequence of holomorphic self-maps of `Metric.ball 0 1`
 fixing `0` and `(I n)` is a shrinking target in `∂𝔻` with `∑' n, arcLength (I n)` convergent,
 then `F_n^*(ζ)` fails to hit `(I n)` for `Complex.unitCircleMeasure`-almost every `ζ`. -/
@@ -640,18 +640,18 @@ theorem ae_not_hitsTarget_of_summable {F : ℕ → ℂ → ℂ}
 
 end BEFA
 
-/-! ### Lemma `\ref{Mn}`: Möbius Recentering and Circle Arc Chord Length -/
+/-! ### Lemma 2.3: Möbius Recentering and Circle Arc Chord Length -/
 
 section MoebiusRecentering
 
 /-- The disk automorphism `M_n(z) = (z + f^[n] 0) / (1 + conj(f^[n] 0) * z)` mapping `0` to
-`f^[n] 0` (Lemma `\ref{Mn}`). -/
-def moebiusAtOrigin (f : ℂ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
+`f^[n] 0` (Lemma 2.3). -/
+@[expose] def moebiusAtOrigin (f : ℂ → ℂ) (n : ℕ) (z : ℂ) : ℂ :=
   (z + f^[n] 0) / (1 + starRingEnd ℂ (f^[n] 0) * z)
 
 /-- The inverse disk automorphism `M_n⁻¹(w) = (w - f^[n] 0) / (1 - conj(f^[n] 0) * w)` mapping
 `f^[n] 0` to `0`. -/
-def moebiusAtOriginInv (f : ℂ → ℂ) (n : ℕ) (w : ℂ) : ℂ :=
+@[expose] def moebiusAtOriginInv (f : ℂ → ℂ) (n : ℕ) (w : ℂ) : ℂ :=
   (w - f^[n] 0) / (1 - starRingEnd ℂ (f^[n] 0) * w)
 
 theorem moebiusAtOrigin_def (f : ℂ → ℂ) (n : ℕ) (z : ℂ) :
@@ -898,7 +898,7 @@ private lemma hasDerivAt_moebius_unitCircleParam {a : ℂ} (ha : ‖a‖ < 1) (t
           ((1 - starRingEnd ℂ a * z) * (1 - starRingEnd ℂ a * z)) := by
         rw [hzc, mul_one]
 
-/-- **Lemma `\ref{Mn}`** (`arXiv:2511.20502`, Section 2, citing Benini–Evdoridou–Fagella–Rippon–
+/-- **Lemma 2.3** (`arXiv:2511.20502v2`, Section 2, citing Benini–Evdoridou–Fagella–Rippon–
 Stallard 2024, Theorem 5.1): for any holomorphic self-map `f` of `Metric.ball 0 1`, `n : ℕ`, and
 open arc `J = openCircleArc θ φ` (`θ < φ < θ + 2π`), the image `I = moebiusAtOriginInv f n '' J`
 is a circle arc satisfying

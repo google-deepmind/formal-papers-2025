@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.GroupTheory.SpecificGroups.Cyclic
 # Connectivity and Diameter of the Difference Graph on Finite Cyclic Groups
 
 Subsection 4.1 of S. Bera and P. J. Cameron, *"On the difference of the intersection power graph
-and the power graph of a finite group"* (`arXiv:2509.03919`), formalized on canonical `Mathlib`
+and the power graph of a finite group"* (`arXiv:2509.03919v2`), formalized on canonical `Mathlib`
 and `PaperLib` carriers under standard Lean axioms.
 
 ## Main declarations
@@ -48,7 +48,7 @@ and `PaperLib` carriers under standard Lean axioms.
   `mem_divisorGraphVertex_cube_mul_prime_iff`, `divisorGraph_cube_mul_prime_adj_iff`,
   `connected_and_diam_eq_three_divisorGraph_cube_mul_prime`,
   `connected_and_diam_eq_three_baseGraph_zmod_cube_mul_prime`.
-- Lines 502–513 (Theorem 4.4): `isEmpty_diffGraphVertex_of_isCyclic_iff`,
+- Lines 502–513 (Theorem 4.5): `isEmpty_diffGraphVertex_of_isCyclic_iff`,
   `connected_and_diam_le_three_diffGraph_of_isCyclic`,
   `connected_diffGraph_of_isCyclic_of_two_le_card_iff`,
   `connected_and_diam_eq_three_diffGraph_zmod_cube_mul_prime`.

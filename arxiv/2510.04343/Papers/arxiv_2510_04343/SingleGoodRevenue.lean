@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_04343.SingleGoodDualEnvelope
 This module formalizes the inner worst-case expected revenue infimum and outer posted-price
 optimization problem for selling a single good under mean–MAD ambiguity
 `ProbabilityTheory.meanMadAmbiguitySet` from Section 7 of van Eck, Kleer, and van Leeuwaarden
-(`arXiv:2510.04343v1`), reproducing the closed-form optimal price and value of Roos and den Hertog
+(`arXiv:2510.04343v2`), reproducing the closed-form optimal price and value of Roos and den Hertog
 (2019).
 
 ## Main declarations
@@ -49,7 +49,7 @@ optimization problem for selling a single good under mean–MAD ambiguity
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Section 7: single-good worst-case expected revenue optimal price
     `p^*_{rev} = μ (1 - \sqrt{d / (2μ)})` (Roos and den Hertog, 2019) and optimal guarantee.
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the general translation-invariant tree recursion system and its analysis
 under symmetric emission channels ($a = b$, $c = 1$) from Section 4 (Subsections 4.2 and 4.3) of
 F. Herrera, U. A. Rozikov, and M. V. Velasco, *Ising Models with Hidden Markov Structure:
-Applications to Probabilistic Inference in Machine Learning* (`arXiv:2504.13927v1`):
+Applications to Probabilistic Inference in Machine Learning* (`arXiv:2504.13927v2`):
 
 1. **Translation-invariant fixed-point system (`tiDenom`, `IsTIFixedPoint`, `thetaSymm`)**:
    the three-dimensional rational fixed-point equations characterizing translation-invariant
@@ -54,7 +54,7 @@ Applications to Probabilistic Inference in Machine Learning* (`arXiv:2504.13927v
 
 ## Source correspondence
 
-Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v1`):
+Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v2`):
 * Eq. (19) (Section 4): `tiDenom`, `IsTIFixedPoint`.
 * Eq. (29), Proposition 1, Eqs. (30)–(35) (Subsection 4.2): `thetaSymm`, `uniqueSolK1`,
   `isTIFixedPoint_k1_iff`.

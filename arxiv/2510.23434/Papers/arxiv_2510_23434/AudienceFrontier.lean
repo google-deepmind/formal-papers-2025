@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aristotelis Epanomeritakis, Davide Viviano,
    "Learning What to Learn: Experimental Design when Combining Experimental with Observational
-   Evidence", arXiv:2510.23434 (v1), https://arxiv.org/abs/2510.23434v1. Public domain dedication
+   Evidence", arXiv:2510.23434 (v6), https://arxiv.org/abs/2510.23434v6. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import Mathlib.Analysis.LocallyConvex.Separation
 /-!
 # Audience Proportional Regret, Pareto Frontiers, and Finite Grid Approximation
 
-Formalization of `arXiv:2510.23434v1`, Section 4:
+Formalization of `arXiv:2510.23434v6`, Section 4:
 1. Audience proportional regret (`oracleAudienceRisk`, `audienceRegret`) and Pareto frontiers
    (`designFrontier`, `oracleFrontier`, `designUpperSet`) re-exported from `FrontierGeometry`.
 2. Pareto frontier domination characterization (`audienceRegret_le_iff_frontier_domination`,
@@ -31,7 +31,7 @@ Formalization of `arXiv:2510.23434v1`, Section 4:
 
 ## Source correspondence
 
-* `paper_v3.tex` (`arXiv:2510.23434v1`):
+* `paper_v3.tex` (`arXiv:2510.23434v6`):
   - Definitions `\ref{defn:audience_regret}`, `\ref{defn:pareto}`: `oracleAudienceRisk`,
     `audienceRegret`, `designFrontier`, `oracleFrontier`.
   - Theorem `\ref{thm:audience_frontier}` (`\eqref{eq:frontier_domination}`):

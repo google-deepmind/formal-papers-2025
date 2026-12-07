@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Counterexamples and Source-Errata Witnesses
 
 Genuine-carrier counterexamples and typographical witnesses accompanying
-`README.md#formalization-notes` for Kumar & Haupt, `arXiv:2502.15952v1`.
+`README.md#formalization-notes` for Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 * `errata_second_kkt_op_norm_counterexample`: refutes `‖∇² N(w_*)‖_op ≤ L(L - 1) N(w_*)`.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amirmohammad Farzaneh, Matteo Zecchin,
    Osvaldo Simeone, "Synthetic Counterfactual Labels for Efficient Conformal Counterfactual
-   Inference", arXiv:2509.04112 (v1), https://arxiv.org/abs/2509.04112. Original paper copyright
+   Inference", arXiv:2509.04112 (v3), https://arxiv.org/abs/2509.04112. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -53,7 +53,7 @@ This module provides:
 
 ## Source correspondence
 
-Compiled source `neurips_2026.tex` (`arXiv:2509.04112v1`) under
+Compiled source `neurips_2026.tex` (`arXiv:2509.04112v3`) under
 standard Lean axioms:
 - Section 2 and Section 4 (lines 137–318): `exists_spcci_intended_domain_witness`.
 - Appendix K (lines 942–955): `eSynth`, `synthetic_propensity_overlap`, `syntheticResponse`,

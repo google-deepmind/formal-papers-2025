@@ -10,12 +10,14 @@ warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifica
 mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
 original authors is implied. See README.md. -/
 
+public import PaperLib.Probability.BrownianMotion.BesselProcess
 public import PaperLib.Probability.LinearQuadraticGaussian.LinearItoSDE
 public import PaperLib.Probability.StochasticCalculus.MultiGirsanov.Entropy
 public import PaperLib.Probability.StochasticCalculus.MultiGirsanov.Novikov
 public import Mathlib.Probability.Distributions.Gaussian.Real
 public import TauCeti.InformationTheory.KullbackLeibler.Tilted
 public import TauCeti.InformationTheory.KullbackLeibler.Variational
+public import PaperLib.Probability.StochasticCalculus.MultidimItoFormula.VectorIto
 
 /-!
 # Variational Inference for Stochastic Differential Equations Driven by Brownian Motion
@@ -25,9 +27,9 @@ Guillaume Crevecoeur, and Tolga Birdal, *Efficient Training of Neural SDEs Using
 Optimal Control* (`arXiv:2505.17150v1`), under standard Lean axioms:
 
 1. **Definition 1**:
-   An `EuclideanSpace ℝ D`-valued latent process `X : ℝ≥0 → Ω → EuclideanSpace ℝ D` driven by a
-   `B`-channel filtered Brownian motion `W : B → ℝ≥0 → Ω → ℝ` satisfying the Itô stochastic
-   differential equation
+   An `EuclideanSpace ℝ D`-valued latent process `X : ℝ≥0 → Ω → EuclideanSpace ℝ D` driven by an
+   independent `B`-channel filtered Brownian motion `W : B → ℝ≥0 → Ω → ℝ` satisfying the Itô
+   stochastic differential equation
    $$\mathrm{d}X(t) = b_\theta(X(t), t)\,\mathrm{d}t + \sigma_\theta(X(t), t)\,\mathrm{d}B(t)$$
    (`Papers.arxiv_2505_17150.IsPriorBMSDE`), together with discrete-time conditionally
    independent observation likelihoods `p_θ(O_i | X(t_i))`
@@ -51,17 +53,18 @@ Optimal Control* (`arXiv:2505.17150v1`), under standard Lean axioms:
    Gaussian observation densities with peak $> 1$), and their genuine path-space derivations on
    `MultiWienerSpace B` via the multi-dimensional Girsanov relative entropy identity
    `toReal_klDiv_multiGirsanovMeasure_eq` under Novikov's condition with zero bridge hypotheses.
-4. **Source erratum counterexample and genuine non-vacuity witness**:
+4. **Source discrepancy counterexample and genuine non-vacuity witness**:
    An explicit counterexample on `MultiWienerSpace (Fin 1)` with unit Gaussian observation
    likelihoods at distinct times `t_1 = 1 < t_2 = 2` and nonzero constant control `u_φ = 4` on
    `[0, 2]` refuting the literal factorized LHS $\sum_{i=1}^M \log p(O_i \mid \theta)$ in
-   `\label{eq:brownian-elbo}` while simultaneously verifying the repaired joint marginal
+   Equation (2) (`main.tex:152`) while simultaneously verifying the repaired joint marginal
    log-likelihood ELBO inequality (`exists_counterexample_sum_log_marginal_elbo`,
    `exists_wiener_bmsdeELBO_witness`).
 
 ## Main declarations
 
 - `Papers.arxiv_2505_17150.bmsdeDiffusionColumn`,
+  `Papers.arxiv_2505_17150.isFilteredIndepPreBrownian_of_subsingleton`,
   `Papers.arxiv_2505_17150.IsPriorBMSDE`,
   `Papers.arxiv_2505_17150.bmsdeJointLikelihood`,
   `Papers.arxiv_2505_17150.bmsdeLogLikelihoodSum`.
@@ -100,7 +103,7 @@ Optimal Control* (`arXiv:2505.17150v1`), under standard Lean axioms:
 
 ## Formalization Notes
 
-- **Proposition 1 (`\label{eq:brownian-elbo}`, `main.tex:152`, `arXiv:2505.17150v1`)**:
+- **Proposition 1 (Eq. (2), `main.tex:152`, `arXiv:2505.17150v1`)**:
   The displayed LHS $\sum_{i=1}^M \log p(O_i \mid \theta)$ sums individual marginal
   log-likelihoods rather than taking the joint marginal log-likelihood
   $\log p(O_1, \dots, O_M \mid \theta) = \log \mathbb{E}_P\bigl[\prod_{i=1}^M
@@ -147,32 +150,65 @@ theorem bmsdeDiffusionColumn_ofLp (σ : EuclideanSpace ℝ D → ℝ≥0 → Mat
     (bmsdeDiffusionColumn σ k x t).ofLp i = σ x t i k := by
   rfl
 
+/-- Any `Subsingleton`-indexed family of filtered pre-Brownian motions on a probability space
+automatically satisfies `IsFilteredIndepPreBrownian` (used for 1-channel models `B = Fin 1`). -/
+theorem isFilteredIndepPreBrownian_of_subsingleton {ι Ω : Type*} [Subsingleton ι]
+    {mΩ : MeasurableSpace Ω} {ℱ : Filtration ℝ≥0 mΩ} {W : ι → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
+    (hP : IsProbabilityMeasure P) (hW : ∀ k : ι, IsFilteredPreBrownianReal ℱ (W k) P) :
+    IsFilteredIndepPreBrownian ℱ W P := by
+  refine ⟨hP, fun i ↦ (hW i).toIsPreBrownianReal, fun i ↦ (hW i).adapted, fun s t hst ↦ ⟨?_, ?_⟩⟩
+  · exact ProbabilityTheory.iIndepFun.of_subsingleton
+  · by_cases hne : Nonempty ι
+    · obtain ⟨k₀⟩ := hne
+      have hm_le : MeasurableSpace.comap (fun ω (i : ι) ↦ W i t ω - W i s ω) inferInstance ≤
+          MeasurableSpace.comap (fun ω ↦ W k₀ t ω - W k₀ s ω) inferInstance := by
+        have hcomp : (fun ω (i : ι) ↦ W i t ω - W i s ω) =
+            (fun r (_ : ι) ↦ r) ∘ (fun ω ↦ W k₀ t ω - W k₀ s ω) := by
+          ext ω i; simp [Subsingleton.elim i k₀]
+        rw [hcomp, ← MeasurableSpace.comap_comp]
+        exact MeasurableSpace.comap_mono (measurable_pi_iff.mpr fun _ ↦ measurable_id).comap_le
+      exact indep_of_indep_of_le_left ((hW k₀).indep_sub hst) hm_le
+    · have _ : IsEmpty ι := not_nonempty_iff.mp hne
+      have hbot : MeasurableSpace.comap (fun ω (i : ι) ↦ W i t ω - W i s ω) inferInstance = ⊥ := by
+        apply le_antisymm _ bot_le
+        intro A hA
+        rcases hA with ⟨S, _, rfl⟩
+        have hS : S = ∅ ∨ S = Set.univ := by
+          by_cases hneS : S.Nonempty
+          · right
+            rcases hneS with ⟨f₀, hf₀⟩
+            exact Set.eq_univ_of_forall fun f ↦ Subsingleton.elim f f₀ ▸ hf₀
+          · exact Or.inl (Set.not_nonempty_iff_eq_empty.mp hneS)
+        rcases hS with rfl | rfl <;> simp
+      rw [hbot]
+      exact indep_bot_left (ℱ s)
+
 /-- **Definition 1**:
 A latent process `X : ℝ≥0 → Ω → EuclideanSpace ℝ D` satisfies the prior Brownian-motion SDE
-$$\mathrm{d}X(t) = b_\theta(X(t), t)\,\mathrm{d}t + \sigma_\theta(X(t), t)\,\mathrm{d}B(t),
+$$\mathrm{d}X(t) = b_\theta(X(t), t)\,\mathrm{d}t + \sigma_\theta(X(t), t)\,\mathrm{d}W(t),
   \qquad X(0) = X_0,$$
 with drift `b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D` and diffusion matrix
-`σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ` relative to a `B`-channel filtered Brownian
-motion `(ℱ, W, P)` when `X` is a vector multi-Brownian Itô process
-(`ProbabilityTheory.IsVectorMultiItoProcess`) with drift `t ω ↦ b_θ (X t ω) t` and channel-`k`
-diffusion `t ω ↦ bmsdeDiffusionColumn σ_θ k (X t ω) t`. -/
+`σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ` relative to a `B`-channel independent filtered
+Brownian motion `hW : IsFilteredIndepPreBrownian ℱ W P` when `X` is a vector multi-Brownian Itô
+process (`ProbabilityTheory.IsVectorMultiItoProcess`) with drift `t ω ↦ b_θ (X t ω) t` and
+channel-`k` diffusion `t ω ↦ bmsdeDiffusionColumn σ_θ k (X t ω) t`. -/
 def IsPriorBMSDE [Fintype B] (ℱ : Filtration ℝ≥0 mΩ) (W : B → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
-    (hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) P)
+    (hW : IsFilteredIndepPreBrownian ℱ W P)
     (b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D)
     (σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ)
     (X : ℝ≥0 → Ω → EuclideanSpace ℝ D) (X₀ : Ω → EuclideanSpace ℝ D) : Prop :=
-  IsVectorMultiItoProcess ℱ W P hW X X₀
+  IsVectorMultiItoProcess ℱ W P hW.coord_isFilteredPreBrownianReal X X₀
     (fun t ω ↦ b_θ (X t ω) t)
     (fun k t ω ↦ bmsdeDiffusionColumn σ_θ k (X t ω) t)
 
 /-- Definitional unfolding of `Papers.arxiv_2505_17150.IsPriorBMSDE`. -/
 theorem isPriorBMSDE_def [Fintype B] (ℱ : Filtration ℝ≥0 mΩ) (W : B → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
-    (hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) P)
+    (hW : IsFilteredIndepPreBrownian ℱ W P)
     (b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D)
     (σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ)
     (X : ℝ≥0 → Ω → EuclideanSpace ℝ D) (X₀ : Ω → EuclideanSpace ℝ D) :
     IsPriorBMSDE ℱ W P hW b_θ σ_θ X X₀ =
-      IsVectorMultiItoProcess ℱ W P hW X X₀
+      IsVectorMultiItoProcess ℱ W P hW.coord_isFilteredPreBrownianReal X X₀
         (fun t ω ↦ b_θ (X t ω) t)
         (fun k t ω ↦ bmsdeDiffusionColumn σ_θ k (X t ω) t) := by
   rfl
@@ -180,12 +216,12 @@ theorem isPriorBMSDE_def [Fintype B] (ℱ : Filtration ℝ≥0 mΩ) (W : B → �
 /-- Coordinatewise `IsMultiItoProcess` characterization of
 `Papers.arxiv_2505_17150.IsPriorBMSDE`. -/
 theorem isPriorBMSDE_iff [Fintype B] {ℱ : Filtration ℝ≥0 mΩ} {W : B → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
-    {hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) P}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
     {b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D}
     {σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ}
     {X : ℝ≥0 → Ω → EuclideanSpace ℝ D} {X₀ : Ω → EuclideanSpace ℝ D} :
     IsPriorBMSDE ℱ W P hW b_θ σ_θ X X₀ ↔
-      ∀ i : D, IsMultiItoProcess ℱ W P hW
+      ∀ i : D, IsMultiItoProcess ℱ W P hW.coord_isFilteredPreBrownianReal
         (fun t ω ↦ (X t ω).ofLp i)
         (fun ω ↦ (X₀ ω).ofLp i)
         (fun s ω ↦ (b_θ (X s ω) s).ofLp i)
@@ -195,7 +231,7 @@ theorem isPriorBMSDE_iff [Fintype B] {ℱ : Filtration ℝ≥0 mΩ} {W : B → �
 /-- Almost-sure sample-path continuity of a prior BMSDE solution. -/
 theorem IsPriorBMSDE.ae_continuous [Countable D] [Fintype B]
     {ℱ : Filtration ℝ≥0 mΩ} {W : B → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
-    {hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) P}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
     {b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D}
     {σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ}
     {X : ℝ≥0 → Ω → EuclideanSpace ℝ D} {X₀ : Ω → EuclideanSpace ℝ D}
@@ -206,7 +242,7 @@ theorem IsPriorBMSDE.ae_continuous [Countable D] [Fintype B]
 /-- At every time `t : ℝ≥0`, a prior BMSDE solution belongs to `L²(P; EuclideanSpace ℝ D)`. -/
 theorem IsPriorBMSDE.memLp [Fintype D] [Fintype B]
     {ℱ : Filtration ℝ≥0 mΩ} {W : B → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
-    {hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) P}
+    {hW : IsFilteredIndepPreBrownian ℱ W P}
     {b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D}
     {σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ}
     {X : ℝ≥0 → Ω → EuclideanSpace ℝ D} {X₀ : Ω → EuclideanSpace ℝ D}
@@ -336,7 +372,7 @@ $$\mathrm{d}\tilde{X}(t) = \bigl(b_\theta(\tilde{X}(t), t) +
 when `X̃` is a vector multi-Brownian Itô process with drift
 `t ω ↦ bmsdePosteriorDrift b_θ σ_θ u (X̃ t ω) t` and diffusion `σ_θ`. -/
 def IsPosteriorBMSDE (ℱ : Filtration ℝ≥0 mΩ) (W : B → ℝ≥0 → Ω → ℝ) (Q : Measure Ω)
-    (hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) Q)
+    (hW : IsFilteredIndepPreBrownian ℱ W Q)
     (b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D)
     (σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ)
     (u : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ B)
@@ -345,13 +381,13 @@ def IsPosteriorBMSDE (ℱ : Filtration ℝ≥0 mΩ) (W : B → ℝ≥0 → Ω �
 
 /-- Definitional unfolding of `Papers.arxiv_2505_17150.IsPosteriorBMSDE`. -/
 theorem isPosteriorBMSDE_def (ℱ : Filtration ℝ≥0 mΩ) (W : B → ℝ≥0 → Ω → ℝ) (Q : Measure Ω)
-    (hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) Q)
+    (hW : IsFilteredIndepPreBrownian ℱ W Q)
     (b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D)
     (σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ)
     (u : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ B)
     (X_tilde : ℝ≥0 → Ω → EuclideanSpace ℝ D) (X₀ : Ω → EuclideanSpace ℝ D) :
     IsPosteriorBMSDE ℱ W Q hW b_θ σ_θ u X_tilde X₀ =
-      IsVectorMultiItoProcess ℱ W Q hW X_tilde X₀
+      IsVectorMultiItoProcess ℱ W Q hW.coord_isFilteredPreBrownianReal X_tilde X₀
         (fun t ω ↦ bmsdePosteriorDrift b_θ σ_θ u (X_tilde t ω) t)
         (fun k t ω ↦ bmsdeDiffusionColumn σ_θ k (X_tilde t ω) t) := by
   rfl
@@ -359,13 +395,13 @@ theorem isPosteriorBMSDE_def (ℱ : Filtration ℝ≥0 mΩ) (W : B → ℝ≥0 �
 /-- Coordinatewise `IsMultiItoProcess` characterization of
 `Papers.arxiv_2505_17150.IsPosteriorBMSDE`. -/
 theorem isPosteriorBMSDE_iff {ℱ : Filtration ℝ≥0 mΩ} {W : B → ℝ≥0 → Ω → ℝ} {Q : Measure Ω}
-    {hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) Q}
+    {hW : IsFilteredIndepPreBrownian ℱ W Q}
     {b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D}
     {σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ}
     {u : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ B}
     {X_tilde : ℝ≥0 → Ω → EuclideanSpace ℝ D} {X₀ : Ω → EuclideanSpace ℝ D} :
     IsPosteriorBMSDE ℱ W Q hW b_θ σ_θ u X_tilde X₀ ↔
-      ∀ i : D, IsMultiItoProcess ℱ W Q hW
+      ∀ i : D, IsMultiItoProcess ℱ W Q hW.coord_isFilteredPreBrownianReal
         (fun t ω ↦ (X_tilde t ω).ofLp i)
         (fun ω ↦ (X₀ ω).ofLp i)
         (fun s ω ↦ (b_θ (X_tilde s ω) s).ofLp i +
@@ -378,7 +414,7 @@ coincides with the prior SDE. -/
 @[simp]
 theorem isPosteriorBMSDE_zero_control_iff
     {ℱ : Filtration ℝ≥0 mΩ} {W : B → ℝ≥0 → Ω → ℝ} {Q : Measure Ω}
-    {hW : ∀ k : B, IsFilteredPreBrownianReal ℱ (W k) Q}
+    {hW : IsFilteredIndepPreBrownian ℱ W Q}
     {b_θ : EuclideanSpace ℝ D → ℝ≥0 → EuclideanSpace ℝ D}
     {σ_θ : EuclideanSpace ℝ D → ℝ≥0 → Matrix D B ℝ}
     {X_tilde : ℝ≥0 → Ω → EuclideanSpace ℝ D} {X₀ : Ω → EuclideanSpace ℝ D} :
@@ -467,7 +503,7 @@ theorem bmsdeELBO_eq_sub {Q : Measure Ω} {t_obs : ι → ℝ≥0} {lik : ι →
         (∫ ω, bmsdeControlEnergy u_φ X_tilde T ω ∂Q) :=
   integral_sub hlik_int hctrl_int
 
-/-- **Proposition 1 (`\label{eq:brownian-elbo}`, abstract measure-theoretic form)**:
+/-- **Proposition 1 (Equation 2, abstract measure-theoretic form)**:
 Let `P` (prior law) and `Q` (variational posterior law) be probability measures on `(Ω, mΩ)` along
 the canonical process `X̃ : ℝ≥0 → Ω → EuclideanSpace ℝ D`. If the relative entropy `klDiv Q P` is
 finite and equals the expected quadratic control energy
@@ -704,7 +740,7 @@ theorem toReal_klDiv_multiGirsanovMeasure_eq_integral_bmsdeControlEnergy
   rw [toReal_klDiv_multiGirsanovMeasure_eq hH hNov hqv_int, ← integral_const_mul]
   exact integral_congr_ae (bmsdeControlEnergy_ae_eq_half_multiQuadVar (T := T) hH).symm
 
-/-- **Proposition 1 (`\label{eq:brownian-elbo}`, genuine path-space MultiGirsanov derivation)**:
+/-- **Proposition 1 (Equation 2, genuine path-space MultiGirsanov derivation)**:
 on `MultiWienerSpace B`, under local Brownian integrability of the control channels, Novikov's
 condition at horizon `T`, `P`-a.e. positivity of the observation likelihoods, and integrability
 of the log-likelihood sum, control energy, and joint likelihood, the Evidence Lower Bound
@@ -767,7 +803,7 @@ theorem bmsdeELBO_eq_log_marginalLikelihood_sub_klDiv_multiGirsanov
   exact bmsdeELBO_eq_log_marginalLikelihood_sub_klDiv
     hkl_fin hkl_eq hpos hbdd hlog_meas hlog_int hctrl_int
 
-/-! ### 4. Erratum 1 Counterexample and Genuine MultiWiener Non-Vacuity Witness -/
+/-! ### 4. Formalization Note 1 Counterexample and Genuine MultiWiener Non-Vacuity Witness -/
 
 private lemma integral_gaussianPDFReal_conv_one (v : ℝ≥0) (hv : v ≠ 0) (y : ℝ) :
     ∫ x, gaussianPDFReal x 1 y ∂(gaussianReal 0 v) = gaussianPDFReal 0 (v + 1) y := by
@@ -859,13 +895,13 @@ private lemma log_gaussianPDFReal_one (x y : ℝ) :
     Real.log_inv, Real.log_sqrt (by positivity), Real.log_exp]
   ring
 
-/-- **Erratum 1 counterexample (`\label{eq:brownian-elbo}`, `main.tex:152`)**:
+/-- **Proposition 1 counterexample (Equation 2, `main.tex:152`)**:
 On canonical 1-channel Wiener space `MultiWienerSpace (Fin 1)` with prior Brownian motion `X = W`
 (`b = 0`, `σ = 1`), distinct observation times `t_1 = 1 < t_2 = 2`, unit-variance Gaussian
 observation likelihoods `p_θ(O_i | x) = gaussianPDFReal x 1 10` (`O_1 = O_2 = 10`), and nonzero
 control `u_φ(x, t) = 4 · 1_{t ≤ 2}` yielding the Girsanov posterior measure `Q ≠ P` and driving
 Brownian motion `B_Q`, all prior/posterior BMSDE hypotheses hold simultaneously while the literal
-displayed LHS $\sum_{i=1}^2 \log p(O_i \mid \theta)$ of `\label{eq:brownian-elbo}` is **strictly
+displayed LHS $\sum_{i=1}^2 \log p(O_i \mid \theta)$ of Equation (2) is **strictly
 smaller** than the ELBO (by $\frac{25}{6} + \frac{1}{2}\log 6 > 0$), whereas the repaired joint
 marginal log-likelihood inequality $\mathrm{ELBO} \le \log \mathbb{E}_P[\prod_{i=1}^2
 p_\theta(O_i \mid X(t_i))]$ holds. -/
@@ -880,8 +916,9 @@ theorem exists_counterexample_sum_log_marginal_elbo :
       (u_φ : EuclideanSpace ℝ (Fin 1) → ℝ≥0 → EuclideanSpace ℝ (Fin 1))
       (X : ℝ≥0 → MultiWienerSpace (Fin 1) → EuclideanSpace ℝ (Fin 1)),
       IsProbabilityMeasure Q ∧
-      (∃ hBQ : ∀ k, IsFilteredPreBrownianReal ℱ (B_Q k) Q,
-        IsPriorBMSDE ℱ W P isFilteredPreBrownianReal_multiWienerCoord 0 (fun _ _ ↦ 1) X 0 ∧
+      (∃ hBQ : IsFilteredIndepPreBrownian ℱ B_Q Q,
+        IsPriorBMSDE ℱ W P (isFilteredIndepPreBrownian_multiWiener (Fin 1))
+          0 (fun _ _ ↦ 1) X 0 ∧
         IsPosteriorBMSDE ℱ B_Q Q hBQ 0 (fun _ _ ↦ 1) u_φ X 0) ∧
       u_φ ≠ 0 ∧ Q ≠ P ∧
       (∀ i x, lik i x = gaussianPDFReal (x.ofLp 0) 1 10) ∧
@@ -894,6 +931,7 @@ theorem exists_counterexample_sum_log_marginal_elbo :
   let ℱ := multiWienerFiltration (Fin 1)
   let P := multiWienerMeasure (Fin 1)
   let W := multiWienerCoord (κ := Fin 1)
+  let hW_indep : IsFilteredIndepPreBrownian ℱ W P := isFilteredIndepPreBrownian_multiWiener (Fin 1)
   let hdet : ℝ≥0 → ℝ := fun t ↦ if t ≤ 2 then (4 : ℝ) else 0
   let H : Fin 1 → ℝ≥0 → MultiWienerSpace (Fin 1) → ℝ := fun _ s _ ↦ hdet s
   let Q : Measure (MultiWienerSpace (Fin 1)) := multiGirsanovMeasure H 2
@@ -920,6 +958,8 @@ theorem exists_counterexample_sum_log_marginal_elbo :
   have hBQ_all (k : Fin 1) :=
     isFilteredPreBrownianReal_multiGirsanovDrift_of_bdd_on_Ioc hH_loc hbdd k
   have hBQ : ∀ k : Fin 1, IsFilteredPreBrownianReal ℱ (B_Q k) Q := fun k ↦ (hBQ_all k).1
+  have hBQ_indep : IsFilteredIndepPreBrownian ℱ B_Q Q :=
+    isFilteredIndepPreBrownian_of_subsingleton hQ_prob hBQ
   have hBQ_cont (k : Fin 1) : ∀ᵐ ω ∂Q, Continuous (fun t ↦ B_Q k t ω) :=
     .of_forall (continuous_multiGirsanovDrift_of_bdd_on_Ioc
       (fun j ↦ (hH_loc j).isStronglyPredictable) hbdd k)
@@ -961,15 +1001,14 @@ theorem exists_counterexample_sum_log_marginal_elbo :
     fun t ↦ (adapted_multiWienerCoord (κ := Fin 1) 0 t).stronglyMeasurable
   have hW_pred : IsStronglyPredictable ℱ (W 0) :=
     hW_sa.isStronglyPredictable_of_continuous (continuous_multiWienerCoord 0)
-  have hprior : IsPriorBMSDE ℱ W P isFilteredPreBrownianReal_multiWienerCoord
-      0 (fun _ _ ↦ 1) X 0 := by
+  have hprior : IsPriorBMSDE ℱ W P hW_indep 0 (fun _ _ ↦ 1) X 0 := by
     rw [isPriorBMSDE_iff]
     intro i
     have hi : i = 0 := Subsingleton.elim i 0
     subst hi
     rw [isMultiItoProcess_iff]
     have hW_memLp (t : ℝ≥0) : MemLp (W 0 t) 2 P := by
-      have hlaw := (isFilteredPreBrownianReal_multiWienerCoord (κ := Fin 1) 0).hasLaw_eval t
+      have hlaw := (hW_indep.coord_isFilteredPreBrownianReal 0).hasLaw_eval t
       have hmap : MemLp id 2 (P.map (W 0 t)) := by
         rw [hlaw.map_eq]; exact memLp_id_gaussianReal 2
       exact (memLp_map_measure_iff hmap.aestronglyMeasurable hlaw.aemeasurable).mp hmap
@@ -978,7 +1017,7 @@ theorem exists_counterexample_sum_log_marginal_elbo :
     have hbi1 : BrownianIntegrable ℱ P (fun _ _ ↦ (1 : ℝ)) :=
       brownianIntegrable_deterministic measurable_const fun _ ↦ memLp_const 1
     have hito1 :=
-      (isFilteredPreBrownianReal_multiWienerCoord (κ := Fin 1) 0).itoIntegral_const_indist
+      (hW_indep.coord_isFilteredPreBrownianReal 0).itoIntegral_const_indist
         (.of_forall (continuous_multiWienerCoord 0))
         (stronglyMeasurable_const : StronglyMeasurable[ℱ 0] fun _ ↦ (1 : ℝ)) (memLp_const 1)
     refine ⟨stronglyMeasurable_const, memLp_const 0, hW_pred,
@@ -987,15 +1026,16 @@ theorem exists_counterexample_sum_log_marginal_elbo :
     · filter_upwards [hito1] with ω hω
       simp only [Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton, Matrix.one_apply_eq,
         Pi.zero_apply]
-      simpa [X, one_mul] using (hω t).symm
-  have hpost : IsPosteriorBMSDE ℱ B_Q Q hBQ 0 (fun _ _ ↦ 1) u_φ X 0 := by
+      have hW0 : W 0 0 ω = 0 := multiWienerCoord_zero 0 ω
+      simpa [X, one_mul, hW0] using (hω t).symm
+  have hpost : IsPosteriorBMSDE ℱ B_Q Q hBQ_indep 0 (fun _ _ ↦ 1) u_φ X 0 := by
     rw [isPosteriorBMSDE_iff]
     intro i
     have hi : i = 0 := Subsingleton.elim i 0
     subst hi
     rw [isMultiItoProcess_iff]
     have hW_memLp_Q (t : ℝ≥0) : MemLp (W 0 t) 2 Q := by
-      have hlaw := (hBQ 0).hasLaw_eval t
+      have hlaw := (hBQ_indep.coord_isFilteredPreBrownianReal 0).hasLaw_eval t
       have hmap : MemLp id 2 (Q.map (B_Q 0 t)) := by
         rw [hlaw.map_eq]; exact memLp_id_gaussianReal 2
       have hBQ_mem : MemLp (B_Q 0 t) 2 Q :=
@@ -1012,8 +1052,9 @@ theorem exists_counterexample_sum_log_marginal_elbo :
       exact brownianIntegrable_deterministic hhdet_meas hhdet_L2
     have hbi1_Q : BrownianIntegrable ℱ Q (fun _ _ ↦ (1 : ℝ)) :=
       brownianIntegrable_deterministic measurable_const fun _ ↦ memLp_const 1
-    have hito1 := (hBQ 0).itoIntegral_const_indist (hBQ_cont 0)
-      (stronglyMeasurable_const : StronglyMeasurable[ℱ 0] fun _ ↦ (1 : ℝ)) (memLp_const 1)
+    have hito1 :=
+      (hBQ_indep.coord_isFilteredPreBrownianReal 0).itoIntegral_const_indist (hBQ_cont 0)
+        (stronglyMeasurable_const : StronglyMeasurable[ℱ 0] fun _ ↦ (1 : ℝ)) (memLp_const 1)
     refine ⟨stronglyMeasurable_const, memLp_const 0, hW_pred,
       .of_forall (continuous_multiWienerCoord 0), hW_memLp_Q, hbi_drift, fun j ↦ ?_, fun t ↦ ?_⟩
     · have hj : j = 0 := Subsingleton.elim j 0; subst hj; simpa using hbi1_Q
@@ -1175,7 +1216,7 @@ theorem exists_counterexample_sum_log_marginal_elbo :
     bmsdeELBO_le_log_marginalLikelihood_multiGirsanov
       (u_φ := u_φ) (X_tilde := X) (T := 2) hH_loc hNov
       (.of_forall fun _ _ ↦ gaussianPDFReal_pos _ 1 10 one_ne_zero) hlog_int hctrl_int hlik_int
-  refine ⟨Q, B_Q, t_obs, lik, u_φ, X, hQ_prob, ⟨hBQ, hprior, hpost⟩, hu_ne, hQ_ne_P,
+  refine ⟨Q, B_Q, t_obs, lik, u_φ, X, hQ_prob, ⟨hBQ_indep, hprior, hpost⟩, hu_ne, hQ_ne_P,
     fun _ _ ↦ rfl, ⟨by norm_num [t_obs], by norm_num [t_obs]⟩,
     fun _ _ ↦ gaussianPDFReal_pos _ 1 10 one_ne_zero, hstrict, hrepaired⟩
 
@@ -1196,8 +1237,9 @@ theorem exists_wiener_bmsdeELBO_witness :
       (u_φ : EuclideanSpace ℝ (Fin 1) → ℝ≥0 → EuclideanSpace ℝ (Fin 1))
       (X : ℝ≥0 → MultiWienerSpace (Fin 1) → EuclideanSpace ℝ (Fin 1)),
       IsProbabilityMeasure Q ∧
-      (∃ hBQ : ∀ k, IsFilteredPreBrownianReal ℱ (B_Q k) Q,
-        IsPriorBMSDE ℱ W P isFilteredPreBrownianReal_multiWienerCoord 0 (fun _ _ ↦ 1) X 0 ∧
+      (∃ hBQ : IsFilteredIndepPreBrownian ℱ B_Q Q,
+        IsPriorBMSDE ℱ W P (isFilteredIndepPreBrownian_multiWiener (Fin 1))
+          0 (fun _ _ ↦ 1) X 0 ∧
         IsPosteriorBMSDE ℱ B_Q Q hBQ 0 (fun _ _ ↦ 1) u_φ X 0) ∧
       u_φ ≠ 0 ∧ Q ≠ P ∧
       (∀ i x, lik i x = gaussianPDFReal (x.ofLp 0) 1 10) ∧

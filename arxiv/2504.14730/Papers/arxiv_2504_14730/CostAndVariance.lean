@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2504_14730.DistributionFamilies
 # Expected Cost and Closed-Form Variance for Symmetric Noise Families
 
 This module formalizes Proposition 3.5 (`prop:cost-var`) and its proof in Appendix B
-(`proof:con-var`) of Gilani et al. (`arXiv:2504.14730v1`), establishing the expected cost
+(`proof:con-var`) of Gilani et al. (`arXiv:2504.14730v2`), establishing the expected cost
 and closed-form quadratic variance formulas for both the continuous piecewise-constant PDF family
 (Definition 3.3) and the discrete symmetric PMF family (Definition 3.4).
 
@@ -48,7 +48,7 @@ and closed-form quadratic variance formulas for both the continuous piecewise-co
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.14730v1`):
+From `main.tex` (`arXiv:2504.14730v2`):
 - Proposition 3.5 (`prop:cost-var`, `main.tex:474-505`) & Appendix B
   (`proof:con-var`, `main.tex:1010-1043`):
   `continuousBinAvg`, `continuousBinAvg_sq`, `expectedCost_continuousNoiseMeasure`,

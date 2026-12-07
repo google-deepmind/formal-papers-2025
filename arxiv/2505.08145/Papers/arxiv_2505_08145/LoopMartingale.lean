@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.Integration
 This module provides reusable finite-product variance factorization identities, measure-preserving
 integral transport helpers, sequential-loop telescoping decompositions, martingale-difference
 orthogonality, and Young-split conditional variance bounds along `loopIntermediate` for
-`arXiv:2505.08145v1` under standard Lean axioms.
+`arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ orthogonality, and Young-split conditional variance bounds along `loopIntermedia
 
 ## Source correspondence
 
-* Appendix A (`Proof of Theorem 1`, `\label{2th}`–`\label{Nth}`): product-space variance
+* Appendix A (`Proof of Theorem 1`, `QMLHFL_Revised2.tex:941–982`): product-space variance
   factorization and martingale-difference decomposition across multi-step loops.
 
 ## Formalization notes

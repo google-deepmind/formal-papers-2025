@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -25,7 +25,7 @@ import Mathlib.Probability.Independence.Integration
 # Unbiased Stochastic Quantization and Coordinate-Wise QSGD Quantizer
 
 This module formalizes the unbiased layer-quantization assumption and the stochastic `s`-level
-quantizer on `EuclideanSpace ℝ (Fin d)` for `arXiv:2505.08145v1` under standard Lean axioms.
+quantizer on `EuclideanSpace ℝ (Fin d)` for `arXiv:2505.08145v2` under standard Lean axioms.
 
 Layer-wise unbiased quantization with relative variance parameter `q_n` is canonically represented
 on `EuclideanSpace ℝ (Fin d)` by `Optimization.IsUnbiasedCompressor` from
@@ -82,7 +82,7 @@ error variance formulas, the `Optimization.IsUnbiasedCompressor` certificate wit
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators ENNReal
@@ -93,6 +93,7 @@ namespace Papers.arxiv_2505_08145
 
 /-- Lebesgue measure restricted to the half-open unit interval `(0, 1]`, serving as the canonical
 single-coordinate uniform randomness source for stochastic rounding. -/
+@[expose]
 noncomputable def unitIntervalMeasure : Measure ℝ :=
   Measure.restrict volume (Set.Ioc (0 : ℝ) 1)
 
@@ -166,6 +167,7 @@ theorem integral_unitIntervalMeasure_ite_le {p : ℝ} (hp : p ∈ Set.Icc (0 : �
 
 /-- Product probability measure on `Fin d → ℝ` with independent `unitIntervalMeasure` coordinates,
 driving coordinate-wise stochastic rounding in `ℝ^d`. -/
+@[expose]
 noncomputable def qsgdMeasure (d : ℕ) : Measure (Fin d → ℝ) :=
   Measure.pi fun _ : Fin d ↦ unitIntervalMeasure
 
@@ -183,6 +185,7 @@ instance instIsProbabilityMeasureQsgdMeasure (d : ℕ) : IsProbabilityMeasure (q
 
 /-- Quantization bin index `l = min ⌊s * a⌋₊ (s - 1)` associated with level count `s` and
 normalized magnitude `a`. Clamping at `s - 1` keeps `l < s` even at the upper endpoint `a = 1`. -/
+@[expose]
 noncomputable def qsgdLevel (s : ℕ) (a : ℝ) : ℕ :=
   min ⌊(s : ℝ) * a⌋₊ (s - 1)
 
@@ -230,6 +233,7 @@ theorem le_succ_div_of_mem_Icc {s : ℕ} {a : ℝ} (hs : 0 < s) (ha : a ∈ Set.
 
 /-- Fractional position `q(a, s) = s * a - qsgdLevel s a` inside the quantization bin, governing
 the probability of rounding up to `(l + 1) / s`. -/
+@[expose]
 noncomputable def qsgdProb (s : ℕ) (a : ℝ) : ℝ :=
   (s : ℝ) * a - (qsgdLevel s a : ℝ)
 
@@ -268,6 +272,7 @@ theorem qsgdLevel_div_add_qsgdProb_div {s : ℕ} (hs : 0 < s) (a : ℝ) :
   ring
 
 /-- Real-valued coordinate sign map returning `1` on `(0, ∞)`, `-1` on `(-∞, 0)`, and `0` at `0`. -/
+@[expose]
 noncomputable def qsgdCoordSign (x : ℝ) : ℝ :=
   if 0 < x then 1 else if x < 0 then -1 else 0
 
@@ -311,6 +316,7 @@ theorem sq_qsgdCoordSign_eq_one {x : ℝ} (hx : x ≠ 0) : qsgdCoordSign x ^ 2 =
 
 /-- Stochastic coordinate quantization factor `ζ_i`, rounding up to `(l + 1) / s` when
 `u_i ≤ qsgdProb s a` and down to `l / s` otherwise. -/
+@[expose]
 noncomputable def qsgdZeta (s : ℕ) (u_i : ℝ) (a : ℝ) : ℝ :=
   if u_i ≤ qsgdProb s a then ((qsgdLevel s a : ℝ) + 1) / (s : ℝ)
   else (qsgdLevel s a : ℝ) / (s : ℝ)
@@ -436,6 +442,7 @@ theorem integral_qsgdZeta_sub_sq_le {s : ℕ} {a : ℝ} (hs : 0 < s) (ha : a ∈
 /-- Coordinate-wise `s`-level stochastic quantizer `Q_s : (Fin d → ℝ) → ℝ^d → ℝ^d`, mapping `x`
 under uniform coordinate noise `u` to the vector with `i`-th coordinate
 `qsgdCoordSign (x_i) * ‖x‖ * qsgdZeta s u_i (|x_i| / ‖x‖)`. -/
+@[expose]
 noncomputable def qsgdQuantizer {d : ℕ} (s : ℕ) (u : Fin d → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   (WithLp.equiv 2 (Fin d → ℝ)).symm fun i ↦
@@ -577,6 +584,7 @@ private lemma memLp_qsgdQuantizer {d s : ℕ} (hs : 0 < s) (x : EuclideanSpace �
 
 /-- Relative error-variance upper bound `q = d / (4 * s ^ 2)` of the `s`-level stochastic
 quantizer on `ℝ^d`. -/
+@[expose]
 noncomputable def qsgdVarianceBound (d s : ℕ) : ℝ :=
   (d : ℝ) / (4 * (s : ℝ) ^ 2)
 

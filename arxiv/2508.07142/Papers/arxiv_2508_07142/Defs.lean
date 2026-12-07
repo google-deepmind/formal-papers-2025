@@ -11,7 +11,7 @@ public import Mathlib.Probability.Process.Filtration
 # Definitions for Stochastic Gradient Descent with Low-Precision Gradient Shrinkage
 
 Core definitions, moment constants, assumption predicates, and convergence rate parameters for
-"Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v1`,
+"Why Does Stochastic Gradient Descent Slow Down in Low-Precision Training?" (`arXiv:2508.07142v4`,
 Sections 3–4 and Appendix).
 
 ## Main declarations
@@ -39,7 +39,7 @@ Sections 3–4 and Appendix).
 
 From `contents/3-analysis.tex`,
 `contents/4-theory.tex`, and
-`contents/appendix.tex` (`arXiv:2508.07142v1`):
+`contents/appendix.tex` (`arXiv:2508.07142v4`):
 
 * `contents/3-analysis.tex` (Problem Setup): `isQuantizedSgdIterates`, `isShrinkageGradient`,
   `effectiveStepsize`.

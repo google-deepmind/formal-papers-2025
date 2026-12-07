@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Huaze Tang, Tianren Peng, Shao-lun Huang,
-   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v1),
-   https://arxiv.org/abs/2509.20882v1. Original paper copyright (c) 2025 the author(s), licensed
+   "On Theoretical Interpretations of Concept-Based In-Context Learning", arXiv:2509.20882 (v2),
+   https://arxiv.org/abs/2509.20882v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import Papers.arxiv_2509_20882.Spectrum
 # Similarity Score Bounds for CB-ICL
 
 This module formalizes Appendix B.1 of *On Theoretical Interpretations
-of Concept-Based In-Context Learning* (`arXiv:2509.20882v1`) by Huaze Tang, Tianren Peng, and
+of Concept-Based In-Context Learning* (`arXiv:2509.20882v2`) by Huaze Tang, Tianren Peng, and
 Shao-lun Huang, proving the lower bound and equality characterization for the demonstration-query
 similarity score `\lambda_1(\mathbf{F}(x_Q) \mathbf{F}_n^{-1}(x^n))` under bias padding:
 

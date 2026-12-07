@@ -20,7 +20,7 @@ import TauCeti.Topology.NoetherianSpace.Decomposition
 /-!
 # Closure Operators, Topologization, Noetherian Bases, and Irreducibility
 
-This module formalizes the closure-theoretic and topological foundations of `arXiv:2510.23647v2`
+This module formalizes the closure-theoretic and topological foundations of `arXiv:2510.23647v1`
 (Sections 1.2, 4 Proposition 4.1, and 5.1) over Mathlib's `ClosureOperator (Set X)` and
 `TopologicalSpace X`, inside `namespace Papers.arxiv_2510_23647`:
 
@@ -83,7 +83,7 @@ This module formalizes the closure-theoretic and topological foundations of `arX
 
 ## Source correspondence
 
-- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v2`, submitted 2025-10-25, updated 2025-10-29):
+- `UAGfromCoherentConditions.tex` (`arXiv:2510.23647v1`, submitted 2025-10-25, updated 2025-10-29):
   Section 1.2 (Proposition 1.1, Remark 1.2, Proposition 1.3, Corollary 1.4), Section 4
   (Proposition 4.1), and Section 5.1 (Propositions 5.1, 5.2, 5.4, 5.5, and 5.6).
 

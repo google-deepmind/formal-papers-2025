@@ -65,23 +65,25 @@ Protection and Exact Convergence* (`arXiv:2511.02283v1`).
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Problem `\label{p1}` (eq. (1)): `globalObjective`, `optValue`.
-- Assumption 1 and eq. `\label{smooth tilde f}` (eq. (3)):
+- Problem (1) (`single-column_SupplementaryMaterial.tex:118`): `globalObjective`, `optValue`.
+- Assumption 1 and Eq. (3) (`single-column_SupplementaryMaterial.tex:196, 229`):
   `IsSmoothLocalObjectives`, `isSmoothLocalObjectives_iff_lipschitz`, `maxSmoothness`,
   `hasLipschitzGrad_stackedObjective`.
-- Assumption 2: `IsLowerBoundedGlobal`,
+- Assumption 2 (`single-column_SupplementaryMaterial.tex:202`): `IsLowerBoundedGlobal`,
   `optValue_le_globalObjective`.
-- Problem `\label{p2}` (eq. (2)) and Assumption 3: `stackedObjective`,
-  `consensusSubspace`, `IsConsensusLaplacian`,
-  `IsConsensusLaplacian.sqrt_toEuclideanLin_eq_zero_iff`,
+- Problem (2) (`single-column_SupplementaryMaterial.tex:215`) and Assumption 3
+  (`single-column_SupplementaryMaterial.tex:222`): `stackedObjective`, `consensusSubspace`,
+  `IsConsensusLaplacian`, `IsConsensusLaplacian.sqrt_toEuclideanLin_eq_zero_iff`,
   `IsConsensusLaplacian.sInf_stackedObjective_sqrt_eq_optValue`, `isConsensusLaplacian_kronecker`.
-- Definition 1 (`\label{def Adjacency}`, eq. `\label{ineq: def delta adjacency}`):
+- Definition 1 and Eq. (4) (`single-column_SupplementaryMaterial.tex:237-242`):
   `gradDiscrepancy`, `IsNodeDeltaAdjacent`, `IsDeltaAdjacent`,
   `forall_norm_gradient_sub_le_iff_gradDiscrepancy_le`,
   `isNodeDeltaAdjacent_of_norm_gradient_le_half`.
-- Section IV notation: `consensusAvg`, `projJ`, `projK`, `quadFormNormSq`, `pinvQ`, `lambdaMaxL`,
-  `lambdaMinPosL`, `kappaL`, and their algebraic and spectral lemmas.
-- Assumption 4 (`\label{assumption:PL}`, eq. `\label{def pl}`): `IsPolyakLojasiewicz`.
+- Section IV notation (`single-column_SupplementaryMaterial.tex:407-414`): `consensusAvg`,
+  `projJ`, `projK`, `quadFormNormSq`, `pinvQ`, `lambdaMaxL`, `lambdaMinPosL`, `kappaL`, and their
+  algebraic and spectral lemmas.
+- Assumption 4 and Eq. (32) (`single-column_SupplementaryMaterial.tex:508-513`):
+  `IsPolyakLojasiewicz`.
 
 ## Formalization Notes
 
@@ -93,7 +95,7 @@ From `single-column_SupplementaryMaterial.tex`
   formalized in `hasLipschitzGrad_stackedObjective`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -115,13 +117,14 @@ private lemma euclidean_sum_apply {ι κ : Type*} (s : Finset ι) (u : ι → Eu
 
 /-- Local slice $x_i \in \mathbb{R}^d$ of a stacked network vector $\mathbf{x} \in \mathbb{R}^{N d}$
 at node $i$. -/
-def nodeSlice (x : EuclideanSpace ℝ (Fin N × Fin d)) (i : Fin N) : EuclideanSpace ℝ (Fin d) :=
+@[expose] def nodeSlice (x : EuclideanSpace ℝ (Fin N × Fin d)) (i : Fin N) :
+    EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 fun t ↦ x (i, t)
 
 theorem nodeSlice_def (x : EuclideanSpace ℝ (Fin N × Fin d)) (i : Fin N) :
-    nodeSlice x i = WithLp.toLp 2 fun t ↦ x (i, t) := rfl
+    nodeSlice x i = WithLp.toLp 2 fun t ↦ x (i, t) := by rfl
 @[simp, grind =] theorem nodeSlice_apply (x : EuclideanSpace ℝ (Fin N × Fin d)) (i : Fin N)
-    (t : Fin d) : nodeSlice x i t = x (i, t) := rfl
+    (t : Fin d) : nodeSlice x i t = x (i, t) := by rfl
 
 /-- Stack an $N$-tuple of local vectors $v_i \in \mathbb{R}^d$ into $\mathbf{v} \in
 \mathbb{R}^{N d}$. -/
@@ -129,9 +132,9 @@ def stackVec (v : Fin N → EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fi
   WithLp.toLp 2 fun p ↦ v p.1 p.2
 
 theorem stackVec_def (v : Fin N → EuclideanSpace ℝ (Fin d)) :
-    stackVec v = WithLp.toLp 2 fun p ↦ v p.1 p.2 := rfl
+    stackVec v = WithLp.toLp 2 fun p ↦ v p.1 p.2 := by rfl
 @[simp, grind =] theorem stackVec_apply (v : Fin N → EuclideanSpace ℝ (Fin d))
-    (p : Fin N × Fin d) : stackVec v p = v p.1 p.2 := rfl
+    (p : Fin N × Fin d) : stackVec v p = v p.1 p.2 := by rfl
 
 /-- Replicate a vector $x \in \mathbb{R}^d$ across all $N$ nodes as $\mathbf{1}_N \otimes x \in
 \mathbb{R}^{N d}$. -/
@@ -139,9 +142,9 @@ def replicateVec (N : ℕ) {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin N × Fin d) := stackVec fun _ ↦ x
 
 theorem replicateVec_def (N : ℕ) {d : ℕ} (x : EuclideanSpace ℝ (Fin d)) :
-    replicateVec N x = stackVec fun _ ↦ x := rfl
+    replicateVec N x = stackVec fun _ ↦ x := by rfl
 @[simp, grind =] theorem replicateVec_apply (N : ℕ) {d : ℕ} (x : EuclideanSpace ℝ (Fin d))
-    (p : Fin N × Fin d) : replicateVec N x p = x p.2 := rfl
+    (p : Fin N × Fin d) : replicateVec N x p = x p.2 := by rfl
 
 section SliceAlgebra
 
@@ -228,15 +231,15 @@ def globalObjective (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) : ℝ := ∑ i : Fin N, f i x
 
 theorem globalObjective_def (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) :
-    globalObjective f = fun x ↦ ∑ i : Fin N, f i x := rfl
+    globalObjective f = fun x ↦ ∑ i : Fin N, f i x := by rfl
 @[simp, grind =] theorem globalObjective_apply (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
-    (x : EuclideanSpace ℝ (Fin d)) : globalObjective f x = ∑ i : Fin N, f i x := rfl
+    (x : EuclideanSpace ℝ (Fin d)) : globalObjective f x = ∑ i : Fin N, f i x := by rfl
 
 /-- Optimal objective value $f^* = \inf_{x \in \mathbb{R}^d} f(x)$ of the global objective. -/
 def optValue (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : ℝ := sInf (range (globalObjective f))
 
 theorem optValue_def (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) :
-    optValue f = sInf (range (globalObjective f)) := rfl
+    optValue f = sInf (range (globalObjective f)) := by rfl
 
 /-- Stacked separable network objective $\tilde{f}(\mathbf{x}) = \sum_{i=1}^N f_i(x_i)$ over
 $\mathbb{R}^{N d}$. -/
@@ -244,10 +247,10 @@ def stackedObjective (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin N × Fin d)) : ℝ := ∑ i : Fin N, f i (nodeSlice x i)
 
 theorem stackedObjective_def (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) :
-    stackedObjective f = fun x ↦ ∑ i : Fin N, f i (nodeSlice x i) := rfl
+    stackedObjective f = fun x ↦ ∑ i : Fin N, f i (nodeSlice x i) := by rfl
 @[simp, grind =] theorem stackedObjective_apply (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
     (x : EuclideanSpace ℝ (Fin N × Fin d)) :
-    stackedObjective f x = ∑ i : Fin N, f i (nodeSlice x i) := rfl
+    stackedObjective f x = ∑ i : Fin N, f i (nodeSlice x i) := by rfl
 @[grind =] theorem stackedObjective_stackVec (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : Fin N → EuclideanSpace ℝ (Fin d)) :
     stackedObjective f (stackVec v) = ∑ i : Fin N, f i (v i) := by simp
@@ -259,12 +262,13 @@ theorem stackedObjective_def (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) 
 
 /-- Smoothness of local objectives: each $f_i : \mathbb{R}^d \to \mathbb{R}$ is differentiable
 with $M_i$-Lipschitz gradient ($M_i \ge 0$). -/
-def IsSmoothLocalObjectives (M : Fin N → ℝ) (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+@[expose] def IsSmoothLocalObjectives (M : Fin N → ℝ)
+    (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∀ i : Fin N, TauCeti.HasLipschitzGrad (M i) (f i) (gradient (f i))
 
 theorem isSmoothLocalObjectives_def (M : Fin N → ℝ) (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) :
     IsSmoothLocalObjectives M f =
-      ∀ i : Fin N, TauCeti.HasLipschitzGrad (M i) (f i) (gradient (f i)) := rfl
+      ∀ i : Fin N, TauCeti.HasLipschitzGrad (M i) (f i) (gradient (f i)) := by rfl
 
 section SmoothProps
 
@@ -301,7 +305,7 @@ end SmoothProps
 def maxSmoothness [NeZero N] (M : Fin N → ℝ) : ℝ := Finset.univ.sup' Finset.univ_nonempty M
 
 theorem maxSmoothness_def [NeZero N] (M : Fin N → ℝ) :
-    maxSmoothness M = Finset.univ.sup' Finset.univ_nonempty M := rfl
+    maxSmoothness M = Finset.univ.sup' Finset.univ_nonempty M := by rfl
 
 /-- Every node's smoothness constant $M_i$ is bounded above by $\bar{M}$. -/
 theorem le_maxSmoothness [NeZero N] (M : Fin N → ℝ) (i : Fin N) : M i ≤ maxSmoothness M :=
@@ -410,11 +414,11 @@ theorem hasLipschitzGrad_stackedObjective [NeZero N] {M : Fin N → ℝ}
 end ObjectiveGradients
 
 /-- Global objective lower boundedness: $f(x)$ is bounded below over $x \in \mathbb{R}^d$. -/
-def IsLowerBoundedGlobal (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+@[expose] def IsLowerBoundedGlobal (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   BddBelow (range (globalObjective f))
 
 theorem isLowerBoundedGlobal_def (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) :
-    IsLowerBoundedGlobal f = BddBelow (range (globalObjective f)) := rfl
+    IsLowerBoundedGlobal f = BddBelow (range (globalObjective f)) := by rfl
 @[simp, grind =] theorem isLowerBoundedGlobal_iff {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ} :
     IsLowerBoundedGlobal f ↔ BddBelow (range (globalObjective f)) := Iff.rfl
 
@@ -445,7 +449,7 @@ def consensusAvg (x : EuclideanSpace ℝ (Fin N × Fin d)) : EuclideanSpace ℝ 
   (N : ℝ)⁻¹ • ∑ i : Fin N, nodeSlice x i
 
 theorem consensusAvg_def (x : EuclideanSpace ℝ (Fin N × Fin d)) :
-    consensusAvg x = (N : ℝ)⁻¹ • ∑ i : Fin N, nodeSlice x i := rfl
+    consensusAvg x = (N : ℝ)⁻¹ • ∑ i : Fin N, nodeSlice x i := by rfl
 @[simp, grind =] theorem consensusAvg_add (x y : EuclideanSpace ℝ (Fin N × Fin d)) :
     consensusAvg (x + y) = consensusAvg x + consensusAvg y := by
   simp [consensusAvg_def, Finset.sum_add_distrib, smul_add]
@@ -515,12 +519,13 @@ def projJ (N d : ℕ) : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ :=
 
 theorem projJ_def (N d : ℕ) :
     projJ N d =
-      ((N : ℝ)⁻¹ • Matrix.of (fun _ _ : Fin N ↦ (1 : ℝ))) ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℝ) := rfl
+      ((N : ℝ)⁻¹ • Matrix.of (fun _ _ : Fin N ↦ (1 : ℝ))) ⊗ₖ (1 : Matrix (Fin d) (Fin d) ℝ) := by
+  rfl
 
 /-- Disagreement projection matrix $\mathbf{K} = \mathbf{I}_{N d} - \mathbf{J}$. -/
 def projK (N d : ℕ) : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ := 1 - projJ N d
 
-theorem projK_def (N d : ℕ) : projK N d = 1 - projJ N d := rfl
+theorem projK_def (N d : ℕ) : projK N d = 1 - projJ N d := by rfl
 theorem projJ_apply (N d : ℕ) (p q : Fin N × Fin d) :
     projJ N d p q = if p.2 = q.2 then (N : ℝ)⁻¹ else 0 := by
   rcases p with ⟨i, t⟩; rcases q with ⟨j, s⟩; simp [projJ_def, Matrix.one_apply]
@@ -666,11 +671,12 @@ theorem norm_projJ_gradient_stackedObjective_replicateVec_sq [NeZero N]
 
 /-- Quadratic form $\|\mathbf{x}\|_{\mathbf{A}}^2 = \langle \mathbf{x}, \mathbf{A}\mathbf{x}
 \rangle$. -/
-def quadFormNormSq (A : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ)
+@[expose] def quadFormNormSq (A : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ)
     (x : EuclideanSpace ℝ (Fin N × Fin d)) : ℝ := ⟪x, A.toEuclideanLin x⟫
 
 theorem quadFormNormSq_def (A : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ)
-    (x : EuclideanSpace ℝ (Fin N × Fin d)) : quadFormNormSq A x = ⟪x, A.toEuclideanLin x⟫ := rfl
+    (x : EuclideanSpace ℝ (Fin N × Fin d)) :
+    quadFormNormSq A x = ⟪x, A.toEuclideanLin x⟫ := by rfl
 
 section QuadFormProps
 
@@ -732,12 +738,12 @@ theorem quadFormNormSq_projK_eq_norm_sub_sq [NeZero N] (x : EuclideanSpace ℝ (
 
 /-- Consensus Laplacian property: $\mathbf{L} \in \mathbb{S}^{N d}$ is positive semidefinite and
 has Euclidean null space equal to $\mathcal{S}$. -/
-def IsConsensusLaplacian (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) : Prop :=
+@[expose] def IsConsensusLaplacian (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) : Prop :=
   L.PosSemidef ∧ LinearMap.ker L.toEuclideanLin = consensusSubspace N d
 
 theorem isConsensusLaplacian_def (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) :
     IsConsensusLaplacian L =
-      (L.PosSemidef ∧ LinearMap.ker L.toEuclideanLin = consensusSubspace N d) := rfl
+      (L.PosSemidef ∧ LinearMap.ker L.toEuclideanLin = consensusSubspace N d) := by rfl
 @[grind =] theorem isConsensusLaplacian_iff
     {L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ} :
     IsConsensusLaplacian L ↔
@@ -857,7 +863,7 @@ def pinvQ (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) :
   Matrix.toEuclideanLin.symm L.toEuclideanLin.moorePenroseInverse
 
 theorem pinvQ_def (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) :
-    pinvQ L = Matrix.toEuclideanLin.symm L.toEuclideanLin.moorePenroseInverse := rfl
+    pinvQ L = Matrix.toEuclideanLin.symm L.toEuclideanLin.moorePenroseInverse := by rfl
 @[simp, grind =] theorem pinvQ_toEuclideanLin (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) :
     (pinvQ L).toEuclideanLin = L.toEuclideanLin.moorePenroseInverse :=
   Matrix.toEuclideanLin.apply_symm_apply _
@@ -870,7 +876,7 @@ def lambdaMaxL (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) : ℝ :=
 
 theorem lambdaMaxL_def (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) :
     lambdaMaxL L = sSup {r : ℝ | ∃ x : EuclideanSpace ℝ (Fin N × Fin d),
-      (projK N d).toEuclideanLin x = x ∧ ‖x‖ = 1 ∧ r = ⟪x, L.toEuclideanLin x⟫} := rfl
+      (projK N d).toEuclideanLin x = x ∧ ‖x‖ = 1 ∧ r = ⟪x, L.toEuclideanLin x⟫} := by rfl
 
 /-- Smallest positive Rayleigh quotient $\underline{\lambda}_{\mathbf{L}}$ of $\mathbf{L}$ on the
 unit sphere of $\{\mathbf{x} \mid \mathbf{K}\mathbf{x} = \mathbf{x}\}$. -/
@@ -880,14 +886,14 @@ def lambdaMinPosL (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) : ℝ :=
 
 theorem lambdaMinPosL_def (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) :
     lambdaMinPosL L = sInf {r : ℝ | ∃ x : EuclideanSpace ℝ (Fin N × Fin d),
-      (projK N d).toEuclideanLin x = x ∧ ‖x‖ = 1 ∧ r = ⟪x, L.toEuclideanLin x⟫} := rfl
+      (projK N d).toEuclideanLin x = x ∧ ‖x‖ = 1 ∧ r = ⟪x, L.toEuclideanLin x⟫} := by rfl
 
 /-- Condition number $\kappa_{\mathbf{L}} = \bar{\lambda}_{\mathbf{L}} /
 \underline{\lambda}_{\mathbf{L}}$ on the disagreement subspace. -/
 def kappaL (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) : ℝ := lambdaMaxL L / lambdaMinPosL L
 
 theorem kappaL_def (L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ) :
-    kappaL L = lambdaMaxL L / lambdaMinPosL L := rfl
+    kappaL L = lambdaMaxL L / lambdaMinPosL L := by rfl
 
 section SpectralMachinery
 
@@ -1300,15 +1306,16 @@ variable {N d : ℕ}
 
 /-- Global Polyak–Łojasiewicz condition with parameter $\nu > 0$:
 $2 \nu (f(x) - f^*) \le \|\nabla f(x)\|^2$ for all $x \in \mathbb{R}^d$. -/
-def IsPolyakLojasiewicz (ν : ℝ) (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+@[expose] def IsPolyakLojasiewicz (ν : ℝ) (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   0 < ν ∧ ∀ x : EuclideanSpace ℝ (Fin d),
     2 * ν * (globalObjective f x - optValue f) ≤ ‖gradient (globalObjective f) x‖ ^ 2
 
 theorem isPolyakLojasiewicz_def (ν : ℝ) (f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) :
     IsPolyakLojasiewicz ν f =
       (0 < ν ∧ ∀ x : EuclideanSpace ℝ (Fin d),
-        2 * ν * (globalObjective f x - optValue f) ≤ ‖gradient (globalObjective f) x‖ ^ 2) := rfl
-@[simp, grind =] theorem isPolyakLojasiewicz_iff {ν : ℝ}
+        2 * ν * (globalObjective f x - optValue f) ≤ ‖gradient (globalObjective f) x‖ ^ 2) := by
+  rfl
+@[grind =] theorem isPolyakLojasiewicz_iff {ν : ℝ}
     {f : Fin N → EuclideanSpace ℝ (Fin d) → ℝ} :
     IsPolyakLojasiewicz ν f ↔
       0 < ν ∧ ∀ x : EuclideanSpace ℝ (Fin d),
@@ -1337,7 +1344,7 @@ def gradDiscrepancy (g₁ g₂ : EuclideanSpace ℝ (Fin d) → ℝ) : ℝ :=
   sSup (range fun x ↦ ‖gradient g₁ x - gradient g₂ x‖)
 
 theorem gradDiscrepancy_def (g₁ g₂ : EuclideanSpace ℝ (Fin d) → ℝ) :
-    gradDiscrepancy g₁ g₂ = sSup (range fun x ↦ ‖gradient g₁ x - gradient g₂ x‖) := rfl
+    gradDiscrepancy g₁ g₂ = sSup (range fun x ↦ ‖gradient g₁ x - gradient g₂ x‖) := by rfl
 @[simp, grind =] theorem gradDiscrepancy_self (g : EuclideanSpace ℝ (Fin d) → ℝ) :
     gradDiscrepancy g g = 0 := by
   have hrange : (range fun x : EuclideanSpace ℝ (Fin d) ↦ ‖gradient g x - gradient g x‖) = {0} := by
@@ -1359,7 +1366,7 @@ theorem forall_norm_gradient_sub_le_iff_gradDiscrepancy_le
 /-- Node-specific $\delta$-adjacency at node $i_0$: $\delta > 0$, all local objectives are
 differentiable, $F_1(i) = F_2(i)$ for $i \ne i_0$, and $\|\nabla F_1(i_0)(x) -
 \nabla F_2(i_0)(x)\| \le \delta$ for all $x \in \mathbb{R}^d$. -/
-def IsNodeDeltaAdjacent (δ : ℝ) (i₀ : Fin N)
+@[expose] def IsNodeDeltaAdjacent (δ : ℝ) (i₀ : Fin N)
     (F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   0 < δ ∧ (∀ i : Fin N, i ≠ i₀ → F₁ i = F₂ i) ∧
     (∀ i : Fin N, Differentiable ℝ (F₁ i) ∧ Differentiable ℝ (F₂ i)) ∧
@@ -1370,13 +1377,13 @@ theorem isNodeDeltaAdjacent_def (δ : ℝ) (i₀ : Fin N)
     IsNodeDeltaAdjacent δ i₀ F₁ F₂ =
       (0 < δ ∧ (∀ i : Fin N, i ≠ i₀ → F₁ i = F₂ i) ∧
         (∀ i : Fin N, Differentiable ℝ (F₁ i) ∧ Differentiable ℝ (F₂ i)) ∧
-        ∀ x : EuclideanSpace ℝ (Fin d), ‖gradient (F₁ i₀) x - gradient (F₂ i₀) x‖ ≤ δ) := rfl
+        ∀ x : EuclideanSpace ℝ (Fin d), ‖gradient (F₁ i₀) x - gradient (F₂ i₀) x‖ ≤ δ) := by rfl
 
 section AdjacencyProps
 
 variable {δ : ℝ} {i₀ : Fin N} {F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ}
 
-@[simp, grind =] theorem isNodeDeltaAdjacent_iff :
+@[grind =] theorem isNodeDeltaAdjacent_iff :
     IsNodeDeltaAdjacent δ i₀ F₁ F₂ ↔
       0 < δ ∧ (∀ i : Fin N, i ≠ i₀ → F₁ i = F₂ i) ∧
         (∀ i : Fin N, Differentiable ℝ (F₁ i) ∧ Differentiable ℝ (F₂ i)) ∧
@@ -1428,11 +1435,11 @@ theorem norm_gradient_sub_le_of_norm_le_half {g₁ g₂ : EuclideanSpace ℝ (Fi
 
 /-- Function-family $\delta$-adjacency: there exists a node $i_0$ at which $F_1$ and $F_2$ are
 $\delta$-adjacent. -/
-def IsDeltaAdjacent (δ : ℝ) (F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
+@[expose] def IsDeltaAdjacent (δ : ℝ) (F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) : Prop :=
   ∃ i₀ : Fin N, IsNodeDeltaAdjacent δ i₀ F₁ F₂
 
 theorem isDeltaAdjacent_def (δ : ℝ) (F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ) :
-    IsDeltaAdjacent δ F₁ F₂ = ∃ i₀ : Fin N, IsNodeDeltaAdjacent δ i₀ F₁ F₂ := rfl
+    IsDeltaAdjacent δ F₁ F₂ = ∃ i₀ : Fin N, IsNodeDeltaAdjacent δ i₀ F₁ F₂ := by rfl
 @[simp, grind =] theorem isDeltaAdjacent_iff {δ : ℝ}
     {F₁ F₂ : Fin N → EuclideanSpace ℝ (Fin d) → ℝ} :
     IsDeltaAdjacent δ F₁ F₂ ↔ ∃ i₀ : Fin N, IsNodeDeltaAdjacent δ i₀ F₁ F₂ := Iff.rfl

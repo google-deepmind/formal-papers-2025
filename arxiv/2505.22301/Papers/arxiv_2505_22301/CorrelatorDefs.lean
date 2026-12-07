@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Critical
-   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v1),
+   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v2),
    https://arxiv.org/abs/2505.22301, DOI: https://doi.org/10.1088/1751-8121/ae2075. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -31,7 +31,7 @@ general Janssen–de Dominicis / Schrödinger-invariant integral representation 
 two-time critical correlator `C(t, s; r)` together with its spatial translation invariance,
 `O(d)` rotation invariance, causal temporal support, and `z = 2` scaling covariance from
 Sections 1, 2.1, and 3 of Malte Henkel and Stoimen Stoimenov, *Critical ageing correlators from
-Schrödinger-invariance* (`arXiv:2505.22301v1`), under standard Lean axioms.
+Schrödinger-invariance* (`arXiv:2505.22301v2`), under standard Lean axioms.
 
 ## Main declarations
 

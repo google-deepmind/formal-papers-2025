@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ the bounded linear Barnsley–Navascués fractal operator
 $\mathcal{F}^\alpha_{N,T} : \mathcal{C}^\beta(SG) \to \mathcal{C}^\beta(SG)$, and all eight
 operator-theoretic properties in Theorem 3.2 of Asheesh Kumar Yadav, Himanshu Kumar, Saurabh Verma,
 and Bilel Selmi, *Barnsley-Navascués fractal operators on Banach spaces on the Sierpiński gasket*
-(`arXiv:2508.14436v1`).
+(`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ and Bilel Selmi, *Barnsley-Navascués fractal operators on Banach spaces on the 
 
 - Bounded linear fractal operator $\mathcal{F}^\alpha_{N,T}$ and Theorem 3.2 (`\label{thm32}`,
   items 1–8) (`main2.tex`, Section 3.1, lines 250–419,
-  `arXiv:2508.14436v1`): `sgOscSupNorm`, `sgOscMaxNorm`, `oscAlphaFractal`, `oscFractalOp`,
+  `arXiv:2508.14436v2`): `sgOscSupNorm`, `sgOscMaxNorm`, `oscAlphaFractal`, `oscFractalOp`,
   `oscFractalOp_sub_norm_le`, `opNorm_oscFractalOp_le`, `antilipschitz_and_injective_oscFractalOp`,
   `oscFractalOpEquiv`, `le_opNorm_oscFractalOpEquiv_symm`, `opNorm_oscFractalOpEquiv_symm_le`,
   `oscFractalOp_fixedPoint_of_fixedPoint`, `fixedPoint_of_oscFractalOp_fixedPoint`,

@@ -35,7 +35,7 @@ integrability `integrable_quad_runningCost`, under standard Lean axioms.
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* Proposition 2.1 (`\label{unknown9}`, lines 231–248): `integral_c12_trajectory`.
+* Proposition 2.1 (Eq. (5)–Eq. (6), lines 231–248): `integral_c12_trajectory`.
 * Lines 266–271: `isC12ValueFunction_quad`, `integral_inner_selfAdjoint_trajectory`.
 
 -/

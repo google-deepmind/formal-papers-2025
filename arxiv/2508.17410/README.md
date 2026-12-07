@@ -1,5 +1,7 @@
 # Ridge Kernel Averaging and Uniform Approximation (`arXiv:2508.17410v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following mathematical discrepancies and explicit formalization choices were identified in `random-nn.tex` (`arXiv:2508.17410v1`, James Tian, *Ridge Kernel Averaging and Uniform Approximation*) during formalization:

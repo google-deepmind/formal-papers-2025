@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovanni Lodone, "Phase variation and
-   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v1),
+   angular momentum of the Riemann, and, Dirichlet Xi functions", arXiv:2501.10826 (v2),
    https://arxiv.org/abs/2501.10826. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ Formalizes the Hadamard product and partial-fraction representations of angular 
 Dirichlet $\xi$-function $\xi(s, \chi)$ attached to a nonprincipal primitive Dirichlet character
 $\chi$, together with the finite-$T$ truncation witness for Section 2.3 of Giovanni Lodone,
 *"Phase variation and angular momentum of the Riemann, and, Dirichlet Xi functions"*
-(`arXiv:2501.10826v1`).
+(`arXiv:2501.10826v2`).
 
 ## Main declarations
 
@@ -64,13 +64,13 @@ $\chi$, together with the finite-$T$ truncation witness for Section 2.3 of Giova
 ## Source correspondence
 
 - `AngMomPaper18Gen25-v1.tex`:
-  - Eqs. `(1.7)–(1.8)` (`\label{InfiniteProdHad}`, `\label{BAndRoots}`):
+  - Section 1, Eqs. `(1.7)–(1.8)`:
     `orderLE_dirichletData_entireCompletion`, `angularMomentum_hadamardExpTrunc_riemannXi_neg`.
-  - Subsection `\label{Lemma2AngMom}`, Eqs. `(2.6)–(2.8)`:
+  - Section 2.3 (Second Lemma on angular momentum), Eqs. `(2.5)–(2.7)`:
     `angularMomentum_hadamardExpTrunc_riemannXi_neg`,
     `angularMomentum_hadamardExpTrunc_riemannXi_zeroSet_neg`.
-  - Subsection `\label{3rdLemma}`, Eqs. `(3.2)–(3.4)` (`\label{ZelevNm1}`, `\label{AngMomZ}`,
-    `\label{AngMomPolinomioN}`): `summable_angularMomentum_riemannXi`,
+  - Section 3.1 (Third Lemma on angular momentum), Eqs. `(3.2)–(3.4)`:
+    `summable_angularMomentum_riemannXi`,
     `angularMomentum_riemannXi_eq_tsum`, `summable_angularMomentum_completedXi`,
     `angularMomentum_completedXi_eq_tsum`.
 -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amaury Lambert, Emmanuel Schertzer, Yannic
    Wenzel, "Geometry and stability of species complexes: larger species speciate less often",
-   arXiv:2503.22784 (v1), https://arxiv.org/abs/2503.22784. Public domain dedication under CC0
+   arXiv:2503.22784 (v3), https://arxiv.org/abs/2503.22784. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -50,7 +50,7 @@ identities needed to identify the transition probabilities of `uniformizedJumpPa
 ## Source correspondence
 
 Supports the sample-path dual lineage construction in `main.tex`
-(`arXiv:2503.22784v1`, SI Section `\label{sec:duality}`, Proposition `\ref{prop:DynDual}`, and SI
+(`arXiv:2503.22784v3`, SI Section `\label{sec:duality}`, Proposition `\ref{prop:DynDual}`, and SI
 Section `\label{sec:eq_stab}`, Theorem `\ref{thm:FixPtPb}`).
 -/
 

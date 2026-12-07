@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 # Cross-Ratio Orbits, Klein Four-Group Stabilizers, and Repair of the Quadratic Orbit
 
 Formalizes Appendix A ("Cross-ratio orbits", `Arxiv_1.tex`) of
-Alkalaev and Mandrygin (`arXiv:2507.01904v1`) under standard Lean axioms:
+Alkalaev and Mandrygin (`arXiv:2507.01904v2`) under standard Lean axioms:
 
 1. Symmetric-group action of `Equiv.Perm (Fin n)` on `EdgeSig n` compatible with
    `CrossRatioDiagram.map`, `permConfig`, `quadCrossRatio`, and `cubicCrossRatio`.

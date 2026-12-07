@@ -16,7 +16,7 @@ public import Papers.arxiv_2508_05284.ErrorModels
 public import Papers.arxiv_2508_05284.DivisorBounds
 public import PaperLib.InformationTheory.Coding.RationalFunction.PolynomialQuotient
 public import PaperLib.InformationTheory.Coding.RationalFunction.CoprimeTupleCount
-public import TauCeti.Probability.Distributions.Uniform.Finite
+public import Mathlib.Probability.Distributions.Uniform
 
 /-!
 # Failure Probability Bounds for Simultaneous Rational Function Codes
@@ -152,7 +152,7 @@ theorem sum_prob_coprimeTupleSet_bad_le
         rw [sum_monicDivisors_euler_ratio_eq hΛm hΛs hℓ, ← Real.rpow_intCast q,
           ← Real.rpow_natCast q Λ.natDegree, ← mul_assoc]; push_cast; rfl
 
-/-- **Lemma 2.17** (`\label{lm:boundfailureprobability}`, `main.tex:1103-1185`): probability that
+/-- **Lemma 2.17** (`main.tex:1103-1185`): probability that
 `srfBadSet Λ g E' B ≠ {0}` over `Polynomial.coprimeTupleSet Λ 1 ℓ`. -/
 theorem prob_srfBadSet_ne_zero_model1_le
     {F : Type*} [Field F] [Fintype F] [DecidableEq F]
@@ -302,7 +302,7 @@ private theorem srfDecode_failProb_model1_exact_le
           hfin_cop.toFinset).real Bad := (uniformOfFinset_real_eq_ncard_div hfin_cop Bad).symm
     _ ≤ _ := prob_srfBadSet_ne_zero_model1_le hΛm hΛs hcop_Λ B hℓ hfin_cop
 
-/-- **Theorem 2.8** (`\label{thm:main1}`, `main.tex:766-785, 1187-1194`): decoding failure
+/-- **Theorem 2.8** (`main.tex:766-785, 1187-1194`): decoding failure
 probability upper bound for `srfDecode` under Error Model 1 (`srfErrModel1Set hℓ α lam Λ`). -/
 theorem srfDecode_failProb_model1_le
     {F ι : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype ι]
@@ -341,7 +341,7 @@ theorem srfDecode_failProb_model1_le
           (prod_rootRatio_nonneg hℓ hℓ Λ)
     _ = _ := by rw [div_mul_eq_mul_div, rpow_paramB_mul_rpow_eq hq_pos]
 
-/-- **Theorem 2.9** (`\label{thm:main2}`, `main.tex:791-808, 1236-1307`): decoding failure
+/-- **Theorem 2.9** (`main.tex:791-808, 1236-1307`): decoding failure
 probability upper bound for `srfDecode` under Error Model 2 (`srfErrModel2Set hℓ α lam Λ_m`). -/
 theorem srfDecode_failProb_model2_le
     {F ι : Type*} [Field F] [Fintype F] [DecidableEq F] [Fintype ι]

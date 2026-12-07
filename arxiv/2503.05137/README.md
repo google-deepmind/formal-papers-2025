@@ -1,5 +1,7 @@
 # Small Noise Limits of Markov Chains and the PageRank (`arXiv:2503.05137v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies identified while formalizing Vivek S. Borkar, S. Sowmya, and Raghavendra Tripathi, *"Small noise limits of Markov chains and the PageRank"*, `arXiv:2503.05137v2` (`main-2.tex`, dated 2025-06-22), together with compiling finite-state Markov chain counterexamples in [`ErrataCounterexamples.lean`](Papers/arxiv_2503_05137/ErrataCounterexamples.lean) and amended theorems in [`ZeroNoiseLimit.lean`](Papers/arxiv_2503_05137/ZeroNoiseLimit.lean), [`TreeExpansion.lean`](Papers/arxiv_2503_05137/TreeExpansion.lean), and [`Examples.lean`](Papers/arxiv_2503_05137/Examples.lean).

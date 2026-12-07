@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owen Lynch, Markus Lohmayer, "Directories:
    A Convenient and Well-Behaved Formalism for Hierarchical Organization in Categorical Systems
-   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v1. Original paper copyright (c)
+   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.CategoryTheory.Limits.Types.Filtered
 
 Formalization of Section 2.2 of Owen Lynch and Markus Lohmayer, *"Directories: A Convenient and
 Well-Behaved Formalism for Hierarchical Organization in Categorical Systems Theory"*
-(`arXiv:2504.19389v1`, `directories.tex` lines 715–808): polynomial monads `PolyMon`, the `List`
+(`arXiv:2504.19389v2`, `directories.tex` lines 715–808): polynomial monads `PolyMon`, the `List`
 polynomial monad, and the free polynomial monad constructed both as the recursive tree monad
 `FreeTree` (adjunction `freeTreeAdjunction`, `WType` equivalence, leaf-position container
 presentation, and left adjoint `freePolyMonadFunctor ⊣ polyMonForget`) and, for shapely types,

@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,12 +35,12 @@ diagonal subset projectors `subsetProjector S` for real-linear Hermiticity- and
 reality-preserving perturbations `h_0 + \eta G(\gamma)` via the analytic implicit function
 theorem on `GrassmannProjector r Nb`, together with the first-order Hellmann–Feynman /
 envelope derivative lemma `hasDerivAt_re_trace_diag_mul_grassmann_zero`
-(`arXiv:2506.16420v1`, Section 4.2 lines 749–810 and Appendix A.2 lines 1055–1079) under
+(`arXiv:2506.16420v2`, Section 4.2 lines 749–810 and Appendix A.2 lines 1055–1079) under
 standard Lean axioms.
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 4.2
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 4.2
   (lines 749–810) and Appendix A.2 (lines 1055–1079).
 
 ## Formalization Notes

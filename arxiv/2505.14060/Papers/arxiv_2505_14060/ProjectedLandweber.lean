@@ -51,9 +51,14 @@ Section 2.3 of Volpara, Lupoli, and Perracchione (`arXiv:2505.14060`).
   $(1 - \tau)^{l+1}$ without absolute values around $1 - \tau$, which requires $\tau \in (0, 1]$
   (such as $\tau = 0.2$ in Section 3.1) so that $1 - \tau \ge 0$; for general $\tau \in (0, 2)$,
   the triangle inequality yields $|1 - \tau|^{l+1}$. Both versions are formalized below.
+* In Proposition 2.4, `ArXive.tex:178, 358, 488` assumes real-valued target images, whereas
+  `ArXive.tex:371-376` defines $\mathcal{P}_+$ on $\mathbb{C}$-valued iterates via $\Re(f(x)) < 0$.
+  Without real-valuedness (`hReal₁`, `hReal₂`), $\mathcal{P}_+$ is not non-expansive across
+  $\Re(z) = 0$ when $\Im(z) \ne 0$, so `landweber_parameter_stability_bound` and
+  `landweber_parameter_stability_bound_abs` explicitly carry `hReal₁, hReal₂`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_14060
 
@@ -64,13 +69,60 @@ section Projections
 
 /-- Pointwise non-negativity projection `𝒫_+ z` setting `z ↦ 0` when `Re(z) < 0`
 and `z ↦ z` otherwise (Section 2.3, Step 2). -/
-noncomputable def posProjPointwise (z : ℂ) : ℂ :=
+@[expose] noncomputable def posProjPointwise (z : ℂ) : ℂ :=
   if z.re < 0 then 0 else z
+
+/-- Unfolding lemma for `posProjPointwise`. -/
+theorem posProjPointwise_def (z : ℂ) :
+    posProjPointwise z = if z.re < 0 then 0 else z :=
+  rfl
 
 /-- Pointwise complementary negative projection `𝒫_- z` setting `z ↦ z` when `Re(z) < 0`
 and `z ↦ 0` otherwise (Section 2.3, Theorem 2.3). -/
-noncomputable def negProjPointwise (z : ℂ) : ℂ :=
+@[expose] noncomputable def negProjPointwise (z : ℂ) : ℂ :=
   if z.re < 0 then z else 0
+
+/-- Unfolding lemma for `negProjPointwise`. -/
+theorem negProjPointwise_def (z : ℂ) :
+    negProjPointwise z = if z.re < 0 then z else 0 :=
+  rfl
+
+theorem posProjPointwise_of_re_lt_zero {z : ℂ} (hz : z.re < 0) :
+    posProjPointwise z = 0 := by
+  simp [posProjPointwise, hz]
+
+theorem posProjPointwise_of_re_nonneg {z : ℂ} (hz : 0 ≤ z.re) :
+    posProjPointwise z = z := by
+  simp [posProjPointwise, not_lt.mpr hz]
+
+theorem negProjPointwise_of_re_lt_zero {z : ℂ} (hz : z.re < 0) :
+    negProjPointwise z = z := by
+  simp [negProjPointwise, hz]
+
+theorem negProjPointwise_of_re_nonneg {z : ℂ} (hz : 0 ≤ z.re) :
+    negProjPointwise z = 0 := by
+  simp [negProjPointwise, not_lt.mpr hz]
+
+theorem posProjPointwise_re_nonneg (z : ℂ) :
+    0 ≤ (posProjPointwise z).re := by
+  unfold posProjPointwise
+  split_ifs with h
+  · simp
+  · exact not_lt.mp h
+
+theorem posProjPointwise_im_eq_zero {z : ℂ} (hz : z.im = 0) :
+    (posProjPointwise z).im = 0 := by
+  unfold posProjPointwise
+  split_ifs
+  · simp
+  · exact hz
+
+theorem negProjPointwise_im_eq_zero {z : ℂ} (hz : z.im = 0) :
+    (negProjPointwise z).im = 0 := by
+  unfold negProjPointwise
+  split_ifs
+  · exact hz
+  · simp
 
 @[simp]
 theorem posProjPointwise_add_negProjPointwise (z : ℂ) :
@@ -139,13 +191,23 @@ theorem negProjMemLp (f : Lp ℂ 2 μ) :
 
 /-- Non-negativity projection `𝒫_+` on `L^2(E, μ; ℂ)` defined pointwise by
 `posProjPointwise` (Section 2.3, Step 2). -/
-noncomputable def posProjLp (f : Lp ℂ 2 μ) : Lp ℂ 2 μ :=
+@[expose] noncomputable def posProjLp (f : Lp ℂ 2 μ) : Lp ℂ 2 μ :=
   (posProjMemLp f).toLp (fun x ↦ posProjPointwise (f x))
+
+/-- Unfolding lemma for `posProjLp`. -/
+theorem posProjLp_def (f : Lp ℂ 2 μ) :
+    posProjLp f = (posProjMemLp f).toLp (fun x ↦ posProjPointwise (f x)) :=
+  rfl
 
 /-- Complementary negative projection `𝒫_-` on `L^2(E, μ; ℂ)` defined pointwise by
 `negProjPointwise` (Section 2.3, Theorem 2.3). -/
-noncomputable def negProjLp (f : Lp ℂ 2 μ) : Lp ℂ 2 μ :=
+@[expose] noncomputable def negProjLp (f : Lp ℂ 2 μ) : Lp ℂ 2 μ :=
   (negProjMemLp f).toLp (fun x ↦ negProjPointwise (f x))
+
+/-- Unfolding lemma for `negProjLp`. -/
+theorem negProjLp_def (f : Lp ℂ 2 μ) :
+    negProjLp f = (negProjMemLp f).toLp (fun x ↦ negProjPointwise (f x)) :=
+  rfl
 
 theorem posProjLp_coeFn (f : Lp ℂ 2 μ) :
     (posProjLp f : E → ℂ) =ᵐ[μ] fun x ↦ posProjPointwise (f x) :=
@@ -154,6 +216,36 @@ theorem posProjLp_coeFn (f : Lp ℂ 2 μ) :
 theorem negProjLp_coeFn (f : Lp ℂ 2 μ) :
     (negProjLp f : E → ℂ) =ᵐ[μ] fun x ↦ negProjPointwise (f x) :=
   MemLp.coeFn_toLp (negProjMemLp f)
+
+theorem posProjLp_re_nonneg (f : Lp ℂ 2 μ) :
+    ∀ᵐ x ∂μ, 0 ≤ (posProjLp f x).re := by
+  filter_upwards [posProjLp_coeFn f] with x hx
+  rw [hx]
+  exact posProjPointwise_re_nonneg (f x)
+
+theorem posProjLp_im_eq_zero {f : Lp ℂ 2 μ} (hf : ∀ᵐ x ∂μ, (f x).im = 0) :
+    ∀ᵐ x ∂μ, (posProjLp f x).im = 0 := by
+  filter_upwards [posProjLp_coeFn f, hf] with x hx him
+  rw [hx]
+  exact posProjPointwise_im_eq_zero him
+
+theorem negProjLp_im_eq_zero {f : Lp ℂ 2 μ} (hf : ∀ᵐ x ∂μ, (f x).im = 0) :
+    ∀ᵐ x ∂μ, (negProjLp f x).im = 0 := by
+  filter_upwards [negProjLp_coeFn f, hf] with x hx him
+  rw [hx]
+  exact negProjPointwise_im_eq_zero him
+
+theorem posProjLp_eq_self_of_re_nonneg {f : Lp ℂ 2 μ} (hf : ∀ᵐ x ∂μ, 0 ≤ (f x).re) :
+    posProjLp f = f := by
+  refine Lp.ext ?_
+  filter_upwards [posProjLp_coeFn f, hf] with x hx hre
+  rw [hx, posProjPointwise_of_re_nonneg hre]
+
+theorem negProjLp_eq_zero_of_re_nonneg {f : Lp ℂ 2 μ} (hf : ∀ᵐ x ∂μ, 0 ≤ (f x).re) :
+    negProjLp f = 0 := by
+  refine Lp.ext ?_
+  filter_upwards [negProjLp_coeFn f, Lp.coeFn_zero ℂ 2 μ, hf] with x hx hz hre
+  rw [hx, hz, Pi.zero_apply, negProjPointwise_of_re_nonneg hre]
 
 /-- Orthogonal decomposition `𝒫_+ f + 𝒫_- f = f` in `L^2(E, μ; ℂ)`. -/
 @[simp]
@@ -266,9 +358,16 @@ private theorem lp_fourier_zero :
 
 /-- Single unprojected modified Landweber update `f^{(k+1)}` defined in the Fourier domain by
 `ℱ(f^{(k+1)}) = τ ℱ(f̄_{nb}) + (1 - τ χ_D) ℱ(f̃^{(k)})` (Section 2.3, Step 2). -/
-noncomputable def landweberRawNext {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
+@[expose] noncomputable def landweberRawNext {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
     (f_nb f_tilde : Lp ℂ 2 (volume : Measure E)) : Lp ℂ 2 (volume : Measure E) :=
   𝓕⁻ ((tau : ℂ) • 𝓕 f_nb + 𝓕 f_tilde - (tau : ℂ) • indicatorLp hD (𝓕 f_tilde))
+
+/-- Unfolding lemma for `landweberRawNext`. -/
+theorem landweberRawNext_def {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
+    (f_nb f_tilde : Lp ℂ 2 (volume : Measure E)) :
+    landweberRawNext hD tau f_nb f_tilde =
+      𝓕⁻ ((tau : ℂ) • 𝓕 f_nb + 𝓕 f_tilde - (tau : ℂ) • indicatorLp hD (𝓕 f_tilde)) :=
+  rfl
 
 @[simp]
 theorem fourier_landweberRawNext {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
@@ -279,21 +378,34 @@ theorem fourier_landweberRawNext {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
 
 /-- Projected Landweber iterate `f̃^{(k)}` initialized at `f̃^{(0)} = 0`
 (Section 2.3, Steps 1–2). -/
-noncomputable def landweberProjectedIter {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
+@[expose] noncomputable def landweberProjectedIter {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
     (f_nb : Lp ℂ 2 (volume : Measure E)) : ℕ → Lp ℂ 2 (volume : Measure E)
   | 0 => 0
   | k + 1 => posProjLp (landweberRawNext hD tau f_nb (landweberProjectedIter hD tau f_nb k))
 
 /-- Unprojected Landweber iterate `f^{(k+1)}` at step `k + 1` (Section 2.3, Step 2). -/
-noncomputable def landweberRawIter {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
+@[expose] noncomputable def landweberRawIter {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
     (f_nb : Lp ℂ 2 (volume : Measure E)) (k : ℕ) : Lp ℂ 2 (volume : Measure E) :=
   landweberRawNext hD tau f_nb (landweberProjectedIter hD tau f_nb k)
 
+/-- Unfolding lemma for `landweberRawIter`. -/
+theorem landweberRawIter_def {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
+    (f_nb : Lp ℂ 2 (volume : Measure E)) (k : ℕ) :
+    landweberRawIter hD tau f_nb k =
+      landweberRawNext hD tau f_nb (landweberProjectedIter hD tau f_nb k) :=
+  rfl
+
 /-- Rejected negative component `f̃̃^{(k+1)} = 𝒫_- f^{(k+1)}` at step `k + 1`
 (Section 2.3, Theorem 2.3). -/
-noncomputable def landweberNegIter {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
+@[expose] noncomputable def landweberNegIter {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
     (f_nb : Lp ℂ 2 (volume : Measure E)) (k : ℕ) : Lp ℂ 2 (volume : Measure E) :=
   negProjLp (landweberRawIter hD tau f_nb k)
+
+/-- Unfolding lemma for `landweberNegIter`. -/
+theorem landweberNegIter_def {D : Set E} (hD : MeasurableSet D) (tau : ℝ)
+    (f_nb : Lp ℂ 2 (volume : Measure E)) (k : ℕ) :
+    landweberNegIter hD tau f_nb k = negProjLp (landweberRawIter hD tau f_nb k) :=
+  rfl
 
 @[simp]
 theorem landweberProjectedIter_zero {D : Set E} (hD : MeasurableSet D) (tau : ℝ)

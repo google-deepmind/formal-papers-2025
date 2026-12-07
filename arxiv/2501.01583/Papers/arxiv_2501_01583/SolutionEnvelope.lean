@@ -49,10 +49,9 @@ standard Lean axioms.
   `discrepancy3_a9_unit_revs_counterexample`.
 
 ## Source correspondence
-- `Methods.tex` Sec. III.C (lines 258–293, Fig. `\ref{fig:solenv_sketch}`, Fig. 7) in
+- `Methods.tex` Sec. IV.C (lines 258–293, Fig. 7) in
   `arXiv:2501.01583v1`: `EnvelopePolytope`, `SolutionEnvelope2D`.
-- `Appendix.tex` lines 4–84, Eqs. (A1)–(A9)
-  (`\eqref{eq:env_min_ap1}`–`\eqref{eq:env_corner2_ap2_ap3}`) in `arXiv:2501.01583v1`:
+- `Appendix.tex` lines 4–84, Eqs. (A1)–(A9) in `arXiv:2501.01583v1`:
   `envConstC1`–`envConstC4`, `ap1SliceMin`–`ap23Corner5MinT1`.
 
 ## Formalization notes
@@ -80,7 +79,7 @@ lemma envelopePolytope_def (L U : Fin n_i → ℝ) (n_p : Fin n_i → ℕ)
     (N : (i : Fin n_i) → Fin (n_p i) → ℕ) (tofP : ℝ) : EnvelopePolytope L U n_p N tofP =
     {T | (∀ i, Monotone (T i)) ∧ (∀ i k, T i k ∈ Set.Icc (L i) (U i)) ∧
       (∑ i, ∑ k, (N i k : ℝ) * T i k) = tofP} := by rfl
-@[simp, grind =] lemma mem_envelopePolytope_iff {L U : Fin n_i → ℝ} {n_p : Fin n_i → ℕ}
+@[grind =] lemma mem_envelopePolytope_iff {L U : Fin n_i → ℝ} {n_p : Fin n_i → ℕ}
     {N : (i : Fin n_i) → Fin (n_p i) → ℕ} {tofP : ℝ} {T : (i : Fin n_i) → Fin (n_p i) → ℝ} :
     T ∈ EnvelopePolytope L U n_p N tofP ↔ (∀ i, Monotone (T i)) ∧
       (∀ i k, T i k ∈ Set.Icc (L i) (U i)) ∧ (∑ i, ∑ k, (N i k : ℝ) * T i k) = tofP := by rfl
@@ -155,7 +154,7 @@ lemma solutionEnvelope2D_def (L U : Fin n_i → ℝ) (n_p : Fin n_i → ℕ)
     (N : (i : Fin n_i) → Fin (n_p i) → ℕ) (tofP : ℝ) (i₀ : Fin n_i) (k₀ : Fin (n_p i₀))
     (i : Fin n_i) (k : Fin (n_p i)) : SolutionEnvelope2D L U n_p N tofP i₀ k₀ i k =
       (fun T ↦ (T i₀ k₀, T i k)) '' EnvelopePolytope L U n_p N tofP := by rfl
-@[simp, grind =] lemma mem_solutionEnvelope2D_iff {L U : Fin n_i → ℝ} {n_p : Fin n_i → ℕ}
+@[grind =] lemma mem_solutionEnvelope2D_iff {L U : Fin n_i → ℝ} {n_p : Fin n_i → ℕ}
     {N : (i : Fin n_i) → Fin (n_p i) → ℕ} {tofP : ℝ} {i₀ : Fin n_i} {k₀ : Fin (n_p i₀)}
     {i : Fin n_i} {k : Fin (n_p i)} {p : ℝ × ℝ} : p ∈ SolutionEnvelope2D L U n_p N tofP i₀ k₀ i k ↔
       ∃ T ∈ EnvelopePolytope L U n_p N tofP, (T i₀ k₀, T i k) = p := by rfl
@@ -178,7 +177,7 @@ def MonoBlock {n : ℕ} (L U : ℝ) (w : Fin n → ℝ) (S : ℝ) : Set (Fin n �
   {x | Monotone x ∧ (∀ k, x k ∈ Set.Icc L U) ∧ (∑ k, w k * x k) = S}
 lemma monoBlock_def {n : ℕ} (L U : ℝ) (w : Fin n → ℝ) (S : ℝ) : MonoBlock L U w S =
     {x | Monotone x ∧ (∀ k, x k ∈ Set.Icc L U) ∧ (∑ k, w k * x k) = S} := by rfl
-@[simp, grind =] lemma mem_monoBlock_iff {n : ℕ} {L U : ℝ} {w : Fin n → ℝ} {S : ℝ} {x : Fin n → ℝ} :
+@[grind =] lemma mem_monoBlock_iff {n : ℕ} {L U : ℝ} {w : Fin n → ℝ} {S : ℝ} {x : Fin n → ℝ} :
     x ∈ MonoBlock L U w S ↔ Monotone x ∧ (∀ k, x k ∈ Set.Icc L U) ∧ (∑ k, w k * x k) = S := by rfl
 private lemma sum_univ_rev {n : ℕ} (f : Fin n → ℝ) : (∑ k : Fin n, f k.rev) = ∑ k : Fin n, f k :=
   Equiv.sum_comp Fin.revPerm f

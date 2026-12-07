@@ -21,7 +21,8 @@ import Mathlib.MeasureTheory.Measure.Lebesgue.Complex
 This module formalizes symbol-induced Toeplitz operators $T_{\varphi}$ on $F_{\alpha}^{\infty}$
 from Section 4 of Sui Huang and Xin Hu, *Toeplitz Operators on Fock Space $F_{\alpha}^{\infty}$*
 (`arXiv:2502.09983v1`), covering non-negative symbols with condition $(I_1)$ (Theorems 4.3–4.4),
-$BMO(\mathbb{C}, dA)$ symbols (Theorems 4.5–4.7), and the kernel integral counterexample.
+fixed-radius Fock-space `BMO^1` (`MemFockBMO`) and classical `BMO(ℂ, dA)` symbols
+(Theorems 4.5–4.7), and the kernel integral counterexample.
 
 ## Main declarations
 
@@ -36,12 +37,16 @@ $BMO(\mathbb{C}, dA)$ symbols (Theorems 4.5–4.7), and the kernel integral coun
   (Theorem 4.3)
 - `Papers.arxiv_2502_09983.isCompactToeplitzSymbol_iff_tendsto_cocompact_berezinFun_of_nonneg`
   (Theorem 4.4)
-- `Papers.arxiv_2502_09983.isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO`
+- `Papers.arxiv_2502_09983.isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memFockBMO`,
+  `Papers.arxiv_2502_09983.isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO`
   (Theorem 4.5)
-- `Papers.arxiv_2502_09983.tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memBMO`
+- `Papers.arxiv_2502_09983.tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memFockBMO`,
+  `Papers.arxiv_2502_09983.tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memBMO`
   (Theorem 4.6)
-- `Papers.arxiv_2502_09983.isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memBMO`
-  (Theorem 4.7), `Papers.arxiv_2502_09983.counterexample_theorem4_7_kernel_integral`
+- Theorem 4.7 (in `Papers.arxiv_2502_09983`):
+  `isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memFockBMO`,
+  `isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memBMO`,
+  `counterexample_theorem4_7_kernel_integral`
 
 ## Source correspondence
 
@@ -55,15 +60,19 @@ From `main.tex` (`arXiv:2502.09983v1`):
 - Theorem 4.4 (`main.tex:515-538`):
   `isCompactToeplitzSymbol_iff_tendsto_cocompact_berezinFun_of_nonneg`.
 - Theorem 4.5 (`main.tex:539-565`):
-  `isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO`.
+  `isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memFockBMO` (with `*_of_memBMO` corollary).
 - Theorem 4.6 (`main.tex:566-576`):
-  `tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memBMO`.
+  `tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memFockBMO` (with `*_of_memBMO`
+  corollary).
 - Theorem 4.7 (`main.tex:578-611`):
-  `isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memBMO`,
-  `counterexample_theorem4_7_kernel_integral`.
+  `isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memFockBMO` (with `*_of_memBMO`
+  corollary), `counterexample_theorem4_7_kernel_integral`.
 
 ## Formalization Notes
 
+- Theorems 4.5–4.7 (`main.tex:539-611`) cite Zhu [1] for `BMO^1` (`MemFockBMO` in `FockBMO.lean`),
+  formalized in full generality (`*_of_memFockBMO`), with the classical `TauCeti.MemBMO` results
+  (`*_of_memBMO`) preserved as immediate corollaries via `MemFockBMO.of_memBMO`.
 - Theorem 4.7 (`main.tex:592-593`) claims that `φ ∈ BMO` implies
   `∫_ℂ |φ(ω)| |K_z(ω)| dλ_α(ω) ≤ C` uniformly in `z ∈ ℂ`; even for `φ ≡ 1`, this integral equals
   `exp((α/4)|z|^2) → ∞` as `|z| → ∞` (`counterexample_theorem4_7_kernel_integral`). The proof
@@ -71,7 +80,7 @@ From `main.tex` (`arXiv:2502.09983v1`):
   uniformly in `z ∈ ℂ`.
 -/
 
-@[expose] public noncomputable section
+public noncomputable section
 
 open MeasureTheory Filter Metric Set TopologicalSpace Topology
 open scoped Real ENNReal NNReal ComplexConjugate ZeroAtInfty
@@ -82,7 +91,7 @@ namespace Papers.arxiv_2502_09983
 
 /-- Toeplitz operator with function symbol `φ` (`main.tex:70, 81-87, 485-487`):
 `T_φ f(z) = ∫_ℂ φ(ω) f(ω) conj(K_z(ω)) dλ_α(ω)`. -/
-def toeplitzSymbolFun (α : ℝ) (φ : ℂ → ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
+@[expose] def toeplitzSymbolFun (α : ℝ) (φ : ℂ → ℂ) (f : ℂ → ℂ) (z : ℂ) : ℂ :=
   ∫ ω : ℂ, φ ω * f ω * conj (Complex.fockRawKernel α z ω) ∂(Complex.gaussianPlanarMeasure α)
 
 /-- Definitional unfolding of `toeplitzSymbolFun`. -/
@@ -136,7 +145,7 @@ theorem fockInner_toeplitzSymbolFun_fockNormKernelFun {α : ℝ} (hα : 0 < α) 
           rw [hker]; push_cast; ring_nf
 
 /-- Boundedness of `T_φ` on `F_α^∞` (`main.tex:490, 540`). -/
-def IsBoundedToeplitzSymbol (α : ℝ) (φ : ℂ → ℂ) : Prop :=
+@[expose] def IsBoundedToeplitzSymbol (α : ℝ) (φ : ℂ → ℂ) : Prop :=
   Complex.SatisfiesConditionI1 (α / 2) φ ∧
     ∃ C > 0, ∀ f : ℂ → ℂ, Complex.MemFockLp α ∞ f →
       Complex.MemFockLp α ∞ (toeplitzSymbolFun α φ f) ∧
@@ -160,7 +169,7 @@ theorem isBoundedToeplitzSymbol_def (α : ℝ) (φ : ℂ → ℂ) :
               C * Complex.fockAlphaNorm α ∞ f := Iff.rfl
 
 /-- Compactness of `T_φ` on `F_α^∞` (`main.tex:517, 567, 579`). -/
-def IsCompactToeplitzSymbol (α : ℝ) (φ : ℂ → ℂ) : Prop :=
+@[expose] def IsCompactToeplitzSymbol (α : ℝ) (φ : ℂ → ℂ) : Prop :=
   IsBoundedToeplitzSymbol α φ ∧
     ∀ f : ℕ → ℂ → ℂ, BoundedLocallyNull α ∞ f →
       Tendsto (fun n : ℕ ↦ Complex.fockAlphaNorm α ∞ (toeplitzSymbolFun α φ (f n))) atTop (𝓝 0)
@@ -416,7 +425,7 @@ private lemma norm_toeplitzSymbolFun_mul_exp_le {α : ℝ} (hα : 0 < α) {φ : 
           rw [integral_const_mul]; field_simp [Real.pi_pos.ne']
 
 /-- Bundled continuous linear operator `T_φ : F_α^∞ →L[ℂ] F_α^∞`. -/
-def toeplitzSymbolCLM (α : ℝ) [hα : Fact (0 < α)] (φ : ℂ → ℂ)
+@[expose] def toeplitzSymbolCLM (α : ℝ) [hα : Fact (0 < α)] (φ : ℂ → ℂ)
     (hφ : IsBoundedToeplitzSymbol α φ) :
     Complex.FockSpaceLp α ∞ →L[ℂ] Complex.FockSpaceLp α ∞ :=
   LinearMap.mkContinuous
@@ -687,10 +696,10 @@ theorem isCompactToeplitzSymbol_iff_tendsto_cocompact_berezinFun_of_nonneg {α t
     rw [hcongr, mul_zero] at hmul
     exact Complex.continuous_re.continuousAt.tendsto.comp hmul
 
-/-- Theorem 4.5 (`main.tex:539-565`): for `φ ∈ BMO(ℂ, dA)`, `T_φ` is bounded on `F_α^∞` if and
-only if `\tilde{φ}_t ∈ L^∞(ℂ, dA)` (`0 < α`, `0 < t`). -/
-theorem isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO {α t : ℝ} (hα : 0 < α)
-    (ht : 0 < t) {φ : ℂ → ℂ} (hφ : TauCeti.MemBMO φ volume) :
+/-- Theorem 4.5 (`main.tex:539-565`): for `φ ∈ BMO^1` (`MemFockBMO`), `T_φ` is bounded on
+`F_α^∞` if and only if `\tilde{φ}_t ∈ L^∞(ℂ, dA)` (`0 < α`, `0 < t`). -/
+theorem isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memFockBMO {α t : ℝ} (hα : 0 < α)
+    (ht : 0 < t) {φ : ℂ → ℂ} (hφ : MemFockBMO φ) :
     IsBoundedToeplitzSymbol α φ ↔ MemLp (Complex.berezinFun α t φ) ∞ volume := by
   constructor
   · rintro ⟨_, C, _, hC⟩
@@ -709,19 +718,19 @@ theorem isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO {α t : ℝ} 
         _ = C := by rw [hkn, mul_one]
     have hLp2 : MemLp (Complex.berezinFun α 2 φ) ∞ volume :=
       memLp_top_of_bound
-        (Complex.continuous_berezinFun_of_memBMO hα two_pos hφ).aestronglyMeasurable
+        (continuous_berezinFun_of_memFockBMO hα two_pos hφ).aestronglyMeasurable
         C (.of_forall hbound2)
-    exact (Complex.memLp_top_berezinFun_iff_of_memBMO hα two_pos ht hφ).mp hLp2
+    exact (memLp_top_berezinFun_iff_of_memFockBMO hα two_pos ht hφ).mp hLp2
   · intro hLp_t
     have hLp1 : MemLp (Complex.berezinFun α 1 φ) ∞ volume :=
-      (Complex.memLp_top_berezinFun_iff_of_memBMO hα ht one_pos hφ).mp hLp_t
+      (memLp_top_berezinFun_iff_of_memFockBMO hα ht one_pos hφ).mp hLp_t
     have hLp_norm : MemLp (Complex.berezinFun α 1 (fun ω : ℂ ↦ (‖φ ω‖ : ℂ))) ∞ volume :=
-      (Complex.memLp_top_berezinFun_iff_norm_of_memBMO hα one_pos hφ).mp hLp1
+      (memLp_top_berezinFun_iff_norm_of_memFockBMO hα one_pos hφ).mp hLp1
     have hcont_norm : Continuous (Complex.berezinFun α 1 (fun ω : ℂ ↦ (‖φ ω‖ : ℂ))) :=
-      Complex.continuous_berezinFun_of_memBMO hα one_pos (Complex.memBMO_ofReal_norm_of_memBMO hφ)
+      continuous_berezinFun_of_memFockBMO hα one_pos (memFockBMO_ofReal_norm_of_memFockBMO hφ)
     obtain ⟨M, hM0, hM⟩ := exists_forall_norm_le_of_memLp_top_of_continuous hcont_norm hLp_norm
     have hI1 : Complex.SatisfiesConditionI1 (α / 2) φ :=
-      Complex.satisfiesConditionI1_of_memBMO (half_pos hα) hφ
+      satisfiesConditionI1_of_memFockBMO (half_pos hα) hφ
     refine ⟨hI1, max (2 * M) 1, by positivity, fun f hf ↦ ?_⟩
     refine norm_fockAlphaNorm_top_le_of_forall
       (M := max (2 * M) 1 * Complex.fockAlphaNorm α ∞ f)
@@ -741,13 +750,21 @@ theorem isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO {α t : ℝ} 
             _ ≤ max (2 * M) 1 * Complex.fockAlphaNorm α ∞ f :=
                 mul_le_mul_of_nonneg_right h1 h2
 
-/-- Theorem 4.6 (`main.tex:566-576`): for `φ ∈ BMO(ℂ, dA)`, if `T_φ` is compact on `F_α^∞`, then
-`\tilde{φ}_t ∈ C_0(ℂ)` (`0 < α`, `0 < t`). -/
-theorem tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memBMO {α t : ℝ} (hα : 0 < α)
-    (ht : 0 < t) {φ : ℂ → ℂ} (hφ : TauCeti.MemBMO φ volume)
+/-- Corollary of `isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memFockBMO` for classical
+`TauCeti.MemBMO`: for `φ ∈ BMO(ℂ, dA)`, `T_φ` is bounded on `F_α^∞` if and only if
+`\tilde{φ}_t ∈ L^∞(ℂ, dA)` (`0 < α`, `0 < t`). -/
+theorem isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO {α t : ℝ} (hα : 0 < α)
+    (ht : 0 < t) {φ : ℂ → ℂ} (hφ : TauCeti.MemBMO φ volume) :
+    IsBoundedToeplitzSymbol α φ ↔ MemLp (Complex.berezinFun α t φ) ∞ volume :=
+  isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memFockBMO hα ht (MemFockBMO.of_memBMO hφ)
+
+/-- Theorem 4.6 (`main.tex:566-576`): for `φ ∈ BMO^1` (`MemFockBMO`), if `T_φ` is compact on
+`F_α^∞`, then `\tilde{φ}_t ∈ C_0(ℂ)` (`0 < α`, `0 < t`). -/
+theorem tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memFockBMO {α t : ℝ}
+    (hα : 0 < α) (ht : 0 < t) {φ : ℂ → ℂ} (hφ : MemFockBMO φ)
     (hT : IsCompactToeplitzSymbol α φ) :
     Tendsto (Complex.berezinFun α t φ) (cocompact ℂ) (𝓝 0) := by
-  rw [← Complex.tendsto_cocompact_berezinFun_iff_of_memBMO hα two_pos ht hφ]
+  rw [← tendsto_cocompact_berezinFun_iff_of_memFockBMO hα two_pos ht hφ]
   by_contra hnot
   obtain ⟨ε, hε, z, hz_co, hz_ge⟩ := exists_seq_cocompact_ge_of_not_tendsto hnot
   let f : ℕ → ℂ → ℂ := fun n ↦ Complex.fockNormKernelFun α (z n)
@@ -770,27 +787,37 @@ theorem tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memBMO {α t 
             norm_fockInner_fockNormKernelFun_le hα hTn (z n)
   linarith [ge_of_tendsto' (hT.2 f hf_bln) hlow]
 
-/-- Theorem 4.7 (`main.tex:578-611`): for `φ ∈ BMO(ℂ, dA)`, if `\widetilde{|φ|}_t ∈ C_0(ℂ)`, then
-`T_φ` is compact on `F_α^∞` (`0 < α`, `0 < t`). -/
-theorem isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memBMO {α t : ℝ}
-    (hα : 0 < α) (ht : 0 < t) {φ : ℂ → ℂ} (hφ : TauCeti.MemBMO φ volume)
+/-- Corollary of `tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memFockBMO` for
+classical `TauCeti.MemBMO`: for `φ ∈ BMO(ℂ, dA)`, if `T_φ` is compact on `F_α^∞`, then
+`\tilde{φ}_t ∈ C_0(ℂ)` (`0 < α`, `0 < t`). -/
+theorem tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memBMO {α t : ℝ} (hα : 0 < α)
+    (ht : 0 < t) {φ : ℂ → ℂ} (hφ : TauCeti.MemBMO φ volume)
+    (hT : IsCompactToeplitzSymbol α φ) :
+    Tendsto (Complex.berezinFun α t φ) (cocompact ℂ) (𝓝 0) :=
+  tendsto_cocompact_berezinFun_of_isCompactToeplitzSymbol_of_memFockBMO
+    hα ht (MemFockBMO.of_memBMO hφ) hT
+
+/-- Theorem 4.7 (`main.tex:578-611`): for `φ ∈ BMO^1` (`MemFockBMO`), if
+`\widetilde{|φ|}_t ∈ C_0(ℂ)`, then `T_φ` is compact on `F_α^∞` (`0 < α`, `0 < t`). -/
+theorem isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memFockBMO {α t : ℝ}
+    (hα : 0 < α) (ht : 0 < t) {φ : ℂ → ℂ} (hφ : MemFockBMO φ)
     (hc0 : Tendsto (Complex.berezinFun α t (fun ω : ℂ ↦ (‖φ ω‖ : ℂ))) (cocompact ℂ) (𝓝 0)) :
     IsCompactToeplitzSymbol α φ := by
   let φ_abs : ℂ → ℂ := fun ω : ℂ ↦ (‖φ ω‖ : ℂ)
-  have hφ_abs_bmo : TauCeti.MemBMO φ_abs volume := Complex.memBMO_ofReal_norm_of_memBMO hφ
+  have hφ_abs_bmo : MemFockBMO φ_abs := memFockBMO_ofReal_norm_of_memFockBMO hφ
   have hc0_1 : Tendsto (Complex.berezinFun α 1 φ_abs) (cocompact ℂ) (𝓝 0) :=
-    (Complex.tendsto_cocompact_berezinFun_iff_of_memBMO hα ht one_pos hφ_abs_bmo).mp hc0
+    (tendsto_cocompact_berezinFun_iff_of_memFockBMO hα ht one_pos hφ_abs_bmo).mp hc0
   have hLp1_abs : MemLp (Complex.berezinFun α 1 φ_abs) ∞ volume :=
     memLp_top_of_continuous_of_tendsto_cocompact
-      (Complex.continuous_berezinFun_of_memBMO hα one_pos hφ_abs_bmo) hc0_1
+      (continuous_berezinFun_of_memFockBMO hα one_pos hφ_abs_bmo) hc0_1
   have hLp1 : MemLp (Complex.berezinFun α 1 φ) ∞ volume :=
-    (Complex.memLp_top_berezinFun_iff_norm_of_memBMO hα one_pos hφ).mpr hLp1_abs
+    (memLp_top_berezinFun_iff_norm_of_memFockBMO hα one_pos hφ).mpr hLp1_abs
   have hbdd : IsBoundedToeplitzSymbol α φ :=
-    (isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memBMO hα one_pos hφ).mpr hLp1
+    (isBoundedToeplitzSymbol_iff_memLp_top_berezinFun_of_memFockBMO hα one_pos hφ).mpr hLp1
   have hI1_half : Complex.SatisfiesConditionI1 (α / 2) φ :=
-    Complex.satisfiesConditionI1_of_memBMO (half_pos hα) hφ
+    satisfiesConditionI1_of_memFockBMO (half_pos hα) hφ
   have hI1_quarter : Complex.SatisfiesConditionI1 (α / 4) φ :=
-    Complex.satisfiesConditionI1_of_memBMO (by positivity) hφ
+    satisfiesConditionI1_of_memFockBMO (by positivity) hφ
   obtain ⟨hφ_meas, hφ_int_q⟩ :=
     (Complex.satisfiesConditionI1_iff_hasGaussianHeat_norm (by positivity : 0 < α / 4)).mp
       hI1_quarter
@@ -929,6 +956,16 @@ theorem isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memBMO {
             nlinarith [hε]
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (Complex.fockAlphaNorm_nonneg α ∞ _)]
   exact lt_of_le_of_lt hnorm_le (half_lt_self hε)
+
+/-- Corollary of `isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memFockBMO`
+for classical `TauCeti.MemBMO`: for `φ ∈ BMO(ℂ, dA)`, if `\widetilde{|φ|}_t ∈ C_0(ℂ)`, then `T_φ` is
+compact on `F_α^∞` (`0 < α`, `0 < t`). -/
+theorem isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memBMO {α t : ℝ}
+    (hα : 0 < α) (ht : 0 < t) {φ : ℂ → ℂ} (hφ : TauCeti.MemBMO φ volume)
+    (hc0 : Tendsto (Complex.berezinFun α t (fun ω : ℂ ↦ (‖φ ω‖ : ℂ))) (cocompact ℂ) (𝓝 0)) :
+    IsCompactToeplitzSymbol α φ :=
+  isCompactToeplitzSymbol_of_tendsto_cocompact_berezinFun_norm_of_memFockBMO
+    hα ht (MemFockBMO.of_memBMO hφ) hc0
 
 /-- Source erratum witness for Theorem 4.7 (`main.tex:592-593`): even for the constant BMO symbol
 `φ ≡ 1`, `∫_ℂ ‖φ(ω)‖ ‖K_z(ω)‖ dλ_α(ω) = exp((α/4) ‖z‖^2)`, so no uniform constant `C > 0`

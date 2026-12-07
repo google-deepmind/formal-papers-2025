@@ -51,7 +51,7 @@ vectors $e_0, e_1$ in an abstract two-dimensional real inner product space $E$:
 
 ## Source correspondence
 
-* Section 2 (`cone.tex`, lines 265–287, `arXiv:2502.19381v1`):
+* Section 2 (`cone.tex`, lines 265–287, `arXiv:2502.19381v2`):
   planar sector geometry and stationarity reduction for $n = 2$.
 -/
 

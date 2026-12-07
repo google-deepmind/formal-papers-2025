@@ -1,14 +1,16 @@
 # Range Avoidance in Boolean Circuits via Turan-type Bounds
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Neha Kuntewar and Jayalal Sarma, *"Range Avoidance in Boolean
-Circuits via Turan-type Bounds"* (`arXiv:2503.17114v1`).
+Circuits via Turan-type Bounds"* (`arXiv:2503.17114v2`).
 
 ## Source & Attribution
 
 - **Title**: *Range Avoidance in Boolean Circuits via Turan-type Bounds*
 - **Author(s)**: Neha Kuntewar, Jayalal Sarma
 - **Copyright**: Copyright © 2025 Neha Kuntewar, Jayalal Sarma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.17114 (`arXiv:2503.17114v1`)
+- **Source**: https://arxiv.org/abs/2503.17114 (`arXiv:2503.17114v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,31 +38,19 @@ Proposition 2.3 (`[FR13]`), Theorem 3.19, and Theorem 1.6 (`m > n^2`) exceed the
 pair-packing bound and are accompanied by both their formal vacuity proofs and a non-vacuous
 grid-embedding `FP` solver.
 
-## Refuted Key Results
-
-- **Corollary 5.2 (`main.tex:1076`, `arXiv:2503.17114`)**:
-  Refuted unconditionally under standard Lean axioms by
-  `Papers.arxiv_2503_17114.disproof_cor_loose_chi_cycle_not_maj_colorable` on the 14-vertex,
-  8-edge connected linear `3`-uniform hypergraph `Papers.arxiv_2503_17114.looseChiCounterexample`
-  (every edge `2`-coloring is a valid `Maj`-coloring).
-  - Downstream results not formalized (depend on refuted Corollary 5.2):
-    the loose-`χ`-cycle coloring subroutine inside Algorithm 1 (`main.tex:1087-1149`).
-    Crucially, Theorem 1.8 (`main.tex:262-265`, the Main Theorem) is true
-    and is proved unconditionally in `FP` by `Papers.arxiv_2503_17114.thm_improvedmonavoid` via
-    the signed-cycle solver `Papers.arxiv_2503_17114.solveMonNC03Avoid` (finding `0 mod 4` cycles
-    in `{1, 3}`-weighted bipartite incidence graphs).
-
 ## Formalization Notes
 
 1. **Corollary 5.2 (`main.tex:1076-1078`, `arXiv:2503.17114`) and Algorithm 1 (`main.tex:1087-1149`)**:
    While Lemma 5.1 holds for strict `χ`-cycles (`chiCycle_not_maj_colorable`),
    a loose `χ`-cycle (`LooseChiCycle`, produced by Theorem 1.7) can have
    every edge `2`-coloring realized as a `Maj`-coloring. `Papers.arxiv_2503_17114.disproof_cor_loose_chi_cycle_not_maj_colorable`
-   exhibits a connected linear `3`-uniform hypergraph on `Fin 14` with `8` edges (`looseChiCounterexample`)
+   exhibits, unconditionally under standard Lean axioms, a connected linear `3`-uniform hypergraph on `Fin 14` with `8` edges (`Papers.arxiv_2503_17114.looseChiCounterexample`)
    containing a loose `χ`-cycle in which all `2^8` edge colorings are valid `Maj`-colorings.
+   - Downstream results not formalized (depend on Corollary 5.2):
+     the loose-`χ`-cycle coloring subroutine inside Algorithm 1 (`main.tex:1087-1149`).
    Consequently, Algorithm 1's loose-`χ`-cycle step cannot yield an avoiding string
-   in general. To establish the Main Theorem (Theorem 1.8) unconditionally
-   in `FP`, `SignedCycles*.lean` and `LinearStretch*.lean` implement and verify a polynomial-time
+   in general. To establish the Main Theorem (Theorem 1.8, `main.tex:262-265`) unconditionally
+   in `FP`, `Papers.arxiv_2503_17114.thm_improvedmonavoid` (via `Papers.arxiv_2503_17114.solveMonNC03Avoid` in `SignedCycles*.lean` and `LinearStretch*.lean`) implements and verifies a polynomial-time
    algorithm finding `0 mod 4` simple cycles in `{1, 3}`-weighted bipartite incidence graphs with
    `m > n` (using 3-connected reduction, Menger's theorem, and theta-graph parity), whose forcing
    invariant (`lsStep_spec`) eliminates variables or detects a direct avoiding string in at most
@@ -186,6 +176,6 @@ grid-embedding `FP` solver.
 | Lemma 4.3 (`main.tex:970-973`) | `thm_2_inter`, `reduceTwoInterToOneInter_spec` (`LinearStretch.lean`) | Source: `2-Inter₃-Avoid` instance (`m > n`), `1-Inter₃-Avoid` solver. Lean: explicit `FP` Karp/Levin reduction `reduceTwoInterToOneInter` + Cook reduction `SolvesAvoidOn (1-Inter₃) → SolvesAvoidOn (2-Inter₃)`. | Source: polynomial-time reduction from `2-Inter₃-Avoid` to `1-Inter₃-Avoid`. Lean: `SolvesAvoidOn` implication + `reduceTwoInterToOneInter_spec`. | `IsTwoIntersectMaj`, `IsOneIntersectMaj`, `reduceTwoInterToOneInter`, `SolvesAvoidOn`. | Resolves the `L1000` proof-step issue (`## Formalization Notes`); strictly inhabited outside `1-Inter₃` by `witness_twoInter_strict`. | FAITHFUL |
 | Claim 4.4 (`main.tex:979-982`) | `claim_2_inter` (`LinearStretchCore.lean`) | Source: `Maj₃` gate `g` on `{z₁, z₂, y}` with `z₁, z₂ ∈ I(𝒪)`, `y ∉ I(𝒪)`, at most one alive variable in `𝒪`. Lean: `ValidVarMap n varMap`, fresh root `y`, at most one other active root, `z₁, z₂` not mapped to `y`. | Source: exists output setting `b_g` making `g` unsatisfiable or keeping at most one alive variable. Lean: exact `∃ bg varMap'`, valid, either refuting `Maj₃ = bg` or maintaining `AtMostOneAlive n varMap'`. | `ValidVarMap`, `VarMapSatisfied`, `AtMostOneAlive`, `evalTT3`, `maj3TT`. | Covers all constant/same-root/opposite-polarity cases; witnessed at `n = 4` by `witness_claim_2_inter`. | FAITHFUL |
 | Lemma 5.1 (`main.tex:1061-1063`) | `chiCycle_not_maj_colorable` (`HypergraphColorings.lean`) | Source: strict `χ_{2ℓ}`-cycle `H`. Lean: `H : UniformHypergraph 3 V`, `C : ChiCycle H ℓ`. | Source: exists edge coloring not a `Maj`-coloring. Lean: `∃ Γ, ¬IsMajColoring H Γ`. | `ChiCycle`, `IsMajColoring`. | Exact strict `χ`-cycle theorem; witnessed on linear `χ₆` (`Fin 11`) by `witness_chiCycle_3`. | FAITHFUL |
-| Corollary 5.2 (`main.tex:1076-1078`) | `disproof_cor_loose_chi_cycle_not_maj_colorable` (`HypergraphColorings.lean`) | Source: loose `χ`-cycle `H`. Lean: `looseChiCounterexample : UniformHypergraph 3 (Fin 14)` satisfies `IsLinear` and `Nonempty (LooseChiCycle looseChiCounterexample)`. | Source: claims exists edge coloring not a `Maj`-coloring. Lean: proves `∀ Γ, IsMajColoring looseChiCounterexample Γ` (all `2^8` colorings are valid `Maj`-colorings). | `looseChiCounterexample`, `LooseChiCycle`, `IsMajColoring`. | Public `0-sorry` standard-Lean-axioms disproof satisfying all standing + local hypotheses (`## Refuted Key Results`). | SOURCE_REFUTED (disproved by Papers.arxiv_2503_17114.disproof_cor_loose_chi_cycle_not_maj_colorable; logged in README.md ## Formalization Notes) |
+| Corollary 5.2 (`main.tex:1076-1078`) | `disproof_cor_loose_chi_cycle_not_maj_colorable` (`HypergraphColorings.lean`) | Source: loose `χ`-cycle `H`. Lean: `looseChiCounterexample : UniformHypergraph 3 (Fin 14)` satisfies `IsLinear` and `Nonempty (LooseChiCycle looseChiCounterexample)`. | Source: claims exists edge coloring not a `Maj`-coloring. Lean: proves `∀ Γ, IsMajColoring looseChiCounterexample Γ` (all `2^8` colorings are valid `Maj`-colorings). | `looseChiCounterexample`, `LooseChiCycle`, `IsMajColoring`. | Public `0-sorry` standard-Lean-axioms disproof satisfying all standing + local hypotheses (`## Formalization Notes`). | SOURCE_REFUTED (disproved by Papers.arxiv_2503_17114.disproof_cor_loose_chi_cycle_not_maj_colorable; logged in README.md ## Formalization Notes) |
 | Algorithm 1 (`main.tex:1087-1149`) | Replaced by `solveMonNC03Avoid` (`LinearStretchCore.lean`, `LinearStretchSound.lean`, `LinearStretch.lean`) | Source: `Maj₃` circuit (`m > n`), invokes loose-`χ`-cycle non-`Maj`-coloring subroutine. Lean: loose-`χ`-cycle coloring subroutine omitted (depends on refuted corollary); Main Theorem proved via signed-cycle algorithm `solveMonNC03Avoid`. | Source: outputs `y ∉ Range(C)` in `FP`. Lean: loose-`χ` subroutine omitted; `solveMonNC03Avoid` achieves the full `FP` linear-stretch Main Theorem `thm_improvedmonavoid`. | `solveMonNC03Avoid`, `findZeroMod4Cycle`, `SignedCycles`. | Strictly dependent loose-`χ` subroutine omitted with zero conditional wrappers; Main Theorem itself proved unconditionally (`FAITHFUL`). | DOWNSTREAM_OF_REFUTED (Corollary 5.2 -> Papers.arxiv_2503_17114.disproof_cor_loose_chi_cycle_not_maj_colorable; omitted per README.md) |
 | Appendix (`(9, 5)`-hypergraphs, `main.tex:1157-1191`) | `appendixNineFiveHypergraph` (`Defs.lean`), `appendixNineFive_all_maj_colorable` (`HypergraphColorings.lean`) | Source: explicit `(9, 5)` linear `3`-uniform hypergraph drawn in `main.tex:1169-1187`. Lean: `appendixNineFiveHypergraph : UniformHypergraph 3 (Fin 9)` (`isLinear_appendixNineFiveHypergraph`, `card_edges_appendixNineFiveHypergraph = 5`). | Source: every edge `2`-coloring is a `Maj`-coloring. Lean: `∀ Γ, IsMajColoring appendixNineFiveHypergraph Γ`. | `appendixNineFiveHypergraph`, `IsMajColoring`. | All `2^5 = 32` colorings explicitly witnessed via `appendixNineFiveWitness`. | FAITHFUL |

@@ -28,8 +28,9 @@ Formalization of Algorithms 1–4 and their correctness claims in Sections 2.3 a
 * `Papers.arxiv_2502_11999.fixDAGEdges`: Algorithm 2 (`FixDAGEdges`, `main.tex:292-304`).
 * `Papers.arxiv_2502_11999.dijkstraPhase`, `lazyDijkstra`: Algorithm 1 (`LazyDijkstra`,
   `main.tex:267-283`) with negative-cycle detection (`main.tex:426-428`).
-* `Papers.arxiv_2502_11999.lightVertices`, `decomposeWithRadii`: Algorithm 3 (`Decompose`,
-  `main.tex:323-344`).
+* `Papers.arxiv_2502_11999.nonnegBallList`, `Papers.arxiv_2502_11999.lightVertices`,
+  `Papers.arxiv_2502_11999.lightVerticesList`, `Papers.arxiv_2502_11999.decomposeWithRadii`:
+  Algorithm 3 (`Decompose`, `main.tex:323-344`).
 * `Papers.arxiv_2502_11999.restrictedSSSP`: Algorithm 4 (`RestrictedSSSP`, `main.tex:346-363`,
   including the generalized base-case threshold of Section 3.1, `main.tex:420`).
 
@@ -42,8 +43,9 @@ Formalization of Algorithms 1–4 and their correctness claims in Sections 2.3 a
   `lazyDijkstra_terminates_in_kappa_rounds`: correctness, valid-potential output even on
   non-restricted graphs (`main.tex:241`), negative-cycle detection (`main.tex:426-428`), and
   `κ(G) + 1`-round termination bound (`main.tex:263, 385`) for `LazyDijkstra` (Algorithm 1).
-* `Papers.arxiv_2502_11999.decomposeWithRadii_spec`: SCC condensation invariant of `Decompose`
-  (Algorithm 3).
+* `Papers.arxiv_2502_11999.mem_nonnegBallList_iff`, `mem_lightVerticesList_iff`,
+  `decomposeWithRadii_spec`: ball/light-vertex equivalence and SCC condensation invariant of
+  `Decompose` (Algorithm 3).
 * `Papers.arxiv_2502_11999.restrictedSSSP_eq_none_iff`, `restrictedSSSP_spec`: termination via
   the progress rule (`main.tex:355, 372`) and full correctness of `RestrictedSSSP` (Algorithm 4),
   including on non-restricted graphs (`main.tex:241`).
@@ -294,26 +296,18 @@ private theorem extractMin_mem (d : V → ℤ) :
     ∀ (u : V) (l : List V), extractMin d u l ∈ u :: l
   | u, [] => by simp [extractMin]
   | u, v :: rest => by
-    unfold extractMin
-    split_ifs
-    · have h := extractMin_mem d v rest
-      rcases List.mem_cons.1 h with heq | hr
-      · rw [heq]; exact List.mem_cons_of_mem u List.mem_cons_self
-      · exact List.mem_cons_of_mem u (List.mem_cons_of_mem v hr)
-    · have h := extractMin_mem d u rest
-      rcases List.mem_cons.1 h with heq | hr
+    unfold extractMin; split_ifs
+    · rcases List.mem_cons.1 (extractMin_mem d v rest) with heq | hr <;>
+        [rw [heq]; skip] <;> exact List.mem_cons_of_mem u (by simp [*])
+    · rcases List.mem_cons.1 (extractMin_mem d u rest) with heq | hr
       · rw [heq]; exact List.mem_cons_self
       · exact List.mem_cons_of_mem u (List.mem_cons_of_mem v hr)
 
 private theorem extractMin_le (d : V → ℤ) :
     ∀ (u : V) (l : List V) {x : V}, x ∈ u :: l → d (extractMin d u l) ≤ d x
-  | u, [], x, hx => by
-    simp only [List.mem_singleton] at hx
-    subst hx
-    exact le_rfl
+  | u, [], x, hx => by simp only [List.mem_singleton] at hx; subst hx; exact le_rfl
   | u, v :: rest, x, hx => by
-    unfold extractMin
-    split_ifs with hlt
+    unfold extractMin; split_ifs with hlt
     · rcases List.mem_cons.1 hx with hxu | hx'
       · rw [hxu]; exact (extractMin_le d v rest List.mem_cons_self).trans hlt.le
       · exact extractMin_le d v rest hx'
@@ -390,33 +384,25 @@ private structure DijkstraInv (adjPos : V → List (V × ℤ)) (d₀ : V → ℤ
   frontier : ∀ a, a ∉ rem → ∀ b w, (b, w) ∈ adjPos a → d b ≤ d a + w
   cut_min : ∀ a, a ∉ rem → ∀ b, b ∈ rem → d a ≤ d b
 
-/-- Key Dijkstra step lemma: for any walk ending at a minimum unsettled vertex `u`, its cost from
-`d₀` is at least `d u`. -/
+/-- Key Dijkstra step lemma: for any walk ending in `rem`, its cost from `d₀` is at least `d u`
+for any minimum unsettled vertex `u`. -/
+private theorem dijkstra_rem_opt {adjPos : V → List (V × ℤ)}
+    (hnn : ∀ u v w, (v, w) ∈ adjPos u → 0 ≤ w) {d₀ d : V → ℤ} {rem : List V}
+    (hinv : DijkstraInv adjPos d₀ rem d) {u : V} (hu_min : ∀ x ∈ rem, d u ≤ d x)
+    {u₀ y : V} (q : Walk adjPos u₀ y) (hy : y ∈ rem) : d u ≤ d₀ u₀ + walkWeight q := by
+  induction q using Walk.induction with
+  | nil => rw [walkWeight_nil, add_zero]; exact (hu_min u₀ hy).trans (hinv.le_init u₀)
+  | @snoc b c w q' h ih =>
+    by_cases hb : b ∈ rem
+    · have := hnn b c w h; have := ih hb; rw [walkWeight_snoc]; linarith
+    · have := hinv.settled_opt b hb u₀ q'; have := hinv.frontier b hb c w h
+      have := hu_min c hy; rw [walkWeight_snoc]; linarith
+
 private theorem dijkstra_min_opt {adjPos : V → List (V × ℤ)}
     (hnn : ∀ u v w, (v, w) ∈ adjPos u → 0 ≤ w) {d₀ d : V → ℤ} {rem : List V}
     (hinv : DijkstraInv adjPos d₀ rem d) {u : V} (hu_min : ∀ x ∈ rem, d u ≤ d x)
-    {u₀ : V} (p : Walk adjPos u₀ u) : d u ≤ d₀ u₀ + walkWeight p := by
-  -- Prove a stronger statement for any target `y`: if `y ∈ rem`, then `d u ≤ d₀ u₀ + walkWeight p`.
-  suffices hgen : ∀ {y : V} (q : Walk adjPos u₀ y), y ∈ rem → d u ≤ d₀ u₀ + walkWeight q from
-    by_cases (fun hurem : u ∈ rem => hgen p hurem) (fun hnot => hinv.settled_opt u hnot u₀ p)
-  intro y q
-  induction q using Walk.induction with
-  | nil =>
-    intro hu₀
-    rw [walkWeight_nil, add_zero]
-    exact (hu_min u₀ hu₀).trans (hinv.le_init u₀)
-  | @snoc b c w q' h ih =>
-    intro hc
-    by_cases hb : b ∈ rem
-    · have hw : 0 ≤ w := hnn b c w h
-      have := ih hb
-      rw [walkWeight_snoc]
-      linarith
-    · have hopt := hinv.settled_opt b hb u₀ q'
-      have hfr := hinv.frontier b hb c w h
-      have hmin := hu_min c hc
-      rw [walkWeight_snoc]
-      linarith
+    {u₀ : V} (p : Walk adjPos u₀ u) : d u ≤ d₀ u₀ + walkWeight p :=
+  by_cases (dijkstra_rem_opt hnn hinv hu_min p) (fun hnot => hinv.settled_opt u hnot u₀ p)
 
 /-- One step of `dijkstraLoop` preserves `DijkstraInv`. -/
 private theorem dijkstraInv_step [DecidableEq V] {adjPos : V → List (V × ℤ)}
@@ -432,7 +418,6 @@ private theorem dijkstraInv_step [DecidableEq V] {adjPos : V → List (V × ℤ)
   have hd'_le : ∀ y, relaxOut adjPos u d y ≤ d y := relaxOut_le adjPos u d
   have hsound' : DijkstraSound adjPos d₀ (relaxOut adjPos u d) :=
     dijkstraSound_relaxOut hinv.sound u
-  -- Settled vertices (including `u`) cannot have their distance lowered below optimal.
   have hsettled_eq : ∀ v, (v ∉ x :: rest ∨ v = u) → relaxOut adjPos u d v = d v := by
     intro v hv
     refine le_antisymm (hd'_le v) ?_
@@ -441,53 +426,29 @@ private theorem dijkstraInv_step [DecidableEq V] {adjPos : V → List (V × ℤ)
     rcases hv with hnot | rfl
     · exact hinv.settled_opt v hnot u₀ p
     · exact hu_opt u₀ p
-  -- Every vertex `y` gets `d' y ≥ d u` when `y ∈ x :: rest`.
   have hge_u : ∀ y ∈ x :: rest, d u ≤ relaxOut adjPos u d y := by
     intro y hy
     obtain ⟨u₀, p, hp⟩ := hsound' y
     rw [hp]
-    -- Re-use the exact walk argument: walk `p : u₀ → y` with `y ∈ x :: rest`.
-    have hwalk : ∀ {z : V} (q : Walk adjPos u₀ z), z ∈ x :: rest → d u ≤ d₀ u₀ + walkWeight q := by
-      intro z q
-      induction q using Walk.induction with
-      | nil =>
-        intro hz
-        rw [walkWeight_nil, add_zero]
-        exact (hu_min u₀ hz).trans (hinv.le_init u₀)
-      | @snoc b c w q' h ih =>
-        intro hc
-        by_cases hb : b ∈ x :: rest
-        · have := ih hb; have := hnn b c w h; rw [walkWeight_snoc]; linarith
-        · have := hinv.settled_opt b hb u₀ q'
-          have := hinv.frontier b hb c w h
-          have := hu_min c hc
-          rw [walkWeight_snoc]; linarith
-    exact hwalk p hy
+    exact dijkstra_rem_opt hnn hinv hu_min p hy
   refine ⟨fun y => (hd'_le y).trans (hinv.le_init y), hsound', ?_, ?_, ?_⟩
   · intro v hv u₀ p
     simp only [List.mem_filter, decide_eq_true_eq, not_and, not_not] at hv
     by_cases hvrem : v ∈ x :: rest
-    · have rfl_v : v = u := hv hvrem
-      subst rfl_v
-      rw [hsettled_eq u (Or.inr rfl)]
-      exact hu_opt u₀ p
+    · have : v = u := hv hvrem
+      subst this; rw [hsettled_eq _ (Or.inr rfl)]; exact hu_opt u₀ p
     · exact (hd'_le v).trans (hinv.settled_opt v hvrem u₀ p)
   · intro a ha b w hab
     simp only [List.mem_filter, decide_eq_true_eq, not_and, not_not] at ha
     by_cases harem : a ∈ x :: rest
-    · have rfl_a : a = u := ha harem
-      subst rfl_a
-      rw [hsettled_eq u (Or.inr rfl)]
-      exact relaxOut_apply_le hab d
-    · rw [hsettled_eq a (Or.inl harem)]
-      exact (hd'_le b).trans (hinv.frontier a harem b w hab)
+    · have : a = u := ha harem
+      subst this; rw [hsettled_eq _ (Or.inr rfl)]; exact relaxOut_apply_le hab d
+    · rw [hsettled_eq a (Or.inl harem)]; exact (hd'_le b).trans (hinv.frontier a harem b w hab)
   · intro a ha b hb
     simp only [List.mem_filter, decide_eq_true_eq] at ha hb
     by_cases harem : a ∈ x :: rest
-    · have rfl_a : a = u := by tauto
-      subst rfl_a
-      rw [hsettled_eq u (Or.inr rfl)]
-      exact hge_u b hb.1
+    · have : a = u := by tauto
+      subst this; rw [hsettled_eq _ (Or.inr rfl)]; exact hge_u b hb.1
     · rw [hsettled_eq a (Or.inl harem)]
       exact (hinv.cut_min a harem u hu_mem).trans (hge_u b hb.1)
 
@@ -503,8 +464,7 @@ private theorem length_filter_ne_lt [DecidableEq V] {u : V} {l : List V} (hu : u
       exact Nat.lt_succ_of_le (List.length_filter_le _ _)
     · simp only [List.filter_cons, List.length_cons]
       split_ifs
-      · simp only [List.length_cons]
-        exact Nat.succ_lt_succ (ih ht)
+      · exact Nat.succ_lt_succ (ih ht)
       · exact Nat.lt_succ_of_le (List.length_filter_le _ _)
 
 private theorem dijkstraLoop_inv [DecidableEq V] {adjPos : V → List (V × ℤ)}
@@ -516,8 +476,7 @@ private theorem dijkstraLoop_inv [DecidableEq V] {adjPos : V → List (V × ℤ)
   | 0, _ :: _, _, hk, _ => by simp at hk
   | _ + 1, [], _, _, hinv => hinv
   | k + 1, x :: rest, d, hk, hinv => by
-    unfold dijkstraLoop
-    dsimp only
+    unfold dijkstraLoop; dsimp only
     have hlt := length_filter_ne_lt (extractMin_mem d x rest)
     exact dijkstraLoop_inv hnn k _ _ (by omega) (dijkstraInv_step hnn hinv)
 
@@ -592,10 +551,8 @@ private theorem lazySound_relaxInt [DecidableEq V] {adj : V → List (V × ℤ)}
     · obtain ⟨u₀, p, hp⟩ := hs u
       obtain ⟨w, hw, rfl⟩ := mem_reweight_iff.1 huv
       refine ⟨u₀, Walk.snoc p hw, ?_⟩
-      simp only [Function.update_self, walkWeight_snoc, ← hp]
-      linarith
-    · simp only [Function.update_of_ne hxv]
-      exact hs x
+      simp only [Function.update_self, walkWeight_snoc, ← hp]; linarith
+    · simp only [Function.update_of_ne hxv]; exact hs x
   · exact hs x
 
 private theorem lazySound_bfFromActive [DecidableEq V] {adj : V → List (V × ℤ)} {φ d : V → ℤ}
@@ -607,26 +564,129 @@ private theorem lazySound_bfFromActive [DecidableEq V] {adj : V → List (V × �
   exact List.foldlRecOn (motive := LazySound adj φ) (reweight adj φ u) _ hb
     fun _ hb' _ he => lazySound_relaxInt hb' he
 
+private theorem dijkstraLoop_le [DecidableEq V] (adjPos : V → List (V × ℤ)) :
+    ∀ (k : ℕ) (rem : List V) (d : V → ℤ) (v : V),
+      dijkstraLoop adjPos k rem d v ≤ d v
+  | 0, _, _, _ => le_rfl
+  | _ + 1, [], _, _ => le_rfl
+  | k + 1, _ :: _, d, v =>
+    (dijkstraLoop_le adjPos k _ _ v).trans (relaxOut_le adjPos _ d v)
+
+private theorem dijkstraPhase_le [DecidableEq V] (adjPos : V → List (V × ℤ)) (vs : List V)
+    (d : V → ℤ) (v : V) : dijkstraPhase adjPos vs d v ≤ d v :=
+  dijkstraLoop_le adjPos vs.length vs d v
+
+private def impDeficit [DecidableEq V] (vs : List V) (imp : V → ℕ) : ℕ :=
+  (vs.dedup.map fun v => vs.length + 1 - imp v).sum
+
+private theorem sum_map_sub_le (n : ℕ) (imp imp' : V → ℕ) :
+    ∀ l : List V, (∀ v ∈ l, imp v ≤ imp' v) →
+      (l.map fun v => n + 1 - imp' v).sum ≤ (l.map fun v => n + 1 - imp v).sum
+  | [], _ => le_rfl
+  | a :: rest, h => by
+    simp only [List.map_cons, List.sum_cons]
+    have ha := h a List.mem_cons_self
+    have hr := sum_map_sub_le n imp imp' rest fun v hv => h v (List.mem_cons_of_mem a hv)
+    omega
+
+private theorem sum_map_sub_lt (n : ℕ) (imp imp' : V → ℕ) :
+    ∀ l : List V, (∀ v ∈ l, imp v ≤ imp' v) → (∀ v ∈ l, imp' v ≤ n) →
+      (∃ v₀ ∈ l, imp v₀ < imp' v₀) →
+      (l.map fun v => n + 1 - imp' v).sum < (l.map fun v => n + 1 - imp v).sum
+  | [], _, _, ⟨_, h, _⟩ => absurd h List.not_mem_nil
+  | a :: rest, hle, hbd, ⟨v₀, hv₀, hlt⟩ => by
+    simp only [List.map_cons, List.sum_cons]
+    have ha_le := hle a List.mem_cons_self
+    have ha_bd := hbd a List.mem_cons_self
+    have hr_le := sum_map_sub_le n imp imp' rest fun v hv => hle v (List.mem_cons_of_mem a hv)
+    rcases List.mem_cons.1 hv₀ with rfl | hv₀_rest
+    · omega
+    · have hr_lt := sum_map_sub_lt n imp imp' rest
+        (fun v hv => hle v (List.mem_cons_of_mem a hv))
+        (fun v hv => hbd v (List.mem_cons_of_mem a hv)) ⟨v₀, hv₀_rest, hlt⟩
+      omega
+
+private theorem impDeficit_lt [DecidableEq V] {vs : List V} {imp imp' : V → ℕ}
+    (hle : ∀ v ∈ vs, imp v ≤ imp' v) (hbd : ∀ v ∈ vs, imp' v ≤ vs.length)
+    (hex : ∃ v₀ ∈ vs, imp v₀ < imp' v₀) :
+    impDeficit vs imp' < impDeficit vs imp := by
+  obtain ⟨v₀, hv₀, hlt⟩ := hex
+  exact sum_map_sub_lt vs.length imp imp' vs.dedup
+    (fun v hv => hle v (List.mem_dedup.1 hv))
+    (fun v hv => hbd v (List.mem_dedup.1 hv)) ⟨v₀, List.mem_dedup.2 hv₀, hlt⟩
+
+private def lazyDijkstraStep [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V) (φ : V → ℤ)
+    (imp : V → ℕ) (q : List V) (d : V → ℤ) : (V → ℕ) × List V × (V → ℤ) :=
+  let d₁ := dijkstraPhase (nonnegEdges adj φ) vs d
+  let active := vs.filter fun u => decide (u ∈ q ∨ d₁ u < d u)
+  let d₂ := bfFromActive (reweight adj φ) active d₁
+  let q' := vs.filter fun v => decide (d₂ v < d₁ v)
+  let imp' := fun v => if d₂ v < d v then imp v + 1 else imp v
+  (imp', q', d₂)
+
+private theorem lazyDijkstraStep_imp_bd [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+    {φ : V → ℤ} {imp : V → ℕ} {q : List V} {d : V → ℤ} {t : ℕ} (himp : ∀ v, imp v ≤ t) :
+    ∀ v, (lazyDijkstraStep adj vs φ imp q d).1 v ≤ t + 1 := fun v => by
+  dsimp only [lazyDijkstraStep]
+  split_ifs <;> have := himp v <;> omega
+
+private theorem lazyDijkstraStep_impDeficit_lt [DecidableEq V] {adj : V → List (V × ℤ)}
+    {vs : List V} {φ : V → ℤ} {imp : V → ℕ} {q : List V} {d : V → ℤ}
+    (hexc : ¬ (vs.any fun v => decide (vs.length < (lazyDijkstraStep adj vs φ imp q d).1 v)) = true)
+    (hne : (lazyDijkstraStep adj vs φ imp q d).2.1 ≠ []) :
+    impDeficit vs (lazyDijkstraStep adj vs φ imp q d).1 < impDeficit vs imp := by
+  obtain ⟨v₀, hmem⟩ := List.exists_mem_of_ne_nil _ hne
+  dsimp only [lazyDijkstraStep] at hmem
+  obtain ⟨hv₀_vs, hv₀_lt⟩ := List.mem_filter.1 hmem
+  have hv₀_lt' : (lazyDijkstraStep adj vs φ imp q d).2.2 v₀ < d v₀ :=
+    lt_of_lt_of_le (of_decide_eq_true hv₀_lt) (dijkstraPhase_le _ vs d v₀)
+  refine impDeficit_lt (fun v _ => by dsimp only [lazyDijkstraStep]; split_ifs <;> omega)
+    (fun v hv => by
+      by_contra hgt
+      exact hexc (List.any_eq_true.2 ⟨v, hv, decide_eq_true (Nat.lt_of_not_le hgt)⟩))
+    ⟨v₀, hv₀_vs, by dsimp only [lazyDijkstraStep] at hv₀_lt' ⊢; split_ifs; omega⟩
+
 /-- Recursive `while Q ≠ ∅` loop of **Algorithm 1 (`LazyDijkstra`, `main.tex:274-280`)** with
-iteration budget `fuel` for negative-cycle detection (`main.tex:426-428`). -/
-def lazyDijkstraLoop [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V) (φ : V → ℤ) :
-    ℕ → List V → (V → ℤ) → Option (V → ℤ)
-  | _, [], d => some fun v => φ v + d v
-  | 0, _ :: _, _ => none
-  | fuel + 1, q, d =>
-    let d₁ := dijkstraPhase (nonnegEdges adj φ) vs d
-    let active := vs.filter fun u => decide (u ∈ q ∨ d₁ u < d u)
-    let d₂ := bfFromActive (reweight adj φ) active d₁
-    let q' := vs.filter fun v => decide (d₂ v < d₁ v)
-    lazyDijkstraLoop adj vs φ fuel q' d₂
+per-vertex distance-improvement counter `imp` for negative-cycle detection (`main.tex:426-428`):
+if any vertex sees more than `|V|` improvements (`vs.length < imp' v`), returns `none`. -/
+def lazyDijkstraLoop [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V) (φ : V → ℤ)
+    (imp : V → ℕ) (q : List V) (d : V → ℤ) : Option (V → ℤ) :=
+  match q with
+  | [] => some fun v => φ v + d v
+  | _ :: _ =>
+    let step := lazyDijkstraStep adj vs φ imp q d
+    if _h_exc : vs.any fun v => decide (vs.length < step.1 v) then
+      none
+    else if _hnil : step.2.1 = [] then
+      some fun v => φ v + step.2.2 v
+    else
+      lazyDijkstraLoop adj vs φ step.1 step.2.1 step.2.2
+termination_by impDeficit vs imp
+decreasing_by
+  exact lazyDijkstraStep_impDeficit_lt (by simpa [step] using _h_exc) (by simpa [step] using _hnil)
+
+/-- Bounded-round version of `lazyDijkstraLoop` running at most `fuel` outer iterations, used to
+state the `κ(G) + 1`-round termination bound (`main.tex:263, 385`). -/
+def lazyDijkstraRounds [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V) (φ : V → ℤ) :
+    ℕ → (V → ℕ) → List V → (V → ℤ) → Option (V → ℤ)
+  | _, _, [], d => some fun v => φ v + d v
+  | 0, _, _ :: _, _ => none
+  | fuel + 1, imp, q, d =>
+    let step := lazyDijkstraStep adj vs φ imp q d
+    if vs.any fun v => decide (vs.length < step.1 v) then
+      none
+    else if step.2.1 = [] then
+      some fun v => φ v + step.2.2 v
+    else
+      lazyDijkstraRounds adj vs φ fuel step.1 step.2.1 step.2.2
 
 /-- **Algorithm 1 (`LazyDijkstra`, `main.tex:267-283`)**: initializes `d(v) = -φ(v)` and
 `Q = V`, interleaves Dijkstra on non-negative edges w.r.t. `φ` with one Bellman–Ford round from
-improved vertices, returning `some (φ + d)` on termination or `none` if any vertex still improves
-after `|V|` iterations (detecting a negative cycle, `main.tex:426-428`). -/
+improved vertices, returning `some (φ + d)` on termination or `none` if any vertex sees more than
+`|V|` distance improvements (detecting a negative cycle, `main.tex:426-428`). -/
 def lazyDijkstra [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V) (φ : V → ℤ) :
     Option (V → ℤ) :=
-  lazyDijkstraLoop adj vs φ vs.length vs (fun v => -φ v)
+  lazyDijkstraLoop adj vs φ (fun _ => 0) vs (fun v => -φ v)
 
 /-- Loop invariant of `lazyDijkstraLoop` after `t` completed rounds. -/
 private structure LazyInv (adj : V → List (V × ℤ)) (φ : V → ℤ) (t : ℕ)
@@ -643,71 +703,63 @@ private structure LazyInv (adj : V → List (V × ℤ)) (φ : V → ℤ) (t : �
 private theorem split_at_last_negEdge {adjφ : V → List (V × ℤ)} :
     ∀ {u₀ v : V} (p : Walk adjφ u₀ v), 0 < negEdgeCount p →
       ∃ (b x : V) (w : ℤ) (p₁ : Walk adjφ u₀ b), (x, w) ∈ adjφ b ∧
-        ∃ (p₂ : Walk adjφ x v),
-        w < 0 ∧
-        negEdgeCount p₁ + 1 = negEdgeCount p ∧
-        negEdgeCount p₂ = 0 ∧
-        walkWeight p = walkWeight p₁ + w + walkWeight p₂ := by
+        ∃ (p₂ : Walk adjφ x v), w < 0 ∧ negEdgeCount p₁ + 1 = negEdgeCount p ∧
+        negEdgeCount p₂ = 0 ∧ walkWeight p = walkWeight p₁ + w + walkWeight p₂ := by
   intro u₀ v p
   induction p using Walk.induction with
   | nil => intro h; simp at h
   | @snoc b c w q h ih =>
     intro hpos
     by_cases hneg : w < 0
-    · refine ⟨b, c, w, q, h, .nil, hneg, ?_, rfl, ?_⟩
-      · simp [hneg]
-      · simp
+    · exact ⟨b, c, w, q, h, .nil, hneg, by simp [hneg], rfl, by simp⟩
     · simp only [negEdgeCount_snoc, hneg, ↓reduceIte, Nat.add_zero] at hpos
       obtain ⟨b', x', w', p₁, h', p₂, hneg', hcnt₁, hcnt₂, hwt⟩ := ih hpos
       refine ⟨b', x', w', p₁, h', Walk.snoc p₂ h, hneg', ?_, ?_, ?_⟩
       · simp [hneg, hcnt₁]
       · simp [hneg, hcnt₂]
-      · rw [walkWeight_snoc, walkWeight_snoc, hwt]
-        linarith
+      · rw [walkWeight_snoc, walkWeight_snoc, hwt]; linarith
 
-/-- One iteration of `lazyDijkstraLoop` advances `LazyInv` from `t` to `t + 1`. -/
-private theorem lazyInv_step [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
-    (hvs : ∀ v, v ∈ vs) {φ d : V → ℤ} {t : ℕ} {q : List V}
-    (hinv : LazyInv adj φ t q d) :
-    let d₁ := dijkstraPhase (nonnegEdges adj φ) vs d
-    let active := vs.filter fun u => decide (u ∈ q ∨ d₁ u < d u)
-    let d₂ := bfFromActive (reweight adj φ) active d₁
-    let q' := vs.filter fun v => decide (d₂ v < d₁ v)
-    LazyInv adj φ (t + 1) q' d₂ := by
-  intro d₁ active d₂ q'
+private theorem lazyDijkstra_d₁_bound [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+    (hvs : ∀ v, v ∈ vs) {φ d : V → ℤ} {t : ℕ} {q : List V} (hinv : LazyInv adj φ t q d) :
+    ∀ {u₀ v : V} (p : Walk (reweight adj φ) u₀ v),
+      negEdgeCount p ≤ t → dijkstraPhase (nonnegEdges adj φ) vs d v ≤ -φ u₀ + walkWeight p := by
   have hnn : ∀ u v w, (v, w) ∈ nonnegEdges adj φ u → 0 ≤ w :=
     fun _ _ _ h => (mem_nonnegEdges_iff.1 h).2
   have hdijk := dijkstraPhase_spec hvs hnn d
-  have hd₁_le_d : ∀ v, d₁ v ≤ d v := hdijk.1
+  intro u₀ v p hcnt
+  by_cases h0 : negEdgeCount p = 0
+  · obtain ⟨p', hp'⟩ := exists_nonnegEdgeWalk_of_zero_neg p h0
+    calc dijkstraPhase (nonnegEdges adj φ) vs d v ≤ d u₀ + walkWeight p' := hdijk.2.2 u₀ v p'
+      _ ≤ -φ u₀ + walkWeight p := by rw [hp']; linarith [hinv.le_init u₀]
+  · obtain ⟨b, x, w, p₁, he, p₂, _, hcnt₁, hcnt₂, hwt⟩ :=
+      split_at_last_negEdge p (Nat.pos_of_ne_zero h0)
+    have hdx := hinv.bound_snoc u₀ b x w p₁ he (by omega)
+    obtain ⟨p₂', hp₂'⟩ := exists_nonnegEdgeWalk_of_zero_neg p₂ hcnt₂
+    calc dijkstraPhase (nonnegEdges adj φ) vs d v ≤ d x + walkWeight p₂' := hdijk.2.2 x v p₂'
+      _ ≤ -φ u₀ + walkWeight p := by rw [hp₂', hwt]; linarith
+
+/-- One iteration of `lazyDijkstraLoop` advances `LazyInv` from `t` to `t + 1`. -/
+private theorem lazyInv_step [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+    (hvs : ∀ v, v ∈ vs) {φ d : V → ℤ} {t : ℕ} {imp : V → ℕ} {q : List V}
+    (hinv : LazyInv adj φ t q d) :
+    let step := lazyDijkstraStep adj vs φ imp q d
+    LazyInv adj φ (t + 1) step.2.1 step.2.2 := by
+  dsimp only [lazyDijkstraStep]
+  set d₁ := dijkstraPhase (nonnegEdges adj φ) vs d
+  set active := vs.filter fun u => decide (u ∈ q ∨ d₁ u < d u)
+  set d₂ := bfFromActive (reweight adj φ) active d₁
+  have hnn : ∀ u v w, (v, w) ∈ nonnegEdges adj φ u → 0 ≤ w :=
+    fun _ _ _ h => (mem_nonnegEdges_iff.1 h).2
+  have hd₁_le_d : ∀ v, d₁ v ≤ d v := (dijkstraPhase_spec hvs hnn d).1
   have hd₂_le_d₁ : ∀ v, d₂ v ≤ d₁ v := bfFromActive_le (reweight adj φ) active d₁
-  -- First establish `d₁ v ≤ -φ u₀ + walkWeight p` whenever `negEdgeCount p ≤ t`.
-  have hd₁_bound : ∀ u₀ v (p : Walk (reweight adj φ) u₀ v),
-      negEdgeCount p ≤ t → d₁ v ≤ -φ u₀ + walkWeight p := by
-    intro u₀ v p hcnt
-    by_cases h0 : negEdgeCount p = 0
-    · obtain ⟨p', hp'⟩ := exists_nonnegEdgeWalk_of_zero_neg p h0
-      calc d₁ v ≤ d u₀ + walkWeight p' := hdijk.2.2 u₀ v p'
-        _ ≤ -φ u₀ + walkWeight p := by rw [hp']; linarith [hinv.le_init u₀]
-    · obtain ⟨b, x, w, p₁, he, p₂, _, hcnt₁, hcnt₂, hwt⟩ :=
-        split_at_last_negEdge p (Nat.pos_of_ne_zero h0)
-      have hp₁_lt : negEdgeCount p₁ < t := by omega
-      have hdx : d x ≤ -φ u₀ + walkWeight p₁ + w := hinv.bound_snoc u₀ b x w p₁ he hp₁_lt
-      obtain ⟨p₂', hp₂'⟩ := exists_nonnegEdgeWalk_of_zero_neg p₂ hcnt₂
-      calc d₁ v ≤ d x + walkWeight p₂' := hdijk.2.2 x v p₂'
-        _ ≤ -φ u₀ + walkWeight p := by rw [hp₂', hwt]; linarith
-  -- Relaxation guarantee across `d₁ → d₂` for every edge `(u, v, w')`.
   have hrelax_all : ∀ u v w', (v, w') ∈ reweight adj φ u → d₂ v ≤ d₁ u + w' := by
     intro u v w' huv
     by_cases hact : u ∈ active
     · exact bfFromActive_apply_le huv active hact d₁ (d₁ u) le_rfl
-    · have hu_not_q : u ∉ q := by
-        intro hq
-        exact hact (List.mem_filter.2 ⟨hvs u, decide_eq_true (Or.inl hq)⟩)
-      have hu_eq : d₁ u = d u := by
-        have hnotlt : ¬ d₁ u < d u := by
-          intro hlt
-          exact hact (List.mem_filter.2 ⟨hvs u, decide_eq_true (Or.inr hlt)⟩)
-        exact le_antisymm (hd₁_le_d u) (not_lt.1 hnotlt)
+    · have hu_not_q : u ∉ q := fun hq =>
+        hact (List.mem_filter.2 ⟨hvs u, decide_eq_true (Or.inl hq)⟩)
+      have hu_eq : d₁ u = d u := le_antisymm (hd₁_le_d u) (not_lt.1 fun hlt =>
+        hact (List.mem_filter.2 ⟨hvs u, decide_eq_true (Or.inr hlt)⟩))
       calc d₂ v ≤ d₁ v := hd₂_le_d₁ v
         _ ≤ d v := hd₁_le_d v
         _ ≤ d u + w' := hinv.settled u hu_not_q v w' huv
@@ -715,18 +767,15 @@ private theorem lazyInv_step [DecidableEq V] {adj : V → List (V × ℤ)} {vs :
   refine ⟨lazySound_bfFromActive (lazySound_dijkstraPhase hvs hinv.sound) active,
     fun v => (hd₂_le_d₁ v).trans ((hd₁_le_d v).trans (hinv.le_init v)), ?_, ?_, ?_⟩
   · intro u hu v w' huv
-    have hu_eq : d₂ u = d₁ u := by
-      have hnotlt : ¬ d₂ u < d₁ u := by
-        intro hlt
-        exact hu (List.mem_filter.2 ⟨hvs u, decide_eq_true hlt⟩)
-      exact le_antisymm (hd₂_le_d₁ u) (not_lt.1 hnotlt)
+    have hu_eq : d₂ u = d₁ u := le_antisymm (hd₂_le_d₁ u) (not_lt.1 fun hlt =>
+      hu (List.mem_filter.2 ⟨hvs u, decide_eq_true hlt⟩))
     rw [hu_eq]
     exact hrelax_all u v w' huv
   · intro u₀ v p hlt
-    exact (hd₂_le_d₁ v).trans (hd₁_bound u₀ v p (Nat.lt_succ_iff.1 hlt))
+    exact (hd₂_le_d₁ v).trans (lazyDijkstra_d₁_bound hvs hinv p (Nat.lt_succ_iff.1 hlt))
   · intro u₀ b v w' p huv hlt
-    have hb := hd₁_bound u₀ b p (Nat.lt_succ_iff.1 hlt)
-    exact (hrelax_all b v w' huv).trans (by omega)
+    have hb := lazyDijkstra_d₁_bound hvs hinv p (Nat.lt_succ_iff.1 hlt)
+    exact (hrelax_all b v w' huv).trans (by linarith)
 
 /-- When `LazyInv` holds with `q = []`, `φ + d` is a valid potential and equals exact
 implicit-source shortest distances. -/
@@ -746,42 +795,34 @@ private theorem validPotential_of_lazyInv_nil {adj : V → List (V × ℤ)} {vs 
     have h0 : (some u₀, (0 : ℤ)) ∈ superSourceAdj adj vs none :=
       mem_superSourceAdj_none_iff.2 ⟨u₀, hvs u₀, rfl, rfl⟩
     refine ⟨(Walk.snoc .nil h0).comp (liftSuperWalk p), ?_⟩
-    dsimp only
     simp [walkWeight_comp, walkWeight_snoc, walkWeight_nil, walkWeight_liftSuperWalk, hp]
   · rintro x (rfl | ⟨p, rfl⟩)
     · exact le_top
-    · have hsuper : ∀ {y : Option V} (q : Walk (superSourceAdj adj vs) none y),
+    · have hnoin : ∀ {z : Option V} (r : Walk (superSourceAdj adj vs) none z),
+          z = none → walkWeight r = 0 := by
+        intro z r
+        induction r using Walk.induction with
+        | nil => intro _; simp
+        | snoc _ h _ => intro hz; subst hz; exact absurd h (not_mem_superSourceAdj_none _ _)
+      have hsuper : ∀ {y : Option V} (q : Walk (superSourceAdj adj vs) none y),
           ∀ v', y = some v' → φ v' + d v' ≤ walkWeight q := by
         intro y q
         induction q using Walk.induction with
         | nil => intro _ h; cases h
         | @snoc b c w q' h ih =>
-          intro v' hv'
-          subst hv'
+          intro v' hv'; subst hv'
           cases b with
           | none =>
             obtain ⟨u, _, hu_eq, rfl⟩ := mem_superSourceAdj_none_iff.1 h
             cases hu_eq
-            have hq0 : walkWeight q' = 0 := by
-              have hnoin : ∀ {z : Option V} (r : Walk (superSourceAdj adj vs) none z),
-                  z = none → walkWeight r = 0 := by
-                intro z r
-                induction r using Walk.induction with
-                | nil => intro _; simp
-                | @snoc x y' wy r' hr' _ =>
-                  intro hy'
-                  subst hy'
-                  exact absurd hr' (not_mem_superSourceAdj_none x wy)
-              exact hnoin q' rfl
-            rw [walkWeight_snoc, hq0, zero_add]
+            rw [walkWeight_snoc, hnoin q' rfl, zero_add]
             linarith [hinv.le_init v']
           | some u =>
             obtain ⟨v'', hv'', huv⟩ := mem_superSourceAdj_some_iff.1 h
             cases hv''
-            have ihu := ih u rfl
-            have hval_e := isValidPotential_iff.1 hval u v' w huv
-            rw [walkWeight_snoc]
-            linarith
+            have := ih u rfl
+            have := isValidPotential_iff.1 hval u v' w huv
+            rw [walkWeight_snoc]; linarith
       exact WithTop.coe_le_coe.2 (hsuper p v rfl)
 
 /-- Reweighting by the zero potential preserves the negative-edge count of any walk. -/
@@ -793,75 +834,117 @@ private theorem negEdgeCount_reweightWalk_zero {adj : V → List (V × ℤ)} {u 
     rw [reweightWalk_snoc, negEdgeCount_snoc, negEdgeCount_snoc, ih]
     simp
 
-/-- If `LazyInv` holds at round `t` and `q = [] ∨ 0 < fuel`, then `lazyDijkstraLoop` returns a
-valid potential whenever `G` has no negative cycle and `vs.length ≤ t + fuel`. -/
-private theorem lazyDijkstraLoop_spec_aux [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+/-- Soundness of `lazyDijkstraLoop`: whenever it returns `some φ'`, `φ'` is a valid potential
+and equals the exact implicit-source shortest-path distance. -/
+private theorem lazyDijkstraLoop_sound [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
     (hvs : ∀ v, v ∈ vs) {φ : V → ℤ} :
-    ∀ (fuel t : ℕ) (q : List V) (d : V → ℤ),
-      LazyInv adj φ t q d →
-      (∀ φ', lazyDijkstraLoop adj vs φ fuel q d = some φ' →
+    ∀ (n t : ℕ) (imp : V → ℕ) (q : List V) (d : V → ℤ),
+      impDeficit vs imp ≤ n → LazyInv adj φ t q d →
+      ∀ φ', lazyDijkstraLoop adj vs φ imp q d = some φ' →
         IsValidPotential adj φ' ∧
-          ∀ v : V, IsShortestDist (superSourceAdj adj vs) none (some v) (φ' v : WithTop ℤ)) ∧
-      (¬ HasNegCycle adj → vs.length ≤ t + fuel → (q = [] ∨ 0 < fuel) →
-        ∃ φ', lazyDijkstraLoop adj vs φ fuel q d = some φ')
-  | fuel, t, [], d, hinv => by
-    refine ⟨fun φ' h => ?_, fun _ _ _ => ?_⟩
-    · unfold lazyDijkstraLoop at h
-      cases h
+          ∀ v : V, IsShortestDist (superSourceAdj adj vs) none (some v) (φ' v : WithTop ℤ) := by
+  intro n
+  induction n using Nat.strong_induction_on with
+  | ind n ih =>
+    intro t imp q d hle hinv φ' h
+    cases q with
+    | nil =>
+      unfold lazyDijkstraLoop at h; cases h
       exact validPotential_of_lazyInv_nil hvs hinv
-    · cases fuel <;> exact ⟨fun v => φ v + d v, rfl⟩
-  | 0, _, x :: rest, _, _ => by
-    refine ⟨fun _ h => by simp [lazyDijkstraLoop] at h, fun _ _ hq => ?_⟩
-    simp at hq
-  | fuel + 1, t, x :: rest, d, hinv => by
-    have hstep := lazyInv_step hvs hinv
-    have ih := lazyDijkstraLoop_spec_aux hvs fuel (t + 1) _ _ hstep
-    refine ⟨fun φ' h => ih.1 φ' h, fun hnoneg hlen _ => ?_⟩
-    by_cases hfuel : fuel = 0
-    · subst hfuel
-      set d₁ := dijkstraPhase (nonnegEdges adj φ) vs d
-      set active := vs.filter fun u => decide (u ∈ x :: rest ∨ d₁ u < d u)
-      set d₂ := bfFromActive (reweight adj φ) active d₁
-      have hq'_nil : (vs.filter fun v => decide (d₂ v < d₁ v)) = [] := by
-        rw [List.filter_eq_nil_iff]
-        intro v _
-        simp only [decide_eq_true_eq, not_lt]
-        obtain ⟨u₀, p, hp⟩ := hstep.sound v
-        have hnoneg_u₀ : ¬ NegCycleReachable adj u₀ := by
-          rintro ⟨z, _, c, hc⟩
-          exact hnoneg (hasNegCycle_iff.2 ⟨z, c, hc⟩)
-        obtain ⟨p', hp'nd, hp'le⟩ := exists_nodup_walk_le hnoneg_u₀ p
-        have hlen_p' : p'.length < vs.length := Walk.length_lt_of_nodup hvs p' hp'nd
-        have hneg_lt : negEdgeCount (reweightWalk φ p') ≤ t := by
-          have h1 := negEdgeCount_le_length (reweightWalk φ p')
-          rw [length_reweightWalk] at h1
-          omega
-        have hnn : ∀ a b w, (b, w) ∈ nonnegEdges adj φ a → 0 ≤ w :=
-          fun _ _ _ h => (mem_nonnegEdges_iff.1 h).2
-        have hdijk := dijkstraPhase_spec hvs hnn d
-        have hd₁_le : d₁ v ≤ -φ u₀ + walkWeight (reweightWalk φ p') := by
-          by_cases h0 : negEdgeCount (reweightWalk φ p') = 0
-          · obtain ⟨q', hq'⟩ := exists_nonnegEdgeWalk_of_zero_neg (reweightWalk φ p') h0
-            calc d₁ v ≤ d u₀ + walkWeight q' := hdijk.2.2 u₀ v q'
-              _ ≤ -φ u₀ + walkWeight (reweightWalk φ p') := by
-                rw [hq']; linarith [hinv.le_init u₀]
-          · obtain ⟨b, y, w, p₁, he, p₂, _, hcnt₁, hcnt₂, hwt⟩ :=
-              split_at_last_negEdge (reweightWalk φ p') (Nat.pos_of_ne_zero h0)
-            have hdy := hinv.bound_snoc u₀ b y w p₁ he (by omega)
-            obtain ⟨p₂', hp₂'⟩ := exists_nonnegEdgeWalk_of_zero_neg p₂ hcnt₂
-            calc d₁ v ≤ d y + walkWeight p₂' := hdijk.2.2 y v p₂'
-              _ ≤ -φ u₀ + walkWeight (reweightWalk φ p') := by rw [hp₂', hwt]; linarith
-        rw [walkWeight_reweightWalk] at hd₁_le
-        linarith
-      unfold lazyDijkstraLoop
-      dsimp only
-      rw [hq'_nil]
-      exact ⟨fun v => φ v + d₂ v, rfl⟩
-    · exact ih.2 hnoneg (by omega) (Or.inr (Nat.pos_of_ne_zero hfuel))
+    | cons x rest =>
+      unfold lazyDijkstraLoop at h
+      dsimp only at h
+      split_ifs at h with hexc hnil
+      · cases h
+        have hstep := lazyInv_step hvs (imp := imp) hinv
+        dsimp only at hstep
+        rw [hnil] at hstep
+        exact validPotential_of_lazyInv_nil hvs hstep
+      · have hstep := lazyInv_step hvs (imp := imp) hinv
+        have hlt := lazyDijkstraStep_impDeficit_lt hexc hnil
+        exact ih _ (lt_of_lt_of_le hlt hle) (t + 1) _ _ _ le_rfl hstep φ' h
+
+/-- Unified termination/equivalence theorem for `lazyDijkstraRounds` and `lazyDijkstraLoop` given
+any round threshold `B ≤ vs.length` at which the next active queue `q'` becomes empty. -/
+private theorem lazyDijkstra_bounded_run [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+    (hvs : ∀ v, v ∈ vs) {φ : V → ℤ} {B : ℕ}
+    (hqnil : ∀ t imp q d, LazyInv adj φ t q d → B ≤ t + 1 →
+      (lazyDijkstraStep adj vs φ imp q d).2.1 = []) :
+    ∀ (fuel t : ℕ) (imp : V → ℕ) (q : List V) (d : V → ℤ),
+      LazyInv adj φ t q d → (∀ v, imp v ≤ t) →
+      B ≤ t + fuel → (q = [] ∨ t < B ∧ t + fuel ≤ vs.length) →
+      ∃ φ', lazyDijkstraRounds adj vs φ fuel imp q d = some φ' ∧
+        lazyDijkstraLoop adj vs φ imp q d = some φ'
+  | 0, t, _, [], d, _, _, _, _ => ⟨fun v => φ v + d v, rfl, by unfold lazyDijkstraLoop; rfl⟩
+  | 0, t, _, _ :: _, _, _, _, hle, hbd => by
+    rcases hbd with h | h <;> [cases h; omega]
+  | fuel + 1, t, _, [], d, _, _, _, _ =>
+    ⟨fun v => φ v + d v, rfl, by unfold lazyDijkstraLoop; rfl⟩
+  | fuel + 1, t, imp, x :: rest, d, hinv, himp, hle, hbd => by
+    have hbd' : t < B ∧ t + (fuel + 1) ≤ vs.length := by
+      rcases hbd with h | h <;> [cases h; exact h]
+    let step := lazyDijkstraStep adj vs φ imp (x :: rest) d
+    have hstep : LazyInv adj φ (t + 1) step.2.1 step.2.2 := lazyInv_step hvs (imp := imp) hinv
+    have himp' : ∀ v, step.1 v ≤ t + 1 :=
+      lazyDijkstraStep_imp_bd (vs := vs) (adj := adj) (φ := φ) (q := x :: rest) (d := d) himp
+    have hdneq : ¬ (vs.any fun v => decide (vs.length < step.1 v)) = true := by
+      intro hex
+      obtain ⟨v, _, hv⟩ := List.any_eq_true.1 hex
+      have := of_decide_eq_true hv; have := himp' v; omega
+    by_cases hlast : B ≤ t + 1
+    · have hq'_nil : step.2.1 = [] := hqnil t imp (x :: rest) d hinv hlast
+      refine ⟨fun v => φ v + step.2.2 v, ?_, ?_⟩
+      · unfold lazyDijkstraRounds; dsimp only
+        split_ifs with hpos
+        · exact absurd hpos hdneq
+        · rfl
+      · unfold lazyDijkstraLoop; dsimp only
+        split_ifs with hpos
+        · exact absurd hpos hdneq
+        · rfl
+    · obtain ⟨φ', hrounds, hloop⟩ :=
+        lazyDijkstra_bounded_run hvs hqnil fuel (t + 1) step.1 step.2.1 step.2.2 hstep himp'
+          (by omega)
+          (by cases hq' : step.2.1 <;> [exact Or.inl rfl; exact Or.inr ⟨by omega, by omega⟩])
+      refine ⟨φ', ?_, ?_⟩
+      · unfold lazyDijkstraRounds; dsimp only
+        split_ifs with hpos hnil
+        · exact absurd hpos hdneq
+        · rw [hnil] at hrounds; cases fuel <;> exact hrounds
+        · exact hrounds
+      · unfold lazyDijkstraLoop; dsimp only
+        split_ifs with hpos hnil
+        · exact absurd hpos hdneq
+        · rw [hnil] at hloop; unfold lazyDijkstraLoop at hloop; exact hloop
+        · exact hloop
+
+private theorem lazyDijkstra_q'_nil_at_length [DecidableEq V] {adj : V → List (V × ℤ)}
+    {vs : List V} (hvs : ∀ v, v ∈ vs) (hnoneg : ¬ HasNegCycle adj) {φ : V → ℤ}
+    (t : ℕ) (imp : V → ℕ) (q : List V) (d : V → ℤ)
+    (hinv : LazyInv adj φ t q d) (ht : vs.length ≤ t + 1) :
+    (lazyDijkstraStep adj vs φ imp q d).2.1 = [] := by
+  dsimp only [lazyDijkstraStep]
+  have hstep := lazyInv_step hvs (imp := imp) hinv
+  rw [List.filter_eq_nil_iff]
+  intro v _
+  simp only [decide_eq_true_eq, not_lt]
+  obtain ⟨u₀, p, hp⟩ := hstep.sound v
+  dsimp only [lazyDijkstraStep] at hp
+  have hnoneg_u₀ : ¬ NegCycleReachable adj u₀ := fun ⟨z, _, c, hc⟩ =>
+    hnoneg (hasNegCycle_iff.2 ⟨z, c, hc⟩)
+  obtain ⟨p', hp'nd, hp'le⟩ := exists_nodup_walk_le hnoneg_u₀ p
+  have hlen_p' : p'.length < vs.length := Walk.length_lt_of_nodup hvs p' hp'nd
+  have hneg_lt : negEdgeCount (reweightWalk φ p') ≤ t := by
+    have h1 := negEdgeCount_le_length (reweightWalk φ p')
+    rw [length_reweightWalk] at h1
+    omega
+  have hd₁_le := lazyDijkstra_d₁_bound hvs hinv (reweightWalk φ p') hneg_lt
+  rw [walkWeight_reweightWalk] at hd₁_le
+  linarith
 
 /-- **Correctness of Algorithm 1 (`LazyDijkstra`, `main.tex:241, 267-283`)**: whenever
 `lazyDijkstra` returns `some φ'`, `φ'` is a valid potential (even on non-restricted graphs) and
-equals the exact shortest-path distance from the implicit super-source. -/
+equals the exact implicit-source shortest-path distance. -/
 theorem lazyDijkstra_spec [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
     (hvs : ∀ v, v ∈ vs) {φ φ' : V → ℤ} (h : lazyDijkstra adj vs φ = some φ') :
     IsValidPotential adj φ' ∧
@@ -870,7 +953,8 @@ theorem lazyDijkstra_spec [DecidableEq V] {adj : V → List (V × ℤ)} {vs : Li
     ⟨lazySound_init adj φ, fun _ => le_rfl, fun u hu => absurd (hvs u) hu,
      fun _ _ _ hlt => absurd hlt (Nat.not_lt_zero _),
      fun _ _ _ _ _ _ hlt => absurd hlt (Nat.not_lt_zero _)⟩
-  exact (lazyDijkstraLoop_spec_aux hvs vs.length 0 vs (fun v => -φ v) hinit).1 φ' h
+  exact lazyDijkstraLoop_sound hvs (impDeficit vs fun _ => 0) 0 (fun _ => 0) vs
+    (fun v => -φ v) le_rfl hinit φ' h
 
 /-- **Negative-cycle detection of Algorithm 1 (`LazyDijkstra`, `main.tex:243, 426-428`)**:
 `lazyDijkstra adj vs φ` returns `none` if and only if `G` contains a negative cycle. -/
@@ -881,15 +965,16 @@ theorem lazyDijkstra_eq_none_iff [DecidableEq V] {adj : V → List (V × ℤ)} {
     ⟨lazySound_init adj φ, fun _ => le_rfl, fun u hu => absurd (hvs u) hu,
      fun _ _ _ hlt => absurd hlt (Nat.not_lt_zero _),
      fun _ _ _ _ _ _ hlt => absurd hlt (Nat.not_lt_zero _)⟩
-  have haux := lazyDijkstraLoop_spec_aux hvs vs.length 0 vs (fun v => -φ v) hinit
   constructor
   · intro hnone
     by_contra hnoneg
-    have hq0 : vs = [] ∨ 0 < vs.length := by
+    have hq0 : vs = [] ∨ 0 < vs.length ∧ 0 + vs.length ≤ vs.length := by
       cases vs with
       | nil => exact Or.inl rfl
-      | cons _ _ => exact Or.inr (Nat.succ_pos _)
-    obtain ⟨φ', hsome⟩ := haux.2 hnoneg (by omega) hq0
+      | cons _ _ => exact Or.inr ⟨Nat.succ_pos _, by omega⟩
+    obtain ⟨φ', _, hsome⟩ := lazyDijkstra_bounded_run hvs
+      (lazyDijkstra_q'_nil_at_length hvs hnoneg) vs.length 0 (fun _ => 0) vs (fun v => -φ v)
+      hinit (fun _ => le_rfl) (by omega) hq0
     unfold lazyDijkstra at hnone
     rw [hnone] at hsome
     cases hsome
@@ -902,75 +987,51 @@ theorem lazyDijkstra_eq_none_iff [DecidableEq V] {adj : V → List (V × ℤ)} {
       exact absurd hneg ((exists_validPotential_iff_not_hasNegCycle adj).1 ⟨φ', hval⟩)
 
 /-- **Round bound in terms of `κ(G)` (`main.tex:263, 385`)**: starting from `φ = 0` on a
-negative-cycle-free graph, `lazyDijkstraLoop` terminates in at most `κ(G) + 1` iterations. -/
+negative-cycle-free graph, `lazyDijkstra` terminates in at most `κ(G) + 1` outer iterations
+(both `lazyDijkstraRounds` with budget `κ(G) + 1` and `lazyDijkstra` return the same valid
+potential `some φ'`). -/
 theorem lazyDijkstra_terminates_in_kappa_rounds [DecidableEq V] {adj : V → List (V × ℤ)}
     {vs : List V} (hvs : ∀ v, v ∈ vs) (hnoneg : ¬ HasNegCycle adj) :
-    ∃ φ', lazyDijkstraLoop adj vs (fun _ => 0) (kappa adj + 1) vs (fun _ => 0) = some φ' := by
+    ∃ φ', lazyDijkstraRounds adj vs (fun _ => 0) (kappa adj + 1) (fun _ => 0) vs
+        (fun _ => 0) = some φ' ∧
+      lazyDijkstra adj vs (fun _ => 0) = some φ' := by
   have _ : Fintype V := Fintype.ofList vs hvs
   have hinit : LazyInv adj (fun _ => 0) 0 vs (fun _ => 0) :=
     ⟨lazySound_init adj (fun _ => 0), fun _ => le_rfl, fun u hu => absurd (hvs u) hu,
      fun _ _ _ hlt => absurd hlt (Nat.not_lt_zero _),
      fun _ _ _ _ _ _ hlt => absurd hlt (Nat.not_lt_zero _)⟩
-  suffices hgen : ∀ (fuel t : ℕ) (q : List V) (d : V → ℤ),
-      LazyInv adj (fun _ => 0) t q d → kappa adj + 1 ≤ t + fuel → (q = [] ∨ 0 < fuel) →
-      ∃ φ', lazyDijkstraLoop adj vs (fun _ => 0) fuel q d = some φ' from
-    hgen (kappa adj + 1) 0 vs (fun _ => 0) hinit (by omega) (Or.inr (Nat.succ_pos _))
-  intro fuel
-  induction fuel with
-  | zero =>
-    intro t q d _ _ hq
-    cases q with
-    | nil => exact ⟨fun v => 0 + d v, rfl⟩
-    | cons _ _ => simp at hq
-  | succ fuel ih =>
-    intro t q d hinv hle _
-    cases q with
-    | nil => exact ⟨fun v => 0 + d v, rfl⟩
-    | cons x rest =>
-      have hstep := lazyInv_step hvs hinv
-      by_cases hfuel : fuel = 0
-      · subst hfuel
-        set d₁ := dijkstraPhase (nonnegEdges adj (fun _ => 0)) vs d
-        set active := vs.filter fun u => decide (u ∈ x :: rest ∨ d₁ u < d u)
-        set d₂ := bfFromActive (reweight adj (fun _ => 0)) active d₁
-        have hq'_nil : (vs.filter fun v => decide (d₂ v < d₁ v)) = [] := by
-          rw [List.filter_eq_nil_iff]
-          intro v _
-          simp only [decide_eq_true_eq, not_lt]
-          obtain ⟨u₀, p, hp⟩ := hstep.sound v
-          have hnoneg_u₀ : ¬ NegCycleReachable adj u₀ := by
-            rintro ⟨z, _, c, hc⟩
-            exact hnoneg (hasNegCycle_iff.2 ⟨z, c, hc⟩)
-          obtain ⟨p', hp'nd, hp'le⟩ := exists_nodup_walk_le hnoneg_u₀ p
-          have hwp'_le0 : walkWeight p' ≤ 0 := by
-            have := hstep.le_init v
-            linarith
-          have hkap : negEdgeCount p' ≤ kappa adj := negEdgeCount_le_kappa p' hp'nd hwp'_le0
-          have hneg_rw : negEdgeCount (reweightWalk (fun _ => 0) p') = negEdgeCount p' :=
-            negEdgeCount_reweightWalk_zero p'
-          have hnn : ∀ a b w, (b, w) ∈ nonnegEdges adj (fun _ => 0) a → 0 ≤ w :=
-            fun _ _ _ h => (mem_nonnegEdges_iff.1 h).2
-          have hdijk := dijkstraPhase_spec hvs hnn d
-          have hd₁_le : d₁ v ≤ walkWeight (reweightWalk (fun _ => 0) p') := by
-            by_cases h0 : negEdgeCount (reweightWalk (fun _ => 0) p') = 0
-            · obtain ⟨q', hq'⟩ :=
-                exists_nonnegEdgeWalk_of_zero_neg (reweightWalk (fun _ => 0) p') h0
-              calc d₁ v ≤ d u₀ + walkWeight q' := hdijk.2.2 u₀ v q'
-                _ ≤ walkWeight (reweightWalk (fun _ => 0) p') := by
-                  rw [hq']; linarith [hinv.le_init u₀]
-            · obtain ⟨b, y, w, p₁, he, p₂, _, hcnt₁, hcnt₂, hwt⟩ :=
-                split_at_last_negEdge (reweightWalk (fun _ => 0) p') (Nat.pos_of_ne_zero h0)
-              have hdy := hinv.bound_snoc u₀ b y w p₁ he (by omega)
-              obtain ⟨p₂', hp₂'⟩ := exists_nonnegEdgeWalk_of_zero_neg p₂ hcnt₂
-              calc d₁ v ≤ d y + walkWeight p₂' := hdijk.2.2 y v p₂'
-                _ ≤ walkWeight (reweightWalk (fun _ => 0) p') := by rw [hp₂', hwt]; linarith
-          rw [walkWeight_reweightWalk] at hd₁_le
-          linarith
-        unfold lazyDijkstraLoop
-        dsimp only
-        rw [hq'_nil]
-        exact ⟨fun v => 0 + d₂ v, rfl⟩
-      · exact ih (t + 1) _ _ hstep (by omega) (Or.inr (Nat.pos_of_ne_zero hfuel))
+  have hqnil : ∀ t imp q d, LazyInv adj (fun _ => 0) t q d → kappa adj + 1 ≤ t + 1 →
+      (lazyDijkstraStep adj vs (fun _ => 0) imp q d).2.1 = [] := by
+    intro t imp q d hinv ht
+    dsimp only [lazyDijkstraStep]
+    have hstep := lazyInv_step hvs (imp := imp) hinv
+    rw [List.filter_eq_nil_iff]
+    intro v _
+    simp only [decide_eq_true_eq, not_lt]
+    obtain ⟨u₀, p, hp⟩ := hstep.sound v
+    have hle0 := hstep.le_init v
+    dsimp only [lazyDijkstraStep] at hp hle0
+    have hnoneg_u₀ : ¬ NegCycleReachable adj u₀ := fun ⟨z, _, c, hc⟩ =>
+      hnoneg (hasNegCycle_iff.2 ⟨z, c, hc⟩)
+    obtain ⟨p', hp'nd, hp'le⟩ := exists_nodup_walk_le hnoneg_u₀ p
+    have hwp'_le0 : walkWeight p' ≤ 0 := by linarith
+    have hkap : negEdgeCount p' ≤ kappa adj := negEdgeCount_le_kappa p' hp'nd hwp'_le0
+    have hneg_rw : negEdgeCount (reweightWalk (fun _ => 0) p') = negEdgeCount p' :=
+      negEdgeCount_reweightWalk_zero p'
+    have hd₁_le := lazyDijkstra_d₁_bound hvs hinv (reweightWalk (fun _ => 0) p') (by omega)
+    rw [walkWeight_reweightWalk] at hd₁_le
+    linarith
+  have hq0 : vs = [] ∨ 0 < kappa adj + 1 ∧ 0 + (kappa adj + 1) ≤ vs.length := by
+    cases vs with
+    | nil => exact Or.inl rfl
+    | cons v₀ _ =>
+      have _ : Nonempty V := ⟨v₀⟩
+      obtain ⟨_, _, p, hnd, _, _⟩ := exists_simplePath_negEdgeCount_eq_kappa adj
+      have hlen := Walk.length_lt_of_nodup hvs p hnd
+      have hneg := negEdgeCount_le_length p
+      exact Or.inr ⟨Nat.succ_pos _, by omega⟩
+  simpa [lazyDijkstra] using lazyDijkstra_bounded_run hvs hqnil (kappa adj + 1) 0
+    (fun _ => 0) vs (fun _ => 0) hinit (fun _ => le_rfl) (by omega) hq0
 
 /-! ### Algorithm 3 (`Decompose`) and Algorithm 4 (`RestrictedSSSP`) (`main.tex:323-363`) -/
 
@@ -992,6 +1053,42 @@ defining `S ⊆ E` and topologically sorted SCCs `comps` of `G \ S`. -/
   /-- Topologically ordered strongly connected components `C_1, ..., C_ℓ` of `G \ S`. -/
   comps : List (List V)
 
+/-- Computable vertex list of the radius-`r` ball `B^{dir}_{≥ 0}(v, r)` in `G^{dir}_{≥ 0}`
+(`main.tex:204`), computed by Dijkstra's algorithm on `nonnegGraph (directedGraph adj vs dir)`. -/
+def nonnegBallList [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V)
+    (dir : Direction) (v : V) (r : ℕ) : List V :=
+  let d := dijkstraSSSP (nonnegGraph (directedGraph adj vs dir)) vs v
+  vs.filter fun u => decide (d u ≤ (r : WithTop ℤ))
+
+/-- Equivalence between `nonnegBallList` and the mathematical ball `nonnegBall` (`main.tex:204`). -/
+theorem mem_nonnegBallList_iff [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+    (hvs : ∀ x, x ∈ vs) {dir : Direction} {v u : V} {r : ℕ} :
+    u ∈ nonnegBallList adj vs dir v r ↔ u ∈ nonnegBall adj vs dir v (r : ℕ∞) := by
+  rw [nonnegBallList, mem_nonnegBall_iff]
+  simp only [List.mem_filter, hvs u, true_and, decide_eq_true_eq]
+  set g := directedGraph adj vs dir
+  set d := dijkstraSSSP (nonnegGraph g) vs v u
+  have hsd : IsShortestDist (nonnegGraph g) v u d :=
+    dijkstraSSSP_spec hvs (fun _ _ _ h => nonneg_of_mem_nonnegGraph h) v u
+  constructor
+  · intro hle
+    cases hd : d with
+    | top => rw [hd] at hle; exact absurd hle (by simp)
+    | coe a =>
+      have ha : a ≤ (r : ℤ) := WithTop.coe_le_coe.1 (hd ▸ hle)
+      rcases hd ▸ hsd.1 with htop | ⟨p, hp⟩
+      · exact absurd htop WithTop.coe_ne_top
+      · have hwt : walkWeight p = a := WithTop.coe_inj.1 hp
+        have hnonneg : 0 ≤ walkWeight p := walkWeight_nonneg_of_nonnegGraph p
+        exact (nonnegDist_le_walkWeight p).trans (Nat.cast_le.2 (by omega))
+  · intro hle
+    have hreach : Nonempty (Walk g v u) :=
+      exists_walk_of_nonnegDist_ne_top (ne_top_of_le_ne_top WithTop.coe_ne_top hle)
+    obtain ⟨p, hp⟩ := exists_walk_nonnegDist_eq hreach
+    rw [← hp, Nat.cast_le] at hle
+    have hnonneg : 0 ≤ walkWeight p := walkWeight_nonneg_of_nonnegGraph p
+    exact (hsd.2 (Or.inr ⟨p, rfl⟩)).trans (WithTop.coe_le_coe.2 (by omega))
+
 /-- Estimated set of light vertices `L` from a sample list `samples` and radius `r` in opposite
 direction `dir.flip`: vertices marked strictly fewer than `3/5` of `k = samples.length` times
 (`main.tex:329-334`). -/
@@ -1001,9 +1098,96 @@ noncomputable def lightVertices [DecidableEq V] (adj : V → List (V × ℤ)) (v
       @decide (u ∈ nonnegBall adj vs dir.flip v r) (Classical.propDecidable _)).length <
       3 * samples.length}
 
-/-- Deterministic ball-peeling pass of **Algorithm 3 (`Decompose`, `main.tex:335-338`)** given an
-explicit list of ball vertex-sets `balls : List (List V)` realized by the geometric draws:
-adds `∂B` of each ball to `S` and runs Kosaraju's SCC algorithm on `G \ S`. -/
+/-- Computable estimated list of light vertices `L` from `samples` and integer radius `r` in
+opposite direction `dir.flip` (`main.tex:329-334`). -/
+def lightVerticesList [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V)
+    (dir : Direction) (samples : List V) (r : ℕ) : List V :=
+  vs.filter fun u =>
+    decide (5 * (samples.filter fun v => decide (u ∈ nonnegBallList adj vs dir.flip v r)).length <
+      3 * samples.length)
+
+/-- Equivalence between `lightVerticesList` and `lightVertices` (`main.tex:329-334`). -/
+theorem mem_lightVerticesList_iff [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+    (hvs : ∀ x, x ∈ vs) {dir : Direction} {samples : List V} {r : ℕ} {u : V} :
+    u ∈ lightVerticesList adj vs dir samples r ↔ u ∈ lightVertices adj vs dir samples (r : ℕ∞) := by
+  unfold lightVerticesList lightVertices
+  simp only [List.mem_filter, hvs u, true_and, decide_eq_true_eq]
+  have hfilt : (samples.filter fun v => decide (u ∈ nonnegBallList adj vs dir.flip v r)) =
+      (samples.filter fun v =>
+        @decide (u ∈ nonnegBall adj vs dir.flip v (r : ℕ∞)) (Classical.propDecidable _)) := by
+    congr 1; funext v
+    exact Bool.eq_iff_iff.2 (by simp only [decide_eq_true_eq]; exact mem_nonnegBallList_iff hvs)
+  rw [hfilt]; rfl
+
+/-- Induced subgraph adjacency list on `rem : List V` (`G[rem]`, `main.tex:200, 337`). -/
+@[expose] def restrictAdj [DecidableEq V] (adj : V → List (V × ℤ)) (rem : List V) :
+    V → List (V × ℤ) :=
+  fun u => if u ∈ rem then (adj u).filter fun e => decide (e.1 ∈ rem) else []
+
+/-- Boundary edge predicate `∂B` in direction `dir` (`main.tex:205, 337`): edges leaving `b`
+in `G^{dir}` (from `b` to outside `b` when `dir = outDir`, or from outside `b` to `b` when
+`dir = inDir`). -/
+@[expose] def dirBoundaryPred [DecidableEq V] (dir : Direction) (b : List V) :
+    V → V → ℤ → Bool :=
+  match dir with
+  | .outDir => fun u v _ => decide (u ∈ b ∧ v ∉ b)
+  | .inDir => fun u v _ => decide (v ∈ b ∧ u ∉ b)
+
+/-- `while there is a v ∈ L do` ball-peeling loop of **Algorithm 3 (`Decompose`,
+`main.tex:335-338`)**: picks `v ∈ L`, carves `B = B^{dir}_{≥ 0}(v, r)` in the current graph
+`G[rem]`, adds `∂B` (in `G[rem]`) to the cut `inCut`, and removes `B` from both `L` and `G`. -/
+def decomposePeelLoop [DecidableEq V] (adj : V → List (V × ℤ)) (dir : Direction)
+    (radii : List V → V → ℕ) :
+    List V → List V → (V → V → ℤ → Bool) → List V × (V → V → ℤ → Bool)
+  | rem, [], inCut => (rem, inCut)
+  | rem, v :: rest, inCut =>
+    let adjRem := restrictAdj adj rem
+    let b := nonnegBallList adjRem rem dir v (radii rem v)
+    let inCut' := fun u x w =>
+      inCut u x w || (decide (u ∈ rem ∧ x ∈ rem) && dirBoundaryPred dir b u x w)
+    let rem' := rem.filter fun x => decide (x ∉ b)
+    let light' := rest.filter fun x => decide (x ∉ b)
+    decomposePeelLoop adj dir radii rem' light' inCut'
+termination_by _ light _ => light.length
+decreasing_by
+  rw [List.length_cons, Nat.lt_succ_iff, List.length_unattach]
+  exact (List.length_filter_le _ _).trans_eq List.length_attach
+
+/-- Single direction pass (`for dir ∈ {in, out}`, `main.tex:328-339`) of Algorithm 3
+(`Decompose`): estimates light vertices `L` via `samples dir rem` at radius `⌊κ / 4⌋` in
+opposite direction `dir.flip`, then peels balls in direction `dir` via `decomposePeelLoop`. -/
+def decomposeDirPass [DecidableEq V] (adj : V → List (V × ℤ)) (κ : ℕ)
+    (samples : Direction → List V → List V) (radii : Direction → List V → V → ℕ)
+    (dir : Direction) (rem : List V) (inCut : V → V → ℤ → Bool) :
+    List V × (V → V → ℤ → Bool) :=
+  let adjRem := restrictAdj adj rem
+  let light := lightVerticesList adjRem rem dir (samples dir rem) (κ / 4)
+  decomposePeelLoop adj dir (radii dir) rem light inCut
+
+/-- **Algorithm 3 (`Decompose`, `main.tex:323-344`)**: executes the two-direction pass
+(`inDir` then `outDir`) estimating light vertices via `lightVerticesList` (with radius `⌊κ / 4⌋`)
+and peeling balls with radii given by `radii`, collecting boundary edges into `S` and running
+Kosaraju's SCC algorithm `sccs` on `G \ S`. -/
+def decomposeWithRadii [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V) (κ : ℕ)
+    (samples : Direction → List V → List V) (radii : Direction → List V → V → ℕ) :
+    DecomposeOutput V :=
+  let (rem₁, inCut₁) := decomposeDirPass adj κ samples radii .inDir vs (fun _ _ _ => false)
+  let (_, inCut₂) := decomposeDirPass adj κ samples radii .outDir rem₁ inCut₁
+  let adj' := removeCutEdges adj inCut₂
+  ⟨inCut₂, sccs (unweightedAdj adj') vs⟩
+
+/-- **Structural invariant of Algorithm 3 (`Decompose`, `main.tex:340-341`)**: for any sample
+and radius realization, `decomposeWithRadii` returns a valid topological SCC condensation of
+`G \ S`. -/
+theorem decomposeWithRadii_spec [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
+    (hvs : ∀ v, v ∈ vs) (κ : ℕ)
+    (samples : Direction → List V → List V) (radii : Direction → List V → V → ℕ) :
+    let out := decomposeWithRadii adj vs κ samples radii
+    IsSCCCondensation (unweightedAdj (removeCutEdges adj out.inCut)) out.comps :=
+  isSCCCondensation_sccs hvs
+
+/-- Ball-boundary condensation helper: cuts out-boundaries of an explicit list of balls `balls`
+and runs Kosaraju's SCC algorithm on `G \ S`. -/
 def decomposeFromBalls [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List V)
     (balls : List (List V)) : DecomposeOutput V :=
   let inCut : V → V → ℤ → Bool :=
@@ -1011,8 +1195,7 @@ def decomposeFromBalls [DecidableEq V] (adj : V → List (V × ℤ)) (vs : List 
   let adj' := removeCutEdges adj inCut
   ⟨inCut, sccs (unweightedAdj adj') vs⟩
 
-/-- **Structural invariant of Algorithm 3 (`Decompose`, `main.tex:340-341`)**: for any realization
-of peeled balls, `decomposeFromBalls` returns a valid topological SCC condensation of `G \ S`. -/
+/-- Structural SCC-condensation invariant for `decomposeFromBalls`. -/
 theorem decomposeFromBalls_spec [DecidableEq V] {adj : V → List (V × ℤ)} {vs : List V}
     (hvs : ∀ v, v ∈ vs) (balls : List (List V)) :
     let out := decomposeFromBalls adj vs balls
@@ -1063,31 +1246,33 @@ private def runComponents {V : Type u} [DecidableEq V]
 /-- **Algorithm 4 (`RestrictedSSSP`, `main.tex:346-363`, generalized with base-case predicate from
 Section 3.1, `main.tex:420`)**:
 1. Base case (`κ ≤ 2` or `extraBase vs.length κ`): invoke `LazyDijkstra(G, φ)`.
-2. Call `Decompose(G, κ)` via `chooseBalls` to obtain cut `S` and topological SCCs `C_1, ..., C_ℓ`
-   of `G \ S`.
+2. Call `Decompose(G, κ)` (`decomposeWithRadii`) using `drawSamples` and `drawRadius` to obtain
+   cut `S` and topological SCCs `C_1, ..., C_ℓ` of `G \ S`.
 3. Recurse on each `G[C_i]` with `κ_i = κ / 2` if `|C_i| ≥ (3/4)|G|` else `κ` (`l:progress`).
 4. Call `FixDAGEdges(G \ S, C_1, ..., C_ℓ, φ)` to make all edges of `G \ S` non-negative.
 5. Call `LazyDijkstra(G, φ)` to make all edges of `G` (including `S`) non-negative or detect a
    negative cycle (`l:lazy_dijkstra_call`). -/
 def restrictedSSSP {V : Type u} [DecidableEq V]
-    (chooseBalls : ∀ {W : Type u} [DecidableEq W],
-      (W → List (W × ℤ)) → List W → ℕ → List (List W))
+    (drawSamples : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → List W)
+    (drawRadius : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → W → ℕ)
     (extraBase : ℕ → ℕ → Bool := fun _ _ => false)
     (adj : V → List (V × ℤ)) (vs : List V) (hvs : ∀ v, v ∈ vs)
     (φ : V → ℤ) (κ : ℕ) : Option (V → ℤ) :=
   if hbase : κ ≤ 2 ∨ extraBase vs.length κ = true then
     lazyDijkstra adj vs φ
   else
-    let out := decomposeFromBalls adj vs (chooseBalls adj vs κ)
+    let out := decomposeWithRadii adj vs κ (drawSamples adj vs κ) (drawRadius adj vs κ)
     let hcond : IsSCCCondensation (unweightedAdj (removeCutEdges adj out.inCut)) out.comps :=
-      decomposeFromBalls_spec hvs (chooseBalls adj vs κ)
+      decomposeWithRadii_spec hvs κ (drawSamples adj vs κ) (drawRadius adj vs κ)
     let hκ : ¬ κ ≤ 2 := fun h => hbase (Or.inl h)
     let solveComp : (c : List V) → (hc : c.Nodup) → (φ : V → ℤ) → Option ({v : V // v ∈ c} → ℤ) :=
       fun c hc φcur =>
         let κ' := if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ
         have _hterm : c.attach.length + κ' < vs.length + κ :=
           progress_measure_lt hκ hc (fun v _ => hvs v)
-        restrictedSSSP chooseBalls extraBase
+        restrictedSSSP drawSamples drawRadius extraBase
           (inducedSubgraph adj {v : V | v ∈ c}) c.attach (List.mem_attach c)
           (fun x => φcur x.1) κ'
     match runComponents solveComp out.comps
@@ -1204,46 +1389,46 @@ private theorem runComponents_spec {V : Type u} [DecidableEq V]
         · exact ih.2 φ₁ h d hd' u v w hu hv huv
 
 /-- **Main correctness & negative-cycle detection theorem for Algorithm 4 (`RestrictedSSSP`,
-`main.tex:241-243, 346-363`)**: for any ball-selection strategy and optional base-case threshold,
-`restrictedSSSP` terminates and:
+`main.tex:241-243, 346-363`)**: for any sample/radius realization strategy and optional base-case
+threshold, `restrictedSSSP` terminates and:
 1. returns `none` iff `G` contains a negative cycle;
 2. whenever it returns `some φ'`, `φ'` is a valid potential for `G` equal to the exact
    implicit-source shortest-path distances — even when `G` is not restricted (`main.tex:241`). -/
 theorem restrictedSSSP_spec_full {V : Type u} [DecidableEq V]
-    (chooseBalls : ∀ {W : Type u} [DecidableEq W],
-      (W → List (W × ℤ)) → List W → ℕ → List (List W))
+    (drawSamples : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → List W)
+    (drawRadius : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → W → ℕ)
     (extraBase : ℕ → ℕ → Bool := fun _ _ => false)
     (adj : V → List (V × ℤ)) (vs : List V) (hvs : ∀ v, v ∈ vs)
     (φ : V → ℤ) (κ : ℕ) :
-    (restrictedSSSP chooseBalls extraBase adj vs hvs φ κ = none ↔ HasNegCycle adj) ∧
-    (∀ φ', restrictedSSSP chooseBalls extraBase adj vs hvs φ κ = some φ' →
+    (restrictedSSSP drawSamples drawRadius extraBase adj vs hvs φ κ = none ↔ HasNegCycle adj) ∧
+    (∀ φ', restrictedSSSP drawSamples drawRadius extraBase adj vs hvs φ κ = some φ' →
       IsValidPotential adj φ' ∧
         ∀ v : V, IsShortestDist (superSourceAdj adj vs) none (some v) (φ' v : WithTop ℤ)) := by
   rw [restrictedSSSP]
   split_ifs with hbase
   · exact ⟨lazyDijkstra_eq_none_iff hvs φ, fun φ' h => lazyDijkstra_spec hvs h⟩
-  · set out := decomposeFromBalls adj vs (chooseBalls adj vs κ)
+  · set out := decomposeWithRadii adj vs κ (drawSamples adj vs κ) (drawRadius adj vs κ)
     have hcond : IsSCCCondensation (unweightedAdj (removeCutEdges adj out.inCut)) out.comps :=
-      decomposeFromBalls_spec hvs (chooseBalls adj vs κ)
+      decomposeWithRadii_spec hvs κ (drawSamples adj vs κ) (drawRadius adj vs κ)
     have hκ : ¬ κ ≤ 2 := fun h => hbase (Or.inl h)
     let solveComp : (c : List V) → (hc : c.Nodup) → (φ : V → ℤ) → Option ({v : V // v ∈ c} → ℤ) :=
       fun c hc φcur =>
         let κ' := if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ
-        restrictedSSSP chooseBalls extraBase
+        restrictedSSSP drawSamples drawRadius extraBase
           (inducedSubgraph adj {v : V | v ∈ c}) c.attach (List.mem_attach c)
           (fun x => φcur x.1) κ'
     have hsolve_none : ∀ c hc φcur, solveComp c hc φcur = none ↔
         HasNegCycle (inducedSubgraph adj {v : V | v ∈ c}) := fun c hc φcur => by
-      have _hterm : c.attach.length + (if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ) <
-          vs.length + κ := progress_measure_lt hκ hc (fun v _ => hvs v)
-      exact (restrictedSSSP_spec_full chooseBalls extraBase
+      have _hterm := progress_measure_lt (κ := κ) hκ hc (fun v _ => hvs v)
+      exact (restrictedSSSP_spec_full drawSamples drawRadius extraBase
         (inducedSubgraph adj {v : V | v ∈ c}) c.attach (List.mem_attach c)
         (fun x => φcur x.1) (if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ)).1
     have hsolve_some : ∀ c hc φcur φC, solveComp c hc φcur = some φC →
         IsValidPotential (inducedSubgraph adj {v : V | v ∈ c}) φC := fun c hc φcur φC h => by
-      have _hterm : c.attach.length + (if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ) <
-          vs.length + κ := progress_measure_lt hκ hc (fun v _ => hvs v)
-      exact ((restrictedSSSP_spec_full chooseBalls extraBase
+      have _hterm := progress_measure_lt (κ := κ) hκ hc (fun v _ => hvs v)
+      exact ((restrictedSSSP_spec_full drawSamples drawRadius extraBase
         (inducedSubgraph adj {v : V | v ∈ c}) c.attach (List.mem_attach c)
         (fun x => φcur x.1) (if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ)).2 φC h).1
     have hrun := runComponents_spec hsolve_none hsolve_some out.comps hcond.nodup_flatten φ
@@ -1251,43 +1436,13 @@ theorem restrictedSSSP_spec_full {V : Type u} [DecidableEq V]
         (fun _ hc => nodup_of_mem_flatten_nodup hcond.nodup_flatten hc) φ with
     | none =>
       obtain ⟨c, _, hneg_c⟩ := hrun.1.1 hrc
-      have hneg : HasNegCycle adj := hasNegCycle_of_inducedSubgraph hneg_c
-      have hrc' : runComponents
-          (fun c hc φcur =>
-            let κ' := if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ
-            restrictedSSSP chooseBalls extraBase
-              (inducedSubgraph adj {v : V | v ∈ c}) c.attach (List.mem_attach c)
-              (fun x => φcur x.1) κ')
-          out.comps (fun _ hc => nodup_of_mem_flatten_nodup hcond.nodup_flatten hc) φ = none :=
-        hrc
-      change ((match runComponents _ out.comps _ φ with
-        | none => none
-        | some φ₁ => lazyDijkstra adj vs
-            (fixDAGEdges (removeCutEdges adj out.inCut) vs out.comps φ₁)) = none ↔ _) ∧
-        (∀ φ', (match runComponents _ out.comps _ φ with
-        | none => none
-        | some φ₁ => lazyDijkstra adj vs
-            (fixDAGEdges (removeCutEdges adj out.inCut) vs out.comps φ₁)) = some φ' → _)
-      rw [hrc']
+      have hneg := hasNegCycle_of_inducedSubgraph hneg_c
+      dsimp only
+      rw [show runComponents _ out.comps _ φ = none from hrc]
       exact ⟨by simp [hneg], fun φ' h => by cases h⟩
     | some φ₁ =>
-      have hrc' : runComponents
-          (fun c hc φcur =>
-            let κ' := if 4 * c.length ≥ 3 * vs.length then κ / 2 else κ
-            restrictedSSSP chooseBalls extraBase
-              (inducedSubgraph adj {v : V | v ∈ c}) c.attach (List.mem_attach c)
-              (fun x => φcur x.1) κ')
-          out.comps (fun _ hc => nodup_of_mem_flatten_nodup hcond.nodup_flatten hc) φ = some φ₁ :=
-        hrc
-      change ((match runComponents _ out.comps _ φ with
-        | none => none
-        | some φ₁ => lazyDijkstra adj vs
-            (fixDAGEdges (removeCutEdges adj out.inCut) vs out.comps φ₁)) = none ↔ _) ∧
-        (∀ φ', (match runComponents _ out.comps _ φ with
-        | none => none
-        | some φ₁ => lazyDijkstra adj vs
-            (fixDAGEdges (removeCutEdges adj out.inCut) vs out.comps φ₁)) = some φ' → _)
-      rw [hrc']
+      dsimp only
+      rw [show runComponents _ out.comps _ φ = some φ₁ from hrc]
       exact ⟨lazyDijkstra_eq_none_iff hvs _, fun φ' h => lazyDijkstra_spec hvs h⟩
 termination_by vs.length + κ
 decreasing_by all_goals simpa [List.length_attach] using _hterm
@@ -1307,25 +1462,29 @@ theorem fixDAGEdges_after_recursive_sccs [DecidableEq V] {adj : V → List (V ×
 
 /-- `restrictedSSSP` returns `none` iff `G` contains a negative cycle (`main.tex:243`). -/
 theorem restrictedSSSP_eq_none_iff {V : Type u} [DecidableEq V]
-    (chooseBalls : ∀ {W : Type u} [DecidableEq W],
-      (W → List (W × ℤ)) → List W → ℕ → List (List W))
+    (drawSamples : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → List W)
+    (drawRadius : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → W → ℕ)
     (extraBase : ℕ → ℕ → Bool := fun _ _ => false)
     (adj : V → List (V × ℤ)) (vs : List V) (hvs : ∀ v, v ∈ vs)
     (φ : V → ℤ) (κ : ℕ) :
-    restrictedSSSP chooseBalls extraBase adj vs hvs φ κ = none ↔ HasNegCycle adj :=
-  (restrictedSSSP_spec_full chooseBalls extraBase adj vs hvs φ κ).1
+    restrictedSSSP drawSamples drawRadius extraBase adj vs hvs φ κ = none ↔ HasNegCycle adj :=
+  (restrictedSSSP_spec_full drawSamples drawRadius extraBase adj vs hvs φ κ).1
 
 /-- Whenever `restrictedSSSP` returns `some φ'`, `φ'` is a valid potential for `G` equal to the
 exact implicit-source shortest-path distances (`main.tex:241, 346-363`). -/
 theorem restrictedSSSP_spec {V : Type u} [DecidableEq V]
-    (chooseBalls : ∀ {W : Type u} [DecidableEq W],
-      (W → List (W × ℤ)) → List W → ℕ → List (List W))
+    (drawSamples : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → List W)
+    (drawRadius : ∀ {W : Type u} [DecidableEq W],
+      (W → List (W × ℤ)) → List W → ℕ → Direction → List W → W → ℕ)
     (extraBase : ℕ → ℕ → Bool := fun _ _ => false)
     (adj : V → List (V × ℤ)) (vs : List V) (hvs : ∀ v, v ∈ vs)
     (φ : V → ℤ) (κ : ℕ) {φ' : V → ℤ}
-    (h : restrictedSSSP chooseBalls extraBase adj vs hvs φ κ = some φ') :
+    (h : restrictedSSSP drawSamples drawRadius extraBase adj vs hvs φ κ = some φ') :
     IsValidPotential adj φ' ∧
       ∀ v : V, IsShortestDist (superSourceAdj adj vs) none (some v) (φ' v : WithTop ℤ) :=
-  (restrictedSSSP_spec_full chooseBalls extraBase adj vs hvs φ κ).2 φ' h
+  (restrictedSSSP_spec_full drawSamples drawRadius extraBase adj vs hvs φ κ).2 φ' h
 
 end Papers.arxiv_2502_11999

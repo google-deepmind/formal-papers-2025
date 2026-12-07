@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2501.17138"
     source_category: "arxiv"
     arxiv: "2501.17138"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-03-18"
     updated_date: "2025-03-19"
     venue: "arXiv hep-th (2025)"
@@ -47,9 +47,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

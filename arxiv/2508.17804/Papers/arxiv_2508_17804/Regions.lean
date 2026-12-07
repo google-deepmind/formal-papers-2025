@@ -51,7 +51,7 @@ Corresponds to `multicommodity-stability-revised.tex`
   `twoCellExampleNetwork`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Matrix NNReal ENNReal Topology
 
@@ -109,15 +109,20 @@ theorem nonOnRamps_nonempty (M : TransportationNetwork V E K) :
   obtain ⟨i, hi⟩ := M.offRamps_nonempty; exact ⟨i, M.graph.notMem_onRamps_of_mem_offRamps hi⟩
 
 /-- Nonnegative state orthant `𝒳 = ℝ_+^{E × K}`. -/
-def stateSpace : TransportationNetwork V E K → Set (E × K → ℝ) := fun _ ↦ {x | ∀ p, 0 ≤ x p}
-theorem stateSpace_def (M : TransportationNetwork V E K) : M.stateSpace = {x | ∀ p, 0 ≤ x p} := rfl
-@[simp, grind =] theorem mem_stateSpace_iff {M : TransportationNetwork V E K} {x : E × K → ℝ} :
+@[expose] def stateSpace : TransportationNetwork V E K → Set (E × K → ℝ) :=
+  fun _ ↦ {x | ∀ p, 0 ≤ x p}
+theorem stateSpace_def (M : TransportationNetwork V E K) :
+    M.stateSpace = {x | ∀ p, 0 ≤ x p} := by rfl
+@[grind =] theorem mem_stateSpace_iff {M : TransportationNetwork V E K} {x : E × K → ℝ} :
     x ∈ M.stateSpace ↔ ∀ p, 0 ≤ x p := Iff.rfl
-theorem zero_mem_stateSpace (M : TransportationNetwork V E K) : 0 ∈ M.stateSpace := fun _ ↦ le_rfl
-theorem convex_stateSpace (M : TransportationNetwork V E K) : Convex ℝ M.stateSpace :=
-  fun _ hx _ hy _ _ ha hb _ p ↦ add_nonneg (mul_nonneg ha (hx p)) (mul_nonneg hb (hy p))
+theorem zero_mem_stateSpace (M : TransportationNetwork V E K) : 0 ∈ M.stateSpace := by
+  rw [M.stateSpace_def]; exact fun _ ↦ le_rfl
+theorem convex_stateSpace (M : TransportationNetwork V E K) : Convex ℝ M.stateSpace := by
+  rw [M.stateSpace_def]
+  exact fun _ hx _ hy _ _ ha hb _ p ↦ add_nonneg (mul_nonneg ha (hx p)) (mul_nonneg hb (hy p))
 theorem isClosed_stateSpace (M : TransportationNetwork V E K) : IsClosed M.stateSpace := by
-  have heq : M.stateSpace = ⋂ p : E × K, {x : E × K → ℝ | 0 ≤ x p} := by ext x; simp
+  have heq : M.stateSpace = ⋂ p : E × K, {x : E × K → ℝ | 0 ≤ x p} := by
+    ext x; simp [mem_stateSpace_iff]
   rw [heq]; exact isClosed_iInter fun p ↦ isClosed_le continuous_const (continuous_apply p)
 
 /-- Free-flow region `ℱ ⊆ 𝒳` where total routed demand into every non-on-ramp cell is strictly
@@ -127,12 +132,13 @@ def freeFlowRegion (M : TransportationNetwork V E K) : Set (E × K → ℝ) :=
     ∑ k, ∑ j, M.routing k j i * M.demand j k (x (j, k)) < M.supply i (∑ k, x (i, k))}
 theorem freeFlowRegion_def (M : TransportationNetwork V E K) :
     M.freeFlowRegion = {x ∈ M.stateSpace | ∀ i ∉ M.graph.onRamps,
-      ∑ k, ∑ j, M.routing k j i * M.demand j k (x (j, k)) < M.supply i (∑ k, x (i, k))} := rfl
-@[simp, grind =] theorem mem_freeFlowRegion_iff {M : TransportationNetwork V E K} {x : E × K → ℝ} :
+      ∑ k, ∑ j, M.routing k j i * M.demand j k (x (j, k)) < M.supply i (∑ k, x (i, k))} := by rfl
+@[grind =] theorem mem_freeFlowRegion_iff {M : TransportationNetwork V E K} {x : E × K → ℝ} :
     x ∈ M.freeFlowRegion ↔ x ∈ M.stateSpace ∧ ∀ i ∉ M.graph.onRamps,
       ∑ k, ∑ j, M.routing k j i * M.demand j k (x (j, k)) < M.supply i (∑ k, x (i, k)) := Iff.rfl
 theorem freeFlowRegion_subset_stateSpace (M : TransportationNetwork V E K) :
-    M.freeFlowRegion ⊆ M.stateSpace := fun _ hx ↦ hx.1
+    M.freeFlowRegion ⊆ M.stateSpace := by
+  rw [M.freeFlowRegion_def]; exact fun _ hx ↦ hx.1
 /-- The zero state lies strictly inside the free-flow region. -/
 theorem zero_mem_freeFlowRegion (M : TransportationNetwork V E K) : 0 ∈ M.freeFlowRegion := by
   refine ⟨M.zero_mem_stateSpace, fun i hi ↦ ?_⟩
@@ -182,8 +188,8 @@ def IsExogenousInflow (M : TransportationNetwork V E K) (inflow : E × K → ℝ
   (∀ p, 0 ≤ inflow p) ∧ ∀ i ∉ M.graph.onRamps, ∀ k, inflow (i, k) = 0
 theorem isExogenousInflow_def (M : TransportationNetwork V E K) (inflow : E × K → ℝ) :
     M.IsExogenousInflow inflow ↔
-      (∀ p, 0 ≤ inflow p) ∧ ∀ i ∉ M.graph.onRamps, ∀ k, inflow (i, k) = 0 := Iff.rfl
-@[simp, grind =] theorem isExogenousInflow_iff {M : TransportationNetwork V E K}
+      (∀ p, 0 ≤ inflow p) ∧ ∀ i ∉ M.graph.onRamps, ∀ k, inflow (i, k) = 0 := by rfl
+@[grind =] theorem isExogenousInflow_iff {M : TransportationNetwork V E K}
     {inflow : E × K → ℝ} :
     M.IsExogenousInflow inflow ↔
       (∀ p, 0 ≤ inflow p) ∧ ∀ i ∉ M.graph.onRamps, ∀ k, inflow (i, k) = 0 := Iff.rfl
@@ -200,10 +206,10 @@ noncomputable def transportedFlow [DecidableEq E] (M : TransportationNetwork V E
     (inflow : E × K → ℝ) (k : K) : E → ℝ := (1 - (M.routing k)ᵀ)⁻¹ *ᵥ fun i ↦ inflow (i, k)
 theorem transportedFlow_def [DecidableEq E] (M : TransportationNetwork V E K)
     (inflow : E × K → ℝ) (k : K) :
-    M.transportedFlow inflow k = (1 - (M.routing k)ᵀ)⁻¹ *ᵥ fun i ↦ inflow (i, k) := rfl
+    M.transportedFlow inflow k = (1 - (M.routing k)ᵀ)⁻¹ *ᵥ fun i ↦ inflow (i, k) := by rfl
 @[simp] theorem transportedFlow_zero [DecidableEq E] (M : TransportationNetwork V E K) (k : K) :
     M.transportedFlow 0 k = 0 := by
-  simp only [transportedFlow_def, Pi.zero_apply]; exact Matrix.mulVec_zero _
+  simp only [M.transportedFlow_def, Pi.zero_apply]; exact Matrix.mulVec_zero _
 theorem transportedFlow_nonneg [DecidableEq E] (M : TransportationNetwork V E K)
     {inflow : E × K → ℝ} (hin : ∀ p, 0 ≤ inflow p) (k : K) (i : E) :
     0 ≤ M.transportedFlow inflow k i :=
@@ -212,10 +218,12 @@ theorem transportedFlow_nonneg [DecidableEq E] (M : TransportationNetwork V E K)
 theorem transportedFlow_add [DecidableEq E] (M : TransportationNetwork V E K)
     (inflow₁ inflow₂ : E × K → ℝ) (k : K) :
     M.transportedFlow (inflow₁ + inflow₂) k =
-      M.transportedFlow inflow₁ k + M.transportedFlow inflow₂ k := Matrix.mulVec_add _ _ _
+      M.transportedFlow inflow₁ k + M.transportedFlow inflow₂ k := by
+  simp only [M.transportedFlow_def]; exact Matrix.mulVec_add _ _ _
 theorem transportedFlow_smul [DecidableEq E] (M : TransportationNetwork V E K)
     (c : ℝ) (inflow : E × K → ℝ) (k : K) :
-    M.transportedFlow (c • inflow) k = c • M.transportedFlow inflow k := Matrix.mulVec_smul _ c _
+    M.transportedFlow (c • inflow) k = c • M.transportedFlow inflow k := by
+  simp only [M.transportedFlow_def]; exact Matrix.mulVec_smul _ c _
 /-- Fundamental balance equation `(1 - (M.routing k)ᵀ) *ᵥ M.transportedFlow inflow k = inflow_k`.
 -/
 theorem one_sub_transpose_mulVec_transportedFlow [DecidableEq E] (M : TransportationNetwork V E K)
@@ -246,8 +254,8 @@ def capacityRegion (M : TransportationNetwork V E K) (i : E) : Set (K → ℝ) :
     ∑ k, ζ k < M.supply i (∑ k, invDemand (M.demand i k) (ζ k))}
 theorem capacityRegion_def (M : TransportationNetwork V E K) (i : E) :
     M.capacityRegion i = {ζ | (∀ k, ζ k ∈ M.demand i k '' Set.Ici 0) ∧
-      ∑ k, ζ k < M.supply i (∑ k, invDemand (M.demand i k) (ζ k))} := rfl
-@[simp, grind =] theorem mem_capacityRegion_iff {M : TransportationNetwork V E K} {i : E}
+      ∑ k, ζ k < M.supply i (∑ k, invDemand (M.demand i k) (ζ k))} := by rfl
+@[grind =] theorem mem_capacityRegion_iff {M : TransportationNetwork V E K} {i : E}
     {ζ : K → ℝ} :
     ζ ∈ M.capacityRegion i ↔ (∀ k, ζ k ∈ M.demand i k '' Set.Ici 0) ∧
       ∑ k, ζ k < M.supply i (∑ k, invDemand (M.demand i k) (ζ k)) := Iff.rfl
@@ -272,8 +280,8 @@ def stabilityRegion [DecidableEq E] (M : TransportationNetwork V E K) : Set (E �
 theorem stabilityRegion_def [DecidableEq E] (M : TransportationNetwork V E K) :
     M.stabilityRegion = {inflow | M.IsExogenousInflow inflow ∧
       (∀ i k, M.transportedFlow inflow k i ∈ M.demand i k '' Set.Ici 0) ∧
-      ∀ i ∉ M.graph.onRamps, (fun k ↦ M.transportedFlow inflow k i) ∈ M.capacityRegion i} := rfl
-@[simp, grind =] theorem mem_stabilityRegion_iff [DecidableEq E] {M : TransportationNetwork V E K}
+      ∀ i ∉ M.graph.onRamps, (fun k ↦ M.transportedFlow inflow k i) ∈ M.capacityRegion i} := by rfl
+@[grind =] theorem mem_stabilityRegion_iff [DecidableEq E] {M : TransportationNetwork V E K}
     {inflow : E × K → ℝ} :
     inflow ∈ M.stabilityRegion ↔ M.IsExogenousInflow inflow ∧
       (∀ i k, M.transportedFlow inflow k i ∈ M.demand i k '' Set.Ici 0) ∧
@@ -286,8 +294,8 @@ def literalStabilityRegion [DecidableEq E] (M : TransportationNetwork V E K) : S
     ∀ i ∉ M.graph.onRamps, (fun k ↦ M.transportedFlow inflow k i) ∈ M.capacityRegion i}
 theorem literalStabilityRegion_def [DecidableEq E] (M : TransportationNetwork V E K) :
     M.literalStabilityRegion = {inflow | M.IsExogenousInflow inflow ∧
-      ∀ i ∉ M.graph.onRamps, (fun k ↦ M.transportedFlow inflow k i) ∈ M.capacityRegion i} := rfl
-@[simp, grind =] theorem mem_literalStabilityRegion_iff [DecidableEq E]
+      ∀ i ∉ M.graph.onRamps, (fun k ↦ M.transportedFlow inflow k i) ∈ M.capacityRegion i} := by rfl
+@[grind =] theorem mem_literalStabilityRegion_iff [DecidableEq E]
     {M : TransportationNetwork V E K} {inflow : E × K → ℝ} :
     inflow ∈ M.literalStabilityRegion ↔ M.IsExogenousInflow inflow ∧
       ∀ i ∉ M.graph.onRamps, (fun k ↦ M.transportedFlow inflow k i) ∈ M.capacityRegion i := Iff.rfl
@@ -410,7 +418,7 @@ noncomputable def singleCommodityCapacity (M : TransportationNetwork V E K) (i :
 theorem singleCommodityCapacity_def (M : TransportationNetwork V E K) (i : E) :
     M.singleCommodityCapacity i =
       sSup ((fun ξ : ℝ ↦ ENNReal.ofReal (M.demand i default ξ)) ''
-        {ξ : ℝ | 0 ≤ ξ ∧ M.demand i default ξ < M.supply i ξ}) := rfl
+        {ξ : ℝ | 0 ≤ ξ ∧ M.demand i default ξ < M.supply i ξ}) := by rfl
 
 /-- In the single-commodity setting (`[Unique K]`), the capacity region of any non-on-ramp cell `i`
 is the semi-open interval `{ζ | 0 ≤ ζ default ∧ ENNReal.ofReal (ζ default) < c_i}`. -/
@@ -512,16 +520,42 @@ def twoCellExampleNetwork : TransportationNetwork (Fin 2) (Fin 2) (Fin 2) where
   isRoutingMatrix := fun _ ↦ by
     refine ⟨?_, ?_, ⟨?_, ?_⟩, ?_⟩
     · intro i j; by_cases h : i = 0 ∧ j = 1 <;> simp [h]
-    · intro i j hij; fin_cases i <;> fin_cases j <;> simp_all
-    · intro i hi; fin_cases i
+    · intro i j hij
+      rw [DirectedMultigraph.mem_adjacentPairs_iff] at hij
+      fin_cases i <;> fin_cases j <;> simp_all
+    · intro i hi
+      rw [DirectedMultigraph.mem_offRamps_iff] at hi
+      fin_cases i
       · simp
       · exact absurd rfl hi
-    · intro i hi; fin_cases i
+    · intro i hi
+      rw [DirectedMultigraph.mem_offRamps_iff] at hi
+      fin_cases i
       · simp at hi
       · simp
     · intro i₀; fin_cases i₀
-      · exact ⟨1, ![0, 1], rfl, rfl, by simp⟩
-      · exact ⟨0, ![1], rfl, rfl, by simp⟩
+      · exact ⟨1, ![0, 1], rfl, DirectedMultigraph.mem_offRamps_iff.mpr rfl, by simp⟩
+      · exact ⟨0, ![1], rfl, DirectedMultigraph.mem_offRamps_iff.mpr rfl, by simp⟩
+
+@[simp] theorem twoCellExampleNetwork_graph_tail :
+    twoCellExampleNetwork.graph.tail = ![0, 1] := by rfl
+@[simp] theorem twoCellExampleNetwork_graph_head :
+    twoCellExampleNetwork.graph.head = ![1, 0] := by rfl
+@[simp] theorem twoCellExampleNetwork_graph_world :
+    twoCellExampleNetwork.graph.world = 0 := by rfl
+theorem twoCellExampleNetwork_onRamps_iff (i : Fin 2) :
+    i ∈ twoCellExampleNetwork.graph.onRamps ↔ i = 0 := by
+  rw [DirectedMultigraph.mem_onRamps_iff]; fin_cases i <;> decide
+theorem twoCellExampleNetwork_offRamps_iff (i : Fin 2) :
+    i ∈ twoCellExampleNetwork.graph.offRamps ↔ i = 1 := by
+  rw [DirectedMultigraph.mem_offRamps_iff]; fin_cases i <;> decide
+@[simp] theorem twoCellExampleNetwork_supply (i : Fin 2) :
+    twoCellExampleNetwork.supply i = affineSupply 2 1 := by rfl
+@[simp] theorem twoCellExampleNetwork_demand (i k : Fin 2) :
+    twoCellExampleNetwork.demand i k = linearDemand 1 := by rfl
+@[simp] theorem twoCellExampleNetwork_routing (k : Fin 2) :
+    twoCellExampleNetwork.routing k =
+      Matrix.of fun i j : Fin 2 ↦ if i = 0 ∧ j = 1 then 1 else 0 := by rfl
 
 /-- Cell `1` of `twoCellExampleNetwork` is a non-on-ramp whose capacity region is the open right
 triangle `{ζ : Fin 2 → ℝ | 0 ≤ ζ 0 ∧ 0 ≤ ζ 1 ∧ ζ 0 + ζ 1 < 1}` and is convex, and whose network
@@ -533,7 +567,7 @@ theorem twoCellExampleNetwork_capacityRegion_and_convex :
       Convex ℝ (twoCellExampleNetwork.capacityRegion 1) ∧
       Convex ℝ twoCellExampleNetwork.stabilityRegion := by
   have hi : (1 : Fin 2) ∉ twoCellExampleNetwork.graph.onRamps := by
-    simp [twoCellExampleNetwork]
+    rw [twoCellExampleNetwork_onRamps_iff]; decide
   refine ⟨hi,
     twoCellExampleNetwork.capacityRegion_linearDemand_one_affineSupply_two_one
       (fun _ ↦ rfl) rfl,

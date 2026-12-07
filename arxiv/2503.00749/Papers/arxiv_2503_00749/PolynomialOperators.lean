@@ -24,7 +24,7 @@ import TauCeti.Algebra.Lie.Weights.Diagonalizable
 # Root-Vector Dichotomy, Polynomial Operators `g₁(s)`, `g₂(s)`, and Degree-4 Coefficients
 
 This module formalizes the first half of Section 3 of Vyacheslav Futorny and Santanu Tantubay,
-*Representations of Hamiltonian Lie algebras* (`arXiv:2503.00749v1`,
+*Representations of Hamiltonian Lie algebras* (`arXiv:2503.00749v3`,
 `Type_H.tex`), under standard Lean axioms.
 
 1. **Root-vector dichotomy and polynomial coefficient extraction**:
@@ -64,7 +64,7 @@ This module formalizes the first half of Section 3 of Vyacheslav Futorny and San
 
 ## Source correspondence
 
-In `Type_H.tex` (`arXiv:2503.00749v1`), Section 3:
+In `Type_H.tex` (`arXiv:2503.00749v3`), Section 3:
 * Lemma `\label{fd}` (lines 162–168): `root_vector_injective_or_locallyNilpotent`,
   `finiteDimensional_iff_forall_root_locallyNilpotent`.
 * Lemma `\label{la}` (lines 179–181): `end_coeff_mem_of_forall_int_eval_mem`,

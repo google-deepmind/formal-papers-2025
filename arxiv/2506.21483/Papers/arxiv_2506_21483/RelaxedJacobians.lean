@@ -185,7 +185,7 @@ lemma relaxAlgMap_def {S C : ℕ} (laws : ColumnLaws C) (eps P : ℝ)
         H j - n j * laws.fhl (η (.temp j)) (assembledX xHat (fun m ↦ η (.xLast m)) j)
       | .xLast j => (∑ i : Fin (C - 1), xHat j i) + η (.xLast j) - 1
       | .liquid j => n ⟨j.val + 1, by omega⟩ - laws.fhold (η (.liquid j)) := by
-  ext r; cases r <;> rfl
+  funext r; exact relaxAlgMap.eq_def laws eps P n xHat H η r
 
 @[simp, grind =] lemma relaxAlgMap_vaporRev {S C : ℕ} (laws : ColumnLaws C) (eps P : ℝ)
     (n : Fin S → ℝ) (xHat : Fin S → Fin (C - 1) → ℝ) (H : Fin S → ℝ)

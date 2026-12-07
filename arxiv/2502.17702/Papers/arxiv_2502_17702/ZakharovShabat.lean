@@ -11,17 +11,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Mathlib.Data.Real.Basic
+public import Mathlib.Basic.Real.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
-public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Analysis.Calculus.Deriv.Star
 import Mathlib.Analysis.Calculus.ContDiff.Comp
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
@@ -40,14 +41,16 @@ scattering identities from Kazakopoulos and Moustakas (`arXiv:2502.17702v1`).
 
 * `IsZSEigenpair`, `zsNormalization`: continuous ZS eigenvalue equations and normalization.
 * `IsZSEigenpair.conj`, `isZSEigenpair_conj_iff`: involutive conjugate symmetry.
-* `IsZSEigenDeriv`, `isZSEigenDeriv_of_hasDerivAt`, `isZSEigenDeriv_of_contDiffAt`: spectral
-  derivative equation `(U - λ) Ψ' = Ψ`.
-* `IsZSFirstOrderPert`, `zs_firstOrder_interval_eq`, `zs_firstOrder_dlam_eq`: first-order
-  eigenvalue variation via Wronskian integration by parts.
+* `IsZSEigenDeriv`, `isZSEigenDeriv_const_witness`, `isZSEigenDeriv_of_hasDerivAt`,
+  `isZSEigenDeriv_of_contDiffAt`: spectral derivative equation `(U - λ) Ψ' = Ψ`.
+* `IsZSFirstOrderPert`, `zs_firstOrder_interval_eq`, `zs_firstOrder_dlam_eq`,
+  `isZSFirstOrderPert_oneSoliton_witness`: first-order eigenvalue variation via Wronskian
+  integration by parts and explicit 1-soliton amplitude-perturbation witness.
 * `oneSolitonPotential`, `oneSolitonPsi1`, `oneSolitonPsi2`: explicit 1-soliton solution with
   normalization `2 * I / η` and `L²`-energy `4 * η`.
-* `IsDiscreteALStep`, `IsDiscreteALEigen`, `isDiscreteALEigen_neg_z_iff`,
-  `discreteAL_dof_count`: discrete modified Ablowitz–Ladik `π / τ` symmetry and DOF balance.
+* `IsDiscreteALStep`, `IsDiscreteALEigen`, `isDiscreteALEigen_nonTrivial_witness`,
+  `isDiscreteALEigen_neg_z_iff`, `discreteAL_dof_count`: discrete modified Ablowitz–Ladik `π / τ`
+  symmetry and DOF balance.
 * `logBDetEvol`, `logRhoDetEvol`, `totalPulseEnergy`, `soliton_count_le_of_energy_bound`,
   `measurePreserving_withDensity_exp_neg_mul_of_invariant`: deterministic propagation flow,
   soliton count bound, and energy-density invariance.
@@ -55,7 +58,7 @@ scattering identities from Kazakopoulos and Moustakas (`arXiv:2502.17702v1`).
 All results are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_17702
 
@@ -111,7 +114,7 @@ noncomputable def zsNormalization (psi1 psi2 : ℝ → ℂ) : ℂ := 2 * ∫ t :
 
 /-- Definitional unfolding of `zsNormalization`. -/
 theorem zsNormalization_def (psi1 psi2 : ℝ → ℂ) :
-    zsNormalization psi1 psi2 = 2 * ∫ t : ℝ, psi1 t * psi2 t := rfl
+    zsNormalization psi1 psi2 = 2 * ∫ t : ℝ, psi1 t * psi2 t := by rfl
 
 /-- Involutive conjugate symmetry of the continuous Zakharov–Shabat operator:
 if `(ψ₁, ψ₂)` is an eigenpair for `λ`, then `(ψ₂*, -ψ₁*)` is an eigenpair for `λ*`. -/
@@ -306,6 +309,21 @@ theorem isZSEigenDeriv_of_contDiffAt {u : ℝ → ℂ} {lam : ℂ} {psi1 psi2 : 
     rw [← hderiv_eq]
     exact hdiff_s.hasDerivAt
 
+/-- Concrete non-trivial witness for `IsZSEigenDeriv`: for `u = 0`, `λ = 0`, constant eigenpair
+`(1, 0)`, the spectral-parameter derivative `(psi1', psi2') = (fun t ↦ -i t, 0)` satisfies
+`(U - λ) Ψ' = Ψ` with `psi1' ≠ 0`. -/
+theorem isZSEigenDeriv_const_witness :
+    IsZSEigenDeriv (fun _ ↦ 0) (0 : ℂ) (fun _ ↦ 1) (fun _ ↦ 0)
+      (fun t : ℝ ↦ -I * (t : ℂ)) (fun _ ↦ 0) ∧
+      (fun t : ℝ ↦ -I * (t : ℂ)) (1 : ℝ) ≠ 0 := by
+  refine ⟨⟨(Complex.ofRealCLM.differentiable).const_mul (-I), differentiable_const 0,
+      fun t ↦ ?_⟩, ?_⟩
+  · have hd : HasDerivAt (fun s : ℝ ↦ -I * (s : ℂ)) (-I) t := by
+      simpa using (Complex.ofRealCLM.hasDerivAt (x := t)).const_mul (-I)
+    rw [hd.deriv]
+    simp
+  · simp [I_ne_zero]
+
 /-! ### First-Order Eigenvalue Variation Formula -/
 
 /-- Predicate asserting that `(dpsi1, dpsi2)` satisfies the linearized Zakharov–Shabat
@@ -405,22 +423,22 @@ noncomputable def oneSolitonPsi2 (η t : ℝ) : ℂ :=
   I * ((Real.exp (η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ)
 
 theorem oneSolitonPotential_def (η : ℝ) :
-    oneSolitonPotential η = fun t ↦ ((2 * η / Real.cosh (2 * η * t) : ℝ) : ℂ) := rfl
+    oneSolitonPotential η = fun t ↦ ((2 * η / Real.cosh (2 * η * t) : ℝ) : ℂ) := by rfl
 
 @[simp] theorem oneSolitonPotential_apply (η t : ℝ) :
-    oneSolitonPotential η t = ((2 * η / Real.cosh (2 * η * t) : ℝ) : ℂ) := rfl
+    oneSolitonPotential η t = ((2 * η / Real.cosh (2 * η * t) : ℝ) : ℂ) := by rfl
 
 theorem oneSolitonPsi1_def (η : ℝ) :
-    oneSolitonPsi1 η = fun t ↦ ((Real.exp (-η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := rfl
+    oneSolitonPsi1 η = fun t ↦ ((Real.exp (-η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := by rfl
 
 @[simp] theorem oneSolitonPsi1_apply (η t : ℝ) :
-    oneSolitonPsi1 η t = ((Real.exp (-η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := rfl
+    oneSolitonPsi1 η t = ((Real.exp (-η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := by rfl
 
 theorem oneSolitonPsi2_def (η : ℝ) :
-    oneSolitonPsi2 η = fun t ↦ I * ((Real.exp (η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := rfl
+    oneSolitonPsi2 η = fun t ↦ I * ((Real.exp (η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := by rfl
 
 @[simp] theorem oneSolitonPsi2_apply (η t : ℝ) :
-    oneSolitonPsi2 η t = I * ((Real.exp (η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := rfl
+    oneSolitonPsi2 η t = I * ((Real.exp (η * t) / Real.cosh (2 * η * t) : ℝ) : ℂ) := by rfl
 
 private lemma hasDerivAt_oneSoliton_real (a b t : ℝ) :
     HasDerivAt (fun s ↦ Real.exp (a * s) / Real.cosh (b * s))
@@ -560,6 +578,365 @@ theorem integral_normSq_oneSolitonPotential {η : ℝ} (hη : 0 < η) :
   rw [hfun, integral_const_mul, integral_inv_cosh_sq hη]
   field_simp [hη.ne']
 
+/-- Concrete non-trivial unconditional non-vacuity witness for `IsZSFirstOrderPert` and
+`zs_firstOrder_dlam_eq`, obtained by differentiating the 1-soliton family
+`(oneSolitonPotential η, I * η, oneSolitonPsi1 η, oneSolitonPsi2 η)` with respect to `η`
+at `η = 1` (`du 0 = 2 ≠ 0`, `dlam = I ≠ 0`). -/
+theorem isZSFirstOrderPert_oneSoliton_witness :
+    let u := oneSolitonPotential 1
+    let lam : ℂ := I
+    let psi1 := oneSolitonPsi1 1
+    let psi2 := oneSolitonPsi2 1
+    let du : ℝ → ℂ := fun t ↦
+      ((2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2 : ℝ) : ℂ)
+    let dlam : ℂ := I
+    let dpsi1 : ℝ → ℂ := fun t ↦
+      (((-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t)) /
+        Real.cosh (2 * t) ^ 2 : ℝ) : ℂ)
+    let dpsi2 : ℝ → ℂ := fun t ↦
+      I * ((((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t) /
+        Real.cosh (2 * t) ^ 2 : ℝ) : ℂ)
+    IsZSEigenpair u lam psi1 psi2 ∧
+      IsZSFirstOrderPert u du lam dlam psi1 psi2 dpsi1 dpsi2 ∧
+      Integrable (fun t ↦ psi1 t * psi2 t) ∧
+      Integrable (fun t ↦ psi2 t ^ 2 * star (du t) - psi1 t ^ 2 * du t) ∧
+      Tendsto (fun t ↦ psi2 t * dpsi1 t - psi1 t * dpsi2 t) atBot (𝓝 0) ∧
+      Tendsto (fun t ↦ psi2 t * dpsi1 t - psi1 t * dpsi2 t) atTop (𝓝 0) ∧
+      zsNormalization psi1 psi2 ≠ 0 ∧
+      du 0 ≠ 0 ∧ dlam ≠ 0 ∧
+      dlam = (∫ t : ℝ, (psi2 t ^ 2 * star (du t) - psi1 t ^ 2 * du t)) /
+        zsNormalization psi1 psi2 := by
+  intro u lam psi1 psi2 du dlam dpsi1 dpsi2
+  have heig : IsZSEigenpair u lam psi1 psi2 := by
+    simpa [u, lam, psi1, psi2] using isZSEigenpair_oneSoliton 1
+  have hnorm_ne : zsNormalization psi1 psi2 ≠ 0 := by
+    simpa [psi1, psi2] using zsNormalization_oneSoliton_ne_zero one_pos
+  have hd_dp1 : ∀ t : ℝ, HasDerivAt dpsi1
+      (((((-(1 + 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) * Real.exp (-t)) *
+          Real.cosh (2 * t) ^ 2 -
+        (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t)) *
+          (4 * Real.cosh (2 * t) * Real.sinh (2 * t))) /
+        (Real.cosh (2 * t) ^ 2) ^ 2 : ℝ) : ℂ) t := by
+    intro t
+    have h2t : HasDerivAt (fun s ↦ 2 * s) 2 t := by simpa using (hasDerivAt_id t).const_mul 2
+    have hc : HasDerivAt (fun s ↦ Real.cosh (2 * s)) (Real.sinh (2 * t) * 2) t := h2t.cosh
+    have hs : HasDerivAt (fun s ↦ Real.sinh (2 * s)) (Real.cosh (2 * t) * 2) t := h2t.sinh
+    have htc : HasDerivAt (fun s ↦ s * Real.cosh (2 * s))
+        (1 * Real.cosh (2 * t) + t * (Real.sinh (2 * t) * 2)) t := (hasDerivAt_id t).mul hc
+    have h2ts : HasDerivAt (fun s ↦ 2 * s * Real.sinh (2 * s))
+        (2 * Real.sinh (2 * t) + 2 * t * (Real.cosh (2 * t) * 2)) t := h2t.mul hs
+    have hneg_t : HasDerivAt (fun s ↦ -s) (-1) t := (hasDerivAt_id t).neg
+    have hexp_neg : HasDerivAt (fun s ↦ Real.exp (-s)) (Real.exp (-t) * (-1)) t := hneg_t.exp
+    have hnum : HasDerivAt
+        (fun s ↦ -(s * Real.cosh (2 * s) + 2 * s * Real.sinh (2 * s)) * Real.exp (-s))
+        (((-(1 + 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) * Real.exp (-t))) t := by
+      convert (((htc.add h2ts).neg).mul hexp_neg) using 1
+      simp only [Pi.add_apply, Pi.neg_apply]
+      ring
+    have hden : HasDerivAt (fun s ↦ Real.cosh (2 * s) ^ 2)
+        (4 * Real.cosh (2 * t) * Real.sinh (2 * t)) t := by
+      convert (hc.pow 2) using 1
+      ring
+    exact (hnum.div hden (pow_ne_zero 2 (Real.cosh_pos _).ne')).ofReal_comp
+  have hd_dp2 : ∀ t : ℝ, HasDerivAt dpsi2
+      (I * ((((((1 - 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) * Real.exp t) *
+          Real.cosh (2 * t) ^ 2 -
+        ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t) *
+          (4 * Real.cosh (2 * t) * Real.sinh (2 * t))) /
+        (Real.cosh (2 * t) ^ 2) ^ 2 : ℝ) : ℂ)) t := by
+    intro t
+    have h2t : HasDerivAt (fun s ↦ 2 * s) 2 t := by simpa using (hasDerivAt_id t).const_mul 2
+    have hc : HasDerivAt (fun s ↦ Real.cosh (2 * s)) (Real.sinh (2 * t) * 2) t := h2t.cosh
+    have hs : HasDerivAt (fun s ↦ Real.sinh (2 * s)) (Real.cosh (2 * t) * 2) t := h2t.sinh
+    have htc : HasDerivAt (fun s ↦ s * Real.cosh (2 * s))
+        (1 * Real.cosh (2 * t) + t * (Real.sinh (2 * t) * 2)) t := (hasDerivAt_id t).mul hc
+    have h2ts : HasDerivAt (fun s ↦ 2 * s * Real.sinh (2 * s))
+        (2 * Real.sinh (2 * t) + 2 * t * (Real.cosh (2 * t) * 2)) t := h2t.mul hs
+    have hnum : HasDerivAt
+        (fun s ↦ (s * Real.cosh (2 * s) - 2 * s * Real.sinh (2 * s)) * Real.exp s)
+        ((((1 - 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) * Real.exp t)) t := by
+      convert ((htc.sub h2ts).mul (Real.hasDerivAt_exp t)) using 1
+      simp only [Pi.sub_apply]
+      ring
+    have hden : HasDerivAt (fun s ↦ Real.cosh (2 * s) ^ 2)
+        (4 * Real.cosh (2 * t) * Real.sinh (2 * t)) t := by
+      convert (hc.pow 2) using 1
+      ring
+    exact ((hnum.div hden (pow_ne_zero 2 (Real.cosh_pos _).ne')).ofReal_comp).const_mul I
+  have hpert : IsZSFirstOrderPert u du lam dlam psi1 psi2 dpsi1 dpsi2 := by
+    refine ⟨fun t ↦ (hd_dp1 t).differentiableAt, fun t ↦ (hd_dp2 t).differentiableAt, fun t ↦ ?_⟩
+    rw [(hd_dp1 t).deriv, (hd_dp2 t).deriv]
+    have hcosh_ne : Real.cosh (2 * t) ≠ 0 := (Real.cosh_pos _).ne'
+    have hexp_pos : Real.exp t = Real.exp (-t) * (Real.cosh (2 * t) + Real.sinh (2 * t)) := by
+      rw [Real.cosh_add_sinh, ← Real.exp_add]; ring_nf
+    have hexp_neg : Real.exp (-t) = Real.exp t * (Real.cosh (2 * t) - Real.sinh (2 * t)) := by
+      rw [Real.cosh_sub_sinh, ← Real.exp_add]; ring_nf
+    have hr1 :
+        ((((-(1 + 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) * Real.exp (-t)) *
+            Real.cosh (2 * t) ^ 2 -
+          (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t)) *
+            (4 * Real.cosh (2 * t) * Real.sinh (2 * t))) /
+          (Real.cosh (2 * t) ^ 2) ^ 2) +
+          (2 / Real.cosh (2 * t)) *
+            ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+              Real.cosh (2 * t) ^ 2) -
+          (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t) /
+            Real.cosh (2 * t) ^ 2) +
+          (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2) *
+            (Real.exp t / Real.cosh (2 * t)) -
+          (Real.exp (-t) / Real.cosh (2 * t)) = 0 := by
+      rw [hexp_pos]
+      field_simp [hcosh_ne]
+      ring
+    have hr2 :
+        -(2 / Real.cosh (2 * t)) *
+            (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t) /
+              Real.cosh (2 * t) ^ 2) +
+          ((((1 - 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) * Real.exp t) *
+              Real.cosh (2 * t) ^ 2 -
+            ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t) *
+              (4 * Real.cosh (2 * t) * Real.sinh (2 * t))) /
+            (Real.cosh (2 * t) ^ 2) ^ 2 +
+          ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+            Real.cosh (2 * t) ^ 2) -
+          (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2) *
+            (Real.exp (-t) / Real.cosh (2 * t)) +
+          (Real.exp t / Real.cosh (2 * t)) = 0 := by
+      rw [hexp_neg]
+      field_simp [hcosh_ne]
+      ring
+    simp only [u, lam, psi1, psi2, du, dlam, dpsi1, dpsi2,
+      oneSolitonPotential_apply, oneSolitonPsi1_apply, oneSolitonPsi2_apply,
+      mul_one, one_mul, neg_mul, Complex.star_def, Complex.conj_ofReal]
+    constructor
+    · have h1c : I * (((((((-(1 + 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) *
+            Real.exp (-t)) * Real.cosh (2 * t) ^ 2 -
+          (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t)) *
+            (4 * Real.cosh (2 * t) * Real.sinh (2 * t))) /
+          (Real.cosh (2 * t) ^ 2) ^ 2) +
+          (2 / Real.cosh (2 * t)) *
+            ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+              Real.cosh (2 * t) ^ 2) -
+          (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t) /
+            Real.cosh (2 * t) ^ 2) +
+          (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2) *
+            (Real.exp t / Real.cosh (2 * t)) -
+          (Real.exp (-t) / Real.cosh (2 * t)) : ℝ) : ℂ)) = 0 := by rw [hr1]; simp
+      rw [← h1c]
+      simp only [Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_div,
+        Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_ofNat]
+      ring
+    · have h2c : (((-(2 / Real.cosh (2 * t)) *
+            (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t) /
+              Real.cosh (2 * t) ^ 2) +
+          ((((1 - 3 * t) * Real.cosh (2 * t) - 2 * Real.sinh (2 * t)) * Real.exp t) *
+              Real.cosh (2 * t) ^ 2 -
+            ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t) *
+              (4 * Real.cosh (2 * t) * Real.sinh (2 * t))) /
+            (Real.cosh (2 * t) ^ 2) ^ 2 +
+          ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+            Real.cosh (2 * t) ^ 2) -
+          (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2) *
+            (Real.exp (-t) / Real.cosh (2 * t)) +
+          (Real.exp t / Real.cosh (2 * t)) : ℝ) : ℂ)) = 0 := by rw [hr2]; simp
+      rw [← h2c]
+      simp only [Complex.ofReal_add, Complex.ofReal_sub, Complex.ofReal_mul, Complex.ofReal_div,
+        Complex.ofReal_neg, Complex.ofReal_pow, Complex.ofReal_ofNat]
+      ring_nf
+      simp only [Complex.I_sq, mul_neg, mul_one, neg_mul, sub_neg_eq_add]
+      ring
+  have hint_norm : Integrable (fun t ↦ psi1 t * psi2 t) := by
+    have hfun : (fun t ↦ psi1 t * psi2 t) =
+        fun t ↦ I * (((1 : ℝ) / Real.cosh (2 * t) ^ 2 : ℝ) : ℂ) := by
+      ext t
+      have hexp : Real.exp (-t) * Real.exp t = 1 := by rw [← Real.exp_add]; simp
+      have hc : (Real.exp (-t) / Real.cosh (2 * t)) * (Real.exp t / Real.cosh (2 * t)) =
+          (1 : ℝ) / Real.cosh (2 * t) ^ 2 := by rw [div_mul_div_comm, hexp, ← sq]
+      simpa [psi1, psi2, oneSolitonPsi1_apply, oneSolitonPsi2_apply, Complex.ofReal_mul,
+        mul_left_comm, mul_assoc] using congrArg (fun x : ℝ ↦ I * (x : ℂ)) hc
+    rw [hfun]
+    simpa using (integrable_inv_cosh_sq one_pos).ofReal.const_mul I
+  have hcosh_lb : ∀ t : ℝ, Real.exp (2 * |t|) / 2 ≤ Real.cosh (2 * t) := by
+    intro t
+    rw [Real.cosh_eq]
+    rcases le_total 0 t with ht | ht
+    · rw [abs_of_nonneg ht]; linarith [Real.exp_pos (-(2 * t))]
+    · rw [abs_of_nonpos ht]
+      have hneg : 2 * -t = -(2 * t) := by ring
+      rw [hneg]; linarith [Real.exp_pos (2 * t)]
+  have hinv_cosh_sq_le : ∀ t : ℝ, 1 / Real.cosh (2 * t) ^ 2 ≤ 4 * Real.exp (-4 * |t|) := by
+    intro t
+    have hsq : Real.exp (4 * |t|) / 4 ≤ Real.cosh (2 * t) ^ 2 := by
+      have h1 := pow_le_pow_left₀ (by positivity) (hcosh_lb t) 2
+      have hexp2 : Real.exp (2 * |t|) ^ 2 = Real.exp (4 * |t|) := by
+        rw [← Real.exp_nat_mul]; ring_nf
+      linarith [h1, hexp2]
+    rw [show (-4 * |t| : ℝ) = -(4 * |t|) by ring, Real.exp_neg]
+    calc 1 / Real.cosh (2 * t) ^ 2 ≤ 1 / (Real.exp (4 * |t|) / 4) :=
+          one_div_le_one_div_of_le (by positivity) hsq
+      _ = 4 * (Real.exp (4 * |t|))⁻¹ := by ring
+  have habs_sinh : ∀ t : ℝ, |Real.sinh (2 * t)| ≤ Real.cosh (2 * t) := by
+    intro t
+    exact abs_le.mpr ⟨by linarith [Real.cosh_add_sinh (2 * t), Real.exp_pos (2 * t)],
+      by linarith [Real.cosh_sub_sinh (2 * t), Real.exp_pos (-(2 * t))]⟩
+  have hte : ∀ t : ℝ, |t| ≤ Real.exp |t| := fun t ↦ by linarith [Real.add_one_le_exp |t|]
+  have hint_pert : Integrable (fun t ↦ psi2 t ^ 2 * star (du t) - psi1 t ^ 2 * du t) := by
+    have hsimp : (fun t ↦ psi2 t ^ 2 * star (du t) - psi1 t ^ 2 * du t) =
+        fun t ↦ ((-4 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) /
+          Real.cosh (2 * t) ^ 3 : ℝ) : ℂ) := by
+      ext t
+      have hsum : Real.exp t ^ 2 + Real.exp (-t) ^ 2 = 2 * Real.cosh (2 * t) := by
+        have hexp_sq1 : Real.exp t ^ 2 = Real.exp (2 * t) := by rw [← Real.exp_nat_mul]; ring_nf
+        have hexp_sq2 : Real.exp (-t) ^ 2 = Real.exp (-(2 * t)) := by
+          rw [← Real.exp_nat_mul]; ring_nf
+        rw [hexp_sq1, hexp_sq2, Real.cosh_eq (2 * t)]; ring
+      have hcne : Real.cosh (2 * t) ≠ 0 := (Real.cosh_pos _).ne'
+      have hreal : -(Real.exp t / Real.cosh (2 * t)) ^ 2 *
+          (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2) -
+          (Real.exp (-t) / Real.cosh (2 * t)) ^ 2 *
+          (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2) =
+          -4 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 3 := by
+        rw [div_pow, div_pow, ← mul_sub_right_distrib, ← neg_add', ← add_div, hsum]
+        field_simp [hcne]
+        ring
+      simp only [psi1, psi2, du, oneSolitonPsi1_apply, oneSolitonPsi2_apply, mul_one, one_mul,
+        neg_mul, Complex.star_def, Complex.conj_ofReal]
+      calc (I * ((Real.exp t / Real.cosh (2 * t) : ℝ) : ℂ)) ^ 2 *
+              ((2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) /
+                Real.cosh (2 * t) ^ 2 : ℝ) : ℂ) -
+            ((Real.exp (-t) / Real.cosh (2 * t) : ℝ) : ℂ) ^ 2 *
+              ((2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) /
+                Real.cosh (2 * t) ^ 2 : ℝ) : ℂ)
+          = ((-(Real.exp t / Real.cosh (2 * t)) ^ 2 *
+                (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2) -
+              (Real.exp (-t) / Real.cosh (2 * t)) ^ 2 *
+                (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) /
+                  Real.cosh (2 * t) ^ 2) : ℝ) : ℂ) := by
+            simp only [Complex.ofReal_sub, Complex.ofReal_neg, Complex.ofReal_mul,
+              Complex.ofReal_pow]
+            ring_nf
+            simp only [Complex.I_sq, neg_mul, one_mul]
+        _ = ((-4 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) /
+              Real.cosh (2 * t) ^ 3 : ℝ) : ℂ) := by rw [hreal]
+      congr 1
+      ring
+    rw [hsimp]
+    refine ((TauCeti.integrable_exp_neg_mul_abs (by norm_num : (0 : ℝ) < 3)).const_mul
+        32).mono' ?_ (Eventually.of_forall fun t ↦ ?_)
+    · refine Continuous.aestronglyMeasurable (Complex.continuous_ofReal.comp ?_)
+      exact (continuous_const.mul
+        ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).sub
+          ((continuous_const.mul continuous_id).mul (Real.continuous_sinh.comp
+            (continuous_const.mul continuous_id))))).div
+        ((Real.continuous_cosh.comp (continuous_const.mul continuous_id)).pow 3)
+        fun t ↦ pow_ne_zero 3 (Real.cosh_pos _).ne'
+    · simp only [Complex.norm_real, Real.norm_eq_abs, abs_div, abs_mul, abs_neg]
+      have hcp : 0 < Real.cosh (2 * t) := Real.cosh_pos _
+      rw [abs_pow, abs_of_pos hcp, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
+      have hnum_le : |Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)| ≤
+          (1 + 2 * |t|) * Real.cosh (2 * t) := by
+        calc |Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)|
+            ≤ |Real.cosh (2 * t)| + |2 * t * Real.sinh (2 * t)| := abs_sub _ _
+          _ = Real.cosh (2 * t) + 2 * |t| * |Real.sinh (2 * t)| := by
+              rw [abs_of_pos hcp, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
+          _ ≤ Real.cosh (2 * t) + 2 * |t| * Real.cosh (2 * t) := by gcongr; exact habs_sinh t
+          _ = (1 + 2 * |t|) * Real.cosh (2 * t) := by ring
+      have hexp_comb : Real.exp |t| * Real.exp (-4 * |t|) = Real.exp (-3 * |t|) := by
+        rw [← Real.exp_add]; ring_nf
+      calc 4 * |Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)| / Real.cosh (2 * t) ^ 3
+          ≤ 4 * ((1 + 2 * |t|) * Real.cosh (2 * t)) / Real.cosh (2 * t) ^ 3 := by gcongr
+        _ = 4 * (1 + 2 * |t|) * (1 / Real.cosh (2 * t) ^ 2) := by
+            field_simp [hcp.ne']
+        _ ≤ 4 * (2 * Real.exp |t|) * (4 * Real.exp (-4 * |t|)) := by
+            gcongr
+            · linarith [Real.add_one_le_exp |t|]
+            · exact hinv_cosh_sq_le t
+        _ = 32 * Real.exp (-3 * |t|) := by rw [← hexp_comb]; ring
+        _ ≤ 32 * Real.exp (-(3 * |t|)) := le_of_eq (by ring_nf)
+  have hwr_eq : ∀ t : ℝ, psi2 t * dpsi1 t - psi1 t * dpsi2 t =
+      -(2 * I * ((t / Real.cosh (2 * t) ^ 2 : ℝ) : ℂ)) := by
+    intro t
+    have hcne : Real.cosh (2 * t) ≠ 0 := (Real.cosh_pos _).ne'
+    have hexp : Real.exp t * Real.exp (-t) = 1 := by rw [← Real.exp_add]; simp
+    have hreal : (Real.exp t / Real.cosh (2 * t)) *
+        (-((t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t)) /
+          Real.cosh (2 * t) ^ 2) -
+        (Real.exp (-t) / Real.cosh (2 * t)) *
+        ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+          Real.cosh (2 * t) ^ 2) =
+        -2 * t / Real.cosh (2 * t) ^ 2 := by
+      have hexp' : Real.exp (-t) * Real.exp t = 1 := by rw [← Real.exp_add]; simp
+      field_simp [hcne]
+      linear_combination -(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * hexp -
+        (t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * hexp'
+    simp only [psi1, psi2, dpsi1, dpsi2, oneSolitonPsi1_apply, oneSolitonPsi2_apply,
+      mul_one, one_mul, neg_mul]
+    have hlhs :
+        I * ((Real.exp t / Real.cosh (2 * t) : ℝ) : ℂ) *
+            ((-((t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t)) /
+              Real.cosh (2 * t) ^ 2 : ℝ) : ℂ) -
+          ((Real.exp (-t) / Real.cosh (2 * t) : ℝ) : ℂ) * (I *
+            (((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+              Real.cosh (2 * t) ^ 2 : ℝ) : ℂ)) =
+          I * (((Real.exp t / Real.cosh (2 * t)) *
+              (-((t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t)) /
+                Real.cosh (2 * t) ^ 2) -
+            (Real.exp (-t) / Real.cosh (2 * t)) *
+              ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+                Real.cosh (2 * t) ^ 2) : ℝ) : ℂ) := by
+      simp only [Complex.ofReal_sub, Complex.ofReal_mul]
+      ring
+    rw [hlhs, hreal]
+    rw [show (-2 * t / Real.cosh (2 * t) ^ 2 : ℝ) = -(2 * (t / Real.cosh (2 * t) ^ 2)) by ring]
+    simp only [Complex.ofReal_neg, Complex.ofReal_mul, Complex.ofReal_ofNat]
+    ring
+  have htend_abs : Tendsto (fun t : ℝ ↦ 8 * Real.exp (-3 * |t|)) atTop (𝓝 0) := by
+    have hneg : Tendsto (fun t : ℝ ↦ -3 * |t|) atTop atBot :=
+      tendsto_abs_atTop_atTop.const_mul_atTop_of_neg (by norm_num)
+    simpa using (Real.tendsto_exp_atBot.comp hneg).const_mul 8
+  have htend_abs_bot : Tendsto (fun t : ℝ ↦ 8 * Real.exp (-3 * |t|)) atBot (𝓝 0) := by
+    have hneg : Tendsto (fun t : ℝ ↦ -3 * |t|) atBot atBot :=
+      tendsto_abs_atBot_atTop.const_mul_atTop_of_neg (by norm_num)
+    simpa using (Real.tendsto_exp_atBot.comp hneg).const_mul 8
+  have hbound_wr : ∀ t : ℝ, ‖psi2 t * dpsi1 t - psi1 t * dpsi2 t‖ ≤ 8 * Real.exp (-3 * |t|) := by
+    intro t
+    rw [hwr_eq t, norm_neg, norm_mul, norm_mul, norm_ofNat, Complex.norm_I, mul_one,
+      Complex.norm_real, Real.norm_eq_abs, abs_div, abs_pow, abs_of_pos (Real.cosh_pos _)]
+    have hexp_comb : Real.exp |t| * Real.exp (-4 * |t|) = Real.exp (-3 * |t|) := by
+      rw [← Real.exp_add]; ring_nf
+    calc 2 * (|t| / Real.cosh (2 * t) ^ 2)
+        = 2 * |t| * (1 / Real.cosh (2 * t) ^ 2) := by ring
+      _ ≤ 2 * Real.exp |t| * (4 * Real.exp (-4 * |t|)) := by
+            gcongr
+            · exact hte t
+            · exact hinv_cosh_sq_le t
+      _ = 8 * Real.exp (-3 * |t|) := by rw [← hexp_comb]; ring
+  have hbot : Tendsto (fun t ↦ psi2 t * dpsi1 t - psi1 t * dpsi2 t) atBot (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr
+      (squeeze_zero (fun t ↦ norm_nonneg _) hbound_wr htend_abs_bot)
+  have htop : Tendsto (fun t ↦ psi2 t * dpsi1 t - psi1 t * dpsi2 t) atTop (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr
+      (squeeze_zero (fun t ↦ norm_nonneg _) hbound_wr htend_abs)
+  have hdu0 : du 0 ≠ 0 := by
+    simp [du]
+  have hdlam0 : dlam ≠ 0 := I_ne_zero
+  exact ⟨heig, hpert, hint_norm, hint_pert, hbot, htop, hnorm_ne, hdu0, hdlam0,
+    zs_firstOrder_dlam_eq heig hpert hint_norm hint_pert hbot htop hnorm_ne⟩
+
+/-- Direct `IsZSFirstOrderPert` witness extracted from `isZSFirstOrderPert_oneSoliton_witness`. -/
+theorem isZSFirstOrderPert_oneSoliton :
+    IsZSFirstOrderPert (oneSolitonPotential 1)
+      (fun t ↦ Complex.ofReal
+        (2 * (Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) / Real.cosh (2 * t) ^ 2))
+      I I (oneSolitonPsi1 1) (oneSolitonPsi2 1)
+      (fun t ↦ Complex.ofReal
+        (-(t * Real.cosh (2 * t) + 2 * t * Real.sinh (2 * t)) * Real.exp (-t) /
+          Real.cosh (2 * t) ^ 2))
+      (fun t ↦ I * Complex.ofReal
+        ((t * Real.cosh (2 * t) - 2 * t * Real.sinh (2 * t)) * Real.exp t /
+          Real.cosh (2 * t) ^ 2)) :=
+  isZSFirstOrderPert_oneSoliton_witness.2.1
+
 /-! ### Discrete Modified Ablowitz–Ladik Symmetry and Degree-of-Freedom Counting -/
 
 /-- One step of the discrete modified Ablowitz–Ladik eigenvalue recurrence
@@ -610,6 +987,16 @@ theorem isDiscreteALEigen_neg_z_iff {q r : ℤ → ℂ} {z : ℂ} {psi1 psi2 : �
   · exact ⟨by linear_combination -((-1 : ℂ) ^ p) * h1,
       by linear_combination (-1 : ℂ) ^ p * h2⟩
 
+/-- Concrete non-trivial witness for `IsDiscreteALEigen` with nonzero potentials `q = r = 1`
+and nowhere-vanishing eigenfunction `ψ₁(p) = ψ₂(p) = 2^p`. -/
+theorem isDiscreteALEigen_nonTrivial_witness :
+    IsDiscreteALEigen (fun _ ↦ (1 : ℂ)) (fun _ ↦ (1 : ℂ)) (1 : ℂ)
+      (fun p ↦ (2 : ℂ) ^ p) (fun p ↦ (2 : ℂ) ^ p) := by
+  intro p
+  simp only [isDiscreteALStep_iff, one_mul, inv_one]
+  rw [zpow_add₀ (by norm_num : (2 : ℂ) ≠ 0), zpow_one]
+  exact ⟨by ring, by ring⟩
+
 /-- Degree-of-freedom balance for discrete ZS scattering data: if `2 M` real eigenvalues split
 into `N` complex quadruplets (`4 N` real) and `N_c` real pairs (`2 N_c` real), then
 `2 N + N_c = M`. -/
@@ -624,10 +1011,10 @@ def logBDetEvol (logB0 lam x : ℂ) : ℂ := logB0 - 4 * I * lam ^ 2 * x
 def logRhoDetEvol (logRho0 ξ x : ℂ) : ℂ := logRho0 - 4 * I * ξ ^ 2 * x
 
 theorem logBDetEvol_def (logB0 lam x : ℂ) :
-    logBDetEvol logB0 lam x = logB0 - 4 * I * lam ^ 2 * x := rfl
+    logBDetEvol logB0 lam x = logB0 - 4 * I * lam ^ 2 * x := by rfl
 
 theorem logRhoDetEvol_def (logRho0 ξ x : ℂ) :
-    logRhoDetEvol logRho0 ξ x = logRho0 - 4 * I * ξ ^ 2 * x := rfl
+    logRhoDetEvol logRho0 ξ x = logRho0 - 4 * I * ξ ^ 2 * x := by rfl
 
 @[simp] theorem logBDetEvol_zero (logB0 lam : ℂ) : logBDetEvol logB0 lam 0 = logB0 := by
   simp [logBDetEvol]
@@ -655,7 +1042,7 @@ theorem norm_exp_logRhoDetEvol (logRho0 : ℂ) (ξ x : ℝ) :
 noncomputable def totalPulseEnergy (u : ℝ → ℂ) : ℝ := ∫ t : ℝ, Complex.normSq (u t)
 
 theorem totalPulseEnergy_def (u : ℝ → ℂ) :
-    totalPulseEnergy u = ∫ t : ℝ, Complex.normSq (u t) := rfl
+    totalPulseEnergy u = ∫ t : ℝ, Complex.normSq (u t) := by rfl
 
 /-- Exact energy identity `totalPulseEnergy (oneSolitonPotential η) = 4 η` for `η > 0`. -/
 theorem totalPulseEnergy_oneSoliton {η : ℝ} (hη : 0 < η) :

@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2502_04586.SeamGeometry
+public import Papers.arxiv_2502_04586.Optimization
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Convex.Function
 
@@ -23,9 +24,11 @@ import Mathlib.Topology.Order.Compact
 
 This module formalizes the manufacturing cost model, rectangular sub-ply overlap and trim-loss
 decomposition, continuous seam-count surrogate, reduced manufacturing cost objective, fixed-spool
-equivalence with seam coverage maximization, joint quadratic structure in the spool width, strict
-convexity, unique compact attainment, and closed-form stationary point from Garner and
-Mirzendehdel (`arXiv:2502.04586v1`), proved under standard Lean axioms.
+equivalence with seam coverage maximization, joint quadratic structure in `(x, ws)` and in the
+spool width `ws`, strict convexity in `ws`, joint non-convexity/indefiniteness in `(x, ws)`,
+unique compact attainment in `ws`, joint compact polyhedral QP attainment in `(x, ws)`, and
+closed-form stationary point from Garner and Mirzendehdel (`arXiv:2502.04586v1`), proved under
+standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +47,7 @@ Mirzendehdel (`arXiv:2502.04586v1`), proved under standard Lean axioms.
   `paperPrintedReducedCost_eq_reducedManufacturingCost`,
   `paperPrintedReducedCost_discrepancy_cSeam`, `paperPrintedReducedCost_discrepancy_hSp`,
   `reducedManufacturingCost_eq_affine_of_zero`, `reducedManufacturingCost_le_iff_neg_sum_le`.
-* **Joint quadratic optimization in spool width**: `costQuadCoeff₂`, `costQuadCoeff₂_def`,
+* **Quadratic optimization in spool width `ws`**: `costQuadCoeff₂`, `costQuadCoeff₂_def`,
   `costQuadCoeff₁`, `costQuadCoeff₁_def`, `costQuadCoeff₁_of_zero`, `costQuadCoeff₀`,
   `costQuadCoeff₀_def`, `costQuadCoeff₀_of_zero`, `reducedManufacturingCost_eq_quadratic`,
   `costQuadCoeff₂_pos`, `strictConvexOn_reducedManufacturingCost`,
@@ -53,18 +56,26 @@ Mirzendehdel (`arXiv:2502.04586v1`), proved under standard Lean axioms.
   `existsUnique_isLeast_reducedManufacturingCost_Icc`,
   `isLeast_reducedManufacturingCost_Icc_clamped`, `stationary_le_half_wsMin_of_feasible`,
   `benchmark_fig14_interior_stationary`, `benchmark_fig14_feasible_wing_bundle`.
+* **Joint `(x, ws)` polyhedral QP decomposition, attainment, and indefiniteness**:
+  `jointPolyhedralFeasibleSet`, `jointBranchSubdomain`,
+  `iUnion_jointBranchSubdomain_eq_jointPolyhedralFeasibleSet`, `isClosed_jointBranchSubdomain`,
+  `convex_jointBranchSubdomain`, `isCompact_jointPolyhedralFeasibleSet`,
+  `isCompact_jointBranchSubdomain`, `exists_isLeast_reducedManufacturingCost_joint_on_branch`,
+  `exists_branch_isLeast_reducedManufacturingCost_joint`,
+  `not_convexOn_reducedManufacturingCost_joint`,
+  `not_convexOn_reducedManufacturingCost_joint_feasible_witness`.
 
 ## Source correspondence
 
 * `method.tex` (`arXiv:2502.04586v1`):
-  - Lines 225–234 (`\label{eq:cost}`, Eq. (14)): linear manufacturing cost model
+  - Lines 225–234 (Eq. (14)): linear manufacturing cost model
     $C := A_{\mathrm{mat}} \hat{c}_{\mathrm{mat}} + n_{\mathrm{seam}} \hat{c}_{\mathrm{seam}}$,
     linear spool-width dependence of $\hat{c}_{\mathrm{mat}}$, material decomposition
     $A_{\mathrm{mat}} = A_d + A_l + A_{\mathrm{trim}}$, and linear overlap-area approximation.
   - Lines 234–246 (Eq. (15)): rectangular sub-ply trim loss and overlap-width cancellation.
-  - Lines 247–258 (`\label{eq:reduced_cost}`, Eq. (16)): continuous seam-count surrogate,
+  - Lines 247–258 (Eq. (16)): continuous seam-count surrogate,
     reduced manufacturing cost, fixed-spool equivalence with Eq. (12), and quadratic optimization
-    over $[w_s^{\min}, w_s^{\max}]$.
+    over `(x, ws)` with $w_s \in [w_s^{\min}, w_s^{\max}]$.
 * `results.tex` (`arXiv:2502.04586v1`):
   - Lines 60–70 (Fig. 14): parameters $\hat{a} = 5.0$, $\hat{b} = 1.0$,
     $\hat{c}_{\mathrm{seam}} = 0.01$.
@@ -82,6 +93,13 @@ Mirzendehdel (`arXiv:2502.04586v1`), proved under standard Lean axioms.
   (`paperPrintedReducedCost`), agreement with `reducedManufacturingCost` requires both
   $\bar{h}_{sp} = 1$ and $\hat{c}_{\mathrm{seam}} = 1$; at $\hat{c}_{\mathrm{seam}} = 0.01$
   (`results.tex:68`), they differ (`paperPrintedReducedCost_discrepancy_cSeam`).
+* **Joint indefiniteness in `(x, ws)` (`method.tex:250–257`, Eq. (16))**: Because Eq. (16)
+  contains the bilinear cross-term $-\bar{h}_{sp}\hat{a}_{\mathrm{mat}} w_s \sum_j x_{n^j}^j$,
+  the objective is strictly convex in `ws` for fixed `x` and affine in `x` for fixed `ws`,
+  but not jointly convex in `(x, ws)` even on a single convex `jointBranchSubdomain`
+  (`not_convexOn_reducedManufacturingCost_joint_feasible_witness`); nevertheless, compactness of
+  `jointPolyhedralFeasibleSet` guarantees global and per-branch QP attainment
+  (`exists_branch_isLeast_reducedManufacturingCost_joint`).
 -/
 
 public section
@@ -89,6 +107,7 @@ public section
 namespace Papers.arxiv_2502_04586
 
 open Set
+open scoped InnerProductSpace RealInnerProductSpace
 
 /-! ### Section 1: General Manufacturing Cost and Material Decomposition -/
 
@@ -1000,5 +1019,468 @@ theorem benchmark_fig14_feasible_wing_bundle :
     rw [min_eq_right (hle.trans (by norm_num)), max_eq_left hle]
   rw [hwsOpt] at hclamped
   exact ⟨hsub, heval, hclamped.2⟩
+
+/-! ### Section 5: Joint `(x, ws)` Polyhedral QP Decomposition, Attainment, and Indefiniteness -/
+
+/-- Joint feasible set of seam-layout and spool-width pairs `(x, ws)` with `ws ∈ Set.Icc wsMin
+wsMax` and `x ∈ polyhedralFeasibleSet ... ws ...`. -/
+def jointPolyhedralFeasibleSet {m sCount : ℕ} {vCount : Fin m → ℕ} (numSeams : Fin m → ℕ)
+    {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)] (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ) :
+    Set ((∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ) :=
+  {p | p.2 ∈ Set.Icc wsMin wsMax ∧
+    p.1 ∈ polyhedralFeasibleSet numSeams O n plyPoly stayOutPoly p.2 wl wMin xFlimMin xSmallMin}
+
+theorem jointPolyhedralFeasibleSet_def {m sCount : ℕ} {vCount : Fin m → ℕ}
+    (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ) :
+    jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin =
+      {p | p.2 ∈ Set.Icc wsMin wsMax ∧
+        p.1 ∈ polyhedralFeasibleSet numSeams O n plyPoly stayOutPoly p.2 wl wMin
+          xFlimMin xSmallMin} := by rfl
+
+@[simp, grind =] theorem mem_jointPolyhedralFeasibleSet_iff {m sCount : ℕ} {vCount : Fin m → ℕ}
+    {numSeams : Fin m → ℕ} {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    {O n : Fin m → EuclideanSpace ℝ (Fin 2)}
+    {plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j)}
+    {stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r)}
+    {wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ}
+    {p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ} :
+    p ∈ jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+        xFlimMin xSmallMin ↔
+      p.2 ∈ Set.Icc wsMin wsMax ∧
+        p.1 ∈ polyhedralFeasibleSet numSeams O n plyPoly stayOutPoly p.2 wl wMin
+          xFlimMin xSmallMin := by rfl
+
+/-- Joint linear polyhedral QP subdomain associated to a disjunctive sign-choice `σ`. -/
+def jointBranchSubdomain {m sCount : ℕ} {vCount : Fin m → ℕ} (numSeams : Fin m → ℕ)
+    {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)] (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams) :
+    Set ((∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ) :=
+  {p | p.2 ∈ Set.Icc wsMin wsMax ∧
+    p.1 ∈ branchSubdomain numSeams O n plyPoly stayOutPoly p.2 wl wMin xFlimMin xSmallMin σ}
+
+theorem jointBranchSubdomain_def {m sCount : ℕ} {vCount : Fin m → ℕ} (numSeams : Fin m → ℕ)
+    {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)] (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams) :
+    jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin σ =
+      {p | p.2 ∈ Set.Icc wsMin wsMax ∧
+        p.1 ∈ branchSubdomain numSeams O n plyPoly stayOutPoly p.2 wl wMin
+          xFlimMin xSmallMin σ} := by rfl
+
+@[simp, grind =] theorem mem_jointBranchSubdomain_iff {m sCount : ℕ} {vCount : Fin m → ℕ}
+    {numSeams : Fin m → ℕ} {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    {O n : Fin m → EuclideanSpace ℝ (Fin 2)}
+    {plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j)}
+    {stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r)}
+    {wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ}
+    {σ : SeamBranchChoice m sCount vCount numSeams}
+    {p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ} :
+    p ∈ jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin σ ↔
+      p.2 ∈ Set.Icc wsMin wsMax ∧
+        p.1 ∈ branchSubdomain numSeams O n plyPoly stayOutPoly p.2 wl wMin
+          xFlimMin xSmallMin σ := by rfl
+
+/-- Every joint branch subdomain is contained in `jointPolyhedralFeasibleSet`. -/
+theorem jointBranchSubdomain_subset_jointPolyhedralFeasibleSet {m sCount : ℕ}
+    {vCount : Fin m → ℕ} (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ}
+    [∀ r, NeZero (soVerts r)] (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams) :
+    jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin σ ⊆
+      jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin :=
+  fun _ hp ↦ ⟨hp.1, branchSubdomain_subset_polyhedralFeasibleSet numSeams O n plyPoly stayOutPoly
+    _ wl wMin xFlimMin xSmallMin σ hp.2⟩
+
+/-- Exact union identity: `jointPolyhedralFeasibleSet` equals the union of
+`jointBranchSubdomain ... σ` over the finite branch type `SeamBranchChoice`. -/
+theorem iUnion_jointBranchSubdomain_eq_jointPolyhedralFeasibleSet {m sCount : ℕ}
+    {vCount : Fin m → ℕ} (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ}
+    [∀ r, NeZero (soVerts r)] (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ) :
+    (⋃ σ : SeamBranchChoice m sCount vCount numSeams,
+      jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin σ) =
+      jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin := by
+  ext p
+  simp only [mem_iUnion, mem_jointBranchSubdomain_iff, mem_jointPolyhedralFeasibleSet_iff]
+  constructor
+  · rintro ⟨σ, hws, hx⟩
+    exact ⟨hws, branchSubdomain_subset_polyhedralFeasibleSet numSeams O n plyPoly stayOutPoly
+      p.2 wl wMin xFlimMin xSmallMin σ hx⟩
+  · rintro ⟨hws, hx⟩
+    have hxU : p.1 ∈ ⋃ σ, branchSubdomain numSeams O n plyPoly stayOutPoly p.2 wl wMin
+        xFlimMin xSmallMin σ := by
+      rwa [iUnion_branchSubdomain_eq_polyhedralFeasibleSet]
+    obtain ⟨σ, hσ⟩ := mem_iUnion.mp hxU
+    exact ⟨σ, hws, hσ⟩
+
+private lemma jointBranchSubdomain_eq_inter_wsMax {m sCount : ℕ} {vCount : Fin m → ℕ}
+    (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams) :
+    jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+        xSmallMin σ =
+      (Prod.snd ⁻¹' Set.Icc wsMin wsMax) ∩
+        (⋂ j : Fin m, ⋂ i : Fin (numSeams j),
+          {p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ |
+            p.1 j i.succ - p.1 j i.castSucc - p.2 ≤ -wl}) ∩
+        (Prod.fst ⁻¹' branchSubdomain numSeams O n plyPoly stayOutPoly wsMax wl wMin
+          xFlimMin xSmallMin σ) := by
+  ext p
+  simp only [mem_inter_iff, mem_preimage, mem_iInter, mem_ofPred_eq,
+    mem_jointBranchSubdomain_iff, mem_branchSubdomain_iff]
+  constructor
+  · rintro ⟨hws, h1, h2, h3, h4, h5, h6, h7, h8⟩
+    refine ⟨⟨hws, fun j i ↦ by linarith [(h1 j i).2]⟩,
+      fun j i ↦ ⟨(h1 j i).1, by linarith [(h1 j i).2, hws.2]⟩, h2, h3, h4, h5, h6, h7, h8⟩
+  · rintro ⟨⟨hws, hstep⟩, h1, h2, h3, h4, h5, h6, h7, h8⟩
+    exact ⟨hws, fun j i ↦ ⟨(h1 j i).1, by linarith [hstep j i]⟩, h2, h3, h4, h5, h6, h7, h8⟩
+
+/-- Every joint branch subdomain `jointBranchSubdomain ... σ` is topologically closed. -/
+theorem isClosed_jointBranchSubdomain {m sCount : ℕ} {vCount : Fin m → ℕ}
+    (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams) :
+    IsClosed (jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+      xSmallMin σ) := by
+  rw [jointBranchSubdomain_eq_inter_wsMax]
+  refine IsClosed.inter (IsClosed.inter (isClosed_Icc.preimage continuous_snd)
+    (isClosed_iInter fun j ↦ isClosed_iInter fun i ↦ isClosed_le ?_ continuous_const))
+    ((isClosed_branchSubdomain numSeams O n plyPoly stayOutPoly wsMax wl wMin xFlimMin
+      xSmallMin σ).preimage continuous_fst)
+  fun_prop
+
+private noncomputable def jointSpanDiffLinear {m : ℕ} (numSeams : Fin m → ℕ) (j : Fin m)
+    (i : Fin (numSeams j)) : ((∀ k : Fin m, Fin (numSeams k + 1) → ℝ) × ℝ) →ₗ[ℝ] ℝ where
+  toFun p := p.1 j i.succ - p.1 j i.castSucc - p.2
+  map_add' p q := by simp only [Prod.fst_add, Prod.snd_add, Pi.add_apply]; ring
+  map_smul' c p := by simp only [Prod.smul_fst, Prod.smul_snd, Pi.smul_apply, smul_eq_mul,
+    RingHom.id_apply]; ring
+
+/-- Every joint branch subdomain `jointBranchSubdomain ... σ` is a convex polyhedron over `ℝ`. -/
+theorem convex_jointBranchSubdomain {m sCount : ℕ} {vCount : Fin m → ℕ}
+    (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams) :
+    Convex ℝ (jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+      xSmallMin σ) := by
+  rw [jointBranchSubdomain_eq_inter_wsMax]
+  refine Convex.inter (Convex.inter ((convex_Icc wsMin wsMax).linear_preimage
+      (LinearMap.snd ℝ (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) ℝ))
+    (convex_iInter fun j ↦ convex_iInter fun i ↦ ?_))
+    ((convex_branchSubdomain numSeams O n plyPoly stayOutPoly wsMax wl wMin xFlimMin
+      xSmallMin σ).linear_preimage (LinearMap.fst ℝ (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) ℝ))
+  exact (convex_Iic (-wl)).linear_preimage (jointSpanDiffLinear numSeams j i)
+
+/-- `jointPolyhedralFeasibleSet` is topologically closed. -/
+theorem isClosed_jointPolyhedralFeasibleSet {m sCount : ℕ} {vCount : Fin m → ℕ}
+    (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ) :
+    IsClosed (jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+      xFlimMin xSmallMin) := by
+  rw [← iUnion_jointBranchSubdomain_eq_jointPolyhedralFeasibleSet]
+  exact isClosed_iUnion_of_finite (isClosed_jointBranchSubdomain numSeams O n plyPoly stayOutPoly
+    wsMin wsMax wl wMin xFlimMin xSmallMin)
+
+/-- `jointPolyhedralFeasibleSet` is compact in the joint product topology on `(x, ws)`. -/
+theorem isCompact_jointPolyhedralFeasibleSet {m sCount : ℕ} {vCount : Fin m → ℕ}
+    (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ) :
+    IsCompact (jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+      xFlimMin xSmallMin) := by
+  have hprod : IsCompact ((polyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMax wl wMin
+      xFlimMin xSmallMin) ×ˢ Set.Icc wsMin wsMax) :=
+    (isCompact_polyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMax wl wMin
+      xFlimMin xSmallMin).prod isCompact_Icc
+  refine hprod.of_isClosed_subset (isClosed_jointPolyhedralFeasibleSet numSeams O n plyPoly
+    stayOutPoly wsMin wsMax wl wMin xFlimMin xSmallMin) fun p hp ↦ ?_
+  rw [mem_jointPolyhedralFeasibleSet_iff, mem_polyhedralFeasibleSet_iff,
+    isPolyhedralStayOutFeasible_iff] at hp
+  refine ⟨?_, hp.1⟩
+  rw [mem_polyhedralFeasibleSet_iff, isPolyhedralStayOutFeasible_iff]
+  rcases hp.2 with ⟨h1, h2, h3, h4, h5, h6, h7⟩
+  exact ⟨fun j i ↦ ⟨(h1 j i).1, by
+    have h2 := (h1 j i).2
+    rw [subPlyWidth_le_iff] at h2 ⊢
+    exact h2.trans (sub_le_sub_right hp.1.2 wl)⟩, h2, h3, h4, h5, h6, h7⟩
+
+/-- Every joint branch subdomain `jointBranchSubdomain ... σ` is compact. -/
+theorem isCompact_jointBranchSubdomain {m sCount : ℕ} {vCount : Fin m → ℕ}
+    (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ} [∀ r, NeZero (soVerts r)]
+    (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams) :
+    IsCompact (jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+      xSmallMin σ) :=
+  (isCompact_jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+    xFlimMin xSmallMin).of_isClosed_subset
+    (isClosed_jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+      xSmallMin σ)
+    (jointBranchSubdomain_subset_jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin
+      wsMax wl wMin xFlimMin xSmallMin σ)
+
+/-- Joint continuity of `reducedManufacturingCost` in `(x, ws)`. -/
+theorem continuous_reducedManufacturingCost_joint (aDesign aHat bHat cSeam hSp : ℝ) {m : ℕ}
+    (numSeams : Fin m → ℕ) :
+    Continuous (fun p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ ↦
+      reducedManufacturingCost aDesign aHat bHat cSeam hSp p.1 p.2) := by
+  simp_rw [reducedManufacturingCost_apply]
+  fun_prop
+
+/-- Every nonempty convex polyhedral joint branch subdomain attains its minimum of
+`reducedManufacturingCost`. -/
+theorem exists_isLeast_reducedManufacturingCost_joint_on_branch (aDesign aHat bHat cSeam hSp : ℝ)
+    {m sCount : ℕ} {vCount : Fin m → ℕ} (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ}
+    [∀ r, NeZero (soVerts r)] (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (σ : SeamBranchChoice m sCount vCount numSeams)
+    (hne : (jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+      xSmallMin σ).Nonempty) :
+    ∃ pBranch ∈ jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+        xFlimMin xSmallMin σ,
+      IsLeast ((fun p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ ↦
+          reducedManufacturingCost aDesign aHat bHat cSeam hSp p.1 p.2) ''
+          jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+            xSmallMin σ)
+        (reducedManufacturingCost aDesign aHat bHat cSeam hSp pBranch.1 pBranch.2) := by
+  obtain ⟨_, ⟨pBranch, hp, rfl⟩, hy⟩ :=
+    ((isCompact_jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+      xSmallMin σ).image (continuous_reducedManufacturingCost_joint aDesign aHat bHat cSeam hSp
+        numSeams)).exists_isLeast (hne.image _)
+  exact ⟨pBranch, hp, ⟨mem_image_of_mem _ hp, hy⟩⟩
+
+/-- Global joint attainment and polyhedral QP decomposition over `(x, ws)`: if
+`jointPolyhedralFeasibleSet` is nonempty, there exist a branch `σ*` and a joint pair
+`(x*, ws*) ∈ jointBranchSubdomain ... σ*` minimizing `reducedManufacturingCost` simultaneously
+over `jointPolyhedralFeasibleSet` and over the convex-polyhedral quadratic program
+`jointBranchSubdomain ... σ*`. -/
+theorem exists_branch_isLeast_reducedManufacturingCost_joint (aDesign aHat bHat cSeam hSp : ℝ)
+    {m sCount : ℕ} {vCount : Fin m → ℕ} (numSeams : Fin m → ℕ) {soVerts : Fin sCount → ℕ}
+    [∀ r, NeZero (soVerts r)] (O n : Fin m → EuclideanSpace ℝ (Fin 2))
+    (plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j))
+    (stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r))
+    (wsMin wsMax wl wMin xFlimMin xSmallMin : ℝ)
+    (hne : (jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+      xFlimMin xSmallMin).Nonempty) :
+    ∃ σStar : SeamBranchChoice m sCount vCount numSeams,
+      ∃ pStar ∈ jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+          xFlimMin xSmallMin σStar,
+        IsLeast ((fun p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ ↦
+            reducedManufacturingCost aDesign aHat bHat cSeam hSp p.1 p.2) ''
+            jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+              xFlimMin xSmallMin)
+          (reducedManufacturingCost aDesign aHat bHat cSeam hSp pStar.1 pStar.2) ∧
+        IsLeast ((fun p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ ↦
+            reducedManufacturingCost aDesign aHat bHat cSeam hSp p.1 p.2) ''
+            jointBranchSubdomain numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin
+              xSmallMin σStar)
+          (reducedManufacturingCost aDesign aHat bHat cSeam hSp pStar.1 pStar.2) := by
+  obtain ⟨_, ⟨pStar, hp_mem, rfl⟩, hy_le⟩ :=
+    ((isCompact_jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly wsMin wsMax wl wMin
+      xFlimMin xSmallMin).image (continuous_reducedManufacturingCost_joint aDesign aHat bHat cSeam
+        hSp numSeams)).exists_isLeast (hne.image _)
+  obtain ⟨σStar, hp_branch⟩ := mem_iUnion.mp (show pStar ∈ ⋃ σ, jointBranchSubdomain numSeams O n
+    plyPoly stayOutPoly wsMin wsMax wl wMin xFlimMin xSmallMin σ by
+    rwa [iUnion_jointBranchSubdomain_eq_jointPolyhedralFeasibleSet])
+  refine ⟨σStar, pStar, hp_branch, ⟨mem_image_of_mem _ hp_mem, hy_le⟩,
+    ⟨mem_image_of_mem _ hp_branch, fun z ⟨w, hw_branch, hzw⟩ ↦ hzw ▸ hy_le (mem_image_of_mem _
+      (jointBranchSubdomain_subset_jointPolyhedralFeasibleSet numSeams O n plyPoly stayOutPoly
+        wsMin wsMax wl wMin xFlimMin xSmallMin σStar hw_branch))⟩⟩
+
+/-- Joint non-convexity (indefiniteness) of `reducedManufacturingCost` in `(x, ws)`: whenever
+`0 < aHat`, `0 < hSp`, and at least one ply has `0 < numSeams j₀`, the bilinear cross-term
+`-hSp * aHat * ws * ∑ j, x j (Fin.last (numSeams j))` prevents `reducedManufacturingCost` from
+being jointly convex on `Set.univ`. -/
+theorem not_convexOn_reducedManufacturingCost_joint (aDesign : ℝ) {aHat : ℝ} (bHat cSeam : ℝ)
+    {hSp : ℝ} {m : ℕ} {numSeams : Fin m → ℕ}
+    (ha : 0 < aHat) (hh : 0 < hSp) (hne : ∃ j : Fin m, 0 < numSeams j) :
+    ¬ ConvexOn ℝ Set.univ (fun p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ ↦
+      reducedManufacturingCost aDesign aHat bHat cSeam hSp p.1 p.2) := by
+  intro hconv
+  obtain ⟨j₀, hj₀⟩ := hne
+  let N : ℝ := ∑ j : Fin m, (numSeams j : ℝ)
+  have hN_pos : 0 < N := Finset.sum_pos' (fun j _ ↦ Nat.cast_nonneg _)
+    ⟨j₀, Finset.mem_univ j₀, Nat.cast_pos.mpr hj₀⟩
+  let e : ∀ j : Fin m, Fin (numSeams j + 1) → ℝ := fun j i ↦
+    if j = j₀ ∧ i.val = numSeams j₀ then 1 else 0
+  have he0 : ∀ j : Fin m, e j 0 = 0 := fun j ↦ by simp [e, hj₀.ne]
+  have he_sum : ∑ j : Fin m, e j (Fin.last (numSeams j)) = 1 := by
+    rw [Finset.sum_eq_single j₀]
+    · simp [e]
+    · intro j _ hj; simp [e, hj]
+    · intro hj; exact False.elim (hj (Finset.mem_univ j₀))
+  let p₁ : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ := (0, 0)
+  let p₂ : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ := ((2 * N) • e, 1)
+  have hmid := hconv.2 (mem_univ p₁) (mem_univ p₂) (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
+  have hmid_eq : (1 / 2 : ℝ) • p₁ + (1 / 2 : ℝ) • p₂ = (N • e, 1 / 2) := by
+    ext j i
+    · simp [p₁, p₂, smul_smul]
+    · simp [p₁, p₂]
+  rw [hmid_eq] at hmid
+  have h0_zero : ∀ j : Fin m, (0 : ∀ k : Fin m, Fin (numSeams k + 1) → ℝ) j 0 = 0 := fun _ ↦ rfl
+  have h2N_zero : ∀ j : Fin m, ((2 * N) • e) j 0 = 0 := fun j ↦ by
+    simp [Pi.smul_apply, he0 j]
+  have hN_zero : ∀ j : Fin m, (N • e) j 0 = 0 := fun j ↦ by
+    simp [Pi.smul_apply, he0 j]
+  have hs0 : ∑ j : Fin m, (0 : ∀ k : Fin m, Fin (numSeams k + 1) → ℝ) j (Fin.last (numSeams j)) =
+      0 := by simp
+  have hs2N : ∑ j : Fin m, ((2 * N) • e) j (Fin.last (numSeams j)) = 2 * N := by
+    simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, he_sum, mul_one]
+  have hsN : ∑ j : Fin m, (N • e) j (Fin.last (numSeams j)) = N := by
+    simp only [Pi.smul_apply, smul_eq_mul, ← Finset.mul_sum, he_sum, mul_one]
+  dsimp only [p₁, p₂] at hmid
+  rw [reducedManufacturingCost_eq_quadratic, reducedManufacturingCost_eq_quadratic,
+    reducedManufacturingCost_eq_quadratic, costQuadCoeff₂_def, costQuadCoeff₁_of_zero _ _ _ _ _
+      hN_zero, costQuadCoeff₀_of_zero _ _ _ _ hN_zero, costQuadCoeff₁_of_zero _ _ _ _ _ h0_zero,
+    costQuadCoeff₀_of_zero _ _ _ _ h0_zero, costQuadCoeff₁_of_zero _ _ _ _ _ h2N_zero,
+    costQuadCoeff₀_of_zero _ _ _ _ h2N_zero, hs0, hs2N, hsN] at hmid
+  simp only [smul_eq_mul] at hmid
+  have hprod : 0 < aHat * hSp * N := mul_pos (mul_pos ha hh) hN_pos
+  linarith
+
+/-- Joint non-convexity holds even inside a single nonempty convex polyhedral branch
+`jointBranchSubdomain`: on a 1-ply, 1-seam unit-square configuration (`ws ∈ [4/5, 6/5]`, `wl = 0`,
+`wMin = 1/10`), both `(3/10, 9/10)` and `(7/10, 11/10)` lie in the same convex branch `σ`, yet the
+midpoint `(1/2, 1)` has strictly larger cost `350/100 > 349/100`. -/
+theorem not_convexOn_reducedManufacturingCost_joint_feasible_witness :
+    let m : ℕ := 1
+    let sCount : ℕ := 0
+    let vCount : Fin m → ℕ := fun _ ↦ 4
+    let numSeams : Fin m → ℕ := fun _ ↦ 1
+    let soVerts : Fin sCount → ℕ := fun _ ↦ 4
+    let O : Fin m → EuclideanSpace ℝ (Fin 2) := fun _ ↦ 0
+    let n : Fin m → EuclideanSpace ℝ (Fin 2) := fun _ ↦ !₂[1, 0]
+    let plyPoly : ∀ j, Polygon (EuclideanSpace ℝ (Fin 2)) (vCount j) :=
+      fun _ ↦ Polygon.unitSquarePolygon
+    let stayOutPoly : ∀ r, Polygon (EuclideanSpace ℝ (Fin 2)) (soVerts r) := fun r ↦ Fin.elim0 r
+    let σ : SeamBranchChoice m sCount vCount numSeams :=
+      ⟨fun _ _ ↦ true, fun _ _ _ ↦ true, fun _ _ r ↦ Fin.elim0 r,
+        fun j _ k ↦ decide (⟪plyPoly j k - O j, n j⟫_ℝ ≤ 0),
+        fun j _ k ↦ decide (⟪plyPoly j k - O j, n j⟫_ℝ ≤ 0)⟩
+    let D := jointBranchSubdomain numSeams O n plyPoly stayOutPoly (4 / 5) (6 / 5) 0 (1 / 10)
+      0 0 σ
+    let p₁ : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ :=
+      (fun _ i ↦ if i.val = 0 then 0 else 3 / 10, 9 / 10)
+    let p₂ : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ :=
+      (fun _ i ↦ if i.val = 0 then 0 else 7 / 10, 11 / 10)
+    p₁ ∈ D ∧ p₂ ∈ D ∧
+      ¬ ConvexOn ℝ D (fun p : (∀ j : Fin m, Fin (numSeams j + 1) → ℝ) × ℝ ↦
+        reducedManufacturingCost 1 1 1 1 1 p.1 p.2) := by
+  intro m sCount vCount numSeams soVerts O n plyPoly stayOutPoly σ D p₁ p₂
+  have hvert : ∀ k : Fin 4, ⟪plyPoly 0 k - O 0, n 0⟫_ℝ = 0 ∨
+      ⟪plyPoly 0 k - O 0, n 0⟫_ℝ = 1 := by
+    intro k
+    rw [PiLp.inner_apply, Fin.sum_univ_two]
+    fin_cases k <;> simp [plyPoly, O, n]
+  have hmem_of_bounds : ∀ {x₁ ws : ℝ}, 1 / 10 ≤ x₁ → x₁ ≤ ws → x₁ ≤ 1 →
+      4 / 5 ≤ ws → ws ≤ 6 / 5 →
+      ((fun (_ : Fin 1) (i : Fin 2) ↦ if i.val = 0 then 0 else x₁), ws) ∈ D := by
+    intro x₁ ws hx_lo hx_ws hx_1 hws_lo hws_hi
+    rw [mem_jointBranchSubdomain_iff, mem_branchSubdomain_iff]
+    refine ⟨⟨hws_lo, hws_hi⟩, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · intro j i
+      obtain rfl : j = 0 := Fin.eq_zero j
+      obtain rfl : i = 0 := Fin.eq_zero i
+      exact ⟨by simp; linarith, by simp; linarith⟩
+    · intro s₁ s₂ hne _; exfalso; apply hne
+      rcases s₁ with ⟨j₁, i₁⟩; rcases s₂ with ⟨j₂, i₂⟩
+      obtain rfl : j₁ = 0 := Fin.eq_zero j₁
+      obtain rfl : j₂ = 0 := Fin.eq_zero j₂
+      obtain rfl : i₁ = 0 := Fin.eq_zero i₁
+      obtain rfl : i₂ = 0 := Fin.eq_zero i₂
+      rfl
+    · intro s₁ s₂ _ h12 _ _
+      have hj1 : s₁.1 = 0 := Fin.eq_zero s₁.1
+      have hj2 : s₂.1 = 0 := Fin.eq_zero s₂.1
+      rw [hj1, hj2] at h12
+      exact False.elim (h12 (lineDet_self _))
+    · intro _ _ r; exact Fin.elim0 r
+    · intro j i k _
+      obtain rfl : j = 0 := Fin.eq_zero j
+      obtain rfl : i = 0 := Fin.eq_zero i
+      rcases hvert k with hk | hk <;>
+        · dsimp [σ]; split_ifs <;> simp_all; linarith
+    · intro j i k _
+      obtain rfl : j = 0 := Fin.eq_zero j
+      obtain rfl : i = 0 := Fin.eq_zero i
+      rcases hvert k with hk | hk <;>
+        · dsimp [σ]; split_ifs <;> simp_all; linarith
+    · intro j i
+      obtain rfl : j = 0 := Fin.eq_zero j
+      fin_cases i <;> simp; linarith
+    · intro j; obtain rfl : j = 0 := Fin.eq_zero j; simp
+  have hp₁ : p₁ ∈ D := hmem_of_bounds (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  have hp₂ : p₂ ∈ D := hmem_of_bounds (by norm_num) (by norm_num) (by norm_num)
+    (by norm_num) (by norm_num)
+  refine ⟨hp₁, hp₂, fun hconv ↦ ?_⟩
+  have hmid := hconv.2 hp₁ hp₂ (by norm_num : (0 : ℝ) ≤ 1 / 2)
+    (by norm_num : (0 : ℝ) ≤ 1 / 2) (by norm_num : (1 / 2 : ℝ) + 1 / 2 = 1)
+  have hsum_eval : ∀ x₁ ws : ℝ,
+      reducedManufacturingCost 1 1 1 1 1
+          (fun (_ : Fin 1) (i : Fin 2) ↦ if i.val = 0 then 0 else x₁) ws =
+        (1 + (ws - x₁)) * (ws + 1) + (ws - x₁) := fun x₁ ws ↦ by
+    rw [reducedManufacturingCost_apply]
+    have hs1 : (∑ j : Fin 1, ∑ i : Fin (numSeams j),
+        (ws - ((if i.succ.val = 0 then (0 : ℝ) else x₁) -
+          (if i.castSucc.val = 0 then (0 : ℝ) else x₁))) * 1) = ws - x₁ := by
+      rw [Fin.sum_univ_one]
+      simp [numSeams]
+    have hs2 : (∑ j : Fin 1, ((numSeams j : ℝ) * ws -
+        (if (Fin.last (numSeams j)).val = 0 then (0 : ℝ) else x₁))) = ws - x₁ := by
+      rw [Fin.sum_univ_one]
+      simp [numSeams]
+    rw [hs1, hs2]; ring
+  have hmid_val : ((1 / 2 : ℝ) • p₁ + (1 / 2 : ℝ) • p₂) =
+      ((fun (_ : Fin 1) (i : Fin 2) ↦ if i.val = 0 then 0 else (1 / 2 : ℝ)), 1) := by
+    ext j i
+    · fin_cases j; fin_cases i <;> simp [p₁, p₂]; norm_num
+    · simp [p₁, p₂]; norm_num
+  rw [hmid_val] at hmid
+  dsimp only [p₁, p₂] at hmid
+  rw [hsum_eval, hsum_eval, hsum_eval] at hmid
+  norm_num at hmid
 
 end Papers.arxiv_2502_04586

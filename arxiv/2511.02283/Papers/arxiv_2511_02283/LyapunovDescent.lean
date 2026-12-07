@@ -16,8 +16,9 @@ public import Papers.arxiv_2511_02283.PathGraph
 
 Lyapunov potential functions $V$ and $\hat{V}$, genuine-carrier counterexamples to the unamended
 Lemma 1 and $\tau = \rho$ primal-dual dynamics, and repaired stepsize
-coefficients and quadratic sandwich bounds (`\label{def hat V}`–`\label{Vk leq hat Vk}`) from Ou,
-Wang, Liu, and Lu (`arXiv:2511.02283v1`), formalized under standard Lean axioms.
+coefficients and quadratic sandwich bounds (Appendix C, Eqs. (53)–(55),
+`single-column_SupplementaryMaterial.tex:807-823`) from Ou, Wang, Liu, and Lu
+(`arXiv:2511.02283v1`), formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -37,14 +38,14 @@ Wang, Liu, and Lu (`arXiv:2511.02283v1`), formalized under standard Lean axioms.
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Section IV-A `\label{def parameter}`–`\label{Lemma vk+1 - vk}` (eqs. (23)–(29)):
+- Section IV-A, Lemma 1 and Eqs. (23)–(29) (`single-column_SupplementaryMaterial.tex:420-454`):
   `lyapunovV`, `lemma1_unamended_counterexample`,
   `dpp2State_tau_eq_rho_divergence_counterexample`, `lyapXi1`–`lyapXi7`, `noiseWeightD1`,
   `noiseWeightD2`.
-- Section IV-A `\label{theorem:nonconvex}` and Appendix C `\label{def hat V}`–`\label{Vk leq hat
-  Vk}` (eqs. (53)–(55)): `lyapunovHatV`, `lyapZeta1`–`lyapZeta5`, `lyapZeta3_pos`,
-  `one_le_lyapZeta4`, `lyapunovV_ge_zeta3_mul_hatV`, `lyapunovV_le_zeta4_mul_hatV`,
-  `lyapunovV_le_unamended_zeta4_counterexample`.
+- Section IV-A, Theorem 1 (`single-column_SupplementaryMaterial.tex:480-498`) and Appendix C,
+  Eqs. (53)–(55) (`single-column_SupplementaryMaterial.tex:807-823`): `lyapunovHatV`,
+  `lyapZeta1`–`lyapZeta5`, `lyapZeta3_pos`, `one_le_lyapZeta4`, `lyapunovV_ge_zeta3_mul_hatV`,
+  `lyapunovV_le_zeta4_mul_hatV`, `lyapunovV_le_unamended_zeta4_counterexample`.
 
 ## Formalization Notes
 
@@ -249,7 +250,7 @@ theorem dpp2State_shiftedQuadObjectives_step_zero {a : EuclideanSpace ℝ (Fin 1
 `arXiv:2511.02283v1`: on the $3$-node connected path graph `pathMatrixL3 1` and $1$-smooth
 bounded-below Polyak–Łojasiewicz objective family `shiftedQuadObjectives a` ($a \ne 0$),
 (i) explicit parameters satisfying all of the unamended inequalities (23)–(27)
-(`\label{def parameter}` and `\label{range c alpha gamma}`–`\label{range alpha}`), together with
+(`single-column_SupplementaryMaterial.tex:420-436`), together with
 $0 < \beta < \alpha / \bar{\lambda}_{\mathbf{L}}$ and $\bar{\lambda}_{\mathbf{G}} = \bar{g}$,
 exist, and (ii) every parameter tuple $(\bar{c}_\alpha, \bar{c}_\theta, \rho, \bar{g}, \alpha,
 \beta)$ satisfying those hypotheses and every mixing sequence $\eta^k \in (0, 1)$ produces

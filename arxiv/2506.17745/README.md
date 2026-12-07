@@ -1,10 +1,12 @@
 # A Quantitative Cramér–Wold Theorem for Zolotarev Distances
 
-Lean 4 formalization of Sergey G. Bobkov and Friedrich Götze, *A Quantitative Cramér–Wold Theorem for Zolotarev Distances* (`arXiv:2506.17745`, June 2025).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sergey G. Bobkov and Friedrich Götze, *A Quantitative Cramér–Wold Theorem for Zolotarev Distances* (`arXiv:2506.17745v1`, June 2025).
 
 ## Formalization Notes
 
-Source: Sergey G. Bobkov and Friedrich Götze, *A Quantitative Cramér–Wold Theorem for Zolotarev Distances* (`arXiv:2506.17745`, version `v1` dated 2025-06-21; `Cramer-Wold.for.Zolotarev.distance.4.tex`).
+Source: Sergey G. Bobkov and Friedrich Götze, *A Quantitative Cramér–Wold Theorem for Zolotarev Distances* (`arXiv:2506.17745v1`, dated 2025-06-21; `Cramer-Wold.for.Zolotarev.distance.4.tex`).
 
 ### 1. Theorem 1.2, eq. `(1.4)`: scaling exponent of `b` (`b^{1 - β}` vs. `b^{p(1 - β)}`)
 
@@ -16,12 +18,17 @@ Source: Sergey G. Bobkov and Friedrich Götze, *A Quantitative Cramér–Wold Th
 - **Non-vacuity witness**: `Papers.arxiv_2506_17745.theorem_1_2_hypotheses_nonvacuous` (`Papers/arxiv_2506_17745/Counterexample.lean`) exhibits a concrete pair of probability measures on `ℝ^2` (`d = 2, p = 2, q = 3, b = 1`) supported on the closed unit ball satisfying all hypotheses of Theorem 1.2 and Corollary 1.3 with strictly positive Zolotarev distance `ζ_2(μ, ν) ≥ 1/2`.
 - **Formalization**: Replacing `b^{1 - β}` with `b^{p(1 - β)}` restores homogeneity of degree `p`, matches the Section 7 homogeneity reduction to `b = 1` (`Cramer-Wold.for.Zolotarev.distance.4.tex:1113-1114`), reduces to `b^{1 - β}` when `p = 1` (Theorem 1.1), and leaves Corollary 1.3 (`b = 1`) unchanged. The amended inequality is formalized and proved in `Papers.arxiv_2506_17745.theorem_1_2_zolotarev_cramer_wold` (`Papers/arxiv_2506_17745/MainTheorem.lean`), and Corollary 1.3 is derived from it in `Papers.arxiv_2506_17745.corollary_1_3_zolotarev_unit_ball`.
 
+### 2. Theorem 1.2 and Corollary 1.3: order `p ≥ 1` and matching mixed moments up to order `p - 1`
+
+- **Location**: `Cramer-Wold.for.Zolotarev.distance.4.tex`, lines 193–215 and 228–252 (definition of `ζ_p`, Theorem 1.2, and Corollary 1.3).
+- **Standing hypotheses**: Section 1 defines `ζ_p` for an integer order `p ≥ 1` (line 194) and notes immediately after Theorem 1.2 (lines 240–241) that the inequality requires `μ` and `ν` to have equal mixed moments up to order `p - 1` so that both sides are finite. In Lean, `theorem_1_2_zolotarev_cramer_wold` and `corollary_1_3_zolotarev_unit_ball` take `1 ≤ p` and `HasEqualMomentsUpTo p μ ν` explicitly (guarding against `ENNReal.toReal ⊤ = 0` totalization when `ζ_p(μ, ν) = ∞`), while `theorem_1_1_wasserstein_cramer_wold`, `corollary_1_2_wasserstein_unit_ball`, `theorem_1_2_zolotarev_cramer_wold`, and `corollary_1_3_zolotarev_unit_ball` hold for all `d : ℕ` without requiring `1 ≤ d`.
+
 ## Source & Attribution
 
 - **Title**: *A Quantitative Cramér–Wold Theorem for Zolotarev Distances*
 - **Author(s)**: Sergey G. Bobkov, Friedrich Götze
 - **Copyright**: Copyright © 2025 Sergey G. Bobkov, Friedrich Götze (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.17745 (`arXiv:2506.17745`, version `v1` dated 2025-06-21); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2506.17745 (`arXiv:2506.17745v1`, dated 2025-06-21); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -36,7 +43,6 @@ All definitions, intermediate lemmas, propositions, remarks, theorems, and corol
 
 | Module | Contents |
 |---|---|
-| `Papers/arxiv_2506_17745.lean` | Top-level entry point re-exporting all submodules |
 | `Papers/arxiv_2506_17745/Defs.lean` | Multi-index derivatives, moment classes `𝔓_q(b)`, Zolotarev seminorms/distances `ζ_p`, max-sliced `ζ_p`, exponents `β` |
 | `Papers/arxiv_2506_17745/ZolotarevSeminorm.lean` | Section 1 lower bound and scaling homogeneity; Section 2 Lemmas 2.1–2.2, Remark 2.3, Corollary 2.4 |
 | `Papers/arxiv_2506_17745/Smoothing.lean` | Section 3 Proposition 3.1, Lemma 3.2, Corollary 3.3, and Fourier/moment smoothing bridges for Section 7 |

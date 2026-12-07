@@ -42,13 +42,13 @@ partition-refinement bounds for `arXiv:2506.04215v1` under standard Lean axioms.
 
 ## Source correspondence
 
-- Appendix F.1, Lemma 4 (`\label{dtl}`, `appendix.tex:455-471`): `visBuffer`,
+- Appendix F.1, Lemma 4 (`appendix.tex:455-471`): `visBuffer`,
   `groupDistPartition_le_of_isGroupLocalMovementTraj`, `distPartition_le_of_isLocalMovementTraj`,
   `GeneralizedLIMDP.dependence_time_reward`, `StandardLIMDP.dependence_time_reward`.
 - Appendix F.1 (`appendix.tex:574, 701, 766-773`): `IsGroupLocalMovementTraj.splice`,
   `IsLocalMovementTraj.splice`, `groupDistPartition_le_bind_of_isGroupLocalMovementTraj`,
   `iterDistPartition`, `distPartition_le_iterated_bind_of_isLocalMovementTraj`.
-- Appendix F.2, Lemma 11 (`\label{dtl_transition}`, `appendix.tex:801-808, 845-848, 1042-1058`):
+- Appendix F.2, Lemma 11 (`appendix.tex:801-808, 845-848, 1042-1058`):
   `GeneralizedLIMDP.dependence_time_transition`,
   `GeneralizedLIMDP.dependence_time_transition_apply`,
   `GeneralizedLIMDP.jointTransition_eq_iterDistPartition`.

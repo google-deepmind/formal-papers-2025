@@ -48,7 +48,7 @@ and Nisheeth K. Vishnoi, *"Perturbation Bounds for Low-Rank Inverse Approximatio
 
 ## Formalization notes
 
-- Supports the repaired log-free proofs of Theorems `\label{theo: main00}` and `\label{theo: main0}`
+- Supports the repaired log-free proofs of Theorem 5.2 and Theorem 5.1
   in `Papers.arxiv_2510_25571.SpectralDecayRefinement` (see `README.md`,
   `## Formalization Notes`).
 -/
@@ -749,7 +749,7 @@ theorem norm_rectContourIntegral_secondOrderRemainder_le {A E : Matrix ι ι ℝ
           exact Or.inr ⟨by simpa [z, Complex.add_re] using ha_mem,
             by simpa [z, Complex.add_im] using ht⟩
         have hQ : ‖complexResolvent A z * (specProjCompl hA I_r).toComplex‖ ≤ d_out⁻¹ :=
-          (norm_complexResolvent_mul_specProjCompl_le hA I_r hd_out hout_a).trans
+          (norm_complexResolvent_mul_specProjCompl_le hA I_r hd_out (hzA z hzS) hout_a).trans
             (inv_anti₀ hd_out ((Real.sqrt_sq hd_out.le).symm.trans_le
               (Real.sqrt_le_sqrt (by nlinarith))))
         have hRA : ‖complexResolvent A z‖ ≤ (Real.sqrt (t ^ 2 + d_AE ^ 2))⁻¹ :=

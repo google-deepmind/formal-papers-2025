@@ -1,14 +1,16 @@
 # Formalization of *An optimization-based approach to ranking aggregation with weak order outputs*
 
-Lean 4 formalization of Juan A. Aledo, Concepción Domínguez, Juan de Dios Jaime-Alcántara, and Mercedes Landete, *An optimization-based approach to ranking aggregation with weak order outputs* (`arXiv:2511.19345v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Juan A. Aledo, Concepción Domínguez, Juan de Dios Jaime-Alcántara, and Mercedes Landete, *An optimization-based approach to ranking aggregation with weak order outputs* (`arXiv:2511.19345v2`).
 
 ## Formalization Notes
 
-Notes on source discrepancies encountered while formalizing Juan A. Aledo, Concepción Domínguez, Juan de Dios Jaime-Alcántara, and Mercedes Landete, *An optimization-based approach to ranking aggregation with weak order outputs* (`arXiv:2511.19345v1`, `main.tex`).
+Notes on source discrepancies encountered while formalizing Juan A. Aledo, Concepción Domínguez, Juan de Dios Jaime-Alcántara, and Mercedes Landete, *An optimization-based approach to ranking aggregation with weak order outputs* (`arXiv:2511.19345v2`, `main.tex`).
 
 ### 1. Example 4 Unconstrained OBOP Objective Value (`main.tex:750`)
 
-- **Location**: `main.tex:750` in Example 4 (§4.2, `arXiv:2511.19345v1`).
+- **Location**: `main.tex:750` in Example 4 (§4.2, `arXiv:2511.19345v2`).
 - **Source statement**: For the 10-item pair order matrix `C` (`ex4Mat` / `ex4C`), the text states that solving the unconstrained OBOP yields two optimal weak orders, `6 | 9 | 5 | 3 7 | 1 | 4 | 2 | 10 | 8` (`ex4Opt1`) and `6 | 9 | 5 | 3 | 7 | 1 | 4 | 2 | 10 | 8` (`ex4Opt2`), "both with objective value `13.14`."
 - **Note**: Under the paper's OBOP objective
   $$D(B, C) = \sum_{r=1}^n \sum_{s=1}^n |b_{rs} - c_{rs}| = 2 \sum_{1 \le r < s \le n} |b_{rs} - c_{rs}|$$
@@ -25,7 +27,7 @@ Notes on source discrepancies encountered while formalizing Juan A. Aledo, Conce
 - **Title**: *An optimization-based approach to ranking aggregation with weak order outputs*
 - **Author(s)**: Juan A. Aledo, Concepción Domínguez, Juan de Dios Jaime-Alcántara, Mercedes Landete
 - **Copyright**: Copyright © 2025 Juan A. Aledo, Concepción Domínguez, Juan de Dios Jaime-Alcántara, Mercedes Landete (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.19345 (`arXiv:2511.19345v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2511.19345 (`arXiv:2511.19345v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

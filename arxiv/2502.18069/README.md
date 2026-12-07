@@ -1,5 +1,7 @@
 # Duality of Codes over Non-unital Rings of Order Six
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Duality of Codes over Non-unital Rings of Order Six* (`arXiv:2502.18069v1`) by Altaf Alshuhail, Rowena Alma Betty, and Lucky Galvez.
 
 ## Formalization Notes

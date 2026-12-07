@@ -54,9 +54,9 @@ problem of Galanis, Goldberg, and Zhang (`arXiv:2502.07135`), built on
 ## Source correspondence
 
 - `arxiv_sub3.tex`:
-  - `§1.1`, `§1.4` (`\label{sec:prelim}`, `(eq:model)`): `KSATFormula`, `KSATFormula.InClass`,
+  - `§1.1`, `§1.4` (`(eq:model)`): `KSATFormula`, `KSATFormula.InClass`,
     `trueCount`, `gibbsProb`, `gibbsEventProb`, `gibbsPMF`.
-  - `§2.1`, `§2.2` (`\label{sec: MPLE}`, `(eq:derivative F)`, `(eq: derivative F2)`,
+  - `§2.1`, `§2.2` (`(eq:derivative F)`, `(eq: derivative F2)`,
     `(eq: GKK bound 3)`): `KSATFormula.IsFlippable`, `logPseudoLikelihood`, `mpleGrad`,
     `mpleGrad_eq_flippable`, `hasDerivAt_logPseudoLikelihood`, `hasDerivAt_mpleGrad`,
     `mpleEst_isGlobalMax`.

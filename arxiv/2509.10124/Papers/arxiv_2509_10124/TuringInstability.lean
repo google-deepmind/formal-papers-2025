@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,9 +21,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Turing Instability Criteria and Unstable Spectral Band on Adaptive Networks
 
-Formalizes Subsection 2.2 and Appendix C (`\label{sec:anotheradapt}`,
-lines 604–653) of *Turing patterns on adaptive networks* (`arXiv:2509.10124v1`) under standard Lean
-axioms:
+Formalizes Subsection 2.2 and Appendix C (`MainDocument.tex:604–653`) of
+*Turing patterns on adaptive networks* (`arXiv:2509.10124v2`) under standard Lean axioms:
 
 1. **Mode characteristic polynomial & dispersion relation**:
    `modeTrace`, `modeDet`, `modeDisc`, `charRootPlus`, `charRootMinus`, `dispersionRel`,
@@ -48,10 +47,9 @@ axioms:
 
 ## Source correspondence
 
-- `MainDocument.tex` Subsection 2.2, Eq. `\eqref{eq:reldispeq}`,
-  Eq. `\eqref{eq:TIcond}`, and Gierer–Meinhardt inequalities (`MainDocument.tex:262–266`).
-- `MainDocument.tex` Appendix C, Eq. `\eqref{eq:reldispeqApp}`,
-  Eq. `\eqref{eq:Turing2}` (`MainDocument.tex:596–653`).
+- `MainDocument.tex` Subsection 2.2, Eq. (13), Eq. (14), and Gierer–Meinhardt inequalities
+  (`MainDocument.tex:262–266`).
+- `MainDocument.tex` Appendix C, Eq. (S-10), Eq. (S-11) (`MainDocument.tex:596–653`).
 
 ## Formalization Notes
 
@@ -76,7 +74,7 @@ theorem modeTrace_def (J₀ : Matrix (Fin 2) (Fin 2) ℝ) (w₁Star D_u D_v x : 
     modeTrace J₀ w₁Star D_u D_v x = J₀.trace + w₁Star * x * (D_u + D_v) := by unfold modeTrace; rfl
 
 /-- Determinant `Δ(x)` of `J₀ + w₁* x diag(D_u, D_v)`, using
-`J₀ 0 0 = ∂_u f` and `J₀ 1 1 = ∂_v g` from `\eqref{eq:J0}`. -/
+`J₀ 0 0 = ∂_u f` and `J₀ 1 1 = ∂_v g` from Eq. (4). -/
 def modeDet (J₀ : Matrix (Fin 2) (Fin 2) ℝ) (w₁Star D_u D_v x : ℝ) : ℝ :=
   J₀.det + w₁Star * x * (D_u * J₀ 1 1 + D_v * J₀ 0 0) + w₁Star ^ 2 * D_u * D_v * x ^ 2
 theorem modeDet_def (J₀ : Matrix (Fin 2) (Fin 2) ℝ) (w₁Star D_u D_v x : ℝ) :
@@ -294,7 +292,7 @@ end ModeDispersion
 
 section ContinuousTuringBand
 
-/-- Continuous Turing instability conditions `\eqref{eq:TIcond}` (`MainDocument.tex:256–261`):
+/-- Continuous Turing instability conditions Eq. (14) (`MainDocument.tex:256–261`):
 `J₀.det - (D_u J₀ 1 1 + D_v J₀ 0 0)^2 / (4 D_u D_v) < 0` and `0 < D_u J₀ 1 1 + D_v J₀ 0 0`. -/
 def IsContinuousTuringUnstable (J₀ : Matrix (Fin 2) (Fin 2) ℝ) (D_u D_v : ℝ) : Prop :=
   J₀.det - (D_u * J₀ 1 1 + D_v * J₀ 0 0) ^ 2 / (4 * D_u * D_v) < 0 ∧
@@ -337,7 +335,7 @@ private lemma modeDet_eq_vertex_form {w₁Star D_u D_v : ℝ}
   intro B; rw [modeDet_apply]; field_simp [hw.ne', hDu.ne', hDv.ne']; ring
 
 /-- Existence of a non-positive `x ≤ 0` with `modeDet J₀ w₁Star D_u D_v x < 0` is equivalent to
-the continuous Turing instability condition `\eqref{eq:TIcond}`. -/
+the continuous Turing instability condition Eq. (14). -/
 theorem exists_nonpos_modeDet_neg_iff_isContinuousTuringUnstable {J₀ : Matrix (Fin 2) (Fin 2) ℝ}
     {w₁Star D_u D_v : ℝ} (hw : 0 < w₁Star) (hDu : 0 < D_u) (hDv : 0 < D_v) (hdet : 0 < J₀.det) :
     (∃ x ≤ 0, modeDet J₀ w₁Star D_u D_v x < 0) ↔ IsContinuousTuringUnstable J₀ D_u D_v := by
@@ -592,6 +590,80 @@ theorem isHurwitzStable_reactionDiffBlock_of_not_isContinuousTuringUnstable
   by_contra hlt; push Not at hlt
   exact hnotT ((exists_nonpos_modeDet_neg_iff_isContinuousTuringUnstable hw hDu hDv hdet).mp
     ⟨x, hx_le, hlt⟩)
+
+/-- **Nonlinear local exponential stability outside `[Λ_-, Λ_+]`**: when `A* k'(w₁*) < 0`,
+`G.edgeFinset.Nonempty`, and every Laplacian eigenvalue lies outside `[Λ_-, Λ_+]`, the active-edge
+nonlinear ODE `adaptiveSystemActiveRHS` is locally exponentially stable around
+`homogEquilibriumActiveState G uStar vStar w₁Star`. -/
+theorem exists_ball_localExpDecay_adaptiveSystem_of_forall_eigenvalue_not_mem
+    [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hedge : G.edgeFinset.Nonempty) (f g : ℝ → ℝ → ℝ) (J₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (D_u D_v uStar vStar AStar w₁Star dwk : ℝ) (k : ℝ → ℝ)
+    (hf : f uStar vStar = 0) (hg : g uStar vStar = 0) (hk : k w₁Star = 0)
+    (hfderiv : HasFDerivAt (fun p : Fin 2 → ℝ ↦ ![f (p 0) (p 1), g (p 0) (p 1)])
+      (LinearMap.toContinuousLinearMap J₀.mulVecLin) ![uStar, vStar])
+    (hkderiv : HasDerivAt k dwk w₁Star)
+    (hcw : AStar * dwk < 0) (htr : J₀.trace < 0) (hw : 0 < w₁Star) (hDu : 0 < D_u)
+    (hDv : 0 < D_v) (hT : IsContinuousTuringUnstable J₀ D_u D_v)
+    (hnot : ∀ α : V, (unweightedLaplacian_isHermitian G).eigenvalues α ∉
+      Set.Icc (unstableBandLower J₀ w₁Star D_u D_v) (unstableBandUpper J₀ w₁Star D_u D_v))
+    {r : ℝ} (hr : 0 < r) :
+    ∃ δ ∈ Set.Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ α > (0 : ℝ),
+      ∀ y : ℝ → ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ,
+        ContinuousOn y (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt y
+            (adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k (y t))
+            (Set.Ici 0) t) →
+        ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ < δ →
+        ∀ t ≥ (0 : ℝ),
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ < r ∧
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ ≤
+            K * Real.exp (-α * t) *
+              ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ :=
+  exists_ball_localExpDecay_adaptiveSystem G hedge f g J₀ D_u D_v uStar vStar AStar w₁Star dwk k
+    hf hg hk hfderiv hkderiv hcw
+    ((isHurwitzStable_reactionDiffBlock_iff G J₀ w₁Star D_u D_v).mp
+      (isHurwitzStable_reactionDiffBlock_of_forall_eigenvalue_not_mem G J₀ w₁Star D_u D_v
+        htr hw hDu hDv hT hnot))
+    hr
+
+/-- **Nonlinear local exponential stability when continuous Turing instability fails**: under
+`A* k'(w₁*) < 0`, `¬ IsContinuousTuringUnstable J₀ D_u D_v`, and nondegeneracy `modeDet ≠ 0`,
+`adaptiveSystemActiveRHS` is locally exponentially stable around
+`homogEquilibriumActiveState G uStar vStar w₁Star`. -/
+theorem exists_ball_localExpDecay_adaptiveSystem_of_not_isContinuousTuringUnstable
+    [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hedge : G.edgeFinset.Nonempty) (f g : ℝ → ℝ → ℝ) (J₀ : Matrix (Fin 2) (Fin 2) ℝ)
+    (D_u D_v uStar vStar AStar w₁Star dwk : ℝ) (k : ℝ → ℝ)
+    (hf : f uStar vStar = 0) (hg : g uStar vStar = 0) (hk : k w₁Star = 0)
+    (hfderiv : HasFDerivAt (fun p : Fin 2 → ℝ ↦ ![f (p 0) (p 1), g (p 0) (p 1)])
+      (LinearMap.toContinuousLinearMap J₀.mulVecLin) ![uStar, vStar])
+    (hkderiv : HasDerivAt k dwk w₁Star)
+    (hcw : AStar * dwk < 0) (htr : J₀.trace < 0) (hw : 0 < w₁Star) (hDu : 0 < D_u)
+    (hDv : 0 < D_v) (hdet : 0 < J₀.det) (hnotT : ¬ IsContinuousTuringUnstable J₀ D_u D_v)
+    (hnondeg : ∀ α : V, modeDet J₀ w₁Star D_u D_v
+      ((unweightedLaplacian_isHermitian G).eigenvalues α) ≠ 0)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ δ ∈ Set.Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ α > (0 : ℝ),
+      ∀ y : ℝ → ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ,
+        ContinuousOn y (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt y
+            (adaptiveSystemActiveRHS G f g D_u D_v uStar vStar AStar k (y t))
+            (Set.Ici 0) t) →
+        ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ < δ →
+        ∀ t ≥ (0 : ℝ),
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ < r ∧
+          ‖y t - homogEquilibriumActiveState G uStar vStar w₁Star‖ ≤
+            K * Real.exp (-α * t) *
+              ‖y 0 - homogEquilibriumActiveState G uStar vStar w₁Star‖ :=
+  exists_ball_localExpDecay_adaptiveSystem G hedge f g J₀ D_u D_v uStar vStar AStar w₁Star dwk k
+    hf hg hk hfderiv hkderiv hcw
+    ((isHurwitzStable_reactionDiffBlock_iff G J₀ w₁Star D_u D_v).mp
+      (isHurwitzStable_reactionDiffBlock_of_not_isContinuousTuringUnstable G J₀ w₁Star D_u D_v
+        htr hw hDu hDv hdet hnotT hnondeg))
+    hr
 
 end NetworkTuringInstability
 

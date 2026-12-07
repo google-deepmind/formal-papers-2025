@@ -13,16 +13,17 @@ sources:
     authors:
       - "B. S. Lonardoni"
       - "F. Natali"
-    id: "https://arxiv.org/abs/2506.05547v2"
+    id: "https://arxiv.org/abs/2506.05547v4"
     type: "article"
     relationship: "formalizes"
     license: "CC-BY-4.0"
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2506.05547v2"
+    url: "https://arxiv.org/abs/2506.05547v4"
     source_category: "arxiv"
-    arxiv: "2506.05547v2"
+    arxiv: "2506.05547"
+    arxiv_version: "v4"
     venue: "arXiv math.AP (2025)"
 
 related_formalizations:

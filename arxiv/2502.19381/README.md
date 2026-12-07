@@ -1,26 +1,28 @@
-# Formalization of *On a geometric extremum problem for convex cones* (`arXiv:2502.19381v1`)
+# Formalization of *On a geometric extremum problem for convex cones* (`arXiv:2502.19381v2`)
 
-This directory contains a complete, `sorry`-free Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of Oleg Mushkarov and Nikolai Nikolov, *On a geometric extremum problem for convex cones* (`arXiv:2502.19381v1`, `cone.tex`, *Results Math.* 81 (2026), 122), including a formal counterexample and sharp equivalence for the Section 3 circumcenter coincidence remark (`cone.tex`, lines 415–416; see `## Formalization Notes`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+This directory contains a complete, `sorry`-free Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of Oleg Mushkarov and Nikolai Nikolov, *On a geometric extremum problem for convex cones* (`arXiv:2502.19381v2`, `cone.tex`, *Results Math.* 81 (2026), 122), including a formal counterexample and sharp equivalence for the Section 3 circumcenter coincidence remark (`cone.tex`, lines 415–416; see `## Formalization Notes`).
 
 ## Source & Attribution
 
 - **Title**: *On a geometric extremum problem for convex cones*
 - **Author(s)**: Oleg Mushkarov, Nikolai Nikolov
 - **Copyright**: Copyright © 2025 Oleg Mushkarov, Nikolai Nikolov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.19381 (`arXiv:2502.19381v1`); Results Math. 81 (2026), 122
+- **Source**: https://arxiv.org/abs/2502.19381 (`arXiv:2502.19381v2`); Results Math. 81 (2026), 122
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Compiled Source Coverage
 
-All definitions, constructions, Propositions 1–8, Corollary 7, Remarks, Footnotes, and explicit examples in `cone.tex` (`arXiv:2502.19381v1`, lines 1–492) are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ProperCone ℝ E`, `ProperCone.nonnegOrthant (Fin n)`, `EuclideanSpace ℝ (Fin n)`, `Affine.Simplex ℝ E n`, `μHE[d]`, `InnerProductGeometry.angle`, `Submodule.starProjection`), with zero extra axioms and zero external axiomatized megatheorems.
+All definitions, constructions, Propositions 1–8, Corollary 7, Remarks, Footnotes, and explicit examples in `cone.tex` (`arXiv:2502.19381v2`, lines 1–492) are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`ProperCone ℝ E`, `ProperCone.nonnegOrthant (Fin n)`, `EuclideanSpace ℝ (Fin n)`, `Affine.Simplex ℝ E n`, `μHE[d]`, `InnerProductGeometry.angle`, `Submodule.starProjection`), with zero extra axioms and zero external axiomatized megatheorems.
 
 ## Formalization Notes
 
 ### 1. Section 3, Remark after Proposition 6 (`cone.tex`, lines 415–416): Circumcenter Coincidence $C = A$
 
-Immediately following the proof of Proposition 6, `cone.tex` (`arXiv:2502.19381v1`, lines 415–416) states for $K = (\mathbb{R}_0^+)^n$ ($n \ge 2$) and $A \in K^\circ$:
+Immediately following the proof of Proposition 6, `cone.tex` (`arXiv:2502.19381v2`, lines 415–416) states for $K = (\mathbb{R}_0^+)^n$ ($n \ge 2$) and $A \in K^\circ$:
 
 > Let us note that the circumcenter $C$ of the simplex $\mathcal{A}$ coincides with $A$ if only if $n = 3$.
 

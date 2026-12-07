@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. V. Anikin,
-   "Complexity of Radon transforms", arXiv:2506.18911 (v2),
+   "Complexity of Radon transforms", arXiv:2506.18911 (v3),
    https://arxiv.org/abs/2506.18911 (DOI: 10.54546/NaturalSciRev.100501).
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -21,11 +21,11 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import TauCeti.Analysis.Distribution.SchwartzSpace.Gaussian
 
 /-!
-# Pole Regularizations, Global Sokhotski--Plemelj, and Hadamard Finite Part (`arXiv:2506.18911v2`)
+# Pole Regularizations, Global Sokhotski--Plemelj, and Hadamard Finite Part (`arXiv:2506.18911v3`)
 
 One-dimensional distributional analytic machinery for the $\varepsilon$-regularized planar Radon
 inversion formula in Section 2 of I. V. Anikin, *Complexity of Radon transforms*
-(`arXiv:2506.18911v2`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
+(`arXiv:2506.18911v3`, *Natural Sci.Rev.* 2 (2025) 5, 100501):
 
 1. **Pole regularization kernels**: `poleRegKernel` and `lambdaPoleRegKernel`, closed forms
    $-i/(\eta - i\varepsilon)$ and

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Title: Judicious Partitions in Edge-Weighted Graphs with Bounded Maximum Weighted Degree
    Authors: Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
-   Source: https://arxiv.org/abs/2507.05827v10 (arXiv:2507.05827v10)
+   Source: https://arxiv.org/abs/2507.05827v1 (arXiv:2507.05827v1)
    Copyright: Copyright © 2025 Gregory Gutin, Mads Anker Nielsen, Anders Yeo, Yacong Zhou
    License: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/ ;
      https://creativecommons.org/licenses/by/4.0/legalcode)
@@ -43,7 +43,7 @@ and concrete finite edge-weighted benchmark witnesses on top of
 
 ## Source correspondence
 
-Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v10`, Section 1
+Corresponds to `wjud_v10.tex` (`arXiv:2507.05827v1`, Section 1
 `\subsection{Our contribution}`: definitions of $k$-partitions, $w(X_1, \dots, X_k)$, and maximum
 $k$-cuts, together with minimal-induced-subgraph extraction utilities used in Sections 2–4).
 

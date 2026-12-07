@@ -29,7 +29,7 @@ sources:
     url: "https://arxiv.org/abs/2511.19716"
     source_category: "arxiv"
     arxiv: "2511.19716"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     venue: "Trans. of Mach. Learning Research, 06/2026"
 
 classification:

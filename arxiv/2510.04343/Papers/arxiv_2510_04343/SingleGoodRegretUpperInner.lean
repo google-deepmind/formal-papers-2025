@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_04343.SingleGoodRegretInner
 This module evaluates the inner worst-case single-good absolute regret
 `sup_{P ∈ P(μ, d)} (OPT(P) - p * P(X ≥ p))` over the upper-bounded mean–MAD ambiguity set
 `ProbabilityTheory.meanMadUpperAmbiguitySet μ d` ( in Appendix C of van Eck,
-Kleer, and van Leeuwaarden, `arXiv:2510.04343v1`), under standard Lean axioms.
+Kleer, and van Leeuwaarden, `arXiv:2510.04343v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ Kleer, and van Leeuwaarden, `arXiv:2510.04343v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Appendix C: `singleGoodMaxRegretUpper`
     and `sup_singleGoodRegretUpper_eq`.
 
@@ -305,7 +305,7 @@ section MainTheorems
 
 /-- Exact closed-form evaluation of the inner single-good worst-case absolute regret over
 `ProbabilityTheory.meanMadUpperAmbiguitySet μ d` ( in Appendix C of
-`arXiv:2510.04343v1`) for `0 < μ`, `0 < d < 2 * μ`, and `0 ≤ p`. -/
+`arXiv:2510.04343v2`) for `0 < μ`, `0 < d < 2 * μ`, and `0 ≤ p`. -/
 theorem sup_singleGoodRegretUpper_eq {μ d p : ℝ}
     (hμ : 0 < μ) (hd₀ : 0 < d) (hd : d < 2 * μ) (hp : 0 ≤ p) :
     singleGoodMaxRegretUpper μ d p =

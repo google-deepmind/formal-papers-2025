@@ -1,15 +1,17 @@
-# Formalization of arXiv:2501.13444v1: Explicit Construction of Quantum QC-LDPC Codes with Column Weight 2 and Girth 12
+# Formalization of arXiv:2501.13444v2: Explicit Construction of Quantum QC-LDPC Codes with Column Weight 2 and Girth 12
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of Daiki Komoto and Kenta Kasai, *Explicit
 Construction of Quantum Quasi-Cyclic Low-Density Parity-Check Codes with Column Weight 2 and Girth
-12* (`arXiv:2501.13444v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+12* (`arXiv:2501.13444v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) using canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes
 
 The notes below record verified mathematical statement discrepancies between the compiled LaTeX
 source of Daiki Komoto and Kenta Kasai, *Explicit Construction of Quantum Quasi-Cyclic Low-Density
-Parity-Check Codes with Column Weight 2 and Girth 12* (`arXiv:2501.13444v1`,
+Parity-Check Codes with Column Weight 2 and Girth 12* (`arXiv:2501.13444v2`,
 [https://arxiv.org/abs/2501.13444](https://arxiv.org/abs/2501.13444)), and the formalization in
 `Papers/arxiv_2501_13444/`.
 
@@ -137,7 +139,7 @@ Formalized in `Papers/arxiv_2501_13444/MainResults.lean`:
 - **Title**: *Explicit Construction of Quantum Quasi-Cyclic Low-Density Parity-Check Codes with Column Weight 2 and Girth 12*
 - **Author(s)**: Daiki Komoto, Kenta Kasai
 - **Copyright**: Copyright © 2025 Daiki Komoto, Kenta Kasai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.13444 (`arXiv:2501.13444v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.13444 (`arXiv:2501.13444v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

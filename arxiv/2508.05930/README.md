@@ -1,11 +1,13 @@
 # Formalization of *Nonexistence of positive radial solutions for semipositone $\phi$-Laplacian problems with superlinear reaction term* (`arXiv:2508.05930`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: Nonexistence of positive radial solutions for semipositone $\phi$-Laplacian problems with superlinear reaction term
 - **Authors**: Sigifredo Herrón, Emer Lopera, and Diana Sánchez
 - **Copyright**: Copyright © 2025 Sigifredo Herrón, Emer Lopera, and Diana Sánchez (retained under CC BY 4.0)
-- **Source**: https://arxiv.org/abs/2508.05930 (`arXiv:2508.05930`, `HLS_Nonexistence-phi-Laplace.tex`)
+- **Source**: https://arxiv.org/abs/2508.05930 (`arXiv:2508.05930v1`, `HLS_Nonexistence-phi-Laplace.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (full legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original source work is provided under CC BY 4.0 without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of https://creativecommons.org/licenses/by/4.0/legalcode.
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2508_05930.lean` and `Papers/arxiv_2508_05930/*.lean`) and companion documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint, translating its mathematical definitions, lemmas, remarks, and theorems into machine-checked Lean 4 code. No endorsement by, or affiliation with, the original authors or copyright holders is implied.

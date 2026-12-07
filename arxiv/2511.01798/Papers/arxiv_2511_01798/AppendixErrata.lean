@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Dimitrios Tyrovolas, Sotiris A. Tegos, Yue
    Xiao, Panagiotis D. Diamantoulakis, Sotiris Ioannidis, Christos Liaskos, George K.
    Karagiannidis, Stylianos D. Asimonis, "Ergodic Rate Analysis of Two-State Pinching-Antenna
-   Systems", arXiv:2511.01798 (v1), https://arxiv.org/abs/2511.01798. Original paper copyright
+   Systems", arXiv:2511.01798 (v2), https://arxiv.org/abs/2511.01798. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 
 This module formalizes the intermediate complex-logarithm and dilogarithm manipulations in
 Appendix A-2(ii) (Eqs. (27)–(32)) of
-*Ergodic Rate Analysis of Two-State Pinching-Antenna Systems* (`arXiv:2511.01798v1`),
+*Ergodic Rate Analysis of Two-State Pinching-Antenna Systems* (`arXiv:2511.01798v2`),
 under standard Lean axioms only.
 
 Specifically, Eqs. (27) and (28) are verified verbatim. At the transition from Eq. (28) to Eq. (29),
@@ -69,7 +69,7 @@ $\mathrm{Ti}_2$ restores the exact closed form in Eq. (33).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2511.01798v1`), Appendix A-2(ii),
+Corresponds to `main.tex` (`arXiv:2511.01798v2`), Appendix A-2(ii),
 Eqs. (27)–(33), lines 827–938.
 
 ## Formalization notes

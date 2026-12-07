@@ -1,5 +1,7 @@
 # An Erdős–Szekeres Type Result for Words with Repeats (`arXiv:2510.23573`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Kyle Celano, Abigail Ollson, Niraj Velankar, and Jun Yan, *An Erdős–Szekeres type result for words with repeats* (`arXiv:2510.23573`, Discrete Mathematics & Theoretical Computer Science, vol. 28:1, Permutation Patterns 2025, DOI: `10.46298/dmtcs.16801`, 2026). Every theorem, proposition, lemma, claim, construction, and benchmark in the compiled paper is formalized inside `namespace Papers.arxiv_2510_23573` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external megatheorem axioms.
 
 ## Formalization Notes
@@ -49,7 +51,7 @@ In Section 4 (Concluding remarks), two remarks concerning `k ≥ 2` and `n ≥ 2
 - **Title**: *An Erdős–Szekeres type result for words with repeats*
 - **Author(s)**: Kyle Celano, Abigail Ollson, Niraj Velankar, Jun Yan
 - **Copyright**: Copyright © 2026 Kyle Celano, Abigail Ollson, Niraj Velankar, Jun Yan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.23573 (`arXiv:2510.23573`); DOI: https://doi.org/10.46298/dmtcs.16801; Discrete Mathematics & Theoretical Computer Science, vol. 28:1, Permutation Patterns 2025, Special issues (May 20, 2026) dmtcs:16801
+- **Source**: https://arxiv.org/abs/2510.23573 (`arXiv:2510.23573v4`); DOI: https://doi.org/10.46298/dmtcs.16801; Discrete Mathematics & Theoretical Computer Science, vol. 28:1, Permutation Patterns 2025, Special issues (May 20, 2026) dmtcs:16801
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

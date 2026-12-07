@@ -29,7 +29,8 @@ This module formalizes Section 5 of Bruno Monteiro and Vinicius dos Santos,
 * `Papers.arxiv_2506_11318.greedySearchWithCost`: `O(|P| + |P|_T log |T|)` pattern search
   algorithm combining `srFastFirst` and `extendSuffixRange` (`main.tex:540`).
 * `Papers.arxiv_2506_11318.childTable`, `childTableLookup`, `childTableLookupQ`,
-  `childTableSearch`: `O(log |Σ|)` character extension and `O(|P| log |Σ|)` pattern search over
+  `childTableSearch`, `greedyChildSearch`: `O(log |Σ|)` character extension and
+  `O(|P| log |Σ|)` pattern search (both suffix-range and greedy occurrence-partition forms) over
   sorted suffix-tree child tables (`main.tex:542`, `tab:complexities_static`).
 
 ## Main results
@@ -39,8 +40,8 @@ This module formalizes Section 5 of Bruno Monteiro and Vinicius dos Santos,
 * `greedySearchWithCost_spec`, `greedySearchWithCost_bound` (`main.tex:540`).
 * `laminar_card_le`, `distinctSuffixRanges_card_le`: `≤ 2 * |T|` bound on distinct nonempty
   suffix ranges (`main.tex:542`).
-* `childTableLookup_eq`, `childTableLookupQ_queries_le`, `childTableSearch_spec`
-  (`main.tex:542`, `tab:complexities_static`).
+* `childTableLookup_eq`, `childTableLookupQ_queries_le`, `childTableSearch_spec`,
+  `greedyChildSearch_spec`, `greedyChildSearch_bound` (`main.tex:542`, `tab:complexities_static`).
 -/
 
 public section
@@ -727,6 +728,207 @@ theorem childTableSearch_spec {α : Type*} [LinearOrder α] [Fintype α] (T P : 
       (childTableSearch T P).2 ≤ P.length * (Nat.log 2 (Fintype.card α) + 1) := by
   simpa only [childTableSearch, List.nil_append, Nat.zero_add] using
     childTableSearch_go_spec T [] P 0
+
+private def greedyChildSearchGo {α : Type*} [LinearOrder α] [Fintype α]
+    (T : List α) (pref : List α) (sr : ℕ × ℕ) (rest : List α) (acc : ℕ) :
+    List (List α × (ℕ × ℕ)) × ℕ :=
+  match rest with
+  | [] => if pref = [] then ([], acc) else ([(pref, sr)], acc)
+  | c :: cs =>
+    let tbl := childTable T pref
+    let sr' := childTableLookup tbl c
+    let stepCost := Nat.log 2 tbl.length + 1
+    if sr'.1 < sr'.2 then
+      greedyChildSearchGo T (pref ++ [c]) sr' cs (acc + stepCost)
+    else if pref = [] then
+      let tail := greedyChildSearchGo T [] (0, T.length) cs (acc + stepCost)
+      (([c], (0, 0)) :: tail.1, tail.2)
+    else
+      let tail := greedyChildSearchGo T [] (0, T.length) (c :: cs) (acc + stepCost)
+      ((pref, sr) :: tail.1, tail.2)
+termination_by 2 * rest.length + if pref = [] then 0 else 1
+decreasing_by
+  · simp only [List.length_cons, List.append_eq_nil_iff, List.cons_ne_nil, and_false, ite_false]
+    split_ifs <;> omega
+  · simp only [List.length_cons, ite_true]; omega
+  · simp_all only [List.length_cons, ite_true, ite_false]; omega
+
+private theorem greedyChildSearchGo_spec {α : Type*} [LinearOrder α] [Fintype α]
+    (T pref : List α) (sr : ℕ × ℕ) (rest : List α) (acc : ℕ)
+    (hpref : pref = [] ∨ Occurs pref T) (hsr : sr = suffixRange T pref) :
+    let res := greedyChildSearchGo T pref sr rest acc
+    res.1.map Prod.fst = greedyPartition T (pref ++ rest) ∧
+      (∀ entry ∈ res.1, entry.2 = suffixRange T entry.1) ∧
+      res.2 ≤ acc + (2 * rest.length + if pref = [] then 0 else 1) *
+        (Nat.log 2 (Fintype.card α) + 1) := by
+  fun_induction greedyChildSearchGo T pref sr rest acc with
+  | case1 sr acc =>
+    rw [List.nil_append, greedyPartition, dite_eq_left rfl]
+    dsimp only
+    exact ⟨rfl, by simp, Nat.le_add_right _ _⟩
+  | case2 pref sr acc hne =>
+    have hocc : Occurs pref T := hpref.resolve_left hne
+    have hT : T ≠ [] := by
+      obtain ⟨i, hi, _⟩ := occurs_iff.mp hocc
+      exact List.ne_nil_of_length_pos (by omega)
+    have hlcp : longestOccurringPrefix T pref = pref.length :=
+      (longestOccurringPrefix_eq_length_iff T pref hT).mpr hocc
+    have hg : max 1 (longestOccurringPrefix T pref) = pref.length := by
+      have := List.length_pos_of_ne_nil hne
+      omega
+    rw [List.append_nil, greedyPartition, dite_eq_right hne, hg]
+    dsimp only
+    have hgp : greedyPartition T (pref.drop pref.length) = [] := by
+      rw [List.drop_length, greedyPartition, dite_eq_left rfl]
+    rw [List.take_length, hgp]
+    refine ⟨by simp, ?_, ?_⟩
+    · intro entry hentry
+      simp only [List.mem_singleton] at hentry
+      rw [hentry, hsr]
+    · simp [hne]
+  | case3 pref sr acc c cs tbl sr' stepCost hlt ih =>
+    have hsr' : sr' = suffixRange T (pref ++ [c]) := childTableLookup_eq T pref c
+    have hocc' : Occurs (pref ++ [c]) T :=
+      (occurs_iff_suffixRange_lt T (pref ++ [c])).mpr (hsr' ▸ hlt)
+    obtain ⟨hpart, hmap, hcost⟩ := ih (Or.inr hocc') hsr'
+    have hlog : Nat.log 2 tbl.length ≤ Nat.log 2 (Fintype.card α) :=
+      Nat.log_mono_right (length_childTable_le T pref)
+    have hne' : pref ++ [c] ≠ [] := by simp
+    simp only [hne', ite_false] at hcost
+    refine ⟨?_, hmap, ?_⟩
+    · simpa only [List.append_assoc, List.singleton_append] using hpart
+    · have hstep : stepCost ≤ Nat.log 2 (Fintype.card α) + 1 := by
+        dsimp only [stepCost]; omega
+      have hmul :
+          (2 * cs.length + 1) * (Nat.log 2 (Fintype.card α) + 1) +
+            (Nat.log 2 (Fintype.card α) + 1) ≤
+          (2 * (c :: cs).length + if pref = [] then 0 else 1) *
+            (Nat.log 2 (Fintype.card α) + 1) := by
+        rw [← Nat.succ_mul]
+        apply Nat.mul_le_mul_right
+        simp only [List.length_cons]
+        split_ifs <;> omega
+      omega
+  | case4 sr acc c cs tbl sr' stepCost hnot tail ih =>
+    have hsr' : sr' = suffixRange T [c] := by
+      simpa only [List.nil_append] using childTableLookup_eq T [] c
+    have hnocc : ¬ Occurs [c] T := by
+      rw [occurs_iff_suffixRange_lt T [c], ← hsr']
+      exact hnot
+    have hlcp0 : longestOccurringPrefix T (c :: cs) = 0 := by
+      by_contra hpos
+      have hocc := occurs_take_longestOccurringPrefix T (c :: cs) (Nat.pos_of_ne_zero hpos)
+      obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero hpos
+      have hpre : [c] <+: (c :: cs).take (longestOccurringPrefix T (c :: cs)) := by
+        rw [hk, List.take_succ_cons]
+        exact ⟨cs.take k, rfl⟩
+      exact hnocc (hocc.of_prefix hpre)
+    have hg : max 1 (longestOccurringPrefix T (c :: cs)) = 1 := by omega
+    obtain ⟨hpart, hmap, hcost⟩ := ih (Or.inl rfl) (suffixRange_nil T).symm
+    rw [List.nil_append] at hpart
+    simp only [ite_true, Nat.add_zero] at hcost
+    rw [List.nil_append, greedyPartition, dite_eq_right (List.cons_ne_nil c cs), hg]
+    dsimp only [tail]
+    simp only [List.take_succ_cons, List.take_zero, List.drop_succ_cons, List.drop_zero,
+      List.map_cons, hpart, true_and]
+    refine ⟨?_, ?_⟩
+    · intro entry hentry
+      rcases List.mem_cons.mp hentry with rfl | hmem
+      · exact (suffixRange_eq_zero_of_not_occurs hnocc).symm
+      · exact hmap entry hmem
+    · have hlog : Nat.log 2 tbl.length ≤ Nat.log 2 (Fintype.card α) :=
+        Nat.log_mono_right (length_childTable_le T [])
+      have hstep : stepCost ≤ Nat.log 2 (Fintype.card α) + 1 := by
+        dsimp only [stepCost]; omega
+      have hmul :
+          2 * cs.length * (Nat.log 2 (Fintype.card α) + 1) +
+            (Nat.log 2 (Fintype.card α) + 1) ≤
+          2 * (c :: cs).length * (Nat.log 2 (Fintype.card α) + 1) := by
+        rw [← Nat.succ_mul]
+        apply Nat.mul_le_mul_right
+        simp only [List.length_cons]
+        omega
+      simp only [ite_true, Nat.add_zero]
+      omega
+  | case5 pref sr acc c cs tbl sr' stepCost hnot hne tail ih =>
+    have hocc : Occurs pref T := hpref.resolve_left hne
+    have hsr' : sr' = suffixRange T (pref ++ [c]) := childTableLookup_eq T pref c
+    have hnocc : ¬ Occurs (pref ++ [c]) T := by
+      rw [occurs_iff_suffixRange_lt T (pref ++ [c]), ← hsr']
+      exact hnot
+    have hlcp_eq : longestOccurringPrefix T (pref ++ c :: cs) = pref.length := by
+      apply Nat.le_antisymm
+      · by_contra hgt
+        have hlt : pref.length < longestOccurringPrefix T (pref ++ c :: cs) := by omega
+        have hoccl := occurs_take_longestOccurringPrefix T (pref ++ c :: cs) (by omega)
+        obtain ⟨k, hk⟩ : ∃ k, longestOccurringPrefix T (pref ++ c :: cs) = pref.length + (k + 1) :=
+          ⟨longestOccurringPrefix T (pref ++ c :: cs) - pref.length - 1, by omega⟩
+        have hpre : pref ++ [c] <+:
+            (pref ++ c :: cs).take (longestOccurringPrefix T (pref ++ c :: cs)) := by
+          rw [hk, List.take_append, List.take_of_length_le (by omega),
+            Nat.add_sub_cancel_left, List.take_succ_cons]
+          exact ⟨cs.take k, by simp⟩
+        exact hnocc (hoccl.of_prefix hpre)
+      · have hpre : (pref ++ c :: cs).take pref.length = pref :=
+          List.take_left' rfl
+        exact le_longestOccurringPrefix_of_occurs T (pref ++ c :: cs)
+          (by simp) (by rwa [hpre])
+    have hg : max 1 (longestOccurringPrefix T (pref ++ c :: cs)) = pref.length := by
+      have := List.length_pos_of_ne_nil hne
+      omega
+    have hne_full : pref ++ c :: cs ≠ [] := by simp
+    obtain ⟨hpart, hmap, hcost⟩ := ih (Or.inl rfl) (suffixRange_nil T).symm
+    rw [List.nil_append] at hpart
+    simp only [ite_true, Nat.add_zero] at hcost
+    rw [greedyPartition, dite_eq_right hne_full, hg]
+    dsimp only [tail]
+    rw [List.take_left' rfl, List.drop_left' rfl]
+    refine ⟨by simp [hpart], ?_, ?_⟩
+    · intro entry hentry
+      rcases List.mem_cons.mp hentry with rfl | hmem
+      · exact hsr
+      · exact hmap entry hmem
+    · have hlog : Nat.log 2 tbl.length ≤ Nat.log 2 (Fintype.card α) :=
+        Nat.log_mono_right (length_childTable_le T pref)
+      have hstep : stepCost ≤ Nat.log 2 (Fintype.card α) + 1 := by
+        dsimp only [stepCost]; omega
+      have hmul :
+          2 * (c :: cs).length * (Nat.log 2 (Fintype.card α) + 1) +
+            (Nat.log 2 (Fintype.card α) + 1) ≤
+          (2 * (c :: cs).length + if pref = [] then 0 else 1) *
+            (Nat.log 2 (Fintype.card α) + 1) := by
+        rw [← Nat.succ_mul]
+        apply Nat.mul_le_mul_right
+        simp only [hne, ite_false]
+        omega
+      omega
+
+/-- **Section 5 Child-Table Greedy Search (`O(|P| log |Σ|)` occurrence partition)**
+(`main.tex:542`, `tab:complexities_static`):
+repeatedly extends the current occurring prefix via `childTableLookup` (and emits a maximal
+greedy piece whenever extension fails), producing the exact greedy occurrence partition paired
+with suffix ranges in `O(|P| log |Σ|)` comparisons even when `P` does not occur in `T`. -/
+def greedyChildSearch {α : Type*} [LinearOrder α] [Fintype α] (T P : List α) :
+    List (List α × (ℕ × ℕ)) × ℕ :=
+  greedyChildSearchGo T [] (0, T.length) P 0
+
+/-- **Section 5 Child-Table Greedy Search (correctness)** (`main.tex:542`,
+`tab:complexities_static`):
+`greedyChildSearch T P` produces the exact greedy occurrence partition `greedyPartition T P`
+together with `suffixRange T Q` for every piece `Q`. -/
+theorem greedyChildSearch_spec {α : Type*} [LinearOrder α] [Fintype α] (T P : List α) :
+    (greedyChildSearch T P).1.map Prod.fst = greedyPartition T P ∧
+      ∀ entry ∈ (greedyChildSearch T P).1, entry.2 = suffixRange T entry.1 := by
+  have h := greedyChildSearchGo_spec T [] (0, T.length) P 0 (Or.inl rfl) (suffixRange_nil T).symm
+  simpa only [greedyChildSearch, List.nil_append] using ⟨h.1, h.2.1⟩
+
+/-- **Section 5 Child-Table Greedy Search (`O(|P| log |Σ|)` bound)** (`main.tex:542`,
+`tab:complexities_static`):
+`greedyChildSearch T P` performs at most `2 * |P| * (Nat.log 2 |Σ| + 1)` comparisons. -/
+theorem greedyChildSearch_bound {α : Type*} [LinearOrder α] [Fintype α] (T P : List α) :
+    (greedyChildSearch T P).2 ≤ 2 * P.length * (Nat.log 2 (Fintype.card α) + 1) := by
+  have h := greedyChildSearchGo_spec T [] (0, T.length) P 0 (Or.inl rfl) (suffixRange_nil T).symm
+  simpa only [greedyChildSearch, ite_true, Nat.add_zero, Nat.zero_add] using h.2.2
 
 end ChildTableSearch
 

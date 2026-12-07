@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module constructs the anisotropic space-time Hilbert spaces $H^{1,1}_{0;0,}(Q)$ and
 $H^{1,1}_{0;,0}(Q)$ together with the continuous bilinear form $a_{H^1}$ of Marco Zank
-(`arXiv:2512.23807v1`, Sections 1–2):
+(`arXiv:2512.23807v2`, Sections 1–2):
 
 1. **Closedness & Hilbert structures on $H^{1,1}_{0;0,}(Q)$ and $H^{1,1}_{0;,0}(Q)$**: proves
    closedness of `h11InitZeroSubmodule` and `h11TermZeroSubmodule` in $H^1(Q)$ and equips
@@ -44,7 +44,7 @@ $H^{1,1}_{0;,0}(Q)$ together with the continuous bilinear form $a_{H^1}$ of Marc
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 1 (`zank:einf:aH1`, `zank:einf:VFH1`, lines 56–74)
 * Section 2 (`zank:sec:FS`, lines 108–117)
 

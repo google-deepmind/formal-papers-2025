@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Allen Lobo, Saravanan Arumugam, "On the
    dynamical evolution of randomness Part A: Random experiments as dynamical systems",
-   arXiv:2502.13978 (v1), https://arxiv.org/abs/2502.13978v1. Original paper copyright (c) 2025
+   arXiv:2502.13978 (v2), https://arxiv.org/abs/2502.13978v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Continuous-Trial Evolution Equations and LLN Convergence of Λ-Entropy
 
 This module formalizes the differential, integral, and asymptotic Law of Large Numbers results
-in Section 2 of Lobo and Arumugam (`arXiv:2502.13978v1`): the logarithmic derivative identity
+in Section 2 of Lobo and Arumugam (`arXiv:2502.13978v2`): the logarithmic derivative identity
 for `Λ_σ`, the frequency-product evolution law in terms of `σ_ε`, the individual outcome and
 pairwise frequency-difference ODEs (for general `m` and `m = 2`), the integral representation
 for `fⱼ(n) - fⱼ(n₀)` on `[n₀, n]` (`n₀ > 0`), and almost-sure convergence `Λ_σ → Λ_σ^0` and

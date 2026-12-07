@@ -57,7 +57,7 @@ some (necessarily distinct) primes $p$ and $q$.
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped IsMulCommutative Pointwise
 

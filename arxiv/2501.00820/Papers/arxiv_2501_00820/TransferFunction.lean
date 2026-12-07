@@ -18,11 +18,11 @@ public import Papers.arxiv_2501_00820.SimplexInterpolation
 # Open-Loop and Closed-Loop PID Transfer Functions
 
 Formalizes the Section 7 transfer-function and closed-loop PID feedback algebra from
-`arXiv:2501.00820` (`ms.tex`, lines 602–700):
+`arXiv:2501.00820` (`ms.tex`, lines 596–700):
 - Open-loop characteristic polynomial `pwlCharPoly`, rational transfer function `pwlTransferFun`,
   explicit non-vanishing half-plane thresholds (`‖a‖ + 1 ≤ ‖s‖`, `1 + ∑ |a_i| < ‖s‖`), Laplace
   output formula `laplaceTransform_eq_pwlTransferFun_mul`, nonlinear limit transfer function
-  `nonlinearTransferFun` (`\ref{transfer:nonlinear}`), and uniform convergence on compact sets
+  `nonlinearTransferFun` (Equation (7)), and uniform convergence on compact sets
   and right half-planes along simplicial gradient approximations.
 - Closed-loop PID controller `pidTransferFun`, closed-loop characteristic expression
   `closedLoopCharPoly`, cleared transfer identity `closedLoop_transfer_cleared`, rational output
@@ -40,15 +40,14 @@ Formalizes the Section 7 transfer-function and closed-loop PID feedback algebra 
 
 ## Source correspondence
 
-- `ms.tex`, Section 7 (lines 602–700), eq.
-  `\ref{transfer:nonlinear}`.
+- `ms.tex`, Section 7 (lines 596–700), Equation (7).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,7 +62,7 @@ section OpenLoopTransfer
 
 /-- Characteristic polynomial `s^n + a · (1, s, ..., s^{n-1})` of a linearized `n`-th order
 system. -/
-def pwlCharPoly (n : ℕ) (a : EuclideanSpace ℝ (Fin n)) (s : ℂ) : ℂ :=
+@[expose] def pwlCharPoly (n : ℕ) (a : EuclideanSpace ℝ (Fin n)) (s : ℂ) : ℂ :=
   s ^ n + ∑ i : Fin n, (a i : ℂ) * s ^ i.1
 
 theorem pwlCharPoly_def (n : ℕ) (a : EuclideanSpace ℝ (Fin n)) (s : ℂ) :
@@ -205,7 +204,7 @@ theorem pwlCharPoly_ne_zero_of_sum_abs_lt (n : ℕ) (a : EuclideanSpace ℝ (Fin
   exact pwlCharPoly_ne_zero_of_norm_ge n a (by linarith)
 
 /-- Open-loop piecewise linear transfer function `G(s) = (s^n + a · (1, s, ..., s^{n-1}))⁻¹`. -/
-def pwlTransferFun (n : ℕ) (a : EuclideanSpace ℝ (Fin n)) (s : ℂ) : ℂ :=
+@[expose] def pwlTransferFun (n : ℕ) (a : EuclideanSpace ℝ (Fin n)) (s : ℂ) : ℂ :=
   (pwlCharPoly n a s)⁻¹
 
 theorem pwlTransferFun_def (n : ℕ) (a : EuclideanSpace ℝ (Fin n)) (s : ℂ) :
@@ -301,7 +300,7 @@ theorem laplaceTransform_eq_pwlTransferFun_mul_of_re_gt {n : ℕ} {a : Euclidean
     (pwlCharPoly_ne_zero_of_re_gt n a (lt_of_le_of_lt (le_max_right _ _) hs))
 
 /-- Limiting nonlinear transfer function `(s^n + ∇f(y) · (1, s, ..., s^{n-1}))⁻¹` at `y ∈ ℝ^n`. -/
-def nonlinearTransferFun {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
+@[expose] def nonlinearTransferFun {n : ℕ} (f : EuclideanSpace ℝ (Fin n) → ℝ)
     (y : EuclideanSpace ℝ (Fin n)) (s : ℂ) : ℂ :=
   pwlTransferFun n
     ((InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin n))).symm (fderiv ℝ f y)) s
@@ -584,7 +583,7 @@ end OpenLoopTransfer
 section ClosedLoopPID
 
 /-- PID controller transfer function `C(s) = K_p + K_i / s + K_d s`. -/
-def pidTransferFun (Kp Ki Kd : ℝ) (s : ℂ) : ℂ :=
+@[expose] def pidTransferFun (Kp Ki Kd : ℝ) (s : ℂ) : ℂ :=
   (Kp : ℂ) + (Ki : ℂ) / s + (Kd : ℂ) * s
 
 theorem pidTransferFun_def (Kp Ki Kd : ℝ) (s : ℂ) :
@@ -592,7 +591,8 @@ theorem pidTransferFun_def (Kp Ki Kd : ℝ) (s : ℂ) :
 
 /-- Closed-loop characteristic expression
 `s^{n+1} + ∑ i, a_i s^{i+1} + K_p s + K_i + K_d s^2`. -/
-def closedLoopCharPoly (n : ℕ) (a : EuclideanSpace ℝ (Fin n)) (Kp Ki Kd : ℝ) (s : ℂ) : ℂ :=
+@[expose] def closedLoopCharPoly (n : ℕ) (a : EuclideanSpace ℝ (Fin n))
+    (Kp Ki Kd : ℝ) (s : ℂ) : ℂ :=
   s ^ (n + 1) + ∑ i : Fin n, (a i : ℂ) * s ^ (i.1 + 1) +
     (Kp : ℂ) * s + (Ki : ℂ) + (Kd : ℂ) * s ^ 2
 

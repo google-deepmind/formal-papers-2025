@@ -1,5 +1,7 @@
 # Formalization of *Braided dynamical groups, the dynamical Yang-Baxter equation and related structures*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All references below are to the compiled LaTeX source `DynGpYBE-final.tex` of `arXiv:2509.21708v1` (Bai, Guo, Sheng, and Wang, *Braided dynamical groups, the dynamical Yang-Baxter equation and related structures*), using the compiled environment numbering in which `Remark` shares the section-level `[thm]` counter.

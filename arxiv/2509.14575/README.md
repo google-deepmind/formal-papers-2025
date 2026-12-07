@@ -1,5 +1,7 @@
 # Learning Neural Pushforward Samplers for Distributions from Fokker–Planck Equations by Weak Adversarial Training
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the analytical PDE formulations, plane-wave operator identities, adversarial loss functionals, Monte Carlo estimator properties, pushforward change-of-variables theory, and steady-state and time-dependent benchmark distributions from:
 
 > Andrew Qing He and Wei Cai, *"Learning Neural Pushforward Samplers for Distributions from Fokker-Planck Equations by Weak Adversarial Training"*, `arXiv:2509.14575` (2025).
@@ -38,7 +40,7 @@ The following minor notational, sign, and constant-factor discrepancies in the c
 - **Title**: Learning Neural Pushforward Samplers for Distributions from Fokker-Planck Equations by Weak Adversarial Training
 - **Authors**: Andrew Qing He and Wei Cai (Department of Mathematics, Southern Methodist University)
 - **Copyright**: Copyright © 2025 Andrew Qing He and Wei Cai (retained under the Creative Commons Attribution 4.0 International License)
-- **Source**: https://arxiv.org/abs/2509.14575 (`arXiv:2509.14575`, `math.NA`, October 13, 2025)
+- **Source**: https://arxiv.org/abs/2509.14575 (`arXiv:2509.14575v4`, `math.NA`, October 13, 2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original preprint is licensed without warranties of any kind pursuant to Section 5 of the Creative Commons Attribution 4.0 International License (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2509_14575/`, the umbrella file `Papers/arxiv_2509_14575.lean`, and the accompanying documentation (`README.md`) constitute an AI-generated formalization adapted from the source preprint by translating its mathematical definitions, differential operator identities, loss formulations, and analytical benchmark solutions into machine-checked Lean 4 code. No endorsement by or affiliation with the original authors or copyright holders is implied.

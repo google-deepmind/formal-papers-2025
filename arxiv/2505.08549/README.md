@@ -1,10 +1,12 @@
-# A generalization of Dumas irreducibility criterion (`arXiv:2505.08549v6`)
+# A generalization of Dumas irreducibility criterion (`arXiv:2505.08549v3`)
 
-Formalization in Lean 4 of Jitender Singh, *"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v6`, *Archiv der Mathematik*, 2026).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Jitender Singh, *"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v3`, *Archiv der Mathematik*, 2026).
 
 ## Formalization Notes
 
-All compiled statements in Jitender Singh, *"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v6`, `DumasGeneralizedv6.tex`) have been formalized. Three minor boundary and sign conditions in the source text require refinement for universal validity, and Lemma 8 is formalized with an explicit nondegeneracy hypothesis ($a_0 \ne 0$) and a sharper 4-case pair dichotomy; each is documented below together with compiling Lean witnesses on genuine polynomial and discrete valuation ring carriers.
+All compiled statements in Jitender Singh, *"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v3`, `DumasGeneralizedv6.tex`) have been formalized. Three minor boundary and sign conditions in the source text require refinement for universal validity, and Lemma 8 is formalized with an explicit nondegeneracy hypothesis ($a_0 \ne 0$) and a sharper 4-case pair dichotomy; each is documented below together with compiling Lean witnesses on genuine polynomial and discrete valuation ring carriers.
 
 ### 1. Remark after Theorem 1 (Section 2, `DumasGeneralizedv6.tex`)
 
@@ -50,7 +52,7 @@ All compiled statements in Jitender Singh, *"A generalization of Dumas irreducib
 
 ## Scope
 
-- **Formalized version**: `arXiv:2505.08549v6` (`DumasGeneralizedv6.tex`).
+- **Formalized version**: `arXiv:2505.08549v3` (`DumasGeneralizedv6.tex`).
 - **Statement repairs**: Three boundary/sign conditions in the source text are repaired with compiling counterexamples on genuine polynomial and discrete valuation ring carriers, and Lemma 8 is formalized with an explicit `a_0 ≠ 0` hypothesis and sharper 4-case dichotomy; see `## Formalization Notes` for full details.
 
 ## Module Map

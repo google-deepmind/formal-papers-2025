@@ -27,6 +27,7 @@ sources:
     url: "https://arxiv.org/abs/2508.17641"
     source_category: "arxiv"
     arxiv: "2508.17641"
+    arxiv_version: "v1"
     submitted_date: "2026-07-02"
     doi: "10.1007/s40687-026-00637-8"
     venue: "Research in the Mathematical Sciences (Rank #95)"

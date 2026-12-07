@@ -11,10 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Probability.StochasticCalculus.ItoFormula.FilteredMultiItoProcess.Basic
 public import PaperLib.Probability.StochasticDifferentialEquation.LipschitzPicard
 public import Papers.arxiv_2512_15118.Model
 
-import PaperLib.Probability.StochasticCalculus.ItoFormula.MultiItoProcess.LocalizedFormula
+import PaperLib.Probability.StochasticCalculus.ItoFormula.FilteredMultiItoProcess.Formula
 import PaperLib.Probability.StochasticCalculus.ItoIntegral.Basic
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Basic
 import PaperLib.Probability.StochasticCalculus.LocalIntegral.Stopping
@@ -30,11 +31,15 @@ import TauCeti.Probability.Process.StochasticInterval
 Develops the smooth $C^2$ negative-part barrier proof of forward invariance of the nonnegative
 orthant $\mathbb{R}_+^6 = \mathrm{ODE.nonnegOrthant}\;(\mathrm{Fin}\;6)$ for the box-clamped
 five-Brownian HPAI SDE coefficients `(truncatedOdeDrift p hR, truncatedSdeDiff p hR)`, together
-with a stopped-semimartingale expectation identity on ambient null-augmented filtrations and
-compact-box truncation estimates under standard Lean axioms.
+with a coordinatewise `IsFilteredMultiItoProcess` bridge for general `IsStrongSDESolution`s,
+stopped-semimartingale expectation identities on ambient null-augmented filtrations, and
+compact-box truncation estimates on arbitrary filtered probability spaces under standard Lean
+axioms.
 
 ## Main declarations
 
+* `Papers.arxiv_2512_15118.isFilteredMultiItoProcess_coord`: coordinatewise
+  `IsFilteredMultiItoProcess` bridge for general `IsStrongSDESolution`s.
 * `Papers.arxiv_2512_15118.clampedSolution_mem_nonnegOrthant`: every strong solution of
   `(truncatedOdeDrift p hR, truncatedSdeDiff p hR)` starting in `ODE.nonnegOrthant (Fin 6)` remains
   in `ODE.nonnegOrthant (Fin 6)` at all times simultaneously a.s.
@@ -204,32 +209,6 @@ private lemma deriv_deriv_negBarrier_eq_zero_of_nonneg {y : ℝ} (hy : 0 ≤ y) 
   · simp [le_antisymm hy0 hy, negBarrierG2]
   · rfl
 
-private lemma abs_deriv_negBarrier_le (y : ℝ) : |deriv negBarrier y| ≤ 4 := by
-  rw [(hasDerivAt_negBarrier y).deriv]
-  dsimp [negBarrierDeriv]; split_ifs with hy
-  · dsimp [negBarrierG1]
-    have hpow4_nn : 0 ≤ y ^ 4 := by
-      have h : y ^ 4 = (y ^ 2) ^ 2 := by ring
-      rw [h]; exact sq_nonneg _
-    have hden : 1 ≤ (1 + y ^ 4) ^ 2 := by nlinarith
-    rw [abs_div, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 4),
-      abs_of_nonneg (a := (1 + y ^ 4) ^ 2) (sq_nonneg (1 + y ^ 4))]
-    have hy3_le : |y ^ 3| ≤ (1 + y ^ 4) ^ 2 := by
-      rw [abs_pow]
-      by_cases hy1 : |y| ≤ 1
-      · exact (pow_le_one₀ (abs_nonneg y) hy1).trans hden
-      · have h1 : 1 ≤ |y| := (not_le.mp hy1).le
-        have h34 : |y| ^ 3 ≤ |y| ^ 4 := by nlinarith [sq_nonneg |y|, sq_nonneg (|y| - 1)]
-        have h4 : |y| ^ 4 = y ^ 4 := by rw [← abs_pow, abs_of_nonneg hpow4_nn]
-        have hpow : 1 + y ^ 4 ≤ (1 + y ^ 4) ^ 2 := by nlinarith [one_add_pow4_pos y]
-        linarith
-    calc 4 * |y ^ 3| / (1 + y ^ 4) ^ 2
-        ≤ 4 * (1 + y ^ 4) ^ 2 / (1 + y ^ 4) ^ 2 :=
-          div_le_div_of_nonneg_right
-            (mul_le_mul_of_nonneg_left hy3_le (by norm_num)) (by positivity)
-      _ = 4 := by field_simp [(pow_pos (one_add_pow4_pos y) 2).ne']
-  · norm_num
-
 /-! ## Compact-Box Truncation, Norm, and Hitting-Time Localization Helpers -/
 
 /-- Joint global Lipschitz constant `L` covering `truncatedOdeDrift p hR` and all five
@@ -367,21 +346,47 @@ theorem truncatedSdeDiff_abs_le {p : EpidemiologicalRates} (hp : NonnegRates p)
     exact mul_le_mul ((le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _)))
       (hu 5).2 (hu 5).1 (by positivity)
 
+/-- Each coordinate `i : ι` of a general strong SDE solution `Y` with Borel-measurable drift `b`
+is a filtered multi-Brownian Itô process (`IsFilteredMultiItoProcess`). -/
+theorem isFilteredMultiItoProcess_coord {Ω ι κ : Type*} [Fintype ι] [Fintype κ]
+    {mΩ : MeasurableSpace Ω} {P : Measure Ω} {ℱ : Filtration ℝ≥0 mΩ} {B : κ → ℝ≥0 → Ω → ℝ}
+    {hB : IsFilteredIndepPreBrownian ℱ B P} (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ B k t ω))
+    {b : EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}
+    {σ : κ → EuclideanSpace ℝ ι → EuclideanSpace ℝ ι}
+    {X₀ : Ω → EuclideanSpace ℝ ι} {Y : ℝ≥0 → Ω → EuclideanSpace ℝ ι}
+    (hY : IsStrongSDESolution hB b σ X₀ Y) (hb : Measurable b) (i : ι) :
+    IsFilteredMultiItoProcess ℱ B P (fun t ω ↦ Y t ω i) (fun ω ↦ X₀ ω i)
+      (fun s ω ↦ b (Y s ω) i) (fun k s ω ↦ σ k (Y s ω) i) where
+  isFilteredIndepPreBrownian := hB
+  ae_continuous_B := hcB
+  isStronglyPredictable_X := by
+    let _ : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+    exact ((PiLp.continuous_apply 2 (fun _ : ι ↦ ℝ) i).measurable.comp
+      hY.isStronglyPredictable_X.measurable).stronglyMeasurable
+  ae_continuous_X := hY.ae_continuous_X.mono fun _ hc ↦
+    (PiLp.continuous_apply 2 (fun _ : ι ↦ ℝ) i).comp hc
+  isStronglyPredictable_drift := by
+    let _ : MeasurableSpace (ℝ≥0 × Ω) := ℱ.predictable
+    exact ((PiLp.continuous_apply 2 (fun _ : ι ↦ ℝ) i).measurable.comp
+      (hb.comp hY.isStronglyPredictable_X.measurable)).stronglyMeasurable
+  ae_integrableOn_drift := hY.ae_integrableOn_drift i
+  locallyBrownianIntegrable_diff := hY.locallyBrownianIntegrable_diff i
+  eq_indist := hY.eq_indist i
+
 /-- **Clamped orthant invariance**: every strong solution of the box-clamped SDE
 `(truncatedOdeDrift p hR, truncatedSdeDiff p hR)` starting in `ODE.nonnegOrthant (Fin 6)` a.s.
 stays inside `ODE.nonnegOrthant (Fin 6)` at all times simultaneously almost surely. -/
-theorem clampedSolution_mem_nonnegOrthant {p : EpidemiologicalRates} (hp : NonnegRates p)
-    (hK : 0 < p.K) {R : ℝ} (hR : 0 ≤ R)
-    {X₀ : MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    {Y : ℝ≥0 → MultiWienerSpace (Fin 5) → EuclideanSpace ℝ (Fin 6)}
-    (hY : IsStrongSDESolution (isFilteredIndepPreBrownian_multiWienerCoord (κ := Fin 5))
-      (truncatedOdeDrift p hR) (truncatedSdeDiff p hR) X₀ Y)
-    (hX₀ : ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), X₀ ω ∈ ODE.nonnegOrthant (Fin 6)) :
-    ∀ᵐ ω ∂(multiWienerMeasure (Fin 5)), ∀ t : ℝ≥0, Y t ω ∈ ODE.nonnegOrthant (Fin 6) := by
-  let P := multiWienerMeasure (Fin 5)
+theorem clampedSolution_mem_nonnegOrthant {Ω : Type*} {mΩ : MeasurableSpace Ω} {P : Measure Ω}
+    {ℱ : Filtration ℝ≥0 mΩ} {B : Fin 5 → ℝ≥0 → Ω → ℝ}
+    {hB : IsFilteredIndepPreBrownian ℱ B P} (hcB : ∀ k, ∀ᵐ ω ∂P, Continuous (fun t ↦ B k t ω))
+    {p : EpidemiologicalRates} (hp : NonnegRates p) (hK : 0 < p.K) {R : ℝ} (hR : 0 ≤ R)
+    {X₀ : Ω → EuclideanSpace ℝ (Fin 6)} {Y : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 6)}
+    (hY : IsStrongSDESolution hB (truncatedOdeDrift p hR) (truncatedSdeDiff p hR) X₀ Y)
+    (hX₀ : ∀ᵐ ω ∂P, X₀ ω ∈ ODE.nonnegOrthant (Fin 6)) :
+    ∀ᵐ ω ∂P, ∀ t : ℝ≥0, Y t ω ∈ ODE.nonnegOrthant (Fin 6) := by
+  have : IsProbabilityMeasure P := hB.isProbabilityMeasure
   obtain ⟨L, hLb, _⟩ := lipschitzWith_pair_truncated hp hK hR
-  obtain ⟨C, hC_nn, hC_le⟩ := truncatedOdeDrift_abs_le hp hK hR
-  have hY_coord (i : Fin 6) := hY.isMultiLocalItoProcess_coord hLb.continuous.measurable i
+  have hY_coord (i : Fin 6) := isFilteredMultiItoProcess_coord hcB hY hLb.continuous.measurable i
   have hcoord (i : Fin 6) : ∀ᵐ ω ∂P, ∀ t : ℝ≥0, 0 ≤ Y t ω i := by
     have hcomp := (hY_coord i).comp_contDiff contDiff_negBarrier
     have hdrift_le (x : EuclideanSpace ℝ (Fin 6)) :
@@ -403,80 +408,24 @@ theorem clampedSolution_mem_nonnegOrthant {p : EpidemiologicalRates} (hp : Nonne
         simp only [hdiff0, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
           Finset.sum_const_zero, mul_zero, add_zero]
         exact mul_nonpos_of_nonpos_of_nonneg (deriv_negBarrier_nonpos (x i)) hin
-    have hdrift_abs (x : EuclideanSpace ℝ (Fin 6)) :
-        |deriv negBarrier (x i) * truncatedOdeDrift p hR x i +
-          (1 / 2 : ℝ) * deriv (deriv negBarrier) (x i) *
-            ∑ k : Fin 5, (truncatedSdeDiff p hR k x i) ^ 2| ≤ 4 * C := by
-      by_cases hxi : 0 ≤ x i
-      · rw [deriv_negBarrier_eq_zero_of_nonneg hxi,
-          deriv_deriv_negBarrier_eq_zero_of_nonneg hxi]
-        simp [mul_nonneg (by positivity : (0 : ℝ) ≤ 4) hC_nn]
-      · have hdiff0 := truncatedSdeDiff_eq_zero_of_nonpos p hR (not_le.mp hxi).le
-        simp only [hdiff0, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true, zero_pow,
-          Finset.sum_const_zero, mul_zero, add_zero, abs_mul]
-        exact mul_le_mul (abs_deriv_negBarrier_le (x i)) (hC_le x i) (abs_nonneg _) (by positivity)
-    have hpred_abs : IsStronglyPredictable (multiWienerFiltration (Fin 5)) (fun s ω ↦
-        |deriv negBarrier (Y s ω i) * truncatedOdeDrift p hR (Y s ω) i +
-          (1 / 2 : ℝ) * deriv (deriv negBarrier) (Y s ω i) *
-            ∑ k : Fin 5, (truncatedSdeDiff p hR k (Y s ω) i) ^ 2|) := by
-      let _ : MeasurableSpace (ℝ≥0 × MultiWienerSpace (Fin 5)) :=
-        (multiWienerFiltration (Fin 5)).predictable
-      exact continuous_abs.stronglyMeasurable.comp_measurable
-        hcomp.isStronglyPredictable_drift.measurable
     have hfixed (t : ℝ≥0) : ∀ᵐ ω ∂P, 0 ≤ Y t ω i := by
-      have ha_int : Integrable (fun ω ↦ ∫ s in Ioc 0 t,
-          |deriv negBarrier (Y s ω i) * truncatedOdeDrift p hR (Y s ω) i +
-            (1 / 2 : ℝ) * deriv (deriv negBarrier) (Y s ω i) *
-              ∑ k : Fin 5, (truncatedSdeDiff p hR k (Y s ω) i) ^ 2| ∂nnvolume) P := by
-        have hsm : StronglyMeasurable (fun ω ↦ ∫ s in Ioc 0 t,
-            |deriv negBarrier (Y s ω i) * truncatedOdeDrift p hR (Y s ω) i +
-              (1 / 2 : ℝ) * deriv (deriv negBarrier) (Y s ω i) *
-                ∑ k : Fin 5, (truncatedSdeDiff p hR k (Y s ω) i) ^ 2| ∂nnvolume) :=
-          (isStronglyPredictable_integral_Ioc hpred_abs).stronglyAdapted t |>.mono
-            ((multiWienerFiltration (Fin 5)).le t)
-        refine (integrable_const (4 * C * (t : ℝ))).mono' hsm.aestronglyMeasurable
-          (.of_forall fun ω ↦ ?_)
-        have hnn : 0 ≤ ∫ s in Ioc 0 t,
-            |deriv negBarrier (Y s ω i) * truncatedOdeDrift p hR (Y s ω) i +
-              (1 / 2 : ℝ) * deriv (deriv negBarrier) (Y s ω i) *
-                ∑ k : Fin 5, (truncatedSdeDiff p hR k (Y s ω) i) ^ 2| ∂nnvolume :=
-          integral_nonneg fun _ ↦ abs_nonneg _
-        rw [Real.norm_eq_abs, abs_of_nonneg hnn]
-        have ha_int_ω : IntegrableOn (fun s ↦
-            |deriv negBarrier (Y s ω i) * truncatedOdeDrift p hR (Y s ω) i +
-              (1 / 2 : ℝ) * deriv (deriv negBarrier) (Y s ω i) *
-                ∑ k : Fin 5, (truncatedSdeDiff p hR k (Y s ω) i) ^ 2|)
-            (Ioc 0 t) nnvolume := by
-          have : IsFiniteMeasure (nnvolume.restrict (Ioc 0 t)) :=
-            ⟨by rw [Measure.restrict_apply_univ, nnvolume_Ioc]; exact ENNReal.coe_lt_top⟩
-          refine Integrable.of_bound ?_ (4 * C) (.of_forall fun s ↦ ?_)
-          · exact ((hpred_abs.mono
-                ((multiWienerFiltration (Fin 5)).predictable_le_prod)).measurable.comp
-              (measurable_id.prodMk measurable_const)).aestronglyMeasurable
-          · rw [Real.norm_eq_abs, abs_abs]; exact hdrift_abs (Y s ω)
-        refine (setIntegral_mono_on ha_int_ω (integrableOn_const (C := 4 * C) (by simp))
-          measurableSet_Ioc fun s _ ↦ hdrift_abs (Y s ω)).trans_eq ?_
-        rw [setIntegral_const, smul_eq_mul, Measure.real_def, nnvolume_Ioc, tsub_zero,
-          ENNReal.coe_toReal, mul_comm]
-      have hexp := hcomp.expectation_eq_of_bdd t (M := 1)
-        (.of_forall fun ω s _ ↦ by
-          rw [abs_of_nonneg (negBarrier_nonneg _)]; exact negBarrier_le_one _) ha_int
-      have h0_eq : ∫ ω, negBarrier (X₀ ω i) ∂P = 0 := by
-        rw [integral_congr_ae (hX₀.mono fun ω hω ↦
-          negBarrier_eq_zero_of_nonneg (ODE.mem_nonnegOrthant_iff.mp hω i))]; simp
-      have hd_np : ∫ ω, (∫ s in Ioc 0 t,
-          (deriv negBarrier (Y s ω i) * truncatedOdeDrift p hR (Y s ω) i +
-            (1 / 2 : ℝ) * deriv (deriv negBarrier) (Y s ω i) *
-              ∑ k : Fin 5, (truncatedSdeDiff p hR k (Y s ω) i) ^ 2) ∂nnvolume) ∂P ≤ 0 :=
-        integral_nonpos fun ω ↦ integral_nonpos fun s ↦ hdrift_le (Y s ω)
+      have h0_zero : (fun ω ↦ negBarrier (X₀ ω i)) =ᵐ[P] 0 :=
+        hX₀.mono fun ω hω ↦ negBarrier_eq_zero_of_nonneg (ODE.mem_nonnegOrthant_iff.mp hω i)
+      have hX0_int : Integrable (fun ω ↦ negBarrier (X₀ ω i)) P :=
+        (integrable_zero Ω ℝ P).congr h0_zero.symm
+      have hle0 : ∫ ω, negBarrier (Y t ω i) ∂P ≤ 0 := by
+        calc ∫ ω, negBarrier (Y t ω i) ∂P
+            ≤ ∫ ω, negBarrier (X₀ ω i) ∂P :=
+              hcomp.integral_le_initial_of_drift_nonpos
+                (.of_forall fun _ _ ↦ negBarrier_nonneg _)
+                (.of_forall fun _ s ↦ hdrift_le (Y s _)) hX0_int t
+          _ = 0 := by rw [integral_congr_ae h0_zero]; simp
       have hint_t : Integrable (fun ω ↦ negBarrier (Y t ω i)) P :=
         (integrable_const (1 : ℝ)).mono'
-          ((hcomp.isStronglyPredictable_X.stronglyAdapted t).mono
-            ((multiWienerFiltration (Fin 5)).le t)).aestronglyMeasurable
+          ((hcomp.isStronglyPredictable_X.stronglyAdapted t).mono (ℱ.le t)).aestronglyMeasurable
           (.of_forall fun ω ↦ by
             rw [Real.norm_eq_abs, abs_of_nonneg (negBarrier_nonneg _)]
             exact negBarrier_le_one _)
-      have hle0 : ∫ ω, negBarrier (Y t ω i) ∂P ≤ 0 := by linarith
       have heq0 : ∫ ω, negBarrier (Y t ω i) ∂P = 0 :=
         le_antisymm hle0 (integral_nonneg fun _ ↦ negBarrier_nonneg _)
       have hae0 : (fun ω ↦ negBarrier (Y t ω i)) =ᵐ[P] 0 :=

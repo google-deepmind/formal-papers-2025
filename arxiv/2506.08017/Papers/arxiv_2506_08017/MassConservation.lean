@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Criteria for Mass Conservation for the Smoluchowski Coagulation Equation
 
-This module formalizes Section 5 of Kimura and Miyata (`arXiv:2506.08017v2`): nonnegativity of
+This module formalizes Section 5 of Kimura and Miyata (`arXiv:2506.08017v1`): nonnegativity of
 the comparison kernels $K_1^b, K_2^b$ defined in `Defs.lean`, the exponential-in-time bound on
 generalized moments $M^b(t) \le L(t)$ (Lemma 5.1), the vanishing of the mass flux $J[u](r, t)$ and
 its time integral $\int_0^t J[u](r, s)\,ds$ as $r \to \infty$ (Lemma 5.2), the general mass

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Dougherty-Bliss, Natalya Ter-Saakov,
-   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153,
+   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153 (v2),
    https://arxiv.org/abs/2510.16153. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,12 +46,12 @@ the regular-grammar transition and acceptance properties, the walk-counting form
   and equality between `fsmWalkCount (n + 1)` and the cardinality of valid accepting walks.
 
 ## Source correspondence
-- `decoupage.tex`: Subsection "How did we find this beautiful
-  generating function?" (lines 275–319, Figure 1), Section "The grammar" (lines 321–502), and
-  Section "Maple packages and asymptotics" (lines 503–535, displayed $9 \times 9$ transfer matrix).
+- `decoupage.tex` (`arXiv:2510.16153v2`): Subsection "How did we find this beautiful
+  generating function?" (lines 284–327, Figure 1) and Section "The grammar" (lines 331–511),
+  providing the $9$-state intermediate base for the $15$-state automaton in `TransferAutomatonV2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16153
 
@@ -62,7 +62,7 @@ section TransferAutomatonDefs
 
 /-- The $9 \times 9$ integer transfer matrix of the finite state machine recognizing $4 \times n$
 stipulated Graham matrices. -/
-def transferMatrixNat : Matrix (Fin 9) (Fin 9) ℕ :=
+@[expose] def transferMatrixNat : Matrix (Fin 9) (Fin 9) ℕ :=
   Matrix.of fun (i j : Fin 9) ↦ match (i : ℕ), (j : ℕ) with
     | 0, 0 | 0, 1 | 0, 2 | 0, 3 | 0, 4 | 0, 5 | 0, 6 | 0, 8 => 1
     | 1, 1 | 1, 3 | 1, 5 | 1, 6 => 1
@@ -111,7 +111,7 @@ lemma transferMatrixNat_entry_zero_or_one (i j : Fin 9) :
   fin_cases i <;> fin_cases j <;> decide
 
 /-- Rational-valued $9 \times 9$ transfer matrix for generating function computations. -/
-def transferMatrix : Matrix (Fin 9) (Fin 9) ℚ :=
+@[expose] def transferMatrix : Matrix (Fin 9) (Fin 9) ℚ :=
   transferMatrixNat.map Nat.cast
 
 /-- Definitional unfolding of `transferMatrix`. -/
@@ -122,7 +122,7 @@ lemma transferMatrix_def : transferMatrix = transferMatrixNat.map Nat.cast := rf
     transferMatrix i j = (transferMatrixNat i j : ℚ) := rfl
 
 /-- Decoding of each automaton state $s \in \mathrm{Fin}\,9$ into its $4$-entry column vector. -/
-def stateCol (s : Fin 9) : Fin 4 → Fin 2 :=
+@[expose] def stateCol (s : Fin 9) : Fin 4 → Fin 2 :=
   match (s : ℕ) with
   | 0 => ![0, 0, 0, 0]
   | 1 => ![0, 1, 0, 0]
@@ -153,7 +153,7 @@ lemma stateCol_def (s : Fin 9) :
   fin_cases s <;> decide
 
 /-- Rectangular start states $\{0, 4, 6\}$ of the $9$-state automaton. -/
-def isStartState (s : Fin 9) : Prop := s = 0 ∨ s = 4 ∨ s = 6
+@[expose] def isStartState (s : Fin 9) : Prop := s = 0 ∨ s = 4 ∨ s = 6
 
 /-- Definitional unfolding of `isStartState`. -/
 lemma isStartState_def (s : Fin 9) : isStartState s ↔ s = 0 ∨ s = 4 ∨ s = 6 := Iff.rfl
@@ -168,7 +168,7 @@ instance instDecidablePredIsStartState : DecidablePred isStartState :=
 
 /-- Green accepting states $\{6, 7, 8\}$ that accept words of any length parity (in particular
 odd $n$). -/
-def isGreenState (s : Fin 9) : Prop := s = 6 ∨ s = 7 ∨ s = 8
+@[expose] def isGreenState (s : Fin 9) : Prop := s = 6 ∨ s = 7 ∨ s = 8
 
 /-- Definitional unfolding of `isGreenState`. -/
 lemma isGreenState_def (s : Fin 9) : isGreenState s ↔ s = 6 ∨ s = 7 ∨ s = 8 := Iff.rfl
@@ -182,7 +182,7 @@ instance instDecidablePredIsGreenState : DecidablePred isGreenState :=
   fun s ↦ inferInstanceAs (Decidable (s = 6 ∨ s = 7 ∨ s = 8))
 
 /-- Purple accepting states $\{0, 1, 2, 4, 5\}$ that accept only when $n$ is even. -/
-def isPurpleState (s : Fin 9) : Prop := s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 4 ∨ s = 5
+@[expose] def isPurpleState (s : Fin 9) : Prop := s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 4 ∨ s = 5
 
 /-- Definitional unfolding of `isPurpleState`. -/
 lemma isPurpleState_def (s : Fin 9) :
@@ -198,7 +198,7 @@ instance instDecidablePredIsPurpleState : DecidablePred isPurpleState :=
 
 /-- States accepting when $n$ is even: the union of purple and green states (equivalently
 $s \ne 3$). -/
-def isEvenAcceptState (s : Fin 9) : Prop := isPurpleState s ∨ isGreenState s
+@[expose] def isEvenAcceptState (s : Fin 9) : Prop := isPurpleState s ∨ isGreenState s
 
 /-- Definitional unfolding of `isEvenAcceptState`. -/
 lemma isEvenAcceptState_def (s : Fin 9) :
@@ -218,7 +218,7 @@ lemma isEvenAcceptState_iff_ne_three (s : Fin 9) : isEvenAcceptState s ↔ s ≠
 
 /-- Number of accepted walks in the $9$-state finite state machine corresponding to $4 \times n$
 stipulated Graham matrices. -/
-def fsmWalkCount : ℕ → ℕ
+@[expose] def fsmWalkCount : ℕ → ℕ
   | 0 => 0
   | n + 1 =>
     let k := n / 2
@@ -301,7 +301,7 @@ section WalkCounting
 
 /-- A walk `w : Fin (k + 1) → Fin 9` is a valid path in the transfer graph if every step has
 entry $1$ in `transferMatrixNat`. -/
-def IsTransferWalk {k : ℕ} (w : Fin (k + 1) → Fin 9) : Prop :=
+@[expose] def IsTransferWalk {k : ℕ} (w : Fin (k + 1) → Fin 9) : Prop :=
   ∀ t : Fin k, transferMatrixNat (w t.castSucc) (w t.succ) = 1
 
 /-- Definitional unfolding of `IsTransferWalk`. -/
@@ -316,7 +316,7 @@ instance instDecidablePredIsTransferWalk (k : ℕ) :
 /-- A state sequence `w : Fin (n / 2 + 1) → Fin 9` is a valid accepting walk for width $n + 1$
 if it starts in a rectangular start state, follows valid transitions of `transferMatrixNat`, and
 ends in an accepting state for the parity of $n + 1$. -/
-def IsValidWalk (n : ℕ) (w : Fin (n / 2 + 1) → Fin 9) : Prop :=
+@[expose] def IsValidWalk (n : ℕ) (w : Fin (n / 2 + 1) → Fin 9) : Prop :=
   isStartState (w 0) ∧ IsTransferWalk w ∧
     if Even (n + 1) then isEvenAcceptState (w (Fin.last (n / 2)))
     else isGreenState (w (Fin.last (n / 2)))

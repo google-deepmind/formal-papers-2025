@@ -1,5 +1,7 @@
 # Rate-Matching Framework for RSMA-Enabled Multibeam LEO Satellite Communications
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the rate-matching (RM) framework for rate-splitting multiple access (RSMA) multibeam low Earth orbit (LEO) satellite communications from Jaehyup Seong, Juha Park, Juhwan Lee, Jungwoo Lee, Jung-Bin Kim, Wonjae Shin, and H. Vincent Poor (`arXiv:2502.05535v1`).
 
 ## Source & Attribution

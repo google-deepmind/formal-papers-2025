@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -23,7 +23,7 @@ import Mathlib.Data.List.Chain
 # Universal Quantum Dictionaries and Quantum Circuits
 
 Formalization of the universality theorems and quantum circuit decomposition from Section 3.3 and
-Appendix B of Falcó, Falcó--Pomares, and Matthies (`arXiv:2503.13388v1`),
+Appendix B of Falcó, Falcó--Pomares, and Matthies (`arXiv:2503.13388v5`),
 proved under standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ proved under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 3.3 (`arXiv:2503.13388v1`, lines 1005–1039):
+- Section 3.3 (`arXiv:2503.13388v5`, lines 1005–1039):
   `isUniversalDictionary_elementaryQuantumGates`, `IsQuantumCircuit`,
   `exists_isQuantumCircuit_of_subset_elementaryQuantumGates`, `exists_isQuantumCircuit`.
 - Appendix B (`\label{Appendix_A}`, lines 1961–2226): `reduction_to_first_axis`,

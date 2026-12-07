@@ -1,6 +1,8 @@
 # Random Braids and Random Walks on Finite Groups (`arXiv:2507.21999`)
 
-Lean 4 formalization of Heorhii Zhylinskyi, *Random braids and random walks on finite groups* (`arXiv:2507.21999`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms. All results of Sections 2–4 are formalized (with a sign discrepancy in Proposition 4.2 resolved via counterexample and adjusted formulation), while the claimed large deviations rate function in Proposition 5.1 (Section 5) is formally refuted under standard Lean axioms (see `## Refuted Key Results` below and [Formalization Notes](#formalization-notes)).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Heorhii Zhylinskyi, *Random braids and random walks on finite groups* (`arXiv:2507.21999`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero additional axioms. All results of Sections 2–4 are formalized (with a sign discrepancy in Proposition 4.2 resolved via counterexample and adjusted formulation), while the claimed large deviations rate function in Proposition 5.1 (Section 5) is formally refuted under standard Lean axioms (see [Formalization Notes](#formalization-notes)).
 
 ## Scope Summary
 
@@ -9,11 +11,7 @@ All sound definitions, background theorems, and main results of Sections 2–4 a
 - **Section 2 (Braids and braid groups)**: Artin's braid presentation (`Theorem 2.1`).
 - **Section 3 (Random walks on finite groups)**: Convergence in distribution for doubly stochastic Cayley random walks (`Theorem 3.1`), limiting expectations (`Corollary 3.1`), cyclic groups $\mathbb{Z}_m$ (`Proposition 3.1`), direct products (`Proposition 3.2`), and finite abelian products (`Corollary 3.2`).
 - **Section 4 (Coxeter groups, reflection groups, and braid lifts)**: Chevalley's invariant-polynomial theorem (`Theorem 4.1`), Matsumoto's theorem (`Theorem 4.2`), length preservation of the Matsumoto lift $w \mapsto \widetilde{w}$, limiting expected braid length for finite Coxeter groups outside $A_1$ and odd $I_2(m)$ (`Proposition 4.1`) together with the exceptional $A_1$ and odd $I_2(m)$ limits, and limiting expected link component count of braid closures on $S_n$ (`Proposition 4.2`, with a sign discrepancy between the compiled statement and proof resolved via a counterexample and adjusted formulation; see `## Formalization Notes`).
-- **Section 5 (Large deviations)**: The block-diagonal braid setup and i.i.d. uniform measure on even-length permutations are formalized, and the claimed large deviations formula (`Proposition 5.1`) is **formally refuted** under standard Lean axioms (see `## Refuted Key Results` below and `## Formalization Notes`).
-
-## Refuted Key Results
-
-- **Proposition 5.1** (`main.tex:491`, `arXiv:2507.21999`): formally refuted under standard Lean axioms by `Papers.arxiv_2507_21999.prop_5_1_refuted_for_all_ge_three` (general disproof for all $n \ge 3$ at $x = 0$), `Papers.arxiv_2507_21999.claimedRateFn_three_zero_neg` ($I(0) < 0$ at $n = 3$), `Papers.arxiv_2507_21999.prop_5_1_refuted_three_one` and `Papers.arxiv_2507_21999.probTotalBraidLength_three_one_ne_formula` (multiplicity discrepancy at $n = 3, x = 1 = M$), paired with standing-hypothesis non-vacuity witness `Papers.arxiv_2507_21999.large_deviations_standing_hypotheses_nonvacuous`; see [Formalization Notes](#formalization-notes). Downstream results not formalized (depend on refuted Proposition 5.1): None (Proposition 5.1 is the final result of the paper).
+- **Section 5 (Large deviations)**: The block-diagonal braid setup and i.i.d. uniform measure on even-length permutations are formalized, and the claimed large deviations formula (`Proposition 5.1`) is **formally refuted** under standard Lean axioms (see `## Formalization Notes`).
 
 ## Module Map
 
@@ -68,7 +66,7 @@ All items below refer to the compiled LaTeX source `main.tex` of Heorhii Zhylins
 - **Title**: *Random braids and random walks on finite groups*
 - **Author(s)**: Heorhii Zhylinskyi
 - **Copyright**: Copyright © 2025 Heorhii Zhylinskyi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.21999v1 (`arXiv:2507.21999v1`); Theory of Stochastic processes 29(45), no.1, 2025, 129-138
+- **Source**: https://arxiv.org/abs/2507.21999v3 (`arXiv:2507.21999v3`); Theory of Stochastic processes 29(45), no.1, 2025, 129-138
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

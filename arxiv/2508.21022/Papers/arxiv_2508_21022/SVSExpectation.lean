@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gil Goldshlager, Jiang Hu, Lin Lin, "A
    Sketch-and-Project Analysis of Subsampled Natural Gradient Algorithms", arXiv:2508.21022
-   (v1), https://arxiv.org/abs/2508.21022v1. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2508.21022v3. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import TauCeti.RingTheory.MvPolynomial.Symmetric.Elementary
 This module formalizes the Cauchy–Binet spectral partition identity, exact expectation identities
 under squared volume sampling (Lemma C.1 and Corollary C.2), the `λ = 0` counterexample on
 `ker(Jᵀ)`, the preconditioned exact gradient reduction (Lemma 4.1), and spectral/pseudoinverse
-bounds on the effective SNG preconditioner for `arXiv:2508.21022v1` under standard Lean axioms.
+bounds on the effective SNG preconditioner for `arXiv:2508.21022v3` under standard Lean axioms.
 
 ## Main declarations
 
@@ -51,19 +51,19 @@ bounds on the effective SNG preconditioner for `arXiv:2508.21022v1` under standa
 
 ## Source correspondence
 
-- `arXiv:2508.21022v1`, Section 4, Lemma 4.1:
+- `arXiv:2508.21022v3`, Section 4, Lemma 4.1:
   `integral_svsPMF_regPinv_subVec_eq`, `integral_svsPMF_regPinv_mul_batchSelect_eq`.
-- `arXiv:2508.21022v1`, Appendix C, Lemma C.1 and
+- `arXiv:2508.21022v3`, Appendix C, Lemma C.1 and
   Corollary C.2: `svsPartition_eq_esymm`,
   `expectedWeight_svsPMF_eq_fullSVD`, `expectedWeight_svsPMF_eq_fullSVD_of_lam_pos`,
   `transpose_mul_expectedWeight_svsPMF_eq_fullSVD`, `sngPrecond_svsPMF_eq_compactSVD`,
   `svsCompactDiagEntry_ge_inv_trace`, `minEigenvalue_diagonal_svsCompactDiagEntry_ge_inv_trace`.
-- `arXiv:2508.21022v1`, Appendix D:
+- `arXiv:2508.21022v3`, Appendix D:
   `svsCompactDiagEntry_le_inv_lam`, `maxEigenvalue_diagonal_svsCompactDiagEntry_le_inv_lam`.
 
 ## Source notes
 
-In `arXiv:2508.21022v1`, Lemma C.1 states the `m × m` identity
+In `arXiv:2508.21022v3`, Lemma C.1 states the `m × m` identity
 `W̄ = E_S[I_Sᵀ (J_S J_Sᵀ + λ I)⁺ I_S] = U D Uᵀ` unconditionally for `S ∼ SVS(J, k, λ)` using a
 full SVD `J = U Σ Vᵀ`. While this identity holds whenever every `k`-row submatrix Gram operator
 `J_S J_Sᵀ + λ I` is nonsingular (`expectedWeight_svsPMF_eq_fullSVD`, in particular whenever

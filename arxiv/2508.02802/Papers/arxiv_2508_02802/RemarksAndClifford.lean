@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "Rescaling of
    unconditional Schauder frames in Hilbert spaces and completely bounded maps",
-   arXiv:2508.02802v2, https://arxiv.org/abs/2508.02802. Original paper copyright (c) 2025 the
+   arXiv:2508.02802v1, https://arxiv.org/abs/2508.02802. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
 # Finite-Rank Generalization and Clifford Spin-System Lower Bound
 
 Formalization of Section 2.6, Remarks 2 and 3 of Anton Tselishchev, *Rescaling of unconditional
-Schauder frames in Hilbert spaces and completely bounded maps* (`arXiv:2508.02802v2`):
+Schauder frames in Hilbert spaces and completely bounded maps* (`arXiv:2508.02802v1`):
 - **Remark 2 (`thm_main_cb_rank_le`, `remark2_finite_rank_cb`)**: if
   $\mathrm{rank}\,\Phi(e_k) \le r$ for all $k$, then $\Phi$ is completely bounded with
   $\|\Phi\|_{\mathrm{cb}} \le 2\sqrt{r}\,\|\Phi\|$.
@@ -70,7 +70,7 @@ Schauder frames in Hilbert spaces and completely bounded maps* (`arXiv:2508.0280
 
 ## Formalization notes
 
-- Section 2.6 Remark 3 (`unc_frames_rescaling_v8.tex:275` of `arXiv:2508.02802v2`) states a
+- Section 2.6 Remark 3 (`unc_frames_rescaling_v8.tex:275` of `arXiv:2508.02802v1`) states a
   $\sqrt{n}\,\|\Phi\|$ lower bound for maps $\Phi : \ell^\infty_n \to B(\mathbb{C}^{2^n})$.
   Over $\mathbb{C}$, every bounded $\mathbb{C}$-linear map on $\ell^\infty_2$ satisfies
   $\|\Phi\|_{\mathrm{cb}} = \|\Phi\|$ (formalized in `Remark3FinTwo.lean`), while complex

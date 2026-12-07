@@ -27,7 +27,7 @@ Coordinate Hessian positive-semidefiniteness, segment-averaged linearized Hamilt
 $b(x, t) = \int_0^1 \nabla H(s \nabla_x u_1(x, t) + (1 - s) \nabla_x u_2(x, t))\,ds$, and
 smoothing-independent one-sided spatial divergence bounds for
 Alessio Basti and Fabio Camilli, *"$L^p$ error estimates for numerical approximation of convex
-Hamilton–Jacobi equations"* (`arXiv:2512.24051v1`, Sections 4 and 5).
+Hamilton–Jacobi equations"* (`arXiv:2512.24051v2`, Sections 4 and 5).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Hamilton–Jacobi equations"* (`arXiv:2512.24051v1`, Sections 4 and 5).
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`):
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`):
   - Section 4 (`\label{thm:stima_L1_finitediff}`, lines 406–420): linearized transport drift
     $b(x, t) = \int_0^1 D_p H(s D u^\varepsilon + (1 - s) D u)\,ds$ and one-sided divergence
     control $\mathrm{div}_x\,b \le C_{\mathrm{div}}$ from convexity of $H$ and spatial

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaehan Im, Daniel Delahaye, David
    Fridovich-Keil, Ufuk Topcu, "Game-theoretic Regulated Decentralized Coordination for Airspace
-   Sector Overload Mitigation", arXiv:2511.13770 (v1), https://arxiv.org/abs/2511.13770.
+   Sector Overload Mitigation", arXiv:2511.13770 (v3), https://arxiv.org/abs/2511.13770.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Airspace Sector Overload Model and Strategic-Form Game Formulation
 
 This module formalizes the airspace sector overload problem and strategic-form game model from
-Section 3 and Section 4.1 of Im, Delahaye, Fridovich-Keil, and Topcu (`arXiv:2511.13770v1`).
+Section 3 and Section 4.1 of Im, Delahaye, Fridovich-Keil, and Topcu (`arXiv:2511.13770v3`).
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ Section 3 and Section 4.1 of Im, Delahaye, Fridovich-Keil, and Topcu (`arXiv:251
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2511.13770v1`):
+Anchored to `main.tex` (`arXiv:2511.13770v3`):
 
 - Section 3.1 (`main.tex:73-82`): `AirspaceOverloadModel`, `flightsOf`, `AgentAction`,
   `agentFeasibleSet`, `jointFeasibleSet`, `agentProfileEquiv`, `unilateralUpdate`.

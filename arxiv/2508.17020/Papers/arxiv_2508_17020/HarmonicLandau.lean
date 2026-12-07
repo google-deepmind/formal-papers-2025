@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import Papers.arxiv_2508_17020.Lemmas
 # Harmonic and Poly-Analytic Landau-Type Theorems
 
 This module formalizes the three foundational Landau-type theorems in Section 1.1 of Allu, Biswas,
-Mandal, and Yanagihara (`arXiv:2508.17020v1`) under standard Lean axioms (`propext`,
+Mandal, and Yanagihara (`arXiv:2508.17020v2`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 - **Chen–Gauthier–Hengartner Landau theorem for bounded harmonic mappings**
@@ -65,7 +65,7 @@ Mandal, and Yanagihara (`arXiv:2508.17020v1`) under standard Lean axioms (`prope
 ## Source correspondence
 
 Corresponds to Section 1.1 of `P9_Allu_Biswas_Mandal_Yanagihara.tex`
-(`arXiv:2508.17020v1`):
+(`arXiv:2508.17020v2`):
 - Classical Landau theorem and Bloch theorem (lines 113–117): canonical upstream
   `Complex.injOn_ball_classicalLandauRadius`,
   `Complex.isSchlichtDisk_classicalLandauSchlichtRadius`,

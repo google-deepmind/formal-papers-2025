@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 This module formalizes under standard Lean axioms the singular-value-decomposition (SVD) and
 Moore-Penrose pseudoinverse ellipsoid seminorm construction from Appendix D-D
 (`ArXiv_version.tex:1094–1103`) of Boyu Pang and Kostas Margellos, *"Efficient Quantification of
-Time-Series Prediction Error: Optimal Selection Conformal Prediction"* (`arXiv:2511.02103v1`),
+Time-Series Prediction Error: Optimal Selection Conformal Prediction"* (`arXiv:2511.02103v4`),
 handling rank-deficient empirical covariance matrices directly without ridge regularization
 ($\delta = 0$):
 

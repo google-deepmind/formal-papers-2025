@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssef Lazar, "A lattice point counting
    approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$",
-   arXiv:2504.13093v1, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
+   arXiv:2504.13093v2, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -48,7 +48,7 @@ $(3\pi / 4)^{3m} / c_{3m}(2)$ under standard Lean axioms.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2504.13093v1`):
+* `main.tex` (`arXiv:2504.13093v2`):
   - Section 4.1: `sinc_two_pi_mul_hasProd`,
     `sinc_two_pi_mul_eq_tprod`, `sinc_two_pi_mul_eq_tprod_pnat`.
   - Section 4.1: `besselJ_one_div_eq_half_besselJNormalized`,

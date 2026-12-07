@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Quan Nguyen, "How to Set $β_1, β_2$ in
-   Adam: An Online Learning Perspective", arXiv:2510.03478 (v1),
-   https://arxiv.org/abs/2510.03478v1. Original paper copyright (c) 2025 the author(s), licensed
+   Adam: An Online Learning Perspective", arXiv:2510.03478 (v2),
+   https://arxiv.org/abs/2510.03478v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,10 +14,10 @@ public import Papers.arxiv_2510_03478.SmallBetaRatio
 
 /-!
 # Regret Bound for $\beta_1 \geq \sqrt{\beta_2}$ and Non-Oblivious Sub-Optimality
-(`arXiv:2510.03478v1`)
+(`arXiv:2510.03478v2`)
 
 Formalizes Section 3 and Section 4 of Quan Nguyen, *How to Set $\beta_1, \beta_2$ in
-Adam: An Online Learning Perspective* (`arXiv:2510.03478v1`).
+Adam: An Online Learning Perspective* (`arXiv:2510.03478v2`).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ Corresponds to `alt2026-sample.tex`:
 ## Formalization notes
 
 Two documented source discrepancies in `alt2026-sample.tex`
-(`arXiv:2510.03478v1`):
+(`arXiv:2510.03478v2`):
 1. Equation `(27)` in Theorem 9 (`alt2026-sample.tex:481`) writes
    `\sum_{t=1}^T \beta_2^{-t} g_t^2` instead of `\sum_{t=0}^T \beta_2^{-t} g_t^2` (as used in
    its proof at line 524, Equation 36, and Remark 10 at line 490, Equation 28); formalized here

@@ -1,5 +1,7 @@
 # Finite-Horizon Quickest Change Detection Balancing Latency with False Alarm Probability
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of every mathematical definition, lemma, theorem, corollary, and analytical
 remark in Yu-Han Huang and Venugopal V. Veeravalli, *"Finite-Horizon Quickest Change Detection
 Balancing Latency with False Alarm Probability"* (`arXiv:2511.12803v1`). All declarations are

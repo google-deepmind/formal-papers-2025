@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Himanshu Chandrakar, "On Shellability of
-   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v1),
+   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v2),
    https://arxiv.org/abs/2512.21755. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2512_21755.RevLexObstruction
 # Shelling Order and Shellability of $\Delta_3(H_{1 \times m \times n})$
 
 This module constructs the modified reverse-lexicographic facet order `hexShellingOrder` of
-Definition 3.1 (`arXiv:2512.21755v1`)—placing all non-relocated facets in reverse-lexicographic
+Definition 3.1 (`arXiv:2512.21755v2`)—placing all non-relocated facets in reverse-lexicographic
 order followed by $T_1, \dots, T_{\beta_{m,n}}$—proves its piecewise index-shift correspondence
 with the pure reverse-lexicographic order `hexRevLexFacets`, and proves Theorem 1.1 / Theorem 3.3
 under standard Lean axioms: $\Delta_3(H_{1 \times m \times n})$ is shellable of dimension

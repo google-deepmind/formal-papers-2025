@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # `(L_ν, ν)`-Hölder-Self-Bounded Functions and Theorem 4 (`thm:holder`)
 
 Formalizes the `(L_ν, ν)`-Hölder-self-bounded definition, structural bridges, and Theorem 4
-(`thm:holder`, `main.tex:1292-1375`) in Appendix D of Orabona and D'Orazio (`arXiv:2505.20219v1`):
+(`thm:holder`, `main.tex:1292-1375`) in Appendix D of Orabona and D'Orazio (`arXiv:2505.20219v2`):
 * Specializations of `IsHolderSelfBounded` at `ν = 0` (`G`-Lipschitz) and `ν = 1`
   (`IsSelfBounded` and `L`-smoothness, `main.tex:1293-1300`).
 * Continuity and convexity of the auxiliary function

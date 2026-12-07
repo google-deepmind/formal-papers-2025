@@ -37,7 +37,7 @@ This module formalizes Lemma `Le2(a)–(e)` from `main.tex`
 ## Source correspondence
 
 * `main.tex`:
-  * Section 2.1 (`ssec2.1`): `\label{Le2}` (`weilSum_zero_right`, `xiSum_algebraMap`,
+  * Section 2.1: Lemma 4 (`weilSum_zero_right`, `xiSum_algebraMap`,
     `xiSum_algebraMap_mul_xiElem_pow`, `weilSum_ne_zero`, `weilSum_zmod_smul_right`).
 
 ## Formalization notes

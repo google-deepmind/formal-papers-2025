@@ -1,33 +1,35 @@
 # Borderline Regularity in Singular Free Boundary Problems
 
-Lean 4 formalization of *Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v2`, source file `ASTU4-FINAL.tex`).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *Borderline regularity in singular free boundary problems* (`arXiv:2508.14736v1`, source file `ASTU4-FINAL.tex`).
 
 ## Formalization Notes
 
-This file records minor compiled-source discrepancies identified during the Lean 4 formalization of Damião J. Araújo, Aelson Sobral, Eduardo V. Teixeira, and José Miguel Urbano, *Borderline regularity in singular free boundary problems*, `arXiv:2508.14736v2` (`ASTU4-FINAL.tex`). All discrepancies below are repairable; every main result of the paper is proved in sharp amended form in `Papers/arxiv-2508.14736/` under standard Lean axioms.
+This file records minor compiled-source discrepancies identified during the Lean 4 formalization of Damião J. Araújo, Aelson Sobral, Eduardo V. Teixeira, and José Miguel Urbano, *Borderline regularity in singular free boundary problems*, `arXiv:2508.14736v1` (`ASTU4-FINAL.tex`). All discrepancies below are repairable; every main result of the paper is proved in sharp amended form in `Papers/arxiv-2508.14736/` under standard Lean axioms.
 
-### 1. Unshifted Affine Term in Lemma 2.1 (`ASTU4-FINAL.tex:246`, `arXiv:2508.14736v2`)
+### 1. Unshifted Affine Term in Lemma 2.1 (`ASTU4-FINAL.tex:246`, `arXiv:2508.14736v1`)
 
 - **Compiled statement**: Lemma 2.1 defines $v(x) := b^{-1}(u - \ell)(x_0 + ax)$ for $x_0 \in B_1$ and an affine function $\ell$, and asserts that $v$ is a local minimizer for $\sigma_*(x, t) := b^{-2}a^2 \sigma(x_0 + ax, bt + \ell(ax))$.
 - **Note**: Substituting $u(x_0 + ax) = bv(x) + \ell(x_0 + ax)$ yields $\ell(x_0 + ax)$ rather than $\ell(ax)$ whenever $\ell(x_0) \neq \ell(0)$.
 - **Machine-checked counterexample**: `Papers.arxiv_2508_14736.not_lemma21_literal_unshifted_affine` (`ErrataCounterexamples.lean`) constructs a bounded continuous potential $\sigma(t) = \min(1, (t - 1)^2)$, constant local minimizer $u \equiv 1$ on $B_{1/2}(x_0)$ with $x_0 = \frac{1}{2} e_0$, and linear $\ell(y) = 2\langle e_0, y\rangle$, proving that $v$ fails to be a local minimizer for $(a/b)^2 \sigma(bt + \ell(ax))$.
 - **Formalized statement**: `Papers.arxiv_2508_14736.isLocalEnergyMinimizer_affineSubRescale_iff` (`AffineTranslation.lean`) proves the equivalence with the shifted potential $(a/b)^2 \sigma(x_0 + ax, bt + \ell(x_0 + ax))$.
 
-### 2. Omitted Potential Norm in Homogeneous Interior Estimates (`ASTU4-FINAL.tex:303, 314, 420`, `arXiv:2508.14736v2`)
+### 2. Omitted Potential Norm in Homogeneous Interior Estimates (`ASTU4-FINAL.tex:303, 314, 420`, `arXiv:2508.14736v1`)
 
 - **Compiled statements**: Lemma 2.4 (line 303), Proposition 3.1 (line 314), and Proposition 3.2 (line 420) state homogeneous bounds controlled solely by $C \|u\|_{L^2(B_1)}$ without an additive potential term $+ \sqrt{\|\sigma\|_{L^\infty}}$ (although a universal constant depending on $\|\sigma\|_{L^\infty}$ does not save the homogeneous inequality when $\|u\|_{L^2(B_1)} \to 0$ with $\|\sigma\|_{L^\infty} \le 1$ fixed).
 - **Note**: Because the variational functional $\int \frac{1}{2}|Du|^2 + \sigma(u)\,dx$ is not homogeneous under $u \mapsto \lambda u$ when $\sigma \neq 0$, a small-amplitude local minimizer can have arbitrarily large $C^{0,\alpha}$ or Log-Lipschitz quotient relative to $\|u\|_{L^2(B_1)}$ while $\|\sigma\|_{L^\infty} \le 1$.
 - **Machine-checked counterexamples**: Using a calibrated $1$-Lipschitz tent-potential family (`exists_tent_localMinimizer` in `ErrataCounterexamples.lean`), `Papers.arxiv_2508_14736.not_prop31_homogeneous_holder_without_potential_term` and `Papers.arxiv_2508_14736.not_prop32_homogeneous_logLipschitz_without_potential_term` disprove the homogeneous right-hand sides in Propositions 3.1 and 3.2 for every constant $C \in \mathbb{R}$.
 - **Amended theorems**: `exists_ae_abs_value_le_sqrt_setIntegral_add_sqrt_autonomous` (`L2ToLInfty.lean`), `exists_holderOnWith_preciseRepresentative_autonomous` (`TwoPhaseHolder.lean`), and `exists_logLipschitz_closedBall_half_two_div_autonomous` (`LogLipschitz.lean`) prove the sharp inhomogeneous estimates with $(\|u\|_{L^2(B_1)} + \sqrt{\|\sigma\|_{L^\infty}})$.
 
-### 3. Logarithmic Factor on Full $B_{1/2}$ in Proposition 3.2 (`ASTU4-FINAL.tex:420`, `arXiv:2508.14736v2`)
+### 3. Logarithmic Factor on Full $B_{1/2}$ in Proposition 3.2 (`ASTU4-FINAL.tex:420`, `arXiv:2508.14736v1`)
 
 - **Compiled statement**: Proposition 3.2 states $|u(x) - u(y)| \le C\|u\|_{L^2(B_1)} |x - y| \ln(|x - y|^{-1})$ for all $x, y \in B_{1/2}$.
 - **Note**: For $x, y \in B_{1/2}$, the distance $|x - y|$ can approach $1^-$, where $\ln(|x - y|^{-1}) \to 0^+$. Thus even a nonconstant affine harmonic function ($\sigma \equiv 0$) violates the literal bound for every constant $C$.
 - **Machine-checked counterexample**: `Papers.arxiv_2508_14736.not_forall_logLipschitz_ball_half_literal_w1p` (`LogLipschitz.lean`) exhibits a nonconstant affine local minimizer for $\sigma \equiv 0$ on $B_1$ violating the literal inequality on $B_{1/2}$ for every $C \in \mathbb{R}$.
 - **Amended theorems**: `LogLipschitz.lean` proves all standard amended forms on $B_{1/2}$ and $B_{1/4}$: `exists_logLipschitz_closedBall_half_two_div_autonomous` (with $\ln(2/|x - y|)$), `exists_logLipschitz_closedBall_half_one_add_autonomous` (with $1 + |\ln|x - y||$), `exists_logLipschitz_ball_half_of_dist_le_half_autonomous` (literal $\ln(|x - y|^{-1})$ for $|x - y| \le 1/2$), and `exists_logLipschitz_ball_quarter_autonomous` (literal $\ln(|x - y|^{-1})$ on $B_{1/4}$).
 
-### 4. Omitted Potential Seminorm and Dimension/Exponent Ranges in Proposition 3.3 (`ASTU4-FINAL.tex:474, 495, 503`, `arXiv:2508.14736v2`)
+### 4. Omitted Potential Seminorm and Dimension/Exponent Ranges in Proposition 3.3 (`ASTU4-FINAL.tex:474, 495, 503`, `arXiv:2508.14736v1`)
 
 - **Compiled statement and proof**: Proposition 3.3 states $\|u\|_{C^{1,\alpha}(B_{1/2})} \le C\|u\|_{L^\infty(B_1)}$ for Hölder-continuous $\sigma$ (line 474); the proof applies the Sobolev exponent $2^* = 2n/(n - 2)$ (line 495) and sets $\epsilon = \gamma/(2 - \gamma) \in (0, 1)$ (line 503).
 - **Note**:
@@ -37,7 +39,7 @@ This file records minor compiled-source discrepancies identified during the Lean
 - **Machine-checked counterexample**: `Papers.arxiv_2508_14736.not_prop33_homogeneous_c1alpha_without_potential_term` (`ErrataCounterexamples.lean`) uses the $1$-Lipschitz (hence $\gamma$-Hölder) tent-potential family to disprove the homogeneous gradient bound on $B_{1/2}$ for every $\gamma \in (0, 1)$ and every $C \in \mathbb{R}$.
 - **Formalized statement**: `Papers.arxiv_2508_14736.exists_contDiffOn_one_holderOnWith_gradient_of_holder_potential` (`HolderPotentialC1Alpha.lean`) proves the full interior $C^{1,\alpha}(B_{1/2})$ estimate with $\alpha = \gamma/(2 - \gamma)$ and right-hand side $C (M_u + K_\sigma^{1/(2-\gamma)})$ for all dimensions $d = n + 1 \ge 1$ and all $\gamma \in (0, 1)$.
 
-### 5. Rescaling Domain in the Proofs of Theorems 4.1 and 5.1 (`ASTU4-FINAL.tex:556, 606`, `arXiv:2508.14736v2`)
+### 5. Rescaling Domain in the Proofs of Theorems 4.1 and 5.1 (`ASTU4-FINAL.tex:556, 606`, `arXiv:2508.14736v1`)
 
 - **Compiled proofs**: For $x_0 \in \partial\{u > 0\} \cap B_{1/2}$, both proofs define $v(x) := u(x_0 + 2^{-1} x) / (\|u\|_{L^\infty(B_{3/4})} + \sqrt{\delta^{-1}\|\sigma\|_{L^\infty}})$ for $x \in B_1$ and assert $0 \le v \le 1$ on $B_1$.
 - **Note**: For $x_0 \in B_{1/2}$ and $x \in B_1$, the point $x_0 + 2^{-1} x$ can leave $B_{3/4}$ (reaching radius $< 1$), so $\|u\|_{L^\infty(B_{3/4})}$ does not bound $u(x_0 + 2^{-1} x)$ on all of $B_1$.
@@ -59,14 +61,14 @@ This file records minor compiled-source discrepancies identified during the Lean
 - **Title**: *Borderline regularity in singular free boundary problems*
 - **Author(s)**: Damião J. Araújo, Aelson Sobral, Eduardo V. Teixeira, José Miguel Urbano
 - **Copyright**: Copyright © 2026 Damião J. Araújo, Aelson Sobral, Eduardo V. Teixeira, José Miguel Urbano (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.14736 (`arXiv:2508.14736v2`); DOI: https://doi.org/10.1080/03605302.2026.2704981; Communications in Partial Differential Equations (2026)
+- **Source**: https://arxiv.org/abs/2508.14736 (`arXiv:2508.14736v1`); DOI: https://doi.org/10.1080/03605302.2026.2704981; Communications in Partial Differential Equations (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Canonical Carriers
 
-All declarations reside strictly in `namespace Papers.arxiv_2508_14736` and are exported through `Papers/arxiv-2508.14736.lean`. Every numbered definition, lemma, proposition, theorem, and remark in `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`) is formalized with complete, self-contained proofs under standard Lean axioms on canonical `Mathlib` and `TauCeti` carriers:
+All declarations reside strictly in `namespace Papers.arxiv_2508_14736` and are exported through `Papers/arxiv-2508.14736.lean`. Every numbered definition, lemma, proposition, theorem, and remark in `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`) is formalized with complete, self-contained proofs under standard Lean axioms on canonical `Mathlib` and `TauCeti` carriers:
 
 - Ambient Euclidean space: `EuclideanSpace ℝ (Fin (n + 1))` (`n : ℕ`, covering all dimensions $d = n + 1 \ge 1$) with Lebesgue measure `volume` and open balls `ballOpen x₀ r : TopologicalSpace.Opens (EuclideanSpace ℝ (Fin (n + 1)))`.
 - Sobolev spaces: `TauCeti.W1p volume Ω 2`, zero-trace subspace `TauCeti.w1p0Submodule volume Ω 2`, and `TauCeti.W1p0 volume Ω 2`.

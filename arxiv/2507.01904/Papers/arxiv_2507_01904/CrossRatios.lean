@@ -24,7 +24,7 @@ import Mathlib.Tactic.Zify
 /-!
 # Cross-Ratios, Bicolored Diagrams, Diagrammatic Algorithm, and Transianic Matrices
 
-Formalizes Sections 3.2.1, 3.2.2, and 3.3 of Alkalaev and Mandrygin (`arXiv:2507.01904v1`) under
+Formalizes Sections 3.2.1, 3.2.2, and 3.3 of Alkalaev and Mandrygin (`arXiv:2507.01904v2`) under
 standard Lean axioms: cross-ratios, conformal invariance, bicolored diagrams and polygon/triangle
 graphs, `algCrossRatios` (counts, prefix embedding, signature chords, `Nodup`, cyclic bijection,
 functional independence for $n \le D$), and transianic matrix embedding.
@@ -40,7 +40,7 @@ functional independence for $n \le D$), and transianic matrix embedding.
 
 ## Source correspondence
 
-* `Arxiv_1.tex` (`arXiv:2507.01904v1`), Sections 3.2.1–3.3,
+* `Arxiv_1.tex` (`arXiv:2507.01904v2`), Sections 3.2.1–3.3,
   `\eqref{U_W}`, `\eqref{U_W_reduction}`, `\eqref{WUU}`, `\eqref{box_penta}`,
   `\eqref{U_cardinality}`, `\eqref{W_cardinality}`, `\eqref{Y_subset}`, `\eqref{funct_depend}`,
   `\eqref{U_depend}`, `\eqref{graph_polygon}`, `\eqref{vertices_cross}`, `\eqref{edges_cross}`,

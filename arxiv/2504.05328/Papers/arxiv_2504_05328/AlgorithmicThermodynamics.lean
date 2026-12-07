@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elija Perrier, "Watts-Per-Intelligence:
-   Part I (Energy Efficiency)", arXiv:2504.05328 (v1), https://arxiv.org/abs/2504.05328.
+   Part I (Energy Efficiency)", arXiv:2504.05328 (v2), https://arxiv.org/abs/2504.05328.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -60,7 +60,7 @@ coding theorems, and repaired extended algorithmic and structural adaptivity eff
 ## Source correspondence
 
 Formalizes Section 4 of `main.tex`
-(`arXiv:2504.05328v1`):
+(`arXiv:2504.05328v2`):
 * `\label{eqn:entropycoarse}` and Eq. (12): `algorithmicEntropy`, `algorithmicEntropyOn`,
   `algorithmicEntropy_sub_eq`, `algorithmicEntropy_sub_eq_add`, `algorithmicEntropy_sub_of_eq`.
 * Eq. (13) and isolated Landauer bounds (lines 222–237):
@@ -81,7 +81,7 @@ Formalizes Section 4 of `main.tex`
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2504.05328v1`, Section 4):
+In `main.tex` (`arXiv:2504.05328v2`, Section 4):
 1. In the unnumbered decomposition immediately following `\label{eqn:entropycoarse}` (lines
    213–220), $S_\pi(y) - S_\pi(x)$ is written as $(K(y) - K(x)) + [\log_2 \pi(x) - \log_2 \pi(y)]$,
    which has the opposite sign on the coarse-grained measure term; the exact identity is

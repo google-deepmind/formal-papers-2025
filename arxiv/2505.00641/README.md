@@ -1,8 +1,10 @@
-# Formalization of *Expected First Return Times for Random Walks on Bounded Grids* (`arXiv:2505.00641v1`)
+# Formalization of *Expected First Return Times for Random Walks on Bounded Grids* (`arXiv:2505.00641v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record four minor mathematical discrepancies identified while formalizing Nan An, *"Expected First Return Times for Random Walks on Bounded Grids"* (`arXiv:2505.00641v1`, `main.tex`), together with the repaired Lean statements and machine-checked counterexample witnesses in [`ErrataWitnesses.lean`](Papers/arxiv_2505_00641/ErrataWitnesses.lean).
+The notes below record four minor mathematical discrepancies identified while formalizing Nan An, *"Expected First Return Times for Random Walks on Bounded Grids"* (`arXiv:2505.00641v2`, `main.tex`), together with the repaired Lean statements and machine-checked counterexample witnesses in [`ErrataWitnesses.lean`](Papers/arxiv_2505_00641/ErrataWitnesses.lean).
 
 ---
 
@@ -57,14 +59,14 @@ The notes below record four minor mathematical discrepancies identified while fo
 - **Title**: *Expected First Return Times for Random Walks on Bounded Grids*
 - **Author(s)**: Nan An
 - **Copyright**: Copyright © 2025 Nan An (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.00641 (`arXiv:2505.00641`, formalized version `arXiv:2505.00641v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2505.00641 (`arXiv:2505.00641`, formalized version `arXiv:2505.00641v2`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all mathematical definitions, constructions, lemmas, propositions, and theorems in `main.tex` (`arXiv:2505.00641v1`), proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms. All declarations are isolated inside `namespace Papers.arxiv_2505_00641` and built on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Matrix.rowStochastic`, `Matrix.IsRowSubstochastic`, `Matrix.IsStrictlyRowSubstochastic`, `Matrix.perronRoot`, `SimpleGraph.srwMatrix`, `ProbabilityTheory.Kernel.transitionKernelOfMatrix`, `ProbabilityTheory.Kernel.pathLaw`, `hittingAfter`, and `ProbabilityTheory.Kernel.meanReturnTime`).
+This formalization covers all mathematical definitions, constructions, lemmas, propositions, and theorems in `main.tex` (`arXiv:2505.00641v2`), proved completely under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms. All declarations are isolated inside `namespace Papers.arxiv_2505_00641` and built on canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Matrix.rowStochastic`, `Matrix.IsRowSubstochastic`, `Matrix.IsStrictlyRowSubstochastic`, `Matrix.perronRoot`, `SimpleGraph.srwMatrix`, `ProbabilityTheory.Kernel.transitionKernelOfMatrix`, `ProbabilityTheory.Kernel.pathLaw`, `hittingAfter`, and `ProbabilityTheory.Kernel.meanReturnTime`).
 
 Where the source preprint contains slight omissions in hypotheses or boundary constants, the formalization proves the exact amended statements and supplies machine-checked counterexample witnesses on the original unamended statements (see `## Formalization Notes`).
 
@@ -76,7 +78,7 @@ Where the source preprint contains slight omissions in hypotheses or boundary co
 - [`BoundedGrids.lean`](Papers/arxiv_2505_00641/BoundedGrids.lean): Section 3 nearest-neighbor random walks on `d`-dimensional discrete rectangular boxes `GridBox n = ∀ i : Fin d, Fin (n i)` (`0 < d`) under periodic (torus), stay-still wall, and reflecting boundary conditions.
 - [`ErrataWitnesses.lean`](Papers/arxiv_2505_00641/ErrataWitnesses.lean): Machine-checked counterexample witnesses documenting the four items in `## Formalization Notes`.
 
-## Source-to-Lean Correspondence (`arXiv:2505.00641v1`)
+## Source-to-Lean Correspondence (`arXiv:2505.00641v2`)
 
 | Source item (`main.tex`) | Lean declaration(s) in `Papers.arxiv_2505_00641` | Summary |
 |:--- |:--- |:--- |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,8 +22,8 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Bivariate Binomial Distribution: Combinatorics, Examples, Marginals, and Convolution
 
 Formalization of Section 3 (Lemma 3.2, Example 3.4, Remark 3.5, Lemma 3.6, Proposition 3.7, and
-Erratum 4) of Bart Jacobs, *A Fresh Look at Bivariate Binomial Distributions* (`arXiv:2512.04132`),
-under standard Lean axioms.
+Discrepancy 4) of Bart Jacobs, *A Fresh Look at Bivariate Binomial Distributions*
+(`arXiv:2512.04132v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,9 +34,9 @@ under standard Lean axioms.
 - `bivBinAltLiteralWeight`, `bivBinAltLiteralWeight_one_exTwoCoin_sum_ne_one`,
   `not_forall_bivBinAltLiteralWeight_sum_eq_one`, `marginalTails`, `flipTwoCoin`,
   `map_marginalTails_multinomialPMF_eq_bivBinomialNatPMF`,
-  `toReal_map_marginalTailsFin_multinomialSubPMF`: Remark 3.5(1) and Erratum 4 (disproving the
-  literal repeated-`γ(0,0)` expression and
-  proving the corrected Bayramoğlu–Elmastaş marginal-tails formula).
+  `toReal_map_marginalTailsFin_multinomialSubPMF`: Remark 3.5(1) and Discrepancy 4 (disproving the
+  literal repeated-`γ(0,0)` expression and proving the corrected Bayramoğlu–Elmastaş
+  marginal-tails formula).
 - `filter_marginalHeads_eq_image_of_le`, `filter_marginalHeads_eq_image_of_lt`,
   `bivBinomialPMF_apply_of_le`, `bivBinomialPMF_apply_of_lt`: Remark 3.5(2).
 - `map_fst_bivBinomialPMF`, `map_snd_bivBinomialPMF`, `map_fst_bivBinomialNatPMF`,
@@ -47,10 +47,10 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- `\label{BivBinAltEqn}` (`bivariate-binomial.tex:1403-1412`, Eq. (13)) prints
-  `\gamma(0,0)^i \cdot \gamma(0,0)^{k-i} \cdot \gamma(0,0)^{l-i} \cdot \gamma(0,0)^{K-k-l+i}`
-  with `\gamma(0,0)` repeated four times instead of `\gamma(0,0)^i \cdot \gamma(0,1)^{k-i} \cdot
-  \gamma(1,0)^{l-i} \cdot \gamma(1,1)^{K-k-l+i}`. The literal expression fails to sum to `1`
+- Equation (13) (`bivariate-binomial.tex:1403-1412`, Remark 3.5(1)) prints
+  `γ(0,0)^i · γ(0,0)^(k-i) · γ(0,0)^(l-i) · γ(0,0)^(K-k-l+i)`
+  with `γ(0,0)` repeated four times instead of `γ(0,0)^i · γ(0,1)^(k-i) · γ(1,0)^(l-i) ·
+  γ(1,1)^(K-k-l+i)`. The literal expression fails to sum to `1`
   (e.g. `3/2 ≠ 1` at `K = 1`, `γ = exTwoCoin`) and differs from the marginal-tails distribution.
   See `README.md#formalization-notes`.
 -/
@@ -539,7 +539,7 @@ theorem bivBinomialPMF_two_exTwoCoin_values :
       rw [b12] | rw [b20] | rw [b21] | rw [b22]) <;>
     simp [ENNReal.toReal_div]
 
-/-! ### Remark 3.5 (`FormulationRem`) and Erratum 4 -/
+/-! ### Remark 3.5 (`FormulationRem`) and Discrepancy 4 -/
 
 /-- Literal source coefficient at `(k, l)` where `γ(0,0)` is repeated four times instead of
 `γ(0,0), γ(0,1), γ(1,0), γ(1,1)`. -/

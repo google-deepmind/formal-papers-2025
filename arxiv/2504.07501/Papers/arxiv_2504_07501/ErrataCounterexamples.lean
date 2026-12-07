@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Adapted (AI-generated Lean 4 formalization) from: Xiangge Liu, Yong Lu, Caili Jia, Qiannan
   Zhou, Yue Cui, "Distance signless Laplacian spectral radius and tough graphs involving
-  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v1. Public domain dedication
+  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v2. Public domain dedication
   under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
   warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
   formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Counterexamples and Repaired Edge-Count Bounds for Enomoto's Toughness Parameter
 
 Establishes genuine `SimpleGraph` counterexamples to Lemma 4.1(a) and Lemma 4.1(b) of
-`arXiv:2504.07501v1` as stated for Chvátal's `t`-toughness (`IsTough`), and proves the sharp
+`arXiv:2504.07501v2` as stated for Chvátal's `t`-toughness (`IsTough`), and proves the sharp
 repaired edge-count sufficiency theorems for Enomoto's toughness parameter `τ'(G) ≥ t`
 (`HasTauPrimeGe`), together with extremal sharpness families attaining exact equality in both
 repaired edge thresholds, all under standard Lean axioms.
@@ -47,7 +47,7 @@ repaired edge thresholds, all under standard Lean axioms.
   separation witnesses and single-edge sharpness families for the repaired bounds.
 
 ## Source correspondence
-- `arXiv:2504.07501v1` (`lu.tex`, Section 4, Lemma 4.1(a),(b),
+- `arXiv:2504.07501v2` (`lu.tex`, Section 4, Lemma 4.1(a),(b),
   lines 986–999).
 
 ## Formalization Notes

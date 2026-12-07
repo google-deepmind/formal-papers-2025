@@ -1,5 +1,7 @@
 # Open Loop Layout Optimization: Feasible Path Planning and Exact Door-to-Door Distance Calculation
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical model, visibility-graph shortest-path routing, evolutionary layout decoding and optimization operators, and geometric benchmark theorems in Seyed Mahdi Shavarani, Bela Vizvari, and Kovacs Gergely, *Open Loop Layout Optimization: Feasible Path Planning and Exact Door-to-Door Distance Calculation* (`arXiv:2504.12792v1`, 2025-04-17).
 
 ## Formalization Notes

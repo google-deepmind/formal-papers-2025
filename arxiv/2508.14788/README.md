@@ -1,5 +1,7 @@
 # An explicit construction of the Weyl module as a quotient of symmetric tensors by dual Garnir relations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Eoghan McDowell, *An explicit construction of the Weyl module as a quotient of symmetric tensors by dual Garnir relations* (`arXiv:2508.14788`), proved in full under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) over an arbitrary unital commutative ring $R$.
 
 ## Scope

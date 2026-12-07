@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kanzow, Tanja Neder, "An adaptive
    proximal safeguarded augmented Lagrangian method for nonsmooth DC problems with convex
-   constraints", arXiv:2505.15369 (arXiv:2505.15369v2), https://arxiv.org/abs/2505.15369v2, DOI:
+   constraints", arXiv:2505.15369 (arXiv:2505.15369v4), https://arxiv.org/abs/2505.15369v4, DOI:
    https://doi.org/10.46298/jnsao-2026-15731. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ public import Papers.arxiv_2505_15369.MatrixVec
 
 Core problem definitions and foundational API for Kanzow and Neder, *An adaptive proximal
 safeguarded augmented Lagrangian method for nonsmooth DC problems with convex constraints*
-(`arXiv:2505.15369v2`, JNSAO Vol. 6, 2026, DOI: `10.46298/jnsao-2026-15731`), formalized under
+(`arXiv:2505.15369v4`, JNSAO Vol. 6, 2026, DOI: `10.46298/jnsao-2026-15731`), formalized under
 standard Lean axioms inside `namespace Papers.arxiv_2505_15369`.
 
 ## Main declarations
@@ -47,7 +47,7 @@ standard Lean axioms inside `namespace Papers.arxiv_2505_15369`.
 
 ## Source correspondence
 
-Anchored to `psALMDC_jnsao.tex` (`arXiv:2505.15369v2`):
+Anchored to `psALMDC_jnsao.tex` (`arXiv:2505.15369v4`):
 
 * Problem `(P)` (`\eqref{eq: problemFormulation}`, lines 154–159) — `DCProblem`, `DCProblem.obj`.
 * Equality map `ℓ` (`\eqref{eq: equalityConstraints}`, line 285) and feasible set `X`

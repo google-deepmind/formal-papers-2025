@@ -10,7 +10,7 @@ proofs translated and formalized in Lean 4; no endorsement by the original autho
 See README.md. -/
 
 public import Papers.arxiv_2511_13298.Defs
-public import Papers.arxiv_2511_13298.ProjectivePrelims
+import Papers.arxiv_2511_13298.ProjectivePrelims
 
 /-!
 # Rectangular Circumhyperbolas and the Eight-Point Orthocenter Conic
@@ -20,7 +20,7 @@ Formalization of the rectangular hyperbola lemmas and Proposition 1.1 from
 
 * Every rectangular hyperbola passing through the vertices of a triangle passes through its
   orthocenter (`orthocenter_isOnConic_rectangularHyperbola`).
-* **Lemma 2.3**: If a rectangular hyperbola passes through four distinct points
+* **Lemma 2.4**: If a rectangular hyperbola passes through four distinct points
   $A, B, C, D$ on a circle, then the midpoint of $H_D D$ is its unique center
   (`midpoint_orthocenter_isConicCenter_rectangularHyperbola`).
 * **Proposition 1.1**: For any cyclic quadrilateral $ABCD$, the four
@@ -229,7 +229,7 @@ private lemma circumconicMatrix_quad_midpoints (u v w : ℝ) :
 
 end ComplexConicHelpers
 
-/-! ### Orthocenter on a Rectangular Circumhyperbola and Lemma 2.3 -/
+/-! ### Orthocenter on a Rectangular Circumhyperbola and Lemma 2.4 -/
 
 section OrthocenterAndCenter
 
@@ -334,7 +334,7 @@ theorem orthocenter_isOnConic_rectangularHyperbola
     simDenormalize_simNormalize O hR.ne'] at hH_unit
   exact hH_unit
 
-/-- **Lemma 2.3**: if `M` satisfies `IsRectangularHyperbolaMatrix M` and passes through four
+/-- **Lemma 2.4**: if `M` satisfies `IsRectangularHyperbolaMatrix M` and passes through four
 pairwise distinct points `A, B, C, D` on a circle `(O, R)` (`0 < R`), then `midpoint ℝ H D`
 (where `H` is the orthocenter of `△ABC`) is the unique center of `M`. -/
 theorem midpoint_orthocenter_isConicCenter_rectangularHyperbola

@@ -1,5 +1,7 @@
 # Reversible and Reversible-Complement Double Cyclic Codes over $\mathbb{F}_4 + v\mathbb{F}_4$ and its Application to DNA Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the compiled definitions, propositions, lemmas, theorems, examples, and lookup tables of Divya Acharya, Prasanna Poojary, and Vadiraja Bhatta G. R, *Reversible and Reversible-Complement Double Cyclic Codes over $\mathbb{F}_4 + v\mathbb{F}_4$ and its Application to DNA Codes* (`arXiv:2512.13295v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

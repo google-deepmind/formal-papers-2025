@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi
-   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v1), https://arxiv.org/abs/2504.08293,
+   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v2), https://arxiv.org/abs/2504.08293,
    DOI: https://doi.org/10.3842/SIGMA.2025.080. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2504_08293.DifferentialRelativePlucker
 
 /-!
-# Counterexamples to Unrestricted Corollary 3.4(3) (`arXiv:2504.08293v1`)
+# Counterexamples to Unrestricted Corollary 3.4(3) (`arXiv:2504.08293v2`)
 
 In K. Aokage, E. Shinkawa, and H.-F. Yamada, *"Skew Plücker Relations"*, SIGMA 21 (2025), 080
-(`arXiv:2504.08293v1`), Section 3, Corollary 3.4(3) (`line 772`) states that for all
+(`arXiv:2504.08293v2`), Section 3, Corollary 3.4(3) (`line 772`) states that for all
 $r_1, r_2 \ge 0$ (without restricting $m \ge 0$),
 $$\sum_{i = 0}^{n + m} (-1)^i S_{r_1}(-\tilde{\partial}) S_{k_0 \dots k_{n-2} \ell_i}(u)
   \cdot S_{r_2}(\tilde{\partial}) S_{\ell_0 \dots \widehat{\ell_i} \dots \ell_{n+m}}(u) = 0.$$
@@ -96,7 +96,7 @@ private lemma uHomPoly_rat_four :
     Finset.sum_range_succ, expSingleU_def, PowerSeries.coeff_mk, Nat.factorial]
   ring
 
-/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v1`, `line 772`) at
+/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v2`, `line 772`) at
 $m = 0, r_1 = 1, r_2 = 0$: for $n = 1$, $K = \emptyset$, and $L = (1, 0)$ (strictly decreasing),
 the alternating sum equals $-1 \ne 0$. -/
 theorem differentialRelativePlucker_3_counterexample_m0_left [Nontrivial R] :
@@ -124,7 +124,7 @@ theorem differentialRelativePlucker_3_counterexample_m0_left [Nontrivial R] :
   rw [hval]
   exact neg_ne_zero.mpr one_ne_zero
 
-/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v1`, `line 772`) at
+/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v2`, `line 772`) at
 $m = 0, r_1 = 0, r_2 = 1$: for $n = 1$, $K = \emptyset$, and $L = (1, 0)$ (strictly decreasing),
 the alternating sum equals $-1 \ne 0$. -/
 theorem differentialRelativePlucker_3_counterexample_m0_right [Nontrivial R] :
@@ -152,7 +152,7 @@ theorem differentialRelativePlucker_3_counterexample_m0_right [Nontrivial R] :
   rw [hval]
   exact neg_ne_zero.mpr one_ne_zero
 
-/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v1`, `line 772`) at
+/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v2`, `line 772`) at
 $m = 0, r_1 = 2, r_2 = 1$: for $n = 2$, $K = (5)$, and $L = (4, 3, 2)$ (strictly decreasing),
 the alternating sum has $(X_3)^3$ coefficient $1 \ne 0$. -/
 theorem differentialRelativePlucker_3_counterexample_m0_both_pos :
@@ -206,7 +206,7 @@ theorem differentialRelativePlucker_3_counterexample_m0_both_pos :
   simp only [map_zero, map_add, map_sub, map_mul, map_pow, eval_X] at heval
   norm_num at heval
 
-/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v1`, `line 772`) at
+/-- Counterexample to unrestricted Corollary 3.4(3) (`arXiv:2504.08293v2`, `line 772`) at
 $m = 1, r_1 = 2, r_2 = 1$: for $n = 2$, $K = (1)$, and $L = (4, 3, 2, 0)$ (strictly decreasing),
 the alternating sum equals $2 u_1 u_2 \ne 0$. -/
 theorem differentialRelativePlucker_3_counterexample_m1 :

@@ -1,13 +1,15 @@
 # Formalization of `arXiv:2504.11049`
 
-Lean 4 formalization of *A quantum algorithm for estimating the determinant* by Vittorio Giovannetti, Seth Lloyd, and Lorenzo Maccone (`arXiv:2504.11049v1`), covering the spectral rescaling and Popoviciu variance analysis (Appendix A), sparse Hamiltonian simulation and quantum phase estimation resource accounting (Appendix B), coupled QPE and Monte Carlo finite-sample error budget and complexity guarantees (main text and Appendix C), adaptive doubling-restart overhead and binary-truncation bias (Appendix D), and spectral-sum applications to thermal partition functions and von Neumann entropy.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *A quantum algorithm for estimating the determinant* by Vittorio Giovannetti, Seth Lloyd, and Lorenzo Maccone (`arXiv:2504.11049v2`), covering the spectral rescaling and Popoviciu variance analysis (Appendix A), sparse Hamiltonian simulation and quantum phase estimation resource accounting (Appendix B), coupled QPE and Monte Carlo finite-sample error budget and complexity guarantees (main text and Appendix C), adaptive doubling-restart overhead and binary-truncation bias (Appendix D), and spectral-sum applications to thermal partition functions and von Neumann entropy.
 
 ## Source & Attribution
 
 - **Title**: *A quantum algorithm for estimating the determinant*
 - **Author(s)**: Vittorio Giovannetti, Seth Lloyd, Lorenzo Maccone
 - **Copyright**: Copyright © 2025 Vittorio Giovannetti, Seth Lloyd, Lorenzo Maccone (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.11049 (`arXiv:2504.11049v1`)
+- **Source**: https://arxiv.org/abs/2504.11049 (`arXiv:2504.11049v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,7 +52,7 @@ All declarations reside in `namespace Papers.arxiv_2504_11049` and are re-export
 
 ## Formalization Notes
 
-1. **Main-text linearized error bound Eq. (2) vs. Appendix C exact bound Eq. (C19) (`main.tex:184-189` vs. `main.tex:685-705`, `arXiv:2504.11049v1`)**:
+1. **Main-text linearized error bound Eq. (2) vs. Appendix C exact bound Eq. (C19) (`main.tex:184-189` vs. `main.tex:685-705`, `arXiv:2504.11049v2`)**:
    In the main text (`main.tex:184-189`), the relative QPE contribution to the log-determinant error is written using the first-order linearized estimate `2κ / (2^m |μ|)`, omitting the denominator `(1 - 2κ / 2^m)` that arises when an eigenvalue is perturbed downward (`λ_j^(k) = λ_j - δ` with `δ = 2^{-m}` under the two-sided accuracy bound Eq. (C7), `main.tex:567`). In Appendix C (`main.tex:685-705`), the authors derive the exact bound `2κ 2^{-m} / ((1 - 2κ 2^{-m}) |μ|)` (Eq. (C19)) and choose `2^m ≥ 2κ (2 / (|μ| ε) + 1)` (`main.tex:701`), which restores the full target-`ε` guarantee and all downstream complexity bounds. In `ErrorBudget.lean`, we formalize all three facts:
    - `relError_logDet_le` and `relError_logDet_le_eps` prove Appendix C's exact bound Eq. (C19) and target-`ε` guarantee unconditionally;
    - `relError_logDet_le_linearized_of_ge` proves that Eq. (2) holds literally when QPE perturbations are one-sided upward (`λ_j ≤ λ_j^(k) ≤ λ_j + δ`);

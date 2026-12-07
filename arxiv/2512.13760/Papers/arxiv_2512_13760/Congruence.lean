@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chunlei Liu, "Counting the Collatz
-   numbers", arXiv:2512.13760 (v1), https://arxiv.org/abs/2512.13760. Public domain dedication
+   numbers", arXiv:2512.13760 (v2), https://arxiv.org/abs/2512.13760. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -16,7 +16,7 @@ public import Mathlib.Data.Int.ModEq
 # The $(2,3)$-Primary Congruence Equation
 
 This module formalizes Section 2 of Chunlei Liu, *Counting the Collatz numbers*
-(`arXiv:2512.13760v1`):
+(`arXiv:2512.13760v2`):
 
 1. **The $(2,3)$-primary congruence equation of level $l$**: `primaryCongruenceLHS`,
    `primaryCongruenceRHS`, `IsPrimaryCongruenceSol`, and `primaryCongruenceB` ($B(v_1,\dots,v_l)$),
@@ -38,7 +38,7 @@ All results in this module are proved unconditionally under standard Lean axioms
 
 ## Source correspondence
 
-- `collaz.tex` (`arXiv:2512.13760v1`):
+- `collaz.tex` (`arXiv:2512.13760v2`):
   - Section 2 definitions and both lemmas linking prime-to-3 Collatz numbers of level $l$ to
     solutions $(v_1, \dots, v_l)$ of the $(2,3)$-primary congruence equation of level $l$ with
     $v_1 > 2$, plus the injectivity remark following the second lemma.

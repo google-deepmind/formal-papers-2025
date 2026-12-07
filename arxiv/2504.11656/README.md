@@ -1,5 +1,7 @@
 # Leaf-to-Leaf Paths and Cycles in Degree-Critical Graphs (`arXiv:2504.11656`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, constructions, lemmas, propositions, theorems, and open-problem bounds of Francesco Di Braccio, Kyriakos Katsamaktsis, Jie Ma, Alexandru Malekshahian, and Ziyuan Zhao, *Leaf-to-leaf paths and cycles in degree-critical graphs* (`arXiv:2504.11656`, *Combinatorica* 46 (2026): 11).
 
 ## Formalization Notes
@@ -34,7 +36,7 @@ All main theorems of `arXiv:2504.11656` hold as stated. Below we record four loc
 - **Title**: *Leaf-to-leaf paths and cycles in degree-critical graphs*
 - **Author(s)**: Francesco Di Braccio, Kyriakos Katsamaktsis, Jie Ma, Alexandru Malekshahian, Ziyuan Zhao
 - **Copyright**: Copyright © 2025–2026 Francesco Di Braccio, Kyriakos Katsamaktsis, Jie Ma, Alexandru Malekshahian, Ziyuan Zhao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.11656 (`arXiv:2504.11656`); DOI: https://doi.org/10.1007/s00493-026-00205-2; *Combinatorica* 46 (2026): 11
+- **Source**: https://arxiv.org/abs/2504.11656 (`arXiv:2504.11656v2`); DOI: https://doi.org/10.1007/s00493-026-00205-2; *Combinatorica* 46 (2026): 11
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

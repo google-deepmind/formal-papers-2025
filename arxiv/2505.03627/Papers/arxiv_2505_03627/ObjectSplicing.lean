@@ -58,21 +58,21 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
   let Crash : Finset P := F ∪ {p, q}
   have hp_in_E0 : p ∈ E₀ := by simp [E₀]
   have hq_in_E1 : q ∈ E₁ := by simp [E₁]
-  obtain ⟨propFirst₀, keys1_r0, keys2_r0, hk1_r0', hr2_r0, hnd2_r0, hk2_r0, hret2_r0⟩ :=
+  obtain ⟨tProp₀, propFirst₀, keys1_r0, keys2_r0, hk1_r0', hr2_r0, hnd2_r0, hk2_r0, hret2_r0⟩ :=
     obj_eFaultySync_solo_twoRound_summary hΔ (by simp) hr0_sync hr0_solo
-  obtain ⟨propFirst₁, keys1_r1, keys2_r1, hk1_r1', hr2_r1, hnd2_r1, hk2_r1, hret2_r1⟩ :=
+  obtain ⟨tProp₁, propFirst₁, keys1_r1, keys2_r1, hk1_r1', hr2_r1, hnd2_r1, hk2_r1, hret2_r1⟩ :=
     obj_eFaultySync_solo_twoRound_summary hΔ (by simp) hr1_sync hr1_solo
   have hnot_compl0 : ∀ x, x ∉ Finset.univ \ E₀ ↔ x ∈ E₀ := by intro x; simp
   have hnot_compl1 : ∀ x, x ∉ Finset.univ \ E₁ ↔ x ∈ E₁ := by intro x; simp
   have hk1_r0 : ∀ x ∈ E₀, (keys1_r0 x).Nodup ∧ ∀ sj ∈ keys1_r0 x, sj.1 ∈ E₀ ∧
-      ∃ pkt, (if sj.1 = p then objRound1Solo π p v₀ propFirst₀ Δ
+      ∃ pkt, (if sj.1 = p then objRound1Solo π p v₀ tProp₀ propFirst₀ Δ
               else objRound1Idle π sj.1 Δ).2.1[sj.2]? = some pkt ∧
         pkt.pkt.dest = x ∧ pkt.sendTime < Δ := fun x hx => by
     obtain ⟨hnd, hok⟩ := hk1_r0' x ((hnot_compl0 x).mpr hx)
     exact ⟨hnd, fun sj hsj => by
       obtain ⟨h1, h2⟩ := hok sj hsj; exact ⟨(hnot_compl0 sj.1).mp h1, h2⟩⟩
   have hk1_r1 : ∀ x ∈ E₁, (keys1_r1 x).Nodup ∧ ∀ sj ∈ keys1_r1 x, sj.1 ∈ E₁ ∧
-      ∃ pkt, (if sj.1 = q then objRound1Solo π q v₁ propFirst₁ Δ
+      ∃ pkt, (if sj.1 = q then objRound1Solo π q v₁ tProp₁ propFirst₁ Δ
               else objRound1Idle π sj.1 Δ).2.1[sj.2]? = some pkt ∧
         pkt.pkt.dest = x ∧ pkt.sendTime < Δ := fun x hx => by
     obtain ⟨hnd, hok⟩ := hk1_r1' x ((hnot_compl1 x).mpr hx)
@@ -156,22 +156,22 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
       have hx : x ∈ F ∪ E₀Star ∪ E₁Star ∪ {p, q} := by rw [hpart]; exact Finset.mem_univ x
       simp only [Finset.mem_union, Finset.mem_insert, Finset.mem_singleton] at hx; tauto
   let σ : Bool → ObjectRun P V :=
-    objSplicedRun π Δ p q r_surv v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
+    objSplicedRun π Δ p q r_surv v₀ v₁ tProp₀ tProp₁ propFirst₀ propFirst₁ E₀ E₁
       orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1
-  have hR1 := fun side => objSpliced_round1 π p q r_surv hpq v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
-    orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1
-    hndIdle hmemIdle hndAll hmemAll side Δ hΔ (Nat.le_refl Δ)
+  have hR1 := fun side => objSpliced_round1 π p q r_surv hpq v₀ v₁ tProp₀ tProp₁
+    propFirst₀ propFirst₁ E₀ E₁ orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1
+    hndIdle hmemIdle side Δ hΔ (Nat.le_refl Δ)
   obtain ⟨h2Δ_side, h2Δ_agree⟩ := objSpliced_round2 π hΔ p q r_surv hpq v₀ v₁
-    propFirst₀ propFirst₁ F E₀Star E₁Star hpF hpE0 hpE1 hqF hqE0 hqE1 hFE0 hFE1 hE01
+    tProp₀ tProp₁ propFirst₀ propFirst₁ F E₀Star E₁Star hpF hpE0 hpE1 hqF hqE0 hqE1 hFE0 hFE1 hE01
     orderE0Star orderE1Star orderF hmemE0S hmemE1S hmemF hndIdle hmemIdle hndAll hmemAll
     keys1_r0 keys1_r1 keys2_r0 keys2_r1 hk1_r0 hk1_r1 (Δ - 1) (by omega)
   have h2Δ_eq : Δ + (Δ - 1) + 1 = 2 * Δ := by omega
   rw [h2Δ_eq] at h2Δ_side h2Δ_agree
   have hloc1_r0 : ∀ x ∈ E₀,
-      (if x = p then objRound1Solo π p v₀ propFirst₀ Δ
-       else if x = q then objRound1Solo π q v₁ propFirst₁ Δ
+      (if x = p then objRound1Solo π p v₀ tProp₀ propFirst₀ Δ
+       else if x = q then objRound1Solo π q v₁ tProp₁ propFirst₁ Δ
        else objRound1Idle π x Δ) =
-      (if x = p then objRound1Solo π p v₀ propFirst₀ Δ else objRound1Idle π x Δ) := by
+      (if x = p then objRound1Solo π p v₀ tProp₀ propFirst₀ Δ else objRound1Idle π x Δ) := by
     intro x hx; by_cases hxp : x = p
     · simp [hxp]
     · have hxq : x ≠ q := by
@@ -182,10 +182,10 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
         · exact hpq hqp.symm
       simp [hxp, hxq]
   have hloc1_r1 : ∀ x ∈ E₁,
-      (if x = p then objRound1Solo π p v₀ propFirst₀ Δ
-       else if x = q then objRound1Solo π q v₁ propFirst₁ Δ
+      (if x = p then objRound1Solo π p v₀ tProp₀ propFirst₀ Δ
+       else if x = q then objRound1Solo π q v₁ tProp₁ propFirst₁ Δ
        else objRound1Idle π x Δ) =
-      (if x = q then objRound1Solo π q v₁ propFirst₁ Δ else objRound1Idle π x Δ) := by
+      (if x = q then objRound1Solo π q v₁ tProp₁ propFirst₁ Δ else objRound1Idle π x Δ) := by
     intro x hx; by_cases hxq : x = q
     · simp [hxq, hpq.symm]
     · have hxp : x ≠ p := by
@@ -206,6 +206,12 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
     have hr := hr2_r0 x ((hnot_compl0 x).mpr hx)
     have hΔ1 : Δ - 1 + 1 = Δ := by omega
     rw [hΔ1] at hlo
+    have hxq : x ≠ q := by
+      rintro rfl; simp only [E₀, Finset.mem_union, Finset.mem_singleton] at hx
+      rcases hx with (hF | h0) | hqp
+      · exact hqF hF
+      · exact hqE0 h0
+      · exact hpq hqp.symm
     have hk1_eq : (if x ∈ E₀Star then keys1_r0 x else if x ∈ E₁Star then keys1_r1 x
         else if false = true then (if x ∈ E₁ then keys1_r1 x else [])
         else (if x ∈ E₀ then keys1_r0 x else [])) = keys1_r0 x := by
@@ -220,7 +226,7 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
         simp [h0, hn1, hx]
     have hres_eq : resolveKeyPkts ((σ false).stateBefore π Δ).sent (keys1_r0 x) =
         (keys1_r0 x).filterMap fun sj =>
-          (if sj.1 = p then objRound1Solo π p v₀ propFirst₀ Δ
+          (if sj.1 = p then objRound1Solo π p v₀ tProp₀ propFirst₀ Δ
            else objRound1Idle π sj.1 Δ).2.1[sj.2]? := by
       rw [resolveKeyPkts_eq]; apply obj_list_filterMap_congr; intro sj hsj
       obtain ⟨hsj_in, _, _, _, _⟩ := (hk1_r0 x hx).2 sj hsj
@@ -229,6 +235,7 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
       rw [← hsent_eq, List.getElem?_map]
     dsimp only [] at hlo hr
     rw [hk1_eq, hres_eq, hloc1_r0 x hx] at hlo
+    simp only [hxq, ↓reduceIte] at hlo
     exact ⟨hlo.1.trans hr.1.symm, hlo.2.1.trans hr.2.1.symm,
       hlo.2.2.1.trans hr.2.2.1.symm, hlo.2.2.2.trans hr.2.2.2.symm⟩
   have hmatch_r1 : ∀ x ∈ E₁,
@@ -242,6 +249,12 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
     have hr := hr2_r1 x ((hnot_compl1 x).mpr hx)
     have hΔ1 : Δ - 1 + 1 = Δ := by omega
     rw [hΔ1] at hlo
+    have hxp : x ≠ p := by
+      rintro rfl; simp only [E₁, Finset.mem_union, Finset.mem_singleton] at hx
+      rcases hx with (hF | h1) | hpq'
+      · exact hpF hF
+      · exact hpE1 h1
+      · exact hpq hpq'
     have hk1_eq : (if x ∈ E₀Star then keys1_r0 x else if x ∈ E₁Star then keys1_r1 x
         else if true = true then (if x ∈ E₁ then keys1_r1 x else [])
         else (if x ∈ E₀ then keys1_r0 x else [])) = keys1_r1 x := by
@@ -256,7 +269,7 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
       · simp [hn0, h1, hx]
     have hres_eq : resolveKeyPkts ((σ true).stateBefore π Δ).sent (keys1_r1 x) =
         (keys1_r1 x).filterMap fun sj =>
-          (if sj.1 = q then objRound1Solo π q v₁ propFirst₁ Δ
+          (if sj.1 = q then objRound1Solo π q v₁ tProp₁ propFirst₁ Δ
            else objRound1Idle π sj.1 Δ).2.1[sj.2]? := by
       rw [resolveKeyPkts_eq]; apply obj_list_filterMap_congr; intro sj hsj
       obtain ⟨hsj_in, _, _, _, _⟩ := (hk1_r1 x hx).2 sj hsj
@@ -265,12 +278,17 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
       rw [← hsent_eq, List.getElem?_map]
     dsimp only [] at hlo hr
     rw [hk1_eq, hres_eq, hloc1_r1 x hx] at hlo
+    simp only [hxp, ↓reduceIte] at hlo
     exact ⟨hlo.1.trans hr.1.symm, hlo.2.1.trans hr.2.1.symm,
       hlo.2.2.1.trans hr.2.2.1.symm, hlo.2.2.2.trans hr.2.2.2.symm⟩
   let preDecOf : Bool → List (ObjectAction P V) := fun side =>
+    let pSide := if side then q else p
+    let vSide := if side then v₁ else v₀
+    let tPropSide := if side then tProp₁ else tProp₀
+    let propFirstSide := if side then propFirst₁ else propFirst₀
     (resolveKeyIds ((σ side).stateBefore π (2 * Δ)).sent
       (if side then keys2_r1 q else keys2_r0 p)).map ObjectAction.deliver ++
-      [.tick (if side then q else p)] ++ objCrashList orderCrash
+      objProposerAt pSide vSide tPropSide propFirstSide (2 * Δ) ++ objCrashList orderCrash
   let sMidOf : Bool → ObjectState P S M V := fun side =>
     π.stepList (2 * Δ) ((σ side).stateBefore π (2 * Δ)) (preDecOf side)
   let sPropOf : Bool → ObjectState P S M V := fun side =>
@@ -294,6 +312,9 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
     intro side
     set s2 := (σ side).stateBefore π (2 * Δ)
     let pSide := if side then q else p
+    let vSide := if side then v₁ else v₀
+    let tPropSide := if side then tProp₁ else tProp₀
+    let propFirstSide := if side then propFirst₁ else propFirst₀
     let ks2 := if side then keys2_r1 q else keys2_r0 p
     have hpSide_C : pSide ∈ Crash := by cases side <;> simp [pSide, Crash]
     have hpSide_notA : pSide ∉ Alive := Finset.disjoint_right.mp hdisj_AC hpSide_C
@@ -347,35 +368,52 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
     have hrep2 := obj_replayKeys_at_proc π (2 * Δ) pSide s2 ks2 hnd2
       (by rw [hcr2]; simp) hok2
     set s2a := π.stepList (2 * Δ) s2 ((resolveKeyIds s2.sent ks2).map ObjectAction.deliver)
-    set s2b := π.stepAction (2 * Δ) s2a (.tick pSide)
     have hs2a_cr : s2a.crashed = ∅ := hrep2.2.2.2.2.2.2.1.trans hcr2
+    have hprop_side : 2 * Δ = tPropSide → s2a.proposed pSide = none := by
+      intro h2Δeq
+      have hnp : ∀ (x : P) (w : V),
+          .propose x w ∉ (resolveKeyIds s2.sent ks2).map ObjectAction.deliver := by
+        intro x w hm; obtain ⟨_, _, h⟩ := List.mem_map.mp hm; cases h
+      rw [show s2a.proposed pSide = s2.proposed pSide from
+        congrFun (obj_no_propose_preserves_proposed π (2 * Δ) _ s2 hnp) pSide]
+      have hΔ1 : Δ - 1 + 1 = Δ := by omega
+      have hlo := (hloc2 pSide).2.2.1
+      dsimp only [] at hlo
+      rw [hΔ1] at hlo
+      cases side with
+      | false =>
+        simp only [pSide, tPropSide, Bool.false_eq_true, ↓reduceIte] at h2Δeq hlo ⊢
+        rw [hlo]
+        exact objSoloTickRange_proposed_none π p v₀ tProp₀ propFirst₀ Δ Δ _
+          ((obj_recvListLocal_proposed π p Δ _ _).trans
+            (objRound1Solo_proposed_none π p v₀ tProp₀ propFirst₀ Δ (by omega)))
+          (fun i hi => by omega)
+      | true =>
+        simp only [pSide, tPropSide, ↓reduceIte, hpq.symm] at h2Δeq hlo ⊢
+        rw [hlo]
+        exact objSoloTickRange_proposed_none π q v₁ tProp₁ propFirst₁ Δ Δ _
+          ((obj_recvListLocal_proposed π q Δ _ _).trans
+            (objRound1Solo_proposed_none π q v₁ tProp₁ propFirst₁ Δ (by omega)))
+          (fun i hi => by omega)
+    have hstep_p := obj_stepList_proposerAt π (2 * Δ) pSide vSide tPropSide propFirstSide s2a
+      (by rw [hs2a_cr]; simp) hprop_side
+    set s2b := π.stepList (2 * Δ) s2a (objProposerAt pSide vSide tPropSide propFirstSide (2 * Δ))
     have hcr_en := obj_crashList_enabled π (V := V) (2 * Δ) s2b orderCrash hndCrash
-      (by simp [s2b, ObjectProtocol.stepAction_tick, hs2a_cr])
+      (by simp [s2b, hstep_p.2.2.2.2.2.2.1, hs2a_cr])
     have hen_pre : π.ListEnabled (2 * Δ) s2 (preDecOf side) := by
       dsimp only [preDecOf]
-      rw [ObjectProtocol.listEnabled_append, ObjectProtocol.listEnabled_append]
-      refine ⟨⟨hrep2.1, by change pSide ∉ s2a.crashed; rw [hs2a_cr]; simp, trivial⟩, ?_⟩
-      simpa [ObjectProtocol.stepList_append, ObjectProtocol.stepList_cons,
-        ObjectProtocol.stepList_nil, s2b, s2a] using hcr_en.1
+      rw [ObjectProtocol.listEnabled_append, ObjectProtocol.listEnabled_append,
+        ObjectProtocol.stepList_append]
+      exact ⟨⟨hrep2.1, hstep_p.1⟩, hcr_en.1⟩
     have hsMid_eq : sMidOf side = π.stepList (2 * Δ) s2b (objCrashList orderCrash) := by
       dsimp only [sMidOf, preDecOf]
-      rw [ObjectProtocol.stepList_append, ObjectProtocol.stepList_append,
-        ObjectProtocol.stepList_cons, ObjectProtocol.stepList_nil]
+      rw [ObjectProtocol.stepList_append, ObjectProtocol.stepList_append]
     have hMid_cr : (sMidOf side).crashed = Crash := by
       rw [hsMid_eq, hcr_en.2.1, hCrash_toFinset]
-      simp [s2b, ObjectProtocol.stepAction_tick, hs2a_cr]
+      simp [s2b, hstep_p.2.2.2.2.2.2.1, hs2a_cr]
     have hMid_ret : (sMidOf side).returned pSide = some (if side then v₁ else v₀) := by
       rw [hsMid_eq, hcr_en.2.2.2.2.2.2]
-      have htk_ret : s2b.returned pSide =
-          (objTickLocal π pSide (2 * Δ)
-            (s2a.proc pSide, (sentBy s2a.sent pSide).map Prod.snd,
-              s2a.proposed pSide, s2a.returned pSide)).2.2.2 := by
-        dsimp only [s2b]
-        rw [ObjectProtocol.stepAction_tick, ObjectState.applyOut_returned, objTickLocal_eq,
-          objApplyOutLocal_eq]
-        simp only [ite_true]
-        cases s2a.proposed pSide <;> cases s2a.returned pSide <;>
-          cases (π.onTick pSide (2 * Δ) (s2a.proc pSide)).decideVal <;> rfl
+      have htk_ret := hstep_p.2.2.2.2.1
       rw [htk_ret, hrep2.2.1, hrep2.2.2.1, hrep2.2.2.2.1, hrep2.2.2.2.2.1]
       cases side with
       | false =>
@@ -386,7 +424,7 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
           obtain ⟨hsj_not, _, _, _, _, _, _⟩ := hk2_r0 sj hsj
           have hsj_E0 : sj.1 ∈ E₀ := (hnot_compl0 sj.1).mp hsj_not
           rw [← List.getElem?_map, (hmatch_r0 sj.1 hsj_E0).2.1, List.getElem?_map]
-        simp only [pSide, ks2, Bool.false_eq_true, ↓reduceIte]
+        simp only [pSide, vSide, tPropSide, propFirstSide, ks2, Bool.false_eq_true, ↓reduceIte]
         rw [hmp.1, hmp.2.1, hmp.2.2.1, hmp.2.2.2, hres2_eq, ← hret2_r0]; exact hr0_ret
       | true =>
         have hmq := hmatch_r1 q hq_in_E1
@@ -396,7 +434,7 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
           obtain ⟨hsj_not, _, _, _, _, _, _⟩ := hk2_r1 sj hsj
           have hsj_E1 : sj.1 ∈ E₁ := (hnot_compl1 sj.1).mp hsj_not
           rw [← List.getElem?_map, (hmatch_r1 sj.1 hsj_E1).2.1, List.getElem?_map]
-        simp only [pSide, ks2, ↓reduceIte]
+        simp only [pSide, vSide, tPropSide, propFirstSide, ks2, ↓reduceIte]
         rw [hmq.1, hmq.2.1, hmq.2.2.1, hmq.2.2.2, hres2_eq, ← hret2_r1]; exact hr1_ret
     have hkeep_pre := obj_stepList_outside_preserves π Alive (2 * Δ) s2 (preDecOf side)
       hen_pre hlt2 (fun a ha => by
@@ -409,7 +447,14 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
             obtain ⟨id', pkt, hby, hdest, _⟩ := hok2 sj hsj
             rw [hby] at hmap; simp only [Option.map_some, Option.some.injEq] at hmap; subst hmap
             exact ⟨pkt, (sentBy_getElem?_spec hby).1, hdest.symm ▸ hpSide_notA⟩
-          · simp only [List.mem_singleton] at h2; subst h2; exact hpSide_notA
+          · have h2' : a ∈ objProposerAt pSide vSide tPropSide propFirstSide (2 * Δ) := h2
+            by_cases hdt : 2 * Δ = tPropSide
+            · cases hpfs : propFirstSide <;>
+                simp only [objProposerAt_eq, hdt, hpfs, Bool.false_eq_true, ↓reduceIte,
+                  List.mem_cons, List.not_mem_nil, or_false] at h2' <;>
+                rcases h2' with rfl | rfl <;> exact hpSide_notA
+            · simp only [objProposerAt_eq, hdt, ↓reduceIte, List.mem_singleton] at h2'
+              subst h2'; exact hpSide_notA
         · obtain ⟨x, _, rfl⟩ := List.mem_map.mp h3; trivial)
     have hMid_rsurv : (sMidOf side).proposed r_surv = none := by
       rw [hkeep_pre.2.1 r_surv (Finset.mem_union_left _ hr_surv)]
@@ -421,16 +466,12 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
         intro n; induction n with
         | zero => intro _; rfl
         | succ m ihm => intro loc; exact ihm loc
-      have hpr_rcv : ∀ pkts (loc : ObjLocal P S M V),
-          (objRecvListLocal π r_surv Δ loc pkts).2.2.1 = loc.2.2.1 := by
-        intro pkts; induction pkts with
-        | nil => intro _; rfl
-        | cons _ rest ihr => intro loc; exact ihr _
       have hpr_idle : ∀ n, (objRound1Idle π r_surv n).2.2.1 = none := by
         intro n; induction n with | zero => rfl | succ m ihm => exact ihm
       dsimp only [] at hlo
-      rw [hlo, hpr_tk, hpr_rcv]
+      rw [hlo]
       simp only [hne_p, hne_q, ↓reduceIte]
+      rw [hpr_tk, obj_recvListLocal_proposed]
       exact hpr_idle Δ
     have hev2Δ : (σ side).events (2 * Δ) =
         preDecOf side ++ [.propose r_surv v₀] ++
@@ -438,14 +479,14 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
       obtain ⟨m, hm⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : 2 * Δ ≠ 0)
       have hm' : m + 1 = 2 * Δ := hm.symm
       have heq : (σ side).events (2 * Δ) =
-          (objSplicedRec π Δ p q r_surv v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
+          (objSplicedRec π Δ p q r_surv v₀ v₁ tProp₀ tProp₁ propFirst₀ propFirst₁ E₀ E₁
             orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1 side (m + 1)).2 := by
         rw [hm']; rfl
       have hs2_eq : s2 =
           π.stepList m
-            (objSplicedRec π Δ p q r_surv v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
+            (objSplicedRec π Δ p q r_surv v₀ v₁ tProp₀ tProp₁ propFirst₀ propFirst₁ E₀ E₁
               orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1 side m).1
-            (objSplicedRec π Δ p q r_surv v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
+            (objSplicedRec π Δ p q r_surv v₀ v₁ tProp₀ tProp₁ propFirst₀ propFirst₁ E₀ E₁
               orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1 side m).2 := by
         dsimp only [s2]; conv_lhs => rw [hm]
         rw [ObjectRun.stateBefore_succ, objSplicedRun_stateBefore]; rfl
@@ -480,15 +521,15 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
         canonicalObjSyncEvents Alive orderAlive ((σ side).stateBefore π (2 * Δ + (m + 1))) := by
       intro m
       have heq : (σ side).events (2 * Δ + (m + 1)) =
-          (objSplicedRec π Δ p q r_surv v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
+          (objSplicedRec π Δ p q r_surv v₀ v₁ tProp₀ tProp₁ propFirst₀ propFirst₁ E₀ E₁
             orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1 side
             ((2 * Δ + m) + 1)).2 := rfl
       have hsb_eq : (σ side).stateBefore π (2 * Δ + (m + 1)) =
           π.stepList (2 * Δ + m)
-            (objSplicedRec π Δ p q r_surv v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
+            (objSplicedRec π Δ p q r_surv v₀ v₁ tProp₀ tProp₁ propFirst₀ propFirst₁ E₀ E₁
               orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1 side
               (2 * Δ + m)).1
-            (objSplicedRec π Δ p q r_surv v₀ v₁ propFirst₀ propFirst₁ E₀ E₁
+            (objSplicedRec π Δ p q r_surv v₀ v₁ tProp₀ tProp₁ propFirst₀ propFirst₁ E₀ E₁
               orderE0Star orderE1Star orderF keys1_r0 keys1_r1 keys2_r0 keys2_r1 side
               (2 * Δ + m)).2 := by
         rw [show 2 * Δ + (m + 1) = (2 * Δ + m) + 1 by omega, ObjectRun.stateBefore_succ,
@@ -536,9 +577,7 @@ theorem object_splice_contradiction {P V S M : Type*} [Fintype P] [DecidableEq P
               if x = pSide then 1 else 0 := by
             dsimp only [preDecOf, pSide]
             rw [List.countP_append, List.countP_append, obj_deliver_list_countP_zero,
-              obj_crashList_countP_zero, Nat.zero_add, Nat.add_zero]
-            by_cases hxp : x = (if side then q else p) <;>
-              simp [ObjectAction.isTick_tick, hxp, Ne.symm]
+              obj_crashList_countP_zero, obj_proposerAt_countP, Nat.zero_add, Nat.add_zero]
           have hpr_c : ([ObjectAction.propose r_surv v₀]).countP (ObjectAction.isTick x) = 0 := rfl
           have hcan_c : (canonicalObjSyncEvents Alive orderAlive (sPropOf side)).countP
               (ObjectAction.isTick x) = if x ∈ Alive then 1 else 0 := by

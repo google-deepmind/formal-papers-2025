@@ -25,7 +25,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 
 This module establishes the weak distributional characterization of the torus bilinear Schrödinger
 propagator for Eugenio Pozzoli and Alessandro Scagliotti, *Approximation of diffeomorphisms for
-quantum state transfers* (`arXiv:2503.14450v1`):
+quantum state transfers* (`arXiv:2503.14450v3`):
 
 * `torusSchrodingerPropagator` solves the weak distributional bilinear Schrödinger PDE on
   $\mathbb{T} = \mathrm{AddCircle}(2\pi)$ against every $C^\infty$ test function
@@ -44,8 +44,7 @@ quantum state transfers* (`arXiv:2503.14450v1`):
 
 ## Source correspondence
 
-* `main.tex`, Section 1.1–1.2 (`\eqref{eq:schro}`,
-  `\eqref{eq:rotor}`) and Section 2 (`\eqref{eq:schro-simplified}`).
+* `main.tex`, Section 1.1–1.2 (Eq. (1.1), Eq. (1.3)) and Section 2 (`main.tex:197–225`).
 
 ## Formalization notes
 

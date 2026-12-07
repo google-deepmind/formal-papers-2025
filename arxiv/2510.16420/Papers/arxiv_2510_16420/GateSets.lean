@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adam Husted Kjelstrøm, Andreas
    Pavlogiannis, Jaco van de Pol, "Exact Quantum Circuit Optimization is co-NQP-hard",
-   arXiv:2510.16420, https://arxiv.org/abs/2510.16420. Original paper copyright (c) 2026 the
+   arXiv:2510.16420v1, https://arxiv.org/abs/2510.16420. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -11,8 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2510_16420.QuantumResources
-public import Papers.arxiv_2510_16420.ComplexityClasses
 public import CslibFrontier.Computability.Complexity.AcceptCount
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.List
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Pair
+public import CslibFrontier.Computability.Machines.Turing.MultiTape.Encodings.Unary
 import Mathlib.NumberTheory.Real.Irrational
 
 /-!
@@ -137,6 +139,7 @@ theorem listNodupBool_eq_true_iff (l : List ℕ) : listNodupBool l = true ↔ l.
 
 theorem PlacedGateDesc.wellFormedBool_eq_true_iff {A : FiniteGateSet} (width : ℕ)
     (g : PlacedGateDesc A) : g.wellFormedBool width = true ↔ g.WellFormed width := by
+  rcases g with ⟨idx, wires⟩
   simp only [PlacedGateDesc.wellFormedBool, PlacedGateDesc.WellFormed, Bool.and_eq_true,
     decide_eq_true_eq, listNodupBool_eq_true_iff, List.all_eq_true, and_assoc]
 
@@ -146,6 +149,7 @@ theorem PlacedGateDesc.wellFormedBool_eq_true_iff {A : FiniteGateSet} (width : �
 
 theorem CircuitDesc.wellFormedBool_eq_true_iff {A : FiniteGateSet} (C : CircuitDesc A) :
     C.wellFormedBool = true ↔ C.WellFormed := by
+  rcases C with ⟨width, gates⟩
   simp only [CircuitDesc.wellFormedBool, CircuitDesc.WellFormed, List.all_eq_true,
     PlacedGateDesc.wellFormedBool_eq_true_iff]
 
@@ -501,8 +505,7 @@ theorem CircuitDesc.toCircuit_def {A : FiniteGateSet} (C : CircuitDesc A) :
   rfl
 
 theorem mem_IsIdentityLang_iff {A : FiniteGateSet} (C : CircuitDesc A) :
-    C ∈ IsIdentityLang A ↔ C.WellFormed ∧ IsIdentityCircuit C.toCircuit :=
-  Iff.rfl
+    C ∈ IsIdentityLang A ↔ C.WellFormed ∧ IsIdentityCircuit C.toCircuit := by rfl
 
 theorem omega8_def : omega8 = Complex.exp (Complex.I * (Real.pi / 4)) := rfl
 
@@ -582,7 +585,8 @@ theorem PlacedGateDesc.toPlacedGate?_isSome_of_wf {A : FiniteGateSet} {width : �
 theorem pathVerifier_of_isEmpty (A : FiniteGateSet) (hd : A.IsExactDyadic)
     (sign : Bool) (rem : Fin 4) {C : CircuitDesc A} (h : C.gates.isEmpty = true) (w : List Bool) :
     pathVerifier A hd sign rem (C, w) = ((!sign) && decide (rem.1 = 0)) := by
-  simp [pathVerifier, h]
+  rw [pathVerifier_def A hd sign rem (C, w)]
+  simp [h]
 
 theorem pathVerifier_of_not_isEmpty (A : FiniteGateSet) (hd : A.IsExactDyadic)
     (sign : Bool) (rem : Fin 4) {C : CircuitDesc A} (h : ¬ C.gates.isEmpty = true) (w : List Bool) :

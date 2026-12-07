@@ -41,7 +41,7 @@ strongly irreducible subshift on a group"* (`arXiv:2501.14463`), under standard 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14463v1`, lines 444–624):
+* `main.tex` (`arXiv:2501.14463v2`, lines 444–624):
   * CHL theorem: `thm_curtis_lyndon_hedlund`,
     `countable_autSubshift`.
   * Right shifts and embeddings: `prop_G_embeds_in_aut_fullShift`,

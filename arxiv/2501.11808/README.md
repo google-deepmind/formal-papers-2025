@@ -1,6 +1,8 @@
 # Distributed Saddle-Point Dynamics in Multilayer Networks
 
-Lean 4 formalization of Christian D. Rodríguez-Camargo, Andrés F. Urquijo-Rodríguez, and Eduardo Mojica-Nava, *Distributed Saddle-Point Dynamics in Multilayer Networks* (`arXiv:2501.11808v1`, `mainMultiplex.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Christian D. Rodríguez-Camargo, Andrés F. Urquijo-Rodríguez, and Eduardo Mojica-Nava, *Distributed Saddle-Point Dynamics in Multilayer Networks* (`arXiv:2501.11808v2`, `mainMultiplex.tex`).
 
 ## Overview & Module Map
 
@@ -38,7 +40,7 @@ All declarations live in `namespace Papers.arxiv_2501_11808` and are verified un
    - Accordingly, `singleDiffusionSol` / `hasDerivAt_singleDiffusionSol` and `multilayerDiffusionSol` / `hasDerivAt_multilayerDiffusionSol` use `(singleLaplacianTensor w)ᵀ` and `(multilayerLaplacian net)ᵀ`, which preserve constant equilibria (`singleLaplacianTensor_transpose_mulVec_allOnes`, `multilayerLaplacian_transpose_mulVec_allOnes`) even for asymmetric/directed weights and coincide with `L *ᵥ x` on undirected/symmetric networks.
 
 2. **Gradient sign in the explicit componentwise primal ODE (`mainMultiplex.tex`, Appendix C, line `740`)**:
-   - **Compiled statement in `arXiv:2501.11808v1`**: Equation `(28)` (`mainMultiplex.tex:414-416`) writes the primal saddle-point dynamics with a minus sign in front of the objective gradient:
+   - **Compiled statement in `arXiv:2501.11808v2`**: Equation `(28)` (`mainMultiplex.tex:414-416`) writes the primal saddle-point dynamics with a minus sign in front of the objective gradient:
      $$\dot{Y}_{\beta\tilde{\nu}}(t) = -\frac{\partial \tilde{f}(Y)}{\partial Y^{\beta\tilde{\nu}}} - \mathcal{L}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} Y_{\alpha\tilde{\mu}}(t) - \mathcal{L}^{\alpha\tilde{\mu}}_{\beta\tilde{\nu}} \Lambda_{\alpha\tilde{\mu}}(t),$$
      and Appendix C (`mainMultiplex.tex:723`) expands $\frac{\partial \tilde{f}(Y)}{\partial Y^{\beta\tilde{\nu}}} = \sum_{\tilde{h},\tilde{k}} \sum_{i,j} \frac{\partial f_{j\tilde{k}}}{\partial y_{i\tilde{h}}} e_\beta(i) e_{\tilde{\nu}}(\tilde{h})$. However, when substituting this expression into Equation `(28)` at `mainMultiplex.tex:740`, the leading minus sign is omitted, printing $+\sum_{\tilde{k}=1}^M \sum_{j=1}^{N(M)} \frac{\partial f_{j\tilde{k}}}{\partial y_{i\tilde{h}}}$ instead of $-\sum_{\tilde{k}=1}^M \sum_{j=1}^{N(M)} \frac{\partial f_{j\tilde{k}}}{\partial y_{i\tilde{h}}}$.
    - **Counterexample (`Papers.arxiv_2501_11808.appendixC_plus_sign_diverges` in [`ExamplesAndErrata.lean`](Papers/arxiv_2501_11808/ExamplesAndErrata.lean))**: On the connected undirected single-layer, single-node network `oneNodeNet` ($\mathcal{L} = 0$) with the strongly convex, Lipschitz-gradient quadratic cost $f(y) = \frac{1}{2} y^2$ (unique primal minimizer $x^\star = 0$ and unique zero-mean saddle point $(Y^\star, \Lambda^\star) = (0, 0)$), the curve $(y(t), \lambda(t)) = (e^t, 0)$ solves the printed Appendix C equation $\dot{y}(t) = +f'(y(t)) = y(t)$ for all $t \in \mathbb{R}$, and $y(t) \to +\infty$ as $t \to +\infty$ rather than converging to $x^\star = 0$.

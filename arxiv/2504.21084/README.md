@@ -1,10 +1,12 @@
-# Lean 4 Formalization: Maximally Orthogonal Frames in Complex Space (`arXiv:2504.21084v1`)
+# Lean 4 Formalization: Maximally Orthogonal Frames in Complex Space (`arXiv:2504.21084v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 All items below concern compiled mathematical expressions in Sebastián Roca-Jerat and Juan
 Román-Roche, *"A genetic algorithm to generate maximally orthogonal frames in complex space"*
-(`arXiv:2504.21084v1` metadata / LaTeX source bundle `main_v2.tex`, DOI
+(`arXiv:2504.21084v2` metadata / LaTeX source bundle `main_v2.tex`, DOI
 `10.1088/2632-2153/adf53d`). Both issues are straightforward notation omissions in display
 equations whose intended mathematical meaning is confirmed by the surrounding prose and proofs;
 both have counterexamples formalized in their literal form and repaired throughout the formalization under standard
@@ -12,7 +14,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### Case-1 Statement Discrepancies & Verified Repairs
 
-1. **Missing exponent on `‖v‖` in Eq. (1) (`eq:framecondition`, `main_v2.tex:116`, `arXiv:2504.21084v1`)**:
+1. **Missing exponent on `‖v‖` in Eq. (1) (`eq:framecondition`, `main_v2.tex:116`, `arXiv:2504.21084v2`)**:
    - *Printed text*:
      $$A \|v\| \leq \sum_{i=1}^n |\langle v \mid \phi_i \rangle|^2 \leq B \|v\| \qquad \forall |v\rangle \in \mathbb{C}^d \quad (0 < A \leq B).$$
    - *Discrepancy*: The exponent `2` on `‖v‖` is omitted on both outer bounds. Because the left- and
@@ -24,7 +26,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
      restores `‖v‖ ^ 2` in agreement with Duffin–Schaeffer frame theory and
      `FiniteFrame.HasBounds`.
 
-2. **Missing unit-norm constraint and reversed index inequality in Eq. (20) (`eq:meshnorm`, `main_v2.tex:419`, `arXiv:2504.21084v1`)**:
+2. **Missing unit-norm constraint and reversed index inequality in Eq. (20) (`eq:meshnorm`, `main_v2.tex:419`, `arXiv:2504.21084v2`)**:
    - *Printed text*:
      $$\rho(\Phi_{d,n}) = \min_{|\psi\rangle \in \mathbb{C}^d} \max_{k < 1 < N} |\langle \psi \mid \phi_k \rangle|.$$
    - *Discrepancy*: Two typographical omissions occur in Eq. (20):
@@ -47,7 +49,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *A genetic algorithm to generate maximally orthogonal frames in complex space*
 - **Author(s)**: Sebastián Roca-Jerat, Juan Román-Roche
 - **Copyright**: Copyright © 2025 Sebastián Roca-Jerat, Juan Román-Roche (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.21084 (`arXiv:2504.21084v1`); DOI: https://doi.org/10.1088/2632-2153/adf53d; Mach. Learn.: Sci. Technol. 6 035022 (2025)
+- **Source**: https://arxiv.org/abs/2504.21084 (`arXiv:2504.21084v2`); DOI: https://doi.org/10.1088/2632-2153/adf53d; Mach. Learn.: Sci. Technol. 6 035022 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -55,7 +57,7 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Version Note & Scope
 
 The arXiv metadata record (`arxiv_metadata.json`) pins
-`arXiv:2504.21084v1`, while the source LaTeX bundle (`00README.json`) compiles `main_v2.tex`
+`arXiv:2504.21084v2`, while the source LaTeX bundle (`00README.json`) compiles `main_v2.tex`
 (internal bundle version `2`, corresponding to the published article DOI
 `10.1088/2632-2153/adf53d`). All file/line citations in docstrings and `## Formalization Notes` refer to this
 compiled `main_v2.tex` bundle.

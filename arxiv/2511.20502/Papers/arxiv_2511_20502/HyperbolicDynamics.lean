@@ -10,18 +10,20 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Topology.Compactification.OnePoint.Basic
 public import PaperLib.Analysis.Complex.WolffDenjoy.ErgodicRates
 
-import PaperLib.Analysis.Complex.Fuchsian.FunnelAnnulus
 import Mathlib.Analysis.Complex.UpperHalfPlane.Metric
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
+import PaperLib.Analysis.Complex.Fuchsian.FunnelAnnulus
 import TauCeti.Analysis.Complex.UpperHalfPlane.Cayley
 
 /-!
 # Hyperbolic Self-Maps of the Unit Disk and Orbit Rate Bounds
 
 Formalizes Section 3 and Section 4.1 of Anna Jové and Mateo Mencía, *"On the convergence of
-boundary points for hyperbolic inner functions"* (`arXiv:2511.20502`), built directly on
+boundary points for hyperbolic inner functions"* (`arXiv:2511.20502v2`), built directly on
 `Complex.stolzRegion`, `Complex.HasNontangentialLimit`, `Complex.HasAngularDerivAt`,
 `Complex.horocycleRegion`, `Complex.denjoy_wolff`, `Complex.julia_lemma_of_hasAngularDerivAt`,
 `Complex.horocycleRatio_iterate_le_of_hasAngularDerivAt`, and
@@ -32,60 +34,64 @@ boundary points for hyperbolic inner functions"* (`arXiv:2511.20502`), built dir
 - `stolzAngle`: angular Stolz sector `{z ∈ 𝔻 | |arg(1 - conj(a) z)| < α ∧ |z - a| < ρ}` at
   `a ∈ ∂𝔻` (Definition 3.1).
 - `HasAngularLimit`, `HasAngularDerivAtPaper`, `hasAngularLimit_iff_hasNontangentialLimit`,
-  `hasAngularDerivAtPaper_iff_hasAngularDerivAt`: angular limit and angular derivative via
-  Stolz sectors (Definition 3.2, with standard radius bound `0 < ρ < 2 cos α`) and equivalence
-  with `Complex.HasNontangentialLimit` and `Complex.HasAngularDerivAt`.
+  `hasAngularDerivAtPaper_iff_hasAngularDerivAt`: angular limit and angular derivative in
+  `OnePoint ℂ` (`ℂ ∪ {∞}`) via Stolz sectors (Definition 3.2, with standard radius bound
+  `0 < ρ < 2 cos α`) and equivalence with `Complex.HasNontangentialLimit` and
+  `Complex.HasAngularDerivAt` in the finite case.
 - `IsDenjoyWolffPoint`, `IsHyperbolic`, `boundaryDeriv`, `boundaryDeriv_spec`,
   `boundaryDeriv_eq`, `hasAngularDerivAt_of_isDenjoyWolffPoint`,
   `isHyperbolic_iff_boundaryDeriv_lt_one`: Denjoy–Wolff point, Julia–Wolff angular derivative
   `0 < f'(p) ≤ 1` at `p ∈ ∂𝔻`, hyperbolic holomorphic self-maps of `𝔻` (`f'(p) ∈ (0, 1)`,
   Definition 3.3), and characterization via `boundaryDeriv f p < 1`.
 - `mapsTo_horocycleRegion_of_hasAngularDerivAt`, `mapsTo_horocycleRegion_of_isDenjoyWolffPoint`:
-  Wolff's lemma (Lemma 3.4 `\ref{cotas}`) on `Complex.horocycleRegion p η`.
-- `IsHyperbolic.summable_one_sub_norm_iterate_zero`: radial summability
-  `Summable (fun n ↦ 1 - ‖f^[n] 0‖)` for hyperbolic self-maps (`main.tex:189`).
-- `iterate_zero_mem_stolzRegion_of_isHyperbolic`, `eventually_iterate_zero_mem_stolzAngle`:
-  non-tangential convergence of `f^[n] 0` to the Denjoy–Wolff point `p` in the hyperbolic case.
-- `norm_iterate_zero_sub_denjoyWolff_bounds`: Lemma 4.1 (`\ref{cotas+}`, `0 < δ < α`), giving
+  Wolff's lemma (Lemma 3.4) on `Complex.horocycleRegion p η`.
+- `IsHyperbolic.summable_one_sub_norm_iterate`,
+  `IsHyperbolic.summable_one_sub_norm_iterate_zero`: radial summability
+  `Summable (fun n ↦ 1 - ‖f^[n] z‖)` for hyperbolic self-maps (`main.tex:189`).
+- `iterate_mem_stolzRegion_of_isHyperbolic`, `eventually_iterate_mem_stolzAngle`,
+  `iterate_zero_mem_stolzRegion_of_isHyperbolic`, `eventually_iterate_zero_mem_stolzAngle`:
+  non-tangential convergence of interior orbits `f^[n] z` to the Denjoy–Wolff point `p` in the
+  hyperbolic case (`main.tex:187`).
+- `norm_iterate_zero_sub_denjoyWolff_bounds`: Lemma 4.1 (`0 < δ < α`), giving
   `(1 / C) (α - δ)^n ≤ |f^[n] 0 - p| ≤ C α^n` for `n` large enough.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2511.20502`), Section 3 and Section 4.1:
+- `main.tex` (`arXiv:2511.20502v2`), Section 3 and Section 4.1:
   - Definition 3.1 (`149–155`): `stolzAngle`.
-  - Definition 3.2 (`\ref{angularderivative}`, `159–167`): `HasAngularLimit`,
-    `HasAngularDerivAtPaper`.
+  - Definition 3.2 (`159–167`): `HasAngularLimit`, `HasAngularDerivAtPaper`.
   - Julia–Wolff remark (`171`): `hasAngularDerivAt_of_isDenjoyWolffPoint`.
   - Definition 3.3 (`173–175`): `IsHyperbolic`, `isHyperbolic_iff_boundaryDeriv_lt_one`.
-  - Lemma 3.4 (`\ref{cotas}`, `179–185`): `mapsTo_horocycleRegion_of_isDenjoyWolffPoint`,
+  - Lemma 3.4 (`179–185`): `mapsTo_horocycleRegion_of_isDenjoyWolffPoint`,
     `mapsTo_horocycleRegion_of_hasAngularDerivAt`.
-  - Non-tangential convergence remark (`187`): `iterate_zero_mem_stolzRegion_of_isHyperbolic`,
-    `eventually_iterate_zero_mem_stolzAngle`.
-  - Radial summability remark (`189`): `IsHyperbolic.summable_one_sub_norm_iterate_zero`.
-  - Lemma 4.1 (`\ref{cotas+}`, `212–234`): `norm_iterate_zero_sub_denjoyWolff_bounds`.
+  - Non-tangential convergence remark (`187`): `iterate_mem_stolzRegion_of_isHyperbolic`,
+    `eventually_iterate_mem_stolzAngle`.
+  - Radial summability remark (`189`): `IsHyperbolic.summable_one_sub_norm_iterate`,
+    `IsHyperbolic.summable_one_sub_norm_iterate_zero`.
+  - Lemma 4.1 (`212–234`): `norm_iterate_zero_sub_denjoyWolff_bounds`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes` and `Papers/arxiv_2511_20502/Errata.lean` for the
-formal counterexamples to minor discrepancies in `arXiv:2511.20502v1`, and note the Section 3
+formal counterexamples to minor discrepancies in `arXiv:2511.20502v2`, and note the Section 3
 source typos handled here:
 1. Definition 3.1 (`main.tex:152, 154`): prints `|z - a| < p` (for `ρ`) and `ρ < cos(2α)` rather
    than the standard Stolz bound `0 < ρ < 2 cos α` (and `main.tex:171` prints `p ∈ 𝔻` for
    `p ∈ ∂𝔻`).
-2. Lemma 3.4 (`\ref{cotas}`, `main.tex:182`): horocycle exponent erratum printing
-   `|p - z|^2 < η (1 - |z|)^2` instead of `|p - z|^2 < η (1 - |z|^2)` (cf. `main.tex:219`;
-   formalized on `Complex.horocycleRegion p η`).
-3. Lemma 4.1 (`\ref{cotas+}`, `main.tex:212–214`): stated for all `δ > 0` rather than `0 < δ < α`
-   in `(1 / C) (α - δ)^n ≤ |f^n(0) - p|` (repaired in `norm_iterate_zero_sub_denjoyWolff_bounds`).
-4. Lemma 4.3 (`\ref{lemmahyp2}`, `main.tex:309`): `|\gamma_n| = o(r_n)` vs `r_n = o(|\gamma_n|)`.
+2. Lemma 3.4 (`main.tex:182`): horocycle exponent prints `|p - z|^2 < η (1 - |z|)^2` instead
+   of `|p - z|^2 < η (1 - |z|^2)` (cf. `main.tex:219`; formalized on
+   `Complex.horocycleRegion p η`).
+3. Lemma 4.1 (`main.tex:212–214`): stated for all `δ > 0` rather than `0 < δ < α` in
+   `(1 / C) (α - δ)^n ≤ |f^n(0) - p|` (repaired in `norm_iterate_zero_sub_denjoyWolff_bounds`).
+4. Lemma 4.3 (`main.tex:309`): `|\gamma_n| = o(r_n)` vs `r_n = o(|\gamma_n|)`.
 5. Section 4.4 (`main.tex:438, 458`): reuse of lower-bound constant `C` in the upper bound.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
-open Filter Function MeasureTheory Metric Set Topology
+open Bornology Filter Function MeasureTheory Metric Set Topology
 open scoped ComplexConjugate ENNReal NNReal Real UpperHalfPlane
 
 namespace Papers.arxiv_2511_20502
@@ -96,7 +102,7 @@ section StolzSectors
 
 /-- The angular Stolz sector at `a ∈ ∂𝔻` of half-opening `α` and radius `ρ`:
 `{z ∈ ball 0 1 | |Complex.arg (1 - conj a * z)| < α ∧ ‖z - a‖ < ρ}` (`main.tex:152`). -/
-def stolzAngle (a : ℂ) (α ρ : ℝ) : Set ℂ :=
+@[expose] def stolzAngle (a : ℂ) (α ρ : ℝ) : Set ℂ :=
   {z ∈ ball (0 : ℂ) 1 | |Complex.arg (1 - starRingEnd ℂ a * z)| < α ∧ ‖z - a‖ < ρ}
 
 theorem stolzAngle_def (a : ℂ) (α ρ : ℝ) :
@@ -109,18 +115,20 @@ theorem mem_stolzAngle_iff {a z : ℂ} {α ρ : ℝ} :
       z ∈ ball (0 : ℂ) 1 ∧ |Complex.arg (1 - starRingEnd ℂ a * z)| < α ∧ ‖z - a‖ < ρ :=
   Iff.rfl
 
-/-- Angular limit at `a ∈ ∂𝔻` along Stolz sectors `stolzAngle a α ρ` (`0 < α < π/2`,
-`0 < ρ < 2 cos α`, Definition `\ref{angularderivative}`). -/
-def HasAngularLimit (f : ℂ → ℂ) (a b : ℂ) : Prop :=
+/-- Angular limit `b ∈ ℂ ∪ {∞}` (`OnePoint ℂ`) at `a ∈ ∂𝔻` along Stolz sectors
+`stolzAngle a α ρ` (`0 < α < π / 2`, `0 < ρ < 2 cos α`, Definition 3.2, `main.tex:159–161`). -/
+@[expose] def HasAngularLimit (f : ℂ → ℂ) (a : ℂ) (b : OnePoint ℂ) : Prop :=
   ∀ α ρ : ℝ, 0 < α → α < π / 2 → 0 < ρ → ρ < 2 * Real.cos α →
-    Tendsto f (𝓝[stolzAngle a α ρ] a) (𝓝 b)
+    Tendsto (fun z : ℂ ↦ (f z : OnePoint ℂ)) (𝓝[stolzAngle a α ρ] a) (𝓝 b)
 
-/-- Angular derivative `b` at `a ∈ ∂𝔻` with angular limit `L` along Stolz sectors
-`stolzAngle a α ρ` (`0 < α < π/2`, `0 < ρ < 2 cos α`, Definition `\ref{angularderivative}`). -/
-def HasAngularDerivAtPaper (f : ℂ → ℂ) (a L b : ℂ) : Prop :=
-  HasAngularLimit f a L ∧
+/-- Angular derivative `b ∈ ℂ ∪ {∞}` (`OnePoint ℂ`) at `a ∈ ∂𝔻` with finite angular limit
+`L ∈ ℂ` (`f(a) ≠ ∞`) along Stolz sectors `stolzAngle a α ρ` (`0 < α < π / 2`,
+`0 < ρ < 2 cos α`, Definition 3.2, `main.tex:162–166`). -/
+@[expose] def HasAngularDerivAtPaper (f : ℂ → ℂ) (a L : ℂ) (b : OnePoint ℂ) : Prop :=
+  HasAngularLimit f a (L : OnePoint ℂ) ∧
     ∀ α ρ : ℝ, 0 < α → α < π / 2 → 0 < ρ → ρ < 2 * Real.cos α →
-      Tendsto (fun z : ℂ ↦ (f z - L) / (z - a)) (𝓝[stolzAngle a α ρ] a) (𝓝 b)
+      Tendsto (fun z : ℂ ↦ (((f z - L) / (z - a) : ℂ) : OnePoint ℂ))
+        (𝓝[stolzAngle a α ρ] a) (𝓝 b)
 
 private lemma norm_one_sub_conj_mul_eq {a z : ℂ} (ha : ‖a‖ = 1) :
     ‖1 - starRingEnd ℂ a * z‖ = ‖a - z‖ := by
@@ -207,9 +215,31 @@ theorem stolzRegion_inter_ball_subset_stolzAngle {a : ℂ} (ha : ‖a‖ = 1) {M
     exact Real.cos_le_cos_of_nonneg_of_le_pi hα0.le (Complex.abs_arg_le_pi _) harg_ge
   linarith
 
+theorem hasAngularLimit_coe_iff {f : ℂ → ℂ} {a b : ℂ} :
+    HasAngularLimit f a (b : OnePoint ℂ) ↔
+      ∀ α ρ : ℝ, 0 < α → α < π / 2 → 0 < ρ → ρ < 2 * Real.cos α →
+        Tendsto f (𝓝[stolzAngle a α ρ] a) (𝓝 b) := by
+  simp only [HasAngularLimit]
+  refine forall₄_congr fun α ρ _ _ ↦ forall₂_congr fun _ _ ↦ ?_
+  exact (OnePoint.isOpenEmbedding_coe.isEmbedding.tendsto_nhds_iff (f := f)).symm
+
+theorem hasAngularLimit_infty_iff {f : ℂ → ℂ} {a : ℂ} :
+    HasAngularLimit f a OnePoint.infty ↔
+      ∀ α ρ : ℝ, 0 < α → α < π / 2 → 0 < ρ → ρ < 2 * Real.cos α →
+        Tendsto f (𝓝[stolzAngle a α ρ] a) (cobounded ℂ) := by
+  have hiff : ∀ l : Filter ℂ,
+      Tendsto (fun z : ℂ ↦ (f z : OnePoint ℂ)) l (𝓝 OnePoint.infty) ↔
+        Tendsto f l (cobounded ℂ) := fun l ↦ by
+    have hcomp : Tendsto (fun z : ℂ ↦ (f z : OnePoint ℂ)) l (𝓝 OnePoint.infty) ↔
+        Tendsto f l (comap ((↑) : ℂ → OnePoint ℂ) (𝓝 OnePoint.infty)) :=
+      tendsto_comap_iff.symm
+    rw [hcomp, OnePoint.comap_coe_nhds_infty, coclosedCompact_eq_cocompact,
+      ← Metric.cobounded_eq_cocompact]
+  simp only [HasAngularLimit, hiff]
+
 theorem hasAngularLimit_iff_hasNontangentialLimit {f : ℂ → ℂ} {a b : ℂ} (ha : ‖a‖ = 1) :
-    HasAngularLimit f a b ↔ Complex.HasNontangentialLimit f a b := by
-  rw [Complex.hasNontangentialLimit_iff]
+    HasAngularLimit f a (b : OnePoint ℂ) ↔ Complex.HasNontangentialLimit f a b := by
+  rw [hasAngularLimit_coe_iff, Complex.hasNontangentialLimit_iff]
   constructor
   · intro hlim M hM
     obtain ⟨α, ρ, hα0, hαpi, hρ0, hρcos, hsub⟩ := stolzRegion_inter_ball_subset_stolzAngle ha hM
@@ -228,9 +258,20 @@ theorem hasAngularLimit_iff_hasNontangentialLimit {f : ℂ → ℂ} {a b : ℂ} 
 
 theorem hasAngularDerivAtPaper_iff_hasAngularDerivAt {f : ℂ → ℂ} {a L b : ℂ}
     (ha : ‖a‖ = 1) (hL : ‖L‖ = 1) :
-    HasAngularDerivAtPaper f a L b ↔ Complex.HasAngularDerivAt f a L b := by
-  simp only [Complex.hasAngularDerivAt_iff, Complex.hasNontangentialLimit_iff]
-  refine ⟨fun ⟨hlim, hder⟩ ↦ ⟨ha, hL, fun M hM ↦ ?_⟩, fun ⟨_, _, hnt⟩ ↦ ?_⟩
+    HasAngularDerivAtPaper f a L (b : OnePoint ℂ) ↔ Complex.HasAngularDerivAt f a L b := by
+  have hder_iff :
+      (∀ α ρ : ℝ, 0 < α → α < π / 2 → 0 < ρ → ρ < 2 * Real.cos α →
+        Tendsto (fun z : ℂ ↦ (((f z - L) / (z - a) : ℂ) : OnePoint ℂ))
+          (𝓝[stolzAngle a α ρ] a) (𝓝 (b : OnePoint ℂ))) ↔
+      (∀ α ρ : ℝ, 0 < α → α < π / 2 → 0 < ρ → ρ < 2 * Real.cos α →
+        Tendsto (fun z : ℂ ↦ (f z - L) / (z - a)) (𝓝[stolzAngle a α ρ] a) (𝓝 b)) := by
+    refine forall₄_congr fun α ρ _ _ ↦ forall₂_congr fun _ _ ↦ ?_
+    exact (OnePoint.isOpenEmbedding_coe.isEmbedding.tendsto_nhds_iff
+      (f := fun z : ℂ ↦ (f z - L) / (z - a))).symm
+  rw [HasAngularDerivAtPaper, hder_iff, hasAngularLimit_iff_hasNontangentialLimit ha,
+    Complex.hasAngularDerivAt_iff]
+  simp_rw [Complex.hasNontangentialLimit_iff]
+  refine ⟨fun ⟨_, hder⟩ ↦ ⟨ha, hL, fun M hM ↦ ?_⟩, fun ⟨_, _, hnt⟩ ↦ ?_⟩
   · obtain ⟨α, ρ, hα0, hαpi, hρ0, hρcos, hsub⟩ := stolzRegion_inter_ball_subset_stolzAngle ha hM
     have hnhds : 𝓝[Complex.stolzRegion a M] a = 𝓝[Complex.stolzRegion a M ∩ ball a ρ] a := by
       rw [Set.inter_comm]
@@ -239,7 +280,7 @@ theorem hasAngularDerivAtPaper_iff_hasAngularDerivAt {f : ℂ → ℂ} {a L b : 
     refine ((hder α ρ hα0 hαpi hρ0 hρcos).mono_left (nhdsWithin_mono a hsub)).congr' ?_
     filter_upwards [self_mem_nhdsWithin] with z _
     rw [← neg_div_neg_eq, neg_sub, neg_sub]
-  · refine ⟨(hasAngularLimit_iff_hasNontangentialLimit ha).mpr
+  · refine ⟨Complex.hasNontangentialLimit_iff.mp
         (Complex.HasAngularDerivAt.hasNontangentialLimit
           (Complex.hasAngularDerivAt_iff.mpr
             ⟨ha, hL, Complex.hasNontangentialLimit_iff.mpr hnt⟩)),
@@ -253,6 +294,113 @@ theorem hasAngularDerivAtPaper_iff_hasAngularDerivAt {f : ℂ → ℂ} {a L b : 
     filter_upwards [self_mem_nhdsWithin] with z _
     rw [← neg_div_neg_eq, neg_sub, neg_sub]
 
+/-- Witness that `HasAngularLimit` covers `OnePoint.infty` (`∞ ∈ ℂ ∪ {∞}`):
+`z ↦ 1 / (1 - z)` is holomorphic on `𝔻` with angular limit `∞` at `1`. -/
+theorem hasAngularLimit_one_div_one_sub_infty :
+    DifferentiableOn ℂ (fun z : ℂ ↦ 1 / (1 - z)) (ball (0 : ℂ) 1) ∧
+      HasAngularLimit (fun z : ℂ ↦ 1 / (1 - z)) 1 OnePoint.infty := by
+  refine ⟨(differentiableOn_const 1).div ((differentiableOn_const 1).sub differentiableOn_id)
+      fun z hz h0 ↦ (mem_ball_zero_iff.mp hz).ne (by rw [← sub_eq_zero.mp h0, norm_one]), ?_⟩
+  rw [hasAngularLimit_infty_iff]
+  intro α ρ _ _ _ _
+  rw [← tendsto_norm_atTop_iff_cobounded]
+  have hsub : Tendsto (fun z : ℂ ↦ ‖1 - z‖) (𝓝[stolzAngle 1 α ρ] 1) (𝓝[>] (0 : ℝ)) := by
+    rw [tendsto_nhdsWithin_iff]
+    refine ⟨?_, ?_⟩
+    · have h0 : Tendsto (fun z : ℂ ↦ ‖(1 : ℂ) - z‖) (𝓝 1) (𝓝 ‖(1 : ℂ) - 1‖) :=
+        ((continuous_const.sub continuous_id).norm).continuousAt
+      rw [sub_self, norm_zero] at h0
+      exact h0.mono_left nhdsWithin_le_nhds
+    · filter_upwards [self_mem_nhdsWithin] with z hz
+      exact norm_pos_iff.mpr fun h0 ↦
+        (mem_ball_zero_iff.mp hz.1).ne (by rw [← sub_eq_zero.mp h0, norm_one])
+  have hinv : Tendsto (fun z : ℂ ↦ (‖(1 : ℂ) - z‖)⁻¹) (𝓝[stolzAngle 1 α ρ] 1) atTop :=
+    tendsto_inv_nhdsGT_zero.comp hsub
+  simpa only [norm_div, norm_one, one_div, norm_inv] using hinv
+
+/-- Witness that `HasAngularDerivAtPaper` covers infinite angular derivatives (`∞ ∈ ℂ ∪ {∞}`):
+`z ↦ (1 - z) ^ (1 / 2 : ℂ)` is holomorphic on `𝔻` with finite angular limit `0` and angular
+derivative `∞` at `1`. -/
+theorem hasAngularDerivAtPaper_cpow_half_infty :
+    DifferentiableOn ℂ (fun z : ℂ ↦ (1 - z) ^ (1 / 2 : ℂ)) (ball (0 : ℂ) 1) ∧
+      HasAngularDerivAtPaper (fun z : ℂ ↦ (1 - z) ^ (1 / 2 : ℂ)) 1 0 OnePoint.infty := by
+  have hslit : ∀ z ∈ ball (0 : ℂ) 1, 1 - z ∈ Complex.slitPlane := fun z hz ↦ by
+    rw [Complex.mem_slitPlane_iff]
+    left
+    have hre : z.re ≤ ‖z‖ := Complex.re_le_norm z
+    have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp hz
+    simp only [Complex.sub_re, Complex.one_re]
+    linarith
+  refine ⟨((differentiableOn_const (1 : ℂ)).sub differentiableOn_id).cpow_const hslit, ?_⟩
+  have hnorm_eq : ∀ z : ℂ, ‖(1 - z) ^ (1 / 2 : ℂ)‖ = ‖1 - z‖ ^ (1 / 2 : ℝ) := fun z ↦ by
+    rw [show (1 / 2 : ℂ) = ((1 / 2 : ℝ) : ℂ) by norm_num, Complex.norm_cpow_real]
+  refine ⟨?_, ?_⟩
+  · rw [hasAngularLimit_coe_iff]
+    intro α ρ _ _ _ _
+    rw [tendsto_zero_iff_norm_tendsto_zero]
+    have hlim0 : Tendsto (fun z : ℂ ↦ ‖1 - z‖) (𝓝[stolzAngle 1 α ρ] 1) (𝓝 0) := by
+      have h0 : Tendsto (fun z : ℂ ↦ ‖(1 : ℂ) - z‖) (𝓝 1) (𝓝 ‖(1 : ℂ) - 1‖) :=
+        ((continuous_const.sub continuous_id).norm).continuousAt
+      rw [sub_self, norm_zero] at h0
+      exact h0.mono_left nhdsWithin_le_nhds
+    have hrpow : Tendsto (fun z : ℂ ↦ ‖1 - z‖ ^ (1 / 2 : ℝ))
+        (𝓝[stolzAngle 1 α ρ] 1) (𝓝 0) := by
+      have hc : ContinuousAt (fun t : ℝ ↦ t ^ (1 / 2 : ℝ)) 0 :=
+        Real.continuousAt_rpow_const 0 (1 / 2 : ℝ) (Or.inr (by norm_num))
+      have hcomp := hc.tendsto.comp hlim0
+      rw [Real.zero_rpow (by norm_num)] at hcomp
+      exact hcomp
+    refine hrpow.congr' ?_
+    filter_upwards [self_mem_nhdsWithin] with z _
+    exact (hnorm_eq z).symm
+  · intro α ρ _ _ _ _
+    have hcomp : Tendsto (fun z : ℂ ↦ (((1 - z) ^ (1 / 2 : ℂ) - 0) / (z - 1)))
+        (𝓝[stolzAngle 1 α ρ] 1) (cobounded ℂ) := by
+      rw [← tendsto_norm_atTop_iff_cobounded]
+      have hsub : Tendsto (fun z : ℂ ↦ ‖1 - z‖) (𝓝[stolzAngle 1 α ρ] 1) (𝓝[>] (0 : ℝ)) := by
+        rw [tendsto_nhdsWithin_iff]
+        refine ⟨?_, ?_⟩
+        · have h0 : Tendsto (fun z : ℂ ↦ ‖(1 : ℂ) - z‖) (𝓝 1) (𝓝 ‖(1 : ℂ) - 1‖) :=
+            ((continuous_const.sub continuous_id).norm).continuousAt
+          rw [sub_self, norm_zero] at h0
+          exact h0.mono_left nhdsWithin_le_nhds
+        · filter_upwards [self_mem_nhdsWithin] with z hz
+          exact norm_pos_iff.mpr fun h0 ↦
+            (mem_ball_zero_iff.mp hz.1).ne (by rw [← sub_eq_zero.mp h0, norm_one])
+      have hsqrt_lim : Tendsto (fun z : ℂ ↦ Real.sqrt ‖1 - z‖)
+          (𝓝[stolzAngle 1 α ρ] 1) (𝓝[>] (0 : ℝ)) := by
+        rw [tendsto_nhdsWithin_iff]
+        have hlim := (tendsto_nhdsWithin_iff.mp hsub).1
+        refine ⟨?_, ?_⟩
+        · have hs0 : Tendsto (fun z : ℂ ↦ Real.sqrt ‖1 - z‖)
+              (𝓝[stolzAngle 1 α ρ] 1) (𝓝 (Real.sqrt 0)) :=
+            Real.continuous_sqrt.continuousAt.tendsto.comp hlim
+          rwa [Real.sqrt_zero] at hs0
+        · filter_upwards [self_mem_nhdsWithin] with z hz
+          exact Real.sqrt_pos.mpr (norm_pos_iff.mpr fun h0 ↦
+            (mem_ball_zero_iff.mp hz.1).ne (by rw [← sub_eq_zero.mp h0, norm_one]))
+      have hinv : Tendsto (fun z : ℂ ↦ (Real.sqrt ‖1 - z‖)⁻¹)
+          (𝓝[stolzAngle 1 α ρ] 1) atTop :=
+        tendsto_inv_nhdsGT_zero.comp hsqrt_lim
+      refine hinv.congr' ?_
+      filter_upwards [self_mem_nhdsWithin] with z hz
+      have hpos : 0 < ‖1 - z‖ := norm_pos_iff.mpr fun h0 ↦
+        (mem_ball_zero_iff.mp hz.1).ne (by rw [← sub_eq_zero.mp h0, norm_one])
+      rw [sub_zero, norm_div, hnorm_eq z, norm_sub_rev z 1, Real.sqrt_eq_rpow]
+      have hsq : ‖1 - z‖ ^ (1 / 2 : ℝ) * ‖1 - z‖ ^ (1 / 2 : ℝ) = ‖1 - z‖ := by
+        rw [← Real.rpow_add hpos]
+        norm_num
+      field_simp [(Real.rpow_pos_of_pos hpos _).ne', hpos.ne']
+      linarith
+    have hiff : Tendsto (fun z : ℂ ↦ ((((1 - z) ^ (1 / 2 : ℂ) - 0) / (z - 1) : ℂ) : OnePoint ℂ))
+        (𝓝[stolzAngle 1 α ρ] 1) (𝓝 OnePoint.infty) ↔
+        Tendsto (fun z ↦ ((1 - z) ^ (1 / 2 : ℂ) - 0) / (z - 1))
+          (𝓝[stolzAngle 1 α ρ] 1) (comap ((↑) : ℂ → OnePoint ℂ) (𝓝 OnePoint.infty)) :=
+      tendsto_comap_iff.symm
+    rw [hiff, OnePoint.comap_coe_nhds_infty, coclosedCompact_eq_cocompact,
+      ← Metric.cobounded_eq_cocompact]
+    exact hcomp
+
 end StolzSectors
 
 /-! ### Denjoy–Wolff Points, Hyperbolic Self-Maps, and Wolff's Lemma -/
@@ -261,12 +409,12 @@ section HyperbolicMaps
 
 /-- `p ∈ closedBall 0 1` is the Denjoy–Wolff point of `f` if `f^[n] z → p` for all `z ∈ ball 0 1`
 (`main.tex:70`). -/
-def IsDenjoyWolffPoint (f : ℂ → ℂ) (p : ℂ) : Prop :=
+@[expose] def IsDenjoyWolffPoint (f : ℂ → ℂ) (p : ℂ) : Prop :=
   p ∈ closedBall (0 : ℂ) 1 ∧ ∀ z ∈ ball (0 : ℂ) 1, Tendsto (fun n : ℕ ↦ f^[n] z) atTop (𝓝 p)
 
 /-- A holomorphic self-map `f : 𝔻 → 𝔻` with boundary Denjoy–Wolff point `p ∈ ∂𝔻` is hyperbolic
 if it has real angular derivative `f'(p) ∈ (0, 1)` (`main.tex:173–175`). -/
-def IsHyperbolic (f : ℂ → ℂ) (p : ℂ) : Prop :=
+@[expose] def IsHyperbolic (f : ℂ → ℂ) (p : ℂ) : Prop :=
   DifferentiableOn ℂ f (ball (0 : ℂ) 1) ∧
     MapsTo f (ball (0 : ℂ) 1) (ball (0 : ℂ) 1) ∧
     p ∈ Complex.unitCircleSet ∧
@@ -274,7 +422,7 @@ def IsHyperbolic (f : ℂ → ℂ) (p : ℂ) : Prop :=
     ∃ α : ℝ, 0 < α ∧ α < 1 ∧ Complex.HasAngularDerivAt f p p (α : ℂ)
 
 /-- The real angular derivative `f'(p)` of `f` at `p`, when it exists. -/
-noncomputable def boundaryDeriv (f : ℂ → ℂ) (p : ℂ) : ℝ :=
+@[expose] noncomputable def boundaryDeriv (f : ℂ → ℂ) (p : ℂ) : ℝ :=
   by
     classical
     exact if h : ∃ α : ℝ, Complex.HasAngularDerivAt f p p (α : ℂ) then h.choose else 0
@@ -351,8 +499,8 @@ theorem hasAngularDerivAt_of_isDenjoyWolffPoint {f : ℂ → ℂ} {p : ℂ}
   rw [boundaryDeriv_eq hang]
   exact ⟨hδ0, hδ1, hang⟩
 
-/-- Characterization of hyperbolic self-maps of `𝔻` (`main.tex:173–175`): a holomorphic self-map
-`f : 𝔻 → 𝔻` with Denjoy–Wolff point `p ∈ ∂𝔻` is hyperbolic if and only if
+/-- Characterization of hyperbolic self-maps of `𝔻` (Definition 3.3, `main.tex:173–175`): a
+holomorphic self-map `f : 𝔻 → 𝔻` with Denjoy–Wolff point `p ∈ ∂𝔻` is hyperbolic if and only if
 `boundaryDeriv f p < 1`. -/
 theorem isHyperbolic_iff_boundaryDeriv_lt_one {f : ℂ → ℂ} {p : ℂ} :
     IsHyperbolic f p ↔
@@ -369,7 +517,7 @@ theorem isHyperbolic_iff_boundaryDeriv_lt_one {f : ℂ → ℂ} {p : ℂ} :
     obtain ⟨hpos, _, hang⟩ := hasAngularDerivAt_of_isDenjoyWolffPoint hf_diff hf_maps hp hdw
     exact ⟨hf_diff, hf_maps, hp, hdw, boundaryDeriv f p, hpos, hlt, hang⟩
 
-/-- **Wolff's Lemma** (Lemma `\ref{cotas}`, `main.tex:179–185`, on `Complex.horocycleRegion p η`):
+/-- **Wolff's Lemma** (Lemma 3.4, `main.tex:179–185`, on `Complex.horocycleRegion p η`):
 if `f : 𝔻 → 𝔻` is holomorphic with angular derivative `α > 0` at `p`, then
 `f (horocycleRegion p η) ⊆ horocycleRegion p (α * η)`. -/
 theorem mapsTo_horocycleRegion_of_hasAngularDerivAt {f : ℂ → ℂ}
@@ -385,9 +533,9 @@ theorem mapsTo_horocycleRegion_of_hasAngularDerivAt {f : ℂ → ℂ}
   rw [Complex.norm_real, Real.norm_of_nonneg hα.le] at hj
   exact hj.trans_lt (mul_lt_mul_of_pos_left hhoro hα)
 
-/-- **Wolff's Lemma** (Lemma 3.4 `\ref{cotas}`, `main.tex:179–185`, on
-`Complex.horocycleRegion p η`): if `f : 𝔻 → 𝔻` is holomorphic with Denjoy–Wolff point
-`p ∈ ∂𝔻`, then `f (horocycleRegion p η) ⊆ horocycleRegion p (f'(p) * η)`. -/
+/-- **Wolff's Lemma** (Lemma 3.4, `main.tex:179–185`, on `Complex.horocycleRegion p η`): if
+`f : 𝔻 → 𝔻` is holomorphic with Denjoy–Wolff point `p ∈ ∂𝔻`, then
+`f (horocycleRegion p η) ⊆ horocycleRegion p (f'(p) * η)`. -/
 theorem mapsTo_horocycleRegion_of_isDenjoyWolffPoint {f : ℂ → ℂ} {p : ℂ}
     (hf_diff : DifferentiableOn ℂ f (ball (0 : ℂ) 1))
     (hf_maps : MapsTo f (ball (0 : ℂ) 1) (ball (0 : ℂ) 1))
@@ -398,19 +546,25 @@ theorem mapsTo_horocycleRegion_of_isDenjoyWolffPoint {f : ℂ → ℂ} {p : ℂ}
   exact mapsTo_horocycleRegion_of_hasAngularDerivAt hf_diff hf_maps hpos hang
 
 /-- Radial summability for hyperbolic self-maps of `𝔻` (`main.tex:189`): if `f` is hyperbolic
-with Denjoy–Wolff point `p ∈ ∂𝔻`, then `∑' n, (1 - ‖f^[n] 0‖)` converges. -/
-theorem IsHyperbolic.summable_one_sub_norm_iterate_zero {f : ℂ → ℂ} {p : ℂ}
-    (hf : IsHyperbolic f p) :
-    Summable (fun n : ℕ ↦ 1 - ‖f^[n] 0‖) :=
+with Denjoy–Wolff point `p ∈ ∂𝔻` and `z ∈ 𝔻`, then `∑' n, (1 - ‖f^[n] z‖)` converges. -/
+theorem IsHyperbolic.summable_one_sub_norm_iterate {f : ℂ → ℂ} {p : ℂ}
+    (hf : IsHyperbolic f p) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
+    Summable (fun n : ℕ ↦ 1 - ‖f^[n] z‖) :=
   Complex.summable_one_sub_norm_iterate_of_hasAngularDerivAt_lt_one
     hf.differentiableOn hf.mapsTo
     (Complex.mem_unitCircleSet_iff.mp hf.denjoyWolff_mem_unitCircleSet)
-    hf.boundaryDeriv_pos.le hf.boundaryDeriv_lt_one hf.hasAngularDerivAt
-    (mem_ball_self one_pos)
+    hf.boundaryDeriv_pos.le hf.boundaryDeriv_lt_one hf.hasAngularDerivAt hz
+
+/-- Radial summability of the orbit of `0` for hyperbolic self-maps of `𝔻` (`main.tex:189`):
+if `f` is hyperbolic with Denjoy–Wolff point `p ∈ ∂𝔻`, then `∑' n, (1 - ‖f^[n] 0‖)` converges. -/
+theorem IsHyperbolic.summable_one_sub_norm_iterate_zero {f : ℂ → ℂ} {p : ℂ}
+    (hf : IsHyperbolic f p) :
+    Summable (fun n : ℕ ↦ 1 - ‖f^[n] 0‖) :=
+  hf.summable_one_sub_norm_iterate (mem_ball_self one_pos)
 
 end HyperbolicMaps
 
-/-! ### Non-Tangential Orbit Convergence and Lemma `\ref{cotas+}` -/
+/-! ### Non-Tangential Orbit Convergence and Lemma 4.1 -/
 
 section OrbitRates
 
@@ -422,11 +576,11 @@ private lemma cayleyRot_rot_eq {p u : ℂ} (hp0 : p ≠ 0) (hpc : p * starRingEn
   field_simp [hp0]
 
 /-- Non-tangential orbit convergence (`main.tex:187, 223`): for a hyperbolic holomorphic self-map
-`f` of `𝔻` with Denjoy–Wolff point `p ∈ ∂𝔻`, the orbit `f^[n] 0` stays inside a single Stolz
-region `Complex.stolzRegion p M` for all `n : ℕ`. -/
-theorem iterate_zero_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
-    (hf : IsHyperbolic f p) :
-    ∃ M : ℝ, 1 < M ∧ ∀ n : ℕ, f^[n] 0 ∈ Complex.stolzRegion p M := by
+`f` of `𝔻` with Denjoy–Wolff point `p ∈ ∂𝔻` and any interior starting point `z ∈ 𝔻`, the orbit
+`f^[n] z` stays inside a single Stolz region `Complex.stolzRegion p M` for all `n : ℕ`. -/
+theorem iterate_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
+    (hf : IsHyperbolic f p) {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
+    ∃ M : ℝ, 1 < M ∧ ∀ n : ℕ, f^[n] z ∈ Complex.stolzRegion p M := by
   have hp1 : ‖p‖ = 1 := Complex.mem_unitCircleSet_iff.mp hf.denjoyWolff_mem_unitCircleSet
   have hp0 : p ≠ 0 := norm_ne_zero_iff.mp (by rw [hp1]; exact one_ne_zero)
   have hpc : p * starRingEnd ℂ p = 1 := by rw [mul_comm, Complex.conj_mul', hp1]; norm_num
@@ -434,11 +588,11 @@ theorem iterate_zero_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
   have hα0 : 0 < α := hf.boundaryDeriv_pos
   have hα1 : α < 1 := hf.boundaryDeriv_lt_one
   have hang : Complex.HasAngularDerivAt f p p (α : ℂ) := hf.hasAngularDerivAt
-  let φ : ℂ → ℂ := fun z ↦ Complex.I * (p + z) / (p - z)
-  have hrot : ∀ z ∈ ball (0 : ℂ) 1, starRingEnd ℂ p * z ∈ ball (0 : ℂ) 1 := fun z hz ↦ by
-    rw [mem_ball_zero_iff, norm_mul, Complex.norm_conj, hp1, one_mul]; exact mem_ball_zero_iff.mp hz
-  have hφ_im : ∀ z ∈ ball (0 : ℂ) 1, 0 < (φ z).im := fun z hz ↦ by
-    have hm := TauCeti.bijOn_I_mul_one_add_div_one_sub_ball.mapsTo (hrot z hz)
+  let φ : ℂ → ℂ := fun u ↦ Complex.I * (p + u) / (p - u)
+  have hrot : ∀ u ∈ ball (0 : ℂ) 1, starRingEnd ℂ p * u ∈ ball (0 : ℂ) 1 := fun u hu ↦ by
+    rw [mem_ball_zero_iff, norm_mul, Complex.norm_conj, hp1, one_mul]; exact mem_ball_zero_iff.mp hu
+  have hφ_im : ∀ u ∈ ball (0 : ℂ) 1, 0 < (φ u).im := fun u hu ↦ by
+    have hm := TauCeti.bijOn_I_mul_one_add_div_one_sub_ball.mapsTo (hrot u hu)
     rwa [cayleyRot_rot_eq hp0 hpc] at hm
   have hφ_im_eq : ∀ u ∈ ball (0 : ℂ) 1, (φ u).im = (1 - ‖u‖ ^ 2) / ‖p - u‖ ^ 2 := fun u _ ↦ by
     rw [show φ u = Complex.I * ((p + u) / (p - u)) by dsimp [φ]; ring]
@@ -478,31 +632,27 @@ theorem iterate_zero_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
       h_uhp u hu, h_uhp v hv]
     dsimp only [UpperHalfPlane.coe_mk]
     rw [hcayley_inv _ (hrot u hu), hcayley_inv _ (hrot v hv)]
-  have h0_mem : (0 : ℂ) ∈ ball (0 : ℂ) 1 := mem_ball_self one_pos
-  have hz_mem : ∀ n : ℕ, f^[n] 0 ∈ ball (0 : ℂ) 1 := fun n ↦ hf.mapsTo.iterate n h0_mem
-  let w : ℕ → ℍ := fun n ↦ ⟨φ (f^[n] 0), hφ_im _ (hz_mem n)⟩
-  have hw0 : (w 0 : ℂ) = Complex.I := by
-    dsimp only [w, φ, Function.iterate_zero, id_eq]
-    rw [add_zero, sub_zero, mul_div_cancel_right₀ _ hp0]
+  have hz_mem : ∀ n : ℕ, f^[n] z ∈ ball (0 : ℂ) 1 := fun n ↦ hf.mapsTo.iterate n hz
+  let w : ℕ → ℍ := fun n ↦ ⟨φ (f^[n] z), hφ_im _ (hz_mem n)⟩
   have hy_step : ∀ k : ℕ, (w k).im ≤ α * (w (k + 1)).im := by
     intro k
-    change (φ (f^[k] 0)).im ≤ α * (φ (f^[k + 1] 0)).im
+    change (φ (f^[k] z)).im ≤ α * (φ (f^[k + 1] z)).im
     rw [hφ_im_eq _ (hz_mem k), hφ_im_eq _ (hz_mem (k + 1)), Function.iterate_succ_apply']
     have hj := Complex.julia_lemma_of_hasAngularDerivAt hf.differentiableOn hf.mapsTo hang
-      (f^[k] 0) (hz_mem k)
+      (f^[k] z) (hz_mem k)
     rw [Complex.norm_real, Real.norm_of_nonneg hα0.le] at hj
     have h1k := TauCeti.one_sub_sq_norm_pos_of_norm_lt_one (mem_ball_zero_iff.mp (hz_mem k))
     have h1k1 := TauCeti.one_sub_sq_norm_pos_of_norm_lt_one
       (mem_ball_zero_iff.mp (hf.mapsTo (hz_mem k)))
-    have hpk : 0 < ‖p - f^[k] 0‖ ^ 2 := pow_pos (norm_pos_iff.mpr fun h0 ↦
+    have hpk : 0 < ‖p - f^[k] z‖ ^ 2 := pow_pos (norm_pos_iff.mpr fun h0 ↦
       (mem_ball_zero_iff.mp (hz_mem k)).ne (by rw [← sub_eq_zero.mp h0, hp1])) 2
-    have hpk1 : 0 < ‖p - f (f^[k] 0)‖ ^ 2 := pow_pos (norm_pos_iff.mpr fun h0 ↦
+    have hpk1 : 0 < ‖p - f (f^[k] z)‖ ^ 2 := pow_pos (norm_pos_iff.mpr fun h0 ↦
       (mem_ball_zero_iff.mp (hf.mapsTo (hz_mem k))).ne (by rw [← sub_eq_zero.mp h0, hp1])) 2
     rw [mul_div_assoc', div_le_div_iff₀ hpk hpk1]
     rw [div_le_iff₀ h1k1] at hj
     have hmul := mul_le_mul_of_nonneg_right hj h1k.le
-    have hrhs : α * (‖p - f^[k] 0‖ ^ 2 / (1 - ‖f^[k] 0‖ ^ 2)) * (1 - ‖f (f^[k] 0)‖ ^ 2) *
-        (1 - ‖f^[k] 0‖ ^ 2) = α * (1 - ‖f (f^[k] 0)‖ ^ 2) * ‖p - f^[k] 0‖ ^ 2 := by
+    have hrhs : α * (‖p - f^[k] z‖ ^ 2 / (1 - ‖f^[k] z‖ ^ 2)) * (1 - ‖f (f^[k] z)‖ ^ 2) *
+        (1 - ‖f^[k] z‖ ^ 2) = α * (1 - ‖f (f^[k] z)‖ ^ 2) * ‖p - f^[k] z‖ ^ 2 := by
       field_simp [h1k.ne']
     linarith [hmul, hrhs]
   have hy_le : ∀ k n : ℕ, k ≤ n → (w k).im ≤ α ^ (n - k) * (w n).im := by
@@ -516,23 +666,22 @@ theorem iterate_zero_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
         _ ≤ α ^ (n - k) * (α * (w (n + 1)).im) :=
             mul_le_mul_of_nonneg_left (hy_step n) (pow_nonneg hα0.le _)
         _ = α ^ (n - k) * α * (w (n + 1)).im := by ring
-  have hy_ge_one : ∀ n : ℕ, 1 ≤ (w n).im := by
-    intro n
+  have hy0_pos : 0 < (w 0).im := (w 0).im_pos
+  have hy_ge_w0 : ∀ n : ℕ, (w 0).im ≤ (w n).im := fun n ↦ by
     have h0n := hy_le 0 n (Nat.zero_le n)
-    have hy0 : (w 0).im = 1 := by
-      change (φ (f^[0] 0)).im = 1
-      dsimp only [φ, Function.iterate_zero, id_eq]
-      rw [add_zero, sub_zero, mul_div_cancel_right₀ _ hp0, Complex.I_im]
-    rw [hy0, Nat.sub_zero] at h0n
+    rw [Nat.sub_zero] at h0n
     have hαn : α ^ n ≤ 1 := pow_le_one₀ hα0.le hα1.le
     nlinarith [(w n).im_pos]
+  have hone_le_inv_w0 : ∀ n : ℕ, 1 ≤ (1 / (w 0).im) * (w n).im := fun n ↦ by
+    rw [one_div, inv_mul_eq_div, one_le_div hy0_pos]
+    exact hy_ge_w0 n
   set d₀ : ℝ := dist (w 1) (w 0)
   have hd_le : ∀ k : ℕ, dist (w (k + 1)) (w k) ≤ d₀ := by
     intro k
-    have hant := Complex.hyperbolicDist_iterate_antitone hf.differentiableOn hf.mapsTo h0_mem
+    have hant := Complex.hyperbolicDist_iterate_antitone hf.differentiableOn hf.mapsTo hz
       (Nat.zero_le k)
-    have h0 := hφ_dist (f^[k + 1] 0) (hz_mem (k + 1)) (f^[k] 0) (hz_mem k)
-    have h1 := hφ_dist (f^[1] 0) (hz_mem 1) (f^[0] 0) (hz_mem 0)
+    have h0 := hφ_dist (f^[k + 1] z) (hz_mem (k + 1)) (f^[k] z) (hz_mem k)
+    have h1 := hφ_dist (f^[1] z) (hz_mem 1) (f^[0] z) (hz_mem 0)
     change dist (w (k + 1)) (w k) ≤ dist (w 1) (w 0)
     linarith
   set K : ℝ := 2 * Real.sinh (d₀ / 2) * Real.exp (d₀ / 2)
@@ -575,55 +724,72 @@ theorem iterate_zero_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
             (Real.sqrt_nonneg _) (mul_nonneg zero_le_two
               (Real.sinh_nonneg_iff.mpr (by linarith [dist_nonneg (x := w 1) (y := w 0)])))
       _ = K * (w k).im := by dsimp [K]; ring
-  have hre_bound : ∀ n : ℕ, |((w n : ℂ).re)| ≤ (K * α / (1 - α)) * (w n).im := by
+  have hre_bound : ∀ n : ℕ, |((w n : ℂ).re)| ≤
+      (|((w 0 : ℂ).re)| / (w 0).im + K * α / (1 - α)) * (w n).im := by
     intro n
-    have htele : (w n : ℂ).re = ∑ k ∈ Finset.range n, ((w (k + 1) : ℂ).re - (w k : ℂ).re) := by
+    have htele : (w n : ℂ).re =
+        (w 0 : ℂ).re + ∑ k ∈ Finset.range n, ((w (k + 1) : ℂ).re - (w k : ℂ).re) := by
       induction n with
-      | zero => simp [hw0]
-      | succ n ih => rw [Finset.sum_range_succ, ← ih]; ring
+      | zero => simp
+      | succ n ih => rw [Finset.sum_range_succ, ih]; ring
     rw [htele]
-    calc |∑ k ∈ Finset.range n, ((w (k + 1) : ℂ).re - (w k : ℂ).re)|
-        ≤ ∑ k ∈ Finset.range n, |((w (k + 1) : ℂ).re - (w k : ℂ).re)| :=
-          Finset.abs_sum_le_sum_abs _ _
-      _ ≤ ∑ k ∈ Finset.range n, K * (w k).im :=
-          Finset.sum_le_sum fun k _ ↦ hre_step k
-      _ ≤ ∑ k ∈ Finset.range n, K * (α ^ (n - k) * (w n).im) := by
-          refine Finset.sum_le_sum fun k hk ↦ ?_
-          exact mul_le_mul_of_nonneg_left
-            (hy_le k n (Finset.mem_range.mp hk).le) hK_nn
-      _ = K * (w n).im * ∑ k ∈ Finset.range n, α ^ (n - k) := by
-          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ ↦ by ring
-      _ ≤ K * (w n).im * (α / (1 - α)) := by
-          refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hK_nn (w n).im_pos.le)
-          have hsum_eq : ∑ k ∈ Finset.range n, α ^ (n - k) =
-              α * ∑ j ∈ Finset.range n, α ^ j := by
-            rw [← Finset.sum_range_reflect (fun k ↦ α ^ (n - k)) n, Finset.mul_sum]
-            refine Finset.sum_congr rfl fun j hj ↦ ?_
-            have hlt := Finset.mem_range.mp hj
-            rw [show n - (n - 1 - j) = j + 1 by omega, pow_succ']
-          rw [hsum_eq, geom_sum_eq hα1.ne]
-          have h1α : 0 < 1 - α := sub_pos.mpr hα1
-          have hdiv : (α ^ n - 1) / (α - 1) ≤ 1 / (1 - α) := by
-            rw [← neg_div_neg_eq, neg_sub, neg_sub]
-            exact div_le_div_of_nonneg_right (by linarith [pow_nonneg hα0.le n]) h1α.le
-          calc α * ((α ^ n - 1) / (α - 1))
-              ≤ α * (1 / (1 - α)) := mul_le_mul_of_nonneg_left hdiv hα0.le
-            _ = α / (1 - α) := by ring
-      _ = (K * α / (1 - α)) * (w n).im := by ring
-  set M : ℝ := K * α / (1 - α) + 3
-  have hM1 : 1 < M := by
-    have : 0 ≤ K * α / (1 - α) := div_nonneg (mul_nonneg hK_nn hα0.le) (sub_pos.mpr hα1).le
-    dsimp [M]; linarith
+    have hsum_le : |∑ k ∈ Finset.range n, ((w (k + 1) : ℂ).re - (w k : ℂ).re)| ≤
+        (K * α / (1 - α)) * (w n).im := by
+      calc |∑ k ∈ Finset.range n, ((w (k + 1) : ℂ).re - (w k : ℂ).re)|
+          ≤ ∑ k ∈ Finset.range n, |((w (k + 1) : ℂ).re - (w k : ℂ).re)| :=
+            Finset.abs_sum_le_sum_abs _ _
+        _ ≤ ∑ k ∈ Finset.range n, K * (w k).im :=
+            Finset.sum_le_sum fun k _ ↦ hre_step k
+        _ ≤ ∑ k ∈ Finset.range n, K * (α ^ (n - k) * (w n).im) := by
+            refine Finset.sum_le_sum fun k hk ↦ ?_
+            exact mul_le_mul_of_nonneg_left
+              (hy_le k n (Finset.mem_range.mp hk).le) hK_nn
+        _ = K * (w n).im * ∑ k ∈ Finset.range n, α ^ (n - k) := by
+            rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun k _ ↦ by ring
+        _ ≤ K * (w n).im * (α / (1 - α)) := by
+            refine mul_le_mul_of_nonneg_left ?_ (mul_nonneg hK_nn (w n).im_pos.le)
+            have hsum_eq : ∑ k ∈ Finset.range n, α ^ (n - k) =
+                α * ∑ j ∈ Finset.range n, α ^ j := by
+              rw [← Finset.sum_range_reflect (fun k ↦ α ^ (n - k)) n, Finset.mul_sum]
+              refine Finset.sum_congr rfl fun j hj ↦ ?_
+              have hlt := Finset.mem_range.mp hj
+              rw [show n - (n - 1 - j) = j + 1 by omega, pow_succ']
+            rw [hsum_eq, geom_sum_eq hα1.ne]
+            have h1α : 0 < 1 - α := sub_pos.mpr hα1
+            have hdiv : (α ^ n - 1) / (α - 1) ≤ 1 / (1 - α) := by
+              rw [← neg_div_neg_eq, neg_sub, neg_sub]
+              exact div_le_div_of_nonneg_right (by linarith [pow_nonneg hα0.le n]) h1α.le
+            calc α * ((α ^ n - 1) / (α - 1))
+                ≤ α * (1 / (1 - α)) := mul_le_mul_of_nonneg_left hdiv hα0.le
+              _ = α / (1 - α) := by ring
+        _ = (K * α / (1 - α)) * (w n).im := by ring
+    have hw0_le : |((w 0 : ℂ).re)| ≤ (|((w 0 : ℂ).re)| / (w 0).im) * (w n).im := by
+      calc |((w 0 : ℂ).re)|
+          = (|((w 0 : ℂ).re)| / (w 0).im) * (w 0).im := by field_simp [hy0_pos.ne']
+        _ ≤ (|((w 0 : ℂ).re)| / (w 0).im) * (w n).im :=
+            mul_le_mul_of_nonneg_left (hy_ge_w0 n) (div_nonneg (abs_nonneg _) hy0_pos.le)
+    calc |(w 0 : ℂ).re + ∑ k ∈ Finset.range n, ((w (k + 1) : ℂ).re - (w k : ℂ).re)|
+        ≤ |(w 0 : ℂ).re| + |∑ k ∈ Finset.range n, ((w (k + 1) : ℂ).re - (w k : ℂ).re)| :=
+          abs_add_le _ _
+      _ ≤ (|((w 0 : ℂ).re)| / (w 0).im) * (w n).im + (K * α / (1 - α)) * (w n).im :=
+          add_le_add hw0_le hsum_le
+      _ = (|((w 0 : ℂ).re)| / (w 0).im + K * α / (1 - α)) * (w n).im := by ring
+  set C₀ : ℝ := (|((w 0 : ℂ).re)| + 1) / (w 0).im + K * α / (1 - α)
+  have hC₀_nn : 0 ≤ C₀ := add_nonneg
+    (div_nonneg (by positivity) hy0_pos.le)
+    (div_nonneg (mul_nonneg hK_nn hα0.le) (sub_pos.mpr hα1).le)
+  set M : ℝ := C₀ + 3
+  have hM1 : 1 < M := by dsimp [M]; linarith [hC₀_nn]
   refine ⟨M, hM1, fun n ↦ ?_⟩
   refine Complex.mem_stolzRegion_iff.mpr ⟨hz_mem n, ?_⟩
-  set z : ℂ := f^[n] 0
-  have hz1 : ‖z‖ < 1 := mem_ball_zero_iff.mp (hz_mem n)
-  have h1z : 0 < 1 - ‖z‖ := sub_pos.mpr hz1
-  have hpz_ne : p - z ≠ 0 := fun h0 ↦ hz1.ne (by rw [← sub_eq_zero.mp h0, hp1])
-  have hwi_eq : (w n : ℂ) + Complex.I = Complex.I * (2 * p) / (p - z) := by
-    change φ z + Complex.I = Complex.I * (2 * p) / (p - z)
-    dsimp [φ]; field_simp [hpz_ne]; ring
-  have hwi_norm : ‖(w n : ℂ) + Complex.I‖ = 2 / ‖p - z‖ := by
+  set u : ℂ := f^[n] z
+  have hu1 : ‖u‖ < 1 := mem_ball_zero_iff.mp (hz_mem n)
+  have h1u : 0 < 1 - ‖u‖ := sub_pos.mpr hu1
+  have hpu_ne : p - u ≠ 0 := fun h0 ↦ hu1.ne (by rw [← sub_eq_zero.mp h0, hp1])
+  have hwi_eq : (w n : ℂ) + Complex.I = Complex.I * (2 * p) / (p - u) := by
+    change φ u + Complex.I = Complex.I * (2 * p) / (p - u)
+    dsimp [φ]; field_simp [hpu_ne]; ring
+  have hwi_norm : ‖(w n : ℂ) + Complex.I‖ = 2 / ‖p - u‖ := by
     rw [hwi_eq, norm_div, norm_mul, norm_mul, Complex.norm_I, one_mul,
       Complex.norm_ofNat, hp1, mul_one]
   have hwi_le : ‖(w n : ℂ) + Complex.I‖ ≤ (M - 1) * (w n).im := by
@@ -636,39 +802,59 @@ theorem iterate_zero_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
       linarith
     have him_abs : |(w n).im| = (w n).im := abs_of_pos (w n).im_pos
     rw [him_abs] at htri
-    have h1_le : 1 ≤ (w n).im := hy_ge_one n
+    have h1_le : 1 ≤ (1 / (w 0).im) * (w n).im := hone_le_inv_w0 n
     have hre := hre_bound n
-    dsimp [M]; linarith
-  have him_val : (w n).im = (1 - ‖z‖ ^ 2) / ‖p - z‖ ^ 2 := hφ_im_eq z (hz_mem n)
+    have hc0_eq : (|((w 0 : ℂ).re)| / (w 0).im + K * α / (1 - α)) * (w n).im +
+        (1 / (w 0).im) * (w n).im = C₀ * (w n).im := by
+      dsimp [C₀]; ring
+    have hwn_pos : 0 < (w n).im := (w n).im_pos
+    dsimp [M]; nlinarith
+  have him_val : (w n).im = (1 - ‖u‖ ^ 2) / ‖p - u‖ ^ 2 := hφ_im_eq u (hz_mem n)
   rw [hwi_norm, him_val] at hwi_le
-  have hmul := (div_le_iff₀ (norm_pos_iff.mpr hpz_ne)).mp hwi_le
-  have h1z2_lt : 1 - ‖z‖ ^ 2 < 2 * (1 - ‖z‖) := by nlinarith [norm_nonneg z]
+  have hmul := (div_le_iff₀ (norm_pos_iff.mpr hpu_ne)).mp hwi_le
+  have h1u2_lt : 1 - ‖u‖ ^ 2 < 2 * (1 - ‖u‖) := by nlinarith [norm_nonneg u]
   have hMpos : 0 < M - 1 := by linarith
-  have hprod : 2 ≤ (M - 1) * ((2 * (1 - ‖z‖)) / ‖p - z‖ ^ 2) * ‖p - z‖ := by
+  have hprod : 2 ≤ (M - 1) * ((2 * (1 - ‖u‖)) / ‖p - u‖ ^ 2) * ‖p - u‖ := by
     refine hmul.trans (mul_le_mul_of_nonneg_right ?_ (norm_nonneg _))
     exact mul_le_mul_of_nonneg_left
-      (div_le_div_of_nonneg_right h1z2_lt.le (sq_nonneg _)) hMpos.le
-  have hsimp : (M - 1) * ((2 * (1 - ‖z‖)) / ‖p - z‖ ^ 2) * ‖p - z‖ =
-      2 * ((M - 1) * (1 - ‖z‖) / ‖p - z‖) := by
-    field_simp [norm_pos_iff.mpr hpz_ne]
+      (div_le_div_of_nonneg_right h1u2_lt.le (sq_nonneg _)) hMpos.le
+  have hsimp : (M - 1) * ((2 * (1 - ‖u‖)) / ‖p - u‖ ^ 2) * ‖p - u‖ =
+      2 * ((M - 1) * (1 - ‖u‖) / ‖p - u‖) := by
+    field_simp [norm_pos_iff.mpr hpu_ne]
   rw [hsimp] at hprod
-  have hdiv1 : 1 ≤ (M - 1) * (1 - ‖z‖) / ‖p - z‖ := by linarith
-  have hle_stolz := (le_div_iff₀ (norm_pos_iff.mpr hpz_ne)).mp hdiv1
+  have hdiv1 : 1 ≤ (M - 1) * (1 - ‖u‖) / ‖p - u‖ := by linarith
+  have hle_stolz := (le_div_iff₀ (norm_pos_iff.mpr hpu_ne)).mp hdiv1
   nlinarith
 
-theorem eventually_iterate_zero_mem_stolzAngle {f : ℂ → ℂ} {p : ℂ} (hf : IsHyperbolic f p) :
+/-- Non-tangential convergence of the orbit of `0` (`main.tex:187, 223`). -/
+theorem iterate_zero_mem_stolzRegion_of_isHyperbolic {f : ℂ → ℂ} {p : ℂ}
+    (hf : IsHyperbolic f p) :
+    ∃ M : ℝ, 1 < M ∧ ∀ n : ℕ, f^[n] 0 ∈ Complex.stolzRegion p M :=
+  iterate_mem_stolzRegion_of_isHyperbolic hf (mem_ball_self one_pos)
+
+/-- Non-tangential orbit convergence inside a Stolz sector (`main.tex:187`): for a hyperbolic
+holomorphic self-map `f` of `𝔻` with Denjoy–Wolff point `p ∈ ∂𝔻` and any interior point
+`z ∈ 𝔻`, the orbit `f^[n] z` eventually lies in a Stolz angle `stolzAngle p α ρ`. -/
+theorem eventually_iterate_mem_stolzAngle {f : ℂ → ℂ} {p : ℂ} (hf : IsHyperbolic f p)
+    {z : ℂ} (hz : z ∈ ball (0 : ℂ) 1) :
     ∃ α ρ : ℝ, 0 < α ∧ α < π / 2 ∧ 0 < ρ ∧ ρ < 2 * Real.cos α ∧
-      ∀ᶠ n : ℕ in atTop, f^[n] 0 ∈ stolzAngle p α ρ := by
+      ∀ᶠ n : ℕ in atTop, f^[n] z ∈ stolzAngle p α ρ := by
   have hp1 : ‖p‖ = 1 := Complex.mem_unitCircleSet_iff.mp hf.denjoyWolff_mem_unitCircleSet
-  obtain ⟨M, hM, hstolz⟩ := iterate_zero_mem_stolzRegion_of_isHyperbolic hf
+  obtain ⟨M, hM, hstolz⟩ := iterate_mem_stolzRegion_of_isHyperbolic hf hz
   obtain ⟨α, ρ, hα0, hαpi, hρ0, hρcos, hsub⟩ := stolzRegion_inter_ball_subset_stolzAngle hp1 hM
   refine ⟨α, ρ, hα0, hαpi, hρ0, hρcos, ?_⟩
-  have hconv : Tendsto (fun n : ℕ ↦ f^[n] 0) atTop (𝓝 p) :=
-    hf.isDenjoyWolffPoint.2 0 (mem_ball_self one_pos)
+  have hconv : Tendsto (fun n : ℕ ↦ f^[n] z) atTop (𝓝 p) :=
+    hf.isDenjoyWolffPoint.2 z hz
   filter_upwards [Metric.tendsto_nhds.mp hconv ρ hρ0] with n hn
   exact hsub ⟨hstolz n, mem_ball.mpr hn⟩
 
-/-- **Lemma `\ref{cotas+}`** (`arXiv:2511.20502`, Section 4.1, `main.tex:212–234`, with the sharp
+/-- Non-tangential convergence of the orbit of `0` inside a Stolz sector (`main.tex:187, 223`). -/
+theorem eventually_iterate_zero_mem_stolzAngle {f : ℂ → ℂ} {p : ℂ} (hf : IsHyperbolic f p) :
+    ∃ α ρ : ℝ, 0 < α ∧ α < π / 2 ∧ 0 < ρ ∧ ρ < 2 * Real.cos α ∧
+      ∀ᶠ n : ℕ in atTop, f^[n] 0 ∈ stolzAngle p α ρ :=
+  eventually_iterate_mem_stolzAngle hf (mem_ball_self one_pos)
+
+/-- **Lemma 4.1** (`arXiv:2511.20502v2`, Section 4.1, `main.tex:212–234`, with the sharp
 range `0 < δ < α`): for a hyperbolic holomorphic self-map `f` of `𝔻` with Denjoy–Wolff point
 `p ∈ ∂𝔻`, `α = f'(p) ∈ (0, 1)`, and `0 < δ < α`, there exists `C ≥ 1` such that
 `(1 / C) (α - δ)^n ≤ |f^[n] 0 - p| ≤ C α^n` for all sufficiently large `n`. -/

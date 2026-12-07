@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Adjoint
 
 Formalizes the foundational Section 5 definitions, Lemma 5.3, and Proposition 5.4 of
 Agler--Evans--Lykova--Young, *Boundary behavior of functions in the Schur-Agler class of the
-polydisc* (`arXiv:2508.13742v1`):
+polydisc* (`arXiv:2508.13742v2`):
 
 * **Section 1**: `IsPositivePartition`, `rightHalfPolydisc`, `ltOneRePolydisc`, `desingInnerOp`,
   `rectTupleOp`, and `aglerTupleOpCLM`.

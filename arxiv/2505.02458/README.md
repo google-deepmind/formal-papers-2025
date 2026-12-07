@@ -1,18 +1,20 @@
 # The Quantum Random Energy Model is the Limit of Quantum $p$-Spin Glasses
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *The Quantum Random Energy Model is the Limit of Quantum $p$-Spin Glasses*
 - **Author(s)**: Anouar Kouraich, Chokri Manai, Simone Warzel
 - **Copyright**: Copyright © 2026 Anouar Kouraich, Chokri Manai, Simone Warzel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.02458 (`arXiv:2505.02458v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2505.02458 (`arXiv:2505.02458v2`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical definitions, lemmas, propositions, and main theorem in Kouraich, Manai, and Warzel (`arXiv:2505.02458v1`). All declarations are placed inside `namespace Papers.arxiv_2505_02458` and exported through `Papers/arxiv-2505.02458.lean`.
+This directory contains a complete, `sorry`-free Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical definitions, lemmas, propositions, and main theorem in Kouraich, Manai, and Warzel (`arXiv:2505.02458v2`). All declarations are placed inside `namespace Papers.arxiv_2505_02458` and exported through `Papers/arxiv-2505.02458.lean`.
 
 For centered Gaussian $p$-spin processes $U_{p,N}$ on the Ising hypercube $\mathcal{Q}_N = \{-1, 1\}^N$ whose normalized covariance functions $c_{p,N} : [-1, 1] \to [-1, 1]$ converge uniformly to $x \mapsto x^p$ as $N \to \infty$, we formalize the finite-volume quantum pressure
 $$\Phi_{p,N}(\beta, \Gamma) = \frac{1}{N} \ln \left( \frac{1}{2^N} \operatorname{Re}\operatorname{Tr} \exp(-\beta (U_{p,N} - \Gamma T)) \right)$$

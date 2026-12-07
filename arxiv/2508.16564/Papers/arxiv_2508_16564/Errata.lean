@@ -59,7 +59,7 @@ Records machine-checked counterexamples and sharp repaired statements on `Unifor
   `collisionInner_repaired_exact_of_poly` (repaired in `UniformMesh.collisionQuadratureInner`).
 * `sec_algorithm.tex:170`: `paperEq170MomentPolyFixedP`, `exists_paperEq170_fixedP_interp_ne`
   (repaired in `UniformMesh.dgCellPoly`).
-* `sec_algorithm.tex:189–206`, `\label{eq: moment_fluxes}`: `paperEq189MomentPosFluxFixedP`,
+* `sec_algorithm.tex:189–206`, Eq. (33): `paperEq189MomentPosFluxFixedP`,
   `exists_paperEq189_moment_commutation_ne`, `exists_paperEq189_cell_balance_ne` (repaired in
   `UniformMesh.momentUpwindPosFlux`).
 * `sec_algorithm.tex:299`: `paperEq299QCMMaxwellian`, `paperEq299QCMResidual`,

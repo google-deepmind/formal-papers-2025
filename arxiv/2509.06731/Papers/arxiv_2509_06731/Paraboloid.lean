@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sutanoya Chakraborty and Arijit Ghosh,
    "No Infinite (p,q)-Theorem for Piercing Compact Convex Sets in R^3 with Lines",
-   arXiv:2509.06731 (v1), https://arxiv.org/abs/2509.06731v1. Original paper copyright (c) 2025
+   arXiv:2509.06731 (v2), https://arxiv.org/abs/2509.06731v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import TauCeti.Analysis.Convex.Caratheodory
 This module formalizes the three-dimensional Euclidean convex-geometric constructions on the
 hyperbolic paraboloid $\Sigma = \{(x, y, z) \in \mathbb{R}^3 : z = x y\}$ used in
 Sutanoya Chakraborty and Arijit Ghosh, *No Infinite $(p, q)$-Theorem for Piercing Compact Convex
-Sets in $\mathbb{R}^3$ with Lines* (arXiv:2509.06731v1).
+Sets in $\mathbb{R}^3$ with Lines* (arXiv:2509.06731v2).
 
 Working in canonical Euclidean three-space `EuclideanSpace ℝ (Fin 3)`, we construct the two
 families of ruling lines $l_r = \{x = r,\; z = r y\}$ (`Papers.arxiv_2509_06731.rulingLine1`)
@@ -99,7 +99,7 @@ $C_{q, \varepsilon, K} = \mathrm{conv}(\rho_{q, \varepsilon} \cap \bigcup_{r \in
 
 ## Source correspondence
 
-References to arXiv:2509.06731v1 (`example.tex`, Step III):
+References to arXiv:2509.06731v2 (`example.tex`, Step III):
 - Ruling lines, tilted planes, parabolic slices, $[0, 2]^3$ containment, and vertical distance
   bound (`example.tex`, lines 66–102): `Papers.arxiv_2509_06731.hyperbolicParaboloid`,
   `Papers.arxiv_2509_06731.rulingLine1`, `Papers.arxiv_2509_06731.rulingLine2`,

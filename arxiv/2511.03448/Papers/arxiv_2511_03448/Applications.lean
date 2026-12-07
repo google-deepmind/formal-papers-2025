@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dhaval Pujara, Ankur Sinha, "A Review of
    Bilevel Optimization: Methods, Emerging Applications, and Recent Advancements",
-   arXiv:2511.03448 (v1), https://arxiv.org/abs/2511.03448v1. Original paper copyright (c) 2026
+   arXiv:2511.03448 (v2), https://arxiv.org/abs/2511.03448v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,10 +24,10 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Topology.Order.Compact
 
 /-!
-# Mixed-Integer, Multiobjective, Decomposition, and NAS Formulations (`arXiv:2511.03448v1`)
+# Mixed-Integer, Multiobjective, Decomposition, and NAS Formulations (`arXiv:2511.03448v2`)
 
 Formalizes Sections 4, 5, and 6 of Dhaval Pujara and Ankur Sinha, *"A Review of Bilevel
-Optimization: Methods, Emerging Applications, and Recent Advancements"* (`arXiv:2511.03448v1`),
+Optimization: Methods, Emerging Applications, and Recent Advancements"* (`arXiv:2511.03448v2`),
 under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
 - **Section 4**: `EuclideanMixedIntBilevelProgram`, continuous-discrete specialization, continuous
   recovery, upper-relaxation lower bounds, and the Moore–Bard lower-relaxation fathoming
@@ -59,7 +59,7 @@ under standard Lean axioms on canonical `Optimization.Bilevel` carriers:
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2511.03448v1`):
+Anchored to `main.tex` (`arXiv:2511.03448v2`):
 - Section 4 (`main.tex:413-417`): `EuclideanMixedIntBilevelProgram`, `continuousDiscreteBilevel`,
   `mixedIntReactionSet_eq_reactionSet_of_lowerInt_empty`,
   `mixedIntInducibleRegion_eq_inducibleRegion_of_empty`, `miblp_upper_relaxation_lower_bound`,

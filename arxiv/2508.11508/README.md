@@ -1,5 +1,7 @@
 # Augmented Lagrangian Solvers for Poroelasticity with Fracture Contact Mechanics
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Marius Nevland, Inga Berre, Jakub Wiktor Both, and Eirik Keilegavlen**, *Augmented Lagrangian Solvers for Poroelasticity with Fracture Contact Mechanics*, `arXiv:2508.11508v2` (`Manuscript_Revised.tex`, March 2026).
 
 ## Formalization Notes

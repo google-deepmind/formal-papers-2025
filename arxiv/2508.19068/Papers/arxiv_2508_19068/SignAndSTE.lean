@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Serban Cristian Tudosie, Alexander Denker,
    Zeljko Kereta, Simon Arridge, "Learning Binary Sampling Patterns for Single-Pixel Imaging
-   using Bilevel Optimisation", arXiv:2508.19068 (v1), https://arxiv.org/abs/2508.19068v1.
+   using Bilevel Optimisation", arXiv:2508.19068 (v2), https://arxiv.org/abs/2508.19068v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the binary sign function, its vanishing exact derivative,
 matrix binarization, and the Straight-Through Estimator (STE) surrogate gradients from Section II
 (Eqs. 6, 11–12, Footnote 1, lines 214–221, 304–321) and Section III (lines 361, 385–387) of
 Tudosie, Denker, Kereta, and Arridge, *"Learning Binary Sampling Patterns for Single-Pixel Imaging
-using Bilevel Optimisation"* (`arXiv:2508.19068v1`).
+using Bilevel Optimisation"* (`arXiv:2508.19068v2`).
 
 ## Main declarations
 

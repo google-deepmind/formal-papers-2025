@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Repaired Viscous and Inviscid Shadow Wave Collapse Theorems
 
 Formalizes the main shadow wave approximation and distributional collapse theorems in Section 2
-of Nedeljkov and Ružičić (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` lines
+of Nedeljkov and Ružičić (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` lines
 449–552), together with their exact repaired hypotheses and sharp distributional boundaries:
 
 1. **Asymptotic combinators and weak residual reduction lemmas**:

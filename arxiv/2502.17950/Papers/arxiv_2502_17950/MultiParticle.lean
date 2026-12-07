@@ -26,54 +26,54 @@ import TauCeti.MeasureTheory.Integral.NormRpow
 # Multi-Particle Coulomb Interaction Operators in Momentum Space
 
 This module formalizes the multi-center Coulomb potential identity `(1.2)` and Section 3
-(`\label{sec3}`) of Harry Yserentant, *The regularity of electronic wave functions in Barron
+of Harry Yserentant, *The regularity of electronic wave functions in Barron
 spaces* (`arXiv:2502.17950`, ESAIM: M2AN 60, 2026, 689–699), transferring the three-dimensional
 Coulomb Fourier and weighted $L^1$ bounds to the $N$-electron configuration space
 `ConfSpace N = (ℝ³)^N`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».coulombPotential_eq_paper_form`: equivalence of
+* `Papers.arxiv_2502_17950.coulombPotential_eq_paper_form`: equivalence of
   `CoulombEigenfunction.coulombPotential` with the symmetric double-sum form `(1.2)`.
-* `Papers.«arxiv-2502.17950».particlePotMul`, `Papers.«arxiv-2502.17950».particleKernelOp`:
+* `Papers.arxiv_2502_17950.particlePotMul`, `Papers.arxiv_2502_17950.particleKernelOp`:
   electron-wise multiplication `V_i` and momentum-space integral operator `K_i` from `(3.1)`.
-* `Papers.«arxiv-2502.17950».integrable_particlePotMul`,
-  `Papers.«arxiv-2502.17950».unitaryFourier_particlePotMul`,
-  `Papers.«arxiv-2502.17950».continuous_particleKernelOp`: Fourier representation `F (V_i u) =
-  K_i (F u)` (`\label{lm3.2}`, `(3.3)`) and continuity of `K_i f` for Schwartz `f`.
-* `Papers.«arxiv-2502.17950».memLp_particleKernelOp`,
-  `Papers.«arxiv-2502.17950».particleKernelOp_weightedL1_bound`,
-  `Papers.«arxiv-2502.17950».norm_toLp_particleKernelOp_le`: weighted $L^1$ estimate
-  `‖K_i f‖_{1,s} ≤ κ(-s) ‖f‖_{1,0}` for `s < -1` (`\label{lm3.1}`, `(3.2)`).
-* `Papers.«arxiv-2502.17950».shiftedParticlePotMul`, `Papers.«arxiv-2502.17950».phaseShift`,
-  `Papers.«arxiv-2502.17950».phaseShiftSchwartz`,
-  `Papers.«arxiv-2502.17950».unitaryFourier_shiftedParticlePotMul`: nuclear shift potentials
+* `Papers.arxiv_2502_17950.integrable_particlePotMul`,
+  `Papers.arxiv_2502_17950.unitaryFourier_particlePotMul`,
+  `Papers.arxiv_2502_17950.continuous_particleKernelOp`: Fourier representation `F (V_i u) =
+  K_i (F u)` (Lemma 3.2, `(3.3)`) and continuity of `K_i f` for Schwartz `f`.
+* `Papers.arxiv_2502_17950.memLp_particleKernelOp`,
+  `Papers.arxiv_2502_17950.particleKernelOp_weightedL1_bound`,
+  `Papers.arxiv_2502_17950.norm_toLp_particleKernelOp_le`: weighted $L^1$ estimate
+  `‖K_i f‖_{1,s} ≤ κ(-s) ‖f‖_{1,0}` for `s < -1` (Lemma 3.1, `(3.2)`).
+* `Papers.arxiv_2502_17950.shiftedParticlePotMul`, `Papers.arxiv_2502_17950.phaseShift`,
+  `Papers.arxiv_2502_17950.phaseShiftSchwartz`,
+  `Papers.arxiv_2502_17950.unitaryFourier_shiftedParticlePotMul`: nuclear shift potentials
   `V_{i,a}`, phase-shift operators `τ_i(a)`, and identity `(3.6)`.
-* `Papers.«arxiv-2502.17950».pairPotMul`, `Papers.«arxiv-2502.17950».pairOrthoEquiv`,
-  `Papers.«arxiv-2502.17950».pairPotMul_eq_conj`,
-  `Papers.«arxiv-2502.17950».unitaryFourier_pairPotMul`: pairwise repulsion `V_{ij}`, orthogonal
+* `Papers.arxiv_2502_17950.pairPotMul`, `Papers.arxiv_2502_17950.pairOrthoEquiv`,
+  `Papers.arxiv_2502_17950.pairPotMul_eq_conj`,
+  `Papers.arxiv_2502_17950.unitaryFourier_pairPotMul`: pairwise repulsion `V_{ij}`, orthogonal
   rotations `Q_{ij}` from `(3.9)`, conjugation identity, and Fourier representation `(3.10)`.
-* `Papers.«arxiv-2502.17950».multiCoulombKernelOp`, `Papers.«arxiv-2502.17950».multiCoulombConst`,
-  `Papers.«arxiv-2502.17950».unitaryFourier_coulombPotential_mul`,
-  `Papers.«arxiv-2502.17950».multiCoulombKernelOp_weightedL1_bound`,
-  `Papers.«arxiv-2502.17950».norm_toLp_multiCoulombKernelOp_le`: total momentum-space interaction
+* `Papers.arxiv_2502_17950.multiCoulombKernelOp`, `Papers.arxiv_2502_17950.multiCoulombConst`,
+  `Papers.arxiv_2502_17950.unitaryFourier_coulombPotential_mul`,
+  `Papers.arxiv_2502_17950.multiCoulombKernelOp_weightedL1_bound`,
+  `Papers.arxiv_2502_17950.norm_toLp_multiCoulombKernelOp_le`: total momentum-space interaction
   operator `\mathcal{K}` from `(3.11)`, identity `\mathcal{F}(Vu) = \mathcal{K}\mathcal{F}u`, and
-  weighted $L^1$ estimate (`\label{lm3.3}`, `(3.12)`–`(3.13)`).
+  weighted $L^1$ estimate (Lemma 3.3, `(3.12)`–`(3.13)`).
 
 ## Source correspondence
 
 * `paper.tex`:
-  * `\label{eq1.2}`: `coulombPotential_eq_paper_form`.
-  * `\label{eq3.1}`: `particlePotMul`, `particleKernelOp`.
-  * `\label{lm3.1}`, `\label{eq3.2}`: `memLp_particleKernelOp`,
+  * Eq. `(1.2)`: `coulombPotential_eq_paper_form`.
+  * Eq. `(3.1)`: `particlePotMul`, `particleKernelOp`.
+  * Lemma 3.1, eq. `(3.2)`: `memLp_particleKernelOp`,
     `particleKernelOp_weightedL1_bound`, `norm_toLp_particleKernelOp_le`.
-  * `\label{lm3.2}`, `\label{eq3.3}`: `integrable_particlePotMul`,
+  * Lemma 3.2, eq. `(3.3)`: `integrable_particlePotMul`,
     `unitaryFourier_particlePotMul`, `continuous_particleKernelOp`.
-  * `\label{eq3.4}`–`\label{eq3.6}`: `shiftedParticlePotMul`, `phaseShift`, `phaseShiftSchwartz`,
+  * Eqs. `(3.4)`–`(3.6)`: `shiftedParticlePotMul`, `phaseShift`, `phaseShiftSchwartz`,
     `norm_phaseShift`, `integrable_shiftedParticlePotMul`, `unitaryFourier_shiftedParticlePotMul`.
-  * `\label{eq3.7}`–`\label{eq3.10}`: `pairPotMul`, `pairOrthoEquiv`, `pairPotMul_eq_conj`,
+  * Eqs. `(3.7)`–`(3.10)`: `pairPotMul`, `pairOrthoEquiv`, `pairPotMul_eq_conj`,
     `integrable_pairPotMul`, `unitaryFourier_pairPotMul`.
-  * `\label{eq3.11}`, `\label{lm3.3}`, `\label{eq3.12}`, `\label{eq3.13}`: `multiCoulombKernelOp`,
+  * Eq. `(3.11)`, Lemma 3.3, eqs. `(3.12)`–`(3.13)`: `multiCoulombKernelOp`,
     `multiCoulombConst`, `integrable_coulombPotential_mul_schwartz`,
     `unitaryFourier_coulombPotential_mul`, `continuous_multiCoulombKernelOp`,
     `memLp_multiCoulombKernelOp`, `multiCoulombKernelOp_weightedL1_bound`,

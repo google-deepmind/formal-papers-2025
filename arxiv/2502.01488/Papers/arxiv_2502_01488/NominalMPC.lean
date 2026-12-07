@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Niels Krausch, Martin Doff-Sotta, Mark
    Cannon, Peter Neubauer, Mariano Nicolas Cruz Bournazou, "Deep learning adaptive Model
    Predictive Control of Fed-Batch Cultivations", arXiv:2502.01488,
-   https://arxiv.org/abs/2502.01488v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2502.01488v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -20,7 +20,7 @@ Formalizes the nominal DC-TMPC optimization problem (`\label{opt:mpc}`(a)--(l)),
 constants, and finite-horizon robust tube/constraint/objective guarantees from Section 4 of
 Niels Krausch, Martin Doff-Sotta, Mark Cannon, Peter Neubauer, and
 Mariano Nicolas Cruz Bournazou, *"Deep learning adaptive Model Predictive Control of Fed-Batch
-Cultivations"* (`arXiv:2502.01488v1`, `batch_bioreactor_tmpc.tex:460-539, 566`). Trajectory update
+Cultivations"* (`arXiv:2502.01488v2`, `batch_bioreactor_tmpc.tex:460-539, 566`). Trajectory update
 rules (`\label{eq:iter_update}`--`\label{eq:fallback_update}`), convexity of the feasible set, and
 infinite-horizon recursive feasibility are formalized in `NominalMPCRecursion.lean`.
 

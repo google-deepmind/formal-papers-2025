@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Qingyu Song, Wei Lin, and Hong Xu, "Learning Provably Improves the Convergence of Gradient
-Descent", arXiv:2501.18092 (v1), https://arxiv.org/abs/2501.18092v1. Original paper copyright (c)
+Descent", arXiv:2501.18092 (v6), https://arxiv.org/abs/2501.18092v6. Original paper copyright (c)
 2025 Qingyu Song, Wei Lin, and Hong Xu, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -20,7 +20,7 @@ import TauCeti.Analysis.InnerProductSpace.SingularValues
 Provides explicit counterexamples on genuine `IsBetaSmooth`, `HasFullRowRank`, overparameterized
 ($d > b$) instances for the Section 4.2 convergence-rate and Appendix A.5 kernel lower-bound
 errata in Qingyu Song, Wei Lin, and Hong Xu, *"Learning Provably Improves the Convergence of
-Gradient Descent"* (`arXiv:2501.18092v1`), under standard Lean axioms (`propext`,
+Gradient Descent"* (`arXiv:2501.18092v6`), under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

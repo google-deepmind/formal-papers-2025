@@ -59,7 +59,7 @@ open scoped Topology
 
 noncomputable section
 
-/-- Counterexample to Proposition `\label{p11}` (4) (L700): multiplicative inverses fail to exist
+/-- Counterexample to Proposition 2.29 (4) (L700): multiplicative inverses fail to exist
 in `RI` whenever `a.c = 0` or `a.w = 1` (witnessed by `⟨-2, 2⟩` and `⟨0, 2⟩`). -/
 theorem erratum_p11_inv :
     (¬ ∀ a : RI, ∃ b : RI, a * b = 1) ∧
@@ -83,7 +83,7 @@ theorem erratum_p11_inv :
     ⟨a₁, ha₁_c, by rw [ha₁_w]; norm_num, ha₁_no⟩,
     ⟨a₂, by rw [ha₂_c]; norm_num, ha₂_w, ha₂_no⟩⟩
 
-/-- Counterexample to Proposition `\label{p11}` (5) (L702): multiplication by `c > 0` neither
+/-- Counterexample to Proposition 2.29 (5) (L702): multiplication by `c > 0` neither
 preserves nor reflects `≤` when `0 < c.c` and `c.w < 1` (witnessed by `a = 0`, `b = ⟨-2, 2⟩`, and
 `c = ⟨1 / 2, 3 / 2⟩`). -/
 theorem erratum_p11_mul_order :
@@ -118,7 +118,7 @@ theorem erratum_binomial_missing_zero :
   have h1c := congrArg RI.c (h 1 1 1 one_pos)
   simp at h1c
 
-/-- Counterexample to Lemma `\label{law}` (L1035): omitting the squares on `‖a‖` and `‖b‖` yields
+/-- Counterexample to Lemma 2.47 (L1035): omitting the squares on `‖a‖` and `‖b‖` yields
 `4 ≠ 8` at `a = ⟨1, 3⟩` and `b = 0`. -/
 theorem erratum_parallelogram_law :
     ¬ ∀ a b : RI, 2 * ‖a‖ + 2 * ‖b‖ = ‖a + b‖ ^ 2 + ‖a - b‖ ^ 2 := by
@@ -136,7 +136,7 @@ theorem erratum_parallelogram_law :
   rw [add_zero, sub_zero, norm_zero, mul_zero, add_zero, ha_norm] at h0
   norm_num at h0
 
-/-- Counterexample to Example `\label{ex3}` (L1205–1208): the piecewise branches stated for
+/-- Counterexample to Example 3.2 (L1205–1208): the piecewise branches stated for
 `g(x) = [0, 2] ⊖_{gH} ([-1, 1] ⊙ |x - 2|)` are swapped, yielding invalid reversed endpoints
 `[2, 0]` at both `x = 0` and `x = 2`. -/
 theorem erratum_ex3_swapped_branches :
@@ -165,7 +165,7 @@ theorem erratum_ex3_swapped_branches :
   have h0 := (h 0 (by norm_num)).1 (Or.inl (by norm_num))
   rw [hg0_lo] at h0; norm_num at h0
 
-/-- Counterexample to the converse of Theorem `\label{diff-ghdiff}` (L1461): the continuous IVF
+/-- Counterexample to the converse of Theorem 4.9 (L1461): the continuous IVF
 `f(x) = [|x|, 1 - |x|]` on `[-1 / 4, 1 / 4]` is `gH`-differentiable everywhere on
 `[-1 / 4, 1 / 4]` (with constant `gH`-derivative `[-1, 1]`), yet not differentiable in the new
 sense at `0`. -/
@@ -248,7 +248,7 @@ theorem erratum_diff_ghdiff_converse :
     Eventually.mono (Icc_mem_nhds (by norm_num) (by norm_num)) fun t ht ↦ (hval t ht).1
   exact not_differentiableAt_abs_zero (hlo_at.congr_of_eventuallyEq hev.symm)
 
-/-- Counterexample to Example `\label{ex4}` (L1474–1495): under Moore scalar multiplication
+/-- Counterexample to Example 4.10 (L1474–1495): under Moore scalar multiplication
 `[0, 1] ⊙ (1 - x^2 sin(1/x))`, `g_moore` exits `RI` on `ℝ` (attaining the degenerate singleton
 `[0, 0]` by the intermediate value theorem on `[1 / 2, 6 / π]`), swaps endpoints at `x = 6 / π`,
 and differs from the global new-scaled interval `s(x) • [0, 1]`. -/
@@ -328,7 +328,7 @@ theorem erratum_ex4_global_moore_scaling :
   exact ⟨⟨hs_neg, hglo, hghi, hneq⟩,
     ⟨x₀, hx₀, hg₀, hg₀ ▸ RI.singleton_notMem_range_toRealInterval 0⟩⟩
 
-/-- Counterexample to Example `\label{e6}` (L1515): although `f_l(x) = -|x|`, `f_r(x) = |x| + 1`,
+/-- Counterexample to Example 4.11 (L1515): although `f_l(x) = -|x|`, `f_r(x) = |x| + 1`,
 and `f` itself are all non-differentiable at `0`, `f` IS `gH`-differentiable at `0` with
 `f'_{gH}(0) = [-1, 1]`. -/
 theorem erratum_e6_gh_differentiable :
@@ -364,7 +364,7 @@ private lemma intervalIntegral_eq_zero_of_countable_support {g : ℝ → ℝ} {S
   rw [intervalIntegral.integral_congr_ae (hae.mono fun _ h _ ↦ h)]
   simp
 
-/-- Counterexample to Theorems `\label{TThem4.1}` (L1888) and `\label{DCT}` (L1920): a monotone
+/-- Counterexample to Theorems 5.15 (L1888) and 5.16 (L1920): a monotone
 sequence `f_seq n` of interval Riemann integrable functions bounded between `0` and `⟨0, 2⟩`
 converges pointwise on `[0, 1]` to the Dirichlet-type IVF `1_{ℚ}(t) • ⟨0, 2⟩`, with
 `irIntegral (f_seq n) 0 1 = 0` for all `n`, yet the pointwise limit is not interval Riemann
@@ -457,7 +457,7 @@ theorem erratum_mct_dct_integrability :
     rw [hdir] at hc
     exact BoxIntegral.not_integrable_riemann_dirichletBoxFun hc
 
-/-- Counterexample to Lemma `\label{L1.12.}` (backward direction, L1975) and Theorem `\label{L1.2}`
+/-- Counterexample to Lemma 6.2 (backward direction, L1975) and Theorem 6.3
 (L1990): `f(t, _) = if t = 1 / 2 then RI.ofCR 1 2 else 0` satisfies `(H₁)`–`(H₃)` on `[0, 1]`,
 `x ≡ 0` is `C¹` and satisfies the integral equation on `[0, 1]` without solving the ODE, and in
 fact no `y : ℝ → RI` satisfies `IsPrimitiveOn y (fun t ↦ f t (y t)) 0 1`. -/
@@ -555,7 +555,7 @@ theorem erratum_norm_max_between :
   rw [hu, hw, hv, max_self]
   exact (Real.lt_sqrt (by norm_num)).mpr (by norm_num)
 
-/-- Counterexample to the `(H₃)` verification in Example `\label{e1}` (L2060): for
+/-- Counterexample to the `(H₃)` verification in Example 6.4 (L2060): for
 `f(t, y) = ([1, 2] * RI.ofReal t) / (1 + y ^ 2)`, the denominator `1 + y ^ 2` is always invertible
 in `RI`, yet `0 ≼ f 1 y` fails for every `y : RI`, and `f 1 1 ≼ [1, 2] * RI.ofReal 1` also
 fails. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,21 +27,21 @@ standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».idSpatialL2`, `Papers.«arxiv-2508.07623».mulCoordOp`,
-  `Papers.«arxiv-2508.07623».aggProdScalar`, `Papers.«arxiv-2508.07623».aggProdOp`,
-  `Papers.«arxiv-2508.07623».cournotDynamicGame`:
+- `Papers.arxiv_2508_07623.idSpatialL2`, `Papers.arxiv_2508_07623.mulCoordOp`,
+  `Papers.arxiv_2508_07623.aggProdScalar`, `Papers.arxiv_2508_07623.aggProdOp`,
+  `Papers.arxiv_2508_07623.cournotDynamicGame`:
   spatial coordinate function, spatial multiplication operator `W_1`, aggregate production
   functional and operator `F`, self-adjointness of `W_1` and `W_1 F`, positivity and `[a, b]`-range
   bounds, and the single-market dynamic Cournot competition model.
-- `Papers.«arxiv-2508.07623».cosPiL2`, `Papers.«arxiv-2508.07623».sinPiL2`,
-  `Papers.«arxiv-2508.07623».cosineGraphonOp`, `Papers.«arxiv-2508.07623».cosineEquilibriumDensity`,
-  `Papers.«arxiv-2508.07623».cosineGraphonGame`:
+- `Papers.arxiv_2508_07623.cosPiL2`, `Papers.arxiv_2508_07623.sinPiL2`,
+  `Papers.arxiv_2508_07623.cosineGraphonOp`, `Papers.arxiv_2508_07623.cosineEquilibriumDensity`,
+  `Papers.arxiv_2508_07623.cosineGraphonGame`:
   rank-2 cosine graphon kernel operator `W_2`, idempotence and spectrum bounds for `I + W_2`,
   counterexample to the printed `Q` formula, and repaired unique equilibrium `π cos(π x) ∨ 0`.
-- `Papers.«arxiv-2508.07623».cournotStationaryGame`, `Papers.«arxiv-2508.07623».cournotTheta1`,
-  `Papers.«arxiv-2508.07623».cournotTheta2`,
-  `Papers.«arxiv-2508.07623».cournotTheta1Paper`,
-  `Papers.«arxiv-2508.07623».not_isNegativeDefinite_cournot_paperTheta1`:
+- `Papers.arxiv_2508_07623.cournotStationaryGame`, `Papers.arxiv_2508_07623.cournotTheta1`,
+  `Papers.arxiv_2508_07623.cournotTheta2`,
+  `Papers.arxiv_2508_07623.cournotTheta1Paper`,
+  `Papers.arxiv_2508_07623.not_isNegativeDefinite_cournot_paperTheta1`:
   demand and price positivity, exact backward operator and payoff formulas in both `ς₁ ≠ 0` and
   `ς₁ = 0` regimes, coercivity and full potentiality for competitive Cournot games, negative
   definiteness for mixed Cournot games, loss of coercivity at `ς₅ = 0`, counterexample to the
@@ -49,20 +49,20 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Example 1.1 (`\label{75}`): `idSpatialL2`, `mulCoordOp`, `aggProdScalar`, `aggProdOp`,
+- Example 1.1: `idSpatialL2`, `mulCoordOp`, `aggProdScalar`, `aggProdOp`,
   `cournotDynamicGame`, `cournotDynamicPrice`.
-- Example 3.1 (`\label{58}`): `cosPiL2`, `sinPiL2`, `cosineGraphonOp`,
+- Example 3.1: `cosPiL2`, `sinPiL2`, `cosineGraphonOp`,
   `cosineEquilibriumDensity`, `cosineGraphonGame`, and Errata Item 3
   (`not_isNNEVI_printed_cosineGraphon_vi`, `not_isNNEVI_printed_cosineGraphon_game`).
-- Example 3.2 (`\label{67}`), Example 4.1 (`\label{66}`), and Remark 4.1 (`\label{77}`):
+- Example 3.2, Example 4.1, and Remark 4.1:
   `cournotStationaryGame`, `cournotTheta1`, `cournotTheta2`, demand/price positivity, coercivity
   and unique equilibrium convergence, negative definiteness, loss of coercivity at `ς₅ = 0`,
   Errata Item 4 (`not_isNegativeDefinite_cournot_paperTheta1`), and numerical parameter witnesses.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped InnerProductSpace RealInnerProductSpace ENNReal NNReal Real
@@ -80,6 +80,7 @@ lemma memLp_continuous_spatialMeasure {a b : ℝ} {f : ℝ → ℝ}
   exact hC x hx
 
 /-- Embed a function continuous on `[a, b]` into `SpatialL2 a b`. -/
+@[expose]
 noncomputable def continuousToSpatialL2 (a b : ℝ) (f : ℝ → ℝ)
     (hf : ContinuousOn f (Icc a b)) : SpatialL2 a b :=
   MemLp.toLp f (memLp_continuous_spatialMeasure hf)
@@ -91,6 +92,7 @@ theorem continuousToSpatialL2_coeFn (a b : ℝ) (f : ℝ → ℝ)
   MemLp.coeFn_toLp (memLp_continuous_spatialMeasure hf)
 
 /-- Identity spatial coordinate function `x ↦ x` embedded in `SpatialL2 a b`. -/
+@[expose]
 noncomputable def idSpatialL2 (a b : ℝ) : SpatialL2 a b :=
   continuousToSpatialL2 a b id continuous_id.continuousOn
 
@@ -144,6 +146,7 @@ lemma memLp_id_mul (a b : ℝ) (g : SpatialL2 a b) :
   exact mul_le_mul_of_nonneg_right hxabs (norm_nonneg (g x))
 
 /-- Coordinatewise multiplication `(W_1 g)(x) = x g(x)` on `SpatialL2 a b`. -/
+@[expose]
 noncomputable def mulCoordFun (a b : ℝ) (g : SpatialL2 a b) : SpatialL2 a b :=
   (memLp_id_mul a b g).toLp (fun x ↦ x * g x)
 
@@ -199,6 +202,7 @@ lemma norm_mulCoordFun_le (a b : ℝ) (g : SpatialL2 a b) :
 
 /-- Bounded linear coordinate multiplication operator `W_1 ∈ L(H)` given by `(W_1 g)(x) = x g(x)`
 on `SpatialL2 a b`. -/
+@[expose]
 noncomputable def mulCoordOp (a b : ℝ) : SpatialL2 a b →L[ℝ] SpatialL2 a b :=
   LinearMap.mkContinuous
     { toFun := mulCoordFun a b
@@ -267,6 +271,7 @@ theorem inner_mulCoordOp_le_mul_norm_sq (a b : ℝ) (g : SpatialL2 a b) :
     _ ≤ b * (g x * g x) := mul_le_mul_of_nonneg_right hIcc.2 (mul_self_nonneg (g x))
 
 /-- Aggregate production continuous linear functional `g ↦ ∫_a^b x g(x) dx` on `SpatialL2 a b`. -/
+@[expose]
 noncomputable def aggProdScalar (a b : ℝ) : SpatialL2 a b →L[ℝ] ℝ :=
   innerSL ℝ (idSpatialL2 a b)
 
@@ -336,6 +341,7 @@ theorem aggProdScalar_sq_le {a b : ℝ} (hab : a ≤ b) (g : SpatialL2 a b) :
 
 /-- Aggregate production operator `F ∈ L(H)` mapping `g` to the constant function
 `x ↦ ∫_a^b y g(y) dy` in `SpatialL2 a b`. -/
+@[expose]
 noncomputable def aggProdOp (a b : ℝ) : SpatialL2 a b →L[ℝ] SpatialL2 a b :=
   InnerProductSpace.rankOne ℝ (constL2 a b 1) (idSpatialL2 a b)
 
@@ -373,6 +379,7 @@ theorem inner_mulCoordOp_comp_aggProdOp (a b : ℝ) (g : SpatialL2 a b) :
 `[a, b]` and horizon `[0, T]` with linear demand dynamics
 `dX(t) = [ς₁ X(t) - ς₂ F u + ς₀(t)] dt`, `X(0) = ξ`, price
 `p(t) = ς₃ X(t) + ς₄ F u + ς₅ u + ς₆(t)`, and payoff `∫_0^T W_1 [p(t) - ς₇(t)] dt`. -/
+@[expose]
 noncomputable def cournotDynamicGame {a b T : ℝ} (hT : 0 ≤ T)
     (ς₁ ς₂ ς₃ ς₄ ς₅ : ℝ) (ς₀ ς₆ ς₇ : C(Icc 0 T, SpatialL2 a b))
     (ξ : SpatialL2 a b) : DifferentialGame a b 0 T 1 where
@@ -390,6 +397,7 @@ noncomputable def cournotDynamicGame {a b T : ℝ} (hT : 0 ≤ T)
 
 /-- Linear inverse-demand price profile `p(t) = ς₃ X(t) + ς₄ F u + ς₅ u + ς₆(t)` in the
 dynamic Cournot competition model. -/
+@[expose]
 noncomputable def cournotDynamicPrice {a b T : ℝ} (hT : 0 ≤ T)
     (ς₁ ς₂ ς₃ ς₄ ς₅ : ℝ) (ς₀ ς₆ ς₇ : C(Icc 0 T, SpatialL2 a b))
     (ξ u : SpatialL2 a b) (t : Icc 0 T) : SpatialL2 a b :=
@@ -436,6 +444,7 @@ theorem marketPayoff_cournotDynamicGame {a b T : ℝ} (hT : 0 ≤ T)
 /-! ### Section 2: Example 3.1 Rank-2 Cosine Graphon Game and Errata Item 3 -/
 
 /-- `x ↦ cos(π x)` embedded in `SpatialL2 0 1`. -/
+@[expose]
 noncomputable def cosPiL2 : SpatialL2 0 1 :=
   continuousToSpatialL2 0 1 (fun x ↦ Real.cos (π * x)) (by fun_prop)
 
@@ -449,6 +458,7 @@ theorem coeFn_cosPiL2 : (cosPiL2 : ℝ → ℝ) =ᵐ[spatialMeasure 0 1] fun x �
   continuousToSpatialL2_coeFn 0 1 (fun x ↦ Real.cos (π * x)) (by fun_prop)
 
 /-- `x ↦ sin(π x)` embedded in `SpatialL2 0 1`. -/
+@[expose]
 noncomputable def sinPiL2 : SpatialL2 0 1 :=
   continuousToSpatialL2 0 1 (fun x ↦ Real.sin (π * x)) (by fun_prop)
 
@@ -529,6 +539,7 @@ theorem inner_sinPiL2_constL2_one : ⟪sinPiL2, constL2 0 1 1⟫ = 2 / π := by
 
 /-- Rank-2 cosine graphon integral operator `(W_2 g)(x) = 2 ∫_0^1 cos(π (x - y)) g(y) dy` on
 `SpatialL2 0 1`, realized via `cos(π(x - y)) = cos(π x) cos(π y) + sin(π x) sin(π y)`. -/
+@[expose]
 noncomputable def cosineGraphonOp : SpatialL2 0 1 →L[ℝ] SpatialL2 0 1 :=
   (2 : ℝ) •
     (InnerProductSpace.rankOne ℝ cosPiL2 cosPiL2 + InnerProductSpace.rankOne ℝ sinPiL2 sinPiL2)
@@ -665,6 +676,7 @@ theorem inner_id_add_cosineGraphonOp_le_two_mul_norm_sq (Z : SpatialL2 0 1) :
   linarith [inner_cosineGraphonOp_le_norm_sq Z]
 
 /-- Equilibrium density `u_*(x) = max (π cos(π x)) 0` on `[0, 1]` from Example 3.1. -/
+@[expose]
 noncomputable def cosineEquilibriumDensity : SpatialL2 0 1 :=
   continuousToSpatialL2 0 1 (fun x ↦ max (π * Real.cos (π * x)) 0) (by fun_prop)
 
@@ -815,12 +827,14 @@ theorem cosineGraphonOp_cosineEquilibriumDensity :
 
 /-- Printed baseline drift `Q_{\mathrm{printed}}(x) = β - (5π/4) cos(π x) - (1/2) sin(π x)` from
 Example 3.1 (lines 520, 526). -/
+@[expose]
 noncomputable def printedCosineDrift (β : ℝ) : SpatialL2 0 1 :=
   constL2 0 1 β - (5 * π / 4) • cosPiL2 - (1 / 2 : ℝ) • sinPiL2
 
 /-- Printed differential game from Example 3.1 (line 520):
 `dX(t) = [(1/2) sin(π x) - u] dt`, `X(0) = ξ₀`,
 `V(u) = β - (5π/4) cos(π x) + 2 ∫_0^1 W_2 X(t) dt + ∫_0^1 u dt - 2 X(1)`. -/
+@[expose]
 noncomputable def printedCosineGraphonGame (β : ℝ) (ξ₀ : SpatialL2 0 1) :
     DifferentialGame 0 1 0 1 1 where
   stateOp := fun _ ↦ ContinuousMap.const _ 0
@@ -834,12 +848,14 @@ noncomputable def printedCosineGraphonGame (β : ℝ) (ξ₀ : SpatialL2 0 1) :
 
 /-- Repaired baseline drift `Q_{\mathrm{rep}}(x) = β - (3π/2) cos(π x) - sin(π x)` cancelling
 `(I + W_2) u_*` on `{x ≤ 1/2}` so `P u_* + Q_{\mathrm{rep}} = β + (-π cos(π x)) ∨ 0`. -/
+@[expose]
 noncomputable def repairedCosineDrift (β : ℝ) : SpatialL2 0 1 :=
   constL2 0 1 β - (3 * π / 2) • cosPiL2 - sinPiL2
 
 /-- Repaired differential game for Example 3.1 realizing `P = I + W_2` and
 `Q = Q_{\mathrm{rep}}`: `dX(t) = [u - sin(π x)] dt`, `X(0) = 0`,
 `V(u) = β - (3π/2) cos(π x) + 2 ∫_0^1 W_2 X(t) dt + ∫_0^1 u dt`. -/
+@[expose]
 noncomputable def cosineGraphonGame (β : ℝ) : DifferentialGame 0 1 0 1 1 where
   stateOp := fun _ ↦ ContinuousMap.const _ 0
   controlOp := fun _ _ ↦ ContinuousMap.const _ (ContinuousLinearMap.id ℝ (SpatialL2 0 1))

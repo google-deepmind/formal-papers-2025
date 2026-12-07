@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2505.08587`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: Nicolás A. Barnafi and Massimiliano Lupo Pasini, *Two-Level Sketching Alternating
 Anderson Acceleration for Complex Physics Applications*, `arXiv:2505.08587`
 (`main.tex`).

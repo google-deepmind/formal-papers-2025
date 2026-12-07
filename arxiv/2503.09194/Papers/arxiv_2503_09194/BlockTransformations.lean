@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xudong Sun, Alex Markham, Pratik Misra,
    Carsten Marr, "Addressing pitfalls in implicit unobserved confounding synthesis using
-   explicit block hierarchical ancestral sampling", arXiv:2503.09194 (v1),
+   explicit block hierarchical ancestral sampling", arXiv:2503.09194 (v2),
    https://arxiv.org/abs/2503.09194. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Probability.Distributions.Gaussian.Fernique
 
 This module formalizes Appendix D.1 of Xudong Sun, Alex Markham, Pratik Misra, and Carsten Marr,
 *"Addressing pitfalls in implicit unobserved confounding synthesis using explicit block
-hierarchical ancestral sampling"* (`arXiv:2503.09194v1`), under standard Lean axioms.
+hierarchical ancestral sampling"* (`arXiv:2503.09194v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -98,7 +98,7 @@ hierarchical ancestral sampling"* (`arXiv:2503.09194v1`), under standard Lean ax
 
 1. **Inverse transpose factor in similarity transforms
    (`subsec_connect_explicit2implicit.tex:199`)**:
-   In Appendix D.1 of `arXiv:2503.09194v1`, lines 199, 251, and 296 write $Q^{-1}$ in place of
+   In Appendix D.1 of `arXiv:2503.09194v2`, lines 199, 251, and 296 write $Q^{-1}$ in place of
    $(Q^T)^{-1} = (Q^{-1})^T$. We formalize both the literal block products
    (`transformedAdjW₁_eq_mul`, `transformedAdjW₂_eq_mul`), the transpose-corrected similarity
    transforms $Q^T W' (Q^{-1})^T$ and $(Q^{-1})^T W' Q^T$ (`trueSimilarAdjW₁_eq`,

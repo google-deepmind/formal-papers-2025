@@ -1,5 +1,7 @@
 # Formalization of arXiv:2501.13105 — *On the Service Rate Region of Reed--Muller Codes*
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Hoang Ly, Emina Soljanin, and V. Lalitha, *On the Service Rate Region of Reed--Muller
   Codes* ([arXiv:2501.13105](https://arxiv.org/abs/2501.13105))
 - **Source**: `RM-TIT.tex`
@@ -139,7 +141,7 @@ all remaining original hypotheses, and (4) sharp amended theorem(s).
 - **Title**: *On the Service Rate Region of Reed-Muller Codes*
 - **Author(s)**: Hoang Ly, Emina Soljanin, V. Lalitha
 - **Copyright**: Copyright © 2026 Hoang Ly, Emina Soljanin, V. Lalitha (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.13105 (`arXiv:2501.13105`)
+- **Source**: https://arxiv.org/abs/2501.13105 (`arXiv:2501.13105v6`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

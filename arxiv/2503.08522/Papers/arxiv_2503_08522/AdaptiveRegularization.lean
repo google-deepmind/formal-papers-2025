@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lahcen El Bourkhissi, Ion Necoara,
    "Convergence analysis of linearized $\ell_q$ penalty methods for nonconvex optimization with
-   nonlinear equality constraints", arXiv:2503.08522v1, https://arxiv.org/abs/2503.08522.
+   nonlinear equality constraints", arXiv:2503.08522v2, https://arxiv.org/abs/2503.08522.
    Original paper copyright (c) 2025 Lahcen El Bourkhissi, Ion Necoara, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5, see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -62,7 +62,7 @@ penalty (qLP) subproblem and geometric backtracking termination and upper bounds
 
 ## Source correspondence
 
-Anchored to `TemplBULL.tex` (`arXiv:2503.08522v1`, Section 3 lines
+Anchored to `TemplBULL.tex` (`arXiv:2503.08522v2`, Section 3 lines
 398–415, Section 4 lines 514–519, and Appendix lines 1196–1286):
 - Adaptive regularization threshold (10) (`\label{eq_assu}`, lines 402–404): `paperBetaThreshold`,
   `repairedBetaThreshold`, `paperBetaThreshold_le_repairedBetaThreshold`,
@@ -78,7 +78,7 @@ Anchored to `TemplBULL.tex` (`arXiv:2503.08522v1`, Section 3 lines
 ## Formalization Notes
 
 Two refinements of Lemma 3.3 and relation (10) in
-`arXiv:2503.08522v1` are formalized here (with standing-assumption-compliant counterexamples in
+`arXiv:2503.08522v2` are formalized here (with standing-assumption-compliant counterexamples in
 `Papers.arxiv_2503_08522.Counterexamples`):
 
 1. **Dimension exponent on $m$ in (10) and (16) for

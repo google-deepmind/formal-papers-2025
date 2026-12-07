@@ -15,7 +15,7 @@ metrics (Section 5.2, `eq27`–`eq30`, lines 533–546; lines 590, 607), and V2B
 over V2G Alone (Sections 6.1 and 6.5, line 886) of Canchen Jiang, Ariel Liebman, Bo Jie, and
 Hao Wang, *Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value Stacking of
 Electric Vehicles Under Uncertainties* (`main.tex`,
-`arXiv:2502.09290v1`). Concrete Section 6 market tariffs and strict baseline-separation witnesses
+`arXiv:2502.09290v2`). Concrete Section 6 market tariffs and strict baseline-separation witnesses
 are formalized in `Papers/arxiv-2502.09290/MarketTariffsAndWitnesses.lean`.
 ## Main declarations
 - **Mid-Market Rate pricing**: `Papers.arxiv_2502_09290.midMarketRate`,

@@ -23,25 +23,24 @@ import Mathlib.Topology.MetricSpace.ProperSpace
 /-!
 # Intrinsic Successive Convexification (iSCvx) on Riemannian Manifolds
 
-This module formalizes Section IV (`\label{iSCvx}`) of Spencer Kraisler, Mehran Mesbahi, and
+This module formalizes Section IV (`root.tex:270–457`) of Spencer Kraisler, Mehran Mesbahi, and
 Behcet Açikmese, *Intrinsic Successive Convexification: Trajectory Optimization on Smooth
-Manifolds* (`arXiv:2503.12711`):
+Manifolds* (`arXiv:2503.12711v1`):
 
-1. **Intrinsic manifold linearization** (`\label{subsec:linearization}`, `eq:differentials`,
-   `eq:curvature-operator`, Proposition IV.1): stage linearization operators `linDynStateOp`,
-   `linDynControlOp`, `linConStateOp`, `linConControlOp`, the inverse-retraction curvature
-   operator `curvatureOp`, the first-order differential and little-`o` Taylor expansion
-   (`prop_first_order_approx_differential`, `prop_first_order_approx_littleO`), and the
-   feasibility / Euclidean specializations (`remark_feasible_curvature_eq_id`,
-   `remark_vectorSpace_curvature_eq_id`).
-2. **Penalized cost and second-order geodesic trajectory cost** (`\label{subsec:slack-penalty}`,
-   `\label{subsec:linear-cost}`, `eq:pen-cost`, `eq:lin-cost`, `eq:pen-lin-cost`): exact penalty
-   objective `penalizedCost` and second-order Riemannian Taylor cost `secondOrderTrajectoryCost`
-   built from `TauCeti.Manifold.mgradient` and `TauCeti.Manifold.hessian`.
-3. **Geodesic local subproblem and existence of solutions** (`\label{subsec:geo-local-subproblem}`,
-   `eq:LOCP`, Lemma IV.2): feasibility witness `lemma_locp_feasible_nonempty` and existence of a
-   global minimizer `lemma_locp_exists_minimizer` on finite-dimensional Riemannian manifolds.
-4. **Local frame coordinates and iSCvx algorithm step** (`\label{subsec:algo}`, Algorithm 1):
+1. **Intrinsic manifold linearization** (Section IV-A, Eqs. (7)–(9), Proposition 4.1):
+   stage linearization operators `linDynStateOp`, `linDynControlOp`, `linConStateOp`,
+   `linConControlOp`, the inverse-retraction curvature operator `curvatureOp`, the first-order
+   differential and little-`o` Taylor expansion (`prop_first_order_approx_differential`,
+   `prop_first_order_approx_littleO`), and the feasibility / Euclidean specializations
+   (`remark_feasible_curvature_eq_id`, `remark_vectorSpace_curvature_eq_id`).
+2. **Penalized cost and second-order geodesic trajectory cost** (Sections IV-B–IV-C, Eqs. (10),
+   (12), (13)): exact penalty objective `penalizedCost` and second-order Riemannian Taylor cost
+   `secondOrderTrajectoryCost` built from `TauCeti.Manifold.mgradient` and
+   `TauCeti.Manifold.hessian`.
+3. **Geodesic local subproblem and existence of solutions** (Section IV-D, Problem (14),
+   Lemma 4.2): feasibility witness `lemma_locp_feasible_nonempty` and existence of a global
+   minimizer `lemma_locp_exists_minimizer` on finite-dimensional Riemannian manifolds.
+4. **Local frame coordinates and iSCvx algorithm step** (Section IV-E, Algorithm 1):
    frame coordinates, operator matrices, metric Gram matrices (`gramMatrix_eq_one_of_orthonormal`),
    and the trust-region update step `iscvxNextRadius` / `iscvxAcceptUpdate`.
 
@@ -64,16 +63,12 @@ Manifolds* (`arXiv:2503.12711`):
 
 ## Source correspondence
 
-* Section IV.A (`\label{subsec:linearization}`), Proposition IV.1,
-  Equations (`\ref{eq:perturbations}`), (`\ref{eq:differentials}`), (`\ref{eq:geo-lin}`),
-  (`\ref{eq:curvature-operator}`).
-* Section IV.B–D (`\label{subsec:slack-penalty}`, `\label{subsec:linear-cost}`,
-  `\label{subsec:geo-local-subproblem}`), Lemma IV.2, Equations (`\ref{eq:pen-cost}`),
-  (`\ref{eq:lin-cost}`), (`\ref{eq:pen-lin-cost}`), (`\ref{eq:LOCP}`).
-* Section IV.E (`\label{subsec:algo}`), Algorithm 1 (`\label{alg:iscvx}`).
+* Section IV-A (`root.tex:274–324`), Proposition 4.1, Eqs. (6)–(9).
+* Sections IV-B–D (`root.tex:327–417`), Lemma 4.2, Eqs. (10), (12), (13), (14).
+* Section IV-E (`root.tex:421–457`), Algorithm 1 (`root.tex:425–457`).
 -/
 
-@[expose] public section
+public section
 
 open Asymptotics Bundle Filter Manifold Set TauCeti.Manifold Topology
 open scoped ContDiff Manifold RealInnerProductSpace
@@ -95,7 +90,7 @@ variable
   {U : Type*} [TopologicalSpace U] [ChartedSpace HU U]
 
 /-- Predicted next state `z_i^k := f (x_i^k, u_i^k)` at stage `i : Fin N`. -/
-def stagePredictedState {N : ℕ} (f : M × U → M)
+@[expose] def stagePredictedState {N : ℕ} (f : M × U → M)
     (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N) : M :=
   f (x i.castSucc, u i)
 
@@ -105,11 +100,22 @@ def linDynStateOp {N : ℕ} (I : ModelWithCorners ℝ E H) (f : M × U → M)
     TangentSpace I (x i.castSucc) →L[ℝ] TangentSpace I (stagePredictedState f x u i) :=
   partialDiffState I I f (x i.castSucc) (u i)
 
+omit [TopologicalSpace U] in
+lemma linDynStateOp_def {N : ℕ} (I : ModelWithCorners ℝ E H) (f : M × U → M)
+    (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N) :
+    linDynStateOp I f x u i = partialDiffState I I f (x i.castSucc) (u i) := by
+  rfl
+
 /-- Control linearization operator `B_i^k := d_u f_{(x_i^k, u_i^k)}`. -/
 def linDynControlOp {N : ℕ} (I : ModelWithCorners ℝ E H) (IU : ModelWithCorners ℝ EU HU)
     (f : M × U → M) (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N) :
     TangentSpace IU (u i) →L[ℝ] TangentSpace I (stagePredictedState f x u i) :=
   partialDiffControl IU I f (x i.castSucc) (u i)
+
+lemma linDynControlOp_def {N : ℕ} (I : ModelWithCorners ℝ E H) (IU : ModelWithCorners ℝ EU HU)
+    (f : M × U → M) (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N) :
+    linDynControlOp I IU f x u i = partialDiffControl IU I f (x i.castSucc) (u i) := by
+  rfl
 
 /-- Constraint state linearization operator `S_i^k := d_x s_{(x_i^k, u_i^k)}`. -/
 def linConStateOp {N nₛ : ℕ} (I : ModelWithCorners ℝ E H) (s : M × U → Fin nₛ → ℝ)
@@ -117,11 +123,25 @@ def linConStateOp {N nₛ : ℕ} (I : ModelWithCorners ℝ E H) (s : M × U → 
     TangentSpace I (x i.castSucc) →L[ℝ] TangentSpace 𝓘(ℝ, Fin nₛ → ℝ) (s (x i.castSucc, u i)) :=
   partialDiffState I 𝓘(ℝ, Fin nₛ → ℝ) s (x i.castSucc) (u i)
 
+omit [TopologicalSpace U] in
+lemma linConStateOp_def {N nₛ : ℕ} (I : ModelWithCorners ℝ E H) (s : M × U → Fin nₛ → ℝ)
+    (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N) :
+    linConStateOp I s x u i =
+      partialDiffState I 𝓘(ℝ, Fin nₛ → ℝ) s (x i.castSucc) (u i) := by
+  rfl
+
 /-- Constraint control linearization operator `Q_i^k := d_u s_{(x_i^k, u_i^k)}`. -/
 def linConControlOp {N nₛ : ℕ} (IU : ModelWithCorners ℝ EU HU) (s : M × U → Fin nₛ → ℝ)
     (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N) :
     TangentSpace IU (u i) →L[ℝ] TangentSpace 𝓘(ℝ, Fin nₛ → ℝ) (s (x i.castSucc, u i)) :=
   partialDiffControl IU 𝓘(ℝ, Fin nₛ → ℝ) s (x i.castSucc) (u i)
+
+omit [TopologicalSpace M] in
+lemma linConControlOp_def {N nₛ : ℕ} (IU : ModelWithCorners ℝ EU HU) (s : M × U → Fin nₛ → ℝ)
+    (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N) :
+    linConControlOp IU s x u i =
+      partialDiffControl IU 𝓘(ℝ, Fin nₛ → ℝ) s (x i.castSucc) (u i) := by
+  rfl
 
 /-- Curvature / inverse-retraction differential operator
 `D_i^k := d(R_{x_{i+1}^k}⁻¹)|_{z_i^k} : T_{z_i^k} M →L[ℝ] T_{x_{i+1}^k} M`. -/
@@ -133,16 +153,25 @@ def curvatureOp (I : ModelWithCorners ℝ E H) {R : SmoothRetraction I M} {x : M
       |>.toContinuousLinearMap.comp
       (mfderiv I 𝓘(ℝ, E) (fun y : M ↦ tangentSpaceCastModel I x (Rinv.invFun y)) z))
 
+lemma curvatureOp_def (I : ModelWithCorners ℝ E H) {R : SmoothRetraction I M} {x : M}
+    (Rinv : LocalInverseRetraction R x) (z : M) :
+    curvatureOp I Rinv z =
+      (tangentSpaceCastModel I x).symm.toContinuousLinearMap.comp
+        ((NormedSpace.fromTangentSpace (𝕜 := ℝ) (tangentSpaceCastModel I x (Rinv.invFun z)))
+          |>.toContinuousLinearMap.comp
+          (mfderiv I 𝓘(ℝ, E) (fun y : M ↦ tangentSpaceCastModel I x (Rinv.invFun y)) z)) := by
+  rfl
+
 /-- Curvature-composed state transition operator `Ã_i^k := D_i^k ∘ A_i^k`. -/
-def tiltedDynStateOp {N : ℕ} (I : ModelWithCorners ℝ E H) {R : SmoothRetraction I M}
+@[expose] def tiltedDynStateOp {N : ℕ} (I : ModelWithCorners ℝ E H) {R : SmoothRetraction I M}
     (f : M × U → M) (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N)
     (Rinv : LocalInverseRetraction R (x i.succ)) :
     TangentSpace I (x i.castSucc) →L[ℝ] TangentSpace I (x i.succ) :=
   (curvatureOp I Rinv (stagePredictedState f x u i)).comp (linDynStateOp I f x u i)
 
 /-- Curvature-composed control transition operator `B̃_i^k := D_i^k ∘ B_i^k`. -/
-def tiltedDynControlOp {N : ℕ} (I : ModelWithCorners ℝ E H) (IU : ModelWithCorners ℝ EU HU)
-    {R : SmoothRetraction I M} (f : M × U → M)
+@[expose] def tiltedDynControlOp {N : ℕ} (I : ModelWithCorners ℝ E H)
+    (IU : ModelWithCorners ℝ EU HU) {R : SmoothRetraction I M} (f : M × U → M)
     (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N)
     (Rinv : LocalInverseRetraction R (x i.succ)) :
     TangentSpace IU (u i) →L[ℝ] TangentSpace I (x i.succ) :=
@@ -184,7 +213,7 @@ theorem remark_vectorSpace_curvature_eq_id (F : Type*) [NormedAddCommGroup F] [N
 
 /-- Perturbed nonlinear stage transition map in tangent coordinates:
 `Φ_i(η, ξ) = R_{x_{i+1}^k}⁻¹(f(R_{x_i^k}(η), R_{u_i^k}(ξ)))`. -/
-def perturbedDynMap {N : ℕ} (I : ModelWithCorners ℝ E H) (IU : ModelWithCorners ℝ EU HU)
+@[expose] def perturbedDynMap {N : ℕ} (I : ModelWithCorners ℝ E H) (IU : ModelWithCorners ℝ EU HU)
     (RM : SmoothRetraction I M) (RU : SmoothRetraction IU U)
     (f : M × U → M) (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N)
     (Rinv : LocalInverseRetraction RM (x i.succ))
@@ -195,7 +224,8 @@ def perturbedDynMap {N : ℕ} (I : ModelWithCorners ℝ E H) (IU : ModelWithCorn
 
 /-- Perturbed nonlinear constraint map in tangent coordinates:
 `Ψ_i(η, ξ) = s(R_{x_i^k}(η), R_{u_i^k}(ξ))`. -/
-def perturbedConMap {N nₛ : ℕ} (I : ModelWithCorners ℝ E H) (IU : ModelWithCorners ℝ EU HU)
+@[expose] def perturbedConMap {N nₛ : ℕ} (I : ModelWithCorners ℝ E H)
+    (IU : ModelWithCorners ℝ EU HU)
     (RM : SmoothRetraction I M) (RU : SmoothRetraction IU U)
     (s : M × U → Fin nₛ → ℝ) (x : Fin (N + 1) → M) (u : Fin N → U) (i : Fin N)
     (p : E × EU) : Fin nₛ → ℝ :=
@@ -557,7 +587,7 @@ variable
 
 /-- Exact-penalty nonlinear trajectory cost (`eq:pen-cost`):
 `J(x, u) := C(x, u) + ∑ i, λ_i * P(x_{i+1}, R_{x_{i+1}}⁻¹(f(x_i, u_i)), s(x_i, u_i))`. -/
-def penalizedCost {N nₛ : ℕ} {R : SmoothRetraction I M}
+@[expose] def penalizedCost {N nₛ : ℕ} {R : SmoothRetraction I M}
     (φ : M × U → ℝ) (h : M → ℝ) (f : M × U → M) (s : M × U → Fin nₛ → ℝ)
     (lam : Fin N → ℝ) (P : ∀ x : M, TangentSpace I x → (Fin nₛ → ℝ) → ℝ)
     (x : Fin (N + 1) → M) (u : Fin N → U)
@@ -568,7 +598,7 @@ def penalizedCost {N nₛ : ℕ} {R : SmoothRetraction I M}
 
 /-- Second-order geodesic Taylor approximation of the trajectory cost (`eq:lin-cost`) about `(x, u)`
 with block-diagonal state-control cost Hessian (`∇²_{xu} φ = 0`). -/
-def secondOrderTrajectoryCost {N : ℕ}
+@[expose] def secondOrderTrajectoryCost {N : ℕ}
     (φ : M × U → ℝ) (h : M → ℝ) (x : Fin (N + 1) → M) (u : Fin N → U)
     (η : ∀ k : Fin (N + 1), TangentSpace I (x k))
     (ξ : ∀ i : Fin N, TangentSpace IU (u i)) : ℝ :=
@@ -600,7 +630,7 @@ lemma secondOrderTrajectoryCost_def {N : ℕ}
 
 /-- Penalized linearized cost (`eq:pen-lin-cost`) for the geodesic local subproblem:
 `L^k(η, ξ; v, s') := Ĉ_{(x^k, u^k)}(η, ξ) + ∑ i, λ_i * P(x_{i+1}^k, v_i, s'_i)`. -/
-def penalizedLinearizedCost {N nₛ : ℕ}
+@[expose] def penalizedLinearizedCost {N nₛ : ℕ}
     (φ : M × U → ℝ) (h : M → ℝ) (lam : Fin N → ℝ)
     (P : ∀ x : M, TangentSpace I x → (Fin nₛ → ℝ) → ℝ)
     (x : Fin (N + 1) → M) (u : Fin N → U)
@@ -630,7 +660,7 @@ lemma penalizedLinearizedCost_def {N nₛ : ℕ}
 * linearized path inequality constraints with non-negative virtual buffer `s'_i`:
   `s(x_i^k, u_i^k) + S_i^k(η_i) + Q_i^k(ξ_i) ≤ s'_i` and `0 ≤ s'_i`,
 * control trust-region ball `‖ξ_i‖ ≤ r^k`. -/
-def IsLOCPFeasible {N nₛ : ℕ}
+@[expose] def IsLOCPFeasible {N nₛ : ℕ}
     {R : SmoothRetraction I M} (f : M × U → M) (s : M × U → Fin nₛ → ℝ)
     (x : Fin (N + 1) → M) (u : Fin N → U)
     (Rinv : ∀ i : Fin N, LocalInverseRetraction R (x i.succ))
@@ -1015,13 +1045,13 @@ variable
   [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
 
 /-- Coordinate vector `[v] ∈ Fin n → ℝ` of `v : TangentSpace I x` in a local basis `b`. -/
-def frameCoords {n : ℕ} {x : M} (b : Module.Basis (Fin n) ℝ (TangentSpace I x))
+@[expose] def frameCoords {n : ℕ} {x : M} (b : Module.Basis (Fin n) ℝ (TangentSpace I x))
     (v : TangentSpace I x) : Fin n → ℝ :=
   b.repr v
 
 /-- Matrix representation `[A] ∈ Matrix (Fin n') (Fin n) ℝ` of a continuous linear operator
 `A : TangentSpace I x →L[ℝ] TangentSpace I' x'` with respect to local bases `b` and `b'`. -/
-def frameMatrix {n n' : ℕ}
+@[expose] def frameMatrix {n n' : ℕ}
     {E' : Type*} [NormedAddCommGroup E'] [NormedSpace ℝ E']
     {H' : Type*} [TopologicalSpace H'] {I' : ModelWithCorners ℝ E' H'}
     {M' : Type*} [TopologicalSpace M'] [ChartedSpace H' M']
@@ -1032,7 +1062,7 @@ def frameMatrix {n n' : ℕ}
   LinearMap.toMatrix b b' A.toLinearMap
 
 /-- Riemannian metric Gram matrix `G_{ij}(x) = ⟪b i, b j⟫_ℝ` in a local basis `b`. -/
-def gramMatrix {n : ℕ} {x : M} (b : Module.Basis (Fin n) ℝ (TangentSpace I x)) :
+@[expose] def gramMatrix {n : ℕ} {x : M} (b : Module.Basis (Fin n) ℝ (TangentSpace I x)) :
     Matrix (Fin n) (Fin n) ℝ :=
   Matrix.of fun i j ↦ inner ℝ (b i) (b j)
 
@@ -1104,23 +1134,66 @@ structure ISCVXParams where
   /-- Expansion factor `β > 1`. -/
   hβ : 1 < β
 
-/-- Single outer iteration radius update of Algorithm 1 (`alg:iscvx`) given current radius `r^k`
-and merit ratio `ρ^k = ΔJ^k / ΔL^k`. -/
+private example : Nonempty ISCVXParams :=
+  ⟨{ ρ₀ := 1 / 10
+     ρ₁ := 1 / 4
+     ρ₂ := 7 / 10
+     r₁ := 1 / 10
+     α := 2
+     β := 3
+     hρ₀ := by norm_num
+     hρ₀₁ := by norm_num
+     hρ₁₂ := by norm_num
+     hρ₂ := by norm_num
+     hr₁ := by norm_num
+     hα := by norm_num
+     hβ := by norm_num }⟩
+
+/-- Single iteration trust-region radius update of Algorithm 1 (`root.tex:443–453`) given current
+radius `r^k` and merit ratio `ρ^k = ΔJ^k / ΔL^k`: rejected steps (`ρ < ρ₀`) contract to `r / α`
+without applying the `r₁` floor, whereas accepted steps (`ρ₀ ≤ ρ`) apply the `max · r₁` floor. -/
 def iscvxNextRadius (params : ISCVXParams) (r ρ : ℝ) : ℝ :=
   if ρ < params.ρ₀ then
-    max (r / params.α) params.r₁
+    r / params.α
   else
-    let rRaw := if ρ < params.ρ₁ then r / params.α else if ρ < params.ρ₂ then r else params.β * r
-    max rRaw params.r₁
+    max (if ρ < params.ρ₁ then r / params.α else if ρ < params.ρ₂ then r else params.β * r)
+      params.r₁
 
-/-- The updated trust-region radius in Algorithm 1 always satisfies `r^{k+1} ≥ r₁ > 0`. -/
-theorem iscvxNextRadius_ge_r1 (params : ISCVXParams) (r ρ : ℝ) :
+lemma iscvxNextRadius_def (params : ISCVXParams) (r ρ : ℝ) :
+    iscvxNextRadius params r ρ =
+      if ρ < params.ρ₀ then
+        r / params.α
+      else
+        max (if ρ < params.ρ₁ then r / params.α else if ρ < params.ρ₂ then r else params.β * r)
+          params.r₁ := by
+  rfl
+
+/-- For accepted outer iterations (`ρ₀ ≤ ρ`), the updated trust-region radius in Algorithm 1
+always satisfies `r^{k+1} ≥ r₁ > 0`. -/
+theorem iscvxNextRadius_ge_r1 (params : ISCVXParams) (r ρ : ℝ) (hρ : params.ρ₀ ≤ ρ) :
     params.r₁ ≤ iscvxNextRadius params r ρ := by
+  have hnot : ¬ ρ < params.ρ₀ := not_lt.mpr hρ
+  simp only [iscvxNextRadius, hnot, ↓reduceIte]
+  exact le_max_right _ _
+
+/-- For rejected trust-region steps (`ρ < ρ₀`), Algorithm 1 sets `r^k ← r^k / α` without applying
+the `r₁` floor. -/
+theorem iscvxNextRadius_of_lt_rho0 (params : ISCVXParams) (r ρ : ℝ) (hρ : ρ < params.ρ₀) :
+    iscvxNextRadius params r ρ = r / params.α := by
+  simp [iscvxNextRadius, hρ]
+
+/-- The trust-region radius remains strictly positive whenever `0 < r`. -/
+theorem iscvxNextRadius_pos (params : ISCVXParams) {r : ℝ} (hr : 0 < r) (ρ : ℝ) :
+    0 < iscvxNextRadius params r ρ := by
   unfold iscvxNextRadius
-  split_ifs <;> exact le_max_right _ _
+  split_ifs
+  · exact div_pos hr (lt_trans zero_lt_one params.hα)
+  · exact lt_of_lt_of_le params.hr₁ (le_max_right _ _)
+  · exact lt_of_lt_of_le params.hr₁ (le_max_right _ _)
+  · exact lt_of_lt_of_le params.hr₁ (le_max_right _ _)
 
 /-- Accepted trajectory update of Algorithm 1 (`alg:iscvx`) via retractions `RM`, `RU`. -/
-def iscvxAcceptUpdate {N : ℕ}
+@[expose] def iscvxAcceptUpdate {N : ℕ}
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {H : Type*} [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
     {M : Type*} [TopologicalSpace M] [ChartedSpace H M]
@@ -1145,8 +1218,8 @@ theorem iscvxAcceptUpdate_zero {N : ℕ}
     {U : Type*} [TopologicalSpace U] [ChartedSpace HU U]
     (RM : SmoothRetraction I M) (RU : SmoothRetraction IU U)
     (x : Fin (N + 1) → M) (u : Fin N → U) :
-    iscvxAcceptUpdate RM RU x u 0 0 = (x, u) := by
-  simp [iscvxAcceptUpdate]
+    iscvxAcceptUpdate RM RU x u 0 0 = (x, u) :=
+  Prod.ext (funext fun k ↦ RM.map_zero' (x k)) (funext fun i ↦ RU.map_zero' (u i))
 
 end AlgorithmStep
 

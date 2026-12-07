@@ -1,7 +1,9 @@
 # Combinatorial Control Barrier Functions: Nested Boolean and $p$-choose-$r$ Compositions of Safety Constraints
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Pio Ong, Haejoon Lee, Tamas G. Molnar, Dimitra Panagou, and Aaron D. Ames
-- **Source**: `arXiv:2509.10716v1` (`eess.SY` / `math.OC`), IEEE Control Systems Letters,
+- **Source**: `arXiv:2509.10716v2` (`eess.SY` / `math.OC`), IEEE Control Systems Letters,
   DOI [`10.1109/LCSYS.2025.3640191`](https://doi.org/10.1109/LCSYS.2025.3640191)
 - **Root Module**: `Papers/arxiv-2509.10716.lean` (`namespace Papers.arxiv_2509_10716`)
 
@@ -11,13 +13,13 @@
 
 - **Paper**: Pio Ong, Haejoon Lee, Tamas G. Molnar, Dimitra Panagou, and Aaron D. Ames,
   *"Combinatorial Control Barrier Functions: Nested Boolean and $p$-choose-$r$ Compositions of Safety Constraints"*,
-  `arXiv:2509.10716v1` (DOI: `10.1109/LCSYS.2025.3640191`).
+  `arXiv:2509.10716v2` (DOI: `10.1109/LCSYS.2025.3640191`).
 
 ---
 
 ### 1. Index Direction $j \ge r$ vs. $j \le r$ in Equation (17) (Theorem 1 and Proof)
 
-- **Source Location**: `arXiv:2509.10716v1`, Section III (*Combinatorial Control Barrier Functions*),
+- **Source Location**: `arXiv:2509.10716v2`, Section III (*Combinatorial Control Barrier Functions*),
   Theorem 1 (*Combinatorial Safety*) and Proof of Theorem 1, `version_journal.tex`,
   lines 436–440 and 457–461:
   - Theorem 1 statement (`version_journal.tex`, lines 436–440):
@@ -90,7 +92,7 @@ This directory contains an AI-generated Lean 4 formalization adapted from:
 
 > Pio Ong, Haejoon Lee, Tamas G. Molnar, Dimitra Panagou, and Aaron D. Ames,
 > *"Combinatorial Control Barrier Functions: Nested Boolean and $p$-choose-$r$ Compositions of Safety Constraints"*,
-> `arXiv:2509.10716v1`, <https://arxiv.org/abs/2509.10716>,
+> `arXiv:2509.10716v2`, <https://arxiv.org/abs/2509.10716>,
 > DOI: <https://doi.org/10.1109/LCSYS.2025.3640191>.
 
 - **Copyright**: Copyright © 2025 Pio Ong, Haejoon Lee, Tamas G. Molnar, Dimitra Panagou, and Aaron D. Ames (retained under CC BY 4.0).
@@ -100,7 +102,7 @@ This directory contains an AI-generated Lean 4 formalization adapted from:
 - **Disclaimer of Warranties**: The original work is provided on an "as-is" basis without warranties
   of any kind, as set forth in Section 5 of the CC BY 4.0 legal code.
 - **Modifications**: Mathematical definitions, examples, remarks, propositions, and theorems from
-  `arXiv:2509.10716v1` have been translated and formalized into Lean 4 (`v4.36.0`). No
+  `arXiv:2509.10716v2` have been translated and formalized into Lean 4 (`v4.36.0`). No
   endorsement of this formalization by the original authors is implied.
 
 ---

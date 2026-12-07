@@ -25,34 +25,33 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 # Uniform Continuity Estimates for the Perturbed Risk Process Auxiliary Tail and Total Ruin
 
 This module formalizes the contraction property of the defective renewal operator `T_d`
-(`\label{inequality-K1}`), the `L¹` density perturbation bound (`\label{inequality-K3}`, eq. 24),
-Theorem 3 (`\label{K(u)-theorem}`), the induced uniform continuity bound for the total ruin
-convolution tail `\overline{K * H_1}`, and Example 3 (`\label{Ku-table-example}`) of Lazaros
+(eq. 27), the `L¹` density perturbation bound (eq. 29),
+Theorem 3, the induced uniform continuity bound for the total ruin
+convolution tail `\overline{K * H_1}`, and Example 3 (Table 3) of Lazaros
 Kanellopoulos, *"Some continuity estimates for ruin probability and other ruin-related
 quantities"* (`arXiv:2511.12218v1`), under standard Lean axioms.
 
 ## Main declarations
 
 * `Papers.«arxiv-2511.12218».supDist_perturbedRenewalOp_le`:
-  contraction estimate (`\label{inequality-K1}`) for `T_d` in the uniform distance on `[0, ∞)`.
+  contraction estimate (eq. 27) for `T_d` in the uniform distance on `[0, ∞)`.
 * `Papers.«arxiv-2511.12218».integral_abs_sub_oscillationClaimDensity_le`:
-  `L¹` bound (`\label{inequality-K3}`, eq. 24) on `|a(t) - \tilde{a}(t)|`.
+  `L¹` bound (eq. 29) on `|a(t) - \tilde{a}(t)|`.
 * `Papers.«arxiv-2511.12218».supDist_perturbedAuxTail_le`:
-  Theorem 3 (`\label{K(u)-theorem}`) uniform continuity estimate for `\overline{K}(u)`.
+  Theorem 3 uniform continuity estimate for `\overline{K}(u)`.
 * `Papers.«arxiv-2511.12218».supDist_perturbedConvolutionTail_le`:
   uniform continuity estimate for the total ruin convolution tail `\overline{K * H_1}(u)`.
 * `Papers.«arxiv-2511.12218».hyperexpExample3Law`,
   `Papers.«arxiv-2511.12218».integral_id_hyperexpExample3Law`,
   `Papers.«arxiv-2511.12218».perturbedAuxTail_exp_vs_hyperexp_bound`:
-  Example 3 hyperexponential vs. exponential comparison (`\label{Ku-table-example}`).
+  Example 3 hyperexponential vs. exponential comparison (Table 3).
 
 ## Source correspondence
 
-* Section 4.1, `\label{inequality-K1}`, `\label{inequality-K3}`, Theorem 3 (`\label{K(u)-theorem}`),
-  and total ruin bound (lines 674–722): `supDist_perturbedRenewalOp_le`,
-  `integral_abs_sub_oscillationClaimDensity_le`, `supDist_perturbedAuxTail_le`,
-  `supDist_perturbedConvolutionTail_le`.
-* Section 4.1, Example 3 (`\label{Ku-table-example}`, lines 724–747):
+* Section 4.1, eqs. (27)–(29), Theorem 3, and total ruin bound (lines 674–722):
+  `supDist_perturbedRenewalOp_le`, `integral_abs_sub_oscillationClaimDensity_le`,
+  `supDist_perturbedAuxTail_le`, `supDist_perturbedConvolutionTail_le`.
+* Section 4.1, Example 3 (Table 3, lines 724–747):
   `hyperexpExample3Law`, `integral_id_hyperexpExample3Law`,
   `perturbedAuxTail_exp_vs_hyperexp_bound`.
 -/
@@ -62,16 +61,16 @@ public section
 noncomputable section
 
 open Filter Function MeasureTheory ProbabilityTheory Set
+open PaperLib.MeasureTheory.Measure
 open scoped ENNReal NNReal Topology
 
 namespace Papers.arxiv_2511_12218
 
-/-! ### Section 1: Contraction of `T_d` and Density `L¹` Bound
-(`\label{inequality-K1}`, `\label{inequality-K3}`) -/
+/-! ### Section 1: Contraction of `T_d` and Density `L¹` Bound (eqs. 27, 29) -/
 
 section OperatorAndDensityBound
 
-/-- Contraction estimate (`\label{inequality-K1}`):
+/-- Contraction estimate (eq. 27):
 `supDist (perturbedRenewalOp lam c D μX x) (perturbedRenewalOp lam c D μX y) ≤
   claimLoadRatio lam μX c * supDist x y`. -/
 theorem supDist_perturbedRenewalOp_le {lam c D : ℝ} {μX : Measure ℝ} [IsFiniteMeasure μX]
@@ -130,27 +129,27 @@ private lemma integral_Ioi_abs_sub_integratedTailDensity_le {ν₁ ν₂ : Measu
     (h_supp₂ : ν₂ (Set.Iio 0) = 0)
     (h_int₁ : Integrable (fun x : ℝ ↦ |x|) ν₁) (h_int₂ : Integrable (fun x : ℝ ↦ |x|) ν₂)
     (h_pos₁ : 0 < ∫ x, x ∂ν₁) (h_pos₂ : 0 < ∫ x, x ∂ν₂) :
-    (∫ t in Set.Ioi (0 : ℝ), |ν₁.integratedTailDensity t - ν₂.integratedTailDensity t|) ≤
+    (∫ t in Set.Ioi (0 : ℝ), |integratedTailDensity ν₁ t - integratedTailDensity ν₂ t|) ≤
       kantorovichDist ν₁ ν₂ / (∫ x, x ∂ν₁) +
         |(∫ x, x ∂ν₂) - (∫ x, x ∂ν₁)| / (∫ x, x ∂ν₁) := by
   set m₁ := ∫ x, x ∂ν₁
   set m₂ := ∫ x, x ∂ν₂
-  have hi_tail₁ := ν₁.integrableOn_Ioi_measureReal_Ioi h_int₁ 0
-  have hi_tail₂ := ν₂.integrableOn_Ioi_measureReal_Ioi h_int₂ 0
+  have hi_tail₁ := integrableOn_Ioi_measureReal_Ioi h_int₁ 0
+  have hi_tail₂ := integrableOn_Ioi_measureReal_Ioi h_int₂ 0
   have hi_diff : IntegrableOn
-      (fun t ↦ |ν₁.integratedTailDensity t - ν₂.integratedTailDensity t|) (Set.Ioi 0) :=
-    ((Measure.integrable_integratedTailDensity h_int₁).sub
-      (Measure.integrable_integratedTailDensity h_int₂)).norm.integrableOn
+      (fun t ↦ |integratedTailDensity ν₁ t - integratedTailDensity ν₂ t|) (Set.Ioi 0) :=
+    ((integrable_integratedTailDensity h_int₁).sub
+      (integrable_integratedTailDensity h_int₂)).norm.integrableOn
   have hi_1 : IntegrableOn (fun t ↦ |ν₁.real (Set.Ioi t) - ν₂.real (Set.Ioi t)| / m₁) (Set.Ioi 0) :=
     (hi_tail₁.sub hi_tail₂).norm.div_const m₁
   have hi_2 : IntegrableOn (fun t ↦ (|m₂ - m₁| / (m₁ * m₂)) * ν₂.real (Set.Ioi t)) (Set.Ioi 0) :=
     hi_tail₂.const_mul _
-  calc (∫ t in Set.Ioi (0 : ℝ), |ν₁.integratedTailDensity t - ν₂.integratedTailDensity t|)
+  calc (∫ t in Set.Ioi (0 : ℝ), |integratedTailDensity ν₁ t - integratedTailDensity ν₂ t|)
       ≤ ∫ t in Set.Ioi (0 : ℝ), (|ν₁.real (Set.Ioi t) - ν₂.real (Set.Ioi t)| / m₁ +
           (|m₂ - m₁| / (m₁ * m₂)) * ν₂.real (Set.Ioi t)) := by
         refine setIntegral_mono_on hi_diff (hi_1.add hi_2) measurableSet_Ioi fun t (ht : 0 < t) ↦ ?_
-        rw [Measure.integratedTailDensity_of_pos ht (measure_lt_top ν₁ _) h_pos₁.ne',
-          Measure.integratedTailDensity_of_pos ht (measure_lt_top ν₂ _) h_pos₂.ne']
+        rw [integratedTailDensity_of_pos ht (measure_lt_top ν₁ _) h_pos₁,
+          integratedTailDensity_of_pos ht (measure_lt_top ν₂ _) h_pos₂]
         have hsplit : ν₁.real (Set.Ioi t) / m₁ - ν₂.real (Set.Ioi t) / m₂ =
             (ν₁.real (Set.Ioi t) - ν₂.real (Set.Ioi t)) / m₁ +
               ((m₂ - m₁) / (m₁ * m₂)) * ν₂.real (Set.Ioi t) := by
@@ -165,7 +164,7 @@ private lemma integral_Ioi_abs_sub_integratedTailDensity_le {ν₁ ν₂ : Measu
         rw [integral_add hi_1 hi_2, integral_div, integral_const_mul]
     _ = kantorovichDist ν₁ ν₂ / m₁ + |m₂ - m₁| / m₁ := by
         rw [kantorovichDist_eq_survival ν₁ ν₂,
-          ν₂.setIntegral_Ioi_zero_measureReal_Ioi h_supp₂ h_int₂]
+          setIntegral_Ioi_zero_measureReal_Ioi h_supp₂ h_int₂]
         have h_cancel : (|m₂ - m₁| / (m₁ * m₂)) * m₂ = |m₂ - m₁| / m₁ := by
           field_simp [h_pos₁.ne', h_pos₂.ne']
         rw [h_cancel]
@@ -195,13 +194,13 @@ private lemma integral_Ioi_abs_sub_oscillationDensity_le {c D₁ D₂ : ℝ}
     rw [oscillationLaw_apply, TauCeti.Probability.integral_id_expMeasure (div_pos hc hD₂), inv_div]
   have h_eq : (∫ s in Set.Ioi (0 : ℝ),
         |oscillationDensity c D₁ s - oscillationDensity c D₂ s|) =
-      ∫ s in Set.Ioi (0 : ℝ), |H₁.integratedTailDensity s - H₂.integratedTailDensity s| := by
+      ∫ s in Set.Ioi (0 : ℝ), |integratedTailDensity H₁ s - integratedTailDensity H₂ s| := by
     refine setIntegral_congr_fun measurableSet_Ioi fun s (hs : 0 < s) ↦ ?_
     dsimp only [H₁, H₂]
     rw [oscillationDensity_apply, ite_eq_left hs, oscillationDensity_apply, ite_eq_left hs,
       oscillationLaw_apply, oscillationLaw_apply,
-      Measure.integratedTailDensity_expMeasure_of_pos (div_pos hc hD₁) hs,
-      Measure.integratedTailDensity_expMeasure_of_pos (div_pos hc hD₂) hs]
+      integratedTailDensity_expMeasure_of_pos (div_pos hc hD₁) hs,
+      integratedTailDensity_expMeasure_of_pos (div_pos hc hD₂) hs]
   have h_b := integral_Ioi_abs_sub_integratedTailDensity_le (hH_supp D₂)
     (hH_int D₁ hD₁) (hH_int D₂ hD₂) (hH₁_mean ▸ div_pos hD₁ hc) (hH₂_mean ▸ div_pos hD₂ hc)
   rw [← h_eq, hH₁_mean, hH₂_mean] at h_b
@@ -209,7 +208,7 @@ private lemma integral_Ioi_abs_sub_oscillationDensity_le {c D₁ D₂ : ℝ}
   have hsub : D₂ / c - D₁ / c = (D₂ - D₁) / c := by ring
   rw [hsub, abs_div, abs_of_pos hc]; field_simp [hc.ne', hD₁.ne']
 
-/-- Density `L¹` bound (`\label{inequality-K3}`, eq. 24). -/
+/-- Density `L¹` bound (Section 4.1, eq. 29). -/
 theorem integral_abs_sub_oscillationClaimDensity_le {c D₁ D₂ : ℝ} {μ₁ μ₂ : Measure ℝ}
     [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
     (h_supp₁ : μ₁ (Set.Iio 0) = 0) (h_supp₂ : μ₂ (Set.Iio 0) = 0)
@@ -224,16 +223,16 @@ theorem integral_abs_sub_oscillationClaimDensity_le {c D₁ D₂ : ℝ} {μ₁ �
         |(∫ x, x ∂μ₂) - (∫ x, x ∂μ₁)| / (∫ x, x ∂μ₁) := by
   let h₁ := oscillationDensity c D₁
   let h₂ := oscillationDensity c D₂
-  let f₁ := μ₁.integratedTailDensity
-  let f₂ := μ₂.integratedTailDensity
+  let f₁ := integratedTailDensity μ₁
+  let f₂ := integratedTailDensity μ₂
   have hh₁_nn := oscillationDensity_nonneg hc hD₁
   have hh₂_nn := oscillationDensity_nonneg hc hD₂
-  have hf₁_nn := Measure.integratedTailDensity_nonneg_of_integral_nonneg (μ := μ₁) h_pos₁.le
-  have hf₂_nn := Measure.integratedTailDensity_nonneg_of_integral_nonneg (μ := μ₂) h_pos₂.le
+  have hf₁_nn := integratedTailDensity_nonneg μ₁
+  have hf₂_nn := integratedTailDensity_nonneg μ₂
   have hh₁_int := integrable_oscillationDensity hc hD₁
   have hh₂_int := integrable_oscillationDensity hc hD₂
-  have hf₁_int := Measure.integrable_integratedTailDensity h_int₁
-  have hf₂_int := Measure.integrable_integratedTailDensity h_int₂
+  have hf₁_int := integrable_integratedTailDensity h_int₁
+  have hf₂_int := integrable_integratedTailDensity h_int₂
   let ν_pos : Measure ℝ := volume.restrict (Set.Ioi (0 : ℝ))
   let K₁ : ℝ → ℝ → ℝ≥0∞ := fun t z ↦
     if z < t then ENNReal.ofReal (|h₁ (t - z) - h₂ (t - z)| * f₁ z) else 0
@@ -244,13 +243,13 @@ theorem integral_abs_sub_oscillationClaimDensity_le {c D₁ D₂ : ℝ} {μ₁ �
       ((((measurable_oscillationDensity c D₁).comp (measurable_fst.sub measurable_snd)).sub
           ((measurable_oscillationDensity c D₂).comp
             (measurable_fst.sub measurable_snd))).norm.mul
-        ((Measure.measurable_integratedTailDensity μ₁).comp measurable_snd)).ennreal_ofReal
+        ((measurable_integratedTailDensity μ₁).comp measurable_snd)).ennreal_ofReal
       measurable_const
   have hK₂_m : Measurable (Function.uncurry K₂) :=
     Measurable.ite (measurableSet_lt measurable_snd measurable_fst)
       (((measurable_oscillationDensity c D₂).comp (measurable_fst.sub measurable_snd)).mul
-        (((Measure.measurable_integratedTailDensity μ₁).comp measurable_snd).sub
-          ((Measure.measurable_integratedTailDensity μ₂).comp
+        (((measurable_integratedTailDensity μ₁).comp measurable_snd).sub
+          ((measurable_integratedTailDensity μ₂).comp
             measurable_snd)).norm).ennreal_ofReal
       measurable_const
   have h_ptwise : ∀ t ∈ Set.Ioi (0 : ℝ),
@@ -265,18 +264,18 @@ theorem integral_abs_sub_oscillationClaimDensity_le {c D₁ D₂ : ℝ} {μ₁ �
         · positivity
     have hi_prod : ∀ (D : ℝ) (hD : 0 < D) (μ : Measure ℝ) [IsProbabilityMeasure μ],
         Integrable (fun x : ℝ ↦ |x|) μ → (0 < ∫ x, x ∂μ) →
-        IntegrableOn (fun z ↦ oscillationDensity c D (t - z) * μ.integratedTailDensity z)
-          (Set.Ioo 0 t) := fun D hD μ _ hint hpos ↦
-      ((Measure.integrable_integratedTailDensity hint).integrableOn.const_mul (c / D)).mono'
+        IntegrableOn (fun z ↦ oscillationDensity c D (t - z) * integratedTailDensity μ z)
+          (Set.Ioo 0 t) := fun D hD μ _ hint _ ↦
+      ((integrable_integratedTailDensity hint).integrableOn.const_mul (c / D)).mono'
         (((measurable_oscillationDensity c D).comp (measurable_const.sub measurable_id) |>.mul
-          (Measure.measurable_integratedTailDensity μ)).aestronglyMeasurable.restrict)
+          (measurable_integratedTailDensity μ)).aestronglyMeasurable.restrict)
         (ae_of_all _ fun z ↦ by
           rw [Real.norm_of_nonneg (mul_nonneg (oscillationDensity_nonneg hc hD _)
-            (Measure.integratedTailDensity_nonneg_of_integral_nonneg hpos.le z))]
+            (integratedTailDensity_nonneg μ z))]
           exact mul_le_mul_of_nonneg_right (hh_le D hD _)
-            (Measure.integratedTailDensity_nonneg_of_integral_nonneg hpos.le z))
+            (integratedTailDensity_nonneg μ z))
     have ha_eq : ∀ (D : ℝ) (μ : Measure ℝ), oscillationClaimDensity c D μ t =
-        ∫ z in Set.Ioo 0 t, oscillationDensity c D (t - z) * μ.integratedTailDensity z :=
+        ∫ z in Set.Ioo 0 t, oscillationDensity c D (t - z) * integratedTailDensity μ z :=
       fun D μ ↦ by
         rw [oscillationClaimDensity_apply, ite_eq_left ht, integral_Ioc_eq_integral_Ioo]
         exact setIntegral_congr_fun measurableSet_Ioo fun z hz ↦ by
@@ -293,10 +292,10 @@ theorem integral_abs_sub_oscillationClaimDensity_le {c D₁ D₂ : ℝ} {μ₁ �
         ((((measurable_oscillationDensity c D₁).comp (measurable_const.sub measurable_id)).sub
             ((measurable_oscillationDensity c D₂).comp
               (measurable_const.sub measurable_id))).norm.mul
-          (Measure.measurable_integratedTailDensity μ₁)).add
+          (measurable_integratedTailDensity μ₁)).add
           (((measurable_oscillationDensity c D₂).comp (measurable_const.sub measurable_id)).mul
-            ((Measure.measurable_integratedTailDensity μ₁).sub
-              (Measure.measurable_integratedTailDensity μ₂)).norm)
+            ((measurable_integratedTailDensity μ₁).sub
+              (measurable_integratedTailDensity μ₂)).norm)
       refine (hd1.add hd2).mono' h_dom_meas.aestronglyMeasurable.restrict (ae_of_all _ fun z ↦ ?_)
       rw [Real.norm_of_nonneg (add_nonneg (mul_nonneg (abs_nonneg _) (hf₁_nn z))
         (mul_nonneg (hh₂_nn _) (abs_nonneg _)))]
@@ -343,7 +342,7 @@ theorem integral_abs_sub_oscillationClaimDensity_le {c D₁ D₂ : ℝ} {μ₁ �
         ((((measurable_oscillationDensity c D₁).comp (measurable_const.sub measurable_id)).sub
             ((measurable_oscillationDensity c D₂).comp
               (measurable_const.sub measurable_id))).norm.mul
-          (Measure.measurable_integratedTailDensity μ₁)).ennreal_ofReal
+          (measurable_integratedTailDensity μ₁)).ennreal_ofReal
       rw [h1, h2, ← lintegral_add_left hm_k1]
       refine setLIntegral_congr_fun measurableSet_Ioo fun z _ ↦ ?_
       rw [← ENNReal.ofReal_add (mul_nonneg (abs_nonneg _) (hf₁_nn z))
@@ -384,10 +383,10 @@ theorem integral_abs_sub_oscillationClaimDensity_le {c D₁ D₂ : ℝ} {μ₁ �
             ← ofReal_integral_eq_lintegral_ofReal hi_mul
               (ae_of_all _ fun _ ↦ mul_nonneg (abs_nonneg _) (hf₁_nn z)),
             integral_mul_const, mul_comm]
-    have hf₁_ioi : (∫ a in Set.Ioi (0 : ℝ), μ₁.integratedTailDensity a) = 1 := by
+    have hf₁_ioi : (∫ a in Set.Ioi (0 : ℝ), integratedTailDensity μ₁ a) = 1 := by
       rw [setIntegral_eq_integral_of_forall_compl_eq_zero (fun x (hx : x ∉ Set.Ioi 0) ↦
-        Measure.integratedTailDensity_of_nonpos μ₁ (not_lt.mp hx))]
-      exact Measure.integral_integratedTailDensity h_supp₁ h_int₁ h_pos₁
+        integratedTailDensity_of_nonpos μ₁ (not_lt.mp hx))]
+      exact integral_integratedTailDensity h_supp₁ h_int₁ h_pos₁
     rw [setLIntegral_congr_fun measurableSet_Ioi h_inner,
       ← ofReal_integral_eq_lintegral_ofReal (hf₁_int.integrableOn.mul_const _)
         (ae_of_all _ fun z ↦ mul_nonneg (hf₁_nn z) (integral_nonneg fun _ ↦ abs_nonneg _)),
@@ -488,7 +487,7 @@ private lemma integral_Ioi_sub_add_Ioc_abs_le {g₁ g₂ k : ℝ → ℝ} {u : �
           (hd_int.mono_set Set.Ioc_subset_Ioi_self) (hd_int.mono_set (Set.Ioi_subset_Ioi hu)),
           Set.Ioc_union_Ioi_eq_Ioi hu]
 
-/-- **Theorem 3** (`\label{K(u)-theorem}`): uniform continuity estimate for `\overline{K}(u)`. -/
+/-- **Theorem 3** (Section 4.1): uniform continuity estimate for `\overline{K}(u)`. -/
 theorem supDist_perturbedAuxTail_le {lam₁ lam₂ c D₁ D₂ : ℝ} {μ₁ μ₂ : Measure ℝ}
     [IsProbabilityMeasure μ₁] [IsProbabilityMeasure μ₂]
     (h_supp₁ : μ₁ (Set.Iio 0) = 0) (h_supp₂ : μ₂ (Set.Iio 0) = 0)
@@ -750,7 +749,7 @@ theorem supDist_perturbedConvolutionTail_le {lam₁ lam₂ c D₁ D₂ : ℝ} {�
     integral_Ioi_abs_sub_oscillationDensity_le hc hD₁ hD₂]
 
 /-- Hyperexponential mixture claim law `\overline{F}_{\widetilde{X}}(t) =
-\frac{1}{2} e^{-2t} + \frac{1}{2} e^{-6t}` in Example 3 (`\label{Ku-table-example}`). -/
+\frac{1}{2} e^{-2t} + \frac{1}{2} e^{-6t}` in Example 3 (Section 4.1, Table 3). -/
 def hyperexpExample3Law : Measure ℝ :=
   (ENNReal.ofReal (1 / 2) • expMeasure 2) + (ENNReal.ofReal (1 / 2) • expMeasure 6)
 
@@ -800,7 +799,7 @@ theorem integral_id_hyperexpExample3Law :
   · rw [TauCeti.Probability.integral_id_expMeasure (by norm_num : (0 : ℝ) < 3)]
     norm_num
 
-/-- Explicit Theorem 3 bound in Example 3 (`\label{Ku-table-example}`) for `0 < D₂ ≤ D₁`, `c = 1`,
+/-- Explicit Theorem 3 bound in Example 3 (Section 4.1, Table 3) for `0 < D₂ ≤ D₁`, `c = 1`,
 `\lambda_1 = \lambda_2 = 3/2` (`\theta = 1`), `F = Exp(3)`, and
 `\widetilde{F} = \frac{1}{2} Exp(2) + \frac{1}{2} Exp(6)`. -/
 theorem perturbedAuxTail_exp_vs_hyperexp_bound {D₁ D₂ : ℝ} (hD₂ : 0 < D₂) (hD₁₂ : D₂ ≤ D₁) :

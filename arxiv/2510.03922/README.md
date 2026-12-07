@@ -1,6 +1,8 @@
-# The Critical Curve of Long-Range Percolation on Oriented Trees (`arXiv:2510.03922v1`)
+# The Critical Curve of Long-Range Percolation on Oriented Trees (`arXiv:2510.03922v3`)
 
-Lean 4 formalization of Olivier Couronné, Sandro Gallo, and Leonardo T. Rolla, *"The critical curve of long-range percolation on oriented trees"* (`arXiv:2510.03922v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Olivier Couronné, Sandro Gallo, and Leonardo T. Rolla, *"The critical curve of long-range percolation on oriented trees"* (`arXiv:2510.03922v3`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
@@ -27,17 +29,17 @@ Lean 4 formalization of Olivier Couronné, Sandro Gallo, and Leonardo T. Rolla, 
 - **Title**: *The critical curve of long-range percolation on oriented trees*
 - **Author(s)**: Olivier Couronné, Sandro Gallo, Leonardo T. Rolla
 - **Copyright**: Copyright © 2025 Olivier Couronné, Sandro Gallo, Leonardo T. Rolla (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.03922 (`arXiv:2510.03922v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2510.03922 (`arXiv:2510.03922v3`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- Every theorem, lemma, proposition, and corollary in Sections 1–3 of `arXiv:2510.03922v1` is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms.
+- Every theorem, lemma, proposition, and corollary in Sections 1–3 of `arXiv:2510.03922v3` is formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms.
 - In Section 1 (`conj:convexity`) and Section 3 (`\eqref{eq:assumption_conjecture}`), the paper's unproved convexity conjecture and its supporting conditional-probability ansatz are stated as explicit `Prop` definitions (`ConjectureConvexity` and the asymptotic `AssumptionConjecture`), with both the conditional implication (`conjectureConvexity_of_assumption`) and the unconditional proofs for $k = 2$ (`assumptionConjecture_two`, `conjectureConvexity_two`) formalized.
 - Numerical plot figures (`Figure 1` / `k2pdf` and `Figure 2` / `fig1.pdf`) are illustrative visualizations of Theorem `thm:multi-edges` and Theorem `thm:bounds` and contain no separate mathematical claims beyond those proved theorems.
-- See `## Formalization Notes` for two mathematical discrepancies in `arXiv:2510.03922v1` (the general-$l$ lower bound in Theorem `thm:bounds` when $l \ge 2$ and $l \nmid (k - l)$, and the all-$n > k$ quantifier in line 706 `\eqref{eq:assumption_conjecture}`), each accompanied by a compiling counterexample on the genuine percolation carrier and its repaired formalization.
+- See `## Formalization Notes` for two mathematical discrepancies in `arXiv:2510.03922v3` (the general-$l$ lower bound in Theorem `thm:bounds` when $l \ge 2$ and $l \nmid (k - l)$, and the all-$n > k$ quantifier in line 706 `\eqref{eq:assumption_conjecture}`), each accompanied by a compiling counterexample on the genuine percolation carrier and its repaired formalization.
 
 ## Module Architecture
 

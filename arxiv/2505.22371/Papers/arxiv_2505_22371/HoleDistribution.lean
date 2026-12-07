@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Johannes Lederer, Anne Sabourin, Mahsa
    Taheri, "Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees",
-   arXiv:2505.22371 (v1), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
+   arXiv:2505.22371 (v2), https://arxiv.org/abs/2505.22371. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,7 +43,7 @@ ratio, regular variation of survival, and `tailQuantile` jump discontinuities re
 
 ## Source correspondence & errata
 
-Corresponds to `arXiv:2505.22371v1`, `Appendix.tex` `\label{sec:counterExample}`. See
+Corresponds to `arXiv:2505.22371v2`, `Appendix.tex` `\label{sec:counterExample}`. See
 `counterexample_holePareto_piecewise_displays` and `README.md#formalization-notes` regarding
 the gap-interval piecewise generative and CDF displays in `Appendix.tex` lines 98–112.
 -/

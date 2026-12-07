@@ -1,5 +1,7 @@
 # Synchrony in Firing Rate Neural Networks with Multiple Delays: A Harmonic Balance Approach
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of S. Coombes and H. G. E. Meijer, *"Synchrony in firing rate neural networks with multiple delays: A harmonic balance approach"* (`arXiv:2509.22495`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
@@ -25,7 +27,7 @@ The notes below record mathematical statement discrepancies observed in the comp
 - **Title**: *Synchrony in firing rate neural networks with multiple delays: A harmonic balance approach*
 - **Author(s)**: S Coombes, H G E Meijer
 - **Copyright**: Copyright © 2025 S Coombes, H G E Meijer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.22495 (`arXiv:2509.22495`); arXiv math.DS (2025)
+- **Source**: https://arxiv.org/abs/2509.22495 (`arXiv:2509.22495v1`); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Code License**: Apache License 2.0 (`Apache-2.0`) (https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).

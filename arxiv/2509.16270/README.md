@@ -1,13 +1,14 @@
 # Equivalence of Halting Problem to Convergence of Power Series (`arXiv:2509.16270v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains the Lean 4 formalization of Antonio Joaquim Fernandes, *Equivalence of
 Halting Problem to Convergence of Power Series* (`arXiv:2509.16270v1`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`). **Note:** **Theorems 4, 5, and 6** of
 `arXiv:2509.16270v1` are irreparably false as stated under the paper's standing assumptions; this
 formalization proves all sound definitions, constructions, and results (Sections 2–3 and the
 logically independent Corollary 3) and commits standard-Lean-axioms disproofs of Theorems 4, 5, and
-6 together with standing-hypothesis non-vacuity witnesses (see `## Refuted Key Results` and
-`## Formalization Notes` below).
+6 together with standing-hypothesis non-vacuity witnesses (see `## Formalization Notes` below).
 
 ## Source & Attribution
 
@@ -21,58 +22,15 @@ logically independent Corollary 3) and commits standard-Lean-axioms disproofs of
   AI-generated mathematical formalization adapted from the source preprint. No endorsement by or
   affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Three central theorems in Sections 4 and 5 of `arXiv:2509.16270v1` are false under all standing and
-local hypotheses of the paper and are formally refuted under standard Lean axioms (`propext`,
-`Classical.choice`, `Quot.sound`); full mathematical details are recorded in `## Formalization Notes`
-below:
-
-- **Theorem 4 (`main.tex:291–299`, `arXiv:2509.16270v1`)**: Program $Q$'s linear threshold check
-  $|S_N(1)| > N$ ($N \ge 1$) need not halt when $S(1)$ diverges (either with bounded partial sums,
-  $a_n = (-1)^n$, or with unbounded partial sums $S_N(1) = N / 2 \to \infty$, $a_0 = 0$,
-  $a_n = 1/2$), and can halt when $S(1)$ converges ($a_0 = 2$, $a_n = 0$ for $n \ge 1$). Disproved
-  by `Papers.arxiv_2509_16270.refute_theorem4_divergent_implies_programQ_halts`,
-  `Papers.arxiv_2509_16270.refute_theorem4_unbounded_implies_programQ_halts`,
-  `Papers.arxiv_2509_16270.refute_theorem4_program_form`,
-  `Papers.arxiv_2509_16270.counterexample_theorem4_diverges_bounded_not_halts`,
-  `Papers.arxiv_2509_16270.counterexample_theorem4_diverges_unbounded_not_halts`, and
-  `Papers.arxiv_2509_16270.counterexample_theorem4_converges_but_halts`, with standing-hypothesis
-  non-vacuity `Papers.arxiv_2509_16270.nonvacuity_section4_computable_real_series`.
-- **Theorem 5 (`main.tex:303–361`, `arXiv:2509.16270v1`)**: No computable (or partial computable
-  on valid codes) transformation maps codes for arbitrary computable power series $S(z)$ to
-  programs $P_S$ halting iff $S(1)$ diverges (nor with reversed halting polarity); moreover, the
-  literal Step 2(b) finite Cauchy check with $N \le k$ never triggers on any series (taking
-  $N = k$), and Steps 1 and 4 misclassify convergence at $z = 1$ as $\Pi_2$ (and divergence as
-  $\Sigma_2$), whereas convergence at $z = 1$ is $\emptyset''$-hard ($\Sigma^0_2$-hard) and hence
-  neither $\Pi^0_2$ nor $\Delta^0_2$. Disproved by
-  `Papers.arxiv_2509_16270.refute_theorem5_no_computable_reduction`,
-  `Papers.arxiv_2509_16270.refute_theorem5_no_partrec_reduction`,
-  `Papers.arxiv_2509_16270.refute_theorem5_opposite_polarity`,
-  `Papers.arxiv_2509_16270.refute_theorem5_no_computable_reduction_complex`,
-  `Papers.arxiv_2509_16270.refute_theorem5_no_partrec_reduction_complex`,
-  `Papers.arxiv_2509_16270.counterexample_theorem5_step2_literal_never_halts`,
-  `Papers.arxiv_2509_16270.refute_theorem5_step4_not_pi2_sigma2`, and
-  `Papers.arxiv_2509_16270.refute_theorem5_step4_canonical_not_pi2_sigma2`, with
-  standing-hypothesis non-vacuity `Papers.arxiv_2509_16270.nonvacuity_section4_computable_real_series`
-  and `Papers.arxiv_2509_16270.nonvacuity_section5_code_sets`.
-- **Theorem 6 (`main.tex:365–381`, `arXiv:2509.16270v1`)**: Determining whether an arbitrary
-  computable power series converges at $z = 1$, at a fixed $z_0 \neq 0$, at some $z \neq 0$, or
-  everywhere on $\mathbb{C}$ is strictly harder than the Halting Problem under both Turing
-  reducibility (`≤ᵀ`) and many-one reducibility (`≤₀`), because $\emptyset''$ many-one reduces to
-  each of these convergence problems whereas the Halting Problem has Turing degree $\emptyset'$.
-  Disproved by `Papers.arxiv_2509_16270.refute_theorem6_not_turingEquivalent_haltingProblem`,
-  `Papers.arxiv_2509_16270.theorem6_strict_turing_hierarchy`,
-  `Papers.arxiv_2509_16270.refute_theorem6_fixed_nonzero`, and
-  `Papers.arxiv_2509_16270.refute_theorem6_everywhere`, with standing-hypothesis non-vacuity
-  `Papers.arxiv_2509_16270.nonvacuity_section5_code_sets`.
-
-All remaining compiled results in `arXiv:2509.16270v1` are formalized in full (zero
-downstream omissions): Theorem 6 (whose proof cites Theorem 5) is itself directly refuted above,
-and Corollary 3 (`main.tex:383–385`, undecidability of convergence of arbitrary computable power
-series) is logically independent of Theorems 4–6 and is proved directly from Section 3.
-
 ## Formalization Notes
+
+Three central theorems in Sections 4 and 5 of `arXiv:2509.16270v1` (Theorems 4, 5, and 6) are
+false under all standing and local hypotheses of the paper and are formally disproved under
+standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). All remaining compiled results
+in `arXiv:2509.16270v1` are formalized in full (zero downstream omissions): Theorem 6 (whose proof
+cites Theorem 5) is itself directly disproved, and Corollary 3 (`main.tex:383–385`, undecidability
+of convergence of arbitrary computable power series) is logically independent of Theorems 4–6 and is
+proved directly from Section 3.
 
 ### 1. Section 2.3, Definition 9(3) and Theorem 2 (`main.tex:143–166`, `arXiv:2509.16270v1`)
 
@@ -106,14 +64,14 @@ rational closed disk $|z| \le q < R$).
 - **Lean 4 formalization** (`Papers/arxiv_2509_16270/PowerSeriesToHalting.lean`):
   - Sound parts: `theorem4_converges_partialSums_bounded`,
     `theorem4_converges_eventually_not_triggers`, and `theorem4_converges_may_not_halt`.
-  - Refutations and counterexamples:
-    `refute_theorem4_divergent_implies_programQ_halts`,
-    `refute_theorem4_unbounded_implies_programQ_halts`,
-    `refute_theorem4_program_form`,
-    `counterexample_theorem4_diverges_bounded_not_halts`,
-    `counterexample_theorem4_diverges_unbounded_not_halts`, and
-    `counterexample_theorem4_converges_but_halts`, with standing-hypothesis non-vacuity
-    `nonvacuity_section4_computable_real_series`.
+  - Disproofs and counterexamples:
+    `Papers.arxiv_2509_16270.refute_theorem4_divergent_implies_programQ_halts`,
+    `Papers.arxiv_2509_16270.refute_theorem4_unbounded_implies_programQ_halts`,
+    `Papers.arxiv_2509_16270.refute_theorem4_program_form`,
+    `Papers.arxiv_2509_16270.counterexample_theorem4_diverges_bounded_not_halts`,
+    `Papers.arxiv_2509_16270.counterexample_theorem4_diverges_unbounded_not_halts`, and
+    `Papers.arxiv_2509_16270.counterexample_theorem4_converges_but_halts`, with standing-hypothesis
+    non-vacuity `Papers.arxiv_2509_16270.nonvacuity_section4_computable_real_series`.
 
 ### 3. Section 4.1, Theorem 5 (`main.tex:303–361`, `arXiv:2509.16270v1`)
 
@@ -148,13 +106,18 @@ rational closed disk $|z| \le q < R$).
      divergence at $z = 1$ is not $\Sigma^0_2$.
 - **Lean 4 formalization** (`PowerSeriesToHalting.lean`, `Sigma2Reduction.lean`,
   `EquivalenceAndUndecidability.lean`):
-  - Impossibility of Theorem 5: `refute_theorem5_no_computable_reduction`,
-    `refute_theorem5_no_partrec_reduction`, `refute_theorem5_opposite_polarity`,
-    `refute_theorem5_no_computable_reduction_complex`, and
-    `refute_theorem5_no_partrec_reduction_complex`.
-  - Literal Step 2(b) refutation: `counterexample_theorem5_step2_literal_never_halts`.
-  - Steps 1 & 4 hierarchy refutations: `exists_sigma2_series_reduction`,
-    `refute_theorem5_step4_not_pi2_sigma2`, and `refute_theorem5_step4_canonical_not_pi2_sigma2`.
+  - Impossibility of Theorem 5: `Papers.arxiv_2509_16270.refute_theorem5_no_computable_reduction`,
+    `Papers.arxiv_2509_16270.refute_theorem5_no_partrec_reduction`,
+    `Papers.arxiv_2509_16270.refute_theorem5_opposite_polarity`,
+    `Papers.arxiv_2509_16270.refute_theorem5_no_computable_reduction_complex`, and
+    `Papers.arxiv_2509_16270.refute_theorem5_no_partrec_reduction_complex`.
+  - Literal Step 2(b) disproof: `Papers.arxiv_2509_16270.counterexample_theorem5_step2_literal_never_halts`.
+  - Steps 1 & 4 hierarchy disproofs: `exists_sigma2_series_reduction`,
+    `Papers.arxiv_2509_16270.refute_theorem5_step4_not_pi2_sigma2`, and
+    `Papers.arxiv_2509_16270.refute_theorem5_step4_canonical_not_pi2_sigma2`, with
+    standing-hypothesis non-vacuity
+    `Papers.arxiv_2509_16270.nonvacuity_section4_computable_real_series` and
+    `Papers.arxiv_2509_16270.nonvacuity_section5_code_sets`.
 
 ### 4. Section 5, Theorem 6 (`main.tex:365–381`, `arXiv:2509.16270v1`)
 
@@ -167,14 +130,18 @@ rational closed disk $|z| \le q < R$).
   $\emptyset''$ many-one reduces simultaneously to computable power series convergence at $z = 1$,
   at any fixed $z_0 \neq 0$, at some $z \neq 0$, and everywhere on $\mathbb{C}$—each of these
   convergence problems has Turing degree strictly above the Halting Problem ($\emptyset' <_T
-  \emptyset'' \le_T \text{Conv}$). Thus none of them is Turing equivalent or many-one equivalent to
-  the Halting Problem. By contrast, Corollary 3 (`main.tex:383–385`, undecidability of convergence
-  for arbitrary computable power series) is true and logically independent of Theorems 4–6,
-  following directly from the valid Section 3 reduction.
+  \emptyset'' \le_T \text{Conv}$), whereas the Halting Problem has Turing degree $\emptyset'$. Thus
+  none of these convergence problems is equivalent to the Halting Problem under either Turing
+  reducibility (`≤ᵀ`) or many-one reducibility (`≤₀`). By contrast, Corollary 3 (`main.tex:383–385`,
+  undecidability of convergence for arbitrary computable power series) is true and logically
+  independent of Theorems 4–6, following directly from the valid Section 3 reduction.
 - **Lean 4 formalization** (`EquivalenceAndUndecidability.lean`):
-  - Refutations of Theorem 6: `refute_theorem6_not_turingEquivalent_haltingProblem`,
-    `theorem6_strict_turing_hierarchy`, `refute_theorem6_fixed_nonzero`, and
-    `refute_theorem6_everywhere`, with standing-hypothesis non-vacuity `nonvacuity_section5_code_sets`.
+  - Disproofs of Theorem 6:
+    `Papers.arxiv_2509_16270.refute_theorem6_not_turingEquivalent_haltingProblem`,
+    `Papers.arxiv_2509_16270.theorem6_strict_turing_hierarchy`,
+    `Papers.arxiv_2509_16270.refute_theorem6_fixed_nonzero`, and
+    `Papers.arxiv_2509_16270.refute_theorem6_everywhere`, with standing-hypothesis non-vacuity
+    `Papers.arxiv_2509_16270.nonvacuity_section5_code_sets`.
   - Sound & independent Corollary 3: `corollary3_undecidable_arbitrary_real_series_at_one`,
     `corollary3_undecidable_arbitrary_complex_series_at_one`,
     `corollary3_undecidable_arbitrary_complex_series_nonzero`,
@@ -208,9 +175,9 @@ rational closed disk $|z| \le q < R$).
      at $z = 0$ and diverges for all $z \neq 0$ via the ratio test ($R = 0$).
    - Proves **Corollaries 1 and 2**: convergence of $S(z)$ at some $z \neq 0$ (or at $z = 1$) is
      equivalent to $P(x)\uparrow$ and is undecidable.
-4. **Sections 4 & 5 (From Power Series to Halting, Refutations of Theorems 4–6, and Corollary 3)**:
+4. **Sections 4 & 5 (From Power Series to Halting, Disproofs of Theorems 4–6, and Corollary 3)**:
    - Formalizes the sound definitions and valid intermediate facts of Section 4 (program $Q$,
-     boundedness of convergent partial sums, Cauchy criteria) and proves the literal refutations of
+     boundedness of convergent partial sums, Cauchy criteria) and proves the literal disproofs of
      **Theorem 4**, **Theorem 5** (including Step 2(b) and Steps 1 & 4), and **Theorem 6**.
    - Proves the sound, logically independent **Corollary 3** (undecidability of convergence for
      arbitrary computable real and complex power series at $z = 1$, at some $z \neq 0$, and
@@ -224,7 +191,7 @@ rational closed disk $|z| \le q < R$).
 | Section 2 (Preliminaries, Definitions 1–9, Theorems 1–2, Algorithm 1) | `Papers.arxiv_2509_16270.Preliminaries` | `programEncode`, `programDecode`, `exists_universal_program`, `rePred_programSet`, `ProgramHalts`, `ProgramDiverges`, `HaltingProblem`, `turing_halting_problem_undecidable`, `powerSeriesSum`, `powerSeriesRadius`, `powerSeriesRadius_inv_eq_limsup`, `IsComputableReal`, `IsEffectivelyComputablePowerSeriesOn`, `HasDiskConvergenceRate`, `HasComputableRatDiskConvergenceRate`, `theorem2_effective_convergence_criterion`, `theorem2_hasDiskConvergenceRate`, `theorem2_exists_computable_rat_convergence_rate`, `effectivePartialSum`, `norm_effectivePartialSum_sub_powerSeriesSum_lt` |
 | Canonical Gödel-numbered series codes & Section 2.3 witness | `Papers.arxiv_2509_16270.SeriesCodes` | `IsRealSeriesCode`, `isRealSeriesCode_unique`, `exists_isRealSeriesCode_iff`, `IsComplexSeriesCode`, `isComplexSeriesCode_unique`, `exists_isComplexSeriesCode_iff`, `exists_computable_realSeriesCode_of_rat`, `exists_computable_complexSeriesCode_of_rat`, `nonvacuity_computable_series_codes`, `nonvacuity_section2_theorem2_and_algorithm1` |
 | Section 3 (From Halting to Power Series, Theorem 3, Corollaries 1–2) | `Papers.arxiv_2509_16270.HaltingToPowerSeries` | `haltedByStep`, `executionTracker`, `primrec_executionTracker`, `firstHaltingStep`, `haltingSeriesCoeffNat`, `haltingSeriesCoeff`, `exists_haltingSeriesRealCode`, `exists_haltingSeriesComplexCode`, `haltingPowerSeries`, `theorem3_nonhalting_sum_eq_zero_and_converges_everywhere`, `theorem3_halting_ratio_identity`, `theorem3_halting_ratio_tendsto_atTop`, `theorem3_halting_radius_eq_zero`, `theorem3_halting_converges_iff_eq_zero`, `theorem3_halting_power_series_dichotomy`, `corollary1_converges_some_nonzero_iff_programDiverges`, `corollary1_converges_at_one_iff_programDiverges`, `corollary1_manyOneEquiv_programDiverges`, `corollary1_decidability_equivalence`, `corollary2_undecidable_converges_some_nonzero` |
-| Section 4 (Program $Q$, Cauchy Criterion, Refutations of Theorems 4 & 5) | `Papers.arxiv_2509_16270.PowerSeriesToHalting` | `realSeriesPartialSum`, `RealSeriesConvergesAtOne`, `ProgramQHalts`, `exists_programQ_code`, `exists_computable_programQ_code`, `theorem4_converges_partialSums_bounded`, `theorem4_converges_eventually_not_triggers`, `theorem4_converges_may_not_halt`, `counterexample_theorem4_diverges_bounded_not_halts`, `counterexample_theorem4_diverges_unbounded_not_halts`, `counterexample_theorem4_converges_but_halts`, `nonvacuity_section4_computable_real_series`, `refute_theorem4_divergent_implies_programQ_halts`, `refute_theorem4_unbounded_implies_programQ_halts`, `refute_theorem4_program_form`, `realSeriesConvergesAtOne_iff_eps_cauchy`, `realSeriesConvergesAtOne_iff_dyadic_cauchy`, `counterexample_theorem5_step2_literal_never_halts`, `flippedHaltingSeries`, `refute_theorem5_no_computable_reduction`, `refute_theorem5_no_partrec_reduction`, `refute_theorem5_opposite_polarity`, `refute_theorem5_no_computable_reduction_complex`, `refute_theorem5_no_partrec_reduction_complex` |
+| Section 4 (Program $Q$, Cauchy Criterion, Disproofs of Theorems 4 & 5) | `Papers.arxiv_2509_16270.PowerSeriesToHalting` | `realSeriesPartialSum`, `RealSeriesConvergesAtOne`, `ProgramQHalts`, `exists_programQ_code`, `exists_computable_programQ_code`, `theorem4_converges_partialSums_bounded`, `theorem4_converges_eventually_not_triggers`, `theorem4_converges_may_not_halt`, `counterexample_theorem4_diverges_bounded_not_halts`, `counterexample_theorem4_diverges_unbounded_not_halts`, `counterexample_theorem4_converges_but_halts`, `nonvacuity_section4_computable_real_series`, `refute_theorem4_divergent_implies_programQ_halts`, `refute_theorem4_unbounded_implies_programQ_halts`, `refute_theorem4_program_form`, `realSeriesConvergesAtOne_iff_eps_cauchy`, `realSeriesConvergesAtOne_iff_dyadic_cauchy`, `counterexample_theorem5_step2_literal_never_halts`, `flippedHaltingSeries`, `refute_theorem5_no_computable_reduction`, `refute_theorem5_no_partrec_reduction`, `refute_theorem5_opposite_polarity`, `refute_theorem5_no_computable_reduction_complex`, `refute_theorem5_no_partrec_reduction_complex` |
 | Section 5, Part 1 (Canonical Code Sets & $\emptyset''$-Reduction) | `Papers.arxiv_2509_16270.Sigma2Reduction` | `ConvergentRealSeriesAtOneCodes`, `ConvergentComplexSeriesAtOneCodes`, `ConvergentComplexSeriesNonzeroCodes`, `ConvergentComplexSeriesEverywhereCodes`, `encodedCodeSet`, `haltingProblemNat`, `oneOneEquiv_haltingProblemNat_haltingProblem`, `manyOneEquiv_haltingProblemNat_jump`, `turingEquivalent_haltingProblemNat_jump`, `exists_sigma2_series_reduction` |
-| Section 5, Part 2 (Refutation of Theorem 5 Step 4 & Theorem 6, Corollary 3) | `Papers.arxiv_2509_16270.EquivalenceAndUndecidability` | `refute_theorem5_step4_not_pi2_sigma2`, `refute_theorem5_step4_canonical_not_pi2_sigma2`, `refute_theorem6_not_turingEquivalent_haltingProblem`, `theorem6_strict_turing_hierarchy`, `refute_theorem6_fixed_nonzero`, `refute_theorem6_everywhere`, `corollary3_undecidable_arbitrary_real_series_at_one`, `corollary3_undecidable_arbitrary_complex_series_at_one`, `corollary3_undecidable_arbitrary_complex_series_nonzero`, `corollary3_undecidable_convergentRealSeriesAtOneCodes`, `corollary3_undecidable_convergentComplexSeriesAtOneCodes`, `corollary3_undecidable_convergentComplexSeriesNonzeroCodes`, `corollary3_undecidable_convergentComplexSeriesEverywhereCodes`, `nonvacuity_section5_code_sets` |
+| Section 5, Part 2 (Disproof of Theorem 5 Step 4 & Theorem 6, Corollary 3) | `Papers.arxiv_2509_16270.EquivalenceAndUndecidability` | `refute_theorem5_step4_not_pi2_sigma2`, `refute_theorem5_step4_canonical_not_pi2_sigma2`, `refute_theorem6_not_turingEquivalent_haltingProblem`, `theorem6_strict_turing_hierarchy`, `refute_theorem6_fixed_nonzero`, `refute_theorem6_everywhere`, `corollary3_undecidable_arbitrary_real_series_at_one`, `corollary3_undecidable_arbitrary_complex_series_at_one`, `corollary3_undecidable_arbitrary_complex_series_nonzero`, `corollary3_undecidable_convergentRealSeriesAtOneCodes`, `corollary3_undecidable_convergentComplexSeriesAtOneCodes`, `corollary3_undecidable_convergentComplexSeriesNonzeroCodes`, `corollary3_undecidable_convergentComplexSeriesEverywhereCodes`, `nonvacuity_section5_code_sets` |
 | Root export | `Papers.arxiv_2509_16270` | Re-exports `Preliminaries`, `SeriesCodes`, `HaltingToPowerSeries`, `PowerSeriesToHalting`, `Sigma2Reduction`, and `EquivalenceAndUndecidability` |

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour Jamoussi, Giuseppe Serra, Photios A.
    Stavrou, Marios Kountouris, "Cost-Free Personalization via Information-Geometric Projection
-   in Bayesian Federated Learning", arXiv:2509.10132 (v1), https://arxiv.org/abs/2509.10132v1.
+   in Bayesian Federated Learning", arXiv:2509.10132 (v2), https://arxiv.org/abs/2509.10132v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Distributions.Gaussian.Multivariate
 # Wasserstein-2 Barycentric Aggregation and Information-Geometric Personalization
 
 Closed-form Wasserstein-2 aggregation and personalization theory of Jamoussi, Serra, Stavrou, and
-Kountouris (`arXiv:2509.10132v1`) on canonical `MeasureTheory`, `ProbabilityTheory`, and `TauCeti`
+Kountouris (`arXiv:2509.10132v2`) on canonical `MeasureTheory`, `ProbabilityTheory`, and `TauCeti`
 optimal-transport carriers under standard Lean axioms:
 
 1. **Squared 2-Wasserstein divergence and mean-field formula**: `w2SqDiv`, `cfc_sqrt_meanFieldCov`,

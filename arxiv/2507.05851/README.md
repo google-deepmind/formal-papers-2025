@@ -1,7 +1,9 @@
-# Some Poincaré–Sobolev Inequalities for Differential Forms (`arXiv:2507.05851v1`)
+# Some Poincaré–Sobolev Inequalities for Differential Forms (`arXiv:2507.05851v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Vladimir Gol'dshtein, Yaroslav Kopylov, and Roman Panenko,
-*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851v1`
+*Some Poincaré--Sobolev inequalities for differential forms*, `arXiv:2507.05851v2`
 (2025-11-29 arXiv LaTeX snapshot `GKP2025.tex`).
 
 ## Scope & Foundations
@@ -56,7 +58,7 @@ carriers:
 
 ## Formalization Notes
 
-Source snapshot: `GKP2025.tex` (`arXiv:2507.05851v1`,
+Source snapshot: `GKP2025.tex` (`arXiv:2507.05851v2`,
 2025-11-29 snapshot; Vladimir Gol'dshtein, Yaroslav Kopylov, Roman Panenko,
 *Some Poincaré--Sobolev inequalities for differential forms*).
 
@@ -253,7 +255,7 @@ Two adjustments are required:
 
 * **Title**: *Some Poincaré--Sobolev inequalities for differential forms*
 * **Authors**: Vladimir Gol'dshtein, Yaroslav Kopylov, Roman Panenko
-* **Identifier**: `arXiv:2507.05851v1` (2025-11-29 snapshot; <https://arxiv.org/abs/2507.05851>)
+* **Identifier**: `arXiv:2507.05851v2` (2025-11-29 snapshot; <https://arxiv.org/abs/2507.05851>)
 * **Copyright**: Original paper copyright (c) 2025 the author(s).
 * **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) —
   <https://creativecommons.org/licenses/by/4.0/> (legal code:

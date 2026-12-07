@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan De Gregorio, David Sánchez, Raúl
    Toral, "Information-theoretic analysis of temporal dependence in discrete stochastic
-   processes: Application to precipitation predictability", arXiv:2510.11276 (v1),
+   processes: Application to precipitation predictability", arXiv:2510.11276 (v2),
    https://arxiv.org/abs/2510.11276, DOI: https://doi.org/10.1063/5.0307092. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ public import PaperLib.Probability.Ergodic.StationaryProcess
 
 Core definitions and basic API for Sections I and II of Juan De Gregorio, David Sánchez, and
 Raúl Toral, *"Information-theoretic analysis of temporal dependence in discrete stochastic
-processes: Application to precipitation predictability"* (`arXiv:2510.11276v1`), formalized under
+processes: Application to precipitation predictability"* (`arXiv:2510.11276v2`), formalized under
 standard Lean axioms.
 
 ## Main declarations
@@ -44,7 +44,7 @@ standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Sections I and II of `main_v1.tex`
-(`arXiv:2510.11276v1`):
+(`arXiv:2510.11276v2`):
 - Eqs. (1)–(2): `blockProb`, `condTransProb`, `HasOrderCorrelation`.
 - Eq. (3) and $m = 0$: `HasMarkovMemory`, `hasMarkovMemory_iff_condTransProb`,
   `hasMarkovMemory_zero_iff`, `HasMarkovMemory.mono`.

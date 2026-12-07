@@ -13,8 +13,8 @@ module
 public import Papers.arxiv_2510_08307.OddOrderCriteria
 public import Papers.arxiv_2510_08307.SchoutenGradedIdentities
 public import Papers.arxiv_2510_08307.CoordinateSpace
-public import PaperLib.LinearAlgebra.ExteriorPower.WeitzenbockDecomposability
 
+import PaperLib.LinearAlgebra.ExteriorPower.WeitzenbockDecomposability
 import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 /-!
@@ -271,7 +271,8 @@ private lemma isPointwiseDecomposableAt_of_isNambuPoisson
   intro α δ i
   have hint (β : Dual ℝ (TangentSpace I x₀)) :
       exteriorPower.interiorDual ℝ r β (N x₀) = interiorCovector β (N x₀) :=
-    Subtype.ext (exteriorPower.coe_interiorDual β (N x₀))
+    Subtype.ext
+      ((exteriorPower.coe_interiorDual β (N x₀)).trans (coe_interiorCovector β (N x₀)).symm)
   rw [hint α, hint (δ i)]
   let σ : Equiv.Perm (Fin r) := Equiv.swap 0 i
   let s : ℝ := (Equiv.Perm.sign σ : ℝ)
@@ -792,8 +793,17 @@ theorem hamiltonianVectorFieldOf_example41Tensor :
 /-- The six-plane rotation generator `example41Gamma` is a quasi-generalized Hamiltonian vector
 field with respect to `example41Tensor`. -/
 theorem isQuasiGeneralizedHamiltonian_example41Tensor :
-    example41Tensor.IsQuasiGeneralizedHamiltonian example41Gamma :=
-  ⟨-example41DetFun, example41H, isConstantOfMotion_example41Gamma_example41H,
+    example41Tensor.IsQuasiGeneralizedHamiltonian example41Gamma := by
+  have hdense : Dense {x : Fin 12 → ℝ | (-example41DetFun) x ≠ 0} := by
+    simpa only [ContMDiffMap.coe_neg, Pi.neg_apply, neg_ne_zero, example41DetFun_apply] using
+      dense_example41Det_ne_zero
+  have hne : -example41DetFun ≠ 0 := by
+    intro h0
+    obtain ⟨x₀, hx₀⟩ := hdense.nonempty
+    have hx := DFunLike.congr_fun h0 x₀
+    simp only [ContMDiffMap.coe_zero, Pi.zero_apply] at hx
+    exact hx₀ hx
+  exact ⟨-example41DetFun, example41H, hne, hdense, isConstantOfMotion_example41Gamma_example41H,
     hamiltonianVectorFieldOf_example41Tensor.symm⟩
 
 end Example41

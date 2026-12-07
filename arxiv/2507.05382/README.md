@@ -1,5 +1,7 @@
 # An Inexact Inertial Projective Splitting Algorithm with Strong Convergence (`arXiv:2507.05382v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 See [Formalization Notes](#formalization-notes) for a note on the transposed primal and dual variables in the exact-resolvent specialization display (Eq. (31)) in Section 3, Remark (iii) following Algorithm 1, together with the standing-assumption counterexample (`Papers.arxiv_2507_05382.not_isInexactProxStep_swapped_resolvent`) and repaired resolvent realization (`Papers.arxiv_2507_05382.isInexactProxStep_resolvent`).

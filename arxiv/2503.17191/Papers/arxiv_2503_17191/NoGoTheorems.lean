@@ -16,7 +16,7 @@ public import Papers.arxiv_2503_17191.CompatibleCompositeConstruction
 # No-Go Theorems for Distributive Laws of Monadic Containers
 
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
-`\label{sec:no-go}` (`mainmatter/no-go-theorems.tex`) and `\label{appendixC}`
+Section 7 (`mainmatter/no-go-theorems.tex`) and Appendix B
 (`proofs/no-go-proofs.tex`, `proofs/list-cont-s3.tex`) of Chris Purdy and Stefania Damato,
 *"Distributive Laws of Monadic Containers"* (`arXiv:2503.17191v2`), establishing constant shapes as
 left-zeros, the `(S3)` property (with both shape and position equations), the unconditional
@@ -58,15 +58,15 @@ containers.
     `stateMonadicContainer_s3_shape`, `stateMonadicContainer_satisfiesS3At_iff_subsingleton`,
     `stateMonadicContainer_hasS3Property_iff`,
     `stateMonadicContainer_not_hasS3Property_of_nontrivial`.
-  - Composite `(S3)` (`\label{composite-s3}`, `mainmatter/no-go-theorems.tex:41–52`,
+  - Composite `(S3)` (Lemma 7.3, `mainmatter/no-go-theorems.tex:41–52`,
     `proofs/no-go-proofs.tex:3–36`): `composite_s3`.
-  - Too many constants (`\label{mult-zeros}`, `mainmatter/no-go-theorems.tex:54–59`,
+  - Too many constants (Theorem 7.4, `mainmatter/no-go-theorems.tex:54–59`,
     `proofs/no-go-proofs.tex:38–85`): `too_many_constants`.
-  - List-over-coproduct no-go example (`mainmatter/no-go-theorems.tex:64–66`):
+  - List-over-coproduct no-go example (Example 7.5, `mainmatter/no-go-theorems.tex:64–66`):
     `no_list_over_coprod_distrLaw`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -78,6 +78,7 @@ namespace MonadicContainer
 
 /-- A shape `s : C.A` is constant if its position type `C.B s` is empty (`P s ≃ ⊥`,
 `mainmatter/no-go-theorems.tex:16–19`). -/
+@[expose]
 def IsConstantShape {C : PFunctor.{uA, uB}} (_M : MonadicContainer C) (s : C.A) : Prop :=
   IsEmpty (C.B s)
 
@@ -98,6 +99,7 @@ lemma constantShape_sigma_eq {C : PFunctor.{uA, uB}} (M : MonadicContainer C)
 replacing the `p`-th branch of `f` with `M.ι` collapses `M.σ s fp` to `M.ι` and sends every
 position `p' : C.B (M.σ s fp)` under `(M.pr p').1` to `p`
 (`mainmatter/no-go-theorems.tex:21–37`). -/
+@[expose]
 def SatisfiesS3At {C : PFunctor.{uA, uB}} (M : MonadicContainer C)
     (s : C.A) (f : C.B s → C.A) : Prop :=
   Nonempty (C.B s) ∧
@@ -117,6 +119,7 @@ lemma satisfiesS3At_iff {C : PFunctor.{uA, uB}} (M : MonadicContainer C)
 
 /-- A monadic container satisfies the `(S3)` property if there exist `s` and `f` witnessing
 `SatisfiesS3At s f` (`mainmatter/no-go-theorems.tex:21–37`). -/
+@[expose]
 def HasS3Property {C : PFunctor.{uA, uB}} (M : MonadicContainer C) : Prop :=
   ∃ s f, M.SatisfiesS3At s f
 
@@ -224,7 +227,7 @@ private lemma isConstantShape_of_eq {C : PFunctor.{uA, uB}} {M : MonadicContaine
   subst h
   exact ht
 
-/-- Composite `(S3)` lemma (`\label{composite-s3}`, `mainmatter/no-go-theorems.tex:41–52`,
+/-- Composite `(S3)` lemma (Lemma 7.3, `mainmatter/no-go-theorems.tex:41–52`,
 `proofs/no-go-proofs.tex:3–36`): if `M_S` satisfies `(S3)` at `(s, f)`, then any distributive law
 `d` of `M_S` over `M_T` satisfies `d.u₁ s (fun p' ↦ if p' = p then t else M_T.ι) = t`. -/
 theorem composite_s3 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
@@ -276,7 +279,7 @@ theorem composite_s3 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB�
     exact d.unit_ιS_s₁ t
   exact htrans (M_S.σ s g_S) hσ
 
-/-- "Too many constants" no-go theorem (`\label{mult-zeros}`, `mainmatter/no-go-theorems.tex:54–59`,
+/-- "Too many constants" no-go theorem (Theorem 7.4, `mainmatter/no-go-theorems.tex:54–59`,
 `proofs/no-go-proofs.tex:38–85`): if `M_S` satisfies `(S3)` at `(s, f)` with two distinct positions
 `p₁ ≠ p₂`, and `d` is a distributive law of `M_S` over `M_T`, then any two constant shapes `t₀, t₁`
 in `M_T` are equal. -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yifeng Xiong, Junsheng Mu, Shuangyang Li,
    Marco Lops, Jianhua Zhang, "Masked Modulation: High-Throughput Half-Duplex ISAC Transmission
-   Waveform Design", arXiv:2502.08996 (v1), https://arxiv.org/abs/2502.08996. Original paper
+   Waveform Design", arXiv:2502.08996 (v2), https://arxiv.org/abs/2502.08996. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 # Singer Projective Difference-Set Masks and Joint Non-Vacuity
 
 This module formalizes the Singer projective difference-set optimality results (`prop:singer_ideal`,
-`tab:singer_examples`) of Xiong, Mu, Li, Lops, and Zhang (`arXiv:2502.08996v1`, Section IV.B)
+`tab:singer_examples`) of Xiong, Mu, Li, Lops, and Zhang (`arXiv:2502.08996v2`, Section IV.B)
 under standard Lean axioms, together with an explicit joint non-vacuity witness combining QPSK
 constellation symbols and the `PG(2, 2)` Singer mask.
 
@@ -38,7 +38,7 @@ constellation symbols and the `PG(2, 2)` Singer mask.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.08996v1`):
+- `main.tex` (`arXiv:2502.08996v2`):
   - Table II (`tab:singer_examples`, `main.tex:525-537`):
     `singer_pg_two_two_ideal`, `singer_pg_two_three_ideal`, `singer_pg_three_two_ideal`,
     `singer_pg_three_three_ideal`.

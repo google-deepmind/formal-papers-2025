@@ -1,7 +1,9 @@
-# Supersymmetric Schur Polynomials Have Saturated Newton Polytopes (`arXiv:2507.22528v1`)
+# Supersymmetric Schur Polynomials Have Saturated Newton Polytopes (`arXiv:2507.22528v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Dang Tuan Hiep and Khai-Hoan Nguyen-Dang, *Supersymmetric Schur
-polynomials have saturated Newton polytopes*, `arXiv:2507.22528v1`
+polynomials have saturated Newton polytopes*, `arXiv:2507.22528v2`
 (`SuperSchur.tex`), verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and all declarations placed inside
 `namespace Papers.arxiv_2507_22528`.
@@ -11,7 +13,7 @@ polynomials have saturated Newton polytopes*, `arXiv:2507.22528v1`
 - **Title**: *Supersymmetric Schur polynomials have saturated Newton polytopes*
 - **Author(s)**: Dang Tuan Hiep, Khai-Hoan Nguyen-Dang
 - **Copyright**: Copyright © 2025 Dang Tuan Hiep, Khai-Hoan Nguyen-Dang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.22528 (`arXiv:2507.22528v1`); arXiv math.CO (2025),
+- **Source**: https://arxiv.org/abs/2507.22528 (`arXiv:2507.22528v2`); arXiv math.CO (2025),
   publication date 2025-08-20
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (https://creativecommons.org/licenses/by/4.0/, legal code:
@@ -31,7 +33,7 @@ polynomials have saturated Newton polytopes*, `arXiv:2507.22528v1`
 - All definitions, propositions, lemmas, theorems, corollaries, remarks, and worked examples
   (including Tableau Figures `SS_Tableau_Exp1.png`, `SS_Tableau_Exp2.png`, and Hexagon Figure 1,
   together with the Moens–Van der Jeugt determinantal formula and the full Stembridge linear-basis
-  theorem for supersymmetric polynomials) in `arXiv:2507.22528v1` are formalized under standard
+  theorem for supersymmetric polynomials) in `arXiv:2507.22528v2` are formalized under standard
   Lean axioms without external axiomatic pillars.
 - Seven categories of mathematical discrepancies in `SuperSchur.tex` are documented collegially in
   `## Formalization Notes`, refuted on concrete canonical carriers satisfying all standing paper
@@ -46,7 +48,7 @@ polynomials have saturated Newton polytopes*, `arXiv:2507.22528v1`
 ## Formalization Notes
 
 All references below refer to the compiled LaTeX source
-`SuperSchur.tex` (`arXiv:2507.22528v1`). Every counterexample
+`SuperSchur.tex` (`arXiv:2507.22528v2`). Every counterexample
 respects all standing hypotheses of the paper (in particular $k, \ell \ge 1$ and
 $\lambda \in H(k, \ell)$ for $S_\lambda$, and $k \ge \ell(\lambda)$ for classical Schur results),
 and `Papers.arxiv_2507_22528.exists_hookPartition_and_tableau_witness` establishes joint
@@ -172,32 +174,32 @@ characterizations above (no conditional wrappers are used).
 
 **Summary of source statement disproofs and non-vacuity (`Errata.lean`):**
 
-- Proposition 2.1 (`SuperSchur.tex:249`, `arXiv:2507.22528v1`):
+- Proposition 2.1 (`SuperSchur.tex:249`, `arXiv:2507.22528v2`):
   `Papers.arxiv_2507_22528.not_propHookContent_literal`,
   `Papers.arxiv_2507_22528.satisfiesHook_not_joint_twoTwo`,
   `Papers.arxiv_2507_22528.mixedRSInsertion_twoTwo_shape_eq`,
   `Papers.arxiv_2507_22528.mixedRSInsertion_uOne_rowLen_zero_eq`.
-- Theorem 2.2 (`SuperSchur.tex:303`, `arXiv:2507.22528v1`):
+- Theorem 2.2 (`SuperSchur.tex:303`, `arXiv:2507.22528v2`):
   `Papers.arxiv_2507_22528.not_thmSupportHook_literal`,
   `Papers.arxiv_2507_22528.hookPolyhedron_inter_intPoints_ne_support_twoOneOne`.
 - Theorem 3.2 converse without nonnegativity or box bounds (`SuperSchur.tex:415`,
-  `arXiv:2507.22528v1`): `Papers.arxiv_2507_22528.not_thmHK_literal`,
+  `arXiv:2507.22528v2`): `Papers.arxiv_2507_22528.not_thmHK_literal`,
   `Papers.arxiv_2507_22528.not_isTotallyUnimodular_hkCounterMatrix`,
   `Papers.arxiv_2507_22528.integerHull_halfspacePolyhedron_hkCounterMatrix_eq`.
-- Corollary 2.3 (`SuperSchur.tex:342`, `arXiv:2507.22528v1`) and initial-segment
-  Equation (2) (`SuperSchur.tex:104`, `arXiv:2507.22528v1`):
+- Corollary 2.3 (`SuperSchur.tex:342`, `arXiv:2507.22528v2`) and initial-segment
+  Equation (2) (`SuperSchur.tex:104`, `arXiv:2507.22528v2`):
   `Papers.arxiv_2507_22528.not_corSupportSchur_literal`,
   `Papers.arxiv_2507_22528.radoCounter_satisfies_initial_not_mem_support`,
   `Papers.arxiv_2507_22528.not_eqSnpSchur_literal`,
   `Papers.arxiv_2507_22528.paperPermutahedron_ne_newtonPolytope_diagOneOne`.
-- Remark 3.1 optimization over $H$ (`SuperSchur.tex:619`, `arXiv:2507.22528v1`):
+- Remark 3.1 optimization over $H$ (`SuperSchur.tex:619`, `arXiv:2507.22528v2`):
   `Papers.arxiv_2507_22528.remarkTwoOne_hookPolyhedron_max_not_mem_support`.
-- Observation on odd-letter column confinement (`SuperSchur.tex:213`, `arXiv:2507.22528v1`):
+- Observation on odd-letter column confinement (`SuperSchur.tex:213`, `arXiv:2507.22528v2`):
   `Papers.arxiv_2507_22528.exampleTableauOne_zero_two_eq`.
-- Partial-sum dominance gloss in Equation (1) (`SuperSchur.tex:96`, `arXiv:2507.22528v1`):
+- Partial-sum dominance gloss in Equation (1) (`SuperSchur.tex:96`, `arXiv:2507.22528v2`):
   `Papers.arxiv_2507_22528.diagOneOne_partial_sum_le_diagTwo_not_le`.
 - Product-polytope formulas Equations (3), (4), RHS of (5), and (6) (`SuperSchur.tex:110`,
-  `arXiv:2507.22528v1`): `Papers.arxiv_2507_22528.skew_transpose_not_partition_twoTwo`,
+  `arXiv:2507.22528v2`): `Papers.arxiv_2507_22528.skew_transpose_not_partition_twoTwo`,
   `Papers.arxiv_2507_22528.perm_box_zero_three_mem_paper_not_mem_support`,
   `Papers.arxiv_2507_22528.skew_perm_counter_twoOne_one`.
 

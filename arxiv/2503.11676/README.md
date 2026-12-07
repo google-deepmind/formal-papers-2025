@@ -1,11 +1,13 @@
-# Note on a theorem of Birch--Erdős and $m$-ary partitions (`arXiv:2503.11676v2`)
+# Note on a theorem of Birch--Erdős and $m$-ary partitions (`arXiv:2503.11676v3`)
 
-Lean 4 formalization of Yuchen Ding, Honghu Liu, and Zi Wang, *Note on a theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v2`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Yuchen Ding, Honghu Liu, and Zi Wang, *Note on a theorem of Birch--Erdős and $m$-ary partitions* (`arXiv:2503.11676v3`).
 
 ## Formalization Notes
 
 - **Authors**: Yuchen Ding, Honghu Liu, Zi Wang
-- **Source**: https://arxiv.org/abs/2503.11676 (`arXiv:2503.11676v2`, 2025-05-11)
+- **Source**: https://arxiv.org/abs/2503.11676 (`arXiv:2503.11676v3`, 2025-05-11)
 
 - **Corollary 5 (`corollary5`)**: The source statement includes a stray `for any n ≥ 1` binder before the natural-density limit, where `n` is already a bound variable inside the counted set `{1 ≤ n ≤ x : f_{2,q}(n + 1) = f_{2,q}(n)}`; the formalization omits this vacuous outer binder.
 - **Corollary 7 (`corollary7`)**: The source statement writes "Let $q_2 > q_1$ be odd integers", omitting the lower bound $q_1 > 2$; the formalization makes explicit the section-wide standing assumption `2 < q₁` (inherited from $q > p > 1$ with $p = 2$ and Theorem 2), which is required because $f_{2,1}(3) = 1 < 2 = f_{2,3}(3)$.
@@ -16,14 +18,14 @@ Lean 4 formalization of Yuchen Ding, Honghu Liu, and Zi Wang, *Note on a theorem
 - **Title**: *Note on a theorem of Birch--Erdős and $m$-ary partitions* (arXiv metadata title: *Note on a theorem of Birch and Erdős*)
 - **Author(s)**: Yuchen Ding, Honghu Liu, Zi Wang
 - **Copyright**: Copyright © 2025 Yuchen Ding, Honghu Liu, Zi Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.11676 (`arXiv:2503.11676v2`, 2025-05-11); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2503.11676 (`arXiv:2503.11676v3`, 2025-05-11); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-Every definition, lemma, proposition, theorem, and corollary in `arXiv:2503.11676v2` — together with the cited Birch--Erdős completeness theorem and Yu's lower-bounded exponential-type representation theorem (Lemma 2.1; W.-X. Yu, *Publ. Math. Debrecen* **104** (2024), 253–261, Theorem 1.1) — is formalized and proved in `namespace Papers.arxiv_2503_11676` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using no external axiom declarations. The four open problems proposed in Section 1 (compiled Conjectures 1–4) are stated as `Prop` definitions (`conjecture1`–`conjecture4`).
+Every definition, lemma, proposition, theorem, and corollary in `arXiv:2503.11676v3` — together with the cited Birch--Erdős completeness theorem and Yu's lower-bounded exponential-type representation theorem (Lemma 2.1; W.-X. Yu, *Publ. Math. Debrecen* **104** (2024), 253–261, Theorem 1.1) — is formalized and proved in `namespace Papers.arxiv_2503_11676` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using no external axiom declarations. The four open problems proposed in Section 1 (compiled Conjectures 1–4) are stated as `Prop` definitions (`conjecture1`–`conjecture4`).
 
 ## Module Map
 

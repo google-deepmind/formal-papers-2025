@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Analytical Boundedness Criteria for Rank-Three Real Quivers
 
-Completes Sections 1.2, 2.3, and 2.4 of `arXiv:2505.16955v1`, proving Proposition 1.2
+Completes Sections 1.2, 2.3, and 2.4 of `arXiv:2505.16955v3`, proving Proposition 1.2
 (`\label{thm:main}`, including explicit parts (i) and (ii)) and Theorem 1.1
 on canonical skew-symmetric real exchange matrices `B : Matrix (Fin 3) (Fin 3) ℝ`.
 

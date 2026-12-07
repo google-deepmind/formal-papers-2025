@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hendrik Bernd Zarucha, Peter Jung, Giuseppe
    Caire, "Robustness of Covariance Estimators with Application in Activity Detection",
-   arXiv:2510.07044 (v1), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
+   arXiv:2510.07044 (v2), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 # Core Definitions for Robustness of Covariance Estimators and Activity Detection
 
 This module establishes the shared definitions, function-tuple predicates, matrix objectives,
-sparse recovery operators, and coordinate-descent recurrences for `arXiv:2510.07044v1`.
+sparse recovery operators, and coordinate-descent recurrences for `arXiv:2510.07044v2`.
 
 ## Main declarations
 

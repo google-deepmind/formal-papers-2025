@@ -1,5 +1,7 @@
 # Formalization of *Neural Event-Triggered Control with Optimal Scheduling* (`arXiv:2507.14653v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record nine mathematical discrepancies and regularity clarifications encountered when formalizing the compiled LaTeX source `example_paper.tex` of Luan Yang, Jingdong Zhang, Qunxi Zhu, and Wei Lin, *Neural Event-Triggered Control with Optimal Scheduling* (`arXiv:2507.14653v1`, ICML 2025 / PMLR 267:71569–71592). Each item cites the exact compiled source location, describes the repaired or clarified Lean statement, and points to compiling counterexample theorems in `namespace Papers.arxiv_2507_14653` verified under standard Lean axioms.

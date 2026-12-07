@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2511.05003"
     source_category: "arxiv"
     arxiv: "2511.05003"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-04-10"
     updated_date: "2026-04-13"
     venue: "Physical Review A,113,042422(2026)"

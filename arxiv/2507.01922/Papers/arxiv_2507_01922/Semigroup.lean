@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathilde Gaillard, Ulysse Herbach,
    "Efficient stochastic simulation of gene regulatory networks using hybrid models of
-   transcriptional bursting", arXiv:2507.01922 (v1), https://arxiv.org/abs/2507.01922, DOI:
+   transcriptional bursting", arXiv:2507.01922 (v3), https://arxiv.org/abs/2507.01922, DOI:
    https://doi.org/10.1007/978-3-032-01436-8_7. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ This module constructs the transition semigroup $(T(t))_{t \ge 0}$ of the bursty
 PDMP on `ZeroAtInftyContinuousMap (GeneState n) ℝ` as the convergent Dyson series
 $T(t) = \sum_{m=0}^\infty Q_m(t)$ and establishes its expectation representation, first-order
 Taylor/jump expansion, semigroup property, and strong continuity (Gaillard and Herbach,
-`arXiv:2507.01922v1`, Section 5, `sec_proof`, lines 322–364 and 372–373):
+`arXiv:2507.01922v3`, Section 5, `sec_proof`, lines 322–364 and 372–373):
 
 * `semigroupOp`, `norm_semigroupOp_le`: the transition operator $T(t) = \sum_{m=0}^\infty Q_m(t)$
   as a contraction on $C_0(\mathbb{R}_+^n \times \mathbb{R}_+^n, \mathbb{R})$.

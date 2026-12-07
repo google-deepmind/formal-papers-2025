@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2506_18395.ContourShifts
+public import Papers.arxiv_2506_18395.ZetaEstimates
 
 import Mathlib.Analysis.Complex.RemovableSingularity
 import Mathlib.MeasureTheory.Integral.Prod
@@ -19,9 +20,9 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Contour-Shift Estimates for `C₁` and `C₂`
 
 This module formalizes Subsection 3.2 and the `C₂` estimate in Subsection 3.4 of Hong and Zheng's
-paper *The second moment of Ramanujan sums* (`arXiv:2506.18395`), establishing the asymptotic main
+paper *The second moment of Ramanujan sums* (`arXiv:2506.18395v3`), establishing the asymptotic main
 term and remainder bound for `termC1`, the `termC2` upper bound, and the direct refutation of
-eq. (3.2) on the critical line, together with reusable Mellin-decay and pole-shift helpers.
+Eq. (3.2) on the critical line, together with reusable Mellin-decay and pole-shift helpers.
 
 ## Main declarations
 
@@ -40,15 +41,15 @@ eq. (3.2) on the critical line, together with reusable Mellin-decay and pole-shi
 - `Papers.arxiv_2506_18395.termC1_estimate_of_rh`,
   `Papers.arxiv_2506_18395.not_functional_eq_bound_at_half`: Subsection 3.2 main-term
   extraction and remainder bound `O(y x^{1/2 + ε₀})` for `termC1` under `RiemannHypothesis`, plus
-  the refutation of eq. (3.2) at `σ = 1 / 2`.
+  the refutation of Eq. (3.2) at `σ = 1 / 2`.
 - `Papers.arxiv_2506_18395.termC2_estimate_of_rh`: Subsection 3.4 upper bound
   `O(y^{1/2 + ε₀/2} x^{3/2 + ε₀/2})` for `termC2` under `RiemannHypothesis`.
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2506.18395v3`):
-- Section 3.2 (`The first main term in C(x, y)`), eq. `\eqref{C1}` and eq. (3.2) (lines 295–299).
-- Section 3.4 (`Error terms`), eq. `\eqref{C2}`.
+- Section 3.2 (`The first main term in C(x, y)`), Eq. (3.3) and Eq. (3.2) (lines 295–299).
+- Section 3.4 (`Error terms`), Eq. (3.6).
 
 ## Formalization notes
 

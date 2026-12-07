@@ -1,9 +1,11 @@
 # On the independent set polynomial of graphs and claw-free graphs
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following discrepancies were identified in the compiled LaTeX source of
-`arXiv:2505.22766v1` (`Lat18.tex`) during formalization. Each entry
+`arXiv:2505.22766v2` (`Lat18.tex`) during formalization. Each entry
 below cites the exact compiled location, gives a compiling Lean counterexample on genuine
 `SimpleGraph` carriers, and points to the formalized adjusted formulation.
 
@@ -11,7 +13,7 @@ below cites the exact compiled location, gives a compiling Lean counterexample o
 
 ### 1. Closed zero-free disk in Theorem 2.2 when `Φ = 0`
 
-- **Location**: `arXiv:2505.22766v1`, `Lat18.tex`, Theorem 2.2 (eq. (2.5),
+- **Location**: `arXiv:2505.22766v2`, `Lat18.tex`, Theorem 2.2 (eq. (2.5),
   lines 502–506).
 - **Note**: Equation (2.5) asserts that for every claw-free graph `G` with maximum
   degree `Δ` and maximum neighborhood independent-pair count `Φ`, the univariate independence
@@ -35,7 +37,7 @@ below cites the exact compiled location, gives a compiling Lean counterexample o
 
 ### 2. Evaluation of `Z_G(1)` in terms of `m`-invariant forests
 
-- **Location**: `arXiv:2505.22766v1`, `Lat18.tex`, Section 3, display equation after eq. (3.3)
+- **Location**: `arXiv:2505.22766v2`, `Lat18.tex`, Section 3, display equation after eq. (3.3)
   (lines 767–769).
 - **Note**: Substituting `z = 1` into Theorem 3.2 (eq. (3.2)), the paper states
   `Z_G(1) = 2^{|V|} ∑_{F ∈ 𝔉_{G,m}} (-1)^{‖F‖}`. In fact, setting `z = 1` in eq. (3.2)
@@ -56,7 +58,7 @@ below cites the exact compiled location, gives a compiling Lean counterexample o
 
 ### 3. Connectedness and componentwise simpliciality in Propositions 2.4 and 2.5
 
-- **Location**: `arXiv:2505.22766v1`, `Lat18.tex`, Proposition 2.4 (eq. (2.8), lines
+- **Location**: `arXiv:2505.22766v2`, `Lat18.tex`, Proposition 2.4 (eq. (2.8), lines
   555–560) and the prose/statement of Proposition 2.5 (eq. (2.9), lines 562–573).
 - **Note**: When quoting Leake–Ryder Proposition 5.3 and Corollary 4.9, Proposition 2.4
   omits the hypothesis that `G` is connected (or that `δ` is taken componentwise), and the
@@ -80,7 +82,7 @@ below cites the exact compiled location, gives a compiling Lean counterexample o
 
 ### 4. Linear coefficient of `φ_v(μ)` for the Schläfli graph
 
-- **Location**: `arXiv:2505.22766v1`, `Lat18.tex`, Section 2, Schläfli graph example (line 547;
+- **Location**: `arXiv:2505.22766v2`, `Lat18.tex`, Section 2, Schläfli graph example (line 547;
   matching the shift in eq. (2.4) on line 464).
 - **Note**: In lines 361 and 424, `φ_v(μ)` is defined as the sum over independent subsets of
   the open neighborhood `Γ_G(v)`, while the denominator in Theorem 1.1 and Corollary 2.1 is
@@ -101,7 +103,7 @@ below cites the exact compiled location, gives a compiling Lean counterexample o
 - **Title**: *On the independent set polynomial of graphs and claw-free graphs*
 - **Author(s)**: Paula M. S. Fialho, Aldo Procacci
 - **Copyright**: Copyright © 2025 Paula M. S. Fialho, Aldo Procacci (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.22766 (`arXiv:2505.22766v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2505.22766 (`arXiv:2505.22766v2`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -111,7 +113,7 @@ below cites the exact compiled location, gives a compiling Lean counterexample o
 ## Scope
 
 This formalization covers every compiled definition, lemma, proposition, theorem, corollary,
-example, and numerical bound in `arXiv:2505.22766v1` (`Lat18.tex`), including self-contained
+example, and numerical bound in `arXiv:2505.22766v2` (`Lat18.tex`), including self-contained
 proofs of the cited background theorems used by the paper (the Fernández–Procacci zero-free
 criterion, Mantel's theorem, Leake–Ryder Proposition 5.3 and Corollary 4.9, the Penrose identity,
 and existence of Kruskal minimal-tree partition schemes) on canonical `SimpleGraph` carriers.
@@ -132,7 +134,7 @@ counterexample and sharp amended statement) are documented in `## Formalization 
 
 ## Theorem Index
 
-| Paper Result (`arXiv:2505.22766v1`) | Lean Declaration |
+| Paper Result (`arXiv:2505.22766v2`) | Lean Declaration |
 |:--- |:--- |
 | Theorem 1.1 (Fernández–Procacci) | `SimpleGraph.mvIndependenceEval_ne_zero_of_norm_le_fpRadius`, `Papers.arxiv_2505_22766.fernandez_procacci` |
 | Corollary 2.1 (eqs. (2.1)–(2.2)) | `Papers.arxiv_2505_22766.univariate_zero_free_of_fp`, `univariate_zero_free_of_fp_inf'` |

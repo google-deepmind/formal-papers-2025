@@ -16,6 +16,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Convex.Basic
 public import Mathlib.LinearAlgebra.Dimension.Finrank
 
+import PaperLib.Analysis.Approximation.CubeJackson.Multivariate
 import PaperLib.Analysis.Approximation.SimplexBernstein.MultivariateJackson
 import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.Normed.Module.Convex
@@ -32,34 +33,33 @@ import TauCeti.RingTheory.MvPolynomial.Finrank
 /-!
 # Bounding-Box Polyhedral Quadrature, Error Estimates, and End-to-End `CheapQ`
 
-Formalization of Section 2 Part 2, Remark 2.1, and the end-to-end `CheapQ` realization of
-Sommariva and Vianello, *"Cheap and stable quadrature on polyhedral elements"*
-(`arXiv:2502.03446v1`), proved under standard Lean axioms.
-Main declarations: `weightedBoxMeasure`, `polyhedronDensityRatio`,
+Formalization of Section 2 Part 2, Remark 2.1, and the end-to-end `CheapQ` realization of Sommariva
+and Vianello, *"Cheap and stable quadrature on polyhedral elements"* (`arXiv:2502.03446v1`), proved
+under standard Lean axioms. Main declarations: `weightedBoxMeasure`, `polyhedronDensityRatio`,
 `dim_restrictTotalDegree_three`, `polyhedronLebesgueMoment`, `polyhedronQuadWeight`,
 `integral_polyhedron_eval_eq_sum_polyhedronQuadWeight`, `tendsto_sum_abs_polyhedronQuadWeight`,
 `bestUniformPolyApproxError`, `abs_integral_polyhedron_sub_quad_le`,
+`exists_jackson_bound_of_contDiffOn_cartBox`,
+`exists_polyhedronQuad_error_rate_of_contDiffOn_cartBox`,
 `exists_jackson_bound_of_contDiffOn_convex`,
 `exists_polyhedronQuad_error_rate_of_contDiffOn_convex`, `chebyshevCubeDensity`,
 `chebyshevCubeMeasure_eq_weightedBoxMeasure`, `cheapQFacetWeight`,
-`cheapQ_convexPolyhedron_exact`, `cheapQ_closedPolyhedron_exact`,
-`cheapQ_biUnion_polyhedra_exact`, `cheapQ_cartBox_exact`, `unitTetPoly`, and `lPrismPoly`.
-
-Source correspondence: `main.tex` Section 2 Part 2 (122–147),
-Remark 2.1 (157–167), and Section 3 `CheapQ` pipeline and box transfer (170–217). Errata: None.
+`cheapQ_convexPolyhedron_exact`, `cheapQ_closedPolyhedron_exact`, `cheapQ_biUnion_polyhedra_exact`,
+`cheapQPolyhedralDomainWeight`, `cheapQ_polyhedralDomain_exact`, `cheapQ_cartBox_exact`, and
+`cheapQ_cartBox_error_rate` (3D witnesses in `PolyhedralWitnesses.lean`).
+Source: `main.tex` Section 2 Part 2 (122–147), Remark 2.1 (157–167), Section 3 (170–217).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
 open MeasureTheory
-open scoped ENNReal Matrix NNReal Real RealInnerProductSpace Topology
+open scoped ENNReal InnerProductSpace Matrix NNReal Real RealInnerProductSpace Topology
 
 namespace Papers.arxiv_2502_03446
 
 /-! ### 1. Bounding-Box Weighted Measures and Polyhedral Quadrature -/
-
 section BoundingBoxSpecialization
 
 /-- The bounding-box measure `dμ = σ(P) dP` restricted to `B ⊆ Fin 3 → ℝ`. -/
@@ -67,7 +67,8 @@ def weightedBoxMeasure (B : Set (Fin 3 → ℝ)) (σ : (Fin 3 → ℝ) → ℝ) 
   (volume.restrict B).withDensity (fun x ↦ ENNReal.ofReal (σ x))
 
 theorem weightedBoxMeasure_def (B : Set (Fin 3 → ℝ)) (σ : (Fin 3 → ℝ) → ℝ) :
-    weightedBoxMeasure B σ = (volume.restrict B).withDensity (fun x ↦ ENNReal.ofReal (σ x)) := rfl
+    weightedBoxMeasure B σ =
+      (volume.restrict B).withDensity (fun x ↦ ENNReal.ofReal (σ x)) := by rfl
 
 theorem weightedBoxMeasure_compl_eq_zero {B : Set (Fin 3 → ℝ)} (hB : MeasurableSet B)
     (σ : (Fin 3 → ℝ) → ℝ) : weightedBoxMeasure B σ Bᶜ = 0 := by
@@ -83,11 +84,11 @@ def polyhedronDensityRatio (Ω : Set (Fin 3 → ℝ)) (σ : (Fin 3 → ℝ) → 
   Ω.indicator (fun x ↦ (σ x)⁻¹)
 
 theorem polyhedronDensityRatio_def (Ω : Set (Fin 3 → ℝ)) (σ : (Fin 3 → ℝ) → ℝ) :
-    polyhedronDensityRatio Ω σ = Ω.indicator (fun x ↦ (σ x)⁻¹) := rfl
+    polyhedronDensityRatio Ω σ = Ω.indicator (fun x ↦ (σ x)⁻¹) := by rfl
 
-@[simp, grind =]
-theorem polyhedronDensityRatio_apply (Ω : Set (Fin 3 → ℝ)) (σ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) :
-    polyhedronDensityRatio Ω σ x = Ω.indicator (fun y ↦ (σ y)⁻¹) x := rfl
+@[simp, grind =] theorem polyhedronDensityRatio_apply (Ω : Set (Fin 3 → ℝ))
+    (σ : (Fin 3 → ℝ) → ℝ) (x : Fin 3 → ℝ) :
+    polyhedronDensityRatio Ω σ x = Ω.indicator (fun y ↦ (σ y)⁻¹) x := by rfl
 
 private lemma ae_pos_on_subset_of_ae_restrict (B : Set (Fin 3 → ℝ)) {Ω : Set (Fin 3 → ℝ)}
     (hΩ : MeasurableSet Ω) {σ : (Fin 3 → ℝ) → ℝ} (hσ_pos : ∀ᵐ x ∂(volume.restrict Ω), 0 < σ x) :
@@ -178,12 +179,11 @@ def polyhedronLebesgueMoment {ι : Type*} (Ω : Set (Fin 3 → ℝ)) (φ : ι �
 
 theorem polyhedronLebesgueMoment_def {ι : Type*} (Ω : Set (Fin 3 → ℝ))
     (φ : ι → MvPolynomial (Fin 3) ℝ) (j : ι) :
-    polyhedronLebesgueMoment Ω φ j = ∫ x in Ω, MvPolynomial.eval x (φ j) := rfl
+    polyhedronLebesgueMoment Ω φ j = ∫ x in Ω, MvPolynomial.eval x (φ j) := by rfl
 
-@[simp, grind =]
-theorem polyhedronLebesgueMoment_apply {ι : Type*} (Ω : Set (Fin 3 → ℝ))
+@[simp, grind =] theorem polyhedronLebesgueMoment_apply {ι : Type*} (Ω : Set (Fin 3 → ℝ))
     (φ : ι → MvPolynomial (Fin 3) ℝ) (j : ι) :
-    polyhedronLebesgueMoment Ω φ j = ∫ x in Ω, MvPolynomial.eval x (φ j) := rfl
+    polyhedronLebesgueMoment Ω φ j = ∫ x in Ω, MvPolynomial.eval x (φ j) := by rfl
 
 /-- Polyhedral hyperinterpolation weight `w_i = u_i * ∑ j, φ_j(P_i) * ∫_Ω φ_j`. -/
 def polyhedronQuadWeight {ι κ : Type*} [Fintype ι] (Ω : Set (Fin 3 → ℝ))
@@ -193,13 +193,12 @@ def polyhedronQuadWeight {ι κ : Type*} [Fintype ι] (Ω : Set (Fin 3 → ℝ))
 theorem polyhedronQuadWeight_def {ι κ : Type*} [Fintype ι] (Ω : Set (Fin 3 → ℝ))
     (φ : ι → MvPolynomial (Fin 3) ℝ) (P : κ → Fin 3 → ℝ) (u : κ → ℝ) (i : κ) :
     polyhedronQuadWeight Ω φ P u i =
-      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * polyhedronLebesgueMoment Ω φ j := rfl
+      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * polyhedronLebesgueMoment Ω φ j := by rfl
 
-@[simp, grind =]
-theorem polyhedronQuadWeight_apply {ι κ : Type*} [Fintype ι] (Ω : Set (Fin 3 → ℝ))
-    (φ : ι → MvPolynomial (Fin 3) ℝ) (P : κ → Fin 3 → ℝ) (u : κ → ℝ) (i : κ) :
-    polyhedronQuadWeight Ω φ P u i =
-      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * polyhedronLebesgueMoment Ω φ j := rfl
+@[simp, grind =] theorem polyhedronQuadWeight_apply {ι κ : Type*} [Fintype ι]
+    (Ω : Set (Fin 3 → ℝ)) (φ : ι → MvPolynomial (Fin 3) ℝ) (P : κ → Fin 3 → ℝ) (u : κ → ℝ)
+    (i : κ) : polyhedronQuadWeight Ω φ P u i =
+      u i * ∑ j : ι, MvPolynomial.eval (P i) (φ j) * polyhedronLebesgueMoment Ω φ j := by rfl
 
 /-- Matrix-vector representation `w = diag(u) * (V * m)` of polyhedral quadrature weights. -/
 theorem polyhedronQuadWeightVec_eq_diagonal_mulVec {ι κ : Type*} [Fintype ι] [Fintype κ]
@@ -336,9 +335,7 @@ theorem tendsto_polyhedronStabilityRatio {Ω B : Set (Fin 3 → ℝ)} (hΩ : Mea
     (hφ n) (hQ n), abs_of_pos hvol]
 
 end BoundingBoxSpecialization
-
 /-! ### 2. Best Uniform Polynomial Approximation Error and Multivariate Jackson Rate -/
-
 section ApproximationErrorEstimate
 
 /-- Best uniform polynomial approximation error `E_n(f; B)` over `B ⊆ Fin 3 → ℝ` in `ℙ_n^3`. -/
@@ -349,7 +346,7 @@ def bestUniformPolyApproxError (n : ℕ) (B : Set (Fin 3 → ℝ)) (f : (Fin 3 �
 theorem bestUniformPolyApproxError_def (n : ℕ) (B : Set (Fin 3 → ℝ)) (f : (Fin 3 → ℝ) → ℝ) :
     bestUniformPolyApproxError n B f = sInf {r : ℝ | 0 ≤ r ∧ ∃ p ∈
       MvPolynomial.restrictTotalDegree (Fin 3) ℝ n, ∀ x ∈ B, |f x - MvPolynomial.eval x p| ≤ r} :=
-  rfl
+  by rfl
 
 theorem bestUniformPolyApproxError_nonneg (n : ℕ) (B : Set (Fin 3 → ℝ)) (f : (Fin 3 → ℝ) → ℝ) :
     0 ≤ bestUniformPolyApproxError n B f := Real.sInf_nonneg fun _ hr ↦ hr.1
@@ -391,8 +388,6 @@ theorem abs_integral_polyhedron_sub_quad_le {n : ℕ} {κ : Type*} [Fintype κ]
       ∫ x in Ω, MvPolynomial.eval x p = ∑ i : κ, w i * MvPolynomial.eval (P i) p) :
     |(∫ x in Ω, f x) - ∑ i : κ, w i * f (P i)| ≤
       (volume.real Ω + ∑ i : κ, |w i|) * bestUniformPolyApproxError n B f := by
-  have hvol_fin : volume Ω < ∞ := (measure_mono hΩB).trans_lt hB.measure_lt_top
-  have hfin : IsFiniteMeasure (volume.restrict Ω) := ⟨by simpa [Measure.restrict_apply_univ]⟩
   have hf_int : IntegrableOn f Ω := (hf.integrableOn_compact hB).mono_set hΩB
   let S : Set ℝ := {r : ℝ | 0 ≤ r ∧ ∃ p ∈ MvPolynomial.restrictTotalDegree (Fin 3) ℝ n,
     ∀ x ∈ B, |f x - MvPolynomial.eval x p| ≤ r}
@@ -407,24 +402,25 @@ theorem abs_integral_polyhedron_sub_quad_le {n : ℕ} {κ : Type*} [Fintype κ]
     rintro r ⟨_, p, hp, hbd⟩
     have hp_int : IntegrableOn (fun x ↦ MvPolynomial.eval x p) Ω :=
       ((MvPolynomial.continuous_eval p).continuousOn.integrableOn_compact hB).mono_set hΩB
-    have heq : (∫ x in Ω, f x) - ∑ i : κ, w i * f (P i) = (∫ x in Ω, (f x - MvPolynomial.eval x p))
-        + ∑ i : κ, w i * (MvPolynomial.eval (P i) p - f (P i)) := by
-      rw [integral_sub hf_int hp_int, hexact p hp]; simp_rw [mul_sub, Finset.sum_sub_distrib]; ring
     have h1 : |∫ x in Ω, (f x - MvPolynomial.eval x p)| ≤ volume.real Ω * r :=
       abs_integral_le_integral_abs.trans (by
         simpa [setIntegral_const, smul_eq_mul] using setIntegral_mono_on (hf_int.sub hp_int).abs
-          (integrableOn_const hvol_fin.ne) hΩ fun x hx ↦ hbd x (hΩB hx))
-    have h2 : |∑ i : κ, w i * (MvPolynomial.eval (P i) p - f (P i))| ≤ (∑ i : κ, |w i|) * r := by
-      refine (Finset.abs_sum_le_sum_abs _ _).trans (by
+          (integrableOn_const ((measure_mono hΩB).trans_lt hB.measure_lt_top).ne) hΩ
+          fun x hx ↦ hbd x (hΩB hx))
+    have h2 : |∑ i : κ, w i * (MvPolynomial.eval (P i) p - f (P i))| ≤ (∑ i : κ, |w i|) * r :=
+      (Finset.abs_sum_le_sum_abs _ _).trans (by
         rw [Finset.sum_mul]; exact Finset.sum_le_sum fun i _ ↦ by
           rw [abs_mul, abs_sub_comm]; exact mul_le_mul_of_nonneg_left (hbd (P i) (hP i))
             (abs_nonneg _))
-    rw [heq]; exact (abs_add_le _ _).trans ((add_le_add h1 h2).trans (le_of_eq (by ring)))
+    rw [show (∫ x in Ω, f x) - ∑ i : κ, w i * f (P i) = (∫ x in Ω, (f x - MvPolynomial.eval x p))
+        + ∑ i : κ, w i * (MvPolynomial.eval (P i) p - f (P i)) by
+      rw [integral_sub hf_int hp_int, hexact p hp]; simp_rw [mul_sub, Finset.sum_sub_distrib]; ring]
+    exact (abs_add_le _ _).trans ((add_le_add h1 h2).trans (le_of_eq (by ring)))
   rw [bestUniformPolyApproxError_def]
   rcases hpref_nn.eq_or_lt with h0 | hpos
-  · obtain ⟨r₀, hr₀⟩ := hS_ne; have hle := hbound r₀ hr₀; have hp0 : pref = 0 := h0.symm
-    rw [hp0, zero_mul] at hle
-    exact hle.trans (mul_nonneg (le_of_eq hp0.symm) (Real.sInf_nonneg fun _ h ↦ h.1))
+  · obtain ⟨r₀, hr₀⟩ := hS_ne
+    exact ((hbound r₀ hr₀).trans (le_of_eq (by rw [← h0, zero_mul]))).trans
+      (mul_nonneg (by linarith) (Real.sInf_nonneg fun _ h ↦ h.1))
   · exact (div_le_iff₀' hpos).mp (le_csInf hS_ne fun r hr ↦ (div_le_iff₀' hpos).mpr (hbound r hr))
 
 /-- Specialization of the quadrature error bound to polyhedral hyperinterpolation weights. -/
@@ -548,10 +544,100 @@ theorem exists_polyhedronQuad_error_rate_of_contDiffOn_convex {Ω B U : Set (Fin
     _ ≤ pref * (C₀ * (n : ℝ) ^ (-(k : ℝ))) := mul_le_mul_of_nonneg_left (hC₀ n hn) hpref_pos.le
     _ = (pref * C₀) * (n : ℝ) ^ (-(k : ℝ)) := by ring
 
+/-- **Intrinsic multivariate Jackson rate (`O(n^{-(k+1)})`) on a bounding box `B = cartBox a b`**:
+for any nondegenerate box `cartBox a b` (`∀ j, a j < b j`) and `f ∈ C^{k+1}(B)` intrinsically (no
+open neighborhood `U ⊇ B` required), `E_n(f; B) ≤ C * n ^ (-(k + 1))`. -/
+theorem exists_jackson_bound_succ_of_contDiffOn_cartBox {a b : Fin 3 → ℝ} (hab : ∀ j, a j < b j)
+    {k : ℕ} {f : (Fin 3 → ℝ) → ℝ} (hf : ContDiffOn ℝ (k + 1 : ℕ) f (cartBox a b)) :
+    ∃ C > 0, ∀ n : ℕ, 1 ≤ n →
+      bestUniformPolyApproxError n (cartBox a b) f ≤ C * (n : ℝ) ^ (-((k + 1 : ℕ) : ℝ)) := by
+  have hbox : cartBox a b = MvPolynomial.boxIcc a b := by
+    ext x; simp [mem_cartBox_iff, MvPolynomial.mem_boxIcc]
+  have hf_box : ContDiffOn ℝ (k + 1 : ℕ) f (MvPolynomial.boxIcc a b) := hbox ▸ hf
+  obtain ⟨C₀, hC₀_pos, hC₀⟩ :=
+    MvPolynomial.exists_totalDegree_le_cube_jackson (d := 3) (r := k + 1) (Nat.succ_pos k) hab
+  obtain ⟨M₀, hM₀⟩ := (MvPolynomial.isCompact_boxIcc a b).exists_bound_of_continuousOn
+    (hf_box.continuousOn_iteratedFDerivWithin le_rfl (MvPolynomial.uniqueDiffOn_boxIcc hab)).norm
+  let M : ℝ := max M₀ 0 + 1
+  have hM_bd : ∀ x ∈ MvPolynomial.boxIcc a b,
+      ‖iteratedFDerivWithin ℝ (k + 1) f (MvPolynomial.boxIcc a b) x‖ ≤ M := fun x hx ↦ by
+    have := hM₀ x hx; rw [Real.norm_eq_abs, abs_norm] at this
+    exact this.trans (by dsimp [M]; linarith [le_max_left M₀ 0])
+  obtain ⟨F₀, hF₀⟩ := (isCompact_cartBox a b).exists_bound_of_continuousOn hf.continuousOn
+  let B₀ : ℝ := max F₀ 0 + 1
+  let C : ℝ := max (C₀ * M) (B₀ * ((k + 1 : ℕ) : ℝ) ^ (k + 1))
+  have hC_pos : 0 < C := lt_of_lt_of_le (mul_pos hC₀_pos (by positivity)) (le_max_left _ _)
+  refine ⟨C, hC_pos, fun n hn ↦ ?_⟩; have hn_pos : (0 : ℝ) < n := by exact_mod_cast hn
+  by_cases hnk : k + 1 ≤ n
+  · obtain ⟨p, hp_deg, hp_err⟩ := hC₀ f hf_box M hM_bd n hnk
+    refine bestUniformPolyApproxError_le (mul_nonneg hC_pos.le (Real.rpow_nonneg hn_pos.le _))
+      ((MvPolynomial.mem_restrictTotalDegree _ _ _).mpr hp_deg) fun x hx ↦
+      (hp_err x (hbox ▸ hx)).trans ((le_of_eq (by
+        rw [Real.rpow_neg hn_pos.le, Real.rpow_natCast]; ring)).trans
+        (mul_le_mul_of_nonneg_right (le_max_left _ _) (Real.rpow_nonneg hn_pos.le _)))
+  · refine bestUniformPolyApproxError_le (mul_nonneg hC_pos.le (Real.rpow_nonneg hn_pos.le _))
+      (zero_mem _) fun x hx ↦ ?_
+    have hnk_le : (n : ℝ) ^ (k + 1) ≤ ((k + 1 : ℕ) : ℝ) ^ (k + 1) := by
+      gcongr; exact_mod_cast (show n ≤ k + 1 by omega)
+    have hnpow_pos : (0 : ℝ) < (n : ℝ) ^ (k + 1) := pow_pos hn_pos _
+    calc |f x - MvPolynomial.eval x (0 : MvPolynomial (Fin 3) ℝ)|
+        = ‖f x‖ := by simp [Real.norm_eq_abs]
+      _ ≤ B₀ := (hF₀ x hx).trans (by dsimp [B₀]; linarith [le_max_left F₀ 0])
+      _ = B₀ * ((n : ℝ) ^ (k + 1)) * ((n : ℝ) ^ (k + 1))⁻¹ := by
+          rw [mul_assoc, mul_inv_cancel₀ hnpow_pos.ne', mul_one]
+      _ ≤ B₀ * (((k + 1 : ℕ) : ℝ) ^ (k + 1)) * ((n : ℝ) ^ (k + 1))⁻¹ := by gcongr
+      _ = (B₀ * ((k + 1 : ℕ) : ℝ) ^ (k + 1)) * (n : ℝ) ^ (-((k + 1 : ℕ) : ℝ)) := by
+          rw [Real.rpow_neg hn_pos.le, Real.rpow_natCast]
+      _ ≤ C * (n : ℝ) ^ (-((k + 1 : ℕ) : ℝ)) :=
+          mul_le_mul_of_nonneg_right (le_max_right _ _) (Real.rpow_nonneg hn_pos.le _)
+
+/-- **Intrinsic multivariate Jackson rate (`O(n^{-k})`) on a bounding box `B = cartBox a b`**:
+for any nondegenerate box `cartBox a b` and intrinsic `f ∈ C^{k+1}(B)`,
+`E_n(f; B) ≤ C * n ^ (-k)` for all `n ≥ 1`. -/
+theorem exists_jackson_bound_of_contDiffOn_cartBox {a b : Fin 3 → ℝ} (hab : ∀ j, a j < b j)
+    {k : ℕ} {f : (Fin 3 → ℝ) → ℝ} (hf : ContDiffOn ℝ (k + 1 : ℕ) f (cartBox a b)) :
+    ∃ C > 0, ∀ n : ℕ, 1 ≤ n →
+      bestUniformPolyApproxError n (cartBox a b) f ≤ C * (n : ℝ) ^ (-(k : ℝ)) := by
+  obtain ⟨C, hC_pos, hC⟩ := exists_jackson_bound_succ_of_contDiffOn_cartBox hab hf
+  exact ⟨C, hC_pos, fun n hn ↦ (hC n hn).trans (mul_le_mul_of_nonneg_left
+    (Real.rpow_le_rpow_of_exponent_le (by exact_mod_cast hn) (by push_cast; linarith)) hC_pos.le)⟩
+
+/-- **Remark 2.1 end-to-end `O(n^{-k})` polyhedral quadrature convergence rate** for intrinsic
+`f ∈ C^{k+1}(B)` on any bounding box `B = cartBox a b` (matching `main.tex`, lines 163–165). -/
+theorem exists_polyhedronQuad_error_rate_of_contDiffOn_cartBox {a b : Fin 3 → ℝ}
+    (hab : ∀ j, a j < b j) {Ω : Set (Fin 3 → ℝ)} (hΩ : MeasurableSet Ω)
+    (hΩB : Ω ⊆ cartBox a b) {σ : (Fin 3 → ℝ) → ℝ}
+    (hσ_meas : AEStronglyMeasurable σ (volume.restrict (cartBox a b)))
+    (hσ_nonneg : 0 ≤ᵐ[volume.restrict (cartBox a b)] σ)
+    (hσ_pos : ∀ᵐ x ∂(volume.restrict Ω), 0 < σ x) (hinv : IntegrableOn (fun x ↦ (σ x)⁻¹) Ω)
+    {ι κ : ℕ → Type*} [∀ n, Fintype (ι n)] [∀ n, Fintype (κ n)]
+    {φ : ∀ n, ι n → MvPolynomial (Fin 3) ℝ}
+    (hφ : ∀ n, IsOrthonormalMvPolyBasis 3 n (weightedBoxMeasure (cartBox a b) σ) (φ n))
+    {P : ∀ n, κ n → Fin 3 → ℝ} {u : ∀ n, κ n → ℝ}
+    (hQ : ∀ n, IsPosMvPolyQuadRule 3 (2 * n) (cartBox a b) (weightedBoxMeasure (cartBox a b) σ)
+      (P n) (u n))
+    {k : ℕ} {f : (Fin 3 → ℝ) → ℝ} (hf : ContDiffOn ℝ (k + 1 : ℕ) f (cartBox a b)) :
+    ∃ C > 0, ∀ n : ℕ, 1 ≤ n →
+      |(∫ x in Ω, f x) - ∑ i : κ n, polyhedronQuadWeight Ω (φ n) (P n) (u n) i * f (P n i)| ≤
+        C * (n : ℝ) ^ (-(k : ℝ)) := by
+  obtain ⟨M, _, hbd⟩ := exists_bound_sum_abs_polyhedronQuadWeight hΩ hΩB (isCompact_cartBox a b)
+    hσ_meas hσ_nonneg hσ_pos hinv hφ hQ
+  obtain ⟨C₀, hC₀_pos, hC₀⟩ := exists_jackson_bound_of_contDiffOn_cartBox hab hf
+  let pref : ℝ := volume.real Ω + M + 1
+  have hpref_pos : 0 < pref := by linarith [MeasureTheory.measureReal_nonneg (μ := volume) (s := Ω)]
+  refine ⟨pref * C₀, mul_pos hpref_pos hC₀_pos, fun n hn ↦ ?_⟩
+  calc |(∫ x in Ω, f x) - ∑ i : κ n, polyhedronQuadWeight Ω (φ n) (P n) (u n) i * f (P n i)|
+      ≤ (volume.real Ω + ∑ i : κ n, |polyhedronQuadWeight Ω (φ n) (P n) (u n) i|) *
+          bestUniformPolyApproxError n (cartBox a b) f :=
+        abs_integral_polyhedron_sub_hyperinterpQuad_le hΩ hΩB (isCompact_cartBox a b)
+          hσ_meas hσ_nonneg hσ_pos hinv (hφ n) (hQ n) hf.continuousOn
+    _ ≤ pref * bestUniformPolyApproxError n (cartBox a b) f := mul_le_mul_of_nonneg_right
+        (by dsimp only [pref]; linarith [hbd n]) (bestUniformPolyApproxError_nonneg n _ f)
+    _ ≤ pref * (C₀ * (n : ℝ) ^ (-(k : ℝ))) := mul_le_mul_of_nonneg_left (hC₀ n hn) hpref_pos.le
+    _ = (pref * C₀) * (n : ℝ) ^ (-(k : ℝ)) := by ring
+
 end ApproximationErrorEstimate
-
 /-! ### 3. Chebyshev Basis, Gauss Cube Rules, and End-to-End `CheapQ` -/
-
 section CheapQRealization
 
 /-- Paper-scoped `Fintype` instance on `{α : Fin d → ℕ // ∑ k, α k ≤ n}`. -/
@@ -604,11 +690,10 @@ theorem isPosMvPolyQuadRule_gaussLegendreCube (d n : ℕ) : IsPosMvPolyQuadRule 
 def chebyshevCubeDensity (d : ℕ) (x : Fin d → ℝ) : ℝ := ∏ k : Fin d, Real.sqrt (1 - x k ^ 2)⁻¹
 
 theorem chebyshevCubeDensity_def (d : ℕ) (x : Fin d → ℝ) :
-    chebyshevCubeDensity d x = ∏ k : Fin d, Real.sqrt (1 - x k ^ 2)⁻¹ := rfl
+    chebyshevCubeDensity d x = ∏ k : Fin d, Real.sqrt (1 - x k ^ 2)⁻¹ := by rfl
 
-@[simp, grind =]
-theorem chebyshevCubeDensity_apply (d : ℕ) (x : Fin d → ℝ) :
-    chebyshevCubeDensity d x = ∏ k : Fin d, Real.sqrt (1 - x k ^ 2)⁻¹ := rfl
+@[simp, grind =] theorem chebyshevCubeDensity_apply (d : ℕ) (x : Fin d → ℝ) :
+    chebyshevCubeDensity d x = ∏ k : Fin d, Real.sqrt (1 - x k ^ 2)⁻¹ := by rfl
 
 theorem measurable_chebyshevCubeDensity (d : ℕ) : Measurable (chebyshevCubeDensity d) :=
   Finset.measurable_prod Finset.univ fun k _ ↦
@@ -627,7 +712,7 @@ private lemma lintegral_fin_nat_prod_eq_prod (d : ℕ) :
       (∀ i, Measurable (f i)) → ∫⁻ x : Fin d → ℝ, (∏ i : Fin d, f i (x i)) ∂(Measure.pi μ) =
         ∏ i : Fin d, ∫⁻ t, f i t ∂(μ i) := by
   induction d with
-  | zero => intro μ _ f _; simp
+  | zero => intro _ _ _ _; simp
   | succ d ih =>
     intro μ _ f hf
     rw [← (MeasureTheory.measurePreserving_piFinSuccAbove μ 0).symm.lintegral_comp_emb
@@ -636,9 +721,8 @@ private lemma lintegral_fin_nat_prod_eq_prod (d : ℕ) :
       Fin.prod_univ_succ, Fin.insertNth_zero, Equiv.coe_fn_mk, Fin.cons_succ,
       Fin.zero_succAbove, cast_eq, Fin.cons_zero]
     rw [lintegral_prod_mul (f := f 0) (g := fun y : Fin d → ℝ ↦ ∏ j : Fin d, f j.succ (y j))
-        (hf 0).aemeasurable (Finset.measurable_prod _ fun j _ ↦
-          (hf j.succ).comp (measurable_pi_apply j)).aemeasurable,
-      ih (fun j ↦ μ j.succ) (fun j ↦ f j.succ) (fun j ↦ hf j.succ)]
+      (hf 0).aemeasurable (Finset.measurable_prod _ fun j _ ↦
+        (hf j.succ).comp (measurable_pi_apply j)).aemeasurable, ih _ _ fun j ↦ hf j.succ]
 
 /-- Identification of `chebyshevCubeMeasure d` with weighted Lebesgue measure on `refCube d`. -/
 theorem chebyshevCubeMeasure_eq_withDensity (d : ℕ) : chebyshevCubeMeasure d =
@@ -648,23 +732,23 @@ theorem chebyshevCubeMeasure_eq_withDensity (d : ℕ) : chebyshevCubeMeasure d =
   rw [withDensity_apply _ (MeasurableSet.univ_pi hs),
     ← lintegral_indicator (MeasurableSet.univ_pi hs)]
   have hind : (Set.univ.pi s).indicator (fun x ↦ ENNReal.ofReal (chebyshevCubeDensity d x)) =
-      fun x ↦ ∏ k : Fin d,
-        (s k).indicator (fun t ↦ ENNReal.ofReal (Real.sqrt (1 - t ^ 2)⁻¹)) (x k) := by
+      fun x ↦ ∏ k : Fin d, (s k).indicator (fun t ↦ ENNReal.ofReal (Real.sqrt (1 - t ^ 2)⁻¹))
+        (x k) := by
     ext x; by_cases hx : x ∈ Set.univ.pi s
     · rw [Set.indicator_of_mem hx, chebyshevCubeDensity_apply,
         ENNReal.ofReal_prod_of_nonneg fun k _ ↦ Real.sqrt_nonneg _]
-      exact Finset.prod_congr rfl fun k _ ↦ by
-        symm; exact Set.indicator_of_mem (hx k (Set.mem_univ k)) _
+      exact Finset.prod_congr rfl fun k _ ↦ (Set.indicator_of_mem (hx k (Set.mem_univ k))
+        (fun t ↦ ENNReal.ofReal (Real.sqrt (1 - t ^ 2)⁻¹))).symm
     · rw [Set.indicator_of_notMem hx]
       obtain ⟨k, hk⟩ := not_forall.mp (Set.mem_univ_pi.not.mp hx)
       exact (Finset.prod_eq_zero (Finset.mem_univ k) (Set.indicator_of_notMem hk _)).symm
-  have hmeas_ind : ∀ k : Fin d, Measurable
-      ((s k).indicator fun t ↦ ENNReal.ofReal (Real.sqrt (1 - t ^ 2)⁻¹)) := fun k ↦
-    (((measurable_const.sub (measurable_id.pow_const 2)).inv).sqrt.ennreal_ofReal).indicator (hs k)
   rw [hind, show (volume : Measure (Fin d → ℝ)).restrict (refCube d) =
       Measure.pi fun _ : Fin d ↦ (volume : Measure ℝ).restrict (Set.Icc (-1 : ℝ) 1) by
-    rw [refCube_def, MeasureTheory.volume_pi, Measure.restrict_pi_pi],
-    lintegral_fin_nat_prod_eq_prod d _ _ hmeas_ind]
+    rw [refCube_def, MeasureTheory.volume_pi, Measure.restrict_pi_pi]]
+  rw [lintegral_fin_nat_prod_eq_prod d _
+    (fun k t ↦ (s k).indicator (fun u ↦ ENNReal.ofReal (Real.sqrt (1 - u ^ 2)⁻¹)) t) fun k ↦
+      (((measurable_const.sub (measurable_id.pow_const 2)).inv).sqrt.ennreal_ofReal).indicator
+        (hs k)]
   exact Finset.prod_congr rfl fun k _ ↦ by
     rw [lintegral_indicator (hs k), ← withDensity_apply _ (hs k),
       Measure.restrict_congr_set Ioc_ae_eq_Icc.symm, ← TauCeti.chebyshevMeasureT_eq_withDensity]
@@ -730,7 +814,7 @@ theorem polyhedronFacetChebyshevMoment_def {ι : Type*} [Fintype ι]
     (ν : ι → EuclideanSpace ℝ (Fin 3)) (c : ι → ℝ) (n : ℕ)
     (α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}) : polyhedronFacetChebyshevMoment ν c n α =
       ∑ i : ι, (ν i 0) * ∫ p in TauCeti.polyhedronFacet ν c i,
-        MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α.1) ∂μHE[2] := rfl
+        MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α.1) ∂μHE[2] := by rfl
 
 /-- End-to-end `CheapQ` quadrature weight on `[-1, 1]^3`. -/
 def cheapQFacetWeight {ι : Type*} [Fintype ι] (ν : ι → EuclideanSpace ℝ (Fin 3)) (c : ι → ℝ)
@@ -743,7 +827,7 @@ theorem cheapQFacetWeight_def {ι : Type*} [Fintype ι] (ν : ι → EuclideanSp
     (c : ι → ℝ) (n : ℕ) (idx : Fin 3 → Fin (n + 1)) : cheapQFacetWeight ν c n idx =
       gaussChebyshevCubeWeight 3 n idx * ∑ α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n},
         MvPolynomial.eval (gaussChebyshevCubeNode 3 n idx) (orthonormalMvChebyshev 3 n α) *
-          polyhedronFacetChebyshevMoment ν c n α := rfl
+          polyhedronFacetChebyshevMoment ν c n α := by rfl
 
 /-- Matrix-vector formula `w = diag(u) * (V * m)` for `cheapQFacetWeight`. -/
 theorem cheapQFacetWeightVec_eq_diagonal_mulVec {ι : Type*} [Fintype ι]
@@ -811,9 +895,8 @@ theorem cheapQ_closedPolyhedron_exact {ι : Type*} [Fintype ι]
       ?_ (measure_iUnion_null fun i ↦ ?_)
     · rintro x ⟨p, hp, rfl⟩; rw [TauCeti.frontier_openPolyhedron_eq_iUnion_polyhedronFacet] at hp
       obtain ⟨i, hi⟩ := Set.mem_iUnion.mp hp; refine Set.mem_iUnion.mpr ⟨i, ?_⟩
-      have hmem := hi.2
-      rw [TauCeti.mem_polyhedronHyperplane_iff, PiLp.inner_apply, Fin.sum_univ_three] at hmem
-      simpa [Fin.sum_univ_three, mul_comm] using hmem
+      simpa [TauCeti.mem_polyhedronHyperplane_iff, PiLp.inner_apply, Fin.sum_univ_three,
+        mul_comm] using hi.2
     · let A : AffineSubspace ℝ (Fin 3 → ℝ) :=
         { carrier := {x : Fin 3 → ℝ | ∑ k : Fin 3, x k * ν i k = c i}
           smul_vsub_vadd_mem' := fun t x y z hx hy hz ↦ by
@@ -828,8 +911,9 @@ theorem cheapQ_closedPolyhedron_exact {ι : Type*} [Fintype ι]
         have h1 : ∑ k : Fin 3, (x₀ k + ν i k) * ν i k = c i := by
           change x₀ + WithLp.ofLp (ν i) ∈ (A : Set (Fin 3 → ℝ)); rw [htop]; trivial
         have hnorm : ∑ k : Fin 3, ν i k * ν i k = 1 := by
-          have hn := congrArg (· ^ 2) (hν i); rw [EuclideanSpace.norm_sq_eq] at hn
-          simpa [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, sq] using hn
+          have hsq : ‖ν i‖ ^ 2 = 1 := by rw [hν i, one_pow]
+          rw [EuclideanSpace.norm_sq_eq, Fin.sum_univ_three] at hsq
+          simpa [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs, sq] using hsq
         rw [show ∑ k : Fin 3, (x₀ k + ν i k) * ν i k = (∑ k : Fin 3, x₀ k * ν i k) +
             ∑ k : Fin 3, ν i k * ν i k by simp [Fin.sum_univ_three]; ring,
           show ∑ k : Fin 3, x₀ k * ν i k = c i from hx₀, hnorm] at h1; linarith
@@ -873,21 +957,25 @@ theorem cheapQ_convexPolyhedron_error_bound {ι : Type*} [Fintype ι]
     (isCompact_refCube 3) hf (gaussChebyshevCubeNode_mem_refCube 3 n)
     fun _ hp ↦ cheapQ_convexPolyhedron_exact hν hdist c hbdd hsub n hp
 
-/-- **End-to-end `CheapQ` Jackson convergence rate (convex polyhedron)** for `f ∈ C^{k+1}(U)`. -/
+/-- **End-to-end `CheapQ` Jackson convergence rate (convex polyhedron)** for intrinsic
+`f ∈ C^{k+1}([-1, 1]^3)` (no open neighborhood `U` required). -/
 theorem cheapQ_convexPolyhedron_error_rate {ι : Type*} [Fintype ι]
     {ν : ι → EuclideanSpace ℝ (Fin 3)} (hν : ∀ i, ‖ν i‖ = 1)
     (hdist : Pairwise fun i j ↦ ν i ≠ ν j) (c : ι → ℝ)
     (hbdd : Bornology.IsBounded (TauCeti.openPolyhedron ν c))
     (hsub : WithLp.ofLp '' TauCeti.openPolyhedron ν c ⊆ refCube 3)
-    {U : Set (Fin 3 → ℝ)} (hU_open : IsOpen U) (hBU : refCube 3 ⊆ U)
-    {k : ℕ} {f : (Fin 3 → ℝ) → ℝ} (hf : ContDiffOn ℝ (k + 1 : ℕ) f U) : ∃ C > 0, ∀ n : ℕ,
-      1 ≤ n → |(∫ x in WithLp.ofLp '' TauCeti.openPolyhedron ν c, f x) -
-        ∑ idx : Fin 3 → Fin (n + 1), cheapQFacetWeight ν c n idx *
-          f (gaussChebyshevCubeNode 3 n idx)| ≤ C * (n : ℝ) ^ (-(k : ℝ)) := by
+    {k : ℕ} {f : (Fin 3 → ℝ) → ℝ} (hf : ContDiffOn ℝ (k + 1 : ℕ) f (refCube 3)) :
+    ∃ C > 0, ∀ n : ℕ, 1 ≤ n → |(∫ x in WithLp.ofLp '' TauCeti.openPolyhedron ν c, f x) -
+      ∑ idx : Fin 3 → Fin (n + 1), cheapQFacetWeight ν c n idx *
+        f (gaussChebyshevCubeNode 3 n idx)| ≤ C * (n : ℝ) ^ (-(k : ℝ)) := by
   have hΩ := measurableSet_ofLp_image_isOpen (TauCeti.isOpen_openPolyhedron ν c)
   obtain ⟨hσ_meas, hσ_nn, hσ_pos, hinv, hφ, hQ⟩ := chebyshevRefCube_hypotheses hΩ hsub
-  obtain ⟨C, hC_pos, hC⟩ := exists_polyhedronQuad_error_rate_of_contDiffOn_convex hΩ hsub
-    (isCompact_refCube 3) (convex_refCube 3) hU_open hBU hσ_meas hσ_nn hσ_pos hinv hφ hQ hf
+  have hab : ∀ j : Fin 3, (-1 : ℝ) < 1 := fun _ ↦ by norm_num
+  have hbox : refCube 3 = cartBox (fun _ : Fin 3 ↦ (-1 : ℝ)) (fun _ ↦ 1) := by
+    rw [refCube_def, cartBox_def]
+  obtain ⟨C, hC_pos, hC⟩ := exists_polyhedronQuad_error_rate_of_contDiffOn_cartBox hab hΩ
+    (hbox ▸ hsub) (hbox ▸ hσ_meas) (hbox ▸ hσ_nn) hσ_pos hinv
+    (fun n ↦ hbox ▸ hφ n) (fun n ↦ hbox ▸ hQ n) (hbox ▸ hf)
   exact ⟨C, hC_pos, fun n hn ↦ by
     rw [Finset.sum_congr rfl fun idx _ ↦ by
       rw [cheapQFacetWeight_eq_polyhedronQuadWeight hν hdist c hbdd n idx]]; exact hC n hn⟩
@@ -902,7 +990,7 @@ theorem biUnionPolyhedraFacetChebyshevMoment_def {α_idx : Type*} {ι : α_idx �
     [∀ a, Fintype (ι a)] (K : Finset α_idx) (ν : ∀ a, ι a → EuclideanSpace ℝ (Fin 3))
     (c : ∀ a, ι a → ℝ) (n : ℕ) (α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}) :
     biUnionPolyhedraFacetChebyshevMoment K ν c n α =
-      ∑ a ∈ K, polyhedronFacetChebyshevMoment (ν a) (c a) n α := rfl
+      ∑ a ∈ K, polyhedronFacetChebyshevMoment (ν a) (c a) n α := by rfl
 
 /-- End-to-end `CheapQ` quadrature weight for a finite disjoint union of convex polyhedra. -/
 def cheapQBiUnionFacetWeight {α_idx : Type*} {ι : α_idx → Type*} [∀ a, Fintype (ι a)]
@@ -917,7 +1005,7 @@ theorem cheapQBiUnionFacetWeight_def {α_idx : Type*} {ι : α_idx → Type*} [�
     (idx : Fin 3 → Fin (n + 1)) : cheapQBiUnionFacetWeight K ν c n idx =
       gaussChebyshevCubeWeight 3 n idx * ∑ α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n},
         MvPolynomial.eval (gaussChebyshevCubeNode 3 n idx) (orthonormalMvChebyshev 3 n α) *
-          biUnionPolyhedraFacetChebyshevMoment K ν c n α := rfl
+          biUnionPolyhedraFacetChebyshevMoment K ν c n α := by rfl
 
 /-- Equivalence between `cheapQBiUnionFacetWeight` and `polyhedronQuadWeight` over a finite
 disjoint polyhedral union. -/
@@ -1001,10 +1089,155 @@ theorem cheapQ_biUnion_polyhedra_error_bound {α_idx : Type*} {ι : α_idx → T
     (isCompact_refCube 3) hf (gaussChebyshevCubeNode_mem_refCube 3 n)
     fun _ hp ↦ cheapQ_biUnion_polyhedra_exact K ν c hν hdist hbdd hdisj hsub n hp
 
+/-- Intrinsic exterior-face Chebyshev moment `∑ i, (ν i 0) * ∫_{F i} Φ_α ∂μHE[2]` for an
+un-decomposed polyhedral domain (no convex decomposition required). -/
+def polyhedralDomainChebyshevMoment {ι : Type*} [Fintype ι]
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (n : ℕ) (α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}) : ℝ :=
+  ∑ i : ι, (ν i 0) *
+    ∫ p in F i, MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α.1) ∂μHE[2]
+
+theorem polyhedralDomainChebyshevMoment_def {ι : Type*} [Fintype ι]
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (n : ℕ) (α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}) : polyhedralDomainChebyshevMoment F ν n α =
+      ∑ i : ι, (ν i 0) * ∫ p in F i,
+        MvPolynomial.eval (WithLp.ofLp p) (chebyshevThreeDXPrimitive α.1) ∂μHE[2] := by rfl
+
+/-- End-to-end `CheapQ` quadrature weight computed directly from exterior faces `(F, ν)` of an
+un-decomposed bounded Lipschitz polyhedral domain inside `[-1, 1]^3`. -/
+def cheapQPolyhedralDomainWeight {ι : Type*} [Fintype ι]
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (n : ℕ) (idx : Fin 3 → Fin (n + 1)) : ℝ := gaussChebyshevCubeWeight 3 n idx *
+  ∑ α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n}, MvPolynomial.eval (gaussChebyshevCubeNode 3 n idx)
+    (orthonormalMvChebyshev 3 n α) * polyhedralDomainChebyshevMoment F ν n α
+
+theorem cheapQPolyhedralDomainWeight_def {ι : Type*} [Fintype ι]
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (n : ℕ) (idx : Fin 3 → Fin (n + 1)) : cheapQPolyhedralDomainWeight F ν n idx =
+      gaussChebyshevCubeWeight 3 n idx * ∑ α : {α : Fin 3 → ℕ // ∑ k, α k ≤ n},
+        MvPolynomial.eval (gaussChebyshevCubeNode 3 n idx) (orthonormalMvChebyshev 3 n α) *
+          polyhedralDomainChebyshevMoment F ν n α := by rfl
+
+/-- Matrix-vector formula `w = diag(u) * (V * m)` for `cheapQPolyhedralDomainWeight`. -/
+theorem cheapQPolyhedralDomainWeightVec_eq_diagonal_mulVec {ι : Type*} [Fintype ι]
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3)) (n : ℕ) :
+    (fun idx ↦ cheapQPolyhedralDomainWeight F ν n idx) = Matrix.diagonal (gaussChebyshevCubeWeight
+      3 n) *ᵥ (vandermondeEvalMatrix (orthonormalMvChebyshev 3 n)
+        (gaussChebyshevCubeNode 3 n) *ᵥ polyhedralDomainChebyshevMoment F ν n) := by
+  ext idx; rw [cheapQPolyhedralDomainWeight_def, diagonal_mulVec_vandermondeEvalMatrix]
+
+/-- Equivalence between exterior-face weights `cheapQPolyhedralDomainWeight` and
+`polyhedronQuadWeight` on any un-decomposed bounded Lipschitz polyhedral domain `Ω`. -/
+theorem cheapQPolyhedralDomainWeight_eq_polyhedronQuadWeight {ι : Type*} [Fintype ι]
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (hFm : ∀ i, MeasurableSet (F i)) (hν : ∀ i, ‖ν i‖ = 1)
+    (hcov : μHE[2] (frontier Ω \ ⋃ i : ι, F i) = 0) (hF_sub : ∀ i, F i ⊆ frontier Ω)
+    (hF_disj : Pairwise fun i j ↦ μHE[2] (F i ∩ F j) = 0)
+    (hF_half : ∀ i, ∀ᵐ p ∂(μHE[2].restrict (F i)),
+      ∃ δ > 0, Ω =ᵐ[volume.restrict (Metric.ball p δ)] {z | ⟪z, ν i⟫_ℝ < ⟪p, ν i⟫_ℝ})
+    (n : ℕ) (idx : Fin 3 → Fin (n + 1)) :
+    cheapQPolyhedralDomainWeight F ν n idx = polyhedronQuadWeight (WithLp.ofLp '' Ω)
+      (orthonormalMvChebyshev 3 n) (gaussChebyshevCubeNode 3 n)
+      (gaussChebyshevCubeWeight 3 n) idx := by
+  rw [cheapQPolyhedralDomainWeight_def, polyhedronQuadWeight_apply]
+  congr 1; exact Finset.sum_congr rfl fun α _ ↦ by
+    rw [polyhedronLebesgueMoment_apply, polyhedralDomainChebyshevMoment_def,
+      setIntegral_polyhedralDomain_orthonormalMvChebyshev hΩ F ν hFm hν hcov hF_sub hF_disj
+        hF_half n α]
+
+/-- **End-to-end `CheapQ` exactness on an un-decomposed bounded Lipschitz polyhedral domain**
+`Ω` inside `[-1, 1]^3` (`main.tex`, Section 3 Step `(ii)`). -/
+theorem cheapQ_polyhedralDomain_exact {ι : Type*} [Fintype ι]
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (hFm : ∀ i, MeasurableSet (F i)) (hν : ∀ i, ‖ν i‖ = 1)
+    (hcov : μHE[2] (frontier Ω \ ⋃ i : ι, F i) = 0) (hF_sub : ∀ i, F i ⊆ frontier Ω)
+    (hF_disj : Pairwise fun i j ↦ μHE[2] (F i ∩ F j) = 0)
+    (hF_half : ∀ i, ∀ᵐ p ∂(μHE[2].restrict (F i)),
+      ∃ δ > 0, Ω =ᵐ[volume.restrict (Metric.ball p δ)] {z | ⟪z, ν i⟫_ℝ < ⟪p, ν i⟫_ℝ})
+    (hsub : WithLp.ofLp '' Ω ⊆ refCube 3) (n : ℕ)
+    {f : MvPolynomial (Fin 3) ℝ} (hf : f ∈ MvPolynomial.restrictTotalDegree (Fin 3) ℝ n) :
+    ∫ x in WithLp.ofLp '' Ω, MvPolynomial.eval x f = ∑ idx : Fin 3 → Fin (n + 1),
+      cheapQPolyhedralDomainWeight F ν n idx *
+        MvPolynomial.eval (gaussChebyshevCubeNode 3 n idx) f := by
+  have hΩm := measurableSet_ofLp_image_isOpen hΩ.isOpen
+  obtain ⟨hσ_meas, hσ_nn, hσ_pos, hinv, hφ, hQ⟩ := chebyshevRefCube_hypotheses hΩm hsub
+  rw [integral_polyhedron_eval_eq_sum_polyhedronQuadWeight hΩm hsub hσ_meas hσ_nn hσ_pos hinv
+    (hφ n) (hQ n) hf]
+  exact Finset.sum_congr rfl fun idx _ ↦ by
+    rw [cheapQPolyhedralDomainWeight_eq_polyhedronQuadWeight hΩ F ν hFm hν hcov hF_sub hF_disj
+      hF_half n idx]
+
+/-- **End-to-end `CheapQ` asymptotic stability on an un-decomposed polyhedral domain** `Ω`. -/
+theorem cheapQ_polyhedralDomain_tendsto_volume {ι : Type*} [Fintype ι]
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (hFm : ∀ i, MeasurableSet (F i)) (hν : ∀ i, ‖ν i‖ = 1)
+    (hcov : μHE[2] (frontier Ω \ ⋃ i : ι, F i) = 0) (hF_sub : ∀ i, F i ⊆ frontier Ω)
+    (hF_disj : Pairwise fun i j ↦ μHE[2] (F i ∩ F j) = 0)
+    (hF_half : ∀ i, ∀ᵐ p ∂(μHE[2].restrict (F i)),
+      ∃ δ > 0, Ω =ᵐ[volume.restrict (Metric.ball p δ)] {z | ⟪z, ν i⟫_ℝ < ⟪p, ν i⟫_ℝ})
+    (hsub : WithLp.ofLp '' Ω ⊆ refCube 3) :
+    Filter.Tendsto (fun n ↦ ∑ idx : Fin 3 → Fin (n + 1), |cheapQPolyhedralDomainWeight F ν n idx|)
+      Filter.atTop (nhds (volume.real (WithLp.ofLp '' Ω))) := by
+  have hΩm := measurableSet_ofLp_image_isOpen hΩ.isOpen
+  obtain ⟨hσ_meas, hσ_nn, hσ_pos, hinv, hφ, hQ⟩ := chebyshevRefCube_hypotheses hΩm hsub
+  exact (tendsto_sum_abs_polyhedronQuadWeight hΩm hsub (isCompact_refCube 3)
+    hσ_meas hσ_nn hσ_pos hinv hφ hQ).congr fun n ↦ Finset.sum_congr rfl fun idx _ ↦ by
+      rw [← cheapQPolyhedralDomainWeight_eq_polyhedronQuadWeight hΩ F ν hFm hν hcov hF_sub
+        hF_disj hF_half n idx]
+
+/-- **End-to-end `CheapQ` quadrature error bound on an un-decomposed polyhedral domain** `Ω`
+for `f ∈ C([-1, 1]^3)`. -/
+theorem cheapQ_polyhedralDomain_error_bound {ι : Type*} [Fintype ι]
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (hFm : ∀ i, MeasurableSet (F i)) (hν : ∀ i, ‖ν i‖ = 1)
+    (hcov : μHE[2] (frontier Ω \ ⋃ i : ι, F i) = 0) (hF_sub : ∀ i, F i ⊆ frontier Ω)
+    (hF_disj : Pairwise fun i j ↦ μHE[2] (F i ∩ F j) = 0)
+    (hF_half : ∀ i, ∀ᵐ p ∂(μHE[2].restrict (F i)),
+      ∃ δ > 0, Ω =ᵐ[volume.restrict (Metric.ball p δ)] {z | ⟪z, ν i⟫_ℝ < ⟪p, ν i⟫_ℝ})
+    (hsub : WithLp.ofLp '' Ω ⊆ refCube 3) (n : ℕ)
+    {f : (Fin 3 → ℝ) → ℝ} (hf : ContinuousOn f (refCube 3)) :
+    |(∫ x in WithLp.ofLp '' Ω, f x) - ∑ idx : Fin 3 → Fin (n + 1),
+        cheapQPolyhedralDomainWeight F ν n idx * f (gaussChebyshevCubeNode 3 n idx)| ≤
+      (volume.real (WithLp.ofLp '' Ω) + ∑ idx : Fin 3 → Fin (n + 1),
+        |cheapQPolyhedralDomainWeight F ν n idx|) * bestUniformPolyApproxError n (refCube 3) f :=
+  abs_integral_polyhedron_sub_quad_le (measurableSet_ofLp_image_isOpen hΩ.isOpen) hsub
+    (isCompact_refCube 3) hf (gaussChebyshevCubeNode_mem_refCube 3 n)
+    fun _ hp ↦ cheapQ_polyhedralDomain_exact hΩ F ν hFm hν hcov hF_sub hF_disj hF_half hsub n hp
+
+/-- **End-to-end `CheapQ` Jackson convergence rate on an un-decomposed polyhedral domain** `Ω`
+for intrinsic `f ∈ C^{k+1}([-1, 1]^3)`. -/
+theorem cheapQ_polyhedralDomain_error_rate {ι : Type*} [Fintype ι]
+    {Ω : Set (EuclideanSpace ℝ (Fin 3))} (hΩ : IsBoundedLipschitzDomain Ω)
+    (F : ι → Set (EuclideanSpace ℝ (Fin 3))) (ν : ι → EuclideanSpace ℝ (Fin 3))
+    (hFm : ∀ i, MeasurableSet (F i)) (hν : ∀ i, ‖ν i‖ = 1)
+    (hcov : μHE[2] (frontier Ω \ ⋃ i : ι, F i) = 0) (hF_sub : ∀ i, F i ⊆ frontier Ω)
+    (hF_disj : Pairwise fun i j ↦ μHE[2] (F i ∩ F j) = 0)
+    (hF_half : ∀ i, ∀ᵐ p ∂(μHE[2].restrict (F i)),
+      ∃ δ > 0, Ω =ᵐ[volume.restrict (Metric.ball p δ)] {z | ⟪z, ν i⟫_ℝ < ⟪p, ν i⟫_ℝ})
+    (hsub : WithLp.ofLp '' Ω ⊆ refCube 3)
+    {k : ℕ} {f : (Fin 3 → ℝ) → ℝ} (hf : ContDiffOn ℝ (k + 1 : ℕ) f (refCube 3)) :
+    ∃ C > 0, ∀ n : ℕ, 1 ≤ n → |(∫ x in WithLp.ofLp '' Ω, f x) - ∑ idx : Fin 3 → Fin (n + 1),
+      cheapQPolyhedralDomainWeight F ν n idx * f (gaussChebyshevCubeNode 3 n idx)| ≤
+        C * (n : ℝ) ^ (-(k : ℝ)) := by
+  have hΩm := measurableSet_ofLp_image_isOpen hΩ.isOpen
+  obtain ⟨hσ_meas, hσ_nn, hσ_pos, hinv, hφ, hQ⟩ := chebyshevRefCube_hypotheses hΩm hsub
+  have hab : ∀ j : Fin 3, (-1 : ℝ) < 1 := fun _ ↦ by norm_num
+  have hbox : refCube 3 = cartBox (fun _ : Fin 3 ↦ (-1 : ℝ)) (fun _ ↦ 1) := by
+    rw [refCube_def, cartBox_def]
+  obtain ⟨C, hC_pos, hC⟩ := exists_polyhedronQuad_error_rate_of_contDiffOn_cartBox hab hΩm
+    (hbox ▸ hsub) (hbox ▸ hσ_meas) (hbox ▸ hσ_nn) hσ_pos hinv
+    (fun n ↦ hbox ▸ hφ n) (fun n ↦ hbox ▸ hQ n) (hbox ▸ hf)
+  exact ⟨C, hC_pos, fun n hn ↦ by
+    rw [Finset.sum_congr rfl fun idx _ ↦ by
+      rw [cheapQPolyhedralDomainWeight_eq_polyhedronQuadWeight hΩ F ν hFm hν hcov hF_sub
+        hF_disj hF_half n idx]]; exact hC n hn⟩
+
 end CheapQRealization
-
 /-! ### 4. Affine Transfer onto Arbitrary Cartesian Bounding Boxes -/
-
 section BoxAffineTransfer
 
 /-- Transformed density `(boxJacobian a b)⁻¹ * σ (boxToRef a b y)` on `cartBox a b`. -/
@@ -1012,11 +1245,11 @@ def boxWeightedDensity (a b : Fin 3 → ℝ) (σ : (Fin 3 → ℝ) → ℝ) (y :
   (boxJacobian a b)⁻¹ * σ (boxToRef a b y)
 
 theorem boxWeightedDensity_def (a b : Fin 3 → ℝ) (σ : (Fin 3 → ℝ) → ℝ) (y : Fin 3 → ℝ) :
-    boxWeightedDensity a b σ y = (boxJacobian a b)⁻¹ * σ (boxToRef a b y) := rfl
+    boxWeightedDensity a b σ y = (boxJacobian a b)⁻¹ * σ (boxToRef a b y) := by rfl
 
-@[simp, grind =]
-theorem boxWeightedDensity_apply (a b : Fin 3 → ℝ) (σ : (Fin 3 → ℝ) → ℝ) (y : Fin 3 → ℝ) :
-    boxWeightedDensity a b σ y = (boxJacobian a b)⁻¹ * σ (boxToRef a b y) := rfl
+@[simp, grind =] theorem boxWeightedDensity_apply (a b : Fin 3 → ℝ) (σ : (Fin 3 → ℝ) → ℝ)
+    (y : Fin 3 → ℝ) :
+    boxWeightedDensity a b σ y = (boxJacobian a b)⁻¹ * σ (boxToRef a b y) := by rfl
 
 /-- Pushforward of `weightedBoxMeasure (refCube 3) σ` along `boxFromRef a b` equals
 `weightedBoxMeasure (cartBox a b) (boxWeightedDensity a b σ)`. -/
@@ -1025,8 +1258,8 @@ theorem map_boxFromRef_weightedBoxMeasure {a b : Fin 3 → ℝ} (hab : ∀ k, a 
       weightedBoxMeasure (cartBox a b) (boxWeightedDensity a b σ) := by
   have hmap_wd := (boxMeasurableEquiv hab).map_withDensity (volume.restrict (refCube 3))
     (fun x ↦ ENNReal.ofReal (σ x))
-  change Measure.map (boxFromRef a b) _ = (Measure.map (boxFromRef a b) _).withDensity
-    (fun y ↦ ENNReal.ofReal (σ (boxToRef a b y))) at hmap_wd
+  simp_rw [boxMeasurableEquiv_symm_apply] at hmap_wd
+  rw [funext (boxMeasurableEquiv_apply hab)] at hmap_wd
   rw [weightedBoxMeasure_def, weightedBoxMeasure_def, hmap_wd,
     show Measure.map (boxFromRef a b) (volume.restrict (refCube 3)) =
       ENNReal.ofReal (boxJacobian a b)⁻¹ • (volume.restrict (cartBox a b)) by
@@ -1045,16 +1278,14 @@ private def boxPushforwardPoly {d : ℕ} (a b : Fin d → ℝ) (p : MvPolynomial
 private lemma boxPullbackPoly_boxPushforwardPoly {d : ℕ} {a b : Fin d → ℝ}
     (hab : ∀ k, a k < b k) (p : MvPolynomial (Fin d) ℝ) :
     boxPullbackPoly a b (boxPushforwardPoly a b p) = p := by
-  let fTo : Fin d → MvPolynomial (Fin d) ℝ := fun k ↦ MvPolynomial.C (2 / (b k - a k)) *
-    MvPolynomial.X k - MvPolynomial.C ((a k + b k) / (b k - a k))
-  let fFrom : Fin d → MvPolynomial (Fin d) ℝ := fun k ↦
-    MvPolynomial.C ((a k + b k) / 2) + MvPolynomial.C ((b k - a k) / 2) * MvPolynomial.X k
-  have hcomp : (MvPolynomial.aeval fTo).comp (MvPolynomial.aeval fFrom) =
-      AlgHom.id ℝ (MvPolynomial (Fin d) ℝ) := by
-    refine MvPolynomial.algHom_ext fun k ↦ ?_
+  have hcomp : (MvPolynomial.aeval fun k : Fin d ↦ MvPolynomial.C (2 / (b k - a k)) *
+      MvPolynomial.X k - MvPolynomial.C ((a k + b k) / (b k - a k))).comp
+      (MvPolynomial.aeval fun k ↦ MvPolynomial.C ((a k + b k) / 2) +
+        MvPolynomial.C ((b k - a k) / 2) * MvPolynomial.X k) =
+      AlgHom.id ℝ (MvPolynomial (Fin d) ℝ) := MvPolynomial.algHom_ext fun k ↦ by
     have hne : b k - a k ≠ 0 := sub_ne_zero.mpr (hab k).ne'
     simp only [AlgHom.coe_comp, Function.comp_apply, AlgHom.coe_id, id_eq, MvPolynomial.aeval_X,
-      fFrom, map_add, map_mul, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq, fTo]
+      map_add, map_mul, MvPolynomial.aeval_C, MvPolynomial.algebraMap_eq]
     rw [mul_sub, ← mul_assoc, ← map_mul, ← map_mul,
       show (b k - a k) / 2 * (2 / (b k - a k)) = 1 by field_simp [hne],
       show (b k - a k) / 2 * ((a k + b k) / (b k - a k)) = (a k + b k) / 2 by field_simp [hne],
@@ -1081,10 +1312,10 @@ private lemma totalDegree_boxPushforwardPoly_le {d n : ℕ} (a b : Fin d → ℝ
   rw [show MvPolynomial.aeval fFrom (MvPolynomial.monomial s (1 : ℝ)) = ∏ k : Fin d, fFrom k ^ s k
     by rw [MvPolynomial.monomial_eq, map_one, one_mul, Finsupp.prod_fintype _ _ (by simp),
       map_prod]; exact Finset.prod_congr rfl fun k _ ↦ by simp]
-  refine (MvPolynomial.totalDegree_finsetProd Finset.univ _).trans
-    ((Finset.sum_le_sum fun k _ ↦ MvPolynomial.totalDegree_pow _ _).trans ?_)
-  exact (Finset.sum_le_sum fun k _ ↦ by simpa using Nat.mul_le_mul_left (s k) (hlin k)).trans
-    (by simpa [Finsupp.sum_fintype] using MvPolynomial.le_totalDegree hs)
+  exact (MvPolynomial.totalDegree_finsetProd Finset.univ _).trans
+    (((Finset.sum_le_sum fun k _ ↦ MvPolynomial.totalDegree_pow _ _).trans
+      (Finset.sum_le_sum fun k _ ↦ by simpa using Nat.mul_le_mul_left (s k) (hlin k))).trans
+      (by simpa [Finsupp.sum_fintype] using MvPolynomial.le_totalDegree hs))
 
 /-- Affine transfer of an orthonormal basis `φ` to `Measure.map (boxFromRef a b) μ_ref`. -/
 theorem isOrthonormalMvPolyBasis_boxPullback {d n : ℕ} {ι : Type*} {a b : Fin d → ℝ}
@@ -1160,7 +1391,8 @@ theorem polyhedronQuadWeight_boxTransfer {ι κ : Type*} [Fintype ι] {a b : Fin
     rw [polyhedronLebesgueMoment_apply, polyhedronLebesgueMoment_apply,
       setIntegral_polyhedron_boxTransfer hab hΩ]
     exact congrArg (boxJacobian a b * ·) (setIntegral_congr_fun
-      (((boxMeasurableEquiv hab).symm.measurableEmbedding.measurableSet_image).mpr hΩ)
+      (funext (boxMeasurableEquiv_symm_apply hab) ▸
+        (boxMeasurableEquiv hab).symm.measurableEmbedding.measurableSet_image.mpr hΩ)
       fun x _ ↦ by rw [eval_boxPullbackPoly hab, boxToRef_boxFromRef hab])
   simp_rw [hm, eval_boxPullbackPoly hab, boxToRef_boxFromRef hab, Finset.mul_sum]
   exact Finset.sum_congr rfl fun j _ ↦ by ring
@@ -1168,7 +1400,8 @@ theorem polyhedronQuadWeight_boxTransfer {ι κ : Type*} [Fintype ι] {a b : Fin
 private lemma boxToRef_image_subset_refCube {a b : Fin 3 → ℝ} (hab : ∀ k, a k < b k)
     {Ω : Set (Fin 3 → ℝ)} (hΩ : MeasurableSet Ω) (hΩB : Ω ⊆ cartBox a b) :
     MeasurableSet (boxToRef a b '' Ω) ∧ boxToRef a b '' Ω ⊆ refCube 3 :=
-  ⟨((boxMeasurableEquiv hab).symm.measurableEmbedding.measurableSet_image).mpr hΩ,
+  ⟨funext (boxMeasurableEquiv_symm_apply hab) ▸
+      (boxMeasurableEquiv hab).symm.measurableEmbedding.measurableSet_image.mpr hΩ,
     by rintro _ ⟨y, hy, rfl⟩; exact (boxToRef_mem_refCube_iff hab y).mpr (hΩB hy)⟩
 
 /-- **End-to-end `CheapQ` exactness on any Cartesian bounding box `cartBox a b`**. -/
@@ -1226,264 +1459,37 @@ theorem cheapQ_cartBox_error_bound {a b : Fin 3 → ℝ} (hab : ∀ k, a k < b k
     (fun idx ↦ (boxFromRef_mem_cartBox_iff hab _).mpr (gaussChebyshevCubeNode_mem_refCube 3 n idx))
     fun _ hp ↦ cheapQ_cartBox_exact hab hΩ hΩB n hp
 
+/-- **End-to-end `CheapQ` Jackson convergence rate on any Cartesian bounding box `cartBox a b`**
+for intrinsic `f ∈ C^{k+1}(cartBox a b)`. -/
+theorem cheapQ_cartBox_error_rate {a b : Fin 3 → ℝ} (hab : ∀ k, a k < b k) {Ω : Set (Fin 3 → ℝ)}
+    (hΩ : MeasurableSet Ω) (hΩB : Ω ⊆ cartBox a b)
+    {k : ℕ} {f : (Fin 3 → ℝ) → ℝ} (hf : ContDiffOn ℝ (k + 1 : ℕ) f (cartBox a b)) :
+    ∃ C > 0, ∀ n : ℕ, 1 ≤ n → |(∫ y in Ω, f y) - ∑ idx : Fin 3 → Fin (n + 1),
+        polyhedronQuadWeight Ω (fun α ↦ boxPullbackPoly a b (orthonormalMvChebyshev 3 n α))
+          (fun idx ↦ boxFromRef a b (gaussChebyshevCubeNode 3 n idx)) (gaussChebyshevCubeWeight
+            3 n) idx * f (boxFromRef a b (gaussChebyshevCubeNode 3 n idx))| ≤
+        C * (n : ℝ) ^ (-(k : ℝ)) := by
+  obtain ⟨N, hN⟩ := (Metric.tendsto_atTop.mp (cheapQ_cartBox_tendsto_volume hab hΩ hΩB)) 1
+    zero_lt_one
+  let S : ℕ → ℝ := fun m ↦ ∑ idx : Fin 3 → Fin (m + 1), |polyhedronQuadWeight Ω
+    (fun α ↦ boxPullbackPoly a b (orthonormalMvChebyshev 3 m α))
+    (fun idx ↦ boxFromRef a b (gaussChebyshevCubeNode 3 m idx)) (gaussChebyshevCubeWeight 3 m) idx|
+  let M₀ : ℝ := (Finset.range (N + 1)).sup' ⟨0, Finset.mem_range.mpr (Nat.succ_pos N)⟩ S
+  let pref : ℝ := volume.real Ω + max (volume.real Ω + 1) M₀ + 1
+  have hpref_pos : 0 < pref := by
+    have := MeasureTheory.measureReal_nonneg (μ := volume) (s := Ω)
+    linarith [le_max_left (volume.real Ω + 1) M₀]
+  obtain ⟨C₀, hC₀_pos, hC₀⟩ := exists_jackson_bound_of_contDiffOn_cartBox hab hf
+  refine ⟨pref * C₀, mul_pos hpref_pos hC₀_pos, fun n hn ↦ ?_⟩
+  have hSn : S n ≤ max (volume.real Ω + 1) M₀ := by
+    by_cases hnN : N ≤ n
+    · have hnd := (Real.dist_eq (S n) (volume.real Ω)) ▸ (hN n hnN)
+      exact (le_of_lt (by linarith [(abs_lt.mp hnd).2])).trans (le_max_left _ _)
+    · exact (Finset.le_sup' S (Finset.mem_range.mpr (by omega))).trans (le_max_right _ _)
+  exact (cheapQ_cartBox_error_bound hab hΩ hΩB n hf.continuousOn).trans ((mul_le_mul_of_nonneg_right
+    (by dsimp [pref]; linarith) (bestUniformPolyApproxError_nonneg n (cartBox a b) f)).trans
+    ((mul_le_mul_of_nonneg_left (hC₀ n hn) hpref_pos.le).trans (le_of_eq (by ring))))
+
 end BoxAffineTransfer
-
-/-! ### 5. Concrete Non-Degenerate 3D Polyhedral Witnesses inside `[-1, 1]^3` -/
-
-section ConcreteWitnesses
-
-/-- Outer unit normals of `{x > 0, y > 0, z > 0, x + y + z < 1}`. -/
-def tetNu : Fin 4 → EuclideanSpace ℝ (Fin 3)
-  | 0 => -EuclideanSpace.single 0 1 | 1 => -EuclideanSpace.single 1 1
-  | 2 => -EuclideanSpace.single 2 1 | 3 => WithLp.toLp 2 (fun _ : Fin 3 ↦ (Real.sqrt 3)⁻¹)
-
-/-- Half-space thresholds of `{x > 0, y > 0, z > 0, x + y + z < 1}`. -/
-def tetC : Fin 4 → ℝ | 0 => 0 | 1 => 0 | 2 => 0 | 3 => (Real.sqrt 3)⁻¹
-
-/-- Concrete non-box 3D tetrahedron `{x > 0, y > 0, z > 0, x + y + z < 1}` inside `[-1, 1]^3`. -/
-def unitTetPoly : Set (Fin 3 → ℝ) := WithLp.ofLp '' TauCeti.openPolyhedron tetNu tetC
-
-theorem norm_tetNu (i : Fin 4) : ‖tetNu i‖ = 1 := by
-  fin_cases i <;> try (dsimp [tetNu]; simp [PiLp.norm_single])
-  rw [← sq_eq_sq₀ (norm_nonneg _) zero_le_one, EuclideanSpace.norm_sq_eq]
-  simp only [tetNu, Fin.sum_univ_three, PiLp.toLp_apply, Real.norm_eq_abs, sq_abs]
-  have h3 : (Real.sqrt 3) ^ 2 = 3 := Real.sq_sqrt (by norm_num)
-  change (Real.sqrt 3)⁻¹ ^ 2 + (Real.sqrt 3)⁻¹ ^ 2 + (Real.sqrt 3)⁻¹ ^ 2 = 1 ^ 2
-  field_simp [h3]; norm_num
-
-theorem pairwise_ne_tetNu : Pairwise fun i j ↦ tetNu i ≠ tetNu j := by
-  intro i j hij h
-  have hs3 : (0 : ℝ) < (Real.sqrt 3)⁻¹ := inv_pos.mpr (Real.sqrt_pos.mpr (by norm_num))
-  have hv : ∀ k : Fin 3, (tetNu i) k = (tetNu j) k :=
-    fun k ↦ congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v k) h
-  fin_cases i <;> fin_cases j <;> simp at hij
-  all_goals have h0 := hv 0; have h1 := hv 1; have h2 := hv 2; simp only [tetNu, PiLp.neg_apply,
-    PiLp.single_apply, Fin.isValue, PiLp.toLp_apply, ↓reduceIte, Fin.reduceEq] at h0 h1 h2; linarith
-
-@[simp, grind =]
-theorem mem_unitTetPoly_iff {x : Fin 3 → ℝ} :
-    x ∈ unitTetPoly ↔ 0 < x 0 ∧ 0 < x 1 ∧ 0 < x 2 ∧ x 0 + x 1 + x 2 < 1 := by
-  have hs3 : (0 : ℝ) < (Real.sqrt 3)⁻¹ := inv_pos.mpr (Real.sqrt_pos.mpr (by norm_num))
-  have hinner3 : ∀ p : EuclideanSpace ℝ (Fin 3),
-      ⟪p, tetNu 3⟫ = (p 0 + p 1 + p 2) * (Real.sqrt 3)⁻¹ :=
-    fun p ↦ by simp [tetNu, PiLp.inner_apply, Fin.sum_univ_three]; ring
-  constructor
-  · rintro ⟨p, hp, rfl⟩; rw [TauCeti.mem_openPolyhedron_iff] at hp
-    have h0 := hp 0; have h1 := hp 1; have h2 := hp 2; have h3 := hp 3
-    simp only [tetNu, tetC, inner_neg_right, EuclideanSpace.inner_single_right,
-      starRingEnd_apply, star_trivial, one_mul, neg_lt_zero, Fin.isValue] at h0 h1 h2
-    rw [hinner3] at h3; change (p 0 + p 1 + p 2) * (Real.sqrt 3)⁻¹ < (Real.sqrt 3)⁻¹ at h3
-    exact ⟨h0, h1, h2, lt_of_mul_lt_mul_right (by simpa using h3) hs3.le⟩
-  · rintro ⟨h0, h1, h2, h3⟩; refine ⟨WithLp.toLp 2 x, ?_, rfl⟩
-    rw [TauCeti.mem_openPolyhedron_iff]; intro i; fin_cases i <;> dsimp
-    · simpa [tetNu, tetC, inner_neg_right, EuclideanSpace.inner_single_right] using h0
-    · simpa [tetNu, tetC, inner_neg_right, EuclideanSpace.inner_single_right] using h1
-    · simpa [tetNu, tetC, inner_neg_right, EuclideanSpace.inner_single_right] using h2
-    · rw [hinner3]; dsimp [tetC]; simpa only [one_mul] using mul_lt_mul_of_pos_right h3 hs3
-
-theorem unitTetPoly_nonempty : unitTetPoly.Nonempty :=
-  ⟨fun _ ↦ (1 / 4 : ℝ), mem_unitTetPoly_iff.mpr (by norm_num)⟩
-
-theorem unitTetPoly_subset_refCube : unitTetPoly ⊆ refCube 3 := fun _ hx ↦
-  let ⟨h0, h1, h2, h3⟩ := mem_unitTetPoly_iff.mp hx
-  mem_refCube_iff.mpr fun k ↦ by fin_cases k <;> dsimp <;> constructor <;> linarith
-
-theorem isBounded_openPolyhedron_tet : Bornology.IsBounded (TauCeti.openPolyhedron tetNu tetC) := by
-  refine Metric.isBounded_iff_subset_closedBall 0 |>.mpr ⟨2, fun p hp ↦ ?_⟩
-  obtain ⟨h0, h1, h2, h3⟩ := mem_unitTetPoly_iff.mp ⟨p, hp, rfl⟩
-  rw [Metric.mem_closedBall, dist_zero_right, ← sq_le_sq₀ (norm_nonneg p) (by norm_num),
-    EuclideanSpace.norm_sq_eq, Fin.sum_univ_three]; simp only [Real.norm_eq_abs, sq_abs]
-  nlinarith [show p 0 < 1 by linarith, show p 1 < 1 by linarith, show p 2 < 1 by linarith]
-
-/-- The unit tetrahedron `unitTetPoly` has positive 3D Lebesgue volume. -/
-theorem volume_unitTetPoly_pos : 0 < volume.real unitTetPoly := by
-  let B₀ : Set (Fin 3 → ℝ) := Set.univ.pi fun _ ↦ Set.Ioo (0 : ℝ) (1 / 4)
-  have hB₀_sub : B₀ ⊆ unitTetPoly := fun x hx ↦ by
-    rw [Set.mem_univ_pi] at hx; rw [mem_unitTetPoly_iff]
-    exact ⟨(hx 0).1, (hx 1).1, (hx 2).1, by linarith [(hx 0).2, (hx 1).2, (hx 2).2]⟩
-  have hB₀_pos : 0 < volume B₀ := by
-    rw [MeasureTheory.volume_pi, Measure.pi_pi, Fin.prod_univ_three, Real.volume_Ioo]; simp
-  exact ENNReal.toReal_pos (hB₀_pos.trans_le (measure_mono hB₀_sub)).ne'
-    ((measure_mono unitTetPoly_subset_refCube).trans_lt (isCompact_refCube 3).measure_lt_top).ne
-
-/-- **Tetrahedron `CheapQ` exactness**. -/
-theorem cheapQ_unitTetPoly_exact (n : ℕ) {f : MvPolynomial (Fin 3) ℝ}
-    (hf : f ∈ MvPolynomial.restrictTotalDegree (Fin 3) ℝ n) :
-    ∫ x in unitTetPoly, MvPolynomial.eval x f = ∑ idx : Fin 3 → Fin (n + 1),
-      cheapQFacetWeight tetNu tetC n idx * MvPolynomial.eval (gaussChebyshevCubeNode 3 n idx) f :=
-  cheapQ_convexPolyhedron_exact norm_tetNu pairwise_ne_tetNu tetC isBounded_openPolyhedron_tet
-    unitTetPoly_subset_refCube n hf
-
-/-- **Tetrahedron `CheapQ` stability**. -/
-theorem cheapQ_unitTetPoly_tendsto_volume : Filter.Tendsto (fun n ↦ ∑ idx : Fin 3 → Fin (n + 1),
-    |cheapQFacetWeight tetNu tetC n idx|) Filter.atTop (nhds (volume.real unitTetPoly)) :=
-  cheapQ_convexPolyhedron_tendsto_volume norm_tetNu pairwise_ne_tetNu tetC
-    isBounded_openPolyhedron_tet unitTetPoly_subset_refCube
-
-/-- **Tetrahedron `CheapQ` stability ratio**. -/
-theorem cheapQ_unitTetPoly_stabilityRatio : Filter.Tendsto (fun n ↦ (∑ idx : Fin 3 → Fin (n + 1),
-    |cheapQFacetWeight tetNu tetC n idx|) / volume.real unitTetPoly) Filter.atTop (nhds 1) := by
-  simpa only [div_self volume_unitTetPoly_pos.ne'] using
-    cheapQ_unitTetPoly_tendsto_volume.div_const (volume.real unitTetPoly)
-
-/-- **Tetrahedron `CheapQ` error bound** for `f ∈ C([-1, 1]^3)`. -/
-theorem cheapQ_unitTetPoly_error_bound (n : ℕ) {f : (Fin 3 → ℝ) → ℝ}
-    (hf : ContinuousOn f (refCube 3)) : |(∫ x in unitTetPoly, f x) - ∑ idx : Fin 3 → Fin (n + 1),
-      cheapQFacetWeight tetNu tetC n idx * f (gaussChebyshevCubeNode 3 n idx)| ≤
-    (volume.real unitTetPoly + ∑ idx : Fin 3 → Fin (n + 1), |cheapQFacetWeight tetNu tetC n idx|) *
-      bestUniformPolyApproxError n (refCube 3) f :=
-  cheapQ_convexPolyhedron_error_bound norm_tetNu pairwise_ne_tetNu tetC
-    isBounded_openPolyhedron_tet unitTetPoly_subset_refCube n hf
-
-/-- Outer unit normals of an axis-aligned 3D Cartesian box presentation. -/
-def boxFacetNormal : Fin 3 ⊕ Fin 3 → EuclideanSpace ℝ (Fin 3)
-  | Sum.inl k => EuclideanSpace.single k 1 | Sum.inr k => -EuclideanSpace.single k 1
-
-/-- Half-space thresholds for `{x | ∀ k, a k < x k ∧ x k < b k}`. -/
-def boxFacetThreshold (a b : Fin 3 → ℝ) : Fin 3 ⊕ Fin 3 → ℝ
-  | Sum.inl k => b k | Sum.inr k => -a k
-
-theorem norm_boxFacetNormal (i : Fin 3 ⊕ Fin 3) : ‖boxFacetNormal i‖ = 1 := by
-  cases i <;> simp [boxFacetNormal, PiLp.norm_single]
-
-theorem pairwise_ne_boxFacetNormal : Pairwise fun i j ↦ boxFacetNormal i ≠ boxFacetNormal j := by
-  intro i j hij h; rcases i with k | k <;> rcases j with m | m <;>
-    have hv := congrArg (fun v : EuclideanSpace ℝ (Fin 3) ↦ v k) h
-  · simp [boxFacetNormal, show k ≠ m from fun e ↦ hij (e ▸ rfl)] at hv
-  · by_cases hkm : k = m <;> simp [boxFacetNormal, hkm] at hv; norm_num at hv
-  · by_cases hkm : k = m <;> simp [boxFacetNormal, hkm] at hv; norm_num at hv
-  · simp [boxFacetNormal, show k ≠ m from fun e ↦ hij (e ▸ rfl)] at hv
-
-theorem mem_openPolyhedron_box_iff (a b : Fin 3 → ℝ) (p : EuclideanSpace ℝ (Fin 3)) :
-    p ∈ TauCeti.openPolyhedron boxFacetNormal (boxFacetThreshold a b) ↔
-      ∀ k : Fin 3, a k < p k ∧ p k < b k := by
-  rw [TauCeti.mem_openPolyhedron_iff]; constructor
-  · intro hp k; have hl := hp (Sum.inl k); have hr := hp (Sum.inr k)
-    simp only [boxFacetNormal, boxFacetThreshold, inner_neg_right,
-      EuclideanSpace.inner_single_right, starRingEnd_apply, star_trivial, one_mul] at hl hr
-    exact ⟨by linarith, hl⟩
-  · intro hk i; rcases i with k | k <;> simp only [boxFacetNormal, boxFacetThreshold,
-      inner_neg_right, EuclideanSpace.inner_single_right, starRingEnd_apply, star_trivial, one_mul]
-    · exact (hk k).2
-    · linarith [(hk k).1]
-
-theorem isBounded_openPolyhedron_box (a b : Fin 3 → ℝ) :
-    Bornology.IsBounded (TauCeti.openPolyhedron boxFacetNormal (boxFacetThreshold a b)) := by
-  let S := ∑ k : Fin 3, (max |a k| |b k|) ^ 2
-  have hS_nn : 0 ≤ S := Finset.sum_nonneg fun _ _ ↦ sq_nonneg _
-  refine Metric.isBounded_iff_subset_closedBall 0 |>.mpr ⟨S + 1, fun p hp ↦ ?_⟩
-  rw [mem_openPolyhedron_box_iff] at hp; rw [Metric.mem_closedBall, dist_zero_right,
-    ← sq_le_sq₀ (norm_nonneg p) (by linarith), EuclideanSpace.norm_sq_eq]
-  refine (Finset.sum_le_sum fun k _ ↦ ?_).trans (by nlinarith)
-  have habs : |p k| ≤ max |a k| |b k| := abs_le.mpr
-    ⟨le_trans (neg_le.mp ((neg_le_abs (a k)).trans (le_max_left _ _))) (hp k).1.le,
-      (hp k).2.le.trans ((le_abs_self (b k)).trans (le_max_right _ _))⟩
-  simpa [Real.norm_eq_abs] using sq_le_sq' (by linarith [abs_nonneg (p k), habs]) habs
-
-/-- Lower box corners for the two open box cells of the nonconvex 3D L-shaped prism. -/
-def lPrismA : Fin 2 → Fin 3 → ℝ
-  | 0 => ![-1 / 2, -1 / 2, -1 / 2] | 1 => ![0, -1 / 2, -1 / 2]
-
-/-- Upper box corners for the two open box cells of the nonconvex 3D L-shaped prism. -/
-def lPrismB : Fin 2 → Fin 3 → ℝ
-  | 0 => ![0, 1 / 2, 1 / 2] | 1 => ![1 / 2, 0, 1 / 2]
-
-/-- Concrete nonconvex 3D L-shaped prism `lPrismPoly ⊆ [-1, 1]^3`. -/
-def lPrismPoly : Set (Fin 3 → ℝ) := ⋃ a ∈ (Finset.univ : Finset (Fin 2)),
-  WithLp.ofLp '' TauCeti.openPolyhedron boxFacetNormal (boxFacetThreshold (lPrismA a) (lPrismB a))
-
-@[simp, grind =]
-theorem mem_lPrismPoly_iff {x : Fin 3 → ℝ} : x ∈ lPrismPoly ↔
-    (-1 / 2 < x 0 ∧ x 0 < 0 ∧ -1 / 2 < x 1 ∧ x 1 < 1 / 2 ∧ -1 / 2 < x 2 ∧ x 2 < 1 / 2) ∨
-    (0 < x 0 ∧ x 0 < 1 / 2 ∧ -1 / 2 < x 1 ∧ x 1 < 0 ∧ -1 / 2 < x 2 ∧ x 2 < 1 / 2) := by
-  rw [lPrismPoly, Set.mem_iUnion₂]; constructor
-  · rintro ⟨a, _, p, hp, rfl⟩; rw [mem_openPolyhedron_box_iff] at hp; fin_cases a
-    · exact Or.inl ⟨(hp 0).1, (hp 0).2, (hp 1).1, (hp 1).2, (hp 2).1, (hp 2).2⟩
-    · exact Or.inr ⟨(hp 0).1, (hp 0).2, (hp 1).1, (hp 1).2, (hp 2).1, (hp 2).2⟩
-  · rintro (⟨h0l, h0r, h1l, h1r, h2l, h2r⟩ | ⟨h0l, h0r, h1l, h1r, h2l, h2r⟩)
-    · refine ⟨0, Finset.mem_univ _, WithLp.toLp 2 x, (mem_openPolyhedron_box_iff _ _ _).mpr
-        fun k ↦ by fin_cases k <;> dsimp [lPrismA, lPrismB] <;> constructor <;> assumption, rfl⟩
-    · refine ⟨1, Finset.mem_univ _, WithLp.toLp 2 x, (mem_openPolyhedron_box_iff _ _ _).mpr
-        fun k ↦ by fin_cases k <;> dsimp [lPrismA, lPrismB] <;> constructor <;> assumption, rfl⟩
-
-theorem disjoint_lPrism_cells :
-    ((Finset.univ : Finset (Fin 2)) : Set (Fin 2)).Pairwise (fun a b ↦ Disjoint
-      (TauCeti.openPolyhedron boxFacetNormal (boxFacetThreshold (lPrismA a) (lPrismB a)))
-      (TauCeti.openPolyhedron boxFacetNormal (boxFacetThreshold (lPrismA b) (lPrismB b)))) := by
-  intro a _ b _ hab; rw [Set.disjoint_left]; intro p hpa hpb
-  rw [mem_openPolyhedron_box_iff] at hpa hpb; have hpa0 := hpa 0; have hpb0 := hpb 0
-  fin_cases a <;> fin_cases b <;> simp [lPrismA, lPrismB] at hpa0 hpb0 <;>
-    first | exact hab rfl | linarith
-
-/-- `lPrismPoly` is nonconvex: midpoint `0` of `[-1/4, 1/4, 0]` and `[1/4, -1/4, 0]` is outside. -/
-theorem not_convex_lPrismPoly : ¬Convex ℝ lPrismPoly := by
-  intro hconv; let p₁ : Fin 3 → ℝ := ![-1 / 4, 1 / 4, 0]; let p₂ : Fin 3 → ℝ := ![1 / 4, -1 / 4, 0]
-  have hmid := hconv ((mem_lPrismPoly_iff (x := p₁)).mpr (Or.inl (by norm_num [p₁])))
-    ((mem_lPrismPoly_iff (x := p₂)).mpr (Or.inr (by norm_num [p₂])))
-    (a := (1 / 2 : ℝ)) (b := (1 / 2 : ℝ)) (by norm_num) (by norm_num) (by norm_num)
-  have h0 : ((1 / 2 : ℝ) • p₁ + (1 / 2 : ℝ) • p₂) 0 = 0 := by simp [p₁, p₂]; ring
-  rw [mem_lPrismPoly_iff] at hmid; rcases hmid with h | h <;> linarith [h.1, h.2.1]
-
-theorem lPrismPoly_subset_refCube : lPrismPoly ⊆ refCube 3 := fun _ hx ↦ mem_refCube_iff.mpr
-  fun k ↦ by rcases mem_lPrismPoly_iff.mp hx with h | h <;> fin_cases k <;>
-    dsimp <;> constructor <;> linarith
-
-/-- The nonconvex L-prism `lPrismPoly` has positive 3D Lebesgue volume. -/
-theorem volume_lPrismPoly_pos : 0 < volume.real lPrismPoly := by
-  let B₀ : Set (Fin 3 → ℝ) := Set.univ.pi fun k : Fin 3 ↦
-    if k = 0 then Set.Ioo (-1 / 2 : ℝ) 0 else Set.Ioo (-1 / 2 : ℝ) (1 / 2)
-  have hB₀_sub : B₀ ⊆ lPrismPoly := fun x hx ↦ by
-    rw [Set.mem_univ_pi] at hx; rw [mem_lPrismPoly_iff]; left; have h0 := hx 0; have h1 := hx 1
-    have h2 := hx 2; simp only [Fin.isValue, ↓reduceIte, Fin.reduceEq] at h0 h1 h2
-    exact ⟨h0.1, h0.2, h1.1, h1.2, h2.1, h2.2⟩
-  have hB₀_pos : 0 < volume B₀ := by
-    rw [MeasureTheory.volume_pi, Measure.pi_pi, Fin.prod_univ_three]
-    simp [Real.volume_Ioo]; norm_num
-  exact ENNReal.toReal_pos (hB₀_pos.trans_le (measure_mono hB₀_sub)).ne'
-    ((measure_mono lPrismPoly_subset_refCube).trans_lt (isCompact_refCube 3).measure_lt_top).ne
-
-/-- **Nonconvex L-prism `CheapQ` exactness**. -/
-theorem cheapQ_lPrismPoly_exact (n : ℕ) {f : MvPolynomial (Fin 3) ℝ}
-    (hf : f ∈ MvPolynomial.restrictTotalDegree (Fin 3) ℝ n) :
-    ∫ x in lPrismPoly, MvPolynomial.eval x f = ∑ idx : Fin 3 → Fin (n + 1),
-      cheapQBiUnionFacetWeight Finset.univ (fun _ ↦ boxFacetNormal)
-        (fun a ↦ boxFacetThreshold (lPrismA a) (lPrismB a)) n idx *
-        MvPolynomial.eval (gaussChebyshevCubeNode 3 n idx) f :=
-  cheapQ_biUnion_polyhedra_exact Finset.univ _ _ (fun _ _ ↦ norm_boxFacetNormal)
-    (fun _ _ ↦ pairwise_ne_boxFacetNormal) (fun _ _ ↦ isBounded_openPolyhedron_box _ _)
-    disjoint_lPrism_cells lPrismPoly_subset_refCube n hf
-
-/-- **Nonconvex L-prism `CheapQ` asymptotic stability**. -/
-theorem cheapQ_lPrismPoly_tendsto_volume : Filter.Tendsto (fun n ↦ ∑ idx : Fin 3 → Fin (n + 1),
-    |cheapQBiUnionFacetWeight Finset.univ (fun _ ↦ boxFacetNormal)
-      (fun a ↦ boxFacetThreshold (lPrismA a) (lPrismB a)) n idx|)
-    Filter.atTop (nhds (volume.real lPrismPoly)) :=
-  cheapQ_biUnion_polyhedra_tendsto_volume Finset.univ _ _ (fun _ _ ↦ norm_boxFacetNormal)
-    (fun _ _ ↦ pairwise_ne_boxFacetNormal) (fun _ _ ↦ isBounded_openPolyhedron_box _ _)
-    disjoint_lPrism_cells lPrismPoly_subset_refCube
-
-/-- **Nonconvex L-prism `CheapQ` stability ratio**. -/
-theorem cheapQ_lPrismPoly_stabilityRatio : Filter.Tendsto (fun n ↦ (∑ idx : Fin 3 → Fin (n + 1),
-    |cheapQBiUnionFacetWeight Finset.univ (fun _ ↦ boxFacetNormal)
-      (fun a ↦ boxFacetThreshold (lPrismA a) (lPrismB a)) n idx|) / volume.real lPrismPoly)
-    Filter.atTop (nhds 1) := by simpa only [div_self volume_lPrismPoly_pos.ne'] using
-  cheapQ_lPrismPoly_tendsto_volume.div_const (volume.real lPrismPoly)
-
-/-- **Nonconvex L-prism `CheapQ` error bound** for `f ∈ C([-1, 1]^3)`. -/
-theorem cheapQ_lPrismPoly_error_bound (n : ℕ) {f : (Fin 3 → ℝ) → ℝ}
-    (hf : ContinuousOn f (refCube 3)) : |(∫ x in lPrismPoly, f x) - ∑ idx : Fin 3 → Fin (n + 1),
-      cheapQBiUnionFacetWeight Finset.univ (fun _ ↦ boxFacetNormal)
-        (fun a ↦ boxFacetThreshold (lPrismA a) (lPrismB a)) n idx *
-        f (gaussChebyshevCubeNode 3 n idx)| ≤ (volume.real lPrismPoly + ∑ idx : Fin 3 → Fin (n + 1),
-      |cheapQBiUnionFacetWeight Finset.univ (fun _ ↦ boxFacetNormal)
-        (fun a ↦ boxFacetThreshold (lPrismA a) (lPrismB a)) n idx|) *
-      bestUniformPolyApproxError n (refCube 3) f :=
-  cheapQ_biUnion_polyhedra_error_bound Finset.univ _ _ (fun _ _ ↦ norm_boxFacetNormal)
-    (fun _ _ ↦ pairwise_ne_boxFacetNormal) (fun _ _ ↦ isBounded_openPolyhedron_box _ _)
-    disjoint_lPrism_cells lPrismPoly_subset_refCube n hf
-
-end ConcreteWitnesses
-
 end Papers.arxiv_2502_03446
-
 end

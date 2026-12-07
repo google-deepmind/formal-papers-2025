@@ -1,5 +1,7 @@
 # Exponential Convergence of Multiagent Systems with Lack of Connection
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 `arXiv:2510.11334v1` (`arXiv:2510.11334`, 13 October 2025) by Fabio Ancona, Mohamed Bentaibi, and
 Francesco Rossi.

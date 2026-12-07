@@ -714,19 +714,33 @@ private theorem wasserstein_unit_scale_bound {d : ℕ} (hd : 1 ≤ d) {q : ℝ} 
     · push Not at hδ_le; rw [← hδ_eq]; linarith
 
 /-- Theorem 1.1 (`Cramer-Wold.for.Zolotarev.distance.4.tex:165-172`, eq. `(1.1)`):
-for all `d ≥ 1`, `q > 1`, `b ≥ 0`, and probability measures `μ, ν ∈ 𝔓_q(b)` on `ℝ^d`,
+for all `d : ℕ`, `q > 1`, `b ≥ 0`, and probability measures `μ, ν ∈ 𝔓_q(b)` on `ℝ^d`,
 `W₁(μ, ν) ≤ c · b^{1 - β} · (maxSlicedWassersteinEDist 1 μ ν)^β`, where
 `β = 2 / (2 + d q / (q - 1))` and `c > 0` is an absolute constant independent of `d, q, b`. -/
 theorem theorem_1_1_wasserstein_cramer_wold :
-    ∃ c : ℝ, 0 < c ∧ ∀ {d : ℕ}, 1 ≤ d → ∀ {q b : ℝ}, 1 < q → 0 ≤ b →
+    ∃ c : ℝ, 0 < c ∧ ∀ {d : ℕ} {q b : ℝ}, 1 < q → 0 ≤ b →
       ∀ {μ ν : Measure (EuclideanSpace ℝ (Fin d))},
         HasMomentBound q b μ → HasMomentBound q b ν →
         (TauCeti.wassersteinEDist 1 μ ν).toReal ≤
           c * b ^ (1 - wassersteinBeta d q) *
             (MeasureTheory.maxSlicedWassersteinEDist 1 μ ν).toReal ^ (wassersteinBeta d q) := by
-  refine ⟨30, by norm_num, fun {d} hd {q b} hq hb {μ ν} hμ hν ↦ ?_⟩
+  refine ⟨30, by norm_num, fun {d} {q b} hq hb {μ ν} hμ hν ↦ ?_⟩
   have : IsProbabilityMeasure μ := ((hasMomentBound_iff q b μ).mp hμ).1
   have : IsProbabilityMeasure ν := ((hasMomentBound_iff q b ν).mp hν).1
+  rcases Nat.eq_zero_or_pos d with rfl | hd
+  · have hμν : μ = ν := by
+      ext s _
+      by_cases h0 : (0 : EuclideanSpace ℝ (Fin 0)) ∈ s
+      · have hs : s = Set.univ := Set.eq_univ_iff_forall.mpr fun x ↦ by
+          simpa [Subsingleton.elim x 0] using h0
+        simp [hs]
+      · have hs : s = ∅ := Set.eq_empty_iff_forall_notMem.mpr fun x hx ↦
+          h0 (by simpa [Subsingleton.elim x 0] using hx)
+        simp [hs]
+    subst hμν
+    rw [TauCeti.wassersteinEDist_self, ENNReal.toReal_zero]
+    exact mul_nonneg (mul_nonneg (by norm_num) (Real.rpow_nonneg hb _))
+      (Real.rpow_nonneg ENNReal.toReal_nonneg _)
   rcases eq_or_lt_of_le hb with rfl | hb_pos
   · have hed := wassersteinEDist_le_of_hasMomentBound hq le_rfl hμ hν
     rw [mul_zero, ENNReal.ofReal_zero] at hed
@@ -765,7 +779,7 @@ theorem theorem_1_1_wasserstein_cramer_wold :
 `μ, ν` supported on the closed unit Euclidean ball `B_1 ⊆ ℝ^d`,
 `W₁(μ, ν) ≤ c · (maxSlicedWassersteinEDist 1 μ ν)^{2 / (2 + d)}`. -/
 theorem corollary_1_2_wasserstein_unit_ball :
-    ∃ c : ℝ, 0 < c ∧ ∀ {d : ℕ}, 1 ≤ d →
+    ∃ c : ℝ, 0 < c ∧ ∀ {d : ℕ},
       ∀ {μ ν : Measure (EuclideanSpace ℝ (Fin d))},
         IsProbabilityMeasure μ → IsProbabilityMeasure ν →
         μ (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1)ᶜ = 0 →
@@ -774,7 +788,7 @@ theorem corollary_1_2_wasserstein_unit_ball :
           c * (MeasureTheory.maxSlicedWassersteinEDist 1 μ ν).toReal ^
             ((2 : ℝ) / (2 + (d : ℝ))) := by
   obtain ⟨c, hc, hthm⟩ := theorem_1_1_wasserstein_cramer_wold
-  refine ⟨c, hc, fun {d} hd {μ ν} hμ_prob hν_prob hμ_supp hν_supp ↦ ?_⟩
+  refine ⟨c, hc, fun {d} {μ ν} hμ_prob hν_prob hμ_supp hν_supp ↦ ?_⟩
   have hmb : ∀ (ρ : Measure (EuclideanSpace ℝ (Fin d))) [IsProbabilityMeasure ρ],
       ρ (Metric.closedBall (0 : EuclideanSpace ℝ (Fin d)) 1)ᶜ = 0 →
       ∀ {q : ℝ}, 1 < q → HasMomentBound q 1 ρ := fun ρ _ hsupp q hq ↦ by
@@ -800,7 +814,7 @@ theorem corollary_1_2_wasserstein_unit_ball :
   set M : ℝ := (MeasureTheory.maxSlicedWassersteinEDist 1 μ ν).toReal
   have hbound_all : ∀ q : ℝ, 1 < q →
       (TauCeti.wassersteinEDist 1 μ ν).toReal ≤ c * M ^ (wassersteinBeta d q) := fun q hq ↦ by
-    simpa [Real.one_rpow, M] using hthm hd hq zero_le_one (hmb μ hμ_supp hq) (hmb ν hν_supp hq)
+    simpa [Real.one_rpow, M] using hthm hq zero_le_one (hmb μ hμ_supp hq) (hmb ν hν_supp hq)
   rcases eq_or_lt_of_le (ENNReal.toReal_nonneg : 0 ≤ M) with hM0 | hM_pos
   · have h2 := hbound_all 2 (by norm_num)
     have hβ2 : 0 < wassersteinBeta d 2 := by

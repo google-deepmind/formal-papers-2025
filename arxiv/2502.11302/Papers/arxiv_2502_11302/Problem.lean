@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Linear
 /-!
 # Nonlinear Program, Noisy Oracle, Barrier Subproblem, and KKT Conditions (`arxiv-2502.11302`)
 
-Formalizes Section 2 (`sec.problem`) of Curtis, Dezfulian, and Wächter (*An Interior-Point
+Formalizes Section 2 of Curtis, Dezfulian, and Wächter (*An Interior-Point
 Algorithm for Continuous Nonlinearly Constrained Optimization with Noisy Function and Derivative
 Evaluations*): positive-part infeasibility calculus, `NlpProblem`, `NoisyOracle`, `NoiseBounds`,
 true/noisy barrier formulations, and first-order KKT and infeasibility stationarity predicates.
@@ -43,19 +43,19 @@ true/noisy barrier formulations, and first-order KKT and infeasibility stationar
 
 ## Source correspondence
 
-* `body.tex`, Section `\ref{sec.problem}`:
-  `\eqref{eq.main_problem}`, `\eqref{eq.feas_problem}`–`\eqref{eq.feas_problem_opt_z}`,
-  `\eqref{eq.barrier}`, `\eqref{eq.first_order_opt}`, `\eqref{eq.errors2}`,
-  `\eqref{eq.errors3}`.
+* `body.tex`, Section 2:
+  `(1)`, `(3)`–`(9)`,
+  `(7)`, `(8)`, `(10)`,
+  `(11)`.
 
 ## Formalization notes
 
-* Clarification (`eq.feas_problem_opt_slack`, `body.tex:90-93`): for fixed `s ≥ 0` with
+* Clarification (`Eq. (6)`, `body.tex:90-93`): for fixed `s ≥ 0` with
   `c̄_I(x) + s ≥ 0`, slack stationarity implies infeasibility stationarity, whereas equivalence
-  with `\eqref{eq.feas_problem_opt}` holds existentially over `s` (choosing `s = max(-c̄_I(x), 0)`).
+  with `(4)` holds existentially over `s` (choosing `s = max(-c̄_I(x), 0)`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -75,11 +75,11 @@ def posPartVec (v : EuclideanSpace ℝ (Fin q)) : EuclideanSpace ℝ (Fin q) :=
   WithLp.toLp 2 fun i ↦ max (v i) 0
 
 theorem posPartVec_def (v : EuclideanSpace ℝ (Fin q)) :
-    posPartVec v = WithLp.toLp 2 fun i ↦ max (v i) 0 := rfl
+    posPartVec v = WithLp.toLp 2 fun i ↦ max (v i) 0 := by rfl
 
 @[simp, grind =]
 theorem posPartVec_apply (v : EuclideanSpace ℝ (Fin q)) (i : Fin q) :
-    posPartVec v i = max (v i) 0 := rfl
+    posPartVec v i = max (v i) 0 := by rfl
 
 theorem posPartVec_nonneg (v : EuclideanSpace ℝ (Fin q)) (i : Fin q) : 0 ≤ posPartVec v i :=
   le_max_right _ _
@@ -105,7 +105,7 @@ def halfNormSqPosPart (v : EuclideanSpace ℝ (Fin q)) : ℝ :=
   (1 / 2 : ℝ) * ‖posPartVec v‖ ^ 2
 
 theorem halfNormSqPosPart_def (v : EuclideanSpace ℝ (Fin q)) :
-    halfNormSqPosPart v = (1 / 2 : ℝ) * ‖posPartVec v‖ ^ 2 := rfl
+    halfNormSqPosPart v = (1 / 2 : ℝ) * ‖posPartVec v‖ ^ 2 := by rfl
 
 private lemma hasDerivAt_halfSqPosPart_scalar (t : ℝ) :
     HasDerivAt (fun x : ℝ ↦ (1 / 2 : ℝ) * max x 0 ^ 2) (max t 0) t := by
@@ -196,7 +196,7 @@ structure NoiseBounds where
   epsJ : ℝ
 
 /-- Strict positivity `(ε_f, ε_g, ε_c, ε_J) ∈ (0, ∞)^4` of noise bounds. -/
-def NoiseBounds.IsPos (ε : NoiseBounds) : Prop :=
+@[expose] def NoiseBounds.IsPos (ε : NoiseBounds) : Prop :=
   0 < ε.epsF ∧ 0 < ε.epsG ∧ 0 < ε.epsC ∧ 0 < ε.epsJ
 
 variable {n q : ℕ}
@@ -212,11 +212,11 @@ def NlpProblem.trueJacI (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n)) :
   Matrix.of fun i j ↦ (fderiv ℝ P.cBarI x (EuclideanSpace.single j 1)).ofLp i
 
 theorem NlpProblem.trueGrad0_def (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n)) :
-    P.trueGrad0 x = gradient P.fBar0 x := rfl
+    P.trueGrad0 x = gradient P.fBar0 x := by rfl
 
 theorem NlpProblem.trueJacI_def (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n)) :
     P.trueJacI x = Matrix.of fun i j ↦ (fderiv ℝ P.cBarI x (EuclideanSpace.single j 1)).ofLp i :=
-  rfl
+  by rfl
 
 theorem NlpProblem.toContinuousLinearMap_trueJacI (P : NlpProblem n q)
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -247,12 +247,12 @@ theorem NlpProblem.l2_opNorm_trueJacI_sub_eq (P : NlpProblem n q)
   rw [Matrix.l2_opNorm_def, LinearEquiv.trans_apply, map_sub, map_sub,
     P.toContinuousLinearMap_trueJacI, P.toContinuousLinearMap_trueJacI]
 
-/-- Infeasibility objective `1/2 * ‖max(c̄_I(x), 0)‖^2` (`\eqref{eq.feas_problem}`). -/
+/-- Infeasibility objective `1/2 * ‖max(c̄_I(x), 0)‖^2` (`(3)`). -/
 def NlpProblem.infeasObj (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   halfNormSqPosPart (P.cBarI x)
 
 theorem NlpProblem.infeasObj_def (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n)) :
-    P.infeasObj x = halfNormSqPosPart (P.cBarI x) := rfl
+    P.infeasObj x = halfNormSqPosPart (P.cBarI x) := by rfl
 
 theorem NlpProblem.hasGradientAt_infeasObj (P : NlpProblem n q) {x : EuclideanSpace ℝ (Fin n)}
     (hc : DifferentiableAt ℝ P.cBarI x) :
@@ -350,35 +350,35 @@ def NoisyOracle.barrierJac (O : NoisyOracle n q)
 
 theorem NlpProblem.trueBarrierObj_def (P : NlpProblem n q) (μ : ℝ)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    P.trueBarrierObj μ z = P.fBar0 (primalX z) - μ * ∑ i : Fin q, Real.log (primalS z i) := rfl
+    P.trueBarrierObj μ z = P.fBar0 (primalX z) - μ * ∑ i : Fin q, Real.log (primalS z i) := by rfl
 
 theorem NlpProblem.trueBarrierCon_def (P : NlpProblem n q)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    P.trueBarrierCon z = P.cBarI (primalX z) + primalS z := rfl
+    P.trueBarrierCon z = P.cBarI (primalX z) + primalS z := by rfl
 
 theorem NlpProblem.trueBarrierGrad_def (P : NlpProblem n q) (μ : ℝ)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    P.trueBarrierGrad μ z = combinedGrad (P.trueGrad0 (primalX z)) μ := rfl
+    P.trueBarrierGrad μ z = combinedGrad (P.trueGrad0 (primalX z)) μ := by rfl
 
 theorem NlpProblem.trueBarrierJac_def (P : NlpProblem n q)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    P.trueBarrierJac z = combinedJac (P.trueJacI (primalX z)) (primalS z) := rfl
+    P.trueBarrierJac z = combinedJac (P.trueJacI (primalX z)) (primalS z) := by rfl
 
 theorem NoisyOracle.barrierObj_def (O : NoisyOracle n q) (μ : ℝ)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    O.barrierObj μ z = O.f0 (primalX z) - μ * ∑ i : Fin q, Real.log (primalS z i) := rfl
+    O.barrierObj μ z = O.f0 (primalX z) - μ * ∑ i : Fin q, Real.log (primalS z i) := by rfl
 
 theorem NoisyOracle.barrierCon_def (O : NoisyOracle n q)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    O.barrierCon z = O.cI (primalX z) + primalS z := rfl
+    O.barrierCon z = O.cI (primalX z) + primalS z := by rfl
 
 theorem NoisyOracle.barrierGrad_def (O : NoisyOracle n q) (μ : ℝ)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    O.barrierGrad μ z = combinedGrad (O.g0 (primalX z)) μ := rfl
+    O.barrierGrad μ z = combinedGrad (O.g0 (primalX z)) μ := by rfl
 
 theorem NoisyOracle.barrierJac_def (O : NoisyOracle n q)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    O.barrierJac z = combinedJac (O.JI (primalX z)) (primalS z) := rfl
+    O.barrierJac z = combinedJac (O.JI (primalX z)) (primalS z) := by rfl
 
 end ProblemAndOracle
 
@@ -388,31 +388,34 @@ section OptimalityPredicates
 
 variable {n q : ℕ}
 
-/-- First-order KKT conditions for `\eqref{eq.main_problem}`. -/
-def NlpProblem.IsNlpKKT (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n))
+/-- First-order KKT conditions for `(1)`. -/
+@[expose] def NlpProblem.IsNlpKKT (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n))
     (y : EuclideanSpace ℝ (Fin q)) : Prop :=
-  (P.trueGrad0 x).ofLp + (P.trueJacI x)ᵀ *ᵥ y.ofLp = 0 ∧
+  DifferentiableAt ℝ P.fBar0 x ∧ DifferentiableAt ℝ P.cBarI x ∧
+    (P.trueGrad0 x).ofLp + (P.trueJacI x)ᵀ *ᵥ y.ofLp = 0 ∧
     (∀ i, P.cBarI x i ≤ 0) ∧ (∀ i, 0 ≤ y i) ∧ ⟪P.cBarI x, y⟫_ℝ = 0
 
-/-- First-order infeasibility stationarity `\eqref{eq.feas_problem_opt}`. -/
-def NlpProblem.IsInfeasStationary (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n)) : Prop :=
-  (P.trueJacI x)ᵀ *ᵥ (posPartVec (P.cBarI x)).ofLp = 0
+/-- First-order infeasibility stationarity `(4)`. -/
+@[expose] def NlpProblem.IsInfeasStationary (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n)) :
+    Prop :=
+  DifferentiableAt ℝ P.cBarI x ∧ (P.trueJacI x)ᵀ *ᵥ (posPartVec (P.cBarI x)).ofLp = 0
 
-/-- Strictly infeasible stationary point (`\eqref{eq.feas_problem_opt}` with `c̄_I(x) ≰ 0`). -/
-def NlpProblem.IsStrictInfeasStationary (P : NlpProblem n q)
+/-- Strictly infeasible stationary point (`(4)` with `c̄_I(x) ≰ 0`). -/
+@[expose] def NlpProblem.IsStrictInfeasStationary (P : NlpProblem n q)
     (x : EuclideanSpace ℝ (Fin n)) : Prop :=
   P.IsInfeasStationary x ∧ ¬ (∀ i, P.cBarI x i ≤ 0)
 
-/-- Slack-augmented infeasibility stationarity `\eqref{eq.feas_problem_opt_slack}`. -/
-def NlpProblem.IsSlackInfeasStationary (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n))
+/-- Slack-augmented infeasibility stationarity `(6)`. -/
+@[expose] def NlpProblem.IsSlackInfeasStationary (P : NlpProblem n q) (x : EuclideanSpace ℝ (Fin n))
     (s : EuclideanSpace ℝ (Fin q)) : Prop :=
-  (P.trueJacI x)ᵀ *ᵥ (P.cBarI x + s).ofLp = 0 ∧
+  DifferentiableAt ℝ P.cBarI x ∧ (P.trueJacI x)ᵀ *ᵥ (P.cBarI x + s).ofLp = 0 ∧
     (diagMat s) *ᵥ (P.cBarI x + s).ofLp = 0
 
-/-- First-order KKT conditions `\eqref{eq.first_order_opt}` for the barrier subproblem. -/
-def NlpProblem.IsBarrierKKT (P : NlpProblem n q) (μ : ℝ) (x : EuclideanSpace ℝ (Fin n))
+/-- First-order KKT conditions `(8)` for the barrier subproblem. -/
+@[expose] def NlpProblem.IsBarrierKKT (P : NlpProblem n q) (μ : ℝ) (x : EuclideanSpace ℝ (Fin n))
     (s y : EuclideanSpace ℝ (Fin q)) : Prop :=
-  (P.trueGrad0 x).ofLp + (P.trueJacI x)ᵀ *ᵥ y.ofLp = 0 ∧
+  DifferentiableAt ℝ P.fBar0 x ∧ DifferentiableAt ℝ P.cBarI x ∧
+    (P.trueGrad0 x).ofLp + (P.trueJacI x)ᵀ *ᵥ y.ofLp = 0 ∧
     (∀ i, -(μ / s i) + y i = 0) ∧ P.cBarI x + s = 0 ∧ ∀ i, 0 < s i
 
 theorem NlpProblem.IsSlackInfeasStationary.compl_add_eq_posPart {P : NlpProblem n q}
@@ -422,7 +425,7 @@ theorem NlpProblem.IsSlackInfeasStationary.compl_add_eq_posPart {P : NlpProblem 
     P.cBarI x + s = posPartVec (P.cBarI x) := by
   ext i
   have hprod : s i * (P.cBarI x i + s i) = 0 := by
-    simpa [diagMat_def, Matrix.mulVec_diagonal] using congrFun hstat.2 i
+    simpa [diagMat_def, Matrix.mulVec_diagonal] using congrFun hstat.2.2 i
   rcases mul_eq_zero.mp hprod with hsi | hci
   · have hci_nn : 0 ≤ P.cBarI x i := by have := hc i; change 0 ≤ P.cBarI x i + s i at this; linarith
     change P.cBarI x i + s i = max (P.cBarI x i) 0
@@ -435,8 +438,9 @@ theorem NlpProblem.IsSlackInfeasStationary.isInfeasStationary {P : NlpProblem n 
     {x : EuclideanSpace ℝ (Fin n)} {s : EuclideanSpace ℝ (Fin q)}
     (hs : ∀ i, 0 ≤ s i) (hc : ∀ i, 0 ≤ (P.cBarI x + s) i)
     (hstat : P.IsSlackInfeasStationary x s) : P.IsInfeasStationary x := by
-  rw [IsInfeasStationary, ← hstat.compl_add_eq_posPart hs hc]
-  exact hstat.1
+  refine ⟨hstat.1, ?_⟩
+  rw [← hstat.compl_add_eq_posPart hs hc]
+  exact hstat.2.1
 
 theorem NlpProblem.isInfeasStationary_iff_exists_isSlackInfeasStationary (P : NlpProblem n q)
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -449,9 +453,9 @@ theorem NlpProblem.isInfeasStationary_iff_exists_isSlackInfeasStationary (P : Nl
     ext i
     change P.cBarI x i + max (-P.cBarI x i) 0 = max (P.cBarI x i) 0
     rcases le_total (P.cBarI x i) 0 with h | h <;> simp [h]
-  refine ⟨s, fun i ↦ posPartVec_nonneg _ i, fun i ↦ ?_, ?_, ?_⟩
+  refine ⟨s, fun i ↦ posPartVec_nonneg _ i, fun i ↦ ?_, hstat.1, ?_, ?_⟩
   · rw [hsum]; exact posPartVec_nonneg _ i
-  · rw [hsum]; exact hstat
+  · rw [hsum]; exact hstat.2
   · ext i
     simp only [diagMat_def, Matrix.mulVec_diagonal]
     change s i * (P.cBarI x i + s i) = 0
@@ -465,7 +469,8 @@ theorem NlpProblem.isInfeasStationary_iff_exists_isSlackInfeasStationary (P : Nl
 theorem NlpProblem.isSlackInfeasStationary_iff_barrierJac_transpose_mulVec
     (P : NlpProblem n q) (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
     P.IsSlackInfeasStationary (primalX z) (primalS z) ↔
-      (P.trueBarrierJac z)ᵀ *ᵥ (P.trueBarrierCon z).ofLp = 0 := by
+      DifferentiableAt ℝ P.cBarI (primalX z) ∧
+        (P.trueBarrierJac z)ᵀ *ᵥ (P.trueBarrierCon z).ofLp = 0 := by
   have hcomp : (P.trueBarrierJac z)ᵀ *ᵥ (P.trueBarrierCon z).ofLp =
       Sum.elim ((P.trueJacI (primalX z))ᵀ *ᵥ (P.cBarI (primalX z) + primalS z).ofLp)
         ((diagMat (primalS z)) *ᵥ (P.cBarI (primalX z) + primalS z).ofLp) := by
@@ -474,19 +479,21 @@ theorem NlpProblem.isSlackInfeasStationary_iff_barrierJac_transpose_mulVec
         Matrix.transpose_fromCols, Matrix.fromRows_mulVec]
   rw [hcomp, IsSlackInfeasStationary]
   constructor
-  · rintro ⟨h1, h2⟩
+  · rintro ⟨hc, h1, h2⟩
+    refine ⟨hc, ?_⟩
     ext (i | i)
     · simpa using congrFun h1 i
     · simpa using congrFun h2 i
-  · intro h
-    refine ⟨funext fun i ↦ ?_, funext fun i ↦ ?_⟩
+  · rintro ⟨hc, h⟩
+    refine ⟨hc, funext fun i ↦ ?_, funext fun i ↦ ?_⟩
     · simpa using congrFun h (Sum.inl i)
     · simpa using congrFun h (Sum.inr i)
 
 theorem NlpProblem.isBarrierKKT_iff_scaled (P : NlpProblem n q) (μ : ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (s y : EuclideanSpace ℝ (Fin q)) :
     P.IsBarrierKKT μ x s y ↔
-      (P.trueBarrierGrad μ (mkPrimal x s)).ofLp +
+      DifferentiableAt ℝ P.fBar0 x ∧ DifferentiableAt ℝ P.cBarI x ∧
+        (P.trueBarrierGrad μ (mkPrimal x s)).ofLp +
           (P.trueBarrierJac (mkPrimal x s))ᵀ *ᵥ y.ofLp = 0 ∧
         P.trueBarrierCon (mkPrimal x s) = 0 ∧ ∀ i, 0 < s i := by
   have hdual : (P.trueBarrierGrad μ (mkPrimal x s)).ofLp +
@@ -500,16 +507,16 @@ theorem NlpProblem.isBarrierKKT_iff_scaled (P : NlpProblem n q) (μ : ℝ)
         Matrix.fromRows_mulVec, diagMat_def, Matrix.mulVec_diagonal]
   rw [IsBarrierKKT, hdual, NlpProblem.trueBarrierCon_def, primalX_mkPrimal, primalS_mkPrimal]
   constructor
-  · rintro ⟨hg, hy, hc, hs⟩
-    refine ⟨funext fun i ↦ ?_, hc, hs⟩
+  · rintro ⟨hf, hc_diff, hg, hy, hc, hs⟩
+    refine ⟨hf, hc_diff, funext fun i ↦ ?_, hc, hs⟩
     rcases i with j | j
     · simpa using congrFun hg j
     · have hj := hy j
       have hsj : s j ≠ 0 := (hs j).ne'
       calc -μ + s j * y j = s j * (-(μ / s j) + y j) := by field_simp
         _ = 0 := by rw [hj, mul_zero]
-  · rintro ⟨hgrad, hc, hs⟩
-    refine ⟨funext fun j ↦ ?_, fun j ↦ ?_, hc, hs⟩
+  · rintro ⟨hf, hc_diff, hgrad, hc, hs⟩
+    refine ⟨hf, hc_diff, funext fun j ↦ ?_, fun j ↦ ?_, hc, hs⟩
     · simpa using congrFun hgrad (Sum.inl j)
     · have hj : -μ + s j * y j = 0 := by simpa using congrFun hgrad (Sum.inr j)
       have hsj : s j ≠ 0 := (hs j).ne'

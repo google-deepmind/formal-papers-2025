@@ -90,13 +90,12 @@ Corresponds to `main.tex` (`arXiv:2512.22042v1`), Section 3
   `IsStronglyPriestleySeparated`, `IsStronglyOrderZeroDimensional`,
   `IsStronglyOrderZeroDimensional.isOrderZeroDimensional`.
 - Proposition 3.16 (lines 521–541): `nachbin_priestley_tfae`.
-- Proposition 3.17 (`\label{Strongly Zero Dimensional if and only if Nachbin is Priestley}`,
-  lines 543–562): `stronglyOrderZeroDimensional_tfae`,
+- Proposition 3.17 (lines 543–562): `stronglyOrderZeroDimensional_tfae`,
   `isStronglyOrderZeroDimensional_iff_banaschewskiPriestley_eq_nachbinCompactification`,
   `isNOrderCompactification_nachbinCompactification_iff_isNBasis`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -148,9 +147,9 @@ lemma rescaleUnitInterval_of_ge {a b : ℝ} (hab : a < b) {t : Set.Icc (0 : ℝ)
 
 /-- Flip an antitone continuous map `g : X → [0, 1]` to the continuous monotone map `1 - g` in
 `X →Co [0, 1]`. -/
-noncomputable def continuousOrderHomOfAntitone {X : Type*} [Preorder X] [TopologicalSpace X]
-    (g : X → Set.Icc (0 : ℝ) 1) (hg_cont : Continuous g) (hg_anti : Antitone g) :
-    X →Co Set.Icc (0 : ℝ) 1 where
+@[expose] noncomputable def continuousOrderHomOfAntitone {X : Type*} [Preorder X]
+    [TopologicalSpace X] (g : X → Set.Icc (0 : ℝ) 1) (hg_cont : Continuous g)
+    (hg_anti : Antitone g) : X →Co Set.Icc (0 : ℝ) 1 where
   toFun x := unitInterval.symm (g x)
   monotone' _ _ hab := unitInterval.symm_le_symm.mpr (hg_anti hab)
   continuous_toFun := unitInterval.continuous_symm.comp hg_cont
@@ -501,7 +500,7 @@ section PreorderSetup
 variable {X : Type u} [Preorder X] [TopologicalSpace X]
 
 /-- Canonical evaluation map from `X` into `NachbinCube X`. -/
-def evalNachbinCube (x : X) : NachbinCube X := fun f ↦ f x
+@[expose] def evalNachbinCube (x : X) : NachbinCube X := fun f ↦ f x
 
 @[simp, grind =] lemma evalNachbinCube_apply (x : X) (f : X →Co Set.Icc (0 : ℝ) 1) :
     evalNachbinCube x f = f x := rfl
@@ -551,13 +550,13 @@ theorem IsCompletelyOrderRegular.isInducing_evalNachbinCube [IsCompletelyOrderRe
 variable (X) in
 /-- Underlying carrier space of the Nachbin order-compactification $\eta X$, defined as the
 closure of the image of `evalNachbinCube` in `NachbinCube X`. -/
-def NachbinCarrier : Type u :=
+@[expose] def NachbinCarrier : Type u :=
   closure (Set.range (evalNachbinCube (X := X)))
 
 namespace NachbinCarrier
 
 /-- Inclusion of `NachbinCarrier X` into the ambient `NachbinCube X`. -/
-def val (z : NachbinCarrier X) : NachbinCube X := Subtype.val z
+@[expose] def val (z : NachbinCarrier X) : NachbinCube X := Subtype.val z
 
 /-- Membership in `closure (Set.range evalNachbinCube)` for an element of `NachbinCarrier X`. -/
 theorem mem_closure (z : NachbinCarrier X) :
@@ -565,7 +564,7 @@ theorem mem_closure (z : NachbinCarrier X) :
 
 /-- Construct a point of `NachbinCarrier X` from a point of `NachbinCube X` lying in the closure
 of `Set.range evalNachbinCube`. -/
-def mk (p : NachbinCube X) (hp : p ∈ closure (Set.range (evalNachbinCube (X := X)))) :
+@[expose] def mk (p : NachbinCube X) (hp : p ∈ closure (Set.range (evalNachbinCube (X := X)))) :
     NachbinCarrier X :=
   ⟨p, hp⟩
 
@@ -610,7 +609,7 @@ theorem isTopOrderEmbedding_val : IsTopOrderEmbedding (val (X := X)) :=
 end NachbinCarrier
 
 /-- Canonical dense embedding $\eta : X \to \eta X$ into the Nachbin order-compactification. -/
-def nachbinUnit (x : X) : NachbinCarrier X :=
+@[expose] def nachbinUnit (x : X) : NachbinCarrier X :=
   NachbinCarrier.mk (evalNachbinCube x) (subset_closure (Set.mem_range_self x))
 
 @[simp, grind =] lemma nachbinUnit_val (x : X) :
@@ -625,7 +624,7 @@ theorem monotone_nachbinUnit : Monotone (nachbinUnit (X := X)) :=
 
 /-- The Nachbin compactification unit bundled as a continuous monotone map `X →Co NachbinCarrier X`.
 -/
-def nachbinUnitContinuousOrderHom : X →Co NachbinCarrier X :=
+@[expose] def nachbinUnitContinuousOrderHom : X →Co NachbinCarrier X :=
   ⟨⟨nachbinUnit, monotone_nachbinUnit⟩, continuous_nachbinUnit⟩
 
 @[simp, grind =] lemma nachbinUnitContinuousOrderHom_apply (x : X) :
@@ -665,7 +664,7 @@ theorem IsCompletelyOrderRegular.isTopOrderEmbedding_nachbinUnit
 
 variable (X) in
 /-- The Nachbin order-compactification $\eta X$ of a completely-order-regular poset `X`. -/
-def nachbinCompactification [IsCompletelyOrderRegular X] : OrderCompactification X where
+@[expose] def nachbinCompactification [IsCompletelyOrderRegular X] : OrderCompactification X where
   carrier := NachbinCarrier X
   emb := nachbinUnit
   isTopOrderEmbedding_emb := IsCompletelyOrderRegular.isTopOrderEmbedding_nachbinUnit
@@ -723,7 +722,7 @@ variable {X : Type u} {Z : Type v} [Preorder X] [TopologicalSpace X] [Preorder Z
 
 /-- Induced continuous monotone map `NachbinCube X →Co NachbinCube Z` pulling back coordinates
 along `f : X →Co Z`. -/
-def nachbinCubeMap (f : X →Co Z) : NachbinCube X →Co NachbinCube Z where
+@[expose] def nachbinCubeMap (f : X →Co Z) : NachbinCube X →Co NachbinCube Z where
   toFun p h := p (h.comp f)
   monotone' _ _ hpq h := hpq (h.comp f)
   continuous_toFun := continuous_pi fun h ↦ continuous_apply (h.comp f)
@@ -746,7 +745,7 @@ lemma nachbinCubeMap_mem_closure (f : X →Co Z) (p : NachbinCarrier X) :
 
 /-- Induced continuous monotone map `NachbinCarrier X →Co NachbinCarrier Z` restricting
 `nachbinCubeMap f` to the closures of the evaluation images. -/
-def nachbinCarrierMap (f : X →Co Z) : NachbinCarrier X →Co NachbinCarrier Z where
+@[expose] def nachbinCarrierMap (f : X →Co Z) : NachbinCarrier X →Co NachbinCarrier Z where
   toFun p := NachbinCarrier.mk (nachbinCubeMap f p.val) (nachbinCubeMap_mem_closure f p)
   monotone' _ _ hpq h := hpq (h.comp f)
   continuous_toFun :=
@@ -779,7 +778,7 @@ theorem nachbinUnit_bijective_of_compactSpace :
 
 variable (Z) in
 /-- Canonical order-homeomorphism `Z ≃ₑ NachbinCarrier Z` for a Nachbin space `Z`. -/
-noncomputable def nachbinUnitIso : Z ≃ₑ NachbinCarrier Z :=
+@[expose] noncomputable def nachbinUnitIso : Z ≃ₑ NachbinCarrier Z :=
   let e : Z ≃o NachbinCarrier Z :=
     { toEquiv := Equiv.ofBijective nachbinUnit nachbinUnit_bijective_of_compactSpace
       map_rel_iff' := IsCompletelyOrderRegular.isTopOrderEmbedding_nachbinUnit.map_le_iff }
@@ -874,7 +873,7 @@ variable {X : Type*} [Preorder X] [TopologicalSpace X]
 /-- Two subsets `A` and `B` of `X` are *completely-order-separated* if `A` is an upset, `B` is a
 downset, `A` and `B` are disjoint, and there is a continuous monotone map `f : X →Co [0, 1]`
 taking value `1` on `A` and `0` on `B`. -/
-def AreCompletelyOrderSeparated (A B : Set X) : Prop :=
+@[expose] def AreCompletelyOrderSeparated (A B : Set X) : Prop :=
   IsUpperSet A ∧ IsLowerSet B ∧ Disjoint A B ∧
     ∃ f : X →Co Set.Icc (0 : ℝ) 1, (∀ x ∈ A, (f x : ℝ) = 1) ∧ (∀ x ∈ B, (f x : ℝ) = 0)
 
@@ -912,7 +911,7 @@ variable (X) in
 /-- A preordered topological space `X` satisfies the *strong Priestley separation axiom* if every
 pair of completely-order-separated subsets `A, B` is separated by a clopen upper set `U` with
 `A ⊆ U` and `B ⊆ Uᶜ`. -/
-def IsStronglyPriestleySeparated : Prop :=
+@[expose] def IsStronglyPriestleySeparated : Prop :=
   ∀ ⦃A B : Set X⦄, AreCompletelyOrderSeparated A B →
     ∃ U : ClopenUpperSet X, A ⊆ U ∧ B ⊆ (U : Set X)ᶜ
 

@@ -11,6 +11,7 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Papers.arxiv_2501_03347.ClassicalInstances
 public import Papers.arxiv_2501_03347.Defs
 public import Papers.arxiv_2501_03347.RotundityLEmbedded
 public import Papers.arxiv_2501_03347.SmoothnessRotundity
@@ -18,9 +19,11 @@ public import Papers.arxiv_2501_03347.SmoothnessRotundity
 import Mathlib.Analysis.Normed.Module.HahnBanach
 import Mathlib.Analysis.Normed.Module.WeakDual
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import TauCeti.Analysis.Normed.Lp.Basic
+import TauCeti.Topology.ContinuousMap.ZeroAtInfty.Dual
 
 /-!
-# Counterexamples for Theorem 3.3 and Theorem 3.6 (`arXiv:2501.03347v1`)
+# Counterexamples for Theorem 3.3, Proposition 3.4, and Theorem 3.6 (`arXiv:2501.03347v1`)
 
 This module formalizes concrete counterexamples on genuine carriers under standard Lean axioms
 accompanying [`README.md#formalization-notes`](../../README.md#formalization-notes):
@@ -31,26 +34,32 @@ accompanying [`README.md#formalization-notes`](../../README.md#formalization-not
    monotone strictly convex norm $\gamma_0(y_0, y_1) = \sqrt{y_0^2 + y_1^2} + 2\max(|y_0|, |y_1|)$),
    a two-point subset $F \subseteq X^*$, and a bijection $e : \mathrm{Fin}\,2 \simeq F$ such that
    $\mathrm{Cent}_{X^*}^\gamma(F)$ is not a singleton.
-2. `exists_norm_closed_convex_not_chebyshev_of_not_surjective_inclusionInDoubleDual`: in any
-   non-reflexive real Banach space $X$, any norm-one bidual functional
-   $\Phi \in S_{X^{**}} \setminus \iota_X(X)$ failing to attain its norm on $B_{X^*}$ (by James's
-   theorem) defines a nonempty, norm-closed (not weak-$*$ closed), convex hyperplane
+2. `exists_norm_closed_convex_not_chebyshev_of_not_surjective_inclusionInDoubleDual` and its
+   unconditional $c_0(\mathbb{N}, \mathbb{R})$ instantiation
+   `exists_norm_closed_convex_not_chebyshev_zeroAtInfty`: in a non-reflexive real Banach space
+   $X$, a norm-one bidual functional $\Phi \in S_{X^{**}} \setminus \iota_X(X)$ failing to attain
+   its norm on $B_{X^*}$ defines a nonempty, norm-closed (not weak-$*$ closed), convex hyperplane
    $V = \{f \in X^* \mid \Phi(f) = 1\}$ with $\mathrm{dist}(0, V) = 1$ yet $P_V(0) = \emptyset$.
-3. `exists_proximinal_not_hasRestrictedFCenterProp_scmn_of_empty_restrictedCent`: when a normed
-   space $X$ admits a nonempty finite set $F$ and strictly convex monotone norm $\gamma$ with
-   $\mathrm{Cent}_X^\gamma(F) = \emptyset$ (as in any non-reflexive Banach space by Veselý 1997,
-   Theorem 2.4), $V = X$ is proximinal closed convex yet fails $\mathscr{F}_{scmn}$-rcp.
+3. `exists_not_normAttainingDuals_coord_of_nonSmooth_c0`: unconditional
+   $c_0(\mathbb{N}, \mathbb{R})$ witness showing that Proposition 3.4 fails for non-smooth monotone
+   $\gamma$ (using `ZeroAtInftyContinuousMap.evalCLM ℝ 0` and `NormedSpace.dyadicFunctional`).
+4. `exists_proximinal_not_hasRestrictedFCenterProp_scmn_of_empty_restrictedCent` and its
+   unconditional `VeselyRenormedC0` instantiation
+   `exists_proximinal_not_hasRestrictedFCenterProp_scmn_veselyRenormedC0`: when a normed space $X$
+   admits a nonempty finite set $F$ and strictly convex monotone norm $\gamma$ with
+   $\mathrm{Cent}_X^\gamma(F) = \emptyset$ (as in `VeselyRenormedC0`), $V = X$ is proximinal
+   closed convex yet fails $\mathscr{F}_{scmn}$-rcp.
 
 ## Source correspondence
 
-- Section 3 (`arXiv:2501.03347v1`, Theorems 3.3 and 3.6): counterexamples motivating the dual-norm
-  and reflexivity hypotheses in `isFrechetSmooth_tfae` and `isTauALUR_tfae_of_reflexive`.
+- Section 3 (`arXiv:2501.03347v1`, Theorem 3.3, Proposition 3.4, and Theorem 3.6): counterexamples
+  motivating the dual-norm, smoothness/nonvanishing-coordinate, and reflexivity hypotheses.
 -/
 
-@[expose] public section
+public section
 
 open Bornology Filter Metric Set Topology
-open scoped BigOperators
+open scoped BigOperators ENNReal ZeroAtInfty
 
 namespace Papers.arxiv_2501_03347
 
@@ -724,6 +733,112 @@ theorem exists_norm_closed_convex_not_chebyshev_of_not_surjective_inclusionInDou
   rw [hproj_empty] at hmem
   exact hmem
 
+/-- Unconditional concrete non-reflexive witness to the separation-step obstruction in
+Theorem 3.3 `(a) ⇒ (c)` on $X = c_0(\mathbb{N}, \mathbb{R})$: the norm-one bidual functional
+$\Phi(f) = \sum_{k=0}^\infty (1 - 2^{-(k+1)}) f(e_k) \in S_{c_0^{**}}$ (under $c_0^* \cong \ell^1$)
+does not attain its norm on $B_{c_0^*}$, so $\{f \in c_0^* \mid \Phi(f) = 1\}$ is nonempty,
+norm-closed (not $w^*$-closed), and convex at distance $1$ from $0$, yet not Chebyshev. -/
+theorem exists_norm_closed_convex_not_chebyshev_zeroAtInfty :
+    ∃ (Φ : StrongDual ℝ (StrongDual ℝ C₀(ℕ, ℝ))),
+      ‖Φ‖ = 1 ∧
+      let V : Set (StrongDual ℝ C₀(ℕ, ℝ)) := {f : StrongDual ℝ C₀(ℕ, ℝ) | Φ f = 1}
+      V.Nonempty ∧ IsClosed V ∧ Convex ℝ V ∧
+        Metric.infDist (0 : StrongDual ℝ C₀(ℕ, ℝ)) V = 1 ∧
+        NormedSpace.metricProjSet V (0 : StrongDual ℝ C₀(ℕ, ℝ)) = ∅ ∧
+        ¬ NormedSpace.IsChebyshev V := by
+  let c : ℕ → ℝ := fun k ↦ 1 - (2 : ℝ)⁻¹ ^ (k + 1)
+  have hc_pos (k : ℕ) : 0 < c k := by
+    have hpow : (2 : ℝ)⁻¹ ^ (k + 1) ≤ (2 : ℝ)⁻¹ ^ 1 :=
+      pow_le_pow_of_le_one (by positivity) (by norm_num) (Nat.le_add_left 1 k)
+    dsimp [c]; linarith
+  have hc_lt (k : ℕ) : c k < 1 := by
+    dsimp [c]; linarith [pow_pos (by positivity : (0 : ℝ) < (2 : ℝ)⁻¹) (k + 1)]
+  have hsumm (a : lp (fun _ : ℕ ↦ ℝ) 1) : Summable (fun k : ℕ ↦ c k * a k) := by
+    refine (lp.hasSum_norm_one a).summable.of_norm_bounded fun k ↦ ?_
+    rw [Real.norm_eq_abs, abs_mul, abs_of_pos (hc_pos k), Real.norm_eq_abs]
+    exact mul_le_of_le_one_left (abs_nonneg _) (hc_lt k).le
+  have hsumm_abs (a : lp (fun _ : ℕ ↦ ℝ) 1) : Summable (fun k : ℕ ↦ c k * |a k|) :=
+    (hsumm a).norm.congr fun k ↦ by rw [Real.norm_eq_abs, abs_mul, abs_of_pos (hc_pos k)]
+  let ψ : StrongDual ℝ (lp (fun _ : ℕ ↦ ℝ) 1) := LinearMap.mkContinuous
+    { toFun := fun a ↦ ∑' k : ℕ, c k * a k
+      map_add' := fun a b ↦ by
+        simpa [mul_add] using (hsumm a).tsum_add (hsumm b)
+      map_smul' := fun r a ↦ by
+        simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+        have heq : (fun k : ℕ ↦ c k * (r * a k)) = fun k ↦ r * (c k * a k) :=
+          funext fun k ↦ mul_left_comm _ _ _
+        rw [heq, tsum_mul_left] }
+    1 fun a ↦ by
+      rw [one_mul]
+      calc ‖∑' k : ℕ, c k * a k‖
+          ≤ ∑' k : ℕ, ‖c k * a k‖ := norm_tsum_le_tsum_norm (hsumm a).norm
+        _ = ∑' k : ℕ, c k * |a k| := by
+          congr 1; ext k; rw [Real.norm_eq_abs, abs_mul, abs_of_pos (hc_pos k)]
+        _ ≤ ∑' k : ℕ, ‖a k‖ := (hsumm_abs a).tsum_le_tsum
+          (fun k ↦ mul_le_of_le_one_left (abs_nonneg _) (hc_lt k).le)
+          (lp.hasSum_norm_one a).summable
+        _ = ‖a‖ := (lp.hasSum_norm_one a).tsum_eq
+  let D := ZeroAtInftyContinuousMap.dualEquiv ℝ ℕ
+  let Φ : StrongDual ℝ (StrongDual ℝ C₀(ℕ, ℝ)) :=
+    ψ.comp D.symm.toLinearIsometry.toContinuousLinearMap
+  have hΦ_le : ‖Φ‖ ≤ 1 := (ContinuousLinearMap.opNorm_comp_le _ _).trans <|
+    (mul_le_mul (LinearMap.mkContinuous_norm_le _ zero_le_one _)
+      D.symm.toLinearIsometry.norm_toContinuousLinearMap_le (norm_nonneg _)
+      zero_le_one).trans_eq (one_mul 1)
+  have hΦ_ge : 1 ≤ ‖Φ‖ := by
+    refine le_of_forall_pos_le_add fun ε hε ↦ ?_
+    have hpow : Tendsto (fun k : ℕ ↦ (2 : ℝ)⁻¹ ^ (k + 1)) atTop (𝓝 0) :=
+      (tendsto_pow_atTop_nhds_zero_of_lt_one (by positivity) (by norm_num)).comp
+        (tendsto_add_atTop_nat 1)
+    obtain ⟨k, hk⟩ := eventually_atTop.mp (hpow.eventually (Iio_mem_nhds hε))
+    let s : lp (fun _ : ℕ ↦ ℝ) 1 := lp.single 1 k (1 : ℝ)
+    have hs_norm : ‖s‖ = 1 := by
+      rw [← (lp.hasSum_norm_one s).tsum_eq]
+      have heq : (fun j : ℕ ↦ ‖s j‖) = fun j ↦ if j = k then (1 : ℝ) else 0 := by
+        ext j; dsimp [s]; rw [Pi.single_apply]; split_ifs <;> simp
+      rw [heq, tsum_ite_eq]
+    have hΦ_eval : Φ (D s) = c k := by
+      change ψ (D.symm (D s)) = c k
+      rw [D.symm_apply_apply]
+      change ∑' j : ℕ, c j * s j = c k
+      have heq : (fun j : ℕ ↦ c j * s j) = fun j ↦ if j = k then c k else 0 := by
+        ext j; dsimp [s]; rw [Pi.single_apply]; split_ifs with h <;> simp [h]
+      rw [heq, tsum_ite_eq]
+    have hck_le : c k ≤ ‖Φ‖ := by
+      calc c k ≤ |Φ (D s)| := hΦ_eval ▸ le_abs_self _
+        _ ≤ ‖Φ‖ * ‖D s‖ := Φ.le_opNorm _
+        _ = ‖Φ‖ := by rw [D.norm_map, hs_norm, mul_one]
+    dsimp [c] at hck_le
+    linarith [hk k le_rfl]
+  have hΦ_norm : ‖Φ‖ = 1 := le_antisymm hΦ_le hΦ_ge
+  have hΦ_not_att : ∀ f ∈ Metric.closedBall (0 : StrongDual ℝ C₀(ℕ, ℝ)) 1, |Φ f| < 1 := by
+    intro f hf
+    rw [Metric.mem_closedBall, dist_zero_right] at hf
+    let a : lp (fun _ : ℕ ↦ ℝ) 1 := D.symm f
+    have ha_norm : ‖a‖ ≤ 1 := by simpa [a, D.symm.norm_map] using hf
+    by_cases ha0 : a = 0
+    · have h0 : Φ f = 0 := by change ψ a = 0; rw [ha0, map_zero]
+      rw [h0, abs_zero]; exact zero_lt_one
+    · have hex : ∃ k₀ : ℕ, a k₀ ≠ 0 := by
+        by_contra! hall; exact ha0 (lp.ext (funext fun k ↦ hall k))
+      obtain ⟨k₀, hk₀⟩ := hex
+      have hlt : ∑' k : ℕ, c k * |a k| < ∑' k : ℕ, ‖a k‖ :=
+        (hsumm_abs a).tsum_lt_tsum
+          (fun k ↦ mul_le_of_le_one_left (abs_nonneg _) (hc_lt k).le)
+          (mul_lt_of_lt_one_left (abs_pos.mpr hk₀) (hc_lt k₀))
+          (lp.hasSum_norm_one a).summable
+      have h1 : |Φ f| ≤ ∑' k : ℕ, c k * |a k| := by
+        change |ψ a| ≤ _
+        change |∑' k : ℕ, c k * a k| ≤ _
+        calc |∑' k : ℕ, c k * a k|
+            = ‖∑' k : ℕ, c k * a k‖ := (Real.norm_eq_abs _).symm
+          _ ≤ ∑' k : ℕ, ‖c k * a k‖ := norm_tsum_le_tsum_norm (hsumm a).norm
+          _ = ∑' k : ℕ, c k * |a k| := by
+            congr 1; ext k; rw [Real.norm_eq_abs, abs_mul, abs_of_pos (hc_pos k)]
+      exact h1.trans_lt (hlt.trans_le ((lp.hasSum_norm_one a).tsum_eq.trans_le ha_norm))
+  exact ⟨Φ, hΦ_norm, exists_norm_closed_convex_not_chebyshev_of_not_surjective_inclusionInDoubleDual
+    C₀(ℕ, ℝ) not_surjective_inclusionInDoubleDual_zeroAtInfty_nat Φ hΦ_norm hΦ_not_att⟩
+
 end CounterexampleTwo
 
 section CounterexampleThree
@@ -751,6 +866,201 @@ theorem exists_proximinal_not_hasRestrictedFCenterProp_scmn_of_empty_restrictedC
     rw [hempty] at hv
     exact hv
 
+private noncomputable def euclid3Norm (u : Fin 3 → ℝ) : ℝ :=
+  Real.sqrt ((u 0) ^ 2 + (u 1) ^ 2 + (u 2) ^ 2)
+
+private lemma euclid3Norm_sq (u : Fin 3 → ℝ) :
+    (euclid3Norm u) ^ 2 = (u 0) ^ 2 + (u 1) ^ 2 + (u 2) ^ 2 :=
+  Real.sq_sqrt (by positivity)
+
+private lemma euclid3Norm_isMonotoneStrictConvexRnNorm :
+    IsMonotoneStrictConvexRnNorm euclid3Norm := by
+  refine ⟨⟨fun u ↦ ?_, fun c u ↦ ?_, fun u v ↦ ?_⟩, fun u v hle ↦ ?_, fun u v hu hv huv ↦ ?_⟩
+  · constructor
+    · intro h
+      have hsq : (u 0) ^ 2 + (u 1) ^ 2 + (u 2) ^ 2 = 0 := by
+        have := congrArg (· ^ 2) h; rw [euclid3Norm_sq, zero_pow two_ne_zero] at this; exact this
+      have h0 : u 0 = 0 := sq_eq_zero_iff.mp (by nlinarith [sq_nonneg (u 1), sq_nonneg (u 2)])
+      have h1 : u 1 = 0 := sq_eq_zero_iff.mp (by nlinarith [sq_nonneg (u 0), sq_nonneg (u 2)])
+      have h2 : u 2 = 0 := sq_eq_zero_iff.mp (by nlinarith [sq_nonneg (u 0), sq_nonneg (u 1)])
+      ext i; fin_cases i <;> assumption
+    · rintro rfl; simp [euclid3Norm]
+  · dsimp [euclid3Norm]
+    rw [show (c * u 0) ^ 2 + (c * u 1) ^ 2 + (c * u 2) ^ 2 =
+        c ^ 2 * (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2) by ring,
+      Real.sqrt_mul (sq_nonneg c), Real.sqrt_sq_eq_abs]
+  · have hcs : (u 0 * v 0 + u 1 * v 1 + u 2 * v 2) ^ 2 ≤
+        (euclid3Norm u) ^ 2 * (euclid3Norm v) ^ 2 := by
+      rw [euclid3Norm_sq, euclid3Norm_sq]
+      nlinarith [sq_nonneg (u 0 * v 1 - u 1 * v 0), sq_nonneg (u 0 * v 2 - u 2 * v 0),
+        sq_nonneg (u 1 * v 2 - u 2 * v 1)]
+    have hdot : u 0 * v 0 + u 1 * v 1 + u 2 * v 2 ≤ euclid3Norm u * euclid3Norm v := by
+      by_cases hnonneg : 0 ≤ u 0 * v 0 + u 1 * v 1 + u 2 * v 2
+      · have hu0 : 0 ≤ euclid3Norm u := Real.sqrt_nonneg _
+        have hv0 : 0 ≤ euclid3Norm v := Real.sqrt_nonneg _
+        refine (Real.sqrt_sq hnonneg).symm.trans_le ((Real.sqrt_le_sqrt hcs).trans_eq ?_)
+        rw [Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hu0, Real.sqrt_sq hv0]
+      · exact (le_of_not_ge hnonneg).trans (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))
+    have hsq_le : (euclid3Norm (u + v)) ^ 2 ≤ (euclid3Norm u + euclid3Norm v) ^ 2 := by
+      rw [euclid3Norm_sq]; simp only [Pi.add_apply]
+      nlinarith [euclid3Norm_sq u, euclid3Norm_sq v]
+    exact (Real.sqrt_sq (Real.sqrt_nonneg _)).symm.trans_le
+      ((Real.sqrt_le_sqrt hsq_le).trans_eq (Real.sqrt_sq (add_nonneg (Real.sqrt_nonneg _)
+        (Real.sqrt_nonneg _))))
+  · refine Real.sqrt_le_sqrt (add_le_add (add_le_add ?_ ?_) ?_) <;>
+      exact sq_le_sq.mpr (hle _)
+  · have hu2 : (u 0) ^ 2 + (u 1) ^ 2 + (u 2) ^ 2 = 1 := by
+      have := congrArg (· ^ 2) hu; rwa [euclid3Norm_sq, one_pow] at this
+    have hv2 : (v 0) ^ 2 + (v 1) ^ 2 + (v 2) ^ 2 = 1 := by
+      have := congrArg (· ^ 2) hv; rwa [euclid3Norm_sq, one_pow] at this
+    have hdiff_pos : 0 < (u 0 - v 0) ^ 2 + (u 1 - v 1) ^ 2 + (u 2 - v 2) ^ 2 := by
+      refine lt_of_le_of_ne (by positivity) fun heq ↦ huv ?_
+      have h0 : u 0 = v 0 := sub_eq_zero.mp (sq_eq_zero_iff.mp (by
+        nlinarith [sq_nonneg (u 1 - v 1), sq_nonneg (u 2 - v 2)]))
+      have h1 : u 1 = v 1 := sub_eq_zero.mp (sq_eq_zero_iff.mp (by
+        nlinarith [sq_nonneg (u 0 - v 0), sq_nonneg (u 2 - v 2)]))
+      have h2 : u 2 = v 2 := sub_eq_zero.mp (sq_eq_zero_iff.mp (by
+        nlinarith [sq_nonneg (u 0 - v 0), sq_nonneg (u 1 - v 1)]))
+      ext i; fin_cases i <;> assumption
+    have hmid_sq : (euclid3Norm ((2 : ℝ)⁻¹ • (u + v))) ^ 2 < 1 := by
+      rw [euclid3Norm_sq]; simp only [Pi.smul_apply, Pi.add_apply, smul_eq_mul]
+      linarith
+    exact (Real.sqrt_sq (Real.sqrt_nonneg _)).symm.trans_lt
+      ((Real.sqrt_lt_sqrt (sq_nonneg _) hmid_sq).trans_eq Real.sqrt_one)
+
+/-- Unconditional concrete counterexample for Theorem 3.6 without reflexivity on
+$X = \mathrm{VeselyRenormedC0}$: `V = univ` is nonempty, closed, convex, and proximinal in `X`,
+yet `(X, univ, NonemptyFiniteSets X)` fails $\mathscr{F}_{scmn}$-rcp (using the strictly convex
+monotone Euclidean norm on `ℝ^3` and `veselyThreePointSet`). -/
+theorem exists_proximinal_not_hasRestrictedFCenterProp_scmn_veselyRenormedC0 :
+    (Set.univ : Set VeselyRenormedC0) ∈ NonemptyClosedConvexSets VeselyRenormedC0 ∧
+      NormedSpace.IsProximinal (Set.univ : Set VeselyRenormedC0) ∧
+      ¬ HasRestrictedFCenterProp (Set.univ : Set VeselyRenormedC0)
+        (NonemptyFiniteSets VeselyRenormedC0) familyScmn := by
+  classical
+  let veselyThreePointEquiv : Fin 3 ≃ veselyThreePointSet :=
+    { toFun := fun i ↦ match i with
+        | 0 => ⟨veselyPt0, mem_veselyThreePointSet_iff.mpr (Or.inl rfl)⟩
+        | 1 => ⟨veselyPt1, mem_veselyThreePointSet_iff.mpr (Or.inr (Or.inl rfl))⟩
+        | 2 => ⟨veselyPt2, mem_veselyThreePointSet_iff.mpr (Or.inr (Or.inr rfl))⟩
+      invFun := fun p ↦
+        if p.1 = veselyPt0 then 0 else if p.1 = veselyPt1 then 1 else 2
+      left_inv := fun i ↦ by
+        obtain ⟨h01, h02, h12⟩ := veselyPt_pairwise_ne
+        fin_cases i
+        · simp
+        · simp [h01.symm]
+        · simp [h02.symm, h12.symm]
+      right_inv := fun p ↦ by
+        obtain ⟨h01, h02, h12⟩ := veselyPt_pairwise_ne
+        rcases p with ⟨x, hx⟩
+        rw [mem_veselyThreePointSet_iff] at hx
+        rcases hx with rfl | rfl | rfl
+        · simp
+        · simp [h01.symm]
+        · simp [h02.symm, h12.symm] }
+  have hempty : restrictedCent (Set.univ : Set VeselyRenormedC0)
+      (gammaFn euclid3Norm veselyThreePointEquiv) finite_veselyThreePointSet.isBounded = ∅ := by
+    have hgt_sqrt3 (v : VeselyRenormedC0) :
+        Real.sqrt 3 < genRadius (gammaFn euclid3Norm veselyThreePointEquiv) v
+          finite_veselyThreePointSet.isBounded := by
+      change Real.sqrt 3 < euclid3Norm (fun i : Fin 3 ↦ ‖v - (veselyThreePointEquiv i : _)‖)
+      have hsum : 3 < ‖v - veselyPt0‖ + ‖v - veselyPt1‖ + ‖v - veselyPt2‖ :=
+        three_lt_sum_veselyPt v
+      have hcs : (‖v - veselyPt0‖ + ‖v - veselyPt1‖ + ‖v - veselyPt2‖) ^ 2 ≤
+          3 * (‖v - veselyPt0‖ ^ 2 + ‖v - veselyPt1‖ ^ 2 + ‖v - veselyPt2‖ ^ 2) := by
+        nlinarith [sq_nonneg (‖v - veselyPt0‖ - ‖v - veselyPt1‖),
+          sq_nonneg (‖v - veselyPt1‖ - ‖v - veselyPt2‖),
+          sq_nonneg (‖v - veselyPt2‖ - ‖v - veselyPt0‖)]
+      have h9 : (9 : ℝ) < (‖v - veselyPt0‖ + ‖v - veselyPt1‖ + ‖v - veselyPt2‖) ^ 2 := by
+        nlinarith
+      exact Real.sqrt_lt_sqrt (by norm_num) (by
+        change 3 < ‖v - veselyPt0‖ ^ 2 + ‖v - veselyPt1‖ ^ 2 + ‖v - veselyPt2‖ ^ 2
+        linarith)
+    have hrad_le : restrictedRad (Set.univ : Set VeselyRenormedC0)
+        (gammaFn euclid3Norm veselyThreePointEquiv) finite_veselyThreePointSet.isBounded ≤
+        Real.sqrt 3 := by
+      refine le_of_forall_pos_le_add fun δ hδ ↦ ?_
+      have hε : 0 < δ / 2 := by positivity
+      obtain ⟨v, hv0, hv1, hv2⟩ := exists_veselyThreePointSet_dist_lt hε
+      have hrad_v : restrictedRad (Set.univ : Set VeselyRenormedC0)
+          (gammaFn euclid3Norm veselyThreePointEquiv) finite_veselyThreePointSet.isBounded ≤
+          genRadius (gammaFn euclid3Norm veselyThreePointEquiv) v
+            finite_veselyThreePointSet.isBounded :=
+        restrictedRad_le_genRadius (fun _ ↦ Real.sqrt_nonneg _)
+          finite_veselyThreePointSet.isBounded (Set.mem_univ v)
+      have hgen_le : genRadius (gammaFn euclid3Norm veselyThreePointEquiv) v
+          finite_veselyThreePointSet.isBounded ≤ Real.sqrt 3 * (1 + δ / 2) := by
+        change euclid3Norm (fun i : Fin 3 ↦ ‖v - (veselyThreePointEquiv i : _)‖) ≤
+          Real.sqrt 3 * (1 + δ / 2)
+        have hsq_le : ‖v - veselyPt0‖ ^ 2 + ‖v - veselyPt1‖ ^ 2 + ‖v - veselyPt2‖ ^ 2 ≤
+            3 * (1 + δ / 2) ^ 2 := by
+          have h0_le : ‖v - veselyPt0‖ ^ 2 ≤ (1 + δ / 2) ^ 2 :=
+            sq_le_sq.mpr (by
+              rw [abs_of_nonneg (norm_nonneg _), abs_of_pos (by positivity)]; exact hv0.le)
+          have h1_le : ‖v - veselyPt1‖ ^ 2 ≤ (1 + δ / 2) ^ 2 :=
+            sq_le_sq.mpr (by
+              rw [abs_of_nonneg (norm_nonneg _), abs_of_pos (by positivity)]; exact hv1.le)
+          have h2_le : ‖v - veselyPt2‖ ^ 2 ≤ (1 + δ / 2) ^ 2 :=
+            sq_le_sq.mpr (by
+              rw [abs_of_nonneg (norm_nonneg _), abs_of_pos (by positivity)]; exact hv2.le)
+          linarith
+        dsimp [euclid3Norm]
+        calc Real.sqrt (‖v - veselyPt0‖ ^ 2 + ‖v - veselyPt1‖ ^ 2 + ‖v - veselyPt2‖ ^ 2)
+            ≤ Real.sqrt (3 * (1 + δ / 2) ^ 2) := Real.sqrt_le_sqrt hsq_le
+          _ = Real.sqrt 3 * (1 + δ / 2) := by
+              rw [Real.sqrt_mul (by norm_num), Real.sqrt_sq (by positivity)]
+      have hsqrt3_lt2 : Real.sqrt 3 < 2 :=
+        Real.sqrt_lt' (by norm_num) |>.mpr (by norm_num)
+      linarith [mul_le_mul_of_nonneg_right hsqrt3_lt2.le (by positivity : 0 ≤ δ / 2)]
+    ext v
+    simp only [mem_restrictedCent_iff, Set.mem_univ, true_and, Set.mem_empty_iff_false, iff_false]
+    intro heq
+    linarith [hgt_sqrt3 v]
+  exact exists_proximinal_not_hasRestrictedFCenterProp_scmn_of_empty_restrictedCent
+    nonempty_veselyThreePointSet finite_veselyThreePointSet finite_veselyThreePointSet.isBounded
+    (by decide : 0 < 3) euclid3Norm_isMonotoneStrictConvexRnNorm veselyThreePointEquiv hempty
+
 end CounterexampleThree
+
+section CounterexampleFour
+
+/-- Unconditional concrete counterexample to the literal Proposition 3.4 on $X = c_0(\mathbb{N})$
+using `ZeroAtInftyContinuousMap.evalCLM ℝ 0 ∈ NA(c₀)` and `NormedSpace.dyadicFunctional`. -/
+theorem exists_not_normAttainingDuals_coord_of_nonSmooth_c0 :
+    ∃ (γ : (Fin 2 → ℝ) → ℝ) (_ : IsMonotoneRnNorm γ)
+      (f : GammaLp 2 (dualRnNorm γ) (StrongDual ℝ C₀(ℕ, ℝ))),
+      GammaLp.gammaDualPair γ f ∈ normAttainingDuals (X := GammaLp 2 γ C₀(ℕ, ℝ)) ∧
+      f.toFun 1 ≠ 0 ∧ ‖f.toFun 1‖⁻¹ • f.toFun 1 ∉ normAttainingDuals (X := C₀(ℕ, ℝ)) := by
+  let f₀ : StrongDual ℝ C₀(ℕ, ℝ) := ZeroAtInftyContinuousMap.evalCLM ℝ (0 : ℕ)
+  let e₀ : C₀(ℕ, ℝ) := ZeroAtInftyContinuousMap.single 0 (1 : ℝ)
+  have he₀_norm : ‖e₀‖ = 1 := by
+    refine le_antisymm ((ZeroAtInftyContinuousMap.norm_le zero_le_one).mpr fun n ↦ ?_) ?_
+    · dsimp [e₀]; rw [ZeroAtInftyContinuousMap.single_apply]; split_ifs <;> simp
+    · calc (1 : ℝ) = |e₀ 0| := by simp [e₀, ZeroAtInftyContinuousMap.single_apply]
+        _ ≤ ‖e₀‖ := ZeroAtInftyContinuousMap.norm_coe_le_norm e₀ 0
+  have hf₀_norm : ‖f₀‖ = 1 := le_antisymm
+    (ContinuousLinearMap.opNorm_le_bound _ zero_le_one fun u ↦ by
+      rw [one_mul]
+      simpa [f₀, ZeroAtInftyContinuousMap.evalCLM_apply] using
+        ZeroAtInftyContinuousMap.norm_coe_le_norm u 0)
+    (by
+      calc (1 : ℝ) = |f₀ e₀| := by
+            simp [f₀, e₀, ZeroAtInftyContinuousMap.evalCLM_apply,
+              ZeroAtInftyContinuousMap.single_apply]
+        _ = ‖f₀ e₀‖ := (Real.norm_eq_abs _).symm
+        _ ≤ ‖f₀‖ * ‖e₀‖ := f₀.le_opNorm e₀
+        _ = ‖f₀‖ := by rw [he₀_norm, mul_one])
+  have hf₀_att : f₀ ∈ normAttainingDuals (X := C₀(ℕ, ℝ)) :=
+    mem_normAttainingDuals_iff.mpr ⟨hf₀_norm, e₀, he₀_norm, by
+      simp [f₀, e₀, ZeroAtInftyContinuousMap.evalCLM_apply,
+        ZeroAtInftyContinuousMap.single_apply]⟩
+  have hf₁_not : NormedSpace.dyadicFunctional ∉ normAttainingDuals (X := C₀(ℕ, ℝ)) := by
+    rw [mem_normAttainingDuals_iff]; rintro ⟨_, u, hu, hfu⟩
+    have hlt := NormedSpace.abs_dyadicFunctional_lt_one hu.le
+    rw [hfu, abs_one] at hlt; exact lt_irrefl 1 hlt
+  exact not_normAttainingDuals_coord_of_nonSmooth hf₀_att NormedSpace.norm_dyadicFunctional hf₁_not
+
+end CounterexampleFour
 
 end Papers.arxiv_2501_03347

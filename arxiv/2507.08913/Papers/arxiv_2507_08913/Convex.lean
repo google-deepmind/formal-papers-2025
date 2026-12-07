@@ -31,30 +31,30 @@ Lean axioms:
 
 - **Per-epoch convex inequality**: `epoch_dist_sq_convex`.
 - **Random reshuffling theorem**: `convex_random_reshuffling`.
-- **Arbitrary shuffling sharp repair & erratum**: `ballMaxGradNorm`,
+- **Arbitrary shuffling sharp repair & counterexample**: `ballMaxGradNorm`,
   `le_ballMaxGradNorm`, `convex_arbitrary_shuffling`, and
   `theorem_nonstronglyany_counterexample`.
 - **Intended-domain non-vacuity witness**: `convex_hypotheses_nonempty`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.08913».epoch_dist_sq_convex`
-- `Papers.«arxiv-2507.08913».convex_random_reshuffling`
-- `Papers.«arxiv-2507.08913».ballMaxGradNorm`
-- `Papers.«arxiv-2507.08913».ballMaxGradNorm_def`
-- `Papers.«arxiv-2507.08913».ballMaxGradNorm_nonneg`
-- `Papers.«arxiv-2507.08913».le_ballMaxGradNorm`
-- `Papers.«arxiv-2507.08913».convex_arbitrary_shuffling`
-- `Papers.«arxiv-2507.08913».theorem_nonstronglyany_counterexample`
-- `Papers.«arxiv-2507.08913».convex_hypotheses_nonempty`
+- `Papers.arxiv_2507_08913.epoch_dist_sq_convex`
+- `Papers.arxiv_2507_08913.convex_random_reshuffling`
+- `Papers.arxiv_2507_08913.ballMaxGradNorm`
+- `Papers.arxiv_2507_08913.ballMaxGradNorm_def`
+- `Papers.arxiv_2507_08913.ballMaxGradNorm_nonneg`
+- `Papers.arxiv_2507_08913.le_ballMaxGradNorm`
+- `Papers.arxiv_2507_08913.convex_arbitrary_shuffling`
+- `Papers.arxiv_2507_08913.theorem_nonstronglyany_counterexample`
+- `Papers.arxiv_2507_08913.convex_hypotheses_nonempty`
 
 ## Source correspondence
 
 From `icml_2025.tex` (`arXiv:2507.08913v1`):
-- Lemma 7 / inequality `\label{ineq:convex}` (`icml_2025.tex:1093`): `epoch_dist_sq_convex`.
-- Theorem `\label{theorem:nonstrongly}` (`icml_2025.tex:421-427`, proof `1084-1126`):
+- Equation (12) (`icml_2025.tex:1091-1094`): `epoch_dist_sq_convex`.
+- Theorem 4.11 (`icml_2025.tex:421-427`, proof `1084-1126`):
   `convex_random_reshuffling`.
-- Theorem `\label{theorem:nonstronglyany}` (`icml_2025.tex:433-439`, proof `1128-1151`):
+- Theorem 4.12 (`icml_2025.tex:433-439`, proof `1128-1151`):
   `convex_arbitrary_shuffling` (sharp repair) and `theorem_nonstronglyany_counterexample`.
 -/
 
@@ -653,14 +653,7 @@ theorem ballMaxGradNorm_nonneg {d n : ℕ} (f : Fin n → EuclideanSpace ℝ (Fi
     (w₀ wStar : EuclideanSpace ℝ (Fin d)) :
     0 ≤ ballMaxGradNorm f w₀ wStar := by
   rw [ballMaxGradNorm_def]
-  set S : Set ℝ :=
-    {r : ℝ | ∃ w, ‖w - wStar‖ ≤ ‖w₀ - wStar‖ ∧ ∃ i : Fin n, r = ‖gradient (f i) w‖}
-  by_cases hne : S.Nonempty
-  · by_cases hbdd : BddAbove S
-    · obtain ⟨_, w, hw, i, rfl⟩ := hne
-      exact (norm_nonneg _).trans (le_csSup hbdd ⟨w, hw, i, rfl⟩)
-    · rw [Real.sSup_of_not_bddAbove hbdd]
-  · rw [Set.not_nonempty_iff_eq_empty.1 hne, Real.sSup_empty]
+  exact Real.sSup_nonneg fun _ ⟨_, _, _, hr⟩ ↦ hr ▸ norm_nonneg _
 
 /-- Pointwise component gradient bound on `Metric.closedBall wStar ‖w₀ - wStar‖` via
 compactness when each component gradient is continuous. -/

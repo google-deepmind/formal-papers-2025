@@ -20,7 +20,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Classification of Planar Stationary Lines (Proposition 4)
 
 Formalization under standard Lean axioms of the complete two-dimensional classification of
-stationary lines and their extremality types from Mushkarov–Nikolov (`arXiv:2502.19381v1`,
+stationary lines and their extremality types from Mushkarov–Nikolov (`arXiv:2502.19381v2`,
 Proposition 4):
 
 For a planar cone $K \subseteq E$ spanned by two linearly independent vectors $e_0, e_1$ with
@@ -54,7 +54,7 @@ aperture $\alpha = \angle(e_0, e_1) \in (0, \pi)$ in a two-dimensional real inne
 ## Source correspondence
 
 * Section 2, Proposition 4 (`\label{geom4}`, `cone.tex`, lines
-  265–287, `arXiv:2502.19381v1`).
+  265–287, `arXiv:2502.19381v2`).
 -/
 
 public section
@@ -126,7 +126,7 @@ private lemma eq_mobius_inv_of_sub_div_add {r u : ℝ} (hr : r + 1 ≠ 0)
     (h : (r - 1) / (r + 1) = u) : r = (1 + u) / (1 - u) := by
   rw [← h]; field_simp [hr]; ring
 
-/-- **Proposition 4(i)** (`arXiv:2502.19381v1`, `cone.tex`, lines 277–278):
+/-- **Proposition 4(i)** (`arXiv:2502.19381v2`, `cone.tex`, lines 277–278):
 For a planar hyperangle $K = \mathrm{cone}(e_0, e_1)$ with non-acute aperture
 $\alpha = \angle(e_0, e_1) \ge \pi / 2$, the stationary point set equals $\mathrm{int}(K)$, and
 every $A \in \mathrm{int}(K)$ admits a unique stationary line, which is the strict global
@@ -204,7 +204,7 @@ theorem prop_geom4_nonacute [MeasurableSpace E] [BorelSpace E] (e : Fin 2 → E)
     hmono.injOn ⟨hu.1.le, hu.2.le⟩ hu₀_cc (hgu.trans hu₀_eq.symm)
   rw [hbeq, eq_mobius_inv_of_sub_div_add (by positivity) heq_u]
 
-/-- **Proposition 4(ii), stationary point set** (`arXiv:2502.19381v1`, `cone.tex`, line 280):
+/-- **Proposition 4(ii), stationary point set** (`arXiv:2502.19381v2`, `cone.tex`, line 280):
 For an acute planar hyperangle ($\alpha < \pi / 2$), `stationaryPointSet K = T \ {0}`. -/
 theorem stationaryPointSet_eq_planarEnlargedCone_sdiff_zero [MeasurableSpace E] [BorelSpace E]
     (e : Fin 2 → E) (hli : LinearIndependent ℝ e) (hdim : Module.finrank ℝ E = 2)
@@ -255,7 +255,7 @@ theorem stationaryPointSet_eq_planarEnlargedCone_sdiff_zero [MeasurableSpace E] 
       isStationaryHyperplane_planarAdmissibleVec e hli hdim (mobius_inv_pos hu_oo) hX_pos ?_⟩
     rw [planarRatioFn_eq_mobius hc.ne' hs hu_oo.2.ne, hu_eq]
 
-/-- **Proposition 4(ii), bullet 1** (`arXiv:2502.19381v1`, `cone.tex`, line 282):
+/-- **Proposition 4(ii), bullet 1** (`arXiv:2502.19381v2`, `cone.tex`, line 282):
 For an acute planar hyperangle ($\alpha < \pi / 2$) and $A \in K \setminus \{0\}$, there exists
 a unique stationary line through $A$, which is the strict global minimizer of cross-section
 length. -/
@@ -370,7 +370,7 @@ private lemma gap_unique_stationary_pair [MeasurableSpace E] [BorelSpace E] (e :
           · exact hC_int _ ⟨hgt2, hu.2⟩ hgu
   · rintro (rfl | rfl) <;> assumption
 
-/-- **Proposition 4(ii), bullet 2** (`arXiv:2502.19381v1`, `cone.tex`, line 284):
+/-- **Proposition 4(ii), bullet 2** (`arXiv:2502.19381v2`, `cone.tex`, line 284):
 For an acute planar hyperangle ($\alpha < \pi / 2$) and $A \in \mathrm{int}(T) \setminus K$,
 there exist exactly two stationary lines through $A$: one strict local minimizer and one strict
 local maximizer of `Convex.coneSectionVolume K` on `admissibleVectors K A`. -/
@@ -490,7 +490,7 @@ theorem prop_geom4_acute_mem_interior_sdiff [MeasurableSpace E] [BorelSpace E] (
           (hB1 _ ⟨lt_sub_div_add_of_gt hr₁ hr₁u ht.1,
             sub_div_add_lt_of_lt (hr₁.trans ht.1) hr₂u ht.2⟩))
 
-/-- **Proposition 4(ii), bullet 3** (`arXiv:2502.19381v1`, `cone.tex`, line 286):
+/-- **Proposition 4(ii), bullet 3** (`arXiv:2502.19381v2`, `cone.tex`, line 286):
 For an acute planar hyperangle ($\alpha < \pi / 2$) and $A \in \partial T \setminus \{0\}$,
 there exists a unique stationary line through $A$, which is a saddle point (neither a local
 minimum nor a local maximum of `Convex.coneSectionVolume K` on `admissibleVectors K A`). -/
@@ -608,7 +608,7 @@ theorem prop_geom4_acute_mem_frontier [MeasurableSpace E] [BorelSpace E] (e : Fi
       (hstrict_gt _ (mobius_map_mem_Ioo hr) hne).ne' (hgu.trans hy_neg)
     rw [hbeq, eq_mobius_inv_of_sub_div_add (by positivity) heq_u]
 
-/-- **Proposition 4(ii)** (`arXiv:2502.19381v1`, `cone.tex`, lines 280–287):
+/-- **Proposition 4(ii)** (`arXiv:2502.19381v2`, `cone.tex`, lines 280–287):
 Complete classification for an acute planar hyperangle $K = \mathrm{cone}(e_0, e_1)$ with
 $\alpha = \angle(e_0, e_1) < \pi / 2$ and enlarged sector $T = \mathrm{planarEnlargedCone}$. -/
 theorem prop_geom4_acute [MeasurableSpace E] [BorelSpace E] (e : Fin 2 → E)

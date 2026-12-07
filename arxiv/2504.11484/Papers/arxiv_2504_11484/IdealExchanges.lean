@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Lü, "The Coase Theorem and Ideal
-   Exchanges", arXiv:2504.11484 (v1), https://arxiv.org/abs/2504.11484v1. Original paper copyright
+   Exchanges", arXiv:2504.11484 (v6), https://arxiv.org/abs/2504.11484v6. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 # Ideal Exchanges and the Coase Theorem
 
 Formalization of Section 5 of Daniel Lü, *"The Coase Theorem and Ideal Exchanges"*
-(`arXiv:2504.11484v1`), under standard Lean axioms.
+(`arXiv:2504.11484v6`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Formalization of Section 5 of Daniel Lü, *"The Coase Theorem and Ideal Exchange
 ## Source correspondence
 
 Anchored to Section 5 of
-`The_Coase_Theorem_And_Ideal_Exchanges.tex` (`arXiv:2504.11484v1`):
+`The_Coase_Theorem_And_Ideal_Exchanges.tex` (`arXiv:2504.11484v6`):
 
 - **(D1)–(D2)**: `ParetoImproves`, `IdealExchangeRule`,
   `IdealStagnationRule`, `IsIdealExchangeProcess`,

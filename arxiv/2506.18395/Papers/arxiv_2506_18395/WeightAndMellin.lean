@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hong Ziwei, Zheng Zhiyong, "The second
-   moment of Ramanujan sums", arXiv:2506.18395, https://arxiv.org/abs/2506.18395. Original paper
+   moment of Ramanujan sums", arXiv:2506.18395v3, https://arxiv.org/abs/2506.18395. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,14 +54,14 @@ supported weight hypotheses therefore use `ContDiff ℝ ∞ W`.
   `W = 1` on `(0, 1)` specification together with `W(t) → 0` or rapid decay as `t → 0⁺`.
 - `Papers.arxiv_2506_18395.mellinW_indicator_Ioo_eq`,
   `Papers.arxiv_2506_18395.not_rapid_decay_indicator_Ioo`: Mellin transform `1 / s` of
-  `1_{(0, 1)}` and failure of rapid vertical decay `\eqref{estimateW}`.
+  `1_{(0, 1)}` and failure of rapid vertical decay (Eq. (2.3)).
 
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2506.18395v3`):
 - Section 1.1 (`Main result`, `main.tex:125`): specification of `W` (`W(t) = 1` on `(0, 1)` and
   rapid decay as `t → 0⁺` and `t → +∞`) and comparison with smooth cutoff families.
-- Section 2.1 (`\label{Mellin}`, `\label{Mi}`, `\label{estimateW}`): Mellin transform `Ŵ(s)`,
+- Section 2.1 (Eqs. (2.1)–(2.3)): Mellin transform `Ŵ(s)`,
   Mellin inversion, and rapid vertical decay.
 - Section 3.2: approximation `Ŵ(1) = 1 + O(1 / U)` and
   `(2πi)⁻¹ ∫_{(c₂)} Ŵ(2 - s₂) Ŵ(s₂) ds₂ = 1 / 2 + O(1 / U)`.
@@ -75,7 +75,7 @@ function `W : ℝ → ℝ` can satisfy `W(t) = 1` on `(0, 1)` while tending to `
 (`no_eq_one_Ioo_tendsto_zero_right`), nor satisfy `W(t) = 1` on `(0, 1)` together with rapid
 polynomial decay `|W(t)| ≤ C * t^N` on `(0, 1)` (`no_eq_one_Ioo_rapid_decay_zero_right`).
 Likewise, the discontinuous indicator `1_{(0, 1)}` has Mellin transform `1 / s`, which lacks the
-rapid vertical decay `\eqref{estimateW}` (`O(|s|⁻²)` on `σ = 3 / 2`) required in the paper
+rapid vertical decay in Eq. (2.3) (`O(|s|⁻²)` on `σ = 3 / 2`) required in the paper
 (`not_rapid_decay_indicator_Ioo`). Replacing literal `W = 1` on `(0, 1)` with a smooth compactly
 supported cutoff family `W_U` (`tsupport W_U ⊆ (0, 1)`, `W_U = 1` on `[1 / U, 1 - 1 / U]`) restores
 smooth rapid vertical decay and recovers the Section 3.2 approximations `Ŵ(1) = 1 + O(1 / U)` and
@@ -657,11 +657,11 @@ theorem exists_smoothCutoffFamily {U : ℝ} (hU : 4 ≤ U) :
     rw [heq_sub]
     exact intervalIntegral_one_sub_bump_le hU hb2_cont hb2_range hb2_one 1
 
-/-! ### Literal `W = 1` on `(0, 1)` refutations and `\eqref{estimateW}`
+/-! ### Literal `W = 1` on `(0, 1)` refutations and Eq. (2.3)
 
 The first two theorems refute the literal `W = 1` on `(0, 1)` specification together with
 `W(t) → 0` or rapid decay as `t → 0⁺`; the remaining two show why the discontinuous indicator
-`1_{(0, 1)}` also fails rapid vertical decay `\eqref{estimateW}`. -/
+`1_{(0, 1)}` also fails rapid vertical decay in Eq. (2.3). -/
 
 /-- No function `W : ℝ → ℝ` can both tend to `0` as `t → 0⁺` and equal `1` on all of `(0, 1)`.
 -/

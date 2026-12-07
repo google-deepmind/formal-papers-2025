@@ -11,10 +11,11 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2507_12906.Defs
-public import Papers.arxiv_2507_12906.Preliminaries
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Papers.arxiv_2507_12906.Preliminaries
 
 /-!
 # High-Precision Logarithm Intervals and Decimal Step-1 Reduction
@@ -50,9 +51,8 @@ $n \le 10^{32}$.
 
 ## Source correspondence
 
-- `main.tex` (Subsection 3.1, `\label{eq:jdba_reduction}`,
-  lines 789–805; Subsection 4.1, `\label{dp}`, lines 1202–1225):
-  `Papers.arxiv_2507_12906.step1_decimal_gap_le`.
+- `main.tex` (Subsection 3.1, Eq. (55), lines 789–805; Subsection 4.1, Eq. (90),
+  lines 1202–1225): `Papers.arxiv_2507_12906.step1_decimal_gap_le`.
 
 ## Formalization notes
 

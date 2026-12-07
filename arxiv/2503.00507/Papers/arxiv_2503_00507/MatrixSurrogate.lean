@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhuo Ouyang, Kaiwen Hu, Qi Zhang, Yifei
    Wang, Yisen Wang, "Projection Head is Secretly an Information Bottleneck", arXiv:2503.00507
-   (v1), https://arxiv.org/abs/2503.00507v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2503.00507v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -28,7 +28,7 @@ This module formalizes the matrix-based $\alpha$-order Rényi entropy $H_\alpha(
 Hadamard-product matrix mutual information $I_\alpha(A; B)$, row-normalized feature Gram matrices
 $\hat{Z}\hat{Z}^\top$, and the training bottleneck regularizer
 $\mathcal{L}_{\mathrm{reg}} = I_\alpha(\hat{Z}_1 \hat{Z}_1^\top; \hat{Z}_2 \hat{Z}_2^\top)$ from
-`arXiv:2503.00507v1` under standard Lean axioms.
+`arXiv:2503.00507v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ $\mathcal{L}_{\mathrm{reg}} = I_\alpha(\hat{Z}_1 \hat{Z}_1^\top; \hat{Z}_2 \hat{
 
 ## Source correspondence
 
-`camera_ready.tex` (`arXiv:2503.00507v1`):
+`camera_ready.tex` (`arXiv:2503.00507v2`):
 - Definition 3.3 (`\label{matrix entropy}`, lines 219–226) and Appendix B.6 (`H_1(A)`,
   lines 815–818, 831): `matrixRenyiEntropy`, `matrixRenyiEntropy_one`,
   `matrixRenyiEntropy_one_eq_neg_trace_mul_cfc_log`, `matrixRenyiEntropy_of_ne_one`,

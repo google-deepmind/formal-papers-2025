@@ -1,5 +1,7 @@
 # Boundary Extrapolation for Finite Difference Methods on Cartesian Meshes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization (`v4.36.0`, under **standard Lean axioms**: `propext`, `Classical.choice`, and `Quot.sound`) of the analytical definitions, algorithms, stability analyses, and convergence theorems in Antonio Baeza, Pep Mulet, and David Zorío, *High order boundary extrapolation technique for finite difference methods on complex domains with Cartesian meshes* (`arXiv:2501.17103v1`).
 
 ## Formalization Notes

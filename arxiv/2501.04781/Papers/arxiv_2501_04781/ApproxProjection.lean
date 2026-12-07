@@ -53,7 +53,7 @@ real Hilbert space `H`:
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -543,7 +543,7 @@ section ApproxProjSubdiff
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H]
 
-/-- Lemma 2.4 (`\label{aprox-proj-I}` of `arXiv:2501.04781`): for nonempty closed `S : Set H`,
+/-- **Lemma 2.4 (`arXiv:2501.04781`, Section 2)**: for nonempty closed `S : Set H`,
 `x : H`, `0 < ε`, and `z ∈ approxProj S ε x`, there exists `v ∈ approxProj S ε x` with
 `‖z - v‖ < 2 * Real.sqrt ε` and
 `x - z ∈ (4 * Real.sqrt ε + Metric.infDist x S) • proximalSubdiff (fun u ↦ Metric.infDist u S) v`
@@ -642,7 +642,7 @@ theorem exists_approxProj_proximalSubdiff_infDist
   rw [Metric.mem_closedBall, dist_zero_right]
   exact (norm_add_le (v - z) w).trans (by linarith)
 
-/-- Lemma 2.8 (`\label{aprox-proj-II}` of `arXiv:2501.04781`): extension of Lemma 2.4 to
+/-- **Lemma 2.8 (`arXiv:2501.04781`, Section 2)**: extension of Lemma 2.4 to
 `z ∈ approxProjEta S ε η x` with
 `ε' = ε + 2 * η * (Metric.infDist x S + Real.sqrt ε) + η ^ 2`. -/
 theorem exists_approxProj_proximalSubdiff_infDist_of_mem_approxProjEta

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabia Bayer, Remco I. Leine, "Explicit
    error bounds and guaranteed convergence of the Koopman-Hill projection stability method for
-   linear time-periodic dynamics", arXiv:2503.21318v1, https://arxiv.org/abs/2503.21318, DOI:
+   linear time-periodic dynamics", arXiv:2503.21318v2, https://arxiv.org/abs/2503.21318, DOI:
    https://doi.org/10.1007/s00332-026-10287-3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,7 +24,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Examples: Mathieu Equation, Pseudospectra, and Forced Duffing Oscillator
 
 Formalizes Sections 6.2--6.3 (`\label{sec:exanple:mathieu}`, `\label{sec:example:duffing}`) of
-`arXiv:2503.21318v1`:
+`arXiv:2503.21318v2`:
 
 * **Section 6.2 (Mathieu equation and pseudospectrum stability certification)**: canonical companion
   realization `mathieuRealSys` via `Matrix.hillCompanionMatrix`, exact `lpOp p` Fourier norm
@@ -70,7 +70,7 @@ Formalizes Sections 6.2--6.3 (`\label{sec:exanple:mathieu}`, `\label{sec:example
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.21318v1`): Section 6.2 (L1177--L1251,
+* `main.tex` (`arXiv:2503.21318v2`): Section 6.2 (L1177--L1251,
   Figs. 7--9) and Section 6.3 with Table 1 (L1252--L1352).
 
 -/

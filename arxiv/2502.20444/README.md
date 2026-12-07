@@ -1,16 +1,18 @@
 # Constant Maps in Equivariant Topological Strings and Geometric Modeling of Fluxes
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, Jeffrey–Kirwan residue localization formulas,
 constant-map identities, and toric geometry examples of Luca Cassia and Kiril Hristov,
 *Constant maps in equivariant topological strings and geometric modeling of fluxes*
-(`arXiv:2502.20444v1`), verified under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2502.20444v4`), verified under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `main.tex` of
 Luca Cassia and Kiril Hristov, *Constant maps in equivariant topological strings and geometric
-modeling of fluxes* (`arXiv:2502.20444v1`). Each item records a minor typographical or notational
+modeling of fluxes* (`arXiv:2502.20444v4`). Each item records a minor typographical or notational
 discrepancy in a displayed equation together with its verified Lean 4 counterexample and repaired
 statement in `namespace Papers.arxiv_2502_20444`.
 
@@ -18,7 +20,7 @@ statement in `namespace Papers.arxiv_2502_20444`.
 
 ### 1. Subscript Typo in the First-Order Expansion of $\mathrm{vol}_{\mathbb{P}^k}$ (Section 3.3)
 
-- **Source location**: `arXiv:2502.20444v1`, Section 3.3 (*Projective space, $\mathbb{P}^k$*),
+- **Source location**: `arXiv:2502.20444v4`, Section 3.3 (*Projective space, $\mathbb{P}^k$*),
   unlabelled equation (3.25), `main.tex` lines 1122–1124:
   $$\lim_{\epsilon_i \to 0} \mathrm{vol}_{\mathbb{P}^k}(t, \epsilon) = \frac{t^k}{k!} - \frac{t^{k+1}}{(k+1)!} \sum_{i=1}^{k+1} \epsilon_k + \mathcal{O}(\epsilon^2).$$
 - **Note**: The summand is printed with a fixed subscript $\epsilon_k$ rather than the
@@ -41,7 +43,7 @@ statement in `namespace Papers.arxiv_2502_20444`.
 
 ### 2. Subscript Typo in the Mesonic Generating Function of Local $\mathbb{P}^1 \times \mathbb{P}^1$ (Section 4.5)
 
-- **Source location**: `arXiv:2502.20444v1`, Section 4.5 (*Local $\mathbb{P}^1 \times \mathbb{P}^1$*),
+- **Source location**: `arXiv:2502.20444v4`, Section 4.5 (*Local $\mathbb{P}^1 \times \mathbb{P}^1$*),
   equation (4.42), `main.tex` lines 1521–1524:
   $$\mathbb{V}(\lambda_{\mathrm{mes.}}, \epsilon) = \frac{8\,\mathrm{e}^{\epsilon_i \lambda^i} \sum_{i=1}^5 \epsilon_5}{(2(\epsilon_1 + \epsilon_3) + \epsilon_5)(2(\epsilon_1 + \epsilon_4) + \epsilon_5)(2(\epsilon_2 + \epsilon_3) + \epsilon_5)(2(\epsilon_2 + \epsilon_4) + \epsilon_5)}.$$
 - **Note**: The numerator sum is printed as $\sum_{i=1}^5 \epsilon_5$ ($= 5\epsilon_5$)
@@ -62,7 +64,7 @@ statement in `namespace Papers.arxiv_2502_20444`.
 
 ### 3. Total-Space $\log \mathbb{V}_Y$ vs. Fiber $\log \mathbb{V}_X$ in the Mesonic Charge Constraint (Section 5.2)
 
-- **Source location**: `arXiv:2502.20444v1`, Section 5.2 (*Mesonic charge constraint*),
+- **Source location**: `arXiv:2502.20444v4`, Section 5.2 (*Mesonic charge constraint*),
   equation `\label{eq:mesonicchargeconstraint}` and equation (5.38),
   `main.tex` lines 1907–1921:
   $$n_i \stackrel{!}{=} \left.\sum_k n_k \frac{\partial^2 \log \mathbb{V}_Y}{\partial \epsilon_k \partial \lambda^i}\right|_{\lambda = \lambda_{\mathrm{mes.}}}.$$
@@ -95,7 +97,7 @@ statement in `namespace Papers.arxiv_2502_20444`.
 
 ### 4. Overall Sign of the 8-Form Anomaly Polynomial $I_8$ in Pontryagin Classes (Appendix A)
 
-- **Source location**: `arXiv:2502.20444v1`, Appendix A (*Exact M2-brane charge*),
+- **Source location**: `arXiv:2502.20444v4`, Appendix A (*Exact M2-brane charge*),
   equation (A.2), `main.tex` line 2479:
   $$I_8 = -\frac{1}{2 \cdot 4!}\left(\frac{1}{4} p_1^2 - p_2\right),$$
   followed on line 2491 (equation (A.4)) for $c_1(TX_\circ) = 0$ by
@@ -120,14 +122,14 @@ statement in `namespace Papers.arxiv_2502_20444`.
 - **Title**: *Constant maps in equivariant topological strings and geometric modeling of fluxes*
 - **Author(s)**: Luca Cassia, Kiril Hristov
 - **Copyright**: Copyright © 2025 Luca Cassia, Kiril Hristov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.20444 (`arXiv:2502.20444v1`); DOI: https://doi.org/10.1088/1751-8121/ae22ac; arXiv hep-th (2025)
+- **Source**: https://arxiv.org/abs/2502.20444 (`arXiv:2502.20444v4`); DOI: https://doi.org/10.1088/1751-8121/ae22ac; arXiv hep-th (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized version**: `arXiv:2502.20444v1` (`main.tex`).
+- **Formalized version**: `arXiv:2502.20444v4` (`main.tex`).
 - **Mathematical representation and scope boundaries**:
   - Every mathematical definition, lemma, proposition, residue localization formula, power-series
     identity, constant-map expression, mesonic twist/constraint reduction, toric example, off-shell
@@ -151,13 +153,13 @@ statement in `namespace Papers.arxiv_2502_20444`.
     (`(6.1)`–`(6.8)`, `(6.23)`–`(6.24)`), and the outlook commentary on refined topological strings
     and higher-degree brane systems in Section 8 (`(8.1)`–`(8.7)`) — are not formalized as
     mathematical theorems.
-  - Four minor typographical/notational discrepancies in compiled equations of `arXiv:2502.20444v1`
+  - Four minor typographical/notational discrepancies in compiled equations of `arXiv:2502.20444v4`
     are documented in `## Formalization Notes` with compiling counterexamples and sharp repaired
     statements.
 
 ## Section-to-Module Mapping
 
-| Source section (`arXiv:2502.20444v1`) | Module | Formalized content |
+| Source section (`arXiv:2502.20444v4`) | Module | Formalized content |
 |:--- |:--- |:--- |
 | Section 2 | [`Defs.lean`](Papers/arxiv_2502_20444/Defs.lean) | Classical volume and constant maps; equivariant Chern roots, Jeffrey–Kirwan poles and residue operator, $\mathrm{vol}_X(t, \epsilon)$, and $\mathbb{V}_X(\lambda, \epsilon)$ (Definition 2.1); Fréchet partial derivatives, divisor operators $\mathcal{D}_i$, equivariant intersection numbers (Definition 2.2), and constant maps $N_{0,0}$, $N_{1,0}$, $N_{1,0}^{\mathrm{alt}}$, $N_{\mathfrak{g} \ge 2, 0}$; Calabi–Yau charge condition, fan cokernel, mesonic twist, mesonic volume, universal parametrization, and mesonic constraint |
 | Sections 2.1–2.2 | [`EquivariantVolume.lean`](Papers/arxiv_2502_20444/EquivariantVolume.lean) | Classical derivative extraction; JK residue linearity, rank-0 and rank-1 pole classification, and rank-1 Cauchy `circleIntegral` representation; Lemma 2.1 (`exp_dot_equivariantVolume_eq_genFun`); equivalence of the two formulas in Definition 2.2; permutation symmetry and convergent `HasSum` power-series expansions of $\mathbb{V}_X$ and $\mathrm{vol}_X$; genus-zero constant-map JK residue identity |

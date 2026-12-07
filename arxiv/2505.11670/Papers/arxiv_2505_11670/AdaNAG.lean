@@ -41,7 +41,7 @@ Suh and Ma (`arXiv:2505.11670v1`) on real inner product spaces:
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -106,61 +106,61 @@ def adaNAGL (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) : �
 
 /-- Definitional unfolding of `adaNAGX`. -/
 theorem adaNAGX_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGX f g x₀ s₀ k = (adaNAGIter f g x₀ s₀ k).x := rfl
+    adaNAGX f g x₀ s₀ k = (adaNAGIter f g x₀ s₀ k).x := by rfl
 
 /-- Definitional unfolding of `adaNAGZ`. -/
 theorem adaNAGZ_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGZ f g x₀ s₀ k = (adaNAGIter f g x₀ s₀ k).z := rfl
+    adaNAGZ f g x₀ s₀ k = (adaNAGIter f g x₀ s₀ k).z := by rfl
 
 /-- Definitional unfolding of `adaNAGS`. -/
 theorem adaNAGS_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGS f g x₀ s₀ k = (adaNAGIter f g x₀ s₀ k).s := rfl
+    adaNAGS f g x₀ s₀ k = (adaNAGIter f g x₀ s₀ k).s := by rfl
 
 /-- Definitional unfolding of `adaNAGY`. -/
 theorem adaNAGY_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGY f g x₀ s₀ k =
-      adaNAGX f g x₀ s₀ k - adaNAGS f g x₀ s₀ k • g (adaNAGX f g x₀ s₀ k) := rfl
+      adaNAGX f g x₀ s₀ k - adaNAGS f g x₀ s₀ k • g (adaNAGX f g x₀ s₀ k) := by rfl
 
 /-- Definitional unfolding of `adaNAGL`. -/
 theorem adaNAGL_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGL f g x₀ s₀ k =
-      stepLipEst f g (adaNAGX f g x₀ s₀ k) (adaNAGX f g x₀ s₀ (k + 1)) := rfl
+      stepLipEst f g (adaNAGX f g x₀ s₀ k) (adaNAGX f g x₀ s₀ (k + 1)) := by rfl
 
 /-- Initial primary iterate `adaNAGX ... 0 = x₀`. -/
 @[simp] theorem adaNAGX_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGX f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGX f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial auxiliary iterate `adaNAGZ ... 0 = x₀`. -/
 @[simp] theorem adaNAGZ_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGZ f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGZ f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial step size `adaNAGS ... 0 = s₀`. -/
 @[simp] theorem adaNAGS_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGS f g x₀ s₀ 0 = s₀ := rfl
+    adaNAGS f g x₀ s₀ 0 = s₀ := by rfl
 
 /-- Recurrence for `z_{k+1}` in `eq:AdaNAG`. -/
 theorem adaNAGZ_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGZ f g x₀ s₀ (k + 1) = adaNAGZ f g x₀ s₀ k -
-      (adaNAGS f g x₀ s₀ k * alphaSeq k * thetaSeq (k + 2)) • g (adaNAGX f g x₀ s₀ k) := rfl
+      (adaNAGS f g x₀ s₀ k * alphaSeq k * thetaSeq (k + 2)) • g (adaNAGX f g x₀ s₀ k) := by rfl
 
 /-- Recurrence for `x_{k+1}` in `eq:AdaNAG`. -/
 theorem adaNAGX_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGX f g x₀ s₀ (k + 1) =
       (1 - 1 / thetaSeq (k + 3)) • adaNAGY f g x₀ s₀ k +
-        (1 / thetaSeq (k + 3)) • adaNAGZ f g x₀ s₀ (k + 1) := rfl
+        (1 / thetaSeq (k + 3)) • adaNAGZ f g x₀ s₀ (k + 1) := by rfl
 
 /-- First adaptive step size `s₁` in `eq:step_size_rule`. -/
 theorem adaNAGS_one (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
     adaNAGS f g x₀ s₀ 1 = adaMinInv
       ((alphaSeq 0 / alphaSeq 1) * (thetaSeq 2 / (thetaSeq 3 * (thetaSeq 3 - 1))) * s₀)
-      (adaNAGConst / alphaSeq 1) (adaNAGL f g x₀ s₀ 0) := rfl
+      (adaNAGConst / alphaSeq 1) (adaNAGL f g x₀ s₀ 0) := by rfl
 
 /-- Adaptive step size `s_{k+2}` (`k ≥ 0`) in `eq:step_size_rule`. -/
 theorem adaNAGS_succ_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGS f g x₀ s₀ (k + 2) = adaMinInv
       ((alphaSeq (k + 1) / alphaSeq (k + 2)) * adaNAGS f g x₀ s₀ (k + 1))
       (alphaSeq (k + 1) ^ 2 / (alphaSeq (k + 2) + alphaSeq (k + 1) ^ 2))
-      (adaNAGL f g x₀ s₀ (k + 1)) := rfl
+      (adaNAGL f g x₀ s₀ (k + 1)) := by rfl
 
 /-- Algebraic identity `x_{k+1} - z_{k+1} = -(θ_{k+3} - 1) • (x_{k+1} - x_k + s_k • g x_k)`
 (`4_convergence_analysis.tex:270-272`). -/
@@ -301,7 +301,7 @@ theorem adaNAGLyapM1_def (g : E → E) (x₀ : E) (s₀ : ℝ) (xStar : E) :
     adaNAGLyapM1 g x₀ s₀ xStar =
       (1 / 2) * ‖x₀ - xStar‖ ^ 2 +
         (1 / 2) * s₀ ^ 2 * (alphaTilde0 + alphaSeq 0) * alphaSeq 0 * thetaSeq 2 ^ 2 *
-          ‖g x₀‖ ^ 2 := rfl
+          ‖g x₀‖ ^ 2 := by rfl
 
 end NormedLyapunov
 
@@ -320,7 +320,7 @@ theorem adaNAGLyap_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (xS
     adaNAGLyap f g x₀ s₀ xStar k =
       adaNAGS f g x₀ s₀ (k + 1) * adaNAGA k * (f (adaNAGX f g x₀ s₀ k) - f xStar) +
         (1 / 2) * adaNAGS f g x₀ s₀ k ^ 2 * adaNAGB k * ‖g (adaNAGX f g x₀ s₀ k)‖ ^ 2 +
-        (1 / 2) * ‖adaNAGZ f g x₀ s₀ (k + 1) - xStar‖ ^ 2 := rfl
+        (1 / 2) * ‖adaNAGZ f g x₀ s₀ (k + 1) - xStar‖ ^ 2 := by rfl
 
 /-- Nonnegativity `0 ≤ V_k` whenever `xStar` is a global minimizer and `0 < s₀`. -/
 theorem adaNAGLyap_nonneg {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
@@ -356,7 +356,7 @@ theorem adaNAGQuadQ_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k
             ⟪g (adaNAGX f g x₀ s₀ (k + 1)), g (adaNAGX f g x₀ s₀ k)⟫_ℝ +
           (1 + (adaNAGB k / adaNAGA k) *
             (adaNAGS f g x₀ s₀ k ^ 2 / adaNAGS f g x₀ s₀ (k + 1)) * adaNAGL f g x₀ s₀ k) *
-            ‖g (adaNAGX f g x₀ s₀ k)‖ ^ 2) := rfl
+            ‖g (adaNAGX f g x₀ s₀ k)‖ ^ 2) := by rfl
 
 /-- Base Lyapunov difference identity without `L_{k+1}` division (used both for `L_{k+1} = 0` and
 in `lem:lyapunov_diff`). -/
@@ -400,7 +400,7 @@ theorem adaNAG_lyapunov_diff_base (f : E → ℝ) (g : E → E) (x₀ : E) (s₀
       inner_add_right, inner_smul_right]; ring
   have hstep : sk1 * a * th * ⟪g xkp1, xkp1 - zk1⟫_ℝ =
       sk1 * Ak * ⟪g xkp1, xk - xkp1⟫_ℝ - sk * sk1 * Ak * ⟪g xkp1, g xk⟫_ℝ := by
-    have hAk_eq : a * th * (th - 1) = Ak := rfl
+    have hAk_eq : a * th * (th - 1) = Ak := by dsimp [Ak, a, th]; rw [adaNAGA_def]
     rw [hxz, show ⟪g xkp1, xk - xkp1⟫_ℝ = -⟪g xkp1, xkp1 - xk⟫_ℝ by
       rw [← neg_sub xkp1 xk, inner_neg_right], ← hAk_eq]
     ring
@@ -567,7 +567,7 @@ theorem adaNAG_lyapunov_analysis {f : E → ℝ} {g : E → E} (hconv : ConvexOn
           ⟪g (adaNAGX f g x₀ s₀ (k + 1)), adaNAGX f g x₀ s₀ k - adaNAGX f g x₀ s₀ (k + 1)⟫_ℝ) ≤
         0 :=
       mul_nonpos_of_nonneg_of_nonpos (by positivity)
-        (bregmanDenom_nonpos hconv hf.hasFDerivAt _ _)
+        (bregmanDenom_def f g _ _ ▸ bregmanDenom_nonpos hconv hf.hasFDerivAt _ _)
     have hbase := adaNAG_lyapunov_diff_base f g x₀ s₀ xStar k
     have hquad_le : (1 / 2) * adaNAGS f g x₀ s₀ (k + 1) ^ 2 *
             (adaNAGB (k + 1) + alphaSeq (k + 1) ^ 2 * thetaSeq (k + 3) ^ 2) *
@@ -722,7 +722,7 @@ def adaNAGConstTight : ℝ := alphaSeq 1 ^ 2 * alphaSeq 2 / (alphaSeq 2 + alphaS
 
 /-- Definitional unfolding of `adaNAGConstTight`. -/
 theorem adaNAGConstTight_def :
-    adaNAGConstTight = alphaSeq 1 ^ 2 * alphaSeq 2 / (alphaSeq 2 + alphaSeq 1 ^ 2) := rfl
+    adaNAGConstTight = alphaSeq 1 ^ 2 * alphaSeq 2 / (alphaSeq 2 + alphaSeq 1 ^ 2) := by rfl
 
 /-- Tight rational enclosure `0.07843188 < adaNAGConstTight < 0.078432`. -/
 theorem adaNAGConstTight_bounds :
@@ -783,16 +783,18 @@ def adaNAGBigS (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) (k : �
 
 /-- Definitional unfolding of `adaNAGBigS`. -/
 theorem adaNAGBigS_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) (k : ℕ) :
-    adaNAGBigS f g x₀ s₀ L₀ k = recInvMin (adaNAGLSeq f g x₀ s₀ L₀) k := rfl
+    adaNAGBigS f g x₀ s₀ L₀ k = recInvMin (adaNAGLSeq f g x₀ s₀ L₀) k := by rfl
 
 /-- At `k = 0`, `adaNAGBigS f g x₀ s₀ L₀ 0 = L₀⁻¹`. -/
 @[simp] theorem adaNAGBigS_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) :
-    adaNAGBigS f g x₀ s₀ L₀ 0 = L₀⁻¹ := rfl
+    adaNAGBigS f g x₀ s₀ L₀ 0 = L₀⁻¹ := by
+  rw [adaNAGBigS_def, recInvMin_zero]; rfl
 
 /-- Recurrence `adaNAGBigS ... (k + 1) = adaMinInv (adaNAGBigS ... k) 1 (adaNAGL ... k)`. -/
 theorem adaNAGBigS_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) (k : ℕ) :
     adaNAGBigS f g x₀ s₀ L₀ (k + 1) =
-      adaMinInv (adaNAGBigS f g x₀ s₀ L₀ k) 1 (adaNAGL f g x₀ s₀ k) := rfl
+      adaMinInv (adaNAGBigS f g x₀ s₀ L₀ k) 1 (adaNAGL f g x₀ s₀ k) := by
+  rw [adaNAGBigS_def, adaNAGBigS_def, recInvMin_succ]; rfl
 
 /-- Positivity `0 < S_k` when `0 < L₀` for locally smooth convex `f`. -/
 theorem adaNAGBigS_pos {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
@@ -1029,7 +1031,7 @@ def adaNAGRExact (g : E → E) (x₀ : E) (s₀ L : ℝ) (xStar : E) : ℝ :=
 theorem adaNAGRExact_def (g : E → E) (x₀ : E) (s₀ L : ℝ) (xStar : E) :
     adaNAGRExact g x₀ s₀ L xStar =
       2 * (adaNAGLyapM1 g x₀ s₀ xStar -
-        (s₀ * alphaSeq 0 * thetaSeq 2 / (2 * L)) * ‖g x₀‖ ^ 2) := rfl
+        (s₀ * alphaSeq 0 * thetaSeq 2 / (2 * L)) * ‖g x₀‖ ^ 2) := by rfl
 
 /-- Expanded algebraic form of `adaNAGRExact`. -/
 theorem adaNAGRExact_eq (g : E → E) (x₀ : E) (s₀ L : ℝ) (xStar : E) :
@@ -1049,7 +1051,7 @@ theorem adaNAGRExact_eq_of_r0 (g : E → E) (x₀ : E) {L₀ L : ℝ} (hL₀ : L
           ‖g x₀‖ ^ 2 := by
   rw [adaNAGRExact_eq]
   have hsum : alphaTilde0 + alphaSeq 0 ≠ 0 :=
-    (add_pos (alphaPos_mem_Ioo 0).1 (alphaSeq_pos 0)).ne'
+    (add_pos (lt_trans (by norm_num) alphaTilde0_bounds.1) (alphaSeq_pos 0)).ne'
   have hprod : adaNAGR0 ^ 2 * alphaSeq 0 * (alphaTilde0 + alphaSeq 0) * thetaSeq 2 ^ 2 *
       (1 / L₀) * ((1 / (adaNAGR0 * (alphaTilde0 + alphaSeq 0) * thetaSeq 2)) * (1 / L)) =
       (adaNAGR0 / L₀) * alphaSeq 0 * thetaSeq 2 / L := by
@@ -1064,7 +1066,7 @@ def adaNAGRRep (g : E → E) (x₀ : E) (L₀ L : ℝ) (xStar : E) : ℝ :=
 /-- Definitional unfolding of `adaNAGRRep`. -/
 theorem adaNAGRRep_def (g : E → E) (x₀ : E) (L₀ L : ℝ) (xStar : E) :
     adaNAGRRep g x₀ L₀ L xStar =
-      ‖x₀ - xStar‖ ^ 2 + 0.31 * (1 / L₀) * (1 / L₀ - 1.4 / L) * ‖g x₀‖ ^ 2 := rfl
+      ‖x₀ - xStar‖ ^ 2 + 0.31 * (1 / L₀) * (1 / L₀ - 1.4 / L) * ‖g x₀‖ ^ 2 := by rfl
 
 /-- Comparison `adaNAGRExact g x₀ (0.4255 / L₀) L xStar ≤ adaNAGRRep g x₀ L₀ L xStar` when
 `0 < L₀` and `0 < L`. -/

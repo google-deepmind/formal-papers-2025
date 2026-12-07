@@ -554,7 +554,16 @@ theorem deriv_bcTruncZ_B₂_eq {N d : ℕ} (θ : BaseConvLayer N d) (u : Matrix 
 theorem bcTruncZ_update_zero {N d : ℕ} (x : LayerCoord N d) (t : ℝ)
     (u : Matrix (Fin N) (Fin d) ℝ) (c dOut : ℕ) (hc : c + dOut ≤ d) (i : Fin N) (j : Fin dOut) :
     bcTruncZ (x.update (0 : BaseConvLayer N d) t) u c dOut hc i j = 0 := by
-  rw [bcTruncZ_eq_gateBranch_mul_convBranch]; cases x <;> simp [gateBranch_def, convBranch_def]
+  rw [bcTruncZ_eq_gateBranch_mul_convBranch]
+  cases x
+  · rw [LayerCoord.update, convBranch_def, updateW_H, updateW_B₂, BaseConvLayer.zero_H,
+      BaseConvLayer.zero_B₂]
+    simp
+  · rw [LayerCoord.update, gateBranch_def, updateK_W, updateK_B₁, BaseConvLayer.zero_W,
+      BaseConvLayer.zero_B₁]
+    simp
+  · simp [convBranch_def]
+  · simp [gateBranch_def]
 
 /-- At zero weights `θ = 0`, every partial derivative `∂Z_{i, j} / ∂x` vanishes identically. -/
 theorem cor_zero_weights_deriv_Z {N d : ℕ} (x : LayerCoord N d)

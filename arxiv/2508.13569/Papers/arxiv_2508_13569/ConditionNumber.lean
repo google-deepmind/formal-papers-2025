@@ -47,7 +47,7 @@ quasar-convexity predicates for `arXiv:2508.13569` (Section 2).
 
 ## Source correspondence
 
-- `revisit.tex` (`arXiv:2508.13569v1`):
+- `revisit.tex` (`arXiv:2508.13569v3`):
   - Section 1 & Section 2: `minimizers`,
     `sublevelDistSet`, `clarkeConditionNumber`, `RawPositiveConditionNumber`,
     `HasPositiveConditionNumber`.
@@ -64,7 +64,7 @@ quasar-convexity predicates for `arXiv:2508.13569` (Section 2).
 
 ## Formalization notes
 
-- In `revisit.tex:135-142, 147, 156-158` (`arXiv:2508.13569v1`, Section 2, eq. `\label{condnum}`
+- In `revisit.tex:135-142, 147, 156-158` (`arXiv:2508.13569v3`, Section 2, eq. `\label{condnum}`
   and Remark 2), defining $\bar{\mu}$ as an infimum over $u \in \partial^\circ f(x) \setminus \{0\}$
   alone does not exclude $0 \in \partial^\circ f(x)$ at a non-minimizer
   $x \in S \setminus \mathcal{X}^*$ (e.g., when $\partial^\circ f(x) = \{0\}$).

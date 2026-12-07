@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 /-!
 # Preliminaries: Differential Privacy, Rényi DP, and Additive Noise Mechanisms
 
-This module formalizes Section 2 of Gilani et al. (`arXiv:2504.14730v1`), connecting $(\varepsilon,
+This module formalizes Section 2 of Gilani et al. (`arXiv:2504.14730v2`), connecting $(\varepsilon,
 \delta)$-differential privacy, $(\alpha, \gamma)$-Rényi differential privacy (RDP), sequential
 composition, the moments accountant translation, shift/reflection measure calculus, and additive
 noise mechanisms (including Discrete Gaussian and Discrete Laplace mechanisms) on canonical
@@ -55,7 +55,7 @@ noise mechanisms (including Discrete Gaussian and Discrete Laplace mechanisms) o
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.14730v1`), Section 2:
+From `main.tex` (`arXiv:2504.14730v2`), Section 2:
 
 - Definition 2.1 (`main.tex:240-249`): `IsEpsilonDeltaDP`, `bestEpsilon`.
 - Definition 2.2 (`main.tex:251-260`): `IsAlphaGammaRDP`, `bestGamma`, `bestGamma_eq_sInf`.

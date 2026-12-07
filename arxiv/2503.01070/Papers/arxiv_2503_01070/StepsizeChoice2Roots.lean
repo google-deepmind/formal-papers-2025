@@ -36,7 +36,7 @@ forward-backward-forward (AFBF) stepsize rule ($\mu \in (0, 2)$) of Chorobura, N
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-- `\label{gammabar1}`, `\label{theo:convratemule2}` (lines 1597–1742):
+- Subsection 4.3, Eq. (69)–(74), Theorem 4 (lines 1597–1742):
   `stepsize2BarEta`, `stepsize2AuxFun1`, `stepsize2AuxFun2`, `stepsize2Root1`, `stepsize2Root2`,
   `stepsize2Root`, `stepsize2AuxFun_nonpos_iff_le_stepsize2Root`,
   `stepsize2Root1_le_stepsizeEta`, `stepsize2Root2_le_stepsize2BarEta`, `stepsize2MinBound1`,
@@ -48,7 +48,7 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -111,7 +111,7 @@ noncomputable def stepsize2BarEta (LB τ μ ε αMax : ℝ) : ℝ :=
 /-- Definitional unfolding of `stepsize2BarEta`. -/
 theorem stepsize2BarEta_def (LB τ μ ε αMax : ℝ) :
     stepsize2BarEta LB τ μ ε αMax =
-      Real.sqrt (ε ^ (2 - μ) * αMax / ((2 : ℝ) ^ (3 - μ) * LB ^ 2 * τ ^ (2 - μ))) := rfl
+      Real.sqrt (ε ^ (2 - μ) * αMax / ((2 : ℝ) ^ (3 - μ) * LB ^ 2 * τ ^ (2 - μ))) := by rfl
 
 /-- Strict positivity of `stepsize2BarEta` when $L_B > 0$, $\tau > 0$, $\epsilon > 0$, and
 $\alpha_{\max} > 0$. -/
@@ -134,12 +134,12 @@ noncomputable def stepsize2AuxFun1 (LB a b c d μ θ β ε α : ℝ) (γ : ℝ) 
 theorem stepsize2AuxFun1_def (LB a b c d μ θ β ε α : ℝ) :
     stepsize2AuxFun1 LB a b c d μ θ β ε α = fun γ ↦
       LB ^ 2 * γ ^ 2 + b * d ^ (θ - 2) * γ ^ θ + c * d ^ (β - 2) * γ ^ β +
-        (2 : ℝ) ^ (2 - μ) * a * γ ^ μ * ε ^ (μ - 2) - α / 2 := rfl
+        (2 : ℝ) ^ (2 - μ) * a * γ ^ μ * ε ^ (μ - 2) - α / 2 := by rfl
 
 @[simp, grind =] theorem stepsize2AuxFun1_apply (LB a b c d μ θ β ε α γ : ℝ) :
     stepsize2AuxFun1 LB a b c d μ θ β ε α γ =
       LB ^ 2 * γ ^ 2 + b * d ^ (θ - 2) * γ ^ θ + c * d ^ (β - 2) * γ ^ β +
-        (2 : ℝ) ^ (2 - μ) * a * γ ^ μ * ε ^ (μ - 2) - α / 2 := rfl
+        (2 : ℝ) ^ (2 - μ) * a * γ ^ μ * ε ^ (μ - 2) - α / 2 := by rfl
 
 /-- Evaluation of `stepsize2AuxFun1` at $\gamma = 0$ for $\mu > 0$, $\theta \ge 2$, $\beta \ge 2$.
 -/
@@ -160,12 +160,12 @@ noncomputable def stepsize2AuxFun2 (LB a b c d μ θ β ε α : ℝ) (γ : ℝ) 
 theorem stepsize2AuxFun2_def (LB a b c d μ θ β ε α : ℝ) :
     stepsize2AuxFun2 LB a b c d μ θ β ε α = fun γ ↦
       LB ^ 2 * d ^ (2 - μ) * γ ^ 2 + b * d ^ (θ - μ) * γ ^ θ + c * d ^ (β - μ) * γ ^ β +
-        a * γ ^ μ - ε ^ (2 - μ) / (2 : ℝ) ^ (3 - μ) * α := rfl
+        a * γ ^ μ - ε ^ (2 - μ) / (2 : ℝ) ^ (3 - μ) * α := by rfl
 
 @[simp, grind =] theorem stepsize2AuxFun2_apply (LB a b c d μ θ β ε α γ : ℝ) :
     stepsize2AuxFun2 LB a b c d μ θ β ε α γ =
       LB ^ 2 * d ^ (2 - μ) * γ ^ 2 + b * d ^ (θ - μ) * γ ^ θ + c * d ^ (β - μ) * γ ^ β +
-        a * γ ^ μ - ε ^ (2 - μ) / (2 : ℝ) ^ (3 - μ) * α := rfl
+        a * γ ^ μ - ε ^ (2 - μ) / (2 : ℝ) ^ (3 - μ) * α := by rfl
 
 /-- Evaluation of `stepsize2AuxFun2` at $\gamma = 0$ for $\mu > 0$, $\theta \ge 2$, $\beta \ge 2$.
 -/
@@ -317,7 +317,7 @@ theorem stepsize2Root1_def (LB a b c d μ θ β ε α : ℝ) :
     stepsize2Root1 LB a b c d μ θ β ε α = by
       classical
       exact if h : ∃ γ : ℝ, 0 < γ ∧ stepsize2AuxFun1 LB a b c d μ θ β ε α γ = 0 then
-        Classical.choose h else 0 := rfl
+        Classical.choose h else 0 := by rfl
 
 /-- Totalized-value guard: when no positive root of `stepsize2AuxFun1` exists, `stepsize2Root1`
 returns `0`. -/
@@ -338,7 +338,7 @@ theorem stepsize2Root2_def (LB a b c d μ θ β ε α : ℝ) :
     stepsize2Root2 LB a b c d μ θ β ε α = by
       classical
       exact if h : ∃ γ : ℝ, 0 < γ ∧ stepsize2AuxFun2 LB a b c d μ θ β ε α γ = 0 then
-        Classical.choose h else 0 := rfl
+        Classical.choose h else 0 := by rfl
 
 /-- Totalized-value guard: when no positive root of `stepsize2AuxFun2` exists, `stepsize2Root2`
 returns `0`. -/
@@ -356,7 +356,7 @@ noncomputable def stepsize2Root (LB a b c d μ θ β ε α : ℝ) : ℝ :=
 /-- Definitional unfolding of `stepsize2Root`. -/
 theorem stepsize2Root_def (LB a b c d μ θ β ε α : ℝ) :
     stepsize2Root LB a b c d μ θ β ε α =
-      min (stepsize2Root1 LB a b c d μ θ β ε α) (stepsize2Root2 LB a b c d μ θ β ε α) := rfl
+      min (stepsize2Root1 LB a b c d μ θ β ε α) (stepsize2Root2 LB a b c d μ θ β ε α) := by rfl
 
 /-- Strict positivity of `stepsize2Root1`. -/
 theorem stepsize2Root1_pos {LB a b c d μ θ β ε α : ℝ}
@@ -488,7 +488,8 @@ theorem stepsize2MinBound1_def (LB αMin R₁ R₂ R₃ μ θ β ε αMax : ℝ)
     stepsize2MinBound1 LB αMin R₁ R₂ R₃ μ θ β ε αMax =
       (αMin / (2 * (LB ^ 2 * stepsizeEta LB αMax ^ (2 - μ) +
         (2 : ℝ) ^ (2 - μ) * R₁ * ε ^ (μ - 2) +
-        R₂ * stepsizeEta LB αMax ^ (θ - μ) + R₃ * stepsizeEta LB αMax ^ (β - μ)))) ^ (1 / μ) := rfl
+        R₂ * stepsizeEta LB αMax ^ (θ - μ) +
+        R₃ * stepsizeEta LB αMax ^ (β - μ)))) ^ (1 / μ) := by rfl
 
 /-- Second lower-bound component $\gamma_{\min}^{(2)}(\epsilon)$ in Stepsize Choice 2. -/
 noncomputable def stepsize2MinBound2 (LB τ αMin R₁ R₄ R₅ R₆ μ θ β ε αMax : ℝ) : ℝ :=
@@ -503,7 +504,7 @@ theorem stepsize2MinBound2_def (LB τ αMin R₁ R₄ R₅ R₆ μ θ β ε αMa
       (ε ^ (2 - μ) * αMin / ((2 : ℝ) ^ (3 - μ) *
         (R₁ + LB ^ 2 * stepsize2BarEta LB τ μ ε αMax ^ (2 - μ) * R₄ +
           R₅ * stepsize2BarEta LB τ μ ε αMax ^ (θ - μ) +
-          R₆ * stepsize2BarEta LB τ μ ε αMax ^ (β - μ)))) ^ (1 / μ) := rfl
+          R₆ * stepsize2BarEta LB τ μ ε αMax ^ (β - μ)))) ^ (1 / μ) := by rfl
 
 /-- Combined Stepsize Choice 2 lower bound
 $\gamma_{\min}(\epsilon) = \min\{\gamma_{\min}^{(1)}(\epsilon), \gamma_{\min}^{(2)}(\epsilon),
@@ -516,7 +517,7 @@ noncomputable def stepsize2MinBound (LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R�
 theorem stepsize2MinBound_def (LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β ε αMax : ℝ) :
     stepsize2MinBound LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ μ θ β ε αMax =
       min (min (stepsize2MinBound1 LB αMin R₁ R₂ R₃ μ θ β ε αMax)
-        (stepsize2MinBound2 LB τ αMin R₁ R₄ R₅ R₆ μ θ β ε αMax)) σ := rfl
+        (stepsize2MinBound2 LB τ αMin R₁ R₄ R₅ R₆ μ θ β ε αMax)) σ := by rfl
 
 /-- Strict positivity of `stepsize2MinBound1`. -/
 theorem stepsize2MinBound1_pos {LB αMin R₁ R₂ R₃ μ θ β ε αMax : ℝ}
@@ -680,7 +681,7 @@ theorem stepsize2ScalingConst_def (LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ 
         ((αMin / ((2 : ℝ) ^ (3 - μ) *
           (R₁ + LB ^ 2 * stepsize2BarEta LB τ μ 1 αMax ^ (2 - μ) * R₄ +
             R₅ * stepsize2BarEta LB τ μ 1 αMax ^ (θ - μ) +
-            R₆ * stepsize2BarEta LB τ μ 1 αMax ^ (β - μ)))) ^ (1 / μ))) σ := rfl
+            R₆ * stepsize2BarEta LB τ μ 1 αMax ^ (β - μ)))) ^ (1 / μ))) σ := by rfl
 
 /-- Strict positivity of `stepsize2ScalingConst`. -/
 theorem stepsize2ScalingConst_pos {LB τ αMin σ R₁ R₂ R₃ R₄ R₅ R₆ αMax : ℝ} (μ θ β : ℝ)

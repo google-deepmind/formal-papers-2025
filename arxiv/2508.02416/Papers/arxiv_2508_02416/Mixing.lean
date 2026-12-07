@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Guyon, Thibault Jeannin, Benjamin
    Jourdain, "On the surjectivity of the conditional expectation given a real random variable",
-   arXiv:2508.02416 (v1), https://arxiv.org/abs/2508.02416v1. Original paper copyright (c) 2025
+   arXiv:2508.02416 (v2), https://arxiv.org/abs/2508.02416v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -53,11 +53,11 @@ absolutely-continuous conditional mass reduction propositions.
 
 Corresponds to Propositions `\label{croisssur}` and `\label{singlar}`, Lemmas
 `\label{independetsequence_0}` and `\label{final}`, and Section `\ref{sec:singlar}` of
-`arXiv:2508.02416v1`.
+`arXiv:2508.02416v2`.
 
 ## Formalization Notes
 
-Lemma `\label{final}` in `arXiv:2508.02416v1` omits the hypothesis that `f_y` is `η`-integrable
+Lemma `\label{final}` in `arXiv:2508.02416v2` omits the hypothesis that `f_y` is `η`-integrable
 for `ν`-a.e. `y`; `lemma_final_counterexample` exhibits a counterexample without integrability,
 and `exists_subset_integral_lt` formalizes the repaired statement.
 -/

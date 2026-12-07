@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chloe Ngo, Christian Parkinson, Weinan
    Wang, "Optimal Control of an SIR Model with Noncompliance as a Social Contagion",
-   arXiv:2509.09075 (v1), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
+   arXiv:2509.09075 (v3), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ Pontryagin Minimum Principle optimality system (`\eqref{eq:stateDyn}`–`\eqref{
 Bolza-cost connection, pointwise minimization of `\mathcal{H}_\varepsilon`
 (`\eqref{eq:newControls}`), sufficient decrease (Theorem 4.2, `\label{thm:theoremSQH1}`),
 Algorithm 1 (`\label{alg:SQHmethod}`) with guaranteed backtracking and termination, and convergence
-(Theorem 4.3, `\label{thm:themremSQH2}`) for Ngo, Parkinson, and Wang (`arXiv:2509.09075v1`).
+(Theorem 4.3, `\label{thm:themremSQH2}`) for Ngo, Parkinson, and Wang (`arXiv:2509.09075v3`).
 
 ## Main declarations
 

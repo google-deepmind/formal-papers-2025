@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -21,7 +21,7 @@ Formalization of the probability density functions, dyadic subinterval integrals
 Grover--Rudolph rotation parameters for the powers-of-two task in Section 4.3 (lines 1530--1596)
 and the piecewise-linear tent density example in Section 4.4 (lines 1601--1691) of Antonio Falcó,
 Daniela Falcó--Pomares, and Hermann G. Matthies, *"A mathematical model for a universal digital
-quantum computer with an application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v1`).
+quantum computer with an application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v5`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -57,7 +57,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`article_v5.tex` (`arXiv:2503.13388v1`):
+`article_v5.tex` (`arXiv:2503.13388v5`):
 - Section 4.3 (lines 1541--1595): `powersOfTwoDensity`, `integral_powersOfTwoDensity_dyadic`,
   `groverAngle_powersOfTwoDensity_*`.
 - Section 4.4 (lines 1603--1684): `tentDensity`, `integral_tentDensity_dyadic`,
@@ -65,7 +65,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-1. **Powers-of-two angle arithmetic** (`arXiv:2503.13388v1`, Sec. 4.3, lines 1560, 1569, 1593):
+1. **Powers-of-two angle arithmetic** (`arXiv:2503.13388v5`, Sec. 4.3, lines 1560, 1569, 1593):
    line 1560 writes $\arccos\sqrt{2/3} = \pi / 6$ (whereas $\cos(\pi/6) = \sqrt{3}/2$, so
    $\arccos\sqrt{2/3} \ne \pi / 6$, `arccos_sqrt_two_div_three_ne_pi_div_six`), and line 1569
    writes $\theta_0 = \arccos\sqrt{(\int_0^{1/4}\varrho)/(\int_0^{1/2}\varrho)} = \pi / 2$

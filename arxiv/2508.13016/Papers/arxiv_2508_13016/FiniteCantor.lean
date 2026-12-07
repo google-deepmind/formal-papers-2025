@@ -28,7 +28,7 @@ Jacek Marchwicki and Błażej Żmija's *Bounded ranges of cardinal functions* (`
 inside `namespace Papers.arxiv_2508_13016`:
 
 1. **Positive integer realization**: `exists_pos_nat_of_mem_FClass` shows every set in `FClass`
-   is the cardinal range of a finite sequence of positive integers.
+   is the cardinal range of a nonempty finite sequence (`1 ≤ k`) of positive integers.
 2. **Explicit finite cardinal ranges**: positive-integer realizations for `{1, 2}`, `{1, 3}`,
    `{1, 2, 3}`, `{1, 2, 4}`, `{1, 3, 4}`, `{1, 2, 3, 4}`, `{1, 2, 3, 5}`, `{1, 2, 4, 5}`,
    `{1, 3, 6}`, `{1, 4, 6}`, `{1, 2, 3, 6}`, `{1, 2, 4, 6}`, `{1, 3, 4, 6}`, `{1, 4, 5, 6}`,
@@ -55,14 +55,21 @@ All results are proved under standard Lean axioms (`propext`, `Classical.choice`
 
 ## Source correspondence
 
-- `arXiv:2508.13016`, Section 3 (`{1, 3, 5, 7} ∈ F`), Section 8 (`ThmNaturalneStarcza`,
-  explicit sets in `F`, `Thm1,A`, Corollary, sharpness remark, `F ⊆ C`, Problem `F = C ∩ Fin`).
+- `arXiv:2508.13016v1`, Section 3 (`{1, 3, 5, 7} ∈ F`), Section 8 (Theorem 8.1 at
+  `Bounded-ranges-of-cardinal-functions-FIN.tex:1333`, explicit sets in `F`, Theorem 8.2 at
+  `Bounded-ranges-of-cardinal-functions-FIN.tex:1449`, Corollary 8.3 at
+  `Bounded-ranges-of-cardinal-functions-FIN.tex:1473`, sharpness remark, `F ⊆ C`, Problem 8.4).
 
 ## Formalization Notes
 
-- In `Thm1,A` (`insert_one_notMem_FClass_of_subset_Icc`) and its corollary
-  (`subset_notMem_FClass_cor`), the hypotheses `A.Nonempty` and `A ≠ {1}` are made explicit,
+- In Theorem 8.2 (`Bounded-ranges-of-cardinal-functions-FIN.tex:1449`,
+  `insert_one_notMem_FClass_of_subset_Icc`) and Corollary 8.3
+  (`Bounded-ranges-of-cardinal-functions-FIN.tex:1473`, `notMem_FClass_of_subset_insert_Icc` and
+  `subset_notMem_FClass_cor`), the hypotheses `A.Nonempty` and `A ≠ {1}` are made explicit,
   since `{1} ∈ FClass` (`singleton_one_mem_FClass`).
+- In Theorem 8.1 (`Bounded-ranges-of-cardinal-functions-FIN.tex:1333`,
+  `exists_pos_nat_of_mem_FClass`), `1 ≤ k` ensures `{1}` is realized by a nonempty positive-integer
+  sequence rather than the empty sequence.
 -/
 
 public section
@@ -261,9 +268,10 @@ private lemma cardinalRange_extendFin_abs {k : ℕ} {u : Fin k → ℝ} (hu : �
   · rintro ⟨t, ⟨ε, rfl⟩, rfl⟩
     refine ⟨N + ∑ i : Fin k, if ε i then u i else 0, ⟨eFlip ε, hsum_flip ε⟩, hcf ε⟩
 
-/-- Every set in `FClass` is the cardinal range of a finite sequence of positive integers. -/
+/-- Every set in `FClass` is the cardinal range of a nonempty finite sequence of positive
+integers (`1 ≤ k`). -/
 theorem exists_pos_nat_of_mem_FClass {M : Set Cardinal} (hM : M ∈ FClass) :
-    ∃ (k : ℕ) (v : Fin k → ℕ), (∀ i, 0 < v i) ∧
+    ∃ (k : ℕ) (v : Fin k → ℕ), 1 ≤ k ∧ (∀ i, 0 < v i) ∧
       cardinalRange (extendFin fun i ↦ (v i : ℝ)) = M := by
   classical
   obtain ⟨k, w, hw_pos, hwR⟩ := exists_pos_fin_of_mem_FClass hM
@@ -484,9 +492,57 @@ theorem exists_pos_nat_of_mem_FClass {M : Set Cardinal} (hM : M ∈ FClass) :
       have hrneg : (v_int i : ℝ) < 0 := by exact_mod_cast hneg
       have hna : ((v_int i).natAbs : ℤ) = -v_int i := Int.ofNat_natAbs_of_nonpos hneg.le
       rw [abs_of_neg hrneg, ← Int.cast_natCast (R := ℝ), hna, Int.cast_neg]
-  refine ⟨k, v, hv_pos, ?_⟩
-  rw [hv_abs, cardinalRange_extendFin_abs (fun i ↦ Int.cast_ne_zero.mpr (hv_int_ne i)),
-    hR_int, hwR]
+  have hR_nat : cardinalRange (extendFin fun i ↦ (v i : ℝ)) = M := by
+    rw [hv_abs, cardinalRange_extendFin_abs (fun i ↦ Int.cast_ne_zero.mpr (hv_int_ne i)),
+      hR_int, hwR]
+  by_cases hk0 : k = 0
+  · subst hk0
+    have hzero : extendFin (fun i : Fin 0 ↦ (v i : ℝ)) = 0 := by
+      ext n; exact extendFin_ge _ (Nat.zero_le n)
+    have hM1 : M = {1} := by
+      rw [← hR_nat, hzero]
+      ext c
+      simp only [mem_cardinalRange_iff, Set.mem_singleton_iff]
+      constructor
+      · rintro ⟨t, ht, rfl⟩
+        obtain ⟨ε, rfl⟩ := mem_achievementSet_iff.mp ht
+        have hsub0 : subsum 0 ε = 0 := by rw [subsum_def]; simp
+        rw [hsub0]
+        exact cardinalFun_zero_eq_one (fun _ ↦ le_rfl) summable_zero
+      · rintro rfl
+        exact mem_cardinalRange_iff.mp
+          (one_mem_cardinalRange (fun _ ↦ le_rfl) summable_zero)
+    let v1 : Fin 1 → ℕ := fun _ ↦ 1
+    have hv1_ne : ∀ i : Fin 1, (v1 i : ℝ) ≠ 0 := fun _ ↦ by dsimp [v1]; norm_num
+    have hv1_nonneg : ∀ n : ℕ, 0 ≤ extendFin (fun i : Fin 1 ↦ (v1 i : ℝ)) n := fun n ↦ by
+      by_cases hn : n < 1
+      · rw [extendFin_lt _ hn]; positivity
+      · rw [extendFin_ge _ (not_lt.mp hn)]
+    refine ⟨1, v1, le_rfl, fun _ ↦ Nat.one_pos, ?_⟩
+    rw [hM1]
+    ext c
+    simp only [mem_cardinalRange_iff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨t, ht, rfl⟩
+      rw [achievementSet_extendFin hv1_ne] at ht
+      obtain ⟨ε, rfl⟩ := ht
+      cases hε : ε 0
+      · have hsum0 : (∑ i : Fin 1, if ε i then (v1 i : ℝ) else 0) = 0 := by
+          rw [Fin.sum_univ_one]; simp [hε]
+        dsimp only
+        rw [hsum0]
+        exact cardinalFun_zero_eq_one hv1_nonneg (summable_extendFin _)
+      · have hsum1 : (∑ i : Fin 1, if ε i then (v1 i : ℝ) else 0) = 1 := by
+          rw [Fin.sum_univ_one]; simp [v1, hε]
+        have htsum1 : (∑' n, extendFin (fun i : Fin 1 ↦ (v1 i : ℝ)) n) = 1 := by
+          rw [tsum_extendFin, Fin.sum_univ_one]; simp [v1]
+        dsimp only
+        rw [hsum1, ← htsum1]
+        exact cardinalFun_tsum_eq_one hv1_nonneg (summable_extendFin _)
+    · rintro rfl
+      exact mem_cardinalRange_iff.mp
+        (one_mem_cardinalRange hv1_nonneg (summable_extendFin _))
+  · exact ⟨k, v, Nat.pos_of_ne_zero hk0, hv_pos, hR_nat⟩
 
 /-! ### Explicit finite sets in `FClass` -/
 
@@ -763,7 +819,7 @@ theorem insert_one_notMem_FClass_of_subset_Icc {k : ℕ} (hk : 4 ≤ k) {A : Set
     insert (1 : Cardinal) A ∉ FClass := by
   classical
   intro hF
-  obtain ⟨N, v, hv_pos, hvR⟩ := exists_pos_nat_of_mem_FClass hF
+  obtain ⟨N, v, -, hv_pos, hvR⟩ := exists_pos_nat_of_mem_FClass hF
   let x : ℕ → ℝ := extendFin fun i ↦ (v i : ℝ)
   have hv_ne : ∀ i : Fin N, (v i : ℝ) ≠ 0 := fun i ↦ Nat.cast_ne_zero.mpr (hv_pos i).ne'
   have hsum_cast : ∀ S : Finset (Fin N),
@@ -1063,7 +1119,7 @@ theorem FClass_subset_CClass : FClass ⊆ CClass := by
 theorem FClass_subset_fin :
     FClass ⊆ {M : Set Cardinal | M.Finite ∧ ∀ c ∈ M, ∃ n : ℕ, c = n} := by
   intro M hM
-  obtain ⟨k, v, hv_pos, hvR⟩ := exists_pos_nat_of_mem_FClass hM
+  obtain ⟨k, v, -, hv_pos, hvR⟩ := exists_pos_nat_of_mem_FClass hM
   have hv_ne : ∀ i : Fin k, (v i : ℝ) ≠ 0 := fun i ↦ Nat.cast_ne_zero.mpr (hv_pos i).ne'
   rw [← hvR]
   refine ⟨?_, ?_⟩

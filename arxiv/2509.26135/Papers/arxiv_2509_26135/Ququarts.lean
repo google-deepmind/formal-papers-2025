@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_26135.QuquartObstructions
 /-!
 # Concrete Octic Graphs and 24-Vertex Disconnected Octic Classification
 
-Formalization of Section IV.B.2 of `arXiv:2509.26135v1` (`d = 4` ququart subsystems):
+Formalization of Section IV.B.2 of `arXiv:2509.26135v3` (`d = 4` ququart subsystems):
 1. **Concrete octic graphs and tripartite dimension bound**: `graphTypeC11`, `graphL70`, `graphL94`
    (`K_{4,4,4}`), orthogonal subspace dimension bounds, eight-vertex rank-`≤ 2` subsets in every
    `FOR(4)` of `graphL94`, and failure of `HasLocalSpanning 9` on `graphL94 ⊕g graphL94`.
@@ -26,7 +26,7 @@ Formalization of Section IV.B.2 of `arXiv:2509.26135v1` (`d = 4` ququart subsyst
 
 ## Source correspondence & errata
 * Figures 11–12 and Section IV.B.2 in `GUPB-forbidden-induced-arXiv-v2.tex`
-  (`arXiv:2509.26135v1`).
+  (`arXiv:2509.26135v3`).
 * Figure 12 left (line 2107) has a TikZ semicolon before `(v9)--(v11) (v9)--(v12)`; including
   `{8, 10}` and `{8, 11}` gives 8-regular `graphL70`.
 -/

@@ -1,5 +1,7 @@
 # Distributionally Robust Safety Verification of Neural Networks via Worst-Case CVaR
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Masako Kishida, *"Distributionally Robust Safety Verification of Neural Networks via Worst-Case CVaR"*, `arXiv:2509.17413v1` (2025), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

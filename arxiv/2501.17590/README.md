@@ -1,5 +1,7 @@
 # High Order Extrapolation Techniques for WENO Finite-Difference Schemes Applied to NACA Airfoil Profiles
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, finite-difference and Cartesian ghost-cell
 constructions, scale-invariant weighted least-squares boundary extrapolation operators, and smooth
 and discontinuous asymptotic accuracy theorems from `arXiv:2501.17590v1`.

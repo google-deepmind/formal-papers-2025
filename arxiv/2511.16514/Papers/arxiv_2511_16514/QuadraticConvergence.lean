@@ -26,11 +26,10 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Quadratic Convergence of Effective-Subspace Newton Methods
 
-Formalization of Preliminaries Theorem 2.2 (`\label{theo:Tilt}`), the composite tilt-stability
-characterization (`\label{eq:TiltPar}`), Theorem 3.1 (`\label{theo:quad-poly}`), Corollary 3.3
-(`\label{coro:PGN}`), and Corollary 3.9 (`\label{cor:quad-poly}`, `\label{eq:pk}`) from Tran T. A.
-Nghia, Nghia V. Vo, and Khoa V. H. Vu, *Nonsmooth Newton methods with effective subspaces for
-polyhedral regularization* (`arXiv:2511.16514v3`).
+Formalization of Preliminaries Theorem 2.2, the composite tilt-stability characterization
+(Section 3, Eq. (11)), Theorem 3.1, Corollary 3.3, and Corollary 3.9 (Section 3, Eq. (42)) from
+Tran T. A. Nghia, Nghia V. Vo, and Khoa V. H. Vu, *Nonsmooth Newton methods with effective
+subspaces for polyhedral regularization* (`arXiv:2511.16514v3`).
 
 ## Main declarations
 
@@ -46,21 +45,20 @@ polyhedral regularization* (`arXiv:2511.16514v3`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2511.16514`):
+Read against `main.tex` (`arXiv:2511.16514v3`):
 
-- `\label{theo:Tilt}`, `\label{eq:tilt}`: `theo_tilt_stability_iff_generalizedHessian`.
-- `\label{eq:TiltPar}`: `composite_tiltStable_iff_effectiveSubspace`.
-- `\label{theo:quad-poly}`, `\label{eq:e-2}`–`\label{eq:2-di-2}`:
-  `effectiveSubspaceNewton_step_estimate`, `theo_quad_poly_step_wellDefined`, `theo_quad_poly`.
-- `\label{coro:PGN}`, `\label{eq:eta}`, `\label{eq:y0xbar-rem-1}`:
-  `istaErrorModulus`, `istaErrorModulus_def`, `istaErrorModulus_pos`,
-  `isApproxStep_ista_of_lipschitzOn`, `coro_ista_newton_quad_convergence`.
-- `\label{eq:fis-bound}`, `\label{eq:pk}`, `\label{eq:e-fista}`–`\label{eq:k+2}`:
-  `fista_approx_bound`, `coro_fista_newton_quad_convergence`.
+- Theorem 2.2, Section 2, Eq. (15): `theo_tilt_stability_iff_generalizedHessian`.
+- Section 3, Eq. (11): `composite_tiltStable_iff_effectiveSubspace`.
+- Theorem 3.1, Section 3, Eqs. (12)–(26): `effectiveSubspaceNewton_step_estimate`,
+  `theo_quad_poly_step_wellDefined`, `theo_quad_poly`.
+- Corollary 3.3, Section 3, Eqs. (27)–(28): `istaErrorModulus`, `istaErrorModulus_def`,
+  `istaErrorModulus_pos`, `isApproxStep_ista_of_lipschitzOn`, `coro_ista_newton_quad_convergence`.
+- Corollary 3.9, Section 3, Eqs. (41)–(45): `fista_approx_bound`,
+  `coro_fista_newton_quad_convergence`.
 
 ## Formalization notes
 
-In the earlier `arXiv:2511.16514v1` manuscript, `\label{eq:fis-bound}` bounded
+In the earlier `v1` preprint, Section 3, Eq. (41) bounded
 `‖(1 + β_k)(x_k - xBar) - β_k (x_{k-1} - xBar)‖` by `2 * max(‖x_k - xBar‖, ‖x_{k-1} - xBar‖)` for
 `β_k ∈ (0, 1]`; this was corrected to the sharp triangle-inequality factor `3` (`1 + 2 * β_k ≤ 3`)
 in `arXiv:2511.16514v3`, along with `C̃ = 9 * ℓ * η ^ 2 / (2 * κ)` in Corollary 3.9, matching
@@ -927,7 +925,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H] [FiniteDim
 `u_k ∈ Metric.closedBall xBar r` where `∇f` is `ℓ`-Lipschitz,
 `‖y_k - xBar‖ + ‖z_k - (-∇f(xBar))‖ ≤ 3 * istaErrorModulus α ℓ * fistaErrorSeq x xBar k`.
 (This matches the sharp factor `3 = 1 + 2 * 1` in `arXiv:2511.16514v3`, corrected from `2` in
-`arXiv:2511.16514v1`.) -/
+the earlier `v1` preprint.) -/
 theorem fista_approx_bound {f : H → ℝ} {g : H → EReal} {xBar : H} {α : ℝ≥0} {r ℓ : ℝ}
     {β : ℕ → ℝ} {x : ℕ → H}
     (hg : VariationalAnalysis.IsPolyhedralConvexFun g) (hα : 0 < α) (hr : 0 < r) (hℓ : 0 ≤ ℓ)

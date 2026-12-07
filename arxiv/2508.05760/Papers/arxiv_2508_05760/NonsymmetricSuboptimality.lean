@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Susie Lu, John Urschel, "On the Maximum
-   Spread of Non-Negative Matrices", arXiv:2508.05760 (v1), https://arxiv.org/abs/2508.05760.
+   Spread of Non-Negative Matrices", arXiv:2508.05760 (v2), https://arxiv.org/abs/2508.05760.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2508_05760.SmallMatricesAndPerturbation
 This module formalizes the directed graph spectral spread definitions, the Perron-to-non-real
 eigenvalue distance bounds (`\eqref{ineq:diam}` and the sharp `n = 4` bound), and the strict
 suboptimality of non-symmetric nonnegative matrices from Susie Lu and John Urschel, *On the Maximum
-Spread of Non-Negative Matrices*, `arXiv:2508.05760v1` (`main.tex`,
+Spread of Non-Negative Matrices*, `arXiv:2508.05760v2` (`main.tex`,
 lines 161–173 and 312–560), under standard Lean axioms. All declarations live in
 `namespace Papers.arxiv_2508_05760`.
 

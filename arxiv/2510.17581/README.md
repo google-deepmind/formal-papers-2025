@@ -1,5 +1,7 @@
 # An Inexact General Descent Method with Applications in Differential Equation-Constrained Optimization (`arXiv:2510.17581v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source of `arXiv:2510.17581v1` (`sn-article.tex` and included files in `sections/`).

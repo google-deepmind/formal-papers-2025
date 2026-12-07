@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Affine.MazurUlam
 /-!
 # Reflexivity Invariance, Non-Reflexive Banach Norms, and Uniform Convexity
 
-This module formalizes the reflexivity invariance results, Section 3 unnumbered Corollary 3, and
+This module formalizes the reflexivity invariance results, Corollary 3.8, and
 the Section 3 concluding remark on uniform convexity of Isneri, Baca, and Fernandes (*Norms and
 Non-Equivalence in Infinite-Dimensional Banach Spaces*, `arXiv:2508.15686`):
 - Preservation of reflexivity (`IsReflexiveNorm`) under equivalent norms
@@ -29,19 +29,19 @@ Non-Equivalence in Infinite-Dimensional Banach Spaces*, `arXiv:2508.15686`):
   Mazur–Ulam (`isReflexiveNorm_preservedUnderIsometries_real`).
 - Non-reflexivity of `ℓ^∞(ℕ, 𝕜)` (`lp_infty_not_reflexive`), proved via Hahn–Banach extension
   of the limit-like functional on `c₀₀ ⊕ 𝕜 · 1`.
-- **Section 3 unnumbered Corollary 3** (`reflexive_continuum_nonReflexive_norm`): every
-  infinite-dimensional reflexive Banach space `(E, ‖·‖₁)` of cardinality `𝔠` admits a
+- **Corollary 3.8** (`Ren-Jos-Luc__2025_.tex:495-497`, `reflexive_continuum_nonReflexive_norm`):
+  every infinite-dimensional reflexive Banach space `(E, ‖·‖₁)` of cardinality `𝔠` admits a
   non-equivalent complete norm `‖·‖₂` under which `(E, ‖·‖₂)` is not reflexive.
-- **Section 3 concluding remark** (`euclidFin2Norm`, `sumFin2Norm`,
+- **Section 3 concluding remark** (`Ren-Jos-Luc__2025_.tex:502`, `euclidFin2Norm`, `sumFin2Norm`,
   `euclidFin2Norm_equiv_sumFin2Norm`, `euclidFin2Norm_uniformConvex`,
   `sumFin2Norm_not_uniformConvex`): on `ℝ² = Fin 2 → ℝ`, the Euclidean norm and the sum norm are
   equivalent, yet only the Euclidean norm is uniformly convex.
 
 ## Formalization Notes
 
-- Section 3 unnumbered Corollary 3 implicitly assumes `E` is infinite-dimensional; the explicit
-  hypothesis `¬ FiniteDimensional 𝕜 E` is included in `reflexive_continuum_nonReflexive_norm`
-  (see `Papers/arxiv_2508_15686/README.md` `## Formalization Notes` and
+- Corollary 3.8 (`Ren-Jos-Luc__2025_.tex:495-497`) implicitly assumes `E` is infinite-dimensional;
+  the explicit hypothesis `¬ FiniteDimensional 𝕜 E` is included in
+  `reflexive_continuum_nonReflexive_norm` (see `README.md ## Formalization Notes` and
   `Papers/arxiv_2508_15686/ErrataCounterexamples.lean`).
 -/
 
@@ -415,7 +415,7 @@ theorem lp_infty_not_reflexive (𝕜 : Type*) [RCLike 𝕜] :
   rw [hzero] at hg
   exact one_ne_zero hg
 
-/-- **Section 3, unnumbered Corollary** (p. 9): If `(E, ‖·‖₁)` is an infinite-dimensional
+/-- **Corollary 3.8** (`Ren-Jos-Luc__2025_.tex:495-497`): If `(E, ‖·‖₁)` is an infinite-dimensional
 reflexive Banach space with the cardinality of the continuum `𝔠`, then there exists a norm
 `‖·‖₂` on `E` that is not equivalent to `‖·‖₁` and such that `(E, ‖·‖₂)` is not reflexive. -/
 theorem reflexive_continuum_nonReflexive_norm {𝕜 : Type u} [RCLike 𝕜] {E : Type v}

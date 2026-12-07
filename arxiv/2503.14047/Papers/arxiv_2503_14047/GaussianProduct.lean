@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basheer Joudeh, Boris Škorić, "Numerical
-   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v1),
+   evaluation of Gaussian mixture entropy", arXiv:2503.14047 (v2),
    https://arxiv.org/abs/2503.14047. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Mixture.Multivariate
 
 This module formalizes Section 1, Section 2.1, Appendix A, and Appendix B (plus the $a = 1$
 evaluation from Appendix C, Eq. (44)) of Basheer Joudeh and Boris Škorić, *"Numerical evaluation
-of Gaussian mixture entropy"* (`arXiv:2503.14047v1`).
+of Gaussian mixture entropy"* (`arXiv:2503.14047v2`).
 
 Given a $q$-component multivariate Gaussian mixture on `EuclideanSpace ℝ ι` with simplex weights
 `p : Convexity.StdSimplex ℝ≥0 κ`, component means `w : κ → EuclideanSpace ℝ ι`, and

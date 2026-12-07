@@ -1,16 +1,18 @@
 # Exponential Consensus through Z-Control in High-Order Multi-Agent Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical theory in Angela Monti and Fasma Diele,
 *"Exponential Consensus through Z-Control in High-Order Multi-Agent Systems"*
-(`arXiv:2511.19252v1`, `math.OC`, 2025).
+(`arXiv:2511.19252v2`, `math.OC`, 2025).
 
 ## Formalization Notes
 
-See `## Formalization Notes` for three statement-discrepancy notes recorded during formalization of `arXiv:2511.19252v1` (the recursion index convention in Section 3.1, the sign of `(z_\ell - z_k)` vs. `(z_k - z_\ell)` in `(4.20)` and `(4.22)`, and the minimum-norm qualification on least-squares uniqueness in `(5.4)`), together with their Lean counterexamples and amended formulations.
+See `## Formalization Notes` for three statement-discrepancy notes recorded during formalization of `arXiv:2511.19252v2` (the recursion index convention in Section 3.1, the sign of `(z_\ell - z_k)` vs. `(z_k - z_\ell)` in `(4.20)` and `(4.22)`, and the minimum-norm qualification on least-squares uniqueness in `(5.4)`), together with their Lean counterexamples and amended formulations.
 
-# Statement Discrepancies and Formalization Notes (`arXiv:2511.19252v1`)
+# Statement Discrepancies and Formalization Notes (`arXiv:2511.19252v2`)
 
-This file records three minor statement discrepancies encountered while formalizing Angela Monti and Fasma Diele, *"Exponential Consensus through Z-Control in High-Order Multi-Agent Systems"* (`arXiv:2511.19252v1`) in Lean 4, together with the corresponding counterexamples and amended statements in `namespace Papers.arxiv_2511_19252`.
+This file records three minor statement discrepancies encountered while formalizing Angela Monti and Fasma Diele, *"Exponential Consensus through Z-Control in High-Order Multi-Agent Systems"* (`arXiv:2511.19252v2`) in Lean 4, together with the corresponding counterexamples and amended statements in `namespace Papers.arxiv_2511_19252`.
 
 ---
 
@@ -19,14 +21,14 @@ This file records three minor statement discrepancies encountered while formaliz
 - **Title**: *Exponential Consensus through Z-Control in High-Order Multi-Agent Systems*
 - **Author(s)**: Angela Monti, Fasma Diele
 - **Copyright**: Copyright © 2025 Angela Monti, Fasma Diele (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.19252 (`arXiv:2511.19252v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2511.19252 (`arXiv:2511.19252v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every mathematical model, definition, lemma, theorem, remark, compatibility identity, rank bound, least-squares and Tikhonov control synthesis, and analytical benchmark parameter regime across Sections 2–6 of `arXiv:2511.19252v1` is formalized under standard Lean axioms (including its supporting `PaperLib` prerequisites `PaperLib.Combinatorics.Digraph.WeightedLaplacian`, `PaperLib.Analysis.ODE.DampedHierarchy`, `PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares`, and `PaperLib.Geometry.Euclidean.CayleyTransform`). Numerical trajectory plots (Figures 1–10) and empirical CPU-timing or numerical threshold tables (Tables 1–2 in Section 6) illustrate numerical ODE experiments and are outside theorem scope; note, however, that the rank deficiency `N d - d(d + 1)/2` observed numerically in `(5.3)` (`\eqref{rank}`) and Table 2 is proved rigorously as an analytical upper bound via the Euclidean rigid-motion subspace of `\ker(\mathbb{L}_B)`, together with strict left-kernel enlargement for `d ≥ 2` and an exact rank-attainment witness.
+Every mathematical model, definition, lemma, theorem, remark, compatibility identity, rank bound, least-squares and Tikhonov control synthesis, and analytical benchmark parameter regime across Sections 2–6 of `arXiv:2511.19252v2` is formalized under standard Lean axioms (including its supporting `PaperLib` prerequisites `PaperLib.Combinatorics.Digraph.WeightedLaplacian`, `PaperLib.Analysis.ODE.DampedHierarchy`, `PaperLib.NumericalAnalysis.LinearAlgebra.LeastSquares`, and `PaperLib.Geometry.Euclidean.CayleyTransform`). Numerical trajectory plots (Figures 1–10) and empirical CPU-timing or numerical threshold tables (Tables 1–2 in Section 6) illustrate numerical ODE experiments and are outside theorem scope; note, however, that the rank deficiency `N d - d(d + 1)/2` observed numerically in `(5.3)` (`\eqref{rank}`) and Table 2 is proved rigorously as an analytical upper bound via the Euclidean rigid-motion subspace of `\ker(\mathbb{L}_B)`, together with strict left-kernel enlargement for `d ≥ 2` and an exact rank-attainment witness.
 
 ## Module Map
 
@@ -53,7 +55,7 @@ All paper-specific declarations reside in `namespace Papers.arxiv_2511_19252` an
 
 ## 1. Indexing of the Recursive Damped Error Sequence in Section 3.1
 
-- **Source location**: `main.tex`, Section 3.1, lines 527–539 (p. 5 of `arXiv:2511.19252v1`).
+- **Source location**: `main.tex`, Section 3.1, lines 527–539 (p. 5 of `arXiv:2511.19252v2`).
 - **Source statement**: Starting from $e_i^{[1]}(t) := x_i^{(k)}(t) - \bar{x}^{(k)}(t)$ and
   $$e_i^{[j]}(t) := \frac{d}{dt} e_i^{[j-1]}(t) + \lambda \, e_i^{[j-1]}(t), \qquad j = 2, \dots, r,$$
   the text states that $e_i^{[r]}(t) = 0_d$ is equivalent to the order-$r$ linear differential equation
@@ -69,7 +71,7 @@ All paper-specific declarations reside in `namespace Papers.arxiv_2511_19252` an
 
 ## 2. Sign of the Triple-Sum Factor in Section 4.3.3 Equations `(4.20)` and `(4.22)`
 
-- **Source location**: `main.tex`, Section 4.3.3, `\eqref{eq:dddotz}` (line 1533) and `\eqref{eq:R_itre}` (line 1584) of `arXiv:2511.19252v1`.
+- **Source location**: `main.tex`, Section 4.3.3, `\eqref{eq:dddotz}` (line 1533) and `\eqref{eq:R_itre}` (line 1584) of `arXiv:2511.19252v2`.
 - **Source statement**: In the expansion of $\dddot{z}_i$ (`\eqref{eq:dddotz}`) and the resulting velocity-actuated right-hand side $\mathcal{R}_i$ (`\eqref{eq:R_itre}`), the triple sum arising from $\sum_{j,k=1}^N a_{ij}(x)\big(a_{jk}(x) - a_{ik}(x)\big)\dot{z}_k$ is written with the factor $(z_k - z_\ell)$:
   $$+\sum_{j,k=1}^N \sum_{\ell=1}^N a_{ij}(x)\,a_{k\ell}(x)\,\big(a_{jk}(x) - a_{ik}(x)\big)\,(z_k - z_\ell).$$
 - **Note**: Substituting the top-level dynamics $\dot{z}_k = \sum_{\ell=1}^N a_{k\ell}(x)(z_\ell - z_k)$ (Section 4.3.3, line 1438) directly into $\sum_{j,k=1}^N a_{ij}(x)\big(a_{jk}(x) - a_{ik}(x)\big)\dot{z}_k$ produces $(z_\ell - z_k)$ rather than $(z_k - z_\ell)$. Because the triple sum has zero population sum over $i = 1, \dots, N$ under weight balance regardless of its overall sign, Theorem 5 (`\label{thm:compat-acc-via-v}`, $\sum_{i=1}^N \mathcal{R}_i = 0_d$) holds for both expressions; however, the exact equivalence between the third-order damped error equation `\eqref{eq:third-order-z}` and the linear block system $\mathbb{L}_B(x, z) U = -\mathcal{R}$ requires the $(z_\ell - z_k)$ sign.
@@ -81,7 +83,7 @@ All paper-specific declarations reside in `namespace Papers.arxiv_2511_19252` an
 
 ## 3. Minimum-Norm Qualification for Least-Squares Uniqueness in Section 5 Equation `(5.4)`
 
-- **Source location**: `main.tex`, Section 5, paragraph *"Minimum-norm solution"*, `\eqref{eq:baseline-stacked}` (lines 2306–2310 of `arXiv:2511.19252v1`).
+- **Source location**: `main.tex`, Section 5, paragraph *"Minimum-norm solution"*, `\eqref{eq:baseline-stacked}` (lines 2306–2310 of `arXiv:2511.19252v2`).
 - **Source statement**: Under the heading *"Minimum-norm solution"*, the text writes: *"we adopt a least-squares formulation and select the control as the unique minimizer of $\min_{U \in \mathbb{R}^{Nd}} \|\mathbb{L}_B U + \mathcal{R}\|_2^2$."*
 - **Note**: As noted immediately preceding `\eqref{eq:baseline-stacked}`, $\mathbb{L}_B$ has vanishing block-row sums so that $\mathrm{span}\{\mathbf{1}_N \otimes c : c \in \mathbb{R}^d\} \subseteq \ker(\mathbb{L}_B)$ (and more generally all stacked rigid-motion velocities lie in $\ker(\mathbb{L}_B)$). Consequently, whenever $N \ge 1$ and $d \ge 1$, the set of unconstrained least-squares minimizers of $\|\mathbb{L}_B U + \mathcal{R}\|_2^2$ is an affine translate of $\ker(\mathbb{L}_B)$ of dimension at least $d \ge 1$ and is therefore not a singleton; uniqueness holds once one restricts to the minimum-Euclidean-norm least-squares minimizer $U^\star = -\mathbb{L}_B^\dagger \mathcal{R}$ indicated by the paragraph title *"Minimum-norm solution"*.
 - **Lean counterexample and amended theorem**:

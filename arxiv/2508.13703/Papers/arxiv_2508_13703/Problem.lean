@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolai Antonov, Prěmysl Šůcha, Mikoláš
    Janota, Jan Hůla, "Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for
-   Single-Machine Scheduling", arXiv:2508.13703 (v1), https://arxiv.org/abs/2508.13703, DOI:
+   Single-Machine Scheduling", arXiv:2508.13703 (v2), https://arxiv.org/abs/2508.13703, DOI:
    https://doi.org/10.1016/j.cor.2025.107281. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 Formalizes the single-machine non-preemptive scheduling problem without idle time from
 Section 3 (`\label{sec:Problem Statement}`) and the Earliest Deadline First (EDF) feasibility
 and fixed-partition optimality results from Section 4 (`\label{sec:Solution Approach}`) of
-Antonov, Šůcha, Janota, and Hůla (`arXiv:2508.13703v1`), built directly on
+Antonov, Šůcha, Janota, and Hůla (`arXiv:2508.13703v2`), built directly on
 `PaperLib.Optimization.Scheduling.SingleMachine`.
 
 ## Main declarations

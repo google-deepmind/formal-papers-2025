@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes explicit counterexamples on canonical `Mathlib` and `TauCeti` carriers disproving two
 literal domain-swap typographical errors in the main theorem of Galligo, Najnudel, and Vu
-(`arXiv:2506.06263v1`, `Dynamicsofrootsets.tex`), while verifying all standing hypotheses of the
+(`arXiv:2506.06263v2`, `Dynamicsofrootsets.tex`), while verifying all standing hypotheses of the
 paper:
 
 1. **Swapped CDF bijection domain/codomain**: With $\nu_0 = \mathrm{Unif}([0, 2])$ ($A = 2 > 0$),

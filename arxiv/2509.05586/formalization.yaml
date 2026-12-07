@@ -23,7 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2509.05586"
     source_category: "arxiv"
     arxiv: "2509.05586"
-    arxiv_version: "v2"
+    arxiv_version: "v4"
     doi: "10.1145/3808315"
     venue: "Proc. ACM Program. Lang. 10, PLDI, Article 237 (June 2026)"
 

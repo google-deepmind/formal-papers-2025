@@ -1,19 +1,21 @@
 # Coherence and Transients in Nonlocally Coupled Dissipative Kicked Rotors
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the mathematical definitions, reductions, linear stability analysis,
-and period-doubling criticality results from Jin Yan's preprint `arXiv:2506.10828v1`, compiled
+and period-doubling criticality results from Jin Yan's preprint `arXiv:2506.10828v2`, compiled
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
 The notes below record mathematical discrepancies found in the compiled preprint source
-`nonlocal_ckr_PRE_final.tex` (`arXiv:2506.10828v1`, Jin Yan,
+`nonlocal_ckr_PRE_final.tex` (`arXiv:2506.10828v2`, Jin Yan,
 *Coherence and Transients in Nonlocally Coupled Dissipative Kicked Rotors*), together with the
 amended theorem and compiling counterexample in our formalization.
 
 ### 1. Intermediate Upper Bound on $\max_w |\lambda_w^+|$ in Appendix B
 
-- **Location in `arXiv:2506.10828v1`**: `nonlocal_ckr_PRE_final.tex`,
+- **Location in `arXiv:2506.10828v2`**: `nonlocal_ckr_PRE_final.tex`,
   Appendix B (line 283).
 - **Source statement**:
   For $\gamma \in (0, 1)$ and $K_0 > 1$, the paper writes:
@@ -55,7 +57,7 @@ amended theorem and compiling counterexample in our formalization.
 
 ### 2. Boundary Wavenumber Tie at $P_c = N/2$ ($N = 100, P_c = 50$) in Section III.A
 
-- **Location in `arXiv:2506.10828v1`**: `nonlocal_ckr_PRE_final.tex`,
+- **Location in `arXiv:2506.10828v2`**: `nonlocal_ckr_PRE_final.tex`,
   Section II (line 54), Section III.A (line 106), and Fig. 3 caption (line 131).
 - **Source statement**:
   Section II defines the coupling length range $P_c \in \{1, 2, \dots, N/2\}$ (for even $N$).
@@ -84,7 +86,7 @@ amended theorem and compiling counterexample in our formalization.
 
 ### 3. Coupled Chebyshev Map Update Convention in Appendix C
 
-- **Location in `arXiv:2506.10828v1`**: `nonlocal_ckr_PRE_final.tex`,
+- **Location in `arXiv:2506.10828v2`**: `nonlocal_ckr_PRE_final.tex`,
   Appendix C (lines 320–337).
 - **Mathematical clarification**:
   Appendix C defines the $n$-th order Chebyshev maps $T_n(x) = \cos(n \arccos x)$ on
@@ -117,7 +119,7 @@ amended theorem and compiling counterexample in our formalization.
 - **Title**: *Coherence and Transients in Nonlocally Coupled Dissipative Kicked Rotors*
 - **Author(s)**: Jin Yan
 - **Copyright**: Copyright © 2025 Jin Yan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.10828 (`arXiv:2506.10828v1`); DOI: https://doi.org/10.1103/652d-6vhw; arXiv nlin.CD (2025)
+- **Source**: https://arxiv.org/abs/2506.10828 (`arXiv:2506.10828v2`); DOI: https://doi.org/10.1103/652d-6vhw; arXiv nlin.CD (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

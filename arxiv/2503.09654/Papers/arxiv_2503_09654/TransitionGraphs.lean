@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Michael Mackey, "Revisiting products and
    powers of $(m,p)$ and $(m,\infty)$-isometries", arXiv:2503.09654,
-   https://arxiv.org/abs/2503.09654v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2503.09654v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ binary $(m,\infty)$-sequences, the $(3,\infty)$ and $(4,\infty)$ transition digr
 cycle structure, Hamiltonian vs. non-Hamiltonian behavior, and periodic weighted shift
 realizations, following Section 5 (`main.tex` lines 552–555, 631–695, 729–854, and 873–915,
 Figures `\label{fig:d1}`) of Michael Mackey's
-*Revisiting products and powers of $(m,p)$ and $(m,\infty)$-isometries* (`arXiv:2503.09654v1`),
+*Revisiting products and powers of $(m,p)$ and $(m,\infty)$-isometries* (`arXiv:2503.09654v2`),
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

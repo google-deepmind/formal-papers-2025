@@ -10,11 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_03154.Defs
-public import Papers.arxiv_2502_03154.DoubleLogAux
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 import Mathlib.Analysis.Normed.Group.InfiniteSum
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
+import Papers.arxiv_2502_03154.Defs
+import Papers.arxiv_2502_03154.DoubleLogAux
 
 /-!
 # Double-Series Convergence and Phase Conditions for Theorem 2 (`lem:Re>`)
@@ -57,19 +59,27 @@ verified under standard Lean axioms.
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 4):
   - Standing notation (lines 857–862): `rowSum`, `rowPartialSum`, `doubleProd`, `diagPartialProd`.
-  -  (lines 864–989): `PhaseCondition`, `exists_lower_bound_one_add_row_of_phase`,
-    `lemma_Re_gt`.
+  - Lemma 17 (`lem:Re>`, lines 864–989): `PhaseCondition`,
+    `exists_lower_bound_one_add_row_of_phase`, `lemma_Re_gt`.
 
 ## Formalization notes
 
-- In  Item IV (`main.tex:871, 977–984`), the Cauchy–Schwarz condition
-  $X \sqrt{1 + R^2} < 1$ is used so that $\Re(\xi_{N,m}) < -1/2$ holds; see
-  `Papers.arxiv_2502_03154.not_xi_re_lt_neg_half_of_mul_lt_one` and
-  `Papers.arxiv_2502_03154.counterexample_lemma_Re_gt_itemIV_xi` in `Counterexamples.lean` and
+- In Lemma 17 (`lem:Re>`) Item IV (`main.tex:871, 977–984`), the Cauchy–Schwarz condition
+  $X \sqrt{1 + R^2} < 1$ is used so that $\Re(\xi_{N+1,m}) < -1/2$ holds; see
+  `Papers.arxiv_2502_03154.not_xi_re_lt_neg_half_of_mul_lt_one`,
+  `Papers.arxiv_2502_03154.counterexample_lemma_Re_gt_itemIV_xi`, and
+  `Papers.arxiv_2502_03154.counterexample_lemma_Re_gt_itemIV_xi_full` (including `hprod_house` and
+  `hlimsup`) in `Counterexamples.lean`, `Papers.arxiv_2502_03154.not_lemma_Re_gt_of_mul_lt_one`
+  (refuting the `hprod_house`/`hlimsup`-free `lemma_Re_gt` under `X * R < 1`, omitting and
+  violating `hprod_house` and `hlimsup`) in `CounterexamplesItemIV.lean`,
+  `Papers.arxiv_2502_03154.not_lemma_Re_gt_full_of_mul_lt_one` and
+  `Papers.arxiv_2502_03154.not_thm_main2_remark_bullet3_of_mul_lt_one` (refuting Lemma 17 Item IV
+  and Remark Bullet 3 under `X * R < 1` with **all** standing hypotheses including `hprod_house`
+  and `∀ D ≥ 1, hlimsup = ⊤`) in `CounterexamplesItemIVFull.lean`, and
   `Papers/arxiv_2502_03154/README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

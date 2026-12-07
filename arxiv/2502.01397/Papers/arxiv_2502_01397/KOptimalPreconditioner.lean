@@ -21,7 +21,7 @@ import Mathlib.Analysis.Matrix.PosDef
 # K-Optimal Sparse Triangular Preconditioners (Algorithm 1 and Global Optimality)
 
 Formalizes the remainder of Section 4 and Appendix A.1 (`Algorithm 1`) of
-Trifonov, Muravleva, and Oseledets (`arXiv:2502.01397v1`):
+Trifonov, Muravleva, and Oseledets (`arXiv:2502.01397v3`):
 1. Lower-triangular sparsity patterns `LowerTriangularSparsity`, bridged directly to
    `Matrix.sparsitySubmodule ℝ S.toSet` and `Matrix.lowerTriangularSparsity (Fin n)` from
    `PaperLib.NumericalAnalysis.LinearAlgebra.Sparsity.Subspaces`.

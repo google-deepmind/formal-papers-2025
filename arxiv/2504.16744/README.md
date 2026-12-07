@@ -1,5 +1,7 @@
 # Traffic-Oblivious Multi-Commodity Flow Network Design
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Markus Chimani and Max Ilsen,
 *"Traffic-Oblivious Multi-Commodity Flow Network Design"* (`arXiv:2504.16744`,
 DOI `10.4230/LIPIcs.ISAAC.2025.32`), verified with zero `sorry`s under standard Lean axioms
@@ -23,7 +25,7 @@ DAGs (`gapExcessMMCFS_log_npHard`, `P_eq_NP_of_excessMMCFS_c_log`,
 - **Title**: *Traffic-Oblivious Multi-Commodity Flow Network Design*
 - **Author(s)**: Markus Chimani, Max Ilsen
 - **Copyright**: © 2025 Markus Chimani and Max Ilsen
-- **Source**: https://arxiv.org/abs/2504.16744 (`arXiv:2504.16744v1`); DOI: https://doi.org/10.4230/LIPIcs.ISAAC.2025.32
+- **Source**: https://arxiv.org/abs/2504.16744 (`arXiv:2504.16744v2`); DOI: https://doi.org/10.4230/LIPIcs.ISAAC.2025.32
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

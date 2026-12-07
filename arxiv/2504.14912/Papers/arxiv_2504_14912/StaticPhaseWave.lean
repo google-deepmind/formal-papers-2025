@@ -55,26 +55,26 @@ under standard Lean axioms.
   non-equilibrium counterexample at $N = 3, C = 0$.
 - `phaseWaveXiEta`, `sum_cos_erase_phaseWave`, `matA2`, `matA3`, `staticPhaseWaveJacobian`,
   `staticPhaseWaveJacobian_zero`, `fderiv_swarmalatorVecXiEta_phaseWave`: $(\xi, \eta)$
-  equilibrium, cosine sum (`\eqref{eq27}`), coupling blocks $\mathbf{A}_2, \mathbf{A}_3$,
-  $2N \times 2N$ Jacobian (`\eqref{eq30}`), and Fréchet derivative link at $K = 0$.
+  equilibrium, cosine sum (Eq. (26)), coupling blocks $\mathbf{A}_2, \mathbf{A}_3$,
+  $2N \times 2N$ Jacobian (Eq. (28)), and Fréchet derivative link at $K = 0$.
 - `charpoly_fromBlocks_repeat_row`, `charpoly_matA0_add_matA2`,
   `charpoly_staticPhaseWaveJacobian`, `charpoly_staticPhaseWaveJacobian_two`,
   `charpoly_staticPhaseWaveJacobian_three`, `charpoly_staticPhaseWaveJacobian_four`,
   `charpoly_staticPhaseWaveJacobian_four_ne_table1`, `charpoly_staticPhaseWaveJacobian_ge_five`,
-  `staticPhaseWaveJacobian_stable_iff`: exact characteristic polynomials, Table `\ref{table1}`
+  `staticPhaseWaveJacobian_stable_iff`: exact characteristic polynomials, Table I
   evaluations, and linear stability threshold $J > 0$.
 
 ## Source correspondence
 
 - `main_v2-arxiv.tex` (`arXiv:2504.14912v1`), Section III.A
   (`Collective states`, line 138) and Section III.B.2 (`Stability of the static phase wave state`,
-  lines 262–337, Table `\ref{table1}`).
+  lines 262–337, Table I).
 
 ## Source clarificatory notes
 
 - Line 269 prints $N_\eta$ in the bottom-left block of $M_{spw}$; the actual partial derivative
   block $\partial \dot{\eta}_i / \partial \xi_j$ is $N_\xi$, as written in lines 291 and 308.
-- Table `\ref{table1}` (row $N = 4$, line 331) prints $(0, 6), (-J/2, 2)$; for $N = 4$ the exact
+- Table I (row $N = 4$, line 331) prints $(0, 6), (-J/2, 2)$; for $N = 4$ the exact
   characteristic polynomial is $X^5 (X + J/2) (X + J/4)^2$, so $(0, -J/2, -J/4)$ have
   multiplicities $(5, 1, 2)$, matching the general $N \ge 3$ formula
   $X^{N+1}(X + J/2)^{N-3}(X + J/4)^2$ (`charpoly_staticPhaseWaveJacobian_four`,
@@ -583,7 +583,7 @@ theorem not_isEquilibrium_phaseWaveThetaPlus_three {J K : ℝ} (hK : K ≠ 0) :
   rw [harg, Real.sin_sub_two_pi]
   exact (Real.sin_pos_of_pos_of_lt_pi (by positivity) (by linarith [Real.pi_pos])).ne'
 
-/-! ### Linearization in $(\xi, \eta)$ Coordinates (`\eqref{eq27}`–`\eqref{eq30}`) -/
+/-! ### Linearization in $(\xi, \eta)$ Coordinates (Eqs. (26)–(28)) -/
 
 /-- Splayed-$\xi$, locked-$\eta$ static phase wave state in $(\xi, \eta)$ coordinates:
 $\xi_i = 2\pi i / N$ and $\eta_i = C$ (line 138, lines 263–278). -/
@@ -611,7 +611,7 @@ theorem swarmalatorVecXiEta_phaseWaveXiEta_zero_K (N : ℕ) (J C : ℝ) :
       phaseWaveXiEta_inl, phaseWaveXiEta_inr, sum_sin_phaseWaveX_sub, sub_self, Real.sin_zero,
       Finset.sum_const_zero, mul_zero, zero_mul, zero_div, add_zero, Pi.zero_apply]
 
-/-- Exact cosine sum identity (`\eqref{eq27}`, lines 273–277): for $N \ge 2$ and all
+/-- Exact cosine sum identity (Eq. (26), lines 273–277): for $N \ge 2$ and all
 $i \in \mathrm{Fin}\,N$,
 $\frac{1}{N} \sum_{j \ne i} \cos \frac{2\pi(i - j)}{N} = -\frac{1}{N}$. -/
 theorem sum_cos_erase_phaseWave {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
@@ -625,7 +625,7 @@ theorem sum_cos_erase_phaseWave {N : ℕ} (hN : 2 ≤ N) (i : Fin N) :
       Real.cos (2 * Real.pi * ((i.1 : ℝ) - (j.1 : ℝ)) / N) = -1 := by linarith
   rw [herase]; ring
 
-/-- Mean cosine matrix $\mathbf{A}_2$ (`\eqref{eq30}`, lines 293–298). -/
+/-- Mean cosine matrix $\mathbf{A}_2$ (Eq. (28), lines 293–298). -/
 noncomputable def matA2 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   Matrix.of fun i j => (1 / (N : ℝ)) * Real.cos (2 * Real.pi * ((i.1 : ℝ) - (j.1 : ℝ)) / N)
 
@@ -633,7 +633,7 @@ noncomputable def matA2 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 lemma matA2_apply (N : ℕ) (i j : Fin N) :
     matA2 N i j = (1 / (N : ℝ)) * Real.cos (2 * Real.pi * ((i.1 : ℝ) - (j.1 : ℝ)) / N) := by rfl
 
-/-- All-$1/N$ rank-one coupling matrix $\mathbf{A}_3$ (`\eqref{eq30}`, lines 298–303). -/
+/-- All-$1/N$ rank-one coupling matrix $\mathbf{A}_3$ (Eq. (28), lines 298–303). -/
 noncomputable def matA3 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
   (1 / (N : ℝ)) • Matrix.of (fun _ _ => (1 : ℝ))
 
@@ -641,7 +641,7 @@ noncomputable def matA3 (N : ℕ) : Matrix (Fin N) (Fin N) ℝ :=
 lemma matA3_apply (N : ℕ) (i j : Fin N) :
     matA3 N i j = 1 / (N : ℝ) := by simp [matA3]
 
-/-- $2N \times 2N$ Jacobian matrix $M_{spw}$ (`\eqref{eq30}`, lines 306–318) of the static phase
+/-- $2N \times 2N$ Jacobian matrix $M_{spw}$ (Eq. (28), lines 306–318) of the static phase
 wave state in $(\xi, \eta)$ coordinates. -/
 noncomputable def staticPhaseWaveJacobian (N : ℕ) (J K C : ℝ) :
     Matrix (Fin N ⊕ Fin N) (Fin N ⊕ Fin N) ℝ :=
@@ -1160,7 +1160,7 @@ private lemma charpoly_smul_field {N : ℕ} {K : Type*} [Field K] (c : K) (hc : 
   rfl
 
 /-- Exact characteristic polynomial of the static phase wave Jacobian $M_{spw}$ at $K = 0$ for
-all $N \ge 3$ (Table `\ref{table1}`, lines 329–337):
+all $N \ge 3$ (Table I, lines 329–337):
 $\chi_{M_{spw}}(X) = X^{N + 1} (X + J/2)^{N - 3} (X + J/4)^2$. -/
 theorem charpoly_staticPhaseWaveJacobian {N : ℕ} (hN : 3 ≤ N) (J C : ℝ) :
     (staticPhaseWaveJacobian N J 0 C).charpoly =
@@ -1212,7 +1212,7 @@ theorem charpoly_staticPhaseWaveJacobian {N : ℕ} (hN : 3 ≤ N) (J C : ℝ) :
               (Polynomial.C (J / 2)⁻¹ * Polynomial.X + Polynomial.C (1 / 2)) ^ 2)) := by ring
     rw [hcalc, hf1, hf2, hf3]; ring
 
-/-- Table `\ref{table1}`, row 1 ($N = 2$): $\chi_{M_{spw}}(X) = X^4$. -/
+/-- Table I, row 1 ($N = 2$): $\chi_{M_{spw}}(X) = X^4$. -/
 theorem charpoly_staticPhaseWaveJacobian_two (J C : ℝ) :
     (staticPhaseWaveJacobian 2 J 0 C).charpoly = Polynomial.X ^ 4 := by
   rw [staticPhaseWaveJacobian_zero, charpoly_fromBlocks_repeat_row, Fintype.card_fin, ← smul_add]
@@ -1222,7 +1222,7 @@ theorem charpoly_staticPhaseWaveJacobian_two (J C : ℝ) :
       simp [matA0_apply, matA2_apply, neg_div, Real.cos_pi] <;> ring
   rw [hzero, smul_zero, Matrix.charpoly_zero, Fintype.card_fin, ← pow_add]
 
-/-- Table `\ref{table1}`, row 2 ($N = 3$): $\chi_{M_{spw}}(X) = X^4 (X + J/4)^2$. -/
+/-- Table I, row 2 ($N = 3$): $\chi_{M_{spw}}(X) = X^4 (X + J/4)^2$. -/
 theorem charpoly_staticPhaseWaveJacobian_three (J C : ℝ) :
     (staticPhaseWaveJacobian 3 J 0 C).charpoly =
       Polynomial.X ^ 4 * (Polynomial.X + Polynomial.C (J / 4)) ^ 2 := by
@@ -1236,7 +1236,7 @@ theorem charpoly_staticPhaseWaveJacobian_four (J C : ℝ) :
         (Polynomial.X + Polynomial.C (J / 4)) ^ 2 := by
   rw [charpoly_staticPhaseWaveJacobian (by omega)]; simp
 
-/-- Counterexample to Table `\ref{table1}` row 3 ($N = 4$, line 331), which prints
+/-- Counterexample to Table I row 3 ($N = 4$, line 331), which prints
 $(0, 6), (-J/2, 2)$ instead of $(0, 5), (-J/2, 1), (-J/4, 2)$: whenever $J \ne 0$, the exact
 characteristic polynomial at $N = 4$ differs from $X^6 (X + J/2)^2$. -/
 theorem charpoly_staticPhaseWaveJacobian_four_ne_table1 {J : ℝ} (hJ : J ≠ 0) (C : ℝ) :
@@ -1254,7 +1254,7 @@ theorem charpoly_staticPhaseWaveJacobian_four_ne_table1 {J : ℝ} (hJ : J ≠ 0)
       (pow_ne_zero 2 fun h => hJ (by linarith))
   exact h2 hev.symm
 
-/-- Table `\ref{table1}`, row 4 ($N \ge 5$):
+/-- Table I, row 4 ($N \ge 5$):
 $\chi_{M_{spw}}(X) = X^{N + 1} (X + J/2)^{N - 3} (X + J/4)^2$. -/
 theorem charpoly_staticPhaseWaveJacobian_ge_five {N : ℕ} (hN : 5 ≤ N) (J C : ℝ) :
     (staticPhaseWaveJacobian N J 0 C).charpoly =

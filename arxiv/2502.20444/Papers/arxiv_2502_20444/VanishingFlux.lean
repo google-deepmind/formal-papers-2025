@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 
 Formalizes Section 7 and Appendix A of Luca Cassia and
 Kiril Hristov, *Constant maps in equivariant topological strings and geometric modeling of fluxes*
-(`arXiv:2502.20444v1`): 4d $\mathcal{N}=2$ prepotentials and $\mathbb{C} \times \mathrm{CY}_3$
+(`arXiv:2502.20444v4`): 4d $\mathcal{N}=2$ prepotentials and $\mathbb{C} \times \mathrm{CY}_3$
 constant maps (Section 7.1), mixed-ensemble black-hole free energy and the fibration OSV
 reformulation vs. original OSV at higher genus (Section 7.2), and the 8-form anomaly polynomial
 $I_8 = -c_4(TX_\circ)/24$, exact M2-brane charge, and wrapped-brane flux balance (Appendix A).
@@ -42,13 +42,13 @@ $I_8 = -c_4(TX_\circ)/24$, exact M2-brane charge, and wrapped-brane flux balance
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Section 7 & Appendix A):
+- `main.tex` (`arXiv:2502.20444v4`, Section 7 & Appendix A):
   `\label{eq:2derprep}`,
   `\label{eq:M2chargeSi}`.
 
 ## Formalization Notes
 
-- In `main.tex` (`arXiv:2502.20444v1`, Appendix A, line 2479),
+- In `main.tex` (`arXiv:2502.20444v4`, Appendix A, line 2479),
   $I_8$ has a leading minus sign $-\frac{1}{2 \cdot 4!}(\frac{1}{4}p_1^2 - p_2)$ opposite to the
   Vafa–Witten sign $+\frac{1}{2 \cdot 4!}(\frac{1}{4}p_1^2 - p_2)$; under $c_1(TX_\circ) = 0$,
   line 2479 gives $+c_4/24$ instead of $-c_4/24$ (line 2491 and `\label{eq:QM2}`). Here

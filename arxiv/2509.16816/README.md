@@ -1,18 +1,20 @@
-# Computation of Graph Polynomials via Tree Decomposition (`arXiv:2509.16816v1`)
+# Computation of Graph Polynomials via Tree Decomposition (`arXiv:2509.16816v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Computation of Graph Polynomials via Tree Decomposition: Theory, Algorithms, and Python Implementation*
 - **Author(s)**: Mehul Bafna, Shaghik Amirian
 - **Copyright**: Copyright © 2025 Mehul Bafna, Shaghik Amirian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.16816 (`arXiv:2509.16816v1`); arXiv cs.DM (2025)
+- **Source**: https://arxiv.org/abs/2509.16816 (`arXiv:2509.16816v2`); arXiv cs.DM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers the mathematical definitions, structural theorems, dynamic-programming state-transformation algorithms over composition orders, and worked graph examples in Sections 2–4 of Bafna and Amirian (`arXiv:2509.16816v1`). All results are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axioms, and all paper-specific declarations live inside `namespace Papers.arxiv_2509_16816` over canonical shared carriers from `Mathlib` and `PaperLib` (`SimpleGraph.IsTreeDecomposition`, `SimpleGraph.treewidth`, `SimpleGraph.IsKTree`, `SimpleGraph.IsPartialKTree`, `SimpleGraph.IsPathDecomposition`, `SimpleGraph.pathwidth`, `SimpleGraph.merrifieldSimmonsIndex`, `SimpleGraph.independencePolynomial`, `SimpleGraph.chromaticPolynomial`, `SimpleGraph.closedNeighborFinset`, `SimpleGraph.IsDominatingSet`, `SimpleGraph.dominationNumber`, `SimpleGraph.dominationPolynomial`, and `SimpleGraph.edgeBoundaryFinset`). Section 5 of the paper links to an external Python repository and contains no mathematical statements.
+This formalization covers the mathematical definitions, structural theorems, dynamic-programming state-transformation algorithms over composition orders, and worked graph examples in Sections 2–4 of Bafna and Amirian (`arXiv:2509.16816v2`). All results are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axioms, and all paper-specific declarations live inside `namespace Papers.arxiv_2509_16816` over canonical shared carriers from `Mathlib` and `PaperLib` (`SimpleGraph.IsTreeDecomposition`, `SimpleGraph.treewidth`, `SimpleGraph.IsKTree`, `SimpleGraph.IsPartialKTree`, `SimpleGraph.IsPathDecomposition`, `SimpleGraph.pathwidth`, `SimpleGraph.merrifieldSimmonsIndex`, `SimpleGraph.independencePolynomial`, `SimpleGraph.chromaticPolynomial`, `SimpleGraph.closedNeighborFinset`, `SimpleGraph.IsDominatingSet`, `SimpleGraph.dominationNumber`, `SimpleGraph.dominationPolynomial`, and `SimpleGraph.edgeBoundaryFinset`). Section 5 of the paper links to an external Python repository and contains no mathematical statements.
 
 ### Modules
 
@@ -37,7 +39,7 @@ This formalization covers the mathematical definitions, structural theorems, dyn
 
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2509.16816v1`), the following minor typographical discrepancies were identified and documented with explicit counterexamples and minimal repairs in the Lean modules:
+During formalization of `main.tex` (`arXiv:2509.16816v2`), the following minor typographical discrepancies were identified and documented with explicit counterexamples and minimal repairs in the Lean modules:
 
 1. **Table 1 (`main.tex:146–200`) — Separator vertex $v_7$ in the tree decompositions of Figure 1**:
    - **Row 1 ($T_1$, `main.tex:150–169`)**: Vertex $v_7$ appears in the two leaf bags $\{v_5, v_7\}$ and $\{v_6, v_7\}$, so path-compactness ($\gamma(u_1) \cap \gamma(u_3) \subseteq \gamma(u_2)$) requires $v_7$ to belong to every bag on the unique path between them—namely $\{v_4, v_5\}$, $\{v_2, v_4\}$, and $\{v_4, v_6\}$. Retaining the literal printed bags `fig1Bag1Raw` violates compactness (`Papers.arxiv_2509_16816.not_fig1_isTreeDecomposition_raw_one`), while restoring $v_7$ to those three intermediate bags (`fig1Bag1`) yields a valid tree decomposition of width $2$ (`Papers.arxiv_2509_16816.fig1_isTreeDecompositionOfWidthLe_one`).

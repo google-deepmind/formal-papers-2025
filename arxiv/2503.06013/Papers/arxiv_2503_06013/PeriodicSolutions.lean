@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Periodic Solutions to the Autonomous Discrete KdV Equation
 
-This module formalizes Section 2.2 of Nobutaka Nakazono's paper (`arXiv:2503.06013v1`),
+This module formalizes Section 2.2 of Nobutaka Nakazono's paper (`arXiv:2503.06013v4`),
 constructing exact periodic solutions $u_{l+k,m+1} = u_{l,m}$ ($k \in \mathbb{Z}_{\geq 2}$) to the
 autonomous discrete KdV equation `isAutonomousDKdV ε` from higher-order discrete Painlevé-type
 ordinary difference equations of $A_7^{(1)}$-surface type ($k = 2h$) and $A_6^{(1)}$-surface

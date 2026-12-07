@@ -1,13 +1,15 @@
 # Explicit Constructions of Maximal 3-Zero-Sum-Free Subsets in $(\mathbb{Z}/4\mathbb{Z})^n$
 
-Lean 4 formalization of Alfonso Davila Vera, *"Explicit Constructions of Maximal 3-Zero-Sum-Free Subsets in $(\mathbb{Z}/4\mathbb{Z})^n$"* (`arXiv:2509.01735v1`, staged source `3_Zero_Sum_Free_Z4_v6.tex` dated September 02, 2025; arXiv submission date September 03, 2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Alfonso Davila Vera, *"Explicit Constructions of Maximal 3-Zero-Sum-Free Subsets in $(\mathbb{Z}/4\mathbb{Z})^n$"* (`arXiv:2509.01735v2`, staged source `3_Zero_Sum_Free_Z4_v6.tex` dated September 02, 2025; arXiv submission date September 03, 2025).
 
 ## Source & Attribution
 
 - **Title**: *Explicit Constructions of Maximal 3-Zero-Sum-Free Subsets in $ (\mathbb{Z}/4\mathbb{Z})^n $*
 - **Author(s)**: Alfonso Davila Vera
 - **Copyright**: Copyright © 2025 Alfonso Davila Vera (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.01735 (`arXiv:2509.01735v1`, `3_Zero_Sum_Free_Z4_v6.tex`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2509.01735 (`arXiv:2509.01735v2`, `3_Zero_Sum_Free_Z4_v6.tex`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -33,7 +35,7 @@ All mathematical definitions, constructions, and theorems in the paper are forma
 
 ## Formalization Notes
 
-### Low Dimensions $n \in \{0, 1\}$ in Section 3, Theorem 2 (`3_Zero_Sum_Free_Z4_v6.tex:47-52`, `arXiv:2509.01735v1`)
+### Low Dimensions $n \in \{0, 1\}$ in Section 3, Theorem 2 (`3_Zero_Sum_Free_Z4_v6.tex:47-52`, `arXiv:2509.01735v2`)
 
 - **Compiled source statement and proof step**: Section 3, Theorem 2 (`3_Zero_Sum_Free_Z4_v6.tex:47-49`) states that the maximum size of a $3$-zero-sum-free subset $H \subseteq (\mathbb{Z}/4\mathbb{Z})^n$ is $4^n / 2$, without restricting $n \ge 2$. In the proof (`3_Zero_Sum_Free_Z4_v6.tex:51`), for ordered pairs $(x, y) \in H \times H$ with $x \neq y$, the text asserts that each pair requires $-(x + y) \notin H$ and rearranges $|H|^2 - |H| \le (4^n - |H|) \cdot |H|$ to $|H|(2|H| - 4^n) \le 0$.
 - **Boundary analysis**: Because $3$-zero-sum-freeness forbids only *pairwise distinct* triples $x, y, z \in H$ with $x + y + z = 0$, an ordered pair $(x, y) \in H \times H$ with $x \neq y$ can still satisfy $-(x + y) \in H$ whenever $-(x + y) \in \{x, y\}$, i.e., when $y = 2x$ or $x = 2y$ ($x \neq 0$). At $n = 1$ (where the first coordinate $v_1$ is defined and `firstCoordOdd 1 = {1, 3}` has size $4^1 / 2 = 2$), the subset $H = \{1, 2, 3\} \subseteq (\mathbb{Z}/4\mathbb{Z})^1$ has size $3 > 4^1 / 2 = 2$ and is $3$-zero-sum-free: its unique $3$-element subset sums to $1 + 2 + 3 \equiv 2 \not\equiv 0 \pmod{4}$, while the pair $(1, 2)$ satisfies $-(1 + 2) \equiv 1 \in H$ without forming three distinct elements. Similarly, at $n = 0$, the singleton $\{0\} \subseteq (\mathbb{Z}/4\mathbb{Z})^0$ is $3$-zero-sum-free of size $1 > 4^0 / 2 = 0$.

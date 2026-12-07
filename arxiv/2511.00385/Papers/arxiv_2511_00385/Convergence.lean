@@ -10,6 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Optimization.FirstOrder.Smoothness
 public import Papers.arxiv_2511_00385.Basic
 
 import TauCeti.Analysis.Convex.EffectiveDomain
@@ -18,21 +19,21 @@ import TauCeti.Analysis.Convex.FenchelMoreau
 /-!
 # Convergence Analysis of APDFP
 
-Formalizes Section 3 and Appendix of
-Ya-Nan Zhu's *Accelerated primal dual fixed point algorithm* (`arXiv:2511.00385`):
+Formalizes Section 3 and Appendix (Section 6) of
+Ya-Nan Zhu's *Accelerated primal dual fixed point algorithm* (`arXiv:2511.00385v1`):
 
-- Definition `\label{gap1}` (`\eqref{pdg1}`–`\eqref{pdg2}`): `primalDualQ`, `IsSaddlePoint`, and
-  `partialPrimalDualGap` ($\mathcal{G}_{B_1 \times B_2}$).
-- Lemma `\label{lm1}` (`\eqref{lm1eq1}`): `lemma1_gap_identity`.
-- Lemma `\label{lm2}` (repaired `\eqref{lm2eq1}` matching `\eqref{pdeq1}`):
+- Definition 3.1 (Eqs. (3.1)–(3.2), `main.tex:419-433`): `primalDualQ`, `IsSaddlePoint`, and
+  `partialPrimalDualGap` (`G_{B₁ × B₂}`).
+- Lemma 6.1 (Eq. (6.1), `main.tex:725-737`): `lemma1_gap_identity`.
+- Lemma 6.2 (repaired Eq. (6.3) matching Eq. (6.10), `main.tex:760-770, 840-847`):
   `lemma2_primal_dual_estimate`.
-- Lemma `\label{lm3}` (`\eqref{lm3eq1}`): `lemma3_combined_estimate`.
-- Theorem `\label{thm1}` (`\eqref{condition}`, `\eqref{estimate}`): `IsAdmissibleAPDFPParams` and
+- Lemma 6.3 (Eq. (6.11), `main.tex:850-859`): `lemma3_combined_estimate`.
+- Theorem 3.2 (Eqs. (3.3)–(3.4), `main.tex:434-456`): `IsAdmissibleAPDFPParams` and
   `theorem1_apdfp_convergence`.
-- Corollary `\label{col1}` (`\eqref{estimate2}`): `corollary1_apdfp_rate`.
+- Corollary 3.3 (Eq. (3.6), `main.tex:458-469`): `corollary1_apdfp_rate`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -46,7 +47,8 @@ namespace Papers.arxiv_2511_00385
 section GapAndSaddle
 
 /-- Real-valued representative `(g* y).toReal` of the Fenchel conjugate of `g`. -/
-def conjReal {r : ℕ} (g : EuclideanSpace ℝ (Fin r) → ℝ) (y : EuclideanSpace ℝ (Fin r)) : ℝ :=
+@[expose] def conjReal {r : ℕ} (g : EuclideanSpace ℝ (Fin r) → ℝ)
+    (y : EuclideanSpace ℝ (Fin r)) : ℝ :=
   (fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin r))) (fun u ↦ (g u : EReal)) y).toReal
 
 /-- Defining formula for `conjReal`. -/
@@ -56,7 +58,8 @@ theorem conjReal_def {r : ℕ} (g : EuclideanSpace ℝ (Fin r) → ℝ) (y : Euc
   rfl
 
 /-- Effective domain `dom(g*)` of the Fenchel conjugate of `g`. -/
-def conjDom {r : ℕ} (g : EuclideanSpace ℝ (Fin r) → ℝ) : Set (EuclideanSpace ℝ (Fin r)) :=
+@[expose] def conjDom {r : ℕ} (g : EuclideanSpace ℝ (Fin r) → ℝ) :
+    Set (EuclideanSpace ℝ (Fin r)) :=
   {y | fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin r))) (fun u ↦ (g u : EReal)) y ≠ ⊤}
 
 /-- Membership characterization for `conjDom g`. -/
@@ -94,24 +97,40 @@ theorem neg_apply_zero_le_conjReal {r : ℕ} {g : EuclideanSpace ℝ (Fin r) →
 
 /-- Primal–dual gap kernel `Q(zTilde, z) = (f xTilde + ⟪B xTilde, y⟫ - g*(y)) -
 (f x + ⟪B x, yTilde⟫ - g*(yTilde))`. -/
-def primalDualQ {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (g : EuclideanSpace ℝ (Fin r) → ℝ)
-    (B : Matrix (Fin r) (Fin d) ℝ)
+@[expose] def primalDualQ {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+    (g : EuclideanSpace ℝ (Fin r) → ℝ) (B : Matrix (Fin r) (Fin d) ℝ)
     (zTilde z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin r)) : ℝ :=
   (f zTilde.1 + ⟪B.toEuclideanLin zTilde.1, z.2⟫_ℝ - conjReal g z.2) -
     (f z.1 + ⟪B.toEuclideanLin z.1, zTilde.2⟫_ℝ - conjReal g zTilde.2)
 
+/-- Defining formula for `primalDualQ`. -/
+theorem primalDualQ_def {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+    (g : EuclideanSpace ℝ (Fin r) → ℝ) (B : Matrix (Fin r) (Fin d) ℝ)
+    (zTilde z : EuclideanSpace ℝ (Fin d) × EuclideanSpace ℝ (Fin r)) :
+    primalDualQ f g B zTilde z =
+      (f zTilde.1 + ⟪B.toEuclideanLin zTilde.1, z.2⟫_ℝ - conjReal g z.2) -
+        (f z.1 + ⟪B.toEuclideanLin z.1, zTilde.2⟫_ℝ - conjReal g zTilde.2) := rfl
+
 /-- Partial primal–dual gap `sup_{z ∈ B₁ × B₂} Q((xTilde, yTilde), z)`. -/
-def partialPrimalDualGap {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+@[expose] def partialPrimalDualGap {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
     (g : EuclideanSpace ℝ (Fin r) → ℝ) (B : Matrix (Fin r) (Fin d) ℝ)
     (B₁ : Set (EuclideanSpace ℝ (Fin d))) (B₂ : Set (EuclideanSpace ℝ (Fin r)))
     (xTilde : EuclideanSpace ℝ (Fin d)) (yTilde : EuclideanSpace ℝ (Fin r)) : ℝ :=
   sSup {t : ℝ | ∃ z ∈ B₁ ×ˢ B₂, primalDualQ f g B (xTilde, yTilde) z = t}
 
+/-- Defining formula for `partialPrimalDualGap`. -/
+theorem partialPrimalDualGap_def {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+    (g : EuclideanSpace ℝ (Fin r) → ℝ) (B : Matrix (Fin r) (Fin d) ℝ)
+    (B₁ : Set (EuclideanSpace ℝ (Fin d))) (B₂ : Set (EuclideanSpace ℝ (Fin r)))
+    (xTilde : EuclideanSpace ℝ (Fin d)) (yTilde : EuclideanSpace ℝ (Fin r)) :
+    partialPrimalDualGap f g B B₁ B₂ xTilde yTilde =
+      sSup {t : ℝ | ∃ z ∈ B₁ ×ˢ B₂, primalDualQ f g B (xTilde, yTilde) z = t} := rfl
+
 /-- Saddle-point condition for the min-max problem `min_x max_y f(x) + ⟪B x, y⟫ - g*(y)` on
 `ℝ^d × conjDom g`. -/
-def IsSaddlePoint {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (g : EuclideanSpace ℝ (Fin r) → ℝ)
-    (B : Matrix (Fin r) (Fin d) ℝ) (xHat : EuclideanSpace ℝ (Fin d))
-    (yHat : EuclideanSpace ℝ (Fin r)) : Prop :=
+@[expose] def IsSaddlePoint {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
+    (g : EuclideanSpace ℝ (Fin r) → ℝ) (B : Matrix (Fin r) (Fin d) ℝ)
+    (xHat : EuclideanSpace ℝ (Fin d)) (yHat : EuclideanSpace ℝ (Fin r)) : Prop :=
   yHat ∈ conjDom g ∧
     ∀ (x : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin r)), y ∈ conjDom g →
       f xHat + ⟪B.toEuclideanLin xHat, y⟫_ℝ - conjReal g y ≤
@@ -119,7 +138,19 @@ def IsSaddlePoint {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ) (g : Eucl
       f xHat + ⟪B.toEuclideanLin xHat, yHat⟫_ℝ - conjReal g yHat ≤
         f x + ⟪B.toEuclideanLin x, yHat⟫_ℝ - conjReal g yHat
 
-/-- At a saddle point `zHat = (xHat, yHat)`, `0 ≤ Q(\tilde{z}, zHat)` for any `\tilde{y} ∈ dom(g*)`.
+/-- Characterization of `IsSaddlePoint`. -/
+theorem isSaddlePoint_iff {d r : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
+    {g : EuclideanSpace ℝ (Fin r) → ℝ} {B : Matrix (Fin r) (Fin d) ℝ}
+    {xHat : EuclideanSpace ℝ (Fin d)} {yHat : EuclideanSpace ℝ (Fin r)} :
+    IsSaddlePoint f g B xHat yHat ↔
+      yHat ∈ conjDom g ∧
+        ∀ (x : EuclideanSpace ℝ (Fin d)) (y : EuclideanSpace ℝ (Fin r)), y ∈ conjDom g →
+          f xHat + ⟪B.toEuclideanLin xHat, y⟫_ℝ - conjReal g y ≤
+            f xHat + ⟪B.toEuclideanLin xHat, yHat⟫_ℝ - conjReal g yHat ∧
+          f xHat + ⟪B.toEuclideanLin xHat, yHat⟫_ℝ - conjReal g yHat ≤
+            f x + ⟪B.toEuclideanLin x, yHat⟫_ℝ - conjReal g yHat := Iff.rfl
+
+/-- At a saddle point `zHat = (xHat, yHat)`, `0 ≤ Q(zTilde, zHat)` for any `yTilde ∈ dom(g*)`.
 -/
 theorem IsSaddlePoint.primalDualQ_nonneg {d r : ℕ} {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {g : EuclideanSpace ℝ (Fin r) → ℝ} {B : Matrix (Fin r) (Fin d) ℝ}
@@ -255,8 +286,8 @@ theorem lemma1_gap_identity {d r : ℕ} (f : EuclideanSpace ℝ (Fin d) → ℝ)
   intro s s'
   have hs' : s' = apdfpStep grad_f g B lam (θ k) (γ k) s :=
     apdfpIter_succ_of_one_le grad_f g B lam θ γ x₁ y₁ hk
-  have hxAg : s'.xAg = (1 - θ k) • s.xAg + θ k • s'.x := by rw [hs']; rfl
-  have hyAg : s'.yAg = (1 - θ k) • s.yAg + θ k • s'.y := by rw [hs']; rfl
+  have hxAg : s'.xAg = (1 - θ k) • s.xAg + θ k • s'.x := by rw [hs', apdfpStep_xAg]
+  have hyAg : s'.yAg = (1 - θ k) • s.yAg + θ k • s'.y := by rw [hs', apdfpStep_yAg]
   simp only [primalDualQ, hxAg, hyAg, map_add, LinearMap.map_smul, inner_add_left,
     inner_add_right, real_inner_smul_left, real_inner_smul_right]
   ring
@@ -305,11 +336,11 @@ theorem lemma2_primal_dual_estimate {d r : ℕ}
   have hs' : s' = apdfpStep grad_f g B lam (θ k) (γ k) s :=
     apdfpIter_succ_of_one_le grad_f g B lam θ γ x₁ y₁ hk
   set xMd : EuclideanSpace ℝ (Fin d) := apdfpXMd (θ k) s
-  have hxAg : s'.xAg = (1 - θ k) • s.xAg + θ k • s'.x := by rw [hs']; rfl
-  have hyAg : s'.yAg = (1 - θ k) • s.yAg + θ k • s'.y := by rw [hs']; rfl
+  have hxAg : s'.xAg = (1 - θ k) • s.xAg + θ k • s'.x := by rw [hs', apdfpStep_xAg]
+  have hyAg : s'.yAg = (1 - θ k) • s.yAg + θ k • s'.y := by rw [hs', apdfpStep_yAg]
   have hxNext : s'.x = s.x - (γ k / θ k) • grad_f xMd - (γ k / θ k) • Bᵀ.toEuclideanLin s'.y := by
-    rw [hs']; rfl
-  -- Part A: Primal estimate `\eqref{primaleq3}`
+    rw [hs', apdfpStep_x]
+  -- Part A: Primal estimate (Eq. (6.6), `main.tex:800-806`)
   have hprimal_eq :
       grad_f xMd + Bᵀ.toEuclideanLin s'.y + (θ k / γ k) • (s'.x - s.x) = 0 := by
     have hdiff : s'.x - s.x = -(γ k / θ k) • (grad_f xMd + Bᵀ.toEuclideanLin s'.y) := by
@@ -360,7 +391,7 @@ theorem lemma2_primal_dual_estimate {d r : ℕ}
         (θ k ^ 2 / (2 * γ k)) * (‖s.x - x‖ ^ 2 - ‖s'.x - x‖ ^ 2 - ‖s'.x - s.x‖ ^ 2) := by
       rw [← hinner_3pt_x]; ring
     linarith
-  -- Part B: Dual estimate `\eqref{dualeq3}`
+  -- Part B: Dual estimate (Eq. (6.9), `main.tex:831-838`)
   obtain ⟨hg_prop, hg_epi, hg_lsc⟩ := convex_coe_properties hg_conv hg_lip.continuous
   have hg_conj_prop := isProper_fenchelConjugate_innerₗ hg_prop hg_epi hg_lsc
   have hg_conj_epi := convex_epigraph_fenchelConjugate (innerₗ _) (fun u ↦ (g u : EReal))
@@ -371,7 +402,7 @@ theorem lemma2_primal_dual_estimate {d r : ℕ}
   have hyNext_def : s'.y = proximalMap
       (fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin r))) (fun u ↦ (g u : EReal))) τ
       ((lam * θ k / γ k) • B.toEuclideanLin (apdfpXBar grad_f B (θ k) (γ k) s) + s.y) := by
-    rw [hs']; rfl
+    rw [hs', apdfpStep_y]
   have hsub_y := smul_sub_proximalMap_mem_subdifferential hg_conj_prop hg_conj_epi hg_conj_lsc
     hτ_pos ((lam * θ k / γ k) • B.toEuclideanLin (apdfpXBar grad_f B (θ k) (γ k) s) + s.y)
   rw [← hyNext_def] at hsub_y
@@ -493,14 +524,14 @@ theorem lemma3_combined_estimate {d r : ℕ}
 
 end OneStepLemmas
 
-/-! ### 3. Theorem 1 and Corollary 1 -/
+/-! ### 3. Theorem 3.2 and Corollary 3.3 -/
 
 section ConvergenceTheorems
 
 /-- Admissible APDFP step-size conditions for 1-indexed sequences `θ, γ : ℕ → ℝ`:
 `θ 1 = 1`, `0 < θ k`, `0 < γ k`, `γ k * L_f ≤ 1`, coupling inequalities on consecutive ratios,
 and monotonicity and uniform boundedness of `(γ k / θ k)^2`. -/
-def IsAdmissibleAPDFPParams (L_f : ℝ) (θ γ : ℕ → ℝ) : Prop :=
+@[expose] def IsAdmissibleAPDFPParams (L_f : ℝ) (θ γ : ℕ → ℝ) : Prop :=
   θ 1 = 1 ∧
   (∀ k, 1 ≤ k → 0 < θ k) ∧
   (∀ k, 1 ≤ k → 0 < γ k ∧ γ k * L_f ≤ 1) ∧
@@ -508,6 +539,17 @@ def IsAdmissibleAPDFPParams (L_f : ℝ) (θ γ : ℕ → ℝ) : Prop :=
   (∀ k, 1 ≤ k → γ k / γ (k + 1) ≤ 1 / (1 - θ (k + 1))) ∧
   Monotone (fun k : ℕ ↦ (γ (k + 1) / θ (k + 1)) ^ 2) ∧
   ∃ C : ℝ, ∀ k, 1 ≤ k → (γ k / θ k) ^ 2 ≤ C
+
+/-- Characterization of `IsAdmissibleAPDFPParams`. -/
+theorem isAdmissibleAPDFPParams_iff {L_f : ℝ} {θ γ : ℕ → ℝ} :
+    IsAdmissibleAPDFPParams L_f θ γ ↔
+      θ 1 = 1 ∧
+      (∀ k, 1 ≤ k → 0 < θ k) ∧
+      (∀ k, 1 ≤ k → 0 < γ k ∧ γ k * L_f ≤ 1) ∧
+      (∀ k, 1 ≤ k → γ (k + 1) / γ k ≤ θ (k + 1) ^ 2 / (θ k ^ 2 * (1 - θ (k + 1)))) ∧
+      (∀ k, 1 ≤ k → γ k / γ (k + 1) ≤ 1 / (1 - θ (k + 1))) ∧
+      Monotone (fun k : ℕ ↦ (γ (k + 1) / θ (k + 1)) ^ 2) ∧
+      ∃ C : ℝ, ∀ k, 1 ≤ k → (γ k / θ k) ^ 2 ≤ C := Iff.rfl
 
 namespace IsAdmissibleAPDFPParams
 
@@ -544,7 +586,8 @@ private lemma apdfpIter_y_and_yAg_mem_conjDom {d r : ℕ}
   induction k, hk using Nat.le_induction with
   | base =>
     have hs2 : apdfpIter grad_f g B lam θ γ x₁ y₁ 2 =
-        apdfpStep grad_f g B lam (θ 1) (γ 1) ⟨x₁, y₁, x₁, y₁⟩ := rfl
+        apdfpStep grad_f g B lam (θ 1) (γ 1) ⟨x₁, y₁, x₁, y₁⟩ := by
+      rw [apdfpIter_succ_of_one_le _ _ _ _ _ _ _ _ le_rfl, apdfpIter_one]
     have hy2 : (apdfpIter grad_f g B lam θ γ x₁ y₁ 2).y ∈ conjDom g := by
       rw [hs2]
       exact apdfpStep_y_mem_conjDom grad_f hg_conv hg_cont B hlam_pos
@@ -565,7 +608,7 @@ private lemma apdfpIter_y_and_yAg_mem_conjDom {d r : ℕ}
     have hyAg' : (apdfpIter grad_f g B lam θ γ x₁ y₁ (k + 1 + 1)).yAg =
         (1 - θ (k + 1)) • (apdfpIter grad_f g B lam θ γ x₁ y₁ (k + 1)).yAg +
           θ (k + 1) • (apdfpIter grad_f g B lam θ γ x₁ y₁ (k + 1 + 1)).y := by
-      rw [hs']; rfl
+      rw [hs', apdfpStep_yAg]
     refine ⟨hy', ?_⟩
     rw [hyAg']
     exact (convex_conjDom g) ih.2 hy' (sub_nonneg.mpr (hp.theta_le_one (by omega)))
@@ -654,7 +697,7 @@ nonempty bounded sets `B₁, B₂` with `B₂ ⊆ conjDom g` containing a saddle
 primal–dual gap at `(x_{k+1}^{ag}, y_{k+1}^{ag})` is bounded by
 `(θ_k^2 / (2 γ_k)) Ω₁ + (γ_k / 2) (ρ_max(I - λ B Bᵀ) / λ) Ω₂` for constants `Ω₁, Ω₂ ≥ 0`
 independent of `k`. -/
-theorem theorem1_apdfp_convergence {d r : ℕ} [NeZero r]
+theorem theorem1_apdfp_convergence {d r : ℕ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {L_f : ℝ}
     {g : EuclideanSpace ℝ (Fin r) → ℝ} {K : ℝ≥0} (B : Matrix (Fin r) (Fin d) ℝ)
@@ -1020,7 +1063,7 @@ theorem theorem1_apdfp_convergence {d r : ℕ} [NeZero r]
 /-- Explicit step-size schedule `θ_k = 2 / (k + 1)` and `γ_k = 1 / (L_f + c k)` (`0 < c < L_f`)
 satisfies `IsAdmissibleAPDFPParams` and yields the `O(L_f / k^2)` accelerated partial primal–dual
 gap rate. -/
-theorem corollary1_apdfp_rate {d r : ℕ} [NeZero r]
+theorem corollary1_apdfp_rate {d r : ℕ}
     {f : EuclideanSpace ℝ (Fin d) → ℝ}
     {grad_f : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)} {L_f c : ℝ}
     {g : EuclideanSpace ℝ (Fin r) → ℝ} {K : ℝ≥0} (B : Matrix (Fin r) (Fin d) ℝ)

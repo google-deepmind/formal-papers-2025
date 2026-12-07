@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,7 +14,7 @@ public import Mathlib.GroupTheory.Perm.Fin
 /-!
 # Identities for Graphical Functions (`sectextedge`, `sectpermute`, `sectproduct`)
 
-Section 7 of `arXiv:2504.05850v1` (`gft2.tex:798--915`):
+Section 7 of `arXiv:2504.05850v2` (`gft2.tex:798--915`):
 * Section 7.1 (`\label{sectextedge}`): adding external edges `addExternalEdge`, factorization of
   three-point integrals and graphical functions, and Example `\label{exextedge}` ($1 \times 2$
   contraction and $5 \times 2$ extension matrices for an external spin-1 edge from $1$ to $z$).
@@ -40,7 +40,7 @@ Section 7 of `arXiv:2504.05850v1` (`gft2.tex:798--915`):
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 7
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 7
 (`\label{sectextedge}`, `\label{exextedge}`, `\label{sectpermute}`, `\label{expermext}`,
 `\label{sectproduct}`, lines 798--915).
 

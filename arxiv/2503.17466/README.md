@@ -1,7 +1,9 @@
 # Global Hypoellipticity and Solvability with Loss of Derivatives on the Torus
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of André Kowacs and Alexandre Kirilov,
-*Global Hypoellipticity and Solvability with Loss of Derivatives on the Torus* (`arXiv:2503.17466v2`,
+*Global Hypoellipticity and Solvability with Loss of Derivatives on the Torus* (`arXiv:2503.17466v3`,
 staged source `main_v2.tex`).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ staged source `main_v2.tex`).
 - **Title**: *Global hypoellipticity and solvability with loss of derivatives on the torus*
 - **Author(s)**: André Kowacs, Alexandre Kirilov
 - **Copyright**: Copyright © 2025 André Kowacs, Alexandre Kirilov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.17466v2 (`arXiv:2503.17466v2`, staged `main_v2.tex`); DOI: https://doi.org/10.1016/j.jfa.2025.111231; Journal of Functional Analysis
+- **Source**: https://arxiv.org/abs/2503.17466v3 (`arXiv:2503.17466v3`, staged `main_v2.tex`); DOI: https://doi.org/10.1016/j.jfa.2025.111231; Journal of Functional Analysis
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -88,7 +90,7 @@ counterexample theorems and sharp repairs proved under standard Lean axioms.
 ## Formalization Notes
 
 This section records verified statement and proof discrepancies identified in the staged source
-`main_v2.tex` (`arXiv:2503.17466v2`, André Kowacs and
+`main_v2.tex` (`arXiv:2503.17466v3`, André Kowacs and
 Alexandre Kirilov, *Global Hypoellipticity and Solvability with Loss of Derivatives on the Torus*).
 Each discrepancy is accompanied by a public counterexample theorem and a sharp repaired theorem
 proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

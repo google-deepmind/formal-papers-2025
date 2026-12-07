@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amirmohammad Farzaneh, Matteo Zecchin,
    Osvaldo Simeone, "Synthetic Counterfactual Labels for Efficient Conformal Counterfactual
-   Inference", arXiv:2509.04112 (v1), https://arxiv.org/abs/2509.04112. Original paper copyright
+   Inference", arXiv:2509.04112 (v3), https://arxiv.org/abs/2509.04112. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Probability.Moments.SubGaussian
 # Hoeffding Concentration and High-Probability Coverage Guarantees for SP-CCI
 
 Formalizes Section 4.2, Eq. (17), Proposition 4.1 (Eq. (20)), and Proposition 4.2
-(Eqs. (21)–(22)) from `neurips_2026.tex` (`arXiv:2509.04112v1`) under standard Lean axioms:
+(Eqs. (21)–(22)) from `neurips_2026.tex` (`arXiv:2509.04112v3`) under standard Lean axioms:
 right-continuity, feasibility, attainment, measurability, weight-perturbation bounds,
 `debiasedLossUCB_hoeffding_{lt,ge}`, `spcci_high_prob_coverage`,
 `abs_integral_approxDebiasedLossEst_sub_le`, and `approx_spcci_high_prob_coverage`.

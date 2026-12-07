@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ Evaluating `\ell_F(\Phi[u]) = 0` on the family of global smooth exponential trav
 solutions `u_{p,s}(t, x, y) = \exp(p x + y - s p t) + s y` of `\mathcal{D}(u_t) = J(u,
 \mathcal{D}u)`, this module completes the polynomial normal form from
 `symBase_bilinear_spatial_tests` to prove Proposition 3 of Oleg I. Morozov, *Nonlocal conservation
-laws for the two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v2`,
+laws for the two-dimensional Euler equation in vorticity form* (`arXiv:2507.22578v1`,
 lines 288–314):
 
 * `contactSymmetry_normal_form`: every `C^4` infinitesimal contact symmetry `\Phi : Jet1 → ℝ`

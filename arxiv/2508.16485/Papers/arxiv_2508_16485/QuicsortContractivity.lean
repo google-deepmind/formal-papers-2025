@@ -37,7 +37,8 @@ This module completes Appendix B and Section 2.5 (`thm:main_contractivity_theore
 * In `thm:main_contractivity_theorem`, the compiled display omits the `√2` Cauchy–Schwarz factor
   when converting from `‖W_{n+1}‖_{L₂}² + ‖Z_{n+1}‖_{L₂}²` to `‖W_{n+1}‖_{L₂} + ‖Z_{n+1}‖_{L₂}`.
   We prove both the exact `ℓ²` exponential contraction (without `√2`) and the `√2`-factor `ℓ¹`
-  form.
+  form, and refute the `√2`-free `ℓ¹` bound for an actual `quicsortNext` step in
+  `erratum_quicsortNext_contractivity_omits_sqrt_two`.
 -/
 
 public section
@@ -263,6 +264,18 @@ def quicsortContractK (γ u m M₁ w : ℝ) : ℝ :=
   let α₀ := quicsortContractRate0 γ u m M₁ w
   (1 + |a1| + K1) * (1 + |a2| + K2) + K1 + K2 + (|a1| + K1) * (|a2| + K2) +
     2 * K3 + 2 * α₀ ^ 2 + 1
+
+theorem quicsortContractK_def (γ u m M₁ w : ℝ) :
+    quicsortContractK γ u m M₁ w =
+      let a1 := quicsortMap1Rate0 γ u m M₁ w
+      let a2 := quicsortMap2Rate0 γ u m M₁ w
+      let K1 := quicsortMap1K γ u m M₁ w
+      let K2 := quicsortMap2K γ u m M₁ w
+      let K3 := quicsortCorrK γ u M₁ w
+      let α₀ := quicsortContractRate0 γ u m M₁ w
+      (1 + |a1| + K1) * (1 + |a2| + K2) + K1 + K2 + (|a1| + K1) * (|a2| + K2) +
+        2 * K3 + 2 * α₀ ^ 2 + 1 := by
+  rw [quicsortContractK]
 
 theorem quicsortContractK_pos {γ u m M₁ w : ℝ} (hu : 0 ≤ u) (hM : 0 ≤ M₁) (hw0 : 0 ≤ w)
     (hw : w < γ / 2) : 0 < quicsortContractK γ u m M₁ w := by
@@ -654,6 +667,151 @@ theorem quicsortContractRate_pos_of_gamma_sq {γ u m M₁ : ℝ} (hγ : 0 < γ) 
     (mul_le_mul_of_nonneg_left hh2 hK.le).trans_eq (by field_simp)
   rw [quicsortContractRate_def]
   linarith
+
+/-- Counterexample showing that the literal `ℓ¹` contraction of `thm:main_contractivity_theorem`
+(without `√2`) fails for an actual `quicsortNext` step on `quadraticPotential 1` in `ℝ²`
+(`γ = 2`, `u = 1`, `w = 0`) for every sufficiently small `h > 0`. -/
+theorem erratum_quicsortNext_contractivity_omits_sqrt_two :
+    let f : EuclideanSpace ℝ (Fin 2) → ℝ := quadraticPotential 1
+    let X₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+    let V₀ : EuclideanSpace ℝ (Fin 2) := 0
+    let γ : ℝ := 2
+    let u : ℝ := 1
+    let w : ℝ := 0
+    0 < quicsortContractRate0 γ u 1 1 w ∧
+    ∃ h₀ : ℝ, 0 < h₀ ∧ h₀ ≤ 1 ∧
+      ∀ h : ℝ, 0 < h → h ≤ h₀ →
+        let qX := quicsortNext f γ u h X₀ V₀ 0 0 0
+        let qY := quicsortNext f γ u h 0 0 0 0 0
+        let α := quicsortContractRate γ u 1 1 w h
+        0 < α ∧
+        Real.exp (-α * h) * (‖coordW w X₀ V₀ 0 0‖ + ‖coordZ (γ - w) X₀ V₀ 0 0‖) <
+          ‖coordW w qX.1 qX.2 qY.1 qY.2‖ + ‖coordZ (γ - w) qX.1 qX.2 qY.1 qY.2‖ := by
+  intro f X₀ V₀ γ u w
+  have hα0_gt : (1 / 4 : ℝ) < quicsortContractRate0 γ u 1 1 w := by
+    rw [quicsortContractRate0_def]
+    simp only [γ, u, w, sub_zero, mul_one, sub_self, mul_zero, zero_pow (by norm_num : 2 ≠ 0)]
+    rw [lambdaMinus_def]
+    have hsqrt : Real.sqrt 3 < 7 / 4 := by rw [Real.sqrt_lt' (by norm_num)]; norm_num
+    have hsqrt_lo : (3 / 2 : ℝ) < Real.sqrt 3 := by rw [Real.lt_sqrt (by norm_num)]; norm_num
+    have hle1 : (3 - Real.sqrt 3) / 6 * 4 ≤ 1 := by linarith
+    have hmin1 : min (4 - 1 : ℝ) (min 1 ((3 - Real.sqrt 3) / 6 * 4)) =
+        (3 - Real.sqrt 3) / 6 * 4 := by
+      rw [min_eq_right hle1, min_eq_right (by linarith)]
+    have hmin2 : min ((2 : ℝ) ^ 2 - 1) (min 1 ((3 - Real.sqrt 3) / 6 * (2 : ℝ) ^ 2)) =
+        (3 - Real.sqrt 3) / 6 * 4 := by
+      have hsq4 : (2 : ℝ) ^ 2 = 4 := by norm_num
+      rw [hsq4]; exact hmin1
+    rw [hmin2]
+    linarith
+  have hK : 0 < quicsortContractK γ u 1 1 w :=
+    quicsortContractK_pos (m := (1 : ℝ)) zero_le_one zero_le_one le_rfl (by norm_num : w < γ / 2)
+  let h₀ : ℝ := min (1 / 100 : ℝ)
+    (quicsortContractRate0 γ u 1 1 w / (2 * quicsortContractK γ u 1 1 w))
+  refine ⟨by linarith, h₀, lt_min (by norm_num) (div_pos (by linarith) (by positivity)),
+    (min_le_left _ _).trans (by norm_num), ?_⟩
+  intro h hh0 hhle
+  have hh_small : h ≤ 1 / 100 := le_trans hhle (min_le_left _ _)
+  have hh_rate : h ≤ quicsortContractRate0 γ u 1 1 w / (2 * quicsortContractK γ u 1 1 w) :=
+    le_trans hhle (min_le_right _ _)
+  have hKh : quicsortContractK γ u 1 1 w * h ≤ quicsortContractRate0 γ u 1 1 w / 2 :=
+    (mul_le_mul_of_nonneg_left hh_rate hK.le).trans_eq (by field_simp)
+  have hα_ge : quicsortContractRate0 γ u 1 1 w / 2 ≤ quicsortContractRate γ u 1 1 w h := by
+    rw [quicsortContractRate_def]; linarith
+  have hα_gt : (1 / 8 : ℝ) < quicsortContractRate γ u 1 1 w h := by linarith
+  refine ⟨by linarith, ?_⟩
+  have hqY : quicsortNext f γ u h 0 0 0 0 0 = (0, 0) := by
+    simp [quicsortNext_def, quicsortXNext_def, quicsortVNext_def, quicsortV2_def,
+      quicsortX2_def, quicsortX1_def, quicsortV1_def, quicsortC_def, f, gradient_quadraticPotential]
+  have hW0 : coordW w X₀ V₀ 0 0 = 0 := by simp [coordW_def, w, V₀]
+  have hZ0 : coordZ (γ - w) X₀ V₀ 0 0 = (2 : ℝ) • X₀ := by simp [coordZ_def, γ, w, V₀]
+  have hnormX0 : ‖X₀‖ = 1 := by simp [X₀]
+  rw [hqY, hW0, hZ0, norm_zero, zero_add, norm_smul,
+    Real.norm_of_nonneg (by norm_num : (0 : ℝ) ≤ 2), hnormX0, mul_one]
+  have hqX1 : (quicsortNext f γ u h X₀ V₀ 0 0 0).1 =
+      (1 - (1 / 2 : ℝ) * phiFn γ h 1 lambdaPlus * h -
+        (1 / 2 : ℝ) * phiFn γ h 1 lambdaMinus * h *
+          (1 - phiFn γ h 1 (1 / 3 : ℝ) * h)) • X₀ := by
+    simp only [quicsortNext_def, quicsortXNext_def, quicsortX2_def, quicsortX1_def,
+      quicsortV1_def, quicsortC_def, f, u, V₀, smul_zero, add_zero, sub_zero,
+      gradient_quadraticPotential, one_smul, mul_one]
+    ext i
+    simp [PiLp.sub_apply, PiLp.smul_apply]
+    ring
+  have hqX2 : (quicsortNext f γ u h X₀ V₀ 0 0 0).2 =
+      (-((1 / 2 : ℝ) * phiFn γ h 0 lambdaPlus * h) -
+        (1 / 2 : ℝ) * phiFn γ h 0 lambdaMinus * h *
+          (1 - phiFn γ h 1 (1 / 3 : ℝ) * h)) • X₀ := by
+    simp only [quicsortNext_def, quicsortVNext_def, quicsortV2_def, quicsortX2_def,
+      quicsortX1_def, quicsortV1_def, quicsortC_def, f, u, V₀, smul_zero, add_zero, sub_zero,
+      gradient_quadraticPotential, one_smul, mul_one]
+    ext i
+    simp [PiLp.sub_apply, PiLp.smul_apply]
+    ring
+  set a : ℝ := 1 - (1 / 2 : ℝ) * phiFn γ h 1 lambdaPlus * h -
+    (1 / 2 : ℝ) * phiFn γ h 1 lambdaMinus * h * (1 - phiFn γ h 1 (1 / 3 : ℝ) * h)
+  set b : ℝ := -((1 / 2 : ℝ) * phiFn γ h 0 lambdaPlus * h) -
+    (1 / 2 : ℝ) * phiFn γ h 0 lambdaMinus * h * (1 - phiFn γ h 1 (1 / 3 : ℝ) * h)
+  have hW1 : coordW w (quicsortNext f γ u h X₀ V₀ 0 0 0).1
+      (quicsortNext f γ u h X₀ V₀ 0 0 0).2 0 0 = b • X₀ := by
+    rw [coordW_def, hqX2]; simp [w]
+  have hZ1 : coordZ (γ - w) (quicsortNext f γ u h X₀ V₀ 0 0 0).1
+      (quicsortNext f γ u h X₀ V₀ 0 0 0).2 0 0 = (2 * a + b) • X₀ := by
+    rw [coordZ_def, hqX1, hqX2]; simp [γ, w, add_smul, smul_smul]
+  rw [hW1, hZ1, norm_smul, norm_smul, hnormX0, mul_one, mul_one]
+  have htri : 2 * a ≤ ‖b‖ + ‖2 * a + b‖ := by
+    have h1 : -b ≤ ‖b‖ := by rw [Real.norm_eq_abs]; exact neg_le_abs b
+    have h2 : 2 * a + b ≤ ‖2 * a + b‖ := by rw [Real.norm_eq_abs]; exact le_abs_self _
+    linarith
+  have hlp0 : 0 ≤ lambdaPlus := by rw [lambdaPlus_def]; positivity
+  have hlm0 : 0 ≤ lambdaMinus := by
+    rw [lambdaMinus_def]
+    have hsqrt3 : Real.sqrt 3 ≤ 3 := by rw [Real.sqrt_le_left (by norm_num)]; norm_num
+    linarith
+  have hphi1_le : ∀ x : ℝ, phiFn γ h 1 x ≤ x * h := fun x ↦ by
+    rw [phiFn_one]
+    have hexp : 1 - x * γ * h ≤ Real.exp (-x * γ * h) := by
+      linarith [Real.add_one_le_exp (-x * γ * h)]
+    rw [div_le_iff₀ (by norm_num : (0 : ℝ) < γ)]
+    nlinarith
+  have hphi1_lp : phiFn γ h 1 lambdaPlus ≤ lambdaPlus * h := hphi1_le lambdaPlus
+  have hphi1_lm : phiFn γ h 1 lambdaMinus ≤ lambdaMinus * h := hphi1_le lambdaMinus
+  have hphi1_lm0 : 0 ≤ phiFn γ h 1 lambdaMinus :=
+    phiFn_nonneg (by norm_num) (le_of_lt hh0) hlm0 1
+  have hphi1_13_0 : 0 ≤ phiFn γ h 1 (1 / 3 : ℝ) :=
+    phiFn_nonneg (by norm_num) (le_of_lt hh0) (by norm_num) 1
+  have ha_ge : 1 - (1 / 2 : ℝ) * h ^ 2 ≤ a := by
+    have hsum : lambdaPlus + lambdaMinus = 1 := lambdaPlus_add_lambdaMinus
+    have hterm1 : (1 / 2 : ℝ) * phiFn γ h 1 lambdaPlus * h ≤ (1 / 2 : ℝ) * lambdaPlus * h ^ 2 := by
+      nlinarith
+    have hterm2 : (1 / 2 : ℝ) * phiFn γ h 1 lambdaMinus * h *
+        (1 - phiFn γ h 1 (1 / 3 : ℝ) * h) ≤ (1 / 2 : ℝ) * lambdaMinus * h ^ 2 := by
+      have hfac0 : 0 ≤ (1 / 2 : ℝ) * phiFn γ h 1 lambdaMinus * h := by positivity
+      have hsub1 : 1 - phiFn γ h 1 (1 / 3 : ℝ) * h ≤ 1 := by nlinarith
+      have h1 := mul_le_mul_of_nonneg_left hsub1 hfac0
+      nlinarith
+    dsimp [a]
+    nlinarith
+  have hexp_le : Real.exp (-quicsortContractRate γ u 1 1 w h * h) ≤
+      Real.exp (-((1 / 8 : ℝ) * h)) := by
+    apply Real.exp_le_exp.mpr
+    nlinarith
+  have hexp_inv : Real.exp (-((1 / 8 : ℝ) * h)) ≤ 1 / (1 + (1 / 8 : ℝ) * h) := by
+    rw [Real.exp_neg, one_div]
+    have hpos : (0 : ℝ) < 1 + (1 / 8 : ℝ) * h := by linarith
+    have hle : 1 + (1 / 8 : ℝ) * h ≤ Real.exp ((1 / 8 : ℝ) * h) := by
+      linarith [Real.add_one_le_exp ((1 / 8 : ℝ) * h)]
+    simpa [one_div] using inv_anti₀ hpos hle
+  have hmain : 2 / (1 + (1 / 8 : ℝ) * h) < 2 * (1 - (1 / 2 : ℝ) * h ^ 2) := by
+    rw [div_lt_iff₀ (by linarith)]
+    nlinarith
+  calc
+    Real.exp (-quicsortContractRate γ u 1 1 w h * h) * 2
+      ≤ (1 / (1 + (1 / 8 : ℝ) * h)) * 2 := by nlinarith
+    _ = 2 / (1 + (1 / 8 : ℝ) * h) := by ring
+    _ < 2 * (1 - (1 / 2 : ℝ) * h ^ 2) := hmain
+    _ ≤ 2 * a := by linarith
+    _ ≤ ‖b‖ + ‖2 * a + b‖ := htri
 
 end MainContraction
 

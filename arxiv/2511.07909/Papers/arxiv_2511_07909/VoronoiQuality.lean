@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengjun Xu, Takashi Goda, "Constructive
-   quasi-uniform sequences over triangles", arXiv:2511.07909 (v1),
-   https://arxiv.org/abs/2511.07909v1, DOI: https://doi.org/10.1090/mcom/4259.
+   quasi-uniform sequences over triangles", arXiv:2511.07909 (v2),
+   https://arxiv.org/abs/2511.07909v2, DOI: https://doi.org/10.1090/mcom/4259.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ public import Papers.arxiv_2511_07909.VoronoiGreedy
 import PaperLib.MeasureTheory.OptimalTransport.SemiDiscreteVoronoi
 
 /-!
-# Voronoi Vertex Triangle Quality and Hölder Approximation (`arXiv:2511.07909v1`, §3.1.1)
+# Voronoi Vertex Triangle Quality and Hölder Approximation (`arXiv:2511.07909v2`, §3.1.1)
 
 This module formalizes Proposition 3.5 (`prop:good-sub`), Remark 3.6 (the asymptotic `π / 6` angle
 bound), and the Section 3.1.1 Hölder piecewise-constant approximation bounds for Voronoi-guided
-greedy packing (`arXiv:2511.07909v1`), under standard Lean axioms (`propext`, `Classical.choice`,
+greedy packing (`arXiv:2511.07909v2`), under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 * **Proposition 3.5 & Remark 3.6**: `vg_voronoiVertex_triangle_sin_angle_ge` and

@@ -3,7 +3,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Marco Zank, "A note on the space-time
 variational formulation for the wave equation with source term in $L^2(Q)$", arXiv:2512.23807
-(arXiv:2512.23807v1), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
+(arXiv:2512.23807v2), https://arxiv.org/abs/2512.23807. Original paper copyright (c) 2026 Marco
 Zank, licensed under Creative Commons Attribution 4.0 International (CC BY 4.0,
 https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Function.Lp.Norm
 
 This module defines the weak homogeneous initial velocity condition `HasZeroInitVelocity`
 ($\partial_t v(\cdot, 0) = 0$ in $[H^1_0(\Omega)]'$) from Section 3 of Marco Zank's paper
-(`arXiv:2512.23807v1`, `zank.tex`, lines 132–134), extends
+(`arXiv:2512.23807v2`, `zank.tex`, lines 132–134), extends
 `HasZeroInitVelocity v 0` from smooth temporal test functions with $\eta(T) = 0$ to arbitrary
 $g \in L^2(0, T)$ via backward primitives `tailInt`, and proves the Fubini triangular symmetry
 identities used in the unconditional Lions–Magenes uniqueness proof.
@@ -45,7 +45,7 @@ identities used in the unconditional Lions–Magenes uniqueness proof.
 
 ## Source correspondence
 
-Corresponds to `zank.tex` (`arXiv:2512.23807v1`):
+Corresponds to `zank.tex` (`arXiv:2512.23807v2`):
 * Section 3, weak initial velocity trace $\partial_t v(\cdot, 0) = 0$ (lines 132–134)
 
 -/

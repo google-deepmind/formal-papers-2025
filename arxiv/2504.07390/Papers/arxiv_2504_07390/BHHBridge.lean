@@ -31,6 +31,14 @@ and 288–289) unconditionally under standard Lean axioms:
   `\varepsilon`-approximate unitary `t`-design, proved from `TauCeti`'s unitary irreducible
   decomposition and Schur orthogonality (`\lambda_{\min}^+(J(\Phi_{\mathrm{Haar}}^{(t)})) \ge`
   `q^{-t}`).
+* `diamondNorm_twirlChannelLM_sub_le`, `IsApproxUnitaryDesign.isAdditiveApproxUnitaryDesign`,
+  and `IsRelativeApproxUnitaryDesign.traceNorm_twirlChannelAncilla_sub_le_of_posSemidef`: the
+  diamond-norm (additive-error) clause of Brandão–Harrow–Horodecki (2016) Lemma 4, proving
+  `\|\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}\|_\diamond \le q^t \|M_\nu^{(t)} -`
+  `M_{\mathrm{Haar}}^{(t)}\|_{\mathrm{op}} \le \varepsilon / q^t \le \varepsilon`, and
+  `\|(\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}) \otimes \mathrm{id}_\kappa(\rho)\|_1`
+  `\le \varepsilon \cdot \mathrm{Re}\,\mathrm{tr}(\rho)` for every finite ancilla `\kappa` and
+  positive semidefinite state `\rho`.
 -/
 
 public section
@@ -41,13 +49,6 @@ open scoped MeasureTheory InnerProductSpace
 namespace Papers.arxiv_2504_07390
 
 section BHHBridge
-
-private lemma opNormMat_eq_norm_toEuclideanCLM {n : Type*} [Fintype n] [DecidableEq n]
-    (A : Matrix n n ℂ) :
-    opNormMat A = ‖Matrix.toEuclideanCLM (𝕜 := ℂ) A‖ := by
-  open scoped Matrix.Norms.L2Operator in
-  rw [opNormMat_eq_l2OpNorm, Matrix.l2_opNorm_def]
-  congr 1
 
 /-- Frobenius (Hilbert–Schmidt) norm upper bound on the `L^2` operator norm:
 `\|A\|_{\mathrm{op}}^2 \le \sum_{i, j} \|A_{i, j}\|^2`. -/
@@ -224,18 +225,22 @@ private lemma exists_linearIsometryEquiv_intertwining
 private noncomputable def tensorPowerContRep (ι : Type*) [Fintype ι] [DecidableEq ι] (t : ℕ) :
     ContRepresentation ℂ (Matrix.unitaryGroup ι ℂ) (EuclideanSpace ℂ (Fin t → ι)) :=
   ContRepresentation.ofMonoidHom
-    { toFun := fun U ↦ Matrix.toEuclideanCLM (𝕜 := ℂ) (tensorPowerMat (U : Matrix ι ι ℂ) t)
-      map_one' := by simp [tensorPowerMat_one]
+    { toFun := fun U ↦
+        Matrix.toEuclideanCLM (𝕜 := ℂ) (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)))
+      map_one' := by
+        change Matrix.toEuclideanCLM (𝕜 := ℂ)
+            (Matrix.piKronecker (fun _ : Fin t ↦ (1 : Matrix ι ι ℂ))) = 1
+        rw [Matrix.piKronecker_one, map_one]
       map_mul' := fun U V ↦ by
         change Matrix.toEuclideanCLM (𝕜 := ℂ)
-            (tensorPowerMat ((U : Matrix ι ι ℂ) * (V : Matrix ι ι ℂ)) t) = _
-        rw [tensorPowerMat_mul, map_mul] }
+            (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ) * (V : Matrix ι ι ℂ))) = _
+        rw [← Matrix.piKronecker_mul, map_mul] }
 
 private lemma continuous_tensorPowerContRep (ι : Type*) [Fintype ι] [DecidableEq ι] (t : ℕ) :
     Continuous (tensorPowerContRep ι t) := by
   have hmat : Continuous (fun U : Matrix.unitaryGroup ι ℂ ↦
-      tensorPowerMat (U : Matrix ι ι ℂ) t) :=
-    (continuous_tensorPowerMat t).comp continuous_subtype_val
+      Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ))) :=
+    (continuous_piKronecker_const t).comp continuous_subtype_val
   let L : Matrix (Fin t → ι) (Fin t → ι) ℂ →ₗ[ℂ]
       (EuclideanSpace ℂ (Fin t → ι) →L[ℂ] EuclideanSpace ℂ (Fin t → ι)) :=
     (Matrix.toEuclideanCLM (𝕜 := ℂ) (n := Fin t → ι)).toAlgEquiv.toLinearEquiv.toLinearMap
@@ -245,19 +250,21 @@ private lemma isUnitary_tensorPowerContRep (ι : Type*) [Fintype ι] [DecidableE
     (tensorPowerContRep ι t).IsUnitary := by
   rw [ContRepresentation.isUnitary_iff_norm_map]
   intro U v
-  have hunit : (tensorPowerMat (U : Matrix ι ι ℂ) t)ᴴ * tensorPowerMat (U : Matrix ι ι ℂ) t = 1 :=
-    Matrix.mem_unitaryGroup_iff'.mp (tensorPowerMat_mem_unitaryGroup U.2 t)
+  have hunit : (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)))ᴴ *
+      Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) = 1 :=
+    Matrix.mem_unitaryGroup_iff'.mp (piKronecker_const_mem_unitaryGroup U.2 t)
   have hsq : ‖tensorPowerContRep ι t U v‖ ^ 2 = ‖v‖ ^ 2 := by
     have hinner : ⟪tensorPowerContRep ι t U v, tensorPowerContRep ι t U v⟫_ℂ = ⟪v, v⟫_ℂ := by
       have h1 : tensorPowerContRep ι t U v =
-          Matrix.toEuclideanCLM (𝕜 := ℂ) (tensorPowerMat (U : Matrix ι ι ℂ) t) v := rfl
+          Matrix.toEuclideanCLM (𝕜 := ℂ)
+            (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ))) v := rfl
       rw [h1]
       simp only [EuclideanSpace.inner_eq_star_dotProduct, Matrix.ofLp_toEuclideanCLM]
       rw [dotProduct_comm, dotProduct_comm v.ofLp]
-      have hcalc : star (tensorPowerMat (U : Matrix ι ι ℂ) t *ᵥ v.ofLp) ⬝ᵥ
-            (tensorPowerMat (U : Matrix ι ι ℂ) t *ᵥ v.ofLp) =
-          star v.ofLp ⬝ᵥ (((tensorPowerMat (U : Matrix ι ι ℂ) t)ᴴ *
-            tensorPowerMat (U : Matrix ι ι ℂ) t) *ᵥ v.ofLp) := by
+      have hcalc : star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) *ᵥ v.ofLp) ⬝ᵥ
+            (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) *ᵥ v.ofLp) =
+          star v.ofLp ⬝ᵥ (((Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)))ᴴ *
+            Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ))) *ᵥ v.ofLp) := by
         rw [Matrix.star_mulVec, Matrix.dotProduct_mulVec, Matrix.vecMul_vecMul,
           Matrix.dotProduct_mulVec]
       rw [hcalc, hunit, Matrix.one_mulVec]
@@ -405,7 +412,7 @@ private lemma fLp_ae_eq_trace_matrix {K : Type*} [Fintype K] (t : ℕ)
       fun g ↦ ∑ p : (Fin t → ι) × (Fin t → ι),
         ⟪EuclideanSpace.basisFun (Fin t → ι) ℂ p.1,
           T (EuclideanSpace.basisFun (Fin t → ι) ℂ p.2)⟫_ℂ *
-          star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2) := by
+          star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2) := by
   let G := Matrix.unitaryGroup ι ℂ
   let ρ := tensorPowerContRep ι t
   let hρ_cont := continuous_tensorPowerContRep ι t
@@ -440,14 +447,16 @@ private lemma fLp_ae_eq_trace_matrix {K : Type*} [Fintype K] (t : ℕ)
   refine Finset.sum_congr rfl fun a _ ↦ ?_
   rw [inner_smul_right]
   have hcoeff : ⟪(ρ g).toLinearMap (eStd c), eStd a⟫_ℂ =
-      star (tensorPowerMat (g : Matrix ι ι ℂ) t a c) := by
+      star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) a c) := by
     rw [← inner_conj_symm, ← Complex.star_def]
     congr 1
     rw [EuclideanSpace.basisFun_inner]
     dsimp only [eStd, ρ, tensorPowerContRep]
     rw [EuclideanSpace.basisFun_apply]
-    change (Matrix.toEuclideanCLM (𝕜 := ℂ) (tensorPowerMat (g : Matrix ι ι ℂ) t)
-      (EuclideanSpace.single c 1)).ofLp a = tensorPowerMat (g : Matrix ι ι ℂ) t a c
+    change (Matrix.toEuclideanCLM (𝕜 := ℂ)
+        (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)))
+      (EuclideanSpace.single c 1)).ofLp a =
+      Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) a c
     rw [Matrix.ofLp_toEuclideanCLM, Matrix.mulVec, dotProduct]
     simp [EuclideanSpace.single, PiLp.single_apply]
   rw [hcoeff]
@@ -521,7 +530,8 @@ private lemma exists_choi_haar_spectral_split (t : ℕ)
       x = x₀ + x_perp ∧
       (∀ U : Matrix.unitaryGroup ι ℂ,
         ∑ p : (Fin t → ι) × (Fin t → ι),
-          star (x₀ p) * tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2 = 0) ∧
+          star (x₀ p) *
+            Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2 = 0) ∧
       (∑ p : (Fin t → ι) × (Fin t → ι), ‖x_perp p‖ ^ 2) ≤
         ((Fintype.card ι : ℝ) ^ t) * (star x ⬝ᵥ (choiMatrix (haarProbUnitary ι) t *ᵥ x)).re := by
   classical
@@ -840,7 +850,8 @@ private lemma exists_choi_haar_spectral_split (t : ℕ)
   · -- Part (i): x₀ is annihilated by U^{⊗ t} for every U ∈ G.
     have hae_zero :
         (fun g : G ↦ ∑ p : (Fin t → ι) × (Fin t → ι),
-          x₀ p * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2)) =ᵐ[TauCeti.haarProb G] 0 := by
+          x₀ p * star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2))
+          =ᵐ[TauCeti.haarProb G] 0 := by
       have h1 := fLp_ae_eq_trace_matrix t bW TX
       have h2 := fLp_ae_eq_trace_matrix t bW Tperp
       change (fLp TX : G → ℂ) =ᵐ[TauCeti.haarProb G] _ at h1
@@ -848,9 +859,11 @@ private lemma exists_choi_haar_spectral_split (t : ℕ)
       rw [hfLp_Tperp_eq] at h2
       filter_upwards [h1, h2] with g hg1 hg2
       have heq : (∑ p : (Fin t → ι) × (Fin t → ι),
-            ⟪eStd p.1, TX (eStd p.2)⟫_ℂ * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2)) =
+            ⟪eStd p.1, TX (eStd p.2)⟫_ℂ *
+              star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2)) =
           ∑ p : (Fin t → ι) × (Fin t → ι),
-            ⟪eStd p.1, Tperp (eStd p.2)⟫_ℂ * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2) :=
+            ⟪eStd p.1, Tperp (eStd p.2)⟫_ℂ *
+              star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2) :=
         hg1.symm.trans hg2
       simp only [Pi.zero_apply, x₀, Pi.sub_apply, sub_mul, Finset.sum_sub_distrib, x_perp]
       have hTXp : ∀ p : (Fin t → ι) × (Fin t → ι), x p = ⟪eStd p.1, TX (eStd p.2)⟫_ℂ :=
@@ -858,20 +871,22 @@ private lemma exists_choi_haar_spectral_split (t : ℕ)
       simp_rw [hTXp]
       exact sub_eq_zero.mpr heq
     have hcont : Continuous (fun g : G ↦ ∑ p : (Fin t → ι) × (Fin t → ι),
-        x₀ p * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2)) := by
-      have htp : Continuous (fun g : G ↦ tensorPowerMat (g : Matrix ι ι ℂ) t) :=
-        (continuous_tensorPowerMat t).comp continuous_subtype_val
+        x₀ p * star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2)) := by
+      have htp : Continuous (fun g : G ↦
+          Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ))) :=
+        (continuous_piKronecker_const t).comp continuous_subtype_val
       have hterm : ∀ p : (Fin t → ι) × (Fin t → ι),
-          Continuous (fun g : G ↦ x₀ p * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2)) :=
+          Continuous (fun g : G ↦
+            x₀ p * star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2)) :=
         fun p ↦ continuous_const.mul
           (continuous_star.comp ((continuous_apply p.2).comp ((continuous_apply p.1).comp htp)))
       fun_prop
     have hforall : ∀ g : G, ∑ p : (Fin t → ι) × (Fin t → ι),
-        x₀ p * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2) = 0 := by
+        x₀ p * star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2) = 0 := by
       intro g₀
       by_contra hne
       let s : Set G := {g : G | ∑ p : (Fin t → ι) × (Fin t → ι),
-        x₀ p * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2) ≠ 0}
+        x₀ p * star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2) ≠ 0}
       have hs_open : IsOpen s := isOpen_ne_fun hcont continuous_const
       have hs_pos : 0 < TauCeti.haarProb G s := hs_open.measure_pos (TauCeti.haarProb G) ⟨g₀, hne⟩
       have hs_zero : TauCeti.haarProb G s = 0 := MeasureTheory.ae_iff.mp hae_zero
@@ -884,7 +899,7 @@ private lemma exists_choi_haar_spectral_split (t : ℕ)
     have hfLp_norm_sq : ‖fLp TX‖ ^ 2 = (star x ⬝ᵥ (choiMatrix (haarProbUnitary ι) t *ᵥ x)).re := by
       have hae : (fLp TX : G → ℂ) =ᵐ[TauCeti.haarProb G]
           fun g : G ↦ ∑ p : (Fin t → ι) × (Fin t → ι),
-            x p * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2) := by
+            x p * star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2) := by
         have h1 := fLp_ae_eq_trace_matrix t bW TX
         change (fLp TX : G → ℂ) =ᵐ[TauCeti.haarProb G] _ at h1
         filter_upwards [h1] with g hg
@@ -895,7 +910,8 @@ private lemma exists_choi_haar_spectral_split (t : ℕ)
       rw [choiMatrix_quadForm]
       let f_quad : Matrix.unitaryGroup ι ℂ → ℝ := fun U ↦
         ‖∑ p : (Fin t → ι) × (Fin t → ι),
-          star (x p) * tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2‖ ^ 2
+          star (x p) *
+            Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2‖ ^ 2
       have hre_quad : (∫ U : Matrix.unitaryGroup ι ℂ, (f_quad U : ℂ) ∂haarProbUnitary ι).re =
           ∫ U : Matrix.unitaryGroup ι ℂ, f_quad U ∂haarProbUnitary ι := by
         have hcast : (∫ U : Matrix.unitaryGroup ι ℂ, (f_quad U : ℂ) ∂haarProbUnitary ι) =
@@ -941,9 +957,9 @@ private lemma exists_choi_haar_spectral_split (t : ℕ)
       rw [hg]
       have hstar :
           ‖∑ p : (Fin t → ι) × (Fin t → ι),
-            x p * star (tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2)‖ =
+            x p * star (Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2)‖ =
           ‖∑ p : (Fin t → ι) × (Fin t → ι),
-            star (x p) * tensorPowerMat (g : Matrix ι ι ℂ) t p.1 p.2‖ := by
+            star (x p) * Matrix.piKronecker (fun _ : Fin t ↦ (g : Matrix ι ι ℂ)) p.1 p.2‖ := by
         rw [← norm_star]
         congr 1
         simp [star_sum, star_mul']
@@ -1113,18 +1129,20 @@ theorem IsApproxUnitaryDesign.isRelativeApproxUnitaryDesign
         simp only [Matrix.mulVec, dotProduct, Pi.zero_apply]
         have h0 : ∀ q : (Fin t → ι) × (Fin t → ι),
             choiMatrix η t p q = ∫ U : Matrix.unitaryGroup ι ℂ,
-              tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2 *
-                star (tensorPowerMat (U : Matrix ι ι ℂ) t q.1 q.2) ∂η :=
+              Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2 *
+                star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) q.1 q.2) ∂η :=
           fun q ↦ choiMatrix_apply_integral η t p.1 p.2 q.1 q.2
         simp_rw [h0]
         have h1 : ∑ q : (Fin t → ι) × (Fin t → ι),
             (∫ U : Matrix.unitaryGroup ι ℂ,
-              tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2 *
-                star (tensorPowerMat (U : Matrix ι ι ℂ) t q.1 q.2) ∂η) * x₀ q =
+              Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2 *
+                star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) q.1 q.2) ∂η) *
+              x₀ q =
             ∫ U : Matrix.unitaryGroup ι ℂ,
-              tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2 *
+              Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2 *
                 star (∑ q : (Fin t → ι) × (Fin t → ι),
-                  star (x₀ q) * tensorPowerMat (U : Matrix ι ι ℂ) t q.1 q.2) ∂η := by
+                  star (x₀ q) *
+                    Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) q.1 q.2) ∂η := by
           simp_rw [star_sum, star_mul', star_star, Finset.mul_sum]
           rw [MeasureTheory.integral_finsetSum]
           · refine Finset.sum_congr rfl fun q _ ↦ ?_
@@ -1136,10 +1154,11 @@ theorem IsApproxUnitaryDesign.isRelativeApproxUnitaryDesign
               (((continuous_apply (p.2, q.2)).comp (continuous_apply (p.1, q.1))).comp
                 (continuous_momentKernel_unitary t)).mul continuous_const
             have hcont' : Continuous (fun U : Matrix.unitaryGroup ι ℂ ↦
-                tensorPowerMat (U : Matrix ι ι ℂ) t p.1 p.2 *
-                  (x₀ q * star (tensorPowerMat (U : Matrix ι ι ℂ) t q.1 q.2))) := by
+                Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) p.1 p.2 *
+                  (x₀ q *
+                    star (Matrix.piKronecker (fun _ : Fin t ↦ (U : Matrix ι ι ℂ)) q.1 q.2))) := by
               convert hcont using 1
-              ext U; simp only [momentKernel_apply, tensorPowerMat_apply]; ring
+              ext U; simp only [momentKernel_apply, Matrix.piKronecker_apply]; ring
             exact hcont'.integrable_of_hasCompactSupport (μ := η)
               (HasCompactSupport.of_compactSpace _)
         rw [h1]
@@ -1244,6 +1263,231 @@ theorem IsApproxUnitaryDesign.isRelativeApproxUnitaryDesign
       have hre_le := Complex.re_le_norm
         (star x ⬝ᵥ ((choiMatrix ν t - choiMatrix (haarProbUnitary ι) t) *ᵥ x))
       linarith
+
+/-- Hilbert–Schmidt contraction bound for the ancilla-extended twirling difference
+`((\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}) \otimes \mathrm{id}_\kappa)(X)`: for every
+finite ancilla index type `\kappa`,
+`\|((\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}) \otimes \mathrm{id}_\kappa)(X)\|_2 \le`
+`\|M_\nu^{(t)} - M_{\mathrm{Haar}}^{(t)}\|_{\mathrm{op}} \|X\|_2`. -/
+theorem hsNormMat_tensorId_twirlChannelLM_sub_le {κ : Type*} [Fintype κ]
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ)
+    (X : Matrix (κ × (Fin t → ι)) (κ × (Fin t → ι)) ℂ) :
+    hsNormMat
+        (PaperLib.QuantumChannel.tensorId κ
+          (twirlChannelLM ν t - twirlChannelLM (haarProbUnitary ι) t) X) ≤
+      opNormMat (residualOp ν t) * hsNormMat X := by
+  let Φ := twirlChannelLM ν t - twirlChannelLM (haarProbUnitary ι) t
+  let e : (κ × (Fin t → ι)) ≃ ((Fin t → ι) × κ) := Equiv.prodComm κ (Fin t → ι)
+  let X' : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ := X.submatrix e.symm e.symm
+  let D : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ :=
+    twirlChannelAncilla ν t X' - twirlChannelAncilla (haarProbUnitary ι) t X'
+  have htensor : PaperLib.QuantumChannel.tensorId κ Φ X = D.submatrix e e := by
+    ext ⟨r, a⟩ ⟨s, b⟩
+    change PaperLib.QuantumChannel.tensorId κ
+        (twirlChannelLM ν t - twirlChannelLM (haarProbUnitary ι) t) X (r, a) (s, b) = _
+    rw [tensorId_sub, Matrix.sub_apply, tensorId_twirlChannelLM, tensorId_twirlChannelLM]
+    simp [D, X', e]
+  have hD_entry : ∀ (a b : Fin t → ι) (r s : κ),
+      D (a, r) (b, s) =
+        (residualOp ν t *ᵥ fun cd : (Fin t → ι) × (Fin t → ι) ↦ X' (cd.1, r) (cd.2, s)) (a, b) := by
+    intro a b r s
+    simp only [D, Matrix.sub_apply, twirlChannelAncilla_apply, residualOp_eq,
+      Matrix.mulVec, dotProduct, Fintype.sum_prod_type]
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun c _ ↦ ?_
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun d _ ↦ ?_
+    rw [choiMatrix_apply, choiMatrix_apply, ← haarMomentOp_eq_momentOp]
+    dsimp only; rw [sub_mul]
+  have hslice : ∀ r s : κ,
+      ∑ a : Fin t → ι, ∑ b : Fin t → ι, ‖D (a, r) (b, s)‖ ^ 2 ≤
+        opNormMat (residualOp ν t) ^ 2 *
+          ∑ c : Fin t → ι, ∑ d : Fin t → ι, ‖X' (c, r) (d, s)‖ ^ 2 := by
+    intro r s
+    let x : EuclideanSpace ℂ ((Fin t → ι) × (Fin t → ι)) :=
+      WithLp.toLp 2 fun cd : (Fin t → ι) × (Fin t → ι) ↦ X' (cd.1, r) (cd.2, s)
+    have hlhs : ∑ a : Fin t → ι, ∑ b : Fin t → ι, ‖D (a, r) (b, s)‖ ^ 2 =
+        ‖Matrix.toEuclideanCLM (𝕜 := ℂ) (residualOp ν t) x‖ ^ 2 := by
+      rw [EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun a _ ↦ Finset.sum_congr rfl fun b _ ↦ ?_
+      rw [hD_entry a b r s, Matrix.ofLp_toEuclideanCLM]
+    have hnorm := ContinuousLinearMap.le_opNorm
+      (Matrix.toEuclideanCLM (𝕜 := ℂ) (residualOp ν t)) x
+    rw [← opNormMat_eq_norm_toEuclideanCLM] at hnorm
+    have hsq := pow_le_pow_left₀ (norm_nonneg _) hnorm 2
+    rw [mul_pow, ← hlhs, EuclideanSpace.norm_sq_eq, Fintype.sum_prod_type] at hsq
+    exact hsq
+  have hswap : ∀ (f : (Fin t → ι) × κ → (Fin t → ι) × κ → ℝ),
+      (∑ ar, ∑ bs, f ar bs) =
+        ∑ r : κ, ∑ s : κ, ∑ a : Fin t → ι, ∑ b : Fin t → ι, f (a, r) (b, s) := by
+    intro f; simp_rw [Fintype.sum_prod_type]; rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun r _ ↦ ?_
+    conv_lhs => arg 2; ext a; rw [Finset.sum_comm]
+    exact Finset.sum_comm
+  have hhs_sq : hsNormMat D ^ 2 ≤ (opNormMat (residualOp ν t) * hsNormMat X') ^ 2 := by
+    rw [hsNormMat_sq_eq_sum, hswap, mul_pow, hsNormMat_sq_eq_sum, hswap]
+    calc
+      ∑ r : κ, ∑ s : κ, ∑ a : Fin t → ι, ∑ b : Fin t → ι, ‖D (a, r) (b, s)‖ ^ 2
+        ≤ ∑ r : κ, ∑ s : κ, opNormMat (residualOp ν t) ^ 2 *
+            ∑ c : Fin t → ι, ∑ d : Fin t → ι, ‖X' (c, r) (d, s)‖ ^ 2 :=
+          Finset.sum_le_sum fun r _ ↦ Finset.sum_le_sum fun s _ ↦ hslice r s
+      _ = opNormMat (residualOp ν t) ^ 2 *
+            ∑ r : κ, ∑ s : κ, ∑ c : Fin t → ι, ∑ d : Fin t → ι, ‖X' (c, r) (d, s)‖ ^ 2 := by
+          simp_rw [← Finset.mul_sum]
+  have hD_le : hsNormMat D ≤ opNormMat (residualOp ν t) * hsNormMat X' := by
+    nlinarith [hsNormMat_nonneg D,
+      mul_nonneg (opNormMat_nonneg (residualOp ν t)) (hsNormMat_nonneg X')]
+  rw [htensor, hsNormMat_submatrix_equiv e D]
+  simpa [X', hsNormMat_submatrix_equiv e.symm X] using hD_le
+
+/-- Diamond-norm bound in terms of the moment-operator residual (`main.tex` L161):
+`\|\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}\|_\diamond \le`
+`q^t \|M_\nu^{(t)} - M_{\mathrm{Haar}}^{(t)}\|_{\mathrm{op}}`. -/
+theorem diamondNorm_twirlChannelLM_sub_le
+    (ν : Measure (Matrix.unitaryGroup ι ℂ)) (t : ℕ) :
+    PaperLib.QuantumChannel.diamondNorm
+        (twirlChannelLM ν t - twirlChannelLM (haarProbUnitary ι) t) ≤
+      (Fintype.card ι : ℝ) ^ t * opNormMat (residualOp ν t) := by
+  refine diamondNorm_le_bound _ fun X hX ↦ ?_
+  let Φ := twirlChannelLM ν t - twirlChannelLM (haarProbUnitary ι) t
+  have hsqrt : Real.sqrt (Fintype.card ((Fin t → ι) × (Fin t → ι)) : ℝ) =
+      (Fintype.card ι : ℝ) ^ t := by
+    have hcard :
+        (Fintype.card ((Fin t → ι) × (Fin t → ι)) : ℝ) = ((Fintype.card ι : ℝ) ^ t) ^ 2 := by
+      simp [Fintype.card_prod, Fintype.card_fin, sq]
+    rw [hcard, Real.sqrt_sq (pow_nonneg (Nat.cast_nonneg _) t)]
+  calc
+    (PaperLib.QuantumChannel.tensorId (Fin t → ι) Φ X).traceNorm
+      ≤ Real.sqrt (Fintype.card ((Fin t → ι) × (Fin t → ι)) : ℝ) *
+          hsNormMat (PaperLib.QuantumChannel.tensorId (Fin t → ι) Φ X) :=
+        traceNorm_le_sqrt_card_mul_hsNormMat _
+    _ = (Fintype.card ι : ℝ) ^ t *
+          hsNormMat (PaperLib.QuantumChannel.tensorId (Fin t → ι) Φ X) := by rw [hsqrt]
+    _ ≤ (Fintype.card ι : ℝ) ^ t * (opNormMat (residualOp ν t) * hsNormMat X) :=
+        mul_le_mul_of_nonneg_left (hsNormMat_tensorId_twirlChannelLM_sub_le ν t X)
+          (pow_nonneg (Nat.cast_nonneg _) t)
+    _ ≤ (Fintype.card ι : ℝ) ^ t * (opNormMat (residualOp ν t) * 1) :=
+        mul_le_mul_of_nonneg_left
+          (mul_le_mul_of_nonneg_left (le_trans (hsNormMat_le_traceNorm X) hX) (opNormMat_nonneg _))
+          (pow_nonneg (Nat.cast_nonneg _) t)
+    _ = (Fintype.card ι : ℝ) ^ t * opNormMat (residualOp ν t) := by ring
+
+/-- **Brandão–Harrow–Horodecki (2016) Lemma 4 (diamond-norm / additive-error clause)**
+(referenced in `main.tex` L161): any `\varepsilon`-approximate unitary `t`-design in the
+moment-operator sense satisfies the sharpened diamond-norm bound
+`\|\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}\|_\diamond \le \varepsilon / q^t` whenever
+`q \ge 1` or `t = 0`. -/
+theorem IsApproxUnitaryDesign.isAdditiveApproxUnitaryDesign_div_pow
+    {ν : Measure (Matrix.unitaryGroup ι ℂ)} {t : ℕ} {ε : ℝ}
+    (hqt : 0 < Fintype.card ι ∨ t = 0)
+    (hdesign : IsApproxUnitaryDesign ν t ε) :
+    IsAdditiveApproxUnitaryDesign ν t (ε / (Fintype.card ι : ℝ) ^ t) := by
+  rw [isApproxUnitaryDesign_iff] at hdesign
+  rcases hdesign with ⟨hε, hnorm⟩
+  have hqt_pos : (0 : ℝ) < (Fintype.card ι : ℝ) ^ t := by
+    rcases hqt with hq | rfl
+    · exact pow_pos (by exact_mod_cast hq) t
+    · simp
+  rw [isAdditiveApproxUnitaryDesign_iff]
+  refine ⟨div_nonneg hε hqt_pos.le, le_trans (diamondNorm_twirlChannelLM_sub_le ν t) ?_⟩
+  calc
+    (Fintype.card ι : ℝ) ^ t * opNormMat (residualOp ν t)
+      ≤ (Fintype.card ι : ℝ) ^ t * (ε / (Fintype.card ι : ℝ) ^ (2 * t)) :=
+        mul_le_mul_of_nonneg_left hnorm hqt_pos.le
+    _ = ε / (Fintype.card ι : ℝ) ^ t := by
+        rw [two_mul, pow_add]; field_simp [hqt_pos.ne']
+
+/-- **Brandão–Harrow–Horodecki (2016) Lemma 4 (unconditional diamond-norm / additive-error
+clause)** (`main.tex` L161): any `\varepsilon`-approximate unitary `t`-design in the moment-operator
+sense (Definition 1) is unconditionally an additive-error `\varepsilon`-approximate unitary
+`t`-design (`\|\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}\|_\diamond \le \varepsilon`). -/
+theorem IsApproxUnitaryDesign.isAdditiveApproxUnitaryDesign
+    {ν : Measure (Matrix.unitaryGroup ι ℂ)} {t : ℕ} {ε : ℝ}
+    (hdesign : IsApproxUnitaryDesign ν t ε) :
+    IsAdditiveApproxUnitaryDesign ν t ε := by
+  by_cases hempty : Fintype.card ι = 0 ∧ t ≠ 0
+  · rw [isApproxUnitaryDesign_iff] at hdesign
+    rw [isAdditiveApproxUnitaryDesign_iff]
+    refine ⟨hdesign.1, ?_⟩
+    have h0 := diamondNorm_twirlChannelLM_sub_le ν t
+    have hpow0 : (Fintype.card ι : ℝ) ^ t = 0 := by rw [hempty.1, Nat.cast_zero, zero_pow hempty.2]
+    rw [hpow0, zero_mul] at h0
+    exact le_trans h0 hdesign.1
+  · have hqt : 0 < Fintype.card ι ∨ t = 0 := by
+      by_cases ht : t = 0
+      · exact Or.inr ht
+      · exact Or.inl (Nat.pos_of_ne_zero fun hq ↦ hempty ⟨hq, ht⟩)
+    have hqt_ge1 : (1 : ℝ) ≤ (Fintype.card ι : ℝ) ^ t := by
+      rcases hqt with hq | rfl
+      · exact one_le_pow₀ (by exact_mod_cast hq)
+      · simp
+    have hdiv := IsApproxUnitaryDesign.isAdditiveApproxUnitaryDesign_div_pow hqt hdesign
+    rw [isAdditiveApproxUnitaryDesign_iff] at hdiv ⊢
+    have hε0 : 0 ≤ ε := ((isApproxUnitaryDesign_iff ν t ε).mp hdesign).1
+    exact ⟨hε0, le_trans hdiv.2 (div_le_self hε0 hqt_ge1)⟩
+
+/-- **Relative-error implies additive trace-distance error on arbitrary ancilla states**: if `\nu`
+is a relative-error `\varepsilon`-approximate unitary `t`-design, then for every finite ancilla
+`\kappa` and every positive semidefinite operator `\rho`,
+`\|((\Phi_\nu^{(t)} - \Phi_{\mathrm{Haar}}^{(t)}) \otimes \mathrm{id}_\kappa)(\rho)\|_1 \le`
+`\varepsilon \cdot \mathrm{Re}\,\mathrm{tr}(\rho)`. -/
+theorem IsRelativeApproxUnitaryDesign.traceNorm_twirlChannelAncilla_sub_le_of_posSemidef
+    {ν : Measure (Matrix.unitaryGroup ι ℂ)} {t : ℕ} {ε : ℝ}
+    (hrel : IsRelativeApproxUnitaryDesign ν t ε)
+    {κ : Type*} [Fintype κ]
+    (ρ : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ)
+    (hρ : open scoped ComplexOrder in ρ.PosSemidef) :
+    (twirlChannelAncilla ν t ρ - twirlChannelAncilla (haarProbUnitary ι) t ρ).traceNorm ≤
+      ε * ρ.trace.re := by
+  open scoped MatrixOrder ComplexOrder in
+  let _ : IsProbabilityMeasure (haarProbUnitary ι) := haarProbUnitary_isProbabilityMeasure
+  let e : κ ≃ Fin (Fintype.card κ) := Fintype.equivFin κ
+  let E : ((Fin t → ι) × κ) ≃ ((Fin t → ι) × Fin (Fintype.card κ)) :=
+    Equiv.prodCongr (Equiv.refl (Fin t → ι)) e
+  let ρ' := ρ.submatrix E.symm E.symm
+  have hcp := ((isRelativeApproxUnitaryDesign_iff_cp ν t ε).mp hrel).2
+    (Fin (Fintype.card κ)) ρ' (hρ.submatrix E.symm)
+  let P : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ :=
+    (ε : ℂ) • twirlChannelAncilla (haarProbUnitary ι) t ρ
+  let W : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ :=
+    twirlChannelAncilla ν t ρ - twirlChannelAncilla (haarProbUnitary ι) t ρ
+  have hlo' : -P ≤ W := by
+    have hsm := (Matrix.le_iff.mp hcp.1).submatrix E
+    rw [Matrix.le_iff]
+    have heq : W - -P = (twirlChannelAncilla ν t ρ' -
+        ((1 - ε : ℝ) : ℂ) • twirlChannelAncilla (haarProbUnitary ι) t ρ').submatrix E E := by
+      ext ⟨a, r⟩ ⟨b, s⟩
+      simp [W, P, Matrix.submatrix_apply, E, twirlChannelAncilla_apply, ρ']
+      ring
+    rwa [heq]
+  have hhi' : W ≤ P := by
+    have hsm := (Matrix.le_iff.mp hcp.2).submatrix E
+    rw [Matrix.le_iff]
+    have heq : P - W = (((1 + ε : ℝ) : ℂ) • twirlChannelAncilla (haarProbUnitary ι) t ρ' -
+        twirlChannelAncilla ν t ρ').submatrix E E := by
+      ext ⟨a, r⟩ ⟨b, s⟩
+      simp [W, P, Matrix.submatrix_apply, E, twirlChannelAncilla_apply, ρ']
+      ring
+    rwa [heq]
+  have hP_tr : P.trace = (ε : ℂ) * (twirlChannelAncilla (haarProbUnitary ι) t ρ).trace := by
+    dsimp [P]
+    simp only [Matrix.trace, Matrix.diag, Matrix.smul_apply, Complex.real_smul, ← Finset.mul_sum]
+  have htr : P.trace.re = ε * ρ.trace.re := by
+    rw [hP_tr, Complex.re_ofReal_mul, trace_twirlChannelAncilla_eq]
+  exact htr ▸ traceNorm_le_re_trace_of_posSemidef_sandwiched hlo' hhi'
+
+/-- **Moment-operator design implies trace-distance bound on arbitrary ancilla states**:
+combining `IsApproxUnitaryDesign.isRelativeApproxUnitaryDesign` with
+`traceNorm_twirlChannelAncilla_sub_le_of_posSemidef`. -/
+theorem IsApproxUnitaryDesign.traceNorm_twirlChannelAncilla_sub_le_of_posSemidef
+    {ν : Measure (Matrix.unitaryGroup ι ℂ)} [IsFiniteMeasure ν] {t : ℕ} {ε : ℝ}
+    (hdesign : IsApproxUnitaryDesign ν t ε)
+    {κ : Type*} [Fintype κ]
+    (ρ : Matrix ((Fin t → ι) × κ) ((Fin t → ι) × κ) ℂ)
+    (hρ : open scoped ComplexOrder in ρ.PosSemidef) :
+    (twirlChannelAncilla ν t ρ - twirlChannelAncilla (haarProbUnitary ι) t ρ).traceNorm ≤
+      ε * ρ.trace.re :=
+  hdesign.isRelativeApproxUnitaryDesign.traceNorm_twirlChannelAncilla_sub_le_of_posSemidef ρ hρ
 
 end BHHBridge
 

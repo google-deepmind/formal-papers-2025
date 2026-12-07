@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper copyright
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Probability.Moments.Variance
 
 Conditional $\xi$-variance, joint $(\zeta, \hat{\eta})$-variance, and second-moment bounds for
 the outer mini-batch gradient estimator $\hat{g}_t^B$ (Lemma `\ref{thm: boundedmoment3}` in
-`arXiv:2503.22923v1`) under standard Lean axioms.
+`arXiv:2503.22923v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ the outer mini-batch gradient estimator $\hat{g}_t^B$ (Lemma `\ref{thm: boundedm
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Lemma `\ref{thm: boundedmoment3}` (`\eqref{bounded var1-1}`, Appendix L Eq.
   `\eqref{5th_bound_of_var}`, `\eqref{6th_bound_of_var}`): `outerNoiseConst`,

@@ -1,8 +1,10 @@
 # Formalization of `arXiv:2510.26426`: Note on Long Directed Cycles in Eulerian Digraphs
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Note on Long Directed Cycles in Eulerian Digraphs*
 - **Authors**: Jiangdong Ai, Gregory Gutin, Fankang He, Anders Yeo
-- **Source**: `arXiv:2510.26426` (2025-10-30 e-print in `main.tex`)
+- **Source**: `arXiv:2510.26426v1` (2025-10-30 e-print in `main.tex`)
 - **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) only; zero `sorry`s.
 
 ## Formalization Notes

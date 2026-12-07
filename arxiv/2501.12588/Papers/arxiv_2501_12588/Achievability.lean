@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aditya Narayan Ravi, Ilan Shomorony,
    "Fundamental Limits of Non-Adaptive Group Testing with Markovian Correlation",
-   arXiv:2501.12588 (v1), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
+   arXiv:2501.12588 (v3), https://arxiv.org/abs/2501.12588. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,11 +16,11 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 /-!
-# Per-Item Rate Achievability for Finite Block Sizes (`arXiv:2501.12588v1`)
+# Per-Item Rate Achievability for Finite Block Sizes (`arXiv:2501.12588v3`)
 
 Formalization of the finite-block-size per-item rate achievability theorem from Aditya Narayan
 Ravi and Ilan Shomorony, *"Fundamental Limits of Non-Adaptive Group Testing with Markovian
-Correlation"* (`arXiv:2501.12588v1`, Section IV-B and Appendix B).
+Correlation"* (`arXiv:2501.12588v3`, Section IV-B and Appendix B).
 
 ## Main declarations
 

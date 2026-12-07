@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleksandr Volkov, Nataliia Voinalovych, "On
-   a power series distribution with mean parameterization", arXiv:2511.00069 (v1),
+   a power series distribution with mean parameterization", arXiv:2511.00069 (v2),
    https://arxiv.org/abs/2511.00069, DOI: https://doi.org/10.24144/2616-7700.2025.47(2).22-27.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -59,12 +59,12 @@ decomposition, its Maclaurin series expansion on $(-1, 1)$, and its derivative f
 
 ## Source correspondence
 
-Formalized from `Volkov-Voinalovych.tex` (`arXiv:2511.00069v1`,
+Formalized from `Volkov-Voinalovych.tex` (`arXiv:2511.00069v2`,
 lines 45 and 103–120).
 
 ## Formalization Notes
 
-In `arXiv:2511.00069v1` (Abstract, line 45; Main result, lines 115 and 118; Ukrainian abstract,
+In `arXiv:2511.00069v2` (Abstract, line 45; Main result, lines 115 and 118; Ukrainian abstract,
 line 199), the coefficient of $y^m$ in the Maclaurin expansion of $(1 + \sqrt{1 - y})^{-1/2}$ is
 written with $(2m)!$ rather than $((2m)!)^2$ in the denominator:
 $$

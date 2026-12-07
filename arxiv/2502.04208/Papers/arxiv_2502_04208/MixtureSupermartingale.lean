@@ -18,7 +18,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # Mixture Prior Extensions for One-Sided Test Supermartingales
 
 This module formalizes the mixture prior extension in Section 3 (`\label{sec:discussion}`) of
-Grünwald and Koolen (`arXiv:2502.04208v1`) under standard Lean axioms:
+Grünwald and Koolen (`arXiv:2502.04208v2`) under standard Lean axioms:
 
 1. **Integrated statistic and process likelihood ratios**: `mixtureStatLR` and `mixtureLR`,
    representing `∫ δ', statLR f S δ₀ δ' t ∂W` and `∫ δ', L δ' n ω ∂W` under a prior measure `W`.
@@ -43,7 +43,7 @@ Grünwald and Koolen (`arXiv:2502.04208v1`) under standard Lean axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`):
 
 - `\label{eq:testmart}` and Section 3 (`\label{sec:discussion}`, mixture priors `W`):
   `mixtureStatLR`, `mixtureLR`, `monotoneOn_mixtureStatLR`,

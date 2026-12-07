@@ -1,5 +1,7 @@
 # Boundary Value Problem of Magnetically Insulated Diode (`arXiv:2505.02155`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below refer exclusively to compiled LaTeX in `sidsin1251arxivNEW.tex` (`arXiv:2505.02155`). Every discrepancy is paired with a compiling counterexample on genuine mathematical carriers in `Papers/arxiv_2505_02155/Errata.lean` (plus `EffectivePotentialRegimes.lean` and `DiodeIVPExistence.lean`) and a amended theorem in the corresponding module.
@@ -69,7 +71,7 @@ All entries below refer exclusively to compiled LaTeX in `sidsin1251arxivNEW.tex
 - **Title**: *Boundary value problem of magnetically insulated diode: existence of solutions and complex bifurcation*
 - **Author(s)**: Denis Sidorov, Alexander Sinitsyn, David Leguizamon, Liguo Wang (listed in the TeX source as Denis N. Sidorov, Aleksander V. Sinitsyn, Toledo Leguizamón, Liguo Wang)
 - **Copyright**: Copyright © 2025 Denis Sidorov, Alexander Sinitsyn, David Leguizamon, Liguo Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.02155 (`arXiv:2505.02155`); arXiv math.AP (2025)
+- **Source**: https://arxiv.org/abs/2505.02155 (`arXiv:2505.02155v2`); arXiv math.AP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

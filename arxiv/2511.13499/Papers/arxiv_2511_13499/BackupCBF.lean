@@ -17,16 +17,15 @@ public import Papers.arxiv_2511_13499.CompactSoftMin
 # Discretized and Smoothed Backup Control Barrier Functions
 
 Formalization of Section IV (`Connection to the BCBF Framework`,
-`ECC2025.tex`, lines 774–934: `\label{eq:BCBF_hatB}` line 783, `\label{eq:btilde}` line 796,
-`\label{eq:Scrit}` line 846, `\label{ass:BCBF}` line 849, Corollary 1 `\label{cor:softmin_bcbf}`
+`ECC2025.tex`, lines 774–934: Eq. (49) line 783, Eq. (51) line 796,
+Eq. (53) line 846, Assumption 2 line 849, Corollary 1
 line 867, and linear-gain recipe lines 922–926), together with Section II.C Eqs. (8)–(9)
 (lines 299–311), of Anil Alan and Bart De Schutter, "Uniform Feasibility For Smoothed Backup
 Control Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Discretized backup subconstraints and barriers (`ECC2025.tex`, Section II.C Eqs. (8)–(9)
-   lines 299–311, Section IV Eqs. (49)–(51) `\label{eq:BCBF_hatB}` line 783,
-   `\label{eq:btilde}` line 796)**:
+   lines 299–311, Section IV Eqs. (49)–(51), lines 781–798)**:
    `uniformTimeGrid` ($\tau_i$), `backupSubconstraint` ($b_i$), `discreteBackupBarrier`
    ($\hat{b}$), `discreteBackupSafeSet` ($\hat{\mathcal{B}}$), `smoothedBackupBarrier`
    ($\tilde{b}_\theta$), and `smoothedBackupSafeSet`.
@@ -35,12 +34,12 @@ Control Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with standard 
    \mathcal{B}_N$), `discreteBackupSafeSet_eq_backwardReachableSet_of_subset_interior`,
    `isCompact_discreteBackupSafeSet`, `contDiff_backupSubconstraint`, and
    `lieDeriv_backupSubconstraint`.
-3. **Backup-reachable boundary and Assumption 2 (`ECC2025.tex`, `\label{eq:Scrit}` line 846,
-   `\label{ass:BCBF}` line 849)**:
+3. **Backup-reachable boundary and Assumption 2 (`ECC2025.tex`, Eq. (53) line 846,
+   Assumption 2 line 849)**:
    `backupReachableBoundary` ($\mathcal{C} = \partial \mathcal{S} \cap \mathcal{B}_N$),
    `BackupBoundaryCondition` ($\forall y \in \mathcal{C},\; L_{F_b} h(y) > 0$), and
    `backupFilterSet`.
-4. **Repaired Corollary 1 (`\label{cor:softmin_bcbf}` line 867) and linear-gain safety-filter
+4. **Repaired Corollary 1 (`ECC2025.tex`, line 867) and linear-gain safety-filter
    feasibility (lines 922–926)**:
    `isCBF_smoothedBackupBarrier_of_closedLoopC1`, `isCBF_smoothedBackupBarrier_of_regularValue`,
    `isCBF_smoothedBackupBarrier`, `linearCBF_smoothedBackupBarrier_of_regularValue`,
@@ -73,14 +72,13 @@ Control Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with standard 
 
 * Source file: `ECC2025.tex` (`arXiv:2511.13499v2`).
 * Section II.C (Eqs. (8)–(9), lines 299–311) and
-  Section IV (lines 774–934, Eqs. (49)–(51), `\label{eq:BCBF_hatB}`
-  line 783, `\label{eq:btilde}` line 796, `\label{eq:Scrit}` line 846, `\label{ass:BCBF}`
-  line 849, `\label{cor:softmin_bcbf}` line 867, linear-gain recipe lines 922–926): all
+  Section IV (lines 774–934, Eqs. (49)–(51) lines 781–798, Eq. (53) line 846,
+  Assumption 2 line 849, Corollary 1 line 867, linear-gain recipe lines 922–926): all
   declarations in this module.
 
 ## Formalization Notes
 
-Corollary 1 (`\label{cor:softmin_bcbf}`, `ECC2025.tex`, lines 866–919) inherits the Section III.B
+Corollary 1 (`ECC2025.tex`, lines 866–919) inherits the Section III.B
 conditions (`CompactSoftMin`): (i) strict safety of $\mathcal{S}_b$ alone yields
 $L_{F_b} h_b(y) \ge 0$ rather than $L_{F_b} h_b(y) > 0$ on $\partial \mathcal{S}_b$, so strict
 positivity $L_{F_b} h_b > 0$ on $\partial \mathcal{S}_b$ is explicitly included; (ii) $0$ is
@@ -89,7 +87,7 @@ $h(\phi(x, \tau_i)) = 0$ implies $\phi(x, \tau_i) \in \partial \mathcal{S}$; and
 flow $\phi$ is formalized as a global two-sided flow `IsFlowOn F_b T ϕ` on `[-T, T]` so that
 `semigroup_backwardSet` and `C¹` pullback apply. In addition, the Section IV linear-gain recipe
 (`ECC2025.tex`, lines 922–926) invokes the repaired gain threshold `gammaStarRepaired` from
-`CompactSoftMin` (`\label{eq:gamma_star}`, lines 616–619). See `BackupCBFWitness` for both the 2D
+`CompactSoftMin` (Eq. (40), lines 616–619). See `BackupCBFWitness` for both the 2D
 double-integrator witnesses and the 1D `RegularValue h 0` counterexample.
 -/
 
@@ -334,7 +332,7 @@ end StructuralProperties
 section BackupBoundary
 
 /-- Backup-reachable boundary $\mathcal{C} = \partial \mathcal{S} \cap \mathcal{B}_N$
-(`ECC2025.tex`, `\label{eq:Scrit}` line 846). -/
+(`ECC2025.tex`, Eq. (53) line 846). -/
 public abbrev backupReachableBoundary := @Dynamics.backupReachableBoundary
 
 /-- Defining equality for `backupReachableBoundary`. -/
@@ -351,7 +349,7 @@ theorem mem_backupReachableBoundary_iff {E : Type*} [TopologicalSpace E]
       y ∈ frontier (safeSet h) ∧ y ∈ backwardReachableSet h_b ϕ T :=
   Dynamics.mem_backupReachableBoundary_iff
 
-/-- Assumption 2 (`\label{ass:BCBF}` line 849, `ECC2025.tex`): strict positivity of the Lie
+/-- Assumption 2 (`ECC2025.tex`, line 849): strict positivity of the Lie
 derivative $L_{F_b} h(y) > 0$ at every point $y \in \mathcal{C} = \partial \mathcal{S} \cap
 \mathcal{B}_N$. -/
 public abbrev BackupBoundaryCondition := @Dynamics.BackupBoundaryCondition
@@ -448,7 +446,7 @@ private lemma strictLieBoundaryOnZeroSet_backupSubconstraint
     rw [frontier_safeSet_eq hh hreg]
     simpa [hlast] using hbi0
 
-/-- **Repaired Corollary 1 (`\label{cor:softmin_bcbf}` line 867, closed-loop `C¹` formulation)**:
+/-- **Repaired Corollary 1 (`ECC2025.tex`, line 867, closed-loop `C¹` formulation)**:
 matches `ECC2025.tex:868` directly (`F_b, h, h_b ∈ C¹`) by assuming
 `ContDiff ℝ 1 (fun x ↦ f x (k_b x))` without requiring a normed vector space structure on `U` or
 separate `C¹` regularity of `f` and `k_b`. -/
@@ -481,7 +479,7 @@ theorem isCBF_smoothedBackupBarrier_of_closedLoopC1 {U : Type*}
     hkb_mem hstrict
   exact ⟨θ₀ + 1, by linarith, fun θ hθ ↦ hθ_cbf θ (by linarith)⟩
 
-/-- **Repaired Corollary 1 (`\label{cor:softmin_bcbf}`, regular-value formulation)**:
+/-- **Repaired Corollary 1 (`ECC2025.tex`, line 867, regular-value formulation)**:
 for `2 ≤ N`, `0 < T`, `C¹` dynamics `f`, `C¹` backup controller `k_b` mapping
 `discreteBackupSafeSet h h_b ϕ T N` into `Uset`, `C¹` barriers `h, h_b` with `safeSet h_b` compact
 and `0` a regular value of both `h` and `h_b`, a two-sided flow `ϕ` of `F_b(x) = f(x, k_b(x))` on
@@ -509,7 +507,7 @@ theorem isCBF_smoothedBackupBarrier_of_regularValue {U : Type*}
   exact Dynamics.isCBF_smoothedBackupBarrier_of_regularValue hT hf hkb hkb_mem hh hhb
     hcomp_b hreg hreg_b hϕ hss_b hbdry_b hbc
 
-/-- **Repaired Corollary 1 (`\label{cor:softmin_bcbf}`, zero-level Lie derivative formulation)**:
+/-- **Repaired Corollary 1 (`ECC2025.tex`, line 867, zero-level Lie derivative formulation)**:
 derives `RegularValue h_b 0`, `IsStrictlySafe F_b (safeSet h_b)`, and strict boundary positivity
 on `∂ S_b` automatically from `∀ y, h_b y = 0 → 0 < lieDeriv h_b (f y (k_b y)) y`. -/
 theorem isCBF_smoothedBackupBarrier {U : Type*}
@@ -557,7 +555,7 @@ theorem feasibleControlSet_nonempty_of_isCompact_of_isCBF {U : Type*} [Topologic
   Dynamics.feasibleControlSet_nonempty_of_isCompact_of_isCBF hcbf hU_comp hU_ne hf_cont
 
 /-- **Linear-gain recipe and a priori safety-filter feasibility for smoothed backup CBFs
-(`ECC2025.tex`, lines 922–926 and Eq. (40) `\label{eq:gamma_star}`)**: under the hypotheses of
+(`ECC2025.tex`, lines 922–926 and Eq. (40))**: under the hypotheses of
 `isCBF_smoothedBackupBarrier_of_closedLoopC1`, there exist `ε, M, r, d > 0` such that for all
 `θ > thetaStarCompact N ε r M d` and all `γ > 0` with
 `gammaStarRepaired N ε θ (softMinNegRateBound (backupSubconstraint (N := N) h h_b ϕ T)

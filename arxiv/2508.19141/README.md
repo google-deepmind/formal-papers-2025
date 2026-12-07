@@ -1,5 +1,7 @@
 # Formalization of *A Theory of Goal-Oriented Medium Access: Protocol Design and Distributed Bandit Learning*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Federico Chiariotti and Andrea Zanella, *A Theory of Goal-Oriented Medium Access: Protocol Design and Distributed Bandit Learning* (`arXiv:2508.19141v1`), proven under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

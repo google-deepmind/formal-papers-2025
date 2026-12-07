@@ -15,7 +15,7 @@ import Mathlib.Tactic.Ring
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Valery Asiryan, "On the Irreducibility of
-   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v1), https://arxiv.org/abs/2510.07643.
+   the Cuboid Polynomial $P_{a,u}(t)$", arXiv:2510.07643 (v2), https://arxiv.org/abs/2510.07643.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ its underlying quartic $Q(x)$ with $P_{a,u}(t) = Q(t^2)$, the necessary Diophant
 $(\star)$ for a $4+4$ factorization, and the auxiliary rational elliptic curves
 $E_0 : y^2 = x(x+1)(x+9)$ and $E : y^2 = x^3 + x^2 - 24x + 36$ (LMFDB `48a3`) from
 Valery Asiryan, *On the Irreducibility of the Cuboid Polynomial $P_{a,u}(t)$*,
-`arXiv:2510.07643v1` (Sections 1–3 and 6).
+`arXiv:2510.07643v2` (Sections 1–3 and 6).
 -/
 
 public section

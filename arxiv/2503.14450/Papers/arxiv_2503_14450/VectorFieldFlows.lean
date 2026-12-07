@@ -30,7 +30,7 @@ This module formalizes under standard Lean axioms the transport operator $\mathc
 global smooth autonomous flows on $\mathbb{T}$, Liouville's Jacobian formula, the method of
 characteristics, and trigonometric Lie-bracket generation from
 $\{\partial_x, \sin(x)\partial_x, \sin(2x)\partial_x\}$ for Eugenio Pozzoli and Alessandro
-Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v1`).
+Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Scagliotti, *Approximation of diffeomorphisms for quantum state transfers* (`arX
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (`\label{sec:diffeo_ctrl}`, lines 230–247).
+* `main.tex`, Section 2 (lines 244–262).
 
 ## Formalization notes
 

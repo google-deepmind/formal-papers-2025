@@ -48,14 +48,14 @@ five compositional operations:
   `Papers.arxiv_2504_18830.mixtureSumKernel_mean`,
   `Papers.arxiv_2504_18830.mixtureSumKernel_double`,
   `Papers.arxiv_2504_18830.mixtureSumKernel_double_paper_counterexample`: mixture/sum rules
-  and Erratum #3 counterexample/repair.
+  and Equation `(57)` counterexample/repair.
 * `Papers.arxiv_2504_18830.changeOfMeasure_integral`,
   `Papers.arxiv_2504_18830.changeOfMeasure_kernelMeanEmbedding`: importance-sampling identities.
 * `Papers.arxiv_2504_18830.pushforward_kernelMeanEmbedding_pullback`,
   `Papers.arxiv_2504_18830.pushforward_kernelDoubleIntegral_pullback`,
   `Papers.arxiv_2504_18830.pushforward_kernelMeanEmbedding_forward`,
   `Papers.arxiv_2504_18830.pushforward_kernelMeanEmbedding_paper_counterexample`: pushforward
-  change-of-variable rules and Erratum #4 counterexample/repair.
+  change-of-variable rules and Equations `(59)`–`(60)` counterexample/repair.
 * `Papers.arxiv_2504_18830.matrixScaledKernel`,
   `Papers.arxiv_2504_18830.matrixScaledKernel_mean`,
   `Papers.arxiv_2504_18830.matrixScaledKernel_double`: matrix-valued kernel identities.

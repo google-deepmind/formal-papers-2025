@@ -1,5 +1,7 @@
 # Algebraic Interpretation of Discrete Families of Matrix-Valued Orthogonal Polynomials
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Quentin Labriet, Lucia Morey, and Luc Vinet,
@@ -17,8 +19,7 @@ Krawtchouk block-tridiagonal actions for $P^2, H^2$, the §4.2 claim that $\thet
 Vandermonde condition, and the resulting §4.2 MVOP polynomiality, $k = 0$ three-term recurrence,
 and difference equation (due to degree-$N+1$ alternant rows and an irreducible boundary corner
 coupling $E_0 \neq 0$), as well as the countable-rank claim of Corollary 2.10 in §2.2—and are
-formally disproved on canonical carriers (see `## Refuted Key Results` below and
-[Formalization Notes](#formalization-notes)).
+formally disproved on canonical carriers (see [Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -54,24 +55,6 @@ inequivalence remark at `lines 859–861`) on canonical `Mathlib` (including
   2. Section 6.1 Remark (`lines 1127–1130`) noting symbolic evidence and citing external literature
      (Tirao–Zurrián, Koelink–Román) for weight-matrix irreducibility;
   3. Section 7 Outlook (`lines 1135–1136`) on MVOP classification and generalized Leonard pairs.
-
-## Refuted Key Results
-
-The following compiled claims of `arXiv:2510.25948v2` are formally refuted in Lean 4 under
-standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical carriers
-satisfying all standing and nondegeneracy hypotheses (see [Formalization Notes](#formalization-notes)):
-
-- **Section 2.2 countable-rank self-adjoint diagonalisability** (Corollary 2.10, `MVOP_algebrav4.tex:352-354`, `arXiv:2510.25948v2`):
-  Countable-rank statement disproved for every $n \ge 1$ on `Fin n → TauCeti.finiteSupportL2 ℂ` by `Papers.arxiv_2510_25948.exists_countableRank_isMatSelfAdjoint_not_diagonalisable` (`SpectralTheorem.lean`), with the sharp finite-rank theorem proved in `Papers.arxiv_2510_25948.exists_isMatOrthonormal_eigenbasis_of_isMatSelfAdjoint_finite`.
-  - Downstream results not formalized (depend on refuted Corollary 2.10): None — Section 6 directly constructs the Meixner `HilbertBasis` in $\ell^2(\mathbb{N})$ (`Papers.arxiv_2510_25948.meixnerPhiHilbertBasis`) without invoking Corollary 2.10.
-- **Section 4.2 $P^2, H^2$ diagonal block-tridiagonal action** (`MVOP_algebrav4.tex:808-814`, `arXiv:2510.25948v2`):
-  Disproved by `Papers.arxiv_2510_25948.krawtchoukSecond_action_paper_counterexamples` (`KrawtchoukSecond2x2.lean`), showing at $N = 1$ that $P^2$ and $H^2$ do not have the printed diagonal blocks and even $P$ has an irreducible wrap-around corner coupling $E_0 \neq 0$ between $f_0$ and $f_N$ (exact $P, H$ block actions are proved in `Papers.arxiv_2510_25948.krawtchoukSecondP_action` and `Papers.arxiv_2510_25948.krawtchoukSecondH_action`).
-- **Section 4.2 block Vandermonde condition on $\theta_j = L(j)\alpha_j L(j)^{-1}$** (`MVOP_algebrav4.tex:841-843`, `arXiv:2510.25948v2`):
-  Disproved under all standing, alternant-invertibility, and overlap-invertibility hypotheses ($N = 2$, $1/p = (27 + 3\sqrt{41})/4 > 6$, $0 < a < \pi$, all $L(0), L(1), L(2)$ and $(f_0, \Phi'_j)$ invertible, and even top-level $V(\theta_0, \theta_1, \theta_2)$ invertible via `Papers.arxiv_2510_25948.krawtchoukSecond_topBlockVandermonde_isUnit`) by `Papers.arxiv_2510_25948.krawtchoukSecond_vandermonde_counterexample` (`FamilyVandermonde.lean`), proving that $V(\theta_0, \theta_1)$ is singular for both the canonical `krawtchoukSecondTheta` and the printed paper convention $\theta_j = L(j)\operatorname{diag}(\mu_j, \mu_{j+N+1})L(j)^{-1}$ (whereas for $a = \pi/2, N = 2$ it holds in `Papers.arxiv_2510_25948.krawtchoukSecond_vandermonde_pi_div_two_holds`).
-  - Downstream results not formalized (depend on refuted §4.2 Vandermonde condition): none beyond the already-refuted §4.2 polynomiality, three-term recurrence, and difference-equation claims below.
-- **Section 4.2 claimed MVOP family $\Pi_k(\theta_j)$, three-term recurrence, and difference equation** (`MVOP_algebrav4.tex:843-851`, `arXiv:2510.25948v2`):
-  Disproved under all standing and nonsingularity hypotheses ($0 < a < \pi$, $L(j)$ invertible) by `Papers.arxiv_2510_25948.krawtchoukSecond_not_deg1_poly_counterexample` (at $N = 2, a = \pi/2$, $(f_1, \Phi'_j)(f_0, \Phi'_j)^{-1}$ is not a degree-1 matrix polynomial $C_1 \theta_j + C_0$), `Papers.arxiv_2510_25948.krawtchoukSecond_threeTerm_zero_counterexample` ($k = 0$ recurrence fails at $N = 1, a = \pi/2$), and `Papers.arxiv_2510_25948.krawtchoukSecond_diffEq_counterexample` (`KrawtchoukWeightInequiv.lean`).
-  - Downstream results not formalized (depend on refuted §4.2 block-tridiagonal / MVOP claims): None — every sound §4.2 result (alternant factorization, finiteness of singular parameters `krawtchoukSecondL_finite_singular_p`, top-level Vandermonde invertibility `krawtchoukSecond_topBlockVandermonde_isUnit`, singularity/nonsingularity witnesses `krawtchoukSecondL_singular_witness` and `krawtchoukSecondL_nonsingular_pi_div_two`, matrix orthogonality and corner-modified recurrence `krawtchoukSecond_orthogonality`, and weight inequivalence `krawtchouk_weights_inequivalent`) is formalized in full.
 
 ## Section-to-Module Guide
 
@@ -235,8 +218,9 @@ development (`lines 417–648`) together with the Section 4.2 Vandermonde claim 
      `Fin n → TauCeti.finiteSupportL2 ℂ` with orthonormal basis
      `complexNatBasisToModuleBasis finiteSupportBasis` and self-adjoint operator
      `jacobiShift.mapMatrixModule (Fin n)` admitting no $M_n(\mathbb{C})$-eigenbasis. Downstream
-     results not formalized (depend on refuted Corollary 2.10): None (§6
-     constructs `meixnerPhiHilbertBasis` directly in $\ell^2(\mathbb{N})$).
+     results not formalized (depend on the countable-rank claim of Corollary 2.10): None — §6
+     directly constructs the Meixner `HilbertBasis` in $\ell^2(\mathbb{N})$
+     (`Papers.arxiv_2510_25948.meixnerPhiHilbertBasis`) without invoking Corollary 2.10.
 
 ### Section 3 — General MVOP Construction
 
@@ -327,7 +311,9 @@ development (`lines 417–648`) together with the Section 4.2 Vandermonde claim 
      $\det V(\theta_0, \theta_1) = 0$ for both `krawtchoukSecondTheta` and the printed paper sign
      convention $\theta_j = L(j)\operatorname{diag}(\mu_j, \mu_{j+N+1})L(j)^{-1}$. Conversely,
      `Papers.arxiv_2510_25948.krawtchoukSecond_vandermonde_pi_div_two_holds` verifies that
-     `SatisfiesBlockVandermonde 2` holds at $N = 2, a = \pi/2$.
+     `SatisfiesBlockVandermonde 2` holds at $N = 2, a = \pi/2$. Downstream results not formalized
+     (depend on the §4.2 Vandermonde condition): none beyond the §4.2 polynomiality, three-term
+     recurrence, and difference-equation claims below.
 
 8. **Block actions, recurrence, polynomiality, and difference equation**
    (`MVOP_algebrav4.tex:808-814`, `MVOP_algebrav4.tex:843-851`, `arXiv:2510.25948v2`):
@@ -354,8 +340,13 @@ development (`lines 417–648`) together with the Section 4.2 Vandermonde claim 
      `Papers.arxiv_2510_25948.krawtchoukSecond_threeTerm_zero_counterexample`,
      `Papers.arxiv_2510_25948.krawtchoukSecond_not_deg1_poly_counterexample`, and
      `Papers.arxiv_2510_25948.krawtchoukSecond_diffEq_counterexample`. Downstream results not
-     formalized (depend on refuted §4.2 block-tridiagonal / MVOP claims): None — every sound §4.2
-     result is formalized in full.
+     formalized (depend on the §4.2 block-tridiagonal / MVOP claims): None — every sound §4.2
+     result (alternant factorization, finiteness of singular parameters
+     `krawtchoukSecondL_finite_singular_p`, top-level Vandermonde invertibility
+     `krawtchoukSecond_topBlockVandermonde_isUnit`, singularity/nonsingularity witnesses
+     `krawtchoukSecondL_singular_witness` and `krawtchoukSecondL_nonsingular_pi_div_two`, matrix
+     orthogonality and corner-modified recurrence `krawtchoukSecond_orthogonality`, and weight
+     inequivalence `krawtchouk_weights_inequivalent`) is formalized in full.
 
 ### Section 5 and Section 5.1 — $\mathfrak{so}_q(3)$ and Discrete Chebyshev MVOPs
 
@@ -390,7 +381,7 @@ development (`lines 417–648`) together with the Section 4.2 Vandermonde claim 
       6. `lines 994–996`: The difference equation uses $A, B$ instead of $A^{(H)}, B^{(H)}$ and
          omits $(e_0, \Phi_j)^{-1}$ (`soq3Poly_diff_eq`, refuted in `soq3Poly_diff_eq_counterexample`).
 
-### Section 6 and Section 6.1 — $\mathfrak{su}(1,1)$ and Matrix Meixner MVOPs
+### Section 6 and Section 6.1 — $\mathfrak{su}(1,1)$ and Matrix Meixner Polynomials
 
 11. **Infinite-dimensional scope, parameter signs, parameter ordering, and $n \times n$ difference equation**
     (`lines 1009, 1019, 1034, 1061, 1066, 1082–1085, 1090, 1096–1097, 1111, 1113, 1121–1122`):

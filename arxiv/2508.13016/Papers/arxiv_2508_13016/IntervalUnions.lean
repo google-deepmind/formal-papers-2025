@@ -84,11 +84,12 @@ cardinal functions* (`arXiv:2508.13016`, lines 726–1011), inside
 
 ## Formalization Notes
 
-- Corollary `niematrojkitojestszostka` (`arXiv:2508.13016v1`, Section 6) requires the non-geometric
-  assumption `M ≠ {1, 2}`: `M = {1, 2} ∈ I1Class` is bounded and disjoint from `{3, ..., m}` for
-  every `m ≥ 3`, yet its maximum element is `2 < 2m`. Formalized with the sharp hypothesis
-  `M ≠ {1, 2}` in `exists_ge_two_mul_of_mem_I1Class_of_disjoint_Icc`; see
-  `README.md#formalization-notes`.
+- Corollary 6.12 (`Bounded-ranges-of-cardinal-functions-FIN.tex:985`, `arXiv:2508.13016v1`)
+  requires both the non-geometric assumption `M ≠ {1, 2}` (`M = {1, 2} ∈ I1Class` is bounded and
+  disjoint from `{3, ..., m}` for every `m ≥ 3`, yet `max M = 2 < 2m`) and `3 ≤ m` (at `m = 2`,
+  `M = {1, 2, 3} ∈ I1Class` satisfies `M ≠ {1, 2}` and vacuously omits `3 ≤ j ≤ 2`, yet
+  `max M = 3 < 4`). Formalized with `M ≠ {1, 2}` and `3 ≤ m` in
+  `exists_ge_two_mul_of_mem_I1Class_of_disjoint_Icc`; see `README.md#formalization-notes`.
 -/
 
 public section

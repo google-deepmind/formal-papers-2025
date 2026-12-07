@@ -1,5 +1,7 @@
 # Formalization of arXiv:2502.09946
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hai Jin, *Graded automorphisms of quantum affine spaces*, computing the
 $\mathbb{N}$-graded automorphism group $\mathrm{Aut}_{\mathrm{gr}}(\mathcal{O}_{\mathbf{q}}(k^n))$
 of an arbitrary multi-parameter quantum affine space over a field $k$ as a semidirect product of a
@@ -124,7 +126,7 @@ and amended statements.
 
 - **Title**: *Graded automorphisms of quantum affine spaces*
 - **Author**: Hai Jin
-- **Source**: https://arxiv.org/abs/2502.09946 (`arXiv:2502.09946`), *Proceedings of the
+- **Source**: https://arxiv.org/abs/2502.09946 (`arXiv:2502.09946v1`), *Proceedings of the
   American Mathematical Society* (2025), DOI: https://doi.org/10.1090/proc/17093
 - **Copyright**: Copyright © 2025 Hai Jin.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

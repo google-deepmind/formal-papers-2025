@@ -78,14 +78,13 @@ under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03846`):
-  - Section 3.1 (`\label{sec:the-geometric-model}`,
-    L609–638): `geomParamSet`, `geomLik`, `geomUnifPrior`, `dicStat_geomLik_eq`,
+  - Section 3.1 (Eq. (15),
+    lines 609–638): `geomParamSet`, `geomLik`, `geomUnifPrior`, `dicStat_geomLik_eq`,
     `bpicStat_geomLik_eq`, `wbicStat_geomLik_eq`, `tendsto_dicStat_geomUnifPrior`,
     `tendsto_bpicStat_geomUnifPrior`, `tendsto_wbicStat_geomUnifPrior`.
-  - Section 3.4.1 (`DIC for the geometric model`, L714–750): `geomBetaPrior`,
+  - Section 3.4.1 (`DIC for the geometric model`, lines 714–750): `geomBetaPrior`,
     `geomDicPoincareApprox`, `tendsto_dicStat_geomBetaPrior`, `geomLimit_eq_trueParam`.
-  - Appendix B.1 (`Geometric model limits`,
-    `\label{eq:-unif-on-K-geom}`–`\label{eq:-tail-template-geom}`, L1603–1773):
+  - Appendix B.1 (`Geometric model limits`, Eqs. (31)–(35), lines 1603–1773):
     `assumesA1_geomLik`–`assumesA7_geomUnifPrior`.
   - Appendix B.4 (`Approximation of DIC_n for the geometric model`, L2125–2165):
     `integral_log_betaMeasure`, `integral_log_one_sub_betaMeasure`,

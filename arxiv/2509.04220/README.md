@@ -1,6 +1,8 @@
 # Compatibility of Multiple Control Barrier Functions for Constrained Nonlinear Systems (`arXiv:2509.04220v1`)
 
-AI-generated Lean 4 formalization of Max H. Cohen, Eugene Lavretsky, and Aaron D. Ames, *Compatibility of Multiple Control Barrier Functions for Constrained Nonlinear Systems* (`arXiv:2509.04220v1`). All definitions, intermediate lemmas, propositions, theorems, Section 5 case studies, and counterexample witnesses are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2509_04220` and exported via `Papers/arxiv_2509_04220.lean`.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+AI-generated Lean 4 formalization of Max H. Cohen, Eugene Lavretsky, and Aaron D. Ames, *Compatibility of Multiple Control Barrier Functions for Constrained Nonlinear Systems* (`arXiv:2509.04220v1`). All definitions, intermediate lemmas, propositions, theorems, Section 5 case studies, and counterexample witnesses are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2509_04220` across the seven modules under `Papers/arxiv_2509_04220/`.
 
 ## Source & Attribution
 
@@ -10,11 +12,10 @@ AI-generated Lean 4 formalization of Max H. Cohen, Eugene Lavretsky, and Aaron D
 - **Copyright**: Copyright © 2025 Max H. Cohen, Eugene Lavretsky, Aaron D. Ames (retained under CC BY 4.0)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`, `https://creativecommons.org/licenses/by/4.0/`, legal code at `https://creativecommons.org/licenses/by/4.0/legalcode`)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see Section 5 of CC BY 4.0, `https://creativecommons.org/licenses/by/4.0/legalcode`).
-- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2509_04220/**/*.lean`, `Papers/arxiv_2509_04220.lean`, and `README.md`) is an AI-generated adapted work translating and formalizing the mathematical definitions, statements, and proofs from `arXiv:2509.04220v1` into Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2509_04220/**/*.lean` and `README.md`) is an AI-generated adapted work translating and formalizing the mathematical definitions, statements, and proofs from `arXiv:2509.04220v1` into Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Structure
 
-- `Papers/arxiv_2509_04220.lean`: Root re-export module importing all seven submodules.
 - `Papers/arxiv_2509_04220/Preliminaries.lean`: Control-affine systems, Lie derivatives, zeroing CBFs (Definition 1), exponential CBFs (Definition 2, Theorem 1), vector relative degree (Definition 3), and compatibility of affine constraints via Farkas' lemma (Definition 4, Lemma 1).
 - `Papers/arxiv_2509_04220/MultiECBF.lean`: Box-constrained output multi-ECBF QP formulation, compatibility of multi-ECBF constraints (Lemma 2), strict feasibility, and existence and uniqueness of optimal QP controls.
 - `Papers/arxiv_2509_04220/LipschitzController.lean`: Active-set KKT branch characterization and local Lipschitz continuity of the multi-ECBF QP controller (Lemma 3).
@@ -43,6 +44,13 @@ Three compiled statements in `arXiv:2509.04220v1` (`main.tex`) are false as lite
    - **Source statement**: Line 600 writes $\theta_{\mathrm{d}} = \mathrm{atan2}(k_{\mathbf{z},1}(x, z, \dot{x}, \dot{z}), k_{\mathbf{z},2}(x, z, \dot{x}, \dot{z}))$ together with $F = [-\sin\theta, \cos\theta]^\dagger \mathbf{k}_{\mathbf{z}}$ (`main.tex:596–599`) for the planar drone Eq. (44) whose thrust vector is $F [-\sin\theta, \cos\theta]^\top$ (`main.tex:540`).
    - **Counterexample (`Papers.arxiv_2509_04220.errata_flatness_atan2_sign`)**: Aligning $F [-\sin\theta_{\mathrm{d}}, \cos\theta_{\mathrm{d}}]^\top$ ($F = \|\mathbf{k}_{\mathbf{z}}\| > 0$) with $(k_{\mathbf{z},1}, k_{\mathbf{z},2}) \ne \mathbf{0}$ requires $-\sin\theta_{\mathrm{d}} = k_{\mathbf{z},1} / \|\mathbf{k}_{\mathbf{z}}\|$ and $\cos\theta_{\mathrm{d}} = k_{\mathbf{z},2} / \|\mathbf{k}_{\mathbf{z}}\|$, i.e., $\theta_{\mathrm{d}} = \mathrm{atan2}(-k_{\mathbf{z},1}, k_{\mathbf{z},2})$. At $k_{\mathbf{z}} = (1, 0) \ne 0$, the unnegated formula gives $\theta_{\mathrm{raw}} = \mathrm{atan2}(1, 0) = \pi/2$ and $\|k_{\mathbf{z}}\| [-\sin\theta_{\mathrm{raw}}, \cos\theta_{\mathrm{raw}}]^\top = (-1, 0) \ne (1, 0)$.
    - **Sharp repair**: `flatnessDesiredAngle` and `flatness_exact_acceleration_recovery` (`Papers/arxiv_2509_04220/ExamplesAndWitnesses.lean`) use $\theta_{\mathrm{d}} = \mathrm{atan2}(-k_{\mathbf{z},1}, k_{\mathbf{z},2}) = \arg(k_{\mathbf{z},2} - i k_{\mathbf{z},1})$, proving $F = \|k_{\mathbf{z}}\|$ and exact acceleration recovery $F [-\sin\theta_{\mathrm{d}}, \cos\theta_{\mathrm{d}}]^\top = k_{\mathbf{z}}$ for all $k_{\mathbf{z}} \ne 0$.
+
+4. **Minor typographical and notation clarifications**:
+   - Eq. (5) (`main.tex:83`): the gain polynomial $\prod_{i=1}^r (s_i - \nu_i)$ uses subscripted indeterminates $s_i$; `ecbfGainPoly` (`Preliminaries.lean`) uses the single polynomial indeterminate `Polynomial.X`.
+   - Eq. (14) (`main.tex:187`): the upper-bound underbrace is typeset as $\underline{\mathbf{y}}$ instead of $\overline{\mathbf{y}}$; `outputBoxSet` and `upperOutputBarrier` (`MultiECBF.lean`) use `yMax`.
+   - `main.tex:225, 248–251`: the componentwise relative degree $r_i$ is occasionally written $r$ without subscript; `MultiECBF.lean` uses componentwise `r : Fin m → ℕ`.
+   - `main.tex:454`: the desired output trajectory is typeset as $\mathbf{y}_{\mathrm{d}} : \mathbb{R}_{\ge 0} \to \mathbb{R}^n$ instead of $\mathbb{R}^m$; `Stability.lean` types `yd : ℝ → EuclideanSpace ℝ (Fin m)`.
+   - `main.tex:589`: the reduced-order state is typeset as $\mathbf{z} = (x, x, \dot{x}, \dot{z}) \in \mathbb{R}^4$ instead of $(x, z, \dot{x}, \dot{z})$; `doubleIntegratorSys` (`ExamplesAndWitnesses.lean`) uses $(x, z, \dot{x}, \dot{z})$ matching Eq. (45).
 
 ## Source-to-Lean Fidelity Table
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wayne Goddard, Sonwabile Mafunda, "A Note
-   on Distance-Fall Colorings", arXiv:2508.21232v2, https://arxiv.org/abs/2508.21232v2. Original
+   on Distance-Fall Colorings", arXiv:2508.21232v1, https://arxiv.org/abs/2508.21232v1. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -54,7 +54,7 @@ All declarations live in `namespace Papers.arxiv_2508_21232`:
 ## Source correspondence
 
 Corresponds to the Cartesian product remarks at the end of Section 2 of
-`A_Note_on_Distance-Fall_Colorings.tex` (`arXiv:2508.21232v2`).
+`A_Note_on_Distance-Fall_Colorings.tex` (`arXiv:2508.21232v1`).
 -/
 
 public section

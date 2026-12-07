@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengfeng Liu, Chunming Tang, Cuiling Fan,
-   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v1),
-   https://arxiv.org/abs/2509.24161v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v2),
+   https://arxiv.org/abs/2509.24161v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the coding-capacity upper and lower bounds, the vanishing asymptotic rate
 penalty of $C_B$ (Remark 6), and the asymptotic rate optimality of
 $\mathcal{C}_{F(a,b,d,h,w,e,f,g)}(n)$ (Section 1, Theorem 7, and Remark 8) of Liu, Tang, and Fan,
-*Capacity-Achieving Codes for Noisy Insertion Channels* (`arXiv:2509.24161v1`):
+*Capacity-Achieving Codes for Noisy Insertion Channels* (`arXiv:2509.24161v2`):
 
 1. **Upper bounds on code sizes and capacities**: injective signature embedding of any exact
    complement insertion-correcting code into $\bigcup_{k=1}^n \mathrm{Irr}(k)$, yielding
@@ -58,7 +58,7 @@ $\mathcal{C}_{F(a,b,d,h,w,e,f,g)}(n)$ (Section 1, Theorem 7, and Remark 8) of Li
 
 ## Source correspondence
 
-* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v1`):
+* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v2`):
   * Section 1 (lines 90–91) and Section 3, Remark 6 (lines 460–464), Theorem 7 (`\label{main thm}`,
     lines 487–500), and Remark 8 (lines 501–511): `card_le_of_isComplInsCode`,
     `exactComplCapacity_le`, `noisyInsCapacity_le_exactComplCapacity`, `noisyInsCapacity_ge`,

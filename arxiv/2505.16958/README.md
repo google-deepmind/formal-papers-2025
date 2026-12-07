@@ -1,8 +1,10 @@
-# Global Hypoellipticity of Systems of Fourier Multipliers on Compact Lie Groups (`arXiv:2505.16958v1`)
+# Global Hypoellipticity of Systems of Fourier Multipliers on Compact Lie Groups (`arXiv:2505.16958v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-1. **Entrywise maximum-norm block diagonal dominance (`main.tex`, `arXiv:2505.16958v1`, lines 760–774 and Theorem 3.8, lines 856–863)**
+1. **Entrywise maximum-norm block diagonal dominance (`main.tex`, `arXiv:2505.16958v3`, lines 760–774 and Theorem 3.8, lines 856–863)**
    - **Compiled statement**: In `main.tex` (lines 760–762), an $m \times m$ square block matrix $A = (A_{ji})$ with $d \times d$ blocks is defined to be block diagonally dominant by rows and columns when its diagonal blocks are invertible and
      $$\|A_{\ell\ell}^{-1}\|_{\max}^{-1} > \sum_{i \neq \ell} \|A_{\ell i}\|_{\max} \quad \text{and} \quad \|A_{\ell\ell}^{-1}\|_{\max}^{-1} > \sum_{j \neq \ell} \|A_{j\ell}\|_{\max}$$
      for all $1 \le \ell \le m$, and lines 767–774 assert $\lambda_{\min}[A] \ge \sqrt{\alpha\beta}$ with $\alpha, \beta$ defined using $\|A_{\ell\ell}^{-1}\|_{\max}^{-1}$ and $\|A_{\ell i}\|_{\max}$ (citing Varah, *Linear Algebra Appl.* 11 (1975), 3–5, which uses a submultiplicative matrix norm and its induced vector norm rather than the entrywise maximum norm). Theorem 3.8 (lines 856–863) invokes this definition of block diagonal dominance for $\sigma_P(\xi)$.
@@ -24,18 +26,18 @@
 - **Title**: *Global hypoellipticity of systems of Fourier multipliers on compact Lie groups*
 - **Author(s)**: André Pedroso Kowacs
 - **Copyright**: Copyright © 2025 André Pedroso Kowacs (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.16958 (`arXiv:2505.16958v1`); arXiv math.AP (2025)
+- **Source**: https://arxiv.org/abs/2505.16958 (`arXiv:2505.16958v3`); arXiv math.AP (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification Summary
 
-This formalization covers all definitions, propositions, lemmas, theorems, corollaries, remarks, and examples from Section 2 and Section 3 of `main.tex` (`arXiv:2505.16958v1`, 1,036 compiled lines) inside `namespace Papers.arxiv_2505_16958`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This formalization covers all definitions, propositions, lemmas, theorems, corollaries, remarks, and examples from Section 2 and Section 3 of `main.tex` (`arXiv:2505.16958v3`, 1,036 compiled lines) inside `namespace Papers.arxiv_2505_16958`, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 - **Scope notes**:
   - Every mathematical result in the compiled paper is proved from Mathlib, TauCeti, and existing PaperLib libraries under standard Lean axioms without introducing additional axioms.
-  - Theorem 3.8 (lines 856–863) and the preliminary block-diagonal-dominance inequality (lines 760–762) in `arXiv:2505.16958v1` use the entrywise maximum norm, which is not submultiplicative on blocks of size $d_\xi \ge 2$; see [Formalization Notes](#formalization-notes) for a compiling $2 \times 2$ Hadamard block counterexample and the repaired Euclidean operator-norm formulation (`theo_diagonal_op`, `theo_diagonal_of_order_gap`). Moreover, in Theorem 3.8 (`theo_diagonal_op`), Corollary 3.9 (`coro_toro_diag`), and Example 3.2 (`example_torus_loss_of_derivatives`), the off-diagonal symbol order bounds and strict order gap $k_\ell > \tau_\ell$ automatically imply cofinal diagonal dominance (`theo_diagonal_of_order_gap` and `exists_isTorusDiagDominant_of_order_gap`), so those statements omit the redundant dominance hypothesis.
+  - Theorem 3.8 (lines 856–863) and the preliminary block-diagonal-dominance inequality (lines 760–762) in `arXiv:2505.16958v3` use the entrywise maximum norm, which is not submultiplicative on blocks of size $d_\xi \ge 2$; see [Formalization Notes](#formalization-notes) for a compiling $2 \times 2$ Hadamard block counterexample and the repaired Euclidean operator-norm formulation (`theo_diagonal_op`, `theo_diagonal_of_order_gap`). Moreover, in Theorem 3.8 (`theo_diagonal_op`), Corollary 3.9 (`coro_toro_diag`), and Example 3.2 (`example_torus_loss_of_derivatives`), the off-diagonal symbol order bounds and strict order gap $k_\ell > \tau_\ell$ automatically imply cofinal diagonal dominance (`theo_diagonal_of_order_gap` and `exists_isTorusDiagDominant_of_order_gap`), so those statements omit the redundant dominance hypothesis.
 
 ## Module Map
 

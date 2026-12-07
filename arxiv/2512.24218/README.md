@@ -1,5 +1,7 @@
 # An Equivalence Result on the Order of Differentiability in Frobenius' Theorem (`arXiv:2512.24218v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yuhki Hosoya, *"An Equivalence Result on the Order of Differentiability in Frobenius' Theorem"* (`arXiv:2512.24218v3`, DOI `10.23952/cot.2027.11`, compiled TeX source `LI4.tex`, 871 lines).
 
 All definitions, propositions, lemmas, theorems, corollaries, and counterexamples are proved inside `namespace Papers.arxiv_2512_24218.TotalDiffEq` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.

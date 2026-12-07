@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Stochastic Resetting Renewal Process and Probability Currents
 
 This module formalizes Section 2.1 (Eqs. `(3)`--`(9)`, and the
-survival renewal equation on line 191) of Pal, Dagdug, Ghosh, Boyer, and Pal (`arXiv:2502.09127v1`)
+survival renewal equation on line 191) of Pal, Dagdug, Ghosh, Boyer, and Pal (`arXiv:2502.09127v2`)
 on canonical `Mathlib`, `TauCeti`, and `PaperLib` probability and Laplace-transform carriers.
 
 ## Main declarations

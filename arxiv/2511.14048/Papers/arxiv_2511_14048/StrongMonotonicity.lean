@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This module continues the formalization of Section 3.1 of Zifan Wang, Georgios Pantazis, Sergio
 Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally Robust Nash
-Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v1`), in
+Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach* (`arXiv:2511.14048v2`), in
 Lean with standard axioms (see also `StrongMonotonicityCounterexample` for the $N = 5, n = 1$
 sharpness counterexample):
 

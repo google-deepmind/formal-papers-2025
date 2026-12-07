@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Yuhki Hosoya, "An Equivalence Result on the
-Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v1),
+Order of Differentiability in Frobenius' Theorem", arXiv:2512.24218 (v3),
 https://arxiv.org/abs/2512.24218 (DOI: 10.23952/cot.2027.11). Original paper copyright (c)
 2025-2026 Yuhki Hosoya, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -40,7 +40,7 @@ import TauCeti.Analysis.Convex.SubgradientImage
 Convex analysis tools, TDE solution notions, Jacobi and Nikliborc integrability conditions, and
 quasiconvexity / semimonotonicity predicates for the formalization of Yuhki Hosoya's
 "An Equivalence Result on the Order of Differentiability in Frobenius' Theorem"
-(`arXiv:2512.24218v1`).
+(`arXiv:2512.24218v3`).
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ quasiconvexity / semimonotonicity predicates for the formalization of Yuhki Hoso
 
 ## Source correspondence
 
-Read against `LI4.tex` (`arXiv:2512.24218v1`):
+Read against `LI4.tex` (`arXiv:2512.24218v3`):
 - Section 2.5 (lines 141-164, 613-615): strict quasiconvexity, subdifferentials, hyperplane
   separation, and supporting hyperplanes.
 - Sections 3.1, 3.2, and 4 (lines 63-74, 169-262, 481-631): TDE solutions, Jacobi and Nikliborc

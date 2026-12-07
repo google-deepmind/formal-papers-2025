@@ -1,18 +1,20 @@
-# Coefficient Estimates for the $q$-Starlike Class (`arXiv:2508.03223v1`)
+# Coefficient Estimates for the $q$-Starlike Class (`arXiv:2508.03223v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Coefficient estimates for the class of q-starlike functions* (TeX title: *Coefficient estimates for the $q$-starlike class*)
 - **Author(s)**: Ming Li, Ao-Li Zhu
 - **Copyright**: Copyright © 2025 Ming Li, Ao-Li Zhu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.03223 (`arXiv:2508.03223v1`, submitted 2025-08-09); arXiv math.CV (2025)
+- **Source**: https://arxiv.org/abs/2508.03223 (`arXiv:2508.03223v2`, submitted 2025-08-09); arXiv math.CV (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers all definitions, lemmas, propositions, theorems, corollaries, and remarks in the compiled source `q_starlike_functions0809.tex` (`arXiv:2508.03223v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
+This formalization covers all definitions, lemmas, propositions, theorems, corollaries, and remarks in the compiled source `q_starlike_functions0809.tex` (`arXiv:2508.03223v2`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero `sorry`s.
 
 All paper-specific declarations live inside `namespace Papers.arxiv_2508_03223` and are built directly on canonical carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Complex.IsNormalizedAnalytic`, `Complex.taylorCoeffZero`, `Complex.IsSchwarzMap`, `Complex.IsNormalizedCaratheodory`, `Complex.IsStarlikeOfOrder`, `Complex.hadamardProd`, `QAnalogue.qInt`, `QCalculus.qDeriv`, `TauCeti.qPochhammerInf`, `Complex.ProkhorovSzynalD1`, `Complex.ohnoSugawaY`, `Complex.taylorSeqHankelDet`, and `Complex.taylorSeqSymmToeplitzDet`).
 
@@ -35,7 +37,7 @@ Supporting univalent-function prerequisites in `PaperLib/Analysis/UnivalentFunct
 
 ## Formalization Notes
 
-All references below are to the compiled source `q_starlike_functions0809.tex` (`arXiv:2508.03223v1`, submitted 2025-08-09). Every item includes compiling Lean 4 counterexamples and repaired statements on genuine unit-disc functions inside `namespace Papers.arxiv_2508_03223` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All references below are to the compiled source `q_starlike_functions0809.tex` (`arXiv:2508.03223v2`, submitted 2025-08-09). Every item includes compiling Lean 4 counterexamples and repaired statements on genuine unit-disc functions inside `namespace Papers.arxiv_2508_03223` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Pole of Equation (12) Inside $\mathbb{D}$ and Strict Non-Attainment in Sections 3–5
 

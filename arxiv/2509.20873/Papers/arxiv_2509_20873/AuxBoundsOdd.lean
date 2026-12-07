@@ -12,8 +12,8 @@ module
 -/
 
 public import Papers.arxiv_2509_20873.Defs
-public import Papers.arxiv_2509_20873.StechkinLemmas
 
+import Papers.arxiv_2509_20873.StechkinLemmas
 import TauCeti.Analysis.Meromorphic.Divisor
 
 /-!
@@ -31,7 +31,7 @@ Tsang (*Explicit zero-free regions for automorphic $L$-functions*, `arXiv:2509.2
    `simpleRealZeroLData_completedZeroMult_three_fourths`,
    `simpleRealZeroLData_stechkin_pair_step_false`): a concrete self-dual entire order-$\le 1$
    `AnalyticLFunctionData` record demonstrating that the abstract conjugate-pair zero-isolation
-   step Eq. `(eqn:sum-zeros-jf(sigma,0))` at $t = 0$ fails when $\rho_0 \in (1/2, 1)$ is a simple
+   step Eq. (27) (proof of Lemma 5.2) at $t = 0$ fails when $\rho_0 \in (1/2, 1)$ is a simple
    real zero (proved under standard Lean axioms). This refutes only that proof step on general
    `AnalyticLFunctionData`, not Lemma 5.2 or Theorem 1.1 for `HeckeRing.GL2.Newform N k`.
 3. **Lemmas 5.5 and 5.6** (`stechkinDiff_three_ge_bound`, `stechkinDiff_three_lt_bound`,
@@ -436,7 +436,7 @@ theorem stechkinDiff_one_zero_bound {N : ℕ} [NeZero N] {k : ℤ} (hk : 0 < k) 
 
 /-- A concrete entire, self-dual, order-$\le 1$ `AnalyticLFunctionData` record whose completed
 function `(s - 3 / 4) * (s - 1 / 4)` has simple real zeros at `3 / 4` and `1 / 4`. Used only to
-refute the abstract zero-sum inequality step Eq. `(eqn:sum-zeros-jf(sigma,0))` on general
+refute the abstract zero-sum inequality step Eq. (27) (proof of Lemma 5.2) on general
 `AnalyticLFunctionData`, not Lemma 5.2 or Theorem 1.1 on `HeckeRing.GL2.Newform N k`. -/
 noncomputable def simpleRealZeroLData : TauCeti.LFunctions.AnalyticLFunctionData where
   coeff := fun n ↦ if n = 1 then 1 else 0
@@ -527,7 +527,7 @@ theorem simpleRealZeroLData_completedZeroMult_three_fourths :
   rfl
 
 /-- At `σ = 1.1` and the simple real zero `ρ₀ = 3 / 4` of `simpleRealZeroLData`, the abstract
-conjugate-pair Stechkin zero-sum inequality Eq. `(eqn:sum-zeros-jf(sigma,0))` at `t = 0` fails.
+conjugate-pair Stechkin zero-sum inequality Eq. (27) (proof of Lemma 5.2) at `t = 0` fails.
 This refutes only that abstract proof step on general self-dual order-`≤ 1` `AnalyticLFunctionData`,
 not Lemma 5.2 or Theorem 1.1 on `HeckeRing.GL2.Newform N k`. -/
 theorem simpleRealZeroLData_stechkin_pair_step_false :

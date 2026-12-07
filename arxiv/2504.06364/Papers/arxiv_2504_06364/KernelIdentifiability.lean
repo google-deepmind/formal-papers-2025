@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiuyuan Cheng, Zheng Dong, Yao Xie, "Deep
-   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v1),
-   https://arxiv.org/abs/2504.06364v1. Original paper copyright (c) 2025 the author(s), licensed
+   spatio-temporal point processes: Advances and new directions", arXiv:2504.06364 (v2),
+   https://arxiv.org/abs/2504.06364v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,10 +28,9 @@ import TauCeti.Probability.Kernel.Integral
 /-!
 # Maximum-Likelihood Perturbation Bound and Influence-Kernel Identifiability
 
-Formalizes Section 4.2.2 (`\eqref{eq:log-likelihood}`, `\eqref{eq:perturb1}`,
-`\eqref{delta_lambda}`, and `\label{main-thm}`) of
+Formalizes Section 4.2.2 (Eqs. (11)–(13) and Theorem 2) of
 Cheng, Dong, and Xie, *Deep Spatio-temporal Point Processes: Advances and New Directions*
-(`arXiv:2504.06364v1`):
+(`arXiv:2504.06364v2`):
 
 1. **Trajectory intensities, perturbations, and multi-trajectory log-likelihood**:
    `trajKernelIntensity`, `deltaLambda`, `multiTrajLogLikelihood`, and
@@ -74,9 +73,8 @@ Cheng, Dong, and Xie, *Deep Spatio-temporal Point Processes: Advances and New Di
 
 ## Source correspondence
 
-- `final.tex` (`arXiv:2504.06364v1`):
-  - Section 4.2.2 (`\eqref{eq:log-likelihood}`,
-    `\eqref{eq:perturb1}`, `\eqref{delta_lambda}`, lines 641–730).
+- `final.tex` (`arXiv:2504.06364v2`):
+  - Section 4.2.2 (Eqs. (11)–(13), lines 641–730).
 
 ## Formalization Notes
 
@@ -123,7 +121,7 @@ theorem trajKernelIntensity_def (timeOf : X → ℝ) (μ : C(X, ℝ)) (N : Measu
 @[simp, grind =] theorem trajKernelIntensity_apply (timeOf : X → ℝ) (μ : C(X, ℝ)) (N : Measure X)
     (k : C(X × X, ℝ)) (x : X) : trajKernelIntensity timeOf μ N k x =
       μ x + ∫ x' in {x' : X | timeOf x' < timeOf x}, k (x', x) ∂N := by rfl
-/-- Causal intensity perturbation (`\eqref{delta_lambda}`). -/
+/-- Causal intensity perturbation (Eq. (13)). -/
 def deltaLambda (timeOf : X → ℝ) (N : Measure X) (δk : C(X × X, ℝ)) (x : X) : ℝ :=
   ∫ x' in {x' : X | timeOf x' < timeOf x}, δk (x', x) ∂N
 /-- Definitional expansion of `deltaLambda`. -/
@@ -143,7 +141,7 @@ theorem isCausalProcess_trajKernelIntensity {Ω' : Type*} (timeOf : X → ℝ) (
     IsCausalProcess timeOf N (fun ω x ↦ trajKernelIntensity timeOf μ (N ω) k x) :=
   isCausalProcess_iff.2 fun ω₁ ω₂ x hr ↦ congrArg (μ x + ·)
     ((isCausalProcess_iff.1 (isCausalProcess_deltaLambda timeOf N k)) ω₁ ω₂ x hr)
-/-- Variational multi-trajectory log-likelihood objective (`\eqref{eq:log-likelihood}`). -/
+/-- Variational multi-trajectory log-likelihood objective (Eq. (11)). -/
 def multiTrajLogLikelihood (timeOf : X → ℝ) (ν : Measure X) (μ : C(X, ℝ)) (N : Fin M → Measure X)
     (k : C(X × X, ℝ)) : ℝ := (M : ℝ)⁻¹ * ∑ j : Fin M,
   ((∫ x, Real.log (trajKernelIntensity timeOf μ (N j) k x) ∂(N j)) -
@@ -176,7 +174,7 @@ theorem expectedMultiTrajLogLikelihood_def (P : Measure Ω) (timeOf : X → ℝ)
 end Defs
 section MeasurabilityAndSub
 variable {X : Type*} [TopologicalSpace X] [MeasurableSpace X] [BorelSpace X]
-/-- Exact linearity of trajectory intensity differences (`\eqref{delta_lambda}`). -/
+/-- Exact linearity of trajectory intensity differences (Eq. (13)). -/
 theorem trajKernelIntensity_sub_eq_deltaLambda [CompactSpace X] (timeOf : X → ℝ) (μ : C(X, ℝ))
     (N : Measure X) [IsFiniteMeasure N] (kTilde kStar : C(X × X, ℝ)) (x : X) :
     trajKernelIntensity timeOf μ N kTilde x - trajKernelIntensity timeOf μ N kStar x =
@@ -255,7 +253,7 @@ theorem assumptionB1B2_def (P : Measure Ω) (timeOf : X → ℝ) (μ : C(X, ℝ)
           trajKernelIntensity timeOf μ (N j ω) k x ≤ c₂) :=
   ⟨fun h ↦ ⟨h.1, h.2, h.3, h.4, h.5⟩, fun ⟨h1, h2, h3, h4, h5⟩ ↦ ⟨h1, h2, h3, h4, h5⟩⟩
 /-- Equivalence characterization of `AssumptionB1B2`. -/
-@[simp] theorem assumptionB1B2_iff {P : Measure Ω} {timeOf : X → ℝ} {μ : C(X, ℝ)}
+theorem assumptionB1B2_iff {P : Measure Ω} {timeOf : X → ℝ} {μ : C(X, ℝ)}
     {N : Fin M → Ω → Measure X} {Kbar : Set C(X × X, ℝ)} {kStar : C(X × X, ℝ)} {c₁ c₂ : ℝ} :
     AssumptionB1B2 P timeOf μ N Kbar kStar c₁ c₂ ↔ Bornology.IsBounded Kbar ∧ kStar ∈ Kbar ∧
       0 < c₁ ∧ 0 < c₂ ∧ (∀ k ∈ Kbar, ∀ j : Fin M, ∀ᵐ ω ∂P, ∀ x : X,
@@ -324,8 +322,7 @@ section PerturbationLemma
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X]
   [MeasurableSpace X] [BorelSpace X] {M : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
   {timeOf : X → ℝ} {Kbar : Set C(X × X, ℝ)} {kStar kTilde : C(X × X, ℝ)} {c₁ c₂ : ℝ}
-/-- **Lemma 4.1, deterministic trajectory form** (`\label{lemma:perturb}`,
-`\eqref{eq:perturb1}`). -/
+/-- **Lemma 4.1, deterministic trajectory form** (Eq. (12)). -/
 theorem multiTrajLogLikelihood_sub_ge_perturbation (htime : Measurable timeOf)
     (ν : Measure X) [IsFiniteMeasure ν] (μ : C(X, ℝ)) (N : Fin M → Measure X)
     [∀ j, IsFiniteMeasure (N j)] (kStar kTilde : C(X × X, ℝ)) (hc₁ : 0 < c₁)
@@ -372,7 +369,7 @@ theorem multiTrajLogLikelihood_sub_ge_perturbation (htime : Measurable timeOf)
       ∫ x, (dL x) ^ 2 ∂(N j) ≤ ((∫ x, Real.log (lS x) ∂(N j)) - ∫ x, lS x ∂ν) -
       ((∫ x, Real.log (lT x) ∂(N j)) - ∫ x, lT x ∂ν)
   linarith [hlog_int, hν_eq]
-/-- **Lemma 4.1 (`\label{lemma:perturb}`, `\eqref{eq:perturb1}`)**: almost-sure perturbation bound
+/-- **Lemma 4.1 (Eq. (12))**: almost-sure perturbation bound
 for $\ell[k^*] - \ell[\tilde{k}]$ under `AssumptionB1B2`. -/
 theorem ae_multiTrajLogLikelihood_sub_ge_perturbation (htime : Measurable timeOf) (ν : Measure X)
     [IsFiniteMeasure ν] (μ : C(X, ℝ)) (N : Fin M → Ω → Measure X) [∀ j ω, IsFiniteMeasure (N j ω)]
@@ -388,7 +385,7 @@ theorem ae_multiTrajLogLikelihood_sub_ge_perturbation (htime : Measurable timeOf
   exact multiTrajLogLikelihood_sub_ge_perturbation htime ν μ (fun j ↦ N j ω) kStar kTilde
     hAssump.c₁_pos hωS hωT
 end PerturbationLemma
-/-! ### 4. Expectation Decomposition and Theorem 2 (`\label{main-thm}`, Kernel Identifiability) -/
+/-! ### 4. Expectation Decomposition and Theorem 2 (Kernel Identifiability) -/
 section IdentifiabilityTheorem
 variable {X : Type*} [TopologicalSpace X] [CompactSpace X] [SecondCountableTopology X]
   [MeasurableSpace X] [BorelSpace X] {M : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -580,7 +577,7 @@ theorem isMaxOn_expectedMultiTrajLogLikelihood (htime : Measurable timeOf)
     mul_nonneg (div_nonneg hAssump.c₁_pos.le (by positivity))
       (sum_nonneg fun _ _ ↦ integral_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _)
   linarith [expectedMultiTrajLogLikelihood_sub_ge htime hAssump hTrue hkTilde]
-/-- **Theorem 2 (`\label{main-thm}`, Kernel identifiability)**: under `AssumptionB1B2` and causal
+/-- **Theorem 2 (Kernel identifiability)**: under `AssumptionB1B2` and causal
 conditional intensity `kStar`, $k^*$ is a local maximizer of $\mathbb{E}[\ell[k]]$ on `Kbar`. -/
 theorem isLocalMaxOn_expectedMultiTrajLogLikelihood (htime : Measurable timeOf)
     (hAssump : AssumptionB1B2 P timeOf μ N Kbar kStar c₁ c₂)
@@ -588,8 +585,8 @@ theorem isLocalMaxOn_expectedMultiTrajLogLikelihood (htime : Measurable timeOf)
       (fun ω x ↦ trajKernelIntensity timeOf μ (N j ω) kStar x)) :
     IsLocalMaxOn (expectedMultiTrajLogLikelihood P timeOf ν μ N) Kbar kStar :=
   (isMaxOn_expectedMultiTrajLogLikelihood htime hAssump hTrue).isLocalMaxOn
-/-- **Theorem 2, restricted kernel class maximization form (`\label{main-thm}`,
-`\eqref{eq:log-likelihood}`)**: if $\mathcal{K} \subseteq \overline{\mathcal{K}}$, then $k^*$
+/-- **Theorem 2, restricted kernel class maximization form (Eq. (11))**:
+if $\mathcal{K} \subseteq \overline{\mathcal{K}}$, then $k^*$
 maximizes $\mathbb{E}[\ell[k]]$ over $\mathcal{K}$. -/
 theorem isMaxOn_expectedMultiTrajLogLikelihood_subset (htime : Measurable timeOf)
     (hAssump : AssumptionB1B2 P timeOf μ N Kbar kStar c₁ c₂)
@@ -598,8 +595,8 @@ theorem isMaxOn_expectedMultiTrajLogLikelihood_subset (htime : Measurable timeOf
     {K : Set C(X × X, ℝ)} (hK_sub : K ⊆ Kbar) :
     IsMaxOn (expectedMultiTrajLogLikelihood P timeOf ν μ N) K kStar :=
   fun _ hk ↦ isMaxOn_expectedMultiTrajLogLikelihood htime hAssump hTrue (hK_sub hk)
-/-- **Theorem 2, restricted kernel class local identifiability (`\label{main-thm}`,
-`\eqref{eq:log-likelihood}`)**: if $\mathcal{K} \subseteq \overline{\mathcal{K}}$, then $k^*$ is
+/-- **Theorem 2, restricted kernel class local identifiability (Eq. (11))**:
+if $\mathcal{K} \subseteq \overline{\mathcal{K}}$, then $k^*$ is
 a local maximizer of $\mathbb{E}[\ell[k]]$ on $\mathcal{K}$. -/
 theorem isLocalMaxOn_expectedMultiTrajLogLikelihood_subset (htime : Measurable timeOf)
     (hAssump : AssumptionB1B2 P timeOf μ N Kbar kStar c₁ c₂)

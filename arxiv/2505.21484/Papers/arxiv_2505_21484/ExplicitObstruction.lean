@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: TOM HUTCHCROFT, NICOLAS MONOD, OMER TAMUZ,
    "A fixed-point theorem for face maps, or deletion-tolerant random finite sets",
-   arXiv:2505.21484v1 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
+   arXiv:2505.21484v2 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
    https://doi.org/10.1017/s0305004126101868. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Countable
 
 Formalization of Appendix A (`\label{sec:explicit}`, lines 713--755) of Tom Hutchcroft, Nicolas
 Monod, and Omer Tamuz, *A fixed-point theorem for face maps, or deletion-tolerant random finite
-sets*, `arXiv:2505.21484v1` (`arXiv:2505.21484`; compiled source
+sets*, `arXiv:2505.21484v2` (`arXiv:2505.21484`; compiled source
 `sums.tex`).
 
 Starting from a countably additive probability measure `ν` on `ℕ+`, we construct the recursive
@@ -74,7 +74,7 @@ this module are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-- `arXiv:2505.21484v1` (`sums.tex`, line 754): The text remarks that "the same proof implies"
+- `arXiv:2505.21484v2` (`sums.tex`, line 754): The text remarks that "the same proof implies"
   that partial products `x_1 * ⋯ * x_i` of independent (not necessarily identically distributed)
   `ℕ+`-valued random variables cannot be almost invariant to deletions. The stated conclusion
   holds unconditionally with universal lower bound `1 / 6` across the first two deletions

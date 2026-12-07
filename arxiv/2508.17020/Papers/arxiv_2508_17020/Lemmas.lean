@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 /-!
 # Core Analytic Lemmas for Bounded Poly-Analytic Functions
 
-This module formalizes Lemma 2.1 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v1`)
+This module formalizes Lemma 2.1 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v2`)
 under standard Lean axioms, together with the segment fundamental theorem of calculus and planar
 invariance-of-domain disk containment estimates used in the main Landau-type theorems:
 
@@ -61,14 +61,14 @@ invariance-of-domain disk containment estimates used in the main Landau-type the
 ## Source correspondence
 
 Corresponds to Section 2 (Lemma 2.1) of
-`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v1`):
+`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v2`):
 - Lemma 2.1 (, lines 148–154): `lem_schwarz_pick_deriv_lower_bound`,
   `integral_schwarz_pick_radial_eq`, `lem_schwarz_pick_radial_lower_bound`,
   `counterexample_lem_schwarz_pick_radial_without_zero`.
 
 ## Formalization Notes
 
-- **Lemma 2.1(ii)**: In `arXiv:2508.17020v1`, the statement of Lemma 2.1 omits
+- **Lemma 2.1(ii)**: In `arXiv:2508.17020v2`, the statement of Lemma 2.1 omits
   the origin normalization `H(0) = 0`. Without `H(0) = 0`, the affine map `H(z) = z - 1/4`
   satisfies `H'(0) = 1` and `|H'(z)| = 1 < 2` on `𝔻` and attains
   `min_{w ∈ H(∂𝔻_{1/4})} |w| = |H(1/4)| = 0`, whereas the stated lower bound is

@@ -39,7 +39,7 @@ bounds, and convergence rates continued in `Papers.arxiv_2505_11670.AdaNAGLocalR
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -142,17 +142,17 @@ theorem adaNAGRelaxedStep_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E)
               adaMinInv ((alphaSeq (m + 1) / alphaSeq (m + 2)) * st.s)
                 (alphaSeq (m + 1) ^ 2 / (alphaSeq (m + 2) + alphaSeq (m + 1) ^ 2 * (1 + ε)))
                 LNext
-      ⟨xNext, zNext, sNext⟩ := rfl
+      ⟨xNext, zNext, sNext⟩ := by rfl
 
 /-- Initial state `adaNAGRelaxedIter ... 0 = ⟨x₀, x₀, s₀⟩`. -/
 @[simp] theorem adaNAGRelaxedIter_zero (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E)
-    (s₀ : ℝ) : adaNAGRelaxedIter N ε f g x₀ s₀ 0 = ⟨x₀, x₀, s₀⟩ := rfl
+    (s₀ : ℝ) : adaNAGRelaxedIter N ε f g x₀ s₀ 0 = ⟨x₀, x₀, s₀⟩ := by rfl
 
 /-- Step recurrence for `adaNAGRelaxedIter`. -/
 @[simp] theorem adaNAGRelaxedIter_succ (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E)
     (s₀ : ℝ) (k : ℕ) :
     adaNAGRelaxedIter N ε f g x₀ s₀ (k + 1) =
-      adaNAGRelaxedStep N ε f g k (adaNAGRelaxedIter N ε f g x₀ s₀ k) := rfl
+      adaNAGRelaxedStep N ε f g k (adaNAGRelaxedIter N ε f g x₀ s₀ k) := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedIter`. -/
 theorem adaNAGRelaxedIter_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
@@ -164,12 +164,12 @@ theorem adaNAGRelaxedIter_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E)
 
 /-- Initial value `adaNAGRelaxedLSeq ... 0 = L₀`. -/
 @[simp] theorem adaNAGRelaxedLSeq_zero (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E)
-    (s₀ L₀ : ℝ) : adaNAGRelaxedLSeq N ε f g x₀ s₀ L₀ 0 = L₀ := rfl
+    (s₀ L₀ : ℝ) : adaNAGRelaxedLSeq N ε f g x₀ s₀ L₀ 0 = L₀ := by rfl
 
 /-- Step value `adaNAGRelaxedLSeq ... (k + 1) = adaNAGRelaxedL ... k`. -/
 @[simp] theorem adaNAGRelaxedLSeq_succ (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E)
     (s₀ L₀ : ℝ) (k : ℕ) :
-    adaNAGRelaxedLSeq N ε f g x₀ s₀ L₀ (k + 1) = adaNAGRelaxedL N ε f g x₀ s₀ k := rfl
+    adaNAGRelaxedLSeq N ε f g x₀ s₀ L₀ (k + 1) = adaNAGRelaxedL N ε f g x₀ s₀ k := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedLSeq`. -/
 theorem adaNAGRelaxedLSeq_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ)
@@ -180,26 +180,26 @@ theorem adaNAGRelaxedLSeq_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E)
 
 /-- Definitional unfolding of `adaNAGRelaxedX`. -/
 theorem adaNAGRelaxedX_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGRelaxedX N ε f g x₀ s₀ k = (adaNAGRelaxedIter N ε f g x₀ s₀ k).x := rfl
+    adaNAGRelaxedX N ε f g x₀ s₀ k = (adaNAGRelaxedIter N ε f g x₀ s₀ k).x := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedZ`. -/
 theorem adaNAGRelaxedZ_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGRelaxedZ N ε f g x₀ s₀ k = (adaNAGRelaxedIter N ε f g x₀ s₀ k).z := rfl
+    adaNAGRelaxedZ N ε f g x₀ s₀ k = (adaNAGRelaxedIter N ε f g x₀ s₀ k).z := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedS`. -/
 theorem adaNAGRelaxedS_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGRelaxedS N ε f g x₀ s₀ k = (adaNAGRelaxedIter N ε f g x₀ s₀ k).s := rfl
+    adaNAGRelaxedS N ε f g x₀ s₀ k = (adaNAGRelaxedIter N ε f g x₀ s₀ k).s := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedY`. -/
 theorem adaNAGRelaxedY_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGRelaxedY N ε f g x₀ s₀ k = adaNAGRelaxedX N ε f g x₀ s₀ k -
-      adaNAGRelaxedS N ε f g x₀ s₀ k • g (adaNAGRelaxedX N ε f g x₀ s₀ k) := rfl
+      adaNAGRelaxedS N ε f g x₀ s₀ k • g (adaNAGRelaxedX N ε f g x₀ s₀ k) := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedL`. -/
 theorem adaNAGRelaxedL_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGRelaxedL N ε f g x₀ s₀ k =
       stepLipEst f g (adaNAGRelaxedX N ε f g x₀ s₀ k)
-        (adaNAGRelaxedX N ε f g x₀ s₀ (k + 1)) := rfl
+        (adaNAGRelaxedX N ε f g x₀ s₀ (k + 1)) := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedLyap`. -/
 theorem adaNAGRelaxedLyap_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
@@ -209,53 +209,55 @@ theorem adaNAGRelaxedLyap_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E)
           (f (adaNAGRelaxedX N ε f g x₀ s₀ k) - f xStar) +
         (1 / 2) * adaNAGRelaxedS N ε f g x₀ s₀ k ^ 2 * adaNAGB k *
           ‖g (adaNAGRelaxedX N ε f g x₀ s₀ k)‖ ^ 2 +
-        (1 / 2) * ‖adaNAGRelaxedZ N ε f g x₀ s₀ (k + 1) - xStar‖ ^ 2 := rfl
+        (1 / 2) * ‖adaNAGRelaxedZ N ε f g x₀ s₀ (k + 1) - xStar‖ ^ 2 := by rfl
 
 /-- Definitional unfolding of `adaNAGRelaxedBigS`. -/
 theorem adaNAGRelaxedBigS_def (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ)
     (k : ℕ) : adaNAGRelaxedBigS N ε f g x₀ s₀ L₀ k =
-      recInvMin (adaNAGRelaxedLSeq N ε f g x₀ s₀ L₀) k := rfl
+      recInvMin (adaNAGRelaxedLSeq N ε f g x₀ s₀ L₀) k := by rfl
 
 /-- Initial primary iterate `adaNAGRelaxedX ... 0 = x₀`. -/
 @[simp] theorem adaNAGRelaxedX_zero (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGRelaxedX N ε f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGRelaxedX N ε f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial auxiliary iterate `adaNAGRelaxedZ ... 0 = x₀`. -/
 @[simp] theorem adaNAGRelaxedZ_zero (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGRelaxedZ N ε f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGRelaxedZ N ε f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial step size `adaNAGRelaxedS ... 0 = s₀`. -/
 @[simp] theorem adaNAGRelaxedS_zero (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGRelaxedS N ε f g x₀ s₀ 0 = s₀ := rfl
+    adaNAGRelaxedS N ε f g x₀ s₀ 0 = s₀ := by rfl
 
 /-- Initial running inverse-curvature `adaNAGRelaxedBigS ... 0 = L₀⁻¹`. -/
 @[simp] theorem adaNAGRelaxedBigS_zero (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E)
-    (s₀ L₀ : ℝ) : adaNAGRelaxedBigS N ε f g x₀ s₀ L₀ 0 = L₀⁻¹ := rfl
+    (s₀ L₀ : ℝ) : adaNAGRelaxedBigS N ε f g x₀ s₀ L₀ 0 = L₀⁻¹ := by
+  rw [adaNAGRelaxedBigS_def, recInvMin_zero]; rfl
 
 /-- Recurrence for `adaNAGRelaxedBigS`. -/
 theorem adaNAGRelaxedBigS_succ (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E)
     (s₀ L₀ : ℝ) (k : ℕ) :
     adaNAGRelaxedBigS N ε f g x₀ s₀ L₀ (k + 1) =
       adaMinInv (adaNAGRelaxedBigS N ε f g x₀ s₀ L₀ k) 1
-        (adaNAGRelaxedL N ε f g x₀ s₀ k) := rfl
+        (adaNAGRelaxedL N ε f g x₀ s₀ k) := by
+  rw [adaNAGRelaxedBigS_def, adaNAGRelaxedBigS_def, recInvMin_succ]; rfl
 
 /-- Recurrence for `z_{k+1}` in relaxed AdaNAG. -/
 theorem adaNAGRelaxedZ_succ (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGRelaxedZ N ε f g x₀ s₀ (k + 1) = adaNAGRelaxedZ N ε f g x₀ s₀ k -
       (adaNAGRelaxedS N ε f g x₀ s₀ k * alphaSeq k * thetaSeq (k + 2)) •
-        g (adaNAGRelaxedX N ε f g x₀ s₀ k) := rfl
+        g (adaNAGRelaxedX N ε f g x₀ s₀ k) := by rfl
 
 /-- Recurrence for `x_{k+1}` in relaxed AdaNAG. -/
 theorem adaNAGRelaxedX_succ (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGRelaxedX N ε f g x₀ s₀ (k + 1) =
       (1 - 1 / thetaSeq (k + 3)) • adaNAGRelaxedY N ε f g x₀ s₀ k +
-        (1 / thetaSeq (k + 3)) • adaNAGRelaxedZ N ε f g x₀ s₀ (k + 1) := rfl
+        (1 / thetaSeq (k + 3)) • adaNAGRelaxedZ N ε f g x₀ s₀ (k + 1) := by rfl
 
 /-- First adaptive step size `s₁` in relaxed AdaNAG. -/
 theorem adaNAGRelaxedS_one (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
     adaNAGRelaxedS N ε f g x₀ s₀ 1 = adaMinInv
       ((alphaSeq 0 / alphaSeq 1) * (thetaSeq 2 / (thetaSeq 3 * (thetaSeq 3 - 1))) * s₀)
-      (adaNAGConst / alphaSeq 1) (adaNAGRelaxedL N ε f g x₀ s₀ 0) := rfl
+      (adaNAGConst / alphaSeq 1) (adaNAGRelaxedL N ε f g x₀ s₀ 0) := by rfl
 
 /-- Adaptive step size `s_{k+2}` in the unrelaxed regime `k + 1 < N`. -/
 theorem adaNAGRelaxedS_succ_succ_of_lt {N : ℕ} (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
@@ -279,16 +281,26 @@ private theorem adaNAGState_ext {st₁ st₂ : AdaNAGState E}
     (hx : st₁.x = st₂.x) (hz : st₁.z = st₂.z) (hs : st₁.s = st₂.s) : st₁ = st₂ := by
   cases st₁; cases st₂; simp only at hx hz hs; subst hx hz hs; rfl
 
+private theorem adaNAGRelaxedIter_zero_eq (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E)
+    (s₀ : ℝ) : adaNAGRelaxedIter N ε f g x₀ s₀ 0 = adaNAGIter f g x₀ s₀ 0 :=
+  adaNAGState_ext
+    (by rw [← adaNAGRelaxedX_def, ← adaNAGX_def, adaNAGRelaxedX_zero, adaNAGX_zero])
+    (by rw [← adaNAGRelaxedZ_def, ← adaNAGZ_def, adaNAGRelaxedZ_zero, adaNAGZ_zero])
+    (by rw [← adaNAGRelaxedS_def, ← adaNAGS_def, adaNAGRelaxedS_zero, adaNAGS_zero])
+
 /-- When `ε = 0`, relaxed AdaNAG reduces identically to `adaNAGIter`
 (`appendix_sec4_adanag_additional.tex:157`). -/
 theorem adaNAGRelaxedIter_zero_eps (N : ℕ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGRelaxedIter N 0 f g x₀ s₀ k = adaNAGIter f g x₀ s₀ k := by
   induction k with
-  | zero => rfl
+  | zero => exact adaNAGRelaxedIter_zero_eq N 0 f g x₀ s₀
   | succ m ih =>
-    have hx_m : adaNAGRelaxedX N 0 f g x₀ s₀ m = adaNAGX f g x₀ s₀ m := congrArg (·.x) ih
-    have hz_m : adaNAGRelaxedZ N 0 f g x₀ s₀ m = adaNAGZ f g x₀ s₀ m := congrArg (·.z) ih
-    have hs_m : adaNAGRelaxedS N 0 f g x₀ s₀ m = adaNAGS f g x₀ s₀ m := congrArg (·.s) ih
+    have hx_m : adaNAGRelaxedX N 0 f g x₀ s₀ m = adaNAGX f g x₀ s₀ m := by
+      rw [adaNAGRelaxedX_def, adaNAGX_def, ih]
+    have hz_m : adaNAGRelaxedZ N 0 f g x₀ s₀ m = adaNAGZ f g x₀ s₀ m := by
+      rw [adaNAGRelaxedZ_def, adaNAGZ_def, ih]
+    have hs_m : adaNAGRelaxedS N 0 f g x₀ s₀ m = adaNAGS f g x₀ s₀ m := by
+      rw [adaNAGRelaxedS_def, adaNAGS_def, ih]
     have hy_m : adaNAGRelaxedY N 0 f g x₀ s₀ m = adaNAGY f g x₀ s₀ m := by
       rw [adaNAGRelaxedY_def, adaNAGY_def, hx_m, hs_m]
     have hz1 : adaNAGRelaxedZ N 0 f g x₀ s₀ (m + 1) = adaNAGZ f g x₀ s₀ (m + 1) := by
@@ -306,19 +318,25 @@ theorem adaNAGRelaxedIter_zero_eps (N : ℕ) (f : E → ℝ) (g : E → E) (x₀
         · rw [adaNAGRelaxedS_succ_succ_of_ge 0 f g x₀ s₀ (not_lt.mp hlt), adaNAGS_succ_succ,
             hs_m, hL1]
           simp
-    exact adaNAGState_ext hx1 hz1 hs1
+    exact adaNAGState_ext
+      (by rw [← adaNAGRelaxedX_def, ← adaNAGX_def, hx1])
+      (by rw [← adaNAGRelaxedZ_def, ← adaNAGZ_def, hz1])
+      (by rw [← adaNAGRelaxedS_def, ← adaNAGS_def, hs1])
 
 /-- For every `k ≤ N`, relaxed AdaNAG agrees identically with unrelaxed `adaNAGIter`. -/
 theorem adaNAGRelaxedIter_eq_of_le {N : ℕ} (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
     {k : ℕ} (hk : k ≤ N) :
     adaNAGRelaxedIter N ε f g x₀ s₀ k = adaNAGIter f g x₀ s₀ k := by
   induction k with
-  | zero => rfl
+  | zero => exact adaNAGRelaxedIter_zero_eq N ε f g x₀ s₀
   | succ m ih =>
     have ih' := ih (Nat.le_of_succ_le hk)
-    have hx_m : adaNAGRelaxedX N ε f g x₀ s₀ m = adaNAGX f g x₀ s₀ m := congrArg (·.x) ih'
-    have hz_m : adaNAGRelaxedZ N ε f g x₀ s₀ m = adaNAGZ f g x₀ s₀ m := congrArg (·.z) ih'
-    have hs_m : adaNAGRelaxedS N ε f g x₀ s₀ m = adaNAGS f g x₀ s₀ m := congrArg (·.s) ih'
+    have hx_m : adaNAGRelaxedX N ε f g x₀ s₀ m = adaNAGX f g x₀ s₀ m := by
+      rw [adaNAGRelaxedX_def, adaNAGX_def, ih']
+    have hz_m : adaNAGRelaxedZ N ε f g x₀ s₀ m = adaNAGZ f g x₀ s₀ m := by
+      rw [adaNAGRelaxedZ_def, adaNAGZ_def, ih']
+    have hs_m : adaNAGRelaxedS N ε f g x₀ s₀ m = adaNAGS f g x₀ s₀ m := by
+      rw [adaNAGRelaxedS_def, adaNAGS_def, ih']
     have hy_m : adaNAGRelaxedY N ε f g x₀ s₀ m = adaNAGY f g x₀ s₀ m := by
       rw [adaNAGRelaxedY_def, adaNAGY_def, hx_m, hs_m]
     have hz1 : adaNAGRelaxedZ N ε f g x₀ s₀ (m + 1) = adaNAGZ f g x₀ s₀ (m + 1) := by
@@ -333,16 +351,42 @@ theorem adaNAGRelaxedIter_eq_of_le {N : ℕ} (ε : ℝ) (f : E → ℝ) (g : E �
       | succ r =>
         rw [adaNAGRelaxedS_succ_succ_of_lt ε f g x₀ s₀ (Nat.lt_of_succ_le hk),
           adaNAGS_succ_succ, hs_m, hL1]
-    exact adaNAGState_ext hx1 hz1 hs1
+    exact adaNAGState_ext
+      (by rw [← adaNAGRelaxedX_def, ← adaNAGX_def, hx1])
+      (by rw [← adaNAGRelaxedZ_def, ← adaNAGZ_def, hz1])
+      (by rw [← adaNAGRelaxedS_def, ← adaNAGS_def, hs1])
 
 /-- At `k = 1`, relaxed AdaNAG always agrees with `adaNAGIter` (for any `N : ℕ`). -/
 theorem adaNAGRelaxedIter_one (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGRelaxedIter N ε f g x₀ s₀ 1 = adaNAGIter f g x₀ s₀ 1 := rfl
+    adaNAGRelaxedIter N ε f g x₀ s₀ 1 = adaNAGIter f g x₀ s₀ 1 := by
+  have hy0 : adaNAGRelaxedY N ε f g x₀ s₀ 0 = adaNAGY f g x₀ s₀ 0 := by
+    rw [adaNAGRelaxedY_def, adaNAGY_def, adaNAGRelaxedX_zero, adaNAGX_zero,
+      adaNAGRelaxedS_zero, adaNAGS_zero]
+  have hz1 : adaNAGRelaxedZ N ε f g x₀ s₀ 1 = adaNAGZ f g x₀ s₀ 1 := by
+    rw [adaNAGRelaxedZ_succ, adaNAGZ_succ, adaNAGRelaxedZ_zero, adaNAGZ_zero,
+      adaNAGRelaxedS_zero, adaNAGS_zero, adaNAGRelaxedX_zero, adaNAGX_zero]
+  have hx1 : adaNAGRelaxedX N ε f g x₀ s₀ 1 = adaNAGX f g x₀ s₀ 1 := by
+    rw [adaNAGRelaxedX_succ, adaNAGX_succ, hy0, hz1]
+  have hL0 : adaNAGRelaxedL N ε f g x₀ s₀ 0 = adaNAGL f g x₀ s₀ 0 := by
+    rw [adaNAGRelaxedL_def, adaNAGL_def, adaNAGRelaxedX_zero, adaNAGX_zero, hx1]
+  have hs1 : adaNAGRelaxedS N ε f g x₀ s₀ 1 = adaNAGS f g x₀ s₀ 1 := by
+    rw [adaNAGRelaxedS_one, adaNAGS_one, hL0]
+  exact adaNAGState_ext
+    (by rw [← adaNAGRelaxedX_def, ← adaNAGX_def, hx1])
+    (by rw [← adaNAGRelaxedZ_def, ← adaNAGZ_def, hz1])
+    (by rw [← adaNAGRelaxedS_def, ← adaNAGS_def, hs1])
 
 /-- At `k = 0`, `adaNAGRelaxedLyap ... 0 = adaNAGLyap ... 0`. -/
 theorem adaNAGRelaxedLyap_zero_eq (N : ℕ) (ε : ℝ) (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ)
     (xStar : E) :
-    adaNAGRelaxedLyap N ε f g x₀ s₀ xStar 0 = adaNAGLyap f g x₀ s₀ xStar 0 := rfl
+    adaNAGRelaxedLyap N ε f g x₀ s₀ xStar 0 = adaNAGLyap f g x₀ s₀ xStar 0 := by
+  have h1 := adaNAGRelaxedIter_one N ε f g x₀ s₀
+  have hZ1 : adaNAGRelaxedZ N ε f g x₀ s₀ 1 = adaNAGZ f g x₀ s₀ 1 := by
+    rw [adaNAGRelaxedZ_def, adaNAGZ_def, h1]
+  have hS1 : adaNAGRelaxedS N ε f g x₀ s₀ 1 = adaNAGS f g x₀ s₀ 1 := by
+    rw [adaNAGRelaxedS_def, adaNAGS_def, h1]
+  rw [adaNAGRelaxedLyap_def, adaNAGLyap_def, zero_add, adaNAGRelaxedX_zero, adaNAGX_zero,
+    adaNAGRelaxedS_zero, adaNAGS_zero, hZ1, hS1]
 
 /-- Nonnegativity `0 ≤ adaNAGRelaxedL ... k` for convex locally smooth `f`. -/
 theorem adaNAGRelaxedL_nonneg (N : ℕ) (ε : ℝ) {f : E → ℝ} {g : E → E}
@@ -625,7 +669,7 @@ private theorem adaNAGRelaxed_lyapunov_diff_base (N : ℕ) (ε : ℝ) (f : E →
       inner_add_right, inner_smul_right]; ring
   have hstep : sk1 * a * th * ⟪g xkp1, xkp1 - zk1⟫_ℝ =
       sk1 * Ak * ⟪g xkp1, xk - xkp1⟫_ℝ - sk * sk1 * Ak * ⟪g xkp1, g xk⟫_ℝ := by
-    have hAk_eq : a * th * (th - 1) = Ak := rfl
+    have hAk_eq : a * th * (th - 1) = Ak := by dsimp [Ak, a, th]; rw [adaNAGA_def]
     rw [hxz, show ⟪g xkp1, xk - xkp1⟫_ℝ = -⟪g xkp1, xkp1 - xk⟫_ℝ by
       rw [← neg_sub xkp1 xk, inner_neg_right], ← hAk_eq]; ring
   have hz_sub : -(sk1 * a * th) * ⟪g xkp1, zk1 - xStar⟫_ℝ =
@@ -734,7 +778,8 @@ private theorem adaNAGRelaxed_lyapunov_zeroL_le (N : ℕ) {ε : ℝ} (hε : 0 �
       (f (adaNAGRelaxedX N ε f g x₀ s₀ (k + 1)) - f (adaNAGRelaxedX N ε f g x₀ s₀ k) +
         ⟪g (adaNAGRelaxedX N ε f g x₀ s₀ (k + 1)),
           adaNAGRelaxedX N ε f g x₀ s₀ k - adaNAGRelaxedX N ε f g x₀ s₀ (k + 1)⟫_ℝ) ≤ 0 :=
-    mul_nonpos_of_nonneg_of_nonpos (by positivity) (bregmanDenom_nonpos hconv hf.hasFDerivAt _ _)
+    mul_nonpos_of_nonneg_of_nonpos (by positivity)
+      (bregmanDenom_def f g _ _ ▸ bregmanDenom_nonpos hconv hf.hasFDerivAt _ _)
   have hrho := (div_eq_one_iff_eq hA.ne').mp (adaNAG_rho_eq_one k)
   have hs_le := adaNAGRelaxedS_succ_le N hε hconv hf x₀ hs₀ k
   have hbase := adaNAGRelaxed_lyapunov_diff_base N ε f g x₀ s₀ xStar k

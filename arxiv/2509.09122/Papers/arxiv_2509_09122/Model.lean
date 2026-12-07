@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -25,7 +25,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 Formalization of Section 2.2 and Appendix A of Yuntao Lu and Yunxin Zhang,
 *Approximation Error of the Burst Approximation for a Stochastic Gene Expression Model*
-(`arXiv:2509.09122v1`), proved under standard Lean axioms:
+(`arXiv:2509.09122v3`), proved under standard Lean axioms:
 
 1. **Bivariate shift lemmas and power-series uniqueness (`shiftFst_injective`,
    `shiftSnd_injective`, `summable_prod_shift_fst`, `summable_prod_shift_snd`,
@@ -43,7 +43,7 @@ Formalization of Section 2.2 and Appendix A of Yuntao Lu and Yunxin Zhang,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2509.09122v1`):
+* `main.tex` (`arXiv:2509.09122v3`):
   - Section 2.2 (`\label{sec3}`, Eqs. `\eqref{partial1}`, `\eqref{partial2}`) and Appendix A
     (Eqs. `\eqref{CME2}`, `\eqref{CME_Matrix}`): `tsum_cmeRhs_eq`,
     `cme_implies_genFun_pde_series`, `cme_implies_genFun_pde`, `genFun_pde_marginal_mRNA`.

@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Barron Han, Danil Akhtiamov, Reza Ghane,
-   Babak Hassibi, "Robust Mean Estimation With Auxiliary Samples", arXiv:2501.18095 (v1),
-   https://arxiv.org/abs/2501.18095v1. Original paper copyright (c) 2025 the author(s), licensed
+   Babak Hassibi, "Robust Mean Estimation With Auxiliary Samples", arXiv:2501.18095 (v2),
+   https://arxiv.org/abs/2501.18095v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -47,7 +47,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `template_isit25.tex` (`arXiv:2501.18095v1`):
+- `template_isit25.tex` (`arXiv:2501.18095v2`):
   - `\label{thm: main}`, `\label{cor: op}`: closed-form weights, penalties, and risks.
   - `\label{sec:proof}`, `\label{obj_tSigz}`:
     unbounded bias (`A + B ≠ 1`), Euclidean ball maximization, and Bures–trace envelope.

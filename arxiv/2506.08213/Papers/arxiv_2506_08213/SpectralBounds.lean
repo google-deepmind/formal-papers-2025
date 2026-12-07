@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Spectral Trace and Sharp Collatz--Sinogowitz Irregularity Bounds
 
 Formalization of **Proposition 2.1** (repaired) in Section 2 of Hamoud and
-Kornosov (`arXiv:2506.08213v1`):
+Kornosov (`arXiv:2506.08213v3`):
 
 1. Spectral trace identity $\sum_{i=0}^{n-1} \lambda_i(G)^2 = 2\lvert E(G) \rvert$
    (`sum_sq_adjEigenvalues_eq_two_mul_card_edgeFinset`) and Wilf's leading-eigenvalue bound

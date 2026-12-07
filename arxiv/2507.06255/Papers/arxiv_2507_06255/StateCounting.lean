@@ -53,7 +53,7 @@ analyzing the number `N_ψ(n₀, n₁)` of non-negative integer multiplicity vec
 Compiled source `main.tex` (`arXiv:2507.06255v1`, Section 4C, lines 730–796):
 
 * Definition of state `ψ` and count `N_ψ`: `BasisState2D`, `stateCount2D`.
-* Case 1 (`b₀ = b₁ = n`, Table 2 `\label{tab:t2}`): `stateCount2D_diag_values`.
+* Case 1 (`b₀ = b₁ = n`, Table 2): `stateCount2D_diag_values`.
 * Case 2 (`b₀ > b₁`, independence of `n₀`):
   `stateCount2D_eq_card_partition_of_le`, `starsAndBarsCount_eq_card_composition_le`.
 * Case 3 (`b₀ < b₁`, truncation at `n₀`):
@@ -62,14 +62,14 @@ Compiled source `main.tex` (`arXiv:2507.06255v1`, Section 4C, lines 730–796):
 ## Formalization Notes
 
 In Section 4C, the paper omits the state
-`(m₀, m₁, m₂, m₃, m₄) = (2, 0, 2, 0, 0)` at `n = 4` in Table 2 (`\label{tab:t2}`, giving
+`(m₀, m₁, m₂, m₃, m₄) = (2, 0, 2, 0, 0)` at `n = 4` in Table 2 (giving
 `N_ψ(4, 4) = 5` rather than `4`) and counts ordered compositions
 `∑_{k=1}^{min(n₀, n₁)} C(n₁ - 1, k - 1)` rather than unordered integer partitions
-`∑_{k=1}^{min(n₀, n₁)} p_k(n₁)` in `\label{eq:Ns2}` and `\label{eq:Ns3}`. See
+`∑_{k=1}^{min(n₀, n₁)} p_k(n₁)` in the Case 2 and Case 3 formulas (lines 783, 792). See
 `Papers.arxiv_2507_06255.ErrataCounterexamples` and `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Finset Multiset
 
@@ -106,7 +106,7 @@ noncomputable instance (n₀ n₁ : ℕ) : Fintype (BasisState2D n₀ n₁) :=
     (fun _ _ hab ↦ BasisState2D.ext (congrArg Subtype.val hab))
 
 /-- The exact number `N_ψ(n₀, n₁)` of 2D basis states `ψ` with `(b₀, b₁) = (n₀, n₁)`. -/
-noncomputable def stateCount2D (n₀ n₁ : ℕ) : ℕ :=
+@[expose] noncomputable def stateCount2D (n₀ n₁ : ℕ) : ℕ :=
   Fintype.card (BasisState2D n₀ n₁)
 
 /-- Definitional unfolding of `stateCount2D`. -/
@@ -117,6 +117,11 @@ theorem stateCount2D_def (n₀ n₁ : ℕ) :
 /-- Positive hole-count multiset extracted from a 2D basis state `ψ`. -/
 def BasisState2D.parts {n₀ n₁ : ℕ} (ψ : BasisState2D n₀ n₁) : Multiset ℕ :=
   ∑ i : Fin n₁, Multiset.replicate (ψ.mult i.succ) (i + 1 : ℕ)
+
+/-- Definitional unfolding of `BasisState2D.parts`. -/
+theorem BasisState2D.parts_def {n₀ n₁ : ℕ} (ψ : BasisState2D n₀ n₁) :
+    ψ.parts = ∑ i : Fin n₁, Multiset.replicate (ψ.mult i.succ) (i + 1 : ℕ) := by
+  rfl
 
 private lemma mem_stateParts_iff {n₀ n₁ : ℕ} (ψ : BasisState2D n₀ n₁) (x : ℕ) :
     x ∈ ψ.parts ↔ ∃ (i : Fin n₁), (i + 1 : ℕ) = x ∧ 0 < ψ.mult i.succ := by
@@ -290,6 +295,20 @@ def basisState2DEquivPartition (n₀ n₁ : ℕ) :
           omega
         rw [Multiset.count_eq_zero.mpr hnot]
         exact (Multiset.count_eq_zero.mpr fun hmem ↦ hxn (lam.1.le_of_mem_parts hmem)).symm
+
+/-- The forward map of `basisState2DEquivPartition` sends a state `ψ` to the partition with parts
+`ψ.parts`. -/
+theorem basisState2DEquivPartition_apply {n₀ n₁ : ℕ} (ψ : BasisState2D n₀ n₁) :
+    (basisState2DEquivPartition n₀ n₁ ψ).1.parts = ψ.parts := by
+  rfl
+
+/-- The inverse map of `basisState2DEquivPartition` reconstructs multiplicities from a partition
+`lam`. -/
+theorem basisState2DEquivPartition_symm_apply {n₀ n₁ : ℕ}
+    (lam : {lam : Nat.Partition n₁ // lam.parts.card ≤ n₀}) (j : Fin (n₁ + 1)) :
+    ((basisState2DEquivPartition n₀ n₁).symm lam).mult j =
+      if (j : ℕ) = 0 then n₀ - lam.1.parts.card else lam.1.parts.count (j : ℕ) := by
+  rfl
 
 /-! ### Exact state-counting formulas and special cases -/
 
@@ -603,7 +622,7 @@ private lemma card_partition_small :
       revert hc
       decide
 
-/-- **Diagonal evaluations (`b₀ = b₁ = n`, Table 2 `\label{tab:t2}`)**: `N_ψ(n, n) = p(n)` equals
+/-- **Diagonal evaluations (`b₀ = b₁ = n`, Table 2)**: `N_ψ(n, n) = p(n)` equals
 `1, 1, 2, 3` for `n = 0, 1, 2, 3`, and equals `5` for `n = 4`. -/
 theorem stateCount2D_diag_values :
     stateCount2D 0 0 = 1 ∧ stateCount2D 1 1 = 1 ∧ stateCount2D 2 2 = 2 ∧
@@ -616,7 +635,7 @@ theorem stateCount2D_diag_values :
   exact ⟨card_partition_small.1, card_partition_small.2.1, card_partition_small.2.2.1,
     card_partition_small.2.2.2, card_partition_four⟩
 
-/-! ### Relationship to ordered compositions (`\label{eq:Ns2}` and `\label{eq:Ns3}`) -/
+/-! ### Relationship to ordered compositions (Section 4C, lines 783 and 792) -/
 
 private def compStepTo {m r : ℕ} :
     {γ : Composition (m + 2) // γ.length = r + 2} →

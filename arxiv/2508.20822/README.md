@@ -1,5 +1,7 @@
 # Activated Backstepping with Control Barrier Functions for the Safe Navigation of Automated Vehicles
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Laszlo Gacsi, Max H. Cohen, and Tamas G. Molnar, *Activated Backstepping with Control Barrier Functions for the Safe Navigation of Automated Vehicles* (`arXiv:2508.20822v1`, DOI `10.1109/LCSYS.2025.3577096`, 2025), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Willem van Beek, Victorita Dolean, Ben
    Moseley, "Local Feature Filtering for Scalable and Well-Conditioned Domain-Decomposed Random
-   Feature Methods", arXiv:2506.17626 (v1), https://arxiv.org/abs/2506.17626. Original paper
+   Feature Methods", arXiv:2506.17626 (v2), https://arxiv.org/abs/2506.17626. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 /-! # QR-Based Filtered RFM Preconditioner and Least-Squares Solver
 Formalization of §§3.1–3.3 of van Beek, Dolean, and Moseley ("Local Feature Filtering for Scalable
-and Well-Conditioned Domain-Decomposed Random Feature Methods", `arXiv:2506.17626v1`) under
+and Well-Conditioned Domain-Decomposed Random Feature Methods", `arXiv:2506.17626v2`) under
 standard Lean axioms: local `σ`-RRQR filtering and truncation bounds, variable-width filtered
 column restrictions and right preconditioner `S⁻¹`, Proposition 3.1 (`M̂ S⁻¹ = Q`) and sparsity
 preservation, preconditioned least-squares equivalence and zero-extension optimality, bridge to

@@ -1,5 +1,7 @@
 # An Efficient Data Structure and Algorithm for Long-Match Query in Run-Length Compressed BWT
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ahsan Sanaullah, Degui Zhi, and Shaojie Zhang, *"An Efficient Data Structure and Algorithm for Long-Match Query in Run-Length Compressed BWT"* (`arXiv:2505.15698`).
 
 All definitions, Lemmas 1–7, `OptBWTRL`, balanced `sa_lcp`-interval extension (`O(r_P)` and `O(t_RS)`), long `sa_lcp`-interval advancement, the full long LEM query algorithms (with and without matching statistics), dynamic-dictionary certificates, matching-statistics composition corollaries, intended-domain non-vacuity witnesses, and formalization-note counterexamples are proved unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero `native_decide`, and zero megatheorem axioms. All declarations live in `namespace Papers.arxiv_2505_15698`.
@@ -9,7 +11,7 @@ All definitions, Lemmas 1–7, `OptBWTRL`, balanced `sa_lcp`-interval extension 
 - **Title**: *An Efficient Data Structure and Algorithm for Long-Match Query in Run-Length Compressed BWT*
 - **Author(s)**: Ahsan Sanaullah, Degui Zhi, Shaojie Zhang
 - **Copyright**: \Copyright{Ahsan Sanaullah, Degui Zhi, and Shaojie Zhang}
-- **Source**: https://arxiv.org/abs/2505.15698 (`arXiv:2505.15698`)
+- **Source**: https://arxiv.org/abs/2505.15698 (`arXiv:2505.15698v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

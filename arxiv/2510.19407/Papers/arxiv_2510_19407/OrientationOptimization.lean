@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vanshika Datta, C. Nahak, "A Radius of
    Robust Feasibility Approach to Directional Sensors in Uncertain Terrain", arXiv:2510.19407
-   (v1), https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2510.19407. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_19407.SensingGeometry
 
 This module formalizes Sections 4.2, 5.2, 5.3, 5.4, and 6 of Vanshika Datta and C. Nahak,
 *A Radius of Robust Feasibility Approach to Directional Sensors in Uncertain Terrain*
-(`arXiv:2510.19407v1`), under standard Lean axioms:
+(`arXiv:2510.19407v2`), under standard Lean axioms:
 
 1. **RRF clamping, incremental coverage gain, and boundary avoidance filtering**: `clampRRF`
    with interval containment and idempotence (`clampRRF_mem_Icc`, `clampRRF_eq_self`),

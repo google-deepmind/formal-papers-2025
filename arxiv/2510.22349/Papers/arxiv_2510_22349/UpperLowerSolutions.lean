@@ -21,10 +21,9 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Section 3 (Part III): Upper and Lower Solutions and Integral Profile Operator `F`
 
-This module formalizes Definition `df5.2` and Lemma `lem:upper-lower-simple` (with sharp
+This module formalizes Definition 3.4 and Lemma 3.5 (with sharp
 counterexamples showing necessity of the root-sign hypothesis) from Section 3 of Barker, Dong,
-Luong,
-and Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`):
+Luong, and Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`):
 
 1. **Upper and lower solutions**: `IsUpperSolution` and `IsLowerSolution` (with `_def` and `_iff`
    unfolding lemmas) and the nonlinear integral operator `F_op = -L⁻¹ ∘ H`
@@ -42,36 +41,36 @@ and Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.223
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.22349».IsUpperSolution`, `Papers.«arxiv-2510.22349».IsLowerSolution`,
-  `Papers.«arxiv-2510.22349».F_op`,
-  `Papers.«arxiv-2510.22349».F_op_eq_neg_diffOpInvWeighted`.
-* `Papers.«arxiv-2510.22349».upperSolution_imp_F_le`,
-  `Papers.«arxiv-2510.22349».lowerSolution_imp_le_F`,
-  `Papers.«arxiv-2510.22349».F_op_eq_self_iff_profileODE`.
-* `Papers.«arxiv-2510.22349».not_upperSolution_of_F_le_counterexample`,
-  `Papers.«arxiv-2510.22349».not_lowerSolution_of_le_F_counterexample`.
+* `Papers.arxiv_2510_22349.IsUpperSolution`, `Papers.arxiv_2510_22349.IsLowerSolution`,
+  `Papers.arxiv_2510_22349.F_op`,
+  `Papers.arxiv_2510_22349.F_op_eq_neg_diffOpInvWeighted`.
+* `Papers.arxiv_2510_22349.upperSolution_imp_F_le`,
+  `Papers.arxiv_2510_22349.lowerSolution_imp_le_F`,
+  `Papers.arxiv_2510_22349.F_op_eq_self_iff_profileODE`.
+* `Papers.arxiv_2510_22349.not_upperSolution_of_F_le_counterexample`,
+  `Papers.arxiv_2510_22349.not_lowerSolution_of_le_F_counterexample`.
 
 ## Source correspondence
 
-* Section 3 (*Main Results*, Definition `df5.2` and Lemma `lem:upper-lower-simple`, lines 750–774),
+* Section 3 (*Main Results*, Definition 3.4 and Lemma 3.5, lines 750–774),
   `Traveling_waves_in_nonclassical_diffusion_equations.tex`:
-  * Definition of upper and lower solutions (`df5.2`, lines 752–766): `IsUpperSolution`,
+  * Definition of upper and lower solutions (Definition 3.4, lines 752–766): `IsUpperSolution`,
     `IsLowerSolution`, `F_op`.
-  * Order implications and fixed-point equivalence (`lem:upper-lower-simple`, lines 768–774):
+  * Order implications and fixed-point equivalence (Lemma 3.5, lines 768–774):
     `upperSolution_imp_F_le`, `lowerSolution_imp_le_F`, `F_op_eq_self_iff_profileODE`.
   * Strict sharpness of the converse implications:
     `not_upperSolution_of_F_le_counterexample`, `not_lowerSolution_of_le_F_counterexample`.
 
 ## Formalization notes
 
-* Lemma `lem:upper-lower-simple` (lines 768–772) holds as an implication from upper/lower solutions
+* Lemma 3.5 (lines 768–772) holds as an implication from upper/lower solutions
   to `F(ϕ) ≤ ϕ` / `ϕ ≤ F(ϕ)` when the Green kernel of `L` is nonpositive (e.g. `charPoly c D β`
   has three distinct real roots `λ₁ < λ₂ < 0 < λ₃`); the reverse differential-inequality converse
   fails in general (`not_upperSolution_of_F_le_counterexample`,
   `not_lowerSolution_of_le_F_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -80,15 +79,15 @@ namespace Papers.arxiv_2510_22349
 open Filter MeasureTheory Set TopologicalSpace
 open scoped BoundedContinuousFunction ContDiff ENNReal Interval Topology
 
-/-! ### 6. Upper and lower solutions, operator `F`, and Lemma `\label{lem:upper-lower-simple}` -/
+/-! ### 6. Upper and lower solutions, operator `F`, and Lemma 3.5 -/
 
 section UpperLowerSolutions
 
 open scoped BoundedContinuousFunction
 
-/-- Definition `\label{df5.2}`: `ϕ ∈ BC^3(ℝ, ℝ)` is an upper solution of Eq. `\eqref{5.3}`
+/-- Definition 3.4: `ϕ ∈ BC^3(ℝ, ℝ)` is an upper solution of Eq. (3.3)
 if `c ϕ'''(ξ) + D ϕ''(ξ) - c ϕ'(ξ) + f_c(ϕ_ξ) ≤ 0` for all `ξ ∈ ℝ`. -/
-def IsUpperSolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def IsUpperSolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : Prop :=
   ∃ hϕ : MemBCk 3 ϕ, ∀ ξ : ℝ,
     c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
@@ -116,9 +115,9 @@ theorem isUpperSolution_iff (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
             (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hϕ.1.continuous ξ) ≤ 0 :=
   Iff.rfl
 
-/-- Definition `\label{df5.2}`: `ϕ ∈ BC^3(ℝ, ℝ)` is a lower solution of Eq. `\eqref{5.3}`
+/-- Definition 3.4: `ϕ ∈ BC^3(ℝ, ℝ)` is a lower solution of Eq. (3.3)
 if `c ϕ'''(ξ) + D ϕ''(ξ) - c ϕ'(ξ) + f_c(ϕ_ξ) ≥ 0` for all `ξ ∈ ℝ`. -/
-def IsLowerSolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def IsLowerSolution (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) : Prop :=
   ∃ hϕ : MemBCk 3 ϕ, ∀ ξ : ℝ,
     0 ≤ c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
@@ -147,7 +146,7 @@ theorem isLowerSolution_iff (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
   Iff.rfl
 
 /-- Nonlinear integral operator `F = -L⁻¹ ∘ H` on `BC(ℝ, [0, K])` under `(C3)`. -/
-noncomputable def F_op (c D β : ℝ) (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
+@[expose] noncomputable def F_op (c D β : ℝ) (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
     {τ : ℝ} (hτ : 0 ≤ τ) (K : ℝ) (f : HistorySpace τ → ℝ)
     (hC3 : CondC3 c hc hτ K β f) (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ)
     (hbound : ∀ t : ℝ, 0 ≤ ϕ t ∧ ϕ t ≤ K) (t : ℝ) : ℝ :=
@@ -242,7 +241,7 @@ private lemma phi_sub_F_op_eq_greenConvolution {c D β : ℝ} (hc : 0 < c) (hD :
     ring
   rw [hadd]
 
-/-- Lemma `\label{lem:upper-lower-simple}` (upper solution implication): if `ϕ ∈ BC^3(ℝ, [0, K])`
+/-- Lemma 3.5 (upper solution implication): if `ϕ ∈ BC^3(ℝ, [0, K])`
 is an upper solution and `Δ(λ)` has three distinct real roots `λ₁ < λ₂ < 0 < λ₃`, then
 `F(ϕ)(t) ≤ ϕ(t)` for all `t ∈ ℝ`. -/
 theorem upperSolution_imp_F_le {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
@@ -263,7 +262,7 @@ theorem upperSolution_imp_F_le {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0
   exact mul_nonneg_of_nonpos_of_nonpos
     (greenKernel_neg hc h₁₂ h₂₀ h₀₃ (t - s)).le (hle s)
 
-/-- Lemma `\label{lem:upper-lower-simple}` (lower solution implication): if `ϕ ∈ BC^3(ℝ, [0, K])`
+/-- Lemma 3.5 (lower solution implication): if `ϕ ∈ BC^3(ℝ, [0, K])`
 is a lower solution and `Δ(λ)` has three distinct real roots `λ₁ < λ₂ < 0 < λ₃`, then
 `ϕ(t) ≤ F(ϕ)(t)` for all `t ∈ ℝ`. -/
 theorem lowerSolution_imp_le_F {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β)
@@ -820,7 +819,7 @@ private lemma exists_counterexample_family (s : ℝ) (hs : |s| ≤ 1 / 10000) :
   · simp only [charPoly_apply]
     exact_mod_cast hlam₃_root
 
-/-- Counterexample to the converse of Lemma `\label{lem:upper-lower-simple}`: even when
+/-- Counterexample to the converse of Lemma 3.5: even when
 `0 < c`, `0 < D`, `0 < β`, `charPoly c D β` has three distinct real roots `λ₁ < λ₂ < 0 < λ₃`
 (so `greenKernel c λ₁ λ₂ λ₃ < 0`), and `(C1)`–`(C3)` hold, there exists
 `ϕ ∈ BC^3(ℝ, [0, K])` with `F_op ϕ ≤ ϕ` everywhere on `ℝ` that is not an upper solution. -/
@@ -849,7 +848,7 @@ theorem not_upperSolution_of_F_le_counterexample :
   · have h0 := hup 0
     linarith
 
-/-- Counterexample to the converse of Lemma `\label{lem:upper-lower-simple}` for lower solutions:
+/-- Counterexample to the converse of Lemma 3.5 for lower solutions:
 there exists `ϕ ∈ BC^3(ℝ, [0, K])` with `ϕ ≤ F_op ϕ` everywhere on `ℝ` that is not a lower
 solution. -/
 theorem not_lowerSolution_of_le_F_counterexample :

@@ -334,7 +334,7 @@ theorem g3ColEquiv_inj {x : ℕ} {a b : Fin 3 ⊕ (Fin 3 × Fin x)} :
     g3ColEquiv x a = g3ColEquiv x b ↔ a = b :=
   (g3ColEquiv x).injective.eq_iff
 
-/-- Explicit `3 × (3 + 3 * x)` generator matrix `G_3(x)` from equation `(1)` of Section 4.1. -/
+/-- Explicit `3 × (3 + 3 * x)` generator matrix `G_3(x)` from Section 4.1 (`main.tex:532`). -/
 def g3Matrix {F : Type*} [Field F] (β : F) {x : ℕ}
     (exps : Fin 3 → Fin x → ℕ) : Matrix (Fin 3) (Fin (3 + 3 * x)) F :=
   Matrix.of fun r c ↦ match (g3ColEquiv x).symm c with

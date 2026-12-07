@@ -84,7 +84,8 @@ private noncomputable def llpyAlpha {n : ℕ} (r : Fin n → Bool) (H : llpyHash
   ∏ i : Fin n, (blockFourierAmp (H i) (r i) (llpyBlockOfWord n e i) : ℂ)
 
 private noncomputable def llpyDset (n : ℕ) : Finset (Fin (llpyWordBits n) → ZMod 2) :=
-  Finset.univ.filter fun c => c ∈ dualBitCode n
+  @Finset.filter _ (fun c : Fin (llpyWordBits n) → ZMod 2 => c ∈ dualBitCode n)
+    (fun _ => Classical.propDecidable _) Finset.univ
 
 private noncomputable def llpyPsiPost2 (n : ℕ) (x : List Bool) (r : Fin n → Bool)
     (H : llpyHashType n) : Qubits (llpyVerifierWidth n) :=
@@ -178,10 +179,11 @@ private theorem llpy_stage3_prox (U : QuantumOracle) (n : ℕ) (x : List Bool) (
 private theorem llpy_stage78_ideal_acc {n : ℕ} (hn1 : 1 ≤ n) (x : List Bool) (r : Fin n → Bool)
     (H : llpyHashType n) (O : ClassicalOracle)
     (hO1 : ∀ v : Fin (llpyWordBits n) → Bool,
-      O (type1Query n (List.ofFn v)) = decide (llpyRelation n H v r))
+      O (type1Query n (List.ofFn v)) = @decide (llpyRelation n H v r) (Classical.propDecidable _))
     (y : Fin (llpyVerifierWidth n) → Bool) (hy : y ∉ accepting (llpyVerifierWidth n)) :
     ((ofOracleCodes (llpyVerifierWidth n) (classicalPhaseOracle O)
       (llpyStepHadE n ++ llpyStep8Check n)).eval (llpyPsiIdeal6 n x r H)).ofLp y = 0 := by
+  classical
   let W := llpyVerifierWidth n
   let N := llpyWordBits n
   let L := llpyBlockBits n
@@ -666,8 +668,9 @@ private theorem llpy_expect_bad3_sq (n : ℕ) (x : List Bool) (r : Fin n → Boo
 /-- Fact F4: `𝔼_H[‖llpyPsiEta6‖²] = ∑_{e ∈ llpyBadSet n} ∏_i blockFourierProb L (block e i)`. -/
 private theorem llpy_expect_eta6_sq {n : ℕ} (hn1 : 1 ≤ n) (x : List Bool) (r : Fin n → Bool) :
     (∑ H : llpyHashType n, ‖llpyPsiEta6 n x r H‖ ^ 2) / (Fintype.card (llpyHashType n) : ℝ) =
-      ∑ e ∈ llpyBadSet n,
+    ∑ e ∈ llpyBadSet n,
         ∏ i : Fin n, blockFourierProb (llpyBlockBits n) (llpyBlockOfWord n e i) := by
+  classical
   let N := llpyWordBits n
   let L := llpyBlockBits n
   let d := llpyDualK n * llpyT n
@@ -677,7 +680,7 @@ private theorem llpy_expect_eta6_sq {n : ℕ} (hn1 : 1 ≤ n) (x : List Bool) (r
     let genMap : (Fin d → ZMod 2) → (Fin N → ZMod 2) := fun u col =>
       ∑ row : Fin d, u row * bitToZ2 ((llpyDualGenRref n).1.getD (row.1 * N + col.1) false)
     have hbij : (llpyDset n).card = (Finset.univ : Finset (Fin d → ZMod 2)).card :=
-      (Finset.card_bij (fun u _ => genMap u)
+      (Finset.card_bij (s := Finset.univ) (t := llpyDset n) (fun u _ => genMap u)
         (fun u _ => Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hiffG (genMap u)).mpr ⟨u, rfl⟩⟩)
         (fun _ _ _ _ h => hinjG h)
         (fun c hc => by
@@ -819,12 +822,14 @@ theorem llpy_expect_reject_le {n : ℕ} (hn : 100 ≤ n) {x : List Bool} (hx : x
     (r : Fin n → Bool) (O : llpyHashType n → ClassicalOracle)
     (hO0 : ∀ H (j : Fin n), O H (type0Query n j.1) = r j)
     (hO1 : ∀ H (v : Fin (llpyWordBits n) → Bool),
-      O H (type1Query n (List.ofFn v)) = decide (llpyRelation n H v r)) :
+      O H (type1Query n (List.ofFn v)) =
+        @decide (llpyRelation n H v r) (Classical.propDecidable _)) :
     (∑ H : llpyHashType n,
         (1 - llpyQMAVerifier.acceptProb (classicalPhaseOracle (O H)) x
           (hx ▸ llpyWitnessState n H))) / (Fintype.card (llpyHashType n) : ℝ) ≤
       12 * (n : ℝ) ^ 2 * ((2 : ℝ) ^ (llpyBlockBits n))⁻¹ +
         8 * (Real.exp (-(n : ℝ) / 1250) + ((2 : ℝ)⁻¹) ^ n) := by
+  classical
   subst hx
   let n := x.length
   let W := llpyVerifierWidth n

@@ -21,11 +21,12 @@ sources:
     license_url: "https://creativecommons.org/licenses/by/4.0/"
     author_endorsement: "not-contacted"
     year: 2025
-    url: "https://arxiv.org/abs/2510.20232v2"
+    url: "https://arxiv.org/abs/2510.20232v3"
     source_category: "arxiv"
-    arxiv: "2510.20232v2"
+    arxiv: "2510.20232"
+    arxiv_version: "v3"
     submitted_date: "2025-10-23"
-    updated_date: "2025-10-24"
+    updated_date: "2026-08-25"
     doi: "10.1142/S1793042126501228"
     venue: "International Journal of Number Theory, 2026"
 

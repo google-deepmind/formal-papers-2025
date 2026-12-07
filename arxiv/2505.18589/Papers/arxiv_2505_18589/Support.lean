@@ -18,7 +18,7 @@ public import Papers.arxiv_2505_18589.Defs
 
 Inductive support relation `Supports`, confluence of right-hand connective decomposition on finite
 sets of formulas, semantic entailment `Entails`, structural validity `Valid`, cut-free validity
-`CutFreeValid`, base monotonicity, and right weakening (`arXiv:2505.18589v1`, Section 2.2).
+`CutFreeValid`, base monotonicity, and right weakening (`arXiv:2505.18589v2`, Section 2.2).
 
 ## Main declarations
 

@@ -5,7 +5,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shengyu Li, Zhigang Wang, "Combinatorial
-   Calabi flow for ideal circle pattern", arXiv:2501.01678v1, https://arxiv.org/abs/2501.01678,
+   Calabi flow for ideal circle pattern", arXiv:2501.01678v2, https://arxiv.org/abs/2501.01678,
    DOI: https://doi.org/10.1007/s12220-025-01993-7. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 This module establishes the layer-cake decomposition and degenerating ray-limit estimates for
 hyperbolic and Euclidean ideal circle-pattern triangles and subset curvature sums used in the
 variational proof of Theorem A (Bobenko--Springborn in Shengyu Li and Zhigang Wang,
-*Combinatorial Calabi flow for ideal circle pattern*, `arXiv:2501.01678v1`), under standard Lean
+*Combinatorial Calabi flow for ideal circle pattern*, `arXiv:2501.01678v2`), under standard Lean
 axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ axioms.
 
 ## Source correspondence
 
-Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v1`):
+Read against `ideal-circle-pattern.tex` (`arXiv:2501.01678v2`):
 * Section 1.2 (`Theorem A`, Eq. (1.2), Eq. (1.3)): asymptotic ray
   infrastructure for variational surjectivity of the curvature map `Th`.
 -/

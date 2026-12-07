@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1) (2025-09-21), https://arxiv.org/abs/2507.11909v1. Original paper
+   arXiv:2507.11909 (v2) (2025-09-21), https://arxiv.org/abs/2507.11909v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,15 +13,15 @@ module
 
 public import Papers.arxiv_2507_11909.MinimalPrincipals
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 public import Mathlib.Combinatorics.SimpleGraph.Subgraph
+import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 
 /-!
 # Undirected Graph Splitting and Potential Barriers (§3.1–3.3)
 
 Formalization of Subsections 3.1–3.2 and the symmetric-digraph bridge of Subsection 3.3 from
 V. A. Buslov, *Splitting a graph by a given partition of the set of vertices based on the minimum
-weight of the induced trees* (`Splitting.tex`, `arXiv:2507.11909v1`):
+weight of the induced trees* (`Splitting.tex`, `arXiv:2507.11909v2`):
 
 * **§3.1 Definitions for undirected graphs**: `undirectedEdgeWeight`, `undirectedTotalWeight`
   (`Eq. vesp`), `kSimpleForests` (`F^k`), `minKSimpleForests` (`tilde F^k`),
@@ -39,7 +39,7 @@ weight of the induced trees* (`Splitting.tex`, `arXiv:2507.11909v1`):
   (`Eq. 21`).
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation
 
@@ -62,16 +62,16 @@ theorem symmEdgeFun_mk_of_symm {φ : V → V → ℝ}
 
 /-- Edge weight `Υ^G_S` of a subgraph `G : Φ.Subgraph` restricted to edges with both endpoints in
 `S : Set V` (`Eq. vesp` in §3.1 line 884). -/
-noncomputable def undirectedEdgeWeight [Fintype V] {Φ : SimpleGraph V} (G : Φ.Subgraph)
-    (φ : V → V → ℝ) (S : Set V) : ℝ :=
+@[expose] noncomputable def undirectedEdgeWeight [Fintype V] {Φ : SimpleGraph V}
+    (G : Φ.Subgraph) (φ : V → V → ℝ) (S : Set V) : ℝ :=
   @Finset.sum (Sym2 V) ℝ _
     (@Finset.filter (Sym2 V) (fun e : Sym2 V ↦ e ∈ G.edgeSet ∧ ∀ v ∈ e, v ∈ S)
       (Classical.decPred _) Finset.univ)
     (symmEdgeFun φ)
 
 /-- Total edge weight `Υ^G = Υ^G_V` of a subgraph `G : Φ.Subgraph` (`Eq. vesp`). -/
-noncomputable def undirectedTotalWeight [Fintype V] {Φ : SimpleGraph V} (G : Φ.Subgraph)
-    (φ : V → V → ℝ) : ℝ :=
+@[expose] noncomputable def undirectedTotalWeight [Fintype V] {Φ : SimpleGraph V}
+    (G : Φ.Subgraph) (φ : V → V → ℝ) : ℝ :=
   undirectedEdgeWeight G φ Set.univ
 
 lemma undirectedEdgeWeight_def [Fintype V] {Φ : SimpleGraph V} (G : Φ.Subgraph)
@@ -87,11 +87,11 @@ lemma undirectedTotalWeight_def [Fintype V] {Φ : SimpleGraph V} (G : Φ.Subgrap
 
 /-- The set `F^k(Φ)` of spanning forests of `Φ` consisting of `k` connected components
 (§3.1 line 888). -/
-def kSimpleForests (Φ : SimpleGraph V) (k : ℕ) : Set Φ.Subgraph :=
+@[expose] def kSimpleForests (Φ : SimpleGraph V) (k : ℕ) : Set Φ.Subgraph :=
   {F : Φ.Subgraph | F.verts = Set.univ ∧ F.coe.IsAcyclic ∧ Nat.card F.coe.ConnectedComponent = k}
 
 /-- The set `tilde F^k(Φ)` of minimum-weight spanning `k`-forests of `Φ` (§3.1 line 888). -/
-def minKSimpleForests [Fintype V] (Φ : SimpleGraph V) (φ : V → V → ℝ) (k : ℕ) :
+@[expose] def minKSimpleForests [Fintype V] (Φ : SimpleGraph V) (φ : V → V → ℝ) (k : ℕ) :
     Set Φ.Subgraph :=
   {F ∈ kSimpleForests Φ k |
     ∀ G ∈ kSimpleForests Φ k, undirectedTotalWeight F φ ≤ undirectedTotalWeight G φ}
@@ -109,7 +109,7 @@ theorem mem_minKSimpleForests_iff [Fintype V] {Φ : SimpleGraph V} {φ : V → V
         ∀ G ∈ kSimpleForests Φ k, undirectedTotalWeight F φ ≤ undirectedTotalWeight G φ := .rfl
 
 /-- `T ∈ T_D(Φ)` if `T : Φ.Subgraph` is a tree with vertex set `D` (§3.1 line 890). -/
-def SimpleSubgraph.IsSubsetTree {Φ : SimpleGraph V} (T : Φ.Subgraph) (D : Set V) : Prop :=
+@[expose] def SimpleSubgraph.IsSubsetTree {Φ : SimpleGraph V} (T : Φ.Subgraph) (D : Set V) : Prop :=
   T.verts = D ∧ T.coe.IsTree
 
 lemma SimpleSubgraph.isSubsetTree_def {Φ : SimpleGraph V} (T : Φ.Subgraph) (D : Set V) :
@@ -121,7 +121,8 @@ theorem SimpleSubgraph.isSubsetTree_iff {Φ : SimpleGraph V} {T : Φ.Subgraph} {
 
 /-- `T ∈ T_{XY}(Φ)` if `T : Φ.Subgraph` contains `X`, induces a tree on `X`, has
 `|V(T)| = |X| + 1`, meets `Y`, and is itself a tree (§3.1 line 898). -/
-def SimpleSubgraph.IsPartitionEdgeTree {Φ : SimpleGraph V} (T : Φ.Subgraph) (X Y : Set V) : Prop :=
+@[expose] def SimpleSubgraph.IsPartitionEdgeTree {Φ : SimpleGraph V} (T : Φ.Subgraph)
+    (X Y : Set V) : Prop :=
   X ⊆ T.verts ∧
     SimpleSubgraph.IsSubsetTree (T.induce X) X ∧
     T.verts.ncard = X.ncard + 1 ∧
@@ -167,13 +168,13 @@ noncomputable scoped instance instFintypeSimpleSubgraph [Fintype V] (Φ : Simple
         intro T; ext u <;> simp }
 
 /-- Finite set of trees in `T_D(Φ)`. -/
-noncomputable def undirectedSubsetTreeFinset [Fintype V] (Φ : SimpleGraph V) (D : Set V) :
+@[expose] noncomputable def undirectedSubsetTreeFinset [Fintype V] (Φ : SimpleGraph V) (D : Set V) :
     Finset Φ.Subgraph := by
   classical exact Finset.univ.filter fun T ↦ SimpleSubgraph.IsSubsetTree T D
 
 /-- Finite set of trees in `T_{XY}(Φ)`. -/
-noncomputable def undirectedPartitionEdgeTreeFinset [Fintype V] (Φ : SimpleGraph V) (X Y : Set V) :
-    Finset Φ.Subgraph := by
+@[expose] noncomputable def undirectedPartitionEdgeTreeFinset [Fintype V] (Φ : SimpleGraph V)
+    (X Y : Set V) : Finset Φ.Subgraph := by
   classical exact Finset.univ.filter fun T ↦ SimpleSubgraph.IsPartitionEdgeTree T X Y
 
 @[simp]
@@ -189,18 +190,19 @@ theorem mem_undirectedPartitionEdgeTreeFinset [Fintype V] {Φ : SimpleGraph V} {
   classical simp [undirectedPartitionEdgeTreeFinset]
 
 /-- Minimum weight `ν_D(Φ) = inf_{T ∈ T_D} Υ^T` in `WithTop ℝ` (`Eq. nu` in §3.1 line 893). -/
-noncomputable def undirectedSubsetTreeWeight [Fintype V] (Φ : SimpleGraph V) (φ : V → V → ℝ)
-    (D : Set V) : WithTop ℝ :=
+@[expose] noncomputable def undirectedSubsetTreeWeight [Fintype V] (Φ : SimpleGraph V)
+    (φ : V → V → ℝ) (D : Set V) : WithTop ℝ :=
   (undirectedSubsetTreeFinset Φ D).inf fun T ↦ (undirectedTotalWeight T φ : WithTop ℝ)
 
 /-- Minimum weight `ν_{XY}(Φ) = inf_{T ∈ T_{XY}} Υ^T` in `WithTop ℝ` (§3.1 line 898). -/
-noncomputable def undirectedPartitionEdgeTreeWeight [Fintype V] (Φ : SimpleGraph V) (φ : V → V → ℝ)
-    (X Y : Set V) : WithTop ℝ :=
+@[expose] noncomputable def undirectedPartitionEdgeTreeWeight [Fintype V] (Φ : SimpleGraph V)
+    (φ : V → V → ℝ) (X Y : Set V) : WithTop ℝ :=
   (undirectedPartitionEdgeTreeFinset Φ X Y).inf fun T ↦ (undirectedTotalWeight T φ : WithTop ℝ)
 
 /-- Minimum weight `ν^circ_X(Φ) = inf_{Y ∈ P \ {X}} ν_{XY}` in `WithTop ℝ` (§3.1 line 900). -/
-noncomputable def undirectedOutSubsetTreeWeight [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
-    (φ : V → V → ℝ) (P : Finpartition (Finset.univ : Finset V)) (X : Finset V) : WithTop ℝ :=
+@[expose] noncomputable def undirectedOutSubsetTreeWeight [Fintype V] [DecidableEq V]
+    (Φ : SimpleGraph V) (φ : V → V → ℝ) (P : Finpartition (Finset.univ : Finset V))
+    (X : Finset V) : WithTop ℝ :=
   (P.parts.erase X).inf fun Y ↦ undirectedPartitionEdgeTreeWeight Φ φ (X : Set V) (Y : Set V)
 
 lemma undirectedSubsetTreeWeight_def [Fintype V] (Φ : SimpleGraph V) (φ : V → V → ℝ) (D : Set V) :
@@ -232,7 +234,7 @@ variable {V : Type*}
 
 /-- Viewing an undirected graph `Φ : SimpleGraph V` as a symmetric digraph `vec Φ`
 (§3.3 line 950). -/
-def SimpleGraph.toDigraph (Φ : SimpleGraph V) : Digraph V where
+@[expose] def SimpleGraph.toDigraph (Φ : SimpleGraph V) : Digraph V where
   Adj := Φ.Adj
 
 theorem SimpleGraph.toDigraph_adj {Φ : SimpleGraph V} (u v : V) :
@@ -240,13 +242,13 @@ theorem SimpleGraph.toDigraph_adj {Φ : SimpleGraph V} (u v : V) :
 
 /-- An undirected graph `Φ` is *tree-divisible* by partition `P` if `T_X(Φ)` is nonempty for every
 `X ∈ P.parts` (§3.2 line 907). -/
-def IsUndirectedTreeDivisibleBy [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+@[expose] def IsUndirectedTreeDivisibleBy [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
     (P : Finpartition (Finset.univ : Finset V)) : Prop :=
   ∀ X ∈ P.parts, ∃ T : Φ.Subgraph, SimpleSubgraph.IsSubsetTree T (X : Set V)
 
 /-- Undirected splitting graph `Φ|ℵ = Φ^ℵ : SimpleGraph P.parts` (§3.2 line 907): distinct parts
 `X ≠ Y` are adjacent iff `T_{XY}(Φ) ≠ ∅` (equivalently `T_{YX}(Φ) ≠ ∅`). -/
-def undirectedSplittingGraph [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
+@[expose] def undirectedSplittingGraph [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
     (P : Finpartition (Finset.univ : Finset V)) : SimpleGraph P.parts where
   Adj X Y := X ≠ Y ∧
     ((∃ T : Φ.Subgraph, SimpleSubgraph.IsPartitionEdgeTree T (X.1 : Set V) (Y.1 : Set V)) ∨
@@ -256,8 +258,9 @@ def undirectedSplittingGraph [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
 
 /-- Splitting edge weight `φ^ℵ_{XY} = ν_{XY} - ν_X` (`Eq. weip` in §3.2 line 914), zero off edges
 of `Φ|ℵ`. -/
-noncomputable def undirectedSplittingWeight [Fintype V] [DecidableEq V] (Φ : SimpleGraph V)
-    (φ : V → V → ℝ) (P : Finpartition (Finset.univ : Finset V)) (X Y : P.parts) : ℝ := by
+@[expose] noncomputable def undirectedSplittingWeight [Fintype V] [DecidableEq V]
+    (Φ : SimpleGraph V) (φ : V → V → ℝ) (P : Finpartition (Finset.univ : Finset V))
+    (X Y : P.parts) : ℝ := by
   classical
   exact if h : (undirectedSplittingGraph Φ P).Adj X Y ∧
       undirectedPartitionEdgeTreeWeight Φ φ (X.1 : Set V) (Y.1 : Set V) ≠ ⊤ ∧
@@ -267,12 +270,12 @@ noncomputable def undirectedSplittingWeight [Fintype V] [DecidableEq V] (Φ : Si
   else 0
 
 /-- Reflexive loop weight `φ^ℵ_{XX} = min_{i ∈ X} φ_{ii}` (`Eq. loop` in §3.2 line 935). -/
-noncomputable def undirectedLoopWeight (φ : V → V → ℝ) (X : Finset V) : WithTop ℝ :=
+@[expose] noncomputable def undirectedLoopWeight (φ : V → V → ℝ) (X : Finset V) : WithTop ℝ :=
   X.inf fun i ↦ (φ i i : WithTop ℝ)
 
 /-- Directed graph of potential barriers `ψ_{ij} = φ_{ij} - φ_{ii}` induced by a reflexive
 potential weight `φ` (`Eq. 20` in §3.2 line 942). -/
-def potentialBarrierWeight (φ : V → V → ℝ) (i j : V) : ℝ :=
+@[expose] def potentialBarrierWeight (φ : V → V → ℝ) (i j : V) : ℝ :=
   φ i j - φ i i
 
 lemma potentialBarrierWeight_def (φ : V → V → ℝ) (i j : V) :
@@ -375,16 +378,16 @@ private lemma toSubdigraph_of_subgraph_isSubsetTree [Fintype V] {Φ : SimpleGrap
     fun u ↦ hT'.2.existsUnique_path u r
   let T : Subdigraph Φ.toDigraph :=
     { verts := D
-      Adj u v := ∃ (hu : u ∈ T'.verts) (hv : v ∈ T'.verts),
-        ∃ (huv : T'.coe.Adj ⟨u, hu⟩ ⟨v, hv⟩) (p : T'.coe.Walk ⟨v, hv⟩ r) (hp : p.IsPath),
-          (hpath_uniq ⟨u, hu⟩).choose = SimpleGraph.Walk.cons huv p
-      adj_sub := by
+      arcs := {p | ∃ (hu : p.1 ∈ T'.verts) (hv : p.2 ∈ T'.verts),
+        ∃ (huv : T'.coe.Adj ⟨p.1, hu⟩ ⟨p.2, hv⟩) (w : T'.coe.Walk ⟨p.2, hv⟩ r) (_ : w.IsPath),
+          (hpath_uniq ⟨p.1, hu⟩).choose = SimpleGraph.Walk.cons huv w}
+      adj_sub' := by
         rintro u v ⟨_, _, huv, _⟩
         exact T'.adj_sub huv
-      fst_mem := by
+      fst_mem' := by
         rintro u v ⟨hu, _⟩
         exact hT'.1 ▸ hu
-      snd_mem := by
+      snd_mem' := by
         rintro u v ⟨_, hv, _⟩
         exact hT'.1 ▸ hv }
   have hq_sink : ∀ w, ¬ T.Adj q w := by
@@ -688,7 +691,7 @@ theorem outRootedSubsetTreeWeight_toDigraph_eq [Fintype V] [DecidableEq V]
 
 /-- Minimum weight `min_{i ∈ X, j ∈ Y, Φ.Adj i j} φ i j` of a cross-edge between `X` and `Y`
 (`Eqs. xy, weip'` in §3.2 lines 922–929). -/
-noncomputable def undirectedCrossEdgeWeight [Fintype V] (Φ : SimpleGraph V)
+@[expose] noncomputable def undirectedCrossEdgeWeight [Fintype V] (Φ : SimpleGraph V)
     (φ : V → V → ℝ) (X Y : Set V) : WithTop ℝ :=
   (@Finset.filter (V × V) (fun p : V × V ↦ p.1 ∈ X ∧ p.2 ∈ Y ∧ Φ.Adj p.1 p.2)
     (Classical.decPred _) Finset.univ).inf fun p ↦ (φ p.1 p.2 : WithTop ℝ)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adya Musson-Leymarie, "Computing in
    complete local equicharacteristic Noetherian rings via topological rewriting on commutative
-   formal power series", arXiv:2507.04045v2, https://arxiv.org/abs/2507.04045, DOI:
+   formal power series", arXiv:2507.04045v1, https://arxiv.org/abs/2507.04045, DOI:
    https://doi.org/10.1007/s11786-025-00618-0. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Linarith
 
 This module formalizes Section 2 of Adya Musson-Leymarie, *Computing in complete local
 equicharacteristic Noetherian rings via topological rewriting on commutative formal power series*
-(arXiv:2507.04045v2), covering the abstract theory of topological rewriting systems:
+(arXiv:2507.04045v1), covering the abstract theory of topological rewriting systems:
 
 * The topological rewriting relation `topRew`, defined as the closure of the reflexive-transitive
   closure of the base reduction relation in the product of the discrete topology with the ambient

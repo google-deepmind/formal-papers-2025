@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ eigenvalues.
 
 ## Source correspondence
 
-Formalizes Section 4.2 (`main.tex:783-805`) of `arXiv:2502.05455v1` under standard Lean axioms.
+Formalizes Section 4.2 (`main.tex:783-805`) of `arXiv:2502.05455v2` under standard Lean axioms.
 -/
 
 namespace Papers.arxiv_2502_05455

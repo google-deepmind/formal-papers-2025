@@ -75,24 +75,21 @@ Lean axioms:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2512.10027v1`), Section 5.1
-  (`\label{sec:KMresults}`, `\eqref{EQ:oneparticles}`, `\eqref{EQ:twoparticles}`, Figure 4
-  `\label{fig:sim2phiLphiR}`, lines 572–730), Section 5.3 (`\label{sec:five}`, Figure 11
-  `\label{fig:sys5}`, Table 3 `\label{tab:5partTrans}`, lines 828–932), and Appendix D
-  (`\label{app:diffgam}`, lines 1120–1194).
+- `main.tex` (`arXiv:2512.10027v1`), Section 5.1 (Equations (8)–(9), Figure 4, lines 572–730),
+  Section 5.3 (Figure 11, Table 3, lines 828–932), and Appendix D (lines 1120–1194).
 
 ## Domain and Convention Notes
 
-- In Section 5.1 (`\eqref{EQ:twoparticles}`, line 677), the second equation prints
+- In Section 5.1 (Equation (9), line 677), the second equation prints
   $\delta_{\phi_{21}^2(x, y) - u} f_1(t, x) f_2(t, y)\,dx\,dy$ in place of
   $\delta_{\phi_{21}^2(x, y) - u} f_2(t, x) f_1(t, y)\,dx\,dy$ (specializing
-  `\eqref{eq:integrodiff}` at $(h, k, i) = (2, 1, 2)$, formalized in `twoDynamicPhi` and required
+  Equation (1) at $(h, k, i) = (2, 1, 2)$, formalized in `twoDynamicPhi` and required
   for positivity and the mirror symmetry $f_2(t, u) = f_1(t, 1 - u)$ of lines 682–683).
-- In Table 3 (`\label{tab:5partTrans}`, line 902), row 2 writes
+- In Table 3 (line 902), row 2 writes
   $\phi_{34}^1(x, y) = x + 0.5(1 - x)(1 - y) - u$ (including the Dirac-delta offset $-u$ inside the
   formula for $\phi_{34}^1$); the transition map itself is
   $\phi_{34}^1(x, y) = x + 0.5(1 - x)(1 - y) = \phi_R(1/2)(x, y)$.
-- In Table 3 (`\label{tab:5partTrans}`, line 908), the prose description of $\phi_{41}^4$ says
+- In Table 3 (line 908), the prose description of $\phi_{41}^4$ says
   "$S_4$ moves microstates away from $0.5$", whereas the displayed formula is the attractive
   threshold rule $\phi_T(3/10, 1/2)$ moving microstates toward $0.5$.
 -/

@@ -1,5 +1,7 @@
 # Formalization of *A Physical Model Approach to Order Lot Sizing* (`arXiv:2502.06856v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical model, derivations, scaling
 laws, discrete integer-partition optimality theorems, and numerical case study from:
 

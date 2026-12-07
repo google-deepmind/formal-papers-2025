@@ -41,15 +41,15 @@ for the variance factor (`Papers/arxiv_2503_02627/README.md`) from Gabriel Mastr
 - `Papers.arxiv_2503_02627.thm_tcl_var_unbounded_2_gen`: unified regularly varying central limit
   theorem across dimensions $d \ge 1$.
 - `Papers.arxiv_2503_02627.thm_tcl_var_unbounded_2`: central limit theorem in dimension $d = 2$
-  for regularly varying perturbation characteristic functions (`\label{thm_tcl_var_unbounded_2}`,
+  for regularly varying perturbation characteristic functions (Theorem 3.4,
   with verified factor-$2$ limiting variance).
 - `Papers.arxiv_2503_02627.not_thm_tcl_var_unbounded_2_factor_one`: counterexample showing the
-  factor-$1$ variance formula fails in `\label{thm_tcl_var_unbounded_2}`.
+  factor-$1$ variance formula fails in Theorem 3.4.
 
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec:clt_rv_phi}`, `\label{thm_tcl_var_unbounded_2}`:
+  - Section 3.2.3, Theorem 3.4:
     `tendstoInDistribution_nonStat_regVar_sub_dim`,
     `tendstoInDistribution_nonStat_regVar_eq_dim_top`,
     `not_tendsto_zero_of_hasCharFunRadialAsymptotic_two`,
@@ -251,7 +251,7 @@ theorem tendstoInDistribution_nonStat_regVar_sub_dim {d : ℕ} (hd : 1 ≤ d)
     from by ring, hr_m]
 
 /-- Central limit theorem in the critical regime $\alpha = d$ with $L(u) \to \infty$ as
-$u \to 0^+$ (`\label{sec:clt_rv_phi}`, `\eqref{eq_bound_kappa_m_L}`). -/
+$u \to 0^+$ (Section 3.2.3, Eq. (25)). -/
 theorem tendstoInDistribution_nonStat_regVar_eq_dim_top {d : ℕ} (hd : 1 ≤ d)
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ))
     {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
@@ -758,7 +758,7 @@ theorem thm_tcl_var_unbounded_2_gen {d : ℕ} (hd : 1 ≤ d)
       tendstoInDistribution_nonStat_regVar_dim_two_finite_limit f hξ_indep hξ_id hL hφ hL_fin hZ
 
 /-- Central limit theorem in dimension $d = 2$ for regularly varying perturbation characteristic
-functions (`\label{thm_tcl_var_unbounded_2}`, with verified factor-$2$ limiting variance).
+functions (Theorem 3.4, with verified factor-$2$ limiting variance).
 See `Papers/arxiv_2503_02627/README.md` (`## Formalization Notes`). -/
 theorem thm_tcl_var_unbounded_2 (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℝ))
     {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
@@ -785,7 +785,7 @@ theorem thm_tcl_var_unbounded_2 (f : 𝓢(EuclideanSpace ℝ (Fin 2), ℝ))
       · exact Or.inr (Or.inr ⟨rfl, rfl, hfin⟩)) hZ
 
 /-- Counterexample showing that the factor-$1$ limiting variance in
-`\label{thm_tcl_var_unbounded_2}` fails for $f(x) = \exp(-\|x\|^2)$ and i.i.d. standard Gaussian
+Theorem 3.4 fails for $f(x) = \exp(-\|x\|^2)$ and i.i.d. standard Gaussian
 perturbations $\xi_x \sim \mathcal{N}(0, I_2)$ (where $1 - \varphi(k) \sim 2\pi^2 \|k\|^2$, so
 $L \equiv 2\pi^2$ and $\alpha = 2$), because the true limiting variance carries the factor $2$
 (`thm_tcl_var_unbounded_2`). See `Papers/arxiv_2503_02627/README.md` (`## Formalization Notes`). -/

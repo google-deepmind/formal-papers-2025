@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rui-Xi Wang, "$p$-adic alternated Julia
-   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v1. Original paper copyright (c) 2025
+   sets", arXiv:2507.02133, https://arxiv.org/abs/2507.02133v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -71,7 +71,7 @@ standard Lean axioms:
 ## Source correspondence
 
 Corresponds to Section 5 (`$p$-adic alternated Julia sets`, lines 533–628) of Rui-Xi Wang,
-*$p$-adic alternated Julia sets*, `arXiv:2507.02133v1` (`Review.tex`):
+*$p$-adic alternated Julia sets*, `arXiv:2507.02133v2` (`Review.tex`):
 
 - Definition 5.1 ($P_p^{c_1 c_2}(z_0)$): `alternatedSeq`, `padicAlternatedGenOrbit`,
   `padicAlternatedSeq`, `padicAlternatedOrbit`.
@@ -108,7 +108,7 @@ Corresponds to Section 5 (`$p$-adic alternated Julia sets`, lines 533–628) of 
 
 ## Formalization Notes
 
-In `arXiv:2507.02133v1` (Theorem 5.5, lines 587–596):
+In `arXiv:2507.02133v2` (Theorem 5.5, lines 587–596):
 1. In the metric topology of $\mathbb{C}_p$, every subset is totally disconnected
    (`isTotallyDisconnected_padicComplex`), so any alternated filled Julia set with
    $\|(F_2 \circ F_1).\mathrm{coeff}\,k\|_p \le 1$ contains $\overline{B}(0, 1)$ and fails

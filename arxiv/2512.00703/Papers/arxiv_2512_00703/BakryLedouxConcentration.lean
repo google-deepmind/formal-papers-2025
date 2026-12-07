@@ -44,17 +44,15 @@ rescaled-quantile identities in Section 1 hold under standard Lean axioms alone.
 
 * `scaledGaussianQuantile`, `gaussianIsoperimetricProfile_eq_exp_div_sqrt`,
   `deriv_scaledGaussianCDF_comp_quantile` — rescaled Gaussian quantile `ϕ⁻¹(u) = φ⁻¹(u) / √K` and
-  density identities (§5.2, lines 664 and 672–676).
+  density identities (§5, lines 664 and 672–676).
 * `finslerIsoperimetricProfile_ge_sqrt_mul_gaussian`,
   `finslerIsoperimetricProfile_measureReal_ge_sqrt_mul_gaussian`,
-  `finslerIsoperimetricProfile_ge_sqrt_mul_gaussian_with_density` — Lemma 5.3 (`\label{O-iso}`,
-  §5.2, lines 659–665).
+  `finslerIsoperimetricProfile_ge_sqrt_mul_gaussian_with_density` — Lemma 5.3 (§5, lines 659–665).
 * `finsler_concentrationFunction_le_one_sub_scaledGaussianCDF`,
   `finsler_hasNormalConcentrationWith_of_ricciInfty_pos`,
-  `finsler_hasNormalConcentration_of_ricciInfty_pos` — Theorem 5.4 (`\label{iso-nor}`, §5.2,
-  lines 668–681).
+  `finsler_hasNormalConcentration_of_ricciInfty_pos` — Theorem 5.4 (§5, lines 668–681).
 * `finsler_observableEDiam_le_of_ricciInfty_pos`,
-  `finsler_observableDiam_le_of_ricciInfty_pos` — Corollary 5.5 (§5.2, lines 684–689).
+  `finsler_observableDiam_le_of_ricciInfty_pos` — Corollary 5.5 (§5, lines 684–689).
 * `unitTwoSphere`, `unitTwoSphere_hasNormalConcentrationWith`,
   `unitTwoSphere_observableDiam_le` — unconditional intended-domain instantiation on `(S², g, 𝔪)`.
 

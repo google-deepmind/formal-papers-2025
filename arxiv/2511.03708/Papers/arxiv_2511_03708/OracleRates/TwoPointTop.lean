@@ -16,7 +16,6 @@ import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 import Mathlib.Probability.Moments.SubGaussian
-import all Papers.arxiv_2511_03708.Algorithm.BaSEDB
 
 /-!
 # Universal Lower Bound and Supercritical (`α = ∞`) Oracle Minimax Rate
@@ -31,7 +30,7 @@ Formalizes:
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 2.2
 - Appendix A.1
 -/
@@ -369,9 +368,10 @@ theorem one_le_log_four_mul_cube_of_one_le {T : ℕ} (hT : 1 ≤ T) :
   have hT3 : (1 : ℝ) ≤ (T : ℝ) ^ 3 := one_le_pow₀ hT1
   simpa using Real.log_le_log (Real.exp_pos 1) (by linarith : Real.exp 1 ≤ 4 * (T : ℝ) ^ 3)
 
-/-- **SE-MAB elimination lemma (`\label{lemma:se-mab}`, Appendix A.1)**: under round-robin pulling
-of two `[0, 1]`-valued arms with gap `Δ = μ₁ - μ₂ > 0` for `t₁ = ⌈(8 / Δ^2) log(4 T / δ)⌉` pulls
-each (`2 t₁` total rounds), the suboptimal arm is eliminated with probability at least `1 - δ`. -/
+/-- **SE-MAB elimination lemma** (`Lemma 8`, `main.tex:2020–2025`, Appendix A.1): under round-robin
+pulling of two `[0, 1]`-valued arms with gap `Δ = μ₁ - μ₂ > 0` for
+`t₁ = ⌈(8 / Δ^2) log(4 T / δ)⌉` pulls each (`2 t₁` total rounds), the suboptimal arm is eliminated
+with probability at least `1 - δ`. -/
 theorem lemma_se_mab {T : ℕ} (hT : 1 ≤ T) {δ : ℝ} (hδ0 : 0 < δ) (_hδ1 : δ ≤ 1)
     (ν : Measure (ℝ × ℝ)) [IsProbabilityMeasure ν]
     (hsupp : ν (Set.Icc (0 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) 1)ᶜ = 0)
@@ -602,7 +602,8 @@ theorem proposition_oracle_rate_top_policy {d : ℕ} (_hd : 1 ≤ d) {β L cLow 
     let pol := refinePolicy (M₂ := M) pol₂ tGrid₁ tGrid₂
     refine ⟨pol, isFixedGrid_refinePolicy pol₂ tGrid₁ tGrid₂, fun P hP ↦ ?_⟩
     have href : expectedRegret P pol = expectedRegret P pol₂ :=
-      expectedRegret_refinePolicy P pol₂ (fun _ _ _ ↦ rfl) hv₁ hv₂ hsub
+      expectedRegret_refinePolicy P pol₂
+        (roBINPolicy_nextEnd β L d 2 T g hg tGrid₁ (roBINMinCount β T g)) hv₁ hv₂ hsub
     have hreg := lem_basedb_regret_top hT1 (by norm_num) hP hg
       (fun l hl ↦ by rw [show l = 0 by omega]; simp only [g, ↓reduceIte]; exact hg₀_ge2)
       hv₁ (fun r _ ↦ two_le_roBINMinCount β T g r)
@@ -651,8 +652,8 @@ theorem proposition_oracle_rate_top_policy {d : ℕ} (_hd : 1 ≤ d) {β L cLow 
     have hT_le : (T : ℝ) ≤ (t₁ : ℝ) := by exact_mod_cast ht1_lt
     linarith [(expectedRegret_mem_Icc P (constFalsePolicy d M T)).2]
 
-/-- **Infinite-margin (`α = ∞`) oracle minimax regret rate (`\label{proposition:oracle-rate}`
-for `α = ∞`)**: `c₁ ≤ R_T*(∞) ≤ c₂ log T` for all `2 ≤ M ≤ T`, with `c₁, c₂ > 0` independent of
+/-- **Infinite-margin (`α = ∞`) oracle minimax regret rate** (`Proposition 2`, `main.tex:424–430`
+for `α = ∞`): `c₁ ≤ R_T*(∞) ≤ c₂ log T` for all `2 ≤ M ≤ T`, with `c₁, c₂ > 0` independent of
 `M` and `T`. -/
 theorem proposition_oracle_rate_top {d : ℕ} (hd : 1 ≤ d) {β L cLow cHigh δ₀ D₀ : ℝ}
     (hβ0 : 0 < β) (hβ1 : β ≤ 1) (hL : 0 < L)

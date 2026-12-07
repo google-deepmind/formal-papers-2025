@@ -10,8 +10,9 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
+public import PaperLib.Optimization.FirstOrder.AcceleratedProximal
 public import Papers.arxiv_2505_11670.Smoothness
-public import Papers.arxiv_2505_11670.AdaNAGWeights
+import Papers.arxiv_2505_11670.AdaNAGWeights
 public import Mathlib.Analysis.Asymptotics.Defs
 
 import Mathlib.Analysis.Asymptotics.Lemmas
@@ -52,7 +53,7 @@ the rational Chambolle–Dossal weight `TauCeti.chambolleDossalWeight 2 k = (k +
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +69,7 @@ section WeightsAndConstants
 def thetaSimple (k : ℕ) : ℝ := TauCeti.chambolleDossalWeight 2 k
 
 /-- Definitional unfolding of `thetaSimple`. -/
-theorem thetaSimple_def (k : ℕ) : thetaSimple k = TauCeti.chambolleDossalWeight 2 k := rfl
+theorem thetaSimple_def (k : ℕ) : thetaSimple k = TauCeti.chambolleDossalWeight 2 k := by rfl
 
 /-- Closed-form formula `thetaSimple k = ((k : ℝ) + 2) / 2`. -/
 theorem thetaSimple_eq (k : ℕ) : thetaSimple k = ((k : ℝ) + 2) / 2 :=
@@ -114,7 +115,7 @@ theorem thetaSimple_mul_sub_one_succ (k : ℕ) :
 def alphaSimpleTilde0 : ℝ := 1 / 4
 
 /-- Definitional unfolding of `alphaSimpleTilde0`. -/
-theorem alphaSimpleTilde0_def : alphaSimpleTilde0 = 1 / 4 := rfl
+theorem alphaSimpleTilde0_def : alphaSimpleTilde0 = 1 / 4 := by rfl
 
 /-- Matching formula `alphaSimpleTilde0 = (1 - 1 / thetaSimple 2) / 2`. -/
 theorem alphaSimpleTilde0_eq : alphaSimpleTilde0 = (1 - 1 / thetaSimple 2) / 2 := by
@@ -127,11 +128,11 @@ def alphaSimple : ℕ → ℝ
   | k + 1 => ((k : ℝ) + 3) / (2 * ((k : ℝ) + 5))
 
 /-- At `k = 0`, `alphaSimple 0 = 60 / 127`. -/
-@[simp] theorem alphaSimple_zero : alphaSimple 0 = 60 / 127 := rfl
+@[simp] theorem alphaSimple_zero : alphaSimple 0 = 60 / 127 := by rfl
 
 /-- At `k + 1`, `alphaSimple (k + 1) = ((k : ℝ) + 3) / (2 * ((k : ℝ) + 5))`. -/
 @[simp] theorem alphaSimple_succ (k : ℕ) :
-    alphaSimple (k + 1) = ((k : ℝ) + 3) / (2 * ((k : ℝ) + 5)) := rfl
+    alphaSimple (k + 1) = ((k : ℝ) + 3) / (2 * ((k : ℝ) + 5)) := by rfl
 
 /-- Definitional unfolding of `alphaSimple`. -/
 theorem alphaSimple_def (k : ℕ) :
@@ -192,7 +193,7 @@ def adaNAGSimpleA (k : ℕ) : ℝ :=
 /-- Definitional unfolding of `adaNAGSimpleA`. -/
 theorem adaNAGSimpleA_def (k : ℕ) :
     adaNAGSimpleA k =
-      alphaSimple (k + 1) * thetaSimple (k + 3) * (thetaSimple (k + 3) - 1) := rfl
+      alphaSimple (k + 1) * thetaSimple (k + 3) * (thetaSimple (k + 3) - 1) := by rfl
 
 /-- Closed form `adaNAGSimpleA k = ((k : ℝ) + 3) ^ 2 / 8`. -/
 theorem adaNAGSimpleA_eq (k : ℕ) : adaNAGSimpleA k = ((k : ℝ) + 3) ^ 2 / 8 := by
@@ -209,11 +210,11 @@ def adaNAGSimpleB : ℕ → ℝ
 
 /-- At `k = 0`, `adaNAGSimpleB 0 = alphaSimpleTilde0 * alphaSimple 0 * thetaSimple 2 ^ 2`. -/
 @[simp] theorem adaNAGSimpleB_zero :
-    adaNAGSimpleB 0 = alphaSimpleTilde0 * alphaSimple 0 * thetaSimple 2 ^ 2 := rfl
+    adaNAGSimpleB 0 = alphaSimpleTilde0 * alphaSimple 0 * thetaSimple 2 ^ 2 := by rfl
 
 /-- At `k + 1`, `adaNAGSimpleB (k + 1) = alphaSimple (k + 1) ^ 2 * thetaSimple (k + 3) ^ 2`. -/
 @[simp] theorem adaNAGSimpleB_succ (k : ℕ) :
-    adaNAGSimpleB (k + 1) = alphaSimple (k + 1) ^ 2 * thetaSimple (k + 3) ^ 2 := rfl
+    adaNAGSimpleB (k + 1) = alphaSimple (k + 1) ^ 2 * thetaSimple (k + 3) ^ 2 := by rfl
 
 /-- Definitional unfolding of `adaNAGSimpleB`. -/
 theorem adaNAGSimpleB_def (k : ℕ) :
@@ -247,7 +248,7 @@ theorem adaNAGSimple_rho_eq_one (k : ℕ) :
 def adaNAGSimpleConst : ℝ := 5 / 59
 
 /-- Definitional unfolding of `adaNAGSimpleConst`. -/
-theorem adaNAGSimpleConst_def : adaNAGSimpleConst = 5 / 59 := rfl
+theorem adaNAGSimpleConst_def : adaNAGSimpleConst = 5 / 59 := by rfl
 
 /-- Formula identity `adaNAGSimpleConst = α₂² α₃ / (α₃ + α₂²)`. -/
 theorem adaNAGSimpleConst_eq :
@@ -258,7 +259,7 @@ theorem adaNAGSimpleConst_eq :
 def adaNAGSimpleConstTight : ℝ := 9 / 127
 
 /-- Definitional unfolding of `adaNAGSimpleConstTight`. -/
-theorem adaNAGSimpleConstTight_def : adaNAGSimpleConstTight = 9 / 127 := rfl
+theorem adaNAGSimpleConstTight_def : adaNAGSimpleConstTight = 9 / 127 := by rfl
 
 /-- Formula identity `adaNAGSimpleConstTight = α₁² α₂ / (α₂ + α₁²)`. -/
 theorem adaNAGSimpleConstTight_eq :
@@ -270,7 +271,7 @@ theorem adaNAGSimpleConstTight_eq :
 def adaNAGSimpleR0 : ℝ := 635 / 1888
 
 /-- Definitional unfolding of `adaNAGSimpleR0`. -/
-theorem adaNAGSimpleR0_def : adaNAGSimpleR0 = 635 / 1888 := rfl
+theorem adaNAGSimpleR0_def : adaNAGSimpleR0 = 635 / 1888 := by rfl
 
 /-- First-step shrinking ratio `(α₀ / α₁) * (θ₂ / (θ₃ (θ₃ - 1))) = 320 / 381`. -/
 theorem adaNAGSimple_step0_ratio_eq :
@@ -424,61 +425,62 @@ def adaNAGSimpleL (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ
 
 /-- Definitional unfolding of `adaNAGSimpleX`. -/
 theorem adaNAGSimpleX_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGSimpleX f g x₀ s₀ k = (adaNAGSimpleIter f g x₀ s₀ k).x := rfl
+    adaNAGSimpleX f g x₀ s₀ k = (adaNAGSimpleIter f g x₀ s₀ k).x := by rfl
 
 /-- Definitional unfolding of `adaNAGSimpleZ`. -/
 theorem adaNAGSimpleZ_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGSimpleZ f g x₀ s₀ k = (adaNAGSimpleIter f g x₀ s₀ k).z := rfl
+    adaNAGSimpleZ f g x₀ s₀ k = (adaNAGSimpleIter f g x₀ s₀ k).z := by rfl
 
 /-- Definitional unfolding of `adaNAGSimpleS`. -/
 theorem adaNAGSimpleS_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
-    adaNAGSimpleS f g x₀ s₀ k = (adaNAGSimpleIter f g x₀ s₀ k).s := rfl
+    adaNAGSimpleS f g x₀ s₀ k = (adaNAGSimpleIter f g x₀ s₀ k).s := by rfl
 
 /-- Definitional unfolding of `adaNAGSimpleY`. -/
 theorem adaNAGSimpleY_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGSimpleY f g x₀ s₀ k =
-      adaNAGSimpleX f g x₀ s₀ k - adaNAGSimpleS f g x₀ s₀ k • g (adaNAGSimpleX f g x₀ s₀ k) := rfl
+      adaNAGSimpleX f g x₀ s₀ k - adaNAGSimpleS f g x₀ s₀ k • g (adaNAGSimpleX f g x₀ s₀ k) :=
+  by rfl
 
 /-- Definitional unfolding of `adaNAGSimpleL`. -/
 theorem adaNAGSimpleL_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGSimpleL f g x₀ s₀ k =
-      stepLipEst f g (adaNAGSimpleX f g x₀ s₀ k) (adaNAGSimpleX f g x₀ s₀ (k + 1)) := rfl
+      stepLipEst f g (adaNAGSimpleX f g x₀ s₀ k) (adaNAGSimpleX f g x₀ s₀ (k + 1)) := by rfl
 
 /-- Initial primary iterate `adaNAGSimpleX ... 0 = x₀`. -/
 @[simp] theorem adaNAGSimpleX_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGSimpleX f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGSimpleX f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial auxiliary iterate `adaNAGSimpleZ ... 0 = x₀`. -/
 @[simp] theorem adaNAGSimpleZ_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGSimpleZ f g x₀ s₀ 0 = x₀ := rfl
+    adaNAGSimpleZ f g x₀ s₀ 0 = x₀ := by rfl
 
 /-- Initial step size `adaNAGSimpleS ... 0 = s₀`. -/
 @[simp] theorem adaNAGSimpleS_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
-    adaNAGSimpleS f g x₀ s₀ 0 = s₀ := rfl
+    adaNAGSimpleS f g x₀ s₀ 0 = s₀ := by rfl
 
 /-- Recurrence for `z_{k+1}` in Simple AdaNAG. -/
 theorem adaNAGSimpleZ_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGSimpleZ f g x₀ s₀ (k + 1) = adaNAGSimpleZ f g x₀ s₀ k -
       (adaNAGSimpleS f g x₀ s₀ k * alphaSimple k * thetaSimple (k + 2)) •
-        g (adaNAGSimpleX f g x₀ s₀ k) := rfl
+        g (adaNAGSimpleX f g x₀ s₀ k) := by rfl
 
 /-- Recurrence for `x_{k+1}` in Simple AdaNAG. -/
 theorem adaNAGSimpleX_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGSimpleX f g x₀ s₀ (k + 1) =
       (1 - 1 / thetaSimple (k + 3)) • adaNAGSimpleY f g x₀ s₀ k +
-        (1 / thetaSimple (k + 3)) • adaNAGSimpleZ f g x₀ s₀ (k + 1) := rfl
+        (1 / thetaSimple (k + 3)) • adaNAGSimpleZ f g x₀ s₀ (k + 1) := by rfl
 
 /-- First adaptive step size `s₁` in Simple AdaNAG. -/
 theorem adaNAGSimpleS_one (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) :
     adaNAGSimpleS f g x₀ s₀ 1 =
-      adaMinInv ((320 / 381 : ℝ) * s₀) (50 / 177) (adaNAGSimpleL f g x₀ s₀ 0) := rfl
+      adaMinInv ((320 / 381 : ℝ) * s₀) (50 / 177) (adaNAGSimpleL f g x₀ s₀ 0) := by rfl
 
 /-- Adaptive step size `s_{k+2}` (`k ≥ 0`) in Simple AdaNAG. -/
 theorem adaNAGSimpleS_succ_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
     adaNAGSimpleS f g x₀ s₀ (k + 2) = adaMinInv
       ((alphaSimple (k + 1) / alphaSimple (k + 2)) * adaNAGSimpleS f g x₀ s₀ (k + 1))
       (alphaSimple (k + 1) ^ 2 / (alphaSimple (k + 2) + alphaSimple (k + 1) ^ 2))
-      (adaNAGSimpleL f g x₀ s₀ (k + 1)) := rfl
+      (adaNAGSimpleL f g x₀ s₀ (k + 1)) := by rfl
 
 /-- Algebraic identity `x_{k+1} - z_{k+1} = -(θ_{k+3} - 1) • (x_{k+1} - x_k + s_k • g x_k)`. -/
 theorem adaNAGSimpleX_sub_adaNAGSimpleZ_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) (k : ℕ) :
@@ -558,16 +560,18 @@ def adaNAGSimpleBigS (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) 
 
 /-- Definitional unfolding of `adaNAGSimpleBigS`. -/
 theorem adaNAGSimpleBigS_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) (k : ℕ) :
-    adaNAGSimpleBigS f g x₀ s₀ L₀ k = recInvMin (adaNAGSimpleLSeq f g x₀ s₀ L₀) k := rfl
+    adaNAGSimpleBigS f g x₀ s₀ L₀ k = recInvMin (adaNAGSimpleLSeq f g x₀ s₀ L₀) k := by rfl
 
 /-- At `k = 0`, `adaNAGSimpleBigS ... 0 = L₀⁻¹`. -/
 @[simp] theorem adaNAGSimpleBigS_zero (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) :
-    adaNAGSimpleBigS f g x₀ s₀ L₀ 0 = L₀⁻¹ := rfl
+    adaNAGSimpleBigS f g x₀ s₀ L₀ 0 = L₀⁻¹ := by
+  rw [adaNAGSimpleBigS_def, recInvMin_zero]; rfl
 
 /-- Recurrence `adaNAGSimpleBigS ... (k + 1) = adaMinInv (adaNAGSimpleBigS ... k) 1 L_{k+1}`. -/
 theorem adaNAGSimpleBigS_succ (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ L₀ : ℝ) (k : ℕ) :
     adaNAGSimpleBigS f g x₀ s₀ L₀ (k + 1) =
-      adaMinInv (adaNAGSimpleBigS f g x₀ s₀ L₀ k) 1 (adaNAGSimpleL f g x₀ s₀ k) := rfl
+      adaMinInv (adaNAGSimpleBigS f g x₀ s₀ L₀ k) 1 (adaNAGSimpleL f g x₀ s₀ k) := by
+  rw [adaNAGSimpleBigS_def, adaNAGSimpleBigS_def, recInvMin_succ]; rfl
 
 /-- Positivity `0 < S_k` when `0 < L₀`. -/
 theorem adaNAGSimpleBigS_pos {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
@@ -608,7 +612,7 @@ theorem adaNAGSimpleVM1_def (g : E → E) (x₀ : E) (s₀ : ℝ) (xStar : E) :
     adaNAGSimpleVM1 g x₀ s₀ xStar =
       (1 / 2) * ‖x₀ - xStar‖ ^ 2 +
         (1 / 2) * s₀ ^ 2 * (alphaSimpleTilde0 + alphaSimple 0) * alphaSimple 0 *
-          thetaSimple 2 ^ 2 * ‖g x₀‖ ^ 2 := rfl
+          thetaSimple 2 ^ 2 * ‖g x₀‖ ^ 2 := by rfl
 
 end Lyapunov
 
@@ -630,7 +634,7 @@ theorem adaNAGSimpleV_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : ℝ) 
           (f (adaNAGSimpleX f g x₀ s₀ k) - f xStar) +
         (1 / 2) * adaNAGSimpleS f g x₀ s₀ k ^ 2 * adaNAGSimpleB k *
           ‖g (adaNAGSimpleX f g x₀ s₀ k)‖ ^ 2 +
-        (1 / 2) * ‖adaNAGSimpleZ f g x₀ s₀ (k + 1) - xStar‖ ^ 2 := rfl
+        (1 / 2) * ‖adaNAGSimpleZ f g x₀ s₀ (k + 1) - xStar‖ ^ 2 := by rfl
 
 /-- Nonnegativity `0 ≤ adaNAGSimpleV ... k`. -/
 theorem adaNAGSimpleV_nonneg {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
@@ -669,7 +673,7 @@ theorem adaNAGSimpleQuadQ_def (f : E → ℝ) (g : E → E) (x₀ : E) (s₀ : �
           (1 + (adaNAGSimpleB k / adaNAGSimpleA k) *
             (adaNAGSimpleS f g x₀ s₀ k ^ 2 / adaNAGSimpleS f g x₀ s₀ (k + 1)) *
             adaNAGSimpleL f g x₀ s₀ k) *
-            ‖g (adaNAGSimpleX f g x₀ s₀ k)‖ ^ 2) := rfl
+            ‖g (adaNAGSimpleX f g x₀ s₀ k)‖ ^ 2) := by rfl
 
 private theorem adaNAGSimple_stepsize_ineq_c {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
     (hf : IsLocallySmooth f g) (x₀ : E) (s₀ : ℝ) {k : ℕ} (hL : adaNAGSimpleL f g x₀ s₀ k ≠ 0) :
@@ -732,7 +736,7 @@ private theorem adaNAGSimple_lyapunov_diff_base (f : E → ℝ) (g : E → E) (x
       inner_add_right, inner_smul_right]; ring
   have hstep : sk1 * a * th * ⟪g xkp1, xkp1 - zk1⟫_ℝ =
       sk1 * Ak * ⟪g xkp1, xk - xkp1⟫_ℝ - sk * sk1 * Ak * ⟪g xkp1, g xk⟫_ℝ := by
-    have hAk_eq : a * th * (th - 1) = Ak := rfl
+    have hAk_eq : a * th * (th - 1) = Ak := by rfl
     rw [hxz, show ⟪g xkp1, xk - xkp1⟫_ℝ = -⟪g xkp1, xkp1 - xk⟫_ℝ by
       rw [← neg_sub xkp1 xk, inner_neg_right], ← hAk_eq]
     ring
@@ -941,7 +945,7 @@ theorem adaNAGSimple_lyapunov_analysis {f : E → ℝ} {g : E → E} (hconv : Co
           ⟪g (adaNAGSimpleX f g x₀ s₀ (k + 1)),
             adaNAGSimpleX f g x₀ s₀ k - adaNAGSimpleX f g x₀ s₀ (k + 1)⟫_ℝ) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (by positivity)
-        (bregmanDenom_nonpos hconv hf.hasFDerivAt _ _)
+        (bregmanDenom_def f g _ _ ▸ bregmanDenom_nonpos hconv hf.hasFDerivAt _ _)
     have hbase := adaNAGSimple_lyapunov_diff_base f g x₀ s₀ xStar k
     have hquad_le : (1 / 2) * adaNAGSimpleS f g x₀ s₀ (k + 1) ^ 2 *
           (adaNAGSimpleB (k + 1) + alphaSimple (k + 1) ^ 2 * thetaSimple (k + 3) ^ 2) *

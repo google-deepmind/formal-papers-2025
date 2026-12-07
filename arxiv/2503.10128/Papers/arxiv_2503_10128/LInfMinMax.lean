@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arpita Mal, "Min-max relations for tuples
-   of operators in terms of component spaces", arXiv:2503.10128,
+   of operators in terms of component spaces", arXiv:2503.10128v2,
    https://arxiv.org/abs/2503.10128. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Data.Set.Finite.Basic
 /-!
 # $\ell_\infty^d$-Tuple Min-Max Relations, Functional Corollaries, and One-Sided Gâteaux Derivatives
 
-This module formalizes the $p = \infty$ half of Section 2 (`arXiv:2503.10128v1`,
+This module formalizes the $p = \infty$ half of Section 2 (`arXiv:2503.10128v2`,
 `Tuple-AFA-r1.tex`, lines 355–445) for finite tuples of bounded and
 compact linear operators into $\ell_\infty^d$-products `PiLp ⊤ Y`:
 
@@ -56,13 +56,12 @@ compact linear operators into $\ell_\infty^d$-products `PiLp ⊤ Y`:
 
 ## Source correspondence
 
-* `Tuple-AFA-r1.tex` (`arXiv:2503.10128v1`):
-  - `\label{th-01}` (lines 358–381): `norm_tupleOp_top`, `infDist_tupleOpSpan_top`, `th_01`.
-  - `\label{cor-04}` (lines 386–400): `cor_04`.
-  - Remark after `\label{cor-04}` (line 402): `rem_cor_04`.
-  - Corollary after `\label{cor-04}` (lines 404–416): `cor_2_13_i`, `cor_2_13_ii`, `cor_2_13_iii`,
-    `cor_2_13`.
-  - `\label{th-06}` (lines 419–444): `maxNormIndexSet`, `maxNormIndexSet_nonempty`, `th_06`.
+* `Tuple-AFA-r1.tex` (`arXiv:2503.10128v2`):
+  - Theorem 2.11 (lines 358–381): `norm_tupleOp_top`, `infDist_tupleOpSpan_top`, `th_01`.
+  - Corollary 2.12 (lines 386–400): `cor_04`.
+  - Remark after Corollary 2.12 (line 402): `rem_cor_04`.
+  - Corollary 2.13 (lines 404–416): `cor_2_13_i`, `cor_2_13_ii`, `cor_2_13_iii`, `cor_2_13`.
+  - Theorem 2.14 (lines 419–444): `maxNormIndexSet`, `maxNormIndexSet_nonempty`, `th_06`.
 -/
 
 public section
@@ -350,11 +349,14 @@ the distance from `T` to `compactTupleOpSpan 𝕜 ⊤ (fun i ↦ strongDualToCom
 theorem cor_2_13_i
     {X : Type*} [SeminormedAddCommGroup X] [NormedSpace 𝕜 X]
     (T S : compactOperator (RingHom.id 𝕜) X (PiLp ⊤ (fun _ : ι ↦ 𝕜))) :
-    let f := compactFunctionalTupleOfOp ⊤ T
-    let g := compactFunctionalTupleOfOp ⊤ S
-    Metric.infDist T (compactTupleOpSpan 𝕜 ⊤ (fun i ↦ strongDualToCompact (g i))) =
-      ⨆ i : ι, ‖(f i).comp (LinearMap.ker (g i).toLinearMap).subtypeL‖ := by
-  intro f g
+    Metric.infDist T
+        (compactTupleOpSpan 𝕜 ⊤
+          (fun i ↦ strongDualToCompact ((compactFunctionalTupleOfOp ⊤ S) i))) =
+      ⨆ i : ι,
+        ‖((compactFunctionalTupleOfOp ⊤ T) i).comp
+          (LinearMap.ker ((compactFunctionalTupleOfOp ⊤ S) i).toLinearMap).subtypeL‖ := by
+  let f := compactFunctionalTupleOfOp ⊤ T
+  let g := compactFunctionalTupleOfOp ⊤ S
   rw [infDist_compactFunctionalTupleSpan_eq T S, infDist_tupleOpSpan_top f g]
   refine iSup_congr fun i ↦ ?_
   exact StrongDual.infDist_span_eq_opNorm_ker (f i) (g i)
@@ -373,10 +375,10 @@ theorem cor_2_13_ii
     (hb : ∀ U ∈ compactTupleOpSpan 𝕜 ⊤
         (fun i ↦ strongDualToCompact ((compactFunctionalTupleOfOp ⊤ S) i)),
       NormedSpace.IsBirkhoffOrthogonal 𝕜 T U) :
-    let f := compactFunctionalTupleOfOp ⊤ T
-    let g := compactFunctionalTupleOfOp ⊤ S
-    ∃ i : ι, ∃ x ∈ (f i).normAttainmentSet, g i x = 0 := by
-  intro f g
+    ∃ i : ι, ∃ x ∈ ((compactFunctionalTupleOfOp ⊤ T) i).normAttainmentSet,
+      (compactFunctionalTupleOfOp ⊤ S) i x = 0 := by
+  let f := compactFunctionalTupleOfOp ⊤ T
+  let g := compactFunctionalTupleOfOp ⊤ S
   have hb' : ∀ V ∈ tupleOpSpan 𝕜 ⊤ g, NormedSpace.IsBirkhoffOrthogonal 𝕜 (tupleOp ⊤ f) V :=
     (forall_compactFunctionalTupleSpan_isBirkhoffOrthogonal_iff T S).mp hb
   obtain ⟨i, hbi, hfi_norm⟩ := (cor_04 f g).mp hb'
@@ -412,12 +414,13 @@ theorem cor_2_13_iii
     (hX : Function.Surjective (NormedSpace.inclusionInDoubleDual 𝕜 X))
     {T S : compactOperator (RingHom.id 𝕜) X (PiLp ⊤ (fun _ : ι ↦ 𝕜))}
     (hlam : ∃ lam : ℝ, lam ≠ 0 ∧ ∀ i : ι, ‖compactFunctionalTupleOfOp ⊤ T i‖ = lam) :
-    let f := compactFunctionalTupleOfOp ⊤ T
-    let g := compactFunctionalTupleOfOp ⊤ S
-    (∀ U ∈ compactTupleOpSpan 𝕜 ⊤ (fun i ↦ strongDualToCompact (g i)),
+    (∀ U ∈ compactTupleOpSpan 𝕜 ⊤
+        (fun i ↦ strongDualToCompact ((compactFunctionalTupleOfOp ⊤ S) i)),
         NormedSpace.IsBirkhoffOrthogonal 𝕜 T U) ↔
-      ∃ i : ι, ∃ x ∈ (f i).normAttainmentSet, g i x = 0 := by
-  intro f g
+      ∃ i : ι, ∃ x ∈ ((compactFunctionalTupleOfOp ⊤ T) i).normAttainmentSet,
+        (compactFunctionalTupleOfOp ⊤ S) i x = 0 := by
+  let f := compactFunctionalTupleOfOp ⊤ T
+  let g := compactFunctionalTupleOfOp ⊤ S
   obtain ⟨lam, hlam_ne, hlam_eq⟩ := hlam
   have hT_eq : (T : X →L[𝕜] PiLp ⊤ (fun _ : ι ↦ 𝕜)) = tupleOp ⊤ f :=
     coe_compactFunctionalTupleOfOp T
@@ -434,6 +437,7 @@ theorem cor_2_13_iii
       exact hlam_ne (htop_norm.symm.trans hnorm0)
     exact cor_2_13_ii hX hT_ne hb
   · rintro ⟨i, x, hx_att, hgx⟩
+    change g i x = 0 at hgx
     obtain ⟨hx_norm, hfix_norm⟩ := (ContinuousLinearMap.mem_normAttainmentSet_iff (f i)).mp hx_att
     have hbi : NormedSpace.IsBirkhoffOrthogonal 𝕜 (f i) (g i) := by
       rw [NormedSpace.isBirkhoffOrthogonal_def]
@@ -454,18 +458,24 @@ theorem cor_2_13
     [NormedSpace ℝ X] [IsScalarTower ℝ 𝕜 X] [StrictConvexSpace ℝ X]
     (hX : Function.Surjective (NormedSpace.inclusionInDoubleDual 𝕜 X))
     (T S : compactOperator (RingHom.id 𝕜) X (PiLp ⊤ (fun _ : ι ↦ 𝕜))) :
-    let f := compactFunctionalTupleOfOp ⊤ T
-    let g := compactFunctionalTupleOfOp ⊤ S
-    (Metric.infDist T (compactTupleOpSpan 𝕜 ⊤ (fun i ↦ strongDualToCompact (g i))) =
-        ⨆ i : ι, ‖(f i).comp (LinearMap.ker (g i).toLinearMap).subtypeL‖) ∧
+    (Metric.infDist T
+        (compactTupleOpSpan 𝕜 ⊤
+          (fun i ↦ strongDualToCompact ((compactFunctionalTupleOfOp ⊤ S) i))) =
+        ⨆ i : ι,
+          ‖((compactFunctionalTupleOfOp ⊤ T) i).comp
+            (LinearMap.ker ((compactFunctionalTupleOfOp ⊤ S) i).toLinearMap).subtypeL‖) ∧
       (T ≠ 0 →
-        (∀ U ∈ compactTupleOpSpan 𝕜 ⊤ (fun i ↦ strongDualToCompact (g i)),
+        (∀ U ∈ compactTupleOpSpan 𝕜 ⊤
+            (fun i ↦ strongDualToCompact ((compactFunctionalTupleOfOp ⊤ S) i)),
           NormedSpace.IsBirkhoffOrthogonal 𝕜 T U) →
-        ∃ i : ι, ∃ x ∈ (f i).normAttainmentSet, g i x = 0) ∧
-      ((∃ lam : ℝ, lam ≠ 0 ∧ ∀ i : ι, ‖f i‖ = lam) →
-        ((∀ U ∈ compactTupleOpSpan 𝕜 ⊤ (fun i ↦ strongDualToCompact (g i)),
+        ∃ i : ι, ∃ x ∈ ((compactFunctionalTupleOfOp ⊤ T) i).normAttainmentSet,
+          (compactFunctionalTupleOfOp ⊤ S) i x = 0) ∧
+      ((∃ lam : ℝ, lam ≠ 0 ∧ ∀ i : ι, ‖(compactFunctionalTupleOfOp ⊤ T) i‖ = lam) →
+        ((∀ U ∈ compactTupleOpSpan 𝕜 ⊤
+            (fun i ↦ strongDualToCompact ((compactFunctionalTupleOfOp ⊤ S) i)),
             NormedSpace.IsBirkhoffOrthogonal 𝕜 T U) ↔
-          ∃ i : ι, ∃ x ∈ (f i).normAttainmentSet, g i x = 0)) :=
+          ∃ i : ι, ∃ x ∈ ((compactFunctionalTupleOfOp ⊤ T) i).normAttainmentSet,
+            (compactFunctionalTupleOfOp ⊤ S) i x = 0)) :=
   ⟨cor_2_13_i T S, fun hT hb ↦ cor_2_13_ii hX hT hb, fun hlam ↦ cor_2_13_iii hX hlam⟩
 
 end NonemptyFunctionalTuples

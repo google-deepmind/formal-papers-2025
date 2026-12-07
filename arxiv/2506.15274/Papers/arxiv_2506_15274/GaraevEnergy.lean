@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Garaev's Additive Energy Bound for `⌊n (log n)^K⌋`
 
 Formalizes Garaev's additive energy bound for $a_n = \lfloor n (\log n)^K \rfloor$ ($K \ge 1$,
-Garaev 2005, Cor. 2; `MPPC_and_additive_energy.tex`, lines 144–147) under standard Lean axioms.
+Garaev 2005, Cor. 2; `MPPC_and_additive_energy.tex`, lines 160–163) under standard Lean axioms.
 
 ## Main declarations & source correspondence
 - `garaevSeq`, `garaevSeq_def`, `garaevSeqShifted`, `garaevSeqShifted_def`, `garaevSeqShifted_eq`,
@@ -35,7 +35,7 @@ Garaev 2005, Cor. 2; `MPPC_and_additive_energy.tex`, lines 144–147) under stan
   $E[A_N] \le C_G N^3 / (\log N)^{K - 1}$ for $K \ge 1$, $N \ge 2$ (`MPPC_and_additive_energy.tex`).
 -/
 
-@[expose] public section
+public section
 open Filter MeasureTheory Set
 open scoped BigOperators Combinatorics.Additive Topology
 
@@ -49,7 +49,7 @@ noncomputable def garaevSeq (K : ℝ) (n : ℕ) : ℕ :=
 
 /-- Definitional expansion of `garaevSeq`. -/
 theorem garaevSeq_def (K : ℝ) (n : ℕ) :
-    garaevSeq K n = Nat.floor ((n : ℝ) * (Real.log (n : ℝ)) ^ K) := rfl
+    garaevSeq K n = Nat.floor ((n : ℝ) * (Real.log (n : ℝ)) ^ K) := by rfl
 
 /-- Shifted Garaev sequence $n \mapsto \lfloor (n + 2)(\log (n + 2))^K \rfloor$, which is
 strictly increasing on all of `ℕ` for `K ≥ 1`. -/
@@ -58,10 +58,11 @@ noncomputable def garaevSeqShifted (K : ℝ) (n : ℕ) : ℕ :=
 
 /-- Definitional expansion of `garaevSeqShifted`. -/
 theorem garaevSeqShifted_def (K : ℝ) (n : ℕ) :
-    garaevSeqShifted K n = Nat.floor (((n + 2 : ℕ) : ℝ) * (Real.log ((n + 2 : ℕ) : ℝ)) ^ K) := rfl
+    garaevSeqShifted K n = Nat.floor (((n + 2 : ℕ) : ℝ) * (Real.log ((n + 2 : ℕ) : ℝ)) ^ K) := by
+  rfl
 
 /-- Compatibility `garaevSeqShifted K n = garaevSeq K (n + 2)`. -/
-theorem garaevSeqShifted_eq (K : ℝ) (n : ℕ) : garaevSeqShifted K n = garaevSeq K (n + 2) := rfl
+theorem garaevSeqShifted_eq (K : ℝ) (n : ℕ) : garaevSeqShifted K n = garaevSeq K (n + 2) := by rfl
 
 private noncomputable def garaevPhase (K x : ℝ) : ℝ := x * (Real.log x) ^ K
 private noncomputable def garaevPhaseDeriv (K x : ℝ) : ℝ :=

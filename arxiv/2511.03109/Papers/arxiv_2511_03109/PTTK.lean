@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2511_03109.BlockClusterTree
 /-!
 # Parametric Hierarchical Matrices and the PTTK Method
 
-Formalization of `main_draft.tex` (`arXiv:2511.03109v1`,
+Formalization of `main_draft.tex` (`arXiv:2511.03109v2`,
 *Parametric Hierarchical Matrix Approximations to Kernel Matrices*), Sections 4.1–4.2 and 8.4,
 under standard Lean axioms:
 
@@ -48,7 +48,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`):
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`):
 * Section 4.1:
   `IsParametricHMatrix`, `IsParametricH2Matrix`.
 * Section 4.2 and

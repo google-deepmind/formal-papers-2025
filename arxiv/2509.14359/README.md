@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.14359`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hakop Hakopian and Anush Khachatryan, *"On the extension of a class of Hermite multivariate interpolation problems"*, `arXiv:2509.14359` (`2n+2_journal.2.tex`).
 
 ## Formalization Notes
@@ -20,7 +22,7 @@ Lean 4 formalization of Hakop Hakopian and Anush Khachatryan, *"On the extension
 - **Title**: On the extension of a class of Hermite multivariate interpolation problems
 - **Creators / Authors**: Hakop Hakopian, Anush Khachatryan
 - **Copyright Notice**: Copyright © 2025 Hakop Hakopian and Anush Khachatryan
-- **Source**: `arXiv:2509.14359` (<https://arxiv.org/abs/2509.14359>), `2n+2_journal.2.tex`
+- **Source**: `arXiv:2509.14359v2` (<https://arxiv.org/abs/2509.14359>), `2n+2_journal.2.tex`
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided without warranties of any kind, as set forth in Section 5 of the CC BY 4.0 license (<https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Adaptation / Modification Notice**: This repository directory (`Papers/arxiv_2509_14359.lean`, `Papers/arxiv_2509_14359/*.lean`, `README.md`, and `## Formalization Notes`) contains an AI-generated Lean 4 formalization and accompanying documentation adapted from the original LaTeX preprint (`arXiv:2509.14359`), translating its definitions, theorems, and proofs into formal Lean 4 code.

@@ -81,11 +81,10 @@ Lean axioms:
 
 ## Source correspondence
 
-- `Schrodinger_OU.tex`, Section 1, lines 455–510 (`\label{cp0}`,
-  `\label{psi}`, `\label{phipsi}`, `\label{K}`).
+- `Schrodinger_OU.tex`, Section 1, lines 450–510 (Eqs. (1.19)–(1.22)).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory Polynomial
 open scoped ContDiff ENNReal InnerProductSpace Laplacian Topology
@@ -97,7 +96,7 @@ namespace Papers.arxiv_2509_23466
 /-- The Ornstein–Uhlenbeck differential operator
 $\mathscr{L} f(x) = \Delta f(x) - Df(x)(x) = \Delta f(x) - \langle x, \nabla f(x) \rangle$ on
 $\mathbb{R}^m$. -/
-noncomputable def ouOperator {m : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
+@[expose] noncomputable def ouOperator {m : ℕ} {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (f : EuclideanSpace ℝ (Fin m) → F) (x : EuclideanSpace ℝ (Fin m)) : F :=
   Δ f x - fderiv ℝ f x x
 
@@ -415,7 +414,8 @@ theorem inner_ouOperator_eq_of_isInClassK {m : ℕ}
 
 /-- Normalized multivariate probabilists' Hermite polynomial
 $\Phi_\alpha(x) = \prod_{j=1}^m \frac{H_{\alpha_j}(x_j)}{\sqrt{\alpha_j!}}$ on $\mathbb{R}^m$. -/
-noncomputable def ouHermitePoly {m : ℕ} (α : Fin m → ℕ) (x : EuclideanSpace ℝ (Fin m)) : ℂ :=
+@[expose] noncomputable def ouHermitePoly {m : ℕ} (α : Fin m → ℕ)
+    (x : EuclideanSpace ℝ (Fin m)) : ℂ :=
   ∏ j : Fin m, (((aeval (x j) (hermite (α j)) : ℝ) / Real.sqrt ((α j).factorial : ℝ) : ℝ) : ℂ)
 
 /-- Unfolding formula for `ouHermitePoly`. -/

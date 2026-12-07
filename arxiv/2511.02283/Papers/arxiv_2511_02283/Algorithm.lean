@@ -14,12 +14,12 @@ public import Papers.arxiv_2511_02283.WeightMatrixG
 # Two-Tier DPP² Algorithm, Variable Transformation, and Consensus Auxiliaries
 
 First-tier dual variable transformation, noiseless primal-dual
-equivalence (`\label{tildeyk}`–`\label{qk+1 original}`), two-tier privacy-preserving algorithm
-$\mathrm{DPP}^2$ (unamended and with generalized dual stepsize $\tau$), node-local Kronecker
-form, exact $\eta^k$-invariant reduction to `(x, q)` (`\label{xk+1 final}`–
-`\label{qk+1 final}`), consensus-gradient auxiliaries, optimality gap $\hat{W}$, and one-step
-smoothness bounds from Ou, Wang, Liu, and Lu (`arXiv:2511.02283v1`), formalized under standard
-Lean axioms.
+equivalence (Eqs. (11)–(14), `single-column_SupplementaryMaterial.tex:300-306`), two-tier
+privacy-preserving algorithm $\mathrm{DPP}^2$ (unamended and with generalized dual stepsize $\tau$),
+node-local Kronecker form, exact $\eta^k$-invariant reduction to `(x, q)` (Eqs. (20)–(21),
+`single-column_SupplementaryMaterial.tex:401-404`), consensus-gradient auxiliaries, optimality gap
+$\hat{W}$, and one-step smoothness bounds from Ou, Wang, Liu, and Lu (`arXiv:2511.02283v1`),
+formalized under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,18 +40,18 @@ Lean axioms.
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Section III-A `\label{variable transformation}`–`\label{qk+1 original}` (eqs. (10)–(14)):
+- Section III-A, Eqs. (10)–(14) (`single-column_SupplementaryMaterial.tex:295-306`):
   `dualTransformQ`, `dualTransformD`, `eta_dualTransformQ_add_one_sub_eta_dualTransformD`,
   `primalDualParadigmState`, `dpp2State_noiseless_eq_primalDualParadigmState`.
-- Section III-B–D `\label{yk new}`–`\label{qk+1 new}` (eqs. (16)–(19)),
-  and Section IV `\label{xk+1 final}`–`\label{qk+1 final}` (eqs. (20)–(21)): `dpp2MsgY`,
+- Section III-B–D, Eqs. (16)–(19) (`single-column_SupplementaryMaterial.tex:340-346`),
+  and Section IV, Eqs. (20)–(21) (`single-column_SupplementaryMaterial.tex:401-404`): `dpp2MsgY`,
   `dpp2MsgZ`, `dpp2NextX`, `dpp2NextD`, `dpp2NextQ`, `dpp2State`, `dpp2GenState`,
   `dpp2ReducedState`, `dpp2State_proj_eq_dpp2ReducedState`, `dpp2State_fst_indep_eta`,
   `dpp2GenState_proj_eq_dpp2ReducedState`.
-- Section IV `\label{def variable}` (eq. (22)) and `\label{def hatWk}` (eq. (31)), Appendix A
-  `\label{bar xk+1 - bar xk}`–`\label{g0k+1-g0k}` (eqs. (42)–(45)), and Appendix C
-  `\label{redefine hatWk}` (eq. (57)): `gradAvgAtConsensus`, `dualGradVarS`, `optimalityGapW`,
-  `optimalityGapW_eq_quadFormNormSq_add`, `projJ_dpp2ReducedState_sub`,
+- Section IV, Eq. (22) and Eq. (31) (`single-column_SupplementaryMaterial.tex:407-414, 475`),
+  Appendix A, Eqs. (42)–(45) (`single-column_SupplementaryMaterial.tex:686-702`), and Appendix C,
+  Eq. (57) (`single-column_SupplementaryMaterial.tex:839`): `gradAvgAtConsensus`, `dualGradVarS`,
+  `optimalityGapW`, `optimalityGapW_eq_quadFormNormSq_add`, `projJ_dpp2ReducedState_sub`,
   `norm_gradAvgAtConsensus_dpp2ReducedState_sub_sq_le`.
 -/
 
@@ -79,8 +79,9 @@ variable {N d : ℕ}
 Laplacian. -/
 theorem isConsensusLaplacian_sqrt {L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ}
     (hL : IsConsensusLaplacian L) : IsConsensusLaplacian (CFC.sqrt L) :=
-  ⟨Matrix.LE.le.posSemidef (CFC.sqrt_nonneg L),
-    Submodule.ext fun _ ↦ LinearMap.mem_ker.trans hL.sqrt_toEuclideanLin_eq_zero_iff⟩
+  isConsensusLaplacian_iff.mpr
+    ⟨Matrix.LE.le.posSemidef (CFC.sqrt_nonneg L),
+      Submodule.ext fun _ ↦ LinearMap.mem_ker.trans hL.sqrt_toEuclideanLin_eq_zero_iff⟩
 
 /-- Identity $\mathbf{L}(\mathbf{L}^{1/2})^\dagger = \mathbf{L}^{1/2}$ on a nonempty network. -/
 theorem mul_pinvQ_sqrt [NeZero N] {L : Matrix (Fin N × Fin d) (Fin N × Fin d) ℝ}

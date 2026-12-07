@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tamara Broderick, Ali Jadbabaie, Vanessa
    Lin, Manuel Quintero, Arnab Sarker, Sean R. Sinclair, "Network and Risk Analysis of Surety
-   Bonds", arXiv:2511.05691 (v1), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
+   Bonds", arXiv:2511.05691 (v2), https://arxiv.org/abs/2511.05691. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_05691.TimeVarying
 This module formalizes Theorem 4 (`\label{thm:mixing_time_tv}`) via synchronous quantile coupling
 in Appendix C.1 (`\label{app:time_varying_mixing}`, lines 155–178 and 214–274) and the unobserved
 contract imputation methodology in Appendix D.2 (`\label{app:simulations_unobserved_edges}`,
-lines 28–56) of `arXiv:2511.05691v1`.
+lines 28–56) of `arXiv:2511.05691v2`.
 
 ## Main declarations
 

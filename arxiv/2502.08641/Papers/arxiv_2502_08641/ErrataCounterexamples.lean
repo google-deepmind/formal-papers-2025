@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Zhang, "Constructing optimal Wannier
    functions via potential theory: isolated single band for matrix models", arXiv:2502.08641
-   (v1), https://arxiv.org/abs/2502.08641v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.08641v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,11 +21,11 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Positivity
 
 /-!
-# Counterexamples for Statement Discrepancies in `arXiv:2502.08641v1`
+# Counterexamples for Statement Discrepancies in `arXiv:2502.08641v3`
 
 This file formalizes concrete, non-degenerate genuine-carrier counterexamples for seven compiled
 statement discrepancies in Hanwen Zhang, *"Constructing optimal Wannier functions via potential
-theory: isolated single band for matrix models"* (`arXiv:2502.08641v1`), corresponding to
+theory: isolated single band for matrix models"* (`arXiv:2502.08641v3`), corresponding to
 `Papers/arxiv_2502_08641/README.md` (`## Formalization Notes`; an eighth, concerning the omitted
 orientation sign `sgn(det(a₁, a₂))` in `eq:chernt` and Example 3, is proved in
 `ExamplesHaldaneChern.example3_chern_eq` and

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kazuya Aokage, Eriko Shinkawa, Hiro-Fumi
-   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v1), https://arxiv.org/abs/2504.08293,
+   Yamada, "Skew Plücker Relations", arXiv:2504.08293 (v2), https://arxiv.org/abs/2504.08293,
    DOI: https://doi.org/10.3842/SIGMA.2025.080. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ This module formalizes the nine-cell decomposition `X = ⊔_{r=1}^9 X_r` of hook
 total weight `N ≥ 0`, the main theorem (**Theorem 3.5** / `\label{Mainthm}`) establishing the
 skew Plücker relations for even `m`, and the complete worked verification for `n = 3, m = 2, N = 5`
 (**Example 3.6** / `\label{Exskew}`) from Section 3 of Aokage, Shinkawa, and Yamada
-(`arXiv:2504.08293v1`).
+(`arXiv:2504.08293v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ skew Plücker relations for even `m`, and the complete worked verification for `
 
 ## Source correspondence
 
-* Section 3 (`sigma25-080.tex`, `arXiv:2504.08293v1`):
+* Section 3 (`sigma25-080.tex`, `arXiv:2504.08293v2`):
   - Sets `X_1, ..., X_9` and `X` (`lines 777–803`) -> `hookCell1` .. `hookCell9`, `hookPairsBiSum`.
   - Theorem 3.5 (`\label{Mainthm}`, `lines 822–871`) -> `skewPlucker_four_mul_even`,
     `skewPlucker_even`.

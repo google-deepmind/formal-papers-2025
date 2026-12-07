@@ -1,11 +1,13 @@
-# The $2p$ Order Heisenberg–Pauli–Weyl Uncertainty Principles Related to the Offset Linear Canonical Transform (`arXiv:2507.00010v1`)
+# The $2p$ Order Heisenberg–Pauli–Weyl Uncertainty Principles Related to the Offset Linear Canonical Transform (`arXiv:2507.00010v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *The 2p order Heisenberg-Pauli-Weyl uncertainty principles related to the offset linear canonical transform*
 - **Author(s)**: Jia-Yin Peng, Bing-Zhao Li
 - **Copyright**: Copyright © 2025 Jia-Yin Peng, Bing-Zhao Li (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.00010 (`arXiv:2507.00010v1`); arXiv math.GM (2025)
+- **Source**: https://arxiv.org/abs/2507.00010 (`arXiv:2507.00010v2`); arXiv math.GM (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@
 ## Overview & Scope
 
 This formalization verifies all definitions, identities, uncertainty inequalities, corollaries, and
-analytical/numerical benchmark examples from `arXiv:2507.00010v1`
+analytical/numerical benchmark examples from `arXiv:2507.00010v2`
 (`elsarticle-template-num-names.tex`), proved completely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
@@ -62,7 +64,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 This section records mathematical discrepancies between the compiled LaTeX source of Jia-Yin Peng
 and Bing-Zhao Li, *"The $2p$ order Heisenberg–Pauli–Weyl uncertainty principles related to the
-offset linear canonical transform"*, `arXiv:2507.00010v1`
+offset linear canonical transform"*, `arXiv:2507.00010v2`
 (`elsarticle-template-num-names.tex`), and the formal statements
 verified in Lean 4. Every discrepancy below is accompanied by a compiling counterexample and a
 repaired theorem on canonical `Mathlib` / `TauCeti` / `PaperLib` carriers.

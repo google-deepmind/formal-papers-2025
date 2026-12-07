@@ -1,5 +1,7 @@
 # Principal Curves in Metric Spaces and the Space of Probability Measures (`arXiv:2505.04168v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Principal curves in metric spaces and the space of probability measures* (`arXiv:2505.04168v2`, `main.tex`, Sections 1–5 and Appendices A–F).
 
 Every theorem, proposition, lemma, definition, algorithm step, and corollary in the compiled mathematical text (Sections 1–5 and Appendices A–F, including Proposition 3.2 Parts 1–2 and Appendix F Proposition F.1) is formalized in `namespace Papers.arxiv_2505_04168` with zero `sorry` and strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without custom axioms or external axiomatized megatheorems. Five statement discrepancies identified in the source text are backed by verified counterexamples and adjusted formulations in [Formalization Notes](#formalization-notes). Experimental benchmarking, empirical plots, spline-interpolation literature commentary, practical solver remarks, and heuristic parameter selection (Section 4.2, Section 5.1 spline commentary, Appendix E practical remarks, Appendices G–H empirical experiments and `alg:heuristic_params`) contain no formal theorems and are outside the theorem scope.

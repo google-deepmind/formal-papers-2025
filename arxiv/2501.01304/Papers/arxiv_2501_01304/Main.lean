@@ -7,7 +7,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Justin Salez, "Cutoff for non-negatively
-   curved diffusions", arXiv:2501.01304 (v1), https://arxiv.org/abs/2501.01304v1. Original paper
+   curved diffusions", arXiv:2501.01304 (v2), https://arxiv.org/abs/2501.01304v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,10 +20,10 @@ public import Papers.arxiv_2501_01304.Lemmas
 
 /-!
 # Main Theorems and Corollaries for Cutoff of Non-Negatively Curved Diffusions
-(`arXiv:2501.01304v1`)
+(`arXiv:2501.01304v2`)
 
 Formalization of the main results of Justin Salez, *Cutoff for non-negatively curved diffusions*
-(`arXiv:2501.01304v1`):
+(`arXiv:2501.01304v2`):
 
 1. **Theorem `th:main` (`th_main`)**: quantitative mixing-window bound
    $\mathrm{w}_{\mathrm{mix}}(\varepsilon) \le \frac{3}{\lambda \varepsilon^3} +

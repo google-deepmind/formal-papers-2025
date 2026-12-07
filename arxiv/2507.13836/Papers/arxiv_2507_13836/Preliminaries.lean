@@ -53,21 +53,19 @@ Application to Variational Problems"* (`arXiv:2507.13836v1`).
 
 ## Source correspondence
 
-Anchored to `contentMain.tex` (Section `\label{sec:Preliminaries}`,
-lines 41–130, `arXiv:2507.13836v1`):
+Anchored to `contentMain.tex` (Section 2, lines 41–130, `arXiv:2507.13836v1`):
 - Banach manifolds and Newton-differentiability (lines 45–56).
 - Vector bundles, local trivializations, and transition derivative rule (lines 57–74).
-- Fibrewise linear maps `\eqref{eq:FibrewiseTriv}`, natural inclusion
-  `\eqref{eq:defNaturalInclusion}`, product rule `\eqref{trivializationDerivative}`, and derivative
-  example (lines 75–115).
-- Vector transports and back-transports (lines 116–130).
+- Fibrewise linear maps Eq. (2.1), natural inclusion Eq. (2.2), product rule Eq. (2.3), and
+  derivative Example 2.1 (lines 75–115).
+- Vector transports and back-transports, Definition 2.2 (lines 116–130).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -92,7 +90,7 @@ def IsNewtonDifferentiableAt (W : X → Y) (W' : X → X →L[ℝ] Y) (xStar : X
 theorem isNewtonDifferentiableAt_def (W : X → Y) (W' : X → X →L[ℝ] Y) (xStar : X) :
     IsNewtonDifferentiableAt W W' xStar =
       Tendsto (fun x ↦ ‖W' x (x - xStar) - (W x - W xStar)‖ / ‖x - xStar‖)
-        (𝓝[≠] xStar) (𝓝 0) :=
+        (𝓝[≠] xStar) (𝓝 0) := by
   rfl
 
 /-- Characterization of Newton-differentiability at `xStar` as a little-o condition at `𝓝 xStar`. -/
@@ -199,7 +197,7 @@ theorem isManifoldNewtonDifferentiableAt_def (F : X → M)
       ((∀ᶠ x in 𝓝 xStar, F x ∈ (extChartAt IM (F xStar)).source) ∧
         IsNewtonDifferentiableAt (writtenInExtChartAt IX IM xStar F)
           (fun z ↦ inTangentCoordinates IX IM id F F' xStar ((extChartAt IX xStar).symm z))
-          (extChartAt IX xStar xStar)) :=
+          (extChartAt IX xStar xStar)) := by
   rfl
 
 /-- Characterization of manifold Newton-differentiability at `xStar`. -/
@@ -210,8 +208,8 @@ theorem isManifoldNewtonDifferentiableAt_iff (F : X → M)
       (∀ᶠ x in 𝓝 xStar, F x ∈ (extChartAt IM (F xStar)).source) ∧
         IsNewtonDifferentiableAt (writtenInExtChartAt IX IM xStar F)
           (fun z ↦ inTangentCoordinates IX IM id F F' xStar ((extChartAt IX xStar).symm z))
-          (extChartAt IX xStar xStar) :=
-  Iff.rfl
+          (extChartAt IX xStar xStar) := by
+  exact Iff.rfl
 
 variable {IX IM} in
 /-- Manifold Newton-differentiability at `xStar` implies that `F` maps a neighborhood of `xStar`
@@ -306,32 +304,32 @@ variable {Y₁ Y₂ F₁ F₂ W : Type*} {E₁ : Y₁ → Type*} {E₂ : Y₂ �
   [TopologicalSpace W] [AddCommMonoid W] [Module ℝ W]
 
 /-- Natural inclusion `⟨S⟩ : TotalSpace F₁ E₁ → TotalSpace F₂ E₂`. -/
-def naturalInclusion {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y)) :
+@[expose] def naturalInclusion {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y)) :
     TotalSpace F₁ E₁ → TotalSpace F₂ E₂ :=
   fun e ↦ TotalSpace.mk' F₂ (s e.proj) (S e.proj e.2)
 
 /-- Definitional unfolding of `naturalInclusion`. -/
 theorem naturalInclusion_def {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y)) :
     (naturalInclusion S : TotalSpace F₁ E₁ → TotalSpace F₂ E₂) =
-      fun e ↦ TotalSpace.mk' F₂ (s e.proj) (S e.proj e.2) :=
+      fun e ↦ TotalSpace.mk' F₂ (s e.proj) (S e.proj e.2) := by
   rfl
 
 /-- Evaluation of `naturalInclusion`. -/
 @[simp] theorem naturalInclusion_apply {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y))
     (e : TotalSpace F₁ E₁) :
-    (naturalInclusion S e : TotalSpace F₂ E₂) = TotalSpace.mk' F₂ (s e.proj) (S e.proj e.2) :=
+    (naturalInclusion S e : TotalSpace F₂ E₂) = TotalSpace.mk' F₂ (s e.proj) (S e.proj e.2) := by
   rfl
 
 /-- Base projection of `naturalInclusion S e`. -/
-@[simp] theorem naturalInclusion_proj {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y))
+theorem naturalInclusion_proj {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y))
     (e : TotalSpace F₁ E₁) :
-    ((naturalInclusion S e : TotalSpace F₂ E₂)).proj = s e.proj :=
+    ((naturalInclusion S e : TotalSpace F₂ E₂)).proj = s e.proj := by
   rfl
 
 /-- Fibre component of `naturalInclusion S e`. -/
 @[simp] theorem naturalInclusion_snd {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y))
     (e : TotalSpace F₁ E₁) :
-    ((naturalInclusion S e : TotalSpace F₂ E₂)).2 = S e.proj e.2 :=
+    ((naturalInclusion S e : TotalSpace F₂ E₂)).2 = S e.proj e.2 := by
   rfl
 
 /-- Natural inclusion `⟨S⟩ : TotalSpace F₁ E₁ → W` into a fixed codomain `W`. -/
@@ -340,13 +338,13 @@ def naturalInclusionConst (S : ∀ y : Y₁, E₁ y →L[ℝ] W) : TotalSpace F�
 
 /-- Definitional unfolding of `naturalInclusionConst`. -/
 theorem naturalInclusionConst_def (S : ∀ y : Y₁, E₁ y →L[ℝ] W) :
-    (naturalInclusionConst S : TotalSpace F₁ E₁ → W) = fun e ↦ S e.proj e.2 :=
+    (naturalInclusionConst S : TotalSpace F₁ E₁ → W) = fun e ↦ S e.proj e.2 := by
   rfl
 
 /-- Evaluation of `naturalInclusionConst`. -/
 @[simp] theorem naturalInclusionConst_apply (S : ∀ y : Y₁, E₁ y →L[ℝ] W)
     (e : TotalSpace F₁ E₁) :
-    naturalInclusionConst S e = S e.proj e.2 :=
+    naturalInclusionConst S e = S e.proj e.2 := by
   rfl
 
 end NaturalInclusionDefs
@@ -374,7 +372,7 @@ def fibrewiseTrivRep {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E�
 theorem fibrewiseTrivRep_def {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[ℝ] E₂ (s y)) (y₀ y : Y₁) :
     fibrewiseTrivRep F₁ E₁ F₂ E₂ S y₀ y =
       ((trivializationAt F₂ E₂ (s y₀)).continuousLinearMapAt ℝ (s y)).comp
-        ((S y).comp ((trivializationAt F₁ E₁ y₀).symmL ℝ y)) :=
+        ((S y).comp ((trivializationAt F₁ E₁ y₀).symmL ℝ y)) := by
   rfl
 
 /-- Evaluation of `fibrewiseTrivRep`. -/
@@ -382,7 +380,7 @@ theorem fibrewiseTrivRep_def {s : Y₁ → Y₂} (S : ∀ y : Y₁, E₁ y →L[
     (y₀ y : Y₁) (v : F₁) :
     fibrewiseTrivRep F₁ E₁ F₂ E₂ S y₀ y v =
       (trivializationAt F₂ E₂ (s y₀)).continuousLinearMapAt ℝ (s y)
-        (S y ((trivializationAt F₁ E₁ y₀).symmL ℝ y v)) :=
+        (S y ((trivializationAt F₁ E₁ y₀).symmL ℝ y v)) := by
   rfl
 end TwoTriv
 
@@ -395,12 +393,12 @@ def fibrewiseConstTrivRep (S : ∀ y : Y₁, E₁ y →L[ℝ] W) (y₀ y : Y₁)
 
 /-- Definitional unfolding of `fibrewiseConstTrivRep`. -/
 theorem fibrewiseConstTrivRep_def (S : ∀ y : Y₁, E₁ y →L[ℝ] W) (y₀ y : Y₁) :
-    fibrewiseConstTrivRep F₁ E₁ S y₀ y = (S y).comp ((trivializationAt F₁ E₁ y₀).symmL ℝ y) :=
+    fibrewiseConstTrivRep F₁ E₁ S y₀ y = (S y).comp ((trivializationAt F₁ E₁ y₀).symmL ℝ y) := by
   rfl
 
 /-- Evaluation of `fibrewiseConstTrivRep`. -/
 @[simp] theorem fibrewiseConstTrivRep_apply (S : ∀ y : Y₁, E₁ y →L[ℝ] W) (y₀ y : Y₁) (v : F₁) :
-    fibrewiseConstTrivRep F₁ E₁ S y₀ y v = S y ((trivializationAt F₁ E₁ y₀).symmL ℝ y v) :=
+    fibrewiseConstTrivRep F₁ E₁ S y₀ y v = S y ((trivializationAt F₁ E₁ y₀).symmL ℝ y v) := by
   rfl
 end ConstTriv
 
@@ -734,7 +732,7 @@ theorem hasMFDerivAt_naturalInclusion {s : Y₁ → Y₂} {S : ∀ y : Y₁, E�
   simp only [PartialEquiv.trans_apply, PartialEquiv.prod_coe, PartialEquiv.refl_coe,
     OpenPartialHomeomorph.coe_toPartialEquiv, Trivialization.coe_coe, id_eq]
   ext
-  · dsimp only [naturalInclusion_proj]
+  · rw [naturalInclusion_proj]
     rw [(trivializationAt F₂ E₂ (s e₀.proj)).coe_fst'
       (x := naturalInclusion (F₂ := F₂) S e₀) hy₀₂]
     rfl
@@ -825,7 +823,7 @@ bundled tangent map `tangentMap IX IM F`. -/
 theorem naturalInclusion_mfderiv_eq_tangentMap (F : Y₁ → Y₂) :
     naturalInclusion (F₁ := EY₁) (E₁ := TangentSpace IY₁)
         (F₂ := EY₂) (E₂ := TangentSpace IY₂) (mfderiv IY₁ IY₂ F) =
-      tangentMap IY₁ IY₂ F :=
+      tangentMap IY₁ IY₂ F := by
   rfl
 
 /-- **Derivative example:** if `F : Y₁ → Y₂` is twice continuously differentiable (`C²`), then its
@@ -853,7 +851,7 @@ variable {Y : Type*} {E : Y → Type*}
 
 /-- A vector transport at `y` is a family `V : ∀ yHat, E y →L[ℝ] E yHat` with `V y = id` and
 two-sided continuous linear inverses. -/
-def IsVectorTransport (y : Y) (V : ∀ yHat : Y, E y →L[ℝ] E yHat) : Prop :=
+@[expose] def IsVectorTransport (y : Y) (V : ∀ yHat : Y, E y →L[ℝ] E yHat) : Prop :=
   V y = ContinuousLinearMap.id ℝ (E y) ∧ ∀ yHat, ∃ W : E yHat →L[ℝ] E y,
     W.comp (V yHat) = ContinuousLinearMap.id ℝ (E y) ∧
       (V yHat).comp W = ContinuousLinearMap.id ℝ (E yHat)
@@ -863,7 +861,7 @@ theorem isVectorTransport_def (y : Y) (V : ∀ yHat : Y, E y →L[ℝ] E yHat) :
     IsVectorTransport y V =
       (V y = ContinuousLinearMap.id ℝ (E y) ∧ ∀ yHat, ∃ W : E yHat →L[ℝ] E y,
         W.comp (V yHat) = ContinuousLinearMap.id ℝ (E y) ∧
-          (V yHat).comp W = ContinuousLinearMap.id ℝ (E yHat)) :=
+          (V yHat).comp W = ContinuousLinearMap.id ℝ (E yHat)) := by
   rfl
 
 /-- Characterization of `IsVectorTransport`. -/
@@ -871,12 +869,12 @@ theorem isVectorTransport_iff (y : Y) (V : ∀ yHat : Y, E y →L[ℝ] E yHat) :
     IsVectorTransport y V ↔
       V y = ContinuousLinearMap.id ℝ (E y) ∧ ∀ yHat, ∃ W : E yHat →L[ℝ] E y,
         W.comp (V yHat) = ContinuousLinearMap.id ℝ (E y) ∧
-          (V yHat).comp W = ContinuousLinearMap.id ℝ (E yHat) :=
-  Iff.rfl
+          (V yHat).comp W = ContinuousLinearMap.id ℝ (E yHat) := by
+  exact Iff.rfl
 
 /-- A vector back-transport at `y` is a family `V : ∀ yHat, E yHat →L[ℝ] E y` with `V y = id` and
 two-sided continuous linear inverses. -/
-def IsVectorBackTransport (y : Y) (V : ∀ yHat : Y, E yHat →L[ℝ] E y) : Prop :=
+@[expose] def IsVectorBackTransport (y : Y) (V : ∀ yHat : Y, E yHat →L[ℝ] E y) : Prop :=
   V y = ContinuousLinearMap.id ℝ (E y) ∧ ∀ yHat, ∃ W : E y →L[ℝ] E yHat,
     W.comp (V yHat) = ContinuousLinearMap.id ℝ (E yHat) ∧
       (V yHat).comp W = ContinuousLinearMap.id ℝ (E y)
@@ -886,7 +884,7 @@ theorem isVectorBackTransport_def (y : Y) (V : ∀ yHat : Y, E yHat →L[ℝ] E 
     IsVectorBackTransport y V =
       (V y = ContinuousLinearMap.id ℝ (E y) ∧ ∀ yHat, ∃ W : E y →L[ℝ] E yHat,
         W.comp (V yHat) = ContinuousLinearMap.id ℝ (E yHat) ∧
-          (V yHat).comp W = ContinuousLinearMap.id ℝ (E y)) :=
+          (V yHat).comp W = ContinuousLinearMap.id ℝ (E y)) := by
   rfl
 
 /-- Characterization of `IsVectorBackTransport`. -/
@@ -894,8 +892,8 @@ theorem isVectorBackTransport_iff (y : Y) (V : ∀ yHat : Y, E yHat →L[ℝ] E 
     IsVectorBackTransport y V ↔
       V y = ContinuousLinearMap.id ℝ (E y) ∧ ∀ yHat, ∃ W : E y →L[ℝ] E yHat,
         W.comp (V yHat) = ContinuousLinearMap.id ℝ (E yHat) ∧
-          (V yHat).comp W = ContinuousLinearMap.id ℝ (E y) :=
-  Iff.rfl
+          (V yHat).comp W = ContinuousLinearMap.id ℝ (E y) := by
+  exact Iff.rfl
 
 /-- A two-argument transport family `V(y, yHat) ∈ L(E_y, E_{yHat})` gives vector transports
 for fixed first argument iff its swapped sections `y ↦ V(y, yHat)` give vector back-transports
@@ -922,7 +920,7 @@ def IsVectorTransport.invBackTransport {y : Y} {V : ∀ yHat : Y, E y →L[ℝ] 
 /-- Definitional unfolding of `IsVectorTransport.invBackTransport`. -/
 theorem IsVectorTransport.invBackTransport_def {y : Y} {V : ∀ yHat : Y, E y →L[ℝ] E yHat}
     (hV : IsVectorTransport y V) (yHat : Y) :
-    hV.invBackTransport yHat = Classical.choose (hV.2 yHat) :=
+    hV.invBackTransport yHat = Classical.choose (hV.2 yHat) := by
   rfl
 
 /-- Left inverse identity for `invBackTransport`. -/

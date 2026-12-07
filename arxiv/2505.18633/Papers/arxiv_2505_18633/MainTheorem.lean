@@ -12,11 +12,12 @@ module
 -/
 
 public import Papers.arxiv_2505_18633.FlrwAsymptotics
-public import Papers.arxiv_2505_18633.OdeComparison
 public import Papers.arxiv_2505_18633.TestFunctions
+import Papers.arxiv_2505_18633.OdeComparison
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Tactic.FieldSimp
@@ -55,7 +56,7 @@ spacetimes.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_18633
 
@@ -65,13 +66,16 @@ open scoped ENNReal InnerProductSpace Laplacian MeasureTheory Topology
 /-! ### Test-function properties and integration helpers -/
 
 private lemma scaledSpacetimeCutoffPow_nonneg {n : ℕ} (R p' t : ℝ) (x : Space n) :
-    0 ≤ scaledSpacetimeCutoffPow R p' t x :=
-  Real.rpow_nonneg (scaledSpacetimeCutoff_nonneg R t x) _
+    0 ≤ scaledSpacetimeCutoffPow R p' t x := by
+  rw [scaledSpacetimeCutoffPow_def]
+  exact Real.rpow_nonneg (scaledSpacetimeCutoff_nonneg R t x) _
 
 private lemma scaledSpacetimeCutoffPow_le_one {n : ℕ} {R p' : ℝ} (hp' : 0 ≤ p')
     (t : ℝ) (x : Space n) :
-    scaledSpacetimeCutoffPow R p' t x ≤ 1 :=
-  Real.rpow_le_one (scaledSpacetimeCutoff_nonneg R t x) (scaledSpacetimeCutoff_le_one R t x) hp'
+    scaledSpacetimeCutoffPow R p' t x ≤ 1 := by
+  rw [scaledSpacetimeCutoffPow_def]
+  exact Real.rpow_le_one (scaledSpacetimeCutoff_nonneg R t x)
+    (scaledSpacetimeCutoff_le_one R t x) hp'
 
 private lemma scaledSpacetimeCutoffPow_eq_one_of_le {n : ℕ} {R p' t : ℝ} (hR : 0 < R)
     (ht : t ≤ R / 2) {x : Space n} (hx : ‖x‖ ≤ R / 2) :
@@ -123,7 +127,7 @@ private lemma integral_u₁_mul_cutoff_eq_mass {n : ℕ} {r₀ R p' : ℝ} (hR :
       simp
     · push Not at hx
       simp [hsupp x hx]
-  rw [hcongr]; rfl
+  rw [hcongr, weakInitialMass1_def]
 
 private lemma locallyIntegrable_mul_compact_contOn {n : ℕ} {f : ℝ × Space n → ℂ}
     (hf : LocallyIntegrable f (volume.restrict (Ici (0 : ℝ) ×ˢ univ)))
@@ -284,9 +288,12 @@ private lemma cont_laplacian_compactScaledSpacetimeCutoffPow {n : ℕ} {R p' : �
     rw [hlap1,
       congrFun (TauCeti.laplacian_comp_smul_right R⁻¹ (fun y : Space n ↦ ρ (‖y‖ ^ 2))) q.2,
       hρ2.laplacian_comp_norm_sq (R⁻¹ • q.2), finrank_euclideanSpace_fin, smul_eq_mul]
-  have hct_cont : Continuous fun t : ℝ ↦ (compactTimeCutoff (t / R)) ^ p' :=
-    (((Real.smoothTransition.continuous.comp (by fun_prop)).mul
-      (Real.smoothTransition.continuous.comp (by fun_prop))).pow 3).rpow_const
+  have hct_cont : Continuous fun t : ℝ ↦ (compactTimeCutoff (t / R)) ^ p' := by
+    simp_rw [compactTimeCutoff_def]
+    exact (((Real.smoothTransition.continuous.comp (continuous_const.add (continuous_const.mul
+      (continuous_id.div_const R)))).mul
+      (Real.smoothTransition.continuous.comp (continuous_const.sub (continuous_const.mul
+        (continuous_id.div_const R))))).pow 3).rpow_const
       fun _ ↦ Or.inr hp'_pos.le
   have hρ'_cont : Continuous (deriv ρ) :=
     ((contDiff_succ_iff_deriv (n := (1 : ℕ))).mp hρ2).2.2.continuous
@@ -307,8 +314,8 @@ solution of `(Cauchy)` against $\psi_R^{p'}$ for $R \ge 2 r_0$. -/
 theorem weak_nlkg_test_identity {n : ℕ} {c lam p r₀ R : ℝ}
     {a Msq : ℝ → ℝ} {u : ℝ → Space n → ℂ} {u₀ u₁ : Space n → ℂ}
     (hp : 1 < p) (hr₀ : 0 < r₀) (hR : 2 * r₀ ≤ R)
-    (ha_cont : Continuous a) (ha_pos : ∀ t ≥ 0, 0 < a t)
-    (hM_cont : Continuous Msq)
+    (ha_cont : ContinuousOn a (Ici 0)) (ha_pos : ∀ t ≥ 0, 0 < a t)
+    (hM_cont : ContinuousOn Msq (Ici 0))
     (hsupp₁ : ∀ x : Space n, r₀ < ‖x‖ → u₁ x = 0)
     (hsol : IsWeakGlobalNLKGSolution c lam p a (fun t ↦ (Msq t : ℂ)) u u₀ u₁) :
     let p' := p / (p - 1)
@@ -373,7 +380,7 @@ theorem weak_nlkg_test_identity {n : ℕ} {c lam p r₀ R : ℝ}
       (((a q.1)⁻¹ ^ 2 : ℝ) : ℂ) * (Δ (ψ q.1) q.2 : ℂ))
       (Icc 0 R ×ˢ Metric.closedBall (0 : Space n) R) :=
     (Complex.continuous_ofReal.comp_continuousOn
-      ((((ha_cont.continuousOn (s := Icc 0 R)).comp continuousOn_fst
+      ((((ha_cont.mono Icc_subset_Ici_self).comp continuousOn_fst
           fun q (hq : q ∈ Icc 0 R ×ˢ Metric.closedBall (0 : Space n) R) ↦ hq.1).inv₀
         fun q (hq : q ∈ Icc 0 R ×ˢ Metric.closedBall (0 : Space n) R) ↦
           (ha_pos q.1 hq.1.1).ne').pow 2)).mul hlap_cont.continuousOn
@@ -394,16 +401,19 @@ theorem weak_nlkg_test_identity {n : ℕ} {c lam p r₀ R : ℝ}
           mul_zero, Real.zero_rpow (by linarith : p' - 1 ≠ 0)]
     rw [h0, mul_zero, abs_nonpos_iff] at hb
     dsimp [ψ]; rw [hb]; simp
-  have hm_cont : Continuous fun q : ℝ × Space n ↦ (Msq q.1 : ℂ) * (ψ q.1 q.2 : ℂ) :=
-    (Complex.continuous_ofReal.comp (hM_cont.comp continuous_fst)).mul
-      (Complex.continuous_ofReal.comp hψ_cont)
+  have hm_contOn : ContinuousOn (fun q : ℝ × Space n ↦ (Msq q.1 : ℂ) * (ψ q.1 q.2 : ℂ))
+      (Icc 0 R ×ˢ Metric.closedBall (0 : Space n) R) :=
+    (Complex.continuous_ofReal.comp_continuousOn
+      ((hM_cont.mono Icc_subset_Ici_self).comp continuousOn_fst
+        fun q (hq : q ∈ Icc 0 R ×ˢ Metric.closedBall (0 : Space n) R) ↦ hq.1)).mul
+      (Complex.continuous_ofReal.comp hψ_cont).continuousOn
   have hm_supp : ∀ q : ℝ × Space n, 0 ≤ q.1 → ¬ (q.1 ≤ R ∧ ‖q.2‖ ≤ R) →
       (Msq q.1 : ℂ) * (ψ q.1 q.2 : ℂ) = 0 := fun q hq0 hbox ↦ by simp [hψ_supp q hq0 hbox]
   have hint_d2 := locallyIntegrable_mul_compact_contOn (R := R) hsol.1
     hd2_cont.continuousOn hd2_supp
   have hint_lap := locallyIntegrable_mul_compact_contOn (R := R) hsol.1
     hlap_term_contOn hlap_supp
-  have hint_m := locallyIntegrable_mul_compact_contOn (R := R) hsol.1 hm_cont.continuousOn hm_supp
+  have hint_m := locallyIntegrable_mul_compact_contOn (R := R) hsol.1 hm_contOn hm_supp
   have hint_h := locallyIntegrable_mul_compact_contOn (R := R) hsol.2.1
     (Complex.continuous_ofReal.comp hψ_cont).continuousOn
     (fun q hq0 hbox ↦ by dsimp [Function.uncurry]; simp [hψ_supp q hq0 hbox])
@@ -551,7 +561,7 @@ private lemma sphere_volume_zero {n : ℕ} (hn : 1 ≤ n) (ρ : ℝ) :
 private lemma holder_bounds_II_III {n : ℕ} (hn : 1 ≤ n) {c lam p r₀ : ℝ}
     {a Msq : ℝ → ℝ} {u : ℝ → Space n → ℂ} {u₀ u₁ : Space n → ℂ}
     (hc : 0 < c) (hlam : 0 < lam) (hp : 1 < p) (hr₀ : 0 < r₀)
-    (ha_cont : Continuous a) (ha_pos : ∀ t ≥ 0, 0 < a t)
+    (ha_cont : ContinuousOn a (Ici 0)) (ha_pos : ∀ t ≥ 0, 0 < a t)
     (hsol : IsWeakGlobalNLKGSolution c lam p a (fun t ↦ (Msq t : ℂ)) u u₀ u₁)
     (hfps : HasFinitePropagationSpeed c a r₀ u) :
     let p' := p / (p - 1)
@@ -574,7 +584,8 @@ private lemma holder_bounds_II_III {n : ℕ} (hn : 1 ≤ n) {c lam p r₀ : ℝ}
   have hpq : p.HolderConjugate p' := Real.HolderConjugate.conjExponent hp
   have hp'_sub1 : p' - 1 = p' / p := by dsimp [p']; field_simp [hp.ne', hp1_pos.ne']; ring
   let a_ext : ℝ → ℝ := fun s ↦ a (max 0 s)
-  have ha_ext_cont : Continuous a_ext := ha_cont.comp (continuous_const.max continuous_id)
+  have ha_ext_cont : Continuous a_ext :=
+    ha_cont.comp_continuous (continuous_const.max continuous_id) fun s ↦ le_max_left 0 s
   have ha_ext_pos : ∀ s : ℝ, 0 < a_ext s := fun s ↦ ha_pos (max 0 s) (le_max_left 0 s)
   let r_ext : ℝ → ℝ := fun t ↦ r₀ + ∫ s in (0 : ℝ)..t, c / a_ext s
   have hr_ext_cont : Continuous r_ext := by
@@ -590,7 +601,7 @@ private lemma holder_bounds_II_III {n : ℕ} (hn : 1 ≤ n) {c lam p r₀ : ℝ}
     congr 1; refine intervalIntegral.integral_congr fun s hs ↦ ?_
     rw [uIcc_of_le ht] at hs; dsimp [a_ext]; rw [max_eq_right hs.1]
   have hr_pos : ∀ t ≥ 0, 0 < charRadius c a r₀ t := fun t ht ↦
-    charRadius_pos hc.le ha_cont.continuousOn (fun s hs ↦ ha_pos s hs) hr₀ ht
+    charRadius_pos hc.le ha_cont (fun s hs ↦ ha_pos s hs) hr₀ ht
   obtain ⟨C_t, hCt0, hCt⟩ := exists_bound_deriv2_t_compactScaledSpacetimeCutoffPow n hp'_gt1
   obtain ⟨C_x, hCx0, hCx⟩ := exists_bound_laplacian_compactScaledSpacetimeCutoffPow n hp'_gt1
   refine ⟨C_t, hCt0, C_x, hCx0, fun R hR ↦ ?_⟩
@@ -659,9 +670,10 @@ private lemma holder_bounds_II_III {n : ℕ} (hn : 1 ≤ n) {c lam p r₀ : ℝ}
         a_ext q.1 ^ (-((n : ℝ) * (p - 1) / (2 * p))) :=
       (ha_ext_cont.comp continuous_fst).rpow_const fun q ↦ Or.inl (ha_ext_pos q.1).ne'
     have hcont_cut : Continuous fun q : ℝ × Space n ↦
-        (scaledSpacetimeCutoff R q.1 q.2) ^ (p' / p) :=
-      ((contDiff_timeCutoff.continuous.comp (by fun_prop)).mul
-        ((contDiff_spaceCutoff n).continuous.comp (by fun_prop))).rpow_const
+        (scaledSpacetimeCutoff R q.1 q.2) ^ (p' / p) := by
+      simp_rw [scaledSpacetimeCutoff_def]
+      exact ((contDiff_timeCutoff.continuous.comp (continuous_fst.div_const R)).mul
+        ((contDiff_spaceCutoff n).continuous.comp (continuous_snd.const_smul R⁻¹))).rpow_const
         fun _ ↦ Or.inr (div_pos hp'_pos hp0).le
     refine ((hcont_a.aestronglyMeasurable.mul hu_meas.norm).mul
       hcont_cut.aestronglyMeasurable).congr ?_
@@ -1030,8 +1042,8 @@ private lemma holder_bounds_II_III {n : ℕ} (hn : 1 ≤ n) {c lam p r₀ : ℝ}
       integral_indicator measurableSet_Icc,
       integral_Icc_eq_integral_Ioc,
       Measure.restrict_restrict_of_subset Ioc_subset_Ioi_self,
-      ← intervalIntegral.integral_of_le hR.le]
-    rfl
+      ← intervalIntegral.integral_of_le hR.le,
+      ← testDecayTerm2_def]
   have h_no_sph : ∀ᵐ q : ℝ × Space n ∂μ,
       ‖q.2‖ ≠ R / 2 ∧ ‖q.2‖ ≠ min R (r_ext q.1) := by
     dsimp only [μ]; rw [hprod]
@@ -1138,8 +1150,8 @@ theorem ae_eq_zero_of_weak_nlkg_solution {n : ℕ} (hn : 1 ≤ n)
     {u : ℝ → Space n → ℂ} {u₀ u₁ : Space n → ℂ}
     (hc : 0 < c) (hlam : 0 < lam) (hp : 1 < p) (hr₀ : 0 < r₀)
     (hθ0 : 0 < θ) (hθ1 : θ < 1) (hN : 0 ≤ N)
-    (ha_cont : Continuous a) (ha_pos : ∀ t ≥ 0, 0 < a t)
-    (hM_cont : Continuous Msq)
+    (ha_cont : ContinuousOn a (Ici 0)) (ha_pos : ∀ t ≥ 0, 0 < a t)
+    (hM_cont : ContinuousOn Msq (Ici 0))
     (hu₀ : Integrable u₀ volume) (hu₁ : Integrable u₁ volume)
     (hsupp₁ : ∀ x : Space n, r₀ < ‖x‖ → u₁ x = 0)
     (hasymp : FlrwAsymptoticConditions n lam p c r₀ θ N a Msq)
@@ -1167,7 +1179,7 @@ theorem ae_eq_zero_of_weak_nlkg_solution {n : ℕ} (hn : 1 ≤ n)
           ((N ^ 2 + Msq 1) / ((1 - θ) * nlkgCoeffB n lam p c r₀ a 1)) ^ (1 / (p - 1)) :=
         mul_nonneg (Real.exp_nonneg _) (Real.rpow_nonneg (div_nonneg (hM_nonneg 1 zero_le_one)
           (mul_nonneg (sub_nonneg.mpr hθ1.le) (nlkgCoeffB_pos hlam (ha_pos 1 zero_le_one)
-            (charRadius_pos hc.le ha_cont.continuousOn (fun s hs ↦ ha_pos s hs)
+            (charRadius_pos hc.le ha_cont (fun s hs ↦ ha_pos s hs)
               hr₀ zero_le_one)).le)) _)
       exact h1_nn.trans (le_csSup hS_bdd ⟨⟨1, zero_lt_one⟩, rfl⟩)
     exact lt_of_le_of_lt h0_le hS_lt
@@ -1300,7 +1312,7 @@ theorem ae_eq_zero_of_weak_nlkg_solution {n : ℕ} (hn : 1 ≤ n)
         (intervalIntegral.integral_nonneg (by linarith) fun t ht ↦ ?_)
       have ht0 : 0 ≤ t := le_trans hRk_half0 ht.1
       exact mul_nonneg (pow_nonneg (le_min hRk0
-        (charRadius_pos hc.le ha_cont.continuousOn (fun s hs ↦ ha_pos s hs) hr₀ ht0).le) n)
+        (charRadius_pos hc.le ha_cont (fun s hs ↦ ha_pos s hs) hr₀ ht0).le) n)
         (Real.rpow_nonneg (ha_pos t ht0).le _)
     have ht2_nn : 0 ≤ testDecayTerm2 n c r₀ p' a (R_k k) := by
       rw [testDecayTerm2_def]
@@ -1369,7 +1381,8 @@ theorem ae_eq_zero_of_weak_nlkg_solution {n : ℕ} (hn : 1 ≤ n)
       rw [compactScaledSpacetimeCutoffPow_eq_of_ge_neg_half (hRk_pos j)
           (by linarith [hq0, hRk_pos j]) q.2,
         compactScaledSpacetimeCutoffPow_eq_of_ge_neg_half (hRk_pos k)
-          (by linarith [hq0, hRk_pos k]) q.2]
+          (by linarith [hq0, hRk_pos k]) q.2,
+        scaledSpacetimeCutoffPow_def, scaledSpacetimeCutoffPow_def]
       refine Real.rpow_le_rpow (scaledSpacetimeCutoff_nonneg _ _ _) ?_ hp'_pos.le
       rw [scaledSpacetimeCutoff_def, scaledSpacetimeCutoff_def,
         timeCutoff_def, timeCutoff_def, spaceCutoff_def, spaceCutoff_def]
@@ -1431,15 +1444,15 @@ theorem ae_eq_zero_of_weak_nlkg_solution {n : ℕ} (hn : 1 ≤ n)
 
 /-- **Theorem 1.2**: Under the hypotheses on the initial data $(u_0, u_1)$,
 scale factor $a$, curved mass $M^2 \le 0$, initial-data threshold $S < w_0$, velocity condition
-$w_1 \ge c N w_0$, test-function decay conditions `\eqref{Thm-2-Assume-1}` and
-`\eqref{Thm-2-Assume-2}`, and global $L^1$ integrability of $M^2 u$, no global weak solution $u$
-of `(Cauchy)` with finite speed of propagation exists. -/
+$w_1 \ge c N w_0$, test-function decay conditions `(1.12)` and
+`(1.13)`, and global $L^1$ integrability of $M^2 u$, no global weak solution $u$
+of `(1.4)` with finite speed of propagation exists. -/
 theorem nonexistence_global_weak_nlkg_solution {n : ℕ} (hn : 1 ≤ n)
     {c lam p r₀ θ N : ℝ} {a Msq : ℝ → ℝ} {u₀ u₁ : Space n → ℂ}
     (hc : 0 < c) (hlam : 0 < lam) (hp : 1 < p) (hr₀ : 0 < r₀)
     (hθ0 : 0 < θ) (hθ1 : θ < 1) (hN : 0 ≤ N)
-    (ha_cont : Continuous a) (ha_pos : ∀ t ≥ 0, 0 < a t)
-    (hM_cont : Continuous Msq)
+    (ha_cont : ContinuousOn a (Ici 0)) (ha_pos : ∀ t ≥ 0, 0 < a t)
+    (hM_cont : ContinuousOn Msq (Ici 0))
     (hu₀ : Integrable u₀ volume) (hu₁ : Integrable u₁ volume)
     (hsupp₁ : ∀ x : Space n, r₀ < ‖x‖ → u₁ x = 0)
     (hasymp : FlrwAsymptoticConditions n lam p c r₀ θ N a Msq)
@@ -1462,7 +1475,7 @@ theorem nonexistence_global_weak_nlkg_solution {n : ℕ} (hn : 1 ≤ n)
           ((N ^ 2 + Msq 1) / ((1 - θ) * nlkgCoeffB n lam p c r₀ a 1)) ^ (1 / (p - 1)) :=
         mul_nonneg (Real.exp_nonneg _) (Real.rpow_nonneg (div_nonneg (hasymp.2.1 1 zero_le_one)
           (mul_nonneg (sub_nonneg.mpr hθ1.le) (nlkgCoeffB_pos hlam (ha_pos 1 zero_le_one)
-            (charRadius_pos hc.le ha_cont.continuousOn (fun s hs ↦ ha_pos s hs)
+            (charRadius_pos hc.le ha_cont (fun s hs ↦ ha_pos s hs)
               hr₀ zero_le_one)).le)) _)
       exact h1_nn.trans (le_csSup hasymp.2.2.1 ⟨⟨1, zero_lt_one⟩, rfl⟩)
     exact lt_of_le_of_lt h0_le hS_lt

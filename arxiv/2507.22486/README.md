@@ -1,5 +1,7 @@
 # Deterministic Longest Common Subsequence Approximation in Near-Linear Time (`arXiv:2507.22486`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the deterministic near-linear-time longest common subsequence (LCS) approximation algorithms and data structures from Itai Boneh, Shay Golan, and Matan Kraus, *Deterministic Longest Common Subsequence Approximation in Near-Linear Time* (`arXiv:2507.22486v1`).
 
 All declarations live under `namespace Papers.arxiv_2507_22486` and are verified with zero `sorry` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

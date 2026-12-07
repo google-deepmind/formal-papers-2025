@@ -27,7 +27,7 @@ Formalization of the sampled data flow (Eq. (3.38)), the piecewise-`S` outer fun
 `Defn:Outer01`, Eq. (3.40)), global `C²`-smoothness of `g_q` and `f_N` (Remark 3.2
 `S-g-remakr`), and the same-row piece lookup and oscillation bounds underlying Section 4 of
 *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness*
-(`arXiv:2508.04392v1`) under standard Lean axioms.
+(`arXiv:2508.04392v2`) under standard Lean axioms.
 
 ## Main declarations
 

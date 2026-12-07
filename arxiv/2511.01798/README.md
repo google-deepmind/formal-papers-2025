@@ -1,5 +1,7 @@
 # Ergodic Rate Analysis of Two-State Pinching-Antenna Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Appendix A-2(ii), Eqs. (29)–(32) (`main.tex:852–913`) — Dropped Leading Factor $(-j)/(+j) = -1$ and Compensating Step in the Derivation of $J_2(x)$**
@@ -16,14 +18,14 @@
 - **Title**: *Ergodic Rate Analysis of Two-State Pinching-Antenna Systems*
 - **Author(s)**: Dimitrios Tyrovolas, Sotiris A. Tegos, Yue Xiao, Panagiotis D. Diamantoulakis, Sotiris Ioannidis, Christos Liaskos, George K. Karagiannidis, Stylianos D. Asimonis
 - **Copyright**: Copyright © 2026 Dimitrios Tyrovolas, Sotiris A. Tegos, Yue Xiao, Panagiotis D. Diamantoulakis, Sotiris Ioannidis, Christos Liaskos, George K. Karagiannidis, Stylianos D. Asimonis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.01798 (`arXiv:2511.01798v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2511.01798 (`arXiv:2511.01798v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This directory contains a Lean 4 formalization of the mathematical definitions, integral derivations, probabilistic expectations, and analytical results of `arXiv:2511.01798v1` across Sections II, III, IV, and Appendix A, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of the mathematical definitions, integral derivations, probabilistic expectations, and analytical results of `arXiv:2511.01798v2` across Sections II, III, IV, and Appendix A, verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 All three-dimensional positions ($\boldsymbol{\psi}_m, \boldsymbol{\psi}_p^{(k)}, \boldsymbol{\psi}_0$) are represented in `EuclideanSpace ℝ (Fin 3)`, Lewin's arctangent integral $\mathrm{Ti}_2(z) = \frac{\mathrm{Li}_2(iz) - \mathrm{Li}_2(-iz)}{2i}$ is formalized as a reusable special function in `PaperLib.Analysis.SpecialFunctions.ArctangentIntegral` on top of `TauCeti.Polylog.polylog 2` and `Real.catalanConstant`, uniform user spatial distributions are modeled with `TauCeti.Probability.uniformMeasure` and Mathlib's `ProbabilityTheory.HasLaw`/`IndepFun`, and definite integrals use `intervalIntegral`.
 

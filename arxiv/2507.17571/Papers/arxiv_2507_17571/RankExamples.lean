@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Anna-Lena Horlemann, Nuh
    Aydin, "Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields", arXiv:2507.17571
-   (v1), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ This module formalizes the rank-equivalence analysis of skew $(\ell, \sigma)$-tr
 binary extensions $\mathbb{F}_{2^s}$ with $\sigma = \tau^r$ and fixed subfield
 $\mathbb{F}_{2^s}^\sigma = \mathbb{F}_{2^{\gcd(r, s)}}$ from Section 5.2 of Hassan Ou-azzou,
 Anna-Lena Horlemann, and Nuh Aydin, *Bounds and Equivalence of Skew Polycyclic Codes over Finite
-Fields* (`arXiv:2507.17571v1`), instantiated directly on `GaloisField 2 s`, `fixedSubfield`, and
+Fields* (`arXiv:2507.17571v2`), instantiated directly on `GaloisField 2 s`, `fixedSubfield`, and
 `rankTrinomialSubgroup`.
 
 ## Main declarations

@@ -53,32 +53,32 @@ intended-domain probabilistic non-vacuity witness connecting the main theorems a
 
 ## Source correspondence
 
-- `article.tex`, Section 4:
-  - TSVD forward and inverse baselines (`\label{sub:SheppLogan}`, Figure `\ref{fig:linearPAIRex}`):
-    `tsvdForwardMatrix`, `tsvdInverseMatrix`, `tsvdInverseMatrix_eq_pinv_tsvdForward`,
-    `relativeError`, `norm_orthonormal_proj_sub_self_sq`,
+- `article.tex`, Section 4 (`article.tex:480-672`):
+  - TSVD forward and inverse baselines (Section 4.1, `article.tex:527-556`, Figure 3,
+    `article.tex:537-547`): `tsvdForwardMatrix`, `tsvdInverseMatrix`,
+    `tsvdInverseMatrix_eq_pinv_tsvdForward`, `relativeError`, `norm_orthonormal_proj_sub_self_sq`,
     `norm_leftSingularCols_proj_sub_self_sq_anti`.
-  - Nonlinear autoencoder MSE objective and latent representation matrices:
-    `nonlinearAutoencoderMSE`, `nonlinearAutoencoderMSE_eq_empiricalEDLoss`,
-    `latentRepMatrix`, `latentRepMatrix_linear_eq`.
-  - Five PAIR evaluation metrics (`\label{sub:MNIST}`, Section 4.2.2, Figure `\ref{fig:OODhist}`):
-    `obsAutoencoderRelDiff`, `predAutoencoderRelDiff`, `relResidualEstimate`,
-    `latentDataRelDiff`, `latentParamRelDiff`, `predAutoencoderRelDiff_pairInverse_eq_zero`,
-    `latentDataRelDiff_pairInverse_eq_zero`, `relResidualEstimate_pairInverse`,
-    `latentParamRelDiff_pairInverse`.
+  - Nonlinear autoencoder MSE objective and latent representation matrices (Section 4,
+    `article.tex:496-519`): `nonlinearAutoencoderMSE`,
+    `nonlinearAutoencoderMSE_eq_empiricalEDLoss`, `latentRepMatrix`, `latentRepMatrix_linear_eq`.
+  - Five PAIR evaluation metrics (Section 4.2.2, `article.tex:593-672`, Figure 8,
+    `article.tex:638-659`): `obsAutoencoderRelDiff`, `predAutoencoderRelDiff`,
+    `relResidualEstimate`, `latentDataRelDiff`, `latentParamRelDiff`,
+    `predAutoencoderRelDiff_pairInverse_eq_zero`, `latentDataRelDiff_pairInverse_eq_zero`,
+    `relResidualEstimate_pairInverse`, `latentParamRelDiff_pairInverse`.
 
 ## Formalization Notes
 
-- In `article.tex`, Section 4.2.2 (second bullet of the five PAIR
+- In `article.tex`, Section 4.2.2 (`article.tex:606-609`, second bullet of the five PAIR
   evaluation metrics), the displayed expression for the relative difference between the original and
   autoencoded prediction writes `‖(d_x ∘ e_x)(x_pred)‖_2 / ‖x_pred‖_2`, omitting `- x_pred` in
-  the numerator (whereas the prose definition and Figure `\ref{fig:OODhist}` include `- x_pred`).
-  `erratum_predAutoencoderRelDiff_counterexample` exhibits an exact linear PAIR prediction on
-  `EuclideanSpace ℝ (Fin 2)` where `predAutoencoderRelDiff` equals `0` while
+  the numerator (whereas the prose definition and Figure 8 at `article.tex:650` include
+  `- x_pred`). `erratum_predAutoencoderRelDiff_counterexample` exhibits an exact linear PAIR
+  prediction on `EuclideanSpace ℝ (Fin 2)` where `predAutoencoderRelDiff` equals `0` while
   `predAutoencoderOmittedRelDiff` equals `1`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -110,6 +110,7 @@ section TSVDBaselinesAndRelativeError
 
 /-- Rank-`r` truncated SVD forward surrogate matrix `U_{A, r} * Σ_{A, r} * V_{A, r}ᵀ` for a
 forward operator `A : Matrix (Fin q) (Fin n) ℝ` with full SVD `D : Matrix.FullSVD q n`. -/
+@[expose]
 def tsvdForwardMatrix {q n : ℕ} (D : Matrix.FullSVD q n) {r : ℕ} (hr : r ≤ min q n) :
     Matrix (Fin q) (Fin n) ℝ :=
   truncatedSVDMatrix D hr
@@ -130,6 +131,7 @@ theorem tsvdForwardMatrix_apply {q n : ℕ} (D : Matrix.FullSVD q n) {r : ℕ} (
 /-- Rank-`r` truncated SVD inverse reconstruction matrix
 `V_{A, r} * (Σ_{A, r}⁻¹)ᵀ * U_{A, r}ᵀ` for a forward operator `A : Matrix (Fin q) (Fin n) ℝ`
 with full SVD `D : Matrix.FullSVD q n`. -/
+@[expose]
 def tsvdInverseMatrix {q n : ℕ} (D : Matrix.FullSVD q n) {r : ℕ} (hr : r ≤ min q n) :
     Matrix (Fin n) (Fin q) ℝ :=
   rightSingularCols D (hr.trans (min_le_right q n)) * ((sigmaTruncMatrix D hr)⁻¹)ᵀ *
@@ -175,6 +177,7 @@ theorem tsvdInverseMatrix_eq_pinv_tsvdForward {q n : ℕ} {D : Matrix.FullSVD q 
 
 /-- Euclidean relative error norm `‖pred - truth‖ / ‖truth‖` between a predicted vector `pred`
 and a reference vector `truth` in `EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 def relativeError {n : ℕ} (pred truth : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ‖pred - truth‖ / ‖truth‖
 
@@ -276,6 +279,7 @@ section NonlinearAndPAIRMetrics
 /-- Empirical mean-squared reconstruction loss
 `(1 / J) * ∑ j, ‖d (e (samples j) θE) θD - samples j‖ ^ 2` for training an autoencoder `(e, d)` on
 `J` samples in `EuclideanSpace ℝ (Fin m)`. -/
+@[expose]
 def nonlinearAutoencoderMSE {m pE pD r J : ℕ}
     (e : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin pE) → EuclideanSpace ℝ (Fin r))
     (d : EuclideanSpace ℝ (Fin r) → EuclideanSpace ℝ (Fin pD) → EuclideanSpace ℝ (Fin m))
@@ -324,6 +328,7 @@ theorem nonlinearAutoencoderMSE_eq_empiricalEDLoss {m pE pD r J : ℕ}
 
 /-- Latent representation matrix `Z = [e(s_1) ⋯ e(s_N)] : Matrix (Fin r) (Fin N) ℝ` formed by
 encoding `N` samples via an encoder `e : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin r)`. -/
+@[expose]
 def latentRepMatrix {m r N : ℕ} (e : EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin r))
     (samples : Fin N → EuclideanSpace ℝ (Fin m)) : Matrix (Fin r) (Fin N) ℝ :=
   Matrix.of fun i j ↦ e (samples j) i
@@ -351,6 +356,7 @@ theorem latentRepMatrix_linear_eq {m r N : ℕ} (E : Matrix (Fin r) (Fin m) ℝ)
 
 /-- **PAIR Evaluation Metric 1** (relative difference between original and autoencoded
 observation): `‖dB (eB b) - b‖ / ‖b‖`. -/
+@[expose]
 def obsAutoencoderRelDiff {q rB : ℕ}
     (eB : EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin rB))
     (dB : EuclideanSpace ℝ (Fin rB) → EuclideanSpace ℝ (Fin q))
@@ -374,6 +380,7 @@ theorem obsAutoencoderRelDiff_nonneg {q rB : ℕ}
 
 /-- **PAIR Evaluation Metric 2** (relative difference between original and autoencoded
 prediction): `‖dX (eX xPred) - xPred‖ / ‖xPred‖`. -/
+@[expose]
 def predAutoencoderRelDiff {n rX : ℕ}
     (eX : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin rX))
     (dX : EuclideanSpace ℝ (Fin rX) → EuclideanSpace ℝ (Fin n))
@@ -396,7 +403,8 @@ theorem predAutoencoderRelDiff_nonneg {n rX : ℕ}
   div_nonneg (norm_nonneg _) (norm_nonneg _)
 
 /-- Variant expression `‖dX (eX xPred)‖ / ‖xPred‖` omitting `- xPred` in the numerator (recorded
-for formalizing the Section 4.2.2 display-formula erratum). -/
+for formalizing the Section 4.2.2 display-formula discrepancy). -/
+@[expose]
 def predAutoencoderOmittedRelDiff {n rX : ℕ}
     (eX : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin rX))
     (dX : EuclideanSpace ℝ (Fin rX) → EuclideanSpace ℝ (Fin n))
@@ -412,6 +420,7 @@ theorem predAutoencoderOmittedRelDiff_def {n rX : ℕ}
 
 /-- **PAIR Evaluation Metric 3** (relative residual estimate):
 `‖dB (m (eX xPred)) - b‖ / ‖b‖`. -/
+@[expose]
 def relResidualEstimate {n rX rB q : ℕ}
     (eX : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin rX))
     (dB : EuclideanSpace ℝ (Fin rB) → EuclideanSpace ℝ (Fin q))
@@ -438,6 +447,7 @@ theorem relResidualEstimate_nonneg {n rX rB q : ℕ}
 
 /-- **PAIR Evaluation Metric 4** (relative difference in the latent parameter space `z_x`):
 `‖mDag (eB b) - eX xPred‖ / ‖eX xPred‖`. -/
+@[expose]
 def latentDataRelDiff {n rX rB q : ℕ}
     (eX : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin rX))
     (eB : EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin rB))
@@ -464,6 +474,7 @@ theorem latentDataRelDiff_nonneg {n rX rB q : ℕ}
 
 /-- **PAIR Evaluation Metric 5** (relative difference in the latent observation space `z_b`):
 `‖m (eX xPred) - eB b‖ / ‖eB b‖`. -/
+@[expose]
 def latentParamRelDiff {n rX rB q : ℕ}
     (eX : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin rX))
     (eB : EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin rB))
@@ -559,7 +570,7 @@ theorem optimalLinearAutoencoder_leftInverse {n r : ℕ} {D : Matrix.FullSVD n n
   ext i
   simp [Matrix.toEuclideanLin]
 
-/-- **Erratum witness (Section 4.2.2 prediction autoencoder relative difference)**:
+/-- **Counterexample witness (Section 4.2.2 prediction autoencoder relative difference)**:
 on `EuclideanSpace ℝ (Fin 2)` with `r = 1`, `E_X = Matrix.of ![![1, 0]]`, `D_X = E_Xᵀ`, and nonzero
 linear PAIR prediction `xPred = WithLp.toLp 2 ![2, 0]`, the relative difference between original and
 autoencoded prediction `predAutoencoderRelDiff` equals `0`, whereas omitting `- x_pred` in the

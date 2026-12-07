@@ -1,10 +1,12 @@
 # Formalization of `arXiv:2502.16149v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`, module system) of Ashok Kumar, Hemangi Madhusudan Shah, and Bankteshwar Tiwari, *"The Funk–Finsler Structure in the Constant Curvature Spaces"* (`arXiv:2502.16149v1`).
 
 ## Scope
 
-- **Refuted key result**: The spherical lower bound ($\varepsilon = 1$) in Theorem 1.2 (§1 and §4.2) is mathematically false and is formally disproved in `Papers.arxiv_2502_16149.thm1_3_spherical_disproof` and `Papers.arxiv_2502_16149.thm1_3_spherical_disproof_lt_one` (paired with the non-vacuity witness `Papers.arxiv_2502_16149.thm1_3_spherical_nonvacuity`). All other theorems (Theorem 1.1, Theorem 1.3, Theorem 3.1, Theorem 3.2, Theorem 4.1, Theorem 4.2, Proposition 4.1, Proposition 5.1, and Appendix §6) are logically independent of the spherical branch of Theorem 1.2 and are proved in full, with local typographical/algebraic repairs documented in [Formalization Notes](#formalization-notes).
+- **Theorem 1.2, spherical case ($\varepsilon = 1$)**: The spherical lower bound ($\varepsilon = 1$) in Theorem 1.2 (§1 and §4.2) is mathematically false and is formally disproved in `Papers.arxiv_2502_16149.thm1_3_spherical_disproof` and `Papers.arxiv_2502_16149.thm1_3_spherical_disproof_lt_one` (paired with the non-vacuity witness `Papers.arxiv_2502_16149.thm1_3_spherical_nonvacuity`). All other theorems (Theorem 1.1, Theorem 1.3, Theorem 3.1, Theorem 3.2, Theorem 4.1, Theorem 4.2, Proposition 4.1, Proposition 5.1, and Appendix §6) are logically independent of the spherical branch of Theorem 1.2 and are proved in full, with local typographical/algebraic repairs documented in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
@@ -15,10 +17,6 @@ Formalization in Lean 4 (`v4.36.0`, module system) of Ashok Kumar, Hemangi Madhu
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 1.2, spherical case ($\varepsilon = 1$)** (§1 and §4.2, `arXiv:2502.16149v1`): Refuted claim $S_1 \ge \frac{3}{2}$ (in the proof, $S_1 > \frac{3}{2}\mathcal{F}_1$) on the spherical Funk–Finsler disc $(\mathbb{D}_E(r), \mathcal{F}_1)$, formally disproved in `Papers.arxiv_2502_16149.thm1_3_spherical_disproof` (at $r = 1$, $x = (4/5, 0)$, $\xi = (-4, 5)$, $\mathcal{F}_1 = 125/41$, $S_1 = -2155/123$, unit-speed $S_1 = -431/75 < 3/2$) and `Papers.arxiv_2502_16149.thm1_3_spherical_disproof_lt_one` (at $r = 5/6 < 1$, $x = (2/3, 0)$, $\xi = (-6, 24)$, $\mathcal{F}_1 = 432/13$, $S_1 = 4392/91 < \frac{3}{2}\mathcal{F}_1$, unit-speed $61/42 < 3/2$), with standing-hypothesis non-vacuity verified in `Papers.arxiv_2502_16149.thm1_3_spherical_nonvacuity` (at $r = 1$, $x = 0$, $\xi = (1, 0)$, $\mathcal{F}_1 = 1$, $S_1 = 3 > 3/2$); see [Formalization Notes](#formalization-notes). Downstream results not formalized (depend on refuted Theorem 1.2): None (Theorem 1.3, Theorem 4.1, Theorem 4.2, Proposition 4.1, Proposition 5.1, and Appendix §6 do not depend on the spherical branch of Theorem 1.2 and are all formalized).
 
 ## Module Map
 
@@ -43,13 +41,9 @@ Formalization in Lean 4 (`v4.36.0`, module system) of Ashok Kumar, Hemangi Madhu
 
 This section records mathematical discrepancies identified during formalization of Ashok Kumar, Hemangi Madhusudan Shah, and Bankteshwar Tiwari, *"The Funk–Finsler Structure in the Constant Curvature Spaces"* (`arXiv:2502.16149v1`). Every disproof and counterexample below is formally proved in Lean 4 strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
----
-
-### Refuted Key Result
-
 ### 1. Theorem 1.2, Spherical Case (§1 and §4.2)
 
-- **Compiled claim**: For the spherical Funk–Finsler metric $\mathcal{F}_1$ ($\varepsilon = 1$), the $S$-curvature is bounded below by $\frac{3}{2}$ ($S_1 > \frac{3}{2}\mathcal{F}_1$ in the proof in §4.2).
+- **Compiled claim**: For the spherical Funk–Finsler metric $\mathcal{F}_1$ ($\varepsilon = 1$) on $(\mathbb{D}_E(r), \mathcal{F}_1)$, the $S$-curvature is bounded below by $\frac{3}{2}$ ($S_1 > \frac{3}{2}\mathcal{F}_1$ in the proof in §4.2).
 - **Discrepancy**: While the Euclidean ($\varepsilon = 0$) and hyperbolic ($\varepsilon = -1$) parts of Theorem 1.2 hold (`Papers.arxiv_2502_16149.thm1_3_euclidean`, `Papers.arxiv_2502_16149.thm1_3_hyperbolic`), the spherical lower bound is false on $\mathbb{D}_E(r)$ for both $r = 1$ and $0 < r < 1$. In the repaired Equation (44) (`Papers.arxiv_2502_16149.sCurvature_sub_three_halves_funkFinsler`),
   $$S_1 - \frac{3}{2}\mathcal{F}_1 = \frac{3}{2(1+|x|^2)(1 - r^2|x|^2)D}\Bigl[D^2 + (r^2 - |x|^2)(1 + r^2)(1 + |x|^2)\bigl(\langle x, \xi \rangle^2 - |x|^2|\xi|^2\bigr)\Bigr],$$
   the second bracketed term is negative whenever $\xi$ is not radial ($\langle x, \xi \rangle^2 < |x|^2|\xi|^2$), and dominates $D^2$ near the boundary for inward-pointing non-radial directions.

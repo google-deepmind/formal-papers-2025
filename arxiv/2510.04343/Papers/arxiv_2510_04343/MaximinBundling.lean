@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ Chebyshev inequality, the upper-tail partial expectation over mean–MAD ambigui
 one-sided concentration lower bound for sums of independent mean–MAD random variables, the sharp
 upper bound `μ - d / 2` via two-point extremal product laws, asymptotic convergence of the
 normalized maximin bundling value along `optPriceStar`, and weak duality bounds from Section 3.1
-and Section 5 of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`).
+and Section 5 of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v2`).
 
 ## Main declarations
 
@@ -61,7 +61,7 @@ and Section 5 of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`).
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Section 2.2 (`\eqref{eq:maxmin_intro}`, `\eqref{eq:minmax_intro}`) & Section 3.1:
     `maximinBundlingRevenue`, `minimaxBundlingRevenue`, `maximinRevenue`.
   - Section 5.1 (, Lemma ,
@@ -77,7 +77,7 @@ and Section 5 of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`).
 
 ## Formalization Notes
 
-- In `arXiv:2510.04343v1`, Lemma  (`Main.tex`, lines 556–563) states that for
+- In `arXiv:2510.04343v2`, Lemma  (`Main.tex`, lines 556–563) states that for
   `t ≥ μ + d / 2`, `sup_{P ∈ 𝒫(μ, d)} E_P[X · 1_{≥ t}(X)] = d / (2 * (t - μ)) * μ + d / 2`. When
   `0 < d < 2 * μ` and `μ + d / 2 ≤ t < μ + d * μ / (2 * μ - d)`, the candidate two-point mass
   `1 - α = d / (2 * (t - μ))` gives `α < d / (2 * μ)` so `x(α) < 0` violates nonnegativity, and

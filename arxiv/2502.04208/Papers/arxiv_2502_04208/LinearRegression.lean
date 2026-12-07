@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Gaussian.Density
 # Sequential Linear Regression Test Martingale and Supermartingale
 
 This module completes the formalization of Appendix B.2 ("Linear Regression", lines 548–561 of
-`arxivsubmission.tex`, `arXiv:2502.04208v1`) in Lean with standard
+`arxivsubmission.tex`, `arXiv:2502.04208v2`) in Lean with standard
 axioms:
 
 1. **Full sequential likelihood-ratio process and one-sided test supermartingale
@@ -55,7 +55,7 @@ axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Appendix B.2):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Appendix B.2):
 
 - Eq. (12) (`\label{eq:linreg}`, lines 548–558, exact likelihood ratio and test martingale under
   `δ = δ₀`): `linRegLRProcess_of_two_le`, `isFiltrationLikelihoodRatio_linReg`,

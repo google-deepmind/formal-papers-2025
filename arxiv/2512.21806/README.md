@@ -1,5 +1,7 @@
 # Minimum Variance Designs With Constrained Maximum Bias (`arXiv:2512.21806v6`)
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Douglas P. Wiens, *Minimum Variance Designs With Constrained Maximum Bias* (`arXiv:2512.21806v6`, `math.ST` / `stat.TH`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

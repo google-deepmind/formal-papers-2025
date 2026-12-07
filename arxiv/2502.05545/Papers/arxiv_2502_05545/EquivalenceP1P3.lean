@@ -29,26 +29,30 @@ value problems.
 ## Main declarations
 
 - `Papers.arxiv_2502_05545.convectiveToNeumannQ0`: heat flux coefficient $q_0(h_0, A_\infty)$
-  induced by (P1) (Eq. (3.20)).
+  induced by (P1) (Eq. (3.23)).
 - `Papers.arxiv_2502_05545.neumannToConvectiveH0`: heat transfer coefficient $h_0(q_0, A_\infty)$
-  induced by (P3) (Eq. (3.22)).
+  induced by (P3) (Eq. (3.25)).
 - `Papers.arxiv_2502_05545.convective_eq_neumann`: Theorem 3.13(a),
-  equivalence from (P1) to (P3) under Eq. (3.19).
+  equivalence from (P1) to (P3) under Eq. (3.22).
 - `Papers.arxiv_2502_05545.neumann_eq_convective`: Theorem 3.13(b),
-  equivalence from (P3) to (P1) under Eq. (3.21).
+  equivalence from (P3) to (P1) under Eq. (3.24).
 - `Papers.arxiv_2502_05545.remark314_F_ne_zero`: Erratum 5a counterexample showing $F(z) > 0$ for
   all $z > 0$ (correcting $F(h_2^*) = 0$ on line 915 to $F(h_2^*) = 1$).
 - `Papers.arxiv_2502_05545.sufficient_cond_convective_to_neumann`: repaired Remark 3.14 part 1.
 - `Papers.arxiv_2502_05545.remark314_part2_counterexample`: Erratum 5b counterexample showing
-  Eq. (3.21) fails for $B < A_\infty \le A(q_0)$ even when $q_0 > h_2(p, A_\infty)$.
+  Eq. (3.24) fails for $B < A_\infty \le A(q_0)$ even when $q_0 > h_2(p, A_\infty)$.
+- `Papers.arxiv_2502_05545.neumann_to_convective_cond_iff`: sharp necessary and sufficient
+  condition $A(q_0) < A_\infty$ for Eq. (3.24) when $q_0 > q_2$ and $A_\infty > B$.
 - `Papers.arxiv_2502_05545.sufficient_cond_neumann_to_convective`: repaired Remark 3.14 part 2
-  adding the positivity-of-denominator condition $A(q_0) < A_\infty$.
+  adding the sharp lower bound $A(q_0) < A_\infty$.
+- `Papers.arxiv_2502_05545.sufficient_cond_neumann_to_convective_unit`: unit-width special case
+  $A(q_0) < A_\infty \le A(q_0) + 1$ with $q_0 > h_2(p, A_\infty)$.
 - `Papers.arxiv_2502_05545.nonvacuous_threePhase_models`: concrete non-degenerate physical
   parameter witness satisfying `IsThreePhaseParams` with $\alpha_3 < \alpha_2$ and admitting
   simultaneous (P1), (P2), and (P3) solutions.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -84,7 +88,7 @@ theorem solutionsCoincideOn_trans
     exact (h12.2.2.2 t ht x hx).trans (h23.2.2.2 t ht x hx')
 
 /-- Heat flux coefficient $q_0(h_0, A_\infty)$ induced by the convective problem (P1)
-(`BoNaSeTa`, Eq. (3.20)). -/
+(`BoNaSeTa`, Eq. (3.23)). -/
 def convectiveToNeumannQ0 (p : StefanParams) (h₀ Ainf : ℝ) : ℝ :=
   (Ainf - p.B) * h₀ /
     (1 + h₀ * Real.sqrt (Real.pi * p.alpha3) / p.k3 *
@@ -94,10 +98,10 @@ theorem convectiveToNeumannQ0_def (p : StefanParams) (h₀ Ainf : ℝ) :
     convectiveToNeumannQ0 p h₀ Ainf =
       (Ainf - p.B) * h₀ /
         (1 + h₀ * Real.sqrt (Real.pi * p.alpha3) / p.k3 *
-          erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) := rfl
+          erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) := by rfl
 
 /-- Convective heat transfer coefficient $h_0(q_0, A_\infty)$ induced by the Neumann problem (P3)
-for ambient temperature $A_\infty > B$ (`BoNaSeTa`, Eq. (3.22)). -/
+for ambient temperature $A_\infty > B$ (`BoNaSeTa`, Eq. (3.25)). -/
 def neumannToConvectiveH0 (p : StefanParams) (q₀ Ainf : ℝ) : ℝ :=
   q₀ /
     ((Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
@@ -107,9 +111,9 @@ theorem neumannToConvectiveH0_def (p : StefanParams) (q₀ Ainf : ℝ) :
     neumannToConvectiveH0 p q₀ Ainf =
       q₀ /
         ((Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
-          erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3))) := rfl
+          erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3))) := by rfl
 
-/-- Equivalence between Eq. (3.19) and $q_2(p) < q_0(h_0, A_\infty)$. -/
+/-- Equivalence between Eq. (3.22) and $q_2(p) < q_0(h_0, A_\infty)$. -/
 theorem q2_lt_convectiveToNeumannQ0_iff (p : StefanParams) {h₀ Ainf : ℝ} :
     q2 p < convectiveToNeumannQ0 p h₀ Ainf ↔
       p.k2 * (p.B - p.C) /
@@ -117,9 +121,9 @@ theorem q2_lt_convectiveToNeumannQ0_iff (p : StefanParams) {h₀ Ainf : ℝ} :
       (Ainf - p.B) * h₀ /
         (1 + h₀ * Real.sqrt (Real.pi * p.alpha3) / p.k3 *
           erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) := by
-  rw [q2_def, convectiveToNeumannQ0_def]
+  rw [q2_def p, convectiveToNeumannQ0_def p h₀ Ainf]
 
-/-- Equivalence between Eq. (3.21) and
+/-- Equivalence between Eq. (3.24) and
 $h_2(p, A_\infty) < h_0(q_0, A_\infty)$. -/
 theorem h2_lt_neumannToConvectiveH0_iff (p : StefanParams) {q₀ Ainf : ℝ} :
     h2 p Ainf < neumannToConvectiveH0 p q₀ Ainf ↔
@@ -134,7 +138,7 @@ theorem h2_lt_neumannToConvectiveH0_iff (p : StefanParams) {q₀ Ainf : ℝ} :
 /-! ### Theorem 3.13: Equivalence between (P1) and (P3) -/
 
 /-- Theorem 3.13(a) (`BoNaSeTa`): for $A_\infty > B$ and $h_0 > h_2$ satisfying
-Eq. (3.19), the heat flux $q_0 = q_0(h_0, A_\infty)$ given by Eq. (3.20) satisfies $q_0 > q_2$,
+Eq. (3.22), the heat flux $q_0 = q_0(h_0, A_\infty)$ given by Eq. (3.23) satisfies $q_0 > q_2$,
 and the unique similarity solution to (P3) with flux $q_0$
 coincides with the solution to (P1) with data $(h_0, A_\infty)$. -/
 theorem convective_eq_neumann {p : StefanParams} (hp : IsThreePhaseParams p)
@@ -192,8 +196,8 @@ theorem convective_eq_neumann {p : StefanParams} (hp : IsThreePhaseParams p)
   exact solutionsCoincideOn_trans hco_32 hco_21
 
 /-- Theorem 3.13(b) (`BoNaSeTa`): for $q_0 > q_2$ and $A_\infty > B$ satisfying
-Eq. (3.21), the heat transfer coefficient $h_0 = h_0(q_0, A_\infty)$ given
-by Eq. (3.22) satisfies $h_0 > h_2$, and the unique similarity solution to (P1) with data
+Eq. (3.24), the heat transfer coefficient $h_0 = h_0(q_0, A_\infty)$ given
+by Eq. (3.25) satisfies $h_0 > h_2$, and the unique similarity solution to (P1) with data
 $(h_0, A_\infty)$ coincides with the solution to (P3) with flux $q_0$. -/
 theorem neumann_eq_convective {p : StefanParams} (hp : IsThreePhaseParams p)
     {q₀ Ainf : ℝ} (hq : q2 p < q₀) (hAinf : p.B < Ainf)
@@ -278,7 +282,7 @@ theorem remark314F_def (p : StefanParams) (Ainf z : ℝ) :
     remark314F p Ainf z =
       p.k3 * (Ainf - p.B) * Real.sqrt (Real.pi * p.alpha2) *
         erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)) * z /
-      (p.k2 * (p.B - p.C) * (p.k3 + z * Real.sqrt (Real.pi * p.alpha3))) := rfl
+      (p.k2 * (p.B - p.C) * (p.k3 + z * Real.sqrt (Real.pi * p.alpha3))) := by rfl
 
 /-- Erratum 5a counterexample (`BoNaSeTa`, Remark 3.14, line 915): for every three-phase parameter
 set, every $A_\infty > B$, and every $z > 0$, $F(z) > 0$, so $F(z) \ne 0$. Hence there exists no
@@ -398,7 +402,7 @@ theorem existsUnique_remark314H2Star {p : StefanParams} (hp : IsThreePhaseParams
 
 /-- Repaired Remark 3.14 part 1: if $A_\infty > B + \sqrt{\alpha_3/\alpha_2}(k_2/k_3)
 (B - C)/\mathrm{erf}(z_0\sqrt{\alpha_1/\alpha_2})$ and $h_0 > \max\{h_2, h_2^*\}$ where
-$F(h_2^*) = 1$, then $A_\infty > B$, $h_0 > h_2$, and Eq. (3.19) holds. -/
+$F(h_2^*) = 1$, then $A_\infty > B$, $h_0 > h_2$, and Eq. (3.22) holds. -/
 theorem sufficient_cond_convective_to_neumann {p : StefanParams} (hp : IsThreePhaseParams p)
     {h₀ Ainf : ℝ}
     (hA : p.B + Real.sqrt (p.alpha3 / p.alpha2) * (p.k2 / p.k3) *
@@ -480,7 +484,7 @@ theorem sufficient_cond_convective_to_neumann {p : StefanParams} (hp : IsThreePh
 parameter set `p` and every $A_\infty > B$, there exists $q_0 > q_2$ satisfying
 $q_0 > \frac{B - C}{A_\infty - B}\sqrt{\frac{k_2 k_3 c_2}{\pi \alpha_3 c_3}}
 \frac{1}{\mathrm{erf}(z_0\sqrt{\alpha_1/\alpha_2})}$ (i.e., $q_0 > h_2(p, A_\infty)$) for which
-$A(q_0) > A_\infty$ and hence Eq. (3.21) is false. -/
+$A(q_0) > A_\infty$ and hence Eq. (3.24) is false. -/
 theorem remark314_part2_counterexample {p : StefanParams} (hp : IsThreePhaseParams p)
     {Ainf : ℝ} (hA : p.B < Ainf) :
     ∃ q₀ : ℝ, q2 p < q₀ ∧
@@ -523,8 +527,9 @@ theorem remark314_part2_counterexample {p : StefanParams} (hp : IsThreePhasePara
   · have hlam1_lt : lam1Neu p qref < lam1Neu p q₀ := by
       by_contra hle
       push Not at hle
-      have hlam2_le : lam2Neu p q₀ ≤ lam2Neu p qref :=
-        (strictMonoOn_xi2Of hp).monotoneOn (z0_lt_lam1Neu hp hq0).le
+      have hlam2_le : lam2Neu p q₀ ≤ lam2Neu p qref := by
+        rw [lam2Neu_def, lam2Neu_def]
+        exact (strictMonoOn_xi2Of hp).monotoneOn (z0_lt_lam1Neu hp hq0).le
           (z0_lt_lam1Neu hp hqref).le hle
       have hP_lt : Pcomp p qref (lam1Neu p qref) < Pcomp p q₀ (lam1Neu p q₀) := by
         rw [Pcomp_def, Pcomp_def]
@@ -548,14 +553,17 @@ theorem remark314_part2_counterexample {p : StefanParams} (hp : IsThreePhasePara
             ring_nf at hmul ⊢
             linarith
           exact mul_lt_mul_of_pos_left hinner hexp_pos
-        exact h1.trans_lt h2
+        have h12 := h1.trans_lt h2
+        simp only [lam2Neu_def] at h12
+        exact h12
       have hQ_le : Qfun p (lam1Neu p q₀) ≤ Qfun p (lam1Neu p qref) :=
         (strictMonoOn_Qfun hp).monotoneOn ((z0_pos hp).trans (z0_lt_lam1Neu hp hq0)).le
           ((z0_pos hp).trans (z0_lt_lam1Neu hp hqref)).le hle
       rw [← Qfun_lam1Neu_eq_Pcomp hp hqref, ← Qfun_lam1Neu_eq_Pcomp hp hq0] at hP_lt
       linarith
-    have hlam2_lt : lam2Neu p qref < lam2Neu p q₀ :=
-      strictMonoOn_xi2Of hp (z0_lt_lam1Neu hp hqref).le (z0_lt_lam1Neu hp hq0).le hlam1_lt
+    have hlam2_lt : lam2Neu p qref < lam2Neu p q₀ := by
+      rw [lam2Neu_def, lam2Neu_def]
+      exact strictMonoOn_xi2Of hp (z0_lt_lam1Neu hp hqref).le (z0_lt_lam1Neu hp hq0).le hlam1_lt
     have herf_gt : cref < erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) :=
       strictMono_erf (mul_lt_mul_of_pos_right hlam2_lt
         (Real.sqrt_pos.mpr (div_pos hp.alpha1_pos hp.alpha3_pos)))
@@ -587,16 +595,50 @@ theorem remark314_part2_counterexample {p : StefanParams} (hp : IsThreePhasePara
       simpa only [h2_def, one_div, ← div_eq_mul_inv] using h2_pos hp hA
     linarith
 
-/-- Repaired Remark 3.14 part 2 (exact sufficient condition): when $q_0 > q_2$,
-$A_\infty > A(q_0)$ (so the denominator $(A_\infty - B) - q_0 \frac{\sqrt{\pi \alpha_3}}{k_3}
-\mathrm{erf}(\lambda_2\sqrt{\alpha_1/\alpha_3}) = A_\infty - A(q_0)$ is strictly positive), and
-$(A_\infty - A(q_0)) \cdot h_2(p, A_\infty) < q_0$, Eq. (3.21) holds. -/
-theorem sufficient_cond_neumann_to_convective {p : StefanParams} (hp : IsThreePhaseParams p)
-    {q₀ Ainf : ℝ} (hq : q2 p < q₀) (hA_lt : neumannBoundaryTemp p q₀ < Ainf)
-    (hq_gt : (Ainf - neumannBoundaryTemp p q₀) *
-      ((p.B - p.C) / (Ainf - p.B) *
+/-- Sharp necessary and sufficient condition for Eq. (3.24) (`BoNaSeTa`, Remark 3.14 part 2):
+when $q_0 > q_2$ and $A_\infty > B$, Eq. (3.24) holds if and only if $A(q_0) < A_\infty$. -/
+theorem neumann_to_convective_cond_iff {p : StefanParams} (hp : IsThreePhaseParams p)
+    {q₀ Ainf : ℝ} (hq : q2 p < q₀) (hA : p.B < Ainf) :
+    ((p.B - p.C) / (Ainf - p.B) *
         Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
-        (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)))) < q₀) :
+        (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) <
+      q₀ /
+        ((Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
+          erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)))) ↔
+      neumannBoundaryTemp p q₀ < Ainf := by
+  have hden_eq : (Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
+      erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) =
+      Ainf - neumannBoundaryTemp p q₀ := by
+    rw [neumannBoundaryTemp_def]; ring
+  have hh2_eq : (p.B - p.C) / (Ainf - p.B) *
+      Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
+      (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) = h2 p Ainf := by
+    rw [h2_def, one_div, ← div_eq_mul_inv]
+  rw [hden_eq, hh2_eq]
+  have hh2_pos : 0 < h2 p Ainf := h2_pos hp hA
+  have hq0_pos : 0 < q₀ := (q2_pos hp).trans hq
+  constructor
+  · intro hlt
+    by_contra hle
+    push Not at hle
+    have hrhs_nonpos : q₀ / (Ainf - neumannBoundaryTemp p q₀) ≤ 0 :=
+      div_nonpos_of_nonneg_of_nonpos hq0_pos.le (sub_nonpos.mpr hle)
+    linarith
+  · intro hA_lt
+    have hden_pos : 0 < Ainf - neumannBoundaryTemp p q₀ := sub_pos.mpr hA_lt
+    rw [lt_div_iff₀ hden_pos]
+    have hB_lt_A : p.B < neumannBoundaryTemp p q₀ := B_lt_neumannBoundaryTemp hp hq
+    have hmul_lt : h2 p Ainf * (Ainf - neumannBoundaryTemp p q₀) < h2 p Ainf * (Ainf - p.B) :=
+      mul_lt_mul_of_pos_left (by linarith) hh2_pos
+    have hq2_eq : h2 p Ainf * (Ainf - p.B) = q2 p := by
+      rw [mul_comm, ← q2_eq_mul_h2 hp Ainf hA.ne']
+    linarith
+
+/-- Repaired Remark 3.14 part 2 (sharp sufficient condition): when $q_0 > q_2$ and
+$A(q_0) < A_\infty$, both $A_\infty > B$ and Eq. (3.24) hold automatically (since
+$B < A(q_0) < A_\infty$ implies $(A_\infty - A(q_0)) h_2(p, A_\infty) < q_2 < q_0$). -/
+theorem sufficient_cond_neumann_to_convective {p : StefanParams} (hp : IsThreePhaseParams p)
+    {q₀ Ainf : ℝ} (hq : q2 p < q₀) (hA_lt : neumannBoundaryTemp p q₀ < Ainf) :
     p.B < Ainf ∧
       (p.B - p.C) / (Ainf - p.B) *
         Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
@@ -604,21 +646,12 @@ theorem sufficient_cond_neumann_to_convective {p : StefanParams} (hp : IsThreePh
       q₀ /
         ((Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
           erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3))) := by
-  have hB_lt_A : p.B < neumannBoundaryTemp p q₀ := B_lt_neumannBoundaryTemp hp hq
-  have hAinf : p.B < Ainf := hB_lt_A.trans hA_lt
-  refine ⟨hAinf, ?_⟩
-  have hden_eq : (Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
-      erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) =
-      Ainf - neumannBoundaryTemp p q₀ := by
-    rw [neumannBoundaryTemp_def]; ring
-  rw [hden_eq]
-  have hden_pos : 0 < Ainf - neumannBoundaryTemp p q₀ := sub_pos.mpr hA_lt
-  rw [lt_div_iff₀ hden_pos, mul_comm]
-  exact hq_gt
+  have hAinf : p.B < Ainf := (B_lt_neumannBoundaryTemp hp hq).trans hA_lt
+  exact ⟨hAinf, (neumann_to_convective_cond_iff hp hq hAinf).mpr hA_lt⟩
 
 /-- Special case of repaired Remark 3.14 part 2: when $q_0 > q_2$ and
 $A(q_0) < A_\infty \le A(q_0) + 1$, the paper's threshold $q_0 > h_2(p, A_\infty)$ suffices for
-Eq. (3.21). -/
+Eq. (3.24). -/
 theorem sufficient_cond_neumann_to_convective_unit {p : StefanParams} (hp : IsThreePhaseParams p)
     {q₀ Ainf : ℝ} (hq : q2 p < q₀)
     (hA_lo : neumannBoundaryTemp p q₀ < Ainf)
@@ -633,26 +666,26 @@ theorem sufficient_cond_neumann_to_convective_unit {p : StefanParams} (hp : IsTh
       q₀ /
         ((Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
           erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3))) := by
-  have hB_lt_A : p.B < neumannBoundaryTemp p q₀ := B_lt_neumannBoundaryTemp hp hq
-  have hAinf : p.B < Ainf := hB_lt_A.trans hA_lo
+  have hAinf : p.B < Ainf := (B_lt_neumannBoundaryTemp hp hq).trans hA_lo
+  refine ⟨hAinf, ?_⟩
+  have hden_eq : (Ainf - p.B) - q₀ * (Real.sqrt (Real.pi * p.alpha3) / p.k3) *
+      erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) =
+      Ainf - neumannBoundaryTemp p q₀ := by
+    rw [neumannBoundaryTemp_def]; ring
+  rw [hden_eq, lt_div_iff₀ (sub_pos.mpr hA_lo)]
   have hrhs_pos : 0 < (p.B - p.C) / (Ainf - p.B) *
       Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
       (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) := by
     simpa only [h2_def, one_div, ← div_eq_mul_inv] using h2_pos hp hAinf
-  have hstep : (Ainf - neumannBoundaryTemp p q₀) *
-      ((p.B - p.C) / (Ainf - p.B) *
-        Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
-        (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)))) < q₀ := by
-    have h1 : (Ainf - neumannBoundaryTemp p q₀) *
-        ((p.B - p.C) / (Ainf - p.B) *
-          Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
-          (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)))) ≤
-        1 * ((p.B - p.C) / (Ainf - p.B) *
-          Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
-          (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)))) :=
-      mul_le_mul_of_nonneg_right (by linarith) hrhs_pos.le
-    linarith
-  exact sufficient_cond_neumann_to_convective hp hq hA_lo hstep
+  have h1 : (p.B - p.C) / (Ainf - p.B) *
+      Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
+      (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) *
+      (Ainf - neumannBoundaryTemp p q₀) ≤
+      (p.B - p.C) / (Ainf - p.B) *
+      Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) *
+      (1 / erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) * 1 :=
+    mul_le_mul_of_nonneg_left (by linarith) hrhs_pos.le
+  linarith
 
 /-! ### Non-vacuity witness for the three-phase parameter regime -/
 
@@ -674,6 +707,7 @@ def witnessParams : StefanParams where
   l2 := 1
 
 theorem witnessParams_isThreePhase : IsThreePhaseParams witnessParams := by
+  rw [isThreePhaseParams_iff]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · norm_num [witnessParams]
   · norm_num [witnessParams]

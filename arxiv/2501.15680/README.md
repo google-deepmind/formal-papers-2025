@@ -1,7 +1,9 @@
 # Random Processes with Stationary Increments and Intrinsic Random Functions on the Real Line
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jongwook Kim, *Random Processes with Stationary Increments and Intrinsic
-Random Functions on the Real Line* (`arXiv:2501.15680v1`, `arXiv:2501.15680`). All definitions,
+Random Functions on the Real Line* (`arXiv:2501.15680v2`, `arXiv:2501.15680`). All definitions,
 intermediate lemmas, main theorems, spectral representations, applications, and counterexamples are
 formalized inside `namespace Papers.arxiv_2501_15680` and verified under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`), with no external megatheorems or unproved conjecture
@@ -12,7 +14,7 @@ hypotheses.
 - **Title**: *Random Processes with Stationary Increments and Intrinsic Random Functions on the Real Line*
 - **Author(s)**: Jongwook Kim
 - **Copyright**: Copyright © 2025 Jongwook Kim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.15680 (`arXiv:2501.15680v1`, `arXiv:2501.15680`); DOI: https://doi.org/10.1002/sta4.70128; Stat 14, no. 4: e70128
+- **Source**: https://arxiv.org/abs/2501.15680 (`arXiv:2501.15680v2`, `arXiv:2501.15680`); DOI: https://doi.org/10.1002/sta4.70128; Stat 14, no. 4: e70128
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -97,12 +99,12 @@ Exported via `Papers/arxiv_2501_15680.lean`:
 
 All statements below refer to the compiled LaTeX source
 `Random_Processes_with_Stationary_Increments_and_Intrinsic_Random_Functions_in_a_Real_Line.tex` of
-`arXiv:2501.15680v1` (`arXiv:2501.15680`, DOI `10.1002/sta4.70128`). Each source discrepancy is
+`arXiv:2501.15680v2` (`arXiv:2501.15680`, DOI `10.1002/sta4.70128`). Each source discrepancy is
 paired with a compiling standard-Lean-axioms counterexample on genuine probability-space and
 signed-measure carriers satisfying the paper's standing assumptions, together with the repaired
 theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Centered vs. Uncentered Structure-Function Identity in Remark 6 (lines 463–472 of `arXiv:2501.15680v1`)**:
+1. **Centered vs. Uncentered Structure-Function Identity in Remark 6 (lines 463–472 of `arXiv:2501.15680v2`)**:
    - **Source statement**: Remark 6 writes the uncentered second-moment structure function of an
      $\mathrm{IRF}(d)$ process $X(\cdot)$ with intrinsic covariance function $K(\cdot)$ (Definition 2.4,
      lines 282–288) as
@@ -138,7 +140,7 @@ theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot
        `Papers.arxiv_2501_15680.IsIntrinsicCovarianceFn.expect_backDiff_mul_eq_of_mean_zero`
        (zero-mean specialization).
 
-2. **Universal Kriging Design Matrix $Q = q q^T$ in Section 4.2 (lines 576–581 of `arXiv:2501.15680v1`)**:
+2. **Universal Kriging Design Matrix $Q = q q^T$ in Section 4.2 (lines 576–581 of `arXiv:2501.15680v2`)**:
    - **Source statement**: In the Lagrangian objective
      $$M(\eta) = \sigma^2 \eta^T \eta + \eta^T \Psi \eta - 2 \eta^T \phi + \phi(0) + 2(\eta^T Q - q^T)\rho$$
      (line 576) and closed-form predictor weights
@@ -171,7 +173,7 @@ theorems proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot
        `Papers.arxiv_2501_15680.krigingWeights_le_of_isAllowableMeasure`, and
        `Papers.arxiv_2501_15680.mse_noisy_krigingWeights_le`.
 
-3. **Unconditional Equivalence Proof for Theorem 1 (lines 407–455 of `arXiv:2501.15680v1`)**:
+3. **Unconditional Equivalence Proof for Theorem 1 (lines 407–455 of `arXiv:2501.15680v2`)**:
    - In Section 3, Theorem 1 proves $\mathrm{IRF}(d) \iff \mathrm{I}(d)$ for
      $d \ge 1$ under the $L^2(\mathbb{R})$ correlation-decay and zero-initial-variable assumptions of
      Remark 2 (lines 159–165). In

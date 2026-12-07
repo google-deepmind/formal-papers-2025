@@ -11,6 +11,7 @@ module
 
 public import PaperLib.MeasureTheory.Measure.ChoksiContent
 public import PaperLib.Topology.MetricSpace.BoxDimension
+public import PaperLib.Topology.MetricSpace.IntermediateDimension.Basic
 public import PaperLib.Topology.MetricSpace.LowerBoxDimension
 public import PaperLib.Topology.MetricSpace.LowerDimension
 public import Mathlib.Analysis.InnerProductSpace.PiL2
@@ -22,7 +23,7 @@ public import TauCeti.MeasureTheory.Measure.Lebesgue.DyadicCube
 # Definitions for Two-Scale Frostman Measures (`arXiv:2511.04302`)
 
 This module formalizes the core definitions of Nicolás Angelini and Úrsula Molter,
-*Two-Scale Frostman Measures* (`arXiv:2511.04302v1`), inside `namespace Papers.arxiv_2511_04302`
+*Two-Scale Frostman Measures* (`arXiv:2511.04302v2`), inside `namespace Papers.arxiv_2511_04302`
 on the canonical Euclidean carrier `EuclideanSpace ℝ (Fin d)`:
 
 1. **Classical dyadic partition `𝒟_n` of `ℝ^d`** (Section 2, line 135):
@@ -33,14 +34,15 @@ on the canonical Euclidean carrier `EuclideanSpace ℝ (Fin d)`:
    - `dyadicAncestor`: the `i`-th ancestor index `Q^{*_i} ∈ 𝒟_{n-i}` obtained by floor division
      by `2^i` (Section 3, line 239).
    - `activeDyadicCubes`: finite set of level-`n` dyadic cubes intersecting a bounded set `E`.
-2. **Intermediate dimensions `dim_θ` and `\overline{dim}_θ`** (Definition 2.1,
-   lines 154–167):
+2. **Intermediate dimension covers and intermediate dimensions** (Definition 2.1, lines 154–167;
+   paired with canonical `Metric.lowerIntermediateDim` and `Metric.upperIntermediateDim` from
+   `PaperLib.Topology.MetricSpace.IntermediateDimension.Basic`):
    - `lowerDiamBound`: scale lower bound `δ^{1/θ}` for `θ > 0` (and `0` at `θ = 0` to avoid
      division-by-zero totalization).
-   - `IsIntermediateCover`: finite admissible cover `{U_i}` of `F` by bounded sets with
-     `δ^{1/θ} ≤ |U_i| ≤ δ`.
-   - `lowerIntermediateDim` (`\underline{\dim}_\theta F`) and `upperIntermediateDim`
-     (`\overline{\dim}_\theta F`).
+   - `IsIntermediateCover`: countable admissible cover `{U_i}_{i ∈ I}` of `F` by bounded sets
+     with `δ^{1/θ} ≤ |U_i| ≤ δ`, and `coverDiamSum` (`∑' i, |U_i|^s`).
+   - `lowerIntermediateDimSet`, `lowerIntermediateDim` (`\underline{\dim}_\theta F`),
+     `upperIntermediateDimSet`, and `upperIntermediateDim` (`\overline{\dim}_\theta F`).
 3. **Dyadic branching number `\mathcal{N}_n(E)` and dyadic dimension `\mathcal{D}(E)`**
    (Definition 3.1, lines 197–203):
    - `dyadicChildren`: the `2^d` level-`(n+1)` dyadic subcubes of a level-`n` cube `Q`.
@@ -48,10 +50,10 @@ on the canonical Euclidean carrier `EuclideanSpace ℝ (Fin d)`:
    - `dyadicMinBranching` (`\mathcal{N}_n(E)`) and `dyadicDim` (`\mathcal{D}(E)`).
 4. **Frostman measure predicates and Question 3.1** (Sections 1 & 3, lines 79–128, 208–214,
    404–407):
-   - `IsClassicalFrostmanMeasure` (equation `\eqref{Hausdorff}`, line 81).
+   - `IsClassicalFrostmanMeasure` (Eq. (1), line 81).
    - `IsIntermediateFrostmanMeasure` (Proposition 1.1, lines 96–105).
    - `twoScaleFrostmanBound` and `IsTwoScaleFrostmanMeasure` (`(\delta, s, t)`-Frostman measure,
-     equations `\eqref{aaclarar3}` and `\eqref{aclarar3}`, lines 117–128, 210).
+     Eqs. (3) and (4), lines 117–128, 210).
    - `TwoScaleLowerDimQuestion` and `TwoScaleHausdorffDimQuestion` (Question 3.1, lines 404–407).
 
 ## Main declarations
@@ -59,6 +61,7 @@ on the canonical Euclidean carrier `EuclideanSpace ℝ (Fin d)`:
 - `Papers.arxiv_2511_04302.dyadicCoord`, `Papers.arxiv_2511_04302.dyadicCubeSet`,
   `Papers.arxiv_2511_04302.dyadicAncestor`, `Papers.arxiv_2511_04302.activeDyadicCubes`
 - `Papers.arxiv_2511_04302.IsIntermediateCover`,
+  `Papers.arxiv_2511_04302.coverDiamSum`,
   `Papers.arxiv_2511_04302.lowerIntermediateDim`,
   `Papers.arxiv_2511_04302.upperIntermediateDim`
 - `Papers.arxiv_2511_04302.activeChildCount`,
@@ -443,71 +446,81 @@ theorem lowerDiamBound_zero (δ : ℝ) :
     lowerDiamBound δ 0 = 0 := by
   simp [lowerDiamBound]
 
-/-- An indexed finite collection `U : Fin k → Set (EuclideanSpace ℝ (Fin d))` is an admissible
-`(δ, θ)`-intermediate cover of `F` if `F ⊆ ⋃ i, U i` and every `U i` is bounded with diameter
-`δ^{1/θ} ≤ |U_i| ≤ δ` (Definition 2.1, lines 154–167). -/
+/-- An indexed countable collection `U : I → Set (EuclideanSpace ℝ (Fin d))` is an admissible
+`(δ, θ)`-intermediate cover of `F` if `I` is countable, `F ⊆ ⋃ i, U i`, and every `U i` is
+bounded with diameter `δ^{1/θ} ≤ |U_i| ≤ δ` (Definition 2.1, lines 154–167). -/
 def IsIntermediateCover {d : ℕ} (F : Set (EuclideanSpace ℝ (Fin d))) (θ δ : ℝ)
-    {k : ℕ} (U : Fin k → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
-  F ⊆ ⋃ i : Fin k, U i ∧
-    ∀ i : Fin k,
-      Bornology.IsBounded (U i) ∧
-        lowerDiamBound δ θ ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ
+    {I : Type} (U : I → Set (EuclideanSpace ℝ (Fin d))) : Prop :=
+  Countable I ∧
+    F ⊆ ⋃ i : I, U i ∧
+      ∀ i : I,
+        Bornology.IsBounded (U i) ∧
+          lowerDiamBound δ θ ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ
 
 /-- Unfolding lemma for `IsIntermediateCover`. -/
 theorem isIntermediateCover_def {d : ℕ} (F : Set (EuclideanSpace ℝ (Fin d))) (θ δ : ℝ)
-    {k : ℕ} (U : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
+    {I : Type} (U : I → Set (EuclideanSpace ℝ (Fin d))) :
     IsIntermediateCover F θ δ U =
-      (F ⊆ ⋃ i : Fin k, U i ∧
-        ∀ i : Fin k,
-          Bornology.IsBounded (U i) ∧
-            lowerDiamBound δ θ ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ) := by
+      (Countable I ∧
+        F ⊆ ⋃ i : I, U i ∧
+          ∀ i : I,
+            Bornology.IsBounded (U i) ∧
+              lowerDiamBound δ θ ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ) := by
   rfl
 
 /-- Logical characterization of `IsIntermediateCover`. -/
-@[simp]
 theorem isIntermediateCover_iff {d : ℕ} {F : Set (EuclideanSpace ℝ (Fin d))} {θ δ : ℝ}
-    {k : ℕ} {U : Fin k → Set (EuclideanSpace ℝ (Fin d))} :
+    {I : Type} {U : I → Set (EuclideanSpace ℝ (Fin d))} :
     IsIntermediateCover F θ δ U ↔
-      F ⊆ ⋃ i : Fin k, U i ∧
-        ∀ i : Fin k,
-          Bornology.IsBounded (U i) ∧
-            lowerDiamBound δ θ ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ := by
+      Countable I ∧
+        F ⊆ ⋃ i : I, U i ∧
+          ∀ i : I,
+            Bornology.IsBounded (U i) ∧
+              lowerDiamBound δ θ ≤ Metric.diam (U i) ∧ Metric.diam (U i) ≤ δ := by
   rfl
 
-/-- The `s`-dimensional diameter sum `∑_{i=1}^k |U_i|^s` of a finite cover `U`. -/
-noncomputable def coverDiamSum {d : ℕ} (s : ℝ) {k : ℕ}
-    (U : Fin k → Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
-  ∑ i : Fin k, Metric.diam (U i) ^ s
+/-- The `s`-dimensional diameter sum `∑_{i ∈ I} |U_i|^s` of a cover `U`. -/
+noncomputable def coverDiamSum {d : ℕ} (s : ℝ) {I : Type}
+    (U : I → Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
+  ∑' i : I, Metric.diam (U i) ^ s
 
 /-- Unfolding lemma for `coverDiamSum`. -/
-theorem coverDiamSum_def {d : ℕ} (s : ℝ) {k : ℕ}
-    (U : Fin k → Set (EuclideanSpace ℝ (Fin d))) :
-    coverDiamSum s U = ∑ i : Fin k, Metric.diam (U i) ^ s := by
+theorem coverDiamSum_def {d : ℕ} (s : ℝ) {I : Type}
+    (U : I → Set (EuclideanSpace ℝ (Fin d))) :
+    coverDiamSum s U = ∑' i : I, Metric.diam (U i) ^ s := by
   rfl
+
+/-- For a finite index type `I`, `coverDiamSum` reduces to a `Finset.univ` sum. -/
+theorem coverDiamSum_fintype {d : ℕ} (s : ℝ) {I : Type} [Fintype I]
+    (U : I → Set (EuclideanSpace ℝ (Fin d))) :
+    coverDiamSum s U = ∑ i : I, Metric.diam (U i) ^ s := by
+  rw [coverDiamSum_def, tsum_fintype]
 
 /-- The set of candidate exponents `s ≥ 0` in the definition of the lower `θ`-intermediate
 dimension `\underline{\dim}_\theta F` (Definition 2.1, lines 156–159). -/
 def lowerIntermediateDimSet {d : ℕ} (θ : ℝ) (F : Set (EuclideanSpace ℝ (Fin d))) : Set ℝ :=
   {s : ℝ | 0 ≤ s ∧ ∀ ε > 0, ∀ δ₀ > 0, ∃ δ : ℝ, 0 < δ ∧ δ ≤ δ₀ ∧
-    ∃ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-      IsIntermediateCover F θ δ U ∧ coverDiamSum s U ≤ ε}
+    ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+      IsIntermediateCover F θ δ U ∧ Summable (fun i : I ↦ Metric.diam (U i) ^ s) ∧
+        coverDiamSum s U ≤ ε}
 
 /-- Unfolding lemma for `lowerIntermediateDimSet`. -/
 theorem lowerIntermediateDimSet_def {d : ℕ} (θ : ℝ) (F : Set (EuclideanSpace ℝ (Fin d))) :
     lowerIntermediateDimSet θ F =
       {s : ℝ | 0 ≤ s ∧ ∀ ε > 0, ∀ δ₀ > 0, ∃ δ : ℝ, 0 < δ ∧ δ ≤ δ₀ ∧
-        ∃ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-          IsIntermediateCover F θ δ U ∧ coverDiamSum s U ≤ ε} := by
+        ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+          IsIntermediateCover F θ δ U ∧ Summable (fun i : I ↦ Metric.diam (U i) ^ s) ∧
+            coverDiamSum s U ≤ ε} := by
   rfl
 
 /-- Membership characterization for `lowerIntermediateDimSet`. -/
-@[simp]
 theorem mem_lowerIntermediateDimSet_iff {d : ℕ} {θ : ℝ} {F : Set (EuclideanSpace ℝ (Fin d))}
     {s : ℝ} :
     s ∈ lowerIntermediateDimSet θ F ↔
       0 ≤ s ∧ ∀ ε > 0, ∀ δ₀ > 0, ∃ δ : ℝ, 0 < δ ∧ δ ≤ δ₀ ∧
-        ∃ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-          IsIntermediateCover F θ δ U ∧ coverDiamSum s U ≤ ε := by
+        ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+          IsIntermediateCover F θ δ U ∧ Summable (fun i : I ↦ Metric.diam (U i) ^ s) ∧
+            coverDiamSum s U ≤ ε := by
   rfl
 
 /-- **Lower `θ`-intermediate dimension `\underline{\dim}_\theta F`** of a bounded subset
@@ -525,25 +538,27 @@ theorem lowerIntermediateDim_def {d : ℕ} (θ : ℝ) (F : Set (EuclideanSpace �
 dimension `\overline{\dim}_\theta F` (Definition 2.1, lines 162–166). -/
 def upperIntermediateDimSet {d : ℕ} (θ : ℝ) (F : Set (EuclideanSpace ℝ (Fin d))) : Set ℝ :=
   {s : ℝ | 0 ≤ s ∧ ∀ ε > 0, ∃ δ₀ > 0, ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
-    ∃ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-      IsIntermediateCover F θ δ U ∧ coverDiamSum s U ≤ ε}
+    ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+      IsIntermediateCover F θ δ U ∧ Summable (fun i : I ↦ Metric.diam (U i) ^ s) ∧
+        coverDiamSum s U ≤ ε}
 
 /-- Unfolding lemma for `upperIntermediateDimSet`. -/
 theorem upperIntermediateDimSet_def {d : ℕ} (θ : ℝ) (F : Set (EuclideanSpace ℝ (Fin d))) :
     upperIntermediateDimSet θ F =
       {s : ℝ | 0 ≤ s ∧ ∀ ε > 0, ∃ δ₀ > 0, ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
-        ∃ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-          IsIntermediateCover F θ δ U ∧ coverDiamSum s U ≤ ε} := by
+        ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+          IsIntermediateCover F θ δ U ∧ Summable (fun i : I ↦ Metric.diam (U i) ^ s) ∧
+            coverDiamSum s U ≤ ε} := by
   rfl
 
 /-- Membership characterization for `upperIntermediateDimSet`. -/
-@[simp]
 theorem mem_upperIntermediateDimSet_iff {d : ℕ} {θ : ℝ} {F : Set (EuclideanSpace ℝ (Fin d))}
     {s : ℝ} :
     s ∈ upperIntermediateDimSet θ F ↔
       0 ≤ s ∧ ∀ ε > 0, ∃ δ₀ > 0, ∀ δ : ℝ, 0 < δ → δ ≤ δ₀ →
-        ∃ (k : ℕ) (U : Fin k → Set (EuclideanSpace ℝ (Fin d))),
-          IsIntermediateCover F θ δ U ∧ coverDiamSum s U ≤ ε := by
+        ∃ (I : Type) (U : I → Set (EuclideanSpace ℝ (Fin d))),
+          IsIntermediateCover F θ δ U ∧ Summable (fun i : I ↦ Metric.diam (U i) ^ s) ∧
+            coverDiamSum s U ≤ ε := by
   rfl
 
 /-- **Upper `θ`-intermediate dimension `\overline{\dim}_\theta F`** of a bounded subset
@@ -570,7 +585,6 @@ noncomputable def activeChildrenFinset {d : ℕ} (E : Set (EuclideanSpace ℝ (F
 
 /-- Membership in `activeChildrenFinset E n m` is equivalent to being a child of `m` whose
 level-`(n+1)` dyadic cube intersects `E`. -/
-@[simp]
 theorem mem_activeChildrenFinset_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     {n : ℕ} {m m' : Fin d → ℤ} :
     m' ∈ activeChildrenFinset E n m ↔
@@ -677,8 +691,8 @@ theorem dyadicDim_def {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d))) :
 /-! ### Frostman Measure Predicates and Question 3.1 -/
 
 /-- A Borel probability measure `μ` on `ℝ^d` supported on `E` satisfying the classical Frostman
-decay bound `μ(B(x, r)) ≤ c r^s` for all `x ∈ ℝ^d` and `r > 0` (Section 1, equation
-`\eqref{Hausdorff}`, lines 79–84). -/
+decay bound `μ(B(x, r)) ≤ c r^s` for all `x ∈ ℝ^d` and `r > 0` (Section 1, Eq. (1),
+lines 79–84). -/
 def IsClassicalFrostmanMeasure {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d))) (s c : ℝ)
     (μ : Measure (EuclideanSpace ℝ (Fin d))) : Prop :=
   IsProbabilityMeasure μ ∧
@@ -701,7 +715,6 @@ theorem isClassicalFrostmanMeasure_def {d : ℕ} (E : Set (EuclideanSpace ℝ (F
   rfl
 
 /-- Logical characterization of `IsClassicalFrostmanMeasure`. -/
-@[simp]
 theorem isClassicalFrostmanMeasure_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))} {s c : ℝ}
     {μ : Measure (EuclideanSpace ℝ (Fin d))} :
     IsClassicalFrostmanMeasure E s c μ ↔
@@ -715,7 +728,7 @@ theorem isClassicalFrostmanMeasure_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (F
 
 /-- A Borel probability measure `μ_δ` on `ℝ^d` supported on `E` satisfying the intermediate
 Frostman decay bound `μ_δ(B(x, r)) ≤ c r^s` for all `x ∈ E` and `δ^{1/θ} ≤ r ≤ δ`
-(Proposition 1.1, equation `\eqref{FrostmanIneq}`, lines 96–106). -/
+(Proposition 1.1, Eq. (2), lines 96–106). -/
 def IsIntermediateFrostmanMeasure {d : ℕ} (E : Set (EuclideanSpace ℝ (Fin d)))
     (θ δ s c : ℝ) (μ : Measure (EuclideanSpace ℝ (Fin d))) : Prop :=
   IsProbabilityMeasure μ ∧
@@ -738,7 +751,6 @@ theorem isIntermediateFrostmanMeasure_def {d : ℕ} (E : Set (EuclideanSpace ℝ
   rfl
 
 /-- Logical characterization of `IsIntermediateFrostmanMeasure`. -/
-@[simp]
 theorem isIntermediateFrostmanMeasure_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     {θ δ s c : ℝ} {μ : Measure (EuclideanSpace ℝ (Fin d))} :
     IsIntermediateFrostmanMeasure E θ δ s c μ ↔
@@ -750,8 +762,8 @@ theorem isIntermediateFrostmanMeasure_iff {d : ℕ} {E : Set (EuclideanSpace ℝ
           μ (Metric.ball x r) ≤ ENNReal.ofReal (c * r ^ s) := by
   rfl
 
-/-- The two-scale piecewise polynomial decay bound on `r ∈ (0, δ]` from equations
-`\eqref{aaclarar3}` (lines 117–122) and `\eqref{aclarar3}` (line 210):
+/-- The two-scale piecewise polynomial decay bound on `r ∈ (0, δ]` from
+Eq. (3) (lines 117–122) and Eq. (4) (line 210):
 - `c (δ^{1/θ})^{t-s} r^s` if `r ∈ (0, δ^{1/θ})`,
 - `c r^t` if `r ∈ [δ^{1/θ}, δ]`. -/
 noncomputable def twoScaleFrostmanBound (θ δ s t c r : ℝ) : ℝ :=
@@ -810,7 +822,6 @@ theorem isTwoScaleFrostmanMeasure_def {d : ℕ} (E : Set (EuclideanSpace ℝ (Fi
   rfl
 
 /-- Logical characterization of `IsTwoScaleFrostmanMeasure`. -/
-@[simp]
 theorem isTwoScaleFrostmanMeasure_iff {d : ℕ} {E : Set (EuclideanSpace ℝ (Fin d))}
     {θ δ s t c : ℝ} {μ : Measure (EuclideanSpace ℝ (Fin d))} :
     IsTwoScaleFrostmanMeasure E θ δ s t c μ ↔
@@ -877,12 +888,12 @@ def TwoScaleLowerDimQuestion (d : ℕ) : Prop :=
   ∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
     ∀ (E : Set (EuclideanSpace ℝ (Fin d))), IsCompact E → 0 < Metric.lowerDim E →
       (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < Metric.lowerDim E →
-        0 < t → t < upperIntermediateDim θ E → s ≤ t →
+        0 < t → ENNReal.ofReal t < Metric.upperIntermediateDim θ E → s ≤ t →
         ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
           ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
             IsTwoScaleFrostmanMeasure E θ δ s t c μ) ∧
       (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < Metric.lowerDim E →
-        0 < t → t < lowerIntermediateDim θ E → s ≤ t →
+        0 < t → ENNReal.ofReal t < Metric.lowerIntermediateDim θ E → s ≤ t →
         ∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
           ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
             IsTwoScaleFrostmanMeasure E θ δ s t c μ)
@@ -893,12 +904,12 @@ theorem twoScaleLowerDimQuestion_def (d : ℕ) :
       (∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
         ∀ (E : Set (EuclideanSpace ℝ (Fin d))), IsCompact E → 0 < Metric.lowerDim E →
           (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < Metric.lowerDim E →
-            0 < t → t < upperIntermediateDim θ E → s ≤ t →
+            0 < t → ENNReal.ofReal t < Metric.upperIntermediateDim θ E → s ≤ t →
             ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
               ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
                 IsTwoScaleFrostmanMeasure E θ δ s t c μ) ∧
           (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < Metric.lowerDim E →
-            0 < t → t < lowerIntermediateDim θ E → s ≤ t →
+            0 < t → ENNReal.ofReal t < Metric.lowerIntermediateDim θ E → s ≤ t →
             ∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
               ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
                 IsTwoScaleFrostmanMeasure E θ δ s t c μ)) := by
@@ -911,12 +922,12 @@ def TwoScaleHausdorffDimQuestion (d : ℕ) : Prop :=
   ∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
     ∀ (E : Set (EuclideanSpace ℝ (Fin d))), IsCompact E → 0 < dimH E →
       (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < dimH E →
-        0 < t → t < upperIntermediateDim θ E → s ≤ t →
+        0 < t → ENNReal.ofReal t < Metric.upperIntermediateDim θ E → s ≤ t →
         ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
           ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
             IsTwoScaleFrostmanMeasure E θ δ s t c μ) ∧
       (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < dimH E →
-        0 < t → t < lowerIntermediateDim θ E → s ≤ t →
+        0 < t → ENNReal.ofReal t < Metric.lowerIntermediateDim θ E → s ≤ t →
         ∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
           ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
             IsTwoScaleFrostmanMeasure E θ δ s t c μ)
@@ -927,12 +938,12 @@ theorem twoScaleHausdorffDimQuestion_def (d : ℕ) :
       (∀ (θ : ℝ), 0 < θ → θ ≤ 1 →
         ∀ (E : Set (EuclideanSpace ℝ (Fin d))), IsCompact E → 0 < dimH E →
           (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < dimH E →
-            0 < t → t < upperIntermediateDim θ E → s ≤ t →
+            0 < t → ENNReal.ofReal t < Metric.upperIntermediateDim θ E → s ≤ t →
             ∃ c > 0, ∀ δ₀ > 0, ∃ δ ∈ Ioo (0 : ℝ) δ₀,
               ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
                 IsTwoScaleFrostmanMeasure E θ δ s t c μ) ∧
           (∀ s t : ℝ, 0 < s → ENNReal.ofReal s < dimH E →
-            0 < t → t < lowerIntermediateDim θ E → s ≤ t →
+            0 < t → ENNReal.ofReal t < Metric.lowerIntermediateDim θ E → s ≤ t →
             ∃ c > 0, ∃ δ₀ > 0, ∀ δ ∈ Ioc (0 : ℝ) δ₀,
               ∃ μ : Measure (EuclideanSpace ℝ (Fin d)),
                 IsTwoScaleFrostmanMeasure E θ δ s t c μ)) := by

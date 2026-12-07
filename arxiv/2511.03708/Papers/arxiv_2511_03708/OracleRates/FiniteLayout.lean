@@ -22,7 +22,7 @@ threshold `exists_M0_sixteen_mul_le_sixtyFour_rpow`, and the large-`M` stripe la
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 2.2
 - Appendix A.4
 -/

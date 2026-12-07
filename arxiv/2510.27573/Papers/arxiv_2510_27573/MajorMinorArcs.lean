@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aleksandra Kowalska, "Sárközy's theorem
-   in $\mathbf{F}_2[x]$", arXiv:2510.27573, https://arxiv.org/abs/2510.27573. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   in $\mathbf{F}_2[x]$", arXiv:2510.27573v1, https://arxiv.org/abs/2510.27573v1. Original paper
+   copyright (c) 2025 Aleksandra Kowalska, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,35 +32,35 @@ import Mathlib.Tactic.Ring
 /-!
 # Major/Minor Arc Decomposition, Singular Series Approximation, and Positivity
 
-This module formalizes Sections 7–10 (`\label{section_3_2}`–`\label{section_3_6}`) of Aleksandra
-Kowalska, *"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573`):
+This module formalizes Sections 7–10 of Aleksandra
+Kowalska, *"Sárközy's theorem in $\mathbf{F}_2[x]$"* (`arXiv:2510.27573v1`):
 
-1. **Major-arc evaluation (`\label{section_3_3}`, Proposition `\label{original_3_3}`)**:
+1. **Major-arc evaluation (Section 8, Proposition 4.3)**:
    - `sum_psiPrimeFun_addCharInf_eq_majorArc`: when $\theta = -u/s + \eta$ with $\deg s \le D$,
      $R + Q + D \le N$, and $|\eta|_\infty < 2^{-N}$, the surrogate exponential sum satisfies
      $\sum_{f \in G_N} \Psi'(f) e(f\theta) = \beta^{\mathrm{trunc}}(u/s) \cdot 2^N$.
-2. **Major-arc localization (`\label{section_3_2}`, Proposition `\label{original_3_2}`)**:
+2. **Major-arc localization (Section 7, Proposition 4.2)**:
    - `exists_majorArc_of_large_expSum`: if $\big|\sum_{f \in G_N} \Psi'(f) e(f\theta)\big| \ge
      \frac{1}{3} 2^{N - K}$ with $K = (\frac{1}{8} - \varepsilon) N$, $R = \lfloor N/4 \rfloor$,
      and $Q = \lfloor N/8 \rfloor$, then $\theta$ lies within $2^{-N}$ of a reduced fraction
      $u/s$ with $s$ squarefree and $\deg s \le (1 + \varepsilon) K + O_\varepsilon(\log(N + 2))$.
-3. **Congruence character sum & singular series comparison (`\label{section_3_4}`)**:
-   - `abs_sum_addCharInf_congr_le` (Lemma `\label{main_lemma_for_34}`, imported from
+3. **Congruence character sum & singular series comparison (Section 9)**:
+   - `abs_sum_addCharInf_congr_le` (Lemma 9.1, imported from
      `CongruenceCharSum`): for nonzero squarefree $r, q_1$, $q_2 \neq 0$, and
      $b \in (\mathbf{F}_2[x]/(r))^\times$, the constrained exponential sum satisfies
      $|S| \le \tau(r)$;
-   - `abs_betaTrunc_sub_betaCoeff_le` (Proposition `\label{original_3_4}`): for sufficiently large
+   - `abs_betaTrunc_sub_betaCoeff_le` (Proposition 4.4): for sufficiently large
      $N$ and $\deg r \le (1 + \varepsilon) K + C_1 \log(N + 2) + C_2$,
      $|\beta^{\mathrm{trunc}}(u/r) - \beta(u/r)| \le \frac{1}{5} 2^{-K}$.
-4. **Non-negativity and positive lower bound on $\beta$ (`\label{section_3_6}`,
-   Proposition `\label{original_3_6}`)**:
+4. **Non-negativity and positive lower bound on $\beta$ (Section 10,
+   Proposition 4.5)**:
    - `localBetaWeight`, `localBetaFourier`, `betaEulerNormConst`: normalized local prime factors
      and their Fourier transforms modulo $r$;
    - `betaCoeff_nonneg` and `one_le_betaCoeff_zero_one`: $\beta(u/s) \ge 0$ for all reduced
      fractions and $\beta(0) \ge 1$ uniformly in $R$.
 -/
 
-@[expose] public section
+public section
 
 open scoped LaurentSeries Polynomial
 
@@ -172,7 +172,7 @@ private theorem polyDivisorCount_le_of_dvd {a b : (ZMod 2)[X]} (hb : b ≠ 0) (h
     Polynomial.mem_monicDivisors_iff.mpr ⟨hb, hdm, dvd_trans hda hab⟩)
 
 end SharedHelpers
-/-! ### 1. Major-Arc Evaluation (`\label{section_3_3}`) and Localization (`\label{section_3_2}`) -/
+/-! ### 1. Major-Arc Evaluation (Section 8) and Localization (Section 7) -/
 
 section MajorArcEvalAndLocalization
 
@@ -233,7 +233,7 @@ private theorem infFracPart_mod_add_eq {u s : (ZMod 2)[X]} (hs : s ≠ 0)
       rw [hθ, hsplit, neg_add_rev, map_neg]; abel,
     map_add, infFracPart_polyToLaurentInf, zero_add, mem_torusInf_iff_infFracPart.mp hη_torus]
 
-/-- Proposition `\label{original_3_3}` (Section 8, major-arc evaluation): when
+/-- Proposition 4.3 (Section 8, major-arc evaluation): when
 $\theta = -u/s + \eta$ with $\gcd(u, s) = 1$, $\deg s \le D$, $R + Q + D \le N$, and
 $|\eta|_\infty < 2^{-N}$,
 $$\sum_{f \in G_N} \Psi'(f) e(f\theta) = \beta^{\mathrm{trunc}}(u/s) \cdot 2^N.$$ -/
@@ -273,7 +273,7 @@ theorem sum_psiPrimeFun_addCharInf_eq_majorArc
         (Or.inr (by have hnot := mt (mem_polyDegreeLt_iff_natDegree_lt hs).mpr hs_mem; omega)),
       zero_mul]
 
-/-- Proposition `\label{original_3_2}` (Section 7, major-arc localization): if
+/-- Proposition 4.2 (Section 7, major-arc localization): if
 $$\bigg|\sum_{f \in G_N} \Psi'(f) e(f\theta)\bigg| \ge \frac{1}{3} 2^{N - K}$$
 for $K = (\frac{1}{8} - \varepsilon) N$, $R = \lfloor N/4 \rfloor$, and $Q = \lfloor N/8 \rfloor$,
 then $\theta$ lies within $2^{-N}$ of a reduced fraction $u/s$ with $s$ squarefree and
@@ -384,7 +384,7 @@ theorem exists_majorArc_of_large_expSum {ε : ℝ} (hε : 0 < ε) :
 
 end MajorArcEvalAndLocalization
 
-/-! ### 2. Truncated $\beta$ Approximation (`\label{original_3_4}`) -/
+/-! ### 2. Truncated $\beta$ Approximation (Proposition 4.4) -/
 
 section CongruenceSumAndBetaApprox
 
@@ -837,7 +837,7 @@ private theorem abs_betaTrunc_sub_betaCoeff_le_lt {ε C₁ C₂ : ℝ} (hε : 0 
         (betaTrunc_inFourierClass R Q)) hr (by convert hu)).1 (Or.inl hsqr),
       betaCoeff_eq_zero_of_not_squarefree R hr hu hsqr, sub_self, abs_zero]; positivity
 
-/-- Proposition `\label{original_3_4}` (Section 9, singular series approximation): for
+/-- Proposition 4.4 (Section 9, singular series approximation): for
 $\varepsilon > 0$ and $C_1, C_2 \in \mathbb{R}$, for all sufficiently large $N$
 (with $R = \lfloor N/4 \rfloor$, $Q = \lfloor N/8 \rfloor$, $K = (\frac{1}{8} - \varepsilon) N$)
 and any nonzero $r$ and $u \in (\mathbf{F}_2[x]/(r))^\times$ satisfying
@@ -877,19 +877,21 @@ theorem abs_betaTrunc_sub_betaCoeff_le {ε C₁ C₂ : ℝ} (hε : 0 < ε) :
 
 end CongruenceSumAndBetaApprox
 
-/-! ### 3. Non-negativity and Lower Bound for $\beta(u/s)$ (`\label{section_3_6}`) -/
+/-! ### 3. Non-negativity and Lower Bound for $\beta(u/s)$ (Section 10) -/
 
 section BetaNonnegAndLowerBound
 
 /-- Local normalized product factor $u_r(f) = (1 - 2^{-\deg r})(1 + 3 \cdot 2^{-\deg r})
-\Lambda_r(f+1) \tau^2_r(f)$ (`\label{section_3_6}`). -/
+\Lambda_r(f+1) \tau^2_r(f)$ (Section 10). -/
+@[expose]
 noncomputable def localBetaWeight (r f : (ZMod 2)[X]) : ℝ :=
   (1 - (2 : ℝ) ^ (-(r.natDegree : ℤ))) * (1 + 3 * (2 : ℝ) ^ (-(r.natDegree : ℤ))) *
     lambdaPrimeMod r (f + 1) * tauSqMod r f
 
 /-- Local Fourier coefficient $\widehat{u}_r(g)$ of $u_r$ modulo $r$:
 $1 + 2 \cdot 2^{-\deg r}$ when $r \mid g$, and $2^{-\deg r}(3 - e(g r^{-1}))$ otherwise
-(`\label{section_3_6}`). -/
+(Section 10). -/
+@[expose]
 noncomputable def localBetaFourier (r g : (ZMod 2)[X]) : ℝ := by
   classical
   exact if r ∣ g then 1 + 2 * (2 : ℝ) ^ (-(r.natDegree : ℤ))
@@ -944,7 +946,8 @@ private theorem localBetaWeight_eq_sum_localBetaFourier {r : (ZMod 2)[X]} (hr : 
 
 /-- Euler-product normalization constant
 $\prod_{r \in G_R,\, r \text{ prime}} (1 - 2^{-\deg r})^{-1} (1 + 3 \cdot 2^{-\deg r})^{-1}$
-(`\label{section_3_6}`). -/
+(Section 10). -/
+@[expose]
 noncomputable def betaEulerNormConst (R : ℕ) : ℝ :=
   ∏ r ∈ primesLt R,
     ((1 - (2 : ℝ) ^ (-(r.natDegree : ℤ))) * (1 + 3 * (2 : ℝ) ^ (-(r.natDegree : ℤ))))⁻¹
@@ -1092,7 +1095,7 @@ private theorem betaCoeff_zero_right_nonneg (R : ℕ) (u : (ZMod 2)[X]) : 0 ≤ 
     exact hdvd.elim hu0 fun h ↦ h.elim (Polynomial.mem_monicDivisors_iff.mp hq₁).2.1.ne_zero
       (Polynomial.mem_monicDivisors_iff.mp hq₂).2.1.ne_zero
 
-/-- Proposition `\label{original_3_6}` (part 1, Section 10): every Fourier coefficient
+/-- Proposition 4.5 (part 1, Section 10): every Fourier coefficient
 $\beta(u/s)$ is real and non-negative. -/
 theorem betaCoeff_nonneg (R : ℕ) (u s : (ZMod 2)[X]) : 0 ≤ betaCoeff R u s := by
   classical
@@ -1127,7 +1130,7 @@ theorem betaCoeff_nonneg (R : ℕ) (u s : (ZMod 2)[X]) : 0 ≤ betaCoeff R u s :
               (fun h ↦ dvd_trans h (Polynomial.mem_monicDivisors_iff.mp hq₂).2.2))).symm
   · rw [betaCoeff_eq_zero_of_not_squarefree R hs₀ hu' hsqr]
 
-/-- Proposition `\label{original_3_6}` (part 2, Section 10): the zero-mode Fourier coefficient
+/-- Proposition 4.5 (part 2, Section 10): the zero-mode Fourier coefficient
 satisfies $\beta(0) \ge 1$ uniformly in $R$. -/
 theorem one_le_betaCoeff_zero_one (R : ℕ) : 1 ≤ betaCoeff R 0 1 := by
   classical

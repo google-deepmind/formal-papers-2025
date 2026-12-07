@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lorenzo Campos Venuti, Jovan Odavić,
    Alioscia Hamma, "Integrability and Chaos via fractal analysis of Spectral Form Factors:
-   Gaussian approximations and exact results", arXiv:2505.05199 (v1),
-   https://arxiv.org/abs/2505.05199v1, DOI: https://doi.org/10.1103/5xw1-x4kh. Original paper
+   Gaussian approximations and exact results", arXiv:2505.05199 (v3),
+   https://arxiv.org/abs/2505.05199v3, DOI: https://doi.org/10.1103/5xw1-x4kh. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -80,7 +80,7 @@ Lyapunov condition.
 
 ## Formalization Notes
 
-The unnumbered Lemma in Appendix D of `arXiv:2505.05199v1` states that non-degeneracy at all
+The unnumbered Lemma in Appendix D of `arXiv:2505.05199v3` states that non-degeneracy at all
 orders `M ∈ ℕ` is equivalent to `ℚ`-linear independence of `{E_k}`. Because the occupation-number
 difference `m_k = n_k^α - n_k^β` always satisfies `∑_k m_k = 0`, non-degeneracy at all orders is
 actually equivalent to `ℚ`-affine independence

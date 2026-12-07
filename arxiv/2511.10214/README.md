@@ -1,5 +1,7 @@
 # Control Strategies for Magnetized Plasma: A Polar Coordinates Framework
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 ### 1. Propositions 1 and 2 (`prop:istctrl_1`, `prop:istctrl_2`): Sign of the Instantaneous Feedback Control Ratio

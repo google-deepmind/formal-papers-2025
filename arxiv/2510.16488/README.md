@@ -1,5 +1,7 @@
 # Parallelepipeds of Maximal Facet Area and Total Edge Length in Ellipsoids, Through Prescribed Boundary Points
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tomasz Kania, *"Parallelepipeds of maximal facet area and total edge length in ellipsoids, through prescribed boundary points"* (`arXiv:2510.16488v4`).
 
 ## Source & Attribution

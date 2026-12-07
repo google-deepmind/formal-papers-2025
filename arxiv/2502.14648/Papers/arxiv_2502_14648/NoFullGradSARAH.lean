@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniil Medyakov, Gleb Molodtsov, Savelii
    Chezhegov, Alexey Rebrikov, Aleksandr Beznosikov, "Variance Reduction Methods Do Not Need to
-   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v1),
+   Compute Full Gradients: Improved Efficiency through Shuffling", arXiv:2502.14648 (v2),
    https://arxiv.org/abs/2502.14648. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 Formalization of Section 5.3 (`\ref{subsection:sarahalgorithm}`) and Appendix D
 (`\ref{nfgsarah_appendix}`) of Medyakov, Molodtsov, Chezhegov, Rebrikov, and Beznosikov
-(`arXiv:2502.14648v1`), defining **No Full Grad SARAH** (`Alg. 2`) and proving its
+(`arXiv:2502.14648v2`), defining **No Full Grad SARAH** (`Alg. 2`) and proving its
 epoch descent lemma, variance-error bounds, non-convex stationarity rate, strongly convex linear
 rate, oracle complexity bounds, and non-degenerate quadratic witness under standard Lean axioms.
 
@@ -65,7 +65,7 @@ rate, oracle complexity bounds, and non-degenerate quadratic witness under stand
 
 ## Source correspondence
 
-From `aistats2026.tex` (`arXiv:2502.14648v1`):
+From `aistats2026.tex` (`arXiv:2502.14648v2`):
 * Section `\ref{subsection:sarahalgorithm}`, Algorithm `\ref{alg:sarah}`:
   `NFGSarahInnerState`, `nfgSarahInnerStep`, `nfgSarahInnerIter`, `nfgSarahEpoch`,
   `nfgSarahEpochX`, `nfgSarahEpochV`, `nfgSarahInnerV`, `nfgSarahInnerTildeV`, `nfgSarahInnerX`.
@@ -82,7 +82,7 @@ From `aistats2026.tex` (`arXiv:2502.14648v1`):
 ## Formalization Notes
 
 Four compiled-source discrepancies appear in Section `\ref{nfgsarah_appendix}` of
-`arXiv:2502.14648v1`:
+`arXiv:2502.14648v2`:
 1. Equation `\eqref{sarah:update}` writes `\nabla f_{\pi_s^t}(\omega_s)` instead of
    `\nabla f_{\pi_s^t}(x_s^{t-1})`; Algorithm `\ref{alg:sarah}` line `\ref{algsarah:line9}` and
    Lemmas `\ref{lemma5}`–`\ref{lemma6}` use the intended `x_s^{t-1}`.

@@ -1,5 +1,7 @@
 # Some inequalities for Gurland's ratio of the gamma functions (`arXiv:2512.07028`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Halina Wiśniewska's paper *"Some inequalities for Gurland's ratio of the gamma functions"* (`arXiv:2512.07028`, submitted 2025-12-07). All definitions, main theorems, corollaries, intermediate identities, and proofs from Sections 1–3 are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with two diagonal ($x = y > 0$) strictness/open-interval boundary statements (Section 1 at `Inequalities_for_Gurlands_ratio.tex:58` and Corollary 3 `\ref{wn3}` at `Inequalities_for_Gurlands_ratio.tex:131`) refuted at $x = y = 1$ in `Errata.lean` and formalized in their sharp non-strict/closed-interval ($x, y > 0$) and strict/open-interval ($x \neq y$) forms (see `## Formalization Notes`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 (`v4.36.0`) formalization of Halina Wiśniewska's paper *"Some inequaliti
 - **Title**: *Some inequalities for Gurland's ratio of the gamma functions*
 - **Author(s)**: Halina Wiśniewska
 - **Copyright**: Copyright © 2025 Halina Wiśniewska (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.07028 (`arXiv:2512.07028`, submitted 2025-12-07); arXiv math.CA (2025)
+- **Source**: https://arxiv.org/abs/2512.07028 (`arXiv:2512.07028v1`, submitted 2025-12-07); arXiv math.CA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

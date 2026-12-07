@@ -40,16 +40,15 @@ with effective subspaces for polyhedral regularization* (`arXiv:2511.16514`).
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2511.16514`):
+Read against `main.tex` (`arXiv:2511.16514v3`):
 
-- `\label{Prop:Supp}`: `subdifferential_charIndicator_eq_normalCone`,
+- Proposition 4.1: `subdifferential_charIndicator_eq_normalCone`,
   `fenchelConjugate_supportFun_eq_charIndicator`, `effectiveSubspace_supportFun`.
-- `\label{eq:g*delta}`, `\label{eq:spanN}`: `l1Fun`, `lInfUnitBall`,
+- Section 4, Eqs. (1)–(2): `l1Fun`, `lInfUnitBall`,
   `l1Fun_eq_supportFun_lInfUnitBall`, `fenchelConjugate_l1Fun`, `isPolyhedralConvexFun_l1Fun`,
   `mem_normalCone_lInfUnitBall_iff`, `mem_subdifferential_fenchelConjugate_l1Fun_iff`,
   `mem_effectiveSubspace_l1Fun_iff`.
-- `\label{eq:par-linfty}`, `\label{eq:N-formula}`, `\label{eq:par-linfty2}`,
-  `\label{eq:par-linfty3}`: `lInfNorm`, `lInfFun`, `l1UnitBall`,
+- Section 4, Eqs. (3)–(6): `lInfNorm`, `lInfFun`, `l1UnitBall`,
   `lInfFun_eq_supportFun_l1UnitBall`, `fenchelConjugate_lInfFun`, `isPolyhedralConvexFun_lInfFun`,
   `mem_subdifferential_l1Fun_iff`, `normalCone_l1UnitBall_of_lt_one`,
   `effectiveSubspace_lInfFun_of_lt_one`, `normalCone_l1UnitBall_of_eq_one`,
@@ -57,11 +56,11 @@ Read against `main.tex` (`arXiv:2511.16514`):
 
 ## Formalization notes
 
-1. In `arXiv:2511.16514`, Section 4, Example (ii) (`\label{eq:N-formula}` and
-   `\label{eq:par-linfty3}`), the formulas $N_{\mathbb{B}_{\|\cdot\|_1}}(z) =
-   \mathrm{cone}(\partial\|\cdot\|_1(z))$ and $\mathrm{par}\,\partial g^*(z) =
-   \mathbb{R}^{I(z)} \times \mathbb{R}(\mathrm{sign}(z_i))_{i \notin I(z)}$ hold on the
-   boundary $\|z\|_1 = 1$, whereas at interior points $\|z\|_1 < 1$ one has
+1. In `arXiv:2511.16514v3`, Section 4, Example (ii) (Eqs. (4) and (6)), the formulas
+   $N_{\mathbb{B}_{\|\cdot\|_1}}(z) = \mathrm{cone}(\partial\|\cdot\|_1(z))$ and
+   $\mathrm{par}\,\partial g^*(z) = \mathbb{R}^{I(z)} \times
+   \mathbb{R}(\mathrm{sign}(z_i))_{i \notin I(z)}$
+   hold on the boundary $\|z\|_1 = 1$, whereas at interior points $\|z\|_1 < 1$ one has
    $N_{\mathbb{B}_{\|\cdot\|_1}}(z) = \{0\}$ and $\mathrm{par}\,\partial g^*(z) = \{0\}$.
    Both cases are formalized sharply here.
 -/
@@ -119,7 +118,7 @@ theorem fenchelConjugate_supportFun_eq_charIndicator [CompleteSpace H] {C : Set 
       VariationalAnalysis.charIndicator C :=
   VariationalAnalysis.fenchelConjugate_innerₗ_supportFun_eq_charIndicator hCconv hCcl
 
-/-- **Proposition 4.1 (Support functions, `\label{Prop:Supp}`).** For a closed convex set `C` in a
+/-- **Proposition 4.1 (Support functions).** For a closed convex set `C` in a
 real Hilbert space and any `z ∈ C`, the effective subspace of the support function `σ_C` at `z`
 equals the linear span of the normal cone `N_C(z)`. -/
 theorem effectiveSubspace_supportFun [CompleteSpace H] {C : Set H} (hCconv : Convex ℝ C)
@@ -191,7 +190,7 @@ theorem isClosed_lInfUnitBall (n : ℕ) : IsClosed (lInfUnitBall n) := by
   refine isClosed_iInter fun i ↦ isClosed_le ?_ continuous_const
   exact ((PiLp.continuous_apply 2 (fun _ : Fin n ↦ ℝ) i)).abs
 
-/-- The $\ell_1$ norm is the support function of the $\ell_\infty$ unit ball (`\label{eq:g*delta}`).
+/-- The $\ell_1$ norm is the support function of the $\ell_\infty$ unit ball (Section 4, Eq. (1)).
 -/
 theorem l1Fun_eq_supportFun_lInfUnitBall (n : ℕ) :
     (l1Fun (n := n)) =
@@ -218,7 +217,7 @@ theorem l1Fun_eq_supportFun_lInfUnitBall (n : ℕ) :
       _ ≤ 1 * |x.ofLp i| := mul_le_mul_of_nonneg_right (hv i) (abs_nonneg _)
       _ = |x.ofLp i| := one_mul _
 
-/-- **Fenchel conjugate of the $\ell_1$ norm (`\label{eq:g*delta}`).** The conjugate of `l1Fun` is
+/-- **Fenchel conjugate of the $\ell_1$ norm (Section 4, Eq. (1)).** The conjugate of `l1Fun` is
 the characteristic indicator of `lInfUnitBall n`. -/
 theorem fenchelConjugate_l1Fun (n : ℕ) :
     TauCeti.fenchelConjugate (innerₗ (EuclideanSpace ℝ (Fin n))) (l1Fun (n := n)) =
@@ -338,7 +337,7 @@ theorem mem_subdifferential_fenchelConjugate_l1Fun_iff {n : ℕ} {z x : Euclidea
   rw [fenchelConjugate_l1Fun, subdifferential_charIndicator_eq_normalCone,
     mem_normalCone_lInfUnitBall_iff hz]
 
-/-- **Effective subspace of the $\ell_1$ norm (`\label{eq:spanN}`).** For `z ∈ lInfUnitBall n`,
+/-- **Effective subspace of the $\ell_1$ norm (Section 4, Eq. (2)).** For `z ∈ lInfUnitBall n`,
 `x ∈ effectiveSubspace l1Fun z` iff `x_i = 0` for every index `i` with `|z_i| < 1`. -/
 theorem mem_effectiveSubspace_l1Fun_iff {n : ℕ} {z x : EuclideanSpace ℝ (Fin n)}
     (hz : z ∈ lInfUnitBall n) :
@@ -605,7 +604,7 @@ theorem isPolyhedralConvexFun_lInfFun (n : ℕ) :
     (TauCeti.isConvexPolyhedron_setOf_forall fPos)).inter
     (TauCeti.isConvexPolyhedron_setOf_forall fNeg)
 
-/-- Coordinate characterization of the subdifferential `∂‖·‖₁(z)` (`\label{eq:N-formula}`). -/
+/-- Coordinate characterization of the subdifferential `∂‖·‖₁(z)` (Section 4, Eq. (4)). -/
 theorem mem_subdifferential_l1Fun_iff {n : ℕ} {z x : EuclideanSpace ℝ (Fin n)} :
     x ∈ TauCeti.subdifferential (innerₗ (EuclideanSpace ℝ (Fin n))) l1Fun z ↔
       (∀ i : Fin n, z.ofLp i = 0 → |x.ofLp i| ≤ 1) ∧
@@ -893,7 +892,7 @@ private lemma mem_normalCone_l1UnitBall_of_eq_one_iff {n : ℕ} {z v : Euclidean
     rw [hsub]
     linarith
 
-/-- **Boundary normal cone to the $\ell_1$ unit ball (`\label{eq:N-formula}`, Erratum #1).** At any
+/-- **Boundary normal cone to the $\ell_1$ unit ball (Section 4, Eq. (4); Erratum #1).** At any
 boundary point `∑ i, |z i| = 1`, the normal cone to `l1UnitBall n` equals the pointed conic hull of
 `∂‖·‖₁(z)`. -/
 theorem normalCone_l1UnitBall_of_eq_one {n : ℕ} {z : EuclideanSpace ℝ (Fin n)}
@@ -946,7 +945,7 @@ theorem normalCone_l1UnitBall_of_eq_one {n : ℕ} {z : EuclideanSpace ℝ (Fin n
     intro v hv
     exact hhull hv
 
-/-- **Effective subspace of the $\ell_\infty$ norm on the boundary (`\label{eq:par-linfty3}`,
+/-- **Effective subspace of the $\ell_\infty$ norm on the boundary (Section 4, Eq. (6);
 Erratum #1).** For `∑ i, |z i| = 1`, `x ∈ effectiveSubspace lInfFun z` iff there exists `α : ℝ` such
 that `x_i = α * realSign (z_i)` for every `i` with `z_i ≠ 0`. -/
 theorem effectiveSubspace_lInfFun_of_eq_one {n : ℕ} {z x : EuclideanSpace ℝ (Fin n)}

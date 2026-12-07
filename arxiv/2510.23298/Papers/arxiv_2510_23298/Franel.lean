@@ -51,7 +51,7 @@ theorem for `H_p` when `p ≥ 5` and the `p = 3` counterexample (`arXiv:2510.232
 ## Source correspondence
 
 `apery.tex`:
-* Section 2, `\label{eq:deq:h}` (L339–341): `franelSeriesZ_ode`, `franelSeries_ode`, `HPoly_ode`.
+* Section 2, Equation (1) (L339–341): `franelSeriesZ_ode`, `franelSeries_ode`, `HPoly_ode`.
 * Section 2, non-power lemma (L334–349): `HPoly_not_eq_pow`, `HPoly_ratFunc_not_eq_pow`,
   `exists_HPoly_eq_pow_at_three`, `not_forall_odd_prime_HPoly_not_pow`.
 

@@ -31,10 +31,10 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # Green's Kernel Sign Counterexample for `(c, D, β) = (2, 1, 6)`
 
 Constructs the explicit `(C1)`–`(C3)` reaction and `BC^3(ℝ, [0, 1])` upper solution showing
-that Lemma `\label{lem:upper-lower-simple}` fails when `-G` changes sign.
+that Lemma 3.5 fails when `-G` changes sign.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -986,7 +986,7 @@ private lemma ce216Sol_memBC3_and_eq {w : ℝ → ℝ} (hw_cont : Continuous w) 
   · rw [← integrableOn_univ, ← Set.Iic_union_Ioi]
     exact (hleft_int t).union (hright_int t)
 
-/-- Even when `(C1)`–`(C3)` hold and `0 < c, D, β`, Lemma `\label{lem:upper-lower-simple}` fails if
+/-- Even when `(C1)`–`(C3)` hold and `0 < c, D, β`, Lemma 3.5 fails if
 `-G` is not nonnegative: for `(c, D, β) = (2, 1, 6)` (whose characteristic polynomial has real root
 `3 / 2` and complex roots `-1 ± I`), there exist `(C1)`–`(C3)` reaction `f` and an upper solution
 `ϕ ∈ BC^3(ℝ, [0, 1])` with `ϕ(0) < F(ϕ)(0)`. -/

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yves Le Jan, "Loop clusters on complete
-   graphs", arXiv:2504.16976 (v1), https://arxiv.org/abs/2504.16976. Original copyright (c)
+   graphs", arXiv:2504.16976 (v2), https://arxiv.org/abs/2504.16976. Original copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -46,7 +46,7 @@ constant killing rate `κ > 0`:
 ## Source correspondence
 
 Corresponds to Section 4 of `completeloops3-1.tex`
-(`arXiv:2504.16976v1`, lines 249–276):
+(`arXiv:2504.16976v2`, lines 249–276):
 * Lines 251–255 (Proposition 6): asymptotic probability `1` of the existence of a cluster of size
   larger than `n^(1 - ε)` for every `0 < ε < 1`.
 * Lines 263–268: conditional vertex-coverage expectation given loop length, Markov self-intersection

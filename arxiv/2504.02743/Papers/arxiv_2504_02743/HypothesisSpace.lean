@@ -59,7 +59,7 @@ lines 133--156), Section II-B (`Belief Signaling and Decision Policies`, lines 1
 Section III-A (`Optimal Signaling`, lines 312--321).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02743
 
@@ -115,12 +115,12 @@ variable {Ω : Type*} [mΩ : MeasurableSpace Ω] {S_A S_B : Type*}
 instance instIsProbabilityMeasure : IsProbabilityMeasure H.P := H.isProb
 
 /-- Event $\{\theta = \theta^1\} \subseteq \Omega$. -/
-def event1 : Set Ω := {ω | H.theta ω = State.theta1}
+@[expose] def event1 : Set Ω := {ω | H.theta ω = State.theta1}
 
 theorem event1_def : H.event1 = {ω | H.theta ω = State.theta1} := rfl
 
 /-- Event $\{\theta = \theta^0\} \subseteq \Omega$. -/
-def event0 : Set Ω := {ω | H.theta ω = State.theta0}
+@[expose] def event0 : Set Ω := {ω | H.theta ω = State.theta0}
 
 theorem event0_def : H.event0 = {ω | H.theta ω = State.theta0} := rfl
 
@@ -144,7 +144,7 @@ theorem event0_ne_zero : H.P H.event0 ≠ 0 := H.priorPos0
 
 /-- Private observation filtration $\mathcal{F}^i_n = \sigma(Y^i_0, \dots, Y^i_{n-1})$ of agent
 $i \in \{\mathsf{A}, \mathsf{B}\}$. -/
-def filtration : Agent → Filtration ℕ mΩ
+@[expose] def filtration : Agent → Filtration ℕ mΩ
   | Agent.A => prefixFiltration H.obsA H.measObsA
   | Agent.B => prefixFiltration H.obsB H.measObsB
 
@@ -156,7 +156,7 @@ def filtration : Agent → Filtration ℕ mΩ
 
 /-- Signaling coin toss process $\{Z^i_n\}_{n \in \mathbb{N}}$ of agent
 $i \in \{\mathsf{A}, \mathsf{B}\}$. -/
-def coin : Agent → ℕ → Ω → Bool
+@[expose] def coin : Agent → ℕ → Ω → Bool
   | Agent.A => H.coinA
   | Agent.B => H.coinB
 
@@ -169,7 +169,7 @@ theorem measCoin (i : Agent) (n : ℕ) : Measurable (H.coin i n) := by
 
 /-- Real-valued sequential Bayesian posterior $\mathbb{P}(\theta = \theta^1 \mid \mathcal{F}^i_n)$
 for agent $i \in \{\mathsf{A}, \mathsf{B}\}$ at iteration $n$. -/
-noncomputable def posterior1 (i : Agent) (n : ℕ) (ω : Ω) : ℝ :=
+@[expose] noncomputable def posterior1 (i : Agent) (n : ℕ) (ω : Ω) : ℝ :=
   posteriorProb H.P (H.filtration i) H.event1 n ω
 
 theorem posterior1_def (i : Agent) (n : ℕ) (ω : Ω) :
@@ -177,7 +177,7 @@ theorem posterior1_def (i : Agent) (n : ℕ) (ω : Ω) :
 
 /-- Real-valued sequential Bayesian posterior $\mathbb{P}(\theta = \theta^0 \mid \mathcal{F}^i_n)$
 for agent $i \in \{\mathsf{A}, \mathsf{B}\}$ at iteration $n$. -/
-noncomputable def posterior0 (i : Agent) (n : ℕ) (ω : Ω) : ℝ :=
+@[expose] noncomputable def posterior0 (i : Agent) (n : ℕ) (ω : Ω) : ℝ :=
   posteriorProb H.P (H.filtration i) H.event0 n ω
 
 theorem posterior0_def (i : Agent) (n : ℕ) (ω : Ω) :
@@ -199,7 +199,7 @@ theorem posterior0_ae_eq_one_sub_posterior1 (i : Agent) (n : ℕ) :
   exact posteriorProb_compl_ae_eq H.P (H.filtration i) H.event1 H.measurableSet_event1 n
 
 /-- Local Bayesian belief $\pi^i_n(\omega) \in \Delta(\Theta)$ of agent $i$ at iteration $n$. -/
-noncomputable def localBelief (i : Agent) (n : ℕ) (ω : Ω) : BinaryBelief :=
+@[expose] noncomputable def localBelief (i : Agent) (n : ℕ) (ω : Ω) : BinaryBelief :=
   BinaryBelief.clamped (H.posterior1 i n ω)
 
 theorem localBelief_def (i : Agent) (n : ℕ) (ω : Ω) :
@@ -239,7 +239,7 @@ theorem localBelief_ae_eq (i : Agent) (n : ℕ) :
     rw [BinaryBelief.prob_theta0, localBelief_def, BinaryBelief.clamped_prob1_of_mem_Icc h0' h1',
       hc']
 
-/-- **Measure-theoretic signaling distribution identity** (`\eqref{eq:signaling}`, lines 313--320):
+/-- **Measure-theoretic signaling distribution identity** (Eq. (1), lines 313--320):
 when agent $i$'s coin toss $Z^i_n$ is independent of $\mathcal{F}^i_n \vee \sigma(\theta)$ with
 $\mathbb{P}(Z^i_n = \mathrm{true}) = \alpha$, the conditional probability of state $\theta^k$
 induced by $\tilde{\pi}^i_n$ equals

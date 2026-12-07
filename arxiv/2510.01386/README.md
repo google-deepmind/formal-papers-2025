@@ -1,4 +1,6 @@
-# A Single-Equation Approach to Classifying Neuronal Operational Modes (`arXiv:2510.01386v1`)
+# A Single-Equation Approach to Classifying Neuronal Operational Modes (`arXiv:2510.01386v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
@@ -19,14 +21,14 @@
 - **Title**: *A Single-Equation Approach to Classifying Neuronal Operational Modes*
 - **Author(s)**: Lindsey Knowles, Cesar Ceballos, Rodrigo Pena
 - **Copyright**: Copyright © 2025 Lindsey Knowles, Cesar Ceballos, Rodrigo Pena (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.01386 (`arXiv:2510.01386v1`); arXiv q-bio.NC (2025)
+- **Source**: https://arxiv.org/abs/2510.01386 (`arXiv:2510.01386v2`); arXiv q-bio.NC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all analytical definitions, reductions, and dynamical-systems claims in the compiled preprint `knowles_etal.tex` (`arXiv:2510.01386v1`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using canonical Mathlib and TauCeti polynomial and differential-calculus carriers.
+This formalization covers all analytical definitions, reductions, and dynamical-systems claims in the compiled preprint `knowles_etal.tex` (`arXiv:2510.01386v2`) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), using canonical Mathlib and TauCeti polynomial and differential-calculus carriers.
 
 Empirical MATLAB simulation sweeps and numerical trajectory plots comparing fitted seventh-order polynomials to Hodgkin–Huxley conductance traces (Section 3.1, Figures 1, 3, and 4) are outside the scope of deductive proof; the underlying mathematical model equations, degree bounds, coordinate shifts, nondimensionalization, and phase-line stability theorems are fully formalized.
 

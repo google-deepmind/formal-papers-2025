@@ -47,15 +47,15 @@ Eckart–Young–Mirsky interfaces under standard Lean axioms.
 
 ## Source correspondence
 
-* `sec_algorithm.tex:104–110`, `\label{eq: schmidt}`: `IsSeparableRank`, `isSeparableRank_add`,
+* `sec_algorithm.tex:104–110`, Eq. (27): `IsSeparableRank`, `isSeparableRank_add`,
   `maxwellian2D`, `isSeparableRank_one_maxwellian2D`.
-* `sec_algorithm.tex:110–115`, `\label{eq: Cip}`: `augmentCols`, `blkdiag`,
+* `sec_algorithm.tex:110–115`, Eq. (28): `augmentCols`, `blkdiag`,
   `augmentCols_mul_blkdiag_mul_transpose`, `isOrthonormalCols_of_isUnitaryCols`.
-* `sec_algorithm.tex:116–135`, `\label{algo: qrsvd}`: `qrSvdCombine`,
+* `sec_algorithm.tex:116–135`, Algorithm 1: `qrSvdCombine`,
   `qrSvdCombine_isCompactSVD`, `exists_qrSvdAddExact`, `svdKeepCount`, `truncateCompactSVD`,
   `qrSvdTruncate`, `qrSvdTruncate_frobenius_error_le`, `frobenius_norm_sub_truncatedSVD_tol_le`,
   `frobenius_norm_sub_truncatedSVD_le_qrSvdTruncate`.
-* `sec_algorithm.tex:137–150`, `\label{fig: integratelowrank}`: `gridDoubleIntegral`, `lrdi`,
+* `sec_algorithm.tex:137–150`, Figure 1: `gridDoubleIntegral`, `lrdi`,
   `lrdi_eq_gridDoubleIntegral`, `lrdiCompact`, `lrdiCompact_eq_sum`,
   `lrdiCompact_eq_gridDoubleIntegral`, `lrdiCompact_eq_gridDoubleIntegral_of_isCompactSVD`.
 

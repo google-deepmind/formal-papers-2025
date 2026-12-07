@@ -41,7 +41,7 @@ $B_i = \overline{B}(x_i, \varepsilon) \subset T \subset \mathbb{R}^d$
   `uniformRecoveryMethod` for $0 < \varepsilon \le \varepsilon_0$ under standard Lean axioms.
 
 ## Source correspondence
-* Section 1 & Section 4.4 (`\label{meanValuesInformation}`,
+* Section 1 & Section 4.4 (Problem 3 / equation (8), `output.tex:111-116`,
   Theorem 6): `uniformRecoveryMethod`, `recoveryError_uniformRecoveryMethod_le`,
   `optimalRecoveryError_uniformRecovery_le`, `exists_coveringRadius_maximizer`,
   `exists_small_radius_separation`, `radialProfilePhi`, `truncatedRadialPsi`,
@@ -116,6 +116,7 @@ theorem domain_closedBall_omega_avg_eq_ballAvg {T : Set (EuclideanSpace ℝ (Fin
 /-- For positive radius `ε > 0`, `ballAvg ω ε` belongs to `H^ω(ℝ^d, ℝ)`. -/
 theorem ballAvg_mem_hoelderClass (ω : ModulusOfContinuity) {ε : ℝ} (hε : 0 < ε) :
     ballAvg ω ε ∈ hoelderClass ω (EuclideanSpace ℝ (Fin d)) ℝ := by
+  rw [mem_hoelderClass_iff]
   intro v₁ v₂
   let B0 : Set (EuclideanSpace ℝ (Fin d)) := Metric.closedBall 0 ε
   have hvol : 0 < volume.real B0 := volume_real_closedBall_pos 0 hε
@@ -172,7 +173,8 @@ theorem uniformRecoveryMethod_def {n : ℕ} (x : Fin n → T) (y : Fin n → X) 
 theorem uniformRecoveryMethod_apply {n : ℕ} (x : Fin n → T) (y : Fin n → X) (t : T) :
     uniformRecoveryMethod x y t =
       ∑ i : Fin n, ((voronoiCell x i).indicator (fun _ ↦ (1 : ℝ)) t) • y i := by
-  rw [uniformRecoveryMethod_def, boundedMeasurableFun_finset_sum_apply]; rfl
+  rw [uniformRecoveryMethod_def, boundedMeasurableFun_finset_sum_apply]
+  simp [BoundedMeasurableFun.smulConst_apply, BoundedMeasurableFun.indicatorOne_apply]
 
 /-- On the disjointified Voronoi cell `voronoiCell x i`, `uniformRecoveryMethod x y` takes the
 constant value `y i`. -/
@@ -268,7 +270,8 @@ theorem recoveryError_uniformRecoveryMethod_le (P : ConvexifyingOperator X)
     uniformRecoveryMethod_eq_of_mem_voronoiCell _ hti, meanValueInfo_apply]
   have hBpos : 0 < μT (B i) :=
     comap_volume_preimage_eq hT_meas (hB i) ▸ Metric.measure_closedBall_pos volume (x i) hε
-  have hof : BoundedMeasurableFun.ofHoelder hf' = f := BoundedMeasurableFun.ext fun _ ↦ rfl
+  have hof : BoundedMeasurableFun.ofHoelder hf' = f :=
+    BoundedMeasurableFun.ext (BoundedMeasurableFun.ofHoelder_apply hf')
   refine (hof ▸ ostrowski_ineq_setLIntegral P μT hBpos t hf').trans ?_
   rw [domain_closedBall_omega_avg_eq_ballAvg hT_meas ω (hB i) t,
     min_ballAvg_eq_of_mem_voronoiCell x ε hti]
@@ -512,6 +515,7 @@ private lemma abs_radialProfileArg_sub_le_of_le {R ε t s : ℝ} (hε : 0 < ε) 
 
 private lemma radialProfilePhi_mem_hoelderClass (ω : ModulusOfContinuity) {R ε : ℝ}
     (hε : 0 < ε) (hRε : 2 * ε ≤ R) : radialProfilePhi ω R ε ∈ hoelderClass ω ℝ ℝ := by
+  rw [mem_hoelderClass_iff]
   intro t s
   have harg_lip : |radialProfileArg R ε s - radialProfileArg R ε t| ≤ |t - s| := by
     rcases le_total s t with hst | hts
@@ -623,7 +627,7 @@ theorem truncatedRadialPsi_mem_hoelderClass {xbar x₀ : EuclideanSpace ℝ (Fin
     truncatedRadialPsi ω xbar x₀ R ε Rbar ∈ hoelderClass ω (EuclideanSpace ℝ (Fin d)) ℝ := by
   let g : ℝ → ℝ := fun r ↦
     if r ≤ Rbar then radialProfilePhi ω R ε r - radialProfileBallAvg ω xbar x₀ R ε else 0
-  have hphi_h := radialProfilePhi_mem_hoelderClass ω hε hRε
+  have hphi_h := mem_hoelderClass_iff.mp (radialProfilePhi_mem_hoelderClass ω hε hRε)
   have hg_le : ∀ {r₁ r₂ : ℝ}, r₁ ≤ r₂ → |g r₁ - g r₂| ≤ ω (r₂ - r₁) := by
     intro r₁ r₂ hr₁₂; dsimp only [g]
     by_cases h2 : r₂ ≤ Rbar
@@ -642,6 +646,7 @@ theorem truncatedRadialPsi_mem_hoelderClass {xbar x₀ : EuclideanSpace ℝ (Fin
     rcases le_total r₁ r₂ with h | h
     · rw [abs_sub_comm r₁ r₂, abs_of_nonneg (sub_nonneg.mpr h)]; exact hg_le h
     · rw [abs_sub_comm (g r₁) (g r₂), abs_of_nonneg (sub_nonneg.mpr h)]; exact hg_le h
+  rw [mem_hoelderClass_iff]
   intro t s; rw [Real.dist_eq, truncatedRadialPsi_apply, truncatedRadialPsi_apply]
   exact (hg_abs (dist xbar s) (dist xbar t)).trans
     (ω.mono (abs_nonneg _) (by simpa [dist_comm] using abs_dist_sub_le s t xbar))
@@ -757,16 +762,21 @@ theorem le_optimalRecoveryError_uniformRecovery_of_separation
   rcases exists_radialProfilePhi_eq_ballAvg ω hε hRε hi₀ with ⟨Rbar, hRbar_mem, hRbar_eq⟩
   have hPsi_T :
       (fun t : T ↦ truncatedRadialPsi ω xbar (x i₀) R ε Rbar t.1) ∈ hoelderClass ω T ℝ :=
-    fun t s ↦ truncatedRadialPsi_mem_hoelderClass ω hε hRε hi₀ hRbar_eq t.1 s.1
+    mem_hoelderClass_iff.mpr fun t s ↦
+      mem_hoelderClass_iff.mp (truncatedRadialPsi_mem_hoelderClass ω hε hRε hi₀ hRbar_eq) t.1 s.1
   let u : BoundedMeasurableFun T ℝ := BoundedMeasurableFun.ofHoelder hPsi_T
+  have hu_eq : (u : T → ℝ) = fun t : T ↦ truncatedRadialPsi ω xbar (x i₀) R ε Rbar t.1 :=
+    funext (BoundedMeasurableFun.ofHoelder_apply hPsi_T)
   have hy'i : IsInvertibleElem (invElem y) := hyi.invElem
   have hy'c : IsConvexElem (invElem y) := (hyi.isConvexElem_invElem hyc).2
-  have hf : u.signedLift y ∈ hoelderBMFSet ω T X :=
-    mem_hoelderBMFSet_iff.mpr (signedLift_mem_hoelderClass hPsi_T hyi hyc hyd.le)
-  have hg : u.signedLift (invElem y) ∈ hoelderBMFSet ω T X := mem_hoelderBMFSet_iff.mpr
-    (signedLift_mem_hoelderClass hPsi_T hy'i hy'c ((dist_invElem_zero hyi).trans_le hyd.le))
+  have hf : u.signedLift y ∈ hoelderBMFSet ω T X := mem_hoelderBMFSet_iff.mpr <| by
+    rw [funext (u.signedLift_apply y), hu_eq]
+    exact signedLift_mem_hoelderClass hPsi_T hyi hyc hyd.le
+  have hg : u.signedLift (invElem y) ∈ hoelderBMFSet ω T X := mem_hoelderBMFSet_iff.mpr <| by
+    rw [funext (u.signedLift_apply (invElem y)), hu_eq]
+    exact signedLift_mem_hoelderClass hPsi_T hy'i hy'c ((dist_invElem_zero hyi).trans_le hyd.le)
   have hzero_u : ∀ i : Fin n, ∫ s in B i, u s ∂μT = 0 := fun i ↦ by
-    change (∫ s : T in B i, truncatedRadialPsi ω xbar (x i₀) R ε Rbar s.1 ∂μT) = 0
+    simp only [u, BoundedMeasurableFun.ofHoelder_apply]
     rw [setIntegral_comap_volume_preimage_eq hT_meas measurableSet_closedBall (hB i)]
     exact setIntegral_closedBall_truncatedRadialPsi_eq_zero ω hε hRε hi₀ hRbar_mem hRbar_eq
       (hsep i)
@@ -780,7 +790,9 @@ theorem le_optimalRecoveryError_uniformRecovery_of_separation
     (Λ := fun h : BoundedMeasurableFun T X ↦ h.compNonexpansive P P.nonexpansive)
     (W := hoelderBMFSet ω T X) (I := meanValueInfo P μT B) hf hg hI
   let tbar : T := ⟨xbar, hxbar⟩
-  have hut : u tbar = ballAvg ω ε (xbar - x i₀) := truncatedRadialPsi_self ω hε hRε hi₀ hRbar_mem
+  have hut : u tbar = ballAvg ω ε (xbar - x i₀) := by
+    rw [BoundedMeasurableFun.ofHoelder_apply]
+    exact truncatedRadialPsi_self ω hε hRε hi₀ hRbar_mem
   have hnn : 0 ≤ ballAvg ω ε (xbar - x i₀) := ballAvg_nonneg ω ε _
   have hdist : 2 * ballAvg ω ε (xbar - x i₀) ≤ dist
       ((u.signedLift y).compNonexpansive P P.nonexpansive)
@@ -891,7 +903,7 @@ theorem nonvacuity_uniformRecovery_two_centers :
   refine ⟨hx, ε₀, hε₀_pos, fun ε hε hε_le ↦ ?_⟩
   rcases hsep_all hε hε_le with ⟨hB, hRε, hsep⟩
   have hex : ∃ y : ℝ, IsInvertibleElem y ∧ IsConvexElem y ∧ y ≠ 0 :=
-    ⟨1, ⟨-1, by norm_num⟩, isConvexElem_of_module 1, one_ne_zero⟩
+    ⟨1, isInvertibleElem_iff.mpr ⟨-1, by norm_num⟩, isConvexElem_of_module 1, one_ne_zero⟩
   rw [optimalRecoveryError_uniformRecovery_eq_of_separation (ω := ModulusOfContinuity.id)
     (ConvexifyingOperator.id ℝ) x hxbar hi₀ hR_le hmax hε hRε hB hsep hex,
     sSup_min_domain_ballAvg_eq_ballAvg ModulusOfContinuity.id x hxbar hi₀ hR_le hmax hε hB,

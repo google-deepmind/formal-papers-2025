@@ -25,14 +25,14 @@ Section 1 of Rodrigo Mendoza-Smith, *Geometric Data Valuation via Leverage Score
 
 - **Unregularized leverage scores and normalized valuation**: for a data matrix
   `X : Matrix n d ℝ`, the leverage score `leverageValuationScore X i = x_iᵀ (Xᵀ X)⁻¹ x_i`
-  (Equation `(eq:leverage-score)`) and normalized valuation
-  `leverageValuation X i = ℓ_i / ∑ j, ℓ_j` (Equation `(eq:valuation-score)`), together with their
+  (Eq. (6), `main.tex:211-214`) and normalized valuation
+  `leverageValuation X i = ℓ_i / ∑ j, ℓ_j` (Eq. (7), `main.tex:222-225`), together with their
   orthonormal-basis polar representation when `X.rank = Fintype.card d`, proving
   `∑ i, ℓ_i = Fintype.card d`, `0 ≤ ℓ_i ≤ 1`, and `∑ i, π_i = 1`.
 - **Ridge leverage scores and normalized ridge valuation**: for `lam > 0`, the ridge leverage
   score `ridgeLeverageScore X lam i = x_iᵀ (Xᵀ X + lam • I)⁻¹ x_i`, statistical dimension
   `statDim X lam = ∑ i, ℓ_i^{(lam)}`, and normalized ridge valuation
-  `ridgeLeverageValuation X lam i = ℓ_i^{(lam)} / statDim X lam` (Equation `(eq:ridge-leverage)`),
+  `ridgeLeverageValuation X lam i = ℓ_i^{(lam)} / statDim X lam` (Eq. (9), `main.tex:256-261`),
   including the strict interval bounds `ℓ_i^{(lam)} ∈ (0, 1)` for nonzero rows and
   `0 < statDim X lam < Fintype.card d`.
 - **Coalition utility functions and optimal experimental design**: subspace-span utility
@@ -59,10 +59,10 @@ Section 1 of Rodrigo Mendoza-Smith, *Geometric Data Valuation via Leverage Score
 
 ## Source correspondence
 `main.tex` (`arXiv:2511.02100v1`):
-- `\label{eq:leverage-score}` (lines 211–214): `leverageValuationScore`
-- `\label{eq:valuation-score}` (lines 222–225): `leverageValuation`
-- `\label{eq:ridge-leverage}` (lines 256–261): `Matrix.ridgeLeverageScore`, `ridgeLeverageValuation`
-- Section 1 D- and A-optimality rank-one identities (lines 263–297):
+- Eq. (6) (`main.tex:211-214`): `leverageValuationScore`
+- Eq. (7) (`main.tex:222-225`): `leverageValuation`
+- Eq. (9) (`main.tex:256-261`): `Matrix.ridgeLeverageScore`, `ridgeLeverageValuation`
+- Section 1 D- and A-optimality rank-one identities (`main.tex:263-297`):
   `dOptimalUtility_insert_sub`, `dOptimalUtility_insert_sub_pos`,
   `aOptimalUtility_insert_sub`, `aOptimalUtility_insert_sub_pos`
 
@@ -320,7 +320,7 @@ end RidgeValuation
 
 section CoalitionUtilities
 
-/-- The subspace-span coalition utility `U(S) = span {x_i : i ∈ S}` (`Theorem \ref{th:axioms}`). -/
+/-- The subspace-span coalition utility `U(S) = span {x_i : i ∈ S}` (Theorem 1, `main.tex:237`). -/
 def spanUtility {n d : Type*} (X : Matrix n d ℝ) (S : Finset n) : Submodule ℝ (d → ℝ) :=
   Submodule.span ℝ ((fun i : n ↦ X i) '' (S : Set n))
 

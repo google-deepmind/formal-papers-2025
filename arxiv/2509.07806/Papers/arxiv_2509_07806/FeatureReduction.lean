@@ -38,7 +38,7 @@ non-degenerate witnesses live in `Papers.arxiv_2509_07806.RidgeAndWitness`.
 * Rank-$p$ 2L-FUSE reduction and $p = 1$ case (lines 411–424): `truncatedShapeFactor`,
   `shapeMatrix_truncatedShapeFactor`, `nodalInterpolant_truncatedShapeFactor_eq_reducedFeatureMap`,
   `ridgePredictor_truncatedShapeFactor_eq_reducedFeatureMap`, `reducedFeatureMap_one_apply_zero`.
-* Remark 3.1 (`\label{diag}`, lines 427–430): `shapeEigenvalues_diagonal_of_antitone`,
+* Remark 3.1 (lines 427–430): `shapeEigenvalues_diagonal_of_antitone`,
   `nodalInterpolant_twoLayeredKernel_smul_one`, `twoLayeredKernel_diagonal_eq_coordPrefixProj`,
   `nodalInterpolant_diagonal_eq_coordPrefixProj`, `ridgePredictor_diagonal_eq_coordPrefixProj`.
 

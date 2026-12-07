@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Adrienne M. Propp, Jonas A. Actor, Elise
    Walker, Houman Owhadi, Nathaniel Trask, Daniel M. Tartakovsky, "Discovery of Probabilistic
-   Dirichlet-to-Neumann Maps on Graphs", arXiv:2506.02337 (v1),
+   Dirichlet-to-Neumann Maps on Graphs", arXiv:2506.02337 (v2),
    https://arxiv.org/abs/2506.02337. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the a-priori mean-squared error (MSE) and high-probability pointwise
 absolute error bounds in Section 3.5 (`\label{sec:error}`, Theorem 2 / `\label{lem:error}`) of
 Propp et al., *Discovery of Probabilistic Dirichlet-to-Neumann Maps on Graphs*
-(`arXiv:2506.02337v1`).
+(`arXiv:2506.02337v2`).
 
 ## Main declarations
 

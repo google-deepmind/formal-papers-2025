@@ -16,11 +16,11 @@ public import Papers.arxiv_2512_24196.DiagEvenProducts
 public import Papers.arxiv_2512_24196.DiagInfiniteOps
 
 /-!
-# Diagonal $E_\pm$-Operator Exchange Laws (`arXiv:2512.24196v1`, Section 4.3, Lemmas 4.24–4.29)
+# Diagonal $E_\pm$-Operator Exchange Laws (`arXiv:2512.24196v2`, Section 4.3, Lemmas 4.24–4.29)
 
 Formalization of the six diagonal $E_\pm$-exchange lemmas of Section 4.3 (lines 2503–2660) of
 Yijie Lin, *"On the 1-leg Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"*
-(`arXiv:2512.24196v1`), proved under standard Lean axioms:
+(`arXiv:2512.24196v2`), proved under standard Lean axioms:
 
 1. **Single-step diagonal exchange laws and middle-block operators**: `singleStep_*`,
    `diagMidStep2`, `diagMidBlock4`, and `diagMidChain`.

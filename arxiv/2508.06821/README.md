@@ -1,5 +1,7 @@
 # On a Novel Approach to Nonexpansive Mappings (`arXiv:2508.06821v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 of Anish Banerjee, Hiranmoy Garai, Pratikshan Mondal, and Lakshmi Kanta Dey, *On a novel approach
 to nonexpansive mappings* (`arXiv:2508.06821v1`).

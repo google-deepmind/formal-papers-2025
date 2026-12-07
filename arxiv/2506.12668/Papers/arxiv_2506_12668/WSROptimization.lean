@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Sibo Zhang, Bruno Clerckx, David Vargas,
 "SIC-Free Rate-Splitting Multiple Access: Constellation-Constrained Optimization and Application
-to Large-Scale Systems", arXiv:2506.12668 (v1), https://arxiv.org/abs/2506.12668v1.
+to Large-Scale Systems", arXiv:2506.12668 (v2), https://arxiv.org/abs/2506.12668v2.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,12 +23,12 @@ import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
 /-!
-# Weighted Sum-Rate Optimization for SIC-Free and SIC-Based RSMA (`arXiv:2506.12668v1`)
+# Weighted Sum-Rate Optimization for SIC-Free and SIC-Based RSMA (`arXiv:2506.12668v2`)
 
 Formalization of Section IV-A (`\label{Section_precoding_opt}` / Weighted Sum-Rate Optimization)
 and Appendix A of Sibo Zhang, Bruno Clerckx, and David Vargas,
 *SIC-Free Rate-Splitting Multiple Access: Constellation-Constrained Optimization and Application
-to Large-Scale Systems* (`arXiv:2506.12668v1`, `main.tex`).
+to Large-Scale Systems* (`arXiv:2506.12668v2`, `main.tex`).
 
 ## Main declarations
 
@@ -378,7 +378,7 @@ private lemma misoInner_eq_star_dotProduct (h : Fin nT → ℂ) (p : Fin nT → 
 
 /-- Pairwise exponential distance weight
 $w_{m,l}(\mathbf{P}) = \exp\bigl(-|\mathbf{h}^H \mathbf{P} \mathbf{d}_{m,l}|^2 / (2\sigma^2)\bigr)$
-in Eq. (23) of `arXiv:2506.12668v1`, bridged to `InformationTheory.pairwiseExpWeight`. -/
+in Eq. (23) of `arXiv:2506.12668v2`, bridged to `InformationTheory.pairwiseExpWeight`. -/
 noncomputable abbrev pairwiseExpWeight (h : Fin nT → ℂ) (P : Matrix (Fin nT) (Fin S) ℂ)
     (d : Fin M → Fin M → Fin S → ℂ) (σSq : ℝ) (m l : Fin M) : ℝ :=
   InformationTheory.pairwiseExpWeight h P d σSq m l

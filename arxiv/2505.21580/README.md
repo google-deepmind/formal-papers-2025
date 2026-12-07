@@ -1,14 +1,16 @@
 # A Pure Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Anum Fatima and Gesine Reinert
-- **Preprint**: `arXiv:2505.21580v1` (<https://arxiv.org/abs/2505.21580>)
+- **Preprint**: `arXiv:2505.21580v3` (<https://arxiv.org/abs/2505.21580>)
 - **Root Lean Module**: `Papers.arxiv_2505_21580` (`Papers/arxiv_2505_21580.lean`)
 
 ## Scope
 
 This directory formalizes the mathematical definitions, constructions, intermediate lemmas,
 propositions, theorems, corollaries, and theoretical remarks in Sections 2, 3, 5, and Supplementary
-Material Sections A, E, and F of `arXiv:2505.21580v1` inside `namespace Papers.arxiv_2505_21580`.
+Material Sections A, E, and F of `arXiv:2505.21580v3` inside `namespace Papers.arxiv_2505_21580`.
 All formalized declarations hold under **standard Lean axioms** (`propext`, `Classical.choice`,
 `Quot.sound`), with zero custom axioms and zero external megatheorems.
 
@@ -51,7 +53,7 @@ All formalized declarations hold under **standard Lean axioms** (`propext`, `Cla
     Florentine marriage, and Lusseau's dolphins). Note also that the passing prose mention of
     Proposition 2 of Xu and Reinert (2021) for fixed-graph multinomial asymptotics of edge
     resampling (Section 5, line 455) is background discussion rather than a theorem proved in
-    `arXiv:2505.21580v1`.
+    `arXiv:2505.21580v3`.
 
 ## Canonical Shared Carriers
 
@@ -77,7 +79,7 @@ All definitions and theorems are stated directly on shared upstream carriers:
 
 ## Module Map
 
-| Module | Contents | Source Sections (`arXiv:2505.21580v1`) |
+| Module | Contents | Source Sections (`arXiv:2505.21580v3`) |
 |:--- |:--- |:--- |
 | `Papers/arxiv_2505_21580/Defs.lean` | `IRG` odds representation, `ERMM`, Poissonised `DCSBM`, `setEdge`, `edgeDiff`, `maxEdgeDiffNorm` | Sections 2.1, 3, E |
 | `Papers/arxiv_2505_21580/KernelStatistic.lean` | `irgSiteSteinOp`, `irgSteinOp`, `steinDiscrepancy`, `kernelSteinDiscrepancy`, `irgGKSS`, `irgGKSSSq`, `resampledIrgGKSSSq`, `irgGKSSPValue` | Sections 2.2–2.3, 3.1–3.4, 5, F |
@@ -96,7 +98,7 @@ statements) are documented in `## Formalization Notes`.
 ## Formalization Notes
 
 The notes below record places where a compiled statement or intermediate algebraic expression in
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`) requires an additional non-degeneracy hypothesis or a
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`) requires an additional non-degeneracy hypothesis or a
 corrected algebraic coefficient/sign, together with the compiling Lean 4 counterexamples and amended
 theorems in `namespace Papers.arxiv_2505_21580`.
 
@@ -104,7 +106,7 @@ theorems in `namespace Papers.arxiv_2505_21580`.
 
 ### 1. Symmetric Edge Probabilities (`p_s = 1 / 2`) in Theorem 5.2 and the Variance Lower Bound
 
-- **Source location (`arXiv:2505.21580v1`)**:
+- **Source location (`arXiv:2505.21580v3`)**:
   - Section 5, Theorem 5.2 (Eq. (10), `Paper_arXiv.tex` lines 425–431), and
   - Supplementary Material Section A, Eq. (19) (`Paper_arXiv.tex` lines 643–645 and 850–852).
 - **Description**:
@@ -150,7 +152,7 @@ theorems in `namespace Papers.arxiv_2505_21580`.
 
 ### 2. Diagonal Stein Gram Formula and Propagated Diagonal Moments in Section A
 
-- **Source location (`arXiv:2505.21580v1`)**:
+- **Source location (`arXiv:2505.21580v3`)**:
   - Supplementary Material Section A, Eqs. (22)–(23) (`Paper_arXiv.tex` lines 737–753), the
     diagonal mean and variance formulas (lines 821–825), and lines 826–842.
 - **Description**:
@@ -181,7 +183,7 @@ theorems in `namespace Papers.arxiv_2505_21580`.
 
 ### 3. Off-Diagonal Stein Gram Variance Coefficient in Section A
 
-- **Source location (`arXiv:2505.21580v1`)**:
+- **Source location (`arXiv:2505.21580v3`)**:
   - Supplementary Material Section A, off-diagonal variance formula (`Paper_arXiv.tex` lines
     806–808) and line 841.
 - **Description**:
@@ -205,7 +207,7 @@ theorems in `namespace Papers.arxiv_2505_21580`.
 
 ### 4. Sign in the Cross-Expectation Stein Comparison Identity
 
-- **Source location (`arXiv:2505.21580v1`)**:
+- **Source location (`arXiv:2505.21580v3`)**:
   - Supplementary Material Section E, cross-expectation comparison identity (`Paper_arXiv.tex` line
     1802).
 - **Description**:
@@ -228,7 +230,7 @@ theorems in `namespace Papers.arxiv_2505_21580`.
 - **Copyright**: Copyright © 2026 Anum Fatima, Gesine Reinert (retained under CC BY 4.0; the source
   preprint notes: *"For the purpose of Open Access, the authors have applied a CC BY public
   copyright licence to any Author Accepted Manuscript version arising from this submission."*).
-- **Source**: <https://arxiv.org/abs/2505.21580> (`arXiv:2505.21580v1`, `stat.ML` / `cs.LG` /
+- **Source**: <https://arxiv.org/abs/2505.21580> (`arXiv:2505.21580v3`, `stat.ML` / `cs.LG` /
   `math.ST` / `stat.TH`, 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)
   (<https://creativecommons.org/licenses/by/4.0/>, legal code:
@@ -237,7 +239,7 @@ theorems in `namespace Papers.arxiv_2505_21580`.
   (Section 5 of CC BY 4.0; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2505_21580.lean` and
   `Papers/arxiv_2505_21580/*.lean`) and companion `README.md` are an AI-generated mathematical
-  formalization adapted from `arXiv:2505.21580v1`. Mathematical definitions, statements, and proofs
+  formalization adapted from `arXiv:2505.21580v3`. Mathematical definitions, statements, and proofs
   have been translated into Lean 4 and organized into modular theories.
 - **Non-Endorsement**: No endorsement by, or affiliation with, the original authors or copyright
   holders is implied.

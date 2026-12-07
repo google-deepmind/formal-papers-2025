@@ -18,8 +18,8 @@ import Mathlib.Data.Finset.Card
 /-!
 # Unlocking Pairs of $2$-Classes of Size at Least `5`: Phase 1 and $3$-Clean Activation
 
-This module formalizes the first part of Lemma `\label{lem:locked_classes3}` in Section 3.5
-(`\label{sec:weaklyclean}`) of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for
+This module formalizes the first part of Lemma 31 in Section 3.5 of Nicolas Bousquet and
+Daniel W. Cranston, *A Linear Kernel for
 Independent Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`): shared token-jumping
 combinators, the symmetric Phase 1 pair-clearing theorem for two size-`≥ 5` $2$-classes sharing a
 key vertex, and Phase 3 activation when the clean target set `I` is $3$-clean.
@@ -946,7 +946,7 @@ private lemma return_at_most_two_threeClean {G : SimpleGraph V} [DecidableRel G.
         (hM_ne m₁ hm₁M).1 (hM_ne m₁ hm₁M).2 hadj.symm)
       (fun f hf ↦ hF_no_M f hf m₁ hm₁M) (fun f hf ↦ hF_no_M f hf m₂ hm₂M)
 
-/-- Phase 3 activation for $3$-clean independent sets in Lemma `\label{lem:locked_classes3}`:
+/-- Phase 3 activation for $3$-clean independent sets in Lemma 31:
 if `Y_C = {j₁, j₂} ⊆ I_s` is locked and some $2$-class of size at least `5` sharing a key vertex
 with another $2$-class of size at least `5` can be unlocked from `I_s`, then `I_s` reconfigures to
 `(I_s.erase j₁).erase j₂ ∪ {i₁, i₂}`. -/

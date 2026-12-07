@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Disha Shetty, Supriyo Dutta, Palak Chawla,
    Akshaya Jayashankar, Jordi Riu, Jan Nogué, K. Sugisaki, V. S. Prasannaa, "Do quantum linear
    solvers offer advantage for networks-based system of linear equations?", arXiv:2509.00913
-   (v1), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2509.00913. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 This module formalizes Section V, Figure 5 (`gHCG.png`), Remarks 1–2, Claims 1–2, and the
 complete-graph graduation comparison from Table III of Shetty et al., *"Do quantum linear solvers
-offer advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v1`).
+offer advantage for networks-based system of linear equations?"* (`arXiv:2509.00913v4`).
 
 We define $G_a^m$ directly on `SimpleGraph.uniformHammingGraph m a` and prove its exact Laplacian
 spectrum $\{k a \mid 0 \le k \le m\}$ via commuting coordinate-averaging and orthogonal projection

@@ -36,7 +36,7 @@ import TauCeti.Probability.Moments.Covariance
 
 This module formalizes Lemma 3 (`\label{lemmaint2}`, `\eqref{bdint}`, `\eqref{bdint2}`,
 `\eqref{cdef1}`) of Subsection 2.2 of Simona Diaconu, *Moment Inequalities for
-Suprema of Gaussian Random Processes* (`arXiv:2504.12478v1`), under standard Lean axioms.
+Suprema of Gaussian Random Processes* (`arXiv:2504.12478v2`), under standard Lean axioms.
 
 ## Main declarations
 

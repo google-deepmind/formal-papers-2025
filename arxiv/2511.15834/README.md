@@ -1,10 +1,12 @@
 # Formalization of *Circularity and Symmetries of $p$ and $p^{2}$-polygons*
 
-Formalization in Lean 4 of Rolf Haag's preprint *"Circularity and Symmetries of $p$ and $p^{2}$-polygons"* (`arXiv:2511.15834v1`, compiled source `p_und_pQuadrat_merged_for_Arxiv.tex`), classifying and enumerating rotational equivalence classes of Hamiltonian $p$- and $p^{2}$-polygons by reflection-axis symmetry and $p$-circularity.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Rolf Haag's preprint *"Circularity and Symmetries of $p$ and $p^{2}$-polygons"* (`arXiv:2511.15834v2`, compiled source `p_und_pQuadrat_merged_for_Arxiv.tex`), classifying and enumerating rotational equivalence classes of Hamiltonian $p$- and $p^{2}$-polygons by reflection-axis symmetry and $p$-circularity.
 
 ## Formalization Notes
 
-Notes on mathematical discrepancies observed while formalizing Rolf Haag's preprint *"Circularity and Symmetries of $p$ and $p^{2}$-polygons"* (`arXiv:2511.15834v1`, `p_und_pQuadrat_merged_for_Arxiv.tex`). All counterexamples and corrected statements below are verified in [`ExamplesAndTables.lean`](Papers/arxiv_2511_15834/ExamplesAndTables.lean) and [`PrimeSquareCircular.lean`](Papers/arxiv_2511_15834/PrimeSquareCircular.lean) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Notes on mathematical discrepancies observed while formalizing Rolf Haag's preprint *"Circularity and Symmetries of $p$ and $p^{2}$-polygons"* (`arXiv:2511.15834v2`, `p_und_pQuadrat_merged_for_Arxiv.tex`). All counterexamples and corrected statements below are verified in [`ExamplesAndTables.lean`](Papers/arxiv_2511_15834/ExamplesAndTables.lean) and [`PrimeSquareCircular.lean`](Papers/arxiv_2511_15834/PrimeSquareCircular.lean) under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Table 1 ($p = 13$): Missing Trailing Digit in $|X_0(13)|$
 
@@ -34,7 +36,7 @@ Notes on mathematical discrepancies observed while formalizing Rolf Haag's prepr
 - **Title**: *Circularity and Symmetries of $p$ and $p^{2}$-polygons*
 - **Author(s)**: Rolf Haag
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2511.15834 (`arXiv:2511.15834v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2511.15834 (`arXiv:2511.15834v2`); arXiv math.CO (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

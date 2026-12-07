@@ -1,5 +1,7 @@
 # On the `dib`-Chromatic Number of a Digraph (`arXiv:2511.08807v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Juan José Montellano-Ballesteros and Christian Rubio-Montiel,
 *On the dib-chromatic number of a digraph* (`arXiv:2511.08807v1`), proved entirely under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Digraph` carriers from

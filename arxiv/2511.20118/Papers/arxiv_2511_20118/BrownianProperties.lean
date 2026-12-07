@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémy Degenne, David Ledvinka, Etienne
-   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v1,
+   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v2,
    https://arxiv.org/abs/2511.20118. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ all-order double-factorial Kolmogorov moment identities, multivariate Gaussian t
 characterizations, covariance and independent-increment criteria, scaling and weak Markov
 invariance, and Blumenthal's zero-one law from Sections 1, 4.3, and 5 of Rémy Degenne, David
 Ledvinka, Etienne Marion, and Peter Pfaffelhuber, *"Formalization of Brownian motion in Lean"*
-(`arXiv:2511.20118v1`), verified under standard Lean axioms.
+(`arXiv:2511.20118v2`), verified under standard Lean axioms.
 
 ## Main declarations
 

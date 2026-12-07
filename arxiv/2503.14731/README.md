@@ -1,20 +1,22 @@
 # Active Leakage Cancellation in Single Qubit Gates (`arXiv:2503.14731`)
 
-Lean 4 formalization of the analytical theory in *Active Leakage Cancellation in Single Qubit Gates* by Ben Chiaro and Yaxing Zhang (`arXiv:2503.14731v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the analytical theory in *Active Leakage Cancellation in Single Qubit Gates* by Ben Chiaro and Yaxing Zhang (`arXiv:2503.14731v2`).
 
 ## Source & Attribution
 
 - **Title**: *Active Leakage Cancellation in Single Qubit Gates*
 - **Author(s)**: Ben Chiaro, Yaxing Zhang
 - **Copyright**: Copyright © 2025 Ben Chiaro, Yaxing Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.14731 (`arXiv:2503.14731v1`); DOI: https://doi.org/10.1103/4kz9-w97h
+- **Source**: https://arxiv.org/abs/2503.14731 (`arXiv:2503.14731v2`); DOI: https://doi.org/10.1103/4kz9-w97h
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-All analytical models, pulse-spectrum identities, perturbative leakage-cancellation derivations, and Ramsey Error Filter (REF) calibration theorems in Sections 2–3, Appendices A–B, and Supplemental Material §1 of `arXiv:2503.14731v1` are formalized in `namespace Papers.arxiv_2503_14731` (under `Papers/arxiv_2503_14731/`) and verified without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Experimental superconducting-qubit measurements and numerical simulations (Section 4 and Supplemental Material §§2–4) are outside the scope of this formalization.
+All analytical models, pulse-spectrum identities, perturbative leakage-cancellation derivations, and Ramsey Error Filter (REF) calibration theorems in Sections 2–3, Appendices A–B, and Supplemental Material §1 of `arXiv:2503.14731v2` are formalized in `namespace Papers.arxiv_2503_14731` (under `Papers/arxiv_2503_14731/`) and verified without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Experimental superconducting-qubit measurements and numerical simulations (Section 4 and Supplemental Material §§2–4) are outside the scope of this formalization.
 
 ## Module Structure
 

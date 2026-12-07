@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan De Gregorio, David Sánchez, Raúl
    Toral, "Information-theoretic analysis of temporal dependence in discrete stochastic
-   processes: Application to precipitation predictability", arXiv:2510.11276 (v1),
+   processes: Application to precipitation predictability", arXiv:2510.11276 (v2),
    https://arxiv.org/abs/2510.11276, DOI: https://doi.org/10.1063/5.0307092. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 Formalization of the second part of Appendix B (`\label{sec:AppB}`, Eqs. (B12)–(B16), Fig. 8
 `\label{fig:m=2}`) of Juan De Gregorio, David Sánchez, and Raúl Toral, *"Information-theoretic
 analysis of temporal dependence in discrete stochastic processes: Application to precipitation
-predictability"* (`arXiv:2510.11276v1`), formalized under standard Lean axioms, together with
+predictability"* (`arXiv:2510.11276v2`), formalized under standard Lean axioms, together with
 sharp repairs and two compiling counterexamples (`prop6CexAProcess`, `prop6CexBProcess`) for the
 unlabelled second Proposition of Appendix B (Proposition 6), a verification of the Fig. 8
 benchmark, and a joint intended-domain non-vacuity theorem.
@@ -60,7 +60,7 @@ benchmark, and a joint intended-domain non-vacuity theorem.
 ## Source correspondence
 
 Corresponds to Appendix B (`\label{sec:AppB}`, Eqs. (B12)–(B16), Fig. 8 `\label{fig:m=2}`) of
-`main_v1.tex` (`arXiv:2510.11276v1`). See `README.md#formalization-notes` for the
+`main_v1.tex` (`arXiv:2510.11276v2`). See `README.md#formalization-notes` for the
 Proposition 6 counterexamples (`prop6CexAProcess`, `prop6CexBProcess`) and repaired hypotheses.
 -/
 

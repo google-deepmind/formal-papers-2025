@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the piecewise `C²` strictly increasing generating function `phi` from Section 2 of
 *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness*
-(`arXiv:2508.04392v1`), glued from `shapeS` on gaps `G^j` and `shapeP` on intervals `I^j`.
+(`arXiv:2508.04392v2`), glued from `shapeS` on gaps `G^j` and `shapeP` on intervals `I^j`.
 
 ## Main declarations
 

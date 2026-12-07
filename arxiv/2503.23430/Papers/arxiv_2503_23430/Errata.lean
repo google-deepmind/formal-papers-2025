@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youngjun Song, Youngsik Hwang, Jonghun Lee,
    Heechang Lee, Dong-Young Lim, "DGSAM: Domain Generalization via Individual Sharpness-Aware
-   Minimization", arXiv:2503.23430 (v1), https://arxiv.org/abs/2503.23430. Original paper
+   Minimization", arXiv:2503.23430 (v2), https://arxiv.org/abs/2503.23430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Measure.TotalVariation.Countable
 
 Self-contained genuine-carrier counterexamples for the mathematical discrepancies identified in
 Song, Hwang, Lee, Lee, and Lim, *DGSAM: Domain Generalization via Individual Sharpness-Aware
-Minimization*, `arXiv:2503.23430v1`, each satisfying all standing and local assumptions of the
+Minimization*, `arXiv:2503.23430v2`, each satisfying all standing and local assumptions of the
 corresponding claim.
 
 ## Main declarations

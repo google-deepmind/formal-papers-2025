@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulin Aubert, Etienne Chevalier, Vathana
-   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v1),
+   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v2),
    https://arxiv.org/abs/2511.02518, DOI: https://doi.org/10.1080/1350486X.2026.2671725.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,7 +22,7 @@ the coupled underlying trajectories (`IsControlledStateTrajectory`, Equations (2
 counting intensities, repaired Lemma 2.2 post-jump invariants (`IsPostJumpAnchorInvariant`), and
 Borel model regularity (`lamB, lamA, g, h, φ`) from Paulin Aubert, Etienne Chevalier, and Vathana
 Ly Vath, *Option market making with hedging-induced market impact*
-(`main.tex`, `arXiv:2511.02518v1`, §§2.1–2.3 & Appendix A.2).
+(`main.tex`, `arXiv:2511.02518v2`, §§2.1–2.3 & Appendix A.2).
 
 ## Main declarations
 

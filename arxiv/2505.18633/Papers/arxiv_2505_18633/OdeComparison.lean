@@ -4,7 +4,8 @@ module
    Makoto Nakamura, Takuma Yoshizumi, "Nonexistence of global weak solutions of Klein-Gordon
    equations with gauge variant semilinear terms in Friedmann-Lemaître-Robertson-Walker
    spacetimes", arXiv:2505.18633 (v1), https://arxiv.org/abs/2505.18633v1, © 2025 the authors,
-   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), without warranties. Modifications:
+   CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), without warranties
+   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement implied. See README.md. -/
 
 public import Papers.arxiv_2505_18633.Defs
@@ -21,6 +22,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.Topology.MetricSpace.Basic
 import TauCeti.Analysis.Distribution.DuBoisReymond
 import TauCeti.Analysis.SpecialFunctions.SmoothTransition
@@ -38,7 +40,8 @@ equation in FLRW spacetimes (`arXiv:2505.18633v1`, Section 2, Lemma 2.1 and `(Ca
   the supremum on $(0, \infty)$ to $[0, \infty)$ by right-continuity at $0$.
 * `Papers.arxiv_2505_18633.ode_positivity_comparison_ae_Ico`,
   `Papers.arxiv_2505_18633.ode_positivity_comparison_ae`,
-  `Papers.arxiv_2505_18633.ode_positivity_comparison`: positivity, lower exponential bound,
+  `Papers.arxiv_2505_18633.ode_positivity_comparison`,
+  `Papers.arxiv_2505_18633.ode_positivity_comparison_Ico`: positivity, lower exponential bound,
   superlinear threshold bound, and derivative monotonicity on $[0, T_0)$ and $[0, \infty)$.
 * `Papers.arxiv_2505_18633.ae_spatial_mass_ge_initial`: proves that for a global weak solution
   with finite speed of propagation and initial data above the threshold $S$, the spatial integral
@@ -46,7 +49,7 @@ equation in FLRW spacetimes (`arXiv:2505.18633v1`, Section 2, Lemma 2.1 and `(Ca
   every $t > 0$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_18633
 
@@ -93,11 +96,7 @@ private lemma fubini_triangle_integral {φ ψ : ℝ → ℝ} {t : ℝ} (ht : 0 �
     rw [intervalIntegral.integral_of_le hu.1.le, ← integral_const_mul,
       ← hinter, ← setIntegral_indicator measurableSet_Ioc]
     refine setIntegral_congr_fun measurableSet_Ioc fun s hs ↦ ?_
-    by_cases hsu : s ≤ u
-    · have hmem : s ∈ Ioc 0 u := ⟨hs.1, hsu⟩
-      simp [hsu, hmem]
-    · have hmem : s ∉ Ioc 0 u := fun h ↦ hsu h.2
-      simp [hsu, hmem]
+    by_cases hsu : s ≤ u <;> simp [hsu, hs.1]
   have hrhs : (∫ s in Ioc 0 t, ∫ u in Ioc 0 t,
       {q : ℝ × ℝ | q.2 ≤ q.1}.indicator (fun q ↦ φ q.1 * ψ q.2) (u, s)) =
       ∫ s in (0 : ℝ)..t, (∫ u in s..t, φ u) * ψ s := by
@@ -111,11 +110,7 @@ private lemma fubini_triangle_integral {φ ψ : ℝ → ℝ} {t : ℝ} (ht : 0 �
           ∫ u in Ioc 0 t, {q : ℝ × ℝ | q.2 ≤ q.1}.indicator (fun q ↦ φ q.1 * ψ q.2) (u, s) := by
         rw [← hinter, ← setIntegral_indicator measurableSet_Icc]
         refine setIntegral_congr_fun measurableSet_Ioc fun u hu ↦ ?_
-        by_cases hsu : s ≤ u
-        · have hcc : u ∈ Icc s t := ⟨hsu, hu.2⟩
-          simp [hsu, hcc]
-        · have hcc : u ∉ Icc s t := fun h ↦ hsu h.1
-          simp [hsu, hcc]
+        by_cases hsu : s ≤ u <;> simp [hsu, hu.2]
       have h3 : (∫ u in s..t, φ u * ψ s) = ∫ u in Icc s t, φ u * ψ s := by
         rw [intervalIntegral.integral_of_le hs.2, integral_Ioc_eq_integral_Ioo,
           ← integral_Icc_eq_integral_Ioo]
@@ -315,10 +310,8 @@ private lemma positivity_implies_exp_and_deriv_ge {T₀ c θ p N w₀ w₁ T_end
     have h1 : N ^ 2 * w r ≤ ((1 - θ) * b r * w r ^ (p - 1) - Msq r) * w r :=
       mul_le_mul_of_nonneg_right hPr.2.le hPr.1.le
     have h2 : 0 ≤ θ * b r * w r ^ (p - 1) * w r := by
-      have hb_r : 0 < b r := hb_pos r ⟨hr.1.le, lt_of_lt_of_le hr.2 hT_le⟩
-      have hrp : 0 ≤ w r ^ (p - 1) := Real.rpow_nonneg hPr.1.le (p - 1)
-      have hw_r : 0 ≤ w r := hPr.1.le
-      positivity
+      have := hb_pos r ⟨hr.1.le, lt_of_lt_of_le hr.2 hT_le⟩
+      have := Real.rpow_nonneg hPr.1.le (p - 1); have := hPr.1.le; positivity
     have h3 : N ^ 2 * w r ≤ g r := by rw [habs] at hode; linarith
     exact ⟨h3, le_trans (mul_nonneg (sq_nonneg N) hPr.1.le) h3⟩
   have hv_ge : ∀ s ∈ Ico 0 T_end, w₁ ≤ v s := by
@@ -528,14 +521,8 @@ theorem ode_positivity_comparison_ae_Ico {T₀ c θ p N w₀ w₁ : ℝ}
     have hthr' : ((N ^ 2 + Msq tStar) / ((1 - θ) * b tStar)) ^ (1 / (p - 1)) <
         w₀ * Real.exp (c * N * tStar) := by
       have h1 := mul_lt_mul_of_pos_right hthr (Real.exp_pos (c * N * tStar))
-      have hexp_cancel : Real.exp (-c * N * tStar) *
-          ((N ^ 2 + Msq tStar) / ((1 - θ) * b tStar)) ^ (1 / (p - 1)) *
-          Real.exp (c * N * tStar) =
-          ((N ^ 2 + Msq tStar) / ((1 - θ) * b tStar)) ^ (1 / (p - 1)) := by
-        rw [mul_right_comm, ← Real.exp_add]
-        have : -c * N * tStar + c * N * tStar = 0 := by ring
-        rw [this, Real.exp_zero, one_mul]
-      rwa [hexp_cancel] at h1
+      rwa [mul_right_comm, ← Real.exp_add,
+        show -c * N * tStar + c * N * tStar = 0 by ring, Real.exp_zero, one_mul] at h1
     have hlt_w : ((N ^ 2 + Msq tStar) / ((1 - θ) * b tStar)) ^ (1 / (p - 1)) < w tStar :=
       lt_of_lt_of_le hthr' hw_star
     set A := (N ^ 2 + Msq tStar) / ((1 - θ) * b tStar)
@@ -583,82 +570,166 @@ theorem ode_positivity_comparison_ae {c θ p N w₀ w₁ : ℝ}
     (ae_mono (Measure.restrict_mono Ioo_subset_Ioi_self le_rfl) hg_ode)
     t ⟨ht, by linarith⟩
 
-/-- **Lemma 2.1 (`C²` classical version on `[0, ∞)`)**: if `w ∈ C²(ℝ)` satisfies
-`c⁻² w''(t) + M^2(t) w(t) - b(t)|w(t)|^p ≥ 0` for all `t ≥ 0` with initial data `(w₀, w₁)`
-above the threshold, then for all `t ≥ 0`:
+/-- **Lemma 2.1 (`C²` classical version for `0 < T₀ ≤ ∞`)**: for `T₀ : WithTop ℝ` with
+`0 < T₀`, if `w ∈ C²([0, T₀))` satisfies `c⁻² w''(t) + M^2(t) w(t) - b(t)|w(t)|^p ≥ 0` on
+`[0, T₀)` with initial data `(w₀, w₁)` above the threshold, then for all `t ∈ [0, T₀)`:
 (1) `w(t) ≥ w₀ e^{cNt}`,
 (2) `(1 - θ) b(t) w(t)^{p-1} - M^2(t) > N^2`,
 (3) `c⁻² w''(t) - N^2 w(t) - θ b(t) w(t)^p ≥ 0`, and
 (4) `w'(t) ≥ w₁`. -/
-theorem ode_positivity_comparison {c θ p N w₀ w₁ : ℝ}
+theorem ode_positivity_comparison {T₀ : WithTop ℝ} {c θ p N w₀ w₁ : ℝ}
     {Msq b w : ℝ → ℝ}
+    (hT₀ : (0 : WithTop ℝ) < T₀)
     (hc : 0 < c) (hθ0 : 0 < θ) (hθ1 : θ < 1) (hp : 1 < p) (hN : 0 ≤ N)
-    (hM_cont : ContinuousOn Msq (Ici 0))
-    (hM_nonneg : ∀ t ≥ 0, 0 ≤ N ^ 2 + Msq t)
-    (hb_cont : ContinuousOn b (Ici 0))
-    (hb_pos : ∀ t ≥ 0, 0 < b t)
-    (hw₀ : 0 < w₀) (hw₁ : c * N * w₀ ≤ w₁)
-    (hthresh : ∀ t ≥ 0,
+    (hM_cont : ContinuousOn Msq {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀})
+    (hM_nonneg : ∀ t : ℝ, 0 ≤ t → (t : WithTop ℝ) < T₀ → 0 ≤ N ^ 2 + Msq t)
+    (hb_cont : ContinuousOn b {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀})
+    (hb_pos : ∀ t : ℝ, 0 ≤ t → (t : WithTop ℝ) < T₀ → 0 < b t)
+    (hw₁ : c * N * w₀ ≤ w₁)
+    (hthresh : ∀ t : ℝ, 0 ≤ t → (t : WithTop ℝ) < T₀ →
       Real.exp (-c * N * t) * ((N ^ 2 + Msq t) / ((1 - θ) * b t)) ^ (1 / (p - 1)) < w₀)
-    (hw_c2 : ContDiff ℝ 2 w)
-    (hw_init0 : w 0 = w₀) (hw_init1 : deriv w 0 = w₁)
-    (hw_ode : ∀ t ≥ 0, 0 ≤ c⁻¹ ^ 2 * deriv (deriv w) t + Msq t * w t - b t * |w t| ^ p) :
-    ∀ t ≥ 0,
+    (hw_c2 : ContDiffOn ℝ 2 w {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀})
+    (hw_init0 : w 0 = w₀)
+    (hw_init1 : derivWithin w {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀} 0 = w₁)
+    (hw_ode : ∀ t : ℝ, 0 ≤ t → (t : WithTop ℝ) < T₀ →
+      0 ≤ c⁻¹ ^ 2 * derivWithin
+          (derivWithin w {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀})
+          {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀} t +
+        Msq t * w t - b t * |w t| ^ p) :
+    ∀ t : ℝ, 0 ≤ t → (t : WithTop ℝ) < T₀ →
       w₀ * Real.exp (c * N * t) ≤ w t ∧
       N ^ 2 < (1 - θ) * b t * w t ^ (p - 1) - Msq t ∧
-      0 ≤ c⁻¹ ^ 2 * deriv (deriv w) t - N ^ 2 * w t - θ * b t * w t ^ p ∧
-      w₁ ≤ deriv w t := by
-  have hw_diff1 : Differentiable ℝ w := hw_c2.differentiable (by decide)
-  have hw_cont1 : Continuous (deriv w) := hw_c2.continuous_deriv (by decide)
-  have hw_c1_deriv : ContDiff ℝ 1 (deriv w) :=
-    (contDiff_succ_iff_deriv (n := (1 : ℕ))).mp hw_c2 |>.2.2
-  have hw_diff2 : Differentiable ℝ (deriv w) := hw_c1_deriv.differentiable one_ne_zero
-  have hw_cont2 : Continuous (deriv (deriv w)) := hw_c1_deriv.continuous_deriv le_rfl
-  let g : ℝ → ℝ := fun t ↦ c⁻¹ ^ 2 * deriv (deriv w) t
-  have hg_int : ∀ T ≥ 0, IntervalIntegrable g volume 0 T := fun T _ ↦
-    (continuous_const.mul hw_cont2).intervalIntegrable 0 T
-  have hv_eq : ∀ s : ℝ, deriv w s = w₁ + c ^ 2 * ∫ r in (0 : ℝ)..s, g r := by
-    intro s
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (a := (0 : ℝ)) (b := s) (f := deriv w) (f' := deriv (deriv w))
-      (fun r _ ↦ (hw_diff2 r).hasDerivAt) (hw_cont2.intervalIntegrable 0 s)
-    have hmul : c ^ 2 * ∫ r in (0 : ℝ)..s, g r = ∫ r in (0 : ℝ)..s, deriv (deriv w) r := by
-      dsimp [g]; rw [← intervalIntegral.integral_const_mul]
-      congr 1 with r; field_simp [hc.ne']
+      0 ≤ c⁻¹ ^ 2 * derivWithin
+          (derivWithin w {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀})
+          {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀} t -
+        N ^ 2 * w t - θ * b t * w t ^ p ∧
+      w₁ ≤ derivWithin w {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀} t := by
+  have hw₀ : 0 < w₀ := lt_of_le_of_lt (Real.rpow_nonneg (div_nonneg (hM_nonneg 0 le_rfl hT₀)
+    (mul_nonneg (sub_nonneg.mpr hθ1.le) (hb_pos 0 le_rfl hT₀).le)) _)
+    (by simpa using hthresh 0 le_rfl hT₀)
+  let J : Set ℝ := {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < T₀}
+  have hU : UniqueDiffOn ℝ J := by
+    cases T₀ with
+    | top =>
+      rw [show J = Ici (0 : ℝ) by ext s; simp [J, WithTop.coe_lt_top]]; exact uniqueDiffOn_Ici 0
+    | coe T =>
+      rw [show J = Ico (0 : ℝ) T by ext s; simp [J, WithTop.coe_lt_coe]]; exact uniqueDiffOn_Ico 0 T
+  have h1 := (contDiffOn_succ_iff_derivWithin (n := (1 : ℕ)) hU).mp hw_c2
+  have h2 := (contDiffOn_succ_iff_derivWithin (n := (0 : ℕ)) hU).mp h1.2.2
+  have hw_cont2 : ContinuousOn (derivWithin (derivWithin w J) J) J := h2.2.2.continuousOn
+  intro t ht0 htT₀
+  obtain ⟨T_end, hT_end_gt, hIcc_sub⟩ : ∃ T_end : ℝ, t < T_end ∧ Icc (0 : ℝ) T_end ⊆ J := by
+    cases T₀ with
+    | top => exact ⟨t + 1, by linarith, fun s hs ↦ ⟨hs.1, WithTop.coe_lt_top s⟩⟩
+    | coe T =>
+      have htT : t < T := WithTop.coe_lt_coe.mp htT₀
+      exact ⟨(t + T) / 2, by linarith,
+        fun s hs ↦ ⟨hs.1, WithTop.coe_lt_coe.mpr (by linarith [hs.2])⟩⟩
+  have hT_end_pos : 0 < T_end := lt_of_le_of_lt ht0 hT_end_gt
+  let g : ℝ → ℝ := fun s ↦ if s ≤ T_end then c⁻¹ ^ 2 * derivWithin (derivWithin w J) J s else 0
+  have hg_int_Icc : IntervalIntegrable g volume 0 T_end :=
+    ((hw_cont2.mono hIcc_sub).const_mul (c⁻¹ ^ 2)).congr
+      (fun s hs ↦ by simp only [g, hs.2, ↓reduceIte]) |>.intervalIntegrable_of_Icc hT_end_pos.le
+  have hg_int : ∀ T ≥ 0, IntervalIntegrable g volume 0 T := by
+    intro T hT
+    rcases le_total T T_end with hle | hge
+    · exact hg_int_Icc.mono_set (by
+        rw [uIcc_of_le hT, uIcc_of_le hT_end_pos.le]; exact Icc_subset_Icc_right hle)
+    · refine hg_int_Icc.trans ((intervalIntegrable_const (c := (0 : ℝ))).congr_ae ?_)
+      filter_upwards [ae_restrict_mem measurableSet_uIoc] with s hs
+      rw [uIoc_of_le hge] at hs; simp [g, not_le.mpr hs.1]
+  have hJ_nhds : ∀ r ∈ Ioo (0 : ℝ) T_end, J ∈ 𝓝 r := fun r hr ↦
+    mem_of_superset (Ioo_mem_nhds hr.1 hr.2) fun q hq ↦ hIcc_sub (Ioo_subset_Icc_self hq)
+  have hv_eq : ∀ s ∈ Icc (0 : ℝ) T_end,
+      derivWithin w J s = w₁ + c ^ 2 * ∫ r in (0 : ℝ)..s, g r := by
+    intro s hs
+    have hsub : Icc (0 : ℝ) s ⊆ J := (Icc_subset_Icc_right hs.2).trans hIcc_sub
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.1
+      (h1.2.2.continuousOn.mono hsub)
+      (fun r hr ↦ (h2.1 r (hsub (Ioo_subset_Icc_self hr))).hasDerivWithinAt.hasDerivAt
+        (hJ_nhds r ⟨hr.1, hr.2.trans_le hs.2⟩))
+      ((hw_cont2.mono (by rwa [uIcc_of_le hs.1])).intervalIntegrable)
+    have hmul :
+        c ^ 2 * ∫ r in (0 : ℝ)..s, g r = ∫ r in (0 : ℝ)..s, derivWithin (derivWithin w J) J r := by
+      rw [← intervalIntegral.integral_const_mul]
+      refine intervalIntegral.integral_congr fun r hr ↦ ?_
+      rw [uIcc_of_le hs.1] at hr; simp only [g, hr.2.trans hs.2, ↓reduceIte]; field_simp [hc.ne']
     linarith [hw_init1]
-  have hw_eq : ∀ t ≥ 0, w t = w₀ + w₁ * t + c ^ 2 * ∫ s in (0 : ℝ)..t, (t - s) * g s := by
-    intro t ht
-    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt
-      (a := (0 : ℝ)) (b := t) (f := w) (f' := deriv w)
-      (fun s _ ↦ (hw_diff1 s).hasDerivAt) (hw_cont1.intervalIntegrable 0 t)
-    have h_prim_int : IntervalIntegrable (fun u ↦ c ^ 2 * ∫ s in (0 : ℝ)..u, g s) volume 0 t :=
+  let w_ext : ℝ → ℝ := fun s ↦ w₀ + w₁ * s + c ^ 2 * ∫ r in (0 : ℝ)..s, (s - r) * g r
+  have hw_eq_ext : ∀ s ∈ Icc (0 : ℝ) T_end, w s = w_ext s := by
+    intro s hs
+    have hsub : Icc (0 : ℝ) s ⊆ J := (Icc_subset_Icc_right hs.2).trans hIcc_sub
+    have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.1
+      (hw_c2.continuousOn.mono hsub)
+      (fun r hr ↦ (h1.1 r (hsub (Ioo_subset_Icc_self hr))).hasDerivWithinAt.hasDerivAt
+        (hJ_nhds r ⟨hr.1, hr.2.trans_le hs.2⟩))
+      ((h1.2.2.continuousOn.mono (by rwa [uIcc_of_le hs.1])).intervalIntegrable)
+    have h_prim_int : IntervalIntegrable (fun u ↦ c ^ 2 * ∫ r in (0 : ℝ)..u, g r) volume 0 s :=
       ((continuousOn_primitive_nonneg hg_int).mono Icc_subset_Ici_self |>.const_mul
-        (c ^ 2)).intervalIntegrable_of_Icc ht
-    have h_int_v : ∫ s in (0 : ℝ)..t, deriv w s =
-        w₁ * t + c ^ 2 * ∫ u in (0 : ℝ)..t, ∫ s in (0 : ℝ)..u, g s := by
-      simp_rw [hv_eq]
-      rw [intervalIntegral.integral_add (continuous_const.intervalIntegrable 0 t) h_prim_int,
-        intervalIntegral.integral_const, smul_eq_mul, sub_zero,
-        intervalIntegral.integral_const_mul]
+        (c ^ 2)).intervalIntegrable_of_Icc hs.1
+    have h_int_v : ∫ r in (0 : ℝ)..s, derivWithin w J r =
+        w₁ * s + c ^ 2 * ∫ u in (0 : ℝ)..s, ∫ r in (0 : ℝ)..u, g r := by
+      have hcongr : ∫ r in (0 : ℝ)..s, derivWithin w J r =
+          ∫ r in (0 : ℝ)..s, (w₁ + c ^ 2 * ∫ q in (0 : ℝ)..r, g q) :=
+        intervalIntegral.integral_congr fun r hr ↦ by
+          rw [uIcc_of_le hs.1] at hr; exact hv_eq r ⟨hr.1, hr.2.trans hs.2⟩
+      rw [hcongr,
+        intervalIntegral.integral_add (continuous_const.intervalIntegrable 0 s) h_prim_int,
+        intervalIntegral.integral_const, smul_eq_mul, sub_zero, intervalIntegral.integral_const_mul]
       ring
-    rw [← double_integral_eq_sub_mul hg_int ht]; linarith [hw_init0]
-  have hae := ode_positivity_comparison_ae hc hθ0 hθ1 hp hN hM_cont hM_nonneg hb_cont hb_pos
-    hw₀ hw₁ hthresh hg_int hw_eq
-    (ae_restrict_of_forall_mem measurableSet_Ioi fun t ht ↦ hw_ode t ht.le)
-  intro t ht
-  obtain ⟨h1, h2, h4⟩ := hae t ht
-  have hw_pos : 0 < w t := lt_of_lt_of_le (mul_pos hw₀ (Real.exp_pos _)) h1
-  have habs : |w t| ^ p = w t ^ (p - 1) * w t := by
-    rw [abs_of_pos hw_pos, ← Real.rpow_add_one hw_pos.ne', sub_add_cancel]
+    dsimp [w_ext]; rw [← double_integral_eq_sub_mul hg_int hs.1]; linarith [hw_init0]
+  have hIco_sub : Ico (0 : ℝ) T_end ⊆ J := Ico_subset_Icc_self.trans hIcc_sub
+  have hode_ext : ∀ᵐ s ∂(volume.restrict (Ioo 0 T_end)),
+      0 ≤ g s + Msq s * w_ext s - b s * |w_ext s| ^ p := by
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hs_Icc : s ∈ Icc (0 : ℝ) T_end := Ioo_subset_Icc_self hs
+    rw [← hw_eq_ext s hs_Icc]
+    simpa [g, hs_Icc.2] using hw_ode s (hIcc_sub hs_Icc).1 (hIcc_sub hs_Icc).2
+  obtain ⟨h1_ext, h2_ext, h4_ext⟩ := ode_positivity_comparison_ae_Ico (T₀ := T_end) hc hθ0 hθ1 hp hN
+    (hM_cont.mono hIco_sub) (fun s hs ↦ hM_nonneg s (hIco_sub hs).1 (hIco_sub hs).2)
+    (hb_cont.mono hIco_sub) (fun s hs ↦ hb_pos s (hIco_sub hs).1 (hIco_sub hs).2)
+    hw₀ hw₁ (fun s hs ↦ hthresh s (hIco_sub hs).1 (hIco_sub hs).2) hg_int (fun _ _ ↦ rfl)
+    hode_ext t ⟨ht0, hT_end_gt⟩
+  have ht_Icc : t ∈ Icc (0 : ℝ) T_end := ⟨ht0, hT_end_gt.le⟩
+  have hw_eq_t : w t = w_ext t := hw_eq_ext t ht_Icc
+  dsimp [w_ext] at hw_eq_t; rw [← hw_eq_t] at h1_ext h2_ext
+  have hw_pos : 0 < w t := lt_of_lt_of_le (mul_pos hw₀ (Real.exp_pos _)) h1_ext
   have hp_eq : w t ^ p = w t ^ (p - 1) * w t := by
     rw [← Real.rpow_add_one hw_pos.ne', sub_add_cancel]
-  have h_ode := hw_ode t ht
-  rw [habs] at h_ode
-  have h_ineq : N ^ 2 * w t ≤ ((1 - θ) * b t * w t ^ (p - 1) - Msq t) * w t :=
-    mul_le_mul_of_nonneg_right h2.le hw_pos.le
-  refine ⟨h1, h2, ?_, ?_⟩
-  · rw [hp_eq]; linarith
-  · rwa [hv_eq t]
+  have h_ode := hw_ode t ht0 htT₀
+  rw [abs_of_pos hw_pos, hp_eq] at h_ode
+  have h_ineq := mul_le_mul_of_nonneg_right h2_ext.le hw_pos.le
+  exact ⟨h1_ext, h2_ext, by rw [hp_eq]; linarith, by rw [hv_eq t ht_Icc]; exact h4_ext⟩
+
+/-- **Lemma 2.1 (`C²` classical version on finite `[0, T₀)`)**: specialization of
+`ode_positivity_comparison` to finite `T₀ : ℝ` with `0 < T₀`. -/
+theorem ode_positivity_comparison_Ico {T₀ c θ p N w₀ w₁ : ℝ} {Msq b w : ℝ → ℝ}
+    (hT₀ : 0 < T₀) (hc : 0 < c) (hθ0 : 0 < θ) (hθ1 : θ < 1) (hp : 1 < p) (hN : 0 ≤ N)
+    (hM_cont : ContinuousOn Msq (Ico 0 T₀)) (hM_nonneg : ∀ t ∈ Ico 0 T₀, 0 ≤ N ^ 2 + Msq t)
+    (hb_cont : ContinuousOn b (Ico 0 T₀)) (hb_pos : ∀ t ∈ Ico 0 T₀, 0 < b t)
+    (hw₁ : c * N * w₀ ≤ w₁)
+    (hthresh : ∀ t ∈ Ico 0 T₀,
+      Real.exp (-c * N * t) * ((N ^ 2 + Msq t) / ((1 - θ) * b t)) ^ (1 / (p - 1)) < w₀)
+    (hw_c2 : ContDiffOn ℝ 2 w (Ico 0 T₀))
+    (hw_init0 : w 0 = w₀) (hw_init1 : derivWithin w (Ico 0 T₀) 0 = w₁)
+    (hw_ode : ∀ t ∈ Ico 0 T₀,
+      0 ≤ c⁻¹ ^ 2 * derivWithin (derivWithin w (Ico 0 T₀)) (Ico 0 T₀) t +
+        Msq t * w t - b t * |w t| ^ p) :
+    ∀ t ∈ Ico 0 T₀,
+      w₀ * Real.exp (c * N * t) ≤ w t ∧ N ^ 2 < (1 - θ) * b t * w t ^ (p - 1) - Msq t ∧
+      0 ≤ c⁻¹ ^ 2 * derivWithin (derivWithin w (Ico 0 T₀)) (Ico 0 T₀) t -
+        N ^ 2 * w t - θ * b t * w t ^ p ∧ w₁ ≤ derivWithin w (Ico 0 T₀) t := by
+  have hJ : {t : ℝ | 0 ≤ t ∧ (t : WithTop ℝ) < (T₀ : WithTop ℝ)} = Ico (0 : ℝ) T₀ := by
+    ext t; simp [WithTop.coe_lt_coe]
+  intro t ht
+  have hres := ode_positivity_comparison (T₀ := (T₀ : WithTop ℝ)) (WithTop.coe_pos.mpr hT₀)
+    hc hθ0 hθ1 hp hN (by rwa [hJ]) (fun s hs0 hsT ↦ hM_nonneg s ⟨hs0, WithTop.coe_lt_coe.mp hsT⟩)
+    (by rwa [hJ]) (fun s hs0 hsT ↦ hb_pos s ⟨hs0, WithTop.coe_lt_coe.mp hsT⟩) hw₁
+    (fun s hs0 hsT ↦ hthresh s ⟨hs0, WithTop.coe_lt_coe.mp hsT⟩) (by rwa [hJ]) hw_init0
+    (by rwa [hJ]) (fun s hs0 hsT ↦ by
+      have h := hw_ode s ⟨hs0, WithTop.coe_lt_coe.mp hsT⟩; rwa [hJ])
+    t ht.1 (WithTop.coe_lt_coe.mpr ht.2)
+  rwa [hJ] at hres
 
 private lemma ae_eq_affine_of_integral_deriv_deriv_mul_eq_zero {T : ℝ} (hT : 0 < T)
     {f : ℝ → ℝ} (hf : IntegrableOn f (Ioo 0 T))
@@ -982,8 +1053,8 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
     {u : ℝ → Space n → ℂ} {u₀ u₁ : Space n → ℂ}
     (hc : 0 < c) (hlam : 0 < lam) (hp : 1 < p) (hr₀ : 0 < r₀)
     (hθ0 : 0 < θ) (hθ1 : θ < 1) (hN : 0 ≤ N)
-    (ha_cont : Continuous a) (ha_pos : ∀ t ≥ 0, 0 < a t)
-    (hM_cont : Continuous Msq) (hM_nonneg : ∀ t ≥ 0, 0 ≤ N ^ 2 + Msq t)
+    (ha_cont : ContinuousOn a (Ici 0)) (ha_pos : ∀ t ≥ 0, 0 < a t)
+    (hM_cont : ContinuousOn Msq (Ici 0)) (hM_nonneg : ∀ t ≥ 0, 0 ≤ N ^ 2 + Msq t)
     (hu₀ : Integrable u₀ volume) (hu₁ : Integrable u₁ volume)
     (hS_bdd : BddAbove (Set.range fun t : Ioi (0 : ℝ) ↦
       Real.exp (-c * N * t.1) *
@@ -1000,7 +1071,7 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
     rw [show charRadius c a r₀ = fun t ↦ r₀ + ∫ s in (0 : ℝ)..t, c / a s from
       funext (charRadius_def c a r₀)]
     exact continuousOn_const.add (continuousOn_primitive_nonneg fun T hT ↦
-      (continuousOn_const.div ha_cont.continuousOn
+      (continuousOn_const.div (ha_cont.mono Icc_subset_Ici_self)
         (fun s (hs : s ∈ Icc 0 T) ↦ (ha_pos s hs.1).ne')).intervalIntegrable_of_Icc hT)
   have hb_cont : ContinuousOn (nlkgCoeffB n lam p c r₀ a) (Ici 0) := by
     rw [show nlkgCoeffB n lam p c r₀ a = fun t ↦
@@ -1009,16 +1080,13 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
       funext (nlkgCoeffB_def n lam p c r₀ a)]
     intro t ht
     have har_pos : 0 < a t * charRadius c a r₀ t ^ 2 :=
-      mul_pos (ha_pos t ht) (sq_pos_of_pos (charRadius_pos hc.le ha_cont.continuousOn
-        (fun s hs ↦ ha_pos s hs) hr₀ ht))
+      mul_pos (ha_pos t ht) (sq_pos_of_pos (charRadius_pos hc.le ha_cont ha_pos hr₀ ht))
     refine continuousWithinAt_const.div (continuousWithinAt_const.mul ?_)
       (mul_ne_zero (Real.rpow_pos_of_pos (unitBallVol_pos n) _).ne'
         (Real.rpow_pos_of_pos har_pos _).ne')
-    exact ((ha_cont.continuousAt.continuousWithinAt).mul ((hr_cont t ht).pow 2)).rpow_const
-      (Or.inl har_pos.ne')
+    exact ((ha_cont t ht).mul ((hr_cont t ht).pow 2)).rpow_const (Or.inl har_pos.ne')
   have hb_pos : ∀ t ≥ 0, 0 < nlkgCoeffB n lam p c r₀ a t := fun t ht ↦
-    nlkgCoeffB_pos hlam (ha_pos t ht)
-      (charRadius_pos hc.le ha_cont.continuousOn (fun s hs ↦ ha_pos s hs) hr₀ ht)
+    nlkgCoeffB_pos hlam (ha_pos t ht) (charRadius_pos hc.le ha_cont ha_pos hr₀ ht)
   let f_thr : ℝ → ℝ := fun t ↦ Real.exp (-c * N * t) *
     ((N ^ 2 + Msq t) / ((1 - θ) * nlkgCoeffB n lam p c r₀ a t)) ^ (1 / (p - 1))
   have hf_thr_cont : ContinuousOn f_thr (Ici 0) := by
@@ -1026,13 +1094,13 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
     have hden_pos : 0 < (1 - θ) * nlkgCoeffB n lam p c r₀ a t := mul_pos h1θ (hb_pos t ht)
     have hquot : ContinuousWithinAt
         (fun s ↦ (N ^ 2 + Msq s) / ((1 - θ) * nlkgCoeffB n lam p c r₀ a s)) (Ici 0) t :=
-      (continuousWithinAt_const.add hM_cont.continuousAt.continuousWithinAt).div
+      (continuousWithinAt_const.add (hM_cont t ht)).div
         (continuousWithinAt_const.mul (hb_cont t ht)) hden_pos.ne'
     exact ((Real.continuous_exp.comp
       (continuous_const.mul continuous_id)).continuousAt.continuousWithinAt).mul
       (hquot.rpow_const (Or.inr (by positivity)))
   have hthresh : ∀ t ≥ 0, f_thr t < weakInitialMass0 u₀ :=
-    threshold_lt_imp_forall_nonneg hf_thr_cont hS_bdd hS_lt
+    threshold_lt_imp_forall_nonneg hf_thr_cont hS_bdd (by rwa [← initialDataThreshold_def])
   have hw₀_pos : 0 < weakInitialMass0 u₀ := by
     have h0 := hthresh 0 le_rfl
     dsimp [f_thr] at h0; simp only [mul_zero, Real.exp_zero, one_mul] at h0
@@ -1047,29 +1115,23 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
     intro T hT
     let R_T := charRadius c a r₀ T + 1
     have hR_T_pos : 0 < R_T :=
-      by linarith [charRadius_pos hc.le ha_cont.continuousOn (fun s hs ↦ ha_pos s hs) hr₀ hT.le]
+      by linarith [charRadius_pos hc.le ha_cont (fun s hs ↦ ha_pos s hs) hr₀ hT.le]
     let K : Set (Space n) := Metric.closedBall (0 : Space n) (R_T + 1)
     have hK_meas : MeasurableSet K := Metric.isClosed_closedBall.measurableSet
     have hcomp_prod : IsCompact (Icc (0 : ℝ) T ×ˢ K) :=
       isCompact_Icc.prod (isCompact_closedBall (0 : Space n) (R_T + 1))
     have hsub_prod : Ioo (0 : ℝ) T ×ˢ K ⊆ Ici (0 : ℝ) ×ˢ univ :=
       prod_mono (Ioo_subset_Icc_self.trans Icc_subset_Ici_self) (subset_univ _)
-    have hu_int_prod : Integrable (Function.uncurry u)
-        ((volume.restrict (Ioo 0 T)).prod (volume.restrict K)) := by
-      rw [Measure.prod_restrict]
-      have h1 : IntegrableOn (Function.uncurry u) (Ioo 0 T ×ˢ K)
-          (volume.restrict (Ici (0 : ℝ) ×ˢ univ)) :=
-        (hsol.1.integrableOn_isCompact hcomp_prod).mono_set
+    have h_prod_int : ∀ {f : ℝ → Space n → ℂ},
+        LocallyIntegrable (Function.uncurry f) (volume.restrict (Ici (0 : ℝ) ×ˢ univ)) →
+        Integrable (Function.uncurry f) ((volume.restrict (Ioo 0 T)).prod (volume.restrict K)) :=
+      fun hf ↦ by
+        rw [Measure.prod_restrict]
+        have h1 := (hf.integrableOn_isCompact hcomp_prod).mono_set
           (prod_mono Ioo_subset_Icc_self subset_rfl)
-      rwa [IntegrableOn, Measure.restrict_restrict_of_subset hsub_prod] at h1
-    have hh_int_prod : Integrable (Function.uncurry h_nl)
-        ((volume.restrict (Ioo 0 T)).prod (volume.restrict K)) := by
-      rw [Measure.prod_restrict]
-      have h1 : IntegrableOn (Function.uncurry h_nl) (Ioo 0 T ×ˢ K)
-          (volume.restrict (Ici (0 : ℝ) ×ˢ univ)) :=
-        (hsol.2.1.integrableOn_isCompact hcomp_prod).mono_set
-          (prod_mono Ioo_subset_Icc_self subset_rfl)
-      rwa [IntegrableOn, Measure.restrict_restrict_of_subset hsub_prod] at h1
+        rwa [IntegrableOn, Measure.restrict_restrict_of_subset hsub_prod] at h1
+    have hu_int_prod := h_prod_int hsol.1
+    have hh_int_prod := h_prod_int hsol.2.1
     have hfps_T : ∀ᵐ t ∂(volume.restrict (Ioo 0 T)), ∀ᵐ x : Space n,
         charRadius c a r₀ t < ‖x‖ → u t x = 0 :=
       ae_mono (Measure.restrict_mono Ioo_subset_Ioi_self le_rfl) hfps
@@ -1077,13 +1139,11 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
         Integrable (u t) volume ∧ Integrable (h_nl t) volume ∧
         Integrable (fun x : Space n ↦ ‖u t x‖ ^ p) volume ∧
         (∫ x : Space n, u t x = ∫ x in K, u t x) ∧
-        (∫ x : Space n, h_nl t x = ∫ x in K, h_nl t x) ∧
-        ((∫ x : Space n, h_nl t x).re = -H t) := by
+        (∫ x : Space n, h_nl t x = ∫ x in K, h_nl t x) ∧ ((∫ x : Space n, h_nl t x).re = -H t) := by
       filter_upwards [ae_restrict_mem measurableSet_Ioo, hu_int_prod.prod_right_ae,
         hh_int_prod.prod_right_ae, hfps_T] with t ht hu_K hh_K hsupp_t
       have hr_le : charRadius c a r₀ t ≤ R_T + 1 := by
-        have hmono := charRadius_mono hc.le ha_cont.continuousOn (fun s hs ↦ ha_pos s hs) r₀
-          ht.1.le hT.le ht.2.le
+        have hmono := charRadius_mono hc.le ha_cont ha_pos r₀ ht.1.le hT.le ht.2.le
         dsimp [R_T]; linarith
       have hu_compl : ∀ᵐ x : Space n, x ∉ K → u t x = 0 := by
         filter_upwards [hsupp_t] with x hx hxK
@@ -1097,7 +1157,10 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
           filter_upwards [hu_compl] with x hx; by_cases hxK : x ∈ K <;> simp [hxK, hx])
       have hh_full : Integrable (h_nl t) volume :=
         (IntegrableOn.integrable_indicator hh_K hK_meas).congr (by
-          filter_upwards [hh_compl] with x hx; by_cases hxK : x ∈ K <;> simp [hxK, hx])
+          filter_upwards [hh_compl] with x hx
+          by_cases hxK : x ∈ K
+          · simp [hxK, h_nl]
+          · simpa [hxK] using (hx hxK).symm)
       have hup_full : Integrable (fun x : Space n ↦ ‖u t x‖ ^ p) volume := by
         have ha_ne : a t ^ (-((n : ℝ) * (p - 1) / 2)) ≠ 0 :=
           (Real.rpow_pos_of_pos (ha_pos t ht.1.le) _).ne'
@@ -1123,13 +1186,14 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
     let G : ℝ → ℝ := fun t ↦ if t ∈ Ioo 0 T then H t - Msq t * w t else 0
     have hG_int : ∀ T' ≥ 0, IntervalIntegrable G volume 0 T' := by
       obtain ⟨M, hM⟩ := isCompact_Icc.exists_bound_of_continuousOn
-        (hM_cont.continuousOn (s := Icc 0 T))
+        (hM_cont.mono Icc_subset_Ici_self)
       have hG_on : IntegrableOn G (Ioo 0 T) := by
-        refine (hH_int.sub (hw_int.bdd_mul (c := M) hM_cont.aestronglyMeasurable ?_)).congr ?_
-        · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-          exact hM t (Ioo_subset_Icc_self ht)
-        · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
-          simp only [G, ht, ↓reduceIte]; rfl
+        refine (hH_int.sub (hw_int.bdd_mul (c := M) ((hM_cont.mono
+          (Ioo_subset_Icc_self.trans Icc_subset_Ici_self)).aestronglyMeasurable measurableSet_Ioo)
+          (by filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+              exact hM t (Ioo_subset_Icc_self ht)))).congr ?_
+        filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
+        simp only [G, ht, ↓reduceIte]; rfl
       have hG_full : Integrable G volume :=
         (integrableOn_iff_integrable_of_support_subset (s := Ioo 0 T) fun t ht ↦ by
           by_contra hnot; dsimp [G] at ht
@@ -1152,8 +1216,7 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
           c⁻¹ ^ 2 * deriv η 0 * (∫ x : Space n, u₀ x).re -
             c⁻¹ ^ 2 * η 0 * (∫ x : Space n, u₁ x).re +
             ((∫ t in Ioo 0 T, (∫ x : Space n, u t x) *
-              (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
-                (Msq t : ℂ) * (η t : ℂ))) +
+              (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) + (Msq t : ℂ) * (η t : ℂ))) +
             ∫ t in Ioo 0 T, (∫ x : Space n, h_nl t x) * (η t : ℂ)).re = 0 := by
         let seq0 : ℕ → ℂ := fun m ↦
           let φ := (exists_spatial_cutoff n (by positivity : 0 < R_T + (m : ℝ))).choose
@@ -1166,8 +1229,7 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
             (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) + (Msq t : ℂ) * (η t : ℂ))) +
           ∫ t in Ioo 0 T, (∫ x : Space n, h_nl t x) * (η t : ℂ)
         have h_const_seq : ∀ m : ℕ,
-            c⁻¹ ^ 2 * deriv η 0 * (seq0 m).re -
-              c⁻¹ ^ 2 * η 0 * (seq1 m).re + I_time.re = 0 := by
+            c⁻¹ ^ 2 * deriv η 0 * (seq0 m).re - c⁻¹ ^ 2 * η 0 * (seq1 m).re + I_time.re = 0 := by
           intro m
           let φ := (exists_spatial_cutoff n (by positivity : 0 < R_T + (m : ℝ))).choose
           obtain ⟨hφ_c, hφ_comp, _, _, hφ_in, hφ_lap⟩ :=
@@ -1176,36 +1238,27 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
           have hsol_m := congrArg Complex.re (hsol.2.2 ψ
             ((hη_c.comp contDiff_fst).mul ((hφ_c.of_le (by simp)).comp contDiff_snd))
             (HasCompactSupport.intro (hη_comp.prod hφ_comp) fun q hq ↦ by
-              rw [mem_prod, not_and_or] at hq
-              dsimp [Function.uncurry, ψ, φ]
-              rcases hq with hq1 | hq2
-              · rw [image_eq_zero_of_notMem_tsupport hq1, zero_mul]
-              · rw [image_eq_zero_of_notMem_tsupport hq2, mul_zero]))
-          have hd1 : ∀ x : Space n,
-              deriv (fun t ↦ ψ t x) 0 = deriv η 0 * φ x := fun x ↦
+              rw [mem_prod, not_and_or] at hq; dsimp [Function.uncurry, ψ, φ]
+              rcases hq with hq1 | hq2 <;> simp [image_eq_zero_of_notMem_tsupport ‹_›]))
+          have hd1 : ∀ x : Space n, deriv (fun t ↦ ψ t x) 0 = deriv η 0 * φ x := fun x ↦
             ((hη_c.differentiable (by norm_num) 0).hasDerivAt.mul_const (φ x)).deriv
-          have hd2 : ∀ t x,
-              deriv (deriv (fun s ↦ ψ s x)) t = deriv (deriv η) t * φ x := by
+          have hd2 : ∀ t x, deriv (deriv (fun s ↦ ψ s x)) t = deriv (deriv η) t * φ x := by
             intro t x
-            have heq : (deriv fun s ↦ ψ s x) = fun s ↦ deriv η s * φ x := by
-              ext s
-              exact ((hη_c.differentiable (by norm_num) s).hasDerivAt.mul_const (φ x)).deriv
-            rw [heq]
+            rw [show (deriv fun s ↦ ψ s x) = fun s ↦ deriv η s * φ x from funext fun s ↦
+              ((hη_c.differentiable (by norm_num) s).hasDerivAt.mul_const (φ x)).deriv]
             exact ((hη1.differentiable one_ne_zero t).hasDerivAt.mul_const (φ x)).deriv
-          have hlap : ∀ t x, Δ (ψ t) x = η t * Δ φ x := fun t x ↦ by
-            change Δ (fun y ↦ η t • φ y) x = η t • Δ φ x
-            exact InnerProductSpace.laplacian_smul (η t) (hφ_c.of_le (by simp)).contDiffAt
+          have hlap : ∀ t x, Δ (ψ t) x = η t * Δ φ x := fun t x ↦
+            InnerProductSpace.laplacian_smul (η t) (hφ_c.of_le (by simp)).contDiffAt
           have ht0_1 : (((c⁻¹ ^ 2 : ℝ) : ℂ) *
               ∫ x : Space n, u₀ x * ((deriv (fun t ↦ ψ t x) 0 : ℝ) : ℂ)).re =
               c⁻¹ ^ 2 * deriv η 0 * (seq0 m).re := by
             have h1 : (∫ x : Space n, u₀ x * ((deriv (fun t ↦ ψ t x) 0 : ℝ) : ℂ)) =
                 ((deriv η 0 : ℝ) : ℂ) * seq0 m := by
-              simp_rw [hd1, Complex.ofReal_mul, ← mul_assoc,
-                mul_comm _ ((deriv η 0 : ℝ) : ℂ), mul_assoc]
-              rw [integral_const_mul]
+              simp_rw [hd1, Complex.ofReal_mul, ← mul_assoc, mul_comm _ ((deriv η 0 : ℝ) : ℂ),
+                mul_assoc]; rw [integral_const_mul]
             rw [h1, Complex.re_ofReal_mul, Complex.re_ofReal_mul, mul_assoc]
-          have ht0_2 : (((c⁻¹ ^ 2 : ℝ) : ℂ) *
-              ∫ x : Space n, u₁ x * (ψ 0 x : ℂ)).re = c⁻¹ ^ 2 * η 0 * (seq1 m).re := by
+          have ht0_2 : (((c⁻¹ ^ 2 : ℝ) : ℂ) * ∫ x : Space n, u₁ x * (ψ 0 x : ℂ)).re =
+              c⁻¹ ^ 2 * η 0 * (seq1 m).re := by
             have h1 : (∫ x : Space n, u₁ x * (ψ 0 x : ℂ)) = (η 0 : ℂ) * seq1 m := by
               dsimp [ψ, seq1]
               simp_rw [Complex.ofReal_mul, ← mul_assoc, mul_comm _ (η 0 : ℂ), mul_assoc]
@@ -1217,89 +1270,61 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
               ∫ t in Ioo 0 T, (∫ x : Space n, u t x) *
                 (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
                   (Msq t : ℂ) * (η t : ℂ)) := by
-            have hinter : Ioi (0 : ℝ) ∩ Ioo 0 T = Ioo 0 T := inter_eq_right.mpr Ioo_subset_Ioi_self
-            rw [← hinter, ← setIntegral_indicator measurableSet_Ioo]
-            refine setIntegral_congr_ae measurableSet_Ioi ?_
-            filter_upwards [ae_imp_of_ae_restrict h_ae_slice, ae_imp_of_ae_restrict hfps_T] with
-              t hsl hsupp_t ht_pos
-            by_cases ht_mem : t ∈ Ioo 0 T
-            · rw [indicator_of_mem ht_mem]
-              have h_in_x : (∫ x : Space n,
-                  u t x * (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv (fun s ↦ ψ s x)) t : ℝ) : ℂ) -
-                    (((a t)⁻¹ ^ 2 : ℝ) : ℂ) * (Δ (ψ t) x : ℂ) + (Msq t : ℂ) * (ψ t x : ℂ))) =
-                  ∫ x : Space n, u t x *
-                    (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
-                      (Msq t : ℂ) * (η t : ℂ)) := by
-                refine integral_congr_ae ?_
-                filter_upwards [hsupp_t ht_mem] with x hx
-                by_cases hxr : charRadius c a r₀ t < ‖x‖
-                · simp [hx hxr]
-                · push Not at hxr
-                  have hlt_R : ‖x‖ < R_T + (m : ℝ) := by
-                    have hmono := charRadius_mono hc.le ha_cont.continuousOn
-                      (fun s hs ↦ ha_pos s hs) r₀ ht_mem.1.le hT.le ht_mem.2.le
-                    dsimp [R_T]; linarith [show (0 : ℝ) ≤ (m : ℝ) from Nat.cast_nonneg m]
-                  rw [hd2 t, hlap t]
-                  dsimp [ψ, φ]
-                  rw [hφ_in x (Metric.mem_closedBall.mpr (by rw [dist_zero_right]; exact hlt_R.le)),
-                    hφ_lap x (Metric.mem_ball.mpr (by rw [dist_zero_right]; exact hlt_R))]
-                  simp
-              rw [h_in_x, integral_mul_const]
-            · rw [indicator_of_notMem ht_mem]
-              have ht_ge : T ≤ t := by
-                by_contra hlt; push Not at hlt; exact ht_mem ⟨ht_pos, hlt⟩
-              have hη_ev : η =ᶠ[𝓝 t] 0 := notMem_tsupport_iff_eventuallyEq.mp fun hm ↦
-                not_lt_of_ge ht_ge (hη_supp hm)
-              have hd2_0 : deriv (deriv η) t = 0 := by rw [(hη_ev.deriv).deriv_eq]; simp
-              have h0 : ∀ x : Space n,
-                  u t x * (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv (fun s ↦ ψ s x)) t : ℝ) : ℂ) -
-                    (((a t)⁻¹ ^ 2 : ℝ) : ℂ) * (Δ (ψ t) x : ℂ) + (Msq t : ℂ) * (ψ t x : ℂ)) = 0 := by
-                intro x
-                rw [hd2 t x, hlap t x]
-                dsimp [ψ]
-                rw [hη_ev.eq_of_nhds, hd2_0]
-                simp
-              simp_rw [h0]
-              exact integral_zero _ _
-          have h_Ioi_h : (∫ t in Ioi (0 : ℝ), ∫ x : Space n,
-              ((-lam * a t ^ (-((n : ℝ) * (p - 1) / 2)) * ‖u t x‖ ^ p : ℝ) : ℂ) * (ψ t x : ℂ)) =
-              ∫ t in Ioo 0 T, (∫ x : Space n, h_nl t x) * (η t : ℂ) := by
-            have hinter : Ioi (0 : ℝ) ∩ Ioo 0 T = Ioo 0 T := inter_eq_right.mpr Ioo_subset_Ioi_self
-            rw [← hinter, ← setIntegral_indicator measurableSet_Ioo]
+            rw [← show Ioi (0 : ℝ) ∩ Ioo 0 T = Ioo 0 T from inter_eq_right.mpr Ioo_subset_Ioi_self,
+              ← setIntegral_indicator measurableSet_Ioo]
             refine setIntegral_congr_ae measurableSet_Ioi ?_
             filter_upwards [ae_imp_of_ae_restrict hfps_T] with t hsupp_t ht_pos
             by_cases ht_mem : t ∈ Ioo 0 T
-            · rw [indicator_of_mem ht_mem]
-              have h_in_x : (∫ x : Space n,
-                  ((-lam * a t ^ (-((n : ℝ) * (p - 1) / 2)) * ‖u t x‖ ^ p : ℝ) : ℂ) * (ψ t x : ℂ)) =
-                  ∫ x : Space n, h_nl t x * (η t : ℂ) := by
-                refine integral_congr_ae ?_
-                filter_upwards [hsupp_t ht_mem] with x hx
-                by_cases hxr : charRadius c a r₀ t < ‖x‖
-                · simp [h_nl, hx hxr, Real.zero_rpow (by linarith : p ≠ 0)]
-                · push Not at hxr
-                  have hlt_R : ‖x‖ ≤ R_T + (m : ℝ) := by
-                    have hmono := charRadius_mono hc.le ha_cont.continuousOn
-                      (fun s hs ↦ ha_pos s hs) r₀ ht_mem.1.le hT.le ht_mem.2.le
-                    dsimp [R_T]; linarith [show (0 : ℝ) ≤ (m : ℝ) from Nat.cast_nonneg m]
-                  dsimp [ψ, φ, h_nl]
-                  rw [hφ_in x (Metric.mem_closedBall.mpr (by rw [dist_zero_right]; exact hlt_R)),
-                    mul_one]
-              rw [h_in_x, integral_mul_const]
+            · rw [indicator_of_mem ht_mem, ← integral_mul_const]
+              refine integral_congr_ae ?_
+              filter_upwards [hsupp_t ht_mem] with x hx
+              by_cases hxr : charRadius c a r₀ t < ‖x‖
+              · simp [hx hxr]
+              · push Not at hxr
+                have hlt_R : ‖x‖ < R_T + (m : ℝ) := by
+                  have hmono := charRadius_mono hc.le ha_cont ha_pos r₀
+                    ht_mem.1.le hT.le ht_mem.2.le
+                  dsimp [R_T]; linarith [show (0 : ℝ) ≤ (m : ℝ) from Nat.cast_nonneg m]
+                rw [hd2 t, hlap t]; dsimp [ψ, φ]
+                rw [hφ_in x (Metric.mem_closedBall.mpr (by rw [dist_zero_right]; exact hlt_R.le)),
+                  hφ_lap x (Metric.mem_ball.mpr (by rw [dist_zero_right]; exact hlt_R))]; simp
             · rw [indicator_of_notMem ht_mem]
-              have ht_ge : T ≤ t := by
-                by_contra hlt; push Not at hlt; exact ht_mem ⟨ht_pos, hlt⟩
+              have ht_ge : T ≤ t := by by_contra hlt; push Not at hlt; exact ht_mem ⟨ht_pos, hlt⟩
+              have hη_ev : η =ᶠ[𝓝 t] 0 := notMem_tsupport_iff_eventuallyEq.mp fun hm ↦
+                not_lt_of_ge ht_ge (hη_supp hm)
+              have hd2_0 : deriv (deriv η) t = 0 := by rw [(hη_ev.deriv).deriv_eq]; simp
+              simp_rw [hd2 t, hlap t]; dsimp [ψ]; simp [hη_ev.eq_of_nhds, hd2_0]
+          have h_Ioi_h : (∫ t in Ioi (0 : ℝ), ∫ x : Space n,
+              ((-lam * a t ^ (-((n : ℝ) * (p - 1) / 2)) * ‖u t x‖ ^ p : ℝ) : ℂ) *
+                (ψ t x : ℂ)) =
+              ∫ t in Ioo 0 T, (∫ x : Space n, h_nl t x) * (η t : ℂ) := by
+            rw [← show Ioi (0 : ℝ) ∩ Ioo 0 T = Ioo 0 T from inter_eq_right.mpr Ioo_subset_Ioi_self,
+              ← setIntegral_indicator measurableSet_Ioo]
+            refine setIntegral_congr_ae measurableSet_Ioi ?_
+            filter_upwards [ae_imp_of_ae_restrict hfps_T] with t hsupp_t ht_pos
+            by_cases ht_mem : t ∈ Ioo 0 T
+            · rw [indicator_of_mem ht_mem, ← integral_mul_const]
+              refine integral_congr_ae ?_
+              filter_upwards [hsupp_t ht_mem] with x hx
+              by_cases hxr : charRadius c a r₀ t < ‖x‖
+              · simp [h_nl, hx hxr, Real.zero_rpow (by linarith : p ≠ 0)]
+              · push Not at hxr
+                have hlt_R : ‖x‖ ≤ R_T + (m : ℝ) := by
+                  have hmono := charRadius_mono hc.le ha_cont ha_pos r₀
+                    ht_mem.1.le hT.le ht_mem.2.le
+                  dsimp [R_T]; linarith [show (0 : ℝ) ≤ (m : ℝ) from Nat.cast_nonneg m]
+                dsimp [ψ, φ, h_nl]
+                rw [hφ_in x (Metric.mem_closedBall.mpr (by rw [dist_zero_right]; exact hlt_R)),
+                  mul_one]
+            · rw [indicator_of_notMem ht_mem]
+              have ht_ge : T ≤ t := by by_contra hlt; push Not at hlt; exact ht_mem ⟨ht_pos, hlt⟩
               dsimp [ψ]
-              rw [image_eq_zero_of_notMem_tsupport fun hm ↦ not_lt_of_ge ht_ge (hη_supp hm)]
-              simp
+              rw [image_eq_zero_of_notMem_tsupport fun hm ↦ not_lt_of_ge ht_ge (hη_supp hm)]; simp
           simp only [Complex.add_re, Complex.sub_re, Complex.zero_re] at hsol_m
           rw [ht0_1, ht0_2, congrArg Complex.re h_Ioi_u, congrArg Complex.re h_Ioi_h] at hsol_m
-          dsimp only [I_time]
-          rw [Complex.add_re]
-          linarith
+          dsimp only [I_time]; rw [Complex.add_re]; linarith
         have h_lim_tot : Tendsto (fun m ↦
-            c⁻¹ ^ 2 * deriv η 0 * (seq0 m).re -
-              c⁻¹ ^ 2 * η 0 * (seq1 m).re + I_time.re) atTop
+            c⁻¹ ^ 2 * deriv η 0 * (seq0 m).re - c⁻¹ ^ 2 * η 0 * (seq1 m).re + I_time.re) atTop
             (𝓝 (c⁻¹ ^ 2 * deriv η 0 * (∫ x : Space n, u₀ x).re -
               c⁻¹ ^ 2 * η 0 * (∫ x : Space n, u₁ x).re + I_time.re)) :=
           ((tendsto_const_nhds.mul
@@ -1307,23 +1332,22 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
                 (tendsto_integral_mul_cutoff u₀ hu₀ hR_T_pos))).sub
             (tendsto_const_nhds.mul
               (Complex.continuous_re.continuousAt.tendsto.comp
-                (tendsto_integral_mul_cutoff u₁ hu₁ hR_T_pos)))).add
-            tendsto_const_nhds
+                (tendsto_integral_mul_cutoff u₁ hu₁ hR_T_pos)))).add tendsto_const_nhds
         rw [tendsto_congr h_const_seq] at h_lim_tot
-        dsimp [I_time] at h_lim_tot
         exact tendsto_nhds_unique h_lim_tot tendsto_const_nhds
-      obtain ⟨M_u, hM_u⟩ := isCompact_Icc.exists_bound_of_continuousOn
-        (((continuous_const.mul (Complex.continuous_ofReal.comp (hη1.continuous_deriv le_rfl))).add
-          ((Complex.continuous_ofReal.comp hM_cont).mul
-            (Complex.continuous_ofReal.comp hη_c.continuous))).continuousOn (s := Icc 0 T))
+      have h_u_contOn : ContinuousOn (fun t : ℝ ↦
+          ((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) + (Msq t : ℂ) * (η t : ℂ))
+          (Icc 0 T) :=
+        (continuousOn_const.mul (Complex.continuous_ofReal.comp
+          (hη1.continuous_deriv le_rfl)).continuousOn).add
+          ((Complex.continuous_ofReal.comp_continuousOn (hM_cont.mono Icc_subset_Ici_self)).mul
+            (Complex.continuous_ofReal.comp hη_c.continuous).continuousOn)
+      obtain ⟨M_u, hM_u⟩ := isCompact_Icc.exists_bound_of_continuousOn h_u_contOn
       have h_int_u_able : IntegrableOn (fun t ↦ (∫ x : Space n, u t x) *
           (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
             (Msq t : ℂ) * (η t : ℂ))) (Ioo 0 T) := by
         refine (hu_int_prod.integral_prod_left.congr ?_).mul_bdd (c := M_u)
-          (((continuous_const.mul
-            (Complex.continuous_ofReal.comp (hη1.continuous_deriv le_rfl))).add
-            ((Complex.continuous_ofReal.comp hM_cont).mul
-              (Complex.continuous_ofReal.comp hη_c.continuous))).aestronglyMeasurable) ?_
+          ((h_u_contOn.mono Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo) ?_
         · filter_upwards [h_ae_slice] with t ht; exact ht.2.2.2.1.symm
         · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
           exact hM_u t (Ioo_subset_Icc_self ht)
@@ -1337,8 +1361,7 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
         · filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
           exact hM_η t (Ioo_subset_Icc_self ht)
       have hu_re : (∫ t in Ioo 0 T, (∫ x : Space n, u t x) *
-          (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
-            (Msq t : ℂ) * (η t : ℂ))).re =
+          (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) + (Msq t : ℂ) * (η t : ℂ))).re =
           ∫ t in Ioo 0 T, ((∫ x : Space n, u t x) *
             (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
               (Msq t : ℂ) * (η t : ℂ))).re :=
@@ -1352,17 +1375,6 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
           ∫ t in Ioo 0 T, c ^ 2 * H t * η t = 0 := by
         have hmul_c2 := congrArg (fun x ↦ c ^ 2 * x) h_weak_re
         simp only [mul_zero] at hmul_c2
-        have hint1 : IntegrableOn (fun t ↦ (c⁻¹ ^ 2 * deriv (deriv η) t + Msq t * η t) * w t)
-            (Ioo 0 T) :=
-          (Complex.reCLM.integrable_comp h_int_u_able).congr (Eventually.of_forall fun t ↦ by
-            have h1 : (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
-                (Msq t : ℂ) * (η t : ℂ)) =
-                ((c⁻¹ ^ 2 * deriv (deriv η) t + Msq t * η t : ℝ) : ℂ) := by push_cast; ring
-            dsimp only; rw [Complex.reCLM_apply, h1, mul_comm, Complex.re_ofReal_mul])
-        have hint2 : IntegrableOn (fun t ↦ (-H t) * η t) (Ioo 0 T) :=
-          (Complex.reCLM.integrable_comp h_int_h_able).congr (by
-            filter_upwards [h_ae_slice] with t ht
-            rw [Complex.reCLM_apply, mul_comm, Complex.re_ofReal_mul, ht.2.2.2.2.2, mul_comm])
         have h_re_u : (∫ t in Ioo 0 T, ((∫ x : Space n, u t x) *
             (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv η) t : ℝ) : ℂ) +
               (Msq t : ℂ) * (η t : ℂ))).re) =
@@ -1418,14 +1430,14 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
       simp only [Pi.zero_apply, zero_mul, zero_sub, intervalIntegral.integral_const_mul] at hibp_W2
       obtain ⟨Mη2, hMη2⟩ := isCompact_Icc.exists_bound_of_continuousOn
         (hη_c.continuous.continuousOn (s := Icc 0 T))
-      have hcont_prod : Continuous fun t : ℝ ↦ c ^ 2 * Msq t * η t :=
-        (continuous_const.mul hM_cont).mul hη_c.continuous
-      obtain ⟨Mp, hMp⟩ := isCompact_Icc.exists_bound_of_continuousOn
-        (hcont_prod.continuousOn (s := Icc 0 T))
+      have hcont_prod : ContinuousOn (fun t : ℝ ↦ c ^ 2 * Msq t * η t) (Icc 0 T) :=
+        (continuousOn_const.mul (hM_cont.mono Icc_subset_Ici_self)).mul hη_c.continuous.continuousOn
+      obtain ⟨Mp, hMp⟩ := isCompact_Icc.exists_bound_of_continuousOn hcont_prod
       obtain ⟨M2, hM2⟩ := isCompact_Icc.exists_bound_of_continuousOn
         ((hη1.continuous_deriv le_rfl).continuousOn (s := Icc 0 T))
       have h_bdd_mp : IntegrableOn (fun t ↦ c ^ 2 * Msq t * η t * w t) (Ioo 0 T) :=
-        hw_int.bdd_mul (c := Mp) hcont_prod.aestronglyMeasurable
+        hw_int.bdd_mul (c := Mp)
+          ((hcont_prod.mono Ioo_subset_Icc_self).aestronglyMeasurable measurableSet_Ioo)
           (by filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
               exact hMp t (Ioo_subset_Icc_self ht))
       have h_bdd_w2 : IntegrableOn (fun t ↦ deriv (deriv η) t * w t) (Ioo 0 T) :=
@@ -1444,44 +1456,43 @@ theorem ae_spatial_mass_ge_initial {n : ℕ} (hn : 1 ≤ n)
               exact hMη2 t (Ioo_subset_Icc_self ht))) h_bdd_mp]
       have h_split_w : (∫ t in Ioo 0 T, (deriv (deriv η) t + c ^ 2 * Msq t * η t) * w t) =
           (∫ t in Ioo 0 T, deriv (deriv η) t * w t) +
-          ∫ t in Ioo 0 T, c ^ 2 * Msq t * η t * w t := by
+            ∫ t in Ioo 0 T, c ^ 2 * Msq t * η t * w t := by
         simp_rw [add_mul]; exact integral_add h_bdd_w2 h_bdd_mp
       have h_sub_int : (∫ t in Ioo 0 T, deriv (deriv η) t * (w t - W t)) =
-          (∫ t in Ioo 0 T, deriv (deriv η) t * w t) -
-          ∫ t in Ioo 0 T, deriv (deriv η) t * W t := by
+          (∫ t in Ioo 0 T, deriv (deriv η) t * w t) - ∫ t in Ioo 0 T, deriv (deriv η) t * W t := by
         simp_rw [mul_sub]
         exact integral_sub h_bdd_w2 (hW_int.bdd_mul (c := M2)
           (hη1.continuous_deriv le_rfl).aestronglyMeasurable
           (by filter_upwards [ae_restrict_mem measurableSet_Ioo] with t ht
               exact hM2 t (Ioo_subset_Icc_self ht)))
-      have h_W_int_eq : ∫ t in Ioo 0 T, deriv (deriv η) t * W t =
-          ∫ t in (0 : ℝ)..T, deriv (deriv η) t * W t := by
-        rw [intervalIntegral.integral_of_le hT.le, integral_Ioc_eq_integral_Ioo]
-      dsimp [W'] at hibp_W1 hibp_W2
-      rw [h_split_w] at h_w_id; rw [h_sub_int, h_W_int_eq, hibp_W1]; linarith
+      dsimp [W'] at hibp_W1 hibp_W2; rw [h_split_w] at h_w_id
+      rw [h_sub_int, show ∫ t in Ioo 0 T, deriv (deriv η) t * W t =
+        ∫ t in (0 : ℝ)..T, deriv (deriv η) t * W t by
+          rw [intervalIntegral.integral_of_le hT.le, integral_Ioc_eq_integral_Ioo], hibp_W1]
+      linarith
     have hG_ode : ∀ᵐ s ∂(volume.restrict (Ioo 0 T)),
         0 ≤ G s + Msq s * W s - nlkgCoeffB n lam p c r₀ a s * |W s| ^ p := by
       filter_upwards [ae_restrict_mem measurableSet_Ioo, h_ae_slice, hfps_T, hw_eq_W] with
         s hs hsl hsupp_s hW_s
       have h_holder := holder_ball_mass_le hn hlam hp
-        (charRadius_pos hc.le ha_cont.continuousOn (fun t ht ↦ ha_pos t ht) hr₀ hs.1.le)
+        (charRadius_pos hc.le ha_cont ha_pos hr₀ hs.1.le)
         (ha_pos s hs.1.le) hsl.1 hsl.2.2.1 hsupp_s
-      have hb_match : nlkgCoeffB n lam p 1 (charRadius c a r₀ s) (fun _ ↦ a s) 0 =
-          nlkgCoeffB n lam p c r₀ a s := by rw [nlkgCoeffB_def, nlkgCoeffB_def, charRadius_zero]
-      rw [hb_match] at h_holder
+      rw [show nlkgCoeffB n lam p 1 (charRadius c a r₀ s) (fun _ ↦ a s) 0 =
+        nlkgCoeffB n lam p c r₀ a s by rw [nlkgCoeffB_def, nlkgCoeffB_def, charRadius_zero]]
+        at h_holder
       have hG_s : G s = H s - Msq s * w s := ite_eq_left_iff.mpr fun hnot ↦ absurd hs hnot
       dsimp [w, H] at hG_s h_holder ⊢; rw [hG_s, ← hW_s]; linarith
     have hW_comp := ode_positivity_comparison_ae_Ico (T₀ := T) hc hθ0 hθ1 hp hN
-      (hM_cont.continuousOn.mono Ico_subset_Ici_self) (fun t ht ↦ hM_nonneg t ht.1)
+      (hM_cont.mono Ico_subset_Ici_self) (fun t ht ↦ hM_nonneg t ht.1)
       (hb_cont.mono Ico_subset_Ici_self) (fun t ht ↦ hb_pos t ht.1)
       hw₀_pos hw₁ (fun t ht ↦ hthresh t ht.1) hG_int (fun _ _ ↦ rfl) hG_ode
     filter_upwards [ae_restrict_mem measurableSet_Ioo, h_ae_slice, hw_eq_W] with t ht hsl hWt
     have hW_ge := (hW_comp t ⟨ht.1.le, ht.2⟩).1
-    have hexp_ge : 1 ≤ Real.exp (c * N * t) :=
-      Real.one_le_exp (mul_nonneg (mul_nonneg hc.le hN) ht.1.le)
+    have hexp_ge := Real.one_le_exp (mul_nonneg (mul_nonneg hc.le hN) ht.1.le)
     exact ⟨hsl.1, by rw [hWt]; nlinarith⟩
   have h_union : Ioi (0 : ℝ) = ⋃ k : ℕ, Ioo (0 : ℝ) ((k : ℝ) + 1) := by
     ext t; simp only [mem_Ioi, mem_iUnion, mem_Ioo]
     exact ⟨fun ht ↦ let ⟨k, hk⟩ := exists_nat_gt t; ⟨k, ht, by linarith⟩, fun ⟨_, ht, _⟩ ↦ ht⟩
   rw [h_union, ae_restrict_iUnion_iff]; exact fun k ↦ hT_bound ((k : ℝ) + 1) (by positivity)
+
 end Papers.arxiv_2505_18633

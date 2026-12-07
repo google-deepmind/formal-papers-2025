@@ -1,7 +1,9 @@
-# A Mathematical Model for a Universal Digital Quantum Computer (`arXiv:2503.13388v1`)
+# A Mathematical Model for a Universal Digital Quantum Computer (`arXiv:2503.13388v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of every mathematical definition, lemma, proposition, theorem, corollary, and
-concrete 3-qubit quantum circuit construction in `arXiv:2503.13388v1`, proved under **standard Lean
+concrete 3-qubit quantum circuit construction in `arXiv:2503.13388v5`, proved under **standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2503_13388`.
 
 ## Formalization Notes
@@ -9,7 +11,7 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.
 The notes below record statement discrepancies identified in the compiled LaTeX source
 `article_v5.tex` of Antonio Falcó, Daniela Falcó--Pomares, and
 Hermann G. Matthies, *"A mathematical model for a universal digital quantum computer with an
-application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v1`), together with the
+application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v5`), together with the
 corresponding Lean 4 counterexamples and amended statements in `namespace
 Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under standard Lean axioms.
 
@@ -17,7 +19,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 
 ### 1. Hilbert–Schmidt Norm of a Rank-One Outer Product (Sections 2.1.2 & 2.1.3)
 
-- **Source location**: `article_v5.tex` (`arXiv:2503.13388v1`), Section 2.1.2, line 368, and
+- **Source location**: `article_v5.tex` (`arXiv:2503.13388v5`), Section 2.1.2, line 368, and
   Section 2.1.3, line 414.
 - **Source statement**: Line 368 writes $\|\ket{\Psi}\bra{\Psi}\|_{\mathrm{HS}} = \|\Psi\|$ for
   $\Psi \in \mathbb{H}_N$, and line 414 writes $\|\ket{u}\bra{u}\|_{\mathrm{HS}} = \|u\|$ for a
@@ -39,7 +41,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 
 ### 2. Normalization and Ambient Dimension in the Bernoulli Observable Example (Section 2.1.4)
 
-- **Source location**: `article_v5.tex` (`arXiv:2503.13388v1`), Section 2.1.4, lines 554–575.
+- **Source location**: `article_v5.tex` (`arXiv:2503.13388v5`), Section 2.1.4, lines 554–575.
 - **Source statement**: For $A = \ket{u}\bra{u} \in \mathcal{M}_1(\mathbb{M}_N(\mathbb{C}))$ (where
   $\mathcal{M}_1(\mathbb{M}_N(\mathbb{C}))$ denotes the set of rank-one matrices, requiring $u \ne
   0$ on lines 399–416 without fixing $\|u\| = 1$), the example states $\sigma(A) = \{0, 1\}$ and
@@ -60,7 +62,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 
 ### 3. Computational-Basis Alignment and Non-Degeneracy of QPU / UDQC Observables (Sections 3.1, 3.3 & 4)
 
-- **Source location**: `article_v5.tex` (`arXiv:2503.13388v1`), Section 3.1, lines 647–664 and
+- **Source location**: `article_v5.tex` (`arXiv:2503.13388v5`), Section 3.1, lines 647–664 and
   725–773; Section 3.3, Example 1, lines 918–926; Section 4, Theorem 4.1
   (lines 1072–1081) and Theorem 4.6 (lines 1286–1293).
 - **Source statement**: A single-qubit QPU is defined as an arbitrary Hermitian matrix $A \in
@@ -98,7 +100,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 
 ### 4. Control-Bit Tuple Length in Lemma 4.9 (Section 4.2.1)
 
-- **Source location**: `article_v5.tex` (`arXiv:2503.13388v1`), Section 4.2.1, lines 1412 and
+- **Source location**: `article_v5.tex` (`arXiv:2503.13388v5`), Section 4.2.1, lines 1412 and
   1425–1427 (Lemma 4.9).
 - **Source statement**: For $2 \le \ell \le n$ and $\mathbf{z} \in \mathbb{Z}_2^{n - \ell + 1}$,
   states that $I_{2^{\ell - 1}} \otimes \mathsf{CC}_{\mathbf{z}}^{(1)} \in
@@ -123,7 +125,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 
 ### 5. Exact Quantum Circuit Length $2^n - 1$ When Rotation Angles Vanish (Sections 3.4 & 4.2)
 
-- **Source location**: `article_v5.tex` (`arXiv:2503.13388v1`), Section 3.4, lines 1020–1028, vs.
+- **Source location**: `article_v5.tex` (`arXiv:2503.13388v5`), Section 3.4, lines 1020–1028, vs.
   Section 4, lines 1076, 1290, and 1526 (Theorems 4.1 and 4.6).
 - **Source statement**: Section 3.4 defines a quantum circuit $(U_\ell, \dots, U_1)$ of length
   $\ell$ for $U \in \mathrm{U}(N)$ by requiring $U = I_N \iff \ell = 0$, $U_j \in \mathrm{QG}(N)
@@ -158,7 +160,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 
 ### 6. Angle Evaluations in the 3-Qubit Powers-of-Two Circuit (Section 4.3)
 
-- **Source location**: `article_v5.tex` (`arXiv:2503.13388v1`), Section 4.3, lines 1560, 1569, and
+- **Source location**: `article_v5.tex` (`arXiv:2503.13388v5`), Section 4.3, lines 1560, 1569, and
   1593.
 - **Source statement**: For the piecewise-constant density $\varrho$ of Section 4.3 with dyadic
   masses $1/3$ at $k \in \{1, 2, 4\}$ (preparing $\frac{1}{\sqrt{3}}(\ket{100} + \ket{010} +
@@ -189,7 +191,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 
 ### 7. State Subscript in the Tent-Density Law Display (Section 4.4)
 
-- **Source location**: `article_v5.tex` (`arXiv:2503.13388v1`), Section 4.4, line 1621.
+- **Source location**: `article_v5.tex` (`arXiv:2503.13388v5`), Section 4.4, line 1621.
 - **Source statement**: Writes $\mathbb{P}_{\rho_0}(\mathsf{A} = \lambda_{b_3(k)}) =
   \int_{k/2^3}^{(k+1)/2^3} \varrho(x)\,dx$ for $0 \le k \le 7$ with subscript $\rho_0$ rather than
   the evolved state $\mathcal{N}_{\rho_0}(\mathsf{U})$.
@@ -208,7 +210,7 @@ Papers.arxiv_2503_13388`. All counterexamples and repairs are proved under stand
 - **Title**: *A mathematical model for a universal digital quantum computer with an application to the Grover-Rudolph algorithm*
 - **Author(s)**: Antonio Falcó, Daniela Falcó--Pomares, Hermann G. Matthies
 - **Copyright**: Copyright © 2025 Antonio Falcó, Daniela Falcó--Pomares, Hermann G. Matthies (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.13388 (`arXiv:2503.13388v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2503.13388 (`arXiv:2503.13388v5`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

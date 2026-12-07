@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixtus Dakurah, "Topologically Invariant
-   Permutation Test", arXiv:2511.06153 (v1), https://arxiv.org/abs/2511.06153v1. Original paper
+   Permutation Test", arXiv:2511.06153 (v2), https://arxiv.org/abs/2511.06153v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,11 +16,11 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import TauCeti.AlgebraicTopology.SimplicialComplex.Skeleton
 
 /-!
-# Simplicial Graph Homology and Euler–Poincaré Formula (`arXiv:2511.06153v1`)
+# Simplicial Graph Homology and Euler–Poincaré Formula (`arXiv:2511.06153v2`)
 
 Formalization of Section 2.1 ("Simplical Complex and Simplicial k-chains", "Homology of a
 Simplicial Complex", and "Homology of Graphs") and the boundary matrix representation in Section 2.2
-of Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v1`), built on
+of Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v2`), built on
 `Papers.arxiv_2511_06153.Defs`. All results are proved under standard Lean axioms.
 
 ## Main declarations

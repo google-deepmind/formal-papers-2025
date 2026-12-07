@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liding Xu, Ye-Chao Liu, Sebastian Pokutta,
    "Convex semidefinite tensor optimization and quantum entanglement", arXiv:2511.05258,
-   https://arxiv.org/abs/2511.05258v2. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2511.05258v1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ Geometry of the real and complex positive-semidefinite (PSD) tensor cones
 $\mathrm{PSDT}_{\mathbb{F}}(\mathbf{d})$, compact factorization sizes, smooth lifting maps
 $\Psi$, separable quantum states $\mathrm{Sep}(\mathbf{d})$, and the unipartite reduction to
 matrix PSD cones for *Convex semidefinite tensor optimization and quantum entanglement*
-(`arXiv:2511.05258v2`).
+(`arXiv:2511.05258v1`).
 
 ## Main declarations
 
@@ -62,7 +62,7 @@ matrix PSD cones for *Convex semidefinite tensor optimization and quantum entang
 
 ## Source correspondence
 
-Corresponds to `paperv2.tex` (`arXiv:2511.05258v2`):
+Corresponds to `paperv2.tex` (`arXiv:2511.05258v1`):
 - Eq. (1), Eq. (2): `Papers.arxiv_2511_05258.realPsdtCone`,
   `Papers.arxiv_2511_05258.hermPsdtCone`, `Papers.arxiv_2511_05258.separableStates`,
   `Papers.arxiv_2511_05258.separableStates_eq_convexHull_pure`.

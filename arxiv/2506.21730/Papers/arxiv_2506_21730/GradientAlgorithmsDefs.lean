@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ discrete velocity recurrence, discrete Lyapunov energy, and one-step Lyapunov di
 for the inertial gradient algorithms with asymptotically vanishing viscosity and Hessian-driven
 damping on real Hilbert spaces from Section 1 and Section 3.1 of Zepeng Wang and Juan Peypouquet,
 *"Fast convex optimization via inertial systems with asymptotically vanishing viscosity and
-Hessian-driven damping"* (`arXiv:2506.21730v1`, `2025-07-17`).
+Hessian-driven damping"* (`arXiv:2506.21730v2`, `2025-07-17`).
 
 Discretizing the inertial dynamics with Hessian-driven damping at step parameter `h ∈ (0, 1 / √L]`
 and discrete velocity `v_k = (x_{k + 1} - x_k) / h` yields the accelerated gradient method `(AGM)`
@@ -50,7 +50,7 @@ counterexample refuting equality under all standing hypotheses.
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`):
+Read against `main.tex` (`arXiv:2506.21730v2`, `2025-07-17`):
 
 * Section 1, `(NAG)` (lines 77–84): `IsNAGSeq`, `isAGMSeq_one_iff_isNAGSeq`.
 * Section 3, Eq. (3.1), `(AGM)`, Eq. (3.4) (lines 299–325, 373–378): `agmVelocity`, `IsAGMSeq`,

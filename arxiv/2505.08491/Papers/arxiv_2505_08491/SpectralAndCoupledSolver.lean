@@ -15,6 +15,7 @@ public import Papers.arxiv_2505_08491.UNetArchitecture
 public import TauCeti.Analysis.InnerProductSpace.SingularValues
 
 import Mathlib.Topology.Order.Compact
+import Papers.arxiv_2505_08491.OperatorPreconditioning
 
 /-!
 # Empirical Risk Scaling, Jacobi Smoothing, Spectral Diagnostics, and Coupled 3D-1D Solver
@@ -27,8 +28,13 @@ upper-triangular preconditioning from Sections 5 and 6 of Dimola, Franco, and Zu
 1. **Diagonal-RMS normalization, $\alpha$-scaled empirical risk, and Jacobi smoothing**:
    diagonal root-mean-square norm $N_h^{-1/2} \|\mathrm{diag}(C)\|_2$ (`diagRMSNorm`,
    `meanDiagRMSNorm`), $\alpha$-scaled unsupervised empirical risk (`scaledEmpiricalRisk`,
-   `exists_isLeast_scaledEmpiricalRisk_u3PrecondAtRes`), and multi-step Jacobi pre- and
-   post-smoothing (`jacobiSmooth`, `prePostSmoothedPrecond`).
+   `exists_isLeast_scaledEmpiricalRisk_u3PrecondAtRes`, and finite-dimensional $\mathbb{R}^t$ /
+   unconstrained coercive and regularized variants
+   `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes`,
+   `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_closedBall`,
+   `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_univ_of_tendsto`,
+   `exists_isLeast_regularizedScaledEmpiricalRisk_u3PrecondVecAtRes_univ`), and multi-step Jacobi
+   pre- and post-smoothing (`jacobiSmooth`, `prePostSmoothedPrecond`).
 2. **SVD nullspace characterization, multidimensional DFT, and centered spectrum**:
    nullspace span by right singular vectors with $\sigma_i = 0$
    (`ker_toEuclideanLin_eq_span_rightSingularBasis_zero`), positive-semidefinite quadratic-form
@@ -40,17 +46,22 @@ upper-triangular preconditioning from Sections 5 and 6 of Dimola, Franco, and Zu
 3. **Logarithmic solver runtime scaling, batched ensemble stacking, and coupled 3D-1D solver**:
    runtime law $\log(N_h^p (c N_h)) = \log c + (p + 1) \log N_h$ (`log_totalSolverTime`,
    `log_totalSolverTime_ne_add_const`), batched ensemble tensor isomorphism and forward pass
-   (`batchStackEquiv`, `batchEvalPrecond`, `continuous_batchEvalPrecond_u3AtRes`, `batchedSpeedup`),
-   and two-step back-substitution block right preconditioning (`blockUpperTriMatrix`,
-   `coupledUpperTriPart_eq_blockUpperTriMatrix`, `inexactBlockRightPrecond`,
-   `sub_blockUpperTriMatrix_mulVec_inexactBlockRightPrecond`,
-   `inexactBlockRightPrecond_eq_inv_mulVec`, `coupled_inexactBlockRightPrecond_u3_fgmres`).
+   (`batchStackEquiv`, `batchEvalPrecond`, `continuous_batchEvalPrecond_u3AtRes`,
+   `continuous_batchEvalPrecond_u3VecAtRes`, `batchedSpeedup`), and two-step back-substitution block
+   right preconditioning (`blockUpperTriMatrix`, `coupledUpperTriPart_eq_blockUpperTriMatrix`,
+   `inexactBlockRightPrecond`, `sub_blockUpperTriMatrix_mulVec_inexactBlockRightPrecond`,
+   `inexactBlockRightPrecond_eq_inv_mulVec`, `coupled_inexactBlockRightPrecond_u3_fgmres`,
+   `coupled_inexactBlockRightPrecond_u3Vec_fgmres`).
 
 ## Main declarations
 
 - `diagRMSNorm`, `diagRMSNorm_pos_of_posDef`, `meanDiagRMSNorm`, `meanDiagRMSNorm_pos`,
   `scaledEmpiricalRisk`, `scaledEmpiricalRisk_nonneg`, `scaledEmpiricalRisk_eq_zero_of_scaled_inv`,
-  `exists_isLeast_scaledEmpiricalRisk_u3PrecondAtRes`.
+  `exists_isLeast_scaledEmpiricalRisk_u3PrecondAtRes`,
+  `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes`,
+  `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_closedBall`,
+  `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_univ_of_tendsto`,
+  `exists_isLeast_regularizedScaledEmpiricalRisk_u3PrecondVecAtRes_univ`.
 - `jacobiSmooth`, `jacobiSmooth_inv_mulVec`, `prePostSmoothedPrecond`,
   `prePostSmoothedPrecond_inv_mulVec`.
 - `mem_ker_toEuclideanLin_iff_mulVec_eq_zero`,
@@ -59,12 +70,14 @@ upper-triangular preconditioning from Sections 5 and 6 of Dimola, Franco, and Zu
   `ker_decoupled3DMatrix_eq_inf`, `multidimDFT`, `multidimDFT_zero_mode`,
   `sum_norm_sq_multidimDFT`, `centeredMultidimDFT`, `norm_centeredMultidimDFT`.
 - `totalSolverTime`, `log_totalSolverTime`, `log_totalSolverTime_ne_add_const`,
-  `batchStackEquiv`, `batchEvalPrecond`, `continuous_batchEvalPrecond_u3AtRes`, `batchedSpeedup`,
-  `batchedSpeedup_fin_one`, `one_lt_batchedSpeedup_iff`.
+  `batchStackEquiv`, `batchEvalPrecond`, `continuous_batchEvalPrecond_u3AtRes`,
+  `continuous_batchEvalPrecond_u3VecAtRes`, `batchedSpeedup`, `batchedSpeedup_fin_one`,
+  `one_lt_batchedSpeedup_iff`.
 - `blockUpperTriMatrix`, `coupledUpperTriPart_eq_blockUpperTriMatrix`,
   `isUnit_blockUpperTriMatrix`, `inexactBlockRightPrecond`,
   `sub_blockUpperTriMatrix_mulVec_inexactBlockRightPrecond`,
-  `inexactBlockRightPrecond_eq_inv_mulVec`, `coupled_inexactBlockRightPrecond_u3_fgmres`.
+  `inexactBlockRightPrecond_eq_inv_mulVec`, `coupled_inexactBlockRightPrecond_u3_fgmres`,
+  `coupled_inexactBlockRightPrecond_u3Vec_fgmres`.
 
 ## Source correspondence
 
@@ -72,10 +85,14 @@ upper-triangular preconditioning from Sections 5 and 6 of Dimola, Franco, and Zu
   - Section 5.1 (lines 586–593): `diagRMSNorm`, `diagRMSNorm_pos_of_posDef`, `meanDiagRMSNorm`,
     `meanDiagRMSNorm_pos`, `scaledEmpiricalRisk`, `scaledEmpiricalRisk_nonneg`,
     `scaledEmpiricalRisk_eq_zero_of_scaled_inv`,
-    `exists_isLeast_scaledEmpiricalRisk_u3PrecondAtRes`.
-  - Section 5.4 (`\label{sec:smoothing}`, lines 694–699): `jacobiSmooth`,
+    `exists_isLeast_scaledEmpiricalRisk_u3PrecondAtRes`,
+    `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes`,
+    `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_closedBall`,
+    `exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_univ_of_tendsto`,
+    `exists_isLeast_regularizedScaledEmpiricalRisk_u3PrecondVecAtRes_univ`.
+  - Section 5.4 (lines 694–699): `jacobiSmooth`,
     `jacobiSmooth_inv_mulVec`, `prePostSmoothedPrecond`, `prePostSmoothedPrecond_inv_mulVec`.
-  - Section 5.5 (lines 728–757, Fig. 6 `\label{fig:spectrum}`):
+  - Section 5.5 (lines 728–757, Fig. 6):
     `mem_ker_toEuclideanLin_iff_mulVec_eq_zero`,
     `ker_toEuclideanLin_eq_span_rightSingularBasis_zero`,
     `mem_ker_posSemidef_iff_dotProduct_eq_zero`, `ker_toEuclideanLin_add_smul_posSemidef`,
@@ -83,13 +100,14 @@ upper-triangular preconditioning from Sections 5 and 6 of Dimola, Franco, and Zu
     `sum_norm_sq_multidimDFT`, `centeredMultidimDFT`, `norm_centeredMultidimDFT`.
   - Sections 5.6 and 5.7 (lines 865, 1272–1295): `totalSolverTime`, `log_totalSolverTime`,
     `log_totalSolverTime_ne_add_const`, `batchStackEquiv`, `batchEvalPrecond`,
-    `continuous_batchEvalPrecond_u3AtRes`, `batchedSpeedup`, `batchedSpeedup_fin_one`,
-    `one_lt_batchedSpeedup_iff`.
-  - Section 6 (`\label{sec:coupled}`, `\label{eq:twosteps}`, lines 258–287, 1426–1437):
+    `continuous_batchEvalPrecond_u3AtRes`, `continuous_batchEvalPrecond_u3VecAtRes`,
+    `batchedSpeedup`, `batchedSpeedup_fin_one`, `one_lt_batchedSpeedup_iff`.
+  - Section 6 (Eq. (8), lines 258–287, 1426–1437):
     `blockUpperTriMatrix`, `coupledUpperTriPart_eq_blockUpperTriMatrix`,
     `isUnit_blockUpperTriMatrix`, `inexactBlockRightPrecond`,
     `sub_blockUpperTriMatrix_mulVec_inexactBlockRightPrecond`,
-    `inexactBlockRightPrecond_eq_inv_mulVec`, `coupled_inexactBlockRightPrecond_u3_fgmres`.
+    `inexactBlockRightPrecond_eq_inv_mulVec`, `coupled_inexactBlockRightPrecond_u3_fgmres`,
+    `coupled_inexactBlockRightPrecond_u3Vec_fgmres`.
 -/
 
 public section
@@ -99,7 +117,7 @@ namespace Papers.arxiv_2505_08491
 open scoped Matrix InnerProductSpace
 
 /-! ### 1. Diagonal-RMS Normalization, Scaled Empirical Risk, and Jacobi Smoothing
-(`\label{sec:smoothing}`) -/
+(Section 5.4) -/
 
 section EmpiricalRiskAndSmoothing
 open Matrix
@@ -254,7 +272,7 @@ theorem prePostSmoothedPrecond_inv_mulVec {n : ℕ} {A : Matrix (Fin n) (Fin n) 
 end EmpiricalRiskAndSmoothing
 
 /-! ### 2. SVD Nullspace, Positive-Semidefinite Kernels, and Multidimensional DFT
-(`\label{fig:spectrum}`) -/
+(Fig. 6) -/
 
 section SpectralAndDFT
 
@@ -500,7 +518,7 @@ theorem norm_centeredMultidimDFT {d N : ℕ} (V : (Fin d → Fin N) → ℂ)
 end SpectralAndDFT
 
 /-! ### 3. Runtime Scaling, Batched Ensemble Stacking, and Coupled 3D-1D Solver
-(`\label{sec:coupled}`) -/
+(Section 6) -/
 
 section ComplexityAndCoupledPreconditioning
 /-- Total iterative solver runtime model $T_{\mathrm{tot}} = N_h^p (c N_h)$. -/
@@ -680,6 +698,23 @@ private lemma continuous_sum_real {Θ ι : Type*} [TopologicalSpace Θ] (s : Fin
   | cons a s _ ih =>
     simp_rw [Finset.sum_cons]
     exact (hf a (Finset.mem_cons_self a s)).add (ih fun i hi ↦ hf i (Finset.mem_cons_of_mem hi))
+private lemma continuous_scaledEmpiricalRisk_of_continuous {Θ : Type*} [TopologicalSpace Θ]
+    {m n : ℕ} (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (d_h : Fin m → EuclideanSpace ℝ (Fin n))
+    (K : Fin m → Finset (EuclideanSpace ℝ (Fin n))) (α : ℝ)
+    (arch : Θ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin n))
+    (harch : ∀ (j : Fin m) (v : EuclideanSpace ℝ (Fin n)),
+      v ∈ K j → Continuous (fun θ : Θ ↦ arch θ v (d_h j))) :
+    Continuous (fun θ : Θ ↦ scaledEmpiricalRisk C d_h K α (arch θ)) := by
+  simp only [scaledEmpiricalRisk_def]
+  refine continuous_const.mul (continuous_sum_real _ fun j _ ↦ ?_)
+  refine continuous_const.mul (continuous_sum_real _ fun v hv ↦ ?_)
+  have hsq : (fun θ : Θ ↦ ‖v - α⁻¹ • (C j).toEuclideanLin (arch θ v (d_h j))‖ ^ 2) = fun θ ↦
+      ∑ i : Fin n, (v.ofLp i - α⁻¹ * ∑ k : Fin n, C j i k * (arch θ v (d_h j)).ofLp k) ^ 2 := by
+    ext θ; rw [EuclideanSpace.norm_sq_eq]; simp only [Real.norm_eq_abs, sq_abs]; rfl
+  rw [hsq]
+  refine continuous_sum_real _ fun i _ ↦ (continuous_const.sub (continuous_const.mul ?_)).pow 2
+  exact continuous_sum_real _ fun k _ ↦ continuous_const.mul
+    ((continuous_apply k).comp ((PiLp.continuous_ofLp 2 _).comp (harch j v hv)))
 private lemma exists_isLeast_scaledEmpiricalRisk_of_continuous {Θ : Type*} [TopologicalSpace Θ]
     {m n : ℕ} (C : Fin m → Matrix (Fin n) (Fin n) ℝ) (d_h : Fin m → EuclideanSpace ℝ (Fin n))
     (K : Fin m → Finset (EuclideanSpace ℝ (Fin n))) (α : ℝ)
@@ -689,17 +724,7 @@ private lemma exists_isLeast_scaledEmpiricalRisk_of_continuous {Θ : Type*} [Top
     {Θ_set : Set Θ} (hΘ_compact : IsCompact Θ_set) (hΘ_ne : Θ_set.Nonempty) :
     ∃ θ_star ∈ Θ_set, IsLeast ((fun θ : Θ ↦ scaledEmpiricalRisk C d_h K α (arch θ)) '' Θ_set)
       (scaledEmpiricalRisk C d_h K α (arch θ_star)) := by
-  have hcont : Continuous (fun θ : Θ ↦ scaledEmpiricalRisk C d_h K α (arch θ)) := by
-    simp only [scaledEmpiricalRisk_def]
-    refine continuous_const.mul (continuous_sum_real _ fun j _ ↦ ?_)
-    refine continuous_const.mul (continuous_sum_real _ fun v hv ↦ ?_)
-    have hsq : (fun θ : Θ ↦ ‖v - α⁻¹ • (C j).toEuclideanLin (arch θ v (d_h j))‖ ^ 2) = fun θ ↦
-        ∑ i : Fin n, (v.ofLp i - α⁻¹ * ∑ k : Fin n, C j i k * (arch θ v (d_h j)).ofLp k) ^ 2 := by
-      ext θ; rw [EuclideanSpace.norm_sq_eq]; simp only [Real.norm_eq_abs, sq_abs]; rfl
-    rw [hsq]
-    refine continuous_sum_real _ fun i _ ↦ (continuous_const.sub (continuous_const.mul ?_)).pow 2
-    exact continuous_sum_real _ fun k _ ↦ continuous_const.mul
-      ((continuous_apply k).comp ((PiLp.continuous_ofLp 2 _).comp (harch j v hv)))
+  have hcont := continuous_scaledEmpiricalRisk_of_continuous C d_h K α arch harch
   obtain ⟨_, ⟨θ_star, hθ_mem, rfl⟩, hle⟩ := (hΘ_compact.image hcont).exists_isLeast (hΘ_ne.image _)
   exact ⟨θ_star, hθ_mem, ⟨Set.mem_image_of_mem _ hθ_mem, hle⟩⟩
 /-- **Existence of an $\alpha$-scaled empirical risk minimizer for the 3D $\mathcal{U}_3$ neural
@@ -721,6 +746,117 @@ theorem exists_isLeast_scaledEmpiricalRisk_u3PrecondAtRes {m N : ℕ} (hm : 0 < 
     exists_isLeast_scaledEmpiricalRisk_of_continuous C d_h K (meanDiagRMSNorm C)
       (fun θ v d ↦ u3PrecondAtRes N θ (v, d))
       (fun j v _ ↦ continuous_u3PrecondAtRes_theta N (v, d_h j)) hΘ_compact hΘ_ne⟩
+
+/-- **Existence of an $\alpha$-scaled empirical risk minimizer for `u3PrecondVecAtRes`** over any
+nonempty compact subset `Θ_set ⊆ ℝ^t` (`t = u3ActiveParamDim`). -/
+theorem exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes {m N : ℕ} (hm : 0 < m) (hN : 4 ≤ N)
+    {C : Fin m → Matrix (Fin (N ^ 3)) (Fin (N ^ 3)) ℝ} (hC : ∀ j : Fin m, (C j).PosDef)
+    (d_h : Fin m → EuclideanSpace ℝ (Fin (N ^ 3)))
+    (K : Fin m → Finset (EuclideanSpace ℝ (Fin (N ^ 3))))
+    {Θ_set : Set (EuclideanSpace ℝ (Fin u3ActiveParamDim))}
+    (hΘ_compact : IsCompact Θ_set) (hΘ_ne : Θ_set.Nonempty) :
+    0 < meanDiagRMSNorm C ∧ ∃ θ_star ∈ Θ_set,
+      IsLeast
+        ((fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦
+          scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+            (fun v d ↦ u3PrecondVecAtRes N θ (v, d))) '' Θ_set)
+        (scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+          (fun v d ↦ u3PrecondVecAtRes N θ_star (v, d))) :=
+  ⟨meanDiagRMSNorm_pos hm (Nat.pow_pos (by omega)) hC,
+    exists_isLeast_scaledEmpiricalRisk_of_continuous C d_h K (meanDiagRMSNorm C)
+      (fun θ v d ↦ u3PrecondVecAtRes N θ (v, d))
+      (fun j v _ ↦ continuous_u3PrecondVecAtRes_theta N (v, d_h j)) hΘ_compact hΘ_ne⟩
+
+/-- **Existence of an $\alpha$-scaled empirical risk minimizer for `u3PrecondVecAtRes`** on any
+nonempty closed Euclidean ball `Metric.closedBall 0 R` (`0 ≤ R`) in $\mathbb{R}^t$. -/
+theorem exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_closedBall {m N : ℕ} (hm : 0 < m)
+    (hN : 4 ≤ N) {R : ℝ} (hR : 0 ≤ R)
+    {C : Fin m → Matrix (Fin (N ^ 3)) (Fin (N ^ 3)) ℝ} (hC : ∀ j : Fin m, (C j).PosDef)
+    (d_h : Fin m → EuclideanSpace ℝ (Fin (N ^ 3)))
+    (K : Fin m → Finset (EuclideanSpace ℝ (Fin (N ^ 3)))) :
+    0 < meanDiagRMSNorm C ∧
+      ∃ θ_star ∈ Metric.closedBall (0 : EuclideanSpace ℝ (Fin u3ActiveParamDim)) R,
+        IsLeast
+          ((fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦
+            scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+              (fun v d ↦ u3PrecondVecAtRes N θ (v, d))) ''
+            Metric.closedBall (0 : EuclideanSpace ℝ (Fin u3ActiveParamDim)) R)
+          (scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+            (fun v d ↦ u3PrecondVecAtRes N θ_star (v, d))) :=
+  exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes hm hN hC d_h K
+    (isCompact_closedBall _ _) (Metric.nonempty_closedBall.mpr hR)
+
+/-- **Unconstrained global $\alpha$-scaled empirical risk minimizer for `u3PrecondVecAtRes`**
+over all of $\mathbb{R}^t$ (`Set.range`) whenever the risk functional is coercive at infinity. -/
+theorem exists_isLeast_scaledEmpiricalRisk_u3PrecondVecAtRes_univ_of_tendsto {m N : ℕ}
+    (hm : 0 < m) (hN : 4 ≤ N)
+    {C : Fin m → Matrix (Fin (N ^ 3)) (Fin (N ^ 3)) ℝ} (hC : ∀ j : Fin m, (C j).PosDef)
+    (d_h : Fin m → EuclideanSpace ℝ (Fin (N ^ 3)))
+    (K : Fin m → Finset (EuclideanSpace ℝ (Fin (N ^ 3))))
+    (hcoer : Filter.Tendsto
+      (fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦
+        scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C) (fun v d ↦ u3PrecondVecAtRes N θ (v, d)))
+      (Filter.cocompact (EuclideanSpace ℝ (Fin u3ActiveParamDim))) Filter.atTop) :
+    0 < meanDiagRMSNorm C ∧ ∃ θ_star : EuclideanSpace ℝ (Fin u3ActiveParamDim),
+      IsLeast
+        (Set.range fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦
+          scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+            (fun v d ↦ u3PrecondVecAtRes N θ (v, d)))
+        (scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+          (fun v d ↦ u3PrecondVecAtRes N θ_star (v, d))) :=
+  ⟨meanDiagRMSNorm_pos hm (Nat.pow_pos (by omega)) hC,
+    exists_isLeast_univ_of_continuous_coercive
+      (continuous_scaledEmpiricalRisk_of_continuous C d_h K (meanDiagRMSNorm C)
+        (fun θ v d ↦ u3PrecondVecAtRes N θ (v, d))
+        (fun j v _ ↦ continuous_u3PrecondVecAtRes_theta N (v, d_h j))) hcoer⟩
+
+/-- **Unconstrained global minimizer over all of $\mathbb{R}^t$** for the $\ell^2$-regularized
+$\alpha$-scaled empirical risk of `u3PrecondVecAtRes` (`0 < lam`). -/
+theorem exists_isLeast_regularizedScaledEmpiricalRisk_u3PrecondVecAtRes_univ {m N : ℕ}
+    (hm : 0 < m) (hN : 4 ≤ N)
+    {C : Fin m → Matrix (Fin (N ^ 3)) (Fin (N ^ 3)) ℝ} (hC : ∀ j : Fin m, (C j).PosDef)
+    (d_h : Fin m → EuclideanSpace ℝ (Fin (N ^ 3)))
+    (K : Fin m → Finset (EuclideanSpace ℝ (Fin (N ^ 3)))) {lam : ℝ} (hlam : 0 < lam) :
+    0 < meanDiagRMSNorm C ∧ ∃ θ_star : EuclideanSpace ℝ (Fin u3ActiveParamDim),
+      IsLeast
+        (Set.range fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦
+          scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+            (fun v d ↦ u3PrecondVecAtRes N θ (v, d)) + lam * ‖θ‖ ^ 2)
+        (scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+          (fun v d ↦ u3PrecondVecAtRes N θ_star (v, d)) + lam * ‖θ_star‖ ^ 2) := by
+  refine ⟨meanDiagRMSNorm_pos hm (Nat.pow_pos (by omega)) hC, ?_⟩
+  have hcont : Continuous (fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦
+      scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+        (fun v d ↦ u3PrecondVecAtRes N θ (v, d)) + lam * ‖θ‖ ^ 2) :=
+    (continuous_scaledEmpiricalRisk_of_continuous C d_h K (meanDiagRMSNorm C)
+      (fun θ v d ↦ u3PrecondVecAtRes N θ (v, d))
+      (fun j v _ ↦ continuous_u3PrecondVecAtRes_theta N (v, d_h j))).add
+      (continuous_const.mul (continuous_norm.pow 2))
+  refine exists_isLeast_univ_of_continuous_coercive hcont ?_
+  rw [Filter.tendsto_atTop]
+  intro b
+  rw [← Metric.cobounded_eq_cocompact,
+    (Metric.hasBasis_cobounded_compl_closedBall
+      (0 : EuclideanSpace ℝ (Fin u3ActiveParamDim))).eventually_iff]
+  let R := Real.sqrt (max b 0 / lam) + 1
+  refine ⟨R, trivial, fun θ hθ ↦ ?_⟩
+  simp only [Set.mem_compl_iff, Metric.mem_closedBall, dist_zero_right, not_le] at hθ
+  have hR_pos : 0 < R := by positivity
+  have hsq : max b 0 / lam ≤ ‖θ‖ ^ 2 := by
+    have h1 : Real.sqrt (max b 0 / lam) ≤ ‖θ‖ := by linarith
+    have h2 : 0 ≤ max b 0 / lam := by positivity
+    rw [← Real.sq_sqrt h2]
+    exact pow_le_pow_left₀ (Real.sqrt_nonneg _) h1 2
+  have hlam_sq : b ≤ lam * ‖θ‖ ^ 2 := by
+    calc b ≤ max b 0 := le_max_left b 0
+      _ = lam * (max b 0 / lam) := by field_simp
+      _ ≤ lam * ‖θ‖ ^ 2 := mul_le_mul_of_nonneg_left hsq hlam.le
+  have hr_nn : 0 ≤ scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+      (fun v d ↦ u3PrecondVecAtRes N θ (v, d)) :=
+    scaledEmpiricalRisk_nonneg C d_h K (meanDiagRMSNorm C) _
+  change b ≤ scaledEmpiricalRisk C d_h K (meanDiagRMSNorm C)
+    (fun v d ↦ u3PrecondVecAtRes N θ (v, d)) + lam * ‖θ‖ ^ 2
+  linarith
 
 /-- **Nullspace intersection for the decoupled 3D mixed-dimensional matrix `C_h^μ`**: for
 positive-semidefinite `K00` and `0 < ε`, the Euclidean nullspace of
@@ -749,6 +885,17 @@ theorem continuous_batchEvalPrecond_u3AtRes (B N : ℕ) (θ : U3KernelTuple) :
   exact ⟨continuous_batchEvalPrecond
     (MultiLevelUNet.continuous_eval _ hlay.1 hlay.2.1 hlay.2.2.1 hlay.2.2.2 3),
     fun Xs b ↦ batchEvalPrecond_batchStackEquiv_symm _ Xs b⟩
+
+/-- Finite-dimensional $\mathbb{R}^t$ version of `continuous_batchEvalPrecond_u3AtRes`. -/
+theorem continuous_batchEvalPrecond_u3VecAtRes (B N : ℕ)
+    (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    Continuous (batchEvalPrecond (N := B) ((u3MultiLevelUNetAtRes N (u3Unpack θ)).eval 3)) ∧
+    ∀ (Xs : Fin B → GridTensor 3 (u3EncChannels 3) (u3ResGridShape N 3)) (b : Fin B),
+      batchStackEquiv.symm
+        (batchEvalPrecond ((u3MultiLevelUNetAtRes N (u3Unpack θ)).eval 3)
+          (batchStackEquiv Xs)) b =
+        (u3MultiLevelUNetAtRes N (u3Unpack θ)).eval 3 (Xs b) :=
+  continuous_batchEvalPrecond_u3AtRes B N (u3Unpack θ)
 
 /-- **Coupled two-step block right-preconditioning with inner $\mathcal{U}_3$-preconditioned
 Flexible GMRES**: decomposes the coupled `coupledUpperTriPart` residual into the 1D solver residual
@@ -782,6 +929,35 @@ theorem coupled_inexactBlockRightPrecond_u3_fgmres {N n₁ m : ℕ}
   exact ⟨sub_blockUpperTriMatrix_mulVec_inexactBlockRightPrecond _ ε M01 _ solve1D _ z,
     (isLeast_norm_linearResidual_nonlinearPrecond
       (fun v d ↦ u3PrecondAtRes N θ (v, d)) d_h hflex hres₀).2.2⟩
+
+/-- Finite-dimensional $\mathbb{R}^t$-parametrized version of
+`coupled_inexactBlockRightPrecond_u3_fgmres` using `u3PrecondVecAtRes N θ`. -/
+theorem coupled_inexactBlockRightPrecond_u3Vec_fgmres {N n₁ m : ℕ}
+    {K00 M00 : Matrix (Fin (N ^ 3)) (Fin (N ^ 3)) ℝ} {K11 M11 : Matrix (Fin n₁) (Fin n₁) ℝ}
+    (M01 : Matrix (Fin (N ^ 3)) (Fin n₁) ℝ) {ε : ℝ}
+    (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) (d_h : EuclideanSpace ℝ (Fin (N ^ 3)))
+    (solve1D : (Fin n₁ → ℝ) → (Fin n₁ → ℝ)) (z : Fin (N ^ 3) ⊕ Fin n₁ → ℝ)
+    {V : Matrix (Fin (N ^ 3)) (Fin (m + 1)) ℝ} {H : Matrix (Fin (m + 1)) (Fin m) ℝ} {β : ℝ}
+    (hflex : (decoupled3DMatrix K00 M00 ε).IsFlexibleArnoldi
+      (nonlinearPrecondBasis (fun v d ↦ u3PrecondVecAtRes N θ (v, d)) d_h V) V H)
+    (hres₀ : WithLp.toLp 2 ((z ∘ Sum.inl) - (2 * Real.pi * ε) • (M01 *ᵥ solve1D (z ∘ Sum.inr))) -
+        (decoupled3DMatrix K00 M00 ε).toEuclideanLin 0 =
+      β • V.toEuclideanLin (EuclideanSpace.single 0 1)) :
+    let P_u3 := fun v d ↦ u3PrecondVecAtRes N θ (v, d)
+    let rhs0 := (z ∘ Sum.inl) - (2 * Real.pi * ε) • (M01 *ᵥ solve1D (z ∘ Sum.inr))
+    let x3D := Matrix.fgmresUpdate 0 (nonlinearPrecondBasis P_u3 d_h V) H β
+    z - coupledUpperTriPart K00 K11 M00 M01 M11 ε *ᵥ
+        inexactBlockRightPrecond ε M01 solve1D (fun _ ↦ x3D.ofLp) z =
+      Sum.elim (rhs0 - decoupled3DMatrix K00 M00 ε *ᵥ x3D.ofLp)
+        ((z ∘ Sum.inr) - decoupled1DMatrix K11 M11 ε *ᵥ solve1D (z ∘ Sum.inr)) ∧
+    IsLeast
+      (Set.range fun y : EuclideanSpace ℝ (Fin m) ↦
+        ‖(decoupled3DMatrix K00 M00 ε).linearResidual (WithLp.toLp 2 rhs0)
+          (0 + (nonlinearPrecondBasis P_u3 d_h V).toEuclideanLin y)‖)
+      ‖(decoupled3DMatrix K00 M00 ε).linearResidual (WithLp.toLp 2 rhs0) x3D‖ := by
+  dsimp only at hflex ⊢
+  simp_rw [u3PrecondVecAtRes_def] at hflex ⊢
+  exact coupled_inexactBlockRightPrecond_u3_fgmres M01 (u3Unpack θ) d_h solve1D z hflex hres₀
 end EndToEndCoupledBridges
 
 end Papers.arxiv_2505_08491

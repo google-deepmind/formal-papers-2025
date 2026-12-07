@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Fung, Johnny Lim, "On the spectrum
-   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v1),
+   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v2),
    https://arxiv.org/abs/2508.07004. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Digraphs with Self-Loops: Combinatorial Parameters, Spectrum, Energy, and Complement
 
 Foundational definitions and basic identities for digraphs with self-loops from *On the Spectrum
-and Energy of Digraphs with Self-Loops* (`arXiv:2508.07004v1`), stated on canonical `Digraph V`
+and Energy of Digraphs with Self-Loops* (`arXiv:2508.07004v2`), stated on canonical `Digraph V`
 and `SimpleGraph V` carriers inside `namespace Papers.«arxiv-2508.07004»`:
 
 1. **Combinatorial parameters**: `selfLoopSet` ($S$), `Digraph.loopCount` ($\sigma$, with
@@ -52,7 +52,7 @@ and `SimpleGraph V` carriers inside `namespace Papers.«arxiv-2508.07004»`:
 
 ## Source correspondence
 
-- `v4_Digraph_loop.tex` (`arXiv:2508.07004v1`):
+- `v4_Digraph_loop.tex` (`arXiv:2508.07004v2`):
   - `\label{sec1}` (lines 292–331): `selfLoopSet`, `Digraph.loopCount`, `nonLoopArcCount`,
     `twoCycleCount`, `IsAcyclicWithLoops`, `selfLoopDegree`, `IsSelfLoopBidegreed`,
     `toDigraphWithLoops`, `isRegularOfDegree_toDigraphWithLoops_iff`.

@@ -1,5 +1,7 @@
 # Formalization of *Bounds on the propagation radius in power domination* (`arXiv:2510.02211v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The following four boundary/denominator adjustments were identified against the compiled LaTeX source of Imran Allie, Brandon du Preez, Dean Reagon, and Adriana Roux, *Bounds on the propagation radius in power domination* (`arXiv:2510.02211v2`, updated 2026-01-21; file `Bounds_on_the_propagation_radius_in_power_domination_v2.tex`). Each small-graph counterexample is accompanied by a compiling Lean theorem satisfying the source's assumptions and a sharp amended theorem proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

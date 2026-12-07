@@ -20,7 +20,7 @@ public import TauCeti.Analysis.InnerProductSpace.Laplacian.Basic
 
 This module formalizes the core definitions and problem formulations from Guowei Dai and
 Yingxin Sun, *"Complete spectrum of the Robin eigenvalue problem on the ball"*
-(`arXiv:2510.26331v1`):
+(`arXiv:2510.26331v3`):
 
 1. **Boundary parameter conversion** (Section 1, eqs. (1.1)–(1.3)):
    converting $(1 - \beta)\partial_{\mathrm{n}} u + \beta u = 0$ for $\beta \neq 1$ into
@@ -37,9 +37,11 @@ Yingxin Sun, *"Complete spectrum of the Robin eigenvalue problem on the ball"*
      $\kappa_l = l(l + N - 2)$ corresponding to degree-$l$ spherical harmonics
      `MvPolynomial.sphericalHarmonicSubmodule (Fin N) l`.
    - Genuine $N$-dimensional Cartesian Robin eigenpair predicate `IsBallRobinEigenpair` on
-     `Metric.ball (0 : EuclideanSpace ℝ (Fin N)) 1` with unit outer normal derivative
-     $\partial_{\mathrm{n}} u(\xi) = D u(\xi)(\xi)$ on `Metric.sphere 0 1`.
-   - Separated radial Robin Sturm–Liouville problem `IsRadialRobinSolution` on $(0, 1]$.
+     `Metric.ball (0 : EuclideanSpace ℝ (Fin N)) 1` (with $u \in C^2(\overline{B})$) and unit
+     outer normal derivative $\partial_{\mathrm{n}} u(\xi) = D_{\overline{B}} u(\xi)(\xi)$ on
+     `Metric.sphere 0 1`.
+   - Separated radial Robin Sturm–Liouville problem `IsRadialRobinSolution` on $(0, 1]$ (using
+     `derivWithin` on `(0, 1]` at $r = 1$).
    - Bessel and modified Bessel Robin characteristic functions $\widetilde{h}_{\nu+l}(k)$,
      $\widehat{h}_{\nu+l}(k)$, and $h_{\nu+l}$ from Section 3.
 -/
@@ -296,28 +298,30 @@ theorem sq_ballNu_add_sub_sq_ballNu (N l : ℕ) :
 
 /-- A function $u : \mathbb{R}^N \to \mathbb{R}$ and scalar $\mu \in \mathbb{R}$ form a classical
 eigenpair of the Robin problem (1.3) on the unit ball $B \subset \mathbb{R}^N$ with boundary
-parameter $\alpha \in \mathbb{R}$ if $u$ is $C^2$, $u$ is not identically zero on $B$,
-$-\Delta u(x) = \mu u(x)$ for all $x \in B$, and the outward normal derivative
-$\partial_{\mathrm{n}} u(\xi) = D u(\xi)(\xi)$ satisfies
+parameter $\alpha \in \mathbb{R}$ if $u \in C^2(\overline{B})$, $u$ is not identically zero on
+$B$, $-\Delta u(x) = \mu u(x)$ for all $x \in B$, and the outward normal derivative
+$\partial_{\mathrm{n}} u(\xi) = D_{\overline{B}} u(\xi)(\xi)$ satisfies
 $\partial_{\mathrm{n}} u(\xi) + \alpha u(\xi) = 0$ for all $\xi \in \partial B = \mathbb{S}^{N-1}$
 (`Robin_spectral.tex`, eq. (1.3), lines 187–194, 220). -/
 def IsBallRobinEigenpair (N : ℕ) (α μ : ℝ)
     (u : EuclideanSpace ℝ (Fin N) → ℝ) : Prop :=
-  ContDiff ℝ 2 u ∧
+  ContDiffOn ℝ 2 u (Metric.closedBall (0 : EuclideanSpace ℝ (Fin N)) 1) ∧
     (∃ x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin N)) 1, u x ≠ 0) ∧
     (∀ x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin N)) 1, -Δ u x = μ * u x) ∧
     (∀ ξ : Metric.sphere (0 : EuclideanSpace ℝ (Fin N)) 1,
-      fderiv ℝ u (ξ : EuclideanSpace ℝ (Fin N)) (ξ : EuclideanSpace ℝ (Fin N)) +
+      fderivWithin ℝ u (Metric.closedBall (0 : EuclideanSpace ℝ (Fin N)) 1)
+          (ξ : EuclideanSpace ℝ (Fin N)) (ξ : EuclideanSpace ℝ (Fin N)) +
         α * u (ξ : EuclideanSpace ℝ (Fin N)) = 0)
 
 theorem isBallRobinEigenpair_iff (N : ℕ) (α μ : ℝ)
     (u : EuclideanSpace ℝ (Fin N) → ℝ) :
     IsBallRobinEigenpair N α μ u ↔
-      ContDiff ℝ 2 u ∧
+      ContDiffOn ℝ 2 u (Metric.closedBall (0 : EuclideanSpace ℝ (Fin N)) 1) ∧
         (∃ x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin N)) 1, u x ≠ 0) ∧
         (∀ x ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin N)) 1, -Δ u x = μ * u x) ∧
         (∀ ξ : Metric.sphere (0 : EuclideanSpace ℝ (Fin N)) 1,
-          fderiv ℝ u (ξ : EuclideanSpace ℝ (Fin N)) (ξ : EuclideanSpace ℝ (Fin N)) +
+          fderivWithin ℝ u (Metric.closedBall (0 : EuclideanSpace ℝ (Fin N)) 1)
+              (ξ : EuclideanSpace ℝ (Fin N)) (ξ : EuclideanSpace ℝ (Fin N)) +
             α * u (ξ : EuclideanSpace ℝ (Fin N)) = 0) := by
   rfl
 
@@ -338,7 +342,7 @@ def IsRadialRobinSolution (N l : ℕ) (α μ : ℝ) (v : ℝ → ℝ) : Prop :=
     (∀ r ∈ Ioo (0 : ℝ) 1,
       deriv (deriv v) r + ((N : ℝ) - 1) / r * deriv v r +
         (μ - sphereEigenvalue N l / r ^ 2) * v r = 0) ∧
-    deriv v 1 + α * v 1 = 0
+    derivWithin v (Ioc 0 1) 1 + α * v 1 = 0
 
 theorem isRadialRobinSolution_iff (N l : ℕ) (α μ : ℝ) (v : ℝ → ℝ) :
     IsRadialRobinSolution N l α μ v ↔
@@ -347,7 +351,7 @@ theorem isRadialRobinSolution_iff (N l : ℕ) (α μ : ℝ) (v : ℝ → ℝ) :
         (∀ r ∈ Ioo (0 : ℝ) 1,
           deriv (deriv v) r + ((N : ℝ) - 1) / r * deriv v r +
             (μ - sphereEigenvalue N l / r ^ 2) * v r = 0) ∧
-        deriv v 1 + α * v 1 = 0 := by
+        derivWithin v (Ioc 0 1) 1 + α * v 1 = 0 := by
   rfl
 
 /-! ## Section 3: Bessel and Modified Bessel Robin Characteristic Functions -/

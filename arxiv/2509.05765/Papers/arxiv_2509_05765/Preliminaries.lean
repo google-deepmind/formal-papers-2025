@@ -849,8 +849,10 @@ nonempty limiting subdifferential. -/
 theorem exists_pgMap_singleValued_lipschitz_and_fderiv_fbe
     {O : Set (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EReal} {L L₂ : ℝ}
-    (hreg : IsCompositeRegular O f g L L₂) (hprox : IsProxRegularObjective g L)
+    (hreg : IsCompositeRegular O f g L L₂)
     {xBar : EuclideanSpace ℝ (Fin n)} (hxBar : xBar ∈ effDom g)
+    (hprox : IsProxRegularAt g xBar)
+    (hthresh : ENNReal.ofReal (1 / L) ≤ highOrderProxThreshold g 2)
     (hne : (innerLimitingSubdiff g xBar).Nonempty) :
     ∃ γHat > (0 : ℝ), γHat < 1 / L ∧ ENNReal.ofReal γHat < highOrderProxThreshold g 2 ∧
       ∀ γ ∈ Ioo (0 : ℝ) γHat, ∃ δ > (0 : ℝ), ∃ K KGrad : ℝ≥0,
@@ -868,7 +870,7 @@ theorem exists_pgMap_singleValued_lipschitz_and_fderiv_fbe
           (gradient (fun w ↦ (forwardBackwardEnvelope f g γ w).toReal))
           (Metric.closedBall xBar δ) := by
   have hreg_copy := hreg
-  rw [isCompositeRegular_iff] at hreg; rw [isProxRegularObjective_iff] at hprox
+  rw [isCompositeRegular_iff] at hreg
   rcases hreg with ⟨hO, _, hdom, hL, hL₂, _, hlip, hlipH, hg_prop, hg_lsc, _⟩
   let h : EuclideanSpace ℝ (Fin n) → EReal := fun z ↦ g z + (⟪gradient f xBar, z⟫ : EReal)
   have hh_prop : IsProperPotential h :=
@@ -892,9 +894,9 @@ theorem exists_pgMap_singleValued_lipschitz_and_fderiv_fbe
       rw [add_sub_cancel_right] at hm; rw [bot_lt_iff_ne_bot] at hw ⊢
       intro h0; apply hw; rw [hm, h0, EReal.bot_add]
   have hthresh_g : 0 < highOrderProxThreshold g 2 :=
-    (ENNReal.ofReal_pos.2 (one_div_pos.2 hL)).trans_le hprox.2
+    (ENNReal.ofReal_pos.2 (one_div_pos.2 hL)).trans_le hthresh
   have hh_prox : IsProxRegularAt h xBar :=
-    (hprox.1 xBar hxBar).add_of_hasLipschitzGrad (L := 0) (grad := fun _ ↦ gradient f xBar)
+    hprox.add_of_hasLipschitzGrad (L := 0) (grad := fun _ ↦ gradient f xBar)
       ⟨le_rfl, fun z ↦ (innerSL ℝ (gradient f xBar)).hasFDerivAt, fun _ _ ↦ by simp⟩
   have hh_ne : (innerLimitingSubdiff h xBar).Nonempty := by
     obtain ⟨v₀, hv₀⟩ := hne

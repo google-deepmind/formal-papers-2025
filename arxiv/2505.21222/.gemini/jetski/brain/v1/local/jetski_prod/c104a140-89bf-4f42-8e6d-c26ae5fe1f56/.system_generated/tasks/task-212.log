@@ -1,9 +1,0 @@
-✔ [14796/14804] Built Papers.arxiv_2505_21222.SymmetricSync (3.3s)
-✔ [14798/14804] Built Papers.arxiv_2505_21222.NilpotentIntersections (4.6s)
-✔ [14800/14804] Built Papers.arxiv_2505_21222.NormalizerCover (4.8s)
-✖ [14802/14804] Building Papers.arxiv_2505_21222.MetanilpotentSync (6.0s)
-trace: .> LEAN_PATH=/paperlib/.lake/packages/Cli/.lake/build/lib/lean:/paperlib/.lake/packages/batteries/.lake/build/lib/lean:/paperlib/.lake/packages/Qq/.lake/build/lib/lean:/paperlib/.lake/packages/aesop/.lake/build/lib/lean:/paperlib/.lake/packages/proofwidgets/.lake/build/lib/lean:/paperlib/.lake/packages/importGraph/.lake/build/lib/lean:/paperlib/.lake/packages/LeanSearchClient/.lake/build/lib/lean:/paperlib/.lake/packages/plausible/.lake/build/lib/lean:/paperlib/.lake/packages/mathlib/.lake/build/lib/lean:/paperlib/.lake/packages/TauCeti/.lake/build/lib/lean:/paperlib/.lake/packages/cslib/.lake/build/lib/lean:/paperlib/.lake/packages/cslib-frontier/.lake/build/lib/lean:/paperlib/.lake/build/lib/lean:/work/paper/.lake/build/lib/lean /opt/elan/toolchains/leanprover--lean4---v4.36.0/bin/lean /work/paper/Papers/arxiv_2505_21222/MetanilpotentSync.lean -o /work/paper/.lake/build/lib/lean/Papers/arxiv_2505_21222/MetanilpotentSync.olean -i /work/paper/.lake/build/lib/lean/Papers/arxiv_2505_21222/MetanilpotentSync.ilean -c /work/paper/.lake/build/ir/Papers/arxiv_2505_21222/MetanilpotentSync.c --setup /work/paper/.lake/build/ir/Papers/arxiv_2505_21222/MetanilpotentSync.setup.json --json
-error: Papers/arxiv_2505_21222/MetanilpotentSync.lean:271:15: Unknown constant `Subgroup.map_frattini_le_frattini_of_normal`
-Some required targets logged failures:
-- Papers.arxiv_2505_21222.MetanilpotentSync
-error: build failed

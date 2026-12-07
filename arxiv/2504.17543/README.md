@@ -1,10 +1,12 @@
-# Knapsack with Compactness: A Semidefinite Approach (`arXiv:2504.17543v1`)
+# Knapsack with Compactness: A Semidefinite Approach (`arXiv:2504.17543v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization (under standard Lean axioms) of the mathematical formulations, semidefinite
 relaxations, valid inequalities, polyhedral facet characterization, cutting-plane separation
 procedure, quality indicators, and non-ROAD counterexamples from *Knapsack with compactness: a
 semidefinite approach* by Hubert Villuendas, Mathieu Besançon, and Jérôme Malick
-(`arXiv:2504.17543v1`).
+(`arXiv:2504.17543v2`).
 
 ## Formalization Notes
 
@@ -12,9 +14,9 @@ The notes below record three statement discrepancies encountered while formalizi
 
 > Hubert Villuendas, Mathieu Besançon, and Jérôme Malick,
 > *"Knapsack with compactness: a semidefinite approach"*,
-> `arXiv:2504.17543` (`arXiv:2504.17543v1`, 2025), https://arxiv.org/abs/2504.17543.
+> `arXiv:2504.17543` (`arXiv:2504.17543v2`, 2025), https://arxiv.org/abs/2504.17543.
 
-Each item cites the exact location in `arXiv:2504.17543v1`, explains the discrepancy factually,
+Each item cites the exact location in `arXiv:2504.17543v2`, explains the discrepancy factually,
 provides a verified Lean 4 counterexample on canonical matrices and knapsack polyhedra satisfying
 all standing assumptions of the paper, and states the sharp amended theorem proved in Lean with
 standard axioms.
@@ -23,7 +25,7 @@ standard axioms.
 
 ### 1. Appendix A, Theorem 1 (lines 1150–1166)
 
-- **Source statement (`arXiv:2504.17543v1`)**: Let $X \in \mathbb{R}^{n \times n}$ be a nonzero
+- **Source statement (`arXiv:2504.17543v2`)**: Let $X \in \mathbb{R}^{n \times n}$ be a nonzero
   symmetric matrix such that
   $$Y = \begin{pmatrix} 1 & \mathrm{diag}(X)^\top \\ \mathrm{diag}(X) & X \end{pmatrix} \succeq 0.$$
   Then $\mathrm{rank}(X) = 1$ if and only if $X \in \{0, 1\}^{n \times n}$.
@@ -58,7 +60,7 @@ standard axioms.
 
 ### 2. Section 2.1, Proposition 2 (lines 511–525)
 
-- **Source statement (`arXiv:2504.17543v1`)**: Both `(mKPC)` and
+- **Source statement (`arXiv:2504.17543v2`)**: Both `(mKPC)` and
   $$\min_{X \in \mathbb{S}^n_+} \left\{ c^\top \mathrm{diag}(X) \;\middle|\; X \in \mathcal{X},\;
     Y = \begin{pmatrix} 1 & \mathrm{diag}(X)^\top \\ \mathrm{diag}(X) & X \end{pmatrix} \succeq 0,\;
     \mathrm{rank}(X) = 1 \right\}$$
@@ -94,7 +96,7 @@ standard axioms.
 
 ### 3. Section 3.2, Proposition 3 (lines 788–792)
 
-- **Source statement (`arXiv:2504.17543v1`)**: Let $S$ be an insufficient subset for `(mKP)`. Then
+- **Source statement (`arXiv:2504.17543v2`)**: Let $S$ be an insufficient subset for `(mKP)`. Then
   the insufficient subset inequality $\sum_{i \in [\![n]\!] \setminus S} x_i \ge 1$ is
   facet-defining for
   $\mathrm{conv}(\mathcal{K}) \cap \{x \in \mathbb{R}^n \mid \forall i \in S,\; x_i = 1\}$, where
@@ -136,7 +138,7 @@ standard axioms.
 - **Title**: *Knapsack with compactness: a semidefinite approach*
 - **Author(s)**: Hubert Villuendas, Mathieu Besançon, Jérôme Malick
 - **Copyright**: Copyright © 2025 Hubert Villuendas, Mathieu Besançon, Jérôme Malick (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.17543 (`arXiv:2504.17543`, formalized version `arXiv:2504.17543v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2504.17543 (`arXiv:2504.17543`, formalized version `arXiv:2504.17543v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -147,7 +149,7 @@ standard axioms.
   `Quot.sound`), with zero `sorry`s and zero external axiomatic assumptions.
 - **Formalized mathematical scope**: Covers all mathematical definitions, optimization models,
   propositions, theorem, algorithms, solution-quality indicators, open conjectures, and concrete
-  counterexamples in Sections 1–3 and Appendices A–B of `arXiv:2504.17543v1`.
+  counterexamples in Sections 1–3 and Appendices A–B of `arXiv:2504.17543v2`.
 - **Open conjectures**: The two open conjectures stated in the paper — Conjecture 1 in Section 2.2
   (`SDPLPRelaxationBoundConjecture`, comparing `Opt((mKPC)_SDP)` and `Opt((mKPC)_LP)`) and
   Conjecture 2 in Appendix B (`NonROADCEMConjecture`, asserting non-ROAD LP optima for the family

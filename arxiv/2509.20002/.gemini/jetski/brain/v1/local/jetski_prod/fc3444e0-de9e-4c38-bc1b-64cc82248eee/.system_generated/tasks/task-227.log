@@ -1,8 +1,0 @@
-Build completed successfully (7504 jobs).
-duplicate-declarations: checked 5 local modules and 6162 dependency modules; no duplicate declarations.
-axioms: audited 384 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.NormedSpace.pisier_exists_separable_banach_sqrt_projection_lower_bound"]
-[«arxiv-2509-20002»/Papers_arxiv_2509_20002:default] Axiom audit: 4352 declarations checked; axioms used: [Quot.sound, Classical.choice, _private.PaperLib.Analysis.Normed.PisierProjection.0.PaperLib.NormedSpace.pisier_exists_separable_banach_sqrt_projection_lower_bound.megatheoremAx, propext]
--- Linting passed for «arxiv-2509-20002»/Papers_arxiv_2509_20002:default.
-OK   /work/paper/formalization.yaml
-eligible for public

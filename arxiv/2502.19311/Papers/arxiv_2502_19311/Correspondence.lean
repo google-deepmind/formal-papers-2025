@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmüller, "Faithful Logic
-   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v1),
+   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v3),
    https://arxiv.org/abs/2502.19311. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2502_19311.Embeddings
 Formalization of the Sahlqvist correspondence results for axioms $M$, $B$, and $4$ and the derived
 **KB** / **K4B** modal theorems across minimal shallow, maximal shallow, and deep embeddings,
 together with canonical bridges to `PaperLib.Logic.Modal.Correspondence`, from Christoph
-Benzmüller, *Faithful Logic Embeddings in HOL -- Deep and Shallow* (`arXiv:2502.19311v1`,
+Benzmüller, *Faithful Logic Embeddings in HOL -- Deep and Shallow* (`arXiv:2502.19311v3`,
 Section 2, Section 8, and Appendix `PMLinHOL_*_tests`), under standard Lean axioms.
 
 ## Main declarations

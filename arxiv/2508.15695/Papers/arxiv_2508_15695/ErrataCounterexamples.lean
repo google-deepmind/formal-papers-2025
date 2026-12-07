@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qifeng Hu, Shamsulhaq Basir, Inanc Senocak,
    "Conditionally adaptive augmented Lagrangian method for physics-informed learning of forward
-   and inverse problems", arXiv:2508.15695 (v1), https://arxiv.org/abs/2508.15695v1. Original
+   and inverse problems", arXiv:2508.15695 (v2), https://arxiv.org/abs/2508.15695v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,8 +22,7 @@ import Mathlib.Tactic.Ring
 # Formal Counterexamples to Unsharpened CAPU Statements
 
 Formal counterexamples on smooth equality-constrained optimization problems over `ℝ` documenting the
-statement discrepancies in `\label{lem:capu_mu_boundedness}` and
-`\label{thm:capu_lambda_convergence}` from `arXiv:2508.15695v1` (`main.tex:1733-1780`).
+statement discrepancies in Lemma 1 and Theorem 1 from `arXiv:2508.15695v2` (`main.tex:1733-1780`).
 
 ## Main declarations
 
@@ -36,19 +35,18 @@ statement discrepancies in `\label{lem:capu_mu_boundedness}` and
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2508.15695v1`, Appendix C.2,
+Anchored to `main.tex` (`arXiv:2508.15695v2`, Appendix C.2,
 `main.tex:1733-1780`):
-- `\label{lem:capu_mu_boundedness}`: `erratum_lemma1_counterexamples`.
-- `\label{thm:capu_lambda_convergence}`: `erratum_theorem1_counterexample`.
+- Lemma 1 (`main.tex:1733-1741`): `erratum_lemma1_counterexamples`.
+- Theorem 1 (`main.tex:1759-1780`): `erratum_theorem1_counterexample`.
 
 ## Formalization notes
 
 See `Papers/arxiv_2508_15695/README.md` (`## Formalization Notes`) for detailed mathematical
-explanations and repaired statements corresponding to `\label{thm:capu_lambda_convergence}` and
-`\label{lem:capu_mu_boundedness}`.
+explanations and repaired statements corresponding to Theorem 1 and Lemma 1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15695
 
@@ -67,8 +65,8 @@ def erratumLinearConstraint : Fin 1 → ℝ → ℝ := fun _ θ ↦ θ
 /-- Identically zero single constraint `C_0(θ) = 0` used for exact equality/lower-bound checks. -/
 def erratumZeroConstraint : Fin 1 → ℝ → ℝ := fun _ _ ↦ 0
 
-/-- **Erratum 2 counterexamples** (`\label{lem:capu_mu_boundedness}` & strict bound
-`\mu_i < \eta_i / \sqrt{\epsilon}` in `\label{thm:capu_lambda_convergence}`):
+/-- **Erratum 2 counterexamples** (Lemma 1 & strict bound
+`\mu_i < \eta_i / \sqrt{\epsilon}` in Theorem 1):
 1. With default CAPU hyperparameters (`ζ = 0.99`, `ω_t = 0.999`, `ε = 10^{-16}`), `η = 0.01`,
    constant positive constraint `C_0(θ) = 10^{-9}` (`\bar{v}_0^e < ε / 100 ≪ ε` for all `e`),
    the conditional trigger fires for all `e ≥ 1`, yet `capuMu ... e 0` converges to
@@ -105,7 +103,7 @@ theorem erratum_lemma1_counterexamples :
         capuDefaultOmegaT capuDefaultEps η e = c₀ := by
       intro e
       cases e with
-      | zero => rfl
+      | zero => rw [capuTheta_zero]
       | succ e => rw [capuTheta_succ]
     have hv_formula : ∀ e : ℕ,
         capuV erratumConstObj erratumLinearConstraint step c₀ capuDefaultZeta capuDefaultOmegaT
@@ -194,7 +192,7 @@ theorem erratum_lemma1_counterexamples :
             capuDefaultOmegaT capuDefaultEps η 0 (Nat.le_succ k)) (sq_nonneg c₀)
         exact add_le_add (add_le_add le_rfl hlam_le) (mul_le_mul_of_nonneg_left hμ_le (by norm_num))
       have hω1 : capuDefaultOmegaT ≤ 1 := by rw [capuDefaultOmegaT_def]; norm_num
-      exact hω1.trans ((one_le_div hL1_pos).mpr hL_le)
+      exact ⟨hL1_pos, hω1.trans ((one_le_div hL1_pos).mpr hL_le)⟩
     have hv_mono : Monotone (fun e ↦ capuV erratumConstObj erratumLinearConstraint step c₀
         capuDefaultZeta capuDefaultOmegaT capuDefaultEps η e 0) := by
       intro a b hab
@@ -562,7 +560,7 @@ theorem erratum_theorem1_counterexample :
       linarith [(hL_bounds k).1]
     have hω_le : capuDefaultOmegaT ≤ 1 / (1 + (10 : ℝ) ^ (-10 : ℤ)) := by
       rw [capuDefaultOmegaT_def]; norm_num
-    exact hω_le.trans ((div_le_div_iff₀ (by positivity) hden_pos).mpr (by nlinarith))
+    exact ⟨hden_pos, hω_le.trans ((div_le_div_iff₀ (by positivity) hden_pos).mpr (by nlinarith))⟩
   have hv_bounds : ∀ e : ℕ,
       0 ≤ capuV erratumConstObj erratumLinearConstraint step θ₀ capuDefaultZeta
           capuDefaultOmegaT capuDefaultEps η e 0 ∧

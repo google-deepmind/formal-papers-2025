@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tin Nwe Aye and Linus Carlsson,
    "Analyzing Smoothness and Dynamics in an SEIR^{T}R^{P}D Endemic Model with Distributed Delays",
-   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v1. Original paper copyright (c) 2025 the
+   arXiv:2511.11246, https://arxiv.org/abs/2511.11246v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -26,7 +26,7 @@ import Papers.arxiv_2511_11246.Positivity
 # Smoothness Over Time for the $\mathrm{SEIR}^{\mathrm{T}}\mathrm{R}^{\mathrm{P}}\mathrm{D}$ Model
 
 Formalization of Section 3.3 of Tin Nwe Aye and Linus Carlsson
-(`arXiv:2511.11246v1`): the definition of $r$-increasing smoothness
+(`arXiv:2511.11246v2`): the definition of $r$-increasing smoothness
 (`Papers.arxiv_2511_11246.IsIncreasinglySmooth`), base $C^1$ and $C^2$ regularity on $(0, \infty)$
 for System 1 solutions, inductive higher smoothness at step rate $r = \max(L, M)$ (and $r = L$ when
 $M \le L$), Theorem `\ref{the:smoothness}`, and an explicit counterexample showing that the proof's
@@ -73,7 +73,7 @@ claim $r = L$ fails in general when $M > L$.
 
 ## Formalization Notes
 
-* In the proof of Theorem `\ref{the:smoothness}` in `arXiv:2511.11246v1` (Section 3.3), the
+* In the proof of Theorem `\ref{the:smoothness}` in `arXiv:2511.11246v2` (Section 3.3), the
   rate is claimed unconditionally to be $r = L$ (the upper endpoint of $\mathrm{supp}(\Psi)$).
   While $I$ has its delayed integral governed by $\Psi$, the susceptible equation $S'$ contains
   $p \gamma \int_{\mathbb{R}_+} I(t - \rho) \Phi(\rho)\,\mathrm{d}\rho$ with support upper
@@ -833,7 +833,7 @@ private lemma counterexample_isIncreasinglySmooth_I_of_S
     exact contDiffOn_succ_of_hasDerivAt_isOpen isOpen_Ioi
       (fun t ht ↦ hEqs.hasDerivAt_I (hV_pos ht)) hI_rhs
 
-/-- Counterexample to the proof's claim in Section 3.3 of `arXiv:2511.11246v1` that the
+/-- Counterexample to the proof's claim in Section 3.3 of `arXiv:2511.11246v2` that the
 smoothing step rate is always $r = L$: with $\beta \equiv 1$, strictly positive interior
 parameters $p = 1 / 2$, $\gamma = 1$, $\mu = 1$, $c_S = 3$, $c_I = 1$, continuous triangle kernels
 $\Psi$ supported on $[1, 2]$ ($L = 2$) and $\Phi$ supported on $[3, 7]$ ($M = 7$), and $D(0) = 0$,

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Pascal Bergsträßer, Ryan Cotterell, Anthony
-   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v1),
+   W. Lin, "Transformers are Inherently Succinct", arXiv:2510.19315 (v3),
    https://arxiv.org/abs/2510.19315. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Linarith
 
 This module establishes the structural token/subformula correspondence for `LTLFormula` together
 with the small-model bounds used across the complexity and succinctness theorems of
-`arXiv:2510.19315v1`:
+`arXiv:2510.19315v3`:
 1. **Polish subtree indexing** (`LTLFormula.subformulas`, `subEnd`, `subformulas_tokens_prefix`,
    `subEnd_eq_add_nodeCount`, `subformulas_tok_and_children`).
 2. **Exponential small-model property** (`ltl_shortest_word_le_two_pow`): every `LTLRecognizer`

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module defines the conditional-mean increment `meanBlock` and aggregated conditional drift
 `driftAgg`, establishes `L^2` closure, orthogonal second-moment splitting, step-wise martingale
 orthogonality at device and server layers, the exact inner-product conditional expectation identity
-for all layers `k < N`, and Jensen/Cauchy-Schwarz squared-norm bounds for `arXiv:2505.08145v1`
+for all layers `k < N`, and Jensen/Cauchy-Schwarz squared-norm bounds for `arXiv:2505.08145v2`
 under standard Lean axioms.
 
 ## Main declarations
@@ -37,7 +37,7 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-* Appendix A (`Proof of Theorem 1`, `\label{first_inner}`–`\label{main1}`):
+* Appendix A (`Proof of Theorem 1`, `QMLHFL_Revised2.tex:912–937`):
   `meanBlock_eq`, `integral_prod_inner_blockStep_sub_eq`, `norm_meanBlock_sq_le`,
   `norm_driftAgg_sq_le`.
 -/

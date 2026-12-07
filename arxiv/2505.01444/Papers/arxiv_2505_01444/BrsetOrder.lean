@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -13,16 +13,17 @@ module
 public import Mathlib.Data.Set.Card
 public import Mathlib.Order.Bounds.Defs
 public import Mathlib.Order.Lattice
-public import Mathlib.Order.Zorn
+
+import Mathlib.Order.Zorn
 
 /-!
 # Binary Related Sets, Evlattices, and Definable Lattices
 
 This module formalizes the abstract order-theoretic foundations of Section 3 of Alejandro González
-Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444`), covering binary related
-sets (`brsets`), generalized bounds and extrema, mapped brsets and $\varphi$-brsets, evlattices
-(and partial-set variants), lattice breakups and breakdowns, definable (semi)lattices, the
-extrema-preserving inclusion order `≤_latt`, Zorn's lemma for definable lattices, tight chains,
+Nevado's *Order Structures around Evolution Algebras* (`arXiv:2505.01444v1`), covering binary
+related sets (`brsets`), generalized bounds and extrema, mapped brsets and $\varphi$-brsets,
+evlattices (and partial-set variants), lattice breakups and breakdowns, definable (semi)lattices,
+the extrema-preserving inclusion order `≤_latt`, Zorn's lemma for definable lattices, tight chains,
 and tight-diamond definable-lattice constructors.
 
 ## Main declarations
@@ -54,22 +55,24 @@ and tight-diamond definable-lattice constructors.
 ## Source correspondence
 
 Correspondence with `main.tex` (Section 3, lines 432–616):
-- Definition `\ref{11}`: `converseRel`, `strictRel`.
-- Definition `\ref{12}`: `IsLowerBoundRel`, `IsInfimumRel`, `IsUpperBoundRel`, `IsSupremumRel`.
-- Notation (L450): `NonemptySubset`, `UnorderedPair`, `restrictRel`.
-- Definition `\ref{14}`: `BrsetMap`, `MappedBrset`, `IsPhiBrset`.
-- Definition `\ref{15}`: `IsInfLatticeRel`, `IsSupLatticeRel`, `IsLatticeRel`,
+- Definition 11 (`main.tex:432`): `converseRel`, `strictRel`.
+- Definition 12 (`main.tex:438`): `IsLowerBoundRel`, `IsInfimumRel`, `IsUpperBoundRel`,
+  `IsSupremumRel`.
+- Notation 13 (`main.tex:449`): `NonemptySubset`, `UnorderedPair`, `restrictRel`.
+- Definition 14 (`main.tex:459`): `BrsetMap`, `MappedBrset`, `IsPhiBrset`.
+- Definition 15 (`main.tex:467`): `IsInfLatticeRel`, `IsSupLatticeRel`, `IsLatticeRel`,
   `IsInfEvLattice`, `IsSupEvLattice`, `IsEvLattice` (and `*Set` partial variants).
-- Definition (L483): `IsLatticeBreakup`, `IsLatticeBreakdown`.
-- Definition `\ref{27}`: `DefinableInfLattice`, `DefinableSupLattice`, `DefinableLattice`.
-- Definition `\ref{29}`: `PartialOrder` instances on `DefinableInfLattice`,
+- Definition 16 (`main.tex:483`): `IsLatticeBreakup`, `IsLatticeBreakdown`.
+- Definition 27 (`main.tex:565`): `DefinableInfLattice`, `DefinableSupLattice`, `DefinableLattice`.
+- Definition 29 (`main.tex:591`): `PartialOrder` instances on `DefinableInfLattice`,
   `DefinableSupLattice`, and `DefinableLattice`.
-- Theorem `\ref{30}` (abstract Zorn core): `DefinableLattice.chainSup`,
+- Theorem 30 (`main.tex:597`, abstract Zorn core): `DefinableLattice.chainSup`,
   `exists_maximal_definableLattice`.
-- Definition (L613): `AdmitsTightening`, `IsTightChain`, `AdmitsTighteningOn`, `IsTightChainOn`.
+- Definition 32 (`main.tex:613`): `AdmitsTightening`, `IsTightChain`, `AdmitsTighteningOn`,
+  `IsTightChainOn`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -92,16 +95,12 @@ def restrictRel (R : Ω → Ω → Prop) (S : Set Ω) : S → S → Prop := fun 
 
 @[simp] theorem converseRel_iff (R : Ω → Ω → Prop) (a b : Ω) :
     converseRel R a b ↔ R b a := Iff.rfl
-
 @[simp] theorem converseRel_converseRel (R : Ω → Ω → Prop) :
-    converseRel (converseRel R) = R := rfl
-
+    converseRel (converseRel R) = R := by rfl
 @[simp] theorem strictRel_iff (R : Ω → Ω → Prop) (a b : Ω) :
     strictRel R a b ↔ R a b ∧ a ≠ b := Iff.rfl
-
 theorem strictRel_converseRel (R : Ω → Ω → Prop) :
     strictRel (converseRel R) = converseRel (strictRel R) := by ext a b; simp [ne_comm]
-
 @[simp] theorem restrictRel_iff (R : Ω → Ω → Prop) (S : Set Ω) (a b : S) :
     restrictRel R S a b ↔ R a.1 b.1 := Iff.rfl
 
@@ -121,62 +120,45 @@ def IsSupremumRel (R : Ω → Ω → Prop) (S : Set Ω) (b : Ω) : Prop :=
 
 theorem isLowerBoundRel_def (R : Ω → Ω → Prop) (S : Set Ω) (a : Ω) :
     IsLowerBoundRel R S a ↔ ∀ x ∈ S, R a x := Iff.rfl
-
 theorem isInfimumRel_def (R : Ω → Ω → Prop) (S : Set Ω) (a : Ω) :
     IsInfimumRel R S a ↔ IsLowerBoundRel R S a ∧ ∀ y, IsLowerBoundRel R S y → R y a := Iff.rfl
-
 theorem isUpperBoundRel_def (R : Ω → Ω → Prop) (S : Set Ω) (b : Ω) :
     IsUpperBoundRel R S b ↔ ∀ x ∈ S, R x b := Iff.rfl
-
 theorem isSupremumRel_def (R : Ω → Ω → Prop) (S : Set Ω) (b : Ω) :
     IsSupremumRel R S b ↔ IsUpperBoundRel R S b ∧ ∀ z, IsUpperBoundRel R S z → R b z := Iff.rfl
-
 theorem isUpperBoundRel_iff_converseRel (R : Ω → Ω → Prop) (S : Set Ω) (b : Ω) :
     IsUpperBoundRel R S b ↔ IsLowerBoundRel (converseRel R) S b := Iff.rfl
-
 theorem isSupremumRel_iff_converseRel (R : Ω → Ω → Prop) (S : Set Ω) (b : Ω) :
     IsSupremumRel R S b ↔ IsInfimumRel (converseRel R) S b := Iff.rfl
-
 @[simp] theorem isLowerBoundRel_pair (R : Ω → Ω → Prop) (a b x : Ω) :
     IsLowerBoundRel R {a, b} x ↔ R x a ∧ R x b := by simp [IsLowerBoundRel]
-
 @[simp] theorem isUpperBoundRel_pair (R : Ω → Ω → Prop) (a b x : Ω) :
     IsUpperBoundRel R {a, b} x ↔ R a x ∧ R b x := by simp [IsUpperBoundRel]
-
 theorem isInfimumRel_pair_iff (R : Ω → Ω → Prop) (a b i : Ω) :
     IsInfimumRel R {a, b} i ↔ (R i a ∧ R i b) ∧ ∀ y, R y a → R y b → R y i := by
   simp [IsInfimumRel, and_imp]
-
 theorem isSupremumRel_pair_iff (R : Ω → Ω → Prop) (a b s : Ω) :
     IsSupremumRel R {a, b} s ↔ (R a s ∧ R b s) ∧ ∀ z, R a z → R b z → R s z := by
   simp [IsSupremumRel, and_imp]
-
 theorem IsInfimumRel.unique_of_antisymm {R : Ω → Ω → Prop}
     (hanti : ∀ ⦃x y : Ω⦄, R x y → R y x → x = y) {S : Set Ω} {a b : Ω}
     (ha : IsInfimumRel R S a) (hb : IsInfimumRel R S b) : a = b :=
   hanti (hb.2 a ha.1) (ha.2 b hb.1)
-
 theorem IsSupremumRel.unique_of_antisymm {R : Ω → Ω → Prop}
     (hanti : ∀ ⦃x y : Ω⦄, R x y → R y x → x = y) {S : Set Ω} {a b : Ω}
     (ha : IsSupremumRel R S a) (hb : IsSupremumRel R S b) : a = b :=
   hanti (ha.2 b hb.1) (hb.2 a ha.1)
-
 theorem isLowerBoundRel_iff_mem_lowerBounds [LE Ω] (S : Set Ω) (a : Ω) :
     IsLowerBoundRel (· ≤ ·) S a ↔ a ∈ lowerBounds S := Iff.rfl
-
 theorem isUpperBoundRel_iff_mem_upperBounds [LE Ω] (S : Set Ω) (b : Ω) :
     IsUpperBoundRel (· ≤ ·) S b ↔ b ∈ upperBounds S := Iff.rfl
-
 theorem isInfimumRel_iff_isGLB [LE Ω] (S : Set Ω) (a : Ω) :
     IsInfimumRel (· ≤ ·) S a ↔ IsGLB S a := Iff.rfl
-
 theorem isSupremumRel_iff_isLUB [LE Ω] (S : Set Ω) (b : Ω) :
     IsSupremumRel (· ≤ ·) S b ↔ IsLUB S b := Iff.rfl
-
 theorem IsInfimumRel.unique [PartialOrder Ω] {S : Set Ω} {a b : Ω}
     (ha : IsInfimumRel (· ≤ ·) S a) (hb : IsInfimumRel (· ≤ ·) S b) : a = b :=
   ha.unique_of_antisymm (fun _ _ ↦ le_antisymm) hb
-
 theorem IsSupremumRel.unique [PartialOrder Ω] {S : Set Ω} {a b : Ω}
     (ha : IsSupremumRel (· ≤ ·) S a) (hb : IsSupremumRel (· ≤ ·) S b) : a = b :=
   ha.unique_of_antisymm (fun _ _ ↦ le_antisymm) hb
@@ -251,8 +233,8 @@ def singleton {Ω : Type*} (a : Ω) : NonemptySubset Ω := ⟨{a}, Set.singleton
 /-- Construct a pair nonempty subset `{a, b}`. -/
 def pair {Ω : Type*} (a b : Ω) : NonemptySubset Ω := ⟨{a, b}, ⟨a, by simp⟩⟩
 
-@[simp] theorem coe_singleton {Ω : Type*} (a : Ω) : (singleton a : Set Ω) = {a} := rfl
-@[simp] theorem coe_pair {Ω : Type*} (a b : Ω) : (pair a b : Set Ω) = {a, b} := rfl
+@[simp] theorem coe_singleton {Ω : Type*} (a : Ω) : (singleton a : Set Ω) = {a} := by rfl
+@[simp] theorem coe_pair {Ω : Type*} (a b : Ω) : (pair a b : Set Ω) = {a, b} := by rfl
 
 end NonemptySubset
 
@@ -263,7 +245,7 @@ variable {E L : Type*}
 /-- Form the unordered pair `{a, b}` given `a ≠ b`. -/
 noncomputable def mkPair {a b : E} (hab : a ≠ b) : UnorderedPair E := ⟨{a, b}, Set.ncard_pair hab⟩
 
-@[simp] theorem coe_mkPair {a b : E} (hab : a ≠ b) : (mkPair hab : Set E) = {a, b} := rfl
+@[simp] theorem coe_mkPair {a b : E} (hab : a ≠ b) : (mkPair hab : Set E) = {a, b} := by rfl
 theorem mkPair_comm {a b : E} (hab : a ≠ b) : mkPair hab = mkPair hab.symm :=
   Subtype.ext (Set.pair_comm a b)
 theorem mem_mkPair {a b x : E} (hab : a ≠ b) :
@@ -277,7 +259,7 @@ theorem nonempty (p : UnorderedPair E) : (p : Set E).Nonempty :=
 def toNonemptySubset (p : UnorderedPair E) : NonemptySubset E := ⟨p.1, p.nonempty⟩
 
 @[simp] theorem coe_toNonemptySubset (p : UnorderedPair E) :
-    (p.toNonemptySubset : Set E) = (p : Set E) := rfl
+    (p.toNonemptySubset : Set E) = (p : Set E) := by rfl
 
 theorem eq_pair_of_subset {p : UnorderedPair E} {a b : E} (hp : (p : Set E) ⊆ {a, b}) :
     (p : Set E) = {a, b} := by
@@ -297,14 +279,14 @@ noncomputable def map {ι : E → L} (hι : Function.Injective ι) (p : Unordere
   ⟨ι '' (p : Set E), by rw [Set.ncard_image_of_injective _ hι, p.2]⟩
 
 @[simp] theorem coe_map {ι : E → L} (hι : Function.Injective ι) (p : UnorderedPair E) :
-    (p.map hι : Set L) = ι '' (p : Set E) := rfl
+    (p.map hι : Set L) = ι '' (p : Set E) := by rfl
 
 /-- Lift an unordered pair in a subset `S : Set L` to an unordered pair in `L`. -/
 noncomputable def val {S : Set L} (p : UnorderedPair S) : UnorderedPair L :=
   p.map Subtype.val_injective
 
 @[simp] theorem coe_val {S : Set L} (p : UnorderedPair S) :
-    (p.val : Set L) = Subtype.val '' (p : Set S) := rfl
+    (p.val : Set L) = Subtype.val '' (p : Set S) := by rfl
 
 /-- Restrict an unordered pair in `L` whose elements lie in `S` to an unordered pair in `S`. -/
 noncomputable def ofSubset {S : Set L} (p : UnorderedPair L) (hp : (p : Set L) ⊆ S) :
@@ -317,7 +299,7 @@ noncomputable def ofSubset {S : Set L} (p : UnorderedPair L) (hp : (p : Set L) �
     rw [← Set.ncard_image_of_injective _ Subtype.val_injective, himg, p.2]⟩
 
 @[simp] theorem coe_ofSubset {S : Set L} (p : UnorderedPair L) (hp : (p : Set L) ⊆ S) :
-    (ofSubset p hp : Set S) = Subtype.val ⁻¹' (p : Set L) := rfl
+    (ofSubset p hp : Set S) = Subtype.val ⁻¹' (p : Set L) := by rfl
 
 @[simp] theorem val_ofSubset {S : Set L} (p : UnorderedPair L) (hp : (p : Set L) ⊆ S) :
     (ofSubset p hp).val = p := by
@@ -340,18 +322,24 @@ structure BrsetMap (L : Type*) where
 
 /-- A mapped binary related set `(L, R, H)`. -/
 structure MappedBrset (L : Type*) where
-  /-- The binary relation on `L`. -/
-  rel : L → L → Prop
+  /-- The binary relation on `L`, represented as a subset of `L × L`. -/
+  rel : Set (L × L)
   /-- The family of structural maps on subsets of $\mathrm{Br}(L)$. -/
   maps : Set (BrsetMap L)
 
+/-- View the relation set `M.rel : Set (L × L)` of a mapped brset as a binary relation. -/
+@[expose] def MappedBrset.toRel {L : Type*} (M : MappedBrset L) : L → L → Prop :=
+  fun x y ↦ (x, y) ∈ M.rel
+
 /-- The $\varphi$-brset relation over a mapped brset `M`. -/
 def IsPhiBrset {L : Type*} (φ : MappedBrset L → Set L → Set (BrsetMap L) → Prop)
-    (M : MappedBrset L) (E : Set L) (F : Set (BrsetMap L)) : Prop := φ M E F
+    (M : MappedBrset L) (E : Set L) (F : Set (BrsetMap L)) : Prop :=
+  φ ⟨M.rel, M.maps⟩ E F
 
 theorem isPhiBrset_def {L : Type*} (φ : MappedBrset L → Set L → Set (BrsetMap L) → Prop)
     (M : MappedBrset L) (E : Set L) (F : Set (BrsetMap L)) :
-    IsPhiBrset φ M E F ↔ φ M E F := Iff.rfl
+    IsPhiBrset φ M E F ↔ φ ⟨M.rel, M.maps⟩ E F := by
+  cases M; exact Iff.rfl
 
 end SubsetsAndPairs
 
@@ -512,6 +500,17 @@ theorem isEvLattice_iff_isEvLatticeSet (R : L → L → Prop) (E : Set L)
     IsEvLattice R E f g ↔
       IsEvLatticeSet R E (fun p ↦ (f p : Set L)) (fun p ↦ (g p : Set L)) := Iff.rfl
 
+theorem isEvLatticeSet_iff_and (R : L → L → Prop) (E : Set L) (f g : UnorderedPair E → Set L) :
+    IsEvLatticeSet R E f g ↔ IsInfEvLatticeSet R E f ∧ IsSupEvLatticeSet R E g := Iff.rfl
+
+theorem isInfEvLatticeSet_iff_rel (R : L → L → Prop) (E : Set L) (f : UnorderedPair E → Set L) :
+    IsInfEvLatticeSet R E f ↔ IsInfLatticeRel R ∧
+      ∀ p : UnorderedPair E, ∀ i, IsInfimumRel R (p.val : Set L) i → ∀ x ∈ f p, R x i := Iff.rfl
+
+theorem isSupEvLatticeSet_iff_rel (R : L → L → Prop) (E : Set L) (g : UnorderedPair E → Set L) :
+    IsSupEvLatticeSet R E g ↔ IsSupLatticeRel R ∧
+      ∀ p : UnorderedPair E, ∀ s, IsSupremumRel R (p.val : Set L) s → ∀ x ∈ g p, R s x := Iff.rfl
+
 theorem isInfEvLatticeSet_iff (R : L → L → Prop) (E : Set L) (f : UnorderedPair E → Set L) :
     IsInfEvLatticeSet R E f ↔ IsInfLatticeRel R ∧
       ∀ (a b : E) (hab : a ≠ b) (i : L), IsInfimumRel R {a.1, b.1} i →
@@ -559,7 +558,7 @@ noncomputable def restrictPairSet (F : UnorderedPair L → Set L) (E : Set L) :
   classical
   exact dite_eq_left hp
 
-@[simp] theorem liftPairSet_val {E : Set L} (f : UnorderedPair E → Set L) (p : UnorderedPair E) :
+theorem liftPairSet_val {E : Set L} (f : UnorderedPair E → Set L) (p : UnorderedPair E) :
     liftPairSet f p.val = f p := by
   rw [liftPairSet_of_subset _ _ (UnorderedPair.val_subset p), UnorderedPair.ofSubset_val]
 
@@ -581,7 +580,7 @@ noncomputable def pairBrsetMap (E : Set L) (f : UnorderedPair E → NonemptySubs
 -/
 noncomputable def latticeMappedBrset (R : L → L → Prop)
     (infL supL : UnorderedPair L → NonemptySubset L) : MappedBrset L where
-  rel := R
+  rel := {p : L × L | R p.1 p.2}
   maps := {pairBrsetMap Set.univ (fun p ↦ infL p.val),
     pairBrsetMap Set.univ (fun p ↦ supL p.val)}
 
@@ -592,14 +591,15 @@ theorem isEvLattice_iff_isPhiBrset (R : L → L → Prop)
     IsEvLattice R E f g ↔
       IsPhiBrset
         (fun M E' F ↦
-          pairBrsetMap E f ∈ F ∧ pairBrsetMap E g ∈ F ∧ IsLatticeRel M.rel ∧
-            (∀ p : UnorderedPair E, ∀ i, IsInfimumRel M.rel (p.val : Set L) i →
-              ∀ x ∈ (f p : Set L), M.rel x i) ∧
-            (∀ p : UnorderedPair E, ∀ s, IsSupremumRel M.rel (p.val : Set L) s →
-              ∀ x ∈ (g p : Set L), M.rel s x) ∧ E' = E)
+          pairBrsetMap E f ∈ F ∧ pairBrsetMap E g ∈ F ∧ IsLatticeRel M.toRel ∧
+            (∀ p : UnorderedPair E, ∀ i, IsInfimumRel M.toRel (p.val : Set L) i →
+              ∀ x ∈ (f p : Set L), M.toRel x i) ∧
+            (∀ p : UnorderedPair E, ∀ s, IsSupremumRel M.toRel (p.val : Set L) s →
+              ∀ x ∈ (g p : Set L), M.toRel s x) ∧ E' = E)
         (latticeMappedBrset R infL supL) E {pairBrsetMap E f, pairBrsetMap E g} := by
   rw [isPhiBrset_def]
-  simp only [IsEvLattice, IsInfEvLattice, IsSupEvLattice, IsLatticeRel, latticeMappedBrset]
+  simp only [IsEvLattice, IsInfEvLattice, IsSupEvLattice, IsLatticeRel, latticeMappedBrset,
+    MappedBrset.toRel, Set.mem_ofPred_eq]
   constructor
   · rintro ⟨⟨hinf, hf⟩, ⟨hsup, hg⟩⟩
     exact ⟨by simp, by simp, ⟨hinf, hsup⟩, hf, hg, trivial⟩
@@ -956,7 +956,7 @@ def copy (D : DefinableLattice R E f g) (s : Set L) (hs : D.carrier = s) :
   inf_mem p hp := D.inf_mem p (hs ▸ hp); sup_mem p hp := D.sup_mem p (hs ▸ hp)
 
 @[simp] theorem copy_carrier (D : DefinableLattice R E f g) (s : Set L) (hs : D.carrier = s) :
-    (D.copy s hs).carrier = s := rfl
+    (D.copy s hs).carrier = s := by rfl
 
 /-- The empty definable lattice. -/
 def empty : DefinableLattice R E f g where
@@ -967,6 +967,8 @@ def empty : DefinableLattice R E f g where
   isSup p hp := False.elim (let ⟨_, hx⟩ := p.nonempty; hp hx)
   inf_mem p hp := False.elim (let ⟨_, hx⟩ := p.nonempty; hp hx)
   sup_mem p hp := False.elim (let ⟨_, hx⟩ := p.nonempty; hp hx)
+
+@[simp] theorem empty_carrier : (empty : DefinableLattice R E f g).carrier = ∅ := by rfl
 
 /-- Union of a chain of definable lattices under extrema-preserving inclusion. -/
 noncomputable def chainSup (c : Set (DefinableLattice R E f g))
@@ -1127,7 +1129,21 @@ def ofComparable [PartialOrder L] (E : Set L) (f g : UnorderedPair L → Set L)
     (a b : L) (ha : a ∈ E) (hb : b ∈ E) (hab : a < b)
     (haf : ∀ p : UnorderedPair L, (p : Set L) = {a, b} → a ∈ f p)
     (hbg : ∀ p : UnorderedPair L, (p : Set L) = {a, b} → b ∈ g p) :
-    (ofComparable E f g a b ha hb hab haf hbg).carrier = {a, b} := rfl
+    (ofComparable E f g a b ha hb hab haf hbg).carrier = {a, b} := by rfl
+
+@[simp] theorem ofComparable_infOp [PartialOrder L] (E : Set L) (f g : UnorderedPair L → Set L)
+    (a b : L) (ha : a ∈ E) (hb : b ∈ E) (hab : a < b)
+    (haf : ∀ p : UnorderedPair L, (p : Set L) = {a, b} → a ∈ f p)
+    (hbg : ∀ p : UnorderedPair L, (p : Set L) = {a, b} → b ∈ g p)
+    (p : UnorderedPair L) (hp : (p : Set L) ⊆ (ofComparable E f g a b ha hb hab haf hbg).carrier) :
+    (ofComparable E f g a b ha hb hab haf hbg).infOp p hp = a := by rfl
+
+@[simp] theorem ofComparable_supOp [PartialOrder L] (E : Set L) (f g : UnorderedPair L → Set L)
+    (a b : L) (ha : a ∈ E) (hb : b ∈ E) (hab : a < b)
+    (haf : ∀ p : UnorderedPair L, (p : Set L) = {a, b} → a ∈ f p)
+    (hbg : ∀ p : UnorderedPair L, (p : Set L) = {a, b} → b ∈ g p)
+    (p : UnorderedPair L) (hp : (p : Set L) ⊆ (ofComparable E f g a b ha hb hab haf hbg).carrier) :
+    (ofComparable E f g a b ha hb hab haf hbg).supOp p hp = b := by rfl
 
 theorem diamond_comparable_of_ne_pair [Preorder L] {r I J t x y : L}
     (hrI : r ≤ I) (hrJ : r ≤ J) (hIt : I ≤ t) (hJt : J ≤ t)
@@ -1251,7 +1267,7 @@ noncomputable def ofDiamond [PartialOrder L] (E : Set L) (f g : UnorderedPair L 
 @[simp] theorem ofDiamond_carrier [PartialOrder L] (E : Set L) (f g : UnorderedPair L → Set L)
     (r I J t : L) (hr hrI hI hrJ hJ hIt ht hJt hIJ_not hJI_not hrf htg hcomp) :
     (ofDiamond E f g r I J t hr hrI hI hrJ hJ hIt ht hJt hIJ_not hJI_not
-      hrf htg hcomp).carrier = {r, I, J, t} := rfl
+      hrf htg hcomp).carrier = {r, I, J, t} := by rfl
 
 theorem diamondInfFn_eq_of_incomp [Preorder L] {r I J : L}
     (hIJ : ¬ I ≤ J) (hJI : ¬ J ≤ I) {p : UnorderedPair L} (hpIJ : (p : Set L) = {I, J}) :
@@ -1388,13 +1404,13 @@ theorem diamond_isPhiBrset :
     IsPhiBrset
       (fun M E' F ↦
         pairBrsetMap Set.univ diamondInfFront ∈ F ∧
-          pairBrsetMap Set.univ diamondSupRear ∈ F ∧ IsLatticeRel M.rel ∧
+          pairBrsetMap Set.univ diamondSupRear ∈ F ∧ IsLatticeRel M.toRel ∧
           (∀ p : UnorderedPair (Set.univ : Set (Bool × Bool)), ∀ i,
-            IsInfimumRel M.rel (p.val : Set (Bool × Bool)) i →
-              ∀ x ∈ (diamondInfFront p : Set (Bool × Bool)), M.rel x i) ∧
+            IsInfimumRel M.toRel (p.val : Set (Bool × Bool)) i →
+              ∀ x ∈ (diamondInfFront p : Set (Bool × Bool)), M.toRel x i) ∧
           (∀ p : UnorderedPair (Set.univ : Set (Bool × Bool)), ∀ s,
-            IsSupremumRel M.rel (p.val : Set (Bool × Bool)) s →
-              ∀ x ∈ (diamondSupRear p : Set (Bool × Bool)), M.rel s x) ∧
+            IsSupremumRel M.toRel (p.val : Set (Bool × Bool)) s →
+              ∀ x ∈ (diamondSupRear p : Set (Bool × Bool)), M.toRel s x) ∧
           E' = Set.univ)
       (latticeMappedBrset (· ≤ ·)
         (fun p ↦ diamondInfFront (UnorderedPair.ofSubset p (Set.subset_univ _)))

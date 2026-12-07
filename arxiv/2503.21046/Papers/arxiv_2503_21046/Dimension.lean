@@ -178,7 +178,7 @@ theorem alpertSpace_anti {n : ℕ} {μ : Measure (Fin n → ℝ)} {D : Set (Set 
     {Q : Set (Fin n → ℝ)} {U V₁ V₂ : Set ((Fin n → ℝ) → ℝ)} (hV : V₁ ⊆ V₂) :
     alpertSpace μ D Q U V₂ ≤ alpertSpace μ D Q U V₁ := by
   intro f hf; rw [mem_alpertSpace_iff_inner] at hf ⊢; exact ⟨hf.1, fun q hq => hf.2 q (hV hq)⟩
-/-- First case of Lemma 1 (`\label{thm:dimension-thm}`, `main.tex` line 189). -/
+/-- First case of Lemma 1 (`main.tex` line 189). -/
 theorem alpertSpace_insert_eq_self_of_orthogonal {n : ℕ} {μ : Measure (Fin n → ℝ)}
     {D : Set (Set (Fin n → ℝ))} {Q : Set (Fin n → ℝ)} {U V : Set ((Fin n → ℝ) → ℝ)}
     {f : (Fin n → ℝ) → ℝ}
@@ -231,7 +231,7 @@ private noncomputable def alpertSpaceInsertEquivKer {n : ℕ} (μ : Measure (Fin
   map_smul' _ _ := rfl
   left_inv _ := rfl
   right_inv _ := rfl
-/-- First dimension case of Lemma 1 (`\label{thm:dimension-thm}`). -/
+/-- First dimension case of Lemma 1 (`main.tex` lines 183–200). -/
 theorem finrank_alpertSpace_insert_of_orthogonal {n : ℕ} {μ : Measure (Fin n → ℝ)}
     {D : Set (Set (Fin n → ℝ))} {Q : Set (Fin n → ℝ)} {U V : Set ((Fin n → ℝ) → ℝ)}
     {f : (Fin n → ℝ) → ℝ}
@@ -239,7 +239,7 @@ theorem finrank_alpertSpace_insert_of_orthogonal {n : ℕ} {μ : Measure (Fin n 
     Module.finrank ℝ (alpertSpace μ D Q U (insert f V)) =
       Module.finrank ℝ (alpertSpace μ D Q U V) := by
   rw [alpertSpace_insert_eq_self_of_orthogonal horth]
-/-- Second dimension case of Lemma 1 (`\label{thm:dimension-thm}`). -/
+/-- Second dimension case of Lemma 1 (`main.tex` lines 183–200). -/
 theorem finrank_alpertSpace_insert_add_one_of_not_orthogonal {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
     {U : Set ((Fin n → ℝ) → ℝ)} (hU : U.Finite) {V : Set ((Fin n → ℝ) → ℝ)} {f : (Fin n → ℝ) → ℝ}
@@ -258,7 +258,7 @@ theorem finrank_alpertSpace_insert_add_one_of_not_orthogonal {n : ℕ} (μ : Mea
     rw [map_smul, smul_eq_mul]; exact div_mul_cancel₀ r hgf
   have hrn := LinearMap.finrank_range_add_finrank_ker φ
   rw [hrange_top, finrank_top, Module.finrank_self, ← hker, add_comm] at hrn; exact hrn
-/-- Subtraction form of the second case of Lemma 1 (`\label{thm:dimension-thm}`). -/
+/-- Subtraction form of the second case of Lemma 1 (`main.tex` lines 183–200). -/
 theorem finrank_alpertSpace_insert_of_not_orthogonal {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
     {U : Set ((Fin n → ℝ) → ℝ)} (hU : U.Finite) {V : Set ((Fin n → ℝ) → ℝ)} {f : (Fin n → ℝ) → ℝ}
@@ -266,7 +266,7 @@ theorem finrank_alpertSpace_insert_of_not_orthogonal {n : ℕ} (μ : Measure (Fi
     Module.finrank ℝ (alpertSpace μ D Q U (insert f V)) =
       Module.finrank ℝ (alpertSpace μ D Q U V) - 1 := by
   have h := finrank_alpertSpace_insert_add_one_of_not_orthogonal μ hD hQ hU hnot; omega
-/-- Lemma 1 (`\label{thm:dimension-thm}`, `main.tex` lines 183–200): adjoining a single function
+/-- Lemma 1 (`main.tex` lines 183–200): adjoining a single function
 $f$ to $V$ either leaves $L^2_{Q,U,V}(\mu)$ unchanged or decreases its dimension by $1$. -/
 theorem finrank_alpertSpace_insert {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
@@ -287,7 +287,7 @@ theorem finrank_alpertSpace_insert {n : ℕ} (μ : Measure (Fin n → ℝ))
   · push Not at horth
     exact Or.inr ⟨horth, finrank_alpertSpace_insert_add_one_of_not_orthogonal μ hD hQ hU horth,
       finrank_alpertSpace_insert_of_not_orthogonal μ hD hQ hU horth⟩
-/-- Integral formulation of Lemma 1 (`\label{thm:dimension-thm}`, `main.tex` lines 183–200):
+/-- Integral formulation of Lemma 1 (`main.tex` lines 183–200):
 for $f \in L^2_{\mathrm{loc}}(\mu)$, adjoining $f$ to $V$ leaves $L^2_{Q,U,V}(\mu)$ unchanged if
 $\int_Q g(x) f(x)\,d\mu(x) = 0$ for all $g \in L^2_{Q,U,V}(\mu)$, and decreases its dimension by
 $1$ otherwise. -/
@@ -388,7 +388,7 @@ theorem finrank_alpertAmbientSpace_le_finrank_alpertSpace_add_ncard {n : ℕ}
       Module.finrank ℝ (alpertSpace μ D Q U V) + V.ncard := by
   have h := finrank_alpertAmbientSpace_le_finrank_alpertSpace_finset μ hD hQ hU hV.toFinset
   rwa [Set.Finite.coe_toFinset, ← Set.ncard_eq_toFinset_card V hV] at h
-/-- Upper bound of Theorem 1 (`\label{thm:dimension-inequality}`, `main.tex` line 210):
+/-- Upper bound of Theorem 1 (`main.tex` line 210):
 $\dim_{\mathbb{R}} L^2_{Q,U,V}(\mu) \le \sum_{Q' \in C(Q)} \dim_{\mathbb{R}} P_{Q',U}(\mu)$. -/
 theorem finrank_alpertSpace_le_sum_children {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
@@ -399,7 +399,7 @@ theorem finrank_alpertSpace_le_sum_children {n : ℕ} (μ : Measure (Fin n → �
     finiteDimensional_alpertAmbientSpace μ hD hQ hU
   rw [← finrank_alpertAmbientSpace μ hD hQ hU]
   exact Submodule.finrank_mono fun _ hf => (mem_alpertSpace_iff_inner.mp hf).1
-/-- Non-truncated additive lower bound of Theorem 1 (`\label{thm:dimension-inequality}`). -/
+/-- Non-truncated additive lower bound of Theorem 1 (`main.tex` lines 207–221). -/
 theorem sum_children_le_finrank_alpertSpace_add {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
     {U V : Set ((Fin n → ℝ) → ℝ)} (hU : U.Finite) (hV : V.Finite) (hVloc : V ⊆ l2Loc μ) :
@@ -429,7 +429,7 @@ theorem sum_children_le_finrank_alpertSpace_add {n : ℕ} (μ : Measure (Fin n �
     rw [alpertSpace_eq_inf_orthogonal (hD.isCube Q hQ) hVloc, ← inf_assoc, inf_eq_left]
     exact inf_le_left.trans le_sup_left
   rw [hinf] at hsup; omega
-/-- Theorem 1 (`\label{thm:dimension-inequality}`, `main.tex` lines 207–221). -/
+/-- Theorem 1 (`main.tex` lines 207–221). -/
 theorem dimension_inequality {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
     {U V : Set ((Fin n → ℝ) → ℝ)} (hU : U.Finite) (hV : V.Finite) (hVloc : V ⊆ l2Loc μ) :
@@ -608,7 +608,7 @@ private theorem inner_haarWavelet_coord_ne_zero :
   linarith
 private theorem haarWavelet_ne_zero : haarWavelet ≠ 0 := by
   intro hzero; apply inner_haarWavelet_coord_ne_zero; rw [hzero, inner_zero_left]
-/-- Example 1 (`\label{ex:extra-orthogonality}`): Haar wavelet spans $L^2_{I,U,V_0}$. -/
+/-- Example 1 (`main.tex` lines 225–230): Haar wavelet spans $L^2_{I,U,V_0}$. -/
 theorem alpertSpace_exampleV0_eq_span_haarWavelet {D : Set (Set (Fin 1 → ℝ))}
     (hD : IsDyadicGrid D) (hI : exampleInterval ∈ D)
     (hIl : exampleLeftChild ∈ D) (hIr : exampleRightChild ∈ D) :
@@ -655,14 +655,14 @@ theorem alpertSpace_exampleV0_eq_span_haarWavelet {D : Set (Set (Fin 1 → ℝ))
     rw [inner_haarWavelet_restrictToLp (memL2Loc_one volume), Pi.one_def, exampleLeftChild,
       exampleRightChild, integral_unitCube_one (fun _ => -1),
       integral_unitCube_one (fun _ => 0), sub_self]
-/-- In Example 1 (`\label{ex:extra-orthogonality}`, `main.tex` line 227),
+/-- In Example 1 (`main.tex` line 227),
 $\dim_{\mathbb{R}} L^2_{I,U,V_0}(\mathrm{volume}) = 1$. -/
 theorem finrank_alpertSpace_exampleV0 {D : Set (Set (Fin 1 → ℝ))} (hD : IsDyadicGrid D)
     (hI : exampleInterval ∈ D) (hIl : exampleLeftChild ∈ D) (hIr : exampleRightChild ∈ D) :
     Module.finrank ℝ (alpertSpace volume D exampleInterval exampleU exampleV0) = 1 := by
   rw [alpertSpace_exampleV0_eq_span_haarWavelet hD hI hIl hIr]
   exact finrank_span_singleton haarWavelet_ne_zero
-/-- In Example 1 (`\label{ex:extra-orthogonality}`, `main.tex` lines 227–228),
+/-- In Example 1 (`main.tex` lines 227–228),
 $\dim_{\mathbb{R}} L^2_{I,U,V_1}(\mathrm{volume}) = 0$. -/
 theorem finrank_alpertSpace_exampleV1 {D : Set (Set (Fin 1 → ℝ))} (hD : IsDyadicGrid D)
     (hI : exampleInterval ∈ D) (hIl : exampleLeftChild ∈ D) (hIr : exampleRightChild ∈ D) :
@@ -674,7 +674,7 @@ theorem finrank_alpertSpace_exampleV1 {D : Set (Set (Fin 1 → ℝ))} (hD : IsDy
   have h := finrank_alpertSpace_insert_of_not_orthogonal volume hD hI hUfin
     ⟨haarWavelet, hmem, inner_haarWavelet_coord_ne_zero⟩
   rw [exampleV1, h, finrank_alpertSpace_exampleV0 hD hI hIl hIr]
-/-- In Example 1 (`\label{ex:extra-orthogonality}`, `main.tex` lines 227–228),
+/-- In Example 1 (`main.tex` lines 227–228),
 $L^2_{I,U,V_1}(\mathrm{volume}) = \{0\}$. -/
 theorem alpertSpace_exampleV1_eq_bot {D : Set (Set (Fin 1 → ℝ))} (hD : IsDyadicGrid D)
     (hI : exampleInterval ∈ D) (hIl : exampleLeftChild ∈ D) (hIr : exampleRightChild ∈ D) :
@@ -700,7 +700,7 @@ private theorem measurePreserving_neg_fin1 :
     MeasurePreserving (fun x : Fin 1 → ℝ => -x) volume volume :=
   measurePreserving_pi (fun _ : Fin 1 => (volume : Measure ℝ))
     (fun _ : Fin 1 => (volume : Measure ℝ)) (fun _ => measurePreserving_neg_real)
-/-- Example 1 (`\label{ex:extra-orthogonality}`): Haar wavelet is orthogonal to even functions. -/
+/-- Example 1 (`main.tex` lines 225–230): Haar wavelet is orthogonal to even functions. -/
 theorem inner_haarWavelet_of_even {f : (Fin 1 → ℝ) → ℝ}
     (hf : MemL2Loc volume f) (heven : ∀ x : Fin 1 → ℝ, f (-x) = f x) :
     inner ℝ haarWavelet (restrictToLp volume exampleInterval f) = 0 := by
@@ -738,7 +738,7 @@ theorem inner_haarWavelet_of_even {f : (Fin 1 → ℝ) → ℝ}
     measurePreserving_neg_fin1.integral_comp
       (MeasurableEquiv.neg (Fin 1 → ℝ)).measurableEmbedding (exampleRightChild.indicator f)
   rw [integral_congr_ae hae, hcomp, sub_self]
-/-- In Example 1 (`\label{ex:extra-orthogonality}`, `main.tex` lines 229–230), for
+/-- In Example 1 (`main.tex` lines 229–230), for
 $V_2 = \{1, x^2\}$, $L^2_{I,U,V_2}(\mathrm{volume}) = L^2_{I,U,V_0}(\mathrm{volume})$. -/
 theorem alpertSpace_exampleV2_eq_exampleV0 {D : Set (Set (Fin 1 → ℝ))} (hD : IsDyadicGrid D)
     (hI : exampleInterval ∈ D) (hIl : exampleLeftChild ∈ D) (hIr : exampleRightChild ∈ D) :
@@ -753,14 +753,14 @@ theorem alpertSpace_exampleV2_eq_exampleV0 {D : Set (Set (Fin 1 → ℝ))} (hD :
   rw [alpertSpace_exampleV0_eq_span_haarWavelet hD hI hIl hIr,
     Submodule.mem_span_singleton] at hg
   rcases hg with ⟨a, rfl⟩; rw [inner_smul_left, horth_haar, MulZeroClass.mul_zero]
-/-- In Example 1 (`\label{ex:extra-orthogonality}`, `main.tex` lines 229–230),
+/-- In Example 1 (`main.tex` lines 229–230),
 $\dim_{\mathbb{R}} L^2_{I,U,V_2}(\mathrm{volume}) = 1$. -/
 theorem finrank_alpertSpace_exampleV2 {D : Set (Set (Fin 1 → ℝ))} (hD : IsDyadicGrid D)
     (hI : exampleInterval ∈ D) (hIl : exampleLeftChild ∈ D) (hIr : exampleRightChild ∈ D) :
     Module.finrank ℝ (alpertSpace volume D exampleInterval exampleU exampleV2) = 1 := by
   rw [alpertSpace_exampleV2_eq_exampleV0 hD hI hIl hIr,
     finrank_alpertSpace_exampleV0 hD hI hIl hIr]
-/-- Complete statement of Example 1 (`\label{ex:extra-orthogonality}`, `main.tex` lines 225–230). -/
+/-- Complete statement of Example 1 (`main.tex` lines 225–230). -/
 theorem example1_extra_orthogonality :
     alpertSpace volume exampleDyadicGrid exampleInterval exampleU exampleV0 =
       Submodule.span ℝ {haarWavelet} ∧
@@ -780,7 +780,7 @@ theorem example1_extra_orthogonality :
     finrank_alpertSpace_exampleV1 hD hI hIl hIr, alpertSpace_exampleV2_eq_exampleV0 hD hI hIl hIr,
     finrank_alpertSpace_exampleV2 hD hI hIl hIr⟩
 /-! ## 6. Simple Dimension Equality (Corollary 1, `main.tex` lines 236–244) -/
-/-- Additive form of Corollary 1 (`\label{thm:simple-dimension-equality}`). -/
+/-- Additive form of Corollary 1 (`main.tex` lines 236–244). -/
 theorem finrank_alpertSpace_add_finrank_componentSpace {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
     {U V : Set ((Fin n → ℝ) → ℝ)} (hU : U.Finite) (hUloc : U ⊆ l2Loc μ) (hVU : V ⊆ U) :
@@ -794,7 +794,7 @@ theorem finrank_alpertSpace_add_finrank_componentSpace {n : ℕ} (μ : Measure (
   rw [inf_comm, ← alpertSpace_eq_inf_orthogonal (hD.isCube Q hQ) (hVU.trans hUloc),
     add_comm, finrank_alpertAmbientSpace μ hD hQ hU] at horth
   exact horth
-/-- Corollary 1 (`\label{thm:simple-dimension-equality}`, `main.tex` lines 236–244). -/
+/-- Corollary 1 (`main.tex` lines 236–244). -/
 theorem simple_dimension_equality {n : ℕ} (μ : Measure (Fin n → ℝ))
     {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {Q : Set (Fin n → ℝ)} (hQ : Q ∈ D)
     {U V : Set ((Fin n → ℝ) → ℝ)} (hU : U.Finite) (hUloc : U ⊆ l2Loc μ) (hVU : V ⊆ U) :

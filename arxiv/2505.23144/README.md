@@ -1,5 +1,7 @@
 # Flux Globalization Based Well-Balanced Path-Conservative Central-Upwind Schemes for Shallow Water Linearized Moment Equations
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Yangyang Cao, Qian Huang, Julian Koellermeier, Alexander Kurganov, and Yongle Liu, *"Flux Globalization Based Well-Balanced Path-Conservative Central-Upwind Schemes for Shallow Water Linearized Moment Equations"*, `arXiv:2505.23144` (`Cao-Huang-Koellermeier-Kurganov-Liu.tex`, dated 2025-05-29).
 
 All Lean 4 proofs in this scoped formalization compile with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`); see Scope Boundaries below for empirical simulation figures and root-finding convergence outside scope.
@@ -43,7 +45,7 @@ The following four mathematical discrepancies appear in the compiled LaTeX sourc
 - **Title**: *Flux Globalization Based Well-Balanced Path-Conservative Central-Upwind Schemes for Shallow Water Linearized Moment Equations*
 - **Author(s)**: Yangyang Cao, Qian Huang, Julian Koellermeier, Alexander Kurganov, Yongle Liu
 - **Copyright**: Copyright © 2025 Yangyang Cao, Qian Huang, Julian Koellermeier, Alexander Kurganov, Yongle Liu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.23144 (`arXiv:2505.23144`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2505.23144 (`arXiv:2505.23144v1`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

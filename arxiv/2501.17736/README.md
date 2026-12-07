@@ -1,8 +1,10 @@
-# Winning Rates of $(n,k)$ Quantum Coset Monogamy Games (`arXiv:2501.17736v1`)
+# Winning Rates of $(n,k)$ Quantum Coset Monogamy Games (`arXiv:2501.17736v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-1. **Missing global phase $(-1)^{x \cdot z}$ in Hadamard dual identity (`Allerton2025.tex:159`, `arXiv:2501.17736v1`, Section 2)**:
+1. **Missing global phase $(-1)^{x \cdot z}$ in Hadamard dual identity (`Allerton2025.tex:159`, `arXiv:2501.17736v2`, Section 2)**:
    - **Original statement**: $H^{\otimes n}\ket{W_{x,z}} = \ket{(W^\perp)_{z,x}}$.
    - **Corrected identity**: $H^{\otimes n}\ket{W_{x,z}} = (-1)^{x \cdot z}\ket{(W^\perp)_{z,x}}$ (formalized as `Papers.arxiv_2501_17736.hadamardOp_cosetState` in `Papers/arxiv_2501_17736/CosetStates.lean`), because $H^{\otimes n}(X^x Z^z \ket{W}) = (Z^x X^z) H^{\otimes n}\ket{W} = (-1)^{x \cdot z} X^z Z^x \ket{W^\perp}$.
    - **Counterexample**: For $n = 1$, $k = 0$, $W = \{0\}$, and $x = z = (1)$, $x \cdot z = 1$ gives $H\ket{W_{(1),(1)}} = -\ket{(W^\perp)_{(1),(1)}} \neq \ket{(W^\perp)_{(1),(1)}}$ (formalized as `Papers.arxiv_2501_17736.hadamardOp_cosetState_counterexample` in `Papers/arxiv_2501_17736/CosetStates.lean`).
@@ -13,14 +15,14 @@
 - **Title**: *Winning Rates of $(n,k)$ Quantum Coset Monogamy Games*
 - **Author(s)**: Michael Schleppy, Emina Soljanin
 - **Copyright**: Copyright © 2025 Michael Schleppy, Emina Soljanin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.17736 (`arXiv:2501.17736v1`); arXiv quant-ph (2025)
+- **Source**: https://arxiv.org/abs/2501.17736 (`arXiv:2501.17736v2`); arXiv quant-ph (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This formalization covers **all** sections, definitions, lemmas, and main theorems of Michael Schleppy and Emina Soljanin, *"Winning Rates of $(n,k)$ Quantum Coset Monogamy Games"* (`arXiv:2501.17736v1`, compiled source `Allerton2025.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms:
+This formalization covers **all** sections, definitions, lemmas, and main theorems of Michael Schleppy and Emina Soljanin, *"Winning Rates of $(n,k)$ Quantum Coset Monogamy Games"* (`arXiv:2501.17736v2`, compiled source `Allerton2025.tex`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external axioms:
 
 1. **Binary Grassmannians, Coset Representatives, and Subspace Permutations (`SubspacePermutations.lean`)**:
    - Models $\mathrm{Gr}_2(n, k)$ as `BinSubspace n k`, the standard dot-product bilinear form on $\mathbb{F}_2^n$, the dual subspace $W^\perp \in \mathrm{Gr}_2(n, n - k)$ (`dualSubspace`), and coset representative sets $\mathrm{CS}(W)$ (`cosetReps`).

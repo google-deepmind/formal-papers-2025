@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hanwen Zhang, "Constructing optimal Wannier
    functions via potential theory: isolated single band for matrix models", arXiv:2502.08641
-   (v1), https://arxiv.org/abs/2502.08641v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2502.08641v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Convex.SimplyConnected
 
 This module formalizes the alternative optimal-gauge construction from Appendix Section 10.1
 (`sec:method2`, `main.tex:2966-3235`, `fig:path`) of Hanwen Zhang, *"Constructing optimal Wannier
-functions via potential theory: isolated single band for matrix models"* (`arXiv:2502.08641v1`),
+functions via potential theory: isolated single band for matrix models"* (`arXiv:2502.08641v3`),
 under standard Lean axioms:
 
 * **Stage 1 (`method2BerryCurvature_eq_localFrame_and_pseudoInverse`,

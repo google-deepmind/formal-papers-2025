@@ -31,16 +31,16 @@ the non-uniform constant-depth polynomial-size function classes `FAC⁰_K`, `FAC
 
 ## Main definitions
 
-* `Papers.«arxiv-2502.12939».SemiringArithOp`, `semiringArithSignature`,
+* `Papers.arxiv_2502_12939.SemiringArithOp`, `semiringArithSignature`,
   `semiringArithInterpretation`: unbounded-fan-in `+`, `×`, constant, and `O`-comparison gates.
-* `Papers.«arxiv-2502.12939».SemiringCircuitFamily`, `InFAC0`, `InFAC0With`, `InFAC0WithRel`:
+* `Papers.arxiv_2502_12939.SemiringCircuitFamily`, `InFAC0`, `InFAC0With`, `InFAC0WithRel`:
   circuit families and the classes `FAC⁰_K`, `FAC⁰_K[O]`, `FAC⁰_K[R]`.
-* `Papers.«arxiv-2502.12939».LayeredTree`: fan-out-1 layered arithmetic tree circuits where every
+* `Papers.arxiv_2502_12939.LayeredTree`: fan-out-1 layered arithmetic tree circuits where every
   input-to-gate path to a gate at depth `d` has exact length `d`.
 
 ## Main results
 
-* `Papers.«arxiv-2502.12939».exists_layeredTree_family_of_mem_FAC0With` (`lem:circ_trees`):
+* `Papers.arxiv_2502_12939.exists_layeredTree_family_of_mem_FAC0With` (`lem:circ_trees`):
   every function in `FAC⁰_K[O]` is computed by a polynomial-size, constant-depth family of layered
   fan-out-1 tree circuits.
 -/

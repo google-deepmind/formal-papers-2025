@@ -336,8 +336,8 @@ def subsystemMeasure [CompleteSpace H] [TopologicalSpace.SeparableSpace H] (n : 
 theorem subsystemMeasure_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] (n : ℕ)
     (cfs : CausalFermionSystem H n) (P : Submodule ℂ H) [P.HasOrthogonalProjection] :
     subsystemMeasure n cfs P = cfs.measure.withDensity fun x ↦ ENNReal.ofReal
-      ((1 / (2 * (n : ℝ))) * (P.starProjection ∘L spinProjection x).operatorTrace.re) := by
-  rw [subsystemMeasure]
+      ((1 / (2 * (n : ℝ))) * (P.starProjection ∘L spinProjection x).operatorTrace.re) :=
+  show subsystemMeasure n cfs P = _ from by rw [subsystemMeasure]
 
 /-- **One-particle measure** $\rho_u$ (`main.tex:718-720`). -/
 def oneParticleMeasure [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
@@ -348,8 +348,8 @@ def oneParticleMeasure [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n 
 theorem oneParticleMeasure_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (u : H) :
     oneParticleMeasure cfs u = cfs.measure.withDensity fun x ↦
-      ENNReal.ofReal ((1 / (2 * (n : ℝ))) * ‖physicalWaveFunction u x‖ ^ 2) := by
-  rw [oneParticleMeasure]
+      ENNReal.ofReal ((1 / (2 * (n : ℝ))) * ‖physicalWaveFunction u x‖ ^ 2) :=
+  show oneParticleMeasure cfs u = _ from by rw [oneParticleMeasure]
 
 /-- **Subsystem spacetime** $M_{\omega_A} := \mathrm{supp}\,\rho_{\omega_A}$
 (`def:subsystem`, `main.tex:712-715`). -/
@@ -359,12 +359,13 @@ def subsystemSpacetime [CompleteSpace H] [TopologicalSpace.SeparableSpace H] (n 
 
 theorem subsystemSpacetime_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] (n : ℕ)
     (cfs : CausalFermionSystem H n) (P : Submodule ℂ H) [P.HasOrthogonalProjection] :
-    subsystemSpacetime n cfs P = (subsystemMeasure n cfs P).support := by rw [subsystemSpacetime]
+    subsystemSpacetime n cfs P = (subsystemMeasure n cfs P).support :=
+  show subsystemSpacetime n cfs P = _ from by rw [subsystemSpacetime]
 
 theorem isClosed_subsystemSpacetime [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
     (n : ℕ) (cfs : CausalFermionSystem H n) (P : Submodule ℂ H) [P.HasOrthogonalProjection] :
     IsClosed (subsystemSpacetime n cfs P) := by
-  rw [subsystemSpacetime_def]; exact Measure.isClosed_support
+  rw [subsystemSpacetime_def n cfs P]; exact Measure.isClosed_support
 
 /-- **One-particle spacetime** $M_u := \mathrm{supp}\,\rho_u$ (`main.tex:718-720`). -/
 def oneParticleSpacetime [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
@@ -373,23 +374,23 @@ def oneParticleSpacetime [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {
 
 theorem oneParticleSpacetime_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (u : H) :
-    oneParticleSpacetime cfs u = (oneParticleMeasure cfs u).support := by
-  rw [oneParticleSpacetime]
+    oneParticleSpacetime cfs u = (oneParticleMeasure cfs u).support :=
+  show oneParticleSpacetime cfs u = _ from by rw [oneParticleSpacetime]
 
 theorem isClosed_oneParticleSpacetime [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
     {n : ℕ} (cfs : CausalFermionSystem H n) (u : H) : IsClosed (oneParticleSpacetime cfs u) := by
-  rw [oneParticleSpacetime_def]; exact Measure.isClosed_support
+  rw [oneParticleSpacetime_def cfs u]; exact Measure.isClosed_support
 
 theorem subsystemMeasure_absolutelyContinuous [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] (n : ℕ) (cfs : CausalFermionSystem H n)
     (P : Submodule ℂ H) [P.HasOrthogonalProjection] :
     subsystemMeasure n cfs P ≪ cfs.measure := by
-  rw [subsystemMeasure_def]; exact withDensity_absolutelyContinuous _ _
+  rw [subsystemMeasure_def n cfs P]; exact withDensity_absolutelyContinuous _ _
 
 theorem oneParticleMeasure_absolutelyContinuous [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] {n : ℕ} (cfs : CausalFermionSystem H n) (u : H) :
     oneParticleMeasure cfs u ≪ cfs.measure := by
-  rw [oneParticleMeasure_def]; exact withDensity_absolutelyContinuous _ _
+  rw [oneParticleMeasure_def cfs u]; exact withDensity_absolutelyContinuous _ _
 
 theorem subsystemSpacetime_subset_spacetime [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] (n : ℕ) (cfs : CausalFermionSystem H n)
@@ -433,7 +434,8 @@ theorem oneParticleMeasure_eq_subsystemMeasure [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] {n : ℕ} (cfs : CausalFermionSystem H n)
     {u : H} (hu : ‖u‖ = 1) [(Submodule.span ℂ {u}).HasOrthogonalProjection] :
     oneParticleMeasure cfs u = subsystemMeasure n cfs (Submodule.span ℂ {u}) := by
-  rw [oneParticleMeasure_def, subsystemMeasure_def]; congr 1; funext x; congr 2
+  rw [oneParticleMeasure_def cfs u, subsystemMeasure_def n cfs (Submodule.span ℂ {u})]
+  congr 1; funext x; congr 2
   have hcomp : (Submodule.span ℂ {u}).starProjection ∘L spinProjection x =
       InnerProductSpace.rankOne ℂ u (spinProjection x u) := by
     rw [span_singleton_starProjection_eq hu]; ext1 w
@@ -451,122 +453,184 @@ theorem oneParticleSpacetime_eq_subsystemSpacetime [CompleteSpace H]
   rw [oneParticleSpacetime_def, subsystemSpacetime_def,
     oneParticleMeasure_eq_subsystemMeasure cfs hu]
 
-private noncomputable def traceLeftCLM [CompleteSpace H] (P : Submodule ℂ H)
-    [P.HasOrthogonalProjection]
-    (hP_tc : P.starProjection ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule) :
-    (H →L[ℂ] H) →L[ℂ] ℂ :=
-  have hP_fin : P.starProjection.nuclearENorm < ∞ :=
-    TauCeti.mem_nuclearOperators_iff_nuclearENorm_lt_top.mp
-      (TauCeti.mem_nuclearOperators_iff_mem_traceClass.mpr hP_tc)
-  have htc : ∀ A : H →L[ℂ] H, P.starProjection ∘L A ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
-    ContinuousLinearMap.comp_right_mem_traceClass_of_nuclearENorm_lt_top hP_fin
-  LinearMap.mkContinuous
-    { toFun := fun A ↦ (P.starProjection ∘L A).operatorTrace
-      map_add' := fun A B ↦ by
-        rw [ContinuousLinearMap.comp_add]
-        exact ContinuousLinearMap.operatorTrace_add_of_mem_traceClass (htc A) (htc B)
-      map_smul' := fun c A ↦ by simp }
-    P.starProjection.nuclearENorm.toReal fun A ↦ by
-      have hid : ‖ContinuousLinearMap.id ℂ H‖ₑ ≤ 1 := by
-        rw [← ofReal_norm, ENNReal.ofReal_le_one]; exact ContinuousLinearMap.norm_id_le
-      have hle : (P.starProjection ∘L A).nuclearENorm ≤ P.starProjection.nuclearENorm * ‖A‖ₑ := by
-        calc (P.starProjection ∘L A).nuclearENorm
-            = (ContinuousLinearMap.id ℂ H ∘L P.starProjection ∘L A).nuclearENorm := by simp
-          _ ≤ (1 * P.starProjection.nuclearENorm) * ‖A‖ₑ :=
-                (ContinuousLinearMap.nuclearENorm_comp_comp_le _ _ _).trans (by gcongr)
-          _ = P.starProjection.nuclearENorm * ‖A‖ₑ := by rw [one_mul]
-      have hr := ENNReal.toReal_mono (ENNReal.mul_ne_top hP_fin.ne eNorm_ne_top) hle
-      rw [ENNReal.toReal_mul, toReal_eNorm] at hr
-      exact (ContinuousLinearMap.norm_operatorTrace_le_nuclearENorm (htc A)).trans hr
-
-private lemma traceLeftCLM_spinProjection_nonneg_real [CompleteSpace H] (P : Submodule ℂ H)
-    [P.HasOrthogonalProjection]
-    (hP_tc : P.starProjection ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule)
-    (x : H →L[ℂ] H) :
-    0 ≤ (P.starProjection ∘L spinProjection x).operatorTrace.re ∧
-      (P.starProjection ∘L spinProjection x).operatorTrace.im = 0 := by
-  let b := (exists_hilbertBasis ℂ H).choose_spec.choose
-  have hP_fin : P.starProjection.nuclearENorm < ∞ :=
-    TauCeti.mem_nuclearOperators_iff_nuclearENorm_lt_top.mp
-      (TauCeti.mem_nuclearOperators_iff_mem_traceClass.mpr hP_tc)
-  have hcomp_tc := ContinuousLinearMap.comp_right_mem_traceClass_of_nuclearENorm_lt_top hP_fin
-    (spinProjection x)
-  have htriple_tc : P.starProjection ∘L spinProjection x ∘L P.starProjection ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
-    rw [← ContinuousLinearMap.comp_assoc]
-    exact ContinuousLinearMap.comp_left_mem_traceClass_of_nuclearENorm_lt_top hP_fin _
-  have hPP : P.starProjection ∘L P.starProjection = P.starProjection := by
-    simpa [IsIdempotentElem, ContinuousLinearMap.mul_def] using P.isIdempotentElem_starProjection
-  have hsymm : ∀ i, ⟪b i, (P.starProjection ∘L spinProjection x ∘L P.starProjection) (b i)⟫_ℂ =
-      (‖spinProjection x (P.starProjection (b i))‖ ^ 2 : ℂ) := fun i ↦ by
-    change ⟪b i, P.starProjection (spinProjection x (P.starProjection (b i)))⟫_ℂ = _
-    rw [← symm_inner_of_isSelfAdjoint (isSelfAdjoint_starProjection P) (b i) _,
-      spinProjection_def, ContinuousLinearMap.inner_rangeStarProjection_self]
-  have htr : (P.starProjection ∘L spinProjection x).operatorTrace =
-      ∑' i, (‖spinProjection x (P.starProjection (b i))‖ ^ 2 : ℂ) := by
-    calc (P.starProjection ∘L spinProjection x).operatorTrace
-        = ((P.starProjection ∘L P.starProjection) ∘L spinProjection x).operatorTrace := by
-            rw [hPP]
-      _ = (P.starProjection ∘L spinProjection x ∘L P.starProjection).operatorTrace := by
-            rw [ContinuousLinearMap.comp_assoc,
-              ContinuousLinearMap.operatorTrace_comp_comm_of_mem_traceClass hcomp_tc _,
-              ContinuousLinearMap.comp_assoc]
-      _ = ∑' i, (‖spinProjection x (P.starProjection (b i))‖ ^ 2 : ℂ) := by
-            rw [← ContinuousLinearMap.tsum_inner_apply_eq_operatorTrace_of_mem_traceClass
-              htriple_tc b]
-            exact tsum_congr hsymm
-  have hsum : Summable fun i ↦ (‖spinProjection x (P.starProjection (b i))‖ ^ 2 : ℂ) := by
-    have hd := ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass htriple_tc b
-    rw [ContinuousLinearMap.hasSummableDiagonalTrace_iff] at hd; exact hd.congr hsymm
-  rw [htr, Complex.re_tsum hsum, Complex.im_tsum hsum]
-  exact ⟨tsum_nonneg fun i ↦ by rw [← Complex.ofReal_pow, Complex.ofReal_re]; exact sq_nonneg _,
-    by simp_rw [← Complex.ofReal_pow, Complex.ofReal_im, tsum_zero]⟩
-
 /-- Agreement of `subsystemMeasure` with `(expectationValue n P (positionObservable cfs U)).re`
-on measurable finite-measure sets `U` whenever `P.starProjection` is trace-class (`def:subsystem`,
+on measurable finite-measure sets `U` for any closed subspace `P` (`def:subsystem`,
 `main.tex:707-711`). -/
 theorem subsystemMeasure_apply_eq_expectationValue [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] (n : ℕ) (cfs : CausalFermionSystem H n)
     (P : Submodule ℂ H) [P.HasOrthogonalProjection]
-    (hP_tc : P.starProjection ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule)
     {U : Set (H →L[ℂ] H)} (hU_meas : MeasurableSet U) (hU_fin : cfs.measure U < ⊤) :
     subsystemMeasure n cfs P U =
       ENNReal.ofReal (expectationValue n P (positionObservable cfs U)).re := by
-  let L : (H →L[ℂ] H) →L[ℂ] ℂ := traceLeftCLM P hP_tc
-  have hint := integrableOn_spinProjection_of_finiteMeasure cfs hU_fin
-  have hint_sc : Integrable (fun x ↦ (1 / (2 * (n : ℝ))) * (L (spinProjection x)).re)
-      (cfs.measure.restrict U) :=
-    ((Complex.reCLM.comp (L.restrictScalars ℝ)).integrable_comp hint).const_mul _
-  have hL_comm : L (positionObservable cfs U) = ∫ x in U, L (spinProjection x) ∂cfs.measure := by
-    rw [positionObservable_def]; exact (L.integral_comp_comm hint).symm
-  have him0 : ∀ x, L (spinProjection x) = ((L (spinProjection x)).re : ℂ) := fun x ↦
-    Complex.ext rfl (traceLeftCLM_spinProjection_nonneg_real P hP_tc x).2
-  have hre_eq : (expectationValue n P (positionObservable cfs U)).re =
-      ∫ x in U, (1 / (2 * (n : ℝ))) * (L (spinProjection x)).re ∂cfs.measure := by
-    rw [expectationValue_def]; change ((1 / (2 * (n : ℂ))) * L (positionObservable cfs U)).re = _
-    rw [hL_comm, integral_congr_ae (Filter.Eventually.of_forall him0),
-      show (∫ a in U, ((L (spinProjection a)).re : ℂ) ∂cfs.measure) =
-        ((∫ a in U, (L (spinProjection a)).re ∂cfs.measure : ℝ) : ℂ) from integral_ofReal,
-      show (1 / (2 * (n : ℂ))) = ((1 / (2 * (n : ℝ)) : ℝ) : ℂ) by push_cast; rfl,
-      ← Complex.ofReal_mul, Complex.ofReal_re, ← integral_const_mul]
-  rw [hre_eq, ofReal_integral_eq_lintegral_ofReal hint_sc (Filter.Eventually.of_forall fun x ↦
-      mul_nonneg (by positivity) (traceLeftCLM_spinProjection_nonneg_real P hP_tc x).1),
-    subsystemMeasure_def, withDensity_apply _ hU_meas]; rfl
+  let _ := exists_hilbertBasis ℂ H
+  let b := (exists_hilbertBasis ℂ H).choose_spec.choose
+  let _ : Countable _ := countable_of_orthonormal_of_separableSpace b.orthonormal
+  let T := positionObservable cfs U
+  have hT_tc := positionObservable_mem_traceClass cfs hU_fin
+  have hT_fin : T.nuclearENorm < ∞ := by
+    rwa [TauCeti.OperatorGauge.mem_finiteSubmodule, TauCeti.OperatorIdealFamily.operatorGauge_apply,
+      TauCeti.OperatorIdealFamily.gauge_traceClass] at hT_tc
+  have hcomp_tc : P.starProjection ∘L T ∈
+      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
+    ContinuousLinearMap.comp_left_mem_traceClass_of_nuclearENorm_lt_top hT_fin P.starProjection
+  have htriple_tc : P.starProjection ∘L T ∘L P.starProjection ∈
+      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
+    have hcomp_lt := hcomp_tc
+    rw [TauCeti.OperatorGauge.mem_finiteSubmodule, TauCeti.OperatorIdealFamily.operatorGauge_apply,
+      TauCeti.OperatorIdealFamily.gauge_traceClass] at hcomp_lt ⊢
+    simpa [ContinuousLinearMap.comp_assoc] using
+      (ContinuousLinearMap.nuclearENorm_comp_comp_le (ContinuousLinearMap.id ℂ H)
+        (P.starProjection ∘L T) P.starProjection).trans_lt
+        (ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top hcomp_lt) eNorm_lt_top)
+  have hPP : P.starProjection ∘L P.starProjection = P.starProjection := by
+    simpa [IsIdempotentElem, ContinuousLinearMap.mul_def] using P.isIdempotentElem_starProjection
+  have hPsa : IsSelfAdjoint P.starProjection := isSelfAdjoint_starProjection P
+  have hsymm_T : ∀ i,
+      ⟪b i, (P.starProjection ∘L T ∘L P.starProjection) (b i)⟫_ℂ =
+        ⟪P.starProjection (b i), T (P.starProjection (b i))⟫_ℂ := fun i ↦ by
+    simp only [ContinuousLinearMap.comp_apply]
+    exact (hPsa.isSymmetric (b i) _).symm
+  have hdiag_T : ∀ i, ⟪P.starProjection (b i), T (P.starProjection (b i))⟫_ℂ =
+      ((∫ x in U, ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure : ℝ) : ℂ) :=
+    fun i ↦ by
+      rw [inner_positionObservable_eq_integral cfs hU_fin (P.starProjection (b i))]
+      have hpow : (fun x : H →L[ℂ] H ↦
+          (‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 : ℂ)) =
+          fun x ↦ ((‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 : ℝ) : ℂ) := by
+        ext x; simp
+      rw [hpow]; exact integral_ofReal
+  have htr_T : (P.starProjection ∘L T).operatorTrace =
+      ∑' i, ((∫ x in U,
+        ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure : ℝ) : ℂ) := by
+    calc (P.starProjection ∘L T).operatorTrace
+        = ((P.starProjection ∘L P.starProjection) ∘L T).operatorTrace := by rw [hPP]
+      _ = (P.starProjection ∘L (P.starProjection ∘L T)).operatorTrace := by
+            rw [ContinuousLinearMap.comp_assoc]
+      _ = ((P.starProjection ∘L T) ∘L P.starProjection).operatorTrace :=
+            ContinuousLinearMap.operatorTrace_comp_comm_of_mem_traceClass hcomp_tc P.starProjection
+      _ = (P.starProjection ∘L T ∘L P.starProjection).operatorTrace := by
+            rw [ContinuousLinearMap.comp_assoc]
+      _ = ∑' i, ⟪b i, (P.starProjection ∘L T ∘L P.starProjection) (b i)⟫_ℂ :=
+            (ContinuousLinearMap.tsum_inner_apply_eq_operatorTrace_of_mem_traceClass
+              htriple_tc b).symm
+      _ = ∑' i, ((∫ x in U,
+            ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure : ℝ) : ℂ) :=
+            tsum_congr fun i ↦ (hsymm_T i).trans (hdiag_T i)
+  have hs_T : Summable fun i ↦
+      ∫ x in U, (1 / (2 * (n : ℝ))) *
+        ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure := by
+    have hdiag := ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass htriple_tc b
+    rw [ContinuousLinearMap.hasSummableDiagonalTrace_iff] at hdiag
+    have hre := Complex.reCLM.summable (hdiag.congr fun i ↦ (hsymm_T i).trans (hdiag_T i))
+    have hre' : Summable fun i ↦
+        ∫ x in U, ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure := by
+      simpa [Complex.reCLM_apply, Complex.ofReal_re] using hre
+    simpa [integral_const_mul] using hre'.mul_left (1 / (2 * (n : ℝ)))
+  have hre_exp : (expectationValue n P T).re =
+      ∑' i, ∫ x in U, (1 / (2 * (n : ℝ))) *
+        ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure := by
+    rw [expectationValue_def, htr_T]
+    have hs_C : Summable fun i ↦ ((∫ x in U,
+        ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure : ℝ) : ℂ) := by
+      have hdiag := ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass htriple_tc b
+      rw [ContinuousLinearMap.hasSummableDiagonalTrace_iff] at hdiag
+      exact hdiag.congr fun i ↦ (hsymm_T i).trans (hdiag_T i)
+    rw [← Complex.ofReal_tsum]
+    have hcoeff : (1 / (2 * (n : ℂ))) = (((1 / (2 * (n : ℝ)) : ℝ) : ℂ)) := by push_cast; rfl
+    rw [hcoeff, ← Complex.ofReal_mul, Complex.ofReal_re, ← tsum_mul_left]
+    exact tsum_congr fun i ↦ (integral_const_mul _ _).symm
+  have hint_fn : ∀ i, Integrable (fun x : H →L[ℂ] H ↦
+      (1 / (2 * (n : ℝ))) * ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2)
+      (cfs.measure.restrict U) := fun i ↦ by
+    have hsm : AEStronglyMeasurable (fun x : H →L[ℂ] H ↦
+        physicalWaveFunction (P.starProjection (b i)) x) (cfs.measure.restrict U) := by
+      simp_rw [physicalWaveFunction_def]
+      exact (ContinuousLinearMap.apply ℂ H (P.starProjection (b i))).continuous
+        |>.comp_aestronglyMeasurable (aeStronglyMeasurable_spinProjection cfs).restrict
+    refine IntegrableOn.of_bound hU_fin ((hsm.norm.pow 2).const_mul _)
+      ((1 / (2 * (n : ℝ))) * ‖P.starProjection (b i)‖ ^ 2) ?_
+    filter_upwards with x
+    rw [Real.norm_of_nonneg (mul_nonneg (by positivity) (sq_nonneg _)), physicalWaveFunction_def,
+      spinProjection_def]
+    have hle : ‖x.rangeStarProjection (P.starProjection (b i))‖ ≤ ‖P.starProjection (b i)‖ :=
+      (x.rangeStarProjection.le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _)
+        (ContinuousLinearMap.norm_rangeStarProjection_le_one x))
+    exact mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (norm_nonneg _) hle 2) (by positivity)
+  have hae_meas : ∀ i, AEMeasurable (fun x : H →L[ℂ] H ↦
+      ENNReal.ofReal ((1 / (2 * (n : ℝ))) *
+        ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2))
+      (cfs.measure.restrict U) := fun i ↦
+    (hint_fn i).aestronglyMeasurable.aemeasurable.ennreal_ofReal
+  rw [hre_exp, ENNReal.ofReal_tsum_of_nonneg
+    (fun i ↦ integral_nonneg fun _ ↦ mul_nonneg (by positivity) (sq_nonneg _)) hs_T]
+  have hstep : ∀ i, ENNReal.ofReal (∫ x in U, (1 / (2 * (n : ℝ))) *
+        ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 ∂cfs.measure) =
+      ∫⁻ x in U, ENNReal.ofReal ((1 / (2 * (n : ℝ))) *
+        ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2) ∂cfs.measure := fun i ↦
+    ofReal_integral_eq_lintegral_ofReal (hint_fn i)
+      (Filter.Eventually.of_forall fun _ ↦ mul_nonneg (by positivity) (sq_nonneg _))
+  simp_rw [hstep]
+  rw [← lintegral_tsum hae_meas, subsystemMeasure_def, withDensity_apply _ hU_meas]
+  refine lintegral_congr_ae ?_
+  have hae_cfs : ∀ᵐ x ∂(cfs.measure.restrict U), x ∈ cfsOperatorSet H n := by
+    have hnull : (cfs.measure.restrict U) (cfsOperatorSet H n)ᶜ = 0 :=
+      le_antisymm ((Measure.restrict_apply_le _ _).trans_eq cfs.measure_compl_cfsOperatorSet) bot_le
+    exact ae_iff.mpr hnull
+  filter_upwards [hae_cfs] with x hx
+  have hpi_fr := hasFiniteRange_spinProjection_of_mem_cfsOperatorSet hx
+  have hcomp_x : P.starProjection ∘L spinProjection x ∈
+      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
+    hasFiniteRange_mem_traceClass (hpi_fr.comp_left P.starProjection.toLinearMap)
+  have htriple_x : P.starProjection ∘L spinProjection x ∘L P.starProjection ∈
+      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
+    hasFiniteRange_mem_traceClass
+      ((hpi_fr.comp_right P.starProjection.toLinearMap).comp_left P.starProjection.toLinearMap)
+  have hsymm_x : ∀ i,
+      ⟪b i, (P.starProjection ∘L spinProjection x ∘L P.starProjection) (b i)⟫_ℂ =
+        (‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 : ℂ) := fun i ↦ by
+    change ⟪b i, P.starProjection (spinProjection x (P.starProjection (b i)))⟫_ℂ = _
+    rw [← symm_inner_of_isSelfAdjoint hPsa (b i) _, physicalWaveFunction_def, spinProjection_def,
+      ContinuousLinearMap.inner_rangeStarProjection_self]
+  have htr_x : (P.starProjection ∘L spinProjection x).operatorTrace =
+      ∑' i, (‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 : ℂ) := by
+    calc (P.starProjection ∘L spinProjection x).operatorTrace
+        = ((P.starProjection ∘L P.starProjection) ∘L spinProjection x).operatorTrace := by rw [hPP]
+      _ = (P.starProjection ∘L (P.starProjection ∘L spinProjection x)).operatorTrace := by
+            rw [ContinuousLinearMap.comp_assoc]
+      _ = ((P.starProjection ∘L spinProjection x) ∘L P.starProjection).operatorTrace :=
+            ContinuousLinearMap.operatorTrace_comp_comm_of_mem_traceClass hcomp_x P.starProjection
+      _ = (P.starProjection ∘L spinProjection x ∘L P.starProjection).operatorTrace := by
+            rw [ContinuousLinearMap.comp_assoc]
+      _ = ∑' i, ⟪b i, (P.starProjection ∘L spinProjection x ∘L P.starProjection) (b i)⟫_ℂ :=
+            (ContinuousLinearMap.tsum_inner_apply_eq_operatorTrace_of_mem_traceClass
+              htriple_x b).symm
+      _ = ∑' i, (‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 : ℂ) :=
+            tsum_congr hsymm_x
+  have hsum_x : Summable fun i ↦
+      (1 / (2 * (n : ℝ))) * ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 := by
+    have hd := ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass htriple_x b
+    rw [ContinuousLinearMap.hasSummableDiagonalTrace_iff] at hd
+    have hre := Complex.reCLM.summable (hd.congr hsymm_x)
+    have hre' : Summable fun i ↦ ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 := by
+      simpa [Complex.reCLM_apply, ← Complex.ofReal_pow, Complex.ofReal_re] using hre
+    exact hre'.mul_left _
+  have hre_x : (P.starProjection ∘L spinProjection x).operatorTrace.re =
+      ∑' i, ‖physicalWaveFunction (P.starProjection (b i)) x‖ ^ 2 := by
+    have hd := ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass htriple_x b
+    rw [ContinuousLinearMap.hasSummableDiagonalTrace_iff] at hd
+    rw [htr_x, Complex.re_tsum (hd.congr hsymm_x)]
+    simp [← Complex.ofReal_pow]
+  rw [← ENNReal.ofReal_tsum_of_nonneg (fun i ↦ mul_nonneg (by positivity) (sq_nonneg _)) hsum_x,
+    tsum_mul_left, ← hre_x]
 
 theorem subsystemMeasure_toReal_eq_expectationValue [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] {n : ℕ} (hn : 0 < n)
     (cfs : CausalFermionSystem H n) (P : Submodule ℂ H) [P.HasOrthogonalProjection]
-    (hP_tc : P.starProjection ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule)
     {U : Set (H →L[ℂ] H)} (hU_meas : MeasurableSet U) (hU_fin : cfs.measure U < ⊤) :
     (subsystemMeasure n cfs P U).toReal =
       (expectationValue n P (positionObservable cfs U)).re := by
-  rw [subsystemMeasure_apply_eq_expectationValue n cfs P hP_tc hU_meas hU_fin,
-    ENNReal.toReal_ofReal (prop_positivity_of_spacetime_observables_one hn cfs hU_fin P hP_tc).1]
+  rw [subsystemMeasure_apply_eq_expectationValue n cfs P hU_meas hU_fin,
+    ENNReal.toReal_ofReal (prop_positivity_of_spacetime_observables_one hn cfs hU_fin P).1]
 
 theorem oneParticleMeasure_apply_eq_expectationValue [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] {n : ℕ} (cfs : CausalFermionSystem H n)
@@ -575,11 +639,8 @@ theorem oneParticleMeasure_apply_eq_expectationValue [CompleteSpace H]
     oneParticleMeasure cfs u U = ENNReal.ofReal
       (expectationValue n (Submodule.span ℂ {u}) (positionObservable cfs U)).re := by
   have _ := Submodule.HasOrthogonalProjection.ofCompleteSpace (Submodule.span ℂ {u})
-  have hP_tc : (Submodule.span ℂ {u}).starProjection ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
-    rw [span_singleton_starProjection_eq hu]; exact ContinuousLinearMap.rankOne_mem_traceClass u u
   rw [oneParticleMeasure_eq_subsystemMeasure cfs hu]
-  exact subsystemMeasure_apply_eq_expectationValue n cfs _ hP_tc hU_meas hU_fin
+  exact subsystemMeasure_apply_eq_expectationValue n cfs _ hU_meas hU_fin
 
 theorem oneParticleMeasure_toReal_eq_expectationValue [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] {n : ℕ} (cfs : CausalFermionSystem H n)
@@ -697,6 +758,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
 theorem errata_superposition_two_disproof_zero_op :
     ∃ (cfs : CausalFermionSystem (EuclideanSpace ℂ (Fin 2)) 1)
       (u : OrthonormalBasis (Fin 2) ℂ (EuclideanSpace ℂ (Fin 2))),
+      IsProbabilityMeasure cfs.measure ∧
       (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) ∈ cfs.spacetime ∧
       ⋃ i : Fin 2, oneParticleSpacetime cfs (u i) = ∅ ∧
       ⋃ i : Fin 2, oneParticleSpacetime cfs (u i) ≠ cfs.spacetime := by
@@ -705,6 +767,9 @@ theorem errata_superposition_two_disproof_zero_op :
     { measure := Measure.dirac (0 : E →L[ℂ] E)
       measure_compl_cfsOperatorSet :=
         measure_dirac_compl_eq_zero_of_mem (zero_mem_cfsOperatorSet E 1) }
+  have hprob : IsProbabilityMeasure cfs.measure := by
+    change IsProbabilityMeasure (Measure.dirac (0 : E →L[ℂ] E))
+    infer_instance
   have hsp0 : (0 : E →L[ℂ] E) ∈ cfs.spacetime := by
     rw [CausalFermionSystem.spacetime_def, Measure.mem_support_iff_forall]
     intro s hs; rw [Measure.dirac_apply_of_mem (mem_of_mem_nhds hs)]; exact one_pos
@@ -719,7 +784,7 @@ theorem errata_superposition_two_disproof_zero_op :
       ContinuousLinearMap.rangeStarProjection_zero]; simp
   have hempty : ⋃ i : Fin 2, oneParticleSpacetime cfs (u i) = ∅ := by
     ext x; simp [oneParticleSpacetime_def, hzero_meas]
-  exact ⟨cfs, u, hsp0, hempty, fun heq ↦ absurd hsp0 (by rw [← heq, hempty]; simp)⟩
+  exact ⟨cfs, u, hprob, hsp0, hempty, fun heq ↦ absurd hsp0 (by rw [← heq, hempty]; simp)⟩
 
 /-- **Errata Item 2, infinite-dimensional regular counterexample** (`prop:superposition` part 2,
 `main.tex:727, 741-744`): on `lp (fun _ : ℕ ↦ ℂ) 2`, regular operators
@@ -1009,14 +1074,14 @@ def IsLocalizedIn [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ
 theorem isLocalizedIn_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (u : H) (U : Set (H →L[ℂ] H)) :
     IsLocalizedIn cfs u U = (U ⊆ cfs.spacetime ∧
-      ∀ x ∈ oneParticleSpacetime cfs u, ∃ y ∈ U, IsCausallySeparated n x y) := by
-  rw [IsLocalizedIn]
+      ∀ x ∈ oneParticleSpacetime cfs u, ∃ y ∈ U, IsCausallySeparated n x y) :=
+  show IsLocalizedIn cfs u U = _ from by rw [IsLocalizedIn]
 
 theorem isLocalizedIn_iff [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (u : H) (U : Set (H →L[ℂ] H)) :
     IsLocalizedIn cfs u U ↔ (U ⊆ cfs.spacetime ∧
       ∀ x ∈ oneParticleSpacetime cfs u, ∃ y ∈ U, IsCausallySeparated n x y) := by
-  rw [isLocalizedIn_def]
+  rw [isLocalizedIn_def cfs u U]
 
 /-- **Delocalized states** (`def:delocalized-states`, `main.tex:823-825`). -/
 def IsDelocalized [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
@@ -1024,12 +1089,14 @@ def IsDelocalized [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ
 
 theorem isDelocalized_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (u : H) :
-    IsDelocalized cfs u = (oneParticleSpacetime cfs u = cfs.spacetime) := by rw [IsDelocalized]
+    IsDelocalized cfs u = (oneParticleSpacetime cfs u = cfs.spacetime) :=
+  show IsDelocalized cfs u = _ from by rw [IsDelocalized]
 
 @[simp, grind =]
 theorem isDelocalized_iff [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (u : H) :
-    IsDelocalized cfs u ↔ oneParticleSpacetime cfs u = cfs.spacetime := by rw [isDelocalized_def]
+    IsDelocalized cfs u ↔ oneParticleSpacetime cfs u = cfs.spacetime := by
+  rw [isDelocalized_def cfs u]
 
 /-- **Delocalized-state observability** (`main.tex:826`). -/
 theorem oneParticleMeasure_ne_zero_of_isDelocalized [CompleteSpace H]

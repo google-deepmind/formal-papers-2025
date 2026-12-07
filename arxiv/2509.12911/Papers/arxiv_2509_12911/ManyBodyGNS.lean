@@ -45,7 +45,7 @@ of van Luijk, Stottmeister, and Wilming (`arXiv:2509.12911v1`):
 * `Papers.arxiv_2509_12911.gnsSpinVonNeumann_hasLocalTomography_of_pure`
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped InnerProductSpace InnerProduct ENNReal lp ComplexOrder
@@ -59,7 +59,7 @@ variable (Γ : Type*) [DecidableEq Γ] (d : ℕ) [NeZero d]
 /-- The **quasi-local spin $C^*$-algebra** $\overline{\mathcal{A}_\Gamma} \subseteq
 \mathcal{B}(\mathcal{H}_{\mathrm{spin}})$, defined as the operator-norm topological closure of
 the finitely supported algebra $\mathcal{A}_\Gamma$. -/
-noncomputable def quasiLocalSpinCStarAlgebra :
+@[expose] noncomputable def quasiLocalSpinCStarAlgebra :
     StarSubalgebra ℂ (SpinHilbert Γ d →L[ℂ] SpinHilbert Γ d) :=
   (localSpinStarSubalgebra Γ d Set.univ).topologicalClosure
 
@@ -120,21 +120,34 @@ noncomputable instance instStarOrderedRingQuasiLocal :
       | add x y _ _ hx hy => exact add_mem hx hy
 
 /-- GNS `⋆`-representation of the quasi-local spin algebra associated with a state `ω`. -/
-noncomputable def gnsRep
+@[expose] noncomputable def gnsRep
     (ω : quasiLocalSpinCStarAlgebra Γ d →ₚ[ℂ] ℂ) :
     quasiLocalSpinCStarAlgebra Γ d →⋆ₐ[ℂ] (ω.GNS →L[ℂ] ω.GNS) :=
   ω.gnsStarAlgHom
 
+/-- Definitional unfolding of `gnsRep`. -/
+theorem gnsRep_def (ω : quasiLocalSpinCStarAlgebra Γ d →ₚ[ℂ] ℂ) :
+    gnsRep Γ d ω = ω.gnsStarAlgHom := rfl
+
 /-- For a state $\omega$ on the quasi-local spin $C^*$-algebra $\overline{\mathcal{A}_\Gamma}$ and a
 region $A \subseteq \Gamma$, `gnsSpinVonNeumann Γ d ω A` is the local von Neumann algebra
 $M_A = \pi_\omega(\mathcal{A}_A)''$ acting on the GNS Hilbert space $\mathcal{H}_\omega$. -/
-noncomputable def gnsSpinVonNeumann
+@[expose] noncomputable def gnsSpinVonNeumann
     (ω : quasiLocalSpinCStarAlgebra Γ d →ₚ[ℂ] ℂ) (A : Set Γ) :
     VonNeumannAlgebra ω.GNS :=
   VonNeumannAlgebra.adjoin
     (Set.range fun T : localSpinStarSubalgebra Γ d A ↦
       gnsRep Γ d ω ⟨T.1, (mem_quasiLocalSpinCStarAlgebra_iff Γ d).mpr
         (subset_closure (localSpinStarSubalgebra_mono Γ d (Set.subset_univ A) T.2))⟩)
+
+/-- Definitional unfolding of `gnsSpinVonNeumann`. -/
+theorem gnsSpinVonNeumann_def (ω : quasiLocalSpinCStarAlgebra Γ d →ₚ[ℂ] ℂ) (A : Set Γ) :
+    gnsSpinVonNeumann Γ d ω A =
+      VonNeumannAlgebra.adjoin
+        (Set.range fun T : localSpinStarSubalgebra Γ d A ↦
+          gnsRep Γ d ω ⟨T.1, (mem_quasiLocalSpinCStarAlgebra_iff Γ d).mpr
+            (subset_closure (localSpinStarSubalgebra_mono Γ d (Set.subset_univ A) T.2))⟩) :=
+  rfl
 
 private theorem starAlgHom_adjoin_isCommutingPair
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
@@ -660,16 +673,24 @@ private theorem starAlgHom_adjoin_eq_top_of_dense
     (mem_closure_image hcont.continuousAt hx_sub)
 
 /-- **Pure ground states satisfy local tomography for every bipartition**: if $\omega$ is a pure
-state on the quasi-local spin algebra $\overline{\mathcal{A}_\Gamma}$ (so its GNS representation
-$\pi_\omega$ is irreducible, i.e., $\pi_\omega(\overline{\mathcal{A}_\Gamma})'' = \top$), then for
-every bipartition $\Gamma = A \sqcup B$, $M_A \vee M_B = \mathcal{B}(\mathcal{H}_\omega)$
-(and in particular both $M_A$ and $M_B$ are factors). -/
+state on the quasi-local spin algebra $\overline{\mathcal{A}_\Gamma}$ (i.e., an extreme point of
+the state space), then its GNS representation $\pi_\omega$ is irreducible
+($\pi_\omega(\overline{\mathcal{A}_\Gamma})'' = \top$), and hence for every bipartition
+$\Gamma = A \sqcup B$, $M_A \vee M_B = \mathcal{B}(\mathcal{H}_\omega)$ (so in particular both
+$M_A$ and $M_B$ are factors). -/
 theorem gnsSpinVonNeumann_hasLocalTomography_of_pure
     (ω : quasiLocalSpinCStarAlgebra Γ d →ₚ[ℂ] ℂ)
-    (hirr : VonNeumannAlgebra.adjoin (Set.range ω.gnsStarAlgHom) = ⊤)
+    (hpure :
+      ω.toWeakDual ∈ Set.extremePoints ℝ (TauCeti.stateSpace (quasiLocalSpinCStarAlgebra Γ d)))
     {A B : Set Γ} (hdisj : Disjoint A B) (huniv : A ∪ B = Set.univ) :
-    HasLocalTomography (gnsSpinVonNeumann Γ d ω A) (gnsSpinVonNeumann Γ d ω B) :=
-  starAlgHom_adjoin_eq_top_of_dense Γ d (gnsRep Γ d ω) hirr hdisj huniv
+    HasLocalTomography (gnsSpinVonNeumann Γ d ω A) (gnsSpinVonNeumann Γ d ω B) := by
+  have hω1 : ω 1 = 1 :=
+    TauCeti.map_one_of_mem_stateSpace hpure.1
+  have hirr_rep : ω.gnsStarAlgHom.IsIrreducible :=
+    (PositiveLinearMap.toWeakDual_mem_extremePoints_stateSpace_iff_isIrreducible hω1).mp hpure
+  have hirr : VonNeumannAlgebra.adjoin (Set.range ω.gnsStarAlgHom) = ⊤ :=
+    (NonUnitalStarAlgHom.isIrreducible_iff_ne_zero_and_vonNeumannAlgebra_eq_top.mp hirr_rep).2
+  exact starAlgHom_adjoin_eq_top_of_dense Γ d (gnsRep Γ d ω) hirr hdisj huniv
 
 end SpinGNS
 

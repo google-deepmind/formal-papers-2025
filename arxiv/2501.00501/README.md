@@ -1,5 +1,7 @@
 # The Disjunction-Free Fragment of $\mathbf{D}_2$ is Three-Valued (`arXiv:2501.00501v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 - In Section 5.2 (negation-conditional fragment of $\mathcal{L}$ without conjunction), `(Ax8)` ($\sim\sim A \leftrightarrow_d A$, originally abbreviated via $\land_d^r$) is represented directly by its two conjunction-free directional implications `ax8_left` ($\sim\sim A \to_d A$) and `ax8_right` ($A \to_d \sim\sim A$) alongside `(Ax10.1)`–`(Ax10.3)`.

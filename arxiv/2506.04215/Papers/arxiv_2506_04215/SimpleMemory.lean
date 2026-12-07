@@ -779,7 +779,7 @@ private def smGridStep6 (p : ChebyshevGrid 6) : ChebyshevGrid 6 :=
   if h : p.fst.1 + 1 < 6 then ⟨⟨p.fst.1 + 1, h⟩, p.snd⟩ else p
 
 private def smWitnessStdLIMDP :
-    StandardLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Unit) (fun _ ↦ Fin 2) where
+    StandardLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Bool) (fun _ ↦ Fin 2) where
   R := 1
   R_nonneg := zero_le_one
   γ := 1 / 2
@@ -791,7 +791,8 @@ private def smWitnessStdLIMDP :
     have hne : s_i.1 ≠ s_j.1 := fun h ↦ by
       rw [h, dist_self] at hd; exact (lt_trans zero_lt_one hd).false
     simp [hne]
-  indepKernel _ s_i a_i := if a_i = 1 then PMF.pure (smGridStep6 s_i.1, ()) else PMF.pure s_i
+  indepKernel _ s_i a_i :=
+    if a_i = 1 then PMF.pure (smGridStep6 s_i.1, s_i.2) else PMF.pure s_i
   speed_limit _ s_i a_i s'_i hd := by
     split_ifs with ha <;> rw [PMF.pure_apply] <;> split_ifs with heq <;> try rfl
     · subst heq; rw [stateDist_apply] at hd; refine (not_le_of_gt hd ?_).elim
@@ -799,7 +800,7 @@ private def smWitnessStdLIMDP :
     · have hs := stateDist_self s_i; subst heq; linarith
 
 private def smWitnessGenLIMDP :
-    GeneralizedLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Unit) (fun _ ↦ Fin 2) where
+    GeneralizedLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Bool) (fun _ ↦ Fin 2) where
   R := 1
   R_nonneg := zero_le_one
   γ := 1 / 2
@@ -807,7 +808,7 @@ private def smWitnessGenLIMDP :
   γ_lt_one := by norm_num
   pairReward _ _ s_i a_i s_j a_j := if s_i.1 = s_j.1 ∧ a_i = 0 ∧ a_j = 0 then 1 else 0
   agentKernel g i s_g a_g :=
-    if g.card = 1 ∧ a_g i = 1 then PMF.pure (smGridStep6 (s_g i).1, ()) else PMF.pure (s_g i)
+    if g.card = 1 ∧ a_g i = 1 then PMF.pure (smGridStep6 (s_g i).1, (s_g i).2) else PMF.pure (s_g i)
   speed_limit g i s_g a_g s'_i hd := by
     dsimp only; split_ifs with hc <;> rw [PMF.pure_apply] <;> split_ifs with heq <;> try rfl
     · subst heq; rw [stateDist_apply] at hd; refine (not_le_of_gt hd ?_).elim
@@ -819,9 +820,9 @@ private def smWitnessGenLIMDP :
 both `StandardLIMDP` and genuinely group-dependent `GeneralizedLIMDP`, instantiating all
 Proposition 3 optimality theorems (`main.tex:340-343`). -/
 theorem exists_nondegenerate_simpleMemory_witness :
-    ∃ (S : StandardLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Unit) (fun _ ↦ Fin 2))
-      (M : GeneralizedLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Unit) (fun _ ↦ Fin 2))
-      (V_exec : ℝ) (s₀ : JointState (ChebyshevGrid 6) (fun _ : Fin 3 ↦ Unit)),
+    ∃ (S : StandardLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Bool) (fun _ ↦ Fin 2))
+      (M : GeneralizedLIMDP (Fin 3) (ChebyshevGrid 6) (fun _ ↦ Bool) (fun _ ↦ Fin 2))
+      (V_exec : ℝ) (s₀ : JointState (ChebyshevGrid 6) (fun _ : Fin 3 ↦ Bool)),
       0 < S.R ∧ S.R < V_exec ∧ 0 < M.R ∧ M.R < V_exec ∧
       0 < S.toGeneralizedLIMDP.tildeR ∧ 0 < M.tildeR ∧
       V_exec < stateDist (s₀ 0) (s₀ 2) ∧
@@ -862,15 +863,15 @@ theorem exists_nondegenerate_simpleMemory_witness :
   let S := smWitnessStdLIMDP
   let M := smWitnessGenLIMDP
   let V_exec : ℝ := 2
-  let s₀ : JointState (ChebyshevGrid 6) (fun _ : Fin 3 ↦ Unit) :=
-    fun i ↦ (⟨⟨2 * i.1, by omega⟩, 0⟩, ())
+  let s₀ : JointState (ChebyshevGrid 6) (fun _ : Fin 3 ↦ Bool) :=
+    fun i ↦ (⟨⟨2 * i.1, by omega⟩, 0⟩, true)
   have hSdet : S.IsDeterministic := fun _ s_i a_i ↦ by
     dsimp [S, smWitnessStdLIMDP]; split_ifs
-    · exact ⟨(smGridStep6 s_i.1, ()), rfl⟩
+    · exact ⟨(smGridStep6 s_i.1, s_i.2), rfl⟩
     · exact ⟨s_i, rfl⟩
   have hMdet : M.IsDeterministic := fun g s_g _ i a_g ↦ by
     dsimp [M, smWitnessGenLIMDP]; split_ifs
-    · exact ⟨(smGridStep6 (s_g i).1, ()), rfl⟩
+    · exact ⟨(smGridStep6 (s_g i).1, (s_g i).2), rfl⟩
     · exact ⟨s_g i, rfl⟩
   have h01 : stateDist (s₀ 0) (s₀ 1) ≤ V_exec := by
     simp [s₀, stateDist_apply, dist_chebyshevGrid_eq, V_exec]
@@ -889,7 +890,7 @@ theorem exists_nondegenerate_simpleMemory_witness :
   have htildeS : 0 < S.toGeneralizedLIMDP.tildeR := by
     have h1 : (1 : ℝ) ≤ S.toGeneralizedLIMDP.pairRewardMax 0 0 := by
       simpa [S, smWitnessStdLIMDP] using
-        S.toGeneralizedLIMDP.abs_pairReward_le 0 0 (p₀, ()) 0 (p₀, ()) 0
+        S.toGeneralizedLIMDP.abs_pairReward_le 0 0 (p₀, true) 0 (p₀, true) 0
     rw [S.toGeneralizedLIMDP.tildeR_def]
     linarith [(single_le_sum (fun j _ ↦ S.toGeneralizedLIMDP.pairRewardMax_nonneg 0 j)
         (mem_univ 0)).trans
@@ -897,34 +898,34 @@ theorem exists_nondegenerate_simpleMemory_witness :
         (mem_univ 0))]
   have htildeM : 0 < M.tildeR := by
     have h1 : (1 : ℝ) ≤ M.pairRewardMax 0 0 := by
-      simpa [M, smWitnessGenLIMDP] using M.abs_pairReward_le 0 0 (p₀, ()) 0 (p₀, ()) 0
+      simpa [M, smWitnessGenLIMDP] using M.abs_pairReward_le 0 0 (p₀, true) 0 (p₀, true) 0
     rw [M.tildeR_def]
     linarith [(single_le_sum (fun j _ ↦ M.pairRewardMax_nonneg 0 j) (mem_univ 0)).trans
       (single_le_sum (fun i _ ↦ sum_nonneg fun j _ ↦ M.pairRewardMax_nonneg i j) (mem_univ 0))]
   have hneS : S.indepKernel 0 (s₀ 0) 1 ≠ S.indepKernel 0 (s₀ 0) 0 := by
     intro heq
-    have hval := congrArg (fun ν ↦ ν (p₀, ())) heq
-    have hne : (p₀, ()) ≠ (smGridStep6 p₀, ()) := fun h ↦ by
+    have hval := congrArg (fun ν ↦ ν (p₀, true)) heq
+    have hne : (p₀, true) ≠ (smGridStep6 p₀, true) := fun h ↦ by
       have hf := congrArg (fun x ↦ x.1.fst.1) h; dsimp [p₀, smGridStep6] at hf; omega
-    have hs00 : s₀ 0 = (p₀, ()) := rfl
+    have hs00 : s₀ 0 = (p₀, true) := rfl
     dsimp [S, smWitnessStdLIMDP] at hval
     rw [hs00] at hval
-    change (PMF.pure (smGridStep6 p₀, ()) : PMF (ChebyshevGrid 6 × Unit)) (p₀, ()) =
-      PMF.pure (p₀, ()) (p₀, ()) at hval
+    change (PMF.pure (smGridStep6 p₀, true) : PMF (ChebyshevGrid 6 × Bool)) (p₀, true) =
+      PMF.pure (p₀, true) (p₀, true) at hval
     rw [PMF.pure_apply_of_ne _ _ hne, PMF.pure_apply_self] at hval
     exact zero_ne_one hval
   have hneM : M.agentKernel {0} ⟨0, by decide⟩ (rS {0} s₀) (fun _ ↦ 1) ≠
       M.agentKernel {0, 1} ⟨0, by decide⟩ (rS {0, 1} s₀) (fun _ ↦ 1) := by
     intro heq
-    have hval := congrArg (fun ν ↦ ν (p₀, ())) heq
-    have hne : (p₀, ()) ≠ (smGridStep6 p₀, ()) := fun h ↦ by
+    have hval := congrArg (fun ν ↦ ν (p₀, true)) heq
+    have hne : (p₀, true) ≠ (smGridStep6 p₀, true) := fun h ↦ by
       have hf := congrArg (fun x ↦ x.1.fst.1) h; dsimp [p₀, smGridStep6] at hf; omega
-    have hs00 : rS {0} s₀ ⟨0, by decide⟩ = (p₀, ()) := by rw [restrictState_apply]; rfl
-    have hs01 : rS {0, 1} s₀ ⟨0, by decide⟩ = (p₀, ()) := by rw [restrictState_apply]; rfl
+    have hs00 : rS {0} s₀ ⟨0, by decide⟩ = (p₀, true) := by rw [restrictState_apply]; rfl
+    have hs01 : rS {0, 1} s₀ ⟨0, by decide⟩ = (p₀, true) := by rw [restrictState_apply]; rfl
     dsimp [M, smWitnessGenLIMDP] at hval
     rw [hs00, hs01] at hval
-    change (PMF.pure (smGridStep6 p₀, ()) : PMF (ChebyshevGrid 6 × Unit)) (p₀, ()) =
-      PMF.pure (p₀, ()) (p₀, ()) at hval
+    change (PMF.pure (smGridStep6 p₀, true) : PMF (ChebyshevGrid 6 × Bool)) (p₀, true) =
+      PMF.pure (p₀, true) (p₀, true) at hval
     rw [PMF.pure_apply_of_ne _ _ hne, PMF.pure_apply_self] at hval
     exact zero_ne_one hval
   refine ⟨S, M, V_exec, s₀, by norm_num [S, smWitnessStdLIMDP],

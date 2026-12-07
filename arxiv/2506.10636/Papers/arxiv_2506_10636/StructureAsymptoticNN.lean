@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Chen, Giacomo Dimarco, Lorenzo
    Pareschi, "Structure and asymptotic preserving deep neural surrogates for uncertainty
-   quantification in multiscale kinetic equations", arXiv:2506.10636,
+   quantification in multiscale kinetic equations", arXiv:2506.10636 (v2),
    https://arxiv.org/abs/2506.10636. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ non-homogeneous structure and asymptotic preserving neural network (SAPNN) frame
 asymptotic-preserving $\varepsilon \to 0$ reduction to the Euler loss, and the numerical benchmark
 initial distributions from Sections 4 and 5 of Wei Chen, Giacomo Dimarco, and Lorenzo Pareschi,
 *Structure and asymptotic preserving deep neural surrogates for uncertainty quantification in
-multiscale kinetic equations* (`arXiv:2506.10636`).
+multiscale kinetic equations* (`arXiv:2506.10636v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ multiscale kinetic equations* (`arXiv:2506.10636`).
   `Papers.arxiv_2506_10636.sapnnHomMomentLoss`,
   `Papers.arxiv_2506_10636.sapnnHomTotalLoss`:
   homogeneous SAPNN exponential reparametrization $f = M \exp(g)$, strict positivity, mutual
-  inversion, exact ODE equivalence `\eqref{hkinetic}` $\leftrightarrow$ `\eqref{hg}`, vanishing
+  inversion, exact ODE equivalence `hkinetic` $\leftrightarrow$ `hg`, vanishing
   log-correction limit, and 4-term SAPNN loss (Section 4.2.1).
 * `Papers.arxiv_2506_10636.nonhom_bgk_log_maxwellian_iff`,
   `Papers.arxiv_2506_10636.nonhom_bgk_exp_iff`,
@@ -53,7 +53,7 @@ multiscale kinetic equations* (`arXiv:2506.10636`).
   `Papers.arxiv_2506_10636.softplus`, `Papers.arxiv_2506_10636.softplus_pos`,
   `Papers.arxiv_2506_10636.sapnnNonhomTotalLoss`,
   `Papers.arxiv_2506_10636.tendsto_sapnnNonhomTotalLoss_ap`:
-  non-homogeneous logarithmic BGK equivalence `\eqref{complexg}`, exact vs. simplified exponential
+  non-homogeneous logarithmic BGK equivalence `complexg`, exact vs. simplified exponential
   BGK transformation, softplus positivity, 5-term non-homogeneous SAPNN loss, and asymptotic
   $\varepsilon \to 0$ reduction to the Euler conservation loss (Section 4.2.2, Fig. `fg:AP`).
 * `Papers.arxiv_2506_10636.gaussLobattoExpectation`,
@@ -68,29 +68,34 @@ multiscale kinetic equations* (`arXiv:2506.10636`).
 ## Source correspondence
 
 * `ex_article.tex`, Section 4.1 (lines 501–555): `feedForwardNetEval`, `pinnCompositeLoss`.
-* `ex_article.tex`, Section 4.2.1, eqs. `gf`, `hkinetic`, `hg`, Fig. `SANNH` (lines 566–754):
+* `ex_article.tex`, Section 4.2.1, eqs. `gf`, `hkinetic`, `hg`, Fig. `SANNH` (lines 566–755):
   `sapnnDensity`, `sapnnLogCorrection`, `sapnnDensity_pos`,
   `sapnnDensity_sapnnLogCorrection`, `sapnnLogCorrection_sapnnDensity`,
   `hasDerivAt_sapnnDensity_bgk_iff`, `tendsto_sapnnDensity_zero`, `sapnnHomResidualLoss`,
   `sapnnHomBoundaryLoss`, `sapnnHomDataLoss`, `sapnnHomMomentLoss`, `sapnnHomTotalLoss`,
   `sapnnHomParametricNet`.
-* `ex_article.tex`, Section 4.2.2, eq. `complexg`, Figs. `fg:AP`, `SANNNH` (lines 763–1014):
+* `ex_article.tex`, Section 4.2.2, eq. `complexg`, Figs. `fg:AP`, `SANNNH` (lines 765–1039):
   `nonhom_bgk_log_maxwellian_iff`, `nonhom_bgk_exp_iff`,
   `nonhom_bgk_paper_rhs_counterexample`, `softplus`, `softplus_pos`, `sapnnNonhomMomentLoss`,
   `sapnnNonhomKineticResidualLoss`, `sapnnNonhomMacroResidualLoss`, `sapnnNonhomBoundaryLoss`,
-  `sapnnNonhomDataLoss`, `sapnnNonhomTotalLoss`, `tendsto_sapnnNonhomTotalLoss_ap`.
-* `ex_article.tex`, Section 5, eq. `fGL` and Examples `exam1`–`exam4` (lines 1016–1348):
+  `sapnnNonhomDataLoss`, `sapnnNonhomTotalLoss`, `tendsto_sapnnNonhomTotalLoss_ap`,
+  `sapnnNonhomAsymptoticLoss_equilibrium_eq`.
+* `ex_article.tex`, Section 5, eq. `fGL` and Examples `exam1`–`exam4` (lines 1042–1390):
   `gaussLobattoExpectation`, `entropicCalibrationCost`, `twoBumpsInitial`, `sodInitial`,
   `laxInitial`, `doubleRarefactionInitial`.
 
 ## Formalization notes
 
-* `ex_article.tex`, Section 4.2.2 (lines 832, 851): under $f = \exp(g)$, substituting into the
+* `ex_article.tex`, Section 4.2.2 (lines 858, 877): under $f = \exp(g)$, substituting into the
   non-homogeneous BGK equation $\partial_t f + v \cdot \nabla_x f = (\mu / \varepsilon)(M - f)$
   divides by $\exp(g)$ to yield
   $\partial_t g + v \cdot \nabla_x g = (\mu / \varepsilon)(M \exp(-g) - 1)$
-  (`nonhom_bgk_exp_iff`), rather than $(\mu / \varepsilon)(\exp(-g) - 1)$ as written on lines 832
-  and 851 (`nonhom_bgk_paper_rhs_counterexample`). See `README.md#formalization-notes`.
+  (`nonhom_bgk_exp_iff`), rather than $(\mu / \varepsilon)(\exp(-g) - 1)$ as written on lines 858
+  and 877 (`nonhom_bgk_paper_rhs_counterexample`). We propagate this repaired Maxwellian factor
+  $M$ into `sapnnNonhomKineticResidualLoss`, `sapnnNonhomTotalLoss`, `sapnnNonhomAsymptoticLoss`,
+  `tendsto_sapnnNonhomTotalLoss_ap`, and `sapnnNonhomAsymptoticLoss_equilibrium_eq`, so the
+  $\varepsilon \to 0$ equilibrium penalty vanishes at $\exp(g^{NN}_\theta) = M$. See
+  `README.md#formalization-notes`.
 -/
 
 public section
@@ -275,9 +280,9 @@ theorem sapnnLogCorrection_sapnnDensity {V : Type*} {M g : V → ℝ}
     mul_div_cancel_left₀ _ (hM v), Real.log_exp]
 
 /-- Exact ODE equivalence between the spatially homogeneous BGK equation
-$\partial_t f = (\mu / \varepsilon)(M - f)$ (`\eqref{hkinetic}`, line 570) and the log-correction
-equation $\partial_t g = (\mu / \varepsilon)(\exp(-g) - 1)$ (`\eqref{hg}`, line 591) for
-$f(t, v) = M(v) \exp(g(t, v))$ with $M(v) \ne 0$. -/
+$\partial_t f = (\mu / \varepsilon)(M - f)$ (Eq. (4.1), `hkinetic`, line 570) and the
+log-correction equation $\partial_t g = (\mu / \varepsilon)(\exp(-g) - 1)$ (Eq. (4.3), `hg`, line
+591) for $f(t, v) = M(v) \exp(g(t, v))$ with $M(v) \ne 0$. -/
 theorem hasDerivAt_sapnnDensity_bgk_iff {V : Type*} {M : V → ℝ} {g : ℝ → V → ℝ}
     {μ ε t₀ g' : ℝ} (v : V) (hM : M v ≠ 0)
     (hg : HasDerivAt (fun t ↦ g t v) g' t₀) :
@@ -387,8 +392,9 @@ lemma sapnnHomDataLoss_apply {V : Type*} {Nd : ℕ}
 
 /-- Homogeneous SAPNN macroscopic moment conservation loss $\mathcal{L}_m(\theta)$
 (`ex_article.tex`, lines 622–623) enforcing discrete conservation of mass $\rho_0$, momentum
-$\rho_0 u_0$, and total energy $E_0$ (using unit quadrature weights $\omega^*_l \equiv 1$). -/
+$\rho_0 u_0$, and total energy $E_0$ with quadrature weights $\omega^*_l$. -/
 @[expose] noncomputable def sapnnHomMomentLoss {dv Nm : ℕ} (Nj : Fin Nm → ℕ)
+    (ω_quad : (j : Fin Nm) → Fin (Nj j) → ℝ)
     (M : EuclideanSpace ℝ (Fin dv) → ℝ)
     (g_nn : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
     (ρ₀ : ℝ) (u₀ : EuclideanSpace ℝ (Fin dv)) (E₀ : ℝ)
@@ -396,46 +402,48 @@ $\rho_0 u_0$, and total energy $E_0$ (using unit quadrature weights $\omega^*_l 
     (t_m : Fin Nm → ℝ) : ℝ :=
   ∑ j : Fin Nm,
     ((ρ₀ - ∑ l : Fin (Nj j),
-        sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2 +
+        ω_quad j l * sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2 +
       ‖ρ₀ • u₀ - ∑ l : Fin (Nj j),
-        sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l) • v_m j l‖ ^ 2 +
+        (ω_quad j l * sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) • v_m j l‖ ^ 2 +
       (E₀ - ∑ l : Fin (Nj j),
-        ((1 / 2 : ℝ) * ‖v_m j l‖ ^ 2) *
+        ω_quad j l * ((1 / 2 : ℝ) * ‖v_m j l‖ ^ 2) *
           sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2)
 
 lemma sapnnHomMomentLoss_def {dv Nm : ℕ} (Nj : Fin Nm → ℕ) :
     sapnnHomMomentLoss (dv := dv) Nj =
-      fun M g_nn ρ₀ u₀ E₀ v_m t_m ↦ ∑ j : Fin Nm,
+      fun ω_quad M g_nn ρ₀ u₀ E₀ v_m t_m ↦ ∑ j : Fin Nm,
         ((ρ₀ - ∑ l : Fin (Nj j),
-            sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2 +
+            ω_quad j l * sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2 +
           ‖ρ₀ • u₀ - ∑ l : Fin (Nj j),
-            sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l) • v_m j l‖ ^ 2 +
+            (ω_quad j l * sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) • v_m j l‖ ^ 2 +
           (E₀ - ∑ l : Fin (Nj j),
-            ((1 / 2 : ℝ) * ‖v_m j l‖ ^ 2) *
+            ω_quad j l * ((1 / 2 : ℝ) * ‖v_m j l‖ ^ 2) *
               sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2) := rfl
 
 @[simp]
 lemma sapnnHomMomentLoss_apply {dv Nm : ℕ} (Nj : Fin Nm → ℕ)
+    (ω_quad : (j : Fin Nm) → Fin (Nj j) → ℝ)
     (M : EuclideanSpace ℝ (Fin dv) → ℝ)
     (g_nn : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
     (ρ₀ : ℝ) (u₀ : EuclideanSpace ℝ (Fin dv)) (E₀ : ℝ)
     (v_m : (j : Fin Nm) → Fin (Nj j) → EuclideanSpace ℝ (Fin dv))
     (t_m : Fin Nm → ℝ) :
-    sapnnHomMomentLoss Nj M g_nn ρ₀ u₀ E₀ v_m t_m =
+    sapnnHomMomentLoss Nj ω_quad M g_nn ρ₀ u₀ E₀ v_m t_m =
       ∑ j : Fin Nm,
         ((ρ₀ - ∑ l : Fin (Nj j),
-            sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2 +
+            ω_quad j l * sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2 +
           ‖ρ₀ • u₀ - ∑ l : Fin (Nj j),
-            sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l) • v_m j l‖ ^ 2 +
+            (ω_quad j l * sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) • v_m j l‖ ^ 2 +
           (E₀ - ∑ l : Fin (Nj j),
-            ((1 / 2 : ℝ) * ‖v_m j l‖ ^ 2) *
+            ω_quad j l * ((1 / 2 : ℝ) * ‖v_m j l‖ ^ 2) *
               sapnnDensity M (fun v ↦ g_nn v (t_m j)) (v_m j l)) ^ 2) := rfl
 
 /-- Total 4-term homogeneous SAPNN loss
 $\mathcal{L}^\varepsilon(\theta) = \omega_m \mathcal{L}_m + \omega_r \mathcal{L}^\varepsilon_r +
-\omega_b \mathcal{L}_b + \omega_d \mathcal{L}_d$ (`ex_article.tex`, eq. 15, line 630). -/
+\omega_b \mathcal{L}_b + \omega_d \mathcal{L}_d$ (`ex_article.tex`, Eq. (4.4), line 632). -/
 @[expose] noncomputable def sapnnHomTotalLoss {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ)
     (ω_m ω_r ω_b ω_d ε μ : ℝ)
+    (ω_quad : (j : Fin Nm) → Fin (Nj j) → ℝ)
     (M : EuclideanSpace ℝ (Fin dv) → ℝ)
     (g_nn dt_g_nn : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
     (f_ref : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
@@ -446,16 +454,16 @@ $\mathcal{L}^\varepsilon(\theta) = \omega_m \mathcal{L}_m + \omega_r \mathcal{L}
     (pts_d : Fin Nd → EuclideanSpace ℝ (Fin dv) × ℝ)
     (v_m : (j : Fin Nm) → Fin (Nj j) → EuclideanSpace ℝ (Fin dv))
     (t_m : Fin Nm → ℝ) : ℝ :=
-  ω_m * sapnnHomMomentLoss Nj M g_nn ρ₀ u₀ E₀ v_m t_m +
+  ω_m * sapnnHomMomentLoss Nj ω_quad M g_nn ρ₀ u₀ E₀ v_m t_m +
     ω_r * sapnnHomResidualLoss ε μ g_nn dt_g_nn pts_r +
     ω_b * sapnnHomBoundaryLoss M g_nn f_ref pts_b +
     ω_d * sapnnHomDataLoss M g_nn f_data pts_d
 
 lemma sapnnHomTotalLoss_def {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ) :
     sapnnHomTotalLoss (dv := dv) (Nr := Nr) (Nb := Nb) (Nd := Nd) Nj =
-      fun ω_m ω_r ω_b ω_d ε μ M g_nn dt_g_nn f_ref f_data ρ₀ u₀ E₀
+      fun ω_m ω_r ω_b ω_d ε μ ω_quad M g_nn dt_g_nn f_ref f_data ρ₀ u₀ E₀
         pts_r pts_b pts_d v_m t_m ↦
-        ω_m * sapnnHomMomentLoss Nj M g_nn ρ₀ u₀ E₀ v_m t_m +
+        ω_m * sapnnHomMomentLoss Nj ω_quad M g_nn ρ₀ u₀ E₀ v_m t_m +
           ω_r * sapnnHomResidualLoss ε μ g_nn dt_g_nn pts_r +
           ω_b * sapnnHomBoundaryLoss M g_nn f_ref pts_b +
           ω_d * sapnnHomDataLoss M g_nn f_data pts_d := rfl
@@ -463,6 +471,7 @@ lemma sapnnHomTotalLoss_def {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ) :
 @[simp]
 lemma sapnnHomTotalLoss_apply {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ)
     (ω_m ω_r ω_b ω_d ε μ : ℝ)
+    (ω_quad : (j : Fin Nm) → Fin (Nj j) → ℝ)
     (M : EuclideanSpace ℝ (Fin dv) → ℝ)
     (g_nn dt_g_nn : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
     (f_ref : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
@@ -473,9 +482,9 @@ lemma sapnnHomTotalLoss_apply {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ)
     (pts_d : Fin Nd → EuclideanSpace ℝ (Fin dv) × ℝ)
     (v_m : (j : Fin Nm) → Fin (Nj j) → EuclideanSpace ℝ (Fin dv))
     (t_m : Fin Nm → ℝ) :
-    sapnnHomTotalLoss Nj ω_m ω_r ω_b ω_d ε μ M g_nn dt_g_nn f_ref f_data
+    sapnnHomTotalLoss Nj ω_m ω_r ω_b ω_d ε μ ω_quad M g_nn dt_g_nn f_ref f_data
       ρ₀ u₀ E₀ pts_r pts_b pts_d v_m t_m =
-      ω_m * sapnnHomMomentLoss Nj M g_nn ρ₀ u₀ E₀ v_m t_m +
+      ω_m * sapnnHomMomentLoss Nj ω_quad M g_nn ρ₀ u₀ E₀ v_m t_m +
         ω_r * sapnnHomResidualLoss ε μ g_nn dt_g_nn pts_r +
         ω_b * sapnnHomBoundaryLoss M g_nn f_ref pts_b +
         ω_d * sapnnHomDataLoss M g_nn f_data pts_d := rfl
@@ -485,6 +494,7 @@ theorem sapnnHomTotalLoss_nonneg {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ)
     {ω_m ω_r ω_b ω_d : ℝ}
     (hω_m : 0 ≤ ω_m) (hω_r : 0 ≤ ω_r) (hω_b : 0 ≤ ω_b) (hω_d : 0 ≤ ω_d)
     (ε μ : ℝ)
+    (ω_quad : (j : Fin Nm) → Fin (Nj j) → ℝ)
     (M : EuclideanSpace ℝ (Fin dv) → ℝ)
     (g_nn dt_g_nn : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
     (f_ref : EuclideanSpace ℝ (Fin dv) → ℝ → ℝ)
@@ -495,10 +505,10 @@ theorem sapnnHomTotalLoss_nonneg {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ)
     (pts_d : Fin Nd → EuclideanSpace ℝ (Fin dv) × ℝ)
     (v_m : (j : Fin Nm) → Fin (Nj j) → EuclideanSpace ℝ (Fin dv))
     (t_m : Fin Nm → ℝ) :
-    0 ≤ sapnnHomTotalLoss Nj ω_m ω_r ω_b ω_d ε μ M g_nn dt_g_nn f_ref f_data
+    0 ≤ sapnnHomTotalLoss Nj ω_m ω_r ω_b ω_d ε μ ω_quad M g_nn dt_g_nn f_ref f_data
       ρ₀ u₀ E₀ pts_r pts_b pts_d v_m t_m := by
   rw [sapnnHomTotalLoss_apply]
-  have hm : 0 ≤ sapnnHomMomentLoss Nj M g_nn ρ₀ u₀ E₀ v_m t_m :=
+  have hm : 0 ≤ sapnnHomMomentLoss Nj ω_quad M g_nn ρ₀ u₀ E₀ v_m t_m :=
     sum_nonneg fun _ _ ↦ add_nonneg (add_nonneg (sq_nonneg _) (sq_nonneg _)) (sq_nonneg _)
   have hr : 0 ≤ sapnnHomResidualLoss ε μ g_nn dt_g_nn pts_r :=
     sum_nonneg fun _ _ ↦ sq_nonneg _
@@ -510,7 +520,7 @@ theorem sapnnHomTotalLoss_nonneg {dv Nr Nb Nd Nm : ℕ} (Nj : Fin Nm → ℕ)
     (mul_nonneg hω_b hb)) (mul_nonneg hω_d hd)
 
 /-- Parametric homogeneous SAPNN evaluation taking initial log-correction $g_0$ and time $t$ as
-network inputs (`ex_article.tex`, line 633, Fig. `SANNH`). -/
+network inputs (`ex_article.tex`, line 635, Fig. `SANNH`). -/
 @[expose] def sapnnHomParametricNet {L : ℕ} (m : Fin (L + 1) → ℕ)
     (hm0 : m 0 = 2) (hmL : m (Fin.last L) = 1)
     (W : (l : Fin L) → Matrix (Fin (m l.succ)) (Fin (m l.castSucc)) ℝ)
@@ -554,7 +564,7 @@ theorem hasDerivAt_mul_exp {M g : ℝ → ℝ} {dM dg t₀ : ℝ}
   rwa [h_alg] at h_prod
 
 /-- Exact non-homogeneous logarithmic BGK equivalence (`ex_article.tex`, eq. `complexg`,
-lines 814–821): for $f = M \exp(g)$ with $M > 0$, the non-homogeneous BGK equation
+lines 840–847): for $f = M \exp(g)$ with $M > 0$, the non-homogeneous BGK equation
 $\partial_t f + v \cdot \nabla_x f = \frac{\mu}{\varepsilon}(M - f)$ is equivalent both to
 $M(\partial_t g + v \cdot \nabla_x g) + \partial_t M + v \cdot \nabla_x M =
 \frac{\mu}{\varepsilon} M (\exp(-g) - 1)$ and to its divided-by-$M$ logarithmic form
@@ -613,7 +623,7 @@ theorem nonhom_bgk_log_maxwellian_iff {d : ℕ}
     rw [h_div, h_rhs]
     exact mul_right_inj' hM.ne'
 
-/-- Exact simplified exponential equivalence for $f = \exp(g)$ (`ex_article.tex`, line 829):
+/-- Exact simplified exponential equivalence for $f = \exp(g)$ (`ex_article.tex`, line 855):
 $\partial_t f + v \cdot \nabla_x f = \frac{\mu}{\varepsilon}(M - f) \iff
 \partial_t g + v \cdot \nabla_x g = \frac{\mu}{\varepsilon}(M \exp(-g) - 1)$. -/
 theorem nonhom_bgk_exp_iff {d : ℕ}
@@ -642,7 +652,7 @@ theorem nonhom_bgk_exp_iff {d : ℕ}
   exact mul_left_inj' hexp_ne
 
 /-- Counterexample showing that the simplified RHS $\frac{\mu}{\varepsilon}(\exp(-g) - 1)$
-written in `ex_article.tex` (lines 832, 851) differs from the exact transformed BGK RHS
+written in `ex_article.tex` (lines 858, 877) differs from the exact transformed BGK RHS
 $\frac{\mu}{\varepsilon}(M \exp(-g) - 1)$ whenever $M \ne 1$ and $\mu, \varepsilon > 0$. -/
 theorem nonhom_bgk_paper_rhs_counterexample {M_val g_val μ ε : ℝ}
     (hM : M_val ≠ 1) (hμ : 0 < μ) (hε : 0 < ε) :
@@ -658,7 +668,7 @@ theorem nonhom_bgk_paper_rhs_counterexample {M_val g_val μ ε : ℝ}
   exact h_ne h_diff
 
 /-- Softplus activation $\mathrm{softplus}(x) = \log(1 + \exp(x))$ ensuring strict positivity of
-predicted density and temperature (`ex_article.tex`, lines 835–838). -/
+predicted density and temperature (`ex_article.tex`, lines 861–864). -/
 @[expose] noncomputable def softplus (x : ℝ) : ℝ :=
   Real.softplus x
 
@@ -670,62 +680,63 @@ lemma softplus_apply (x : ℝ) : softplus x = Real.log (1 + Real.exp x) :=
   Real.softplus_def x
 
 /-- Strict positivity $\mathrm{softplus}(x) = \log(1 + \exp(x)) > 0$ for all $x \in \mathbb{R}$
-(`ex_article.tex`, lines 835–838). -/
+(`ex_article.tex`, lines 861–864). -/
 theorem softplus_pos (x : ℝ) : 0 < softplus x :=
   Real.softplus_pos x
 
 /-- Non-homogeneous SAPNN moment consistency loss $\mathcal{L}_m(\theta)$
-(`ex_article.tex`, line 850). -/
+(`ex_article.tex`, line 876) with velocity quadrature weights $\omega^*_l$. -/
 @[expose] noncomputable def sapnnNonhomMomentLoss {P : Type*} {Nm Nl : ℕ}
-    (U_nn : Fin 3 → P → ℝ) (f_nn : Fin Nl → P → ℝ)
+    (ω_quad : Fin Nl → ℝ) (U_nn : Fin 3 → P → ℝ) (f_nn : Fin Nl → P → ℝ)
     (φ : Fin 3 → Fin Nl → ℝ) (pts : Fin Nm → P) : ℝ :=
   ∑ h : Fin 3, ∑ j : Fin Nm,
-    (U_nn h (pts j) - ∑ l : Fin Nl, f_nn l (pts j) * φ h l) ^ 2
+    (U_nn h (pts j) - ∑ l : Fin Nl, ω_quad l * f_nn l (pts j) * φ h l) ^ 2
 
 lemma sapnnNonhomMomentLoss_def {P : Type*} {Nm Nl : ℕ} :
     sapnnNonhomMomentLoss (P := P) (Nm := Nm) (Nl := Nl) =
-      fun U_nn f_nn φ pts ↦ ∑ h : Fin 3, ∑ j : Fin Nm,
-        (U_nn h (pts j) - ∑ l : Fin Nl, f_nn l (pts j) * φ h l) ^ 2 := rfl
+      fun ω_quad U_nn f_nn φ pts ↦ ∑ h : Fin 3, ∑ j : Fin Nm,
+        (U_nn h (pts j) - ∑ l : Fin Nl, ω_quad l * f_nn l (pts j) * φ h l) ^ 2 := rfl
 
 @[simp]
 lemma sapnnNonhomMomentLoss_apply {P : Type*} {Nm Nl : ℕ}
-    (U_nn : Fin 3 → P → ℝ) (f_nn : Fin Nl → P → ℝ)
+    (ω_quad : Fin Nl → ℝ) (U_nn : Fin 3 → P → ℝ) (f_nn : Fin Nl → P → ℝ)
     (φ : Fin 3 → Fin Nl → ℝ) (pts : Fin Nm → P) :
-    sapnnNonhomMomentLoss U_nn f_nn φ pts =
+    sapnnNonhomMomentLoss ω_quad U_nn f_nn φ pts =
       ∑ h : Fin 3, ∑ j : Fin Nm,
-        (U_nn h (pts j) - ∑ l : Fin Nl, f_nn l (pts j) * φ h l) ^ 2 := rfl
+        (U_nn h (pts j) - ∑ l : Fin Nl, ω_quad l * f_nn l (pts j) * φ h l) ^ 2 := rfl
 
 /-- Non-homogeneous SAPNN kinetic PDE residual loss $\mathcal{L}^\varepsilon_{r1}(\theta)$
-(`ex_article.tex`, line 851). -/
+(`ex_article.tex`, line 877), incorporating the exact Maxwellian factor $M[U^{NN}_\theta]$ from
+`nonhom_bgk_exp_iff` so the relaxation term vanishes iff $\exp(g^{NN}_\theta) = M$. -/
 @[expose] noncomputable def sapnnNonhomKineticResidualLoss {P : Type*} {dx Nr1 Nl : ℕ}
     (ε μ : ℝ) (v_grid : Fin Nl → EuclideanSpace ℝ (Fin dx))
-    (g_nn dt_g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn dt_g_nn : Fin Nl → P → ℝ)
     (dx_g_nn : Fin Nl → P → EuclideanSpace ℝ (Fin dx))
     (pts : Fin Nr1 → P) : ℝ :=
   ∑ n1 : Fin Nr1, ∑ l : Fin Nl,
     (ε * (dt_g_nn l (pts n1) + ⟪v_grid l, dx_g_nn l (pts n1)⟫_ℝ) -
-      μ * (Real.exp (-g_nn l (pts n1)) - 1)) ^ 2
+      μ * (M_nn l (pts n1) * Real.exp (-g_nn l (pts n1)) - 1)) ^ 2
 
 lemma sapnnNonhomKineticResidualLoss_def {P : Type*} {dx Nr1 Nl : ℕ} :
     sapnnNonhomKineticResidualLoss (P := P) (dx := dx) (Nr1 := Nr1) (Nl := Nl) =
-      fun ε μ v_grid g_nn dt_g_nn dx_g_nn pts ↦
+      fun ε μ v_grid M_nn g_nn dt_g_nn dx_g_nn pts ↦
         ∑ n1 : Fin Nr1, ∑ l : Fin Nl,
           (ε * (dt_g_nn l (pts n1) + ⟪v_grid l, dx_g_nn l (pts n1)⟫_ℝ) -
-            μ * (Real.exp (-g_nn l (pts n1)) - 1)) ^ 2 := rfl
+            μ * (M_nn l (pts n1) * Real.exp (-g_nn l (pts n1)) - 1)) ^ 2 := rfl
 
 @[simp]
 lemma sapnnNonhomKineticResidualLoss_apply {P : Type*} {dx Nr1 Nl : ℕ}
     (ε μ : ℝ) (v_grid : Fin Nl → EuclideanSpace ℝ (Fin dx))
-    (g_nn dt_g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn dt_g_nn : Fin Nl → P → ℝ)
     (dx_g_nn : Fin Nl → P → EuclideanSpace ℝ (Fin dx))
     (pts : Fin Nr1 → P) :
-    sapnnNonhomKineticResidualLoss ε μ v_grid g_nn dt_g_nn dx_g_nn pts =
+    sapnnNonhomKineticResidualLoss ε μ v_grid M_nn g_nn dt_g_nn dx_g_nn pts =
       ∑ n1 : Fin Nr1, ∑ l : Fin Nl,
         (ε * (dt_g_nn l (pts n1) + ⟪v_grid l, dx_g_nn l (pts n1)⟫_ℝ) -
-          μ * (Real.exp (-g_nn l (pts n1)) - 1)) ^ 2 := rfl
+          μ * (M_nn l (pts n1) * Real.exp (-g_nn l (pts n1)) - 1)) ^ 2 := rfl
 
 /-- Non-homogeneous SAPNN macroscopic conservation residual loss $\mathcal{L}_{r2}(\theta)$
-(`ex_article.tex`, line 852). -/
+(`ex_article.tex`, line 878). -/
 @[expose] noncomputable def sapnnNonhomMacroResidualLoss {P : Type*} {Nr2 : ℕ}
     (dt_U_nn div_F_nn : Fin 3 → P → ℝ) (pts : Fin Nr2 → P) : ℝ :=
   ∑ h : Fin 3, ∑ n2 : Fin Nr2,
@@ -744,7 +755,7 @@ lemma sapnnNonhomMacroResidualLoss_apply {P : Type*} {Nr2 : ℕ}
         (dt_U_nn h (pts n2) + div_F_nn h (pts n2)) ^ 2 := rfl
 
 /-- Non-homogeneous SAPNN boundary/initial condition loss $\mathcal{L}_b(\theta)$
-(`ex_article.tex`, line 853). -/
+(`ex_article.tex`, line 879). -/
 @[expose] noncomputable def sapnnNonhomBoundaryLoss {P : Type*} {Nb Nl : ℕ}
     (f_nn f_ref : Fin Nl → P → ℝ) (U_nn U_ref : Fin 3 → P → ℝ)
     (pts : Fin Nb → P) : ℝ :=
@@ -768,7 +779,7 @@ lemma sapnnNonhomBoundaryLoss_apply {P : Type*} {Nb Nl : ℕ}
           ∑ h : Fin 3, (U_nn h (pts k) - U_ref h (pts k)) ^ 2) := rfl
 
 /-- Non-homogeneous SAPNN empirical training data loss $\mathcal{L}_d(\theta)$
-(`ex_article.tex`, line 854). -/
+(`ex_article.tex`, line 880). -/
 @[expose] noncomputable def sapnnNonhomDataLoss {P : Type*} {Nd Nl : ℕ}
     (f_nn f_data : Fin Nl → P → ℝ) (U_nn U_data : Fin 3 → P → ℝ)
     (pts : Fin Nd → P) : ℝ :=
@@ -794,19 +805,20 @@ lemma sapnnNonhomDataLoss_apply {P : Type*} {Nd Nl : ℕ}
 /-- Total 5-term non-homogeneous SAPNN empirical risk
 $\mathcal{L}^\varepsilon(\theta) = \omega_m \mathcal{L}_m + \omega_{r1} \mathcal{L}^\varepsilon_{r1}
 + \omega_{r2} \mathcal{L}_{r2} + \omega_b \mathcal{L}_b + \omega_d \mathcal{L}_d$
-(`ex_article.tex`, eq. 17, line 845). -/
+(`ex_article.tex`, Eq. (4.6), line 871). -/
 @[expose] noncomputable def sapnnNonhomTotalLoss {P : Type*} {dx Nm Nr1 Nr2 Nb Nd Nl : ℕ}
     (ω_m ω_r1 ω_r2 ω_b ω_d ε μ : ℝ)
+    (ω_quad : Fin Nl → ℝ)
     (v_grid : Fin Nl → EuclideanSpace ℝ (Fin dx))
     (φ : Fin 3 → Fin Nl → ℝ)
-    (g_nn dt_g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn dt_g_nn : Fin Nl → P → ℝ)
     (dx_g_nn : Fin Nl → P → EuclideanSpace ℝ (Fin dx))
     (f_nn f_ref f_data : Fin Nl → P → ℝ)
     (U_nn dt_U_nn div_F_nn U_ref U_data : Fin 3 → P → ℝ)
     (pts_m : Fin Nm → P) (pts_r1 : Fin Nr1 → P)
     (pts_r2 : Fin Nr2 → P) (pts_b : Fin Nb → P) (pts_d : Fin Nd → P) : ℝ :=
-  ω_m * sapnnNonhomMomentLoss U_nn f_nn φ pts_m +
-    ω_r1 * sapnnNonhomKineticResidualLoss ε μ v_grid g_nn dt_g_nn dx_g_nn pts_r1 +
+  ω_m * sapnnNonhomMomentLoss ω_quad U_nn f_nn φ pts_m +
+    ω_r1 * sapnnNonhomKineticResidualLoss ε μ v_grid M_nn g_nn dt_g_nn dx_g_nn pts_r1 +
     ω_r2 * sapnnNonhomMacroResidualLoss dt_U_nn div_F_nn pts_r2 +
     ω_b * sapnnNonhomBoundaryLoss f_nn f_ref U_nn U_ref pts_b +
     ω_d * sapnnNonhomDataLoss f_nn f_data U_nn U_data pts_d
@@ -814,11 +826,11 @@ $\mathcal{L}^\varepsilon(\theta) = \omega_m \mathcal{L}_m + \omega_{r1} \mathcal
 lemma sapnnNonhomTotalLoss_def {P : Type*} {dx Nm Nr1 Nr2 Nb Nd Nl : ℕ} :
     sapnnNonhomTotalLoss (P := P) (dx := dx) (Nm := Nm) (Nr1 := Nr1)
       (Nr2 := Nr2) (Nb := Nb) (Nd := Nd) (Nl := Nl) =
-      fun ω_m ω_r1 ω_r2 ω_b ω_d ε μ v_grid φ g_nn dt_g_nn dx_g_nn
+      fun ω_m ω_r1 ω_r2 ω_b ω_d ε μ ω_quad v_grid φ M_nn g_nn dt_g_nn dx_g_nn
         f_nn f_ref f_data U_nn dt_U_nn div_F_nn U_ref U_data
         pts_m pts_r1 pts_r2 pts_b pts_d ↦
-        ω_m * sapnnNonhomMomentLoss U_nn f_nn φ pts_m +
-          ω_r1 * sapnnNonhomKineticResidualLoss ε μ v_grid g_nn dt_g_nn dx_g_nn pts_r1 +
+        ω_m * sapnnNonhomMomentLoss ω_quad U_nn f_nn φ pts_m +
+          ω_r1 * sapnnNonhomKineticResidualLoss ε μ v_grid M_nn g_nn dt_g_nn dx_g_nn pts_r1 +
           ω_r2 * sapnnNonhomMacroResidualLoss dt_U_nn div_F_nn pts_r2 +
           ω_b * sapnnNonhomBoundaryLoss f_nn f_ref U_nn U_ref pts_b +
           ω_d * sapnnNonhomDataLoss f_nn f_data U_nn U_data pts_d := rfl
@@ -826,36 +838,40 @@ lemma sapnnNonhomTotalLoss_def {P : Type*} {dx Nm Nr1 Nr2 Nb Nd Nl : ℕ} :
 @[simp]
 lemma sapnnNonhomTotalLoss_apply {P : Type*} {dx Nm Nr1 Nr2 Nb Nd Nl : ℕ}
     (ω_m ω_r1 ω_r2 ω_b ω_d ε μ : ℝ)
+    (ω_quad : Fin Nl → ℝ)
     (v_grid : Fin Nl → EuclideanSpace ℝ (Fin dx))
     (φ : Fin 3 → Fin Nl → ℝ)
-    (g_nn dt_g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn dt_g_nn : Fin Nl → P → ℝ)
     (dx_g_nn : Fin Nl → P → EuclideanSpace ℝ (Fin dx))
     (f_nn f_ref f_data : Fin Nl → P → ℝ)
     (U_nn dt_U_nn div_F_nn U_ref U_data : Fin 3 → P → ℝ)
     (pts_m : Fin Nm → P) (pts_r1 : Fin Nr1 → P)
     (pts_r2 : Fin Nr2 → P) (pts_b : Fin Nb → P) (pts_d : Fin Nd → P) :
-    sapnnNonhomTotalLoss ω_m ω_r1 ω_r2 ω_b ω_d ε μ v_grid φ g_nn dt_g_nn dx_g_nn
+    sapnnNonhomTotalLoss ω_m ω_r1 ω_r2 ω_b ω_d ε μ ω_quad v_grid φ M_nn g_nn dt_g_nn dx_g_nn
       f_nn f_ref f_data U_nn dt_U_nn div_F_nn U_ref U_data
       pts_m pts_r1 pts_r2 pts_b pts_d =
-      ω_m * sapnnNonhomMomentLoss U_nn f_nn φ pts_m +
-        ω_r1 * sapnnNonhomKineticResidualLoss ε μ v_grid g_nn dt_g_nn dx_g_nn pts_r1 +
+      ω_m * sapnnNonhomMomentLoss ω_quad U_nn f_nn φ pts_m +
+        ω_r1 * sapnnNonhomKineticResidualLoss ε μ v_grid M_nn g_nn dt_g_nn dx_g_nn pts_r1 +
         ω_r2 * sapnnNonhomMacroResidualLoss dt_U_nn div_F_nn pts_r2 +
         ω_b * sapnnNonhomBoundaryLoss f_nn f_ref U_nn U_ref pts_b +
         ω_d * sapnnNonhomDataLoss f_nn f_data U_nn U_data pts_d := rfl
 
-/-- Asymptotic $\varepsilon = 0$ limit loss $\mathcal{L}^0(\theta)$ (`ex_article.tex`, lines 775,
-845–856, Fig. `fg:AP`), where $\mathcal{L}^0_{r1}$ enforces local equilibrium relaxation and
-$\mathcal{L}_{r2}$ enforces compressible Euler macroscopic conservation. -/
+/-- Asymptotic $\varepsilon = 0$ limit loss $\mathcal{L}^0(\theta)$ (`ex_article.tex`, lines 777,
+871–882, Fig. `fg:AP`), where $\mathcal{L}^0_{r1}$ enforces local equilibrium relaxation
+$M \exp(-g^{NN}_\theta) = 1$ and $\mathcal{L}_{r2}$ enforces compressible Euler macroscopic
+conservation. -/
 @[expose] noncomputable def sapnnNonhomAsymptoticLoss {P : Type*} {Nm Nr1 Nr2 Nb Nd Nl : ℕ}
     (ω_m ω_r1 ω_r2 ω_b ω_d μ : ℝ)
+    (ω_quad : Fin Nl → ℝ)
     (φ : Fin 3 → Fin Nl → ℝ)
-    (g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn : Fin Nl → P → ℝ)
     (f_nn f_ref f_data : Fin Nl → P → ℝ)
     (U_nn dt_U_nn div_F_nn U_ref U_data : Fin 3 → P → ℝ)
     (pts_m : Fin Nm → P) (pts_r1 : Fin Nr1 → P)
     (pts_r2 : Fin Nr2 → P) (pts_b : Fin Nb → P) (pts_d : Fin Nd → P) : ℝ :=
-  ω_m * sapnnNonhomMomentLoss U_nn f_nn φ pts_m +
-    ω_r1 * (∑ n1 : Fin Nr1, ∑ l : Fin Nl, (μ * (Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2) +
+  ω_m * sapnnNonhomMomentLoss ω_quad U_nn f_nn φ pts_m +
+    ω_r1 * (∑ n1 : Fin Nr1, ∑ l : Fin Nl,
+      (μ * (M_nn l (pts_r1 n1) * Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2) +
     ω_r2 * sapnnNonhomMacroResidualLoss dt_U_nn div_F_nn pts_r2 +
     ω_b * sapnnNonhomBoundaryLoss f_nn f_ref U_nn U_ref pts_b +
     ω_d * sapnnNonhomDataLoss f_nn f_data U_nn U_data pts_d
@@ -863,11 +879,11 @@ $\mathcal{L}_{r2}$ enforces compressible Euler macroscopic conservation. -/
 lemma sapnnNonhomAsymptoticLoss_def {P : Type*} {Nm Nr1 Nr2 Nb Nd Nl : ℕ} :
     sapnnNonhomAsymptoticLoss (P := P) (Nm := Nm) (Nr1 := Nr1)
       (Nr2 := Nr2) (Nb := Nb) (Nd := Nd) (Nl := Nl) =
-      fun ω_m ω_r1 ω_r2 ω_b ω_d μ φ g_nn f_nn f_ref f_data
+      fun ω_m ω_r1 ω_r2 ω_b ω_d μ ω_quad φ M_nn g_nn f_nn f_ref f_data
         U_nn dt_U_nn div_F_nn U_ref U_data pts_m pts_r1 pts_r2 pts_b pts_d ↦
-        ω_m * sapnnNonhomMomentLoss U_nn f_nn φ pts_m +
+        ω_m * sapnnNonhomMomentLoss ω_quad U_nn f_nn φ pts_m +
           ω_r1 * (∑ n1 : Fin Nr1, ∑ l : Fin Nl,
-            (μ * (Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2) +
+            (μ * (M_nn l (pts_r1 n1) * Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2) +
           ω_r2 * sapnnNonhomMacroResidualLoss dt_U_nn div_F_nn pts_r2 +
           ω_b * sapnnNonhomBoundaryLoss f_nn f_ref U_nn U_ref pts_b +
           ω_d * sapnnNonhomDataLoss f_nn f_data U_nn U_data pts_d := rfl
@@ -875,17 +891,18 @@ lemma sapnnNonhomAsymptoticLoss_def {P : Type*} {Nm Nr1 Nr2 Nb Nd Nl : ℕ} :
 @[simp]
 lemma sapnnNonhomAsymptoticLoss_apply {P : Type*} {Nm Nr1 Nr2 Nb Nd Nl : ℕ}
     (ω_m ω_r1 ω_r2 ω_b ω_d μ : ℝ)
+    (ω_quad : Fin Nl → ℝ)
     (φ : Fin 3 → Fin Nl → ℝ)
-    (g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn : Fin Nl → P → ℝ)
     (f_nn f_ref f_data : Fin Nl → P → ℝ)
     (U_nn dt_U_nn div_F_nn U_ref U_data : Fin 3 → P → ℝ)
     (pts_m : Fin Nm → P) (pts_r1 : Fin Nr1 → P)
     (pts_r2 : Fin Nr2 → P) (pts_b : Fin Nb → P) (pts_d : Fin Nd → P) :
-    sapnnNonhomAsymptoticLoss ω_m ω_r1 ω_r2 ω_b ω_d μ φ g_nn f_nn f_ref f_data
+    sapnnNonhomAsymptoticLoss ω_m ω_r1 ω_r2 ω_b ω_d μ ω_quad φ M_nn g_nn f_nn f_ref f_data
       U_nn dt_U_nn div_F_nn U_ref U_data pts_m pts_r1 pts_r2 pts_b pts_d =
-      ω_m * sapnnNonhomMomentLoss U_nn f_nn φ pts_m +
+      ω_m * sapnnNonhomMomentLoss ω_quad U_nn f_nn φ pts_m +
         ω_r1 * (∑ n1 : Fin Nr1, ∑ l : Fin Nl,
-          (μ * (Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2) +
+          (μ * (M_nn l (pts_r1 n1) * Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2) +
         ω_r2 * sapnnNonhomMacroResidualLoss dt_U_nn div_F_nn pts_r2 +
         ω_b * sapnnNonhomBoundaryLoss f_nn f_ref U_nn U_ref pts_b +
         ω_d * sapnnNonhomDataLoss f_nn f_data U_nn U_data pts_d := rfl
@@ -908,70 +925,75 @@ private lemma tendsto_finset_sum_fun {α ι : Type*} {l : Filter α}
 
 /-- Asymptotic-preserving $\varepsilon \to 0$ convergence of the non-homogeneous SAPNN loss
 $\mathcal{L}^\varepsilon(\theta) \to \mathcal{L}^0(\theta)$ (`ex_article.tex`, Fig. `fg:AP`,
-lines 766–775, 845–856). -/
+lines 766–777, 871–882). -/
 theorem tendsto_sapnnNonhomTotalLoss_ap {P : Type*} {dx Nm Nr1 Nr2 Nb Nd Nl : ℕ}
     (ω_m ω_r1 ω_r2 ω_b ω_d μ : ℝ)
+    (ω_quad : Fin Nl → ℝ)
     (v_grid : Fin Nl → EuclideanSpace ℝ (Fin dx))
     (φ : Fin 3 → Fin Nl → ℝ)
-    (g_nn dt_g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn dt_g_nn : Fin Nl → P → ℝ)
     (dx_g_nn : Fin Nl → P → EuclideanSpace ℝ (Fin dx))
     (f_nn f_ref f_data : Fin Nl → P → ℝ)
     (U_nn dt_U_nn div_F_nn U_ref U_data : Fin 3 → P → ℝ)
     (pts_m : Fin Nm → P) (pts_r1 : Fin Nr1 → P)
     (pts_r2 : Fin Nr2 → P) (pts_b : Fin Nb → P) (pts_d : Fin Nd → P) :
-    Tendsto (fun ε ↦ sapnnNonhomTotalLoss ω_m ω_r1 ω_r2 ω_b ω_d ε μ v_grid φ
-      g_nn dt_g_nn dx_g_nn f_nn f_ref f_data U_nn dt_U_nn div_F_nn U_ref U_data
+    Tendsto (fun ε ↦ sapnnNonhomTotalLoss ω_m ω_r1 ω_r2 ω_b ω_d ε μ ω_quad v_grid φ
+      M_nn g_nn dt_g_nn dx_g_nn f_nn f_ref f_data U_nn dt_U_nn div_F_nn U_ref U_data
       pts_m pts_r1 pts_r2 pts_b pts_d)
       (nhds 0)
-      (nhds (sapnnNonhomAsymptoticLoss ω_m ω_r1 ω_r2 ω_b ω_d μ φ g_nn f_nn f_ref f_data
+      (nhds (sapnnNonhomAsymptoticLoss ω_m ω_r1 ω_r2 ω_b ω_d μ ω_quad φ M_nn g_nn f_nn f_ref f_data
         U_nn dt_U_nn div_F_nn U_ref U_data pts_m pts_r1 pts_r2 pts_b pts_d)) := by
   have h_r1 : Tendsto (fun ε ↦
-      sapnnNonhomKineticResidualLoss ε μ v_grid g_nn dt_g_nn dx_g_nn pts_r1)
+      sapnnNonhomKineticResidualLoss ε μ v_grid M_nn g_nn dt_g_nn dx_g_nn pts_r1)
       (nhds 0)
       (nhds (∑ n1 : Fin Nr1, ∑ l : Fin Nl,
-        (μ * (Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2)) := by
+        (μ * (M_nn l (pts_r1 n1) * Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2)) := by
     rw [sapnnNonhomKineticResidualLoss_def]
     refine tendsto_finset_sum_fun univ fun n1 _ ↦ tendsto_finset_sum_fun univ fun l _ ↦ ?_
     have h_term : Tendsto (fun ε : ℝ ↦
         (ε * (dt_g_nn l (pts_r1 n1) + ⟪v_grid l, dx_g_nn l (pts_r1 n1)⟫_ℝ) -
-          μ * (Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2)
+          μ * (M_nn l (pts_r1 n1) * Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2)
         (nhds 0)
         (nhds ((0 * (dt_g_nn l (pts_r1 n1) + ⟪v_grid l, dx_g_nn l (pts_r1 n1)⟫_ℝ) -
-          μ * (Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2)) :=
+          μ * (M_nn l (pts_r1 n1) * Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2)) :=
       ((tendsto_id.mul tendsto_const_nhds).sub tendsto_const_nhds).pow 2
     simpa [zero_mul, zero_sub, neg_sq] using h_term
   rw [sapnnNonhomTotalLoss_def, sapnnNonhomAsymptoticLoss_def]
   exact (((tendsto_const_nhds.add (tendsto_const_nhds.mul h_r1)).add
     tendsto_const_nhds).add tendsto_const_nhds).add tendsto_const_nhds
 
-/-- Equilibrium reduction of $\mathcal{L}^0(\theta)$: when $g^{NN}_\theta = 0$ at the kinetic
-residual points (so $\exp(-g^{NN}_\theta) - 1 = 0$, corresponding to $f^{NN}_\theta = 1$ under
-the simplified $f = \exp(g)$ parametrization) and the discrete moments of $f^{NN}_\theta$
-match $U^{NN}_\theta$, the equilibrium relaxation penalty and moment penalty vanish identically,
-reducing $\mathcal{L}^0(\theta)$ to the Euler conservation and boundary/data terms (`fg:AP`). -/
+/-- Equilibrium reduction of $\mathcal{L}^0(\theta)$: when $\exp(g^{NN}_\theta) = M[U^{NN}_\theta]$
+at the kinetic residual points (so $M \exp(-g^{NN}_\theta) - 1 = 0$, corresponding to local
+Maxwellian equilibrium $f^{NN}_\theta = M[U^{NN}_\theta]$) and the discrete moments of
+$f^{NN}_\theta$ match $U^{NN}_\theta$, the equilibrium relaxation penalty and moment penalty vanish
+identically, reducing $\mathcal{L}^0(\theta)$ to the Euler conservation and boundary/data terms
+(`fg:AP`). -/
 theorem sapnnNonhomAsymptoticLoss_equilibrium_eq {P : Type*} {Nm Nr1 Nr2 Nb Nd Nl : ℕ}
     (ω_m ω_r1 ω_r2 ω_b ω_d μ : ℝ)
+    (ω_quad : Fin Nl → ℝ)
     (φ : Fin 3 → Fin Nl → ℝ)
-    (g_nn : Fin Nl → P → ℝ)
+    (M_nn g_nn : Fin Nl → P → ℝ)
     (f_nn f_ref f_data : Fin Nl → P → ℝ)
     (U_nn dt_U_nn div_F_nn U_ref U_data : Fin 3 → P → ℝ)
     (pts_m : Fin Nm → P) (pts_r1 : Fin Nr1 → P)
     (pts_r2 : Fin Nr2 → P) (pts_b : Fin Nb → P) (pts_d : Fin Nd → P)
-    (hg_eq : ∀ (n1 : Fin Nr1) (l : Fin Nl), g_nn l (pts_r1 n1) = 0)
+    (hg_eq : ∀ (n1 : Fin Nr1) (l : Fin Nl), Real.exp (g_nn l (pts_r1 n1)) = M_nn l (pts_r1 n1))
     (hm_eq : ∀ (h : Fin 3) (j : Fin Nm),
-      U_nn h (pts_m j) = ∑ l : Fin Nl, f_nn l (pts_m j) * φ h l) :
-    sapnnNonhomAsymptoticLoss ω_m ω_r1 ω_r2 ω_b ω_d μ φ g_nn f_nn f_ref f_data
+      U_nn h (pts_m j) = ∑ l : Fin Nl, ω_quad l * f_nn l (pts_m j) * φ h l) :
+    sapnnNonhomAsymptoticLoss ω_m ω_r1 ω_r2 ω_b ω_d μ ω_quad φ M_nn g_nn f_nn f_ref f_data
       U_nn dt_U_nn div_F_nn U_ref U_data pts_m pts_r1 pts_r2 pts_b pts_d =
       ω_r2 * sapnnNonhomMacroResidualLoss dt_U_nn div_F_nn pts_r2 +
         ω_b * sapnnNonhomBoundaryLoss f_nn f_ref U_nn U_ref pts_b +
         ω_d * sapnnNonhomDataLoss f_nn f_data U_nn U_data pts_d := by
   rw [sapnnNonhomAsymptoticLoss_apply, sapnnNonhomMomentLoss_apply]
   have hm0 : ∑ h : Fin 3, ∑ j : Fin Nm,
-      (U_nn h (pts_m j) - ∑ l : Fin Nl, f_nn l (pts_m j) * φ h l) ^ 2 = 0 :=
+      (U_nn h (pts_m j) - ∑ l : Fin Nl, ω_quad l * f_nn l (pts_m j) * φ h l) ^ 2 = 0 :=
     sum_eq_zero fun h _ ↦ sum_eq_zero fun j _ ↦ by simp [hm_eq h j]
   have hr0 : ∑ n1 : Fin Nr1, ∑ l : Fin Nl,
-      (μ * (Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2 = 0 :=
-    sum_eq_zero fun n1 _ ↦ sum_eq_zero fun l _ ↦ by simp [hg_eq n1 l]
+      (μ * (M_nn l (pts_r1 n1) * Real.exp (-g_nn l (pts_r1 n1)) - 1)) ^ 2 = 0 :=
+    sum_eq_zero fun n1 _ ↦ sum_eq_zero fun l _ ↦ by
+      rw [← hg_eq n1 l, ← Real.exp_add, add_neg_cancel, Real.exp_zero, sub_self, mul_zero,
+        zero_pow (by positivity)]
   rw [hm0, hr0, mul_zero, mul_zero, add_zero, zero_add]
 
 end NonhomogeneousSAPNN
@@ -980,7 +1002,7 @@ section NumericalExamples
 
 /-- Composite Gauss-Lobatto reference expectation
 $\mathbb{E}_{GL}[f] = \frac{1}{N_1} \sum_{i=1}^{N_1} \sum_{j=1}^{N_2} \omega_j f(z_{ij})$
-(`ex_article.tex`, eq. `fGL`, line 1022). -/
+(`ex_article.tex`, eq. `fGL`, line 1048). -/
 @[expose] noncomputable def gaussLobattoExpectation {Z : Type*} {N₁ N₂ : ℕ}
     (ω : Fin N₂ → ℝ) (z : Fin N₁ → Fin N₂ → Z) (f : Z → ℝ) : ℝ :=
   (N₁ : ℝ)⁻¹ * ∑ i : Fin N₁, ∑ j : Fin N₂, ω j * f (z i j)
@@ -1012,7 +1034,7 @@ theorem gaussLobattoExpectation_const {Z : Type*} {N₁ N₂ : ℕ}
     inv_mul_cancel₀ hN₁_ne, one_mul]
 
 /-- Entropic calibration cost $\mathcal{J}(\mu) = \lvert H(f_B) - H(f_{\mathrm{Bolt}}) \rvert$
-(`ex_article.tex`, Section 5.1, line 1042) comparing the Boltzmann entropy functional
+(`ex_article.tex`, Section 5.1, line 1083) comparing the Boltzmann entropy functional
 `boltzmannEntropyFunctional` of the BGK surrogate $f_B$ and reference Boltzmann solution
 $f_{\mathrm{Bolt}}$. -/
 @[expose]
@@ -1044,7 +1066,7 @@ theorem entropicCalibrationCost_eq_zero_iff {d : ℕ}
   rw [entropicCalibrationCost_apply, abs_eq_zero, sub_eq_zero]
 
 /-- Two-bumps relaxation initial distribution (`ex_article.tex`, Section 5.2.1 `exam1`,
-lines 1061–1065):
+lines 1102–1106):
 $f_0(z, v) = \frac{\rho_0}{2\pi}\left(\exp(-\lVert v - s(z) + d_{\mathrm{vec}}\rVert^2 / \sigma)
 + \exp(-\lVert v - s(z) - d_{\mathrm{vec}}\rVert^2 / \sigma)\right)$, where
 $s(z) = (z_1 \sin(2\pi z_2), z_1 \cos(2\pi z_2))$. -/
@@ -1122,7 +1144,7 @@ theorem integral_twoBumpsInitial {ρ₀ σ d : ℝ} (hσ : 0 < σ) (z : ℝ × �
   ring
 
 /-- Sod shock-tube uncertain initial distribution (`ex_article.tex`, Section 5.3.1 `exam3`,
-lines 1200–1208): $\rho_0(x) = 1$ for $x \le 0.5$ and $0.125$ for $x > 0.5$,
+lines 1240–1249): $\rho_0(x) = 1$ for $x \le 0.5$ and $0.125$ for $x > 0.5$,
 $T_0(z, x) = (1 + s z)$ for $x \le 0.5$ and $(0.8 + s z)$ for $x > 0.5$, and
 $f_0(z, x, v) = \frac{\rho_0(x)}{2\pi} \exp(-\lVert v \rVert^2 / (2 T_0(z, x)))$. -/
 @[expose] noncomputable def sodInitial (s z x : ℝ) (v : EuclideanSpace ℝ (Fin 2)) : ℝ :=
@@ -1143,7 +1165,7 @@ lemma sodInitial_apply (s z x : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
         Real.exp (-‖v‖ ^ 2 / (2 * (if x ≤ 0.5 then 1 + s * z else 0.8 + s * z))) := rfl
 
 /-- Strict positivity of `sodInitial` for $s = 0.25$ and all $z, x \in \mathbb{R}$,
-$v \in \mathbb{R}^2$ (`ex_article.tex`, line 1205). -/
+$v \in \mathbb{R}^2$ (`ex_article.tex`, line 1246). -/
 theorem sodInitial_pos (z x : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
     0 < sodInitial 0.25 z x v := by
   rw [sodInitial_apply]
@@ -1174,7 +1196,7 @@ theorem integral_sodInitial {s z x : ℝ}
     integral_bgkLocalMaxwellian zero_lt_one hT, mul_comm]
 
 /-- Lax Riemann-problem uncertain initial distribution (`ex_article.tex`, Section 5.3.2 `exam4`,
-lines 1242–1252):
+lines 1282–1293):
 $(\rho_0, u_{0,x}, u_{0,y}, T_0)(z, x) = (0.445 + 0.02 z_1, 0.698, 0, 3.528)$ for $x \le 0.5$ and
 $(0.5, 0, 0, 0.571 + 0.02 z_2)$ for $x > 0.5$, with
 $f_0(z, x, v) = \frac{\rho_0(z, x)}{2\pi T_0(z, x)}
@@ -1202,7 +1224,7 @@ lemma laxInitial_apply (z : ℝ × ℝ) (x : ℝ) (v : EuclideanSpace ℝ (Fin 2
           else !₂[0, 0])‖ ^ 2 /
           (2 * (if x ≤ 0.5 then 3.528 else 0.571 + 0.02 * z.2))) := rfl
 
-/-- Strict positivity of `laxInitial` for $z_1, z_2 \in [-1, 1]$ (`ex_article.tex`, line 1244). -/
+/-- Strict positivity of `laxInitial` for $z_1, z_2 \in [-1, 1]$ (`ex_article.tex`, line 1285). -/
 theorem laxInitial_pos {z : ℝ × ℝ}
     (hz1 : z.1 ∈ Set.Icc (-1 : ℝ) 1) (hz2 : z.2 ∈ Set.Icc (-1 : ℝ) 1)
     (x : ℝ) (v : EuclideanSpace ℝ (Fin 2)) :
@@ -1239,7 +1261,7 @@ theorem integral_laxInitial {z : ℝ × ℝ}
     integral_bgkLocalMaxwellian zero_lt_one hT]
 
 /-- Double rarefaction uncertain initial distribution (`ex_article.tex`, Section 5.3.3 `exam2`,
-lines 1280–1290):
+lines 1320–1331):
 $(\rho_0, u_{0,x}, u_{0,y}, T_0)(z, x) = (1, -2 + 0.05 z_1, 0, 0.4)$ for $x \le 0.5$ and
 $(1, 2 + 0.05 z_2, 0, 0.4)$ for $x > 0.5$, with
 $f_0(z, x, v) = \frac{\rho_0}{2\pi T_0} \exp(-\lVert v - u_0(z, x) \rVert^2 / (2 T_0))$. -/
@@ -1264,7 +1286,7 @@ lemma doubleRarefactionInitial_apply (z : ℝ × ℝ) (x : ℝ)
           else !₂[2 + 0.05 * z.2, 0])‖ ^ 2 / (2 * 0.4)) := rfl
 
 /-- Strict positivity of `doubleRarefactionInitial` for all $z \in \mathbb{R}^2$ and
-$x \in \mathbb{R}$ (`ex_article.tex`, lines 1280–1290). -/
+$x \in \mathbb{R}$ (`ex_article.tex`, lines 1320–1331). -/
 theorem doubleRarefactionInitial_pos (z : ℝ × ℝ) (x : ℝ)
     (v : EuclideanSpace ℝ (Fin 2)) :
     0 < doubleRarefactionInitial z x v := by

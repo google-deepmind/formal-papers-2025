@@ -1,5 +1,7 @@
 # Automating the Derivation of Unification Algorithms: A Case Study in Deductive Program Synthesis
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Richard Waldinger's paper *"Automating the Derivation of Unification
 Algorithms: A Case Study in Deductive Program Synthesis"* (`arXiv:2508.11136`; *Journal of Symbolic
 Computation*, January–February 2027).
@@ -174,7 +176,7 @@ is verified in full in `UnificationDerivation.lean`.
 - **Title**: *Automating the Derivation of Unification Algorithms: A Case Study in Deductive Program Synthesis*
 - **Author(s)**: Richard Waldinger
 - **Copyright**: Copyright © 2026 Richard Waldinger (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.11136 (`arXiv:2508.11136`); Journal of Symbolic Computation, January-February 2027
+- **Source**: https://arxiv.org/abs/2508.11136 (`arXiv:2508.11136v3`); Journal of Symbolic Computation, January-February 2027
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -696,24 +696,27 @@ connected component in the induced subgraph of density at least `ε` (as a subse
   {v | ∃ u ∈ S, G.Adj u v}
 
 /-- **Small-set vertex expander** (Definition 2.9): a two-parameter family of finite graphs
-`G_{n, ℓ}` is a small-set vertex expander if there exists `λ : ℝ → ℝ` with
-`Tendsto λ (𝓝[>] 0) atTop` such that for all `ε > 0`, for all sufficiently large `n, ℓ` and all
-subsets `S` of density at most `ε`, `|Γ(S)| ≥ λ(ε) |S|`. -/
+`G_{n, ℓ}` (on valid parameter pairs `Valid n ℓ`) is a small-set vertex expander if there exists
+`λ : (0, 1) → [0, ∞)` with `Tendsto λ (𝓝[>] 0) atTop` such that for all `ε ∈ (0, 1)`, for all
+sufficiently large `n, ℓ` satisfying `Valid n ℓ` and all subsets `S` of density at most `ε`,
+`|Γ(S)| ≥ λ(ε) |S|`. -/
 @[expose] def IsSmallSetVertexExpander (V : ℕ → ℕ → Type*)
-    (G : ∀ n ℓ, SimpleGraph (V n ℓ)) : Prop :=
+    (G : ∀ n ℓ, SimpleGraph (V n ℓ))
+    (Valid : ℕ → ℕ → Prop := fun _ _ => True) : Prop :=
   (∀ n ℓ, Finite (V n ℓ)) ∧
-  ∃ lam : ℝ → ℝ, Tendsto lam (𝓝[>] 0) atTop ∧
-    ∀ ε : ℝ, 0 < ε → ∃ N L : ℕ, ∀ n ≥ N, ∀ ℓ ≥ L,
+  ∃ lam : ℝ → ℝ, (∀ ε, 0 < ε → ε < 1 → 0 ≤ lam ε) ∧ Tendsto lam (𝓝[>] 0) atTop ∧
+    ∀ ε : ℝ, 0 < ε → ε < 1 → ∃ N L : ℕ, ∀ n ≥ N, ∀ ℓ ≥ L, Valid n ℓ →
       ∀ S : Finset (V n ℓ), (S.card : ℝ) ≤ ε * (Nat.card (V n ℓ) : ℝ) →
         lam ε * (S.card : ℝ) ≤
           ((graphNeighborhood (G n ℓ) (S : Set (V n ℓ))).ncard : ℝ)
 
-/-- **Hypothesis 2.10** (open conjecture): the family of Grassmann graphs `G(𝔽₂ⁿ, ℓ)` is a
-small-set vertex expander. -/
+/-- **Hypothesis 2.10** (open conjecture): the family of Grassmann graphs `G(𝔽₂ⁿ, ℓ)` (in the
+standing §2.1 / Fact 2.1 regime `1 ≤ ℓ ≤ n / 2`) is a small-set vertex expander. -/
 @[expose] def SmallSetExpanderConjecture : Prop :=
   IsSmallSetVertexExpander
     (fun n ℓ => GrassmannVertex (ZMod 2) (F2Vec n) ℓ)
     (fun n ℓ => grassmannGraph (ZMod 2) (F2Vec n) ℓ)
+    (fun n ℓ => 1 ≤ ℓ ∧ 2 * ℓ ≤ n)
 
 /-- A **side condition** `({h₁, ..., h_r}, (b₁, ..., b_r))` on `𝔽₂ⁿ` (Definition 2.11): `r` linearly
 independent vectors `h_i ∈ 𝔽₂ⁿ` together with target values `b_i ∈ 𝔽₂`. -/

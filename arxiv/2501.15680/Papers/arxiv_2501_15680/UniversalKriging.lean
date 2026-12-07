@@ -31,7 +31,7 @@ import Mathlib.Probability.Independence.Basic
 
 This module formalizes the universal kriging prediction theory for intrinsic random functions of
 order `d` (`IRF(d)`) on `ℝ` for Jongwook Kim, *Random Processes with Stationary Increments and
-Intrinsic Random Functions on the Real Line* (`arXiv:2501.15680v1`, `arXiv:2501.15680`), proved
+Intrinsic Random Functions on the Real Line* (`arXiv:2501.15680v2`, `arXiv:2501.15680`), proved
 under standard Lean axioms:
 
 1. **Prediction error signed measure, Vandermonde design matrix, and unbiasedness**: the prediction
@@ -113,7 +113,7 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-* **Design matrix definition `Q = q qᵀ` in Section 4.2 (line 578 of `arXiv:2501.15680v1`)**:
+* **Design matrix definition `Q = q qᵀ` in Section 4.2 (line 578 of `arXiv:2501.15680v2`)**:
   Line 578 defines the constraint matrix in the Lagrangian `M(η)` (line 576) and predictor formula
   (line 581) as the outer product `Q = q qᵀ` (with `q = {1, t, t^2, ..., t^{d-1}}ᵀ` representing
   the target monomial vector at `t = t_0`). First, `η` has length `n`, `Ψ` is `n × n`, and `q` has

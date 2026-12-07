@@ -45,8 +45,7 @@ Theorem 2 in Section 3.2.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2504.08249v1`), Section 3.2
-  (Assumption 3 `\label{eq:nnclose}`, Theorem 1 `\label{thm:closed}`, and Theorem 2
-  (`\label{eq:mink}`), lines 264–321).
+  (Assumption 3, Theorem 1 Eqs. (9)–(10), and Theorem 2 Eq. (11), lines 264–321).
 -/
 
 public section

@@ -1,10 +1,12 @@
 # Bounding User Contributions for User-Level Differentially Private Mean Estimation
 
-Lean 4 formalization of V. Arvind Rameshwar and Anshoo Tandon, *Bounding User Contributions for User-Level Differentially Private Mean Estimation* (`arXiv:2502.04749v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of V. Arvind Rameshwar and Anshoo Tandon, *Bounding User Contributions for User-Level Differentially Private Mean Estimation* (`arXiv:2502.04749v5`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-All line references below refer to the compiled LaTeX source of `arXiv:2502.04749v1` (`prelim.tex`, `bounding.tex`).
+All line references below refer to the compiled LaTeX source of `arXiv:2502.04749v5` (`prelim.tex`, `bounding.tex`).
 
 1. **Worst-case bias in dimension $d = 1$ (Lemma III.2 `\label{lem:proj2}` and Proposition III.1 `\label{lem:worst-case}`, `bounding.tex:74-76, 94-106`)**:
    - *Source statement*: States that for every $d \ge 1$ and every clipping strategy $\{a_j^{(\ell)}, b_j^{(\ell)}\}$,
@@ -33,7 +35,7 @@ All line references below refer to the compiled LaTeX source of `arXiv:2502.0474
 - **Title**: *Bounding User Contributions for User-Level Differentially Private Mean Estimation*
 - **Author(s)**: V. Arvind Rameshwar, Anshoo Tandon
 - **Copyright**: Copyright © 2026 V. Arvind Rameshwar, Anshoo Tandon (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.04749 (`arXiv:2502.04749v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2502.04749 (`arXiv:2502.04749v5`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -66,4 +68,4 @@ This formalization covers all definitions, lemmas, propositions, theorems, remar
 - `Papers/arxiv_2502_04749/OptimalClipping.lean`: Global optimality theorem (Theorem III.1), optimal error formulas, small-$\varepsilon$ limits, and $[0, U]^d$ coordinatewise clipping.
 - `Papers/arxiv_2502_04749/Experiments.lean`: Experimental collections, synthetic sample distributions, average-case error, and vanilla Laplace mechanism.
 - `Papers/arxiv_2502_04749/ComparisonMechanisms.lean`: Adapted AKMV mechanism analysis and user-average pre-processing invariance.
-- `## Formalization Notes`: Statement discrepancies and formalization notes relative to `arXiv:2502.04749v1`.
+- `## Formalization Notes`: Statement discrepancies and formalization notes relative to `arXiv:2502.04749v5`.

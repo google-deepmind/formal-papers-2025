@@ -37,7 +37,7 @@ contraction homotopy `cylHomotopy i`.
   - Auxiliary mapping-cylinder construction for Proposition 3.4.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -56,6 +56,7 @@ lemma uCompactlyGeneratedSpace_unitInterval : UCompactlyGeneratedSpace.{u} I :=
       (hs (CompHaus.of.{u} (ULift.{u} I)) ⟨Homeomorph.ulift, Homeomorph.ulift.continuous⟩)
 
 /-- Equivalence relation on `(A × I) ⊕ B` collapsing `(a, 1)` to `i a`. -/
+@[expose]
 def cylRel {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) :
     ((A × I) ⊕ B) → ((A × I) ⊕ B) → Prop
   | Sum.inl p₁, Sum.inl p₂ =>
@@ -66,6 +67,7 @@ def cylRel {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) :
   | Sum.inr b₁, Sum.inr b₂ => b₁ = b₂
 
 /-- Setoid defining the raw mapping cylinder quotient of `i : A ⟶ B`. -/
+@[expose]
 def cylSetoid {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : Setoid ((A × I) ⊕ B) where
   r := cylRel i
   iseqv :=
@@ -105,6 +107,7 @@ def cylSetoid {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : Setoid ((A × I) ⊕ B) 
         · exact h12.trans h23 }
 
 /-- Raw mapping cylinder quotient `((A × I) ⊕ B) ⧸ cylSetoid i`. -/
+@[expose]
 def RawCyl {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : Type u :=
   Quotient (cylSetoid i)
 
@@ -126,6 +129,7 @@ instance instUCompactlyGeneratedSpaceRawCyl {A B : GCGWHObj.{u, u} G} (i : A ⟶
   exact uCompactlyGeneratedSpace_of_coinduced continuous_quotient_mk' rfl
 
 /-- Weak-Hausdorff mapping cylinder carrier `WeakHausdorffQuotient.{u} (RawCyl i)`. -/
+@[expose]
 def WHCylCarrier {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) : Type u :=
   WeakHausdorffQuotient.{u} (RawCyl i)
 
@@ -146,6 +150,7 @@ instance instUWeakHausdorffSpaceWHCylCarrier {A B : GCGWHObj.{u, u} G} (i : A �
   (instUCGWHSpaceWHCylCarrier i).toUWeakHausdorffSpace
 
 /-- Canonical quotient projection `(A × I) ⊕ B → WHCylCarrier i`. -/
+@[expose]
 def whCylMk {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) (z : (A × I) ⊕ B) : WHCylCarrier i :=
   WeakHausdorffQuotient.mk (Quotient.mk (cylSetoid i) z)
 
@@ -158,6 +163,7 @@ lemma whCylMk_inl_one {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) (a : A) :
   congrArg WeakHausdorffQuotient.mk (Quotient.sound ⟨rfl, rfl⟩)
 
 /-- Universal descent of continuous maps out of `WHCylCarrier i` into a `u`-weak Hausdorff space. -/
+@[expose]
 noncomputable def whCylDesc {A B : GCGWHObj.{u, u} G} (i : A ⟶ B)
     {Y : Type u} [TopologicalSpace Y] [UWeakHausdorffSpace.{u} Y]
     (f : C((A × I) ⊕ B, Y))
@@ -256,11 +262,13 @@ noncomputable instance instContinuousSMulWHCylCarrier [CompactSpace G] [T2Space 
     exact (continuous_sum_dom.mpr ⟨h1, h2⟩).comp e.continuous
 
 /-- Bundled `G`-CGWH mapping cylinder object `WHCyl i`. -/
+@[expose]
 noncomputable def WHCyl [CompactSpace G] [T2Space G] {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) :
     GCGWHObj.{u, u} G :=
   GCGWHObj.of (WHCylCarrier i)
 
 /-- Front inclusion `A ⟶ WHCyl i`, `a ↦ [a, 0]`. -/
+@[expose]
 noncomputable def cylIncl₀ [CompactSpace G] [T2Space G] {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) :
     A ⟶ WHCyl i :=
   GCGWHHom.of
@@ -271,6 +279,7 @@ noncomputable def cylIncl₀ [CompactSpace G] [T2Space G] {A B : GCGWHObj.{u, u}
       map_smul' := fun g a ↦ (smul_whCylMk i g (Sum.inl (a, 0))).symm }
 
 /-- Back inclusion `B ⟶ WHCyl i`, `b ↦ [b]`. -/
+@[expose]
 noncomputable def cylIncl₁ [CompactSpace G] [T2Space G] {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) :
     B ⟶ WHCyl i :=
   GCGWHHom.of
@@ -280,6 +289,7 @@ noncomputable def cylIncl₁ [CompactSpace G] [T2Space G] {A B : GCGWHObj.{u, u}
       map_smul' := fun g b ↦ (smul_whCylMk i g (Sum.inr b)).symm }
 
 /-- Canonical retraction `WHCyl i ⟶ B`, `[a, t] ↦ i a`, `[b] ↦ b`. -/
+@[expose]
 noncomputable def cylRetr [CompactSpace G] [T2Space G] {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) :
     WHCyl i ⟶ B :=
   GCGWHHom.of
@@ -425,6 +435,7 @@ lemma cylLerp_right_one (s : I) : cylLerp s 1 = 1 :=
 
 /-- Auxiliary cylinder contraction homotopy `(s, w) ↦ cylHomotopy i s w` collapsing `WHCylCarrier i`
 onto `B`. -/
+@[expose]
 noncomputable def cylHomotopy
     {A B : GCGWHObj.{u, u} G} (i : A ⟶ B) (s : I) (w : WHCylCarrier i) : WHCylCarrier i :=
   have h1 : Continuous (fun p : A × I ↦ whCylMk i (Sum.inl (p.1, cylLerp s p.2))) := by

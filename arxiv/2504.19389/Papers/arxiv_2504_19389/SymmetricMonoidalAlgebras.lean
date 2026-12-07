@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Owen Lynch, Markus Lohmayer, "Directories:
    A Convenient and Well-Behaved Formalism for Hierarchical Organization in Categorical Systems
-   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v1. Original paper copyright (c)
+   Theory", arXiv:2504.19389, https://arxiv.org/abs/2504.19389v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.CategoryTheory.Monoidal.Braided.Basic
 # Symmetric Strict Monoidal Algebras for `finFamEqMonad`
 
 Formalization of Section 3.4, Example 1601 (`directories.tex` lines 1601–1642) of Lynch and
-Lohmayer (2025, `arXiv:2504.19389v1`): canonical symmetry permutation isomorphisms `extractIso`,
+Lohmayer (2025, `arXiv:2504.19389v2`): canonical symmetry permutation isomorphisms `extractIso`,
 `permIso`, `equivIso` on iterated strict tensor products `strictTensorFin` and the strict
 `finFamEqMonad`-algebra of any symmetric strict monoidal category. All results are proved under
 standard Lean axioms.

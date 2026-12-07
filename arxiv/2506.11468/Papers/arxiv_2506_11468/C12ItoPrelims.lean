@@ -59,7 +59,10 @@ variable {Ω κ₁ κ₂ : Type*} {mΩ : MeasurableSpace Ω}
 /-! ### Section 1: `C^{1,2}` value functions and dyadic time partitions -/
 
 /-- Regularity and standard polynomial growth conditions for a `C^{1,2}` value function
-`V(t, x)` on `[0, P.T] × JointStateSpace` with time derivative `Vt(t, x)`. -/
+`V(t, x)` on `[0, P.T] × JointStateSpace` with time derivative `Vt(t, x)`. Makes explicit the
+joint continuity and quadratic/linear/bounded growth bounds on `(Vt, V_x, V_{xx})` needed for
+infinite-dimensional Itô integration and `L¹`-integrability under `L²`-admissible controls
+(automatically satisfied by quadratic value functions via `isC12ValueFunction_quad`). -/
 @[expose] def IsC12ValueFunction (P : TeamGameParams) (V Vt : ℝ → JointStateSpace → ℝ) : Prop :=
   (∀ t ∈ Icc (0 : ℝ) P.T, ∀ y : JointStateSpace,
     HasDerivWithinAt (fun s ↦ V s y) (Vt t y) (Icc (0 : ℝ) P.T) t) ∧
@@ -93,7 +96,7 @@ theorem isC12ValueFunction_def (P : TeamGameParams) (V Vt : ℝ → JointStateSp
       (∃ C ≥ 0, ∀ t ∈ Icc (0 : ℝ) P.T, ∀ y : JointStateSpace,
         ‖stateHessOp (V t) y‖ ≤ C)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isC12ValueFunction_iff {P : TeamGameParams} {V Vt : ℝ → JointStateSpace → ℝ} :
     IsC12ValueFunction P V Vt ↔
       (∀ t ∈ Icc (0 : ℝ) P.T, ∀ y : JointStateSpace,

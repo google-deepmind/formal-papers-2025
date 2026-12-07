@@ -1,5 +1,7 @@
 # Stochastic Dynamic Job Scheduling with Interruptible Setup and Processing Times (`arXiv:2509.06578`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Dongnuan Tian and Rob Shone, *"Stochastic dynamic job scheduling with interruptible setup and processing times: An approach based on queueing control"* (`arXiv:2509.06578`, math.OC, 2025-09-08), placed entirely in `namespace Papers.arxiv_2509_06578` and imported via [`Papers.arxiv_2509_06578`](Papers/arxiv_2509_06578/).
 
 All formalizable mathematical definitions, constructions, lemmas, theorems, corollaries, repairs, and counterexamples from the compiled source (`Tian_Shone_2025.tex`) are proved **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero external axioms or megatheorems, and zero conjecture axioms. As documented in `## Formalization Notes`, Theorem 3.3 and Corollary 3.4 do not hold unconditionally on arbitrary cyclic connected graphs with $M \ge 2$ (`cyclicCounterexample_refutes_pathwise_thm`, `cyclicCounterexample_refutes_pathwise_corollary`); we prove both the unconditional $|N|$-step arrival-free hitting and finite switching-time bounds on all connected graphs and the sharp $M$-dependent Theorem 3.3 and Corollary 3.4 on tree networks and networks with $M \le 1$.
@@ -50,7 +52,7 @@ Unconditional and sharp amended bounds are both proved in [`PathwiseConsistency.
 - **Title**: *Stochastic dynamic job scheduling with interruptible setup and processing times: An approach based on queueing control*
 - **Author(s)**: Dongnuan Tian, Rob Shone
 - **Copyright**: Copyright © 2025 Dongnuan Tian, Rob Shone (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.06578 (`arXiv:2509.06578`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2509.06578 (`arXiv:2509.06578v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

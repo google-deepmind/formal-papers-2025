@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2503.05181v1`
+# Formalization of `arXiv:2503.05181v2`
 
-Lean 4 formalization of Kangyu Lin and Toshiyuki Ohtsuka, *"A Gap Penalty Reformulation for Mathematical Programming with Complementarity Constraints: Convergence Analysis"* (`arXiv:2503.05181v1`, `math.OC`, 2025-05-15).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Kangyu Lin and Toshiyuki Ohtsuka, *"A Gap Penalty Reformulation for Mathematical Programming with Complementarity Constraints: Convergence Analysis"* (`arXiv:2503.05181v2`, `math.OC`, 2025-05-15).
 
 ## Scope
 
@@ -44,12 +46,12 @@ All mathematical definitions, assumptions, lemmas, propositions, theorems, remar
 
 ## Formalization Notes
 
-Source file: `root.tex` (`arXiv:2503.05181v1`, Kangyu Lin and Toshiyuki Ohtsuka, *"A Gap Penalty Reformulation for Mathematical Programming with Complementarity Constraints: Convergence Analysis"*).
+Source file: `root.tex` (`arXiv:2503.05181v2`, Kangyu Lin and Toshiyuki Ohtsuka, *"A Gap Penalty Reformulation for Mathematical Programming with Complementarity Constraints: Convergence Analysis"*).
 
 ### 1. Omitted Constraint Curvature Term in Theorem 1 Eq. `(23)` for Nonlinear Constraints
 
 - **Source location**: `root.tex`, Section III-B, `Theorem 1` (lines 340–358; second-order necessary condition at lines 354–356), and `Appendix A`, eqs. `(43)`–`(48)` (lines 705–750).
-- **Statement in `arXiv:2503.05181v1`**: Consider the equality-constrained nonlinear program $\min_x J(x) + g(x)$ subject to $h(x) = 0$, where $J : \mathbb{R}^n \to \mathbb{R}$ and $h : \mathbb{R}^n \to \mathbb{R}^m$ are twice continuously differentiable, $g : \mathbb{R}^n \to \mathbb{R}$ is $LC^1$, and $\nabla h(x^*)$ has full row rank at a local minimizer $x^*$. Equation `(23)` (`root.tex`, lines 354–356) states that for every critical direction $d \in C(x^*) = \{d \in \mathbb{R}^n \mid \nabla h(x^*) d = 0\}$ at which $g''(x^*; d, d)$ exists, the second-order directional derivative of the objective alone satisfies
+- **Statement in `arXiv:2503.05181v2`**: Consider the equality-constrained nonlinear program $\min_x J(x) + g(x)$ subject to $h(x) = 0$, where $J : \mathbb{R}^n \to \mathbb{R}$ and $h : \mathbb{R}^n \to \mathbb{R}^m$ are twice continuously differentiable, $g : \mathbb{R}^n \to \mathbb{R}$ is $LC^1$, and $\nabla h(x^*)$ has full row rank at a local minimizer $x^*$. Equation `(23)` (`root.tex`, lines 354–356) states that for every critical direction $d \in C(x^*) = \{d \in \mathbb{R}^n \mid \nabla h(x^*) d = 0\}$ at which $g''(x^*; d, d)$ exists, the second-order directional derivative of the objective alone satisfies
   $$D^2(J(x^*) + g(x^*); d, d) \ge 0.$$
   In `Appendix A` (`root.tex`, lines 705–750), expanding $h(x(t)) = 0$ along a second-order feasible arc $x(t) = x^* + t d + \frac{1}{2} t^2 w + o(t^2)$ yields $\nabla h(x^*) w + \nabla^2 h(x^*)[d, d] = 0$. Substituting the first-order KKT relation $\nabla J(x^*) + \nabla g(x^*) + \sum_{j=1}^m \gamma_j^* \nabla h_j(x^*) = 0$ into the second-order expansion of $J(x(t)) + g(x(t))$ produces
   $$D^2(J(x^*) + g(x^*); d, d) + \sum_{j=1}^m \gamma_j^* D^2(h_j(x^*); d, d) \ge 0 \qquad \Big(\text{where } D^2(h_j(x^*); d, d) = \tfrac{1}{2} \nabla^2 h_j(x^*)[d, d]\Big),$$
@@ -76,7 +78,7 @@ Source file: `root.tex` (`arXiv:2503.05181v1`, Kangyu Lin and Toshiyuki Ohtsuka,
 
 - **Title**: A Gap Penalty Reformulation for Mathematical Programming with Complementarity Constraints: Convergence Analysis
 - **Authors / Creators**: Kangyu Lin, Toshiyuki Ohtsuka
-- **Source & Identifier**: `arXiv:2503.05181` (`arXiv:2503.05181v1`, submitted 2025-05-15, `math.OC`), <https://arxiv.org/abs/2503.05181>
+- **Source & Identifier**: `arXiv:2503.05181` (`arXiv:2503.05181v2`, submitted 2025-05-15, `math.OC`), <https://arxiv.org/abs/2503.05181>
 - **Copyright**: Copyright © 2025 the author(s)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), canonical URL <https://creativecommons.org/licenses/by/4.0/>, legal code <https://creativecommons.org/licenses/by/4.0/legalcode>
 - **Warranty Disclaimer**: As provided under Section 5 of the `CC BY 4.0` license (<https://creativecommons.org/licenses/by/4.0/legalcode>), the original work is provided "as-is" without warranties of any kind.

@@ -14,8 +14,13 @@ module
 public import PaperLib.Analysis.FractionalCalculus.PsiCaputo
 public import PaperLib.Analysis.FractionalCalculus.SoninLuchko
 public import PaperLib.Analysis.FractionalCalculus.PsiHilfer.WeightedSpace
+public import PaperLib.Analysis.SpecialFunctions.MittagLeffler
+public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Basic
 
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
+import Mathlib.MeasureTheory.Integral.Prod
+import PaperLib.Analysis.SpecialFunctions.MittagLefflerFractional
+import PaperLib.Analysis.SpecialFunctions.MittagLefflerKernel
 
 /-!
 # Definitions, Substitution Operator, and Special Cases of Parametric GFC
@@ -29,7 +34,9 @@ Calculus: Nonlocal Operators Acting on Function with Respect to Another Function
   $C_{-1, g}[a, b)$, $C^1_{-1, g}(a, b]$, and $C^1_{-1, g}[a, b)$, together with their exact
   characterizations under the inverse substitution operator $Q_g^{-1}$.
 - Section 2.2: Sonin and Luchko kernel sets (`IsSoninPairOn`, `IsLuchkoPair`), power-law kernel
-  pair example, and scaled swap symmetry.
+  pair example, tempered incomplete-gamma kernel pair (Eq. (4)), Mittag-Leffler
+  kernel pair (Eq. (5) with repaired $\Gamma(1 - \beta)$ denominator and literal
+  counterexample), and scaled swap symmetry.
 - Section 2.3: Substitution operators $Q_g$ (`substOp`) and $Q_g^{-1}$ (`substInvOp`), shift
   operator example, and Proposition 1.
 - Section 3.1: Left- and right-sided parametric general fractional integrals (`paramLeftGFI`,
@@ -38,7 +45,8 @@ Calculus: Nonlocal Operators Acting on Function with Respect to Another Function
   `paramRightGFDCaputo`), and their integral representations.
 - Section 3.2: Special cases for $g(x) = x$, power-law kernels (bridging to canonical
   `MeasureTheory.psiRiemannLiouvilleIntegral` and `MeasureTheory.psiCaputoDeriv`), Hadamard
-  logarithmic scale $g(x) = \ln(x / a)$, and Erdélyi–Kober power scale $g(x) = x^\sigma$.
+  logarithmic scale $g(x) = \ln(x / a)$, and Erdélyi–Kober power scale $g(x) = x^\sigma$ and
+  finite-interval Erdélyi–Kober operators (`erdelyiKoberLeftIntegral`, `erdelyiKoberLeftDeriv`).
 
 ## Main declarations
 
@@ -47,12 +55,21 @@ Calculus: Nonlocal Operators Acting on Function with Respect to Another Function
   `Papers.arxiv_2509_12218.MemParamLuchkoRight`,
   `Papers.arxiv_2509_12218.MemParamLuchkoC1Left`,
   `Papers.arxiv_2509_12218.MemParamLuchkoC1Right`
+- `Papers.arxiv_2509_12218.temperedSoninM`, `Papers.arxiv_2509_12218.temperedSoninK`,
+  `Papers.arxiv_2509_12218.isLuchkoPair_temperedSonin`
+- `Papers.arxiv_2509_12218.mittagLefflerSoninM`, `Papers.arxiv_2509_12218.mittagLefflerSoninK`,
+  `Papers.arxiv_2509_12218.isLuchkoPair_mittagLefflerSonin`,
+  `Papers.arxiv_2509_12218.mk_example_3_literal_counterexample`
 - `Papers.arxiv_2509_12218.substOp`, `Papers.arxiv_2509_12218.substInvOp`,
   `Papers.arxiv_2509_12218.paramDeriv_substOp_eq_substOp_deriv`
 - `Papers.arxiv_2509_12218.paramLeftGFI`, `Papers.arxiv_2509_12218.paramRightGFI`,
   `Papers.arxiv_2509_12218.paramLeftGFDRL`, `Papers.arxiv_2509_12218.paramRightGFDRL`,
   `Papers.arxiv_2509_12218.paramLeftGFDCaputo`,
   `Papers.arxiv_2509_12218.paramRightGFDCaputo`
+- `Papers.arxiv_2509_12218.erdelyiKoberLeftIntegral`,
+  `Papers.arxiv_2509_12218.erdelyiKoberLeftDeriv`,
+  `Papers.arxiv_2509_12218.erdelyiKoberLeftIntegral_eq_paramLeftGFI`,
+  `Papers.arxiv_2509_12218.erdelyiKoberLeftDeriv_eq_paramLeftGFDRL`
 
 ## Source correspondence
 
@@ -61,7 +78,9 @@ Calculus: Nonlocal Operators Acting on Function with Respect to Another Function
     `MemParamLuchkoC1Left`, `MemParamLuchkoC1Right`.
   - Section 2.2, Definitions 1–2: bridged to `MeasureTheory.IsSoninPairOn`,
     `MeasureTheory.IsLuchkoPair`, `MeasureTheory.soninPowerKernel`,
-    `MeasureTheory.isLuchkoPair_soninPowerKernel`, and `MeasureTheory.IsLuchkoPair.swap_scale`.
+    `MeasureTheory.isLuchkoPair_soninPowerKernel`, and `MeasureTheory.IsLuchkoPair.swap_scale`;
+    Examples 2–3: `isLuchkoPair_temperedSonin`, `isLuchkoPair_mittagLefflerSonin`,
+    `mk_example_3_literal_counterexample`.
   - Section 2.3, Definition 3 and Proposition 1: `substOp`, `substInvOp`, `substInvOp_substOp`,
     `substOp_substInvOp`, `paramDeriv_substOp_eq_substOp_deriv`.
   - Section 3.1, Definitions 4–7: `paramLeftGFI`, `paramRightGFI`, `paramLeftGFDRL`,
@@ -70,7 +89,8 @@ Calculus: Nonlocal Operators Acting on Function with Respect to Another Function
   - Section 3.2: `paramLeftGFDRL_id`, `paramRightGFDRL_id`,
     `paramLeftGFI_powerKernel_eq_psiRiemannLiouvilleIntegral`,
     `paramLeftGFDCaputo_powerKernel_eq_psiCaputoDeriv`, `isPsiScale_hadamardLog`,
-    `isPsiScale_erdelyiKoberPower`.
+    `isPsiScale_erdelyiKoberPower`, `erdelyiKoberLeftIntegral_eq_paramLeftGFI`,
+    `erdelyiKoberLeftDeriv_eq_paramLeftGFDRL`.
 -/
 
 public section
@@ -86,7 +106,9 @@ section Spaces
 
 /-- Positive increasing $C^1$ parametric scale function $g \in \mathcal{G}(a, b]$ (or
 $\mathcal{G}[a, b)$): $g$ satisfies `MeasureTheory.IsPsiScale g a b` (strictly positive
-continuous derivative on $[a, b]$ with $a < b$) and is positive on $(a, b)$. -/
+continuous derivative on $[a, b]$ with $a < b$) and is positive on $(a, b)$. Note that
+canonical `MeasureTheory.IsPsiScale` strengthens the paper's half-open endpoint continuity of
+$g'$ on $(a, b]$ or $[a, b)$ (Section 2.1, L323–325) to closed $[a, b]$. -/
 def IsParametricScale (g : ℝ → ℝ) (a b : ℝ) : Prop :=
   IsPsiScale g a b ∧ ∀ x ∈ Ioo a b, 0 < g x
 
@@ -218,6 +240,616 @@ theorem memParamLuchkoLeft_iff_exists_memPsiWeightedContinuousOn {g : ℝ → �
       one_mul]
 
 end Spaces
+
+/-! ### Section 2.2: Additional Sonin and Luchko Kernel Pair Examples -/
+
+section KernelExamples
+
+/-- Second Luchko kernel pair (Section 2.2, Example 2, Eq. (4), L425–437):
+$M(x) = h_{\alpha, \lambda}(\lambda x) = \frac{(\lambda x)^{\alpha - 1}}{\Gamma(\alpha)}
+e^{-\lambda x}$. -/
+noncomputable def temperedSoninM (α lam x : ℝ) : ℝ :=
+  soninPowerKernel α lam x * Real.exp (-lam * x)
+
+lemma temperedSoninM_def (α lam x : ℝ) :
+    temperedSoninM α lam x = soninPowerKernel α lam x * Real.exp (-lam * x) := by
+  rw [temperedSoninM]
+
+/-- Partner kernel in the second Luchko kernel pair (Section 2.2, Example 2, Eq. (4), L432–437):
+$K(x) = \lambda h_{1 - \alpha, \lambda}(\lambda x) +
+\frac{\lambda}{\Gamma(1 - \alpha)} \gamma(1 - \alpha, \lambda x)$. -/
+noncomputable def temperedSoninK (α lam x : ℝ) : ℝ :=
+  lam * soninPowerKernel (1 - α) lam x * Real.exp (-lam * x) +
+    lam / Real.Gamma (1 - α) * TauCeti.lowerIncompleteGamma (1 - α) (lam * x)
+
+lemma temperedSoninK_def (α lam x : ℝ) :
+    temperedSoninK α lam x =
+      lam * soninPowerKernel (1 - α) lam x * Real.exp (-lam * x) +
+        lam / Real.Gamma (1 - α) * TauCeti.lowerIncompleteGamma (1 - α) (lam * x) := by
+  rw [temperedSoninK]
+
+private lemma memLuchkoPos_temperedSoninM {α lam : ℝ} (hα0 : 0 < α) (hlam : 0 < lam) :
+    MemLuchkoPos (temperedSoninM α lam) := by
+  rw [memLuchkoPos_iff]
+  refine ⟨α - 1, by linarith,
+    fun x ↦ lam ^ (α - 1) / Real.Gamma α * Real.exp (-lam * x), ?_, fun x hx ↦ ?_⟩
+  · exact (continuous_const.mul
+      (Real.continuous_exp.comp (continuous_const.mul continuous_id))).continuousOn
+  · simp only [temperedSoninM_def, soninPowerKernel_apply, smul_eq_mul]
+    rw [Real.mul_rpow hlam.le hx.le]
+    ring
+
+private lemma memLuchkoPos_temperedSoninK {α lam : ℝ} (hα0 : 0 < α) (hα1 : α < 1)
+    (hlam : 0 < lam) :
+    MemLuchkoPos (temperedSoninK α lam) := by
+  rw [memLuchkoPos_iff]
+  refine ⟨-α, by linarith,
+    fun x ↦ lam ^ (1 - α) / Real.Gamma (1 - α) * Real.exp (-lam * x) +
+      x ^ α * (lam / Real.Gamma (1 - α) * TauCeti.lowerIncompleteGamma (1 - α) (lam * x)),
+    ?_, fun x hx ↦ ?_⟩
+  · refine ContinuousOn.add ?_ ?_
+    · exact (continuous_const.mul
+        (Real.continuous_exp.comp (continuous_const.mul continuous_id))).continuousOn
+    · refine (continuousOn_id.rpow_const fun _ _ ↦ Or.inr hα0.le).mul ?_
+      exact continuousOn_const.mul
+        ((TauCeti.continuous_lowerIncompleteGamma (1 - α)).comp
+          (continuous_const.mul continuous_id)).continuousOn
+  · simp only [temperedSoninK_def, soninPowerKernel_apply, smul_eq_mul,
+      show 1 - α - 1 = -α by ring]
+    rw [Real.mul_rpow hlam.le hx.le]
+    have hlam_pow : lam * lam ^ (-α) = lam ^ (1 - α) := by
+      conv_lhs => lhs; rw [← Real.rpow_one lam]
+      rw [← Real.rpow_add hlam, show (1 : ℝ) + -α = 1 - α by ring]
+    have hx_pow : x ^ (-α) * x ^ α = 1 := by
+      rw [← Real.rpow_add hx, neg_add_cancel, Real.rpow_zero]
+    have hpart1 : x ^ (-α) * (lam ^ (1 - α) / Real.Gamma (1 - α) * Real.exp (-lam * x)) =
+        lam * (lam ^ (-α) * x ^ (-α) / Real.Gamma (1 - α)) * Real.exp (-lam * x) := by
+      rw [← hlam_pow]; ring
+    have hpart2 : x ^ (-α) * (x ^ α * (lam / Real.Gamma (1 - α) *
+          TauCeti.lowerIncompleteGamma (1 - α) (lam * x))) =
+        lam / Real.Gamma (1 - α) * TauCeti.lowerIncompleteGamma (1 - α) (lam * x) := by
+      rw [← mul_assoc, hx_pow, one_mul]
+    rw [mul_add, hpart1, hpart2]
+
+/-- **Section 2.2, Example 2** (Eq. (4), L425–437): for $0 < \alpha < 1$ and
+$\lambda > 0$, $(M, K)$ belongs to $\mathcal{L}_1(\mathbb{R}_+)$. -/
+theorem isLuchkoPair_temperedSonin {α lam : ℝ} (hα0 : 0 < α) (hα1 : α < 1) (hlam : 0 < lam) :
+    IsLuchkoPair (temperedSoninM α lam) (temperedSoninK α lam) := by
+  have hM_pos : MemLuchkoPos (temperedSoninM α lam) := memLuchkoPos_temperedSoninM hα0 hlam
+  have hK_pos : MemLuchkoPos (temperedSoninK α lam) := memLuchkoPos_temperedSoninK hα0 hα1 hlam
+  rw [isLuchkoPair_iff]
+  refine ⟨hM_pos, hK_pos, fun x hx ↦ ?_⟩
+  let K₁ : ℝ → ℝ := fun z ↦ lam * soninPowerKernel (1 - α) lam z * Real.exp (-lam * z)
+  let K₂ : ℝ → ℝ := fun z ↦
+    lam / Real.Gamma (1 - α) * TauCeti.lowerIncompleteGamma (1 - α) (lam * z)
+  have hK₁_pos : MemLuchkoPos K₁ := by
+    rw [memLuchkoPos_iff]
+    refine ⟨-α, by linarith,
+      fun z ↦ lam ^ (1 - α) / Real.Gamma (1 - α) * Real.exp (-lam * z),
+      (continuous_const.mul
+        (Real.continuous_exp.comp (continuous_const.mul continuous_id))).continuousOn,
+      fun z hz ↦ ?_⟩
+    simp only [K₁, soninPowerKernel_apply, smul_eq_mul, show 1 - α - 1 = -α by ring]
+    rw [Real.mul_rpow hlam.le hz.le]
+    have hlam_pow : lam * lam ^ (-α) = lam ^ (1 - α) := by
+      conv_lhs => lhs; rw [← Real.rpow_one lam]
+      rw [← Real.rpow_add hlam, show (1 : ℝ) + -α = 1 - α by ring]
+    rw [← hlam_pow]; ring
+  have hK₂_cont : Continuous K₂ :=
+    continuous_const.mul
+      ((TauCeti.continuous_lowerIncompleteGamma (1 - α)).comp
+        (continuous_const.mul continuous_id))
+  have hK₂_pos : MemLuchkoPos K₂ :=
+    memLuchkoPos_iff.mpr ⟨0, by norm_num, K₂, hK₂_cont.continuousOn, fun z _ ↦ by simp⟩
+  have hI1 : IntervalIntegrable (fun z ↦ temperedSoninM α lam (x - z) * K₁ z) volume 0 x := by
+    have h := intervalIntegrable_leftGFI (hM_pos.to_memLuchkoLeft (x - 0))
+      (hK₁_pos.to_memLuchkoLeft x) (⟨hx.le, le_rfl⟩ : x ∈ Icc 0 x)
+    simpa [smul_eq_mul] using h
+  have hI2 : IntervalIntegrable (fun z ↦ temperedSoninM α lam (x - z) * K₂ z) volume 0 x := by
+    have h := intervalIntegrable_leftGFI (hM_pos.to_memLuchkoLeft (x - 0))
+      (hK₂_pos.to_memLuchkoLeft x) (⟨hx.le, le_rfl⟩ : x ∈ Icc 0 x)
+    simpa [smul_eq_mul] using h
+  have hsplit : laplaceConv (temperedSoninM α lam) (temperedSoninK α lam) x =
+      (∫ z in (0 : ℝ)..x, temperedSoninM α lam (x - z) * K₁ z) +
+        (∫ z in (0 : ℝ)..x, temperedSoninM α lam (x - z) * K₂ z) := by
+    rw [laplaceConv_apply, ← intervalIntegral.integral_add hI1 hI2]
+    refine intervalIntegral.integral_congr fun z _ ↦ ?_
+    simp only [temperedSoninK_def, K₁, K₂]
+    ring
+  have hpow_pair := isLuchkoPair_soninPowerKernel hα0 hα1 hlam
+  have hPart1 : (∫ z in (0 : ℝ)..x, temperedSoninM α lam (x - z) * K₁ z) = Real.exp (-lam * x) := by
+    have hcongr : EqOn (fun z ↦ temperedSoninM α lam (x - z) * K₁ z)
+        (fun z ↦ Real.exp (-lam * x) *
+          (soninPowerKernel α lam (x - z) * (lam * soninPowerKernel (1 - α) lam z)))
+        (Ioo 0 x) := fun z _ ↦ by
+      simp only [temperedSoninM_def, K₁]
+      have hexp : Real.exp (-lam * (x - z)) * Real.exp (-lam * z) = Real.exp (-lam * x) := by
+        rw [← Real.exp_add]; congr 1; ring
+      calc soninPowerKernel α lam (x - z) * Real.exp (-lam * (x - z)) *
+            (lam * soninPowerKernel (1 - α) lam z * Real.exp (-lam * z))
+          = (Real.exp (-lam * (x - z)) * Real.exp (-lam * z)) *
+              (soninPowerKernel α lam (x - z) * (lam * soninPowerKernel (1 - α) lam z)) := by ring
+        _ = Real.exp (-lam * x) *
+              (soninPowerKernel α lam (x - z) * (lam * soninPowerKernel (1 - α) lam z)) := by
+            rw [hexp]
+    rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo,
+      setIntegral_congr_fun measurableSet_Ioo hcongr, integral_const_mul,
+      ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hx.le,
+      ← laplaceConv_apply, (isLuchkoPair_iff.mp hpow_pair).2.2 x hx, mul_one]
+  have hK₂_rep : ∀ z, 0 ≤ z → K₂ z = lam * ∫ w in Ioo 0 z, K₁ w := fun z hz ↦ by
+    simp only [K₂, K₁]
+    rw [TauCeti.lowerIncompleteGamma_eq_integral (mul_nonneg hlam.le hz)]
+    have hsub := intervalIntegral.integral_comp_mul_left
+      (fun s : ℝ ↦ s ^ (-α) * Real.exp (-s)) hlam.ne' (a := 0) (b := z)
+    simp only [mul_zero, smul_eq_mul] at hsub
+    have hsub' : ∫ s in (0 : ℝ)..lam * z, s ^ (-α) * Real.exp (-s) =
+        lam * ∫ w in (0 : ℝ)..z, (lam * w) ^ (-α) * Real.exp (-lam * w) := by
+      have : (fun w : ℝ ↦ (lam * w) ^ (-α) * Real.exp (-lam * w)) =
+          fun w ↦ (lam * w) ^ (-α) * Real.exp (-(lam * w)) := by
+        ext w; ring_nf
+      rw [this, hsub]
+      field_simp [hlam.ne']
+    have hEq : ∫ s in (0 : ℝ)..lam * z, s ^ (1 - α - 1) * Real.exp (-s) =
+        lam * ∫ w in Ioo 0 z, (lam * w) ^ (-α) * Real.exp (-lam * w) := by
+      rw [show 1 - α - 1 = -α by ring, hsub', intervalIntegral.integral_of_le hz,
+        integral_Ioc_eq_integral_Ioo]
+    rw [hEq]
+    simp_rw [← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun w _ ↦ ?_
+    simp only [soninPowerKernel_apply, show 1 - α - 1 = -α by ring]
+    ring
+  have hM_int : IntegrableOn (fun z ↦ temperedSoninM α lam (x - z)) (Ioo 0 x) := by
+    have h := (hM_pos.to_memLuchkoLeft x).intervalIntegrable (⟨hx.le, le_rfl⟩ : x ∈ Icc 0 x)
+    have hrefl : IntervalIntegrable (fun z ↦ temperedSoninM α lam (x - z)) volume 0 x := by
+      simpa [sub_zero, sub_self] using (h.comp_sub_left x).symm
+    exact (intervalIntegrable_iff_integrableOn_Ioo_of_le hx.le).mp hrefl
+  have hK₁_int : IntegrableOn K₁ (Ioo 0 x) :=
+    (intervalIntegrable_iff_integrableOn_Ioo_of_le hx.le).mp
+      ((hK₁_pos.to_memLuchkoLeft x).intervalIntegrable (⟨hx.le, le_rfl⟩ : x ∈ Icc 0 x))
+  let F : ℝ × ℝ → ℝ :=
+    Set.indicator {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x}
+      (fun p ↦ temperedSoninM α lam (x - p.1) * K₁ p.2)
+  have hF_int : Integrable F (volume.prod volume) := by
+    have hprod : IntegrableOn (fun p : ℝ × ℝ ↦ temperedSoninM α lam (x - p.1) * K₁ p.2)
+        (Ioo 0 x ×ˢ Ioo 0 x) (volume.prod volume) := by
+      rw [IntegrableOn, ← Measure.prod_restrict]
+      exact hM_int.mul_prod hK₁_int
+    have hmeas : MeasurableSet {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x} :=
+      (measurableSet_lt measurable_const measurable_snd).inter
+        ((measurableSet_lt measurable_snd measurable_fst).inter
+          (measurableSet_lt measurable_fst measurable_const))
+    have hsub : {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x} ⊆ Ioo 0 x ×ˢ Ioo 0 x :=
+      fun p hp ↦ ⟨⟨hp.1.trans hp.2.1, hp.2.2⟩, ⟨hp.1, hp.2.1.trans hp.2.2⟩⟩
+    exact (integrable_indicator_iff hmeas).mpr (hprod.mono_set hsub)
+  have hPart2 : (∫ z in (0 : ℝ)..x, temperedSoninM α lam (x - z) * K₂ z) =
+      1 - Real.exp (-lam * x) := by
+    rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo]
+    have hcongr_z : EqOn (fun z ↦ temperedSoninM α lam (x - z) * K₂ z)
+        (fun z ↦ lam * ∫ w, F (z, w)) (Ioo 0 x) := fun z hz ↦ by
+      dsimp only
+      rw [hK₂_rep z hz.1.le, mul_left_comm, ← integral_const_mul]
+      congr 1
+      have hsub_w : (∫ w in Ioo 0 z, temperedSoninM α lam (x - z) * K₁ w) =
+          ∫ w, (Ioo 0 z).indicator (fun w ↦ temperedSoninM α lam (x - z) * K₁ w) w :=
+        (integral_indicator measurableSet_Ioo).symm
+      rw [hsub_w]
+      refine integral_congr_ae (ae_of_all _ fun w ↦ ?_)
+      by_cases hw : w ∈ Ioo 0 z
+      · have hcond : (z, w) ∈ {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x} :=
+          ⟨hw.1, hw.2, hz.2⟩
+        simp only [F]
+        rw [Set.indicator_of_mem hcond, Set.indicator_of_mem hw]
+      · have hcond : (z, w) ∉ {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x} := fun h ↦
+          hw ⟨h.1, h.2.1⟩
+        simp only [F]
+        rw [Set.indicator_of_notMem hcond, Set.indicator_of_notMem hw]
+    have hzero_out : ∀ z ∉ Ioo 0 x, (∫ w, F (z, w)) = 0 := fun z hz ↦ by
+      have : (fun w ↦ F (z, w)) = 0 := by
+        ext w
+        simp only [F, Pi.zero_apply, Set.indicator_apply_eq_zero, Set.mem_ofPred_eq]
+        rintro ⟨h1, h2, h3⟩
+        exact (hz ⟨h1.trans h2, h3⟩).elim
+      simp [this]
+    rw [setIntegral_congr_fun measurableSet_Ioo hcongr_z, integral_const_mul]
+    have hwhole_z : ∫ z in Ioo 0 x, (∫ w, F (z, w)) = ∫ z, ∫ w, F (z, w) := by
+      rw [← integral_indicator measurableSet_Ioo]
+      refine integral_congr_ae (ae_of_all _ fun z ↦ ?_)
+      by_cases hz : z ∈ Ioo 0 x
+      · simp [hz]
+      · simp [hz, hzero_out z hz]
+    rw [hwhole_z, integral_integral_swap (f := fun z w ↦ F (z, w)) hF_int]
+    have hshift : (∫ w, ∫ z, F (z, w)) = ∫ w, ∫ y, F (y + w, w) := by
+      refine integral_congr_ae (ae_of_all _ fun w ↦ ?_)
+      exact (integral_add_right_eq_self (fun z ↦ F (z, w)) w).symm
+    let e : (ℝ × ℝ) ≃ᵐ (ℝ × ℝ) :=
+      ⟨⟨fun p ↦ (p.1 + p.2, p.2), fun p ↦ (p.1 - p.2, p.2),
+        fun ⟨a, b⟩ ↦ by simp, fun ⟨a, b⟩ ↦ by simp⟩,
+       (measurable_fst.add measurable_snd).prodMk measurable_snd,
+       (measurable_fst.sub measurable_snd).prodMk measurable_snd⟩
+    have hT_mp : MeasurePreserving e (volume.prod volume) (volume.prod volume) := by
+      refine ⟨e.measurable, ?_⟩
+      ext s hs
+      rw [Measure.map_apply e.measurable hs, Measure.prod_apply_symm hs,
+        Measure.prod_apply_symm (hs.preimage e.measurable)]
+      refine lintegral_congr fun y ↦ ?_
+      exact (measurePreserving_add_right volume y).measure_preimage
+        (hs.preimage (measurable_id.prodMk measurable_const)).nullMeasurableSet
+    have hFT_int : Integrable (fun p : ℝ × ℝ ↦ F (p.1 + p.2, p.2)) (volume.prod volume) :=
+      (hT_mp.integrable_comp_emb e.measurableEmbedding).mpr hF_int
+    have hFT_swap : Integrable (fun p : ℝ × ℝ ↦ F (p.2 + p.1, p.1)) (volume.prod volume) :=
+      (Measure.measurePreserving_swap.integrable_comp_emb
+        MeasurableEquiv.prodComm.measurableEmbedding).mpr hFT_int
+    rw [hshift, integral_integral_swap (f := fun w y ↦ F (y + w, w)) hFT_swap]
+    have hinner_y : EqOn (fun y ↦ ∫ w, F (y + w, w))
+        (fun y ↦ Real.exp (-lam * (x - y))) (Ioo 0 x) := fun y hy ↦ by
+      have hcongr_w : (fun w ↦ F (y + w, w)) =
+          (Ioo 0 (x - y)).indicator
+            (fun w ↦ Real.exp (-lam * (x - y)) *
+              (soninPowerKernel α lam ((x - y) - w) * (lam * soninPowerKernel (1 - α) lam w))) := by
+        ext w
+        by_cases hw : w ∈ Ioo 0 (x - y)
+        · have hcond : (y + w, w) ∈ {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x} :=
+            ⟨hw.1, by linarith [hy.1], by linarith [hw.2]⟩
+          simp only [F]
+          rw [Set.indicator_of_mem hcond, Set.indicator_of_mem hw]
+          dsimp only
+          rw [temperedSoninM_def]
+          have hexp : Real.exp (-lam * (x - (y + w))) * Real.exp (-lam * w) =
+              Real.exp (-lam * (x - y)) := by
+            rw [← Real.exp_add]; congr 1; ring
+          have hsub : x - (y + w) = (x - y) - w := by ring
+          rw [hsub]
+          calc soninPowerKernel α lam (x - y - w) * Real.exp (-lam * (x - y - w)) *
+                (lam * soninPowerKernel (1 - α) lam w * Real.exp (-lam * w))
+              = (Real.exp (-lam * (x - y - w)) * Real.exp (-lam * w)) *
+                  (soninPowerKernel α lam (x - y - w) *
+                    (lam * soninPowerKernel (1 - α) lam w)) := by
+                ring
+            _ = Real.exp (-lam * (x - y)) *
+                  (soninPowerKernel α lam (x - y - w) *
+                    (lam * soninPowerKernel (1 - α) lam w)) := by
+                rw [hsub] at hexp; rw [hexp]
+        · have hcond : (y + w, w) ∉ {p : ℝ × ℝ | 0 < p.2 ∧ p.2 < p.1 ∧ p.1 < x} := fun h ↦
+            hw ⟨h.1, by linarith [h.2.2]⟩
+          simp only [F]
+          rw [Set.indicator_of_notMem hcond, Set.indicator_of_notMem hw]
+      dsimp only
+      rw [hcongr_w, integral_indicator measurableSet_Ioo, integral_const_mul,
+        ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le (sub_pos.mpr hy.2).le,
+        ← laplaceConv_apply, (isLuchkoPair_iff.mp hpow_pair).2.2 (x - y) (sub_pos.mpr hy.2),
+        mul_one]
+    have hzero_y : ∀ y ∉ Ioo 0 x, (∫ w, F (y + w, w)) = 0 := fun y hy ↦ by
+      have : (fun w ↦ F (y + w, w)) = 0 := by
+        ext w
+        simp only [F, Pi.zero_apply, Set.indicator_apply_eq_zero, Set.mem_ofPred_eq]
+        rintro ⟨h1, h2, h3⟩
+        exact (hy ⟨by linarith, by linarith⟩).elim
+      simp [this]
+    have hwhole_y : (∫ y, ∫ w, F (y + w, w)) = ∫ y in Ioo 0 x, (∫ w, F (y + w, w)) := by
+      rw [← integral_indicator measurableSet_Ioo]
+      refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
+      by_cases hy : y ∈ Ioo 0 x
+      · simp [hy]
+      · simp [hy, hzero_y y hy]
+    rw [hwhole_y, setIntegral_congr_fun measurableSet_Ioo hinner_y,
+      ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hx.le]
+    have hanti : ∫ y in (0 : ℝ)..x, Real.exp (-lam * (x - y)) =
+        (Real.exp (-lam * (x - x)) - Real.exp (-lam * (x - 0))) / lam := by
+      have hderiv : ∀ y ∈ uIcc 0 x,
+          HasDerivAt (fun t ↦ Real.exp (-lam * (x - t)) / lam) (Real.exp (-lam * (x - y))) y :=
+        fun y _ ↦ by
+          have hd1 : HasDerivAt (fun t ↦ -lam * (x - t)) lam y := by
+            have := ((hasDerivAt_id y).const_sub x).const_mul (-lam)
+            simpa using this
+          have hd2 := ((Real.hasDerivAt_exp _).comp y hd1).div_const lam
+          refine hd2.congr_deriv ?_
+          rw [mul_div_cancel_right₀ _ hlam.ne']
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt hderiv
+        ((Real.continuous_exp.comp
+          (continuous_const.mul (continuous_const.sub continuous_id))).intervalIntegrable 0 x)]
+      ring
+    rw [hanti]
+    simp only [sub_self, mul_zero, Real.exp_zero, sub_zero]
+    field_simp [hlam.ne']
+  rw [hsplit, hPart1, hPart2]
+  ring
+
+/-- Third Luchko kernel pair (Section 2.2, Example 3, Eq. (5), L439–450):
+$M(x) = (\lambda x)^{\beta - 1} E_{\alpha, \beta}(-(\lambda x)^\alpha)$. -/
+noncomputable def mittagLefflerSoninM (α β lam x : ℝ) : ℝ :=
+  (lam * x) ^ (β - 1) * Real.mittagLeffler α β (-(lam * x) ^ α)
+
+lemma mittagLefflerSoninM_def (α β lam x : ℝ) :
+    mittagLefflerSoninM α β lam x =
+      (lam * x) ^ (β - 1) * Real.mittagLeffler α β (-(lam * x) ^ α) := by
+  rw [mittagLefflerSoninM]
+
+/-- Partner kernel in the third Luchko kernel pair (Section 2.2, Example 3, Eq. (5), L446–450,
+repairing the printed denominator $\Gamma(1 - \beta + 1)$ to $\Gamma(1 - \beta)$):
+$K(x) = \frac{\lambda (\lambda x)^{\alpha - \beta}}{\Gamma(\alpha - \beta + 1)} +
+\frac{\lambda (\lambda x)^{-\beta}}{\Gamma(1 - \beta)}$. -/
+noncomputable def mittagLefflerSoninK (α β lam x : ℝ) : ℝ :=
+  lam * soninPowerKernel (α - β + 1) lam x + lam * soninPowerKernel (1 - β) lam x
+
+lemma mittagLefflerSoninK_def (α β lam x : ℝ) :
+    mittagLefflerSoninK α β lam x =
+      lam * soninPowerKernel (α - β + 1) lam x + lam * soninPowerKernel (1 - β) lam x := by
+  rw [mittagLefflerSoninK]
+
+private lemma mittagLefflerOne_add_mul_mittagLeffler_add_one {α w : ℝ} (hα : 0 < α) :
+    Real.mittagLeffler α 1 (-w) + w * Real.mittagLeffler α (α + 1) (-w) = 1 := by
+  have hC := Complex.mul_mittagLeffler_add_left (show 0 < (α : ℂ).re by simpa using hα)
+    (1 : ℂ) (-(w : ℂ))
+  have h1 := congrArg Complex.re hC
+  have hml1 : (Complex.mittagLeffler (α : ℂ) (1 : ℂ) (-(w : ℂ))).re =
+      Real.mittagLeffler α 1 (-w) := by
+    rw [← Complex.ofReal_one, ← Complex.ofReal_neg, ← Complex.ofReal_mittagLeffler,
+      Complex.ofReal_re]
+  have hml2 : (Complex.mittagLeffler (α : ℂ) ((α : ℂ) + 1) (-(w : ℂ))).re =
+      Real.mittagLeffler α (α + 1) (-w) := by
+    rw [← Complex.ofReal_one, ← Complex.ofReal_add, ← Complex.ofReal_neg,
+      ← Complex.ofReal_mittagLeffler, Complex.ofReal_re]
+  have hml2_im : (Complex.mittagLeffler (α : ℂ) ((α : ℂ) + 1) (-(w : ℂ))).im = 0 := by
+    rw [← Complex.ofReal_one, ← Complex.ofReal_add, ← Complex.ofReal_neg,
+      ← Complex.ofReal_mittagLeffler, Complex.ofReal_im]
+  simp only [Complex.Gamma_one, inv_one, Complex.mul_re, Complex.neg_re, Complex.neg_im,
+    Complex.ofReal_re, Complex.ofReal_im, neg_zero, hml2, hml2_im, mul_zero, sub_zero,
+    Complex.sub_re, hml1, Complex.one_re] at h1
+  linarith
+
+private lemma memLuchkoPos_mittagLefflerSoninM {α β lam : ℝ} (hα : 0 < α) (hβ0 : 0 < β)
+    (hlam : 0 < lam) :
+    MemLuchkoPos (mittagLefflerSoninM α β lam) := by
+  rw [memLuchkoPos_iff]
+  refine ⟨β - 1, by linarith,
+    fun x ↦ lam ^ (β - 1) * Real.mittagLeffler α β (-(lam * x) ^ α), ?_, fun x hx ↦ ?_⟩
+  · refine continuousOn_const.mul ?_
+    refine (Real.contDiff_mittagLeffler hα β).continuous.continuousOn.comp ?_ (mapsTo_univ _ _)
+    exact ContinuousOn.neg
+      ((continuousOn_const.mul continuousOn_id).rpow_const fun _ _ ↦ Or.inr hα.le)
+  · simp only [mittagLefflerSoninM_def, smul_eq_mul]
+    rw [Real.mul_rpow hlam.le hx.le]
+    ring
+
+private lemma memLuchkoPos_mittagLefflerSoninK {α β lam : ℝ} (hα : 0 < α)
+    (hβ : β < 1) (hlam : 0 < lam) :
+    MemLuchkoPos (mittagLefflerSoninK α β lam) := by
+  rw [memLuchkoPos_iff]
+  refine ⟨-β, by linarith,
+    fun x ↦ lam ^ (α - β + 1) / Real.Gamma (α - β + 1) * x ^ α +
+      lam ^ (1 - β) / Real.Gamma (1 - β),
+    ?_, fun x hx ↦ ?_⟩
+  · exact ((continuousOn_const.mul (continuousOn_id.rpow_const fun _ _ ↦ Or.inr hα.le)).add
+      continuousOn_const)
+  · simp only [mittagLefflerSoninK_def, soninPowerKernel_apply, smul_eq_mul]
+    rw [show (α - β + 1) - 1 = α - β by ring, show (1 - β) - 1 = -β by ring,
+      Real.mul_rpow hlam.le hx.le, Real.mul_rpow hlam.le hx.le]
+    have h1 : lam * lam ^ (α - β) = lam ^ (α - β + 1) := by
+      conv_lhs => lhs; rw [← Real.rpow_one lam]
+      rw [← Real.rpow_add hlam, show (1 : ℝ) + (α - β) = α - β + 1 by ring]
+    have h2 : lam * lam ^ (-β) = lam ^ (1 - β) := by
+      conv_lhs => lhs; rw [← Real.rpow_one lam]
+      rw [← Real.rpow_add hlam, show (1 : ℝ) + -β = 1 - β by ring]
+    have h3 : x ^ (-β) * x ^ α = x ^ (α - β) := by
+      rw [← Real.rpow_add hx, show -β + α = α - β by ring]
+    rw [← h1, ← h2, ← h3]
+    ring
+
+/-- **Section 2.2, Example 3** (Eq. (5), L439–450, with the printed denominator
+$\Gamma(1 - \beta + 1)$ repaired to $\Gamma(1 - \beta)$): for $0 < \alpha \le \beta < 1$ and
+$\lambda > 0$, $(M, K)$ belongs to $\mathcal{L}_1(\mathbb{R}_+)$. -/
+theorem isLuchkoPair_mittagLefflerSonin {α β lam : ℝ} (hα : 0 < α) (hαβ : α ≤ β)
+    (hβ : β < 1) (hlam : 0 < lam) :
+    IsLuchkoPair (mittagLefflerSoninM α β lam) (mittagLefflerSoninK α β lam) := by
+  have hβ0 : 0 < β := hα.trans_le hαβ
+  have hM_pos : MemLuchkoPos (mittagLefflerSoninM α β lam) :=
+    memLuchkoPos_mittagLefflerSoninM hα hβ0 hlam
+  have hK_pos : MemLuchkoPos (mittagLefflerSoninK α β lam) :=
+    memLuchkoPos_mittagLefflerSoninK hα hβ hlam
+  rw [isLuchkoPair_iff]
+  refine ⟨hM_pos, hK_pos, fun x hx ↦ ?_⟩
+  let K₁ : ℝ → ℝ := fun z ↦ lam * soninPowerKernel (α - β + 1) lam z
+  let K₂ : ℝ → ℝ := fun z ↦ lam * soninPowerKernel (1 - β) lam z
+  have hK₁_pos : MemLuchkoPos K₁ := by
+    rw [memLuchkoPos_iff]
+    refine ⟨α - β, by linarith, fun _ ↦ lam ^ (α - β + 1) / Real.Gamma (α - β + 1),
+      continuousOn_const, fun z hz ↦ ?_⟩
+    simp only [K₁, soninPowerKernel_apply, smul_eq_mul, show (α - β + 1) - 1 = α - β by ring]
+    rw [Real.mul_rpow hlam.le hz.le]
+    have h1 : lam * lam ^ (α - β) = lam ^ (α - β + 1) := by
+      conv_lhs => lhs; rw [← Real.rpow_one lam]
+      rw [← Real.rpow_add hlam, show (1 : ℝ) + (α - β) = α - β + 1 by ring]
+    rw [← h1]; ring
+  have hK₂_pos : MemLuchkoPos K₂ := by
+    rw [memLuchkoPos_iff]
+    refine ⟨-β, by linarith, fun _ ↦ lam ^ (1 - β) / Real.Gamma (1 - β),
+      continuousOn_const, fun z hz ↦ ?_⟩
+    simp only [K₂, soninPowerKernel_apply, smul_eq_mul, show (1 - β) - 1 = -β by ring]
+    rw [Real.mul_rpow hlam.le hz.le]
+    have h2 : lam * lam ^ (-β) = lam ^ (1 - β) := by
+      conv_lhs => lhs; rw [← Real.rpow_one lam]
+      rw [← Real.rpow_add hlam, show (1 : ℝ) + -β = 1 - β by ring]
+    rw [← h2]; ring
+  have hI1 : IntervalIntegrable (fun z ↦ K₁ (x - z) * mittagLefflerSoninM α β lam z)
+      volume 0 x := by
+    have h := intervalIntegrable_leftGFI (hK₁_pos.to_memLuchkoLeft (x - 0))
+      (hM_pos.to_memLuchkoLeft x) (⟨hx.le, le_rfl⟩ : x ∈ Icc 0 x)
+    simpa [smul_eq_mul] using h
+  have hI2 : IntervalIntegrable (fun z ↦ K₂ (x - z) * mittagLefflerSoninM α β lam z)
+      volume 0 x := by
+    have h := intervalIntegrable_leftGFI (hK₂_pos.to_memLuchkoLeft (x - 0))
+      (hM_pos.to_memLuchkoLeft x) (⟨hx.le, le_rfl⟩ : x ∈ Icc 0 x)
+    simpa [smul_eq_mul] using h
+  have hsplit : laplaceConv (mittagLefflerSoninM α β lam) (mittagLefflerSoninK α β lam) x =
+      (∫ z in (0 : ℝ)..x, K₁ (x - z) * mittagLefflerSoninM α β lam z) +
+        (∫ z in (0 : ℝ)..x, K₂ (x - z) * mittagLefflerSoninM α β lam z) := by
+    rw [laplaceConv_comm, laplaceConv_apply, ← intervalIntegral.integral_add hI1 hI2]
+    refine intervalIntegral.integral_congr fun z _ ↦ ?_
+    simp only [mittagLefflerSoninK_def, K₁, K₂]
+    ring
+  have hcongrM : EqOn (mittagLefflerSoninM α β lam)
+      (fun z ↦ lam ^ (β - 1) * (z ^ (β - 1) * Real.prabhakar α β 1 ((-(lam ^ α)) * z ^ α)))
+      (Ioo 0 x) := fun z hz ↦ by
+    simp only [mittagLefflerSoninM_def, Real.prabhakar_one_gamma]
+    rw [Real.mul_rpow hlam.le hz.1.le, Real.mul_rpow hlam.le hz.1.le]
+    ring_nf
+  have hPart1 : (∫ z in (0 : ℝ)..x, K₁ (x - z) * mittagLefflerSoninM α β lam z) =
+      (lam * x) ^ α * Real.mittagLeffler α (α + 1) (-(lam * x) ^ α) := by
+    have hcongr1 : EqOn (fun z ↦ K₁ (x - z) * mittagLefflerSoninM α β lam z)
+        (fun z ↦ lam ^ α * (((x - z) ^ ((α - β + 1) - 1) / Real.Gamma (α - β + 1)) *
+          (z ^ (β - 1) * Real.prabhakar α β 1 ((-(lam ^ α)) * z ^ α))))
+        (Ioo 0 x) := fun z hz ↦ by
+      have hxz : 0 < x - z := sub_pos.mpr hz.2
+      simp only [K₁, soninPowerKernel_apply, hcongrM hz]
+      rw [Real.mul_rpow hlam.le hxz.le]
+      have hlam_pow : lam * lam ^ (α - β + 1 - 1) * lam ^ (β - 1) = lam ^ α := by
+        conv_lhs => lhs; lhs; rw [← Real.rpow_one lam]
+        rw [← Real.rpow_add hlam, ← Real.rpow_add hlam]
+        congr 1; ring
+      calc lam * (lam ^ (α - β + 1 - 1) * (x - z) ^ (α - β + 1 - 1) / Real.Gamma (α - β + 1)) *
+            (lam ^ (β - 1) * (z ^ (β - 1) * Real.prabhakar α β 1 (-(lam ^ α) * z ^ α)))
+          = (lam * lam ^ (α - β + 1 - 1) * lam ^ (β - 1)) *
+              (((x - z) ^ (α - β + 1 - 1) / Real.Gamma (α - β + 1)) *
+                (z ^ (β - 1) * Real.prabhakar α β 1 (-(lam ^ α) * z ^ α))) := by ring
+        _ = lam ^ α * (((x - z) ^ (α - β + 1 - 1) / Real.Gamma (α - β + 1)) *
+              (z ^ (β - 1) * Real.prabhakar α β 1 (-(lam ^ α) * z ^ α))) := by rw [hlam_pow]
+    rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo,
+      setIntegral_congr_fun measurableSet_Ioo hcongr1, integral_const_mul]
+    have hRL := Real.riemannLiouvilleIntegral_rpow_mul_prabhakar (ν := α - β + 1) (α := α)
+      (β := β) (x := x) 1 (-(lam ^ α)) (by linarith) hα hβ0 hx
+    rw [riemannLiouvilleIntegral_def] at hRL
+    simp only [smul_eq_mul] at hRL
+    rw [hRL, Real.prabhakar_one_gamma, Real.mul_rpow hlam.le hx.le]
+    have h1 : β + (α - β + 1) - 1 = α := by ring
+    have h2 : β + (α - β + 1) = α + 1 := by ring
+    rw [h1, h2]
+    ring_nf
+  have hPart2 : (∫ z in (0 : ℝ)..x, K₂ (x - z) * mittagLefflerSoninM α β lam z) =
+      Real.mittagLeffler α 1 (-(lam * x) ^ α) := by
+    have hcongr2 : EqOn (fun z ↦ K₂ (x - z) * mittagLefflerSoninM α β lam z)
+        (fun z ↦ ((x - z) ^ ((1 - β) - 1) / Real.Gamma (1 - β)) *
+          (z ^ (β - 1) * Real.prabhakar α β 1 ((-(lam ^ α)) * z ^ α)))
+        (Ioo 0 x) := fun z hz ↦ by
+      have hxz : 0 < x - z := sub_pos.mpr hz.2
+      simp only [K₂, soninPowerKernel_apply, hcongrM hz]
+      rw [Real.mul_rpow hlam.le hxz.le]
+      have hlam_pow : lam * lam ^ (1 - β - 1) * lam ^ (β - 1) = 1 := by
+        conv_lhs => lhs; lhs; rw [← Real.rpow_one lam]
+        rw [← Real.rpow_add hlam, ← Real.rpow_add hlam,
+          show 1 + (1 - β - 1) + (β - 1) = (0 : ℝ) by ring, Real.rpow_zero]
+      calc lam * (lam ^ (1 - β - 1) * (x - z) ^ (1 - β - 1) / Real.Gamma (1 - β)) *
+            (lam ^ (β - 1) * (z ^ (β - 1) * Real.prabhakar α β 1 (-(lam ^ α) * z ^ α)))
+          = (lam * lam ^ (1 - β - 1) * lam ^ (β - 1)) *
+              (((x - z) ^ (1 - β - 1) / Real.Gamma (1 - β)) *
+                (z ^ (β - 1) * Real.prabhakar α β 1 (-(lam ^ α) * z ^ α))) := by ring
+        _ = ((x - z) ^ (1 - β - 1) / Real.Gamma (1 - β)) *
+              (z ^ (β - 1) * Real.prabhakar α β 1 (-(lam ^ α) * z ^ α)) := by
+            rw [hlam_pow, one_mul]
+    rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo,
+      setIntegral_congr_fun measurableSet_Ioo hcongr2]
+    have hRL := Real.riemannLiouvilleIntegral_rpow_mul_prabhakar (ν := 1 - β) (α := α)
+      (β := β) (x := x) 1 (-(lam ^ α)) (by linarith) hα hβ0 hx
+    rw [riemannLiouvilleIntegral_def] at hRL
+    simp only [smul_eq_mul] at hRL
+    rw [hRL, Real.prabhakar_one_gamma, Real.mul_rpow hlam.le hx.le]
+    have h1 : β + (1 - β) - 1 = 0 := by ring
+    have h2 : β + (1 - β) = 1 := by ring
+    rw [h1, h2, Real.rpow_zero, one_mul]
+    ring_nf
+  rw [hsplit, hPart1, hPart2, add_comm]
+  exact mittagLefflerOne_add_mul_mittagLeffler_add_one hα
+
+/-- Genuine counterexample refuting the literal printed denominator $\Gamma(1 - \beta + 1)$ in
+Section 2.2, Example 3 (Eq. (5), L449): at $\alpha = \beta = 1 / 2$,
+$\lambda = 1$, $x = 1$, the printed kernel evaluates $(M * K_{\mathrm{printed}})(1) =
+1 + E_{1/2, 1}(-1) > 1$. -/
+theorem mk_example_3_literal_counterexample :
+    ∃ (α β lam x : ℝ),
+      0 < α ∧ α ≤ β ∧ β < 1 ∧ 0 < lam ∧ 0 < x ∧
+      laplaceConv (mittagLefflerSoninM α β lam)
+        (fun y ↦ lam * ((lam * y) ^ (α - β) / Real.Gamma (α - β + 1)) +
+          lam * ((lam * y) ^ (-β) / Real.Gamma (1 - β + 1))) x ≠ 1 := by
+  refine ⟨1 / 2, 1 / 2, 1, 1, by norm_num, le_rfl, by norm_num, by norm_num, by norm_num, ?_⟩
+  have hpair := isLuchkoPair_iff.mp
+    (isLuchkoPair_mittagLefflerSonin (α := 1 / 2) (β := 1 / 2) (lam := 1)
+      (by norm_num) le_rfl (by norm_num) (by norm_num))
+  have hM_pos : MemLuchkoPos (mittagLefflerSoninM (1 / 2) (1 / 2) 1) := hpair.1
+  have hK2_pos : MemLuchkoPos (fun y : ℝ ↦ (1 : ℝ) * soninPowerKernel (1 - 1 / 2) 1 y) := by
+    rw [memLuchkoPos_iff]
+    refine ⟨-(1 / 2 : ℝ), by norm_num, fun _ ↦ 1 / Real.Gamma (1 / 2), continuousOn_const,
+      fun y _ ↦ ?_⟩
+    simp only [soninPowerKernel_apply, one_mul, smul_eq_mul, div_eq_mul_inv]
+    norm_num
+  have hI_rep : IntervalIntegrable
+      (fun z ↦ mittagLefflerSoninM (1 / 2) (1 / 2) 1 (1 - z) *
+        mittagLefflerSoninK (1 / 2) (1 / 2) 1 z) volume 0 1 := by
+    have h := intervalIntegrable_leftGFI (hM_pos.to_memLuchkoLeft (1 - 0))
+      (hpair.2.1.to_memLuchkoLeft 1) (by norm_num : (1 : ℝ) ∈ Icc 0 1)
+    simpa [smul_eq_mul] using h
+  have hI_k2 : IntervalIntegrable
+      (fun z ↦ mittagLefflerSoninM (1 / 2) (1 / 2) 1 (1 - z) *
+        ((1 : ℝ) * soninPowerKernel (1 - 1 / 2) 1 z)) volume 0 1 := by
+    have h := intervalIntegrable_leftGFI (hM_pos.to_memLuchkoLeft (1 - 0))
+      (hK2_pos.to_memLuchkoLeft 1) (by norm_num : (1 : ℝ) ∈ Icc 0 1)
+    simpa [smul_eq_mul] using h
+  have hGamma : Real.Gamma (1 - (1 / 2 : ℝ) + 1) = (1 / 2 : ℝ) * Real.Gamma (1 - 1 / 2) := by
+    rw [show 1 - (1 / 2 : ℝ) + 1 = (1 - 1 / 2) + 1 by ring, Real.Gamma_add_one (by norm_num)]
+    ring
+  have hK_eq : (fun y : ℝ ↦ 1 * ((1 * y) ^ (1 / 2 - 1 / 2 : ℝ) / Real.Gamma (1 / 2 - 1 / 2 + 1)) +
+      1 * ((1 * y) ^ (-(1 / 2 : ℝ)) / Real.Gamma (1 - 1 / 2 + 1))) =
+      fun y ↦ mittagLefflerSoninK (1 / 2) (1 / 2) 1 y +
+        1 * soninPowerKernel (1 - 1 / 2) 1 y := by
+    ext y
+    rw [hGamma]
+    simp only [mittagLefflerSoninK_def, soninPowerKernel_apply, one_mul]
+    rw [show (1 / 2 : ℝ) - 1 / 2 + 1 - 1 = (0 : ℝ) by ring,
+      show (1 / 2 : ℝ) - 1 / 2 = (0 : ℝ) by ring,
+      show (1 - 1 / 2 : ℝ) - 1 = -(1 / 2) by ring, Real.rpow_zero]
+    ring
+  rw [hK_eq, laplaceConv_apply]
+  have hsplit : (∫ z in (0 : ℝ)..1, mittagLefflerSoninM (1 / 2) (1 / 2) 1 (1 - z) *
+      (mittagLefflerSoninK (1 / 2) (1 / 2) 1 z + 1 * soninPowerKernel (1 - 1 / 2) 1 z)) =
+      laplaceConv (mittagLefflerSoninM (1 / 2) (1 / 2) 1)
+        (mittagLefflerSoninK (1 / 2) (1 / 2) 1) 1 +
+      ∫ z in (0 : ℝ)..1, mittagLefflerSoninM (1 / 2) (1 / 2) 1 (1 - z) *
+        (1 * soninPowerKernel (1 - 1 / 2) 1 z) := by
+    rw [laplaceConv_apply, ← intervalIntegral.integral_add hI_rep hI_k2]
+    refine intervalIntegral.integral_congr fun z _ ↦ by ring
+  rw [hsplit, hpair.2.2 1 one_pos]
+  have hval : (∫ z in (0 : ℝ)..1, mittagLefflerSoninM (1 / 2) (1 / 2) 1 (1 - z) *
+      (1 * soninPowerKernel (1 - 1 / 2) 1 z)) = Real.mittagLeffler (1 / 2) 1 (-1) := by
+    have hcomm : (∫ z in (0 : ℝ)..1, mittagLefflerSoninM (1 / 2) (1 / 2) 1 (1 - z) *
+        (1 * soninPowerKernel (1 - 1 / 2) 1 z)) =
+        ∫ z in (0 : ℝ)..1, (1 * soninPowerKernel (1 - 1 / 2) 1 (1 - z)) *
+          mittagLefflerSoninM (1 / 2) (1 / 2) 1 z := by
+      simpa [laplaceConv_apply] using laplaceConv_comm (mittagLefflerSoninM (1 / 2) (1 / 2) 1)
+        (fun z ↦ 1 * soninPowerKernel (1 - 1 / 2) 1 z) 1
+    rw [hcomm, intervalIntegral.integral_of_le zero_le_one, integral_Ioc_eq_integral_Ioo]
+    have hcongr : EqOn
+        (fun z ↦ (1 * soninPowerKernel (1 - 1 / 2) 1 (1 - z)) *
+          mittagLefflerSoninM (1 / 2) (1 / 2) 1 z)
+        (fun z ↦ ((1 - z) ^ ((1 - (1 / 2 : ℝ)) - 1) / Real.Gamma (1 - 1 / 2)) *
+          (z ^ ((1 / 2 : ℝ) - 1) * Real.prabhakar (1 / 2) (1 / 2) 1 ((-1 : ℝ) * z ^ (1 / 2 : ℝ))))
+        (Ioo 0 1) := fun z _ ↦ by
+      simp [mittagLefflerSoninM_def, soninPowerKernel_apply, Real.prabhakar_one_gamma]
+    rw [setIntegral_congr_fun measurableSet_Ioo hcongr]
+    have hRL := Real.riemannLiouvilleIntegral_rpow_mul_prabhakar (ν := 1 - 1 / 2) (α := 1 / 2)
+      (β := 1 / 2) (x := 1) 1 (-1) (by norm_num) (by norm_num) (by norm_num) one_pos
+    rw [riemannLiouvilleIntegral_def] at hRL
+    simp only [smul_eq_mul, Real.one_rpow, one_mul, mul_one,
+      show (1 / 2 : ℝ) + (1 - 1 / 2) = 1 by ring] at hRL
+    rwa [← Real.prabhakar_one_gamma]
+  rw [hval]
+  have hpos : 0 < Real.mittagLeffler (1 / 2) 1 (-1) := by
+    have hlo := Real.inv_one_add_gamma_mul_le_mittagLefflerOne_neg (α := 1 / 2) (x := 1)
+      (by norm_num) (by norm_num) (by norm_num)
+    have hden : 0 < (1 + Real.Gamma (1 - 1 / 2) * 1)⁻¹ :=
+      inv_pos.mpr (by positivity)
+    rw [Real.mittagLefflerOne_def] at hlo
+    linarith
+  linarith
+
+end KernelExamples
 
 /-! ### Section 2.3: Substitution Operator and Proposition 1 -/
 
@@ -611,6 +1243,95 @@ theorem isPsiScale_erdelyiKoberPower {σ a b : ℝ} (hσ : 0 < σ) (ha : 0 < a) 
   · intro t ht
     rw [(hd t ht).deriv]
     exact mul_pos hσ (Real.rpow_pos_of_pos (ha.trans_le ht.1) _)
+
+/-- Left-sided finite-interval Erdélyi–Kober fractional integral (Kilbas–Srivastava–Trujillo
+2006, §2.6):
+$({}^{EK}I^{\alpha}_{a+, \sigma, \eta} f)(x) =
+\frac{\sigma\, x^{-\sigma(\alpha + \eta)}}{\Gamma(\alpha)}
+\int_a^x \frac{u^{\sigma(\eta + 1) - 1} f(u)}{(x^\sigma - u^\sigma)^{1 - \alpha}}\,\mathrm{d}u$. -/
+noncomputable def erdelyiKoberLeftIntegral (α a σ η : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+  σ * x ^ (-σ * (α + η)) / Real.Gamma α *
+    ∫ u in a..x, (x ^ σ - u ^ σ) ^ (α - 1) * u ^ (σ * (η + 1) - 1) * f u
+
+lemma erdelyiKoberLeftIntegral_def (α a σ η : ℝ) (f : ℝ → ℝ) (x : ℝ) :
+    erdelyiKoberLeftIntegral α a σ η f x =
+      σ * x ^ (-σ * (α + η)) / Real.Gamma α *
+        ∫ u in a..x, (x ^ σ - u ^ σ) ^ (α - 1) * u ^ (σ * (η + 1) - 1) * f u := by
+  rw [erdelyiKoberLeftIntegral]
+
+/-- Left-sided finite-interval Erdélyi–Kober fractional derivative (Section 3.2, Example D,
+L748–750):
+$({}^{EK}D^{\alpha}_{a+, \sigma, \eta} f)(x) =
+x^{-\sigma \eta} \frac{x^{1 - \sigma}}{\sigma} \frac{\mathrm{d}}{\mathrm{d}x}
+\Bigl(x^{\sigma(\eta + 1)} ({}^{EK}I^{1 - \alpha}_{a+, \sigma, \eta + \alpha} f)(x)\Bigr)$. -/
+noncomputable def erdelyiKoberLeftDeriv (α a σ η : ℝ) (f : ℝ → ℝ) (x : ℝ) : ℝ :=
+  x ^ (-σ * η) * ((σ * x ^ (σ - 1))⁻¹ *
+    deriv (fun t ↦ t ^ (σ * (η + 1)) * erdelyiKoberLeftIntegral (1 - α) a σ (η + α) f t) x)
+
+lemma erdelyiKoberLeftDeriv_def (α a σ η : ℝ) (f : ℝ → ℝ) (x : ℝ) :
+    erdelyiKoberLeftDeriv α a σ η f x =
+      x ^ (-σ * η) * ((σ * x ^ (σ - 1))⁻¹ *
+        deriv (fun t ↦
+          t ^ (σ * (η + 1)) * erdelyiKoberLeftIntegral (1 - α) a σ (η + α) f t) x) := by
+  rw [erdelyiKoberLeftDeriv]
+
+/-- **Section 3.2, Example D** (integral identity, L742–746): for $0 < a \le x$,
+$({}^{EK}I^{\alpha}_{a+, \sigma, \eta} f)(x) =
+x^{-\sigma(\alpha + \eta)} (I^{(\alpha)}_{a+, x^\sigma} (u \mapsto u^{\sigma \eta} f(u)))(x)$. -/
+theorem erdelyiKoberLeftIntegral_eq_paramLeftGFI {α a σ η x : ℝ} (ha : 0 < a) (hax : a ≤ x)
+    (f : ℝ → ℝ) :
+    erdelyiKoberLeftIntegral α a σ η f x =
+      x ^ (-σ * (α + η)) *
+        paramLeftGFI (soninPowerKernel α 1) a (fun u ↦ u ^ σ) (fun u ↦ u ^ (σ * η) * f u) x := by
+  rw [erdelyiKoberLeftIntegral_def, paramLeftGFI_apply,
+    intervalIntegral.integral_of_le hax, intervalIntegral.integral_of_le hax,
+    integral_Ioc_eq_integral_Ioo, integral_Ioc_eq_integral_Ioo]
+  have hcongr : EqOn
+      (fun u ↦ soninPowerKernel α 1 (x ^ σ - u ^ σ) * (u ^ (σ * η) * f u) *
+        deriv (fun t : ℝ ↦ t ^ σ) u)
+      (fun u ↦ (σ / Real.Gamma α) *
+        ((x ^ σ - u ^ σ) ^ (α - 1) * u ^ (σ * (η + 1) - 1) * f u)) (Ioo a x) := fun u hu ↦ by
+    have hu0 : 0 < u := ha.trans hu.1
+    have hd : HasDerivAt (fun t : ℝ ↦ t ^ σ) (σ * u ^ (σ - 1)) u := by
+      simpa using (hasDerivAt_id u).rpow_const (Or.inl hu0.ne')
+    dsimp only
+    rw [hd.deriv, soninPowerKernel_apply, one_mul]
+    have hpow : u ^ (σ * η) * u ^ (σ - 1) = u ^ (σ * (η + 1) - 1) := by
+      rw [← Real.rpow_add hu0]
+      congr 1; ring
+    calc ((x ^ σ - u ^ σ) ^ (α - 1) / Real.Gamma α) * (u ^ (σ * η) * f u) *
+          (σ * u ^ (σ - 1))
+        = (σ / Real.Gamma α) *
+            ((x ^ σ - u ^ σ) ^ (α - 1) * (u ^ (σ * η) * u ^ (σ - 1)) * f u) := by ring
+      _ = (σ / Real.Gamma α) *
+            ((x ^ σ - u ^ σ) ^ (α - 1) * u ^ (σ * (η + 1) - 1) * f u) := by rw [hpow]
+  rw [setIntegral_congr_fun measurableSet_Ioo hcongr, integral_const_mul]
+  ring
+
+/-- **Section 3.2, Example D** (derivative identity, L747–751): for $0 < a < x$,
+$({}^{EK}D^{\alpha}_{a+, \sigma, \eta} f)(x) =
+x^{-\sigma \eta} (D^{(h_{1-\alpha})}_{a+, x^\sigma}
+(u \mapsto u^{\sigma(\alpha + \eta)} f(u)))(x)$. -/
+theorem erdelyiKoberLeftDeriv_eq_paramLeftGFDRL {α a σ η x : ℝ} (ha : 0 < a) (hax : a < x)
+    (f : ℝ → ℝ) :
+    erdelyiKoberLeftDeriv α a σ η f x =
+      x ^ (-σ * η) *
+        paramLeftGFDRL (soninPowerKernel (1 - α) 1) a (fun u ↦ u ^ σ)
+          (fun u ↦ u ^ (σ * (α + η)) * f u) x := by
+  have hx0 : 0 < x := ha.trans hax
+  have hd_g : HasDerivAt (fun t : ℝ ↦ t ^ σ) (σ * x ^ (σ - 1)) x := by
+    simpa using (hasDerivAt_id x).rpow_const (Or.inl hx0.ne')
+  have hev : (fun t ↦ t ^ (σ * (η + 1)) * erdelyiKoberLeftIntegral (1 - α) a σ (η + α) f t) =ᶠ[𝓝 x]
+      paramLeftGFI (soninPowerKernel (1 - α) 1) a (fun u ↦ u ^ σ)
+        (fun u ↦ u ^ (σ * (α + η)) * f u) := by
+    filter_upwards [Ioi_mem_nhds hax] with t ht
+    have ht0 : 0 < t := ha.trans ht
+    rw [erdelyiKoberLeftIntegral_eq_paramLeftGFI ha ht.le f, ← mul_assoc,
+      ← Real.rpow_add ht0]
+    have hexp : σ * (η + 1) + -σ * (1 - α + (η + α)) = 0 := by ring
+    have hη : σ * (η + α) = σ * (α + η) := by ring
+    rw [hexp, Real.rpow_zero, one_mul, hη]
+  rw [erdelyiKoberLeftDeriv_def, paramLeftGFDRL_apply, hd_g.deriv, hev.deriv_eq]
 
 end SpecialCases
 

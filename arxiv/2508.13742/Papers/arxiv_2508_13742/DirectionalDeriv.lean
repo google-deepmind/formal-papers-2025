@@ -26,7 +26,7 @@ import PaperLib.Analysis.OperatorDilation.SchurAglerRealization
 Formalizes the main directional-derivative theorem at carapoints on `𝕋^d`
 (Theorems 1.14–1.15 and 9.1, `\label{dir-derivative-tau-intro}` / `\label{directionalderivtheorem}`)
 and part `(4)` of Example 10.2 from Agler--Evans--Lykova--Young,
-*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`),
+*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`),
 all under standard Lean axioms:
 
 * `directionalDeriv_of_isCarapoint`: for `φ ∈ SA_d` and any carapoint `τ ∈ 𝕋^d`, there exist

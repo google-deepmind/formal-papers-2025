@@ -175,8 +175,10 @@ structure OracleQTM where
   initMem : List Bool → List Bool
   /-- Classical transition function reading input `x` and current classical memory. -/
   step : List Bool × List Bool → QTMOperation
-  /-- Upper bound on the number of steps before halting (may be exponential in space). -/
-  timeBound : ℕ → ℕ
+  /-- Polynomial exponent `p(n)` bounding the step budget by `2^{p(n)}`. -/
+  timeBoundExp : Polynomial ℕ
+  computableInPolyTime_classicalSpace : ComputableInPolyTime classicalSpace encUnary encUnary
+  computableInPolyTime_quantumSpace : ComputableInPolyTime quantumSpace encUnary encUnary
   computableInPolyTime_initMem : ComputableInPolyTime initMem encBits encBits
   computableInPolyTime_step : ComputableInPolyTime step (encPair encBits encBits) encQTMOperation
   polyClassicalSpace : ∃ p : Polynomial ℕ, ∀ n, classicalSpace n ≤ p.eval n
@@ -260,18 +262,20 @@ theorem evalProb_succ (M : OracleQTM) (U : QuantumOracle) (x : List Bool) (fuel 
         else 0 := rfl
 
 theorem evalProb_nonneg (M : OracleQTM) (U : QuantumOracle) (x : List Bool) :
-    ∀ fuel mem ψ, 0 ≤ M.evalProb U x fuel mem ψ
-  | 0, _, _ => le_rfl
-  | fuel + 1, mem, ψ => by
+    ∀ fuel mem ψ, 0 ≤ M.evalProb U x fuel mem ψ := by
+  intro fuel
+  induction fuel with
+  | zero => intro _ _; exact le_rfl
+  | succ fuel ih =>
+    intro mem ψ
     unfold evalProb
     cases M.step (x, mem) with
     | halt b => dsimp only; cases b <;> positivity
-    | applyGate g nextMem => dsimp only; exact evalProb_nonneg M U x fuel nextMem _
+    | applyGate g nextMem => dsimp only; exact ih nextMem _
     | measure wire nextFalse nextTrue =>
       dsimp only
       split_ifs with h
-      · exact add_nonneg (evalProb_nonneg M U x fuel nextFalse _)
-          (evalProb_nonneg M U x fuel nextTrue _)
+      · exact add_nonneg (ih nextFalse _) (ih nextTrue _)
       · exact le_rfl
 
 theorem evalProb_le_norm_sq (M : OracleQTM) (U : QuantumOracle) (x : List Bool) :
@@ -298,9 +302,12 @@ theorem evalProb_le_norm_sq (M : OracleQTM) (U : QuantumOracle) (x : List Bool) 
 
 theorem evalProb_smul (M : OracleQTM) (U : QuantumOracle) (x : List Bool) :
     ∀ fuel mem (c : ℂ) ψ,
-      M.evalProb U x fuel mem (c • ψ) = ‖c‖ ^ 2 * M.evalProb U x fuel mem ψ
-  | 0, _, _, _ => by simp [evalProb]
-  | fuel + 1, mem, c, ψ => by
+      M.evalProb U x fuel mem (c • ψ) = ‖c‖ ^ 2 * M.evalProb U x fuel mem ψ := by
+  intro fuel
+  induction fuel with
+  | zero => intro _ _ _; simp [evalProb]
+  | succ fuel ih =>
+    intro mem c ψ
     unfold evalProb
     cases M.step (x, mem) with
     | halt b =>
@@ -310,17 +317,17 @@ theorem evalProb_smul (M : OracleQTM) (U : QuantumOracle) (x : List Bool) :
       · simp [norm_smul, mul_pow]
     | applyGate g nextMem =>
       dsimp only
-      rw [evalGate_smul, evalProb_smul M U x fuel nextMem c]
+      rw [evalGate_smul, ih nextMem c]
     | measure wire nextFalse nextTrue =>
       dsimp only
       split_ifs with h
-      · rw [projWire_smul, projWire_smul, evalProb_smul, evalProb_smul, mul_add]
+      · rw [projWire_smul, projWire_smul, ih, ih, mul_add]
       · simp
 
 /-- Acceptance probability of a QTM `M` on input `x` with oracle `U`, starting with the quantum
 tape in `|0…0⟩`. -/
 @[expose] noncomputable def acceptProb (M : OracleQTM) (U : QuantumOracle) (x : List Bool) : ℝ :=
-  M.evalProb U x (M.timeBound x.length) (M.initMem x) (ket fun _ => false)
+  M.evalProb U x (2 ^ (M.timeBoundExp.eval x.length)) (M.initMem x) (ket fun _ => false)
 
 theorem acceptProb_nonneg (M : OracleQTM) (U : QuantumOracle) (x : List Bool) :
     0 ≤ M.acceptProb U x :=
@@ -329,7 +336,8 @@ theorem acceptProb_nonneg (M : OracleQTM) (U : QuantumOracle) (x : List Bool) :
 theorem acceptProb_le_one (M : OracleQTM) (U : QuantumOracle) (x : List Bool) :
     M.acceptProb U x ≤ 1 := by
   unfold acceptProb
-  have h := M.evalProb_le_norm_sq U x (M.timeBound x.length) (M.initMem x) (ket fun _ => false)
+  have h := M.evalProb_le_norm_sq U x (2 ^ (M.timeBoundExp.eval x.length))
+    (M.initMem x) (ket fun _ => false)
   simpa [norm_ket] using h
 
 end OracleQTM
@@ -405,7 +413,7 @@ theorem mem_PromiseQCSigmaWithOracle_iff {U : QuantumOracle} {i : ℕ}
     {L : PromiseProblem (List Bool)} :
     L ∈ PromiseQCSigmaWithOracle U i ↔
       ∃ (p : Polynomial ℕ) (V : UniformUnitaryOracleVerifierFamily),
-        IsQuantumAlternatingVerifier U true (fun _ => i) p V L := Iff.rfl
+        IsQuantumAlternatingVerifier U true (fun _ => i) p V L := by rfl
 
 /-- **Definition 2.7 (`QCΠ_i^U`)**: `i` alternating classical proof blocks starting with `∀`. -/
 @[expose] def PromiseQCPiWithOracle (U : QuantumOracle) (i : ℕ) :
@@ -417,7 +425,7 @@ theorem mem_PromiseQCPiWithOracle_iff {U : QuantumOracle} {i : ℕ}
     {L : PromiseProblem (List Bool)} :
     L ∈ PromiseQCPiWithOracle U i ↔
       ∃ (p : Polynomial ℕ) (V : UniformUnitaryOracleVerifierFamily),
-        IsQuantumAlternatingVerifier U false (fun _ => i) p V L := Iff.rfl
+        IsQuantumAlternatingVerifier U false (fun _ => i) p V L := by rfl
 
 /-- **Definition 2.8 (`QCPH^U`)**: Union of `QCΣ_i^U` over all `i : ℕ`. -/
 @[expose] def PromiseQCPHWithOracle (U : QuantumOracle) : Set (PromiseProblem (List Bool)) :=
@@ -436,7 +444,7 @@ theorem mem_PromisePolyQCSigmaWithOracle_iff {U : QuantumOracle} {i : ℕ}
     {L : PromiseProblem (List Bool)} :
     L ∈ PromisePolyQCSigmaWithOracle U i ↔
       ∃ (p : Polynomial ℕ) (V : UniformUnitaryOracleVerifierFamily),
-        IsQuantumAlternatingVerifier U true (fun n => n ^ i) p V L := Iff.rfl
+        IsQuantumAlternatingVerifier U true (fun n => n ^ i) p V L := by rfl
 
 /-- **Definition 2.10 (`polyQCΠ_i^U`)**: `n^i` alternating classical proof blocks (`∀` first). -/
 @[expose] def PromisePolyQCPiWithOracle (U : QuantumOracle) (i : ℕ) :
@@ -448,7 +456,7 @@ theorem mem_PromisePolyQCPiWithOracle_iff {U : QuantumOracle} {i : ℕ}
     {L : PromiseProblem (List Bool)} :
     L ∈ PromisePolyQCPiWithOracle U i ↔
       ∃ (p : Polynomial ℕ) (V : UniformUnitaryOracleVerifierFamily),
-        IsQuantumAlternatingVerifier U false (fun n => n ^ i) p V L := Iff.rfl
+        IsQuantumAlternatingVerifier U false (fun n => n ^ i) p V L := by rfl
 
 /-- **Definition 2.11 (`polyQCPH^U`)**: Union of `polyQCΣ_i^U` over all `i : ℕ`. -/
 @[expose] def PromisePolyQCPHWithOracle (U : QuantumOracle) : Set (PromiseProblem (List Bool)) :=

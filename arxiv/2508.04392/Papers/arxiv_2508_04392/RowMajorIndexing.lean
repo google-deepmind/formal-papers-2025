@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 Formalization of the row-major ordering bijections on both the full `(N + 1)^d` hypercube grid
 `[-1, N - 1]^d` and the active non-degenerate hypercube grid `(activeIndexSet N q)^d` from Section
 3.2 of *Explicit Construction of Approximate Kolmogorov Superpositions with C2 Smoothness*
-(`arXiv:2508.04392v1`) under standard Lean axioms.
+(`arXiv:2508.04392v2`) under standard Lean axioms.
 
 ## Main declarations
 

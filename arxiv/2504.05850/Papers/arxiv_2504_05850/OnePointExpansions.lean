@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ public import Papers.arxiv_2504_05850.BilinearDuals
 /-!
 # One-Point Spin Expansions and Graph-Algebra Duals
 
-Section 4 of `arXiv:2504.05850v1` (`gft2.tex:471--556`): $O(D)$-invariance of one-point spin
+Section 4 of `arXiv:2504.05850v2` (`gft2.tex:471--556`): $O(D)$-invariance of one-point spin
 Feynman integrals `onePointIntegral`, metric-tensor decomposition (`\label{PGP}`), dual coordinate
 extraction (`\label{PGpi}`), scalar graph-algebra lifts (`\label{PGpihat0}`, `\label{PGP1}`),
 and explicit spin-2 / spin-4 formulas (`\label{ex1pt}`, `\label{ex1pta}`).
@@ -32,7 +32,7 @@ and explicit spin-2 / spin-4 formulas (`\label{ex1pt}`, `\label{ex1pta}`).
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 4
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 4
 (`\label{PGP}`, `\label{PGpi}`, `\label{ex1pt}`, `\label{PGpihat0}`, `\label{PGP1}`,
 `\label{ex1pta}`, lines 471--556).
 

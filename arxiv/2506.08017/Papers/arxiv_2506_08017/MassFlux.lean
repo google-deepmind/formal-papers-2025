@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 # ELMP Weak Solution Equivalence, Mass Flux, and Exact Exponential Witness
 
 This module formalizes the remaining results of Section 3 of Kimura and Miyata
-(`arXiv:2506.08017v2`): the equivalence between global weak solutions and the
+(`arXiv:2506.08017v1`): the equivalence between global weak solutions and the
 Escobedo--Lauren\c{c}ot--Mischler--Perthame formulation (Proposition 3.5), the mass flux
 $J[u](x, t)$ and its finiteness and moment-transport identities (Equation 3.4 and
 Proposition 3.6), and the explicit self-similar exponential solution for $K \equiv 1$,

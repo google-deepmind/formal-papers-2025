@@ -23,7 +23,7 @@ import Mathlib.Tactic.FinCases
 
 Formalizes Claim 3 characterizing recovery subsets of `G_k(x, y)` via
 connected components containing collected vertices, double edges, or simple cycles in
-`colSubsetGraph`, together with all 12 recovery configurations of Figures `fig:k3` and `fig:k4`
+`colSubsetGraph`, together with all 12 recovery configurations of Figures 2 and 3
 from Section 4.2 of Boruchovsky et al., "Making It to First: The Random Access Problem in DNA
 Storage" (`arXiv:2501.12274v2`).
 
@@ -40,7 +40,7 @@ All results are proved under standard Lean axioms.
   `Papers.arxiv_2501_12274.mem_recoveryFamilyMatrix_gkRepMatrix_iff_units`: Claim 3.
 * `Papers.arxiv_2501_12274.figK3_case1` .. `Papers.arxiv_2501_12274.figK3_case6`,
   `Papers.arxiv_2501_12274.figK4_case1` .. `Papers.arxiv_2501_12274.figK4_case6`:
-  explicit verification of the 12 configurations from Figures `fig:k3` and `fig:k4`.
+  explicit verification of the 12 configurations from Figures 2 and 3.
 -/
 
 public section
@@ -170,7 +170,7 @@ theorem hasDoubleEdge_mono {k x y : ℕ}
     hasDoubleEdge S₁ u v → hasDoubleEdge S₂ u v :=
   fun ⟨huv, r₁, r₂, hne, h1, h2⟩ ↦ ⟨huv, r₁, r₂, hne, hsub h1, hsub h2⟩
 
-/-- Graph-theoretic characterization of recovery (`Claim:EqToGraphs`): vertex `i` lies in a
+/-- Graph-theoretic characterization of recovery (Claim 3, `main.tex:755`): vertex `i` lies in a
 connected component of `colSubsetGraph S` containing a collected vertex (`1`-cycle), a double edge
 (`2`-cycle), or a simple graph cycle (`≥ 3`-cycle). -/
 noncomputable def HasRecoveryCycle {k x y : ℕ}

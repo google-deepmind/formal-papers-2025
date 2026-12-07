@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Camaño, Ethan N. Epperly, Joel A.
    Tropp, "Successive randomized compression: A randomized algorithm for the compressed MPO-MPS
-   product", arXiv:2504.06475 (v1), https://arxiv.org/abs/2504.06475, DOI:
+   product", arXiv:2504.06475 (v2), https://arxiv.org/abs/2504.06475, DOI:
    https://doi.org/10.22331/q-2026-03-10-2022. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,11 +18,11 @@ import Mathlib.LinearAlgebra.Matrix.Rank
 import TauCeti.MeasureTheory.Constructions.Pi
 
 /-!
-# Exact Recovery Theorem for Successive Randomized Compression (`arXiv:2504.06475v1`)
+# Exact Recovery Theorem for Successive Randomized Compression (`arXiv:2504.06475v2`)
 
 Formalizes Theorem 3 (`thm:src-exact`, Appendix B `app:src-exact-proof`) of Camaño–Epperly–Tropp
 (*Successive randomized compression: A randomized algorithm for the compressed MPO-MPS product*,
-`arXiv:2504.06475v1`) under standard Lean axioms:
+`arXiv:2504.06475v2`) under standard Lean axioms:
 
 1. **Orthonormal column bases and rank-preserving unfolding compression**
    (`exists_orthonormalColBasis`, `unfoldingColBasis`, `unfoldingBaseMat`,

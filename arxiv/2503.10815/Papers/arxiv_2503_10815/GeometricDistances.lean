@@ -41,16 +41,17 @@ Earnest Akofor, *Set-valued metrics and generalized Hausdorff distances* (`arXiv
 
 ## Source correspondence
 
-- `main.tex` (Section 4, lines 622–656):
-  - `lines 623–648` (`IsSimultaneousEmbedding`, `geometricSetDist`, `hausdorffGeometricDist`,
-    `upperRelGeometricDist`, `collectiveUpperRelGeometricDist`,
+- `SvMetricsGenHausDist.tex` (Section 4, lines 681–714):
+  - `Definition 4.1 (GHDextends)` (`lines 681–706`: `IsSimultaneousEmbedding`, `geometricSetDist`,
+    `hausdorffGeometricDist`, `upperRelGeometricDist`, `collectiveUpperRelGeometricDist`,
     `hausdorffGeometricDist_isometry_eq_ghDist`,
     `hausdorffGeometricDist_le_upperRelGeometricDist`, `upperRelGeometricDist_hausdorffRel_eq`)
-  - `\label{GHDQuestion3}` (`t1Space_of_isSVMetrizable`, `not_isSVMetrizable_indiscrete_bool`; the
-    converse openness question in `(i)` and uniformity question `(ii)` remain open in the source).
+  - `Question 4.2 (GHDQuestion3)` (`t1Space_of_isSVMetrizable`,
+    `not_isSVMetrizable_indiscrete_bool`; the converse openness question in `(i)` and uniformity
+    question `(ii)` remain open in the source).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_10815
 
@@ -64,6 +65,7 @@ universe u v w
 
 /-- A pair of maps `I : X → Z` and `J : Y → Z` is a simultaneous topological embedding into `Z`.
 -/
+@[expose]
 def IsSimultaneousEmbedding {X : Type u} {Y : Type v} {Z : Type w}
     [TopologicalSpace X] [TopologicalSpace Y] [TopologicalSpace Z]
     (I : X → Z) (J : Y → Z) : Prop :=
@@ -89,6 +91,7 @@ theorem isSimultaneousEmbedding_of_isometry {X : Type u} {Y : Type v} {Z : Type 
 /-- General geometric distance between nonempty metric spaces `X` and `Y` over a class `Met` of
 ambient metric spaces `Z : Type w`, a family `𝒢` of admissible embedding pairs `(I, J)` with
 bounded images, and an ambient set-distance `D Z : BoundedCloseds Z → BoundedCloseds Z → ℝ`. -/
+@[expose]
 noncomputable def geometricSetDist
     (X : Type u) (Y : Type v) [MetricSpace X] [Nonempty X] [MetricSpace Y] [Nonempty Y]
     (Met : ∀ (Z : Type w) [MetricSpace Z], Prop)
@@ -142,6 +145,7 @@ theorem geometricSetDist_le
   exact hD Z' _ _
 
 /-- The $(H, \mathcal{G})$-geometric distance $d_{H, \mathcal{G}}(X, Y)$ (`Eq. (630)`). -/
+@[expose]
 noncomputable def hausdorffGeometricDist
     (X : Type u) (Y : Type v) [MetricSpace X] [Nonempty X] [MetricSpace Y] [Nonempty Y]
     (Met : ∀ (Z : Type w) [MetricSpace Z], Prop)
@@ -165,6 +169,7 @@ theorem hausdorffGeometricDist_nonneg
 
 /-- The $\mathrm{UR}(R, \mathcal{G})$-geometric distance $d^R_{\mathcal{G}}(X, Y)$
 (`Eq. (640)`). -/
+@[expose]
 noncomputable def upperRelGeometricDist
     (X : Type u) (Y : Type v) [MetricSpace X] [Nonempty X] [MetricSpace Y] [Nonempty Y]
     (Met : ∀ (Z : Type w) [MetricSpace Z], Prop)
@@ -192,6 +197,7 @@ theorem upperRelGeometricDist_nonneg
 
 /-- The $\mathrm{CUR}(\mathcal{R}, \mathcal{G})$-geometric distance
 $d^{\mathcal{R}}_{\mathcal{G}}(X, Y)$ (`Eq. (644)`). -/
+@[expose]
 noncomputable def collectiveUpperRelGeometricDist
     (X : Type u) (Y : Type v) [MetricSpace X] [Nonempty X] [MetricSpace Y] [Nonempty Y]
     (Met : ∀ (Z : Type w) [MetricSpace Z], Prop)

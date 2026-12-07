@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of Example `\label{ex_2hm}` (Section `\label{sec_2hm}`, Figure `\label{fig:psi_p_ex}`,
 and Appendix `\label{additonal_results}`) and the intended-domain joint non-vacuity witness for
-`main_thm_twoHomog` from Kumar & Haupt, `arXiv:2502.15952v1`.
+`main_thm_twoHomog` from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

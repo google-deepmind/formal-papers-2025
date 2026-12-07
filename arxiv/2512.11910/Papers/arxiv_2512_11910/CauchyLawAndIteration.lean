@@ -662,11 +662,12 @@ theorem cauchy_schlomilch_second_iterate_gaussian :
   rw [integral_congr_ae hae]; exact iterated_cauchy_schlomilch_gaussian 2
 
 /-- **Counterexample to the printed second iterate in Equation (26) (`EIMT.tex:111`)**:
-the printed numerator `1 - 2 x` disagrees at `x = 2`, is non-integrable, and gives `0 ≠ √π`. -/
+the printed numerator `1 - 2 x` disagrees at `x = 2`, is non-integrable on `ℝ`, and has
+divergent Lebesgue integral `∫⁻ = ⊤`. -/
 theorem eq26_printed_counterexample :
     (fun y : ℝ => y - 1 / y)^[2] (2 : ℝ) ≠ (1 - 2 * (2 : ℝ)) / (2 * (2 ^ 2 - 1)) ∧
       ¬ Integrable (fun x : ℝ => Real.exp (-((1 - 2 * x) / (x * (x ^ 2 - 1))) ^ 2)) ∧
-      ∫ x : ℝ, Real.exp (-((1 - 2 * x) / (x * (x ^ 2 - 1))) ^ 2) ≠ Real.sqrt Real.pi := by
+      (∫⁻ x : ℝ, ENNReal.ofReal (Real.exp (-((1 - 2 * x) / (x * (x ^ 2 - 1))) ^ 2))) = ⊤ := by
   have hnot_int : ¬ Integrable
       (fun x : ℝ => Real.exp (-((1 - 2 * x) / (x * (x ^ 2 - 1))) ^ 2)) := fun hf => by
     have hconst : IntegrableOn (fun _ : ℝ => Real.exp (-1)) (Ici 2) := by
@@ -682,9 +683,23 @@ theorem eq26_printed_counterexample :
     rcases (integrableOn_const_iff (C := Real.exp (-1))).mp hconst with h0 | hfin
     · exact (Real.exp_pos (-1)).ne' (eNorm_eq_zero.mp h0)
     · exact hfin.ne Real.volume_Ici
+  have hf_meas : AEStronglyMeasurable
+      (fun x : ℝ => Real.exp (-((1 - 2 * x) / (x * (x ^ 2 - 1))) ^ 2)) volume :=
+    (Real.continuous_exp.measurable.comp
+      (((measurable_const.sub (measurable_const.mul measurable_id)).div
+        (measurable_id.mul ((measurable_id.pow_const 2).sub measurable_const))).pow_const
+        2).neg).aestronglyMeasurable
+  have hlin_top : (∫⁻ x : ℝ,
+      ENNReal.ofReal (Real.exp (-((1 - 2 * x) / (x * (x ^ 2 - 1))) ^ 2))) = ⊤ := by
+    by_contra hne
+    have hfin : HasFiniteIntegral
+        (fun x : ℝ => Real.exp (-((1 - 2 * x) / (x * (x ^ 2 - 1))) ^ 2)) volume := by
+      rw [HasFiniteIntegral]
+      refine (lt_top_iff_ne_top.mpr hne).trans_eq' (lintegral_congr fun x => ?_)
+      rw [Real.eNorm_eq_ofReal_abs, abs_of_pos (Real.exp_pos _)]
+    exact hnot_int ⟨hf_meas, hfin⟩
   refine ⟨by simp only [Function.iterate_succ, Function.iterate_zero, Function.id_comp,
-    Function.comp_apply]; norm_num, hnot_int,
-    by rw [integral_undef hnot_int]; exact (Real.sqrt_pos.mpr Real.pi_pos).ne⟩
+    Function.comp_apply]; norm_num, hnot_int, hlin_top⟩
 
 /-! ### 4. Joint Non-Vacuity Witnesses -/
 

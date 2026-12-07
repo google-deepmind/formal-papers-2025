@@ -1,12 +1,14 @@
 # Sensitivity and Hamming graphs (`arXiv:2505.08951`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sara Asensio, Yuval Filmus, Ignacio García-Marco, and Kolja Knauer,
-*Sensitivity and Hamming graphs* (`arXiv:2505.08951v2`, *Journal of Graph Theory*, 2026), proving
+*Sensitivity and Hamming graphs* (`arXiv:2505.08951v1`, *Journal of Graph Theory*, 2026), proving
 every compiled definition, construction, lemma, proposition, observation, and theorem of Sections
 1–4 unconditionally under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`),
 with zero external megatheorem axioms or open-conjecture hypotheses.
 
-Two minor boundary and integer-rounding discrepancies in `main2.tex` (`arXiv:2505.08951v2`)
+Two minor boundary and integer-rounding discrepancies in `main2.tex` (`arXiv:2505.08951v1`)
 — the $d \ge n$ branch of Theorem 1.1 and the density range and integer rounding of
 Observation 3.1 — are documented below in `## Formalization Notes` together with compiling
 counterexamples under standard Lean axioms and exact repaired theorems. Section 5 discusses open
@@ -18,7 +20,7 @@ theorem statements.
 - **Title**: *Sensitivity and Hamming graphs*
 - **Author(s)**: Sara Asensio, Yuval Filmus, Ignacio García-Marco, Kolja Knauer
 - **Copyright**: Copyright © 2026 Sara Asensio, Yuval Filmus, Ignacio García-Marco, Kolja Knauer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.08951v2 (`arXiv:2505.08951v2`, submitted 2026-03-30); DOI: https://doi.org/10.1002/jgt.70034
+- **Source**: https://arxiv.org/abs/2505.08951v1 (`arXiv:2505.08951v1`, submitted 2026-03-30); DOI: https://doi.org/10.1002/jgt.70034
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -66,7 +68,7 @@ The formalization reuses upstream declarations from `Mathlib`, `Cslib`, `CslibFr
 
 ## Formalization Notes
 
-1. **Theorem 1.1 (restated in Section 2; `main2.tex:86-90, 348-354`, `arXiv:2505.08951v2`):**
+1. **Theorem 1.1 (restated in Section 2; `main2.tex:86-90, 348-354`, `arXiv:2505.08951v1`):**
    In the $d \ge n$ branch, lifting Lemma 2.2 (which gives imbalance
    $2 \lfloor \frac{k m}{k + 1} \rfloor$ for $k = \min(m - 1, \lfloor d / n \rfloor)$) from
    $n' = 1$ to $n$ yields imbalance $2 m^{n - 1} \lfloor \frac{k m}{k + 1} \rfloor$. The printed
@@ -83,7 +85,7 @@ The formalization reuses upstream declarations from `Mathlib`, `Cslib`, `CslibFr
    is proved whenever $(\lfloor d / n \rfloor + 1) \mid m$ and $d < m n$ in
    `Papers.arxiv_2505_08951.thm_imbalancedPartitions_of_ge_exact`.
 
-2. **Observation 3.1 (`main2.tex:383-387`, `arXiv:2505.08951v2`):**
+2. **Observation 3.1 (`main2.tex:383-387`, `arXiv:2505.08951v1`):**
    A vertex subset of $H(n, m)$ of size at least $(\frac{1}{m} + \varepsilon) m^n$ exists only when
    $\varepsilon \le \frac{m - 1}{m}$ (refuted for $(m, n, \varepsilon) = (3, 1, 1)$ by
    `Papers.arxiv_2505_08951.not_exists_induce_uniformHammingGraph_density_three_one_one`), and in

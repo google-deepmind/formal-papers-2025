@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Natália Bátorová, Stevan Gajović,
    "Arithmetic-geometric mean sequences over finite fields $\mathbb{F}_q$, where
-   $q\equiv5\pmod{8}$", arXiv:2501.00577, https://arxiv.org/abs/2501.00577v1. Original paper
+   $q\equiv5\pmod{8}$", arXiv:2501.00577, https://arxiv.org/abs/2501.00577v2. Original paper
    copyright (c) 2024 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the foundational definitions and general odd-characteristic results on
 arithmetic-geometric mean (AGM) directed graphs over finite fields from Natália Bátorová and
 Stevan Gajović, *Arithmetic-geometric mean sequences over finite fields $\mathbb{F}_q$, where
-$q \equiv 5 \pmod{8}$* (`arXiv:2501.00577v1`), under standard Lean axioms.
+$q \equiv 5 \pmod{8}$* (`arXiv:2501.00577v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -86,7 +86,7 @@ $q \equiv 5 \pmod{8}$* (`arXiv:2501.00577v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* In Lemma 3.6 (`\label{lemmagroupautomorphisms}`, lines 269–276 of `arXiv:2501.00577v1`), under
+* In Lemma 3.6 (`\label{lemmagroupautomorphisms}`, lines 269–276 of `arXiv:2501.00577v2`), under
   the standing assumption that $q$ is an odd prime power, the vertex set of
   $\mathcal{J}_{\mathbb{F}_q}$ is empty for $q = 3$ and $q = 5$ (`isEmpty_agmVertex_zmod_three`,
   `isEmpty_agmVertex_zmod_five`), so every $\alpha \in \mathbb{F}_q^\times$ induces the same empty

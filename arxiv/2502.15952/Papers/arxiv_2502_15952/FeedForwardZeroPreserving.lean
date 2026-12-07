@@ -18,7 +18,7 @@ import PaperLib.Analysis.ODE.LyapunovComparison
 # Zero-Preserving Subsets Theorem for Feed-Forward Networks (`zp_subs_ff`)
 
 Formalization of Lemma `\label{zp_subs_ff}` from Section 4 and
-Appendix D of Kumar & Haupt, `arXiv:2502.15952v1`.
+Appendix D of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

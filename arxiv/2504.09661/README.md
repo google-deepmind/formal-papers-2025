@@ -1,5 +1,7 @@
 # Ising 100: Review of Solutions (`arXiv:2504.09661v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical derivations and theorems in *Ising 100: review of solutions* (`arXiv:2504.09661v1`), proving all seven two-dimensional Ising solution methods and both one-dimensional appendix methods under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2504_09661`.
 
 ## Formalization Notes

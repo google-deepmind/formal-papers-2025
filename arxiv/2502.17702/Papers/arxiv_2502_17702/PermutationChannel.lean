@@ -14,11 +14,10 @@ module
 public import PaperLib.InformationTheory.Entropy.Differential
 public import PaperLib.InformationTheory.Entropy.MultivariateGaussian
 public import PaperLib.InformationTheory.KullbackLeibler.MutualInformation
-public import PaperLib.InformationTheory.Renyi.Convolution
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Mathlib.Data.Matrix.Block
 public import Mathlib.LinearAlgebra.Matrix.ConjTranspose
-public import TauCeti.Analysis.Matrix.Realify
+public import Mathlib.MeasureTheory.Group.Convolution
 
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 import Mathlib.Data.Fintype.Perm
@@ -30,17 +29,19 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 import Mathlib.MeasureTheory.Measure.LogLikelihoodRatio
 import Mathlib.Probability.Distributions.Gaussian.Real
+import PaperLib.InformationTheory.Renyi.Convolution
+import TauCeti.Analysis.Matrix.Realify
 import TauCeti.Probability.Density
 import TauCeti.Probability.Distributions.Gaussian.Basic
 
 /-!
 # Canonical Invariance, Conjugate-Augmented Gaussian Entropy, and the Permutation-Orbit Channel
 
-Section 4 (`\label{sec:SolitonIT}`) and Appendix B (`\label{sec:ProofMIBounds}`) of
-Kazakopoulos & Moustakas (`arXiv:2502.17702v1`). Source discrepancies: None.
+Section 4 and Appendix B of Kazakopoulos & Moustakas (`arXiv:2502.17702v1`). Source discrepancies:
+None. Key invariance lemma: `multivariateDiffEntropy_map_measurePreserving`.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2502_17702
 open Filter InformationTheory MeasureTheory ProbabilityTheory Real Set
 open scoped ComplexOrder ENNReal Matrix NNReal Topology
@@ -97,7 +98,7 @@ theorem multivariateDiffEntropy_map_linearIsometryEquiv {ι : Type*} [Fintype ι
     T.measurePreserving μ
 
 /-- Multivariate differential entropy is invariant under linear maps with `|det T| = 1`
-(`\eqref{input_entropy}`). -/
+(Section 4, line 453). -/
 theorem multivariateDiffEntropy_map_linearEquiv_unitDet {ι : Type*} [Fintype ι]
     (T : EuclideanSpace ℝ ι ≃ₗ[ℝ] EuclideanSpace ℝ ι)
     (hdet : |LinearMap.det (T : EuclideanSpace ℝ ι →ₗ[ℝ] EuclideanSpace ℝ ι)| = 1)
@@ -172,7 +173,7 @@ theorem multivariateDiffEntropy_le_noisyHamiltonianOutput {ι : Type*} [Fintype 
 def augTransform (ι : Type*) [DecidableEq ι] : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ :=
   Matrix.fromBlocks 1 (Complex.I • 1) 1 (-Complex.I • 1)
 
-/-- Complex conjugate-augmented covariance matrix `S = T Σ_ℝ Tᴴ` (`\eqref{GaussianEntropy}`). -/
+/-- Complex conjugate-augmented covariance matrix `S = T Σ_ℝ Tᴴ` (Eq. (42), line 491). -/
 noncomputable def augCovariance {ι : Type*} [Fintype ι] [DecidableEq ι]
     (SigmaR : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ :=
   augTransform ι * SigmaR.map Complex.ofReal * (augTransform ι)ᴴ
@@ -250,8 +251,7 @@ theorem augCovariance_posDef_iff {ι : Type*} [Fintype ι] [DecidableEq ι]
       _ = SigmaR.map Complex.ofReal := by rw [conjTranspose_mul_augTransform, smul_smul]; norm_num
   exact posDef_map_ofReal_iff.mp (hB_eq ▸ hS.conjTranspose_mul_mul_same hB_inj)
 
-/-- Real-part determinant formula `Re(det S) = 2^(2 * M) * det Σ_ℝ` (`\eqref{GaussianEntropy}`).
--/
+/-- Real-part determinant formula `Re(det S) = 2^(2 * M) * det Σ_ℝ` (Eq. (42), line 491). -/
 theorem det_augCovariance {ι : Type*} [Fintype ι] [DecidableEq ι]
     (SigmaR : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ) :
     ((augCovariance SigmaR).det).re = (2 : ℝ) ^ (2 * Fintype.card ι) * SigmaR.det := by
@@ -270,13 +270,17 @@ theorem det_augCovariance {ι : Type*} [Fintype ι] [DecidableEq ι]
       _ = (((2 : ℝ) ^ (2 * Fintype.card ι) * SigmaR.det : ℝ) : ℂ) := by push_cast; ring
   rw [hdet, Complex.ofReal_re]
 
-/-- Conjugate-augmented Gaussian noise differential entropy in bits (`\eqref{GaussianEntropy}`). -/
+/-- Conjugate-augmented Gaussian noise differential entropy in bits (Eq. (42), line 491). -/
 noncomputable def gaussianNoiseEntropyBits {ι : Type*} [Fintype ι] [DecidableEq ι]
     (S : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ) : ℝ :=
   2⁻¹ * Real.logb 2 (S.det).re + (Fintype.card ι : ℝ) * Real.logb 2 (Real.pi * Real.exp 1)
 
+theorem gaussianNoiseEntropyBits_def {ι : Type*} [Fintype ι] [DecidableEq ι]
+    (S : Matrix (ι ⊕ ι) (ι ⊕ ι) ℂ) : gaussianNoiseEntropyBits S = 2⁻¹ * Real.logb 2 (S.det).re +
+      (Fintype.card ι : ℝ) * Real.logb 2 (Real.pi * Real.exp 1) := by rfl
+
 /-- Multivariate real Gaussian differential entropy equals
-`gaussianNoiseEntropyBits (augCovariance SigmaR) * log 2` (`\eqref{GaussianEntropy}`). -/
+`gaussianNoiseEntropyBits (augCovariance SigmaR) * log 2` (Eq. (42), line 491). -/
 theorem multivariateDiffEntropy_eq_gaussianNoiseEntropyBits {ι : Type*} [Fintype ι] [DecidableEq ι]
     (m : EuclideanSpace ℝ (ι ⊕ ι)) {SigmaR : Matrix (ι ⊕ ι) (ι ⊕ ι) ℝ} (hSigma : SigmaR.PosDef) :
     multivariateDiffEntropy (multivariateGaussian m SigmaR) =
@@ -300,7 +304,7 @@ theorem multivariateDiffEntropy_toReal_div_log_two_eq_gaussianNoiseEntropyBits
 
 /-! ### 3. Permutation-orbit channel, mutual information bounds, and Appendix B -/
 
-/-- Data processing inequality for a quotient projection `q : β → γ` (`\eqref{MIbounds<}`). -/
+/-- Data processing inequality for a quotient projection `q : β → γ` (Appendix B, lines 869–875). -/
 theorem mutualInfo_quotient_le {α β γ : Type*} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace γ] (ρOrd : Measure (α × β)) [IsProbabilityMeasure ρOrd]
     {q : β → γ} (hq : Measurable q) : mutualInfo (ρOrd.map (Prod.map id q)) ≤ mutualInfo ρOrd :=
@@ -422,7 +426,7 @@ theorem orderedJointMeasure_snd {α β : Type*} [MeasurableSpace α] [Measurable
       νY.withDensity fun y ↦ ENNReal.ofReal (orderedMarginalDensity μX pG y) :=
   withDensity_prod_snd μX νY hpG_meas hpG_nn hpG_int
 
-/-- Ordered output marginal entropy `h_ord(Y)` (`\eqref{hordY}`). -/
+/-- Ordered output marginal entropy `h_ord(Y)` (Section 4, line 481). -/
 theorem relDiffEntropy_orderedJointMeasure_snd {α β : Type*} [MeasurableSpace α]
     [MeasurableSpace β] (μX : Measure α) (νY : Measure β) [IsProbabilityMeasure μX]
     [SigmaFinite νY] {pG : α → β → ℝ} (hpG_meas : Measurable (Function.uncurry pG))
@@ -451,7 +455,7 @@ theorem measurable_orbitProj (e : G × β₀ ≃ᵐ β) : Measurable (orbitProj 
   measurable_snd.comp e.symm.measurable
 
 /-- Permutation-summed transition density `p(y₀ | x) = ∑ g : G, pG x (act g y₀)`
-(`\eqref{noise_prob_perm}`). -/
+(Section 4, line 461). -/
 def permOrbitDensity [Fintype G] (e : G × β₀ ≃ᵐ β) (pG : α → β → ℝ) (x : α) (y₀ : β₀) : ℝ :=
   ∑ g : G, pG x (orbitAct e g y₀)
 
@@ -559,7 +563,7 @@ theorem orbitJointMeasure_snd (hpG_nn : ∀ x y, 0 ≤ pG x y)
     (fun x _ ↦ Finset.sum_nonneg fun _ _ ↦ hpG_nn x _)
     (lintegral_permOrbitDensity e he hpG_meas hpG_nn hpG_int)
 
-/-- Orbit output marginal entropy `h(Y)` (`\eqref{signal_entropyY}`). -/
+/-- Orbit output marginal entropy `h(Y)` (Section 4, line 469). -/
 theorem relDiffEntropy_orbitJointMeasure_snd (hpG_nn : ∀ x y, 0 ≤ pG x y)
     (hpG_int : ∀ x, ∫⁻ y, ENNReal.ofReal (pG x y) ∂νY = 1)
     (hi_orb : Integrable (fun y₀ ↦
@@ -792,7 +796,7 @@ theorem integral_jensenRatio_eq_one (hpG_pos : ∀ x y, 0 < pG x y)
   rw [integral_eq_lintegral_of_nonneg_ae hnn hm_ratio.stronglyMeasurable.aestronglyMeasurable,
     hlin, ENNReal.toReal_one]
 
-/-- **Appendix B Jensen upper bound** (`\eqref{MIbounds<}`, lines 869--875):
+/-- **Appendix B Jensen upper bound** (Section 4, line 478 & Appendix B, lines 869–875):
 `h(Y) - h(Y|X) ≤ h_ord(Y) - h_ord(Y|X)`. -/
 theorem orbitChannel_mutualInfo_le_ordered (hpG_pos : ∀ x y, 0 < pG x y)
     (hpG_int : ∀ x, ∫⁻ y, ENNReal.ofReal (pG x y) ∂νY = 1)
@@ -878,7 +882,7 @@ theorem condEntropy_quotient_le_ordered (hpG_nn : ∀ x y, 0 ≤ pG x y)
       (Finset.single_le_sum (f := fun g' ↦ pG x (orbitAct e g' y₀))
         (fun _ _ ↦ hpG_nn x _) (Finset.mem_univ g))) hpos.le
 
-/-- **Mutual information lower bound** (`\eqref{MIbounds>}`): combines noisy Hamiltonian entropy
+/-- **Mutual information lower bound** (Section 4, line 474): combines noisy Hamiltonian entropy
 monotonicity (`h(V) ≥ h(U)`), canonical invariance (`h(V) = h(Y)`), and quotient conditional
 entropy reduction (`h(Y|X) ≤ h_ord(Y|X)`). -/
 theorem mutualInfo_lower_bound_of_noisyHamiltonian {ι : Type*} [Fintype ι] (K : ℕ)
@@ -1456,10 +1460,8 @@ theorem twoSolitonOrbitWitness :
         linarith [hnnG (-1) (-2) p, hnnG (-2) (-1) p, hnnG 1 2 p, hnnG 2 1 p]
   have hact : ∀ b y, (twoSolitonPermEquiv (b, y)).1 =
       if twoSolitonPermEquivBool b = 1 then y.1 else (y.1.2, y.1.1) := fun b y ↦ by
-    cases b
-    · simp [twoSolitonPermEquiv, twoSolitonPermEquivBool]
-    · have hne : Equiv.swap (0 : Fin 2) 1 ≠ 1 := by decide
-      simp [twoSolitonPermEquiv, twoSolitonPermEquivBool, hne]
+    have hne : Equiv.swap (0 : Fin 2) 1 ≠ 1 := by decide
+    cases b <;> simp [twoSolitonPermEquiv, twoSolitonPermEquivBool, hne]
   exact ⟨μX, inferInstance, ν₀, νY, hσ₀, hσY, twoSolitonPermEquiv, he, twoSolitonPermEquivBool,
     pG, hact, hpG_meas, hpG_pos, hpG_int, hi_pG, hi_p, hi_ord, hi_orb,
     orbitChannel_mutualInfo_le_ordered μX twoSolitonPermEquiv he hpG_meas hpG_pos hpG_int
@@ -1467,7 +1469,7 @@ theorem twoSolitonOrbitWitness :
 
 end TwoSolitonWitness
 
-/-- **Asymptotic low-noise squeeze (general filter form)** (`\eqref{MI_asympt}`, `0 < M`). -/
+/-- **Asymptotic low-noise squeeze (general filter form)** (Eq. (43), lines 499 & 877, `0 < M`). -/
 theorem lowNoise_mutualInfo_squeeze_filter {ι : Type*} {l : Filter ι} {hU M : ℝ}
     (hM : 0 < M) {I hOrdY hOrdYX : ι → ℝ} (h_low : ∀ᶠ ε in l, hU - hOrdYX ε ≤ I ε)
     (h_high : ∀ᶠ ε in l, I ε ≤ hOrdY ε - hOrdYX ε)
@@ -1481,8 +1483,7 @@ theorem lowNoise_mutualInfo_squeeze_filter {ι : Type*} {l : Filter ι} {hU M : 
   exact div_le_div_of_nonneg_right
     (by rw [abs_of_nonneg (by linarith), abs_of_nonneg (by linarith)]; linarith) hM.le
 
-/-- **Asymptotic low-noise squeeze as `ε → 0⁺`** (`\eqref{MI_asympt}`, `0 < M`,
-lines 499 & 877). -/
+/-- **Asymptotic low-noise squeeze as `ε → 0⁺`** (Eq. (43), lines 499 & 877, `0 < M`). -/
 theorem lowNoise_mutualInfo_squeeze {hU M : ℝ} (hM : 0 < M) {I hOrdY hOrdYX : ℝ → ℝ}
     (h_low : ∀ᶠ ε in 𝓝[>] (0 : ℝ), hU - hOrdYX ε ≤ I ε)
     (h_high : ∀ᶠ ε in 𝓝[>] (0 : ℝ), I ε ≤ hOrdY ε - hOrdYX ε)

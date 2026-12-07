@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phanindra Tallapragada, "Flow primitives
    and infinitesimal generators of Perron-Frobenius and Koopman operators", arXiv:2511.07832
-   (v1), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 
 This module formalizes Section 3.1 and the nested-bracket identities of Section 3.2 of Phanindra
 Tallapragada, *"Flow primitives and infinitesimal generators of Perron-Frobenius and Koopman
-operators"* (`arXiv:2511.07832v1`), under standard Lean axioms on `EuclideanSpace ℝ (Fin n)`,
+operators"* (`arXiv:2511.07832v2`), under standard Lean axioms on `EuclideanSpace ℝ (Fin n)`,
 `TauCeti.flowOfLipschitz`, `VectorField.lieBracket`, and `NormedSpace.exp`.
 
 ## Main declarations
@@ -65,7 +65,7 @@ operators"* (`arXiv:2511.07832v1`), under standard Lean axioms on `EuclideanSpac
 
 ## Source correspondence
 
-Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`):
+Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`):
 - Section 3.1 (lines 248–323): Eqs. `\eqref{eq:sumA}`–`\eqref{eq:sumC}`, Lemma 1, Definition 1,
   Lemma 2, and Corollary 1.
 - Section 3.1 (lines 325–367): Example 1 and Example 2.

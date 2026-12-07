@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tara Mina, Lindsey Marinello, John
    Christian, "Remarks on stochastic cloning and delayed-state filtering", arXiv:2508.21260
-   (v1), https://arxiv.org/abs/2508.21260v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2508.21260v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ Shared single-step operators and multi-step sequential recursions for the tradit
 filter, stochastic cloning (SC), forward-time delayed-state Kalman filter (DSKF), and
 backward-time DSKF on canonical `Matrix` block carriers (`Matrix.fromBlocks`, `Matrix.fromCols`,
 `Matrix.fromRows`) and `PaperLib.Probability.Filtering.KalmanRecursion` primitives,
-formalizing `arXiv:2508.21260v1`.
+formalizing `arXiv:2508.21260v2`.
 
 ## Main declarations
 
@@ -33,7 +33,7 @@ formalizing `arXiv:2508.21260v1`.
 `bwdR`, `bwdInnov`, `bwdInnovCov`, `bwdCovLoss`, `bwdGain`, `bwdStateUpdate`, `bwdCovUpdate`,
 `scSeqCov`, `scSeqState`, `fwdDskfSeqCov`, `fwdDskfSeqState`, `bwdDskfSeqCov`, `bwdDskfSeqState`.
 
-## Source correspondence (`arXiv:2508.21260v1`)
+## Source correspondence (`arXiv:2508.21260v2`)
 
 - `sections/3_traditionalKF.tex`: `\label{sec:kf}`, `\label{eq:predStateEstimate}` (`predState`),
   `\label{eq:predCov_kf}` (`predCov`), `\label{eq:procnoisecov}` (`procNoiseCov`).

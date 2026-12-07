@@ -21,7 +21,7 @@ import Mathlib.Tactic.NormNum
 
 Formalized Lean 4 counterexamples on genuine `NetworkSpec` and `DemandMatrix` carriers witnessing
 four discrepancies in the compiled LaTeX source of `arXiv:2509.07387`
-(`Nurse_transshipment_problem_2.tex`, before `\end{document}`):
+(`Nurse_transshipment_problem_2.tex`, before document end):
 
 1. **Uncertainty set lower-bound omission (`uncertaintySet_neg_discrepancy`)**: Section 4.1
    (L1056–1062) rewrites `\mathcal{U}_N^n = {ζ ∈ Ξ | ‖ζ - ξ^n‖_∞ ≤ ε_N}` as the interval
@@ -50,7 +50,7 @@ four discrepancies in the compiled LaTeX source of `arXiv:2509.07387`
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -101,7 +101,7 @@ private lemma oneByOne_constY_isLdrLpFeasible {K s₀ ξ₀ y₀ : ℝ} (hK : 0 
   · simp [oneByOneShortageDuals, yP, hy₀]
   · simp [oneByOneShortageDuals, yP]
 
-/-- **Section 4.1 (`\label{uncertaintyset}`, L1056–1062; L2490) discrepancy witness**:
+/-- **Section 4.1 (Eq. (17), L1056–1062; L2490) discrepancy witness**:
 when `ξ₀ 0 0 = 1` and `ε = 2`, the unconstrained interval `[ξ₀ - ε, ξ₀ + ε]` contains `-1`,
 violating `ζ ∈ Ξ` (`IsNonnegDemand ζ`); the exact nonnegative lower bound is
 `boxLower ξ₀ ε 0 0 = 0`, whereas `ξ₀ 0 0 - ε = -1`. -/
@@ -122,7 +122,7 @@ theorem uncertaintySet_neg_discrepancy :
     dsimp [ξ₀, ε]
     norm_num
 
-/-- **Proposition 2 (`\label{prop:ldr_singlepolicy_reformulation}`, L1325, L2569, L2724)
+/-- **Proposition 2 (L1325, L2569, L2724)
 discrepancy witness**: with positive shortage penalty `s = 15`, negating the intercept term
 (`- s_t^i y_t^{0,i}` instead of `+ s_t^i y_t^{0,i}`) allows `y^{0} = C + 1` to stay LP-feasible
 while driving the literal objective below `-C`, whereas the repaired `ldrLpObj` is nonnegative. -/
@@ -189,7 +189,7 @@ theorem prop2_unabsorbed_demand_and_spurious_zeta_discrepancy :
   have h9 := h 9 (by norm_num)
   linarith
 
-/-- **Proposition 2 (`\label{prop:ldr_singlepolicy_reformulation}`, L1375, L2762) discrepancy
+/-- **Proposition 2 (L1375, L2762) discrepancy
 witness**: omitting the nonnegativity declaration `ν^{nnx}, ψ^{nnx} ∈ ℝ₊` allows negative
 multipliers `ν^{nnx} = ψ^{nnx} = -1` to satisfy the `nnx` dual inequality and balance equation for
 `x⁰ = -1 < 0` on `ε = 1, ξ₀ = 2` (`(-1)*3 - (-1)*1 = -2 ≤ -1`), even though `x = -1` violates

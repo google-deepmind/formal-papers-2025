@@ -12,41 +12,42 @@ module
 public import Papers.arxiv_2509_05984.StepMatveevSetup
 
 import Papers.arxiv_2509_05984.LLLandBootstrap
+import Papers.arxiv_2509_05984.LogApproximation
 
 /-!
 # Initial Bounds on $n$ and $2\ell + m$ via Matveev's Theorem
 
 This module completes Section 3.2 of Mahadi Ddamulira, *"Tribonacci-Lucas numbers that are
 palindromic concatenations of two distinct repdigits"* (`arXiv:2509.05984v1`). Building on the
-Matveev linear-form setup, Lemma `\label{l4}`, and Step 1 bound in
+Matveev linear-form setup, Lemma 6, and Step 1 bound in
 `Papers.arxiv_2509_05984.StepMatveevSetup` together with the Gúzman Sánchez--Luca bootstrap
-lemma (`guzmanSanchez_luca_bound`), we prove Steps 2 and 3 and establish Lemma `\label{lemx}`
+lemma (`guzmanSanchez_luca_bound`), we prove Steps 2 and 3 and establish Lemma 7
 ($2\ell + m < 1.8 \times 10^{50}$ and $n < 6.6 \times 10^{50}$).
 
 ## Main declarations
 
-* `Papers.arxiv_2509_05984.step2_linearForm_bound`: Step 2 inequality `\eqref{eq6}`,
-  nonvanishing $\Gamma_2 \ne 0$, and bound `\eqref{eq7}` $m\log 10 < 1.56 \times 10^{28}
+* `Papers.arxiv_2509_05984.step2_linearForm_bound`: Step 2 inequality Eq. (14),
+  nonvanishing $\Gamma_2 \ne 0$, and bound Eq. (15) $m\log 10 < 1.56 \times 10^{28}
   (1 + \log n)^2$ for $n > 500$.
-* `Papers.arxiv_2509_05984.step3_linearForm_bound`: Step 3 inequality `\eqref{eq8}`,
-  nonvanishing $\Gamma_3 \ne 0$, and the logarithmic inequality `\eqref{eq9}` on $n$ for
+* `Papers.arxiv_2509_05984.step3_linearForm_bound`: Step 3 inequality Eq. (16),
+  nonvanishing $\Gamma_3 \ne 0$, and the logarithmic inequality Eq. (17) on $n$ for
   $n > 500$.
-* `Papers.arxiv_2509_05984.initial_bounds_solution`: Lemma `\label{lemx}`, proving
+* `Papers.arxiv_2509_05984.initial_bounds_solution`: Lemma 7, proving
   $2\ell + m < 1.8 \times 10^{50}$ and $n < 6.6 \times 10^{50}$ for every solution.
 
 ## Source correspondence
 
-* Section 3.2, Step 2 (`\label{eq6}`, `lines 351–437`):
+* Section 3.2, Step 2 (Eq. (14), `lines 351–437`):
   `Papers.arxiv_2509_05984.step2_linearForm_bound`.
-* Section 3.2, Step 3 (`\label{eq8}`, `lines 439–527`):
+* Section 3.2, Step 3 (Eq. (16), `lines 439–527`):
   `Papers.arxiv_2509_05984.step3_linearForm_bound`.
-* Section 3.2, Lemma `\label{lemx}` (`lines 529–554`):
+* Section 3.2, Lemma 7 (`lines 529–554`):
   `Papers.arxiv_2509_05984.initial_bounds_solution`.
 
 ## Formalization Notes
 
 * In Section 3.2 (`lines 367, 449`), the Binet error bound $|\xi(n)| \le 2 \alpha^{-n/2}$ yields
-  $9|\xi(n)| \le 18 \alpha^{-n/2} < 1$ for $n > 500$, so `\eqref{eq6}` and `\eqref{eq8}` hold.
+  $9|\xi(n)| \le 18 \alpha^{-n/2} < 1$ for $n > 500$, so Eq. (14) and Eq. (16) hold.
 * In Section 3.2 (`lines 430, 514`), the evaluations of Bugeaud--Mignotte--Siksek Theorem 9.4 apply
   larger constants $1.55 \times 10^{28}$ and $5.13 \times 10^{42}$; applying
   `matveev_tribonacci_step` establishes `step2_linearForm_bound`, `step3_linearForm_bound`, and
@@ -61,7 +62,7 @@ public section
 
 namespace Papers.arxiv_2509_05984
 
-/-- **Section 3.2, Step 2 (`\eqref{eq6}` and `\eqref{eq7}`)**: for `n > 500`,
+/-- **Section 3.2, Step 2 (Eqs. (14) and (15))**: for `n > 500`,
 `Γ₂ = (9 / (d₁ 10^ℓ - (d₁ - d₂))) α^n 10^{-(ℓ+m)} - 1` is nonzero and satisfies
 `|Γ₂| < 19 / 10^m`, and Matveev's theorem yields `m log 10 < 1.56 × 10^{28} (1 + log n)^2`. -/
 theorem step2_linearForm_bound {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
@@ -190,7 +191,7 @@ theorem step2_linearForm_bound {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
   rw [hrhs] at hprod_lt
   nlinarith only [hmat, hprod_lt, hlog19_lt, h1n_ge1]
 
-/-- **Section 3.2, Step 3 (`\eqref{eq8}` and `\eqref{eq9}`)**: for `n > 500`,
+/-- **Section 3.2, Step 3 (Eqs. (16) and (17))**: for `n > 500`,
 `Γ₃ = ((d₁ 10^{ℓ+m} - (d₁ - d₂) 10^m + (d₁ - d₂)) / 9) α^{-n} 10^ℓ - 1` is nonzero and
 satisfies `|Γ₃| < 2 / α^n`, and Matveev's theorem yields
 `n log α < 5.6 × 10^{41} (1 + log n)^3 + 1`. -/
@@ -303,7 +304,7 @@ theorem step3_linearForm_bound {n d₁ d₂ ℓ m : ℕ} (hn : 500 < n)
   have hlog2_lt : Real.log 2 < 1 := by linarith only [log2_decimal_bounds.2]
   linarith only [hmat, hprod_lt, hlog2_lt]
 
-/-- **Lemma `\label{lemx}`**: every solution `(n, d₁, d₂, ℓ, m)` of
+/-- **Lemma 7**: every solution `(n, d₁, d₂, ℓ, m)` of
 `S_n = palinRepdigitConcat d₁ d₂ ℓ m` with `1 ≤ d₁ ≤ 9`, `d₂ ≤ 9`, `d₁ ≠ d₂`, and `ℓ, m ≥ 1`
 satisfies `2ℓ + m < 1.8 × 10^{50}` and `n < 6.6 × 10^{50}`. -/
 theorem initial_bounds_solution {n d₁ d₂ ℓ m : ℕ}

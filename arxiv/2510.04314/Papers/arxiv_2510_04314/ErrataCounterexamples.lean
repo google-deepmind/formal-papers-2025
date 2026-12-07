@@ -10,14 +10,15 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_04314.Defs
+import Papers.arxiv_2510_04314.Defs
+public import Papers.arxiv_2510_04314.PosetMRDP
 import Mathlib.Analysis.SpecialFunctions.Log.NegMulLog
 
 /-!
 # Counterexamples for Source Statement Discrepancies
 
 Concrete, compiling counterexamples on genuine carriers satisfying all standing
-assumptions of Dukhovny (`arXiv:2510.04314v1`), witnessing the three formula
+assumptions of Dukhovny (`arXiv:2510.04314v1`), witnessing the formula
 discrepancies documented in `README.md#formalization-notes`.
 
 ## Main declarations
@@ -33,11 +34,16 @@ discrepancies documented in `README.md#formalization-notes`.
 - `erratum3_prop_4_1_1_null_symbol_counterexample`: for $K = 1, n_0 = 1$, $F_0(i) = i$,
   and $G_0(i) = 2i \ne N_0(i)$, $\mathcal{D}(F_0 \Vert G_0) = \ln 2 \ne 0 =
   \mathcal{D}(F_0 \Vert N_0)$.
+- `discrepancy4_prop_3_3_2_extendGF_counterexample`: on the 2-element discrete poset
+  `TwoAntichain` with $F(a) = 0, F(b) = 1$, `F` is a grading function but
+  `OrderEnclosure.extendGF F` is not strictly monotone (and no range-preserving
+  grading-function extension exists).
 
 ## Source correspondence
 
 - `MRDP_for_GFs_on_Posets.tex` lines 93--96,
-  lines 128 and 137 (Proposition 2.1.1), and lines 416--421 (Proposition 4.1.1).
+  lines 128 and 137 (Proposition 2.1.1), lines 237--238 (Proposition 3.3.2),
+  and lines 416--421 (Proposition 4.1.1).
 -/
 
 namespace Papers.arxiv_2510_04314
@@ -145,6 +151,65 @@ theorem erratum3_prop_4_1_1_null_symbol_counterexample :
   refine ⟨hF, hG, ?_⟩
   rw [hFG, hFN]
   exact (Real.log_pos (by norm_num)).ne'
+
+/-- Two-element antichain `{a, b}` with the discrete partial order (`x ≤ y ↔ x = y`). -/
+inductive TwoAntichain : Type
+  | a
+  | b
+  deriving DecidableEq, Repr
+
+instance : PartialOrder TwoAntichain where
+  le x y := x = y
+  le_refl _ := rfl
+  le_trans _ _ _ h1 h2 := h1.trans h2
+  le_antisymm _ _ h _ := h
+
+instance : Nonempty TwoAntichain := ⟨.a⟩
+
+/-- **Proposition 3.3.2 extension counterexample (`MRDP_for_GFs_on_Posets.tex:237--238`)**:
+On the nonempty 2-element discrete poset `TwoAntichain` (which has no least and no
+greatest element), `F` taking values `0` and `1` is a grading function, yet
+`OrderEnclosure.extendGF F` is not a grading function (and no grading function on
+`OrderEnclosure TwoAntichain` extending `F` can remain inside
+`[sInf (Set.range F), sSup (Set.range F)] = [0, 1]`). -/
+theorem discrepancy4_prop_3_3_2_extendGF_counterexample :
+    let F : TwoAntichain → ℝ := fun x ↦ match x with | .a => 0 | .b => 1
+    IsGradingFunction F ∧
+      ¬ IsGradingFunction (OrderEnclosure.extendGF F) ∧
+      ¬ ∃ G : OrderEnclosure TwoAntichain → ℝ,
+        IsGradingFunction G ∧
+          (∀ w : TwoAntichain, G (OrderEnclosure.embed w) = F w) ∧
+          Set.range G ⊆ Set.Icc (sInf (Set.range F)) (sSup (Set.range F)) := by
+  intro F
+  have hF : IsGradingFunction F := fun _ _ hxy ↦ absurd hxy.1.symm hxy.2
+  have hnb : ¬ ∃ x : TwoAntichain, ∀ w : TwoAntichain, x ≤ w := by
+    rintro ⟨x, hx⟩
+    cases x
+    · cases (hx .b)
+    · cases (hx .a)
+  have hlt : (⊥ : OrderEnclosure TwoAntichain) < OrderEnclosure.embed .a :=
+    lt_of_le_of_ne bot_le fun h ↦ OrderEnclosure.bot_not_mem_range hnb ⟨.a, h.symm⟩
+  have hbdd : BddBelow (Set.range F) := by
+    refine ⟨0, ?_⟩
+    rintro _ ⟨w, rfl⟩
+    cases w <;> norm_num [F]
+  have hinf : sInf (Set.range F) = 0 := by
+    refine le_antisymm (csInf_le hbdd ⟨.a, rfl⟩) (le_csInf (Set.range_nonempty F) ?_)
+    rintro _ ⟨w, rfl⟩
+    cases w <;> norm_num [F]
+  refine ⟨hF, ?_, ?_⟩
+  · intro hExt
+    have h1 := hExt hlt
+    rw [OrderEnclosure.extendGF_bot F hnb, OrderEnclosure.extendGF_embed, hinf] at h1
+    exact lt_irrefl 0 h1
+  · rintro ⟨G, hG_gf, hG_ext, hG_range⟩
+    have hlt_G := hG_gf hlt
+    rw [hG_ext .a] at hlt_G
+    have hbot_mem : G ⊥ ∈ Set.Icc (sInf (Set.range F)) (sSup (Set.range F)) :=
+      hG_range ⟨⊥, rfl⟩
+    have hbot_nonneg : 0 ≤ G ⊥ := hinf ▸ hbot_mem.1
+    change G ⊥ < 0 at hlt_G
+    linarith
 
 end
 

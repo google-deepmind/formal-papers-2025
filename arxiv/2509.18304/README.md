@@ -1,18 +1,20 @@
-# Convergence, Duality and Well-Posedness in Convex Bilevel Optimization (`arXiv:2509.18304v1`)
+# Convergence, Duality and Well-Posedness in Convex Bilevel Optimization (`arXiv:2509.18304v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Convergence, Duality and Well-Posedness in Convex Bilevel Optimization*
 - **Author(s)**: Khanh-Hung Giang-Tran, Nam Ho-Nguyen, Fatma Kılınç-Karzan, Lingqing Shen
 - **Copyright**: Copyright © 2025 Khanh-Hung Giang-Tran, Nam Ho-Nguyen, Fatma Kılınç-Karzan, Lingqing Shen (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.18304 (`arXiv:2509.18304v1`); arXiv `math.OC` (2025)
+- **Source**: https://arxiv.org/abs/2509.18304 (`arXiv:2509.18304v2`); arXiv `math.OC` (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a Lean 4 formalization of `arXiv:2509.18304v1` (*Convergence, Duality and Well-Posedness in Convex Bilevel Optimization*), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory contains a Lean 4 formalization of `arXiv:2509.18304v2` (*Convergence, Duality and Well-Posedness in Convex Bilevel Optimization*), verified entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The paper analyzes simple convex bilevel optimization problems
 $$\min_{x \in X_g} f(x), \quad \text{where } X_g := \arg\min_{z \in X} g(z),$$
@@ -26,9 +28,9 @@ on a finite-dimensional Euclidean space $E$, establishing:
 - [`Papers/arxiv_2509_18304/Basic.lean`](Papers/arxiv_2509_18304/Basic.lean): optimal values (`lowerOptVal`, `bilevelOptVal`), solution sets (`lowerOptSet`, `bilevelOptSet`, bridged to `Optimization.lowerLevelArgminSet` and `Optimization.simpleBilevelSolSet`), standing solvability assumptions (`IsBilevelSolvable`), asymptotic sequence predicates (`IsWeakAsymptoticSeq`, `IsStrongAsymptoticSeq`, `IsSolutionConvergentSeq`) and suboptimality-rate lemmas (`isWeakAsymptoticSeq_of_suboptimality_rates`), value-function Lagrangian dual (`lagrangeDualFn`, `lagrangeDualVal`, `HasStrongDuality`), regularity conditions (`HasProximityCondition`, `HasCompactOptimalSet`), and Levitin-Polyak well-posedness definitions (`IsLPWellPosed`, `IsGeneralizedLPWellPosed`, `IsStrongGeneralizedLPWellPosed`).
 - [`Papers/arxiv_2509_18304/DualityEquivalence.lean`](Papers/arxiv_2509_18304/DualityEquivalence.lean): dual-value approximating sequence construction (`exists_dual_value_sequence`), equivalence of strong duality and asymptotic objective convergence (`strongDuality_iff_forall_weakAsymptoticSeq_strong`), and the 2D super-optimality counterexample (`counterExampleSet`, `counterExampleF`, `counterExampleG`, `exists_weakAsymptoticSeq_not_strong_counterExample`, `not_hasStrongDuality_counterExample`).
 - [`Papers/arxiv_2509_18304/WellPosedness.lean`](Papers/arxiv_2509_18304/WellPosedness.lean): strong duality under lower-level proximity (`hasStrongDuality_of_hasProximityCondition`, `hasStrongDuality_of_hasProximityCondition_of_hasFDerivAt`, `hasStrongDuality_of_hasProximityCondition_of_hasFDerivWithinAt`), the 3D proximity-without-iterate-convergence counterexample (`exists_strongAsymptoticSeq_not_solutionConvergent_proximityCounter`, `infDist_proximityCounter_bilevelOptSet`), compactness–well-posedness equivalence (`compactOptimalSet_equivalence`, `hasStrongDuality_of_hasCompactOptimalSet`), quantified error bounds (`quantifiedBoundFn`, `quantified_solution_convergence`), and the joint non-vacuity witness (`exists_wellPosed_bilevel_instance`).
-- [`Papers/arxiv_2509_18304/Errata.lean`](Papers/arxiv_2509_18304/Errata.lean): compiling counterexamples documenting boundary-regularity hypotheses for Propositions 1 and 2 in `arXiv:2509.18304v1`.
+- [`Papers/arxiv_2509_18304/Errata.lean`](Papers/arxiv_2509_18304/Errata.lean): compiling counterexamples documenting boundary-regularity hypotheses for Propositions 1 and 2 in `arXiv:2509.18304v2`.
 
-## Statement Correspondence (`arXiv:2509.18304v1`)
+## Statement Correspondence (`arXiv:2509.18304v2`)
 
 | Source item (`main.tex`) | Lean declaration(s) | Notes |
 | :--- | :--- | :--- |
@@ -52,7 +54,7 @@ on a finite-dimensional Euclidean space $E$, establishing:
 
 ## Formalization Notes
 
-Two boundary-regularity hypotheses are used implicitly in the proofs of Propositions 1 and 2 in `main.tex` (`arXiv:2509.18304v1`):
+Two boundary-regularity hypotheses are used implicitly in the proofs of Propositions 1 and 2 in `main.tex` (`arXiv:2509.18304v2`):
 
 1. **Subgradient regularity at a bilevel optimum in Proposition 1 (Section 3, `main.tex:230-247`)**:
    - In the proof (`main.tex:237`), the authors invoke a finite gradient/subgradient $\nabla f(x^*)$ at a bilevel minimizer $x^* \in X^*$ via $f(x_t) - f(x^*) \ge \nabla f(x^*)^\top (x_t - x^*)$. When $X$ has boundary points in $X^*$ and $f : X \to \mathbb{R}$ is real-valued and convex on $X$ without extending convexly to an open neighborhood of $X^*$, the subdifferential $\partial_X f(x^*)$ can be empty and strong duality can fail even when Condition 1 holds.

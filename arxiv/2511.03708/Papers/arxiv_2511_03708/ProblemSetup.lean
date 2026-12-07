@@ -28,7 +28,7 @@ bounded-density, Hölder smoothness, and Tsybakov margin assumptions (`HasBounde
 `IsHolderSmooth`, `HasMargin`), adaptive `M`-batch policies (`BatchedPolicy`), cumulative regret,
 oracle minimax regret, the regret inflation criterion (`regretInflation`), the exponents
 `batchGamma` and `oracleExponent`, and the supercritical regime reduction `propo_alpha_gt`
-(`Section 2` of `arXiv:2511.03708v1`).
+(`Section 2` of `arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ oracle minimax regret, the regret inflation criterion (`regretInflation`), the e
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 2.1: distributional assumptions and supercritical `α > d / β` reduction.
 - Section 2.2:
@@ -353,11 +353,11 @@ theorem mem_envClass_iff {d : ℕ} {β L cLow cHigh δ₀ D₀ : ℝ} {α : ℝ�
 
 end Environment
 
-/-! ### Supercritical margin reduction (`\label{propo:alpha}` part 1) -/
+/-! ### Supercritical margin reduction (`Proposition 1` part 1, `main.tex:372–380`) -/
 
 section MarginReduction
 
-/-- **Proposition 1 (`\label{propo:alpha}`, supercritical case)**:
+/-- **Proposition 1** (`main.tex:372–380`, supercritical case):
 whenever `P ∈ envClass ... α` with `α < ⊤` and `d / β < α.toReal`, there exists `δ₀' ∈ (0, 1)`
 such that every `x ∈ supp(P_X)` satisfies either `f^{(1)}(x) = f^{(-1)}(x)` or
 `|f^{(1)}(x) - f^{(-1)}(x)| > δ₀'`, and `P ∈ envClass ... δ₀' D₀ ⊤`. -/
@@ -573,11 +573,11 @@ instance isProbabilityMeasure_seedMeasure (T : ℕ) : IsProbabilityMeasure (seed
   infer_instance
 
 /-- Masking observations strictly after index `k`. -/
-def maskObs {d T : ℕ} (k : ℕ) (v : ObsVec d T) : ObsVec d T :=
+@[expose] def maskObs {d T : ℕ} (k : ℕ) (v : ObsVec d T) : ObsVec d T :=
   fun ℓ ↦ if ℓ.val < k then v ℓ else (0, false, 0)
 
 /-- Masking contexts strictly after time `t`. -/
-def maskCtx {d T : ℕ} (t : Fin T) (X : Fin T → Fin d → ℝ) : Fin T → Fin d → ℝ :=
+@[expose] def maskCtx {d T : ℕ} (t : Fin T) (X : Fin T → Fin d → ℝ) : Fin T → Fin d → ℝ :=
   fun ℓ ↦ if ℓ ≤ t then X ℓ else 0
 
 /-- An adaptive `M`-batch policy over horizon `T` in dimension `d`. -/
@@ -595,11 +595,11 @@ structure BatchedPolicy (d M T : ℕ) where
       chooseArm t p.1 p.2.1 p.2.2
 
 /-- A policy has a fixed grid if `nextEnd` ignores observations and random seed. -/
-def BatchedPolicy.IsFixedGrid {d M T : ℕ} (pol : BatchedPolicy d M T) : Prop :=
+@[expose] def BatchedPolicy.IsFixedGrid {d M T : ℕ} (pol : BatchedPolicy d M T) : Prop :=
   ∀ b seed₁ seed₂ obs₁ obs₂, pol.nextEnd b seed₁ obs₁ = pol.nextEnd b seed₂ obs₂
 
 /-- One batch transition step executing batch `b` (`0 ≤ b < M`). -/
-def batchStep {d M T : ℕ} (pol : BatchedPolicy d M T) (seed : PolicySeed T)
+@[expose] def batchStep {d M T : ℕ} (pol : BatchedPolicy d M T) (seed : PolicySeed T)
     (ω : SampleSpace d T) (b : Fin M) (st : (Fin (M + 1) → ℕ) × ObsVec d T) :
     (Fin (M + 1) → ℕ) × ObsVec d T :=
   let prev := st.1 b.castSucc
@@ -619,7 +619,7 @@ def batchStep {d M T : ℕ} (pol : BatchedPolicy d M T) (seed : PolicySeed T)
 
 /-- Execute an `M`-batch policy on private seed `seed` and full i.i.d. sample `ω`, returning
 `(grid, obs)`. -/
-def runPolicy {d M T : ℕ} (pol : BatchedPolicy d M T) (seed : PolicySeed T)
+@[expose] def runPolicy {d M T : ℕ} (pol : BatchedPolicy d M T) (seed : PolicySeed T)
     (ω : SampleSpace d T) : (Fin (M + 1) → ℕ) × ObsVec d T :=
   Fin.foldl M (fun st b ↦ batchStep pol seed ω b st) (fun _ ↦ 0, fun _ ↦ (0, false, 0))
 

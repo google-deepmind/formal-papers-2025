@@ -376,10 +376,6 @@ theorem diagram_real_comp_comm [Fintype F] {P : GeomHPolytope F n}
 theorem diagram_realToComplex_ambient (P : GeomHPolytope F n) (u : P.QuadricRealMomentAngle) :
     ((P.realToComplexQuadric u : P.QuadricComplexMomentAngle) : F → ℂ) =
       fun f ↦ ((u : F → ℝ) f : ℂ) := funext (GeomHPolytope.realToComplexQuadric_val P u)
-theorem diagram_realToComplex_orbitProj [Fintype F] {P : GeomHPolytope F n}
-    (hP : P.IsCompactSimpleHPolytope) (u : P.QuadricRealMomentAngle) :
-    P.complexOrbitProj hP (P.realToComplexQuadric u) = P.realOrbitProj hP u :=
-  GeomHPolytope.complexOrbitProj_realToComplexQuadric hP u
 theorem diagram_realToComplex_rho (P : GeomHPolytope F n) (u : P.QuadricRealMomentAngle) :
     rhoComplex (P.realToComplexQuadric u : F → ℂ) = rhoReal (u : F → ℝ) := by
   rw [diagram_realToComplex_ambient, rhoComplex_ofReal]

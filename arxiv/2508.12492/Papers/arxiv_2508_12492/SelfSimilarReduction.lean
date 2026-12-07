@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalization of Section 3 (Theorem `thm:ss`, Section 3.1 critical points, initial-data properties,
 Runge–Kutta example values, and large-`y` asymptotics) of Nedeljkov and Ružičić
-(`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` lines 582–781 and 917–954):
+(`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` lines 582–781 and 917–954):
 
 1. **Self-similar ansatz and coupled ODE system**:
    - Similarity variable `ssSimilarityVar`, density `ssRho`, velocity `ssVelOfW`, outflow/inflow

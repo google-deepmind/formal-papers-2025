@@ -70,7 +70,7 @@ unconditionally across all seven cell types (including `.pyramid`).
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -179,7 +179,7 @@ section Degrees
 
 /-- The **polynomial subdegree** of `V` on cell `c`: the largest `k : ℕ` such that
 `cellCompletePolySpace c k ≤ cellSpaceOn c.refSet V`, or `none` if undefined. -/
-noncomputable def polySubdegree (c : CellType)
+@[expose] noncomputable def polySubdegree (c : CellType)
     (V : Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)) : Option ℕ := by
   classical
   exact if h : cellCompletePolySpace c 0 ≤ cellSpaceOn c.refSet V ∧
@@ -188,7 +188,7 @@ noncomputable def polySubdegree (c : CellType)
 
 /-- The **polynomial superdegree** of `V` on cell `c`: the smallest `k : ℕ` such that
 `cellSpaceOn c.refSet V ≤ cellCompletePolySpace c k`, or `none` if no such `k` exists. -/
-noncomputable def polySuperdegree (c : CellType)
+@[expose] noncomputable def polySuperdegree (c : CellType)
     (V : Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)) : Option ℕ := by
   classical
   exact if h : ∃ k, cellSpaceOn c.refSet V ≤ cellCompletePolySpace c k then some (Nat.find h)
@@ -196,7 +196,7 @@ noncomputable def polySuperdegree (c : CellType)
 
 /-- The **Lagrange subdegree** of `V` on cell `c`: the largest `k : ℕ` such that
 `cellNaturalPolySpace c k ≤ cellSpaceOn c.refSet V`, or `none` if undefined. -/
-noncomputable def lagrangeSubdegree (c : CellType)
+@[expose] noncomputable def lagrangeSubdegree (c : CellType)
     (V : Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)) : Option ℕ := by
   classical
   exact if h : cellNaturalPolySpace c 0 ≤ cellSpaceOn c.refSet V ∧
@@ -205,7 +205,7 @@ noncomputable def lagrangeSubdegree (c : CellType)
 
 /-- The **Lagrange superdegree** of `V` on cell `c`: the smallest `k : ℕ` such that
 `cellSpaceOn c.refSet V ≤ cellNaturalPolySpace c k`, or `none` if no such `k` exists. -/
-noncomputable def lagrangeSuperdegree (c : CellType)
+@[expose] noncomputable def lagrangeSuperdegree (c : CellType)
     (V : Submodule ℝ ((Fin c.topDim → ℝ) → ℝ)) : Option ℕ := by
   classical
   exact if h : ∃ k, cellSpaceOn c.refSet V ≤ cellNaturalPolySpace c k then some (Nat.find h)
@@ -569,7 +569,7 @@ theorem lagrangeSubdegree_pyramidLagrangeSpace_one :
   lagrangeSubdegree_pyramidLagrangeSpace 1
 
 /-- The one-dimensional quadratic bubble space `span { x ↦ x 0 * (1 - x 0) }` on the interval. -/
-def bubbleIntervalSpace : Submodule ℝ ((Fin 1 → ℝ) → ℝ) :=
+@[expose] def bubbleIntervalSpace : Submodule ℝ ((Fin 1 → ℝ) → ℝ) :=
   Submodule.span ℝ {fun x : Fin 1 → ℝ ↦ x 0 * (1 - x 0)}
 
 theorem bubbleIntervalSpace_def :
@@ -632,7 +632,7 @@ theorem lagrangeSuperdegree_bubbleIntervalSpace :
   exact polySuperdegree_bubbleIntervalSpace
 
 /-- The one-dimensional exponential space `span { x ↦ Real.exp (x 0) }` on the interval. -/
-noncomputable def expIntervalSpace : Submodule ℝ ((Fin 1 → ℝ) → ℝ) :=
+@[expose] noncomputable def expIntervalSpace : Submodule ℝ ((Fin 1 → ℝ) → ℝ) :=
   Submodule.span ℝ {fun x : Fin 1 → ℝ ↦ Real.exp (x 0)}
 
 theorem expIntervalSpace_def :

@@ -29,6 +29,7 @@ sources:
     url: "https://arxiv.org/abs/2509.12220"
     source_category: "arxiv"
     arxiv: "2509.12220"
+    arxiv_version: "v2"
     submitted_date: "2026-03-13"
     updated_date: "2026-03-17"
 
@@ -54,14 +55,14 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 
 fidelity:
-  divergences: "See README.md (## Formalization Notes): Appendix A unnumbered subgrid vorticity display omits fourth cross-scale term Pi_> B(omega_>, omega_<) (repaired in four-term identity with constructive counterexample); Appendix C CFL display omits 1/h grid-spacing factor (repaired in waveLeapfrogEnergy2D_nonneg_of_cfl with constructive counterexample waveLeapfrogEnergy2D_cfl_counterexample)."
+  divergences: "See README.md (## Formalization Notes): Appendix A unnumbered subgrid vorticity display omits fourth cross-scale term Pi_> B(omega_>, omega_<) (repaired in four-term identity with constructive counterexample); Appendix C CFL display omits 1/h grid-spacing factor (repaired in waveLeapfrogEnergy2D_nonneg_of_cfl with constructive counterexamples on 2x2 and 256x256 grids); Appendix E uniform PAC generalization bound includes standard Borel measurability and second-countable parameter continuity hypotheses (with topology-free countable variant)."
 
 review:
   status: "agent-reviewed"

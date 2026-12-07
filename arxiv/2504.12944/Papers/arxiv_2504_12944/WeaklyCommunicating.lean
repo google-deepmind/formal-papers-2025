@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luke Fairley, Rob Shone, Peter Jacko,
    Jefferson Huang, "A Bi-Objective Markov Decision Process Design approach to redundancy
-   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v1),
+   allocation with dynamic maintenance for a parallel system", arXiv:2504.12944 (v2),
    https://arxiv.org/abs/2504.12944. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -65,7 +65,7 @@ These results rely only on standard Lean axioms.
 ## Source correspondence
 
 Corresponds to Theorem 1 (`\label{theorem:communicat}`, Section 2.1 lines 275–278) and its proof
-in Appendix A.1 (lines 936–967) of `arXiv:2504.12944v1`
+in Appendix A.1 (lines 936–967) of `arXiv:2504.12944v2`
 (`main_short.tex`).
 
 ## Formalization Notes

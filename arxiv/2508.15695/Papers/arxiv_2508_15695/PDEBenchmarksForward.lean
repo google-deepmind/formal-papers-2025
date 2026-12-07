@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Qifeng Hu, Shamsulhaq Basir, Inanc Senocak,
    "Conditionally adaptive augmented Lagrangian method for physics-informed learning of forward
-   and inverse problems", arXiv:2508.15695 (v1), https://arxiv.org/abs/2508.15695v1. Original
+   and inverse problems", arXiv:2508.15695 (v2), https://arxiv.org/abs/2508.15695v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,12 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2508_15695.Formulation
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.InnerProductSpace.Laplacian
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+import Papers.arxiv_2508_15695.Formulation
 import PaperLib.Probability.BrownianMotion.BesselProcess
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp
@@ -34,7 +34,7 @@ import Mathlib.Tactic.Ring
 # Analytical Forward PDE Benchmark Formulations and Exact Solutions
 
 Formalization of the analytical forward PDE benchmarks from Sections 4.1–4.4 and Appendix B of
-`arXiv:2508.15695v1`:
+`arXiv:2508.15695v2`:
 1. Unsteady composite heat conduction with interface temperature/flux continuity and direct
    second-order PDE verification (§4.1);
 2. Inviscid Burgers transonic rarefaction wave with sonic point, spatial continuity, and explicit
@@ -63,19 +63,18 @@ Formalization of the analytical forward PDE benchmarks from Sections 4.1–4.4 a
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2508.15695v1`):
-- `\label{sec:composite_heat}`,
-  `\label{eq:heat_operators}`: `compositeHeatKappa`, `compositeHeatTemp`, `compositeHeatFlux`,
-  `compositeHeatSource`, `compositeHeatFResidual`, `compositeHeatQResidual`,
+Anchored to `main.tex` (`arXiv:2508.15695v2`):
+- Section 4.1 (`main.tex:585-615`), Eqs. (27a)–(27d): `compositeHeatKappa`, `compositeHeatTemp`,
+  `compositeHeatFlux`, `compositeHeatSource`, `compositeHeatFResidual`, `compositeHeatQResidual`,
   `compositeHeatBResidual`, `compositeHeatIResidual`, `compositeHeat_residuals_zero_left`,
   `compositeHeat_residuals_zero_right`, `compositeHeat_second_order_pde`, `compositeHeat_ic_bc`,
   `compositeHeat_interface_continuity`.
-- `\label{sec:trans_rare}`: `burgersRarefaction`, `burgersRarefaction_ic`,
+- Section 4.2 (`main.tex:713-750`): `burgersRarefaction`, `burgersRarefaction_ic`,
   `burgersRarefaction_bc`, `burgersRarefaction_sonic_point`, `burgersRarefaction_continuous_space`,
   `burgersRarefaction_pde_left`, `burgersRarefaction_pde_fan`, `burgersRarefaction_pde_right`.
-- `\label{sec:1d_poisson}`, `\label{eq:1d_psn_sol}`: `poisson1DSol`,
+- Section 4.3 (`main.tex:835-855`), Eq. (31): `poisson1DSol`,
   `poisson1DSource`, `poisson1DSol_bc`, `poisson1DSol_pde`.
-- `\label{sec:2d_helm}`, `\label{sec:appendixb}`:
+- Section 4.4 (`main.tex:1004-1105`), Appendix B (`main.tex:1526-1569`):
   `helmholtzExact`, `helmholtzExactSource`, `helmholtzExact_contDiff`,
   `helmholtzExact_laplacian_add`, `helmholtzExact_bc`, `helmholtzExact_benchmark_cases`,
   `helmholtzMultiK`, `helmholtzMultiSigma`, `helmholtzMultiCenter`, `helmholtzMultiSource`,
@@ -86,7 +85,7 @@ Anchored to `main.tex` (`arXiv:2508.15695v1`):
 None in the sections formalized in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_15695
 
@@ -610,15 +609,16 @@ theorem helmholtzExact_bc (a₁ a₂ : ℤ) {x : EuclideanSpace ℝ (Fin 2)}
 
 /-- Exact PDE and boundary specialization for the Section 4.4 benchmark (`k = 1`, `(6, 6)`) and
 Appendix B benchmark (`k = 1`, `(1, 4)`). -/
-theorem helmholtzExact_benchmark_cases {x : EuclideanSpace ℝ (Fin 2)}
-    (hx : x 0 = -1 ∨ x 0 = 1 ∨ x 1 = -1 ∨ x 1 = 1) :
+theorem helmholtzExact_benchmark_cases (x : EuclideanSpace ℝ (Fin 2)) :
     (Δ (helmholtzExact 6 6) x + helmholtzExact 6 6 x =
         (1 - 72 * π ^ 2) * helmholtzExact 6 6 x ∧
-      helmholtzExact (6 : ℤ) (6 : ℤ) x = 0) ∧
+      ((x 0 = -1 ∨ x 0 = 1 ∨ x 1 = -1 ∨ x 1 = 1) →
+        helmholtzExact (6 : ℤ) (6 : ℤ) x = 0)) ∧
     (Δ (helmholtzExact 1 4) x + helmholtzExact 1 4 x =
         (1 - 17 * π ^ 2) * helmholtzExact 1 4 x ∧
-      helmholtzExact (1 : ℤ) (4 : ℤ) x = 0) := by
-  refine ⟨⟨?_, helmholtzExact_bc 6 6 hx⟩, ⟨?_, helmholtzExact_bc 1 4 hx⟩⟩
+      ((x 0 = -1 ∨ x 0 = 1 ∨ x 1 = -1 ∨ x 1 = 1) →
+        helmholtzExact (1 : ℤ) (4 : ℤ) x = 0)) := by
+  refine ⟨⟨?_, fun hx ↦ helmholtzExact_bc 6 6 hx⟩, ⟨?_, fun hx ↦ helmholtzExact_bc 1 4 hx⟩⟩
   · have h := helmholtzExact_laplacian_add 1 6 6 x
     rw [helmholtzExactSource] at h
     simpa [one_pow, mul_pow] using h.trans (by ring)

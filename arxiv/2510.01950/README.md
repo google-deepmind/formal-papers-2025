@@ -1,5 +1,7 @@
 # The Log-Sobolev Inequality and Correlation Functions for the Renormalization of 1D Ising Model (`arXiv:2510.01950v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization under standard Lean axioms of Kaiyuan Cui and Fuzhou
 Gong, *The log-Sobolev inequality and correlation functions for the renormalization of 1D Ising
 model* (`arXiv:2510.01950v1`).
@@ -18,7 +20,7 @@ model* (`arXiv:2510.01950v1`).
   estimates (Lemma 4.5) are proved in full. Five claims in Sections 4.1–5.2—Theorem 4.6,
   Theorem 4.7, Corollary 4.8, Theorem 4.9, and Theorem 5.2—do not hold as stated under the paper's
   standing assumptions and are formally disproved under standard Lean axioms (see
-  `## Refuted Key Results` below and `## Formalization Notes`).
+  `## Formalization Notes`).
 - Both renormalization-limit theorems in Section 5—invariance of the renormalized partition
   function $\mathcal{Z}(T) = 1$ (Theorem 5.1) and vanishing two-point lattice correlations
   $\lim_{T\to+\infty}\mathrm{Cov}(\hat{Y}(l,T), \hat{Y}(k,T)) = 0$ (Corollary 5.3)—hold and are
@@ -106,7 +108,7 @@ and `0 < cHat ρ x`) is verified in `Papers.arxiv_2510_01950.exists_joint_standi
 
 ### 2. Formally Refuted Claims
 
-The five results below do not hold as stated under all standing and local hypotheses of the paper and cannot be repaired by a local constant or hypothesis adjustment. Each is formally disproved under standard Lean axioms. Importantly, **neither** of the paper's two renormalization-limit conclusions in Section 5—partition function invariance (Theorem 5.1) and vanishing lattice two-point correlations as $T \to +\infty$ (Corollary 5.3)—requires these refuted bounds; both are proved directly under standard Lean axioms in `PartitionAndCovarianceDisproof.lean` and `LatticeCorrelationAsymptotics.lean`.
+The five results below do not hold as stated under all standing and local hypotheses of the paper and cannot be repaired by a local constant or hypothesis adjustment. Each is formally disproved under standard Lean axioms, with no unproved downstream dependents. Importantly, **neither** of the paper's two renormalization-limit conclusions in Section 5—partition function invariance (Theorem 5.1) and vanishing lattice two-point correlations as $T \to +\infty$ (Corollary 5.3)—requires these refuted bounds; both are proved directly under standard Lean axioms in `PartitionAndCovarianceDisproof.lean` and `LatticeCorrelationAsymptotics.lean`.
 
 ### 2.1 Theorem 4.6 — Finite $n$-mode martingale representation (`tex:1074–1089`)
 
@@ -136,14 +138,14 @@ The five results below do not hold as stated under all standing and local hypoth
 - **Why it fails**: Theorem 4.9 fails both in the small-$T$ regime and in the asymptotic large-$T$, large-$M$, positive-$C(T)$ regime:
   1. **Small-$T$ sign failure**: For $T \ge 1$, the denominator of $C(T)$ (`Papers.arxiv_2510_01950.cRenormConst`) contains $1 - \sqrt{8\pi}\max_i \hat{C}_{x_i}/T$; at $n = 1$, $\kappa = 1$, $\gamma^* = 5$, $M = 2$, $T = 2$, $x_1 = 1/2$, and $u_0 = 0$, all standing and dissipative assumptions hold (including $\hat{c} = \mathcal{K}_{1/2}(1/2,1/2) > 0$), yet $\sqrt{8\pi}\hat{C}_{1/2} = 16 + 2\pi^2/3 > 22$, so $C(2) < 0$ (`Papers.arxiv_2510_01950.cRenormConst_neg_at_two`), whereas $\mathrm{Ent}(\hat{X}(1/2,2)^2) \ge 0$ for $f(z) = z_1$.
   2. **Large-$T$, large-$M$, positive-$C(T)$ failure**: Even restricted to arbitrarily large $T \ge T_0$, arbitrarily large $M \ge M_0$, $T > \sqrt{8\pi}\max_i \hat{C}_{x_i}$, and $C(T) > 0$, choosing $n = 1$, $x_1 = 1/2$, $\kappa = 1$, $T = 64 N^2$, $M = T$, $\gamma^* = T^{10}$, $u_0 = 0$, and $f(z) = z_1$ gives $0 < C(T) \le 12/T^{10}$, whereas comparing $\hat{X}(1/2,T)$ with the corresponding $\varepsilon = 1$ Ornstein–Uhlenbeck process via 20th-moment and Agmon estimates shows $\mathrm{Ent}(\hat{X}(1/2,T)^2) \gtrsim N / T^{10} \gg C(T)$ as $N \to \infty$.
-  (The asymptotic limit $\lim_{T\to+\infty} C(T) = \frac{2}{\gamma^* - 1}$ of the formula `C(T)` itself is valid and proved in `Papers.arxiv_2510_01950.tendsto_cRenormConst`.)
+  (The asymptotic limit $\lim_{T\to+\infty} C(T) = \frac{2}{\gamma^* - 1}$ of the formula `C(T)` itself is valid and proved in `Papers.arxiv_2510_01950.tendsto_cRenormConst`; Theorem 5.1 only adopts the parameter scaling `(4.18)` and is proved directly via Theorems 3.2 and 3.4.)
 - **Lean 4 counterexamples and formalization**: `Papers.arxiv_2510_01950.not_thm_4_8_renormalized_lsi` (`LogSobolevDisproofs.lean`) and `Papers.arxiv_2510_01950.not_thm_4_8_renormalized_lsi_large_T` (`RenormalizedLSILargeTDisproof.lean`).
 
 ### 2.5 Theorem 5.2 — Two-point correlation upper bound (`tex:1445–1451`)
 
 - **Claimed statement**: For distinct $x_1,x_2 \in (0,1)$ (with $n = 2$, so $n^4 = 2^4$),
   $$\bigl|\mathrm{Cov}(X(x_1,T), X(x_2,T))\bigr|^2 \le \left(\frac{e^{(1-\gamma-\varepsilon+4K)T} - 1}{1-\gamma-\varepsilon+4K}\right)^2\,\frac{n^4}{\hat{c}^2}\,\mathcal{K}(x_1,x_1)\mathcal{K}(x_2,x_2).$$
-- **Why it fails**: Derived from the refuted two-point Poincaré inequality (Corollary 4.8 at $n = 2$), the right-hand side remains $O(1)$ whenever $|x_1 - x_2| \asymp \sqrt{\rho}$, whereas the actual Gaussian two-point covariance in the linear regime grows like $\rho^{-1/2}$ as $\rho \downarrow 0$ with $M$ large. Concretely, setting $\varepsilon = 1$, $\delta = 1/2$, $\gamma = 20$, $K = 1$, $T = 1$, $u_0 = 0$, $s = 10^{-6}$, $\rho = s^2 = 10^{-12}$, $M = \rho^{-1} = 10^{12}$, $x_1 = \frac{1}{2} - \frac{s}{2}$, and $x_2 = \frac{1}{2} + \frac{s}{2}$, the $2\times 2$ matrix $\hat{\mathcal{K}}$ satisfies $\hat{c} > 0$ and the right-hand side is strictly less than $2000$, whereas the exact Gaussian covariance satisfies $\mathrm{Cov}(X(x_1,1), X(x_2,1)) \ge 1990$ and hence $\bigl|\mathrm{Cov}(X(x_1,1), X(x_2,1))\bigr|^2 \ge 1990^2 > 2000$.
+- **Why it fails**: Derived from the refuted two-point Poincaré inequality (Corollary 4.8 at $n = 2$), the right-hand side remains $O(1)$ whenever $|x_1 - x_2| \asymp \sqrt{\rho}$, whereas the actual Gaussian two-point covariance in the linear regime grows like $\rho^{-1/2}$ as $\rho \downarrow 0$ with $M$ large. Concretely, setting $\varepsilon = 1$, $\delta = 1/2$, $\gamma = 20$, $K = 1$, $T = 1$, $u_0 = 0$, $s = 10^{-6}$, $\rho = s^2 = 10^{-12}$, $M = \rho^{-1} = 10^{12}$, $x_1 = \frac{1}{2} - \frac{s}{2}$, and $x_2 = \frac{1}{2} + \frac{s}{2}$, the $2\times 2$ matrix $\hat{\mathcal{K}}$ satisfies $\hat{c} > 0$ and the right-hand side is strictly less than $2000$, whereas the exact Gaussian covariance satisfies $\mathrm{Cov}(X(x_1,1), X(x_2,1)) \ge 1990$ and hence $\bigl|\mathrm{Cov}(X(x_1,1), X(x_2,1))\bigr|^2 \ge 1990^2 > 2000$. (Corollary 5.3 is true and proved directly in `Papers.arxiv_2510_01950.tendsto_cov_spdeLatticeRenorm_zero`.)
 - **Lean 4 counterexample and formalization**: `Papers.arxiv_2510_01950.not_thm_6_3_covariance_bound` (`PartitionAndCovarianceDisproof.lean`).
 
 ## Source & Attribution
@@ -155,19 +157,6 @@ The five results below do not hold as stated under all standing and local hypoth
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and the companion [Formalization Notes](#formalization-notes) section are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Joint non-vacuity of all standing model and dissipative hypotheses on genuine infinite-dimensional
-cylindrical Brownian and $L^2(0,1)$ carriers is established in
-`Papers.arxiv_2510_01950.exists_joint_standing_hypotheses` (`LogSobolevDisproofs.lean`). Detailed
-mathematical explanations are given in `## Formalization Notes`.
-
-- **Theorem 4.6** (`The_log-Sobolev_inequality_and_correlation_functions_for_the_renormalization_of_1D_Ising_model.tex:1074`, `arXiv:2510.01950v1`) — formally refuted by `Papers.arxiv_2510_01950.not_thm_finiteresp_clark_ocone` (`## Formalization Notes` §2.1), with no unproved downstream dependents (Theorems 4.7, Corollary 4.8, Theorem 4.9, and Theorem 5.2 are themselves formally refuted below; Theorem 5.1 and Corollary 5.3 are proved directly).
-- **Theorem 4.7** (`The_log-Sobolev_inequality_and_correlation_functions_for_the_renormalization_of_1D_Ising_model.tex:1160`, `arXiv:2510.01950v1`) — formally refuted by `Papers.arxiv_2510_01950.not_thm_logso_inequality` (`## Formalization Notes` §2.2), with no unproved downstream dependents.
-- **Corollary 4.8** (`The_log-Sobolev_inequality_and_correlation_functions_for_the_renormalization_of_1D_Ising_model.tex:1234`, `arXiv:2510.01950v1`) — formally refuted by `Papers.arxiv_2510_01950.not_cor_poinc_inequality` (`## Formalization Notes` §2.3), with no unproved downstream dependents.
-- **Theorem 4.9** (`The_log-Sobolev_inequality_and_correlation_functions_for_the_renormalization_of_1D_Ising_model.tex:1247`, `arXiv:2510.01950v1`) — formally refuted both at $T = 2$ by `Papers.arxiv_2510_01950.not_thm_4_8_renormalized_lsi` and for arbitrarily large $T \ge T_0$, $M \ge M_0$ with $T > \sqrt{8\pi}\max_i \hat{C}_{x_i}$ and $C(T) > 0$ by `Papers.arxiv_2510_01950.not_thm_4_8_renormalized_lsi_large_T` (`## Formalization Notes` §2.4; the asymptotic limit $\lim_{T\to+\infty} C(T) = 2/(\gamma^* - 1)$ of the constant formula itself is formalized in `Papers.arxiv_2510_01950.tendsto_cRenormConst`), with no unproved downstream dependents (Theorem 5.1 only adopts the parameter scaling `(4.18)` and is proved directly via Theorems 3.2 and 3.4).
-- **Theorem 5.2** (`The_log-Sobolev_inequality_and_correlation_functions_for_the_renormalization_of_1D_Ising_model.tex:1445`, `arXiv:2510.01950v1`) — formally refuted by `Papers.arxiv_2510_01950.not_thm_6_3_covariance_bound` (`## Formalization Notes` §2.5), with no unproved downstream dependents (Corollary 5.3 is true and proved directly in `Papers.arxiv_2510_01950.tendsto_cov_spdeLatticeRenorm_zero`).
 
 ## Module & Source Correspondence (`arXiv:2510.01950v1`)
 

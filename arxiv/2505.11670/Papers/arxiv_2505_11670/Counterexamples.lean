@@ -19,20 +19,23 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.Calculus.Deriv.Pow
+import Mathlib.Order.LiminfLimsup
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 
 /-!
-# Erratum 3 Counterexample, Simple AdaNAG Counterexample & Joint Non-Vacuity Witnesses
+# AdaNAG-G, Simple AdaNAG Counterexamples & Joint Non-Vacuity Witnesses
 
 Formalizes on genuine convex smooth real inner product spaces (`ℝ` and
 `EuclideanSpace ℝ (Fin 2)`):
 
-1. **Erratum 3 (`thm:adanag_g`, `cor:adanag_half`)**: replacing `τ₀^2, τ₀` by `θ₀^2, θ₂` from
-   AdaNAG in `R` breaks `cor:adanag_half` at `k = 1` on `EuclideanSpace ℝ (Fin 2)` with
-   `f(u) = (1/400) * u₀^2 + (1/2) * u₁^2`.
+1. **AdaNAG-G (`thm:adanag_g`, `cor:adanag_half`, `lemma:asymptotic_lower_bound_step_size`)**:
+   replacing `τ₀^2, τ₀` by `θ₀^2, θ₂` from AdaNAG in `R` breaks `cor:adanag_half` at `k = 1` on
+   `EuclideanSpace ℝ (Fin 2)` (`adaNAGG_erratum_counterexample`), and on `f ≡ 0` over `ℝ` the
+   step sizes diverge `s_k → +∞` so Mathlib's `ℝ`-valued `liminf` totals to `0 < 1/3` without
+   `IsCoboundedUnder (· ≥ ·)` (`adaNAGG_real_liminf_constant_fun_counterexample`).
 2. **Simple AdaNAG (`alg:AdaNAG-S`, `thm:main_simple`)**: disproves literal line 41 (`60 / 127`
    in `z₁` on `1`-smooth convex Huber over `ℝ`), literal line 55 (`k ↦ k - 2` rational step
    sizes under both `24` and `57 / 2` on `ceFun (1 / 500)`), and the unconditional `24` constant
@@ -42,11 +45,11 @@ Formalizes on genuine convex smooth real inner product spaces (`ℝ` and
    `AdaNAG`, `AdaNAGSimple`, `AdaNAGRelaxed`, `AdaGD` (`corAdagd`), and `AdaNAG-G` (`p = 12` and
    square-root).
 
-See `CounterexamplesAdaNAGGD.lean` for the literal-bound counterexamples to Errata 1a, 1b, 2a, and
-2b. All theorems are proved under standard Lean axioms.
+See `CounterexamplesAdaNAGGD.lean` for the literal-bound AdaNAG and AdaGD counterexamples.
+All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -227,6 +230,103 @@ theorem adaNAGG_erratum_counterexample :
       exact hden_gt
     nlinarith
   exact ⟨by rw [hL₀]; norm_num, hrhs_ub.trans (by norm_num : (11223 : ℝ) < 13251) |>.trans hf1_lb⟩
+
+/-- **Necessity of `IsCoboundedUnder (· ≥ ·)` for the `ℝ`-valued `liminf` in `AdaNAG-G`**:
+on the constant convex `1`-smooth objective `f ≡ 0` (`g ≡ 0`) over `ℝ` with `p = 12` (`L₀ = L = 1`),
+`L_{k+1} = 0` for all `k` and the step sizes diverge (`s_k → +∞`). Consequently the `EReal` lower
+bound `((1 / 3 : ℝ) : EReal) ≤ liminf s_k` holds unconditionally, whereas
+`¬ IsCoboundedUnder (· ≥ ·) atTop s` and Mathlib's totalized `ℝ`-valued `Filter.liminf`
+evaluates `sSup Set.univ = 0 < 1 / 3`. -/
+theorem adaNAGG_real_liminf_constant_fun_counterexample :
+    let f : ℝ → ℝ := fun _ ↦ 0
+    let g : ℝ → ℝ := fun _ ↦ 0
+    let τ := adaNAGGPolyTau 12
+    let α := adaNAGGPolyAlpha 12
+    let B₀ := adaNAGGPolyB0 12
+    let s₀ := (adaNAGGA τ α 0 / (α 0 * τ 0)) * (adaNAGGPolyR 12 / α 1) / 1
+    let s := adaNAGGS f g τ α s₀ B₀ (0 : ℝ)
+    ConvexOn ℝ univ f ∧ TauCeti.HasLipschitzGrad 1 f g ∧ IsMinOn f univ (0 : ℝ) ∧
+      Filter.Tendsto s Filter.atTop Filter.atTop ∧
+      ((1 / (3 * 1) : ℝ) : EReal) ≤ Filter.liminf (fun k : ℕ ↦ (s k : EReal)) Filter.atTop ∧
+      ¬ Filter.IsCoboundedUnder (· ≥ ·) Filter.atTop s ∧
+      Filter.liminf s Filter.atTop = 0 ∧
+      Filter.liminf s Filter.atTop < 1 / (3 * 1) := by
+  intro f g τ α B₀ s₀ s
+  have hconv : ConvexOn ℝ univ f := convexOn_const 0 convex_univ
+  have hsmooth : TauCeti.HasLipschitzGrad 1 f g := by
+    refine TauCeti.hasLipschitzGrad_iff.mpr ⟨zero_le_one, fun x ↦ ?_, fun _ _ ↦ by simp [g]⟩
+    have h0 : innerSL ℝ (g x) = 0 := by simp [g]
+    rw [h0]
+    exact hasFDerivAt_const (0 : ℝ) x
+  have hmin : IsMinOn f univ (0 : ℝ) := fun _ _ ↦ le_rfl
+  have hp : (2 : ℝ) < 12 := by norm_num
+  have hadm := adaNAGGPolyAdmissible hp
+  have hs₀ : 0 < s₀ := hadm.s0_pos zero_lt_one
+  obtain ⟨_, _, _, _, helim, hrlim⟩ :=
+    adaNAGG_poly_convergence_of_le hp zero_lt_one zero_lt_one le_rfl hconv hsmooth (0 : ℝ) hmin
+  have hL_zero : ∀ k : ℕ, adaNAGGL f g τ α s₀ B₀ (0 : ℝ) k = 0 := fun k ↦ by
+    rw [adaNAGGL_def]; exact stepLipEst_of_grad_eq rfl
+  have hs_step : ∀ k : ℕ, s (k + 1) = adaNAGGRs τ α k * s k := fun k ↦ by
+    change adaNAGGS f g τ α s₀ B₀ (0 : ℝ) (k + 1) = _
+    rw [adaNAGGS_succ, hL_zero k, adaMinInv_zero]
+  have hs_prod : ∀ d : ℕ,
+      s (d + 1) = (∏ m ∈ Finset.Ico 1 (d + 1), adaNAGGRs τ α m) * s 1 := fun d ↦ by
+    induction d with
+    | zero => simp
+    | succ d ih =>
+      rw [show d + 1 + 1 = (d + 1) + 1 by omega, hs_step (d + 1), ih,
+        Finset.prod_Ico_succ_top (by omega : 1 ≤ d + 1)]
+      ring
+  let gτ : ℕ → ℝ := fun k ↦ τ k ^ 2 / (τ (k + 1) * (τ (k + 1) - 1))
+  have hgτ_pos : ∀ k, 0 < gτ k := fun k ↦ div_pos (sq_pos_of_pos (hadm.tau_pos k))
+    (mul_pos (hadm.tau_pos (k + 1)) (sub_pos.mpr (hadm.one_lt_tau (k + 1))))
+  have htele : ∀ d : ℕ, ∏ m ∈ Finset.Ico 1 (d + 1), (α m / α (m + 1)) = α 1 / α (d + 1) :=
+    fun d ↦ by
+      induction d with
+      | zero =>
+        rw [zero_add, Finset.Ico_self, Finset.prod_empty, div_self (hadm.alpha_pos 1).ne']
+      | succ d ih =>
+        rw [show d + 1 + 1 = (d + 1) + 1 by omega,
+          Finset.prod_Ico_succ_top (by omega : 1 ≤ d + 1), ih,
+          div_mul_div_cancel₀ (hadm.alpha_pos (d + 1)).ne']
+  have hs1_pos : 0 < s 1 :=
+    adaNAGGS_pos hconv hsmooth.hasFDerivAt hs₀ hadm.alpha_pos hadm.one_lt_tau hadm.B_pos 0 1
+  have hs_lb : ∀ d : ℕ, (α 1 * s 1) * ∏ k ∈ Finset.Ico 1 (d + 1), gτ k ≤ s (d + 1) := by
+    intro d; rw [hs_prod d]
+    have hfac : ∏ m ∈ Finset.Ico 1 (d + 1), adaNAGGRs τ α m =
+        (∏ m ∈ Finset.Ico 1 (d + 1), (α m / α (m + 1))) *
+          ∏ m ∈ Finset.Ico 1 (d + 1), gτ m := by
+      rw [← Finset.prod_mul_distrib]; refine Finset.prod_congr rfl fun m hm ↦ ?_
+      obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (Nat.ne_of_gt (Finset.mem_Ico.mp hm).1)
+      exact adaNAGGRs_succ_eq τ α j
+    rw [hfac, htele d]
+    have ha_le : α 1 ≤ α 1 / α (d + 1) :=
+      le_div_self (hadm.alpha_pos 1).le (hadm.alpha_pos (d + 1)) (hadm.alpha_le_one (d + 1))
+    exact (mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_right ha_le (Finset.prod_nonneg fun k _ ↦ (hgτ_pos k).le))
+      hs1_pos.le).trans_eq' (by ring)
+  have hτ_eq : ∀ k : ℕ, τ k = TauCeti.chambolleDossalWeight 12 (k + 2) := fun k ↦ by
+    dsimp [τ]; rw [adaNAGGPolyTau_def, TauCeti.chambolleDossalWeight_def]; push_cast; ring
+  have hgτ_eq : ∀ k : ℕ, gτ k = TauCeti.chambolleDossalWeight 12 (k + 2) ^ 2 /
+      (TauCeti.chambolleDossalWeight 12 (k + 2 + 1) *
+        (TauCeti.chambolleDossalWeight 12 (k + 2 + 1) - 1)) := fun k ↦ by
+    simp only [gτ, hτ_eq, add_assoc]
+  have hprod : Filter.Tendsto (fun N : ℕ ↦ ∏ k ∈ Finset.Ico 1 N, gτ k)
+      Filter.atTop Filter.atTop := by
+    simpa only [hgτ_eq] using chambolleDossalWeight_prod_tendsto_atTop hp 2
+  have hs_top_shift : Filter.Tendsto (fun d : ℕ ↦ s (d + 1)) Filter.atTop Filter.atTop :=
+    Filter.tendsto_atTop_mono hs_lb ((hprod.comp (Filter.tendsto_add_atTop_nat 1)).const_mul_atTop
+      (mul_pos (hadm.alpha_pos 1) hs1_pos))
+  have hs_top : Filter.Tendsto s Filter.atTop Filter.atTop :=
+    (Filter.tendsto_add_atTop_iff_nat 1).mp hs_top_shift
+  have hlim_zero : Filter.liminf s Filter.atTop = 0 := by
+    have huniv : {a : ℝ | ∀ᶠ n in Filter.atTop, a ≤ s n} = Set.univ :=
+      Set.eq_univ_iff_forall.mpr fun a ↦ hs_top.eventually_ge_atTop a
+    rw [Filter.liminf_eq, huniv, Real.sSup_univ]
+  have hnot_cob : ¬ Filter.IsCoboundedUnder (· ≥ ·) Filter.atTop s := fun hcob ↦ by
+    have hge := hrlim hcob
+    linarith [hlim_zero]
+  exact ⟨hconv, hsmooth, hmin, hs_top, helim, hnot_cob, hlim_zero, by linarith⟩
 
 end Erratum3AdaNAGG
 

@@ -51,7 +51,7 @@ with-replacement multiple-extraction elephant random walk of constant sample siz
 ## Formalization notes
 
 * In `prop_main_2`, the index range in `(D1)`/`(D2)` is `j ∈ Finset.range (k - 1)` (`0 ≤ j ≤ k - 2`)
-  with `2 ≤ k`, correcting the typographical `j ∈ [k] ∪ {0}` in `arXiv:2507.14626v1`.
+  with `2 ≤ k`, correcting the typographical `j ∈ [k] ∪ {0}` in `arXiv:2507.14626v2`.
 * After Proposition 4.2, the paper swaps `f(x) = c x` and `f(x) = c'(1 - x)` between `(C1)` and
   `(C2)` (decreasing `f` satisfies `(C1)` when `p > 1/2`, and increasing `f` satisfies `(C2)` when
   `p < 1/2`); `example_anti_linear_C1` and `example_linear_C2` formalize the mathematically valid

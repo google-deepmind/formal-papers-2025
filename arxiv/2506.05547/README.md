@@ -1,11 +1,13 @@
 # Formalization of `arXiv:2506.05547`: Orbital Stability of Periodic Snoidal Waves for the $\phi^4$-Equation
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *On the orbital stability of periodic snoidal waves for the $\phi^4$-equation*
 - **Author(s)**: B. S. Lonardoni, F. Natali
 - **Copyright**: Copyright © 2025 B. S. Lonardoni, F. Natali (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.05547v2 (`arXiv:2506.05547v2`, 2025-12-19); arXiv math.AP (`klein-gordon-cubic4.tex`)
+- **Source**: https://arxiv.org/abs/2506.05547v4 (`arXiv:2506.05547v4`, 2025-12-19); arXiv math.AP (`klein-gordon-cubic4.tex`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -50,7 +52,7 @@ Root entry point: `Papers.arxiv_2506_05547` ([`Papers/arxiv-2506.05547.lean`](Pa
 
 ## Formalization Notes
 
-Source manuscript: `klein-gordon-cubic4.tex` (*On the orbital stability of periodic snoidal waves for the $\phi^4$-equation*, B. S. Lonardoni and F. Natali, `arXiv:2506.05547v2`, 2025-12-19).
+Source manuscript: `klein-gordon-cubic4.tex` (*On the orbital stability of periodic snoidal waves for the $\phi^4$-equation*, B. S. Lonardoni and F. Natali, `arXiv:2506.05547v4`, 2025-12-19).
 
 All counterexamples and repaired formulations below are formally verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`ErrataSemigroup.lean`](Papers/arxiv_2506_05547/ErrataSemigroup.lean), [`SemigroupC0.lean`](Papers/arxiv_2506_05547/SemigroupC0.lean), [`Errata.lean`](Papers/arxiv_2506_05547/Errata.lean), [`SnoidalCurve.lean`](Papers/arxiv_2506_05547/SnoidalCurve.lean), [`ConstrainedCoercivity.lean`](Papers/arxiv_2506_05547/ConstrainedCoercivity.lean), [`SuperluminalWaves.lean`](Papers/arxiv_2506_05547/SuperluminalWaves.lean), and [`OrbitalStability.lean`](Papers/arxiv_2506_05547/OrbitalStability.lean).
 

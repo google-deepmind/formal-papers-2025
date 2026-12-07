@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Papers.arxiv_2508_17020.Starlike
 # Radius of Full Starlikeness for Bounded Poly-Analytic Functions
 
 This module formalizes Theorem 3.3 of Allu, Biswas, Mandal, and Yanagihara
-(`arXiv:2508.17020v1`) under standard Lean axioms, establishing the radius `r_4 ∈ (0, 1)` of
+(`arXiv:2508.17020v2`) under standard Lean axioms, establishing the radius `r_4 ∈ (0, 1)` of
 sense-preservation (`Complex.IsSensePreservingOn`), univalence (`Set.InjOn`), and full starlikeness
 (`IsFullyStarlikeOn`) for bounded poly-analytic functions `F(z) = ∑_{k=0}^{m-1} \bar{z}^k f_k(z)`
 in the unit disk satisfying `F_z(0) = 1`, `f_k(0) = 0`, `f_k'(0) = 1` (`1 ≤ k < m`), and
@@ -55,13 +55,13 @@ instantiates the theorem on an explicit non-holomorphic bi-analytic function
 ## Source correspondence
 
 Corresponds to Section 3 (Theorem 3.3) of
-`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v1`):
+`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v2`):
 - Theorem 3.3 (, lines 301–323): `theorem_3_3_polyAnalytic_fullyStarlike`,
   `counterexample_theorem_3_3_unit_case`, `bianalytic_fullyStarlike_of_bounded_components`.
 
 ## Formalization Notes
 
-- **Theorem 3.3**: In `arXiv:2508.17020v1`, the statement of Theorem 3.3 omits the
+- **Theorem 3.3**: In `arXiv:2508.17020v2`, the statement of Theorem 3.3 omits the
   non-degeneracy condition `(m, M_0) ≠ (1, 1)`. When `m = 1` and `M_0 = 1`, `F(z) = z` satisfies
   every hypothesis of Theorem 3.3, while the defining radius equation reduces to `1 = 0`, which has
   no root in `(0, 1)`. Adding `¬ (m = 1 ∧ M 0 = 1)` restores existence and uniqueness of

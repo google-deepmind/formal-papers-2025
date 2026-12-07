@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taizo Sadahiro, "A quotient-lifting
    approach to the Hamiltonicity of the cylindrical 5-puzzle graph", arXiv:2507.03926,
-   https://arxiv.org/abs/2507.03926v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.03926v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Combinatorics.SimpleGraph.Paths
 This module formalizes Lemma 1, equations `\eqref{eq:s}`, `\eqref{eq:s'}`,
 `\eqref{eq:w}`, and Table 1 of Taizo Sadahiro's
 *"A quotient-lifting approach to the Hamiltonicity of the cylindrical 5-puzzle graph"*
-(`arXiv:2507.03926v1`, `hamiltonrevise.tex`):
+(`arXiv:2507.03926v3`, `hamiltonrevise.tex`):
 
 1. **One-line permutation encoding and prefix-product bridges**:
    `Perm5Tuple` encoding `Equiv.Perm (Fin 5)` by its 1-line tuple `(σ 0, σ 1, σ 2, σ 3, σ 4)`
@@ -70,7 +70,7 @@ This module formalizes Lemma 1, equations `\eqref{eq:s}`, `\eqref{eq:s'}`,
 
 ## Formalization notes
 
-In `hamiltonrevise.tex:421-424` (`arXiv:2507.03926v1`, proof of Theorem 1), the
+In `hamiltonrevise.tex:421-424` (`arXiv:2507.03926v3`, proof of Theorem 1), the
 $\mathbb{Z}/3\mathbb{Z}$-components of $\phi_G(\widehat{ss'})$ and $\phi_G(\hat{w})$ are written
 as $1$ and $2 \pmod{3}$; because $\hat{\mathtt{L}}$ and $\hat{\mathtt{R}}$ shift by $2$ and $1$
 in $\mathbb{Z}/3\mathbb{Z}$, the exact values are $2$ and $1 \pmod{3}$ (`wordProd_wordSS'Gens`,

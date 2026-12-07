@@ -22,20 +22,20 @@ Sharma (*On structured condition number of rational matrix functions*, `arXiv:25
 1. **Palindromic numerators & folding utilities**: `palB1`, `palB2`, `unstrWeightSum_le_palB2`,
    `l2OpNorm_transpose_le`, `l2OpNorm_conjTranspose_le`, `exists_signs_norm_sum_ge_half`,
    `sum_fin_pal_fold`, and `sum_fin_pal_fold_real`.
-2. **Theorem 3.10** (`\label{thm:Tpal}`): equality characterization
+2. **Theorem 3.10**: equality characterization
    $\kappa^{\mathrm{pal}_T}(\lambda, G) = \kappa(\lambda, G)$ for $\lambda \neq 0$
    (`scond_tPal_eq_ucond_iff`) and $\lambda = 0$ (`scond_tPal_zero_eq`), plus the two-sided
-   bounds $\frac{1}{4} \frac{B_1(\lambda)}{|y^* G'(\lambda) x|} \le
+   bounds $\frac{1}{2} \frac{B_1(\lambda)}{|y^* G'(\lambda) x|} \le
    \kappa^{\mathrm{pal}_T}(\lambda, G) \le \frac{B_1(\lambda)}{|y^* G'(\lambda) x|}$
    (`scond_tPal_bounds`).
 
 ## Source correspondence
 
-- Theorem 3.10 (`\label{thm:Tpal}`): `palB1`, `scond_tPal_eq_ucond_iff`, `scond_tPal_zero_eq`,
+- Theorem 3.10: `palB1`, `scond_tPal_eq_ucond_iff`, `scond_tPal_zero_eq`,
   `scond_tPal_bounds`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -46,10 +46,10 @@ section PalindromicUtilities
 
 variable {d m n : ℕ}
 
-/-- Numerator $B_1(\lambda)$ for $T$-palindromic RMFs (Equation `(3.31)` / `\label{def:b1lam}`):
+/-- Numerator $B_1(\lambda)$ for $T$-palindromic RMFs (Equation `(3.31)`):
 $B_1(\lambda) = \frac{1}{2} \sum_{k=0}^d \left(|\lambda^k + \lambda^{d-k}| +
 c |\lambda^k - \lambda^{d-k}|\right) + \sum_{j=1}^m |w_j(\lambda)|$. -/
-noncomputable def palB1 (d m : ℕ) (G : RationalMatrixFunction d m n)
+@[expose] noncomputable def palB1 (d m : ℕ) (G : RationalMatrixFunction d m n)
     (lam : ℂ) (c : ℝ) : ℝ :=
   (1 / 2 : ℝ) * (∑ k : Fin (d + 1),
     (‖lam ^ k.1 + lam ^ k.rev.1‖ + c * ‖lam ^ k.1 - lam ^ k.rev.1‖)) +
@@ -63,10 +63,10 @@ theorem palB1_def (d m : ℕ) (G : RationalMatrixFunction d m n)
         (‖lam ^ k.1 + lam ^ k.rev.1‖ + c * ‖lam ^ k.1 - lam ^ k.rev.1‖)) +
         ∑ j : Fin m, ‖G.weight j lam‖ := rfl
 
-/-- Numerator $B_2(\lambda)$ for $*$-palindromic RMFs (Equation `(3.37)` / `\label{eq:defb2lam}`):
+/-- Numerator $B_2(\lambda)$ for $*$-palindromic RMFs (Equation `(3.37)`):
 $B_2(\lambda) = \frac{1}{2} \sum_{k=0}^d \left(|\lambda^k + \lambda^{d-k}| +
 |\lambda^k - \lambda^{d-k}|\right) + \sum_{j=1}^m |w_j(\lambda)|$. -/
-noncomputable def palB2 (d m : ℕ) (G : RationalMatrixFunction d m n) (lam : ℂ) : ℝ :=
+@[expose] noncomputable def palB2 (d m : ℕ) (G : RationalMatrixFunction d m n) (lam : ℂ) : ℝ :=
   (1 / 2 : ℝ) * (∑ k : Fin (d + 1),
     (‖lam ^ k.1 + lam ^ k.rev.1‖ + ‖lam ^ k.1 - lam ^ k.rev.1‖)) +
     ∑ j : Fin m, ‖G.weight j lam‖
@@ -80,7 +80,7 @@ theorem palB2_def (d m : ℕ) (G : RationalMatrixFunction d m n) (lam : ℂ) :
 
 theorem palB1_nonneg (G : RationalMatrixFunction d m n) (lam : ℂ) {c : ℝ} (hc : 0 ≤ c) :
     0 ≤ palB1 d m G lam c := by
-  rw [palB1_def]
+  rw [palB1_def d m G]
   refine add_nonneg (mul_nonneg (by norm_num) (Finset.sum_nonneg fun _ _ ↦ ?_))
     (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
   exact add_nonneg (norm_nonneg _) (mul_nonneg hc (norm_nonneg _))
@@ -95,7 +95,7 @@ theorem palB2_nonneg (G : RationalMatrixFunction d m n) (lam : ℂ) :
 $\sum_{k=0}^d |\lambda|^k + \sum_{j=1}^m |w_j(\lambda)| \le B_2(\lambda)$. -/
 theorem unstrWeightSum_le_palB2 (G : RationalMatrixFunction d m n) (lam : ℂ) :
     unstrWeightSum G lam ≤ palB2 d m G lam := by
-  rw [unstrWeightSum_def, palB2_def]
+  rw [unstrWeightSum_def G, palB2_def d m G]
   refine add_le_add ?_ le_rfl
   have h2 : 2 * ∑ k : Fin (d + 1), ‖lam‖ ^ k.1 ≤
       ∑ k : Fin (d + 1), (‖lam ^ k.1 + lam ^ k.rev.1‖ + ‖lam ^ k.1 - lam ^ k.rev.1‖) := by
@@ -310,7 +310,7 @@ theorem sum_fin_pal_fold_real {d : ℕ} (g : Fin (d + 1) → ℝ)
   · norm_num
   · split_ifs <;> simp
 
-/-- **Theorem 3.10** (equality characterization, $\lambda \neq 0$, `\label{thm:Tpal}`):
+/-- **Theorem 3.10** (equality characterization, $\lambda \neq 0$):
 For a $T$-palindromic RMF $G$ of degree $d \ge 1$ and $\lambda \neq 0$,
 $\kappa^{\mathrm{pal}_T}(\lambda, G) = \kappa(\lambda, G)$ if and only if $x^T y = 0$, or
 $\lambda \in \mathbb{R}$ (when $d$ is even), or $\lambda \in \mathbb{R}_{>0}$ (when $d$ is odd). -/
@@ -510,7 +510,7 @@ theorem scond_tPal_eq_ucond_iff (G : RationalMatrixFunction d m n)
       · rw [one_mul]
         exact (hratEx j).choose_spec.2.2
 
-/-- **Theorem 3.10** (equality at $\lambda = 0$, `\label{thm:Tpal}`):
+/-- **Theorem 3.10** (equality at $\lambda = 0$):
 For a $T$-palindromic RMF $G$, $\kappa^{\mathrm{pal}_T}(0, G) = \kappa(0, G)$
 unconditionally. -/
 theorem scond_tPal_zero_eq (G : RationalMatrixFunction d m n)
@@ -554,16 +554,16 @@ theorem scond_tPal_zero_eq (G : RationalMatrixFunction d m n)
   · rw [one_mul]
     exact (hratEx j).choose_spec.2.2
 
-/-- **Theorem 3.10** (two-sided bounds, `\label{eq:Tpal}`):
+/-- **Theorem 3.10** (two-sided bounds):
 For a $T$-palindromic RMF $G$,
-$$\frac{1}{4} \frac{B_1(\lambda)}{|y^* G'(\lambda) x|} \le
+$$\frac{1}{2} \frac{B_1(\lambda)}{|y^* G'(\lambda) x|} \le
 \kappa^{\mathrm{pal}_T}(\lambda, G) \le \frac{B_1(\lambda)}{|y^* G'(\lambda) x|},$$
 where $B_1(\lambda) = \mathrm{palB1}\;d\;m\;G\;\lambda\;c$ and $c = \sqrt{1 - |x^T y|^2}$. -/
 theorem scond_tPal_bounds (G : RationalMatrixFunction d m n) (lam : ℂ)
     (hassump : G.SatisfiesAssumption lam) {x y : EuclideanSpace ℂ (Fin n)}
     (htrip : G.IsEigenTriplet lam x y) :
     let c : ℝ := Real.sqrt (1 - ‖⟪conjVec x, y⟫_ℂ‖ ^ 2)
-    (1 / 4 : ℝ) *
+    (1 / 2 : ℝ) *
         (palB1 d m G lam c / ‖⟪y, (G.derivEval lam).toEuclideanLin x⟫_ℂ‖) ≤
       scond (tPalSet d m n) G lam x y ∧
     scond (tPalSet d m n) G lam x y ≤
@@ -574,17 +574,14 @@ theorem scond_tPal_bounds (G : RationalMatrixFunction d m n) (lam : ℂ)
   have hdenom : 0 < denom :=
     norm_pos_iff.mpr (G.inner_derivEval_ne_zero_of_isSimpleEigenvalue hassump.1 htrip)
   have hc_nonneg : 0 ≤ c := Real.sqrt_nonneg _
+  rw [scond_eq_scondVar tPalSet_isRealSubspace.toIsRealCone G hassump.1 htrip, scondVar_def]
   constructor
-  · let L := Finset.univ.filter (fun k : Fin (d + 1) ↦ k.1 ≤ k.rev.1)
-    have hmemL : ∀ k : Fin (d + 1), k.1 ≤ k.rev.1 → k ∈ L := fun k hk ↦
-      Finset.mem_filter.mpr ⟨Finset.mem_univ k, hk⟩
-    have hS_ex : ∃ S : Matrix (Fin n) (Fin n) ℂ, S.IsSymm ∧ ‖S‖ ≤ 1 ∧ S.toEuclideanLin x = y :=
+  · have hS_ex : ∃ S : Matrix (Fin n) (Fin n) ℂ, S.IsSymm ∧ ‖S‖ ≤ 1 ∧ S.toEuclideanLin x = y :=
       exists_l2OpNorm_le_one_symm_mulVec_eq hx1 hy1
     have hR_ex : ∃ R : Matrix (Fin n) (Fin n) ℂ,
-        IsSkewSymm R ∧ ‖R‖ ≤ 1 ∧ ⟪y, R.toEuclideanLin x⟫_ℂ = (c : ℂ) := by
-      have hmem := (mem_structuredBilinearImage_skewSymm_iff hx1 hy1 (c : ℂ)).mpr
+        IsSkewSymm R ∧ ‖R‖ ≤ 1 ∧ ⟪y, R.toEuclideanLin x⟫_ℂ = (c : ℂ) :=
+      (mem_structuredBilinearImage_skewSymm_iff hx1 hy1 (c : ℂ)).mpr
         (by simp [c, inner_conjVec_symm y x, Real.norm_of_nonneg hc_nonneg])
-      exact hmem
     let S := hS_ex.choose
     let R := hR_ex.choose
     have hS_symm : S.IsSymm := hS_ex.choose_spec.1
@@ -594,229 +591,158 @@ theorem scond_tPal_bounds (G : RationalMatrixFunction d m n) (lam : ℂ)
     have hR_skew : IsSkewSymm R := hR_ex.choose_spec.1
     have hR_norm : ‖R‖ ≤ 1 := hR_ex.choose_spec.2.1
     have hR_yx : ⟪y, R.toEuclideanLin x⟫_ℂ = (c : ℂ) := hR_ex.choose_spec.2.2
-    let I := (L × Fin 2) ⊕ Fin m
-    let f : I → ℂ := fun i ↦ match i with
-      | Sum.inl (k, idx) =>
-        if idx = 0 then
-          ((if k.1.1 < k.1.rev.1 then (1 : ℝ) else 1 / 2) : ℂ) *
-            (lam ^ k.1.1 + lam ^ k.1.rev.1)
-        else
-          ((if k.1.1 < k.1.rev.1 then c else 0) : ℂ) *
-            (lam ^ k.1.1 - lam ^ k.1.rev.1)
-      | Sum.inr j => G.weight j lam
-    have hf_sum : ∑ i : I, ‖f i‖ = palB1 d m G lam c := by
-      rw [Fintype.sum_sum_type, Fintype.sum_prod_type]
-      simp only [Fin.sum_univ_two, f, Fin.isValue, ↓reduceIte, one_ne_zero]
-      have hL_sum : ∑ k : L,
-          (‖((if k.1.1 < k.1.rev.1 then (1 : ℝ) else 1 / 2) : ℂ) *
-              (lam ^ k.1.1 + lam ^ k.1.rev.1)‖ +
-            ‖((if k.1.1 < k.1.rev.1 then c else 0) : ℂ) *
-              (lam ^ k.1.1 - lam ^ k.1.rev.1)‖) =
-          (1 / 2 : ℝ) * ∑ k : Fin (d + 1),
-            (‖lam ^ k.1 + lam ^ k.rev.1‖ + c * ‖lam ^ k.1 - lam ^ k.rev.1‖) := by
-        rw [sum_fin_pal_fold_real _ (fun k ↦ by
-          simp [Fin.rev_rev, norm_sub_rev, add_comm])]
-        rw [← Finset.sum_coe_sort L]
-        refine Finset.sum_congr rfl fun k _ ↦ ?_
-        rw [norm_mul, norm_mul]
-        split_ifs with hlt
-        · rw [Complex.norm_real, Complex.norm_real, Real.norm_of_nonneg zero_le_one,
-            Real.norm_of_nonneg hc_nonneg, one_mul, one_mul]
-        · have heq : k.1.rev = k.1 :=
-            Fin.ext (le_antisymm (not_lt.mp hlt) (Finset.mem_filter.mp k.2).2)
-          rw [heq, sub_self, norm_zero, mul_zero, add_zero, mul_zero, add_zero,
-            Complex.norm_div, norm_one, Complex.norm_ofNat]
-      rw [hL_sum]
-      rfl
-    obtain ⟨σ, hσ_sign, hσ_ge⟩ := exists_signs_norm_sum_ge_half Finset.univ f
-    let a₀ : Fin (d + 1) → ℂ := fun k ↦
-      if hk : k.1 ≤ k.rev.1 then (σ (Sum.inl (⟨k, hmemL k hk⟩, 0)) : ℂ) else 0
-    let a₁ : Fin (d + 1) → ℂ := fun k ↦
-      if hk : k.1 < k.rev.1 then (σ (Sum.inl (⟨k, hmemL k hk.le⟩, 1)) : ℂ) else 0
-    have ha₀_norm : ∀ k : Fin (d + 1), k.1 ≤ k.rev.1 → ‖a₀ k‖ = 1 := fun k hk ↦ by
-      simp only [a₀, dite_eq_left hk, Complex.norm_real, Real.norm_eq_abs, hσ_sign]
-    have ha₁_norm : ∀ k : Fin (d + 1), ‖a₁ k‖ ≤ 1 := fun k ↦ by
-      dsimp only [a₁]; split_ifs with hk
-      · rw [Complex.norm_real, Real.norm_eq_abs, hσ_sign]
-      · simp
-    have ha₁_zero : ∀ k : Fin (d + 1), ¬ k.1 < k.rev.1 → a₁ k = 0 := fun k hk ↦ by
-      simp only [a₁, dite_eq_right hk]
+    let a₀ : Fin (d + 1) → ℂ := fun k ↦ csign (lam ^ k.1 + lam ^ k.rev.1)
+    let a₁ : Fin (d + 1) → ℂ := fun k ↦ csign (lam ^ k.1 - lam ^ k.rev.1)
     let dPoly : Fin (d + 1) → Matrix (Fin n) (Fin n) ℂ := fun k ↦
-      if k.1 ≤ k.rev.1 then
-        (1 / 2 : ℂ) • (a₀ k • S + a₁ k • R)
-      else
-        ((1 / 2 : ℂ) • (a₀ k.rev • S + a₁ k.rev • R))ᵀ
-    let dG : PerturbationTuple d m n := ⟨dPoly, fun j ↦ ((1 / 2 : ℂ) * (σ (Sum.inr j) : ℂ)) • S⟩
+      if k.1 < k.rev.1 then (1 / 2 : ℂ) • (a₀ k • S + a₁ k • R)
+      else if k.rev.1 < k.1 then ((1 / 2 : ℂ) • (a₀ k.rev • S + a₁ k.rev • R))ᵀ
+      else a₀ k • S
+    let dG : PerturbationTuple d m n := ⟨dPoly, fun j ↦ csign (G.weight j lam) • S⟩
     have hdG_pal : dG ∈ tPalSet d m n := by
       refine ⟨fun k ↦ ?_, fun j ↦ hS_symm.smul _⟩
       rcases lt_trichotomy k.1 k.rev.1 with hlt | heq | hgt
-      · have hle : k.1 ≤ k.rev.1 := hlt.le
-        have hnot : ¬ k.rev.1 ≤ k.rev.rev.1 := by rw [Fin.rev_rev]; omega
-        simp only [dG, dPoly, ite_eq_left hle, ite_eq_right hnot, Fin.rev_rev]
-      · have hle : k.1 ≤ k.rev.1 := by omega
-        have hnot1 : ¬ k.1 < k.rev.1 := by omega
-        have hkeq : k.rev = k := Fin.ext heq.symm
-        simp only [dG, dPoly, ite_eq_left hle, ha₁_zero k hnot1, zero_smul, add_zero,
-          Matrix.transpose_smul, hS_symm.eq, hkeq]
-      · have hnot : ¬ k.1 ≤ k.rev.1 := not_le.mpr hgt
-        have hle' : k.rev.1 ≤ k.rev.rev.1 := by rw [Fin.rev_rev]; exact hgt.le
-        simp only [dG, dPoly, ite_eq_right hnot, ite_eq_left hle', Matrix.transpose_transpose]
+      · have hnot1 : ¬ k.rev.1 < k.rev.rev.1 := by rw [Fin.rev_rev]; omega
+        simp only [dG, dPoly, ite_eq_left hlt, ite_eq_right hnot1, Fin.rev_rev]
+      · have hkeq : k.rev = k := Fin.ext heq.symm
+        simp only [dG, dPoly, hkeq, lt_irrefl, ↓reduceIte, Matrix.transpose_smul, hS_symm.eq]
+      · have hnot1 : ¬ k.1 < k.rev.1 := by omega
+        have hlt' : k.rev.1 < k.rev.rev.1 := by rw [Fin.rev_rev]; exact hgt
+        simp only [dG, dPoly, ite_eq_right hnot1, ite_eq_left hgt, ite_eq_left hlt',
+          Matrix.transpose_transpose]
     have hdG_ball : dG.InUnitBall := by
       refine ⟨fun k ↦ ?_, fun j ↦ ?_⟩
-      · have hhalf_bound : ∀ k' : Fin (d + 1), k'.1 ≤ k'.rev.1 →
-            ‖(1 / 2 : ℂ) • (a₀ k' • S + a₁ k' • R)‖ ≤ 1 := by
-          intro k' hk'
+      · have hhalf_bound : ∀ k' : Fin (d + 1),
+            ‖(1 / 2 : ℂ) • (a₀ k' • S + a₁ k' • R)‖ ≤ 1 := fun k' ↦ by
           rw [norm_smul, Complex.norm_div, norm_one, Complex.norm_ofNat]
-          have h1 : ‖a₀ k' • S‖ ≤ 1 := by rw [norm_smul, ha₀_norm k' hk', one_mul]; exact hS_norm
-          have h2 : ‖a₁ k' • R‖ ≤ 1 := by
-            rw [norm_smul]; nlinarith [ha₁_norm k', hR_norm, norm_nonneg R]
-          have h3 : ‖a₀ k' • S + a₁ k' • R‖ ≤ 2 := by
-            linarith [norm_add_le (a₀ k' • S) (a₁ k' • R)]
-          linarith
+          have h1 : ‖a₀ k' • S‖ ≤ 1 := by rw [norm_smul, norm_csign, one_mul]; exact hS_norm
+          have h2 : ‖a₁ k' • R‖ ≤ 1 := by rw [norm_smul, norm_csign, one_mul]; exact hR_norm
+          linarith [norm_add_le (a₀ k' • S) (a₁ k' • R)]
         dsimp only [dG, dPoly]
-        split_ifs with hk
-        · exact hhalf_bound k hk
-        · exact (l2OpNorm_transpose_le _).trans
-            (hhalf_bound k.rev (by rw [Fin.rev_rev]; omega))
-      · dsimp only [dG]
-        rw [norm_smul, norm_mul, Complex.norm_div, norm_one, Complex.norm_ofNat,
-          Complex.norm_real, Real.norm_eq_abs, hσ_sign, mul_one]
-        nlinarith [hS_norm, norm_nonneg S]
-    have heval_eq :
-        ⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ = (1 / 2 : ℂ) * ∑ i : I, (σ i : ℂ) * f i := by
-      rw [inner_evalAt_eq]
-      rw [Fintype.sum_sum_type, Fintype.sum_prod_type, mul_add]
-      simp only [Fin.sum_univ_two, f, Fin.isValue, ↓reduceIte, one_ne_zero]
-      congr 1
-      · let g : Fin (d + 1) → ℂ := fun k ↦
-          if k.1 < k.rev.1 then
-            a₀ k * (lam ^ k.1 + lam ^ k.rev.1) + a₁ k * (c : ℂ) * (lam ^ k.1 - lam ^ k.rev.1)
-          else if k.rev.1 < k.1 then
-            a₀ k.rev * (lam ^ k.rev.1 + lam ^ k.1) +
-              a₁ k.rev * (c : ℂ) * (lam ^ k.rev.1 - lam ^ k.1)
-          else
-            a₀ k * (lam ^ k.1 + lam ^ k.rev.1)
-        have hfold := sum_fin_pal_fold g (fun k ↦ by
-          rcases lt_trichotomy k.1 k.rev.1 with hlt | heq | hgt
-          · have hnot : ¬ k.rev.1 < k.rev.rev.1 := by rw [Fin.rev_rev]; omega
-            simp only [g, ite_eq_left hlt, ite_eq_right hnot, Fin.rev_rev]
-          · have hkeq : k.rev = k := Fin.ext heq.symm
-            rw [hkeq]
-          · have hnot : ¬ k.1 < k.rev.1 := by omega
-            have hlt' : k.rev.1 < k.rev.rev.1 := by rw [Fin.rev_rev]; exact hgt
-            simp only [g, ite_eq_right hnot, ite_eq_left hgt, ite_eq_left hlt', Fin.rev_rev])
-        have hLHS : ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ =
-            (1 / 4 : ℂ) * ∑ k : Fin (d + 1), g k := by
-          have hpair_sum :
-              (2 : ℂ) * ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ =
-                ∑ k : Fin (d + 1),
-                  (lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ +
-                    lam ^ k.rev.1 * ⟪y, (dG.dPoly k.rev).toEuclideanLin x⟫_ℂ) := by
-            have hrev_sum :
-                ∑ k : Fin (d + 1), lam ^ k.rev.1 * ⟪y, (dG.dPoly k.rev).toEuclideanLin x⟫_ℂ =
-                  ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ :=
-              Equiv.sum_comp Fin.revPerm (fun k : Fin (d + 1) ↦
-                lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ)
-            rw [Finset.sum_add_distrib, hrev_sum, two_mul]
-          have hplain_inner : ∀ u v : ℂ,
-              ⟪y, ((1 / 2 : ℂ) • (u • S + v • R)).toEuclideanLin x⟫_ℂ =
-                (1 / 2 : ℂ) * (u + v * (c : ℂ)) := fun u v ↦ by
-            simp only [map_smul, map_add, LinearMap.smul_apply, LinearMap.add_apply,
-              inner_smul_right, inner_add_right, hS_yx, hR_yx, mul_one]
-          have htrans_inner : ∀ u v : ℂ,
-              ⟪y, (((1 / 2 : ℂ) • (u • S + v • R))ᵀ).toEuclideanLin x⟫_ℂ =
-                (1 / 2 : ℂ) * (u - v * (c : ℂ)) := fun u v ↦ by
-            have hT : (((1 / 2 : ℂ) • (u • S + v • R))ᵀ) =
-                (1 / 2 : ℂ) • (u • S + (-v) • R) := by
-              rw [Matrix.transpose_smul, Matrix.transpose_add, Matrix.transpose_smul,
-                Matrix.transpose_smul, hS_symm.eq, hR_skew, smul_neg, neg_smul]
-            rw [hT, hplain_inner]
-            ring
-          have hterm : ∀ k : Fin (d + 1),
-              lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ +
-                lam ^ k.rev.1 * ⟪y, (dG.dPoly k.rev).toEuclideanLin x⟫_ℂ =
-                  (1 / 2 : ℂ) * g k := by
-            intro k
-            rcases lt_trichotomy k.1 k.rev.1 with hlt | heq | hgt
-            · have hle : k.1 ≤ k.rev.1 := hlt.le
-              have hnot : ¬ k.rev.1 ≤ k.rev.rev.1 := by rw [Fin.rev_rev]; omega
-              simp only [g, dG, dPoly, ite_eq_left hle, ite_eq_right hnot, ite_eq_left hlt,
-                Fin.rev_rev, hplain_inner, htrans_inner]
-              ring
-            · have hle : k.1 ≤ k.rev.1 := by omega
-              have hnot1 : ¬ k.1 < k.rev.1 := by omega
-              have hkeq : k.rev = k := Fin.ext heq.symm
-              have hdPoly_eq : ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ = (1 / 2 : ℂ) * a₀ k := by
-                simp only [dG, dPoly, ite_eq_left hle, ha₁_zero k hnot1, hplain_inner]
-                ring
-              have hdPoly_rev_eq :
-                  ⟪y, (dG.dPoly k.rev).toEuclideanLin x⟫_ℂ = (1 / 2 : ℂ) * a₀ k := by
-                rw [hkeq]; exact hdPoly_eq
-              have hg_eq : g k = a₀ k * (lam ^ k.1 + lam ^ k.rev.1) := by
-                simp only [g, ite_eq_right hnot1, hkeq, lt_irrefl, ↓reduceIte]
-              rw [hdPoly_eq, hdPoly_rev_eq, hg_eq, hkeq]
-              ring
-            · have hnot1 : ¬ k.1 < k.rev.1 := by omega
-              have hnot2 : ¬ k.1 ≤ k.rev.1 := not_le.mpr hgt
-              have hle' : k.rev.1 ≤ k.rev.rev.1 := by rw [Fin.rev_rev]; exact hgt.le
-              simp only [g, dG, dPoly, ite_eq_right hnot1, ite_eq_right hnot2, ite_eq_left hle',
-                ite_eq_left hgt, hplain_inner, htrans_inner]
-              ring
-          calc ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ
-              = (1 / 2 : ℂ) * ((2 : ℂ) *
-                  ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ) := by ring
-            _ = (1 / 2 : ℂ) * ∑ k : Fin (d + 1), (1 / 2 : ℂ) * g k := by
-                rw [hpair_sum, Finset.sum_congr rfl fun k _ ↦ hterm k]
-            _ = (1 / 4 : ℂ) * ∑ k : Fin (d + 1), g k := by
-                rw [← Finset.mul_sum]; ring
-        have hquarter_g : (1 / 4 : ℂ) * ∑ k : Fin (d + 1), g k =
-            (1 / 2 : ℂ) * ((1 / 2 : ℂ) * ∑ k : Fin (d + 1), g k) := by ring
-        rw [hLHS, hquarter_g, hfold, ← Finset.sum_coe_sort L]
-        congr 1
-        refine Finset.sum_congr rfl fun k _ ↦ ?_
-        have hk_le : k.1.1 ≤ k.1.rev.1 := (Finset.mem_filter.mp k.2).2
-        have ha₀_k : a₀ k.1 = (σ (Sum.inl (k, 0)) : ℂ) := by
-          simp only [a₀, dite_eq_left hk_le]
-        split_ifs with hlt
-        · have ha₁_k : a₁ k.1 = (σ (Sum.inl (k, 1)) : ℂ) := by
-            simp only [a₁, dite_eq_left hlt]
-          simp only [g, ite_eq_left hlt, ha₀_k, ha₁_k, Complex.ofReal_one, one_mul]
-          ring
-        · have heq : k.1.rev = k.1 := Fin.ext (le_antisymm (not_lt.mp hlt) hk_le)
-          simp only [g, ite_eq_right hlt, ha₀_k, heq, lt_irrefl, ↓reduceIte, sub_self,
-            mul_zero, add_zero]
-          ring
-      · rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun j _ ↦ ?_
-        simp only [dG, map_smul, LinearMap.smul_apply, inner_smul_right, hS_yx, mul_one]
-        ring
+        split_ifs
+        · exact hhalf_bound k
+        · exact (l2OpNorm_transpose_le _).trans (hhalf_bound k.rev)
+        · rw [norm_smul, norm_csign, one_mul]; exact hS_norm
+      · dsimp only [dG]; rw [norm_smul, norm_csign, one_mul]; exact hS_norm
+    let rPoly : ℝ := ∑ k : Fin (d + 1),
+      (if k.1 = k.rev.1 then (1 / 2 : ℝ) else 1 / 4) *
+        (‖lam ^ k.1 + lam ^ k.rev.1‖ + c * ‖lam ^ k.1 - lam ^ k.rev.1‖)
+    have hrPoly_nonneg : 0 ≤ rPoly := Finset.sum_nonneg fun k _ ↦
+      mul_nonneg (by split_ifs <;> norm_num)
+        (add_nonneg (norm_nonneg _) (mul_nonneg hc_nonneg (norm_nonneg _)))
+    have hpoly_val : ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ =
+        (rPoly : ℂ) := by
+      have hplain : ∀ u v : ℂ, ⟪y, ((1 / 2 : ℂ) • (u • S + v • R)).toEuclideanLin x⟫_ℂ =
+          (1 / 2 : ℂ) * (u + v * (c : ℂ)) := fun u v ↦ by
+        simp only [map_smul, map_add, LinearMap.smul_apply, LinearMap.add_apply,
+          inner_smul_right, inner_add_right, hS_yx, hR_yx, mul_one]
+      have htrans : ∀ u v : ℂ, ⟪y, (((1 / 2 : ℂ) • (u • S + v • R))ᵀ).toEuclideanLin x⟫_ℂ =
+          (1 / 2 : ℂ) * (u - v * (c : ℂ)) := fun u v ↦ by
+        have hT : (((1 / 2 : ℂ) • (u • S + v • R))ᵀ) = (1 / 2 : ℂ) • (u • S + (-v) • R) := by
+          rw [Matrix.transpose_smul, Matrix.transpose_add, Matrix.transpose_smul,
+            Matrix.transpose_smul, hS_symm.eq, hR_skew, smul_neg, neg_smul]
+        rw [hT, hplain]; ring
+      have hrev_sum : ∑ k : Fin (d + 1), lam ^ k.rev.1 * ⟪y, (dG.dPoly k.rev).toEuclideanLin x⟫_ℂ =
+          ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ :=
+        Equiv.sum_comp Fin.revPerm (fun k ↦ lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ)
+      have hterm : ∀ k : Fin (d + 1),
+          lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ +
+            lam ^ k.rev.1 * ⟪y, (dG.dPoly k.rev).toEuclideanLin x⟫_ℂ =
+            (2 : ℂ) * ((if k.1 = k.rev.1 then (1 / 2 : ℝ) else 1 / 4 : ℝ) : ℂ) *
+              ((‖lam ^ k.1 + lam ^ k.rev.1‖ + c * ‖lam ^ k.1 - lam ^ k.rev.1‖ : ℝ) : ℂ) := by
+        intro k
+        rcases lt_trichotomy k.1 k.rev.1 with hlt | heq | hgt
+        · have hne : k.1 ≠ k.rev.1 := hlt.ne
+          have hnot1 : ¬ k.rev.1 < k.rev.rev.1 := by rw [Fin.rev_rev]; omega
+          simp only [dG, dPoly, ite_eq_left hlt, ite_eq_right hnot1,
+            ite_eq_right hne, Fin.rev_rev, hplain, htrans]
+          have h1 : (lam ^ k.1 + lam ^ k.rev.1) * a₀ k = (‖lam ^ k.1 + lam ^ k.rev.1‖ : ℂ) :=
+            self_mul_csign _
+          have h2 : (lam ^ k.1 - lam ^ k.rev.1) * a₁ k = (‖lam ^ k.1 - lam ^ k.rev.1‖ : ℂ) :=
+            self_mul_csign _
+          calc lam ^ k.1 * ((1 / 2 : ℂ) * (a₀ k + a₁ k * (c : ℂ))) +
+                lam ^ k.rev.1 * ((1 / 2 : ℂ) * (a₀ k - a₁ k * (c : ℂ)))
+              = (1 / 2 : ℂ) * ((lam ^ k.1 + lam ^ k.rev.1) * a₀ k +
+                  (c : ℂ) * ((lam ^ k.1 - lam ^ k.rev.1) * a₁ k)) := by ring
+            _ = (1 / 2 : ℂ) * ((‖lam ^ k.1 + lam ^ k.rev.1‖ : ℂ) +
+                  (c : ℂ) * (‖lam ^ k.1 - lam ^ k.rev.1‖ : ℂ)) := by rw [h1, h2]
+            _ = _ := by push_cast; ring
+        · have hkeq : k.rev = k := Fin.ext heq.symm
+          simp only [dG, dPoly, hkeq, lt_irrefl, ↓reduceIte, map_smul, LinearMap.smul_apply,
+            inner_smul_right, hS_yx, mul_one, sub_self, norm_zero, mul_zero, add_zero]
+          have h1 : (lam ^ k.1 + lam ^ k.1) * a₀ k = (‖lam ^ k.1 + lam ^ k.1‖ : ℂ) := by
+            have hsum : lam ^ k.1 + lam ^ k.rev.1 = lam ^ k.1 + lam ^ k.1 := by rw [hkeq]
+            change (lam ^ k.1 + lam ^ k.1) * csign (lam ^ k.1 + lam ^ k.rev.1) = _
+            rw [hsum]; exact self_mul_csign _
+          calc lam ^ k.1 * a₀ k + lam ^ k.1 * a₀ k
+              = (lam ^ k.1 + lam ^ k.1) * a₀ k := by ring
+            _ = (‖lam ^ k.1 + lam ^ k.1‖ : ℂ) := h1
+            _ = _ := by push_cast; ring
+        · have hne : k.1 ≠ k.rev.1 := hgt.ne'
+          have hnot1 : ¬ k.1 < k.rev.1 := by omega
+          have hlt' : k.rev.1 < k.rev.rev.1 := by rw [Fin.rev_rev]; exact hgt
+          simp only [dG, dPoly, ite_eq_right hnot1, ite_eq_left hgt, ite_eq_left hlt',
+            ite_eq_right hne, hplain, htrans]
+          have h1 : (lam ^ k.rev.1 + lam ^ k.1) * a₀ k.rev =
+              (‖lam ^ k.1 + lam ^ k.rev.1‖ : ℂ) := by
+            change (lam ^ k.rev.1 + lam ^ k.1) * csign (lam ^ k.rev.1 + lam ^ k.rev.rev.1) = _
+            rw [Fin.rev_rev, self_mul_csign, add_comm (lam ^ k.rev.1)]
+          have h2 : (lam ^ k.rev.1 - lam ^ k.1) * a₁ k.rev =
+              (‖lam ^ k.1 - lam ^ k.rev.1‖ : ℂ) := by
+            change (lam ^ k.rev.1 - lam ^ k.1) * csign (lam ^ k.rev.1 - lam ^ k.rev.rev.1) = _
+            rw [Fin.rev_rev, self_mul_csign, norm_sub_rev]
+          calc lam ^ k.1 * ((1 / 2 : ℂ) * (a₀ k.rev - a₁ k.rev * (c : ℂ))) +
+                lam ^ k.rev.1 * ((1 / 2 : ℂ) * (a₀ k.rev + a₁ k.rev * (c : ℂ)))
+              = (1 / 2 : ℂ) * ((lam ^ k.rev.1 + lam ^ k.1) * a₀ k.rev +
+                  (c : ℂ) * ((lam ^ k.rev.1 - lam ^ k.1) * a₁ k.rev)) := by ring
+            _ = (1 / 2 : ℂ) * ((‖lam ^ k.1 + lam ^ k.rev.1‖ : ℂ) +
+                  (c : ℂ) * (‖lam ^ k.1 - lam ^ k.rev.1‖ : ℂ)) := by rw [h1, h2]
+            _ = _ := by push_cast; ring
+      have h2sum : (2 : ℂ) * ∑ k : Fin (d + 1), lam ^ k.1 * ⟪y, (dG.dPoly k).toEuclideanLin x⟫_ℂ =
+          (2 : ℂ) * (rPoly : ℂ) := by
+        rw [two_mul]
+        conv_lhs => rhs; rw [← hrev_sum]
+        rw [← Finset.sum_add_distrib, Finset.sum_congr rfl fun k _ ↦ hterm k]
+        simp only [rPoly, Complex.ofReal_sum, Complex.ofReal_mul, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun k _ ↦ by push_cast; ring
+      exact mul_left_cancel₀ two_ne_zero h2sum
+    have hrat_val : ∑ j : Fin m, G.weight j lam * ⟪y, (dG.dRat j).toEuclideanLin x⟫_ℂ =
+        ((∑ j : Fin m, ‖G.weight j lam‖ : ℝ) : ℂ) := by
+      rw [Complex.ofReal_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      simp only [dG, map_smul, LinearMap.smul_apply, inner_smul_right, hS_yx, mul_one,
+        self_mul_csign]
+    have hnorm_ge : (1 / 2 : ℝ) * palB1 d m G lam c ≤
+        ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ := by
+      have hev_real : ⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ =
+          ((rPoly + ∑ j : Fin m, ‖G.weight j lam‖ : ℝ) : ℂ) := by
+        rw [inner_evalAt_eq, hpoly_val, hrat_val, Complex.ofReal_add]
+      have hval_nonneg : 0 ≤ rPoly + ∑ j : Fin m, ‖G.weight j lam‖ :=
+        add_nonneg hrPoly_nonneg (Finset.sum_nonneg fun _ _ ↦ norm_nonneg _)
+      rw [hev_real, Complex.norm_real, Real.norm_of_nonneg hval_nonneg, palB1_def]
+      have hpoly_le : (1 / 2 : ℝ) * ((1 / 2 : ℝ) * ∑ k : Fin (d + 1),
+          (‖lam ^ k.1 + lam ^ k.rev.1‖ + c * ‖lam ^ k.1 - lam ^ k.rev.1‖)) ≤ rPoly := by
+        rw [← mul_assoc, Finset.mul_sum]
+        refine Finset.sum_le_sum fun k _ ↦ mul_le_mul_of_nonneg_right
+          (by split_ifs <;> norm_num)
+          (add_nonneg (norm_nonneg _) (mul_nonneg hc_nonneg (norm_nonneg _)))
+      have hrat_le : (1 / 2 : ℝ) * ∑ j : Fin m, ‖G.weight j lam‖ ≤
+          ∑ j : Fin m, ‖G.weight j lam‖ := by
+        linarith [Finset.sum_nonneg (s := (Finset.univ : Finset (Fin m)))
+          fun j _ ↦ norm_nonneg (G.weight j lam)]
+      linarith
     have hle_sup : ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ ≤
         sSup {r : ℝ | ∃ dG' ∈ tPalSet d m n, dG'.InUnitBall ∧
           r = ‖⟪y, (dG'.evalAt G lam).toEuclideanLin x⟫_ℂ‖} :=
       le_csSup (scond_set_nonempty_bddAbove tPalSet_isRealSubspace.zero_mem G lam hx1 hy1).2
         ⟨dG, hdG_pal, hdG_ball, rfl⟩
-    have hnorm_half : ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ =
-        (1 / 2 : ℝ) * ‖∑ i : I, (σ i : ℂ) * f i‖ := by
-      rw [heval_eq, norm_mul, Complex.norm_div, norm_one, Complex.norm_ofNat]
-    have hquarter : (1 / 4 : ℝ) * palB1 d m G lam c ≤
-        ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ := by
-      rw [hnorm_half, ← hf_sum]
-      linarith [hσ_ge]
-    calc (1 / 4 : ℝ) * (palB1 d m G lam c / denom)
-        = ((1 / 4 : ℝ) * palB1 d m G lam c) / denom := by ring
+    calc (1 / 2 : ℝ) * (palB1 d m G lam c / denom)
+        = ((1 / 2 : ℝ) * palB1 d m G lam c) / denom := by ring
       _ ≤ ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ / denom :=
-          div_le_div_of_nonneg_right hquarter hdenom.le
-      _ ≤ scond (tPalSet d m n) G lam x y := by
-          change ‖⟪y, (dG.evalAt G lam).toEuclideanLin x⟫_ℂ‖ / denom ≤
-            sSup {r : ℝ | ∃ dG' ∈ tPalSet d m n, dG'.InUnitBall ∧
-              r = ‖⟪y, (dG'.evalAt G lam).toEuclideanLin x⟫_ℂ‖} / denom
-          exact div_le_div_of_nonneg_right hle_sup hdenom.le
-  · obtain ⟨dG, hdG_pal, hdG_ball, hsup_eq⟩ :=
-      exists_scond_attained tPalSet_isRealSubspace G lam x y
-    change sSup {r : ℝ | ∃ dG' ∈ tPalSet d m n, dG'.InUnitBall ∧
-      r = ‖⟪y, (dG'.evalAt G lam).toEuclideanLin x⟫_ℂ‖} / denom ≤ palB1 d m G lam c / denom
-    rw [hsup_eq]
-    refine div_le_div_of_nonneg_right ?_ hdenom.le
+          div_le_div_of_nonneg_right hnorm_ge hdenom.le
+      _ ≤ _ := div_le_div_of_nonneg_right hle_sup hdenom.le
+  · refine div_le_div_of_nonneg_right ?_ hdenom.le
+    refine Real.sSup_le ?_ (palB1_nonneg G lam hc_nonneg)
+    rintro _ ⟨dG, hdG_pal, hdG_ball, rfl⟩
     rw [inner_evalAt_eq]
     let S : Fin (d + 1) → Matrix (Fin n) (Fin n) ℂ := fun k ↦
       (1 / 2 : ℂ) • (dG.dPoly k + (dG.dPoly k)ᵀ)

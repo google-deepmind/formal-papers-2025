@@ -1,5 +1,7 @@
 # Testing Suffixient Sets (`arXiv:2506.08225`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 (`v4.36.0`) formalization of Davide Cenzato, Francisco Olivares, and Nicola Prezza,
 *"Testing Suffixient Sets"* (`arXiv:2506.08225`), proving every compiled definition, observation,
 lemma, corollary, and linear-time/linear-space algorithm from `main.tex`
@@ -15,7 +17,7 @@ standard Lean axioms together with the corresponding repairs used across all dow
 - **Title**: *Testing Suffixient Sets*
 - **Author(s)**: Davide Cenzato, Francisco Olivares, Nicola Prezza
 - **Copyright**: Copyright © 2025 Davide Cenzato, Francisco Olivares, Nicola Prezza (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.08225 (`arXiv:2506.08225`)
+- **Source**: https://arxiv.org/abs/2506.08225 (`arXiv:2506.08225v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

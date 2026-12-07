@@ -46,7 +46,8 @@ This module formalizes Sections 2 and 3 of Bruno Monteiro and Vinicius dos Santo
   `if l = r` check at `main.tex:430` and verification of Figure 1 (`fig:concat_example`).
 * `extendSuffixRange_eq_suffixRange`, `extendSuffixRangeQ_queries_le` (`lem:extend_sr`).
 * `removeSuffixRange_eq`, `removePrefixRange_eq` (`lem:remove_from_pattern`).
-* `editOccurringInsert_eq`, `editOccurringDelete_eq`, `editOccurringInsertQ_queries_le`,
+* `editOccurringInsert_eq`, `editOccurringDelete_eq`, `eval_editOccurringInsertQ`,
+  `eval_editOccurringDeleteQ`, `editOccurringInsertQ_queries_le`,
   `editOccurringDeleteQ_queries_le` (`th:edit`).
 -/
 
@@ -628,21 +629,54 @@ theorem concatRangeQ_queries_le {n : ℕ} {srA : ℕ × ℕ} (hhi : srA.2 ≤ n)
   have hlog : Nat.log 2 (srA.2 - srA.1) ≤ Nat.log 2 n := Nat.log_mono_right (by omega)
   omega
 
-/-- Literal transcription of Algorithm 1 (`alg:concat`, `main.tex:404-434`), including the
-literal final test `if l = r` at `main.tex:430` where `(l, r)` are the loop bounds after the
-second `while l < r` loop terminates. -/
+/-- Literal two-variable `while l < r` binary-search loop returning the final `(l, r)` pair on
+termination (`alg:concat`, `main.tex:405-412, 418-425`). -/
+def lowerBoundPair (t : ℕ → Bool) (l r : ℕ) : ℕ × ℕ :=
+  if _ : l < r then
+    let m := (l + r) / 2
+    if t m then lowerBoundPair t (m + 1) r else lowerBoundPair t l m
+  else
+    (l, r)
+termination_by r - l
+decreasing_by all_goals omega
+
+/-- When `r ≤ l`, `lowerBoundPair` terminates immediately returning `(l, r)`. -/
+theorem lowerBoundPair_of_ge (t : ℕ → Bool) {l r : ℕ} (hle : r ≤ l) :
+    lowerBoundPair t l r = (l, r) := by
+  rw [lowerBoundPair, dite_eq_right (Nat.not_lt.mpr hle)]
+
+/-- Whenever `l ≤ r` initially, the `while l < r` loop terminates with `l = r`. -/
+theorem lowerBoundPair_eq_of_le (t : ℕ → Bool) {l r : ℕ} (hlr : l ≤ r) :
+    (lowerBoundPair t l r).1 = (lowerBoundPair t l r).2 := by
+  fun_induction lowerBoundPair t l r with
+  | case1 _ _ _ _ _ ihR => exact ihR (by omega)
+  | case2 _ _ _ _ _ ihL => exact ihL (by omega)
+  | case3 _ _ _ => omega
+
+/-- Literal transcription of Algorithm 1 (`alg:concat`, `main.tex:404-434`), executing both
+two-variable `while l < r` loops and checking the literal final test `if l = r` at
+`main.tex:430` on the final `(l, r)` pair from the second `while l < r` loop. -/
 def concatRangeLiteral (T : List α) (lenA : ℕ) (srA srB : ℕ × ℕ) : ℕ × ℕ :=
-  let first := lowerBound (concatProbe T lenA srB.1) srA.1 srA.2
-  let last := lowerBound (concatProbe T lenA srB.2) srA.1 srA.2
-  let l := last
-  let r := last
+  let first := (lowerBoundPair (concatProbe T lenA srB.1) srA.1 srA.2).1
+  let (l, r) := lowerBoundPair (concatProbe T lenA srB.2) srA.1 srA.2
+  let last := l
   if l = r then (0, 0) else (first, last)
 
-/-- Counterexample lemma for `alg:concat:430`: the literal test `if l = r` after `while l < r`
-always evaluates to `true`, returning `(0, 0)` even when `A ++ B` occurs in `T`. -/
-theorem alg_concat_literal_always_empty (T : List α) (lenA : ℕ) (srA srB : ℕ × ℕ) :
+/-- Unfolding equation for `concatRangeLiteral`. -/
+theorem concatRangeLiteral_eq (T : List α) (lenA : ℕ) (srA srB : ℕ × ℕ) :
+    concatRangeLiteral T lenA srA srB =
+      let first := (lowerBoundPair (concatProbe T lenA srB.1) srA.1 srA.2).1
+      let (l, r) := lowerBoundPair (concatProbe T lenA srB.2) srA.1 srA.2
+      if l = r then (0, 0) else (first, l) := by rfl
+
+/-- Counterexample lemma for `alg:concat:430`: whenever `srA.1 ≤ srA.2` initially, the second
+`while l < r` loop terminates with `l = r`, so the literal test `if l = r` evaluates to `true`
+and returns `(0, 0)` even when `A ++ B` occurs in `T`. -/
+theorem alg_concat_literal_always_empty (T : List α) (lenA : ℕ) {srA : ℕ × ℕ}
+    (hsrA : srA.1 ≤ srA.2) (srB : ℕ × ℕ) :
     concatRangeLiteral T lenA srA srB = (0, 0) := by
-  simp [concatRangeLiteral]
+  dsimp only [concatRangeLiteral]
+  rw [ite_eq_left (lowerBoundPair_eq_of_le (concatProbe T lenA srB.2) hsrA)]
 
 /-- Worked example from Figure 1 (`fig:concat_example`, `main.tex:339-378`):
 encoding `'a' ↦ 0, 'b' ↦ 1, 'c' ↦ 2` for `S = "abacabababaaca"`, we verify the exact 14-entry
@@ -681,7 +715,7 @@ theorem fig_concat_example :
   have hcat : concatRange T A.length (2, 6) (8, 12) = (3, 5) := by
     rw [← hsrA, ← hsrB, concatRange_eq_suffixRange T A B (by decide), hsrAB]
   refine ⟨hsa_eq, hsrA, hsrB, hsrAB, hcat, ?_⟩
-  rw [alg_concat_literal_always_empty, hsrAB]
+  rw [alg_concat_literal_always_empty T A.length (by decide) (8, 12), hsrAB]
   decide
 
 /-! ## Lemma 5: Extending a Suffix Range from a Single Index (`lem:extend_sr`) -/
@@ -1150,11 +1184,21 @@ private theorem eval_liftStage (stage : Fin 5) (oracle : {ι : Type} → EditQ �
         simp only [liftStage, FreeM.liftM_bind, FreeM.liftM_lift]
       rw [h1, FreeM.eval_liftBind, FreeM.eval_liftBind, ih]
 
+/-- Evaluating `charSuffixRangeQ` against `charProbeLt`/`charProbeLe` reproduces
+`charSuffixRange`. -/
+theorem eval_charSuffixRangeQ (T : List α) (c : α) :
+    (charSuffixRangeQ T.length).eval (fun
+      | .probeLo r => charProbeLt T c r
+      | .probeHi r => charProbeLe T c r) =
+      charSuffixRange T c := by
+  simp only [charSuffixRangeQ, FreeM.eval_bind, FreeM.eval_pure, eval_lowerBoundBy, FreeM.eval_lift]
+  rfl
+
 /-- Query-monad program for character insertion (`th:edit`, `main.tex:458`). -/
 def editOccurringInsertQ (n lenP i idxL idxR : ℕ) (srP : ℕ × ℕ) : FreeM EditQ (ℕ × ℕ) := do
   let srC ← liftStage 0 (charSuffixRangeQ n)
   if i = 0 then
-    liftStage 1 (concatRangeQ srC)
+    if lenP = 0 then pure srC else liftStage 1 (concatRangeQ srC)
   else if i = lenP then
     liftStage 1 (concatRangeQ srP)
   else
@@ -1213,7 +1257,9 @@ theorem editOccurringInsertQ_queries_le {n lenP i idxL idxR : ℕ} {srP : ℕ ×
   dsimp only [editOccurringInsertQ]
   simp only [FreeM.countQueries_bind]
   have hc0 := eval_lift_le 0 (charSuffixRangeQ n) (charSuffixRangeQ_queries_le n)
-  split_ifs with h0 hlen
+  split_ifs with h0 hlen0 hlen
+  · simp only [FreeM.countQueries_pure]
+    omega
   · have hc1 := eval_lift_le 1 (concatRangeQ _) (concatRangeQ_queries_le eval_bound_char)
     omega
   · have hc1 := eval_lift_le 1 (concatRangeQ srP) (concatRangeQ_queries_le hsrP)
@@ -1226,6 +1272,106 @@ theorem editOccurringInsertQ_queries_le {n lenP i idxL idxR : ℕ} {srP : ℕ ×
     have hc4 := eval_lift_le 4 (concatRangeQ _)
       (concatRangeQ_queries_le (eval_bound_cat 3 _ (eval_bound_ext 1 idxL hidxL)))
     omega
+
+/-- Concrete `EditQ` oracle realizing `editOccurringInsert T lenP srP i c`. -/
+def editInsertOracle (T : List α) (lenP i : ℕ) (srP : ℕ × ℕ) (c : α) :
+    {ι : Type} → EditQ ι → ι :=
+  fun
+  | .step 0 (.probeLo r) => charProbeLt T c r
+  | .step 0 (.probeHi r) => charProbeLe T c r
+  | .step 1 (.probeLo m) =>
+    if i = 0 then concatProbe T 1 srP.1 m
+    else if i = lenP then concatProbe T lenP (charSuffixRange T c).1 m
+    else decide (lcpSA T m srP.1 < i)
+  | .step 1 (.probeHi m) =>
+    if i = 0 then concatProbe T 1 srP.2 m
+    else if i = lenP then concatProbe T lenP (charSuffixRange T c).2 m
+    else decide (i ≤ lcpSA T srP.1 m)
+  | .step 2 (.probeLo m) => decide (lcpSA T m (isa T)[(suffixArray T)[srP.1]! + i]! < lenP - i)
+  | .step 2 (.probeHi m) => decide (lenP - i ≤ lcpSA T (isa T)[(suffixArray T)[srP.1]! + i]! m)
+  | .step 3 (.probeLo m) => concatProbe T i (charSuffixRange T c).1 m
+  | .step 3 (.probeHi m) => concatProbe T i (charSuffixRange T c).2 m
+  | .step 4 (.probeLo m) => concatProbe T (i + 1) (removePrefixRange T srP lenP i).1 m
+  | .step 4 (.probeHi m) => concatProbe T (i + 1) (removePrefixRange T srP lenP i).2 m
+
+/-- **Theorem 2 (top-level `eval` bridge for insertion)** (`th:edit`, `main.tex:452-459`):
+evaluating `editOccurringInsertQ` against `editInsertOracle` reproduces
+`editOccurringInsert T lenP srP i c` for all `i ≤ lenP`. -/
+theorem eval_editOccurringInsertQ (T : List α) {lenP i : ℕ} (hi : i ≤ lenP) (srP : ℕ × ℕ)
+    (c : α) :
+    (editOccurringInsertQ T.length lenP i srP.1
+      (isa T)[(suffixArray T)[srP.1]! + i]! srP).eval
+      (editInsertOracle T lenP i srP c) = editOccurringInsert T lenP srP i c := by
+  dsimp only [editOccurringInsertQ, editOccurringInsert]
+  rw [FreeM.eval_bind, eval_liftStage]
+  have h0 : (charSuffixRangeQ T.length).eval (fun
+        | .probeLo m => editInsertOracle T lenP i srP c (.step 0 (.probeLo m))
+        | .probeHi m => editInsertOracle T lenP i srP c (.step 0 (.probeHi m))) =
+      charSuffixRange T c := by simpa [editInsertOracle] using eval_charSuffixRangeQ T c
+  rw [h0]
+  split_ifs with hi0 hlen0 hilen
+  · simp [concatRangeFull, hlen0]
+  · rw [eval_liftStage]
+    have hcat := eval_concatRangeQ T 1 (charSuffixRange T c) srP
+    have hcat' : (concatRangeQ (charSuffixRange T c)).eval (fun
+          | .probeLo m => editInsertOracle T lenP i srP c (.step 1 (.probeLo m))
+          | .probeHi m => editInsertOracle T lenP i srP c (.step 1 (.probeHi m))) =
+        concatRange T 1 (charSuffixRange T c) srP := by simpa [editInsertOracle, hi0] using hcat
+    simp [hcat', concatRangeFull, hlen0]
+  · rw [eval_liftStage]
+    subst hilen
+    have hcat := eval_concatRangeQ T i srP (charSuffixRange T c)
+    have hcat' : (concatRangeQ srP).eval (fun
+          | .probeLo m => editInsertOracle T i i srP c (.step 1 (.probeLo m))
+          | .probeHi m => editInsertOracle T i i srP c (.step 1 (.probeHi m))) =
+        concatRange T i srP (charSuffixRange T c) := by simpa [editInsertOracle, hi0] using hcat
+    simp [hcat', concatRangeFull]
+  · simp only [FreeM.eval_bind, eval_liftStage]
+    have hsub : lenP - (lenP - i) = i := by omega
+    have hextL : (extendSuffixRangeQ T.length srP.1).eval (fun
+          | .probeLo m => editInsertOracle T lenP i srP c (.step 1 (.probeLo m))
+          | .probeHi m => editInsertOracle T lenP i srP c (.step 1 (.probeHi m))) =
+        removeSuffixRange T srP lenP (lenP - i) := by
+      simpa [editInsertOracle, hi0, hilen, removeSuffixRange, hsub] using
+        eval_extendSuffixRangeQ T srP.1 i
+    rw [hextL]
+    have h1 : (concatRangeQ (removeSuffixRange T srP lenP (lenP - i))).eval (fun
+          | .probeLo m => editInsertOracle T lenP i srP c (.step 3 (.probeLo m))
+          | .probeHi m => editInsertOracle T lenP i srP c (.step 3 (.probeHi m))) =
+        concatRange T i (removeSuffixRange T srP lenP (lenP - i)) (charSuffixRange T c) := by
+      simpa [editInsertOracle] using
+        eval_concatRangeQ T i (removeSuffixRange T srP lenP (lenP - i)) (charSuffixRange T c)
+    have hcat1 : (concatRangeQ (removeSuffixRange T srP lenP (lenP - i))).eval (fun
+          | .probeLo m => editInsertOracle T lenP i srP c (.step 3 (.probeLo m))
+          | .probeHi m => editInsertOracle T lenP i srP c (.step 3 (.probeHi m))) =
+        concatRangeFull T i 1 (removeSuffixRange T srP lenP (lenP - i)) (charSuffixRange T c) := by
+      simp [h1, concatRangeFull]
+    rw [hcat1]
+    have h2 : (concatRangeQ (concatRangeFull T i 1 (removeSuffixRange T srP lenP (lenP - i))
+          (charSuffixRange T c))).eval (fun
+          | .probeLo m => editInsertOracle T lenP i srP c (.step 4 (.probeLo m))
+          | .probeHi m => editInsertOracle T lenP i srP c (.step 4 (.probeHi m))) =
+        concatRange T (i + 1)
+          (concatRangeFull T i 1 (removeSuffixRange T srP lenP (lenP - i)) (charSuffixRange T c))
+          (removePrefixRange T srP lenP i) := by
+      simpa [editInsertOracle] using eval_concatRangeQ T (i + 1)
+        (concatRangeFull T i 1 (removeSuffixRange T srP lenP (lenP - i)) (charSuffixRange T c))
+        (removePrefixRange T srP lenP i)
+    have hne : lenP - i ≠ 0 := by omega
+    simp only [concatRangeFull, hne, ite_false]
+    exact h2
+
+/-- End-to-end **Theorem 2** (`th:edit`) bridge for insertion: on any occurring pattern `P` and
+`i ≤ |P|`, evaluating `editOccurringInsertQ` yields `SR(applyPatternOp P (.insertChar i c), T)`
+while incurring at most `10 * (Nat.log 2 |T| + 1)` probes (`4 * (log₂ |T| + 1)` at endpoints). -/
+theorem eval_editOccurringInsertQ_eq_suffixRange (T P : List α) (hP : Occurs P T)
+    {i : ℕ} (hi : i ≤ P.length) (c : α) :
+    (editOccurringInsertQ T.length P.length i (suffixRange T P).1
+      (isa T)[(suffixArray T)[(suffixRange T P).1]! + i]! (suffixRange T P)).eval
+      (editInsertOracle T P.length i (suffixRange T P) c) =
+      suffixRange T (applyPatternOp P (.insertChar i c)) := by
+  rw [eval_editOccurringInsertQ T hi (suffixRange T P) c]
+  exact editOccurringInsert_eq T P hP hi c
 
 /-- Query-monad program for character deletion (`th:edit`, `main.tex:458`). -/
 def editOccurringDeleteQ (n lenP i idxL idxR : ℕ) : FreeM EditQ (ℕ × ℕ) :=
@@ -1271,6 +1417,78 @@ theorem editOccurringDeleteQ_queries_le {n lenP i idxL idxR : ℕ}
     have hc2 := eval_lift_le 2 (concatRangeQ _) (concatRangeQ_queries_le eval_bound_ext)
     omega
 
-end Section3
+/-- Concrete `EditQ` oracle realizing `editOccurringDelete T lenP srP i`. -/
+def editDeleteOracle (T : List α) (lenP : ℕ) (srP : ℕ × ℕ) (i : ℕ) :
+    {ι : Type} → EditQ ι → ι :=
+  fun
+  | .step 0 (.probeLo m) =>
+    if i = 0 then
+      decide (lcpSA T m (isa T)[(suffixArray T)[srP.1]! + 1]! < lenP - 1)
+    else if i + 1 = lenP then
+      decide (lcpSA T m srP.1 < lenP - 1)
+    else
+      decide (lcpSA T m srP.1 < i)
+  | .step 0 (.probeHi m) =>
+    if i = 0 then
+      decide (lenP - 1 ≤ lcpSA T (isa T)[(suffixArray T)[srP.1]! + 1]! m)
+    else if i + 1 = lenP then
+      decide (lenP - 1 ≤ lcpSA T srP.1 m)
+    else
+      decide (i ≤ lcpSA T srP.1 m)
+  | .step 1 (.probeLo m) =>
+    decide (lcpSA T m (isa T)[(suffixArray T)[srP.1]! + (i + 1)]! < lenP - (i + 1))
+  | .step 1 (.probeHi m) =>
+    decide (lenP - (i + 1) ≤ lcpSA T (isa T)[(suffixArray T)[srP.1]! + (i + 1)]! m)
+  | .step 2 (.probeLo m) => concatProbe T i (removePrefixRange T srP lenP (i + 1)).1 m
+  | .step 2 (.probeHi m) => concatProbe T i (removePrefixRange T srP lenP (i + 1)).2 m
+  | .step _ _ => false
 
+/-- **Theorem 2 (top-level `eval` bridge for deletion)** (`th:edit`, `main.tex:452-459`):
+evaluating `editOccurringDeleteQ` against `editDeleteOracle` reproduces
+`editOccurringDelete T lenP srP i` for all `i < lenP`. -/
+theorem eval_editOccurringDeleteQ (T : List α) {lenP i : ℕ} (hi : i < lenP) (srP : ℕ × ℕ) :
+    (editOccurringDeleteQ T.length lenP i srP.1
+      (isa T)[(suffixArray T)[srP.1]! + (if i = 0 then 1 else i + 1)]!).eval
+      (editDeleteOracle T lenP srP i) =
+      editOccurringDelete T lenP srP i := by
+  dsimp only [editOccurringDeleteQ, editOccurringDelete]
+  split_ifs with h1 hi0 hlast
+  · rfl
+  · rw [eval_liftStage]
+    simpa [editDeleteOracle, hi0, removePrefixRange] using
+      eval_extendSuffixRangeQ T (isa T)[(suffixArray T)[srP.1]! + 1]! (lenP - 1)
+  · rw [eval_liftStage]
+    simpa [editDeleteOracle, hi0, hlast, removeSuffixRange] using
+      eval_extendSuffixRangeQ T srP.1 (lenP - 1)
+  · simp only [FreeM.eval_bind, eval_liftStage]
+    have hsub : lenP - (lenP - i) = i := by omega
+    have hextL : (extendSuffixRangeQ T.length srP.1).eval (fun
+          | .probeLo m => editDeleteOracle T lenP srP i (.step 0 (.probeLo m))
+          | .probeHi m => editDeleteOracle T lenP srP i (.step 0 (.probeHi m))) =
+        removeSuffixRange T srP lenP (lenP - i) := by
+      simpa [editDeleteOracle, hi0, hlast, removeSuffixRange, hsub] using
+        eval_extendSuffixRangeQ T srP.1 i
+    rw [hextL]
+    have hc : (concatRangeQ (removeSuffixRange T srP lenP (lenP - i))).eval (fun
+          | .probeLo m => editDeleteOracle T lenP srP i (.step 2 (.probeLo m))
+          | .probeHi m => editDeleteOracle T lenP srP i (.step 2 (.probeHi m))) =
+        concatRange T i (removeSuffixRange T srP lenP (lenP - i))
+          (removePrefixRange T srP lenP (i + 1)) := by
+      simpa [editDeleteOracle] using eval_concatRangeQ T i
+        (removeSuffixRange T srP lenP (lenP - i)) (removePrefixRange T srP lenP (i + 1))
+    have hne : lenP - (i + 1) ≠ 0 := by omega
+    simp [hc, concatRangeFull, hne]
+
+/-- End-to-end **Theorem 2** (`th:edit`) bridge for deletion: on any occurring pattern `P` and
+`i < |P|`, evaluating `editOccurringDeleteQ` yields `SR(applyPatternOp P (.deleteChar i), T)`. -/
+theorem eval_editOccurringDeleteQ_eq_suffixRange (T P : List α) (hP : Occurs P T)
+    {i : ℕ} (hi : i < P.length) :
+    (editOccurringDeleteQ T.length P.length i (suffixRange T P).1
+      (isa T)[(suffixArray T)[(suffixRange T P).1]! + (if i = 0 then 1 else i + 1)]!).eval
+      (editDeleteOracle T P.length (suffixRange T P) i) =
+      suffixRange T (applyPatternOp P (.deleteChar i)) := by
+  rw [eval_editOccurringDeleteQ T hi (suffixRange T P)]
+  exact editOccurringDelete_eq T P hP hi
+
+end Section3
 end Papers.arxiv_2506_11318

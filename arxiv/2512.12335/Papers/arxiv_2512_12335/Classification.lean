@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,10 +13,10 @@ module
 public import Papers.arxiv_2512_12335.Hulls
 
 /-!
-# Section 4: Classification and $l_i$-Optimal Free Codes (`arXiv:2512.12335v1`)
+# Section 4: Classification and $l_i$-Optimal Free Codes (`arXiv:2512.12335v2`)
 
 Formalizes the Section 4 theory (`L1109–L1165`) of Anup Kushwaha and Om Prakash, *Hulls of Free
-Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v1`): permutation equivalence of free
+Linear Codes over a Non-Unital Ring* (`arXiv:2512.12335v2`): permutation equivalence of free
 $E$-codes (`\label{Thm5}`), dot-product and dual permutation invariance (`\label{Thm6}`,
 `thm6_dotProduct_reindex`, `thm6_dual_reindex`, `thm6_free_dotProduct_and_dual`),
 hull-rank invariance, $l_i$-optimal free codes (`\label{defn2}`), binary reduction via

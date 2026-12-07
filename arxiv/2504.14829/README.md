@@ -1,5 +1,7 @@
 # M-Ideals: From Banach Spaces to Rings (`arXiv:2504.14829v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the definitions, characterizations, classifications, operator-algebraic
 results, structural theorems, and concrete witnesses of David P. Blecher and Amartya Goswami,
 *M-ideals: from Banach spaces to rings* (`arXiv:2504.14829v3`, Journal of Pure and Applied Algebra

@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Forced Benney and Weighted-Residual Thin-Film PDE Models
 
 This module formalizes Sections 2.2–2.3 (`sub:benney`, `sub:weighted_residual`, equations
-`(2.13)`–`(2.14)`) of Oscar Holroyd, Radu Cimpeanu, and Susana N. Gomes, *Non-linear estimators
+`(2.14)`–`(2.15)`) of Oscar Holroyd, Radu Cimpeanu, and Susana N. Gomes, *Non-linear estimators
 for the observation and stabilisation of falling liquid films* (`arXiv:2506.16987v1`), in Lean
 with standard Lean axioms.
 
@@ -45,16 +45,19 @@ with standard Lean axioms.
 - `lubrication_flux_of_normal_pressure_sign`, `lubrication_flux_discrepancy_witness`: lubrication
   derivation and smooth positive periodic counterexample witnessing the normal-gravity sign
   discrepancy in `article-arxiv.tex:143` (`eqn:momentum2`).
-- `weightedResidualRHS_re_zero`, `weightedResidualRHS_longWave_consistency`: zero-Reynolds and
-  first-order long-wave asymptotic consistency between the weighted-residual and Benney models.
+- `ThinFilmParams.withRe`, `tendsto_weightedResidualRHS_re_zero`, `tendsto_benneyFlux_re_zero`,
+  `tendsto_benneyFlux_sub_weightedResidualRHS_re_zero`, `weightedResidualRHS_re_zero`,
+  `weightedResidualRHS_longWave_consistency`: genuine `Re → 0⁺` asymptotic limits and first-order
+  long-wave consistency between the weighted-residual and Benney models.
 
 ## Source correspondence (`article-arxiv.tex`, Sections 2.2–2.3, lines 191–224)
 
-- `sub:benney` (equation `(2.13)`): `benneyHydrostaticFlux`, `benneyFlux`, `benneyRHS`,
-  `nusselt_benney`, `benney_inertia_integral_derivation`.
-- `sub:weighted_residual` (equation `(2.14)`): `wrVelocityProfile`, `weightedResidualRHS`,
+- `sub:benney` (equation `(2.14)`): `benneyHydrostaticFlux`, `benneyFlux`, `benneyRHS`,
+  `nusselt_benney`, `benney_inertia_integral_derivation`, `tendsto_benneyFlux_re_zero`.
+- `sub:weighted_residual` (equation `(2.15)`): `wrVelocityProfile`, `weightedResidualRHS`,
   `nusselt_weightedResidual`, `wrVelocityProfile_properties`, `wr_galerkin_integral_derivation`,
-  `weightedResidualRHS_re_zero`, `weightedResidualRHS_longWave_consistency`.
+  `tendsto_weightedResidualRHS_re_zero`, `weightedResidualRHS_re_zero`,
+  `weightedResidualRHS_longWave_consistency`.
 
 ## Formalization Notes
 
@@ -67,6 +70,8 @@ In `article-arxiv.tex:143` (`eqn:momentum2`), the normal momentum equation is pr
 public section
 
 noncomputable section
+
+open scoped Topology
 
 namespace Papers.arxiv_2506_16987
 
@@ -94,15 +99,15 @@ def benneyFlux (P : ThinFilmParams) (h f : ℝ → ℝ) (x : ℝ) : ℝ :=
 theorem benneyFlux_def (P : ThinFilmParams) (h f : ℝ → ℝ) (x : ℝ) :
     benneyFlux P h f x =
       benneyHydrostaticFlux P h x +
-        P.Re * (8 * h x ^ 6 * deriv h x / 15 - 2 * h x ^ 4 * f x / 3) := by
-  rfl
+        P.Re * (8 * h x ^ 6 * deriv h x / 15 - 2 * h x ^ 4 * f x / 3) :=
+  by rfl
 
 @[simp, grind =]
 theorem benneyFlux_apply (P : ThinFilmParams) (h f : ℝ → ℝ) (x : ℝ) :
     benneyFlux P h f x =
       benneyHydrostaticFlux P h x +
-        P.Re * (8 * h x ^ 6 * deriv h x / 15 - 2 * h x ^ 4 * f x / 3) := by
-  rfl
+        P.Re * (8 * h x ^ 6 * deriv h x / 15 - 2 * h x ^ 4 * f x / 3) :=
+  by rfl
 
 /-- Right-hand side of the forced Benney PDE (`eqn:benney`):
 `h_t = - ∂_x (benneyFlux P h f) + f`. -/
@@ -127,8 +132,8 @@ theorem weightedResidualRHS_def (P : ThinFilmParams) (h q f : ℝ → ℝ) (x : 
       benneyHydrostaticFlux P h x +
         P.Re *
           (18 * q x ^ 2 * deriv h x / 35 - 34 * h x * q x * deriv q x / 35 +
-            h x * q x * f x / 5) := by
-  rfl
+            h x * q x * f x / 5) :=
+  by rfl
 
 @[simp, grind =]
 theorem weightedResidualRHS_apply (P : ThinFilmParams) (h q f : ℝ → ℝ) (x : ℝ) :
@@ -136,8 +141,8 @@ theorem weightedResidualRHS_apply (P : ThinFilmParams) (h q f : ℝ → ℝ) (x 
       benneyHydrostaticFlux P h x +
         P.Re *
           (18 * q x ^ 2 * deriv h x / 35 - 34 * h x * q x * deriv q x / 35 +
-            h x * q x * f x / 5) := by
-  rfl
+            h x * q x * f x / 5) :=
+  by rfl
 
 /-- Nusselt steady state `(h = 1, q = 2 / 3, f = 0)` on the forced Benney equation:
 `benneyFlux = 2 / 3` and `benneyRHS = 0`. -/
@@ -433,8 +438,9 @@ theorem lubrication_flux_discrepancy_witness (P : ThinFilmParams) :
         (mul_pos two_pos P.L_pos)) P.cot_pos)) (by norm_num)
     exact hpos.ne' hdiff
 
-/-- Zero-Reynolds reduction: when `Re = 0` is substituted into `weightedResidualRHS`, the
-inertial/flux terms vanish and the remaining expression equals `benneyHydrostaticFlux`. -/
+/-- Algebraic separation of the `O(Re)` inertial/flux terms in `weightedResidualRHS` from the
+Stokes-flow lubrication flux `benneyHydrostaticFlux`; see `tendsto_weightedResidualRHS_re_zero`
+for the genuine `Re → 0⁺` limit (`article-arxiv.tex:204,213`). -/
 theorem weightedResidualRHS_re_zero (P : ThinFilmParams) (h q f : ℝ → ℝ) (x : ℝ) :
     weightedResidualRHS P h q f x -
         P.Re * (18 * q x ^ 2 * deriv h x / 35 - 34 * h x * q x * deriv q x / 35 +
@@ -442,6 +448,95 @@ theorem weightedResidualRHS_re_zero (P : ThinFilmParams) (h q f : ℝ → ℝ) (
       benneyHydrostaticFlux P h x := by
   simp only [weightedResidualRHS_apply, benneyHydrostaticFlux_apply]
   ring
+
+/-- Replace the Reynolds number of `P : ThinFilmParams` with any positive `re > 0` while keeping
+`(θ, L, Ca)` fixed. -/
+def ThinFilmParams.withRe (P : ThinFilmParams) (re : ℝ) (hre : 0 < re) : ThinFilmParams where
+  θ := P.θ
+  L := P.L
+  Re := re
+  Ca := P.Ca
+  θ_pos := P.θ_pos
+  θ_lt_pi_div_two := P.θ_lt_pi_div_two
+  L_pos := P.L_pos
+  re_pos := hre
+  ca_pos := P.ca_pos
+
+@[simp, grind =]
+theorem ThinFilmParams.withRe_θ (P : ThinFilmParams) (re : ℝ) (hre : 0 < re) :
+    (P.withRe re hre).θ = P.θ := by
+  unfold ThinFilmParams.withRe; rfl
+
+@[simp, grind =]
+theorem ThinFilmParams.withRe_L (P : ThinFilmParams) (re : ℝ) (hre : 0 < re) :
+    (P.withRe re hre).L = P.L := by
+  unfold ThinFilmParams.withRe; rfl
+
+@[simp, grind =]
+theorem ThinFilmParams.withRe_Re (P : ThinFilmParams) (re : ℝ) (hre : 0 < re) :
+    (P.withRe re hre).Re = re := by
+  unfold ThinFilmParams.withRe; rfl
+
+@[simp, grind =]
+theorem ThinFilmParams.withRe_Ca (P : ThinFilmParams) (re : ℝ) (hre : 0 < re) :
+    (P.withRe re hre).Ca = P.Ca := by
+  unfold ThinFilmParams.withRe; rfl
+
+/-- **Zero-Reynolds limit of `weightedResidualRHS` (`article-arxiv.tex:204,213`).** As `Re → 0⁺`
+along valid positive Reynolds parameters `P.withRe re hre`, `weightedResidualRHS` converges to
+the Stokes-flow lubrication flux `benneyHydrostaticFlux P h x`. -/
+theorem tendsto_weightedResidualRHS_re_zero (P : ThinFilmParams) (h q f : ℝ → ℝ) (x : ℝ) :
+    Filter.Tendsto
+      (fun re : ℝ ↦ if hre : 0 < re then
+        weightedResidualRHS (P.withRe re hre) h q f x else 0)
+      (𝓝[>] (0 : ℝ)) (𝓝 (benneyHydrostaticFlux P h x)) := by
+  let c : ℝ := 18 * q x ^ 2 * deriv h x / 35 - 34 * h x * q x * deriv q x / 35 +
+    h x * q x * f x / 5
+  have htend : Filter.Tendsto (fun re : ℝ ↦ benneyHydrostaticFlux P h x + re * c)
+      (𝓝[>] (0 : ℝ)) (𝓝 (benneyHydrostaticFlux P h x)) := by
+    have h0 : Filter.Tendsto (fun re : ℝ ↦ re) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+      continuous_id.continuousWithinAt
+    simpa [zero_mul, add_zero] using tendsto_const_nhds.add (h0.mul_const c)
+  refine htend.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with re hre
+  have hre' : 0 < re := hre
+  simp [hre', weightedResidualRHS_apply, benneyHydrostaticFlux_apply, c]
+
+/-- **Zero-Reynolds limit of `benneyFlux` (`article-arxiv.tex:204`).** As `Re → 0⁺` along valid
+positive Reynolds parameters `P.withRe re hre`, `benneyFlux` converges to the Stokes-flow
+lubrication flux `benneyHydrostaticFlux P h x`. -/
+theorem tendsto_benneyFlux_re_zero (P : ThinFilmParams) (h f : ℝ → ℝ) (x : ℝ) :
+    Filter.Tendsto
+      (fun re : ℝ ↦ if hre : 0 < re then
+        benneyFlux (P.withRe re hre) h f x else 0)
+      (𝓝[>] (0 : ℝ)) (𝓝 (benneyHydrostaticFlux P h x)) := by
+  let c : ℝ := 8 * h x ^ 6 * deriv h x / 15 - 2 * h x ^ 4 * f x / 3
+  have htend : Filter.Tendsto (fun re : ℝ ↦ benneyHydrostaticFlux P h x + re * c)
+      (𝓝[>] (0 : ℝ)) (𝓝 (benneyHydrostaticFlux P h x)) := by
+    have h0 : Filter.Tendsto (fun re : ℝ ↦ re) (𝓝[>] (0 : ℝ)) (𝓝 0) :=
+      continuous_id.continuousWithinAt
+    simpa [zero_mul, add_zero] using tendsto_const_nhds.add (h0.mul_const c)
+  refine htend.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with re hre
+  have hre' : 0 < re := hre
+  simp [hre', benneyFlux_apply, benneyHydrostaticFlux_apply, c]
+
+/-- **Asymptotic consistency between Benney and weighted-residual fluxes as `Re → 0⁺`
+(`article-arxiv.tex:204,213`).** Their difference converges to `0` as `Re → 0⁺`. -/
+theorem tendsto_benneyFlux_sub_weightedResidualRHS_re_zero (P : ThinFilmParams)
+    (h q f : ℝ → ℝ) (x : ℝ) :
+    Filter.Tendsto
+      (fun re : ℝ ↦ if hre : 0 < re then
+        benneyFlux (P.withRe re hre) h f x -
+          weightedResidualRHS (P.withRe re hre) h q f x else 0)
+      (𝓝[>] (0 : ℝ)) (𝓝 0) := by
+  have hsub := (tendsto_benneyFlux_re_zero P h f x).sub
+    (tendsto_weightedResidualRHS_re_zero P h q f x)
+  rw [sub_self] at hsub
+  refine hsub.congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with re hre
+  have hre' : 0 < re := hre
+  simp [hre']
 
 /-- First-order long-wave asymptotic consistency: substituting the leading-order flux
 `q_0 = (2 / 3) h^3` (and `q_{0,t} = 2 h^2 (-2 h^2 h_x + f)`, `q_{0,x} = 2 h^2 h_x`) into

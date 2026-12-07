@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jifeng Ge, Juan Zhang, "Three-precision
    iterative refinement with parameter regularization and prediction for solving large sparse
-   linear systems", arXiv:2501.04229, https://arxiv.org/abs/2501.04229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   linear systems", arXiv:2501.04229v5, https://arxiv.org/abs/2501.04229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ Formalizes the mixed-precision GADI-IR forward rounding error recurrence, determ
 asymptotic `Filter.limsup` error bounds, and the counterexamples resolving two statement
 discrepancies in the forward error analysis of Jifeng Ge and Juan Zhang, *Three-Precision Iterative
 Refinement with Parameter Regularization and Prediction for Solving Large Sparse Linear Systems*
-(`arXiv:2501.04229`, `docsiamart.tex`, Section 2.2).
+(`arXiv:2501.04229v5`, `docsiamart.tex`, Section 2.2).
 
 ## Main declarations
 
@@ -57,19 +57,19 @@ Refinement with Parameter Regularization and Prediction for Solving Large Sparse
 
 ## Formalization Notes
 
-* **Erratum 3** (`docsiamart.tex`, Section 2.2, `lines 712–718`, proof of `\label{thm2}`): the
+* **Note 3** (`docsiamart.tex`, Section 2.2, `lines 712–718`, proof of Theorem 2.3): the
   proof infers `‖T(α, ω)(x - x_k)‖ ≤ λ ‖x - x_k‖` with `λ < 1` from `ρ(T(α, ω)) < 1`. Even for
   a strictly accretive GADI splitting (`M` and `N` strictly accretive, `α = 1`, `ω = 0`), the
   iteration matrix can satisfy `ρ(T) < 1 < ‖T‖₂`
   (`exists_accretive_gadi_spectralRadius_lt_one_and_one_lt_norm`). In the formalized theorem,
   `norm_sub_gadiIR_le` uses `‖T‖₂` directly without assuming `‖T‖₂ < 1`, and
   `gadiIR_forward_error_limsup` assumes `α_F < 1` explicitly via an upper bound `lam ≥ ‖T‖₂`.
-* **Erratum 4** (`docsiamart.tex`, Section 2.2, `\label{thm2}` and `\label{cor1}`, `lines 589`,
+* **Note 4** (`docsiamart.tex`, Section 2.2, Theorem 2.3 and Corollary 2.4, `lines 589`,
   `734`, `744`, `758–796`):
   1. Expanding `4(2 - ω)φ₂(n)κ̂(HS)u(1 + u_r)((1 + u_f)‖x - x_k‖ + 2u_f‖x‖)` yields coefficient
      `8(2 - ω)φ₂(n)κ̂(HS)u(1 + u_r)u_f` on `‖x‖`, whereas `lines 589`, `734`, and `744` print `4`
      (`not_norm_sub_le_literal_four_betaF`). `gadiBetaF` uses the corrected factor `8`.
-  2. In `\label{cor1}` (`lines 758–796`), `0 ≤ α_F < 1` and `0 ≤ β_F < 1` in the scalar recurrence
+  2. In Corollary 2.4 (`lines 758–796`), `0 ≤ α_F < 1` and `0 ≤ β_F < 1` in the scalar recurrence
      do not imply that `{x_k}` converges (`exists_recurrence_oscillating_not_convergent`);
      the sound asymptotic conclusion is an upper bound on `Filter.limsup ‖x - x_k‖` and eventual
      membership below `(β_F / (1 - α_F)) ‖x‖ + ε` (`norm_sub_iterate_le_of_rec`,
@@ -705,9 +705,9 @@ theorem gadiIR_forward_error_limsup [DecidableEq ι]
 
 end AsymptoticForwardError
 
-/-! ### Errata 3 & 4 Counterexamples -/
+/-! ### Notes 3 & 4 Counterexamples -/
 
-section ErrataCounterexamples
+section DiscrepancyCounterexamples
 
 private lemma l2_opNorm_one_fin_two : ‖(1 : Matrix (Fin 2) (Fin 2) ℝ)‖ = 1 := by
   rw [← diagonal_one, l2_opNorm_diagonal]; simp
@@ -720,7 +720,7 @@ private lemma isUnit_smul_one_fin_two {c : ℝ} (hc : c ≠ 0) :
   isUnit_iff_exists_inv.mpr ⟨c⁻¹ • 1, by
     rw [smul_mul_smul_comm, mul_inv_cancel₀ hc, one_smul, Matrix.one_mul]⟩
 
-/-- **Erratum 3 counterexample**: on `Matrix (Fin 2) (Fin 2) ℝ`,
+/-- **Note 3 counterexample (spectral radius `< 1` vs. 2-norm)**: on `Matrix (Fin 2) (Fin 2) ℝ`,
 `M = Matrix.of ![![2, 0], ![0, 1 / 2]]` and `N = Matrix.of ![![1, 20], ![0, 101]]` are both
 strictly accretive with `α = 1 > 0` and `ω = 0 ∈ [0, 2)`, so the complexified GADI iteration
 matrix has spectral radius strictly less than `1`, yet `1 < ‖gadiIterMatrix M N 1 0‖`. -/
@@ -792,7 +792,7 @@ theorem exists_accretive_gadi_spectralRadius_lt_one_and_one_lt_norm :
     linarith [abs_nonneg (1010 / 153 : ℝ), le_abs_self (1010 / 153 : ℝ)]
   exact ⟨M, N, 1, 0, one_pos, le_rfl, zero_lt_two, hM, hN, hrho, hnorm_gt⟩
 
-/-- **Erratum 4 counterexample (literal factor `4` in `β_F`)**: on `EuclideanSpace ℝ (Fin 2)`,
+/-- **Note 4 counterexample (literal factor `4` in `β_F`)**: on `EuclideanSpace ℝ (Fin 2)`,
 with strictly accretive `M = N = (10 : ℝ) • 1`, `A = M + N`, `α = 1`, `ω = 1`, `φ = 1`, `ψ = 1`,
 `φ₂ = 8`, `u = 1 / 4`, `u_r = 9 / 20`, `u_f = 1 / 4`,
 `G_k = F_k = -(9 / 20 : ℝ) • (11 : ℝ) • 1`, `x = WithLp.toLp 2 ![1, 0]`, and `xk = x`, all
@@ -973,7 +973,7 @@ theorem not_norm_sub_le_literal_four_betaF :
     rw [hdxk_norm, hx_norm, hyk_norm]; norm_num [φ₂, u]
   · rw [hlit_eq, herr_norm]; norm_num
 
-/-- **Erratum 4 counterexample (oscillating recurrence without limit)**: for `α_F = 1 / 2` and
+/-- **Note 4 counterexample (oscillating recurrence without limit)**: for `α_F = 1 / 2` and
 `β_F = 1 / 2`, the alternating sequence `x_hat k = x + ((-1 : ℝ) ^ k) • x` with
 `x = WithLp.toLp 2 ![1, 0]` satisfies the scalar error recurrence at every step `k` with
 `0 ≤ α_F < 1` and `0 ≤ β_F < 1`, yet `x_hat` has no limit in `EuclideanSpace ℝ (Fin 2)`. -/
@@ -1015,7 +1015,7 @@ theorem exists_recurrence_oscillating_not_convergent :
     have h0 : (0 : ℝ) = x_star 0 := tendsto_const_nhds_iff.mp hodd
     linarith
 
-/-- **Erratum 4 counterexample (vanishing simplified `u`-only quotient)**: at `u = 0`,
+/-- **Note 4 counterexample (vanishing simplified `u`-only quotient)**: at `u = 0`,
 `u_f = 1 / 10`, `hatK = 1`, `ω = 1`, `u_r = 0`, `φ₂ = 1`, we have
 `0 < gadiBetaF hatK φ₂ u u_r u_f ω` while `(φ_F * hatK * u) / (1 - ψ_F * hatK * u_r) = 0` for
 all `φ_F` and `ψ_F`. -/
@@ -1029,6 +1029,6 @@ theorem exists_gadiBetaF_pos_simplified_zero :
   rw [gadiBetaF_def]
   norm_num
 
-end ErrataCounterexamples
+end DiscrepancyCounterexamples
 
 end Papers.arxiv_2501_04229

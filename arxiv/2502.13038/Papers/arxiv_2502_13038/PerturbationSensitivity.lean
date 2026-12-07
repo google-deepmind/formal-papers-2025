@@ -30,11 +30,11 @@ Lean axioms, building on `Papers.arxiv_2502_13038.CommutatorApproximations`.
   - `Papers.arxiv_2502_13038.vecEuclidNorm`, `Papers.arxiv_2502_13038.minEigGap3`: Euclidean
     vector norm on `Fin n → ℝ` and minimum adjacent eigenvalue gap on `Fin 3`.
   - `Papers.arxiv_2502_13038.orderedEigenvalues_perturbation_le`: Lipschitz stability
-    `|λ_i(A) - λ_i(A + ε • S_A)| ≤ |ε| * ‖S_A‖` for all `n` (eq. 23).
+    `|λ_i(A) - λ_i(A + ε • S_A)| ≤ |ε| * ‖S_A‖` for all `n` (eq. 29).
   - `Papers.arxiv_2502_13038.exists_aligned_perturbed_spectral_so3`: sign-aligned `SO(3)`
     spectral basis `Q_{A_ε} ∈ SO(3)` satisfying Wilkinson's inverse-gap eigenvector perturbation
-    bound (eq. 24).
-* **Lemma 3.6 (`\label{lemma:cosdrdfpert}`, eqs. 25a–b)**:
+    bound (eq. 30).
+* **Lemma 3.6 (eqs. 31a–b)**:
   - `Papers.arxiv_2502_13038.lemma_3_6_cos_dr_df_perturbation` and
     `Papers.arxiv_2502_13038.lemma_3_6_minSignRotDist_perturbation`: inverse-eigenvalue-gap
     perturbation bounds for `|cos d_R(Q_{A_ε}, Q_{B_ε}) - cos d_R(Q_A, Q_B)|` and
@@ -43,7 +43,8 @@ Lean axioms, building on `Papers.arxiv_2502_13038.CommutatorApproximations`.
 * **Lemma 3.7 and Remark 3.8 (lines 606–633)**:
   - `Papers.arxiv_2502_13038.lemma_3_7_semimetric_perturbation` and
     `Papers.arxiv_2502_13038.lemma_3_7_semimetric_perturbation_unit_entries`: gap-independent
-    `O(ε)` Lipschitz stability of `dEPlus`, `dEMinus`, `minAbsDE`, and `commutatorDist`.
+    `O(ε)` Lipschitz stability of `dEPlus`, `dEMinus`, `minAbsDE`, and `commutatorDist` for
+    general `n × n` symmetric matrices.
   - `Papers.arxiv_2502_13038.remark_3_8_normMatrix_perturbation`: `O(ε)` perturbation bounds for
     the diagonal entries of `normMatrixM` and `normMatrixN`.
 * **Section 4 illustrative `3 × 3` symmetric matrices**:
@@ -57,11 +58,10 @@ Lean axioms, building on `Papers.arxiv_2502_13038.CommutatorApproximations`.
 ## Source correspondence
 
 Corresponds to `mptnumanalpaperv8.tex` (`arXiv:2502.13038v1`):
-* Section 3.5 (`\label{sect:sensmetrics}`, lines 547–637): Wilkinson eigenvalue/eigenvector
+* Section 3.5 (lines 547–637): Wilkinson eigenvalue/eigenvector
   perturbation bounds, Lemma 3.6, Lemma 3.7, and Remark 3.8 (regularizing behavior of `M(A_ε,
-  B_ε)` and
-  `N(A_ε, B_ε)`).
-* Section 4 (`\label{sect:basicexamples}`, lines 639–705): spectral properties of the two
+  B_ε)` and `N(A_ε, B_ε)`).
+* Section 4 (lines 639–705): spectral properties of the two
   illustrative `3 × 3` symmetric matrices.
 
 ## Formalization Notes
@@ -170,7 +170,7 @@ theorem isHermitian_add_smul {n : ℕ} {A S : Matrix (Fin n) (Fin n) ℝ}
   rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial] at hA hS ⊢
   rw [Matrix.transpose_add, Matrix.transpose_smul, hA, hS]
 
-/-- **Wilkinson eigenvalue perturbation bound (Section 3.5, eq. 23, line 554)**:
+/-- **Wilkinson eigenvalue perturbation bound (Section 3.5, eq. 29, line 554)**:
 `|λ_i(A) - λ_i(A + ε • S_A)| ≤ |ε| * ‖S_A‖` (with constant `C = 1` when `‖S_A‖ = 1`). -/
 theorem orderedEigenvalues_perturbation_le {n : ℕ} {A S_A : Matrix (Fin n) (Fin n) ℝ}
     (hA : A.IsHermitian) {ε : ℝ} (hAε : (A + ε • S_A).IsHermitian) (i : Fin n) :
@@ -301,11 +301,11 @@ private lemma trace_le_one_of_orth_det_neg_one {M : Matrix (Fin 3) (Fin 3) ℝ}
   rw [htr] at hcos
   linarith
 
-/-- **Wilkinson sign-aligned `SO(3)` eigenvector perturbation theorem (Section 3.5, eq. 24
-`\label{eqn:erroreigvect}`)**: if `A` has strictly decreasing eigenvalues with gap `minEigGap3 hA`,
+/-- **Wilkinson sign-aligned `SO(3)` eigenvector perturbation theorem (Section 3.5, eq. 30)**:
+if `A` has strictly decreasing eigenvalues with gap `minEigGap3 hA`,
 `‖S_A‖ ≤ 1`, and `0 ≤ ε ≤ minEigGap3 hA / 16`, then `A_ε = A + ε • S_A` also has strictly
 decreasing eigenvalues and admits a sign-aligned `SO(3)` eigenbasis `QAε` whose eigenvectors
-`q_i(A_ε) = QAε.1ᵀ.col i` satisfy eq. (24) with universal constant `C = 3`. -/
+`q_i(A_ε) = QAε.1ᵀ.col i` satisfy eq. (30) with universal constant `C = 3`. -/
 theorem exists_aligned_perturbed_spectral_so3 {A S_A : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.IsHermitian) (hsA : StrictAnti hA.eigenvalues₀)
     (QA : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
@@ -612,10 +612,10 @@ theorem exists_aligned_perturbed_spectral_so3 {A S_A : Matrix (Fin 3) (Fin 3) �
   rw [hrhs_eq] at hsq
   exact le_of_sq_le_sq (by rw [sq_vecEuclidNorm]; exact hsq) hrhs_nn
 
-/-- **Lemma 3.6 (`\label{lemma:cosdrdfpert}`, eqs. 25a–b)**: for `3 × 3` symmetric matrices
-`A, B` with strictly decreasing eigenvalues, `‖S_A‖ ≤ 1`, `‖S_B‖ ≤ 1`, and
-`0 ≤ ε ≤ min (minEigGap3 hA) (minEigGap3 hB) / 16`, the aligned `SO(3)` spectral rotations
-`QAε, QBε` satisfy both (25a) and (25b) with universal constant `C = 3 / 2`. -/
+/-- **Lemma 3.6 (eqs. 31a–b)**: for `3 × 3` symmetric matrices `A, B` with strictly decreasing
+eigenvalues and symmetric perturbations `‖S_A‖ ≤ 1`, `‖S_B‖ ≤ 1`, for sufficiently small
+`ε > 0` (`0 ≤ ε ≤ ε₀`) the aligned `SO(3)` spectral rotations `QAε, QBε` satisfy both (31a) and
+(31b) with universal constant `C = 3 / 2`. -/
 theorem lemma_3_6_cos_dr_df_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian)
     (hsA : StrictAnti hA.eigenvalues₀) (hsB : StrictAnti hB.eigenvalues₀)
@@ -623,25 +623,27 @@ theorem lemma_3_6_cos_dr_df_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) �
     (hAspec : A = QA.1ᵀ * Matrix.diagonal (orderedEigenvalues hA) * QA.1)
     (hBspec : B = QB.1ᵀ * Matrix.diagonal (orderedEigenvalues hB) * QB.1)
     (hSA : S_A.IsHermitian) (hSB : S_B.IsHermitian)
-    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1)
-    {ε : ℝ} (hε0 : 0 ≤ ε)
-    (hε_small : ε ≤ min (minEigGap3 hA) (minEigGap3 hB) / 16) :
-    let hAε := isHermitian_add_smul hA hSA ε
-    let hBε := isHermitian_add_smul hB hSB ε
-    ∃ QAε QBε : Matrix.specialOrthogonalGroup (Fin 3) ℝ,
-      A + ε • S_A = QAε.1ᵀ * Matrix.diagonal (orderedEigenvalues hAε) * QAε.1 ∧
-      B + ε • S_B = QBε.1ᵀ * Matrix.diagonal (orderedEigenvalues hBε) * QBε.1 ∧
-      (1 / 4 : ℝ) * |chordalDistSOn QAε QBε ^ 2 - chordalDistSOn QA QB ^ 2| =
-        |Real.cos (riemannianDistSO3 QAε QBε) - Real.cos (riemannianDistSO3 QA QB)| ∧
-      |Real.cos (riemannianDistSO3 QAε QBε) - Real.cos (riemannianDistSO3 QA QB)| ≤
-        (3 / 2 : ℝ) * ε *
-          (∑ i : Fin 3, ∑ j ∈ Finset.univ.erase i,
-            ((|(QA.1ᵀ.col j) ⬝ᵥ (S_A *ᵥ QA.1ᵀ.col i)| /
-                |orderedEigenvalues hA i - orderedEigenvalues hA j|) *
-                vecEuclidNorm (QA.1ᵀ.col j) * vecEuclidNorm (QB.1ᵀ.col i) +
-              (|(QB.1ᵀ.col j) ⬝ᵥ (S_B *ᵥ QB.1ᵀ.col i)| /
-                |orderedEigenvalues hB i - orderedEigenvalues hB j|) *
-                vecEuclidNorm (QB.1ᵀ.col j) * vecEuclidNorm (QA.1ᵀ.col i))) := by
+    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1) :
+    ∃ ε₀ > 0, ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ ε₀ →
+      let hAε := isHermitian_add_smul hA hSA ε
+      let hBε := isHermitian_add_smul hB hSB ε
+      ∃ QAε QBε : Matrix.specialOrthogonalGroup (Fin 3) ℝ,
+        A + ε • S_A = QAε.1ᵀ * Matrix.diagonal (orderedEigenvalues hAε) * QAε.1 ∧
+        B + ε • S_B = QBε.1ᵀ * Matrix.diagonal (orderedEigenvalues hBε) * QBε.1 ∧
+        (1 / 4 : ℝ) * |chordalDistSOn QAε QBε ^ 2 - chordalDistSOn QA QB ^ 2| =
+          |Real.cos (riemannianDistSO3 QAε QBε) - Real.cos (riemannianDistSO3 QA QB)| ∧
+        |Real.cos (riemannianDistSO3 QAε QBε) - Real.cos (riemannianDistSO3 QA QB)| ≤
+          (3 / 2 : ℝ) * ε *
+            (∑ i : Fin 3, ∑ j ∈ Finset.univ.erase i,
+              ((|(QA.1ᵀ.col j) ⬝ᵥ (S_A *ᵥ QA.1ᵀ.col i)| /
+                  |orderedEigenvalues hA i - orderedEigenvalues hA j|) *
+                  vecEuclidNorm (QA.1ᵀ.col j) * vecEuclidNorm (QB.1ᵀ.col i) +
+                (|(QB.1ᵀ.col j) ⬝ᵥ (S_B *ᵥ QB.1ᵀ.col i)| /
+                  |orderedEigenvalues hB i - orderedEigenvalues hB j|) *
+                  vecEuclidNorm (QB.1ᵀ.col j) * vecEuclidNorm (QA.1ᵀ.col i))) := by
+  have hgapA : 0 < minEigGap3 hA := (minEigGap3_pos_iff hA).mpr hsA
+  have hgapB : 0 < minEigGap3 hB := (minEigGap3_pos_iff hB).mpr hsB
+  refine ⟨min (minEigGap3 hA) (minEigGap3 hB) / 16, by positivity, fun {ε} hε0 hε_small ↦ ?_⟩
   intro hAε hBε
   have hεA : ε ≤ minEigGap3 hA / 16 :=
     hε_small.trans (div_le_div_of_nonneg_right (min_le_left _ _) (by norm_num))
@@ -723,9 +725,9 @@ private lemma abs_sup'_sub_sup'_le {ι : Type*} [Fintype ι]
     linarith [(abs_sub_le_iff.mp (hbound y)).2]
 
 /-- **Sign-orbit invariant Lemma 3.6 (`minSignRotDist` form)**: for ANY choices of `SO(3)`
-spectral bases `QA, QB, QAε, QBε` diagonalizing `A, B, A_ε, B_ε`, the minimum-over-sign-flips
-distances `minSignRotDist riemannianDistSO3` and `minSignRotDist chordalDistSOn` satisfy Lemma 3.6
-with universal constant `C = 3 / 2`. -/
+spectral bases `QA, QB, QA₁, QB₁` diagonalizing `A, B, A_ε, B_ε`, for sufficiently small
+`ε > 0` (`0 ≤ ε ≤ ε₀`), the minimum-over-sign-flips distances `minSignRotDist riemannianDistSO3`
+and `minSignRotDist chordalDistSOn` satisfy Lemma 3.6 with universal constant `C = 3 / 2`. -/
 theorem lemma_3_6_minSignRotDist_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian)
     (hsA : StrictAnti hA.eigenvalues₀) (hsB : StrictAnti hB.eigenvalues₀)
@@ -733,26 +735,29 @@ theorem lemma_3_6_minSignRotDist_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin
     (hAspec : A = QA.1ᵀ * Matrix.diagonal (orderedEigenvalues hA) * QA.1)
     (hBspec : B = QB.1ᵀ * Matrix.diagonal (orderedEigenvalues hB) * QB.1)
     (hSA : S_A.IsHermitian) (hSB : S_B.IsHermitian)
-    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1)
-    {ε : ℝ} (hε0 : 0 ≤ ε)
-    (hε_small : ε ≤ min (minEigGap3 hA) (minEigGap3 hB) / 16)
-    (QA₁ QB₁ : Matrix.specialOrthogonalGroup (Fin 3) ℝ)
-    (hQA₁ : A + ε • S_A =
-      QA₁.1ᵀ * Matrix.diagonal (orderedEigenvalues (isHermitian_add_smul hA hSA ε)) * QA₁.1)
-    (hQB₁ : B + ε • S_B =
-      QB₁.1ᵀ * Matrix.diagonal (orderedEigenvalues (isHermitian_add_smul hB hSB ε)) * QB₁.1) :
-    let Bnd := (3 / 2 : ℝ) * ε *
-      (∑ i : Fin 3, ∑ j ∈ Finset.univ.erase i,
-        ((|(QA.1ᵀ.col j) ⬝ᵥ (S_A *ᵥ QA.1ᵀ.col i)| /
-            |orderedEigenvalues hA i - orderedEigenvalues hA j|) *
-            vecEuclidNorm (QA.1ᵀ.col j) * vecEuclidNorm (QB.1ᵀ.col i) +
-          (|(QB.1ᵀ.col j) ⬝ᵥ (S_B *ᵥ QB.1ᵀ.col i)| /
-            |orderedEigenvalues hB i - orderedEigenvalues hB j|) *
-            vecEuclidNorm (QB.1ᵀ.col j) * vecEuclidNorm (QA.1ᵀ.col i)))
-    |Real.cos (minSignRotDist riemannianDistSO3 QA₁ QB₁) -
-        Real.cos (minSignRotDist riemannianDistSO3 QA QB)| ≤ Bnd ∧
-      (1 / 4 : ℝ) * |minSignRotDist chordalDistSOn QA₁ QB₁ ^ 2 -
-          minSignRotDist chordalDistSOn QA QB ^ 2| ≤ Bnd := by
+    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1) :
+    ∃ ε₀ > 0, ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ ε₀ →
+      ∀ (QA₁ QB₁ : Matrix.specialOrthogonalGroup (Fin 3) ℝ),
+        A + ε • S_A =
+          QA₁.1ᵀ * Matrix.diagonal (orderedEigenvalues (isHermitian_add_smul hA hSA ε)) * QA₁.1 →
+        B + ε • S_B =
+          QB₁.1ᵀ * Matrix.diagonal (orderedEigenvalues (isHermitian_add_smul hB hSB ε)) * QB₁.1 →
+        let Bnd := (3 / 2 : ℝ) * ε *
+          (∑ i : Fin 3, ∑ j ∈ Finset.univ.erase i,
+            ((|(QA.1ᵀ.col j) ⬝ᵥ (S_A *ᵥ QA.1ᵀ.col i)| /
+                |orderedEigenvalues hA i - orderedEigenvalues hA j|) *
+                vecEuclidNorm (QA.1ᵀ.col j) * vecEuclidNorm (QB.1ᵀ.col i) +
+              (|(QB.1ᵀ.col j) ⬝ᵥ (S_B *ᵥ QB.1ᵀ.col i)| /
+                |orderedEigenvalues hB i - orderedEigenvalues hB j|) *
+                vecEuclidNorm (QB.1ᵀ.col j) * vecEuclidNorm (QA.1ᵀ.col i)))
+        |Real.cos (minSignRotDist riemannianDistSO3 QA₁ QB₁) -
+            Real.cos (minSignRotDist riemannianDistSO3 QA QB)| ≤ Bnd ∧
+          (1 / 4 : ℝ) * |minSignRotDist chordalDistSOn QA₁ QB₁ ^ 2 -
+              minSignRotDist chordalDistSOn QA QB ^ 2| ≤ Bnd := by
+  have hgapA : 0 < minEigGap3 hA := (minEigGap3_pos_iff hA).mpr hsA
+  have hgapB : 0 < minEigGap3 hB := (minEigGap3_pos_iff hB).mpr hsB
+  refine ⟨min (minEigGap3 hA) (minEigGap3 hB) / 16, by positivity,
+    fun {ε} hε0 hε_small QA₁ QB₁ hQA₁ hQB₁ ↦ ?_⟩
   intro Bnd
   let hAε := isHermitian_add_smul hA hSA ε
   let hBε := isHermitian_add_smul hB hSB ε
@@ -901,22 +906,23 @@ theorem lemma_3_6_minSignRotDist_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin
 
 /-! ### Lemma 3.7 and Remark 3.8: Perturbation Stability of `d_E^±`, `d_C`, `M`, and `N` -/
 
-/-- **Lemma 3.7 (`\label{lemma:cosdedcfpert}`, lines 607–613)**: for any `3 × 3` symmetric
-matrices `A, B` and symmetric perturbations `S_A, S_B` with `‖S_A‖ ≤ 1`, `‖S_B‖ ≤ 1`, and
-`0 ≤ ε ≤ 1`, `dEPlus`, `dEMinus`, `minAbsDE`, and `commutatorDist` satisfy explicit `O(ε)`
-Lipschitz bounds completely independent of eigenvalue separation. -/
-theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) ℝ}
+/-- **Lemma 3.7 (`mptnumanalpaperv8.tex`, lines 607–613)**: for any `n × n` symmetric
+matrices `A, B` and symmetric perturbations `S_A, S_B` with `‖S_A‖ ≤ 1`, `‖S_B‖ ≤ 1`, for
+sufficiently small `ε > 0` (`0 ≤ ε ≤ ε₀`), `dEPlus`, `dEMinus`, `minAbsDE`, and `commutatorDist`
+satisfy explicit `O(ε)` Lipschitz bounds completely independent of eigenvalue separation. -/
+theorem lemma_3_7_semimetric_perturbation {n : ℕ} {A B S_A S_B : Matrix (Fin n) (Fin n) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian)
     (hSA : S_A.IsHermitian) (hSB : S_B.IsHermitian)
-    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1)
-    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
-    let hAε := isHermitian_add_smul hA hSA ε
-    let hBε := isHermitian_add_smul hB hSB ε
-    |dEPlus hA hB - dEPlus hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε ∧
-      |dEMinus hA hB - dEMinus hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε ∧
-      |minAbsDE hA hB - minAbsDE hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε ∧
-      |commutatorDist A B - commutatorDist (A + ε • S_A) (B + ε • S_B)| ≤
-        2 * (‖A‖ + ‖B‖ + 1) * ε := by
+    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1) :
+    ∃ ε₀ > 0, ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ ε₀ →
+      let hAε := isHermitian_add_smul hA hSA ε
+      let hBε := isHermitian_add_smul hB hSB ε
+      |dEPlus hA hB - dEPlus hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε ∧
+        |dEMinus hA hB - dEMinus hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε ∧
+        |minAbsDE hA hB - minAbsDE hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε ∧
+        |commutatorDist A B - commutatorDist (A + ε • S_A) (B + ε • S_B)| ≤
+          2 * (‖A‖ + ‖B‖ + 1) * ε := by
+  refine ⟨1, zero_lt_one, fun {ε} hε0 hε1 ↦ ?_⟩
   intro hAε hBε
   let Aε := A + ε • S_A
   let Bε := B + ε • S_B
@@ -948,8 +954,8 @@ theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) 
     have hs : |‖A - B‖ + ‖Aε - Bε‖| ≤ 2 * (‖A‖ + ‖B‖ + 1) := by
       rw [abs_of_nonneg (add_nonneg (norm_nonneg _) (norm_nonneg _))]; exact hAB_sum
     exact (mul_le_mul hd hs (abs_nonneg _) (by positivity)).trans_eq (by ring)
-  let u : Fin 3 → ℝ := fun i ↦ orderedEigenvalues hA i - orderedEigenvalues hB i
-  let v : Fin 3 → ℝ := fun i ↦ orderedEigenvalues hAε i - orderedEigenvalues hBε i
+  let u : Fin n → ℝ := fun i ↦ orderedEigenvalues hA i - orderedEigenvalues hB i
+  let v : Fin n → ℝ := fun i ↦ orderedEigenvalues hAε i - orderedEigenvalues hBε i
   have hu_norm : vecEuclidNorm u ≤ ‖A - B‖ := by
     have hsq : vecEuclidNorm u ^ 2 ≤ ‖A - B‖ ^ 2 := by
       rw [sq_vecEuclidNorm]
@@ -962,14 +968,14 @@ theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) 
         sum_sq_orderedEigenvalues_sub_le_frobenius_norm_sub_sq hAε hBε
     exact le_of_sq_le_sq hsq (norm_nonneg _)
   have huv_diff : vecEuclidNorm (u - v) ≤ 2 * ε := by
-    let dA : Fin 3 → ℝ := fun i ↦ orderedEigenvalues hA i - orderedEigenvalues hAε i
-    let dB : Fin 3 → ℝ := fun i ↦ orderedEigenvalues hB i - orderedEigenvalues hBε i
+    let dA : Fin n → ℝ := fun i ↦ orderedEigenvalues hA i - orderedEigenvalues hAε i
+    let dB : Fin n → ℝ := fun i ↦ orderedEigenvalues hB i - orderedEigenvalues hBε i
     have hdA_sq : dA ⬝ᵥ dA ≤ ε ^ 2 := by
       have hhw := sum_sq_orderedEigenvalues_sub_le_frobenius_norm_sub_sq hA hAε
       have hn : ‖A - Aε‖ ≤ ε := by
         have hr : A - Aε = -(ε • S_A) := by dsimp [Aε]; abel
         rw [hr, norm_neg]; exact hnorm_SA_ε
-      calc dA ⬝ᵥ dA = ∑ i : Fin 3, (orderedEigenvalues hA i - orderedEigenvalues hAε i) ^ 2 := by
+      calc dA ⬝ᵥ dA = ∑ i : Fin n, (orderedEigenvalues hA i - orderedEigenvalues hAε i) ^ 2 := by
             simp [dotProduct, dA, sq]
         _ ≤ ‖A - Aε‖ ^ 2 := hhw
         _ ≤ ε ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hn 2
@@ -978,19 +984,16 @@ theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) 
       have hn : ‖B - Bε‖ ≤ ε := by
         have hr : B - Bε = -(ε • S_B) := by dsimp [Bε]; abel
         rw [hr, norm_neg]; exact hnorm_SB_ε
-      calc dB ⬝ᵥ dB = ∑ i : Fin 3, (orderedEigenvalues hB i - orderedEigenvalues hBε i) ^ 2 := by
+      calc dB ⬝ᵥ dB = ∑ i : Fin n, (orderedEigenvalues hB i - orderedEigenvalues hBε i) ^ 2 := by
             simp [dotProduct, dB, sq]
         _ ≤ ‖B - Bε‖ ^ 2 := hhw
         _ ≤ ε ^ 2 := pow_le_pow_left₀ (norm_nonneg _) hn 2
     have huv_eq : (u - v) ⬝ᵥ (u - v) ≤ (2 * ε) ^ 2 := by
       have hpt : (u - v) ⬝ᵥ (u - v) ≤ 2 * (dA ⬝ᵥ dA + dB ⬝ᵥ dB) := by
-        simp only [dotProduct, Pi.sub_apply, u, v, dA, dB, Fin.sum_univ_three]
-        nlinarith [sq_nonneg ((orderedEigenvalues hA 0 - orderedEigenvalues hAε 0) +
-            (orderedEigenvalues hB 0 - orderedEigenvalues hBε 0)),
-          sq_nonneg ((orderedEigenvalues hA 1 - orderedEigenvalues hAε 1) +
-            (orderedEigenvalues hB 1 - orderedEigenvalues hBε 1)),
-          sq_nonneg ((orderedEigenvalues hA 2 - orderedEigenvalues hAε 2) +
-            (orderedEigenvalues hB 2 - orderedEigenvalues hBε 2))]
+        simp only [dotProduct, Pi.sub_apply, u, v, dA, dB, Finset.mul_sum, ← Finset.sum_add_distrib]
+        refine Finset.sum_le_sum fun i _ ↦ ?_
+        nlinarith [sq_nonneg ((orderedEigenvalues hA i - orderedEigenvalues hAε i) +
+          (orderedEigenvalues hB i - orderedEigenvalues hBε i))]
       linarith
     exact le_of_sq_le_sq (by rwa [sq_vecEuclidNorm]) (by positivity)
   have huv_sum : vecEuclidNorm (u + v) ≤ 2 * (‖A‖ + ‖B‖ + 1) := by
@@ -1003,12 +1006,12 @@ theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) 
     have htri := le_of_sq_le_sq htri_sq
       (add_nonneg (vecEuclidNorm_nonneg u) (vecEuclidNorm_nonneg v))
     linarith [hu_norm, hv_norm, hAB_sum]
-  have heig_sq : |(∑ i : Fin 3, u i ^ 2) - ∑ i : Fin 3, v i ^ 2| ≤
+  have heig_sq : |(∑ i : Fin n, u i ^ 2) - ∑ i : Fin n, v i ^ 2| ≤
       4 * (‖A‖ + ‖B‖ + 1) * ε := by
-    have hdot_eq : (∑ i : Fin 3, u i ^ 2) - ∑ i : Fin 3, v i ^ 2 = (u - v) ⬝ᵥ (u + v) := by
-      dsimp only [dotProduct, Pi.sub_apply, Pi.add_apply]
-      rw [Fin.sum_univ_three, Fin.sum_univ_three, Fin.sum_univ_three]
-      ring
+    have hdot_eq : (∑ i : Fin n, u i ^ 2) - ∑ i : Fin n, v i ^ 2 = (u - v) ⬝ᵥ (u + v) := by
+      rw [← Finset.sum_sub_distrib]
+      simp only [dotProduct, Pi.sub_apply, Pi.add_apply]
+      refine Finset.sum_congr rfl fun i _ ↦ by ring
     rw [hdot_eq]
     calc |(u - v) ⬝ᵥ (u + v)|
         ≤ vecEuclidNorm (u - v) * vecEuclidNorm (u + v) := abs_dotProduct_le_vecEuclidNorm _ _
@@ -1017,13 +1020,13 @@ theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) 
       _ = 4 * (‖A‖ + ‖B‖ + 1) * ε := by ring
   have hdEPlus : |dEPlus hA hB - dEPlus hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε := by
     rw [dEPlus_eq_sub, dEPlus_eq_sub]
-    have hrew : (‖A - B‖ ^ 2 - ∑ i : Fin 3, u i ^ 2) - (‖Aε - Bε‖ ^ 2 - ∑ i : Fin 3, v i ^ 2) =
-        (‖A - B‖ ^ 2 - ‖Aε - Bε‖ ^ 2) - ((∑ i : Fin 3, u i ^ 2) - ∑ i : Fin 3, v i ^ 2) := by
+    have hrew : (‖A - B‖ ^ 2 - ∑ i : Fin n, u i ^ 2) - (‖Aε - Bε‖ ^ 2 - ∑ i : Fin n, v i ^ 2) =
+        (‖A - B‖ ^ 2 - ‖Aε - Bε‖ ^ 2) - ((∑ i : Fin n, u i ^ 2) - ∑ i : Fin n, v i ^ 2) := by
       ring
-    change |(‖A - B‖ ^ 2 - ∑ i : Fin 3, u i ^ 2) - (‖Aε - Bε‖ ^ 2 - ∑ i : Fin 3, v i ^ 2)| ≤ _
+    change |(‖A - B‖ ^ 2 - ∑ i : Fin n, u i ^ 2) - (‖Aε - Bε‖ ^ 2 - ∑ i : Fin n, v i ^ 2)| ≤ _
     rw [hrew]
     linarith [abs_sub (‖A - B‖ ^ 2 - ‖Aε - Bε‖ ^ 2)
-      ((∑ i : Fin 3, u i ^ 2) - ∑ i : Fin 3, v i ^ 2)]
+      ((∑ i : Fin n, u i ^ 2) - ∑ i : Fin n, v i ^ 2)]
   have hdEMinus : |dEMinus hA hB - dEMinus hAε hBε| ≤ 8 * (‖A‖ + ‖B‖ + 1) * ε := by
     rw [dEMinus_eq_neg_dEPlus, dEMinus_eq_neg_dEPlus]
     have hrew : -dEPlus hA hB - -dEPlus hAε hBε = -(dEPlus hA hB - dEPlus hAε hBε) := by ring
@@ -1039,7 +1042,7 @@ theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) 
       dsimp [Aε, Bε]
       simp only [matrixCommutator_def, Matrix.add_mul, Matrix.mul_add]
       abel
-    have hcomm_norm (X Y : Matrix (Fin 3) (Fin 3) ℝ) :
+    have hcomm_norm (X Y : Matrix (Fin n) (Fin n) ℝ) :
         ‖matrixCommutator X Y‖ ≤ 2 * ‖X‖ * ‖Y‖ := by
       rw [matrixCommutator_def]
       calc ‖X * Y - Y * X‖ ≤ ‖X * Y‖ + ‖Y * X‖ := norm_sub_le _ _
@@ -1071,35 +1074,38 @@ theorem lemma_3_7_semimetric_perturbation {A B S_A S_B : Matrix (Fin 3) (Fin 3) 
       _ = 2 * (‖A‖ + ‖B‖ + 1) * ε := by ring
   exact ⟨hdEPlus, hdEMinus, hminAbs, hdC⟩
 
-/-- Uniform `O(ε)` corollary of Lemma 3.7 for matrices with entrywise magnitude `|A_{ij}| ≤ 1` and
-`|B_{ij}| ≤ 1` (`mptnumanalpaperv8.tex`, Section 3.5, line 551). -/
-theorem lemma_3_7_semimetric_perturbation_unit_entries {A B S_A S_B : Matrix (Fin 3) (Fin 3) ℝ}
+/-- Uniform `O(ε)` corollary of Lemma 3.7 for `n × n` matrices with entrywise magnitude
+`|A_{ij}| ≤ 1` and `|B_{ij}| ≤ 1` (`mptnumanalpaperv8.tex`, Section 3.5, line 551). -/
+theorem lemma_3_7_semimetric_perturbation_unit_entries {n : ℕ}
+    {A B S_A S_B : Matrix (Fin n) (Fin n) ℝ}
     (hA : A.IsHermitian) (hB : B.IsHermitian)
     (hA_ent : ∀ i j, |A i j| ≤ 1) (hB_ent : ∀ i j, |B i j| ≤ 1)
     (hSA : S_A.IsHermitian) (hSB : S_B.IsHermitian)
-    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1)
-    {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
-    let hAε := isHermitian_add_smul hA hSA ε
-    let hBε := isHermitian_add_smul hB hSB ε
-    |dEPlus hA hB - dEPlus hAε hBε| ≤ 56 * ε ∧
-      |dEMinus hA hB - dEMinus hAε hBε| ≤ 56 * ε ∧
-      |minAbsDE hA hB - minAbsDE hAε hBε| ≤ 56 * ε ∧
-      |commutatorDist A B - commutatorDist (A + ε • S_A) (B + ε • S_B)| ≤ 14 * ε := by
-  intro hAε hBε
-  have hnorm_le_three (M : Matrix (Fin 3) (Fin 3) ℝ) (hM : ∀ i j, |M i j| ≤ 1) : ‖M‖ ≤ 3 := by
-    have hsq : ‖M‖ ^ 2 ≤ 3 ^ 2 := by
+    (hSA_norm : ‖S_A‖ ≤ 1) (hSB_norm : ‖S_B‖ ≤ 1) :
+    ∃ ε₀ > 0, ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ ε₀ →
+      let hAε := isHermitian_add_smul hA hSA ε
+      let hBε := isHermitian_add_smul hB hSB ε
+      |dEPlus hA hB - dEPlus hAε hBε| ≤ 8 * (2 * (n : ℝ) + 1) * ε ∧
+        |dEMinus hA hB - dEMinus hAε hBε| ≤ 8 * (2 * (n : ℝ) + 1) * ε ∧
+        |minAbsDE hA hB - minAbsDE hAε hBε| ≤ 8 * (2 * (n : ℝ) + 1) * ε ∧
+        |commutatorDist A B - commutatorDist (A + ε • S_A) (B + ε • S_B)| ≤
+          2 * (2 * (n : ℝ) + 1) * ε := by
+  have hnorm_le_n (M : Matrix (Fin n) (Fin n) ℝ) (hM : ∀ i j, |M i j| ≤ 1) : ‖M‖ ≤ n := by
+    have hsq : ‖M‖ ^ 2 ≤ (n : ℝ) ^ 2 := by
       rw [frobenius_norm_sq_eq_sum_sq]
-      calc ∑ i : Fin 3, ∑ j : Fin 3, M i j ^ 2
-          ≤ ∑ _i : Fin 3, ∑ _j : Fin 3, (1 : ℝ) := by
+      calc ∑ i : Fin n, ∑ j : Fin n, M i j ^ 2
+          ≤ ∑ _i : Fin n, ∑ _j : Fin n, (1 : ℝ) := by
             refine Finset.sum_le_sum fun i _ ↦ Finset.sum_le_sum fun j _ ↦ ?_
             rw [← sq_abs]
             exact (pow_le_pow_left₀ (abs_nonneg _) (hM i j) 2).trans_eq (one_pow 2)
-        _ = 3 ^ 2 := by norm_num
-    exact le_of_sq_le_sq hsq (by norm_num)
-  have hAn := hnorm_le_three A hA_ent
-  have hBn := hnorm_le_three B hB_ent
-  obtain ⟨h1, h2, h3, h4⟩ :=
-    lemma_3_7_semimetric_perturbation hA hB hSA hSB hSA_norm hSB_norm hε0 hε1
+        _ = (n : ℝ) ^ 2 := by simp [sq]
+    exact le_of_sq_le_sq hsq (Nat.cast_nonneg n)
+  have hAn := hnorm_le_n A hA_ent
+  have hBn := hnorm_le_n B hB_ent
+  obtain ⟨ε₀, hε₀_pos, hbound⟩ :=
+    lemma_3_7_semimetric_perturbation hA hB hSA hSB hSA_norm hSB_norm
+  refine ⟨ε₀, hε₀_pos, fun {ε} hε0 hε ↦ ?_⟩
+  obtain ⟨h1, h2, h3, h4⟩ := hbound hε0 hε
   refine ⟨h1.trans ?_, h2.trans ?_, h3.trans ?_, h4.trans ?_⟩ <;> nlinarith
 
 /-- **Remark 3.8 (`lines 614–633`, `O(ε)` perturbation of `M(A_ε, B_ε)` and `N(A_ε, B_ε)`)**:

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -24,9 +24,8 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 /-!
 # Expectation Maximisation for Bivariate Binomial Mixtures
 
-Formalization of Section 6 (`\label{EMSec}`, Equation (19) `\label{MixtureEqn}`, and Figure 3
-`\label{ProgramFig}`) of Bart Jacobs, *A Fresh Look at Bivariate Binomial Distributions*
-(`arXiv:2512.04132`), under standard Lean axioms.
+Formalization of Section 6 (Equation (19) and Figure 3) of Bart Jacobs, *A Fresh Look at Bivariate
+Binomial Distributions* (`arXiv:2512.04132v4`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,10 +47,10 @@ Formalization of Section 6 (`\label{EMSec}`, Equation (19) `\label{MixtureEqn}`,
 
 ## Source correspondence
 
-- `bivariate-binomial.tex` (`arXiv:2512.04132`):
-  - `\label{MixtureEqn}`: `emMixWeights`, `emTwoCoinZero`, `emTwoCoinOne`, `emTrueChannel`,
+- `bivariate-binomial.tex` (`arXiv:2512.04132v4`):
+  - Equation (19): `emMixWeights`, `emTwoCoinZero`, `emTwoCoinOne`, `emTrueChannel`,
     `emTrueMixture`, `toReal_emTrueMixture_apply`.
-  - `\label{ProgramFig}`: `jeffreyUpdate`, `doubleDagger`, `bivBinomialEMChan`,
+  - Figure 3: `jeffreyUpdate`, `doubleDagger`, `bivBinomialEMChan`,
     `bivBinomialEMStep`, `bivBinomialEMStep_fixedPoint`, `emTrueMixture_fixedPoint`.
   - KL-divergence objective `D_KL(Flrn(ψ), c_*(ω))`: `pmfKL`, `klDiv_toMeasure_eq_ofReal_pmfKL`,
     `pmfKL_bind_le_of_doubleDagger_kl`, `pmfKL_bind_jeffreyUpdate_le`.
@@ -59,7 +58,7 @@ Formalization of Section 6 (`\label{EMSec}`, Equation (19) `\label{MixtureEqn}`,
 ## Formalization Notes
 
 None in the definitions and results formalized in this module; the nonnegativity guard in
-`bivBinomialEMChan` reflects the domain restriction of `recoverTwoCoin` noted in Erratum 2
+`bivBinomialEMChan` reflects the domain restriction of `recoverTwoCoin` noted in Discrepancy 2
 (witnessed by `recoverTwoCoinWeights_neg_witness`). See `README.md#formalization-notes`.
 -/
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
    Dongwei Zhao, Stefanos Delikaraoglou, Vladimir Dvorkin, Alberto J. Lamadrid L., and Audun
    Botterud, "Optimizing Bidding Curves for Renewable Energy in Two-Settlement Electricity
-   Markets", arXiv:2501.18732 (v1), https://arxiv.org/abs/2501.18732, DOI:
+   Markets", arXiv:2501.18732 (v2), https://arxiv.org/abs/2501.18732, DOI:
    10.1109/PMAPS70385.2026.11762301. Original paper copyright (c) 2026 the authors, licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,11 +18,11 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# McCormick-Envelope LP Relaxation of Fixed-Price Problem BiD (`arXiv:2501.18732v1`, Sec. 5.1)
+# McCormick-Envelope LP Relaxation of Fixed-Price Problem BiD (`arXiv:2501.18732v2`, Sec. 5.1)
 
 Formalizes the scaled bilinear McCormick envelope relaxation of the strong-duality reformulation
 for fixed-price Problem `BiD` from Section 5.1 (`\label{section:givenprice}`, `\subsection{Solution
-Method}`) of Zhao, Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:2501.18732v1`):
+Method}`) of Zhao, Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:2501.18732v2`):
 
 1. **Scaled McCormick envelopes (`IsScaledBilinearMcCormick`)**: linearizes the bilinear product
    `\overline{\lambda}_{k,t,s}^W \cdot W_{k,t,s}` on `[0, \overline{W}_k] × [0, \lambda^{\max}]`,
@@ -56,7 +56,7 @@ Method}`) of Zhao, Delikaraoglou, Dvorkin, Lamadrid L., and Botterud (`arXiv:250
 
 ## Source correspondence
 
-- `Main_text.tex` (`arXiv:2501.18732v1`):
+- `Main_text.tex` (`arXiv:2501.18732v2`):
   - Section 5.1 (`\label{section:givenprice}`, `\subsection{Solution Method}`):
     McCormick-envelope LP relaxation `IsBiDMcCormickFeasible`, relaxation lifting
     `fixedPriceBiDFeasible_to_biDMcCormickFeasible`, exactness under zero gap

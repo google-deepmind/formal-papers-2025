@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sabia Asghar, Qiyao Peng, Fred Vermolen,
    Cornelis Vuik, "On the Inversion of Polynomials of Discrete Laplace Matrices",
-   arXiv:2511.19724 (arXiv:2511.19724v1), https://arxiv.org/abs/2511.19724, DOI:
+   arXiv:2511.19724 (arXiv:2511.19724v2), https://arxiv.org/abs/2511.19724, DOI:
    https://doi.org/10.1016/j.rinam.2026.100686. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 # Time-Dependent Diffusion and Higher-Order Parabolic Discretizations via Eigenvalue Expansion
 
 This module formalizes Section 4.4 (`Time Dependent Problems`, lines 586–663) of `Manuscript.tex`
-(`arXiv:2511.19724v1`) inside `Papers.arxiv_2511_19724`:
+(`arXiv:2511.19724v2`) inside `Papers.arxiv_2511_19724`:
 
 1. **Semi-discrete parabolic ODE (`u'(t) + A u(t) = 0`)**: spectral solution `semiDiscreteHeatSol`,
    initial-data recovery `u(0) = u0`, componentwise `HasDerivAt`, and `weightedDot w` stability.
@@ -57,7 +57,7 @@ This module formalizes Section 4.4 (`Time Dependent Problems`, lines 586–663) 
 
 ## Source correspondence
 
-* `Manuscript.tex` (`arXiv:2511.19724v1`, Section 4.4, `L586–663`):
+* `Manuscript.tex` (`arXiv:2511.19724v2`, Section 4.4, `L586–663`):
   * Semi-discrete ODE (`L588–601`): `semiDiscreteHeatSol`, `semiDiscreteHeatSol_zero`,
     `hasDerivAt_semiDiscreteHeatSol`, `weightedDot_semiDiscreteHeatSol_le`.
   * Backward Euler (`L602–630`, `L642`): `backwardEuler_pow_mulVec_eq_init`,

@@ -1,5 +1,7 @@
 # Numbers with Three Close Factorizations and Central Lattice Points on Hyperbolas (`arXiv:2507.07094v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tsz Ho Chan, *"Numbers with three close factorizations and central lattice points on hyperbolas"*, `arXiv:2507.07094v1`. All Lean declarations are scoped inside `namespace Papers.arxiv_2507_07094`.
 
 ## Formalization Notes

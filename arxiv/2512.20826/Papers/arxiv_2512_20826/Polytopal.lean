@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -20,10 +20,10 @@ import Papers.arxiv_2512_20826.Separation
 /-!
 # Polytopal Models and Linear Programs in `ℓ_∞`-Spaces (`arxiv-2512.20826`)
 
-Section 3.2 of `arXiv:2512.20826v3`: polytopal model sets `K^{poly}` in `ℓ_∞^N`,
+Section 3.2 of `arXiv:2512.20826v1`: polytopal model sets `K^{poly}` in `ℓ_∞^N`,
 linear-programming strong-duality formulas for their support functions against `ℓ_1^N`
-functionals, and linear programs for optimal sup-affine algorithm construction (`\eqref{GenSupAff}`)
-and fixed sup-affine error evaluation (`\eqref{LP4Fixed}`) over `Convexity.StdSimplex`.
+functionals, and linear programs for optimal sup-affine algorithm construction (Eq. (11))
+and fixed sup-affine error evaluation (Eq. (12)) over `Convexity.StdSimplex`.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ and fixed sup-affine error evaluation (`\eqref{LP4Fixed}`) over `Convexity.StdSi
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
 * Section 3.2 (lines 1145--1165): `Papers.«arxiv-2512.20826».linfPairing`,
   `Papers.«arxiv-2512.20826».norm_linfPairing`, `Papers.«arxiv-2512.20826».polytopeModel`,
@@ -64,7 +64,7 @@ Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
   `Papers.«arxiv-2512.20826».bddAbove_polytopeModel_iff_exists_dual`,
   `Papers.«arxiv-2512.20826».isLeast_polytopeModel_dual`,
   `Papers.«arxiv-2512.20826».supportFun_polytopeModel_eq_sInf`.
-* Section 3.2 (lines 1166--1223, `\eqref{GenSupAff}`, `\eqref{LP4Fixed}`):
+* Section 3.2 (lines 1166--1223, Eq. (11), Eq. (12)):
   `Papers.«arxiv-2512.20826».polytopeObs`, `Papers.«arxiv-2512.20826».IsPolytopeOptLPFeasible`,
   `Papers.«arxiv-2512.20826».exists_st_isPolytopeOptLPFeasible_iff`,
   `Papers.«arxiv-2512.20826».worstCaseError_le_of_isPolytopeOptLPFeasible`,

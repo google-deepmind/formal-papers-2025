@@ -485,6 +485,9 @@ theorem witnessProblem_satisfiesSmoothAssump :
   Lf_pos := one_pos
   Lh_pos := one_pos
   LF_pos := by norm_num
+  diff_f := fun x _ ↦ witnessProblem_contDiff_f.differentiable one_ne_zero x
+  diff_h := fun y _ ↦ witnessProblem_contDiff_h.differentiable one_ne_zero y
+  diff_F := fun x _ ↦ witnessProblem_contDiff_F.differentiable one_ne_zero x
   lip_grad_f := fun x _ x' _ ↦ by
     rw [witnessProblem_grad_f x, witnessProblem_grad_f x', one_mul]
   lip_grad_h := fun y _ y' _ ↦ by
@@ -544,7 +547,8 @@ private lemma witnessProblem_cq_of_feasible {x : EuclideanSpace ℝ (Fin 1)}
     {y : EuclideanSpace ℝ (Fin 2)} (hfeas : witnessProblem.IsFeasible x y) :
     witnessProblem.SatisfiesCQ x y := by
   rw [ConstrainedOptProblem.satisfiesCQ_iff]
-  refine ⟨hfeas, fun v hv _ ↦ ?_, fun w hw hrange ↦ ?_⟩
+  refine ⟨hfeas, witnessProblem_contDiff_F.differentiable one_ne_zero x,
+    fun v hv _ ↦ ?_, fun w hw hrange ↦ ?_⟩
   · have hlip : VariationalAnalysis.IsLocallyLipschitzAt
         (fun z : EuclideanSpace ℝ (Fin 1) ↦ |z 0|) x := by
       refine ⟨1, zero_le_one, Set.univ, Filter.univ_mem, fun z₁ _ z₂ _ ↦ ?_⟩
@@ -612,7 +616,10 @@ theorem witnessProblem_satisfiesCQ_kkt :
 theorem witnessProblem_isKKTWith :
     witnessProblem.IsKKTWith witnessKKTX witnessKKTY witnessKKTLam := by
   rw [ConstrainedOptProblem.isKKTWith_iff, Convex.mem_effectiveDomain_iff]
-  refine ⟨⟨EReal.coe_ne_bot _, EReal.coe_ne_top _⟩, rfl, ?_, ?_, ?_⟩
+  refine ⟨⟨EReal.coe_ne_bot _, EReal.coe_ne_top _⟩, rfl,
+    witnessProblem_contDiff_f.differentiable one_ne_zero _,
+    witnessProblem_contDiff_h.differentiable one_ne_zero _,
+    witnessProblem_contDiff_F.differentiable one_ne_zero _, ?_, ?_, ?_⟩
   · rw [witnessProblem_grad_f, witnessProblem_fderiv_F]
     simp only [witnessKKTX, PiLp.zero_apply, mul_zero, zero_smul, map_zero,
       zero_apply, neg_zero, sub_zero]
@@ -724,8 +731,8 @@ theorem witnessProblem_isILADMMSeq_of_pos {ρ : ℝ} (hρ : 0 < ρ) :
   step5_curv := fun _ ↦ by
     rw [linearizeScalar_self, sub_self, sub_self, norm_zero, zero_pow two_ne_zero, mul_zero]
   step6_dual := fun _ ↦ by
-    have hres : witnessProblem.residual witnessKKTX witnessKKTY = 0 :=
-      (ConstrainedOptProblem.isKKTWith_iff witnessProblem).1 witnessProblem_isKKTWith |>.2.2.2.2
+    obtain ⟨_, _, _, _, _, _, _, hres⟩ :=
+      (ConstrainedOptProblem.isKKTWith_iff witnessProblem).1 witnessProblem_isKKTWith
     rw [hres, smul_zero, add_zero]
 
 /-- The stationary KKT sequence `(witnessKKTX, witnessKKTY, witnessKKTLam)` satisfies all fields

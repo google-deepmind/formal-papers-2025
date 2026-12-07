@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Budget-Constrained Selection of the Product-Bound Parameter `τ`
 
 This module formalizes the optimization of the auxiliary parameter `τ` under a fixed
-function-evaluation budget `M_max` (`arXiv:2501.15331v2`, Section 4): log-convexity and
+function-evaluation budget `M_max` (`arXiv:2501.15331v3`, Section 4): log-convexity and
 monotone logarithmic derivative of `F_K(τ) = exp(K τ⁻¹) P_N(τ, d, γ)`, existence and uniqueness of
 the minimizer `τ_0` (at `K = 4 e`) and `τ'_0` (at `K = 1`), comparison `1 / d < τ'_0 < τ_0`,
 characterization of the feasible interval `[τ_1, τ_2]`, and optimality of `τ_* = max τ'_0 τ_1`

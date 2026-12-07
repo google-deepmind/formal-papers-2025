@@ -22,7 +22,7 @@ import Mathlib.Order.Filter.AtTopBot.Archimedean
 
 Constructs a concrete 1D discrete-time linear system with a $1$-Lipschitz non-negative stage cost
 and a convex, radially unbounded generalized CLF for drift $d = 2 > 0$ satisfying all standing
-assumptions of Lemma 1 (`\label{lem::ergodic}` in `arXiv:2512.11256v2`), for which the
+assumptions of Lemma 1 (`arXiv:2512.11256v2`), for which the
 finite-horizon ergodic averages $J_k(0)/k$ oscillate between $1/3$ and $\ge 2/3$ and fail to
 converge in $\mathbb{R}$, and consequently the $(k + 1)$-normalized averages $J_k(0)/(k + 1)$ also
 fail to converge as $k \to \infty$.
@@ -39,9 +39,8 @@ fail to converge as $k \to \infty$.
 
 ## Source correspondence
 
-In `CLF.tex` (`arXiv:2512.11256v2`,
-Section 2.3 `\label{lem::ergodic}`, lines 259–292):
-- `\label{lem::ergodic}`, `\label{eq::dinfty}` (sharpness of `limsup` when $d > 0$):
+In `CLF.tex` (`arXiv:2512.11256v2`, Section 2.3 Lemma 1, lines 259–292):
+- Lemma 1, Eq. (5) (sharpness of `limsup` when $d > 0$):
   `exists_oscillating_ergodic_counterexample`, `exists_oscillating_ergodic_succ_counterexample`.
 
 ## Formalization notes
@@ -331,11 +330,11 @@ private lemma sum_oscBit_even_pow_eq (m : ℕ) :
   rw [hcast, div_eq_div_iff hne (by norm_num)]
   linarith
 
-/-- Explicit 1D sharpness example for Lemma 1 (`\label{lem::ergodic}` in `arXiv:2512.11256v2`):
+/-- Explicit 1D sharpness example for Lemma 1 (`arXiv:2512.11256v2`):
 for $d = 2 > 0$, all standing assumptions (Assumptions 1 and 2, Definition 1, lower
 semicontinuity, and $M(0) = 0 \le M(x)$) can hold while $J_k(0)/k$ oscillates between $1/3$ and
 $\ge 2/3$ and fails to converge in $\mathbb{R}$, showing that the `limsup` formulation in
-`\label{lem::ergodic}` cannot be strengthened to an ordinary limit when $d > 0$. -/
+Lemma 1 cannot be strengthened to an ordinary limit when $d > 0$. -/
 theorem exists_oscillating_ergodic_counterexample :
     ∃ (sys : DisturbedControlSystem 1 1)
       (L : (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ)
@@ -488,7 +487,7 @@ theorem exists_oscillating_ergodic_counterexample :
     linarith
 
 /-- Explicit 1D sharpness example for the $(k + 1)$-normalized ergodic average in Lemma 1
-(`\label{lem::ergodic}`, `\label{eq::dinfty}` in `arXiv:2512.11256v2`): for $d = 2 > 0$, all
+(Lemma 1, Eq. (5) in `arXiv:2512.11256v2`): for $d = 2 > 0$, all
 standing assumptions (Assumptions 1 and 2, Definition 1, lower semicontinuity, and
 $M(0) = 0 \le M(x)$) can hold while $J_k(0)/(k + 1)$ fails to converge in $\mathbb{R}$, showing
 why $d_\infty(x) = \limsup_{k \to \infty} J_k(x)/(k + 1)$ cannot be replaced by an ordinary limit

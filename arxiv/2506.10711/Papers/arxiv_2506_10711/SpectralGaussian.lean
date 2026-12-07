@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Li Luo, "PDESpectralRefiner: Achieving More
-   Accurate Long Rollouts with Spectral Adjustment", arXiv:2506.10711 (v1),
+   Accurate Long Rollouts with Spectral Adjustment", arXiv:2506.10711 (v2),
    https://arxiv.org/abs/2506.10711. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -12,13 +12,17 @@ module
 
 public import Mathlib.Analysis.Fourier.ZMod
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Def
 public import Mathlib.Probability.Independence.Basic
+public import Mathlib.Probability.Moments.Covariance
 public import PaperLib.Analysis.Fourier.RectangularDFT
 public import Mathlib.Analysis.Calculus.FDeriv.Basic
 
 import Mathlib.Analysis.Calculus.FDeriv.Add
 import Mathlib.Analysis.Calculus.FDeriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Complex.CircleAddChar
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Basic
+import Mathlib.Probability.Distributions.Gaussian.HasGaussianLaw.Independence
 import Mathlib.Probability.Independence.Integration
 import PaperLib.Statistics.Nonparametric.PartitionHistogram.Rosenthal
 
@@ -28,12 +32,15 @@ import PaperLib.Statistics.Nonparametric.PartitionHistogram.Rosenthal
 Formalizes the spectral Gaussian noise sampling theorem from Section 4.1.1 (`aaai25.tex:577-585`)
 and the incompressible Navier–Stokes continuity and momentum equations from Section 5.1
 (`aaai25.tex:629-633, 718-719`) of Li Luo, *PDESpectralRefiner: Achieving More Accurate Long
-Rollouts with Spectral Adjustment* (`arXiv:2506.10711v1`).
+Rollouts with Spectral Adjustment* (`arXiv:2506.10711v2`).
 
 ## Main declarations
 
 * `Papers.arxiv_2506_10711.unitaryDft1D`, `Papers.arxiv_2506_10711.unitaryDft2D`: unitary 1D
   and 2D discrete Fourier transforms of real noise fields on `ZMod N` and `ZMod N₁ × ZMod N₂`.
+* `Papers.arxiv_2506_10711.complexStdGaussian`: standard circularly symmetric complex normal
+  measure $\mathcal{CN}(0, 1)$ on $\mathbb{C}$ (independent $\mathcal{N}(0, 1/2)$ real and
+  imaginary parts).
 * `Papers.arxiv_2506_10711.hasLaw_sum_mul_gaussianReal`: law of a finite linear combination of
   independent standard real Gaussian random variables (`ProbabilityTheory.gaussianReal 0 1`).
 * `Papers.arxiv_2506_10711.unitaryDft1D_re_law_of_two_mul_eq_zero`,
@@ -41,16 +48,28 @@ Rollouts with Spectral Adjustment* (`arXiv:2506.10711v1`).
   `Papers.arxiv_2506_10711.unitaryDft1D_re_law_of_two_mul_ne_zero`,
   `Papers.arxiv_2506_10711.unitaryDft1D_im_law_of_two_mul_ne_zero`,
   `Papers.arxiv_2506_10711.unitaryDft1D_cov_re_im_eq_zero`,
+  `Papers.arxiv_2506_10711.unitaryDft1D_covariance_re_im_eq_zero`,
+  `Papers.arxiv_2506_10711.unitaryDft1D_re_im_hasGaussianLaw`,
+  `Papers.arxiv_2506_10711.unitaryDft1D_hasGaussianLaw`,
+  `Papers.arxiv_2506_10711.unitaryDft1D_indepFun_re_im`,
+  `Papers.arxiv_2506_10711.unitaryDft1D_re_im_hasLaw_of_two_mul_ne_zero`,
+  `Papers.arxiv_2506_10711.unitaryDft1D_hasLaw_complexStdGaussian_of_two_mul_ne_zero`,
   `Papers.arxiv_2506_10711.unitaryDft1D_integral_norm_sq`: proof that the unitary DFT of
   i.i.d. $\mathcal{N}(0, 1)$ real noise obeys standard real $\mathcal{N}(0, 1)$ at self-conjugate
   modes ($2k = 0$, including DC mode $0$) and standard complex Gaussian $\mathcal{CN}(0, 1)$
-  (independent-variance $\mathcal{N}(0, 1/2)$ real and imaginary parts, zero covariance, unit
-  expected squared modulus) at all other modes ($2k \neq 0$).
+  (jointly Gaussian, independent $\mathcal{N}(0, 1/2)$ real and imaginary parts, zero covariance,
+  unit expected squared modulus) at all other modes ($2k \neq 0$).
 * `Papers.arxiv_2506_10711.unitaryDft2D_re_law_of_two_mul_eq_zero`,
   `Papers.arxiv_2506_10711.unitaryDft2D_im_eq_zero_of_two_mul_eq_zero`,
   `Papers.arxiv_2506_10711.unitaryDft2D_re_law_of_two_mul_ne_zero`,
   `Papers.arxiv_2506_10711.unitaryDft2D_im_law_of_two_mul_ne_zero`,
   `Papers.arxiv_2506_10711.unitaryDft2D_cov_re_im_eq_zero`,
+  `Papers.arxiv_2506_10711.unitaryDft2D_covariance_re_im_eq_zero`,
+  `Papers.arxiv_2506_10711.unitaryDft2D_re_im_hasGaussianLaw`,
+  `Papers.arxiv_2506_10711.unitaryDft2D_hasGaussianLaw`,
+  `Papers.arxiv_2506_10711.unitaryDft2D_indepFun_re_im`,
+  `Papers.arxiv_2506_10711.unitaryDft2D_re_im_hasLaw_of_two_mul_ne_zero`,
+  `Papers.arxiv_2506_10711.unitaryDft2D_hasLaw_complexStdGaussian_of_two_mul_ne_zero`,
   `Papers.arxiv_2506_10711.unitaryDft2D_integral_norm_sq`: two-dimensional extension on
   `ZMod N₁ × ZMod N₂`, separating the self-conjugate modes ($2q = 0$, including $[0, 0]$) from
   generic modes ($2q \neq 0$).
@@ -64,19 +83,31 @@ Rollouts with Spectral Adjustment* (`arXiv:2506.10711v1`).
 ## Source correspondence
 
 * `aaai25.tex` (Section 4.1.1, lines 577–585): `unitaryDft1D`,
-  `unitaryDft2D`, `unitaryDft1D_re_law_of_two_mul_eq_zero`,
+  `unitaryDft2D`, `complexStdGaussian`, `unitaryDft1D_re_law_of_two_mul_eq_zero`,
   `unitaryDft1D_im_eq_zero_of_two_mul_eq_zero`, `unitaryDft1D_re_law_of_two_mul_ne_zero`,
   `unitaryDft1D_im_law_of_two_mul_ne_zero`, `unitaryDft1D_cov_re_im_eq_zero`,
+  `unitaryDft1D_covariance_re_im_eq_zero`, `unitaryDft1D_re_im_hasGaussianLaw`,
+  `unitaryDft1D_hasGaussianLaw`, `unitaryDft1D_indepFun_re_im`,
+  `unitaryDft1D_re_im_hasLaw_of_two_mul_ne_zero`,
+  `unitaryDft1D_hasLaw_complexStdGaussian_of_two_mul_ne_zero`,
   `unitaryDft1D_integral_norm_sq`, and the 2D counterparts on `ZMod N₁ × ZMod N₂`.
 * `aaai25.tex` (Section 5.1, lines 629–633, 718–719):
   `spatialDiv`, `spatialDiv_eq_zero_of_const_density`, `IsIncompressibleNavierStokes`.
 
 ## Formalization Notes
 
-None.
+* In `aaai25.tex:582`, the paper writes that the real and imaginary parts of
+  $\tilde{\boldsymbol{\epsilon}}_k$ both obey $\mathcal{N}(0, 1/2)$ "except for the $[0, 0]$ case."
+  On even-sized grids (including the $128 \times 128$ Navier–Stokes grid in `aaai25.tex:720`),
+  this fails at all non-DC self-conjugate Nyquist modes satisfying $2q = 0$ (e.g., $(N_1/2, 0)$,
+  $(0, N_2/2)$, $(N_1/2, N_2/2)$ in 2D, and $k = N/2$ in 1D), where
+  $\mathrm{Im}(\tilde{\boldsymbol{\epsilon}}_q) = 0$ and
+  $\mathrm{Re}(\tilde{\boldsymbol{\epsilon}}_q) \sim \mathcal{N}(0, 1)$. The 1D and 2D theorems
+  tighten the generic-mode hypothesis from $k \neq 0$ / $q \neq (0, 0)$ to $2k \neq 0$ /
+  $2q \neq 0$ and prove the real $\mathcal{N}(0, 1)$ law for all $2k = 0$ / $2q = 0$ modes.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_10711
 
@@ -93,7 +124,7 @@ noncomputable def unitaryDft1D {N : ℕ} [NeZero N] (ε : ZMod N → ℝ) (k : Z
   ((Real.sqrt (N : ℝ) : ℝ) : ℂ)⁻¹ * ZMod.dft (fun j ↦ (ε j : ℂ)) k
 
 theorem unitaryDft1D_def {N : ℕ} [NeZero N] (ε : ZMod N → ℝ) (k : ZMod N) :
-    unitaryDft1D ε k = ((Real.sqrt (N : ℝ) : ℝ) : ℂ)⁻¹ * ZMod.dft (fun j ↦ (ε j : ℂ)) k := rfl
+    unitaryDft1D ε k = ((Real.sqrt (N : ℝ) : ℝ) : ℂ)⁻¹ * ZMod.dft (fun j ↦ (ε j : ℂ)) k := by rfl
 
 /-- Unitary 2D discrete Fourier transform of a real grid `ε : ZMod N₁ × ZMod N₂ → ℝ`, scaled by
 $(N_1 N_2)^{-1/2}$. -/
@@ -104,7 +135,7 @@ noncomputable def unitaryDft2D {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
 theorem unitaryDft2D_def {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
     (ε : ZMod N₁ × ZMod N₂ → ℝ) (q : ZMod N₁ × ZMod N₂) :
     unitaryDft2D ε q =
-      ((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ) : ℝ) : ℂ)⁻¹ * ZMod.dft2D (fun p ↦ (ε p : ℂ)) q := rfl
+      ((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ) : ℝ) : ℂ)⁻¹ * ZMod.dft2D (fun p ↦ (ε p : ℂ)) q := by rfl
 
 private noncomputable def phaseAngle1D (N : ℕ) (a : ZMod N) : ℝ :=
   2 * Real.pi * (a.val : ℝ) / (N : ℝ)
@@ -229,6 +260,22 @@ private lemma unitaryDft2D_im {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
     ring
   rw [hprod]
   ring
+
+private lemma unitaryDft2D_re_fun {Ω : Type*} {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
+    (ε : ZMod N₁ × ZMod N₂ → Ω → ℝ) (q : ZMod N₁ × ZMod N₂) :
+    (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).re) =
+      fun ω ↦ ∑ p : ZMod N₁ × ZMod N₂,
+        ((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+          Real.cos (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) * ε p ω :=
+  funext fun ω ↦ unitaryDft2D_re (fun p ↦ ε p ω) q
+
+private lemma unitaryDft2D_im_fun {Ω : Type*} {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
+    (ε : ZMod N₁ × ZMod N₂ → Ω → ℝ) (q : ZMod N₁ × ZMod N₂) :
+    (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).im) =
+      fun ω ↦ ∑ p : ZMod N₁ × ZMod N₂,
+        (-(Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+          Real.sin (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) * ε p ω :=
+  funext fun ω ↦ unitaryDft2D_im (fun p ↦ ε p ω) q
 
 /-! ### Discrete Orthogonality of Trigonometric Modes on `ZMod N` and `ZMod N₁ × ZMod N₂` -/
 
@@ -580,6 +627,66 @@ private lemma integral_sum_mul_eq_zero {ι : Type*} {X : ι → Ω → ℝ}
   rw [Finset.sum_congr rfl hinner]
   exact horth
 
+/-- Standard circularly symmetric complex Gaussian measure $\mathcal{CN}(0, 1)$ on $\mathbb{C}$,
+defined as the pushforward of $\mathcal{N}(0, 1/2) \otimes \mathcal{N}(0, 1/2)$ along
+$(x, y) \mapsto x + i y$ (`aaai25.tex:581-583`). -/
+noncomputable def complexStdGaussian : Measure ℂ :=
+  ((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))).map
+    Complex.equivRealProdCLM.symm
+
+theorem complexStdGaussian_def :
+    complexStdGaussian =
+      ((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))).map
+        Complex.equivRealProdCLM.symm := by rfl
+
+omit [IsProbabilityMeasure P] in
+private lemma hasGaussianLaw_sum_mul_pair_gaussianReal {ι : Type*} [Fintype ι]
+    {X : ι → Ω → ℝ} (hind : iIndepFun X P)
+    (hlaw : ∀ i : ι, HasLaw (X i) (gaussianReal 0 1) P) (a b : ι → ℝ) :
+    HasGaussianLaw (fun ω ↦ (∑ i : ι, a i * X i ω, ∑ i : ι, b i * X i ω)) P := by
+  have hG : ∀ i : ι, HasGaussianLaw (X i) P := fun i ↦ (hlaw i).hasGaussianLaw
+  have hvec : HasGaussianLaw (fun ω i ↦ X i ω) P := hind.hasGaussianLaw hG
+  let L : (ι → ℝ) →L[ℝ] ℝ × ℝ :=
+    ContinuousLinearMap.prod
+      (∑ i : ι, a i • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) i)
+      (∑ i : ι, b i • ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : ι ↦ ℝ) i)
+  have hL : HasGaussianLaw (L ∘ (fun ω i ↦ X i ω)) P := hvec.map L
+  have hfun : (L ∘ (fun ω i ↦ X i ω)) =
+      fun ω ↦ (∑ i : ι, a i * X i ω, ∑ i : ι, b i * X i ω) := by
+    funext ω
+    simp [L, ContinuousLinearMap.prod_apply, sum_apply, smul_apply,
+      ContinuousLinearMap.proj_apply, smul_eq_mul]
+  rwa [hfun] at hL
+
+private lemma integral_sum_mul_gaussianReal_eq_zero {ι : Type*} [Fintype ι]
+    {X : ι → Ω → ℝ} (hind : iIndepFun X P)
+    (hlaw : ∀ i : ι, HasLaw (X i) (gaussianReal 0 1) P) (c : ι → ℝ) :
+    ∫ ω, ∑ i : ι, c i * X i ω ∂P = 0 := by
+  have hS := hasLaw_sum_mul_gaussianReal hind Finset.univ (fun i _ ↦ hlaw i) c
+  have hmap_int : ∫ x, x ∂(P.map (fun ω ↦ ∑ i : ι, c i * X i ω)) =
+      ∫ ω, ∑ i : ι, c i * X i ω ∂P :=
+    integral_map hS.aemeasurable aestronglyMeasurable_id
+  rw [← integral_id_gaussianReal (μ := 0)
+    (v := ∑ i : ι, NNReal.mk (c i ^ 2) (sq_nonneg (c i))), ← hS.map_eq, hmap_int]
+
+private lemma covariance_sum_mul_eq_zero {ι : Type*} [Fintype ι]
+    {X : ι → Ω → ℝ} (hind : iIndepFun X P)
+    (hlaw : ∀ i : ι, HasLaw (X i) (gaussianReal 0 1) P) (a b : ι → ℝ)
+    (horth : ∑ i : ι, a i * b i = 0) :
+    cov[fun ω ↦ ∑ i : ι, a i * X i ω, fun ω ↦ ∑ i : ι, b i * X i ω; P] = 0 := by
+  have hA := integral_sum_mul_gaussianReal_eq_zero hind hlaw a
+  have hB := integral_sum_mul_gaussianReal_eq_zero hind hlaw b
+  simp only [covariance, hA, hB, sub_zero]
+  exact integral_sum_mul_eq_zero hind Finset.univ (fun i _ ↦ hlaw i) a b horth
+
+private lemma indepFun_sum_mul_of_orth {ι : Type*} [Fintype ι]
+    {X : ι → Ω → ℝ} (hind : iIndepFun X P)
+    (hlaw : ∀ i : ι, HasLaw (X i) (gaussianReal 0 1) P) (a b : ι → ℝ)
+    (horth : ∑ i : ι, a i * b i = 0) :
+    IndepFun (fun ω ↦ ∑ i : ι, a i * X i ω) (fun ω ↦ ∑ i : ι, b i * X i ω) P :=
+  (hasGaussianLaw_sum_mul_pair_gaussianReal hind hlaw a b).indepFun_of_covariance_eq_zero
+    (covariance_sum_mul_eq_zero hind hlaw a b horth)
+
 /-- **1D Spectral Gaussian Equivalence (Self-Conjugate Modes, `aaai25.tex:582-583`)**:
 For i.i.d. standard Gaussian noise $\epsilon_0, \dots, \epsilon_{N-1} \sim \mathcal{N}(0, 1)$,
 at every self-conjugate frequency $k \in \mathbb{Z}/N\mathbb{Z}$ with $2k = 0$ (including the
@@ -726,6 +833,113 @@ theorem unitaryDft1D_integral_norm_sq {N : ℕ} [NeZero N]
       integral_sq_of_hasLaw_gaussianReal_zero him_law]
     norm_num
 
+omit [IsProbabilityMeasure P] in
+/-- Joint Gaussianity of the real and imaginary parts
+$(\mathrm{Re}(\tilde{\epsilon}_k), \mathrm{Im}(\tilde{\epsilon}_k))$ of the 1D unitary DFT
+across every frequency $k \in \mathbb{Z}/N\mathbb{Z}$. -/
+theorem unitaryDft1D_re_im_hasGaussianLaw {N : ℕ} [NeZero N]
+    {ε : ZMod N → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ j : ZMod N, HasLaw (ε j) (gaussianReal 0 1) P)
+    (k : ZMod N) :
+    HasGaussianLaw (fun ω ↦
+      ((unitaryDft1D (fun j ↦ ε j ω) k).re, (unitaryDft1D (fun j ↦ ε j ω) k).im)) P := by
+  have hpair := hasGaussianLaw_sum_mul_pair_gaussianReal hind hlaw
+    (fun j ↦ (Real.sqrt (N : ℝ))⁻¹ * Real.cos (phaseAngle1D N (j * k)))
+    (fun j ↦ -(Real.sqrt (N : ℝ))⁻¹ * Real.sin (phaseAngle1D N (j * k)))
+  have hfun :
+      (fun ω ↦
+        (∑ j : ZMod N, ((Real.sqrt (N : ℝ))⁻¹ * Real.cos (phaseAngle1D N (j * k))) * ε j ω,
+          ∑ j : ZMod N, (-(Real.sqrt (N : ℝ))⁻¹ * Real.sin (phaseAngle1D N (j * k))) * ε j ω)) =
+      fun ω ↦ ((unitaryDft1D (fun j ↦ ε j ω) k).re, (unitaryDft1D (fun j ↦ ε j ω) k).im) := by
+    funext ω
+    rw [unitaryDft1D_re, unitaryDft1D_im]
+  rwa [hfun] at hpair
+
+omit [IsProbabilityMeasure P] in
+/-- Joint Gaussianity of the complex 1D unitary DFT mode $\tilde{\epsilon}_k \in \mathbb{C}$
+across every frequency $k \in \mathbb{Z}/N\mathbb{Z}$. -/
+theorem unitaryDft1D_hasGaussianLaw {N : ℕ} [NeZero N]
+    {ε : ZMod N → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ j : ZMod N, HasLaw (ε j) (gaussianReal 0 1) P)
+    (k : ZMod N) :
+    HasGaussianLaw (fun ω ↦ unitaryDft1D (fun j ↦ ε j ω) k) P := by
+  have h := (unitaryDft1D_re_im_hasGaussianLaw hind hlaw k).map
+    Complex.equivRealProdCLM.symm.toContinuousLinearMap
+  have hfun :
+      (Complex.equivRealProdCLM.symm.toContinuousLinearMap ∘
+        fun ω ↦ ((unitaryDft1D (fun j ↦ ε j ω) k).re,
+          (unitaryDft1D (fun j ↦ ε j ω) k).im)) =
+      fun ω ↦ unitaryDft1D (fun j ↦ ε j ω) k := by
+    funext ω
+    simp [Complex.equivRealProdCLM_symm_apply, Complex.re_add_im]
+  rwa [hfun] at h
+
+/-- Zero covariance
+$\mathrm{Cov}(\mathrm{Re}(\tilde{\epsilon}_k), \mathrm{Im}(\tilde{\epsilon}_k)) = 0$
+across all frequencies $k \in \mathbb{Z}/N\mathbb{Z}$. -/
+theorem unitaryDft1D_covariance_re_im_eq_zero {N : ℕ} [NeZero N]
+    {ε : ZMod N → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ j : ZMod N, HasLaw (ε j) (gaussianReal 0 1) P)
+    (k : ZMod N) :
+    cov[fun ω ↦ (unitaryDft1D (fun j ↦ ε j ω) k).re,
+      fun ω ↦ (unitaryDft1D (fun j ↦ ε j ω) k).im; P] = 0 := by
+  have hre : (fun ω ↦ (unitaryDft1D (fun j ↦ ε j ω) k).re) =
+      fun ω ↦ ∑ j : ZMod N, ((Real.sqrt (N : ℝ))⁻¹ * Real.cos (phaseAngle1D N (j * k))) * ε j ω :=
+    funext fun ω ↦ unitaryDft1D_re (fun j ↦ ε j ω) k
+  have him : (fun ω ↦ (unitaryDft1D (fun j ↦ ε j ω) k).im) =
+      fun ω ↦ ∑ j : ZMod N, (-(Real.sqrt (N : ℝ))⁻¹ * Real.sin (phaseAngle1D N (j * k))) * ε j ω :=
+    funext fun ω ↦ unitaryDft1D_im (fun j ↦ ε j ω) k
+  rw [hre, him]
+  refine covariance_sum_mul_eq_zero hind hlaw _ _ ?_
+  have hterm : ∀ j : ZMod N,
+      ((Real.sqrt (N : ℝ))⁻¹ * Real.cos (phaseAngle1D N (j * k))) *
+        (-(Real.sqrt (N : ℝ))⁻¹ * Real.sin (phaseAngle1D N (j * k))) =
+        -((Real.sqrt (N : ℝ))⁻¹ ^ 2) *
+          (Real.cos (phaseAngle1D N (j * k)) * Real.sin (phaseAngle1D N (j * k))) := by
+    intro j; ring
+  simp_rw [hterm, ← Finset.mul_sum, sum_cos_mul_sin_phaseAngle1D, mul_zero]
+
+/-- Independence of the real and imaginary parts of $\tilde{\epsilon}_k$ (`IndepFun`) across
+every frequency $k \in \mathbb{Z}/N\mathbb{Z}$, proved from joint Gaussianity and zero covariance
+(`aaai25.tex:581-583`). -/
+theorem unitaryDft1D_indepFun_re_im {N : ℕ} [NeZero N]
+    {ε : ZMod N → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ j : ZMod N, HasLaw (ε j) (gaussianReal 0 1) P)
+    (k : ZMod N) :
+    IndepFun (fun ω ↦ (unitaryDft1D (fun j ↦ ε j ω) k).re)
+      (fun ω ↦ (unitaryDft1D (fun j ↦ ε j ω) k).im) P :=
+  (unitaryDft1D_re_im_hasGaussianLaw hind hlaw k).indepFun_of_covariance_eq_zero
+    (unitaryDft1D_covariance_re_im_eq_zero hind hlaw k)
+
+/-- **1D Full Joint Complex Normal Law (`aaai25.tex:581-583`)**:
+For every non-self-conjugate frequency $k \in \mathbb{Z}/N\mathbb{Z}$ ($2k \neq 0$), the pair
+$(\mathrm{Re}(\tilde{\epsilon}_k), \mathrm{Im}(\tilde{\epsilon}_k))$ has product law
+$\mathcal{N}(0, 1/2) \otimes \mathcal{N}(0, 1/2)$. -/
+theorem unitaryDft1D_re_im_hasLaw_of_two_mul_ne_zero {N : ℕ} [NeZero N]
+    {ε : ZMod N → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ j : ZMod N, HasLaw (ε j) (gaussianReal 0 1) P)
+    {k : ZMod N} (hk : 2 * k ≠ 0) :
+    HasLaw (fun ω ↦
+        ((unitaryDft1D (fun j ↦ ε j ω) k).re, (unitaryDft1D (fun j ↦ ε j ω) k).im))
+      ((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))) P :=
+  (unitaryDft1D_indepFun_re_im hind hlaw k).hasLaw_prod
+    (unitaryDft1D_re_law_of_two_mul_ne_zero hind hlaw hk)
+    (unitaryDft1D_im_law_of_two_mul_ne_zero hind hlaw hk)
+
+/-- For every non-self-conjugate frequency $k \in \mathbb{Z}/N\mathbb{Z}$ ($2k \neq 0$),
+$\tilde{\epsilon}_k$ has the standard circularly symmetric complex Gaussian distribution
+$\mathcal{CN}(0, 1)$ (`aaai25.tex:581-583`). -/
+theorem unitaryDft1D_hasLaw_complexStdGaussian_of_two_mul_ne_zero {N : ℕ} [NeZero N]
+    {ε : ZMod N → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ j : ZMod N, HasLaw (ε j) (gaussianReal 0 1) P)
+    {k : ZMod N} (hk : 2 * k ≠ 0) :
+    HasLaw (fun ω ↦ unitaryDft1D (fun j ↦ ε j ω) k) complexStdGaussian P := by
+  have hpair := unitaryDft1D_re_im_hasLaw_of_two_mul_ne_zero hind hlaw hk
+  have hmap : HasLaw (Complex.equivRealProdCLM.symm : ℝ × ℝ → ℂ) complexStdGaussian
+      ((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))) :=
+    hasLaw_map Complex.equivRealProdCLM.symm.continuous.measurable.aemeasurable
+  simpa [Complex.equivRealProdCLM_symm_apply, Complex.re_add_im] using hmap.fun_comp hpair
+
 /-- **2D Spectral Gaussian Equivalence (`aaai25.tex:581-584`)**:
 For i.i.d. $\mathcal{N}(0, 1)$ real noise on a 2D periodic grid `ZMod N₁ × ZMod N₂`, at every
 self-conjugate frequency $q$ with $2q = 0$ (including the DC $[0, 0]$ mode `q = (0, 0)`), the
@@ -737,11 +951,6 @@ theorem unitaryDft2D_re_law_of_two_mul_eq_zero {N₁ N₂ : ℕ} [NeZero N₁] [
     HasLaw (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).re) (gaussianReal 0 1) P := by
   have hN_pos : (0 : ℝ) < ((N₁ * N₂ : ℕ) : ℝ) :=
     Nat.cast_pos.mpr (mul_pos (NeZero.pos N₁) (NeZero.pos N₂))
-  have hre : (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).re) =
-      fun ω ↦ ∑ p : ZMod N₁ × ZMod N₂,
-        ((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
-          Real.cos (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) * ε p ω :=
-    funext fun ω ↦ unitaryDft2D_re (fun p ↦ ε p ω) q
   have hv :
       (∑ p : ZMod N₁ × ZMod N₂,
         NNReal.mk (((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
@@ -752,7 +961,7 @@ theorem unitaryDft2D_re_law_of_two_mul_eq_zero {N₁ N₂ : ℕ} [NeZero N₁] [
     simp only [NNReal.coe_mk, mul_pow, inv_pow, Real.sq_sqrt hN_pos.le,
       ← Finset.mul_sum, sum_cos_sq_phaseAngle2D, hq, ↓reduceIte, NNReal.coe_one]
     exact inv_mul_cancel₀ hN_pos.ne'
-  rw [hre]
+  rw [unitaryDft2D_re_fun]
   exact hv ▸ hasLaw_sum_mul_gaussianReal hind Finset.univ (fun p _ ↦ hlaw p) _
 
 theorem unitaryDft2D_im_eq_zero_of_two_mul_eq_zero {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
@@ -778,11 +987,6 @@ theorem unitaryDft2D_re_law_of_two_mul_ne_zero {N₁ N₂ : ℕ} [NeZero N₁] [
     HasLaw (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).re) (gaussianReal 0 (1 / 2)) P := by
   have hN_pos : (0 : ℝ) < ((N₁ * N₂ : ℕ) : ℝ) :=
     Nat.cast_pos.mpr (mul_pos (NeZero.pos N₁) (NeZero.pos N₂))
-  have hre : (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).re) =
-      fun ω ↦ ∑ p : ZMod N₁ × ZMod N₂,
-        ((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
-          Real.cos (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) * ε p ω :=
-    funext fun ω ↦ unitaryDft2D_re (fun p ↦ ε p ω) q
   have hv :
       (∑ p : ZMod N₁ × ZMod N₂,
         NNReal.mk (((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
@@ -794,7 +998,7 @@ theorem unitaryDft2D_re_law_of_two_mul_ne_zero {N₁ N₂ : ℕ} [NeZero N₁] [
       ← Finset.mul_sum, sum_cos_sq_phaseAngle2D, hq, ↓reduceIte,
       NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
     field_simp [hN_pos.ne']
-  rw [hre]
+  rw [unitaryDft2D_re_fun]
   exact hv ▸ hasLaw_sum_mul_gaussianReal hind Finset.univ (fun p _ ↦ hlaw p) _
 
 theorem unitaryDft2D_im_law_of_two_mul_ne_zero {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
@@ -804,11 +1008,6 @@ theorem unitaryDft2D_im_law_of_two_mul_ne_zero {N₁ N₂ : ℕ} [NeZero N₁] [
     HasLaw (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).im) (gaussianReal 0 (1 / 2)) P := by
   have hN_pos : (0 : ℝ) < ((N₁ * N₂ : ℕ) : ℝ) :=
     Nat.cast_pos.mpr (mul_pos (NeZero.pos N₁) (NeZero.pos N₂))
-  have him : (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).im) =
-      fun ω ↦ ∑ p : ZMod N₁ × ZMod N₂,
-        (-(Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
-          Real.sin (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) * ε p ω :=
-    funext fun ω ↦ unitaryDft2D_im (fun p ↦ ε p ω) q
   have hv :
       (∑ p : ZMod N₁ × ZMod N₂,
         NNReal.mk ((-(Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
@@ -820,7 +1019,7 @@ theorem unitaryDft2D_im_law_of_two_mul_ne_zero {N₁ N₂ : ℕ} [NeZero N₁] [
       ← Finset.mul_sum, sum_sin_sq_phaseAngle2D, hq, ↓reduceIte,
       NNReal.coe_div, NNReal.coe_one, NNReal.coe_ofNat]
     field_simp [hN_pos.ne']
-  rw [him]
+  rw [unitaryDft2D_im_fun]
   exact hv ▸ hasLaw_sum_mul_gaussianReal hind Finset.univ (fun p _ ↦ hlaw p) _
 
 omit [IsProbabilityMeasure P] in
@@ -870,6 +1069,117 @@ theorem unitaryDft2D_integral_norm_sq {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N�
       integral_sq_of_hasLaw_gaussianReal_zero him_law]
     norm_num
 
+omit [IsProbabilityMeasure P] in
+/-- Joint Gaussianity of the real and imaginary parts
+$(\mathrm{Re}(\tilde{\epsilon}_q), \mathrm{Im}(\tilde{\epsilon}_q))$ of the 2D unitary DFT
+across every frequency $q \in \mathbb{Z}/N_1\mathbb{Z} \times \mathbb{Z}/N_2\mathbb{Z}$. -/
+theorem unitaryDft2D_re_im_hasGaussianLaw {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
+    {ε : ZMod N₁ × ZMod N₂ → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ p : ZMod N₁ × ZMod N₂, HasLaw (ε p) (gaussianReal 0 1) P)
+    (q : ZMod N₁ × ZMod N₂) :
+    HasGaussianLaw (fun ω ↦
+      ((unitaryDft2D (fun p ↦ ε p ω) q).re, (unitaryDft2D (fun p ↦ ε p ω) q).im)) P := by
+  have hpair := hasGaussianLaw_sum_mul_pair_gaussianReal hind hlaw
+    (fun p ↦ (Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+      Real.cos (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2)))
+    (fun p ↦ -(Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+      Real.sin (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2)))
+  have hfun :
+      (fun ω ↦
+        (∑ p : ZMod N₁ × ZMod N₂, ((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+            Real.cos (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) * ε p ω,
+          ∑ p : ZMod N₁ × ZMod N₂, (-(Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+            Real.sin (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) * ε p ω)) =
+      fun ω ↦ ((unitaryDft2D (fun p ↦ ε p ω) q).re, (unitaryDft2D (fun p ↦ ε p ω) q).im) := by
+    funext ω
+    rw [unitaryDft2D_re, unitaryDft2D_im]
+  rwa [hfun] at hpair
+
+omit [IsProbabilityMeasure P] in
+/-- Joint Gaussianity of the complex 2D unitary DFT mode $\tilde{\epsilon}_q \in \mathbb{C}$
+across every frequency $q \in \mathbb{Z}/N_1\mathbb{Z} \times \mathbb{Z}/N_2\mathbb{Z}$. -/
+theorem unitaryDft2D_hasGaussianLaw {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
+    {ε : ZMod N₁ × ZMod N₂ → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ p : ZMod N₁ × ZMod N₂, HasLaw (ε p) (gaussianReal 0 1) P)
+    (q : ZMod N₁ × ZMod N₂) :
+    HasGaussianLaw (fun ω ↦ unitaryDft2D (fun p ↦ ε p ω) q) P := by
+  have h := (unitaryDft2D_re_im_hasGaussianLaw hind hlaw q).map
+    Complex.equivRealProdCLM.symm.toContinuousLinearMap
+  have hfun :
+      (Complex.equivRealProdCLM.symm.toContinuousLinearMap ∘
+        fun ω ↦ ((unitaryDft2D (fun p ↦ ε p ω) q).re,
+          (unitaryDft2D (fun p ↦ ε p ω) q).im)) =
+      fun ω ↦ unitaryDft2D (fun p ↦ ε p ω) q := by
+    funext ω
+    simp [Complex.equivRealProdCLM_symm_apply, Complex.re_add_im]
+  rwa [hfun] at h
+
+/-- Zero covariance
+$\mathrm{Cov}(\mathrm{Re}(\tilde{\epsilon}_q), \mathrm{Im}(\tilde{\epsilon}_q)) = 0$
+across all 2D frequencies $q \in \mathbb{Z}/N_1\mathbb{Z} \times \mathbb{Z}/N_2\mathbb{Z}$. -/
+theorem unitaryDft2D_covariance_re_im_eq_zero {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
+    {ε : ZMod N₁ × ZMod N₂ → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ p : ZMod N₁ × ZMod N₂, HasLaw (ε p) (gaussianReal 0 1) P)
+    (q : ZMod N₁ × ZMod N₂) :
+    cov[fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).re,
+      fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).im; P] = 0 := by
+  rw [unitaryDft2D_re_fun, unitaryDft2D_im_fun]
+  refine covariance_sum_mul_eq_zero hind hlaw _ _ ?_
+  have hterm : ∀ p : ZMod N₁ × ZMod N₂,
+      ((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+        Real.cos (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) *
+      (-(Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ *
+        Real.sin (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) =
+      -((Real.sqrt ((N₁ * N₂ : ℕ) : ℝ))⁻¹ ^ 2) *
+        (Real.cos (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2)) *
+          Real.sin (phaseAngle1D N₁ (p.1 * q.1) + phaseAngle1D N₂ (p.2 * q.2))) := by
+    intro p; ring
+  simp_rw [hterm, ← Finset.mul_sum, sum_cos_mul_sin_phaseAngle2D, mul_zero]
+
+/-- Independence of the real and imaginary parts of $\tilde{\epsilon}_q$ (`IndepFun`) across
+every 2D frequency $q \in \mathbb{Z}/N_1\mathbb{Z} \times \mathbb{Z}/N_2\mathbb{Z}$, proved
+from joint Gaussianity and zero covariance (`aaai25.tex:581-584`). -/
+theorem unitaryDft2D_indepFun_re_im {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
+    {ε : ZMod N₁ × ZMod N₂ → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ p : ZMod N₁ × ZMod N₂, HasLaw (ε p) (gaussianReal 0 1) P)
+    (q : ZMod N₁ × ZMod N₂) :
+    IndepFun (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).re)
+      (fun ω ↦ (unitaryDft2D (fun p ↦ ε p ω) q).im) P :=
+  (unitaryDft2D_re_im_hasGaussianLaw hind hlaw q).indepFun_of_covariance_eq_zero
+    (unitaryDft2D_covariance_re_im_eq_zero hind hlaw q)
+
+/-- **2D Full Joint Complex Normal Law (`aaai25.tex:581-584`)**:
+For every non-self-conjugate 2D frequency
+$q \in \mathbb{Z}/N_1\mathbb{Z} \times \mathbb{Z}/N_2\mathbb{Z}$ ($2q \neq 0$), the pair
+$(\mathrm{Re}(\tilde{\epsilon}_q), \mathrm{Im}(\tilde{\epsilon}_q))$ has product law
+$\mathcal{N}(0, 1/2) \otimes \mathcal{N}(0, 1/2)$. -/
+theorem unitaryDft2D_re_im_hasLaw_of_two_mul_ne_zero {N₁ N₂ : ℕ} [NeZero N₁] [NeZero N₂]
+    {ε : ZMod N₁ × ZMod N₂ → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ p : ZMod N₁ × ZMod N₂, HasLaw (ε p) (gaussianReal 0 1) P)
+    {q : ZMod N₁ × ZMod N₂} (hq : 2 * q ≠ 0) :
+    HasLaw (fun ω ↦
+        ((unitaryDft2D (fun p ↦ ε p ω) q).re, (unitaryDft2D (fun p ↦ ε p ω) q).im))
+      ((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))) P :=
+  (unitaryDft2D_indepFun_re_im hind hlaw q).hasLaw_prod
+    (unitaryDft2D_re_law_of_two_mul_ne_zero hind hlaw hq)
+    (unitaryDft2D_im_law_of_two_mul_ne_zero hind hlaw hq)
+
+/-- For every non-self-conjugate 2D frequency
+$q \in \mathbb{Z}/N_1\mathbb{Z} \times \mathbb{Z}/N_2\mathbb{Z}$ ($2q \neq 0$),
+$\tilde{\epsilon}_q$ has the standard circularly symmetric complex Gaussian distribution
+$\mathcal{CN}(0, 1)$ (`aaai25.tex:581-584`). -/
+theorem unitaryDft2D_hasLaw_complexStdGaussian_of_two_mul_ne_zero {N₁ N₂ : ℕ}
+    [NeZero N₁] [NeZero N₂]
+    {ε : ZMod N₁ × ZMod N₂ → Ω → ℝ} (hind : iIndepFun ε P)
+    (hlaw : ∀ p : ZMod N₁ × ZMod N₂, HasLaw (ε p) (gaussianReal 0 1) P)
+    {q : ZMod N₁ × ZMod N₂} (hq : 2 * q ≠ 0) :
+    HasLaw (fun ω ↦ unitaryDft2D (fun p ↦ ε p ω) q) complexStdGaussian P := by
+  have hpair := unitaryDft2D_re_im_hasLaw_of_two_mul_ne_zero hind hlaw hq
+  have hmap : HasLaw (Complex.equivRealProdCLM.symm : ℝ × ℝ → ℂ) complexStdGaussian
+      ((gaussianReal 0 (1 / 2)).prod (gaussianReal 0 (1 / 2))) :=
+    hasLaw_map Complex.equivRealProdCLM.symm.continuous.measurable.aemeasurable
+  simpa [Complex.equivRealProdCLM_symm_apply, Complex.re_add_im] using hmap.fun_comp hpair
+
 end GaussianDFT
 
 end UnitaryDFT
@@ -881,8 +1191,12 @@ section IncompressibleNavierStokes
 /-- Spatial divergence
 $\nabla \cdot \mathbf{v}(x) = \sum_{i=1}^d \frac{\partial v_i}{\partial x_i}(x)$
 of a vector field $\mathbf{v} : \mathbb{R}^d \to \mathbb{R}^d$. -/
+@[expose]
 noncomputable def spatialDiv {d : ℕ} (v : (Fin d → ℝ) → (Fin d → ℝ)) (x : Fin d → ℝ) : ℝ :=
   ∑ i : Fin d, fderiv ℝ (fun y ↦ v y i) x (Pi.single i 1)
+
+theorem spatialDiv_def {d : ℕ} (v : (Fin d → ℝ) → (Fin d → ℝ)) (x : Fin d → ℝ) :
+    spatialDiv v x = ∑ i : Fin d, fderiv ℝ (fun y ↦ v y i) x (Pi.single i 1) := by rfl
 
 /-- Continuity-to-incompressibility derivation (`aaai25.tex:719`): if mass conservation
 $\partial_t \rho + \nabla \cdot (\rho \mathbf{v}) = 0$ holds and density $\rho(t, x) = \rho_0$
@@ -912,9 +1226,16 @@ theorem spatialDiv_eq_zero_of_const_density {d : ℕ}
 /-- Classical incompressible Navier–Stokes system (`aaai25.tex:632`):
 $\partial_t \mathbf{v} + (\mathbf{v} \cdot \nabla)\mathbf{v} =
 \mu \nabla^2 \mathbf{v} - \nabla p + \mathbf{f}$
-and $\nabla \cdot \mathbf{v} = 0$. -/
+and $\nabla \cdot \mathbf{v} = 0$, together with temporal differentiability of $\mathbf{v}$,
+first and second spatial differentiability of $\mathbf{v}$, and spatial differentiability of
+$p$. -/
+@[expose]
 noncomputable def IsIncompressibleNavierStokes {d : ℕ} (μ : ℝ)
     (v f : ℝ → (Fin d → ℝ) → (Fin d → ℝ)) (p : ℝ → (Fin d → ℝ) → ℝ) : Prop :=
+  (∀ t x i, DifferentiableAt ℝ (fun s ↦ v s x i) t) ∧
+  (∀ t x i, DifferentiableAt ℝ (fun y ↦ v t y i) x) ∧
+  (∀ t x i, DifferentiableAt ℝ (fun z ↦ fderiv ℝ (fun y ↦ v t y i) z) x) ∧
+  (∀ t x, DifferentiableAt ℝ (p t) x) ∧
   (∀ t x, spatialDiv (v t) x = 0) ∧
   (∀ t x i,
     deriv (fun s ↦ v s x i) t +
@@ -922,6 +1243,22 @@ noncomputable def IsIncompressibleNavierStokes {d : ℕ} (μ : ℝ)
       μ * (∑ j : Fin d,
         fderiv ℝ (fun z ↦ fderiv ℝ (fun y ↦ v t y i) z (Pi.single j 1)) x (Pi.single j 1)) -
         fderiv ℝ (p t) x (Pi.single i 1) + f t x i)
+
+theorem isIncompressibleNavierStokes_iff {d : ℕ} (μ : ℝ)
+    (v f : ℝ → (Fin d → ℝ) → (Fin d → ℝ)) (p : ℝ → (Fin d → ℝ) → ℝ) :
+    IsIncompressibleNavierStokes μ v f p ↔
+      (∀ t x i, DifferentiableAt ℝ (fun s ↦ v s x i) t) ∧
+      (∀ t x i, DifferentiableAt ℝ (fun y ↦ v t y i) x) ∧
+      (∀ t x i, DifferentiableAt ℝ (fun z ↦ fderiv ℝ (fun y ↦ v t y i) z) x) ∧
+      (∀ t x, DifferentiableAt ℝ (p t) x) ∧
+      (∀ t x, spatialDiv (v t) x = 0) ∧
+      (∀ t x i,
+        deriv (fun s ↦ v s x i) t +
+          (∑ j : Fin d, v t x j * fderiv ℝ (fun y ↦ v t y i) x (Pi.single j 1)) =
+          μ * (∑ j : Fin d,
+            fderiv ℝ (fun z ↦ fderiv ℝ (fun y ↦ v t y i) z (Pi.single j 1)) x (Pi.single j 1)) -
+            fderiv ℝ (p t) x (Pi.single i 1) + f t x i) :=
+  Iff.rfl
 
 end IncompressibleNavierStokes
 

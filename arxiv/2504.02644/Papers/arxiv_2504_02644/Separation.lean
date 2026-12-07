@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann, "Solving the Paint Shop Problem
 with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking",
-arXiv:2504.02644 (v1), https://arxiv.org/abs/2504.02644v1 (DOI: 10.1016/j.ejor.2025.12.017).
+arXiv:2504.02644 (v2), https://arxiv.org/abs/2504.02644v2 (DOI: 10.1016/j.ejor.2025.12.017).
 Original paper copyright (c) 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Linarith
 
 Formalization of the separation between the phase-restricted ``store-then-retrieve'' paradigm and
 fully flexible storage-and-retrieval schedules from Section 3.2 (`section:Solution-quality`) of
-Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v1`).
+Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v2`).
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ Stappert, Lutz, Brammer, and Neumann (`arXiv:2504.02644v1`).
 
 ## Source correspondence
 
-Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`):
+Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`):
 - Section 3.2 (`section:Solution-quality`):
   - Example 1 (lines 502--507): `[2, 1, 1, 1, 2, 1, 1, 1]` on a `2 × 2` buffer;
   - Dominance remark (line 509): flexible schedules are at least as good as store-then-retrieve;

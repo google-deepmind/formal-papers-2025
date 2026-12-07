@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viacheslav Goncharov, "An easier way to
-   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169,
+   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169v2,
    https://arxiv.org/abs/2509.16169, DOI: https://doi.org/10.1016/j.geomphys.2026.105878.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import TauCeti.Geometry.Manifold.DifferentialForm.Squared
 
 This module formalizes Sections 3.2 and 3.3 (`Paper/Sec3/3.2_Ex2/` and `Paper/Sec3/3.3_Ex3/`) of
 Viacheslav Goncharov, *"An easier way to compute 2-cocycles coming from a reduction for semidirect
-products"* (`arXiv:2509.16169`) under standard Lean axioms (`propext`, `Classical.choice`,
+products"* (`arXiv:2509.16169v2`) under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Main declarations
@@ -76,7 +76,7 @@ theorem cartanVectFieldLoop_def (A : LoopSl2Alg) (f : SmoothCircleVect) :
     cartanVectFieldLoop A f = LoopSl2Alg.funMul f A := by rfl
 
 /-- Cartan's Lie derivative `\mathcal{L}_{f\partial_\theta} A_\theta = dX_f - [X_f, A_\theta]`
-for a boundary connection `1`-form (`3.2.2_Diff.tex`, Eq. (13)). -/
+for a boundary connection `1`-form (`3.2.2_Diff.tex`, Eq. (3.33)). -/
 noncomputable def cartanLieDerivative (A : LoopSl2Alg) (f : SmoothCircleVect) : LoopSl2Alg :=
   LoopSl2Alg.derivLoopSl2 (cartanVectFieldLoop A f) - ⁅cartanVectFieldLoop A f, A⁆
 
@@ -97,7 +97,7 @@ theorem isInfinitesimalLift_neg_cartanVectFieldLoop (A : LoopSl2Alg) (f : Smooth
   rw [cartanVectFieldLoop_def]
   exact isInfinitesimalLift_neg_funMul A f
 
-/-- **Section 3.2.2 (`3.2.2_Diff.tex`, Eq. `\label{CVDiffMM}`)**: pairing the boundary loop
+/-- **Section 3.2.2 (`3.2.2_Diff.tex`, Eq. (3.35))**: pairing the boundary loop
 momentum map with `X_f = f A_\theta` yields
 `\langle \mu_D([A]), f\partial_\theta \rangle = -\frac{1}{2}\int_{\partial\Sigma}
 \mathrm{tr}(f A_\theta^2)`. -/
@@ -410,7 +410,7 @@ theorem pullbackBoundaryZeroForm_interior_eq_cartanVectFieldLoop
   rw [hcons, form_one_map_smul A (γ θ) (f θ) (mfderiv 𝓘(ℝ) I γ θ (1 : ℝ))]
   rfl
 
-/-- **2D-to-boundary Cartan Lie derivative bridge (`3.2.2_Diff.tex`, Eq. (13))**: for any flat
+/-- **2D-to-boundary Cartan Lie derivative bridge (`3.2.2_Diff.tex`, Eq. (3.33))**: for any flat
 connection `A` on `M` and smooth vector field `V` extending `f(\theta)\gamma'(\theta)` along the
 boundary circle `\gamma`, the boundary pullback of `\mathcal{L}_V A` coincides with
 `cartanLieDerivative (pullbackBoundaryLoop A γ hγ hper) f`. -/
@@ -439,7 +439,7 @@ theorem pullbackBoundaryLoop_lieDeriv_of_isFlat
   rw [pullbackBoundaryLoop_apply, SmoothMatrixLoop.lie_apply, pullbackBoundaryZeroForm_apply,
     pullbackBoundaryLoop_apply, SpecialLinear.sl_bracket]
 
-/-- **Boundary cocycle integral bridge (`3.2.0_Intro.tex`, Eq. `\label{CocycleCon}`)**: for any
+/-- **Boundary cocycle integral bridge (`3.2.0_Intro.tex`, Eq. (3.28))**: for any
 `x, y : SmoothForm I M Sl2Alg 0`, integrating the boundary pullback of `\mathrm{tr}(x \wedge dy)`
 over `[0, 2\pi]` yields `-LoopSl2Alg.loopSl2Cocycle` of their boundary loop restrictions. -/
 theorem boundaryIntegral_wedgeWith_mextDeriv_eq_neg_loopSl2Cocycle
@@ -874,7 +874,7 @@ theorem hyperbolicPlane_coframe_nonvacuous :
 /-! ### Part 3: Section 3.3.1 — Teichmüller Momentum Map & Stabilizer Cocycle
 (`3.3.1_Example.tex`) -/
 
-/-- **Section 3.3.1 (`3.3.1_Example.tex`, Eq. (3.22))**: the Teichmüller momentum map
+/-- **Section 3.3.1 (`3.3.1_Example.tex`, Eq. (3.39))**: the Teichmüller momentum map
 `\mu([\theta]) = (\frac{1}{2}\mathrm{tr}\,A^2, A)` for `\widetilde{\mathrm{Diff}^+}(S^1) \ltimes
 LB`, equal to `combinedLeftMomentum`. -/
 noncomputable def teichMomentum (A : LoopSl2Alg) (u : DiffBorelLieAlg) : ℝ :=

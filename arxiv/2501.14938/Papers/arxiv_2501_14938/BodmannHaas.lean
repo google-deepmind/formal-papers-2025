@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: John Jasper, Dustin G. Mixon, "Nearly tight
-   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938,
+   weighted 2-designs in complex projective spaces of every dimension", arXiv:2501.14938v1,
    https://arxiv.org/abs/2501.14938. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Positivity
 
 /-!
-# Bodmann--Haas Weighted `2`-Designs from Sidon Sets (`arXiv:2501.14938`)
+# Bodmann--Haas Weighted `2`-Designs from Sidon Sets (`arXiv:2501.14938v1`)
 
 Matrix-decomposition characterization showing that the Bodmann--Haas construction applied to
 any nonempty additive Sidon set `S` in a finite abelian group `G` yields a weighted `2`-design
@@ -42,12 +42,12 @@ for `ℂℙ^{|S|-1}`, together with binary-powers nonemptiness witnesses, the bo
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.14938`):
-  * `\label{thm.Sidon characterization}` (`main.tex:142-220`):
+* `main.tex` (`arXiv:2501.14938v1`):
+  * Theorem 7 (`main.tex:142-220`):
     `bodmannHaasVectors_isWeightedTwoDesignOn`, `minWeightedTwoDesignSize_le_of_isAddSidon`.
-  * `\label{cor.bound from sidon}` (`main.tex:227-230`):
+  * Corollary 8 (`main.tex:227-230`):
     `minWeightedTwoDesignSize_le_minSidonGroupSize_add`.
-  * Difference characterization and `\label{eq.bound on sidon sets}` (`main.tex:234-248`):
+  * Difference characterization and Equation (1) (`main.tex:234-248`):
     `isAddSidon_iff_difference_injective`, `card_mul_pred_le_card_sub_one_of_isAddSidon`.
   * Discussion lower bounds (`main.tex:324-326`):
     `sq_sub_add_one_le_minSidonGroupSize`, `sq_add_one_le_minSidonGroupSize_add`.

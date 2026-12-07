@@ -27,55 +27,54 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.LaplacianResolvent
 /-!
 # Momentum-Space Schrödinger Operator, Hardy Bounds, and Barron Estimates
 
-This module formalizes the first part of Section 4 (`\label{sec4}`, Eqs. `(4.2)`–`(4.6)`,
+This module formalizes the first part of Section 4 (Eqs. `(4.2)`–`(4.6)`,
 Lemmas 4.1–4.2) of Harry Yserentant, *The regularity of electronic wave functions in Barron
 spaces* (`arXiv:2502.17950`, ESAIM: M2AN 60, 2026, 689–699): the Fourier–Sobolev bridge from
 $\widehat{H}^1$ to $W^{1,2}$, boundedness of the Coulomb potential operator $V : H^1 \to L^2$ via
-the Hardy inequality, the Green multiplier $G(\lambda)$ (`\label{eq4.3}`) and iteration operator
-$T(\lambda) = -G(\lambda) \mathcal{F}_2 V \mathcal{F}_2^{-1}$ (`\label{eq4.4}`), Lemma 4.1
-(`\label{lm4.1}`, `\label{eq4.5}`), the equivalence between the weak electronic Schrödinger
-equation (`\label{eq1.1}`) and its momentum representation (`\label{eq4.2}`), and Lemma 4.2
-(`\label{lm4.2}`, `\label{eq4.6}`).
+the Hardy inequality, the Green multiplier $G(\lambda)$ (eq. `(4.3)`) and iteration operator
+$T(\lambda) = -G(\lambda) \mathcal{F}_2 V \mathcal{F}_2^{-1}$ (eq. `(4.4)`), Lemma 4.1
+(eq. `(4.5)`), the equivalence between the weak electronic Schrödinger
+equation (eq. `(1.1)`) and its momentum representation (eq. `(4.2)`), and Lemma 4.2
+(eq. `(4.6)`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».exists_w1p_re_im_of_weightedL2`: Fourier–Sobolev bridge sending
+* `Papers.arxiv_2502_17950.exists_w1p_re_im_of_weightedL2`: Fourier–Sobolev bridge sending
   $u \in \widehat{H}^1(E)$ to real and imaginary $W^{1,2}(E)$ components of $\mathcal{F}_2^{-1} u$
   with the Parseval gradient identity.
-* `Papers.«arxiv-2502.17950».coulombPotOp`, `Papers.«arxiv-2502.17950».fourierCoulombOp`:
+* `Papers.arxiv_2502_17950.coulombPotOp`, `Papers.arxiv_2502_17950.fourierCoulombOp`:
   bounded operators $V \mathcal{F}_2^{-1}$ and $\mathcal{F}_2 V \mathcal{F}_2^{-1}$ from
   $\widehat{H}^1(\mathrm{ConfSpace}\,N)$ to $L^2(\mathrm{ConfSpace}\,N)$ via the $N$-body Hardy
   inequality.
-* `Papers.«arxiv-2502.17950».greenWeight`, `Papers.«arxiv-2502.17950».greenOp`,
-  `Papers.«arxiv-2502.17950».schrodingerIterOp`, `Papers.«arxiv-2502.17950».schrodingerIterH1`:
-  the Green multiplier $G(\lambda) = 2 / (\|\omega\|^2 - 2\lambda)$ (`\label{eq4.3}`) and
+* `Papers.arxiv_2502_17950.greenWeight`, `Papers.arxiv_2502_17950.greenOp`,
+  `Papers.arxiv_2502_17950.schrodingerIterOp`, `Papers.arxiv_2502_17950.schrodingerIterH1`:
+  the Green multiplier $G(\lambda) = 2 / (\|\omega\|^2 - 2\lambda)$ (eq. `(4.3)`) and
   iteration operator $T(\lambda) = -G(\lambda) \mathcal{F}_2 V \mathcal{F}_2^{-1}$
-  (`\label{eq4.4}`).
-* `Papers.«arxiv-2502.17950».schrodingerH2Const`,
-  `Papers.«arxiv-2502.17950».norm_schrodingerIterOp_apply_le`: Lemma 4.1 (`\label{lm4.1}`,
-  `\label{eq4.5}`), boundedness of $T(\lambda) : \widehat{H}^1 \to \widehat{H}^2$.
-* `Papers.«arxiv-2502.17950».IsWeakElectronicEigenfunction`,
-  `Papers.«arxiv-2502.17950».IsMomentumEigenfunction`,
-  `Papers.«arxiv-2502.17950».isWeakElectronicEigenfunction_iff_isMomentumEigenfunction`:
-  equivalence between the weak electronic Schrödinger equation (`\label{eq1.1}`) and the momentum
-  equation $u + G(\lambda) \mathcal{F}_2 V \mathcal{F}_2^{-1} u = 0$ (`\label{eq4.2}`).
-* `Papers.«arxiv-2502.17950».schrodingerBarronConst`,
-  `Papers.«arxiv-2502.17950».fourierCoulombOp_schwartz_coeFn_ae`,
-  `Papers.«arxiv-2502.17950».memLp_barron_schrodingerIterOp_schwartz`,
-  `Papers.«arxiv-2502.17950».norm_barron_schrodingerIterOp_schwartz_le`: Lemma 4.2
-  (`\label{lm4.2}`, `\label{eq4.6}`), weighted $L^1$ Barron bound for $T(\lambda)$ on Schwartz
-  functions.
+  (eq. `(4.4)`).
+* `Papers.arxiv_2502_17950.schrodingerH2Const`,
+  `Papers.arxiv_2502_17950.norm_schrodingerIterOp_apply_le`: Lemma 4.1 (eq. `(4.5)`),
+  boundedness of $T(\lambda) : \widehat{H}^1 \to \widehat{H}^2$.
+* `Papers.arxiv_2502_17950.IsWeakElectronicEigenfunction`,
+  `Papers.arxiv_2502_17950.IsMomentumEigenfunction`,
+  `Papers.arxiv_2502_17950.isWeakElectronicEigenfunction_iff_isMomentumEigenfunction`:
+  equivalence between the weak electronic Schrödinger equation (eq. `(1.1)`) and the momentum
+  equation $u + G(\lambda) \mathcal{F}_2 V \mathcal{F}_2^{-1} u = 0$ (eq. `(4.2)`).
+* `Papers.arxiv_2502_17950.schrodingerBarronConst`,
+  `Papers.arxiv_2502_17950.fourierCoulombOp_schwartz_coeFn_ae`,
+  `Papers.arxiv_2502_17950.memLp_barron_schrodingerIterOp_schwartz`,
+  `Papers.arxiv_2502_17950.norm_barron_schrodingerIterOp_schwartz_le`: Lemma 4.2
+  (eq. `(4.6)`), weighted $L^1$ Barron bound for $T(\lambda)$ on Schwartz functions.
 
 ## Source correspondence
 
-* `paper.tex` (`\label{sec4}`):
-  * `\label{eq1.1}`, `\label{eq4.2}` (`paper.tex:675–682`): `IsWeakElectronicEigenfunction`,
+* `paper.tex` (Section 4):
+  * Eqs. `(1.1)`, `(4.2)` (`paper.tex:700–707`): `IsWeakElectronicEigenfunction`,
     `IsMomentumEigenfunction`, `isWeakElectronicEigenfunction_iff_isMomentumEigenfunction`.
-  * `\label{eq4.3}`: `greenWeight`, `greenWeight_mul_one_add_norm_sq_le`, `greenOp`.
-  * `\label{eq4.4}`: `schrodingerIterOp`, `schrodingerIterH1`.
-  * `\label{lm4.1}`, `\label{eq4.5}`: `coulombPotOp`, `fourierCoulombOp`, `schrodingerH2Const`,
+  * Eq. `(4.3)`: `greenWeight`, `greenWeight_mul_one_add_norm_sq_le`, `greenOp`.
+  * Eq. `(4.4)`: `schrodingerIterOp`, `schrodingerIterH1`.
+  * Lemma 4.1, eq. `(4.5)`: `coulombPotOp`, `fourierCoulombOp`, `schrodingerH2Const`,
     `norm_schrodingerIterOp_apply_le`.
-  * `\label{lm4.2}`, `\label{eq4.6}`: `schrodingerBarronConst`,
+  * Lemma 4.2, eq. `(4.6)`: `schrodingerBarronConst`,
     `fourierCoulombOp_schwartz_coeFn_ae`, `memLp_barron_schrodingerIterOp_schwartz`,
     `integral_barron_schrodingerIterOp_schwartz_le`, `norm_barron_schrodingerIterOp_schwartz_le`.
 -/
@@ -889,7 +888,7 @@ theorem norm_schrodingerIterOp_apply_le {N K : ℕ} (a : Fin K → Vec3) (Z : Fi
 
 end GreenAndLemma41
 
-/-! ### Weak Electronic Schrödinger Equation ↔ Momentum Representation (`\label{eq4.2}`) -/
+/-! ### Weak Electronic Schrödinger Equation ↔ Momentum Representation (Eq. `(4.2)`) -/
 
 section WeakMomentumEquivalence
 
@@ -1273,7 +1272,7 @@ theorem isWeakElectronicEigenfunction_iff_isMomentumEigenfunction {N K : ℕ} (a
 
 end WeakMomentumEquivalence
 
-/-! ### Lemma 4.2: Weighted `L¹` Barron Estimate on Schwartz Functions (`\label{lm4.2}`) -/
+/-! ### Lemma 4.2: Weighted `L¹` Barron Estimate on Schwartz Functions (Eq. `(4.6)`) -/
 
 section Lemma42
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rudi Brits, Muhammad Hassen, Cheick Toure,
    "The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras", arXiv:2509.03663,
-   https://arxiv.org/abs/2509.03663v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.03663v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,12 +21,12 @@ import Papers.arxiv_2509_03663.MainTheorem
 import Papers.arxiv_2509_03663.MaoucheTheorem
 
 /-!
-# Spectral Characterizations of Characters on General Banach Algebras (`arXiv:2509.03663v1`)
+# Spectral Characterizations of Characters on General Banach Algebras (`arXiv:2509.03663v2`)
 
 This module formalizes the classical, spherical, and multiplicative spectral characterizations of
 characters on general unital complex Banach algebras stated in the Introduction of Rudi Brits,
 Muhammad Hassen, and Cheick Touré, *"The Multiplicative Kowalski-Słodkowski Theorem for Hermitian
-Algebras"* (`arXiv:2509.03663v1`), without assuming `[NormOneClass A]`:
+Algebras"* (`arXiv:2509.03663v2`), without assuming `[NormOneClass A]`:
 
 * `Papers.arxiv_2509_03663.gleason_kahane_zelazko_iff` and
   `Papers.arxiv_2509_03663.isCharacter_iff_mem_spectrum_of_linear`: the Gleason–Kahane–Żelazko

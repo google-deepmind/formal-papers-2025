@@ -1,20 +1,22 @@
 # Optimization by Directional Attacks: Solving Problems with Neural Network Surrogates
 
-Lean 4 formalization of the mathematical theory in **Pierre-Yves Bouchet and Thibaut Vidal**, *Optimization by Directional Attacks: Solving Problems with Neural Network Surrogates*, `arXiv:2510.01461v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in **Pierre-Yves Bouchet and Thibaut Vidal**, *Optimization by Directional Attacks: Solving Problems with Neural Network Surrogates*, `arXiv:2510.01461v2`.
 
 ## Source & Attribution
 
 - **Title**: *Optimization by Directional Attacks: Solving Problems with Neural Network Surrogates*
 - **Author(s)**: Pierre-Yves Bouchet, Thibaut Vidal
 - **Copyright**: Copyright © 2025 Pierre-Yves Bouchet, Thibaut Vidal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.01461 (`arXiv:2510.01461v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2510.01461 (`arXiv:2510.01461v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All mathematical definitions, assumptions, propositions, algorithms, remarks, and theorems of `arXiv:2510.01461v1` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems:
+All mathematical definitions, assumptions, propositions, algorithms, remarks, and theorems of `arXiv:2510.01461v2` are formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms or external megatheorems:
 
 - **Shared Problem Formulations & Directional Attacks (Sections 1 and 3.1–3.2.1)**: Problem $(\mathbf{P})$ maximizing $f(\Phi(x))$ subject to $c(\Phi(x)) \le 0$ over a finite-dimensional real normed space $X$, Assumption 1 (`IsRegularCompositeProblem`: continuous surrogate $\Phi$, differentiable goal $f$, nonempty ample compact feasible set $F \subseteq \overline{\mathrm{int}(F)}$ via `Optimization.IsAmple`), $\varepsilon$-relative counterfactual alignment, targeted and directional neural network attacks (`feasibleAttackSet`, `successfulAttackSet`, `optimalAttackSet`), square-error and softmax cross-entropy losses (using `Finset.softmax` and `Finset.logSumExp`), subspace-projected directional attacks, `attack` operators and normalized backpropagation singletons, the Well-Suited Loss Property (`IsWellSuitedLoss`), Assumption 2 (`IsSuccessfulAttackOperator`), Proposition 1 (`careful_attack_yields_ascent_direction`), dyadic radius halving, the 2D paraboloid empty-attack phenomenon, forward simplex gradients and Hessians, and active subspaces.
 - **Practical Attack Construction, Loss Alignment & Benchmark Formulations (Sections 3.2.2 and 5)**: Quadratic ReLU penalty relaxation $(\widetilde{\mathbf{P}})$, affine bijection between the unit hypercube $[0, 1]^n$ and $\ell_\infty$ balls $\mathcal{B}_r^n$ with exact equivalence of feasible/successful/optimal attacks, orthogonal rank-1 line projections $P(y) = \|y\|_2^{-2} y y^\top$, the practical operator $\mathtt{attack}_{(\mathrm{S},\lambda)}$ (Definition 3), exact analysis of $\mathcal{L}_{\mathrm{SE}}$ and $\mathcal{L}_{\mathrm{CE}}$ including the second-derivative softmax-variance identity, strict convexity and unique minimizer $t = 1$ (for non-constant $y_2$) of the 1D projected cross-entropy profile $H(t)$, and projected cross-entropy inner-product alignment $\mathcal{L}_{\mathrm{CE}}(P(y_2)y_1, P(y_2)y_2) < \mathcal{L}_{\mathrm{CE}}(0, P(y_2)y_2) \implies \langle y_1, y_2 \rangle > 0$, together with the mathematical formulations of Section 5's three problems (target image recovery barycenter & hypercube feasibility, counterfactual Warcraft maps, and discretized multi-tank bio-diesel PINN optimization).
@@ -38,7 +40,7 @@ Empirical wall-clock runtime comparisons and external trained PyTorch checkpoint
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source `main.tex` of `arXiv:2510.01461v1`.
+All citations below refer to the compiled LaTeX source `main.tex` of `arXiv:2510.01461v2`.
 
 1. **Square-Error Loss $\mathcal{L}_{\mathrm{SE}}$ and the Well-Suited Loss Property (Section 3.2.1, `main.tex:710`; Section 3.2.2, Remark 7, `main.tex:901–910`)**:
    - *Source statement*: Section 3.2.1 (`main.tex:710`) and Remark 7 (`main.tex:901–910`) state that $\mathcal{L}_{\mathrm{SE}}(y_1, y_2) = \lVert y_2 - y_1 \rVert_2^2$ satisfies the Well-Suited Loss Property ($\exists c > 0,\ \forall (y_1, y_2) \in \mathbb{R}^m \times \mathbb{R}^m,\ \mathcal{L}(y_1, y_2) < \mathcal{L}(0, y_2) \implies \langle y_1, y_2 \rangle > c \lVert y_1 \rVert$) with $c = \tfrac{1}{2}$, deriving $\langle y_1, y_2 \rangle > \tfrac{1}{2}\lVert y_1 \rVert$ from $-2\langle y_1, y_2 \rangle + \langle y_1, y_1 \rangle < 0$.

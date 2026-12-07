@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tongseok Lim, Kyeongsik Nam, Jinwon Sohn,
-   "Monotone Curve Estimation via Convex Duality", arXiv:2501.06975 (v1),
-   https://arxiv.org/abs/2501.06975v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Monotone Curve Estimation via Convex Duality", arXiv:2501.06975 (v2),
+   https://arxiv.org/abs/2501.06975v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.OptimalTransport.CTransform.Rockafellar
 # Hilbert-Space Convex Duality, One-Dimensional Construction, and 2D FOC
 
 Formalization of Sections 2.2–2.3 of *Monotone Curve Estimation via Convex Duality*
-(`arXiv:2501.06975v1`): Proposition `classicconvex` and Case-1 note 1 with sharp repairs,
+(`arXiv:2501.06975v2`): Proposition `classicconvex` and Case-1 note 1 with sharp repairs,
 Remark `construction2`, 2D duality loss, `\eqref{foc2}`, the Moreau envelope identity
 $(f + q)^* = f^* \square q$, and Case-1 note 2a with its sharp repair under mutual conjugacy.
 

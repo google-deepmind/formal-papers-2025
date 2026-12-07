@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.Measure.ProbabilityMeasure.Cdf
 # Lévy Distance Lipschitz Continuity and Limit Universality for Real-Rooted Polynomials
 
 Formalization under standard Lean axioms of Theorem 2.1 Part 2 and the
-Proposition of Section 2 of Galligo, Najnudel, and Vu (`arXiv:2506.06263v1`).
+Proposition of Section 2 of Galligo, Najnudel, and Vu (`arXiv:2506.06263v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Proposition of Section 2 of Galligo, Najnudel, and Vu (`arXiv:2506.06263v1`).
 
 ## Source correspondence
 
-- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`):
+- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`):
   - Section 2 (Theorem 2.1, lines 210–219 & proof lines 253–327):
     `levyDist_weightedDerivSortedRoots_le`.
   - Section 2 (Proposition 2.2, lines 334–346):

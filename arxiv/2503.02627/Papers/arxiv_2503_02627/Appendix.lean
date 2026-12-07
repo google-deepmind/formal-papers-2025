@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Measure.CharacteristicFunction.TaylorExpansion
 Formalizes Appendix A and Appendix B of Gabriel
 Mastrilli, *Asymptotic fluctuations of smooth linear statistics of independently perturbed
 lattices*, `arXiv:2503.02627v1`: `HasCharFunRadialAsymptotic` and scaling bridges, Proposition A.1
-(`prop_lim_al`), Lemma A.2 (`lemma_char_and_moment`, non-negativity guard `0 ≤ μ` witnessed by
+(`prop_lim_al`), Lemma A.1 (`lemma_char_and_moment`, non-negativity guard `0 ≤ μ` witnessed by
 `not_integrable_norm_rpow_neg_one_gaussian`), and Proposition B.1 (`prop_slwy`).
 -/
 
@@ -269,7 +269,7 @@ private theorem exists_measurable_slowlyVarying_charFun {d : ℕ} (hd : 1 ≤ d)
     dsimp only [φ]; push_cast; field_simp [hka_ne, hLk_ne, hL₁k_ne]
   exact ⟨L₁, hL₁_meas, hL₁_sv, hφ₁⟩
 
-/-- **Proposition A.1** (`\label{prop_lim_al}`, `main.tex` lines 1004–1013): for $\alpha > 2$ and
+/-- **Proposition A.1** (`main.tex` lines 1004–1013): for $\alpha > 2$ and
 slowly varying $L$ at $0^+$, `HasCharFunRadialAsymptotic` implies $X = 0$ a.s. -/
 theorem prop_lim_al {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
     [IsProbabilityMeasure P] {X : Ω → EuclideanSpace ℝ (Fin d)} (hX : AEMeasurable X P) {α : ℝ}
@@ -393,7 +393,7 @@ private theorem norm_rpow_le_dim_rpow_mul_sum_abs_rpow {d : ℕ} (v : EuclideanS
           (Finset.single_le_sum (fun _ _ ↦ Real.rpow_nonneg (abs_nonneg _) μ) (Finset.mem_univ j₀))
           (Real.rpow_nonneg (Nat.cast_nonneg d) μ)
 
-/-- **Lemma A.2** (`\label{lemma_char_and_moment}`, `main.tex` lines 1015–1032): slowly varying $L$
+/-- **Lemma A.1** (`main.tex` lines 1015–1032): slowly varying $L$
 at $0^+$ and `HasCharFunRadialAsymptotic` imply $\mathbb{E}[\|X\|^\mu] < \infty$ for
 $\mu \in [0, \alpha)$ (non-negativity guard `0 ≤ μ`). -/
 theorem lemma_char_and_moment {d : ℕ} {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
@@ -558,7 +558,7 @@ theorem lemma_char_and_moment_lintegral_lt_top {d : ℕ} {Ω : Type*} [Measurabl
     Real.rpow_nonneg (norm_nonneg (X ω)) μ)).mp
     (lemma_char_and_moment hX hL hφ hμ0 hμα).hasFiniteIntegral
 
-/-- Companion to Lemma A.2 for `perturbationCharFun X P`. -/
+/-- Companion to Lemma A.1 for `perturbationCharFun X P`. -/
 theorem lemma_char_and_moment_perturbationCharFun {d : ℕ} {Ω : Type*} [MeasurableSpace Ω]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → EuclideanSpace ℝ (Fin d)}
     (hX : AEMeasurable X P) {α : ℝ} {L : ℝ → ℝ} (hL : IsSlowlyVaryingAtZero L)
@@ -591,8 +591,8 @@ private lemma intervalIntegrable_div_of_bdd_on_Ici {ε : ℝ → ℝ} {x₀ M : 
   rw [Real.norm_eq_abs, abs_div, abs_of_pos (hx₀.trans_le ht_x₀)]
   exact div_le_div₀ hM (hbdd t ht_x₀) hx₀ ht_x₀
 
-/-- **Proposition B.1** (`\label{prop_slwy}`, `main.tex` lines 1036–1057): Karamata's
-representation theorem yields $b, C, q > 0$ for `\eqref{eq_slwy_1}` and `\eqref{eq_slwy_2}`. -/
+/-- **Proposition B.1** (`main.tex` lines 1036–1057): Karamata's
+representation theorem yields $b, C, q > 0$ for Eq. (46) and Eq. (47). -/
 theorem prop_slwy {L : ℝ → ℝ} (hL : IsSlowlyVaryingAtZero L) (hL_meas : Measurable L) :
     ∃ b > (0 : ℝ), ∃ C > (0 : ℝ), ∃ q > (0 : ℝ),
       (∀ r > (0 : ℝ), ∀ u : ℝ, 1 ≤ u → u ≤ b * r → L (u / r) ≤ C * u ^ q * L (1 / r)) ∧
@@ -767,7 +767,7 @@ theorem hasCharFunRadialAsymptotic_paperStableMeasure {α : ℝ} (hα : α ∈ I
   simp only [NNReal.coe_one, one_mul, show |k 0| = ‖k‖ by
     rw [← euclideanOneEquiv.norm_map k, euclideanOneEquiv_apply, Real.norm_eq_abs]]
 
-/-- Counterexample for the `0 ≤ μ` guard in Lemma A.2: $\mathcal{N}(0, 1)$ satisfies
+/-- Counterexample for the `0 ≤ μ` guard in Lemma A.1: $\mathcal{N}(0, 1)$ satisfies
 `HasCharFunRadialAsymptotic` ($\alpha = 2$, $L = 1 / 2$) yet $\mathbb{E}[\|X\|^{-1}] = \infty$. -/
 theorem not_integrable_norm_rpow_neg_one_gaussian :
     let P : Measure ℝ := gaussianReal 0 1

@@ -1,13 +1,15 @@
-# Normal Ordering and Bessel Numbers with Integral Operators (`arXiv:2511.09817v1`)
+# Normal Ordering and Bessel Numbers with Integral Operators (`arXiv:2511.09817v2`)
 
-Lean 4 formalization of Abdelhay Benmoussa, *"Normal Ordering and Bessel Numbers with Integral Operators"*, `arXiv:2511.09817v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Abdelhay Benmoussa, *"Normal Ordering and Bessel Numbers with Integral Operators"*, `arXiv:2511.09817v2`.
 
 ## Source & Attribution
 
 - **Title**: *Normal Ordering and Bessel Numbers with Integral Operators*
 - **Author**: Abdelhay Benmoussa (School District Ansis, Unit Alanfoukt, Agadir Ida Outanane, Tiqqi 80324, Morocco)
 - **Copyright**: Copyright © 2025–2026 Abdelhay Benmoussa, retained under the license below.
-- **Source**: `arXiv:2511.09817v1` (`arXiv:2511.09817v1`, `math.CO`, staged `2026-02-05` TeX source `bnmssa3.tex`) — https://arxiv.org/abs/2511.09817
+- **Source**: `arXiv:2511.09817v2` (`arXiv:2511.09817v2`, `math.CO`, staged `2026-02-05` TeX source `bnmssa3.tex`) — https://arxiv.org/abs/2511.09817
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — https://creativecommons.org/licenses/by/4.0/ (legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: The original paper is licensed "as-is" and provided without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of the Creative Commons Attribution 4.0 International Public License (https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: The Lean 4 modules in `Papers/arxiv_2511_09817.lean` and `Papers/arxiv_2511_09817/*.lean`, together with `Papers/arxiv_2511_09817/README.md`, are an AI-generated formalization adapted from the source preprint by translating and proving its mathematical definitions, theorems, and examples in Lean 4. No endorsement by, or affiliation with, the original author is implied.

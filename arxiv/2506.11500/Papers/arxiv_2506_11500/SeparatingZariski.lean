@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, J. D. Mitchell, Y.
-   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500,
+   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500v2,
    https://arxiv.org/abs/2506.11500. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Group
 # Separating Zariski Topologies on Groups (Section 2)
 
 This module formalizes Section 2 of S. Bardyla, L. Elliott, J. D. Mitchell, and Y. Péresse,
-*A note on intrinsic topologies of groups* (`arXiv:2506.11500`), proving:
+*A note on intrinsic topologies of groups* (`arXiv:2506.11500v2`), proving:
 
 1. **Theorem 1.6 (`exists_countable_commGroup_strict_zariski_chain`)**: Construction of a countable
    commutative group $G = \bigoplus_{k \in \mathbb{N}} G_k$, where $G_k = F / N_k$ is the quotient
@@ -58,15 +58,15 @@ This module formalizes Section 2 of S. Bardyla, L. Elliott, J. D. Mitchell, and 
 ## Source correspondence
 
 * `Group_paper__Serhii_version___1_.tex`:
-  Section 2 (`\label{thcom}` at lines 205–209 and 340–368, Remark 2.2 at lines 372–375, and
-  `\label{shelah}` at lines 312–314 and 382–395).
+  Section 2 (Theorem 1.6 at lines 205–209 and 340–368, Remark 2.2 at lines 372–375, and
+  Theorem 1.19 at lines 312–314 and 382–395).
 
 ## Formalization notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Cardinal Set Topology
 
@@ -82,16 +82,16 @@ abbrev FreeCountableAbGroup : Type :=
   Multiplicative (ℕ →₀ ℤ)
 
 /-- The $r$-th free generator $x_r$ of `FreeCountableAbGroup`. -/
-noncomputable def freeGen (r : ℕ) : FreeCountableAbGroup :=
+@[expose] noncomputable def freeGen (r : ℕ) : FreeCountableAbGroup :=
   Multiplicative.ofAdd (Finsupp.single r 1)
 
 /-- Predicate characterizing elements of $N_k = \langle x_{2n}^k : n \in \mathbb{N} \rangle$:
 even coordinates are divisible by `k` and odd coordinates vanish. -/
-def IsRelator (k : ℕ) (h : FreeCountableAbGroup) : Prop :=
+@[expose] def IsRelator (k : ℕ) (h : FreeCountableAbGroup) : Prop :=
   ∀ r : ℕ, (Even r → (k : ℤ) ∣ Multiplicative.toAdd h r) ∧ (Odd r → Multiplicative.toAdd h r = 0)
 
 /-- The subgroup $N_k = \langle x_{2n}^k : n \in \mathbb{N} \rangle \le F$. -/
-noncomputable def relSubgroup (k : ℕ) : Subgroup FreeCountableAbGroup :=
+@[expose] noncomputable def relSubgroup (k : ℕ) : Subgroup FreeCountableAbGroup :=
   Subgroup.closure {x : FreeCountableAbGroup | ∃ n : ℕ, x = (freeGen (2 * n)) ^ k}
 
 private lemma toAdd_freeGen_zpow (r : ℕ) (m : ℤ) (s : ℕ) :
@@ -180,6 +180,7 @@ abbrev SeparatingAbelianGroup : Type :=
   Multiplicative (Π₀ k : ℕ, Additive (ComponentGroup k))
 
 /-- Canonical embedding of the $m$-th summand $G_m$ into `SeparatingAbelianGroup`. -/
+@[expose]
 noncomputable def embedComponent (m : ℕ) : ComponentGroup m →* SeparatingAbelianGroup where
   toFun x := Multiplicative.ofAdd (DFinsupp.single m (Additive.ofMul x))
   map_one' := by simp
@@ -193,7 +194,7 @@ noncomputable def embedComponent (m : ℕ) : ComponentGroup m →* SeparatingAbe
 
 /-- The $r$-th test element $x_r N_m$ placed in the $m$-th coordinate of
 `SeparatingAbelianGroup`. -/
-noncomputable def testElem (m r : ℕ) : SeparatingAbelianGroup :=
+@[expose] noncomputable def testElem (m r : ℕ) : SeparatingAbelianGroup :=
   embedComponent m (QuotientGroup.mk (freeGen r))
 
 private lemma embedComponent_injective (m : ℕ) : Function.Injective (embedComponent m) := by
@@ -507,7 +508,7 @@ theorem boundedSemigroupZariskiTopology_separatingAbelianGroup_ne {n m : ℕ} (h
         Set.infinite_range_of_injective (fun a b hab => by omega)
       exact hinf (hfin.subset heven_sub)
 
-/-- **Theorem 1.6** (`\label{thcom}`): There exists a countable commutative group $G$ such that
+/-- **Theorem 1.6**: There exists a countable commutative group $G$ such that
 $\mathfrak{Z}_n(G)$ is properly contained in $\mathfrak{Z}_m(G)$ for all non-negative integers
 $n < m$. In particular, for all $n \in \mathbb{N}$,
 $\mathfrak{Z}(G) = \mathfrak{Z}^{\pm}(G) \neq \mathfrak{Z}_n^{\pm}(G) = \mathfrak{Z}_n(G)$. -/
@@ -543,7 +544,7 @@ theorem exists_countable_commGroup_strict_zariski_chain :
 
 /-- **Remark 2.2**: Each quotient component group $G_k = F / N_k$ is isomorphic to the direct sum
 of countably infinitely many copies of $\mathbb{Z} \times \mathbb{Z}/k\mathbb{Z}$. -/
-noncomputable def componentGroupMulEquiv (k : ℕ) :
+@[expose] noncomputable def componentGroupMulEquiv (k : ℕ) :
     ComponentGroup k ≃* Multiplicative ((ℕ →₀ ℤ) × (ℕ →₀ ZMod k)) := by
   let injOdd : ℕ ↪ ℕ := ⟨fun n => 2 * n + 1, fun a b hab => by dsimp only at hab; omega⟩
   let injEven : ℕ ↪ ℕ := ⟨fun n => 2 * n, fun a b hab => by dsimp only at hab; omega⟩
@@ -748,7 +749,7 @@ private lemma exists_finset_groupPolynomial_subset_singleton_one {G : Type*} [Gr
     simp only [mem_iInter, mem_ofPred_eq] at hx
     exact hx (P ⟨V, hVT⟩) (Finset.mem_image_of_mem P (Finset.mem_univ _))
 
-/-- **Theorem 1.19** (`\label{shelah}`): By Poór and Rinot's ZFC Shelah-group theorem
+/-- **Theorem 1.19**: By Poór and Rinot's ZFC Shelah-group theorem
 (`Group.exists_poor_rinot_shelah_group`), there exists a group $G$ of cardinality $\aleph_1$ such
 that the semigroup Fréchet–Markov topology $\mathcal{FM}(G)$ is discrete, whereas the group Zariski
 topology $\mathfrak{Z}^{\pm}(G)$ is not discrete. -/

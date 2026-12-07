@@ -1,5 +1,7 @@
 # Directed Information $\gamma$-covering: An Information-Theoretic Framework for Context Engineering
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, algorithms, and theoretical results in Hai Huang, *"Directed Information $\gamma$-covering: An Information-Theoretic Framework for Context Engineering"* (`arXiv:2510.00079v1`).
 
 ## Scope
@@ -8,7 +10,6 @@ All declarations in `Papers.arxiv_2510_00079` are formalized with zero `sorry`s,
 
 ## Module Map
 
-- [Papers/arxiv_2510_00079.lean](Papers/arxiv_2510_00079/) — Umbrella module re-exporting all nine formalization files.
 - [DirectedInformation.lean](Papers/arxiv_2510_00079/DirectedInformation.lean) — Section 3.1 and Appendix A.1:
   - Definition 3.1 (`pmiPointwise`, `taskPMI`, `taskPMI_eq_sum_pmiPointwise`);
   - Definition 3.2 (`directedInfo`, `strictDirectedInfo`, `massey_causal_decomposition`, `condEntropy_le_shannonEntropy_sub_directedInfo`);

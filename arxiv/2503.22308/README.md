@@ -1,5 +1,7 @@
 # Persistent Homology of Morse Decomposition in Markov Chains Based on Combinatorial Multivector Fields
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Donald Woukeng, *"Persistent homology of Morse decomposition in Markov chains based on combinatorial multivector fields"* (`arXiv:2503.22308v1`), carried out strictly inside `namespace Papers.arxiv_2503_22308` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

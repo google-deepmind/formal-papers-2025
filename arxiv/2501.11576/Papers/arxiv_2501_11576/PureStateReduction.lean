@@ -45,14 +45,14 @@ $\mathcal{M}_{d_A^2 + 1} = \Delta_+^{d_A^2 - 1} \times (\mathrm{S}^{d_A - 1})^{d
 
 ## Main declarations
 
-- `Papers.«arxiv-2501.11576».holevoCost`, `Papers.«arxiv-2501.11576».holevoCost_def`,
-  `Papers.«arxiv-2501.11576».neg_holevoCost_nonneg`,
-  `Papers.«arxiv-2501.11576».neg_holevoCost_le_holevoChi`.
-- `Papers.«arxiv-2501.11576».exists_pure_ensemble_ge`.
-- `Papers.«arxiv-2501.11576».exists_pure_ensemble_card_le_sq`.
-- `Papers.«arxiv-2501.11576».exists_holevoSearchSpace_ge`.
-- `Papers.«arxiv-2501.11576».exists_isMinOn_holevoCost`,
-  `Papers.«arxiv-2501.11576».holevoChi_eq_neg_sInf_holevoCost`.
+- `Papers.arxiv_2501_11576.holevoCost`, `Papers.arxiv_2501_11576.holevoCost_def`,
+  `Papers.arxiv_2501_11576.neg_holevoCost_nonneg`,
+  `Papers.arxiv_2501_11576.neg_holevoCost_le_holevoChi`.
+- `Papers.arxiv_2501_11576.exists_pure_ensemble_ge`.
+- `Papers.arxiv_2501_11576.exists_pure_ensemble_card_le_sq`.
+- `Papers.arxiv_2501_11576.exists_holevoSearchSpace_ge`.
+- `Papers.arxiv_2501_11576.exists_isMinOn_holevoCost`,
+  `Papers.arxiv_2501_11576.holevoChi_eq_neg_sInf_holevoCost`.
 
 ## Source correspondence
 
@@ -60,12 +60,12 @@ $\mathcal{M}_{d_A^2 + 1} = \Delta_+^{d_A^2 - 1} \times (\mathrm{S}^{d_A - 1})^{d
   - Holevo cost function $f_{\mathcal{N}}(m)$ (line 107): `holevoCost`, `holevoCost_def`.
   - Pure-state cardinality reduction to $d_A^2$ states (Schumacher–Westmoreland, line 96):
     `exists_pure_ensemble_ge`, `exists_pure_ensemble_card_le_sq`, `exists_holevoSearchSpace_ge`.
-  - Manifold minimization formulation `\label{Eq:holevo_cap_pure}` (line 98):
+  - Manifold minimization formulation (Eq. (3), line 98):
     `exists_isMinOn_holevoCost`, `holevoChi_eq_neg_sInf_holevoCost`.
 
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_11576
 
@@ -157,7 +157,8 @@ private def eigenPureState {n : Type*} [Fintype n] [DecidableEq n]
       (fun a : n ↦ (hB.eigenvectorUnitary : Matrix n n ℂ) a j))]⟩
 
 private lemma toDensityMatrix_eq_pureState {n : Type*} [Fintype n] (ψ : PureStateSphere n) :
-    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) := rfl
+    ψ.toDensityMatrix = CStarMatrix.pureState (WithLp.ofLp ψ.1) :=
+  PureStateSphere.toDensityMatrix_def ψ
 
 private lemma spectral_pure_decomp {n : Type*} [Fintype n]
     {ρ : CStarMatrix n n ℂ} (hρ : CStarMatrix.IsDensityMatrix ρ) :

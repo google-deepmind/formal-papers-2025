@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Satyam Tyagi, Ganesh Murugesan, "Measuring
    Ransomware Lateral Movement Susceptibility via Privilege-Weighted Adjacency Matrix
-   Exponentiation", arXiv:2508.21005 (v1), https://arxiv.org/abs/2508.21005v1. Original paper
+   Exponentiation", arXiv:2508.21005 (v2), https://arxiv.org/abs/2508.21005v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.FinCases
 # Boolean Matrix Algebra, K-Hop Reachability, and Running DAG Example
 
 This module formalizes the graph-theoretic Boolean reachability foundations from
-Tyagi and Murugesan (`arXiv:2508.21005v1`) on canonical `Digraph`, `TauCeti.ArrowWalk`,
+Tyagi and Murugesan (`arXiv:2508.21005v2`) on canonical `Digraph`, `TauCeti.ArrowWalk`,
 `Relation.ReachesExact`, and `Relation.ReachesWithin` carriers under standard Lean axioms.
 
 ## Main declarations

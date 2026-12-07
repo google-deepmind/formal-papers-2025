@@ -30,7 +30,7 @@ import Mathlib.Topology.Algebra.Monoid
 
 This module develops the variational and proximal calculus of the nonconvex separable `ℓ_q^q`
 regularizer `g(x) = λ ∑ i, |x_i|^q` (`0 ≤ λ`, `0 < q < 1`) on `EuclideanSpace ℝ (Fin n)`
-from `\eqref{exam-g}`(i) and Proposition 5.2(i) of Yuqia Wu, Pengcheng Wu, Yaohua Hu,
+from `Eq. (31)`(i) and Proposition 5.2(i) of Yuqia Wu, Pengcheng Wu, Yaohua Hu,
 Shaohua Pan, and Xiaoqi Yang, *A Globalized Semismooth Newton Method for Prox-regular
 Optimization Problems* (`arXiv:2509.05765v1`), proved under standard Lean axioms.
 
@@ -50,8 +50,7 @@ Optimization Problems* (`arXiv:2509.05765v1`), proved under standard Lean axioms
 
 ## Source correspondence
 
-- Example `\eqref{exam-g}`(i) and Proposition 5.2(i) (`\label{exam-proxmap}`,
-  `Final_version.tex:898-907`).
+- Example `Eq. (31)`(i) and Proposition 5.2(i) (`Final_version.tex:898-907`).
 
 ## Source clarifications
 
@@ -72,7 +71,7 @@ section CarriersAndGlobal
 variable {n : ℕ}
 
 /-- Separable `ℓ_q^q` regularizer `g(x) := λ ∑ i, |x_i|^q` on `EuclideanSpace ℝ (Fin n)`
-from `\eqref{exam-g}`(i). -/
+from `Eq. (31)`(i). -/
 noncomputable def lqQuasiNormReg (lam q : ℝ) (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   (((lam * ∑ i : Fin n, |x i| ^ q : ℝ)) : EReal)
 

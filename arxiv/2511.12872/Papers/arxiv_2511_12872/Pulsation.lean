@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taisuke Hosaka, Etsuo Segawa, "Pulsation of
    quantum walk between two arbitrary graphs with weakly connected bridge", arXiv:2511.12872
-   (v1), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Pulsation Asymptotics, Periodicity Window, and Concrete Graph Witnesses
 
 Formalizes Section 4 and Section 5 of `main.tex`
-(`arXiv:2511.12872v1`) for `bridgeEvolution H₁ H₂ ξ₁ ξ₂ ε`, together with the `K₂ ⋈ K₂` Section 5
+(`arXiv:2511.12872v2`) for `bridgeEvolution H₁ H₂ ξ₁ ξ₂ ε`, together with the `K₂ ⋈ K₂` Section 5
 errata witnesses and concrete intended-domain witnesses (`C₄ ⋈ C₅` and `K₆ ⋈ C₁₅`):
 
 1. **Perturbed eigenpairs & overlaps** (`exists_bridgeEvolution_perturbed_eigenpairs`): combines
@@ -52,7 +52,7 @@ errata witnesses and concrete intended-domain witnesses (`C₄ ⋈ C₅` and `K�
 ## Source correspondence
 
 Corresponds to Section 4 and Section 5 of `main.tex`
-(`arXiv:2511.12872v1`): `\label{lem: eigenpair of U}` (`main.tex:485-503`) and
+(`arXiv:2511.12872v2`): `\label{lem: eigenpair of U}` (`main.tex:485-503`) and
 `\label{lem: overlap}` (`main.tex:515-538`) in `exists_bridgeEvolution_perturbed_eigenpairs`;
 `\label{thm: prob}` (`main.tex:213-224`) in `pulsation_findingProb_asymptotics`;
 `\label{thm: periodicity}` (`main.tex:232-243`) in `pulsation_periodicity_window`;

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ import Papers.arxiv_2510_00121.OperatorMonotone
 
 Concluding `C⋆`-algebra theorem of Section 3.2 ("The Chain Rule and Divided Differences") together
 with the main regularisation theorems of Section 4.2 ("Regularisation") of Curt Healey's review of
-Löwner's theorem (`arXiv:2510.00121v1`), establishing:
+Löwner's theorem (`arXiv:2510.00121v2`), establishing:
 
 * `C⋆`-algebra operator monotonicity of `L_{t₁} f` for twice continuously differentiable operator
   convex functions `f`, and its operator-concave dual for `-L_{t₁} f`.
@@ -82,7 +82,7 @@ Löwner's theorem (`arXiv:2510.00121v1`), establishing:
 ## Source correspondence
 
 Read against Section 3.2 (lines 794–800) and Section 4.2 (lines 860–885) of
-`loewner_theorem_review.tex` (`arXiv:2510.00121v1`):
+`loewner_theorem_review.tex` (`arXiv:2510.00121v2`):
 * `\label{concavity-implies-divided-difference-is-operator-monotone}` (lines 795–800):
   `OperatorMonotone.isOperatorMonotoneOn_loewnerTransform_of_isOperatorConvexOn`,
   `OperatorMonotone.isOperatorMonotoneOn_Ioo_loewnerTransform_of_isOperatorConvexOn`,

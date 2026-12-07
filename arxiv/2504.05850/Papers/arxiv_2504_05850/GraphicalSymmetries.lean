@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -13,7 +13,7 @@ public import Papers.arxiv_2504_05850.GraphicalIdentities
 /-!
 # Inversion Symmetries (`1 ↔ z`), $S_3$ Generation, and Product Factorization
 
-Continuation of Section 7 (`arXiv:2504.05850v1`, `gft2.tex:868--915`):
+Continuation of Section 7 (`arXiv:2504.05850v2`, `gft2.tex:868--915`):
 * `pairTensor2_linearIsometryEquiv` and `pairTensor2_smul_both`.
 * Section 7.2 (`1 ↔ z` inversion): `graphicalFunction_swap12`, spin-1 matrix `swap12Spin1Mat`,
   spin-2 $5 \times 5$ matrix `swap12Spin2Mat` (`\label{expermext}`), and `S_3` generation
@@ -23,7 +23,7 @@ Continuation of Section 7 (`arXiv:2504.05850v1`, `gft2.tex:868--915`):
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Sections 7.2
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Sections 7.2
 (`1 ↔ z` and `S_3`, lines 868--906) and 7.3 (`\label{sectproduct}`, lines 908--914).
 
 ## Formalization notes

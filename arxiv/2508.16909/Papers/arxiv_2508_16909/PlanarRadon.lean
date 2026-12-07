@@ -38,7 +38,7 @@ paired with weighted graph Dirac boundary concentration layers under standard Le
 
 ## Source correspondence
 
-Corresponds to `arXiv:2508.16909v1` (`Main-v6.tex`):
+Corresponds to `arXiv:2508.16909v2` (`Main-v6.tex`):
 - Section 3.1 (`Main-v6.tex:509–652`): `\label{2.10}`–`\label{2.25}`.
 - Section 3.2 (`Main-v6.tex:736–811`): `\label{3.10}`–`\label{2.47}`.
 

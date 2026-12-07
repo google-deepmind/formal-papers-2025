@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christopher D. Sinclair, Jonathan M. Wells,
    "Hyperpfaffian Correlations for Beta-Ensembles: Beta an Even Square Integer",
-   arXiv:2509.05487 (v1), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
+   arXiv:2509.05487 (v2), https://arxiv.org/abs/2509.05487. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.Data.Fin.Tuple.Sort
 /-!
 # Circular Beta-Ensembles, Theorem 4.3, Pair Correlation, and Appendix Evaluations
 
-Formalizes `arXiv:2509.05487v1` (Sinclair–Wells) Sec. 4.2, 4.2.1, 5.2, and Appendix Cases I–III
+Formalizes `arXiv:2509.05487v2` (Sinclair–Wells) Sec. 4.2, 4.2.1, 5.2, and Appendix Cases I–III
 (`\beta = 16, M \in \{4, 5, 6\}`):
 * `centeredSubsetSum`, `circularGramVector`, `circularPartitionFn_eq_hyperpfaffianVec` (Sec. 4.2)
 * `centeredLaurentCoeff`, `circularCorrelationGramVector`, `circularCorrelationFn_eq_hyperpfaffian`

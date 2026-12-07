@@ -128,7 +128,7 @@ Cites `Automorphism_and_gradings_-_a_survey.tex`
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped GradedAlgebra
 
@@ -153,7 +153,7 @@ theorem ringChar_ne_two_iff_two_ne_zero : ringChar F ≠ 2 ↔ (2 : F) ≠ 0 := 
       exact absurd (zero_dvd_iff.mp hdvd) (by decide)
 
 /-- Construct `Invertible (2 : F)` in a field `F` of characteristic different from `2`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 def invertibleTwoOfCharNeTwo (h : ringChar F ≠ 2) : Invertible (2 : F) :=
   invertibleOfNonzero (ringChar_ne_two_iff_two_ne_zero.mp h)
 
@@ -165,6 +165,7 @@ variable {F L : Type*} [Field F] [AddCommGroup L] [Module F L]
 
 /-- The `i`-th canonical generator $e_i = \iota(b_i)$ of the Grassmann algebra
 `ExteriorAlgebra F L` associated to a `ℕ+`-indexed basis `b : Module.Basis ℕ+ F L`. -/
+@[expose]
 noncomputable def grassmannGen (b : Module.Basis ℕ+ F L) (i : ℕ+) : ExteriorAlgebra F L :=
   ExteriorAlgebra.ι F (b i)
 
@@ -201,7 +202,7 @@ theorem grassmannGen_ne_zero (b : Module.Basis ℕ+ F L) (i : ℕ+) :
   exact b.ExteriorAlgebra.ne_zero {i}
 
 /-- The initial segment `{1, 2, …, m}` in `ℕ+` of cardinality `m`. -/
-def orderedGenFinset (m : ℕ) : Finset ℕ+ :=
+@[expose] def orderedGenFinset (m : ℕ) : Finset ℕ+ :=
   (Finset.range m).map
     ⟨Nat.succPNat, Nat.succPNat_injective⟩
 
@@ -248,6 +249,7 @@ private theorem sort_orderedGenFinset (m : ℕ) :
 
 /-- The ordered product $e_1 e_2 \cdots e_m$ of the first `m` Grassmann generators in
 `ExteriorAlgebra F L`. -/
+@[expose]
 noncomputable def orderedGenProd (b : Module.Basis ℕ+ F L) (m : ℕ) : ExteriorAlgebra F L :=
   ((List.finRange m).map fun k ↦ grassmannGen b ⟨k.1 + 1, Nat.succ_pos _⟩).prod
 
@@ -278,6 +280,7 @@ theorem orderedGenProd_eq_basis (b : Module.Basis ℕ+ F L) (m : ℕ) :
 
 /-- The sorted exterior monomial basis $B_E$ of `ExteriorAlgebra F L` indexed by finite subsets
 `s : Finset ℕ+`, sending `∅` to `1` and `{i₁ < ⋯ < iₖ}` to $e_{i_1} \cdots e_{i_k}$. -/
+@[expose]
 noncomputable def monomialBasis (b : Module.Basis ℕ+ F L) (s : Finset ℕ+) :
     ExteriorAlgebra F L :=
   b.ExteriorAlgebra s
@@ -328,7 +331,7 @@ variable {F A : Type*} [Field F] [Ring A] [Algebra F A]
 
 /-- An element `a : A` is **homogeneous of degree `i`** (`‖a‖ = i`) with respect to `𝒜` if `a ≠ 0`
 and `a ∈ 𝒜 i`. -/
-def IsHomogeneousDeg (𝒜 : ZMod 2 → Submodule F A) (a : A) (i : ZMod 2) : Prop :=
+@[expose] def IsHomogeneousDeg (𝒜 : ZMod 2 → Submodule F A) (a : A) (i : ZMod 2) : Prop :=
   a ≠ 0 ∧ a ∈ 𝒜 i
 
 /-- Definitional unfolding of `IsHomogeneousDeg`. -/
@@ -357,7 +360,7 @@ theorem IsHomogeneousDeg.unique {𝒜 : ZMod 2 → Submodule F A} [GradedAlgebra
 
 /-- An `F`-submodule `W` of a `ZMod 2`-graded `F`-algebra `(A, 𝒜)` is **$\mathbb{Z}_2$-graded** if
 it is homogeneous under `DirectSum.SetLike.IsHomogeneous 𝒜`. -/
-def IsZ2GradedSubmodule (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra 𝒜]
+@[expose] def IsZ2GradedSubmodule (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra 𝒜]
     (W : Submodule F A) : Prop :=
   DirectSum.SetLike.IsHomogeneous 𝒜 W
 
@@ -383,7 +386,7 @@ theorem disjoint_inf_even_odd (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra �
 
 /-- An `F`-subalgebra `S` of a `ZMod 2`-graded `F`-algebra `(A, 𝒜)` is **$\mathbb{Z}_2$-graded** if
 it is homogeneous under `DirectSum.SetLike.IsHomogeneous 𝒜`. -/
-def IsZ2GradedSubalgebra (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra 𝒜]
+@[expose] def IsZ2GradedSubalgebra (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra 𝒜]
     (S : Subalgebra F A) : Prop :=
   DirectSum.SetLike.IsHomogeneous 𝒜 S
 
@@ -403,7 +406,7 @@ theorem isZ2GradedSubalgebra_iff_sup_inf (𝒜 : ZMod 2 → Submodule F A) [Grad
 
 /-- A two-sided ideal `I` of a `ZMod 2`-graded `F`-algebra `(A, 𝒜)` is **$\mathbb{Z}_2$-graded** if
 it is homogeneous under `DirectSum.SetLike.IsHomogeneous 𝒜`. -/
-def IsZ2GradedIdeal (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra 𝒜]
+@[expose] def IsZ2GradedIdeal (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra 𝒜]
     (I : TwoSidedIdeal A) : Prop :=
   DirectSum.SetLike.IsHomogeneous 𝒜 I
 
@@ -427,7 +430,7 @@ section TrivialAndMatrixExamples
 
 /-- The **trivial $\mathbb{Z}_2$-grading** $A = A \oplus \{0\}$ on any `F`-algebra `A`, realized via
 `Superalgebra.purelyEvenGrading F A`. -/
-def trivialZ2Grading (F A : Type*) [Field F] [Ring A] [Algebra F A] :
+@[expose] def trivialZ2Grading (F A : Type*) [Field F] [Ring A] [Algebra F A] :
     ZMod 2 → Submodule F A :=
   Superalgebra.purelyEvenGrading F A
 
@@ -454,7 +457,7 @@ theorem trivialZ2Grading_one_eq_bot (F A : Type*) [Field F] [Ring A] [Algebra F 
 
 /-- The checkerboard **$\mathbb{Z}_2$-grading on $M_2(F)$** (`Matrix (Fin 2) (Fin 2) F`), realized
 via `Superalgebra.checkerboardGrading F`. -/
-def matrixTwoZ2Grading (F : Type*) [Field F] :
+@[expose] def matrixTwoZ2Grading (F : Type*) [Field F] :
     ZMod 2 → Submodule F (Matrix (Fin 2) (Fin 2) F) :=
   Superalgebra.checkerboardGrading F
 
@@ -525,7 +528,7 @@ section CanonicalGrassmannGrading
 
 /-- The **canonical $\mathbb{Z}_2$-grading** $E_{\mathrm{can}} = E_{(0)} \oplus E_{(1)}$ on the
 Grassmann algebra `ExteriorAlgebra F L`, realized as `CliffordAlgebra.evenOdd 0`. -/
-def canonicalGrassmannGrading (F L : Type*) [Field F] [AddCommGroup L] [Module F L] :
+@[expose] def canonicalGrassmannGrading (F L : Type*) [Field F] [AddCommGroup L] [Module F L] :
     ZMod 2 → Submodule F (ExteriorAlgebra F L) :=
   CliffordAlgebra.evenOdd (0 : QuadraticForm F L)
 
@@ -670,7 +673,7 @@ abbrev FreeSuperalgebra (F : Type*) [Field F] :=
 
 /-- The `ZMod 2`-degree of a word `w : FreeMonoid (ℕ ⊕ ℕ)`, counting the number of odd (`Sum.inr`)
 variables modulo `2`. -/
-def freeSuperWordDeg (w : FreeMonoid (ℕ ⊕ ℕ)) : ZMod 2 :=
+@[expose] def freeSuperWordDeg (w : FreeMonoid (ℕ ⊕ ℕ)) : ZMod 2 :=
   ((w.toList.countP Sum.isRight : ℕ) : ZMod 2)
 
 /-- Definitional unfolding of `freeSuperWordDeg`. -/
@@ -704,7 +707,7 @@ theorem freeSuperWordDeg_ofList (l : List (ℕ ⊕ ℕ)) :
 
 /-- The monomial `(w.toList.map (FreeAlgebra.ι F)).prod` in `FreeAlgebra F (ℕ ⊕ ℕ)` corresponding
 to a word `w : FreeMonoid (ℕ ⊕ ℕ)`. -/
-def freeSuperMonomial (F : Type*) [Field F] (w : FreeMonoid (ℕ ⊕ ℕ)) :
+@[expose] def freeSuperMonomial (F : Type*) [Field F] (w : FreeMonoid (ℕ ⊕ ℕ)) :
     FreeAlgebra F (ℕ ⊕ ℕ) :=
   (w.toList.map (FreeAlgebra.ι F)).prod
 
@@ -714,6 +717,7 @@ theorem freeSuperMonomial_def (F : Type*) [Field F] (w : FreeMonoid (ℕ ⊕ ℕ
 
 /-- The internal `ZMod 2`-grading on `FreeAlgebra F (ℕ ⊕ ℕ)` in which `Sum.inl y` (`Y`) has degree
 `0` and `Sum.inr z` (`Z`) has degree `1`. -/
+@[expose]
 noncomputable def freeSuperGrading (F : Type*) [Field F] (d : ZMod 2) :
     Submodule F (FreeAlgebra F (ℕ ⊕ ℕ)) where
   carrier := {f : FreeAlgebra F (ℕ ⊕ ℕ) |
@@ -965,6 +969,7 @@ theorem lift_mem_of_mem_freeSuperGrading {𝒜 : ZMod 2 → Submodule F A}
 
 /-- Universal property of `FreeSuperalgebra F`: any map `φ : ℕ ⊕ ℕ → A` sending `Sum.inl y` into
 `𝒜 0` and `Sum.inr z` into `𝒜 1` lifts to a `GradedAlgHom` `freeSuperGrading F →ₐᵍ[F] 𝒜`. -/
+@[expose]
 noncomputable def freeSuperLift (𝒜 : ZMod 2 → Submodule F A) [GradedAlgebra 𝒜]
     (φ : ℕ ⊕ ℕ → A)
     (h0 : ∀ y : ℕ, φ (Sum.inl y) ∈ 𝒜 0)
@@ -1032,7 +1037,7 @@ variable {F A B : Type*} [Field F] [Ring A] [Algebra F A] [Ring B] [Algebra F B]
 /-- A polynomial `f : FreeAlgebra F (ℕ ⊕ ℕ)` is a **$\mathbb{Z}_2$-graded polynomial identity** of
 `(A, 𝒜)` if `FreeAlgebra.lift F φ f = 0` for every substitution `φ : ℕ ⊕ ℕ → A` sending even
 variables into `𝒜 0` and odd variables into `𝒜 1`. -/
-def IsZ2GradedIdentity (𝒜 : ZMod 2 → Submodule F A) (f : FreeAlgebra F (ℕ ⊕ ℕ)) : Prop :=
+@[expose] def IsZ2GradedIdentity (𝒜 : ZMod 2 → Submodule F A) (f : FreeAlgebra F (ℕ ⊕ ℕ)) : Prop :=
   ∀ φ : ℕ ⊕ ℕ → A,
     (∀ y : ℕ, φ (Sum.inl y) ∈ 𝒜 0) →
     (∀ z : ℕ, φ (Sum.inr z) ∈ 𝒜 1) →
@@ -1100,7 +1105,7 @@ theorem IsZ2GradedIdentity.mul_right {𝒜 : ZMod 2 → Submodule F A}
 
 /-- The **$T_2$-ideal** $T_2(A)$ of all $\mathbb{Z}_2$-graded polynomial identities of `(A, 𝒜)` in
 `FreeAlgebra F (ℕ ⊕ ℕ)`. -/
-def t2Ideal (𝒜 : ZMod 2 → Submodule F A) : TwoSidedIdeal (FreeAlgebra F (ℕ ⊕ ℕ)) :=
+@[expose] def t2Ideal (𝒜 : ZMod 2 → Submodule F A) : TwoSidedIdeal (FreeAlgebra F (ℕ ⊕ ℕ)) :=
   TwoSidedIdeal.mk'
     {f : FreeAlgebra F (ℕ ⊕ ℕ) | IsZ2GradedIdentity 𝒜 f}
     (isZ2GradedIdentity_zero 𝒜)
@@ -1122,7 +1127,7 @@ theorem mem_t2Ideal_iff {𝒜 : ZMod 2 → Submodule F A} {f : FreeAlgebra F (�
 
 /-- A two-sided ideal `I` of `FreeAlgebra F (ℕ ⊕ ℕ)` is a **$T_2$-ideal** if it is homogeneous for
 `freeSuperGrading F` and invariant under all graded endomorphisms of `freeSuperGrading F`. -/
-def IsT2Ideal (I : TwoSidedIdeal (FreeAlgebra F (ℕ ⊕ ℕ))) : Prop :=
+@[expose] def IsT2Ideal (I : TwoSidedIdeal (FreeAlgebra F (ℕ ⊕ ℕ))) : Prop :=
   DirectSum.SetLike.IsHomogeneous (freeSuperGrading F) I ∧
     ∀ σ : freeSuperGrading F →ₐᵍ[F] freeSuperGrading F, ∀ f ∈ I, σ f ∈ I
 
@@ -1134,6 +1139,7 @@ theorem isT2Ideal_def (I : TwoSidedIdeal (FreeAlgebra F (ℕ ⊕ ℕ))) :
 
 /-- The $T_2$-ideal $\langle S \rangle_{T_2}$ generated by a subset `S` of
 `FreeAlgebra F (ℕ ⊕ ℕ)`. -/
+@[expose]
 noncomputable def t2IdealSpan (S : Set (FreeAlgebra F (ℕ ⊕ ℕ))) :
     TwoSidedIdeal (FreeAlgebra F (ℕ ⊕ ℕ)) :=
   sInf {I : TwoSidedIdeal (FreeAlgebra F (ℕ ⊕ ℕ)) | IsT2Ideal I ∧ S ⊆ I}

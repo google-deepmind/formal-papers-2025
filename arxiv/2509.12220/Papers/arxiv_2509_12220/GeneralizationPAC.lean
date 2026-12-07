@@ -26,8 +26,8 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section VI (`\label{sec:phase2-error}`, item 2)
-  and Appendix E (`\label{subsec:gen}`, `\label{eq:gen-bound}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section VI (`main.tex:1142--1150`, item 2) and
+  Appendix E (`main.tex:3156--3241`, Eq. (30)).
 -/
 
 public section
@@ -538,6 +538,40 @@ theorem relift_one_step_generalization_bound_of_forall {N_f N_c : ℕ}
           3 * B * √(Real.log (2 / δ) / (2 * (m : ℝ)))} :=
   relift_one_step_generalization_bound Θ_set D hPf hPc hP hN_meas hcont hm hB
     (fun θ hθ ↦ Filter.Eventually.of_forall (hbdd θ hθ)) hδ hδ1
+
+/-- Topology-free specialization of the RELift PAC generalization bound for any countable
+parameter subset `Θ_set`, requiring only measurability without `SecondCountableTopology Θ` or
+`ContinuousOn`. -/
+theorem relift_one_step_generalization_bound_countable {N_f N_c : ℕ}
+    [Fact (0 < N_f)] [Fact (0 < N_c)] {Θ : Type*} {Θ_set : Set Θ} (hcnt : Θ_set.Countable)
+    (D : Measure (AvgL1Grid N_f)) [IsProbabilityMeasure D]
+    {P_f : AvgL1Grid N_f → AvgL1Grid N_f} {P_c : AvgL1Grid N_c → AvgL1Grid N_c}
+    {P : AvgL1Grid N_f → AvgL1Grid N_c} {N : Θ → AvgL1Grid N_c → AvgL1Grid N_f}
+    (hPf : Measurable P_f) (hPc : Measurable P_c) (hP : Measurable P)
+    (hN_meas : ∀ θ ∈ Θ_set, Measurable (N θ))
+    {m : ℕ} (hm : 0 < m) {B : ℝ} (hB : 0 ≤ B)
+    (hbdd : ∀ θ ∈ Θ_set, ∀ᵐ u ∂D, oneStepLoss P_f (N θ) P_c P u ≤ B)
+    {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1) :
+    1 - δ ≤ (Measure.pi fun _ : Fin m ↦ D).real
+      {S : Fin m → AvgL1Grid N_f | ∀ θ ∈ Θ_set, populationRisk D P_f (N θ) P_c P ≤
+        empiricalRisk P_f (N θ) P_c P S +
+          2 * ProbabilityTheory.empiricalRademacherComplexity
+            (reliftLossClass P_f P_c P N Θ_set) S +
+          3 * B * √(Real.log (2 / δ) / (2 * (m : ℝ)))} := by
+  let ℱ := reliftLossClass P_f P_c P N Θ_set
+  have hsep : ProbabilityTheory.HasCountablePointwiseDense ℱ := by
+    rw [ProbabilityTheory.hasCountablePointwiseDense_def]
+    exact ⟨ℱ, Subset.rfl, hcnt.image _,
+      fun f hf ↦ ⟨fun _ ↦ f, fun _ ↦ hf, fun _ ↦ tendsto_const_nhds⟩⟩
+  have hmeas : ∀ f ∈ ℱ, Measurable f := by
+    rintro _ ⟨θ, hθ, rfl⟩; exact measurable_oneStepLoss hPf (hN_meas θ hθ) hPc hP
+  have hbdd_Icc : ∀ f ∈ ℱ, ∀ᵐ u ∂D, f u ∈ Set.Icc 0 B := by
+    rintro _ ⟨θ, hθ, rfl⟩
+    exact (hbdd θ hθ).mono fun u hu ↦ ⟨oneStepLoss_nonneg P_f (N θ) P_c P u, hu⟩
+  refine (measureReal_forall_integral_le_empExp_add_two_mul_empRad_ge_ae D hm hsep hmeas hB
+    hbdd_Icc hδ hδ1).trans (measureReal_mono fun S hS θ hθ ↦ ?_)
+  simpa only [populationRisk_def, empiricalRisk_apply] using
+    hS (oneStepLoss P_f (N θ) P_c P) (oneStepLoss_mem_reliftLossClass hθ)
 
 /-- Non-vacuity witness on `AvgL1Grid 4` and `AvgL1Grid 2` instantiating
 `relift_one_step_generalization_bound` with `subsampleCLM`, `expPropagator`, a 2-layer ReLU

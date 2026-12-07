@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sutanoya Chakraborty and Arijit Ghosh,
    "No Infinite (p,q)-Theorem for Piercing Compact Convex Sets in R^3 with Lines",
-   arXiv:2509.06731 (v1), https://arxiv.org/abs/2509.06731v1. Original paper copyright (c) 2025
+   arXiv:2509.06731 (v2), https://arxiv.org/abs/2509.06731v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ the extension of three-dimensional line-transversal impossibility constructions 
 dimension $\mathbb{R}^d$ and flat dimension $k$ ($1 \le k \le d - 2$), corresponding to Bukh's
 hyperplane-stacking technique cited in Section 1 and the general impossibility discussion in
 Section 2 of Sutanoya Chakraborty and Arijit Ghosh, *No Infinite $(p, q)$-Theorem for Piercing
-Compact Convex Sets in $\mathbb{R}^3$ with Lines* (`arXiv:2509.06731v1`):
+Compact Convex Sets in $\mathbb{R}^3$ with Lines* (`arXiv:2509.06731v2`):
 
 1. **Isometric coordinate inclusion $(d_1, k) \mapsto (d_2, k)$ (`d₁ ≤ d₂`)**:
    Embedding $\mathbb{R}^{d_1} \hookrightarrow \mathbb{R}^{d_2}$ into the first $d_1$ coordinates

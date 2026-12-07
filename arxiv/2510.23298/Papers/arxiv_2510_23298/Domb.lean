@@ -26,28 +26,28 @@ import TauCeti.FieldTheory.IntermediateField.Quadratic
 # Galois Groups and Truncation Factorizations for the Domb Series Modulo Primes
 
 This module formalizes under standard Lean axioms the Galois-group and polynomial-factorization
-theorems for the alternating Domb generating series modulo primes (`\label{thm:domb}` and
-`\label{ssec:domb}`) from `arXiv:2510.23298`, together with the `p = 11` counterexample, `p = 5`
-non-vacuity witness, and sharp sign repair (`64t^2 + 20t + 1` vs `64t^2 - 20t + 1`) for the linear
-term of the quadratic discriminant factor.
+theorems for the alternating Domb generating series modulo primes (Theorem 3 and Section 3.1) from
+`arXiv:2510.23298`, together with the `p = 11` counterexample, `p = 5` non-vacuity witness, and
+sharp sign repair (`64t^2 + 20t + 1` vs `64t^2 - 20t + 1`) for the linear term of the quadratic
+discriminant factor.
 
 ## Main declarations
 
-* **Rational parameterization & quadratic extension (`\label{ssec:domb}`)**:
+* **Rational parameterization & quadratic extension (Section 3.1)**:
   - `dombT`, `dombFt`, `dombDiscPoly`, `dombDiscFt`, `dombSqrtGen`: canonical realization of
     `t_δ = x(1 + x) / (1 - 8x)`, `𝔽_p(t_δ)`, discriminant `64 t_δ^2 + 20 t_δ + 1` (the discriminant
     of `x^2 + (8 t_δ + 1) x - t_δ = 0`), and square-root generator `2x + 8 t_δ + 1`.
   - `domb_isQuadraticExtension`, `dombSigma`, `dombSigma_ne_one`, `dombSigma_mul_self`,
     `dombSigma_X`: quadratic extension and nontrivial involution `σ_δ : x ↦ (1 + x) / (8x - 1)` for
     `p ≠ 2, 3`.
-* **Symmetry of `H_p` & Galois group over `𝔽_p(t_δ)` (`\label{ssec:domb}`)**:
+* **Symmetry of `H_p` & Galois group over `𝔽_p(t_δ)` (Section 3.1)**:
   - `HPoly_ratFunc_dombSym`, `HPoly_ratFunc_eq_dombSigma_of_mod_six_eq_one`,
     `HPoly_ratFunc_eq_neg_dombSigma_of_mod_six_eq_five`: Möbius symmetry
     `H_p = ± σ_δ(H_p) * (8x - 1)^{p - 1}` deduced via `σ_δ = σ_ξ ∘ σ_α`.
   - `domb_franelSqField_isAbelianGalois`, `domb_gal_of_mod_twelve_eq_seven_or_eleven`,
     `domb_gal_of_mod_twelve_eq_five`, `domb_gal_of_mod_twelve_eq_one`: abelian Galois property and
     classification of `Gal(𝔽_p(x, h^2) / 𝔽_p(t_δ))` modulo `12`.
-* **Sign discrepancy at `p = 11`, non-vacuity at `p = 5`, and repaired `\label{thm:domb}`**:
+* **Sign discrepancy at `p = 11`, non-vacuity at `p = 5`, and repaired Theorem 3**:
   - `dombPoly_five_eq_minus_disc_mul_sq`: non-vacuity witness at `p = 5` (`5 ≡ 5 (mod 6)`), where
     `20 ≡ -20 ≡ 0 (mod 5)` so `A_{δ, 5} = (64t^2 - 20t + 1) B^2` holds.
   - `not_exists_dombPoly_eleven_eq_minus_disc_mul_sq`, `not_forall_dombPoly_minus_disc`: explicit
@@ -55,17 +55,17 @@ term of the quadratic discriminant factor.
     whereas `(dombPoly 11).eval 3 = 10 ≠ 0`.
   - `domb_kummerRange_eq_squaresSubgroup`, `domb_kummerRange_eq_top`, `dombPoly_eq_sq`,
     `dombPoly_eq_disc_mul_sq`, `dombPoly_comp_neg_X_eq_minus_disc_mul_sq`, `thm_domb`: sharp
-    repaired `\label{thm:domb}` for all primes `p`.
+    repaired Theorem 3 for all primes `p`.
 
 ## Source correspondence
 
 `apery.tex`:
-* Introduction, `\label{thm:domb}` (L279–290).
-* Domb subsection, `\label{ssec:domb}` (L497–526).
+* Introduction, Theorem 3 (L279–290).
+* Domb subsection, Section 3.1 (L497–526).
 
 ## Formalization notes
 
-* `\label{thm:domb}` (L288) and `\label{ssec:domb}` (L500): the article defines the alternating
+* Theorem 3 (L288) and Section 3.1 (L500): the article defines the alternating
   Domb numbers `δ_n = (-1)^n ∑_{k=0}^n C(2k, k) C(2n - 2k, n - k) C(n, k)^2` (L249) with
   `f_δ(t_δ) = (1 - 8x) h(x)^2` under `t_δ = x(1 + x) / (1 - 8x)` (L274, L500). Solving
   `x^2 + (8 t_δ + 1) x - t_δ = 0` gives discriminant `(8 t_δ + 1)^2 + 4 t_δ = 64 t_δ^2 + 20 t_δ + 1`
@@ -371,7 +371,7 @@ theorem adjoin_dombSqrtGen_eq_top {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) :
       (E.mul_mem h8_mem ht_mem)) E.one_mem)
 
 /-- For `p ≠ 2, 3`, `RatFunc (ZMod p)` is a quadratic extension of `dombFt p`
-(`\label{ssec:domb}`). -/
+(Section 3.1). -/
 theorem domb_isQuadraticExtension {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
     Algebra.IsQuadraticExtension (dombFt p) (RatFunc (ZMod p)) :=
   isQuadraticExtension_of_sq_eq_and_adjoin_eq_top (dombSqrtGen_sq p)
@@ -415,7 +415,7 @@ private theorem dombSigma_eight {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : 
       rw [← IsScalarTower.algebraMap_apply, map_ofNat],
     (dombSigma hp2 hp3).commutes]
 
-/-- Explicit Möbius formula `σ_δ(X) = (1 + X) / (8X - 1)` for `p ≠ 2, 3` (`\label{ssec:domb}`). -/
+/-- Explicit Möbius formula `σ_δ(X) = (1 + X) / (8X - 1)` for `p ≠ 2, 3` (Section 3.1). -/
 theorem dombSigma_X {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
     dombSigma hp2 hp3 RatFunc.X = (1 + RatFunc.X) / (8 * RatFunc.X - 1) := by
   have hs := dombSigma_apply_sqrtGen hp2 hp3
@@ -534,7 +534,7 @@ theorem HPoly_ratFunc_dombSym {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hp3 : p 
           rw [hx_prod, div_pow, h8_pow, div_one]
   exact hcomb
 
-/-- First branch of the Domb `H_p` symmetry (`p ≡ 1 (mod 6)`, `\label{ssec:domb}`, L505):
+/-- First branch of the Domb `H_p` symmetry (`p ≡ 1 (mod 6)`, Section 3.1, L505):
 `H_p = σ_δ(H_p) * (8X - 1)^{p - 1}`. -/
 theorem HPoly_ratFunc_eq_dombSigma_of_mod_six_eq_one {p : ℕ} [Fact p.Prime] (hp : p % 6 = 1) :
     algebraMap (ZMod p)[X] (RatFunc (ZMod p)) (HPoly p) =
@@ -545,7 +545,7 @@ theorem HPoly_ratFunc_eq_dombSigma_of_mod_six_eq_one {p : ℕ} [Fact p.Prime] (h
   simp only [aperySign_def, hp, ↓reduceIte, Units.val_one, map_one, one_mul] at h
   exact h
 
-/-- Second branch of the Domb `H_p` symmetry (`p ≡ 5 (mod 6)`, `\label{ssec:domb}`, L505):
+/-- Second branch of the Domb `H_p` symmetry (`p ≡ 5 (mod 6)`, Section 3.1, L505):
 `H_p = -σ_δ(H_p) * (8X - 1)^{p - 1}`. -/
 theorem HPoly_ratFunc_eq_neg_dombSigma_of_mod_six_eq_five {p : ℕ} [Fact p.Prime]
     (hp : p % 6 = 5) :
@@ -621,7 +621,7 @@ theorem domb_franelSqField_isAbelianGalois {p : ℕ} [Fact p.Prime] (hp2 : p ≠
     (c := dombCUnit p) (HPoly_ratFunc_dombSym hp2 hp3) (dombSigma_ne_one hp2 hp3)
     (aperySign_eq_one_or_neg_one p)
 
-/-- First branch of `\label{ssec:domb}` (`p ≡ 7, 11 (mod 12)`):
+/-- First branch of Section 3.1 (`p ≡ 7, 11 (mod 12)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t_δ))` is isomorphic both to `Multiplicative (ZMod (p - 1))` and to
 `Multiplicative (ZMod ((p - 1) / 2) × ZMod 2)`. -/
 theorem domb_gal_of_mod_twelve_eq_seven_or_eleven {p : ℕ} [Fact p.Prime]
@@ -647,7 +647,7 @@ theorem domb_gal_of_mod_twelve_eq_seven_or_eleven {p : ℕ} [Fact p.Prime]
       (dombSigma_ne_one hp2 hp3) (aperySign_eq_one_or_neg_one p)
       (dombCUnit_mul_sigma hp2 hp3) hp4⟩
 
-/-- Second branch of `\label{ssec:domb}` (`p ≡ 5 (mod 12)`):
+/-- Second branch of Section 3.1 (`p ≡ 5 (mod 12)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t_δ))` is cyclic and isomorphic to `Multiplicative (ZMod (p - 1))`. -/
 theorem domb_gal_of_mod_twelve_eq_five {p : ℕ} [Fact p.Prime] (hp : p % 12 = 5) :
     IsCyclic (franelSqField p ≃ₐ[dombFt p] franelSqField p) ∧
@@ -678,7 +678,7 @@ theorem domb_gal_of_mod_twelve_eq_five {p : ℕ} [Fact p.Prime] (hp : p % 12 = 5
       (dombSigma_ne_one hp2 hp3) (aperySign_eq_one_or_neg_one p)
       (dombCUnit_mul_sigma hp2 hp3) hp4 hne⟩
 
-/-- Third branch of `\label{ssec:domb}` (`p ≡ 1 (mod 12)`):
+/-- Third branch of Section 3.1 (`p ≡ 1 (mod 12)`):
 `Gal(𝔽_p(x, h^2) / 𝔽_p(t_δ))` is not cyclic and is isomorphic to
 `Multiplicative (ZMod ((p - 1) / 2) × ZMod 2)`. -/
 theorem domb_gal_of_mod_twelve_eq_one {p : ℕ} [Fact p.Prime] (hp : p % 12 = 1) :
@@ -926,7 +926,7 @@ theorem dombKummerHom_injective (p : ℕ) [Fact p.Prime] :
   kummerRatioHom_injective (RatFunc (ZMod p)) (dombLaurentField p) p (dombLaurentGen p) _ _
     (adjoin_dombLaurentGen_eq_top p)
 
-/-- Galois-group part of the first branch of `\label{thm:domb}` (`p ≡ 1 (mod 6)`):
+/-- Galois-group part of the first branch of Theorem 3 (`p ≡ 1 (mod 6)`):
 the image of `Gal(𝔽_p(t, f_δ) / 𝔽_p(t))` in `(ZMod p)ˣ` is `squaresSubgroup p`. -/
 theorem domb_kummerRange_eq_squaresSubgroup {p : ℕ} [Fact p.Prime] (hp : p % 6 = 1) :
     (dombKummerHom p).range = squaresSubgroup p := by
@@ -941,7 +941,7 @@ theorem domb_kummerRange_eq_squaresSubgroup {p : ℕ} [Fact p.Prime] (hp : p % 6
     (dombLaurentGen p) _ _ hp2 (adjoin_dombLaurentGen_eq_top p)
     (finrank_dombLaurentField_of_mod_six_eq_one hp)
 
-/-- Galois-group part of the second branch of `\label{thm:domb}` (`p ≡ 5 (mod 6)`):
+/-- Galois-group part of the second branch of Theorem 3 (`p ≡ 5 (mod 6)`):
 the image of `Gal(𝔽_p(t, f_δ) / 𝔽_p(t))` in `(ZMod p)ˣ` is the full group `⊤`. -/
 theorem domb_kummerRange_eq_top {p : ℕ} [Fact p.Prime] (hp : p % 6 = 5) :
     (dombKummerHom p).range = ⊤ := by
@@ -955,7 +955,7 @@ theorem domb_kummerRange_eq_top {p : ℕ} [Fact p.Prime] (hp : p % 6 = 5) :
     (dombLaurentGen p) _ _ (adjoin_dombLaurentGen_eq_top p)
     (finrank_dombLaurentField_of_mod_six_eq_five hp)
 
-/-- Factorization part of the first branch of `\label{thm:domb}` (`p ≡ 1 (mod 6)`):
+/-- Factorization part of the first branch of Theorem 3 (`p ≡ 1 (mod 6)`):
 `dombPoly p = B ^ 2` for some `B ∈ (ZMod p)[X]`. -/
 theorem dombPoly_eq_sq {p : ℕ} [Fact p.Prime] (hp : p % 6 = 1) :
     ∃ B : (ZMod p)[X], dombPoly p = B ^ 2 := by
@@ -969,7 +969,7 @@ theorem dombPoly_eq_sq {p : ℕ} [Fact p.Prime] (hp : p % 6 = 1) :
   obtain ⟨B, hB⟩ := hsq
   exact ⟨B, by rw [hB, sq]⟩
 
-/-- Repaired factorization part of the second branch of `\label{thm:domb}` (`p ≡ 5 (mod 6)`):
+/-- Repaired factorization part of the second branch of Theorem 3 (`p ≡ 5 (mod 6)`):
 `dombPoly p = (64X^2 + 20X + 1) * B ^ 2` for some `B ∈ (ZMod p)[X]`. -/
 theorem dombPoly_eq_disc_mul_sq {p : ℕ} [Fact p.Prime] (hp : p % 6 = 5) :
     ∃ B : (ZMod p)[X], dombPoly p = (64 * Polynomial.X ^ 2 + 20 * Polynomial.X + 1) * B ^ 2 := by
@@ -1025,7 +1025,7 @@ theorem dombPoly_comp_neg_X_eq_minus_disc_mul_sq {p : ℕ} [Fact p.Prime] (hp : 
     Polynomial.ofNat_comp, Polynomial.X_comp, Polynomial.one_comp]
   ring
 
-/-- Complete repaired statement of `\label{thm:domb}` (`apery.tex:279–290`). -/
+/-- Complete repaired statement of Theorem 3 (`apery.tex:279–290`). -/
 theorem thm_domb (p : ℕ) [Fact p.Prime] :
     (p % 6 = 1 →
         (∃ B : (ZMod p)[X], dombPoly p = B ^ 2) ∧
@@ -1113,7 +1113,7 @@ theorem dombPoly_eleven_eval_three : (dombPoly 11).eval (3 : ZMod 11) = 10 := by
   decide
 
 /-- Counterexample at `p = 11` (`11 ≡ 5 (mod 6)`) refuting the `-20t` linear sign in
-`\label{thm:domb}` (`apery.tex:288`): no `B ∈ (ZMod 11)[X]` satisfies
+Theorem 3 (`apery.tex:288`): no `B ∈ (ZMod 11)[X]` satisfies
 `dombPoly 11 = (64X^2 - 20X + 1) * B^2`. -/
 theorem not_exists_dombPoly_eleven_eq_minus_disc_mul_sq :
     Nat.Prime 11 ∧ 11 % 6 = 5 ∧

@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2501.00489"
     source_category: "arxiv"
     arxiv: "2501.00489"
+    arxiv_version: "v1"
     submitted_date: "2024-12-31"
     doi: "10.4204/EPTCS.415.13"
     venue: "EPTCS 415, 2024, pp. 121-137"

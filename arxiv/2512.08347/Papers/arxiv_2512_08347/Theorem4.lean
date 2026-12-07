@@ -28,7 +28,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 
 This module formalizes the Euclidean set neighborhood bridges and Theorem 4 from Biagio Ricceri's
 *A constrained approximation theorem for integral functionals on $L^p$* (`arXiv:2512.08347`,
-`arXiv:2512.08347v1`), proved under standard Lean axioms, together with a concrete
+`arXiv:2512.08347v2`), proved under standard Lean axioms, together with a concrete
 infinite-dimensional joint-satisfiability witness on $\ell^2(\mathbb{N}, \mathbb{R})$
 simultaneously instantiating Theorems 1, 2, and 4.
 

@@ -13,10 +13,10 @@ module
 
 public import Papers.arxiv_2505_24210.ModelsAndStiffness
 public import Papers.arxiv_2505_24210.ROCK4AndErrata
-public import Papers.arxiv_2505_24210.ConvergenceTheorem
 public import Papers.arxiv_2505_24210.NoiseConvergenceAndWitnesses
 public import Papers.arxiv_2505_24210.NoiseAlg4
 
+import Papers.arxiv_2505_24210.ConvergenceTheorem
 import Papers.arxiv_2505_24210.AlgorithmsAndTaylor
 import Papers.arxiv_2505_24210.NoiseAlg4Stability
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv

@@ -20,8 +20,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Monotone Column Reduction (`Lemma 4.7`) for `2 × n` Matrices
 
-This module proves Lemma 4.7 (`\label{lem:2xm_reduction}`, `lem_2xm_reduction`) and supporting
-cyclic sign-variation lemmas from Section 4 (`\label{sec:2xn_case}`) of David Whiting, *Boundary
+This module proves Lemma 4.7 (`lem_2xm_reduction`) and supporting
+cyclic sign-variation lemmas from Section 4 of David Whiting, *Boundary
 measurements of positive networks on a cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`).
 -/
 
@@ -170,9 +170,9 @@ theorem listCvar_le_of_zero_or_eq :
         rw [nonzeroList_append, nonzeroList_cons_of_ne_zero ha0, nonzeroList_nil]
       rwa [hnz_app1, hnz_app2, ← List.cons_append, ← List.cons_append] at h1
 
-theorem listCvar_cons_le_two_of_neg_mul {a b c : ℝ} (rest : List ℝ)
-    (hab : a * b < 0) (hle : listCvar (a :: b :: rest) ≤ 2) :
-    listCvar (c :: rest) ≤ 2 := by
+theorem listCvar_cons_le_of_neg_mul {a b c : ℝ} (rest : List ℝ)
+    (hab : a * b < 0) :
+    listCvar (c :: rest) ≤ listCvar (a :: b :: rest) := by
   have ha : a ≠ 0 := left_ne_zero_of_mul hab.ne
   have hb : b ≠ 0 := right_ne_zero_of_mul hab.ne
   rcases eq_or_ne c 0 with rfl | hc
@@ -180,15 +180,18 @@ theorem listCvar_cons_le_two_of_neg_mul {a b c : ℝ} (rest : List ℝ)
     cases hnz : nonzeroList rest with
     | nil => simp [listCvar_def, hnz]
     | cons f tl =>
-      have hf : f ≠ 0 := ne_zero_of_mem_nonzeroList (hnz ▸ List.mem_cons_self)
-      rw [listCvar_def, nonzeroList_cons_of_ne_zero ha, nonzeroList_cons_of_ne_zero hb, hnz] at hle
-      dsimp only at hle
-      rw [listCvar_def, hnz]; dsimp only
+      rw [listCvar_def (a :: b :: rest), nonzeroList_cons_of_ne_zero ha,
+        nonzeroList_cons_of_ne_zero hb, hnz]
+      dsimp only
+      rw [listCvar_def rest, hnz]; dsimp only
       have hne_nz : f :: tl ≠ [] := List.cons_ne_nil f tl
-      rw [List.cons_append, List.cons_append, adjSignChanges_cons_cons, ite_eq_left hab,
-        List.cons_append, adjSignChanges_cons_cons, ← List.cons_append,
-        adjSignChanges_append_singleton hne_nz a] at hle
-      rw [adjSignChanges_append_singleton hne_nz f]
+      have hRHS : adjSignChanges ((a :: b :: f :: tl) ++ [a]) =
+          1 + ((if b * f < 0 then 1 else 0) + (adjSignChanges (f :: tl) +
+            if (f :: tl).getLast hne_nz * a < 0 then 1 else 0)) := by
+        rw [List.cons_append, List.cons_append, adjSignChanges_cons_cons, ite_eq_left hab,
+          List.cons_append, adjSignChanges_cons_cons, ← List.cons_append,
+          adjSignChanges_append_singleton hne_nz a]
+      rw [hRHS, adjSignChanges_append_singleton hne_nz f]
       split_ifs <;> omega
   · cases hnz : nonzeroList rest with
     | nil =>
@@ -196,21 +199,85 @@ theorem listCvar_cons_le_two_of_neg_mul {a b c : ℝ} (rest : List ℝ)
       simp [adjSignChanges_cons_cons, not_lt.mpr (mul_self_nonneg c)]
     | cons f tl =>
       have hf : f ≠ 0 := ne_zero_of_mem_nonzeroList (hnz ▸ List.mem_cons_self)
-      rw [listCvar_def, nonzeroList_cons_of_ne_zero ha, nonzeroList_cons_of_ne_zero hb, hnz] at hle
-      dsimp only at hle
-      rw [listCvar_def, nonzeroList_cons_of_ne_zero hc, hnz]; dsimp only
       have hne_nz : f :: tl ≠ [] := List.cons_ne_nil f tl
-      rw [List.cons_append, List.cons_append, adjSignChanges_cons_cons, ite_eq_left hab,
-        List.cons_append, adjSignChanges_cons_cons, ← List.cons_append,
-        adjSignChanges_append_singleton hne_nz a] at hle
-      have hbound : adjSignChanges (c :: f :: tl ++ [c]) ≤ 3 := by
+      have hlast_mem : (f :: tl).getLast hne_nz ∈ nonzeroList rest := by
+        rw [hnz]; exact List.getLast_mem hne_nz
+      have hlast_ne : (f :: tl).getLast hne_nz ≠ 0 := ne_zero_of_mem_nonzeroList hlast_mem
+      rw [listCvar_def (a :: b :: rest), nonzeroList_cons_of_ne_zero ha,
+        nonzeroList_cons_of_ne_zero hb, hnz]
+      dsimp only
+      rw [listCvar_def (c :: rest), nonzeroList_cons_of_ne_zero hc, hnz]; dsimp only
+      have hRHS : adjSignChanges ((a :: b :: f :: tl) ++ [a]) =
+          1 + ((if b * f < 0 then 1 else 0) + (adjSignChanges (f :: tl) +
+            if (f :: tl).getLast hne_nz * a < 0 then 1 else 0)) := by
+        rw [List.cons_append, List.cons_append, adjSignChanges_cons_cons, ite_eq_left hab,
+          List.cons_append, adjSignChanges_cons_cons, ← List.cons_append,
+          adjSignChanges_append_singleton hne_nz a]
+      have hLHS : adjSignChanges ((c :: f :: tl) ++ [c]) =
+          (if c * f < 0 then 1 else 0) + (adjSignChanges (f :: tl) +
+            if (f :: tl).getLast hne_nz * c < 0 then 1 else 0) := by
         rw [List.cons_append, List.cons_append, adjSignChanges_cons_cons, ← List.cons_append,
           adjSignChanges_append_singleton hne_nz c]
-        split_ifs <;> omega
-      have heven : Even (listCvar (c :: rest)) := even_listCvar (c :: rest)
-      rw [listCvar_def, nonzeroList_cons_of_ne_zero hc, hnz] at heven
-      dsimp only at heven
-      rcases heven with ⟨k, hk⟩; omega
+      rw [hRHS, hLHS]
+      by_cases hbf : b * f < 0
+      · split_ifs <;> omega
+      · by_cases hla : (f :: tl).getLast hne_nz * a < 0
+        · split_ifs <;> omega
+        · have hbf_pos : 0 < b * f :=
+            lt_of_le_of_ne (not_lt.mp hbf) (mul_ne_zero hb hf).symm
+          have hla_pos : 0 < (f :: tl).getLast hne_nz * a :=
+            lt_of_le_of_ne (not_lt.mp hla) (mul_ne_zero hlast_ne ha).symm
+          have hfl_neg : f * (f :: tl).getLast hne_nz < 0 := by
+            have hprod : (a * b) * (b * f) * ((f :: tl).getLast hne_nz * a) < 0 :=
+              mul_neg_of_neg_of_pos (mul_neg_of_neg_of_pos hab hbf_pos) hla_pos
+            have heq : (a * b) * (b * f) * ((f :: tl).getLast hne_nz * a) =
+                (a * b) ^ 2 * (f * (f :: tl).getLast hne_nz) := by ring
+            rw [heq] at hprod
+            exact neg_of_mul_neg_right hprod (sq_nonneg (a * b))
+          have hcf_hlc : (c * f) * ((f :: tl).getLast hne_nz * c) < 0 := by
+            have heq : (c * f) * ((f :: tl).getLast hne_nz * c) =
+                c ^ 2 * (f * (f :: tl).getLast hne_nz) := by ring
+            rw [heq]
+            exact mul_neg_of_pos_of_neg (sq_pos_of_ne_zero hc) hfl_neg
+          by_cases hcf : c * f < 0
+          · have hlc : ¬ ((f :: tl).getLast hne_nz * c < 0) :=
+              fun h ↦ absurd (mul_pos_of_neg_of_neg hcf h) (not_lt.mpr hcf_hlc.le)
+            simp only [hbf, hla, hcf, hlc, ↓reduceIte]
+            omega
+          · split_ifs <;> omega
+
+theorem listCvar_cons_le_two_of_neg_mul {a b c : ℝ} (rest : List ℝ)
+    (hab : a * b < 0) (hle : listCvar (a :: b :: rest) ≤ 2) :
+    listCvar (c :: rest) ≤ 2 :=
+  (listCvar_cons_le_of_neg_mul rest hab).trans hle
+
+theorem listCvar_le_cons (c : ℝ) (l : List ℝ) : listCvar l ≤ listCvar (c :: l) := by
+  rcases eq_or_ne c 0 with rfl | hc
+  · rw [listCvar_zero_cons]
+  · cases hnz : nonzeroList l with
+    | nil => simp [listCvar_def, hnz]
+    | cons f tl =>
+      have hne_nz : f :: tl ≠ [] := List.cons_ne_nil f tl
+      rw [listCvar_def l, hnz]; dsimp only
+      rw [listCvar_def (c :: l), nonzeroList_cons_of_ne_zero hc, hnz]; dsimp only
+      rw [adjSignChanges_append_singleton hne_nz f]
+      rw [List.cons_append, List.cons_append, adjSignChanges_cons_cons, ← List.cons_append,
+        adjSignChanges_append_singleton hne_nz c]
+      by_cases hlf : (f :: tl).getLast hne_nz * f < 0
+      · have hcf_hlc : (c * f) * ((f :: tl).getLast hne_nz * c) < 0 := by
+          have heq : (c * f) * ((f :: tl).getLast hne_nz * c) =
+              c ^ 2 * ((f :: tl).getLast hne_nz * f) := by ring
+          rw [heq]
+          exact mul_neg_of_pos_of_neg (sq_pos_of_ne_zero hc) hlf
+        by_cases hcf : c * f < 0
+        · simp only [hlf, hcf, ↓reduceIte]
+          omega
+        · have hlc : (f :: tl).getLast hne_nz * c < 0 := by
+            by_contra hnot
+            exact absurd (mul_nonneg (not_lt.mp hcf) (not_lt.mp hnot)) (not_le.mpr hcf_hlc)
+          simp only [hlf, hcf, hlc, ↓reduceIte]
+          omega
+      · split_ifs <;> omega
 
 end ListCvarHelpers
 
@@ -398,7 +465,7 @@ theorem finRotate_symm_iterate_val {n : ℕ} [NeZero n] (k : ℕ) (j : Fin n) :
   have hy_val : y.val = (((finRotate n).symm)^[k] j).val := by rw [← hy, hinv]
   exact hy_val.symm
 
-/-- **Lemma 4.7 (`\label{lem:2xm_reduction}`)**: Let `M = [v₁ | ⋯ | vₙ]` be a nonnegative
+/-- **Lemma 4.7**: Let `M = [v₁ | ⋯ | vₙ]` be a nonnegative
 `2 × n` real matrix with no zero columns (`n ≥ 3`). If three cyclically consecutive columns
 `v_{i-1}, v_i, v_{i+1}` satisfy either `Arg(v_{i-1}) ≤ Arg(v_i) ≤ Arg(v_{i+1})` or
 `Arg(v_{i-1}) ≥ Arg(v_i) ≥ Arg(v_{i+1})`, then `v_i = a v_{i-1} + b v_{i+1}` for some `a, b ≥ 0`,

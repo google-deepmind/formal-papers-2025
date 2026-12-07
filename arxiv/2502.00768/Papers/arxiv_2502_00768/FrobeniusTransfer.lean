@@ -26,7 +26,7 @@ generic-disc solution matrix on $D(t, 1^-)$.
 
 ## Source correspondence
 
-`arXiv:2502.00768v3`, Section 5 (`def_m_p`), Proposition 1(c) (`lemm_paso_base`),
+`arXiv:2502.00768v3`, Section 5 (after Definition 5.1), Proposition 5.4(c),
 Section 5.2, and Section 6.2.
 
 ## Formalization notes

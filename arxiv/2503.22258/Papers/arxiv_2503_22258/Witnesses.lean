@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andreas Habring, Alexander Falk, Martin
    Zach, Thomas Pock, "Diffusion at Absolute Zero: Langevin Sampling using Successive Moreau
-   Envelopes [journal paper]", arXiv:2503.22258, https://arxiv.org/abs/2503.22258. Original
+   Envelopes [journal paper]", arXiv:2503.22258v3, https://arxiv.org/abs/2503.22258. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ hypotheses and instantiating the main theorems on nonconvex potentials:
    `tendsto_tvDist_diffusionGibbsMeasure` (`prop:zero_temp_TV`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -63,12 +63,12 @@ def witnessQuadF {d : ℕ} (x : Euc(d)) : ℝ := ‖x‖ ^ 2
 /-- Nonconvex double-well potential `G x = (‖x‖ ^ 2 - 1) ^ 2` for the primary witness. -/
 def witnessDoubleWellG {d : ℕ} (x : Euc(d)) : ℝ := (‖x‖ ^ 2 - 1) ^ 2
 
-@[simp]
-theorem witnessQuadF_def {d : ℕ} (x : Euc(d)) : witnessQuadF x = ‖x‖ ^ 2 := rfl
+theorem witnessQuadF_def {d : ℕ} (x : Euc(d)) : witnessQuadF x = ‖x‖ ^ 2 := by
+  unfold witnessQuadF; rfl
 
-@[simp]
 theorem witnessDoubleWellG_def {d : ℕ} (x : Euc(d)) :
-    witnessDoubleWellG x = (‖x‖ ^ 2 - 1) ^ 2 := rfl
+    witnessDoubleWellG x = (‖x‖ ^ 2 - 1) ^ 2 := by
+  unfold witnessDoubleWellG; rfl
 
 /-- Global convexity of `x ↦ ‖x‖ ^ 2` on `Euc(d)`. -/
 theorem convexOn_norm_sq_univ {d : ℕ} : ConvexOn ℝ Set.univ (fun x : Euc(d) ↦ ‖x‖ ^ 2) := by
@@ -566,9 +566,9 @@ section LipschitzGradWitness
 gradient and convexity outside `B_4(0)`. -/
 def witnessLipschitzGradG {d : ℕ} (x : Euc(d)) : ℝ := ‖x‖ ^ 2 / 2 + 4 / (1 + ‖x‖ ^ 2)
 
-@[simp]
 theorem witnessLipschitzGradG_def {d : ℕ} (x : Euc(d)) :
-    witnessLipschitzGradG x = ‖x‖ ^ 2 / 2 + 4 / (1 + ‖x‖ ^ 2) := rfl
+    witnessLipschitzGradG x = ‖x‖ ^ 2 / 2 + 4 / (1 + ‖x‖ ^ 2) := by
+  unfold witnessLipschitzGradG; rfl
 
 /-- `witnessLipschitzGradG` is nonconvex for every `0 < d`. -/
 theorem witnessLipschitzGradG_not_convex {d : ℕ} (hd : 0 < d) :

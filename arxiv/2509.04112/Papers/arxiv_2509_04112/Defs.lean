@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amirmohammad Farzaneh, Matteo Zecchin,
    Osvaldo Simeone, "Synthetic Counterfactual Labels for Efficient Conformal Counterfactual
-   Inference", arXiv:2509.04112 (v1), https://arxiv.org/abs/2509.04112. Original paper copyright
+   Inference", arXiv:2509.04112 (v3), https://arxiv.org/abs/2509.04112. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 This module formalizes the mathematical definitions, constructions, and analytical properties of
 synthetic data-powered conformal counterfactual inference (SP-CCI) and SP-CCI++ from
-Farzaneh, Zecchin, and Simeone (`arXiv:2509.04112v1`).
+Farzaneh, Zecchin, and Simeone (`arXiv:2509.04112v3`).
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Farzaneh, Zecchin, and Simeone (`arXiv:2509.04112v1`).
 
 ## Source correspondence
 
-Compiled source `neurips_2026.tex` (`arXiv:2509.04112v1`):
+Compiled source `neurips_2026.tex` (`arXiv:2509.04112v3`):
 - Section 2 (lines 137–164): potential outcomes $(Y(0), Y(1))$, binary treatment
   $T \in \{0, 1\}$ (`Bool`), SUTVA (`ProbabilityTheory.realizedOutcome`), and strong
   ignorability (`ProbabilityTheory.IsUnconfounded`).
@@ -89,7 +89,7 @@ open scoped ENNReal NNReal
 
 namespace Papers.arxiv_2509_04112
 
-@[expose] public section
+public section
 
 /-! ### 1. Calibration split, CQR nonconformity score, and CCI baseline -/
 
@@ -130,7 +130,7 @@ def cqrScore (qLo qHi : α → ℝ) (x : α) (y : ℝ) : ℝ :=
 
 /-- Definitional expansion of `cqrScore`. -/
 lemma cqrScore_def (qLo qHi : α → ℝ) (x : α) (y : ℝ) :
-    cqrScore qLo qHi x y = max (qLo x - y) (y - qHi x) := rfl
+    cqrScore qLo qHi x y = max (qLo x - y) (y - qHi x) := by rfl
 
 /-- Characterization of `cqrScore qLo qHi x y ≤ η` as interval membership. -/
 theorem cqrScore_le_iff_mem_Icc (qLo qHi : α → ℝ) (x : α) (y η : ℝ) :
@@ -143,16 +143,16 @@ noncomputable def cciWeight (e : α → ℝ) (x : α) : ℝ :=
   1 / e x
 
 /-- Definitional expansion of `cciWeight`. -/
-lemma cciWeight_def (e : α → ℝ) (x : α) : cciWeight e x = 1 / e x := rfl
+lemma cciWeight_def (e : α → ℝ) (x : α) : cciWeight e x = 1 / e x := by rfl
 
 /-- Prediction interval $\Gamma_\eta(x) = [\hat{q}_{\mathrm{lo}}(x) - \eta,\,
 \hat{q}_{\mathrm{hi}}(x) + \eta]$. -/
-def spcciInterval (qLo qHi : α → ℝ) (η : ℝ) (x : α) : Set ℝ :=
+@[expose] def spcciInterval (qLo qHi : α → ℝ) (η : ℝ) (x : α) : Set ℝ :=
   Set.Icc (qLo x - η) (qHi x + η)
 
 /-- Definitional expansion of `spcciInterval`. -/
 lemma spcciInterval_def (qLo qHi : α → ℝ) (η : ℝ) (x : α) :
-    spcciInterval qLo qHi η x = Set.Icc (qLo x - η) (qHi x + η) := rfl
+    spcciInterval qLo qHi η x = Set.Icc (qLo x - η) (qHi x + η) := by rfl
 
 /-- Membership characterization for `spcciInterval`. -/
 @[simp] lemma mem_spcciInterval_iff {qLo qHi : α → ℝ} {η : ℝ} {x : α} {y : ℝ} :
@@ -180,10 +180,30 @@ noncomputable def cciWidening {n₁ : ℕ} (X₁ : Fin n₁ → α) (Y₁ : Fin 
       (if cqrScore qLo qHi (X₁ i) (Y₁ i) ≤ t then (1 : ℝ) else 0) * cciWeight e (X₁ i)) /
     ((∑ i : Fin n₁, cciWeight e (X₁ i)) + cciWeight e x) ≥ 1 - αLevel}
 
+/-- Definitional expansion of `cciWidening`. -/
+lemma cciWidening_def {n₁ : ℕ} (X₁ : Fin n₁ → α) (Y₁ : Fin n₁ → ℝ)
+    (qLo qHi e : α → ℝ) (αLevel : ℝ) (x : α) :
+    cciWidening X₁ Y₁ qLo qHi e αLevel x =
+      let _ : DecidablePred (fun t : ℝ ↦
+          (∑ i : Fin n₁,
+            (if cqrScore qLo qHi (X₁ i) (Y₁ i) ≤ t then (1 : ℝ) else 0) * cciWeight e (X₁ i)) /
+          ((∑ i : Fin n₁, cciWeight e (X₁ i)) + cciWeight e x) ≥ 1 - αLevel) :=
+        Classical.decPred _
+      sInf {t : ℝ |
+        (∑ i : Fin n₁,
+          (if cqrScore qLo qHi (X₁ i) (Y₁ i) ≤ t then (1 : ℝ) else 0) * cciWeight e (X₁ i)) /
+        ((∑ i : Fin n₁, cciWeight e (X₁ i)) + cciWeight e x) ≥ 1 - αLevel} := by rfl
+
 /-- CCI prediction interval $\Gamma^{\mathrm{CCI}}(x)$ at test covariate `x`. -/
 noncomputable def cciInterval {n₁ : ℕ} (X₁ : Fin n₁ → α) (Y₁ : Fin n₁ → ℝ)
     (qLo qHi e : α → ℝ) (αLevel : ℝ) (x : α) : Set ℝ :=
   spcciInterval qLo qHi (cciWidening X₁ Y₁ qLo qHi e αLevel x) x
+
+/-- Definitional expansion of `cciInterval`. -/
+lemma cciInterval_def {n₁ : ℕ} (X₁ : Fin n₁ → α) (Y₁ : Fin n₁ → ℝ)
+    (qLo qHi e : α → ℝ) (αLevel : ℝ) (x : α) :
+    cciInterval X₁ Y₁ qLo qHi e αLevel x =
+      spcciInterval qLo qHi (cciWidening X₁ Y₁ qLo qHi e αLevel x) x := by rfl
 
 end Baseline
 
@@ -201,7 +221,7 @@ noncomputable def miscoverageLoss (qLo qHi : α → ℝ) (η : ℝ) (x : α) (y 
 /-- Definitional expansion of `miscoverageLoss`. -/
 lemma miscoverageLoss_def (qLo qHi : α → ℝ) (η : ℝ) (x : α) (y : ℝ) :
     miscoverageLoss qLo qHi η x y =
-      by classical exact if y ∈ spcciInterval qLo qHi η x then 0 else 1 := rfl
+      by classical exact if y ∈ spcciInterval qLo qHi η x then 0 else 1 := by rfl
 
 /-- `miscoverageLoss` vanishes iff `y ∈ spcciInterval qLo qHi η x`. -/
 @[simp] lemma miscoverageLoss_eq_zero_iff {qLo qHi : α → ℝ} {η : ℝ} {x : α} {y : ℝ} :
@@ -305,7 +325,7 @@ noncomputable def expectedMiscoverageLoss [MeasurableSpace Ω] (μ : Measure Ω)
 lemma expectedMiscoverageLoss_def [MeasurableSpace Ω] (μ : Measure Ω)
     (X : Ω → α) (Y₁ : Ω → ℝ) (qLo qHi : α → ℝ) (η : ℝ) :
     expectedMiscoverageLoss μ X Y₁ qLo qHi η =
-      ∫ ω, miscoverageLoss qLo qHi η (X ω) (Y₁ ω) ∂μ := rfl
+      ∫ ω, miscoverageLoss qLo qHi η (X ω) (Y₁ ω) ∂μ := by rfl
 
 /-- `expectedMiscoverageLoss` equals the real measure of the miscoverage event
 `{ω | Y₁ ω ∉ spcciInterval qLo qHi η (X ω)}`. -/
@@ -325,7 +345,7 @@ theorem expectedMiscoverageLoss_le_iff_coverage [MeasurableSpace Ω] {μ : Measu
     expectedMiscoverageLoss μ X Y₁ qLo qHi η ≤ αLevel ↔
       1 - αLevel ≤ μ.real {ω | Y₁ ω ∈ spcciInterval qLo qHi η (X ω)} := by
   have hcompl : {ω | Y₁ ω ∉ spcciInterval qLo qHi η (X ω)} =
-      {ω | Y₁ ω ∈ spcciInterval qLo qHi η (X ω)}ᶜ := rfl
+      {ω | Y₁ ω ∈ spcciInterval qLo qHi η (X ω)}ᶜ := by rfl
   rw [expectedMiscoverageLoss_eq_measureReal hm.compl, hcompl, measureReal_compl hm, probReal_univ]
   constructor <;> intro h <;> linarith
 
@@ -364,11 +384,11 @@ variable {α : Type*}
 
 /-- Group size $r = \lfloor n_0 / n_1 \rfloor$ partitioning $\tilde{\mathcal{D}}_1$ into
 $n_1$ disjoint groups of $r$ synthetic examples each. -/
-def groupSize (n₀ n₁ : ℕ) : ℕ :=
+@[expose] def groupSize (n₀ n₁ : ℕ) : ℕ :=
   n₀ / n₁
 
 /-- Definitional expansion of `groupSize`. -/
-lemma groupSize_def (n₀ n₁ : ℕ) : groupSize n₀ n₁ = n₀ / n₁ := rfl
+lemma groupSize_def (n₀ n₁ : ℕ) : groupSize n₀ n₁ = n₀ / n₁ := by rfl
 
 /-- When $0 < n_1$ and $n_1 \le n_0$, the group size $r = \lfloor n_0 / n_1 \rfloor$ is
 positive. -/
@@ -378,7 +398,8 @@ theorem groupSize_pos {n₀ n₁ : ℕ} (hn₁ : 0 < n₁) (hle : n₁ ≤ n₀)
 
 /-- Index in `Fin n₀` of the `k`-th synthetic sample (`k : Fin r`) in group `i : Fin n₁`
 when `r = groupSize n₀ n₁`. -/
-def groupMember {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁) (i : Fin n₁) (k : Fin r) : Fin n₀ :=
+@[expose] def groupMember {n₀ n₁ r : ℕ}
+    (hr : r = groupSize n₀ n₁) (i : Fin n₁) (k : Fin r) : Fin n₀ :=
   ⟨r * i.1 + k.1, by
     have hmul : r * n₁ ≤ n₀ := hr ▸ Nat.div_mul_le_self n₀ n₁
     have hlt1 : r * i.1 + k.1 < r * (i.1 + 1) := by
@@ -410,19 +431,19 @@ theorem groupMember_injective {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
   exact Prod.ext rfl hk
 
 /-- Treated-arm importance weight $w(x) = P_T(1) / e(x)$. -/
-noncomputable def treatedWeight (p₁ : ℝ) (e : α → ℝ) (x : α) : ℝ :=
+@[expose] noncomputable def treatedWeight (p₁ : ℝ) (e : α → ℝ) (x : α) : ℝ :=
   p₁ / e x
 
 /-- Definitional expansion of `treatedWeight`. -/
-lemma treatedWeight_def (p₁ : ℝ) (e : α → ℝ) (x : α) : treatedWeight p₁ e x = p₁ / e x := rfl
+lemma treatedWeight_def (p₁ : ℝ) (e : α → ℝ) (x : α) : treatedWeight p₁ e x = p₁ / e x := by rfl
 
 /-- Control-arm importance weight $\tilde{w}(x) = P_T(0) / (1 - e(x))$. -/
-noncomputable def controlWeight (p₀ : ℝ) (e : α → ℝ) (x : α) : ℝ :=
+@[expose] noncomputable def controlWeight (p₀ : ℝ) (e : α → ℝ) (x : α) : ℝ :=
   p₀ / (1 - e x)
 
 /-- Definitional expansion of `controlWeight`. -/
 lemma controlWeight_def (p₀ : ℝ) (e : α → ℝ) (x : α) :
-    controlWeight p₀ e x = p₀ / (1 - e x) := rfl
+    controlWeight p₀ e x = p₀ / (1 - e x) := by rfl
 
 /-- Fundamental weight identity $e(x) w(x) + (1 - e(x)) \tilde{w}(x) = p_1 + p_0$. -/
 theorem mul_treatedWeight_add_mul_controlWeight {p₁ p₀ : ℝ} {e : α → ℝ} {x : α}
@@ -432,7 +453,7 @@ theorem mul_treatedWeight_add_mul_controlWeight {p₁ p₀ : ℝ} {e : α → �
 
 /-- Per-group debiased miscoverage estimate $\hat{\ell}_{i,\eta}$ combining the $i$-th
 synthetic group average with the $i$-th real treated correction term. -/
-noncomputable def groupDebiasedLoss {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def groupDebiasedLoss {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (η : ℝ) (i : Fin n₁) : ℝ :=
   ((r : ℝ)⁻¹ * ∑ k : Fin r,
@@ -449,11 +470,11 @@ lemma groupDebiasedLoss_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
           w₀ (groupMember hr i k) *
             miscoverageLoss qLo qHi η (X₀ (groupMember hr i k)) (Yhat₀ (groupMember hr i k))) -
         w₁ i * (miscoverageLoss qLo qHi η (X₁ i) (Yhat₁ i) -
-          miscoverageLoss qLo qHi η (X₁ i) (Y₁ i)) := rfl
+          miscoverageLoss qLo qHi η (X₁ i) (Y₁ i)) := by rfl
 
 /-- Debiased empirical miscoverage estimator
 $\hat{L}_\eta = \frac{1}{n_1} \sum_{i=1}^{n_1} \hat{\ell}_{i,\eta}$. -/
-noncomputable def debiasedLossEst {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def debiasedLossEst {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (η : ℝ) : ℝ :=
   (n₁ : ℝ)⁻¹ * ∑ i : Fin n₁, groupDebiasedLoss hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ η i
@@ -464,7 +485,7 @@ lemma debiasedLossEst_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (η : ℝ) :
     debiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ η =
       (n₁ : ℝ)⁻¹ *
-        ∑ i : Fin n₁, groupDebiasedLoss hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ η i := rfl
+        ∑ i : Fin n₁, groupDebiasedLoss hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ η i := by rfl
 
 /-- Hoeffding range constant $C = 2 / e_{\min} + 1 / (1 - e_{\max})$ bounding the width
 of the almost-sure support interval of $\hat{\ell}_{i,\eta}$. -/
@@ -473,7 +494,7 @@ noncomputable def hoeffdingRangeConst (eMin eMax : ℝ) : ℝ :=
 
 /-- Definitional expansion of `hoeffdingRangeConst`. -/
 lemma hoeffdingRangeConst_def (eMin eMax : ℝ) :
-    hoeffdingRangeConst eMin eMax = 2 / eMin + 1 / (1 - eMax) := rfl
+    hoeffdingRangeConst eMin eMax = 2 / eMin + 1 / (1 - eMax) := by rfl
 
 /-- `hoeffdingRangeConst` is strictly positive whenever `0 < eMin` and `eMax < 1`. -/
 theorem hoeffdingRangeConst_pos {eMin eMax : ℝ} (hMin : 0 < eMin) (hMax : eMax < 1) :
@@ -489,11 +510,11 @@ noncomputable def hoeffdingRadius (C : ℝ) (n₁ : ℕ) (δ : ℝ) : ℝ :=
 
 /-- Definitional expansion of `hoeffdingRadius`. -/
 lemma hoeffdingRadius_def (C : ℝ) (n₁ : ℕ) (δ : ℝ) :
-    hoeffdingRadius C n₁ δ = C * Real.sqrt ((1 / (2 * (n₁ : ℝ))) * Real.log (1 / δ)) := rfl
+    hoeffdingRadius C n₁ δ = C * Real.sqrt ((1 / (2 * (n₁ : ℝ))) * Real.log (1 / δ)) := by rfl
 
 /-- Upper confidence bound $\hat{L}^+_\eta = \hat{L}_\eta + C \sqrt{\frac{1}{2 n_1} \log(1/\delta)}$
 on the expected miscoverage probability $L_\eta$. -/
-noncomputable def debiasedLossUCB {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def debiasedLossUCB {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (C δ η : ℝ) : ℝ :=
   debiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ η + hoeffdingRadius C n₁ δ
@@ -503,19 +524,19 @@ lemma debiasedLossUCB_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (C δ η : ℝ) :
     debiasedLossUCB hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ η =
-      debiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ η + hoeffdingRadius C n₁ δ := rfl
+      debiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ η + hoeffdingRadius C n₁ δ := by rfl
 
 /-- Raw SP-CCI widening parameter $\inf\{\eta \ge 0 : \hat{L}^+_\eta \le \alpha\}$ as written in
-Section 4.2, Eq. (19) of `arXiv:2509.04112v1` (without the upward-closed quantifier
+Section 4.2, Eq. (19) of `arXiv:2509.04112v3` (without the upward-closed quantifier
 $\forall \eta' \ge \eta$). -/
-noncomputable def spcciWideningRaw {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def spcciWideningRaw {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (C δ αLevel : ℝ) : ℝ :=
   sInf {η : ℝ | 0 ≤ η ∧ debiasedLossUCB hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ η ≤ αLevel}
 
 /-- Upward-closed RCPS widening parameter
 $\hat{\eta} = \inf\{\eta \ge 0 : \forall \eta' \ge \eta,\, \hat{L}^+_{\eta'} \le \alpha\}$. -/
-noncomputable def spcciWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def spcciWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (C δ αLevel : ℝ) : ℝ :=
   sInf {η : ℝ | 0 ≤ η ∧
@@ -527,11 +548,11 @@ lemma spcciWidening_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (C δ αLevel : ℝ) :
     spcciWidening hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ αLevel =
       sInf {η : ℝ | 0 ≤ η ∧
-        ∀ η' ≥ η, debiasedLossUCB hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ η' ≤ αLevel} := rfl
+        ∀ η' ≥ η, debiasedLossUCB hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ η' ≤ αLevel} := by rfl
 
 /-- Approximate-weight debiased miscoverage estimator $\tilde{L}_\eta$ computed using estimated
 importance weights $\hat{w}_i$ and $\hat{\tilde{w}}_j$. -/
-noncomputable def approxDebiasedLossEst {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def approxDebiasedLossEst {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (wHat₁ : Fin n₁ → ℝ) (wHat₀ : Fin n₀ → ℝ) (η : ℝ) : ℝ :=
   debiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi wHat₁ wHat₀ η
@@ -541,11 +562,11 @@ lemma approxDebiasedLossEst_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n�
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (wHat₁ : Fin n₁ → ℝ) (wHat₀ : Fin n₀ → ℝ) (η : ℝ) :
     approxDebiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi wHat₁ wHat₀ η =
-      debiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi wHat₁ wHat₀ η := rfl
+      debiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi wHat₁ wHat₀ η := by rfl
 
 /-- Raw approximate-weight widening parameter as printed in Proposition 4.2, Eq. (22) of
-`arXiv:2509.04112v1` (omitting the Hoeffding range factor $C$ and upward-closed monotonicity). -/
-noncomputable def approxSpcciWideningRaw {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+`arXiv:2509.04112v3` (omitting the Hoeffding range factor $C$ and upward-closed monotonicity). -/
+@[expose] noncomputable def approxSpcciWideningRaw {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (wHat₁ : Fin n₁ → ℝ) (wHat₀ : Fin n₀ → ℝ)
     (eps₁ eps₀ δ αLevel : ℝ) : ℝ :=
@@ -555,7 +576,7 @@ noncomputable def approxSpcciWideningRaw {n₀ n₁ r : ℕ} (hr : r = groupSize
 
 /-- Calibrated approximate-weight widening parameter incorporating both the Hoeffding range
 factor $C$ and the upward-closed RCPS condition $\forall \eta' \ge \eta$. -/
-noncomputable def approxSpcciWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def approxSpcciWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (wHat₁ : Fin n₁ → ℝ) (wHat₀ : Fin n₀ → ℝ)
     (eps₁ eps₀ C δ αLevel : ℝ) : ℝ :=
@@ -571,7 +592,7 @@ lemma approxSpcciWidening_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     approxSpcciWidening hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi wHat₁ wHat₀ eps₁ eps₀ C δ αLevel =
       sInf {η : ℝ | 0 ≤ η ∧ ∀ η' ≥ η,
         approxDebiasedLossEst hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi wHat₁ wHat₀ η' +
-          eps₁ + eps₀ + hoeffdingRadius C n₁ δ ≤ αLevel} := rfl
+          eps₁ + eps₀ + hoeffdingRadius C n₁ δ ≤ αLevel} := by rfl
 
 end SpcciEstimator
 
@@ -582,8 +603,8 @@ section SpcciPPAndBenchmarks
 variable {α : Type*}
 
 /-- Weighted per-group debiased miscoverage loss $\hat{\ell}_{i,\eta}(\lambda)$ for
-$\lambda \in [0, 1]$ (Appendix E, Eq. (29) of `arXiv:2509.04112v1`). -/
-noncomputable def weightedGroupDebiasedLoss {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+$\lambda \in [0, 1]$ (Appendix E, Eq. (29) of `arXiv:2509.04112v3`). -/
+@[expose] noncomputable def weightedGroupDebiasedLoss {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (lam η : ℝ) (i : Fin n₁) : ℝ :=
   ((r : ℝ)⁻¹ * ∑ k : Fin r,
@@ -594,7 +615,7 @@ noncomputable def weightedGroupDebiasedLoss {n₀ n₁ r : ℕ} (hr : r = groupS
 
 /-- Weighted debiased miscoverage estimator
 $\hat{L}_\eta(\lambda) = \frac{1}{n_1} \sum_{i=1}^{n_1} \hat{\ell}_{i,\eta}(\lambda)$. -/
-noncomputable def weightedDebiasedLossEst {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def weightedDebiasedLossEst {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ) (lam η : ℝ) : ℝ :=
   (n₁ : ℝ)⁻¹ * ∑ i : Fin n₁,
@@ -638,7 +659,7 @@ theorem weightedDebiasedLossEst_zero_antitone {n₀ n₁ r : ℕ} (hr : r = grou
 
 /-- Canonical exponential e-process $E^\lambda_k(\eta)$ for testing $H_{0,\eta} : L_\eta \ge \alpha$
 with range scale $C > 0$ and sequential step index $t$ (Appendix E, Eq. (30) of
-`arXiv:2509.04112v1`). -/
+`arXiv:2509.04112v3`). -/
 noncomputable def spcciExpProcess {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ)
@@ -661,7 +682,7 @@ lemma spcciExpProcess_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
           if ht : t < n₁ then
             αLevel - weightedGroupDebiasedLoss hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ lam η ⟨t, ht⟩
           else 0) -
-        (Real.log (1 / δ) / (n₁ : ℝ)) * (k : ℝ)) := rfl
+        (Real.log (1 / δ) / (n₁ : ℝ)) * (k : ℝ)) := by rfl
 
 /-- Every coordinate of `spcciExpProcess` is strictly positive. -/
 theorem spcciExpProcess_pos {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
@@ -697,8 +718,8 @@ theorem spcciExpProcess_horizon {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n�
 
 /-- Prior-weighted mixture e-process
 $E_k(\eta) = \sum_{\lambda \in \Lambda} p(\lambda) E^\lambda_k(\eta)$ over a finite grid
-$\Lambda \subset [0, 1]$ (Appendix E, preceding Eq. (31) of `arXiv:2509.04112v1`). -/
-noncomputable def spcciMixtureProcess {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+$\Lambda \subset [0, 1]$ (Appendix E, preceding Eq. (31) of `arXiv:2509.04112v3`). -/
+@[expose] noncomputable def spcciMixtureProcess {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ)
     (Λ : Finset ℝ) (prior : ℝ → ℝ) (C δ αLevel η : ℝ) (k : ℕ) : ℝ :=
@@ -711,12 +732,13 @@ lemma spcciMixtureProcess_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (Λ : Finset ℝ) (prior : ℝ → ℝ) (C δ αLevel η : ℝ) (k : ℕ) :
     spcciMixtureProcess hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ Λ prior C δ αLevel η k =
       ∑ lam ∈ Λ,
-        prior lam * spcciExpProcess hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ αLevel lam η k := rfl
+        prior lam * spcciExpProcess hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ αLevel lam η k := by
+  rfl
 
 /-- SP-CCI++ widening parameter
 $\hat{\eta}^{++} = \inf\{\eta \ge 0 : \forall \eta' \ge \eta,\, E_{n_1}(\eta') \ge 1 / \delta\}$
-(Appendix E, Eq. (31) of `arXiv:2509.04112v1`). -/
-noncomputable def spcciPPWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+(Appendix E, Eq. (31) of `arXiv:2509.04112v3`). -/
+@[expose] noncomputable def spcciPPWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ)
     (Λ : Finset ℝ) (prior : ℝ → ℝ) (C δ αLevel : ℝ) : ℝ :=
@@ -725,7 +747,7 @@ noncomputable def spcciPPWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n
 
 /-- Single-component widening parameter $\hat{\eta}(\lambda)$ using only component $\lambda$
 (at $\lambda = 0$, this gives the real-data-only baseline $\hat{\eta}(0)$ in Theorem E.1). -/
-noncomputable def spcciSingleWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
+@[expose] noncomputable def spcciSingleWidening {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (X₁ : Fin n₁ → α) (Y₁ Yhat₁ : Fin n₁ → ℝ) (X₀ : Fin n₀ → α) (Yhat₀ : Fin n₀ → ℝ)
     (qLo qHi : α → ℝ) (w₁ : Fin n₁ → ℝ) (w₀ : Fin n₀ → ℝ)
     (C δ αLevel lam : ℝ) : ℝ :=
@@ -739,12 +761,14 @@ lemma spcciSingleWidening_def {n₀ n₁ r : ℕ} (hr : r = groupSize n₀ n₁)
     (C δ αLevel lam : ℝ) :
     spcciSingleWidening hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ αLevel lam =
       sInf {η : ℝ | 0 ≤ η ∧ ∀ η' ≥ η,
-        1 / δ ≤ spcciExpProcess hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ αLevel lam η' n₁} := rfl
+        1 / δ ≤
+          spcciExpProcess hr X₁ Y₁ Yhat₁ X₀ Yhat₀ qLo qHi w₁ w₀ C δ αLevel lam η' n₁} := by
+  rfl
 
 /-- GESPI interval aggregation widening parameter $\hat{\eta}^{\mathrm{GESPI}} =
 \max(\eta_1, \eta_2, \eta_3)$ corresponding to intersecting the three conformal intervals
-in Appendix M of `arXiv:2509.04112v1`. -/
-def gespiWidening (η₁ η₂ η₃ : ℝ) : ℝ :=
+in Appendix M of `arXiv:2509.04112v3`. -/
+@[expose] def gespiWidening (η₁ η₂ η₃ : ℝ) : ℝ :=
   max η₁ (max η₂ η₃)
 
 /-- Each of the three component intervals `spcciInterval qLo qHi η_k x` (`k = 1, 2, 3`) is
@@ -761,13 +785,13 @@ theorem spcciInterval_subset_gespiWidening (qLo qHi : α → ℝ) (η₁ η₂ �
   · exact spcciInterval_mono qLo qHi x hm3 hy
 
 /-- Counterfactual policy regret $\ell(\pi; y_0, y_1) = y_{1 - \pi(x)} - y_{\pi(x)}$ from
-Appendix N, Eq. (34) of `arXiv:2509.04112v1`. -/
+Appendix N, Eq. (34) of `arXiv:2509.04112v3`. -/
 def counterfactualRegret (π : α → Bool) (y₀ y₁ : ℝ) (x : α) : ℝ :=
   if π x then y₀ - y₁ else y₁ - y₀
 
 /-- Definitional expansion of `counterfactualRegret`. -/
 lemma counterfactualRegret_def (π : α → Bool) (y₀ y₁ : ℝ) (x : α) :
-    counterfactualRegret π y₀ y₁ x = if π x then y₀ - y₁ else y₁ - y₀ := rfl
+    counterfactualRegret π y₀ y₁ x = if π x then y₀ - y₁ else y₁ - y₀ := by rfl
 
 end SpcciPPAndBenchmarks
 

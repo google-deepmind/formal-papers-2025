@@ -50,7 +50,7 @@ of empirical quantiles.
 ## Source correspondence
 
 Formalizes Nadezhda Gribkova, Mengqi Wang, and Ričardas Zitikis, *Fundamentals of non-parametric
-statistical inference for integrated quantiles*, `arXiv:2501.17722v1`
+statistical inference for integrated quantiles*, `arXiv:2501.17722v3`
 (`IntegratedQ-21.tex`):
 * `\label{example-upper1}`, `\eqref{consistency-upper}`:
   `isTight_sqrt_mul_kolmogorovCdfDist_srsEmpiricalCdf`,

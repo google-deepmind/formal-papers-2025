@@ -1,5 +1,7 @@
 # Stochastic Backscatter Model for Unstructured Solvers (`arXiv:2508.17958v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Angelo Passariello, *Stochastic Backscatter Model for Unstructured Solvers* (`arXiv:2508.17958v1`), verified **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero external `axiom`s. Two repairable upper-bound discrepancies in Appendix `Eq. (41)` (`template_Article.tex:274`) and `Eq. (42)` (`template_Article.tex:278`) are formally refuted by explicit counterexamples and sharply repaired in `ResidueIntegral.lean` (see `## Formalization Notes` below) so every main theorem holds unconditionally.
 
 ## Source & Attribution

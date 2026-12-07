@@ -328,7 +328,7 @@ private lemma example12_solvesNLSE2DOn_of_ode (a b C₃ : ℝ) (n : ℕ) {s : �
   refine ⟨fun ρ θ t hρ ↦ by
     rw [angularPhase_polar n hs hρ, sqrt_sq_add_sq_polar hρ, polarWave_apply, mul_assoc,
       ← Complex.exp_add]; congr 2; push_cast; ring, ?_⟩
-  rw [solvesNLSE2DOn_iff]
+  rw [solvesNLSE2DOn_iff]; dsimp only
   intro x y t ⟨hxy, hmemI⟩; dsimp only at hxy hmemI
   obtain ⟨ρ, θ, hρ, hx, hy⟩ := exists_polar_of_ne_zero hxy
   have hrt : Real.sqrt (x ^ 2 + y ^ 2) = ρ := by rw [← hx, ← hy, sqrt_sq_add_sq_polar hρ]
@@ -435,8 +435,18 @@ private lemma example12_solvesNLSE2DOn_of_ode (a b C₃ : ℝ) (n : ℕ) {s : �
       ((deriv (deriv h) ρ + ρ⁻¹ * deriv h ρ - (s * (n : ℝ)) ^ 2 * ρ⁻¹ ^ 2 * h ρ : ℝ) : ℂ) *
         (E_θ * E_t) := by
     rw [← hx, ← hy, ← hlap, hrad_val, hang_val, ← add_mul, ← Complex.ofReal_add]; congr 2; ring
-  change Complex.I * pdt w x y t + laplacian2D U x y t +
-      ((a * f ‖w x y t‖ + b : ℝ) : ℂ) * w x y t = 0
+  change DifferentiableAt ℝ (fun t' ↦ w x y t') t ∧
+    ContDiffAt ℝ 2 (fun x' ↦ U x' y t) x ∧
+    ContDiffAt ℝ 2 (fun y' ↦ U x y' t) y ∧
+    Complex.I * pdt w x y t + laplacian2D U x y t + ((a * f ‖w x y t‖ + b : ℝ) : ℂ) * w x y t = 0
+  have hU_reg_xy : ContDiffAt ℝ 2 (fun p : ℝ × ℝ ↦ U p.1 p.2 t) (x, y) :=
+    hU_sm_reg.congr_of_eventuallyEq hU_ev
+  have hwt_diff : DifferentiableAt ℝ (fun t' ↦ w x y t') t :=
+    ((((((hasDerivAt_id' t).const_mul b).add_const C₃).ofReal_comp).mul_const Complex.I).cexp
+      |>.const_mul ((r₀ (Real.sqrt (x ^ 2 + y ^ 2)) : ℂ) * Φ x y)).differentiableAt
+  refine ⟨hwt_diff,
+    hU_reg_xy.comp x (contDiffAt_id.prodMk contDiffAt_const),
+    hU_reg_xy.comp y (contDiffAt_const.prodMk contDiffAt_id), ?_⟩
   rw [hpdt_val, hlap_xy, hpot_val, ← add_mul, ← add_mul, ← Complex.ofReal_add,
     ← Complex.ofReal_add, show -(b * r₀ ρ) + (deriv (deriv h) ρ + ρ⁻¹ * deriv h ρ -
       (s * (n : ℝ)) ^ 2 * ρ⁻¹ ^ 2 * h ρ) + (a * h ρ + b * r₀ ρ) =
@@ -451,7 +461,8 @@ section Section43TimePeriodic
 /-- Equivalence `(e01)`–`(e02)` for the radially symmetric amplitude-phase system `(eq04b)`
 with `r(ρ, t) = r₀(ρ)` and `φ(ρ, t) = C₁ t + C₂` on `I ×ˢ Set.univ`. -/
 theorem solvesRadialPolarSystemOn_e01_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ)
-    (I : Set ℝ) (r₀ : ℝ → ℝ) :
+    (I : Set ℝ) (r₀ : ℝ → ℝ)
+    (hh_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ) :
     SolvesRadialPolarSystemOn f g (I ×ˢ Set.univ) (fun ρ _ ↦ r₀ ρ) (fun _ t ↦ C₁ * t + C₂) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
       ∀ ρ ∈ I, 0 < ρ → radialOp h ρ - C₁ * r₀ ρ + r₀ ρ * g (r₀ ρ) = 0 := by
@@ -460,20 +471,24 @@ theorem solvesRadialPolarSystemOn_e01_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ)
   have hrad0 : ∀ ρ t : ℝ, radialOp (fun _ ↦ C₁ * t + C₂) ρ = 0 := fun _ _ ↦ by
     simp [radialOp_apply]
   refine ⟨fun h ρ hρI hρ ↦ ?_, fun h ρ t hρ hmem ↦ ?_⟩
-  · have h0 := h ρ 0 hρ ⟨hρI, Set.mem_univ _⟩
+  · have h0 := (h ρ 0 hρ ⟨hρI, Set.mem_univ _⟩).2.2.2.2
     simp only [hdt, deriv_const, zero_pow two_ne_zero, mul_zero, sub_zero] at h0
     linear_combination h0.1
-  · have h0 := h ρ hmem.1 hρ
+  · refine ⟨differentiableAt_const _,
+      ((hasDerivAt_id t).const_mul C₁ |>.add_const C₂).differentiableAt,
+      hh_reg ρ hmem.1 hρ, contDiffAt_const, ?_⟩
+    have h0 := h ρ hmem.1 hρ
     rw [hrad0 ρ t]; simp only [hdt, deriv_const, mul_zero, add_zero, and_true]
     linear_combination h0
 
 /-- Global equivalence `(e01)`–`(e02)` on `ρ > 0` for `SolvesRadialPolarSystem`. -/
-theorem solvesRadialPolarSystem_e01_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ) (r₀ : ℝ → ℝ) :
+theorem solvesRadialPolarSystem_e01_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ) (r₀ : ℝ → ℝ)
+    (hh_reg : ∀ ρ : ℝ, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ) :
     SolvesRadialPolarSystem f g (fun ρ _ ↦ r₀ ρ) (fun _ t ↦ C₁ * t + C₂) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
       ∀ ρ : ℝ, 0 < ρ → radialOp h ρ - C₁ * r₀ ρ + r₀ ρ * g (r₀ ρ) = 0 := by
   rw [solvesRadialPolarSystem_iff_on_univ, ← Set.univ_prod_univ,
-    solvesRadialPolarSystemOn_e01_iff]; simp
+    solvesRadialPolarSystemOn_e01_iff f g C₁ C₂ Set.univ r₀ (fun ρ _ hρ ↦ hh_reg ρ hρ)]; simp
 
 /-- Equivalence between `(e02)` on an open radial set `I` and the radial NLSE `(eq01c)` for
 `w(ρ, t) = r₀(ρ) exp(i (C₁ t + C₂))`. -/
@@ -489,7 +504,7 @@ theorem solvesRadialNLSE2DOn_e01_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ) {I : 
       (fun ρ _ hρ hm ↦ hr_nonneg ρ hm.1 hρ) (fun _ _ _ _ ↦ differentiableAt_const _)
       (fun _ t _ _ ↦ ((hasDerivAt_id t).const_mul C₁ |>.add_const C₂).differentiableAt)
       (fun ρ _ hρ hm ↦ hh_reg ρ hm.1 hρ) (fun _ _ _ _ ↦ contDiffAt_const),
-    solvesRadialPolarSystemOn_e01_iff]
+    solvesRadialPolarSystemOn_e01_iff f g C₁ C₂ I r₀ hh_reg]
 
 /-- Global equivalence between `(e02)` on `ρ > 0` and `SolvesRadialNLSE2D`. -/
 theorem solvesRadialNLSE2D_e01_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ) (r₀ : ℝ → ℝ)
@@ -538,10 +553,10 @@ private lemma e01_counterexample_neg (f g r₀ : ℝ → ℝ) (C₁ C₂ ρ : �
           (polarWave (fun x y _ ↦ r₀ (Real.sqrt (x ^ 2 + y ^ 2)))
             (fun _ _ t ↦ C₁ * t + C₂)) := by
   have hnot_pol : ¬ SolvesRadialPolarSystem f g (fun ρ' _ ↦ r₀ ρ') (fun _ t ↦ C₁ * t + C₂) :=
-    fun hsol ↦ hne (((solvesRadialPolarSystem_e01_iff f g C₁ C₂ r₀).mp hsol) ρ hρ)
+    fun hsol ↦ hne (((solvesRadialPolarSystem_e01_iff f g C₁ C₂ r₀ hh_reg).mp hsol) ρ hρ)
   have hnot_rad : ¬ SolvesRadialNLSE2D f g
       (fun ρ' t ↦ (r₀ ρ' : ℂ) * Complex.exp (((C₁ * t + C₂ : ℝ) : ℂ) * Complex.I)) :=
-    fun hsol ↦ hnot_pol ((solvesRadialPolarSystem_e01_iff f g C₁ C₂ r₀).mpr
+    fun hsol ↦ hnot_pol ((solvesRadialPolarSystem_e01_iff f g C₁ C₂ r₀ hh_reg).mpr
       ((solvesRadialNLSE2D_e01_iff f g C₁ C₂ r₀ hr_nonneg hh_reg).mp hsol))
   refine ⟨hnot_pol, hnot_rad, fun hsol ↦ hne ?_⟩
   have hiff := solvesNLSE2DOn_e01_iff f g C₁ C₂ isOpen_univ r₀
@@ -562,7 +577,7 @@ theorem radialOp_quad (a b : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) :
     exact ((hasDerivAt_pow 2 ρ).const_mul (2 * a)).congr_deriv (by ring)
   rw [radialOp_eq_of_hasDerivAt hd2]; field_simp [hρ]
 
-/-- **Case-1 Source Sign Discrepancy 1 (`(eq91*)`)**: The compiled formula
+/-- **Source Sign Discrepancy 1 (`(eq91*)`)**: The compiled formula
 `g = C₁ + radialOp h ρ * r⁻¹` fails `(e02)`, `SolvesRadialPolarSystem`, `SolvesRadialNLSE2D`, and
 `SolvesNLSE2DOn`. Witness: `f ≡ 1`, `C₁ = 0`, `h(ρ) = ρ² + 1`, `r₀ = h`, `g(r) = 4 r⁻¹`, residual
 `8 ≠ 0` at `ρ = 1`. -/
@@ -596,11 +611,12 @@ theorem eq91star_counterexample :
     by simpa using hneg.1, hneg.2.1, by simpa using hneg.2.2⟩
 
 /-- **Sharp repair of `(eq91*)` (polar system)**: Setting `g(r₀ ρ) = C₁ - radialOp h ρ * r₀(ρ)⁻¹`
-on an open radial set `I` solves `(e02)` and `SolvesRadialPolarSystemOn`. -/
+on an open radial set `I` with `h` `C^2` solves `(e02)` and `SolvesRadialPolarSystemOn`. -/
 theorem radialTimePeriodic_semiInverse_repaired_polar (f g h r₀ : ℝ → ℝ) (C₁ C₂ : ℝ)
     {I : Set ℝ} (hI : IsOpen I)
     (hr_ne : ∀ ρ ∈ I, 0 < ρ → r₀ ρ ≠ 0)
     (hr_eq : ∀ ρ ∈ I, 0 < ρ → r₀ ρ * f (r₀ ρ) = h ρ)
+    (hh_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 h ρ)
     (hg_eq : ∀ ρ ∈ I, 0 < ρ → g (r₀ ρ) = C₁ - radialOp h ρ * (r₀ ρ)⁻¹) :
     (∀ ρ ∈ I, 0 < ρ →
         radialOp (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ - C₁ * r₀ ρ + r₀ ρ * g (r₀ ρ) = 0) ∧
@@ -611,7 +627,9 @@ theorem radialTimePeriodic_semiInverse_repaired_polar (f g h r₀ : ℝ → ℝ)
     intro ρ hρI hρ
     rw [radialOp_congr_of_isOpen hI hr_eq hρI hρ, hg_eq ρ hρI hρ]
     field_simp [hr_ne ρ hρI hρ]; ring
-  exact ⟨hode, (solvesRadialPolarSystemOn_e01_iff f g C₁ C₂ I r₀).mpr hode⟩
+  have hh_reg' : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ :=
+    fun ρ hρI hρ ↦ (radial_comp_ode_transfer hI hr_eq hρI hρ (hh_reg ρ hρI hρ)).1
+  exact ⟨hode, (solvesRadialPolarSystemOn_e01_iff f g C₁ C₂ I r₀ hh_reg').mpr hode⟩
 
 /-- **Sharp repair of `(eq91*)` (full radial and lifted 2D NLSE)**: Under
 `g(r₀ ρ) = C₁ - radialOp h ρ * r₀(ρ)⁻¹` with `0 < r₀ ρ` and `h` `C^2` on open `I`,
@@ -633,7 +651,7 @@ theorem radialTimePeriodic_semiInverse_repaired (f g h r₀ : ℝ → ℝ) (C₁
           (polarWave (fun x y _ ↦ r₀ (Real.sqrt (x ^ 2 + y ^ 2)))
             (fun _ _ t ↦ C₁ * t + C₂)) := by
   have hpol := radialTimePeriodic_semiInverse_repaired_polar f g h r₀ C₁ C₂ hI
-    (fun ρ hρI hρ ↦ (hr_pos ρ hρI hρ).ne') hr_eq hg_eq
+    (fun ρ hρI hρ ↦ (hr_pos ρ hρI hρ).ne') hr_eq hh_reg hg_eq
   have hh_reg' : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ :=
     fun ρ hρI hρ ↦ (radial_comp_ode_transfer hI hr_eq hρI hρ (hh_reg ρ hρI hρ)).1
   have hnonneg : ∀ ρ ∈ I, 0 < ρ → 0 ≤ r₀ ρ := fun ρ hρI hρ ↦ (hr_pos ρ hρI hρ).le
@@ -641,7 +659,7 @@ theorem radialTimePeriodic_semiInverse_repaired (f g h r₀ : ℝ → ℝ) (C₁
     (solvesRadialNLSE2DOn_e01_iff f g C₁ C₂ hI r₀ hnonneg hh_reg').mpr hpol.1,
     (solvesNLSE2DOn_e01_iff f g C₁ C₂ hI r₀ hnonneg hh_reg').mpr hpol.1⟩
 
-/-- **Case-1 Source Sign Discrepancy 2 (Example 9 `(eq93xx)`)**: With `h(ρ) = a ρ² + b`
+/-- **Source Sign Discrepancy 2 (Example 9 `(eq93xx)`)**: With `h(ρ) = a ρ² + b`
 (`a = 1, b = 1, f ≡ 1, C₁ = 0`), the compiled potential `g(r) = C₁ + 4 a r⁻¹` fails `(e02)`,
 `SolvesRadialPolarSystem`, `SolvesRadialNLSE2D`, and `SolvesNLSE2DOn` (residual `8 ≠ 0` at
 `ρ = 1`). -/
@@ -723,7 +741,7 @@ theorem radialOp_inv_quad (a b : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) (hab : a * ρ 
   rw [radialOp_apply, hinv_ev.deriv_eq, (hnum.fun_div hden (pow_ne_zero 2 hab)).deriv]
   dsimp only [q]; field_simp [hρ, hab]; ring
 
-/-- **Case-1 Source Sign Discrepancy 3 (Example 10 `(eq93)`)**: With `h(ρ) = (a ρ² + b)⁻¹`
+/-- **Source Sign Discrepancy 3 (Example 10 `(eq93)`)**: With `h(ρ) = (a ρ² + b)⁻¹`
 (`a = 1, b = 0, f ≡ 1, C₁ = 0`), the compiled potential
 `g(r) = C₁ + 4 a r f(r)² - 8 a b r² f(r)³` fails `(e02)`, `SolvesRadialPolarSystem`,
 `SolvesRadialNLSE2D`, and `SolvesNLSE2DOn` (residual `8 ≠ 0` at `ρ = 1`). -/
@@ -858,7 +876,7 @@ private lemma example11_solves_of_ode (a b C₂ : ℝ) (f r₀ h : ℝ → ℝ) 
     obtain ⟨_, hdiff, hd1, hd2⟩ := radial_comp_ode_transfer hI hr_eq hρI hρ (hh ρ hρ).1
     rw [example11_ode_iff a b f r₀ hρ hdiff, hd1, hd2, hr_eq ρ hρI hρ]
     exact (hh ρ hρ).2
-  exact ⟨(solvesRadialPolarSystemOn_e01_iff f _ b C₂ I r₀).mpr hode,
+  exact ⟨(solvesRadialPolarSystemOn_e01_iff f _ b C₂ I r₀ hh_reg).mpr hode,
     (solvesRadialNLSE2DOn_e01_iff f _ b C₂ hI r₀ hr_nonneg hh_reg).mpr hode,
     (solvesNLSE2DOn_e01_iff f _ b C₂ hI r₀ hr_nonneg hh_reg).mpr hode⟩
 
@@ -970,7 +988,8 @@ section Section46AngularAndBessel
 /-- Equivalence `(nn20)`–`(nn21)`: `r = r₀(ρ)`, `φ = C₁ t + C₂ θ + C₃` solves the polar
 real PDE system `(eq04ab)` on `{(ρ, _θ, t) | (ρ, t) ∈ Ω₀}` iff `(nn21)` holds. -/
 theorem solvesPolarCoordSystemOn_nn20_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ : ℝ)
-    (Ω₀ : Set (ℝ × ℝ)) (r₀ : ℝ → ℝ) :
+    (Ω₀ : Set (ℝ × ℝ)) (r₀ : ℝ → ℝ)
+    (hh_reg : ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω₀ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ) :
     SolvesPolarCoordSystemOn f g {(ρ, _θ, t) | (ρ, t) ∈ Ω₀}
         (fun ρ _ _ ↦ r₀ ρ) (fun _ θ t ↦ C₁ * t + C₂ * θ + C₃) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
@@ -979,10 +998,11 @@ theorem solvesPolarCoordSystemOn_nn20_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ : 
   have hφ : (fun (_ : ℝ) θ t ↦ C₁ * t + C₂ * θ + C₃) =
       fun _ θ t ↦ C₂ * θ + (C₁ * t + C₃) := by ext ρ θ t; ring
   rw [hφ, solvesPolarCoordSystemOn_angularPeriodic_iff,
-    solvesAngularPeriodicPolarSystemOn_nn20_iff]
+    solvesAngularPeriodicPolarSystemOn_nn20_iff f g C₁ C₂ C₃ Ω₀ r₀ hh_reg]
 
 /-- Global equivalence `(nn20)`–`(nn21)` on `ρ > 0` for `SolvesPolarCoordSystem`. -/
-theorem solvesPolarCoordSystem_nn20_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ : ℝ) (r₀ : ℝ → ℝ) :
+theorem solvesPolarCoordSystem_nn20_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ : ℝ) (r₀ : ℝ → ℝ)
+    (hh_reg : ∀ ρ : ℝ, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ) :
     SolvesPolarCoordSystem f g (fun ρ _ _ ↦ r₀ ρ) (fun _ θ t ↦ C₁ * t + C₂ * θ + C₃) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
       ∀ ρ : ℝ, 0 < ρ →
@@ -990,7 +1010,7 @@ theorem solvesPolarCoordSystem_nn20_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ : �
   rw [solvesPolarCoordSystem_iff_on_univ,
     show (Set.univ : Set (ℝ × ℝ × ℝ)) = {(ρ, _θ, t) | (ρ, t) ∈ (Set.univ : Set (ℝ × ℝ))} from
       by ext p; simp,
-    solvesPolarCoordSystemOn_nn20_iff]
+    solvesPolarCoordSystemOn_nn20_iff f g C₁ C₂ C₃ Set.univ r₀ (fun ρ _ hρ _ ↦ hh_reg ρ hρ)]
   simp only [Set.mem_univ, forall_true_left]
   exact ⟨fun H ρ hρ ↦ H ρ 0 hρ, fun H ρ _ hρ ↦ H ρ hρ⟩
 
@@ -1037,7 +1057,10 @@ private lemma example12_solvesPolar_of_ode (a b ν C₃ : ℝ) (f r₀ h : ℝ �
       ρ ^ 2 * deriv (deriv h) ρ + ρ * deriv h ρ + (a * ρ ^ 2 - ν ^ 2) * h ρ = 0) :
     SolvesPolarCoordSystemOn f (fun r ↦ a * f r + b) {(ρ, _θ, t) | (ρ, t) ∈ I ×ˢ Set.univ}
       (fun ρ _ _ ↦ r₀ ρ) (fun _ θ t ↦ b * t + ν * θ + C₃) := by
-  rw [solvesPolarCoordSystemOn_nn20_iff]; dsimp only
+  have hh_reg : ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ I ×ˢ Set.univ →
+      ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ := fun ρ _ hρ hm ↦
+    (radial_comp_ode_transfer hI hr_eq hm.1 hρ (hh ρ hρ).1).1
+  rw [solvesPolarCoordSystemOn_nn20_iff _ _ _ _ _ _ _ hh_reg]; dsimp only
   intro ρ t hρ hmem
   obtain ⟨_, hdiff, hd1, hd2⟩ := radial_comp_ode_transfer hI hr_eq hmem.1 hρ (hh ρ hρ).1
   rw [example12_ode_iff a b ν f r₀ hρ hdiff, hd1, hd2, hr_eq ρ hmem.1 hρ]
@@ -1234,7 +1257,9 @@ theorem remark7_rotation_invariance (r₀ ξ : ℝ → ℝ) (C₁ C₂ : ℝ) {n
 /-- Remark 8 (`(nn23)`): Polar-coordinate system reduction for `r = r₀(ρ)` and
 `φ = C₁ t + C₂ θ + ξ(ρ)`. -/
 theorem solvesPolarCoordSystemOn_nn23_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ)
-    (Ω₀ : Set (ℝ × ℝ)) (r₀ ξ : ℝ → ℝ) :
+    (Ω₀ : Set (ℝ × ℝ)) (r₀ ξ : ℝ → ℝ)
+    (hh_reg : ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω₀ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
+    (hξ_reg : ∀ ρ t : ℝ, 0 < ρ → (ρ, t) ∈ Ω₀ → ContDiffAt ℝ 2 ξ ρ) :
     SolvesPolarCoordSystemOn f g {(ρ, _θ, t) | (ρ, t) ∈ Ω₀}
         (fun ρ _ _ ↦ r₀ ρ) (fun ρ θ t ↦ C₁ * t + C₂ * θ + ξ ρ) ↔
       let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
@@ -1244,15 +1269,17 @@ theorem solvesPolarCoordSystemOn_nn23_iff (f g : ℝ → ℝ) (C₁ C₂ : ℝ)
           2 * deriv h ρ * deriv ξ ρ + h ρ * radialOp ξ ρ = 0 := by
   rw [show (fun ρ θ t ↦ C₁ * t + C₂ * θ + ξ ρ) = fun ρ θ t ↦ C₂ * θ + (C₁ * t + ξ ρ) from
       by ext _ _ _; ring,
-    solvesPolarCoordSystemOn_angularPeriodic_iff, solvesAngularPeriodicPolarSystemOn_nn23_iff]
+    solvesPolarCoordSystemOn_angularPeriodic_iff,
+    solvesAngularPeriodicPolarSystemOn_nn23_iff f g C₁ C₂ Ω₀ r₀ ξ hh_reg hξ_reg]
 
 /-- Remark 8 (`(nn23)`–`(nn24)`): Whenever `deriv ξ ρ = C₃ ρ⁻¹ h(ρ)⁻²` on an open set `I`
-where `h = r₀ f(r₀)` is differentiable and nonzero, the second equation vanishes identically and
-`SolvesPolarCoordSystemOn` reduces equivalently to `(nn24)`. -/
+where `h = r₀ f(r₀)` and `ξ` are `C^2` and `h` is nonzero, the second equation vanishes identically
+and `SolvesPolarCoordSystemOn` reduces equivalently to `(nn24)`. -/
 theorem remark8_nn23_of_deriv_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ : ℝ)
     {I : Set ℝ} (hI : IsOpen I) (r₀ ξ : ℝ → ℝ)
-    (hh_diff : ∀ ρ ∈ I, 0 < ρ → DifferentiableAt ℝ (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
+    (hh_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
     (hh_ne : ∀ ρ ∈ I, 0 < ρ → r₀ ρ * f (r₀ ρ) ≠ 0)
+    (hξ_reg : ∀ ρ ∈ I, 0 < ρ → ContDiffAt ℝ 2 ξ ρ)
     (hξ : ∀ ρ ∈ I, 0 < ρ →
       deriv ξ ρ = C₃ * ρ⁻¹ * (r₀ ρ * f (r₀ ρ))⁻¹ ^ 2) :
     SolvesPolarCoordSystemOn f g {(ρ, _θ, t) | (ρ, t) ∈ I ×ˢ Set.univ}
@@ -1261,19 +1288,22 @@ theorem remark8_nn23_of_deriv_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ : ℝ)
       ∀ ρ ∈ I, 0 < ρ →
         radialOp h ρ - C₃ ^ 2 * ρ⁻¹ ^ 2 * (h ρ)⁻¹ ^ 3 - C₂ ^ 2 * ρ⁻¹ ^ 2 * h ρ -
           C₁ * r₀ ρ + r₀ ρ * g (r₀ ρ) = 0 := by
-  rw [solvesPolarCoordSystemOn_nn23_iff]; dsimp only
+  rw [solvesPolarCoordSystemOn_nn23_iff f g C₁ C₂ (I ×ˢ Set.univ) r₀ ξ
+    (fun ρ _ hρ hm ↦ hh_reg ρ hm.1 hρ) (fun ρ _ hρ hm ↦ hξ_reg ρ hm.1 hρ)]
+  dsimp only
   let h : ℝ → ℝ := fun ρ' ↦ r₀ ρ' * f (r₀ ρ')
   have heq2 : ∀ ρ ∈ I, 0 < ρ → 2 * deriv h ρ * deriv ξ ρ + h ρ * radialOp ξ ρ = 0 := by
     intro ρ hρI hρ
     have hne : h ρ ≠ 0 := hh_ne ρ hρI hρ
+    have hh_diff : DifferentiableAt ℝ h ρ := (hh_reg ρ hρI hρ).differentiableAt two_ne_zero
     have hev : (fun r ↦ r * deriv ξ r) =ᶠ[𝓝 ρ] fun r ↦ C₃ * ((h r) ^ 2)⁻¹ := by
       filter_upwards [(hI.inter isOpen_Ioi).mem_nhds ⟨hρI, hρ⟩] with r ⟨hrI, hr⟩
       have hner : h r ≠ 0 := hh_ne r hrI hr
       rw [hξ r hrI hr]; dsimp only [h] at hner ⊢; field_simp [hr.ne', hner]
     have hdh2 : HasDerivAt (fun r ↦ C₃ * ((h r) ^ 2)⁻¹)
         (C₃ * (-(2 * h ρ * deriv h ρ) / (h ρ ^ 2) ^ 2)) ρ := by
-      refine ((((hh_diff ρ hρI hρ).hasDerivAt.fun_pow 2).inv
-        (pow_ne_zero 2 hne)).const_mul C₃).congr_deriv ?_
+      refine ((((hh_diff.hasDerivAt.fun_pow 2).inv
+        (pow_ne_zero 2 hne)).const_mul C₃).congr_deriv ?_)
       dsimp only [h]; set x := r₀ ρ * f (r₀ ρ); have hx : x ≠ 0 := hne; field_simp [hx]; ring
     rw [hξ ρ hρI hρ, radialOp_apply, hev.deriv_eq, hdh2.deriv]
     set x := h ρ; have hx : x ≠ 0 := hne
@@ -1330,7 +1360,7 @@ theorem remark8_quadrature_hasDerivAt (f r₀ : ℝ → ℝ) (C₃ C₄ ρ₀ : 
 theorem remark8_quadrature_solvesPolarCoordSystemOn_iff (f g : ℝ → ℝ) (C₁ C₂ C₃ C₄ ρ₀ : ℝ)
     {I : Set ℝ} (hI_open : IsOpen I) (hI_conv : Convex ℝ I)
     (hI_pos : ∀ ρ ∈ I, 0 < ρ) (hρ₀ : ρ₀ ∈ I) (r₀ : ℝ → ℝ)
-    (hh_diff : ∀ ρ ∈ I, DifferentiableAt ℝ (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
+    (hh_reg : ∀ ρ ∈ I, ContDiffAt ℝ 2 (fun ρ' ↦ r₀ ρ' * f (r₀ ρ')) ρ)
     (hh_ne : ∀ ρ ∈ I, r₀ ρ * f (r₀ ρ) ≠ 0) :
     let h := fun ρ ↦ r₀ ρ * f (r₀ ρ)
     let ξ := fun ρ ↦ (C₃ * ∫ u in ρ₀..ρ, (u * r₀ u ^ 2 * f (r₀ u) ^ 2)⁻¹) + C₄
@@ -1340,11 +1370,25 @@ theorem remark8_quadrature_solvesPolarCoordSystemOn_iff (f g : ℝ → ℝ) (C�
         radialOp h ρ - C₃ ^ 2 * ρ⁻¹ ^ 2 * (h ρ)⁻¹ ^ 3 - C₂ ^ 2 * ρ⁻¹ ^ 2 * h ρ -
           C₁ * r₀ ρ + r₀ ρ * g (r₀ ρ) = 0 := by
   dsimp only
+  let h : ℝ → ℝ := fun ρ' ↦ r₀ ρ' * f (r₀ ρ')
+  have hh_c1 : ContDiffOn ℝ 1 h I := fun ρ hρ ↦ ((hh_reg ρ hρ).of_le (by decide)).contDiffWithinAt
   have hξ_d := remark8_quadrature_hasDerivAt f r₀ C₃ C₄ ρ₀ hI_open hI_conv hI_pos hρ₀
-    (fun ρ hρ ↦ (hh_diff ρ hρ).continuousAt.continuousWithinAt) hh_ne
+    hh_c1.continuousOn hh_ne
   dsimp only at hξ_d
+  have hξ_reg : ∀ ρ ∈ I,
+      ContDiffAt ℝ 2 (fun ρ' ↦ (C₃ * ∫ u in ρ₀..ρ', (u * r₀ u ^ 2 * f (r₀ u) ^ 2)⁻¹) + C₄) ρ := by
+    intro ρ hρ
+    refine contDiffAt_succ_iff_hasFDerivAt.mpr ?_
+    let L : ℝ →L[ℝ] ℝ →L[ℝ] ℝ := ContinuousLinearMap.smulRightL ℝ ℝ ℝ 1
+    have hd_c1 : ContDiffOn ℝ 1 (fun r ↦ C₃ * r⁻¹ * (h r)⁻¹ ^ 2) I :=
+      (contDiffOn_const.mul (contDiffOn_id.inv fun r hr ↦ (hI_pos r hr).ne')).mul
+        ((hh_c1.inv hh_ne).pow 2)
+    exact ⟨fun y ↦ L (C₃ * y⁻¹ * (h y)⁻¹ ^ 2),
+      ⟨I, hI_open.mem_nhds hρ, fun y hy ↦ (hξ_d y hy).hasFDerivAt⟩,
+      L.contDiff.contDiffAt.comp ρ (hd_c1.contDiffAt (hI_open.mem_nhds hρ))⟩
   rw [remark8_nn23_of_deriv_iff f g C₁ C₂ C₃ hI_open r₀ _
-    (fun ρ hρ _ ↦ hh_diff ρ hρ) (fun ρ hρ _ ↦ hh_ne ρ hρ) (fun ρ hρ _ ↦ (hξ_d ρ hρ).deriv)]
+    (fun ρ hρ _ ↦ hh_reg ρ hρ) (fun ρ hρ _ ↦ hh_ne ρ hρ)
+    (fun ρ hρ _ ↦ hξ_reg ρ hρ) (fun ρ hρ _ ↦ (hξ_d ρ hρ).deriv)]
   exact ⟨fun H ρ hρ ↦ H ρ hρ (hI_pos ρ hρ), fun H ρ hρ _ ↦ H ρ hρ⟩
 
 /-- Non-vacuous witness for Remark 8 (`(nn23)`–`(nn24)`) for arbitrary constants `C₁, C₂, C₃, C₄`:
@@ -1368,7 +1412,7 @@ theorem remark8_witness (C₁ C₂ C₃ C₄ : ℝ) :
   have hsol_on := (remark8_quadrature_solvesPolarCoordSystemOn_iff (fun _ ↦ 1)
     (fun r ↦ C₁ + (C₂ ^ 2 - 1) * r⁻¹ ^ 2 + C₃ ^ 2 * r⁻¹ ^ 6) C₁ C₂ C₃ C₄ 1
     isOpen_Ioi (convex_Ioi 0) (fun _ hρ ↦ hρ) (by simp) id
-    (fun ρ _ ↦ differentiableAt_id.mul (differentiableAt_const _))
+    (fun _ _ ↦ contDiffAt_id.mul contDiffAt_const)
     (fun ρ (hρ : 0 < ρ) ↦ by simpa using hρ.ne')).mpr (fun ρ (hρ : 0 < ρ) ↦ by
       rw [hd_id ρ hρ]; simp only [id_eq, mul_one]; field_simp [hρ.ne']; ring)
   refine ⟨fun ρ hρ ↦ ⟨hρ, hquad_d ρ hρ⟩, ?_⟩

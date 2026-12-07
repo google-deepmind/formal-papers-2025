@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Francesco Camellini, Wissam Ghantous,
    Andrea M. Lanocita, Layna E. Mangiapanello, Steven J. Miller, Garrett Tresch, Elif Z.
    Yildirim, "On a Roll Again: Analysis of a Dice Removal Game", arXiv:2512.12262,
-   https://arxiv.org/abs/2512.12262v1. Original paper copyright (c) 2026 the author(s), licensed
+   https://arxiv.org/abs/2512.12262v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the variance bounds, association inequalities, graphical bound comparison,
 and cross-approach moment equivalence of Camellini, Ghantous, Lanocita, Mangiapanello, Miller,
-Tresch, and Yildirim, *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v1`).
+Tresch, and Yildirim, *On a Roll Again: Analysis of a Dice Removal Game* (`arXiv:2512.12262v3`).
 All proofs are carried out in Lean with standard axioms.
 
 Specifically, we establish:

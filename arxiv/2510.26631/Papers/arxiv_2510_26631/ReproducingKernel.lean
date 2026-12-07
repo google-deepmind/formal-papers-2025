@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail S. Arbatskiy, Maksim V. Kukushkin,
    Dmitriy E. Balandin, Alexey V. Churov, "Natural methods of unsupervised topological
-   alignment", arXiv:2510.26631v1, https://arxiv.org/abs/2510.26631v1. Original paper copyright (c)
+   alignment", arXiv:2510.26631v2, https://arxiv.org/abs/2510.26631v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Basis.VectorSpace
 # Reproducing Kernel Hilbert Spaces and the Moore-Aronszajn Theorem
 
 This module formalizes Subsection 3.2.1 (Reproducing kernel Hilbert space) of *Natural methods of
-unsupervised topological alignment* (`arXiv:2510.26631v1`) under standard Lean axioms: the
+unsupervised topological alignment* (`arXiv:2510.26631v2`) under standard Lean axioms: the
 first-slot-linear complex Hilbert-space inner product, the bounded point-evaluation criterion for
 existence of a reproducing kernel, an explicit complete complex Hilbert space of functions without
 a reproducing kernel, and the Moore-Aronszajn existence, uniqueness, and norm-convergent kernel

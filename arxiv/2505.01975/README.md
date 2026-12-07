@@ -1,5 +1,7 @@
 # Collective steering: Tracer-informed dynamics (`arXiv:2505.01975`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, existence theorems, Pontryagin necessary conditions, and planar examples from *Collective steering: Tracer-informed dynamics* (`arXiv:2505.01975`, staged preprint dated `2025-09-03`).
 
 ## Formalization Notes
@@ -8,7 +10,7 @@ Formalized from `main.tex` (`arXiv:2505.01975`, dated `2025-09-03`).
 
 ### Section II, Line 203: Inverse Order in Limiting Square Tracer Formula ($m = n$)
 
-- **Location in source**: Section II, line 203 of `main.tex` (`arXiv:2505.01975v1`, dated `2025-09-03`), immediately following Eq. (5) ($Y_t = \Phi_t Y_0$).
+- **Location in source**: Section II, line 203 of `main.tex` (`arXiv:2505.01975v2`, dated `2025-09-03`), immediately following Eq. (5) ($Y_t = \Phi_t Y_0$).
 - **Original statement**: The prose remark states that in the limiting case $m = n$ and by $Y_t = \Phi_t Y_0$, "the matrix $\Phi_t = Y_t^{-1} Y_0$".
 - **Mathematical correction**: When $Y_0 \in \mathrm{GL}(n)$ is invertible, right-multiplying the tracer displacement identity $Y_t = \Phi_t Y_0$ by $Y_0^{-1}$ yields
   $$\Phi_t = Y_t Y_0^{-1},$$

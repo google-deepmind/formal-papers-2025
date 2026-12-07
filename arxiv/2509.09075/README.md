@@ -1,14 +1,16 @@
 # Optimal Control of an SIR Model with Noncompliance as a Social Contagion
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 > Chloe Ngo, Christian Parkinson, and Weinan Wang,  
 > *Optimal Control of an SIR Model with Noncompliance as a Social Contagion*,  
-> [`arXiv:2509.09075v1`](https://arxiv.org/abs/2509.09075) (`Revised_Manuscript1_clean.tex`).
+> [`arXiv:2509.09075v3`](https://arxiv.org/abs/2509.09075) (`Revised_Manuscript1_clean.tex`).
 
 ## Formalization Notes
 
-The notes below record three mathematical discrepancies identified while formalizing Chloe Ngo, Christian Parkinson, and Weinan Wang, *Optimal Control of an SIR Model with Noncompliance as a Social Contagion* (`arXiv:2509.09075v1`, `Revised_Manuscript1_clean.tex`). Each discrepancy is witnessed under the paper's standing assumptions by compiling counterexamples in [`Errata.lean`](Papers/arxiv_2509_09075/Errata.lean) and [`ErrataSQH.lean`](Papers/arxiv_2509_09075/ErrataSQH.lean), alongside the amended statement used in the main formalization.
+The notes below record three mathematical discrepancies identified while formalizing Chloe Ngo, Christian Parkinson, and Weinan Wang, *Optimal Control of an SIR Model with Noncompliance as a Social Contagion* (`arXiv:2509.09075v3`, `Revised_Manuscript1_clean.tex`). Each discrepancy is witnessed under the paper's standing assumptions by compiling counterexamples in [`Errata.lean`](Papers/arxiv_2509_09075/Errata.lean) and [`ErrataSQH.lean`](Papers/arxiv_2509_09075/ErrataSQH.lean), alongside the amended statement used in the main formalization.
 
 ---
 
@@ -86,7 +88,7 @@ and the conditional lower bound over $\mathscr{U}_{\mathrm{ad}}$ (`sqhSequence_m
 - **Title**: *Optimal Control of an SIR Model with Noncompliance as a Social Contagion*
 - **Author(s)**: Chloe Ngo, Christian Parkinson, Weinan Wang
 - **Copyright**: Copyright © 2026 Chloe Ngo, Christian Parkinson, Weinan Wang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.09075 (`arXiv:2509.09075v1`); arXiv eess.SY (2026)
+- **Source**: https://arxiv.org/abs/2509.09075 (`arXiv:2509.09075v3`); arXiv eess.SY (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

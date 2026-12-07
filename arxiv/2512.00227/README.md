@@ -1,5 +1,7 @@
 # Semi-Inner Product and Angles in Schatten Ideals (`arXiv:2512.00227v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Tamara Bottazzi and Cristian Conde, *"Semi-inner product and angles in Schatten ideals"*, `arXiv:2512.00227v1` (`Semi_inner_product_in_bp.tex`).
 
 ## Formalization Notes

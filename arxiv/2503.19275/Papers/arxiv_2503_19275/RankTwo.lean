@@ -20,17 +20,17 @@ import Mathlib.Tactic.Ring
 /-!
 # Classification of Maximal Rank 2 Cylindrical Boundary Matrices (Section 4 of arXiv:2503.19275)
 
-This module completes the formalization of Section 4 (`\label{sec:2xn_case}`) of David Whiting,
+This module completes the formalization of Section 4 of David Whiting,
 *Boundary measurements of positive networks on a cylinder of maximal rank 2 and 3*
 (`arXiv:2503.19275`):
 
-- `Papers.«arxiv-2503.19275».cor_2x2_const` (`Corollary 4.8`, `\label{cor:2x2_const}`):
+- `Papers.arxiv_2503_19275.cor_2x2_const` (`Corollary 4.8`):
   every nonnegative `2 × n` matrix with nonzero columns and `cvar M ≤ 2` can be constructed from
   a nonnegative `2 × 2` matrix.
-- `Papers.«arxiv-2503.19275».Thm_main_2xn` (`Theorem 4.9`, `\label{Thm:main_2xn}`):
+- `Papers.arxiv_2503_19275.Thm_main_2xn` (`Theorem 4.9`):
   for a nonnegative `2 × n` real matrix `M` of rank `2` with nonzero columns, `cvar M = 2` if and
   only if `M` can be constructed from `I₂`.
-- `Papers.«arxiv-2503.19275».Thm_main_2xn_general`:
+- `Papers.arxiv_2503_19275.Thm_main_2xn_general`:
   generalization allowing zero columns via `cvar (nonzeroColsMatrix M) = 2`.
 - Explicit boundary counterexamples (`cvar_drop_under_construction`,
   `rank_two_necessary_in_Thm_main_2xn`, `nonneg_necessary_in_Thm_main_2xn`,
@@ -43,7 +43,7 @@ namespace Papers.arxiv_2503_19275
 
 section Corollary48AndTheorem49
 
-/-- **Corollary 4.8 (`\label{cor:2x2_const}`)**: Let `M = [v₁ | ⋯ | vₙ]` be a nonnegative
+/-- **Corollary 4.8**: Let `M = [v₁ | ⋯ | vₙ]` be a nonnegative
 `2 × (n + 1)` real matrix with no zero columns. If `cvar M ≤ 2`, then `M` can be constructed from
 some nonnegative `2 × 2` real matrix. -/
 theorem cor_2x2_const :
@@ -201,7 +201,7 @@ private theorem cvar_ne_zero_of_rank_eq_two_of_nonzero {n : ℕ} (M : Matrix (Fi
     have h2 := hsqp ▸ hwalk_nonpos hneg sqp q
     exact hpq_arg_ne (le_antisymm h2 h1)
 
-/-- **Theorem 4.9 (`\label{Thm:main_2xn}`)**: Let `M = [v₁ | ⋯ | vₙ]` be a nonnegative `2 × n`
+/-- **Theorem 4.9**: Let `M = [v₁ | ⋯ | vₙ]` be a nonnegative `2 × n`
 real-valued matrix with no zero columns and `rank(M) = 2`. Then `cvar(M) = 2` if and only if `M`
 can be constructed from the `2 × 2` identity matrix `I₂`. -/
 theorem Thm_main_2xn {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ)
@@ -276,7 +276,7 @@ end Corollary48AndTheorem49
 
 section Section4Counterexamples
 
-/-- **Remark 4.4 strict decrease**: `cvar` can strictly decrease along elementary column
+/-- **Remark 4.5 strict decrease**: `cvar` can strictly decrease along elementary column
 operations (`cvar M = 0 < 4 = cvar M'`), as shown by joining adjacent columns of
 `M' = [[1, 0, 1, 0], [0, 1, 0, 1]]` to form `M = [[1, 1], [1, 1]]`. -/
 theorem cvar_drop_under_construction :

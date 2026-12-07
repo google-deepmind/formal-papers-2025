@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Travis E. Gibson, Sawal Acharya, "Regret
-   Analysis: a control perspective", arXiv:2501.04572 (v1), https://arxiv.org/abs/2501.04572v1.
+   Analysis: a control perspective", arXiv:2501.04572 (v3), https://arxiv.org/abs/2501.04572v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 # Core Definitions for Online Regret, Gradient Descent, and Adaptive Control
 
 Foundational definitions, structural unfolding lemmas, and Hilbert-space / matrix-quadratic
-properties for Gibson and Acharya (`arXiv:2501.04572v1`), formalized under standard Lean axioms:
+properties for Gibson and Acharya (`arXiv:2501.04572v3`), formalized under standard Lean axioms:
 
 1. **Online regret and optimal static comparators**: `regretAgainst`, `regret`, and
    `IsOptimalComparator` over discrete horizons $t \in \{1, \dots, T\}$, horizon-splitting

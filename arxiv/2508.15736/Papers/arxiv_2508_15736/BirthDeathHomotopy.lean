@@ -16,7 +16,7 @@ public import Papers.arxiv_2508_15736.BirthDeathTransitions
 # Birth-Death Chain Homotopy Equivalence and Hexagon-Triangle Example
 
 Formalization of Theorem 3.6 and Example 3.8 (Figure 1) of Chong
-Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v1`).
+Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v2`).
 
 As logged in `README.md#formalization-notes` and `BirthDeathTransitions.lean`, under the sharp
 single-pair hypothesis

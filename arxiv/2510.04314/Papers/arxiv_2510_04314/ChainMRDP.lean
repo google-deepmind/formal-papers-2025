@@ -49,9 +49,8 @@ Relative Divergence Principle (`MRDP`) on a three-element event chain.
 
 ## Source correspondence
 
-- Section 2.1, Proposition 2.1.1 (`\label{Proposition 2.1.1 formula}`), and
-  Section 2.2 in `MRDP_for_GFs_on_Posets.tex`
-  (lines 118--158).
+- Section 2.1, Proposition 2.1.1, Equation `(3)`, and Section 2.2 in
+  `MRDP_for_GFs_on_Posets.tex` (lines 118--158).
 -/
 
 namespace Papers.arxiv_2510_04314

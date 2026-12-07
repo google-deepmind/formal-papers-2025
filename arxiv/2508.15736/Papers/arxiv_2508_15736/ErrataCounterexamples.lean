@@ -14,11 +14,11 @@ public import Papers.arxiv_2508_15736.BirthDeathTransitions
 public import Papers.arxiv_2508_15736.FormanAndTopology
 
 /-!
-# Verified Source Discrepancy Counterexamples for `arXiv:2508.15736v1`
+# Verified Source Discrepancy Counterexamples for `arXiv:2508.15736v2`
 
 Formal counterexamples on genuine `AbstractSimplicialComplex` and `IsDiscreteMorse` realizations
 under standard Lean axioms for Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death
-Transitions* (`arXiv:2508.15736v1`; see `README.md#formalization-notes`):
+Transitions* (`arXiv:2508.15736v2`; see `README.md#formalization-notes`):
 `section3_cardinalityOnly_not_chainMap`, `section3_cardinalityOnly_not_criticalSubset`,
 `lemma32_and_lemma33_literal_counterexamples`, `lemma33_eq3_eq5_literal_counterexamples`,
 `lemma37_converse_false`, `prop55_iso_step_asymmetry`, `theorem56_infinite_false`.

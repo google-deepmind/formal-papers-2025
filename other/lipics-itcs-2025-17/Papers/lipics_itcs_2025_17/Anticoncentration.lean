@@ -15,7 +15,6 @@ public import CslibFrontier.Foundations.BooleanAnalysis.LowDegree
 public import CslibFrontier.Foundations.BooleanAnalysis.Noise
 public import Mathlib.Analysis.Complex.Exponential
 public import Mathlib.Analysis.Real.Sqrt
-public import Papers.lipics_itcs_2025_17.Defs
 import CslibFrontier.Foundations.Analysis.SpecialFunctions.ExpBounds
 import CslibFrontier.Foundations.BooleanAnalysis.Anticoncentration
 import CslibFrontier.Foundations.BooleanAnalysis.Bonami
@@ -27,6 +26,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import Papers.lipics_itcs_2025_17.Defs
 
 /-!
 # Anticoncentration, Hypercontractive Truncation, and the DFKO Noise Lemma

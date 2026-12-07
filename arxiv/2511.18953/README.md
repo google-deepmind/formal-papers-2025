@@ -1,23 +1,18 @@
 # Bohr Inequalities for Holomorphic Mappings in Higher-Dimensional Complex Banach Spaces
 
-Lean 4 formalization of Vasudevarao Allu, Raju Biswas, and Rajib Mandal, *Bohr inequalities for holomorphic mappings in higher-dimensional complex Banach spaces* (`arXiv:2511.18953`), built on canonical complex analysis carriers from `Mathlib` and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). As literally stated under the uniform initial-modulus hypothesis alone, **Theorem 3.1** (for dimension $m \ge 2$) and **Theorem 3.2** (for $p = 2$ and dimension $m \ge 3$) are formally refuted by explicit counterexamples (`theorem1_counterexample_fin2`, `theorem1_counterexample_of_two_le`, `theorem2_p_two_counterexample_fin3`, `theorem2_p_two_counterexample_of_three_le`; see [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)), while all definitions, background lemmas, the $m = 1$ / componentwise / common-maximizer repairs, Theorem 3.2 ($p = 1$), Theorem 3.3, and Examples 3.1–3.3 hold and are formalized in full.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Vasudevarao Allu, Raju Biswas, and Rajib Mandal, *Bohr inequalities for holomorphic mappings in higher-dimensional complex Banach spaces* (`arXiv:2511.18953`), built on canonical complex analysis carriers from `Mathlib` and `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). As literally stated under the uniform initial-modulus hypothesis alone, **Theorem 3.1** (for dimension $m \ge 2$) and **Theorem 3.2** (for $p = 2$ and dimension $m \ge 3$) are formally refuted by explicit counterexamples (`theorem1_counterexample_fin2`, `theorem1_counterexample_of_two_le`, `theorem2_p_two_counterexample_fin3`, `theorem2_p_two_counterexample_of_three_le`; see [Formalization Notes](#formalization-notes)), while all definitions, background lemmas, the $m = 1$ / componentwise / common-maximizer repairs, Theorem 3.2 ($p = 1$), Theorem 3.3, and Examples 3.1–3.3 hold and are formalized in full.
 
 ## Source & Attribution
 
 - **Title**: *Bohr inequalities for holomorphic mappings in higher-dimensional complex Banach spaces*
 - **Author(s)**: Vasudevarao Allu, Raju Biswas, Rajib Mandal
 - **Copyright**: Copyright © 2025 Vasudevarao Allu, Raju Biswas, Rajib Mandal (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.18953 (`arXiv:2511.18953`); arXiv math.CV (2025)
+- **Source**: https://arxiv.org/abs/2511.18953 (`arXiv:2511.18953v1`); arXiv math.CV (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 3.1 (`\label{Th1}`, `P14_Allu_Biswas_Mandal.tex:152`, `arXiv:2511.18953`, for $m \ge 2$)**: The literal statement under $\lvert a_i \rvert = \Vert a \Vert_\infty$ alone fails for $m \ge 2$ due to the fixed-index step `(\ref{a2})` at lines 166–167. Formally disproved under standard Lean axioms by `Papers.arxiv_2511_18953.theorem1_counterexample_fin2` and `Papers.arxiv_2511_18953.theorem1_counterexample_of_two_le` (see [Formalization Notes](#formalization-notes)).
-- **Theorem 3.2 (`\label{Th2}`, `P14_Allu_Biswas_Mandal.tex:221`, `arXiv:2511.18953`, for $p = 2, m \ge 3$)**: The literal $p = 2$ bound at $r_2 = 1/3$ under $\lvert a_i \rvert = \Vert a \Vert_\infty$ alone fails for $m \ge 3$ due to the fixed-index step `(\ref{c5})` at lines 238–242. Formally disproved under standard Lean axioms by `Papers.arxiv_2511_18953.theorem2_p_two_counterexample_fin3` and `Papers.arxiv_2511_18953.theorem2_p_two_counterexample_of_three_le` (see [Formalization Notes](#formalization-notes)).
-
-Standing hypotheses for both settings are jointly inhabited on intended-domain carriers by `Papers.arxiv_2511_18953.theorem1_joint_nonvacuity` and `Papers.arxiv_2511_18953.theorem2_joint_nonvacuity`. Verified repairs are formalized as `Papers.arxiv_2511_18953.theorem1_componentwise`, `Papers.arxiv_2511_18953.theorem1_fin1`, `Papers.arxiv_2511_18953.theorem1_commonMaxCoord`, `Papers.arxiv_2511_18953.theorem2_p_two_componentwise`, `Papers.arxiv_2511_18953.theorem2_p_two_fin1`, and `Papers.arxiv_2511_18953.theorem2_p_two_commonMaxCoord`, while `Papers.arxiv_2511_18953.theorem2_p_one` holds unconditionally for $p = 1$ and all $m$. Downstream results not formalized (depend on refuted `\label{Th1}` / `\label{Th2}`): None (all downstream items—Example 3.1, Theorem 3.2 for $p = 1$, Example 3.2, Theorem 3.3, and Example 3.3—hold independently of the fixed-index step and are formalized in full).
 
 ## Scope
 
@@ -43,7 +38,7 @@ Reusable Banach-space holomorphic Taylor polynomial expansions, functoriality, a
 
 ## Formalization Notes
 
-Minor typographical discrepancies in the source LaTeX (such as `|g(z)| ≤ 1` in the statements of Lemmas 2.2–2.3 at lines 137 and 140, "monotonically decreasing" for $\partial G_1 / \partial r \ge 0$ at line 179, `a^2` for `a_2^2` at line 307 of Example 3.2, and `((a_2 + r)/(1 + a_2 r))^2` at line 380 of Example 3.3 where `(a_2 + r^k)/(1 + a_2 r^k)` was intended) are handled transparently in the Lean proofs without altering the true conclusions of those lemmas and examples. See [Formalization Notes](#formalization-notes) for the substantive statement and proof-step discrepancies affecting Theorems 3.1 and 3.2.
+Minor typographical discrepancies in the source LaTeX (such as `|g(z)| ≤ 1` in the statements of Lemmas 2.2–2.3 at lines 137 and 140, "monotonically decreasing" for $\partial G_1 / \partial r \ge 0$ at line 179, `a^2` for `a_2^2` at line 307 of Example 3.2, and `((a_2 + r)/(1 + a_2 r))^2` at line 380 of Example 3.3 where `(a_2 + r^k)/(1 + a_2 r^k)` was intended) are handled transparently in the Lean proofs without altering the true conclusions of those lemmas and examples. The substantive statement and proof-step discrepancies affecting Theorems 3.1 and 3.2 are detailed below; downstream results not formalized (depending on the literal `\label{Th1}` / `\label{Th2}` statements): None (all downstream items—Example 3.1, Theorem 3.2 for $p = 1$, Example 3.2, Theorem 3.3, and Example 3.3—hold independently of the fixed-index step and are formalized in full).
 
 Source inspected: `P14_Allu_Biswas_Mandal.tex` (`arXiv:2511.18953`, *"Bohr inequalities for holomorphic mappings in higher-dimensional complex Banach spaces"* by Vasudevarao Allu, Raju Biswas, and Rajib Mandal).
 
@@ -65,9 +60,9 @@ Source inspected: `P14_Allu_Biswas_Mandal.tex` (`arXiv:2511.18953`, *"Bohr inequ
     $$
   - Formalized in [PoweredBohr.lean](Papers/arxiv_2511_18953/PoweredBohr.lean) as `Papers.arxiv_2511_18953.theorem1_counterexample_fin2` (for $X = \mathbb{C}$, $m = 2$) and `Papers.arxiv_2511_18953.theorem1_counterexample_of_two_le` (pullback via a supporting functional $l \in T(z_0)$ for every nontrivial complex normed space $X$ and every $m \ge 2$), with standing-hypothesis joint non-vacuity verified in `Papers.arxiv_2511_18953.theorem1_joint_nonvacuity`.
 - **Repairs formalized in [PoweredBohr.lean](Papers/arxiv_2511_18953/PoweredBohr.lean)**:
-  - `theorem1_componentwise`: coordinatewise inequality for all $m : \mathbb{N}$.
-  - `theorem1_fin1`: the scalar-codomain case $m = 1$ (`Fin 1 → ℂ`).
-  - `theorem1_commonMaxCoord`: the general-$m$ statement restored under the additional assumption that there exists a single coordinate index $i_0$ maximizing $\Vert P_n(z) \Vert_\infty$ for all $n \ge 1$.
+  - `Papers.arxiv_2511_18953.theorem1_componentwise`: coordinatewise inequality for all $m : \mathbb{N}$.
+  - `Papers.arxiv_2511_18953.theorem1_fin1`: the scalar-codomain case $m = 1$ (`Fin 1 → ℂ`).
+  - `Papers.arxiv_2511_18953.theorem1_commonMaxCoord`: the general-$m$ statement restored under the additional assumption that there exists a single coordinate index $i_0$ maximizing $\Vert P_n(z) \Vert_\infty$ for all $n \ge 1$.
 
 ### 2. Theorem 3.2 (`\label{Th2}`, `P14_Allu_Biswas_Mandal.tex:221–288`): Statement discrepancy at `(\ref{c5})` and counterexamples for `p = 2`, `m ≥ 3`
 
@@ -86,6 +81,6 @@ Source inspected: `P14_Allu_Biswas_Mandal.tex` (`arXiv:2511.18953`, *"Bohr inequ
     $$
   - Formalized in [RefinedBohr.lean](Papers/arxiv_2511_18953/RefinedBohr.lean) as `Papers.arxiv_2511_18953.theorem2_p_two_counterexample_fin3` (exact equality `487 / 486` for $X = \mathbb{C}$, $m = 3$) and `Papers.arxiv_2511_18953.theorem2_p_two_counterexample_of_three_le` (pullback to every nontrivial complex normed space $X$ and every $m \ge 3$), with standing-hypothesis joint non-vacuity verified in `Papers.arxiv_2511_18953.theorem2_joint_nonvacuity`.
 - **Repairs for `p = 2` formalized in [RefinedBohr.lean](Papers/arxiv_2511_18953/RefinedBohr.lean)**:
-  - `theorem2_p_two_componentwise`: coordinatewise inequality for all $m : \mathbb{N}$.
-  - `theorem2_p_two_fin1`: the scalar-codomain case $m = 1$ (`Fin 1 → ℂ`).
-  - `theorem2_p_two_commonMaxCoord`: the general-$m$ statement for $p = 2$ restored under the additional assumption of a common maximizing coordinate index $i_0$ for all $P_n(z)$ ($n \ge 1$).
+  - `Papers.arxiv_2511_18953.theorem2_p_two_componentwise`: coordinatewise inequality for all $m : \mathbb{N}$.
+  - `Papers.arxiv_2511_18953.theorem2_p_two_fin1`: the scalar-codomain case $m = 1$ (`Fin 1 → ℂ`).
+  - `Papers.arxiv_2511_18953.theorem2_p_two_commonMaxCoord`: the general-$m$ statement for $p = 2$ restored under the additional assumption of a common maximizing coordinate index $i_0$ for all $P_n(z)$ ($n \ge 1$).

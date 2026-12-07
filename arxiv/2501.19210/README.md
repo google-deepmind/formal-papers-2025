@@ -1,5 +1,7 @@
 # Convergence of the Micro-Macro Parareal Method for a Linear Scale-Separated Ornstein–Uhlenbeck SDE
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2501.19210v1` by Ignace Bossuyt, Giovanni Samaey, and Stefan Vandewalle, exported via `Papers.arxiv_2501_19210`.
 
 ## Formalization Notes

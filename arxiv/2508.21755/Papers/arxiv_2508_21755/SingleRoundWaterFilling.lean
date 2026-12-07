@@ -13,9 +13,9 @@ module
 public import PaperLib.Optimization.BoxProjection.Basic
 public import Mathlib.Algebra.Order.Floor.Ring
 public import Mathlib.Analysis.Calculus.Deriv.Basic
-public import Mathlib.Analysis.Calculus.Deriv.Inv
 public import Papers.arxiv_2508_21755.PosteriorDistribution
 
+import Mathlib.Analysis.Calculus.Deriv.Inv
 import Mathlib.Analysis.MeanInequalities
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Tactic.FieldSimp
@@ -68,7 +68,7 @@ Logic-based Hypothesis Deduction* (`arXiv:2508.21755v2`):
   `Papers.arxiv_2508_21755.exists_lemma1_waterFill_rounding`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_21755
 
@@ -82,9 +82,8 @@ noncomputable def widthCrossEntropy (f K : ℕ) (p_t p_r : ℕ → ℝ) : ℝ :=
   ∑ w ∈ Finset.Icc f K, -(p_t w * Real.log (p_r w))
 
 /-- Definitional unfolding of `widthCrossEntropy`. -/
-@[simp, grind =]
 theorem widthCrossEntropy_def (f K : ℕ) (p_t p_r : ℕ → ℝ) :
-    widthCrossEntropy f K p_t p_r = ∑ w ∈ Finset.Icc f K, -(p_t w * Real.log (p_r w)) := rfl
+    widthCrossEntropy f K p_t p_r = ∑ w ∈ Finset.Icc f K, -(p_t w * Real.log (p_r w)) := by rfl
 
 /-- Shannon entropy $\mathbb{H}(p_t) = -\sum_{w=f}^K p_t(w) \log p_t(w)$ over compatible
 constituent widths $f \le w \le K$ (Eq. 14, `main.tex:310-314`). -/
@@ -92,9 +91,8 @@ noncomputable def widthShannonEntropy (f K : ℕ) (p_t : ℕ → ℝ) : ℝ :=
   ∑ w ∈ Finset.Icc f K, -(p_t w * Real.log (p_t w))
 
 /-- Definitional unfolding of `widthShannonEntropy`. -/
-@[simp, grind =]
 theorem widthShannonEntropy_def (f K : ℕ) (p_t : ℕ → ℝ) :
-    widthShannonEntropy f K p_t = ∑ w ∈ Finset.Icc f K, -(p_t w * Real.log (p_t w)) := rfl
+    widthShannonEntropy f K p_t = ∑ w ∈ Finset.Icc f K, -(p_t w * Real.log (p_t w)) := by rfl
 
 /-- **Equation (14) (KL divergence decomposition into cross-entropy and Shannon entropy,
 `main.tex:310-314`)**:
@@ -134,11 +132,10 @@ noncomputable def alignmentObjective {f : ℕ} (K : ℕ) (α lam : ℝ)
   ∑ w ∈ Finset.Icc f K, p_t w * approxPosterior K α lam n' w
 
 /-- Definitional unfolding of `alignmentObjective`. -/
-@[simp, grind =]
 theorem alignmentObjective_def {f : ℕ} (K : ℕ) (α lam : ℝ)
     (p_t : ℕ → ℝ) (n' : Fin f → ℝ) :
     alignmentObjective K α lam p_t n' =
-      ∑ w ∈ Finset.Icc f K, p_t w * approxPosterior K α lam n' w := rfl
+      ∑ w ∈ Finset.Icc f K, p_t w * approxPosterior K α lam n' w := by rfl
 
 /-- **Equation (16) (Integer budget and capacity feasibility, `main.tex:318-320`)**:
 $\sum_{j=1}^f n_j' = B$ and $0 \le n_j' \le n_j$ with $n_j' \in \mathbb{Z}_{\ge 0}$. -/
@@ -146,7 +143,6 @@ def IsIntegerAllocationFeasible {f : ℕ} (n : Fin f → ℕ) (B : ℕ) (n' : Fi
   (∑ j : Fin f, n' j = B) ∧ ∀ j : Fin f, n' j ≤ n j
 
 /-- Definitional unfolding of `IsIntegerAllocationFeasible`. -/
-@[simp, grind =]
 theorem isIntegerAllocationFeasible_iff {f : ℕ} (n : Fin f → ℕ) (B : ℕ) (n' : Fin f → ℕ) :
     IsIntegerAllocationFeasible n B n' ↔
       (∑ j : Fin f, n' j = B) ∧ ∀ j : Fin f, n' j ≤ n j :=
@@ -158,7 +154,6 @@ def IsContinuousAllocationFeasible {f : ℕ} (n : Fin f → ℝ) (B : ℝ) (n' :
   (∑ j : Fin f, n' j = B) ∧ ∀ j : Fin f, 0 ≤ n' j ∧ n' j ≤ n j
 
 /-- Definitional unfolding of `IsContinuousAllocationFeasible`. -/
-@[simp, grind =]
 theorem isContinuousAllocationFeasible_iff {f : ℕ} (n : Fin f → ℝ) (B : ℝ) (n' : Fin f → ℝ) :
     IsContinuousAllocationFeasible n B n' ↔
       (∑ j : Fin f, n' j = B) ∧ ∀ j : Fin f, 0 ≤ n' j ∧ n' j ≤ n j :=
@@ -181,11 +176,10 @@ noncomputable def alignmentLagrangian {f : ℕ} (K : ℕ) (α lam : ℝ)
   alignmentObjective K α lam p_t n' - μ * ((∑ j : Fin f, n' j) - B)
 
 /-- Definitional unfolding of `alignmentLagrangian`. -/
-@[simp, grind =]
 theorem alignmentLagrangian_def {f : ℕ} (K : ℕ) (α lam : ℝ)
     (p_t : ℕ → ℝ) (B : ℝ) (n' : Fin f → ℝ) (μ : ℝ) :
     alignmentLagrangian K α lam p_t B n' μ =
-      alignmentObjective K α lam p_t n' - μ * ((∑ j : Fin f, n' j) - B) := rfl
+      alignmentObjective K α lam p_t n' - μ * ((∑ j : Fin f, n' j) - B) := by rfl
 
 /-- **Symmetry of `approxPosterior` (`main.tex:325`)**: since $\beta_i(w)$ is independent of the
 constituent type index $j$, `approxPosterior` is invariant under every coordinate permutation
@@ -224,9 +218,8 @@ noncomputable def coordDeriv {f : ℕ} (F : (Fin f → ℝ) → ℝ) (n' : Fin f
   deriv (fun t : ℝ ↦ F (Function.update n' k t)) (n' k)
 
 /-- Definitional unfolding of `coordDeriv`. -/
-@[simp, grind =]
 theorem coordDeriv_def {f : ℕ} (F : (Fin f → ℝ) → ℝ) (n' : Fin f → ℝ) (k : Fin f) :
-    coordDeriv F n' k = deriv (fun t : ℝ ↦ F (Function.update n' k t)) (n' k) := rfl
+    coordDeriv F n' k = deriv (fun t : ℝ ↦ F (Function.update n' k t)) (n' k) := by rfl
 
 private lemma update_const_comp_swap {f : ℕ} (c : ℝ) (k₁ k₂ : Fin f) (t : ℝ) :
     Function.update (fun _ : Fin f ↦ c) k₁ t ∘ Equiv.swap k₁ k₂ =
@@ -278,9 +271,8 @@ noncomputable def symmetricAllocation (f : ℕ) (B : ℝ) : Fin f → ℝ :=
   fun _ ↦ B / (f : ℝ)
 
 /-- Definitional unfolding of `symmetricAllocation`. -/
-@[simp, grind =]
 theorem symmetricAllocation_def (f : ℕ) (B : ℝ) (j : Fin f) :
-    symmetricAllocation f B j = B / (f : ℝ) := rfl
+    symmetricAllocation f B j = B / (f : ℝ) := by rfl
 
 /-- The symmetric allocation $n_j'^* = B / f$ satisfies the budget constraint
 $\sum_{j=1}^f n_j'^* = B$ for $f \ge 1$. -/
@@ -391,9 +383,8 @@ def waterFillAtLevel {f : ℕ} (n : Fin f → ℝ) (θ : ℝ) (j : Fin f) : ℝ 
   min θ (n j)
 
 /-- Definitional unfolding of `waterFillAtLevel`. -/
-@[simp, grind =]
 theorem waterFillAtLevel_def {f : ℕ} (n : Fin f → ℝ) (θ : ℝ) (j : Fin f) :
-    waterFillAtLevel n θ j = min θ (n j) := rfl
+    waterFillAtLevel n θ j = min θ (n j) := by rfl
 
 /-- When $0 \le \theta$ and $0 \le n_j$, `waterFillAtLevel n θ j` satisfies the capacity bounds
 $0 \le \min(\theta, n_j) \le n_j$. -/
@@ -409,7 +400,7 @@ theorem waterFillAtLevel_eq_boxProjection_waterFillVec {f : ℕ} {n : Fin f → 
     waterFillAtLevel n θ j =
       BoxProjection.waterFillVec (0 : Fin f → ℝ) n 0 (-θ) j := by
   rw [waterFillAtLevel_def, BoxProjection.waterFillVec_apply]
-  have h0 : (0 : EuclideanSpace ℝ (Fin f)) j = 0 := rfl
+  have h0 : (0 : EuclideanSpace ℝ (Fin f)) j = 0 := by rfl
   rw [h0, Pi.zero_apply, zero_sub, neg_neg, min_comm (n j) θ]
   exact (max_eq_right (le_min hθ (hn j))).symm
 
@@ -420,7 +411,7 @@ noncomputable def waterFillLevel {f : ℕ} (n : Fin f → ℝ) (B : ℝ) : ℝ :
 
 /-- Definitional unfolding of `waterFillLevel`. -/
 theorem waterFillLevel_def {f : ℕ} (n : Fin f → ℝ) (B : ℝ) :
-    waterFillLevel n B = max 0 (-BoxProjection.waterFillDualRoot (0 : Fin f → ℝ) n 0 B) := rfl
+    waterFillLevel n B = max 0 (-BoxProjection.waterFillDualRoot (0 : Fin f → ℝ) n 0 B) := by rfl
 
 /-- Nonnegativity of `waterFillLevel n B`. -/
 theorem waterFillLevel_nonneg {f : ℕ} (n : Fin f → ℝ) (B : ℝ) :
@@ -433,9 +424,8 @@ noncomputable def continuousWaterFill {f : ℕ} (n : Fin f → ℝ) (B : ℝ) : 
   waterFillAtLevel n (waterFillLevel n B)
 
 /-- Definitional unfolding of `continuousWaterFill`. -/
-@[simp, grind =]
 theorem continuousWaterFill_def {f : ℕ} (n : Fin f → ℝ) (B : ℝ) (j : Fin f) :
-    continuousWaterFill n B j = min (waterFillLevel n B) (n j) := rfl
+    continuousWaterFill n B j = min (waterFillLevel n B) (n j) := by rfl
 
 /-- For $0 \le n_j$ and $0 \le B \le \sum_{j=1}^f n_j$, `continuousWaterFill n B` coincides
 pointwise with `BoxProjection.waterFillVec 0 n 0 (BoxProjection.waterFillDualRoot 0 n 0 B)`. -/
@@ -445,7 +435,7 @@ theorem continuousWaterFill_eq_waterFillVec_dualRoot {f : ℕ} {n : Fin f → �
       BoxProjection.waterFillVec (0 : Fin f → ℝ) n 0
         (BoxProjection.waterFillDualRoot (0 : Fin f → ℝ) n 0 B) j := by
   rw [continuousWaterFill_def, waterFillLevel_def, BoxProjection.waterFillVec_apply]
-  have h0 : (0 : EuclideanSpace ℝ (Fin f)) j = 0 := rfl
+  have h0 : (0 : EuclideanSpace ℝ (Fin f)) j = 0 := by rfl
   rw [h0, Pi.zero_apply, zero_sub]
   set x : ℝ := -BoxProjection.waterFillDualRoot (0 : Fin f → ℝ) n 0 B
   rcases le_total 0 x with hx | hx
@@ -529,7 +519,7 @@ theorem continuousWaterFill_eq_boxSimplexProj_symmetricAllocation {f : ℕ} (hf 
       continuousWaterFill n B j
     rw [sum_symmetricAllocation hf B, continuousWaterFill_eq_waterFillVec_dualRoot hn j B,
       BoxProjection.waterFillVec_apply]
-    have h0 : (0 : EuclideanSpace ℝ (Fin f)) j = 0 := rfl
+    have h0 : (0 : EuclideanSpace ℝ (Fin f)) j = 0 := by rfl
     rw [h0, Pi.zero_apply]
     congr 2; ring
   have hSum : BoxProjection.waterFillSum (0 : Fin f → ℝ) n gHat lam = B := by
@@ -676,9 +666,11 @@ private lemma approxPosterior_le_of_prod_le {f K : ℕ} {α lam : ℝ} (hf : 1 �
     (approxCoeff_pos hf hfK hf (Nat.lt_succ_iff.mp (Finset.mem_range.mp hi)) hα hlam).le
   rw [Real.finsetProd_rpow Finset.univ x (fun j _ ↦ (hx j).le),
     Real.finsetProd_rpow Finset.univ y (fun j _ ↦ (hy j).le)]
-  have hExp : approxExponent f lam f i ≤ 0 := mul_nonpos_of_nonpos_of_nonneg
-    (sub_nonpos.mpr (one_div_le_one_div_of_le (Nat.cast_pos.mpr (by omega))
-      (by exact_mod_cast Nat.le_add_right f i))) hlam.le
+  have hExp : approxExponent f lam f i ≤ 0 := by
+    rw [approxExponent_def]
+    exact mul_nonpos_of_nonpos_of_nonneg
+      (sub_nonpos.mpr (one_div_le_one_div_of_le (Nat.cast_pos.mpr (by omega))
+        (by exact_mod_cast Nat.le_add_right f i))) hlam.le
   exact Real.rpow_le_rpow_of_nonpos (Finset.prod_pos fun j _ ↦ hx j) hProd hExp
 
 private lemma alignmentObjective_eq_mul_of_eq_f {f K : ℕ} (hfK : f ≤ K) (α lam : ℝ)
@@ -705,6 +697,27 @@ theorem alignmentObjective_le_symmetricAllocation_of_eq_f {f K : ℕ} (hf : 1 �
     simp [symmetricAllocation, ← div_pow]]
   exact prod_le_symmetricAllocation_pow hf hB.le (fun j ↦ (hn'_pos j).le) hSum
 
+private lemma continuousWaterFill_pos_and_approxPosterior_le {f K : ℕ} (hf : 1 ≤ f) (hfK : f ≤ K)
+    {α lam : ℝ} (hα : 0 < α) (hlam : 0 < lam) {n : Fin f → ℝ} {B : ℝ} (hB : 0 < B)
+    {n' : Fin f → ℝ} (hn' : IsContinuousAllocationFeasible n B n')
+    (hn'_pos : ∀ j : Fin f, 0 < n' j) :
+    (∀ j : Fin f, 0 < continuousWaterFill n B j) ∧
+      approxPosterior K α lam n' f ≤ approxPosterior K α lam (continuousWaterFill n B) f := by
+  have hn : ∀ j : Fin f, 0 ≤ n j := fun j ↦ le_trans (hn'_pos j).le (hn'.2 j).2
+  have hBu : B ≤ ∑ j : Fin f, n j := hn'.1 ▸ Finset.sum_le_sum fun j _ ↦ (hn'.2 j).2
+  have hCont := isContinuousAllocationFeasible_continuousWaterFill hn hB.le hBu
+  have hθ_pos : 0 < waterFillLevel n B := by
+    by_contra hLe
+    have hθ0 : waterFillLevel n B = 0 :=
+      le_antisymm (le_of_not_gt hLe) (waterFillLevel_nonneg n B)
+    have hSum0 : ∑ j : Fin f, continuousWaterFill n B j = 0 :=
+      Finset.sum_eq_zero fun j _ ↦ by rw [continuousWaterFill_def, hθ0, min_eq_left (hn j)]
+    linarith [hCont.1]
+  have hCont_pos : ∀ j : Fin f, 0 < continuousWaterFill n B j := fun j ↦
+    lt_min hθ_pos (lt_of_lt_of_le (hn'_pos j) (hn'.2 j).2)
+  exact ⟨hCont_pos, approxPosterior_le_of_prod_le hf hfK hα hlam hn'_pos hCont_pos
+    (prod_le_prod_continuousWaterFill hf hn hB.le hBu hn')⟩
+
 /-- **Exact-regime global optimality of `continuousWaterFill` (`main.tex:338`)**:
 when $1 \le f \le K$, $\alpha > 0$, $\lambda > 0$, $B > 0$, and $p_t$ is supported exclusively on
 width $w = f$ with $p_t(f) \ge 0$, `continuousWaterFill n B` globally maximizes
@@ -716,23 +729,57 @@ theorem alignmentObjective_le_continuousWaterFill_of_eq_f {f K : ℕ} (hf : 1 �
     (hn'_pos : ∀ j : Fin f, 0 < n' j) :
     alignmentObjective K α lam p_t n' ≤
       alignmentObjective K α lam p_t (continuousWaterFill n B) := by
-  have hn : ∀ j : Fin f, 0 ≤ n j := fun j ↦ le_trans (hn'_pos j).le (hn'.2 j).2
-  have hBu : B ≤ ∑ j : Fin f, n j := hn'.1 ▸ Finset.sum_le_sum fun j _ ↦ (hn'.2 j).2
-  have hCont := isContinuousAllocationFeasible_continuousWaterFill hn hB.le hBu
-  have hθ_pos : 0 < waterFillLevel n B := by
-    by_contra hLe
-    have hθ0 : waterFillLevel n B = 0 :=
-      le_antisymm (le_of_not_gt hLe) (waterFillLevel_nonneg n B)
-    have hSum0 : ∑ j : Fin f, continuousWaterFill n B j = 0 :=
-      Finset.sum_eq_zero fun j _ ↦ by rw [continuousWaterFill_def, hθ0, min_eq_left (hn j)]
-    linarith [hCont.1]
+  have hPost := (continuousWaterFill_pos_and_approxPosterior_le hf hfK hα hlam hB hn' hn'_pos).2
   rw [alignmentObjective_eq_mul_of_eq_f hfK α lam hp_supp,
     alignmentObjective_eq_mul_of_eq_f hfK α lam hp_supp]
-  exact mul_le_mul_of_nonneg_left
-    (approxPosterior_le_of_prod_le hf hfK hα hlam hn'_pos
-      (fun j ↦ lt_min hθ_pos (lt_of_lt_of_le (hn'_pos j) (hn'.2 j).2))
-      (prod_le_prod_continuousWaterFill hf hn hB.le hBu hn'))
-    hp_nn
+  exact mul_le_mul_of_nonneg_left hPost hp_nn
+
+private lemma widthCrossEntropy_eq_neg_mul_log_of_eq_f {f K : ℕ} (hfK : f ≤ K)
+    {p_t : ℕ → ℝ} (hp : ∀ w ∈ Finset.Icc f K, w ≠ f → p_t w = 0) (p_r : ℕ → ℝ) :
+    widthCrossEntropy f K p_t p_r = -(p_t f * Real.log (p_r f)) := by
+  rw [widthCrossEntropy_def]
+  exact Finset.sum_eq_single_of_mem f (Finset.mem_Icc.mpr ⟨le_rfl, hfK⟩)
+    fun w hw hne ↦ by rw [hp w hw hne, zero_mul, neg_zero]
+
+/-- **Exact-regime cross-entropy optimality of `continuousWaterFill` (Eq. 14, `main.tex:310-314,
+338`)**: when $1 \le f \le K$, $\alpha > 0$, $\lambda > 0$, $B > 0$, and $p_t$ is supported
+exclusively on width $w = f$ with $p_t(f) \ge 0$, `continuousWaterFill n B` globally minimizes
+`widthCrossEntropy f K p_t (approxPosterior K α lam ·)` over all positive capacity-feasible
+allocations. -/
+theorem widthCrossEntropy_continuousWaterFill_le_of_eq_f {f K : ℕ} (hf : 1 ≤ f) (hfK : f ≤ K)
+    {α lam : ℝ} (hα : 0 < α) (hlam : 0 < lam) {p_t : ℕ → ℝ} (hp_nn : 0 ≤ p_t f)
+    (hp_supp : ∀ w ∈ Finset.Icc f K, w ≠ f → p_t w = 0) {n : Fin f → ℝ} {B : ℝ} (hB : 0 < B)
+    {n' : Fin f → ℝ} (hn' : IsContinuousAllocationFeasible n B n')
+    (hn'_pos : ∀ j : Fin f, 0 < n' j) :
+    widthCrossEntropy f K p_t (approxPosterior K α lam (continuousWaterFill n B)) ≤
+      widthCrossEntropy f K p_t (approxPosterior K α lam n') := by
+  have hPost_pos : 0 < approxPosterior K α lam n' f :=
+    approxPosterior_pos hf hfK hf hα hlam hn'_pos
+  have hPost_le := (continuousWaterFill_pos_and_approxPosterior_le hf hfK hα hlam hB hn' hn'_pos).2
+  rw [widthCrossEntropy_eq_neg_mul_log_of_eq_f hfK hp_supp,
+    widthCrossEntropy_eq_neg_mul_log_of_eq_f hfK hp_supp]
+  exact neg_le_neg (mul_le_mul_of_nonneg_left (Real.log_le_log hPost_pos hPost_le) hp_nn)
+
+/-- **Exact-regime KL-divergence optimality of `continuousWaterFill` (Eq. 14, `main.tex:310-314,
+338`)**: in the minimal-width ($w = f$) regime, `continuousWaterFill n B` globally minimizes
+`widthKLDiv f K p_t (approxPosterior K α lam ·)` over all positive capacity-feasible
+allocations. -/
+theorem widthKLDiv_continuousWaterFill_le_of_eq_f {f K : ℕ} (hf : 1 ≤ f) (hfK : f ≤ K)
+    {α lam : ℝ} (hα : 0 < α) (hlam : 0 < lam) {p_t : ℕ → ℝ} (hp_nn : 0 ≤ p_t f)
+    (hp_supp : ∀ w ∈ Finset.Icc f K, w ≠ f → p_t w = 0) {n : Fin f → ℝ} {B : ℝ} (hB : 0 < B)
+    {n' : Fin f → ℝ} (hn' : IsContinuousAllocationFeasible n B n')
+    (hn'_pos : ∀ j : Fin f, 0 < n' j) :
+    widthKLDiv f K p_t (approxPosterior K α lam (continuousWaterFill n B)) ≤
+      widthKLDiv f K p_t (approxPosterior K α lam n') := by
+  have hCont_pos :=
+    (continuousWaterFill_pos_and_approxPosterior_le hf hfK hα hlam hB hn' hn'_pos).1
+  rw [widthKLDiv_le_iff_widthCrossEntropy_le
+    (fun w hw ↦ (approxPosterior_pos hf hfK (le_trans hf (Finset.mem_Icc.mp hw).1)
+      hα hlam hCont_pos).ne')
+    (fun w hw ↦ (approxPosterior_pos hf hfK (le_trans hf (Finset.mem_Icc.mp hw).1)
+      hα hlam hn'_pos).ne')]
+  exact widthCrossEntropy_continuousWaterFill_le_of_eq_f hf hfK hα hlam hp_nn hp_supp hB hn'
+    hn'_pos
 
 /-- **Counterexample to KL/cross-entropy vs. inner-product equivalence (`main.tex:314-317`)**:
 for $f = 2$, $K = 3$, $p_t = (2/3, 1/3)$, $p_{r,A} = (2/3, 1/3)$, and $p_{r,B} = (9/10, 1/10)$,
@@ -966,7 +1013,6 @@ def IsRoundedAllocation {f : ℕ} (nCont : Fin f → ℝ) (B : ℤ) (nInt : Fin 
     ∀ j : Fin f, ⌊nCont j⌋ ≤ nInt j ∧ nInt j ≤ ⌈nCont j⌉
 
 /-- Definitional unfolding of `IsRoundedAllocation`. -/
-@[simp, grind =]
 theorem isRoundedAllocation_iff {f : ℕ} (nCont : Fin f → ℝ) (B : ℤ) (nInt : Fin f → ℤ) :
     IsRoundedAllocation nCont B nInt ↔
       (∑ j : Fin f, nInt j = B) ∧

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yves Le Jan, "Loop clusters on complete
-   graphs", arXiv:2504.16976 (v1), https://arxiv.org/abs/2504.16976. Original copyright (c)
+   graphs", arXiv:2504.16976 (v2), https://arxiv.org/abs/2504.16976. Original copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Measure.Dirac.Basic
 
 This module develops the weighted-network Green matrix theory and the Markov loop measure `ν` on
 finite connected weighted graphs with killing, corresponding to Section 1 of Yves Le Jan,
-*Loop clusters on complete graphs* (`arXiv:2504.16976v1`).
+*Loop clusters on complete graphs* (`arXiv:2504.16976v2`).
 
 ## Main declarations
 

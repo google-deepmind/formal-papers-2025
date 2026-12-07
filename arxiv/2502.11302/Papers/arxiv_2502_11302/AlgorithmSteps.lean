@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,9 +18,9 @@ public import Papers.arxiv_2502_11302.Subproblems
 # Merit Function, Merit-Parameter Update, Line Search, and Slack Reset (`arxiv-2502.11302`)
 
 Formalizes Sections 3 and 4.2 of Curtis, Dezfulian, and Wächter: true/noisy barrier merit
-functions, model reduction, `ModelRedCond`, `tauStep` update (`\eqref{eq.tau}`),
-fraction-to-the-boundary bound (`\eqref{eq.foc}`), relaxed Armijo backtracking
-(`\eqref{eq.armijo}`), and slack reset (`\eqref{eq.slack_reset}`, `Remark \ref{remark.slackreset}`).
+functions, model reduction, `ModelRedCond`, `tauStep` update (`(18)`),
+fraction-to-the-boundary bound (`(19)`), relaxed Armijo backtracking
+(`(20)`), and slack reset (`(21)`, `Remark 3.1`).
 
 ## Main declarations
 
@@ -33,9 +33,9 @@ fraction-to-the-boundary bound (`\eqref{eq.foc}`), relaxed Armijo backtracking
 
 ## Source correspondence
 
-* `body.tex`, Section `\ref{sec.algorithm}`:
-  `eq.delta_m_tilde`, `eq.model_reduction_cond`, `eq.pi_trial`, `eq.tau`, `eq.foc`, `eq.armijo`,
-  `eq.slack_reset`, `remark.slackreset`.
+* `body.tex`, Section 3:
+  `Eq. (15)`, `Eq. (16)`, `Eq. (17)`, `Eq. (18)`, `Eq. (19)`, `Eq. (20)`,
+  `Eq. (21)`, `Remark 3.1`.
 
 ## Formalization notes
 
@@ -43,7 +43,7 @@ fraction-to-the-boundary bound (`\eqref{eq.foc}`), relaxed Armijo backtracking
   gives componentwise `-η_s ≤ α d_k^s`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -78,11 +78,11 @@ def NoisyOracle.merit (O : NoisyOracle n q) (μ τ : ℝ)
 
 theorem NlpProblem.trueMerit_def (P : NlpProblem n q) (μ τ : ℝ)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    P.trueMerit μ τ z = τ * P.trueBarrierObj μ z + ‖P.trueBarrierCon z‖ := rfl
+    P.trueMerit μ τ z = τ * P.trueBarrierObj μ z + ‖P.trueBarrierCon z‖ := by rfl
 
 theorem NoisyOracle.merit_def (O : NoisyOracle n q) (μ τ : ℝ)
     (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    O.merit μ τ z = τ * O.barrierObj μ z + ‖O.barrierCon z‖ := rfl
+    O.merit μ τ z = τ * O.barrierObj μ z + ‖O.barrierCon z‖ := by rfl
 
 theorem abs_trueMerit_sub_merit_le {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {X : Set (EuclideanSpace ℝ (Fin n))} {xSeq : ℕ → EuclideanSpace ℝ (Fin n)}
@@ -101,14 +101,14 @@ theorem abs_trueMerit_sub_merit_le {P : NlpProblem n q} {O : NoisyOracle n q} {�
   rw [abs_mul, abs_of_nonneg hτ] at habs; linarith
 
 /-- Linearized merit model reduction `Δm(d, τ) = -τ ⟨g, d⟩ + ‖c‖ - ‖c + J d‖`
-(`\eqref{eq.delta_m_tilde}`). -/
+(`(15)`). -/
 def modelRed (g : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (c : EuclideanSpace ℝ (Fin q))
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (τ : ℝ) : ℝ :=
   -τ * ⟪g, d⟫_ℝ + ‖c‖ - ‖c + J.toEuclideanLin d‖
 
 theorem modelRed_def (g : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (c : EuclideanSpace ℝ (Fin q))
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (τ : ℝ) :
-    modelRed g c J d τ = -τ * ⟪g, d⟫_ℝ + ‖c‖ - ‖c + J.toEuclideanLin d‖ := rfl
+    modelRed g c J d τ = -τ * ⟪g, d⟫_ℝ + ‖c‖ - ‖c + J.toEuclideanLin d‖ := by rfl
 
 theorem modelRed_eq_of_con_eq (g : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (c : EuclideanSpace ℝ (Fin q)) (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ)
@@ -116,8 +116,8 @@ theorem modelRed_eq_of_con_eq (g : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (τ : ℝ) : modelRed g c J d τ = -τ * ⟪g, d⟫_ℝ + ‖c‖ - ‖c + J.toEuclideanLin v‖ := by
   rw [modelRed_def, hcon]
 
-/-- Model-reduction condition `\eqref{eq.model_reduction_cond}`. -/
-def ModelRedCond (σ : ℝ) (g : EuclideanSpace ℝ (Fin n ⊕ Fin q))
+/-- Model-reduction condition `(16)`. -/
+@[expose] def ModelRedCond (σ : ℝ) (g : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (c : EuclideanSpace ℝ (Fin q))
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (v u d : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (τ : ℝ) : Prop :=
@@ -131,9 +131,9 @@ theorem modelRedCond_def (σ : ℝ) (g : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     ModelRedCond σ g W c J v u d τ ↔
       modelRed g c J d τ ≥
         (1 / 2 : ℝ) * τ * ⟪u, W.toEuclideanLin u⟫_ℝ + σ * (‖c‖ - ‖c + J.toEuclideanLin v‖) :=
-  Iff.rfl
+  by rfl
 
-/-- Trial merit parameter `τ_k^{trial} ∈ ℝ ∪ {∞}` (`\eqref{eq.pi_trial}`). -/
+/-- Trial merit parameter `τ_k^{trial} ∈ ℝ ∪ {∞}` (`(17)`). -/
 def tauTrialVal (σ : ℝ) (g : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (c : EuclideanSpace ℝ (Fin q))
     (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ) (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ)
     (v u d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) : WithTop ℝ :=
@@ -146,9 +146,9 @@ theorem tauTrialVal_def (σ : ℝ) (g : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     tauTrialVal σ g c J W v u d =
       let denom : ℝ := ⟪g, d⟫_ℝ + (1 / 2 : ℝ) * ⟪u, W.toEuclideanLin u⟫_ℝ
       if denom ≤ 0 then ⊤
-      else ↑((1 - σ) * (‖c‖ - ‖c + J.toEuclideanLin v‖) / denom) := rfl
+      else ↑((1 - σ) * (‖c‖ - ‖c + J.toEuclideanLin v‖) / denom) := by rfl
 
-/-- Merit parameter update rule `\eqref{eq.tau}`. -/
+/-- Merit parameter update rule `(18)`. -/
 def tauStep (σ δτ τPrev : ℝ) (g : EuclideanSpace ℝ (Fin n ⊕ Fin q))
     (c : EuclideanSpace ℝ (Fin q)) (J : Matrix (Fin q) (Fin n ⊕ Fin q) ℝ)
     (W : Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ) (v u d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
@@ -163,7 +163,7 @@ theorem tauStep_def (σ δτ τPrev : ℝ) (g : EuclideanSpace ℝ (Fin n ⊕ Fi
     tauStep σ δτ τPrev g c J W v u d =
       let denom : ℝ := ⟪g, d⟫_ℝ + (1 / 2 : ℝ) * ⟪u, W.toEuclideanLin u⟫_ℝ
       if (τPrev : WithTop ℝ) ≤ tauTrialVal σ g c J W v u d then τPrev
-      else min ((1 - δτ) * τPrev) ((1 - σ) * (‖c‖ - ‖c + J.toEuclideanLin v‖) / denom) := rfl
+      else min ((1 - δτ) * τPrev) ((1 - σ) * (‖c‖ - ‖c + J.toEuclideanLin v‖) / denom) := by rfl
 
 theorem tauStep_le (σ δτ : ℝ) (hδ : 0 ≤ δτ) {τPrev : ℝ} (hτ : 0 ≤ τPrev)
     (g : EuclideanSpace ℝ (Fin n ⊕ Fin q)) (c : EuclideanSpace ℝ (Fin q))
@@ -288,13 +288,13 @@ private lemma exists_eq_of_fold_min_lt {ι : Type*} (S : Finset ι) (b : ℝ) (f
       · obtain ⟨x, hxs, hfx⟩ := ih ((min_eq_right hgt.le).symm ▸ hlt)
         exact ⟨x, Finset.mem_insert_of_mem hxs, (min_eq_right hgt.le).trans hfx⟩
 
-/-- Closed-form maximum step size `α_k^{max} ∈ (0, 1]` satisfying `\eqref{eq.foc}`. -/
+/-- Closed-form maximum step size `α_k^{max} ∈ (0, 1]` satisfying `(19)`. -/
 def fracToBoundaryBound (ηs : ℝ) (ds : EuclideanSpace ℝ (Fin q)) : ℝ :=
   Finset.univ.fold min 1 fun i ↦ if ds i < 0 then -ηs / ds i else 1
 
 theorem fracToBoundaryBound_def (ηs : ℝ) (ds : EuclideanSpace ℝ (Fin q)) :
     fracToBoundaryBound ηs ds = Finset.univ.fold min 1 fun i ↦ if ds i < 0 then -ηs / ds i else 1 :=
-  rfl
+  by rfl
 
 theorem fracToBoundaryBound_pos {ηs : ℝ} (hη : 0 < ηs) (ds : EuclideanSpace ℝ (Fin q)) :
     0 < fracToBoundaryBound ηs ds := by
@@ -310,15 +310,15 @@ theorem fracToBoundaryBound_le_entry (ηs : ℝ) (ds : EuclideanSpace ℝ (Fin q
     fracToBoundaryBound ηs ds ≤ if ds i < 0 then -ηs / ds i else 1 :=
   ((le_fold_min_iff Finset.univ 1 _).mp le_rfl).2 i (Finset.mem_univ i)
 
-/-- Fraction-to-the-boundary maximality predicate `\eqref{eq.foc}`. -/
-def IsFracToBoundary (ηs : ℝ) (s ds : EuclideanSpace ℝ (Fin q)) (αMax : ℝ) : Prop :=
+/-- Fraction-to-the-boundary maximality predicate `(19)`. -/
+@[expose] def IsFracToBoundary (ηs : ℝ) (s ds : EuclideanSpace ℝ (Fin q)) (αMax : ℝ) : Prop :=
   IsGreatest
     {α : ℝ | α ∈ Set.Ioc 0 1 ∧ ∀ i, (1 - ηs) * s i ≤ s i + α * (diagMat s).toEuclideanLin ds i}
     αMax
 
 theorem isFracToBoundary_def (ηs : ℝ) (s ds : EuclideanSpace ℝ (Fin q)) (αMax : ℝ) :
     IsFracToBoundary ηs s ds αMax ↔ IsGreatest {α : ℝ | α ∈ Set.Ioc 0 1 ∧
-      ∀ i, (1 - ηs) * s i ≤ s i + α * (diagMat s).toEuclideanLin ds i} αMax := Iff.rfl
+      ∀ i, (1 - ηs) * s i ≤ s i + α * (diagMat s).toEuclideanLin ds i} αMax := by rfl
 
 theorem neg_etaS_le_mul_of_le_fracToBoundaryBound {ηs α : ℝ} (hη : 0 ≤ ηs) (hα_nn : 0 ≤ α)
     {ds : EuclideanSpace ℝ (Fin q)} (hα_le : α ≤ fracToBoundaryBound ηs ds) (i : Fin q) :
@@ -368,8 +368,8 @@ theorem inv_fracToBoundaryBound_le {ηs : ℝ} (hη : 0 < ηs) (ds : EuclideanSp
   · rw [heq, inv_one]; exact le_max_left _ _
   · exact (inv_fracToBoundaryBound_le_of_lt_one hη hlt).trans (le_max_right _ _)
 
-/-- Relaxed Armijo sufficient-decrease condition `\eqref{eq.armijo}`. -/
-def SatisfiesArmijo (O : NoisyOracle n q) (μ epsF epsC ηφ ζ τ α : ℝ)
+/-- Relaxed Armijo sufficient-decrease condition `(20)`. -/
+@[expose] def SatisfiesArmijo (O : NoisyOracle n q) (μ epsF epsC ηφ ζ τ α : ℝ)
     (z d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) : Prop :=
   let dHat := unscaleDir (primalS z) d
   O.merit μ τ (z + α • dHat) ≤
@@ -383,7 +383,7 @@ theorem satisfiesArmijo_def (O : NoisyOracle n q) (μ epsF epsC ηφ ζ τ α : 
       O.merit μ τ (z + α • unscaleDir (primalS z) d) ≤
         O.merit μ τ z -
           ηφ * α * modelRed (O.barrierGrad μ z) (O.barrierCon z) (O.barrierJac z) d τ +
-          (2 + ζ) * (τ * epsF + epsC) := Iff.rfl
+          (2 + ζ) * (τ * epsF + epsC) := by rfl
 
 theorem exists_armijo_pow_two {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds}
     {X : Set (EuclideanSpace ℝ (Fin n))} {xSeq : ℕ → EuclideanSpace ℝ (Fin n)}
@@ -441,23 +441,24 @@ theorem exists_armijo_pow_two {P : NlpProblem n q} {O : NoisyOracle n q} {ε : N
   rw [satisfiesArmijo_def]
   change O.merit μ τ (z + α • dHat) ≤ O.merit μ τ z - ηφ * α * m + (2 + ζ) * eps; linarith
 
-/-- Componentwise slack reset `s_{k+1} = max(sTrial, -c_I(x_{k+1}))` (`\eqref{eq.slack_reset}`). -/
+/-- Componentwise slack reset `s_{k+1} = max(sTrial, -c_I(x_{k+1}))` (`(21)`). -/
 def slackReset (O : NoisyOracle n q) (xNext : EuclideanSpace ℝ (Fin n))
     (sTrial : EuclideanSpace ℝ (Fin q)) : EuclideanSpace ℝ (Fin q) :=
   WithLp.toLp 2 fun i ↦ max (sTrial i) (-O.cI xNext i)
 
 theorem slackReset_def (O : NoisyOracle n q) (xNext : EuclideanSpace ℝ (Fin n))
     (sTrial : EuclideanSpace ℝ (Fin q)) :
-    slackReset O xNext sTrial = WithLp.toLp 2 fun i ↦ max (sTrial i) (-O.cI xNext i) := rfl
+    slackReset O xNext sTrial = WithLp.toLp 2 fun i ↦ max (sTrial i) (-O.cI xNext i) := by rfl
 
 @[simp, grind =]
 theorem slackReset_apply (O : NoisyOracle n q) (xNext : EuclideanSpace ℝ (Fin n))
     (sTrial : EuclideanSpace ℝ (Fin q)) (i : Fin q) :
-    slackReset O xNext sTrial i = max (sTrial i) (-O.cI xNext i) := rfl
+    slackReset O xNext sTrial i = max (sTrial i) (-O.cI xNext i) := by rfl
 
 theorem le_slackReset (O : NoisyOracle n q) (xNext : EuclideanSpace ℝ (Fin n))
     (sTrial : EuclideanSpace ℝ (Fin q)) (i : Fin q) :
-    sTrial i ≤ slackReset O xNext sTrial i := le_max_left _ _
+    sTrial i ≤ slackReset O xNext sTrial i := by
+  rw [slackReset_apply O xNext sTrial i]; exact le_max_left _ _
 
 theorem pos_slackReset (O : NoisyOracle n q) (xNext : EuclideanSpace ℝ (Fin n))
     {sTrial : EuclideanSpace ℝ (Fin q)} (hs : ∀ i, 0 < sTrial i) (i : Fin q) :

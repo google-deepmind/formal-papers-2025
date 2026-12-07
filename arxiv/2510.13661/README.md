@@ -1,7 +1,9 @@
-# Local Information-Theoretic Security via Euclidean Geometry (`arXiv:2510.13661v1`)
+# Local Information-Theoretic Security via Euclidean Geometry (`arXiv:2510.13661v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Emmanouil M. Athanasakos, Nicholas Kalouptsidis, and Hariprasad
-Manjunath**, *Local Information-Theoretic Security via Euclidean Geometry*, `arXiv:2510.13661v1`
+Manjunath**, *Local Information-Theoretic Security via Euclidean Geometry*, `arXiv:2510.13661v2`
 (2026).
 
 ## Source & Attribution
@@ -9,7 +11,7 @@ Manjunath**, *Local Information-Theoretic Security via Euclidean Geometry*, `arX
 - **Title**: *Local Information-Theoretic Security via Euclidean Geometry*
 - **Author(s)**: Emmanouil M. Athanasakos, Nicholas Kalouptsidis, Hariprasad Manjunath
 - **Copyright**: Copyright © 2026 Emmanouil M. Athanasakos, Nicholas Kalouptsidis, Hariprasad Manjunath (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.13661 (`arXiv:2510.13661v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2510.13661 (`arXiv:2510.13661v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -20,67 +22,32 @@ Manjunath**, *Local Information-Theoretic Security via Euclidean Geometry*, `arX
   `Papers/arxiv_2510_13661.lean`.
 - **Formalization scope & disclosures**: All well-posed definitions, optimization problems,
   assumptions, lemmas, propositions, upstream and independent theorems, and analytical BSWC
-  derivations in `arXiv:2510.13661v1` (`ath_SIC_EIT_v12.tex`) are formalized under standard Lean
+  derivations in `arXiv:2510.13661v2` (`ath_SIC_EIT_v12.tex`) are formalized under standard Lean
   axioms (`propext`, `Classical.choice`, `Quot.sound`), together with standard-Lean-axioms disproof
   theorems and repaired minimization/SDP/commuting formulations for three interrelated
   dual-formulation statements in Section V and Section VII-B (Theorem 8, Theorem 10, and Remark 3)
-  that do not hold as written (see `## Refuted Key Results` and `## Formalization Notes` below; the
-  flawed `max`-sense and non-commuting diagonal-LP claims of Theorem 8, Theorem 10, and Remark 3 are
-  refuted by explicit counterexamples rather than proved as true statements, while their exact
-  repaired formulations and all downstream results are formalized). Purely numerical simulation
-  curves (Section VI-A) and solver tables (Appendix N) are not mathematical theorem statements,
-  while their structural claims (binary-input 1D reduction, BSWC analytical formulas,
-  perfect-secrecy dichotomy, KKT overlap identity, LP vertex attainment, and finite-support
-  invariance for $|\mathcal{U}| \ge 2$) are proved analytically.
+  that do not hold as written (see `## Formalization Notes` below; the flawed `max`-sense and
+  non-commuting diagonal-LP claims of Theorem 8, Theorem 10, and Remark 3 are refuted by explicit
+  counterexamples rather than proved as true statements, while their exact repaired formulations and
+  all downstream results are formalized). Purely numerical simulation curves (Section VI-A) and
+  solver tables (Appendix N) are not mathematical theorem statements, while their structural claims
+  (binary-input 1D reduction, BSWC analytical formulas, perfect-secrecy dichotomy, KKT overlap
+  identity, LP vertex attainment, and finite-support invariance for $|\mathcal{U}| \ge 2$) are
+  proved analytically.
 - **Conventions**: Mutual information (`InformationTheory.channelMutualInfoNat`,
   `InformationTheory.pmfMutualInfo`) and KL divergence (`InformationTheory.discreteKLDiv`) are
   expressed in natural logarithms (nats), matching the paper's Taylor expansion
   $\log(1 + z) = z - z^2/2 + O(z^3)$ in Appendix A (`ath_SIC_EIT_v12.tex:1216`) and bridged to
   `InformationTheory.channelMutualInfo` and `InformationTheory.mutualInfo`.
 
-## Refuted Key Results
-
-Three interrelated dual-formulation statements in Section V and Section VII-B of
-`arXiv:2510.13661v1` (`ath_SIC_EIT_v12.tex`) do not hold as written under the paper's standing
-hypotheses and are refuted by concrete finite-alphabet discrete memoryless wiretap channel
-counterexamples in `Papers/arxiv_2510_13661/Counterexamples.lean`:
-
-- **Section V-C Theorem 8 (`ath_SIC_EIT_v12.tex:837-847`, `arXiv:2510.13661v1`, and Appendix E
-  `ath_SIC_EIT_v12.tex:1488-1521`), `max` vs. `min` optimization sense**: Disproved on the
-  uniform-input Binary Symmetric Wiretap Channel with $\mathrm{BSC}(1/10)$ and $\mathrm{BSC}(1/4)$
-  at $R = 1/2, \Theta = 1/20$ by
-  `Papers.arxiv_2510_13661.bswc_max_boundedLP_ne_approxLocalSecrecyCapacity` and
-  `Papers.arxiv_2510_13661.bswc_max_boundedLP_ne_for_any_genEigenBasis` (where the `max`-LP
-  supremum equals $8/25 \neq 16/125 = C_{\mathrm{SIC}}$).
-- **Section V-C Theorem 8 (`ath_SIC_EIT_v12.tex:837-847`, `arXiv:2510.13661v1`, and Appendix E
-  `ath_SIC_EIT_v12.tex:1506-1518`), non-commuting LMI vs. diagonal LP**: Disproved on a 3-symbol
-  uniform-input non-commuting wiretap channel (`ncBobChannel`, `ncEveChannel`) at
-  $R = 1, \Theta = 421/3136$ by `Papers.arxiv_2510_13661.nc_diagLP_not_sdpDualFeasible` and
-  `Papers.arxiv_2510_13661.nc_diagLP_basis_independent_and_capacity_gap` (where $(\rho, \nu) =
-  (49/304, 0)$ satisfies all diagonal LP constraints for every $\Lambda$-orthonormal generalized
-  eigenbasis yet violates the dual SDP LMI, giving $\mathrm{lpMinOpt} \le 49/304 < 169/784 \le
-  C_{\mathrm{SIC}}$).
-- **Section V-D Theorem 10 (`ath_SIC_EIT_v12.tex:876-896`, `arXiv:2510.13661v1`, and Appendix G
-  `ath_SIC_EIT_v12.tex:1585-1652`) and Section VII-B Remark 3 (`ath_SIC_EIT_v12.tex:1081-1086`,
-  `arXiv:2510.13661v1`)**: Disproved for the `max` regime aggregation
-  $\max\{C_R, C_\Theta, C_{\mathrm{inter}}\}$ by
-  `Papers.arxiv_2510_13661.bswc_max_regimes_ne_approxLocalSecrecyCapacity` ($\max(C_R, C_\Theta) =
-  8/25 \neq 16/125 = C_{\mathrm{SIC}} = \min(C_R, C_\Theta)$).
-- **Downstream results not formalized (depend on refuted Theorem 8, Theorem 10, and Remark 3)**:
-  None beyond the un-repaired `max`-sense and non-commuting diagonal-LP claims refuted by
-  `Papers.arxiv_2510_13661.bswc_max_boundedLP_ne_approxLocalSecrecyCapacity`,
-  `Papers.arxiv_2510_13661.nc_diagLP_not_sdpDualFeasible`, and
-  `Papers.arxiv_2510_13661.bswc_max_regimes_ne_approxLocalSecrecyCapacity` (all subsequent results
-  in Sections V–VII and Appendices C–M hold under the repaired 2-variable SDP dual and commuting
-  diagonal-LP minimization formulations and are formalized in full).
-
 ## Formalization Notes
 
-Two interrelated mathematical discrepancies across Section V and Section VII-B
-(`ath_SIC_EIT_v12.tex:837-899`, `1081-1086`, and Appendices E and G) of `arXiv:2510.13661v1` were
-identified during formalization, accompanied by the standard-Lean-axioms counterexamples listed
-above and exact repaired theorems across `DualityAndKKT.lean`, `CapacityRegimes.lean`, and
-`CommutingChannels.lean`:
+Three interrelated dual-formulation statements in Section V and Section VII-B
+(`ath_SIC_EIT_v12.tex:837-899`, `1081-1086`, and Appendices E and G) of `arXiv:2510.13661v2` do
+not hold as written under the paper's standing hypotheses and are refuted by concrete
+finite-alphabet discrete memoryless wiretap channel counterexamples in
+`Papers/arxiv_2510_13661/Counterexamples.lean`, accompanied by exact repaired theorems across
+`DualityAndKKT.lean`, `CapacityRegimes.lean`, and `CommutingChannels.lean`:
 
 1. **Dual optimization sense (`min` vs. `max`) in Theorem 8, Theorem 10, and Remark 3**
    (`ath_SIC_EIT_v12.tex:837-847, 876-896, 1081-1086`, Appendices E and G):
@@ -101,8 +68,9 @@ above and exact repaired theorems across `DualityAndKKT.lean`, `CapacityRegimes.
      (`bswc_standing_hypotheses`, `bswc_maxEig_and_feasibility_ineq`), and $C_{\mathrm{SIC}} =
      16/125$ (`bswc_approxLocalSecrecyCapacity_eq`), whereas for *every* $\Lambda$-unit generalized
      eigenbasis the `max`-LP supremum and `max{C_R, C_\Theta, C_inter}` both evaluate to $8/25 \neq
-     16/125$ (`bswc_max_boundedLP_ne_approxLocalSecrecyCapacity`,
-     `bswc_max_boundedLP_ne_for_any_genEigenBasis`, `bswc_max_regimes_ne_approxLocalSecrecyCapacity`).
+     16/125$ (`Papers.arxiv_2510_13661.bswc_max_boundedLP_ne_approxLocalSecrecyCapacity`,
+     `Papers.arxiv_2510_13661.bswc_max_boundedLP_ne_for_any_genEigenBasis`,
+     `Papers.arxiv_2510_13661.bswc_max_regimes_ne_approxLocalSecrecyCapacity`).
 2. **Non-commuting LMI vs. diagonal generalized-eigenvector LP constraints** (Theorem 8,
    `ath_SIC_EIT_v12.tex:837-847`, and Appendix E, `ath_SIC_EIT_v12.tex:1506-1518`):
    - Appendix E transforms $-V + \rho I + \nu \Lambda \succeq_{\mathcal{S}^{\perp}} 0$ via
@@ -119,7 +87,8 @@ above and exact repaired theorems across `DualityAndKKT.lean`, `CapacityRegimes.
      $\Lambda$-orthonormal generalized eigenbasis of $(V, \Lambda)$ on $\mathcal{S}^{\perp}$, the
      pair $(\rho, \nu) = (49/304, 0)$ satisfies every diagonal LP constraint while violating the
      dual SDP LMI and giving $\mathrm{lpMinOpt} \le 49/304 < 169/784 \le C_{\mathrm{SIC}}$
-     (`nc_diagLP_not_sdpDualFeasible`, `nc_diagLP_basis_independent_and_capacity_gap`).
+     (`Papers.arxiv_2510_13661.nc_diagLP_not_sdpDualFeasible`,
+     `Papers.arxiv_2510_13661.nc_diagLP_basis_independent_and_capacity_gap`).
 3. **Repaired theorems formalized**:
    - Exact 2-variable SDP minimization duality for general (possibly non-commuting) channels:
      `Papers.arxiv_2510_13661.exists_sdpDual_attained_eq_mixOpt` and
@@ -131,6 +100,13 @@ above and exact repaired theorems across `DualityAndKKT.lean`, `CapacityRegimes.
      `Papers.arxiv_2510_13661.approxLocalSecrecyCapacity_eq_min_regimes_of_commute`,
      `Papers.arxiv_2510_13661.approxLocalSecrecyCapacity_eq_min_of_inter_empty_of_commute`
      (`CommutingChannels.lean`).
+4. **Downstream results not formalized**:
+   - None beyond the un-repaired `max`-sense and non-commuting diagonal-LP claims refuted by
+     `Papers.arxiv_2510_13661.bswc_max_boundedLP_ne_approxLocalSecrecyCapacity`,
+     `Papers.arxiv_2510_13661.nc_diagLP_not_sdpDualFeasible`, and
+     `Papers.arxiv_2510_13661.bswc_max_regimes_ne_approxLocalSecrecyCapacity` (all subsequent results
+     in Sections V–VII and Appendices C–M hold under the repaired 2-variable SDP dual and commuting
+     diagonal-LP minimization formulations and are formalized in full).
 
 ## Module Map
 

@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -41,7 +41,7 @@ import TauCeti.Analysis.Complex.Wirtinger.Holomorphic
 # Sharp Landau-Type Theorem for Poly-Analytic Functions
 
 This module formalizes Theorem 3.1, its sharpness via the extremal function `G_1`, and
-Remarks 3.1–3.2 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v1`) under standard Lean
+Remarks 3.1–3.2 of Allu, Biswas, Mandal, and Yanagihara (`arXiv:2508.17020v2`) under standard Lean
 axioms, establishing the sharp univalence radius `r_0` and schlicht-disk radius `r_1` (both as image
 containment `ball 0 r_1 ⊆ F '' ball 0 r_0` and canonical `Complex.IsSchlichtDisk F 0 r_1`) for
 poly-analytic functions with derivative bounds `|f_0'(z)| < M_0` and `|f_k^{(p_k)}(z)| ≤ M_k`.
@@ -61,7 +61,7 @@ poly-analytic functions with derivative bounds `|f_0'(z)| < M_0` and `|f_k^{(p_k
 ## Source correspondence
 
 Corresponds to Section 3 of `P9_Allu_Biswas_Mandal_Yanagihara.tex`
-(`arXiv:2508.17020v1`):
+(`arXiv:2508.17020v2`):
 - Theorem 3.1 (, lines 194–202) and extremal function `G_1` (, line 201):
   `theorem_3_1_polyAnalytic_landau`, `extremalLogComponent`, `extremalLogComponent_properties`,
   `theorem_3_1_polyAnalytic_landau_sharp`.

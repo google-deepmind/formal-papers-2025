@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Youssef Lazar, "A lattice point counting
    approach for the study of the number of self-avoiding walks on $\mathbb{Z}^{d}$",
-   arXiv:2504.13093v1, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
+   arXiv:2504.13093v2, https://arxiv.org/abs/2504.13093. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalization under standard Lean axioms of Section 3.3 (Lemma `\ref{fourier}` and Proposition
 `\ref{fourierprop}`), the multidimensional Fourier profile of Theorem `\ref{maind}`, and the
 prefactor and global-maximum bounds of Sections 4.2–4.3 of Youssef Lazar's preprint
-`arXiv:2504.13093v1` (*"A lattice point counting approach for the study of the number of
+`arXiv:2504.13093v2` (*"A lattice point counting approach for the study of the number of
 self-avoiding walks on $\mathbb{Z}^{d}$"*), generalized across arbitrary dimension $d \ge 2$,
 walk length $n$, and dilation parameter $0 \le \delta < 1/2$.
 
@@ -75,12 +75,12 @@ walk length $n$, and dilation parameter $0 \le \delta < 1/2$.
 
 ## Formalization Notes
 
-- In Section 3.3 of `arXiv:2504.13093v1` (Lemma `\ref{fourier}`, Proposition `\ref{fourierprop}`,
+- In Section 3.3 of `arXiv:2504.13093v2` (Lemma `\ref{fourier}`, Proposition `\ref{fourierprop}`,
   and Section 4.2), the factor $2^d$ per box $[-l, l]^d$ is omitted, yielding $l^2$ instead of
   $4 l^2$ for $d = 2$ (and $(n!)^2 / k^2$ instead of $4^{n-1} (n!)^2 / k^2$), and the displayed
   formula writes a shifted $j^2 \mathrm{sinc}(2\pi j (\xi_j + \xi_k))\cdots$ factor even at
   $j = 0$, where no $\sigma_0$ integration variable or frequency shift exists.
-- In Theorem `\ref{maind}` of `arXiv:2504.13093v1`, the general-$d$ radial factor omits the
+- In Theorem `\ref{maind}` of `arXiv:2504.13093v2`, the general-$d$ radial factor omits the
   exponent $d/2$ on the ball radii $k - j$ and $1/2$ and keeps $l^2$ in place of $(2 l)^d$; the
   exact $R^{d/2}$ and $(2 l)^d$ factors appear in `fourierIntegral_psiFactor_of_ne_zero`.
 -/

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nurbek Tastan, Stefanos Laskaridis, Martin
    Takac, Karthik Nandakumar, Samuel Horvath, "LoFT: Low-Rank Adaptation That Behaves Like Full
-   Fine-Tuning", arXiv:2505.21289 (v1), https://arxiv.org/abs/2505.21289. Original paper
+   Fine-Tuning", arXiv:2505.21289 (v2), https://arxiv.org/abs/2505.21289. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.NormNum
 # LoFT-Muon and Low-Rank Newton–Schulz5 Orthogonalization
 
 Formalizes Appendix D.1 (*LoFT-Muon*, Algorithms 2–5) of *"LoFT: Low-Rank Adaptation That
-Behaves Like Full Fine-Tuning"* (`arXiv:2505.21289v1`) under standard Lean axioms:
+Behaves Like Full Fine-Tuning"* (`arXiv:2505.21289v2`) under standard Lean axioms:
 
 1. **Low-rank Frobenius norm trace identity**: proves
    `Matrix.matrixFrobNorm (U * Vᵀ) ^ 2 = ((Uᵀ * U) * (Vᵀ * V)).trace` and deduces

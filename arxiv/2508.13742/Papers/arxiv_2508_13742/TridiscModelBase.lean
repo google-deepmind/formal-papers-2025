@@ -26,7 +26,7 @@ Formalizes Knese's rational inner function `φ₃`, the sum-of-squares identity,
 polarization, and the `9`-dimensional Agler model from Section 10
 (`example.tex`) and Section 11
 (`model.tex`) of Agler--Evans--Lykova--Young, *Boundary behavior of
-functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`), and re-exports
+functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`), and re-exports
 `TridiscModelSym`.
 
 ## Source correspondence

@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 /-!
 # Leaf Probability Area and Boundary Integral Reduction
 
-Formalization of the probabilistic disk-hitting integral (`\label{eq:leaf prob}`), 1D
+Formalization of the probabilistic disk-hitting integral (Eq. (13)), 1D
 boundary-jump formula, connection with `TauCeti.signedArea`, and 2D-to-1D Fubini horizontal slice
 reduction from Section 3.1.2 (`prior.tex`) of Mahncke, Ott, Reining, and Wallis, *"Ideal Observer
 for Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v3`), proved under standard Lean axioms.
@@ -37,7 +37,7 @@ for Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v3`), proved under st
 * `closedBallClosed`, `leafHitEq_zero_eq_possiblePos`, `leafHitNonempty_zero_eq_nonEmptyPos`,
   `inclusionProb_eq_integral_volume_possiblePos`,
   `prob_leafHitNonempty_eq_integral_volume_nonEmptyPos`: reduction of leaf-hitting probabilities to
-  radius integrals over `possiblePos` and `nonEmptyPos` (`\label{eq:leaf prob}`).
+  radius integrals over `possiblePos` and `nonEmptyPos` (Eq. (13)).
 * `arcAreaIntegrand`, `integral_arcAreaIntegrand_eq_signedArea`,
   `integral_arcAreaIntegrand_two_pi`, `boundaryJump1D`, `volume_real_eq_sum_boundaryJump1D`,
   `horiz_slice_integral_of_sphereBoundary`: 1D boundary-jump formula, `TauCeti.signedArea`
@@ -45,10 +45,10 @@ for Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v3`), proved under st
 
 ## Source correspondence
 
-* Section 3.1.2 (`prior.tex`): `\label{eq:leaf prob}` (`prior.tex:432, 1264-1284`).
+* Section 3.1.2 (`prior.tex`): Eq. (13) (`prior.tex:432, 843-863`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_05539
 
@@ -68,21 +68,20 @@ lemma closedBallClosed_def :
     closedBallClosed =
       fun (x : EuclideanSpace ℝ (Fin 2)) (r : ℝ) ↦
         (⟨Metric.closedBall x r, Metric.isClosed_closedBall⟩ :
-          Closeds (EuclideanSpace ℝ (Fin 2))) :=
+          Closeds (EuclideanSpace ℝ (Fin 2))) := by
   rfl
 
 @[simp, grind =]
 lemma coe_closedBallClosed (x : EuclideanSpace ℝ (Fin 2)) (r : ℝ) :
-    (closedBallClosed x r : Set (EuclideanSpace ℝ (Fin 2))) = Metric.closedBall x r :=
+    (closedBallClosed x r : Set (EuclideanSpace ℝ (Fin 2))) = Metric.closedBall x r := by
   rfl
 
 @[simp, grind =]
 lemma mem_closedBallClosed_iff {x p : EuclideanSpace ℝ (Fin 2)} {r : ℝ} :
-    p ∈ closedBallClosed x r ↔ p ∈ Metric.closedBall x r :=
-  Iff.rfl
+    p ∈ closedBallClosed x r ↔ p ∈ Metric.closedBall x r := by
+  exact Iff.rfl
 
-/-- Translated disk hitting event matches `possiblePos` (`\label{lem:area of possible positions}`,
-`prior.tex:454`). -/
+/-- Translated disk hitting event matches `possiblePos` (Lemma 1, `prior.tex:454`). -/
 theorem leafHitEq_zero_eq_possiblePos {a v : Finset (EuclideanSpace ℝ (Fin 2))} (hva : v ⊆ a)
     {p : EuclideanSpace ℝ (Fin 2)} {r : ℝ} :
     (translateCloseds p (closedBallClosed 0 r) : Set (EuclideanSpace ℝ (Fin 2))) ∩
@@ -308,7 +307,7 @@ private lemma prob_leaf0_preimage_eq_integral_volume {Ω : Type*} [MeasurableSpa
   · exact intervalIntegral.integral_nonneg hrlt.le fun r _ ↦
       mul_nonneg (hfX_nonneg r) MeasureTheory.measureReal_nonneg
 
-/-- Equation `eq:leaf prob` (`prior.tex:432, 1264-1284`): for circular leaves of radius `rad`
+/-- Eq. (13) (`prior.tex:432, 843-863`): for circular leaves of radius `rad`
 with density `fX` supported on `[rMin, rMax]`, the inclusion probability `Q_{a, 0}(v)` equals
 `|B|⁻¹ ∫_{rMin}^{rMax} fX(r) * |p_{r, v}| dr`. -/
 theorem inclusionProb_eq_integral_volume_possiblePos {Ω : Type*} [MeasurableSpace Ω]
@@ -333,7 +332,7 @@ theorem inclusionProb_eq_integral_volume_possiblePos {Ω : Type*} [MeasurableSpa
     hfX_supp (measurableSet_closeds_inter_eq a v)
     (fun r p ↦ leafHitEq_zero_eq_possiblePos hva) hsub (fun r ↦ isBounded_possiblePos hv r)
 
-/-- Non-empty version of `eq:leaf prob` (`prior.tex:432, 1264-1284`):
+/-- Non-empty version of Eq. (13) (`prior.tex:432, 843-863`):
 `P(L_{a, 0} ≠ ∅) = |B|⁻¹ ∫_{rMin}^{rMax} fX(r) * |\bar{p}_{r, ∅}| dr`. -/
 theorem prob_leafHitNonempty_eq_integral_volume_nonEmptyPos {Ω : Type*} [MeasurableSpace Ω]
     (env : DeadLeavesEnvironment Ω) {rad : Ω → ℝ} {fX : ℝ → ℝ} {rMin rMax : ℝ}
@@ -364,20 +363,20 @@ end LeafProbabilityIntegral
 
 section ArcIntegrandAndBoundaryJump
 
-/-- Boundary area integrand `(1 / 2) * ⟨arcPoint x r t, c • unitDir t⟩ * r` (`prior.tex:1244`,
-1304, 1383). -/
+/-- Boundary area integrand `(1 / 2) * ⟨arcPoint x r t, c • unitDir t⟩ * r` (`prior.tex:824`,
+884, 949). -/
 noncomputable def arcAreaIntegrand (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (r t : ℝ) : ℝ :=
   (1 / 2 : ℝ) * ⟪arcPoint x r t, c • EuclideanGeometry.unitDir t⟫_ℝ * r
 
 lemma arcAreaIntegrand_def :
     arcAreaIntegrand = fun (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (r t : ℝ) ↦
-      (1 / 2 : ℝ) * ⟪arcPoint x r t, c • EuclideanGeometry.unitDir t⟫_ℝ * r :=
+      (1 / 2 : ℝ) * ⟪arcPoint x r t, c • EuclideanGeometry.unitDir t⟫_ℝ * r := by
   rfl
 
 @[simp, grind =]
 lemma arcAreaIntegrand_apply (c : ℝ) (x : EuclideanSpace ℝ (Fin 2)) (r t : ℝ) :
     arcAreaIntegrand c x r t =
-      (1 / 2 : ℝ) * ⟪arcPoint x r t, c • EuclideanGeometry.unitDir t⟫_ℝ * r :=
+      (1 / 2 : ℝ) * ⟪arcPoint x r t, c • EuclideanGeometry.unitDir t⟫_ℝ * r := by
   rfl
 
 /-- Agreement with `arcNormal v x t` when `c = outwardNormalSign v x`. -/
@@ -452,7 +451,7 @@ lemma boundaryJump1D_def :
     boundaryJump1D = fun (S : Set ℝ) (e : ℝ) ↦ by
       classical
       exact (if ∃ δ > 0, Set.Ioo (e - δ) e ⊆ S then (1 : ℝ) else 0) -
-        (if ∃ δ > 0, Set.Ioo e (e + δ) ⊆ S then (1 : ℝ) else 0) :=
+        (if ∃ δ > 0, Set.Ioo e (e + δ) ⊆ S then (1 : ℝ) else 0) := by
   rfl
 
 private lemma open_preconnected_dichotomy {S U : Set ℝ} {E : Finset ℝ}

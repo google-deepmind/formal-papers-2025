@@ -10,34 +10,27 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2507_00863.SystemAndConstraints
-public import Papers.arxiv_2507_00863.VirtualREAPFlow
+public import Papers.arxiv_2507_00863.MPCFormulation
 public import PaperLib.Optimization.Control.Riccati.InfiniteHorizon
 public import PaperLib.Optimization.Control.InvariantSet
-public import PaperLib.Optimization.NonlinearProgramming.ParametricQuadratic.CondensedLQR
 
-import TauCeti.Analysis.Matrix.QuadraticBounds
-import Mathlib.Topology.Order.Compact
+import Mathlib.Analysis.Matrix.PosDef
 
 /-!
-# Finite-Horizon MPC Formulation, DARE Terminal Design, and Closed-Loop REAP Stability
+# DARE Terminal Design, Warm Starting, Acceptance/Rejection, and Closed-Loop REAP Stability
 
-This module formalizes the finite-horizon Model Predictive Control (MPC) optimization problem,
-region of attraction, Discrete Algebraic Riccati Equation (DARE) terminal cost and gain design,
-warm-starting and acceptance/rejection mechanisms, and closed-loop asymptotic stability under
-arbitrary early termination in the REAP-T framework (Amiri and Hosseinzadeh, `arXiv:2507.00863`,
-Sections 2.1, 3.4, 3.6, and 3.8):
+This module builds on `Papers.arxiv_2507_00863.MPCFormulation` to formalize the Discrete
+Algebraic Riccati Equation (DARE) terminal cost and gain design, warm-starting and logic-based
+acceptance/rejection mechanisms, and closed-loop asymptotic stability under arbitrary early
+termination in the REAP-T framework (Amiri and Hosseinzadeh, `arXiv:2507.00863`, Sections 3.4,
+3.6, and 3.8):
 
-1. **Weighted quadratic forms & MPC problem**: `quadWeightNormSq`, `mpcPredState`, `mpcCost`,
-   `IsMPCFeasible`, `regionOfAttraction`, `IsMPCOptimal`, convexity (`convex_mpcFeasibleSet`,
-   `convex_regionOfAttraction`), existence (`exists_mpcOptimal_of_mem_regionOfAttraction`), and
-   uniqueness (`mpcOptimal_unique_on_horizon`).
-2. **DARE & terminal control law**: `dareOperator`, `IsDARE`, `terminalGain`,
+1. **DARE & terminal control law**: `dareOperator`, `IsDARE`, `terminalGain`,
    `terminalControlLaw`, equivalence with Riccati/LQR (`dareOperator_eq_riccatiStep`,
    `isDARE_iff_riccatiStep`, `terminalGain_eq_neg_lqrGain`), closed-loop error & Stein identities
    (`closedLoop_terminalControlLaw_sub`, `steinLinearMap_closedLoop_of_isDARE`), and unique
    stabilizing DARE solution (`existsUnique_stabilizingDARE_of_isControllable`).
-3. **Warm starting, AR mechanism & closed-loop REAP stability**: `warmStartControl`
+2. **Warm starting, AR mechanism & closed-loop REAP stability**: `warmStartControl`
    (`isMPCFeasible_warmStartControl`, `mpcCost_warmStartControl_eq`, `mpcCost_warmStartControl_le`),
    `acceptRejectSelect` (`isMPCFeasible_acceptRejectSelect`, `mpcCost_acceptRejectSelect_le`), and
    `reapClosedLoopTraj` (`reapClosedLoopTraj_feasible`, `reapClosedLoopTraj_cost_antitone`,
@@ -47,21 +40,12 @@ Sections 2.1, 3.4, 3.6, and 3.8):
 
 ## Main declarations
 
-- `quadWeightNormSq`, `quadWeightNormSq_def`, `quadWeightNormSq_apply`, `quadWeightNormSq_nonneg`,
-  `quadWeightNormSq_pos`, `exists_pos_mul_dotProduct_le_quadWeightNormSq`.
-- `mpcPredState`, `mpcPredState_def`, `mpcPredState_zero`, `mpcPredState_succ`,
-  `mpcPredState_sub_steadyState`, `mpcCost`, `mpcCost_def`, `mpcCost_zero`, `mpcCost_succ`,
-  `mpcCost_eq_lqrFiniteCost`, `mpcCost_nonneg`, `mpcCost_eq_zero_at_steadyState`.
-- `IsMPCFeasible`, `isMPCFeasible_def`, `isMPCFeasible_iff`, `regionOfAttraction`,
-  `regionOfAttraction_def`, `mem_regionOfAttraction_iff`, `IsMPCOptimal`, `isMPCOptimal_def`,
-  `isMPCOptimal_iff`, `convex_mpcFeasibleSet`, `convex_regionOfAttraction`,
-  `exists_mpcOptimal_of_mem_regionOfAttraction`, `mpcOptimal_unique_on_horizon`.
 - `dareOperator`, `dareOperator_def`, `dareOperator_apply`, `IsDARE`, `isDARE_def`, `isDARE_iff`,
   `terminalGain`, `terminalGain_def`, `terminalGain_apply`, `terminalControlLaw`,
   `terminalControlLaw_def`, `terminalControlLaw_apply`, `dareOperator_eq_riccatiStep`,
   `isDARE_iff_riccatiStep`, `terminalGain_eq_neg_lqrGain`, `closedLoop_terminalControlLaw_sub`,
   `steinLinearMap_closedLoop_of_isDARE`, `posSemidef_steinLinearMap_sub_of_isDARE`,
-  `existsUnique_stabilizingDARE_of_isControllable`.
+  `existsUnique_stabilizingDARE_of_isControllable`, `posDef_stabilizingDARE_of_isObservable`.
 - `warmStartControl`, `warmStartControl_def`, `warmStartControl_apply`,
   `isMPCFeasible_warmStartControl`, `mpcCost_warmStartControl_eq`, `mpcCost_warmStartControl_le`,
   `acceptRejectSelect`, `acceptRejectSelect_def`, `acceptRejectSelect_apply`,
@@ -70,7 +54,8 @@ Sections 2.1, 3.4, 3.6, and 3.8):
   `reapClosedLoopTraj_feasible`, `reapClosedLoopTraj_cost_antitone`,
   `reapClosedLoopTraj_summable_stateError_sq`, `tendsto_reapClosedLoopTraj_steadyState`,
   `tendsto_reapClosedLoopTraj_output`, `tendsto_reapClosedLoopTraj_output_of_D_eq_zero`,
-  `exists_reapClosedLoop_witness`.
+  `exists_reapClosedLoop_witness`, `not_isSchurStable_dare_of_not_detectable`,
+  `not_tendsto_output_of_not_posDef_Qu`.
 
 ## Source correspondence
 
@@ -87,511 +72,27 @@ Corresponds to `mainarXive.tex`:
 
 ## Formalization Notes
 
-None.
+Where `mainarXive.tex` (Section 2.1) states generically that $Q_x, Q_u, Q_N$ are positive
+semi-definite, DARE stabilization and closed-loop output convergence require $Q_u \succ 0$ and
+detectability of $(A, Q_x)$ (automatically satisfied when $Q_x \succ 0$); counterexamples for
+non-detectable $Q_x = 0$ and singular $Q_u = 0$ are formalized in
+`not_isSchurStable_dare_of_not_detectable` and `not_tendsto_output_of_not_posDef_Qu`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Set
 open scoped Topology Matrix
 
 namespace Papers.arxiv_2507_00863
 
-/-! ### 1. Weighted Quadratic Forms and Finite-Horizon MPC Problem -/
-
-section WeightedQuadratic
-
-/-- Weighted squared Euclidean norm $\|v\|_Q^2 = v^\top Q v$ on `d → ℝ`. -/
-def quadWeightNormSq {d : Type*} [Fintype d] (Q : Matrix d d ℝ) (v : d → ℝ) : ℝ := v ⬝ᵥ (Q *ᵥ v)
-
-/-- Definitional unfolding of `quadWeightNormSq`. -/
-theorem quadWeightNormSq_def {d : Type*} [Fintype d] (Q : Matrix d d ℝ) (v : d → ℝ) :
-    quadWeightNormSq Q v = v ⬝ᵥ (Q *ᵥ v) := rfl
-
-/-- Pointwise evaluation of `quadWeightNormSq`. -/
-@[simp, grind =]
-lemma quadWeightNormSq_apply {d : Type*} [Fintype d] (Q : Matrix d d ℝ) (v : d → ℝ) :
-    quadWeightNormSq Q v = v ⬝ᵥ (Q *ᵥ v) := rfl
-
-lemma quadWeightNormSq_zero {d : Type*} [Fintype d] (Q : Matrix d d ℝ) :
-    quadWeightNormSq Q 0 = 0 := by simp [quadWeightNormSq_apply]
-
-lemma quadWeightNormSq_zero_matrix {d : Type*} [Fintype d] (v : d → ℝ) :
-    quadWeightNormSq (0 : Matrix d d ℝ) v = 0 := by simp [quadWeightNormSq_apply]
-
-private lemma posDef_one_fin (k : ℕ) : (1 : Matrix (Fin k) (Fin k) ℝ).PosDef := by
-  refine Matrix.PosDef.of_dotProduct_mulVec_pos Matrix.isHermitian_one fun x hx ↦ ?_
-  have hex : ∃ i, x i ≠ 0 := by by_contra h; push Not at h; exact hx (funext h)
-  obtain ⟨i, hi⟩ := hex
-  simpa [dotProduct] using Finset.sum_pos' (fun j _ ↦ mul_self_nonneg (x j))
-    ⟨i, Finset.mem_univ i, mul_self_pos.mpr hi⟩
-
-/-- Nonnegativity of `quadWeightNormSq Q v` when `Q` is positive semidefinite. -/
-theorem quadWeightNormSq_nonneg {d : Type*} [Fintype d] {Q : Matrix d d ℝ}
-    (hQ : Q.PosSemidef) (v : d → ℝ) : 0 ≤ quadWeightNormSq Q v := by
-  simpa only [quadWeightNormSq_apply, star_trivial] using hQ.dotProduct_mulVec_nonneg v
-
-/-- Strict positivity of `quadWeightNormSq Q v` when `Q` is positive definite and `v ≠ 0`. -/
-theorem quadWeightNormSq_pos {d : Type*} [Fintype d] {Q : Matrix d d ℝ}
-    (hQ : Q.PosDef) {v : d → ℝ} (hv : v ≠ 0) : 0 < quadWeightNormSq Q v := by
-  simpa only [quadWeightNormSq_apply, star_trivial] using hQ.dotProduct_mulVec_pos hv
-
-/-- Uniform positive coercivity lower bound $\mu (v \cdot v) \le \|v\|_Q^2$ for a positive
-definite matrix `Q`. -/
-theorem exists_pos_mul_dotProduct_le_quadWeightNormSq {d : Type*} [Fintype d]
-    {Q : Matrix d d ℝ} (hQ : Q.PosDef) :
-    ∃ μ > 0, ∀ v : d → ℝ, μ * (v ⬝ᵥ v) ≤ quadWeightNormSq Q v := by
-  classical
-  obtain ⟨μ, _, hμ, _, hbds⟩ :=
-    TauCeti.exists_uniform_quadratic_bounds (X := Unit) (fun _ ↦ Q) continuous_const fun _ ↦ hQ
-  refine ⟨μ, hμ, fun v ↦ ?_⟩
-  have hnorm_sq : ‖(WithLp.toLp 2 v : EuclideanSpace ℝ d)‖ ^ 2 = v ⬝ᵥ v := by
-    simpa [dotProduct, sq] using EuclideanSpace.real_norm_sq_eq (WithLp.toLp 2 v)
-  simpa [quadWeightNormSq_apply, hnorm_sq, Matrix.toQuadraticForm'_apply] using
-    (hbds () (WithLp.toLp 2 v)).1
-
-private lemma quadWeightNormSq_mulVec {a b : Type*} [Fintype a] [Fintype b]
-    (S : Matrix a a ℝ) (M : Matrix a b ℝ) (v : b → ℝ) :
-    quadWeightNormSq S (M *ᵥ v) = quadWeightNormSq (Mᵀ * S * M) v := by
-  rw [quadWeightNormSq_apply, quadWeightNormSq_apply, Matrix.mul_assoc, ← Matrix.mulVec_mulVec,
-    ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec v Mᵀ (S *ᵥ (M *ᵥ v)),
-    Matrix.vecMul_transpose]
-
-private lemma quadWeightNormSq_convex_combo_eq {d : Type*} [Fintype d]
-    {Q : Matrix d d ℝ} (hQ : Q.IsSymm) (u v : d → ℝ) {a b : ℝ} (hab : a + b = 1) :
-    a * quadWeightNormSq Q u + b * quadWeightNormSq Q v -
-        quadWeightNormSq Q (a • u + b • v) =
-      a * b * quadWeightNormSq Q (u - v) := by
-  have hsym : u ⬝ᵥ (Q *ᵥ v) = v ⬝ᵥ (Q *ᵥ u) := hQ.dotProduct_mulVec_comm
-  simp only [quadWeightNormSq_apply, Matrix.mulVec_add, Matrix.mulVec_sub, Matrix.mulVec_smul,
-    add_dotProduct, sub_dotProduct, dotProduct_add, dotProduct_sub, smul_dotProduct,
-    dotProduct_smul, smul_eq_mul, hsym]
-  have ha : a = 1 - b := eq_sub_of_add_eq hab
-  subst ha
-  ring
-
-private lemma continuous_mulVec_comp {a b E : Type*} [Fintype b] [TopologicalSpace E]
-    (M : Matrix a b ℝ) {g : E → b → ℝ} (hg : Continuous g) : Continuous (fun z ↦ M *ᵥ g z) :=
-  continuous_pi fun _ ↦
-    continuous_finsetSum _ fun j _ ↦ continuous_const.mul ((continuous_apply j).comp hg)
-
-private lemma continuous_quadWeightNormSq_comp {d E : Type*} [Fintype d] [TopologicalSpace E]
-    (Q : Matrix d d ℝ) {g : E → d → ℝ} (hg : Continuous g) :
-    Continuous (fun z ↦ quadWeightNormSq Q (g z)) := by
-  simp only [quadWeightNormSq_apply]
-  exact continuous_finsetSum _ fun i _ ↦
-    ((continuous_apply i).comp hg).mul ((continuous_apply i).comp (continuous_mulVec_comp Q hg))
-
-end WeightedQuadratic
-
-section MPCProblem
-
-/-- Predicted state $\hat{x}(s|k)$ at horizon step `s` starting from initial state `x₀` under
-control sequence `u`. -/
-def mpcPredState {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (x₀ : n → ℝ) (u : ℕ → p → ℝ) (s : ℕ) : n → ℝ :=
-  sys.stateTraj x₀ u s
-
-/-- Definitional unfolding of `mpcPredState`. -/
-theorem mpcPredState_def {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (x₀ : n → ℝ) (u : ℕ → p → ℝ) (s : ℕ) :
-    mpcPredState sys x₀ u s = sys.stateTraj x₀ u s := rfl
-
-/-- Initial condition $\hat{x}(0|k) = x_0$ for `mpcPredState`. -/
-@[simp, grind =]
-lemma mpcPredState_zero {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (x₀ : n → ℝ) (u : ℕ → p → ℝ) :
-    mpcPredState sys x₀ u 0 = x₀ := rfl
-
-/-- One-step prediction recursion $\hat{x}(s+1|k) = A \hat{x}(s|k) + B u(s|k)$ for
-`mpcPredState`. -/
-@[simp, grind =]
-lemma mpcPredState_succ {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (x₀ : n → ℝ) (u : ℕ → p → ℝ) (s : ℕ) :
-    mpcPredState sys x₀ u (s + 1) = sys.A *ᵥ mpcPredState sys x₀ u s + sys.B *ᵥ u s := rfl
-
-/-- Relative to a steady-state configuration `(xr, ur)`, the predicted state error
-`mpcPredState sys x₀ u s - xr` equals the linear trajectory from `x₀ - xr` driven by
-`k ↦ u k - ur`. -/
-theorem mpcPredState_sub_steadyState {n p m : Type*} [Fintype n] [Fintype p]
-    {sys : DiscreteLTISystem n p m} {r : m → ℝ} {xr : n → ℝ} {ur : p → ℝ}
-    (hss : IsSteadyState sys r xr ur) (x₀ : n → ℝ) (u : ℕ → p → ℝ) (s : ℕ) :
-    mpcPredState sys x₀ u s - xr =
-      Matrix.controlTrajectory sys.A sys.B (x₀ - xr) (fun k ↦ u k - ur) s := by
-  have hconst := stateTraj_eq_const_of_isSteadyState hss s
-  rw [mpcPredState_def]; nth_rw 1 [← hconst]
-  rw [DiscreteLTISystem.stateTraj_def, DiscreteLTISystem.stateTraj_def]
-  exact (Matrix.controlTrajectory_sub sys.A sys.B x₀ xr u (fun _ ↦ ur) s).symm
-
-private lemma mpcPredState_convex_comb {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (x₁ x₂ : n → ℝ) (u₁ u₂ : ℕ → p → ℝ) (a b : ℝ) (s : ℕ) :
-    mpcPredState sys (a • x₁ + b • x₂) (a • u₁ + b • u₂) s =
-      a • mpcPredState sys x₁ u₁ s + b • mpcPredState sys x₂ u₂ s := by
-  simp only [mpcPredState_def, DiscreteLTISystem.stateTraj_def, Matrix.controlTrajectory_add,
-    Matrix.controlTrajectory_smul]
-
-private lemma mpcPredState_congr {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (x₀ : n → ℝ) {u v : ℕ → p → ℝ} {s : ℕ}
-    (huv : ∀ k < s, u k = v k) : mpcPredState sys x₀ u s = mpcPredState sys x₀ v s :=
-  Matrix.controlTrajectory_congr huv
-
-/-- Finite-horizon MPC tracking cost functional with horizon `N`, state weight `Qx`, input weight
-`Qu`, terminal weight `QN`, and target steady-state configuration `(xr, ur)`. -/
-def mpcCost {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
-    (QN : Matrix n n ℝ) (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) (u : ℕ → p → ℝ) : ℝ :=
-  (∑ s ∈ Finset.range N, quadWeightNormSq Qx (mpcPredState sys x₀ u s - xr)) +
-    (∑ s ∈ Finset.range N, quadWeightNormSq Qu (u s - ur)) +
-    quadWeightNormSq QN (mpcPredState sys x₀ u N - xr)
-
-/-- Definitional unfolding of `mpcCost`. -/
-theorem mpcCost_def {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
-    (QN : Matrix n n ℝ) (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) (u : ℕ → p → ℝ) :
-    mpcCost sys Qx Qu QN N x₀ xr ur u =
-      (∑ s ∈ Finset.range N, quadWeightNormSq Qx (mpcPredState sys x₀ u s - xr)) +
-        (∑ s ∈ Finset.range N, quadWeightNormSq Qu (u s - ur)) +
-        quadWeightNormSq QN (mpcPredState sys x₀ u N - xr) := rfl
-
-/-- At horizon `N = 0`, `mpcCost` reduces to the terminal weighted norm squared
-`quadWeightNormSq QN (x₀ - xr)`. -/
-@[simp, grind =]
-lemma mpcCost_zero {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
-    (QN : Matrix n n ℝ) (x₀ xr : n → ℝ) (ur : p → ℝ) (u : ℕ → p → ℝ) :
-    mpcCost sys Qx Qu QN 0 x₀ xr ur u = quadWeightNormSq QN (x₀ - xr) := by simp [mpcCost_def]
-
-/-- Horizon-extension recursion for `mpcCost` at `N + 1`. -/
-theorem mpcCost_succ {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
-    (QN : Matrix n n ℝ) (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) (u : ℕ → p → ℝ) :
-    mpcCost sys Qx Qu QN (N + 1) x₀ xr ur u =
-      (∑ s ∈ Finset.range N, quadWeightNormSq Qx (mpcPredState sys x₀ u s - xr)) +
-        quadWeightNormSq Qx (mpcPredState sys x₀ u N - xr) +
-        ((∑ s ∈ Finset.range N, quadWeightNormSq Qu (u s - ur)) +
-          quadWeightNormSq Qu (u N - ur)) +
-        quadWeightNormSq QN (mpcPredState sys x₀ u (N + 1) - xr) := by
-  rw [mpcCost_def, Finset.sum_range_succ, Finset.sum_range_succ]
-
-/-- At any steady-state configuration `(r, xr, ur)`, `mpcCost` equals `Matrix.lqrFiniteCost` on the
-shifted error state `x₀ - xr` and shifted control sequence `fun k ↦ u k - ur`. -/
-theorem mpcCost_eq_lqrFiniteCost {n p m : Type*} [Fintype n] [Fintype p]
-    {sys : DiscreteLTISystem n p m} {r : m → ℝ} {xr : n → ℝ} {ur : p → ℝ}
-    (hss : IsSteadyState sys r xr ur) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ) (QN : Matrix n n ℝ)
-    (N : ℕ) (x₀ : n → ℝ) (u : ℕ → p → ℝ) :
-    mpcCost sys Qx Qu QN N x₀ xr ur u =
-      Matrix.lqrFiniteCost sys.A sys.B Qx Qu QN N (x₀ - xr) (fun k ↦ u k - ur) := by
-  rw [mpcCost_def, Matrix.lqrFiniteCost_def, ← Finset.sum_add_distrib]
-  simp_rw [mpcPredState_sub_steadyState hss, quadWeightNormSq_apply]
-
-/-- Nonnegativity of `mpcCost` whenever `Qx`, `Qu`, and `QN` are positive semidefinite. -/
-theorem mpcCost_nonneg {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) {Qx : Matrix n n ℝ} {Qu : Matrix p p ℝ} {QN : Matrix n n ℝ}
-    (hQx : Qx.PosSemidef) (hQu : Qu.PosSemidef) (hQN : QN.PosSemidef)
-    (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) (u : ℕ → p → ℝ) :
-    0 ≤ mpcCost sys Qx Qu QN N x₀ xr ur u := by
-  rw [mpcCost_def]
-  exact add_nonneg (add_nonneg (Finset.sum_nonneg fun _ _ ↦ quadWeightNormSq_nonneg hQx _)
-    (Finset.sum_nonneg fun _ _ ↦ quadWeightNormSq_nonneg hQu _)) (quadWeightNormSq_nonneg hQN _)
-
-/-- At a steady-state configuration `(r, xr, ur)` under constant input `ur`, `mpcCost` vanishes. -/
-theorem mpcCost_eq_zero_at_steadyState {n p m : Type*} [Fintype n] [Fintype p]
-    {sys : DiscreteLTISystem n p m} {r : m → ℝ} {xr : n → ℝ} {ur : p → ℝ}
-    (hss : IsSteadyState sys r xr ur) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
-    (QN : Matrix n n ℝ) (N : ℕ) : mpcCost sys Qx Qu QN N xr xr ur (fun _ ↦ ur) = 0 := by
-  have hpred : ∀ s, mpcPredState sys xr (fun _ ↦ ur) s = xr := fun s ↦
-    mpcPredState_def sys xr (fun _ ↦ ur) s ▸ stateTraj_eq_const_of_isSteadyState hss s
-  simp [mpcCost_def, hpred]
-
-private lemma mpcCost_congr {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ) (QN : Matrix n n ℝ)
-    (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) {u v : ℕ → p → ℝ} (huv : ∀ s < N, u s = v s) :
-    mpcCost sys Qx Qu QN N x₀ xr ur u = mpcCost sys Qx Qu QN N x₀ xr ur v := by
-  rw [mpcCost_def, mpcCost_def]
-  have hstate : ∀ s ≤ N, mpcPredState sys x₀ u s = mpcPredState sys x₀ v s := fun s hs ↦
-    mpcPredState_congr sys x₀ fun k hk ↦ huv k (lt_of_lt_of_le hk hs)
-  have h1 : (∑ s ∈ Finset.range N, quadWeightNormSq Qx (mpcPredState sys x₀ u s - xr)) =
-      ∑ s ∈ Finset.range N, quadWeightNormSq Qx (mpcPredState sys x₀ v s - xr) :=
-    Finset.sum_congr rfl fun s hs ↦ by rw [hstate s (Finset.mem_range.mp hs).le]
-  have h2 : (∑ s ∈ Finset.range N, quadWeightNormSq Qu (u s - ur)) =
-      ∑ s ∈ Finset.range N, quadWeightNormSq Qu (v s - ur) :=
-    Finset.sum_congr rfl fun s hs ↦ by rw [huv s (Finset.mem_range.mp hs)]
-  rw [h1, h2, hstate N le_rfl]
-
-private lemma sum_quadWeightNormSq_convex_combo_eq {d : Type*} [Fintype d]
-    {Q : Matrix d d ℝ} (hQ : Q.IsSymm) (f g : ℕ → d → ℝ) (N : ℕ) {a b : ℝ} (hab : a + b = 1) :
-    a * (∑ s ∈ Finset.range N, quadWeightNormSq Q (f s)) +
-        b * (∑ s ∈ Finset.range N, quadWeightNormSq Q (g s)) -
-        (∑ s ∈ Finset.range N, quadWeightNormSq Q (a • f s + b • g s)) =
-      a * b * ∑ s ∈ Finset.range N, quadWeightNormSq Q (f s - g s) := by
-  rw [Finset.mul_sum, Finset.mul_sum, Finset.mul_sum, ← Finset.sum_add_distrib,
-    ← Finset.sum_sub_distrib]
-  exact Finset.sum_congr rfl fun s _ ↦ quadWeightNormSq_convex_combo_eq hQ _ _ hab
-
-private lemma mpcCost_convex_combo_eq {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) {Qx : Matrix n n ℝ} {Qu : Matrix p p ℝ}
-    {QN : Matrix n n ℝ} (hQx : Qx.IsSymm) (hQu : Qu.IsSymm) (hQN : QN.IsSymm)
-    (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) (u₁ u₂ : ℕ → p → ℝ)
-    {a b : ℝ} (hab : a + b = 1) :
-    a * mpcCost sys Qx Qu QN N x₀ xr ur u₁ + b * mpcCost sys Qx Qu QN N x₀ xr ur u₂ -
-        mpcCost sys Qx Qu QN N x₀ xr ur (a • u₁ + b • u₂) =
-      a * b *
-        ((∑ s ∈ Finset.range N,
-            quadWeightNormSq Qx (mpcPredState sys x₀ u₁ s - mpcPredState sys x₀ u₂ s)) +
-          (∑ s ∈ Finset.range N, quadWeightNormSq Qu (u₁ s - u₂ s)) +
-          quadWeightNormSq QN (mpcPredState sys x₀ u₁ N - mpcPredState sys x₀ u₂ N)) := by
-  have hx_comb : ∀ s, mpcPredState sys x₀ (a • u₁ + b • u₂) s - xr =
-      a • (mpcPredState sys x₀ u₁ s - xr) + b • (mpcPredState sys x₀ u₂ s - xr) := fun s ↦ by
-    have hx₀ : x₀ = a • x₀ + b • x₀ := by rw [← add_smul, hab, one_smul]
-    have hxr : xr = a • xr + b • xr := by rw [← add_smul, hab, one_smul]
-    nth_rw 1 [hx₀, hxr]; rw [mpcPredState_convex_comb, smul_sub, smul_sub]; abel
-  have hu_comb : ∀ s, (a • u₁ + b • u₂) s - ur = a • (u₁ s - ur) + b • (u₂ s - ur) := fun s ↦ by
-    have hur : ur = a • ur + b • ur := by rw [← add_smul, hab, one_smul]
-    simp only [Pi.add_apply, Pi.smul_apply]; nth_rw 1 [hur]; rw [smul_sub, smul_sub]; abel
-  have hstate := sum_quadWeightNormSq_convex_combo_eq hQx
-    (fun s ↦ mpcPredState sys x₀ u₁ s - xr) (fun s ↦ mpcPredState sys x₀ u₂ s - xr) N hab
-  have hinput := sum_quadWeightNormSq_convex_combo_eq hQu
-    (fun s ↦ u₁ s - ur) (fun s ↦ u₂ s - ur) N hab
-  simp_rw [← hx_comb, sub_sub_sub_cancel_right] at hstate
-  simp_rw [← hu_comb, sub_sub_sub_cancel_right] at hinput
-  have hterm :
-      a * quadWeightNormSq QN (mpcPredState sys x₀ u₁ N - xr) +
-          b * quadWeightNormSq QN (mpcPredState sys x₀ u₂ N - xr) -
-          quadWeightNormSq QN (mpcPredState sys x₀ (a • u₁ + b • u₂) N - xr) =
-        a * b * quadWeightNormSq QN (mpcPredState sys x₀ u₁ N - mpcPredState sys x₀ u₂ N) := by
-    rw [hx_comb N, quadWeightNormSq_convex_combo_eq hQN _ _ hab, sub_sub_sub_cancel_right]
-  rw [mpcCost_def, mpcCost_def, mpcCost_def]
-  linarith
-
-/-- Feasibility predicate for the finite-horizon MPC problem at initial state `x₀` and reference
-`r`: stage states lie in `X`, stage inputs lie in `U`, and `(x(N|k), r) ∈ Ω`. -/
-def IsMPCFeasible {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ))
-    (Ω : Set ((n → ℝ) × (m → ℝ))) (N : ℕ) (x₀ : n → ℝ) (r : m → ℝ) (u : ℕ → p → ℝ) : Prop :=
-  (∀ s < N, mpcPredState sys x₀ u s ∈ X ∧ u s ∈ U) ∧ (mpcPredState sys x₀ u N, r) ∈ Ω
-
-/-- Definitional unfolding of `IsMPCFeasible`. -/
-theorem isMPCFeasible_def {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ))
-    (Ω : Set ((n → ℝ) × (m → ℝ))) (N : ℕ) (x₀ : n → ℝ) (r : m → ℝ) (u : ℕ → p → ℝ) :
-    IsMPCFeasible sys X U Ω N x₀ r u =
-      ((∀ s < N, mpcPredState sys x₀ u s ∈ X ∧ u s ∈ U) ∧ (mpcPredState sys x₀ u N, r) ∈ Ω) := rfl
-
-/-- Equivalence characterization of `IsMPCFeasible`. -/
-@[simp, grind =]
-lemma isMPCFeasible_iff {n p m : Type*} [Fintype n] [Fintype p]
-    {sys : DiscreteLTISystem n p m} {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} {N : ℕ} {x₀ : n → ℝ} {r : m → ℝ} {u : ℕ → p → ℝ} :
-    IsMPCFeasible sys X U Ω N x₀ r u ↔
-      (∀ s < N, mpcPredState sys x₀ u s ∈ X ∧ u s ∈ U) ∧ (mpcPredState sys x₀ u N, r) ∈ Ω := Iff.rfl
-
-/-- Region of attraction of the finite-horizon MPC problem: the set of initial states `x₀`
-admitting at least one feasible control sequence `u`. -/
-def regionOfAttraction {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ))
-    (Ω : Set ((n → ℝ) × (m → ℝ))) (N : ℕ) (r : m → ℝ) : Set (n → ℝ) :=
-  {x₀ | ∃ u, IsMPCFeasible sys X U Ω N x₀ r u}
-
-/-- Definitional unfolding of `regionOfAttraction`. -/
-theorem regionOfAttraction_def {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ))
-    (Ω : Set ((n → ℝ) × (m → ℝ))) (N : ℕ) (r : m → ℝ) :
-    regionOfAttraction sys X U Ω N r = {x₀ | ∃ u, IsMPCFeasible sys X U Ω N x₀ r u} := rfl
-
-/-- Membership characterization for `regionOfAttraction`. -/
-@[simp, grind =]
-lemma mem_regionOfAttraction_iff {n p m : Type*} [Fintype n] [Fintype p]
-    {sys : DiscreteLTISystem n p m} {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} {N : ℕ} {r : m → ℝ} {x₀ : n → ℝ} :
-    x₀ ∈ regionOfAttraction sys X U Ω N r ↔ ∃ u, IsMPCFeasible sys X U Ω N x₀ r u := Iff.rfl
-
-/-- Global optimality predicate for the finite-horizon MPC problem. -/
-def IsMPCOptimal {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ))
-    (Ω : Set ((n → ℝ) × (m → ℝ))) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ) (QN : Matrix n n ℝ)
-    (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) (r : m → ℝ) (uStar : ℕ → p → ℝ) : Prop :=
-  IsMPCFeasible sys X U Ω N x₀ r uStar ∧
-    ∀ u, IsMPCFeasible sys X U Ω N x₀ r u →
-      mpcCost sys Qx Qu QN N x₀ xr ur uStar ≤ mpcCost sys Qx Qu QN N x₀ xr ur u
-
-/-- Definitional unfolding of `IsMPCOptimal`. -/
-theorem isMPCOptimal_def {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) (X : Set (n → ℝ)) (U : Set (p → ℝ))
-    (Ω : Set ((n → ℝ) × (m → ℝ))) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ) (QN : Matrix n n ℝ)
-    (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ) (r : m → ℝ) (uStar : ℕ → p → ℝ) :
-    IsMPCOptimal sys X U Ω Qx Qu QN N x₀ xr ur r uStar =
-      (IsMPCFeasible sys X U Ω N x₀ r uStar ∧
-        ∀ u, IsMPCFeasible sys X U Ω N x₀ r u →
-          mpcCost sys Qx Qu QN N x₀ xr ur uStar ≤ mpcCost sys Qx Qu QN N x₀ xr ur u) := rfl
-
-/-- Equivalence characterization of `IsMPCOptimal`. -/
-@[simp, grind =]
-lemma isMPCOptimal_iff {n p m : Type*} [Fintype n] [Fintype p]
-    {sys : DiscreteLTISystem n p m} {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} {Qx : Matrix n n ℝ} {Qu : Matrix p p ℝ}
-    {QN : Matrix n n ℝ} {N : ℕ} {x₀ xr : n → ℝ} {ur : p → ℝ} {r : m → ℝ}
-    {uStar : ℕ → p → ℝ} :
-    IsMPCOptimal sys X U Ω Qx Qu QN N x₀ xr ur r uStar ↔
-      IsMPCFeasible sys X U Ω N x₀ r uStar ∧
-        ∀ u, IsMPCFeasible sys X U Ω N x₀ r u →
-          mpcCost sys Qx Qu QN N x₀ xr ur uStar ≤ mpcCost sys Qx Qu QN N x₀ xr ur u := Iff.rfl
-
-private lemma isMPCFeasible_convex_comb {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} {r : m → ℝ}
-    (hX : Convex ℝ X) (hU : Convex ℝ U) (hΩ : Convex ℝ {x | (x, r) ∈ Ω})
-    {N : ℕ} {x₁ x₂ : n → ℝ} {u₁ u₂ : ℕ → p → ℝ}
-    (h₁ : IsMPCFeasible sys X U Ω N x₁ r u₁) (h₂ : IsMPCFeasible sys X U Ω N x₂ r u₂)
-    {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hab : a + b = 1) :
-    IsMPCFeasible sys X U Ω N (a • x₁ + b • x₂) r (a • u₁ + b • u₂) := by
-  rw [isMPCFeasible_iff] at h₁ h₂ ⊢
-  refine ⟨fun s hs ↦ ⟨?_, hU (h₁.1 s hs).2 (h₂.1 s hs).2 ha hb hab⟩, ?_⟩
-  · rw [mpcPredState_convex_comb]
-    exact hX (h₁.1 s hs).1 (h₂.1 s hs).1 ha hb hab
-  · change mpcPredState sys (a • x₁ + b • x₂) (a • u₁ + b • u₂) N ∈ {x | (x, r) ∈ Ω}
-    rw [mpcPredState_convex_comb]
-    exact hΩ h₁.2 h₂.2 ha hb hab
-
-/-- Convexity of the MPC feasible control set at a fixed initial state `x₀`. -/
-theorem convex_mpcFeasibleSet {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} (N : ℕ) (x₀ : n → ℝ) {r : m → ℝ}
-    (hX : Convex ℝ X) (hU : Convex ℝ U) (hΩ : Convex ℝ {x | (x, r) ∈ Ω}) :
-    Convex ℝ {u : ℕ → p → ℝ | IsMPCFeasible sys X U Ω N x₀ r u} := by
-  intro u₁ hu₁ u₂ hu₂ a b ha hb hab
-  have hx₀ : a • x₀ + b • x₀ = x₀ := by rw [← add_smul, hab, one_smul]
-  have hcomb := isMPCFeasible_convex_comb sys hX hU hΩ hu₁ hu₂ ha hb hab
-  rwa [hx₀] at hcomb
-
-/-- Convexity of the MPC region of attraction `regionOfAttraction sys X U Ω N r`. -/
-theorem convex_regionOfAttraction {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} (N : ℕ) {r : m → ℝ}
-    (hX : Convex ℝ X) (hU : Convex ℝ U) (hΩ : Convex ℝ {x | (x, r) ∈ Ω}) :
-    Convex ℝ (regionOfAttraction sys X U Ω N r) := by
-  rintro x₁ ⟨u₁, hu₁⟩ x₂ ⟨u₂, hu₂⟩ a b ha hb hab
-  exact ⟨a • u₁ + b • u₂, isMPCFeasible_convex_comb sys hX hU hΩ hu₁ hu₂ ha hb hab⟩
-
-private def unstackFinControl {p : Type*} (N : ℕ) (v : Fin N → p → ℝ) (s : ℕ) : p → ℝ :=
-  PaperLib.Optimization.unstackControl N (fun q ↦ v q.1 q.2) s
-
-private lemma unstackFinControl_apply_of_lt {p : Type*} {N : ℕ} (v : Fin N → p → ℝ)
-    {s : ℕ} (hs : s < N) : unstackFinControl N v s = v ⟨s, hs⟩ := by
-  simp [unstackFinControl, PaperLib.Optimization.unstackControl_apply_of_lt _ hs]
-
-private lemma unstackFinControl_apply_of_ge {p : Type*} {N : ℕ} (v : Fin N → p → ℝ)
-    {s : ℕ} (hs : N ≤ s) : unstackFinControl N v s = 0 := by
-  simp [unstackFinControl, PaperLib.Optimization.unstackControl_apply_of_ge _ hs]
-
-private lemma continuous_unstackFinControl {p : Type*} (N s : ℕ) :
-    Continuous (fun v : Fin N → p → ℝ ↦ unstackFinControl N v s) := by
-  by_cases hs : s < N
-  · have heq : (fun v : Fin N → p → ℝ ↦ unstackFinControl N v s) =
-        fun v ↦ v (⟨s, hs⟩ : Fin N) := funext fun v ↦ unstackFinControl_apply_of_lt v hs
-    exact heq ▸ continuous_apply (⟨s, hs⟩ : Fin N)
-  · have heq : (fun v : Fin N → p → ℝ ↦ unstackFinControl N v s) = fun _ ↦ 0 :=
-      funext fun v ↦ unstackFinControl_apply_of_ge v (Nat.le_of_not_lt hs)
-    exact heq ▸ continuous_const
-
-/-- Existence of a globally optimal MPC control sequence for any initial state in the region of
-attraction when `X` is closed, `U` is compact, and the terminal slice `{x | (x, r) ∈ Ω}` is closed.
--/
-theorem exists_mpcOptimal_of_mem_regionOfAttraction {n p m : Type*} [Fintype n] [Fintype p]
-    (sys : DiscreteLTISystem n p m) {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
-    (QN : Matrix n n ℝ) (N : ℕ) {x₀ : n → ℝ} (xr : n → ℝ) (ur : p → ℝ) {r : m → ℝ}
-    (hX : IsClosed X) (hU : IsCompact U) (hΩ : IsClosed {x | (x, r) ∈ Ω})
-    (hx₀ : x₀ ∈ regionOfAttraction sys X U Ω N r) :
-    ∃ uStar : ℕ → p → ℝ, IsMPCOptimal sys X U Ω Qx Qu QN N x₀ xr ur r uStar := by
-  have hcont_state : ∀ s : ℕ,
-      Continuous (fun v : Fin N → p → ℝ ↦ mpcPredState sys x₀ (unstackFinControl N v) s) := by
-    intro s; induction s with
-    | zero => simpa only [mpcPredState_zero] using continuous_const
-    | succ s ih =>
-      simp only [mpcPredState_succ]
-      exact (continuous_mulVec_comp sys.A ih).add
-        (continuous_mulVec_comp sys.B (continuous_unstackFinControl N s))
-  let K₀ : Set (Fin N → p → ℝ) := Set.univ.pi fun _ : Fin N ↦ U
-  let F : Set (Fin N → p → ℝ) :=
-    {v | (∀ s : Fin N, mpcPredState sys x₀ (unstackFinControl N v) s.1 ∈ X) ∧
-      (mpcPredState sys x₀ (unstackFinControl N v) N, r) ∈ Ω}
-  have hF : IsClosed F := by
-    have hF1 : IsClosed {v : Fin N → p → ℝ |
-        ∀ s : Fin N, mpcPredState sys x₀ (unstackFinControl N v) s.1 ∈ X} := by
-      rw [Set.ofPred_forall]; exact isClosed_iInter fun s : Fin N ↦ hX.preimage (hcont_state s.1)
-    exact hF1.inter (hΩ.preimage (hcont_state N))
-  have hK : IsCompact (K₀ ∩ F) := (isCompact_univ_pi fun _ ↦ hU).inter_right hF
-  have hmem_iff : ∀ u : ℕ → p → ℝ, IsMPCFeasible sys X U Ω N x₀ r u →
-      (fun s : Fin N ↦ u s.1) ∈ K₀ ∩ F := by
-    intro u hu; let v : Fin N → p → ℝ := fun s ↦ u s.1
-    have hstate : ∀ s ≤ N, mpcPredState sys x₀ (unstackFinControl N v) s =
-        mpcPredState sys x₀ u s := fun s hs ↦
-      mpcPredState_congr sys x₀ fun k hk ↦ unstackFinControl_apply_of_lt v (lt_of_lt_of_le hk hs)
-    refine ⟨Set.mem_univ_pi.mpr fun s ↦ (hu.1 s.1 s.2).2, ⟨fun s ↦ ?_, ?_⟩⟩
-    · rw [hstate s.1 s.2.le]; exact (hu.1 s.1 s.2).1
-    · rw [hstate N le_rfl]; exact hu.2
-  obtain ⟨u₀, hu₀⟩ := mem_regionOfAttraction_iff.mp hx₀
-  let J : (Fin N → p → ℝ) → ℝ :=
-    fun v ↦ mpcCost sys Qx Qu QN N x₀ xr ur (unstackFinControl N v)
-  have hJ : Continuous J := by
-    simp only [J, mpcCost_def]
-    exact ((continuous_finsetSum _ fun s _ ↦
-      continuous_quadWeightNormSq_comp Qx ((hcont_state s).sub continuous_const)).add
-      (continuous_finsetSum _ fun s _ ↦
-        continuous_quadWeightNormSq_comp Qu
-          ((continuous_unstackFinControl N s).sub continuous_const))).add
-      (continuous_quadWeightNormSq_comp QN ((hcont_state N).sub continuous_const))
-  obtain ⟨vStar, hvStar_mem, hvStar_min⟩ :=
-    hK.exists_isMinOn ⟨fun s : Fin N ↦ u₀ s.1, hmem_iff u₀ hu₀⟩ hJ.continuousOn
-  refine ⟨unstackFinControl N vStar, ⟨fun s hs ↦ ⟨hvStar_mem.2.1 ⟨s, hs⟩, ?_⟩, hvStar_mem.2.2⟩,
-    fun u hu ↦ ?_⟩
-  · rw [unstackFinControl_apply_of_lt vStar hs]
-    exact Set.mem_univ_pi.mp hvStar_mem.1 ⟨s, hs⟩
-  · have hcongr : J (fun s : Fin N ↦ u s.1) = mpcCost sys Qx Qu QN N x₀ xr ur u :=
-      mpcCost_congr sys Qx Qu QN N x₀ xr ur fun s hs ↦
-        unstackFinControl_apply_of_lt (fun k : Fin N ↦ u k.1) hs
-    exact hcongr ▸ hvStar_min (hmem_iff u hu)
-
-/-- Uniqueness of optimal MPC control inputs on the prediction horizon `s < N` when `Qu` is
-positive definite and `Qx`, `QN` are positive semidefinite over convex constraint sets. -/
-theorem mpcOptimal_unique_on_horizon {n p m : Type*} [Fintype n] [Fintype p]
-    {sys : DiscreteLTISystem n p m} {X : Set (n → ℝ)} {U : Set (p → ℝ)}
-    {Ω : Set ((n → ℝ) × (m → ℝ))} {Qx : Matrix n n ℝ} {Qu : Matrix p p ℝ} {QN : Matrix n n ℝ}
-    (hQx : Qx.PosSemidef) (hQu : Qu.PosDef) (hQN : QN.PosSemidef)
-    {r : m → ℝ} (hX : Convex ℝ X) (hU : Convex ℝ U) (hΩ : Convex ℝ {x | (x, r) ∈ Ω})
-    {N : ℕ} {x₀ xr : n → ℝ} {ur : p → ℝ} {u₁ u₂ : ℕ → p → ℝ}
-    (hu₁ : IsMPCOptimal sys X U Ω Qx Qu QN N x₀ xr ur r u₁)
-    (hu₂ : IsMPCOptimal sys X U Ω Qx Qu QN N x₀ xr ur r u₂) :
-    ∀ s < N, u₁ s = u₂ s := by
-  intro s hs
-  have hu_mid : IsMPCFeasible sys X U Ω N x₀ r ((1 / 2 : ℝ) • u₁ + (1 / 2 : ℝ) • u₂) :=
-    convex_mpcFeasibleSet sys N x₀ (r := r) hX hU hΩ hu₁.1 hu₂.1
-      (by norm_num) (by norm_num) (by norm_num)
-  have hcost1 := hu₁.2 _ hu_mid; have hcost2 := hu₂.2 _ hu_mid
-  have hcomb := mpcCost_convex_combo_eq sys hQx.isHermitian.isSymm hQu.isHermitian.isSymm
-    hQN.isHermitian.isSymm N x₀ xr ur u₁ u₂ (by norm_num : (1 / 2 : ℝ) + (1 / 2 : ℝ) = 1)
-  have hsingle : quadWeightNormSq Qu (u₁ s - u₂ s) ≤
-      ∑ k ∈ Finset.range N, quadWeightNormSq Qu (u₁ k - u₂ k) :=
-    Finset.single_le_sum (f := fun k ↦ quadWeightNormSq Qu (u₁ k - u₂ k))
-      (fun k _ ↦ quadWeightNormSq_nonneg hQu.posSemidef _) (Finset.mem_range.mpr hs)
-  have h1 : 0 ≤ ∑ k ∈ Finset.range N,
-      quadWeightNormSq Qx (mpcPredState sys x₀ u₁ k - mpcPredState sys x₀ u₂ k) :=
-    Finset.sum_nonneg fun k _ ↦ quadWeightNormSq_nonneg hQx _
-  have h3 : 0 ≤ quadWeightNormSq QN (mpcPredState sys x₀ u₁ N - mpcPredState sys x₀ u₂ N) :=
-    quadWeightNormSq_nonneg hQN _
-  have hq_le : quadWeightNormSq Qu (u₁ s - u₂ s) ≤ 0 := by linarith
-  by_contra hne
-  exact absurd (quadWeightNormSq_pos hQu (sub_ne_zero.mpr hne)) (not_lt.mpr hq_le)
-
-end MPCProblem
-
-/-! ### 2. Discrete Algebraic Riccati Equation (DARE) and Terminal Control Law -/
+/-! ### 1. Discrete Algebraic Riccati Equation (DARE) and Terminal Control Law -/
 
 section DARETerminal
 
 /-- Discrete Algebraic Riccati Equation (DARE) operator
 $\mathcal{T}(Q_N) = A^\top Q_N A - (A^\top Q_N B)(Q_u + B^\top Q_N B)^{-1}(B^\top Q_N A) + Q_x$. -/
-noncomputable def dareOperator {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
+@[expose] noncomputable def dareOperator {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
     (QN : Matrix n n ℝ) : Matrix n n ℝ :=
   sys.Aᵀ * QN * sys.A -
@@ -616,7 +117,7 @@ lemma dareOperator_apply {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
 
 /-- Predicate asserting that `QN` satisfies the Discrete Algebraic Riccati Equation
 $Q_N = \mathcal{T}(Q_N)$. -/
-def IsDARE {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
+@[expose] def IsDARE {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
     (QN : Matrix n n ℝ) : Prop := QN = dareOperator sys Qx Qu QN
 
@@ -633,7 +134,7 @@ lemma isDARE_iff {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
 
 /-- Terminal LQR state-feedback gain matrix
 $K = -(Q_u + B^\top Q_N B)^{-1} B^\top Q_N A$. -/
-noncomputable def terminalGain {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
+@[expose] noncomputable def terminalGain {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
     (sys : DiscreteLTISystem n p m) (Qu : Matrix p p ℝ) (QN : Matrix n n ℝ) : Matrix p n ℝ :=
   -(Qu + sys.Bᵀ * QN * sys.B)⁻¹ * (sys.Bᵀ * QN * sys.A)
 
@@ -651,7 +152,7 @@ lemma terminalGain_apply {n p m : Type*} [Fintype n] [Fintype p] [DecidableEq p]
 
 /-- Affine terminal state-feedback control law
 $\kappa(x, r) = \bar{\mathbf{u}}_r + K (x - \bar{\mathbf{x}}_r)$. -/
-def terminalControlLaw {n p : Type*} [Fintype n]
+@[expose] def terminalControlLaw {n p : Type*} [Fintype n]
     (K : Matrix p n ℝ) (xr : n → ℝ) (ur : p → ℝ) (x : n → ℝ) : p → ℝ := ur + K *ᵥ (x - xr)
 
 /-- Definitional unfolding of `terminalControlLaw`. -/
@@ -727,51 +228,182 @@ theorem posSemidef_steinLinearMap_sub_of_isDARE {n p m : Type*} [Fintype n] [Fin
   rw [steinLinearMap_closedLoop_of_isDARE sys hQx hQu hQN hdare, sub_self]
   exact Matrix.PosSemidef.zero
 
-/-- Existence and uniqueness of the positive-definite stabilizing DARE solution `QN` and Schur
+private lemma exists_symm_mul_self_eq_of_posSemidef {n : Type*} [Fintype n]
+    {Q : Matrix n n ℝ} (hQ : Q.PosSemidef) :
+    ∃ S : Matrix n n ℝ, Sᵀ = S ∧ Sᵀ * S = Q := by
+  classical
+  let hH := hQ.isHermitian
+  let U : Matrix n n ℝ := hH.eigenvectorUnitary
+  let d : n → ℝ := fun i ↦ √(hH.eigenvalues i)
+  let S : Matrix n n ℝ := U * Matrix.diagonal d * Uᵀ
+  have hU_mul : Uᵀ * U = 1 := by
+    simpa [U, Matrix.star_eq_conjTranspose, Matrix.conjTranspose_eq_transpose_of_trivial] using
+      Unitary.coe_star_mul_self hH.eigenvectorUnitary
+  have hS_symm : Sᵀ = S := by
+    simp [S, Matrix.mul_assoc]
+  refine ⟨S, hS_symm, ?_⟩
+  have hd : Matrix.diagonal d * Matrix.diagonal d = Matrix.diagonal hH.eigenvalues := by
+    ext i j
+    by_cases hij : i = j
+    · subst hij
+      simp [d, Real.mul_self_sqrt (hQ.eigenvalues_nonneg i)]
+    · simp [hij]
+  have hspec : Q = U * Matrix.diagonal hH.eigenvalues * Uᵀ := by
+    simpa [U, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
+      Matrix.conjTranspose_eq_transpose_of_trivial] using hH.spectral_theorem
+  calc
+    Sᵀ * S = S * S := by rw [hS_symm]
+    _ = U * Matrix.diagonal d * (Uᵀ * U) * Matrix.diagonal d * Uᵀ := by
+          simp only [S, Matrix.mul_assoc]
+    _ = U * (Matrix.diagonal d * Matrix.diagonal d) * Uᵀ := by
+          rw [hU_mul, Matrix.mul_one]
+          simp only [Matrix.mul_assoc]
+    _ = Q := by rw [hd, ← hspec]
+
+/-- Any positive definite weighting matrix `Q` yields a detectable pair `(A, Q)`. -/
+theorem isDetectable_of_posDef {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) {Q : Matrix n n ℝ} (hQ : Q.PosDef) :
+    Matrix.IsDetectable A Q := by
+  rw [Matrix.isDetectable_iff]
+  refine ⟨A * Q⁻¹, ?_⟩
+  have hdet : IsUnit Q.det := (Matrix.isUnit_iff_isUnit_det Q).mp hQ.isUnit
+  rw [Matrix.mul_assoc, Matrix.nonsing_inv_mul Q hdet, Matrix.mul_one, sub_self]
+  exact Matrix.isSchurStable_zero
+
+/-- Any positive definite weighting matrix `Q` yields an observable pair `(A, Q)`. -/
+theorem isObservable_of_posDef {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) {Q : Matrix n n ℝ} (hQ : Q.PosDef) :
+    Matrix.IsObservable A Q := by
+  rw [Matrix.isObservable_iff_forall_eq_zero]
+  intro x hx
+  have h0 : Q *ᵥ x = 0 := by simpa using hx 0
+  have hdet : IsUnit Q.det := (Matrix.isUnit_iff_isUnit_det Q).mp hQ.isUnit
+  calc
+    x = 1 *ᵥ x := (Matrix.one_mulVec x).symm
+    _ = (Q⁻¹ * Q) *ᵥ x := by rw [Matrix.nonsing_inv_mul Q hdet]
+    _ = Q⁻¹ *ᵥ (Q *ᵥ x) := (Matrix.mulVec_mulVec x Q⁻¹ Q).symm
+    _ = 0 := by rw [h0, Matrix.mulVec_zero]
+
+private lemma isDetectable_of_symm_mul_self {n : Type*} [Fintype n] [DecidableEq n]
+    {A Q S : Matrix n n ℝ} (hS : Sᵀ = S) (hSQ : Sᵀ * S = Q) (hdet : Matrix.IsDetectable A Q) :
+    Matrix.IsDetectable A S := by
+  rw [Matrix.isDetectable_iff] at hdet ⊢
+  obtain ⟨L, hL⟩ := hdet
+  refine ⟨L * S, ?_⟩
+  have hLS : L * S * S = L * Q := by
+    calc
+      L * S * S = L * (S * S) := Matrix.mul_assoc L S S
+      _ = L * (Sᵀ * S) := by rw [hS]
+      _ = L * Q := by rw [hSQ]
+  rwa [hLS]
+
+private lemma isObservable_of_symm_mul_self {n : Type*} [Fintype n] [DecidableEq n]
+    {A Q S : Matrix n n ℝ} (hSQ : Sᵀ * S = Q) (hobs : Matrix.IsObservable A Q) :
+    Matrix.IsObservable A S := by
+  rw [Matrix.isObservable_iff_forall_eq_zero] at hobs ⊢
+  intro x hx
+  refine hobs x fun k ↦ ?_
+  calc
+    (Q * A ^ k) *ᵥ x = Sᵀ *ᵥ ((S * A ^ k) *ᵥ x) := by
+      rw [← hSQ, Matrix.mul_assoc, Matrix.mulVec_mulVec]
+    _ = 0 := by rw [hx k, Matrix.mulVec_zero]
+
+/-- Existence and uniqueness of the positive-semidefinite stabilizing DARE solution `QN` and Schur
 stabilizing terminal gain `terminalGain sys Qu QN` for any controllable pair `(sys.A, sys.B)`
-with `Qx.PosDef` and `Qu.PosDef`. -/
+with `Qx.PosSemidef`, detectable `(sys.A, Qx)`, and `Qu.PosDef`. -/
 theorem existsUnique_stabilizingDARE_of_isControllable {n p m : Type*}
     [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
     (sys : DiscreteLTISystem n p m) {Qx : Matrix n n ℝ} {Qu : Matrix p p ℝ}
-    (hctrl : Matrix.IsControllable sys.A sys.B) (hQx : Qx.PosDef) (hQu : Qu.PosDef) :
+    (hctrl : Matrix.IsControllable sys.A sys.B) (hQx : Qx.PosSemidef)
+    (hdet : Matrix.IsDetectable sys.A Qx) (hQu : Qu.PosDef) :
     ∃! QN : Matrix n n ℝ,
-      QN.PosDef ∧ IsDARE sys Qx Qu QN ∧
+      QN.PosSemidef ∧ IsDARE sys Qx Qu QN ∧
         (sys.A + sys.B * terminalGain sys Qu QN).IsSchurStable := by
-  let QNstar : Matrix n n ℝ := Matrix.loewnerLim (Matrix.riccatiIter sys.A sys.B Qx Qu 0)
-  obtain ⟨hQNstar_psd, hdare_step⟩ :=
-    Matrix.riccatiStep_loewnerLim_riccatiIter hQx.posSemidef hQu hctrl.isStabilizable
-  have hdare : IsDARE sys Qx Qu QNstar := isDARE_iff_riccatiStep.mpr hdare_step
-  let Kstar : Matrix p n ℝ := terminalGain sys Qu QNstar
-  have hKstar_quad : (Kstarᵀ * Qu * Kstar).PosSemidef := by
-    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
-    exact hQu.posSemidef.conjTranspose_mul_mul_same Kstar
-  have hcl_psd :
-      ((sys.A + sys.B * Kstar)ᵀ * QNstar * (sys.A + sys.B * Kstar)).PosSemidef := by
-    rw [← Matrix.conjTranspose_eq_transpose_of_trivial]
-    exact hQNstar_psd.conjTranspose_mul_mul_same _
-  have hQNstar_pos : QNstar.PosDef := by
-    have hj := Matrix.riccatiStep_eq_joseph sys.A sys.B hQx.posSemidef hQu hQNstar_psd
-    rw [hdare_step] at hj
-    have hj' : QNstar = Qx + Kstarᵀ * Qu * Kstar +
-        (sys.A + sys.B * Kstar)ᵀ * QNstar * (sys.A + sys.B * Kstar) := by
-      simpa [Kstar, terminalGain_eq_neg_lqrGain, Matrix.transpose_neg, Matrix.neg_mul,
-        Matrix.mul_neg, sub_eq_add_neg] using hj
-    rw [hj']
-    exact (hQx.add_posSemidef hKstar_quad).add_posSemidef hcl_psd
-  have hstein := steinLinearMap_closedLoop_of_isDARE sys hQx.posSemidef hQu hQNstar_psd hdare
-  have hstab_cl : (sys.A + sys.B * Kstar).IsSchurStable :=
-    Matrix.isSchurStable_iff_exists_posDef_steinLinearMap.mpr
-      ⟨QNstar, Qx + Kstarᵀ * Qu * Kstar, hQNstar_pos, hQx.add_posSemidef hKstar_quad, hstein⟩
-  refine ⟨QNstar, ⟨hQNstar_pos, hdare, hstab_cl⟩, fun QN ⟨hQN_pos, hQN_dare, hQN_stab⟩ ↦ ?_⟩
-  have h1 : Matrix.IsStabilizingDARE sys.A sys.B Qx Qu QN := by
-    rw [Matrix.isStabilizingDARE_iff]
-    refine ⟨hQN_pos.posSemidef, isDARE_iff_riccatiStep.mp hQN_dare, ?_⟩
+  obtain ⟨S, hS_symm, hSQ⟩ := exists_symm_mul_self_eq_of_posSemidef hQx
+  have hdetS : Matrix.IsDetectable sys.A S := isDetectable_of_symm_mul_self hS_symm hSQ hdet
+  obtain ⟨QNstar, hQNstar, huniq⟩ :=
+    Matrix.existsUnique_isStabilizingDARE hQu hctrl.isStabilizable hdetS
+  have hQNstar' := Matrix.isStabilizingDARE_iff.mp hQNstar
+  rw [hSQ] at hQNstar'
+  refine ⟨QNstar, ⟨hQNstar'.1, isDARE_iff_riccatiStep.mpr hQNstar'.2.1, ?_⟩,
+    fun QN ⟨hQN_psd, hQN_dare, hQN_stab⟩ ↦ ?_⟩
+  · simpa [terminalGain_eq_neg_lqrGain, Matrix.mul_neg, sub_eq_add_neg] using hQNstar'.2.2
+  · refine huniq QN (Matrix.isStabilizingDARE_iff.mpr ?_)
+    rw [hSQ]
+    refine ⟨hQN_psd, isDARE_iff_riccatiStep.mp hQN_dare, ?_⟩
     simpa [terminalGain_eq_neg_lqrGain, Matrix.mul_neg, sub_eq_add_neg] using hQN_stab
-  have h2 : Matrix.IsStabilizingDARE sys.A sys.B Qx Qu QNstar := by
-    rw [Matrix.isStabilizingDARE_iff]
-    refine ⟨hQNstar_psd, hdare_step, ?_⟩
-    simpa [Kstar, terminalGain_eq_neg_lqrGain, Matrix.mul_neg, sub_eq_add_neg] using hstab_cl
-  exact Matrix.eq_of_isStabilizingDARE hQx.posSemidef hQu h1 h2
+
+/-- When `(sys.A, Qx)` is observable (in particular, whenever `Qx.PosDef`), the unique
+stabilizing DARE solution `QN` is strictly positive definite (`QN.PosDef`). -/
+theorem posDef_stabilizingDARE_of_isObservable {n p m : Type*}
+    [Fintype n] [DecidableEq n] [Fintype p] [DecidableEq p]
+    (sys : DiscreteLTISystem n p m) {Qx : Matrix n n ℝ} {Qu : Matrix p p ℝ} {QN : Matrix n n ℝ}
+    (hQx : Qx.PosSemidef) (hobs : Matrix.IsObservable sys.A Qx) (hQu : Qu.PosDef)
+    (hQN_psd : QN.PosSemidef) (hdare : IsDARE sys Qx Qu QN)
+    (hstab : (sys.A + sys.B * terminalGain sys Qu QN).IsSchurStable) :
+    QN.PosDef := by
+  obtain ⟨S, _, hSQ⟩ := exists_symm_mul_self_eq_of_posSemidef hQx
+  have hobsS : Matrix.IsObservable sys.A S := isObservable_of_symm_mul_self hSQ hobs
+  let K : Matrix p n ℝ := terminalGain sys Qu QN
+  have hstein := steinLinearMap_closedLoop_of_isDARE sys hQx hQu hQN_psd hdare
+  obtain ⟨μ, hμ_pos, hμ_le⟩ := exists_pos_mul_dotProduct_le_quadWeightNormSq hQu
+  let D : Matrix (n ⊕ p) n ℝ := Matrix.fromRows S (√μ • K)
+  have hobsD : Matrix.IsObservable (sys.A + sys.B * K) D := by
+    rw [Matrix.isObservable_iff_forall_eq_zero]
+    intro x hx
+    have hSK : ∀ k : ℕ, S *ᵥ (((sys.A + sys.B * K) ^ k) *ᵥ x) = 0 ∧
+        K *ᵥ (((sys.A + sys.B * K) ^ k) *ᵥ x) = 0 := fun k ↦ by
+      have hDk : D *ᵥ (((sys.A + sys.B * K) ^ k) *ᵥ x) = 0 := by
+        simpa only [Matrix.mulVec_mulVec] using hx k
+      dsimp only [D] at hDk
+      rw [Matrix.fromRows_mulVec] at hDk
+      have h1 : S *ᵥ (((sys.A + sys.B * K) ^ k) *ᵥ x) = 0 :=
+        funext fun i ↦ by simpa using congrFun hDk (Sum.inl i)
+      have h2s : (√μ • K) *ᵥ (((sys.A + sys.B * K) ^ k) *ᵥ x) = 0 :=
+        funext fun j ↦ by simpa using congrFun hDk (Sum.inr j)
+      rw [Matrix.smul_mulVec] at h2s
+      exact ⟨h1, (smul_eq_zero.mp h2s).resolve_left (Real.sqrt_pos.mpr hμ_pos).ne'⟩
+    have hpow : ∀ k : ℕ, ((sys.A + sys.B * K) ^ k) *ᵥ x = (sys.A ^ k) *ᵥ x := by
+      intro k
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        have hstep : (sys.A + sys.B * K) *ᵥ (((sys.A + sys.B * K) ^ k) *ᵥ x) =
+            sys.A *ᵥ (((sys.A + sys.B * K) ^ k) *ᵥ x) := by
+          rw [Matrix.add_mulVec, ← Matrix.mulVec_mulVec, (hSK k).2, Matrix.mulVec_zero, add_zero]
+        rw [pow_succ', ← Matrix.mulVec_mulVec, hstep, ih, Matrix.mulVec_mulVec, ← pow_succ']
+    refine (Matrix.isObservable_iff_forall_eq_zero.mp hobsS) x fun k ↦ ?_
+    rw [← Matrix.mulVec_mulVec, ← hpow k]
+    exact (hSK k).1
+  have hQu_sub : (Qu - μ • (1 : Matrix p p ℝ)).PosSemidef := by
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun v ↦ ?_
+    · rw [Matrix.isHermitian_iff_isSymm]
+      change (Qu - μ • (1 : Matrix p p ℝ))ᵀ = Qu - μ • (1 : Matrix p p ℝ)
+      rw [Matrix.transpose_sub, Matrix.transpose_smul, Matrix.transpose_one,
+        Matrix.isHermitian_iff_isSymm.mp hQu.isHermitian]
+    · simp only [Matrix.sub_mulVec, Matrix.smul_mulVec, Matrix.one_mulVec, dotProduct_sub,
+        dotProduct_smul, smul_eq_mul, sub_nonneg, star_trivial]
+      exact hμ_le v
+  have hK_diff : (Kᵀ * Qu * K - (√μ • K)ᵀ * (√μ • K)).PosSemidef := by
+    have hmul : Kᵀ * (Qu - μ • (1 : Matrix p p ℝ)) * K =
+        Kᵀ * Qu * K - (√μ • K)ᵀ * (√μ • K) := by
+      simp only [Matrix.mul_sub, Matrix.sub_mul, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+        Matrix.transpose_smul, smul_smul, Real.mul_self_sqrt hμ_pos.le]
+    rw [← hmul, ← Matrix.conjTranspose_eq_transpose_of_trivial]
+    exact hQu_sub.conjTranspose_mul_mul_same K
+  have hsteinD :
+      (Matrix.steinLinearMap (sys.A + sys.B * K) QN - Dᵀ * D).PosSemidef := by
+    have hDD : Dᵀ * D = Qx + (√μ • K)ᵀ * (√μ • K) := by
+      dsimp only [D]
+      rw [Matrix.transpose_fromRows, Matrix.fromCols_mul_fromRows, hSQ]
+    have heq : Matrix.steinLinearMap (sys.A + sys.B * K) QN - Dᵀ * D =
+        Kᵀ * Qu * K - (√μ • K)ᵀ * (√μ • K) := by
+      rw [hstein, hDD]
+      abel
+    rw [heq]
+    exact hK_diff
+  exact Matrix.posDef_of_isSchurStable_of_posSemidef_steinLinearMap_sub_of_isObservable
+    hstab hQN_psd hsteinD hobsD
 
 end DARETerminal
 
@@ -782,7 +414,7 @@ section WarmStartAndAR
 /-- Warm-started control sequence obtained by shifting `u` backward by one step on
 `0 ≤ s < N - 1` and appending the terminal control law `terminalControlLaw K xr ur xN` at
 `s ≥ N - 1`. -/
-def warmStartControl {n p : Type*} [Fintype n]
+@[expose] def warmStartControl {n p : Type*} [Fintype n]
     (N : ℕ) (K : Matrix p n ℝ) (xr : n → ℝ) (ur : p → ℝ) (xN : n → ℝ)
     (u : ℕ → p → ℝ) (s : ℕ) : p → ℝ :=
   if s < N - 1 then u (s + 1) else terminalControlLaw K xr ur xN
@@ -973,7 +605,7 @@ theorem mpcCost_warmStartControl_eq {n p m : Type*} [Fintype n] [Fintype p] [Dec
 
 /-- Logic-based Acceptance/Rejection (`ARMechanism`) selector: accepts candidate `uCand` over the
 warm-started sequence `uInit` if and only if `uCand` achieves a strictly smaller MPC cost. -/
-noncomputable def acceptRejectSelect {n p m : Type*} [Fintype n] [Fintype p]
+@[expose] noncomputable def acceptRejectSelect {n p m : Type*} [Fintype n] [Fintype p]
     (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
     (QN : Matrix n n ℝ) (N : ℕ) (x₀ xr : n → ℝ) (ur : p → ℝ)
     (uInit uCand : ℕ → p → ℝ) : ℕ → p → ℝ :=
@@ -1022,7 +654,7 @@ theorem mpcCost_acceptRejectSelect_le {n p m : Type*} [Fintype n] [Fintype p]
     mpcCost sys Qx Qu QN N x₀ xr ur
         (acceptRejectSelect sys Qx Qu QN N x₀ xr ur uInit uCand) ≤
       mpcCost sys Qx Qu QN N x₀ xr ur uInit := by
-  rw [acceptRejectSelect_apply]
+  rw [acceptRejectSelect_apply sys]
   split_ifs with hlt
   · exact hlt.le
   · exact le_rfl
@@ -1030,7 +662,7 @@ theorem mpcCost_acceptRejectSelect_le {n p m : Type*} [Fintype n] [Fintype p]
 /-- Closed-loop REAP trajectory `(x_k, u_k)` driven at each sampling instant `k + 1` by
 warm starting `warmStartControl` followed by `acceptRejectSelect` against an arbitrary
 early-terminated solver candidate generator `cand`. -/
-noncomputable def reapClosedLoopTraj {n p m : Type*} [Fintype n] [Fintype p]
+@[expose] noncomputable def reapClosedLoopTraj {n p m : Type*} [Fintype n] [Fintype p]
     (sys : DiscreteLTISystem n p m) (Qx : Matrix n n ℝ) (Qu : Matrix p p ℝ)
     (QN : Matrix n n ℝ) (N : ℕ) (K : Matrix p n ℝ) (xr : n → ℝ) (ur : p → ℝ)
     (cand : ℕ → (n → ℝ) → (ℕ → p → ℝ) → (ℕ → p → ℝ))
@@ -1220,12 +852,151 @@ theorem tendsto_reapClosedLoopTraj_steadyState {n p m : Type*} [Fintype n] [Fint
     (reapClosedLoopTraj_summable_stateError_sq sys hQx hQu hQN hN K hss hLyap cand x₀ u₀)
   simpa using herr.add_const xr
 
+private lemma linear_rec_eq_pow_add_sum {n : Type*} [Fintype n] [DecidableEq n]
+    (A : Matrix n n ℝ) (e w : ℕ → n → ℝ)
+    (hrec : ∀ k, e (k + 1) = A *ᵥ e k + w k) (k : ℕ) :
+    e k = (A ^ k) *ᵥ e 0 + ∑ j ∈ Finset.range k, (A ^ (k - 1 - j)) *ᵥ w j := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [hrec k, ih, Matrix.mulVec_add, Matrix.mulVec_sum, Finset.sum_range_succ,
+      Nat.add_sub_cancel, Nat.sub_self, pow_zero, Matrix.one_mulVec, pow_succ',
+      ← Matrix.mulVec_mulVec]
+    have hsum : ∑ j ∈ Finset.range k, A *ᵥ ((A ^ (k - 1 - j)) *ᵥ w j) =
+        ∑ j ∈ Finset.range k, (A ^ (k - j)) *ᵥ w j := by
+      refine Finset.sum_congr rfl fun j hj ↦ ?_
+      have hj_lt : j < k := Finset.mem_range.mp hj
+      have hsucc : k - 1 - j + 1 = k - j := by omega
+      rw [Matrix.mulVec_mulVec, ← pow_succ', hsucc]
+    rw [hsum]
+    abel
+
+private lemma tendsto_zero_of_isSchurStable_add_forcing {n : Type*} [Fintype n] [DecidableEq n]
+    {A : Matrix n n ℝ} (hA : A.IsSchurStable) {e w : ℕ → n → ℝ}
+    (hrec : ∀ k, e (k + 1) = A *ᵥ e k + w k) (hw : Tendsto w atTop (𝓝 0)) :
+    Tendsto e atTop (𝓝 0) := by
+  obtain ⟨M, hM_pos, γ, ⟨hγ0, hγ1⟩, hbound⟩ :=
+    Matrix.isSchurStable_iff_exists_mulVec_norm_bound.mp hA
+  have hw_norm : Tendsto (fun k ↦ ‖WithLp.toLp 2 (w k)‖) atTop (𝓝 0) := by
+    have hcont : Continuous (fun v : n → ℝ ↦ ‖WithLp.toLp 2 v‖) :=
+      continuous_norm.comp (PiLp.continuous_toLp 2 (fun _ : n ↦ ℝ))
+    have hlim := (hcont.tendsto 0).comp hw
+    simpa [Function.comp_def, WithLp.toLp_zero] using hlim
+  have he_norm : Tendsto (fun k ↦ ‖WithLp.toLp 2 (e k)‖) atTop (𝓝 0) := by
+    rw [Metric.tendsto_atTop]
+    intro ε hε
+    have h1mg : 0 < 1 - γ := sub_pos.mpr hγ1
+    obtain ⟨K₀, hK₀⟩ := Metric.tendsto_atTop.mp hw_norm
+      (ε * (1 - γ) / (3 * M)) (by positivity)
+    let C₁ : ℝ := ∑ j ∈ Finset.range K₀, M * ‖WithLp.toLp 2 (w j)‖
+    have hpow1 : Tendsto (fun k ↦ M * γ ^ k * ‖WithLp.toLp 2 (e 0)‖) atTop (𝓝 0) := by
+      simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one hγ0.le hγ1).const_mul M).mul_const _
+    have hpow2 : Tendsto (fun k ↦ γ ^ (k - K₀) * C₁) atTop (𝓝 0) := by
+      have hshift : Tendsto (fun k : ℕ ↦ γ ^ (k - K₀)) atTop (𝓝 0) :=
+        ((tendsto_pow_atTop_nhds_zero_of_lt_one hγ0.le hγ1).comp
+          (tendsto_sub_atTop_nat K₀))
+      simpa using hshift.mul_const C₁
+    obtain ⟨K₁, hK₁⟩ := Metric.tendsto_atTop.mp hpow1 (ε / 3) (by positivity)
+    obtain ⟨K₂, hK₂⟩ := Metric.tendsto_atTop.mp hpow2 (ε / 3) (by positivity)
+    refine ⟨max K₀ (max K₁ K₂), fun k hk ↦ ?_⟩
+    have hk0 : K₀ ≤ k := (le_max_left _ _).trans hk
+    have hk1 : K₁ ≤ k := ((le_max_left _ _).trans (le_max_right _ _)).trans hk
+    have hk2 : K₂ ≤ k := ((le_max_right _ _).trans (le_max_right _ _)).trans hk
+    have he_eq := linear_rec_eq_pow_add_sum A e w hrec k
+    have htri : ‖WithLp.toLp 2 (e k)‖ ≤
+        ‖WithLp.toLp 2 ((A ^ k) *ᵥ e 0)‖ +
+          ∑ j ∈ Finset.range k, ‖WithLp.toLp 2 ((A ^ (k - 1 - j)) *ᵥ w j)‖ := by
+      rw [he_eq, WithLp.toLp_add]
+      refine (norm_add_le _ _).trans ?_
+      gcongr
+      rw [WithLp.toLp_sum]
+      exact norm_sum_le _ _
+    have hterm0 : ‖WithLp.toLp 2 ((A ^ k) *ᵥ e 0)‖ < ε / 3 := by
+      refine (hbound k (e 0)).trans_lt ?_
+      have hd := hK₁ k hk1
+      rw [Real.dist_eq, sub_zero] at hd
+      exact (le_abs_self _).trans_lt hd
+    have hsum_le : ∑ j ∈ Finset.range k, ‖WithLp.toLp 2 ((A ^ (k - 1 - j)) *ᵥ w j)‖ ≤
+        ∑ j ∈ Finset.range K₀, M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖ +
+          ∑ j ∈ Finset.Ico K₀ k, M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖ := by
+      have hsplit := (Finset.sum_range_add_sum_Ico
+        (fun j ↦ ‖WithLp.toLp 2 ((A ^ (k - 1 - j)) *ᵥ w j)‖) hk0).symm
+      rw [hsplit]
+      exact add_le_add (Finset.sum_le_sum fun j _ ↦ hbound (k - 1 - j) (w j))
+        (Finset.sum_le_sum fun j _ ↦ hbound (k - 1 - j) (w j))
+    have hhead : ∑ j ∈ Finset.range K₀, M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖ < ε / 3 := by
+      have h1 : ∑ j ∈ Finset.range K₀, M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖ ≤
+          γ ^ (k - K₀) * C₁ := by
+        rw [Finset.mul_sum]
+        refine Finset.sum_le_sum fun j hj ↦ ?_
+        have hj_lt : j < K₀ := Finset.mem_range.mp hj
+        have hexp : k - K₀ ≤ k - 1 - j := by omega
+        have hpow_le : γ ^ (k - 1 - j) ≤ γ ^ (k - K₀) :=
+          pow_le_pow_of_le_one hγ0.le hγ1.le hexp
+        calc
+          M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖
+              = γ ^ (k - 1 - j) * (M * ‖WithLp.toLp 2 (w j)‖) := by ring
+          _ ≤ γ ^ (k - K₀) * (M * ‖WithLp.toLp 2 (w j)‖) :=
+                mul_le_mul_of_nonneg_right hpow_le (mul_nonneg hM_pos.le (norm_nonneg _))
+      have hd := hK₂ k hk2
+      rw [Real.dist_eq, sub_zero] at hd
+      exact h1.trans_lt ((le_abs_self _).trans_lt hd)
+    have htail : ∑ j ∈ Finset.Ico K₀ k, M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖ ≤
+        ε / 3 := by
+      have hgeom : ∑ j ∈ Finset.Ico K₀ k, γ ^ (k - 1 - j) ≤ 1 / (1 - γ) := by
+        let f : ℕ → ℕ := fun j ↦ k - 1 - j
+        have hinj : Set.InjOn f (Finset.Ico K₀ k) := fun a ha b hb hab ↦ by
+          have ha' := (Finset.mem_Ico.mp ha).2; have hb' := (Finset.mem_Ico.mp hb).2
+          dsimp [f] at hab; omega
+        have hsub : Finset.image f (Finset.Ico K₀ k) ⊆ Finset.range k := fun m hm ↦ by
+          rcases Finset.mem_image.mp hm with ⟨j, hj, rfl⟩
+          have hj1 := (Finset.mem_Ico.mp hj).2; dsimp [f]; exact Finset.mem_range.mpr (by omega)
+        have hsum_le_geom :
+            ∑ j ∈ Finset.Ico K₀ k, γ ^ (k - 1 - j) ≤ ∑ m ∈ Finset.range k, γ ^ m := by
+          rw [← Finset.sum_image (f := fun m ↦ γ ^ m) (g := f) fun a ha b hb hab ↦ hinj ha hb hab]
+          exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun m _ _ ↦ pow_nonneg hγ0.le m
+        have hgeom_range : ∀ N : ℕ, ∑ m ∈ Finset.range N, γ ^ m ≤ 1 / (1 - γ) := fun N ↦ by
+          induction N with
+          | zero => rw [Finset.sum_range_zero]; positivity
+          | succ N ih =>
+            rw [Finset.sum_range_succ', pow_zero]
+            simp_rw [pow_succ']
+            rw [← Finset.mul_sum]
+            have hstep : γ * ∑ i ∈ Finset.range N, γ ^ i + 1 ≤ γ * (1 / (1 - γ)) + 1 := by
+              nlinarith [hγ0]
+            exact hstep.trans_eq (by field_simp [h1mg.ne']; ring)
+        exact hsum_le_geom.trans (hgeom_range k)
+      have hbound_w : ∀ j ∈ Finset.Ico K₀ k,
+          M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖ ≤ (ε * (1 - γ) / 3) * γ ^ (k - 1 - j) :=
+        fun j hj ↦ by
+          have hwj : ‖WithLp.toLp 2 (w j)‖ < ε * (1 - γ) / (3 * M) := by
+            have hd := hK₀ j (Finset.mem_Ico.mp hj).1; rw [Real.dist_eq, sub_zero] at hd
+            exact (le_abs_self _).trans_lt hd
+          have hmul : M * ‖WithLp.toLp 2 (w j)‖ ≤ ε * (1 - γ) / 3 :=
+            (mul_lt_mul_of_pos_left hwj hM_pos).le.trans_eq (by field_simp [hM_pos.ne'])
+          calc M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖
+              = (M * ‖WithLp.toLp 2 (w j)‖) * γ ^ (k - 1 - j) := by ring
+            _ ≤ (ε * (1 - γ) / 3) * γ ^ (k - 1 - j) :=
+                mul_le_mul_of_nonneg_right hmul (pow_nonneg hγ0.le _)
+      calc ∑ j ∈ Finset.Ico K₀ k, M * γ ^ (k - 1 - j) * ‖WithLp.toLp 2 (w j)‖
+          ≤ ∑ j ∈ Finset.Ico K₀ k, (ε * (1 - γ) / 3) * γ ^ (k - 1 - j) := Finset.sum_le_sum hbound_w
+        _ = (ε * (1 - γ) / 3) * ∑ j ∈ Finset.Ico K₀ k, γ ^ (k - 1 - j) := by rw [Finset.mul_sum]
+        _ ≤ (ε * (1 - γ) / 3) * (1 / (1 - γ)) := mul_le_mul_of_nonneg_left hgeom (by positivity)
+        _ = ε / 3 := by field_simp [h1mg.ne']
+    have hnorm_lt : ‖WithLp.toLp 2 (e k)‖ < ε := by linarith [htri, hterm0, hsum_le, hhead, htail]
+    simpa [Real.dist_eq, sub_zero, abs_of_nonneg (norm_nonneg _)] using hnorm_lt
+  have htoLp : Tendsto (fun k ↦ WithLp.toLp 2 (e k)) atTop (𝓝 0) :=
+    tendsto_zero_iff_norm_tendsto_zero.mpr he_norm
+  have hlim := ((PiLp.continuous_ofLp 2 (fun _ : n ↦ ℝ)).tendsto 0).comp htoLp
+  simpa [Function.comp_def, WithLp.ofLp_zero] using hlim
+
 /-- Closed-loop recursive feasibility, state convergence to `xr`, and output convergence to `r`
-along `reapClosedLoopTraj` when `Qu` is positive definite. -/
-theorem tendsto_reapClosedLoopTraj_output {n p m : Type*} [Fintype n] [Fintype p]
+along `reapClosedLoopTraj` when `Qx.PosSemidef`, `(sys.A, Qx)` is detectable, and `Qu.PosDef`. -/
+theorem tendsto_reapClosedLoopTraj_output {n p m : Type*} [Fintype n] [DecidableEq n] [Fintype p]
     (sys : DiscreteLTISystem n p m) {X : Set (n → ℝ)} {U : Set (p → ℝ)}
     {Ω : Set ((n → ℝ) × (m → ℝ))} {Qx : Matrix n n ℝ} {Qu : Matrix p p ℝ} {QN : Matrix n n ℝ}
-    (hQx : Qx.PosDef) (hQu : Qu.PosDef) (hQN : QN.PosSemidef) {N : ℕ} (hN : 0 < N)
+    (hQx : Qx.PosSemidef) (hdet : Matrix.IsDetectable sys.A Qx) (hQu : Qu.PosDef)
+    (hQN : QN.PosSemidef) {N : ℕ} (hN : 0 < N)
     (K : Matrix p n ℝ) {r : m → ℝ} {xr : n → ℝ} {ur : p → ℝ} (hss : IsSteadyState sys r xr ur)
     (hLyap : (Matrix.steinLinearMap (sys.A + sys.B * K) QN - (Qx + Kᵀ * Qu * K)).PosSemidef)
     (hinv : Dynamics.IsPositiveInvariantSet
@@ -1244,22 +1015,76 @@ theorem tendsto_reapClosedLoopTraj_output {n p m : Type*} [Fintype n] [Fintype p
       sys.outputTraj (reapClosedLoopTraj sys Qx Qu QN N K xr ur cand x₀ u₀ k).1
         (reapClosedLoopTraj sys Qx Qu QN N K xr ur cand x₀ u₀ k).2 0)
       atTop (𝓝 r) := by
-  obtain ⟨hfeas, hx_lim⟩ :=
-    tendsto_reapClosedLoopTraj_steadyState sys hQx hQu.posSemidef hQN hN K hss hLyap hinv htermU
-      cand hcand hu₀
+  have hfeas := reapClosedLoopTraj_feasible sys Qx Qu QN hN K hinv htermU cand hcand hu₀
   let traj := reapClosedLoopTraj sys Qx Qu QN N K xr ur cand x₀ u₀
   let V : ℕ → ℝ := fun k ↦ mpcCost sys Qx Qu QN N (traj k).1 xr ur (traj k).2
+  have hV_nn : ∀ k, 0 ≤ V k :=
+    fun k ↦ mpcCost_nonneg sys hQx hQu.posSemidef hQN N (traj k).1 xr ur (traj k).2
   have hsum_u : Summable (fun k ↦ ((traj k).2 0 - ur) ⬝ᵥ ((traj k).2 0 - ur)) := by
-    refine summable_dotProduct_of_step_quad_le hQu
-      (fun k ↦ mpcCost_nonneg sys hQx.posSemidef hQu.posSemidef hQN N (traj k).1 xr ur
-        (traj k).2)
-      fun k ↦ ?_
+    refine summable_dotProduct_of_step_quad_le hQu hV_nn fun k ↦ ?_
     have hstep := reapClosedLoopTraj_step_cost_le sys Qx Qu QN hN K hss hLyap cand x₀ u₀ k
-    have hx_nn := quadWeightNormSq_nonneg hQx.posSemidef ((traj k).1 - xr)
+    have hx_nn := quadWeightNormSq_nonneg hQx ((traj k).1 - xr)
     change quadWeightNormSq Qu ((traj k).2 0 - ur) ≤ V k - V (k + 1)
     linarith
+  have hu_err : Tendsto (fun k ↦ (traj k).2 0 - ur) atTop (𝓝 0) :=
+    tendsto_zero_of_summable_dotProduct hsum_u
   have hu_lim : Tendsto (fun k ↦ (traj k).2 0) atTop (𝓝 ur) := by
-    simpa using (tendsto_zero_of_summable_dotProduct hsum_u).add_const ur
+    simpa using hu_err.add_const ur
+  obtain ⟨S, hS_symm, hSQ⟩ := exists_symm_mul_self_eq_of_posSemidef hQx
+  have hsum_S : Summable (fun k ↦ (S *ᵥ ((traj k).1 - xr)) ⬝ᵥ (S *ᵥ ((traj k).1 - xr))) := by
+    refine summable_of_sum_range_le (c := V 0)
+      (fun k ↦ Finset.sum_nonneg fun i _ ↦ mul_self_nonneg _) fun M ↦ ?_
+    have htele : (∑ k ∈ Finset.range M, quadWeightNormSq Qx ((traj k).1 - xr)) ≤ V 0 - V M := by
+      induction M with
+      | zero => simp
+      | succ M ih =>
+        have hstep := reapClosedLoopTraj_step_cost_le sys Qx Qu QN hN K hss hLyap cand x₀ u₀ M
+        have hu_nn := quadWeightNormSq_nonneg hQu.posSemidef ((traj M).2 0 - ur)
+        rw [Finset.sum_range_succ]
+        change ∑ k ∈ Finset.range M, quadWeightNormSq Qx ((traj k).1 - xr) +
+            quadWeightNormSq Qx ((traj M).1 - xr) ≤ V 0 - V (M + 1)
+        linarith
+    have hS_eq : ∀ v : n → ℝ, (S *ᵥ v) ⬝ᵥ (S *ᵥ v) = quadWeightNormSq Qx v := fun v ↦ by
+      calc
+        (S *ᵥ v) ⬝ᵥ (S *ᵥ v) = (v ᵥ* Sᵀ) ⬝ᵥ (S *ᵥ v) := by rw [Matrix.vecMul_transpose]
+        _ = v ⬝ᵥ (Sᵀ *ᵥ (S *ᵥ v)) := (Matrix.dotProduct_mulVec v Sᵀ (S *ᵥ v)).symm
+        _ = quadWeightNormSq Qx v := by rw [Matrix.mulVec_mulVec, hSQ, quadWeightNormSq_apply]
+    simp_rw [hS_eq]
+    exact htele.trans (sub_le_self (V 0) (hV_nn M))
+  have hQx_err : Tendsto (fun k ↦ Qx *ᵥ ((traj k).1 - xr)) atTop (𝓝 0) := by
+    have hS_err : Tendsto (fun k ↦ S *ᵥ ((traj k).1 - xr)) atTop (𝓝 0) :=
+      tendsto_zero_of_summable_dotProduct hsum_S
+    have hmul : (fun k ↦ Qx *ᵥ ((traj k).1 - xr)) =
+        fun k ↦ Sᵀ *ᵥ (S *ᵥ ((traj k).1 - xr)) := by
+      funext k
+      rw [← hSQ, Matrix.mulVec_mulVec]
+    rw [hmul]
+    have hlim := ((continuous_mulVec_comp Sᵀ continuous_id).tendsto 0).comp hS_err
+    dsimp only [Function.comp_def, id_eq] at hlim
+    rw [Matrix.mulVec_zero] at hlim
+    exact hlim
+  obtain ⟨L, hL⟩ := Matrix.isDetectable_iff.mp hdet
+  have herr_rec : ∀ k, (traj (k + 1)).1 - xr =
+      (sys.A - L * Qx) *ᵥ ((traj k).1 - xr) +
+        (L *ᵥ (Qx *ᵥ ((traj k).1 - xr)) + sys.B *ᵥ ((traj k).2 0 - ur)) := fun k ↦ by
+    have hk : (traj (k + 1)).1 = sys.A *ᵥ (traj k).1 + sys.B *ᵥ (traj k).2 0 := rfl
+    calc
+      (traj (k + 1)).1 - xr = (sys.A *ᵥ (traj k).1 + sys.B *ᵥ (traj k).2 0) -
+          (sys.A *ᵥ xr + sys.B *ᵥ ur) := by rw [hk, ← hss.1]
+      _ = sys.A *ᵥ ((traj k).1 - xr) + sys.B *ᵥ ((traj k).2 0 - ur) := by
+            rw [Matrix.mulVec_sub, Matrix.mulVec_sub]; abel
+      _ = (sys.A - L * Qx) *ᵥ ((traj k).1 - xr) +
+            (L *ᵥ (Qx *ᵥ ((traj k).1 - xr)) + sys.B *ᵥ ((traj k).2 0 - ur)) := by
+            rw [Matrix.sub_mulVec, Matrix.mulVec_mulVec]; abel
+  have hw_lim : Tendsto (fun k ↦ L *ᵥ (Qx *ᵥ ((traj k).1 - xr)) +
+      sys.B *ᵥ ((traj k).2 0 - ur)) atTop (𝓝 0) := by
+    have h1 := (continuous_mulVec_comp L continuous_id).tendsto 0 |>.comp hQx_err
+    have h2 := (continuous_mulVec_comp sys.B continuous_id).tendsto 0 |>.comp hu_err
+    simpa [Matrix.mulVec_zero] using h1.add h2
+  have hx_err : Tendsto (fun k ↦ (traj k).1 - xr) atTop (𝓝 0) :=
+    tendsto_zero_of_isSchurStable_add_forcing hL herr_rec hw_lim
+  have hx_lim : Tendsto (fun k ↦ (traj k).1) atTop (𝓝 xr) := by
+    simpa using hx_err.add_const xr
   refine ⟨hfeas, hx_lim, ?_⟩
   have hout : (fun k ↦ sys.outputTraj (traj k).1 (traj k).2 0) =
       fun k ↦ sys.C *ᵥ (traj k).1 + sys.D *ᵥ (traj k).2 0 := by
@@ -1366,8 +1191,12 @@ theorem exists_reapClosedLoop_witness :
     ext i; fin_cases i <;> simp <;> ring
   have hI2 : (1 : Matrix (Fin 2) (Fin 2) ℝ).PosDef := posDef_one_fin 2
   have hI1 : (1 : Matrix (Fin 1) (Fin 1) ℝ).PosDef := posDef_one_fin 1
-  obtain ⟨QN, ⟨hQN_pos, hQN_dare, hcl_stab⟩, _⟩ :=
-    existsUnique_stabilizingDARE_of_isControllable sys hctrl hI2 hI1
+  obtain ⟨QN, ⟨hQN_psd, hQN_dare, hcl_stab⟩, _⟩ :=
+    existsUnique_stabilizingDARE_of_isControllable sys hctrl hI2.posSemidef
+      (isDetectable_of_posDef sys.A hI2) hI1
+  have hQN_pos : QN.PosDef :=
+    posDef_stabilizingDARE_of_isObservable sys hI2.posSemidef (isObservable_of_posDef sys.A hI2)
+      hI1 hQN_psd hQN_dare hcl_stab
   let K : Matrix (Fin 1) (Fin 2) ℝ := terminalGain sys 1 QN
   let r : Fin 1 → ℝ := ![1]; let xr : Fin 2 → ℝ := ![1, 0]; let ur : Fin 1 → ℝ := ![0]
   have hss : IsSteadyState sys r xr ur := by
@@ -1426,26 +1255,21 @@ theorem exists_reapClosedLoop_witness :
     intro i; fin_cases i
     change -5 ≤ terminalControlLaw K xr ur x 0 ∧ terminalControlLaw K xr ur x 0 ≤ 5
     constructor <;> linarith
-  obtain ⟨_, β, _, hβ_pos, hbds_QN⟩ :=
-    TauCeti.exists_uniform_quadratic_bounds (X := Unit) (fun _ ↦ QN) continuous_const
-      fun _ ↦ hQN_pos
-  let ε : ℝ := √(δ / β)
-  have hε_pos : 0 < ε := Real.sqrt_pos.mpr (div_pos hδ_pos hβ_pos)
+  have hq00_pos : 0 < QN 0 0 := hQN_pos.diag_pos
+  let ε : ℝ := √(δ / QN 0 0)
+  have hε_pos : 0 < ε := Real.sqrt_pos.mpr (div_pos hδ_pos hq00_pos)
   let x₀ : Fin 2 → ℝ := xr + ![ε, 0]
   have hx₀_ne : x₀ ≠ xr := by
     intro h; have h0 : x₀ 0 = xr 0 := congrFun h 0
     simp only [x₀, Pi.add_apply, Matrix.cons_val_zero] at h0; linarith
   have hx₀_mem : (x₀, r) ∈ Ω := by
-    have hnorm_sq : ‖(WithLp.toLp 2 (x₀ - xr) : EuclideanSpace ℝ (Fin 2))‖ ^ 2 =
-        (x₀ - xr) ⬝ᵥ (x₀ - xr) := by
-      simpa [dotProduct, sq] using EuclideanSpace.real_norm_sq_eq (WithLp.toLp 2 (x₀ - xr))
-    have hdot_eq : (x₀ - xr) ⬝ᵥ (x₀ - xr) = δ / β := by
-      have hsub : x₀ - xr = ![ε, 0] := by simp [x₀]
-      rw [hsub]
-      simp [dotProduct, Fin.sum_univ_two, ε, Real.mul_self_sqrt (div_pos hδ_pos hβ_pos).le]
-    have hup := (hbds_QN () (WithLp.toLp 2 (x₀ - xr))).2
-    simp only [Matrix.toQuadraticForm'_apply, hnorm_sq, hdot_eq] at hup
-    exact ⟨(quadWeightNormSq_apply QN (x₀ - xr) ▸ hup).trans_eq (mul_div_cancel₀ δ hβ_pos.ne'), rfl⟩
+    have hsub : x₀ - xr = ![ε, 0] := by simp [x₀]
+    refine ⟨?_, rfl⟩
+    rw [quadWeightNormSq_apply, hsub]
+    have hdot : (![ε, 0] : Fin 2 → ℝ) ⬝ᵥ (QN *ᵥ ![ε, 0]) = (ε * ε) * QN 0 0 := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two]; ring
+    rw [hdot, Real.mul_self_sqrt (div_pos hδ_pos hq00_pos).le,
+      div_mul_cancel₀ δ hq00_pos.ne']
   let g : (Fin 2 → ℝ) → (Fin 2 → ℝ) := fun x ↦ sys.A *ᵥ x + sys.B *ᵥ terminalControlLaw K xr ur x
   let uInit : ℕ → Fin 1 → ℝ := fun s ↦ terminalControlLaw K xr ur (g^[s] x₀)
   have hg_mem : ∀ s : ℕ, (g^[s] x₀, r) ∈ Ω := fun s ↦ Nat.rec hx₀_mem
@@ -1462,11 +1286,195 @@ theorem exists_reapClosedLoop_witness :
     (isClosed_stateBox _ _) (isCompact_inputBox _ _) hΩ_closed hroa
   refine ⟨sys, X, U, Ω, QN, K, r, xr, ur, hctrl, hQN_pos, hQN_dare, hcl_stab, hinv, htermU,
     x₀, hroa, hx₀_ne, uStar, huStar, fun cand hcand ↦ ?_⟩
-  have hres := tendsto_reapClosedLoopTraj_output sys hI2 hI1 hQN_pos.posSemidef
-    (by norm_num : 0 < 2) K hss
+  have hres := tendsto_reapClosedLoopTraj_output sys hI2.posSemidef
+    (isDetectable_of_posDef sys.A hI2) hI1 hQN_pos.posSemidef (by norm_num : 0 < 2) K hss
     (posSemidef_steinLinearMap_sub_of_isDARE sys hI2.posSemidef hI1 hQN_pos.posSemidef hQN_dare)
     hinv htermU cand hcand huStar.1
   exact ⟨hres.2.1, hres.2.2⟩
+
+/-- Counterexample showing that `Qx.PosSemidef` without detectability of `(A, Qx)` is
+insufficient for DARE stabilization: on the controllable unstable scalar system `A = [2]`,
+`B = [1]` with `Qx = 0` and `Qu = [1]`, `QN = 0` solves `IsDARE` and is positive semidefinite,
+yet the resulting closed-loop matrix `A + B K = [2]` is not Schur stable. -/
+theorem not_isSchurStable_dare_of_not_detectable :
+    ∃ (sys : DiscreteLTISystem (Fin 1) (Fin 1) (Fin 1))
+      (Qx : Matrix (Fin 1) (Fin 1) ℝ) (Qu QN : Matrix (Fin 1) (Fin 1) ℝ),
+      Matrix.IsControllable sys.A sys.B ∧
+      Qx.PosSemidef ∧ Qu.PosDef ∧ QN.PosSemidef ∧
+      IsDARE sys Qx Qu QN ∧
+      ¬ (sys.A + sys.B * terminalGain sys Qu QN).IsSchurStable := by
+  let sys : DiscreteLTISystem (Fin 1) (Fin 1) (Fin 1) :=
+    { A := !![2], B := !![1], C := !![1], D := 0 }
+  refine ⟨sys, 0, 1, 0, ?_, Matrix.PosSemidef.zero, posDef_one_fin 1, Matrix.PosSemidef.zero,
+    ?_, ?_⟩
+  · rw [Matrix.isControllable_iff_forall_exists_control]
+    intro x₀ xf
+    refine ⟨1, fun _ ↦ ![xf 0 - 2 * x₀ 0], ?_⟩
+    rw [Matrix.controlTrajectory_succ, Matrix.controlTrajectory_zero]
+    ext i; fin_cases i; simp [sys, dotProduct]
+  · simp [isDARE_iff, dareOperator]
+  · intro hstab
+    have hlim := Matrix.isSchurStable_iff.mp hstab
+    have hpow : ∀ k : ℕ, ((sys.A + sys.B * terminalGain sys 1 0) ^ k) 0 0 = (2 : ℝ) ^ k := by
+      intro k
+      have hmat : sys.A + sys.B * terminalGain sys 1 0 = !![(2 : ℝ)] := by
+        ext i j; fin_cases i; fin_cases j; simp [sys, terminalGain]
+      rw [hmat]
+      induction k with
+      | zero => simp
+      | succ k ih =>
+        rw [pow_succ, Matrix.mul_apply, Finset.univ_unique, Fin.default_eq_zero,
+          Finset.sum_singleton, ih]
+        simp [pow_succ]
+    have h00 : Tendsto (fun k : ℕ ↦ (2 : ℝ) ^ k) atTop (𝓝 0) := by
+      simpa [hpow] using ((tendsto_pi_nhds.mp ((tendsto_pi_nhds.mp hlim) 0)) 0)
+    have hgt : ∀ k : ℕ, (1 : ℝ) ≤ (2 : ℝ) ^ k := fun k ↦ one_le_pow₀ (by norm_num)
+    have hle : (1 : ℝ) ≤ 0 := le_of_tendsto_of_tendsto' tendsto_const_nhds h00 hgt
+    linarith
+
+/-- Counterexample showing that `Qu.PosSemidef` (rather than `Qu.PosDef`) is insufficient for
+closed-loop output convergence when `sys.D ≠ 0`: on a 1-state, 2-input, 1-output system with
+`Qx = 1`, `QN = 2`, `Qu = 0`, `A = [1/2]`, `B = [1, 0]`, `C = 0`, `D = [0, 1]`, and steady state
+`(0, 0, 0)`, an admissible feasibility-preserving early-terminated solver yields constant nonzero
+output `y(k) = [1/2]` at every step. -/
+theorem not_tendsto_output_of_not_posDef_Qu :
+    ∃ (sys : DiscreteLTISystem (Fin 1) (Fin 2) (Fin 1))
+      (X : Set (Fin 1 → ℝ)) (U : Set (Fin 2 → ℝ)) (Ω : Set ((Fin 1 → ℝ) × (Fin 1 → ℝ)))
+      (Qx QN : Matrix (Fin 1) (Fin 1) ℝ) (Qu : Matrix (Fin 2) (Fin 2) ℝ)
+      (K : Matrix (Fin 2) (Fin 1) ℝ) (r : Fin 1 → ℝ) (xr : Fin 1 → ℝ) (ur : Fin 2 → ℝ)
+      (cand : ℕ → (Fin 1 → ℝ) → (ℕ → Fin 2 → ℝ) → (ℕ → Fin 2 → ℝ))
+      (x₀ : Fin 1 → ℝ) (u₀ : ℕ → Fin 2 → ℝ),
+      Qx.PosDef ∧ Qu.PosSemidef ∧ QN.PosSemidef ∧
+      IsSteadyState sys r xr ur ∧
+      (Matrix.steinLinearMap (sys.A + sys.B * K) QN - (Qx + Kᵀ * Qu * K)).PosSemidef ∧
+      Dynamics.IsPositiveInvariantSet
+        (fun x ↦ sys.A *ᵥ x + sys.B *ᵥ terminalControlLaw K xr ur x) X {x | (x, r) ∈ Ω} ∧
+      (∀ x, (x, r) ∈ Ω → terminalControlLaw K xr ur x ∈ U) ∧
+      IsMPCFeasible sys X U Ω 1 x₀ r u₀ ∧
+      (∀ k x uInit, IsMPCFeasible sys X U Ω 1 x r uInit →
+        IsMPCFeasible sys X U Ω 1 x r (cand k x uInit)) ∧
+      ¬ Tendsto (fun k ↦
+        sys.outputTraj (reapClosedLoopTraj sys Qx Qu QN 1 K xr ur cand x₀ u₀ k).1
+          (reapClosedLoopTraj sys Qx Qu QN 1 K xr ur cand x₀ u₀ k).2 0)
+        atTop (𝓝 r) := by
+  let sys : DiscreteLTISystem (Fin 1) (Fin 2) (Fin 1) :=
+    { A := !![(1 / 2 : ℝ)], B := !![1, 0], C := 0, D := !![0, 1] }
+  let X : Set (Fin 1 → ℝ) := stateBox ![-1] ![1]
+  let U : Set (Fin 2 → ℝ) := inputBox ![-1, -1] ![1, 1]
+  let Ω : Set ((Fin 1 → ℝ) × (Fin 1 → ℝ)) := {p | |p.1 0| ≤ 1 / 2 ∧ p.2 = 0}
+  let cand : ℕ → (Fin 1 → ℝ) → (ℕ → Fin 2 → ℝ) → (ℕ → Fin 2 → ℝ) :=
+    fun _ x _ _ ↦ ![-(1 / 4) * x 0, 1 / 2]
+  let x₀ : Fin 1 → ℝ := ![1 / 2]
+  let u₀ : ℕ → Fin 2 → ℝ := fun _ ↦ ![0, 1 / 2]
+  let Qx : Matrix (Fin 1) (Fin 1) ℝ := 1
+  let QN : Matrix (Fin 1) (Fin 1) ℝ := !![2]
+  let Qu0 : Matrix (Fin 2) (Fin 2) ℝ := 0
+  let K0 : Matrix (Fin 2) (Fin 1) ℝ := 0
+  have hQx : Qx.PosDef := posDef_one_fin 1
+  have hQN : QN.PosSemidef := by
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun v ↦ ?_
+    · rw [Matrix.isHermitian_iff_isSymm]; ext i j; fin_cases i; fin_cases j; rfl
+    · simp [QN, dotProduct, Matrix.mulVec]; nlinarith [sq_nonneg (v 0)]
+  have hss : IsSteadyState sys 0 0 0 := isSteadyState_iff.mpr ⟨by simp, by simp⟩
+  have hLyap : (Matrix.steinLinearMap (sys.A + sys.B * K0) QN -
+      (Qx + K0ᵀ * Qu0 * K0)).PosSemidef := by
+    refine Matrix.PosSemidef.of_dotProduct_mulVec_nonneg ?_ fun v ↦ ?_
+    · rw [Matrix.isHermitian_iff_isSymm]; ext i j; fin_cases i; fin_cases j
+      simp [sys, Qx, QN, K0, Qu0, Matrix.steinLinearMap_apply]
+    · simp only [K0, Qu0, Matrix.mul_zero, add_zero, Matrix.transpose_zero,
+        Matrix.steinLinearMap_apply, Matrix.sub_mulVec, dotProduct_sub, sub_nonneg, star_trivial]
+      simp [sys, Qx, QN, dotProduct, Matrix.mulVec, Matrix.mul_apply]
+      nlinarith [sq_nonneg (v 0)]
+  have hinv : Dynamics.IsPositiveInvariantSet
+      (fun x ↦ sys.A *ᵥ x + sys.B *ᵥ terminalControlLaw K0 0 0 x) X {x | (x, 0) ∈ Ω} := by
+    rw [Dynamics.isPositiveInvariantSet_iff]
+    refine ⟨fun x ⟨hx, _⟩ ↦ ?_, fun x ⟨hx, _⟩ ↦ ⟨?_, rfl⟩⟩
+    · rw [mem_stateBox_iff]; intro i; fin_cases i
+      obtain ⟨hl, hu⟩ := abs_le.mp hx
+      constructor <;> simp <;> linarith
+    · simp [sys, K0, terminalControlLaw_apply, dotProduct]; linarith [abs_nonneg (x 0)]
+  have htermU : ∀ x, (x, 0) ∈ Ω → terminalControlLaw K0 0 0 x ∈ U := by
+    intro x _; rw [mem_inputBox_iff]
+    intro j; fin_cases j <;> simp [K0, terminalControlLaw_apply]
+  have hu₀ : IsMPCFeasible sys X U Ω 1 x₀ 0 u₀ := by
+    refine ⟨fun s hs ↦ ⟨?_, ?_⟩, ?_⟩
+    · have hs0 : s = 0 := Nat.lt_one_iff.mp hs; subst hs0
+      rw [mem_stateBox_iff]; intro i; fin_cases i; simp [x₀]; norm_num
+    · rw [mem_inputBox_iff]; intro j; fin_cases j <;> simp [u₀]; norm_num
+    · simp [mpcPredState_succ, sys, Ω, x₀, u₀]; norm_num
+  have hcand : ∀ k x uInit, IsMPCFeasible sys X U Ω 1 x 0 uInit →
+      IsMPCFeasible sys X U Ω 1 x 0 (cand k x uInit) := by
+    intro k x uInit hx
+    have hx0 : x ∈ X := (hx.1 0 Nat.zero_lt_one).1
+    have hx_bd : |x 0| ≤ 1 := by
+      have h0 := (mem_stateBox_iff.mp hx0) 0
+      exact abs_le.mpr ⟨by simpa using h0.1, by simpa using h0.2⟩
+    refine ⟨fun s hs ↦ ⟨?_, ?_⟩, ?_⟩
+    · have hs0 : s = 0 := Nat.lt_one_iff.mp hs; subst hs0; exact hx0
+    · rw [mem_inputBox_iff]; intro j; fin_cases j
+      · simp [cand]; obtain ⟨hl, hu⟩ := abs_le.mp hx_bd; constructor <;> linarith
+      · simp [cand]; norm_num
+    · refine ⟨?_, rfl⟩
+      have hstep : mpcPredState sys x (cand k x uInit) 1 0 = (1 / 4 : ℝ) * x 0 := by
+        simp [mpcPredState_succ, sys, cand, dotProduct]; ring
+      dsimp only
+      rw [hstep, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]; linarith
+  have htraj : ∀ k : ℕ,
+      0 < (reapClosedLoopTraj sys Qx Qu0 QN 1 K0 0 0 cand x₀ u₀ k).1 0 ∧
+      -(1 / 4 : ℝ) * (reapClosedLoopTraj sys Qx Qu0 QN 1 K0 0 0 cand x₀ u₀ k).1 0 ≤
+        ((reapClosedLoopTraj sys Qx Qu0 QN 1 K0 0 0 cand x₀ u₀ k).2 0) 0 ∧
+      ((reapClosedLoopTraj sys Qx Qu0 QN 1 K0 0 0 cand x₀ u₀ k).2 0) 1 = 1 / 2 := by
+    intro k
+    induction k with
+    | zero => simp [reapClosedLoopTraj_zero, x₀, u₀]
+    | succ k ih =>
+      rw [reapClosedLoopTraj_succ]
+      set prev := reapClosedLoopTraj sys Qx Qu0 QN 1 K0 0 0 cand x₀ u₀ k
+      set xNext := sys.A *ᵥ prev.1 + sys.B *ᵥ prev.2 0
+      set uWarm := warmStartControl 1 K0 0 0 (mpcPredState sys prev.1 prev.2 1) prev.2
+      have hxNext_pos : 0 < xNext 0 := by
+        have hstep : xNext 0 = (1 / 2 : ℝ) * prev.1 0 + (prev.2 0) 0 := by
+          simp [xNext, sys, dotProduct]
+        linarith [ih.1, ih.2.1]
+      have huWarm_zero : uWarm = 0 := by
+        funext s i; simp [uWarm, warmStartControl_apply, terminalControlLaw_apply, K0]
+      have hcost_lt :
+          mpcCost sys Qx Qu0 QN 1 xNext 0 0 (cand (k + 1) xNext uWarm) <
+            mpcCost sys Qx Qu0 QN 1 xNext 0 0 uWarm := by
+        have hpred1 : mpcPredState sys xNext (cand (k + 1) xNext uWarm) 1 = ![1 / 4 * xNext 0] := by
+          ext i; fin_cases i; simp [mpcPredState_succ, sys, cand, dotProduct]; ring
+        have hpred2 : mpcPredState sys xNext uWarm 1 = ![1 / 2 * xNext 0] := by
+          ext i; fin_cases i; simp [mpcPredState_succ, sys, huWarm_zero, dotProduct]
+        simp only [mpcCost_succ, mpcPredState_zero, sub_zero, Qu0, quadWeightNormSq_zero_matrix,
+          add_zero, zero_add, hpred1, hpred2]
+        simp only [quadWeightNormSq_apply, Qx, QN, Matrix.one_mulVec, dotProduct, Fin.sum_univ_one]
+        norm_num [Matrix.mulVec]
+        nlinarith [sq_pos_of_pos hxNext_pos]
+      have hsel : acceptRejectSelect sys Qx Qu0 QN 1 xNext 0 0 uWarm (cand (k + 1) xNext uWarm) =
+          cand (k + 1) xNext uWarm := by
+        simp [acceptRejectSelect_apply, hcost_lt]
+      dsimp only
+      rw [hsel]
+      refine ⟨hxNext_pos, ?_, ?_⟩
+      · change -(1 / 4 : ℝ) * xNext 0 ≤ (cand (k + 1) xNext uWarm 0) 0
+        simp [cand]
+      · simp [cand]
+  refine ⟨sys, X, U, Ω, Qx, QN, Qu0, K0, 0, 0, 0, cand, x₀, u₀, hQx, Matrix.PosSemidef.zero,
+    hQN, hss, hLyap, hinv, htermU, hu₀, hcand, fun htend ↦ ?_⟩
+  have hout : ∀ k : ℕ,
+      (sys.outputTraj (reapClosedLoopTraj sys Qx Qu0 QN 1 K0 0 0 cand x₀ u₀ k).1
+        (reapClosedLoopTraj sys Qx Qu0 QN 1 K0 0 0 cand x₀ u₀ k).2 0) 0 = 1 / 2 := fun k ↦ by
+    have hC : sys.C = 0 := rfl
+    have hD : ∀ v : Fin 2 → ℝ, (sys.D *ᵥ v) 0 = v 1 := fun v ↦ by simp [sys, dotProduct]
+    simp only [DiscreteLTISystem.outputTraj_apply, Pi.add_apply, hC, Matrix.zero_mulVec,
+      Pi.zero_apply, zero_add]
+    rw [hD, (htraj k).2.2]
+  have h0 : Tendsto (fun _ : ℕ ↦ (1 / 2 : ℝ)) atTop (𝓝 0) := by
+    have hpi := (tendsto_pi_nhds.mp htend) 0
+    simp only [Pi.zero_apply] at hpi
+    simpa only [hout] using hpi
+  have heq : (1 / 2 : ℝ) = 0 := tendsto_nhds_unique tendsto_const_nhds h0
+  norm_num at heq
 
 end BenchmarkWitness
 

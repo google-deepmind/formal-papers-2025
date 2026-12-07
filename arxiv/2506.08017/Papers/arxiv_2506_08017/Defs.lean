@@ -21,7 +21,7 @@ public import Mathlib.MeasureTheory.Function.LocallyIntegrable
 # Core Definitions for the Smoluchowski Coagulation Equation
 
 Core structures, operators, solution concepts, comparison kernels, and example weights from
-Sections 3, 5, and 6 of Kimura and Miyata (`arXiv:2506.08017v2`).
+Sections 3, 5, and 6 of Kimura and Miyata (`arXiv:2506.08017v1`).
 -/
 
 @[expose] public section

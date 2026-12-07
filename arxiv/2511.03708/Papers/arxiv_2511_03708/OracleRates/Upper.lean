@@ -23,9 +23,9 @@ for all `2 ≤ M ≤ T`, `2 ≤ T`, and finite `α ≤ d / β`,
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 2.2
-- Appendix A.2–A.3 (`\label{thm:lower-bound-extend}` upper bound)
+- Appendix A.2–A.3 (`Proposition 8` upper bound, `main.tex:2073–2084`)
 -/
 
 public section

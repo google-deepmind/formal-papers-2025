@@ -1,5 +1,7 @@
 # Composition Operators on $H^{p,q,s}(B_n)$ of $\mathbb{C}^n$ (`arXiv:2505.08661`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hongxin Chen and Xuejun Zhang, *"Composition Operators on $H^{p,q,s}(B_n)$ of $\mathbb{C}^n$"*, proving all definitions, Section 2 preliminary estimates, Theorem 3.1(1)–(6), and Theorem 3.2 completely **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero megatheorems.
 
 ## Source & Attribution

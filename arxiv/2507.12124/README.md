@@ -1,6 +1,8 @@
 # Searching for Falsified Clause in Random $(\log n)$-CNFs is Hard for Randomized Communication
 
-Lean 4 formalization of *"Searching for Falsified Clause in Random $(\log n)$-CNFs is Hard for Randomized Communication"* by Artur Riazanov, Anastasia Sofronova, Dmitry Sokolov, and Weiqiang Yuan (`arXiv:2507.12124v2`), proving that with high probability a uniformly random $\Delta$-CNF formula $\varphi \sim \mathfrak{F}(m, n, \Delta)$ with $\Delta \ge c \log_2 n$ ($c \ge 160$) and $m \le \alpha n 2^{\Delta}$ under a uniformly random variable partition $(A, A^c)$ requires $\Omega(n)$ randomized (public-coin, private-coin, and deterministic) communication complexity to solve the falsified-clause search problem $\mathsf{Search}(\varphi, A)$.
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *"Searching for Falsified Clause in Random $(\log n)$-CNFs is Hard for Randomized Communication"* by Artur Riazanov, Anastasia Sofronova, Dmitry Sokolov, and Weiqiang Yuan (`arXiv:2507.12124v1`), proving that with high probability a uniformly random $\Delta$-CNF formula $\varphi \sim \mathfrak{F}(m, n, \Delta)$ with $\Delta \ge c \log_2 n$ ($c \ge 160$) and $m \le \alpha n 2^{\Delta}$ under a uniformly random variable partition $(A, A^c)$ requires $\Omega(n)$ randomized (public-coin, private-coin, and deterministic) communication complexity to solve the falsified-clause search problem $\mathsf{Search}(\varphi, A)$.
 
 All definitions and theorems are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -9,7 +11,7 @@ All definitions and theorems are proved unconditionally under standard Lean axio
 - **Title**: *Searching for Falsified Clause in Random (log n)-CNFs is Hard for Randomized Communication*
 - **Author(s)**: Artur Riazanov, Anastasia Sofronova, Dmitry Sokolov, Weiqiang Yuan
 - **Copyright**: Copyright © 2025 Artur Riazanov, Anastasia Sofronova, Dmitry Sokolov, Weiqiang Yuan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.12124 (`arXiv:2507.12124v2`, updated 2025-07-17)
+- **Source**: https://arxiv.org/abs/2507.12124 (`arXiv:2507.12124v1`, updated 2025-07-17)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -30,7 +32,7 @@ All declarations live in `namespace Papers.arxiv_2507_12124` and are exported vi
 
 ## Statement-to-Lean Mapping
 
-Every compiled definition, fact, claim, lemma, algorithm, and theorem in `arXiv:2507.12124v2` (`intro.tex`, `random-cnf-cc.tex`, `appendix.tex`, `defs.tex`) is formalized under `Papers.arxiv_2507_12124`:
+Every compiled definition, fact, claim, lemma, algorithm, and theorem in `arXiv:2507.12124v1` (`intro.tex`, `random-cnf-cc.tex`, `appendix.tex`, `defs.tex`) is formalized under `Papers.arxiv_2507_12124`:
 
 | Source item | Lean declaration(s) |
 | :--- | :--- |

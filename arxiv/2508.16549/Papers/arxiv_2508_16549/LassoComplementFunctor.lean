@@ -100,7 +100,7 @@ $\pi(\pi^l(X \times [0, 1)))$, under standard Lean axioms.
 
 ## Formalization Notes
 
-In `arXiv:2508.16549v1`, Section 4, Theorem 4.1(ii) (`\label{main}`, lines 831 and 858–865),
+In `arXiv:2508.16549v1`, Section 4, Theorem 4.1(ii) (`FT.tex`, lines 831 and 858–865),
 the statement writes $[1 - F](x, [c_{(z, \beta)}]) = ([F](x, [c_{(z, \beta)}]))^{-1}$ (with $y$ in
 place of $x$ in the proof). In the final step of the proof (lines 862–863),
 $\pi(\boldsymbol{\iota})([c_{[p_{F, (y, (z, \beta))}]}])$ is rewritten as
@@ -116,7 +116,7 @@ $[1 - F](y, [c_{(z, \beta)}]) = \pi(\boldsymbol{\iota})([F](y, [c_{(z, \beta)}])
 unconditionally (`fuzzySubsetFunctor_compl_obj_eq`, `fuzzySubsetFunctor_compl_id_mapTotal_eq`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16549
 
@@ -157,19 +157,19 @@ theorem nonempty_hom_lasso_prodSpace [PathConnectedSpace (BaseSpace 𝒯)]
 
 /-- Continuous map `π^l(X × {0}) → π^l(X × [0, 1))` on Lasso total-arrow spaces induced by the
 subspace inclusion `X × {0} ↪ X × [0, 1)`. -/
-noncomputable def lassoZeroSliceInclusion :
+@[expose] noncomputable def lassoZeroSliceInclusion :
     C(Quiver.Total (FundamentalGroupoid.Lasso (ZeroSlice 𝒯)),
       Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯))) :=
   FundamentalGroupoid.Lasso.mapTotal (ContinuousMap.subtypeVal (ZeroSlice 𝒯))
 
 /-- Image of `π^l(X × {0})` inside `π^l(X × [0, 1))` under `lassoZeroSliceInclusion 𝒯`. -/
-noncomputable def LassoZeroSliceRange :
+@[expose] noncomputable def LassoZeroSliceRange :
     Set (Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯))) :=
   Set.range (lassoZeroSliceInclusion 𝒯)
 
 /-- Continuous retraction `π^l σ : π^l(X × [0, 1)) → π^l(X × {0})` induced by `σ : X × J → X × {0}`
 on Lasso total-arrow spaces. -/
-noncomputable def lassoSigmaMap :
+@[expose] noncomputable def lassoSigmaMap :
     C(Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯)),
       Quiver.Total (FundamentalGroupoid.Lasso (ZeroSlice 𝒯))) :=
   FundamentalGroupoid.Lasso.mapTotal (sigmaRetract 𝒯)
@@ -203,7 +203,7 @@ theorem isEmbedding_lassoZeroSliceInclusion :
 
 /-- Homeomorphism between `π^l(X × {0})` and its embedded subspace `LassoZeroSliceRange 𝒯` inside
 `π^l(X × [0, 1))`. -/
-noncomputable def lassoZeroSliceHomeomorphRange :
+@[expose] noncomputable def lassoZeroSliceHomeomorphRange :
     Quiver.Total (FundamentalGroupoid.Lasso (ZeroSlice 𝒯)) ≃ₜ LassoZeroSliceRange 𝒯 where
   toFun a := ⟨lassoZeroSliceInclusion 𝒯 a, ⟨a, rfl⟩⟩
   invFun b := lassoSigmaMap 𝒯 b.1
@@ -231,7 +231,7 @@ lemma lassoZeroSliceHomeomorphRange_symm_apply (b : LassoZeroSliceRange 𝒯) :
 
 /-- Continuous deformation homotopy `H^l : I × π^l(X × [0, 1)) → π^l(X × [0, 1))` sending
 `(t, [γ]) ↦ [H ∘ γ_t]`. -/
-noncomputable def lassoRetractHomotopy :
+@[expose] noncomputable def lassoRetractHomotopy :
     C(unitInterval × Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯)),
       Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯))) :=
   FundamentalGroupoid.Lasso.homotopyMap (retractHomotopy 𝒯)
@@ -337,7 +337,7 @@ private lemma mkTotal_eq_of_coe_eq {Y : Type*} [TopologicalSpace Y] {x₁ y₁ x
   exact congrArg FundamentalGroupoid.Lasso.mkTotal (Path.ext h)
 
 /-- Vertical evaluation ray `ℓ_η : I → I × I` sending `x ↦ (η, x)`. -/
-def ellRay (η : unitInterval) : C(unitInterval, unitInterval × unitInterval) where
+@[expose] def ellRay (η : unitInterval) : C(unitInterval, unitInterval × unitInterval) where
   toFun x := (η, x)
   continuous_toFun := by fun_prop
 
@@ -346,7 +346,7 @@ lemma ellRay_def (η x : unitInterval) : ellRay η x = (η, x) := rfl
 
 /-- Affine subpath `γ' : Path (γ a) (γ b)` reparametrizing `γ` over `[a, b]` via
 `η ↦ γ(κ(a, b)(η)) = γ(a + η(b - a))`. -/
-def affineSubpath {Y : Type*} [TopologicalSpace Y] {p q : Y} (γ : Path p q)
+@[expose] def affineSubpath {Y : Type*} [TopologicalSpace Y] {p q : Y} (γ : Path p q)
     (a b : unitInterval) : Path (γ a) (γ b) :=
   (kappa a b).map γ.continuous
 
@@ -356,7 +356,7 @@ lemma affineSubpath_def {Y : Type*} [TopologicalSpace Y] {p q : Y} (γ : Path p 
     (γ : Path p q) (a b η : unitInterval) : affineSubpath γ a b η = γ (kappa a b η) := rfl
 
 /-- Affine square reparametrization `σ : I × I → I × I` sending `(η, x) ↦ (κ(a, b)(η), x)`. -/
-def affineSquareMap (a b : unitInterval) :
+@[expose] def affineSquareMap (a b : unitInterval) :
     C(unitInterval × unitInterval, unitInterval × unitInterval) where
   toFun w := (kappa a b w.1, w.2)
   continuous_toFun := by fun_prop
@@ -427,7 +427,7 @@ theorem coe_chiRightTrace_affineSubpath {p q : ProdSpace 𝒯} (γ : Path p q)
 
 /-- Vertical scaling path `u ↦ H(κ(s, t)(u), p)` in `ProdSpace 𝒯` from `H(s, p)` to `H(t, p)`
 depending only on `s, t ∈ I` and the point `p`. -/
-noncomputable def pointScalePath (s t : unitInterval) (p : ProdSpace 𝒯) :
+@[expose] noncomputable def pointScalePath (s t : unitInterval) (p : ProdSpace 𝒯) :
     Path (retractHomotopy 𝒯 (s, p)) (retractHomotopy 𝒯 (t, p)) where
   toFun u := retractHomotopy 𝒯 (kappa s t u, p)
   continuous_toFun := by
@@ -446,14 +446,14 @@ lemma chiParamTrace_eq_pointScalePath {p q : ProdSpace 𝒯} (γ : Path p q)
   Path.ext (funext fun _ ↦ rfl)
 
 /-- Continuous map `χ̃_{γ, κ(s, t)} : I → π^l(X × [0, 1))` sending `η ↦ [χ_{γ, κ(s, t)} ∘ ℓ_η]`. -/
-noncomputable def tildeChiMap {p q : ProdSpace 𝒯} (γ : Path p q) (s t : unitInterval) :
+@[expose] noncomputable def tildeChiMap {p q : ProdSpace 𝒯} (γ : Path p q) (s t : unitInterval) :
     C(unitInterval, Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯))) :=
   @FundamentalGroupoid.Lasso.sliceMap (ProdSpace 𝒯) _ unitInterval _
     (by exact locallyPathConnectedSpace_unitInterval) (chiMap 𝒯 γ s t)
 
 /-- Continuous path `χ̃_{γ, κ(s, t)}` in `π^l(X × [0, 1))` from `[u ↦ H(κ(s, t)(u), p)]` to
 `[u ↦ H(κ(s, t)(u), q)]` sending `η ↦ [χ_{γ, κ(s, t)} ∘ ℓ_η]`. -/
-noncomputable def tildeChi {p q : ProdSpace 𝒯} (γ : Path p q) (s t : unitInterval) :
+@[expose] noncomputable def tildeChi {p q : ProdSpace 𝒯} (γ : Path p q) (s t : unitInterval) :
     Path (FundamentalGroupoid.Lasso.mkTotal (pointScalePath 𝒯 s t p))
       (FundamentalGroupoid.Lasso.mkTotal (pointScalePath 𝒯 s t q)) where
   toFun := tildeChiMap 𝒯 γ s t
@@ -522,7 +522,7 @@ variable {X : Type*} (𝒯 : Set (FuzzySubset X))
 
 /-- Covariant groupoid endofunctor `π(ι) : π(π^l(X × [0, 1))) ⥤ π(π^l(X × [0, 1)))` induced by the
 continuous arrow-inversion map `ι : π^l(X × [0, 1)) → π^l(X × [0, 1))`. -/
-noncomputable def piLassoInvFunctor :
+@[expose] noncomputable def piLassoInvFunctor :
     FundamentalGroupoid (Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯))) ⥤
       FundamentalGroupoid (Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯))) :=
   FundamentalGroupoid.map FundamentalGroupoid.Lasso.invMap
@@ -622,7 +622,7 @@ theorem tildeChi_trans {p q r : ProdSpace 𝒯} (γ : Path p q) (δ : Path q r)
     split_ifs; rfl
 
 /-- Quotient lift of `tildeChi` to path-homotopy classes in `ProdSpace 𝒯`. -/
-noncomputable def tildeChiQuotient {p q : ProdSpace 𝒯} (m : Path.Homotopic.Quotient p q)
+@[expose] noncomputable def tildeChiQuotient {p q : ProdSpace 𝒯} (m : Path.Homotopic.Quotient p q)
     (s t : unitInterval) :
     (⟨FundamentalGroupoid.Lasso.mkTotal (pointScalePath 𝒯 s t p)⟩ :
       FundamentalGroupoid (Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯)))) ⟶
@@ -654,7 +654,7 @@ lemma tildeChiQuotient_trans {p q r : ProdSpace 𝒯} (m₁ : Path.Homotopic.Quo
 
 /-- Covariant groupoid functor `[F] : X × π^l(X × [0, 1)) ⥤ π(π^l(X × [0, 1)))` associated to a
 fuzzy subset `F : FuzzySubset X`. -/
-noncomputable def fuzzySubsetFunctor (F : FuzzySubset X) :
+@[expose] noncomputable def fuzzySubsetFunctor (F : FuzzySubset X) :
     Discrete X × FundamentalGroupoid.Lasso (ProdSpace 𝒯) ⥤
       FundamentalGroupoid (Quiver.Total (FundamentalGroupoid.Lasso (ProdSpace 𝒯))) where
   obj x := ⟨FundamentalGroupoid.Lasso.mkTotal (fuzzyObjPath 𝒯 F x.1.as x.2.as)⟩
@@ -839,7 +839,7 @@ private lemma crispIndicator_mem_lowenOmega {X : Type*} [TopologicalSpace X] {U 
 
 /-- For any topological space `X`, the base space `(X, ι_X(ω(τ)))` associated to Lowen's fuzzy
 topology `lowenOmega X` is homeomorphic to `X`. -/
-def baseSpaceLowenOmegaHomeomorph (X : Type*) [TopologicalSpace X] :
+@[expose] def baseSpaceLowenOmegaHomeomorph (X : Type*) [TopologicalSpace X] :
     BaseSpace (lowenOmega X) ≃ₜ X where
   toFun z := z.val
   invFun x := ⟨x⟩

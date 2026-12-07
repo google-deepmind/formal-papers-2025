@@ -1,5 +1,7 @@
 # A Representation for the Integral Kernel of the Composition of Multivariate Bernstein–Durrmeyer Operators
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ulrich Abel, Ana Maria Acu, Margareta Heilmann, and Ioan Rașa,
 *A representation for the integral kernel of the composition of multivariate Bernstein–Durrmeyer
 operators* (`arXiv:2512.17297`), verified under standard Lean axioms (`propext`,

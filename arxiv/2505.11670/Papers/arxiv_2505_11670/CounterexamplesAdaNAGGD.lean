@@ -24,17 +24,20 @@ import Mathlib.Tactic.Positivity
 /-!
 # Counterexamples for Literal AdaNAG and AdaGD Source Discrepancies
 
-Genuine-carrier Lean counterexamples on `ℝ` and `EuclideanSpace ℝ (Fin 2)` for four source
+Genuine-carrier Lean counterexamples on `ℝ` and `EuclideanSpace ℝ (Fin 2)` for source
 discrepancies in Suh and Ma (`arXiv:2505.11670v1`):
-* `adaNAGRelaxed_stepsize_lowerbound_counterexample_quadratic` (Erratum 1b)
-* `adaNAG_main_tight_counterexample` & `adaNAGRelaxed_local_smooth_counterexample` (Erratum 1a)
-* `adaGD_missing_sqrt_counterexample` (Erratum 2a)
-* `adaGD_missing_B1_cond_counterexample` (Erratum 2b)
+* `adaNAGRelaxed_stepsize_lowerbound_counterexample_quadratic` (`k = 2` step-size lower bound)
+* `adaNAG_main_tight_counterexample` & `adaNAGRelaxed_local_smooth_counterexample`
+  (`(0.14, 2)` in `R`)
+* `adaNAG_main_tight_exact_5_5_counterexample` & `adaNAGRelaxed_local_smooth_5_5_counterexample`
+  (`5.5` and `22` constants in `thm:main_tight` and `thm:adanag_local_smooth`)
+* `adaGD_missing_sqrt_counterexample` (missing square root in AdaGD ball radii)
+* `adaGD_missing_B1_cond_counterexample` (missing `k = -1` boundary `B₁ ≤ A₀² - 1`)
 
 All theorems are proved under standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 open Finset Metric Set
 open scoped InnerProductSpace RealInnerProductSpace
@@ -126,11 +129,11 @@ section Erratum1a
 /-- Huber-type `1`-smooth function `h₁(t)` (`t^2 / 2` on `[-1, ∞)`, `-t - 1/2` on `(-∞, -1)`). -/
 def huberOneD (t : ℝ) : ℝ := if -1 ≤ t then t ^ 2 / 2 else -t - 1 / 2
 /-- Definitional unfolding of `huberOneD`. -/
-theorem huberOneD_def (t : ℝ) : huberOneD t = if -1 ≤ t then t ^ 2 / 2 else -t - 1 / 2 := rfl
+theorem huberOneD_def (t : ℝ) : huberOneD t = if -1 ≤ t then t ^ 2 / 2 else -t - 1 / 2 := by rfl
 /-- Derivative `h₁'(t) = max t (-1)` of `huberOneD`. -/
 def huberOneDGrad (t : ℝ) : ℝ := if -1 ≤ t then t else -1
 /-- Definitional unfolding of `huberOneDGrad`. -/
-theorem huberOneDGrad_def (t : ℝ) : huberOneDGrad t = if -1 ≤ t then t else -1 := rfl
+theorem huberOneDGrad_def (t : ℝ) : huberOneDGrad t = if -1 ≤ t then t else -1 := by rfl
 /-- Separable `1`-smooth convex function on `EuclideanSpace ℝ (Fin 2)` refuting the literal
 `(0.14, 2)` rounded energy constant in `thm:main_tight`, `thm:adanag_local_smooth`, and
 `prop:adanag_local_smooth`. -/
@@ -138,21 +141,21 @@ def adaNAGQuadHuberF (u : EuclideanSpace ℝ (Fin 2)) : ℝ :=
   (1 / 2) * (1 / 100000 : ℝ) * (u 0) ^ 2 + huberOneD (u 1)
 /-- Definitional unfolding of `adaNAGQuadHuberF`. -/
 theorem adaNAGQuadHuberF_def (u : EuclideanSpace ℝ (Fin 2)) :
-    adaNAGQuadHuberF u = (1 / 2) * (1 / 100000 : ℝ) * (u 0) ^ 2 + huberOneD (u 1) := rfl
+    adaNAGQuadHuberF u = (1 / 2) * (1 / 100000 : ℝ) * (u 0) ^ 2 + huberOneD (u 1) := by rfl
 /-- Gradient field of `adaNAGQuadHuberF` on `EuclideanSpace ℝ (Fin 2)`. -/
 def adaNAGQuadHuberG (u : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   !₂[(1 / 100000 : ℝ) * u 0, huberOneDGrad (u 1)]
 /-- Definitional unfolding of `adaNAGQuadHuberG`. -/
 theorem adaNAGQuadHuberG_def (u : EuclideanSpace ℝ (Fin 2)) :
-    adaNAGQuadHuberG u = !₂[(1 / 100000 : ℝ) * u 0, huberOneDGrad (u 1)] := rfl
+    adaNAGQuadHuberG u = !₂[(1 / 100000 : ℝ) * u 0, huberOneDGrad (u 1)] := by rfl
 /-- Initial point `x₀ = !₂[0, 1]` for the Erratum 1a counterexample. -/
 def adaNAGQuadHuberX0 : EuclideanSpace ℝ (Fin 2) := !₂[0, 1]
 /-- Definitional unfolding of `adaNAGQuadHuberX0`. -/
-theorem adaNAGQuadHuberX0_def : adaNAGQuadHuberX0 = !₂[0, 1] := rfl
+theorem adaNAGQuadHuberX0_def : adaNAGQuadHuberX0 = !₂[0, 1] := by rfl
 /-- Initial guess point `x₀Tilde = !₂[1, 1]` for the Erratum 1a counterexample. -/
 def adaNAGQuadHuberX0Tilde : EuclideanSpace ℝ (Fin 2) := !₂[1, 1]
 /-- Definitional unfolding of `adaNAGQuadHuberX0Tilde`. -/
-theorem adaNAGQuadHuberX0Tilde_def : adaNAGQuadHuberX0Tilde = !₂[1, 1] := rfl
+theorem adaNAGQuadHuberX0Tilde_def : adaNAGQuadHuberX0Tilde = !₂[1, 1] := by rfl
 
 /-- Standing convexity, `1`-smoothness, minimality, and initial-value properties of
 `adaNAGQuadHuberF` and `adaNAGQuadHuberG` on `EuclideanSpace ℝ (Fin 2)`. -/
@@ -425,20 +428,25 @@ identically with unrelaxed AdaNAG because `L_{j+1} = 0` for all `1 ≤ j < 1200`
 theorem adaNAGQuadHuber_relaxed_eq (N : ℕ) (ε : ℝ) {k : ℕ} (hk : k ≤ 1200) :
     adaNAGRelaxedIter N ε qhF qhG qhX0 qhS0 k = adaNAGIter qhF qhG qhX0 qhS0 k := by
   induction k with
-  | zero => rfl
+  | zero => exact adaNAGRelaxedIter_eq_of_le ε qhF qhG qhX0 qhS0 (Nat.zero_le N)
   | succ m ih =>
     have ihm := ih (by omega)
-    have hxm : adaNAGRelaxedX N ε qhF qhG qhX0 qhS0 m = err1aX m := congrArg (·.x) ihm
-    have hzm : adaNAGRelaxedZ N ε qhF qhG qhX0 qhS0 m = err1aZ m := congrArg (·.z) ihm
-    have hsm : adaNAGRelaxedS N ε qhF qhG qhX0 qhS0 m = err1aS m := congrArg (·.s) ihm
+    have hxm : adaNAGRelaxedX N ε qhF qhG qhX0 qhS0 m = err1aX m := by
+      rw [adaNAGRelaxedX_def, adaNAGX_def, ihm]
+    have hzm : adaNAGRelaxedZ N ε qhF qhG qhX0 qhS0 m = err1aZ m := by
+      rw [adaNAGRelaxedZ_def, adaNAGZ_def, ihm]
+    have hsm : adaNAGRelaxedS N ε qhF qhG qhX0 qhS0 m = err1aS m := by
+      rw [adaNAGRelaxedS_def, adaNAGS_def, ihm]
     have hz1 : adaNAGRelaxedZ N ε qhF qhG qhX0 qhS0 (m + 1) = err1aZ (m + 1) := by
       rw [adaNAGRelaxedZ_succ, adaNAGZ_succ, hzm, hsm, hxm]
     have hx1 : adaNAGRelaxedX N ε qhF qhG qhX0 qhS0 (m + 1) = err1aX (m + 1) := by
       rw [adaNAGRelaxedX_succ, adaNAGX_succ, adaNAGRelaxedY_def, adaNAGY_def, hxm, hsm, hz1]
     have hL1 : adaNAGRelaxedL N ε qhF qhG qhX0 qhS0 m = err1aL m := by
       rw [adaNAGRelaxedL_def, adaNAGL_def, hxm, hx1]
-    refine adaNAGState_ext hx1 hz1 ?_
-    change adaNAGRelaxedS N ε qhF qhG qhX0 qhS0 (m + 1) = err1aS (m + 1)
+    refine adaNAGState_ext
+      (by rw [← adaNAGRelaxedX_def, ← adaNAGX_def, hx1])
+      (by rw [← adaNAGRelaxedZ_def, ← adaNAGZ_def, hz1]) ?_
+    rw [← adaNAGRelaxedS_def, ← adaNAGS_def]
     cases m with
     | zero => rw [adaNAGRelaxedS_one, adaNAGS_one, hL1]
     | succ r =>
@@ -546,14 +554,14 @@ def adaGDMissingSqrtF (t : ℝ) : ℝ :=
 theorem adaGDMissingSqrtF_def (t : ℝ) :
     adaGDMissingSqrtF t = if t ≤ 3 / 200 then t ^ 2 / 2
       else (3 / 200) ^ 2 / 2 + (3 / 200) * (t - 3 / 200) +
-        ((10 : ℝ) ^ 6 / 2) * (t - 3 / 200) ^ 2 := rfl
+        ((10 : ℝ) ^ 6 / 2) * (t - 3 / 200) ^ 2 := by rfl
 /-- Derivative `g(t)` of `adaGDMissingSqrtF`. -/
 def adaGDMissingSqrtG (t : ℝ) : ℝ :=
   if t ≤ 3 / 200 then t else 3 / 200 + (10 : ℝ) ^ 6 * (t - 3 / 200)
 /-- Definitional unfolding of `adaGDMissingSqrtG`. -/
 theorem adaGDMissingSqrtG_def (t : ℝ) :
     adaGDMissingSqrtG t =
-      if t ≤ 3 / 200 then t else 3 / 200 + (10 : ℝ) ^ 6 * (t - 3 / 200) := rfl
+      if t ≤ 3 / 200 then t else 3 / 200 + (10 : ℝ) ^ 6 * (t - 3 / 200) := by rfl
 
 /-- **Counterexample to missing square root in `thm:gd`, `cor:adagd_1/k_rate`,
 `lemma:gd_lyapunov_analysis`, and `lemma:gd_stepsize_lowerbound`**: on `ℝ` with
@@ -639,15 +647,15 @@ section Erratum2b
 /-- Parameter sequence `A_k = k + 3` for the Erratum 2b counterexample. -/
 def adaGDMissingB1A (k : ℕ) : ℝ := (k : ℝ) + 3
 /-- Definitional unfolding of `adaGDMissingB1A`. -/
-theorem adaGDMissingB1A_def (k : ℕ) : adaGDMissingB1A k = (k : ℝ) + 3 := rfl
+theorem adaGDMissingB1A_def (k : ℕ) : adaGDMissingB1A k = (k : ℝ) + 3 := by rfl
 /-- Parameter sequence `B : ℕ → ℝ` (`0 ↦ 1`, `1 ↦ 100`, `k + 2 ↦ k + 3`). -/
 def adaGDMissingB1B : ℕ → ℝ | 0 => 1 | 1 => 100 | k + 2 => (k : ℝ) + 3
 /-- Value `adaGDMissingB1B 0 = 1`. -/
-@[simp] theorem adaGDMissingB1B_zero : adaGDMissingB1B 0 = 1 := rfl
+@[simp] theorem adaGDMissingB1B_zero : adaGDMissingB1B 0 = 1 := by rfl
 /-- Value `adaGDMissingB1B 1 = 100`. -/
-@[simp] theorem adaGDMissingB1B_one : adaGDMissingB1B 1 = 100 := rfl
+@[simp] theorem adaGDMissingB1B_one : adaGDMissingB1B 1 = 100 := by rfl
 /-- Value `adaGDMissingB1B (k + 2) = k + 3`. -/
-@[simp] theorem adaGDMissingB1B_succ_succ (k : ℕ) : adaGDMissingB1B (k + 2) = (k : ℝ) + 3 := rfl
+@[simp] theorem adaGDMissingB1B_succ_succ (k : ℕ) : adaGDMissingB1B (k + 2) = (k : ℝ) + 3 := by rfl
 /-- Definitional unfolding of `adaGDMissingB1B`. -/
 theorem adaGDMissingB1B_def (k : ℕ) :
     adaGDMissingB1B k = match k with | 0 => 1 | 1 => 100 | m + 2 => (m : ℝ) + 3 := by
@@ -656,11 +664,11 @@ theorem adaGDMissingB1B_def (k : ℕ) :
 def adaGDMissingB1F (t : ℝ) : ℝ := if t ≤ 1 then t ^ 2 / 2 else t - 1 / 2
 /-- Definitional unfolding of `adaGDMissingB1F`. -/
 theorem adaGDMissingB1F_def (t : ℝ) :
-    adaGDMissingB1F t = if t ≤ 1 then t ^ 2 / 2 else t - 1 / 2 := rfl
+    adaGDMissingB1F t = if t ≤ 1 then t ^ 2 / 2 else t - 1 / 2 := by rfl
 /-- Derivative `g(t) = min t 1` of `adaGDMissingB1F`. -/
 def adaGDMissingB1G (t : ℝ) : ℝ := if t ≤ 1 then t else 1
 /-- Definitional unfolding of `adaGDMissingB1G`. -/
-theorem adaGDMissingB1G_def (t : ℝ) : adaGDMissingB1G t = if t ≤ 1 then t else 1 := rfl
+theorem adaGDMissingB1G_def (t : ℝ) : adaGDMissingB1G t = if t ≤ 1 then t else 1 := by rfl
 
 /-- **Counterexample to omitting the `k = -1` case `B₁ ≤ A₀² - 1` of `ineq:gd_A_B_relation`**:
 with `A = adaGDMissingB1A`, `B = adaGDMissingB1B`, and `r = 3 / 110`, all literal conditions of
@@ -688,7 +696,7 @@ theorem adaGD_missing_B1_cond_counterexample :
     rcases k with _ | _ | n <;> [skip; skip; (
       have hid : A (n + 2) / B (n + 2) + (B (n + 3) + 1) / A (n + 2) =
           ((n : ℝ) + 5) / ((n : ℝ) + 3) + 1 := by
-        dsimp [A, B]; simp only [adaGDMissingB1A_def]; push_cast
+        dsimp [A, B]; simp only [adaGDMissingB1A_def, adaGDMissingB1B_succ_succ]; push_cast
         field_simp [show (n : ℝ) + 5 ≠ 0 by positivity]; ring
       rw [hid, add_comm, ← le_sub_iff_add_le', div_le_iff₀ (by positivity : 0 < (n : ℝ) + 3)]
       nlinarith)]
@@ -726,7 +734,7 @@ theorem adaGD_missing_B1_cond_counterexample :
       rw [one_le_div (hA_pos (k + 1))]; dsimp [A]; rw [adaGDMissingB1A_def, adaGDMissingB1A_def]
       push_cast; linarith,
     hratioL, fun k ↦ by
-      dsimp [A, B]; simp only [adaGDMissingB1A_def]; push_cast
+      dsimp [A, B]; simp only [adaGDMissingB1A_def, adaGDMissingB1B_succ_succ]; push_cast
       field_simp [show (k : ℝ) + 4 ≠ 0 by positivity]; ring_nf; exact le_rfl,
     by dsimp [A, B]; simp [adaGDMissingB1A_def]; norm_num, hconv, hsmooth, fun t _ ↦ by
       rw [hf0]; dsimp [f]; rw [adaGDMissingB1F_def]; split_ifs <;> [positivity; linarith],
@@ -737,5 +745,696 @@ theorem adaGD_missing_B1_cond_counterexample :
   dsimp [A, B]; simp [adaGDMissingB1A_def]; norm_num
 
 end Erratum2b
+
+section LiteralMainTightConstants
+
+private def mtPhi (d x : ℝ) : ℝ :=
+  if x ≤ 0 then 0 else if x ≤ d then x ^ 2 / 2 else d * x - d ^ 2 / 2
+
+private def mtPhiG (d x : ℝ) : ℝ :=
+  if x ≤ 0 then 0 else if x ≤ d then x else d
+
+private def mtPsi (x : ℝ) : ℝ := if x ≤ 1 then 0 else (x - 1) ^ 2 / 2
+
+private def mtPsiG (x : ℝ) : ℝ := if x ≤ 1 then 0 else x - 1
+
+private def mtFun (d x : ℝ) : ℝ := mtPhi d x + mtPsi x
+
+private def mtGrad (d x : ℝ) : ℝ := mtPhiG d x + mtPsiG x
+
+private theorem mtPhi_sandwich {d : ℝ} (hd : 0 < d) (x y : ℝ) :
+    0 ≤ mtPhi d y - mtPhi d x - mtPhiG d x * (y - x) ∧
+      mtPhi d y - mtPhi d x - mtPhiG d x * (y - x) ≤ (y - x) ^ 2 / 2 := by
+  dsimp [mtPhi, mtPhiG]
+  split_ifs <;> constructor <;>
+    nlinarith [sq_nonneg (x - y), sq_nonneg y, sq_nonneg (y - d), sq_nonneg (x - d)]
+
+private theorem mtPsi_sandwich (x y : ℝ) :
+    0 ≤ mtPsi y - mtPsi x - mtPsiG x * (y - x) ∧
+      mtPsi y - mtPsi x - mtPsiG x * (y - x) ≤ (y - x) ^ 2 / 2 := by
+  dsimp [mtPsi, mtPsiG]; split_ifs <;> constructor <;>
+    nlinarith [sq_nonneg (x - y), sq_nonneg (y - 1), sq_nonneg (x - 1)]
+
+private theorem mtFun_props {d : ℝ} (hd : 0 < d) (hd1 : d ≤ 1) :
+    ConvexOn ℝ univ (mtFun d) ∧ TauCeti.HasLipschitzGrad 1 (mtFun d) (mtGrad d) ∧
+      IsMinOn (mtFun d) univ 0 := by
+  have h1 := hasDerivAt_and_convexOn_of_quad_sandwich (φ := mtFun d) (φ' := mtGrad d) (L := 2)
+    fun x y ↦ by
+      obtain ⟨ha1, ha2⟩ := mtPhi_sandwich hd x y; obtain ⟨hb1, hb2⟩ := mtPsi_sandwich x y
+      dsimp [mtFun, mtGrad]; constructor <;> linarith
+  have hmon : ∀ u v : ℝ, u ≤ v →
+      0 ≤ mtGrad d v - mtGrad d u ∧ mtGrad d v - mtGrad d u ≤ v - u := by
+    intro u v huv; dsimp [mtGrad, mtPhiG, mtPsiG]
+    split_ifs <;> constructor <;> linarith
+  have hlip : ∀ x y : ℝ, ‖mtGrad d x - mtGrad d y‖ ≤ 1 * ‖x - y‖ := fun x y ↦ by
+    rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs]
+    rcases le_total x y with hxy | hyx
+    · obtain ⟨h0, h1m⟩ := hmon x y hxy
+      rw [abs_sub_comm (mtGrad d x), abs_of_nonneg h0, abs_sub_comm x y,
+        abs_of_nonneg (sub_nonneg.mpr hxy)]
+      exact h1m
+    · obtain ⟨h0, h1m⟩ := hmon y x hyx
+      rw [abs_of_nonneg h0, abs_of_nonneg (sub_nonneg.mpr hyx)]
+      exact h1m
+  have hmin : IsMinOn (mtFun d) univ 0 := fun x _ ↦ by
+    have h0 : mtFun d 0 = 0 := by simp [mtFun, mtPhi, mtPsi]
+    have hnn : 0 ≤ mtFun d x := by dsimp [mtFun, mtPhi, mtPsi]; split_ifs <;> nlinarith
+    simpa [h0] using hnn
+  refine ⟨h1.2, TauCeti.hasLipschitzGrad_iff.mpr ⟨zero_le_one, fun x ↦ ?_, hlip⟩, hmin⟩
+  have hclm : innerSL ℝ (mtGrad d x) = ContinuousLinearMap.toSpanSingleton ℝ (mtGrad d x) := by
+    apply ContinuousLinearMap.ext_ring; simp
+  exact hclm ▸ (h1.1 x).hasFDerivAt
+
+private theorem mtStepLip_ge_one {d a b : ℝ} (hd1 : d ≤ 1) (ha : 1 ≤ a) (hb : 1 ≤ b)
+    (hab : a ≠ b) :
+    stepLipEst (mtFun d) (mtGrad d) a b = 1 := by
+  have hd0 : 0 < a := by linarith
+  have hb0 : 0 < b := by linarith
+  have hga : mtGrad d a = d + (a - 1) := by dsimp [mtGrad, mtPhiG, mtPsiG]; split_ifs <;> linarith
+  have hgb : mtGrad d b = d + (b - 1) := by dsimp [mtGrad, mtPhiG, mtPsiG]; split_ifs <;> linarith
+  have hfa : mtFun d a = d * a - d ^ 2 / 2 + (a - 1) ^ 2 / 2 := by
+    dsimp [mtFun, mtPhi, mtPsi]; split_ifs <;> nlinarith
+  have hfb : mtFun d b = d * b - d ^ 2 / 2 + (b - 1) ^ 2 / 2 := by
+    dsimp [mtFun, mtPhi, mtPsi]; split_ifs <;> nlinarith
+  rw [stepLipEst_def, hga, hgb, hfa, hfb, RCLike.inner_apply, conj_trivial, Real.norm_eq_abs,
+    sq_abs]
+  have hden : (d * b - d ^ 2 / 2 + (b - 1) ^ 2 / 2) - (d * a - d ^ 2 / 2 + (a - 1) ^ 2 / 2) +
+      (a - b) * (d + (b - 1)) = -(a - b) ^ 2 / 2 := by ring
+  have hnum : -((d + (b - 1) - (d + (a - 1))) ^ 2 / 2) = -(a - b) ^ 2 / 2 := by ring
+  have hne0 : -(a - b) ^ 2 / 2 ≠ 0 := by
+    rw [neg_div]; exact neg_ne_zero.mpr (by have := sub_ne_zero.mpr hab; positivity)
+  rw [hden, hnum]; exact div_self hne0
+
+private theorem mtGrad_bounds {d : ℝ} (hd : 0 < d) {x : ℝ} (hx : x ≤ 1) :
+    0 ≤ mtGrad d x ∧ mtGrad d x ≤ d := by
+  dsimp [mtGrad, mtPhiG, mtPsiG]; split_ifs <;> constructor <;> linarith
+
+private theorem mtFun_ge_linear {d x : ℝ} (hd : 0 < d) (hdx : d ≤ x) :
+    d * x - d ^ 2 / 2 ≤ mtFun d x := by
+  dsimp [mtFun, mtPhi, mtPsi]; split_ifs <;> nlinarith
+
+private theorem thetaSeq_six_bounds : (4.365 : ℝ) < thetaSeq 6 ∧ thetaSeq 6 < 4.3652 := by
+  obtain ⟨ht5l, ht5u⟩ := thetaSeq_five_bounds
+  have hl : (7.73 : ℝ) < Real.sqrt (1 + 4 * thetaSeq 5 ^ 2) :=
+    (Real.lt_sqrt (by norm_num)).mpr (by nlinarith)
+  have hu : Real.sqrt (1 + 4 * thetaSeq 5 ^ 2) < (7.7304 : ℝ) :=
+    (Real.sqrt_lt' (by norm_num)).mpr (by nlinarith)
+  rw [thetaSeq_succ]; constructor <;> linarith
+
+private theorem thetaSeq_le_linear_tight (m : ℕ) :
+    thetaSeq m ≤ 0.506 * (m : ℝ) + 2.1 := by
+  have h4 : ∀ r : ℕ, thetaSeq (4 + r) ≤ 0.54 * ((4 + r : ℕ) : ℝ) + 1.2 := by
+    intro r; induction r with
+    | zero => simpa using thetaSeq_four_bounds.2.le.trans (by norm_num)
+    | succ r ih =>
+      rw [← Nat.add_assoc, thetaSeq_succ]
+      have hsq : 1 + 4 * thetaSeq (4 + r) ^ 2 ≤
+          (1.08 * ((4 + r : ℕ) : ℝ) + 2.48) ^ 2 := by
+        have := (thetaSeq_pos (4 + r)).le
+        have := (Nat.cast_nonneg r : (0 : ℝ) ≤ r)
+        push_cast at ih ⊢; nlinarith
+      have hrt := Real.sqrt_le_iff.mpr ⟨by positivity, hsq⟩
+      have hcast : ((4 + r + 1 : ℕ) : ℝ) = ((4 + r : ℕ) : ℝ) + 1 := by push_cast; ring
+      rw [hcast]; linarith
+  have h16 : ∀ r : ℕ, thetaSeq (16 + r) ≤ 0.515 * ((16 + r : ℕ) : ℝ) + 1.65 := by
+    intro r; induction r with
+    | zero =>
+      have h12 := h4 12
+      rw [show (4 + 12 : ℕ) = 16 by omega] at h12
+      push_cast at h12 ⊢; exact h12.trans (by norm_num)
+    | succ r ih =>
+      rw [← Nat.add_assoc, thetaSeq_succ]
+      have hsq : 1 + 4 * thetaSeq (16 + r) ^ 2 ≤
+          (1.03 * ((16 + r : ℕ) : ℝ) + 3.33) ^ 2 := by
+        have := (thetaSeq_pos (16 + r)).le
+        have := (Nat.cast_nonneg r : (0 : ℝ) ≤ r)
+        push_cast at ih ⊢; nlinarith
+      have hrt := Real.sqrt_le_iff.mpr ⟨by positivity, hsq⟩
+      have hcast : ((16 + r + 1 : ℕ) : ℝ) = ((16 + r : ℕ) : ℝ) + 1 := by push_cast; ring
+      rw [hcast]; linarith
+  have h40 : ∀ r : ℕ, thetaSeq (40 + r) ≤ 0.506 * ((40 + r : ℕ) : ℝ) + 2.1 := by
+    intro r; induction r with
+    | zero =>
+      have h24 := h16 24
+      rw [show (16 + 24 : ℕ) = 40 by omega] at h24
+      push_cast at h24 ⊢; exact h24.trans (by norm_num)
+    | succ r ih =>
+      rw [← Nat.add_assoc, thetaSeq_succ]
+      have hsq : 1 + 4 * thetaSeq (40 + r) ^ 2 ≤
+          (1.012 * ((40 + r : ℕ) : ℝ) + 4.212) ^ 2 := by
+        have := (thetaSeq_pos (40 + r)).le
+        have := (Nat.cast_nonneg r : (0 : ℝ) ≤ r)
+        push_cast at ih ⊢; nlinarith
+      have hrt := Real.sqrt_le_iff.mpr ⟨by positivity, hsq⟩
+      have hcast : ((40 + r + 1 : ℕ) : ℝ) = ((40 + r : ℕ) : ℝ) + 1 := by push_cast; ring
+      rw [hcast]; linarith
+  rcases m with _ | _ | _ | _ | k
+  · simp; norm_num
+  · linarith [thetaSeq_one_bounds.2]
+  · push_cast; linarith [thetaSeq_two_bounds.2]
+  · push_cast; linarith [thetaSeq_three_bounds.2]
+  · by_cases hk16 : k + 4 < 16
+    · have hk_le : ((k + 4 : ℕ) : ℝ) ≤ 15 := by exact_mod_cast (by omega : k + 4 ≤ 15)
+      have := h4 k; rw [show 4 + k = k + 4 by omega] at this
+      rw [show k + 1 + 1 + 1 + 1 = k + 4 by omega]; linarith
+    · by_cases hk40 : k + 4 < 40
+      · obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (by omega : 16 ≤ k + 4)
+        have hk_le : ((16 + r : ℕ) : ℝ) ≤ 39 := by exact_mod_cast (by omega : 16 + r ≤ 39)
+        have := h16 r
+        rw [show k + 1 + 1 + 1 + 1 = 16 + r by omega]; linarith
+      · obtain ⟨r, hr⟩ := Nat.exists_eq_add_of_le (by omega : 40 ≤ k + 4)
+        have := h40 r
+        rwa [show k + 1 + 1 + 1 + 1 = 40 + r by omega]
+
+private theorem conv_comb_mem_Ioo {w y z a b : ℝ} (hw0 : 0 < w) (hw1 : w < 1)
+    (hya : a < y) (hyb : y < b) (hza : a < z) (hzb : z < b) :
+    a < (1 - w) * y + w * z ∧ (1 - w) * y + w * z < b := by
+  constructor <;> nlinarith
+
+private theorem mt_init_and_steps :
+    let d : ℝ := 1 / 500
+    let f := mtFun d; let g := mtGrad d
+    let x₀ : ℝ := 1 + 2 * d; let x₀Tilde : ℝ := 1; let s₀ : ℝ := 0.4255
+    initialGuessL0 g x₀ x₀Tilde = 1 ∧
+      adaNAGS f g x₀ s₀ 1 = adaNAGConst / alphaSeq 1 ∧
+      adaNAGS f g x₀ s₀ 2 = adaNAGConstTight / alphaSeq 2 ∧
+      (0.996 : ℝ) ≤ adaNAGX f g x₀ s₀ 4 ∧ adaNAGX f g x₀ s₀ 4 ≤ 1 ∧
+      (0.996 : ℝ) ≤ adaNAGZ f g x₀ s₀ 4 ∧ adaNAGZ f g x₀ s₀ 4 ≤ 1 := by
+  intro d f g x₀ x₀Tilde s₀
+  have hd : 0 < d := by norm_num [d]
+  have hd1 : d ≤ 1 := by norm_num [d]
+  obtain ⟨hconv, hsmooth, _⟩ := mtFun_props hd hd1
+  have hf := IsLocallySmooth.of_hasLipschitzGrad hsmooth
+  have hs₀ : 0 < s₀ := by norm_num [s₀]
+  have hg_ge1 : ∀ x : ℝ, 1 ≤ x → g x = d + (x - 1) := fun x hx ↦ by
+    dsimp [g, mtGrad, mtPhiG, mtPsiG, d] at *; split_ifs <;> linarith
+  have hL₀ : initialGuessL0 g x₀ x₀Tilde = 1 := by
+    rw [initialGuessL0_def, hg_ge1 x₀ (by norm_num [x₀, d]), hg_ge1 x₀Tilde le_rfl]
+    dsimp [x₀, x₀Tilde, d]; norm_num
+  obtain ⟨ht2l, ht2u⟩ := thetaSeq_two_bounds
+  obtain ⟨ht3l, ht3u⟩ := thetaSeq_three_bounds
+  obtain ⟨ht4l, ht4u⟩ := thetaSeq_four_bounds
+  obtain ⟨ht5l, ht5u⟩ := thetaSeq_five_bounds
+  obtain ⟨ha0l, ha0u⟩ := alphaSeq_zero_bounds
+  obtain ⟨ha1l, ha1u⟩ := alphaSeq_one_bounds
+  obtain ⟨ha2l, ha2u⟩ := alphaSeq_two_bounds
+  obtain ⟨ha3l, ha3u⟩ := alphaSeq_three_bounds
+  obtain ⟨hCl, hCu⟩ := adaNAGConst_bounds
+  obtain ⟨hC1l, hC1u⟩ := adaNAGConstTight_bounds
+  have hg0 : g x₀ = 0.006 := by rw [hg_ge1 x₀ (by norm_num [x₀, d])]; norm_num [x₀, d]
+  have hz1_bd : (1.001363 : ℝ) < adaNAGZ f g x₀ s₀ 1 ∧ adaNAGZ f g x₀ s₀ 1 < 1.001364 := by
+    rw [adaNAGZ_succ, adaNAGZ_zero, adaNAGX_zero, adaNAGS_zero, smul_eq_mul, hg0]
+    dsimp [x₀, s₀, d]; constructor <;> nlinarith only [ht2l, ht2u, ha0l, ha0u]
+  have hy1_eq : adaNAGY f g x₀ s₀ 0 = 1.001447 := by
+    rw [adaNAGY_def, adaNAGX_zero, adaNAGS_zero, smul_eq_mul, hg0]; norm_num [x₀, s₀, d]
+  have hw3_pos : 0 < 1 / thetaSeq 3 := one_div_pos.mpr (thetaSeq_pos 3)
+  have hw3_lt : 1 / thetaSeq 3 < 1 :=
+    (div_lt_one (thetaSeq_pos 3)).mpr (one_lt_thetaSeq_of_pos (by omega))
+  have hx1_bd : (1.001363 : ℝ) < adaNAGX f g x₀ s₀ 1 ∧ adaNAGX f g x₀ s₀ 1 < 1.001448 := by
+    rw [adaNAGX_succ, show (0 : ℕ) + 1 = 1 by rfl, smul_eq_mul, smul_eq_mul, hy1_eq]
+    exact conv_comb_mem_Ioo hw3_pos hw3_lt (by norm_num) (by norm_num) hz1_bd.1
+      (hz1_bd.2.trans (by norm_num))
+  have hx1_ge1 : 1 ≤ adaNAGX f g x₀ s₀ 1 :=
+    (by norm_num : (1 : ℝ) ≤ 1.001363).trans hx1_bd.1.le
+  have hL0_step : adaNAGL f g x₀ s₀ 0 = 1 := by
+    rw [adaNAGL_def, adaNAGX_zero, show (0 : ℕ) + 1 = 1 by rfl]
+    refine mtStepLip_ge_one hd1 (by norm_num [x₀, d]) hx1_ge1 ?_
+    exact ne_of_gt (hx1_bd.2.trans (by norm_num [x₀, d]))
+  have hS1 : adaNAGBigS f g x₀ s₀ 1 1 = 1 := by
+    rw [adaNAGBigS_succ, adaNAGBigS_zero, hL0_step, adaMinInv_of_ne_zero one_ne_zero, div_one]
+    norm_num
+  have hs1_eq : adaNAGS f g x₀ s₀ 1 = adaNAGConst / alphaSeq 1 := by
+    have hlb := adaNAGS_one_ge_adaNAGConst f g x₀ (s₀ := s₀) one_pos
+      (by rw [div_one]; exact adaNAGR0_lt.le)
+    rw [hS1, mul_one] at hlb
+    exact le_antisymm
+      (by rw [adaNAGS_one, hL0_step]; exact (adaMinInv_le_div one_ne_zero).trans_eq (div_one _))
+      hlb
+  have hs1_bd : (0.28698 : ℝ) < adaNAGS f g x₀ s₀ 1 ∧ adaNAGS f g x₀ s₀ 1 < 0.28699 := by
+    rw [hs1_eq, lt_div_iff₀ (alphaSeq_pos 1), div_lt_iff₀ (alphaSeq_pos 1)]
+    constructor <;> nlinarith only [hCl, hCu, ha1l, ha1u]
+  have hg1 : g (adaNAGX f g x₀ s₀ 1) = adaNAGX f g x₀ s₀ 1 - 0.998 := by
+    rw [hg_ge1 _ hx1_ge1]; dsimp [d]; ring
+  have hg1_bd : (0.003363 : ℝ) < g (adaNAGX f g x₀ s₀ 1) ∧
+      g (adaNAGX f g x₀ s₀ 1) < 0.003448 := by
+    rw [hg1]; constructor <;> linarith only [hx1_bd.1, hx1_bd.2]
+  have hCt3_bd : (0.251085 : ℝ) < adaNAGConst * thetaSeq 3 ∧
+      adaNAGConst * thetaSeq 3 < 0.251086 := by
+    constructor <;> nlinarith only [hCl, hCu, ht3l, ht3u]
+  have hz2_bd : (1.000497 : ℝ) < adaNAGZ f g x₀ s₀ 2 ∧ adaNAGZ f g x₀ s₀ 2 < 1.000520 := by
+    rw [adaNAGZ_succ, smul_eq_mul, hs1_eq, div_mul_cancel₀ _ (alphaSeq_pos 1).ne',
+      show (1 : ℕ) + 2 = 3 by rfl]
+    constructor <;> nlinarith only [hz1_bd.1, hz1_bd.2, hCt3_bd.1, hCt3_bd.2, hg1_bd.1, hg1_bd.2]
+  have hy2_bd : (1.000373 : ℝ) < adaNAGY f g x₀ s₀ 1 ∧ adaNAGY f g x₀ s₀ 1 < 1.000484 := by
+    rw [adaNAGY_def, smul_eq_mul]
+    constructor <;>
+      nlinarith only [hx1_bd.1, hx1_bd.2, hs1_bd.1, hs1_bd.2, hg1_bd.1, hg1_bd.2]
+  have hw4_pos : 0 < 1 / thetaSeq 4 := one_div_pos.mpr (thetaSeq_pos 4)
+  have hw4_lt : 1 / thetaSeq 4 < 1 :=
+    (div_lt_one (thetaSeq_pos 4)).mpr (one_lt_thetaSeq_of_pos (by omega))
+  have hx2_bd : (1.000373 : ℝ) < adaNAGX f g x₀ s₀ 2 ∧ adaNAGX f g x₀ s₀ 2 < 1.000520 := by
+    rw [adaNAGX_succ, show (1 : ℕ) + 1 = 2 by rfl, smul_eq_mul, smul_eq_mul]
+    exact conv_comb_mem_Ioo hw4_pos hw4_lt hy2_bd.1 (hy2_bd.2.trans (by norm_num))
+      (by linarith only [hz2_bd.1]) hz2_bd.2
+  have hx2_ge1 : 1 ≤ adaNAGX f g x₀ s₀ 2 :=
+    (by norm_num : (1 : ℝ) ≤ 1.000373).trans hx2_bd.1.le
+  have hL1_step : adaNAGL f g x₀ s₀ 1 = 1 := by
+    rw [adaNAGL_def, show (1 : ℕ) + 1 = 2 by rfl]
+    refine mtStepLip_ge_one hd1 hx1_ge1 hx2_ge1 ?_
+    exact ne_of_gt (hx2_bd.2.trans (by linarith only [hx1_bd.1]))
+  have hs2_eq : adaNAGS f g x₀ s₀ 2 = adaNAGConstTight / alphaSeq 2 := by
+    rw [adaNAGS_succ_succ, hs1_eq, hL1_step, adaMinInv_of_ne_zero one_ne_zero, div_one]
+    have hmul : (alphaSeq 1 / alphaSeq 2) * (adaNAGConst / alphaSeq 1) =
+        adaNAGConst / alphaSeq 2 := by
+      field_simp [(alphaSeq_pos 1).ne', (alphaSeq_pos 2).ne']
+    have hrhs : alphaSeq 1 ^ 2 / (alphaSeq 2 + alphaSeq 1 ^ 2) =
+        adaNAGConstTight / alphaSeq 2 := by
+      rw [adaNAGConstTight_def]
+      have hden : alphaSeq 2 + alphaSeq 1 ^ 2 ≠ 0 := by positivity
+      field_simp [(alphaSeq_pos 2).ne', hden]
+    rw [hmul, hrhs]
+    exact min_eq_right (div_le_div_of_nonneg_right adaNAGConstTight_lt_adaNAGConst.le
+      (alphaSeq_pos 2).le)
+  have hs2_bd : (0.2252 : ℝ) < adaNAGS f g x₀ s₀ 2 ∧ adaNAGS f g x₀ s₀ 2 < 0.2253 := by
+    rw [hs2_eq, lt_div_iff₀ (alphaSeq_pos 2), div_lt_iff₀ (alphaSeq_pos 2)]
+    constructor <;> nlinarith only [hC1l, hC1u, ha2l, ha2u]
+  have hg2 : g (adaNAGX f g x₀ s₀ 2) = adaNAGX f g x₀ s₀ 2 - 0.998 := by
+    rw [hg_ge1 _ hx2_ge1]; dsimp [d]; ring
+  have hg2_bd : (0.002373 : ℝ) < g (adaNAGX f g x₀ s₀ 2) ∧
+      g (adaNAGX f g x₀ s₀ 2) < 0.002520 := by
+    rw [hg2]; constructor <;> linarith only [hx2_bd.1, hx2_bd.2]
+  have hC1t4_bd : (0.258423 : ℝ) < adaNAGConstTight * thetaSeq 4 ∧
+      adaNAGConstTight * thetaSeq 4 < 0.258425 := by
+    constructor <;> nlinarith only [hC1l, hC1u, ht4l, ht4u]
+  have hz3_bd : (0.999845 : ℝ) < adaNAGZ f g x₀ s₀ 3 ∧ adaNAGZ f g x₀ s₀ 3 < 0.999907 := by
+    rw [adaNAGZ_succ, smul_eq_mul, hs2_eq, div_mul_cancel₀ _ (alphaSeq_pos 2).ne',
+      show (2 : ℕ) + 2 = 4 by rfl]
+    constructor <;> nlinarith only [hz2_bd.1, hz2_bd.2, hC1t4_bd.1, hC1t4_bd.2, hg2_bd.1, hg2_bd.2]
+  have hy3_bd : (0.999805 : ℝ) < adaNAGY f g x₀ s₀ 2 ∧ adaNAGY f g x₀ s₀ 2 < 0.999986 := by
+    rw [adaNAGY_def, smul_eq_mul]
+    constructor <;>
+      nlinarith only [hx2_bd.1, hx2_bd.2, hs2_bd.1, hs2_bd.2, hg2_bd.1, hg2_bd.2]
+  have hw5_pos : 0 < 1 / thetaSeq 5 := one_div_pos.mpr (thetaSeq_pos 5)
+  have hw5_lt : 1 / thetaSeq 5 < 1 :=
+    (div_lt_one (thetaSeq_pos 5)).mpr (one_lt_thetaSeq_of_pos (by omega))
+  have hx3_bd : (0.999805 : ℝ) < adaNAGX f g x₀ s₀ 3 ∧ adaNAGX f g x₀ s₀ 3 < 0.999986 := by
+    rw [adaNAGX_succ, show (2 : ℕ) + 1 = 3 by rfl, smul_eq_mul, smul_eq_mul]
+    exact conv_comb_mem_Ioo hw5_pos hw5_lt hy3_bd.1 hy3_bd.2 (by linarith only [hz3_bd.1])
+      (hz3_bd.2.trans (by norm_num))
+  have hs3_eq : adaNAGS f g x₀ s₀ 3 = adaNAGConstTight / alphaSeq 3 := by
+    have hlb : adaNAGConstTight / alphaSeq 3 ≤ adaNAGS f g x₀ s₀ 3 := by
+      simpa only [hL₀, div_one, mul_one] using
+        adaNAG_stepsize_lowerbound_L_smooth hconv hsmooth zero_lt_one
+          (x₀ := x₀) (x₀Tilde := x₀Tilde) (s₀ := s₀) (by rw [hL₀]; norm_num)
+          (by rw [hL₀, div_one]; exact adaNAGR0_lt.le) (by omega : 1 ≤ 3)
+    have hub : adaNAGS f g x₀ s₀ 3 ≤ adaNAGConstTight / alphaSeq 3 := by
+      rw [adaNAGS_succ_succ, hs2_eq]
+      exact (adaMinInv_le_left _ _ _).trans_eq
+        (by field_simp [(alphaSeq_pos 2).ne', (alphaSeq_pos 3).ne'])
+    exact le_antisymm hub hlb
+  have hs3_bd : (0.2122 : ℝ) < adaNAGS f g x₀ s₀ 3 ∧ adaNAGS f g x₀ s₀ 3 < 0.2123 := by
+    rw [hs3_eq, lt_div_iff₀ (alphaSeq_pos 3), div_lt_iff₀ (alphaSeq_pos 3)]
+    constructor <;> nlinarith only [hC1l, hC1u, ha3l, ha3u]
+  have hg3 : g (adaNAGX f g x₀ s₀ 3) = d := by
+    have hx3_gt0 : ¬ adaNAGX f g x₀ s₀ 3 ≤ 0 :=
+      not_le.mpr ((by norm_num : (0 : ℝ) ≤ 0.999805).trans_lt hx3_bd.1)
+    have hx3_gtd : ¬ adaNAGX f g x₀ s₀ 3 ≤ d :=
+      not_le.mpr ((by norm_num [d] : d ≤ 0.999805).trans_lt hx3_bd.1)
+    have hx3_le1 : adaNAGX f g x₀ s₀ 3 ≤ 1 := (hx3_bd.2.trans (by norm_num)).le
+    have hphi : mtPhiG d (adaNAGX f g x₀ s₀ 3) = d := by dsimp [mtPhiG]; split_ifs; rfl
+    have hpsi : mtPsiG (adaNAGX f g x₀ s₀ 3) = 0 := by dsimp [mtPsiG]; split_ifs; rfl
+    dsimp [g, mtGrad]; rw [hphi, hpsi, add_zero]
+  have hC1t5_bd : (0.300598 : ℝ) < adaNAGConstTight * thetaSeq 5 ∧
+      adaNAGConstTight * thetaSeq 5 < 0.300599 := by
+    constructor <;> nlinarith only [hC1l, hC1u, ht5l, ht5u]
+  have hz4_bd : (0.999243 : ℝ) < adaNAGZ f g x₀ s₀ 4 ∧ adaNAGZ f g x₀ s₀ 4 < 0.999306 := by
+    rw [adaNAGZ_succ, smul_eq_mul, hs3_eq, div_mul_cancel₀ _ (alphaSeq_pos 3).ne', hg3,
+      show (3 : ℕ) + 2 = 5 by rfl]
+    dsimp [d]; constructor <;> nlinarith only [hz3_bd.1, hz3_bd.2, hC1t5_bd.1, hC1t5_bd.2]
+  have hy4_bd : (0.999380 : ℝ) < adaNAGY f g x₀ s₀ 3 ∧ adaNAGY f g x₀ s₀ 3 < 0.999562 := by
+    rw [adaNAGY_def, smul_eq_mul, hg3]
+    dsimp [d]; constructor <;> nlinarith only [hx3_bd.1, hx3_bd.2, hs3_bd.1, hs3_bd.2]
+  have hw6_pos : 0 < 1 / thetaSeq 6 := one_div_pos.mpr (thetaSeq_pos 6)
+  have hw6_lt : 1 / thetaSeq 6 < 1 :=
+    (div_lt_one (thetaSeq_pos 6)).mpr (one_lt_thetaSeq_of_pos (by omega))
+  have hx4_bd : (0.999243 : ℝ) < adaNAGX f g x₀ s₀ 4 ∧ adaNAGX f g x₀ s₀ 4 < 0.999562 := by
+    rw [adaNAGX_succ, show (3 : ℕ) + 1 = 4 by rfl, smul_eq_mul, smul_eq_mul]
+    exact conv_comb_mem_Ioo hw6_pos hw6_lt (by linarith only [hy4_bd.1]) hy4_bd.2
+      hz4_bd.1 (hz4_bd.2.trans (by norm_num))
+  exact ⟨hL₀, hs1_eq, hs2_eq,
+    (by norm_num : (0.996 : ℝ) ≤ 0.999243).trans hx4_bd.1.le,
+    (hx4_bd.2.trans (by norm_num)).le,
+    (by norm_num : (0.996 : ℝ) ≤ 0.999243).trans hz4_bd.1.le,
+    (hz4_bd.2.trans (by norm_num)).le⟩
+
+private theorem mt_stepsize_eq {k : ℕ} (hk : 2 ≤ k) :
+    let d : ℝ := 1 / 500
+    adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 k = adaNAGConstTight / alphaSeq k := by
+  intro d
+  have hd : 0 < d := by norm_num [d]
+  have hd1 : d ≤ 1 := by norm_num [d]
+  obtain ⟨hconv, hsmooth, _⟩ := mtFun_props hd hd1
+  obtain ⟨hL₀, _, hs2, _, _, _, _⟩ := mt_init_and_steps
+  have hlb : adaNAGConstTight / alphaSeq k ≤
+      adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 k := by
+    simpa only [hL₀, div_one, mul_one] using
+      adaNAG_stepsize_lowerbound_L_smooth hconv hsmooth zero_lt_one
+        (x₀ := 1 + 2 * d) (x₀Tilde := 1) (s₀ := 0.4255) (by rw [hL₀]; norm_num)
+        (by rw [hL₀, div_one]; exact adaNAGR0_lt.le) (by omega : 1 ≤ k)
+  obtain ⟨n, rfl⟩ := Nat.exists_eq_add_of_le' hk
+  have hub : ∀ m : ℕ,
+      adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (m + 2) ≤
+        adaNAGConstTight / alphaSeq (m + 2) := fun m ↦ by
+    induction m with
+    | zero => exact hs2.le
+    | succ m ih =>
+      rw [show m + 1 + 2 = (m + 1) + 2 by omega, adaNAGS_succ_succ]
+      refine (adaMinInv_le_left _ _ _).trans ?_
+      have hmul := mul_le_mul_of_nonneg_left ih
+        (div_nonneg (alphaSeq_pos (m + 2)).le (alphaSeq_pos (m + 3)).le)
+      refine hmul.trans_eq ?_
+      rw [div_mul_div_comm, mul_comm (alphaSeq (m + 2)),
+        mul_div_mul_right _ _ (alphaSeq_pos (m + 2)).ne']
+  exact le_antisymm (hub n) hlb
+
+private theorem mt_relaxed_eq {N : ℕ} (hN : 3 ≤ N) {ε : ℝ} (hε0 : 0 ≤ ε)
+    (hεb : ε ≤ barEpsilon N) (k : ℕ) :
+    let d : ℝ := 1 / 500
+    adaNAGRelaxedIter N ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 k =
+      adaNAGIter (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 k := by
+  intro d
+  have hd : 0 < d := by norm_num [d]
+  have hd1 : d ≤ 1 := by norm_num [d]
+  obtain ⟨hconv, hsmooth, _⟩ := mtFun_props hd hd1
+  induction k with
+  | zero => exact (adaNAGRelaxedIter_eq_of_le ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255
+      (Nat.zero_le N))
+  | succ m ih =>
+    have hxm : adaNAGRelaxedX N ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m =
+        adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m := by
+      rw [adaNAGRelaxedX_def, adaNAGX_def, ih]
+    have hzm : adaNAGRelaxedZ N ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m =
+        adaNAGZ (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m := by
+      rw [adaNAGRelaxedZ_def, adaNAGZ_def, ih]
+    have hsm : adaNAGRelaxedS N ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m =
+        adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m := by
+      rw [adaNAGRelaxedS_def, adaNAGS_def, ih]
+    have hz1 : adaNAGRelaxedZ N ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (m + 1) =
+        adaNAGZ (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (m + 1) := by
+      rw [adaNAGRelaxedZ_succ, adaNAGZ_succ, hzm, hsm, hxm]
+    have hx1 : adaNAGRelaxedX N ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (m + 1) =
+        adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (m + 1) := by
+      rw [adaNAGRelaxedX_succ, adaNAGX_succ, adaNAGRelaxedY_def, adaNAGY_def, hxm, hsm, hz1]
+    have hL1 : adaNAGRelaxedL N ε (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m =
+        adaNAGL (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 m := by
+      rw [adaNAGRelaxedL_def, adaNAGL_def, hxm, hx1]
+    refine adaNAGState_ext
+      (by rw [← adaNAGRelaxedX_def, ← adaNAGX_def, hx1])
+      (by rw [← adaNAGRelaxedZ_def, ← adaNAGZ_def, hz1]) ?_
+    rw [← adaNAGRelaxedS_def, ← adaNAGS_def]
+    cases m with
+    | zero => rw [adaNAGRelaxedS_one, adaNAGS_one, hL1]
+    | succ r =>
+      by_cases hlt : r + 1 < N
+      · rw [adaNAGRelaxedS_succ_succ_of_lt ε _ _ _ _ hlt, adaNAGS_succ_succ, hsm, hL1]
+      · have hge : N ≤ r + 1 := not_lt.mp hlt
+        have hr2 : 2 ≤ r + 1 := by omega
+        have hsr : adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (r + 1) =
+            adaNAGConstTight / alphaSeq (r + 1) := mt_stepsize_eq hr2
+        have hsr2 : adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (r + 2) =
+            adaNAGConstTight / alphaSeq (r + 2) := mt_stepsize_eq (by omega)
+        rw [adaNAGRelaxedS_succ_succ_of_ge ε _ _ _ _ hge, hsm, hsr, hL1, hsr2]
+        have hprod : (alphaSeq (r + 1) / alphaSeq (r + 2)) *
+            (adaNAGConstTight / alphaSeq (r + 1)) = adaNAGConstTight / alphaSeq (r + 2) := by
+          rw [div_mul_div_comm, mul_comm (alphaSeq (r + 1)),
+            mul_div_mul_right _ _ (alphaSeq_pos (r + 1)).ne']
+        rw [hprod]
+        have hL_nn : 0 ≤ adaNAGL (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (r + 1) :=
+          adaNAGL_nonneg hconv (IsLocallySmooth.of_hasLipschitzGrad hsmooth) _ _ _
+        have hL_le : adaNAGL (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (r + 1) ≤ 1 := by
+          rw [adaNAGL_def]
+          exact stepLipEst_le_of_hasLipschitzGrad zero_lt_one hconv hsmooth _ _
+        have hc := adaNAGConst_le_relaxed_coeff hN hε0 hεb hge
+        have hc' : adaNAGConstTight / alphaSeq (r + 2) ≤
+            alphaSeq (r + 1) ^ 2 / (alphaSeq (r + 2) + alphaSeq (r + 1) ^ 2 * (1 + ε)) := by
+          have hC := adaNAGConstTight_lt_adaNAGConst.le.trans hc
+          have ha2 := alphaSeq_pos (r + 2)
+          have hden : alphaSeq (r + 2) + alphaSeq (r + 1) ^ 2 * (1 + ε) ≠ 0 := by positivity
+          have hid : (alphaSeq (r + 1) ^ 2 * alphaSeq (r + 2) /
+              (alphaSeq (r + 2) + alphaSeq (r + 1) ^ 2 * (1 + ε))) / alphaSeq (r + 2) =
+              alphaSeq (r + 1) ^ 2 / (alphaSeq (r + 2) + alphaSeq (r + 1) ^ 2 * (1 + ε)) := by
+            field_simp [ha2.ne', hden]
+          linarith [div_le_div_of_nonneg_right hC ha2.le]
+        have harg_nn : 0 ≤ alphaSeq (r + 1) ^ 2 /
+            (alphaSeq (r + 2) + alphaSeq (r + 1) ^ 2 * (1 + ε)) :=
+          div_nonneg (sq_nonneg _)
+            (add_nonneg (alphaSeq_pos (r + 2)).le (mul_nonneg (sq_nonneg _) (by linarith)))
+        by_cases hLz : adaNAGL (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (r + 1) = 0
+        · rw [hLz, adaMinInv_zero]
+        · have hL_pos := lt_of_le_of_ne hL_nn (Ne.symm hLz)
+          rw [adaMinInv_of_ne_zero hLz]
+          exact min_eq_left (hc'.trans (le_div_self harg_nn hL_pos hL_le))
+
+private theorem mt_le_one (n : ℕ) :
+    let d : ℝ := 1 / 500
+    adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) ≤ 1 ∧
+      adaNAGZ (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) ≤ 1 := by
+  intro d
+  obtain ⟨_, _, _, _, hx4, _, hz4⟩ := mt_init_and_steps
+  induction n with
+  | zero => exact ⟨hx4, hz4⟩
+  | succ n ih =>
+    have hg_nn : 0 ≤ mtGrad d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4)) :=
+      (mtGrad_bounds (by norm_num [d]) ih.1).1
+    have hs_pos : 0 < adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) := by
+      rw [mt_stepsize_eq (by omega)]; exact div_pos adaNAGConstTight_pos (alphaSeq_pos (n + 4))
+    have ha_pos := alphaSeq_pos (n + 4); have hth2 := thetaSeq_pos (n + 4 + 2)
+    have hz_le : adaNAGZ (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 5) ≤ 1 := by
+      rw [show n + 5 = (n + 4) + 1 by omega, adaNAGZ_succ, smul_eq_mul]
+      nlinarith [ih.2, mul_nonneg (mul_pos (mul_pos hs_pos ha_pos) hth2).le hg_nn]
+    have hy_le : adaNAGY (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) ≤ 1 := by
+      rw [adaNAGY_def, smul_eq_mul]
+      nlinarith [ih.1, mul_nonneg hs_pos.le hg_nn]
+    have hinv_pos : 0 < 1 / thetaSeq (n + 4 + 3) := one_div_pos.mpr (thetaSeq_pos (n + 4 + 3))
+    have hinv_lt : 1 / thetaSeq (n + 4 + 3) < 1 :=
+      (div_lt_one (thetaSeq_pos (n + 4 + 3))).mpr (one_lt_thetaSeq_of_pos (by omega))
+    refine ⟨?_, hz_le⟩
+    rw [show n + 5 = (n + 4) + 1 by omega, adaNAGX_succ, smul_eq_mul, smul_eq_mul]
+    have h1 := mul_le_mul_of_nonneg_left hy_le (by linarith : 0 ≤ 1 - 1 / thetaSeq (n + 4 + 3))
+    have h2 := mul_le_mul_of_nonneg_left hz_le hinv_pos.le
+    linarith
+
+private theorem mt_lb_ind (n : ℕ) :
+    let d : ℝ := 1 / 500
+    1 - ((0.01 : ℝ) * ((n : ℝ) + 4) ^ 2 + 0.25 * ((n : ℝ) + 4) + 1) * d ≤
+        adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) ∧
+      1 - (0.02 : ℝ) * ((n : ℝ) + 10) ^ 2 * d ≤
+        adaNAGZ (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) := by
+  intro d
+  obtain ⟨_, _, _, hx4, _, hz4, _⟩ := mt_init_and_steps
+  induction n with
+  | zero => dsimp [d]; constructor <;> linarith [hx4, hz4]
+  | succ n ih =>
+    have hg_le : mtGrad d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4)) ≤ d :=
+      (mtGrad_bounds (by norm_num [d]) (mt_le_one n).1).2
+    have hsm : adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) =
+        adaNAGConstTight / alphaSeq (n + 4) := mt_stepsize_eq (by omega)
+    have hsm_pos : 0 < adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) := by
+      rw [hsm]; exact div_pos adaNAGConstTight_pos (alphaSeq_pos (n + 4))
+    have hsm_le : adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) ≤ 0.22 := by
+      rw [hsm, div_le_iff₀ (alphaSeq_pos (n + 4))]
+      have ha := alphaSeq_mono_of_pos (by omega : 1 ≤ 3) (by omega : 3 ≤ n + 4)
+      nlinarith [alphaSeq_three_bounds.1, adaNAGConstTight_bounds.2]
+    have hsat : adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) *
+        alphaSeq (n + 4) * thetaSeq (n + 4 + 2) ≤
+        0.078432 * (0.506 * ((n : ℝ) + 6) + 2.1) := by
+      rw [hsm, div_mul_cancel₀ _ (alphaSeq_pos (n + 4)).ne']
+      have hth := thetaSeq_le_linear_tight (n + 4 + 2)
+      have := (thetaSeq_pos (n + 4 + 2)).le
+      push_cast at hth
+      nlinarith [adaNAGConstTight_bounds.2]
+    have hn_nn : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have hz_next : 1 - (0.02 : ℝ) * (((n : ℝ) + 1) + 10) ^ 2 * d ≤
+        adaNAGZ (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 5) := by
+      rw [show n + 5 = (n + 4) + 1 by omega, adaNAGZ_succ, smul_eq_mul]
+      have hmul : adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) *
+          alphaSeq (n + 4) * thetaSeq (n + 4 + 2) *
+            mtGrad d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4)) ≤
+          0.078432 * (0.506 * ((n : ℝ) + 6) + 2.1) * d :=
+        mul_le_mul hsat hg_le (mtGrad_bounds (by norm_num [d]) (mt_le_one n).1).1
+          (by positivity)
+      dsimp [d] at *; nlinarith [ih.2]
+    refine ⟨?_, by push_cast; exact hz_next⟩
+    rw [show n + 5 = (n + 4) + 1 by omega, adaNAGX_succ, adaNAGY_def, smul_eq_mul, smul_eq_mul,
+      smul_eq_mul]
+    set yl : ℝ := 1 - ((0.01 : ℝ) * ((n : ℝ) + 4) ^ 2 + 0.25 * ((n : ℝ) + 4) + 1.22) * d
+    set zl : ℝ := 1 - (0.02 : ℝ) * (((n : ℝ) + 1) + 10) ^ 2 * d
+    have hy_ge : yl ≤ adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) -
+        adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) *
+          mtGrad d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4)) := by
+      have hmg : adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) *
+          mtGrad d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4)) ≤ 0.22 * d :=
+        mul_le_mul hsm_le hg_le (mtGrad_bounds (by norm_num [d]) (mt_le_one n).1).1 (by norm_num)
+      dsimp [yl, d] at *; linarith [ih.1]
+    have hzl_le_yl : zl ≤ yl := by dsimp [yl, zl, d]; nlinarith
+    have hth7_lb : ((n : ℝ) + 9) / 2 ≤ thetaSeq (n + 4 + 3) := by
+      have := half_add_two_le_thetaSeq (n + 4 + 3); push_cast at this; linarith
+    have hw_pos : 0 < 1 / thetaSeq (n + 4 + 3) := one_div_pos.mpr (thetaSeq_pos (n + 4 + 3))
+    have hw_lt : 1 / thetaSeq (n + 4 + 3) < 1 :=
+      (div_lt_one (thetaSeq_pos (n + 4 + 3))).mpr (one_lt_thetaSeq_of_pos (by omega))
+    have hw_le : 1 / thetaSeq (n + 4 + 3) ≤ 2 / ((n : ℝ) + 9) := by
+      rw [one_div_le (thetaSeq_pos (n + 4 + 3)) (by positivity)]
+      linarith
+    have hcomb1 : (1 - 1 / thetaSeq (n + 4 + 3)) * yl + (1 / thetaSeq (n + 4 + 3)) * zl ≤
+        (1 - 1 / thetaSeq (n + 4 + 3)) *
+            (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) -
+              adaNAGS (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4) *
+                mtGrad d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 4))) +
+          (1 / thetaSeq (n + 4 + 3)) * adaNAGZ (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 (n + 5) :=
+      add_le_add (mul_le_mul_of_nonneg_left hy_ge (by linarith))
+        (mul_le_mul_of_nonneg_left hz_next hw_pos.le)
+    have hcomb2 : (1 - 2 / ((n : ℝ) + 9)) * yl + (2 / ((n : ℝ) + 9)) * zl ≤
+        (1 - 1 / thetaSeq (n + 4 + 3)) * yl + (1 / thetaSeq (n + 4 + 3)) * zl := by
+      have hmul := mul_le_mul_of_nonneg_right hw_le (sub_nonneg.mpr hzl_le_yl)
+      linarith
+    have hden : (n : ℝ) + 9 ≠ 0 := by positivity
+    have hpoly : 1 - ((0.01 : ℝ) * (((n : ℝ) + 1) + 4) ^ 2 + 0.25 * (((n : ℝ) + 1) + 4) + 1) * d ≤
+        (1 - 2 / ((n : ℝ) + 9)) * yl + (2 / ((n : ℝ) + 9)) * zl := by
+      rw [← sub_nonneg]
+      have hid : ((1 - 2 / ((n : ℝ) + 9)) * yl + (2 / ((n : ℝ) + 9)) * zl) -
+          (1 - ((0.01 : ℝ) * (((n : ℝ) + 1) + 4) ^ 2 +
+            0.25 * (((n : ℝ) + 1) + 4) + 1) * d) =
+          d * (0.08 * (n : ℝ) + 1) / ((n : ℝ) + 9) := by
+        dsimp [yl, zl]; field_simp [hden]; ring
+      rw [hid]; dsimp [d]; positivity
+    exact (hpoly.trans (hcomb2.trans hcomb1)).trans_eq' (by push_cast; rfl)
+
+/-- **Counterexample to the literal `5.5` and `22` constants in `thm:main_tight` even with
+exact initial energy `adaNAGRExact`**: on `mtFun (1 / 500)` over `ℝ` with `x₀ = 1 + 2 / 500`,
+`x₀Tilde = 1`, `xStar = 0` (`L₀ = L = 1`), `AdaNAG` violates both the `5.5 / θ_{k+2}²` and
+`22 / (k + 4)²` bounds at `k = 152` for both `adaNAGRExact` and `adaNAGRRep`. -/
+theorem adaNAG_main_tight_exact_5_5_counterexample :
+    ∃ (f g : ℝ → ℝ) (x₀ x₀Tilde xStar : ℝ),
+      ConvexOn ℝ univ f ∧ TauCeti.HasLipschitzGrad 1 f g ∧ IsMinOn f univ xStar ∧
+        initialGuessL0 g x₀ x₀Tilde = 1 ∧
+        let s₀ := 0.4255 / initialGuessL0 g x₀ x₀Tilde
+        let x152 := adaNAGX f g x₀ s₀ 152
+        let R_ex := adaNAGRExact g x₀ s₀ 1 xStar
+        let R_rep := adaNAGRRep g x₀ (initialGuessL0 g x₀ x₀Tilde) 1 xStar
+        (5.5 * 1 / thetaSeq (152 + 2) ^ 2) * R_ex < f x152 - f xStar ∧
+        (22 * 1 / ((152 : ℝ) + 4) ^ 2) * R_ex < f x152 - f xStar ∧
+        (5.5 * 1 / thetaSeq (152 + 2) ^ 2) * R_rep < f x152 - f xStar ∧
+        (22 * 1 / ((152 : ℝ) + 4) ^ 2) * R_rep < f x152 - f xStar := by
+  let d : ℝ := 1 / 500
+  have hd : 0 < d := by norm_num [d]
+  have hd1 : d ≤ 1 := by norm_num [d]
+  obtain ⟨hconv, hsmooth, hmin⟩ := mtFun_props hd hd1
+  obtain ⟨hL₀, _, _, _, _, _, _⟩ := mt_init_and_steps
+  refine ⟨mtFun d, mtGrad d, 1 + 2 * d, 1, 0, hconv, hsmooth, hmin, hL₀, ?_⟩
+  dsimp only; rw [hL₀, div_one]
+  have hx152_lb := (mt_lb_ind 148).1
+  norm_num [d] at hx152_lb
+  have hf152_lb : d * adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152 - d ^ 2 / 2 ≤
+      mtFun d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152) :=
+    mtFun_ge_linear hd (by dsimp [d]; linarith only [hx152_lb])
+  have hf0 : mtFun d 0 = 0 := by simp [mtFun, mtPhi, mtPsi]
+  have hR_le : adaNAGRExact (mtGrad d) (1 + 2 * d) 0.4255 1 0 ≤
+      adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 := by
+    simpa only [div_one] using
+      adaNAGRExact_le_adaNAGRRep (mtGrad d) (1 + 2 * d) one_pos zero_lt_one 0
+  have hR_rep_val : adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 =
+      (1 + 2 * d) ^ 2 + 0.31 * (1 - 1.4) * (3 * d) ^ 2 := by
+    rw [adaNAGRRep_def]
+    have hg0 : mtGrad d (1 + 2 * d) = 3 * d := by dsimp [mtGrad, mtPhiG, mtPsiG, d]; norm_num
+    rw [hg0, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]; ring
+  have hR_nn : 0 ≤ adaNAGRExact (mtGrad d) (1 + 2 * d) 0.4255 1 0 :=
+    adaNAGRExact_nonneg hconv (IsLocallySmooth.of_hasLipschitzGrad hsmooth) (1 + 2 * d) hmin
+      (by norm_num) zero_lt_one fun u _ v _ ↦ hsmooth.lipschitz u v
+  have hR_rep_nn : 0 ≤ adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 := hR_nn.trans hR_le
+  have hpoly_lt : (22 * 1 / ((152 : ℝ) + 4) ^ 2) *
+      adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 <
+      mtFun d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152) - mtFun d 0 := by
+    rw [hR_rep_val, hf0, sub_zero]; dsimp [d] at *; linarith only [hx152_lb, hf152_lb]
+  have h55_le : 5.5 * 1 / thetaSeq (152 + 2) ^ 2 ≤ 22 * 1 / ((152 : ℝ) + 4) ^ 2 := by
+    have hth := half_add_two_le_thetaSeq 154; push_cast at hth
+    have h4th : ((152 : ℝ) + 4) ^ 2 ≤ 4 * thetaSeq (152 + 2) ^ 2 := by
+      have h78 : (78 : ℝ) ≤ thetaSeq 154 := by linarith
+      nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 78) h78 2]
+    have hdiv := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 22) (by norm_num) h4th
+    linarith [show (22 : ℝ) / (4 * thetaSeq (152 + 2) ^ 2) =
+      5.5 * 1 / thetaSeq (152 + 2) ^ 2 by ring]
+  have hex_poly : (22 * 1 / ((152 : ℝ) + 4) ^ 2) *
+      adaNAGRExact (mtGrad d) (1 + 2 * d) 0.4255 1 0 <
+      mtFun d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152) - mtFun d 0 :=
+    (mul_le_mul_of_nonneg_left hR_le (by norm_num)).trans_lt hpoly_lt
+  exact ⟨(mul_le_mul_of_nonneg_right h55_le hR_nn).trans_lt hex_poly, hex_poly,
+    (mul_le_mul_of_nonneg_right h55_le hR_rep_nn).trans_lt hpoly_lt, hpoly_lt⟩
+
+/-- **Counterexample to the literal `5.5` and `22` constants in `thm:adanag_local_smooth` and
+`prop:adanag_local_smooth` even with exact `adaNAGRExact`**: on `mtFun (1 / 500)` over `ℝ`, for
+every `3 ≤ N` and `0 ≤ ε ≤ barEpsilon N`, relaxed AdaNAG coincides with AdaNAG for all `k` and
+violates both `5.5 / θ_{k+2}²` and `22 / (k + 4)²` at `k = 152` for `adaNAGRExact` and
+`adaNAGRRep`. -/
+theorem adaNAGRelaxed_local_smooth_5_5_counterexample :
+    ∃ (f g : ℝ → ℝ) (x₀ x₀Tilde xStar : ℝ),
+      ConvexOn ℝ univ f ∧ TauCeti.HasLipschitzGrad 1 f g ∧ IsMinOn f univ xStar ∧
+        initialGuessL0 g x₀ x₀Tilde = 1 ∧
+        ∀ {N : ℕ}, 3 ≤ N → ∀ {ε : ℝ}, 0 ≤ ε → ε ≤ barEpsilon N →
+          let s₀ := 0.4255 / initialGuessL0 g x₀ x₀Tilde
+          let x152 := adaNAGRelaxedX N ε f g x₀ s₀ 152
+          let R_ex := adaNAGRExact g x₀ s₀ 1 xStar
+          let R_rep := adaNAGRRep g x₀ (initialGuessL0 g x₀ x₀Tilde) 1 xStar
+          (5.5 * 1 / thetaSeq (152 + 2) ^ 2) * R_ex < f x152 - f xStar ∧
+          (22 * 1 / ((152 : ℝ) + 4) ^ 2) * R_ex < f x152 - f xStar ∧
+          (5.5 * 1 / thetaSeq (152 + 2) ^ 2) * R_rep < f x152 - f xStar ∧
+          (22 * 1 / ((152 : ℝ) + 4) ^ 2) * R_rep < f x152 - f xStar := by
+  let d : ℝ := 1 / 500
+  have hd : 0 < d := by norm_num [d]
+  have hd1 : d ≤ 1 := by norm_num [d]
+  obtain ⟨hconv, hsmooth, hmin⟩ := mtFun_props hd hd1
+  obtain ⟨hL₀, _, _, _, _, _, _⟩ := mt_init_and_steps
+  refine ⟨mtFun d, mtGrad d, 1 + 2 * d, 1, 0, hconv, hsmooth, hmin, hL₀,
+    fun {N} hN {ε} hε0 hεb ↦ ?_⟩
+  dsimp only; rw [hL₀, div_one, adaNAGRelaxedX_def, congrArg (·.x) (mt_relaxed_eq hN hε0 hεb 152),
+    ← adaNAGX_def]
+  have hx152_lb := (mt_lb_ind 148).1
+  norm_num [d] at hx152_lb
+  have hf152_lb : d * adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152 - d ^ 2 / 2 ≤
+      mtFun d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152) :=
+    mtFun_ge_linear hd (by dsimp [d]; linarith only [hx152_lb])
+  have hf0 : mtFun d 0 = 0 := by simp [mtFun, mtPhi, mtPsi]
+  have hR_le : adaNAGRExact (mtGrad d) (1 + 2 * d) 0.4255 1 0 ≤
+      adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 := by
+    simpa only [div_one] using
+      adaNAGRExact_le_adaNAGRRep (mtGrad d) (1 + 2 * d) one_pos zero_lt_one 0
+  have hR_rep_val : adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 =
+      (1 + 2 * d) ^ 2 + 0.31 * (1 - 1.4) * (3 * d) ^ 2 := by
+    rw [adaNAGRRep_def]
+    have hg0 : mtGrad d (1 + 2 * d) = 3 * d := by dsimp [mtGrad, mtPhiG, mtPsiG, d]; norm_num
+    rw [hg0, sub_zero, Real.norm_eq_abs, Real.norm_eq_abs, sq_abs, sq_abs]; ring
+  have hR_nn : 0 ≤ adaNAGRExact (mtGrad d) (1 + 2 * d) 0.4255 1 0 :=
+    adaNAGRExact_nonneg hconv (IsLocallySmooth.of_hasLipschitzGrad hsmooth) (1 + 2 * d) hmin
+      (by norm_num) zero_lt_one fun u _ v _ ↦ hsmooth.lipschitz u v
+  have hR_rep_nn : 0 ≤ adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 := hR_nn.trans hR_le
+  have hpoly_lt : (22 * 1 / ((152 : ℝ) + 4) ^ 2) *
+      adaNAGRRep (mtGrad d) (1 + 2 * d) 1 1 0 <
+      mtFun d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152) - mtFun d 0 := by
+    rw [hR_rep_val, hf0, sub_zero]; dsimp [d] at *; linarith only [hx152_lb, hf152_lb]
+  have h55_le : 5.5 * 1 / thetaSeq (152 + 2) ^ 2 ≤ 22 * 1 / ((152 : ℝ) + 4) ^ 2 := by
+    have hth := half_add_two_le_thetaSeq 154; push_cast at hth
+    have h4th : ((152 : ℝ) + 4) ^ 2 ≤ 4 * thetaSeq (152 + 2) ^ 2 := by
+      have h78 : (78 : ℝ) ≤ thetaSeq 154 := by linarith
+      nlinarith [pow_le_pow_left₀ (by norm_num : (0 : ℝ) ≤ 78) h78 2]
+    have hdiv := div_le_div_of_nonneg_left (by norm_num : (0 : ℝ) ≤ 22) (by norm_num) h4th
+    linarith [show (22 : ℝ) / (4 * thetaSeq (152 + 2) ^ 2) =
+      5.5 * 1 / thetaSeq (152 + 2) ^ 2 by ring]
+  have hex_poly : (22 * 1 / ((152 : ℝ) + 4) ^ 2) *
+      adaNAGRExact (mtGrad d) (1 + 2 * d) 0.4255 1 0 <
+      mtFun d (adaNAGX (mtFun d) (mtGrad d) (1 + 2 * d) 0.4255 152) - mtFun d 0 :=
+    (mul_le_mul_of_nonneg_left hR_le (by norm_num)).trans_lt hpoly_lt
+  exact ⟨(mul_le_mul_of_nonneg_right h55_le hR_nn).trans_lt hex_poly, hex_poly,
+    (mul_le_mul_of_nonneg_right h55_le hR_rep_nn).trans_lt hpoly_lt, hpoly_lt⟩
+
+end LiteralMainTightConstants
 
 end Papers.arxiv_2505_11670

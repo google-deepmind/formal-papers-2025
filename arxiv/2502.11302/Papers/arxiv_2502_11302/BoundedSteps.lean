@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,8 +18,8 @@ public import Papers.arxiv_2502_11302.TangentialStep
 /-!
 # Step Bounds, Positive Lower Bound on `τ̄_k`, and Global Discrepancy Bounds (`arxiv-2502.11302`)
 
-Formalizes `Lemma \ref{lemma.v_bnd}`, `Lemma \ref{lemma.u_bnd}`, `Lemma \ref{lemma.bounded_tau}`,
-`Lemma \ref{lemma.d_bounded_by_delta_m}`, and `Corollary \ref{cor.m1_m2_bound}`
+Formalizes `Lemma 4.17`, `Lemma 4.18`, `Lemma 4.19`,
+`Lemma 4.20`, and `Corollary 4.3`
 (`body.tex:829-915`).
 
 ## Main declarations
@@ -33,8 +33,8 @@ Formalizes `Lemma \ref{lemma.v_bnd}`, `Lemma \ref{lemma.u_bnd}`, `Lemma \ref{lem
 
 ## Source correspondence
 
-* `body.tex`, `body.tex:829-915` (`lemma.v_bnd`, `lemma.u_bnd`,
-  `lemma.bounded_tau`, `lemma.d_bounded_by_delta_m`, `cor.m1_m2_bound`).
+* `body.tex`, `body.tex:829-915` (`Lemma 4.17`, `Lemma 4.18`,
+  `Lemma 4.19`, `Lemma 4.20`, `Corollary 4.3`).
 
 ## Formalization notes
 
@@ -45,7 +45,7 @@ Formalizes `Lemma \ref{lemma.v_bnd}`, `Lemma \ref{lemma.u_bnd}`, `Lemma \ref{lem
   `AssumptionNoiseLevel` in `cor_m1_m2_bound` (as `exists_pos_ub_epskd` does not require it).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -70,20 +70,20 @@ private lemma l2_opNorm_transpose_eq {m p : Type*} [Fintype m] [DecidableEq m]
 
 end Helpers
 
-/-! ### 1. Bounds on True Normal and Tangential Steps (`lemma.v_bnd`, `lemma.u_bnd`) -/
+/-! ### 1. Bounds on True Normal and Tangential Steps (`Lemma 4.17`, `Lemma 4.18`) -/
 
 section StepBounds
 
 variable {n q : ℕ}
 
-/-- Explicit constant `ξ₅` in `Lemma \ref{lemma.v_bnd}` (`\xitwo` in `shared.tex:177`):
+/-- Explicit constant `ξ₅` in `Lemma 4.17` (`\xitwo` in `shared.tex:177`):
 `ω J_sup / ((1 / 2) min ((J_sup^2)⁻¹) ω γ̄^2)`. -/
 def xiFiveFormula (ω JSup γBar : ℝ) : ℝ :=
   ω * JSup / ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) ω * γBar ^ 2)
 
 theorem xiFiveFormula_def (ω JSup γBar : ℝ) :
     xiFiveFormula ω JSup γBar =
-      ω * JSup / ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) ω * γBar ^ 2) := rfl
+      ω * JSup / ((1 / 2 : ℝ) * min ((JSup ^ 2)⁻¹) ω * γBar ^ 2) := by rfl
 
 /-- Strict positivity of `xiFiveFormula` when `0 < ω`, `0 < JSup`, and `0 < γBar`. -/
 theorem xiFiveFormula_pos {ω JSup γBar : ℝ} (hω : 0 < ω) (hJ : 0 < JSup) (hγ : 0 < γBar) :
@@ -92,14 +92,14 @@ theorem xiFiveFormula_pos {ω JSup γBar : ℝ} (hω : 0 < ω) (hJ : 0 < JSup) (
   exact div_pos (mul_pos hω hJ) (mul_pos (mul_pos (by positivity)
     (lt_min (inv_pos.mpr (sq_pos_of_pos hJ)) hω)) (sq_pos_of_pos hγ))
 
-/-- Explicit upper bound on `‖ū_k‖` in `Lemma \ref{lemma.u_bnd}`:
+/-- Explicit upper bound on `‖ū_k‖` in `Lemma 4.18`:
 `σ_W⁻¹ (g_sup + κ_W ω J_sup (c_{I,sup} + s_sup))`. -/
 def uBarBoundFormula (σW gSup κW ω JSup cISup sSup : ℝ) : ℝ :=
   σW⁻¹ * (gSup + κW * ω * JSup * (cISup + sSup))
 
 theorem uBarBoundFormula_def (σW gSup κW ω JSup cISup sSup : ℝ) :
     uBarBoundFormula σW gSup κW ω JSup cISup sSup =
-      σW⁻¹ * (gSup + κW * ω * JSup * (cISup + sSup)) := rfl
+      σW⁻¹ * (gSup + κW * ω * JSup * (cISup + sSup)) := by rfl
 
 theorem uBarBoundFormula_nonneg {σW gSup κW ω JSup cISup sSup : ℝ} (hσW : 0 ≤ σW)
     (hg : 0 ≤ gSup) (hκW : 0 ≤ κW) (hω : 0 ≤ ω) (hJ : 0 ≤ JSup) (hc : 0 ≤ cISup)
@@ -115,7 +115,7 @@ variable {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBounds} {p : Algo
   {WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
   {ySeq yBarSeq : ℕ → EuclideanSpace ℝ (Fin q)} {tauSeq alphaMaxSeq alphaSeq tauBarSeq : ℕ → ℝ}
 
-/-- First part of `Lemma \ref{lemma.v_bnd}` (`body.tex:829-833`, generalizing away unused
+/-- First part of `Lemma 4.17` (`body.tex:829-833`, generalizing away unused
 `AssumptionBounded`): uniform norm bound `‖v̄_k‖ ≤ ω J_sup (c_{I,sup} + s_sup)`. -/
 theorem vBar_bnd_uniform (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hS : AssumptionSBounded zSeq)
@@ -138,7 +138,7 @@ theorem vBar_bnd_uniform (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSe
   exact (hRun.normal_step_true k).norm_le.trans
     ((mul_le_mul_of_nonneg_left hJc hRun.params_inRange.omega_pos.le).trans_eq (by ring))
 
-/-- Full `Lemma \ref{lemma.v_bnd}` (`body.tex:829-845`, generalizing away unused
+/-- Full `Lemma 4.17` (`body.tex:829-845`, generalizing away unused
 `AssumptionBounded`): uniform norm bound on `‖v̄_k‖` together with linear control by Cauchy
 progress `‖c̄_k‖ - ‖c̄_k + J̄_k v̄_k‖` for all `k ≥ k_J`. -/
 theorem vBar_bnd (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
@@ -217,7 +217,7 @@ theorem vBar_bnd (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
           mul_le_mul_of_nonneg_left hprog_lb
             (div_nonneg (mul_pos hp.omega_pos hJ_pos).le hc_denom.le)
 
-/-- `Lemma \ref{lemma.u_bnd}` (`body.tex:847-858`): uniform bound on the true tangential step
+/-- `Lemma 4.18` (`body.tex:847-858`): uniform bound on the true tangential step
 `‖ū_k‖ ≤ σ_W⁻¹ (g_sup + κ_W ω J_sup (c_{I,sup} + s_sup))`. -/
 theorem uBar_bnd (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
@@ -293,7 +293,7 @@ end RunStepBounds
 
 end StepBounds
 
-/-! ### 2. Positive Limit `τ̄` and Step-Norm Equivalence (`lemma.bounded_tau`–`cor.m1_m2_bound`) -/
+/-! ### 2. Positive Limit `τ̄` and Step-Norm Equivalence (`Lemma 4.19`–`Corollary 4.3`) -/
 
 section BoundedTauAndDiscrepancy
 
@@ -303,7 +303,7 @@ variable {n q : ℕ} {P : NlpProblem n q} {O : NoisyOracle n q} {ε : NoiseBound
   {WSeq : ℕ → Matrix (Fin n ⊕ Fin q) (Fin n ⊕ Fin q) ℝ}
   {ySeq yBarSeq : ℕ → EuclideanSpace ℝ (Fin q)} {tauSeq alphaMaxSeq alphaSeq tauBarSeq : ℕ → ℝ}
 
-/-- `Lemma \ref{lemma.bounded_tau}` (`body.tex:862-876`): under `AssumptionErr0`,
+/-- `Lemma 4.19` (`body.tex:862-876`): under `AssumptionErr0`,
 `AssumptionBounded`, `AssumptionSBounded`, and `AssumptionSigmaJ`, the noiseless merit-parameter
 sequence `{τ̄_k}` stabilizes at some positive limit `τ̄ > 0` for all `k ≥ k_{τ̄}`. -/
 theorem bounded_tauBar (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
@@ -473,7 +473,7 @@ theorem bounded_tauBar (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq 
   | zero => rfl
   | succ m ih => rw [← add_assoc, hconst (kTau + m) (by omega), ih (by omega)]
 
-/-- `Lemma \ref{lemma.d_bounded_by_delta_m}` (`body.tex:880-894`):
+/-- `Lemma 4.20` (`body.tex:880-894`):
 `∃ ξ_d > 0, ∀ k, ξ_d ‖d̄_k‖^2 ≤ Δm̄_k(d̄_k, τ̄_k)`. -/
 theorem dBar_sq_le_delta_m (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
@@ -509,34 +509,34 @@ theorem dBar_sq_le_delta_m (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (z
   rw [mul_assoc xiThree] at hm2
   exact hm2.trans ((mul_le_mul_of_nonneg_left hm1 h3.le).trans hm.1)
 
-/-- Explicit constant `e_1^{m,1}` in `Corollary \ref{cor.m1_m2_bound}`
-(`\eqref{eq.m1_m2_bound}`). -/
+/-- Explicit constant `e_1^{m,1}` in `Corollary 4.3`
+(`(44)`). -/
 def emOneOneFormula (tau0 epsG epsJ epsD epsC : ℝ) : ℝ :=
   (tau0 * epsG + epsJ) * epsD + 2 * epsC
 
-/-- Explicit constant `e_2^{m,1}` in `Corollary \ref{cor.m1_m2_bound}`
-(`\eqref{eq.m1_m2_bound}`). -/
+/-- Explicit constant `e_2^{m,1}` in `Corollary 4.3`
+(`(44)`). -/
 def emOneTwoFormula (tau0 epsG epsJ : ℝ) : ℝ := tau0 * epsG + epsJ
 
-/-- Explicit constant `c_1^{m,2}` in `Corollary \ref{cor.m1_m2_bound}`
-(`\eqref{eq.m1_m2_bound}`). -/
+/-- Explicit constant `c_1^{m,2}` in `Corollary 4.3`
+(`(44)`). -/
 def emTwoOneFormula (tau0 gSup JSup epsD : ℝ) : ℝ := (tau0 * gSup + JSup) * epsD
 
-/-- Explicit coefficient `c_2^{m,2}` in `Corollary \ref{cor.m1_m2_bound}`
-(`\eqref{eq.m1_m2_bound}`), repaired per Erratum 6 to accept symmetric `max τ_0 τ̄_0` (or
+/-- Explicit coefficient `c_2^{m,2}` in `Corollary 4.3`
+(`(44)`), repaired per Formalization Note 8 to accept symmetric `max τ_0 τ̄_0` (or
 `τ_{-1}`). -/
 def emTwoTwoFormula (tauBound gSup : ℝ) : ℝ := tauBound * gSup
 
 theorem emOneOneFormula_def (tau0 epsG epsJ epsD epsC : ℝ) :
-    emOneOneFormula tau0 epsG epsJ epsD epsC = (tau0 * epsG + epsJ) * epsD + 2 * epsC := rfl
+    emOneOneFormula tau0 epsG epsJ epsD epsC = (tau0 * epsG + epsJ) * epsD + 2 * epsC := by rfl
 theorem emOneTwoFormula_def (tau0 epsG epsJ : ℝ) :
-    emOneTwoFormula tau0 epsG epsJ = tau0 * epsG + epsJ := rfl
+    emOneTwoFormula tau0 epsG epsJ = tau0 * epsG + epsJ := by rfl
 theorem emTwoOneFormula_def (tau0 gSup JSup epsD : ℝ) :
-    emTwoOneFormula tau0 gSup JSup epsD = (tau0 * gSup + JSup) * epsD := rfl
+    emTwoOneFormula tau0 gSup JSup epsD = (tau0 * gSup + JSup) * epsD := by rfl
 theorem emTwoTwoFormula_def (tauBound gSup : ℝ) :
-    emTwoTwoFormula tauBound gSup = tauBound * gSup := rfl
+    emTwoTwoFormula tauBound gSup = tauBound * gSup := by rfl
 
-/-- Repaired `Corollary \ref{cor.m1_m2_bound}` (`body.tex:898-914`, Erratum 6) for any tail bound
+/-- Repaired `Corollary 4.3` (`body.tex:898-914`, Formalization Note 8) for any tail bound
 `∀ k ≥ k_J, ‖d̄_k - d_k‖ ≤ ε_d`. -/
 theorem cor_m1_m2_bound_of_epsD (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hRun : IsAlgoRun P O ε p μ y0 zSeq vSeq WSeq dSeq ySeq tauSeq alphaMaxSeq alphaSeq
@@ -585,8 +585,9 @@ theorem cor_m1_m2_bound_of_epsD (hErr : AssumptionErr0 P O ε X (fun k ↦ prima
       mul_le_mul_of_nonneg_right hJ hepsD_nn
     linarith only [h1, h2, h3]
 
-/-- Existential tail form of repaired `Corollary \ref{cor.m1_m2_bound}` (`body.tex:898-914`,
-Erratum 6) with `0 < epsD` from `exists_pos_ub_epskd` and `max (tauSeq 0) (tauBarSeq 0)`. -/
+/-- Existential tail form of repaired `Corollary 4.3` (`body.tex:898-914`,
+Formalization Note 8) with `0 < epsD` from `exists_pos_ub_epskd` and
+`max (tauSeq 0) (tauBarSeq 0)`. -/
 theorem cor_m1_m2_bound (hErr : AssumptionErr0 P O ε X (fun k ↦ primalX (zSeq k)))
     (hBnd : AssumptionBounded P O μ zSeq vSeq vBarSeq WSeq) (hS : AssumptionSBounded zSeq)
     (hSig : AssumptionSigmaJ O ε zSeq)

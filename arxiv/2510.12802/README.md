@@ -1,5 +1,7 @@
 # Lean 4 Formalization of `arXiv:2510.12802`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of Alexander Towell's *"The Beautiful Deception: How 256 Bits Pretend to be Infinity"* (`arXiv:2510.12802`, compiled source `main.tex`). All declarations reside in `namespace Papers.arxiv_2510_12802` across the five modules under `Papers/arxiv_2510_12802/`, compiling `sorry`-free under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Formalization in Lean 4 (`v4.36.0`) of Alexander Towell's *"The Beautiful Decept
 - **Title**: *The Beautiful Deception: How 256 Bits Pretend to be Infinity*
 - **Author(s)**: Alexander Towell
 - **Copyright**: Copyright © 2025 Alexander Towell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.12802 (`arXiv:2510.12802`)
+- **Source**: https://arxiv.org/abs/2510.12802 (`arXiv:2510.12802v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

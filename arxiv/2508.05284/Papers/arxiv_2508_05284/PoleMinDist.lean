@@ -46,22 +46,22 @@ over a field `F` under standard Lean axioms.
 ## Source correspondence
 
 * `arXiv:2508.05284v1` (`main.tex`, lines 1761–1893):
-  - Definition 4.6 (`\label{def:DistFuncbad primes}`, lines 1761–1779) & lines 1788–1796:
+  - Definition 4.6 (lines 1761–1779) & lines 1788–1796:
     `poleRawRelErrorCol`, `poleRelErrorCol`, `poleErrorVal`, `poleErrorLocator`,
     `poleTruthLocator`, `poleDist`, `poleRelErrorCol_eq_zero_iff`.
-  - Definition 4.8 (`\label{def:errorsupportbad primes}`, lines 1799–1819): `poleErrorSupport`,
+  - Definition 4.8 (lines 1799–1819): `poleErrorSupport`,
     `poleValErrorSupport`, `poleEvalErrorSupport`.
-  - Remark 4.9 (`\label{rem:rewriteErrVectorsbad primes}`, lines 1827–1861):
+  - Remark 4.9 (lines 1827–1861):
     `poleShiftedErrorCol`, `poleShiftedErrorCol_eq_gStar_mul_relError`,
     `poleShiftedErrorCol_modEq_gStar_mul_relError`,
     `poleShiftedErrorCol_eq_gStar_mul_relError_counterexample`,
     `vecTruncVal_poleShiftedErrorCol_eq`, and valuation error formulas.
-  - Lemma 4.10 (`\label{lm: MinDistSRFpoles}`, lines 1865–1893): `lt_poleDist_of_mem_srfPoleCode`,
+  - Lemma 4.10 (lines 1865–1893): `lt_poleDist_of_mem_srfPoleCode`,
     `le_poleDist_add_of_mem_srfPoleCode`.
 
 ## Formalization notes
 
-* Remark 4.9 (`\label{rem:rewriteErrVectorsbad primes}`, `main.tex` lines 1827–1843,
+* Remark 4.9 (`main.tex` lines 1827–1843,
   `arXiv:2508.05284v1`): multiplying `e_j` by `g / (X - α_j)^{ν_{α_j}(g)}` yields
   `(X - α_j)^{v_j} f - g r_j` modulo `(X - α_j)^{λ_j}` when `truncVal (α j) (lam j) g ≤ v_j`
   (`poleShiftedErrorCol_eq_gStar_mul_relError`), whereas for `v_j < truncVal (α j) (lam j) g`
@@ -868,9 +868,9 @@ theorem poleShiftedErrorCol_modEq_gStar_mul_relError (α : ι → F) (lam : ι �
 
 end ShiftedErrorRewriting
 
-/-- **Counterexample to unguarded Remark 4.9** (`\label{rem:rewriteErrVectorsbad primes}`,
-`main.tex:1827–1843`): over any field `F`, with `α = (0, 1)`, `lam = (3, 1)` (`L = 4`),
-`d_f = 2`, `d_g = 3` (`d_f + d_g ≤ L + 1`), `f = ![X + 1]`, `g = X ^ 2`, and `R = (0, 0)`, all
+/-- **Counterexample to unguarded Remark 4.9** (`main.tex:1827–1843`): over any field `F`, with
+`α = (0, 1)`, `lam = (3, 1)` (`L = 4`), `d_f = 2`, `d_g = 3` (`d_f + d_g ≤ L + 1`),
+`f = ![X + 1]`, `g = X ^ 2`, and `R = (0, 0)`, all
 standing assumptions hold and `(R 0).1.1 < truncVal (α 0) (lam 0) g`, yet
 `poleShiftedErrorCol` differs from `gStar * poleRawRelErrorCol` modulo `(X - α₀) ^ (lam 0)`. -/
 theorem poleShiftedErrorCol_eq_gStar_mul_relError_counterexample (F : Type*) [Field F] :

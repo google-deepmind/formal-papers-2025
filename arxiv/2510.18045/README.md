@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2510.18045`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Image reconstruction from structured subsampled 2D Fourier data* by Gerlind Plonka and Anahita Riahi (`arXiv:2510.18045v1`, 2025; published in *Journal of Fourier Analysis and Applications*, 2026-01-09).
 
 ## Source & Attribution

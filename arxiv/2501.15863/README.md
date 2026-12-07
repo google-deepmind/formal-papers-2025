@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2501.15863v5` (*On $p$-summability in weighted Banach spaces of holomorphic functions*)
 
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, `module` system) formalization of M. G. Cabrera-Padilla,
 A. Jiménez-Vargas, and A. Keten Çopur, *On $p$-summability in weighted Banach spaces of
 holomorphic functions* (`arXiv:2501.15863v5`, compiled source `On-p-summability__v2,_March_24_2026_.tex`).
@@ -17,17 +19,6 @@ All formalized results, counterexamples, and disproofs are verified strictly und
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
----
-
-## Refuted Key Results
-
-Two statements in Section 2 of `arXiv:2501.15863v5` fail in general under the standing hypotheses of the paper ($E, F$ complex Banach spaces, $U \subseteq E$ open, $v \colon U \to (0, \infty)$ continuous positive weight). In both cases, the sound direction is proved and the false claim is disproved under standard Lean axioms using the non-vacuity witness `Papers.arxiv_2501_15863.standing_hypotheses_inhabited` ($E = F = \mathbb{C}$, $U = \mathbb{D}$, $v(z) = 1 - |z|$; see [Formalization Notes](#formalization-notes)):
-
-1. **Proposition 2.3 (`teo-L`, `On-p-summability__v2,_March_24_2026_.tex:711`, `arXiv:2501.15863v5`)** — Claimed equality $\|\gamma\| = \pi(\gamma)$ on $\mathrm{lin}((v\Delta_v)(U)) \otimes F$: the sound upper bound $\|\gamma\| \le \pi(\gamma)$ is proved in `Papers.arxiv_2501_15863.norm_le_moleculeProjectiveNorm`, while the converse equality is disproved by `Papers.arxiv_2501_15863.refute_prop_projectiveNorm_eq` via `Papers.arxiv_2501_15863.exists_prop_projectiveNorm_ne` ($\gamma = v(0)\delta_0 \otimes 1 - v(1/20)\delta_{1/20} \otimes 1$ satisfies $\|\gamma\| < 1$ and $2 \le \pi(\gamma)$); logged in [Formalization Notes](#formalization-notes).
-2. **Theorem 2.8 (`messi-10`/`theo-dual-classic-00`, `On-p-summability__v2,_March_24_2026_.tex:1006`, `arXiv:2501.15863v5`)** — Claimed surjectivity and inverse $\Lambda^{-1}$ of $\Lambda \colon (\Pi_p^{\mathcal{H}_v}(U, F^*), \pi_p^{\mathcal{H}_v}) \to (\mathrm{lin}((v\Delta_v)(U)) \widehat{\otimes}_{d_{p^*}^{\mathcal{H}_v}} F)^*$: the sound forward linear isometry $\Lambda$ is proved for all $1 \le p \le \infty$ in `Papers.arxiv_2501_15863.chevetSapharDualMap` and `Papers.arxiv_2501_15863.norm_chevetSapharDualMap`, while surjectivity is disproved for every $1 \le p \le \infty$ by `Papers.arxiv_2501_15863.refute_chevetSapharDualMap_surjective` and `Papers.arxiv_2501_15863.refute_chevetSapharDualMap_surjective_at` via `Papers.arxiv_2501_15863.diskEvalZeroFunctional` and `Papers.arxiv_2501_15863.diskEvalZeroFunctional_not_mem_range`; logged in [Formalization Notes](#formalization-notes).
-
-Downstream results not formalized (depend on refuted `teo-L` and `messi-10`/`theo-dual-classic-00`): None (no additional compiled results remain unformalized: `Theorem 2.6`, `Proposition 2.7`, and `Corollary 2.9` (`theo-dual-classic`, `Papers.arxiv_2501_15863.weightedDualSpaceEquiv` and `Papers.arxiv_2501_15863.weightedDualCompletionEquiv`) hold unconditionally and are proved directly without the refuted claims).
 
 ---
 
@@ -53,7 +44,7 @@ Downstream results not formalized (depend on refuted `teo-L` and `messi-10`/`the
 
 ## Formalization Notes
 
-### Mathematical Notes and Refuted Claims (`arXiv:2501.15863v5`)
+### Mathematical Notes (`arXiv:2501.15863v5`)
 
 Source: M. G. Cabrera-Padilla, A. Jiménez-Vargas, and A. Keten Çopur,
 *On $p$-summability in weighted Banach spaces of holomorphic functions*, `arXiv:2501.15863v5`
@@ -61,6 +52,8 @@ Source: M. G. Cabrera-Padilla, A. Jiménez-Vargas, and A. Keten Çopur,
 
 All formal claims, counterexamples, and disproofs below are proved in Lean 4 strictly under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+
+Two statements in Section 2 of `arXiv:2501.15863v5` fail in general under the standing hypotheses ($E, F$ complex Banach spaces, $U \subseteq E$ open, $v \colon U \to (0, \infty)$ continuous positive weight). In both cases, the sound direction is proved and the literal converse/surjectivity claim is negated under standard Lean axioms using the non-vacuity witness `Papers.arxiv_2501_15863.standing_hypotheses_inhabited` ($E = F = \mathbb{C}$, $U = \mathbb{D}$, $v(z) = 1 - |z|$). No additional compiled results remain unformalized: `Theorem 2.6`, `Proposition 2.7`, and `Corollary 2.9` hold unconditionally and are proved directly.
 
 ---
 

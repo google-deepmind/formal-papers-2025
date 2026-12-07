@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yu-Han Huang, Venugopal V. Veeravalli,
    "Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments",
-   arXiv:2501.10974 (v1), https://arxiv.org/abs/2501.10974v1. Original paper copyright (c) 2025
+   arXiv:2501.10974 (v3), https://arxiv.org/abs/2501.10974v3. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ background TVT-CuSum and Shiryaev–Roberts recursions, and the Generalized Like
 and Generalized Shiryaev–Roberts (GSR) change detectors with unknown post-change or unknown pre-
 and post-change distributions from Yu-Han Huang and Venugopal V. Veeravalli,
 *Sequential Change Detection for Learning in Piecewise Stationary Bandit Environments*
-(`arXiv:2501.10974v1`).
+(`arXiv:2501.10974v3`).
 
 ## Main declarations
 
@@ -60,7 +60,7 @@ and post-change distributions from Yu-Han Huang and Venugopal V. Veeravalli,
 
 ## Source correspondence
 
-From `arxiv.tex` (`arXiv:2501.10974v1`):
+From `arxiv.tex` (`arXiv:2501.10974v3`):
 
 - Section 2: `\eqref{eq:sample_distr}` (`IsPreChangeSeq`,
   `IsChangePointSeq`), `changeGap`, `\eqref{eq:latency}` (`qcdLatency`), `\eqref{eq:QCD}`

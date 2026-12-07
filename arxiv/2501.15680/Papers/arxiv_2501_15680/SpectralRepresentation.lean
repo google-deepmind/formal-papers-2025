@@ -30,7 +30,7 @@ import TauCeti.MeasureTheory.Function.Lp.DominatedConvergence
 This module develops the orthogonal-increment Yaglom spectral representations, companion stationary
 processes, principal-value band truncations, Universal Kriging spectral MSE reductions, and
 continuous-spectrum Gaussian witnesses on `ℝ` for Jongwook Kim, *Random Processes with Stationary
-Increments and Intrinsic Random Functions on the Real Line* (`arXiv:2501.15680v1`,
+Increments and Intrinsic Random Functions on the Real Line* (`arXiv:2501.15680v2`,
 `arXiv:2501.15680`), under standard Lean axioms:
 
 1. **Orthogonal-increment Yaglom spectral representations (`HasYaglomSpectralRep`)**: real-linear

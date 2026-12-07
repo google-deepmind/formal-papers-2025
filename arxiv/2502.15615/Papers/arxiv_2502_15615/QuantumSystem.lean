@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Sufficiency of the counterfactual account of Lüders' rule to rule out ontological
-   models of quantum mechanics", arXiv:2502.15615 (v1), https://arxiv.org/abs/2502.15615v1, DOI:
+   models of quantum mechanics", arXiv:2502.15615 (v3), https://arxiv.org/abs/2502.15615v3, DOI:
    https://doi.org/10.1103/65zd-1lys. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Analysis.InnerProductSpace.Trace.Free
 # Finite-Dimensional Quantum Systems, Spectra, Functional Calculus, and Born Rule
 
 Formalization of Section 2 of Tezzin, Amaral, and Hance (*Phys. Rev. A* 112, 052208,
-`arXiv:2502.15615v1`). Observables are modeled as `selfAdjoint (H →L[ℂ] H)` and quantum states
+`arXiv:2502.15615v3`). Observables are modeled as `selfAdjoint (H →L[ℂ] H)` and quantum states
 as bounded density operators
 `{ ρ : H →L[ℂ] H // QuantumInformation.IsDensityOperator (ρ : H →ₗ[ℂ] H) }`.
 
@@ -52,7 +52,7 @@ as bounded density operators
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.15615v1`, Section 2 `sec:notation`):
+- `main.tex` (`arXiv:2502.15615v3`, Section 2 `sec:notation`):
   - Eq. (1) (`eq:quantumExpectationFinite`, `ll. 97–100`): `expectationC`, `expectation`.
   - Eqs. (2)–(3) (`eq:quantumProbabilityValue`, `eq:quantumProbabilitySet`, `ll. 103–112`):
     `probVal`, `prob`, `bornMeasure`.

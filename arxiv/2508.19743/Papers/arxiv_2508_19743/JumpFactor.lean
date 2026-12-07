@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Slade Sanderson, "Superoptimal continued
-   fractions", arXiv:2508.19743v1, https://arxiv.org/abs/2508.19743, DOI:
+   fractions", arXiv:2508.19743v2, https://arxiv.org/abs/2508.19743, DOI:
    https://doi.org/10.1090/proc/17626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.MeasureTheory.Function.Jacobian
 
 Formalizes the Section 3.1 Remark (`superoptimal_continued_fractions.tex:444–455`) and Figure 2
 (`\label{fibonacci-1d_fig}`) of S. Sanderson, *Superoptimal continued fractions*
-(`arXiv:2508.19743v1`):
+(`arXiv:2508.19743v2`):
 
 1. **First-entry jump transformations**: defines `gaussEntryTime A x` (first nonnegative index
    `k : ℕ` with `gaussMap^[k] x ∈ A`) and the jump transformation

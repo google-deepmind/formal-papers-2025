@@ -1,6 +1,6 @@
 module
 /- Source paper attribution (adapted work):
-   Adapted from Curt Healey (https://arxiv.org/abs/2510.00121v1); copyright (c) 2025 the
+   Adapted from Curt Healey (https://arxiv.org/abs/2510.00121v2); copyright (c) 2025 the
    author(s), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties. Modifications: formalized in Lean 4; no endorsement implied. See
    README.md. -/
@@ -8,7 +8,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -35,7 +35,7 @@ import TauCeti.Analysis.Matrix.FunctionalCalculus
 # Operator Monotone and Operator Convex Functions
 
 Formalization of Section 3.1 ("Operator Monotone and Operator Convex functions", lines 378–612) of
-Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v1`), establishing spectral convexity of
+Curt Healey's review of Löwner's theorem (`arXiv:2510.00121v2`), establishing spectral convexity of
 convex combinations of self-adjoint operators, order-lowering and cone closure properties, automatic
 local continuity of order-`2` operator monotone functions on open subsets of `ℝ`, Hansen's unitary
 dilation theorem (`order 2n` operator monotonicity on `(0, ∞)` implies `order n` operator
@@ -75,7 +75,7 @@ and operator convexity, and concrete operator monotonicity of `x ↦ -x⁻¹` on
 
 ## Source correspondence
 
-Read against Section 3.1 (`loewner_theorem_review.tex`, lines 378–612, `arXiv:2510.00121v1`):
+Read against Section 3.1 (`loewner_theorem_review.tex`, lines 378–612, `arXiv:2510.00121v2`):
 * Spectral convexity remark (line 389): `OperatorMonotone.spectrum_convex_combo_subset_cstar`,
   `OperatorMonotone.spectrum_convex_combo_subset`,
   `OperatorMonotone.spectrum_convex_combo_subset_Ioo`.

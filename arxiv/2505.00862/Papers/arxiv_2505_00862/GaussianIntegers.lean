@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang-Gen Xia, Guangpu Guo, "Prime and
-   Co-prime Integer Matrices", arXiv:2505.00862 (v1), https://arxiv.org/abs/2505.00862. Original
+   Co-prime Integer Matrices", arXiv:2505.00862 (v4), https://arxiv.org/abs/2505.00862. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import PaperLib.NumberTheory.GeometryOfNumbers.LLLReduction
 # Gaussian Integers and Prime Integer Matrix Factorizations
 
 This module formalizes Section 3 of Xiang-Gen Xia and Guangpu Guo, *Prime and Co-prime Integer
-Matrices* (`arXiv:2505.00862v1`), connecting `2 × 2` integer matrices with Gaussian integers
+Matrices* (`arXiv:2505.00862v4`), connecting `2 × 2` integer matrices with Gaussian integers
 `ℤ[i]`, together with existence of prime matrix factorizations, uniqueness of the multiset of
 prime determinant absolute values, and a counterexample to factor-up-to-associates uniqueness in
 dimension `D ≥ 2`.

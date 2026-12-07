@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Domenico
    Giulini, Philip K. Schwartz, "The trace-free Einstein tensor is not variational for the
-   metric as field variable", arXiv:2509.02490 (v1), https://arxiv.org/abs/2509.02490v1, DOI:
+   metric as field variable", arXiv:2509.02490 (v2), https://arxiv.org/abs/2509.02490v2, DOI:
    https://doi.org/10.1088/1361-6382/ae4709. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -38,7 +38,7 @@ Euler--Lagrange operator `-y''`.
 ## Source correspondence
 
 * Non-vacuity check for `HasVariationalDerivativeOn`, `HasVainbergTontiData`, and
-  `vainbergTonti_firstVariation` (`arXiv:2509.02490v1`, lines 300--306).
+  `vainbergTonti_firstVariation` (`arXiv:2509.02490v2`, lines 300--306).
 
 ## Formalization Notes
 

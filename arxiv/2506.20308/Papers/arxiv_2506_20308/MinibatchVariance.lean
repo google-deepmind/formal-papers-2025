@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,12 +22,12 @@ import Mathlib.Probability.IdentDistribIndep
 import Mathlib.Probability.Independence.Integration
 
 /-!
-# Mini-Batch Strong-Form RDM Estimator Variance Analysis (`arXiv:2506.20308v1`)
+# Mini-Batch Strong-Form RDM Estimator Variance Analysis (`arXiv:2506.20308v2`)
 
 This module formalizes the normalized sampling density `\tilde{p}`, the mini-batch strong-form
 and minimax RDM estimators, and the strong-form unbiasedness, exact variance decomposition, and
 asymptotic `\mathcal{O}(1 / M)` variance bound from Appendix B (`sec_variance`) and
-Eq. (21) (Section 2.3) of `arXiv:2506.20308v1` under standard Lean axioms. Minimax
+Eq. (21) (Section 2.3) of `arXiv:2506.20308v2` under standard Lean axioms. Minimax
 variance formulas and finite-space variance counterexamples are proved in `MinimaxVariance.lean`.
 
 ## Main declarations

@@ -11,10 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Combinatorics.Design.ProjectiveArc.Basic
 public import PaperLib.InformationTheory.Coding.SingletonBound
-public import Papers.arxiv_2511_06193.HigherDimExtension
+public import Mathlib.FieldTheory.Finite.GaloisField
 
-import Mathlib.FieldTheory.Finite.GaloisField
+import Papers.arxiv_2511_06193.HigherDimExtension
+import Papers.arxiv_2511_06193.PlanarAndLongArcs
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Projectivization.Cardinality
 import TauCeti.InformationTheory.Coding.GeneratorParityCheck

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jaron Kent-Dobias, "Structure of solutions
    to continuous constraint satisfaction problems through the statistics of wedged and inscribed
-   spheres", arXiv:2510.12926 (v1), https://arxiv.org/abs/2510.12926. Original paper copyright
+   spheres", arXiv:2510.12926 (v2), https://arxiv.org/abs/2510.12926. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ public import Papers.arxiv_2510_12926.ReplicaAndSaddlePoint
 
 This module formalizes the detailed derivations in Appendix A of Jaron Kent-Dobias,
 *"Structure of solutions to continuous constraint satisfaction problems through the statistics of
-wedged and inscribed spheres"* (`arXiv:2510.12926v1`, Eqs. 42–60), under standard Lean axioms:
+wedged and inscribed spheres"* (`arXiv:2510.12926v2`, Eqs. 42–60), under standard Lean axioms:
 
 * **Appendix A.1 (The number of wedged points, Eqs. 42–52)**:
   - Replica overlap matrices `Q_{ab}, D_{ab}, R_{ab}` and the Gaussian disorder-average quadratic

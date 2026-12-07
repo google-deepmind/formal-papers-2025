@@ -46,13 +46,13 @@ asymptotic witness live in `Papers.arxiv_2508_16564.AsymptoticPreserving`.)
 
 ## Source correspondence
 
-* `sec_algorithm.tex:214–250`, `\label{eq: U_stage1}`–`\label{eq: C_stage2}`,
-  `\label{eqn:numerical_solution}`: `imexGamma`, `imexDelta`, `ars222Tableau_stage_weights_match`,
+* `sec_algorithm.tex:214–250`, Eq. (41a)–(41d):
+  `imexGamma`, `imexDelta`, `ars222Tableau_stage_weights_match`,
   `UniformMesh.imexMomentStage1`, `UniformMesh.imexMomentStage2`, `IsIMEXKineticStage1`,
   `IsIMEXKineticStage2`, `imexResolvedStage1`, `imexResolvedStage2`.
 * `sec_algorithm.tex:258–259, 361–363`: `UniformMesh.postProcessMinmod`,
   `UniformMesh.IsIMEXQCMFlowchartStep`, `UniformMesh.imexQCMFlowchartStep_properties`.
-* `sec_algorithm.tex:325–359`, `\label{eq:C2}`:
+* `sec_algorithm.tex:325–359`, Proposition 1, Eq. (46a)–(48):
   `imexAuxStage0`, `imexAuxStage1`, `imexResolvedStage2_eq_substituted`.
 
 ## Formalization Notes

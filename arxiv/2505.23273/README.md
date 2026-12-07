@@ -1,5 +1,7 @@
 # Robust Sparse Phase Retrieval: Statistical Guarantee, Optimality Theory and Convergent Algorithm
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jun Fan, Ailing Yan, Xianchao Xiu, and Wanquan Liu, *"Robust sparse phase
 retrieval: statistical guarantee, optimality theory and convergent algorithm"*, `arXiv:2505.23273v1`
 (2025 preprint; compiled TeX `IP2025.tex`), published in *Inverse Problems* (2026), DOI

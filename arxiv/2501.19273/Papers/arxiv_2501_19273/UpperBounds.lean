@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -20,11 +20,11 @@ import Mathlib.Probability.Kernel.Composition.IntegralCompProd
 
 Recursive linear-combination estimators, Euclidean-projected estimators, accumulated empirical
 estimators, and finite-horizon $\ell_2^2$ and $\ell_1$ minimax upper bounds under self-consumption
-(`self-consumption_arxiv.tex`).
+(`self-consumption_final_arxiv.tex`, `arXiv:2501.19273v4`).
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
+All declarations reside in `namespace Papers.arxiv_2501_19273`:
 
 * `debiasedNextCoord`, `integral_debiasedNextCoord`, `integral_mul_debiasedNextCoord`,
   `integral_debiasedNextCoord_sub_sq`, `integral_debiasedNextCoord_sub_sq_eq_of_eq`: conditionally
@@ -40,37 +40,39 @@ All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
   `exists_sequential_estimator_worstCaseL1Risk_le`,
   `worstCaseL2SqRisk_projectedSelfConsumingEst_le`,
   `worstCaseL1Risk_projectedSelfConsumingEst_le`,
+  `worstCaseL2SqRisk_projectedSelfConsumingEst_one_le`,
   `not_linearNextCoord_mem_simplex_of_schedule_violated`: recursive estimator sequences, Theorem 2
-  $\ell_2^2$ and $\ell_1$ upper bounds, projected-estimator bounds, and schedule sharpness
-  counterexample.
+  $\ell_2^2$ and $\ell_1$ upper bounds, projected-estimator bounds, unconditional stage-1 projected
+  bound, and schedule sharpness counterexample.
 * `accumulatedEmpiricalStdSimplex`, `worstCaseL2SqRisk_accumulatedEmpirical_le`,
   `worstCaseL2SqRisk_accumulatedEmpirical_const_batch_le`: pooled empirical estimator across all
-  batches up to stage $t$, Corollary 1 $\ell_2^2$ upper bound, and constant-batch $2 / m$ bound.
+  batches up to stage $t$, Corollary 3 $\ell_2^2$ upper bound, and constant-batch $2 / m$ bound.
 
 ## Source correspondence
 
-Anchored to `self-consumption_arxiv.tex`:
+Anchored to `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`):
 
-* Lemma `\label{lem:upper-bound-uncombined}` (lines 453–461, proof lines 637–670):
+* Lemma 9 (lines 514–522, proof lines 704–742):
   `debiasedNextCoord`, `integral_debiasedNextCoord`, `integral_mul_debiasedNextCoord`,
   `integral_debiasedNextCoord_sub_sq`, `integral_debiasedNextCoord_sub_sq_eq_of_eq`.
-* Lemma `\label{lem:upper-bound-one-step}` (lines 471–485) and Section IV-B (lines 232–234):
+* Lemma 11 (lines 532–546) and Section IV-B (lines 286–289):
   `linearNextCoord`, `linearNextCoord_mem_simplex_of_schedule`, `integral_linearNextCoord`,
   `integral_linearNextCoord_sub_sq_le`, `integral_l2SqLoss_projectToStdSimplex_linearNextCoord_le`.
-* Theorem `\label{thm:upper-bound}` (lines 179–185, proof lines 487–491) and Section IV-B:
+* Theorem 2 (lines 211–217, proof lines 549–553) and Section IV-B:
   `linearSelfConsumingEst`, `projectedSelfConsumingEst`,
   `worstCaseL2SqRisk_linearSelfConsumingEst_le`, `worstCaseL1Risk_linearSelfConsumingEst_le`,
   `exists_sequential_estimator_worstCaseL2SqRisk_le`,
   `exists_sequential_estimator_worstCaseL1Risk_le`,
   `worstCaseL2SqRisk_projectedSelfConsumingEst_le`,
   `worstCaseL1Risk_projectedSelfConsumingEst_le`,
+  `worstCaseL2SqRisk_projectedSelfConsumingEst_one_le`,
   `not_linearNextCoord_mem_simplex_of_schedule_violated`.
-* Corollary `\label{cor:upper-bound-unprocessed}` (lines 189–196, proof lines 494–508):
+* Corollary 3 (lines 221–226, proof lines 556–571):
   `accumulatedEmpiricalStdSimplex`, `worstCaseL2SqRisk_accumulatedEmpirical_le`,
   `worstCaseL2SqRisk_accumulatedEmpirical_const_batch_le`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -102,7 +104,7 @@ private instance instIsMarkovKernelNextBatchKernel {Ω : Type*} [Finite Ω] [Mea
 /-- Conditionally debiased next-batch coordinate estimator
 $\hat{P}_{1,(\mathrm{cond})}[j] = (\hat{p}_{\mathrm{emp}}(X_{\mathrm{next}})[j] -
 (1 - \alpha_{\mathrm{next}}) \hat{P}_0[j]) / \alpha_{\mathrm{next}}$. -/
-noncomputable def debiasedNextCoord {Ω : Type*} {k n_next : ℕ} [NeZero k]
+@[expose] noncomputable def debiasedNextCoord {Ω : Type*} {k n_next : ℕ} [NeZero k]
     (est₀ : Ω → Convexity.StdSimplex ℝ≥0 (Fin k)) (α_next : ℝ)
     (x_prev : Ω) (x_next : Fin n_next → Fin k) (j : Fin k) : ℝ :=
   (((batchEmpiricalStdSimplex x_next).weights j : ℝ) -
@@ -265,11 +267,11 @@ theorem integral_debiasedNextCoord_sub_sq_eq_of_eq {Ω : Type*} [Finite Ω] [Mea
 
 /-! ### 2. One-Step Variance-Weighted Linear Combination & Simplex Projection -/
 
-/-- Optimal linear combination coordinate update from Lemma `\ref{lem:upper-bound-one-step}`:
+/-- Optimal linear combination coordinate update from Lemma 11:
 $\hat{p}_1[j] = \hat{P}_0[j] + \frac{n_{\mathrm{next}} \alpha_{\mathrm{next}}}{S_{\mathrm{prev}} +
 n_{\mathrm{next}} \alpha_{\mathrm{next}}^2} (\hat{p}_{\mathrm{emp}}(X_{\mathrm{next}})[j] -
 \hat{P}_0[j])$. -/
-noncomputable def linearNextCoord {Ω : Type*} {k n_next : ℕ} [NeZero k]
+@[expose] noncomputable def linearNextCoord {Ω : Type*} {k n_next : ℕ} [NeZero k]
     (est₀ : Ω → Convexity.StdSimplex ℝ≥0 (Fin k)) (S_prev α_next : ℝ)
     (x_prev : Ω) (x_next : Fin n_next → Fin k) (j : Fin k) : ℝ :=
   ((est₀ x_prev).weights j : ℝ) +
@@ -377,7 +379,7 @@ theorem integral_linearNextCoord {Ω : Type*} [Finite Ω] [MeasurableSpace Ω]
       hunbiased, MeasureTheory.integral_const, MeasureTheory.probReal_univ, one_smul]
     ring
 
-/-- One-step coordinatewise MSE bound (Lemma `\ref{lem:upper-bound-one-step}`): for ANY
+/-- One-step coordinatewise MSE bound (Lemma 11): for ANY
 `n_next : ℕ`, `α_next ∈ [0, 1]`, and `0 < S_prev` (without requiring the schedule condition), if
 `est₀` is unbiased with coordinatewise MSE `≤ p[j](1 - p[j]) / S_prev`, then `linearNextCoord` has
 coordinatewise MSE `≤ p[j](1 - p[j]) / (S_prev + n_next * α_next ^ 2)`. -/
@@ -500,7 +502,7 @@ theorem integral_linearNextCoord_sub_sq_le {Ω : Type*} [Finite Ω] [MeasurableS
         _ = θ * (1 - θ) * D ^ 2 := by ring
 
 /-- Unconditional one-step $\ell_2^2$ risk bound for Euclidean simplex projection
-`projectToStdSimplex (linearNextCoord ...)` (Section IV-B, lines 232–234): holds for ANY
+`projectToStdSimplex (linearNextCoord ...)` (Section IV-B, lines 286–289): holds for ANY
 `(n_next, α_next)` without requiring the schedule condition. -/
 theorem integral_l2SqLoss_projectToStdSimplex_linearNextCoord_le {Ω : Type*} [Finite Ω]
     [MeasurableSpace Ω] [MeasurableSingletonClass Ω] {μ₀ : MeasureTheory.Measure Ω}
@@ -552,7 +554,7 @@ theorem integral_l2SqLoss_projectToStdSimplex_linearNextCoord_le {Ω : Type*} [F
 
 /-- Construct a `Convexity.StdSimplex ℝ≥0 (Fin k)` from a nonnegative coordinate vector summing to
 `1` (defaulting to `uniformStdSimplex k` otherwise). -/
-noncomputable def stdSimplexOfNonnegSumOne {k : ℕ} [NeZero k] (v : Fin k → ℝ) :
+@[expose] noncomputable def stdSimplexOfNonnegSumOne {k : ℕ} [NeZero k] (v : Fin k → ℝ) :
     Convexity.StdSimplex ℝ≥0 (Fin k) :=
   if hv : (∀ j, 0 ≤ v j) ∧ ∑ j, v j = 1 then
     { weights := Finsupp.equivFunOnFinite.symm fun j ↦ Real.toNNReal (v j)
@@ -573,10 +575,10 @@ theorem coe_weights_stdSimplexOfNonnegSumOne {k : ℕ} [NeZero k] {v : Fin k →
   rw [stdSimplexOfNonnegSumOne, dite_eq_left hv']
   simp [Real.coe_toNNReal (v j) (hv'.1 j)]
 
-/-- Recursive linear-combination estimator sequence from Theorem `\ref{thm:upper-bound}`:
+/-- Recursive linear-combination estimator sequence from Theorem 2:
 uses `batchEmpiricalStdSimplex` at stage `0` and updates via `linearNextCoord` with effective
 sample size $S_{t} = \sum_{i=0}^t n_i \alpha_i^2$. -/
-noncomputable def linearSelfConsumingEst (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ) [NeZero k] :
+@[expose] noncomputable def linearSelfConsumingEst (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ) [NeZero k] :
     (t : ℕ) → StageEstimator n k t
   | 0, x => batchEmpiricalStdSimplex (historyZeroMeasurableEquiv x)
   | t + 1, x =>
@@ -618,10 +620,10 @@ theorem coe_weights_linearSelfConsumingEst_succ (n : ℕ → ℕ) (α : ℕ → 
   exact coe_weights_stdSimplexOfNonnegSumOne
     (linearNextCoord_mem_simplex_of_schedule _ hS hα0 hsched' _ _) j
 
-/-- Euclidean-projected recursive estimator sequence (Section IV-B, lines 232–234): applies
+/-- Euclidean-projected recursive estimator sequence (Section IV-B, lines 286–289): applies
 `projectToStdSimplex` at every recursive step so outputs remain valid distributions for all
 schedules `(n, α)`. -/
-noncomputable def projectedSelfConsumingEst (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ) [NeZero k] :
+@[expose] noncomputable def projectedSelfConsumingEst (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ) [NeZero k] :
     (t : ℕ) → StageEstimator n k t
   | 0, x => batchEmpiricalStdSimplex (historyZeroMeasurableEquiv x)
   | t + 1, x =>
@@ -731,7 +733,7 @@ theorem integral_linearSelfConsumingEst_and_sub_sq_le (n : ℕ → ℕ) (α : �
       simp_rw [hw_eq]
       exact integral_linearNextCoord_sub_sq_le hS hα_next p j hunb_prev hmse_prev
 
-/-- Theorem 2 (`\label{thm:upper-bound}`, eq. `\eqref{eq:upper-bound-l2-combined}`): worst-case
+/-- Theorem 2 (eq. (3)): worst-case
 $\ell_2^2$ risk upper bound for `linearSelfConsumingEst`. -/
 theorem worstCaseL2SqRisk_linearSelfConsumingEst_le (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ) [NeZero k]
     (t : ℕ) (hn0 : 0 < n 0) (hα0 : α 0 = 1)
@@ -760,7 +762,7 @@ theorem worstCaseL2SqRisk_linearSelfConsumingEst_le (n : ℕ → ℕ) (α : ℕ 
     _ ≤ (1 - 1 / (k : ℝ)) / ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i ^ 2 :=
         div_le_div_of_nonneg_right (sum_weights_mul_one_sub_le p) hS_nonneg
 
-/-- Theorem 2 (`\label{thm:upper-bound}`, eq. `\eqref{eq:upper-bound-l1-combined}`): worst-case
+/-- Theorem 2 (eq. (4)): worst-case
 $\ell_1$ risk upper bound for `linearSelfConsumingEst`. -/
 theorem worstCaseL1Risk_linearSelfConsumingEst_le (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ) [NeZero k]
     (t : ℕ) (hn0 : 0 < n 0) (hα0 : α 0 = 1)
@@ -781,8 +783,7 @@ theorem worstCaseL1Risk_linearSelfConsumingEst_le (n : ℕ → ℕ) (α : ℕ �
     _ = ((k : ℝ) - 1) / ∑ i ∈ Finset.range (t + 1), (n i : ℝ) * α i ^ 2 := by
         field_simp [hk_pos.ne']
 
-/-- Existential statement of Theorem 2 (`\label{thm:upper-bound}`) for worst-case $\ell_2^2$ risk.
--/
+/-- Existential statement of Theorem 2 for worst-case $\ell_2^2$ risk. -/
 theorem exists_sequential_estimator_worstCaseL2SqRisk_le (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ)
     [NeZero k] (t : ℕ) (hn0 : 0 < n 0) (hα0 : α 0 = 1)
     (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
@@ -794,7 +795,7 @@ theorem exists_sequential_estimator_worstCaseL2SqRisk_le (n : ℕ → ℕ) (α :
   ⟨linearSelfConsumingEst n α k,
    worstCaseL2SqRisk_linearSelfConsumingEst_le n α k t hn0 hα0 hα hsched⟩
 
-/-- Existential statement of Theorem 2 (`\label{thm:upper-bound}`) for worst-case $\ell_1$ risk. -/
+/-- Existential statement of Theorem 2 for worst-case $\ell_1$ risk. -/
 theorem exists_sequential_estimator_worstCaseL1Risk_le (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ)
     [NeZero k] (t : ℕ) (hn0 : 0 < n 0) (hα0 : α 0 = 1)
     (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
@@ -899,7 +900,7 @@ theorem worstCaseL2SqRisk_projectedSelfConsumingEst_one_le (n : ℕ → ℕ) (α
   rw [hcongr]
   exact hstep.trans (div_le_div_of_nonneg_right (sum_weights_mul_one_sub_le p) (by positivity))
 
-/-- Sharpness counterexample (Section IV-B, lines 232–234): when the schedule condition
+/-- Sharpness counterexample (Section IV-B, lines 286–289): when the schedule condition
 $n_1 \alpha_1 \le n_0 \alpha_0^2 + n_1 \alpha_1^2$ is violated
 (`k = 2, n 0 = 1, n 1 = 10, α 1 = 1/2`), the unprojected linear combination `linearNextCoord`
 produces a negative coordinate (`-3 / 7 < 0`) and exits the probability simplex. -/
@@ -918,12 +919,12 @@ theorem not_linearNextCoord_mem_simplex_of_schedule_violated :
   rw [linearNextCoord_def, hp₀, hemp]
   norm_num
 
-/-! ### 4. Accumulated Empirical Estimator Sequence (Corollary 1) -/
+/-! ### 4. Accumulated Empirical Estimator Sequence (Corollary 3) -/
 
 /-- Accumulated empirical distribution $\hat{P}_t^{\mathrm{emp}} = \hat{p}_{\mathrm{emp}}
 (X_0^{n_0}, \dots, X_t^{n_t})$ pooling all samples across stages `0` through `t` (defaulting to
 `uniformStdSimplex k` when the total sample count is zero). -/
-noncomputable def accumulatedEmpiricalStdSimplex {n : ℕ → ℕ} {k : ℕ} [NeZero k] (t : ℕ)
+@[expose] noncomputable def accumulatedEmpiricalStdSimplex {n : ℕ → ℕ} {k : ℕ} [NeZero k] (t : ℕ)
     (x : SampleHistory n k t) : Convexity.StdSimplex ℝ≥0 (Fin k) :=
   if hN : ∑ i ∈ Finset.range (t + 1), n i = 0 then uniformStdSimplex k
   else
@@ -1309,9 +1310,8 @@ theorem integral_accumulatedEmpiricalStdSimplex_and_sub_sq_le (n : ℕ → ℕ) 
           dsimp [N_next]; ring
         linarith
 
-/-- Corollary 1 (`\label{cor:upper-bound-unprocessed}`, eq. `\eqref{eq:upper-bound-unprocessed}`):
-worst-case $\ell_2^2$ risk upper bound for the unprocessed accumulated empirical estimator
-sequence $\hat{P}_t^{\mathrm{emp}}$. -/
+/-- Corollary 3 (eq. (5)): worst-case $\ell_2^2$ risk upper bound for the unprocessed accumulated
+empirical estimator sequence $\hat{P}_t^{\mathrm{emp}}$. -/
 theorem worstCaseL2SqRisk_accumulatedEmpirical_le (n : ℕ → ℕ) (α : ℕ → ℝ) (k : ℕ) [NeZero k]
     (t : ℕ) (hn0 : 0 < n 0) (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1) :
     worstCaseL2SqRisk n α t hα (fun i ↦ accumulatedEmpiricalStdSimplex (k := k) i.1)
@@ -1367,7 +1367,7 @@ theorem sum_inv_succ_sq_le_two (t : ℕ) :
   have hpos : 0 ≤ 1 / ((t : ℝ) + 1) := by positivity
   linarith
 
-/-- Constant-batch specialization of Corollary 1 (`n i = m > 0` for all `i ≤ t`): the worst-case
+/-- Constant-batch specialization of Corollary 3 (`n i = m > 0` for all `i ≤ t`): the worst-case
 $\ell_2^2$ risk of $\hat{P}_t^{\mathrm{emp}}$ is at most
 $(1 - 1 / k) (1 / m) \sum_{i=0}^t 1 / (i + 1)^2 \le (1 - 1 / k) (2 / m)$ (and bounded above by
 the asymptotic $\frac{\pi^2}{6 m} (1 - 1 / k)$). -/

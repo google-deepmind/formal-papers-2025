@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2501_03744.OperationalKKT
 # Location-Based Continuous and Discrete Reformulations (Section 2.3, Theorems 2–3)
 
 This module formalizes the Section 2.3 location-based reformulation theorems of
-`arXiv:2501.03744v1` (with Appendices A–B formalized in `MomentVariants.lean`), building on
+`arXiv:2501.03744v2` (with Appendices A–B formalized in `MomentVariants.lean`), building on
 `MonolithicDuality` and `OperationalKKT`:
 
 1. **McCormick linearization (`IsMcCormickFeasible`)**: exact bilinear-to-linear equivalence on
@@ -41,12 +41,10 @@ This module formalizes the Section 2.3 location-based reformulation theorems of
      over any finite discrete support `(K, ξ)` with `K ⊆ demandSupport P`.
 4. **Compiled-source counterexamples and sharpness**:
    - `master_cut_unindexed_flow_counterexample`: unindexed `(h, z, v)` in Master Problem `(MP)`
-     cut (`\eqref{Master: cut}`, (19b)) and multi-cut constraint (22) vs. scenario-indexed
-     `(h^k, z^k, v^k)`.
+     cut `(19b)` and multi-cut constraint `(22)` vs. scenario-indexed `(h^k, z^k, v^k)`.
    - `discrete_literal_node_sum_counterexample`: summing flow conservation over all nodes
-     `\mathcal{N}` in `\eqref{Discrete Reformulation}` ((18d)–(18f)) and `(MP)` ((19d)–(19f)) vs.
-     `\mathcal{N}^D` and `\mathcal{N}^S ∪ \mathcal{N}^I` in `\eqref{SP:C2}`–`\eqref{SP:C4}`
-     ((3c)–(3e)).
+     `N` in Theorem 3 `(18d)–(18f)` and `(MP)` `(19d)–(19f)` vs. `N^D` and `N^S ∪ N^I` in
+     `(3c)–(3e)`.
    - `discrete_validBetaBound_sharpness_counterexample`: continuous `validBetaBound` need not bound
      optimal discrete dual multipliers on general `K ⊆ demandSupport P`.
 
@@ -64,22 +62,21 @@ This module formalizes the Section 2.3 location-based reformulation theorems of
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Section 2.3: `(12)` `\eqref{McCormicks}`, Theorem 2 / `(17)`
-  `\eqref{Continuous Reformulation}`, Remark 1 & Theorem 3 / `(18)` `\eqref{Discrete Reformulation}`
-  (`\eqref{Discrete_Calpha}`–`\eqref{Discrete_domain}`).
+Corresponds to `arXiv:2501.03744v2`:
+- Section 2.3: `(12)` (`IsMcCormickFeasible`), Theorem 2 / `(17)` (`continuous_reformulation`),
+  Remark 1 & Theorem 3 / `(18a)–(18h)` (`discrete_reformulation`).
 
 ## Formalization Notes
 
-See `README.md#formalization-notes` for compiled-source details: (1) `\eqref{Discrete
-Reformulation}` ((18d)–(18f)) and `(MP)` ((19d)–(19f)) write flow conservation sums over
-`\mathcal{N}` rather than `\mathcal{N}^D` and `\mathcal{N}^S \cup \mathcal{N}^I`
-(`discrete_literal_node_sum_counterexample`); and (2) Master Problem `(MP)` cut
-`\eqref{Master: cut}` ((19b)) and multi-cut constraint (22) omit the scenario superscript `k` on
-`(h, z, v)` (`master_cut_unindexed_flow_counterexample`).
+See `README.md#formalization-notes` for compiled-source details: (1) Model `(18)` `(18d)–(18f)`
+and `(MP)` `(19d)–(19f)` write flow conservation sums over `N` rather than `N^D` and
+`N^S ∪ N^I` (`discrete_literal_node_sum_counterexample`); (2) Master Problem `(MP)` cut `(19b)`
+and multi-cut constraint `(22)` omit the scenario superscript `k` on `(h, z, v)`
+(`master_cut_unindexed_flow_counterexample`); and (3) explicit dual bounds `validBetaBound` and
+`validDiscreteBetaBound`.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators Matrix
@@ -100,20 +97,18 @@ def IsMcCormickFeasible {Supply Demand : Type*} {T : ℕ}
     Φ₂ i j t ≤ β₂ j t ∧ β₂ j t - βbar₂ j t * (1 - x i t) ≤ Φ₂ i j t)
 
 lemma isMcCormickFeasible_def {Supply Demand : Type*} {T : ℕ}
-    (βbar₁ βbar₂ : Demand → Fin T → ℝ)
-    (x : Supply → Fin T → ℝ) (β₁ β₂ : Demand → Fin T → ℝ)
-    (Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ) :
+    (βbar₁ βbar₂ : Demand → Fin T → ℝ) (x : Supply → Fin T → ℝ)
+    (β₁ β₂ : Demand → Fin T → ℝ) (Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ) :
     IsMcCormickFeasible βbar₁ βbar₂ x β₁ β₂ Φ₁ Φ₂ =
       ((∀ i j t, 0 ≤ Φ₁ i j t ∧ Φ₁ i j t ≤ βbar₁ j t * x i t ∧
         Φ₁ i j t ≤ β₁ j t ∧ β₁ j t - βbar₁ j t * (1 - x i t) ≤ Φ₁ i j t) ∧
       (∀ i j t, 0 ≤ Φ₂ i j t ∧ Φ₂ i j t ≤ βbar₂ j t * x i t ∧
-        Φ₂ i j t ≤ β₂ j t ∧ β₂ j t - βbar₂ j t * (1 - x i t) ≤ Φ₂ i j t)) := rfl
+        Φ₂ i j t ≤ β₂ j t ∧ β₂ j t - βbar₂ j t * (1 - x i t) ≤ Φ₂ i j t)) := by rfl
 
 @[simp, grind =]
 lemma isMcCormickFeasible_iff {Supply Demand : Type*} {T : ℕ}
-    {βbar₁ βbar₂ : Demand → Fin T → ℝ}
-    {x : Supply → Fin T → ℝ} {β₁ β₂ : Demand → Fin T → ℝ}
-    {Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ} :
+    {βbar₁ βbar₂ : Demand → Fin T → ℝ} {x : Supply → Fin T → ℝ}
+    {β₁ β₂ : Demand → Fin T → ℝ} {Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ} :
     IsMcCormickFeasible βbar₁ βbar₂ x β₁ β₂ Φ₁ Φ₂ ↔
       (∀ i j t, 0 ≤ Φ₁ i j t ∧ Φ₁ i j t ≤ βbar₁ j t * x i t ∧
         Φ₁ i j t ≤ β₁ j t ∧ β₁ j t - βbar₁ j t * (1 - x i t) ≤ Φ₁ i j t) ∧
@@ -131,12 +126,8 @@ theorem isMcCormickFeasible_mul_eq {Supply Demand : Type*} {T : ℕ}
   obtain ⟨h1a, h1b, h1c, h1d⟩ := h1 i j t
   obtain ⟨h2a, h2b, h2c, h2d⟩ := h2 i j t
   rcases hx i t with hx0 | hx1
-  · rw [hx0] at h1b h2b ⊢
-    rw [mul_zero] at h1b h2b
-    exact ⟨by linarith, by linarith⟩
-  · rw [hx1] at h1d h2d ⊢
-    rw [sub_self, mul_zero, sub_zero] at h1d h2d
-    exact ⟨by linarith, by linarith⟩
+  · rw [hx0, mul_zero] at h1b h2b; rw [hx0]; exact ⟨by linarith, by linarith⟩
+  · rw [hx1, sub_self, mul_zero, sub_zero] at h1d h2d; rw [hx1]; exact ⟨by linarith, by linarith⟩
 
 theorem exists_isMcCormickFeasible_eq {Supply Demand : Type*} {T : ℕ}
     {βbar₁ βbar₂ : Demand → Fin T → ℝ}
@@ -146,11 +137,9 @@ theorem exists_isMcCormickFeasible_eq {Supply Demand : Type*} {T : ℕ}
     (hβ₂_lo : ∀ j t, 0 ≤ β₂ j t) (hβ₂_hi : ∀ j t, β₂ j t ≤ βbar₂ j t) :
     IsMcCormickFeasible βbar₁ βbar₂ x β₁ β₂
       (fun i j t ↦ x i t * β₁ j t) (fun i j t ↦ x i t * β₂ j t) := by
-  refine ⟨fun i j t ↦ ?_, fun i j t ↦ ?_⟩ <;> rcases hx i t with hx0 | hx1
-  · simp [hx0, hβ₁_lo j t, hβ₁_hi j t]
-  · simp [hx1, hβ₁_lo j t, hβ₁_hi j t]
-  · simp [hx0, hβ₂_lo j t, hβ₂_hi j t]
-  · simp [hx1, hβ₂_lo j t, hβ₂_hi j t]
+  refine ⟨fun i j t ↦ ?_, fun i j t ↦ ?_⟩
+  · rcases hx i t with h | h <;> simp [h, hβ₁_lo j t, hβ₁_hi j t]
+  · rcases hx i t with h | h <;> simp [h, hβ₂_lo j t, hβ₂_hi j t]
 
 /-- Linearized objective function for the unbounded location-based moment reformulation. -/
 def locationReformulationObj {Supply Port Demand : Type*}
@@ -178,7 +167,7 @@ lemma locationReformulationObj_def {Supply Port Demand : Type*}
           (barMu j t * β₁ j t + barMu j t * ∑ i : Supply, lamL i j * Φ₁ i j t +
               P.meanRadius j t * β₁ j t -
             barMu j t * β₂ j t - barMu j t * ∑ i : Supply, lamL i j * Φ₂ i j t +
-              P.meanRadius j t * β₂ j t) := rfl
+              P.meanRadius j t * β₂ j t) := by rfl
 
 theorem locationReformulationObj_eq_momentDualObjective {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Demand] {T : ℕ}
@@ -201,16 +190,12 @@ theorem locationReformulationObj_eq_momentDualObjective {Supply Port Demand : Ty
         (β₁ j t * (unboundedLocMoment barMu lamL x j t + P.meanRadius j t) -
           β₂ j t * (unboundedLocMoment barMu lamL x j t - P.meanRadius j t)) := by
     refine Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
-    have h1 : ∑ i : Supply, lamL i j * Φ₁ i j t =
-        (∑ i : Supply, lamL i j * x i t) * β₁ j t := by
+    have h1 : ∑ i : Supply, lamL i j * Φ₁ i j t = (∑ i : Supply, lamL i j * x i t) * β₁ j t := by
       rw [Finset.sum_mul]
-      exact Finset.sum_congr rfl fun i _ ↦ by
-        rw [(isMcCormickFeasible_mul_eq hx hmc i j t).1]; ring
-    have h2 : ∑ i : Supply, lamL i j * Φ₂ i j t =
-        (∑ i : Supply, lamL i j * x i t) * β₂ j t := by
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [(isMcCormickFeasible_mul_eq hx hmc i j t).1]; ring
+    have h2 : ∑ i : Supply, lamL i j * Φ₂ i j t = (∑ i : Supply, lamL i j * x i t) * β₂ j t := by
       rw [Finset.sum_mul]
-      exact Finset.sum_congr rfl fun i _ ↦ by
-        rw [(isMcCormickFeasible_mul_eq hx hmc i j t).2]; ring
+      exact Finset.sum_congr rfl fun i _ ↦ by rw [(isMcCormickFeasible_mul_eq hx hmc i j t).2]; ring
     rw [h1, h2, unboundedLocMoment_apply]; ring
   rw [hsum]; ring
 
@@ -221,6 +206,11 @@ def validBetaBoundFn {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T) : Demand → Fin T → ℝ :=
   fun _ t ↦ validBetaBound P t
+
+@[simp] lemma validBetaBoundFn_apply {Supply Port Demand : Type*}
+    [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
+    (P : HydrogenExpansionProgram Supply Port Demand T) (j : Demand) (t : Fin T) :
+    validBetaBoundFn P j t = validBetaBound P t := by rfl
 
 /-- Continuous-support location-based reformulation: under `unboundedLocMoment barMu lamL` and
 nonempty ambiguity sets for all first-stage feasible `(x, y)`, `(x, y)` satisfies `IsRobustOptimal`
@@ -283,14 +273,15 @@ theorem continuous_reformulation {Supply Port Demand : Type*}
   rw [monolithic_reformulation_bounded hP (fun x _ ↦ unboundedLocMoment barMu lamL x) h_ne x y]
   constructor
   · rintro ⟨α, β₁, β₂, hfeas, hdual, hbd, hopt⟩
+    rcases isMomentDualFeasible_iff.mp hdual with ⟨hdual1, hdual2, _⟩
     refine ⟨α, β₁, β₂, (fun i j t ↦ x i t * β₁ j t), (fun i j t ↦ x i t * β₂ j t),
-      hfeas, fun j t ↦ ⟨hdual.1 j t, (hbd j t).1⟩, fun j t ↦ ⟨hdual.2.1 j t, (hbd j t).2⟩,
-      exists_isMcCormickFeasible_eq hfeas.x_isBinary hdual.1 (fun j t ↦ (hbd j t).1)
-        hdual.2.1 (fun j t ↦ (hbd j t).2),
-      (hfeas_eqv hfeas hdual.1 hdual.2.1).mpr hdual,
+      hfeas, fun j t ↦ ⟨hdual1 j t, (hbd j t).1⟩, fun j t ↦ ⟨hdual2 j t, (hbd j t).2⟩,
+      exists_isMcCormickFeasible_eq hfeas.x_isBinary hdual1 (fun j t ↦ (hbd j t).1)
+        hdual2 (fun j t ↦ (hbd j t).2),
+      (hfeas_eqv hfeas hdual1 hdual2).mpr hdual,
       fun x' y' α' β₁' β₂' Φ₁' Φ₂' hfeas' hb1' hb2' hmc' hcut' ↦ ?_⟩
-    have hmc0 := exists_isMcCormickFeasible_eq hfeas.x_isBinary hdual.1 (fun j t ↦ (hbd j t).1)
-      hdual.2.1 (fun j t ↦ (hbd j t).2)
+    have hmc0 := exists_isMcCormickFeasible_eq hfeas.x_isBinary hdual1 (fun j t ↦ (hbd j t).1)
+      hdual2 (fun j t ↦ (hbd j t).2)
     have hdual' := (hfeas_eqv hfeas' (fun j t ↦ (hb1' j t).1)
       (fun j t ↦ (hb2' j t).1)).mp hcut'
     rw [locationReformulationObj_eq_momentDualObjective P barMu lamL hfeas.x_isBinary hmc0,
@@ -303,17 +294,18 @@ theorem continuous_reformulation {Supply Port Demand : Type*}
       fun x' y' α' β₁' β₂' hfeas' hdual' ↦ ?_⟩
     obtain ⟨α_b, β₁_b, β₂_b, hdual_b, hbd_b, heq_b⟩ :=
       exists_momentDualObjective_eq_worstCaseExpectedCost hP hfeas'.y_nonneg (h_ne x' y' hfeas')
+    rcases isMomentDualFeasible_iff.mp hdual_b with ⟨hdual_b1, hdual_b2, _⟩
     have hle_b : momentDualObjective P (unboundedLocMoment barMu lamL x') α_b β₁_b β₂_b ≤
         momentDualObjective P (unboundedLocMoment barMu lamL x') α' β₁' β₂' := by
       rw [heq_b]
       exact worstCaseExpectedCost_le_momentDualObjective hP hfeas'.y_nonneg
         (h_ne x' y' hfeas') hdual'
-    have hmc_b := exists_isMcCormickFeasible_eq hfeas'.x_isBinary hdual_b.1
-      (fun j t ↦ (hbd_b j t).1) hdual_b.2.1 (fun j t ↦ (hbd_b j t).2)
-    have hcut_b := (hfeas_eqv hfeas' hdual_b.1 hdual_b.2.1).mpr hdual_b
+    have hmc_b := exists_isMcCormickFeasible_eq hfeas'.x_isBinary hdual_b1
+      (fun j t ↦ (hbd_b j t).1) hdual_b2 (fun j t ↦ (hbd_b j t).2)
+    have hcut_b := (hfeas_eqv hfeas' hdual_b1 hdual_b2).mpr hdual_b
     have hopt' := hopt x' y' α_b β₁_b β₂_b (fun i j t ↦ x' i t * β₁_b j t)
-      (fun i j t ↦ x' i t * β₂_b j t) hfeas' (fun j t ↦ ⟨hdual_b.1 j t, (hbd_b j t).1⟩)
-      (fun j t ↦ ⟨hdual_b.2.1 j t, (hbd_b j t).2⟩) hmc_b hcut_b
+      (fun i j t ↦ x' i t * β₂_b j t) hfeas' (fun j t ↦ ⟨hdual_b1 j t, (hbd_b j t).1⟩)
+      (fun j t ↦ ⟨hdual_b2 j t, (hbd_b j t).2⟩) hmc_b hcut_b
     rw [locationReformulationObj_eq_momentDualObjective P barMu lamL hfeas.x_isBinary hmc,
       locationReformulationObj_eq_momentDualObjective P barMu lamL hfeas'.x_isBinary hmc_b]
       at hopt'
@@ -342,7 +334,7 @@ lemma discreteWorstCaseExpectedCost_def {Supply Port Demand Idx : Type*}
       sSup {val : ℝ | ∃ π : Idx → ℝ, (∀ k ∈ K, 0 ≤ π k) ∧ ∑ k ∈ K, π k = 1 ∧
         (∀ j t, m j t - P.meanRadius j t ≤ ∑ k ∈ K, π k * ξ k j t ∧
           ∑ k ∈ K, π k * ξ k j t ≤ m j t + P.meanRadius j t) ∧
-        val = ∑ k ∈ K, π k * recourseValue P y (ξ k)} := rfl
+        val = ∑ k ∈ K, π k * recourseValue P y (ξ k)} := by rfl
 
 /-- Two-stage distributionally robust objective over finite discrete support `(K, ξ)`. -/
 noncomputable def discreteRobustObjective {Supply Port Demand Idx : Type*}
@@ -360,7 +352,7 @@ lemma discreteRobustObjective_def {Supply Port Demand Idx : Type*}
     (μ : (Supply → Fin T → ℝ) → (Supply → Fin T → ℝ) → Demand → Fin T → ℝ)
     (x y : Supply → Fin T → ℝ) :
     discreteRobustObjective P K ξ μ x y =
-      firstStageCost P x y + discreteWorstCaseExpectedCost P K ξ (μ x y) y := rfl
+      firstStageCost P x y + discreteWorstCaseExpectedCost P K ξ (μ x y) y := by rfl
 
 @[simp] lemma discreteRobustObjective_apply {Supply Port Demand Idx : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -369,7 +361,7 @@ lemma discreteRobustObjective_def {Supply Port Demand Idx : Type*}
     (μ : (Supply → Fin T → ℝ) → (Supply → Fin T → ℝ) → Demand → Fin T → ℝ)
     (x y : Supply → Fin T → ℝ) :
     discreteRobustObjective P K ξ μ x y =
-      firstStageCost P x y + discreteWorstCaseExpectedCost P K ξ (μ x y) y := rfl
+      firstStageCost P x y + discreteWorstCaseExpectedCost P K ξ (μ x y) y := by rfl
 
 /-- Optimality predicate for the discrete-support distributionally robust expansion problem. -/
 def IsDiscreteRobustOptimal {Supply Port Demand Idx : Type*}
@@ -390,7 +382,7 @@ lemma isDiscreteRobustOptimal_def {Supply Port Demand Idx : Type*}
     (x y : Supply → Fin T → ℝ) :
     IsDiscreteRobustOptimal P K ξ μ x y = (IsFirstStageFeasible P x y ∧
       ∀ x' y', IsFirstStageFeasible P x' y' →
-        discreteRobustObjective P K ξ μ x y ≤ discreteRobustObjective P K ξ μ x' y') := rfl
+        discreteRobustObjective P K ξ μ x y ≤ discreteRobustObjective P K ξ μ x' y') := by rfl
 
 @[simp, grind =]
 lemma isDiscreteRobustOptimal_iff {Supply Port Demand Idx : Type*}
@@ -419,16 +411,27 @@ def IsDiscreteRecourseFeasible {Supply Port Demand Idx : Type*}
 
 lemma isDiscreteRecourseFeasible_def {Supply Port Demand Idx : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
-    (P : HydrogenExpansionProgram Supply Port Demand T)
-    (K : Finset Idx) (ξ : Idx → Demand → Fin T → ℝ)
-    (y : Supply → Fin T → ℝ) (α : ℝ) (β₁ β₂ : Demand → Fin T → ℝ)
-    (h : Idx → Supply → Fin T → ℝ)
+    (P : HydrogenExpansionProgram Supply Port Demand T) (K : Finset Idx)
+    (ξ : Idx → Demand → Fin T → ℝ) (y : Supply → Fin T → ℝ) (α : ℝ)
+    (β₁ β₂ : Demand → Fin T → ℝ) (h : Idx → Supply → Fin T → ℝ)
     (z : Idx → NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ)
     (v : Idx → Port → Fin T → ℝ) :
     IsDiscreteRecourseFeasible P K ξ y α β₁ β₂ h z v =
       (∀ k ∈ K, IsSubproblemFeasible y (ξ k) (h k) (z k) (v k) ∧
         subproblemObj P (ξ k) (h k) (z k) (v k) ≤
-          α + ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ k j t) := rfl
+          α + ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ k j t) := by rfl
+
+lemma isDiscreteRecourseFeasible_iff {Supply Port Demand Idx : Type*}
+    [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
+    {P : HydrogenExpansionProgram Supply Port Demand T} {K : Finset Idx}
+    {ξ : Idx → Demand → Fin T → ℝ} {y : Supply → Fin T → ℝ} {α : ℝ}
+    {β₁ β₂ : Demand → Fin T → ℝ} {h : Idx → Supply → Fin T → ℝ}
+    {z : Idx → NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ}
+    {v : Idx → Port → Fin T → ℝ} :
+    IsDiscreteRecourseFeasible P K ξ y α β₁ β₂ h z v ↔
+      ∀ k ∈ K, IsSubproblemFeasible y (ξ k) (h k) (z k) (v k) ∧
+        subproblemObj P (ξ k) (h k) (z k) (v k) ≤
+          α + ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ k j t := .rfl
 
 /-- Scenario column index subtype `{k : Idx // k ∈ K}` for the discrete moment LP. -/
 abbrev DiscPrimalCol (Idx : Type*) (K : Finset Idx) : Type _ :=
@@ -576,7 +579,7 @@ lemma discreteRecourseBound_def {Supply Port Demand : Type*}
     discreteRecourseBound P =
       |recourseValue P 0 0| + (∑ t : Fin T, periodLipConst P t) *
         ((∑ i : Supply, ∑ t : Fin T, max 0 (P.capLimit i t)) +
-          (∑ j : Demand, ∑ t : Fin T, max 0 (P.demandHigh j t))) := rfl
+          (∑ j : Demand, ∑ t : Fin T, max 0 (P.demandHigh j t))) := by rfl
 
 theorem discreteRecourseBound_nonneg {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -594,7 +597,8 @@ private lemma abs_recourseValue_le_discreteRecourseBound {Supply Port Demand : T
     (hy_cap : ∀ i t, y i t ≤ max 0 (P.capLimit i t))
     {ξ₀ : Demand → Fin T → ℝ} (hξ₀ : ξ₀ ∈ demandSupport P) :
     |recourseValue P y ξ₀| ≤ discreteRecourseBound P := by
-  have hξ_nn : ∀ j t, 0 ≤ ξ₀ j t := fun j t ↦ (hP.demandLow_nonneg j t).trans (hξ₀ j t).1
+  have hξ_nn : ∀ j t, 0 ≤ ξ₀ j t :=
+    fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp hξ₀ j t).1
   have h0y : ∀ i t, 0 ≤ (0 : Supply → Fin T → ℝ) i t := fun _ _ ↦ le_rfl
   have h0x : ∀ j t, 0 ≤ (0 : Demand → Fin T → ℝ) j t := fun _ _ ↦ le_rfl
   have hdiff : |recourseValue P y ξ₀ - recourseValue P 0 0| ≤
@@ -622,7 +626,8 @@ private lemma abs_recourseValue_le_discreteRecourseBound {Supply Port Demand : T
   have hξ_sum : ∑ j : Demand, ∑ t : Fin T, |ξ₀ j t| ≤
       ∑ j : Demand, ∑ t : Fin T, max 0 (P.demandHigh j t) :=
     Finset.sum_le_sum fun j _ ↦ Finset.sum_le_sum fun t _ ↦ by
-      rw [abs_of_nonneg (hξ_nn j t)]; exact (hξ₀ j t).2.trans (le_max_right 0 _)
+      rw [abs_of_nonneg (hξ_nn j t)]
+      exact (mem_demandSupport_iff.mp hξ₀ j t).2.trans (le_max_right 0 _)
   have hmul := mul_le_mul_of_nonneg_left (add_le_add hy_sum hξ_sum)
     (Finset.sum_nonneg fun t (_ : t ∈ Finset.univ) ↦ periodLipConst_nonneg P t)
   have hsub := abs_sub_abs_le_abs_sub (recourseValue P y ξ₀) (recourseValue P 0 0)
@@ -644,7 +649,7 @@ lemma validDiscreteBetaBound_def {Supply Port Demand Idx : Type*}
     (K : Finset Idx) (ξ : Idx → Demand → Fin T → ℝ) :
     validDiscreteBetaBound P K ξ =
       (∑ S : Finset (DiscDualRow Demand T ⊕ DiscPrimalCol Idx K),
-        discSubsetNorm K ξ S) * discreteRecourseBound P + 1 := rfl
+        discSubsetNorm K ξ S) * discreteRecourseBound P + 1 := by rfl
 
 /-- Strict positivity of `validDiscreteBetaBound P K ξ`. -/
 theorem validDiscreteBetaBound_pos {Supply Port Demand Idx : Type*}
@@ -668,14 +673,14 @@ lemma validDiscreteBetaBoundFn_def {Supply Port Demand Idx : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T)
     (K : Finset Idx) (ξ : Idx → Demand → Fin T → ℝ) :
-    validDiscreteBetaBoundFn P K ξ = fun _ _ ↦ validDiscreteBetaBound P K ξ := rfl
+    validDiscreteBetaBoundFn P K ξ = fun _ _ ↦ validDiscreteBetaBound P K ξ := by rfl
 
 @[simp]
 lemma validDiscreteBetaBoundFn_apply {Supply Port Demand Idx : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
     (P : HydrogenExpansionProgram Supply Port Demand T)
     (K : Finset Idx) (ξ : Idx → Demand → Fin T → ℝ) (j : Demand) (t : Fin T) :
-    validDiscreteBetaBoundFn P K ξ j t = validDiscreteBetaBound P K ξ := rfl
+    validDiscreteBetaBoundFn P K ξ j t = validDiscreteBetaBound P K ξ := by rfl
 
 private noncomputable def discretePrimalCost {Supply Port Demand Idx : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] {T : ℕ}
@@ -1080,7 +1085,7 @@ theorem discrete_reformulation {Supply Port Demand Idx : Type*}
       ∀ i t, y₀ i t ≤ max 0 (P.capLimit i t) := fun hfeas i t ↦
     (hfeas.y_le_capLimit hP.capLimit_nonneg i t).trans (le_max_right _ _)
   have hξ_nn : ∀ k ∈ K, ∀ j t, 0 ≤ ξ k j t :=
-    fun k hk j t ↦ (hP.demandLow_nonneg j t).trans (hK_supp k hk j t).1
+    fun k hk j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp (hK_supp k hk) j t).1
   have hrec_eqv : ∀ {y₀ : Supply → Fin T → ℝ}, (∀ i t, 0 ≤ y₀ i t) →
       ∀ {α₀ : ℝ} {β₁₀ β₂₀ : Demand → Fin T → ℝ},
       (∃ h z v, IsDiscreteRecourseFeasible P K ξ y₀ α₀ β₁₀ β₂₀ h z v) ↔
@@ -1172,12 +1177,13 @@ theorem master_cut_unindexed_flow_counterexample :
       revenue := 0, demandLow := fun _ _ ↦ 1, demandHigh := fun _ _ ↦ 2,
       meanRadius := fun _ _ ↦ 0 }
   let ξ : Fin 2 → Unit → Fin 1 → ℝ := fun k _ _ ↦ if k = 0 then 1 else 2
-  refine ⟨P, ξ, 0, ⟨fun _ _ ↦ by norm_num, fun _ _ ↦ by norm_num, fun _ _ ↦ by norm_num,
-    fun _ _ ↦ by norm_num⟩,
-    fun k _ _ ↦ by fin_cases k <;> norm_num [P, ξ], fun _ _ ↦ le_rfl, ?_, ?_⟩
+  refine ⟨P, ξ, 0, isWellPosedProgram_iff.mpr
+    ⟨fun _ _ ↦ by norm_num, fun _ _ ↦ by norm_num, fun _ _ ↦ by norm_num, fun _ _ ↦ by norm_num⟩,
+    fun k ↦ mem_demandSupport_iff.mpr fun _ _ ↦ by fin_cases k <;> norm_num [P, ξ],
+    fun _ _ ↦ le_rfl, ?_, ?_⟩
   · rintro ⟨h, z, v, hfeas⟩
-    have h0 := (hfeas 0).2.2.2.1 () 0
-    have h1 := (hfeas 1).2.2.2.1 () 0
+    have h0 := (isSubproblemFeasible_iff.mp (hfeas 0)).2.2.2.1 () 0
+    have h1 := (isSubproblemFeasible_iff.mp (hfeas 1)).2.2.2.1 () 0
     simp only [ξ, Fin.isValue, ↓reduceIte, Fin.reduceEq] at h0 h1
     linarith
   · have h_rec : ∀ k : Fin 2, ∃ (ht : Unit → Fin 1 → ℝ)
@@ -1217,19 +1223,19 @@ theorem discrete_literal_node_sum_counterexample :
     fun u w _ ↦ match u, w with
       | Sum.inr (Sum.inr ()), Sum.inr (Sum.inr ()) => 1
       | _, _ => 0
-  have hP : IsWellPosedProgram P :=
+  have hP : IsWellPosedProgram P := isWellPosedProgram_iff.mpr
     ⟨fun _ _ ↦ by norm_num, fun _ _ ↦ by norm_num, fun _ _ ↦ le_rfl, fun _ _ ↦ le_rfl⟩
-  have hfs : IsFirstStageFeasible P 0 y :=
+  have hfs : IsFirstStageFeasible P 0 y := isFirstStageFeasible_iff.mpr
     ⟨fun _ _ ↦ by simp [y], fun _ t ht ↦ absurd ht (by omega),
       fun _ _ ↦ Optimization.isBinary_zero, fun _ _ ↦ le_rfl⟩
-  have hsupp : ξ ∈ demandSupport P := fun _ _ ↦ ⟨le_rfl, le_rfl⟩
+  have hsupp : ξ ∈ demandSupport P := mem_demandSupport_iff.mpr fun _ _ ↦ ⟨le_rfl, le_rfl⟩
   have hrec : recourseValue P y ξ = 4 := by
     refine le_antisymm ?_ ?_
     · let zp : NetworkNode Unit Unit Unit → NetworkNode Unit Unit Unit → Fin 1 → ℝ :=
         fun u w _ ↦ match u, w with
           | Sum.inr (Sum.inl ()), Sum.inr (Sum.inr ()) => 1
           | _, _ => 0
-      have hfp : IsSubproblemFeasible y ξ 0 zp (fun _ _ ↦ 1) :=
+      have hfp : IsSubproblemFeasible y ξ 0 zp (fun _ _ ↦ 1) := isSubproblemFeasible_iff.mpr
         ⟨fun _ _ ↦ by rw [cumCapacity_def]; simp [y],
           fun _ _ ↦ by simp [supplyNode_def, demandNode_def, zp],
           fun _ _ ↦ by simp [portNode_def, demandNode_def, zp],
@@ -1247,16 +1253,17 @@ theorem discrete_literal_node_sum_counterexample :
     · rw [le_recourseValue_iff P (y := y) (ξ := ξ) (fun _ _ ↦ le_rfl)
         (fun _ _ ↦ by norm_num [ξ])]
       intro h' z' v' hf'
+      rcases isSubproblemFeasible_iff.mp hf' with ⟨hf1, hf2, hf3, hf4, hf5, _, _⟩
       have hc1 : h' () 0 ≤ 0 := by
-        have h1 := hf'.1 () 0; rw [cumCapacity_def] at h1; simpa [y] using h1
-      have hh0 : h' () 0 = 0 := le_antisymm hc1 (hf'.2.2.2.2.1 () 0)
+        have h1 := hf1 () 0; rw [cumCapacity_def] at h1; simpa [y] using h1
+      have hh0 : h' () 0 = 0 := le_antisymm hc1 (hf5 () 0)
       have hc2 : h' () 0 = z' (supplyNode ()) (demandNode ()) 0 := by
-        simpa using hf'.2.1 () 0
+        simpa using hf2 () 0
       have hc3 : v' () 0 = z' (portNode ()) (demandNode ()) 0 := by
-        simpa using hf'.2.2.1 () 0
+        simpa using hf3 () 0
       have hc4 : z' (supplyNode ()) (demandNode ()) 0 +
           z' (portNode ()) (demandNode ()) 0 = 1 := by
-        simpa [ξ] using hf'.2.2.2.1 () 0
+        simpa [ξ] using hf4 () 0
       rw [subproblemObj_def]
       simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
         P, Pi.zero_apply, zero_mul, sub_zero]
@@ -1314,10 +1321,10 @@ theorem discrete_validBetaBound_sharpness_counterexample :
     | 2, 0 => 1 / 2 | 2, 1 => 1 / 20
   let y : Unit → Fin 1 → ℝ := fun _ _ ↦ 1 / 2
   let m : Fin 2 → Fin 1 → ℝ := fun j _ ↦ if j = 0 then 1 / 2 else 1 / 40
-  have hP : IsWellPosedProgram P :=
+  have hP : IsWellPosedProgram P := isWellPosedProgram_iff.mpr
     ⟨fun _ _ ↦ by norm_num, fun _ _ ↦ le_rfl, fun j _ ↦ by fin_cases j <;> norm_num [P],
       fun _ _ ↦ le_rfl⟩
-  have hsupp : ∀ k, ξ k ∈ demandSupport P := fun k j t ↦ by
+  have hsupp : ∀ k, ξ k ∈ demandSupport P := fun k ↦ mem_demandSupport_iff.mpr fun j _ ↦ by
     fin_cases k <;> fin_cases j <;> norm_num [P, ξ]
   have hy : ∀ i t, 0 ≤ y i t := fun _ _ ↦ by norm_num [y]
   let π₀ : Fin 3 → ℝ := fun k ↦ if k = 2 then 1 / 2 else 1 / 4
@@ -1331,7 +1338,7 @@ theorem discrete_validBetaBound_sharpness_counterexample :
     refine le_antisymm ?_ ?_
     · have hf : IsSubproblemFeasible y (ξ 0) (0 : Unit → Fin 1 → ℝ)
           (0 : NetworkNode Unit Unit (Fin 2) → NetworkNode Unit Unit (Fin 2) → Fin 1 → ℝ)
-          (0 : Unit → Fin 1 → ℝ) :=
+          (0 : Unit → Fin 1 → ℝ) := isSubproblemFeasible_iff.mpr
         ⟨fun _ _ ↦ by rw [cumCapacity_def]; simp [y],
           fun _ _ ↦ by simp, fun _ _ ↦ by simp,
           fun j _ ↦ by fin_cases j <;> simp [ξ], fun _ _ ↦ le_rfl, fun _ _ _ ↦ le_rfl,
@@ -1343,9 +1350,9 @@ theorem discrete_validBetaBound_sharpness_counterexample :
         Fin.sum_univ_two] at hle
       norm_num at hle
       exact hle
-    · rw [le_recourseValue_iff P hy (fun j t ↦ (hsupp 0 j t).1)]
+    · rw [le_recourseValue_iff P hy (fun j t ↦ (mem_demandSupport_iff.mp (hsupp 0) j t).1)]
       intro h z v hf
-      have hv_nn := hf.2.2.2.2.2.2 () 0
+      have hv_nn := (isSubproblemFeasible_iff.mp hf).2.2.2.2.2.2 () 0
       rw [subproblemObj_def]
       simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
         P, Pi.zero_apply, zero_mul, Finset.sum_const_zero, add_zero, zero_add, ξ,
@@ -1359,6 +1366,7 @@ theorem discrete_validBetaBound_sharpness_counterexample :
           | Sum.inr (Sum.inl ()), Sum.inr (Sum.inr 0) => 1 / 2
           | _, _ => 0
       have hf : IsSubproblemFeasible y (ξ 1) (fun _ _ ↦ 1 / 2) z (fun _ _ ↦ 1 / 2) :=
+        isSubproblemFeasible_iff.mpr
         ⟨fun _ _ ↦ by rw [cumCapacity_def]; norm_num [y],
           fun _ _ ↦ by simp_rw [supplyNode_def, demandNode_def]; simp [z, Fin.sum_univ_two],
           fun _ _ ↦ by simp_rw [portNode_def, demandNode_def]; simp [z, Fin.sum_univ_two],
@@ -1376,26 +1384,26 @@ theorem discrete_validBetaBound_sharpness_counterexample :
         ↓reduceIte, one_mul, Fin.reduceEq, sub_zero, ξ] at hle
       norm_num at hle
       exact hle
-    · rw [le_recourseValue_iff P hy (fun j t ↦ (hsupp 1 j t).1)]
+    · rw [le_recourseValue_iff P hy (fun j t ↦ (mem_demandSupport_iff.mp (hsupp 1) j t).1)]
       intro h z v hf
+      rcases isSubproblemFeasible_iff.mp hf with ⟨hf1, hf2, hf3, hf4, _, hf6, _⟩
       have hc1 : h () 0 ≤ 1 / 2 := by
-        have h1 := hf.1 () 0
+        have h1 := hf1 () 0
         rw [cumCapacity_def] at h1
         simpa [y] using h1
       have hc2 : h () 0 =
           z (supplyNode ()) (demandNode 0) 0 + z (supplyNode ()) (demandNode 1) 0 := by
-        simpa [Fin.sum_univ_two] using hf.2.1 () 0
+        simpa [Fin.sum_univ_two] using hf2 () 0
       have hc3 : v () 0 =
           z (portNode ()) (demandNode 0) 0 + z (portNode ()) (demandNode 1) 0 := by
-        simpa [Fin.sum_univ_two] using hf.2.2.1 () 0
+        simpa [Fin.sum_univ_two] using hf3 () 0
       have hc40 : z (supplyNode ()) (demandNode 0) 0 + z (portNode ()) (demandNode 0) 0 = 1 := by
-        simpa [ξ] using hf.2.2.2.1 0 0
-      have hz_nn := hf.2.2.2.2.2.1
+        simpa [ξ] using hf4 0 0
       rw [subproblemObj_def]
       simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
         P, Pi.zero_apply, zero_mul, Finset.sum_const_zero, zero_add, Fin.sum_univ_two,
         ↓reduceIte, one_mul, Fin.reduceEq, sub_zero, ξ, mul_zero]
-      linarith [hz_nn (supplyNode ()) (demandNode 1) 0, hz_nn (portNode ()) (demandNode 1) 0]
+      linarith [hf6 (supplyNode ()) (demandNode 1) 0, hf6 (portNode ()) (demandNode 1) 0]
   have hrec2 : recourseValue P y (ξ 2) = -(2 / 5) := by
     refine le_antisymm ?_ ?_
     · let z : NetworkNode Unit Unit (Fin 2) → NetworkNode Unit Unit (Fin 2) → Fin 1 → ℝ :=
@@ -1404,6 +1412,7 @@ theorem discrete_validBetaBound_sharpness_counterexample :
           | Sum.inr (Sum.inl ()), Sum.inr (Sum.inr 1) => 1 / 20
           | _, _ => 0
       have hf : IsSubproblemFeasible y (ξ 2) (fun _ _ ↦ 1 / 2) z (fun _ _ ↦ 1 / 20) :=
+        isSubproblemFeasible_iff.mpr
         ⟨fun _ _ ↦ by rw [cumCapacity_def]; norm_num [y],
           fun _ _ ↦ by simp_rw [supplyNode_def, demandNode_def]; simp [z, Fin.sum_univ_two],
           fun _ _ ↦ by simp_rw [portNode_def, demandNode_def]; simp [z, Fin.sum_univ_two],
@@ -1421,29 +1430,29 @@ theorem discrete_validBetaBound_sharpness_counterexample :
         ↓reduceIte, one_mul, Fin.reduceEq, sub_zero, ξ] at hle
       norm_num at hle
       exact hle
-    · rw [le_recourseValue_iff P hy (fun j t ↦ (hsupp 2 j t).1)]
+    · rw [le_recourseValue_iff P hy (fun j t ↦ (mem_demandSupport_iff.mp (hsupp 2) j t).1)]
       intro h z v hf
-      have hv_nn := hf.2.2.2.2.2.2 () 0
+      rcases isSubproblemFeasible_iff.mp hf with ⟨hf1, hf2, hf3, hf4, _, hf6, hf7⟩
+      have hv_nn := hf7 () 0
       have hc3 : v () 0 =
           z (portNode ()) (demandNode 0) 0 + z (portNode ()) (demandNode 1) 0 := by
-        simpa [Fin.sum_univ_two] using hf.2.2.1 () 0
+        simpa [Fin.sum_univ_two] using hf3 () 0
       have hc41 : z (supplyNode ()) (demandNode 1) 0 +
           z (portNode ()) (demandNode 1) 0 = 1 / 20 := by
-        simpa [ξ] using hf.2.2.2.1 1 0
-      have hz_nn := hf.2.2.2.2.2.1
+        simpa [ξ] using hf4 1 0
       have hc1 : h () 0 ≤ 1 / 2 := by
-        have h1 := hf.1 () 0; rw [cumCapacity_def] at h1; simpa [y] using h1
+        have h1 := hf1 () 0; rw [cumCapacity_def] at h1; simpa [y] using h1
       have hc2 : h () 0 =
           z (supplyNode ()) (demandNode 0) 0 + z (supplyNode ()) (demandNode 1) 0 := by
-        simpa [Fin.sum_univ_two] using hf.2.1 () 0
+        simpa [Fin.sum_univ_two] using hf2 () 0
       have hc40 : z (supplyNode ()) (demandNode 0) 0 +
-          z (portNode ()) (demandNode 0) 0 = 1 / 2 := by simpa [ξ] using hf.2.2.2.1 0 0
+          z (portNode ()) (demandNode 0) 0 = 1 / 2 := by simpa [ξ] using hf4 0 0
       rw [subproblemObj_def]
       simp only [Finset.univ_unique, Fin.default_eq_zero, Fin.isValue, Finset.sum_singleton,
         P, Pi.zero_apply, zero_mul, Finset.sum_const_zero, zero_add, Fin.sum_univ_two,
         ↓reduceIte, one_mul, Fin.reduceEq, sub_zero, ξ]
-      linarith [hz_nn (supplyNode ()) (demandNode 0) 0, hz_nn (supplyNode ()) (demandNode 1) 0,
-        hz_nn (portNode ()) (demandNode 0) 0, hz_nn (portNode ()) (demandNode 1) 0]
+      linarith [hf6 (supplyNode ()) (demandNode 0) 0, hf6 (supplyNode ()) (demandNode 1) 0,
+        hf6 (portNode ()) (demandNode 0) 0, hf6 (portNode ()) (demandNode 1) 0]
   have hbound_val : validBetaBound P 0 = 4 := by
     rw [validBetaBound_def, periodLipConst_def]
     simp only [P, Finset.univ_unique, Fin.isValue, Pi.zero_apply, abs_zero,

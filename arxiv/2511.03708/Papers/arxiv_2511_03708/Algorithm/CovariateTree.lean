@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Function.Floor
 
 Formalizes the hierarchical split-factor partition of `[0, 1]^d` (`unitCube d`), measurable
 bin locators, parent/ancestor tree maps, and the `3^d`-neighborhood bounded-density lemma
-(`Section 4.1`, `\label{eq:width}` of `arXiv:2511.03708v1`).
+(`Section 4.1`, `Eq. (10)`, `main.tex:730` of `arXiv:2511.03708v2`).
 
 ## Main declarations
 
@@ -34,7 +34,7 @@ bin locators, parent/ancestor tree maps, and the `3^d`-neighborhood bounded-dens
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 4.1: hierarchical covariate partition
   and tree-structured bin widths `w_i = (∏_{l < i} g_l)⁻¹`.

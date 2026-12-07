@@ -21,7 +21,7 @@ import Mathlib.Logic.Equiv.Fin.Basic
 # Opposite-Polarization Dual-Polarized RIS/FIS Received Power Analysis
 
 This module formalizes Section IV ("Opposite Polarization at the Tx and Rx") of
-Nerini and Clerckx (`arXiv:2512.03872v1`), covering diagonal RIS (D-RIS), beyond-diagonal RIS
+Nerini and Clerckx (`arXiv:2512.03872v2`), covering diagonal RIS (D-RIS), beyond-diagonal RIS
 (BD-RIS), movable signals with diagonal FIS (D-FIS), and movable signals with beyond-diagonal FIS
 (BD-FIS) when the transmitter and receiver employ opposite antenna polarizations (`polR ≠ polT`).
 
@@ -54,12 +54,12 @@ Nerini and Clerckx (`arXiv:2512.03872v1`), covering diagonal RIS (D-RIS), beyond
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2512.03872v1`), Section IV (`eq:PR-oppo-DRIS`
+- `main.tex` (`arXiv:2512.03872v2`), Section IV (`eq:PR-oppo-DRIS`
   through `eq:T`) and schematic illustration `fig:schematic`.
 
 ## Formalization Notes
 
-Two statements in Section IV of `arXiv:2512.03872v1` have discrepancies documented in
+Two statements in Section IV of `arXiv:2512.03872v2` have discrepancies documented in
 `README.md#formalization-notes` and witnessed by compiling counterexamples in this module:
 
 - Section IV-C (`main.tex:350`) states `|[h_R]_n [h_T]_n| = 1` for `n ≤ N/2` and `χ` for
@@ -861,7 +861,7 @@ theorem oppoPol_bdrisAvgPower_lt_bdfisPower {M : ℕ} (hM : 1 ≤ M) {χ : ℝ} 
             4 * χ * (M : ℝ) ^ 2 := by ring
   linarith
 
-/-! ### Source discrepancy witnesses (arXiv:2512.03872v1) -/
+/-! ### Source discrepancy witnesses (arXiv:2512.03872v2) -/
 
 /-- Counterexample to the opposite-polarization entry-product norm claim in `main.tex:350`
 (`|[h_R]_n [h_T]_n| = 1` for `n ≤ N/2` and `χ` for `n > N/2`): at `M = 1, χ = 1/4, polR = V,

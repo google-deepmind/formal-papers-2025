@@ -29,24 +29,27 @@ together with unconditional non-degenerate joint non-vacuity witnesses:
 
 ## Main results
 
-* `Papers.«arxiv-2502.12939».modelChecking_ktm_time_space` & `modelChecking_bss_time_space`:
+* `Papers.arxiv_2502_12939.modelChecking_ktm_time_space` & `modelChecking_bss_time_space`:
   **Section 3 Theorem (`main.tex:1187-1191`)** — evaluating any `FO(O)` formula `φ` over any
   `K`-interpretation `π` (with partial assignment `s`) on a `K`-Turing machine and on a `BSS_K`
   machine in time `O(n² · |φ| · (max m 1)^{|φ|})` and space `O(n + |φ| · m)`.
-* `Papers.«arxiv-2502.12939».exists_mem_FOK_arb_not_bssComputable`:
+* `Papers.arxiv_2502_12939.not_exists_modelChecking_at_empty_domain`:
+  nonemptiness (`0 < m`) obstruction showing `enc(π)` collapses distinct `0`-ary interpretations at
+  `m = 0`.
+* `Papers.arxiv_2502_12939.exists_mem_FOK_arb_not_bssComputable`:
   **Disproof of unrestricted Section 3 Corollary 1 (`main.tex:1245-1248`)** — for every
   countable nontrivial commutative semiring `K`, branching mode `bo`, nonempty vocabulary `τ`, and
   comparison set `O`, there exists a function `f ∈ FO_K(O, Arb_K)` (witnessed by an unnested
   0-ary built-in sentence) that is not computed by ANY `BSS_K` machine (even with unbounded time
   and space), hence not in `PSPACE_K`.
-* `Papers.«arxiv-2502.12939».corollary1_repair_empty_builtIn` (**Repair 1**) and
-  `Papers.«arxiv-2502.12939».corollary1_repair_polySpace_builtIn` (**Repair 2**):
+* `Papers.arxiv_2502_12939.corollary1_repair_empty_builtIn` (**Repair 1**) and
+  `Papers.arxiv_2502_12939.corollary1_repair_polySpace_builtIn` (**Repair 2**):
   sharp repairs to Section 3 Corollary 1 (`FO_K(O) ⊆ PSPACE_K` and
   `FO_K(O, PolySpaceArb) ⊆ PSPACE_K` on encoded `K`-interpretations).
-* `Papers.«arxiv-2502.12939».fokMCFixed_inPK`:
+* `Papers.arxiv_2502_12939.fokMCFixed_inPK`:
   **Section 3 Corollary 2 (`main.tex:1253-1255`)** — for every fixed `φ ∈ FO(O)`,
   `FOKMCFixed K bo φ ∈ P_K`.
-* `Papers.«arxiv-2502.12939».fokMC_inPSPACEK`:
+* `Papers.arxiv_2502_12939.fokMC_inPSPACEK`:
   **Section 3 Corollary 3 (`main.tex:1260-1262`)** — combined model checking
   `FOKMC K bo O ∈ PSPACE_K`.
 -/
@@ -205,6 +208,42 @@ private theorem bssMachine_haltsWith_unique [Nontrivial K] {M : BSSMachine K bo}
   have h2' := M.haltsWith_iff.mp (h₂.mono (le_max_right t₁ t₂))
   exact h1'.2.symm.trans h2'.2
 
+/-- **Empty-domain (`m = 0`) obstruction for `enc(π)` model checking**:
+for a `0`-ary relation symbol `R⁰`, `encodeInterpFin ⟨1, fun _ => 0⟩ π = []` at `m = 0`
+regardless of `π(R())`, so `encodeMCInput` collapses distinct `K`-interpretations at `m = 0` and no
+`BSS_K` algorithm can recover `evalFOPartial` from `encodeMCInput` when `m = 0`. -/
+theorem not_exists_modelChecking_at_empty_domain [Nontrivial K] (O : Set RelOp) :
+    let τ : RelVocab := ⟨1, fun _ => 0⟩
+    let φ : FOFormula τ O := .relAtom 0 Fin.elim0
+    ∃ (π₀ π₁ : KInterp τ (Fin 0) K),
+      encodeMCInput τ φ [] π₀ = encodeMCInput τ φ [] π₁ ∧
+      evalFOPartial bo π₀ [] φ ≠ evalFOPartial bo π₁ [] φ ∧
+      ¬ ∃ M : BSSMachine K bo, ∀ (π : KInterp τ (Fin 0) K),
+        ∃ t : ℕ, M.HaltsWith (encodeMCInput τ φ [] π) [evalFOPartial bo π [] φ] t := by
+  intro τ φ
+  let π₀ : KInterp τ (Fin 0) K := fun _ => 0
+  let π₁ : KInterp τ (Fin 0) K := fun _ => 1
+  have hNil : ∀ π : KInterp τ (Fin 0) K, encodeInterpFin τ π = [] := fun π => by
+    rw [List.eq_nil_iff_length_eq_zero, encodeInterpFin_length, encLength_eq_sum]
+    simp [τ]
+  have hEnc : encodeMCInput τ φ [] π₀ = encodeMCInput τ φ [] π₁ :=
+    show encodeToks K (encodeHdrBody τ 0 φ [] ++ [.endHdr]) ++ encodeInterpFin τ π₀ =
+        encodeToks K (encodeHdrBody τ 0 φ [] ++ [.endHdr]) ++ encodeInterpFin τ π₁ by
+      rw [hNil π₀, hNil π₁]
+  have hVal0 : evalFOPartial bo π₀ [] φ = (0 : K) := by
+    simp [φ, evalFOPartial_relAtom, Fin.elim0, π₀]
+  have hVal1 : evalFOPartial bo π₁ [] φ = (1 : K) := by
+    simp [φ, evalFOPartial_relAtom, Fin.elim0, π₁]
+  have hNe : evalFOPartial bo π₀ [] φ ≠ evalFOPartial bo π₁ [] φ := by
+    rw [hVal0, hVal1]
+    exact zero_ne_one
+  refine ⟨π₀, π₁, hEnc, hNe, ?_⟩
+  rintro ⟨M, hM⟩
+  obtain ⟨t₀, ht₀⟩ := hM π₀
+  obtain ⟨t₁, ht₁⟩ := hM π₁
+  rw [hEnc] at ht₀
+  exact hNe (List.cons.inj (bssMachine_haltsWith_unique ht₀ ht₁)).1
+
 /-- **Disproof of unrestricted Section 3 Corollary 1 (`main.tex:1245-1248`)**:
 over every countable nontrivial commutative semiring `K` (including `ℕ`, `ℤ`, `ℚ`, `BoolSemiring`,
 `MinTropical (WithTop ℤ)`), every branching order `bo`, every nonempty vocabulary `τ`, and every
@@ -282,28 +321,31 @@ theorem exists_mem_FOK_arb_not_bssComputable [Countable K] [Nontrivial K]
       exact hDiag ⟨M, rfl, t, ht⟩
 
 /-- **Repair 1 to Section 3 Corollary 1 (`main.tex:1245-1248`)**: without built-in relations
-(`F = ∅`), every function in `FO_K(O)` over a nonempty vocabulary `τ` agrees on all encoded
+(`F = ∅`), every function in `FO_K(O)` over any relational vocabulary `τ` agrees on all encoded
 `K`-interpretations with a `BSS_K` polynomial-space computable function. -/
 theorem corollary1_repair_empty_builtIn [Nontrivial K]
-    (τ : RelVocab) (hτ : 0 < τ.numRels) {O : Set RelOp} (hO : bo.AllowsSet O)
+    (τ : RelVocab) {O : Set RelOp} (hO : bo.AllowsSet O)
     {f : List K → K} (hf : InFOKOnVocab K bo τ O ∅ f) :
     ∃ (M : BSSMachine K bo) (s : ℕ → ℕ), Cslib.PolynomiallyBounded s ∧
       ∀ (m : ℕ) (π : KInterp τ (Fin m) K),
         ∃ t : ℕ, M.HaltsWith (encodeInterpFin τ π) [f (encodeInterpFin τ π)] t ∧
-          M.spaceUsed (encodeInterpFin τ π) t ≤ s (encodeInterpFin τ π).length :=
-  fok_empty_builtIn_bssPolySpaceComputable τ hτ hO hf
+          M.spaceUsed (encodeInterpFin τ π) t ≤ s (encodeInterpFin τ π).length := by
+  obtain ⟨M, s, hs, hM⟩ := fok_empty_builtIn_bssPolySpaceComputable τ hO hf
+  exact ⟨M, s, hs, hM⟩
 
 /-- **Repair 2 to Section 3 Corollary 1 (`main.tex:1245-1248`)**: restricting built-in relations to
-`PolySpaceArb K bo`, every function in `FO_K(O, PolySpaceArb K bo)` over a nonempty vocabulary `τ`
-agrees on all encoded `K`-interpretations with a `BSS_K` polynomial-space computable function. -/
+`PolySpaceArb K bo`, every function in `FO_K(O, PolySpaceArb K bo)` over any relational vocabulary
+`τ` agrees on all encoded `K`-interpretations with a `BSS_K` polynomial-space computable
+function. -/
 theorem corollary1_repair_polySpace_builtIn [Nontrivial K]
-    (τ : RelVocab) (hτ : 0 < τ.numRels) {O : Set RelOp} (hO : bo.AllowsSet O)
+    (τ : RelVocab) {O : Set RelOp} (hO : bo.AllowsSet O)
     {f : List K → K} (hf : InFOKOnVocab K bo τ O (PolySpaceArb K bo) f) :
     ∃ (M : BSSMachine K bo) (s : ℕ → ℕ), Cslib.PolynomiallyBounded s ∧
       ∀ (m : ℕ) (π : KInterp τ (Fin m) K),
         ∃ t : ℕ, M.HaltsWith (encodeInterpFin τ π) [f (encodeInterpFin τ π)] t ∧
-          M.spaceUsed (encodeInterpFin τ π) t ≤ s (encodeInterpFin τ π).length :=
-  fok_polySpaceBuiltIn_bssPolySpaceComputable τ hτ hO hf
+          M.spaceUsed (encodeInterpFin τ π) t ≤ s (encodeInterpFin τ π).length := by
+  obtain ⟨M, s, hs, hM⟩ := fok_polySpaceBuiltIn_bssPolySpaceComputable τ hO hf
+  exact ⟨M, s, hs, hM⟩
 
 /-! ### Section 3 Corollaries 2 and 3 (`main.tex:1253-1262`): `P_K` and `PSPACE_K` -/
 
@@ -364,7 +406,7 @@ theorem witness_ordered_nat :
   · obtain ⟨f, _, hIn, _, hNot⟩ :=
       exists_mem_FOK_arb_not_bssComputable (K := ℕ) .ordered τ hτ RelOp.allOps
     exact ⟨f, hIn, hNot⟩
-  · exact (fo_arb_eq_fac0 (K := ℕ) .ordered hτ g).mpr ⟨g, hg, fun _ _ => rfl⟩
+  · exact (fo_arb_eq_fac0 (K := ℕ) .ordered g).mpr ⟨g, hg, fun _ _ => rfl⟩
 
 /-- Non-degenerate witness on unordered `BoolSemiring`: instantiates Corollaries 1–3 with equality
 branching `O = {=, ≠}`. -/

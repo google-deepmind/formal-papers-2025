@@ -13,9 +13,9 @@ module
 public import Papers.arxiv_2507_04015.ProtocolASRBobUpper
 
 /-!
-# Cheating Bob Analysis and Security Summary for Protocol 4 (Lemma C.2 & Lemma 1.6)
+# Cheating Bob Analysis and Security Summary for Protocol 4 (Lemma C.2 & Lemma 1.7)
 
-Proves Lemma C.2 (`main.tex:818-829`) and Lemma 1.6 (`lemma:ROTFrom12ASR`, `main.tex:502-504`):
+Proves Lemma C.2 (`main.tex:818-829`) and Lemma 1.7 (`lemma:ROTFrom12ASR`, `main.tex:502-504`):
 for every `N ≥ 2`, `3/4 ≤ rotBobCheatingProb (protocolASR N hN)`, and as `N → ∞`,
 `rotBobCheatingProb (protocolASR N hN) → 3/4` against arbitrary entangled, adaptive cheating Bob
 strategies, yielding `γ_A = (2 + √2)/3 ∈ (1.138, 1.139)`, `γ_B(N) → 3/2`, and `γ(N) → 3/2`.
@@ -24,7 +24,7 @@ strategies, yielding `γ_A = (2 + √2)/3 ∈ (1.138, 1.139)`, `γ_B(N) → 3/2`
 
 * `protocolASR_bobCheatingProb_ge`: `3 / 4 ≤ rotBobCheatingProb (protocolASR N hN)` for all `N ≥ 2`.
 * `protocolASR_bobCheatingProb_tendsto`: Lemma C.2 (`P_B^*(N) → 3/4` as `N → ∞`).
-* `protocolASR_security`: Lemma 1.6 (`lemma:ROTFrom12ASR`, `main.tex:502-504`).
+* `protocolASR_security`: Lemma 1.7 (`lemma:ROTFrom12ASR`, `main.tex:502-504`).
 -/
 
 public section
@@ -851,7 +851,7 @@ theorem protocolASR_bobCheatingProb_ge (N : ℕ) (hN : 2 ≤ N) :
     norm_num
   exact hS ▸ rotBobSuccessProb_le_cheatingProb (protocolASR N hN) S
 
-/-! ### Lemma C.2 and Lemma 1.6 (`main.tex:502-504, 818-829`) -/
+/-! ### Lemma C.2 and Lemma 1.7 (`main.tex:502-504, 818-829`) -/
 
 /-- Cheating Bob probability sequence for Protocol 4 (defaulting to `3/4` for `N < 2`). -/
 @[expose] noncomputable def protocolASRBobProbSeq (N : ℕ) : ℝ :=
@@ -936,7 +936,7 @@ theorem protocolASR_bobCheatingProb_tendsto :
   rw [abs_of_nonneg (by linarith)]
   linarith
 
-/-- Lemma 1.6 (`lemma:ROTFrom12ASR`, `main.tex:502-504`): complete security summary for Protocol 4:
+/-- Lemma 1.7 (`lemma:ROTFrom12ASR`, `main.tex:502-504`): complete security summary for Protocol 4:
 `P_A^* = cos²(π/8) = (2 + √2)/4` and `γ_A = (2 + √2)/3 ∈ (1.138, 1.139)` for all `N ≥ 2`, while
 `P_B^*(N) → 3/4`, `γ_B(N) → 3/2`, and `γ(N) → 3/2` as `N → ∞`. -/
 theorem protocolASR_security :

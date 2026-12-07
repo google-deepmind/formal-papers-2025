@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Periodic
 /-!
 # Smooth Periodic Basal Actuator Profiles and Dirac-Delta Limit
 
-This module formalizes Section 2.1 (`sub:navier_stokes`, equations `(2.11)`–`(2.12)` and
+This module formalizes Section 2.1 (`sub:navier_stokes`, equations `(2.12)`–`(2.13)` and
 `fig:actuators`) of Oscar Holroyd, Radu Cimpeanu, and Susana N. Gomes, *Non-linear estimators for
 the observation and stabilisation of falling liquid films* (`arXiv:2506.16987v1`), in Lean with
 standard Lean axioms.
@@ -44,7 +44,7 @@ standard Lean axioms.
 
 ## Source correspondence (`article-arxiv.tex`, Section 2.1, lines 174–189)
 
-- `sub:navier_stokes` (equations `(2.11)`–`(2.12)`): `actuatorUnnorm`, `actuatorNormConst`,
+- `sub:navier_stokes` (equations `(2.12)`–`(2.13)`): `actuatorUnnorm`, `actuatorNormConst`,
   `actuatorProfile`, `basalForcing`, `integral_actuatorProfile_eq_one`,
   `integral_basalForcing_eq_sum`.
 - `fig:actuators` (lines 183–188): `tendsto_integral_actuatorProfile_mul`.

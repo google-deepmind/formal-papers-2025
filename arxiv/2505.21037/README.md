@@ -1,5 +1,7 @@
 # Factorization of Positive Definite Kernels: $C^*$-Algebraic, Operator-Valued, and Scalar Contexts (`arXiv:2505.21037`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record discrepancies between the compiled LaTeX statements in Jorgensen and Tian, *"Factorization of positive definite kernels. Correspondences: $C^{*}$-algebraic and operator valued context vs scalar valued kernels"* (`arXiv:2505.21037`, `gpd.tex`) and the mathematically true statements verified in Lean 4. Every entry below is backed by a compiling counterexample on genuine $C^*$-algebraic carriers satisfying all standing assumptions of the paper, together with the corresponding amended theorem.
@@ -41,7 +43,7 @@ The notes below record discrepancies between the compiled LaTeX statements in Jo
 - **Title**: *Factorization of positive definite kernels. Correspondences: $C^{*}$-algebraic and operator valued context vs scalar valued kernels*
 - **Author(s)**: Palle E. T. Jorgensen, James Tian
 - **Copyright**: Copyright © 2025 Palle E. T. Jorgensen, James Tian (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.21037 (`arXiv:2505.21037`); arXiv math.OA (2025)
+- **Source**: https://arxiv.org/abs/2505.21037 (`arXiv:2505.21037v1`); arXiv math.OA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

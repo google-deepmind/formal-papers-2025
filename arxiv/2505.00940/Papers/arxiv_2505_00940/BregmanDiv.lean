@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the general Bregman divergence calculus, mirror descent u
 projections, and per-step product Mirror-Prox analysis from Appendix A.4, Appendix A.5,
 Appendix C.4, and Appendix C.7 (Bregman divergence, mirror descent, Lemma 9, Lemma 10, and the
 Euclidean gradient descent specializations at `main.tex:1557–1583`) of Wang, Liu, Lei, Bach, and
-Guo (`arXiv:2505.00940v1`):
+Guo (`arXiv:2505.00940v3`):
 
 1. **General Bregman divergence, mirror descent, and Bregman projection**: `bregmanDiv`,
    `innerBregmanDiv`, `bregmanDiv_three_point`, `innerBregmanDiv_three_point`,
@@ -64,7 +64,7 @@ Guo (`arXiv:2505.00940v1`):
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`):
+- `main.tex` (`arXiv:2505.00940v3`):
   - Appendix A.4 (Bregman divergence, lines 1446–1458; mirror descent update, lines 1495–1508;
     Euclidean projected and unconstrained gradient descent specializations, lines 1557–1583):
     `bregmanDiv`, `innerBregmanDiv`, `IsMirrorDescentUpdate`, `innerBregmanDiv_half_norm_sq`,

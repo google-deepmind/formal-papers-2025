@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2509.10132"
     source_category: "arxiv"
     arxiv: "2509.10132"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2026-01-21"
     updated_date: "2026-01-22"
     venue: "Transactions on Machine Learning Research (TMLR), 2026"

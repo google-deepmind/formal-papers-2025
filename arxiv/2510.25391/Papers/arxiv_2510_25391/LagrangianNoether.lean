@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Dorodnitsyn, Roman Kozlov, Sergey
    Meleshko, "Symmetry Approach to Integration of Ordinary Differential Equations with Retarded
-   Argument", arXiv:2510.25391 (v1), https://arxiv.org/abs/2510.25391, DOI:
+   Argument", arXiv:2510.25391 (v3), https://arxiv.org/abs/2510.25391, DOI:
    https://doi.org/10.46298/ocnmp.16819. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 # Noether's Operator Identity, Noether-Type Theorems, and Integral Stationarity
 
 Formalizes Subsection 5.4 and the Subsection 5.2 integral stationarity characterizations of
-Dorodnitsyn, Kozlov, and Meleshko (`arXiv:2510.25391v1`), under standard Lean axioms.
+Dorodnitsyn, Kozlov, and Meleshko (`arXiv:2510.25391v3`), under standard Lean axioms.
 
 ## Main declarations & source correspondence
 

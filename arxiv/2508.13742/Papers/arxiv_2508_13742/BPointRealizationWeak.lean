@@ -23,7 +23,7 @@ import PaperLib.Analysis.OperatorDilation.SchurAglerRealization
 
 Formalizes Lemma 4.5 and Proposition 4.6 from Section 4 of
 Agler--Evans--Lykova--Young, *Boundary behavior of functions in the Schur-Agler class of the
-polydisc* (`arXiv:2508.13742v1`), under standard Lean axioms:
+polydisc* (`arXiv:2508.13742v2`), under standard Lean axioms:
 
 * `\label{ujnotxj}` (Lemma 4.5): `exists_subseq_norm_sq_sub_re_inner_ge_pos`,
   `exists_subseq_norm_sq_sub_re_inner_nonneg`.

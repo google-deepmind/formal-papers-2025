@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sakshi Naik, Lorenz Biegler, Russell Bent,
    Robert Parker, "Variable aggregation for nonlinear optimization problems",
-   arXiv:2502.13869 (v2), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
+   arXiv:2502.13869 (v3), https://arxiv.org/abs/2502.13869. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import PaperLib.Computability.Complexity.PolynomialTime.Composition
 Formalizes the polynomial-time Karp reduction from Independent Set and proves unconditional
 $\mathrm{NP}$-completeness of both the Balanced Linear Tearing subproblem and the Maximum
 Aggregation Set Problem from Sakshi Naik, Lorenz Biegler, Russell Bent, and Robert Parker,
-*Variable aggregation for nonlinear optimization problems* (`arXiv:2502.13869v2`), proved under
+*Variable aggregation for nonlinear optimization problems* (`arXiv:2502.13869v3`), proved under
 standard Lean axioms.
 
 Given an Independent Set instance `(⟨n, H⟩, k)` (`Computability.IndependentSetInstance`),
@@ -64,7 +64,7 @@ theorem establishes unconditional $\mathrm{NP}$-completeness of both
 
 ## Source correspondence
 
-- `var-elim.tex` (`arXiv:2502.13869v2`), Section 3
+- `var-elim.tex` (`arXiv:2502.13869v3`), Section 3
   (`\label{sec:methods}`), Section 3.1, Theorem 1 (`\label{thm:np-complete}`, lines 534–569):
   - Karp reduction from Independent Set to balanced purely-linear perfect-matching tearing:
     `Papers.«arxiv-2502.13869».independentSetToBalancedLinear`,

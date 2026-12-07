@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2505.00726`: Non-Commuting Graphs of Projective Spaces over Central Quotients of Lie Algebras
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Songpon Sriwongsa, *Non-commuting graphs of projective spaces over central quotients of Lie algebras* (`arXiv:2505.00726v1`).
 
 ## Formalization Notes
@@ -48,12 +50,7 @@ Formalization notes for Songpon Sriwongsa, *Non-commuting graphs of projective s
 
 All formalizable sound definitions, propositions, lemmas, theorems, corollaries, examples, and mathematical remarks in Sections 1–3 of `main.tex` (`arXiv:2505.00726v1`) compile with zero `sorry` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms added. This includes full proofs of the cited background results from Barnea–Isaacs (2003, Theorem B), Klep–Moravec (2010, Example 4.4, Theorems 2.1, 3.1, and 4.1), and Gorbatsevich (2017, Lemmas 1–2), together with formalized counterexamples and adjusted formulations for Proposition 2.8, Example 3.2, and Proposition 3.13 (see `## Formalization Notes`).
 
-One compiled statement in Section 2, Corollary 2.16 (`main.tex:384-389`), combines mutually inconsistent hypotheses ($\dim(L/Z(L)) = 2$ and $\dim(C_L(x)/Z(L)) > 1$ for non-central $x$) with a refuted conclusion ($\gamma(\Gamma_L) = 2$, whereas the true value is $\gamma(\Gamma_L) = 1$) and is formally refuted rather than formalized as stated (see `## Refuted Key Results` below and `## Formalization Notes`).
-
-## Refuted Key Results
-
-- **Corollary 2.16** (`main.tex:384-389`, `arXiv:2505.00726`): Disproved and corrected under all standing and non-contradictory hypotheses (`FiniteDimensional K L`, `¬ IsLieAbelian L`, `dim(L / Z(L)) = 2`) by `Papers.arxiv_2505_00726.refute_corollary_2_16_codim_center_two`, `Papers.arxiv_2505_00726.refute_corollary_2_16_dominationNumber`, and `Papers.arxiv_2505_00726.dominationNumber_eq_one_of_codim_center_two` (`Papers/arxiv_2505_00726/Domination.lean`), with joint satisfiability witnessed on $\mathfrak{h}_3(\mathbb{F}_2)$ by `Papers.arxiv_2505_00726.exists_nonAbelian_codim_center_two_witness`; see `## Formalization Notes`.
-  - Downstream results not formalized (depend on refuted Corollary 2.16): None (no subsequent result in `main.tex` relies on Corollary 2.16).
+One compiled statement in Section 2, Corollary 2.16 (`main.tex:384-389`), combines mutually inconsistent hypotheses ($\dim(L/Z(L)) = 2$ and $\dim(C_L(x)/Z(L)) > 1$ for non-central $x$) with a refuted conclusion ($\gamma(\Gamma_L) = 2$, whereas the true value is $\gamma(\Gamma_L) = 1$) and is formally refuted rather than formalized as stated (see `## Formalization Notes`).
 
 ## Module Inventory
 

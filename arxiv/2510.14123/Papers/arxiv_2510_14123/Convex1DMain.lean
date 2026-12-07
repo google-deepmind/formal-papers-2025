@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -55,10 +55,10 @@ Oliver Tse,
 
 ## Source correspondence (`arXiv:2510.14123`, `LT_hydro_final_v2.tex`)
 
-- Proposition 4.1(i) (`\label{thm_1}` (i)): `prop_4_1_i`.
-- Proposition 4.1(ii) (`\label{thm_1}` (ii)): `prop_4_1_ii`.
-- Theorem 1.1(i) (`\label{thm_1:new}` (i)): `thm_1_1_i`.
-- Theorem 1.1(ii) (`\label{thm_1:new}` (ii)): `thm_1_1_ii`.
+- Proposition 4.1(i) (`LT_hydro_final_v2.tex:1403-1416`): `prop_4_1_i`.
+- Proposition 4.1(ii) (`LT_hydro_final_v2.tex:1403-1416`): `prop_4_1_ii`.
+- Theorem 1.1(i) (`LT_hydro_final_v2.tex:343-369`): `thm_1_1_i`.
+- Theorem 1.1(ii) (`LT_hydro_final_v2.tex:343-369`): `thm_1_1_ii`.
 - Remark 1.2: `remark_1_2`.
 -/
 

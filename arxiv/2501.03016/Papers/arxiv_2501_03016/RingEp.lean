@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Indibar Debnath, Om Prakash,
    Patrick Solé, "Classification of LCD and self-dual codes over a finite non-unital local
-   ring", arXiv:2501.03016 (v1), https://arxiv.org/abs/2501.03016. Original paper copyright (c)
+   ring", arXiv:2501.03016 (v3), https://arxiv.org/abs/2501.03016. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,11 +43,10 @@ representation as $2 \times 2$ matrices over $\mathbb{F}_p$.
 
 ## Source correspondence
 
-- Section 2 (`Classification_of_LCD_and_self-dual_codes.tex`,
-  lines 109–136): presentation of $E_p$, matrix realization, $t$-adic decomposition, unique
+- Section 2
+  (`Classification_of_LCD_and_self-dual_codes_over_a_finite_non-unital_local_ring.tex`,
+  lines 90–117): presentation of $E_p$, matrix realization, $t$-adic decomposition, unique
   maximal ideal $I$, and reduction modulo $I$.
-- Section 3 (`Classification_of_LCD_and_self-dual_codes.tex`, lines 280–284): right zero divisors
-  $J$ of $E_p$.
 
 ## Formalization Notes
 
@@ -230,15 +229,15 @@ theorem sEp_mul_rEp : sEp p * rEp p = sEp p := by
 
 /-- Right multiplication by $r$ acts as the identity on $E_p$. -/
 @[simp] theorem mul_rEp (e : Ep p) : e * rEp p = e := by
-  ext <;> simp
+  rcases e with ⟨a, b⟩; ext <;> simp
 
 /-- Right multiplication by $s$ acts as the identity on $E_p$. -/
 @[simp] theorem mul_sEp (e : Ep p) : e * sEp p = e := by
-  ext <;> simp
+  rcases e with ⟨a, b⟩; ext <;> simp
 
 /-- Right multiplication by $t$ annihilates every element of $E_p$. -/
 @[simp] theorem mul_tEp [NeZero p] (e : Ep p) : e * tEp p = 0 := by
-  ext <;> simp
+  rcases e with ⟨a, b⟩; ext <;> simp
 
 /-- Left multiplication relation $t r = t$. -/
 theorem tEp_mul_rEp : tEp p * rEp p = tEp p := mul_rEp (tEp p)
@@ -252,7 +251,7 @@ theorem tEp_mul_tEp [NeZero p] : tEp p * tEp p = 0 := mul_tEp (tEp p)
 /-- Every element $e \in E_p$ decomposes as
 $e = e.\mathrm{fst} \cdot r + e.\mathrm{snd} \cdot s$. -/
 theorem basis_rs_decomp (e : Ep p) : e = e.fst • rEp p + e.snd • sEp p := by
-  ext <;> simp
+  rcases e with ⟨a, b⟩; ext <;> simp
 
 /-- For prime $p$, $E_p$ is noncommutative ($r s \neq s r$). -/
 theorem rEp_mul_sEp_ne_sEp_mul_rEp [Fact p.Prime] :
@@ -349,12 +348,12 @@ theorem mul_eq_alpha_smul (w z : Ep p) : w * z = alpha p z • w := by
 $(u r) \cdot e = (u \alpha(e)) r$. -/
 @[simp] theorem smul_rEp_mul (u : ZMod p) (e : Ep p) :
     (u • rEp p) * e = (u * alpha p e) • rEp p := by
-  rw [mul_eq_alpha_smul, smul_comm, ← mul_smul, mul_comm]
+  rw [mul_eq_alpha_smul _ e, smul_comm, ← mul_smul, mul_comm]
 
 /-- Right multiplication by $u r$ agrees with scalar multiplication by $u \in \mathbb{F}_p$. -/
 @[simp] theorem mul_smul_rEp (e : Ep p) (u : ZMod p) :
     e * (u • rEp p) = u • e := by
-  rw [mul_eq_alpha_smul, alpha_smul, alpha_rEp, mul_one]
+  rw [mul_eq_alpha_smul e, alpha_smul, alpha_rEp, mul_one]
 
 /-- Left multiplication by $t$ scales $t$ by $\alpha(e)$. -/
 @[simp] theorem tEp_mul (e : Ep p) : tEp p * e = alpha p e • tEp p :=
@@ -367,7 +366,7 @@ variable [NeZero p]
 
 /-- Canonical $t$-adic decomposition $e = \alpha(e) r + \beta(e) t$ of every element of $E_p$. -/
 theorem tAdic_decomp (e : Ep p) : e = alpha p e • rEp p + beta p e • tEp p := by
-  ext <;> simp [alpha_def, beta_def]
+  rcases e with ⟨a, b⟩; ext <;> simp [alpha_def, beta_def]
 
 /-- Uniqueness of the $t$-adic decomposition $e = u r + v t$. -/
 theorem tAdic_unique {u₁ u₂ v₁ v₂ : ZMod p}

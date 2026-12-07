@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angela Monti, Fasma Diele, "Exponential
-   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v1),
-   https://arxiv.org/abs/2511.19252v1. Original paper copyright (c) 2025 the author(s), licensed
+   Consensus through Z-Control in High-Order Multi-Agent Systems", arXiv:2511.19252 (v2),
+   https://arxiv.org/abs/2511.19252v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -58,26 +58,26 @@ synthesis.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2511.19252v1`, Section 3.1 (lines 508–544), Sections 4.2–4.3 Remarks 2–3 and
+Corresponds to `arXiv:2511.19252v2`, Section 3.1 (lines 508–544), Sections 4.2–4.3 Remarks 2–3 and
 `\eqref{eq:R_iuno}`, `\eqref{eq:LB_block_zx}`, `\eqref{eq:R_idue}`, `\eqref{eq:R_itre}`, Section 5
 (`\eqref{eq:LB-linear}`, `\eqref{eq:zero-sum-necessary}`, `\eqref{rank}`,
 `\eqref{eq:baseline-stacked}`, `\eqref{eq:rank_geq_1}`), and Section 6 (lines 2384–2385).
 
 ## Formalization Notes
 
-1. **Recursion index shift in Section 3.1 (lines 528–539, `arXiv:2511.19252v1`)**: `e_i^{[r]}` has
+1. **Recursion index shift in Section 3.1 (lines 528–539, `arXiv:2511.19252v2`)**: `e_i^{[r]}` has
    differential order `r - 1`, while the order-`r` binomial ODE corresponds to `e_i^{[r+1]}(t) = 0`
    (`agentDampedError lam w r t i = 0`); separated by
    `indirectHierarchy_index_shift_trajectory_counterexample` and
    `indirectHierarchy_index_shift_order2_counterexample`.
 2. **Sign of the triple-sum factor in Section 4.3 `\eqref{eq:dddotz}` and `\eqref{eq:R_itre}`
-   (lines 1533 and 1584, `arXiv:2511.19252v1`)**: Substituting
+   (lines 1533 and 1584, `arXiv:2511.19252v2`)**: Substituting
    `\dot{z}_k = \sum_{\ell=1}^N a_{k\ell}(x)(z_\ell - z_k)` into `(a_{jk}(x) - a_{ik}(x))\dot{z}_k`
    yields `(z_\ell - z_k)` (`velIndirectRHS`) rather than `(z_k - z_\ell)` (`velIndirectRHSPaper`).
    Both have zero population sum under weight balance (`sum_velIndirectRHS_eq_zero`,
    `sum_velIndirectRHSPaper_eq_zero`); see `velIndirectRHSPaper_sub_velIndirectRHS`.
 3. **Minimum-norm qualification for least-squares uniqueness in Section 5
-   `\eqref{eq:baseline-stacked}` (lines 2307–2310, `arXiv:2511.19252v1`)**: Because
+   `\eqref{eq:baseline-stacked}` (lines 2307–2310, `arXiv:2511.19252v2`)**: Because
    `span{1_N ⊗ c} ⊆ ker(L_B)` has dimension `d ≥ 1` whenever `N ≥ 1` and `d ≥ 1`, unconstrained
    minimizers of `‖L_B U + R‖_2^2` are non-unique
    (`exists_ne_indirectMinNormControl_isLeastSquaresSol`); uniqueness holds for the minimum-norm

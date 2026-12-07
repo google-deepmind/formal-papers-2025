@@ -40,14 +40,12 @@ tripartite transmon-resonator gate-design configurations for open-loop quantum o
   rotating-wave Hamiltonians, exponential guard weights, nullity, and isometric target gates.
 
 ## Source correspondence
-Corresponds to Sections 2.3, 4.1 (`\label{sec:correctness_experiments}`), and 4.2
-(`\label{sec:speedup_experiments}`) of `arXiv:2505.09857` (`revised_manuscript.tex`):
-* Section 2.3 (`\label{fig:hadamard_example}`): `hadamardGate`, `hadamardGate_isHermitian`,
+Corresponds to Sections 2.3, 4.1, and 4.2 of `arXiv:2505.09857` (`revised_manuscript.tex`):
+* Section 2.3, Figure 1: `hadamardGate`, `hadamardGate_isHermitian`,
   `hadamardGate_conjTranspose_mul_self`, `traceFidelity_hadamardGate_self`,
   `hadamardControlHamiltonian`, `hadamardControlHamiltonian_eq_hamiltonianWithControl`,
   `hadamardControlHamiltonian_isHermitian`.
-* `\label{sec:correctness_experiments}`, `\label{eq:rabi_osc_schrodinger}`,
-  `\label{eq:rabi_solution}`: `rabiHamiltonian`, `rabiHamiltonian_isHermitian`,
+* Section 4.1, Eqs. (34)–(35): `rabiHamiltonian`, `rabiHamiltonian_isHermitian`,
   `rabiHamiltonian_mul_self`, `rabiHamiltonian_eq_re_im`, `rabiBenchmarkOmega`,
   `norm_rabiBenchmarkOmega`, `rabiBenchmarkOmega_im_ne_zero`,
   `rabiHamiltonian_ne_unscaled_re_im_of_im_ne_zero`, `rabiHamiltonian_benchmark_ne_unscaled`,
@@ -59,14 +57,13 @@ Corresponds to Sections 2.3, 4.1 (`\label{sec:correctness_experiments}`), and 4.
   `periodic_normSq_rabiPropagator_ground_one`, `normSq_rabiPropagator_ground_half_period_one`,
   `normSq_rabiPropagator_ground_period_zero`, `rabiPropagator_half_period_eq_neg_I_smul_pauliX`,
   `traceFidelity_rabiPropagator_pauliX`, `traceInfidelity_rabiPropagator_pauliX`.
-* `\label{eq:rabi_p_sensitivity}`, `\label{eq:rabi_q_sensitivity}`, `\label{tab:rabi_gradient}`:
+* Eqs. (36)–(37), Table 4:
   `rabiSensitivityTheta1`, `rabiSensitivityTheta2`, `hasDerivAt_rabiPropagator_theta1`,
   `hasDerivAt_rabiPropagator_theta2`, `frobInnerReal`, `frobInner_eq_frobInnerReal_re_im`,
   `traceInfidelity_fin_two_eq_frobInnerReal`, `hasDerivAt_traceInfidelity_fin_two`,
   `hasDerivAt_traceInfidelity_rabiPropagator_theta1`,
   `hasDerivAt_traceInfidelity_rabiPropagator_theta2`.
-* `\label{sec:speedup_experiments}`, `\label{eq:cnot3_hamiltonian}`,
-  `\label{tab:subsystem_levels}`, `\label{fig:cnot3_stepsize}`: `tripartiteEssentialLevels`,
+* Section 4.2, Eq. (38), Table 5b, Figure 3: `tripartiteEssentialLevels`,
   `tripartiteGuardLevels`, `tripartiteLevels`, `card_tripartiteBasis`,
   `card_tripartiteEssentialBasis`, `card_tripartiteEssentialSubspace`,
   `card_tripartiteGuardSubspace`, `cnot3RotatingDriftHamiltonian`,
@@ -80,7 +77,7 @@ Corresponds to Sections 2.3, 4.1 (`\label{sec:correctness_experiments}`), and 4.
   `cnot3InitialBasis_conjTranspose_mul_self`, `cnot3TargetGate_conjTranspose_mul_self`,
   `tripartiteGuardMatrix_mul_cnot3InitialBasis`, `tripartiteGuardMatrix_mul_cnot3TargetGate`. -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped ComplexOrder Matrix
@@ -94,9 +91,9 @@ def hadamardGate : Matrix (Fin 2) (Fin 2) ℂ := Matrix.of fun i j ↦
   if i = 1 ∧ j = 1 then -((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else ((Real.sqrt 2 : ℝ)⁻¹ : ℂ)
 /-- Definitional expansion of `hadamardGate`. -/
 theorem hadamardGate_def : hadamardGate = Matrix.of fun i j ↦
-    if i = 1 ∧ j = 1 then -((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) := rfl
+    if i = 1 ∧ j = 1 then -((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) := by rfl
 @[simp, grind =] theorem hadamardGate_apply (i j : Fin 2) : hadamardGate i j =
-    if i = 1 ∧ j = 1 then -((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) := rfl
+    if i = 1 ∧ j = 1 then -((Real.sqrt 2 : ℝ)⁻¹ : ℂ) else ((Real.sqrt 2 : ℝ)⁻¹ : ℂ) := by rfl
 /-- The single-qubit Hadamard gate is Hermitian (`hadamardGateᴴ = hadamardGate`). -/
 theorem hadamardGate_isHermitian : hadamardGate.IsHermitian := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
@@ -126,7 +123,7 @@ def hadamardControlHamiltonian (ω₀ : ℝ) (c : ℝ → ℝ) (t : ℝ) : Matri
 theorem hadamardControlHamiltonian_def (ω₀ : ℝ) (c : ℝ → ℝ) (t : ℝ) :
     hadamardControlHamiltonian ω₀ c t =
       ((ω₀ / 2 : ℝ) : ℂ) • (QuantumInformation.pauliZMat.map Complex.ofReal) +
-        (c t : ℂ) • (QuantumInformation.pauliXMat.map Complex.ofReal) := rfl
+        (c t : ℂ) • (QuantumInformation.pauliXMat.map Complex.ofReal) := by rfl
 @[simp, grind =] theorem hadamardControlHamiltonian_apply (ω₀ : ℝ) (c : ℝ → ℝ) (t : ℝ)
     (i j : Fin 2) : hadamardControlHamiltonian ω₀ c t i j =
       ((ω₀ / 2 : ℝ) : ℂ) * (QuantumInformation.pauliZMat i j : ℂ) +
@@ -137,7 +134,8 @@ theorem hadamardControlHamiltonian_eq_hamiltonianWithControl (ω₀ : ℝ) (c : 
     hadamardControlHamiltonian ω₀ c t = hamiltonianWithControl
       (((ω₀ / 2 : ℝ) : ℂ) • (QuantumInformation.pauliZMat.map Complex.ofReal))
       (fun s (pulse : ℝ → ℝ) ↦ (pulse s : ℂ) • (QuantumInformation.pauliXMat.map Complex.ofReal))
-      t c := rfl
+      t c := by
+  rw [hadamardControlHamiltonian_def, hamiltonianWithControl_def]
 /-- `hadamardControlHamiltonian ω₀ c t` is Hermitian for all `ω₀`, `c`, and `t`. -/
 theorem hadamardControlHamiltonian_isHermitian (ω₀ : ℝ) (c : ℝ → ℝ) (t : ℝ) :
     (hadamardControlHamiltonian ω₀ c t).IsHermitian := by
@@ -164,7 +162,7 @@ def rabiHamiltonian (Ω : ℂ) : Matrix (Fin 2) (Fin 2) ℂ :=
   Ω • quditLowering 2 + star Ω • (quditLowering 2)ᴴ
 /-- Definitional expansion of `rabiHamiltonian`. -/
 theorem rabiHamiltonian_def (Ω : ℂ) :
-    rabiHamiltonian Ω = Ω • quditLowering 2 + star Ω • (quditLowering 2)ᴴ := rfl
+    rabiHamiltonian Ω = Ω • quditLowering 2 + star Ω • (quditLowering 2)ᴴ := by rfl
 @[simp, grind =] theorem rabiHamiltonian_apply_zero_zero (Ω : ℂ) : rabiHamiltonian Ω 0 0 = 0 := by
   simp [rabiHamiltonian_def]
 @[simp, grind =] theorem rabiHamiltonian_apply_zero_one (Ω : ℂ) : rabiHamiltonian Ω 0 1 = Ω := by
@@ -193,7 +191,7 @@ def rabiBenchmarkOmega : ℂ :=
   (0.05 : ℂ) * (Real.cos (Real.pi / 4) + Complex.I * Real.sin (Real.pi / 4))
 /-- Definitional expansion of `rabiBenchmarkOmega`. -/
 theorem rabiBenchmarkOmega_def : rabiBenchmarkOmega =
-    (0.05 : ℂ) * (Real.cos (Real.pi / 4) + Complex.I * Real.sin (Real.pi / 4)) := rfl
+    (0.05 : ℂ) * (Real.cos (Real.pi / 4) + Complex.I * Real.sin (Real.pi / 4)) := by rfl
 /-- The modulus of `rabiBenchmarkOmega` equals `0.05`. -/
 @[simp] theorem norm_rabiBenchmarkOmega : ‖rabiBenchmarkOmega‖ = 0.05 := by
   have hsq : Complex.normSq
@@ -238,15 +236,16 @@ def rabiPropagator (Ω : ℂ) (t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ := Matrix.o
 theorem rabiPropagator_def (Ω : ℂ) (t : ℝ) : rabiPropagator Ω t = Matrix.of fun i j ↦
     match i, j with
     | 0, 0 => Real.cos (‖Ω‖ * t) | 0, 1 => -Complex.I * (Ω / ‖Ω‖) * Real.sin (‖Ω‖ * t)
-    | 1, 0 => -Complex.I * (star Ω / ‖Ω‖) * Real.sin (‖Ω‖ * t) | 1, 1 => Real.cos (‖Ω‖ * t) := rfl
+    | 1, 0 => -Complex.I * (star Ω / ‖Ω‖) * Real.sin (‖Ω‖ * t) | 1, 1 => Real.cos (‖Ω‖ * t) := by
+  rfl
 @[simp, grind =] theorem rabiPropagator_apply_zero_zero (Ω : ℂ) (t : ℝ) :
-    rabiPropagator Ω t 0 0 = Real.cos (‖Ω‖ * t) := rfl
+    rabiPropagator Ω t 0 0 = Real.cos (‖Ω‖ * t) := by rfl
 @[simp, grind =] theorem rabiPropagator_apply_zero_one (Ω : ℂ) (t : ℝ) :
-    rabiPropagator Ω t 0 1 = -Complex.I * (Ω / ‖Ω‖) * Real.sin (‖Ω‖ * t) := rfl
+    rabiPropagator Ω t 0 1 = -Complex.I * (Ω / ‖Ω‖) * Real.sin (‖Ω‖ * t) := by rfl
 @[simp, grind =] theorem rabiPropagator_apply_one_zero (Ω : ℂ) (t : ℝ) :
-    rabiPropagator Ω t 1 0 = -Complex.I * (star Ω / ‖Ω‖) * Real.sin (‖Ω‖ * t) := rfl
+    rabiPropagator Ω t 1 0 = -Complex.I * (star Ω / ‖Ω‖) * Real.sin (‖Ω‖ * t) := by rfl
 @[simp, grind =] theorem rabiPropagator_apply_one_one (Ω : ℂ) (t : ℝ) :
-    rabiPropagator Ω t 1 1 = Real.cos (‖Ω‖ * t) := rfl
+    rabiPropagator Ω t 1 1 = Real.cos (‖Ω‖ * t) := by rfl
 @[simp] theorem rabiPropagator_zero_left (t : ℝ) : rabiPropagator 0 t = 1 := by
   ext i j; fin_cases i <;> fin_cases j <;> simp
 /-- At initial time `t = 0`, `rabiPropagator Ω 0` is the identity matrix for all `Ω : ℂ`. -/
@@ -334,7 +333,8 @@ theorem isSchrodingerGate_rabiPropagator (Ω : ℂ) :
 theorem isSchrodingerState_rabiPropagator_mulVec (Ω : ℂ) (ψ₀ : Fin 2 → ℂ) :
     IsSchrodingerState (fun _ ↦ rabiHamiltonian Ω) (fun t ↦ rabiPropagator Ω t *ᵥ ψ₀) := by
   rw [isSchrodingerState_iff]; intro t
-  have hgate := hasDerivAt_matrix_iff.mp (isSchrodingerGate_rabiPropagator Ω t)
+  have hgate := hasDerivAt_matrix_iff.mp
+    ((isSchrodingerGate_iff _ _).mp (isSchrodingerGate_rabiPropagator Ω) t)
   rw [hasDerivAt_pi]; intro i
   have hsum := ((hgate i 0).mul_const (ψ₀ 0)).fun_add ((hgate i 1).mul_const (ψ₀ 1))
   have hfun : (fun s ↦ rabiPropagator Ω s i 0 * ψ₀ 0 + rabiPropagator Ω s i 1 * ψ₀ 1) =
@@ -355,7 +355,7 @@ theorem isSchrodingerState_rabiPropagator_mulVec (Ω : ℂ) (ψ₀ : Fin 2 → �
 /-- Rabi population-oscillation period `τ = π / |Ω|`. -/
 def rabiPeriod (Ω : ℂ) : ℝ := Real.pi / ‖Ω‖
 /-- Definitional expansion of `rabiPeriod`. -/
-theorem rabiPeriod_def (Ω : ℂ) : rabiPeriod Ω = Real.pi / ‖Ω‖ := rfl
+theorem rabiPeriod_def (Ω : ℂ) : rabiPeriod Ω = Real.pi / ‖Ω‖ := by rfl
 /-- When `Ω ≠ 0`, the Rabi oscillation period `rabiPeriod Ω` is strictly positive. -/
 theorem rabiPeriod_pos {Ω : ℂ} (hΩ : Ω ≠ 0) : 0 < rabiPeriod Ω :=
   div_pos Real.pi_pos (norm_pos_iff.mpr hΩ)
@@ -442,7 +442,7 @@ theorem rabiSensitivityTheta1_def (θ₁ θ₂ t : ℝ) : rabiSensitivityTheta1 
       | 0, 0 => d | 1, 1 => d
       | 0, 1 => (-1 / ((θ₁ : ℂ) - Complex.I * (θ₂ : ℂ))) *
           (((θ₂ / ‖Ω‖ : ℝ) : ℂ) * s + Complex.I * (θ₁ : ℂ) * (t : ℂ) * c)
-      | 1, 0 => (1 / Ω) * (((θ₂ / ‖Ω‖ : ℝ) : ℂ) * s - Complex.I * (θ₁ : ℂ) * (t : ℂ) * c) := rfl
+      | 1, 0 => (1 / Ω) * (((θ₂ / ‖Ω‖ : ℝ) : ℂ) * s - Complex.I * (θ₁ : ℂ) * (t : ℂ) * c) := by rfl
 @[simp, grind =] theorem rabiSensitivityTheta1_apply (θ₁ θ₂ t : ℝ) (i j : Fin 2) :
     rabiSensitivityTheta1 θ₁ θ₂ t i j = let Ω : ℂ := (θ₁ : ℂ) + Complex.I * (θ₂ : ℂ)
       let s : ℂ := Real.sin (‖Ω‖ * t); let c : ℂ := Real.cos (‖Ω‖ * t)
@@ -451,7 +451,7 @@ theorem rabiSensitivityTheta1_def (θ₁ θ₂ t : ℝ) : rabiSensitivityTheta1 
       | 0, 0 => d | 1, 1 => d
       | 0, 1 => (-1 / ((θ₁ : ℂ) - Complex.I * (θ₂ : ℂ))) *
           (((θ₂ / ‖Ω‖ : ℝ) : ℂ) * s + Complex.I * (θ₁ : ℂ) * (t : ℂ) * c)
-      | 1, 0 => (1 / Ω) * (((θ₂ / ‖Ω‖ : ℝ) : ℂ) * s - Complex.I * (θ₁ : ℂ) * (t : ℂ) * c) := rfl
+      | 1, 0 => (1 / Ω) * (((θ₂ / ‖Ω‖ : ℝ) : ℂ) * s - Complex.I * (θ₁ : ℂ) * (t : ℂ) * c) := by rfl
 /-- Exact sensitivity matrix `∂U(t)/∂θ₂` of `rabiPropagator (θ₁ + i θ₂) t` with respect to `θ₂`. -/
 def rabiSensitivityTheta2 (θ₁ θ₂ t : ℝ) : Matrix (Fin 2) (Fin 2) ℂ :=
   let Ω : ℂ := (θ₁ : ℂ) + Complex.I * (θ₂ : ℂ)
@@ -471,7 +471,7 @@ theorem rabiSensitivityTheta2_def (θ₁ θ₂ t : ℝ) : rabiSensitivityTheta2 
       | 0, 0 => d | 1, 1 => d
       | 0, 1 => (1 / ((θ₂ : ℂ) + Complex.I * (θ₁ : ℂ))) *
           ((θ₂ : ℂ) * (t : ℂ) * c + (Complex.I * (θ₁ : ℂ) / (‖Ω‖ : ℂ)) * s)
-      | 1, 0 => (-1 / Ω) * (((θ₁ / ‖Ω‖ : ℝ) : ℂ) * s + Complex.I * (θ₂ : ℂ) * (t : ℂ) * c) := rfl
+      | 1, 0 => (-1 / Ω) * (((θ₁ / ‖Ω‖ : ℝ) : ℂ) * s + Complex.I * (θ₂ : ℂ) * (t : ℂ) * c) := by rfl
 @[simp, grind =] theorem rabiSensitivityTheta2_apply (θ₁ θ₂ t : ℝ) (i j : Fin 2) :
     rabiSensitivityTheta2 θ₁ θ₂ t i j = let Ω : ℂ := (θ₁ : ℂ) + Complex.I * (θ₂ : ℂ)
       let s : ℂ := Real.sin (‖Ω‖ * t); let c : ℂ := Real.cos (‖Ω‖ * t)
@@ -480,7 +480,7 @@ theorem rabiSensitivityTheta2_def (θ₁ θ₂ t : ℝ) : rabiSensitivityTheta2 
       | 0, 0 => d | 1, 1 => d
       | 0, 1 => (1 / ((θ₂ : ℂ) + Complex.I * (θ₁ : ℂ))) *
           ((θ₂ : ℂ) * (t : ℂ) * c + (Complex.I * (θ₁ : ℂ) / (‖Ω‖ : ℂ)) * s)
-      | 1, 0 => (-1 / Ω) * (((θ₁ / ‖Ω‖ : ℝ) : ℂ) * s + Complex.I * (θ₂ : ℂ) * (t : ℂ) * c) := rfl
+      | 1, 0 => (-1 / Ω) * (((θ₁ / ‖Ω‖ : ℝ) : ℂ) * s + Complex.I * (θ₂ : ℂ) * (t : ℂ) * c) := by rfl
 private lemma norm_re_add_I_mul_im (x y : ℝ) :
     ‖(x : ℂ) + Complex.I * (y : ℂ)‖ = Real.sqrt (x ^ 2 + y ^ 2) := by
   rw [Complex.norm_def]; congr 1; simp [Complex.normSq_apply, sq]
@@ -589,7 +589,7 @@ variable {m n : Type*} [Fintype m] [Fintype n]
 /-- Real Frobenius inner product `⟨A, B⟩_F = Tr(Aᵀ B)` on real `m × n` matrices. -/
 def frobInnerReal (A B : Matrix m n ℝ) : ℝ := (Aᵀ * B).trace
 /-- Definitional expansion of `frobInnerReal`. -/
-theorem frobInnerReal_def (A B : Matrix m n ℝ) : frobInnerReal A B = (Aᵀ * B).trace := rfl
+theorem frobInnerReal_def (A B : Matrix m n ℝ) : frobInnerReal A B = (Aᵀ * B).trace := by rfl
 /-- Entrywise expansion `⟨A, B⟩_F = ∑ i, ∑ j, A_{i,j} B_{i,j}` of `frobInnerReal`. -/
 theorem frobInnerReal_eq_sum (A B : Matrix m n ℝ) :
     frobInnerReal A B = ∑ i, ∑ j, A i j * B i j := by
@@ -699,25 +699,25 @@ section TripartiteCNOT3
 -/
 def tripartiteEssentialLevels : Fin 3 → ℕ := ![1, 2, 2]
 /-- Definitional expansion of `tripartiteEssentialLevels`. -/
-theorem tripartiteEssentialLevels_def : tripartiteEssentialLevels = ![1, 2, 2] := rfl
-@[simp, grind =] theorem tripartiteEssentialLevels_zero : tripartiteEssentialLevels 0 = 1 := rfl
-@[simp, grind =] theorem tripartiteEssentialLevels_one : tripartiteEssentialLevels 1 = 2 := rfl
-@[simp, grind =] theorem tripartiteEssentialLevels_two : tripartiteEssentialLevels 2 = 2 := rfl
+theorem tripartiteEssentialLevels_def : tripartiteEssentialLevels = ![1, 2, 2] := by rfl
+@[simp, grind =] theorem tripartiteEssentialLevels_zero : tripartiteEssentialLevels 0 = 1 := by rfl
+@[simp, grind =] theorem tripartiteEssentialLevels_one : tripartiteEssentialLevels 1 = 2 := by rfl
+@[simp, grind =] theorem tripartiteEssentialLevels_two : tripartiteEssentialLevels 2 = 2 := by rfl
 /-- Guard level counts `![9, 2, 2]` on `Fin 3` (`0` = resonator, `1` = qudit 1, `2` = qudit 2). -/
 def tripartiteGuardLevels : Fin 3 → ℕ := ![9, 2, 2]
 /-- Definitional expansion of `tripartiteGuardLevels`. -/
-theorem tripartiteGuardLevels_def : tripartiteGuardLevels = ![9, 2, 2] := rfl
-@[simp, grind =] theorem tripartiteGuardLevels_zero : tripartiteGuardLevels 0 = 9 := rfl
-@[simp, grind =] theorem tripartiteGuardLevels_one : tripartiteGuardLevels 1 = 2 := rfl
-@[simp, grind =] theorem tripartiteGuardLevels_two : tripartiteGuardLevels 2 = 2 := rfl
+theorem tripartiteGuardLevels_def : tripartiteGuardLevels = ![9, 2, 2] := by rfl
+@[simp, grind =] theorem tripartiteGuardLevels_zero : tripartiteGuardLevels 0 = 9 := by rfl
+@[simp, grind =] theorem tripartiteGuardLevels_one : tripartiteGuardLevels 1 = 2 := by rfl
+@[simp, grind =] theorem tripartiteGuardLevels_two : tripartiteGuardLevels 2 = 2 := by rfl
 /-- Total truncated level counts `tripartiteEssentialLevels K + tripartiteGuardLevels K`. -/
 def tripartiteLevels : Fin 3 → ℕ := fun K ↦ tripartiteEssentialLevels K + tripartiteGuardLevels K
 /-- Definitional expansion of `tripartiteLevels`. -/
 theorem tripartiteLevels_def (K : Fin 3) :
-    tripartiteLevels K = tripartiteEssentialLevels K + tripartiteGuardLevels K := rfl
-@[simp, grind =] theorem tripartiteLevels_zero : tripartiteLevels 0 = 10 := rfl
-@[simp, grind =] theorem tripartiteLevels_one : tripartiteLevels 1 = 4 := rfl
-@[simp, grind =] theorem tripartiteLevels_two : tripartiteLevels 2 = 4 := rfl
+    tripartiteLevels K = tripartiteEssentialLevels K + tripartiteGuardLevels K := by rfl
+@[simp, grind =] theorem tripartiteLevels_zero : tripartiteLevels 0 = 10 := by rfl
+@[simp, grind =] theorem tripartiteLevels_one : tripartiteLevels 1 = 4 := by rfl
+@[simp, grind =] theorem tripartiteLevels_two : tripartiteLevels 2 = 4 := by rfl
 /-- Total Hilbert-space dimension `10 * 4 * 4 = 160` of the tripartite CNOT3 model. -/
 theorem card_tripartiteBasis : Fintype.card (∀ K : Fin 3, Fin (tripartiteLevels K)) = 160 := by
   rw [card_quditBasis, Fin.prod_univ_three]; rfl
@@ -759,7 +759,7 @@ def cnot3RotatingDriftHamiltonian (ξ : Fin 3 → ℝ) (ξ_cross : Fin 3 → Fin
 /-- Definitional expansion of `cnot3RotatingDriftHamiltonian`. -/
 theorem cnot3RotatingDriftHamiltonian_def (ξ : Fin 3 → ℝ) (ξ_cross : Fin 3 → Fin 3 → ℝ) :
     cnot3RotatingDriftHamiltonian ξ ξ_cross =
-      dispersiveDriftHamiltonian tripartiteLevels 0 ξ ξ_cross := rfl
+      dispersiveDriftHamiltonian tripartiteLevels 0 ξ ξ_cross := by rfl
 /-- Exact diagonal eigenvalue representation of `cnot3RotatingDriftHamiltonian`. -/
 theorem cnot3RotatingDriftHamiltonian_eq_diagonal (ξ : Fin 3 → ℝ) (ξ_cross : Fin 3 → Fin 3 → ℝ) :
     cnot3RotatingDriftHamiltonian ξ ξ_cross =
@@ -783,7 +783,7 @@ def rotatingWaveControlHamiltonian {ι : Type*} [Fintype ι] [DecidableEq ι] (n
 theorem rotatingWaveControlHamiltonian_def {ι : Type*} [Fintype ι] [DecidableEq ι] (n : ι → ℕ)
     (K : ι) (p_pulse q_pulse : ℝ) : rotatingWaveControlHamiltonian n K p_pulse q_pulse =
       (p_pulse : ℂ) • (subsystemLowering n K + (subsystemLowering n K)ᴴ) +
-        (Complex.I * (q_pulse : ℂ)) • (subsystemLowering n K - (subsystemLowering n K)ᴴ) := rfl
+        (Complex.I * (q_pulse : ℂ)) • (subsystemLowering n K - (subsystemLowering n K)ᴴ) := by rfl
 @[simp, grind =] theorem rotatingWaveControlHamiltonian_apply {ι : Type*} [Fintype ι]
     [DecidableEq ι] (n : ι → ℕ) (K : ι) (p_pulse q_pulse : ℝ) (σ τ : ∀ r, Fin (n r)) :
     rotatingWaveControlHamiltonian n K p_pulse q_pulse σ τ =
@@ -814,8 +814,8 @@ def tripartiteSubsystemGuardWeight (K : Fin 3) (i_K : Fin (tripartiteLevels K)) 
 /-- Definitional expansion of `tripartiteSubsystemGuardWeight`. -/
 theorem tripartiteSubsystemGuardWeight_def (K : Fin 3) (i_K : Fin (tripartiteLevels K)) :
     tripartiteSubsystemGuardWeight K i_K = if i_K.val < tripartiteEssentialLevels K then 0
-      else (0.001 : ℝ) ^ (tripartiteLevels K - i_K.val - 1) := rfl
-/-- Composite guard-penalty weight `w_G = max{w_{G,1}, w_{G,2}, w_{G,R}} / 156` on `|i_R i_1 i_2⟩`.
+      else (0.001 : ℝ) ^ (tripartiteLevels K - i_K.val - 1) := by rfl
+/-- Composite guard-penalty weight `w_G = max{w_{G,1}, w_{G,2}, w_{G,R}} / 156` on `|i_R i_2 i_1⟩`.
 -/
 def tripartiteGuardWeight (σ : ∀ K : Fin 3, Fin (tripartiteLevels K)) : ℝ :=
   max (tripartiteSubsystemGuardWeight 1 (σ 1))
@@ -824,14 +824,14 @@ def tripartiteGuardWeight (σ : ∀ K : Fin 3, Fin (tripartiteLevels K)) : ℝ :
 theorem tripartiteGuardWeight_def (σ : ∀ K : Fin 3, Fin (tripartiteLevels K)) :
     tripartiteGuardWeight σ = max (tripartiteSubsystemGuardWeight 1 (σ 1))
       (max (tripartiteSubsystemGuardWeight 2 (σ 2))
-        (tripartiteSubsystemGuardWeight 0 (σ 0))) / 156 := rfl
+        (tripartiteSubsystemGuardWeight 0 (σ 0))) / 156 := by rfl
 /-- Diagonal guard-penalty weight matrix `W = diag(w_G)` on the 160-level tripartite space. -/
 def tripartiteGuardMatrix :
     Matrix (∀ K, Fin (tripartiteLevels K)) (∀ K, Fin (tripartiteLevels K)) ℂ :=
   Matrix.diagonal fun σ ↦ (tripartiteGuardWeight σ : ℂ)
 /-- Definitional expansion of `tripartiteGuardMatrix`. -/
 theorem tripartiteGuardMatrix_def :
-    tripartiteGuardMatrix = Matrix.diagonal fun σ ↦ (tripartiteGuardWeight σ : ℂ) := rfl
+    tripartiteGuardMatrix = Matrix.diagonal fun σ ↦ (tripartiteGuardWeight σ : ℂ) := by rfl
 @[simp, grind =] theorem tripartiteGuardMatrix_apply (σ τ : ∀ K, Fin (tripartiteLevels K)) :
     tripartiteGuardMatrix σ τ = if σ = τ then (tripartiteGuardWeight σ : ℂ) else 0 := by
   rw [tripartiteGuardMatrix_def, Matrix.diagonal_apply]
@@ -885,53 +885,54 @@ theorem tripartiteGuardMatrix_mulVec_eq_zero_iff
   by_cases hall : ∀ K : Fin 3, (σ K).val < tripartiteEssentialLevels K
   · exact Or.inl hall
   · push Not at hall; exact Or.inr (h σ hall)
-/-- Benchmark tripartite state `|501⟩` (`i_R = 5`, `i_1 = 0`, `i_2 = 1`). -/
+/-- Benchmark tripartite state `|501⟩` (`i_R = 5`, `i_2 = 0`, `i_1 = 1`; `0`=R, `1`=Q1, `2`=Q2). -/
 def tripartiteKet501 : ∀ K : Fin 3, Fin (tripartiteLevels K)
-  | 0 => ⟨5, by decide⟩ | 1 => ⟨0, by decide⟩ | 2 => ⟨1, by decide⟩
+  | 0 => ⟨5, by decide⟩ | 1 => ⟨1, by decide⟩ | 2 => ⟨0, by decide⟩
 /-- Definitional expansion of `tripartiteKet501`. -/
 theorem tripartiteKet501_def (K : Fin 3) : tripartiteKet501 K =
-    (match K with | 0 => ⟨5, by decide⟩ | 1 => ⟨0, by decide⟩ | 2 => ⟨1, by decide⟩) := rfl
-@[simp, grind =] theorem tripartiteKet501_zero : (tripartiteKet501 0).val = 5 := rfl
-@[simp, grind =] theorem tripartiteKet501_one : (tripartiteKet501 1).val = 0 := rfl
-@[simp, grind =] theorem tripartiteKet501_two : (tripartiteKet501 2).val = 1 := rfl
-/-- Benchmark tripartite state `|713⟩` (`i_R = 7`, `i_1 = 1`, `i_2 = 3`). -/
+    (match K with | 0 => ⟨5, by decide⟩ | 1 => ⟨1, by decide⟩ | 2 => ⟨0, by decide⟩) := by rfl
+@[simp, grind =] theorem tripartiteKet501_zero : (tripartiteKet501 0).val = 5 := by rfl
+@[simp, grind =] theorem tripartiteKet501_one : (tripartiteKet501 1).val = 1 := by rfl
+@[simp, grind =] theorem tripartiteKet501_two : (tripartiteKet501 2).val = 0 := by rfl
+/-- Benchmark tripartite state `|713⟩` (`i_R = 7`, `i_2 = 1`, `i_1 = 3`; `0`=R, `1`=Q1, `2`=Q2). -/
 def tripartiteKet713 : ∀ K : Fin 3, Fin (tripartiteLevels K)
-  | 0 => ⟨7, by decide⟩ | 1 => ⟨1, by decide⟩ | 2 => ⟨3, by decide⟩
+  | 0 => ⟨7, by decide⟩ | 1 => ⟨3, by decide⟩ | 2 => ⟨1, by decide⟩
 /-- Definitional expansion of `tripartiteKet713`. -/
 theorem tripartiteKet713_def (K : Fin 3) : tripartiteKet713 K =
-    (match K with | 0 => ⟨7, by decide⟩ | 1 => ⟨1, by decide⟩ | 2 => ⟨3, by decide⟩) := rfl
-@[simp, grind =] theorem tripartiteKet713_zero : (tripartiteKet713 0).val = 7 := rfl
-@[simp, grind =] theorem tripartiteKet713_one : (tripartiteKet713 1).val = 1 := rfl
-@[simp, grind =] theorem tripartiteKet713_two : (tripartiteKet713 2).val = 3 := rfl
+    (match K with | 0 => ⟨7, by decide⟩ | 1 => ⟨3, by decide⟩ | 2 => ⟨1, by decide⟩) := by rfl
+@[simp, grind =] theorem tripartiteKet713_zero : (tripartiteKet713 0).val = 7 := by rfl
+@[simp, grind =] theorem tripartiteKet713_one : (tripartiteKet713 1).val = 3 := by rfl
+@[simp, grind =] theorem tripartiteKet713_two : (tripartiteKet713 2).val = 1 := by rfl
 /-- For `|501⟩`, `w_G = 0.001^4 / 156` (`w_{G,R} = 0.001^4`, `w_{G,1} = 0`, `w_{G,2} = 0`). -/
 theorem tripartiteGuardWeight_ket501 :
     tripartiteGuardWeight tripartiteKet501 = (0.001 : ℝ) ^ 4 / 156 := by
   rw [tripartiteGuardWeight_def, tripartiteSubsystemGuardWeight_def,
     tripartiteSubsystemGuardWeight_def, tripartiteSubsystemGuardWeight_def]; norm_num
-/-- For `|713⟩`, `w_G = 1 / 156` (`w_{G,R} = 0.001^2`, `w_{G,1} = 0`, `w_{G,2} = 1`). -/
+/-- For `|713⟩`, `w_G = 1 / 156` (`w_{G,R} = 0.001^2`, `w_{G,1} = 1`, `w_{G,2} = 0`). -/
 theorem tripartiteGuardWeight_ket713 : tripartiteGuardWeight tripartiteKet713 = 1 / 156 := by
   rw [tripartiteGuardWeight_def, tripartiteSubsystemGuardWeight_def,
     tripartiteSubsystemGuardWeight_def, tripartiteSubsystemGuardWeight_def]; norm_num
-/-- Embedding of `{|000⟩, |001⟩, |010⟩, |011⟩}` into the 160-level tripartite space. -/
+/-- Embedding of `{|000⟩, |001⟩, |010⟩, |011⟩}` (ordered `|i_R i_2 i_1⟩`) into the 160-level
+tripartite space (`0` = resonator, `1` = qudit 1, `2` = qudit 2). -/
 def tripartiteCompEmbed (j : Fin 4) : ∀ K : Fin 3, Fin (tripartiteLevels K)
   | 0 => ⟨0, by decide⟩
-  | 1 => ⟨j.val / 2, by change j.val / 2 < 4; omega⟩
-  | 2 => ⟨j.val % 2, by change j.val % 2 < 4; omega⟩
+  | 1 => ⟨j.val % 2, by change j.val % 2 < 4; omega⟩
+  | 2 => ⟨j.val / 2, by change j.val / 2 < 4; omega⟩
 /-- Definitional expansion of `tripartiteCompEmbed`. -/
 theorem tripartiteCompEmbed_def (j : Fin 4) (K : Fin 3) : tripartiteCompEmbed j K = match K with
     | 0 => ⟨0, by decide⟩
-    | 1 => ⟨j.val / 2, by change j.val / 2 < 4; omega⟩
-    | 2 => ⟨j.val % 2, by change j.val % 2 < 4; omega⟩ := rfl
+    | 1 => ⟨j.val % 2, by change j.val % 2 < 4; omega⟩
+    | 2 => ⟨j.val / 2, by change j.val / 2 < 4; omega⟩ := by rfl
 @[simp, grind =] theorem tripartiteCompEmbed_zero (j : Fin 4) :
-    (tripartiteCompEmbed j 0).val = 0 := rfl
+    (tripartiteCompEmbed j 0).val = 0 := by rfl
 @[simp, grind =] theorem tripartiteCompEmbed_one (j : Fin 4) :
-    (tripartiteCompEmbed j 1).val = j.val / 2 := rfl
+    (tripartiteCompEmbed j 1).val = j.val % 2 := by rfl
 @[simp, grind =] theorem tripartiteCompEmbed_two (j : Fin 4) :
-    (tripartiteCompEmbed j 2).val = j.val % 2 := rfl
+    (tripartiteCompEmbed j 2).val = j.val / 2 := by rfl
 /-- `tripartiteCompEmbed` is injective on `Fin 4`. -/
 theorem tripartiteCompEmbed_injective : Function.Injective tripartiteCompEmbed := fun i j h ↦ by
-  have h1 : i.val / 2 = j.val / 2 := congr_arg Fin.val (congr_fun h 1)
-  have h2 : i.val % 2 = j.val % 2 := congr_arg Fin.val (congr_fun h 2); exact Fin.ext (by omega)
+  have h1 : i.val % 2 = j.val % 2 := congr_arg Fin.val (congr_fun h 1)
+  have h2 : i.val / 2 = j.val / 2 := congr_arg Fin.val (congr_fun h 2); exact Fin.ext (by omega)
 /-- Every computational-basis state `tripartiteCompEmbed j` lies in the essential levels. -/
 theorem tripartiteCompEmbed_lt_essential (j : Fin 4) (K : Fin 3) :
     (tripartiteCompEmbed j K).val < tripartiteEssentialLevels K := by
@@ -941,17 +942,17 @@ def cnot3InitialBasis : Matrix (∀ K, Fin (tripartiteLevels K)) (Fin 4) ℂ :=
   Matrix.of fun σ j ↦ if σ = tripartiteCompEmbed j then 1 else 0
 /-- Definitional expansion of `cnot3InitialBasis`. -/
 theorem cnot3InitialBasis_def : cnot3InitialBasis =
-    Matrix.of fun σ j ↦ if σ = tripartiteCompEmbed j then 1 else 0 := rfl
+    Matrix.of fun σ j ↦ if σ = tripartiteCompEmbed j then 1 else 0 := by rfl
 @[simp, grind =] theorem cnot3InitialBasis_apply (σ : ∀ K, Fin (tripartiteLevels K)) (j : Fin 4) :
-    cnot3InitialBasis σ j = if σ = tripartiteCompEmbed j then 1 else 0 := rfl
+    cnot3InitialBasis σ j = if σ = tripartiteCompEmbed j then 1 else 0 := by rfl
 /-- Target `160 × 4` CNOT3 gate matrix `U_target` with columns `|000⟩, |001⟩, |011⟩, |010⟩`. -/
 def cnot3TargetGate : Matrix (∀ K, Fin (tripartiteLevels K)) (Fin 4) ℂ :=
   Matrix.of fun σ j ↦ if σ = tripartiteCompEmbed (Equiv.swap 2 3 j) then 1 else 0
 /-- Definitional expansion of `cnot3TargetGate`. -/
 theorem cnot3TargetGate_def : cnot3TargetGate =
-    Matrix.of fun σ j ↦ if σ = tripartiteCompEmbed (Equiv.swap 2 3 j) then 1 else 0 := rfl
+    Matrix.of fun σ j ↦ if σ = tripartiteCompEmbed (Equiv.swap 2 3 j) then 1 else 0 := by rfl
 @[simp, grind =] theorem cnot3TargetGate_apply (σ : ∀ K, Fin (tripartiteLevels K)) (j : Fin 4) :
-    cnot3TargetGate σ j = if σ = tripartiteCompEmbed (Equiv.swap 2 3 j) then 1 else 0 := rfl
+    cnot3TargetGate σ j = if σ = tripartiteCompEmbed (Equiv.swap 2 3 j) then 1 else 0 := by rfl
 private lemma basisEmbed_conjTranspose_mul_self {ι κ : Type*} [Fintype ι] [DecidableEq ι]
     [DecidableEq κ] {f : κ → ι} (hf : Function.Injective f) :
     (Matrix.of fun σ j ↦ if σ = f j then (1 : ℂ) else 0)ᴴ *

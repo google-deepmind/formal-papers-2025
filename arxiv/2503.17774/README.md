@@ -1,5 +1,7 @@
 # Tensor-based Homogeneous Polynomial Dynamical System Analysis from Data (`arXiv:2503.17774v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, tensor decomposition algorithms, complexity bounds, and benchmarks in *Tensor-based homogeneous polynomial dynamical system analysis from data* (`arXiv:2503.17774v1`). All declarations in `Papers/arxiv_2503_17774/` reside in `namespace Papers.arxiv_2503_17774` and are re-exported by `Papers/arxiv_2503_17774.lean`.
 
 ## Formalization Notes

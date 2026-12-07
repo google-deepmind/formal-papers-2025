@@ -11,9 +11,11 @@ module
 -/
 
 public import PaperLib.Topology.ApproachSpace.ConvergenceApproach
-public import PaperLib.Topology.ApproachSpace.Quantale
-public import Papers.arxiv_2506_10951.ApproachClosure
-public import Papers.arxiv_2506_10951.PreApproach
+public import Papers.arxiv_2506_10951.Defs
+import PaperLib.Topology.ApproachSpace.Quantale
+import Papers.arxiv_2506_10951.ApproachClosure
+import Papers.arxiv_2506_10951.ClosureLattice
+import Papers.arxiv_2506_10951.PreApproach
 
 
 /-!
@@ -26,40 +28,40 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 ## Main declarations
 
 - **Closure characterizations of approach spaces and contractions**:
-  `Papers.«arxiv-2506.10951».limit_approachSpace_eq_iInf_closure`,
-  `Papers.«arxiv-2506.10951».adhFilter_approachSpace_eq_iInf_closure`,
-  `Papers.«arxiv-2506.10951».isContraction_adhFilter_approachSpace`,
-  `Papers.«arxiv-2506.10951».approachClosure_preimage_le_comp`, and
-  `Papers.«arxiv-2506.10951».isContraction_of_approachClosure_preimage_le`.
+  `Papers.arxiv_2506_10951.limit_approachSpace_eq_iInf_closure`,
+  `Papers.arxiv_2506_10951.adhFilter_approachSpace_eq_iInf_closure`,
+  `Papers.arxiv_2506_10951.isContraction_adhFilter_approachSpace`,
+  `Papers.arxiv_2506_10951.approachClosure_preimage_le_comp`, and
+  `Papers.arxiv_2506_10951.isContraction_of_approachClosure_preimage_le`.
 - **Approach reflection `T X` and invariance of `C(X, V)`**:
-  `Papers.«arxiv-2506.10951».isContraction_id_approachReflect`,
-  `Papers.«arxiv-2506.10951».isPreApproachSpace_approachReflect`,
-  `Papers.«arxiv-2506.10951».isContraction_approachReflect_unitInterval_iff`,
-  `Papers.«arxiv-2506.10951».adhSet_approachReflect`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_approachReflect`, and
-  `Papers.«arxiv-2506.10951».isContraction_approachReflect_iff`.
+  `Papers.arxiv_2506_10951.isContraction_id_approachReflect`,
+  `Papers.arxiv_2506_10951.isPreApproachSpace_approachReflect`,
+  `Papers.arxiv_2506_10951.isContraction_approachReflect_unitInterval_iff`,
+  `Papers.arxiv_2506_10951.adhSet_approachReflect`,
+  `Papers.arxiv_2506_10951.isApproachSpace_approachReflect`, and
+  `Papers.arxiv_2506_10951.isContraction_approachReflect_iff`.
 - **Initial density and reflective hull of `unitInterval`**:
-  `Papers.«arxiv-2506.10951».approachClosure_initial_ge`,
-  `Papers.«arxiv-2506.10951».approachClosure_initial_eq_of_mem_grill`,
-  `Papers.«arxiv-2506.10951».eq_induced_approachClosure`,
-  `Papers.«arxiv-2506.10951».isInitialDensity_unitInterval_in_ap`,
-  `Papers.«arxiv-2506.10951».isPreApproachSpace_induced`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_induced`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_induced_unitInterval`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_iff_exists_induced_unitInterval`,
-  `Papers.«arxiv-2506.10951».isApproachSpace_le_of_concretelyReflective`, and
-  `Papers.«arxiv-2506.10951».isApproachSpace_concretelyReflective`.
+  `Papers.arxiv_2506_10951.approachClosure_initial_ge`,
+  `Papers.arxiv_2506_10951.approachClosure_initial_eq_of_mem_grill`,
+  `Papers.arxiv_2506_10951.eq_induced_approachClosure`,
+  `Papers.arxiv_2506_10951.isInitialDensity_unitInterval_in_ap`,
+  `Papers.arxiv_2506_10951.isPreApproachSpace_induced`,
+  `Papers.arxiv_2506_10951.isApproachSpace_induced`,
+  `Papers.arxiv_2506_10951.isApproachSpace_induced_unitInterval`,
+  `Papers.arxiv_2506_10951.isApproachSpace_iff_exists_induced_unitInterval`,
+  `Papers.arxiv_2506_10951.isApproachSpace_le_of_concretelyReflective`, and
+  `Papers.arxiv_2506_10951.isApproachSpace_concretelyReflective`.
 - **Lower regular function frame**:
-  `Papers.«arxiv-2506.10951».lowerHull_fixed_iff_isContraction`,
-  `Papers.«arxiv-2506.10951».lowerHull_approachReflect_eq`, and
-  `Papers.«arxiv-2506.10951».approachClosure_eq_sInf_contraction_one_on`.
+  `Papers.arxiv_2506_10951.lowerHull_fixed_iff_isContraction`,
+  `Papers.arxiv_2506_10951.lowerHull_approachReflect_eq`, and
+  `Papers.arxiv_2506_10951.approachClosure_eq_sInf_contraction_one_on`.
 - **Finite developments**:
-  `Papers.«arxiv-2506.10951».isContraction_finset_iSup_mul_approachClosure`,
-  `Papers.«arxiv-2506.10951».lowerHull_finset_iSup_mul_theta`,
-  `Papers.«arxiv-2506.10951».lowerHull_eq_iInf_development`,
-  `Papers.«arxiv-2506.10951».exists_isDevelopment_of_bddBelow_pos`,
-  `Papers.«arxiv-2506.10951».lowerHull_eq_iInf_trunc_development`, and
-  `Papers.«arxiv-2506.10951».exists_not_exists_isDevelopment`.
+  `Papers.arxiv_2506_10951.isContraction_finset_iSup_mul_approachClosure`,
+  `Papers.arxiv_2506_10951.lowerHull_finset_iSup_mul_theta`,
+  `Papers.arxiv_2506_10951.lowerHull_eq_iInf_development`,
+  `Papers.arxiv_2506_10951.exists_isDevelopment_of_bddBelow_pos`,
+  `Papers.arxiv_2506_10951.lowerHull_eq_iInf_trunc_development`, and
+  `Papers.arxiv_2506_10951.exists_not_exists_isDevelopment`.
 
 ## Source correspondence
 
@@ -74,7 +76,14 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization notes
 
-None.
+- Remark 24 (`APinCaprevisedApril25.tex:1203-1214`): finite developments need not exist when a
+  function takes arbitrarily small positive values (e.g. `f(n) = 1 / (n + 2)` on `ℕ`, proved in
+  `exists_not_exists_isDevelopment`). We prove `lowerHull_eq_iInf_development` under
+  `IsDevelopment`, establish existence whenever `f` is bounded away from `0` on its positive
+  support (`exists_isDevelopment_of_bddBelow_pos`), and recover `lowerHull f` unconditionally via
+  truncations `f ⊔ δ` (`lowerHull_eq_iInf_trunc_development`).
+- `isApproachSpace_le_of_concretelyReflective` quantifies over `X : Type` (`Type 0`) matching
+  `unitInterval : Type 0`.
 -/
 
 public section

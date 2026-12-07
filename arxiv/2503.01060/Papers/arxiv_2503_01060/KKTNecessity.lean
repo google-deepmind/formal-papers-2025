@@ -861,7 +861,7 @@ theorem isKKTPoint_of_isLocalMinOn_of_cq
       rw [VariationalAnalysis.mem_innerHorizonSubdiff_iff, ← hξ_fst_eq]
       exact hξ_fst
     have hFadj_zero : ContinuousLinearMap.adjoint (fderiv ℝ P.F xStar) (-lam) = 0 :=
-      hcq.2.1 _ hmem_Hg ⟨-lam, rfl⟩
+      hcq.2.2.1 _ hmem_Hg ⟨-lam, rfl⟩
     have hξ_snd : ξ.comp ppInr ∈ VariationalAnalysis.mordukhovichNormalCone P.Y yStar :=
       singularSubdiff_obj_snd_mem_mordukhovichNormalCone P hh hg_bot hξ_sing
     rw [VariationalAnalysis.mordukhovichNormalCone_eq_limitingNormalCone_of_isLocallyClosed hy_Y
@@ -874,7 +874,7 @@ theorem isKKTPoint_of_isLocalMinOn_of_cq
       rw [VariationalAnalysis.mem_innerLimitingNormalCone_iff, ← hξ_snd_eq]
       exact hξ_snd
     have hGT_zero : matrixCLM P.G.transpose (-lam) = 0 :=
-      hcq.2.2 _ hmem_NY ⟨-lam, rfl⟩
+      hcq.2.2.2 _ hmem_NY ⟨-lam, rfl⟩
     have hv1_zero : -ContinuousLinearMap.adjoint (fderiv ℝ P.F xStar) lam = 0 := by
       simpa [map_neg] using hFadj_zero
     have hv2_zero : -matrixCLM P.G.transpose lam = 0 := by
@@ -930,7 +930,8 @@ theorem isKKTPoint_of_isLocalMinOn_of_cq
   rw [isKKTPoint_iff]
   refine ⟨lam, ?_⟩
   rw [isKKTWith_iff, Convex.mem_effectiveDomain_iff]
-  refine ⟨hx_dom, hy_Y, ?_, ?_, hres⟩
+  refine ⟨hx_dom, hy_Y, hf.differentiableAt one_ne_zero, hh.differentiableAt one_ne_zero,
+    hF.differentiableAt one_ne_zero, ?_, ?_, hres⟩
   · rw [VariationalAnalysis.mem_innerLimitingSubdiff_iff]
     have h1 : (ξ - fderiv ℝ (fun w : PrimalPair n p ↦ P.f (ppFst w) + P.h (ppSnd w)) wStar).comp
         ppInl = innerSL ℝ (-gradient P.f xStar -

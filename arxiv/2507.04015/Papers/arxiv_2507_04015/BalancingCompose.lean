@@ -408,21 +408,21 @@ theorem sum_balA {W : CFProtocol} {P₁ P₂ : ROTProtocol} {α : Type*} [AddCom
     (∑ p : BalA W P₁ P₂, f p) =
       ∑ wa : W.A, ∑ ca : Option Bool, ∑ a₁ : P₁.A, ∑ a₂ : P₂.A, ∑ m1A : P₁.M, ∑ m2A : P₂.M,
         f ⟨wa, ca, a₁, a₂, m1A, m2A⟩ := by
-  rw [← (balAEquiv W P₁ P₂).symm.sum_comp]
+  rw [← (balAEquiv W P₁ P₂).symm.sum_comp (fun p => f p)]
   simp only [Fintype.sum_prod_type, balAEquiv, Equiv.coe_fn_symm_mk]
 
 theorem sum_balM {W : CFProtocol} {P₁ P₂ : ROTProtocol} {α : Type*} [AddCommMonoid α]
     (f : BalM W P₁ P₂ → α) :
     (∑ p : BalM W P₁ P₂, f p) =
       ∑ wm : W.M, ∑ m₁ : P₁.M, ∑ m₂ : P₂.M, f ⟨wm, m₁, m₂⟩ := by
-  rw [← (balMEquiv W P₁ P₂).symm.sum_comp]
+  rw [← (balMEquiv W P₁ P₂).symm.sum_comp (fun p => f p)]
   simp only [Fintype.sum_prod_type, balMEquiv, Equiv.coe_fn_symm_mk]
 
 theorem sum_balB {W : CFProtocol} {P₁ P₂ : ROTProtocol} {α : Type*} [AddCommMonoid α]
     (f : BalB W P₁ P₂ → α) :
     (∑ p : BalB W P₁ P₂, f p) =
       ∑ wb : W.B, ∑ cb : Option Bool, ∑ b₁ : P₁.B, ∑ b₂ : P₂.B, f ⟨wb, cb, b₁, b₂⟩ := by
-  rw [← (balBEquiv W P₁ P₂).symm.sum_comp]
+  rw [← (balBEquiv W P₁ P₂).symm.sum_comp (fun p => f p)]
   simp only [Fintype.sum_prod_type, balBEquiv, Equiv.coe_fn_symm_mk]
 
 /-! ### Initial States, Round Unitaries, and Final POVMs -/

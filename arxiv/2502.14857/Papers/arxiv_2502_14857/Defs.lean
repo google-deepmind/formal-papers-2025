@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kada Williams, "A Correlation Inequality on
-   Three Functions", arXiv:2502.14857, https://arxiv.org/abs/2502.14857v1. Original paper
+   Three Functions", arXiv:2502.14857, https://arxiv.org/abs/2502.14857v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -62,17 +62,17 @@ standard axioms.
 
 ## Source correspondence
 
-* `arXiv:2502.14857v1` (`main.tex`), Abstract (line 30) and Section 1 (lines 35–74): Poset upward
+* `arXiv:2502.14857v2` (`main.tex`), Abstract (line 30) and Section 1 (lines 35–74): Poset upward
   closedness, Theorem 1, complement and symmetric-difference bounds, $S_1$ and the
   product decomposition $Q_n \cong Q_a \times Q_b \times Q_c$, Conjecture 2, and
   Conjecture 4.
-* `arXiv:2502.14857v1` (`main.tex`), Section 2 (lines 75–80): Refutation of Conjecture 2 in $Q_5$.
-* `arXiv:2502.14857v1` (`main.tex`), Section 5 (lines 111–114): Open component-wise density
+* `arXiv:2502.14857v2` (`main.tex`), Section 2 (lines 75–80): Refutation of Conjecture 2 in $Q_5$.
+* `arXiv:2502.14857v2` (`main.tex`), Section 5 (lines 111–114): Open component-wise density
   questions of Narayanan, Kahn, and Spirkl (`4/27` and `0.153`).
 
 ## Formalization Notes
 
-* In `arXiv:2502.14857v1`, Section 2 (line 79), the concluding sentence writes
+* In `arXiv:2502.14857v2`, Section 2 (line 79), the concluding sentence writes
   `"larger than \frac49\cdot 2^5=12"` when comparing $|S_1| = 13$ against the Conjecture 2 bound
   at $\rho = 1/2$. In fact $\frac{4}{9} \cdot 2^5 = \frac{128}{9} > 14 > 13$
   (`four_ninths_mul_two_pow_five_ne_twelve` and `section2_card_exactlyOne_lt_four_ninths_two_pow`),

@@ -48,29 +48,28 @@ subspaces for polyhedral regularization* (`arXiv:2511.16514`).
 
 ## Source correspondence
 
-Read against `main.tex` (Section 4, Example (iii),
-`arXiv:2511.16514`):
+Read against `main.tex` (Section 4, Example (iii), `arXiv:2511.16514v3`):
 
-- `\label{eq:sort}`: `sortedL1Norm`, `sortedL1Fun`, `oscarWeights`, `antitone_oscarWeights`,
+- Section 4, Eq. (7): `sortedL1Norm`, `sortedL1Fun`, `oscarWeights`, `antitone_oscarWeights`,
   `nonneg_oscarWeights`.
-- `\label{eq:Clambda}`: `topKAbsSum`, `cumWeight`, `sortedL1DualBall`,
+- Section 4, Eq. (8): `topKAbsSum`, `cumWeight`, `sortedL1DualBall`,
   `isConvexPolyhedron_sortedL1DualBall`, `sortedL1Fun_eq_supportFun`,
   `fenchelConjugate_sortedL1Fun`.
-- `\label{eq:Norsk}`: `sortedL1ActiveSet`, `normalCone_sortedL1DualBall_eq_cone_active`.
-- `\label{eq:s_k=max}`, `\label{eq:maxvz}`, `\label{eq:par=argmax}`: `topKDualSet`,
+- Section 4, Eq. (9): `sortedL1ActiveSet`, `normalCone_sortedL1DualBall_eq_cone_active`.
+- Section 4, Eqs. (11)–(13): `topKDualSet`,
   `topKAbsSum_eq_finset_sup`, `isGreatest_inner_topKDualSet`, `topKAbsSum_eq_supportFun`,
   `subdifferential_topKAbsSum_eq_argmax`.
-- `\label{eq:require-v*}`, `\label{eq:vstar}`, `\label{eq:vstar2}`: `topKStrictAbove`, `topKEqual`,
+- Section 4, Eqs. (14)–(16): `topKStrictAbove`, `topKEqual`,
   `topKStrictBelow`, `subdifferential_topKAbsSum_of_eq_zero`, `subdifferential_topKAbsSum_of_pos`.
-- `\label{eq:spansk}`: `span_subdifferential_topKAbsSum_of_eq_zero`,
+- Proposition 4.2: `span_subdifferential_topKAbsSum_of_eq_zero`,
   `subdifferential_topKAbsSum_eq_singleton_of_pos_of_eq_card`,
   `span_subdifferential_topKAbsSum_of_pos_of_eq_card`,
   `span_subdifferential_topKAbsSum_of_pos_of_lt_card`.
-- `\label{eq:gsk}`: `vectorSpan_subdifferential_fenchelConjugate_sortedL1Fun`.
+- Section 4, Eq. (10): `vectorSpan_subdifferential_fenchelConjugate_sortedL1Fun`.
 
 ## Formalization notes
 
-In `arXiv:2511.16514`, the positive-threshold branch of `\label{eq:spansk}` ($|z|_{(k)} > 0$) omits
+In `arXiv:2511.16514v3`, the positive-threshold branch of Proposition 4.2 ($|z|_{(k)} > 0$) omits
 the boundary case $k = |T_k| + |E_k|$ (in 0-indexed form,
 `k.val + 1 = (topKStrictAbove k z).card + (topKEqual k z).card`), where the box constraint
 $|v_i| \le 1$ forces $|v_i| = 1$ for all $i \in E_k$, so $\partial s_k(z) = \{v_k\}$ is a singleton
@@ -195,7 +194,8 @@ theorem absSorted_zero {n : ℕ} : absSorted (0 : EuclideanSpace ℝ (Fin n)) = 
   have h0 : (fun i : Fin n ↦ |(0 : EuclideanSpace ℝ (Fin n)).ofLp i|) = 0 := by ext i; simp
   rw [h0]; exact TauCeti.decSort_eq_self_of_antitone antitone_const
 
-/-- The sorted $\ell_1$ (SLOPE) norm $g(x) = \sum_{i=1}^n \lambda_i |x|_{(i)}$ (`eq:sort`). -/
+/-- The sorted $\ell_1$ (SLOPE) norm $g(x) = \sum_{i=1}^n \lambda_i |x|_{(i)}$
+(Section 4, Eq. (7)). -/
 noncomputable def sortedL1Norm {n : ℕ} (lam : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ∑ i : Fin n, lam i * absSorted x i
 
@@ -212,7 +212,7 @@ theorem sortedL1Norm_zero {n : ℕ} (lam : Fin n → ℝ) :
     sortedL1Norm lam (0 : EuclideanSpace ℝ (Fin n)) = 0 := by simp [sortedL1Norm_apply]
 
 /-- Extended-real sorted $\ell_1$ regularizer $g(x) = \sum_{i=1}^n \lambda_i |x|_{(i)}$
-(`eq:sort`). -/
+(Section 4, Eq. (7)). -/
 noncomputable def sortedL1Fun {n : ℕ} (lam : Fin n → ℝ) (x : EuclideanSpace ℝ (Fin n)) : EReal :=
   (sortedL1Norm lam x : EReal)
 
@@ -280,7 +280,8 @@ theorem cumWeight_def {n : ℕ} (lam : Fin n → ℝ) :
 theorem cumWeight_apply {n : ℕ} (lam : Fin n → ℝ) (k : Fin n) :
     cumWeight lam k = ∑ i ∈ Finset.univ.filter (· ≤ k), lam i := by rw [cumWeight]
 
-/-- The dual unit ball $C_\lambda = \{z \mid \forall k,\, s_k(z) \le \Lambda_k\}$ (`eq:Clambda`). -/
+/-- The dual unit ball $C_\lambda = \{z \mid \forall k,\, s_k(z) \le \Lambda_k\}$
+(Section 4, Eq. (8)). -/
 def sortedL1DualBall {n : ℕ} (lam : Fin n → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {z | ∀ k : Fin n, topKAbsSum k z ≤ cumWeight lam k}
 
@@ -294,7 +295,7 @@ theorem mem_sortedL1DualBall_iff {n : ℕ} {lam : Fin n → ℝ} {z : EuclideanS
     z ∈ sortedL1DualBall lam ↔ ∀ k : Fin n, topKAbsSum k z ≤ cumWeight lam k := by
   rw [sortedL1DualBall_def]; rfl
 
-/-- The active index set $A(z) = \{k \mid s_k(z) = \Lambda_k\}$ (`eq:Norsk`). -/
+/-- The active index set $A(z) = \{k \mid s_k(z) = \Lambda_k\}$ (Section 4, Eq. (9)). -/
 noncomputable def sortedL1ActiveSet {n : ℕ} (lam : Fin n → ℝ) (z : EuclideanSpace ℝ (Fin n)) :
     Finset (Fin n) :=
   Finset.univ.filter fun k ↦ topKAbsSum k z = cumWeight lam k
@@ -349,7 +350,8 @@ theorem topKStrictBelow_def {n : ℕ} (k : Fin n) (z : EuclideanSpace ℝ (Fin n
 theorem mem_topKStrictBelow_iff {n : ℕ} {k : Fin n} {z : EuclideanSpace ℝ (Fin n)} {i : Fin n} :
     i ∈ topKStrictBelow k z ↔ |z.ofLp i| < absSorted z k := by simp [topKStrictBelow_def]
 
-/-- Dual set $\{v \mid \|v\|_\infty \le 1 \land \|v\|_1 \le k + 1\}$ for $s_k$ (`eq:s_k=max`). -/
+/-- Dual set $\{v \mid \|v\|_\infty \le 1 \land \|v\|_1 \le k + 1\}$ for $s_k$
+(Section 4, Eq. (11)). -/
 def topKDualSet {n : ℕ} (k : Fin n) : Set (EuclideanSpace ℝ (Fin n)) :=
   {v | (∀ i, |v.ofLp i| ≤ 1) ∧ ∑ i, |v.ofLp i| ≤ (k.val + 1 : ℝ)}
 
@@ -610,7 +612,7 @@ theorem topKAbsSum_eq_finset_sup {n : ℕ} (k : Fin n) (z : EuclideanSpace ℝ (
     rw [← inner_signedIndicator]
     exact inner_le_topKAbsSum (signedIndicator_mem_topKDualSet hS σ) z
 
-/-- Real-valued maximum characterization of $s_k(z)$ over `topKDualSet k` (`eq:s_k=max`). -/
+/-- Real-valued maximum characterization of $s_k(z)$ over `topKDualSet k` (Section 4, Eq. (11)). -/
 theorem isGreatest_inner_topKDualSet {n : ℕ} (k : Fin n) (z : EuclideanSpace ℝ (Fin n)) :
     IsGreatest ((fun v ↦ ⟪v, z⟫_ℝ) '' topKDualSet k) (topKAbsSum k z) := by
   refine ⟨?_, by rintro _ ⟨v, hv, rfl⟩; exact inner_le_topKAbsSum hv z⟩
@@ -618,7 +620,7 @@ theorem isGreatest_inner_topKDualSet {n : ℕ} (k : Fin n) (z : EuclideanSpace �
   exact ⟨signedIndicator S σ, signedIndicator_mem_topKDualSet hS σ, heq⟩
 
 /-- Support-function representation of $s_k$: $(s_k(z) : \overline{\mathbb{R}}) =
-\sigma_{\mathrm{topKDualSet}\, k}(z)$ (`eq:s_k=max`). -/
+\sigma_{\mathrm{topKDualSet}\, k}(z)$ (Section 4, Eq. (11)). -/
 theorem topKAbsSum_eq_supportFun {n : ℕ} (k : Fin n) (z : EuclideanSpace ℝ (Fin n)) :
     (topKAbsSum k z : EReal) =
       VariationalAnalysis.supportFun (innerₗ _) (topKDualSet k) z := by
@@ -653,7 +655,7 @@ private lemma sortedL1DualBall_eq_halfspaceInter {n : ℕ} (lam : Fin n → ℝ)
   obtain ⟨S, σ, hS, heq⟩ := exists_signedIndicator_eq_topKAbsSum k z
   rw [← heq]; exact hz ⟨k, ⟨S, hS⟩, σ⟩
 
-/-- The dual unit ball $C_\lambda$ is a convex polyhedron (`eq:Clambda`). -/
+/-- The dual unit ball $C_\lambda$ is a convex polyhedron (Section 4, Eq. (8)). -/
 theorem isConvexPolyhedron_sortedL1DualBall {n : ℕ} (lam : Fin n → ℝ) :
     TauCeti.IsConvexPolyhedron (sortedL1DualBall lam) := by
   rw [sortedL1DualBall_eq_halfspaceInter lam]
@@ -696,8 +698,8 @@ private lemma sum_mul_eq_abel_sum {n : ℕ} (u v : Fin n → ℝ) :
             rw [← Finset.sum_filter, Finset.mul_sum]
             exact Finset.sum_congr rfl fun _ _ ↦ mul_comm _ _
 
-/-- The sorted $\ell_1$ regularizer $g$ equals the support function of $C_\lambda$ (`eq:Clambda`).
--/
+/-- The sorted $\ell_1$ regularizer $g$ equals the support function of $C_\lambda$
+(Section 4, Eq. (8)). -/
 theorem sortedL1Fun_eq_supportFun {n : ℕ} {lam : Fin n → ℝ}
     (hlam_anti : Antitone lam) (hlam_nonneg : ∀ i, 0 ≤ lam i) :
     sortedL1Fun lam = VariationalAnalysis.supportFun (innerₗ _) (sortedL1DualBall lam) := by
@@ -757,7 +759,7 @@ theorem sortedL1Fun_eq_supportFun {n : ℕ} {lam : Fin n → ℝ}
     exact h1.trans h2
 
 /-- The Fenchel conjugate of the sorted $\ell_1$ regularizer $g$ is the indicator function of
-$C_\lambda$ (`eq:Clambda`). -/
+$C_\lambda$ (Section 4, Eq. (8)). -/
 theorem fenchelConjugate_sortedL1Fun {n : ℕ} {lam : Fin n → ℝ}
     (hlam_anti : Antitone lam) (hlam_nonneg : ∀ i, 0 ≤ lam i) :
     TauCeti.fenchelConjugate (innerₗ _) (sortedL1Fun lam) =
@@ -767,7 +769,7 @@ theorem fenchelConjugate_sortedL1Fun {n : ℕ} {lam : Fin n → ℝ}
     (isConvexPolyhedron_sortedL1DualBall lam).convex
     (isConvexPolyhedron_sortedL1DualBall lam).isClosed
 
-/-- Argmax characterization of the subdifferential of $s_k$ (`eq:par=argmax`):
+/-- Argmax characterization of the subdifferential of $s_k$ (Section 4, Eq. (13)):
 $v \in \partial s_k(z)$ iff $v \in \mathrm{topKDualSet}\, k$ and $\langle v, z \rangle = s_k(z)$. -/
 theorem subdifferential_topKAbsSum_eq_argmax {n : ℕ} (k : Fin n)
     (z v : EuclideanSpace ℝ (Fin n)) :
@@ -836,8 +838,8 @@ theorem subdifferential_topKAbsSum_eq_argmax {n : ℕ} (k : Fin n)
       linarith [hdom w]
   · rintro ⟨hv, heq⟩ w; linarith [inner_le_topKAbsSum hv w]
 
-/-- Polyhedral normal-cone formula for $C_\lambda$ (`eq:Norsk`): at any $z \in C_\lambda$, the
-normal cone $N_{C_\lambda}(z)$ is the conic hull of $\bigcup_{k \in A(z)} \partial s_k(z)$.
+/-- Polyhedral normal-cone formula for $C_\lambda$ (Section 4, Eq. (9)): at any $z \in C_\lambda$,
+the normal cone $N_{C_\lambda}(z)$ is the conic hull of $\bigcup_{k \in A(z)} \partial s_k(z)$.
 Via polyhedral Farkas duality, this holds for arbitrary weight vectors `lam : Fin n → ℝ`. -/
 theorem normalCone_sortedL1DualBall_eq_cone_active {n : ℕ} {lam : Fin n → ℝ}
     {z : EuclideanSpace ℝ (Fin n)} (hz : z ∈ sortedL1DualBall lam) :
@@ -919,7 +921,7 @@ private lemma mem_topKStrictBelow_of_not_mem {n : ℕ} {k : Fin n}
   rw [mem_topKEqual_iff] at hE
   exact lt_of_le_of_ne hT hE
 
-/-- Explicit formula for $\partial s_k(z)$ when $|z|_{(k)} = 0$ (`eq:vstar`). -/
+/-- Explicit formula for $\partial s_k(z)$ when $|z|_{(k)} = 0$ (Section 4, Eq. (15)). -/
 theorem subdifferential_topKAbsSum_of_eq_zero {n : ℕ} {k : Fin n}
     {z : EuclideanSpace ℝ (Fin n)} (hzero : absSorted z k = 0) :
     TauCeti.subdifferential (innerₗ _) (fun w ↦ (topKAbsSum k w : EReal)) z =
@@ -953,7 +955,7 @@ theorem subdifferential_topKAbsSum_of_eq_zero {n : ℕ} {k : Fin n}
     rw [hinner_T, hsk]
     exact Finset.sum_congr rfl fun i hi ↦ by rw [hvT i hi, realSign_mul_self_eq_abs]
 
-/-- Explicit formula for $\partial s_k(z)$ when $|z|_{(k)} > 0$ (`eq:vstar2`). -/
+/-- Explicit formula for $\partial s_k(z)$ when $|z|_{(k)} > 0$ (Section 4, Eq. (16)). -/
 theorem subdifferential_topKAbsSum_of_pos {n : ℕ} {k : Fin n}
     {z : EuclideanSpace ℝ (Fin n)} (hpos : 0 < absSorted z k) :
     TauCeti.subdifferential (innerₗ _) (fun w ↦ (topKAbsSum k w : EReal)) z =
@@ -1044,7 +1046,7 @@ theorem subdifferential_topKAbsSum_of_pos {n : ℕ} {k : Fin n}
       Finset.sum_eq_zero fun i hi ↦ by rw [hvR i hi, zero_mul]
     rw [hiT, hiE, hiR, hsumE, add_zero]
 
-/-- Linear span of $\partial s_k(z)$ when $|z|_{(k)} = 0$ (`eq:spansk`, first branch):
+/-- Linear span of $\partial s_k(z)$ when $|z|_{(k)} = 0$ (Proposition 4.2, first branch):
 $\mathrm{span}\,\partial s_k(z) = \mathrm{span}(\{v_k\} \cup \{e_j : j \in E_k\})$ for any
 $v_k \in \partial s_k(z)$. -/
 theorem span_subdifferential_topKAbsSum_of_eq_zero {n : ℕ} {k : Fin n}
@@ -1129,7 +1131,7 @@ theorem span_subdifferential_topKAbsSum_of_eq_zero {n : ℕ} {k : Fin n}
       rw [hsingle]
       exact Submodule.sub_mem _ (Submodule.subset_span hw₁_mem) (Submodule.subset_span hw₀_mem)
 
-/-- Repaired boundary case of `eq:spansk`: when $|z|_{(k)} > 0$ and
+/-- Repaired boundary case of Proposition 4.2: when $|z|_{(k)} > 0$ and
 $k + 1 = |T_k| + |E_k|$ (0-indexed), $\partial s_k(z) = \{v_k\}$ is a singleton for any
 $v_k \in \partial s_k(z)$. -/
 theorem subdifferential_topKAbsSum_eq_singleton_of_pos_of_eq_card {n : ℕ} {k : Fin n}
@@ -1165,7 +1167,7 @@ theorem subdifferential_topKAbsSum_eq_singleton_of_pos_of_eq_card {n : ℕ} {k :
   ext v; simp only [Set.mem_singleton_iff]
   exact ⟨fun hv ↦ by ext i; rw [hdet v hv i, hdet vk hvk i], fun h ↦ h ▸ hvk⟩
 
-/-- Repaired boundary case of `eq:spansk`: when $|z|_{(k)} > 0$ and
+/-- Repaired boundary case of Proposition 4.2: when $|z|_{(k)} > 0$ and
 $k + 1 = |T_k| + |E_k|$ (0-indexed), $\mathrm{span}\,\partial s_k(z) = \mathrm{span}\{v_k\}$ for
 any $v_k \in \partial s_k(z)$. -/
 theorem span_subdifferential_topKAbsSum_of_pos_of_eq_card {n : ℕ} {k : Fin n}
@@ -1360,7 +1362,7 @@ private lemma topKEqual_basis_mem_span_subdiff {n : ℕ} {k : Fin n} {z : Euclid
     (Submodule.sub_mem _ (Submodule.subset_span hw₁_mem) (Submodule.subset_span hw₀_mem))
 
 /-- Linear span of $\partial s_k(z)$ when $|z|_{(k)} > 0$ and $k + 1 < |T_k| + |E_k|$ (0-indexed)
-(`eq:spansk`, second branch): for $m_k = \max E_k$ and any $v_k \in \partial s_k(z)$,
+(Proposition 4.2, second branch): for $m_k = \max E_k$ and any $v_k \in \partial s_k(z)$,
 $\mathrm{span}\,\partial s_k(z)$ is spanned by $v_k$ together with
 $e_j - (\mathrm{sign}(z_j)/\mathrm{sign}(z_{m_k})) e_{m_k}$ for $j \in E_k \setminus \{m_k\}$. -/
 theorem span_subdifferential_topKAbsSum_of_pos_of_lt_card {n : ℕ} {k : Fin n}
@@ -1397,7 +1399,7 @@ theorem span_subdifferential_topKAbsSum_of_pos_of_lt_card {n : ℕ} {k : Fin n}
     · exact Submodule.subset_span hvk
     · exact topKEqual_basis_mem_span_subdiff hpos hcard (Finset.mem_coe.mp hj)
 
-/-- Effective-subspace spanning formula for the sorted $\ell_1$ regularizer (`eq:gsk`):
+/-- Effective-subspace spanning formula for the sorted $\ell_1$ regularizer (Section 4, Eq. (10)):
 for antitone nonnegative weights $\lambda$ and $z \in C_\lambda$,
 $\mathrm{par}\,\partial g^*(z) =
 \mathrm{span}(\bigcup_{k \in A(z)} \mathrm{span}\,\partial s_k(z))$. -/

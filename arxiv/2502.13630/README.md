@@ -1,5 +1,7 @@
 # Formalization of *New Quantum Algorithm For Solving Linear System of Equations* (`arXiv:2502.13630`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Nhat A. Nghiem, *New Quantum Algorithm For Solving Linear
 System of Equations* (`arXiv:2502.13630`), proved entirely under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
@@ -9,7 +11,7 @@ System of Equations* (`arXiv:2502.13630`), proved entirely under standard Lean a
 - **Title**: *New Quantum Algorithm For Solving Linear System of Equations*
 - **Author(s)**: Nhat A. Nghiem
 - **Copyright**: Copyright © 2025 Nhat A. Nghiem (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.13630 (`arXiv:2502.13630`)
+- **Source**: https://arxiv.org/abs/2502.13630 (`arXiv:2502.13630v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -24,13 +26,6 @@ error-function approximation), and formally refutes the paper's headline **Theor
 (`thm: newlinearsolver`, `main.tex:512-517`) together with five specific technical claims in
 Sections 3–4 and Appendices C–D.
 
-## Refuted Key Results
-
-- **Theorem 1 (`thm: newlinearsolver`, `main.tex:512-517`, `arXiv:2502.13630`)** — refuted unconditionally by `Papers.arxiv_2502_13630.thm_newlinearsolver_refuted` and `Papers.arxiv_2502_13630.thm_newlinearsolver_tensor_refuted`, derived from the $\Omega(\sqrt{n})$ quantum query lower bound `Papers.arxiv_2502_13630.hardDiagSystem_query_lower_bound` on the $1$-sparse positive-definite diagonal family `Papers.arxiv_2502_13630.hardDiagSystem` via Ambainis's adversary theorem (`Cslib.Quantum.one_sub_two_mul_sqrt_mul_sqrt_le_two_mul_mul_sqrt_value`), paired with standing-hypothesis non-vacuity witness `Papers.arxiv_2502_13630.validLinearSystem_nonvacuous` (`Papers.arxiv_2502_13630.twoByTwoSystem`).
-
-Downstream results not formalized (depend on refuted Theorem 1): None (Theorem 1 is the sole main
-theorem of the paper; no numbered downstream theorems or corollaries follow it).
-
 ## Formalization Notes
 
 All observations below refer to the compiled source `main.tex`
@@ -39,16 +34,22 @@ standard Lean axioms in `Papers/arxiv_2502_13630/Refutations.lean`:
 
 1. **Theorem 1 (`thm: newlinearsolver`, `main.tex:512-517`, `arXiv:2502.13630`)**:
    On the $1$-sparse real symmetric positive-definite diagonal family
+   `Papers.arxiv_2502_13630.hardDiagSystem`,
    $A^{(z)} = \mathrm{diag}(1/2, \ldots, 1/(10\sqrt{n}), \ldots, 1/2)$ ($z \in \mathrm{Fin}\,n$,
    $n \ge 2$) with fixed right-hand side $\mathbf{b} = \frac{1}{\sqrt{n}}\mathbf{1}$, every
-   instance satisfies all standing hypotheses of Section 2 and shares the identical diagonal
+   instance satisfies all standing hypotheses of Section 2 (with standing-hypothesis non-vacuity
+   also witnessed by `Papers.arxiv_2502_13630.validLinearSystem_nonvacuous` via
+   `Papers.arxiv_2502_13630.twoByTwoSystem`) and shares the identical diagonal
    sparsity pattern (so any sparse location oracle is $z$-independent). Because
    $\lvert (A^{(z)})^{-1}\mathbf{b}\rangle$ places squared weight at least $25/26$ on basis state
-   $\lvert z\rangle$, Ambainis's adversary theorem forces at least $\sqrt{n - 1}/8$ queries to
-   the entry oracle (`Papers.arxiv_2502_13630.hardDiagSystem_query_lower_bound`), refuting any
-   $\mathcal{O}(s^2 \delta^{-1}(\log n + s^2)\log^{3.5}(s/\delta))$ upper bound
+   $\lvert z\rangle$, Ambainis's adversary theorem
+   (`Cslib.Quantum.one_sub_two_mul_sqrt_mul_sqrt_le_two_mul_mul_sqrt_value`) forces at least
+   $\sqrt{n - 1}/8$ queries to the entry oracle
+   (`Papers.arxiv_2502_13630.hardDiagSystem_query_lower_bound`), refuting any
+   $\mathcal{O}(s^2 \delta^{-1}(\log n + s^2)\log^{3.5}(s/\delta))$ upper bound unconditionally
    (`Papers.arxiv_2502_13630.thm_newlinearsolver_refuted`,
-   `Papers.arxiv_2502_13630.thm_newlinearsolver_tensor_refuted`).
+   `Papers.arxiv_2502_13630.thm_newlinearsolver_tensor_refuted`). No numbered downstream
+   theorems or corollaries depend on Theorem 1 (it is the sole main theorem of the paper).
 
 2. **Section 3 regularized objective minimizer (`main.tex:224, 380`, `arXiv:2502.13630`)**:
    Minimizing $f(\mathbf{x}) = \frac{1}{2}\Vert\mathbf{x}\Vert^2 + \frac{1}{2}\Vert A\mathbf{x} - \mathbf{b}\Vert^2$

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
-   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v1),
+   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v2),
    https://arxiv.org/abs/2506.18405. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module formalizes the equal-block contiguous generalization strategy (`Generalize-Ind`) and
 equivalence-class utility lower and upper bounds when the quasi-identifier and sensitive-attribute
-random variables are independent in `arXiv:2506.18405v1` under standard Lean axioms.
+random variables are independent in `arXiv:2506.18405v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ random variables are independent in `arXiv:2506.18405v1` under standard Lean axi
 ## Source correspondence
 
 * `approx-anon.tex` (`sec:utility`, `alg:generalize-ind`, `eq:gen-ind`, `lem:lower`, `remark:1`,
-  `cor:lower`) in `arXiv:2506.18405v1`.
+  `cor:lower`) in `arXiv:2506.18405v2`.
 -/
 
 public section

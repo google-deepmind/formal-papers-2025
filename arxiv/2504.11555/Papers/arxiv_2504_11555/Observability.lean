@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Sunmook Choi, Yassir Jedra,
    Maryam Fazel, Sarah Dean, "Sub-optimality of the Separation Principle for Quadratic Control
-   from Bilinear Observations", arXiv:2504.11555, https://arxiv.org/abs/2504.11555. Original
+   from Bilinear Observations", arXiv:2504.11555v2, https://arxiv.org/abs/2504.11555. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2504_11555.Defs
 # Input-Dependent Observability, Bounded Kalman Covariance, and Counterexamples
 
 Formalization of Section 3.2, Section 4.3, Section 5.1, and sharp boundary counterexamples
-from `newfile.tex` (`arXiv:2504.11555`):
+from `newfile.tex` (`arXiv:2504.11555v2`):
 
 1. **Input-dependent observability (Section 3.2)**: `IsUniformlyCompletelyObservableInput`
    (Definition 3), bounded Kalman covariance (Lemma 2), and unbounded-input counterexample.
@@ -46,18 +46,18 @@ from `newfile.tex` (`arXiv:2504.11555`):
   `doubleInt_kalmanGain_zero_input`, `doubleInt_unbounded_cov_zero_input`,
   `orthBench_wellPosed_and_observable`, `orthBench_bounded_cov`.
 
-## Source correspondence & errata
+## Source correspondence
 
-- `\label{def:observability cond}` & `\label{lemma:bounded error covariance}`:
+- Definition 3 (`newfile.tex:1368-1371`) & Lemma 2 (`newfile.tex:1375-1377`):
   requires $\sup_t \|u_t\| \le c_U < \infty$ (`exists_lt_norm_bilinearKalmanCov_unbounded_inputs`).
-- `\label{prop:perpendicular}` & `\label{proof of proposition perp}`: Frobenius orthogonality
-  $\mathrm{tr}((C_0^\perp)^\top C_k) = 0$ is insufficient
+- Proposition 1 (`newfile.tex:1391-1394`) & Sec. 4.3 (`newfile.tex:1555-1576`): Frobenius
+  orthogonality $\mathrm{tr}((C_0^\perp)^\top C_k) = 0$ is insufficient
   (`prop_perpendicular_frobenius_counterexample`); `colSpaceOrthProj` repairs Proposition 1
   (`exists_norm_bilinearKalmanCov_le_of_colSpace_orthogonal_observable`).
-- `\label{thrm:nonlinear special case}` & `\label{eqn: f of zero expression}`: equality makes
+- Theorem 2 (`newfile.tex:1342-1356`) & Eq. `(4.27)` (`newfile.tex:1500-1501`): equality makes
   $u_0^{\mathrm{LQG}}$ unique (`thm2_equality_uniqueness_counterexample`); $C_1 < 0$ requires
   $|C_1|$ (`thm2_negative_C1_counterexample`).
-- Section 5.1: `scalarBench_*`, `doubleInt_*`, `orthBench_*`.
+- Section 5.1 (`newfile.tex:1685-1731`): `scalarBench_*`, `doubleInt_*`, `orthBench_*`.
 -/
 
 public section
@@ -98,7 +98,7 @@ lemma isUniformlyCompletelyObservableInput_def (A : Matrix n n ℝ) (C₀ : Matr
 
 /-- Equivalence of `IsUniformlyCompletelyObservableInput` with the expanded Gramian lower bound
 $\sum_{k=0}^{|n|-1} (A^k)^\top C(u_{\ell+k})^\top C(u_{\ell+k}) A^k - \delta I \succ 0$. -/
-@[simp, grind =]
+@[grind =]
 lemma isUniformlyCompletelyObservableInput_iff {A : Matrix n n ℝ} {C₀ : Matrix m n ℝ}
     {C : p → Matrix m n ℝ} {u : ℕ → p → ℝ} :
     IsUniformlyCompletelyObservableInput A C₀ C u ↔
@@ -152,7 +152,7 @@ def unboundedObsCounterexampleC₀ : Matrix (Fin 1) (Fin 2) ℝ := 0
 lemma unboundedObsCounterexampleC₀_def :
     unboundedObsCounterexampleC₀ = (0 : Matrix (Fin 1) (Fin 2) ℝ) := by rfl
 
-/-- Bilinear observation slopes $C_0 = [1, 0]$ and $C_1 = [0, 1]$ in $\mathbb{R}^{1 \times 2}$ for
+/-- Bilinear observation slopes `C 0 = [1, 0]` and `C 1 = [0, 1]` in $\mathbb{R}^{1 \times 2}$ for
 the unbounded-input sharpness counterexample to Lemma 2. -/
 def unboundedObsCounterexampleC : Fin 2 → Matrix (Fin 1) (Fin 2) ℝ
   | 0 => Matrix.of fun _ ↦ ![1, 0]
@@ -468,7 +468,7 @@ section Theorem2EqualityBoundary
 
 /-- Scalar stage-$0$ Bellman minimization objective
 $f_0(u) = \alpha u^2 + 2 \beta \hat{x}_0 u + \frac{\gamma}{(C_0 + C_1 u)^2 + \kappa}$
-from Equation (12) (`\label{eqn: f of zero expression}`) of `arXiv:2504.11555`. -/
+from Eq. `(4.27)` (`newfile.tex:1500-1501`) of `arXiv:2504.11555v2`. -/
 noncomputable def thm2Stage0Objective (α β γ κ C₀ C₁ xhat₀ u : ℝ) : ℝ :=
   α * u ^ 2 + 2 * β * xhat₀ * u + γ / ((C₀ + C₁ * u) ^ 2 + κ)
 

@@ -21,7 +21,7 @@ in Capital Markets* (`arXiv:2503.23221v1`), verifying each repair documented in
 `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open Finset MeasureTheory ProbabilityTheory Set
 open scoped BigOperators Matrix NNReal
@@ -81,8 +81,7 @@ theorem oneStateBetaLaw_secondMoment : jumpSecondMoment oneStateBetaLaw 0 = 3 / 
 
 /-- **Erratum 1 counterexample**: on a genuine one-state `Beta(2, 20)` PDMP with `λ_0 = 2` and
 initial record `r = 0`, at `t = 1` the true conditional mean `m(1, 0, 0) = 1 - e^{-2/11}` differs
-strictly from `1 - e^{-1/11}` (Equation `\label{ec: primer momento 1-s}` in §3.1.1, which omits
-`\lambda_{\nu_0}`). -/
+strictly from `1 - e^{-1/11}` (Eq. (17) in §3.1.1, which omits `\lambda_{\nu_0}`). -/
 theorem erratum_oneState_mean_missing_lambda :
     let m := condMean oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
       oneStateMatrix_mem_rowStochastic oneStateBetaLaw isProbabilityMeasure_oneStateBetaLaw
@@ -102,8 +101,7 @@ theorem erratum_oneState_mean_missing_lambda :
   rw [hm_eq, oneStateBetaLaw_mean] at hbad
   norm_num [div_eq_mul_inv, ← Real.exp_neg] at hbad
 
-/-- **Erratum 2 counterexample**: in Proposition 2 (`\label{prop.1.3}`, Equations
-`\label{ec: Varianza}`), putting `-\Lambda` inside the
+/-- **Erratum 2 counterexample**: in Proposition 2 (Eq. (22)), putting `-\Lambda` inside the
 product `H_{\text{err}} = \Lambda Q (I - 2M + M_2 - \Lambda)` differs from the true generator
 `H = \Lambda Q (I - 2M + M_2) - \Lambda` whenever `Q \Lambda \neq \Lambda`, and negating the
 exponent inside `\int_0^t e^{-H(t-s)} \Lambda Q \mu_2 \, ds` produces an integral exceeding `1`
@@ -171,21 +169,58 @@ theorem erratum_proposition2_matrixH_and_duhamel_sign :
 
 /-- **Erratum 3 counterexample**: on a genuine one-state `Beta(2, 20)` PDMP with `λ_0 = 2`,
 `m_2(0, r, 0) = r^2` whereas `m_2(0, 1/2, 0) = 1/4 ≠ 1/2` (contrasting with the initial condition
-`m_2(0, r, \nu_0) = r` written in §3.2.2), and the one-state second moment `m_2(1, 0, 0)` differs
-strictly from the unscaled expression omitting `b = 2\lambda(\mu - \mu_2)` and `\lambda` in
-`\label{eq: lim_var}`. -/
+`m_2(0, r, \nu_0) = r` written in §3.2.2), and the one-state second moment
+`m_2(1, 0, 0) = 1 - 2e^{-2/11} + e^{-86/253}` differs strictly from the printed Eq. (30)
+expression `(a + b) / c + (r - 1) / ((c - \mu) e^{c t}) +
+(r^2 - (a + b) / c - (r - 1) / (c - \mu)) / e^{c t}` in §3.2.1. -/
 theorem erratum_secondMoment_initial_and_oneState :
-    condSecondMoment oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
+    let m20 := condSecondMoment oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
       oneStateMatrix_mem_rowStochastic oneStateBetaLaw isProbabilityMeasure_oneStateBetaLaw
-      0 (1 / 2) 0 = 1 / 4 ∧
-    (condSecondMoment oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
+      0 (1 / 2) 0
+    let m21 := condSecondMoment oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
       oneStateMatrix_mem_rowStochastic oneStateBetaLaw isProbabilityMeasure_oneStateBetaLaw
-      0 (1 / 2) 0 : ℝ) ≠ 1 / 2 := by
+      1 0 0
+    let μ := jumpMean oneStateBetaLaw 0
+    let μ₂ := jumpSecondMoment oneStateBetaLaw 0
+    let lam0 := oneStateBetaRates 0
+    let a := lam0 * μ₂
+    let b := 2 * lam0 * (μ - μ₂)
+    let c := lam0 * (2 * μ - μ₂)
+    m20 = 1 / 4 ∧ (m20 : ℝ) ≠ 1 / 2 ∧
+      m21 = 1 - 2 * Real.exp (-(2 / 11 : ℝ)) + Real.exp (-(86 / 253 : ℝ)) ∧
+      m21 ≠ (a + b) / c + (0 - 1) / ((c - μ) * Real.exp (c * 1)) +
+        ((0 : ℝ) ^ 2 - (a + b) / c - (0 - 1) / (c - μ)) / Real.exp (c * 1) := by
   have h0 := condSecondMoment_zero oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
     oneStateMatrix_mem_rowStochastic oneStateBetaLaw isProbabilityMeasure_oneStateBetaLaw
     oneStateBetaLaw_support_Icc (r := 1 / 2) ⟨by norm_num, by norm_num⟩ (0 : Fin 1)
   norm_num at h0
-  exact ⟨h0, by linarith⟩
+  have h1 := condSecondMoment_oneState_eq oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
+    oneStateMatrix_mem_rowStochastic oneStateBetaLaw isProbabilityMeasure_oneStateBetaLaw
+    oneStateBetaLaw_support_Icc (t := 1) zero_le_one (r := 0) ⟨le_rfl, zero_le_one⟩ (0 : Fin 1)
+  rw [oneStateBetaRates, oneStateBetaLaw_mean, oneStateBetaLaw_secondMoment] at h1
+  have h1_eq : condSecondMoment oneStateBetaRates oneStateBetaRates_pos oneStateMatrix
+      oneStateMatrix_mem_rowStochastic oneStateBetaLaw isProbabilityMeasure_oneStateBetaLaw
+      1 0 0 = 1 - 2 * Real.exp (-(2 / 11 : ℝ)) + Real.exp (-(86 / 253 : ℝ)) := by
+    norm_num at h1
+    exact h1
+  refine ⟨h0, by linarith, h1_eq, fun hbad ↦ ?_⟩
+  rw [h1_eq, oneStateBetaRates, oneStateBetaLaw_mean, oneStateBetaLaw_secondMoment] at hbad
+  have hprinted :
+      ((2 * (3 / 253 : ℝ) + 2 * 2 * (1 / 11 - 3 / 253)) / (2 * (2 * (1 / 11) - 3 / 253)) +
+        (0 - 1) / ((2 * (2 * (1 / 11) - 3 / 253) - 1 / 11) *
+          Real.exp (2 * (2 * (1 / 11) - 3 / 253) * 1)) +
+        ((0 : ℝ) ^ 2 - (2 * (3 / 253) + 2 * 2 * (1 / 11 - 3 / 253)) /
+          (2 * (2 * (1 / 11) - 3 / 253)) -
+          (0 - 1) / (2 * (2 * (1 / 11) - 3 / 253) - 1 / 11)) /
+          Real.exp (2 * (2 * (1 / 11) - 3 / 253) * 1)) =
+      1 - Real.exp (-(86 / 253 : ℝ)) := by
+    norm_num [Real.exp_neg]
+    field_simp
+    ring
+  rw [hprinted] at hbad
+  have hlt : Real.exp (-(86 / 253 : ℝ)) < Real.exp (-(2 / 11 : ℝ)) :=
+    Real.exp_lt_exp.mpr (by norm_num)
+  linarith
 
 /-- **Erratum 4 counterexample**: in Section 3.1.2 (`Table 1`), the jump distributions are
 `G_0 = Beta(2, 20)` and `G_1 = Beta(2, 30)`, whose true expected values are `1/11` and `1/16`,

@@ -18,7 +18,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Asymptotic Normality and Optimal Variance Attainment (`arXiv:2504.03560`, Section 5.3)
 
 This module formalizes the main asymptotic normality theorems of
-*Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v2`, Section 5.3 &
+*Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v3`, Section 5.3 &
 Appendix D):
 1. `sigmaGStarMatrix` and `sigmaHStarMatrix`: asymptotic covariance matrices
    $\Sigma_G^\star = Q^\dagger \mathrm{Var}_{\mathbb{P}_{\mu^\star}}(G_{\mu^\star}) Q^\dagger$

@@ -10,7 +10,6 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_25455.Defs
 public import PaperLib.RingTheory.Derivation.Ideal
 public import Mathlib.Algebra.Polynomial.Derivation
 public import Mathlib.LinearAlgebra.Dimension.Finrank
@@ -23,6 +22,7 @@ import Mathlib.LinearAlgebra.Dimension.Free
 import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 import Mathlib.SetTheory.Cardinal.Aleph
+import Papers.arxiv_2510_25455.Defs
 
 /-!
 # Differential Countable Separation Property and Theorem 3 (`T:stadD`, `Lbslr1`)

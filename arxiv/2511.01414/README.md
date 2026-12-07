@@ -1,13 +1,15 @@
-# On the Computability of Finding Capacity-Achieving Codes (`arXiv:2511.01414v1`)
+# On the Computability of Finding Capacity-Achieving Codes (`arXiv:2511.01414v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Angelos Gkekas, Nikos A. Mitsiou, Ioannis Souldatos, and George K.
 Karagiannidis, *"On the Computability of Finding Capacity-Achieving Codes"*
-(`arXiv:2511.01414v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2511.01414v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero `sorry`s.
 
 ## Formalization Notes
 
-The following three minor indexing and indexing-order discrepancies in `main.tex` (`arXiv:2511.01414v1`) were identified and repaired during formalization, with compiling Lean counterexamples and adjusted formulations in `Papers.arxiv_2511_01414.ErrataAndWitnesses` and `Papers.arxiv_2511_01414.CapacityAchievingCodes`.
+The following three minor indexing and indexing-order discrepancies in `main.tex` (`arXiv:2511.01414v2`) were identified and repaired during formalization, with compiling Lean counterexamples and adjusted formulations in `Papers.arxiv_2511_01414.ErrataAndWitnesses` and `Papers.arxiv_2511_01414.CapacityAchievingCodes`.
 
 ### 1. Missing Sequence Projection in `\FindCode` (`main.tex` lines 1522–1527, Eq. (200))
 
@@ -44,7 +46,7 @@ The following three minor indexing and indexing-order discrepancies in `main.tex
 - **Title**: *On the Computability of Finding Capacity-Achieving Codes*
 - **Author(s)**: Angelos Gkekas, Nikos A. Mitsiou, Ioannis Souldatos, George K. Karagiannidis
 - **Copyright**: Copyright © 2025 Angelos Gkekas, Nikos A. Mitsiou, Ioannis Souldatos, George K. Karagiannidis (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.01414 (`arXiv:2511.01414v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2511.01414 (`arXiv:2511.01414v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -52,7 +54,7 @@ The following three minor indexing and indexing-order discrepancies in `main.tex
 ## Scope
 
 This formalization covers all definitions, lemmata, theorems, algorithms, extensions, and
-appendix constructions of `arXiv:2511.01414v1` under standard Lean axioms:
+appendix constructions of `arXiv:2511.01414v2` under standard Lean axioms:
 
 - **Recursion theory and Gödel encodings (Section III.A)**: $n$-ary partial functions `PartFn`,
   composition, primitive recursion, unbounded minimization, closure properties of primitive
@@ -92,7 +94,7 @@ and `RatInterpolation` are documented with compiling Lean counterexamples and ad
 
 ## Module Structure
 
-| Module | Source Section (`arXiv:2511.01414v1`) | Contents |
+| Module | Source Section (`arXiv:2511.01414v2`) | Contents |
 |:--- |:--- |:--- |
 | `Papers.arxiv_2511_01414` | Umbrella | Public root import of all modules |
 | `Papers.arxiv_2511_01414.RecursionAndEncodings` | Section III.A | Partial functions, primitive/$\mu$-recursion, closure lemmata, prime-power Gödel encodings |

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lilith Orion Hafner, Adriano Meligrana,
    "Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision
-   Weights", arXiv:2506.14062 (v1), https://arxiv.org/abs/2506.14062. Original paper copyright
+   Weights", arXiv:2506.14062 (v2), https://arxiv.org/abs/2506.14062. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes incremental dynamic weight deletions and insertions on `EBUSSampler`, Appendix B banded
 summary restoration under downward global shifts, amortized $O(1)$ update work, dynamic $O(n)$
-space preservation, and $O(n)$ single-pass construction (`arXiv:2506.14062v1`) in Lean with standard
+space preservation, and $O(n)$ single-pass construction (`arXiv:2506.14062v2`) in Lean with standard
 Lean axioms.
 
 ## Main declarations

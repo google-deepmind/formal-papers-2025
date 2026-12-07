@@ -32,19 +32,19 @@ import TauCeti.NumberTheory.SumPrimePow
 Formalization of Section 2 of Yoonbok Lee and Łukasz Pańkowski, *Universality of the zeta
 function in short intervals* (`arXiv:2502.15364v1`, *The Ramanujan Journal*, 2025):
 
-* `exists_norm_riemannZetaLog_le_of_zeroFree_rect` (**Lemma 2.1a**, `\label{lemma GS}`):
+* `exists_norm_riemannZetaLog_le_of_zeroFree_rect` (**Lemma 2.1a**, Section 2, lines 117–123):
   $\|\mathcal{L}_\zeta(\sigma + i\xi)\| \ll \log |t| \log(e / (\sigma - \sigma_0))$ on a
   zero-free rectangle $\sigma_0 < \mathrm{Re}(z) \le 1$, $|\mathrm{Im}(z) - t| \le y + 2$.
-* `exists_norm_riemannZetaLog_sub_vonMangoldt_sum_le` (**Lemma 2.1b**, `\label{lemma GS}`):
+* `exists_norm_riemannZetaLog_sub_vonMangoldt_sum_le` (**Lemma 2.1b**, Section 2, lines 117–123):
   truncated Perron approximation of $\mathcal{L}_\zeta(\sigma + it)$ by
   $\sum_{1 \le n \le y} \Lambda(n) n^{-\sigma - it} (\log n)^{-1}$ with error
   $O((\log |t|) (\sigma_1 - \sigma_0)^{-2} y^{\sigma_1 - \sigma})$.
 * `exists_norm_sum_prime_eulerLog_sub_vonMangoldt_le`,
-  `exists_norm_sum_prime_eulerLog_sub_vonMangoldt_le_of_le` (`\eqref{eqn:prime sum difference}`):
+  `exists_norm_sum_prime_eulerLog_sub_vonMangoldt_le_of_le` (Eq. (4)):
   prime-power tail comparison with $-\sum_{p \le Y} \log(1 - p^{-s})$.
 * `exists_riemannZetaLog_shortDirichletPoly_of_rh` and
   `exists_riemannZetaLog_shortDirichletPoly`
-  (**Lemma 2.2**, `\label{lem:shortDirichletpoly}`, standard Lean axioms):
+  (**Lemma 2.2**, Section 2, lines 127–132, standard Lean axioms):
   conditional short Dirichlet polynomial approximation under explicit `RiemannHypothesis` for
   $Y = (\log T)^A$ with error $O((\log T)^{1 + A(1/2 - \sigma_1)} (\log \log T)^2)$.
 
@@ -934,7 +934,7 @@ theorem exists_norm_riemannZetaLog_sub_vonMangoldt_sum_le : ∃ C : ℝ, 0 < C �
     (100 * (Ca + 1)) * (Real.log |t| / (σ₁ - σ₀) ^ 2) * y ^ (σ₁ - σ) +
       400 * (Real.log |t| / (σ₁ - σ₀) ^ 2) * y ^ (σ₁ - σ) by ring]
 
-/-! ### 3. Prime-Power Tail Conversion (`\eqref{eqn:prime sum difference}`) -/
+/-! ### 3. Prime-Power Tail Conversion (Eq. (4)) -/
 
 /-- Weighted Abel-summation bound `∑_{K ≤ p ≤ M} (log p) / p^α ≤ (8/(α-1)) (K-1)^(1-α)`. -/
 private lemma abel_sum_prime_log_rpow_neg_le {K M : ℕ} (hK : 2 ≤ K) {α : ℝ}
@@ -1369,7 +1369,7 @@ theorem exists_riemannZetaLog_shortDirichletPoly_of_rh : RiemannHypothesis →
   nlinarith
 
 /-- Conditional short Dirichlet polynomial approximation for `riemannZetaLog`
-(**Lemma 2.2**, `\label{lem:shortDirichletpoly}`) under explicit `(hRH : RiemannHypothesis)` and
+(**Lemma 2.2**, Section 2, lines 127–132) under explicit `(hRH : RiemannHypothesis)` and
 standard Lean axioms. -/
 theorem exists_riemannZetaLog_shortDirichletPoly
     (hRH : RiemannHypothesis)

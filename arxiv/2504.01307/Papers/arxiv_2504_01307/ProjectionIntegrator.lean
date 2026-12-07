@@ -91,7 +91,7 @@ time-symmetry for projected one-step flows.
 
 ## Formalization Notes
 
-* Section 3, Remark 3.3 (arXiv:2504.01307v1, lines 290–291) states without proof that if the
+* Section 3, Remark 3.3 (arXiv:2504.01307v2, lines 290–291) states without proof that if the
   discrete variational derivatives `δℋ_i / δ(u^{k+1}, u^k)` and the underlying one-step flow `ψ_h`
   are both symmetric (`ψ_{-h} ∘ ψ_h = id`), then `u^{k+1} = u^k + 𝓟(u^{k+1}, u^k)(ψ_h(u^k) - u^k)`
   is symmetric as well. Because `ψ_h(u^k) - u^k` evaluates `ψ_h` asymmetrically at `u^k` alone

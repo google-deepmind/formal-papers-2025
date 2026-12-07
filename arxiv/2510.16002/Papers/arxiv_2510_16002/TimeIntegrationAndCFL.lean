@@ -62,7 +62,7 @@ axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16002
 
@@ -75,7 +75,7 @@ variable {E : Type*} [AddCommMonoid E] [Module ℝ E]
 for $u' = L(u)$:
 $$u^{(1)} = u_0 + \Delta t \, L(u_0), \qquad
 u^{n+1} = \frac{1}{2} u_0 + \frac{1}{2}\big(u^{(1)} + \Delta t \, L(u^{(1)})\big).$$ -/
-noncomputable def tvdRK2Step (L : E → E) (Δt : ℝ) (u₀ : E) : E :=
+@[expose] noncomputable def tvdRK2Step (L : E → E) (Δt : ℝ) (u₀ : E) : E :=
   let u₁ := u₀ + Δt • L u₀
   (1 / 2 : ℝ) • u₀ + (1 / 2 : ℝ) • (u₁ + Δt • L u₁)
 
@@ -112,7 +112,7 @@ for $u' = L(u)$:
 $$u^{(1)} = u_0 + \Delta t \, L(u_0), \quad
 u^{(2)} = \frac{3}{4} u_0 + \frac{1}{4}\big(u^{(1)} + \Delta t \, L(u^{(1)})\big), \quad
 u^{n+1} = \frac{1}{3} u_0 + \frac{2}{3}\big(u^{(2)} + \Delta t \, L(u^{(2)})\big).$$ -/
-noncomputable def tvdRK3Step (L : E → E) (Δt : ℝ) (u₀ : E) : E :=
+@[expose] noncomputable def tvdRK3Step (L : E → E) (Δt : ℝ) (u₀ : E) : E :=
   let u₁ := u₀ + Δt • L u₀
   let u₂ := (3 / 4 : ℝ) • u₀ + (1 / 4 : ℝ) • (u₁ + Δt • L u₁)
   (1 / 3 : ℝ) • u₀ + (2 / 3 : ℝ) • (u₂ + Δt • L u₂)
@@ -241,7 +241,7 @@ section SphericalCFL
 widths $\Delta\theta, \Delta\varphi$, water height $h$, and velocities $(u_\theta, u_\varphi)$:
 $$\tau_i = \frac{R \, \Delta\theta \, \Delta\varphi \, \cos\varphi}
 {(|u_\theta| + \sqrt{g h})\Delta\varphi + (|u_\varphi| + \sqrt{g h})\Delta\theta}.$$ -/
-noncomputable def sphericalCellCFL (P : SphericalParams) (dθ dφ φ h uθ uφ : ℝ) : ℝ :=
+@[expose] noncomputable def sphericalCellCFL (P : SphericalParams) (dθ dφ φ h uθ uφ : ℝ) : ℝ :=
   P.R * dθ * dφ * Real.cos φ /
     ((|uθ| + Real.sqrt (P.g * h)) * dφ + (|uφ| + Real.sqrt (P.g * h)) * dθ)
 
@@ -272,7 +272,7 @@ theorem sphericalCellCFL_nonneg (P : SphericalParams) {dθ dφ φ : ℝ} (h uθ 
       (mul_nonneg (add_nonneg (abs_nonneg uφ) (Real.sqrt_nonneg _)) hdθ))
 
 /-- Global spherical CFL time step $\Delta t = \mathrm{CFL} \min_i \tau_i$ over `Fin N`. -/
-noncomputable def sphericalCFLStep (P : SphericalParams) (cfl dθ dφ : ℝ)
+@[expose] noncomputable def sphericalCFLStep (P : SphericalParams) (cfl dθ dφ : ℝ)
     {N : ℕ} [NeZero N] (φ h uθ uφ : Fin N → ℝ) : ℝ :=
   cfl * Finset.univ.inf' Finset.univ_nonempty
     (fun i ↦ sphericalCellCFL P dθ dφ (φ i) (h i) (uθ i) (uφ i))
@@ -319,13 +319,13 @@ section SchemeVariants
 
 /-- Zero local geostrophic velocity coefficient tuple `(u_0, u_1, u_2, v_0, v_1) = 0` defining the
 second-order non-asymptotically well-balanced comparison scheme `Geos-NAWB2` (Section 5). -/
-def geosNAWB2Coeffs : Fin 5 → ℝ := 0
+@[expose] def geosNAWB2Coeffs : Fin 5 → ℝ := 0
 lemma geosNAWB2Coeffs_def : geosNAWB2Coeffs = 0 := rfl
 @[simp, grind =] lemma geosNAWB2Coeffs_apply (k : Fin 5) : geosNAWB2Coeffs k = 0 := rfl
 
 /-- Five-component vector representation `(u_0, u_1, u_2, v_0, v_1)` of `localCoeffs2` used in the
 second-order asymptotically well-balanced scheme `Geos-AWB2`. -/
-noncomputable def geosAWB2CoeffsVec (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) : Fin 5 → ℝ :=
+@[expose] noncomputable def geosAWB2CoeffsVec (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) : Fin 5 → ℝ :=
   let c := localCoeffs2 dθ dφ uθ σuφ; ![c.1, c.2.1, c.2.2.1, c.2.2.2.1, c.2.2.2.2]
 
 lemma geosAWB2CoeffsVec_def (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) :
@@ -334,7 +334,7 @@ lemma geosAWB2CoeffsVec_def (dθ dφ : ℝ) (uθ σuφ : Fin 5 → ℝ) :
 
 /-- Zero quadratic local geostrophic velocity coefficient pair `(u, v) = (0, 0)` defining the
 third-order non-asymptotically well-balanced comparison scheme `Geos-NAWB3` (Section 5). -/
-def geosNAWB3Coeffs : (Fin 6 → ℝ) × (Fin 6 → ℝ) := (0, 0)
+@[expose] def geosNAWB3Coeffs : (Fin 6 → ℝ) × (Fin 6 → ℝ) := (0, 0)
 lemma geosNAWB3Coeffs_def : geosNAWB3Coeffs = (0, 0) := rfl
 @[simp, grind =] lemma geosNAWB3Coeffs_fst : geosNAWB3Coeffs.1 = 0 := rfl
 @[simp, grind =] lemma geosNAWB3Coeffs_snd : geosNAWB3Coeffs.2 = 0 := rfl
@@ -345,7 +345,7 @@ theorem geosNAWB3Coeffs_isDivFree : IsDivFreeCoeffs3 geosNAWB3Coeffs.1 geosNAWB3
 
 /-- Projected null-divergence quadratic velocity coefficient pair `cwenoDivFreeCoeffs3 u' v'` used
 in the third-order asymptotically well-balanced scheme `Geos-AWB3`. -/
-noncomputable def geosAWB3Coeffs (u' v' : Fin 6 → ℝ) : (Fin 6 → ℝ) × (Fin 6 → ℝ) :=
+@[expose] noncomputable def geosAWB3Coeffs (u' v' : Fin 6 → ℝ) : (Fin 6 → ℝ) × (Fin 6 → ℝ) :=
   cwenoDivFreeCoeffs3 u' v'
 lemma geosAWB3Coeffs_def (u' v' : Fin 6 → ℝ) :
     geosAWB3Coeffs u' v' = cwenoDivFreeCoeffs3 u' v' := rfl

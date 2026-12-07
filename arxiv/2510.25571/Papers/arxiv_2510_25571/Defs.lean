@@ -48,7 +48,7 @@ built directly on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers (`Matr
 ## Source correspondence
 
 - `inverse-arxiv.tex`, lines 470–488, 594–674, 779–805, 906–945,
-  982–997, 1410–1428, and 1922–1958 (`tab:notation-main`).
+  982–997, 1410–1428, and 1922–1958 (Appendix H, Notation table).
 
 ## Formalization notes
 
@@ -281,7 +281,7 @@ section PCGDefs
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
 
 /-- Low-rank-plus-regularization preconditioner `M = (Ã⁻¹)_p + τ U_⊥ U_⊥ᵀ` from Appendix B
-(`App: PTS`, equation at line 1412), where
+(equation at line 1412), where
 `U_⊥ U_⊥ᵀ = 1 - (Ã⁻¹)_p * ((Ã⁻¹)_p).pinv` is the orthogonal projection onto
 `(range ((Ã⁻¹)_p))ᗮ`. -/
 noncomputable def lowRankRegPrecond (Atil : Matrix ι ι ℝ) (p : ℕ) (τ : ℝ) : Matrix ι ι ℝ :=

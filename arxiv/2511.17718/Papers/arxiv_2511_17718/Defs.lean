@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Synchronous Random-Access Model, Region Partitions, and Generalized Error Performance
 
 Core carriers and error-performance definitions for Section II of Mirhosseini and
-Luo (`arXiv:2511.17718v1`):
+Luo (`arXiv:2511.17718v2`):
 
 - Decoder output decisions (`decoded` vs `collision`) and three-region coding-space partitions
   `(R, R̂, R_c)` into operation, operation-margin, and collision regions, together with the induced
@@ -53,7 +53,7 @@ Luo (`arXiv:2511.17718v1`):
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Section II (`\label{Sec1}`, lines 73–88): `RegionPartition`,
   `CodeEnsemble`, `syncReceiverCondErr`, `syncGEP`, `syncAvgGEP`.
 - Section II-A (lines 97–112): `subPartition12`,
@@ -376,7 +376,7 @@ end RegionErrorAPI
 
 /-- Conditional error probability of a decision rule `dec : Ω → DecoderDecision β` under output
 distribution `outLaw : PMF Ω`, coding vector `g`, region partition `P`, and true target `target`.
-Matches Eqs. (1), (4), (14), and (21) of `arXiv:2511.17718v1`. -/
+Matches Eqs. (1), (4), (14), and (21) of `arXiv:2511.17718v2`. -/
 def regionCondErr {α β Ω : Type*} [Fintype Ω] (P : RegionPartition α) (g : α) (target : β)
     (outLaw : PMF Ω) (rule : Ω → DecoderDecision β) : ℝ := by
   classical

@@ -49,23 +49,21 @@ convective (Robin), Dirichlet, or Neumann boundary conditions at the fixed face 
 ## Source correspondence
 
 `BoNaSeTa-SubmittedToArXiv-8Feb25.tex` (`arXiv:2502.05545v1`), Section 2:
-- Eqs. (2.1)–(2.13) (`\label{EcCalor-Fase3}`–`\label{neumann}`): `StefanParams`,
-  `IsThreePhaseParams`, `IsThreePhaseStefanBase`, `HasConvectiveBC`, `HasDirichletBC`,
-  `HasNeumannBC`, `piecewiseTemp`.
-- Eqs. (2.14)–(2.18) (`\label{v3}`–`\label{w1}`): `IsSimilarityAnsatz`.
-- Eqs. (2.25)–(2.31):
-  `phi`, `Hfun`, `z0`, `Qfun`, `h2`.
-- Remarks in §2.1 and §2.2: `h1`, `h1_lt_h2`, `q2`, `q1`, `q1_lt_q2`.
+- Eqs. (2.1)–(2.15): `StefanParams`, `IsThreePhaseParams`, `IsThreePhaseStefanBase`,
+  `HasConvectiveBC`, `HasDirichletBC`, `HasNeumannBC`, `piecewiseTemp`.
+- Eqs. (2.16)–(2.20): `IsSimilarityAnsatz`.
+- Eqs. (2.27)–(2.30), (2.33), (2.39): `Hfun`, `phi`, `z0`, `Qfun`, `h2`.
+- Remarks 2.2 and 2.7, Eq. (2.49): `h1`, `h1_lt_h2`, `q2`, `q1`, `q1_lt_q2`.
 
 ## Formalization Notes
 
 See `README.md#formalization-notes`. In particular, the unnumbered intermediate formula for
-$H(0)$ in §2.1 contains a denominator typo ($\mathrm{Ste}_2$ instead of $\mathrm{Ste}_1$, proved
-false when $\mathrm{Ste}_1 \ne \mathrm{Ste}_2$ in `Hfun_zero_ne_typo` alongside the exact
-identity `Hfun_zero`).
+$H(0)$ in §2.1 (`BoNaSeTa-SubmittedToArXiv-8Feb25.tex:296`) contains a denominator typo
+($\mathrm{Ste}_2$ instead of $\mathrm{Ste}_1$, proved false when $\mathrm{Ste}_1 \ne \mathrm{Ste}_2$
+in `Hfun_zero_ne_typo` alongside the exact identity `Hfun_zero`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -129,13 +127,13 @@ def ste1 (p : StefanParams) : ℝ := p.c1 * (p.C - p.D) / p.l1
 /-- Second Stefan number: $\mathrm{Ste}_2 = c_2 (B - C) / \ell_2$. -/
 def ste2 (p : StefanParams) : ℝ := p.c2 * (p.B - p.C) / p.l2
 
-theorem alpha1_def (p : StefanParams) : p.alpha1 = p.k1 / (p.rho * p.c1) := rfl
-theorem alpha2_def (p : StefanParams) : p.alpha2 = p.k2 / (p.rho * p.c2) := rfl
-theorem alpha3_def (p : StefanParams) : p.alpha3 = p.k3 / (p.rho * p.c3) := rfl
-theorem delta1_def (p : StefanParams) : p.delta1 = p.rho * p.l1 := rfl
-theorem delta2_def (p : StefanParams) : p.delta2 = p.rho * p.l2 := rfl
-theorem ste1_def (p : StefanParams) : p.ste1 = p.c1 * (p.C - p.D) / p.l1 := rfl
-theorem ste2_def (p : StefanParams) : p.ste2 = p.c2 * (p.B - p.C) / p.l2 := rfl
+theorem alpha1_def (p : StefanParams) : p.alpha1 = p.k1 / (p.rho * p.c1) := by rfl
+theorem alpha2_def (p : StefanParams) : p.alpha2 = p.k2 / (p.rho * p.c2) := by rfl
+theorem alpha3_def (p : StefanParams) : p.alpha3 = p.k3 / (p.rho * p.c3) := by rfl
+theorem delta1_def (p : StefanParams) : p.delta1 = p.rho * p.l1 := by rfl
+theorem delta2_def (p : StefanParams) : p.delta2 = p.rho * p.l2 := by rfl
+theorem ste1_def (p : StefanParams) : p.ste1 = p.c1 * (p.C - p.D) / p.l1 := by rfl
+theorem ste2_def (p : StefanParams) : p.ste2 = p.c2 * (p.B - p.C) / p.l2 := by rfl
 
 end StefanParams
 
@@ -153,15 +151,14 @@ theorem isThreePhaseParams_def (p : StefanParams) :
       0 < p.k1 ∧ 0 < p.k2 ∧ 0 < p.k3 ∧
       0 < p.c1 ∧ 0 < p.c2 ∧ 0 < p.c3 ∧
       0 < p.rho ∧ 0 < p.l1 ∧ 0 < p.l2 ∧
-      p.D < p.C ∧ p.C < p.B ∧ p.alpha3 ≤ p.alpha2 := Iff.rfl
+      p.D < p.C ∧ p.C < p.B ∧ p.alpha3 ≤ p.alpha2 := by rfl
 
-@[simp]
 theorem isThreePhaseParams_iff {p : StefanParams} :
     IsThreePhaseParams p ↔
       0 < p.k1 ∧ 0 < p.k2 ∧ 0 < p.k3 ∧
       0 < p.c1 ∧ 0 < p.c2 ∧ 0 < p.c3 ∧
       0 < p.rho ∧ 0 < p.l1 ∧ 0 < p.l2 ∧
-      p.D < p.C ∧ p.C < p.B ∧ p.alpha3 ≤ p.alpha2 := Iff.rfl
+      p.D < p.C ∧ p.C < p.B ∧ p.alpha3 ≤ p.alpha2 := by rfl
 
 namespace IsThreePhaseParams
 
@@ -215,7 +212,7 @@ def piecewiseTemp (Φ₃ Φ₂ Φ₁ : ℝ → ℝ → ℝ) (y₂ y₁ : ℝ →
 
 theorem piecewiseTemp_def (Φ₃ Φ₂ Φ₁ : ℝ → ℝ → ℝ) (y₂ y₁ : ℝ → ℝ) (x t : ℝ) :
     piecewiseTemp Φ₃ Φ₂ Φ₁ y₂ y₁ x t =
-      if x < y₂ t then Φ₃ x t else if x < y₁ t then Φ₂ x t else Φ₁ x t := rfl
+      if x < y₂ t then Φ₃ x t else if x < y₁ t then Φ₂ x t else Φ₁ x t := by rfl
 
 theorem piecewiseTemp_phase3 {Φ₃ Φ₂ Φ₁ : ℝ → ℝ → ℝ} {y₂ y₁ : ℝ → ℝ} {x t : ℝ}
     (hx : x < y₂ t) : piecewiseTemp Φ₃ Φ₂ Φ₁ y₂ y₁ x t = Φ₃ x t := by
@@ -234,6 +231,7 @@ theorem piecewiseTemp_phase1 {Φ₃ Φ₂ Φ₁ : ℝ → ℝ → ℝ} {y₂ y�
 
 /-- Base PDE, interface, initial, far-field, and Stefan conditions (Eqs. (2.2)–(2.9)) for the
 three-phase melting Stefan problem on $x \ge 0$, $t > 0$. -/
+@[expose]
 def IsThreePhaseStefanBase (p : StefanParams) (Φ₃ Φ₂ Φ₁ : ℝ → ℝ → ℝ) (y₂ y₁ : ℝ → ℝ) : Prop :=
   (∀ t > 0, 0 < y₂ t ∧ y₂ t < y₁ t) ∧
   (y₂ 0 = 0 ∧ y₁ 0 = 0) ∧
@@ -262,24 +260,28 @@ def IsThreePhaseStefanBase (p : StefanParams) (Φ₃ Φ₂ Φ₁ : ℝ → ℝ �
     HasDerivAt y₁ dy₁ t ∧
     p.k1 * d₁ - p.k2 * d₂ = p.delta1 * dy₁)
 
-/-- Convective (Robin) boundary condition at the fixed face $x = 0$ (Eq. (2.11)):
+/-- Convective (Robin) boundary condition at the fixed face $x = 0$ (Eq. (2.13)):
 $k_3 \partial_x \Phi_3(0, t) = (h_0 / \sqrt{t}) (\Phi_3(0, t) - A_\infty)$. -/
+@[expose]
 def HasConvectiveBC (p : StefanParams) (h₀ Ainf : ℝ) (Φ₃ : ℝ → ℝ → ℝ) : Prop :=
   ∀ t > 0, ∃ d₀, HasDerivWithinAt (fun z ↦ Φ₃ z t) d₀ (Ici 0) 0 ∧
     p.k3 * d₀ = (h₀ / Real.sqrt t) * (Φ₃ 0 t - Ainf)
 
-/-- Dirichlet temperature boundary condition at $x = 0$ (Eq. (2.12)): $\Phi_3(0, t) = A$. -/
+/-- Dirichlet temperature boundary condition at $x = 0$ (Eq. (2.14)): $\Phi_3(0, t) = A$. -/
+@[expose]
 def HasDirichletBC (A : ℝ) (Φ₃ : ℝ → ℝ → ℝ) : Prop :=
   ∀ t > 0, Φ₃ 0 t = A
 
-/-- Neumann heat-flux boundary condition at $x = 0$ (Eq. (2.13)):
+/-- Neumann heat-flux boundary condition at $x = 0$ (Eq. (2.15)):
 $k_3 \partial_x \Phi_3(0, t) = -q_0 / \sqrt{t}$. -/
+@[expose]
 def HasNeumannBC (p : StefanParams) (q₀ : ℝ) (Φ₃ : ℝ → ℝ → ℝ) : Prop :=
   ∀ t > 0, ∃ d₀, HasDerivWithinAt (fun z ↦ Φ₃ z t) d₀ (Ici 0) 0 ∧
     p.k3 * d₀ = -(q₀ / Real.sqrt t)
 
-/-- Similarity-type solution ansatz (Eqs. (2.14)–(2.18)): $y_i(t) = 2 \xi_i \sqrt{\alpha_1 t}$
+/-- Similarity-type solution ansatz (Eqs. (2.16)–(2.20)): $y_i(t) = 2 \xi_i \sqrt{\alpha_1 t}$
 and $\Phi_i(x, t) = A_i + B_i\,\mathrm{erf}(x / (2\sqrt{\alpha_i t}))$ on each phase domain. -/
+@[expose]
 def IsSimilarityAnsatz (p : StefanParams) (Φ₃ Φ₂ Φ₁ : ℝ → ℝ → ℝ) (y₂ y₁ : ℝ → ℝ) : Prop :=
   ∃ A₃ B₃ A₂ B₂ A₁ B₁ ξ₂ ξ₁ : ℝ,
     0 < ξ₂ ∧ ξ₂ < ξ₁ ∧
@@ -295,6 +297,7 @@ def IsSimilarityAnsatz (p : StefanParams) (Φ₃ Φ₂ Φ₁ : ℝ → ℝ → �
 
 /-- Two three-phase Stefan solutions coincide on the physical space-time domain: free boundaries
 agree for all $t \ge 0$ and phase temperatures agree on every phase interval for all $t > 0$. -/
+@[expose]
 def SolutionsCoincideOn (Φ₃ Φ₂ Φ₁ : ℝ → ℝ → ℝ) (y₂ y₁ : ℝ → ℝ)
     (Φ₃' Φ₂' Φ₁' : ℝ → ℝ → ℝ) (y₂' y₁' : ℝ → ℝ) : Prop :=
   (∀ t ≥ 0, y₂ t = y₂' t ∧ y₁ t = y₁' t) ∧
@@ -457,16 +460,17 @@ end HeatCalculus
 /-! ### Auxiliary functions $\varphi, H, Q$, unique root $z_0$, and thresholds -/
 
 /-- Auxiliary function $\varphi(z) = z + \frac{\mathrm{Ste}_1}{\sqrt{\pi}}
-\frac{\exp(-z^2)}{\mathrm{erfc}(z)}$ (Eq. (2.26)). -/
+\frac{\exp(-z^2)}{\mathrm{erfc}(z)}$ (Eq. (2.28)). -/
 def phi (p : StefanParams) (z : ℝ) : ℝ :=
   z + p.ste1 / Real.sqrt Real.pi * (Real.exp (-z ^ 2) / erfc z)
 
 theorem phi_def (p : StefanParams) (z : ℝ) :
-    phi p z = z + p.ste1 / Real.sqrt Real.pi * (Real.exp (-z ^ 2) / erfc z) := rfl
+    phi p z = z + p.ste1 / Real.sqrt Real.pi * (Real.exp (-z ^ 2) / erfc z) := by rfl
 
 @[simp]
 theorem phi_zero (p : StefanParams) : phi p 0 = p.ste1 / Real.sqrt Real.pi := by
-  simp [phi_def]
+  rw [phi_def p 0]
+  simp
 
 theorem phi_gt_id {p : StefanParams} (hp : IsThreePhaseParams p) (z : ℝ) :
     z < phi p z := by
@@ -554,7 +558,7 @@ theorem tendsto_phi_atTop {p : StefanParams} (hp : IsThreePhaseParams p) :
     Tendsto (phi p) atTop atTop :=
   tendsto_atTop_mono (fun z ↦ (phi_gt_id hp z).le) tendsto_id
 
-/-- Auxiliary function $H(z)$ (Eq. (2.25)):
+/-- Auxiliary function $H(z)$ (Eq. (2.27)):
 $H(z) = \mathrm{erf}(z \sqrt{\alpha_1/\alpha_2}) -
 \frac{\mathrm{Ste}_2}{\sqrt{\pi}} \frac{\ell_2}{\ell_1} \sqrt{\frac{k_2 c_1}{k_1 c_2}}
 \frac{\exp(-z^2 \alpha_1/\alpha_2)}{\varphi(z)}$. -/
@@ -568,7 +572,7 @@ theorem Hfun_def (p : StefanParams) (z : ℝ) :
     Hfun p z = erf (z * Real.sqrt (p.alpha1 / p.alpha2)) -
       (p.ste2 / Real.sqrt Real.pi) * (p.l2 / p.l1) *
         Real.sqrt ((p.k2 * p.c1) / (p.k1 * p.c2)) *
-        (Real.exp (-z ^ 2 * (p.alpha1 / p.alpha2)) / phi p z) := rfl
+        (Real.exp (-z ^ 2 * (p.alpha1 / p.alpha2)) / phi p z) := by rfl
 
 /-- Exact value of $H(0)$:
 $H(0) = -\frac{\mathrm{Ste}_2}{\mathrm{Ste}_1} \frac{\ell_2}{\ell_1}
@@ -695,7 +699,7 @@ theorem tendsto_Hfun_atTop {p : StefanParams} (hp : IsThreePhaseParams p) :
   rw [mul_zero, sub_zero] at hsub
   exact hsub.congr fun z ↦ (Hfun_def p z).symm
 
-/-- Existence and uniqueness of the positive root $z_0 > 0$ of $H(z_0) = 0$ (Eq. (2.27)). -/
+/-- Existence and uniqueness of the positive root $z_0 > 0$ of $H(z_0) = 0$ (Eq. (2.30)). -/
 theorem existsUnique_z0 {p : StefanParams} (hp : IsThreePhaseParams p) :
     ∃! z₀ : ℝ, 0 < z₀ ∧ Hfun p z₀ = 0 := by
   have h0 : Hfun p 0 < 0 := by
@@ -722,7 +726,7 @@ theorem existsUnique_z0 {p : StefanParams} (hp : IsThreePhaseParams p) :
   · rfl
   · have := strictMonoOn_Hfun hp hz₀_pos.le hz.1.le hgt; linarith [hz.2, hz₀_eq]
 
-/-- Unique positive root $z_0 = H^{-1}(0)$ (Eq. (2.27)). -/
+/-- Unique positive root $z_0 = H^{-1}(0)$ (Eq. (2.30)). -/
 def z0 (p : StefanParams) : ℝ :=
   Classical.epsilon fun z ↦ 0 < z ∧ Hfun p z = 0
 
@@ -767,12 +771,12 @@ theorem Hfun_mem_Ioo_of_gt_z0 {p : StefanParams} (hp : IsThreePhaseParams p) {z 
   exact ⟨by linarith [(Hfun_pos_iff hp hz0).mpr hz], Hfun_lt_one hp hz0⟩
 
 /-- Auxiliary function $Q(z) = \frac{\ell_1}{\ell_2} \varphi(z)
-\exp\left(z^2 \frac{\alpha_1}{\alpha_2}\right)$ (Eq. (2.29)). -/
+\exp\left(z^2 \frac{\alpha_1}{\alpha_2}\right)$ (Eq. (2.33)). -/
 def Qfun (p : StefanParams) (z : ℝ) : ℝ :=
   (p.l1 / p.l2) * phi p z * Real.exp (z ^ 2 * (p.alpha1 / p.alpha2))
 
 theorem Qfun_def (p : StefanParams) (z : ℝ) :
-    Qfun p z = (p.l1 / p.l2) * phi p z * Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) := rfl
+    Qfun p z = (p.l1 / p.l2) * phi p z * Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) := by rfl
 
 @[fun_prop]
 theorem continuous_Qfun (p : StefanParams) : Continuous (Qfun p) := by
@@ -870,7 +874,7 @@ theorem Qfun_z0_eq {p : StefanParams} (hp : IsThreePhaseParams p) :
 
 /-! ### Threshold convective and flux constants $h_2, h_1, q_2, q_1$ -/
 
-/-- Threshold convective coefficient $h_2$ (Eq. (2.31)):
+/-- Threshold convective coefficient $h_2$ (Eq. (2.39)):
 $h_2 = \frac{B - C}{A_\infty - B} \sqrt{\frac{k_2 k_3 c_2}{\pi c_3 \alpha_3}}
 \frac{1}{\mathrm{erf}(z_0 \sqrt{\alpha_1/\alpha_2})}$. -/
 def h2 (p : StefanParams) (Ainf : ℝ) : ℝ :=
@@ -883,13 +887,13 @@ $h_1 = \frac{k_1}{\sqrt{\pi \alpha_1}} \frac{C - D}{A_\infty - C}$. -/
 def h1 (p : StefanParams) (Ainf : ℝ) : ℝ :=
   p.k1 / Real.sqrt (Real.pi * p.alpha1) * ((p.C - p.D) / (Ainf - p.C))
 
-/-- Threshold heat flux $q_2$ (Eq. (2.43)):
+/-- Threshold heat flux $q_2$ (Eq. (2.49)):
 $q_2 = \frac{k_2 (B - C)}{\sqrt{\alpha_2 \pi}\,\mathrm{erf}(z_0 \sqrt{\alpha_1 / \alpha_2})}$. -/
 def q2 (p : StefanParams) : ℝ :=
   p.k2 * (p.B - p.C) / (Real.sqrt (p.alpha2 * Real.pi) *
     erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)))
 
-/-- Two-phase flux threshold $q_1$ (Remark 2.6):
+/-- Two-phase flux threshold $q_1$ (Remark 2.7):
 $q_1 = \frac{k_1 (C - D)}{\sqrt{\pi \alpha_1}}$. -/
 def q1 (p : StefanParams) : ℝ :=
   p.k1 * (p.C - p.D) / Real.sqrt (Real.pi * p.alpha1)
@@ -897,17 +901,17 @@ def q1 (p : StefanParams) : ℝ :=
 theorem h2_def (p : StefanParams) (Ainf : ℝ) :
     h2 p Ainf = (p.B - p.C) / (Ainf - p.B) *
       Real.sqrt (p.k2 * p.k3 * p.c2 / (Real.pi * p.c3 * p.alpha3)) /
-      erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)) := rfl
+      erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2)) := by rfl
 
 theorem h1_def (p : StefanParams) (Ainf : ℝ) :
-    h1 p Ainf = p.k1 / Real.sqrt (Real.pi * p.alpha1) * ((p.C - p.D) / (Ainf - p.C)) := rfl
+    h1 p Ainf = p.k1 / Real.sqrt (Real.pi * p.alpha1) * ((p.C - p.D) / (Ainf - p.C)) := by rfl
 
 theorem q2_def (p : StefanParams) :
     q2 p = p.k2 * (p.B - p.C) / (Real.sqrt (p.alpha2 * Real.pi) *
-      erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) := rfl
+      erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) := by rfl
 
 theorem q1_def (p : StefanParams) :
-    q1 p = p.k1 * (p.C - p.D) / Real.sqrt (Real.pi * p.alpha1) := rfl
+    q1 p = p.k1 * (p.C - p.D) / Real.sqrt (Real.pi * p.alpha1) := by rfl
 
 theorem h2_pos {p : StefanParams} (hp : IsThreePhaseParams p) {Ainf : ℝ} (hA : p.B < Ainf) :
     0 < h2 p Ainf := by
@@ -976,7 +980,7 @@ theorem q2_eq_Qfun_z0 {p : StefanParams} (hp : IsThreePhaseParams p) :
             erf (z0 p * Real.sqrt (p.alpha1 / p.alpha2))) := by
         field_simp [hl2, hpi, herf]
 
-/-- Strict threshold ordering $q_1 < q_2$ (Remark 2.6). -/
+/-- Strict threshold ordering $q_1 < q_2$ (Remark 2.7). -/
 theorem q1_lt_q2 {p : StefanParams} (hp : IsThreePhaseParams p) : q1 p < q2 p := by
   rw [q2_eq_Qfun_z0 hp, q1_def, Qfun_def]
   have hphi_lt : p.ste1 / Real.sqrt Real.pi < phi p (z0 p) := by

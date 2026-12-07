@@ -1,5 +1,7 @@
 # Formalization of arXiv:2512.08554
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 **Paper**: *Extended formulations for induced tree and path polytopes of chordal graphs*  
 **Author**: Alexandre Dupont-Bouillard  
 **Source**: `arXiv:2512.08554` (https://arxiv.org/abs/2512.08554)
@@ -22,17 +24,6 @@ This package formalizes the sound results of Alexandre Dupont-Bouillard's prepri
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-The following key claims of `arXiv:2512.08554` are formally disproved under all standing hypotheses on standard Lean axioms:
-
-- **Theorem 2.16 (`the:polyorbit`, `main.tex:885`, `arXiv:2512.08554`)**: Claimed that for every chordal graph $G$, the set of non-dominated inequalities (6) has size $O(|V|^2)$; formally disproved for every polynomial and quadratic bound by `Papers.arxiv_2512_08554.refute_polyorbit_polynomial_bound` and `Papers.arxiv_2512_08554.refute_polyorbit_quadratic_bound` (auxiliary-graph chordality claim at `main.tex:894` disproved by `Papers.arxiv_2512_08554.auxGraph_fanGraph4_not_isChordal`; standing-hypothesis non-vacuity witness `Papers.arxiv_2512_08554.splitCounterexampleGraph_three_witness`).
-- **Corollary 2.17 (`cor:polyinducedpath`, `main.tex:906`, `arXiv:2512.08554`) in $(x, y)$-space**: Claimed an $O(|V|^2)$-size formulation in the $(x, y)$ space of $\mathcal{P}(G)$; formally disproved for every polynomial and quadratic bound by `Papers.arxiv_2512_08554.refute_pathPolytope_xy_space_polynomial_size` and `Papers.arxiv_2512_08554.refute_pathPolytope_xy_space_quadratic_size`.
-
-Downstream results not formalized (depend on refuted Theorem 2.16): Corollary 2.17 (`cor:polyinducedpath`, `main.tex:906`) for arbitrary-extra-variables extended formulations.
-
-Note that **Corollary 2.18** (`main.tex:910-912`, polynomial-time solvability of maximum-weight induced path on chordal graphs) is true independently of Theorem 2.16 and Corollary 2.17, and is proved unconditionally via dynamic programming on a chordal elimination forest (`Papers.arxiv_2512_08554.maxWeightedInducedPathChordal_mem_P`).
-
 ## Formalization Notes
 
 1. **Corollary 1.4 (`main.tex:429-431`, `arXiv:2512.08554`) — system-size bound $O(|V||\mathcal{K}|)$ vs. $O(|V|^2)$**:
@@ -42,7 +33,11 @@ Note that **Corollary 2.18** (`main.tex:910-912`, polynomial-time solvability of
    Lemma 2.7 states that under the minimality conditions (i)–(iii) of Section 2.1, every path in $\Psi_u$ is complete to every path in $\Psi_{I_1}^u$. When $\Delta_{uv} = 0$, the edge-reduction step that drives the contradiction does not apply: on the 3-vertex chordal path graph $P_3$ ($0\text{--}1\text{--}2$), an explicit minimal decomposition satisfies conditions (i)–(iii) with $\Delta_{uv} = 0$ while $\Psi_u$ and $\Psi_{I_1}^u$ are non-empty and not complete to each other (`Papers.arxiv_2512_08554.lemma_psiuI1complete_counterexample`). Adding the disjunct $\Delta_{uv} = 0$ yields the sharp statement `Papers.arxiv_2512_08554.delta_eq_zero_or_psiI1_complete`, which discharges every use of Lemma 2.7 in the proof of Theorem 2.11 (`hilbertBasis_pathCone`).
 
 3. **Theorem 2.16 (`the:polyorbit`, `main.tex:885-902`, `arXiv:2512.08554`) and Corollary 2.17 (`cor:polyinducedpath`, `main.tex:906-908`) — exponential number of facet-defining orbit-defining inequalities**:
-   In the proof of Theorem 2.16, the auxiliary graph $H$ obtained from $G[N(w)]$ by adding a clique $W$ of true twins (`main.tex:890`) has maximal cliques in exact bijection with the orbit-defining cliques of $G[N(w)]$ (`Papers.arxiv_2512_08554.orbitDefiningClique_equiv_auxGraph_maximalClique`). However, the claim (`main.tex:894`) that placing a PEO of $G[N(w)]$ before $W$ yields a PEO of $H$ fails whenever $G[N(w)]$ contains an induced $P_4$: on the 5-vertex chordal fan graph `fanGraph4`, $H$ contains an induced 4-cycle and is not chordal (`Papers.arxiv_2512_08554.auxGraph_fanGraph4_not_isChordal`). More strongly, for every $k \ge 3$, the $(2k+1)$-vertex chordal split graph `splitCounterexampleGraph k` (a universal vertex $w$, a $k$-clique $Q$, an independent set $S$ of size $k$, and all edges between $Q$ and $S$ except a perfect matching; witnessed at $k = 3$ by `Papers.arxiv_2512_08554.splitCounterexampleGraph_three_witness`) has at least $\sum_{r=3}^k \binom{k}{r} = 2^k - 1 - k - \binom{k}{2}$ distinct facet-defining (and orbit-defining) inequalities at $w$ (`Papers.arxiv_2512_08554.splitCounterexampleGraph_facet_count_ge`). Consequently, neither Theorem 2.16 (`Papers.arxiv_2512_08554.refute_polyorbit_polynomial_bound`, `Papers.arxiv_2512_08554.refute_polyorbit_quadratic_bound`) nor the $(x, y)$-space formulation of Corollary 2.17 (`Papers.arxiv_2512_08554.refute_pathPolytope_xy_space_polynomial_size`, `Papers.arxiv_2512_08554.refute_pathPolytope_xy_space_quadratic_size`) holds for any polynomial bound.
+   Theorem 2.16 (`main.tex:885`) claimed that for every chordal graph $G$, the set of non-dominated inequalities (6) has size $O(|V|^2)$, and Corollary 2.17 (`main.tex:906`) claimed an $O(|V|^2)$-size formulation in the $(x, y)$ space of $\mathcal{P}(G)$. In the proof of Theorem 2.16, the auxiliary graph $H$ obtained from $G[N(w)]$ by adding a clique $W$ of true twins (`main.tex:890`) has maximal cliques in exact bijection with the orbit-defining cliques of $G[N(w)]$ (`Papers.arxiv_2512_08554.orbitDefiningClique_equiv_auxGraph_maximalClique`). However, the claim (`main.tex:894`) that placing a PEO of $G[N(w)]$ before $W$ yields a PEO of $H$ fails whenever $G[N(w)]$ contains an induced $P_4$: on the 5-vertex chordal fan graph `fanGraph4`, $H$ contains an induced 4-cycle and is not chordal (`Papers.arxiv_2512_08554.auxGraph_fanGraph4_not_isChordal`). More strongly, for every $k \ge 3$, the $(2k+1)$-vertex chordal split graph `splitCounterexampleGraph k` (a universal vertex $w$, a $k$-clique $Q$, an independent set $S$ of size $k$, and all edges between $Q$ and $S$ except a perfect matching; standing-hypothesis non-vacuity witnessed at $k = 3$ by `Papers.arxiv_2512_08554.splitCounterexampleGraph_three_witness`) has at least $\sum_{r=3}^k \binom{k}{r} = 2^k - 1 - k - \binom{k}{2}$ distinct facet-defining (and orbit-defining) inequalities at $w$ (`Papers.arxiv_2512_08554.splitCounterexampleGraph_facet_count_ge`). Consequently, under all standing hypotheses on standard Lean axioms, neither Theorem 2.16 (`Papers.arxiv_2512_08554.refute_polyorbit_polynomial_bound`, `Papers.arxiv_2512_08554.refute_polyorbit_quadratic_bound`) nor the $(x, y)$-space formulation of Corollary 2.17 (`Papers.arxiv_2512_08554.refute_pathPolytope_xy_space_polynomial_size`, `Papers.arxiv_2512_08554.refute_pathPolytope_xy_space_quadratic_size`) holds for any polynomial or quadratic bound.
+
+   Downstream results not formalized (depend on Theorem 2.16): Corollary 2.17 (`cor:polyinducedpath`, `main.tex:906`) for arbitrary-extra-variables extended formulations.
+
+   Note that **Corollary 2.18** (`main.tex:910-912`, polynomial-time solvability of maximum-weight induced path on chordal graphs) is true independently of Theorem 2.16 and Corollary 2.17, and is proved unconditionally via dynamic programming on a chordal elimination forest (`Papers.arxiv_2512_08554.maxWeightedInducedPathChordal_mem_P`).
 
 4. **Section 1.2 boundedness observation on $C_4$ (`main.tex:408-422`)**:
    In `TreeSizeAndRemarks.lean`, we record the complementary observation `cycleGraph4_treePolytopeSystem_unbounded_and_binary_extremePoints`: for the 4-cycle $C_4$, $\mathcal{T}(C_4) = \mathcal{P}(C_4)$ is unbounded (hence not a binary polytope), even though all of its extreme points are binary.
@@ -54,7 +49,7 @@ Note that **Corollary 2.18** (`main.tex:910-912`, polynomial-time solvability of
 | `Defs.lean` | Core graph, polyhedral, Hilbert basis, IDP, binary polytope, tree/path cone and polytope, orbit-defining clique, and edge contraction definitions |
 | `PolyhedralTools.lean` | Polyhedral cones, Farkas/Minkowski-Weyl tools, affine dimension, facet equivalence, and IDP transfer from Hilbert bases |
 | `InducedTrees.lean` | Theorem 1.1 (`hilbertBasis_treeCone`), Corollary 1.2 (`hasIDP_inducedTreePolytope`), Theorem 1.3 (`isChordal_iff_isBinaryPolytope_treePolytopeSystem`), Corollary 1.4 equality |
-| `TreeSizeAndRemarks.lean` | Corollary 1.4 inequality count & $O(|V|^2)$ system size, $K_n$ refutation of $O(|V||\mathcal{K}|)$, and $C_4$ unboundedness remark |
+| `TreeSizeAndRemarks.lean` | Corollary 1.4 inequality count & $O(|V|^2)$ system size, $K_n$ refutation of $O(|V|\|\mathcal{K}\|)$, and $C_4$ unboundedness remark |
 | `ChordalContraction.lean` | Lemma 2.1 (`isChordal_contractEdges`) |
 | `ChordalPathPrelims.lean` | Claim 2.2 (`adj_or_isInducedPath_union`), Observation 2.3 (`extIncidence_mem_pathCone`), and induced-path decomposition API |
 | `ChordalPathLemmas.lean` | Lemmas 2.5–2.10, including Lemma 2.7 counterexample and sharp $\Delta_{uv} = 0$ repair |

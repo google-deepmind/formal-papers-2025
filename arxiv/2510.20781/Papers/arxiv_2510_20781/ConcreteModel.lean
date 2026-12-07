@@ -50,8 +50,8 @@ state $(c^*, u^*)$, and deduces unconditional uniform ($k = 0$) linear stability
 
 ## Source correspondence
 
-- `\label{sec:numerical_results}` (`main.tex`, lines 641–650):
-  `\label{eqn:D_eg}`, and assumption `\label{eqn:d_perturb}`
+- Section 5 (`main.tex`, lines 641–650):
+  Eq. (5.1a), and assumption Eq. (4.3)
   (line 649).
 
 ## Formalization Notes

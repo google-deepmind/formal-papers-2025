@@ -75,13 +75,13 @@ Polynomial Identities* (`arXiv:2512.06125v1`), under standard Lean axioms:
 
 - Source document: `polypos.tex` (`arXiv:2512.06125v1`, Section 4,
   Theorems 4.2 and 4.3, lines 719–932 and 954–1016).
-- Theorem 4.2 (`\label{t42}`, lines 719–932, equations `\eqref{comp8}`–`\eqref{comp24}`):
+- Theorem 4.2 (lines 719–932, Eqs. (19)–(37)):
   `eq_two_and_neg_one_of_pair_semigroup_sq_eq_affine`,
   `mul_self_mul_eq_of_sq_eq_two_mul_sub_one`, `mul_add_mul_comm_of_sq_eq_two_mul_sub_one`,
   `affine_four_basis_mul_expansion`,
   `span_four_eq_top_and_finrank_le_four_of_pair_sq_eq_two_mul_sub_one`, and
   `thm42_affine_pair_classification`.
-- Theorem 4.3 (`\label{t43}`, lines 954–1016, equations `\eqref{t43-1}`–`\eqref{t43-6}`):
+- Theorem 4.3 (lines 954–1016, Eqs. (38)–(44)):
   `eq_two_and_neg_one_of_semigroup_sq_eq_affine_of_exists_ne_one`,
   `mul_three_eq_of_sq_eq_two_mul_sub_one`, `AffineBasisIdx`, `card_affineBasisIdx`,
   `affineSpanFamily`, `span_pairs_eq_top_and_finrank_le_of_sq_eq_two_mul_sub_one`, and
@@ -92,19 +92,19 @@ Polynomial Identities* (`arXiv:2512.06125v1`), under standard Lean axioms:
 - **Scalar edge case and quotient dimension bound in Theorems 4.2 and 4.3 (`polypos.tex`,
   lines 719–727 and 954–1016)**:
   1. Part (i) ($a = 2, b = -1$) requires at least one generator $x_i \neq 1_A$ (equating
-     coefficients of $X$ and $1$ in `\eqref{comp10}` assumes $X \notin K \cdot 1$); when all
+     coefficients of $X$ and $1$ in Eq. (21) assumes $X \notin K \cdot 1$); when all
      generators equal $1_A$, $S = \{1_A\}$ satisfies $X^2 = aX + b$ for any $a, b \in K^*$ with
      $a + b = 1$.
   2. Parts (ii) and (iii) hold as spanning and upper-bound statements ($\dim_K(A) \le 4$ for
      $m = 2$, and $\dim_K(A) \le (m^2 + m + 2)/2$ in general), with linear independence and
      equality holding on the universal quotient (and on the concrete matrix algebras of Theorem 4.2
      and Example 4.1), whereas proper quotients can have strictly smaller dimension.
-  3. In equation `\eqref{t43-6}` (line 1007), the triple product identity is printed as
+  3. In Eq. (44) (`polypos.tex`, line 1007), the triple product identity is printed as
      $xyz = 1 - x - y - z + xy + xz + yx$ rather than $xyz = 1 - x - y - z + xy + xz + yz$
-     (due to a transcription typo from `\eqref{t43-5}` line 993 to line 1000).
+     (due to a transcription typo from Eq. (42) at line 993 to line 1000).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06125
 
@@ -443,10 +443,10 @@ theorem mul_add_mul_comm_of_sq_eq_two_mul_sub_one {K A : Type*} [Field K] [Ring 
           (2 : K) • v + (2 : K) • (1 : A) := by rw [heq]
     _ = (2 : K) • u + (2 : K) • v - (2 : K) • (1 : A) := by module
 
-/-- Triple-product reduction identity (`\eqref{t43-6}`): when $X^2 = 2X - 1$ holds in
-characteristic $\neq 2$, any three elements $u, v, w$ satisfying the pairwise anticommutator
-relation $a b + b a = 2a + 2b - 2$ for $(v, w)$, $(u, w)$, and $(u v, w)$ satisfy
-$u v w = 1 - u - v - w + u v + u w + v w$. -/
+/-- Triple-product reduction identity (Eq. (44), `polypos.tex`, line 1007): when
+$X^2 = 2X - 1$ holds in characteristic $\neq 2$, any three elements $u, v, w$ satisfying the
+pairwise anticommutator relation $a b + b a = 2a + 2b - 2$ for $(v, w)$, $(u, w)$, and $(u v, w)$
+satisfy $u v w = 1 - u - v - w + u v + u w + v w$. -/
 theorem mul_three_eq_of_sq_eq_two_mul_sub_one {K A : Type*} [Field K] [Ring A] [Algebra K A]
     (hchar : ringChar K ≠ 2) (u v w : A)
     (hvw : v * w + w * v = (2 : K) • v + (2 : K) • w - 2)
@@ -639,6 +639,7 @@ theorem card_affineBasisIdx (m : ℕ) :
   omega
 
 /-- The spanning family $\{1\} \cup \{x_i\} \cup \{x_j x_k : j < k\}$ in an associative ring $A$. -/
+@[expose]
 def affineSpanFamily {A : Type*} [Ring A] {m : ℕ} (x : Fin m → A) : AffineBasisIdx m → A
   | Sum.inl () => 1
   | Sum.inr (Sum.inl i) => x i

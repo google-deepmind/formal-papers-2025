@@ -1,20 +1,22 @@
-# Energy Minimisation of Linear Self-Adjoint Elliptic PDEs in Nonlinear Approximation Spaces (`arXiv:2508.17687v1`)
+# Energy Minimisation of Linear Self-Adjoint Elliptic PDEs in Nonlinear Approximation Spaces (`arXiv:2508.17687v2`)
 
-Lean 4 formalization of *A convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in nonlinear approximation spaces* by Alexandre Magueresse and Santiago Badia (`arXiv:2508.17687v1`, submitted 2025-08-26), verified inside `namespace Papers.arxiv_2508_17687` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with five minor statement adjustments documented in [Formalization Notes](#formalization-notes) and verified with explicit counterexamples.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *A convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in nonlinear approximation spaces* by Alexandre Magueresse and Santiago Badia (`arXiv:2508.17687v2`, submitted 2025-08-26), verified inside `namespace Papers.arxiv_2508_17687` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with five minor statement adjustments documented in [Formalization Notes](#formalization-notes) and verified with explicit counterexamples.
 
 ## Source & Attribution
 
 - **Title**: *A convergence framework for energy minimisation of linear self-adjoint elliptic PDEs in nonlinear approximation spaces*
 - **Author(s)**: Alexandre Magueresse, Santiago Badia
 - **Copyright**: Copyright © 2025 Alexandre Magueresse, Santiago Badia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.17687 (`arXiv:2508.17687v1`, `arXiv:2508.17687v1`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2508.17687 (`arXiv:2508.17687v2`, `arXiv:2508.17687v2`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-All definitions, assumptions, lemmas, corollaries, concrete examples, and proofs of `arXiv:2508.17687v1` are formalized inside `namespace Papers.arxiv_2508_17687`:
+All definitions, assumptions, lemmas, corollaries, concrete examples, and proofs of `arXiv:2508.17687v2` are formalized inside `namespace Papers.arxiv_2508_17687`:
 
 1. **Continuous variational problem and nonlinear parameter separation (§2)**:
    Lax–Milgram well-posedness and a priori stability on Hilbert spaces (`TauCeti.Analysis.InnerProductSpace.LaxMilgram`), Dirichlet energy functional (`ContinuousLinearMap.dirichletEnergy`), the energy-gap identity (`eq:energy-gap`), separated linear-nonlinear realisations $\mathcal{R}(w, \xi) = \sum_k w_k \varphi_k(\xi)$, stiffness and Gram matrices (`Matrix.galerkinStiffness`, `Matrix.gramMass`), consistency of the linear system $A(\xi) w = \ell(\xi)$ without linear independence (Lemma 1, `lem:consistency`), minimum-Euclidean-norm solution, best linear parameter map $w^{\mathrm{best}}(\xi) = A(\xi)^{-1}\ell(\xi)$, reduced energy $\mathcal{K}^{\mathrm{red}}(\xi)$, and the envelope formula $\nabla \mathcal{K}^{\mathrm{red}}(\xi) = \nabla_{\mathbb{X}} \mathcal{K}(w^{\mathrm{best}}(\xi), \xi)$ obtained without assuming differentiability of $\varphi$ into $U$.
@@ -27,7 +29,7 @@ All definitions, assumptions, lemmas, corollaries, concrete examples, and proofs
 
 ## Formalization Notes
 
-During formalization of `arXiv:2508.17687v1`, five minor statement adjustments were identified and verified with concrete counterexamples in `Papers/arxiv_2508_17687/Counterexamples.lean` and `Papers/arxiv_2508_17687/CurvatureCounterexamples.lean`:
+During formalization of `arXiv:2508.17687v2`, five minor statement adjustments were identified and verified with concrete counterexamples in `Papers/arxiv_2508_17687/Counterexamples.lean` and `Papers/arxiv_2508_17687/CurvatureCounterexamples.lean`:
 
 1. **Evaluation point of $\beta(\cdot)$ and nonnegativity of step weights in Lemma 3 (`\label{lem:local-convergence}`, `4.convergence.tex:176,180-182`; `7.proofs.tex:70,74-75`)**:
    - *Source statement*: The one-step decrease bound writes $-\frac{1}{2}\beta(\boldsymbol{\xi})^{-1}\|\nabla_{\mathbb{W}}\mathcal{K}(\boldsymbol{w}, \boldsymbol{\xi}_+)\|_{\mathbb{W},\ast}^2$ and defines $S_n = \sum_{k=0}^{n-1} \min(\gamma_k(2\mu - \gamma_k L_{\nu,\varepsilon}(\boldsymbol{w}_k)), \beta(\boldsymbol{\xi}_k)^{-1})$ with $\beta(\boldsymbol{\xi}) = \lambda_{\max}(\boldsymbol{A}(\boldsymbol{\xi}))$, assuming only $\gamma_k > 0$ and $S_n > 0$ in the multi-step bound.

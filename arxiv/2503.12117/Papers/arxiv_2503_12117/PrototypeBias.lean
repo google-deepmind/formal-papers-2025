@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "The Resonance Bias
-   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v1),
+   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v3),
    https://arxiv.org/abs/2503.12117. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 # Deterministic Bias Theorem for the $\sin^2(2\pi k x)$ Prototype
 
 This module formalizes Section 3 of William Cook, *The Resonance Bias Framework: Resonance,
-Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
+Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v3`):
 
 1. **Quadrature and bias operators**: exact unit-interval integrals `exactIntegral`,
    `exactIntegralReal`, periodic uniform-grid composite trapezoidal rules `periodicTrapezoidal`,
@@ -57,7 +57,7 @@ Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.12117v1`, Section 3):
+* `main.tex` (`arXiv:2503.12117v3`, Section 3):
   * Section 3.1–3.4: `exactIntegralReal`, `periodicTrapezoidalReal`, `quadratureBiasReal`,
     `sinSqPrototype`, `continuousCorrection`, `exactIntegralReal_sinSqPrototype`,
     `periodicTrapezoidalReal_sinSqPrototype`.

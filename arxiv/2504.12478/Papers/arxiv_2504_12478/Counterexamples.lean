@@ -33,7 +33,7 @@ This module provides:
    Gaussian processes `X, Y` indexed by `Fin 2`, where `Y` has non-diagonal covariance matrix
    `Σ^Y = 2 I_2 + J_2` (`Var(Y_i) = 3`, `Cov(Y_0, Y_1) = 1`) and `X` has covariance `Σ^X = I_2`.
 2. Compiling counterexamples on genuine centered Gaussian processes for the two false
-   statements in Section 1 of `arXiv:2504.12478v1` documented in `README.md#formalization-notes`:
+   statements in Section 1 of `arXiv:2504.12478v2` documented in `README.md#formalization-notes`:
    * `gordon_reversed_cross_row_counterexample`: a 2×1 centered Gaussian array pair `(X, Y)` with
      `X_{0,0} = X_{1,0} ~ N(0, 1)` and `Y_{0,0}, Y_{1,0}` i.i.d. `N(0, 1)` satisfying equal
      variances, same-row increment bounds, and the printed `≤` cross-row increment bound of
@@ -228,7 +228,7 @@ private lemma stdGaussian_real_Ici_zero :
     simpa [Measure.real, ENNReal.toReal_mul] using htoReal
   linarith
 
-/-- **Counterexample to Equation `\eqref{gordon}` as printed on line 68 of `arXiv:2504.12478v1`:**
+/-- **Counterexample to Equation `\eqref{gordon}` as printed on line 68 of `arXiv:2504.12478v2`:**
 Take `U = Fin 2`, `T = Fin 1`, `X_{0,0} = X_{1,0} = Z ~ N(0, 1)`, and `Y_{0,0}, Y_{1,0}` i.i.d.
 `N(0, 1)`. Then `(X, Y)` are centered Gaussian processes with `𝔼[X_{ut}^2] = 𝔼[Y_{ut}^2] = 1`,
 same-row increments `𝔼[(X_{ut} - X_{us})^2] = 0 ≤ 0 = 𝔼[(Y_{ut} - Y_{us})^2]`, and the printed
@@ -342,7 +342,7 @@ theorem gordon_reversed_cross_row_counterexample :
 /-! ### 4. Counterexample 2 (`README.md#formalization-notes`): Sudakov's Minoration Remark (Line
 74) -/
 
-/-- **Counterexample to Sudakov's minoration remark as printed on line 74 of `arXiv:2504.12478v1`:**
+/-- **Counterexample to Sudakov's minoration remark as printed on line 74 of `arXiv:2504.12478v2`:**
 Take two i.i.d. standard Gaussian variables `X_0, X_1 ~ N(0, 1)` (`N = 2`), which are
 `1`-separated (`√𝔼[(X_0 - X_1)^2] = √2 ≥ 1`). At `c = 1, ε = 1`, the unlogged right-hand side is
 `c * ε * √N = √2`, whereas `𝔼[max(X_0, X_1)] = (1/2) 𝔼[|X_0 - X_1|] ≤ √2 / 2 < √2`. -/

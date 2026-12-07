@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Emmanouil M. Athanasakos, Nicholas
    Kalouptsidis, Hariprasad Manjunath, "Local Information-Theoretic Security via Euclidean
-   Geometry", arXiv:2510.13661 (v1), https://arxiv.org/abs/2510.13661. Original paper copyright
+   Geometry", arXiv:2510.13661 (v2), https://arxiv.org/abs/2510.13661. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ symmetric channel Gram matrices $V$ and $\Lambda$, exact reduction of the dual S
 multiplier LP, active-eigenmode KKT conditions, regime-capacity specializations (including the
 $\eta_{\mathrm{loc}}^{\mathrm{sec}} \Theta$ leakage-regime connection), and the decoupled primal
 energy-allocation LP for Emmanouil M. Athanasakos, Nicholas Kalouptsidis, and Hariprasad Manjunath,
-*Local Information-Theoretic Security via Euclidean Geometry* (`arXiv:2510.13661v1`), under standard
+*Local Information-Theoretic Security via Euclidean Geometry* (`arXiv:2510.13661v2`), under standard
 Lean axioms.
 
 ## Main declarations

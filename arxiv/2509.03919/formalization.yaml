@@ -4,7 +4,7 @@ version: "v0.4"
 
 project:
   name: "arxiv-2509.03919"
-  description: "Lean 4 formalization of \"On the difference of the intersection power graph and the power graph of a finite group\" (arXiv:2509.03919)."
+  description: "Lean 4 formalization of \"On the difference of the intersection power graph and the power graph of a finite group\" (arXiv:2509.03919v2)."
   authors:
     - "Google DeepMind"
   license: "Apache-2.0"
@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2509.03919"
     source_category: "arxiv"
     arxiv: "2509.03919"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
 
 classification:
   arxiv:

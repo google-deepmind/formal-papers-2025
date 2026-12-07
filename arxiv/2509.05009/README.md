@@ -1,7 +1,9 @@
 # Computing the Elementary Symmetric Polynomials in Positive Characteristics
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Ian Orzel, *Computing the Elementary Symmetric Polynomials in
-Positive Characteristics* (`arXiv:2509.05009v1`), verified unconditionally under standard Lean axioms
+Positive Characteristics* (`arXiv:2509.05009v3`), verified unconditionally under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, zero custom axioms, and zero
 megatheorem axioms.
 
@@ -10,7 +12,7 @@ megatheorem axioms.
 - **Title**: *Computing the Elementary Symmetric Polynomials in Positive Characteristics*
 - **Author(s)**: Ian Orzel
 - **Copyright**: Copyright © 2025 Ian Orzel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.05009v1 (`arXiv:2509.05009v1`)
+- **Source**: https://arxiv.org/abs/2509.05009v3 (`arXiv:2509.05009v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -99,7 +101,7 @@ All declarations live in `namespace Papers.arxiv_2509_05009` across ten standalo
 
 ## Formalization Notes
 
-During formalization of `arXiv:2509.05009v1` (`main.tex`), the following minor statement adjustments
+During formalization of `arXiv:2509.05009v3` (`main.tex`), the following minor statement adjustments
 and extensions were identified and verified with machine-checked counterexamples, sharp repairs, and
 complete proofs:
 
@@ -113,7 +115,7 @@ complete proofs:
    (`orderTwoDim_eq_affineDim_algebraicClosure`), and coincides directly with
    `affineDim (orderTwoZeroSet f)` whenever `IsAlgClosed F` (`affineDim_orderTwoZeroSet_eq_orderTwoDim`,
    giving the affine-locus version `formula_lower_bound_affineDim`).
-2. **Homogeneity hypothesis in Lemma 2.1 (`main.tex:337–342`, `arXiv:2509.05009v1`)**: The stated
+2. **Homogeneity hypothesis in Lemma 2.1 (`main.tex:337–342`, `arXiv:2509.05009v3`)**: The stated
    formula lower bound omits the assumption that $f$ is homogeneous of degree $d$. Without
    homogeneity, $f = x_0^{18} + \sum_{i=1}^{16} x_i^2 \in \mathbb{C}[x_0,\dots,x_{16}]$ has total
    degree $d = 18 \ge 3$, $V_2(f) = \{0\}$ ($\dim V_2(f) = 0$), and an algebraic formula of leaf
@@ -121,13 +123,13 @@ complete proofs:
    (`formula_lower_bound_counterexample_nonhomogeneous`). Adding `hf : f.IsHomogeneous d` makes
    Lemma 2.1 hold unconditionally (`formula_lower_bound`), and all downstream uses apply it to
    homogeneous elementary symmetric polynomials $e_d^n$.
-3. **Quantifier complement typo in Claim 2.2 (`main.tex:347`, `arXiv:2509.05009v1`)**: The text writes
+3. **Quantifier complement typo in Claim 2.2 (`main.tex:347`, `arXiv:2509.05009v3`)**: The text writes
    `∃ I, |I| = d - 2 ∧ ∀ i ∈ I, a_i = 0` instead of `∃ I, |I| = d - 2 ∧ ∀ i ∉ I, a_i = 0` (at most
    $d - 2$ nonzero coordinates). The literal statement is refuted at $n = 3, d = 2$ by
    `a = (1, 1, 1)` (`char_zero_esp_sing_literal_counterexample`), and the repaired characterization
    is proved in `orderTwoZeroSet_esymm_charZero`.
 4. **Boundary cases $d = 1$ and $d = p^r$ in Proposition 2.6 (`main.tex:440–442`), Lemma 1.7
-   (`main.tex:249–256`), and Conjecture 2.11 (`main.tex:610–618`, `arXiv:2509.05009v1`)**:
+   (`main.tex:249–256`), and Conjecture 2.11 (`main.tex:610–618`, `arXiv:2509.05009v3`)**:
    - At $d = 1$, $e_1^n = \sum_i x_i$ has $\partial_i e_1^n = 1$, so $V_2(e_1^n) = \emptyset$ and
      $\dim V_2(e_1^n) = \bot \ne 0 = d - 1$ (`esp_sing_lower_counterexample_d_eq_one`).
    - When $d = p^r$ is a prime power, $\lceil \log_p d \rceil = r$ does not force the $(r+1)$-st
@@ -145,18 +147,18 @@ complete proofs:
      (`orderTwoDim_esymm_eq_of_not_pow_dvd`), thereby proving repaired Conjecture 2.11
      unconditionally (`orderTwoEsymmDimConjectureRepaired_holds`) and establishing the complete
      dichotomy `order_two_esp_iff` across all fields.
-5. **Congruence typo in the second half of Lemma 1.7 (`main.tex:260`, `arXiv:2509.05009v1`)**: The
+5. **Congruence typo in the second half of Lemma 1.7 (`main.tex:260`, `arXiv:2509.05009v3`)**: The
    bullet prints $n - d + 1 \equiv 0 \pmod p$ instead of $n - d + 1 \not\equiv 0 \pmod p$ (compare
    Claim 2.8 at `main.tex:508`). At $p = 2, d = 2, n = 5$, we have $2 \mid (5 - 2 + 1)$ yet
    $\dim V_2(e_2^5) = 1 \ne 0$ (`order_two_esp_second_half_counterexample`); the corrected condition
    $\neg(p \mid n - d + 1)$ is formalized in `order_two_esp` and `orderTwoDim_esymm_eq_of_not_dvd`.
-6. **Nonzero summand count in Corollary 3.4 (`main.tex:812–817`, `arXiv:2509.05009v1`)**: The
+6. **Nonzero summand count in Corollary 3.4 (`main.tex:812–817`, `arXiv:2509.05009v3`)**: The
    characterization of $\Sigma^{[k]}\mathrm{Sym}$ for degree-3 homogeneous polynomials in
    characteristic 2 implicitly assumes $1 \le k$ (together with algebraic closure of $\mathbb{F}$,
    per Note 1.8). When $k = 0$, $\Sigma^{[0]}\mathrm{Sym} = \{0\}$, whereas the right-hand side
    still allows nonzero sums of cubes $q_1^3 + \dots + q_\ell^3$. Adding `hk : 1 ≤ k` (and
    `[IsAlgClosed F]`) restores the exact equivalence in `char_two_deg_three_in_sum_sym_iff`.
-7. **Polynomial splitting in Lemma 3.1 and Claim 3.3 (`main.tex:730–733, 785–809`, `arXiv:2509.05009v1`)**:
+7. **Polynomial splitting in Lemma 3.1 and Claim 3.3 (`main.tex:730–733, 785–809`, `arXiv:2509.05009v3`)**:
    While Claims 3.2 (`char_two_deg_two_in_sym`) and 3.7 (`pos_char_sym_to_reducibles`) hold over
    arbitrary fields of characteristic $2$ or $p$, Lemma 3.1 (`powers_free`, `powers_free_border`)
    requires $z^d + 1$ to split in $F$, and Claim 3.3 (`char_two_deg_three_in_sym_iff`, whose proof

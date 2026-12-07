@@ -17,8 +17,8 @@ import TauCeti.Analysis.InnerProductSpace.Variational.Spectrum
 /-!
 # Shifted Operator $Y_\nu$, Riesz Representation, and Shifted Resolvent
 
-Formalizes Proposition 3.1(ii) (`\label{PropOpe_P}`, `opYnuOp`, `existsUnique_opYnu_riesz`),
-and Proposition 3.2(2) (`\label{PropOpe_S}`, compact self-adjoint shifted resolvent
+Formalizes Proposition 3.1(ii) (`opYnuOp`, `existsUnique_opYnu_riesz`),
+and Proposition 3.2(2) (compact self-adjoint shifted resolvent
 `shiftedResolventOp` of $(-\mathcal{B}_k + M Q_k)^{-1} Q_k$), building on the Hilbert wrappers in
 `Papers.arxiv_2512_23946.HilbertSlabs`. Unique $H^4((-1, 1))$ solvability of $Y_\nu \phi = f$
 (Proposition 3.1(iii)) is in `ShiftedOperatorRegularity.lean`.
@@ -79,7 +79,7 @@ theorem isCoercive_shiftedBilinearCLM {k μ M : ℝ} {Ξ : ℝ × ℝ}
     rw [shiftedBilinearCLM_apply, mul_assoc, ← sq, H2ZeroHilbert.norm_toSlab u]
     exact hle u.toSlab⟩
 
-/-- **Proposition 3.1(ii) (`\label{PropOpe_P}`)**: continuous linear operator
+/-- **Proposition 3.1(ii)**: continuous linear operator
 $Y_\nu : \tilde{H}^2((-1, 1)) \to \tilde{H}^2((-1, 1))$ representing $\mathcal{B}_\nu$ via Riesz. -/
 def opYnuOp (k μ ν : ℝ) (Ξ : ℝ × ℝ) : H2ZeroHilbert →L[ℝ] H2ZeroHilbert :=
   (((InnerProductSpace.toDual ℝ H2ZeroHilbert).symm :
@@ -92,7 +92,7 @@ theorem inner_opYnuOp (k μ ν : ℝ) (Ξ : ℝ × ℝ) (ϑ ϱ : H2ZeroHilbert) 
   rw [opYnuOp, ContinuousLinearMap.comp_apply]
   exact (InnerProductSpace.toDual_symm_apply).trans (shiftedBilinearCLM_apply k μ Ξ ν ϑ ϱ)
 
-/-- **Proposition 3.1(ii) (`\label{PropOpe_P}`)**: existence and uniqueness of
+/-- **Proposition 3.1(ii)**: existence and uniqueness of
 $Y_\nu \in \mathcal{L}(\tilde{H}^2)$ with
 $\mathcal{B}_\nu(\vartheta, \varrho) = \langle Y_\nu \vartheta, \varrho \rangle$. -/
 theorem existsUnique_opYnu_riesz (k μ ν : ℝ) (Ξ : ℝ × ℝ) :
@@ -108,7 +108,7 @@ def shiftedResolventMap {k μ M : ℝ} {Ξ : ℝ × ℝ} (hμ : 0 < μ)
     (hM : shiftedBilinearShift μ Ξ ≤ M) : H1ZeroHilbert k →L[ℝ] H2ZeroHilbert :=
   (isCoercive_shiftedBilinearCLM (k := k) hμ hM).formSolutionMap (embeddingH2ToH1 k)
 
-/-- **Proposition 3.2(2) (`\label{PropOpe_S}`)**: shifted resolvent operator
+/-- **Proposition 3.2(2)**: shifted resolvent operator
 $(-\mathcal{B}_k + M Q_k)^{-1} Q_k : \tilde{H}^1_k \to \tilde{H}^1_k$. -/
 def shiftedResolventOp {k μ M : ℝ} {Ξ : ℝ × ℝ} (hμ : 0 < μ)
     (hM : shiftedBilinearShift μ Ξ ≤ M) : H1ZeroHilbert k →L[ℝ] H1ZeroHilbert k :=
@@ -140,7 +140,7 @@ theorem shiftedResolventMap_variational_slab {k μ M : ℝ} {Ξ : ℝ × ℝ}
   (shiftedResolventMap_variational hμ hM (embeddingH2ToH1 k ⟨f⟩) θ).trans
     (inner_embeddingH2ToH1 k ⟨f⟩ ⟨θ⟩)
 
-/-- **Proposition 3.2(2) (`\label{PropOpe_S}`)**: compactness of `shiftedResolventOp`. -/
+/-- **Proposition 3.2(2)**: compactness of `shiftedResolventOp`. -/
 theorem isCompactOperator_shiftedResolventOp {k μ M : ℝ} {Ξ : ℝ × ℝ}
     (hμ : 0 < μ) (hM : shiftedBilinearShift μ Ξ ≤ M) :
     IsCompactOperator (shiftedResolventOp (k := k) hμ hM) := by
@@ -148,7 +148,7 @@ theorem isCompactOperator_shiftedResolventOp {k μ M : ℝ} {Ξ : ℝ × ℝ}
   exact (isCoercive_shiftedBilinearCLM (k := k) hμ hM).isCompactOperator_formSolutionOperator
     (isCompactOperator_embeddingH2ToH1 k)
 
-/-- **Proposition 3.2(2) (`\label{PropOpe_S}`)**: symmetry of `shiftedResolventOp`. -/
+/-- **Proposition 3.2(2)**: symmetry of `shiftedResolventOp`. -/
 theorem isSymmetric_shiftedResolventOp {k μ M : ℝ} {Ξ : ℝ × ℝ}
     (hμ : 0 < μ) (hM : shiftedBilinearShift μ Ξ ≤ M) :
     LinearMap.IsSymmetric

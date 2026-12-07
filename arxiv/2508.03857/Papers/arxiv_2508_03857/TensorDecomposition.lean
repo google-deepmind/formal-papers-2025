@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Joshua Stapleton, "A 60-Addition, Rank-23
-   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v1),
-   https://arxiv.org/abs/2508.03857v1. Original paper copyright (c) 2025 the author(s), licensed
+   Scheme for Exact 3x3 Matrix Multiplication", arXiv:2508.03857 (v2),
+   https://arxiv.org/abs/2508.03857v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.NoncommRing
 # Ternary Rank-23 Trilinear Tensor Decomposition and Addition Reduction
 
 This module extracts the explicit ternary weight matrices `(W_A, W_B, W_C)` with entries in
-`{-1, 0, 1}` corresponding to Algorithm 1 Phase 3 and Section 5 of `arXiv:2508.03857v1`,
+`{-1, 0, 1}` corresponding to Algorithm 1 Phase 3 and Section 5 of `arXiv:2508.03857v2`,
 packaging them as a canonical
 `Matrix.BilinearMulScheme (Fin 3) (Fin 3) (Fin 3) 23` (`stapleton60Scheme`).
 
@@ -57,7 +57,7 @@ We prove:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2508.03857v1`):
+* `main.tex` (`arXiv:2508.03857v2`):
   - Section 2 (Neural Discovery Pipeline Overview): ternary alphabet `{-1, 0, 1}` and weight
     matrices `W_A, W_B, W_C`.
   - Section 3 (Greedy-Potential Reduction Overview) & Section 4 (`\label{alg:pipeline}`, Phases
@@ -162,7 +162,7 @@ def stapletonWeightC : Fin 23 → Matrix (Fin 3) (Fin 3) ℤ
   | _  => 0
 
 /-- The rank-23 ternary bilinear matrix multiplication scheme `(W_A, W_B, W_C)` extracted from
-`fast3x3Rank23` (Algorithm 1 Phase 3 and Section 5 of `arXiv:2508.03857v1`). -/
+`fast3x3Rank23` (Algorithm 1 Phase 3 and Section 5 of `arXiv:2508.03857v2`). -/
 def stapleton60Scheme : Matrix.BilinearMulScheme (Fin 3) (Fin 3) (Fin 3) 23 where
   leftWeight := stapletonWeightA
   rightWeight := stapletonWeightB

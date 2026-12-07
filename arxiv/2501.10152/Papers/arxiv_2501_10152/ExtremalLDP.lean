@@ -18,7 +18,7 @@ public import Papers.arxiv_2501_10152.ProblemFormulation
 Data-processing inequalities for classical hypothesis-testing utilities, binary-pattern extremal
 `ε`-LDP mechanisms, and convex decomposition and post-processing factorization of arbitrary `ε`-LDP
 mechanisms through extremal mechanisms, corresponding to Section VI.1 and Section VIII.4 of Nam,
-Park, Lee, and Bae (`arXiv:2501.10152v1`).
+Park, Lee, and Bae (`arXiv:2501.10152v4`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Park, Lee, and Bae (`arXiv:2501.10152v1`).
 
 - `draft.tex`, Section `\label{sec:CPUT}`, Subsection
   `\label{sec:CPUT_conv}` and Section `\label{sec:Q_adv_pf}`, Subsection `\label{sec:CPUT_conv_pf}`
-  (`arXiv:2501.10152v1`).
+  (`arXiv:2501.10152v4`).
 
 ## Formalization Notes
 

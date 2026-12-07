@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,36 +24,36 @@ import TauCeti.Analysis.SpecialFunctions.Erf.Basic
 Standard normal quantile-square convexity theory and exact validity, minimal-width optimality,
 and $\varepsilon$-shrinking sharpness of $CW(\rho)$ under conditional joint Gaussianity for
 Bodik, Huang, and Yu, *Cross-World Assumption and Refining Prediction Intervals for Individual
-Treatment Effects* (`arXiv:2507.12581v1`).
+Treatment Effects* (`arXiv:2507.12581v2`).
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».hasDerivAt_quantile_gaussianReal_zero_one`,
-  `Papers.«arxiv-2507.12581».hasDerivAt_quantile_gaussianReal_sq`,
-  `Papers.«arxiv-2507.12581».hasDerivAt_deriv_quantile_gaussianReal_sq`,
-  `Papers.«arxiv-2507.12581».deriv2_quantile_gaussianReal_sq_pos`: first and second derivatives of
+* `Papers.arxiv_2507_12581.hasDerivAt_quantile_gaussianReal_zero_one`,
+  `Papers.arxiv_2507_12581.hasDerivAt_quantile_gaussianReal_sq`,
+  `Papers.arxiv_2507_12581.hasDerivAt_deriv_quantile_gaussianReal_sq`,
+  `Papers.arxiv_2507_12581.deriv2_quantile_gaussianReal_sq_pos`: first and second derivatives of
   $h(p) = (\Phi^{-1}(p))^2$ on $(0, 1)$.
-* `Papers.«arxiv-2507.12581».strictConvexOn_quantile_gaussianReal_sq`,
-  `Papers.«arxiv-2507.12581».convexOn_quantile_gaussianReal_sq`,
-  `Papers.«arxiv-2507.12581».concaveOn_Ici_cdf_gaussianReal_zero_one`,
-  `Papers.«arxiv-2507.12581».subGauss_cdf_bound`: strict convexity of $(\Phi^{-1}(p))^2$,
+* `Papers.arxiv_2507_12581.strictConvexOn_quantile_gaussianReal_sq`,
+  `Papers.arxiv_2507_12581.convexOn_quantile_gaussianReal_sq`,
+  `Papers.arxiv_2507_12581.concaveOn_Ici_cdf_gaussianReal_zero_one`,
+  `Papers.arxiv_2507_12581.subGauss_cdf_bound`: strict convexity of $(\Phi^{-1}(p))^2$,
   concavity of $\Phi$ on $[0, \infty)$, and the standardized Gaussian sum quantile inequality.
-* `Papers.«arxiv-2507.12581».gaussianReal_measureReal_Iic`,
-  `Papers.«arxiv-2507.12581».gaussianReal_measureReal_Ici`,
-  `Papers.«arxiv-2507.12581».cdf_gaussianReal_zero_one_bounds`,
-  `Papers.«arxiv-2507.12581».gaussianPDFReal_zero_le_half`,
-  `Papers.«arxiv-2507.12581».cdf_gaussianReal_zero_one_three_ge`,
-  `Papers.«arxiv-2507.12581».variance_sub_eq_corrAdjEuclidDist_sq`,
-  `Papers.«arxiv-2507.12581».variance_add_eq_pearsonCorr`: standard normal CDF/PDF bounds,
+* `Papers.arxiv_2507_12581.gaussianReal_measureReal_Iic`,
+  `Papers.arxiv_2507_12581.gaussianReal_measureReal_Ici`,
+  `Papers.arxiv_2507_12581.cdf_gaussianReal_zero_one_bounds`,
+  `Papers.arxiv_2507_12581.gaussianPDFReal_zero_le_half`,
+  `Papers.arxiv_2507_12581.cdf_gaussianReal_zero_one_three_ge`,
+  `Papers.arxiv_2507_12581.variance_sub_eq_corrAdjEuclidDist_sq`,
+  `Papers.arxiv_2507_12581.variance_add_eq_pearsonCorr`: standard normal CDF/PDF bounds,
   Gaussian half-line measure formulas, and correlation-variance identities.
-* `Papers.«arxiv-2507.12581».motivation_theorem_coverage`,
-  `Papers.«arxiv-2507.12581».motivation_theorem_minimal_width`,
-  `Papers.«arxiv-2507.12581».motivation_theorem_strict_shrink`: conditional $0.9$ validity,
+* `Papers.arxiv_2507_12581.motivation_theorem_coverage`,
+  `Papers.arxiv_2507_12581.motivation_theorem_minimal_width`,
+  `Papers.arxiv_2507_12581.motivation_theorem_strict_shrink`: conditional $0.9$ validity,
   minimal-width uniqueness, and strict $< 0.95$ $\varepsilon$-shrinking under joint Gaussianity.
 
 ## Source correspondence
 
-* `\label{motivation_theorem}` (`sections/3.tex:51-60`,
+* `motivation_theorem` (`sections/3.tex:51-60`,
   `sections/Theorem_motivation_perfect_scenario.tex:1-52`): `motivation_theorem_coverage`,
   `motivation_theorem_minimal_width`, `motivation_theorem_strict_shrink`.
 * `sections/Theorem_general_rho.tex:106-204`, `figures/convex_gauss.png`:
@@ -64,10 +64,18 @@ Treatment Effects* (`arXiv:2507.12581v1`).
 
 ## Formalization notes
 
-In `sections/Theorem_general_rho.tex:193-201`, the display for $h''(p)$ leaves one factor of
-$\phi(z)$ uncancelled in the second denominator ($2 z^2 / \phi(z)^3$ in place of
-$2 z^2 / \phi(z)^2$); `hasDerivAt_deriv_quantile_gaussianReal_sq` proves the exact identity
-$h''(p) = 2 / \phi(z)^2 + 2 z^2 / \phi(z)^2 > 0$.
+* In `sections/Theorem_general_rho.tex:193-201`, the display for $h''(p)$ leaves one factor of
+  $\phi(z)$ uncancelled in the second denominator ($2 z^2 / \phi(z)^3$ in place of
+  $2 z^2 / \phi(z)^2$); `hasDerivAt_deriv_quantile_gaussianReal_sq` proves the exact identity
+  $h''(p) = 2 / \phi(z)^2 + 2 z^2 / \phi(z)^2 > 0$.
+* In Theorem 1 (`sections/3.tex:51-60`, `sections/Theorem_motivation_perfect_scenario.tex:1-52`),
+  exact `= 0.9` coverage (`motivation_theorem_coverage`) and minimal-width uniqueness
+  (`motivation_theorem_minimal_width`) require `0 < Var(Y(1) - Y(0) | X = x)` (since at `ρ = 1`
+  with `σ₀ = σ₁ > 0` the variance vanishes and `CW(1)` has coverage `1 ≠ 0.9`), whereas
+  `≥ 0.9` coverage, width minimality, and strict `< 0.95` inward shrinking
+  (`motivation_theorem_strict_shrink`) hold unconditionally. In addition,
+  `sections/Theorem_motivation_perfect_scenario.tex:49` writes `≥ √(...) - ε` in place of
+  `≥ -√(...) + ε` under the `μHat_t = 0` normalization.
 -/
 
 public section
@@ -720,10 +728,9 @@ theorem motivation_theorem_minimal_width {Ω α : Type*} [MeasurableSpace Ω] [M
       hset ▸ Set.right_mem_Icc.mpr hab
     exact ⟨le_antisymm hl_mem.1 ha_mem.1, le_antisymm hb_mem.2 hr_mem.2⟩
 
-/-- Under conditional joint Gaussianity, exact conditional means, exact $0.95$ one-sided
-conditional calibration, and $\mathrm{Var}(Y(1) - Y(0) \mid X = x) > 0$, shrinking either endpoint
-of $CW(\rho)$ inward by any $\varepsilon > 0$ strictly drops the corresponding one-sided conditional
-coverage below $0.95$. -/
+/-- Under conditional joint Gaussianity, exact conditional means, and exact $0.95$ one-sided
+conditional calibration, shrinking either endpoint of $CW(\rho)$ inward by any $\varepsilon > 0$
+strictly drops the corresponding one-sided conditional coverage below $0.95$. -/
 theorem motivation_theorem_strict_shrink {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     (P : Measure Ω) [IsFiniteMeasure P] (X : Ω → α) (Y₀ Y₁ : Ω → ℝ) (x : α)
     [IsGaussian (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x)]
@@ -733,8 +740,7 @@ theorem motivation_theorem_strict_shrink {Ω α : Type*} [MeasurableSpace Ω] [M
     (hu₀ : (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | p.1 ≤ μHat₀ + u₀} = 95 / 100)
     (hl₀ : (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | μHat₀ - l₀ ≤ p.1} = 95 / 100)
     (hu₁ : (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | p.2 ≤ μHat₁ + u₁} = 95 / 100)
-    (hl₁ : (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | μHat₁ - l₁ ≤ p.2} = 95 / 100)
-    (hv_diff : 0 < Var[fun p : ℝ × ℝ ↦ p.2 - p.1; condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x]) :
+    (hl₁ : (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | μHat₁ - l₁ ≤ p.2} = 95 / 100) :
     (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real
         {p | p.2 - p.1 ≤ μHat₁ - μHat₀ + corrAdjEuclidDist (crossWorldCorr P X Y₀ Y₁ x) l₀ u₁ - ε} <
         95 / 100 ∧
@@ -745,28 +751,38 @@ theorem motivation_theorem_strict_shrink {Ω α : Type*} [MeasurableSpace Ω] [M
   obtain ⟨hd_upper, hd_lower, hmap_diff⟩ := motivation_setup hμ₀ hμ₁ hu₀ hl₀ hu₁ hl₁
   set c := (gaussianReal 0 1).quantile (95 / 100)
   set s_diff := √Var[fun p : ℝ × ℝ ↦ p.2 - p.1; μ_x]
-  have hs_pos : 0 < s_diff := Real.sqrt_pos.mpr hv_diff
   have hmeas : Measurable (fun p : ℝ × ℝ ↦ p.2 - p.1) := measurable_snd.sub measurable_fst
-  have hv_ne := pos_iff_ne_zero.mp (Real.toNNReal_pos.mpr hv_diff)
-  have hc_cdf : cdf (gaussianReal 0 1) c = 95 / 100 := cdf_std_quantile (by norm_num) (by norm_num)
-  have hlt_c : (c * s_diff - ε) / s_diff < c := (div_lt_iff₀ hs_pos).mpr (by linarith)
-  refine ⟨?_, ?_⟩
-  · have h1 : μ_x.real
-        {p | p.2 - p.1 ≤ μHat₁ - μHat₀ + corrAdjEuclidDist (crossWorldCorr P X Y₀ Y₁ x) l₀ u₁ - ε} =
-        (μ_x.map (fun p : ℝ × ℝ ↦ p.2 - p.1)).real
-          (Set.Iic (μHat₁ - μHat₀ + c * s_diff - ε)) := by
-      rw [crossWorldCorr_apply, hd_upper, map_measureReal_apply hmeas measurableSet_Iic]; rfl
-    rw [h1, hmap_diff, gaussianReal_measureReal_Iic _ hv_ne, Real.coe_toNNReal _ hv_diff.le,
-      show μHat₁ - μHat₀ + c * s_diff - ε - (μHat₁ - μHat₀) = c * s_diff - ε by ring, ← hc_cdf]
-    exact strictMono_cdf_gaussianReal 0 one_ne_zero hlt_c
-  · have h2 : μ_x.real
-        {p | μHat₁ - μHat₀ - corrAdjEuclidDist (crossWorldCorr P X Y₀ Y₁ x) l₁ u₀ + ε ≤ p.2 - p.1} =
-        (μ_x.map (fun p : ℝ × ℝ ↦ p.2 - p.1)).real
-          (Set.Ici (μHat₁ - μHat₀ - c * s_diff + ε)) := by
-      rw [crossWorldCorr_apply, hd_lower, map_measureReal_apply hmeas measurableSet_Ici]; rfl
-    rw [h2, hmap_diff, gaussianReal_measureReal_Ici _ hv_ne, Real.coe_toNNReal _ hv_diff.le,
-      show μHat₁ - μHat₀ - (μHat₁ - μHat₀ - c * s_diff + ε) = c * s_diff - ε by ring, ← hc_cdf]
-    exact strictMono_cdf_gaussianReal 0 one_ne_zero hlt_c
+  have h1 : μ_x.real
+      {p | p.2 - p.1 ≤ μHat₁ - μHat₀ + corrAdjEuclidDist (crossWorldCorr P X Y₀ Y₁ x) l₀ u₁ - ε} =
+      (μ_x.map (fun p : ℝ × ℝ ↦ p.2 - p.1)).real
+        (Set.Iic (μHat₁ - μHat₀ + c * s_diff - ε)) := by
+    rw [crossWorldCorr_apply, hd_upper, map_measureReal_apply hmeas measurableSet_Iic]; rfl
+  have h2 : μ_x.real
+      {p | μHat₁ - μHat₀ - corrAdjEuclidDist (crossWorldCorr P X Y₀ Y₁ x) l₁ u₀ + ε ≤ p.2 - p.1} =
+      (μ_x.map (fun p : ℝ × ℝ ↦ p.2 - p.1)).real
+        (Set.Ici (μHat₁ - μHat₀ - c * s_diff + ε)) := by
+    rw [crossWorldCorr_apply, hd_lower, map_measureReal_apply hmeas measurableSet_Ici]; rfl
+  by_cases hv_diff : 0 < Var[fun p : ℝ × ℝ ↦ p.2 - p.1; μ_x]
+  · have hs_pos : 0 < s_diff := Real.sqrt_pos.mpr hv_diff
+    have hv_ne := pos_iff_ne_zero.mp (Real.toNNReal_pos.mpr hv_diff)
+    have hc_cdf : cdf (gaussianReal 0 1) c = 95 / 100 :=
+      cdf_std_quantile (by norm_num) (by norm_num)
+    have hlt_c : (c * s_diff - ε) / s_diff < c := (div_lt_iff₀ hs_pos).mpr (by linarith)
+    refine ⟨?_, ?_⟩
+    · rw [h1, hmap_diff, gaussianReal_measureReal_Iic _ hv_ne, Real.coe_toNNReal _ hv_diff.le,
+        show μHat₁ - μHat₀ + c * s_diff - ε - (μHat₁ - μHat₀) = c * s_diff - ε by ring, ← hc_cdf]
+      exact strictMono_cdf_gaussianReal 0 one_ne_zero hlt_c
+    · rw [h2, hmap_diff, gaussianReal_measureReal_Ici _ hv_ne, Real.coe_toNNReal _ hv_diff.le,
+        show μHat₁ - μHat₀ - (μHat₁ - μHat₀ - c * s_diff + ε) = c * s_diff - ε by ring, ← hc_cdf]
+      exact strictMono_cdf_gaussianReal 0 one_ne_zero hlt_c
+  · have hv0 : Var[fun p : ℝ × ℝ ↦ p.2 - p.1; μ_x] = 0 :=
+      le_antisymm (not_lt.mp hv_diff) (variance_nonneg _ _)
+    have hs0 : s_diff = 0 := by simp [s_diff, hv0]
+    rw [h1, h2, hmap_diff, hv0, Real.toNNReal_zero, gaussianReal_zero_var, hs0, mul_zero,
+      add_zero, sub_zero]
+    have hnot1 : ¬ (μHat₁ - μHat₀ ≤ μHat₁ - μHat₀ - ε) := by linarith
+    have hnot2 : ¬ (μHat₁ - μHat₀ + ε ≤ μHat₁ - μHat₀) := by linarith
+    simp [Measure.real, Set.mem_Iic, Set.mem_Ici, hnot1, hnot2]
 
 end MotivationOptimality
 

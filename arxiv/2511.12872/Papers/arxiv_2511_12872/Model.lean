@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taisuke Hosaka, Etsuo Segawa, "Pulsation of
    quantum walk between two arbitrary graphs with weakly connected bridge", arXiv:2511.12872
-   (v1), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.12872. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -54,7 +54,7 @@ parameter `ε ≥ 0`:
 
 ## Source correspondence
 
-Corresponds to Section 2 of `main.tex` (`arXiv:2511.12872v1`):
+Corresponds to Section 2 of `main.tex` (`arXiv:2511.12872v2`):
 - Graph `G = (V₁ ∪ V₂, A₁ ∪ A₂ ∪ e_*)`: `bridgeGraph`, `bridgeDartEquiv`.
 - Eq. `(\ref{eq: weight})`: `bridgeWeight`, `bridgeWeight_symm`.
 - Vertex weight `m(x)` and transition probability `p_ε(a)`: `bridgeMeasure_inl`,

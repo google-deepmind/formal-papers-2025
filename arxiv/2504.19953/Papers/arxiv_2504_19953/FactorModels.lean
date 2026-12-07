@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jinghui Chen, Edward Furman, X. Sheldon
    Lin, "Static marginal expected shortfall: Systemic risk measurement under dependence
-   uncertainty", arXiv:2504.19953 (v1), https://arxiv.org/abs/2504.19953. Original paper
+   uncertainty", arXiv:2504.19953 (v2), https://arxiv.org/abs/2504.19953. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.Quantile.Map
 Formalization of the dependence-uncertainty spread $\delta_{j,p}$, conditional rearrangement
 bounds for factor models, Additive ($\mathrm{ABRM}$), Multiplicative ($\mathrm{MBRM}$), and
 Minimum-Based ($\mathrm{MBBRM}$) background risk models, the Fama–French five-factor model, and
-Systemic Risk Criticality Indices ($\mathrm{SRCI}$s) from `arXiv:2504.19953v1`.
+Systemic Risk Criticality Indices ($\mathrm{SRCI}$s) from `arXiv:2504.19953v2`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Systemic Risk Criticality Indices ($\mathrm{SRCI}$s) from `arXiv:2504.19953v1`.
 
 * Section 2.2 (`\label{upper bound}`), Section 3 (`\label{factor models sec}`), and Section 5
   (Fama–French five-factor model and Section 5.4) of `MES_under_dependence_uncertainty_v4.tex`
-  (`arXiv:2504.19953v1`).
+  (`arXiv:2504.19953v2`).
 
 ## Formalization notes
 

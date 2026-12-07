@@ -17,7 +17,7 @@ public import Papers.arxiv_2502_15952.DeepHomogAlign
 
 Formalization of Theorem `\label{main_thm_Lhm}`, Corollary `\label{cor_sq_loss_Lhm}`, and
 Corollary `\label{cor_log_loss_Lhm}` from Section 3.2 and Appendix C of Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

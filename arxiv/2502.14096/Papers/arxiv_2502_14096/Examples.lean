@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.ArctanDeriv
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# Motivating Examples, Structural Challenges, and Non-Quadratic Witness (`arXiv:2502.14096v1`)
+# Motivating Examples, Structural Challenges, and Non-Quadratic Witness (`arXiv:2502.14096v2`)
 
 Motivating examples, analytical reduction challenges, and a smooth non-quadratic (`D³ f ≠ 0`)
 self-concordant benchmark family for Efroni et al., *"Aligned Multi Objective Optimization"*
-(`arXiv:2502.14096v1`).
+(`arXiv:2502.14096v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ self-concordant benchmark family for Efroni et al., *"Aligned Multi Objective Op
 
 ## Formalization Notes
 
-In `main_paper.tex` lines 168–172 (Selection Example, `arXiv:2502.14096v1`), the printed uniform
+In `main_paper.tex` lines 168–172 (Selection Example, `arXiv:2502.14096v2`), the printed uniform
 average `f_{w_U}` drops the factor `m - 1` on the first `m - 1` objectives (for `m` total
 objectives, indexed here as `m + 1`), yielding `(2 - Δ) / m` and `(Δ + 1) / m` instead of
 `((m - 1) (1 - Δ) + 1) / m` and `((m - 1) Δ + 1) / m` and stating `O(1 / m)` strong convexity

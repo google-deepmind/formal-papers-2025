@@ -60,12 +60,15 @@ open scoped Matrix
 
 /-! ### 1. End-to-End 3rd-Order CWENO Well-Balanced Reconstruction Pipeline -/
 
-/-- End-to-end third-order CWENO well-balanced reconstruction tuple on cell `d` starting from
-9-cell $2 \times 2$ Gauss stencil averages of `awbState3` for a divergence-free quadratic velocity
-field `(u, v)` centered at `(θ0, φ0)` with cell widths `(dθ0, dφ0)`, under normalized constant
+/-- End-to-end third-order CWENO well-balanced reconstruction tuple on cell `d` parameterized by
+an arbitrary null-divergence projection `proj` (`IsDivFreeProjection3`) starting from 9-cell
+$2 \times 2$ Gauss stencil averages of `awbState3` for a divergence-free quadratic velocity field
+`(u, v)` centered at `(θ0, φ0)` with cell widths `(dθ0, dφ0)`, under normalized constant
 atmospheric pressure ($p^a \equiv 0$). -/
-@[expose] noncomputable def cwenoAwb3WbRec (P : SphericalParams)
-    (εWeno θ0 φ0 dθ0 dφ0 hi H0 : ℝ) (u v : Fin 6 → ℝ) (d : CartesianCell2D) (ε : ℝ) :
+@[expose] noncomputable def cwenoAwb3WbRecWith
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (P : SphericalParams) (εWeno θ0 φ0 dθ0 dφ0 hi H0 : ℝ)
+    (u v : Fin 6 → ℝ) (d : CartesianCell2D) (ε : ℝ) :
     (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) :=
   let avg9 : Fin 9 → (ℝ × ℝ → ℝ) → ℝ := fun k f ↦ gauss2x2CellRule.applyOn (stencil9 d k) f
   let w0 := awbState3 P hi ε (u 0) (u 1) (u 2) (u 3) (u 4) (u 5) (v 0) (v 1) (v 3) θ0 φ0 dθ0 dφ0
@@ -80,7 +83,7 @@ atmospheric pressure ($p^a \equiv 0$). -/
   let τv := wenoZTau (cwenoSmoothness2D d.θc d.φc d.dθ d.dφ σuφBar)
   let u' := cwenoCoeffs2D εWeno τu d.θc d.φc d.dθ d.dφ uθBar
   let v' := cwenoCoeffs2D εWeno τv d.θc d.φc d.dθ d.dφ σuφBar
-  let uv := cwenoDivFreeCoeffs3 u' v'
+  let uv := proj u' v'
   let uR := uv.1
   let vR := uv.2
   let CStar := localC3 P (ησBar 0) (σBar 0) (uR 0) (uR 2) (uR 4) (vR 1) d.φc d.dθ d.dφ
@@ -97,6 +100,52 @@ atmospheric pressure ($p^a \equiv 0$). -/
       d.θc d.φc d.dθ d.dφ x data
   wbReconstruct recon ησRecStar QθRecStar QφRecStar hσBar ησBar QθBar QφBar 0
     (fun k ↦ avg9 k ησRecStar) (fun k ↦ avg9 k QθRecStar) (fun k ↦ avg9 k QφRecStar)
+
+theorem cwenoAwb3WbRecWith_def
+    (proj : (Fin 6 → ℝ) → (Fin 6 → ℝ) → (Fin 6 → ℝ) × (Fin 6 → ℝ))
+    (P : SphericalParams) (εWeno θ0 φ0 dθ0 dφ0 hi H0 : ℝ)
+    (u v : Fin 6 → ℝ) (d : CartesianCell2D) (ε : ℝ) :
+    cwenoAwb3WbRecWith proj P εWeno θ0 φ0 dθ0 dφ0 hi H0 u v d ε =
+      let avg9 : Fin 9 → (ℝ × ℝ → ℝ) → ℝ := fun k f ↦ gauss2x2CellRule.applyOn (stencil9 d k) f
+      let w0 := awbState3 P hi ε (u 0) (u 1) (u 2) (u 3) (u 4) (u 5)
+        (v 0) (v 1) (v 3) θ0 φ0 dθ0 dφ0
+      let hσBar : Fin 9 → ℝ := fun k ↦ avg9 k (fun x ↦ w0 x 0)
+      let σBar : Fin 9 → ℝ := fun k ↦ avg9 k (fun x ↦ sigmaCoord x.2)
+      let ησBar : Fin 9 → ℝ := fun k ↦ hσBar k - avg9 k (fun x ↦ H0 * sigmaCoord x.2)
+      let QθBar : Fin 9 → ℝ := fun k ↦ avg9 k (fun x ↦ w0 x 1)
+      let QφBar : Fin 9 → ℝ := fun k ↦ avg9 k (fun x ↦ w0 x 2)
+      let uθBar : Fin 9 → ℝ := fun k ↦ QθBar k / hσBar k
+      let σuφBar : Fin 9 → ℝ := fun k ↦ σBar k * (QφBar k / hσBar k)
+      let τu := wenoZTau (cwenoSmoothness2D d.θc d.φc d.dθ d.dφ uθBar)
+      let τv := wenoZTau (cwenoSmoothness2D d.θc d.φc d.dθ d.dφ σuφBar)
+      let u' := cwenoCoeffs2D εWeno τu d.θc d.φc d.dθ d.dφ uθBar
+      let v' := cwenoCoeffs2D εWeno τv d.θc d.φc d.dθ d.dφ σuφBar
+      let uv := proj u' v'
+      let uR := uv.1
+      let vR := uv.2
+      let CStar := localC3 P (ησBar 0) (σBar 0) (uR 0) (uR 2) (uR 4) (vR 1) d.φc d.dθ d.dφ
+      let ηRecStar : ℝ × ℝ → ℝ := fun x ↦
+        localEta3 P CStar (uR 0) (uR 1) (uR 2) (uR 3) (uR 4) (uR 5)
+          (vR 0) (vR 1) (vR 3) d.θc d.φc d.dθ d.dφ x.1 x.2
+      let ησRecStar : ℝ × ℝ → ℝ := fun x ↦ ηRecStar x * sigmaCoord x.2
+      let QθRecStar : ℝ × ℝ → ℝ := fun x ↦ ((ηRecStar x + H0) * sigmaCoord x.2) *
+        localVelTheta3 (uR 0) (uR 1) (uR 2) (uR 3) (uR 4) (uR 5) d.θc d.φc d.dθ d.dφ x.1 x.2
+      let QφRecStar : ℝ × ℝ → ℝ := fun x ↦ (ηRecStar x + H0) *
+        localSigmaVelPhi3 (vR 0) (vR 1) (uR 1) (vR 3) (uR 5) (uR 3) d.θc d.φc d.dθ d.dφ x.1 x.2
+      let recon : (ℝ × ℝ) → (Fin 9 → ℝ) → ℝ := fun x data ↦
+        cwenoRecon2D εWeno (wenoZTau (cwenoSmoothness2D d.θc d.φc d.dθ d.dφ data))
+          d.θc d.φc d.dθ d.dφ x data
+      wbReconstruct recon ησRecStar QθRecStar QφRecStar hσBar ησBar QθBar QφBar 0
+        (fun k ↦ avg9 k ησRecStar) (fun k ↦ avg9 k QθRecStar) (fun k ↦ avg9 k QφRecStar) := rfl
+
+/-- End-to-end third-order CWENO well-balanced reconstruction tuple on cell `d` starting from
+9-cell $2 \times 2$ Gauss stencil averages of `awbState3` for a divergence-free quadratic velocity
+field `(u, v)` centered at `(θ0, φ0)` with cell widths `(dθ0, dφ0)`, under normalized constant
+atmospheric pressure ($p^a \equiv 0$). -/
+@[expose] noncomputable def cwenoAwb3WbRec (P : SphericalParams)
+    (εWeno θ0 φ0 dθ0 dφ0 hi H0 : ℝ) (u v : Fin 6 → ℝ) (d : CartesianCell2D) (ε : ℝ) :
+    (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) × (ℝ × ℝ → ℝ) :=
+  cwenoAwb3WbRecWith cwenoDivFreeCoeffs3 P εWeno θ0 φ0 dθ0 dφ0 hi H0 u v d ε
 
 theorem cwenoAwb3WbRec_def (P : SphericalParams)
     (εWeno θ0 φ0 dθ0 dφ0 hi H0 : ℝ) (u v : Fin 6 → ℝ) (d : CartesianCell2D) (ε : ℝ) :
@@ -338,6 +387,25 @@ theorem cwenoDivFreeCoeffs3_sub_le (u' v' u0 v0 : Fin 6 → ℝ) (hdiv : IsDivFr
     rw [abs_neg, abs_div, abs_mul, Nat.abs_ofNat, abs_of_pos (by norm_num : (0 : ℝ) < 5)]
     have h1 := abs_sub (u' 3 - u0 3) (2 * (v' 5 - v0 5))
     rw [abs_mul, Nat.abs_ofNat] at h1; linarith
+
+/-- The canonical $\ell^2$ null-divergence projection `cwenoDivFreeCoeffs3` satisfies
+`IsDivFreeProjection3` (with stability constant `L = 2`). -/
+theorem cwenoDivFreeCoeffs3_isDivFreeProjection3 :
+    IsDivFreeProjection3 cwenoDivFreeCoeffs3 := by
+  refine ⟨fun u' v' ↦ ?_, fun u' v' ↦ (cwenoDivFreeCoeffs3_minimizer u' v').1,
+    2, by norm_num, fun u' v' u0 v0 hdiv e0 e1 e2 hu0 hv0 hu1 hu2 hv1 hv2
+      hu3 hu4 hu5 hv3 hv4 hv5 ↦ ?_⟩
+  · simp [cwenoDivFreeCoeffs3_def]
+  · have hsub := cwenoDivFreeCoeffs3_sub_le u' v' u0 v0 hdiv e0 e1 e2
+      hu0 hv0 hu1 hu2 hv1 hv2 hu3 hu4 hu5 hv3 hv4 hv5
+    have he1 : 0 ≤ e1 := (abs_nonneg _).trans hu1
+    have he2 : 0 ≤ e2 := (abs_nonneg _).trans hu3
+    refine ⟨hsub.1,
+      ⟨hsub.2.1.1.trans (by linarith), hsub.2.1.2.1.trans (by linarith),
+       hsub.2.1.2.2.1.trans (by linarith), hsub.2.1.2.2.2.trans (by linarith)⟩,
+      ⟨hsub.2.2.1.trans (by linarith), hsub.2.2.2.1.trans (by linarith),
+       hsub.2.2.2.2.1, hsub.2.2.2.2.2.1.trans (by linarith),
+       hsub.2.2.2.2.2.2.1.trans (by linarith), hsub.2.2.2.2.2.2.2⟩⟩
 
 theorem localVel_sub_of_coeffs_le (d : CartesianCell2D) (c0 c1 : Fin 6 → ℝ)
     (r C0 K0 K1 K2 : ℝ) (hr : 0 < r) (hC0 : 0 ≤ C0) (hK1 : 0 ≤ K1) (hK2 : 0 ≤ K2)

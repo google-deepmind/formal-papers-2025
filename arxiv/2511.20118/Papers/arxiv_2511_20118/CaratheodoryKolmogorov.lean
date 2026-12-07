@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rémy Degenne, David Ledvinka, Etienne
-   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v1,
+   Marion, Peter Pfaffelhuber, "Formalization of Brownian motion in Lean", arXiv:2511.20118v2,
    https://arxiv.org/abs/2511.20118. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Metrizable
 # Stochastic Process Foundations, Carathéodory Extension, and Kolmogorov Extension
 
 This module formalizes Sections 4.1 and 4.2 of *Formalization of Brownian motion in Lean*
-(`arXiv:2511.20118v1`) under standard Lean axioms:
+(`arXiv:2511.20118v2`) under standard Lean axioms:
 
 1. **Stochastic Processes and Modifications**: Measurable and almost-everywhere measurable
    processes (`IsMeasurableProcess`, `IsAEMeasurableProcess`), equivalence with coordinatewise

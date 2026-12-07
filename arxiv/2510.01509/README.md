@@ -1,6 +1,8 @@
-# Clique Number of XOR-Powers of Kneser Graphs (`arXiv:2510.01509v2`)
+# Clique Number of XOR-Powers of Kneser Graphs (`arXiv:2510.01509v1`)
 
-Lean 4 formalization of Zoltán Füredi, András Imolay, and Ádám Schweitzer, *Clique Number of XOR-Powers of Kneser Graphs* (`arXiv:2510.01509v2`, DOI: https://doi.org/10.37236/14969).
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Zoltán Füredi, András Imolay, and Ádám Schweitzer, *Clique Number of XOR-Powers of Kneser Graphs* (`arXiv:2510.01509v1`, DOI: https://doi.org/10.37236/14969).
 
 ## Formalization Notes
 
@@ -11,14 +13,14 @@ None.
 - **Title**: *Clique number of xor-powers of Kneser graphs*
 - **Author(s)**: Zoltán Füredi, András Imolay, Ádám Schweitzer
 - **Copyright**: Copyright © 2026 Zoltán Füredi, András Imolay, Ádám Schweitzer (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.01509 (`arXiv:2510.01509v2`, updated 2025-10-03); DOI: https://doi.org/10.37236/14969; *The Electronic Journal of Combinatorics*
+- **Source**: https://arxiv.org/abs/2510.01509 (`arXiv:2510.01509v1`, updated 2025-10-03); DOI: https://doi.org/10.37236/14969; *The Electronic Journal of Combinatorics*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, theorems, corollaries, and explicit constructions in `Furedi_Imolay_Schweitzer_kneser_xor_products.tex` (`arXiv:2510.01509v2`) are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorem axioms and zero unproved hypotheses on proved theorems.
+All definitions, lemmas, theorems, corollaries, and explicit constructions in `Furedi_Imolay_Schweitzer_kneser_xor_products.tex` (`arXiv:2510.01509v1`) are formalized and verified under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero external megatheorem axioms and zero unproved hypotheses on proved theorems.
 
 - **Graph XOR-product foundations**: General binary XOR products (`SimpleGraph.xorProd`), finite indexed XOR products (`SimpleGraph.piXorProd`), and $n$-th XOR powers (`SimpleGraph.xorPow`) on Mathlib `SimpleGraph` carriers live in `PaperLib/Combinatorics/SimpleGraph/XorProduct.lean`.
 - **Open conjectures**: Conjecture 1.2 (`ExactTwoPowerCliqueConjecture`), Conjecture 1.5 (`HigherPowerOrderConjecture`), and the inline $\gamma(k) = 0$ conjecture in Section 2.2 (`CrossIntersectingSharpBoundConjecture`) are formalized as `Prop` predicates inside `namespace Papers.arxiv_2510_01509`, accompanied by unconditional proofs of their settled special cases ($k = 1$, $1 \le \ell \le 4$, and $k = 2$ respectively). None of the paper's theorems depend on these conjecture predicates.

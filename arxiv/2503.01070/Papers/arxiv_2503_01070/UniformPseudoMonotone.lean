@@ -14,6 +14,7 @@ public import Papers.arxiv_2503_01070.StepsizeChoice1
 
 import Mathlib.Analysis.Calculus.Deriv.MeanValue
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Papers.arxiv_2503_01070.StepAnalysis
 
 /-!
 # Adaptive Forward-Backward-Forward Splitting: Uniform Pseudo-Monotonicity Rates
@@ -85,7 +86,7 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
   `isPowerUniformlyMonotone_subdifferential_euclideanSpace`,
   `isPowerUniformlyMonotone_subdifferential_half_norm_sq_euclideanSpace`,
   `radialPseudoMonotoneMap_unitBall_witness_euclideanSpace`.
-- `\label{theo3}`, `\label{eq:7}` (lines 1468–1583): `uniformRateR`,
+- Theorem 3, Eq. (67) (lines 1468–1583): `uniformRateR`,
   `uniformSublinearBarR`, `uniformPseudoMonotone_empty_zeroSet_counterexample`,
   `uniformPseudoMonotone_sup_pSeq_counterexample`,
   `norm_afbfIter_succ_sub_sq_le_of_isPowerUniformlyPseudoMonotone`,
@@ -95,7 +96,7 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
   `afbfStepsize1_uniform_linear_rate_euclideanSpace`,
   `afbfStepsize1_sublinear_rate_of_isPowerUniformlyPseudoMonotone`,
   `afbfStepsize1_uniform_sublinear_rate_euclideanSpace`.
-- `\label{eq:38}`, Remark 4 (lines 1585–1592):
+- Remark 5, Eq. (68) (lines 1585–1592):
   `norm_afbfIter_succ_sub_sq_le_of_starPowerMonotone`,
   `norm_afbfIter_sub_le_linear_of_starPowerMonotone`,
   `norm_afbfIter_sub_le_sublinear_of_starPowerMonotone`,
@@ -106,9 +107,9 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
 
 ## Formalization Notes
 
-- **Zero-set nonemptiness in `\label{theo3}` (`MOR_feb25_vers1.tex`, lines 1468–1474,
+- **Zero-set nonemptiness in Theorem 3 (`MOR_feb25_vers1.tex`, lines 1468–1474,
   `arXiv:2503.01070v1`)**: Unlike Subsection 4.2.1, which assumes
-  $\mathrm{zer}(A + B + C) \neq \emptyset$ via Assumption 1, `\label{theo3}` omits explicit
+  $\mathrm{zer}(A + B + C) \neq \emptyset$ via Assumption 1, Theorem 3 omits explicit
   nonemptiness of $\mathrm{zer}(A + B + C)$ before asserting existence of
   $\bar{z} \in \mathrm{zer}(A + B + C)$. On `EuclideanSpace ℝ (Fin 1)` with constant unit map
   $A(x) = e_0$, $B = 0$, and $C = N_{\mathrm{univ}} = \{0\}$,
@@ -116,8 +117,8 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
   stepsize, and $(1, 2)$-power-uniform pseudo-monotonicity assumptions hold while
   $\mathrm{zer}(A + B + C) = \emptyset$. Making `(zeroSet (threeOpSum A B C)).Nonempty` explicit
   yields a unique solution $\bar{z} \in \mathrm{zer}(A + B + C)$.
-- **Envelope radius $R$ for $q > 2$ in `\label{theo3}`(ii) (`MOR_feb25_vers1.tex`, lines 1476,
-  1490–1496, 1559, `arXiv:2503.01070v1`)**: Equation `\eqref{def:R}` sets
+- **Envelope radius $R$ for $q > 2$ in Theorem 3(ii) (`MOR_feb25_vers1.tex`, lines 1476,
+  1490–1496, 1559, `arXiv:2503.01070v1`)**: Eq. (65) sets
   $R = \sup_{k \in \mathbb{N}} \|p_k - \bar{z}\|$, while line 1559 bounds
   $(1 - \alpha_{\max}) \|x_k - p_k\|^2 \ge ((1 - \alpha_{\max}) / R^{q - 2}) \|x_k - p_k\|^q$,
   which requires $\|x_k - p_k\| \le R$ when $q > 2$. On `EuclideanSpace ℝ (Fin 1)` with
@@ -130,7 +131,7 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
   $R = \max(1, \|x_0 - \bar{z}\| + \sup_k \|p_k - \bar{z}\|)$) repairs the $q > 2$ rate.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -389,10 +390,10 @@ noncomputable def uniformRateR (αMax γMin ν R q : ℝ) : ℝ :=
 
 /-- Definitional unfolding of `uniformRateR`. -/
 theorem uniformRateR_def (αMax γMin ν R : ℝ) :
-    uniformRateR αMax γMin ν R = fun q ↦ min (1 - αMax) (γMin * ν * R ^ (q - 2)) := rfl
+    uniformRateR αMax γMin ν R = fun q ↦ min (1 - αMax) (γMin * ν * R ^ (q - 2)) := by rfl
 
 @[simp, grind =] theorem uniformRateR_apply (αMax γMin ν R q : ℝ) :
-    uniformRateR αMax γMin ν R q = min (1 - αMax) (γMin * ν * R ^ (q - 2)) := rfl
+    uniformRateR αMax γMin ν R q = min (1 - αMax) (γMin * ν * R ^ (q - 2)) := by rfl
 
 /-- Strict positivity $0 < r$ whenever $\alpha_{\max} < 1$ and $\gamma_{\min}, \nu, R > 0$. -/
 theorem uniformRateR_pos {αMax γMin ν R : ℝ} (hαMax : αMax < 1) (hγMin : 0 < γMin)
@@ -413,11 +414,11 @@ noncomputable def uniformSublinearBarR (αMax γMin ν R q : ℝ) : ℝ :=
 /-- Definitional unfolding of `uniformSublinearBarR`. -/
 theorem uniformSublinearBarR_def (αMax γMin ν R : ℝ) :
     uniformSublinearBarR αMax γMin ν R =
-      fun q ↦ uniformRateR αMax γMin ν R q / ((2 : ℝ) ^ (q - 1) * R ^ (q - 2)) := rfl
+      fun q ↦ uniformRateR αMax γMin ν R q / ((2 : ℝ) ^ (q - 1) * R ^ (q - 2)) := by rfl
 
 @[simp, grind =] theorem uniformSublinearBarR_apply (αMax γMin ν R q : ℝ) :
     uniformSublinearBarR αMax γMin ν R q =
-      uniformRateR αMax γMin ν R q / ((2 : ℝ) ^ (q - 1) * R ^ (q - 2)) := rfl
+      uniformRateR αMax γMin ν R q / ((2 : ℝ) ^ (q - 1) * R ^ (q - 2)) := by rfl
 
 /-- Strict positivity $0 < \bar{r}$ whenever $\alpha_{\max} < 1$ and $\gamma_{\min}, \nu, R > 0$.
 -/
@@ -507,8 +508,9 @@ theorem uniformPseudoMonotone_empty_zeroSet_counterexample :
       zero_lt_one (hasResolventProjGrowth_convexNormalCone Set.univ_nonempty isClosed_univ
         convex_univ le_rfl zero_le_one)
       zero_lt_two le_rfl le_rfl le_rfl
-      ⟨continuous_const, continuous_const, continuous_const, fun _ ↦ le_rfl, fun _ ↦ le_rfl,
-        fun _ ↦ le_rfl, fun _ _ _ _ ↦ by simp [A, a, b, c]⟩
+      (isGeneralizedLipschitzOn_iff.mpr
+        ⟨continuous_const, continuous_const, continuous_const, fun _ ↦ le_rfl, fun _ ↦ le_rfl,
+          fun _ ↦ le_rfl, fun _ _ _ _ ↦ by simp [A, a, b, c]⟩)
   have hstep : IsStepsizeChoice1 A B C 1 1 1 2 2 a b c (1 / 2) (1 / 2) 1 α γ x₀ :=
     isStepsizeChoice1_exact A B C 1 1 1 2 2 a b c (by norm_num) le_rfl (by norm_num)
       zero_lt_one (fun _ ↦ ⟨le_rfl, le_rfl⟩) x₀
@@ -660,8 +662,9 @@ theorem uniformPseudoMonotone_sup_pSeq_counterexample :
       pos_LB := zero_lt_one, lipschitz_B := fun _ _ _ _ ↦ by simp [B]
       pos_ζ := zero_lt_one, pos_τ := by norm_num, resolvent_growth := hres
       pos_μ := zero_lt_two, μ_le_two := le_rfl, two_le_θ := le_rfl, two_le_β := le_rfl
-      gen_lipschitz_A := ⟨continuous_const, continuous_const, continuous_const,
-        fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun _ ↦ le_rfl, fun _ _ _ _ ↦ by simp [A, a, b, c]⟩ }
+      gen_lipschitz_A := isGeneralizedLipschitzOn_iff.mpr
+        ⟨continuous_const, continuous_const, continuous_const, fun _ ↦ le_rfl, fun _ ↦ le_rfl,
+          fun _ ↦ le_rfl, fun _ _ _ _ ↦ by simp [A, a, b, c]⟩ }
   have hstand := hbase.toStanding_of_isPowerUniformlyMonotone hum
   have hz0 : (0 : E) ∈ zeroSet (threeOpSum A B C) := by
     rw [mem_zeroSet_threeOpSum_iff]; simp only [A, B, Pi.zero_apply, id_eq, add_zero, neg_zero]

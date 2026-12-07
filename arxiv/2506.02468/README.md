@@ -1,5 +1,7 @@
 # On Hermite-Type Sampling Kantorovich Operators in Mixed-Norm Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Puja Sonawane and A. Sathish Kumar, *On Hermite type sampling Kantorovich operators in the settings of mixed norm Spaces* (`arXiv:2506.02468v1`), verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

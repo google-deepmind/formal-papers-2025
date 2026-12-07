@@ -1,5 +1,7 @@
 # Proof of a Conjecture on Eigenvalues of the Transposition Graph (`arXiv:2506.14419v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Cheng Yeaw Ku** and **Leyou Xu**, *Proof of a conjecture on eigenvalues of
 transposition graph*, `arXiv:2506.14419v1` (`math.CO`, 2025), proved under standard Lean axioms on
 the canonical transposition Cayley graph

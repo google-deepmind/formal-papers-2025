@@ -1,5 +1,7 @@
 # CNFs and DNFs with Exactly $k$ Solutions (`arXiv:2506.07268`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of all definitions, lemmas, observations, propositions, theorems, and corollaries in
 L. Sunil Chandran, Rishikesh Gajjala, and Kuldeep S. Meel, *"CNFs and DNFs with Exactly $k$
@@ -11,7 +13,7 @@ Solutions"* (`arXiv:2506.07268`).
 - **Author(s)**: L. Sunil Chandran, Rishikesh Gajjala, Kuldeep S. Meel
 - **Copyright**: Copyright © 2025 L. Sunil Chandran, Rishikesh Gajjala, Kuldeep S. Meel
   (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.07268 (`arXiv:2506.07268`); DOI:
+- **Source**: https://arxiv.org/abs/2506.07268 (`arXiv:2506.07268v1`); DOI:
   `10.4230/LIPIcs.SAT.2025.9`; Published in *28th International Conference on Theory and
   Applications of Satisfiability Testing (SAT 2025)*, LIPIcs (2025-06-08).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

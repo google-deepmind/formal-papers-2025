@@ -1,15 +1,17 @@
 # Efficient Uncertainty Propagation with Guarantees in Wasserstein Distance
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, algorithms, and benchmark dynamical-system
 properties from Eduardo Figueiredo, Steven Adams, Peyman Mohajerin Esfahani, and Luca Laurenti,
-*Efficient Uncertainty Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v1`).
+*Efficient Uncertainty Propagation with Guarantees in Wasserstein Distance* (`arXiv:2506.08689v2`).
 
 ## Source & Attribution
 
 - **Title**: *Efficient Uncertainty Propagation with Guarantees in Wasserstein Distance*
 - **Author(s)**: Eduardo Figueiredo, Steven Adams, Peyman Mohajerin Esfahani, Luca Laurenti
 - **Copyright**: Copyright © 2025 Eduardo Figueiredo, Steven Adams, Peyman Mohajerin Esfahani, Luca Laurenti (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.08689 (`arXiv:2506.08689v1`); arXiv eess.SY (2025)
+- **Source**: https://arxiv.org/abs/2506.08689 (`arXiv:2506.08689v2`); arXiv eess.SY (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -21,7 +23,7 @@ solely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`),
 axiomatized pillars or unproved conjecture hypotheses.
 
 - **Formalized scope** (following the compiled section, theorem, remark, footnote, and equation
-  numbering of `arXiv:2506.08689v1`, where Section 2 is *Related Works*):
+  numbering of `arXiv:2506.08689v2`, where Section 2 is *Related Works*):
   - **Sections 3–4 & Appendix A.1 (`Quantization.lean`)**: probability simplex weights
     (`MeasureTheory.IsWeightVec` / `Convexity.StdSimplex`), measurable partitions, finite-moment
     probability distributions (`TauCeti.HasFiniteMoment`), real and extended $\rho$-Wasserstein
@@ -66,7 +68,7 @@ axiomatized pillars or unproved conjecture hypotheses.
     $[0, 1]^2$ and $[0, 1]^3$.
   - **Statement discrepancies (`Counterexamples.lean`)**: Counterexamples on canonical
     measure-theoretic and $L_\rho$ normed-space carriers documenting minor formula, exponent,
-    algorithmic, and asymptotic-limit discrepancies in `arXiv:2506.08689v1` paired with their
+    algorithmic, and asymptotic-limit discrepancies in `arXiv:2506.08689v2` paired with their
     repaired statements (detailed in `## Formalization Notes`).
 - **Empirical evaluations vs. analytical guarantees**: Section 8 and Appendix B report Monte Carlo
   simulations ($5 \times 10^3$ and $5 \times 10^5$ sample runs), empirical plots (Figures 3 and
@@ -79,9 +81,9 @@ axiomatized pillars or unproved conjecture hypotheses.
 
 ## Formalization Notes
 
-All theorems in `arXiv:2506.08689v1` hold in their repaired formulations and are formalized under
+All theorems in `arXiv:2506.08689v2` hold in their repaired formulations and are formalized under
 standard Lean axioms (no compiled main claim is unrepairably false). The following minor statement
-and notation discrepancies in `arXiv:2506.08689v1` are accompanied by explicit counterexample
+and notation discrepancies in `arXiv:2506.08689v2` are accompanied by explicit counterexample
 witnesses on canonical carriers and their repaired Lean 4 statements:
 
 1. **Product-measure hyperrectangle index in Remark 1 (`preliminaries.tex:96`)**:

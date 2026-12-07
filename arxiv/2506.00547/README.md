@@ -1,5 +1,7 @@
 # Symmetrization for High-Dimensional Dependent Random Variables (`arXiv:2506.00547v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jonathan B. Hill, *Symmetrization for high dimensional dependent random
 variables* (`arXiv:2506.00547v1`, compiled source `symm_convex_dep_v12.tex`),
 verified completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

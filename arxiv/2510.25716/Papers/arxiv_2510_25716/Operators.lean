@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nadja Vater, Katherine Rossella Foglia,
    Vittorio Colao, Alfio Borzì, "A Low-Rank Symplectic Gradient Adjustment Method for Computing
-   Nash Equilibria", arXiv:2510.25716 (v1), https://arxiv.org/abs/2510.25716v1. Original paper
+   Nash Equilibria", arXiv:2510.25716 (v2), https://arxiv.org/abs/2510.25716v2. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ public import Mathlib.Topology.MetricSpace.Contracting
 
 This module formalizes the Hilbert-space operator framework of Vater, Foglia, Colao, and Borzì,
 *A Low-Rank Symplectic Gradient Adjustment Method for Computing Nash Equilibria*
-(`arXiv:2510.25716v1`, Section 4.1):
+(`arXiv:2510.25716v2`, Section 4.1):
 
 * The variable skew-corrected operator `skewCorrectedOp`
   ($\Gamma_\tau(z) = (\mathrm{Id} - \tau \mathcal{A}(z))\mathcal{F}(z)$) and its zero-set

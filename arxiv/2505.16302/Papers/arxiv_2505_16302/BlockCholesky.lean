@@ -25,7 +25,7 @@ import Mathlib.Analysis.SpecialFunctions.Exp
 This module provides the shared `(n, p - n)` block-matrix infrastructure, partial and full
 Cholesky block decompositions, Schur complement identity, exponential trace, Frobenius norm, and
 Stein's loss function from Section 2.1 (equations (1) and (3)–(5)) of Olivier Besson, *"Covariance
-matrix estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v1`).
+matrix estimation in the singular case using regularized Cholesky factor"* (`arXiv:2505.16302v2`).
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ matrix estimation in the singular case using regularized Cholesky factor"* (`arX
 
 ## Source correspondence
 
-Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v1`),
+Corresponds to `reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v2`),
 Section 2.1, equations (1) and (3)–(5).
 -/
 

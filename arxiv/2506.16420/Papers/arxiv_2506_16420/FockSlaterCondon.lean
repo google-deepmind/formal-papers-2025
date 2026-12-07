@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,11 +20,11 @@ Formalizes Hermiticity of the two-body operator `\widehat{V}`, the diagonal and 
 Slater-Condon matrix elements on `S_z = 0` configurations, singlet/triplet first-order two-body
 expectation values, and concrete `N_p = 1, N_b = 2` counterexamples documenting the source
 discrepancies
-in `arXiv:2506.16420v1` under standard Lean axioms.
+in `arXiv:2506.16420v2` under standard Lean axioms.
 
 ## Source correspondence & errata
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), lines 681-687,
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), lines 681-687,
   Section 4.1 (lines 697-736), and Appendix A.1 (lines 1016-1053).
 * Errata (`Np = 1, Nb = 2`): line 686 cross-spin index transpose; lines 712, 720, 1035 swapped
   singlet/triplet signs and `S^2 = 3/4` vs `2`; line 1026 extra `2\sum \varepsilon_j^0`;

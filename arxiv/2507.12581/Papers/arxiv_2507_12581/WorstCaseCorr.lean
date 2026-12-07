@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,48 +17,61 @@ public import TauCeti.Probability.Quantile
 /-!
 # Worst-Case Cross-World Correlation ($\rho = -1$) Coverage Guarantees
 
-Formalization of Theorem 1 (`\label{Theorem_sum}`) and its supporting affine and quantile-convexity
-lemmas (`\label{lemma_about_rho_pm1}`, `\label{lemma_number_46}`) from Appendix B of Bodik, Huang,
-and Yu (`arXiv:2507.12581v1`). Companion counterexamples, tightness constructions, and Example 1
-(`\label{example_for_ultra_tighness}`) are formalized in
-`Papers.«arxiv-2507.12581».WorstCaseTightness`.
+Formalization of Theorem 4 (`Theorem_sum`) and its supporting affine and quantile-convexity lemmas
+(`lemma_about_rho_pm1`, `lemma_number_46`) from Appendix B of Bodik, Huang, and Yu
+(`arXiv:2507.12581v2`). Companion counterexamples, tightness constructions, and Example 1
+(`example_for_ultra_tighness`) are formalized in `Papers.arxiv_2507_12581.WorstCaseTightness`.
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».pearsonCorr_eq_one_iff_exists_affine`,
-  `Papers.«arxiv-2507.12581».crossWorldCorr_eq_neg_one_iff`,
-  `Papers.«arxiv-2507.12581».crossWorldCorr_eq_one_iff`,
-  `Papers.«arxiv-2507.12581».crossWorldCorr_eq_neg_one_slope`,
-  `Papers.«arxiv-2507.12581».crossWorldCorr_eq_one_slope`: affine characterizations and explicit
+* `Papers.arxiv_2507_12581.pearsonCorr_eq_one_iff_exists_affine`,
+  `Papers.arxiv_2507_12581.crossWorldCorr_eq_neg_one_iff`,
+  `Papers.arxiv_2507_12581.crossWorldCorr_eq_one_iff`,
+  `Papers.arxiv_2507_12581.crossWorldCorr_eq_neg_one_slope`,
+  `Papers.arxiv_2507_12581.crossWorldCorr_eq_one_slope`: affine characterizations and explicit
   conditional standard-deviation ratio slopes at $\rho(x) = \pm 1$.
-* `Papers.«arxiv-2507.12581».min_le_measureReal_add_le_of_affine_nonneg`,
-  `Papers.«arxiv-2507.12581».measureReal_add_le_of_affine_neg_cases`,
-  `Papers.«arxiv-2507.12581».min_le_measureReal_add_le_of_affine`,
-  `Papers.«arxiv-2507.12581».measureReal_add_le_of_affine`: full-generality affine sum-coverage
-  inequalities (`\label{lemma_about_rho_pm1}`).
-* `Papers.«arxiv-2507.12581».quantile_map_affine_pos`,
-  `Papers.«arxiv-2507.12581».measureReal_add_le_quantile_of_convexOn_set`,
-  `Papers.«arxiv-2507.12581».measureReal_add_le_quantile_of_convexOn`: positive affine equivariance
-  of `Measure.quantile` and Jensen sum-coverage bound (`\label{lemma_number_46}`).
-* `Papers.«arxiv-2507.12581».cond_coverage_cwUpper_neg_one`,
-  `Papers.«arxiv-2507.12581».theorem_sum_cond_coverage`,
-  `Papers.«arxiv-2507.12581».theorem_sum_similarity`,
-  `Papers.«arxiv-2507.12581».theorem_sum_naive`,
-  `Papers.«arxiv-2507.12581».theorem_sum_convex_quantile`,
-  `Papers.«arxiv-2507.12581».theorem_sum_pos_one_cond_coverage`,
-  `Papers.«arxiv-2507.12581».theorem_sum_pos_one_uniform_sd_ratio`: Theorem 1 Conditions 1–5.
+* `Papers.arxiv_2507_12581.min_le_measureReal_add_le_of_affine_nonneg`,
+  `Papers.arxiv_2507_12581.measureReal_add_le_of_affine_neg_cases`,
+  `Papers.arxiv_2507_12581.min_le_measureReal_add_le_of_affine`,
+  `Papers.arxiv_2507_12581.measureReal_add_le_of_affine`: full-generality affine sum-coverage
+  inequalities (`lemma_about_rho_pm1`).
+* `Papers.arxiv_2507_12581.quantile_map_affine_pos`,
+  `Papers.arxiv_2507_12581.measureReal_add_le_quantile_of_convexOn_set`,
+  `Papers.arxiv_2507_12581.measureReal_add_le_quantile_of_convexOn`: positive affine equivariance
+  of `Measure.quantile` and Jensen sum-coverage bound (`lemma_number_46`).
+* `Papers.arxiv_2507_12581.cond_coverage_cwUpper_neg_one`,
+  `Papers.arxiv_2507_12581.theorem_sum_cond_coverage`,
+  `Papers.arxiv_2507_12581.theorem_sum_similarity`,
+  `Papers.arxiv_2507_12581.theorem_sum_naive`,
+  `Papers.arxiv_2507_12581.theorem_sum_convex_quantile`,
+  `Papers.arxiv_2507_12581.theorem_sum_pos_one_cond_coverage`,
+  `Papers.arxiv_2507_12581.theorem_sum_pos_one_uniform_sd_ratio`: Theorem 4 Conditions 1–5.
 
 ## Source correspondence
 
-* `sections/Theorem_sum.tex:66` (`Fact`) & `\label{lemma_about_rho_pm1}`
+* `sections/Theorem_sum.tex:66` (`Fact`) & `lemma_about_rho_pm1`
   (`sections/Theorem_sum.tex:120-134`): `pearsonCorr_eq_one_iff_exists_affine`,
   `crossWorldCorr_eq_neg_one_iff`, `crossWorldCorr_eq_one_iff`, `measureReal_add_le_of_affine`.
-* `\label{lemma_number_46}` (`sections/Theorem_sum.tex:137-153`): `quantile_map_affine_pos`,
+* `lemma_number_46` (`sections/Theorem_sum.tex:137-153`): `quantile_map_affine_pos`,
   `measureReal_add_le_quantile_of_convexOn`.
-* `\label{Theorem_sum}` (`sections/Appendix_B_theory.tex:7-39, 71-78`,
+* Theorem 4 / `Theorem_sum` (`sections/Appendix_B_theory.tex:7-39, 71-78`,
   `sections/Theorem_sum.tex:1-88`): `cond_coverage_cwUpper_neg_one`, `theorem_sum_cond_coverage`,
   `theorem_sum_similarity`, `theorem_sum_naive`, `theorem_sum_convex_quantile`,
   `theorem_sum_pos_one_cond_coverage`, `theorem_sum_pos_one_uniform_sd_ratio`.
+
+## Formalization notes
+
+* `lemma_number_46` (`sections/Theorem_sum.tex:137-142`): states convexity of $Q_X$ on the open
+  interval $(\beta_0, \beta_1)$, which fails for discontinuous quantiles (e.g. a two-point law
+  constant on $(\beta_0, \beta_1)$ with a jump at $\beta_0$);
+  `measureReal_add_le_quantile_of_convexOn` repairs this to the closed interval $[\beta_0, \beta_1]$
+  (`Set.Icc β₀ β₁`).
+* Theorem 4, Bullet 4 (`sections/Appendix_B_theory.tex:28-32`, `sections/Theorem_sum.tex:33-37`):
+  `theorem_sum_convex_quantile` requires constant conditional SD ratio `b > 0` across `x`,
+  strictly positive coverage floor `0 < δ` (since `δ = 0` allows a positive-mass stratum with
+  `φ₀ = 0` to drop marginal `CW(-1)` coverage below `9 / 10`), and convexity of the transformed
+  quantile `(condDistrib (-Y₀) X P x).quantile` (`Ỹ₀ = -Y(0)` in `Theorem_sum.tex:33`, versus
+  `Y(t)` in `Appendix_B_theory.tex:28`).
 -/
 
 public section
@@ -334,9 +347,10 @@ theorem measureReal_add_le_quantile_of_convexOn_set {Ω : Type*} [MeasurableSpac
       (P.map X).quantile β₀ + b * (P.map X).quantile β₁ := by dsimp only [w₀, w₁]; field_simp
   nlinarith [hx, hjensen, h1, hω, hQY]
 
-/-- **`lemma_number_46` (`sections/Theorem_sum.tex:137-153`)**: if `Y =ᵐ[P] fun ω ↦ a + b * X ω`
-with `0 < b`, `0 < β₀`, `β₀ ≤ β₁`, `β₁ < 1`, and `(P.map X).quantile` is convex on
-`Set.Icc β₀ β₁`, then
+/-- **`lemma_number_46` (`sections/Theorem_sum.tex:137-153`), repaired**: if
+`Y =ᵐ[P] fun ω ↦ a + b * X ω` with `0 < b`, `0 < β₀`, `β₀ ≤ β₁`, `β₁ < 1`, and
+`(P.map X).quantile` is convex on the closed interval `Set.Icc β₀ β₁` (repairing the source's
+open-interval `(β₀, β₁)` hypothesis, which fails for discontinuous quantiles), then
 `(β₀ + b * β₁) / (1 + b) ≤ P.real {ω | X ω + Y ω ≤ (P.map X).quantile β₀ + (P.map Y).quantile β₁}`.
 -/
 theorem measureReal_add_le_quantile_of_convexOn {Ω : Type*} [MeasurableSpace Ω]
@@ -352,7 +366,7 @@ theorem measureReal_add_le_quantile_of_convexOn {Ω : Type*} [MeasurableSpace Ω
 
 end QuantileConvexity
 
-/-! ### 3. Theorem 1 (`Theorem_sum`): Worst-Case and Aligned Coverage Guarantees -/
+/-! ### 3. Theorem 4 (`Theorem_sum`): Worst-Case and Aligned Coverage Guarantees -/
 
 section TheoremSum
 
@@ -458,7 +472,7 @@ private lemma weighted_marginal_cwUpper_bound {Ω α : Type*} [MeasurableSpace �
     integral_const_mul, ← hd₀, ← hd₁, ← hd] at hle
   nlinarith [mul_le_mul_of_nonneg_left hmarg₀ hw₀, mul_le_mul_of_nonneg_left hmarg₁ hw₁]
 
-/-- **Theorem 1, Condition 1 — Conditional Validity (`sections/Appendix_B_theory.tex:20-22, 71-78`,
+/-- **Theorem 4, Condition 1 — Conditional Validity (`sections/Appendix_B_theory.tex:20-22, 71-78`,
 `sections/Theorem_sum.tex:25-27, 50`)**: when `crossWorldCorr P X Y₀ Y₁ x = -1` and both marginal
 prediction bounds achieve conditional coverage `≥ 9 / 10` for `P.map X`-a.e. `x`, the upper
 $CW(-1)$ bound achieves conditional coverage `≥ 9 / 10` for `P.map X`-a.e. `x`. -/
@@ -477,7 +491,7 @@ theorem cond_coverage_cwUpper_neg_one {Ω α : Type*} [MeasurableSpace Ω] [Meas
   rw [he0] at hc0; rw [he1] at hc1; rw [cwUpper_neg_one_event_eq (hl₀ x) (hu₁ x)]
   exact (le_min hc0 hc1).trans (min_le_measureReal_add_le_of_affine_nonneg hb.le hae)
 
-/-- **Theorem 1, Bullet 1 (`sections/Appendix_B_theory.tex:20-22`,
+/-- **Theorem 4, Bullet 1 (`sections/Appendix_B_theory.tex:20-22`,
 `sections/Theorem_sum.tex:25-27, 50`)**: conditional validity of the separate bounds under
 `crossWorldCorr = -1` a.e. implies marginal `9 / 10` validity of `cwUpper (-1)`. -/
 theorem theorem_sum_cond_coverage {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
@@ -494,7 +508,7 @@ theorem theorem_sum_cond_coverage {Ω α : Type*} [MeasurableSpace Ω] [Measurab
     (measurableSet_cwUpper_event hμ₀ hμ₁ hl₀_m hu₁_m)
     (cond_coverage_cwUpper_neg_one hX hY₀ hY₁ hl₀ hu₁ hρ hcond₀ hcond₁)
 
-/-- **Theorem 1, Bullet 2 — Similarity (`sections/Appendix_B_theory.tex:23-26`,
+/-- **Theorem 4, Bullet 2 — Similarity (`sections/Appendix_B_theory.tex:23-26`,
 `sections/Theorem_sum.tex:28-31, 52-60`)**: under `crossWorldCorr = -1` a.e., marginal `9 / 10`
 validity of the individual bounds, and equal conditional coverages `φ₀ x = φ₁ x` a.e.,
 `cwUpper (-1)` achieves marginal coverage at least `9 / 10`. -/
@@ -520,7 +534,7 @@ theorem theorem_sum_similarity {Ω α : Type*} [MeasurableSpace Ω] [MeasurableS
   rw [← he0, ← he1, ← hsx, min_self] at hmin
   linarith
 
-/-- **Theorem 1, Bullet 3 — Naive / Bonferroni (`sections/Appendix_B_theory.tex:27`,
+/-- **Theorem 4, Bullet 3 — Naive / Bonferroni (`sections/Appendix_B_theory.tex:27`,
 `sections/Theorem_sum.tex:32, 62`)**: marginal `95 / 100` validity of the separate bounds implies
 marginal `9 / 10` validity of `cwUpper (-1)` without any cross-world correlation assumption. -/
 theorem theorem_sum_naive {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
@@ -605,7 +619,7 @@ private lemma convex_tail_prob_bound {Ω : Type*} [MeasurableSpace Ω] {P : Meas
     dsimp only [ε] at hcomb
     linarith
 
-/-- **Theorem 1, Bullet 4 — Convex Quantile Tails, Repaired
+/-- **Theorem 4, Bullet 4 — Convex Quantile Tails, Repaired
 (`sections/Appendix_B_theory.tex:28-32`, `sections/Theorem_sum.tex:33-37, 65-77`)**: under
 `crossWorldCorr = -1` a.e., marginal `9 / 10` validity of the separate bounds, constant conditional
 standard-deviation ratio `√Var[Y₁ | X = x] / √Var[Y₀ | X = x] = b > 0` a.e., conditional coverages
@@ -646,7 +660,7 @@ theorem theorem_sum_convex_quantile {Ω α : Type*} [MeasurableSpace Ω] [Measur
         b * (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | p.2 ≤ μHat₁ x + u₁ x}) / (1 + b)
       by ring, hbound]
 
-/-- **Theorem 1, Bullet 5(a) — $\rho = +1$ with $D_{-1}$ under Conditional Coverage
+/-- **Theorem 4, Bullet 5(a) — $\rho = +1$ with $D_{-1}$ under Conditional Coverage
 (`sections/Theorem_sum.tex:38`, `sections/Appendix_B_theory.tex:71-78`)**: when
 `crossWorldCorr P X Y₀ Y₁ x = 1` a.e. and both bounds satisfy `≥ 9 / 10` conditional coverage a.e.,
 `cwUpper (-1)` achieves both conditional validity `≥ 9 / 10` a.e. and marginal validity
@@ -675,7 +689,7 @@ theorem theorem_sum_pos_one_cond_coverage {Ω α : Type*} [MeasurableSpace Ω] [
   exact ⟨hcond, marginal_coverage_of_cond_coverage hX hY₀ hY₁
     (measurableSet_cwUpper_event hμ₀ hμ₁ hl₀_m hu₁_m) hcond⟩
 
-/-- **Theorem 1, Bullet 5(b) — $\rho = +1$ with $D_{-1}$, Repaired Marginal Form
+/-- **Theorem 4, Bullet 5(b) — $\rho = +1$ with $D_{-1}$, Repaired Marginal Form
 (`sections/Theorem_sum.tex:38, 79-88`)**: under `crossWorldCorr P X Y₀ Y₁ x = 1` a.e., marginal
 `9 / 10` validity of the separate bounds, `1 < φ₀ x + φ₁ x` a.e., and uniform comparison of the
 conditional standard-deviation ratio `b_x ≤ 1` a.e. or `1 ≤ b_x` a.e., `cwUpper (-1)` achieves

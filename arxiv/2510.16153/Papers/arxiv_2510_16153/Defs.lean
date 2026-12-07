@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert Dougherty-Bliss, Natalya Ter-Saakov,
-   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153,
+   Doron Zeilberger, "Cutting 4 by $n$ grids into two congruent pieces", arXiv:2510.16153 (v2),
    https://arxiv.org/abs/2510.16153. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -61,24 +61,24 @@ axioms.
   tie-breaking reflection pairs.
 
 ## Source correspondence
-- `decoupage.tex`: Introduction (lines 72–265, Definition 1 and
-  displayed $4 \times 6$ example) and Section "The grammar" (lines 321–350, stipulations 1 and 2).
+- `decoupage.tex` (`arXiv:2510.16153v2`): Introduction (lines 70–273, Definition 1 and
+  displayed $4 \times 6$ example) and Section "The grammar" (lines 331–358, stipulations 1 and 2).
 
 ## Formalization notes
-- `decoupage.tex` (`arXiv:2510.16153v1`, Definition 1, Eq. (1),
-  line 259): under zero indexing $0 \le i < m$, $0 \le j < n$, the printed complement rule
-  $M_{ij} = 1 - M_{(m-i)(n-j)}$ is out of bounds at $i = 0$ or $j = 0$ and contradictory at
-  $(i, j) = (m/2, n/2)$ when $m, n$ are even (`not_exists_literal_zero_index_rule_four_six`); the
-  intended $180^\circ$ rotational complement rule used in the paper's displayed $4 \times 6$
-  example (`paperExample4x6`) is $M_{ij} = 1 - M_{(m - 1 - i)(n - 1 - j)}$
-  (`IsComplementSymmetric`).
-- `decoupage.tex` (`arXiv:2510.16153v1`, Section "The grammar",
-  lines 327–348): at $n = 4$, stipulations 1 and 2 permit reflected pairs representing the same
-  symmetry class of grid cuts (`horizTieMatrix1`/`horizTieMatrix2` and
+- `decoupage.tex` (`arXiv:2510.16153v2`, Definition 1, Eq. (1),
+  line 268; repeated at line 335): under zero indexing $0 \le i < m$, $0 \le j < n$, the printed
+  complement rule $M_{ij} = 1 - M_{(m-i)(n-j)}$ is out of bounds at $i = 0$ or $j = 0$ and
+  contradictory at $(i, j) = (m/2, n/2)$ when $m, n$ are even
+  (`not_exists_literal_zero_index_rule_four_six`); the intended $180^\circ$ rotational complement
+  rule used in the paper's displayed $4 \times 6$ example (`paperExample4x6`) is
+  $M_{ij} = 1 - M_{(m - 1 - i)(n - 1 - j)}$ (`IsComplementSymmetric`).
+- `decoupage.tex` (`arXiv:2510.16153v2`, Section "The grammar",
+  lines 331–358): at $n = 4$, baseline stipulations 1 and 2 permit reflected pairs representing
+  the same symmetry class of grid cuts (`horizTieMatrix1`/`horizTieMatrix2` and
   `vertTieMatrix1`/`vertTieMatrix2`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_16153
 
@@ -89,7 +89,7 @@ section LatticeCongruence
 
 /-- Canonical inclusion of a finite set of cells of the $m \times n$ grid into the planar integer
 lattice $\mathbb{Z} \times \mathbb{Z}$. -/
-def embedCells {m n : ℕ} (S : Finset (Fin m × Fin n)) : Finset (ℤ × ℤ) :=
+@[expose] def embedCells {m n : ℕ} (S : Finset (Fin m × Fin n)) : Finset (ℤ × ℤ) :=
   S.map (rectGridToZ2Embedding m n).toEmbedding
 
 /-- Definitional unfolding of `embedCells`. -/
@@ -114,7 +114,7 @@ lemma embedCells_injective {m n : ℕ} :
 /-- Two cell subsets $A, B \subseteq \mathrm{Fin}\,m \times \mathrm{Fin}\,n$ are congruent planar
 grid pieces if some graph automorphism of $\mathbb{Z} \times \mathbb{Z}$ maps the embedded cell set
 of $A$ onto that of $B$. -/
-def AreCongruentPieces {m n : ℕ} (A B : Finset (Fin m × Fin n)) : Prop :=
+@[expose] def AreCongruentPieces {m n : ℕ} (A B : Finset (Fin m × Fin n)) : Prop :=
   ∃ e : gridGraphZ2 ≃g gridGraphZ2, (embedCells A).map e.toEquiv.toEmbedding = embedCells B
 
 /-- Definitional unfolding of `AreCongruentPieces`. -/
@@ -163,7 +163,7 @@ lemma card_eq_of_areCongruentPieces {m n : ℕ} {A B : Finset (Fin m × Fin n)}
 /-- A map $f : \mathbb{Z} \times \mathbb{Z} \to \mathbb{Z} \times \mathbb{Z}$ is a Euclidean
 lattice rigid motion if it preserves squared Euclidean distances between all pairs of integer
 lattice points. -/
-def IsLatticeRigidMotion (f : ℤ × ℤ → ℤ × ℤ) : Prop :=
+@[expose] def IsLatticeRigidMotion (f : ℤ × ℤ → ℤ × ℤ) : Prop :=
   ∀ p q : ℤ × ℤ, (f p - f q).1 ^ 2 + (f p - f q).2 ^ 2 = (p - q).1 ^ 2 + (p - q).2 ^ 2
 
 /-- Definitional unfolding of `IsLatticeRigidMotion`. -/
@@ -500,7 +500,7 @@ section CongruentGridCuts
 
 /-- An unordered pair $P = \{A, B\}$ of cell subsets of $\mathrm{Fin}\,m \times \mathrm{Fin}\,n$ is
 a congruent grid cut if $A$ and $B$ partition the grid into two connected, congruent pieces. -/
-def IsCongruentGridCut (m n : ℕ) (P : Sym2 (Finset (Fin m × Fin n))) : Prop :=
+@[expose] def IsCongruentGridCut (m n : ℕ) (P : Sym2 (Finset (Fin m × Fin n))) : Prop :=
   ∃ A B : Finset (Fin m × Fin n),
     P = s(A, B) ∧ Disjoint A B ∧ A ∪ B = Finset.univ ∧
       ((rectGridGraph m n).induce (A : Set (Fin m × Fin n))).Connected ∧
@@ -548,7 +548,7 @@ unordered partitions of the labeled grid). -/
 noncomputable def congruentCutCount (m n : ℕ) : ℕ := #(congruentGridCuts m n)
 
 /-- Definitional unfolding of `congruentCutCount`. -/
-lemma congruentCutCount_def (m n : ℕ) : congruentCutCount m n = #(congruentGridCuts m n) := rfl
+lemma congruentCutCount_def (m n : ℕ) : congruentCutCount m n = #(congruentGridCuts m n) := by rfl
 
 /-- An $m \times 0$ grid has no congruent connected cuts because its cell set is empty. -/
 @[simp, grind =] lemma congruentCutCount_zero_right (m : ℕ) : congruentCutCount m 0 = 0 := by
@@ -564,7 +564,7 @@ lemma congruentCutCount_def (m n : ℕ) : congruentCutCount m n = #(congruentGri
 
 /-- Horizontal reflection $(i, j) \mapsto (i, j.\mathrm{rev})$ of the $m \times n$ grid as a graph
 automorphism of `Combinatorics.Grid.rectGridGraph`. -/
-def rectFlipHIso (m n : ℕ) : rectGridGraph m n ≃g rectGridGraph m n where
+@[expose] def rectFlipHIso (m n : ℕ) : rectGridGraph m n ≃g rectGridGraph m n where
   toFun u := (u.1, u.2.rev)
   invFun u := (u.1, u.2.rev)
   left_inv u := by simp
@@ -585,7 +585,7 @@ lemma rectFlipHIso_def (m n : ℕ) :
 
 /-- Vertical reflection $(i, j) \mapsto (i.\mathrm{rev}, j)$ of the $m \times n$ grid as a graph
 automorphism of `Combinatorics.Grid.rectGridGraph`. -/
-def rectFlipVIso (m n : ℕ) : rectGridGraph m n ≃g rectGridGraph m n where
+@[expose] def rectFlipVIso (m n : ℕ) : rectGridGraph m n ≃g rectGridGraph m n where
   toFun u := (u.1.rev, u.2)
   invFun u := (u.1.rev, u.2)
   left_inv u := by simp
@@ -606,7 +606,7 @@ lemma rectFlipVIso_def (m n : ℕ) :
 
 /-- Central $180^\circ$ rotation $(i, j) \mapsto (i.\mathrm{rev}, j.\mathrm{rev})$ of the
 $m \times n$ grid as a graph automorphism of `Combinatorics.Grid.rectGridGraph`. -/
-def rectRot180Iso (m n : ℕ) : rectGridGraph m n ≃g rectGridGraph m n where
+@[expose] def rectRot180Iso (m n : ℕ) : rectGridGraph m n ≃g rectGridGraph m n where
   toFun u := (u.1.rev, u.2.rev)
   invFun u := (u.1.rev, u.2.rev)
   left_inv u := by simp
@@ -647,7 +647,7 @@ private lemma rectRot180_trans_rectFlipV (m n : ℕ) :
     (rectRot180Iso m n).trans (rectFlipVIso m n) = rectFlipHIso m n := RelIso.ext fun u ↦ by simp
 
 /-- Induced action of a grid automorphism $\sigma$ on unordered pairs of cell sets. -/
-def mapCutIso {m n : ℕ} (σ : rectGridGraph m n ≃g rectGridGraph m n)
+@[expose] def mapCutIso {m n : ℕ} (σ : rectGridGraph m n ≃g rectGridGraph m n)
     (P : Sym2 (Finset (Fin m × Fin n))) : Sym2 (Finset (Fin m × Fin n)) :=
   Sym2.map (fun S ↦ S.map σ.toEquiv.toEmbedding) P
 
@@ -891,7 +891,7 @@ theorem IsCongruentGridCut.mapCutIso {m n : ℕ} {P : Sym2 (Finset (Fin m × Fin
 
 /-- Equivalence of congruent grid cuts up to the $4$-element rectangle dihedral symmetry group
 generated by horizontal reflection, vertical reflection, and $180^\circ$ rotation. -/
-def RectSymEquiv {m n : ℕ} (P Q : congruentGridCuts m n) : Prop :=
+@[expose] def RectSymEquiv {m n : ℕ} (P Q : congruentGridCuts m n) : Prop :=
   Q.1 = P.1 ∨ Q.1 = mapCutIso (rectFlipHIso m n) P.1 ∨
     Q.1 = mapCutIso (rectFlipVIso m n) P.1 ∨ Q.1 = mapCutIso (rectRot180Iso m n) P.1
 
@@ -903,7 +903,7 @@ def RectSymEquiv {m n : ℕ} (P Q : congruentGridCuts m n) : Prop :=
   Iff.rfl
 
 /-- Setoid on `congruentGridCuts` identifying cuts related by rectangle dihedral symmetries. -/
-def rectSymSetoid (m n : ℕ) : Setoid (congruentGridCuts m n) where
+@[expose] def rectSymSetoid (m n : ℕ) : Setoid (congruentGridCuts m n) where
   r := RectSymEquiv
   iseqv :=
     { refl := fun P ↦ Or.inl rfl
@@ -932,11 +932,11 @@ noncomputable def rectSymCongruentCutCount (m n : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `rectSymCongruentCutCount`. -/
 lemma rectSymCongruentCutCount_def (m n : ℕ) :
-    rectSymCongruentCutCount m n = Nat.card (Quotient (rectSymSetoid m n)) := rfl
+    rectSymCongruentCutCount m n = Nat.card (Quotient (rectSymSetoid m n)) := by rfl
 
 /-- Equivalence of congruent grid cuts up to the full graph automorphism group of
 `Combinatorics.Grid.rectGridGraph` $m$ $n$. -/
-def GridAutEquiv {m n : ℕ} (P Q : congruentGridCuts m n) : Prop :=
+@[expose] def GridAutEquiv {m n : ℕ} (P Q : congruentGridCuts m n) : Prop :=
   ∃ σ : rectGridGraph m n ≃g rectGridGraph m n, mapCutIso σ P.1 = Q.1
 
 /-- Logical characterization of `GridAutEquiv`. -/
@@ -946,7 +946,7 @@ def GridAutEquiv {m n : ℕ} (P Q : congruentGridCuts m n) : Prop :=
 
 /-- Setoid on `congruentGridCuts` identifying cuts in the same orbit of the full grid automorphism
 group. -/
-def gridAutSetoid (m n : ℕ) : Setoid (congruentGridCuts m n) where
+@[expose] def gridAutSetoid (m n : ℕ) : Setoid (congruentGridCuts m n) where
   r := GridAutEquiv
   iseqv :=
     { refl := fun P ↦ ⟨RelIso.refl _, mapCutIso_refl P.1⟩
@@ -960,7 +960,7 @@ noncomputable def gridAutCongruentCutCount (m n : ℕ) : ℕ :=
 
 /-- Definitional unfolding of `gridAutCongruentCutCount`. -/
 lemma gridAutCongruentCutCount_def (m n : ℕ) :
-    gridAutCongruentCutCount m n = Nat.card (Quotient (gridAutSetoid m n)) := rfl
+    gridAutCongruentCutCount m n = Nat.card (Quotient (gridAutSetoid m n)) := by rfl
 
 end CongruentGridCuts
 
@@ -971,7 +971,7 @@ private lemma fin2_cases (x : Fin 2) : x = 0 ∨ x = 1 := by
   rcases (by omega : c = 0 ∨ c = 1) with rfl | rfl <;> [exact Or.inl rfl; exact Or.inr rfl]
 
 /-- The `Finset` of grid cells $(i, j)$ at which the $\{0, 1\}$-matrix $M$ has entry $0$. -/
-def zeroCells {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Finset (Fin m × Fin n) :=
+@[expose] def zeroCells {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Finset (Fin m × Fin n) :=
   Finset.univ.filter fun u ↦ M u.1 u.2 = 0
 
 /-- Definitional unfolding of `zeroCells`. -/
@@ -983,7 +983,7 @@ lemma zeroCells_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
     {u : Fin m × Fin n} : u ∈ zeroCells M ↔ M u.1 u.2 = 0 := by simp [zeroCells_def]
 
 /-- The `Finset` of grid cells $(i, j)$ at which the $\{0, 1\}$-matrix $M$ has entry $1$. -/
-def oneCells {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Finset (Fin m × Fin n) :=
+@[expose] def oneCells {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Finset (Fin m × Fin n) :=
   Finset.univ.filter fun u ↦ M u.1 u.2 = 1
 
 /-- Definitional unfolding of `oneCells`. -/
@@ -1009,7 +1009,7 @@ lemma disjoint_zeroCells_oneCells {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2
 
 /-- Monochrome grid adjacency graph on $\mathrm{Fin}\,m \times \mathrm{Fin}\,n$, where two cells are
 adjacent if and only if they are grid neighbors and carry equal entries of $M$. -/
-def sameEntryGraph {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
+@[expose] def sameEntryGraph {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
     SimpleGraph (Fin m × Fin n) where
   Adj u v := (rectGridGraph m n).Adj u v ∧ M u.1 u.2 = M v.1 v.2
   symm := ⟨fun _ _ ⟨hadj, heq⟩ ↦ ⟨hadj.symm, heq.symm⟩⟩
@@ -1028,13 +1028,14 @@ lemma sameEntryGraph_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
     (sameEntryGraph M).Adj u v ↔ (rectGridGraph m n).Adj u v ∧ M u.1 u.2 = M v.1 v.2 := Iff.rfl
 
 /-- Decidability of adjacency in `sameEntryGraph`. -/
-instance instDecidableRelSameEntryGraphAdj {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
+instance instDecidableRelSameEntryGraphAdj {m n : ℕ}
+    (M : Matrix (Fin m) (Fin n) (Fin 2)) :
     DecidableRel (sameEntryGraph M).Adj :=
   fun u v ↦ inferInstanceAs (Decidable ((rectGridGraph m n).Adj u v ∧ M u.1 u.2 = M v.1 v.2))
 
 /-- A $\{0, 1\}$-matrix $M$ is $180^\circ$ complement-symmetric if opposing entries under central
 rotation sum to $1$, i.e., $M_{i, j} = 1 - M_{m - 1 - i, n - 1 - j}$. -/
-def IsComplementSymmetric {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Prop :=
+@[expose] def IsComplementSymmetric {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Prop :=
   ∀ i : Fin m, ∀ j : Fin n, M i j = 1 - M i.rev j.rev
 
 /-- Definitional unfolding of `IsComplementSymmetric`. -/
@@ -1042,7 +1043,8 @@ lemma isComplementSymmetric_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2))
     IsComplementSymmetric M ↔ ∀ i : Fin m, ∀ j : Fin n, M i j = 1 - M i.rev j.rev := Iff.rfl
 
 /-- Decidability of `IsComplementSymmetric`. -/
-instance instDecidableIsComplementSymmetric {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) :
+instance instDecidableIsComplementSymmetric {m n : ℕ}
+    (M : Matrix (Fin m) (Fin n) (Fin 2)) :
     Decidable (IsComplementSymmetric M) :=
   @Fintype.decidableForallFintype (Fin m) _
     (fun i ↦ @Fintype.decidableForallFintype (Fin n) _
@@ -1069,7 +1071,7 @@ lemma IsComplementSymmetric.connected_oneCells_iff {m n : ℕ}
 
 /-- An $m \times n$ $\{0, 1\}$-matrix $M$ is a *Graham matrix* if it is complement-symmetric under
 $180^\circ$ rotation and both its $0$-cells and its $1$-cells induce connected grid subgraphs. -/
-def IsGrahamMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Prop :=
+@[expose] def IsGrahamMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) (Fin 2)) : Prop :=
   IsComplementSymmetric M ∧
     ((rectGridGraph m n).induce (zeroCells M : Set (Fin m × Fin n))).Connected ∧
     ((rectGridGraph m n).induce (oneCells M : Set (Fin m × Fin n))).Connected
@@ -1234,19 +1236,19 @@ theorem IsGrahamMatrix.toCongruentGridCut {m n : ℕ} {M : Matrix (Fin m) (Fin n
   mem_congruentGridCuts.mpr hM.isCongruentGridCut
 
 /-- Computable `Finset` of all $m \times n$ Graham matrices. -/
-def grahamMatrices (m n : ℕ) : Finset (Matrix (Fin m) (Fin n) (Fin 2)) :=
+@[expose] def grahamMatrices (m n : ℕ) : Finset (Matrix (Fin m) (Fin n) (Fin 2)) :=
   Finset.univ.filter IsGrahamMatrix
 /-- Membership in `grahamMatrices` is equivalent to `IsGrahamMatrix`. -/
 @[simp, grind =] lemma mem_grahamMatrices {m n : ℕ} {M : Matrix (Fin m) (Fin n) (Fin 2)} :
     M ∈ grahamMatrices m n ↔ IsGrahamMatrix M := by simp [grahamMatrices]
 /-- Number of $m \times n$ Graham matrices. -/
-def grahamMatrixCount (m n : ℕ) : ℕ := #(grahamMatrices m n)
+@[expose] def grahamMatrixCount (m n : ℕ) : ℕ := #(grahamMatrices m n)
 /-- Definitional unfolding of `grahamMatrixCount`. -/
 lemma grahamMatrixCount_def (m n : ℕ) : grahamMatrixCount m n = #(grahamMatrices m n) := rfl
 
 /-- Computable `Finset` of $4 \times n$ Graham matrices whose bottom-left corner entry is $0$
 (when $n \ge 1$). -/
-def grahamMatrixBottomLeftZero (n : ℕ) : Finset (Matrix (Fin 4) (Fin n) (Fin 2)) :=
+@[expose] def grahamMatrixBottomLeftZero (n : ℕ) : Finset (Matrix (Fin 4) (Fin n) (Fin 2)) :=
   (grahamMatrices 4 n).filter fun M ↦ ∀ j : Fin n, (j : ℕ) = 0 → M 3 j = 0
 /-- Membership characterization for `grahamMatrixBottomLeftZero`. -/
 @[simp, grind =] lemma mem_grahamMatrixBottomLeftZero {n : ℕ} {M : Matrix (Fin 4) (Fin n) (Fin 2)} :
@@ -1255,7 +1257,7 @@ def grahamMatrixBottomLeftZero (n : ℕ) : Finset (Matrix (Fin 4) (Fin n) (Fin 2
 
 /-- First symmetry-breaking stipulation on $4 \times n$ matrices: the strict left half of the bottom
 row ($2 j < n$) consists entirely of $0$'s. -/
-def StipulationBottomLeftHalfZero {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
+@[expose] def StipulationBottomLeftHalfZero {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
   ∀ j : Fin n, 2 * (j : ℕ) < n → M 3 j = 0
 /-- Definitional unfolding of `StipulationBottomLeftHalfZero`. -/
 lemma stipulationBottomLeftHalfZero_def {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) :
@@ -1267,7 +1269,8 @@ instance instDecidableStipulationBottomLeftHalfZero {n : ℕ}
 
 /-- Second symmetry-breaking stipulation on $4 \times n$ matrices: the first column contains at
 least as many $0$'s as $1$'s. -/
-def StipulationFirstColZeroMajority {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
+@[expose] def StipulationFirstColZeroMajority {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) :
+    Prop :=
   ∀ j : Fin n, (j : ℕ) = 0 →
     #(Finset.univ.filter fun i : Fin 4 ↦ M i j = 1) ≤
       #(Finset.univ.filter fun i : Fin 4 ↦ M i j = 0)
@@ -1286,7 +1289,7 @@ instance instDecidableStipulationFirstColZeroMajority {n : ℕ}
 /-- A $4 \times n$ matrix is a *stipulated Graham matrix* if it is a Graham matrix satisfying both
 symmetry-breaking stipulations (`StipulationBottomLeftHalfZero` and
 `StipulationFirstColZeroMajority`). -/
-def IsStipulatedGrahamMatrix {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
+@[expose] def IsStipulatedGrahamMatrix {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) : Prop :=
   IsGrahamMatrix M ∧ StipulationBottomLeftHalfZero M ∧ StipulationFirstColZeroMajority M
 /-- Definitional unfolding of `IsStipulatedGrahamMatrix`. -/
 lemma isStipulatedGrahamMatrix_def {n : ℕ} (M : Matrix (Fin 4) (Fin n) (Fin 2)) :
@@ -1300,14 +1303,14 @@ instance instDecidableIsStipulatedGrahamMatrix {n : ℕ}
     (IsGrahamMatrix M ∧ StipulationBottomLeftHalfZero M ∧ StipulationFirstColZeroMajority M))
 
 /-- Computable `Finset` of all stipulated $4 \times n$ Graham matrices. -/
-def stipulatedGrahamMatrices (n : ℕ) : Finset (Matrix (Fin 4) (Fin n) (Fin 2)) :=
+@[expose] def stipulatedGrahamMatrices (n : ℕ) : Finset (Matrix (Fin 4) (Fin n) (Fin 2)) :=
   Finset.univ.filter IsStipulatedGrahamMatrix
 /-- Membership in `stipulatedGrahamMatrices` is equivalent to `IsStipulatedGrahamMatrix`. -/
 @[simp, grind =] lemma mem_stipulatedGrahamMatrices {n : ℕ} {M : Matrix (Fin 4) (Fin n) (Fin 2)} :
     M ∈ stipulatedGrahamMatrices n ↔ IsStipulatedGrahamMatrix M := by
   simp [stipulatedGrahamMatrices]
 /-- Number of stipulated $4 \times n$ Graham matrices. -/
-def stipulatedGrahamCount (n : ℕ) : ℕ := #(stipulatedGrahamMatrices n)
+@[expose] def stipulatedGrahamCount (n : ℕ) : ℕ := #(stipulatedGrahamMatrices n)
 /-- Definitional unfolding of `stipulatedGrahamCount`. -/
 lemma stipulatedGrahamCount_def (n : ℕ) :
     stipulatedGrahamCount n = #(stipulatedGrahamMatrices n) := rfl
@@ -1369,7 +1372,7 @@ private lemma isGrahamMatrix_of_zeroTree {m n : ℕ} {M : Matrix (Fin m) (Fin n)
 
 /-- Displayed $4 \times 6$ Graham matrix example from the source paper, with rows
 `[0,0,0,1,1,1]`, `[0,0,0,0,0,1]`, `[0,1,1,1,1,1]`, and `[0,0,0,1,1,1]`. -/
-def paperExample4x6 : Matrix (Fin 4) (Fin 6) (Fin 2) :=
+@[expose] def paperExample4x6 : Matrix (Fin 4) (Fin 6) (Fin 2) :=
   Matrix.of fun i j ↦ match (i : ℕ), (j : ℕ) with
     | 0, 0 | 0, 1 | 0, 2 | 1, 0 | 1, 1 | 1, 2 | 1, 3 | 1, 4 | 2, 0 | 3, 0 | 3, 1 | 3, 2 => 0
     | _, _ => 1
@@ -1393,14 +1396,14 @@ theorem not_exists_literal_zero_index_rule_four_six :
 
 /-- First $4 \times 4$ stipulated Graham matrix in the horizontal-reflection tie pair: rows
 `[1,1,1,1]`, `[1,0,1,1]`, `[0,0,1,0]`, `[0,0,0,0]`. -/
-def horizTieMatrix1 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
+@[expose] def horizTieMatrix1 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
   Matrix.of fun i j ↦ match (i : ℕ), (j : ℕ) with
     | 1, 1 | 2, 0 | 2, 1 | 2, 3 | 3, _ => 0
     | _, _ => 1
 
 /-- Second $4 \times 4$ stipulated Graham matrix in the horizontal-reflection tie pair: rows
 `[1,1,1,1]`, `[1,1,0,1]`, `[0,1,0,0]`, `[0,0,0,0]`. -/
-def horizTieMatrix2 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
+@[expose] def horizTieMatrix2 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
   Matrix.of fun i j ↦ match (i : ℕ), (j : ℕ) with
     | 1, 2 | 2, 0 | 2, 2 | 2, 3 | 3, _ => 0
     | _, _ => 1
@@ -1437,14 +1440,14 @@ theorem mapCutIso_rectFlipHIso_horizTieMatrix1 :
 
 /-- First $4 \times 4$ stipulated Graham matrix in the vertical-reflection tie pair: rows
 `[0,0,1,1]`, `[0,0,0,1]`, `[0,1,1,1]`, `[0,0,1,1]`. -/
-def vertTieMatrix1 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
+@[expose] def vertTieMatrix1 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
   Matrix.of fun i j ↦ match (i : ℕ), (j : ℕ) with
     | 0, 0 | 0, 1 | 1, 0 | 1, 1 | 1, 2 | 2, 0 | 3, 0 | 3, 1 => 0
     | _, _ => 1
 
 /-- Second $4 \times 4$ stipulated Graham matrix in the vertical-reflection tie pair: rows
 `[0,0,1,1]`, `[0,1,1,1]`, `[0,0,0,1]`, `[0,0,1,1]`. -/
-def vertTieMatrix2 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
+@[expose] def vertTieMatrix2 : Matrix (Fin 4) (Fin 4) (Fin 2) :=
   Matrix.of fun i j ↦ match (i : ℕ), (j : ℕ) with
     | 0, 0 | 0, 1 | 1, 0 | 2, 0 | 2, 1 | 2, 2 | 3, 0 | 3, 1 => 0
     | _, _ => 1

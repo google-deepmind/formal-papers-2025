@@ -35,7 +35,7 @@ $n \equiv 1$ or $2 \pmod{k + 1}$.
   $2^{k - 1} \mid (k + 1)^{k + 1} + \alpha_2(k, m, r)$.
 - `Papers.arxiv_2504_02514.errata_lem_ris12_sign_incompatible` and
   `Papers.arxiv_2504_02514.errata_lem_ris12_counterexample_four_six`: formal witnesses documenting
-  the parity and sign discrepancies in the compiled statement of `\label{lem:ris12}`.
+  the parity and sign discrepancies in the compiled statement of Lemma 6.3.
 - `Papers.arxiv_2504_02514.no_solution_of_r_eq_one_or_two_of_bounds`: complete elimination of the
   cases $r \in \{1, 2\}$ for $k > 200$ under the two-sided logarithmic interval for $n$.
 
@@ -43,19 +43,19 @@ $n \equiv 1$ or $2 \pmod{k + 1}$.
 
 Formalizes Section 6.4 of Batte and Luca (`arXiv:2504.02514v1`,
 `main.tex`, lines 513--583):
-- Eq. `(6.9)` (`\label{eq:ABC}`, line 528): `alphaTwo`.
-- Lemma 6.3 (`\label{lem:ris12}`, lines 562--570): `lemma_r_eq_one_or_two_of_bounds` (with parity
+- Eq. `(6.7)` (line 528): `alphaTwo`.
+- Lemma 6.3 (lines 562--570): `lemma_r_eq_one_or_two_of_bounds` (with parity
   and sign repaired; see `errata_lem_ris12_counterexample_four_six` and
   `errata_lem_ris12_sign_incompatible`).
 - Finite elimination (`main.tex`, lines 572--583): `no_solution_of_r_eq_one_or_two_of_bounds`.
 
 ## Formalization Notes
 
-In the compiled statement of `\label{lem:ris12}` (`arXiv:2504.02514v1`, `main.tex`, lines
+In the compiled statement of Lemma 6.3 (`arXiv:2504.02514v1`, `main.tex`, lines
 562--570):
 1. The lemma states "$k$ is odd", whereas line 517 of its own proof correctly notes that $L_n^{(k)}$
    is odd when $r \in \{1, 2\}$, forcing $k$ to be even.
-2. The congruence `\eqref{eq:cong}` is stated as $2^{k - 1} \mid \alpha_1^{b_1} - \alpha_2$
+2. The congruence in Eq. `(6.8)` is stated as $2^{k - 1} \mid \alpha_1^{b_1} - \alpha_2$
    (repeated on line 580), whereas clearing denominators from
    $-(k + 1)^{k + 1} / (k - 1)^2 \equiv (-1)^m c(m, r) \pmod{2^{k - 1}}$ gives
    $2^{k - 1} \mid (k + 1)^{k + 1} + \alpha_2$. For even $k \ge 4$, the two signs are mutually

@@ -35,9 +35,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Section IV.B (`\label{sec:data}`), Appendix D
-  (`\label{sec:metrics}`, `\label{eqn:rel-l2}`), and Appendix H.2 (`\label{sec:supresults}`,
-  `\label{fig:ntk-spec-eig}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Section IV.B (`main.tex:641--655`), Appendix D
+  (`main.tex:3112--3155`, Eq. (28)), and Appendix H.2 (`main.tex:3555--3617`, Fig. 19).
 -/
 
 public section

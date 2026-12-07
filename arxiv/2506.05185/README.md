@@ -1,5 +1,7 @@
 # Minimum-Area Quadrangles Circumscribed about Planar Convex Bodies (`arXiv:2506.05185v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Ferenc Fodor and Florian Grundbacher, *"On the minimal area of quadrangles circumscribed about planar convex bodies"* (`arXiv:2506.05185v1`, Discrete Mathematics, 2026). Every compiled definition, intermediate lemma, proposition, and theorem in the paper is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero additional axioms.
 
 ## Formalization Notes

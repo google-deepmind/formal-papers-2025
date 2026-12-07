@@ -33,7 +33,7 @@ diameter bounds, reflection parity properties, explicit axis-aligned cuboid and 
 ball moment formulas, and the centrally symmetric parallelogram counterexample from
 Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and Filipp N. Rybakov,
 *Zeta expansion for long-range interactions under periodic boundary conditions with applications to
-micromagnetics* (`arXiv:2509.26274v1`).
+micromagnetics* (`arXiv:2509.26274v3`).
 
 ## Main declarations
 
@@ -70,7 +70,7 @@ micromagnetics* (`arXiv:2509.26274v1`).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2509.26274v1`):
+Corresponds to `main.tex` (`arXiv:2509.26274v3`):
 - `thm:sem` (lines 254–300): `Papers.«arxiv-2509.26274».shapeMomentIntegral`,
   `Papers.«arxiv-2509.26274».shapeMomentIntegral_eq_zero_of_odd_coord`,
   `Papers.«arxiv-2509.26274».shapeMomentIntegral_two_smul_closedCuboid`,

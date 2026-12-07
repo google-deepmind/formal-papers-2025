@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2508_15907.ClusterOperators
 
 Implements the without-loss-of-generality shift `v_x ≤ 0` of Section 2.1 (`sec:setup`) and its
 simultaneous truncated variant for local indistinguishability (`sec:proof-LI`) of
-`arXiv:2508.15907v1`: setting `ã = a / |B_R|`, `ĥ_z = (1 + ã N_Λ(z)) h_z`, and
+`arXiv:2508.15907v2`: setting `ã = a / |B_R|`, `ĥ_z = (1 + ã N_Λ(z)) h_z`, and
 `v̂_x = v_x - ã H^0_{B_R(x)} ≤ 0` leaves `H_Λ` unchanged while preserving the spectral gap and
 doubling the relative form-bound constant to `2a`.
 
@@ -32,7 +32,7 @@ doubling the relative form-bound constant to `2a`.
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * `sec:setup` (WLOG `v_x ≤ 0` reduction) and `sec:proof-LI` (truncated shifted interaction).
 
 ## Formalization Notes

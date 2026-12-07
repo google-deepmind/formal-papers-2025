@@ -43,8 +43,7 @@ follow in `LdrInfEquiv.lean`.
 ## Source correspondence
 
 - `Nurse_transshipment_problem_2.tex`, Section 4.3 Proposition 2
-  (`\label{prop:ldr_singlepolicy_reformulation}`, L1318–1378) and Appendix B.2
-  (`\label{proof:prop2}`, L2551–2776).
+  (L1318–1378) and Appendix B.2 (L2551–2776).
 
 ## Formalization Notes
 
@@ -55,7 +54,7 @@ follow in `LdrInfEquiv.lean`.
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 

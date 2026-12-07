@@ -53,14 +53,14 @@ graded temporal meshes $t_k = T(k / N)^\gamma$ ($\gamma \ge 1$).
 ## Source correspondence
 
 - `tFAC_sESAV_MBP.tex` (`arXiv:2508.19965`):
-  - Section 2.2 (`\label{subsec:af}`, L516): definitions of $\hat{v}(t_n)$ (`linearExtrap`),
+  - Section 2.1 (L516): definitions of $\hat{v}(t_n)$ (`linearExtrap`),
     $\mathcal{R}^n[v]$ (`extrapError`), and graded temporal grids $t_k = T(k / N)^\gamma$
     (`gradedGrid`).
-  - Lemma 2.1 (`\label{lem:Trun_L1}`, `\eqref{TrunL1:00}`, L518–534):
+  - Lemma 2.2 (Eq. (2.16), L518–534):
     `extrapError_nonuniform_bound`.
-  - Lemma 2.1 (`\label{lem:Trun_L1}`, `\eqref{TrunL1:02}`, L535–540):
+  - Lemma 2.2 (Eq. (2.17), L535–540):
     `extrapError_graded_bound`.
-  - Appendix A (`\label{App:A}`, `\eqref{TrunL1:1}`, L2093–2135):
+  - Appendix A (Eq. (A.1), L2093–2135):
     `extrapError_eq_split_integral`, `extrapError_eq_taylor_integral`,
     `tendsto_mul_deriv_zero_right`, `integrableOn_mul_iteratedDeriv_Ioo`,
     `sub_sub_mul_deriv_eq_neg_integral_Ioo`, `extrapError_two_eq_integral`,

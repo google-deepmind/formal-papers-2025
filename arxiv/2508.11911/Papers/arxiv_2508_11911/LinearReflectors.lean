@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yongsheng Chen, Wei Guo, Qi Tang, Xinghui
    Zhong, "Reduced-Order Modeling of Hamiltonian Dynamics Based on Symplectic Neural Networks",
-   arXiv:2508.11911, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   arXiv:2508.11911v2, https://arxiv.org/abs/2508.11911, DOI: https://doi.org/10.1137/25m1791238.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import PaperLib.Dynamics.Hamiltonian.SymplecticHenon.SymplecticMap
 /-!
 # Linear Symplectic `G`-Reflectors and Symplectic Stiefel Parameterization
 
-Formalization of Section 3.3 (`\label{sec:linear}`, lines 893–956) of Yongsheng Chen, Wei Guo,
+Formalization of Section 3.3 (lines 893–956) of Yongsheng Chen, Wei Guo,
 Qi Tang, and Xinghui Zhong, *Reduced-order modeling of Hamiltonian dynamics based on symplectic
 neural networks* (`ex_article.tex`), proved under standard Lean
 axioms on `PaperLib.Algebra.OptimalFactorizationsSymplectic.TransvectionGeneration`,
@@ -61,8 +61,7 @@ axioms on `PaperLib.Algebra.OptimalFactorizationsSymplectic.TransvectionGenerati
 
 ## Source correspondence
 
-Corresponds to Section 3.3 (`\label{sec:linear}`, lines 893–956) of
-`ex_article.tex`:
+Corresponds to Section 3.3 (lines 893–956) of `ex_article.tex`:
 - Lines 903–911 (`G = I_{2n} + β u uᵀ J_{2n}`, `G⁻¹ = I_{2n} - β u uᵀ J_{2n}`,
   `G, G⁻¹ ∈ Sp(2n, ℝ)`):
   `Papers.arxiv_2508_11911.gReflectorMatrix`,

@@ -23,7 +23,7 @@ This module formalizes the Lyapunov-like stability inequality (LSI), its spectra
 consequences for potentially asymmetric matrices, its additive perturbation extension, and its
 linear matrix inequality (LMI) stabilization criterion for linear time-invariant (LTI) systems,
 following Avinash Kumar, *"Lyapunov-like Stability Inequality with an Asymmetric Matrix and
-application to Suboptimal Linear Quadratic Control"* (`arXiv:2502.11556v5`, Sections 2.2, 3.1,
+application to Suboptimal Linear Quadratic Control"* (`arXiv:2502.11556v7`, Sections 2.2, 3.1,
 and 3.2), under standard Lean axioms:
 
 1. **Lyapunov-like Stability Inequality (`Matrix` predicate `SatisfiesLSI`)**:
@@ -73,7 +73,7 @@ and 3.2), under standard Lean axioms:
 
 ## Source correspondence
 
-- Source file: `v5.tex` (`arXiv:2502.11556v5`).
+- Source file: `v5.tex` (`arXiv:2502.11556v7`).
 - Section 2.2, Eq. (LSI): `SatisfiesLSI`, `satisfiesLSI_def`, `satisfiesLSI_iff`,
   `isSymm_mul_add_transpose_mul`, `satisfiesLSI_iff_lyapunov_of_isSymm`.
 - Section 3.1, Proposition 1: `re_eigenvalue_pos_of_satisfiesLSI`,

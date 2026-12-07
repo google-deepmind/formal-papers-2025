@@ -23,15 +23,15 @@ application / membership lemmas for two-layered kernel machines and spectral fea
 ## Source correspondence
 
 `MainArXive.tex` (`arXiv:2509.07806v1`):
-* Section 2 (`\label{Preliminari}`, lines 233–269): `isotropicKernel`, `kernelCollocMatrix`,
+* Section 2 (lines 233–269): `isotropicKernel`, `kernelCollocMatrix`,
   `nodalCoeffs`, `nodalInterpolant`.
-* Section 3 (`\label{2lfuse}`, lines 296–326): `shapeMatrix`, `twoLayeredKernel`,
+* Section 3 (lines 296–326): `shapeMatrix`, `twoLayeredKernel`,
   `pullbackKernel`.
-* Subsection 3.2 & Remark 3.1 (`\label{diag}`, lines 380–430): `spectralFeatureMap`,
+* Subsection 3.2 & Remark 3.1 (lines 380–430): `spectralFeatureMap`,
   `reducedFeatureMap`, `truncatedShapeMatrix`, `coordPrefixProj`.
-* Remark 3.2 (`\label{remark_noise}`, lines 434–440): `ridgeMatrix`, `ridgeCoeffs`,
+* Remark 3.2 (lines 434–440): `ridgeMatrix`, `ridgeCoeffs`,
   `smoothedData`, `ridgePredictor`.
-* Section 4 (`\label{numerics}`, lines 454–473): `unitCube`, `rmse`, `rmsre`,
+* Section 4 (lines 454–473): `unitCube`, `rmse`, `rmsre`,
   `syntheticTargetF1`, `syntheticTargetF2`.
 
 ## Formalization Notes

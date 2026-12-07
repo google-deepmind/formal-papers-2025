@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gaigall, Stefan Weber, "Jointly
    Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems",
-   arXiv:2504.06287 (v1), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
+   arXiv:2504.06287 (v2), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
    Daniel Gaigall, Stefan Weber (retained under CC BY 4.0:
    https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -19,7 +19,7 @@ import PaperLib.Probability.CentralLimitTheorem.PolyaSlutsky
 import Mathlib.MeasureTheory.Integral.Bochner.Set
 
 /-!
-# Joint Large-Portfolio and Long-Horizon CLTs (Theorem 10, `\label{thm3}`, `arXiv:2504.06287v1`,
+# Joint Large-Portfolio and Long-Horizon CLTs (Theorem 10, Section 3.3, `arXiv:2504.06287v2`,
 standard Lean axioms)
 -/
 
@@ -72,7 +72,7 @@ private lemma indepFun_counting_fixed {N' : ℝ≥0 → Ω → ℕ} {n : ℕ}
   funext (fixedCountTotalLoss_eq_sum_eventLoss Gₖ n m) ▸
     (h_ind t).comp measurable_id (Finset.measurable_sum _ fun k _ ↦ measurable_pi_apply k)
 
-/-- **Theorem 10(a)** (`\label{thm3}`): Standardized fixed-count portfolio loss converges
+/-- **Theorem 10(a)** (Section 3.3): Standardized fixed-count portfolio loss converges
 jointly in `(n, m) → ∞`
 to `N(0, 1)` under Assumptions 1–4 and `∀ᶠ n in atTop, 0 < sigmaLSq P G n` (across all `τ² ≥ 0`
 regimes). -/
@@ -91,7 +91,7 @@ theorem thm3_a [IsProbabilityMeasure P] (h1 : Assumption1 P G) (h2 : Assumption2
     h4.identDistrib_eventLoss
   simpa only [← fixedCountTotalLoss_eq_sum_eventLoss, ← muL_def, ← sigmaLSq_def] using hclt
 
-/-- **Theorem 10(b)** (`\label{thm3}`): Standardized dynamic total portfolio loss converges
+/-- **Theorem 10(b)** (Section 3.3): Standardized dynamic total portfolio loss converges
 jointly in
 `(n, t) → ∞` to `N(0, 1)` when `N(t) → ∞` almost surely. -/
 theorem thm3_b [IsProbabilityMeasure P] (h1 : Assumption1 P G) (h2 : Assumption2 P G)

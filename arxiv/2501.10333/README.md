@@ -1,5 +1,7 @@
 # Formalization of *Resolution of Erdős' problems about unimodularity* (`arXiv:2501.10333`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Stijn Cambie's paper addressing Erdős Problems 690 and 692 on the
 unimodality of natural-density sequences arising from divisors in intervals and $k$-th distinct
 prime factors.
@@ -9,7 +11,7 @@ prime factors.
 - **Title**: *Resolution of Erd\H{o}s' problems about unimodularity*
 - **Author(s)**: Stijn Cambie
 - **Copyright**: Copyright © 2025 Stijn Cambie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.10333 (`arXiv:2501.10333`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2501.10333 (`arXiv:2501.10333v1`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

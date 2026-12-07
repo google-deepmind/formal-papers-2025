@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaetano Agazzotti, Jean-Philippe Aguilar,
    "Fast and explicit European option pricing under tempered stable processes", arXiv:2510.01211
-   (v1), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2510.01211. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import TauCeti.MeasureTheory.Integral.Exp.Decay
 # One-Sided Tempered Stable Series Expansion (Proposition 3.3 and Remark 4)
 
 Formalization of Section 3.3 (one-sided Proposition 3.3 and Remark 4) of
-`sections/3_series_ts_new_notations.tex` in Agazzotti and Aguilar (`arXiv:2510.01211v1`) under
+`sections/3_series_ts_new_notations.tex` in Agazzotti and Aguilar (`arXiv:2510.01211v2`) under
 standard Lean axioms:
 
 - `tsOneSided_mbCharVec`, `tsOneSided_mbCharVec_neg`: characteristic scalar
@@ -41,7 +41,7 @@ standard Lean axioms:
 
 ## Formalization Notes
 
-- In `sections/3_series_ts_new_notations.tex` (Remark 4, line 493, `arXiv:2510.01211v1`), the
+- In `sections/3_series_ts_new_notations.tex` (Remark 4, line 493, `arXiv:2510.01211v2`), the
   displayed relation writes
   $f_{\mathrm{TS}_+}(x) = e^{-\lambda x + a\lambda^\beta}\mathrm{F}_\beta(a x^{-\beta})$,
   omitting the prefactor $x^{-1}$ required by Proposition 3.3 (`\eqref{eq:f_TS_series}`, line 466)
@@ -838,7 +838,7 @@ theorem tsPlusDensity_eq_mainardiWrightF {α β lam x : ℝ} (hα : 0 < α) (hβ
   rw [hxinv, inv_mul_cancel₀ hx.ne', one_mul]
 
 /-- Counterexample refuting the omitted $x^{-1}$ factor in **Remark 4** (line 493 of
-`sections/3_series_ts_new_notations.tex`, `arXiv:2510.01211v1`): it is false that
+`sections/3_series_ts_new_notations.tex`, `arXiv:2510.01211v2`): it is false that
 $f_{\mathrm{TS}_+}(x) = e^{-\lambda x + a\lambda^\beta} \mathrm{F}_\beta(a x^{-\beta})$
 for all $x > 0$. -/
 theorem tsPlusDensity_ne_mainardiWrightF_without_inv_x :

@@ -27,7 +27,7 @@ import TauCeti.RingTheory.DiscreteValuationRing.Basic
 # Constant-Term Valuation Decomposition and `ℤ_{(p)}` Localization Bridge
 
 This module formalizes Section 3 (Lemmas 8 and 9) of Jitender Singh,
-*"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v6`), together with the
+*"A generalization of Dumas irreducibility criterion"* (`arXiv:2505.08549v3`), together with the
 localization bridge from `ℤ` to `ℤ_{(p)}` and a nonconstant-factor witness illustrating why `0`
 cannot be omitted from `{0, v(a_l)}` in Lemma 8.
 

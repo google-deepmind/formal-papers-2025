@@ -79,7 +79,7 @@ of *Smart Surrogate Losses for Contextual Stochastic Linear Optimization with Ro
 None.
 -/
 
-@[expose] public section
+public section
 namespace Papers.arxiv_2505_22881
 
 open MeasureTheory Set
@@ -93,7 +93,7 @@ variable {d m l p : ℕ}
 \mathbf{a} \in \hat{\mathcal{U}}, \, h(\mathbf{w}; \mathbf{a}) \le 0\}$ for base domain $S \subseteq
 \mathbb{R}^d$, constraint map $h : \mathbb{R}^d \times \mathbb{R}^m \to \mathbb{R}^l$, and
 uncertainty set $U \subseteq \mathbb{R}^m$. -/
-def robustFeasibleSet (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def robustFeasibleSet (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (U : Set (EuclideanSpace ℝ (Fin m))) : Set (EuclideanSpace ℝ (Fin d)) :=
   {w ∈ S | ∀ a ∈ U, h w a ≤ 0}
@@ -136,7 +136,7 @@ theorem robustFeasibleSet_mono_set {S₁ S₂ : Set (EuclideanSpace ℝ (Fin d))
 /-- The context-dependent robust feasible set $\mathcal{S}(\mathbf{x}) =
 \mathcal{S}(\mathcal{U}(\mathbf{x}))$ induced by a context-indexed uncertainty set family
 $\mathcal{U} : \mathbb{R}^p \to \mathcal{P}(\mathbb{R}^m)$. -/
-def contextFeasibleSet (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def contextFeasibleSet (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
     (x : EuclideanSpace ℝ (Fin p)) : Set (EuclideanSpace ℝ (Fin d)) := robustFeasibleSet S h (U x)
@@ -249,7 +249,7 @@ theorem marginal_chance_feasible_of_robust {S : Set (EuclideanSpace ℝ (Fin d))
 /-- The optimal solution set $W^*(\hat{\mathbf{c}}, \hat{\mathcal{U}}) = \arg\min_{\mathbf{w} \in
 \mathcal{S}(\hat{\mathcal{U}})} \hat{\mathbf{c}}^\top \mathbf{w}$ of the robust optimization problem
 $\mathcal{P}(\hat{\mathbf{c}}, \hat{\mathcal{U}})$. -/
-def optimalSolutionSet (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def optimalSolutionSet (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (cHat : EuclideanSpace ℝ (Fin d)) (U : Set (EuclideanSpace ℝ (Fin m))) :
     Set (EuclideanSpace ℝ (Fin d)) := {w ∈ robustFeasibleSet S h U |
@@ -321,7 +321,7 @@ theorem optimalSolutionSet_nonempty {S : Set (EuclideanSpace ℝ (Fin d))}
 /-- Predicate stating that a selection map $w^* : \mathbb{R}^d \times \mathcal{P}(\mathbb{R}^m) \to
 \mathbb{R}^d$ returns an optimal solution $w^*(\hat{\mathbf{c}}, U) \in W^*(\hat{\mathbf{c}}, U)$
 whenever the robust feasible set $\mathcal{S}(U)$ is nonempty and compact. -/
-def IsValidOracle (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] def IsValidOracle (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d)) :
     Prop := ∀ cHat U, (robustFeasibleSet S h U).Nonempty →
@@ -336,7 +336,7 @@ theorem isValidOracle_def (S : Set (EuclideanSpace ℝ (Fin d)))
 
 /-- Canonical optimization oracle selecting a minimizer from $W^*(\hat{\mathbf{c}}, U)$ whenever it
 is nonempty, and returning $0$ otherwise. -/
-noncomputable def optimalOracle (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def optimalOracle (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (cHat : EuclideanSpace ℝ (Fin d)) (U : Set (EuclideanSpace ℝ (Fin m))) :
     EuclideanSpace ℝ (Fin d) := by
@@ -370,7 +370,7 @@ theorem isValidOracle_optimalOracle (S : Set (EuclideanSpace ℝ (Fin d)))
 /-- The true decision cost metric $\mathrm{cost}(\hat{\mathbf{c}}, \mathbf{c}; \hat{\mathcal{U}}) :=
 \mathbf{c}^\top w^*(\hat{\mathbf{c}}, \hat{\mathcal{U}})$ evaluating the oracle decision
 $w^*(\hat{\mathbf{c}}, \hat{\mathcal{U}})$ under the realized cost vector $\mathbf{c}$. -/
-noncomputable def costMetric
+@[expose] noncomputable def costMetric
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (cHat c : EuclideanSpace ℝ (Fin d)) (U : Set (EuclideanSpace ℝ (Fin m))) : ℝ :=
   ⟪c, wStar cHat U⟫
@@ -399,7 +399,7 @@ theorem costMetric_self_le {S : Set (EuclideanSpace ℝ (Fin d))}
 /-- The tractable convex surrogate cost metric $\mathrm{cost}_+(\hat{\mathbf{c}}, \mathbf{c};
 \hat{\mathcal{U}}) := \sup_{\mathbf{w} \in \mathcal{S}(\hat{\mathcal{U}})} (\mathbf{c} -
 2\hat{\mathbf{c}})^\top \mathbf{w} + 2\hat{\mathbf{c}}^\top w^*(\mathbf{c}, \hat{\mathcal{U}})$. -/
-noncomputable def costPlusMetric (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def costPlusMetric (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (cHat c : EuclideanSpace ℝ (Fin d)) (U : Set (EuclideanSpace ℝ (Fin m))) : ℝ :=
@@ -536,6 +536,7 @@ theorem convexOn_costPlusMetric {S : Set (EuclideanSpace ℝ (Fin d))}
 /-- The singleton uncertainty set $\delta_{\mathbf{a}} := \{\tilde{\mathbf{a}} \mid
 \tilde{\mathbf{a}} = \mathbf{a}\} = \{\mathbf{a}\}$ representing hindsight knowledge of the realized
 constraint parameter $\mathbf{a}$. -/
+@[expose]
 def singletonUncertainty (a : EuclideanSpace ℝ (Fin m)) : Set (EuclideanSpace ℝ (Fin m)) := {a}
 
 /-- Definitional unfolding of `singletonUncertainty`. -/
@@ -558,7 +559,7 @@ theorem robustFeasibleSet_subset_singletonUncertainty {S : Set (EuclideanSpace �
 /-- The worst-case objective value spread $\Delta_S(\mathcal{C}) := \sup_{\mathbf{c} \in
 \mathcal{C}} \left(\sup_{\mathbf{w} \in S} \mathbf{c}^\top \mathbf{w} - \inf_{\mathbf{w} \in S}
 \mathbf{c}^\top \mathbf{w}\right)$ over decisions in $S$ and cost vectors in $\mathcal{C}$. -/
-noncomputable def objectiveSpread (S C : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
+@[expose] noncomputable def objectiveSpread (S C : Set (EuclideanSpace ℝ (Fin d))) : ℝ :=
   sSup ((fun c ↦ sSup ((fun w ↦ ⟪c, w⟫) '' S) - sInf ((fun w ↦ ⟪c, w⟫) '' S)) '' C)
 
 /-- Definitional unfolding of `objectiveSpread`. -/
@@ -632,7 +633,7 @@ theorem objectiveSpread_nonneg {S C : Set (EuclideanSpace ℝ (Fin d))} (hSne : 
 \mathbf{c}; \hat{\mathcal{U}}, \mathbf{a})$, equal to $\mathrm{cost}(\hat{\mathbf{c}}, \mathbf{c};
 \hat{\mathcal{U}}) - \mathbf{c}^\top w^*(\mathbf{c}, \delta_{\mathbf{a}})$ when $\mathbf{a} \in
 \hat{\mathcal{U}}$ and $\Delta_S(\mathcal{C})$ otherwise. -/
-noncomputable def sporcLoss (S C : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def sporcLoss (S C : Set (EuclideanSpace ℝ (Fin d)))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (cHat c : EuclideanSpace ℝ (Fin d)) (U : Set (EuclideanSpace ℝ (Fin m)))
     (a : EuclideanSpace ℝ (Fin m)) : ℝ := by
@@ -700,7 +701,7 @@ theorem sporcLoss_le_objectiveSpread {S C : Set (EuclideanSpace ℝ (Fin d))}
 /-- The SPO-RC+ surrogate loss function $\ell_{\mathrm{SPO-RC+}}(\hat{\mathbf{c}}, \mathbf{c};
 \hat{\mathcal{U}}, \mathbf{a}) := \mathrm{cost}_+(\hat{\mathbf{c}}, \mathbf{c}; \hat{\mathcal{U}}) -
 \mathbf{c}^\top w^*(\mathbf{c}, \delta_{\mathbf{a}})$. -/
-noncomputable def sporcPlusLoss (S : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def sporcPlusLoss (S : Set (EuclideanSpace ℝ (Fin d)))
     (h : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin m) → (Fin l → ℝ))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (cHat c : EuclideanSpace ℝ (Fin d)) (U : Set (EuclideanSpace ℝ (Fin m)))
@@ -765,7 +766,7 @@ theorem convexOn_sporcPlusLoss {S : Set (EuclideanSpace ℝ (Fin d))}
 \frac{\sum_{i=1}^n \ell_{\mathrm{SPO-RC}}(f(\mathbf{x}_i), \mathbf{c}_i; \mathcal{U}(\mathbf{x}_i),
 \mathbf{a}_i)}{\sum_{i=1}^n |\mathbf{c}_i^\top w^*(\mathbf{c}_i, \delta_{\mathbf{a}_i})|}$ over an
 $n$-sample test dataset $\mathcal{Z}^n = \{(\mathbf{x}_i, \mathbf{c}_i, \mathbf{a}_i)\}_{i=1}^n$. -/
-noncomputable def normSporcTest {n : ℕ} (S C : Set (EuclideanSpace ℝ (Fin d)))
+@[expose] noncomputable def normSporcTest {n : ℕ} (S C : Set (EuclideanSpace ℝ (Fin d)))
     (wStar : EuclideanSpace ℝ (Fin d) → Set (EuclideanSpace ℝ (Fin m)) → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin p) → EuclideanSpace ℝ (Fin d))
     (U : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin m)))
@@ -813,7 +814,7 @@ theorem knapsack_l2_robust_iff_socp (aHat w : EuclideanSpace ℝ (Fin d)) {q : �
     linarith
 
 /-- The $\ell_1$-norm $\|\mathbf{v}\|_1 = \sum_{i=1}^d |v_i|$ of a vector in $\mathbb{R}^d$. -/
-def l1Norm (v : EuclideanSpace ℝ (Fin d)) : ℝ := ∑ i : Fin d, |v i|
+@[expose] def l1Norm (v : EuclideanSpace ℝ (Fin d)) : ℝ := ∑ i : Fin d, |v i|
 
 /-- Definitional unfolding of `l1Norm`. -/
 theorem l1Norm_def (v : EuclideanSpace ℝ (Fin d)) : l1Norm v = ∑ i : Fin d, |v i| := rfl
@@ -824,7 +825,7 @@ theorem l1Norm_def (v : EuclideanSpace ℝ (Fin d)) : l1Norm v = ∑ i : Fin d, 
 
 /-- The $\ell_\infty$-norm $\|\mathbf{v}\|_\infty = \max(\sup_i |v_i|, 0)$ of a vector in
 $\mathbb{R}^d$. -/
-noncomputable def lInfNorm (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
+@[expose] noncomputable def lInfNorm (v : EuclideanSpace ℝ (Fin d)) : ℝ :=
   sSup (range fun i : Fin d ↦ |v i|) ⊔ 0
 
 /-- Definitional unfolding of `lInfNorm`. -/
@@ -906,7 +907,7 @@ theorem alloy_l2_robust_iff_socp (aHat : Fin m → EuclideanSpace ℝ (Fin d)) (
 
 /-- Conditional expectation $\mathbb{E}[c_1 \mid x] = -4x^2 + 4$ for item 1 in the two-item
 fractional knapsack toy example. -/
-def toyMeanC1 (x : ℝ) : ℝ := -4 * x ^ 2 + 4
+@[expose] def toyMeanC1 (x : ℝ) : ℝ := -4 * x ^ 2 + 4
 
 /-- Definitional unfolding of `toyMeanC1`. -/
 theorem toyMeanC1_def (x : ℝ) : toyMeanC1 x = -4 * x ^ 2 + 4 := rfl
@@ -916,7 +917,7 @@ theorem toyMeanC1_def (x : ℝ) : toyMeanC1 x = -4 * x ^ 2 + 4 := rfl
 
 /-- Conditional expectation $\mathbb{E}[c_2 \mid x] = \frac{1}{8}(x + 1)^2 + 2.75$ for item 2 in the
 two-item fractional knapsack toy example. -/
-noncomputable def toyMeanC2 (x : ℝ) : ℝ := (1 / 8 : ℝ) * (x + 1) ^ 2 + (11 / 4 : ℝ)
+@[expose] noncomputable def toyMeanC2 (x : ℝ) : ℝ := (1 / 8 : ℝ) * (x + 1) ^ 2 + (11 / 4 : ℝ)
 
 /-- Definitional unfolding of `toyMeanC2`. -/
 theorem toyMeanC2_def (x : ℝ) : toyMeanC2 x = (1 / 8 : ℝ) * (x + 1) ^ 2 + (11 / 4 : ℝ) := rfl
@@ -927,14 +928,14 @@ theorem toyMeanC2_def (x : ℝ) : toyMeanC2 x = (1 / 8 : ℝ) * (x + 1) ^ 2 + (1
 
 /-- Left intersection point $\bar{x}_1 = \frac{-1 - \sqrt{298}}{33} \in [-1, 1]$ of the conditional
 expectation curves $\mathbb{E}[c_1 \mid x]$ and $\mathbb{E}[c_2 \mid x]$. -/
-noncomputable def toyXBar1 : ℝ := (-1 - √298) / 33
+@[expose] noncomputable def toyXBar1 : ℝ := (-1 - √298) / 33
 
 /-- Definitional unfolding of `toyXBar1`. -/
 theorem toyXBar1_def : toyXBar1 = (-1 - √298) / 33 := rfl
 
 /-- Right intersection point $\bar{x}_2 = \frac{-1 + \sqrt{298}}{33} \in [-1, 1]$ of the conditional
 expectation curves $\mathbb{E}[c_1 \mid x]$ and $\mathbb{E}[c_2 \mid x]$. -/
-noncomputable def toyXBar2 : ℝ := (-1 + √298) / 33
+@[expose] noncomputable def toyXBar2 : ℝ := (-1 + √298) / 33
 
 /-- Definitional unfolding of `toyXBar2`. -/
 theorem toyXBar2_def : toyXBar2 = (-1 + √298) / 33 := rfl

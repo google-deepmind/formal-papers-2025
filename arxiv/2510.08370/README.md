@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2510.08370`: *Outer length billiards on a large scale*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of all formal definitions, theorems, lemmas,
 corollaries, and examples in Peter Albers, Lael Edwards-Costa, and Serge Tabachnikov,
 *Outer length billiards on a large scale* (`arXiv:2510.08370`, compiled file `Fourth_v3.tex`),
@@ -11,7 +13,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Outer length billiards on a large scale*
 - **Author(s)**: Peter Albers, Lael Edwards-Costa, Serge Tabachnikov
 - **Copyright**: Copyright © 2025 Peter Albers, Lael Edwards-Costa, Serge Tabachnikov (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.08370 (`arXiv:2510.08370`); arXiv math.DS (2025)
+- **Source**: https://arxiv.org/abs/2510.08370 (`arXiv:2510.08370v1`); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

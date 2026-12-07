@@ -77,7 +77,7 @@ its Perron integral to the truncated explicit formula and the error bound for $\
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_12297
 
@@ -88,7 +88,7 @@ open scoped ArithmeticFunction.Moebius
 /-! ### Adapter Weights $(\mu * \Lambda)(i)$ and Growth Bounds -/
 
 /-- The real-valued adapter weight sequence $b(i) = (\mu * \Lambda)(i)$. -/
-noncomputable def muLambda (i : ℕ) : ℝ :=
+@[expose] noncomputable def muLambda (i : ℕ) : ℝ :=
   ((μ : ArithmeticFunction ℝ) * Λ) i
 
 /-- Definitional unfolding of `muLambda`. -/
@@ -110,7 +110,7 @@ theorem muLambda_eq_sum_divisors (i : ℕ) :
     Nat.sum_divisorsAntidiagonal (f := fun d e ↦ (μ d : ℝ) * Λ e)]
 
 /-- The complex-valued adapter weight sequence $b(i) = ((\mu * \Lambda)(i) : \mathbb{C})$. -/
-noncomputable def muLambdaC (i : ℕ) : ℂ :=
+@[expose] noncomputable def muLambdaC (i : ℕ) : ℂ :=
   (muLambda i : ℂ)
 
 /-- Definitional unfolding of `muLambdaC`. -/
@@ -120,7 +120,7 @@ theorem muLambdaC_def (i : ℕ) : muLambdaC i = (muLambda i : ℂ) := rfl
   simp [muLambdaC]
 
 /-- The complex-valued von Mangoldt arithmetic function $\Lambda_{\mathbb{C}}$. -/
-noncomputable def vonMangoldtAF : ArithmeticFunction ℂ :=
+@[expose] noncomputable def vonMangoldtAF : ArithmeticFunction ℂ :=
   ⟨fun n ↦ (Λ n : ℂ), by simp⟩
 
 /-- Evaluation of `vonMangoldtAF` at any `n : ℕ`. -/
@@ -197,7 +197,7 @@ theorem sum_divisors_muLambda (n : ℕ) : ∑ d ∈ n.divisors, muLambda d = Λ 
 /-- The renormalized Fejér--Dirichlet lift for the adapter weights $\mu * \Lambda$:
 $\mathcal{T}^{(\mathrm{ren})}_{\mu*\Lambda}(z) =
 \sum_{i=1}^{\infty} (\mu * \Lambda)(i)\,\bigl(\phi_i(z) - \phi_\infty(z)\bigr)$. -/
-noncomputable def renormalizedMuLambdaLift (z : ℂ) : ℂ :=
+@[expose] noncomputable def renormalizedMuLambdaLift (z : ℂ) : ℂ :=
   ∑' i : ℕ, if i = 0 then 0 else muLambdaC i * (fejerTerm z i - fejerInf z)
 
 /-- Definitional unfolding of `renormalizedMuLambdaLift`. -/
@@ -437,7 +437,7 @@ theorem LSeries_renormalizedMuLambdaLift_eq_riemannZeta_mul {s : ℂ} (hs : 1 < 
 /-- The Abel-regularized lift
 $\mathcal{T}^{(\mathrm{Ab})}_{(\mu*\Lambda)}(z; r) =
 \sum_{i=1}^{\infty} (\mu * \Lambda)(i)\,\phi_i(z)\,r^i$. -/
-noncomputable def abelMuLambdaLift (r : ℝ) (z : ℂ) : ℂ :=
+@[expose] noncomputable def abelMuLambdaLift (r : ℝ) (z : ℂ) : ℂ :=
   ∑' i : ℕ, if i = 0 then 0 else muLambdaC i * fejerTerm z i * (r : ℂ) ^ i
 
 /-- Definitional unfolding of `abelMuLambdaLift`. -/

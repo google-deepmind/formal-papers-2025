@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Amaury Lambert, Emmanuel Schertzer, Yannic
    Wenzel, "Geometry and stability of species complexes: larger species speciate less often",
-   arXiv:2503.22784 (v1), https://arxiv.org/abs/2503.22784. Public domain dedication under CC0
+   arXiv:2503.22784 (v3), https://arxiv.org/abs/2503.22784. Public domain dedication under CC0
    1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -55,7 +55,7 @@ nonlinear Kolmogorov ODE flow. All results depend only on standard Lean axioms.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2503.22784v1`):
+- `main.tex` (`arXiv:2503.22784v3`):
   - SI Section `\label{chap:master_eq_part}` (lines 1458–1507): canonical $L$-locus CTMC,
     `\eqref{DefXL}`, empirical frequency and genetic proximity processes in Skorokhod space.
   - SI Section `\label{chap:master_eq_part}` (lines 1533–1564): Lemma `\ref{ConvQuadVar}`,

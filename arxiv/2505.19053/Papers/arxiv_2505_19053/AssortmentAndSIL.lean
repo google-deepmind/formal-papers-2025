@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Heiko Hoppe, Léo Baty, Louis Bouvier, Axel
    Parmentier, Maximilian Schiffer, "Structured Reinforcement Learning for Combinatorial
-   Decision-Making", arXiv:2505.19053 (v1), https://arxiv.org/abs/2505.19053. Original paper
+   Decision-Making", arXiv:2505.19053 (v2), https://arxiv.org/abs/2505.19053. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Probability.ProbabilityMassFunction.Integrals
 
 /-!
-# Algorithm 1, Structured Imitation Learning, and Assortment C-MDP (`arXiv:2505.19053v1`)
+# Algorithm 1, Structured Imitation Learning, and Assortment C-MDP (`arXiv:2505.19053v2`)
 
 Algorithmic specialization, imitation-learning boundary contrast, and non-vacuous combinatorial
 MDP instantiation for *Structured Reinforcement Learning for Combinatorial Decision-Making*
-(`arXiv:2505.19053v1`), proved under standard Lean axioms:
+(`arXiv:2505.19053v2`), proved under standard Lean axioms:
 
 1. **SRL Algorithm 1 transition update and critic calculus**: `srlSampledActions`,
    `srlTargetAction`, `srlTargetAction_mem_momentPolytope`, `hasDerivAt_tdCriticLoss`,
@@ -61,7 +61,7 @@ MDP instantiation for *Structured Reinforcement Learning for Combinatorial Decis
 
 ## Source correspondence
 
-Anchored to `neurips_2025.tex` (`arXiv:2505.19053v1`):
+Anchored to `neurips_2025.tex` (`arXiv:2505.19053v2`):
 - `\label{alg:SRL}`, `\label{subsec:SRL}` (lines 387–443): `srlSampledActions`,
   `srlTargetAction`, `hasDerivAt_tdCriticLoss`, `abs_doubleQEstimate_sub_le`,
   `srlTransitionStep_properties`.

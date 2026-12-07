@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anton Tselishchev, "Rescaling of
    unconditional Schauder frames in Hilbert spaces and completely bounded maps",
-   arXiv:2508.02802v2, https://arxiv.org/abs/2508.02802. Original paper copyright (c) 2025 the
+   arXiv:2508.02802v1, https://arxiv.org/abs/2508.02802. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 
 Formalization of the counterexample to the unrestricted $\ell^\infty$ statement in Section 2.6
 Remark 4 and the Abstract of Anton Tselishchev, *Rescaling of unconditional Schauder frames in
-Hilbert spaces and completely bounded maps* (`arXiv:2508.02802v2`), together with non-degenerate
+Hilbert spaces and completely bounded maps* (`arXiv:2508.02802v1`), together with non-degenerate
 infinite-dimensional witnesses for the sharp repairs `thm_main_cb_linfty_weak_series` and
 `thm_main_cb_c0` on $\ell^2(\mathbb{N}, \mathbb{C})$.
 
@@ -1031,7 +1031,7 @@ private lemma matrixNorm_counterexamplePhi_ge (j : ℕ) :
   exact ⟨hA_le, hval.trans ((mul_le_mul_of_nonneg_left hn_ge hc_pos.le).trans hmat_ge)⟩
 
 /-- Explicit counterexample on $H = \ell^2(\mathbb{N}, \mathbb{C})$ to the unrestricted
-$\ell^\infty$ statement of Section 2.6, Remark 4 and the Abstract (`arXiv:2508.02802v2`). -/
+$\ell^\infty$ statement of Section 2.6, Remark 4 and the Abstract (`arXiv:2508.02802v1`). -/
 theorem remark4_counterexample_l2 :
     ∃ Φ : LInftySeq →L[ℂ] (lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] lp (fun _ : ℕ ↦ ℂ) 2),
       (∀ k : ℕ,
@@ -1054,7 +1054,7 @@ theorem remark4_counterexample_l2 :
   linarith
 
 /-- Refutation of the literal unrestricted $\ell^\infty$ claim in Section 2.6, Remark 4 and the
-Abstract (`arXiv:2508.02802v2`): there exists a separable infinite-dimensional complex Hilbert space
+Abstract (`arXiv:2508.02802v1`): there exists a separable infinite-dimensional complex Hilbert space
 $H$ and a bounded linear map $\Phi : \ell^\infty(\mathbb{N}, \mathbb{C}) \to B(H)$ with
 $\mathrm{rank}\,\Phi(e_k) = 1$ for every $k \in \mathbb{N}$ that is not completely bounded. -/
 theorem remark4_counterexample :
@@ -1089,7 +1089,7 @@ theorem remark4_no_cb_bound :
   exact hnot (hΨeq ▸ Ψ.isCompletelyBounded')
 
 /-- Refutation of the literal unrestricted $\ell^\infty$ claim in the Abstract
-(`unc_frames_rescaling_v8.tex:138`, `arXiv:2508.02802v2`), without assuming separability or
+(`unc_frames_rescaling_v8.tex:138`, `arXiv:2508.02802v1`), without assuming separability or
 infinite dimensionality of $H$. -/
 theorem abstract_counterexample :
     ¬ (∀ (H : Type) [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]

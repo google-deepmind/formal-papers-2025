@@ -19,13 +19,13 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 /-!
 # Möbius Preimages of Shrinking Disk-Cap Targets (Section 4.2)
 
-Formalizes Section 4.2 (Lemmas `\ref{lemmahyp}` and `\ref{lemmahyp2}`, `main.tex:240–352`) of
+Formalizes Section 4.2 (Lemmas 4.2 and 4.3, `main.tex:240–352`) of
 Anna Jové and Mateo Mencía, *"On the convergence of boundary points for hyperbolic inner
 functions"* (`arXiv:2511.20502`), together with auxiliary arc-length and Möbius endpoint estimates
 used in Sections 4.3 and 4.4.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -618,7 +618,7 @@ private lemma norm_moebiusAtOriginInv_sub_moving_le {f : ℂ → ℂ} {p : ℂ}
           (1 - (r / ‖p - f^[n] 0‖) * (1 + ‖p - f^[n] 0‖)) := by
         field_simp [hγ_pos.ne']
 
-/-- **Lemma `\ref{lemmahyp}`** (`arXiv:2511.20502`, Section 4.2, `main.tex:240–295`): if `f` is a
+/-- **Lemma 4.2** (`arXiv:2511.20502v2`, Section 4.2, `main.tex:240–295`): if `f` is a
 hyperbolic holomorphic self-map of `𝔻` with Denjoy–Wolff point `p ∈ ∂𝔻`, `r_n > 0` with `r_n → 0`,
 and `|p - f^[n] 0| / r_n → 0`, then `I_n = M_n⁻¹(∂𝔻 \ D(p, r_n))` is a shrinking target. -/
 theorem isShrinkingTarget_moebius_preimage_compl_ball {f : ℂ → ℂ} {p : ℂ} (hf : IsHyperbolic f p)
@@ -958,7 +958,7 @@ private lemma openCircleArc_image_moebius_bounds {f : ℂ → ℂ}
       · exact (hnot_α (h2' ▸ hz_eq ▸ hw)).elim
     · exact ⟨Complex.unitCircleParam t, ⟨t, ⟨ht1_lt, ht2_lt⟩, rfl⟩, hz_eq⟩
 
-/-- **Lemma `\ref{lemmahyp2}`** (`arXiv:2511.20502`, Section 4.2, `main.tex:297–352`): if `f` is a
+/-- **Lemma 4.3** (`arXiv:2511.20502v2`, Section 4.2, `main.tex:297–352`): if `f` is a
 hyperbolic holomorphic self-map of `𝔻` with Denjoy–Wolff point `p ∈ ∂𝔻`, `r_n > 0` with `r_n → 0`,
 and `r_n / |p - f^[n] 0| → 0`, then `I_n = M_n⁻¹(D(p, r_n) ∩ ∂𝔻)` is a shrinking target. -/
 theorem isShrinkingTarget_moebius_preimage_ball {f : ℂ → ℂ} {p : ℂ} (hf : IsHyperbolic f p)

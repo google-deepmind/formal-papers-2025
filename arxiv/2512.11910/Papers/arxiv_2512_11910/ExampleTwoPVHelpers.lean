@@ -13,7 +13,6 @@ public import PaperLib.Analysis.SpecialFunctions.HyperbolicSecant
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
 public import Mathlib.Topology.Defs.Filter
-public import Papers.arxiv_2512_11910.Defs
 
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Comp

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
+   Multi-Tier Products", arXiv:2501.18203v2, https://arxiv.org/abs/2501.18203v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,12 +32,12 @@ import Mathlib.Tactic.Positivity
 # Direct $\mathrm{NP}$-Hardness of `JDPEW` via Set Cover
 
 Formalizes unconditional $\mathrm{NP}$-hardness of the actual joint extended-warranty bundle design
-and pricing problem (`JDPEW`) from Section 3.2 of Chen, Li, Wang, and Ye (`arXiv:2501.18203v1`) —
+and pricing problem (`JDPEW`) from Section 3.2 of Chen, Li, Wang, and Ye (`arXiv:2501.18203v2`) —
 retaining the uniform marginal advertising cost $\theta$, the subsystem-coverage constraints
 $\sum_i \mathbb{I}_{ik} x_{ij} \ge 1$, the discount monotonicity constraints, and the standing
 domain assumptions `JDPEWParams.HasValidDomain` — under standard Lean axioms.
 
-Because the Appendix C reduction in `arXiv:2501.18203v1` targets the relaxed two-group assortment
+Because the Appendix C reduction in `arXiv:2501.18203v2` targets the relaxed two-group assortment
 model (`CAP`) with contract-dependent advertising costs $\theta_i$ (see `Hardness.lean` and
 `README.md`), we establish direct $\mathrm{NP}$-hardness of `JDPEW` by a polynomial-time Karp
 reduction from `Computability.setCoverLanguage`: setting a single customer group ($m = 1$), a

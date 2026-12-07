@@ -71,7 +71,7 @@ $\mathcal{M}_N = \Delta_+^{N-1} \times (\mathrm{S}^{n-1})^N$:
 
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -96,12 +96,12 @@ def applyMatrix {n : Type*} [Fintype n] (A : Matrix n n ℂ) (v : EuclideanSpace
 
 /-- Definitional unfolding of `applyMatrix`. -/
 theorem applyMatrix_def {n : Type*} [Fintype n] (A : Matrix n n ℂ) (v : EuclideanSpace ℂ n) :
-    applyMatrix A v = WithLp.toLp 2 (A *ᵥ WithLp.ofLp v) := rfl
+    applyMatrix A v = WithLp.toLp 2 (A *ᵥ WithLp.ofLp v) := by rfl
 
 /-- Coordinate evaluation of `applyMatrix A v`. -/
 @[simp] theorem applyMatrix_apply {n : Type*} [Fintype n] (A : Matrix n n ℂ)
     (v : EuclideanSpace ℂ n) (i : n) :
-    (applyMatrix A v).ofLp i = ∑ j, A i j * v.ofLp j := rfl
+    (applyMatrix A v).ofLp i = ∑ j, A i j * v.ofLp j := by rfl
 
 /-- Left additivity of `applyMatrix`. -/
 theorem applyMatrix_add_left {n : Type*} [Fintype n] (A B : Matrix n n ℂ)
@@ -241,7 +241,7 @@ def toSelfAdjoint {k : Type*} (M : Matrix k k ℂ) (hM : M.IsHermitian) :
 /-- Underlying matrix of `toSelfAdjoint M hM`. -/
 @[simp] theorem coe_toSelfAdjoint {k : Type*} (M : Matrix k k ℂ)
     (hM : M.IsHermitian) :
-    ((toSelfAdjoint M hM : selfAdjoint (Matrix k k ℂ)) : Matrix k k ℂ) = M := rfl
+    ((toSelfAdjoint M hM : selfAdjoint (Matrix k k ℂ)) : Matrix k k ℂ) = M := by rfl
 
 private lemma hasDerivAt_of_normed_subspace {S : Type*}
     [NormedAddCommGroup S] [NormedSpace ℝ S] [c : ContinuousSMul ℝ S]
@@ -377,6 +377,13 @@ def holevoCostAmbient {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k] {N :
   ∑ i, p i * entropy2 (Φ (CStarMatrix.pureState (WithLp.ofLp (ψ i)))) -
     entropy2 (Φ (∑ j, p j • CStarMatrix.pureState (WithLp.ofLp (ψ j))))
 
+/-- Definitional unfolding of `holevoCostAmbient`. -/
+theorem holevoCostAmbient_def {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k] {N : ℕ}
+    (Φ : QuantumChannel n k) (p : Fin N → ℝ) (ψ : Fin N → EuclideanSpace ℂ n) :
+    holevoCostAmbient Φ p ψ =
+      ∑ i, p i * entropy2 (Φ (CStarMatrix.pureState (WithLp.ofLp (ψ i)))) -
+        entropy2 (Φ (∑ j, p j • CStarMatrix.pureState (WithLp.ofLp (ψ j)))) := by rfl
+
 /-- Decomposition `holevoCostAmbient = holevoCostF1 - holevoCostF2` (`arxiv_v1.tex`, lines 160–167).
 -/
 theorem holevoCostAmbient_eq_f1_sub_f2 {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k]
@@ -404,7 +411,7 @@ def log2Diff {k : Type*} [Fintype k] [DecidableEq k] (σ σ_i : Matrix k k ℂ) 
 
 /-- Definitional unfolding of `log2Diff`. -/
 theorem log2Diff_def {k : Type*} [Fintype k] [DecidableEq k] (σ σ_i : Matrix k k ℂ) :
-    log2Diff σ σ_i = ((Real.log 2)⁻¹ : ℝ) • (cfc Real.log σ - cfc Real.log σ_i) := rfl
+    log2Diff σ σ_i = ((Real.log 2)⁻¹ : ℝ) • (cfc Real.log σ - cfc Real.log σ_i) := by rfl
 
 /-- Heisenberg-dual action $\mathcal{N}^\dagger(X)|\psi\rangle$ on `ψ : EuclideanSpace ℂ n`. -/
 def applyHeisenbergDual {n k : Type*} [Fintype n] [Fintype k]
@@ -416,7 +423,7 @@ def applyHeisenbergDual {n k : Type*} [Fintype n] [Fintype k]
 theorem applyHeisenbergDual_def {n k : Type*} [Fintype n] [Fintype k]
     (Φ : QuantumChannel n k) (X : Matrix k k ℂ) (ψ : EuclideanSpace ℂ n) :
     applyHeisenbergDual Φ X ψ =
-      applyMatrix (CStarMatrix.ofMatrix.symm (Φ.toCP.dual (CStarMatrix.ofMatrix X))) ψ := rfl
+      applyMatrix (CStarMatrix.ofMatrix.symm (Φ.toCP.dual (CStarMatrix.ofMatrix X))) ψ := by rfl
 
 /-- Euclidean partial gradient $\partial_{p} \bar{f}_{\mathcal{N}}(p, \psi)$ with components
 $\partial_{p_i} \bar{f}_{\mathcal{N}}(p, \psi) = \frac{1}{\ln 2} - D(\sigma_i \Vert \sigma)$
@@ -435,7 +442,7 @@ theorem holevoEucGradP_def {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k]
     holevoEucGradP Φ p ψ i =
       (Real.log 2)⁻¹ -
         relEntropy2Real (Φ (CStarMatrix.pureState (WithLp.ofLp (ψ i))))
-          (∑ j, p j • Φ (CStarMatrix.pureState (WithLp.ofLp (ψ j)))) := rfl
+          (∑ j, p j • Φ (CStarMatrix.pureState (WithLp.ofLp (ψ j)))) := by rfl
 
 /-- Euclidean partial gradient $\partial_{\psi} \bar{f}_{\mathcal{N}}(p, \psi)$ with components
 $\partial_{\psi_i} \bar{f}_{\mathcal{N}}(p, \psi) =
@@ -453,6 +460,19 @@ def holevoEucGradPsi {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k] {N : 
           (CStarMatrix.ofMatrix.symm
             (Φ (CStarMatrix.pureState (WithLp.ofLp (ψ i))))))
         (ψ i)
+
+/-- Definitional unfolding of `holevoEucGradPsi`. -/
+theorem holevoEucGradPsi_def {n k : Type*} [Fintype n] [Fintype k] [DecidableEq k] {N : ℕ}
+    (Φ : QuantumChannel n k) (p : Fin N → ℝ) (ψ : Fin N → EuclideanSpace ℂ n) (i : Fin N) :
+    holevoEucGradPsi Φ p ψ i =
+      (2 * p i) •
+        applyHeisenbergDual Φ
+          (log2Diff
+            (CStarMatrix.ofMatrix.symm
+              (∑ j, p j • Φ (CStarMatrix.pureState (WithLp.ofLp (ψ j)))))
+            (CStarMatrix.ofMatrix.symm
+              (Φ (CStarMatrix.pureState (WithLp.ofLp (ψ i))))))
+          (ψ i) := by rfl
 
 private def ketBra {n : Type*} (u v : EuclideanSpace ℂ n) : CStarMatrix n n ℂ :=
   CStarMatrix.ofMatrix (Matrix.of fun a b ↦ u.ofLp a * star (v.ofLp b))
@@ -752,6 +772,7 @@ theorem hasDerivAt_holevoCostF1_curve {n k : Type*} [Fintype n] [Fintype k] [Dec
             (Φ (ketBra (ξ.2 i).1 (m.2 i).1 + ketBra (m.2 i).1 (ξ.2 i).1))) 0 := by
     have hm := (hpDeriv i).smul (hasDerivAt_pureOutput_curve Φ (congrFun hψ0 i) (hψDeriv i))
     rw [congrFun hp0 i, congrFun hψ0 i] at hm
+    simp only [PureStateSphere.toDensityMatrix_def]
     exact hm.congr_deriv (add_comm _ _)
   have hcurve_mat : HasDerivAt (fun t : ℝ ↦ (A t : Matrix k k ℂ)) dM 0 := by
     have hsum := HasDerivAt.sum (u := Finset.univ) fun i _ ↦ hterm i
@@ -861,9 +882,8 @@ theorem hasDerivAt_holevoCostF2_curve {n k : Type*} [Fintype n] [Fintype k] [Dec
             ((CStarMatrix.ofMatrix.symm (Φ (m.2 i).toDensityMatrix) *
               cfc Real.log (CStarMatrix.ofMatrix.symm (Φ (m.2 i).toDensityMatrix))).trace) /
               Real.log 2 := by
-      rw [entropy2_def,
+      rw [entropy2_def, PureStateSphere.toDensityMatrix_def,
         (isHermitian_pureOutput Φ (m.2 i).1).vonNeumannEntropy_eq_neg_re_trace_mul_cfc_log]
-      rfl
     rw [hent, re_inner_real_smul_right]; ring
   have hsum := (HasDerivAt.sum (u := Finset.univ) fun i _ ↦ hterm i).neg
   have hfn :
@@ -922,7 +942,8 @@ theorem hasDerivAt_holevoCostAmbient_curve {n k : Type*} [Fintype n] [Fintype k]
         holevoEucGradP Φ m.1.1 (fun j ↦ (m.2 j).1) i =
           (Real.log 2)⁻¹ - RCLike.re ((σ_i * (cfc Real.log σ_i - cfc Real.log σ)).trace) /
             Real.log 2 := by
-      simp only [holevoEucGradP, relEntropy2Real_def, ← hσ_eq]; rfl
+      simp only [holevoEucGradP, relEntropy2Real_def, ← hσ_eq, σ_i,
+        PureStateSphere.toDensityMatrix_def]
     rw [hpi, Matrix.mul_sub, Matrix.trace_sub, map_sub]
     ring
   · refine Finset.sum_congr rfl fun i _ ↦ ?_
@@ -932,7 +953,8 @@ theorem hasDerivAt_holevoCostAmbient_curve {n k : Type*} [Fintype n] [Fintype k]
           (2 * m.1.1 i) •
             applyHeisenbergDual Φ (((Real.log 2)⁻¹ : ℝ) • (cfc Real.log σ - cfc Real.log σ_i))
               (m.2 i).1 := by
-      simp only [holevoEucGradPsi, log2Diff, ← hσ_eq]; rfl
+      simp only [holevoEucGradPsi, log2Diff, ← hσ_eq, σ_i,
+        PureStateSphere.toDensityMatrix_def]
     rw [hpsii, ← map_sub, ← inner_sub_right]
     congr 2
     refine PiLp.ext fun a ↦ ?_

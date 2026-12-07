@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Preeti Kumari, P. Muthukumar, Jaydeb
-   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655,
+   Sarkar, "New norm estimate for composition operators", arXiv:2509.14655 (v2),
    https://arxiv.org/abs/2509.14655. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ the classical Littlewood norm estimate
 $$\sqrt{\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|}},$$
 the Szegő and de Branges–Rovnyak kernels on $\mathbb{D}$, the monomial-plus-constant symbols
 $\varphi(z) = a z^n + b$, the example domains and affine symbols of Section 5, and H. Schwartz's
-norm estimate expression of Section 6 from `arXiv:2509.14655v1`.
+norm estimate expression of Section 6 from `arXiv:2509.14655v2`.
 
 ## Source correspondence
 
@@ -79,7 +79,7 @@ theorem isDiscSelfMap_def (φ : ℂ → ℂ) :
   rfl
 
 /-- Characterization of `IsDiscSelfMap`. -/
-@[simp, grind =]
+@[grind =]
 theorem isDiscSelfMap_iff {φ : ℂ → ℂ} :
     IsDiscSelfMap φ ↔
       DifferentiableOn ℂ φ (ball (0 : ℂ) 1) ∧ MapsTo φ (ball (0 : ℂ) 1) (ball (0 : ℂ) 1) := by
@@ -190,12 +190,11 @@ theorem norm_le_discSupNorm {ψ : ℂ → ℂ}
   rw [discSupNorm_def]
   exact le_csSup hbdd ⟨z, hz, rfl⟩
 
-/-- `discSupNorm ψ` is always nonnegative. -/
-theorem discSupNorm_nonneg (ψ : ℂ → ℂ) : 0 ≤ discSupNorm ψ := by
-  rw [discSupNorm_def]
-  by_cases hbdd : BddAbove ((fun w : ℂ ↦ ‖ψ w‖) '' ball (0 : ℂ) 1)
-  · exact (norm_nonneg (ψ 0)).trans (le_csSup hbdd ⟨0, mem_ball_self zero_lt_one, rfl⟩)
-  · rw [csSup_of_not_bddAbove hbdd, Real.sSup_empty]
+/-- If $\psi$ is bounded on $\mathbb{D}$, then `discSupNorm ψ` is nonnegative. -/
+theorem discSupNorm_nonneg {ψ : ℂ → ℂ}
+    (hbdd : BddAbove ((fun w : ℂ ↦ ‖ψ w‖) '' ball (0 : ℂ) 1)) :
+    0 ≤ discSupNorm ψ :=
+  (norm_nonneg (ψ 0)).trans (norm_le_discSupNorm hbdd (mem_ball_self zero_lt_one))
 
 /-- For a self-map $\varphi$ of $\mathbb{D}$, the set of norms on $\mathbb{D}$ is bounded above. -/
 theorem IsDiscSelfMap.bddAbove_norm_image_ball {φ : ℂ → ℂ} (hφ : IsDiscSelfMap φ) :
@@ -278,7 +277,7 @@ theorem IsDiscSelfMap.sqrt_one_sub_sq_div_eq_classicalNormEstimate
   rw [hfac, sq]
   exact mul_div_mul_right (1 + ‖φ 0‖) (1 - ‖φ 0‖) hpos.ne'
 
-/-- Equation (2.6) (`\label{eqn: 1 - phi bar phi}`, `bddCO.tex:285-290, 353-355`):
+/-- Equation (2.6) (`bddCO.tex:285-290, 353-355`):
 for a self-map $\varphi$ of $\mathbb{D}$ and $z \in \mathbb{D}$,
 $$1 - |\varphi(0)| \le 1 - |\varphi(0)| |\varphi(z)| \le |1 - \overline{\varphi(0)}\varphi(z)|.$$ -/
 theorem IsDiscSelfMap.one_sub_norm_zero_le_norm_one_sub_conj_mul
@@ -340,7 +339,7 @@ theorem IsDiscSelfMap.bddAbove_newNormEstimateFun {φ : ℂ → ℂ} (hφ : IsDi
   bddAbove_norm_image_ball_of_forall_le fun _ hz ↦
     hφ.norm_newNormEstimateFun_le_classicalNormEstimate hz
 
-/-- Second inequality of Theorem 1.1 and Theorem 2.1 (`\label{Bdd}`, `bddCO.tex:133, 267, 358`):
+/-- Second inequality of Theorem 1.1 and Theorem 2.1 (`bddCO.tex:133, 267, 358`):
 for any self-map $\varphi$ of $\mathbb{D}$,
 $$\left\|\frac{\sqrt{1 - |\varphi(0)|^2}}{1 - \overline{\varphi(0)}\varphi}\right\|_\infty
   \le \sqrt{\frac{1 + |\varphi(0)|}{1 - |\varphi(0)|}}.$$ -/
@@ -487,7 +486,7 @@ theorem monomialPlusConst_zero {n : ℕ} (hn : 0 < n) (a b : ℂ) :
   simp [monomialPlusConst_apply, zero_pow hn.ne']
 
 /-- The lunar domain $\Omega = \{z \in \mathbb{D} : |z - 1| > 1/2\}$ of Example 5.1
-(`\label{eg}`, `bddCO.tex:718`). -/
+(`bddCO.tex:718`). -/
 def lunarDomain : Set ℂ :=
   {z ∈ ball (0 : ℂ) 1 | (1 / 2 : ℝ) < ‖z - 1‖}
 
@@ -497,14 +496,14 @@ theorem lunarDomain_def :
   rfl
 
 /-- Membership characterization for `lunarDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_lunarDomain_iff {z : ℂ} :
     z ∈ lunarDomain ↔ z ∈ ball (0 : ℂ) 1 ∧ (1 / 2 : ℝ) < ‖z - 1‖ := by
   rfl
 
 /-- The interior of the square inscribed in $\mathbb{D}$ with vertices at
 $\frac{1}{\sqrt{2}}(\pm 1 \pm i)$ from Examples 5.2 and 5.4
-(`\label{examp: 1 and i}`, `bddCO.tex:754, 798`). -/
+(`bddCO.tex:754, 798`). -/
 noncomputable def inscribedSquareDomain : Set ℂ :=
   {z : ℂ | |z.re| < 1 / Real.sqrt 2 ∧ |z.im| < 1 / Real.sqrt 2}
 
@@ -514,13 +513,13 @@ theorem inscribedSquareDomain_def :
   rfl
 
 /-- Membership characterization for `inscribedSquareDomain`. -/
-@[simp, grind =]
+@[grind =]
 theorem mem_inscribedSquareDomain_iff {z : ℂ} :
     z ∈ inscribedSquareDomain ↔ |z.re| < 1 / Real.sqrt 2 ∧ |z.im| < 1 / Real.sqrt 2 := by
   rfl
 
 /-- The degree-one polynomial self-map $\varphi(z) = \frac{1}{3}(1 + z)$ of Example 5.3
-(`\label{aff}`, `bddCO.tex:775`). -/
+(`bddCO.tex:775`). -/
 noncomputable def deddensThirdMap (z : ℂ) : ℂ :=
   (1 / 3 : ℂ) * (1 + z)
 
@@ -553,7 +552,7 @@ theorem deddensHalfMap_apply (z : ℂ) :
 
 /-- H. Schwartz's ratio
 $\frac{\|\varphi\|_\infty + |\varphi(0)|}{\|\varphi\|_\infty - |\varphi(0)|}$
-from Proposition 6.1 (`\label{prop: Schartz}`, `bddCO.tex:882`). -/
+from Proposition 6.1 (`bddCO.tex:882`). -/
 noncomputable def schwartzRatio (φ : ℂ → ℂ) : ℝ :=
   (discSupNorm φ + ‖φ 0‖) / (discSupNorm φ - ‖φ 0‖)
 

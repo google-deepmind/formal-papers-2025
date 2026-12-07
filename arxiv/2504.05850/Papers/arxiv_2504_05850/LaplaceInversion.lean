@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import TauCeti.Analysis.Calculus.ContDiffZPow
 /-!
 # Inverting the Spin Effective Laplace Operator
 
-Formalizes Sections 8.1--8.3 (inversion theory and worked examples) of `arXiv:2504.05850v1`
+Formalizes Sections 8.1--8.3 (inversion theory and worked examples) of `arXiv:2504.05850v2`
 (`gft2.tex`): the scalar and spin effective Laplace operators $\Box_\lambda$ (`\label{DeltaD}`) and
 $\Box_\lambda^\alpha$ (`\label{boxalpha}`), operator splitting $\Box_\lambda^\alpha =
 D_\lambda^\alpha + N^\alpha$ and nilpotency of $A = -(D_{\lambda,\mathrm{inv}}^\alpha \circ
@@ -54,7 +54,7 @@ invariant power identities (`\label{boxd1}`), and the regular-solution examples 
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`),
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`),
 Section 8.1 (`\label{DeltaD}`, `\label{boxalpha}`, `\label{matrix1}`, `\label{matrix2}`,
 lines 1014--1049) and Section 8.2 (`\label{fF}`, `\label{eqfz2}`, `\label{eqFz2}`,
 `\label{eqFf1}`, `\label{exexplicit}`, `\label{eqF1}`, `\label{eqF2}`, `\label{short}`,

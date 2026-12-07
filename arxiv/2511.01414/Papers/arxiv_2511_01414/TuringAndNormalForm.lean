@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import PaperLib.Computability.Halting.Completeness
 # Turing Machines and General Recursive Functions
 
 This module formalizes Section III.B of Gkekas, Mitsiou, Souldatos, and Karagiannidis,
-*On the Computability of Finding Capacity-Achieving Codes* (`arXiv:2511.01414v1`), in Lean with
+*On the Computability of Finding Capacity-Achieving Codes* (`arXiv:2511.01414v2`), in Lean with
 standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 - **Turing machines (`Section III.B`)**: Two-way infinite tape Turing machines `TextbookTM Q Γ S`,
@@ -48,7 +48,7 @@ standard axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.01414v1`), Section III.B:
+From `main.tex` (`arXiv:2511.01414v2`), Section III.B:
 - 7-tuple machine & configurations: `HeadMove`, `TextbookTM`, `TMTotalState`, `tapeOfWord`,
   `tmStep`, `TMReaches`.
 - Universal alphabets & codecs: `SigmaR`, `GammaR`, `blankR`, `embedInputR`, `tmInput`, `tmOutput`,

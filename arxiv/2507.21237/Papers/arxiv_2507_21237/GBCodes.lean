@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Algebra.Polynomial.FieldDivision
 # Generalized Bicycle (GB) Codes and Polynomial Equivalence
 
 This module formalizes Section 3.1 and Section 3.2.1–3.2.2 (`L387–524`) of Arnault, Gaborit,
-and Saussay (`arXiv:2507.21237v2`), establishing:
+and Saussay (`arXiv:2507.21237v1`), establishing:
 - Circulant matrices `circulantPoly n A` over $\mathbb{F}_2$ via `Polynomial.aeval` on the
   cyclic shift matrix `circulantShift n`, giving an algebra isomorphism from
   $\mathbb{F}_2[X] / (X^n - 1)$;

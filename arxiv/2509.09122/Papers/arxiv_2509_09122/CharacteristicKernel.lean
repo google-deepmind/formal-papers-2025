@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ Formalization of Appendix E (six subsections E.1–E.6: Eqs. (28), (30), (35), (
 (38) in E.4, and (39) in E.5, corresponding to `solutionh`, `abbr`, `partical3`, `dev1`,
 `dev2`, and `dev3`) and the associated characteristic coordinate and clamped-continuity
 infrastructure for Yuntao Lu and Yunxin Zhang, *Approximation Error of the Burst Approximation
-for a Stochastic Gene Expression Model* (`arXiv:2509.09122v1`):
+for a Stochastic Gene Expression Model* (`arXiv:2509.09122v3`):
 
 1. **Characteristic Kernel and Abbreviations (`pdeCoeffA`, `pdeCoeffB`, `auxC`, `auxAlpha`,
    `auxX`, `auxA`, `auxE`, `auxM`, `auxGammaDiff`, `kernelH`)**: definition of the scalar kernel

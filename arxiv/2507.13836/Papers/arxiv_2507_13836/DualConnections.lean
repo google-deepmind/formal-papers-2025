@@ -60,23 +60,23 @@ Problems"* (`arXiv:2507.13836v1`).
 ## Source correspondence
 
 Anchored to `contentMain.tex` (`arXiv:2507.13836v1`):
-- Section 1, `\eqref{eq:varLinear}` and critical-point stationarity (lines 4–9).
-- Section 3.1, dual vector bundles, `\eqref{eq:leTriv}`, and section pairing (lines 187–194).
-- Section 3.2, variational problems `\eqref{eq:varVectorBundle}` and cotangent differential
-  example (lines 195–212).
-- Section 3.3, dual connection maps (`\label{def:dualconnection}`, `\eqref{eq:defdualconnection}`,
-  `\eqref{eq:Qstartriveq}`) and covariant-derivative product rule (lines 213–254).
-- Section 3.4, dual Newton equation `\eqref{eq:NewtonEquationDual}` and trivialization formula
-  `\eqref{eq:NewtonMapTriv}` (lines 255–277).
-- Section 3.5, `C¹`-retraction definition (lines 278–289; Algorithm `\ref{alg:Newton}` and
-  cotangent vs. Riemannian gradient equivalence are in `VariationalNewton.lean`).
+- Section 1, Eq. (1.1) and critical-point stationarity (lines 4–9).
+- Section 3.1, dual vector bundles, Eq. (3.1), and section pairing (lines 187–194).
+- Section 3.2, variational problems Eq. (1.3) and cotangent differential Example 3.1
+  (lines 195–212).
+- Section 3.3, dual connection maps (Definition 3.2, Eq. (3.2), Proposition 3.3, Eq. (3.3)) and
+  covariant-derivative product rule (lines 213–254).
+- Section 3.4, dual Newton equation Eq. (3.4) and trivialization formula Eq. (3.5)
+  (lines 255–277).
+- Section 3.5, `C¹`-retraction Definition 3.5 (lines 278–289; Algorithm 1 and cotangent vs.
+  Riemannian gradient equivalence are in `VariationalNewton.lean`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -120,7 +120,7 @@ abbrev DualBundle {Y : Type*} (F : Type*) [TopologicalSpace F] [AddCommMonoid F]
 theorem cotangentBundle_eq_dualBundle {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX]
     {HX : Type*} [TopologicalSpace HX] (IX : ModelWithCorners ℝ EX HX)
     (X : Type*) [TopologicalSpace X] [ChartedSpace HX X] :
-    TauCeti.CotangentBundle IX X = DualBundle EX (TangentSpace IX : X → Type _) := rfl
+    TauCeti.CotangentBundle IX X = DualBundle EX (TangentSpace IX : X → Type _) := by rfl
 
 /-- Fibrewise dual pairing `y ↦ ℓ y (e y)` between a dual section `ℓ` and a primal section `e`. -/
 def dualSectionPairing {Y : Type*} {E : Y → Type*} [∀ y, TopologicalSpace (E y)]
@@ -132,13 +132,13 @@ def dualSectionPairing {Y : Type*} {E : Y → Type*} [∀ y, TopologicalSpace (E
 theorem dualSectionPairing_def {Y : Type*} {E : Y → Type*} [∀ y, TopologicalSpace (E y)]
     [∀ y, AddCommMonoid (E y)] [∀ y, Module ℝ (E y)]
     (ℓ : ∀ y : Y, E y →L[ℝ] ℝ) (e : ∀ y : Y, E y) :
-    dualSectionPairing ℓ e = fun y ↦ ℓ y (e y) := rfl
+    dualSectionPairing ℓ e = fun y ↦ ℓ y (e y) := by rfl
 
 /-- Evaluation of `dualSectionPairing`. -/
 @[simp] theorem dualSectionPairing_apply {Y : Type*} {E : Y → Type*}
     [∀ y, TopologicalSpace (E y)] [∀ y, AddCommMonoid (E y)] [∀ y, Module ℝ (E y)]
     (ℓ : ∀ y : Y, E y →L[ℝ] ℝ) (e : ∀ y : Y, E y) (y : Y) :
-    dualSectionPairing ℓ e y = ℓ y (e y) := rfl
+    dualSectionPairing ℓ e y = ℓ y (e y) := by rfl
 
 end DualBundleDefs
 
@@ -338,11 +338,11 @@ def IsVariationalSolution (F : X → DualBundle F_E E) (x : X) : Prop :=
 
 /-- Definitional unfolding of `IsVariationalSolution`. -/
 theorem isVariationalSolution_def (F : X → DualBundle F_E E) (x : X) :
-    IsVariationalSolution F x = (∀ e : E (basePoint F x), (F x).2 e = 0) := rfl
+    IsVariationalSolution F x = (∀ e : E (basePoint F x), (F x).2 e = 0) := by rfl
 
 /-- Characterization of `IsVariationalSolution`. -/
 theorem isVariationalSolution_iff (F : X → DualBundle F_E E) (x : X) :
-    IsVariationalSolution F x ↔ ∀ e : E (basePoint F x), (F x).2 e = 0 := Iff.rfl
+    IsVariationalSolution F x ↔ ∀ e : E (basePoint F x), (F x).2 e = 0 := by exact Iff.rfl
 
 /-- Equivalence between `(F x).2 = 0` and `IsVariationalSolution F x`. -/
 @[simp] theorem dualRoot_iff_isVariationalSolution (F : X → DualBundle F_E E) (x : X) :
@@ -366,23 +366,23 @@ variable {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX]
   {X : Type*} [TopologicalSpace X] [ChartedSpace HX X]
 
 /-- Covector field `f' : X → T*X` sending `x` to `⟨x, mvfderiv IX f x⟩`. -/
-def cotangentDiff (f : X → ℝ) (x : X) : TauCeti.CotangentBundle IX X :=
+@[expose] def cotangentDiff (f : X → ℝ) (x : X) : TauCeti.CotangentBundle IX X :=
   ⟨x, mvfderiv IX f x⟩
 
 /-- Definitional unfolding of `cotangentDiff`. -/
 theorem cotangentDiff_def (f : X → ℝ) :
-    cotangentDiff IX f = fun x ↦ (⟨x, mvfderiv IX f x⟩ : TauCeti.CotangentBundle IX X) := rfl
+    cotangentDiff IX f = fun x ↦ (⟨x, mvfderiv IX f x⟩ : TauCeti.CotangentBundle IX X) := by rfl
 
 /-- Evaluation of `cotangentDiff`. -/
 @[simp] theorem cotangentDiff_apply (f : X → ℝ) (x : X) :
-    cotangentDiff IX f x = ⟨x, mvfderiv IX f x⟩ := rfl
+    cotangentDiff IX f x = ⟨x, mvfderiv IX f x⟩ := by rfl
 
 /-- Base projection of `cotangentDiff IX f x`. -/
-@[simp] theorem cotangentDiff_proj (f : X → ℝ) (x : X) : (cotangentDiff IX f x).proj = x := rfl
+theorem cotangentDiff_proj (f : X → ℝ) (x : X) : (cotangentDiff IX f x).proj = x := by rfl
 
 /-- Fibre covector of `cotangentDiff IX f x`. -/
 @[simp] theorem cotangentDiff_snd (f : X → ℝ) (x : X) :
-    (cotangentDiff IX f x).2 = mvfderiv IX f x := rfl
+    (cotangentDiff IX f x).2 = mvfderiv IX f x := by rfl
 
 variable {IX}
 
@@ -463,7 +463,7 @@ theorem isDualConnectionPair_def
                 (e y) =
               mvfderiv IY (dualSectionPairing ℓ e) y δy -
                 ℓ y (Q ⟨y, e y⟩
-                  (mfderiv IY (IY.prod 𝓘(ℝ, F)) (fun z ↦ (⟨z, e z⟩ : TotalSpace F E)) y δy))) :=
+                  (mfderiv IY (IY.prod 𝓘(ℝ, F)) (fun z ↦ (⟨z, e z⟩ : TotalSpace F E)) y δy))) := by
   rfl
 
 /-- Explicit dual connection map `Q^*_l : T_l E^* →L[ℝ] E^*_{p^*(l)}` induced by a continuous
@@ -625,7 +625,7 @@ theorem covariantDerivOfConnection_def
     (Q : (e : TotalSpace F E) → TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj)
     (e : ∀ z : Y, E z) (y : Y) (δy : TangentSpace IY y) :
     covariantDerivOfConnection Q e y δy =
-      Q ⟨y, e y⟩ (mfderiv IY (IY.prod 𝓘(ℝ, F)) (fun z ↦ (⟨z, e z⟩ : TotalSpace F E)) y δy) := rfl
+      Q ⟨y, e y⟩ (mfderiv IY (IY.prod 𝓘(ℝ, F)) (fun z ↦ (⟨z, e z⟩ : TotalSpace F E)) y δy) := by rfl
 
 omit [VectorBundle ℝ F E] in
 /-- Vanishing of `covariantDerivOfConnection` at `δy = 0`. -/
@@ -682,7 +682,7 @@ theorem dualNewtonOperator_def
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E) (x : X) :
     dualNewtonOperator (IX := IX) (IY := IY) Qstar F x =
-      (Qstar (F x)).comp (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F x) := rfl
+      (Qstar (F x)).comp (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F x) := by rfl
 
 /-- Evaluation of `dualNewtonOperator` on `δx : TangentSpace IX x`. -/
 @[simp] theorem dualNewtonOperator_apply
@@ -690,7 +690,7 @@ theorem dualNewtonOperator_def
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E) (x : X) (δx : TangentSpace IX x) :
     dualNewtonOperator (IX := IX) (IY := IY) Qstar F x δx =
-      Qstar (F x) (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F x δx) := rfl
+      Qstar (F x) (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F x δx) := by rfl
 
 /-- Dual Newton equation `Q^*_{F(x)} (F'(x) δx) + (F x).2 = 0` at `x : X`. -/
 def IsDualNewtonDir
@@ -705,7 +705,7 @@ theorem isDualNewtonDir_def
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E) (x : X) (δx : TangentSpace IX x) :
     IsDualNewtonDir (IX := IX) (IY := IY) Qstar F x δx =
-      (dualNewtonOperator (IX := IX) (IY := IY) Qstar F x δx + (F x).2 = 0) := rfl
+      (dualNewtonOperator (IX := IX) (IY := IY) Qstar F x δx + (F x).2 = 0) := by rfl
 
 /-- Characterization of `IsDualNewtonDir`. -/
 theorem isDualNewtonDir_iff
@@ -713,7 +713,7 @@ theorem isDualNewtonDir_iff
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E) (x : X) (δx : TangentSpace IX x) :
     IsDualNewtonDir (IX := IX) (IY := IY) Qstar F x δx ↔
-      dualNewtonOperator (IX := IX) (IY := IY) Qstar F x δx + (F x).2 = 0 := Iff.rfl
+      dualNewtonOperator (IX := IX) (IY := IY) Qstar F x δx + (F x).2 = 0 := by exact Iff.rfl
 
 /-- `IsDualNewtonDir` is the specialization of `IsPrimalNewtonDir` to `DualBundle F_E E`. -/
 theorem isDualNewtonDir_iff_isPrimalNewtonDir
@@ -722,7 +722,7 @@ theorem isDualNewtonDir_iff_isPrimalNewtonDir
     (F : X → DualBundle F_E E) (x : X) (δx : TangentSpace IX x) :
     IsDualNewtonDir (IX := IX) (IY := IY) Qstar F x δx ↔
       IsPrimalNewtonDir (IY_X := IX) (IY := IY) (F_E := F_E →L[ℝ] ℝ)
-        (E := fun y ↦ E y →L[ℝ] ℝ) Qstar F x δx := Iff.rfl
+        (E := fun y ↦ E y →L[ℝ] ℝ) Qstar F x δx := by exact Iff.rfl
 
 /-- Weak variational form of the dual Newton equation:
 `(Q^*_{F(x)}(F'(x) δx) + F(x))(e) = 0` for all `e : E (basePoint F x)`. -/
@@ -806,7 +806,7 @@ theorem dualNewtonOperatorWrt_def
     (F : X → DualBundle F_E E)
     (F' : ∀ x : X, TangentSpace IX x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) (F x))
     (x : X) :
-    dualNewtonOperatorWrt Qstar F F' x = (Qstar (F x)).comp (F' x) := rfl
+    dualNewtonOperatorWrt Qstar F F' x = (Qstar (F x)).comp (F' x) := by rfl
 
 /-- Evaluation of `dualNewtonOperatorWrt` on `δx : TangentSpace IX x`. -/
 @[simp] theorem dualNewtonOperatorWrt_apply
@@ -815,7 +815,7 @@ theorem dualNewtonOperatorWrt_def
     (F : X → DualBundle F_E E)
     (F' : ∀ x : X, TangentSpace IX x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) (F x))
     (x : X) (δx : TangentSpace IX x) :
-    dualNewtonOperatorWrt Qstar F F' x δx = Qstar (F x) (F' x δx) := rfl
+    dualNewtonOperatorWrt Qstar F F' x δx = Qstar (F x) (F' x δx) := by rfl
 
 /-- `dualNewtonOperator` is the specialization of `dualNewtonOperatorWrt` to `mfderiv`. -/
 theorem dualNewtonOperator_eq_wrt
@@ -823,7 +823,7 @@ theorem dualNewtonOperator_eq_wrt
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E) (x : X) :
     dualNewtonOperator (IX := IX) (IY := IY) Qstar F x =
-      dualNewtonOperatorWrt Qstar F (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F) x := rfl
+      dualNewtonOperatorWrt Qstar F (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F) x := by rfl
 
 /-- Semismooth dual Newton equation `Q^*_{F(x)} (F' x δx) + (F x).2 = 0` with respect to a
 Newton-derivative `F'`. -/
@@ -843,7 +843,7 @@ theorem isDualNewtonDirWrt_def
     (F' : ∀ x : X, TangentSpace IX x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) (F x))
     (x : X) (δx : TangentSpace IX x) :
     IsDualNewtonDirWrt Qstar F F' x δx =
-      (dualNewtonOperatorWrt Qstar F F' x δx + (F x).2 = 0) := rfl
+      (dualNewtonOperatorWrt Qstar F F' x δx + (F x).2 = 0) := by rfl
 
 /-- Characterization of `IsDualNewtonDirWrt`. -/
 @[grind =]
@@ -854,7 +854,7 @@ theorem isDualNewtonDirWrt_iff
     (F' : ∀ x : X, TangentSpace IX x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) (F x))
     (x : X) (δx : TangentSpace IX x) :
     IsDualNewtonDirWrt Qstar F F' x δx ↔
-      dualNewtonOperatorWrt Qstar F F' x δx + (F x).2 = 0 := Iff.rfl
+      dualNewtonOperatorWrt Qstar F F' x δx + (F x).2 = 0 := by exact Iff.rfl
 
 /-- `IsDualNewtonDirWrt` is the specialization of `IsPrimalNewtonDirWrt` to `DualBundle F_E E`. -/
 theorem isDualNewtonDirWrt_iff_isPrimalNewtonDirWrt
@@ -865,7 +865,7 @@ theorem isDualNewtonDirWrt_iff_isPrimalNewtonDirWrt
     (x : X) (δx : TangentSpace IX x) :
     IsDualNewtonDirWrt Qstar F F' x δx ↔
       IsPrimalNewtonDirWrt (IY_X := IX) (IY := IY) (F_E := F_E →L[ℝ] ℝ)
-        (E := fun y ↦ E y →L[ℝ] ℝ) Qstar F F' x δx := Iff.rfl
+        (E := fun y ↦ E y →L[ℝ] ℝ) Qstar F F' x δx := by exact Iff.rfl
 
 /-- `IsDualNewtonDir` is the specialization of `IsDualNewtonDirWrt` to `mfderiv`. -/
 theorem isDualNewtonDir_iff_wrt
@@ -873,7 +873,7 @@ theorem isDualNewtonDir_iff_wrt
       TangentSpace (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) l →L[ℝ] E l.proj →L[ℝ] ℝ)
     (F : X → DualBundle F_E E) (x : X) (δx : TangentSpace IX x) :
     IsDualNewtonDir (IX := IX) (IY := IY) Qstar F x δx ↔
-      IsDualNewtonDirWrt Qstar F (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F) x δx := Iff.rfl
+      IsDualNewtonDirWrt Qstar F (mfderiv IX (IY.prod 𝓘(ℝ, F_E →L[ℝ] ℝ)) F) x δx := by exact Iff.rfl
 
 /-- Weak variational form of the semismooth dual Newton equation:
 `(Q^*_{F(x)}(F' x δx) + F(x))(e) = 0` for all `e : E (basePoint F x)`. -/
@@ -930,15 +930,16 @@ variable {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX]
   {X : Type*} [TopologicalSpace X] [ChartedSpace HX X]
 
 /-- Fibre restriction `R_x : T_x X → X` of a retraction candidate `R : TX → X`. -/
-def retractionAt (R : TangentBundle IX X → X) (x : X) (v : TangentSpace IX x) : X := R ⟨x, v⟩
+@[expose] def retractionAt (R : TangentBundle IX X → X) (x : X) (v : TangentSpace IX x) : X :=
+  R ⟨x, v⟩
 
 /-- Definitional unfolding of `retractionAt`. -/
 theorem retractionAt_def (R : TangentBundle IX X → X) (x : X) :
-    retractionAt R x = fun v ↦ R ⟨x, v⟩ := rfl
+    retractionAt R x = fun v ↦ R ⟨x, v⟩ := by rfl
 
 /-- Evaluation of `retractionAt`. -/
 @[simp] theorem retractionAt_apply (R : TangentBundle IX X → X) (x : X) (v : TangentSpace IX x) :
-    retractionAt R x v = R ⟨x, v⟩ := rfl
+    retractionAt R x v = R ⟨x, v⟩ := by rfl
 
 variable (IX) [IsManifold IX 1 X]
 
@@ -1067,11 +1068,11 @@ def normedSpaceRetraction (p : TangentBundle 𝓘(ℝ, EX) EX) : EX :=
 /-- Definitional unfolding of `normedSpaceRetraction`. -/
 theorem normedSpaceRetraction_def :
     (normedSpaceRetraction : TangentBundle 𝓘(ℝ, EX) EX → EX) =
-      fun p ↦ p.proj + NormedSpace.fromTangentSpace (𝕜 := ℝ) p.proj p.2 := rfl
+      fun p ↦ p.proj + NormedSpace.fromTangentSpace (𝕜 := ℝ) p.proj p.2 := by rfl
 
 /-- Evaluation of `normedSpaceRetraction`. -/
 @[simp] theorem normedSpaceRetraction_apply (p : TangentBundle 𝓘(ℝ, EX) EX) :
-    normedSpaceRetraction p = p.proj + NormedSpace.fromTangentSpace (𝕜 := ℝ) p.proj p.2 := rfl
+    normedSpaceRetraction p = p.proj + NormedSpace.fromTangentSpace (𝕜 := ℝ) p.proj p.2 := by rfl
 
 /-- `normedSpaceRetraction` is a `C¹`-retraction on any real normed space `EX`. -/
 theorem isRetraction_normedSpaceRetraction :

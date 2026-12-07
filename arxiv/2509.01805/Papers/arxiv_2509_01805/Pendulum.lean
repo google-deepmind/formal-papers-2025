@@ -60,7 +60,7 @@ expansion `J₀ + J₁ e^{i Ω̄ τ} + J₋₁ e^{-i Ω̄ τ}`, and concrete phy
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_01805
 
@@ -91,6 +91,7 @@ namespace InvertedPendulum
 
 /-- Applied vertical harmonic displacement `u_{applied}(t) = A cos (Ω t)` of the pendulum
 base. -/
+@[expose]
 noncomputable def uApplied (p : InvertedPendulum) (t : ℝ) : ℝ :=
   p.A * Real.cos (p.Ω * t)
 
@@ -104,6 +105,7 @@ theorem uApplied_def (p : InvertedPendulum) :
 
 /-- Undamped unforced natural frequency `ω₀ = √(k / (M L²) - g / L)` for small oscillations
 about the upright equilibrium. -/
+@[expose]
 noncomputable def omega0 (p : InvertedPendulum) : ℝ :=
   Real.sqrt (p.k / (p.M * p.L ^ 2) - p.g / p.L)
 
@@ -118,10 +120,12 @@ theorem omega0_sq (p : InvertedPendulum) (h : p.g / p.L ≤ p.k / (p.M * p.L ^ 2
 
 /-- Strict positivity of the natural frequency `ω₀` when `g / L < k / (M L²)`. -/
 theorem omega0_pos (p : InvertedPendulum) (h : p.g / p.L < p.k / (p.M * p.L ^ 2)) :
-    0 < p.omega0 :=
-  Real.sqrt_pos.mpr (sub_pos.mpr h)
+    0 < p.omega0 := by
+  rw [p.omega0_def]
+  exact Real.sqrt_pos.mpr (sub_pos.mpr h)
 
 /-- Normalized driving frequency `Ω̄ = Ω / ω₀`. -/
+@[expose]
 noncomputable def omegaBar (p : InvertedPendulum) : ℝ :=
   p.Ω / p.omega0
 
@@ -130,6 +134,7 @@ theorem omegaBar_def (p : InvertedPendulum) :
     p.omegaBar = p.Ω / p.omega0 := rfl
 
 /-- Normalized driving amplitude `Ā = A Ω² / (L ω₀²)`. -/
+@[expose]
 noncomputable def aBar (p : InvertedPendulum) : ℝ :=
   p.A * p.Ω ^ 2 / (p.L * p.omega0 ^ 2)
 
@@ -138,6 +143,7 @@ theorem aBar_def (p : InvertedPendulum) :
     p.aBar = p.A * p.Ω ^ 2 / (p.L * p.omega0 ^ 2) := rfl
 
 /-- Normalized damping factor `C̄ = c / (ω₀ M L²)`. -/
+@[expose]
 noncomputable def cBar (p : InvertedPendulum) : ℝ :=
   p.c / (p.omega0 * p.M * p.L ^ 2)
 
@@ -146,6 +152,7 @@ theorem cBar_def (p : InvertedPendulum) :
     p.cBar = p.c / (p.omega0 * p.M * p.L ^ 2) := rfl
 
 /-- Dimensionless driving period `T̄ = 2π / Ω̄`. -/
+@[expose]
 noncomputable def drivingPeriod (p : InvertedPendulum) : ℝ :=
   2 * Real.pi / p.omegaBar
 
@@ -156,6 +163,7 @@ theorem drivingPeriod_def (p : InvertedPendulum) :
 /-- Physical well-posedness conditions for an inverted pendulum with positive natural
 frequency: positive mass, length, gravity, and driving frequency, nonnegative damping, and
 spring stiffness dominating gravitational destabilization `g / L < k / (M L²)`. -/
+@[expose]
 def IsPhysical (p : InvertedPendulum) : Prop :=
   0 < p.M ∧ 0 < p.L ∧ 0 ≤ p.c ∧ 0 < p.g ∧ 0 < p.Ω ∧ p.g / p.L < p.k / (p.M * p.L ^ 2)
 
@@ -200,6 +208,7 @@ end InvertedPendulum
 /-- `IsNonlinearPendulumSol p θ` asserts that `θ : ℝ → ℝ` is `C²` on `ℝ` and solves the
 dimensional nonlinear equation of motion
 `θ'' + (c / (M L²)) θ' + (k / (M L²)) θ + ((A Ω² / L) cos (Ω t) - g / L) sin θ = 0`. -/
+@[expose]
 def IsNonlinearPendulumSol (p : InvertedPendulum) (θ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 θ ∧
     ∀ t : ℝ, iteratedDeriv 2 θ t + (p.c / (p.M * p.L ^ 2)) * deriv θ t +
@@ -320,6 +329,7 @@ theorem isNonlinearPendulumSol_iff_rescaled (p : InvertedPendulum) (hω : 0 < p.
 
 /-- `IsLinearizedPendulumSol p θ` asserts that `θ : ℝ → ℝ` is `C²` on `ℝ` and solves the
 dimensional equation of motion linearized about the upright equilibrium `θ = 0`. -/
+@[expose]
 def IsLinearizedPendulumSol (p : InvertedPendulum) (θ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 θ ∧
     ∀ t : ℝ, iteratedDeriv 2 θ t + (p.c / (p.M * p.L ^ 2)) * deriv θ t +
@@ -343,6 +353,7 @@ theorem isLinearizedPendulumSol_def (p : InvertedPendulum) (θ : ℝ → ℝ) :
 /-- `IsNondimPendulumSol p ϑ` asserts that `ϑ : ℝ → ℝ` is `C²` on `ℝ` and solves the
 nondimensionalized damped Mathieu equation
 `ϑ'' + C̄ ϑ' + (1 + Ā cos (Ω̄ τ)) ϑ = 0`. -/
+@[expose]
 def IsNondimPendulumSol (p : InvertedPendulum) (ϑ : ℝ → ℝ) : Prop :=
   ContDiff ℝ 2 ϑ ∧
     ∀ τ : ℝ, iteratedDeriv 2 ϑ τ + p.cBar * deriv ϑ τ +
@@ -362,6 +373,7 @@ theorem isNondimPendulumSol_def (p : InvertedPendulum) (ϑ : ℝ → ℝ) :
 
 /-- Scalar second-order ODE coefficient vector `![τ ↦ 1 + Ā cos (Ω̄ τ), _ ↦ C̄]` for the
 nondimensionalized inverted pendulum. -/
+@[expose]
 noncomputable def pendulumCoeff (p : InvertedPendulum) : Fin 2 → ℝ → ℝ :=
   ![fun τ ↦ 1 + p.aBar * Real.cos (p.omegaBar * τ), fun _ ↦ p.cBar]
 
@@ -474,6 +486,7 @@ theorem isLinearizedPendulumSol_iff_isNondimPendulumSol (p : InvertedPendulum)
 
 /-- The `2 × 2` real companion matrix `J(τ)` associated with the nondimensionalized inverted
 pendulum equation of motion. -/
+@[expose]
 noncomputable def pendulumJ (p : InvertedPendulum) (τ : ℝ) : Matrix (Fin 2) (Fin 2) ℝ :=
   ODE.realCompanionMatrix 2 (pendulumCoeff p) τ
 
@@ -544,6 +557,7 @@ theorem det_monodromy_pendulum (p : InvertedPendulum) (T t₀ : ℝ) :
   rw [intervalIntegral.integral_const, smul_eq_mul, add_sub_cancel_left, mul_comm]
 
 /-- Zeroth complex Fourier matrix coefficient `J₀` of the pendulum companion matrix. -/
+@[expose]
 noncomputable def pendulumJ0 (p : InvertedPendulum) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(0 : ℂ), 1; -1, -(p.cBar : ℂ)]
 
@@ -558,6 +572,7 @@ theorem pendulumJ0_def (p : InvertedPendulum) :
   fin_cases i <;> fin_cases j <;> rfl
 
 /-- First complex Fourier matrix coefficient `J₁` of the pendulum companion matrix. -/
+@[expose]
 noncomputable def pendulumJ1 (p : InvertedPendulum) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(0 : ℂ), 0; -(p.aBar : ℂ) / 2, 0]
 
@@ -573,6 +588,7 @@ theorem pendulumJ1_def (p : InvertedPendulum) :
 
 /-- Negative-first complex Fourier matrix coefficient `J₋₁` of the pendulum companion
 matrix. -/
+@[expose]
 noncomputable def pendulumJNeg1 (p : InvertedPendulum) : Matrix (Fin 2) (Fin 2) ℂ :=
   !![(0 : ℂ), 0; -(p.aBar : ℂ) / 2, 0]
 
@@ -592,6 +608,7 @@ theorem pendulumJ1_eq_pendulumJNeg1 (p : InvertedPendulum) :
 
 /-- Full `ℤ`-indexed Fourier coefficient sequence `k ↦ J_k` for the inverted pendulum
 companion matrix, supported on `{-1, 0, 1}`. -/
+@[expose]
 noncomputable def pendulumJMode (p : InvertedPendulum) (k : ℤ) : Matrix (Fin 2) (Fin 2) ℂ :=
   if k = 0 then pendulumJ0 p
   else if k = 1 then pendulumJ1 p
@@ -661,6 +678,7 @@ theorem pendulumJ_eq_hillFourierEval (p : InvertedPendulum) (τ : ℝ) :
 /-- Concrete physical inverted pendulum family realizing normalized damping `C̄ = 0.001`,
 natural frequency `ω₀ = 1`, normalized driving frequency `Ω̄ = 2`, and arbitrary normalized
 amplitude `aBar`. -/
+@[expose]
 noncomputable def paperDampedPendulum (aBar : ℝ) : InvertedPendulum :=
   { M := 1, L := 1, k := 2, c := 1 / 1000, g := 1, A := aBar / 4, Ω := 2 }
 
@@ -728,6 +746,7 @@ theorem isPhysical_paperDampedPendulum (aBar : ℝ) :
 
 /-- Concrete physical inverted pendulum witnessing subharmonic lock-in with `C̄ = 1 / 80`,
 `Ā = 1 / 20`, and `Ω̄ = 2` (`T̄ = π`). -/
+@[expose]
 noncomputable def lockInCounterexamplePendulum : InvertedPendulum :=
   { M := 1, L := 1, k := 2, c := 1 / 80, g := 1, A := 1 / 80, Ω := 2 }
 

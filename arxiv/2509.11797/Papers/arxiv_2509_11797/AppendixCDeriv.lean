@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthieu Cornillault, Samuel Belliard,
    "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and
-   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v1, DOI:
+   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v3, DOI:
    https://doi.org/10.21468/SciPostPhys.20.3.076. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -62,11 +62,11 @@ under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 2.1 (`arXiv:2509.11797v1`, lines 550–558): `iteratedDeriv_phiBeta`,
+- Section 2.1 (`arXiv:2509.11797v3`, lines 550–558): `iteratedDeriv_phiBeta`,
   `iteratedDeriv_phiBeta_factored`, `homogNormZ`.
-- Section 2.3.2 (`arXiv:2509.11797v1`, lines 653–659):
+- Section 2.3.2 (`arXiv:2509.11797v3`, lines 653–659):
   `tauHankel`, `tauHankelReal`, `hankelDet_toda`, `tauHankel_toda`, `tauHankelReal_toda`.
-- Appendix C.2 (`arXiv:2509.11797v1`, lines 1940–2080): `homogColMatrix`,
+- Appendix C.2 (`arXiv:2509.11797v3`, lines 1940–2080): `homogColMatrix`,
   `pow_mul_det_homogColMatrix`, `homogNormZ_zero`, `deriv_homogNormZ_of_one_lt_dist`,
   `deriv_deriv_homogNormZ_of_one_lt_dist`, `cumulant_homogNormZ_of_one_lt_dist`,
   `deriv_homogNormZ_of_dist_eq_one`, `deriv_deriv_homogNormZ_of_dist_eq_one`,
@@ -75,7 +75,7 @@ under standard Lean axioms.
 
 ## Formalization Notes
 
-- Appendix C.2, line 2073 (`arXiv:2509.11797v1`, case `d = 0`, `n = m`): after establishing
+- Appendix C.2, line 2073 (`arXiv:2509.11797v3`, case `d = 0`, `n = m`): after establishing
   `Z'_{nn}(0 | B | Ĉ) / Z_{nn}(0 | B | Ĉ) = (n^2 - β n) / c` on line 2065, line 2073 writes
   `F'(0) / (k_B T) = -1 / c^2` instead of `-1 / c` (which appears in Section 2.3.2 line 694 and
   Appendix C.2 lines 1994 and 2004). Dividing line 2065 by `-n^2` converges as `n → ∞` to `-1 / c`

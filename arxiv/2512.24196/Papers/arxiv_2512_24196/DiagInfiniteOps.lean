@@ -15,7 +15,7 @@ public import Papers.arxiv_2512_24196.MacMahonRatios
 public import Papers.arxiv_2512_24196.DiagEvenProducts
 
 /-!
-# Stabilized Infinite Diagonal $E_\pm$ Operators (`arXiv:2512.24196v1`, Section 4.3)
+# Stabilized Infinite Diagonal $E_\pm$ Operators (`arXiv:2512.24196v2`, Section 4.3)
 
 Degreewise-stabilized infinite products $\prod_{i \ge 0} E_+(x q_0^i)$ and
 $\prod_{i \ge 0} E_-(x q_0^i)$ acting on completed partition Fock space
@@ -24,7 +24,7 @@ $\prod_{i \ge 0} E_-(x q_0^i)$ acting on completed partition Fock space
 These operators provide the algebraic foundation for the diagonal $E_\pm$-exchange laws
 (Lemmas 4.24–4.29) and the $\mathbb{Z}_4$-vertex / $\mathfrak{RP}_-$ staircase relation
 (Lemma 4.30) of Yijie Lin, *"On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`).
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`).
 -/
 
 public section

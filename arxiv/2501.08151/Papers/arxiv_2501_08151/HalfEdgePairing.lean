@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -28,7 +28,7 @@ Formalizes pre-Feynman vertices and half-edges, the isomorphism group of Feynman
 multi-indices, loopless half-edge pairings and their induced multigraphs, orbit and stabilizer
 characterizations for the `PreIsoGroup` action on pairings, and concrete `k`-edge banana and
 sunset (`k = 3`) diagrams under standard Lean axioms, following Bruned and Hou
-(`arXiv:2501.08151v1`, Sections 2.1, 3, and 4.1).
+(`arXiv:2501.08151v3`, Sections 2.1, 3, and 4.1).
 
 ## Main declarations
 

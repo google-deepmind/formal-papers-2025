@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Jha, Valentin Leplat, and Anh Huy
-   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v1),
-   https://arxiv.org/abs/2510.02456v1. Original paper copyright (c) 2025 the author(s), licensed
+   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v2),
+   https://arxiv.org/abs/2510.02456v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 
 This module formalizes Sections 4.1 and 4.4 of `\label{sec:theory}` of Ashish Jha, Valentin
 Leplat, and Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training"*
-(`arXiv:2510.02456v1`); Section 4.2 lives in
+(`arXiv:2510.02456v2`); Section 4.2 lives in
 `Papers/arxiv_2510_02456/UtilityRecovery.lean` and Section 4.3 lives in
 `Papers/arxiv_2510_02456/CoverageDiversity.lean`:
 

@@ -35,7 +35,7 @@ bialgebra $\mathcal{H}_{\mathrm{RT}}(X, \Omega) = (R\mathcal{F}(X, \Omega), m_{\
 - `Papers.«arxiv-2508.18658».comul_leafΩForest`, `comul_graftForest_leafXForest`,
   `comul_leafXForest_mul_graftForest_leafXForest`,
   `comul_graftForest_leafXForest_mul_leafΩForest`: concrete coproduct expansions matching
-  Example 2.6 (`\mlabel{exam:cop}`).
+  Example 2.6.
 - `Papers.«arxiv-2508.18658».not_isOmegaOperatedCoideal_range_graftOp`,
   `counterexample_range_op_not_omegaOperatedCoideal`: refutations of the literal Proposition 4.5
   `Ω`-operated coideal claim for individual operator ranges `P_ω(H)` when `|Ω| ≥ 2`.
@@ -43,31 +43,29 @@ bialgebra $\mathcal{H}_{\mathrm{RT}}(X, \Omega) = (R\mathcal{F}(X, \Omega), m_{\
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 4.1, Lemma 4.2 (`\mlabel{lem:free}`, lines 1934–1945):
+  - Section 4.1, Lemma 4.2 (lines 1934–1945):
     `instOperatedMonoidDecoratedForest`, `freeOperatedMonoidEquiv`,
     `instOperatedAlgebraMoerdijkBialg`, `freeOperatedAlgebraEquiv`.
-  - Section 2.3 (`\mlabel{eq:dele}`, `\mlabel{eq:dbp}`, `\mlabel{eq:cdbp}`, `\mlabel{eq:delee1}`,
-    Example 2.6 `\mlabel{exam:cop}`, `\mlabel{lem:colmor}`, `\label{lem:cclosed}`,
-    `\mlabel{eq:counit}`, `\label{lem:counitmor}`, `\mlabel{thm:coalgebra}`, `\mlabel{thm:main}`,
+  - Section 2.3 (Example 2.6, Lemma 2.7, Lemma 2.8, Lemma 2.9, Theorem 2.10, Theorem 2.11,
     lines 858–1046): `comulMoerdijkAlgHom`, `comulMoerdijk_mul`,
     `comulMoerdijk_mem_span_basisForest_tmul`, `counitMoerdijkAlgHom`, `counitMoerdijk_mul`,
     `instCoalgebraMoerdijkBialg`, `instBialgebraMoerdijkBialg`,
     `instIsCocycleBialgebraMoerdijkBialg`, `instIsCocommMoerdijkBialg`, `comul_leafΩForest`,
     `comul_graftForest_leafXForest`, `comul_leafXForest_mul_graftForest_leafXForest`,
     `comul_graftForest_leafXForest_mul_leafΩForest`.
-  - Section 4.2, Proposition 4.5 (`\mlabel{lem:coidealv}`, lines 2014–2048):
+  - Section 4.2, Proposition 4.5 (lines 2014–2048):
     `not_isOmegaOperatedCoideal_range_graftOp`, `counterexample_range_op_not_omegaOperatedCoideal`.
 
 ## Formalization notes
 
-- Proposition 4.5 (`arXiv:2508.18658v1`, `\mlabel{lem:coidealv}`, lines 2014–2048) asserts that
+- Proposition 4.5 (`arXiv:2508.18658v1`, lines 2014–2048) asserts that
   for each `ω ∈ Ω`, `P_ω(H)` is an operated coideal of any `Ω`-cocycle bialgebra `H`. On
   `MoerdijkBialg R μ X Ω` whenever `|Ω| ≥ 2` (`ω₁ ≠ ω₂`), `P_{ω₁}(P_{ω₂}(1)) ∉ P_{ω₂}(H)`
   (`not_isOmegaOperatedCoideal_range_graftOp`, `counterexample_range_op_not_omegaOperatedCoideal` on
   `MoerdijkBialg ℤ 0 PEmpty Bool`).
 -/
 
-@[expose] public section
+public section
 open scoped TensorProduct
 
 namespace Papers.arxiv_2508_18658
@@ -88,7 +86,7 @@ theorem operatedMonoid_op_forest {X Ω : Type*} (ω : Ω) (F : DecoratedForest X
 /-- Universal property of `DecoratedForest X Ω` as the free `Ω`-operated monoid on `X`: bundled
 `Ω`-operated monoid morphisms `DecoratedForest X Ω → M` correspond bijectively to functions
 `X → M` via evaluation on `leafXForest`. -/
-def freeOperatedMonoidEquiv (X Ω M : Type*) [Monoid M] [OperatedMonoid Ω M] :
+@[expose] def freeOperatedMonoidEquiv (X Ω M : Type*) [Monoid M] [OperatedMonoid Ω M] :
     OperatedMonoidHom Ω (DecoratedForest X Ω) M ≃ (X → M) where
   toFun φ x := φ (leafXForest x)
   invFun f :=
@@ -115,8 +113,8 @@ theorem freeOperatedMonoidEquiv_symm_apply {X Ω M : Type*} [Monoid M] [Operated
 
 /-- Canonical `Ω`-operated `R`-algebra structure on `MoerdijkBialg R μ X Ω` given by the linear
 grafting operators `graftOp R μ`. -/
-noncomputable instance instOperatedAlgebraMoerdijkBialg (R : Type*) (μ : R) (X Ω : Type*)
-    [CommSemiring R] : OperatedAlgebra R Ω (MoerdijkBialg R μ X Ω) where
+noncomputable instance instOperatedAlgebraMoerdijkBialg (R : Type*) (μ : R)
+    (X Ω : Type*) [CommSemiring R] : OperatedAlgebra R Ω (MoerdijkBialg R μ X Ω) where
   op := graftOp R μ
 
 @[simp, grind =]
@@ -127,7 +125,7 @@ theorem operatedAlgebra_op_moerdijkBialg (R : Type*) (μ : R) [CommSemiring R] {
 /-- Universal property of `MoerdijkBialg R μ X Ω` as the free `Ω`-operated unital `R`-algebra on
 `X`: bundled `Ω`-operated `R`-algebra morphisms `MoerdijkBialg R μ X Ω → A` correspond bijectively
 to maps `X → A` via evaluation on `jX R μ`. -/
-noncomputable def freeOperatedAlgebraEquiv (R : Type*) (μ : R) (X Ω A : Type*)
+@[expose] noncomputable def freeOperatedAlgebraEquiv (R : Type*) (μ : R) (X Ω A : Type*)
     [CommSemiring R] [Semiring A] [Algebra R A] [OperatedAlgebra R Ω A] :
     OperatedAlgHom R Ω (MoerdijkBialg R μ X Ω) A ≃ (X → A) where
   toFun φ x := φ (jX R μ x)
@@ -170,7 +168,7 @@ variable {X Ω : Type*}
 unique `R`-algebra morphism sending $\bullet_x \mapsto \bullet_x \otimes 1 + 1 \otimes \bullet_x +
 \mu (\bullet_x \otimes \bullet_x)$ and intertwining $B_\omega^+$ with
 $B_\omega^+ \otimes \mathrm{id} + \mathrm{id} \otimes B_\omega^+$. -/
-noncomputable def comulMoerdijkAlgHom (R : Type*) (μ : R) [CommSemiring R] :
+@[expose] noncomputable def comulMoerdijkAlgHom (R : Type*) (μ : R) [CommSemiring R] :
     MoerdijkBialg R μ X Ω →ₐ[R] MoerdijkBialg R μ X Ω ⊗[R] MoerdijkBialg R μ X Ω :=
   evalForestAlg R μ
     (fun x ↦ jX R μ x ⊗ₜ[R] 1 + 1 ⊗ₜ[R] jX R μ x + μ • (jX R μ x ⊗ₜ[R] jX R μ x))
@@ -185,8 +183,9 @@ theorem comulMoerdijkAlgHom_def (R : Type*) (μ : R) [CommSemiring R] :
 
 @[simp, grind =]
 theorem comulMoerdijkAlgHom_one (R : Type*) (μ : R) [CommSemiring R] :
-    comulMoerdijkAlgHom R μ (1 : MoerdijkBialg R μ X Ω) = 1 :=
-  map_one _
+    comulMoerdijkAlgHom R μ (1 : MoerdijkBialg R μ X Ω) = 1 := by
+  have h : comulMoerdijkAlgHom R μ (1 : MoerdijkBialg R μ X Ω) = 1 := map_one _
+  exact h
 
 @[simp, grind =]
 theorem comulMoerdijkAlgHom_jX (R : Type*) (μ : R) [CommSemiring R] (x : X) :
@@ -290,7 +289,7 @@ theorem comulMoerdijk_mem_span_basisForest_tmul (R : Type*) (μ : R) [CommSemiri
 
 /-- Counit $\varepsilon_{\mathrm{RT}} : \mathcal{H}_{\mathrm{RT}}(X, \Omega) \to R$ sending the
 empty forest $1$ to $1_R$ and every nonempty decorated forest to $0$. -/
-noncomputable def counitMoerdijkAlgHom (R : Type*) (μ : R) [CommSemiring R] :
+@[expose] noncomputable def counitMoerdijkAlgHom (R : Type*) (μ : R) [CommSemiring R] :
     MoerdijkBialg R μ X Ω →ₐ[R] R :=
   evalForestAlg R μ (fun _ ↦ 0) (fun _ ↦ 0)
 
@@ -300,8 +299,9 @@ theorem counitMoerdijkAlgHom_def (R : Type*) (μ : R) [CommSemiring R] :
 
 @[simp, grind =]
 theorem counitMoerdijkAlgHom_one (R : Type*) (μ : R) [CommSemiring R] :
-    counitMoerdijkAlgHom R μ (1 : MoerdijkBialg R μ X Ω) = 1 :=
-  map_one _
+    counitMoerdijkAlgHom R μ (1 : MoerdijkBialg R μ X Ω) = 1 := by
+  have h : counitMoerdijkAlgHom R μ (1 : MoerdijkBialg R μ X Ω) = 1 := map_one _
+  exact h
 
 @[simp, grind =]
 theorem counitMoerdijkAlgHom_jX (R : Type*) (μ : R) [CommSemiring R] (x : X) :
@@ -672,6 +672,7 @@ theorem not_isOmegaOperatedCoideal_range_graftOp (R : Type*) (μ : R) [CommRing 
     {ω₁ ω₂ : Ω} (hne : ω₁ ≠ ω₂) :
     ¬ IsOmegaOperatedCoideal R Ω
       (LinearMap.range (OperatedAlgebra.op (R := R) (A := MoerdijkBialg R μ X Ω) ω₂)) := by
+  rw [isOmegaOperatedCoideal_iff]
   rintro ⟨_, hclosed⟩
   have hmem : OperatedAlgebra.op (R := R) (A := MoerdijkBialg R μ X Ω) ω₁
       (OperatedAlgebra.op (R := R) (A := MoerdijkBialg R μ X Ω) ω₂ 1) ∈

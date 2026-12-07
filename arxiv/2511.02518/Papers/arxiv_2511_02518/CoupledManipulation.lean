@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulin Aubert, Etienne Chevalier, Vathana
-   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v1),
+   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v2),
    https://arxiv.org/abs/2511.02518, DOI: https://doi.org/10.1080/1350486X.2026.2671725.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ Formalization of coupled-market terminal mid-price distortion bounds, pure execu
 volume bounds, and Proposition 3.3 (terminal no-arbitrage condition in the coupled market, with
 the two-sided density repair and counterexample under upper density bounds alone) from Paulin
 Aubert, Etienne Chevalier, and Vathana Ly Vath, *Option market making with hedging-induced market
-impact* (`main.tex`, `arXiv:2511.02518v1`, §3.2).
+impact* (`main.tex`, `arXiv:2511.02518v2`, §3.2).
 
 ## Main declarations
 

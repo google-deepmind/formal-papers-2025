@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jialin Liu, Lisang Ding, Stanley Osher,
    Wotao Yin, "Expressive Power of Implicit Models: Rich Equilibria and Test-Time Scaling",
-   arXiv:2510.03638 (v1), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
+   arXiv:2510.03638 (v4), https://arxiv.org/abs/2510.03638. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 This module formalizes Section 2 (Theorem 2.4, `thm:lip`) and Appendix A.1 (Theorem A.1 `thm:eps`,
 Lemma A.2 `lemma:local-lip-closed`, Lemma A.3 `lemma:local-Lip`, and Theorem A.4 `thm:eps-unbdd`)
-of `arXiv:2510.03638v1`:
+of `arXiv:2510.03638v4`:
 
 * `exists_lipschitzOnWith_and_bound_of_isCompact`: Lemma A.3 (`lemma:local-Lip`), proving that any
   map locally Lipschitz on a compact set `K ⊆ ℝ^d` is globally Lipschitz and norm-bounded on `K`.

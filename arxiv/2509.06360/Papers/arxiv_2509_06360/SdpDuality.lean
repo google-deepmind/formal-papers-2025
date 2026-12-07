@@ -12,7 +12,7 @@ module
 -/
 
 public import Mathlib.Analysis.Asymptotics.Defs
-public import Papers.arxiv_2509_06360.Defs
+public import Papers.arxiv_2509_06360.SdpSolver
 
 import Mathlib.Analysis.LocallyConvex.Separation
 import Mathlib.Analysis.Matrix.PosDef
@@ -25,12 +25,13 @@ import Mathlib.Tactic.Ring
 # SDP Strong Duality and Polynomial Resource Scaling (Theorem 1)
 
 This module formalizes **Theorem 1** (`thm:lb`) of `arXiv:2509.06360` for the semidefinite
-relaxation Eq. (10) (`eq:sdr`):
+relaxation Eq. (11) (`eq:sdr`):
 
 * `sdp_weak_duality`: weak duality `sdpDualObj y ≤ hermInner F C` for all primal-feasible `F` and
   dual-feasible `y`.
-* `slaterMatrix` and `exists_strictlyFeasible_of_lt_one`: explicit strictly positive-definite
-  Slater point `F ≻ 0` satisfying all linear inequalities strictly whenever `F_α, F_β⁺ < 1`.
+* `exists_strictlyFeasible_of_lt_one`: explicit strictly positive-definite Slater point `F ≻ 0`
+  (using `slaterMatrix` from `SdpRealification`) satisfying all linear inequalities strictly
+  whenever `F_α, F_β⁺ < 1`.
 * `slaterMatrix_paper_counterexample`: concrete `d = 2` counterexample showing that the
   intermediate proof choice `M₀ = F_max` with `0 < ε < (1 - F_max) / (d - 1)` (`main.tex:195–202`)
   need not be positive semidefinite without the upper bound `ε < M₀` and `M₀ > 0`.
@@ -40,8 +41,10 @@ relaxation Eq. (10) (`eq:sdr`):
   minimum.
 * `sdp_aho_iteration_cost_le` and `sdp_aho_iteration_cost_isBigO`: exact problem-size scaling
   (`N = d²`, `m = 5d - 2`) and `O(d⁷)` Alizadeh–Haeberly–Overton per-iteration arithmetic scaling.
-* `thm_lb`: **Theorem 1 (`thm:lb`)** combining polynomial resource scaling, strict Slater
-  feasibility, primal and dual attainment, and zero duality gap.
+* `thm_lb`: **Theorem 1 (`thm:lb`)** combining exact constraint counts, `O(d⁷)` AHO scaling, the
+  unconditional deterministic multi-tape Turing-machine polynomial-time solver `solveSdp`
+  (`solveSdp_computableInPolyTime`, `exists_polyTime_sdp_approx_of_lt_one` from `SdpSolver`),
+  strict Slater feasibility, primal and dual attainment, and zero duality gap.
 -/
 
 public section
@@ -52,7 +55,7 @@ open scoped ComplexOrder Matrix
 
 /-! ### Weak duality -/
 
-/-- **Weak duality** for the semidefinite relaxation Eq. (10): for any primal-feasible `F` and
+/-- **Weak duality** for the semidefinite relaxation Eq. (11): for any primal-feasible `F` and
 dual-feasible `y`, `sdpDualObj y ≤ Re Tr[F C]`. -/
 theorem sdp_weak_duality {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
@@ -117,109 +120,11 @@ theorem sdp_weak_duality {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     linarith
   linarith
 
-/-! ### Slater matrix construction and strict primal feasibility -/
-
-/-- Indicator vector `eDiag (i, j) = δ_{ij}` supported on diagonal index pairs. -/
-def diagIndicatorVec (d : ℕ) : Fin d × Fin d → ℂ :=
-  fun p ↦ if p.1 = p.2 then 1 else 0
-
-/-- The Slater witness matrix `F(M₀, ε)` from Theorem 1 (`main.tex:196–201`), written directly as
-the rank-1 perturbation `ε I + (M₀ - ε) eDiag eDiag†`. -/
-def slaterMatrix {d : ℕ} (M₀ ε : ℝ) : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ :=
-  (ε : ℂ) • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ) +
-    ((M₀ - ε : ℝ) : ℂ) • Matrix.vecMulVec (diagIndicatorVec d) (star (diagIndicatorVec d))
-
-/-- Entrywise formula matching `main.tex:196–201`: `M₀` on `(i,i),(i,i)`, `M₀ - ε` on
-`(i,i),(k,k)` (`i ≠ k`), `ε` on `(i,j),(i,j)` (`i ≠ j`), and `0` otherwise. -/
-theorem slaterMatrix_apply {d : ℕ} (M₀ ε : ℝ) (p q : Fin d × Fin d) :
-    slaterMatrix M₀ ε p q =
-      if p = q then (if p.1 = p.2 then (M₀ : ℂ) else (ε : ℂ))
-      else if p.1 = p.2 ∧ q.1 = q.2 then ((M₀ - ε : ℝ) : ℂ)
-      else 0 := by
-  simp only [slaterMatrix, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
-    Matrix.vecMulVec_apply, diagIndicatorVec, Pi.star_apply, smul_eq_mul]
-  by_cases hpq : p = q
-  · subst hpq
-    by_cases hp : p.1 = p.2 <;> simp [hp]
-  · by_cases hboth : p.1 = p.2 ∧ q.1 = q.2
-    · simp [hpq, hboth.1, hboth.2]
-    · by_cases hp : p.1 = p.2
-      · have hq : q.1 ≠ q.2 := fun h ↦ hboth ⟨hp, h⟩
-        simp [hpq, hp, hq]
-      · simp [hpq, hp]
-
-/-- Whenever `0 < ε` and `ε ≤ M₀`, `slaterMatrix M₀ ε` is strictly positive definite (`F ≻ 0`). -/
-theorem slaterMatrix_posDef {d : ℕ} {M₀ ε : ℝ} (hε : 0 < ε) (hM : ε ≤ M₀) :
-    (slaterMatrix (d := d) M₀ ε).PosDef := by
-  have h1 : ((ε : ℂ) • (1 : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)).PosDef := by
-    have hε' : (0 : ℂ) < (ε : ℂ) := by exact_mod_cast hε
-    exact Matrix.PosDef.one.smul hε'
-  have h2 : (((M₀ - ε : ℝ) : ℂ) •
-      Matrix.vecMulVec (diagIndicatorVec d) (star (diagIndicatorVec d))).PosSemidef := by
-    have hsub : (0 : ℂ) ≤ ((M₀ - ε : ℝ) : ℂ) := by
-      exact_mod_cast sub_nonneg.mpr hM
-    exact (Matrix.posSemidef_vecMulVec_self_star (diagIndicatorVec d)).smul hsub
-  exact h1.add_posSemidef h2
-
-theorem slaterMatrix_hermInner_diag {d : ℕ} (M₀ ε : ℝ) (α : Fin d) :
-    hermInner (slaterMatrix M₀ ε) (diagConstraintMatrix α) = M₀ := by
-  rw [hermInner_diagConstraintMatrix, slaterMatrix_apply]
-  simp
-
-theorem slaterMatrix_hermInner_superpos {d : ℕ} (hd : 0 < d) (M₀ ε : ℝ)
-    {β : Fin d} (hβ : β.val ≠ 0) :
-    hermInner (slaterMatrix M₀ ε) (superposConstraintMatrix hd β) = M₀ := by
-  let p0 : Fin d := ⟨0, hd⟩
-  have hne : p0 ≠ β := by
-    intro h; exact hβ (by simpa [p0, Fin.ext_iff] using h.symm)
-  rw [hermInner_eq_trace_re, trace_mul_superposConstraintMatrix hd _ β]
-  have h1 : (p0, p0) ≠ (p0, β) := fun h ↦ hne (congrArg Prod.snd h)
-  have h2 : (p0, p0) ≠ (β, p0) := fun h ↦ hne (congrArg Prod.fst h)
-  have h3 : (p0, p0) ≠ (β, β) := fun h ↦ hne (congrArg Prod.fst h)
-  have h4 : (p0, β) ≠ (β, p0) := fun h ↦ hne (congrArg Prod.fst h)
-  have h5 : (p0, β) ≠ (β, β) := fun h ↦ hne (congrArg Prod.fst h)
-  have h6 : (β, p0) ≠ (β, β) := fun h ↦ hne (congrArg Prod.snd h)
-  change ((1 / 4 : ℂ) *
-      ∑ p ∈ ({(p0, p0), (p0, β), (β, p0), (β, β)} : Finset (Fin d × Fin d)),
-        ∑ q ∈ ({(p0, p0), (p0, β), (β, p0), (β, β)} : Finset (Fin d × Fin d)),
-          slaterMatrix M₀ ε p q).re = M₀
-  simp only [Finset.sum_insert, Finset.mem_insert, Finset.mem_singleton, Finset.sum_singleton,
-    h1, h2, h3, h4, h5, h6, or_self, not_false_eq_true, slaterMatrix_apply,
-    h1.symm, h2.symm, h3.symm, h4.symm, h5.symm, h6.symm, ite_true, ite_false,
-    hne, hne.symm, and_self, and_false, false_and, add_zero, zero_add]
-  have h4M :
-      (1 / 4 : ℂ) * ((M₀ : ℂ) + ((M₀ - ε : ℝ) : ℂ) +
-        ((ε : ℂ) + ((ε : ℂ) + (((M₀ - ε : ℝ) : ℂ) + (M₀ : ℂ))))) = (M₀ : ℂ) := by
-    push_cast
-    ring
-  rw [h4M, Complex.ofReal_re]
-
-theorem slaterMatrix_hermInner_norm {d : ℕ} (M₀ ε : ℝ) (γ : Fin d) :
-    hermInner (slaterMatrix M₀ ε) (normConstraintMatrix γ) = M₀ + ((d : ℝ) - 1) * ε := by
-  rw [hermInner_normConstraintMatrix]
-  have hsplit :
-      (∑ i : Fin d, (slaterMatrix M₀ ε (i, γ) (i, γ)).re) =
-        (slaterMatrix M₀ ε (γ, γ) (γ, γ)).re +
-          ∑ i ∈ Finset.univ.erase γ, (slaterMatrix M₀ ε (i, γ) (i, γ)).re := by
-    rw [← Finset.add_sum_erase _ _ (Finset.mem_univ γ)]
-  rw [hsplit]
-  have hdiag : (slaterMatrix M₀ ε (γ, γ) (γ, γ)).re = M₀ := by
-    simp [slaterMatrix_apply]
-  have hoff : ∑ i ∈ Finset.univ.erase γ, (slaterMatrix M₀ ε (i, γ) (i, γ)).re =
-      ((d : ℝ) - 1) * ε := by
-    have hterm : ∀ i ∈ Finset.univ.erase γ, (slaterMatrix M₀ ε (i, γ) (i, γ)).re = ε := by
-      intro i hi
-      have hne : i ≠ γ := (Finset.mem_erase.mp hi).1
-      simp [slaterMatrix_apply, hne]
-    rw [Finset.sum_congr rfl hterm, Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ γ),
-      Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
-    have hd1 : 1 ≤ d := Fin.pos γ
-    rw [Nat.cast_sub hd1, Nat.cast_one]
-  rw [hdiag, hoff]
+/-! ### Strict primal feasibility (Slater's condition) and counterexample -/
 
 /-- **Strict Slater feasibility (Theorem 1, repaired witness)**: whenever `F_α < 1` for all `α`
 and `F_β⁺ < 1` for all `β ≥ 1`, there exists a strictly positive-definite matrix `F ≻ 0`
-satisfying every linear inequality of Eq. (10) strictly. -/
+satisfying every linear inequality of Eq. (11) strictly. -/
 theorem exists_strictlyFeasible_of_lt_one {d : ℕ} (hd : 0 < d) {Fdiag Fsup : Fin d → ℝ}
     (hdiag : ∀ α : Fin d, Fdiag α < 1) (hsup : ∀ β : Fin d, β.val ≠ 0 → Fsup β < 1) :
     ∃ F : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ, IsSdpStrictlyFeasible hd Fdiag Fsup F := by
@@ -297,21 +202,22 @@ theorem slaterMatrix_paper_counterexample :
       ¬(slaterMatrix (d := 2) Fmax ε).PosSemidef := by
   dsimp only
   refine ⟨by norm_num, by norm_num, fun hpsd ↦ ?_⟩
-  have hq := hpsd.dotProduct_mulVec_nonneg (diagIndicatorVec 2)
-  have hre : (0 : ℝ) ≤ (star (diagIndicatorVec 2) ⬝ᵥ
-      (slaterMatrix (d := 2) (1 / 10) (1 / 2) *ᵥ diagIndicatorVec 2)).re :=
+  let v : Fin 2 × Fin 2 → ℂ := fun p ↦ if p.1 = p.2 then 1 else 0
+  have hq := hpsd.dotProduct_mulVec_nonneg v
+  have hre : (0 : ℝ) ≤ (star v ⬝ᵥ
+      (slaterMatrix (d := 2) (1 / 10) (1 / 2) *ᵥ v)).re :=
     (Complex.le_def.mp hq).1
-  have hval : star (diagIndicatorVec 2) ⬝ᵥ
-      (slaterMatrix (d := 2) (1 / 10) (1 / 2) *ᵥ diagIndicatorVec 2) = ((-3 / 5 : ℝ) : ℂ) := by
+  have hval : star v ⬝ᵥ
+      (slaterMatrix (d := 2) (1 / 10) (1 / 2) *ᵥ v) = ((-3 / 5 : ℝ) : ℂ) := by
     simp only [dotProduct, Matrix.mulVec, Fintype.sum_prod_type, Fin.sum_univ_two,
-      diagIndicatorVec, slaterMatrix_apply, Pi.star_apply]
+      v, slaterMatrix_apply, Pi.star_apply]
     norm_num
   rw [hval, Complex.ofReal_re] at hre
   linarith
 
 /-! ### Strong duality via Hahn–Banach separation -/
 
-/-- Index type for the `5d - 2` linear inequality constraints of Eq. (10). -/
+/-- Index type for the `5d - 2` linear inequality constraints of Eq. (11). -/
 abbrev SdpConstraintIdx (d : ℕ) : Type :=
   Fin d ⊕ Fin d ⊕ { β : Fin d // β.val ≠ 0 } ⊕ { β : Fin d // β.val ≠ 0 } ⊕ Fin d
 
@@ -384,7 +290,7 @@ private theorem isSdpStrictlyFeasible_constraints {d : ℕ} (hd : 0 < d) (Fdiag 
   · exact h.sup_upper β.1 β.2
   · exact h.norm_upper γ
 
-/-- **Strong duality (Slater's condition)** for the Hermitian SDP Eq. (10): whenever `C` is
+/-- **Strong duality (Slater's condition)** for the Hermitian SDP Eq. (11): whenever `C` is
 Hermitian, the primal objective is bounded below, and a strictly feasible point `F₀` exists,
 there exists a dual-feasible `y*` attaining `sdpDualObj y* = sdpPrimalOpt = sdpDualOpt`. -/
 theorem sdp_strong_duality_of_strictlyFeasible {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
@@ -836,102 +742,7 @@ theorem sdp_strong_duality_of_strictlyFeasible {d : ℕ} (hd : 0 < d) (Fdiag Fsu
 
 /-! ### Compactness of primal feasible set and attainment -/
 
-/-- Every entry of a primal-feasible matrix `F` in Eq. (10) satisfies `‖F p q‖ ≤ 1`. -/
-private theorem norm_entry_le_one_of_isSdpFeasible {d : ℕ} {hd : 0 < d} {Fdiag Fsup : Fin d → ℝ}
-    {F : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hF : IsSdpFeasible hd Fdiag Fsup F)
-    (p q : Fin d × Fin d) : ‖F p q‖ ≤ 1 := by
-  have hdiag_le_one : ∀ r : Fin d × Fin d, (F r r).re ≤ 1 := by
-    intro ⟨i, γ⟩
-    have hnorm := hF.norm_upper γ
-    rw [hermInner_normConstraintMatrix] at hnorm
-    have hnonneg : ∀ k : Fin d, 0 ≤ (F (k, γ) (k, γ)).re := fun k ↦
-      (Complex.le_def.mp (hF.posSemidef.diag_nonneg (i := (k, γ)))).1
-    have hsingle : (F (i, γ) (i, γ)).re ≤ ∑ k : Fin d, (F (k, γ) (k, γ)).re :=
-      Finset.single_le_sum (fun k _ ↦ hnonneg k) (Finset.mem_univ i)
-    linarith
-  have hdiag_im : ∀ r : Fin d × Fin d, (F r r).im = 0 := fun r ↦ by
-    have hH := congrFun (congrFun hF.posSemidef.isHermitian.eq r) r
-    have : -(F r r).im = (F r r).im := by
-      simpa [Matrix.conjTranspose_apply, Complex.star_def] using congrArg Complex.im hH
-    linarith
-  have hdiag_nonneg : ∀ r : Fin d × Fin d, 0 ≤ (F r r).re := fun r ↦
-    (Complex.le_def.mp (hF.posSemidef.diag_nonneg (i := r))).1
-  by_cases hpq : p = q
-  · subst hpq
-    rw [Complex.norm_def, Complex.normSq_apply, hdiag_im p]
-    have h0 := hdiag_nonneg p
-    have h1 := hdiag_le_one p
-    have hsq : (F p p).re * (F p p).re + 0 * 0 = (F p p).re ^ 2 := by ring
-    rw [hsq, Real.sqrt_sq h0]
-    exact h1
-  · -- `2 × 2` PSD determinant inequality: `‖F p q‖² ≤ (F p p).re * (F q q).re ≤ 1`.
-    let z : ℂ := F p q
-    have hHqp : F q p = star z := by
-      have := congrFun (congrFun hF.posSemidef.isHermitian.eq q) p
-      simpa [Matrix.conjTranspose_apply, z] using this.symm
-    let v : Fin d × Fin d → ℂ := Pi.single p (F q q) + Pi.single q (-star z)
-    have hv := (Complex.le_def.mp (hF.posSemidef.dotProduct_mulVec_nonneg v)).1
-    have hmv : ∀ r : Fin d × Fin d, (F *ᵥ v) r = F r p * F q q + F r q * (-star z) := by
-      intro r
-      simp only [Matrix.mulVec, dotProduct, v, Pi.add_apply, mul_add, Finset.sum_add_distrib,
-        Pi.single_apply, mul_ite, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-    have heval : star v ⬝ᵥ (F *ᵥ v) =
-        star (F q q) * F q q * F p p - star (F q q) * star z * z -
-          z * F q q * star z + z * star z * F q q := by
-      simp only [dotProduct, hmv, v, Pi.add_apply, Pi.star_apply, star_add, add_mul,
-        Finset.sum_add_distrib, Pi.single_apply, apply_ite star, star_zero, ite_mul, zero_mul,
-        Finset.sum_ite_eq', Finset.mem_univ, ite_true, star_neg, star_star, hHqp]
-      ring
-    have hFq_real : F q q = ((F q q).re : ℂ) := by
-      apply Complex.ext <;> simp [hdiag_im q]
-    have hFp_real : F p p = ((F p p).re : ℂ) := by
-      apply Complex.ext <;> simp [hdiag_im p]
-    rw [heval, hFq_real, hFp_real] at hv
-    have hsimp :
-        (star ((F q q).re : ℂ) * ((F q q).re : ℂ) * ((F p p).re : ℂ) -
-          star ((F q q).re : ℂ) * star z * z - z * ((F q q).re : ℂ) * star z +
-          z * star z * ((F q q).re : ℂ)).re =
-        (F q q).re * ((F p p).re * (F q q).re - ‖z‖ ^ 2) := by
-      have hzz : z * star z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-        rw [Complex.star_def, Complex.mul_conj, Complex.normSq_eq_norm_sq]
-      have hzz' : star z * z = ((‖z‖ ^ 2 : ℝ) : ℂ) := by rw [mul_comm, hzz]
-      have hst : star ((F q q).re : ℂ) = ((F q q).re : ℂ) := by simp
-      rw [hst]
-      have heq : ((F q q).re : ℂ) * ((F q q).re : ℂ) * ((F p p).re : ℂ) -
-          ((F q q).re : ℂ) * star z * z - z * ((F q q).re : ℂ) * star z +
-          z * star z * ((F q q).re : ℂ) =
-          (((F q q).re * ((F p p).re * (F q q).re - ‖z‖ ^ 2) : ℝ) : ℂ) := by
-        have hzz1 : z * ((F q q).re : ℂ) * star z = ((F q q).re : ℂ) * ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-          calc z * ((F q q).re : ℂ) * star z = ((F q q).re : ℂ) * (z * star z) := by ring
-            _ = ((F q q).re : ℂ) * ((‖z‖ ^ 2 : ℝ) : ℂ) := by rw [hzz]
-        have hzz2 : ((F q q).re : ℂ) * star z * z = ((F q q).re : ℂ) * ((‖z‖ ^ 2 : ℝ) : ℂ) := by
-          rw [mul_assoc, hzz']
-        rw [hzz1, hzz2, hzz]
-        simp only [Complex.ofReal_mul, Complex.ofReal_sub]
-        ring
-      rw [heq, Complex.ofReal_re]
-    rw [hsimp, Complex.zero_re] at hv
-    by_cases hFq0 : (F q q).re = 0
-    · have hFqz : F q q = 0 := by
-        apply Complex.ext <;> simp [hFq0, hdiag_im q]
-      have hq0 : star (Pi.single q (1 : ℂ)) ⬝ᵥ (F *ᵥ Pi.single q (1 : ℂ)) = 0 := by
-        simp [dotProduct, Matrix.mulVec, Pi.single_apply, hFqz]
-      have hmv0 := (Matrix.PosSemidef.dotProduct_mulVec_zero_iff hF.posSemidef).mp hq0
-      have hFpq0 : F p q = 0 := by
-        have := congrFun hmv0 p
-        simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using this
-      rw [hFpq0, norm_zero]
-      norm_num
-    · have hFq_pos : 0 < (F q q).re := lt_of_le_of_ne (hdiag_nonneg q) (Ne.symm hFq0)
-      have hsq_le : ‖z‖ ^ 2 ≤ (F p p).re * (F q q).re := by nlinarith
-      have hprod_le : (F p p).re * (F q q).re ≤ 1 := by
-        calc (F p p).re * (F q q).re ≤ 1 * 1 :=
-              mul_le_mul (hdiag_le_one p) (hdiag_le_one q) (hdiag_nonneg q) (by norm_num)
-          _ = 1 := one_mul 1
-      have h1 : ‖z‖ ^ 2 ≤ 1 := le_trans hsq_le hprod_le
-      nlinarith [norm_nonneg z]
-
-/-- **Primal attainment**: Whenever the SDP Eq. (10) is feasible, the primal feasible set is
+/-- **Primal attainment**: Whenever the SDP Eq. (11) is feasible, the primal feasible set is
 compact and the infimum `sdpPrimalOpt` is attained by some feasible `F*`. -/
 theorem exists_primalOpt_attained {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d → ℝ)
     (C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ)
@@ -1023,10 +834,10 @@ theorem exists_primalOpt_attained {d : ℕ} (hd : 0 < d) (Fdiag Fsup : Fin d →
 
 /-! ### Polynomial SDP dimension and Alizadeh–Haeberly–Overton iteration scaling -/
 
-/-- Matrix order `N(d) = d²` of the PSD variable `F ∈ ℂ^{d² × d²}` in Eq. (10). -/
+/-- Matrix order `N(d) = d²` of the PSD variable `F ∈ ℂ^{d² × d²}` in Eq. (11). -/
 @[expose] def sdpMatrixDim (d : ℕ) : ℕ := d ^ 2
 
-/-- Total number of scalar linear inequality constraints `m(d) = 5d - 2` in Eq. (10)
+/-- Total number of scalar linear inequality constraints `m(d) = 5d - 2` in Eq. (11)
 (for `d ≥ 1`). -/
 @[expose] def sdpConstraintCount (d : ℕ) : ℕ := 5 * d - 2
 
@@ -1048,7 +859,7 @@ theorem card_sdpConstraintIdx {d : ℕ} (hd : 0 < d) :
   simp only [SdpConstraintIdx, Fintype.card_sum, Fintype.card_fin, hsub, sdpConstraintCount]
   omega
 
-/-- Explicit `O(d⁷)` upper bound on the Alizadeh–Haeberly–Overton per-iteration cost of Eq. (10). -/
+/-- Explicit `O(d⁷)` upper bound on the Alizadeh–Haeberly–Overton per-iteration cost of Eq. (11). -/
 theorem sdp_aho_iteration_cost_le {d : ℕ} (hd : 0 < d) :
     ahoIterationCost (sdpMatrixDim d) (sdpConstraintCount d) ≤ 155 * d ^ 7 := by
   have hm : sdpConstraintCount d ≤ 5 * d := by
@@ -1074,7 +885,7 @@ theorem sdp_aho_iteration_cost_le {d : ℕ} (hd : 0 < d) :
       _ ≤ 125 * d ^ 7 := Nat.mul_le_mul_left 125 hpow3
   omega
 
-/-- Asymptotic `O(d⁷)` scaling of the per-iteration interior-point cost for Eq. (10)
+/-- Asymptotic `O(d⁷)` scaling of the per-iteration interior-point cost for Eq. (11)
 (`main.tex:192`). -/
 theorem sdp_aho_iteration_cost_isBigO :
     (fun d : ℕ ↦ (ahoIterationCost (sdpMatrixDim d) (sdpConstraintCount d) : ℝ))
@@ -1090,8 +901,10 @@ theorem sdp_aho_iteration_cost_isBigO :
 /-- **Theorem 1 (`thm:lb`, Section 3)**: For any subspace dimension `d ≥ 1`, Hermitian objective
 matrix `C` (such as `objMatrix c` or `objMatrixLiteral c`), and fidelity lower bounds
 `F_α, F_β⁺ < 1`:
-1. The SDP Eq. (10) has matrix order `d²`, `5d - 2` linear inequality constraints, and
-   Alizadeh–Haeberly–Overton per-iteration cost `≤ 155 d⁷` (`O(d⁷)`).
+1. The SDP Eq. (11) (`eq:sdr`) has matrix order `d²`, `5d - 2` linear inequality constraints,
+   Alizadeh–Haeberly–Overton per-iteration cost `≤ 155 d⁷` (`O(d⁷)`), and an unconditional
+   deterministic multi-tape Turing-machine polynomial-time solver `solveSdp` returning for any
+   `ε > 0` an exact Eq. (11)-feasible rational matrix within `ε` of `sdpPrimalOpt`.
 2. There exists a strictly positive-definite Slater point `F₀ ≻ 0` satisfying all constraints
    strictly.
 3. Strong duality holds with both primal and dual attainment: there exist primal-feasible `F*`
@@ -1100,7 +913,15 @@ theorem thm_lb {d : ℕ} (hd : 0 < d) {Fdiag Fsup : Fin d → ℝ}
     (hdiag : ∀ α : Fin d, Fdiag α < 1) (hsup : ∀ β : Fin d, β.val ≠ 0 → Fsup β < 1)
     {C : Matrix (Fin d × Fin d) (Fin d × Fin d) ℂ} (hC : C.IsHermitian) :
     (Fintype.card (SdpConstraintIdx d) = 5 * d - 2 ∧
-      ahoIterationCost (sdpMatrixDim d) (sdpConstraintCount d) ≤ 155 * d ^ 7) ∧
+      ahoIterationCost (sdpMatrixDim d) (sdpConstraintCount d) ≤ 155 * d ^ 7 ∧
+      Turing.MultiTapeTM.ComputableInPolyTime solveSdp encSdpSolveInput
+        (Turing.MultiTapeTM.encOption
+          (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encRat)) ∧
+      ∀ {ε : ℝ}, 0 < ε → ∃ inp : SdpSolveInput, ∃ z : List ℚ,
+        inp.dim = d ∧ 0 ≤ inp.mMax ∧ inp.mMax < 1 ∧ 0 < inp.eps ∧
+        solveSdp inp = some z ∧
+        IsSdpFeasible hd Fdiag Fsup (hermOfRatList d z) ∧
+        hermInner (hermOfRatList d z) C ≤ sdpPrimalOpt hd Fdiag Fsup C + ε) ∧
     (∃ F₀, IsSdpStrictlyFeasible hd Fdiag Fsup F₀) ∧
     (∃ Fstar yStar,
       IsSdpFeasible hd Fdiag Fsup Fstar ∧
@@ -1113,7 +934,9 @@ theorem thm_lb {d : ℕ} (hd : 0 < d) {Fdiag Fsup : Fin d → ℝ}
     exists_primalOpt_attained hd Fdiag Fsup C ⟨F₀, hF₀.toIsSdpFeasible⟩
   obtain ⟨yStar, hyStar_feas, hyStar_opt, hgap⟩ :=
     sdp_strong_duality_of_strictlyFeasible hd Fdiag Fsup hC hbdd hF₀
-  exact ⟨⟨card_sdpConstraintIdx hd, sdp_aho_iteration_cost_le hd⟩,
+  refine ⟨⟨card_sdpConstraintIdx hd, sdp_aho_iteration_cost_le hd,
+      solveSdp_computableInPolyTime,
+      fun hε ↦ exists_polyTime_sdp_approx_of_lt_one hd hdiag hsup hC hε⟩,
     ⟨F₀, hF₀⟩,
     ⟨Fstar, yStar, hFstar_feas, hyStar_feas, hFstar_opt, hyStar_opt, hgap⟩⟩
 

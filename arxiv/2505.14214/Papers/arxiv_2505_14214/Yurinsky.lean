@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Nicole Mücke, Dimitri
    Meunier, Arthur Gretton, "Regularized least squares learning with heavy-tailed noise is
-   minimax optimal", arXiv:2505.14214 (v1), https://arxiv.org/abs/2505.14214. Original paper
+   minimax optimal", arXiv:2505.14214 (v3), https://arxiv.org/abs/2505.14214. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,7 +35,7 @@ import TauCeti.Probability.Independence.CondExp
 This module formalizes Appendix C.1–C.3 (`\label{app:concentration_bounds}`,
 `appendix.tex:983–1081`) of Mattes Mollenhauer, Nicole Mücke, Dimitri Meunier, and Arthur Gretton,
 *"Regularized least squares learning with heavy-tailed noise is minimax optimal"*,
-`arXiv:2505.14214v1`.
+`arXiv:2505.14214v3`.
 
 ## Main Declarations
 
@@ -51,7 +51,7 @@ This module formalizes Appendix C.1–C.3 (`\label{app:concentration_bounds}`,
   `MeasureTheory.IsMartingaleDifference.measureReal_martingaleSum_ge_le_fukNagaev` without assuming
   Hilbert structure, separability, centering, or identical distributions.
 
-## Source Correspondence (`arXiv:2505.14214v1`)
+## Source Correspondence (`arXiv:2505.14214v3`)
 
 - `\label{prop:hoeffding}` (`appendix.tex:995–1011`): `hilbert_hoeffding`.
 - `\label{prop:bennett}` (`appendix.tex:1020–1036`): `hilbert_bennett`, `hilbert_bennett_iid`.

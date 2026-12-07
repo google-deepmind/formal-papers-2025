@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_10834.LogicImplications
 
 This module completes the formalization of Section 4 ("The main theorem", lines 160–270) and
 Section 5 ("Implications for logic", lines 272–305) of Jeffrey Shallit, *The Tribonacci constant
-and finite automata* (`arXiv:2510.10834v1`), over the canonical `Bool` Tribonacci alphabet:
+and finite automata* (`arXiv:2510.10834v2`), over the canonical `Bool` Tribonacci alphabet:
 
 1. **Myhill–Nerode distinguishability of $1 0^i$ by $0^k$ and non-automaticity of $c(n)$**
    (`tribPowerWord`, `exists_zero_pow_distinguishes_cSeq`, `cSeqOneLanguage`,
@@ -42,7 +42,7 @@ and finite automata* (`arXiv:2510.10834v1`), over the canonical `Bool` Tribonacc
 ## Source correspondence
 
 * `trib2.tex`, Section 1 (lines 76–107), Section 4 (lines 160–270),
-  and Section 5 (lines 272–305, `arXiv:2510.10834v1`).
+  and Section 5 (lines 272–305, `arXiv:2510.10834v2`).
 -/
 
 public section
@@ -52,7 +52,7 @@ namespace Papers.arxiv_2510_10834
 /-! ### 1. Myhill–Nerode Distinguishability of $1 0^i$ by $0^k$ and Non-Automaticity of $c(n)$ -/
 
 /-- The canonical MSB-first Tribonacci word $1 0^i \in \{\mathrm{false}, \mathrm{true}\}^*$
-representing the Tribonacci number $T_{i+2}$ (Section 4, line 195 of `arXiv:2510.10834v1`). -/
+representing the Tribonacci number $T_{i+2}$ (Section 4, line 195 of `arXiv:2510.10834v2`). -/
 def tribPowerWord (i : ℕ) : List Bool :=
   true :: List.replicate i false
 
@@ -106,7 +106,7 @@ theorem tribPowerWord_injective : Function.Injective tribPowerWord := fun _ _ h 
   simpa [tribPowerWord_def] using congrArg List.length h
 
 /-- **Distinguishability of $1 0^i$ and $1 0^j$ by a suffix $0^k$ for $c(n)$** (Section 4,
-lines 196–201 and 260–266 of `arXiv:2510.10834v1`):
+lines 196–201 and 260–266 of `arXiv:2510.10834v2`):
 For all $i < j$, there exists $k \in \mathbb{N}$ such that $1 0^i \cdot 0^k$ and $1 0^j \cdot 0^k$
 evaluate to Tribonacci numbers with different values of $c$. -/
 theorem exists_zero_pow_distinguishes_cSeq {i j : ℕ} (hij : i < j) :
@@ -147,7 +147,7 @@ private lemma cSeq_eq_of_eq_one_iff {m n : ℕ} (h : cSeq m = 1 ↔ cSeq n = 1) 
     omega
 
 /-- **Myhill–Nerode distinguishability for `cSeqOneLanguage`** (Section 4, lines 196–201 and
-265–268 of `arXiv:2510.10834v1`):
+265–268 of `arXiv:2510.10834v2`):
 For all $i < j$, the words `tribPowerWord i = 1 0^i` and `tribPowerWord j = 1 0^j` are not
 Nerode-congruent with respect to `cSeqOneLanguage`. -/
 theorem not_nerodeCongruence_cSeqOneLanguage_tribPowerWord {i j : ℕ} (hij : i < j) :
@@ -190,7 +190,7 @@ theorem not_isRegular_cSeqOneLanguage : ¬ cSeqOneLanguage.IsRegular := by
   exact not_finite cSeqOneLanguage.NerodeQuotient
 
 /-- **Direct DFAO state distinguishability on $1 0^i$** (Section 4, lines 194–201 and 265–268 of
-`arXiv:2510.10834v1`):
+`arXiv:2510.10834v2`):
 If a DFAO `M` over `Bool` computes `cSeq n` on every canonical Tribonacci word `tribWord n`,
 then the states `q_i = M.eval (tribPowerWord i)` reached on $1 0^i$ ($i \in \mathbb{N}$) are
 pairwise distinct. -/
@@ -225,7 +225,7 @@ theorem injective_eval_tribPowerWord_of_computes_cNatSeq {σ : Type*}
   simpa using injective_eval_tribPowerWord_of_computes_cSeq (M.mapOutput (Nat.cast : ℕ → ℤ)) hM'
 
 /-- **The sequence $c(n) = \lfloor \psi(n + 1) \rfloor - \lfloor \psi n \rfloor$ is not
-Tribonacci-automatic** (Section 4, lines 191–269 of `arXiv:2510.10834v1`). -/
+Tribonacci-automatic** (Section 4, lines 191–269 of `arXiv:2510.10834v2`). -/
 theorem not_isTribonacciAutomatic_cSeq : ¬ IsTribonacciAutomatic cSeq := by
   rw [isTribonacciAutomatic_def]
   rintro ⟨σ, _, M, hM⟩
@@ -254,7 +254,7 @@ theorem not_isTribonacciRecognizable_cSeq_two_fiber :
 
 /-! ### 2. Main Theorem 1(a) and Theorem 1(b) -/
 
-/-- **Theorem 1(b)** (Section 4, lines 173 and 188–193 of `arXiv:2510.10834v1`):
+/-- **Theorem 1(b)** (Section 4, lines 173 and 188–193 of `arXiv:2510.10834v2`):
 The Sturmian sequence
 $b(n) = \lfloor (\psi - 1)(n + 2) \rfloor - \lfloor (\psi - 1)(n + 1) \rfloor$
 is not Tribonacci-automatic. -/
@@ -288,7 +288,7 @@ theorem not_isTribonacciRecognizable_bSeq_one_fiber :
   exact not_isTribonacciAutomatic_bSeq
     (isTribonacciAutomatic_of_two_valued_of_isTribonacciRecognizable hval hrec)
 
-/-- **Theorem 1(a)** (Section 4, lines 171 and 177–187 of `arXiv:2510.10834v1`):
+/-- **Theorem 1(a)** (Section 4, lines 171 and 177–187 of `arXiv:2510.10834v2`):
 The sequence $a(n) = \lfloor \psi n \rfloor$ is not Tribonacci-synchronized. -/
 theorem not_isTribonacciSynchronized_aNatSeq : ¬ IsTribonacciSynchronized aNatSeq :=
   fun ha ↦ not_isTribonacciAutomatic_bSeq ha.isTribonacciAutomatic_bSeq
@@ -313,7 +313,7 @@ theorem not_isTribonacciRecognizable_aSeq_graph :
   rw [heq, ← isTribonacciSynchronized_def]
   exact not_isTribonacciSynchronized_aNatSeq
 
-/-- **Theorem 1 of Shallit (`arXiv:2510.10834v1`, Section 4, lines 168–174)**:
+/-- **Theorem 1 of Shallit (`arXiv:2510.10834v2`, Section 4, lines 168–174)**:
 (a) The sequence $(a(n))_{n \ge 0} = (\lfloor \psi n \rfloor)_{n \ge 0}$ is not
 Tribonacci-synchronized, and
 (b) the sequence
@@ -405,7 +405,7 @@ theorem not_definable₂_aNatSeq_withZero (c : ℕ) (S : Set ℕ) :
   fun h ↦ not_isTribonacciSynchronized_aNatSeq
     (isTribonacciSynchronized_of_definable₂_withZero c S h)
 
-/-- **Theorem 2 of Shallit (`arXiv:2510.10834v1`, Section 5, lines 290–293, arbitrary $V'(0) = c$,
+/-- **Theorem 2 of Shallit (`arXiv:2510.10834v2`, Section 5, lines 290–293, arbitrary $V'(0) = c$,
 parameter-free)**: for every convention $V'(0) = c \in \mathbb{N}$, the map
 $n \mapsto \lfloor \psi n \rfloor$ is not expressible in the first-order theory of
 $\langle \mathbb{N}, +, V'_c(n) \rangle$. -/
@@ -414,7 +414,7 @@ theorem main_theorem_two_withZero (c : ℕ) :
       {p : ℕ × ℕ | p.2 = aNatSeq p.1} :=
   not_definable₂_aNatSeq_withZero c ∅
 
-/-- **Theorem 2 of Shallit (`arXiv:2510.10834v1`, Section 5, lines 290–304)**:
+/-- **Theorem 2 of Shallit (`arXiv:2510.10834v2`, Section 5, lines 290–304)**:
 There is no first-order bounded formula $\varphi$ of `tribLogicLang`
 ($\langle \mathbb{N}, +, V' \rangle$), even with parameters $\mathrm{env} : \alpha \to \mathbb{N}$,
 defining $x = \lfloor \psi n \rfloor$. -/
@@ -451,7 +451,7 @@ theorem not_termDefinable₁_aNatSeq (S : Set ℕ) :
     ¬ S.TermDefinable₁ tribLogicLang aNatSeq :=
   fun h ↦ not_isTribonacciSynchronized_aNatSeq (isTribonacciSynchronized_of_termDefinable₁ S h)
 
-/-- **Theorem 2 of Shallit (`arXiv:2510.10834v1`, Section 5, lines 290–293, parameter-free)**:
+/-- **Theorem 2 of Shallit (`arXiv:2510.10834v2`, Section 5, lines 290–293, parameter-free)**:
 The map $n \mapsto \lfloor \psi n \rfloor$ is not expressible in the first-order theory of
 $\langle \mathbb{N}, +, V'(n) \rangle$. -/
 theorem main_theorem_two :

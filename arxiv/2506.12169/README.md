@@ -1,7 +1,9 @@
-# Voter Model on Heterogeneous Directed Networks (`arXiv:2506.12169v1`)
+# Voter Model on Heterogeneous Directed Networks (`arXiv:2506.12169v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of **Luca Avena, Federico Capannoli, Diego Garlaschelli, and Rajat Subhra
-Hazra**, *Voter model on heterogeneous directed networks*, `arXiv:2506.12169v1` (`2025-06-18`), in
+Hazra**, *Voter model on heterogeneous directed networks*, `arXiv:2506.12169v3` (`2025-06-18`), in
 `namespace Papers.arxiv_2506_12169` (exported via [`Papers/arxiv_2506_12169.lean`](Papers/arxiv_2506_12169/)).
 
 ## Formalization Notes
@@ -9,12 +11,12 @@ Hazra**, *Voter model on heterogeneous directed networks*, `arXiv:2506.12169v1` 
 The notes below record minor typographical and normalization discrepancies encountered in the compiled
 source `main.tex` of Luca Avena, Federico Capannoli, Diego
 Garlaschelli, and Rajat Subhra Hazra, *Voter model on heterogeneous directed networks*
-(`arXiv:2506.12169v1`, 2025), together with the corresponding Lean 4 witnesses and repaired
+(`arXiv:2506.12169v3`, 2025), together with the corresponding Lean 4 witnesses and repaired
 statements in `namespace Papers.arxiv_2506_12169`.
 
 ### 1. Out-degree normalization and single-site update display in Section II.A
 
-- **Source location (`arXiv:2506.12169v1`, `main.tex`, Section II.A, lines 740–749)**:
+- **Source location (`arXiv:2506.12169v3`, `main.tex`, Section II.A, lines 740–749)**:
   1. Equation `(2)` (`\eqref{eq:VM rates}`, lines 740–742) defines the random-walk transition rates
      on a directed multigraph as $q(x, y) = A(x, y) / d_x^+$ where
      $A(x, y) \coloneqq |\{e \in E \mid e = (x, y)\}|$ counts parallel directed edges from $x$ to
@@ -43,7 +45,7 @@ statements in `namespace Papers.arxiv_2506_12169`.
 
 ### 2. Inline consensus exponent for $1 < \alpha < 2$ (Section I) and $\beta$ row of Table II (Section III.B)
 
-- **Source location (`arXiv:2506.12169v1`, `main.tex`, Section I line 690 and Section III.B Table II line 1248)**:
+- **Source location (`arXiv:2506.12169v3`, `main.tex`, Section I line 690 and Section III.B Table II line 1248)**:
   1. In Section I (line 690), the inline summary of the Sood–Redner power-law scaling for
      $1 < \alpha < 2$ prints $n^{2 - \alpha/\alpha}$ (which evaluates to $n^{1}$) instead of the
      parenthesized exponent $n^{2(\alpha - 1)/\alpha}$ given in Section III.A Table I (line 910).
@@ -73,7 +75,7 @@ statements in `namespace Papers.arxiv_2506_12169`.
 
 ### 3. Complete-graph PQV prefactor in Section V and factor of $2$ in $\frac{1}{\chi} \sim 2 m_\pi \pi_\Delta$ in Section VI
 
-- **Source location (`arXiv:2506.12169v1`, `main.tex`, Section V line 1437 and Section VI lines 1546–1553)**:
+- **Source location (`arXiv:2506.12169v3`, `main.tex`, Section V line 1437 and Section VI lines 1546–1553)**:
   1. Section V (line 1437) states that on the complete graph $K_n$, the empirical opinion density
      $\mathcal{O}_n(t)$ has predictable quadratic variation derivative
      $\frac{n}{n - 1}\mathcal{O}_n(t)(1 - \mathcal{O}_n(t))$, and that speeding up time by $n$
@@ -115,7 +117,7 @@ statements in `namespace Papers.arxiv_2506_12169`.
 
 ### 4. Logarithmic coupon-collector lower bound on full absorption vs. $O(1)$ hub scale for $0 < \alpha < 1$
 
-- **Source location (`arXiv:2506.12169v1`, `main.tex`, Section I line 690, Section III.A Table I lines 906–916, and Section III.B lines 1112 & 1250)**:
+- **Source location (`arXiv:2506.12169v3`, `main.tex`, Section I line 690, Section III.A Table I lines 906–916, and Section III.B lines 1112 & 1250)**:
   - Section I (line 690) and Section III.A Table I (lines 906–916) state that for infinite-mean
     power-law tails $0 < \alpha < 1$, the expected consensus time $\mathbf{E}[\tau^u_{\mathrm{cons}}]$
     scales as $O(1)$ ("constant time as $n$ increases"), and Section III.B equation `(16)`
@@ -159,7 +161,7 @@ statements in `namespace Papers.arxiv_2506_12169`.
 - **Title**: *Voter model on heterogeneous directed networks*
 - **Author(s)**: Luca Avena, Federico Capannoli, Diego Garlaschelli, Rajat Subhra Hazra
 - **Copyright**: Copyright © 2025 Luca Avena, Federico Capannoli, Diego Garlaschelli, Rajat Subhra Hazra (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.12169 (`arXiv:2506.12169v1`); arXiv math.PR (2025)
+- **Source**: https://arxiv.org/abs/2506.12169 (`arXiv:2506.12169v3`); arXiv math.PR (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -176,7 +178,7 @@ statements in `namespace Papers.arxiv_2506_12169`.
     identities, Wright–Fisher generator and effective parameter $\chi$ properties, disconnected
     component consensus factorizations, universal coupon-collector harmonic lower bounds, and
     inter-conjecture implications are proved under standard Lean axioms.
-  - Random-graph scaling laws that `arXiv:2506.12169v1` states as conjectures, heuristic
+  - Random-graph scaling laws that `arXiv:2506.12169v3` states as conjectures, heuristic
     predictions, or background expectations on the CM, DCM, $\alpha$-CM, and $\alpha$-DCM ensembles
     (`CmLogMixingConjecture`, `AlphaCmAnnealedConsensusConjecture`,
     `AlphaCmQuenchedConsensusConjecture`, `DcmConsensusConjecture`,
@@ -187,12 +189,12 @@ statements in `namespace Papers.arxiv_2506_12169`.
     `EnsembleConjectures.lean` directly on the constructed ensemble probability measures
     (`cmGraphMeasure`, `dcmGraphMeasure`, `alphaCmMeasure`, `alphaDcmMeasure`).
   - Empirical simulation box plots and scatter plots (Figures 1–7) are outside formal scope.
-- **Source notes**: Minor typographical and normalization discrepancies in `arXiv:2506.12169v1` are
+- **Source notes**: Minor typographical and normalization discrepancies in `arXiv:2506.12169v3` are
   documented with Lean counterexample witnesses and amended statements in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2506.12169v1`) | Lean Module | Mathematical Contents |
+| Paper Section (`arXiv:2506.12169v3`) | Lean Module | Mathematical Contents |
 |:--- |:--- |:--- |
 | Sec. I & II.A (`\ref{sec:VoterDef}`) | [`VoterModel.lean`](Papers/arxiv_2506_12169/VoterModel.lean) | Finite `DirectedMultigraph`, out-/in-degrees, `rwRate`, `rwGenerator`, unique `rwStationaryDist`, `rwMixingTime`, pull `voterUpdate` & `voterGenerator`, monochromatic invariant-measure classification on strongly connected graphs, `consensusSurvival`, exponential tail decay, and Poisson-equation consensus time formula |
 | Sec. I, II.A & IV | [`CoalescingDuality.lean`](Papers/arxiv_2506_12169/CoalescingDuality.lean) | Subset coalescing random walk (`coalescingStep`, `coalescingRate`, `coalescingGenerator`), generator and semigroup duality `P_t(1_{A-ones})(η) = Q_t(1_{⊆ supp η})(A)`, and consensus survival identity `consensusSurvivalFrom_eq_one_sub_coalescing` |

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Tactic.Positivity
 # Comparison of Local Logarithmic $U^1$-Norms
 
 This module establishes the local $U^1_{\log}$-norm comparison lemma from
-Appendix A of Green and Sawhney (`arXiv:2511.09365v1`), together with a counterexample showing
+Appendix A of Green and Sawhney (`arXiv:2511.09365v2`), together with a counterexample showing
 why the literal unsquared formulation requires either squared norms or square-root error terms.
 
 ## Main declarations
@@ -32,7 +32,7 @@ why the literal unsquared formulation requires either squared norms or square-ro
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`), Appendix A:
+`sums-products-main.tex` (`arXiv:2511.09365v2`), Appendix A:
 * `\label{gp-compar}`: `u1LogNormSq_le_of_dvd`, `u1LogNorm_le_of_dvd`,
   `gp_compar_erratum_counterexample`.
 

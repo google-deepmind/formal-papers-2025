@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaston Nieuviarts, "Emergence of Lorentz
-   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v1),
+   symmetry from an almost-commutative twisted spectral triple", arXiv:2502.18105 (v3),
    https://arxiv.org/abs/2502.18105. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.LinearAlgebra.CliffordAlgebra.OrthogonalBasis
 
 Formalization of the general matrix Clifford equivalence and explicit `K`-`J`-`Γ` structural
 relations in Section 3.4 (`L1530–1599`) of Gaston Nieuviarts, *Emergence of Lorentz symmetry from
-an almost-commutative twisted spectral triple* (`arXiv:2502.18105v1`), under standard Lean axioms:
+an almost-commutative twisted spectral triple* (`arXiv:2502.18105v3`), under standard Lean axioms:
 
 1. Universal `ℂ`-algebra homomorphism `cliffordHomOfAnticomm`, commutation law
    `matrixBasisProd_mul_generator`, isomorphism `cliffordEquivMatrixOfAnticomm` identifying
@@ -48,12 +48,12 @@ an almost-commutative twisted spectral triple* (`arXiv:2502.18105v1`), under sta
 ## Source correspondence
 
 * `Emergence_of_Lorentz_symmetry_from_an_almost-commutative_twisted_spectral_triple.tex`
-  (`arXiv:2502.18105v1`), §3.4 (`L1530–1599`).
+  (`arXiv:2502.18105v3`), §3.4 (`L1530–1599`).
 
 ## Formalization Notes
 
 * `\label{ExplicitK}` (`L1536`) and `\label{PropRelKJG}` (`L1560`, `L1566`, `L1574`) of
-  `arXiv:2502.18105v1`: for even `n` with `(2 * m - n) % 4 = 2`, the unphased product
+  `arXiv:2502.18105v3`: for even `n` with `(2 * m - n) % 4 = 2`, the unphased product
   `∏ γ^{(i)}` satisfies `P² = -1` and `P† = -P`; restoring the phase `i` repairs both `K² = 1`
   and `K† = K`, and yields `K J = -J K` (`explicitTwistMatrix`, `repaired_propRelKJG`).
 -/

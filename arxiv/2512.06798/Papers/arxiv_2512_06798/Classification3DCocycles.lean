@@ -78,7 +78,7 @@ Hom-rhizaform algebras over a field `F` of characteristic `0`:
   `isVectorConnesCocycle_threeDimA15_iff`, `isVectorConnesCocycle_threeDimA16_iff`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_06798
 

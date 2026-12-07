@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -29,7 +29,7 @@ Casazza–Christensen topological automorphism and inverse norm bounds, fixed-po
 unit lower norm bound when $1 \in \sigma_p(T)$, non-compactness, and Fredholmness with index zero
 from Section 3.4 of Asheesh Kumar Yadav, Himanshu Kumar, Saurabh Verma, and Bilel Selmi,
 *Barnsley-Navascués fractal operators on Banach spaces on the Sierpiński gasket*
-(`arXiv:2508.14436v1`).
+(`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -68,13 +68,13 @@ from Section 3.4 of Asheesh Kumar Yadav, Himanshu Kumar, Saurabh Verma, and Bile
 
 - Existence and uniqueness of Lebesgue $\alpha$-fractal functions $f^\alpha_{N,b} \in
   \mathcal{L}_q(SG, \nu_p)$ (`main2.tex`, Section 3.4,
-  lines 728–770, `arXiv:2508.14436v1`): `sgLpContractionSum`, `sgLpContractionFactor`,
+  lines 728–770, `arXiv:2508.14436v2`): `sgLpContractionSum`, `sgLpContractionFactor`,
   `sgLpRBApply`, `sgLpRBOp`, `contractingWith_sgLpRBOp`, `existsUnique_lpAlphaFractalLp`,
   `lpAlphaFractalLp`, `lpAlphaFractal`, `lpAlphaFractal_sgVertexSet`,
   `lpAlphaFractal_eq_on_sgCell_sdiff_sgVertexSet`, `lpAlphaFractal_eq_on_sgCell_ae`.
 - Fractal operator $\mathcal{F}^\alpha_{N,T} : \mathcal{L}_q(SG, \nu_p) \to
   \mathcal{L}_q(SG, \nu_p)$ and its eight properties (`main2.tex`,
-  Section 3.4, lines 772–835, `arXiv:2508.14436v1`): `sgLInfNorm`, `lpFractalOp`,
+  Section 3.4, lines 772–835, `arXiv:2508.14436v2`): `sgLInfNorm`, `lpFractalOp`,
   `lpFractalOp_sub_norm_le`, `opNorm_lpFractalOp_le`, `antilipschitz_and_injective_lpFractalOp`,
   `lpFractalOpEquiv`, `le_opNorm_lpFractalOpEquiv_symm`, `opNorm_lpFractalOpEquiv_symm_le`,
   `lpFractalOp_fixedPoint_of_fixedPoint`, `fixedPoint_of_lpFractalOp_fixedPoint`,

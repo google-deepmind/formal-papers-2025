@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matias D. Cattaneo, Boris Shigida, "How
-   Memory in Optimization Algorithms Implicitly Modifies the Loss", arXiv:2502.02132 (v1),
-   https://arxiv.org/abs/2502.02132v1. Original paper copyright (c) 2026 the author(s), licensed
+   Memory in Optimization Algorithms Implicitly Modifies the Loss", arXiv:2502.02132 (v3),
+   https://arxiv.org/abs/2502.02132v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Analysis.SpecificLimits.Normed
 Formalization of Examples 1.1 and 1.2 (`ex:heavy-ball`, `ex:nesterov`), the Section 2 modified
 loss identity (`eq:hb-mod-loss`), the Section D asymptotic correction terms, and Appendix I
 Lemma I.1 (`heavyBall_global_error_bound`, together with its Nesterov counterpart
-`nesterov_global_error_bound`) of Cattaneo and Shigida (`arXiv:2502.02132v1`) under standard
+`nesterov_global_error_bound`) of Cattaneo and Shigida (`arXiv:2502.02132v3`) under standard
 Lean axioms. Examples 1.3 and 1.4 (`ex:adamw`, `ex:nadamw`, `smoothedL1Norm`, Lemma I.2, and
 Appendix K) are formalized in `Papers/arxiv_2502_02132/AdaptiveExamples.lean` and re-exported
 here.

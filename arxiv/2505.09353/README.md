@@ -1,14 +1,16 @@
-# Deterministic Suffix-reading Automata (`arXiv:2505.09353v1`)
+# Deterministic Suffix-reading Automata (`arXiv:2505.09353`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of R Keerthan, B Srivathsan, R Venkatesh, and Sagar Verma,
-*"Deterministic Suffix-reading Automata"* (`arXiv:2505.09353v1`).
+*"Deterministic Suffix-reading Automata"* (`arXiv:2505.09353`).
 
 ## Source & Attribution
 
 - **Title**: *Deterministic Suffix-reading Automata*
 - **Author(s)**: R Keerthan, B Srivathsan, R Venkatesh, Sagar Verma
 - **Copyright**: Copyright © 2025 R Keerthan, B Srivathsan, R Venkatesh, Sagar Verma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.09353v1 (`arXiv:2505.09353v1`, submitted 2025-05-14)
+- **Source**: https://arxiv.org/abs/2505.09353 (`arXiv:2505.09353`, submitted 2025-05-14)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 (`v4.36.0`) formalization of R Keerthan, B Srivathsan, R Venkatesh, and S
 ## Scope & Summary
 
 This formalization covers all definitions, lemmas, propositions, and theorems in Sections 2–7 of
-`main.tex` (`arXiv:2505.09353v1`) unconditionally under **standard
+`main.tex` (`arXiv:2505.09353`) unconditionally under **standard
 Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with two compiled Section 6 claims
 formally refuted on sound definitions and paired with a sharp repaired theorem:
 
@@ -40,7 +42,7 @@ formally refuted on sound definitions and paired with a sharp repaired theorem:
   (`DSA.minimal_dsa_no_equivalent_states`, `DSA.minimal_strong_dsa_no_equivalent_states`) and no
   DSA state is equivalent to any nonempty prefix state (`DSA.minimal_strong_dsa_no_dsa_equiv_pref`),
   formally refutes the copy-state clause of Lemma `lem:sdsa-equivalent-states` and the unguarded
-  Section 6 canonical-DFA derivability theorem (see `## Refuted Key Results`), and proves the sharp
+  Section 6 canonical-DFA derivability theorem (see `## Formalization Notes`), and proves the sharp
   repaired theorem under the exact no-equivalent-copy-state condition
   (`minimal_strong_dsa_derivable_from_canonical_dfa_of_no_copy_equiv`) with a non-vacuity witness
   (`strongDSARepaired_nonvacuity_witness`).
@@ -53,39 +55,14 @@ formally refuted on sound definitions and paired with a sharp repaired theorem:
   provides sharp concrete YES (`k = 6`) and NO (`k = 5`) instances
   (`DSAMinimization_yes_no_witness`).
 
-## Refuted Key Results
-
-Two compiled claims in Section 6 (`arXiv:2505.09353v1`) do not hold unconditionally on the paper's
-definitions and are formally refuted under standard Lean axioms:
-
-- **Lemma `lem:sdsa-equivalent-states` (copy-state clause, `main.tex:2291-2293`, `arXiv:2505.09353v1`)** (`Papers.arxiv_2505_09353.sdsa_trackingDFA_dsa_equiv_copy_counterexample`):
-  Refutes the claim that in the tracking DFA $M_{\mathcal{A}}$ of a minimal sDSA $\mathcal{A}$,
-  no DSA state is equivalent to any copy state. The 2-state minimal (and literal) sDSA
-  `sigStarADSA` (total size 6) for $L = \Sigma^* a$ over $\Sigma = \{a, b\}$ has a reachable copy
-  state `.copy true` whose residual language equals that of `.dsa false` (both recognize
-  $\Sigma^* a$). The prefix-state half of the lemma holds and is proved as
-  `Papers.arxiv_2505_09353.DSA.minimal_strong_dsa_no_dsa_equiv_pref`.
-- **Section 6 Theorem (`main.tex:2303-2305`, `arXiv:2505.09353v1`)** (`Papers.arxiv_2505_09353.not_every_minimal_sdsa_derivable_from_canonical_dfa`):
-  Refutes the claim that every minimal sDSA for a regular language $L$ can be derived from the
-  canonical minimal DFA for $L$. The same minimal sDSA `sigStarADSA` for $L = \Sigma^* a$ cannot
-  be derived from *any* 2-state (canonical minimal) complete DFA $M$ for $\Sigma^* a$ using *any*
-  subset $S$ of states: any such $S$ must contain both the initial state and the accepting state,
-  hence $S = Q_M$, so the derived DSA retains `1 --[b]--> 0` (total size 8), whereas `sigStarADSA`
-  has total size 6. Under the exact additional hypothesis that no reachable copy state in
-  $M_{\mathcal{A}}$ is language-equivalent to a DSA state, the theorem holds and is proved as
-  `Papers.arxiv_2505_09353.minimal_strong_dsa_derivable_from_canonical_dfa_of_no_copy_equiv`
-  (with non-vacuity witness `Papers.arxiv_2505_09353.strongDSARepaired_nonvacuity_witness`).
-  Downstream results not formalized (depend on refuted Section 6 Theorem): none (Section 7,
-  `thm:np-complete`, is mathematically independent of Section 6 and is formalized in full).
-
 ## Formalization Notes
 
-During formalization of `main.tex` (`arXiv:2505.09353v1`), we
+During formalization of `main.tex` (`arXiv:2505.09353`), we
 recorded five mathematical clarifications, each supported by a compiling Lean witness or sharp
 repair under standard Lean axioms:
 
 1. **Tracking DFA for non-well-formed DSAs (`def:tracking-dfa`, `main.tex:765-788`;
-   `lem:tracking-dfa-language-equivalent`, `main.tex:858-862`, `arXiv:2505.09353v1`):**
+   `lem:tracking-dfa-language-equivalent`, `main.tex:858-862`, `arXiv:2505.09353`):**
    Defining the prefix state set of $M_{\mathcal{A}}$ using all nonempty prefixes of
    $\operatorname{Out}(q)$ (including full outgoing labels, `DSA.literalTrackingDFA`) preserves
    language equivalence for every well-formed DSA (`DSA.literalTrackingDFA_accepts_of_wellFormed`),
@@ -97,7 +74,7 @@ repair under standard Lean axioms:
    all DSAs (`DSA.trackingDFA_accepts`) and coincides identically with `DSA.literalTrackingDFA`
    whenever $\mathcal{A}$ is well-formed (`DSA.trackingDFA_eq_literalTrackingDFA_of_wellFormed`).
 2. **Well-formedness hypothesis in Lemma `lem:sfx-compatibility-dfa-paths-to-words`
-   (`main.tex:1356-1370`, `arXiv:2505.09353v1`):**
+   (`main.tex:1356-1370`, `arXiv:2505.09353`):**
    Under suffix-compatibility alone, every minimal $S$-avoiding path from $p \in S$ to $q$ has its
    longest simple-word suffix in $\mathsf{SP}(p \rightsquigarrow q, S)$
    (`sfxCompatible_dfa_path_longest_suffix`), but an intermediate proper prefix may already end
@@ -107,7 +84,7 @@ repair under standard Lean axioms:
    (`sfxCompatible_wellFormed_dfa_path_to_words`). Theorem `thm:suffix-tracking-is-correct`
    (`main.tex:1544-1548`) explicitly assumes both suffix-compatibility and well-formedness and is
    proved verbatim (`inducedDSA_language_eq`).
-3. **Minor numerical and definitional adjustments in Sections 5–6 (`arXiv:2505.09353v1`):**
+3. **Minor numerical and definitional adjustments in Sections 5–6 (`arXiv:2505.09353`):**
    - In Lemma `lem:no-canonical` (`main.tex:1817-1852`), the two non-isomorphic minimal DSAs for
      $b^* a^* ab b^* a = b^* a a^* b^* ba$ (Figure `fig:no-canonical`) each have 3 states, 2
      transitions, and total label length 3, giving exact minimum total size 8
@@ -123,19 +100,28 @@ repair under standard Lean axioms:
      have length 1 (`DSA.isStronglyDeterministicLiteral_iff_length_one`); the intended condition
      with $u \neq v$ is formalized as `DSA.IsStronglyDeterministic`.
 4. **Copy-state equivalence in Section 6 (`lem:sdsa-equivalent-states`, `main.tex:2291-2293`;
-   Section 6 Theorem, `main.tex:2303-2305`, `arXiv:2505.09353v1`):**
-   As detailed in `## Refuted Key Results`, the prefix-state half of Lemma
+   Section 6 Theorem, `main.tex:2303-2305`, `arXiv:2505.09353`):**
+   Two compiled claims in Section 6 do not hold unconditionally on the paper's definitions and are
+   formally negated under standard Lean axioms. The prefix-state half of Lemma
    `lem:sdsa-equivalent-states` holds unconditionally
-   (`DSA.minimal_strong_dsa_no_dsa_equiv_pref`), whereas even a minimal literal sDSA can have a
-   reachable copy state language-equivalent to a DSA state
-   (`sdsa_trackingDFA_dsa_equiv_copy_counterexample`), blocking derivation from the canonical
-   minimal DFA (`not_every_minimal_sdsa_derivable_from_canonical_dfa`). Assuming no reachable copy
-   state is equivalent to a DSA state repairs Steps 1–3 of the Section 6 proof completely
+   (`Papers.arxiv_2505_09353.DSA.minimal_strong_dsa_no_dsa_equiv_pref`), whereas the copy-state
+   clause is refuted in `Papers.arxiv_2505_09353.sdsa_trackingDFA_dsa_equiv_copy_counterexample`:
+   the 2-state minimal (and literal) sDSA `sigStarADSA` (total size 6) for $L = \Sigma^* a$ over
+   $\Sigma = \{a, b\}$ has a reachable copy state `.copy true` whose residual language equals that
+   of `.dsa false` (both recognize $\Sigma^* a$). This also blocks the unguarded Section 6 Theorem
+   (`Papers.arxiv_2505_09353.not_every_minimal_sdsa_derivable_from_canonical_dfa`): `sigStarADSA`
+   cannot be derived from *any* 2-state (canonical minimal) complete DFA $M$ for $\Sigma^* a$ using
+   *any* subset $S$ of states, because any such $S$ must contain both the initial state and the
+   accepting state, hence $S = Q_M$, so the derived DSA retains `1 --[b]--> 0` (total size 8),
+   whereas `sigStarADSA` has total size 6. Assuming no reachable copy state in $M_{\mathcal{A}}$ is
+   language-equivalent to a DSA state repairs Steps 1–3 of the Section 6 proof completely
    (`DSA.minimal_strong_dsa_no_prefix_equiv`,
-   `minimal_strong_dsa_derivable_from_canonical_dfa_of_no_copy_equiv`, with non-vacuity witness
-   `strongDSARepaired_nonvacuity_witness`).
+   `Papers.arxiv_2505_09353.minimal_strong_dsa_derivable_from_canonical_dfa_of_no_copy_equiv`, with
+   non-vacuity witness `Papers.arxiv_2505_09353.strongDSARepaired_nonvacuity_witness`). Downstream
+   results not formalized (depend on the unguarded Section 6 Theorem): none (Section 7,
+   `thm:np-complete`, is mathematically independent of Section 6 and is formalized in full).
 5. **Exact size threshold in the Section 7 Vertex-Cover reduction (`thm:np-complete`,
-   `main.tex:2368, 2498, 2508`, `arXiv:2505.09353v1`):**
+   `main.tex:2368, 2498, 2508`, `arXiv:2505.09353`):**
    Because the accepting state $q^{\text{acc}}$ of $M_G$ accepts only the empty word $\{\varepsilon\}$,
    a DSA achieves residual language $\{\varepsilon\}$ at $q^{\text{acc}}$ with **zero** outgoing
    transitions (since any nonempty input produces a nonempty unmatched suffix and rejects). Hence

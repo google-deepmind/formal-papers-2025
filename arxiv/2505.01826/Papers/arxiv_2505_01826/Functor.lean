@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v1 (2025),
+Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v2 (2025),
 https://arxiv.org/abs/2505.01826. Original paper copyright (c) 2025 Noah Lanier, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,7 +18,7 @@ import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
 # Induced Monoidal Autoequivalences on Twisted Crossed Products
 
 Formalizes Definition 3.2 and Lemma 3.3 of Noah Lanier, "Anomalous Actions of Groups on Tensor
-Categories" (`arXiv:2505.01826v1`). Given a group homomorphism `ρ : G →* Q`, a normalized 4-cocycle
+Categories" (`arXiv:2505.01826v2`). Given a group homomorphism `ρ : G →* Q`, a normalized 4-cocycle
 `π` on `Q`, a normalized 3-cochain `ω` on `G` trivializing `ρ^* π`, a monoidal `G`-action `A` on a
 `k`-linear monoidal category `C`, and a section `sec : Q → G`, we construct for each `q : Q` a
 `k`-linear strong monoidal autoequivalence `anomalousAutoequiv` (`q_*`) on the twisted crossed
@@ -39,7 +39,7 @@ product category `anomalousHomogCrossedProduct A π ρ ω hω`, with tensorator 
 ## Source correspondence
 
 * `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`
-  (`arXiv:2505.01826v1`): Section 3, Definition 3.2 and Lemma 3.3.
+  (`arXiv:2505.01826v2`): Section 3, Definition 3.2 and Lemma 3.3.
 
 ## Formalization Notes
 

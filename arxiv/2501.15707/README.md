@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2501.15707`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Title**: *Proof of Existence of Integers Excluding Two Residue Values in a Specific Range*
 - **Author**: Liang Zhao (Department of Bioengineering and Therapeutic Sciences, School of Pharmacy and Medicine, University of California San Francisco)
 - **Source**: `arXiv:2501.15707` (dated January 25, 2025; staged source snapshot in `main.tex`; CC BY 4.0)

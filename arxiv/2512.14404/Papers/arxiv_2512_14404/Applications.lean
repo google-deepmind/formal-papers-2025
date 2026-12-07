@@ -11,53 +11,38 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_14404.ScoresAndGramSchmidt
+public import PaperLib.Analysis.Analytic.PartialDeriv
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
-public import Mathlib.Analysis.ODE.Gronwall
-public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
-import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Calculus.ContDiff.Operations
+import Mathlib.Analysis.Calculus.LineDeriv.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Weak-SINDy, PDE-FIND, Gronwall Recovery, Z-SINDy, and OMP Applications
+# Weak-SINDy and PDE-FIND Applications
 
-Formalizes the weak-formulation, trajectory-perturbation, Bayesian free-energy, and greedy
-projection identities from Section 2.5, Section 2.6, Appendix B, Appendix C.1, and Appendix C.3
-of `arXiv:2512.14404v1`.
+Formalizes the weak-formulation results from Section 2.5 and Section 2.6 of
+`arXiv:2512.14404v1`.
 
 ## Main declarations
 
 * `weakSindy_ode_ibp`, `weakSindyPolyTestFn`, `weakSindy_polyTestFn_vanish`,
   `hasDerivAt_weakSindyPolyTestFn`: Weak-SINDy integration by parts and polynomial test functions.
-* `ibp_iteratedDeriv`, `weak_pde_find_identity`: 1D iterated integration by parts and PDE-FIND
-  weak formulation.
-* `ode_trajectory_gronwall_bound`, `ode_trajectory_l2_perturbation_bound`: Gronwall and `L²`
-  trajectory-perturbation bounds for ODE models.
-* `ssRegSub_eq_gram_inv_quadForm`, `norm_sq_sub_dictProj_eq_sub_ssRegSub`,
-  `zSindyFreeEnergy`, `zSindy_freeEnergy_eq_residual_form`, `zSindy_tradeoff_sq_eq`:
-  Z-SINDy free-energy equivalence and sparsity-tradeoff identities.
-* `omp_inner_residual_eq`, `constrainedPinvCoeffs_insert_eq`, `omp_abs_coeff_eq_score_div`,
-  `omp_inner_residual_eq_norm_projDiff`, `omp_inner_residual_eq_score`, `IsOmpRun.residual_eq`:
-  Orthogonal Matching Pursuit correlation, block-pseudoinverse, and score identities.
+* `spatialCoords`, `timeCoord`, `spatiotemporalDomain`, `setIntegral_mul_partialDerivVec_eq`,
+  `weak_pde_find_identity`, `weak_pde_find_linear_system`, `ibp_iteratedDeriv`,
+  `weak_pde_find_identity_1d`: spatiotemporal multi-index integration by parts and PDE-FIND weak
+  formulation on open domains `Ω ⊆ ℝ^d` (plus 1+1D specialization).
 
 ## Source correspondence
 
-* Section 2.5 (`app2-W`, lines 392–410): `weakSindy_ode_ibp`, `weakSindyPolyTestFn`,
+* Section 2.5 (lines 392–410): `weakSindy_ode_ibp`, `weakSindyPolyTestFn`,
   `weakSindy_polyTestFn_vanish`, `hasDerivAt_weakSindyPolyTestFn`.
-* Section 2.6 (lines 413–437): `ibp_iteratedDeriv`, `weak_pde_find_identity`.
-* Appendix B (`app:R`, lines 1149–1194): `ode_trajectory_gronwall_bound`,
-  `ode_trajectory_l2_perturbation_bound`.
-* Appendix C.1 (`app2-Z`, lines 1361–1391): `ssRegSub_eq_gram_inv_quadForm`,
-  `norm_sq_sub_dictProj_eq_sub_ssRegSub`, `zSindyFreeEnergy`,
-  `zSindy_freeEnergy_eq_residual_form`, `zSindy_tradeoff_sq_eq`.
-* Appendix C.3 (`app2-OMP`, `\eqref{app:C-1}`–`\eqref{app:C-4}`, lines 1404–1435):
-  `omp_inner_residual_eq`, `constrainedPinvCoeffs_insert_eq`, `omp_abs_coeff_eq_score_div`,
-  `omp_inner_residual_eq_norm_projDiff`, `omp_inner_residual_eq_score`, `IsOmpRun.residual_eq`.
+* Section 2.6 (lines 413–437): `spatialCoords`, `timeCoord`, `spatiotemporalDomain`,
+  `setIntegral_mul_partialDerivVec_eq`, `weak_pde_find_identity`, `weak_pde_find_linear_system`,
+  `ibp_iteratedDeriv`, `weak_pde_find_identity_1d`.
 -/
 
 public section
@@ -65,7 +50,7 @@ public section
 noncomputable section
 
 open MeasureTheory Set
-open scoped Matrix InnerProductSpace Topology Interval NNReal
+open scoped ContDiff Matrix InnerProductSpace Topology Interval NNReal
 
 namespace Papers.arxiv_2512_14404
 
@@ -222,7 +207,7 @@ theorem ibp_iteratedDeriv (k : ℕ) {a b : ℝ} {ψ g : ℝ → ℝ}
 /-- Weak formulation of the 1+1D PDE-FIND system: integrating against a test function `ψ(x, t)`
 vanishing at `t = 0, T` and with spatial derivatives of order `< α s` vanishing at `x = a, b`
 transfers time and spatial derivatives onto `ψ`. -/
-theorem weak_pde_find_identity {S m : ℕ} {a b T : ℝ} (hab : a ≤ b) (hT : 0 ≤ T)
+theorem weak_pde_find_identity_1d {S m : ℕ} {a b T : ℝ} (hab : a ≤ b) (hT : 0 ≤ T)
     {α : Fin S → ℕ} {w : Fin S → Fin m → ℝ} {f : Fin m → ℝ → ℝ} {u ψ : ℝ → ℝ → ℝ}
     (hψ_t : ∀ x ∈ Set.Icc a b, ContDiff ℝ 1 (ψ x))
     (hu_t : ∀ x ∈ Set.Icc a b, ContDiff ℝ 1 (u x))
@@ -349,813 +334,410 @@ theorem weak_pde_find_identity {S m : ℕ} {a b T : ℝ} (hab : a ≤ b) (hT : 0
   rw [huIcc_0T] at ht
   exact ibp_iteratedDeriv (α s) (hψ_x t ht s) (hfu_x t ht s j) (hψ_bdry_x t ht s)
 
-end PdeFind
+/-- Spatial projection `(x₁, …, x_d, t) ↦ (x₁, …, x_d)` from spatiotemporal ambient space
+`Fin (d + 1) → ℝ` onto `Fin d → ℝ`. -/
+@[expose] def spatialCoords {d : ℕ} (z : Fin (d + 1) → ℝ) : Fin d → ℝ :=
+  fun i ↦ z i.castSucc
 
-section GronwallRecovery
+/-- Time coordinate `(x₁, …, x_d, t) ↦ t` on spatiotemporal ambient space `Fin (d + 1) → ℝ`. -/
+@[expose] def timeCoord {d : ℕ} (z : Fin (d + 1) → ℝ) : ℝ :=
+  z (Fin.last d)
 
-/-- Pointwise Gronwall trajectory-perturbation bound (`app:R`, lines 1154–1194): if `x₁ 0 = x₂ 0`,
-`x₁' = F₁(x₁)`, `x₂' = F₂(x₂)`, `F₂` is `K`-Lipschitz along `(x₁, x₂)`, and
-`‖F₁(x₁ t) - F₂(x₁ t)‖ ≤ δ` on `[0, T]`, then `‖x₁ t - x₂ t‖ ≤ gronwallBound 0 K δ t`. -/
-theorem ode_trajectory_gronwall_bound {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {T K δ : ℝ} {x₁ x₂ : ℝ → E} {F₁ F₂ : E → E}
-    (hx₀ : x₁ 0 = x₂ 0)
-    (hx₁ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₁ (F₁ (x₁ t)) t)
-    (hx₂ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₂ (F₂ (x₂ t)) t)
-    (hF₂ : ∀ t ∈ Set.Icc 0 T, ‖F₂ (x₁ t) - F₂ (x₂ t)‖ ≤ K * ‖x₁ t - x₂ t‖)
-    (hpert : ∀ t ∈ Set.Icc 0 T, ‖F₁ (x₁ t) - F₂ (x₁ t)‖ ≤ δ) :
-    ∀ t ∈ Set.Icc 0 T, ‖x₁ t - x₂ t‖ ≤ gronwallBound 0 K δ t := by
-  have hcont : ContinuousOn (fun t ↦ x₁ t - x₂ t) (Set.Icc 0 T) :=
-    ContinuousOn.sub (fun t ht ↦ (hx₁ t ht).continuousAt.continuousWithinAt)
-      (fun t ht ↦ (hx₂ t ht).continuousAt.continuousWithinAt)
-  have hderiv : ∀ t ∈ Set.Ico 0 T,
-      HasDerivWithinAt (fun s ↦ x₁ s - x₂ s) (F₁ (x₁ t) - F₂ (x₂ t)) (Set.Ici t) t :=
-    fun t ht ↦ ((hx₁ t (Set.Ico_subset_Icc_self ht)).sub
-      (hx₂ t (Set.Ico_subset_Icc_self ht))).hasDerivWithinAt
-  have hbound : ∀ t ∈ Set.Ico 0 T,
-      ‖F₁ (x₁ t) - F₂ (x₂ t)‖ ≤ K * ‖x₁ t - x₂ t‖ + δ := by
-    intro t ht
-    have ht' := Set.Ico_subset_Icc_self ht
-    have htri : ‖F₁ (x₁ t) - F₂ (x₂ t)‖ ≤
-        ‖F₁ (x₁ t) - F₂ (x₁ t)‖ + ‖F₂ (x₁ t) - F₂ (x₂ t)‖ :=
-      norm_sub_le_norm_sub_add_norm_sub _ (F₂ (x₁ t)) _
-    linarith [hpert t ht', hF₂ t ht']
-  intro t ht
-  simpa [sub_zero] using norm_le_gronwallBound_of_norm_deriv_right_le
-    hcont hderiv (by simp [hx₀]) hbound t ht
+/-- Definitional equation for `spatialCoords`. -/
+theorem spatialCoords_def {d : ℕ} (z : Fin (d + 1) → ℝ) :
+    spatialCoords z = fun i ↦ z i.castSucc := rfl
 
-/-- Pointwise Gronwall trajectory-perturbation bound assuming global `LipschitzWith K F₂`. -/
-theorem ode_trajectory_gronwall_bound_of_lipschitzWith {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] {T δ : ℝ} {K : ℝ≥0} {x₁ x₂ : ℝ → E} {F₁ F₂ : E → E}
-    (hx₀ : x₁ 0 = x₂ 0)
-    (hx₁ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₁ (F₁ (x₁ t)) t)
-    (hx₂ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₂ (F₂ (x₂ t)) t)
-    (hF₂ : LipschitzWith K F₂)
-    (hpert : ∀ t ∈ Set.Icc 0 T, ‖F₁ (x₁ t) - F₂ (x₁ t)‖ ≤ δ) :
-    ∀ t ∈ Set.Icc 0 T, ‖x₁ t - x₂ t‖ ≤ gronwallBound 0 (K : ℝ) δ t :=
-  ode_trajectory_gronwall_bound hx₀ hx₁ hx₂
-    (fun t _ ↦ by simpa [dist_eq_norm] using hF₂.dist_le_mul (x₁ t) (x₂ t)) hpert
+/-- Definitional equation for `timeCoord`. -/
+theorem timeCoord_def {d : ℕ} (z : Fin (d + 1) → ℝ) :
+    timeCoord z = z (Fin.last d) := rfl
 
-private theorem intervalIntegral_norm_le_sqrt_mul_sqrt_sq {a b : ℝ} (hab : a ≤ b)
-    {φ : ℝ → ℝ} (hφ : ContinuousOn φ (Set.Icc a b)) :
-    ∫ s in a..b, |φ s| ≤ Real.sqrt (b - a) * Real.sqrt (∫ s in a..b, φ s ^ 2) := by
-  have h1 : IntervalIntegrable (fun s ↦ |φ s|) volume a b :=
-    (hφ.abs.mono (Set.uIcc_of_le hab ▸ Subset.rfl)).intervalIntegrable
-  have h2 : IntervalIntegrable (fun s ↦ φ s ^ 2) volume a b :=
-    ((hφ.pow 2).mono (Set.uIcc_of_le hab ▸ Subset.rfl)).intervalIntegrable
-  have hcs : (∫ s in a..b, |φ s|) ^ 2 ≤ (b - a) * ∫ s in a..b, φ s ^ 2 := by
-    let I0 : ℝ := ∫ s in a..b, |φ s|
-    let I2 : ℝ := ∫ s in a..b, φ s ^ 2
-    have hpoly : ∀ r : ℝ, 0 ≤ (b - a) * r ^ 2 - 2 * I0 * r + I2 := by
-      intro r
-      have hsq_int : IntervalIntegrable (fun s ↦ (|φ s| - r) ^ 2) volume a b := by
-        have hc : ContinuousOn (fun s ↦ (|φ s| - r) ^ 2) (Set.uIcc a b) := by
-          rw [Set.uIcc_of_le hab]
-          exact ((hφ.abs.sub continuousOn_const).pow 2)
-        exact hc.intervalIntegrable
-      have hnonneg : 0 ≤ ∫ s in a..b, (|φ s| - r) ^ 2 :=
-        intervalIntegral.integral_nonneg hab fun s _ ↦ sq_nonneg _
-      have hexp : ∫ s in a..b, (|φ s| - r) ^ 2 =
-          I2 - 2 * r * I0 + r ^ 2 * (b - a) := by
-        have heq : (fun s ↦ (|φ s| - r) ^ 2) =
-            (fun s ↦ φ s ^ 2 - 2 * r * |φ s| + r ^ 2) := by
-          ext s
-          rw [sub_sq, sq_abs]
-          ring
-        rw [heq, intervalIntegral.integral_add ((h2.sub (h1.const_mul (2 * r))))
-          intervalIntegrable_const, intervalIntegral.integral_sub h2 (h1.const_mul (2 * r)),
-          intervalIntegral.integral_const_mul, intervalIntegral.integral_const, smul_eq_mul]
-        dsimp only [I0, I2]
+/-- Spatiotemporal cylinder `Ω × (0, T) ⊆ ℝ^(d + 1)` (`Sec. 2.6`, lines 416–435). -/
+def spatiotemporalDomain {d : ℕ} (Ω : Set (Fin d → ℝ)) (T : ℝ) : Set (Fin (d + 1) → ℝ) :=
+  {z | spatialCoords z ∈ Ω ∧ timeCoord z ∈ Set.Ioo 0 T}
+
+/-- Membership characterization for `spatiotemporalDomain`. -/
+@[simp, grind =]
+theorem mem_spatiotemporalDomain {d : ℕ} {Ω : Set (Fin d → ℝ)} {T : ℝ}
+    {z : Fin (d + 1) → ℝ} :
+    z ∈ spatiotemporalDomain Ω T ↔ spatialCoords z ∈ Ω ∧ timeCoord z ∈ Set.Ioo 0 T :=
+  Iff.rfl
+
+/-- `spatiotemporalDomain Ω T` is open whenever `Ω ⊆ ℝ^d` is open. -/
+theorem isOpen_spatiotemporalDomain {d : ℕ} {Ω : Set (Fin d → ℝ)} (hΩ : IsOpen Ω) (T : ℝ) :
+    IsOpen (spatiotemporalDomain Ω T) := by
+  have h1 : Continuous (spatialCoords (d := d)) :=
+    continuous_pi fun i ↦ continuous_apply i.castSucc
+  have h2 : Continuous (timeCoord (d := d)) := continuous_apply (Fin.last d)
+  exact (hΩ.preimage h1).inter (isOpen_Ioo.preimage h2)
+
+/-- `spatiotemporalDomain Ω T` is bounded whenever `Ω ⊆ ℝ^d` is bounded. -/
+theorem isBounded_spatiotemporalDomain {d : ℕ} {Ω : Set (Fin d → ℝ)}
+    (hΩ : Bornology.IsBounded Ω) (T : ℝ) :
+    Bornology.IsBounded (spatiotemporalDomain Ω T) := by
+  obtain ⟨R₁, hR₁⟩ := hΩ.exists_norm_le
+  refine (Metric.isBounded_iff_subset_closedBall (0 : Fin (d + 1) → ℝ)).mpr
+    ⟨max R₁ |T|, fun z hz ↦ ?_⟩
+  rw [Metric.mem_closedBall, dist_zero_right,
+    pi_norm_le_iff_of_nonneg (le_max_of_le_right (abs_nonneg T))]
+  intro k
+  refine Fin.lastCases ?_ (fun i ↦ ?_) k
+  · have ht : z (Fin.last d) ∈ Set.Ioo 0 T := hz.2
+    have habs : |z (Fin.last d)| ≤ |T| := by
+      rw [abs_of_pos ht.1]
+      exact (ht.2.le).trans (le_abs_self T)
+    simpa [Real.norm_eq_abs] using habs.trans (le_max_right R₁ |T|)
+  · have hsp : ‖spatialCoords z‖ ≤ R₁ := hR₁ (spatialCoords z) hz.1
+    have hcoord : ‖z i.castSucc‖ ≤ ‖spatialCoords z‖ := norm_le_pi_norm (spatialCoords z) i
+    exact (hcoord.trans hsp).trans (le_max_left R₁ |T|)
+
+private lemma tsupport_fderiv_apply_subset {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    [NormedAddCommGroup F] [NormedSpace ℝ F] (ψ : E → F) (v : E) :
+    tsupport (fun x ↦ fderiv ℝ ψ x v) ⊆ tsupport ψ := by
+  refine closure_minimal (fun x hx ↦ ?_) isClosed_closure
+  by_contra hnot
+  have hzero : ψ =ᶠ[𝓝 x] 0 := by
+    filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with y hy
+    exact image_eq_zero_of_notMem_tsupport hy
+  have hf : fderiv ℝ ψ x = 0 := by
+    rw [hzero.fderiv_eq]
+    simp
+  exact hx (by simp [hf])
+
+private lemma tsupport_partialDerivVec_subset {d : ℕ} (α : MultiIndex d)
+    (ψ : (Fin d → ℝ) → ℝ) :
+    tsupport (partialDerivVec ℝ α ψ) ⊆ tsupport ψ := by
+  refine closure_minimal (fun x hx ↦ ?_) isClosed_closure
+  by_contra hnot
+  have hzero : ψ =ᶠ[𝓝 x] 0 := by
+    filter_upwards [isClosed_closure.isOpen_compl.mem_nhds hnot] with y hy
+    exact image_eq_zero_of_notMem_tsupport hy
+  have hpd : partialDerivVec ℝ α ψ x = 0 := by
+    rw [partialDerivVec_congr_of_eventuallyEq hzero α, partialDerivVec_zero_fun]
+  exact hx hpd
+
+private lemma partialDerivVec_single_add_comm {d : ℕ} :
+    ∀ (n : ℕ) (β : MultiIndex d), β.degree = n →
+      ∀ {g : (Fin d → ℝ) → ℝ} {x : Fin d → ℝ} (i : Fin d),
+        ContDiffAt ℝ (β.degree + 1 : ℕ) g x →
+        partialDerivVec ℝ (Pi.single i 1 + β) g x =
+          partialDerivVec ℝ β (fun y ↦ fderiv ℝ g y (Pi.single i 1)) x
+  | 0, β, hdeg, g, x, i, hg => by
+    have hβ0 : β = 0 := MultiIndex.eq_zero_of_degree_eq_zero hdeg
+    subst hβ0
+    rw [add_zero, partialDerivVec_zero]
+    have h0 : partialDerivVec ℝ (0 : MultiIndex d) g = g := funext fun y ↦ partialDerivVec_zero g y
+    have h1 := partialDerivVec_single_add i 0 (by simpa using hg)
+    rwa [h0] at h1
+  | n + 1, β, hdeg, g, x, i, hg => by
+    have hβne : β ≠ 0 := fun h ↦ by simp [h] at hdeg
+    have hex : ∃ j : Fin d, 0 < β j := by
+      by_contra hall
+      push Not at hall
+      exact hβne (funext fun j ↦ Nat.eq_zero_of_le_zero (hall j))
+    rcases hex with ⟨j, hj⟩
+    let γ : MultiIndex d := fun k ↦ if k = j then β k - 1 else β k
+    have hβeq : β = Pi.single j 1 + γ := by
+      ext k
+      by_cases hkj : k = j <;> simp [γ, hkj]
+      omega
+    have hγdeg : γ.degree = n := by
+      have hsum := congrArg MultiIndex.degree hβeq
+      rw [MultiIndex.degree_add, MultiIndex.degree_single, hdeg] at hsum
+      omega
+    have hg_nhds : ∀ᶠ y in 𝓝 x, ContDiffAt ℝ (γ.degree + 1 : ℕ) g y := by
+      have hle : ((γ.degree + 1 : ℕ) : WithTop ℕ∞) ≤ ((β.degree + 1 : ℕ) : WithTop ℕ∞) := by
+        exact_mod_cast (by omega : γ.degree + 1 ≤ β.degree + 1)
+      exact (hg.of_le (m := (γ.degree + 1 : ℕ)) hle).eventually (by simp)
+    have hinner : partialDerivVec ℝ (Pi.single i 1 + γ) g =ᶠ[𝓝 x]
+        partialDerivVec ℝ γ (fun y ↦ fderiv ℝ g y (Pi.single i 1)) := by
+      filter_upwards [hg_nhds] with y hy
+      exact partialDerivVec_single_add_comm n γ hγdeg i hy
+    have hcd_γ1 : ContDiffAt ℝ (γ.degree + 1 : ℕ) (fun y ↦ fderiv ℝ g y (Pi.single i 1)) x := by
+      have hg_fderiv : ContDiffAt ℝ (γ.degree + 1 : ℕ) (fderiv ℝ g) x := by
+        refine hg.fderiv_right (m := (γ.degree + 1 : ℕ)) ?_
+        norm_cast
+        omega
+      exact (ContinuousLinearMap.apply ℝ ℝ (Pi.single i 1)).contDiff.contDiffAt.comp x hg_fderiv
+    have hiγ_deg : (Pi.single i 1 + γ : MultiIndex d).degree + 1 = β.degree + 1 := by
+      rw [MultiIndex.degree_add, MultiIndex.degree_single, hdeg, hγdeg]
+      ring
+    calc partialDerivVec ℝ (Pi.single i 1 + β) g x
+        = partialDerivVec ℝ (Pi.single j 1 + (Pi.single i 1 + γ)) g x := by
+            rw [hβeq, add_left_comm]
+      _ = fderiv ℝ (partialDerivVec ℝ (Pi.single i 1 + γ) g) x (Pi.single j 1) :=
+          partialDerivVec_single_add j (Pi.single i 1 + γ) (hiγ_deg ▸ hg)
+      _ = fderiv ℝ (partialDerivVec ℝ γ (fun y ↦ fderiv ℝ g y (Pi.single i 1))) x
+            (Pi.single j 1) := by rw [hinner.fderiv_eq]
+      _ = partialDerivVec ℝ (Pi.single j 1 + γ) (fun y ↦ fderiv ℝ g y (Pi.single i 1)) x :=
+          (partialDerivVec_single_add j γ hcd_γ1).symm
+      _ = partialDerivVec ℝ β (fun y ↦ fderiv ℝ g y (Pi.single i 1)) x := by rw [← hβeq]
+
+private lemma contDiffOn_partialDerivVec {d : ℕ} {U : Set (Fin d → ℝ)} (hU : IsOpen U)
+    {m : ℕ} {α : MultiIndex d} {g : (Fin d → ℝ) → ℝ}
+    (hg : ContDiffOn ℝ (α.degree + m : ℕ) g U) :
+    ContDiffOn ℝ m (partialDerivVec ℝ α g) U := by
+  have h1 : ContDiffOn ℝ m (iteratedFDeriv ℝ α.degree g) U :=
+    hU.contDiffOn_iff.mpr fun x hx ↦
+      (hg.contDiffAt (hU.mem_nhds hx)).iteratedFDeriv_right
+        (by exact_mod_cast (by omega : m + α.degree ≤ α.degree + m))
+  let eval : ContinuousMultilinearMap ℝ (fun _ : Fin α.degree ↦ (Fin d → ℝ)) ℝ →L[ℝ] ℝ :=
+    ContinuousMultilinearMap.apply ℝ (fun _ : Fin α.degree ↦ (Fin d → ℝ)) ℝ
+      (fun k ↦ Pi.single (α.coordFun k) 1)
+  exact eval.contDiff.comp_contDiffOn h1
+
+private lemma integrable_mul_of_continuousOn_of_compactSupport {d : ℕ} {U : Set (Fin d → ℝ)}
+    (hU : IsOpen U) {ϕ h : (Fin d → ℝ) → ℝ}
+    (hϕ_cont : Continuous ϕ) (hϕ_cpt : HasCompactSupport ϕ) (hϕ_supp : tsupport ϕ ⊆ U)
+    (hh_cont : ContinuousOn h U) :
+    Integrable (fun x ↦ ϕ x * h x) := by
+  have h1 : ContinuousOn (fun x ↦ ϕ x * h x) U := hϕ_cont.continuousOn.mul hh_cont
+  have h2 : ContinuousOn (fun x ↦ ϕ x * h x) (tsupport ϕ)ᶜ := by
+    refine (continuousOn_const (c := (0 : ℝ))).congr fun x hx ↦ ?_
+    simp [image_eq_zero_of_notMem_tsupport hx]
+  have hunion := h1.union_of_isOpen h2 hU isClosed_closure.isOpen_compl
+  have hcov : U ∪ (tsupport ϕ)ᶜ = Set.univ := by
+    ext x
+    simp only [Set.mem_union, Set.mem_compl_iff, Set.mem_univ, iff_true]
+    by_cases hx : x ∈ tsupport ϕ
+    · exact Or.inl (hϕ_supp hx)
+    · exact Or.inr hx
+  rw [hcov] at hunion
+  have hglob : Continuous (fun x ↦ ϕ x * h x) := continuousOn_univ.mp hunion
+  have hcpt : HasCompactSupport (fun x ↦ ϕ x * h x) :=
+    HasCompactSupport.of_support_subset_isCompact hϕ_cpt fun x hx ↦ by
+      by_contra hnot
+      exact hx (by simp [image_eq_zero_of_notMem_tsupport hnot])
+  exact hglob.integrable_of_hasCompactSupport hcpt
+
+private lemma setIntegral_mul_partialDerivVec_eq_aux {d : ℕ} {U : Set (Fin d → ℝ)}
+    (hU : IsOpen U) :
+    ∀ (n : ℕ) (α : MultiIndex d), α.degree = n →
+      ∀ (ψ g : (Fin d → ℝ) → ℝ),
+        ContDiff ℝ α.degree ψ → HasCompactSupport ψ → tsupport ψ ⊆ U →
+        ContDiffOn ℝ α.degree g U →
+        ∫ z in U, ψ z * partialDerivVec ℝ α g z =
+          ∫ z in U, ((-1 : ℝ) ^ α.degree * partialDerivVec ℝ α ψ z) * g z
+  | 0, α, hdeg, ψ, g, _, _, _, _ => by
+    have hα0 : α = 0 := MultiIndex.eq_zero_of_degree_eq_zero hdeg
+    subst hα0
+    simp
+  | n + 1, α, hdeg, ψ, g, hψ, hψ_cpt, hψ_supp, hg => by
+    have hαne : α ≠ 0 := fun h ↦ by simp [h] at hdeg
+    have hex : ∃ i : Fin d, 0 < α i := by
+      by_contra hall
+      push Not at hall
+      exact hαne (funext fun i ↦ Nat.eq_zero_of_le_zero (hall i))
+    rcases hex with ⟨i, hi⟩
+    let β : MultiIndex d := fun k ↦ if k = i then α k - 1 else α k
+    have hαeq : α = Pi.single i 1 + β := by
+      ext k
+      by_cases hki : k = i <;> simp [β, hki]
+      omega
+    have hβdeg : β.degree = n := by
+      have hsum := congrArg MultiIndex.degree hαeq
+      rw [MultiIndex.degree_add, MultiIndex.degree_single, hdeg] at hsum
+      omega
+    let g₁ : (Fin d → ℝ) → ℝ := fun y ↦ fderiv ℝ g y (Pi.single i 1)
+    have hg_n1 : ContDiffOn ℝ (β.degree + 1 : ℕ) g U := by
+      rwa [hβdeg, ← hdeg]
+    have hg₁_cd : ContDiffOn ℝ β.degree g₁ U := by
+      have hf : ContDiffOn ℝ β.degree (fderiv ℝ g) U :=
+        hU.contDiffOn_iff.mpr fun x hx ↦
+          (hg_n1.contDiffAt (hU.mem_nhds hx)).fderiv_right (by norm_cast)
+      exact (ContinuousLinearMap.apply ℝ ℝ (Pi.single i 1)).contDiff.comp_contDiffOn hf
+    have hψ_β : ContDiff ℝ β.degree ψ :=
+      hψ.of_le (by exact_mod_cast (by rw [hβdeg, hdeg]; exact Nat.le_succ n))
+    have heq_g : Set.EqOn (fun z ↦ ψ z * partialDerivVec ℝ α g z)
+        (fun z ↦ ψ z * partialDerivVec ℝ β g₁ z) U := by
+      intro z hz
+      have hcd_at : ContDiffAt ℝ (β.degree + 1 : ℕ) g z := hg_n1.contDiffAt (hU.mem_nhds hz)
+      have hpd := partialDerivVec_single_add_comm n β hβdeg i hcd_at
+      dsimp only
+      rw [← hαeq] at hpd
+      rw [hpd]
+    have hstep1 : ∫ z in U, ψ z * partialDerivVec ℝ α g z =
+        ∫ z in U, ψ z * partialDerivVec ℝ β g₁ z :=
+      setIntegral_congr_fun hU.measurableSet heq_g
+    have hih := setIntegral_mul_partialDerivVec_eq_aux hU n β hβdeg ψ g₁
+      hψ_β hψ_cpt hψ_supp hg₁_cd
+    let φ : (Fin d → ℝ) → ℝ := partialDerivVec ℝ β ψ
+    have hφ_cd1 : ContDiff ℝ 1 φ := by
+      have hψ_cd' : ContDiff ℝ (β.degree + 1 : ℕ) ψ := by
+        rwa [hβdeg, ← hdeg]
+      have hcd := contDiffOn_partialDerivVec (U := Set.univ) isOpen_univ (m := 1) (α := β)
+        (by simpa [contDiffOn_univ] using hψ_cd')
+      exact contDiffOn_univ.mp hcd
+    have hφ_supp : tsupport φ ⊆ U := (tsupport_partialDerivVec_subset β ψ).trans hψ_supp
+    have hφ_cpt : HasCompactSupport φ :=
+      HasCompactSupport.of_support_subset_isCompact hψ_cpt
+        (subset_tsupport φ |>.trans (tsupport_partialDerivVec_subset β ψ))
+    have hset_lhs : ∫ z in U, ((-1 : ℝ) ^ β.degree * φ z) * g₁ z =
+        (-1 : ℝ) ^ β.degree * ∫ z, φ z * fderiv ℝ g z (Pi.single i 1) := by
+      have heq_mul : (fun z ↦ ((-1 : ℝ) ^ β.degree * φ z) * g₁ z) =
+          fun z ↦ (-1 : ℝ) ^ β.degree * (φ z * fderiv ℝ g z (Pi.single i 1)) := by
+        ext z; ring
+      rw [heq_mul, integral_const_mul, setIntegral_eq_integral_of_forall_compl_eq_zero]
+      intro z hz
+      have hz' : z ∉ tsupport φ := fun h ↦ hz (hφ_supp h)
+      simp [image_eq_zero_of_notMem_tsupport hz']
+    have hg_cd1 : ContDiffOn ℝ 1 g U := by
+      refine hg_n1.of_le ?_
+      norm_cast
+      omega
+    have hg_cont : ContinuousOn g U := hg_cd1.continuousOn
+    have hg₁_cont : ContinuousOn g₁ U := hg₁_cd.continuousOn.congr fun _ _ ↦ rfl
+    have hint1 : Integrable (fun z ↦ fderiv ℝ φ z (Pi.single i 1) * g z) :=
+      integrable_mul_of_continuousOn_of_compactSupport hU
+        ((ContinuousLinearMap.apply ℝ ℝ (Pi.single i 1)).continuous.comp
+          (hφ_cd1.continuous_fderiv one_ne_zero))
+        (HasCompactSupport.of_support_subset_isCompact hφ_cpt
+          ((subset_tsupport _).trans (tsupport_fderiv_apply_subset φ (Pi.single i 1))))
+        ((tsupport_fderiv_apply_subset φ (Pi.single i 1)).trans hφ_supp) hg_cont
+    have hint2 : Integrable (fun z ↦ φ z * fderiv ℝ g z (Pi.single i 1)) :=
+      integrable_mul_of_continuousOn_of_compactSupport hU
+        hφ_cd1.continuous hφ_cpt hφ_supp hg₁_cont
+    have hint3 : Integrable (fun z ↦ φ z * g z) :=
+      integrable_mul_of_continuousOn_of_compactSupport hU
+        hφ_cd1.continuous hφ_cpt hφ_supp hg_cont
+    have hibp := integral_mul_fderiv_eq_neg_fderiv_mul_of_integrable
+      (μ := volume) (f := φ) (g := g) (v := Pi.single i 1)
+      hint1 hint2 hint3
+      (fun z _ ↦ (hφ_cd1.differentiable one_ne_zero z))
+      (fun z hz ↦ (hg_cd1.differentiableOn one_ne_zero z (hφ_supp hz)).differentiableAt
+        (hU.mem_nhds (hφ_supp hz)))
+    have hset_rhs : (-1 : ℝ) ^ β.degree * (-∫ z, fderiv ℝ φ z (Pi.single i 1) * g z) =
+        ∫ z in U, ((-1 : ℝ) ^ α.degree * partialDerivVec ℝ α ψ z) * g z := by
+      have hψ_at : ∀ z, ContDiffAt ℝ (β.degree + 1 : ℕ) ψ z := fun z ↦ by
+        have hψ' : ContDiff ℝ (β.degree + 1 : ℕ) ψ := by rwa [hβdeg, ← hdeg]
+        exact hψ'.contDiffAt
+      have heq_f : ∀ z, fderiv ℝ φ z (Pi.single i 1) = partialDerivVec ℝ α ψ z := fun z ↦ by
+        dsimp only [φ]
+        rw [hαeq]
+        exact (partialDerivVec_single_add i β (hψ_at z)).symm
+      simp_rw [heq_f]
+      have hpow : (-1 : ℝ) ^ α.degree = -((-1 : ℝ) ^ β.degree) := by
+        rw [hdeg, hβdeg, pow_succ]
         ring
-      linarith
-    rcases eq_or_lt_of_le (sub_nonneg.mpr hab) with hba0 | hbapos
-    · have haeqb : a = b := by linarith
-      subst haeqb
-      simp
-    · have hbad := hpoly (I0 / (b - a))
-      have hcalc : (b - a) * (I0 / (b - a)) ^ 2 - 2 * I0 * (I0 / (b - a)) + I2 =
-          I2 - I0 ^ 2 / (b - a) := by
-        field_simp [hbapos.ne']
-        ring
-      rw [hcalc] at hbad
-      have hle : I0 ^ 2 / (b - a) ≤ I2 := by linarith
-      have hmul : I0 ^ 2 ≤ I2 * (b - a) := (div_le_iff₀ hbapos).mp hle
-      dsimp only [I0, I2] at hmul
-      linarith
-  have hI0_nn : 0 ≤ ∫ s in a..b, |φ s| :=
-    intervalIntegral.integral_nonneg hab fun s _ ↦ abs_nonneg _
-  have hI2_nn : 0 ≤ ∫ s in a..b, φ s ^ 2 :=
-    intervalIntegral.integral_nonneg hab fun s _ ↦ sq_nonneg _
-  refine (sq_le_sq₀ hI0_nn (mul_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))).mp ?_
-  rw [mul_pow, Real.sq_sqrt (sub_nonneg.mpr hab), Real.sq_sqrt hI2_nn]
-  exact hcs
+      rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := U)
+        (f := fun z ↦ partialDerivVec ℝ α ψ z * g z) (fun z hz ↦ by
+          have hz' : z ∉ tsupport (partialDerivVec ℝ α ψ) :=
+            fun h ↦ hz ((tsupport_partialDerivVec_subset α ψ).trans hψ_supp h)
+          simp [image_eq_zero_of_notMem_tsupport hz'])]
+      rw [← integral_neg, ← integral_const_mul]
+      refine setIntegral_congr_fun hU.measurableSet fun z _ ↦ ?_
+      rw [hpow]
+      ring
+    rw [hstep1, hih, hset_lhs, hibp, hset_rhs]
 
-private theorem gronwall_linear_bound_mul_exp {K g t : ℝ} :
-    g + K * gronwallBound 0 K g t = g * Real.exp (K * t) := by
-  by_cases hK0 : K = 0
-  · simp [hK0, gronwallBound_K0]
-  · rw [gronwallBound_of_K_ne_0 hK0]
-    field_simp [hK0]
-    ring
-
-/-- Integral / `L²`-perturbation trajectory bound (`app:R`, line 1191): under the same ODE
-hypotheses with `0 ≤ K` and continuous vector fields along the trajectories, for every
-`t ∈ Set.Icc 0 T`,
-`‖x₁ t - x₂ t‖ ≤ √t * √(∫ s in 0..t, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) * exp (K * t)`. -/
-theorem ode_trajectory_l2_perturbation_bound {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] {T K : ℝ} (hK : 0 ≤ K) {x₁ x₂ : ℝ → E} {F₁ F₂ : E → E}
-    (hx₀ : x₁ 0 = x₂ 0)
-    (hx₁ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₁ (F₁ (x₁ t)) t)
-    (hx₂ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₂ (F₂ (x₂ t)) t)
-    (hcont₁ : ContinuousOn (fun t ↦ F₁ (x₁ t)) (Set.Icc 0 T))
-    (hcont₂₁ : ContinuousOn (fun t ↦ F₂ (x₁ t)) (Set.Icc 0 T))
-    (hcont₂₂ : ContinuousOn (fun t ↦ F₂ (x₂ t)) (Set.Icc 0 T))
-    (hF₂ : ∀ t ∈ Set.Icc 0 T, ‖F₂ (x₁ t) - F₂ (x₂ t)‖ ≤ K * ‖x₁ t - x₂ t‖) :
-    ∀ t ∈ Set.Icc 0 T,
-      ‖x₁ t - x₂ t‖ ≤
-        Real.sqrt t * Real.sqrt (∫ s in (0 : ℝ)..t, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) *
-          Real.exp (K * t) := by
-  intro t₀ ht₀
-  have ht₀_nn : 0 ≤ t₀ := ht₀.1
-  have hsubIcc : Set.Icc 0 t₀ ⊆ Set.Icc 0 T := Set.Icc_subset_Icc_right ht₀.2
-  have hcont_x : ContinuousOn (fun s ↦ x₁ s - x₂ s) (Set.Icc 0 t₀) :=
-    ContinuousOn.sub (fun s hs ↦ (hx₁ s (hsubIcc hs)).continuousAt.continuousWithinAt)
-      (fun s hs ↦ (hx₂ s (hsubIcc hs)).continuousAt.continuousWithinAt)
-  have hcont_err : ContinuousOn (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖) (Set.Icc 0 t₀) :=
-    ((hcont₁.mono hsubIcc).sub (hcont₂₁.mono hsubIcc)).norm
-  have hcont_diff : ContinuousOn (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₂ s)‖) (Set.Icc 0 t₀) :=
-    ((hcont₁.mono hsubIcc).sub (hcont₂₂.mono hsubIcc)).norm
-  have hcont_normx : ContinuousOn (fun s ↦ ‖x₁ s - x₂ s‖) (Set.Icc 0 t₀) :=
-    hcont_x.norm
-  have hint_diff : ∀ s ∈ Set.Icc 0 t₀,
-      IntervalIntegrable (fun u ↦ ‖F₁ (x₁ u) - F₂ (x₂ u)‖) volume 0 s := fun s hs ↦ by
-    have hs_sub : Set.uIcc 0 s ⊆ Set.Icc 0 t₀ := by
-      rw [Set.uIcc_of_le hs.1]
-      exact Set.Icc_subset_Icc_right hs.2
-    exact (hcont_diff.mono hs_sub).intervalIntegrable
-  have hB_cont : ContinuousOn (fun s ↦ ∫ u in (0 : ℝ)..s, ‖F₁ (x₁ u) - F₂ (x₂ u)‖)
-      (Set.Icc 0 t₀) := by
-    have hint_t₀ : IntervalIntegrable (fun u ↦ ‖F₁ (x₁ u) - F₂ (x₂ u)‖) volume 0 t₀ :=
-      hint_diff t₀ ⟨ht₀_nn, le_rfl⟩
-    have hprim := intervalIntegral.continuousOn_primitive_interval' hint_t₀
-      (Set.left_mem_uIcc)
-    rw [Set.uIcc_of_le ht₀_nn] at hprim
-    exact hprim
-  have hB_deriv : ∀ s ∈ Set.Ico 0 t₀,
-      HasDerivWithinAt (fun r ↦ ∫ u in (0 : ℝ)..r, ‖F₁ (x₁ u) - F₂ (x₂ u)‖)
-        ‖F₁ (x₁ s) - F₂ (x₂ s)‖ (Set.Ici s) s := by
-    intro s hs
-    have : Fact (s ∈ Set.Icc 0 t₀) := ⟨Set.Ico_subset_Icc_self hs⟩
-    have hIcc : HasDerivWithinAt (fun r ↦ ∫ u in (0 : ℝ)..r, ‖F₁ (x₁ u) - F₂ (x₂ u)‖)
-        ‖F₁ (x₁ s) - F₂ (x₂ s)‖ (Set.Icc 0 t₀) s :=
-      intervalIntegral.integral_hasDerivWithinAt_right
-        (hint_diff s (Set.Ico_subset_Icc_self hs))
-        (hcont_diff.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc s)
-        (hcont_diff.continuousWithinAt (Set.Ico_subset_Icc_self hs))
-    exact hIcc.mono_of_mem_nhdsWithin
-      (Filter.mem_of_superset (Ico_mem_nhdsGE hs.2) fun u hu ↦ ⟨hs.1.trans hu.1, hu.2.le⟩)
-  have hnorm_le_int : ∀ s ∈ Set.Icc 0 t₀,
-      ‖x₁ s - x₂ s‖ ≤ ∫ u in (0 : ℝ)..s, ‖F₁ (x₁ u) - F₂ (x₂ u)‖ := by
-    refine image_norm_le_of_norm_deriv_right_le_deriv_boundary' hcont_x ?_ ?_ hB_cont hB_deriv
-      fun _ _ ↦ le_rfl
-    · intro s hs
-      exact ((hx₁ s (hsubIcc (Set.Ico_subset_Icc_self hs))).sub
-        (hx₂ s (hsubIcc (Set.Ico_subset_Icc_self hs)))).hasDerivWithinAt
-    · simp [hx₀]
-  let g : ℝ → ℝ := fun s ↦ ∫ u in (0 : ℝ)..s, ‖F₁ (x₁ u) - F₂ (x₁ u)‖
-  let I : ℝ → ℝ := fun s ↦ ∫ u in (0 : ℝ)..s, ‖x₁ u - x₂ u‖
-  have hint_err : ∀ s ∈ Set.Icc 0 t₀,
-      IntervalIntegrable (fun u ↦ ‖F₁ (x₁ u) - F₂ (x₁ u)‖) volume 0 s := fun s hs ↦ by
-    have hs_sub : Set.uIcc 0 s ⊆ Set.Icc 0 t₀ := by
-      rw [Set.uIcc_of_le hs.1]
-      exact Set.Icc_subset_Icc_right hs.2
-    exact (hcont_err.mono hs_sub).intervalIntegrable
-  have hint_normx : ∀ s ∈ Set.Icc 0 t₀,
-      IntervalIntegrable (fun u ↦ ‖x₁ u - x₂ u‖) volume 0 s := fun s hs ↦ by
-    have hs_sub : Set.uIcc 0 s ⊆ Set.Icc 0 t₀ := by
-      rw [Set.uIcc_of_le hs.1]
-      exact Set.Icc_subset_Icc_right hs.2
-    exact (hcont_normx.mono hs_sub).intervalIntegrable
-  have hstep_le : ∀ s ∈ Set.Icc 0 t₀, ‖x₁ s - x₂ s‖ ≤ g s + K * I s := by
-    intro s hs
-    have htri_int : ∫ u in (0 : ℝ)..s, ‖F₁ (x₁ u) - F₂ (x₂ u)‖ ≤
-        ∫ u in (0 : ℝ)..s, (‖F₁ (x₁ u) - F₂ (x₁ u)‖ + K * ‖x₁ u - x₂ u‖) := by
-      refine intervalIntegral.integral_mono_on hs.1 (hint_diff s hs)
-        ((hint_err s hs).add ((hint_normx s hs).const_mul K)) fun u hu ↦ ?_
-      have htri : ‖F₁ (x₁ u) - F₂ (x₂ u)‖ ≤
-          ‖F₁ (x₁ u) - F₂ (x₁ u)‖ + ‖F₂ (x₁ u) - F₂ (x₂ u)‖ :=
-        norm_sub_le_norm_sub_add_norm_sub _ (F₂ (x₁ u)) _
-      have huT : u ∈ Set.Icc 0 T := hsubIcc ⟨hu.1, hu.2.trans hs.2⟩
-      linarith [hF₂ u huT]
-    have hlin : ∫ u in (0 : ℝ)..s, (‖F₁ (x₁ u) - F₂ (x₁ u)‖ + K * ‖x₁ u - x₂ u‖) =
-        g s + K * I s := by
-      rw [intervalIntegral.integral_add (hint_err s hs) ((hint_normx s hs).const_mul K),
-        intervalIntegral.integral_const_mul]
-    exact (hnorm_le_int s hs).trans (htri_int.trans_eq hlin)
-  have hg_mono : ∀ s ∈ Set.Icc 0 t₀, g s ≤ g t₀ := by
-    intro s hs
-    have hdiff : g t₀ - g s = ∫ u in s..t₀, ‖F₁ (x₁ u) - F₂ (x₁ u)‖ := by
-      dsimp [g]
-      have hadd := intervalIntegral.integral_add_adjacent_intervals
-        (hint_err s hs)
-        (by
-          have hs_sub : Set.uIcc s t₀ ⊆ Set.Icc 0 t₀ := by
-            rw [Set.uIcc_of_le hs.2]
-            exact Set.Icc_subset_Icc_left hs.1
-          exact (hcont_err.mono hs_sub).intervalIntegrable)
-      linarith
-    have hnn : 0 ≤ ∫ u in s..t₀, ‖F₁ (x₁ u) - F₂ (x₁ u)‖ :=
-      intervalIntegral.integral_nonneg hs.2 fun _ _ ↦ norm_nonneg _
-    linarith
-  have hI_cont : ContinuousOn I (Set.Icc 0 t₀) := by
-    have hprim := intervalIntegral.continuousOn_primitive_interval'
-      (hint_normx t₀ ⟨ht₀_nn, le_rfl⟩) Set.left_mem_uIcc
-    rw [Set.uIcc_of_le ht₀_nn] at hprim
-    exact hprim
-  have hI_deriv : ∀ s ∈ Set.Ico 0 t₀,
-      HasDerivWithinAt I ‖x₁ s - x₂ s‖ (Set.Ici s) s := by
-    intro s hs
-    have : Fact (s ∈ Set.Icc 0 t₀) := ⟨Set.Ico_subset_Icc_self hs⟩
-    have hIcc : HasDerivWithinAt I ‖x₁ s - x₂ s‖ (Set.Icc 0 t₀) s :=
-      intervalIntegral.integral_hasDerivWithinAt_right
-        (hint_normx s (Set.Ico_subset_Icc_self hs))
-        (hcont_normx.stronglyMeasurableAtFilter_nhdsWithin measurableSet_Icc s)
-        (hcont_normx.continuousWithinAt (Set.Ico_subset_Icc_self hs))
-    exact hIcc.mono_of_mem_nhdsWithin
-      (Filter.mem_of_superset (Ico_mem_nhdsGE hs.2) fun u hu ↦ ⟨hs.1.trans hu.1, hu.2.le⟩)
-  have hI_gron : I t₀ ≤ gronwallBound 0 K (g t₀) t₀ := by
-    have hgron := le_gronwallBound_of_liminf_deriv_right_le
-      (f := I) (f' := fun s ↦ ‖x₁ s - x₂ s‖) (δ := 0) (K := K) (ε := g t₀)
-      (a := 0) (b := t₀) hI_cont
-      (fun s hs _ hr ↦ (hI_deriv s hs).liminf_right_slope_le hr)
-      (by simp [I])
-      (fun s hs ↦ by
-        have h1 := hstep_le s (Set.Ico_subset_Icc_self hs)
-        have h2 := hg_mono s (Set.Ico_subset_Icc_self hs)
-        linarith)
-      t₀ ⟨ht₀_nn, le_rfl⟩
-    simpa [sub_zero] using hgron
-  have hmain_g : ‖x₁ t₀ - x₂ t₀‖ ≤ g t₀ * Real.exp (K * t₀) := by
-    calc ‖x₁ t₀ - x₂ t₀‖
-        ≤ g t₀ + K * I t₀ := hstep_le t₀ ⟨ht₀_nn, le_rfl⟩
-      _ ≤ g t₀ + K * gronwallBound 0 K (g t₀) t₀ := by
-          gcongr
-      _ = g t₀ * Real.exp (K * t₀) := gronwall_linear_bound_mul_exp
-  have hcs : g t₀ ≤ Real.sqrt t₀ * Real.sqrt (∫ s in (0 : ℝ)..t₀, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) := by
-    have hcs0 := intervalIntegral_norm_le_sqrt_mul_sqrt_sq ht₀_nn
-      (φ := fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖) hcont_err
-    have habs : (fun s ↦ |‖F₁ (x₁ s) - F₂ (x₁ s)‖|) = (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖) := by
-      ext s
-      exact abs_of_nonneg (norm_nonneg _)
-    have hsq : (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) =
-        (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) := rfl
-    simpa only [g, sub_zero, habs, hsq] using hcs0
-  calc ‖x₁ t₀ - x₂ t₀‖
-      ≤ g t₀ * Real.exp (K * t₀) := hmain_g
-    _ ≤ (Real.sqrt t₀ * Real.sqrt (∫ s in (0 : ℝ)..t₀, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2)) *
-          Real.exp (K * t₀) := by
-        gcongr
-
-/-- Uniform `L²[0, T]` perturbation bound (`app:R`, line 1191): for every `t ∈ Set.Icc 0 T`,
-`‖x₁ t - x₂ t‖ ≤ √t * √(∫ s in 0..T, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) * exp (K * t)`. -/
-theorem ode_trajectory_l2_perturbation_bound_total {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] {T K : ℝ} (hK : 0 ≤ K) {x₁ x₂ : ℝ → E} {F₁ F₂ : E → E}
-    (hx₀ : x₁ 0 = x₂ 0)
-    (hx₁ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₁ (F₁ (x₁ t)) t)
-    (hx₂ : ∀ t ∈ Set.Icc 0 T, HasDerivAt x₂ (F₂ (x₂ t)) t)
-    (hcont₁ : ContinuousOn (fun t ↦ F₁ (x₁ t)) (Set.Icc 0 T))
-    (hcont₂₁ : ContinuousOn (fun t ↦ F₂ (x₁ t)) (Set.Icc 0 T))
-    (hcont₂₂ : ContinuousOn (fun t ↦ F₂ (x₂ t)) (Set.Icc 0 T))
-    (hF₂ : ∀ t ∈ Set.Icc 0 T, ‖F₂ (x₁ t) - F₂ (x₂ t)‖ ≤ K * ‖x₁ t - x₂ t‖) :
-    ∀ t ∈ Set.Icc 0 T,
-      ‖x₁ t - x₂ t‖ ≤
-        Real.sqrt t * Real.sqrt (∫ s in (0 : ℝ)..T, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) *
-          Real.exp (K * t) := by
-  intro t ht
-  have hbase := ode_trajectory_l2_perturbation_bound hK hx₀ hx₁ hx₂ hcont₁ hcont₂₁ hcont₂₂ hF₂ t ht
-  have hsq_cont : ContinuousOn (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) (Set.Icc 0 T) :=
-    ((hcont₁.sub hcont₂₁).norm).pow 2
-  have h1 : IntervalIntegrable (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) volume 0 t := by
-    refine (hsq_cont.mono ?_).intervalIntegrable
-    rw [Set.uIcc_of_le ht.1]
-    exact Set.Icc_subset_Icc_right ht.2
-  have h2 : IntervalIntegrable (fun s ↦ ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) volume t T := by
-    refine (hsq_cont.mono ?_).intervalIntegrable
-    rw [Set.uIcc_of_le ht.2]
-    exact Set.Icc_subset_Icc_left ht.1
-  have hadd := intervalIntegral.integral_add_adjacent_intervals h1 h2
-  have hnn : 0 ≤ ∫ s in t..T, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2 :=
-    intervalIntegral.integral_nonneg ht.2 fun _ _ ↦ sq_nonneg _
-  have hle_int : ∫ s in (0 : ℝ)..t, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2 ≤
-      ∫ s in (0 : ℝ)..T, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2 := by linarith
-  have hsqrt_le : Real.sqrt (∫ s in (0 : ℝ)..t, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) ≤
-      Real.sqrt (∫ s in (0 : ℝ)..T, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) :=
-    Real.sqrt_le_sqrt hle_int
-  calc ‖x₁ t - x₂ t‖
-      ≤ Real.sqrt t * Real.sqrt (∫ s in (0 : ℝ)..t, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) *
-          Real.exp (K * t) := hbase
-    _ ≤ Real.sqrt t * Real.sqrt (∫ s in (0 : ℝ)..T, ‖F₁ (x₁ s) - F₂ (x₁ s)‖ ^ 2) *
-          Real.exp (K * t) := by
-        gcongr
-
-end GronwallRecovery
-
-section ZSindy
-
-variable {m n : Type*} [Fintype m]
-
-/-- Inner-product representation `ssRegSub D S y = ⟪y, dictProj D S y⟫_ℝ`. -/
-theorem ssRegSub_eq_inner (D : Matrix m n ℝ) (S : Finset n) (y : EuclideanSpace ℝ m) :
-    ssRegSub D S y = ⟪y, dictProj D S y⟫_ℝ := by
-  simpa [ssRegSub_def, ssRegTotal_def, dictProj_def, fullProj_def] using
-    ssRegTotal_eq_inner (subDict D S) y
-
-/-- Residual norm splitting `‖y - dictProj D S y‖² = ‖y‖² - ssRegSub D S y`. -/
-theorem norm_sq_sub_dictProj_eq_sub_ssRegSub (D : Matrix m n ℝ) (S : Finset n)
-    (y : EuclideanSpace ℝ m) :
-    ‖y - dictProj D S y‖ ^ 2 = ‖y‖ ^ 2 - ssRegSub D S y := by
-  have horth : ⟪y - dictProj D S y, dictProj D S y⟫_ℝ = 0 := by
-    rw [dictProj_def]
-    exact (Matrix.colSubspace (subDict D S)).starProjection_inner_eq_zero y _
-      (Submodule.starProjection_apply_mem _ _)
-  have hdecomp : y = (y - dictProj D S y) + dictProj D S y := (sub_add_cancel y _).symm
-  have hpyth : ‖y‖ ^ 2 = ‖y - dictProj D S y‖ ^ 2 + ‖dictProj D S y‖ ^ 2 := by
-    conv_lhs => rw [hdecomp]
-    rw [norm_add_sq_real, horth]
-    ring
-  rw [ssRegSub_def]
-  linarith
-
-/-- Residual norm splitting `‖y - dictProj D S y‖² = ‖y‖² - ⟪y, dictProj D S y⟫_ℝ`. -/
-theorem norm_sq_sub_dictProj_eq_sub_inner (D : Matrix m n ℝ) (S : Finset n)
-    (y : EuclideanSpace ℝ m) :
-    ‖y - dictProj D S y‖ ^ 2 = ‖y‖ ^ 2 - ⟪y, dictProj D S y⟫_ℝ := by
-  rw [norm_sq_sub_dictProj_eq_sub_ssRegSub, ssRegSub_eq_inner]
-
-section ZSindyGram
-
-variable [DecidableEq n]
-
-/-- Gram-inverse quadratic form representation of `ssRegSub` (`app2-Z`, lines 1368, 1389):
-under `FullColumnRank (subDict D S)`,
-`ssRegSub D S y` equals `((subDict D S)ᵀ *ᵥ y.ofLp) ⬝ᵥ` applied to
-`((subDict D S)ᵀ * subDict D S)⁻¹ *ᵥ ((subDict D S)ᵀ *ᵥ y.ofLp)`. -/
-theorem ssRegSub_eq_gram_inv_quadForm {D : Matrix m n ℝ} {S : Finset n}
-    (hS : FullColumnRank (subDict D S)) (y : EuclideanSpace ℝ m) :
-    ssRegSub D S y =
-      ((subDict D S)ᵀ *ᵥ y.ofLp) ⬝ᵥ
-        (((subDict D S)ᵀ * subDict D S)⁻¹ *ᵥ ((subDict D S)ᵀ *ᵥ y.ofLp)) := by
-  have hpd : (Matrix.colGram (subDict D S)).PosDef :=
-    (fullColumnRank_iff_colGram_posDef (subDict D S)).mp hS
-  have hpinv : Matrix.pinv (subDict D S) =
-      ((subDict D S)ᵀ * subDict D S)⁻¹ * (subDict D S)ᵀ := by
-    simpa [Matrix.colGram_def] using Matrix.pinv_eq_inv_colGram_mul_transpose hpd
-  have htot : ssRegSub D S y = ssRegTotal (subDict D S) y := by
-    rw [ssRegSub_def, ssRegTotal_def, dictProj_def, fullProj_def]
-  rw [htot, ssRegTotal_eq_pinv_dotProduct, hpinv, ← Matrix.mulVec_mulVec, dotProduct_comm]
-
-/-- Z-SINDy free energy `F_S` of a sub-dictionary `S` (`app2-Z`, line 1366). -/
-def zSindyFreeEnergy (D : Matrix m n ℝ) (y : EuclideanSpace ℝ m)
-    (Z₀ ρ lam T dt : ℝ) (S : Finset n) : ℝ :=
-  -Real.log Z₀ - (S.card : ℝ) / 2 * Real.log (2 * Real.pi * ρ ^ 2) +
-    (1 / 2) * Real.log (Matrix.det ((subDict D S)ᵀ * subDict D S)) -
-    (1 / (2 * ρ ^ 2)) *
-      (((subDict D S)ᵀ *ᵥ y.ofLp) ⬝ᵥ
-        (((subDict D S)ᵀ * subDict D S)⁻¹ *ᵥ ((subDict D S)ᵀ *ᵥ y.ofLp))) +
-    lam * (T / dt) * (S.card : ℝ)
-
-/-- Definitional equation for `zSindyFreeEnergy`. -/
-theorem zSindyFreeEnergy_def (D : Matrix m n ℝ) (y : EuclideanSpace ℝ m)
-    (Z₀ ρ lam T dt : ℝ) (S : Finset n) :
-    zSindyFreeEnergy D y Z₀ ρ lam T dt S =
-      -Real.log Z₀ - (S.card : ℝ) / 2 * Real.log (2 * Real.pi * ρ ^ 2) +
-        (1 / 2) * Real.log (Matrix.det ((subDict D S)ᵀ * subDict D S)) -
-        (1 / (2 * ρ ^ 2)) *
-          (((subDict D S)ᵀ *ᵥ y.ofLp) ⬝ᵥ
-            (((subDict D S)ᵀ * subDict D S)⁻¹ *ᵥ ((subDict D S)ᵀ *ᵥ y.ofLp))) +
-        lam * (T / dt) * (S.card : ℝ) := by rfl
-
-/-- Residual-error form of the Z-SINDy free energy (`app2-Z`, lines 1371–1375): under
-`FullColumnRank (subDict D S)` and `ρ ≠ 0`, `zSindyFreeEnergy` equals an affine rescaling of
-`‖y - dictProj D S y‖² + c₁ |S| + c₂ log det (D_Sᵀ D_S)`. -/
-theorem zSindy_freeEnergy_eq_residual_form {D : Matrix m n ℝ} {S : Finset n}
-    (hS : FullColumnRank (subDict D S)) (y : EuclideanSpace ℝ m)
-    (Z₀ : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) (lam T dt : ℝ) :
-    zSindyFreeEnergy D y Z₀ ρ lam T dt S =
-      (-Real.log Z₀ - ‖y‖ ^ 2 / (2 * ρ ^ 2)) +
-        (1 / (2 * ρ ^ 2)) *
-          (‖y - dictProj D S y‖ ^ 2 +
-            (2 * ρ ^ 2 * (lam * (T / dt) - (1 / 2) * Real.log (2 * Real.pi * ρ ^ 2))) *
-              (S.card : ℝ) +
-            ρ ^ 2 * Real.log (Matrix.det ((subDict D S)ᵀ * subDict D S))) := by
-  have hgram := ssRegSub_eq_gram_inv_quadForm hS y
-  have hres := norm_sq_sub_dictProj_eq_sub_ssRegSub D S y
-  rw [zSindyFreeEnergy_def, ← hgram, hres]
-  field_simp [hρ]
-  ring
-
-/-- Pairwise minimization equivalence between `zSindyFreeEnergy` and the residual objective
-`‖y - dictProj D S y‖² + c₁ |S| + c₂ log det (D_Sᵀ D_S)` (`app2-Z`, line 1374). -/
-theorem zSindy_freeEnergy_le_iff_residual {D : Matrix m n ℝ} {S₁ S₂ : Finset n}
-    (hS₁ : FullColumnRank (subDict D S₁)) (hS₂ : FullColumnRank (subDict D S₂))
-    (y : EuclideanSpace ℝ m) (Z₀ : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) (lam T dt : ℝ) :
-    let c₁ := 2 * ρ ^ 2 * (lam * (T / dt) - (1 / 2) * Real.log (2 * Real.pi * ρ ^ 2))
-    let c₂ := ρ ^ 2
-    zSindyFreeEnergy D y Z₀ ρ lam T dt S₁ ≤ zSindyFreeEnergy D y Z₀ ρ lam T dt S₂ ↔
-      ‖y - dictProj D S₁ y‖ ^ 2 + c₁ * (S₁.card : ℝ) +
-          c₂ * Real.log (Matrix.det ((subDict D S₁)ᵀ * subDict D S₁)) ≤
-        ‖y - dictProj D S₂ y‖ ^ 2 + c₁ * (S₂.card : ℝ) +
-          c₂ * Real.log (Matrix.det ((subDict D S₂)ᵀ * subDict D S₂)) := by
-  intro c₁ c₂
-  rw [zSindy_freeEnergy_eq_residual_form hS₁ y Z₀ hρ lam T dt,
-    zSindy_freeEnergy_eq_residual_form hS₂ y Z₀ hρ lam T dt]
-  have hpos : 0 < (1 : ℝ) / (2 * ρ ^ 2) := by positivity
-  rw [add_le_add_iff_left, mul_le_mul_iff_right₀ hpos]
-
-/-- Pairwise equivalence between minimizing `zSindyFreeEnergy` and maximizing
-`⟪y, dictProj D S y⟫_ℝ - c₁ |S| - c₂ log det (D_Sᵀ D_S)` (`app2-Z`, lines 1371–1372). -/
-theorem zSindy_freeEnergy_le_iff_projected {D : Matrix m n ℝ} {S₁ S₂ : Finset n}
-    (hS₁ : FullColumnRank (subDict D S₁)) (hS₂ : FullColumnRank (subDict D S₂))
-    (y : EuclideanSpace ℝ m) (Z₀ : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) (lam T dt : ℝ) :
-    let c₁ := 2 * ρ ^ 2 * (lam * (T / dt) - (1 / 2) * Real.log (2 * Real.pi * ρ ^ 2))
-    let c₂ := ρ ^ 2
-    zSindyFreeEnergy D y Z₀ ρ lam T dt S₁ ≤ zSindyFreeEnergy D y Z₀ ρ lam T dt S₂ ↔
-      ⟪y, dictProj D S₂ y⟫_ℝ - c₁ * (S₂.card : ℝ) -
-          c₂ * Real.log (Matrix.det ((subDict D S₂)ᵀ * subDict D S₂)) ≤
-        ⟪y, dictProj D S₁ y⟫_ℝ - c₁ * (S₁.card : ℝ) -
-          c₂ * Real.log (Matrix.det ((subDict D S₁)ᵀ * subDict D S₁)) := by
-  intro c₁ c₂
-  have hres := zSindy_freeEnergy_le_iff_residual hS₁ hS₂ y Z₀ hρ lam T dt
-  dsimp only at hres
-  rw [hres, norm_sq_sub_dictProj_eq_sub_inner, norm_sq_sub_dictProj_eq_sub_inner]
-  dsimp only [c₁, c₂]
-  constructor <;> intro h <;> linarith
-
-/-- Global `IsMinOn`/`IsMaxOn` equivalence for Z-SINDy free energy over full-column-rank
-sub-dictionaries (`app2-Z`, lines 1371–1375). -/
-theorem zSindy_freeEnergy_isMinOn_iff_isMaxOn (D : Matrix m n ℝ) (y : EuclideanSpace ℝ m)
-    (Z₀ : ℝ) {ρ : ℝ} (hρ : ρ ≠ 0) (lam T dt : ℝ) (S : Finset n)
-    (hS : FullColumnRank (subDict D S)) :
-    let ℱ : Set (Finset n) := {T : Finset n | FullColumnRank (subDict D T)}
-    let c₁ := 2 * ρ ^ 2 * (lam * (T / dt) - (1 / 2) * Real.log (2 * Real.pi * ρ ^ 2))
-    let c₂ := ρ ^ 2
-    IsMinOn (zSindyFreeEnergy D y Z₀ ρ lam T dt) ℱ S ↔
-      IsMaxOn (fun A : Finset n ↦ ⟪y, dictProj D A y⟫_ℝ - c₁ * (A.card : ℝ) -
-        c₂ * Real.log (Matrix.det ((subDict D A)ᵀ * subDict D A))) ℱ S := by
-  intro ℱ c₁ c₂
-  constructor
-  · intro hmin A hA
-    exact (zSindy_freeEnergy_le_iff_projected hS hA y Z₀ hρ lam T dt).mp (hmin hA)
-  · intro hmax A hA
-    exact (zSindy_freeEnergy_le_iff_projected hS hA y Z₀ hρ lam T dt).mpr (hmax hA)
-
-/-- Gram-inverse form of the Z-SINDy projected tradeoff objective (`app2-Z`, lines 1388–1389):
-when `FullColumnRank (subDict D S)`,
-`⟪y, dictProj D S y⟫_ℝ - lam * |S|` equals
-`((subDict D S)ᵀ *ᵥ y.ofLp) ⬝ᵥ (((subDict D S)ᵀ * subDict D S)⁻¹ *ᵥ ((subDict D S)ᵀ *ᵥ y.ofLp))`
-minus `lam * |S|`. -/
-theorem zSindy_tradeoff_gram_inv_eq {D : Matrix m n ℝ} {S : Finset n}
-    (hS : FullColumnRank (subDict D S)) (y : EuclideanSpace ℝ m) (lam : ℝ) :
-    ⟪y, dictProj D S y⟫_ℝ - lam * (S.card : ℝ) =
-      ((subDict D S)ᵀ *ᵥ y.ofLp) ⬝ᵥ
-        (((subDict D S)ᵀ * subDict D S)⁻¹ *ᵥ ((subDict D S)ᵀ *ᵥ y.ofLp)) - lam * (S.card : ℝ) := by
-  rw [← ssRegSub_eq_inner, ssRegSub_eq_gram_inv_quadForm hS y]
-
-end ZSindyGram
-
-section ZSindyTradeoff
-
-variable [Fintype n]
-
-/-- Sparsity-accuracy tradeoff identity when `y ∈ Matrix.colSubspace D` (`app2-Z`, lines
-1382–1384, repairing the sign slip `+ λ |S|` in line 1384):
-`‖(fullProj D - dictProj D S) y‖² + lam * |S| = ‖y‖² - (⟪y, dictProj D S y⟫_ℝ - lam * |S|)`. -/
-theorem zSindy_tradeoff_sq_eq {D : Matrix m n ℝ} {y : EuclideanSpace ℝ m}
-    (hy : y ∈ Matrix.colSubspace D) (S : Finset n) (lam : ℝ) :
-    ‖(fullProj D - dictProj D S) y‖ ^ 2 + lam * (S.card : ℝ) =
-      ‖y‖ ^ 2 - (⟪y, dictProj D S y⟫_ℝ - lam * (S.card : ℝ)) := by
-  have hfull : fullProj D y = y := by
-    rw [fullProj_def]
-    exact (Matrix.colSubspace D).starProjection_eq_self_iff.mpr hy
-  rw [sub_apply, hfull, norm_sq_sub_dictProj_eq_sub_inner]
-  ring
-
-/-- Pairwise minimization-maximization equivalence for the Z-SINDy sparsity tradeoff (`app2-Z`,
-lines 1382–1389). -/
-theorem zSindy_tradeoff_le_iff {D : Matrix m n ℝ} {y : EuclideanSpace ℝ m}
-    (hy : y ∈ Matrix.colSubspace D) (S₁ S₂ : Finset n) (lam : ℝ) :
-    ‖(fullProj D - dictProj D S₁) y‖ ^ 2 + lam * (S₁.card : ℝ) ≤
-        ‖(fullProj D - dictProj D S₂) y‖ ^ 2 + lam * (S₂.card : ℝ) ↔
-      ⟪y, dictProj D S₂ y⟫_ℝ - lam * (S₂.card : ℝ) ≤
-        ⟪y, dictProj D S₁ y⟫_ℝ - lam * (S₁.card : ℝ) := by
-  rw [zSindy_tradeoff_sq_eq hy S₁ lam, zSindy_tradeoff_sq_eq hy S₂ lam]
-  constructor <;> intro h <;> linarith
-
-end ZSindyTradeoff
-
-end ZSindy
-
-section OmpIdentities
-
-variable {m n : Type*} [Fintype m]
-
-/-- Signed symmetry of the orthogonal residual projector (`app2-OMP`, `\eqref{app:C-1}`):
-`⟪colVec D i, y - dictProj D S y⟫_ℝ = ⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ`. -/
-theorem inner_colVec_sub_dictProj_eq (D : Matrix m n ℝ) (S : Finset n) (i : n)
-    (y : EuclideanSpace ℝ m) :
-    ⟪colVec D i, y - dictProj D S y⟫_ℝ = ⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ := by
-  rw [inner_sub_right, inner_sub_left, dictProj_def,
-    Submodule.inner_starProjection_left_eq_right]
-
-/-- OMP correlation identity (`app2-OMP`, `\eqref{app:C-1}`, line 1414):
-`|⟪colVec D i, y - dictProj D S y⟫_ℝ| = |⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ|`. -/
-theorem omp_inner_residual_eq (D : Matrix m n ℝ) (S : Finset n) (i : n)
-    (y : EuclideanSpace ℝ m) :
-    |⟪colVec D i, y - dictProj D S y⟫_ℝ| = |⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ| := by
-  rw [inner_colVec_sub_dictProj_eq]
-
-section OmpDecidable
-
-variable [DecidableEq n]
-
-/-- Bridge between `itemScore (subDict D (insert i S))` and the projection-difference norm
-`‖(dictProj D (insert i S) - dictProj D S) y‖` when `i ∉ S`. -/
-theorem itemScore_subDict_insert_mul_norm {D : Matrix m n ℝ} {S : Finset n} {i : n}
-    (hi : i ∉ S) {y : EuclideanSpace ℝ m} (hy : y ≠ 0) :
-    itemScore (subDict D (insert i S)) ⟨i, Finset.mem_insert_self i S⟩ y * ‖y‖ =
-      ‖(dictProj D (insert i S) - dictProj D S) y‖ := by
-  let T := insert i S
-  let idx : T := ⟨i, Finset.mem_insert_self i S⟩
-  have hcol : ∀ (x : n) (hx : x ∈ T), colVec (subDict D T) ⟨x, hx⟩ = colVec D x := by
-    intro x hx
-    ext r
-    simp [T]
-  have hfullT : fullProj (subDict D T) = dictProj D T := by
-    rw [fullProj_def, dictProj_def]
-  have heraseT : dictProj (subDict D T) (Finset.univ \ {idx}) = dictProj D S := by
-    rw [dictProj_def, dictProj_def]
-    congr 1
-    rw [colSubspace_subDict_eq_span, colSubspace_subDict_eq_span]
-    congr 1
-    ext v
-    simp only [Set.mem_image, Finset.mem_coe, Finset.mem_sdiff, Finset.mem_univ, true_and,
-      Finset.mem_singleton, Subtype.exists]
-    constructor
-    · rintro ⟨x, hxT, hne, rfl⟩
-      have hxne : x ≠ i := fun h ↦ hne (Subtype.ext h)
-      have hxS : x ∈ S := (Finset.mem_insert.mp hxT).resolve_left hxne
-      exact ⟨x, hxS, (hcol x hxT).symm⟩
-    · rintro ⟨x, hxS, rfl⟩
-      have hxT : x ∈ T := Finset.mem_insert_of_mem hxS
-      have hne : (⟨x, hxT⟩ : T) ≠ idx := by
-        intro h
-        have hx' : x = i := congrArg Subtype.val h
-        exact hi (hx' ▸ hxS)
-      exact ⟨x, hxT, hne, hcol x hxT⟩
-  rw [itemScore_def, dictScore_def, hfullT, heraseT]
-  have hypos : 0 < ‖y‖ := norm_pos_iff.mpr hy
-  exact div_mul_cancel₀ _ hypos.ne'
-
-/-- OMP residual-correlation identity (`app2-OMP`, `\eqref{app:C-2}` first line): for `i ∉ S` and
-`FullColumnRank (subDict D (insert i S))`, `|⟪colVec D i, y - dictProj D S y⟫_ℝ|` equals
-`‖(dictProj D (insert i S) - dictProj D S) y‖ * ‖colVec D i - dictProj D S (colVec D i)‖`. -/
-theorem omp_inner_residual_eq_norm_projDiff {D : Matrix m n ℝ} {S : Finset n} {i : n}
-    (hi : i ∉ S) (hFull : FullColumnRank (subDict D (insert i S))) (y : EuclideanSpace ℝ m) :
-    |⟪colVec D i, y - dictProj D S y⟫_ℝ| =
-      ‖(dictProj D (insert i S) - dictProj D S) y‖ *
-        ‖colVec D i - dictProj D S (colVec D i)‖ := by
-  have herase : (insert i S) \ {i} = S := by
-    rw [Finset.sdiff_singleton_eq_erase, Finset.erase_insert hi]
-  let u : EuclideanSpace ℝ m := colVec D i - dictProj D S (colVec D i)
-  let v : EuclideanSpace ℝ m := (dictProj D (insert i S) - dictProj D S) y
-  have hpos : 0 < ‖u‖ := by
-    have h := norm_sub_dictProj_erase_pos hFull (Finset.mem_insert_self i S)
-    simpa [u, herase] using h
-  have hv_mem : v ∈ Matrix.colSubspace (subDict D (insert i S)) := by
-    dsimp only [v]
-    rw [sub_apply]
-    refine (Matrix.colSubspace (subDict D (insert i S))).sub_mem ?_ ?_
-    · rw [dictProj_def]
-      exact Submodule.starProjection_apply_mem _ _
-    · refine colSubspace_subDict_mono (Finset.subset_insert i S) ?_
-      rw [dictProj_def]
-      exact Submodule.starProjection_apply_mem _ _
-  have hspan : Matrix.colSubspace (subDict D (insert i S)) =
-      (Submodule.span ℝ {colVec D i}) ⊔ Matrix.colSubspace (subDict D S) := by
-    rw [colSubspace_subDict_eq_span, colSubspace_subDict_eq_span, Finset.coe_insert,
-      Set.image_insert_eq, Submodule.span_insert]
-  rcases Submodule.mem_sup.mp (hspan ▸ hv_mem) with ⟨w₁, hw₁, w₂, hw₂, hw_eq⟩
-  rcases Submodule.mem_span_singleton.mp hw₁ with ⟨c, rfl⟩
-  let z : EuclideanSpace ℝ m := c • dictProj D S (colVec D i) + w₂
-  have hz : z ∈ Matrix.colSubspace (subDict D S) := by
-    refine (Matrix.colSubspace (subDict D S)).add_mem ?_ hw₂
-    refine (Matrix.colSubspace (subDict D S)).smul_mem c ?_
-    rw [dictProj_def]
-    exact Submodule.starProjection_apply_mem _ _
-  have hv_decomp : v = c • u + z := by
-    dsimp only [u, z]
-    rw [← hw_eq, smul_sub]
-    abel
-  have hu_orth : ⟪u, z⟫_ℝ = 0 := by
-    dsimp only [u]
-    rw [dictProj_def]
-    exact (Matrix.colSubspace (subDict D S)).starProjection_inner_eq_zero (colVec D i) z hz
-  have hv_orth : ⟪v, z⟫_ℝ = 0 := by
-    have hz_ins : z ∈ Matrix.colSubspace (subDict D (insert i S)) :=
-      colSubspace_subDict_mono (Finset.subset_insert i S) hz
-    have h1 : ⟪y - dictProj D S y, z⟫_ℝ = 0 := by
-      rw [dictProj_def]
-      exact (Matrix.colSubspace (subDict D S)).starProjection_inner_eq_zero y z hz
-    have h2 : ⟪y - dictProj D (insert i S) y, z⟫_ℝ = 0 := by
-      rw [dictProj_def]
-      exact (Matrix.colSubspace (subDict D (insert i S))).starProjection_inner_eq_zero y z hz_ins
-    have hv_sub : v = (y - dictProj D S y) - (y - dictProj D (insert i S) y) := by
-      dsimp only [v]
-      rw [sub_apply]
-      abel
-    rw [hv_sub, inner_sub_left, h1, h2, sub_self]
-  have hz_zero : z = 0 := by
-    have hzz : ⟪z, z⟫_ℝ = 0 := by
-      have hz_eq : z = v - c • u := by rw [hv_decomp]; abel
-      calc ⟪z, z⟫_ℝ = ⟪v - c • u, z⟫_ℝ := by rw [← hz_eq]
-        _ = ⟪v, z⟫_ℝ - c * ⟪u, z⟫_ℝ := by rw [inner_sub_left, inner_smul_left]; simp
-        _ = 0 := by rw [hv_orth, hu_orth, mul_zero, sub_self]
-    exact inner_self_eq_zero.mp hzz
-  have hv_eq : v = c • u := by rw [hv_decomp, hz_zero, add_zero]
-  have hu_mem : u ∈ Matrix.colSubspace (subDict D (insert i S)) := by
-    have hi_mem : colVec D i ∈ Matrix.colSubspace (subDict D (insert i S)) := by
-      rw [colSubspace_subDict_eq_span]
-      exact Submodule.subset_span ⟨i, Finset.mem_insert_self i S, rfl⟩
-    have hP_mem : dictProj D S (colVec D i) ∈ Matrix.colSubspace (subDict D (insert i S)) := by
-      refine colSubspace_subDict_mono (Finset.subset_insert i S) ?_
-      rw [dictProj_def]
-      exact Submodule.starProjection_apply_mem _ _
-    exact (Matrix.colSubspace (subDict D (insert i S))).sub_mem hi_mem hP_mem
-  have horth_full : ⟪u, y - dictProj D (insert i S) y⟫_ℝ = 0 := by
-    rw [real_inner_comm, dictProj_def]
-    exact (Matrix.colSubspace (subDict D (insert i S))).starProjection_inner_eq_zero y u hu_mem
-  have horth_sub : ⟪u, dictProj D S y⟫_ℝ = 0 := by
-    dsimp only [u]
-    rw [dictProj_def]
-    exact (Matrix.colSubspace (subDict D S)).starProjection_inner_eq_zero (colVec D i) _
-      (Submodule.starProjection_apply_mem _ _)
-  have huy : ⟪u, y⟫_ℝ = c * ‖u‖ ^ 2 := by
-    have hinner_v : ⟪u, v⟫_ℝ = ⟪u, y⟫_ℝ := by
-      dsimp only [v]
-      rw [sub_apply, inner_sub_right, horth_sub, sub_zero]
-      have hy : y = (y - dictProj D (insert i S) y) + dictProj D (insert i S) y :=
-        (sub_add_cancel y _).symm
-      conv_rhs => rw [hy]
-      rw [inner_add_right, horth_full, zero_add]
-    rw [← hinner_v, hv_eq, inner_smul_right, real_inner_self_eq_norm_sq]
-  have hc : c = ⟪u, y⟫_ℝ / ‖u‖ ^ 2 := (eq_div_iff (sq_pos_of_pos hpos).ne').mpr huy.symm
-  rw [omp_inner_residual_eq]
-  change |⟪u, y⟫_ℝ| = ‖v‖ * ‖u‖
-  rw [hv_eq, hc, norm_smul, Real.norm_eq_abs, abs_div, abs_of_nonneg (sq_nonneg ‖u‖)]
-  field_simp [hpos.ne']
-
-/-- OMP residual-correlation identity via `itemScore` (`app2-OMP`, `\eqref{app:C-2}` second line):
-when `y ≠ 0`, `i ∉ S`, and `FullColumnRank (subDict D (insert i S))`,
-`|⟪colVec D i, y - dictProj D S y⟫_ℝ|` equals
-`itemScore (subDict D (insert i S)) ⟨i, _⟩ y * ‖y‖ * ‖colVec D i - dictProj D S (colVec D i)‖`. -/
-theorem omp_inner_residual_eq_score {D : Matrix m n ℝ} {S : Finset n} {i : n} (hi : i ∉ S)
-    (hFull : FullColumnRank (subDict D (insert i S))) {y : EuclideanSpace ℝ m} (hy : y ≠ 0) :
-    |⟪colVec D i, y - dictProj D S y⟫_ℝ| =
-      itemScore (subDict D (insert i S)) ⟨i, Finset.mem_insert_self i S⟩ y * ‖y‖ *
-        ‖colVec D i - dictProj D S (colVec D i)‖ := by
-  rw [omp_inner_residual_eq_norm_projDiff hi hFull y, itemScore_subDict_insert_mul_norm hi hy]
-
-/-- Signed block-pseudoinverse coefficient formula (`app2-OMP`, `\eqref{app:C-3}` signed and
-footnote 3 at line 1228): for `i ∉ S` and `FullColumnRank (subDict D (insert i S))`,
-`constrainedPinvCoeffs D (insert i S) y i` equals
-`⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ / ‖colVec D i - dictProj D S (colVec D i)‖ ^ 2`. -/
-theorem constrainedPinvCoeffs_insert_eq {D : Matrix m n ℝ} {S : Finset n} {i : n} (hi : i ∉ S)
-    (hFull : FullColumnRank (subDict D (insert i S))) (y : EuclideanSpace ℝ m) :
-    constrainedPinvCoeffs D (insert i S) y i =
-      ⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ /
-        ‖colVec D i - dictProj D S (colVec D i)‖ ^ 2 := by
-  have herase : (insert i S) \ {i} = S := by
-    rw [Finset.sdiff_singleton_eq_erase, Finset.erase_insert hi]
-  have hdiff := dictProj_sub_erase_eq (D := D) (S := insert i S) (Finset.mem_insert_self i S) y
-  rw [herase] at hdiff
-  let u : EuclideanSpace ℝ m := colVec D i - dictProj D S (colVec D i)
-  have hu_mem : u ∈ Matrix.colSubspace (subDict D (insert i S)) := by
-    have hi_mem : colVec D i ∈ Matrix.colSubspace (subDict D (insert i S)) := by
-      rw [colSubspace_subDict_eq_span]
-      exact Submodule.subset_span ⟨i, Finset.mem_insert_self i S, rfl⟩
-    have hP_mem : dictProj D S (colVec D i) ∈ Matrix.colSubspace (subDict D (insert i S)) := by
-      refine colSubspace_subDict_mono (Finset.subset_insert i S) ?_
-      rw [dictProj_def]
-      exact Submodule.starProjection_apply_mem _ _
-    exact (Matrix.colSubspace (subDict D (insert i S))).sub_mem hi_mem hP_mem
-  have horth_full : ⟪u, y - dictProj D (insert i S) y⟫_ℝ = 0 := by
-    rw [real_inner_comm, dictProj_def]
-    exact (Matrix.colSubspace (subDict D (insert i S))).starProjection_inner_eq_zero y u hu_mem
-  have horth_sub : ⟪u, dictProj D S y⟫_ℝ = 0 := by
-    dsimp only [u]
-    rw [dictProj_def]
-    exact (Matrix.colSubspace (subDict D S)).starProjection_inner_eq_zero (colVec D i) _
-      (Submodule.starProjection_apply_mem _ _)
-  have hinner_lhs : ⟪u, (dictProj D (insert i S) - dictProj D S) y⟫_ℝ = ⟪u, y⟫_ℝ := by
-    rw [sub_apply, inner_sub_right, horth_sub, sub_zero]
-    have hy : y = (y - dictProj D (insert i S) y) + dictProj D (insert i S) y :=
-      (sub_add_cancel y _).symm
-    conv_rhs => rw [hy]
-    rw [inner_add_right, horth_full, zero_add]
-  have hinner_rhs :
-      ⟪u, constrainedPinvCoeffs D (insert i S) y i • u⟫_ℝ =
-        constrainedPinvCoeffs D (insert i S) y i * ‖u‖ ^ 2 := by
-    rw [inner_smul_right, real_inner_self_eq_norm_sq]
-  have hpos : 0 < ‖u‖ := by
-    have h := norm_sub_dictProj_erase_pos hFull (Finset.mem_insert_self i S)
-    simpa [u, herase] using h
-  have hsq_pos : 0 < ‖u‖ ^ 2 := sq_pos_of_pos hpos
-  have heq := congrArg (fun v : EuclideanSpace ℝ m ↦ ⟪u, v⟫_ℝ) hdiff
-  change ⟪u, (dictProj D (insert i S) - dictProj D S) y⟫_ℝ =
-    ⟪u, constrainedPinvCoeffs D (insert i S) y i • u⟫_ℝ at heq
-  rw [hinner_lhs, hinner_rhs] at heq
-  exact (eq_div_iff hsq_pos.ne').mpr heq.symm
-
-/-- OMP projection-ratio formula (`app2-OMP`, `\eqref{app:C-4}` left equality): for `i ∉ S` and
-`FullColumnRank (subDict D (insert i S))`,
-`‖(dictProj D (insert i S) - dictProj D S) y‖ / ‖colVec D i - dictProj D S (colVec D i)‖`
-equals `|constrainedPinvCoeffs D (insert i S) y i|`. -/
-theorem omp_abs_coeff_eq_score_div {D : Matrix m n ℝ} {S : Finset n} {i : n} (hi : i ∉ S)
-    (hFull : FullColumnRank (subDict D (insert i S))) (y : EuclideanSpace ℝ m) :
-    ‖(dictProj D (insert i S) - dictProj D S) y‖ /
-        ‖colVec D i - dictProj D S (colVec D i)‖ =
-      |constrainedPinvCoeffs D (insert i S) y i| := by
-  have herase : (insert i S) \ {i} = S := by
-    rw [Finset.sdiff_singleton_eq_erase, Finset.erase_insert hi]
-  have h := abs_constrainedPinvCoeffs_eq hFull (Finset.mem_insert_self i S) y
-  rw [herase] at h
-  exact h.symm
-
-/-- OMP absolute-coefficient formula (`app2-OMP`, `\eqref{app:C-4}` right equality):
-`|constrainedPinvCoeffs D (insert i S) y i|` equals
-`|⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ| / ‖colVec D i - dictProj D S (colVec D i)‖ ^ 2`.
+/-- Multi-index integration by parts on an open domain `U ⊆ ℝ^d`: for any smooth compactly
+supported test function `ψ` with `tsupport ψ ⊆ U` and any `C^{|α|}` function `g` on `U`,
+`∫ z in U, ψ z * partialDerivVec ℝ α g z = ∫ z in U, ((-1)^|α| * partialDerivVec ℝ α ψ z) * g z`.
 -/
-theorem omp_abs_coeff_eq_abs_inner_div {D : Matrix m n ℝ} {S : Finset n} {i : n} (hi : i ∉ S)
-    (hFull : FullColumnRank (subDict D (insert i S))) (y : EuclideanSpace ℝ m) :
-    |constrainedPinvCoeffs D (insert i S) y i| =
-      |⟪colVec D i - dictProj D S (colVec D i), y⟫_ℝ| /
-        ‖colVec D i - dictProj D S (colVec D i)‖ ^ 2 := by
-  rw [constrainedPinvCoeffs_insert_eq hi hFull y, abs_div,
-    abs_of_nonneg (sq_nonneg ‖colVec D i - dictProj D S (colVec D i)‖)]
+theorem setIntegral_mul_partialDerivVec_eq {d : ℕ} {U : Set (Fin d → ℝ)} (hU : IsOpen U)
+    (α : MultiIndex d) {ψ g : (Fin d → ℝ) → ℝ}
+    (hψ : ContDiff ℝ α.degree ψ) (hψ_cpt : HasCompactSupport ψ) (hψ_supp : tsupport ψ ⊆ U)
+    (hg : ContDiffOn ℝ α.degree g U) :
+    ∫ z in U, ψ z * partialDerivVec ℝ α g z =
+      ∫ z in U, ((-1 : ℝ) ^ α.degree * partialDerivVec ℝ α ψ z) * g z :=
+  setIntegral_mul_partialDerivVec_eq_aux hU α.degree α rfl ψ g hψ hψ_cpt hψ_supp hg
 
-/-- OMP score-to-coefficient formula (`app2-OMP`, `\eqref{app:C-4}` with `itemScore` when
-`y ≠ 0`):
-`itemScore (subDict D (insert i S)) ⟨i, _⟩ y * ‖y‖ / ‖colVec D i - dictProj D S (colVec D i)‖`
-equals `|constrainedPinvCoeffs D (insert i S) y i|`. -/
-theorem omp_abs_coeff_eq_itemScore_mul {D : Matrix m n ℝ} {S : Finset n} {i : n} (hi : i ∉ S)
-    (hFull : FullColumnRank (subDict D (insert i S))) {y : EuclideanSpace ℝ m} (hy : y ≠ 0) :
-    itemScore (subDict D (insert i S)) ⟨i, Finset.mem_insert_self i S⟩ y * ‖y‖ /
-        ‖colVec D i - dictProj D S (colVec D i)‖ =
-      |constrainedPinvCoeffs D (insert i S) y i| := by
-  rw [itemScore_subDict_insert_mul_norm hi hy, omp_abs_coeff_eq_score_div hi hFull y]
+/-- Weak formulation of the general `(1 + d)`-dimensional PDE-FIND system (`Sec. 2.6`,
+lines 416–435): on an open spatial domain `Ω ⊆ ℝ^d` over `(0, T)` with spatiotemporal
+multi-indices `α : Fin S → MultiIndex (d + 1)`, testing against a smooth compactly supported
+function `ψ` in `Ω × (0, T)` transfers time and spatiotemporal derivatives onto `ψ`. -/
+theorem weak_pde_find_identity {d S m : ℕ} {Ω : Set (Fin d → ℝ)} (hΩ : IsOpen Ω) (T : ℝ)
+    {α : Fin S → MultiIndex (d + 1)} {w : Fin S → Fin m → ℝ} {f : Fin m → ℝ → ℝ}
+    {u ψ : (Fin (d + 1) → ℝ) → ℝ}
+    (hψ : ContDiff ℝ ∞ ψ) (hψ_cpt : HasCompactSupport ψ)
+    (hψ_supp : tsupport ψ ⊆ spatiotemporalDomain Ω T)
+    (hu : ContDiffOn ℝ 1 u (spatiotemporalDomain Ω T))
+    (hfu : ∀ s : Fin S, ∀ j : Fin m,
+      ContDiffOn ℝ ((α s).degree : ℕ) (fun z ↦ f j (u z)) (spatiotemporalDomain Ω T))
+    (hpde : ∀ z ∈ spatiotemporalDomain Ω T,
+      partialDerivVec ℝ (Pi.single (Fin.last d) 1) u z =
+        ∑ s : Fin S, ∑ j : Fin m, w s j * partialDerivVec ℝ (α s) (fun y ↦ f j (u y)) z) :
+    -∫ z in spatiotemporalDomain Ω T,
+        partialDerivVec ℝ (Pi.single (Fin.last d) 1) ψ z * u z =
+      ∑ s : Fin S, ∑ j : Fin m, w s j *
+        ∫ z in spatiotemporalDomain Ω T,
+          ((-1 : ℝ) ^ (α s).degree * partialDerivVec ℝ (α s) ψ z) * f j (u z) := by
+  let U := spatiotemporalDomain Ω T
+  have hU : IsOpen U := isOpen_spatiotemporalDomain hΩ T
+  let e_t : MultiIndex (d + 1) := Pi.single (Fin.last d) 1
+  have het_deg : e_t.degree = 1 := MultiIndex.degree_single (Fin.last d) 1
+  have hψ_1 : ContDiff ℝ (e_t.degree : ℕ) ψ := by
+    rw [het_deg]
+    exact hψ.of_le (by simp)
+  have hu_1 : ContDiffOn ℝ (e_t.degree : ℕ) u U := by
+    rw [het_deg]
+    exact hu
+  have hibp_t := setIntegral_mul_partialDerivVec_eq hU e_t hψ_1 hψ_cpt hψ_supp hu_1
+  rw [het_deg, pow_one] at hibp_t
+  have hlhs : -∫ z in U, partialDerivVec ℝ e_t ψ z * u z =
+      ∫ z in U, ψ z * partialDerivVec ℝ e_t u z := by
+    rw [hibp_t, ← integral_neg]
+    refine setIntegral_congr_fun hU.measurableSet fun z _ ↦ ?_
+    ring
+  have hint_prod : ∀ s : Fin S, ∀ j : Fin m,
+      IntegrableOn (fun z ↦ ψ z * partialDerivVec ℝ (α s) (fun y ↦ f j (u y)) z) U := by
+    intro s j
+    have hcont_pd : ContinuousOn (partialDerivVec ℝ (α s) (fun y ↦ f j (u y))) U :=
+      (contDiffOn_partialDerivVec hU (m := 0) (by simpa using hfu s j)).continuousOn
+    exact (integrable_mul_of_continuousOn_of_compactSupport hU hψ.continuous hψ_cpt hψ_supp
+      hcont_pd).integrableOn
+  have hrhs_pde : ∫ z in U, ψ z * partialDerivVec ℝ e_t u z =
+      ∑ s : Fin S, ∑ j : Fin m,
+        w s j * ∫ z in U, ψ z * partialDerivVec ℝ (α s) (fun y ↦ f j (u y)) z := by
+    have heq : Set.EqOn (fun z ↦ ψ z * partialDerivVec ℝ e_t u z)
+        (fun z ↦ ∑ s : Fin S, ∑ j : Fin m,
+          w s j * (ψ z * partialDerivVec ℝ (α s) (fun y ↦ f j (u y)) z)) U := by
+      intro z hz
+      dsimp only
+      rw [hpde z hz, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun s _ ↦ ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ ↦ ?_
+      ring
+    rw [setIntegral_congr_fun hU.measurableSet heq, integral_finsetSum]
+    · refine Finset.sum_congr rfl fun s _ ↦ ?_
+      rw [integral_finsetSum]
+      · refine Finset.sum_congr rfl fun j _ ↦ ?_
+        exact integral_const_mul (w s j) _
+      · intro j _
+        exact (hint_prod s j).const_mul (w s j)
+    · intro s _
+      exact integrable_finsetSum Finset.univ fun j _ ↦ (hint_prod s j).const_mul (w s j)
+  rw [hlhs, hrhs_pde]
+  refine Finset.sum_congr rfl fun s _ ↦ Finset.sum_congr rfl fun j _ ↦ ?_
+  congr 1
+  have hψ_s : ContDiff ℝ ((α s).degree : ℕ) ψ := hψ.of_le (by simp)
+  exact setIntegral_mul_partialDerivVec_eq hU (α s) hψ_s hψ_cpt hψ_supp (hfu s j)
 
-end OmpDecidable
+/-- Multi-test-function linear system `b = G w` for weak PDE-FIND (`Sec. 2.6`, lines 435–436):
+for `k` smooth compactly supported test functions `ψ 0, …, ψ (k - 1)` on `Ω × (0, T)`,
+`b ℓ = ∑ s, ∑ j, G ℓ (s, j) * w s j`. -/
+theorem weak_pde_find_linear_system {d S m k : ℕ} {Ω : Set (Fin d → ℝ)} (hΩ : IsOpen Ω) (T : ℝ)
+    {α : Fin S → MultiIndex (d + 1)} {w : Fin S → Fin m → ℝ} {f : Fin m → ℝ → ℝ}
+    {u : (Fin (d + 1) → ℝ) → ℝ} {ψ : Fin k → (Fin (d + 1) → ℝ) → ℝ}
+    (hψ : ∀ ℓ, ContDiff ℝ ∞ (ψ ℓ)) (hψ_cpt : ∀ ℓ, HasCompactSupport (ψ ℓ))
+    (hψ_supp : ∀ ℓ, tsupport (ψ ℓ) ⊆ spatiotemporalDomain Ω T)
+    (hu : ContDiffOn ℝ 1 u (spatiotemporalDomain Ω T))
+    (hfu : ∀ s : Fin S, ∀ j : Fin m,
+      ContDiffOn ℝ ((α s).degree : ℕ) (fun z ↦ f j (u z)) (spatiotemporalDomain Ω T))
+    (hpde : ∀ z ∈ spatiotemporalDomain Ω T,
+      partialDerivVec ℝ (Pi.single (Fin.last d) 1) u z =
+        ∑ s : Fin S, ∑ j : Fin m, w s j * partialDerivVec ℝ (α s) (fun y ↦ f j (u y)) z) :
+    let b : Fin k → ℝ := fun ℓ ↦
+      -∫ z in spatiotemporalDomain Ω T,
+        partialDerivVec ℝ (Pi.single (Fin.last d) 1) (ψ ℓ) z * u z
+    let G : Fin k → Fin S × Fin m → ℝ := fun ℓ p ↦
+      ∫ z in spatiotemporalDomain Ω T,
+        ((-1 : ℝ) ^ (α p.1).degree * partialDerivVec ℝ (α p.1) (ψ ℓ) z) * f p.2 (u z)
+    ∀ ℓ : Fin k, b ℓ = ∑ s : Fin S, ∑ j : Fin m, G ℓ (s, j) * w s j := by
+  intro b G ℓ
+  simpa [b, G, mul_comm] using
+    weak_pde_find_identity hΩ T (hψ ℓ) (hψ_cpt ℓ) (hψ_supp ℓ) hu hfu hpde
 
-section OmpFintype
-
-variable [Fintype n] [DecidableEq n]
-
-/-- Residual projection characterization for an OMP run (`app2-OMP`, lines 1409–1415): for every
-`r < k`, `R (r + 1) = y - dictProj D (S (r + 1)) y`. -/
-theorem IsOmpRun.residual_eq {D : Matrix m n ℝ} {y : EuclideanSpace ℝ m} {k : ℕ}
-    {γ : ℕ → n} {S : ℕ → Finset n} {x : ℕ → (n → ℝ)} {R : ℕ → EuclideanSpace ℝ m}
-    (hrun : IsOmpRun D y k γ S x R) {r : ℕ} (hr : r < k) :
-    R (r + 1) = y - dictProj D (S (r + 1)) y := by
-  rw [hrun.step_res r hr]
-  have hsol := (isConstrainedLsSol_iff_dictProj D y (S (r + 1)) (x (r + 1))).mp
-    (hrun.step_ls r hr)
-  rw [hsol.2]
-
-/-- Residual projection characterization for an OMP run for every `r ≤ k`. -/
-theorem IsOmpRun.residual_eq_of_le {D : Matrix m n ℝ} {y : EuclideanSpace ℝ m} {k : ℕ}
-    {γ : ℕ → n} {S : ℕ → Finset n} {x : ℕ → (n → ℝ)} {R : ℕ → EuclideanSpace ℝ m}
-    (hrun : IsOmpRun D y k γ S x R) : ∀ {r : ℕ}, r ≤ k → R r = y - dictProj D (S r) y
-  | 0, _ => by
-    rw [hrun.init_res, hrun.init_set, dictProj_empty, zero_apply, sub_zero]
-  | r + 1, hr => hrun.residual_eq (Nat.lt_of_succ_le hr)
-
-/-- OMP correlation-score identity along any valid `IsOmpRun` (`app2-OMP`, `\eqref{app:C-1}`–
-`\eqref{app:C-2}`): at every step `r < k`, for every candidate `i ∉ S r`,
-`|⟪colVec D i, R r⟫_ℝ|` equals
-`itemScore (subDict D (insert i (S r))) ⟨i, _⟩ y * ‖y‖ *`
-`‖colVec D i - dictProj D (S r) (colVec D i)‖`
-whenever `FullColumnRank (subDict D (insert i (S r)))` and `y ≠ 0`. -/
-theorem IsOmpRun.inner_residual_eq_score {D : Matrix m n ℝ} {y : EuclideanSpace ℝ m} {k : ℕ}
-    {γ : ℕ → n} {S : ℕ → Finset n} {x : ℕ → (n → ℝ)} {R : ℕ → EuclideanSpace ℝ m}
-    (hrun : IsOmpRun D y k γ S x R) {r : ℕ} (hr : r < k) {i : n} (hi : i ∉ S r)
-    (hFull : FullColumnRank (subDict D (insert i (S r)))) (hy : y ≠ 0) :
-    |⟪colVec D i, R r⟫_ℝ| =
-      itemScore (subDict D (insert i (S r))) ⟨i, Finset.mem_insert_self i (S r)⟩ y * ‖y‖ *
-        ‖colVec D i - dictProj D (S r) (colVec D i)‖ := by
-  rw [hrun.residual_eq_of_le hr.le]
-  exact omp_inner_residual_eq_score hi hFull hy
-
-end OmpFintype
-
-end OmpIdentities
+end PdeFind
 
 end Papers.arxiv_2512_14404

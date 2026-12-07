@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -20,7 +20,7 @@ public import Papers.arxiv_2503_13388.UniversalDictionary
 Formalization of Sections 3.1, 3.2 (discrete evolution map), and 3.3 (wire embeddings and wire
 dictionary) of Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, *"A mathematical
 model for a universal digital quantum computer with an application to the Grover-Rudolph
-algorithm"* (`arXiv:2503.13388v1`), proved under standard Lean axioms.
+algorithm"* (`arXiv:2503.13388v5`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ algorithm"* (`arXiv:2503.13388v1`), proved under standard Lean axioms.
 
 ## Source correspondence
 
-`article_v5.tex` (`arXiv:2503.13388v1`):
+`article_v5.tex` (`arXiv:2503.13388v5`):
 - Section 3.1 (lines 643--775): single-qubit QPU, Kronecker product properties 1--7, canonical
   computational basis $\mathcal{B}_{2^n}$, and $n$-qubit QPU.
 - Section 3.2 (lines 779--783, 843--868): discrete unitary state evolution $\mathcal{N}$ and
@@ -58,7 +58,7 @@ algorithm"* (`arXiv:2503.13388v1`), proved under standard Lean axioms.
 
 ## Formalization Notes
 
-1. **Single-qubit and UDQC computational-basis measurement alignment** (`arXiv:2503.13388v1`,
+1. **Single-qubit and UDQC computational-basis measurement alignment** (`arXiv:2503.13388v5`,
    Sec. 3.1, lines 656--664 & 764--773; Sec. 3.3, Example 1, lines 918--926): for
    $A = U (\lambda_0 \ket{0}\bra{0} + \lambda_1 \ket{1}\bra{1}) U^{\star}$ with $\lambda_0 \le
    \lambda_1$, $P_{\{A = \lambda_z\}} = U \ket{z}\bra{z} U^{\star}$ when $\lambda_0 < \lambda_1$

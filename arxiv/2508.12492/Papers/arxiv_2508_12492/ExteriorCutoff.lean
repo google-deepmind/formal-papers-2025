@@ -27,7 +27,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 
 Smooth radial-cone cutoff infrastructure on `{ (x, t) ∈ ℝ³ × (0, ∞) | ε t < ‖x‖ }` used to
 prove the spacetime weak divergence identity in Section 2 of Nedeljkov and Ružičić
-(`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` lines 247–256 and 368–378).
+(`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` lines 247–256 and 368–378).
 
 ## Main declarations
 

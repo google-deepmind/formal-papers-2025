@@ -25,7 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2502.04616"
     source_category: "arxiv"
     arxiv: "2502.04616"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.1007/s10915-025-03077-8"
     venue: "J. Sci. Comput., 101:51, 2025"
 

@@ -1,5 +1,7 @@
 # Convergence of Complex Martingales in Supercritical Multi-Type General Branching Processes in $L^q$ for $1 < q \leq 2$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2507.21887v1` by Konrad Kolesko, Matthias Meiners, and Ivana Tomic, *"Convergence of complex martingales in supercritical multi-type general branching processes in $L^q$ for $1 < q \leq 2$"*.
 
 All definitions, lemmas, propositions, theorems, and examples are formalized inside `namespace Papers.arxiv_2507_21887` and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

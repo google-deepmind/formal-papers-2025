@@ -1,9 +1,11 @@
-# Formalization of *Safe Primal-Dual Optimization with a Single Smooth Constraint* (`arXiv:2505.09349`)
+# Formalization of *Safe Primal-Dual Optimization with a Single Smooth Constraint* (`arXiv:2505.09349v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a complete, `sorry`-free Lean 4 formalization of every formalizable
 mathematical definition, assumption, algorithm, lemma, theorem, and corollary in Ilnura Usmanova
 and Kfir Yehuda Levy, *Safe Primal-Dual Optimization with a Single Smooth Constraint*
-(`arXiv:2505.09349`), isolated inside `namespace Papers.arxiv_2505_09349` and verified strictly
+(`arXiv:2505.09349v1`), isolated inside `namespace Papers.arxiv_2505_09349` and verified strictly
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or
 open-conjecture assumptions.
 
@@ -12,7 +14,7 @@ open-conjecture assumptions.
 - **Title**: *Safe Primal-Dual Optimization with a Single Smooth Constraint*
 - **Author(s)**: Ilnura Usmanova, Kfir Yehuda Levy
 - **Copyright**: Copyright © 2025 Ilnura Usmanova, Kfir Yehuda Levy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.09349 (`arXiv:2505.09349`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2505.09349 (`arXiv:2505.09349v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) documentation are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -40,7 +42,7 @@ open-conjecture assumptions.
 | [`Defs.lean`](Papers/arxiv_2505_09349/Defs.lean) | Problem formulation (Problem ($\mathcal{P}$), Assumptions 1–3, Assumption 8, Assumption 16, KKT.1–KKT.3) | `feasibleSet`, `lagrangian`, `dualFun`, `primalOpt`, `HasLipschitzOn`, `HasSlaterPoint`, `HasExtendedMFCQ`, `IsApproxFeasibleSol`, `IsApproxKKT`, `existsUnique_isMinOn_univ_of_strongConvexOn` |
 | [`DualProperties.lean`](Papers/arxiv_2505_09349/DualProperties.lean) | Preliminaries (Lemmas 4–6, Lemma 23) | `exists_saddle_of_hasSlaterPoint`, `lamStar_le_div`, `lamStar_le_sub_div_neg`, `norm_primalOpt_sub_le`, `hasDerivWithinAt_dualFun`, `dualFun_smooth_lower`, `strongConvexOn_neg_dualFun_Icc_of_slater`, `neg_g_primalOpt_ge_slater` |
 | [`SafetySet.lean`](Papers/arxiv_2505_09349/SafetySet.lean) | Feedback & Safety set (Lemma 7, Algorithm 1 Step 1 UCB) | `safetySet`, `approxSafetySet`, `approxSafetySetHalf`, `mem_feasibleSet_of_mem_closedBall_hasLipschitzOn`, `g_le_half_of_mem_safetySet`, `integral_sq_le_of_hasSubgaussianMGF`, `ucbMean`, `ucbEstimate`, `measureReal_exists_ucbEstimate_not_sandwich_le` |
-| [`SafeInit.lean`](Papers/arxiv_2505_09349/SafeInit.lean) | Strongly-convex safety initialization (Lemma 9, disturbed-gradient contraction lemma, Lemma 10) | `mem_feasibleSet_of_lagrangian_le_init`, `mem_feasibleSet_of_lagrangian_le_div_alpha`, `lagrangian_step_contract_of_disturb`, `gradMinibatch`, `init_gd_safe_and_linear_conv`, `init_sgd_high_prob_safe_and_conv`, `exists_init_sgd_params` |
+| [`SafeInit.lean`](Papers/arxiv_2505_09349/SafeInit.lean) | Strongly-convex safety initialization (Lemma 9, Lemma 29 (disturbed-gradient contraction), Lemma 10) | `mem_feasibleSet_of_lagrangian_le_init`, `mem_feasibleSet_of_lagrangian_le_div_alpha`, `lagrangian_step_contract_of_disturb`, `gradMinibatch`, `init_gd_safe_and_linear_conv`, `init_sgd_high_prob_safe_and_conv`, `exists_init_sgd_params` |
 | [`SCSASafety.lean`](Papers/arxiv_2505_09349/SCSASafety.lean) | Algorithm 1 (SCSA), Lemma 11, Lemma 22 (sandwich lemma), Theorem 12 (SCSA Safety) | `scsaDualStep`, `lamStar_le_scsaDualStep`, `norm_primalOpt_scsaDualStep_sub_le_of_eta_curr`, `neg_gHat_sandwich_of_prev`, `scsa_inductive_safety_step`, `scsa_deterministic_safety`, `scsa_prob_safety` |
 | [`SCSAConvergence.lean`](Papers/arxiv_2505_09349/SCSAConvergence.lean) | Lemma 21, Theorem 13 (and its proof) | `primal_subopt_le_of_lagrangian_and_compl`, `isApproxKKT_of_final_step`, `scsa_phase1_iter_bound`, `scsa_phase2_iter_bound_slater`, `scsa_deterministic_convergence`, `scsa_prob_convergence`, `scsa_prob_convergence_noisy_witness` |
 | [`SampleComplexity.lean`](Papers/arxiv_2505_09349/SampleComplexity.lean) | Corollary 14, Algorithm 2, Theorem 15 | `projSGDStep`, `projSGDAvg`, `projSGD_expected_subopt_le`, `projSGD_high_prob_subopt_le`, `scsa_ucb_accuracy_lower_bound`, `scsa_projSGD_per_round_calls_le`, `scsa_projSGD_round_guarantee`, `scsa_total_oracle_calls_le`, `scsa_sgd_sample_complexity_le`, `strongConvexOn_regFun_of_convexOn`, `convex_reg_subopt_transfer`, `convex_scsa_prob_safety_and_convergence`, `convex_scsa_sample_complexity_O_eps_pow_five`, `convex_scsa_prob_safety_and_convergence_noisy_witness` |
@@ -51,11 +53,11 @@ open-conjecture assumptions.
 
 ## Formalization Notes
 
-### Source Notes and Verified Errata (`arXiv:2505.09349`)
+### Source Notes and Verified Discrepancies (`arXiv:2505.09349v1`)
 
 This document records eight technical discrepancies observed while formalizing the compiled LaTeX
 source `main.tex` of Ilnura Usmanova and Kfir Yehuda Levy,
-*Safe Primal-Dual Optimization with a Single Smooth Constraint* (`arXiv:2505.09349`). Each item is
+*Safe Primal-Dual Optimization with a Single Smooth Constraint* (`arXiv:2505.09349v1`). Each item is
 paired with a machine-checked counterexample in [`Errata.lean`](Papers/arxiv_2505_09349/Errata.lean) on canonical carriers
 (`Bool` with uniform Bernoulli measure, its finite product `Measure.pi`, or
 `EuclideanSpace ℝ (Fin 2)`) satisfying all standing assumptions of the paper, together with the
@@ -228,3 +230,30 @@ repaired statement proved in the corresponding module.
 - Consistent with Algorithm 1's dual step size $\frac{\mu_f}{8 L_g^2}$ (`main.tex:903`), the
   Phase 1 denominator is $32 L_g^2$ and the Phase 2 contraction rate is
   $1 - \frac{\mu_f \mu_d}{32 L_g^2}$ (`SCSAConvergence.lean`).
+
+### Proof-Architecture Notes
+
+Three benign modularization and concentration conventions are used across the proof modules:
+
+1. **Projected-SGD concentration via Markov's inequality (`SampleComplexity.lean`)**:
+   `projSGD_high_prob_subopt_le`, `scsa_sgd_sample_complexity_le`, and
+   `convex_scsa_sample_complexity_O_eps_pow_five` convert the standard $O((L + \hat\sigma)^2 /
+   (\mu_f N))$ expected excess-risk bound of projected SGD into a high-probability guarantee with
+   failure probability $\le \delta_{\mathrm{sgd}}$ via Markov's inequality, introducing a factor
+   $1 / \delta_{\mathrm{sgd}}$. This avoids adding an unstated sub-Gaussian or bounded-gradient-noise
+   tail hypothesis beyond the finite gradient-variance assumption $\hat\sigma^2$ used in
+   Corollary 14 (`main.tex:1244-1262`).
+2. **Modular initialization interface (`SCSASafety.lean`, `SCSAConvergence.lean`, `SafeInit.lean`)**:
+   The combined SCSA safety and convergence theorems `scsa_prob_safety` (`SCSASafety.lean`) and
+   `scsa_prob_convergence` (`SCSAConvergence.lean`) parameterize the safe-initialization phase via
+   per-sample descent `hinit_desc` and lower-bound hypotheses (`hfMin`, `hlam1_init`), while
+   stochastic minibatch initialization under finite failure probability $\le \delta_{\mathrm{init}}$
+   is proved independently in `init_sgd_high_prob_safe_and_conv` (`SafeInit.lean`). On the
+   intersection of the good initialization event and the good UCB event, safety and convergence hold
+   simultaneously with total failure probability at most $\delta_{\mathrm{init}} + \delta$ by a
+   union bound.
+3. **Parametric per-round inner budget (`NonConvexConvergence.lean`)**:
+   `safepd_total_sample_complexity` and `safepd_total_sample_complexity_theta` accept an explicit
+   per-round inner sample budget hypothesis `hN` matching the parametric form of
+   `scsa_sgd_sample_complexity_le`, cleanly decoupling SafePD's outer-loop and curvature analysis
+   from the inner SCSA oracle call count.

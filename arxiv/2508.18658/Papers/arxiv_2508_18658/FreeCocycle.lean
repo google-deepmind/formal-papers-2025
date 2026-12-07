@@ -58,30 +58,29 @@ standard axioms:
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 4.2, Definition 4.4(b) (`\mlabel{it:def4}`, lines 2005–2010):
+  - Section 4.2, Definition 4.4(b) (lines 2005–2010):
     `IsFreeCocycleBialgebra`, `IsFreeCocycleHopfAlgebra`.
-  - Section 4.2, Theorem 4.6 (`\mlabel{thm:freecocycle}`, `\mlabel{eq:condition}`,
-    `\mlabel{it:11}`, `\mlabel{it:22}`, lines 2051–2111): `liftCocycleBialg`,
+  - Section 4.2, Theorem 4.6 (lines 2051–2111): `liftCocycleBialg`,
     `liftCocycleBialg_unique`, `freecocycle_bialgebra_of_counit_zero`,
     `counit_eq_zero_mul_add_one`, `freecocycle_bialgebra_iff`,
     `counterexample_freecocycle_bialgebra_nonzero`, `freecocycle_bialgebra_zero`,
     `freecocycle_hopfAlgebra`.
-  - Section 4.2, Corollary 4.7 (`\mlabel{cor:initial}`, lines 2125–2131):
+  - Section 4.2, Corollary 4.7 (lines 2125–2131):
     `initial_cocycleBialgebra`, `initial_cocycleHopfAlgebra`, `hopfAlgebraOfIsEmpty`,
     `initial_cocycleHopfAlgebra_of_isEmpty`.
-  - Section 4.2, Corollary 4.8 (`\mlabel{coro:rt16}`, lines 2137–2145):
+  - Section 4.2, Corollary 4.8 (lines 2137–2145):
     `initial_undecorated_cocycleBialgebra`, `initial_undecorated_cocycleHopfAlgebra`.
-  - Introduction Corollary 1.2 and Section 4.2, Corollary 4.9 (`\label{coro:uni}`, lines 618–628,
+  - Introduction Corollary 1.2 and Section 4.2, Corollary 4.9 (lines 618–628,
     2147–2168) and Remark 4.10 (lines 2170–2172): `phiScale`, `phiScale_basisForest`,
     `bijective_phiScale_iff`, `phiScaleEquivOfIsUnit`, `counterexample_remark_phiScale_isEmpty`.
 
 ## Formalization notes
 
-- Theorem 4.6(1) (`arXiv:2508.18658v1`, `\mlabel{thm:freecocycle}`, lines 2054, 2078, 2094–2101)
+- Theorem 4.6(1) (`arXiv:2508.18658v1`, lines 2054, 2078, 2094–2101)
   asserts that `MoerdijkBialg R μ X Ω` is the free $\Omega$-cocycle bialgebra on `X` in the sense
   of Definition 4.4(b) for arbitrary $\lambda = \mu$ without assuming $\varepsilon_H(f(x)) = 0$.
-  Lines 2078 and 2094 omit the $+\lambda f(x) \otimes f(x)$ term from Eq. (`\mref{eq:condition}`),
-  and line 2096 wrongly deduces $\varepsilon_H(f(x)) = 0$ from
+  Lines 2078 and 2094 omit the $+\lambda f(x) \otimes f(x)$ term from the generator cocycle
+  condition, and line 2096 wrongly deduces $\varepsilon_H(f(x)) = 0$ from
   $(\varepsilon_H \otimes \mathrm{id})\Delta(f(x)) = f(x)$, which only implies
   $\varepsilon_H(f(x)) \cdot (1_H + \lambda f(x)) = 0$ and hence $c(1 + \lambda c) = 0$ for
   $c = \varepsilon_H(f(x))$ (`counit_eq_zero_mul_add_one`). When $X$ is nonempty and $R$ admits a
@@ -832,7 +831,8 @@ noncomputable def phiScaleEquivOfIsEmpty (R : Type*) [CommSemiring R] (s μ : R)
 theorem phiScaleEquivOfIsEmpty_apply (R : Type*) [CommSemiring R] (s μ : R) (X Ω : Type*)
     [IsEmpty X] (a : MoerdijkBialg R μ X Ω) :
     phiScaleEquivOfIsEmpty R s μ X Ω a = phiScale R s μ X Ω a := by
-  simp [phiScaleEquivOfIsEmpty]
+  dsimp only [phiScaleEquivOfIsEmpty]
+  exact OperatedBialgEquiv.ofOperatedBialgHom_apply _ _ _ _ a
 
 /-- Inverse evaluation of `phiScaleEquivOfIsEmpty` maps `basisForest R (s * μ) F` to
 `basisForest R μ F`. -/
@@ -880,7 +880,8 @@ noncomputable def phiScaleEquivOfIsUnit (R : Type*) [CommSemiring R] (u : Rˣ) (
 theorem phiScaleEquivOfIsUnit_apply (R : Type*) [CommSemiring R] (u : Rˣ) (μ : R)
     {X Ω : Type*} (a : MoerdijkBialg R μ X Ω) :
     phiScaleEquivOfIsUnit R u μ X Ω a = phiScale R (u : R) μ X Ω a := by
-  simp [phiScaleEquivOfIsUnit]
+  dsimp only [phiScaleEquivOfIsUnit]
+  exact OperatedBialgEquiv.ofOperatedBialgHom_apply _ _ _ _ a
 
 /-- Inverse evaluation of `phiScaleEquivOfIsUnit` on a generator `jX R ((u : R) * μ) x`. -/
 @[simp, grind =]

@@ -1,17 +1,19 @@
-# Hydrogen Network Expansion Planning considering the Chicken-and-egg Dilemma and Market Uncertainty (`arXiv:2501.03744v1`)
+# Hydrogen Network Expansion Planning considering the Chicken-and-egg Dilemma and Market Uncertainty (`arXiv:2501.03744v2`)
 
-Lean 4 formalization of **Sezen Ece Kayacık, Beste Basciftci, Albert H. Schrotenboer, Iris F. A. Vis, and Evrim Ursavas**, *"Hydrogen Network Expansion Planning considering the Chicken-and-egg Dilemma and Market Uncertainty"*, `arXiv:2501.03744v1`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external megatheorems.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Sezen Ece Kayacık, Beste Basciftci, Albert H. Schrotenboer, Iris F. A. Vis, and Evrim Ursavas**, *"Hydrogen Network Expansion Planning considering the Chicken-and-egg Dilemma and Market Uncertainty"*, `arXiv:2501.03744v2`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero external megatheorems.
 
 ## Formalization Notes
 
-The notes below record two statement-level domain and indexing discrepancies observed in the compiled LaTeX source of **Sezen Ece Kayacık, Beste Basciftci, Albert H. Schrotenboer, Iris F. A. Vis, and Evrim Ursavas**, *"Hydrogen Network Expansion Planning considering the Chicken-and-egg Dilemma and Market Uncertainty"*, `arXiv:2501.03744v1` (`main.tex`). Both items are verified with compiling Lean 4 counterexamples on genuine `HydrogenExpansionProgram` instances satisfying all standing assumptions (`IsWellPosedProgram`, `IsFirstStageFeasible`, and `demandSupport` membership) and repaired in the corresponding theorem statements.
+The notes below record the statement-level domain/indexing discrepancies, minor typographic repairs, and explicit modeling specializations observed relative to the compiled LaTeX source of **Sezen Ece Kayacık, Beste Basciftci, Albert H. Schrotenboer, Iris F. A. Vis, and Evrim Ursavas**, *"Hydrogen Network Expansion Planning considering the Chicken-and-egg Dilemma and Market Uncertainty"*, `arXiv:2501.03744v2` (`main.tex`). The first two items are verified with compiling Lean 4 counterexamples on genuine `HydrogenExpansionProgram` instances satisfying all standing assumptions (`IsWellPosedProgram`, `IsFirstStageFeasible`, and `demandSupport` membership) and repaired in the corresponding theorem statements.
 
 ---
 
 ### 1. Flow-Conservation Node-Set Domain in Theorem 3, Model (18), and Section 3 Master Problem (19)
 
-- **Compiled source location (`arXiv:2501.03744v1`)**: `main.tex` lines 587–589 (Theorem 3, Model (18), constraints (18d)–(18f)) and lines 610–612 (Section 3, Master Problem (19), constraints (19d)–(19f)).
-- **Note**: In the second-stage operational subproblem (3), constraints (3c)–(3e) (`main.tex` lines 412–414), flow conservation sums strictly over tripartite supply-to-demand and port-to-demand arcs:
+- **Compiled source location (`arXiv:2501.03744v2`)**: `main.tex` lines 587–589 (Theorem 3, Model (18), constraints (18d)–(18f)) and lines 610–612 (Section 3, Master Problem (19), constraints (19d)–(19f)).
+- **Note**: In the second-stage operational subproblem (3), constraints (3c)–(3e) (`main.tex` lines 412–414), flow conservation sums strictly over bipartite supply-to-demand and port-to-demand arcs:
   $$
   h_{it} = \sum_{j \in \mathcal{N}^D} z_{ijt}, \qquad v_{it} = \sum_{j \in \mathcal{N}^D} z_{ijt}, \qquad \sum_{i \in \mathcal{N}^S \cup \mathcal{N}^I} z_{ijt} = \xi_{jt}.
   $$
@@ -27,24 +29,40 @@ The notes below record two statement-level domain and indexing discrepancies obs
 
 ### 2. Scenario Superscript $k$ on Recourse Variables in Master Problem Cut (19b) and Multi-Cut (22)
 
-- **Compiled source location (`arXiv:2501.03744v1`)**: `main.tex` lines 606–608 (Section 3, Master Problem (19), constraint (19b)) and lines 637–639 (Section 3.1, multi-cut constraint (22)).
-- **Note**: In Master Problem (19), constraint (19b) (lines 606–608) and multi-cut constraint (22) (lines 637–639), the operational variables on the right-hand side are written as $h_{it}$, $v_{it}$, and $z_{ijt}$ without the scenario superscript $k \in \mathcal{S}'$ (whereas the accompanying flow constraints (19c)–(19f) at lines 609–612 and Theorem 3, Model (18), at lines 584–589 write $h^k_{it}$, $v^k_{it}$, and $z^k_{ijt}$). Requiring a single unindexed operational flow tuple $(\mathbf{h}, \mathbf{z}, \mathbf{v})$ to satisfy demand equality $\sum_{i \in \mathcal{N}^S \cup \mathcal{N}^I} z_{ijt} = \xi^k_{jt}$ simultaneously across two distinct scenarios $\boldsymbol{\xi}^{k_1} \neq \boldsymbol{\xi}^{k_2}$ in $\mathcal{S}'$ renders the master problem infeasible.
+- **Compiled source location (`arXiv:2501.03744v2`)**: `main.tex` lines 606–608 (Section 3, Master Problem (19), constraint (19b)) and lines 637–639 (Section 3.1, multi-cut constraint (22)).
+- **Note**: In Master Problem (19), constraint (19b) (lines 606–608) and multi-cut constraint (22) (lines 637–639), the operational variables on the right-hand side are written as $h_{it}$, $v_{it}$, and $z_{ijt}$ without the scenario superscript $k \in \mathcal{S}'$ (whereas the accompanying flow constraints (19c)–(19f) at lines 609–612 and Theorem 3, Model (18), at lines 584–589 write $h^k_{it}$, $v^k_{it}$, and $z^k_{ijt}$). Treating $(h, z, v)$ as distinct unindexed variables decouples the cut from (19c)–(19f), while sharing a single unindexed operational flow tuple $(\mathbf{h}, \mathbf{z}, \mathbf{v})$ across all scenarios $\boldsymbol{\xi}^{k_1} \neq \boldsymbol{\xi}^{k_2}$ in $\mathcal{S}'$ renders the flow-conservation system infeasible.
 - **Compiling Lean counterexample**: `Papers.arxiv_2501_03744.master_cut_unindexed_flow_counterexample` (`Papers/arxiv_2501_03744/Reformulations.lean`).
 - **Amended formalization**: `Papers.arxiv_2501_03744.IsCCGMasterFeasible` and `Papers.arxiv_2501_03744.IsCCGMultiCutMasterFeasible` (`Papers/arxiv_2501_03744/Algorithms.lean`) index the master recourse variables $(h^k, z^k, v^k)$ by scenario $k \in \mathcal{S}'$.
+
+---
+
+### 3. Minor Typographic Index and Notation Repairs in `main.tex`
+
+- **Dual cumulative-capacity summation limit in (14a) and (24b)** (`main.tex` lines 523 and 690): Both `(DUALSP)` (14a) and Benders cut (24b) print $\sum_{t' \in [1, t']} -y_{it'} \nu_{it}$ with a prime on the upper summation limit instead of $t' \in [1, t]$. The formalization (`dualSubproblemObj` in `OperationalKKT.lean` and `bendersCutRHS` in `BenchmarkModels.lean`) uses `cumCapacity y i t = ∑_{t' ≤ t} y_{it'}`, matching primal constraint (3b) (`main.tex` line 410).
+- **Case study support bound notation** (`main.tex` line 906): The case-study prose prints the demand support bounds as $0.75 \times \bar\mu_{j1}$ and $1.25 \times \overline{\xi}_{jt}$ for the period-$t$ baseline mean $\bar\mu_{jt}$ calibrated at `main.tex` line 707 ($0.75 \times \overline{\mu}_{jt}$ and $1.25 \times \overline{\mu}_{jt}$). `heavennProgram` (`CaseStudy.lean`) uses `0.75 * heavennBarMu j t` and `1.25 * heavennBarMu j t`.
+- **Additional minor index/notation typos**: The formalization also reads the following unambiguous typographic slips in `main.tex` per context: $\xi_{it}$ for $\xi_{jt}$ in (5b) (line 436); $\beta^l_{jt}$ for $\beta^m_{jt}$ in (12c) (line 506) and $\bar\beta^l_{jt}$ / omitted $r \in \mathcal{A}_{it}$ in (32a)–(32d) (lines 1423–1429); reversed support interval $[\overline{\xi}_{jt}, \underline{\xi}_{jt}]$ for $[\underline{\xi}_{jt}, \overline{\xi}_{jt}]$ in (15g) (line 543); $\mathbf{while}\ 100\times(1-\mathrm{LB}/\mathrm{UB}) < \epsilon$ for $> \epsilon$ in Algorithm 1 (line 650, matching line 672 prose); and $t \in \mathcal{T}$ for $t \in \mathcal{T} \setminus \{1\}$ in Appendix D (34c) (line 1524, matching (2c) at line 399).
+
+---
+
+### 4. Explicit Proved Dual/Big-$M$ Bounds, Capacity-Range Indexing, and Case Study Distances
+
+- **Explicit proved McCormick and Big-$M$ bounds**: Where `main.tex` assumes unspecified valid upper bounds $\bar\beta^m_{jt}$ (lines 501, 1423) and sufficiently large Big-$M$ constants (lines 475, 546, 1384), the formalization constructs and proves explicit valid bounds: `validBetaBound` (continuous box-moment duality, `MonolithicDuality.lean`), `validDiscreteBetaBound` (discrete moment duality via BFS left-inverse operator norms, with `discrete_validBetaBound_sharpness_counterexample` in `Reformulations.lean` proving that the continuous bound `validBetaBound` does not suffice on general discrete supports), `validKKTBigM` (second-stage operational KKT linearization, `OperationalKKT.lean`), `validBoundedMomentBigM`, and `validBoundedCapBigM` (`MomentVariants.lean`).
+- **Capacity-range index type `RangeIdx`**: `IsCapacityRangeFeasible`, `boundedCapMoment`, `unboundedCapMoment` (`Model.lean`), and Theorem 5 (`MomentVariants.lean`) parameterize the capacity ranges $\mathcal{A}_{it}$ by a shared finite index type `RangeIdx` across $(i, t)$ with $(i, t, r)$-indexed bounds $(l_{itr}, u_{itr})$. This matches Section 4.2.4 (`main.tex` line 1176, `HeavennCapRange = Fin 3`) and the $t$-independent spillover coefficient $\lambda^c_{ijr}$ (`main.tex` line 485); any $(i, t)$-varying finite family of range sets embeds via inactive empty intervals $l_{itr} > u_{itr}$.
+- **HEAVENN inter-node distances (`heavennDistKm`)**: `main.tex` line 904 computes transportation distances via the OSRM API, whose driving-distance matrix is not tabulated in the manuscript. `CaseStudy.lean` (`heavennDistKm`) computes exact planar Euclidean kilometric distances (`111` km/deg latitude, `67` km/deg longitude at $53^\circ\text{N}$) directly from the tabulated geographic coordinates in Tables 4–5 (`main.tex` lines 1453–1512).
 
 ## Source & Attribution
 
 - **Title**: *Hydrogen Network Expansion Planning considering the Chicken-and-egg Dilemma and Market Uncertainty*
 - **Author(s)**: Sezen Ece Kayacık, Beste Basciftci, Albert H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas
 - **Copyright**: Copyright © 2025 Sezen Ece Kayacık, Beste Basciftci, Albert H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.03744 (`arXiv:2501.03744v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2501.03744 (`arXiv:2501.03744v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This formalization covers all mathematical optimization models, duality derivations, exact mixed-integer and semi-infinite reformulation theorems, column-and-constraint generation (C&CG) and Benders decomposition guarantees, benchmark evaluation models, and the Northern Netherlands (HEAVENN) hydrogen valley dataset in `arXiv:2501.03744v1` under standard Lean axioms:
+This formalization covers all mathematical optimization models, duality derivations, exact mixed-integer and semi-infinite reformulation theorems, column-and-constraint generation (C&CG) and Benders decomposition guarantees, benchmark evaluation models, and the Northern Netherlands (HEAVENN) hydrogen valley dataset in `arXiv:2501.03744v2` under standard Lean axioms:
 
 - **Two-stage distributionally robust model with endogenous uncertainty (Sections 2.1–2.2)**: tripartite hydrogen network $(\mathcal{N}^S, \mathcal{N}^I, \mathcal{N}^D)$, multi-period facility-opening binaries $\mathbf{x}$ and capacity additions $\mathbf{y}$, operational hydrogen production/import/transport LP subproblem $f(\mathbf{x}, \mathbf{y}, \boldsymbol{\xi})$ with relatively complete recourse, joint convexity and Lipschitz continuity of $f$, and Borel probability measure ambiguity sets $\mathcal{U}(\mathbf{x})$ and $\mathcal{U}(\mathbf{e})$ over box support $\mathcal{S} = [\underline{\boldsymbol{\xi}}, \overline{\boldsymbol{\xi}}]$ with decision-dependent location-based and capacity-based first-moment bands.
 - **Strong moment duality and exact reformulations (Sections 2.2–2.3, Appendices A–B, Theorems 1–5)**:
@@ -60,13 +78,12 @@ This formalization covers all mathematical optimization models, duality derivati
   - Out-of-sample simulation evaluation (Section 4.2.2, `exists_isLeast_outOfSampleObj`) and Appendix D decision-dependent deterministic formulation (`exists_isLeast_deterministicObj` and `deterministic_le_robustObjective`).
 - **HEAVENN Northern Netherlands case study (Section 4.2 & Appendix C)**: concrete 5-supply (Eemshaven, Delfzijl, Emmen, Groningen, Zuidwending), 1-port (Eemshaven Port), 13-demand (D1–D13), 5-period (2030–2050) instance from Tables 4–5, verifying unconditional ambiguity-set nonemptiness for all feasible expansion plans, existence of optimal robust plans (`exists_isRobustOptimal_heavenn`), strict endogenous demand growth (`heavenn_ddu_strict_demand_increase`), and unconditional instantiations of Theorems 1–5 and algorithmic bounds.
 
-*Scope note on empirical experiments*: Empirical Gurobi solver runtime tables (Section 4.1) and numerical sensitivity bar/line plots (Section 4.2) report computational experiments rather than mathematical theorems and are outside formal theorem scope; all underlying mathematical formulations, parameters, and structural properties are formalized. Two minor domain/indexing discrepancies in `arXiv:2501.03744v1` are documented with compiling counterexamples in `## Formalization Notes`.
+*Scope note on empirical experiments*: Empirical Gurobi solver runtime tables (Section 4.1) and numerical sensitivity bar/line plots (Section 4.2) report computational experiments rather than mathematical theorems and are outside formal theorem scope; all underlying mathematical formulations, parameters, and structural properties are formalized. Discrepancies, minor typographic repairs, and modeling clarifications relative to `arXiv:2501.03744v2` are documented in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2501.03744v1`) | Lean Module | Key Formalized Contents |
+| Paper Section (`arXiv:2501.03744v2`) | Lean Module | Key Formalized Contents |
 |:--- |:--- |:--- |
-| Umbrella export | `Papers/arxiv_2501_03744.lean` | Public re-export of all modules in `namespace Papers.arxiv_2501_03744` |
 | Sections 2.1–2.2 (Equations (2)–(9)) | `Papers/arxiv_2501_03744/Model.lean` | `NetworkNode`, `HydrogenExpansionProgram`, `IsFirstStageFeasible`, `IsSubproblemFeasible`, `recourseValue`, convexity, endogenous moment functions |
 | Section 2.1 (Equations (1) and (4)) | `Papers/arxiv_2501_03744/Ambiguity.lean` | Lipschitz & continuity of `recourseValue`, Borel `ambiguitySet`, `worstCaseExpectedCost`, `robustObjective`, `IsRobustOptimal` |
 | Section 2.1, Theorem 1 (Equation (6)) | `Papers/arxiv_2501_03744/MonolithicDuality.lean` | `IsMomentDualFeasible`, `validBetaBound`, unconditional strong moment duality, `monolithic_reformulation`, `monolithic_reformulation_bounded` |

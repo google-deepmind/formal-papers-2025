@@ -1,5 +1,7 @@
 # Formalization of *Uniqueness problem for Prandtl spirals* (`arXiv:2508.03554v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a complete Lean 4 formalization of Tomasz Cieślak, Piotr Kokocki, and Przemysław Kosewski, *Uniqueness problem for Prandtl spirals* (`arXiv:2508.03554v1`), compiled from `Prandtl_conformal_508.tex`. All declarations live in `namespace Papers.arxiv_2508_03554` and depend only on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

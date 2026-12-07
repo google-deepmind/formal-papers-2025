@@ -1,13 +1,15 @@
 # Reversible Computations are Computations (`arXiv:2510.06585`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Reversible Computations are Computations* by Clément Aubert and Jean
-Krivine (`arXiv:2510.06585v2`).
+Krivine (`arXiv:2510.06585v4`).
 
 ## Formalization Notes
 
 The notes below record statement and example discrepancies identified while formalizing the compiled
 LaTeX source of Clément Aubert and Jean Krivine, *Reversible Computations are Computations*,
-`arXiv:2510.06585v2` (ENTICS final version submitted 2026-02-27, updated 2026-03-03; DOI
+`arXiv:2510.06585v4` (ENTICS final version submitted 2026-02-27, updated 2026-03-03; DOI
 [10.46298/entics.16677](https://doi.org/10.46298/entics.16677)). Every item below is accompanied by
 compiling Lean 4 counterexamples on genuine carriers satisfying the paper's standing assumptions
 (countable event sets and rooted configuration structures) together with sharp amended statements.
@@ -17,7 +19,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 ### 1. Infinite-Configuration Connectedness in Theorem 5.3
 
 - **Source location**: `main.tex`, lines 438–446 (Definition 5.1), lines 474–491 (Definition 5.2),
-  and lines 495–497 (Theorem 5.3), in `arXiv:2510.06585v2` (submitted 2026-02-27).
+  and lines 495–497 (Theorem 5.3), in `arXiv:2510.06585v4` (submitted 2026-02-27).
 - **Note**: Definition 5.1 defines $\mathit{Conf}(\mathbb{E})$ as all conflict-free, causally
   downward-closed subsets of $E$, while Definition 5.2 defines **Connected** by single-event removal
   ($x \neq \emptyset \Rightarrow \exists a \in x,\; x \setminus \{a\} \in \mathbb{C}$). Over a
@@ -48,7 +50,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 
 ### 2. Empty Pairwise-Consistent Set and Directedness Clauses in Definition 5.4
 
-- **Source location**: `main.tex`, lines 530–553 (Definition 5.4), in `arXiv:2510.06585v2`
+- **Source location**: `main.tex`, lines 530–553 (Definition 5.4), in `arXiv:2510.06585v4`
   (submitted 2026-02-27).
 - **Note**:
   1. Line 535 defines $Y \subseteq X$ to be **Pairwise consistent** *"if $Y \neq \emptyset$ and all
@@ -83,7 +85,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 ### 3. Finitary Support and Arbitrary Pairwise-Compatible Unions in Winskel's Domain Theorem
 
 - **Source location**: `main.tex`, lines 474–491 (Definition 5.2), lines 572–574 (Theorem 5.6,
-  citing Winskel [Win82]), lines 576–581 (Theorem 5.7), and line 583, in `arXiv:2510.06585v2`
+  citing Winskel [Win82]), lines 576–581 (Theorem 5.7), and line 583, in `arXiv:2510.06585v4`
   (submitted 2026-02-27).
 - **Note**: Over finite event sets $E$, the five conditions of Definition 5.2
   (`IsStable`) imply that $(X, \subseteq)$ is a finitary, coherent, prime algebraic domain. Over a
@@ -127,7 +129,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 ### 4. Coherence, Bounded Binary Joins, and Finite-Downset Hypotheses in Proposition 7.1
 
 - **Source location**: `main.tex`, lines 623–636 (Proposition 7.1), citing Baldan, Corradini, and
-  Gadducci [Bal_etal17, Lemma 13], in `arXiv:2510.06585v2` (submitted 2026-02-27).
+  Gadducci [Bal_etal17, Lemma 13], in `arXiv:2510.06585v4` (submitted 2026-02-27).
 - **Note**: Proposition 7.1 is stated for an arbitrary prime algebraic partial
   order $\mathbb{P}$ and an arbitrary element $x \in \mathbb{P}$ (whereas [Bal_etal17, Lemma 13]
   works in a coherent prime algebraic domain where upper-bounded pairs are consistent and restricts
@@ -169,7 +171,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 
 ### 5. Finitary Event Support in Proposition 7.3
 
-- **Source location**: `main.tex`, lines 644–650 (Proposition 7.3), in `arXiv:2510.06585v2`
+- **Source location**: `main.tex`, lines 644–650 (Proposition 7.3), in `arXiv:2510.06585v4`
   (submitted 2026-02-27).
 - **Note**: Even when a configuration structure $\mathbb{C}$ over a countable event
   set satisfies all five axioms of Definition 5.2 (`IsStable`) *and* $(\mathbb{C}, \subseteq)$ is a
@@ -198,7 +200,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 ### 6. Image of $\{a\}$ Under $\sigma_{\{a, c\}}$ in Example 7.10 Following Theorem 7.9
 
 - **Source location**: `main.tex`, lines 732–738 (Example 7.10), and `figures/conflict-to-cause.tex`,
-  line 48, in `arXiv:2510.06585v2` (submitted 2026-02-27).
+  line 48, in `arXiv:2510.06585v4` (submitted 2026-02-27).
 - **Example discrepancy**: For $\mathbb{C} = \{\emptyset, \{a\}, \{b\}, \{a, b\}, \{a, c\},
   \{b, d\}\}$ and $x = \{a, c\}$, line 737 writes $\sigma_x(\{a\}) = \{c\} \subseteq
   \sigma_{\{a, c\}}(\{b, d\}) = \{a, b, c, d\}$ (with a dashed arrow from $\{a\}$ to $\{c\}$ in
@@ -223,7 +225,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 
 - **Source location**: `main.tex`, lines 770–785 (Definition 8.1), lines 799–802 (Theorem 8.3),
   line 845 (Corollary 8.4), lines 875–878 (Theorem 9.2), and lines 913–915 (Corollary 9.3), in
-  `arXiv:2510.06585v2` (submitted 2026-02-27).
+  `arXiv:2510.06585v4` (submitted 2026-02-27).
 - **Note**: In Definition 8.1, the switched conflict relation $a \mathrel{\#'} b$ is written with
   two clauses (along with a minor lowercase typo $x$ for $X$ on line 780):
   1. $a \mathrel{\#} b$ and $\{a, b\} \cap X = \emptyset$, or
@@ -256,7 +258,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 - **Title**: *Reversible Computations are Computations*
 - **Author(s)**: Clément Aubert, Jean Krivine
 - **Copyright**: Copyright © 2025–2026 C. Aubert, J. Krivine (`\def\copynames{C. Aubert, J. Krivine}` in `main.tex`, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.06585 (`arXiv:2510.06585v2`, ENTICS final publication version submitted 2026-02-27, updated 2026-03-03); DOI: https://doi.org/10.46298/entics.16677; *Electronic Notes in Theoretical Informatics and Computer Science*, Volume 5 — Proceedings of MFPS XLI (December 20, 2025), `entics:16677`.
+- **Source**: https://arxiv.org/abs/2510.06585 (`arXiv:2510.06585v4`, ENTICS final publication version submitted 2026-02-27, updated 2026-03-03); DOI: https://doi.org/10.46298/entics.16677; *Electronic Notes in Theoretical Informatics and Computer Science*, Volume 5 — Proceedings of MFPS XLI (December 20, 2025), `entics:16677`.
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source article. Mathematical definitions, theorems, proofs, examples, and diagrams have been translated and formalized in Lean 4, with statement refinements documented in `## Formalization Notes`. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -264,7 +266,7 @@ compiling Lean 4 counterexamples on genuine carriers satisfying the paper's stan
 ## Mathematical Scope
 
 All formalizable definitions, properties, propositions, theorems, corollaries, concrete examples,
-and TikZ diagram constructions in Sections 2–9 of `arXiv:2510.06585v2` (Sections 1 and 10 are
+and TikZ diagram constructions in Sections 2–9 of `arXiv:2510.06585v4` (Sections 1 and 10 are
 introductory and discussion prose) are formalized under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), using **zero external megatheorems** and **zero open-conjecture
 or conditional hypotheses**. All declarations reside in `namespace Papers.arxiv_2510_06585` and

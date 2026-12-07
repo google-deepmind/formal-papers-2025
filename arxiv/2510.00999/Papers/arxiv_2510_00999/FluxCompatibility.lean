@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -41,24 +41,24 @@ a single point does not imply flux-integrability in degrees $\ge 1$.
 
 ## Source correspondence
 
-- `sections/exterior-derivative.tex`.
-- `sections/repercussions-of-trisection-lemma.tex` (Remark,
-  L28–30): `isDerivableAt_zeroForm_dimOne_iff_differentiableAt`.
+- `sections/exterior-derivative.tex` (Theorem 8, lines 376–379).
+- `sections/repercussions-of-trisection-lemma.tex` (Remark 1,
+  lines 28–30): `isDerivableAt_zeroForm_dimOne_iff_differentiableAt`.
 
 ## Formalization Notes
 
-In `sections/exterior-derivative.tex`,
-Theorem `\ref{thm: compatibility}` asserts that if $\omega$ is a $(k-1)$-form on an open set
-$U \subset \mathbb{R}^n$ differentiable at $x_0 \in U$, then $\omega$ is derivable at $x_0$ in the
-sense of `\label{dfn: flux}` with $\mathrm{D}\omega_{x_0} = \mathrm{d}\omega_{x_0}$. While this
-holds unconditionally for $0$-forms (`hasFluxExtDerivAt_zeroForm_of_differentiableAt`), for
-$k \ge 2$ (forms of degree $\ge 1$) differentiability at a single point $x_0$ does not imply
-flux-integrability around $x_0$ (`IsFluxIntegrableAt`), even on arbitrarily small boxes containing
-$x_0$: `not_isFluxIntegrableAt_of_differentiableAt_counterexample` constructs
+In `sections/exterior-derivative.tex`, Theorem 8 (lines 376–379) asserts that if $\omega$ is a
+$(k-1)$-form on an open set $U \subset \mathbb{R}^n$ differentiable at $x_0 \in U$, then $\omega$
+is derivable at $x_0$ in the sense of Definition 11 (lines 166–181) with
+$\mathrm{D}\omega_{x_0} = \mathrm{d}\omega_{x_0}$. While this holds unconditionally for $0$-forms
+(`hasFluxExtDerivAt_zeroForm_of_differentiableAt`), for $k \ge 2$ (forms of degree $\ge 1$)
+differentiability at a single point $x_0$ does not imply flux-integrability around $x_0$
+(`IsFluxIntegrableAt`), even on arbitrarily small boxes containing $x_0$:
+`not_isFluxIntegrableAt_of_differentiableAt_counterexample` constructs
 $\omega(p) = p_0^2 \mathbf{1}_{\mathbb{Q}}(p_1)\,dp_1$ on $\mathbb{R}^2$, which is Fréchet
 differentiable at $0$ with $\mathrm{d}\omega_0 = 0$ yet fails boundary-integrability on $[0, r]^2$
 for every $r > 0$. Requiring the standing precondition `IsFluxIntegrableAt U ω x₀` from
-`\label{dfn: flux}` (or continuity on $U$) restores the theorem
+Definition 11 (or continuity on $U$) restores the theorem
 (`hasFluxExtDerivAt_of_differentiableAt`, `hasFluxExtDerivAt_of_continuousOn_of_differentiableAt`).
 -/
 

@@ -16,7 +16,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 This module formalizes the combinatorial and trigonometric foundations of the generalized Heighway
 dragon curve $\mathcal{D}_\theta$ from Sections 2 and 3 of Danilo Antonio Caprio,
-*The coordinate functions of the Heighway dragon curve* (`arXiv:2506.05541v1`):
+*The coordinate functions of the Heighway dragon curve* (`arXiv:2506.05541v2`):
 the angle parameter $\alpha = (\pi - \theta) / 2$, the alternating angle-word substitution $\psi$,
 the angle words $b_k = \psi^k(0)$, the angle-multiplicity relation $\sim$, Pascal's triangle
 multiplicity lemma, and combinatorial/trigonometric lower bounds on the number of non-degenerate

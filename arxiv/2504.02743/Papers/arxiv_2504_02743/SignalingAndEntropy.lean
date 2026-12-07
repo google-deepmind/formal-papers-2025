@@ -41,9 +41,12 @@ Binary Hypothesis Testing with Competing Agents under Information Asymmetry"* (`
 2. **Entropy-based interpretation** (lines 360--369 and `bernoulli-entropy.png`):
    - `bernoulliEntropyBits`, `beliefEntropyNats`, `beliefEntropyBits`, symmetry under belief
      inversion (`beliefEntropyNats_invert`, `beliefEntropyBits_invert`), concavity and
-     maximization at $\alpha^i = 1/2$ (`inducedSignaledBelief_entropy_concave_and_max`), and the
+     maximization at $\alpha^i = 1/2$ (`inducedSignaledBelief_entropy_concave_and_max`), the
      joint Shannon entropy chain-rule identity `joint_entropy_signaledBelief`
-     ($H(U, Z) = H(U) + H(Z \mid U) = H(U) + H(Z)$) and `signaledBelief_entropy_eq_add`.
+     ($H(U, Z) = H(U) + H(Z \mid U) = H(U) + H(Z)$), the general data-processing upper bound
+     `signaledBelief_entropy_le_add`, the sharp equality under antipodal-disjointness
+     `signaledBelief_entropy_eq_add`, and the strict-inequality witness
+     `signaledBelief_entropy_strict_lt_example`.
 3. **Belief fusion degradation (Remark 1, lines 371--393)**:
    - `remark1_fusedBelief_half` (Eq. (9)) and `remark1_fusedErrorProb_map_ge`.
 
@@ -58,7 +61,9 @@ Binary Hypothesis Testing with Competing Agents under Information Asymmetry"* (`
   `Papers.arxiv_2504_02743.beliefEntropyNats_invert`,
   `Papers.arxiv_2504_02743.inducedSignaledBelief_entropy_concave_and_max`,
   `Papers.arxiv_2504_02743.joint_entropy_signaledBelief`,
-  `Papers.arxiv_2504_02743.signaledBelief_entropy_eq_add`
+  `Papers.arxiv_2504_02743.signaledBelief_entropy_le_add`,
+  `Papers.arxiv_2504_02743.signaledBelief_entropy_eq_add`,
+  `Papers.arxiv_2504_02743.signaledBelief_entropy_strict_lt_example`
 - `Papers.arxiv_2504_02743.remark1_fusedBelief_half`,
   `Papers.arxiv_2504_02743.remark1_fusedErrorProb_map_ge`
 
@@ -69,14 +74,14 @@ Signaling`, Proposition 1, Entropy-based interpretation, and Remark 1,
 lines 307--393).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_02743
 
 open Filter Finset Function InformationTheory MeasureTheory Set Topology
 open scoped ENNReal NNReal MeasureTheory ProbabilityTheory
 
-/-! ### Repaired Proposition 2 optimality theorems -/
+/-! ### Repaired Proposition 1 optimality theorems (lines 307--351) -/
 
 section RepairedProposition2
 
@@ -97,7 +102,7 @@ private lemma min_signaled_eq_half_sub_abs (p α : ℝ) :
       min_eq_left (by nlinarith)]
     ring
 
-/-- **Repaired `\label{Proposition 2}` (zero counterpart fusion weight and MAP thresholds)**:
+/-- **Repaired Proposition 1 (zero counterpart fusion weight and MAP thresholds, lines 307--351)**:
 when $w^{\sim i}_n = 0$ and $T^{\sim i}_{\theta^0} = T^{\sim i}_{\theta^1} = 1/2$, the signaling
 objective is concave on $[0, 1]$ and attains its global maximum `1/2` at $\alpha^i = 1/2$
 (strictly so for all $\alpha^i \ne 1/2$ whenever $\pi^i_n \ne [1/2, 1/2]^T$). -/
@@ -169,9 +174,9 @@ theorem proposition2_repaired_zero_weight_map (hw0 : 0 ≤ (0 : ℝ)) (hw1 : (0 
     norm_num
     linarith
 
-/-- **Repaired `\label{Proposition 2}` (minimax over unknown counterpart belief for arbitrary
-$w^{\sim i}_n \in [0, 1]$)**: for any fusion weight $w^{\sim i}_n \in [0, 1]$, the worst-case
-MAP fused error $\inf_{\pi^{\sim i}_n \in \Delta(\Theta)}
+/-- **Repaired Proposition 1 (source label `Proposition 2`, minimax over unknown counterpart belief
+for arbitrary $w^{\sim i}_n \in [0, 1]$)**: for any fusion weight $w^{\sim i}_n \in [0, 1]$, the
+worst-case MAP fused error $\inf_{\pi^{\sim i}_n \in \Delta(\Theta)}
 \mathrm{fusedSignalingObjective}(w^{\sim i}_n, \tfrac{1}{2}, \tfrac{1}{2}, \pi^{\sim i}_n,
 \pi^i_n, \alpha^i)$ equals $(1 - w^{\sim i}_n) \cdot (\mathrm{inducedSignaledBelief}\,\alpha^i\,
 \pi^i_n).\mathrm{minProb}$ and attains its global maximum $(1 - w^{\sim i}_n)/2$ at
@@ -288,18 +293,18 @@ private lemma binEntropy_eq_log_two_iff (p : ℝ) (hp0 : 0 ≤ p) (hp1 : p ≤ 1
     norm_num
 
 /-- Binary Shannon entropy in bits $H_2(p) = -p \log_2 p - (1 - p) \log_2(1 - p)$. -/
-noncomputable def bernoulliEntropyBits (p : ℝ) : ℝ :=
+@[expose] noncomputable def bernoulliEntropyBits (p : ℝ) : ℝ :=
   Real.binEntropy p / Real.log 2
 
 theorem bernoulliEntropyBits_def (p : ℝ) :
     bernoulliEntropyBits p = Real.binEntropy p / Real.log 2 := rfl
 
 /-- Shannon entropy of a `BinaryBelief` in nats via `InformationTheory.pmfShannonEntropyReal`. -/
-noncomputable def beliefEntropyNats (b : BinaryBelief) : ℝ :=
+@[expose] noncomputable def beliefEntropyNats (b : BinaryBelief) : ℝ :=
   pmfShannonEntropyReal b.toPMF
 
 /-- Shannon entropy of a `BinaryBelief` in bits. -/
-noncomputable def beliefEntropyBits (b : BinaryBelief) : ℝ :=
+@[expose] noncomputable def beliefEntropyBits (b : BinaryBelief) : ℝ :=
   beliefEntropyNats b / Real.log 2
 
 theorem beliefEntropyNats_def (b : BinaryBelief) :
@@ -311,16 +316,16 @@ theorem beliefEntropyBits_def (b : BinaryBelief) :
 /-- Exact equality between `beliefEntropyNats b` and Mathlib's `Real.binEntropy b.prob1`. -/
 theorem beliefEntropyNats_eq_binEntropy (b : BinaryBelief) :
     beliefEntropyNats b = Real.binEntropy b.prob1 := by
-  rw [beliefEntropyNats_def, pmfShannonEntropyReal_def, State.sum_univ,
+  rw [beliefEntropyNats_def b, pmfShannonEntropyReal_def, State.sum_univ,
     BinaryBelief.toPMF_apply_toReal, BinaryBelief.toPMF_apply_toReal,
     Real.binEntropy_eq_negMulLog_add_negMulLog_one_sub, BinaryBelief.prob_theta0,
     BinaryBelief.prob_theta1, add_comm]
 
 theorem beliefEntropyBits_eq_bernoulliEntropyBits (b : BinaryBelief) :
     beliefEntropyBits b = bernoulliEntropyBits b.prob1 := by
-  rw [beliefEntropyBits_def, bernoulliEntropyBits_def, beliefEntropyNats_eq_binEntropy]
+  rw [beliefEntropyBits_def b, bernoulliEntropyBits_def, beliefEntropyNats_eq_binEntropy b]
 
-/-- **Symmetry of binary entropy under belief inversion** (`\label{fig:entropy}`):
+/-- **Symmetry of binary entropy under belief inversion** (Figure 3, source label `fig:entropy`):
 $H(\pi) = H(1 - \pi)$ in both nats and bits. -/
 @[simp] theorem beliefEntropyNats_invert (b : BinaryBelief) :
     beliefEntropyNats b.invert = beliefEntropyNats b := by
@@ -329,7 +334,7 @@ $H(\pi) = H(1 - \pi)$ in both nats and bits. -/
 
 @[simp] theorem beliefEntropyBits_invert (b : BinaryBelief) :
     beliefEntropyBits b.invert = beliefEntropyBits b := by
-  rw [beliefEntropyBits_def, beliefEntropyBits_def, beliefEntropyNats_invert]
+  rw [beliefEntropyBits_def b.invert, beliefEntropyBits_def b, beliefEntropyNats_invert b]
 
 /-- Maximum uncertainty of `BinaryBelief.uniform`: $H(\pi) \le \log 2$ nats ($= 1$ bit), with
 equality if and only if $\pi = [1/2, 1/2]^T$. -/
@@ -488,15 +493,151 @@ theorem signaledBelief_entropy_eq_add {Ω X : Type*} [MeasurableSpace Ω]
   obtain ⟨hchain, hcond, _, _⟩ := joint_entropy_signaledBelief hU hZ hind hα
   rw [hchain, hcond]
 
+/-- For any finite-valued belief statistic $b : X \to \mathrm{BinaryBelief}$ and independent
+Bernoulli signaling coin $Z$ with $\mathbb{P}(Z = \mathrm{true}) = \alpha$, the realized signaled
+belief $\tilde{\pi}(\omega) = \mathrm{signaledBelief}(b(U(\omega)), Z(\omega))$ always satisfies
+the data-processing upper bound $H(\tilde{\pi}) \le H(U) + H_{\mathrm{bin}}(\alpha)$. -/
+theorem signaledBelief_entropy_le_add {Ω X : Type*} [MeasurableSpace Ω]
+    [Fintype X] [MeasurableSpace X] [MeasurableSingletonClass X]
+    {P : Measure Ω} [IsProbabilityMeasure P]
+    {U : Ω → X} (hU : AEMeasurable U P)
+    (b : X → BinaryBelief)
+    {Z : Ω → Bool} (hZ : AEMeasurable Z P) (hind : U ⟂ᵢ[P] Z)
+    {α : ℝ} (hα : P.real (Z ⁻¹' ({true} : Set Bool)) = α) :
+    let g : X × Bool → BinaryBelief := fun p ↦ signaledBelief (b p.1) p.2
+    let _ : Fintype (Set.range g) := Fintype.ofFinite (Set.range g)
+    let _ : MeasurableSpace (Set.range g) := ⊤
+    let _ : MeasurableSingletonClass (Set.range g) := ⟨fun _ ↦ trivial⟩
+    shannonEntropyRVReal
+        (fun ω ↦ (⟨g (U ω, Z ω), ⟨(U ω, Z ω), rfl⟩⟩ : Set.range g)) P ≤
+      shannonEntropyRVReal U P + Real.binEntropy α := by
+  intro g _ _ _
+  let q : X × Bool → Set.range g := fun p ↦ ⟨g p, ⟨p, rfl⟩⟩
+  have hcomp :
+      (fun ω ↦ (⟨g (U ω, Z ω), ⟨(U ω, Z ω), rfl⟩⟩ : Set.range g)) =
+        q ∘ (fun ω ↦ (U ω, Z ω)) := rfl
+  have hle := shannonEntropyRVReal_comp_le (hU.prodMk hZ) (Measurable.of_discrete : Measurable q)
+  obtain ⟨hchain, hcond, _, _⟩ := joint_entropy_signaledBelief hU hZ hind hα
+  rw [hcomp]
+  linarith
+
+/-- Strict inequality witness for Sec. III-A entropy without antipodal-disjointness: when $U$ is
+uniform on `Bool` with antipodal beliefs `b true = [1/4, 3/4]` and `b false = [3/4, 1/4]` and
+$Z \sim \mathrm{Bernoulli}(1/2)$ is independent of $U$, the realized signaled belief $\tilde{\pi}$
+merges `(true, false)` with `(false, true)` and `(false, false)` with `(true, true)`, so
+$H(\tilde{\pi}) \le \log 2 < 2 \log 2 = H(U) + H_{\mathrm{bin}}(1/2)$. -/
+theorem signaledBelief_entropy_strict_lt_example :
+    let μ : Measure Bool :=
+      (CondIIDHypothesisSpec.coinPMF (1 / 2) (by norm_num) (by norm_num)).toMeasure
+    let P : Measure (Bool × Bool) := μ.prod μ
+    let U : Bool × Bool → Bool := Prod.fst
+    let Z : Bool × Bool → Bool := Prod.snd
+    let b : Bool → BinaryBelief := fun x ↦
+      if x then ⟨3 / 4, by norm_num, by norm_num⟩ else ⟨1 / 4, by norm_num, by norm_num⟩
+    let g : Bool × Bool → BinaryBelief := fun p ↦ signaledBelief (b p.1) p.2
+    let _ : Fintype (Set.range g) := Fintype.ofFinite (Set.range g)
+    let _ : MeasurableSpace (Set.range g) := ⊤
+    let _ : MeasurableSingletonClass (Set.range g) := ⟨fun _ ↦ trivial⟩
+    Function.Injective b ∧
+      U ⟂ᵢ[P] Z ∧
+      P.real (Z ⁻¹' ({true} : Set Bool)) = 1 / 2 ∧
+      shannonEntropyRVReal
+          (fun ω ↦ (⟨g (U ω, Z ω), ⟨(U ω, Z ω), rfl⟩⟩ : Set.range g)) P <
+        shannonEntropyRVReal U P + Real.binEntropy (1 / 2) := by
+  intro μ P U Z b g _ _ _
+  have hμ_prob : IsProbabilityMeasure μ := PMF.toMeasure.isProbabilityMeasure _
+  have hP_prob : IsProbabilityMeasure P := inferInstance
+  have hb_inj : Function.Injective b := by
+    intro x₁ x₂ hx
+    have hprob := congrArg BinaryBelief.prob1 hx
+    cases x₁ <;> cases x₂ <;> simp [b] at hprob ⊢ <;> norm_num at hprob
+  have hind : U ⟂ᵢ[P] Z := by
+    rw [ProbabilityTheory.indepFun_iff_measure_inter_preimage_eq_mul]
+    intro s t _ _
+    have h1 : U ⁻¹' s ∩ Z ⁻¹' t = s ×ˢ t := by ext ⟨u, z⟩; simp [U, Z]
+    have h2 : U ⁻¹' s = s ×ˢ Set.univ := by ext ⟨u, z⟩; simp [U]
+    have h3 : Z ⁻¹' t = Set.univ ×ˢ t := by ext ⟨u, z⟩; simp [Z]
+    rw [h1, h2, h3, Measure.prod_prod, Measure.prod_prod, Measure.prod_prod,
+      measure_univ, mul_one, one_mul]
+  have hα : P.real (Z ⁻¹' ({true} : Set Bool)) = 1 / 2 := by
+    have hpre : Z ⁻¹' ({true} : Set Bool) = (Set.univ : Set Bool) ×ˢ ({true} : Set Bool) := by
+      ext ⟨u, z⟩
+      simp [Z]
+    rw [hpre, Measure.real, Measure.prod_prod, measure_univ, one_mul,
+      PMF.toMeasure_apply_singleton _ true (measurableSet_singleton true),
+      CondIIDHypothesisSpec.coinPMF_true, ENNReal.toReal_ofReal (by norm_num)]
+  have hU_ent : shannonEntropyRVReal U P = Real.log 2 := by
+    have hmap : P.map U = μ := by
+      rw [show U = Prod.fst from rfl, Measure.map_fst_prod, measure_univ, one_smul]
+    have hlog_eq : shannonEntropyReal μ = Real.log (Fintype.card Bool) := by
+      rw [shannonEntropyReal_eq_log_card_iff μ]
+      intro x
+      rw [PMF.toMeasure_apply_singleton _ x (measurableSet_singleton x), Fintype.card_bool]
+      cases x
+      · rw [CondIIDHypothesisSpec.coinPMF_false]
+        norm_num
+        rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, ENNReal.ofReal_inv_of_pos (by norm_num),
+          ENNReal.ofReal_ofNat]
+      · rw [CondIIDHypothesisSpec.coinPMF_true]
+        rw [show (1 / 2 : ℝ) = (2 : ℝ)⁻¹ by norm_num, ENNReal.ofReal_inv_of_pos (by norm_num),
+          ENNReal.ofReal_ofNat]
+        simp
+    rw [shannonEntropyRVReal_def, hmap, hlog_eq, Fintype.card_bool]
+    norm_num
+  have hbin : Real.binEntropy (1 / 2 : ℝ) = Real.log 2 := by
+    rw [show (1 / 2 : ℝ) = 2⁻¹ by norm_num, Real.binEntropy_two_inv]
+  classical
+  let cls : Set.range g → Bool := fun y ↦ decide (y.1 = b true)
+  have hcls_inj : Function.Injective cls := by
+    rintro ⟨y₁, ⟨x₁, z₁⟩, rfl⟩ ⟨y₂, ⟨x₂, z₂⟩, rfl⟩ heq
+    have hcases : ∀ x z, g (x, z) = b true ∨ g (x, z) = b false := by
+      intro x z
+      cases x <;> cases z
+      · exact Or.inl (by ext; simp [g, b, BinaryBelief.invert_prob1]; norm_num)
+      · exact Or.inr (by simp [g])
+      · exact Or.inr (by ext; simp [g, b, BinaryBelief.invert_prob1]; norm_num)
+      · exact Or.inl (by simp [g])
+    have hne : b false ≠ b true := fun h ↦ Bool.false_ne_true (hb_inj h)
+    rcases hcases x₁ z₁ with h1 | h1 <;> rcases hcases x₂ z₂ with h2 | h2
+    · exact Subtype.ext (h1.trans h2.symm)
+    · exfalso
+      have hheq : decide (g (x₁, z₁) = b true) = decide (g (x₂, z₂) = b true) := heq
+      rw [h1, h2] at hheq
+      simp [hne] at hheq
+    · exfalso
+      have hheq : decide (g (x₁, z₁) = b true) = decide (g (x₂, z₂) = b true) := heq
+      rw [h1, h2] at hheq
+      simp [hne] at hheq
+    · exact Subtype.ext (h1.trans h2.symm)
+  have hcard : Fintype.card (Set.range g) ≤ 2 := by
+    simpa [Fintype.card_bool] using Fintype.card_le_of_injective cls hcls_inj
+  have hsig_le : shannonEntropyRVReal
+      (fun ω ↦ (⟨g (U ω, Z ω), ⟨(U ω, Z ω), rfl⟩⟩ : Set.range g)) P ≤ Real.log 2 := by
+    rw [shannonEntropyRVReal_def]
+    have hmap_prob : IsProbabilityMeasure
+        (P.map (fun ω ↦ (⟨g (U ω, Z ω), ⟨(U ω, Z ω), rfl⟩⟩ : Set.range g))) :=
+      ⟨by rw [Measure.map_apply Measurable.of_discrete MeasurableSet.univ,
+        Set.preimage_univ, measure_univ]⟩
+    have h1 := shannonEntropyReal_le_log_card
+      (P.map (fun ω ↦ (⟨g (U ω, Z ω), ⟨(U ω, Z ω), rfl⟩⟩ : Set.range g)))
+    have hcard_pos : (0 : ℝ) < Fintype.card (Set.range g) :=
+      Nat.cast_pos.mpr Fintype.card_pos
+    have hlog : Real.log (Fintype.card (Set.range g)) ≤ Real.log 2 :=
+      Real.log_le_log hcard_pos (by exact_mod_cast hcard)
+    exact h1.trans hlog
+  have hlog_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  refine ⟨hb_inj, hind, hα, ?_⟩
+  linarith
+
 end EntropyInterpretation
 
-/-! ### Belief fusion degradation under unbiased coin flipping (`\label{Remark 1}`) -/
+/-! ### Belief fusion degradation under unbiased coin flipping (Remark 1) -/
 
 section Remark1
 
-/-- **Remark 1 (`\label{Remark 1}`, `\eqref{eq:bar-pi}`)**: when $\alpha^{\mathsf{A}} = 1/2$,
-agent $\mathsf{B}$'s fused belief reduces to $\bar{\pi}^{\mathsf{B}}_n =
-w^{\mathsf{B}}_n \pi^{\mathsf{B}}_n + (1 - w^{\mathsf{B}}_n)[1/2, 1/2]^T$. -/
+/-- **Remark 1 (Eq. (9))**: when $\alpha^{\mathsf{A}} = 1/2$, agent $\mathsf{B}$'s fused belief
+reduces to $\bar{\pi}^{\mathsf{B}}_n = w^{\mathsf{B}}_n \pi^{\mathsf{B}}_n +
+(1 - w^{\mathsf{B}}_n)[1/2, 1/2]^T$. -/
 theorem remark1_fusedBelief_half (w : ℝ) (hw0 : 0 ≤ w) (hw1 : w ≤ 1)
     (bB bA : BinaryBelief) :
     fusedBelief w hw0 hw1 bB (inducedSignaledBelief (1 / 2) (by norm_num) (by norm_num) bA) =

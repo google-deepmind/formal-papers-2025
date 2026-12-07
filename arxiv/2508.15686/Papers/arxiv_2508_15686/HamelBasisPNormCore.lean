@@ -24,8 +24,8 @@ Core definitions and basic properties of the `p`-norm (`1 ≤ p ≤ ∞`) on fin
 `ι →₀ 𝕜` (`finsuppPNorm`) and on a `𝕜`-vector space equipped with a Hamel basis (`hamelPNorm`),
 together with the characterization of completeness and separability of `(ι →₀ 𝕜, ‖·‖_p)` for
 infinite index sets `ι` and `1 ≤ p < ∞` (`lemma4_1_a`, `lemma4_1_b`), corresponding to Section 1
-eqs. `\eqref{p-norm}`–`\eqref{infty-norm}` and Lemma 4.1 of Isneri, Baca, and
-Fernandes (`arXiv:2508.15686`).
+Eqs. (1.1)–(1.2) (`Ren-Jos-Luc__2025_.tex:134-140`) and Lemma 4.1 (`Ren-Jos-Luc__2025_.tex:528-534`)
+of Isneri, Baca, and Fernandes (`arXiv:2508.15686`).
 -/
 
 public section

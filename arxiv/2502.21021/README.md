@@ -1,10 +1,12 @@
 # Formalization of `arXiv:2502.21021v1` — *On counterexamples to the Mertens conjecture*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-### Note 1: Half-Integer Leaf Ties in Algorithm 1 (`\label{alg:prunedEnum}`, `arXiv:2502.21021v1`)
+### Note 1: Half-Integer Leaf Ties in Algorithm 1 (`arXiv:2502.21021v1`)
 
-1. **Exact source location**: `main.tex` (`arXiv:2502.21021v1`), Section 3.1, Algorithm 1 (`\label{alg:prunedEnum}`), `\ENSURE` specification (lines 477–480) vs. leaf assignment and backtracking steps (lines 492, 502–504, and 522).
+1. **Exact source location**: `main.tex` (`arXiv:2502.21021v1`), Section 3.1, Algorithm 1, `\ENSURE` specification (lines 477–480) vs. leaf assignment and backtracking steps (lines 492, 502–504, and 522).
 2. **Mathematical explanation**:
    - The `\REQUIRE` clause of Algorithm 1 accepts a linearly independent reduced basis $B = (\mathbf{b}_1, \dots, \mathbf{b}_m)$ of a lattice $L$, a target vector $\mathbf{t} = \sum_{i=1}^m t_i \mathbf{b}_i$ (with $\mathbf{t} \in \mathbb{Q}^n$ explicitly allowed in Section 3.1, line 438), and a monotone bounding sequence $R_1^2 \le \dots \le R_m^2$.
    - The `\ENSURE` clause states that Algorithm 1 outputs the basis coefficients of **all** $\mathbf{v} \in L$ satisfying the cylinder-pruning bounds $\|\pi_{m+1-k}(\mathbf{v} - \mathbf{t})\| \le R_k$ ($1 \le k \le m$) together with the coset-minimality condition that there is no $x \in \mathbb{Z}$ with $\|\mathbf{v} + x \mathbf{b}_1 - \mathbf{t}\| < \|\mathbf{v} - \mathbf{t}\|$.

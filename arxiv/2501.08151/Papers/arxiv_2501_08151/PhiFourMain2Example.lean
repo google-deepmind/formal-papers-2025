@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 # Section 5.3 Example of Theorem 5.2 for `\Phi^4_3` (`z_4^4`)
 
 Formalizes the complete worked example of the coproduct intertwining theorem (`them:main2`) for
-the `\Phi^4_3` multi-index `z_4^4` from Section 5.3 of Bruned and Hou (`arXiv:2501.08151v1`,
+the `\Phi^4_3` multi-index `z_4^4` from Section 5.3 of Bruned and Hou (`arXiv:2501.08151v3`,
 `multi_indices_QFT.tex` L3196–3245) under standard Lean axioms:
 
 - Exact fiber classifications for `z_3^2` (`{\FGIII}`), `z_2^2` (`{\YII}`), `z_2 z_4^2`

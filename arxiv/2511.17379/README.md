@@ -1,5 +1,7 @@
 # Formalization of *On treating right-censoring events like treatments* (`arXiv:2511.17379v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line numbers below refer to the compiled LaTeX source `newmain.tex` (`arXiv:2511.17379v1`). Each discrepancy is backed by an explicit, compiling finite-probability-space counterexample in [`ErrataCounterexamples.lean`](Papers/arxiv_2511_17379/ErrataCounterexamples.lean) satisfying every standing survival, censoring-monotonicity, and measurability condition, together with the repaired identification proofs in [`IdentificationM1M2.lean`](Papers/arxiv_2511_17379/IdentificationM1M2.lean) and [`IdentificationM2Prime.lean`](Papers/arxiv_2511_17379/IdentificationM2Prime.lean).

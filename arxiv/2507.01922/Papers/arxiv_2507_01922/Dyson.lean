@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mathilde Gaillard, Ulysse Herbach,
    "Efficient stochastic simulation of gene regulatory networks using hybrid models of
-   transcriptional bursting", arXiv:2507.01922 (v1), https://arxiv.org/abs/2507.01922, DOI:
+   transcriptional bursting", arXiv:2507.01922 (v3), https://arxiv.org/abs/2507.01922, DOI:
    https://doi.org/10.1007/978-3-032-01436-8_7. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,7 +22,7 @@ import TauCeti.Probability.Independence.InfinitePi
 
 This module defines the recursive $m$-jump Dyson operators $(Q_m(t))_{m \ge 0}$ on
 `ZeroAtInftyContinuousMap (GeneState n) ℝ` and proves the term-by-term jump-count expectation
-identity of Gaillard and Herbach (`arXiv:2507.01922v1`, Section 5, `eq_semigroup`, line 347):
+identity of Gaillard and Herbach (`arXiv:2507.01922v3`, Section 5, `eq_semigroup`, line 347):
 
 * `continuous_koopmanOp_apply`, `continuous_koopman_jump`: strong continuity of $t \mapsto K_t f$
   and joint continuity of $(u, g) \mapsto K_u J g$.

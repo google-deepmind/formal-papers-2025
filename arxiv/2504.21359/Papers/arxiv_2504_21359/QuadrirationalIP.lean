@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hiroki Kondo, Sachiko Nakajima, Makiko
    Sasada, "Ultra-Discretization of Yang-Baxter Maps, Probability Distributions and Independence
-   Preserving Property", arXiv:2504.21359 (v1), https://arxiv.org/abs/2504.21359v1, DOI:
+   Preserving Property", arXiv:2504.21359 (v3), https://arxiv.org/abs/2504.21359v3, DOI:
    https://doi.org/10.3842/SIGMA.2025.084. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 This module proves unconditionally under standard Lean axioms the zero-temperature independence
 preserving (IP) properties for `F_Exp = F_{Ga,⋆}` and all six ultra-discretized quadrirational
 Yang--Baxter families (`H_{I,⋆}^+`, `H_{II,⋆}^+`, `H_{III,⋆}^A`, `G_{I,⋆}`, `G_{II,⋆}`,
-`H_{III,⋆}^B`) in Section 3.3 of Kondo, Nakajima, and Sasada (`arXiv:2504.21359v1`):
+`H_{III,⋆}^B`) in Section 3.3 of Kondo, Nakajima, and Sasada (`arXiv:2504.21359v3`):
 
 1. Classical `F_Exp` IP property for `sExp` and asymmetric Laplace (`AL`) distributions via
    ultra-discretization from `F_Ga`.

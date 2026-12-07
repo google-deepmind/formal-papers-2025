@@ -57,8 +57,8 @@ of Nurses Across Hospitals: A Sample Robust Optimization Approach* (`arXiv:2509.
   - LDR classes `\mathscr{L}_b, \mathscr{L}_x, \mathscr{L}_y` (L1256–1289): `LdrTensor`,
     `LdrScalar`, `evalLdrTensor`, `evalLdrScalar`.
   - Box strong duality (L2702–2717): `forall_sroUncertaintySet_linear_le_iff_exists_dual`.
-  - Proposition 2 LP variables and constraints `\label{prop:ldr_singlepolicy_reformulation}`
-    (L1318–1378, proof L2551–2776): `SroLdrDualVars`, `ldrEpigraphConst`, `ldrEpigraphSlope`,
+  - Proposition 2 LP variables and constraints (L1318–1378, proof L2551–2776):
+    `SroLdrDualVars`, `ldrEpigraphConst`, `ldrEpigraphSlope`,
     `ldrLpObj`, `IsLdrDiagZero`, `IsLdrLpFeasible`.
 
 ## Formalization Notes
@@ -70,7 +70,7 @@ of Nurses Across Hospitals: A Sample Robust Optimization Approach* (`arXiv:2509.
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -102,7 +102,8 @@ structure LdrTensor (L T : ℕ) where
 
 /-- Non-anticipative affine decision rule evaluation for `LdrScalar`:
 `y_t^i(ζ_{[t]}) = y_t^{0,i} + ∑_{k ≤ t} ∑_l y_{t,kl}^{1,i} ζ_k^l`. -/
-def evalLdrScalar (p : LdrScalar L T) (ζ : DemandMatrix L T) (t : Fin T) (i : Fin L) : ℝ :=
+@[expose] def evalLdrScalar (p : LdrScalar L T) (ζ : DemandMatrix L T) (t : Fin T)
+    (i : Fin L) : ℝ :=
   p.const t i + ∑ k : Fin T, ∑ l : Fin L, if k ≤ t then p.slope t k l i * ζ k l else 0
 
 /-- Definitional unfolding lemma for `evalLdrScalar`. -/
@@ -112,7 +113,8 @@ lemma evalLdrScalar_def (p : LdrScalar L T) (ζ : DemandMatrix L T) (t : Fin T) 
 
 /-- Non-anticipative affine decision rule evaluation for `LdrTensor`:
 `b_t^{ij}(ζ_{[t]}) = b_t^{0,ij} + ∑_{k ≤ t} ∑_l b_{t,kl}^{1,ij} ζ_k^l`. -/
-def evalLdrTensor (p : LdrTensor L T) (ζ : DemandMatrix L T) (t : Fin T) (i j : Fin L) : ℝ :=
+@[expose] def evalLdrTensor (p : LdrTensor L T) (ζ : DemandMatrix L T) (t : Fin T)
+    (i j : Fin L) : ℝ :=
   p.const t i j + ∑ k : Fin T, ∑ l : Fin L, if k ≤ t then p.slope t k l i j * ζ k l else 0
 
 /-- Definitional unfolding lemma for `evalLdrTensor`. -/
@@ -126,7 +128,7 @@ theorem evalLdrTensor_isNonanticipative (p : LdrTensor L T) :
     IsNonanticipative (evalLdrTensor p) := by
   intro t ζ₁ ζ₂ hpref
   ext i j
-  rw [evalLdrTensor_def, evalLdrTensor_def]
+  rw [evalLdrTensor_def p, evalLdrTensor_def p]
   congr 1
   refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
   split_ifs with hkt
@@ -139,7 +141,7 @@ theorem evalLdrScalar_isNonanticipative (p : LdrScalar L T) :
       evalLdrScalar p ζ₁ t = evalLdrScalar p ζ₂ t := by
   intro t ζ₁ ζ₂ hpref
   ext i
-  rw [evalLdrScalar_def, evalLdrScalar_def]
+  rw [evalLdrScalar_def p, evalLdrScalar_def p]
   congr 1
   refine Finset.sum_congr rfl fun k _ ↦ Finset.sum_congr rfl fun l _ ↦ ?_
   split_ifs with hkt
@@ -324,7 +326,7 @@ structure SroLdrDualVars (L T : ℕ) where
 
 /-- Constant (intercept) part of the second-stage epigraph deployment cost under LDR
 `(bP, xP, yP)`. -/
-def ldrEpigraphConst (spec : NetworkSpec L T) (a : TransferSchedule L T)
+@[expose] def ldrEpigraphConst (spec : NetworkSpec L T) (a : TransferSchedule L T)
     (bP xP : LdrTensor L T) (yP : LdrScalar L T) : ℝ :=
   ∑ t : Fin T, ∑ i : Fin L,
     ((∑ j : Fin L,
@@ -343,8 +345,8 @@ lemma ldrEpigraphConst_def (spec : NetworkSpec L T) (a : TransferSchedule L T)
           spec.shortageCost t i * yP.const t i) := rfl
 
 /-- Linear slope coefficient `β^{epi}_{kl}` of `ζ k l` in the LDR epigraph deployment cost. -/
-def ldrEpigraphSlope (spec : NetworkSpec L T) (bP xP : LdrTensor L T) (yP : LdrScalar L T)
-    (k : Fin T) (l : Fin L) : ℝ :=
+@[expose] def ldrEpigraphSlope (spec : NetworkSpec L T) (bP xP : LdrTensor L T)
+    (yP : LdrScalar L T) (k : Fin T) (l : Fin L) : ℝ :=
   ∑ m : Fin T, if k ≤ m then
     ∑ i : Fin L, ((∑ j : Fin L,
       (emergencyUnitCost spec m i j * xP.slope m k l i j +
@@ -364,9 +366,9 @@ lemma ldrEpigraphSlope_def (spec : NetworkSpec L T) (bP xP : LdrTensor L T) (yP 
       else 0 := rfl
 
 /-- Deterministic objective of the repaired Proposition 2 LP. -/
-noncomputable def ldrLpObj {N : ℕ} (spec : NetworkSpec L T) (ξ : Fin N → DemandMatrix L T)
-    (ε : ℝ) (a : TransferSchedule L T) (bP xP : LdrTensor L T) (yP : LdrScalar L T)
-    (duals : SroLdrDualVars L T) : ℝ :=
+@[expose] noncomputable def ldrLpObj {N : ℕ} (spec : NetworkSpec L T)
+    (ξ : Fin N → DemandMatrix L T) (ε : ℝ) (a : TransferSchedule L T) (bP xP : LdrTensor L T)
+    (yP : LdrScalar L T) (duals : SroLdrDualVars L T) : ℝ :=
   plannedCost spec a +
     (N : ℝ)⁻¹ * ∑ n : Fin N,
       (∑ k : Fin T, ∑ l : Fin L,
@@ -385,14 +387,14 @@ lemma ldrLpObj_def {N : ℕ} (spec : NetworkSpec L T) (ξ : Fin N → DemandMatr
            ldrEpigraphConst spec a bP xP yP) := rfl
 
 /-- Structural zero-diagonal exclusion for LDR deployment variables (`b_t^{ii} ≡ 0`). -/
-def IsLdrDiagZero (bP : LdrTensor L T) : Prop :=
+@[expose] def IsLdrDiagZero (bP : LdrTensor L T) : Prop :=
   (∀ t i, bP.const t i i = 0) ∧ ∀ t k l i, bP.slope t k l i i = 0
 
 /-- Definitional unfolding lemma for `IsLdrDiagZero`. -/
 lemma isLdrDiagZero_def (bP : LdrTensor L T) :
     IsLdrDiagZero bP = ((∀ t i, bP.const t i i = 0) ∧ ∀ t k l i, bP.slope t k l i i = 0) := rfl
 
-@[simp, grind =]
+@[grind =]
 lemma isLdrDiagZero_iff {bP : LdrTensor L T} :
     IsLdrDiagZero bP ↔ (∀ t i, bP.const t i i = 0) ∧ ∀ t k l i, bP.slope t k l i i = 0 := Iff.rfl
 
@@ -409,8 +411,8 @@ lemma evalLdrTensor_diag_eq_zero {bP : LdrTensor L T} (hdiag : IsLdrDiagZero bP)
 and exact dual balance
 constraints (with absorbed `ζ_t^i` in `sho`, no spurious `ζ` factors, and nonnegativity multipliers
 `(ν^{nnx}, ψ^{nnx}) ≥ 0`). -/
-def IsLdrLpFeasible {N : ℕ} (spec : NetworkSpec L T) (ξ : Fin N → DemandMatrix L T) (ε : ℝ)
-    (a : TransferSchedule L T) (bP xP : LdrTensor L T) (yP : LdrScalar L T)
+@[expose] def IsLdrLpFeasible {N : ℕ} (spec : NetworkSpec L T) (ξ : Fin N → DemandMatrix L T)
+    (ε : ℝ) (a : TransferSchedule L T) (bP xP : LdrTensor L T) (yP : LdrScalar L T)
     (duals : SroLdrDualVars L T) : Prop :=
   (∀ k l, 0 ≤ duals.nuEpi k l ∧ 0 ≤ duals.psiEpi k l) ∧
   (∀ k l t i, 0 ≤ duals.nuCap k l t i ∧ 0 ≤ duals.psiCap k l t i) ∧

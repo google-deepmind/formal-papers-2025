@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Benoit Cloitre, "A study of a family of
-   self-referential sequences", arXiv:2506.18103 (v1), https://arxiv.org/abs/2506.18103.
+   self-referential sequences", arXiv:2506.18103 (v2), https://arxiv.org/abs/2506.18103.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import PaperLib.Order.Filter.LiminfLimsup
 # Asymptotic Linearity for $S(x, y, z)$ when $y > z > 0$
 
 Formalizes Section 2 (`sec:asymptotic`) of Benoit Cloitre, *A study of a family of self-referential
-sequences* (`arXiv:2506.18103v1`), building on Lemma 2.2 (`DensityDuality`):
+sequences* (`arXiv:2506.18103v2`), building on Lemma 2.2 (`DensityDuality`):
 - **Theorem 2.1 (`thm:main`)**: For $S(x, y, z)$ with $y > z > 0$ and either $z \ge 2$ or $x \ge 2$
   (so $a(k) > k$ eventually),
   $$\lim_{n \to \infty} \frac{a(n)}{n} = r_0 = \frac{z + \sqrt{z^2 + 4(y - z)}}{2}.$$

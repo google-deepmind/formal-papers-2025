@@ -1,16 +1,18 @@
 # INTHOP: A Second-Order Globally Convergent Method for Nonconvex Optimization
 
-Lean 4 formalization of *INTHOP: A Second-Order Globally Convergent Method for Nonconvex Optimization* by Krishan Kumar, Ashutosh Sharma, Gauransh Dingwani, Nikhil Gupta, Vaishnavi Gupta, and Ishan Bajaj (`arXiv:2510.22342v1`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of *INTHOP: A Second-Order Globally Convergent Method for Nonconvex Optimization* by Krishan Kumar, Ashutosh Sharma, Gauransh Dingwani, Nikhil Gupta, Vaishnavi Gupta, and Ishan Bajaj (`arXiv:2510.22342v4`).
 
 ## Formalization Notes
 
-The notes below record mathematical discrepancies identified in the compiled source `Version1.tex` of *INTHOP: A Second-Order Globally Convergent Method for Nonconvex Optimization* (`arXiv:2510.22342v1`), together with compiling counterexamples on canonical Euclidean and interval-matrix carriers and the corresponding amended statements proved in `namespace Papers.arxiv_2510_22342` under standard Lean axioms.
+The notes below record mathematical discrepancies identified in the compiled source `Version1.tex` of *INTHOP: A Second-Order Globally Convergent Method for Nonconvex Optimization* (`arXiv:2510.22342v4`), together with compiling counterexamples on canonical Euclidean and interval-matrix carriers and the corresponding amended statements proved in `namespace Papers.arxiv_2510_22342` under standard Lean axioms.
 
 ---
 
 ### 1. Hessian Approximation Coefficient and Midpoint Centering in Theorem 1 and Remark 1
 
-- **Compiled location**: Section 3.1, Theorem 1 (Eq. (3.14), `Version1.tex:244–261`), Remark 1 (Eq. (3.15), `Version1.tex:271–276`), and Appendix A (`Version1.tex:1389–1431`) in `arXiv:2510.22342v1`.
+- **Compiled location**: Section 3.1, Theorem 1 (Eq. (3.14), `Version1.tex:244–261`), Remark 1 (Eq. (3.15), `Version1.tex:271–276`), and Appendix A (`Version1.tex:1389–1431`) in `arXiv:2510.22342v4`.
 - **Note**:
   1. Equation (3.7) (`Version1.tex:233`) establishes $\nabla^2 \mathcal{L}(\mathbf{x}) = \nabla^2 f(\mathbf{x}) + 2\alpha I$. In the Appendix A derivation (`Version1.tex:1425`), the shift term is written as $\alpha \mathbf{I}$ rather than $2\alpha \mathbf{I}$, dividing the $|\lambda_{\min}|$ term by $2$ in Eq. (3.14) (`Version1.tex:259`) and Eq. (3.15) (`Version1.tex:274`). Under the $\ell_2$ spectral norm declared in Section 2 (`Version1.tex:133`), $\|2\alpha I\|_2 = 2\alpha \le |\lambda_{\min}|$ (or $2\alpha \sqrt{n} \le |\lambda_{\min}|\sqrt{n}$ when scaled by $\|I\|_F = \sqrt{n}$); for $n = 1$, $\sqrt{n} = 1$ so both matrix norm conventions coincide and exceed $\frac{|\lambda_{\min}|}{2}\sqrt{n}$ by a factor of $2$.
   2. Theorem 1 (`Version1.tex:245`) states only $\mathbf{x}_t, \mathbf{x}_k \in [\mathbf{x}^L, \mathbf{x}^U]$ for a box of width $\delta$, whereas the Appendix A proof (`Version1.tex:1400–1416`) uses $|(x_i^L - x_{i,t})(x_i^U - x_{i,t})| \le \delta^2 / 4$ and $\|\mathbf{x}_t - \mathbf{x}_k\| \le \sqrt{n}\,\frac{\delta}{2}$, which require $\mathbf{x}_t$ to be the box midpoint $\frac{\mathbf{x}^L + \mathbf{x}^U}{2}$ (as constructed by Symmetric Interval Generation in Algorithm 2, `Version1.tex:450–462`). When $\mathbf{x}_t = \mathbf{x}^L$ and $\mathbf{x}_k = \mathbf{x}^U$, $\|\mathbf{x}_t - \mathbf{x}_k\| = \sqrt{n}\,\delta$, doubling the Lipschitz term.
@@ -25,7 +27,7 @@ The notes below record mathematical discrepancies identified in the compiled sou
 
 ### 2. Auxiliary Shift Matrix Choice in the E-Matrix Eigenvalue Bound on the Beale Example
 
-- **Compiled location**: Section 3.3.2, Eq. (3.21) and accompanying text (`Version1.tex:362–385`) in `arXiv:2510.22342v1`.
+- **Compiled location**: Section 3.3.2, Eq. (3.21) and accompanying text (`Version1.tex:362–385`) in `arXiv:2510.22342v4`.
 - **Note**: Line `384` states that the arbitrary matrix $\mathbf{E}$ in Eq. (3.21) is taken equal to the full radius matrix $\Delta \mathbf{A}$, and reports minimum-eigenvalue estimates $-1332.92$ and $-1331.88$ for the Beale interval Hessians (3.17) and (3.18). Substituting the full radius matrix $\mathbf{E} = \Delta \mathbf{A}$ into Eq. (3.21) yields $-\frac{\sqrt{3992689} + \sqrt{4486453}}{2} \approx -2058.15$ and $-\frac{\sqrt{3992689} + \sqrt{4027189}}{2} \approx -2002.48$, whereas $-1332.92$ and $-1331.88$ correspond to choosing the diagonal radius matrix $\mathbf{E} = \mathrm{diag}(\Delta \mathbf{A})$ (for which $\tilde{\mathbf{A}}_M + \mathbf{E} = \mathbf{A}_M$ and $\widetilde{\Delta \mathbf{A}} + \mathbf{E} = \Delta \mathbf{A}$, recovering Rohn's symmetric midpoint–radius bound $\lambda_{\min}(\mathbf{A}_M) - \rho(\Delta \mathbf{A})$).
 - **Certified enclosures and repairs**:
   - Both $\mathbf{E} = \Delta \mathbf{A}$ and $\mathbf{E} = \mathrm{diag}(\Delta \mathbf{A})$ are valid instances of the general Deif–Rohn theorem `NumericalAnalysis.IntervalMatrix.minEigenvalue_ge_deifRohn` (`PaperLib/NumericalAnalysis/IntervalArithmetic/IntervalMatrix/EigenvalueBounds.lean`), formalized as `emRadEigenLowerBound` and `emDiagEigenLowerBound` in `IntervalHessian.lean`.
@@ -35,7 +37,7 @@ The notes below record mathematical discrepancies identified in the compiled sou
 
 ### 3. Non-Uniformity of Nonzero Gradients Along Infinite Convergent Trajectories
 
-- **Compiled location**: Section 4, Eq. (4.1) (`Version1.tex:688–691`) in `arXiv:2510.22342v1`.
+- **Compiled location**: Section 4, Eq. (4.1) (`Version1.tex:688–691`) in `arXiv:2510.22342v4`.
 - **Note**: Lines `688–691` state that assuming $\|\mathbf{g}_k\| \neq 0$ for all $k \ge 0$ implies the existence of $\epsilon > 0$ such that $\|\mathbf{g}_k\| \ge \epsilon$ for all $k \ge 0$. On any infinite trajectory satisfying the conclusion $\lim_{k \to \infty} \|\mathbf{g}_k\| = 0$ of the main convergence theorem (`Version1.tex:851–855`) without finite termination, $\|\mathbf{g}_k\| \neq 0$ holds for every $k \ge 0$ while $\inf_{k \ge 0} \|\mathbf{g}_k\| = 0$.
 - **Counterexample**: `Papers.arxiv_2510_22342.counterexample_grad_ne_zero_not_uniform_lower_bound` (`GlobalConvergence.lean`) constructs a genuine `IsInthopTrajectory` on $f(z) = \frac{1}{2}z_0^2$ inside the compact box $[0, 1] \subseteq \mathbb{R}^1$ with iterates $x_k = 2^{-k}$, satisfying $\|\nabla f(x_k)\| = 2^{-k} \neq 0$ for all $k$ yet admitting no uniform $\epsilon > 0$ with $\epsilon \le \|\nabla f(x_k)\|$.
 - **Verified repair**: `Papers.arxiv_2510_22342.IsInthopTrajectory.objective_decrease_ge` (`GlobalConvergence.lean`) formulates the per-step decrease bound at any single iteration $k$ satisfying $\epsilon \le \|\nabla f(x_k)\|$, which suffices for summing over the exceedance index set $\mathcal{J}_{k,\epsilon} = \{j \le k : \|\mathbf{g}_j\| \ge \epsilon\}$ in `IsInthopTrajectory.tendsto_grad_norm_zero`.
@@ -44,7 +46,7 @@ The notes below record mathematical discrepancies identified in the compiled sou
 
 ### 4. Denominator `(1 + b) A + c₁ g̃` in Lemma 3 and Boundedness of `α_k` in Global Convergence
 
-- **Compiled location**: Section 4, Lemma 3 (`Version1.tex:820–847`) and proof of Theorem 2 (`Version1.tex:856–870`) in `arXiv:2510.22342v1`.
+- **Compiled location**: Section 4, Lemma 3 (`Version1.tex:820–847`) and proof of Theorem 2 (`Version1.tex:856–870`) in `arXiv:2510.22342v4`.
 - **Note**:
   1. The proof of Lemma 3 (`Version1.tex:839–845`) derives the per-step objective decrease lower bound $\frac{\eta \epsilon^2 \theta_{\min}}{\mathcal{A} + 2\alpha + c_1 \tilde{g}}$, whereas the statement of Lemma 3 (`Version1.tex:823`) and the telescoping sum in Theorem 2 (`Version1.tex:866–867`) print $\frac{\eta \epsilon^2 \theta_{\min}}{(1 + b)\mathcal{A} + c_1 \tilde{g}}$ without defining $b$. Because $\alpha$ convexifies $\nabla^2 f$ across the entire active hyperbox $[\mathbf{x}_t^L, \mathbf{x}_t^U]$ of width $\delta$ while $\mathcal{A}$ only bounds $\|\nabla^2 f\|$ on the compact iterate tube $\mathcal{S} + \mathbb{B}(0, \mathcal{D})$, strongly negative curvature inside $[\mathbf{x}_t^L, \mathbf{x}_t^U] \setminus (\mathcal{S} + \mathbb{B}(0, \mathcal{D}))$ can force $2\alpha$ to be arbitrarily larger than $b\mathcal{A}$.
   2. Summing a $k$-independent positive constant over $j \in \mathcal{J}_{k,\epsilon}$ in `Version1.tex:866–869` requires the sequence of convexification shifts $\alpha_k$ to be bounded above along the trajectory; if $\alpha_k$ grows exponentially, step directions shrink fast enough that iterates can stall away from stationarity inside a compact set.
@@ -60,7 +62,7 @@ The notes below record mathematical discrepancies identified in the compiled sou
 
 ### 5. Outer-Step Gradient Scale $\tilde{g}_t$, Armijo Trial Step $\theta_0$, and Dimension $n \ge 1$
 
-- **Compiled location**: Section 3.1 (`Version1.tex:267`), Algorithms 1, 4, 5, and 6 (`Version1.tex:428, 496, 576, 634`), Section 4 (`Version1.tex:702–870`), and Section 5 (`Version1.tex:881`) in `arXiv:2510.22342v1`.
+- **Compiled location**: Section 3.1 (`Version1.tex:267`), Algorithms 1, 4, 5, and 6 (`Version1.tex:428, 496, 576, 634`), Section 4 (`Version1.tex:702–870`), and Section 5 (`Version1.tex:881`) in `arXiv:2510.22342v4`.
 - **Note**:
   1. Algorithms 1, 5, and 6 update $\tilde{g} > 0$ satisfying $\tilde{g} \ge \|\mathbf{g}_t\|$ at every outer Hessian-update step $t$ (matching the numerical setup $\tilde{g} = \|\mathbf{g}_t\|$ on `Version1.tex:881`), whereas Section 4's lemmas treat $\tilde{g}$ as a single positive constant. Because $\tilde{g} = \|\mathbf{g}_t\|$ can decrease toward $0$ near a stationary point (potentially destabilizing $(c_1 \tilde{g}_k)^{-1}$ in Lemma 1 and shrinking $\theta_{\min}$ in Lemma 2), Section 4's uniform convergence constants require uniform positive bounds $0 < g_{\min} \le \tilde{g}_k \le g_{\max}$ along the trajectory.
   2. Algorithm 4 (`Version1.tex:496`) allows an arbitrary initial Armijo trial step length $\theta_0 > 0$, whereas Lemma 2 (`Version1.tex:773`) writes $\min(1, \dots)$, implicitly assuming $\theta_0 = 1$ (`Version1.tex:881`).
@@ -74,14 +76,14 @@ The notes below record mathematical discrepancies identified in the compiled sou
 - **Title**: *INTHOP: A Second-Order Globally Convergent Method for Nonconvex Optimization*
 - **Author(s)**: Krishan Kumar, Ashutosh Sharma, Gauransh Dingwani, Nikhil Gupta, Vaishnavi Gupta, Ishan Bajaj
 - **Copyright**: Copyright © 2025 Krishan Kumar, Ashutosh Sharma, Gauransh Dingwani, Nikhil Gupta, Vaishnavi Gupta, Ishan Bajaj (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.22342 (`arXiv:2510.22342v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2510.22342 (`arXiv:2510.22342v4`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All mathematical definitions, algorithmic update schemes, lemmas, remarks, theorems, and worked analytical examples in `arXiv:2510.22342v1` (`Version1.tex`) are formalized inside `namespace Papers.arxiv_2510_22342` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external axioms or unproved hypotheses (`[NeZero n]` throughout for ambient dimension $n \ge 1$):
+All mathematical definitions, algorithmic update schemes, lemmas, remarks, theorems, and worked analytical examples in `arXiv:2510.22342v4` (`Version1.tex`) are formalized inside `namespace Papers.arxiv_2510_22342` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero external axioms or unproved hypotheses (`[NeZero n]` throughout for ambient dimension $n \ge 1$):
 
 - **Sections 1–3.1 (`SearchDirection.lean`)**: unconstrained optimization first-order stationarity (`gradient_eq_zero_of_isLocalMin`), interval vector width (`boxMaxWidth`), classical Newton versus interval-Hessian quadratic models and search directions (`newtonQuadModel`, `newtonDirection`, `inthopQuadModel`, `inthopDirection`), strict model decrease and directional descent (`inthopQuadModel_inthopDirection_lt`, `inner_gradient_inthopDirection_lt_zero`), positive definiteness of the regularized `αBB` Hessian `inthopRegHessian` (`posDef_inthopRegHessian`), Maranas–Floudas convexity characterization (`maranas_floudas_alpha_iff`), function/gradient/Hessian approximation bounds on hyperboxes (`alphaBBUniform_approx_bounds_centered`, `alphaBBUniform_approx_bounds_centered_sqrt`, `alphaBBUniform_approx_bounds_of_mem`, `inthopRegHessian_sub_hessianMatrix_le_centered`, `inthopRegHessian_sub_hessianMatrix_le_centered_sqrt`, `inthopRegHessian_sub_hessianMatrix_le_of_mem`), and the univariate nonconvex quartic comparison (`quarticExample`).
 - **Sections 3.2–3.3 (`IntervalHessian.lean`)**: interval Hessian enclosures (`IsIntervalHessianOn`) and united interval Hessians (`unitedIntervalHessian`) on compact Euclidean hyperboxes, approximate Gerschgorin (`ggnEigenLowerBound`), E-matrix (`emEigenLowerBound`, `emDiagEigenLowerBound`, `emRadEigenLowerBound`), and Mori–Kokame (`mkEigenLowerBound`) minimum-eigenvalue lower bounds, universal `αBB` convexity and positive-definiteness certification (`computeIntervalAlpha`, `convexOn_alphaBBUniform_of_computeIntervalAlpha`, `posDef_alphaBBRegHessian_of_computeIntervalAlpha`), and certified interval enclosures and strict ordering for the two-dimensional Beale benchmark (`bealeObj`, `bealeGaolIntHess`, `bealeExactIntHess`, `unitedIntervalHessian_bealeObj`).
@@ -100,6 +102,6 @@ Empirical C++ (`Gaol`/`Eigen`/`GiNaC`), PyTorch `LBFGS`, and `IPOPT` solver timi
 | `Papers/arxiv_2510_22342/Algorithms.lean` | Concrete `INTHOP:F`, `INTHOP:A1`, and `INTHOP:A2` iterate sequences, lazy reuse, and `solvedProblemFraction` |
 | `Papers/arxiv_2510_22342/GlobalConvergence.lean` | Abstract global convergence, stationary accumulation point theorem, counterexamples, and 2D witness |
 | `Papers/arxiv_2510_22342/VariantConvergence.lean` | Unconditional variant convergence for `INTHOP:F`/`A1`/`A2`, concrete `INTHOP:F` counterexample, and multi-variant 2D witness |
-| `## Formalization Notes` | Mathematical discrepancies in `arXiv:2510.22342v1`, compiling counterexamples, and verified repairs |
+| `## Formalization Notes` | Mathematical discrepancies in `arXiv:2510.22342v4`, compiling counterexamples, and verified repairs |
 
 Reusable shared prerequisites developed for this formalization reside in `PaperLib/NumericalAnalysis/IntervalArithmetic/IntervalMatrix/{Basic,EigenvalueBounds}.lean` and `PaperLib/Optimization/NonlinearProgramming/AlphaBB/{Basic,Convexity,RegularizedNewton}.lean`.

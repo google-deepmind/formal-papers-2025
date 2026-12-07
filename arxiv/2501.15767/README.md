@@ -1,17 +1,19 @@
-# Formal Verification of Markov Processes with Learned Parameters (`arXiv:2501.15767v1`)
+# Formal Verification of Markov Processes with Learned Parameters (`arXiv:2501.15767v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical theory from:
 
 > Muhammad Maaz and Timothy C. Y. Chan,
 > *Formal Verification of Markov Processes with Learned Parameters*,
-> `arXiv:2501.15767v1` (2025), https://arxiv.org/abs/2501.15767.
+> `arXiv:2501.15767v2` (2025), https://arxiv.org/abs/2501.15767.
 
 ## Source & Attribution
 
 - **Title**: *Formal Verification of Markov Processes with Learned Parameters*
 - **Author(s)**: Muhammad Maaz, Timothy C. Y. Chan
 - **Copyright**: Copyright © 2025 Muhammad Maaz, Timothy C. Y. Chan (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.15767 (`arXiv:2501.15767v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2501.15767 (`arXiv:2501.15767v2`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -19,7 +21,7 @@ This directory contains a Lean 4 formalization of the mathematical theory from:
 ## Mathematical Scope
 
 All mathematical definitions, lemmas, theorems, corollaries, worked examples, and algorithmic
-optimality/feasibility preservation guarantees from `arXiv:2501.15767v1` are formalized inside
+optimality/feasibility preservation guarantees from `arXiv:2501.15767v2` are formalized inside
 `namespace Papers.arxiv_2501_15767` on canonical shared carriers (`Matrix.rowStochastic`,
 `Convexity.StdSimplex`, `TauCeti.IsConvexPolyhedron`, `NumericalAnalysis.RealInterval`,
 `NumericalAnalysis.IntervalMatrix`, and
@@ -99,11 +101,11 @@ classes and concrete two-state witnesses formalized in `Formulation.lean` and `S
 ## Formalization Notes
 
 Three statement/numerical discrepancies in `main.tex`
-(`arXiv:2501.15767v1`) are formalized collegially alongside concrete counterexamples on genuine
+(`arXiv:2501.15767v2`) are formalized collegially alongside concrete counterexamples on genuine
 Markov matrices and programs satisfying every standing hypothesis of the paper:
 
 1. **Maximum Row-Sum Parameter $\alpha$ in Appendix D, Corollaries D.2 and D.3
-   (`main.tex:681-710`, `arXiv:2501.15767v1`)**:
+   (`main.tex:681-710`, `arXiv:2501.15767v2`)**:
    In Lemma D.1 (`main.tex:671`), $\alpha = \max_i \sum_j Q_{ij} < 1$ is the maximum row sum of
    $\mat{Q}$ (so `main.tex:679` notes $\alpha < 1$). Corollaries D.2 (`main.tex:681-698`) and D.3
    (`main.tex:700-710`) instead write $\alpha = \max_i \sum_j Q_{ij}^{\max}$ while still calling
@@ -121,7 +123,7 @@ Markov matrices and programs satisfying every standing hypothesis of the paper:
    `reachability_v_bounds_uniform`, `reachability_v_bounds_upperMatrix`, and their hitting-time
    counterparts) together with matrix-level and full-program tight-box counterexamples.
 2. **Spectral-Radius Boundary in Section 4.1 Theorem 4.4 (`main.tex:302-307, 632-636`,
-   `arXiv:2501.15767v1`) and Appendix D Corollary D.4 (`main.tex:715-720`, `arXiv:2501.15767v1`)**:
+   `arXiv:2501.15767v2`) and Appendix D Corollary D.4 (`main.tex:715-720`, `arXiv:2501.15767v2`)**:
    Line 302 defines an interval M-matrix $[\mat{M}^{\min}, \mat{M}^{\max}]$ to require
    $\mat{M}^{\min}$ to be a **(non-singular)** real M-matrix and $\mat{M}^{\max}$ a Z-matrix
    (following Neumaier 1984). Theorem 4.4 and Corollary D.4 state the weak inequality
@@ -136,7 +138,7 @@ Markov matrices and programs satisfying every standing hypothesis of the paper:
    `isWeakIntervalMMatrix_oneSub_iff`) and the strict nonsingular characterization
    (`isIntervalMMatrix_oneSub_smul_iff`, `isIntervalMMatrix_oneSub_iff`), together with `Fin 2`
    boundary counterexamples.
-3. **Printed Numerical Bounds in Section 4.1 Example 4.5 (`main.tex:311-358`, `arXiv:2501.15767v1`)**:
+3. **Printed Numerical Bounds in Section 4.1 Example 4.5 (`main.tex:311-358`, `arXiv:2501.15767v2`)**:
    For $\lambda = 0.97$ and $\mat{r} \in [[0, 100], [0, 100]]$, Lemma 4.3 yields initial bounds
    $[0, \frac{10000}{3}] \approx [0, 3333.33]$ rather than the printed $[0, 6666.67]$, and taking
    $\mat{r} = \mat{0}$ shows $\mat{0}$ belongs to the linear solution set for both cases, so the
@@ -152,20 +154,20 @@ Markov matrices and programs satisfying every standing hypothesis of the paper:
 
 ### Summary of Counterexamples and Repaired Theorems
 
-* **Appendix D, Corollaries D.2–D.3 (`main.tex:681-710`, `arXiv:2501.15767v1`)** under the literal
+* **Appendix D, Corollaries D.2–D.3 (`main.tex:681-710`, `arXiv:2501.15767v2`)** under the literal
   formula $\alpha = \max_i \sum_j Q_{ij}^{\max}$ without $\max_i \sum_j Q_{ij}^{\max} < 1$:
   counterexamples formalized in
   `Papers.arxiv_2501_15767.exists_strictlyRowSubstochastic_maxRowSum_upper_gt_one_counterexample`,
   `Papers.arxiv_2501_15767.exists_reachabilityProgram_tight_box_maxRowSum_upper_gt_one_counterexample`,
   and `Papers.arxiv_2501_15767.exists_hittingTimeProgram_tight_box_maxRowSum_upper_gt_one_counterexample`,
   with repaired theorems `_maxRowSum`, `_uniform`, and `_upperMatrix` proved unconditionally.
-* **Section 4.1 Theorem 4.4 (`main.tex:304-307`, `arXiv:2501.15767v1`) and Appendix D Corollary D.4
-  (`main.tex:715-717`, `arXiv:2501.15767v1`)** at the equality boundary $\rho(\mat{P}^{\max}) = 1/\lambda$
+* **Section 4.1 Theorem 4.4 (`main.tex:304-307`, `arXiv:2501.15767v2`) and Appendix D Corollary D.4
+  (`main.tex:715-717`, `arXiv:2501.15767v2`)** at the equality boundary $\rho(\mat{P}^{\max}) = 1/\lambda$
   and $\rho(\mat{Q}^{\max}) = 1$ for nonsingular `IsIntervalMMatrix`: counterexamples formalized in
   `Papers.arxiv_2501_15767.exists_rowStochastic_perronRoot_eq_inv_lam_not_isIntervalMMatrix` and
   `Papers.arxiv_2501_15767.exists_strictlyRowSubstochastic_perronRoot_eq_one_not_isIntervalMMatrix`,
   with both `IsWeakIntervalMMatrix` and `IsIntervalMMatrix` equivalences proved.
-* **Section 4.1 Example 4.5 (`main.tex:311-358`, `arXiv:2501.15767v1`)**: printed initial and
+* **Section 4.1 Example 4.5 (`main.tex:311-358`, `arXiv:2501.15767v2`)**: printed initial and
   lower bounds vs. exact Lemma 4.3 and solution hull formalized in
   `Papers.arxiv_2501_15767.example45_printed_bounds_discrepancy` and
   `Papers.arxiv_2501_15767.example45_second_case_isIntervalMMatrix_and_hull`.

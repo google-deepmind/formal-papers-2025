@@ -10,14 +10,18 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2510_01794.PontryaginPolyhedra
 public import Papers.arxiv_2510_01794.DeadbeatPrestabilization
+public import PaperLib.Optimization.Control.PontryaginDifference
+public import TauCeti.Analysis.Convex.Polyhedron.Basic
+
+import Papers.arxiv_2510_01794.PontryaginPolyhedra
+import PaperLib.Optimization.Control.TubeMpc.Pontryagin
 
 /-!
 # Deadbeat Robust Model Predictive Control (DRMPC) Problem Formulation
 
 This module formalizes Section 4.2 of Georg Schildbach, *Robust MPC for
-Large-scale Linear Systems* (`arXiv:2510.01794v1`):
+Large-scale Linear Systems* (`arXiv:2510.01794v2`):
 
 1. **Affine disturbance compensation policy**:
    `drmpcCompensatedInput`, initial and horizon-saturation identities, and exact equivalence with
@@ -76,22 +80,23 @@ Large-scale Linear Systems* (`arXiv:2510.01794v1`):
 
 ## Source correspondence
 
-In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
-- Section 4.2, `\label{Equ:DistCompensation}`: `drmpcCompensatedInput`,
+In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v2`):
+- Section 4.2, disturbance compensation (`RMPCforLSLinear_vs.tex:455`): `drmpcCompensatedInput`,
   `drmpcCompensatedInput_zero`, `drmpcCompensatedInput_of_le`, `drmpcCompensatedInput_of_ge`,
   `drmpcCompensatedInput_eq_causalDisturbanceFeedback`.
-- `\label{Equ:TightenedIC}`: `tightenedInputSet`, `tightenedInputSet_zero`,
-  `tightenedInputSet_succ_of_lt`, `tightenedInputSet_of_ge`, `mem_tightenedInputSet_iff`,
-  `drmpcCompensatedInput_mem_of_mem_tightenedInputSet`, `zero_mem_tightenedInputSet_of_mem_M`,
-  `isClosed_tightenedInputSet`, `isBounded_tightenedInputSet`, `isCompact_tightenedInputSet`.
-- `\label{Equ:AuxMatrices}`: `auxSensMatrix`, `auxSensMatrix_zero`, `auxSensMatrix_succ`,
-  `auxSensMatrix_last_eq_zero`.
-- `\label{Equ:TightenedSC}`: `tightenedStateSet`, `tightenedStateSet_zero`,
-  `tightenedStateSet_one`, `tightenedStateSet_succ_succ_of_lt`, `tightenedStateSet_of_ge`,
-  `mem_tightenedStateSet_iff`, `zero_mem_tightenedStateSet_of_mem_M`,
+- Tightened input constraints (`RMPCforLSLinear_vs.tex:469`): `tightenedInputSet`,
+  `tightenedInputSet_zero`, `tightenedInputSet_succ_of_lt`, `tightenedInputSet_of_ge`,
+  `mem_tightenedInputSet_iff`, `drmpcCompensatedInput_mem_of_mem_tightenedInputSet`,
+  `zero_mem_tightenedInputSet_of_mem_M`, `isClosed_tightenedInputSet`,
+  `isBounded_tightenedInputSet`, `isCompact_tightenedInputSet`.
+- Auxiliary sensitivity matrices (`RMPCforLSLinear_vs.tex:483`): `auxSensMatrix`,
+  `auxSensMatrix_zero`, `auxSensMatrix_succ`, `auxSensMatrix_last_eq_zero`.
+- Tightened state constraints (`RMPCforLSLinear_vs.tex:492`): `tightenedStateSet`,
+  `tightenedStateSet_zero`, `tightenedStateSet_one`, `tightenedStateSet_succ_succ_of_lt`,
+  `tightenedStateSet_of_ge`, `mem_tightenedStateSet_iff`, `zero_mem_tightenedStateSet_of_mem_M`,
   `dtTrajectory_drmpcCompensated_eq`, `dtTrajectory_mem_of_mem_tightenedStateSet`,
   `isClosed_tightenedStateSet`.
-- `\label{Equ:DRMPCProblem}` & Section 4.3: `extendInputZero`,
+- Online DRMPC problem (`RMPCforLSLinear_vs.tex:508`) & Section 4.3: `extendInputZero`,
   `IsDRMPCFeasible`, `drmpcFeasibleSet`, `drmpcObjective`, `drmpcValue`, `IsDRMPCOptimal`,
   `IsDRMPCFeedbackLaw`, `isCompact_drmpcFeasibleSet_of`, `exists_isDRMPCFeedbackLaw`.
 - Remark 13: `tightenedInputSet_isPolyhedron_same_matrix`,
@@ -99,13 +104,13 @@ In `RMPCforLSLinear_vs.tex` (`arXiv:2510.01794v1`):
 
 ## Source notes
 
-In `\label{Equ:DRMPCProblem}` (`RMPCforLSLinear_vs.tex:509`), the stage cost arguments are
+In the DRMPC optimization problem (`RMPCforLSLinear_vs.tex:509`), the stage cost arguments are
 printed as $\ell(u_{j|0}, x_{j|0})$, whereas line 507 declares $\ell : \mathbb{X} \times
-\mathbb{U} \to \mathbb{R}$ and `\label{Equ:LyaFunction1}` (line 549) writes $\ell(x, u)$;
+\mathbb{U} \to \mathbb{R}$ and Assumption 16 (`RMPCforLSLinear_vs.tex:549`) writes $\ell(x, u)$;
 `drmpcObjective` follows the state-input order $\ell(x_{j|0}, u_{j|0})$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01794
 
@@ -128,6 +133,7 @@ section DisturbanceCompensation
 
 /-- Affine disturbance compensation policy:
 $u_j = u_{j|0} + \sum_{i=0}^{\min(j, M) - 1} K_i d_{j - i - 1}$. -/
+@[expose]
 def drmpcCompensatedInput {n m : Type*} [Fintype n] {M : ℕ} (K : Fin M → Matrix m n ℝ)
     (u_nom : ℕ → m → ℝ) (d : ℕ → n → ℝ) (j : ℕ) : m → ℝ :=
   u_nom j + ∑ i : Fin (min j M),
@@ -220,6 +226,7 @@ section TightenedInputConstraints
 $\mathbb{U}_0 = \mathbb{U}$,
 $\mathbb{U}_{j+1} = \mathbb{U}_j \ominus K_j \mathbb{D}$ for $j < M$, and
 $\mathbb{U}_{j+1} = \mathbb{U}_j$ for $j \ge M$. -/
+@[expose]
 def tightenedInputSet {n m : Type*} [Fintype n] {M : ℕ} (𝕌 : Set (m → ℝ)) (𝔻 : Set (n → ℝ))
     (K : Fin M → Matrix m n ℝ) : ℕ → Set (m → ℝ)
   | 0 => 𝕌
@@ -394,6 +401,7 @@ section AuxiliarySensitivityMatrices
 
 /-- Auxiliary state-disturbance sensitivity matrices:
 $\Phi_j = A^{j+1} + \sum_{i=0}^j A^{j-i} B K_i$ for $j < M$. -/
+@[expose]
 def auxSensMatrix {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) {M : ℕ} (K : Fin M → Matrix m n ℝ)
     (j : Fin M) : Matrix n n ℝ :=
@@ -465,6 +473,7 @@ section TightenedStateConstraints
 $\mathbb{X}_0 = \mathbb{X}$, $\mathbb{X}_1 = \mathbb{X} \ominus
 \mathbb{D}$, $\mathbb{X}_{j+2} = \mathbb{X}_{j+1} \ominus \Phi_j \mathbb{D}$ for $j < M - 1$,
 and $\mathbb{X}_{j+2} = \mathbb{X}_{j+1}$ for $j \ge M - 1$. -/
+@[expose]
 def tightenedStateSet {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (𝕏 𝔻 : Set (n → ℝ)) (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     {M : ℕ} (K : Fin M → Matrix m n ℝ) : ℕ → Set (n → ℝ)
@@ -817,6 +826,7 @@ section DRMPCOptimizationProblem
 
 /-- Zero-padding of a finite-horizon nominal input sequence $u : \mathrm{Fin}\,N \to \mathbb{R}^m$
 to $\mathbb{N} \to \mathbb{R}^m$. -/
+@[expose]
 def extendInputZero {m : Type*} {N : ℕ} (u : Fin N → m → ℝ) (k : ℕ) : m → ℝ :=
   if h : k < N then u ⟨k, h⟩ else 0
 
@@ -841,6 +851,7 @@ lemma extendInputZero_of_ge {m : Type*} {N : ℕ} (u : Fin N → m → ℝ) {k :
 input constraints $u_{j|0} \in \mathbb{U}_j$ for
 $j < N$, tightened state constraints $x_{j+1|0} \in \mathbb{X}_{j+1}$ for $j < N$, and terminal
 equality constraint $x_{N|0} = 0$. -/
+@[expose]
 def IsDRMPCFeasible {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ))
     (𝔻 : Set (n → ℝ)) {M : ℕ} (K : Fin M → Matrix m n ℝ) (N : ℕ)
@@ -879,7 +890,9 @@ lemma isDRMPCFeasible_iff {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
   Iff.rfl
 
 /-- The DRMPC feasible set $\mathcal{X}_N \subseteq \mathbb{X}$ of initial states $x_0 \in
-\mathbb{X}$ for which `\label{Equ:DRMPCProblem}` admits a feasible nominal input sequence. -/
+\mathbb{X}$ for which the online DRMPC problem (`RMPCforLSLinear_vs.tex:508`) admits a feasible
+nominal input sequence. -/
+@[expose]
 def drmpcFeasibleSet {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ))
     (𝔻 : Set (n → ℝ)) {M : ℕ} (K : Fin M → Matrix m n ℝ) (N : ℕ) : Set (n → ℝ) :=
@@ -910,6 +923,7 @@ theorem drmpcFeasibleSet_subset {n m : Type*} [Fintype n] [DecidableEq n] [Finty
   fun _ hx ↦ hx.1
 
 /-- Finite-horizon DRMPC objective function $\sum_{j=0}^{N-1} \ell(x_{j|0}, u_{j|0})$. -/
+@[expose]
 def drmpcObjective {n m : Type*} [Fintype n] [Fintype m]
     (ℓ : (n → ℝ) → (m → ℝ) → ℝ) (A : Matrix n n ℝ) (B : Matrix n m ℝ)
     {N : ℕ} (x₀ : n → ℝ) (u : Fin N → m → ℝ) : ℝ :=
@@ -924,6 +938,7 @@ theorem drmpcObjective_def {n m : Type*} [Fintype n] [Fintype m]
   rfl
 
 /-- Optimal value function $V_N(x_0)$ of the online DRMPC optimization problem. -/
+@[expose]
 noncomputable def drmpcValue {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ))
     (𝔻 : Set (n → ℝ)) {M : ℕ} (K : Fin M → Matrix m n ℝ) (N : ℕ)
@@ -939,8 +954,9 @@ theorem drmpcValue_def {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
       sInf (drmpcObjective ℓ A B x₀ '' {u | IsDRMPCFeasible A B 𝕏 𝕌 𝔻 K N x₀ u}) :=
   rfl
 
-/-- Optimality predicate for a nominal input sequence $u$ solving `\label{Equ:DRMPCProblem}` at
-initial state $x_0$. -/
+/-- Optimality predicate for a nominal input sequence $u$ solving the online DRMPC problem
+(`RMPCforLSLinear_vs.tex:508`) at initial state $x_0$. -/
+@[expose]
 def IsDRMPCOptimal {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ))
     (𝔻 : Set (n → ℝ)) {M : ℕ} (K : Fin M → Matrix m n ℝ) (N : ℕ)
@@ -986,6 +1002,7 @@ theorem IsDRMPCOptimal.objective_eq_drmpcValue {n m : Type*} [Fintype n] [Decida
 
 /-- Receding-horizon DRMPC state feedback law $\kappa_N(x_0) = u^\star_{0|0}$ on the feasible
 set $\mathcal{X}_N$. -/
+@[expose]
 def IsDRMPCFeedbackLaw {n m : Type*} [Fintype n] [DecidableEq n] [Fintype m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (𝕏 : Set (n → ℝ)) (𝕌 : Set (m → ℝ))
     (𝔻 : Set (n → ℝ)) {M : ℕ} (K : Fin M → Matrix m n ℝ) (N : ℕ)
@@ -1149,7 +1166,7 @@ theorem exists_isDRMPCFeedbackLaw {n m : Type*} [Fintype n] [DecidableEq n] [Fin
   refine ⟨Classical.choose hxo, Classical.choose_spec hxo, fun hN ↦ ?_⟩
   simp only [hxo, hN, ↓reduceDIte]
 
-/-- **Remark 13 (`\label{The:Complexity}`, input constraints)**: when $\mathbb{U} =
+/-- **Remark 13 (`RMPCforLSLinear_vs.tex:516`, input constraints)**: when $\mathbb{U} =
 \{u \mid G_u u \le h_u\}$ is an H-representation polyhedron and $\mathbb{D}$ is nonempty and
 compact, every tightened input constraint set $\mathbb{U}_j$ is an H-representation polyhedron
 with the exact same facet matrix $G_u$ (and identical number of half-space inequalities). -/
@@ -1171,7 +1188,7 @@ theorem tightenedInputSet_isPolyhedron_same_matrix {p_u m n : Type*} [Fintype m]
     · rw [tightenedInputSet_succ_of_ge _ 𝔻 K (Nat.not_lt.mp hj), hset]
       exact ⟨h_prev, rfl⟩
 
-/-- **Remark 13 (`\label{The:Complexity}`, state constraints)**: when $\mathbb{X} =
+/-- **Remark 13 (`RMPCforLSLinear_vs.tex:516`, state constraints)**: when $\mathbb{X} =
 \{x \mid G_x x \le h_x\}$ is an H-representation polyhedron and $\mathbb{D}$ is nonempty and
 compact, every tightened state constraint set $\mathbb{X}_{j+1}$ is an H-representation polyhedron
 with the exact same facet matrix $G_x$ (and identical number of half-space inequalities). -/

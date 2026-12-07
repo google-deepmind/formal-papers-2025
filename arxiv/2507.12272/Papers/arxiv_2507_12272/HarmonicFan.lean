@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.Convex.Segment
 
 This module constructs the harmonic fan $X = \bigcup_{i=0}^\infty \overline{oa_i} \subseteq
 \mathbb{R}^2$ and computes Jones' set function $\mathcal{T}(\{z\})$ for every point $z \in X$,
-formalizing the geometric setup of Example 4.8 (`\label{MoreOrbits}`) in `arXiv:2507.12272` under
+formalizing the geometric setup of Example 4.8 in `arXiv:2507.12272v1` under
 standard Lean axioms.
 
 ## Main declarations
@@ -35,7 +35,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 4 (`\label{MoreOrbits}`), Example 4.8.
+- `arXiv:2507.12272v1`, Section 4, Example 4.8.
 
 ## Formalization notes
 

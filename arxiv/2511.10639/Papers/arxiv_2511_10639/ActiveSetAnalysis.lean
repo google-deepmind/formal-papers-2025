@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Orthant Boundary Curve Analysis, Active-Set Reduction, and Sharpness Counterexamples
 
 Formalizes Section 3.1.2 and Appendix B of Curtarelli, Paul, and Spengler, *"Direction-of-Arrival
-and Noise Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v1`), proved
+and Noise Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v4`), proved
 under standard Lean axioms:
 
 1. **One-dimensional segment curve and boundary minimum theorem**: linear interpolation
@@ -58,17 +58,17 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v1`): active-inactive complementarity discussion
+- `parts/3.DoaEstimation.tex` (`arXiv:2511.10639v4`): active-inactive complementarity discussion
   and Algorithm 1 (`\label{alg:active_inactive_analysis}`, lines 102–121), plus the `2^4 = 16`
   active-set subset bound and worst-case zero solution (lines 123–125).
-- `parts/B.Theorems.tex` (`arXiv:2511.10639v1`): segment curve `σ(t)` and restricted quadratic
+- `parts/B.Theorems.tex` (`arXiv:2511.10639v4`): segment curve `σ(t)` and restricted quadratic
   cost `J(t)` (lines 8–29), boundary minimum theorem (`\label{thm:constrained_min_boundary}`,
   lines 10–38), and positive-entry subset claim
   (`\label{thm:no-constraints_global_min_positive_values}`, lines 40–46).
 
 ## Formalization Notes
 
-- Theorem `\label{thm:constrained_min_boundary}` in `parts/B.Theorems.tex` (`arXiv:2511.10639v1`,
+- Theorem `\label{thm:constrained_min_boundary}` in `parts/B.Theorems.tex` (`arXiv:2511.10639v4`,
   lines 10–38) requires positive definiteness of `gramMatrix`
   (`exists_singular_gram_interior_minimizer`), and lines 28 & 37 have minor sign/notation typos.
 - Theorem `\label{thm:no-constraints_global_min_positive_values}` (`parts/B.Theorems.tex`,

@@ -1,8 +1,10 @@
-# Formalization of *How Memory in Optimization Algorithms Implicitly Modifies the Loss* (`arXiv:2502.02132v1`)
+# Formalization of *How Memory in Optimization Algorithms Implicitly Modifies the Loss* (`arXiv:2502.02132v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record statements in Cattaneo and Shigida, *How Memory in Optimization Algorithms Implicitly Modifies the Loss* ([`arXiv:2502.02132v1`](https://arxiv.org/abs/2502.02132)), `momentum.tex`, whose literal phrasing requires refinement to hold under the stated hypotheses.
+The notes below record statements in Cattaneo and Shigida, *How Memory in Optimization Algorithms Implicitly Modifies the Loss* ([`arXiv:2502.02132v3`](https://arxiv.org/abs/2502.02132)), `momentum.tex`, whose literal phrasing requires refinement to hold under the stated hypotheses.
 
 ### 1. Diagonal Second-Partial Decay Exponent in Lemma H.1 (`lem:memory-dec`)
 
@@ -26,14 +28,14 @@ The notes below record statements in Cattaneo and Shigida, *How Memory in Optimi
 - **Title**: *How Memory in Optimization Algorithms Implicitly Modifies the Loss*
 - **Author(s)**: Matias D. Cattaneo, Boris Shigida
 - **Copyright**: Copyright © 2026 Matias D. Cattaneo, Boris Shigida (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.02132 (`arXiv:2502.02132v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2502.02132 (`arXiv:2502.02132v3`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-Every compiled mathematical definition, assumption, example, theorem, lemma, corollary, and proof argument in `momentum.tex` (`arXiv:2502.02132v1`, compiled lines `1-1654`) is formalized in `namespace Papers.arxiv_2502_02132` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiomatizations and no `sorry`.
+Every compiled mathematical definition, assumption, example, theorem, lemma, corollary, and proof argument in `momentum.tex` (`arXiv:2502.02132v3`, compiled lines `1-1654`) is formalized in `namespace Papers.arxiv_2502_02132` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axiomatizations and no `sorry`.
 
 The formalization reuses shared upstream mathematical carriers from `Mathlib`, `TauCeti`, and `PaperLib`, including `Convex.taylorRemainder_eq_integral_fderiv_fderiv_of_convex` (`PaperLib.Analysis.Convex.HessianTaylor`) for the second-order Lagrange/integral remainder, `Optimization.smoothedNorm` (`PaperLib.Optimization.FirstOrder.SmoothedNorm`) for the coordinate-smoothed $\ell_1$ norm `‖·‖_{1,ε}`, `Fin d → ℝ` (`ℓ_∞` norm) and `EuclideanSpace ℝ (Fin d)` (`ℓ_2` gradient norm), and `Equiv.Perm (Fin (n + 1))` for random mini-batch permutations.
 

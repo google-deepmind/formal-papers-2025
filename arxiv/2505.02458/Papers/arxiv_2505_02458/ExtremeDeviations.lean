@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anouar Kouraich, Chokri Manai, Simone
    Warzel, "The Quantum Random Energy Model is the Limit of Quantum $ p $-Spin Glasses",
-   arXiv:2505.02458 (v1), https://arxiv.org/abs/2505.02458. Original paper copyright (c) 2026
+   arXiv:2505.02458 (v2), https://arxiv.org/abs/2505.02458. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ $\mathcal{L}_\varepsilon^+$, the block-perturbation decomposition of the quantum
 Hamiltonian, maximal $r$-connected components $\mathcal{C}_{\varepsilon,r}$, the last-exit path
 thinning algorithm, Hamming ball volume bounds via binary entropy, separated-path covariance
 estimates, and cluster scale selection for Kouraich, Manai, and Warzel,
-*The Quantum Random Energy Model is the Limit of Quantum $p$-Spin Glasses* (`arXiv:2505.02458v1`).
+*The Quantum Random Energy Model is the Limit of Quantum $p$-Spin Glasses* (`arXiv:2505.02458v2`).
 
 ## Main declarations
 

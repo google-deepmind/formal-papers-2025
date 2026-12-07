@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Sufficiency of the counterfactual account of Lüders' rule to rule out ontological
-   models of quantum mechanics", arXiv:2502.15615 (v1), https://arxiv.org/abs/2502.15615v1, DOI:
+   models of quantum mechanics", arXiv:2502.15615 (v3), https://arxiv.org/abs/2502.15615v3, DOI:
    https://doi.org/10.1103/65zd-1lys. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.InnerProductSpace.Trace.Free
 # Lüders' State Update Rule and Counterfactual Propositions
 
 Formalization of Section 3 of Tezzin, Amaral, and Hance (*Phys. Rev. A* 112, 052208,
-`arXiv:2502.15615v1`). Develops the orthogonal subspace splitting associated with spectral
+`arXiv:2502.15615v3`). Develops the orthogonal subspace splitting associated with spectral
 projections, the unnormalized Lüders channel `ludersOp`, the normalized Lüders state update
 `ludersUpdateVal` and `ludersUpdate`, its action on pure states, certainty after update,
 pure-state convex decomposition consistency, and the disjoint-union and point-decomposition
@@ -46,7 +46,7 @@ identities.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.15615v1`, Section 3 `sec:stateUpdate`):
+- `main.tex` (`arXiv:2502.15615v3`, Section 3 `sec:stateUpdate`):
   - Orthogonal complement & minimal distance, Eqs. (11)–(13)
     (`eq:orthocomplement`, `eq:minimizeDistance`, `ll. 168–180`): `spectralProj_add_compl`,
     `spectralProj_inner_compl`, `spectralProj_minimal`, `spectralProj_minimal_unique`,

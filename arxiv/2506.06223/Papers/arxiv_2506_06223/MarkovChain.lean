@@ -851,18 +851,6 @@ private theorem reachMatrix_hom_eq_zero {V : Type*} [Fintype V] [MeasurableSpace
   · funext u
     exact (hne ⟨u⟩).elim
 
-/-- **Theorem 1 (`th:reachability`, Baier & Katoen 2008)**: The reachability probability vector
-`x_v = Pr^v(Reach(T))` on `V_Q = Pre*(T) \ T` is the unique solution of `x = A x + b`. -/
-theorem reachability_unique_solution {V : Type*} [Fintype V] [MeasurableSpace V]
-    [DiscreteMeasurableSpace V] (P : Cslib.Probability.MarkovChain V) (T : Set V) :
-    ∃! x : ↥(reachState P T) → ℝ,
-      x = reachMatrix P T *ᵥ x + reachTargetVec P T ∧
-      (∀ u, x u = reachProb P T u.1) := by
-  refine ⟨fun u => reachProb P T u.1, ⟨reachProb_eq_matrix_mulVec_add P T, fun _ => rfl⟩, ?_⟩
-  rintro y ⟨_, hy⟩
-  funext u
-  exact hy u
-
 /-- Uniqueness form of Theorem 1 (`th:reachability`): any solution `y` of `y = A y + b` on
 `V_Q = Pre*(T) \ T` coincides with `fun u => reachProb P T u.1`. -/
 theorem reachability_eq_of_solution {V : Type*} [Fintype V] [MeasurableSpace V]
@@ -884,6 +872,22 @@ theorem reachability_eq_of_solution {V : Type*} [Fintype V] [MeasurableSpace V]
   have h0 := congrFun hd0 u
   simp only [Pi.sub_apply, Pi.zero_apply] at h0
   linarith
+
+/-- **Theorem 1 (`th:reachability`, Baier & Katoen 2008)**: The linear equation system
+`x = A x + b` on `V_Q = Pre*(T) \ T` has a unique solution, and the reachability probability
+vector `x_v = Pr^v(Reach(T))` is a solution (hence the unique solution). -/
+theorem reachability_unique_solution {V : Type*} [Fintype V] [MeasurableSpace V]
+    [DiscreteMeasurableSpace V] (P : Cslib.Probability.MarkovChain V) (T : Set V) :
+    (∃! x : ↥(reachState P T) → ℝ,
+      x = reachMatrix P T *ᵥ x + reachTargetVec P T) ∧
+    (fun u : ↥(reachState P T) => reachProb P T u.1) =
+      reachMatrix P T *ᵥ (fun u : ↥(reachState P T) => reachProb P T u.1) +
+        reachTargetVec P T := by
+  refine ⟨⟨fun u => reachProb P T u.1, reachProb_eq_matrix_mulVec_add P T, ?_⟩,
+    reachProb_eq_matrix_mulVec_add P T⟩
+  intro y hy
+  funext u
+  exact reachability_eq_of_solution P T hy u
 
 /-- The matrix `I - A` on `V_Q = Pre*(T) \ T` has nonzero determinant. -/
 theorem det_one_sub_reachMatrix_ne_zero {V : Type*} [Fintype V] [DecidableEq V]

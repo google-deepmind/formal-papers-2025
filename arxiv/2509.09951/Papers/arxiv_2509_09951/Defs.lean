@@ -56,7 +56,7 @@ and Li Liu):
 ## Source correspondence
 
 * `Fang_Mengen.tex` (`arXiv:2509.09951v1`), Sections 1–2 and
-  Eq. `\eqref{eq:3.1}`, `\eqref{eq:3.2}`.
+  Eqs. (1) and (3) (`Fang_Mengen.tex:135, 205`).
 
 ## Formalization notes
 

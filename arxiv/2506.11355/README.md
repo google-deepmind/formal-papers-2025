@@ -1,5 +1,7 @@
 # Few Single-Qubit Measurements Suffice to Certify Any Quantum State
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of all definitions, lemmas, propositions, claims, algorithms, and theorems from Meghal Gupta, William He, and Ryan O'Donnell, *"Few Single-Qubit Measurements Suffice to Certify Any Quantum State"* (`arXiv:2506.11355`).
 
 All declarations live in `namespace Papers.arxiv_2506_11355` and are exported through [Papers/arxiv_2506_11355.lean](Papers/arxiv_2506_11355/).
@@ -9,7 +11,7 @@ All declarations live in `namespace Papers.arxiv_2506_11355` and are exported th
 - **Title**: *Few Single-Qubit Measurements Suffice to Certify Any Quantum State*
 - **Author(s)**: Meghal Gupta, William He, Ryan O'Donnell
 - **Copyright**: Copyright © 2025 Meghal Gupta, William He, Ryan O'Donnell (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.11355 (`arXiv:2506.11355`)
+- **Source**: https://arxiv.org/abs/2506.11355 (`arXiv:2506.11355v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

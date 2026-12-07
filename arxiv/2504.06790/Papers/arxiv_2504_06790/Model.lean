@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matteo Nerini, Bruno Clerckx, "Analog
    Computing for Signal Processing and Communications -- Part I: Computing with Microwave
-   Networks", arXiv:2504.06790 (v1), https://arxiv.org/abs/2504.06790v1. Original paper copyright
+   Networks", arXiv:2504.06790 (v3), https://arxiv.org/abs/2504.06790v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 Formalizes the multiport microwave network model of a Microwave Linear Analog Computer (MiLAC)
 from Section II (`sec:model`) of Matteo Nerini and Bruno Clerckx, *Analog Computing for Signal
-Processing and Communications -- Part I: Computing with Microwave Networks* (`arXiv:2504.06790v1`):
+Processing and Communications -- Part I: Computing with Microwave Networks* (`arXiv:2504.06790v3`):
 
 * Impedance and admittance port relations $\mathbf{v} = \mathbf{Z}\mathbf{i}$ and
   $\mathbf{i} = \mathbf{Y}\mathbf{v}$ and their equivalence when $\mathbf{Z}$ and $\mathbf{Y}$

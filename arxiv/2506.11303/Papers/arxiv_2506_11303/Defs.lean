@@ -1,5 +1,14 @@
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Yoav Segev, "Two axes in non-associative
+   algebras with a Frobenius form", arXiv:2506.11303v6, https://arxiv.org/abs/2506.11303v6.
+   Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
+   provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Algebra.NonAssociative.Axial.JordanType
 
 import Mathlib.Data.Nat.Prime.Basic
@@ -12,7 +21,7 @@ Foundational definitions, polynomial characterizations, eigenspace decomposition
 calculus identities for primitive axes of Jordan type $1/2$ in commutative nonassociative algebras
 equipped with a Frobenius bilinear form over fields of characteristic $\ne 2$, formalizing Section 1
 (Definitions and notation) and Section 2 of Yoav Segev, *Two axes in non-associative algebras with a
-Frobenius form* (`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303).
+Frobenius form* (`arXiv:2506.11303v6`, `Yoav261final.tex`, https://arxiv.org/abs/2506.11303v6).
 
 ## Main declarations
 
@@ -33,20 +42,20 @@ Frobenius form* (`arXiv:2506.11303`, `Yoav261final.tex`, https://arxiv.org/abs/2
 ## Source correspondence
 
 - `Yoav261final.tex`:
-  - Section 1, Definitions and notation (`\label{axis}`):
-    - `\label{axis}`(1) — `IsJordanHalfAxis`, `isJordanHalfAxis_iff_decomp_and_fusion`,
+  - Section 1, Definitions and notation 1.1 (lines 312–330):
+    - Part (1) — `IsJordanHalfAxis`, `isJordanHalfAxis_iff_decomp_and_fusion`,
       `IsJordanHalfAxis.iSupIndep`
-    - `\label{axis}`(3) — `axisProj_eq_frobenius`, `eq_frobenius_add_jordanParts`
-    - `\label{axis}`(5) — `miyamoto_eq_frobenius_add_sub`
-  - Section 2 (`\label{SQP}`):
+    - Part (3) — `axisProj_eq_frobenius`, `eq_frobenius_add_jordanParts`
+    - Part (5) — `miyamoto_eq_frobenius_add_sub`
+  - Section 2 (lines 440–600):
     - Equations defining $Q_c(x)$ and $P_c(x, y)$ (lines 444–451) — `polyQ`, `polyP`, `polyP_symm`
-    - Lemma 2.1 (`\label{O}`, lines 456–466) — `frobenius_eigenspace_eq_zero`,
+    - Lemma 2.1 (lines 456–466) — `frobenius_eigenspace_eq_zero`,
       `axisProj_eq_frobenius`, `eq_frobenius_add_jordanParts`
-    - Lemma 2.2 (`\label{seress}`, lines 469–486) — `axis_mul_assoc_of_mem_span_sup_zero`,
+    - Lemma 2.2 (lines 469–486) — `axis_mul_assoc_of_mem_span_sup_zero`,
       `axis_mul_mul_of_mem_zero`, `axis_mul_zero_mul`
-    - Lemma 2.3 (`\label{QP}`, lines 488–578) — `frobenius_self_eq_one_of_polyP_self_eq_zero`,
+    - Lemma 2.3 (lines 488–578) — `frobenius_self_eq_one_of_polyP_self_eq_zero`,
       `forall_polyQ_eq_zero_iff`, `polyP_self_left`, `isJordanHalfAxis_iff_forall_polyP_eq_zero`
-    - Lemma 2.4 (`\label{x0x12}`, lines 583–600) — `jordanZeroPart_eq`, `jordanEtaPart_eq`
+    - Lemma 2.4 (lines 583–600) — `jordanZeroPart_eq`, `jordanEtaPart_eq`
 -/
 
 public section
@@ -91,7 +100,7 @@ theorem isJordanHalfAxis_def (B : LinearMap.BilinForm K A) (c : A) :
 
 /-- Characterization of `IsJordanHalfAxis` as primitivity for $\mathcal{J}(2^{-1})$
 together with normalization $B(c, c) = 1$. -/
-@[simp, grind =] theorem isJordanHalfAxis_iff {B : LinearMap.BilinForm K A} {c : A} :
+theorem isJordanHalfAxis_iff {B : LinearMap.BilinForm K A} {c : A} :
     IsJordanHalfAxis B c ↔
       IsPrimitiveAxis (jordanFusionLaw (2⁻¹ : K) two_inv_ne_zero two_inv_ne_one).toFusionLaw c ∧
         B c c = 1 := by rfl

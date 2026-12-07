@@ -1,5 +1,7 @@
 # Formulas for the Generalized Frobenius Number of Triangular Numbers (`arXiv:2501.08602`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kittipong Subwattanachai, *"Formulas for the Generalized Frobenius Number
 of Triangular Numbers"*, `arXiv:2501.08602`.
 
@@ -56,7 +58,7 @@ restriction $s \in \{0, 1, 2\} \lor s \notin \mathbb{B}$ and for all $n \ge 1$).
 - **Title**: *Formulas for the Generalized Frobenius Number of Triangular Numbers*
 - **Author(s)**: Kittipong Subwattanachai
 - **Copyright**: Copyright © 2025 Kittipong Subwattanachai (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.08602 (`arXiv:2501.08602`); arXiv math.NT (2025, dated
+- **Source**: https://arxiv.org/abs/2501.08602 (`arXiv:2501.08602v1`); arXiv math.NT (2025, dated
   January 15, 2025 in `SOURCE_LICENSE.txt`; `arxiv_metadata.json` is
   not present in the staged directory, so no separate `vN` version suffix is recorded).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0)

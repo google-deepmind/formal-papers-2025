@@ -26,11 +26,10 @@ import Papers.arxiv_2509_05765.Preliminaries
 # Endpoint Counterexample for Theorem 4.1
 
 This module constructs a genuine one-dimensional `PGSSN` counterexample showing that the closed
-right endpoint `θ = 1 / (2 - ϱ)` of Theorem 4.1 (`\label{thm-gconvergence}`,
-`Final_version.tex:654`) of Yuqia Wu, Pengcheng Wu, Yaohua Hu, Shaohua Pan, and Xiaoqi Yang,
-*A Globalized Semismooth Newton Method for Prox-regular Optimization Problems*
-(`arXiv:2509.05765v1`), fails without eventual positive semidefiniteness of the generalized
-Hessians `H_k`, under standard Lean axioms.
+right endpoint `θ = 1 / (2 - ϱ)` of Theorem 4.1 (`Final_version.tex:653-655`) of Yuqia Wu,
+Pengcheng Wu, Yaohua Hu, Shaohua Pan, and Xiaoqi Yang, *A Globalized Semismooth Newton Method for
+Prox-regular Optimization Problems* (`arXiv:2509.05765v1`), fails without eventual positive
+semidefiniteness of the generalized Hessians `H_k`, under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,9 +43,9 @@ Hessians `H_k`, under standard Lean axioms.
 
 ## Source clarifications
 
-- Theorem 4.1 (`\label{thm-gconvergence}`, `Final_version.tex:654, 701`) states
-  `θ ∈ [1 / 2, 1 / (2 - ϱ)]`, whereas the scalar desingularizing function `\widetilde{\phi}` at
-  `Final_version.tex:701` has zero denominator `1 - θ (2 - ϱ) = 0` at `θ = 1 / (2 - ϱ)`. Together
+- Theorem 4.1 (`Final_version.tex:654, 701`) states `θ ∈ [1 / 2, 1 / (2 - ϱ)]`, whereas the scalar
+  desingularizing function `\widetilde{\phi}` at `Final_version.tex:701` has zero denominator
+  `1 - θ (2 - ϱ) = 0` at `θ = 1 / (2 - ϱ)`. Together
   with `summable_increments_and_tendsto_endpoint_of_eventually_psd` in `GlobalConvergence.lean`,
   `counterexample_thm_gconvergence_endpoint` shows that the closed endpoint genuinely requires
   an additional curvature condition such as eventual positive semidefiniteness of `H_k`.

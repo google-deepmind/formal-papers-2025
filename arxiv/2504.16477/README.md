@@ -1,5 +1,7 @@
 # Formalization of *Distributed Optimization with Efficient Communication, Event-Triggered Solution Enhancement, and Operation Stopping* (`arXiv:2504.16477v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This formalization establishes all sound definitions, finite-time quantized consensus invariants
 and reachability (Algorithm 2), algorithmic transition systems (Algorithms 1, 3, and 4), §VII
 target localization, and linear convergence theorems for Algorithms 1 and 3 (`Lemma 1`, `Lemma 2`,
@@ -20,6 +22,12 @@ All counterexamples and disproofs below are formalized under standard Lean axiom
 ---
 
 ### Algorithm 4 Statement Refutations
+
+Two key claims in Section VI-B of `main.tex` (`arXiv:2504.16477v1`) do not hold as stated under
+all standing paper assumptions (Assumptions 1–3, heterogeneous smooth strongly convex costs,
+nonnegative rational initial iterates, valid stepsize $\alpha \in (0, 2n/(\mu + L)]$, and
+$x^* > 0$) and are formally disproved under standard Lean axioms rather than proved
+conditionally.
 
 #### 1. Proposition 1 (`zoom_out_locate_solution`, `main.tex:1279-1286`, `arXiv:2504.16477v1`)
 
@@ -73,6 +81,13 @@ All counterexamples and disproofs below are formalized under standard Lean axiom
   - `Papers.arxiv_2504_16477.converge_algor_4_disproof_zoom_in_trap`: shows the Proposition 1
     zoom-in trap trajectory ($c = (-20, 50, 0)$, $\alpha = 1$, $c^{\mathrm{in}} = 4/3$) also
     violates Theorem 3 for every $k \ge 3$.
+
+Downstream results not formalized (depend on Proposition 1 and Theorem 3): None (no further
+numbered theorems, propositions, or corollaries in the compiled paper depend on Proposition 1 or
+Theorem 3; the informal finite-time termination/Problem P3 claim in `main.tex:1331-1333` fails on
+the same zoom-in trap trajectory, while the numerical simulation plots and bit-count tables in
+§VII are empirical benchmarks, and the §VII quadratic target-localization formulation is
+formalized in `Convergence.lean`).
 
 ---
 
@@ -130,36 +145,6 @@ All counterexamples and disproofs below are formalized under standard Lean axiom
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two key claims in Section VI-B of `main.tex` (`arXiv:2504.16477v1`)
-do not hold as stated under all standing paper assumptions (Assumptions 1–3, heterogeneous smooth
-strongly convex costs, nonnegative rational initial iterates, valid stepsize
-$\alpha \in (0, 2n/(\mu + L)]$, and $x^* > 0$) and are formally disproved under standard Lean
-axioms rather than proved conditionally:
-
-- **Proposition 1 (`zoom_out_locate_solution`, `main.tex:1279-1286`, `arXiv:2504.16477v1`)**:
-  disproved by `Papers.arxiv_2504_16477.zoom_out_locate_solution_disproof` in
-  `Papers/arxiv_2504_16477/Algorithm4Disproofs.lean` (for both quantizer interpretations
-  `shiftedMidRiseQuant 3` and `finiteMidRiseQuant 3`), paired with the standing-hypothesis
-  non-vacuity witness `Papers.arxiv_2504_16477.alg4_standing_hypotheses_nonvacuity`.
-- **Theorem 3 (`converge_algor_4`, `main.tex:1306-1321`, `arXiv:2504.16477v1`)**:
-  disproved by `Papers.arxiv_2504_16477.converge_algor_4_disproof` and
-  `Papers.arxiv_2504_16477.converge_algor_4_disproof_zoom_in_trap` in
-  `Papers/arxiv_2504_16477/Algorithm4Disproofs.lean` (for both `shiftedMidRiseQuant 3` and
-  `finiteMidRiseQuant 3`).
-
-See `## Formalization Notes` for mathematical details, `main.tex:line` citations, and the
-repairs for $Q^{N\mathrm{MRU}}$, `lemma_rule` ($\beta \ge 0$), $k \ge 1$, and $\sqrt{p}$
-dimensional scaling.
-
-Downstream results not formalized (depend on refuted Proposition 1 and Theorem 3): None (no
-further numbered theorems, propositions, or corollaries in the compiled paper depend on
-Proposition 1 or Theorem 3; the informal finite-time termination/Problem P3 claim in
-`main.tex:1331-1333` fails on the same zoom-in trap trajectory, while the numerical simulation plots
-and bit-count tables in §VII are empirical benchmarks, and the §VII quadratic target-localization
-formulation is formalized in `Convergence.lean`).
 
 ## Module Map
 

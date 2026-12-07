@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nuojin Cheng, Alireza Doostan, Stephen
    Becker, "Stochastic Subspace Descent Accelerated via Bi-fidelity Line Search",
-   arXiv:2505.00162 (v1), https://arxiv.org/abs/2505.00162. Original paper copyright (c) 2025
+   arXiv:2505.00162 (v2), https://arxiv.org/abs/2505.00162. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ Formalization under standard Lean axioms of the convergence guarantees for singl
 stochastic subspace descent (SSD) with exact and Armijo backtracking line search on
 `EuclideanSpace ℝ (Fin D)` from Section 3 and Appendix B of Nuojin Cheng, Alireza Doostan, and
 Stephen Becker, *Stochastic Subspace Descent Accelerated via Bi-fidelity Line Search*
-(`arXiv:2505.00162v1`).
+(`arXiv:2505.00162v2`).
 
 ## Main declarations
 
@@ -57,7 +57,7 @@ Stephen Becker, *Stochastic Subspace Descent Accelerated via Bi-fidelity Line Se
 * `\label{thm:sf-c}`, `\label{thm:sf-nc}`:
   `ssd_convex_reciprocal_step_le`, `thm_sf_c_backtracking`, `thm_sf_c_backtracking_l1`,
   `exists_counterexample_reciprocal_step_typo`, `thm_sf_nc_backtracking`,
-  `thm_sf_nc_iter_complexity` (in `arXiv:2505.00162v1` Eq. (B.20) `\label{eq:cs-j}`, $2R^2$ is
+  `thm_sf_nc_iter_complexity` (in `arXiv:2505.00162v2` Eq. (B.20) `\label{eq:cs-j}`, $2R^2$ is
   written in the numerator rather than the denominator used in Eq. (B.21) and `\label{thm:sf-c}`).
 -/
 

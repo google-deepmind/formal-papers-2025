@@ -15,7 +15,7 @@ public import Papers.arxiv_2502_11637.DefinitionsAndCritique
 /-!
 # Relative Compactness of Sequences, CWALUR Points, and `[ZhZhLi17, Theorems 2.1 & 2.2]`
 
-This module formalizes Zălinescu's analysis (`arXiv:2502.11637v1`, lines 903–1161) of CWALUR and
+This module formalizes Zălinescu's analysis (`arXiv:2502.11637v2`, lines 903–1161) of CWALUR and
 nearly rotund points from Zhang–Zhou–Liu `[ZhZhLi17]`:
 
 1. **Relative compactness of sequences** (`evenOddRealSeq`,
@@ -52,7 +52,7 @@ nearly rotund points from Zhang–Zhou–Liu `[ZhZhLi17]`:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.11637v1`):
+- `main.tex` (`arXiv:2502.11637v2`):
   - Lines 982–990: `evenOddRealSeq`, `evenOddRealSeq_has_convergent_subseq`,
     `not_isCompact_closure_range_evenOddRealSeq`.
   - Lines 994–1048: `zhZhLi17_theorem2_1` (`[ZhZhLi17, Theorem 2.1]`).
@@ -69,7 +69,7 @@ namespace Papers.arxiv_2502_11637
 
 section RelativeCompactnessExample
 
-/-- Zălinescu's counterexample sequence (`arXiv:2502.11637v1`, lines 988–990):
+/-- Zălinescu's counterexample sequence (`arXiv:2502.11637v2`, lines 988–990):
 `y n = n` for `n` even and `y n = 1 / n` for `n` odd. -/
 noncomputable def evenOddRealSeq (n : ℕ) : ℝ :=
   if Even n then (n : ℝ) else 1 / (n : ℝ)
@@ -90,7 +90,7 @@ theorem evenOddRealSeq_has_convergent_subseq :
   exact tendsto_inv_atTop_zero.comp hden
 
 /-- Despite possessing a convergent subsequence, `evenOddRealSeq` is unbounded and hence does not
-have compact closure in `ℝ` (`arXiv:2502.11637v1`, lines 988–990). -/
+have compact closure in `ℝ` (`arXiv:2502.11637v2`, lines 988–990). -/
 theorem not_isCompact_closure_range_evenOddRealSeq :
     ¬ IsCompact (closure (Set.range evenOddRealSeq)) := by
   intro hcomp
@@ -111,7 +111,7 @@ section BidualAndCWALUR
 
 variable {X : Type*} [NormedAddCommGroup X] [NormedSpace ℝ X]
 
-/-- **Remark R1(ii)–(iii) cluster-to-subsequence upgrade** (`arXiv:2502.11637v1`, lines 1065–1084):
+/-- **Remark R1(ii)–(iii) cluster-to-subsequence upgrade** (`arXiv:2502.11637v2`, lines 1065–1084):
 if `{y_n}` is a norm-bounded sequence in `X` such that every weak-$^*$ cluster point of
 `{J_X(y_n)}` in `X^{**}` lies in `J_X(X)`, then `{y_n}` has weakly compact closure in `X` and
 every weak cluster point `y ∈ X` of `{y_n}` is the weak limit of a subsequence of `{y_n}`. -/
@@ -126,7 +126,7 @@ theorem remarkR1_weakCluster_subsequence_upgrade
           Tendsto (fun n ↦ toWeakSpace ℝ X (y (σ n))) atTop (𝓝 (toWeakSpace ℝ X y₀)) :=
   NormedSpace.tendsto_subseq_toWeakSpace_of_forall_weakStar_cluster hb hcl
 
-/-- **Remark R2 constant-bidual simplification** (`arXiv:2502.11637v1`, lines 1127–1139):
+/-- **Remark R2 constant-bidual simplification** (`arXiv:2502.11637v2`, lines 1127–1139):
 when the inner sequence is constant `x^{**}`, the iterated limit
 `lim_m lim_n ((x + x^{**}) / 2)(x_m^*) = 1` reduces to `lim_m ((x + x^{**}) / 2)(x_m^*) = 1`. -/
 theorem remarkR2_constant_bidual_iteratedLimit (x : X) (φ : StrongDual ℝ (StrongDual ℝ X))
@@ -141,7 +141,7 @@ theorem remarkR2_constant_bidual_iteratedLimit (x : X) (φ : StrongDual ℝ (Str
     exact (tendsto_const_nhds_iff.1 (hrow m)).symm
   rwa [← hμ]
 
-/-- **`[ZhZhLi17, Theorem 2.1]` under $\lim_m \liminf_n$** (`arXiv:2502.11637v1`, lines 994–1048):
+/-- **`[ZhZhLi17, Theorem 2.1]` under $\lim_m \liminf_n$** (`arXiv:2502.11637v2`, lines 994–1048):
 for a real normed space `X` and `x ∈ S_X`, conditions (1)–(5) are equivalent. -/
 theorem zhZhLi17_theorem2_1 (x : X) (hx : ‖x‖ = 1) :
     List.TFAE
@@ -178,7 +178,7 @@ theorem zhZhLi17_theorem2_1 (x : X) (hx : ‖x‖ = 1) :
   tfae_have 4 ↔ 5 := h8.out 6 8
   tfae_finish
 
-/-- **`[ZhZhLi17, Theorem 2.2]` under $\lim_m \liminf_n$** (`arXiv:2502.11637v1`, lines 1086–1115):
+/-- **`[ZhZhLi17, Theorem 2.2]` under $\lim_m \liminf_n$** (`arXiv:2502.11637v2`, lines 1086–1115):
 for a real normed space `X` and `x ∈ S_X`, conditions (1), (2'), (3'), and (4') are equivalent. -/
 theorem zhZhLi17_theorem2_2 (x : X) (hx : ‖x‖ = 1) :
     List.TFAE

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bryce Iversen, "Using Simple Linear Models
-   with Truncation to Determine the Gregorian Day of the Week", arXiv:2511.00082 (v1),
-   https://arxiv.org/abs/2511.00082v1. Original paper copyright (c) 2025 the author(s), licensed
+   with Truncation to Determine the Gregorian Day of the Week", arXiv:2511.00082 (v2),
+   https://arxiv.org/abs/2511.00082v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Ring
 # Gregorian Day-of-the-Week Formula `W(y, m, d)`, Correctness, and Worked Examples
 
 This module formalizes Sections 3, 3.3, 4, and 5 of Bryce Iversen's *Using Simple Linear Models
-with Truncation to Determine the Gregorian Day of the Week* (`arXiv:2511.00082v1`).
+with Truncation to Determine the Gregorian Day of the Week* (`arXiv:2511.00082v2`).
 
 ## Main declarations
 

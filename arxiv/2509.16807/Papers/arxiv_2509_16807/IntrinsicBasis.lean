@@ -84,7 +84,7 @@ B. Deręgowska, S. Foucart, and B. Lewandowska,
   within `S`. The corrected statement `intrinsicBasisVec_eq_laplace_sum` uses `rowIndexPos S hS k`.
 -/
 
-@[expose] public section
+public section
 
 open Matrix
 open scoped BigOperators ENNReal
@@ -96,7 +96,7 @@ namespace Papers.arxiv_2509_16807
 section Norms
 
 /-- The $\ell_1$ norm `∑ i, |f i|` on `Fin N → ℝ`. -/
-def l1Norm {N : ℕ} (f : Fin N → ℝ) : ℝ := ∑ i : Fin N, |f i|
+@[expose] def l1Norm {N : ℕ} (f : Fin N → ℝ) : ℝ := ∑ i : Fin N, |f i|
 
 /-- Definitional formula for `l1Norm`. -/
 theorem l1Norm_def {N : ℕ} (f : Fin N → ℝ) : l1Norm f = ∑ i : Fin N, |f i| := rfl
@@ -140,7 +140,7 @@ theorem l1Norm_eq_sum_add_sum_compl {N : ℕ} (f : Fin N → ℝ) (S : Finset (F
   rw [l1Norm_def, ← Finset.sum_add_sum_compl (s := S) fun i ↦ |f i|]
 
 /-- The $\ell_\infty$ norm on `Fin N → ℝ`, defined as the norm of `WithLp.toLp ∞ f`. -/
-noncomputable def linfNorm {N : ℕ} (f : Fin N → ℝ) : ℝ := ‖WithLp.toLp ∞ f‖
+@[expose] noncomputable def linfNorm {N : ℕ} (f : Fin N → ℝ) : ℝ := ‖WithLp.toLp ∞ f‖
 
 /-- Definitional formula for `linfNorm`. -/
 theorem linfNorm_def {N : ℕ} (f : Fin N → ℝ) : linfNorm f = ‖WithLp.toLp ∞ f‖ := rfl
@@ -381,7 +381,7 @@ section IntrinsicBasis
 
 /-- The `m × m` row-submatrix `F_S` obtained by restricting `F : Matrix (Fin N) (Fin m) ℝ` to the
 rows indexed by `S` in increasing order. -/
-def rowSubmatrix {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
+@[expose] def rowSubmatrix {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
     (S : Finset (Fin N)) (hS : S.card = m) : Matrix (Fin m) (Fin m) ℝ :=
   F.submatrix (S.orderEmbOfFin hS) id
 
@@ -404,7 +404,7 @@ theorem rowSubmatrix_mul {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ) (M : Matri
 
 /-- The `(N - m) × m` complementary row-submatrix `F_{Sᶜ}` obtained by restricting `F` to rows
 outside `S` in increasing order. -/
-def complRowSubmatrix {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
+@[expose] def complRowSubmatrix {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
     (S : Finset (Fin N)) (hS : S.card = m) : Matrix (Fin (N - m)) (Fin m) ℝ :=
   F.submatrix (Sᶜ.orderEmbOfFin (by simp [Finset.card_compl, hS])) id
 
@@ -421,7 +421,7 @@ theorem complRowSubmatrix_apply {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
       F (Sᶜ.orderEmbOfFin (by simp [Finset.card_compl, hS]) b) j := rfl
 
 /-- The `m × m` principal submatrix `P_S^S` of a square matrix `P : Matrix (Fin N) (Fin N) ℝ`. -/
-def principalSubmatrix {N m : ℕ} (P : Matrix (Fin N) (Fin N) ℝ)
+@[expose] def principalSubmatrix {N m : ℕ} (P : Matrix (Fin N) (Fin N) ℝ)
     (S : Finset (Fin N)) (hS : S.card = m) : Matrix (Fin m) (Fin m) ℝ :=
   P.submatrix (S.orderEmbOfFin hS) (S.orderEmbOfFin hS)
 
@@ -473,7 +473,7 @@ theorem transpose_mulVec_eq_rowSubmatrix_add_compl {N m : ℕ} (F : Matrix (Fin 
   rw [h1, h2]
 
 /-- The 0-based position of `k ∈ S` in the increasing enumeration of `S`. -/
-def rowIndexPos {N m : ℕ} (S : Finset (Fin N)) (hS : S.card = m)
+@[expose] def rowIndexPos {N m : ℕ} (S : Finset (Fin N)) (hS : S.card = m)
     (k : Fin N) (hk : k ∈ S) : Fin m :=
   (S.orderIsoOfFin hS).symm ⟨k, hk⟩
 
@@ -543,7 +543,7 @@ theorem linearIndependent_cols_of_det_rowSubmatrix_ne_zero {N m : ℕ}
 /-- The `k`-th intrinsic basis vector `h(S)^k ∈ ℝ^N` associated with a subset `S ⊆ Fin N` of
 size `m`, defined entrywise by `det(F_S[row_k ← row_i]) / det(F_S)` for `k ∈ S` (and `0` off `S`).
 -/
-noncomputable def intrinsicBasisVec {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
+@[expose] noncomputable def intrinsicBasisVec {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
     (S : Finset (Fin N)) (hS : S.card = m) (k : Fin N) : Fin N → ℝ :=
   fun i ↦ by
     classical
@@ -584,7 +584,7 @@ theorem intrinsicBasisVec_apply_not_mem {N m : ℕ} (F : Matrix (Fin N) (Fin m) 
   rfl
 
 /-- The `N × m` intrinsic basis matrix `H(S)` whose `a`-th column is `h(S)^{S_a}`. -/
-noncomputable def intrinsicBasisMatrix {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
+@[expose] noncomputable def intrinsicBasisMatrix {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
     (S : Finset (Fin N)) (hS : S.card = m) : Matrix (Fin N) (Fin m) ℝ :=
   Matrix.of fun i a ↦ intrinsicBasisVec F S hS (S.orderEmbOfFin hS a) i
 
@@ -899,7 +899,7 @@ theorem one_le_l1Norm_intrinsicBasisVec {N m : ℕ} (F : Matrix (Fin N) (Fin m) 
 
 /-- The maximum `ℓ₁` norm `sup_{k ∈ S} ‖h(S)^k‖₁` of the intrinsic basis vectors, taking value `0`
 when `S` is empty. -/
-noncomputable def maxIntrinsicL1Norm {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
+@[expose] noncomputable def maxIntrinsicL1Norm {N m : ℕ} (F : Matrix (Fin N) (Fin m) ℝ)
     (S : Finset (Fin N)) (hS : S.card = m) : ℝ :=
   sSup ((fun k ↦ l1Norm (intrinsicBasisVec F S hS k)) '' (S : Set (Fin N)))
 

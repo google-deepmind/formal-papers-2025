@@ -1,5 +1,7 @@
 # Semantic Incompleteness of Liberman et al. (2020)'s Hilbert-style System for Term-modal Logic K with Equality and Non-rigid Terms
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Takahiro Sawasaki's paper showing that the Hilbert-style proof system $\mathsf{H}\mathbf{K}$ proposed in Liberman, Achen, and Rendsvig (2020) for two-sorted constant-domain normal term-modal logic $\mathbf{K}$ with equality and non-rigid terms is semantically incomplete over the class of all frames.
 
 ## Formalization Notes
@@ -20,7 +22,7 @@ Source version: `arXiv:2501.00486` (`Paper07-FinalVersion.tex`; EPTCS 415, 2024,
 - **Title**: *Semantic Incompleteness of Liberman et al. (2020)'s Hilbert-style System for Term-modal Logic K with Equality and Non-rigid Terms*
 - **Author(s)**: Takahiro Sawasaki
 - **Copyright**: Copyright © 2024 Takahiro Sawasaki (`© T. Sawasaki`, retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.00486 (`arXiv:2501.00486`); DOI: https://doi.org/10.4204/EPTCS.415.9; *Electronic Proceedings in Theoretical Computer Science* (EPTCS) 415, 2024, pp. 66–76 (Non-Classical Logics: Theory and Applications, NCL'24).
+- **Source**: https://arxiv.org/abs/2501.00486 (`arXiv:2501.00486v1`); DOI: https://doi.org/10.4204/EPTCS.415.9; *Electronic Proceedings in Theoretical Computer Science* (EPTCS) 415, 2024, pp. 66–76 (Non-Classical Logics: Theory and Applications, NCL'24).
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules (`Papers/arxiv_2501_00486/*.lean`) and companion `README.md` are an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

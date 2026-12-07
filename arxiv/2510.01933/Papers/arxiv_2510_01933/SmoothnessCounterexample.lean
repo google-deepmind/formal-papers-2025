@@ -23,8 +23,8 @@ import Mathlib.Analysis.Convex.Deriv
 /-!
 # Smoothness Counterexample for $C^2$ Constraint Mappings
 
-Counterexample to the $C^2$ regularity claim in Theorem 2 (`\label{thm-pathSmoothness}`, lines
-353–357) of Catteau, Glancy, Holder, Milkowski, Renner, Tasik, and Testa, *Central Path Art*
+Counterexample to the $C^2$ regularity claim in Theorem 2 (`CentralPathArt_arXiv.tex:353-357`)
+of Catteau, Glancy, Holder, Milkowski, Renner, Tasik, and Testa, *Central Path Art*
 (`arXiv:2510.01933v1`):
 
 For $G : \mathbb{R}^1 \to \mathbb{R}^2$ given by $g_1(x) = x + \frac{1}{6}|x|^3 - 2$ and
@@ -40,7 +40,7 @@ $x'(2) = 1/5$, while $x'(\mu)$ has distinct left and right derivatives at $\mu =
 - `Papers.arxiv_2510_01933.exists_c2_system_not_contDiffOn_two_primalPath`
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01933
 
@@ -468,7 +468,7 @@ theorem exists_c2_system_not_twice_differentiable_primalPath :
     not_differentiableAt_deriv_ceSystem⟩
 
 /-- Direct refutation of the unconditioned $C^2$ regularity claim in Theorem 2
-(`\label{thm-pathSmoothness}`, lines 353–357) for `primalPath`: there exist a standing-assumption
+(lines 353–357) for `primalPath`: there exist a standing-assumption
 system `S : SmoothConvexSystem 2 1` ($G \in C^2$) and objective `c : Fin 1 → ℝ` whose primal
 central path `primalPath S c` is $C^1$ on `(0, ∞)` (`ContDiffOn ℝ 1`) yet fails to be $C^2$ on
 `(0, ∞)` (`¬ ContDiffOn ℝ 2`). -/

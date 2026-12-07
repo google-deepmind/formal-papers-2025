@@ -14,10 +14,10 @@ public import Papers.arxiv_2512_24196.VertexOperators
 public import Papers.arxiv_2512_24196.MacMahonRatios
 
 /-!
-# Even-Square Scalar Infinite Products and MacMahon Bridges (`arXiv:2512.24196v1`, Section 4.3)
+# Even-Square Scalar Infinite Products and MacMahon Bridges (`arXiv:2512.24196v2`, Section 4.3)
 
 Foundational scalar power-series infrastructure for Section 4.3 of Yijie Lin, *"On the 1-leg
-Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved under
+Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved under
 standard Lean axioms:
 
 1. **Total color product and Klein-four permutation helpers**: `qProdPS`, `perm_pairwise_ne`,

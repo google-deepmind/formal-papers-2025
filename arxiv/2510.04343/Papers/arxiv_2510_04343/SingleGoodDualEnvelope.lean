@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ This module establishes piecewise-linear convex majorant dual bounds for differe
 probabilities `ct * P.real (Set.Ici t) - cp * P.real (Set.Ici p)` over
 `ProbabilityTheory.meanMadAmbiguitySet` and `ProbabilityTheory.meanMadUpperAmbiguitySet`, used in
 the single-good competitive ratio and absolute regret inner problems in Section 7 and
-Appendices B–C of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`).
+Appendices B–C of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v2`).
 
 ## Main declarations
 
@@ -39,7 +39,7 @@ Appendices B–C of van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`).
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Appendix B.2 (, `\eqref{dualsup2}`) & Appendix C:
     piecewise-linear dual envelope inequalities `F(x) = λ₀ + λ₁ x + λ₂ |x - μ| ≥ G(x)`.
 

@@ -1,5 +1,7 @@
 # Minimizing Numerical Radius of Weighted Cyclic Matrices under Permutation of the Weights
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Simon Marionnet's paper classifying the permutations in $S_6 / H_6$ that minimize the numerical radius $w(A_\sigma)$ of a $6 \times 6$ weighted cyclic matrix over strictly increasing nonnegative weights $0 \le a_1 < a_2 < a_3 < a_4 < a_5 < a_6$.
 
 ## Formalization Notes

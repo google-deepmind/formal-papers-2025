@@ -1,5 +1,7 @@
 # Predator-Prey Models with Memory and Kicks: Exact Solution and Discrete Maps with Memory (`arXiv:2509.18222v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Vasily E. Tarasov, *Predator-prey models with memory and kicks: Exact solution and discrete maps with memory* (`arXiv:2509.18222v1`, DOI: `10.1002/mma.7510`).
 
 ## Formalization Notes

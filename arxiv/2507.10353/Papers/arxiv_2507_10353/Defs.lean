@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. L. Kozlov, A. G. Leiderman, "On two
    methods of constructing compactifications of topological groups", arXiv:2507.10353,
-   https://arxiv.org/abs/2507.10353v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10353v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ public import Mathlib.Topology.Algebra.Star
 
 This module formalizes the core definitions and partially ordered sets of compactifications of a
 topological group $G$ from K. L. Kozlov and A. G. Leiderman, *"On two methods of constructing
-compactifications of topological groups"* (`arXiv:2507.10353v1`), under standard Lean axioms.
+compactifications of topological groups"* (`arXiv:2507.10353v2`), under standard Lean axioms.
 
 All compactifications of $G$ are represented on canonical
 `TopologicalSpace.HausdorffCompactification` and `TopologicalSpace.CompactificationClass` carriers.
@@ -63,7 +63,7 @@ All compactifications of $G$ are represented on canonical
 
 ## Source correspondence
 
-- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v1`):
+- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v2`):
   - Preliminaries: `IsSelfInverse`,
     `CommutesWithSelfInverse`, `leftAction`, `rightInvAction`, `invAction`.
   - Section `\label{class}`: `IsSemigroupInvolution`, `IsGCompactification`,

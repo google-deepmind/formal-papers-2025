@@ -27,7 +27,7 @@ import Papers.arxiv_2508_14736.TwoPhaseHolder
 
 This module develops the variational truncation and pointwise free-boundary infrastructure for the
 one-phase regularity theory (Sections 4 and 5, including Remark 4.2) of *Borderline regularity in
-singular free boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean
+singular free boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean
 axioms.
 
 1. **Potential shift invariance**: subtracting any measurable bounded spatial offset `c(x)` (and
@@ -76,10 +76,10 @@ axioms.
 
 ## Source correspondence
 
-* `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`), Section 4
+* `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`), Section 4
   (`lines 516–577`) and Section 5 (`lines 595–719`): normalized one-phase potential clamping and
   pointwise vanishing `u(x₀) = 0` at `x₀ ∈ ∂{u > 0} ∩ Ω`.
-* `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`), Section 4, Remark 4.2
+* `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`), Section 4, Remark 4.2
   (`lines 583–589`): `freeBoundary_eq_frontier_pos_of_nonneg` and
   `exists_nonneg_minimizer_freeBoundary_ne_frontier_pos`.
 

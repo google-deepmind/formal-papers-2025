@@ -1,10 +1,12 @@
-# On a Kind of Generalized Multi-Harmonic Sums (`arXiv:2511.23308v1`)
+# On a Kind of Generalized Multi-Harmonic Sums (`arXiv:2511.23308v2`)
 
-Lean 4 formalization of **Jiaqi Wang and Rong Ma**, *"On a kind of generalized multi-harmonic sums"* (`arXiv:2511.23308v1`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Jiaqi Wang and Rong Ma**, *"On a kind of generalized multi-harmonic sums"* (`arXiv:2511.23308v2`).
 
 ## Formalization Notes
 
-The notes below record statement discrepancies identified while formalizing **Jiaqi Wang and Rong Ma**, *"On a kind of generalized multi-harmonic sums"* (`arXiv:2511.23308v1`, `main__3_.tex`), together with the corresponding Lean counterexamples and amended statements in `namespace Papers.arxiv_2511_23308`.
+The notes below record statement discrepancies identified while formalizing **Jiaqi Wang and Rong Ma**, *"On a kind of generalized multi-harmonic sums"* (`arXiv:2511.23308v2`, `main__3_.tex`), together with the corresponding Lean counterexamples and amended statements in `namespace Papers.arxiv_2511_23308`.
 
 ---
 
@@ -81,18 +83,18 @@ In Section 1 (`main__3_.tex`, line 300), the display defining $T(m, n; p)$ print
 - **Title**: *On a kind of generalized multi-harmonic sums*
 - **Author(s)**: Jiaqi Wang, Rong Ma
 - **Copyright**: Copyright © 2025 Jiaqi Wang, Rong Ma (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.23308 (`arXiv:2511.23308v1`); arXiv math.NT (2025)
+- **Source**: https://arxiv.org/abs/2511.23308 (`arXiv:2511.23308v2`); arXiv math.NT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, auxiliary lemmas, main theorems, and corollaries of `arXiv:2511.23308v1` (`main__3_.tex`) are formalized inside `namespace Papers.arxiv_2511_23308` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or conditional hypotheses.
+All definitions, auxiliary lemmas, main theorems, and corollaries of `arXiv:2511.23308v2` (`main__3_.tex`) are formalized inside `namespace Papers.arxiv_2511_23308` and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external axioms or conditional hypotheses.
 
 Rational $p$-adic congruences modulo $p_1$ and $p_1^{r_1}$ are stated on the shared carriers `Rat.IsModIntegral`, `Rat.QModEq`, and `Rat.zmodOf` from `PaperLib.NumberTheory.Supercongruence.Wolstenholme`, together with `bernoulli`, `Int.floor`, and `ZMod` from `Mathlib`.
 
-Three statement discrepancies in `arXiv:2511.23308v1` (the $k = 0$ branch of Lemma 2.4, the boundary prime $p = 3$ for $\alpha \ge 2$ in Lemmas 2.3 and 2.5, and the multi-prime intersection terms for $n \ge 3$ in Theorems 1 and 2) are accompanied by compiling counterexamples and sharp general repairs; see `## Formalization Notes` for details.
+Three statement discrepancies in `arXiv:2511.23308v2` (the $k = 0$ branch of Lemma 2.4, the boundary prime $p = 3$ for $\alpha \ge 2$ in Lemmas 2.3 and 2.5, and the multi-prime intersection terms for $n \ge 3$ in Theorems 1 and 2) are accompanied by compiling counterexamples and sharp general repairs; see `## Formalization Notes` for details.
 
 ## Module Map
 

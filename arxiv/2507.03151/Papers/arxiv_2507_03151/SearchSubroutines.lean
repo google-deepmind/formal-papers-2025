@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikhil S. Mande, Swagato Sanyal, Viktor
    Zamaraev, "Complexity of learning matchings and half graphs via edge queries",
-   arXiv:2507.03151 (v1), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
+   arXiv:2507.03151 (v2), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -30,7 +30,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the preliminary query lower bounds and expected-time quantum and classical
 search subroutines from Section 2 (`\label{sec:prelims}`), Section 4.3
 (`\label{subsec:row-column-permuted-half-graph-learning}`), and Appendix A of Mande, Sanyal, and
-Zamaraev (`arXiv:2507.03151v1`) under standard Lean axioms, together with finitely-seeded
+Zamaraev (`arXiv:2507.03151v2`) under standard Lean axioms, together with finitely-seeded
 randomized decision-tree combinators compiling directly to `QueryComplexity.RandDTree`.
 
 ## Main declarations
@@ -52,7 +52,7 @@ randomized decision-tree combinators compiling directly to `QueryComplexity.Rand
 
 ## Source correspondence
 
-Anchored to `main-journal.tex` (`arXiv:2507.03151v1`):
+Anchored to `main-journal.tex` (`arXiv:2507.03151v2`):
 
 - `\label{lem:large-range-query-lower-bound}` (lines 341–348 and Appendix A lines 751–755):
   `logb_card_le_detComplexity`, `half_logb_card_le_randComplexity`,

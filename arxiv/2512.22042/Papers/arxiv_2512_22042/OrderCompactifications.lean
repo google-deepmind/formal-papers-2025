@@ -45,9 +45,9 @@ locally Esakia spaces* (`arXiv:2512.22042v1`), formalized in Lean under standard
 Corresponds to `main.tex` (`arXiv:2512.22042v1`):
 - Section 3 (lines 301–383, 410–425):
   - Definition 3.1 (lines 301–311): `IsTopOrderEmbedding`, `isTopOrderEmbedding_esakiaIso`.
-  - Definition 3.2 and Remark 3.3 (`\label{rem: identification}`, lines 313–326):
-    `IsOrderCompactification`, `IsNOrderCompactification`,
-    `isNOrderCompactification_iff_subset_closure`, `OrderCompactification`.
+  - Definition 3.2 and Remark 3.3 (lines 313–326): `IsOrderCompactification`,
+    `IsNOrderCompactification`, `isNOrderCompactification_iff_subset_closure`,
+    `OrderCompactification`.
   - Definition 3.6 and $\mathcal{K}(X)$ prose (lines 369–380): `OrderCompactification.Hom`,
     `OrderCompactification.Equiv`, `OrderCompactification.instPreorder`,
     `OrderCompactification.le_antisymm_iff_nonempty_equiv`, `OrderCompactificationClass`.
@@ -56,7 +56,7 @@ Corresponds to `main.tex` (`arXiv:2512.22042v1`):
     `OrderCompactification.banaschewskiPriestley`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -69,7 +69,7 @@ section OrderEmbeddingsAndCompactifications
 
 /-- A map `f : X → Y` between preordered topological spaces is a *topological order-embedding* if
 it is a topological embedding and satisfies `x ≤ y ↔ f x ≤ f y` for all `x, y : X`. -/
-def IsTopOrderEmbedding {X Y : Type*} [Preorder X] [TopologicalSpace X]
+@[expose] def IsTopOrderEmbedding {X Y : Type*} [Preorder X] [TopologicalSpace X]
     [Preorder Y] [TopologicalSpace Y] (f : X → Y) : Prop :=
   IsEmbedding f ∧ ∀ x y : X, x ≤ y ↔ f x ≤ f y
 
@@ -96,7 +96,7 @@ theorem le_iff (hf : IsTopOrderEmbedding f) {x y : X} : x ≤ y ↔ f x ≤ f y 
 theorem map_le_iff (hf : IsTopOrderEmbedding f) {x y : X} : f x ≤ f y ↔ x ≤ y := (hf.2 x y).symm
 
 /-- View a topological order-embedding as a bundled continuous monotone map `X →Co Y`. -/
-def toContinuousOrderHom (hf : IsTopOrderEmbedding f) : X →Co Y :=
+@[expose] def toContinuousOrderHom (hf : IsTopOrderEmbedding f) : X →Co Y :=
   ⟨⟨f, hf.monotone⟩, hf.continuous⟩
 
 @[simp, grind =] lemma toContinuousOrderHom_apply (hf : IsTopOrderEmbedding f) (x : X) :
@@ -151,7 +151,7 @@ theorem IsOrderZeroDimensional.isTopOrderEmbedding_evalPriestleySpectrum {X : Ty
 
 /-- A map `e : X → Y` between partially ordered topological spaces is an *order-compactification*
 of `X` if `Y` is a Nachbin space, `e` is a topological order-embedding, and `DenseRange e`. -/
-def IsOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
+@[expose] def IsOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
     [PartialOrder Y] [TopologicalSpace Y] (e : X → Y) : Prop :=
   CompactSpace Y ∧ OrderClosedTopology Y ∧ IsTopOrderEmbedding e ∧ DenseRange e
 
@@ -185,7 +185,7 @@ end IsOrderCompactification
 
 /-- An order-compactification `e : X → Y` is an *N-order-compactification* if
 `{p : Y × Y | p.1 ≤ p.2}` equals `closure (Prod.map e e '' {p : X × X | p.1 ≤ p.2})`. -/
-def IsNOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
+@[expose] def IsNOrderCompactification {X Y : Type*} [PartialOrder X] [TopologicalSpace X]
     [PartialOrder Y] [TopologicalSpace Y] (e : X → Y) : Prop :=
   IsOrderCompactification e ∧
     {p : Y × Y | p.1 ≤ p.2} = closure (Prod.map e e '' {p : X × X | p.1 ≤ p.2})
@@ -219,7 +219,9 @@ structure OrderCompactification (X : Type u) [PartialOrder X] [TopologicalSpace 
     Type (u + 1) where
   /-- The underlying compact order-closed carrier space $Y$. -/
   carrier : Type u
+  /-- Partial order on `carrier`. -/
   [partialOrder : PartialOrder carrier]
+  /-- Topology on `carrier`. -/
   [topSpace : TopologicalSpace carrier]
   [compactSpace : CompactSpace carrier]
   [orderClosed : OrderClosedTopology carrier]
@@ -265,7 +267,7 @@ theorem isOrderCompactification_emb (C : OrderCompactification X) :
   ⟨C.compactSpace, C.orderClosed, C.isTopOrderEmbedding_emb, C.denseRange_emb⟩
 
 /-- The compactification embedding bundled as a continuous monotone map `X →Co C`. -/
-def embContinuousOrderHom (C : OrderCompactification X) : X →Co C :=
+@[expose] def embContinuousOrderHom (C : OrderCompactification X) : X →Co C :=
   C.isTopOrderEmbedding_emb.toContinuousOrderHom
 
 @[simp, grind =] lemma embContinuousOrderHom_apply (C : OrderCompactification X) (x : X) :
@@ -298,7 +300,7 @@ instance instContinuousOrderHomClass {C₂ C₁ : OrderCompactification X} :
     (f : C₂.Hom C₁) : (f.toContinuousOrderHom : C₂ → C₁) = f := rfl
 
 /-- Construct a morphism of order-compactifications from pointwise commutation on `X`. -/
-def mkOfMapEmb {C₂ C₁ : OrderCompactification X} (f : C₂ →Co C₁)
+@[expose] def mkOfMapEmb {C₂ C₁ : OrderCompactification X} (f : C₂ →Co C₁)
     (hf : ∀ x : X, f (C₂.emb x) = C₁.emb x) : C₂.Hom C₁ := ⟨f, funext hf⟩
 
 @[simp, grind =] lemma mkOfMapEmb_apply {C₂ C₁ : OrderCompactification X} (f : C₂ →Co C₁)
@@ -308,12 +310,14 @@ def mkOfMapEmb {C₂ C₁ : OrderCompactification X} (f : C₂ →Co C₁)
     f (C₂.emb x) = C₁.emb x := congrFun f.comp_emb' x
 
 /-- Identity morphism on an order-compactification. -/
-def id (C : OrderCompactification X) : C.Hom C := mkOfMapEmb (ContinuousOrderHom.id C) fun _ ↦ rfl
+@[expose] def id (C : OrderCompactification X) : C.Hom C :=
+  mkOfMapEmb (ContinuousOrderHom.id C) fun _ ↦ rfl
 
 @[simp, grind =] lemma id_apply (C : OrderCompactification X) (y : C) : Hom.id C y = y := rfl
 
 /-- Composition of morphisms of order-compactifications. -/
-def comp {C₃ C₂ C₁ : OrderCompactification X} (g : C₂.Hom C₁) (f : C₃.Hom C₂) : C₃.Hom C₁ :=
+@[expose] def comp {C₃ C₂ C₁ : OrderCompactification X} (g : C₂.Hom C₁) (f : C₃.Hom C₂) :
+    C₃.Hom C₁ :=
   mkOfMapEmb (g.toContinuousOrderHom.comp f.toContinuousOrderHom) fun x ↦ by
     change g (f (C₃.emb x)) = C₁.emb x; rw [f.map_emb, g.map_emb]
 
@@ -363,7 +367,7 @@ instance instOrderIsoClass {C₁ C₂ : OrderCompactification X} :
     (e.toEsakiaIso : C₁ → C₂) = e := rfl
 
 /-- Construct an equivalence of order-compactifications from pointwise commutation on `X`. -/
-def mkOfMapEmb {C₁ C₂ : OrderCompactification X} (e : C₁ ≃ₑ C₂)
+@[expose] def mkOfMapEmb {C₁ C₂ : OrderCompactification X} (e : C₁ ≃ₑ C₂)
     (he : ∀ x : X, e (C₁.emb x) = C₂.emb x) : C₁.Equiv C₂ := ⟨e, funext he⟩
 
 @[simp, grind =] lemma mkOfMapEmb_apply {C₁ C₂ : OrderCompactification X} (e : C₁ ≃ₑ C₂)
@@ -373,13 +377,14 @@ def mkOfMapEmb {C₁ C₂ : OrderCompactification X} (e : C₁ ≃ₑ C₂)
     e (C₁.emb x) = C₂.emb x := congrFun e.comp_emb' x
 
 /-- Reflexive equivalence of an order-compactification with itself. -/
-def refl (C : OrderCompactification X) : C.Equiv C := mkOfMapEmb (EsakiaIso.refl C) fun _ ↦ rfl
+@[expose] def refl (C : OrderCompactification X) : C.Equiv C :=
+  mkOfMapEmb (EsakiaIso.refl C) fun _ ↦ rfl
 
 @[simp, grind =] lemma refl_apply (C : OrderCompactification X) (y : C) :
     Equiv.refl C y = y := rfl
 
 /-- Symmetric inverse of an equivalence of order-compactifications. -/
-def symm {C₁ C₂ : OrderCompactification X} (e : C₁.Equiv C₂) : C₂.Equiv C₁ :=
+@[expose] def symm {C₁ C₂ : OrderCompactification X} (e : C₁.Equiv C₂) : C₂.Equiv C₁ :=
   mkOfMapEmb e.toEsakiaIso.symm fun x ↦ by
     rw [← e.map_emb x]; exact e.toEsakiaIso.symm_apply_apply (C₁.emb x)
 
@@ -390,7 +395,7 @@ def symm {C₁ C₂ : OrderCompactification X} (e : C₁.Equiv C₂) : C₂.Equi
     (y : C₂) : e (e.symm y) = y := e.toEsakiaIso.apply_symm_apply y
 
 /-- Transitive composition of equivalences of order-compactifications. -/
-def trans {C₁ C₂ C₃ : OrderCompactification X} (e₁ : C₁.Equiv C₂) (e₂ : C₂.Equiv C₃) :
+@[expose] def trans {C₁ C₂ C₃ : OrderCompactification X} (e₁ : C₁.Equiv C₂) (e₂ : C₂.Equiv C₃) :
     C₁.Equiv C₃ :=
   mkOfMapEmb (e₁.toEsakiaIso.trans e₂.toEsakiaIso) fun x ↦ by
     change e₂ (e₁ (C₁.emb x)) = C₃.emb x; rw [e₁.map_emb, e₂.map_emb]
@@ -399,7 +404,7 @@ def trans {C₁ C₂ C₃ : OrderCompactification X} (e₁ : C₁.Equiv C₂) (e
     (e₁ : C₁.Equiv C₂) (e₂ : C₂.Equiv C₃) (y : C₁) : e₁.trans e₂ y = e₂ (e₁ y) := rfl
 
 /-- Forgetful conversion of an equivalence of order-compactifications into a morphism. -/
-def toHom {C₁ C₂ : OrderCompactification X} (e : C₁.Equiv C₂) : C₁.Hom C₂ :=
+@[expose] def toHom {C₁ C₂ : OrderCompactification X} (e : C₁.Equiv C₂) : C₁.Hom C₂ :=
   Hom.mkOfMapEmb e.toEsakiaIso.toEsakiaHom.toContinuousOrderHom e.map_emb
 
 @[simp, grind =] lemma toHom_apply {C₁ C₂ : OrderCompactification X} (e : C₁.Equiv C₂) (y : C₁) :
@@ -425,7 +430,7 @@ theorem le_iff_exists_continuousOrderHom {C₁ C₂ : OrderCompactification X} :
   ⟨fun ⟨f⟩ ↦ ⟨f.toContinuousOrderHom, f.map_emb⟩, fun ⟨f, hf⟩ ↦ ⟨Hom.mkOfMapEmb f hf⟩⟩
 
 /-- Promote mutually inverse morphisms of order-compactifications to an equivalence. -/
-def Equiv.ofHomPair {C₁ C₂ : OrderCompactification X} (f : C₁.Hom C₂) (g : C₂.Hom C₁) :
+@[expose] def Equiv.ofHomPair {C₁ C₂ : OrderCompactification X} (f : C₁.Hom C₂) (g : C₂.Hom C₁) :
     C₁.Equiv C₂ :=
   Equiv.mkOfMapEmb
     { toFun := f, invFun := g
@@ -453,7 +458,7 @@ end Core
 
 /-- Canonical Priestley order-compactification $\eta_0 X = \mathsf{Spec}(\mathsf{ClopUp}(X))$ of an
 order-zero-dimensional partially ordered space `X`. -/
-noncomputable def banaschewskiPriestley (X : Type u) [PartialOrder X] [TopologicalSpace X]
+@[expose] noncomputable def banaschewskiPriestley (X : Type u) [PartialOrder X] [TopologicalSpace X]
     [IsOrderZeroDimensional X] : OrderCompactification X where
   carrier := PriestleySpectrum (ClopenUpperSet X)
   emb := evalPriestleySpectrum
@@ -471,7 +476,7 @@ noncomputable def banaschewskiPriestley (X : Type u) [PartialOrder X] [Topologic
 end OrderCompactification
 
 /-- The poset $\mathcal{K}(X)$ of equivalence classes of order-compactifications of `X`. -/
-def OrderCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
+@[expose] def OrderCompactificationClass (X : Type u) [PartialOrder X] [TopologicalSpace X] :
     Type (u + 1) :=
   Antisymmetrization (OrderCompactification X) (· ≤ ·)
 
@@ -484,11 +489,11 @@ instance instPartialOrder : PartialOrder (OrderCompactificationClass X) :=
   instPartialOrderAntisymmetrization
 
 /-- Equivalence class in $\mathcal{K}(X)$ represented by an order-compactification `C`. -/
-def mk (C : OrderCompactification X) : OrderCompactificationClass X :=
+@[expose] def mk (C : OrderCompactification X) : OrderCompactificationClass X :=
   toAntisymmetrization (· ≤ ·) C
 
 /-- Chosen representative order-compactification of an equivalence class in $\mathcal{K}(X)$. -/
-noncomputable def out (c : OrderCompactificationClass X) : OrderCompactification X :=
+@[expose] noncomputable def out (c : OrderCompactificationClass X) : OrderCompactification X :=
   ofAntisymmetrization (· ≤ ·) c
 
 /-- Induction principle on `OrderCompactificationClass X`. -/

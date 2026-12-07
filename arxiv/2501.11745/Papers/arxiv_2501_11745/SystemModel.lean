@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnendu S. Tharakan, Hayssam Dahrouj,
    Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri, "Personalized Federated Learning for
-   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v1),
+   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v2),
    https://arxiv.org/abs/2501.11745. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Algebra.BigOperators.Ring.Finset
 
 Formalizes the cellular virtual reality (VR) edge-caching system model, hierarchical
 temporal/intra-BS/inter-BS federated caching aggregations, and multicast/unicast wireless
-delay constraints of Tharakan, Dahrouj, Kouzayha, ElSawy, and Al-Naffouri (`arXiv:2501.11745v1`).
+delay constraints of Tharakan, Dahrouj, Kouzayha, ElSawy, and Al-Naffouri (`arXiv:2501.11745v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ delay constraints of Tharakan, Dahrouj, Kouzayha, ElSawy, and Al-Naffouri (`arXi
 
 ## Source correspondence
 
-* `single_main.tex` (`arXiv:2501.11745v1`), Section
+* `single_main.tex` (`arXiv:2501.11745v2`), Section
   `\label{sec:sys_model}` (Eqs. (153)–(178)), Section `\label{sec:online_algo}` (Eqs.
   (216)–(237)), and Section `\label{sec:theo_guarant}` (Eqs. (451)–(476)).
 

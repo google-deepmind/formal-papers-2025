@@ -39,7 +39,7 @@ $2^{|\mathrm{ones}(\mu)|}$.
 ## Source correspondence
 
 Corresponds to the rank-fiber and allowable-hook discussion following Remark 1 in Section 9 of
-K. Alladi, *Basis partitions and their signature* (`arXiv:2507.14734v1`).
+K. Alladi, *Basis partitions and their signature* (`arXiv:2507.14734v2`).
 
 ## Formalization notes
 

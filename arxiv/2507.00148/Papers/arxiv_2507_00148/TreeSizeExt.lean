@@ -23,11 +23,12 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 5.1 (MUX) and Section 6 of *Sensitivity and Query Complexity
 under Uncertainty* (`arXiv:2507.00148`):
 
-- Lemma 5.1 (`lem_lalpha`) and Theorem 1.5 (`thm_muxsize`):
+- Lemma 5.1 (`lem_lalpha`) and Theorem 1.8 (`thm_muxsize`):
   `2 * 4^n ≤ size_u(MUX_n) ≤ 4^(n+1) - 3^n`.
-- Section 6 (`kBitTree`, `thm_kbitsize`): from a Boolean decision tree of size `s` and depth `d`
-  for `f`, there is a ternary decision tree computing `f̃` on inputs with at most `k ≥ 1`
-  uncertain bits of size at most `s^(2^(k+1) - 1)` and depth at most `2^k * d`.
+- Section 6 (`PartialTernaryTree`, `kBitTree`, `thm_kbitsize`, `thm_kbitsize_ternary`): from a
+  Boolean decision tree of size `s` and depth `d` for `f`, for every `k : ℕ` there is a decision
+  tree (`PartialTernaryTree`) computing `f̃` on inputs with at most `k` uncertain bits of size at
+  most `s^(2^(k+1) - 1)` and depth at most `2^k * d` (and a full `TernaryTree` for `k ≥ 1`).
 -/
 
 public section
@@ -36,7 +37,7 @@ namespace Papers.arxiv_2507_00148
 
 open Finset
 
-/-! ## Section 5.1: Lemma 5.1 (`lem:lalpha`) and Theorem 1.5 (`thm:muxsize`) -/
+/-! ## Section 5.1: Lemma 5.1 (`lem:lalpha`) and Theorem 1.8 (`thm:muxsize`) -/
 
 /-- Selector part `α : K3String n` of an input to `MUX_n`. -/
 private noncomputable def muxSel {n : ℕ} (z : K3String (n + 2 ^ n)) : K3String n :=
@@ -380,7 +381,7 @@ private theorem eval_muxDataSubtree {ι : Type*} (l : List ι) (hl : 0 < l.lengt
         List.mem_cons, forall_eq_or_imp]
       cases x i <;> simp
 
-/-- **Theorem 1.5 (`thm:muxsize`) of `arXiv:2507.00148`**:
+/-- **Theorem 1.8 (`thm:muxsize`) of `arXiv:2507.00148`**:
 `2 * 4^n ≤ size_u(MUX_n) ≤ 4^(n+1) - 3^n`. -/
 theorem thm_muxsize (n : ℕ) :
     2 * 4 ^ n ≤ TernaryTree.uSize (muxFun n) ∧
@@ -760,7 +761,7 @@ theorem thm_muxsize (n : ℕ) :
       omega
     exact (TernaryTree.uSize_le_leafCount hcomp).trans_eq htree_leaf
 
-/-! ## Section 6: Theorem 1.9 (`thm:kbitsize`) — Limited Uncertainty -/
+/-! ## Section 6: Theorem 1.12 (`thm:kbitsize`) — Limited Uncertainty -/
 
 /-- The `k`-bit hazard-free decision tree `T^k` constructed from a Boolean decision tree `T`
 (Section 6, `app:kbit`). -/
@@ -1124,13 +1125,130 @@ private theorem depth_kBitTree_le {ι : Type*} (k : ℕ) (t : Cslib.DecisionTree
         omega
     simpa using hgen t 0 (by simp)
 
-/-- **Theorem 1.9 (`thm:kbitsize`) of `arXiv:2507.00148`**:
+/-- A decision tree over `{0, u, 1}` whose internal nodes either branch only on `{0, 1}`
+(`node2`, omitting the `u`-branch as in `T^0 = T` at `k = 0`) or on all three values `{0, u, 1}`
+(`node3`). -/
+inductive PartialTernaryTree (ι : Type*) (β : Type*) where
+  /-- A leaf outputting `b`. -/
+  | leaf (b : β)
+  /-- Query variable `i`, branching on `false` (`0`) and `true` (`1`) only (no `u` branch). -/
+  | node2 (i : ι) (ifFalse ifTrue : PartialTernaryTree ι β)
+  /-- Query variable `i`, branching on `false` (`0`), `unknown` (`u`), and `true` (`1`). -/
+  | node3 (i : ι) (ifFalse ifUnknown ifTrue : PartialTernaryTree ι β)
+  deriving DecidableEq
+
+namespace PartialTernaryTree
+
+variable {ι β : Type*}
+
+/-- Evaluate a `PartialTernaryTree` on `x : ι → K3`, returning `none` if an omitted `unknown`
+branch is reached at a `node2`. -/
+@[expose] def eval : PartialTernaryTree ι β → (ι → K3) → Option β
+  | .leaf b, _ => some b
+  | .node2 i t0 t1, x =>
+    match x i with
+    | .false => t0.eval x
+    | .unknown => none
+    | .true => t1.eval x
+  | .node3 i t0 tu t1, x =>
+    match x i with
+    | .false => t0.eval x
+    | .unknown => tu.eval x
+    | .true => t1.eval x
+
+/-- Structural depth (longest root-to-leaf path) of a `PartialTernaryTree`. -/
+@[expose] def depth : PartialTernaryTree ι β → ℕ
+  | .leaf _ => 0
+  | .node2 _ t0 t1 => max t0.depth t1.depth + 1
+  | .node3 _ t0 tu t1 => max t0.depth (max tu.depth t1.depth) + 1
+
+/-- Structural size (number of leaves) of a `PartialTernaryTree`. -/
+@[expose] def leafCount : PartialTernaryTree ι β → ℕ
+  | .leaf _ => 1
+  | .node2 _ t0 t1 => t0.leafCount + t1.leafCount
+  | .node3 _ t0 tu t1 => t0.leafCount + tu.leafCount + t1.leafCount
+
+/-- A `PartialTernaryTree` computes `g` on a promise set `S` if every `x ∈ S` reaches a leaf
+without taking an omitted branch and outputs `g x`. -/
+@[expose] def ComputesOn (t : PartialTernaryTree ι β) (g : (ι → K3) → β)
+    (S : Set (ι → K3)) : Prop :=
+  ∀ x ∈ S, t.eval x = some (g x)
+
+/-- Embed a Boolean decision tree into `PartialTernaryTree` using binary nodes (`node2`). -/
+@[expose] def ofBoolTree : Cslib.DecisionTree ι Bool → PartialTernaryTree ι K3
+  | .leaf b => .leaf (.ofBool b)
+  | .node i l r => .node2 i (ofBoolTree l) (ofBoolTree r)
+
+/-- Embed a full `TernaryTree` into `PartialTernaryTree` using ternary nodes (`node3`). -/
+@[expose] def ofTernaryTree : TernaryTree ι β → PartialTernaryTree ι β
+  | .leaf b => .leaf b
+  | .node i t0 tu t1 => .node3 i (ofTernaryTree t0) (ofTernaryTree tu) (ofTernaryTree t1)
+
+/-- Leaf count of `ofBoolTree t` equals `t.leafCount`. -/
+theorem leafCount_ofBoolTree (t : Cslib.DecisionTree ι Bool) :
+    (ofBoolTree t).leafCount = t.leafCount := by
+  induction t with
+  | leaf => rfl
+  | node _ _ _ ihl ihr =>
+    simp [ofBoolTree, leafCount, Cslib.DecisionTree.leafCount, ihl, ihr]
+
+/-- Depth of `ofBoolTree t` equals `t.depth`. -/
+theorem depth_ofBoolTree (t : Cslib.DecisionTree ι Bool) :
+    (ofBoolTree t).depth = t.depth := by
+  induction t with
+  | leaf => rfl
+  | node _ _ _ ihl ihr =>
+    simp [ofBoolTree, depth, Cslib.DecisionTree.depth_node, ihl, ihr]
+
+/-- Evaluation of `ofBoolTree t` on an input with no `unknown` coordinates. -/
+theorem eval_ofBoolTree (t : Cslib.DecisionTree ι Bool) {x : ι → K3}
+    (hx : ∀ i, x i ≠ .unknown) :
+    (ofBoolTree t).eval x = some (.ofBool (t.eval fun i => (x i).toOption.getD false)) := by
+  induction t with
+  | leaf b => rfl
+  | node i l r ihl ihr =>
+    simp only [ofBoolTree, eval, Cslib.DecisionTree.eval_node]
+    cases hxi : x i with
+    | unknown => exact absurd hxi (hx i)
+    | false => simpa [hxi] using ihl
+    | true => simpa [hxi] using ihr
+
+/-- Leaf count of `ofTernaryTree t` equals `t.leafCount`. -/
+theorem leafCount_ofTernaryTree (t : TernaryTree ι β) :
+    (ofTernaryTree t).leafCount = t.leafCount := by
+  induction t with
+  | leaf => rfl
+  | node _ _ _ _ ih0 ihu ih1 =>
+    simp [ofTernaryTree, leafCount, TernaryTree.leafCount_node, ih0, ihu, ih1]
+
+/-- Depth of `ofTernaryTree t` equals `t.depth`. -/
+theorem depth_ofTernaryTree (t : TernaryTree ι β) :
+    (ofTernaryTree t).depth = t.depth := by
+  induction t with
+  | leaf => rfl
+  | node _ _ _ _ ih0 ihu ih1 =>
+    simp [ofTernaryTree, depth, TernaryTree.depth_node, ih0, ihu, ih1]
+
+/-- Evaluation of `ofTernaryTree t` agrees with `t.eval`. -/
+theorem eval_ofTernaryTree (t : TernaryTree ι β) (x : ι → K3) :
+    (ofTernaryTree t).eval x = some (t.eval x) := by
+  induction t with
+  | leaf => rfl
+  | node i t0 tu t1 ih0 ihu ih1 =>
+    simp only [ofTernaryTree, eval, TernaryTree.eval_node]
+    cases x i with
+    | false => exact ih0
+    | unknown => exact ihu
+    | true => exact ih1
+
+end PartialTernaryTree
+
+/-- **Theorem 1.12 (`thm:kbitsize`) of `arXiv:2507.00148` (full ternary tree for `k ≥ 1`)**:
 Given a Boolean decision tree `t` of size `s` and depth `d` computing `f`, for every `k ≥ 1`
-there is a ternary decision tree computing `f̃` on all inputs with at most `k` uncertain bits
-of size at most `s^(2^(k+1) - 1)` and depth at most `2^k * d` (and for `k = 0`, `t` itself
-achieves size `s = s^(2^1 - 1)` and depth `d = 2^0 * d`). -/
-theorem thm_kbitsize {n : ℕ} (f : Cslib.BooleanFunction n) (t : Cslib.DecisionTree (Fin n) Bool)
-    (ht : t.Computes f) (k : ℕ) (hk : 1 ≤ k) :
+there is a full `TernaryTree` computing `f̃` on all inputs with at most `k` uncertain bits
+of size at most `s^(2^(k+1) - 1)` and depth at most `2^k * d`. -/
+theorem thm_kbitsize_ternary {n : ℕ} (f : Cslib.BooleanFunction n)
+    (t : Cslib.DecisionTree (Fin n) Bool) (ht : t.Computes f) (k : ℕ) (hk : 1 ≤ k) :
     ∃ t' : TernaryTree (Fin n) K3,
       t'.ComputesOn (hazardFreeExt f) {x | unknownCount x ≤ k} ∧
         t'.leafCount ≤ t.leafCount ^ (2 ^ (k + 1) - 1) ∧
@@ -1146,5 +1264,41 @@ theorem thm_kbitsize {n : ℕ} (f : Cslib.BooleanFunction n) (t : Cslib.Decision
     exact Nat.pow_le_pow_left (leafCount_prune_le t _) _
   · refine (depth_kBitTree_le k tp).trans ?_
     exact Nat.mul_le_mul_left _ (depth_prune_le t _)
+
+/-- **Theorem 1.12 (`thm:kbitsize`) of `arXiv:2507.00148`**:
+Given a Boolean decision tree `t` of size `s` and depth `d` computing `f`, for every `k : ℕ`
+there is a decision tree computing `f̃` on all inputs with at most `k` uncertain bits of size at
+most `s^(2^(k+1) - 1)` and depth at most `2^k * d` (realized by `T^0 = T` with no `u`-branches at
+`k = 0`, and by the full ternary tree `kBitTree k (t.prune empty)` for `k ≥ 1`). -/
+theorem thm_kbitsize {n : ℕ} (f : Cslib.BooleanFunction n) (t : Cslib.DecisionTree (Fin n) Bool)
+    (ht : t.Computes f) (k : ℕ) :
+    ∃ t' : PartialTernaryTree (Fin n) K3,
+      t'.ComputesOn (hazardFreeExt f) {x | unknownCount x ≤ k} ∧
+        t'.leafCount ≤ t.leafCount ^ (2 ^ (k + 1) - 1) ∧
+        t'.depth ≤ 2 ^ k * t.depth := by
+  rcases k with _ | k
+  · refine ⟨PartialTernaryTree.ofBoolTree t, fun x hx => ?_, ?_, ?_⟩
+    · have h0 : unknownCount x = 0 := Nat.le_zero.mp hx
+      have hnou : ∀ i : Fin n, x i ≠ .unknown := fun i hi => by
+        have : 0 < unknownCount x :=
+          Finset.card_pos.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi⟩⟩
+        omega
+      let y : Cslib.BitString n := fun i => (x i).toOption.getD false
+      have hxy : x = ofBitString y := by
+        funext i
+        cases hxi : x i with
+        | unknown => exact absurd hxi (hnou i)
+        | false => simp [y, ofBitString_apply, hxi]
+        | true => simp [y, ofBitString_apply, hxi]
+      rw [PartialTernaryTree.eval_ofBoolTree t hnou]
+      have hy : (fun i => (x i).toOption.getD false) = y := rfl
+      rw [hy, ht y, hxy, hazardFreeExt_ofBitString]
+    · simp [PartialTernaryTree.leafCount_ofBoolTree]
+    · simp [PartialTernaryTree.depth_ofBoolTree]
+  · obtain ⟨t', hcomp, hleaf, hdepth⟩ := thm_kbitsize_ternary f t ht (k + 1) (Nat.succ_pos k)
+    exact ⟨PartialTernaryTree.ofTernaryTree t',
+      fun x hx => by simp [PartialTernaryTree.eval_ofTernaryTree, hcomp x hx],
+      by simpa [PartialTernaryTree.leafCount_ofTernaryTree] using hleaf,
+      by simpa [PartialTernaryTree.depth_ofTernaryTree] using hdepth⟩
 
 end Papers.arxiv_2507_00148

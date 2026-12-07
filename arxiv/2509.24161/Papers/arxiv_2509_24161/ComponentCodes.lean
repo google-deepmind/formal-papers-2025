@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengfeng Liu, Chunming Tang, Cuiling Fan,
-   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v1),
-   https://arxiv.org/abs/2509.24161v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v2),
+   https://arxiv.org/abs/2509.24161v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the three component error-correcting code constructions of Section 3 of
 Liu, Tang, and Fan, *Capacity-Achieving Codes for Noisy Insertion Channels*
-(`arXiv:2509.24161v1`), corresponding to the three signature alteration types of Lemma 1:
+(`arXiv:2509.24161v2`), corresponding to the three signature alteration types of Lemma 1:
 1. **Construction 1 (`codeCab`, $C_{(a,b)}(n)$)**: codes correcting up to one point substitution
    by a complementary symbol (Theorem 3, `codeCab_corrects_complPointSub` and
    `codeCab_unique_of_eq_or_complPointSub`), the pigeonhole size lower bound
@@ -66,7 +66,7 @@ Liu, Tang, and Fan, *Capacity-Achieving Codes for Noisy Insertion Channels*
 
 ## Source correspondence
 
-* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v1`):
+* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v2`):
   * Section 3, Construction 1 (`\label{correct a complementary symbol}`, line 283) and Theorem 3
     (line 290): `weightSum`, `posWeightSum`, `codeCab`, `codeCab_corrects_complPointSub`,
     `codeCab_unique_of_eq_or_complPointSub`.

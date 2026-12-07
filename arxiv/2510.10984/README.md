@@ -1,5 +1,7 @@
 # A Constrained Multi-Fidelity Bayesian Optimization Method
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, closed-form Gaussian acquisition functions,
 multi-fidelity cokriging surrogates, algorithmic invariants, and analytical benchmark problems of
 `arXiv:2510.10984v1` (`arXiv:2510.10984`, submitted 2025-10-13).

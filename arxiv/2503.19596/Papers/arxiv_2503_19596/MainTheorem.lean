@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Shun Maeta, "Classification of gradient
+   Einstein-type Kähler manifolds with $α=0$", arXiv:2503.19596 (v1),
+   https://arxiv.org/abs/2503.19596. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Geometry.Manifold.Riemannian.Basic
 public import Papers.arxiv_2503_19596.Defs
@@ -14,22 +23,29 @@ public import TauCeti.Geometry.Manifold.Riemannian.Prod.Basic
 
 import PaperLib.Geometry.Riemannian.HessianSplitting
 import PaperLib.Geometry.Riemannian.TashiroRigidityExt
+import Mathlib.Analysis.Calculus.MeanValue
 import Mathlib.Analysis.InnerProductSpace.PiL2
 import Papers.arxiv_2503_19596.KeyLemma
 import TauCeti.Geometry.Manifold.MFDeriv.Constancy
 import TauCeti.Geometry.Manifold.Riemannian.Geodesic.HopfRinow
 import TauCeti.Geometry.Manifold.Riemannian.Gradient.ChainRule
+import TauCeti.Geometry.Manifold.Riemannian.Gradient.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Curvature
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Euclidean
+import TauCeti.Geometry.Manifold.Riemannian.Isometry.LeviCivita
 import TauCeti.Geometry.Manifold.Riemannian.Isometry.Prod.Basic
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.VectorSpace
+import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.VectorSpace
+import TauCeti.Geometry.Symplectic.Complex.OrthonormalBasis
+import TauCeti.Geometry.Symplectic.Manifold.AlmostComplex.Pullback
 
 /-!
-# Classification of Gradient Einstein-Type Kähler Manifolds with `α = 0` (`arXiv:2503.19596`)
+# Classification of Gradient Einstein-Type Kähler Manifolds with `α = 0` (`arXiv:2503.19596v1`)
 
-Formalizes Theorem 1.1 (with sharp repairs for `(II)(B)` and `(III)`), Corollary 1.3, and
-Corollary 1.4 from Shun Maeta's preprint *"Classification of gradient Einstein-type Kähler
-manifolds with $\alpha=0$"* (`arXiv:2503.19596`), under standard Lean axioms:
+Formalizes Theorem 1.1 (with sharp repairs for `(II)(B)`, `(III)`, and `(IV)`, and explicit
+Kähler intertwining with `stdKahlerJ m` on `ℝ^{2m} ≅ ℂ^m`), Corollary 1.3, and Corollary 1.4
+from Shun Maeta's preprint *"Classification of gradient Einstein-type Kähler manifolds with
+$\alpha=0$"* (`arXiv:2503.19596v1`), under standard Lean axioms:
 
 * **Case (I) & Corollary 1.3**: `isTrivialPotential_of_mgradient_eq_zero`,
   `isTrivialPotential_of_beta_eq_zero`, `phi_eq_zero_of_beta_eq_zero`, `theorem_main_part_I`,
@@ -46,7 +62,8 @@ manifolds with $\alpha=0$"* (`arXiv:2503.19596`), under standard Lean axioms:
 
 ## Source correspondence
 
-* `main.tex`: Theorem `\label{main}`, Corollary 1.3, Corollary 1.4.
+* `main.tex` (`arXiv:2503.19596v1`): Theorem 1.1 (`main.tex:164-193`), Corollary 1.3
+  (`main.tex:499-501`), and Corollary 1.4 (`main.tex:506-520`).
 -/
 
 public section
@@ -89,6 +106,263 @@ private lemma isRotationallySymmetricPotential_of_dim_eq
   change F (Φ (L x)) = f ‖x‖
   rw [hΦ (L x), L.norm_map x]
 
+private lemma exists_kahlerIsometry_euclideanSpace {E H : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
+    [TopologicalSpace H] {I : ModelWithCorners ℝ E H}
+    {M : Type u} [TopologicalSpace M] [ChartedSpace H M] [IsManifold I ∞ M]
+    [RiemannianBundle (fun x : M ↦ TangentSpace I x)]
+    [IsContMDiffRiemannianBundle I ∞ E (fun x : M ↦ TangentSpace I x)]
+    {m : ℕ} {J : SmoothAlmostComplexStructure I M} (hJ : J.IsKahlerStructure)
+    (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M) :
+    ∃ A : EuclideanSpace ℝ (Fin (2 * m)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (2 * m)),
+      let Φ' := A.toAffineIsometryEquiv.toRiemannianIsometry.trans Φ
+      ∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+        mfderiv (𝓡 (2 * m)) I Φ' x (stdKahlerJ m x v) =
+          J (Φ' x) (mfderiv (𝓡 (2 * m)) I Φ' x v) := by
+  let K : SmoothAlmostComplexStructure (𝓡 (2 * m)) (EuclideanSpace ℝ (Fin (2 * m))) :=
+    J.pullback Φ.toDiffeomorph
+  have hK_const : ∀ (x v₀ : EuclideanSpace ℝ (Fin (2 * m))), K x v₀ = K 0 v₀ := by
+    intro x v₀
+    let V : Π y : EuclideanSpace ℝ (Fin (2 * m)), TangentSpace (𝓡 (2 * m)) y := fun _ ↦ v₀
+    let Y : Π z : M, TangentSpace I z := VectorField.mpullback I (𝓡 (2 * m)) Φ.symm V
+    let JY : Π z : M, TangentSpace I z := fun z ↦ J z (Y z)
+    let W : Π y : EuclideanSpace ℝ (Fin (2 * m)), TangentSpace (𝓡 (2 * m)) y :=
+      VectorField.mpullback (𝓡 (2 * m)) I Φ JY
+    have hV_cmd : CMDiff ∞ (T% V) :=
+      contMDiff_vectorSpace_iff_contDiff.2 (contDiff_const (c := v₀))
+    have hY_cmd : CMDiff ∞ (T% Y) :=
+      Φ.symm.isLocalRiemannianIsometry.contMDiff_mpullback hV_cmd
+    have hJY_cmd : CMDiff ∞ (T% JY) := J.toEndomorphism.contMDiff.clm_bundle_apply hY_cmd
+    have hW_cmd : CMDiff ∞ (T% W) :=
+      Φ.isLocalRiemannianIsometry.contMDiff_mpullback hJY_cmd
+    have hW_eq (y : EuclideanSpace ℝ (Fin (2 * m))) : W y = K y v₀ := by
+      have hY_at : Y (Φ y) = mfderiv (𝓡 (2 * m)) I Φ y v₀ := by
+        dsimp only [Y, VectorField.mpullback]
+        change (mfderiv I (𝓡 (2 * m)) Φ.symm (Φ y)).inverse
+          (v₀ : TangentSpace (𝓡 (2 * m)) (Φ.symm (Φ y))) = _
+        have hinv := (Φ.symm.isLocalRiemannianIsometry.isInvertible_mfderiv (Φ y))
+        apply hinv.bijective.1
+        have hself := hinv.self_apply_inverse
+          (v₀ : TangentSpace (𝓡 (2 * m)) (Φ.symm (Φ y)))
+        have hcomp := Diffeomorph.mfderiv_symm_apply_mfderiv_apply Φ.toDiffeomorph
+          (by simp) y (v₀ : TangentSpace (𝓡 (2 * m)) y)
+        rw [hself, RiemannianIsometry.coe_symm]
+        rw [RiemannianIsometry.coe_toDiffeomorph] at hcomp
+        exact hcomp.symm
+      dsimp only [W, JY, K, VectorField.mpullback]
+      have hpa := SmoothAlmostComplexStructure.pullback_apply Φ.toDiffeomorph J y
+        (v₀ : TangentSpace (𝓡 (2 * m)) y)
+      rw [hY_at]
+      exact hpa.symm
+    have hW_diff (y : EuclideanSpace ℝ (Fin (2 * m))) : DifferentiableAt ℝ W y :=
+      mdifferentiableAt_vectorSpace_iff_differentiableAt.mp
+        (hW_cmd.mdifferentiableAt (x := y) (by simp))
+    have hfderiv_zero (y u : EuclideanSpace ℝ (Fin (2 * m))) : fderiv ℝ W y u = 0 := by
+      have hcast := leviCivitaConnection_eq_fderiv_model_space
+        (F := EuclideanSpace ℝ (Fin (2 * m))) (hW_diff y) u
+      have hu_eq : (tangentSpaceCastModel (𝓡 (2 * m)) y).symm u =
+          (u : TangentSpace (𝓡 (2 * m)) y) := rfl
+      have hnablaV : leviCivitaConnection (𝓡 (2 * m)) (EuclideanSpace ℝ (Fin (2 * m))) V
+          (Φ.symm (Φ y)) (mfderiv I (𝓡 (2 * m)) Φ.symm (Φ y)
+            (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y))) = 0 := by
+        have hV_diff : DifferentiableAt ℝ V (Φ.symm (Φ y)) := differentiableAt_const v₀
+        have hcv := leviCivitaConnection_eq_fderiv_model_space
+          (F := EuclideanSpace ℝ (Fin (2 * m))) hV_diff
+          (mfderiv I (𝓡 (2 * m)) Φ.symm (Φ y)
+            (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y)))
+        have hfd : fderiv ℝ V (Φ.symm (Φ y)) (mfderiv I (𝓡 (2 * m)) Φ.symm (Φ y)
+            (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y))) = 0 := by
+          have hV_eq : (V : EuclideanSpace ℝ (Fin (2 * m)) → EuclideanSpace ℝ (Fin (2 * m))) =
+              fun _ ↦ v₀ := rfl
+          rw [hV_eq]
+          exact congrArg (fun f : EuclideanSpace ℝ (Fin (2 * m)) →L[ℝ]
+              EuclideanSpace ℝ (Fin (2 * m)) ↦ f _)
+            (hasFDerivAt_const v₀ (Φ.symm (Φ y))).fderiv
+        exact (tangentSpaceCastModel (𝓡 (2 * m)) (Φ.symm (Φ y))).injective
+          (hcv.trans (hfd.trans (map_zero _).symm))
+      have hnablaY : leviCivitaConnection I M Y (Φ y)
+          (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y)) = 0 := by
+        have hnat := Φ.symm.isLocalRiemannianIsometry.mfderiv_leviCivitaConnection_mpullback
+          (hV_cmd.mdifferentiableAt (x := Φ.symm (Φ y)) (by simp))
+          (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y))
+        change mfderiv I (𝓡 (2 * m)) Φ.symm (Φ y)
+            (leviCivitaConnection I M Y (Φ y)
+              (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y))) =
+          leviCivitaConnection (𝓡 (2 * m)) (EuclideanSpace ℝ (Fin (2 * m))) V (Φ.symm (Φ y))
+            (mfderiv I (𝓡 (2 * m)) Φ.symm (Φ y)
+              (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y))) at hnat
+        rw [hnablaV] at hnat
+        apply Φ.symm.isLocalRiemannianIsometry.mfderiv_injective (Φ y)
+        exact hnat.trans (map_zero _).symm
+      have hnablaJY : leviCivitaConnection I M JY (Φ y)
+          (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y)) = 0 := by
+        have hhom := hJ.leviCivita_hom_eq_zero (Φ y)
+          (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y)) (Y (Φ y))
+        rw [(leviCivitaConnection I M).hom_apply (leviCivitaConnection I M)
+          (J.toEndomorphism.contMDiff.mdifferentiableAt (x := Φ y) (by simp))
+          (hY_cmd.mdifferentiableAt (x := Φ y) (by simp))
+          (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y))] at hhom
+        have heq := sub_eq_zero.mp hhom
+        change leviCivitaConnection I M JY (Φ y)
+            (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y)) =
+          (J.toEndomorphism (Φ y)) (leviCivitaConnection I M Y (Φ y)
+            (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y))) at heq
+        rw [heq, hnablaY, map_zero]
+      have hnablaW : leviCivitaConnection (𝓡 (2 * m)) (EuclideanSpace ℝ (Fin (2 * m))) W y u =
+          0 := by
+        have hnat := Φ.isLocalRiemannianIsometry.mfderiv_leviCivitaConnection_mpullback
+          (hJY_cmd.mdifferentiableAt (x := Φ y) (by simp)) (u : TangentSpace (𝓡 (2 * m)) y)
+        change mfderiv (𝓡 (2 * m)) I Φ y
+            (leviCivitaConnection (𝓡 (2 * m)) (EuclideanSpace ℝ (Fin (2 * m))) W y u) =
+          leviCivitaConnection I M JY (Φ y)
+            (mfderiv (𝓡 (2 * m)) I Φ y (u : TangentSpace (𝓡 (2 * m)) y)) at hnat
+        rw [hnablaJY] at hnat
+        apply Φ.isLocalRiemannianIsometry.mfderiv_injective y
+        exact hnat.trans (map_zero _).symm
+      rw [← hcast, hu_eq, hnablaW, map_zero]
+    have hconst : W x = W 0 := is_const_of_fderiv_eq_zero (fun y ↦ hW_diff y)
+      (fun y ↦ ContinuousLinearMap.ext (fun u ↦ hfderiv_zero y u)) x 0
+    rw [← hW_eq x, ← hW_eq 0, hconst]
+  let J₀ : TauCeti.AlmostComplexStructure (EuclideanSpace ℝ (Fin (2 * m))) :=
+    K.almostComplexStructureAt 0
+  have hnorm_ts (w : TangentSpace (𝓡 (2 * m)) (0 : EuclideanSpace ℝ (Fin (2 * m)))) :
+      ‖w‖ = ‖NormedSpace.fromTangentSpace (0 : EuclideanSpace ℝ (Fin (2 * m))) w‖ := by
+    rw [norm_eq_sqrt_real_inner,
+      inner_tangentSpace_vectorSpace (x := (0 : EuclideanSpace ℝ (Fin (2 * m)))),
+      ← norm_eq_sqrt_real_inner]
+  have hJ₀_norm (v : EuclideanSpace ℝ (Fin (2 * m))) : ‖J₀ v‖ = ‖v‖ := by
+    let x₀ : EuclideanSpace ℝ (Fin (2 * m)) := 0
+    let w : TangentSpace (𝓡 (2 * m)) x₀ := (NormedSpace.fromTangentSpace x₀).symm v
+    have hw_eq : NormedSpace.fromTangentSpace x₀ w = v :=
+      (NormedSpace.fromTangentSpace x₀).apply_symm_apply v
+    have h0 : J₀ v = NormedSpace.fromTangentSpace x₀ (K x₀ w) :=
+      SmoothAlmostComplexStructure.almostComplexStructureAt_apply K x₀ w
+    have h1 : mfderiv (𝓡 (2 * m)) I Φ x₀ (K x₀ w) = J (Φ x₀) (mfderiv (𝓡 (2 * m)) I Φ x₀ w) :=
+      SmoothAlmostComplexStructure.mfderiv_pullback_apply Φ.toDiffeomorph J x₀ w
+    have h2 : ‖K x₀ w‖ = ‖mfderiv (𝓡 (2 * m)) I Φ x₀ (K x₀ w)‖ :=
+      (Φ.norm_mfderiv x₀ (K x₀ w)).symm
+    have h3 : ‖mfderiv (𝓡 (2 * m)) I Φ x₀ w‖ = ‖w‖ := Φ.norm_mfderiv x₀ w
+    calc
+      ‖J₀ v‖ = ‖NormedSpace.fromTangentSpace x₀ (K x₀ w)‖ := by rw [h0]
+      _ = ‖K x₀ w‖ := (hnorm_ts (K x₀ w)).symm
+      _ = ‖mfderiv (𝓡 (2 * m)) I Φ x₀ (K x₀ w)‖ := h2
+      _ = ‖J (Φ x₀) (mfderiv (𝓡 (2 * m)) I Φ x₀ w)‖ := by rw [h1]
+      _ = ‖mfderiv (𝓡 (2 * m)) I Φ x₀ w‖ :=
+        hJ.isRiemannianHermitian.norm_apply (Φ x₀) (mfderiv (𝓡 (2 * m)) I Φ x₀ w)
+      _ = ‖w‖ := h3
+      _ = ‖v‖ := by rw [hnorm_ts w, hw_eq]
+  obtain ⟨b, hb⟩ := TauCeti.AlmostComplexStructure.exists_adapted_orthonormalBasis
+    J₀ hJ₀_norm m (finrank_euclideanSpace_fin (𝕜 := ℝ) (n := 2 * m))
+  let e := EuclideanSpace.basisFun (Fin (2 * m)) ℝ
+  let A : EuclideanSpace ℝ (Fin (2 * m)) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin (2 * m)) :=
+    e.repr.trans b.repr.symm
+  have hA_single (i : Fin (2 * m)) : A (EuclideanSpace.single i 1) = b i := by
+    change b.repr.symm (e.repr (EuclideanSpace.single i 1)) = b i
+    have hei : EuclideanSpace.single i (1 : ℝ) = e i := by
+      ext j
+      simp [e, EuclideanSpace.basisFun_apply, EuclideanSpace.single, PiLp.single_apply]
+    rw [hei, e.repr_self, OrthonormalBasis.repr_symm_single]
+  let ts0 := NormedSpace.fromTangentSpace (𝕜 := ℝ) (0 : EuclideanSpace ℝ (Fin (2 * m)))
+  let lhsLM : EuclideanSpace ℝ (Fin (2 * m)) →ₗ[ℝ] EuclideanSpace ℝ (Fin (2 * m)) :=
+    A.toLinearEquiv.toLinearMap.comp
+      (ts0.toLinearEquiv.toLinearMap.comp
+        ((((stdKahlerJ m).toEndomorphism (0 : EuclideanSpace ℝ (Fin (2 * m)))).toLinearMap).comp
+          ts0.symm.toLinearEquiv.toLinearMap))
+  let rhsLM : EuclideanSpace ℝ (Fin (2 * m)) →ₗ[ℝ] EuclideanSpace ℝ (Fin (2 * m)) :=
+    J₀.toLinearMap.comp A.toLinearEquiv.toLinearMap
+  have hLM_eq : lhsLM = rhsLM := by
+    apply e.toBasis.ext
+    intro i
+    change A (stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m))) (e i)) = J₀ (A (e i))
+    have hei : e i = EuclideanSpace.single i (1 : ℝ) := by
+      ext j
+      simp [e, EuclideanSpace.basisFun_apply, EuclideanSpace.single, PiLp.single_apply]
+    rw [hei]
+    rcases Nat.even_or_odd' i.val with ⟨k, hk | hk⟩
+    · have hkm : k < m := by omega
+      have hi1 : i = ⟨2 * k, by omega⟩ := Fin.ext hk
+      have hstep := stdKahlerJ_single_even m (0 : EuclideanSpace ℝ (Fin (2 * m))) ⟨k, hkm⟩
+      have hbk : b ⟨2 * k + 1, by omega⟩ = J₀ (b ⟨2 * k, by omega⟩) := hb ⟨k, hkm⟩
+      rw [hi1, hstep, hA_single, hA_single]
+      exact hbk
+    · have hkm : k < m := by omega
+      have hi2 : i = ⟨2 * k + 1, by omega⟩ := Fin.ext hk
+      have hstep := stdKahlerJ_single_even m (0 : EuclideanSpace ℝ (Fin (2 * m))) ⟨k, hkm⟩
+      have hsq : stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m)))
+          (stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m)))
+            (EuclideanSpace.single ⟨2 * k, by omega⟩ 1)) =
+          -(EuclideanSpace.single ⟨2 * k, by omega⟩ 1) :=
+        (stdKahlerJ m).apply_apply (0 : EuclideanSpace ℝ (Fin (2 * m))) _
+      have hneg : stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m)))
+          (EuclideanSpace.single ⟨2 * k + 1, by omega⟩ 1) =
+          -(EuclideanSpace.single ⟨2 * k, by omega⟩ 1) :=
+        (congrArg (stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m)))) hstep).symm.trans hsq
+      have hbk : b ⟨2 * k + 1, by omega⟩ = J₀ (b ⟨2 * k, by omega⟩) := hb ⟨k, hkm⟩
+      rw [hi2, hneg, map_neg, hA_single, hA_single, hbk, J₀.apply_apply]
+  have hA_intertwine (v : EuclideanSpace ℝ (Fin (2 * m))) :
+      A (stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m))) v) = J₀ (A v) :=
+    LinearMap.congr_fun hLM_eq v
+  refine ⟨A, fun x v ↦ ?_⟩
+  let f := A.toAffineIsometryEquiv.toRiemannianIsometry
+  let Φ' := f.trans Φ
+  have hf_eq (z : EuclideanSpace ℝ (Fin (2 * m))) : f z = A z := by
+    change A.toAffineIsometryEquiv.toRiemannianIsometry z = A z
+    rw [AffineIsometryEquiv.coe_toRiemannianIsometry]
+    rfl
+  have hΦ'_fn : (Φ' : EuclideanSpace ℝ (Fin (2 * m)) → M) = Φ ∘ f :=
+    funext fun z ↦ RiemannianIsometry.trans_apply f Φ z
+  have hcomp_apply (w : TangentSpace (𝓡 (2 * m)) x) :
+      mfderiv (𝓡 (2 * m)) I (Φ ∘ f) x w =
+        mfderiv (𝓡 (2 * m)) I Φ (f x) (mfderiv (𝓡 (2 * m)) (𝓡 (2 * m)) f x w) :=
+    mfderiv_comp_apply x (Φ.mdifferentiableAt (f x)) (f.mdifferentiableAt x) w
+  have hmfdA (w : TangentSpace (𝓡 (2 * m)) x) :
+      mfderiv (𝓡 (2 * m)) (𝓡 (2 * m)) f x w =
+        (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x w) : TangentSpace (𝓡 (2 * m)) (f x)) := by
+    have hf_fn : (f : EuclideanSpace ℝ (Fin (2 * m)) → EuclideanSpace ℝ (Fin (2 * m))) =
+        (A.toContinuousLinearEquiv.toContinuousLinearMap :
+          EuclideanSpace ℝ (Fin (2 * m)) → EuclideanSpace ℝ (Fin (2 * m))) :=
+      funext hf_eq
+    have hmf : mfderiv (𝓡 (2 * m)) (𝓡 (2 * m))
+        (A.toContinuousLinearEquiv.toContinuousLinearMap :
+          EuclideanSpace ℝ (Fin (2 * m)) → EuclideanSpace ℝ (Fin (2 * m))) x w =
+        A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x w) := by
+      rw [mfderiv_eq_fderiv]
+      change (NormedSpace.fromTangentSpace (𝕜 := ℝ) (A x)).symm
+        (fderiv ℝ (A.toContinuousLinearEquiv.toContinuousLinearMap) x
+          (NormedSpace.fromTangentSpace (𝕜 := ℝ) x w)) =
+        A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x w)
+      rw [ContinuousLinearMap.fderiv]
+      rfl
+    have hcongr : mfderiv (𝓡 (2 * m)) (𝓡 (2 * m)) f x w =
+        mfderiv (𝓡 (2 * m)) (𝓡 (2 * m))
+          (A.toContinuousLinearEquiv.toContinuousLinearMap :
+            EuclideanSpace ℝ (Fin (2 * m)) → EuclideanSpace ℝ (Fin (2 * m))) x w := by
+      rw [hf_fn]
+    exact hcongr.trans hmf
+  have hstd0 : stdKahlerJ m x v = stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m))) v :=
+    (stdKahlerJ_apply m x v).trans (stdKahlerJ_apply m (0 : EuclideanSpace ℝ (Fin (2 * m))) v).symm
+  change mfderiv (𝓡 (2 * m)) I (Φ' : EuclideanSpace ℝ (Fin (2 * m)) → M) x (stdKahlerJ m x v) =
+    J (Φ' x) (mfderiv (𝓡 (2 * m)) I (Φ' : EuclideanSpace ℝ (Fin (2 * m)) → M) x v)
+  rw [hΦ'_fn, hcomp_apply, hcomp_apply, hmfdA, hmfdA]
+  have hKx : J₀ (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v)) =
+      K (f x) (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v)) :=
+    (SmoothAlmostComplexStructure.almostComplexStructureAt_apply K
+      (0 : EuclideanSpace ℝ (Fin (2 * m))) _).trans
+      (hK_const (f x) (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v))).symm
+  have hinter : A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x (stdKahlerJ m x v)) =
+      J₀ (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v)) := by
+    have hstd' : (NormedSpace.fromTangentSpace (𝕜 := ℝ) x (stdKahlerJ m x v)) =
+        stdKahlerJ m (0 : EuclideanSpace ℝ (Fin (2 * m))) v := hstd0
+    rw [hstd']
+    exact hA_intertwine v
+  change mfderiv (𝓡 (2 * m)) I Φ (f x)
+      (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x (stdKahlerJ m x v))) =
+    J (Φ (f x)) (mfderiv (𝓡 (2 * m)) I Φ (f x)
+      (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v)))
+  rw [hinter, hKx]
+  exact SmoothAlmostComplexStructure.mfderiv_pullback_apply Φ.toDiffeomorph J (f x)
+    (A (NormedSpace.fromTangentSpace (𝕜 := ℝ) x v))
+
 end Helpers
 
 section Constancy
@@ -121,8 +395,8 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimension
 /-! ### 1. Case (I) and Corollary 1.3 (`main.tex:168`, `main.tex:499-501`) -/
 
 omit [T2Space M] in
-/-- On a connected Riemannian manifold of dimension at least `2`, any solution to `\eqref{getm0}`
-with `β = 0` has constant potential `F`. -/
+/-- On a connected Riemannian manifold of dimension at least `2`, any solution to Eq. (1.3)
+(`main.tex:198-201`) with `β = 0` has constant potential `F`. -/
 theorem isTrivialPotential_of_beta_eq_zero (hdim : 2 ≤ Module.finrank ℝ E) [ConnectedSpace M]
     {μ : ℝ} {F phi : M → ℝ} (h : IsGradientEinsteinTypeAlphaZero I 0 μ F phi) :
     IsTrivialPotential F := by
@@ -183,8 +457,9 @@ theorem corollary_alpha_beta_zero (hdim : 3 ≤ Module.finrank ℝ E) [Connected
 
 /-! ### 2. Constant weighted function and Case (II) (`main.tex:171-175`) -/
 
-/-- On a `2m`-dimensional (`m > 1`) connected Kähler manifold satisfying `\eqref{getm00}`
-(`∇∇F = φ g + c ∇F ⊗ ∇F`), the weighted function `φ exp(-c F)` is constant. -/
+/-- On a `2m`-dimensional (`m > 1`) connected Kähler manifold satisfying Eq. (1.7)
+(`main.tex:238-241`, `∇∇F = φ g + c ∇F ⊗ ∇F`), the weighted function `φ exp(-c F)` is constant.
+-/
 theorem exists_const_phi_mul_exp_neg_mul {m : ℕ} (hm : 1 < m)
     (hdim : Module.finrank ℝ E = 2 * m) {J : SmoothAlmostComplexStructure I M}
     (hJ : J.IsKahlerStructure) [ConnectedSpace M] {c : ℝ} {F phi : M → ℝ}
@@ -212,7 +487,8 @@ theorem exists_const_phi_mul_exp_neg_mul {m : ℕ} (hm : 1 < m)
 
 /-- **Theorem 1.1(II) (sharp repair)** (`main.tex:171-175`): when `α = 0`, `μ = 0`, and `F` is
 non-trivial, either `(A)` `M` splits isometrically as `ℝ × N` with `F(Φ(r, y)) = a r + b`
-(`0 < a`), or `(B)` `M` is isometric to `ℝ^{2m}` with `F(Φ(x)) = a ‖x‖² + b` (`a ≠ 0`). -/
+(`0 < a`), or `(B)` `M` is Kähler-isometric to `(ℝ^{2m}, stdKahlerJ m) ≅ ℂ^m` with
+`F(Φ(x)) = a ‖x‖² + b` (`a ≠ 0`). -/
 theorem classification_mu_eq_zero {m : ℕ} (hm : 1 < m) (hdim : Module.finrank ℝ E = 2 * m)
     {J : SmoothAlmostComplexStructure I M} (hJ : J.IsKahlerStructure) [I.Boundaryless]
     [ConnectedSpace M] (hcomp : ∀ x : M, IsGeodesicallyCompleteAt I M x)
@@ -227,8 +503,12 @@ theorem classification_mu_eq_zero {m : ℕ} (hm : 1 < m) (hdim : Module.finrank 
         (Φ : RiemannianIsometry (𝓘(ℝ, ℝ).prod (𝓡 (2 * m - 1))) I (ℝ × N) M),
         (∀ y : N, IsGeodesicallyCompleteAt (𝓡 (2 * m - 1)) N y) ∧
         ∃ a b : ℝ, 0 < a ∧ ∀ (r : ℝ) (y : N), F (Φ (r, y)) = a * r + b) ∨
-      (∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M)
-        (a b : ℝ), a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)), F (Φ x) = a * ‖x‖ ^ 2 + b) := by
+      (∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+        (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+          mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+            J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+        ∃ (a b : ℝ), a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+          F (Φ x) = a * ‖x‖ ^ 2 + b) := by
   have hβ : β ≠ 0 := fun h0 ↦ h.1 (by subst h0; rfl)
   let phi : M → ℝ := fun x ↦ (ρ * (leviCivitaConnection I M).scalarCurvature x + lam x) / β
   have hnorm : IsNormalizedGradientEinsteinTypeAlphaZero I 0 F phi := by
@@ -256,21 +536,33 @@ theorem classification_mu_eq_zero {m : ℕ} (hm : 1 < m) (hdim : Module.finrank 
   · right
     obtain ⟨Φ₀, hΦ₀⟩ := exists_riemannianIsometry_of_hessian_eq_smul_inner hcomp h.2.1 hk_ne hhess
     let L := euclideanCongr hdim.symm
-    refine ⟨L.toAffineIsometryEquiv.toRiemannianIsometry.trans Φ₀, k₀ / 2, F (Φ₀ 0),
+    let Φ₁ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M :=
+      L.toAffineIsometryEquiv.toRiemannianIsometry.trans Φ₀
+    obtain ⟨A, hA⟩ := exists_kahlerIsometry_euclideanSpace hJ Φ₁
+    refine ⟨A.toAffineIsometryEquiv.toRiemannianIsometry.trans Φ₁, hA, k₀ / 2, F (Φ₀ 0),
       div_ne_zero hk_ne two_ne_zero, fun x ↦ ?_⟩
     rw [RiemannianIsometry.trans_apply, AffineIsometryEquiv.coe_toRiemannianIsometry]
-    change F (Φ₀ (L x)) = _; rw [hΦ₀ (L x), L.norm_map x]; ring
+    change F (Φ₁ (A x)) = _
+    dsimp only [Φ₁]
+    rw [RiemannianIsometry.trans_apply, AffineIsometryEquiv.coe_toRiemannianIsometry]
+    change F (Φ₀ (L (A x))) = _
+    rw [hΦ₀ (L (A x)), L.norm_map (A x), A.norm_map x]
+    ring
 
 /-- Under the hypotheses of `classification_mu_eq_zero`, if `ρ R + λ` is nonzero at some point,
-Case `(B)` (global Euclidean isometry with quadratic potential) holds directly. -/
+Case `(B)` (global Kähler Euclidean isometry with quadratic potential) holds directly. -/
 theorem classification_mu_eq_zero_of_exists_ne_zero {m : ℕ} (hm : 1 < m)
     (hdim : Module.finrank ℝ E = 2 * m) {J : SmoothAlmostComplexStructure I M}
     (hJ : J.IsKahlerStructure) [I.Boundaryless] [ConnectedSpace M]
     (hcomp : ∀ x : M, IsGeodesicallyCompleteAt I M x) {β ρ : ℝ} {F lam : M → ℝ}
     (h : IsGradientEinsteinType I 0 β 0 ρ F lam) (hnc : IsNontrivialPotential F)
     (hne : ∃ x : M, ρ * (leviCivitaConnection I M).scalarCurvature x + lam x ≠ 0) :
-    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M)
-      (a b : ℝ), a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)), F (Φ x) = a * ‖x‖ ^ 2 + b := by
+    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+      (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+        mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+          J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+      ∃ (a b : ℝ), a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+        F (Φ x) = a * ‖x‖ ^ 2 + b := by
   rcases classification_mu_eq_zero I hm hdim hJ hcomp h hnc with hA | hB
   · exfalso
     obtain ⟨N, _, _, _, _, _, _, _, Φ, -, a, b, -, haff⟩ := hA
@@ -301,8 +593,11 @@ private lemma beta_mu_ne_zero_auxiliary {m : ℕ} (hm : 1 < m)
     let c := -μ / β
     let phi := fun x : M ↦ (ρ * (leviCivitaConnection I M).scalarCurvature x + lam x) / β
     ∃ (k₀ : ℝ), (∀ x : M, phi x * Real.exp (-c * F x) = k₀) ∧ 0 < -c * k₀ ∧
-      ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M)
-        (u₀ : ℝ), 0 < u₀ ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+      ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+        (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+          mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+            J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+        ∃ (u₀ : ℝ), 0 < u₀ ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
           Real.exp (-c * F (Φ x)) = u₀ + ((-c * k₀) / 2) * ‖x‖ ^ 2 := by
   let c : ℝ := -μ / β
   have hc : c ≠ 0 := div_ne_zero (neg_ne_zero.mpr hμ) hβ
@@ -329,33 +624,46 @@ private lemma beta_mu_ne_zero_auxiliary {m : ℕ} (hm : 1 < m)
   obtain ⟨hkpos, Φ₀, hu₀, hΦ₀⟩ := exists_riemannianIsometry_of_hessian_eq_smul_inner_of_pos
     hcomp hcl.contMDiff (fun x ↦ Real.exp_pos _) hu_nc hu_hess
   let L := euclideanCongr hdim.symm
-  refine ⟨k₀, hk₀, hkpos, L.toAffineIsometryEquiv.toRiemannianIsometry.trans Φ₀, u (Φ₀ 0),
+  let Φ₁ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M :=
+    L.toAffineIsometryEquiv.toRiemannianIsometry.trans Φ₀
+  obtain ⟨A, hA⟩ := exists_kahlerIsometry_euclideanSpace hJ Φ₁
+  refine ⟨k₀, hk₀, hkpos, A.toAffineIsometryEquiv.toRiemannianIsometry.trans Φ₁, hA, u (Φ₀ 0),
     hu₀, fun x ↦ ?_⟩
   rw [RiemannianIsometry.trans_apply, AffineIsometryEquiv.coe_toRiemannianIsometry]
-  change u (Φ₀ (L x)) = _; dsimp only [u]; rw [hΦ₀ (L x), L.norm_map x]
+  change u (Φ₁ (A x)) = _
+  dsimp only [Φ₁]
+  rw [RiemannianIsometry.trans_apply, AffineIsometryEquiv.coe_toRiemannianIsometry]
+  change u (Φ₀ (L (A x))) = _
+  dsimp only [u]
+  rw [hΦ₀ (L (A x)), L.norm_map (A x), A.norm_map x]
 
-/-- **Unified classification for `β ≠ 0` and `μ ≠ 0`**: `(M, g)` is globally isometric to `ℝ^{2m}`
-with `F(Φ(x)) = -(1 / c) log(u₀ + (k / 2) ‖x‖²)` (`u₀ > 0`, `k > 0`, `c = -μ / β`). -/
+/-- **Unified classification for `β ≠ 0` and `μ ≠ 0`**: `(M, g, J)` is globally Kähler-isometric
+to `(ℝ^{2m}, stdKahlerJ m) ≅ ℂ^m` with `F(Φ(x)) = -(1 / c) log(u₀ + (k / 2) ‖x‖²)`
+(`u₀ > 0`, `k > 0`, `c = -μ / β`). -/
 theorem classification_beta_mu_ne_zero {m : ℕ} (hm : 1 < m) (hdim : Module.finrank ℝ E = 2 * m)
     {J : SmoothAlmostComplexStructure I M} (hJ : J.IsKahlerStructure) [I.Boundaryless]
     [ConnectedSpace M] (hcomp : ∀ x : M, IsGeodesicallyCompleteAt I M x)
     {β μ ρ : ℝ} {F lam : M → ℝ} (h : IsGradientEinsteinType I 0 β μ ρ F lam)
     (hβ : β ≠ 0) (hμ : μ ≠ 0) (hnc : IsNontrivialPotential F) :
     let c := -μ / β
-    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M)
-      (u₀ k : ℝ), 0 < u₀ ∧ 0 < k ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+      (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+        mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+          J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+      ∃ (u₀ k : ℝ), 0 < u₀ ∧ 0 < k ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
         F (Φ x) = -(1 / c) * Real.log (u₀ + (k / 2) * ‖x‖ ^ 2) := by
   intro c
   have hc : c ≠ 0 := div_ne_zero (neg_ne_zero.mpr hμ) hβ
-  obtain ⟨k₀, -, hkpos, Φ, u₀, hu₀, hΦ⟩ :=
+  obtain ⟨k₀, -, hkpos, Φ, hΦJ, u₀, hu₀, hΦ⟩ :=
     beta_mu_ne_zero_auxiliary I hm hdim hJ hcomp h hβ hμ hnc
-  refine ⟨Φ, u₀, -c * k₀, hu₀, hkpos, fun x ↦ ?_⟩
+  refine ⟨Φ, hΦJ, u₀, -c * k₀, hu₀, hkpos, fun x ↦ ?_⟩
   have hlog := congrArg Real.log (hΦ x); rw [Real.log_exp] at hlog
   have hmul := congrArg (-(1 / c) * ·) hlog
   have hid : -(1 / c) * (-c * F (Φ x)) = F (Φ x) := by field_simp [hc]
   rwa [hid] at hmul
 
 /-- **Theorem 1.1(IV) (same-sign Maeta form)** (`main.tex:180-191`): when `β * μ > 0`,
+`(M, g, J)` is Kähler-isometric to `(ℝ^{2m}, stdKahlerJ m) ≅ ℂ^m` with
 `F(Φ(x)) = -(1 / c) log(c (-(a / 2) ‖x‖² - c₁))` with `a > 0`, `c₁ > 0` (`c = -μ / β < 0`). -/
 theorem classification_same_sign_maeta_form {m : ℕ} (hm : 1 < m)
     (hdim : Module.finrank ℝ E = 2 * m) {J : SmoothAlmostComplexStructure I M}
@@ -364,8 +672,11 @@ theorem classification_same_sign_maeta_form {m : ℕ} (hm : 1 < m)
     (h : IsGradientEinsteinType I 0 β μ ρ F lam) (hsign : 0 < β * μ)
     (hnc : IsNontrivialPotential F) :
     let c := -μ / β
-    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M)
-      (a c₁ : ℝ), 0 < a ∧ 0 < c₁ ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+      (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+        mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+          J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+      ∃ (a c₁ : ℝ), 0 < a ∧ 0 < c₁ ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
         F (Φ x) = -(1 / c) * Real.log (c * (-(a / 2) * ‖x‖ ^ 2 - c₁)) := by
   intro c
   have hβ : β ≠ 0 := left_ne_zero_of_mul hsign.ne'
@@ -374,13 +685,14 @@ theorem classification_same_sign_maeta_form {m : ℕ} (hm : 1 < m)
     dsimp only [c]; rw [neg_div, neg_neg]
     rcases mul_pos_iff.mp hsign with ⟨h1, h2⟩ | ⟨h1, h2⟩
     exacts [div_pos h2 h1, div_pos_of_neg_of_neg h2 h1]
-  obtain ⟨Φ, u₀, k, hu₀, hk, hΦ⟩ :=
+  obtain ⟨Φ, hΦJ, u₀, k, hu₀, hk, hΦ⟩ :=
     classification_beta_mu_ne_zero I hm hdim hJ hcomp h hβ hμ hnc
-  refine ⟨Φ, k / (-c), u₀ / (-c), div_pos hk hnegc, div_pos hu₀ hnegc, fun x ↦ ?_⟩
+  refine ⟨Φ, hΦJ, k / (-c), u₀ / (-c), div_pos hk hnegc, div_pos hu₀ hnegc, fun x ↦ ?_⟩
   rw [hΦ x, show u₀ + (k / 2) * ‖x‖ ^ 2 = c * (-(k / (-c) / 2) * ‖x‖ ^ 2 - u₀ / (-c)) from by
     have hc_ne : c ≠ 0 := neg_ne_zero.mp hnegc.ne'; field_simp [hc_ne]; ring]
 
 /-- **Repaired Case (III) (opposite-sign form)** (`main.tex:177`): when `β * μ < 0`,
+`(M, g, J)` is Kähler-isometric to `(ℝ^{2m}, stdKahlerJ m) ≅ ℂ^m` with
 `F(Φ(x)) = -(1 / c) log(c ((a / 2) ‖x‖² + c₁))` with `a > 0`, `c₁ > 0` (`c = -μ / β > 0`). -/
 theorem classification_opposite_sign_form {m : ℕ} (hm : 1 < m)
     (hdim : Module.finrank ℝ E = 2 * m) {J : SmoothAlmostComplexStructure I M}
@@ -389,8 +701,11 @@ theorem classification_opposite_sign_form {m : ℕ} (hm : 1 < m)
     (h : IsGradientEinsteinType I 0 β μ ρ F lam) (hsign : β * μ < 0)
     (hnc : IsNontrivialPotential F) :
     let c := -μ / β
-    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M)
-      (a c₁ : ℝ), 0 < a ∧ 0 < c₁ ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+    ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+      (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+        mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+          J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+      ∃ (a c₁ : ℝ), 0 < a ∧ 0 < c₁ ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
         F (Φ x) = -(1 / c) * Real.log (c * ((a / 2) * ‖x‖ ^ 2 + c₁)) := by
   intro c
   have hβ : β ≠ 0 := left_ne_zero_of_mul hsign.ne
@@ -398,9 +713,9 @@ theorem classification_opposite_sign_form {m : ℕ} (hm : 1 < m)
   have hc_pos : 0 < c := by
     dsimp only [c]; rcases mul_neg_iff.mp hsign with ⟨hβp, hμn⟩ | ⟨hβn, hμp⟩
     exacts [div_pos (neg_pos.mpr hμn) hβp, div_pos_of_neg_of_neg (neg_neg_iff_pos.mpr hμp) hβn]
-  obtain ⟨Φ, u₀, k, hu₀, hk, hΦ⟩ :=
+  obtain ⟨Φ, hΦJ, u₀, k, hu₀, hk, hΦ⟩ :=
     classification_beta_mu_ne_zero I hm hdim hJ hcomp h hβ hμ hnc
-  refine ⟨Φ, k / c, u₀ / c, div_pos hk hc_pos, div_pos hu₀ hc_pos, fun x ↦ ?_⟩
+  refine ⟨Φ, hΦJ, k / c, u₀ / c, div_pos hk hc_pos, div_pos hu₀ hc_pos, fun x ↦ ?_⟩
   rw [hΦ x, show u₀ + (k / 2) * ‖x‖ ^ 2 = c * ((k / c / 2) * ‖x‖ ^ 2 + u₀ / c) from by
     field_simp [hc_pos.ne']; ring]
 
@@ -409,7 +724,8 @@ theorem classification_opposite_sign_form {m : ℕ} (hm : 1 < m)
 /-- **Theorem 1.1 (unified sharp classification)** (`main.tex:164-193`): any `2m`-dimensional
 (`m > 1`) non-trivial, complete, connected, boundaryless gradient Einstein-type Kähler manifold
 with `α = 0` has `β ≠ 0`, and either `μ = 0` (`ℝ × N` splitting or quadratic potential on
-`ℝ^{2m}`) or `μ ≠ 0` (logarithmic potential on `ℝ^{2m}`). -/
+Kähler `(ℝ^{2m}, stdKahlerJ m)`) or `μ ≠ 0` (logarithmic potential on Kähler
+`(ℝ^{2m}, stdKahlerJ m)`). -/
 theorem theorem_main {m : ℕ} (hm : 1 < m) (hdim : Module.finrank ℝ E = 2 * m)
     {J : SmoothAlmostComplexStructure I M} (hJ : J.IsKahlerStructure) [I.Boundaryless]
     [ConnectedSpace M] (hcomp : ∀ x : M, IsGeodesicallyCompleteAt I M x)
@@ -424,11 +740,18 @@ theorem theorem_main {m : ℕ} (hm : 1 < m) (hdim : Module.finrank ℝ E = 2 * m
         (Φ : RiemannianIsometry (𝓘(ℝ, ℝ).prod (𝓡 (2 * m - 1))) I (ℝ × N) M),
         (∀ y : N, IsGeodesicallyCompleteAt (𝓡 (2 * m - 1)) N y) ∧
         ∃ a b : ℝ, 0 < a ∧ ∀ (r : ℝ) (y : N), F (Φ (r, y)) = a * r + b) ∨
-      (∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M) (a b : ℝ),
-        a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)), F (Φ x) = a * ‖x‖ ^ 2 + b))) ∨
+      (∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+        (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+          mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+            J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+        ∃ (a b : ℝ), a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+          F (Φ x) = a * ‖x‖ ^ 2 + b))) ∨
       (μ ≠ 0 ∧ let c := -μ / β
-        ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M) (u₀ k : ℝ),
-          0 < u₀ ∧ 0 < k ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+        ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+          (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+            mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+              J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+          ∃ (u₀ k : ℝ), 0 < u₀ ∧ 0 < k ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
             F (Φ x) = -(1 / c) * Real.log (u₀ + (k / 2) * ‖x‖ ^ 2))) := by
   have hβ : β ≠ 0 := fun h0 ↦ theorem_main_part_I I hm hdim (h0 ▸ h) hnc
   refine ⟨hβ, ?_⟩
@@ -472,7 +795,7 @@ private lemma isRotationallySymmetricPotential_of_mu_eq_zero {m : ℕ} (hm : 1 <
     (h : IsGradientEinsteinType I 0 β 0 ρ F lam) (hnc : IsNontrivialPotential F)
     (hne : ∃ x : M, ρ * (leviCivitaConnection I M).scalarCurvature x + lam x ≠ 0) :
     IsRotationallySymmetricPotential I F := by
-  obtain ⟨Φ, a, b, -, hΦ⟩ :=
+  obtain ⟨Φ, -, a, b, -, hΦ⟩ :=
     classification_mu_eq_zero_of_exists_ne_zero I hm hdim hJ hcomp h hnc hne
   exact isRotationallySymmetricPotential_of_dim_eq hdim (fun r ↦ a * r ^ 2 + b) Φ hΦ
 
@@ -533,7 +856,7 @@ theorem isRotationallySymmetricPotential_of_gradientQuasiYamabeSoliton {m : ℕ}
     (h : IsGradientQuasiYamabeSoliton I k F lam) (hnc : IsNontrivialPotential F) :
     IsRotationallySymmetricPotential I F := by
   have hμ : -k⁻¹ ≠ 0 := neg_ne_zero.mpr (inv_ne_zero h.1)
-  obtain ⟨Φ, u₀, k', -, -, hΦ⟩ :=
+  obtain ⟨Φ, -, u₀, k', -, -, hΦ⟩ :=
     classification_beta_mu_ne_zero I hm hdim hJ hcomp h.2 one_ne_zero hμ hnc
   exact isRotationallySymmetricPotential_of_dim_eq hdim
     (fun r ↦ -(1 / (-(-k⁻¹) / 1)) * Real.log (u₀ + (k' / 2) * r ^ 2)) Φ hΦ
@@ -549,7 +872,7 @@ theorem not_isNontrivialPotential_of_gradientQuasiYamabeSoliton {m : ℕ} (hm : 
     ¬ IsNontrivialPotential F := by
   intro hnc
   have hμ : -k⁻¹ ≠ 0 := neg_ne_zero.mpr (inv_ne_zero h.1)
-  obtain ⟨k₀, hk₀, hkpos, Φ, _⟩ :=
+  obtain ⟨k₀, hk₀, hkpos, Φ, -, _⟩ :=
     beta_mu_ne_zero_auxiliary I hm hdim hJ hcomp h.2 one_ne_zero hμ hnc
   have hR0 : ∀ x : M, (leviCivitaConnection I M).scalarCurvature x = 0 := fun x ↦ by
     rw [← Φ.apply_symm_apply x, Φ.isLocalRiemannianIsometry.scalarCurvature_map,
@@ -615,11 +938,18 @@ theorem theorem_main_of_completeSpace {m : ℕ} (hm : 1 < m) (hdim : Module.finr
         (Φ : RiemannianIsometry (𝓘(ℝ, ℝ).prod (𝓡 (2 * m - 1))) I (ℝ × N) M),
         (∀ y : N, IsGeodesicallyCompleteAt (𝓡 (2 * m - 1)) N y) ∧
         ∃ a b : ℝ, 0 < a ∧ ∀ (r : ℝ) (y : N), F (Φ (r, y)) = a * r + b) ∨
-      (∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M) (a b : ℝ),
-        a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)), F (Φ x) = a * ‖x‖ ^ 2 + b))) ∨
+      (∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+        (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+          mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+            J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+        ∃ (a b : ℝ), a ≠ 0 ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+          F (Φ x) = a * ‖x‖ ^ 2 + b))) ∨
       (μ ≠ 0 ∧ let c := -μ / β
-        ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M) (u₀ k : ℝ),
-          0 < u₀ ∧ 0 < k ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
+        ∃ (Φ : RiemannianIsometry (𝓡 (2 * m)) I (EuclideanSpace ℝ (Fin (2 * m))) M),
+          (∀ (x : EuclideanSpace ℝ (Fin (2 * m))) (v : TangentSpace (𝓡 (2 * m)) x),
+            mfderiv (𝓡 (2 * m)) I Φ x (stdKahlerJ m x v) =
+              J (Φ x) (mfderiv (𝓡 (2 * m)) I Φ x v)) ∧
+          ∃ (u₀ k : ℝ), 0 < u₀ ∧ 0 < k ∧ ∀ x : EuclideanSpace ℝ (Fin (2 * m)),
             F (Φ x) = -(1 / c) * Real.log (u₀ + (k / 2) * ‖x‖ ^ 2))) :=
   theorem_main I hm hdim hJ (fun x ↦ isGeodesicallyCompleteAt_of_completeSpace x) h hnc
 

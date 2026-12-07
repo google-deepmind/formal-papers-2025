@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Dubbs, "Test Set Sizing for the
-   Ridge Regression", arXiv:2504.19231 (v1), https://arxiv.org/abs/2504.19231. Public domain
+   Ridge Regression", arXiv:2504.19231 (v2), https://arxiv.org/abs/2504.19231. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.SymmetricMatrix.PosDef
 Establishes the exact `p⁻³` coefficient `integrityMetricThirdOrderCoeff` in the asymptotic
 expansion of `integrityMetric p q S α c σ - integrityMetricLeadingPQ n σ p q` together with a
 uniform two-variable error bound `O(p^{-7/2} + q⁻¹ p⁻²)` over all `P₀ ≤ p ≤ q` for Alexander
-Dubbs, *Test Set Sizing for the Ridge Regression* (`arXiv:2504.19231v1`), under standard Lean
+Dubbs, *Test Set Sizing for the Ridge Regression* (`arXiv:2504.19231v2`), under standard Lean
 axioms.
 -/
 

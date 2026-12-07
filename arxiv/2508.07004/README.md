@@ -1,12 +1,14 @@
-# On the Spectrum and Energy of Digraphs with Self-Loops (`arXiv:2508.07004v1`)
+# On the Spectrum and Energy of Digraphs with Self-Loops (`arXiv:2508.07004v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-The notes below record compiled statement discrepancies in Kevin Fung and Johnny Lim, *On the spectrum and energy of digraphs with self-loops*, `arXiv:2508.07004v1` (`v4_Digraph_loop.tex`), together with compiling counterexamples on genuine finite digraph carriers and exact repaired characterizations in `Papers.arxiv_2508_07004`.
+The notes below record compiled statement discrepancies in Kevin Fung and Johnny Lim, *On the spectrum and energy of digraphs with self-loops*, `arXiv:2508.07004v2` (`v4_Digraph_loop.tex`), together with compiling counterexamples on genuine finite digraph carriers and exact repaired characterizations in `Papers.arxiv_2508_07004`.
 
 ### 1. Theorem 4.1 (`v4_Digraph_loop.tex`, lines 782–796): Missing Extremal Families in the McClelland Equality Classification
 
-- **Compiled claim (`arXiv:2508.07004v1`, lines 789–795)**: Theorem 4.1 asserts that equality in the McClelland-type energy bound
+- **Compiled claim (`arXiv:2508.07004v2`, lines 789–795)**: Theorem 4.1 asserts that equality in the McClelland-type energy bound
   $$E(D_S) \le \sqrt{\frac{1}{2} n \left( m + c_2 + 2\sigma - \frac{2\sigma^2}{n} \right)}$$
   holds if and only if $D_S$ belongs to one of five families (`IsPaperMcClellandFamily`): $n\overleftrightarrow{K_1}$, $\frac{n}{2}\overleftrightarrow{K_2}$, $\frac{n}{2}\overleftrightarrow{K_1} \cup \frac{n}{2}\widetilde{K_1}$, $\frac{n}{2}\overleftrightarrow{K_2^+}$, or $\frac{n}{2}\widetilde{K_2}$.
 - **Note**: Under the paper's standing assumptions (any nonempty finite digraph with self-loops), two additional families attain equality:
@@ -19,7 +21,7 @@ The notes below record compiled statement discrepancies in Kevin Fung and Johnny
 
 ### 2. Lemma 5.5 (`v4_Digraph_loop.tex`, lines 988–1012): Missing Spectral Condition in the $2c_2/n$ Energy Equality Characterization
 
-- **Compiled claim (`arXiv:2508.07004v1`, lines 995–1002)**: Lemma 5.5 asserts that $E(D_S) = 2c_2/n$ holds if and only if $D_S = \overleftrightarrow{G_S} + \{\text{non-cycle arcs}\}$, where $G_S$ is $(\frac{c_2+\sigma}{n}, \frac{c_2+\sigma}{n}+1)$-bidegreed with $\deg_{G_S}(v) = \frac{c_2+\sigma}{n} + 1$ for $v \in S$ and $\frac{c_2+\sigma}{n}$ for $v \notin S$.
+- **Compiled claim (`arXiv:2508.07004v2`, lines 995–1002)**: Lemma 5.5 asserts that $E(D_S) = 2c_2/n$ holds if and only if $D_S = \overleftrightarrow{G_S} + \{\text{non-cycle arcs}\}$, where $G_S$ is $(\frac{c_2+\sigma}{n}, \frac{c_2+\sigma}{n}+1)$-bidegreed with $\deg_{G_S}(v) = \frac{c_2+\sigma}{n} + 1$ for $v \in S$ and $\frac{c_2+\sigma}{n}$ for $v \notin S$.
 - **Note**: In the proof chain (equation (5.4), line 1009),
   $$E(D_S) = 2\sum_{\mathrm{Re}(\lambda_i) > \sigma/n}\left(\mathrm{Re}(\lambda_i) - \frac{\sigma}{n}\right) \ge 2\left(\rho(D_S) - \frac{\sigma}{n}\right) \ge \frac{2c_2}{n},$$
   the structural bidegreed condition characterizes equality only in the second inequality $\rho(D_S) \ge (c_2+\sigma)/n$ (Lemma 5.4). Equality in the first inequality additionally requires that no eigenvalue other than the Perron root $\rho(D_S)$ has real part strictly greater than $\sigma/n$. Without this condition, any symmetric loopless $r$-regular graph with a second eigenvalue strictly exceeding $0$ satisfies the structural condition while having $E(D_S) > 2c_2/n$.
@@ -33,17 +35,17 @@ The notes below record compiled statement discrepancies in Kevin Fung and Johnny
 - **Title**: *On the spectrum and energy of digraphs with self-loops*
 - **Author(s)**: Kevin Fung, Johnny Lim
 - **Copyright**: Copyright © 2025 Kevin Fung, Johnny Lim (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.07004 (`arXiv:2508.07004v1`, 2025-08-12); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2508.07004 (`arXiv:2508.07004v2`, 2025-08-12); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, constructions, intermediate lemmas, propositions, theorems, corollaries, Figure 1, and worked examples in the compiled text of `v4_Digraph_loop.tex` (`arXiv:2508.07004v1`, lines 1–1354), placed strictly inside `namespace Papers.arxiv_2508_07004` (with paper-independent matrix symmetrization theory developed in `PaperLib.LinearAlgebra.Matrix.GeometricSymmetrization`).
+This formalization covers all definitions, constructions, intermediate lemmas, propositions, theorems, corollaries, Figure 1, and worked examples in the compiled text of `v4_Digraph_loop.tex` (`arXiv:2508.07004v2`, lines 1–1354), placed strictly inside `namespace Papers.arxiv_2508_07004` (with paper-independent matrix symmetrization theory developed in `PaperLib.LinearAlgebra.Matrix.GeometricSymmetrization`).
 
 - **Canonical Carriers**: Results are stated directly on `Digraph V`, `SimpleGraph V`, `Matrix ι ι ℝ` / `ℂ`, `Matrix.perronRoot`, and `Matrix.geometricSymmetrization`.
-- **Source Statement Repairs**: Two compiled equivalence statements in `arXiv:2508.07004v1` (Theorem 4.1 and Lemma 5.5) omit valid extremal digraphs or spectral hypotheses; compiling counterexamples on finite vertex types and exact repaired `↔` characterizations are documented in [Formalization Notes](#formalization-notes). Additionally, `spectralRadius_add_selfLoopComplement_bounds` generalizes Lemma 5.11 to cover both $\sigma = 0$ and $\sigma \ge 1$ uniformly.
+- **Source Statement Repairs**: Two compiled equivalence statements in `arXiv:2508.07004v2` (Theorem 4.1 and Lemma 5.5) omit valid extremal digraphs or spectral hypotheses; compiling counterexamples on finite vertex types and exact repaired `↔` characterizations are documented in [Formalization Notes](#formalization-notes). Additionally, `spectralRadius_add_selfLoopComplement_bounds` generalizes Lemma 5.11 to cover both $\sigma = 0$ and $\sigma \ge 1$ uniformly.
 
 ## Module Map
 

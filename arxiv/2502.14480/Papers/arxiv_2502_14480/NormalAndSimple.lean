@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maria Loukaki, "Groups with 5 nontrivial
-   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480,
-   https://arxiv.org/abs/2502.14480, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
-   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   conjugacy classes of non self-normalizing subgroups are solvable", arXiv:2502.14480v2,
+   https://arxiv.org/abs/2502.14480v2, DOI: https://doi.org/10.1007/s00025-025-02560-w. Original
+   paper copyright (c) 2025 Maria Loukaki, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -46,8 +46,9 @@ import TauCeti.RepresentationTheory.CharacterTable.Solvable
 
 This module formalizes the two core group-theoretic steps of Maria Loukaki's paper *"Groups with 5
 nontrivial conjugacy classes of non self-normalizing subgroups are solvable"*, proved under
-standard Lean axioms (with `lemma_N_nonsolv` and `lemma_Simple` using the registered CFSG and
-Feit--Thompson Odd Order megatheorems):
+standard Lean axioms (with `lemma_N_nonsolv` and `lemma_Simple` using the registered `PaperLib`
+Classification of Finite Simple Groups megatheorem, from which the Feit--Thompson Odd Order
+Theorem is derived in `PaperLib`):
 
 1. Every proper normal subgroup of a finite group `G` with $|\mathcal{D}(G)| = 5$ is solvable.
 2. Every finite nonabelian simple group `G` not isomorphic to $A_5$ satisfies
@@ -65,8 +66,8 @@ Feit--Thompson Odd Order megatheorems):
 ## Source correspondence
 
 - `main.tex`:
-  - `Lem:N.nonsolv` (lines 158–178): `lemma_N_nonsolv`.
-  - `Lem:Simple` (lines 182–229): `lemma_Simple`.
+  - Lemma 3 (lines 158–178): `lemma_N_nonsolv`.
+  - Proposition 2 (lines 182–229): `lemma_Simple`.
 
 ## Formalization Notes
 

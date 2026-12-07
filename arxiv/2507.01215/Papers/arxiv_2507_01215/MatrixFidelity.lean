@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert L. Kosut, Daniel A. Lidar, Herschel
-   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v1),
+   Rabitz, "A Fundamental Bound for Robust Quantum Gate Control", arXiv:2507.01215 (v2),
    https://arxiv.org/abs/2507.01215. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -38,7 +38,7 @@ pure-state / Stinespring reductions of Uhlmann fidelity on canonical `Mathlib`, 
 
 ## Source correspondence
 
-Corresponds to `arXiv:2507.01215v1` (`final.tex`):
+Corresponds to `arXiv:2507.01215v2` (`final.tex`):
 * Section 1.2 & Section 3.1: matrix norms (`‖·‖`, `‖·‖_F`, `‖·‖_*`) and
   Uhlmann state fidelity `\label{eq:Uhl fid}` together with its pure-state and CPTP partial-trace
   reductions.

@@ -24,21 +24,23 @@ import Mathlib.Tactic.Ring
 This module formalizes and verifies the concrete worked examples from the source paper:
 
 1. **Abs-normal form construction, auxiliary matrices, and global-minimum verification
-   (Examples 2.1 and 3.1, and Section 4.2 illustration)**:
+   (Examples 1 and 2, and Section 4.2 illustration)**:
    `exConstructionANF` for `f(x) = x + |2|3x + 4| - 5| + 6|7x - 8|`, verifying its exact
-   evaluation, its auxiliary vectors and matrices (`c̃`, `Z̃`, `L̃`, `b̃`, `J̃`, `Ỹ`, `č`, `Š`),
-   and infeasibility of its auxiliary MLCP (certifying existence of a global minimum).
-2. **Horizon function illustration (Equation (4.3) / Figure 1)**:
-   `horizonIllustrationANF` for `f(x) = x + |2|x - 2| - 10| + 20`, verifying `f^∞(ξ) = ξ + 2|ξ|`.
-3. **Two-dimensional root-finding example (Example 5.1)**:
+   evaluation, its auxiliary vectors and matrices
+   (`c̃`, `Z̃`, `L̃`, `b̃`, `J̃`, `Ỹ`, `č`, `Š`), and infeasibility of its auxiliary MLCP
+   (certifying existence of a global minimum).
+2. **Horizon function illustration (Equation (10) / Figure 1)**:
+   `horizonIllustrationANF` for `f(x) = x + |2|x - 2| - 10| + 20`, verifying
+   `f^∞(ξ) = ξ + 2|ξ|`.
+3. **Two-dimensional root-finding example (Example 3)**:
    `exRootFindingANF` for `f₁(x₁, x₂) = ||x₁ + 2| + x₂ - 1| - x₂ - 1`,
    `f₂(x₁, x₂) = |x₁ + 2| + 2x₂ - 1`, verifying the root `(x₁, x₂) = (0, -1/2)`.
-4. **Three-dimensional optimization example (Example 5.2)**:
-   `exOptimizationANF` for `f(x₁, x₂, x₃) = |x₁ + |2x₂ - 1|| + |3 + x₃|`, verifying the global
-   minimum `x* = (0, 1/2, -3)`.
-5. **Scalable nested absolute-value optimization family (Example 5.5)**:
-   `scalableOptANF n` for `f_n(x) = ||⋯||1000 x₁| + 1000 x₂| + ⋯ + 1000 x_n| + 1`, verifying that
-   `0 : Fin n → ℝ` is a global minimum for every `n : ℕ`.
+4. **Three-dimensional optimization example (Example 4)**:
+   `exOptimizationANF` for `f(x₁, x₂, x₃) = |x₁ + |2x₂ - 1|| + |3 + x₃|`, verifying the
+   global minimum `x* = (0, 1/2, -3)`.
+5. **Scalable nested absolute-value optimization family (Example 7)**:
+   `scalableOptANF n` for `f_n(x) = ||⋯||1000 x₁| + 1000 x₂| + ⋯ + 1000 x_n| + 1`,
+   verifying that `0 : Fin n → ℝ` is a global minimum for every `n : ℕ`.
 
 ## Main declarations
 
@@ -53,30 +55,30 @@ This module formalizes and verifies the concrete worked examples from the source
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2501.18503v1`), Sections 2.2, 3, 4.2, and 5:
-  - `\label{ex:construction}`, lines 852–870:
-    `exConstructionANF`, `exConstructionANF_apply`, `exConstructionANF_tilde`,
+- `main.tex` (`arXiv:2501.18503v1`), Sections 2.2, 3, 4.2, and 6:
+  - Example 1 (`main.tex:199-254`), Example 2 (`main.tex:330-367`), and Section 4.2
+    (`main.tex:852-870`): `exConstructionANF`, `exConstructionANF_apply`, `exConstructionANF_tilde`,
     `exConstructionANF_check`, `exConstructionANF_exists_global_min`.
-  - `\eqref{eq:horizon}`, `\label{fig:horizon}`: `horizonIllustrationANF`,
+  - Equation (10), Figure 1 (`main.tex:695-705`): `horizonIllustrationANF`,
     `horizonIllustrationANF_apply`, `horizonIllustrationANF_horizonFun`.
-  - `\label{ex:RootFinding}`: `exRootFindingANF`, `exRootFindingANF_apply`,
+  - Example 3 (`main.tex:891-927`): `exRootFindingANF`, `exRootFindingANF_apply`,
     `exRootFindingANF_root`.
-  - `\label{ex:optimization}`: `exOptimizationANF`, `exOptimizationANF_apply`,
+  - Example 4 (`main.tex:931-964`): `exOptimizationANF`, `exOptimizationANF_apply`,
     `exOptimizationANF_global_min`.
-  - `\label{ex:ScalableOptimization}`: `scalableOptANF`, `scalableOptANF_global_min`.
+  - Example 7 (`main.tex:999-1016`): `scalableOptANF`, `scalableOptANF_global_min`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Matrix Set
 
 namespace Papers.arxiv_2501_18503
 
-/-! ### Examples 2.1 and 3.1: Construction and auxiliary matrices -/
+/-! ### Examples 1 and 2: Construction and auxiliary matrices -/
 
 section ExampleConstruction
 
@@ -210,7 +212,7 @@ theorem exConstructionANF_exists_global_min :
 
 end ExampleConstruction
 
-/-! ### Equation (4.3) / Figure 1: Horizon function illustration -/
+/-! ### Equation (10) / Figure 1: Horizon function illustration -/
 
 section HorizonIllustration
 
@@ -250,7 +252,8 @@ theorem horizonIllustrationANF_apply (x : ℝ) :
 
 /-- Explicit formula `f^∞(ξ) = ξ + 2|ξ|` for `f(x) = x + |2|x - 2| - 10| + 20`. -/
 theorem horizonIllustrationANF_horizonFun (ξ : ℝ) :
-    horizonFun (fun x ↦ horizonIllustrationANF.f x 0) ![ξ] = ((ξ + 2 * |ξ| : ℝ) : EReal) := by
+    horizonFun (fun x ↦ horizonIllustrationANF.f x 0) ![ξ] =
+      ((ξ + 2 * |ξ| : ℝ) : EReal) := by
   rw [horizonIllustrationANF.horizonFun_eq_horizonANF ![ξ]]
   congr 1
   have hz : horizonIllustrationANF.horizonANF.z ![ξ] = ![ξ, 2 * |ξ|] := by
@@ -268,7 +271,7 @@ theorem horizonIllustrationANF_horizonFun (ξ : ℝ) :
 
 end HorizonIllustration
 
-/-! ### Example 5.1: Root-finding in two variables -/
+/-! ### Example 3: Root-finding in two variables -/
 
 section ExampleRootFinding
 
@@ -320,11 +323,12 @@ theorem exRootFindingANF_root : exRootFindingANF.f ![0, -1 / 2] = 0 := by
 
 end ExampleRootFinding
 
-/-! ### Example 5.2: Three-variable global optimization -/
+/-! ### Example 4: Three-variable global optimization -/
 
 section ExampleOptimization
 
-/-- Abs-normal form of `f(x₁, x₂, x₃) = |x₁ + |2x₂ - 1|| + |3 + x₃|` (`n = 3, m = 1, s = 3`). -/
+/-- Abs-normal form of `f(x₁, x₂, x₃) = |x₁ + |2x₂ - 1|| + |3 + x₃|`
+(`n = 3, m = 1, s = 3`). -/
 def exOptimizationANF : AbsNormalForm 3 1 3 :=
   AbsNormalForm.ofMatrices
     ![-1, 0, 3]
@@ -344,10 +348,12 @@ private theorem exOptimizationANF_L :
 private theorem exOptimizationANF_J : exOptimizationANF.J = Matrix.of ![![0, 0, 0]] := rfl
 private theorem exOptimizationANF_Y : exOptimizationANF.Y = Matrix.of ![![0, 1, 1]] := rfl
 
-/-- Exact evaluation `exOptimizationANF.f ![x₁, x₂, x₃] 0 = |x₁ + |2x₂ - 1|| + |3 + x₃|`. -/
+/-- Exact evaluation `exOptimizationANF.f ![x₁, x₂, x₃] 0 = |x₁ + |2x₂ - 1|| + |3 + x₃|`.
+-/
 theorem exOptimizationANF_apply (x₁ x₂ x₃ : ℝ) :
     exOptimizationANF.f ![x₁, x₂, x₃] 0 = |x₁ + (|2 * x₂ - 1|)| + |3 + x₃| := by
-  have hz : exOptimizationANF.z ![x₁, x₂, x₃] = ![2 * x₂ - 1, x₁ + (|2 * x₂ - 1|), 3 + x₃] := by
+  have hz :
+      exOptimizationANF.z ![x₁, x₂, x₃] = ![2 * x₂ - 1, x₁ + (|2 * x₂ - 1|), 3 + x₃] := by
     refine (exOptimizationANF.z_unique ?_).symm
     ext i
     simp only [exOptimizationANF_c, exOptimizationANF_Z, exOptimizationANF_L, Pi.add_apply,
@@ -375,7 +381,7 @@ theorem exOptimizationANF_global_min :
 
 end ExampleOptimization
 
-/-! ### Example 5.5: Scalable nested absolute-value optimization family -/
+/-! ### Example 7: Scalable nested absolute-value optimization family -/
 
 section ExampleScalableOptimization
 
@@ -405,7 +411,8 @@ private theorem scalableOptANF_J (n : ℕ) : (scalableOptANF n).J = 0 := rfl
 private theorem scalableOptANF_Y (n : ℕ) :
     (scalableOptANF n).Y = Matrix.of fun _ j ↦ if j.1 + 1 = n then 1 else 0 := rfl
 
-/-- For every `n : ℕ`, `0 : Fin n → ℝ` is a global minimum of `scalableOptANF n` with value `1`. -/
+/-- For every `n : ℕ`, `0 : Fin n → ℝ` is a global minimum of `scalableOptANF n` with value
+`1`. -/
 theorem scalableOptANF_global_min (n : ℕ) :
     IsMinOn (fun x ↦ (scalableOptANF n).f x 0) Set.univ 0 := by
   rw [isMinOn_univ_iff]

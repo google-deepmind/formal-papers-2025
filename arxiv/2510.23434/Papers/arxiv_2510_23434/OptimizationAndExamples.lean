@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aristotelis Epanomeritakis, Davide Viviano,
    "Learning What to Learn: Experimental Design when Combining Experimental with Observational
-   Evidence", arXiv:2510.23434 (v1), https://arxiv.org/abs/2510.23434v1. Public domain dedication
+   Evidence", arXiv:2510.23434 (v6), https://arxiv.org/abs/2510.23434v6. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -38,7 +38,7 @@ import TauCeti.Probability.Moments.Covariance
 Formalizes the two-parameter analytical example and optimal shrinkage trichotomy, sample-size
 allocation and convex epigraph reformulations for linear and profiled audience regret, the stylized
 Kenya general-equilibrium cash-transfer schooling model, and explicit multi-parameter joint
-intended-domain non-vacuity witnesses (`arXiv:2510.23434v1`):
+intended-domain non-vacuity witnesses (`arXiv:2510.23434v6`):
 
 - **Two-parameter model**: `twoParamAlpha`, `twoParamBeta`, `twoParamVarOptWeight`,
   `twoParamAlphaStar`, `twoParamBetaStar`, `twoParamProportionalRegret`, `twoParamOptWeight`,

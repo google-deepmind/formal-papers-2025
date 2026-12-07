@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juan De Gregorio, David Sánchez, Raúl
    Toral, "Information-theoretic analysis of temporal dependence in discrete stochastic
-   processes: Application to precipitation predictability", arXiv:2510.11276 (v1),
+   processes: Application to precipitation predictability", arXiv:2510.11276 (v2),
    https://arxiv.org/abs/2510.11276, DOI: https://doi.org/10.1063/5.0307092. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -29,7 +29,7 @@ embeddings (`m ≥ 1`), minimal Markov memory characterization, concrete binary 
 orders $1$, $2$, and $3$, and analytical geometry of the first-order predictability gain
 $\mathcal{G}_0(p_{00}, p_{11})$ for Juan De Gregorio, David Sánchez, and Raúl Toral,
 *"Information-theoretic analysis of temporal dependence in discrete stochastic processes:
-Application to precipitation predictability"* (`arXiv:2510.11276v1`), formalized under standard
+Application to precipitation predictability"* (`arXiv:2510.11276v2`), formalized under standard
 Lean axioms.
 
 ## Main declarations
@@ -52,7 +52,7 @@ Lean axioms.
 ## Source correspondence
 
 Corresponds to Section II, Section IV.C, and Appendix B of
-`main_v1.tex` (`arXiv:2510.11276v1`):
+`main_v1.tex` (`arXiv:2510.11276v2`):
 - Section II (Fig. 1 `\label{fig:example}`, Fig. 2 `\label{fig:example_prop}`):
   `orderMarkovKernel`, `orderMarkovProcess`, `fig1Measure`, `fig1Process`, `fig2Measure`,
   `fig2Process`.

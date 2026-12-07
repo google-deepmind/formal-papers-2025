@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiang-Gen Xia, Guangpu Guo, "Prime and
-   Co-prime Integer Matrices", arXiv:2505.00862 (v1), https://arxiv.org/abs/2505.00862. Original
+   Co-prime Integer Matrices", arXiv:2505.00862 (v4), https://arxiv.org/abs/2505.00862. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ nonsingular integer matrices, the column-concatenation characterization of left 
 structure of the Hermite normal form of a non-unimodular prime integer matrix (Proposition 3 and
 equation `(2.1)`), the `4 × 4` worked example, and the characterization of pairwise left co-prime
 prime integer matrices (Proposition 4) from Section 2 of Xiang-Gen Xia and Guangpu Guo, *Prime and
-Co-prime Integer Matrices* (`arXiv:2505.00862v1`).
+Co-prime Integer Matrices* (`arXiv:2505.00862v4`).
 
 ## Main declarations
 

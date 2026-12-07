@@ -360,7 +360,8 @@ theorem partOf_congr_apply {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ :
 /-- Formula for `partOf (e v)` under `StablePartition.congr e k`. -/
 theorem partOf_congr {V₁ V₂ : Type*} {G₁ : SimpleGraph V₁} {G₂ : SimpleGraph V₂}
     (e : G₁ ≃g G₂) (k : ℕ) (P : StablePartition G₁ k) (v : V₁) :
-    (congr e k P).partOf (e v) = e '' P.partOf v := by simp
+    (congr e k P).partOf (e v) = e '' P.partOf v := by
+  simp [partOf_congr_apply e k P (e v)]
 
 /-- Symmetry of `StablePartition.congr`. -/
 @[simp]
@@ -405,16 +406,17 @@ theorem card_restrictTo (P : StablePartition G k) (W : Set V) : (P.restrictTo W)
 /-- Restricting `P` to `Set.univ` recovers `P.parts`. -/
 @[simp]
 theorem restrictTo_univ (P : StablePartition G k) : P.restrictTo Set.univ = P.parts := by
-  simp [restrictTo_def]
+  simp [P.restrictTo_def]
 
 /-- Removing `v` from `P` coincides with restricting `P` to `{v}ᶜ`. -/
 theorem eraseVertex_eq_restrictTo_compl (P : StablePartition G k) (v : V) :
-    P.eraseVertex v = P.restrictTo ({v}ᶜ) := by simp [eraseVertex_def, restrictTo_def, Set.sdiff_eq]
+    P.eraseVertex v = P.restrictTo ({v}ᶜ) := by
+  simp [P.eraseVertex_def, P.restrictTo_def, Set.sdiff_eq]
 
 /-- Iterated restriction of `P` to `W₁` and `W₂` equals restriction to `W₁ ∩ W₂`. -/
 theorem restrictTo_inter (P : StablePartition G k) (W₁ W₂ : Set V) :
     (P.restrictTo W₁).map (· ∩ W₂) = P.restrictTo (W₁ ∩ W₂) := by
-  simp [restrictTo_def, Multiset.map_map, Set.inter_assoc]
+  simp [P.restrictTo_def, Multiset.map_map, Set.inter_assoc]
 
 /-- If `P` and `Q` agree upon erasing `v`, they agree upon restricting to `W \ {v}`. -/
 theorem restrictTo_inter_of_eraseVertex_eq {P Q : StablePartition G k} {v : V} (W : Set V)
@@ -436,7 +438,7 @@ theorem restrictTo_eq_of_eraseVertex_eq_of_notMem {P Q : StablePartition G k} {v
 /-- Commutativity of sequential vertex removals from a stable `k`-partition. -/
 theorem eraseVertex_comm (P : StablePartition G k) (u v : V) :
     (P.eraseVertex u).map (· \ {v}) = (P.eraseVertex v).map (· \ {u}) := by
-  simp only [eraseVertex_def, Multiset.map_map, Function.comp_def, sdiff_right_comm]
+  simp only [P.eraseVertex_def, Multiset.map_map, Function.comp_def, sdiff_right_comm]
 
 /-- If `P` and `Q` agree upon erasing `v`, then for every vertex `u ≠ v` the parts of `u` in `P`
 and `Q` agree outside `{v}`. -/
@@ -540,7 +542,8 @@ theorem eraseVertex_moveVertex (P : StablePartition G k) (v : V) (T : Set V)
 theorem partOf_moveVertex_self (P : StablePartition G k) (v : V) (T : Set V)
     (hT : T ∈ P.parts) (hvT : v ∉ T) (hind : G.IsIndepSet (insert v T)) :
     (P.moveVertex v T hT hvT hind).partOf v = insert v T :=
-  partOf_eq_of_mem _ (Multiset.mem_cons_of_mem (Multiset.mem_cons_self _ _)) (Set.mem_insert v T)
+  (P.moveVertex v T hT hvT hind).partOf_eq_of_mem
+    (Multiset.mem_cons_of_mem (Multiset.mem_cons_self _ _)) (Set.mem_insert v T)
 
 /-- Part of a vertex `u ∈ P.partOf v` with `u ≠ v` after moving `v` into `T`. -/
 theorem partOf_moveVertex_of_mem_partOf (P : StablePartition G k) (v : V) (T : Set V)
@@ -554,8 +557,8 @@ theorem partOf_moveVertex_of_mem_target (P : StablePartition G k) (v : V) (T : S
     (hT : T ∈ P.parts) (hvT : v ∉ T) (hind : G.IsIndepSet (insert v T))
     {u : V} (hu : u ∈ T) :
     (P.moveVertex v T hT hvT hind).partOf u = insert v T :=
-  partOf_eq_of_mem _ (Multiset.mem_cons_of_mem (Multiset.mem_cons_self _ _))
-    (Set.mem_insert_of_mem v hu)
+  (P.moveVertex v T hT hvT hind).partOf_eq_of_mem
+    (Multiset.mem_cons_of_mem (Multiset.mem_cons_self _ _)) (Set.mem_insert_of_mem v hu)
 
 /-- Part of a vertex `u` outside `P.partOf v` and `T` after moving `v` into `T`. -/
 theorem partOf_moveVertex_of_notMem (P : StablePartition G k) (v : V) (T : Set V)
@@ -609,7 +612,7 @@ theorem adjAt_comm {V : Type*} {G : SimpleGraph V} {k : ℕ} {v : V} {P Q : Stab
 
 /-- Irreflexivity of `AdjAt`. -/
 theorem not_adjAt_self {V : Type*} {G : SimpleGraph V} {k : ℕ} (v : V) (P : StablePartition G k) :
-    ¬ AdjAt G k v P P := fun h ↦ h.1 rfl
+    ¬ AdjAt G k v P P := fun h ↦ h.1 (rfl : P = P)
 
 /-- If `P₁ ~_v P₂` and `P₂ ~_v P₃`, then `P₁` and `P₃` have the same `v`-erasure. -/
 theorem AdjAt.eraseVertex_eq_trans {V : Type*} {G : SimpleGraph V} {k : ℕ} {v : V}

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ public import Papers.arxiv_2510_04343.SingleGoodDualEnvelope
 This module evaluates the inner worst-case single-good absolute regret
 `sup_{P ∈ P(μ, d)} (OPT(P) - p * P(X ≥ p))` over the exact mean–MAD ambiguity set
 `ProbabilityTheory.meanMadAmbiguitySet μ d` ( in Appendix B.2 of van Eck,
-Kleer, and van Leeuwaarden, `arXiv:2510.04343v1`), under standard Lean axioms.
+Kleer, and van Leeuwaarden, `arXiv:2510.04343v2`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -43,7 +43,7 @@ Kleer, and van Leeuwaarden, `arXiv:2510.04343v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Appendix B.2 (, `\eqref{eq:sup_ar2}`): `sup_singleGoodRegret_eq` and
     `sup_singleGoodRegret_eq_paper_of_le`.
 
@@ -729,7 +729,7 @@ section MainTheorems
 
 /-- Exact closed-form evaluation of the inner single-good worst-case absolute regret over
 `ProbabilityTheory.meanMadAmbiguitySet μ d` ( in Appendix B.2 of
-`arXiv:2510.04343v1`) for `0 < μ`, `0 < d < 2 * μ`, and `0 ≤ p`.
+`arXiv:2510.04343v2`) for `0 < μ`, `0 < d < 2 * μ`, and `0 ≤ p`.
 
 When `μ < d < 2 * μ` and `μ < p ≤ μ + d * μ / (2 * μ - d)`, the second branch in the maximum
 is `d / 2` (rather than `μ - p + d * p / (2 * μ)` printed in `\eqref{eq:sup_ar2}`); see

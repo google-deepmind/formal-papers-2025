@@ -1,9 +1,11 @@
 # Formalization of `arXiv:2509.05765v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yuqia Wu, Pengcheng Wu, Yaohua Hu, Shaohua Pan, and Xiaoqi Yang,
 *A Globalized Semismooth Newton Method for Prox-regular Optimization Problems* (`arXiv:2509.05765v1`,
 `Final_version.tex`), exported via
-[`Papers/arxiv_2509_05765.lean`](Papers/arxiv_2509_05765/) inside `namespace Papers.arxiv_2509_05765`.
+[`Papers/arxiv_2509_05765/`](Papers/arxiv_2509_05765/) inside `namespace Papers.arxiv_2509_05765`.
 
 ## Source & Attribution
 
@@ -42,22 +44,22 @@ Lean 4 formalization of Yuqia Wu, Pengcheng Wu, Yaohua Hu, Shaohua Pan, and Xiao
 
 | Module | Paper Coverage & Key Declarations |
 |---|---|
-| `Defs.lean` | Composite model (`\eqref{model}`), Assumption 1 (`IsCompositeRegular`), PG map `pgMap` & residual `pgResidualSet` / `pgResidual` (`\eqref{eq-Rx}`), `IsLStationaryPoint`, `hessianShift`, `fbeGenHessian` (`\eqref{GJac-Fgam}`), `IsProxRegularObjective`, `IsPGSSNConstants` / `IsPGSSNStep` / `IsPGSSNRun`, asymptotic objects (`\eqref{Fstar}`), `IsClusterProxModulusBounded`, `IsLocalConvergenceRegime`, `(C1)`–`(C3)`. |
-| `Preliminaries.lean` | Section 2: `hessianShift_symm`, `isLStationaryPoint_iff_zero_mem_limitingSubdiff`, Lemma 2.1, Proposition 2.1 (`\label{prop-proxmap}` + `counterexample_prop_proxmap_empty_subdiff`), Lemma 2.2 (`\label{lemma-PGdescent}` + `counterexample_lemma_pgDescent_disconnected_domain`), Proposition 2.2, Proposition 2.3, KL/subregularity definitions, Lemma 2.3, Lemma 2.4. |
+| `Defs.lean` | Composite model (Eq. (1)), Assumption 1 (`IsCompositeRegular`), PG map `pgMap` & residual `pgResidualSet` / `pgResidual` (Eq. (2)), `IsLStationaryPoint`, `hessianShift`, `fbeGenHessian` (Eq. (14)), `IsProxRegularObjective`, `IsPGSSNConstants` / `IsPGSSNStep` / `IsPGSSNRun`, asymptotic objects (Eq. (17)), `IsClusterProxModulusBounded`, `IsLocalConvergenceRegime`, `(C1)`–`(C3)`. |
+| `Preliminaries.lean` | Section 2: `hessianShift_symm`, `isLStationaryPoint_iff_zero_mem_limitingSubdiff`, Lemma 2.1, Proposition 2.1 (`exists_proxOp_singleValued_lipschitz_monotone_around` + `counterexample_prop_proxmap_empty_subdiff`), Lemma 2.2 (`compositeObj_le_forwardBackwardEnvelope_sub` + `counterexample_lemma_pgDescent_disconnected_domain`), Proposition 2.2, Proposition 2.3, KL/subregularity definitions, Lemma 2.3, Lemma 2.4. |
 | `AlgorithmWellDefined.lean` | Section 3 well-definedness: symmetry and nonemptiness of `fbeGenHessian`, monotonicity/continuity of `F_γ`, well-definedness of Steps (1a)–(2c), recursive construction `exists_pgSSNRun`, and `counterexample_wellDefined_empty_subdiff`. |
 | `AlgorithmDescent.lean` | Section 3 global properties: Proposition 3.1, Lemma 3.2, Proposition 3.2. |
-| `ClusterProperties.lean` | Section 4 cluster analysis: nonemptiness and compactness of `ω(x⁰)`, Proposition 4.1 (`\label{prop-supp}`(i)–(iv)), and `counterexample_prop_supp_modulus_ge_lTilde`. |
-| `GlobalConvergence.lean` | Section 4 global convergence: Theorem 4.1 (`summable_increments_and_tendsto_of_hasSubdiffLojasiewiczAt`, `\label{thm-gconvergence}` on `[1/2, 1/(2 - ϱ))`), Remark 4.1(ii), and closed-endpoint extension under eventually PSD `H_k` (`summable_increments_and_tendsto_endpoint_of_eventually_psd`). |
+| `ClusterProperties.lean` | Section 4 cluster analysis: nonemptiness and compactness of `ω(x⁰)`, Proposition 4.1(i)–(iv), and `counterexample_prop_supp_modulus_ge_lTilde`. |
+| `GlobalConvergence.lean` | Section 4 global convergence: Theorem 4.1 (`summable_increments_and_tendsto_of_hasSubdiffLojasiewiczAt`, on `[1/2, 1/(2 - ϱ))`), Remark 4.1(ii), and closed-endpoint extension under eventually PSD `H_k` (`summable_increments_and_tendsto_endpoint_of_eventually_psd`). |
 | `GlobalConvergenceCounterexample.lean` | `ℝ¹` counterexample showing Theorem 4.1 fails at the right endpoint `θ = 1 / (2 - ϱ)` without eventual positive semidefiniteness of `H_k` (`counterexample_thm_gconvergence_endpoint`). |
-| `EigenvalueAndLocalFBE.lean` | Section 5 operator & FBE geometry: symmetric `minEigenval` and Weyl perturbation bounds, curvature coercivity (`\eqref{minieigen-Qk}`), local FBE minimality, projection attainment onto `𝒳*`, `\eqref{FBE-descent-lemma}`, and `\eqref{varphilam_quadgrowth}`. |
+| `EigenvalueAndLocalFBE.lean` | Section 5 operator & FBE geometry: symmetric `minEigenval` and Weyl perturbation bounds, curvature coercivity (Eq. (12)), local FBE minimality, projection attainment onto `𝒳*`, Eq. (23), and Eq. (22). |
 | `SuperlinearRate.lean` | Section 5 superlinear rate: Lemma 5.1 (`eventually_unit_ssnStep`), Proposition 5.1 (`eventually_gk_newton_eq`), `infDist_x_le_mul_infDist_y`, and Theorem 5.1 (`superlinear_convergence_of_localRegime`). |
 | `SuperlinearWitness.lean` | Section 5 joint non-vacuity witness (`exists_joint_nonvacuous_superlinear_witness` on `ℝ²` for `f(u) = ½ ‖u‖²`, `g(u) = ‖u‖₀`, non-stationary `y⁰`). |
 | `LqProximal.lean` | Section 5 `ℓ_q^q` (`0 ≤ λ`, `0 < q < 1`) variational theory: global regularity, prox-regularity (`isProxRegularAt_lqQuasiNormReg`), scalar threshold `lqJumpPoint`, `C²` inverse smoothness away from jumps, and `q = 1/2, 2/3` root identities. |
 | `LqExamples.lean` | Section 5 Proposition 5.2(i) and verification of `IsClusterProxModulusBounded`, `(C1)`, and `(C3)` for `λ ‖·‖_q^q` (`0 < q < 1`, plus `q = 1/2, 2/3` specializations). |
-| `FusedSeparableProx.lean` | Appendix A carriers (`prefixVec`, `onesVec`, `concatPrefix`, `fusedJumpCount`, `boxSet`, `fusedZeroBoxReg`) and Subsection A.2 (`\label{ass-proxBx}`, `\eqref{Hnexpress}`): dynamic programming, optimal changepoint partitions, and single-valuedness under partition & block uniqueness. |
-| `FusedZeroProx.lean` | Appendix A Subsection A.1: `\eqref{fusedl0-prox}`, `\eqref{Hfun}`, `\eqref{Ps-fun}`, Lemma A.1, Proposition A.1 (`\label{prop-Ps}` + `counterexample_prop_Ps_outside_box`), Algorithm 2, and Proposition A.2 single-valuedness equivalence. |
-| `FusedZeroProxRegular.lean` | Section 5 fused zero-norm regularizer `\eqref{exam-g}`(ii): `fusedZeroMatrixBoxReg`, `forwardDiffMatrix`, `fusedZeroBoxReg_eq_fusedZeroMatrixBoxReg`, global properties, `effSubspace`, unconditional `0`-prox-regularity, and `IsClusterProxModulusBounded`. |
-| `FusedZeroUniformBound.lean` | Self-contained proof of the uniform nonzero-magnitude lower bound `\eqref{eq-uniform-lb}` (`uniform_lb_fusedZeroMatrixBoxReg_ball`, `uniform_lb_pgMap_fusedZeroMatrixBoxReg`) with explicit `0 < λ`, `0 < λ₀` positivity guards. |
+| `FusedSeparableProx.lean` | Appendix A carriers (`prefixVec`, `onesVec`, `concatPrefix`, `fusedJumpCount`, `boxSet`, `fusedZeroBoxReg`) and Subsection A.2 (Assumption 5, Eq. (38)): dynamic programming, optimal changepoint partitions, and single-valuedness under partition & block uniqueness. |
+| `FusedZeroProx.lean` | Appendix A Subsection A.1: Eq. (34), Eq. (35), Eq. (36), Lemma A.1, Proposition A.1 (`changepointProfile_eq_iff_mem_activeRegion` + `counterexample_prop_Ps_outside_box`), Algorithm 2, and Proposition A.2 single-valuedness equivalence. |
+| `FusedZeroProxRegular.lean` | Section 5 fused zero-norm regularizer Eq. (31)(ii): `fusedZeroMatrixBoxReg`, `forwardDiffMatrix`, `fusedZeroBoxReg_eq_fusedZeroMatrixBoxReg`, global properties, `effSubspace`, unconditional `0`-prox-regularity, and `IsClusterProxModulusBounded`. |
+| `FusedZeroUniformBound.lean` | Self-contained proof of the uniform nonzero-magnitude lower bound Eq. (32) (`uniform_lb_fusedZeroMatrixBoxReg_ball`, `uniform_lb_pgMap_fusedZeroMatrixBoxReg`) with explicit `0 < λ`, `0 < λ₀` positivity guards. |
 | `FusedZeroExamples.lean` | Section 5 Proposition 5.2(ii) via local stabilization of `𝒮(x)` and orthogonal projection `proxSelection_fusedZeroMatrixBoxReg_eq_starProjection_nhds`, `(C1)`/`(C3)` verification, and `fusedZeroBoxReg` specializations. |
 
 ## Formalization Notes
@@ -85,10 +87,12 @@ repaired theorem below is proved under standard Lean axioms in `Papers/arxiv_250
    (`Papers.arxiv_2509_05765.counterexample_prop_proxmap_empty_subdiff` in `Preliminaries.lean`,
    and `Papers.arxiv_2509_05765.counterexample_wellDefined_empty_subdiff` in
    `AlgorithmWellDefined.lean` for Step (2a) at an arbitrary `x^0` with `\partial g(x^0) = \emptyset`).
-   Assuming `(innerLimitingSubdiff h xBar).Nonempty` repairs Proposition 2.1 and Proposition 2.2
-   (`exists_proxOp_singleValued_lipschitz_monotone_around`,
-   `exists_pgMap_singleValued_lipschitz_and_fderiv_fbe`), while every `PGSSN` iterate generated by
-   Step (1a) automatically satisfies `(innerLimitingSubdiff g (x k)).Nonempty` (`exists_pgSSNRun`).
+   Assuming `(innerLimitingSubdiff h xBar).Nonempty` repairs Proposition 2.1
+   (`exists_proxOp_singleValued_lipschitz_monotone_around`) and Proposition 2.2
+   (`exists_pgMap_singleValued_lipschitz_and_fderiv_fbe`, using local `IsProxRegularAt g xBar`
+   and `1 / L ≤ γ_g` matching `Final_version.tex:332-334`), while every `PGSSN` iterate
+   generated by Step (1a) automatically satisfies `(innerLimitingSubdiff g (x k)).Nonempty`
+   (`exists_pgSSNRun`).
 
 3. **Local prox-regularity modulus bound at cluster points (`Final_version.tex:622-626`, `arXiv:2509.05765v1`)**:
    Proposition 4.1(ii) applies [Themelis–Stella–Patrinos 2018, Theorem 4.7]
@@ -97,9 +101,11 @@ repaired theorem below is proved under standard Lean axioms in `Papers/arxiv_250
    `ClusterProperties.lean`, `Papers.arxiv_2509_05765.counterexample_prop_supp_modulus_ge_lTilde`
    exhibits a `PGSSN` run on `\mathbb{R}^1` satisfying Assumptions 1–3 with `0 \in \omega(x^0)` where
    `\mathcal{T}_*` fails to be locally single-valued and Lipschitz at `0` and `m_k \ge 1` for all `k`.
-   The repaired statements use `HasProxModulusLtAt` / `IsClusterProxModulusBounded` (`Defs.lean`),
-   which are verified unconditionally for both Section 5 regularizer families
-   (`isClusterProxModulusBounded_lqQuasiNormReg`, `isClusterProxModulusBounded_fusedZeroMatrixBoxReg`).
+   The repaired statements (Proposition 4.1(ii)–(iii) and downstream convergence theorems, while
+   Proposition 4.1(i) and (iv) hold unconditionally) use `HasProxModulusLtAt` /
+   `IsClusterProxModulusBounded` (`Defs.lean`), which are verified unconditionally for both
+   Section 5 regularizer families (`isClusterProxModulusBounded_lqQuasiNormReg`,
+   `isClusterProxModulusBounded_fusedZeroMatrixBoxReg`).
 
 4. **Right endpoint of the KL exponent interval in Theorem 4.1 (`Final_version.tex:654`, `701`, `arXiv:2509.05765v1`)**:
    Theorem 4.1 states `\theta \in [1/2, 1/(2 - \varrho)]`, while the

@@ -19,7 +19,7 @@ public import Papers.arxiv_2512_24196.Z4OneLeg
 # 1-Leg DT $\mathbb{Z}_2 \times \mathbb{Z}_2$-Vertex Formulas and Main Results (§4.4, §1)
 
 Formalization of Section 4.4, Section 1 (Theorems 1.1–1.2), and Theorem 2.20 of Yijie Lin, *"On the
-1-leg Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v1`), proved
+1-leg Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"* (`arXiv:2512.24196v2`), proved
 completely under standard Lean axioms:
 
 1. **Zero-leg specializations**:

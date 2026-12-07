@@ -1126,7 +1126,7 @@ theorem fastObject_isETwoStep {P V : Type*} [Fintype P] [DecidableEq P] [LinearO
     have hdisj : Disjoint ({p} : Finset P) E := Finset.disjoint_singleton_left.mpr hp
     refine ⟨syncObjRun ord Δ f e E {p} v p, syncObjRun_isEFaultySync hΔ hdisj v p, ?_,
       syncObjRun_isTwoStepFor hΔ hEc hdisj (Finset.mem_singleton_self p)⟩
-    refine ⟨?_, fun t q w hm => ?_⟩
+    refine ⟨⟨0, ?_⟩, fun t q w hm => ?_⟩
     · dsimp only [syncObjRun, syncObjEventsAt]; simp only [ite_true]
       exact List.mem_append_left _ (List.mem_append_right _ (List.mem_map.mpr
         ⟨p, (mem_procSubList_iff ord {p} p).mpr (Finset.mem_singleton_self p), rfl⟩))
@@ -1138,7 +1138,7 @@ theorem fastObject_isETwoStep {P V : Type*} [Fintype P] [DecidableEq P] [LinearO
           · obtain ⟨q', hq', heq⟩ := List.mem_map.mp h2
             injection heq with hqq hvw
             have hq_eq : q' = p := Finset.mem_singleton.mp ((mem_procSubList_iff ord {p} q').mp hq')
-            exact ⟨h0, hqq.symm.trans hq_eq, hvw.symm⟩
+            exact ⟨hqq.symm.trans hq_eq, hvw.symm⟩
         · obtain ⟨_, _, hc⟩ := List.mem_map.mp h3; cases hc
       · rcases List.mem_append.mp hm with h1 | h2
         · obtain ⟨_, _, hc⟩ := List.mem_map.mp h1; cases hc

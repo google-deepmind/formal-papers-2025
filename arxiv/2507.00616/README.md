@@ -1,5 +1,7 @@
 # Geometric Gaussian Approximations of Probability Distributions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of *Geometric Gaussian Approximations of Probability Distributions* by Nathaël Da Costa, Bálint Mucsányi, and Philipp Hennig (`arXiv:2507.00616v1`, submitted 2025-07-01).
 
 All theorems, definitions, constructions, and counterexamples are proved strictly inside `namespace Papers.arxiv_2507_00616` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero additional axioms.

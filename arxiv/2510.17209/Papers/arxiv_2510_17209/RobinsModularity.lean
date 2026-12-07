@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dandan Chen, Tianjian Xu, "On Bilateral
-   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v1),
-   https://arxiv.org/abs/2510.17209v1, SIGMA 22 (2026), 038, DOI:
+   Multiple Sums and Rogers-Ramanujan Type Identities", arXiv:2510.17209 (v5),
+   https://arxiv.org/abs/2510.17209v5, SIGMA 22 (2026), 038, DOI:
    https://doi.org/10.3842/SIGMA.2026.038 (10.3842/SIGMA.2026.038). Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -25,7 +25,7 @@ import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.ModularGroup
 
 This module proves Robins's modularity theorem (Theorem 2.1) for generalized Dedekind eta-products
 of level $N$ on the congruence subgroup $\Gamma_1(N)$, corresponding to Section 2.2 of Chen and Xu
-(*On Bilateral Multiple Sums and Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v1`,
+(*On Bilateral Multiple Sums and Rogers--Ramanujan Type Identities*, `arXiv:2510.17209v5`,
 SIGMA 22 (2026), 038):
 
 1. **Normalized $\Gamma_1(N)$ multiplier parity cancellation**:
@@ -52,7 +52,7 @@ SIGMA 22 (2026), 038):
 ## Source correspondence
 
 Corresponds to Theorem 2.1 (`\label{Thm-2.1}`, Robins 1994 Theorem 3) in Section 2.2 of
-`sigma26-038.tex` (`arXiv:2510.17209v1`, SIGMA 22 (2026), 038).
+`sigma26-038.tex` (`arXiv:2510.17209v5`, SIGMA 22 (2026), 038).
 -/
 
 public section

@@ -1,5 +1,7 @@
 # Model-free Dynamic Mode Adaptive Control using Matrix RLS
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record formula-display and indexing discrepancies identified while formalizing `arXiv:2505.11844v1` (*Model-free Dynamic Mode Adaptive Control using Matrix RLS* by Parham Oveissi and Ankit Goel), together with their amended formulations and counterexamples in `Papers.arxiv_2505_11844.MatrixRLS`.

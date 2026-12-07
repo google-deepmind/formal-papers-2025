@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renato Luis Garrido Cavalcante, Tomasz
    Piotrowski, Slawomir Stanczak, "Cellular, Cell-less, and Everything in Between: A Unified
-   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v1),
+   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v6),
    https://arxiv.org/abs/2507.23707. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ Formalization of Sections IV.A (`sect.impact`, Corollary 3 `cor.selfint`), IV.B
 (`sect.Zcompat`, convexity certificates from channel Z-compatibility), and IV.E
 (`subsect.sum`, weighted sum-rate maximization `eq.sumrate`, optimal power recovery, and
 Remark 7 `remark.design`, `scheduling.tex` lines 670–698 and
-727–746) of Cavalcante, Piotrowski, and Stańczak, `arXiv:2507.23707v1`.
+727–746) of Cavalcante, Piotrowski, and Stańczak, `arXiv:2507.23707v6`.
 
 ## Main declarations
 
@@ -68,7 +68,7 @@ Remark 7 `remark.design`, `scheduling.tex` lines 670–698 and
 
 ## Source correspondence
 
-* Source: `scheduling.tex` (`arXiv:2507.23707v1`).
+* Source: `scheduling.tex` (`arXiv:2507.23707v6`).
 * Section I.A (`sect.overview`), Eqs. (1)–(2) (`eq.utility`, `eq.maxmin`), Fig. 1 (`fig.maxmin`),
   Section IV.A (`sect.impact`), Corollary 3 (`cor.selfint`), Section IV.B (`sect.Zcompat`),
   Definition 6 (`def.ch_compatible`), Section IV.E (`subsect.sum`), Eq. (37) (`eq.sumrate`),

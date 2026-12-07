@@ -63,13 +63,25 @@ Maximum (Max) potential functions, and the Tweedie-scored step and argmax readou
   `Papers.arxiv_2508_12361.maxPotentialStep_le_exp`,
   `Papers.arxiv_2508_12361.maxPotentialStep_ge_exp`,
   `Papers.arxiv_2508_12361.differentiable_diffPotentialStep_lam`,
-  `Papers.arxiv_2508_12361.abs_deriv_diffPotentialStep_lam_le`: Diff and Max potentials,
+  `Papers.arxiv_2508_12361.abs_deriv_diffPotentialStep_lam_le`,
+  `Papers.arxiv_2508_12361.differentiable_maxPotentialStep_lam`,
+  `Papers.arxiv_2508_12361.abs_deriv_maxPotentialStep_lam_le`: Diff and Max potentials,
   telescoping product identities, uniform bounds, and smooth $\lambda$-dependence.
 - `Papers.arxiv_2508_12361.fsmcTweedieReward`,
   `Papers.arxiv_2508_12361.fsmcTweedieReward_zero`,
   `Papers.arxiv_2508_12361.fsmcBestParticle`,
   `Papers.arxiv_2508_12361.reward_fsmcBestParticle_ge`: F-SMC-A Tweedie reward and argmax
   readout.
+- `Papers.arxiv_2508_12361.tweedieDiffPotentialStep`,
+  `Papers.arxiv_2508_12361.tweedieDiffPotentialStepNorm`,
+  `Papers.arxiv_2508_12361.prod_tweedieDiffPotentialStep_eq_exp`,
+  `Papers.arxiv_2508_12361.tweedieMaxPotentialStep`,
+  `Papers.arxiv_2508_12361.prod_tweedieMaxPotentialStep_eq_exp`,
+  `Papers.arxiv_2508_12361.differentiable_tweedieDiffPotentialStep_lam`,
+  `Papers.arxiv_2508_12361.abs_deriv_tweedieDiffPotentialStep_lam_le`,
+  `Papers.arxiv_2508_12361.differentiable_tweedieMaxPotentialStep_lam`,
+  `Papers.arxiv_2508_12361.abs_deriv_tweedieMaxPotentialStep_lam_le`: Tweedie-evaluated
+  Diff and Max potentials matching Table 1 and Algorithm 1.
 
 ## Source correspondence
 
@@ -77,18 +89,29 @@ Maximum (Max) potential functions, and the Tweedie-scored step and argmax readou
   - Section 4.1, Eq. (4)–(8),
     Table 1: `GenerationStrategy`, `generatedSample`,
     `IsBudgetOptimalStrategy`, `AncestorTree`, `ancestorIndex`, `ancestralTrajectory`,
-    `dfsParentMap`, `topKIndices`, `groupedTopKIndices`, `smcSelectionKernel`.
+    `dfsParentMap`, `topKIndices`, `groupedTopKIndices`, `smcSelectionKernel`,
+    `not_exists_uniform_consistent_smcSelectionKernel_systematic`.
   - Section 4.2, Section 5.2, Appendix 4,
     and Algorithm 1: `IsFunnelSchedule`, `IsStrictFunnelSchedule`,
     `totalNFE`, `paperBenchmarkFunnelNFE_eq`, `adaptiveTemperature`, `fsmcTweedieReward`,
     `fsmcBestParticle`, `reward_fsmcBestParticle_ge`.
   - Section 4.3, Eq. (11)–(13), and Appendix 5: `diffPotentialStep`, `diffPotentialStepNorm`,
     `prod_diffPotentialStep_eq_exp`, `maxPotentialStep`, `prod_maxPotentialStep_eq_exp`,
-    positivity, uniform exponential bounds, and smooth $\lambda$-derivative bounds.
+    `tweedieDiffPotentialStep`, `tweedieMaxPotentialStep`, positivity, uniform exponential bounds,
+    and smooth $\lambda$-derivative bounds for both Diff and Max.
 
 ## Formalization Notes
 
-None.
+- Table 1 and Algorithm 1 specify evaluating stage rewards on the Tweedie denoised estimate
+  $\vec{x}_{0|t}$ (`fsmcTweedieReward`), whereas the display equations in the proof of Theorem 1
+  evaluate $r$ directly on noisy states $\vec{x}_t$ (and initialize Diff with $G_T^{(i)} = 1/N_T$).
+  Both the noisy-state formulations (`diffPotentialStep`, `diffPotentialStepNorm`,
+  `maxPotentialStep`) and the Tweedie-evaluated formulations (`tweedieDiffPotentialStep`,
+  `tweedieDiffPotentialStepNorm`, `tweedieMaxPotentialStep`) are formalized, and both satisfy the
+  same telescoping product identity because $\vec{x}_{0|0} = \vec{x}_0$ (`fsmcTweedieReward_zero`).
+- Unshuffled systematic resampling (`smcSelectionKernel .systematic`) is exact-mean unbiased
+  (`integral_resampledMean_smcSelectionKernel`) but fails uniform $L^2$-consistency across variable
+  population sizes (`not_exists_uniform_consistent_smcSelectionKernel_systematic`).
 -/
 
 public section
@@ -425,6 +448,13 @@ theorem isConsistentResamplingKernel_smcSelectionKernel_stratified (n m : ℕ) :
     ProbabilityTheory.IsConsistentResamplingKernel (smcSelectionKernel .stratified n m) 1 :=
   ProbabilityTheory.isConsistentResamplingKernel_stratified n m
 
+/-- Unshuffled systematic `smcSelectionKernel` fails uniform $L^2$-consistency across variable
+population sizes `(n, m)`. -/
+theorem not_exists_uniform_consistent_smcSelectionKernel_systematic :
+    ¬ ∃ C : ℝ, ∀ n m : ℕ,
+      ProbabilityTheory.IsConsistentResamplingKernel (smcSelectionKernel .systematic n m) C :=
+  ProbabilityTheory.not_exists_uniform_consistent_systematic
+
 /-- Every `smcSelectionKernel` (multinomial, stratified, or systematic) is exact-mean unbiased. -/
 theorem integral_resampledMean_smcSelectionKernel (scheme : SmcResamplingScheme) (n m : ℕ)
     (w : Convexity.StdSimplex ℝ≥0 (Fin (n + 1))) (φ : Fin (n + 1) → ℝ) :
@@ -562,6 +592,288 @@ end FunnelAndAdaptiveTemperature
 
 section PotentialsAndRegularity
 
+private def timeDiffPotentialStep {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) : ℝ :=
+  Fin.cases 1 (fun k : Fin T ↦
+    Real.exp (adaptiveTemperature lam T (T - (k.val + 1)) * R (T - (k.val + 1)) (x k.succ) -
+      adaptiveTemperature lam T (T - k.val) * R (T - k.val) (x k.castSucc))) s
+
+private def timeDiffPotentialTerm {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ)
+    (x : Fin (T + 1) → E) (m : ℕ) : ℝ :=
+  if hm : m < T + 1 then adaptiveTemperature lam T (T - m) * R (T - m) (x ⟨m, hm⟩) else 0
+
+private lemma prod_timeDiffPotentialStep_eq_exp {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) {T : ℕ}
+    (hT : 0 < T) (x : Fin (T + 1) → E) :
+    ∏ s : Fin (T + 1), timeDiffPotentialStep R lam T s x =
+      Real.exp (lam * R 0 (x (Fin.last T))) := by
+  rw [Fin.prod_univ_succ]
+  have h0 : timeDiffPotentialStep R lam T 0 x = 1 := rfl
+  rw [h0, one_mul]
+  have hstep (k : Fin T) : timeDiffPotentialStep R lam T k.succ x =
+      Real.exp (timeDiffPotentialTerm R lam T x (k.val + 1) -
+        timeDiffPotentialTerm R lam T x k.val) := by
+    have h1 : timeDiffPotentialTerm R lam T x (k.val + 1) =
+        adaptiveTemperature lam T (T - (k.val + 1)) * R (T - (k.val + 1)) (x k.succ) := by
+      rw [timeDiffPotentialTerm]; split_ifs with hlt <;> [rfl; omega]
+    have hk : timeDiffPotentialTerm R lam T x k.val =
+        adaptiveTemperature lam T (T - k.val) * R (T - k.val) (x k.castSucc) := by
+      rw [timeDiffPotentialTerm]; split_ifs with hlt <;> [rfl; omega]
+    change Real.exp _ = _; rw [h1, hk]
+  simp_rw [hstep, ← Real.exp_sum]
+  rw [Fin.sum_univ_eq_sum_range (fun k : ℕ ↦
+      timeDiffPotentialTerm R lam T x (k + 1) - timeDiffPotentialTerm R lam T x k),
+    Finset.sum_range_sub]
+  congr 1
+  have hT_eq : timeDiffPotentialTerm R lam T x T = lam * R 0 (x (Fin.last T)) := by
+    simp [timeDiffPotentialTerm, adaptiveTemperature_zero lam hT, Fin.last]
+  have h0_eq : timeDiffPotentialTerm R lam T x 0 = 0 := by simp [timeDiffPotentialTerm]
+  rw [hT_eq, h0_eq, sub_zero]
+
+private lemma timeDiffPotentialStep_pos {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) : 0 < timeDiffPotentialStep R lam T s x := by
+  refine Fin.cases zero_lt_one (fun _ ↦ Real.exp_pos _) s
+
+private lemma timeDiffPotentialStep_bounds {E : Type*} {R : ℕ → E → ℝ} {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ t y, |R t y| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    Real.exp (-(2 * |lam| * M)) ≤ timeDiffPotentialStep R lam T s x ∧
+      timeDiffPotentialStep R lam T s x ≤ Real.exp (2 * |lam| * M) := by
+  refine Fin.cases ⟨Real.exp_le_one_iff.mpr (by nlinarith [abs_nonneg lam]),
+      Real.one_le_exp (by positivity)⟩ (fun k ↦ ?_) s
+  have h1 : |adaptiveTemperature lam T (T - (k.val + 1)) * R (T - (k.val + 1)) (x k.succ)| ≤
+      |lam| * M := by
+    rw [abs_mul]
+    exact mul_le_mul (abs_adaptiveTemperature_le lam T _) (hM _ _) (abs_nonneg _) (abs_nonneg _)
+  have h2 : |adaptiveTemperature lam T (T - k.val) * R (T - k.val) (x k.castSucc)| ≤
+      |lam| * M := by
+    rw [abs_mul]
+    exact mul_le_mul (abs_adaptiveTemperature_le lam T _) (hM _ _) (abs_nonneg _) (abs_nonneg _)
+  have habs : |adaptiveTemperature lam T (T - (k.val + 1)) * R (T - (k.val + 1)) (x k.succ) -
+      adaptiveTemperature lam T (T - k.val) * R (T - k.val) (x k.castSucc)| ≤ 2 * |lam| * M :=
+    (abs_sub _ _).trans (by linarith)
+  exact ⟨Real.exp_le_exp.mpr (abs_le.mp habs).1, Real.exp_le_exp.mpr (abs_le.mp habs).2⟩
+
+private def timeDiffStepCoeff {E : Type*} (R : ℕ → E → ℝ) (T : ℕ) (k : Fin T)
+    (x : Fin (T + 1) → E) : ℝ :=
+  (((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) * R (T - (k.val + 1)) (x k.succ) -
+    ((k.val : ℝ) / (T : ℝ)) * R (T - k.val) (x k.castSucc)
+
+private lemma timeDiffPotentialStep_succ_eq_exp_mul {E : Type*} (R : ℕ → E → ℝ) (T : ℕ)
+    (k : Fin T) (x : Fin (T + 1) → E) (lam : ℝ) :
+    timeDiffPotentialStep R lam T k.succ x = Real.exp (timeDiffStepCoeff R T k x * lam) := by
+  change Real.exp _ = _
+  rw [adaptiveTemperature_def, adaptiveTemperature_def,
+    Nat.sub_sub_self (by omega : k.val + 1 ≤ T), Nat.sub_sub_self (by omega : k.val ≤ T)]
+  dsimp only [timeDiffStepCoeff]; congr 1; ring
+
+private lemma differentiable_timeDiffPotentialStep_lam {E : Type*} (R : ℕ → E → ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    Differentiable ℝ (fun lam ↦ timeDiffPotentialStep R lam T s x) := by
+  refine Fin.cases (differentiable_const 1) (fun k ↦ ?_) s
+  simp_rw [timeDiffPotentialStep_succ_eq_exp_mul]
+  exact Real.differentiable_exp.comp (differentiable_id.const_mul (timeDiffStepCoeff R T k x))
+
+private lemma abs_deriv_timeDiffPotentialStep_lam_le {E : Type*} {R : ℕ → E → ℝ} {M : ℝ}
+    (hM0 : 0 ≤ M) (hM : ∀ t y, |R t y| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
+    (x : Fin (T + 1) → E) :
+    |deriv (fun μ ↦ timeDiffPotentialStep R μ T s x) lam| ≤ 2 * M * Real.exp (2 * |lam| * M) := by
+  refine Fin.cases ?_ (fun k ↦ ?_) s
+  · have h0 : (fun μ ↦ timeDiffPotentialStep R μ T 0 x) = fun _ ↦ 1 := rfl
+    rw [h0]; simp only [deriv_const', abs_zero]; positivity
+  simp_rw [timeDiffPotentialStep_succ_eq_exp_mul]
+  set coeff := timeDiffStepCoeff R T k x
+  have hderiv : deriv (fun μ ↦ Real.exp (coeff * μ)) lam = Real.exp (coeff * lam) * coeff :=
+    ((Real.hasDerivAt_exp (coeff * lam)).comp lam
+      (by simpa using (hasDerivAt_id lam).const_mul coeff)).deriv
+  have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt k.isLt)
+  have hfrac1 : (((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) ≤ 1 :=
+    (div_le_one hT_pos).mpr (Nat.cast_le.mpr (by omega))
+  have hfrac0 : ((k.val : ℝ) / (T : ℝ)) ≤ 1 :=
+    (div_le_one hT_pos).mpr (Nat.cast_le.mpr (by omega))
+  have hcoeff_abs : |coeff| ≤ 2 * M := by
+    dsimp only [coeff, timeDiffStepCoeff]
+    have ha1 : |(((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) * R (T - (k.val + 1)) (x k.succ)| ≤ M := by
+      rw [abs_mul, abs_of_nonneg (by positivity), ← one_mul M]
+      exact mul_le_mul hfrac1 (hM _ _) (abs_nonneg _) zero_le_one
+    have ha2 : |((k.val : ℝ) / (T : ℝ)) * R (T - k.val) (x k.castSucc)| ≤ M := by
+      rw [abs_mul, abs_of_nonneg (by positivity), ← one_mul M]
+      exact mul_le_mul hfrac0 (hM _ _) (abs_nonneg _) zero_le_one
+    exact (abs_sub _ _).trans (by linarith)
+  have hexp_le : Real.exp (coeff * lam) ≤ Real.exp (2 * |lam| * M) := by
+    refine Real.exp_le_exp.mpr ((le_abs_self _).trans ?_)
+    rw [abs_mul]
+    calc |coeff| * |lam| ≤ (2 * M) * |lam| := mul_le_mul_of_nonneg_right hcoeff_abs (abs_nonneg lam)
+      _ = 2 * |lam| * M := by ring
+  rw [hderiv, abs_mul, abs_of_pos (Real.exp_pos _)]
+  calc Real.exp (coeff * lam) * |coeff| ≤ Real.exp (2 * |lam| * M) * (2 * M) :=
+        mul_le_mul hexp_le hcoeff_abs (abs_nonneg _) (Real.exp_pos _).le
+    _ = 2 * M * Real.exp (2 * |lam| * M) := by ring
+
+private def timeMaxRewardPrefix {E : Type*} (R : ℕ → E → ℝ) (T : ℕ) (x : Fin (T + 1) → E)
+    (m : ℕ) (hm : 1 ≤ m) : ℝ :=
+  (Finset.Icc 1 m).sup' (Finset.nonempty_Icc.mpr hm)
+    (fun j ↦ if hj : j < T + 1 then R (T - j) (x ⟨j, hj⟩) else 0)
+
+private def timeMaxRawCoeff {E : Type*} (R : ℕ → E → ℝ) (T : ℕ) (s : Fin (T + 1))
+    (x : Fin (T + 1) → E) : ℝ :=
+  if h0 : s = 0 then 0
+  else timeMaxRewardPrefix R T x s.val (Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0))
+
+private def timeMaxPotentialRawStep {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) : ℝ :=
+  if h0 : s = 0 then 1
+  else Real.exp (lam * timeMaxRewardPrefix R T x s.val (Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0)))
+
+private def timeMaxPotentialStep {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
+    (x : Fin (T + 1) → E) : ℝ :=
+  if s = 0 then 1
+  else if s = Fin.last T then
+    Real.exp (lam * R 0 (x (Fin.last T))) /
+      ∏ u ∈ Finset.univ.erase (Fin.last T), timeMaxPotentialRawStep R lam T u x
+  else timeMaxPotentialRawStep R lam T s x
+
+private def timeMaxStepCoeff {E : Type*} (R : ℕ → E → ℝ) (T : ℕ) (s : Fin (T + 1))
+    (x : Fin (T + 1) → E) : ℝ :=
+  if s = 0 then 0
+  else if s = Fin.last T then
+    R 0 (x (Fin.last T)) - ∑ u ∈ Finset.univ.erase (Fin.last T), timeMaxRawCoeff R T u x
+  else timeMaxRawCoeff R T s x
+
+private lemma timeMaxPotentialRawStep_eq_exp_mul {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    timeMaxPotentialRawStep R lam T s x = Real.exp (timeMaxRawCoeff R T s x * lam) := by
+  dsimp only [timeMaxPotentialRawStep, timeMaxRawCoeff]
+  split_ifs <;> [simp; rw [mul_comm]]
+
+private lemma timeMaxPotentialStep_eq_exp_mul {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    timeMaxPotentialStep R lam T s x = Real.exp (timeMaxStepCoeff R T s x * lam) := by
+  dsimp only [timeMaxPotentialStep, timeMaxStepCoeff]
+  split_ifs with h0 hlast
+  · simp
+  · have hprod : ∏ u ∈ Finset.univ.erase (Fin.last T), timeMaxPotentialRawStep R lam T u x =
+        Real.exp ((∑ u ∈ Finset.univ.erase (Fin.last T), timeMaxRawCoeff R T u x) * lam) := by
+      simp_rw [timeMaxPotentialRawStep_eq_exp_mul, ← Real.exp_sum, Finset.sum_mul]
+    rw [hprod, ← Real.exp_sub]; congr 1; ring
+  · exact timeMaxPotentialRawStep_eq_exp_mul R lam T s x
+
+private lemma abs_timeMaxRewardPrefix_le {E : Type*} {R : ℕ → E → ℝ} {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ t y, |R t y| ≤ M) (T : ℕ) (x : Fin (T + 1) → E) (m : ℕ) (hm : 1 ≤ m) :
+    |timeMaxRewardPrefix R T x m hm| ≤ M := by
+  rw [abs_le]
+  refine ⟨?_, Finset.sup'_le _ _ fun j _ ↦ ?_⟩
+  · have h1 : -M ≤ if hj : 1 < T + 1 then R (T - 1) (x ⟨1, hj⟩) else 0 := by
+      split_ifs with hj
+      · exact (abs_le.mp (hM _ _)).1
+      · linarith
+    exact h1.trans (Finset.le_sup'
+      (fun j ↦ if hj : j < T + 1 then R (T - j) (x ⟨j, hj⟩) else 0)
+      (Finset.mem_Icc.mpr ⟨le_rfl, hm⟩))
+  · split_ifs with hj
+    · exact (abs_le.mp (hM _ _)).2
+    · exact hM0
+
+private lemma abs_timeMaxStepCoeff_le {E : Type*} {R : ℕ → E → ℝ} {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ t y, |R t y| ≤ M) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    |timeMaxStepCoeff R T s x| ≤ (T : ℝ) * M := by
+  have hraw : ∀ u : Fin (T + 1), |timeMaxRawCoeff R T u x| ≤ M := fun u ↦ by
+    dsimp only [timeMaxRawCoeff]; split_ifs
+    · simpa using hM0
+    · exact abs_timeMaxRewardPrefix_le hM0 hM T x u.val _
+  dsimp only [timeMaxStepCoeff]
+  split_ifs with h0 hlast
+  · rw [abs_zero]; positivity
+  · have hT_pos : 0 < T := Nat.pos_of_ne_zero fun hT0 ↦ h0 (by rw [hlast, hT0]; rfl)
+    cases T with
+    | zero => exact absurd hT_pos (Nat.lt_irrefl 0)
+    | succ T' =>
+        have h0_mem : (0 : Fin (T' + 2)) ∈ Finset.univ.erase (Fin.last (T' + 1)) := by
+          refine Finset.mem_erase.mpr ⟨fun h ↦ ?_, Finset.mem_univ _⟩
+          have : (0 : ℕ) = T' + 1 := congrArg Fin.val h; omega
+        let S := (Finset.univ.erase (Fin.last (T' + 1))).erase 0
+        have hsum : ∑ u ∈ Finset.univ.erase (Fin.last (T' + 1)), timeMaxRawCoeff R (T' + 1) u x =
+            ∑ u ∈ S, timeMaxRawCoeff R (T' + 1) u x := by
+          rw [← Finset.add_sum_erase _ _ h0_mem]; simp [timeMaxRawCoeff, S]
+        have hcard : S.card = T' := by simp [S, Finset.card_erase_of_mem h0_mem]
+        have hsum_abs : |∑ u ∈ S, timeMaxRawCoeff R (T' + 1) u x| ≤ (T' : ℝ) * M := by
+          calc |∑ u ∈ S, timeMaxRawCoeff R (T' + 1) u x|
+            _ ≤ ∑ u ∈ S, |timeMaxRawCoeff R (T' + 1) u x| := Finset.abs_sum_le_sum_abs _ _
+            _ ≤ ∑ _u ∈ S, M := Finset.sum_le_sum fun u _ ↦ hraw u
+            _ = (T' : ℝ) * M := by simp [hcard]
+        rw [hsum]
+        calc |R 0 (x (Fin.last (T' + 1))) - ∑ u ∈ S, timeMaxRawCoeff R (T' + 1) u x|
+          _ ≤ |R 0 (x (Fin.last (T' + 1)))| + |∑ u ∈ S, timeMaxRawCoeff R (T' + 1) u x| :=
+              abs_sub _ _
+          _ ≤ M + (T' : ℝ) * M := add_le_add (hM _ _) hsum_abs
+          _ = ((T' + 1 : ℕ) : ℝ) * M := by push_cast; ring
+  · have hTs : s.val < T := lt_of_le_of_ne (Nat.lt_succ_iff.mp s.isLt) (Fin.val_ne_of_ne hlast)
+    have hT1 : (1 : ℝ) ≤ (T : ℝ) := by exact_mod_cast Nat.succ_le_of_lt (Nat.zero_lt_of_lt hTs)
+    exact (hraw s).trans (by nlinarith)
+
+private lemma timeMaxPotentialStep_pos {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) : 0 < timeMaxPotentialStep R lam T s x := by
+  rw [timeMaxPotentialStep_eq_exp_mul]; exact Real.exp_pos _
+
+private lemma timeMaxPotentialStep_bounds {E : Type*} {R : ℕ → E → ℝ} {M : ℝ} (hM0 : 0 ≤ M)
+    (hM : ∀ t y, |R t y| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    Real.exp (-((T : ℝ) * |lam| * M)) ≤ timeMaxPotentialStep R lam T s x ∧
+      timeMaxPotentialStep R lam T s x ≤ Real.exp ((T : ℝ) * |lam| * M) := by
+  rw [timeMaxPotentialStep_eq_exp_mul]
+  have habs : |timeMaxStepCoeff R T s x * lam| ≤ (T : ℝ) * |lam| * M := by
+    rw [abs_mul]
+    calc |timeMaxStepCoeff R T s x| * |lam| ≤ ((T : ℝ) * M) * |lam| :=
+          mul_le_mul_of_nonneg_right (abs_timeMaxStepCoeff_le hM0 hM T s x) (abs_nonneg lam)
+      _ = (T : ℝ) * |lam| * M := by ring
+  exact ⟨Real.exp_le_exp.mpr (abs_le.mp habs).1, Real.exp_le_exp.mpr (abs_le.mp habs).2⟩
+
+private lemma prod_timeMaxPotentialStep_eq_exp {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) {T : ℕ}
+    (hT : 0 < T) (x : Fin (T + 1) → E) :
+    ∏ s : Fin (T + 1), timeMaxPotentialStep R lam T s x =
+      Real.exp (lam * R 0 (x (Fin.last T))) := by
+  have hlast0 : (Fin.last T : Fin (T + 1)) ≠ 0 := fun h ↦ by
+    have : T = 0 := congrArg Fin.val h; omega
+  have hsub : ∀ u ∈ Finset.univ.erase (Fin.last T),
+      timeMaxPotentialStep R lam T u x = timeMaxPotentialRawStep R lam T u x := fun u hu ↦ by
+    by_cases hu0 : u = 0
+    · subst hu0; simp [timeMaxPotentialStep, timeMaxPotentialRawStep]
+    · simp [timeMaxPotentialStep, hu0, Finset.ne_of_mem_erase hu]
+  have hlast : timeMaxPotentialStep R lam T (Fin.last T) x =
+      Real.exp (lam * R 0 (x (Fin.last T))) /
+        ∏ u ∈ Finset.univ.erase (Fin.last T), timeMaxPotentialStep R lam T u x := by
+    simp only [timeMaxPotentialStep, hlast0, ↓reduceIte]
+    congr 1; exact (Finset.prod_congr rfl hsub).symm
+  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (Fin.last T)), hlast]
+  have hprod_pos : 0 < ∏ u ∈ Finset.univ.erase (Fin.last T), timeMaxPotentialStep R lam T u x :=
+    Finset.prod_pos fun u _ ↦ timeMaxPotentialStep_pos R lam T u x
+  exact div_mul_cancel₀ _ hprod_pos.ne'
+
+private lemma differentiable_timeMaxPotentialStep_lam {E : Type*} (R : ℕ → E → ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    Differentiable ℝ (fun lam ↦ timeMaxPotentialStep R lam T s x) := by
+  simp_rw [timeMaxPotentialStep_eq_exp_mul]
+  exact Real.differentiable_exp.comp (differentiable_id.const_mul (timeMaxStepCoeff R T s x))
+
+private lemma abs_deriv_timeMaxPotentialStep_lam_le {E : Type*} {R : ℕ → E → ℝ} {M : ℝ}
+    (hM0 : 0 ≤ M) (hM : ∀ t y, |R t y| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
+    (x : Fin (T + 1) → E) :
+    |deriv (fun μ ↦ timeMaxPotentialStep R μ T s x) lam| ≤
+      (T : ℝ) * M * Real.exp ((T : ℝ) * |lam| * M) := by
+  simp_rw [timeMaxPotentialStep_eq_exp_mul]
+  set coeff := timeMaxStepCoeff R T s x
+  have hderiv : deriv (fun μ ↦ Real.exp (coeff * μ)) lam = Real.exp (coeff * lam) * coeff :=
+    ((Real.hasDerivAt_exp (coeff * lam)).comp lam
+      (by simpa using (hasDerivAt_id lam).const_mul coeff)).deriv
+  have hcoeff_abs : |coeff| ≤ (T : ℝ) * M := abs_timeMaxStepCoeff_le hM0 hM T s x
+  have hexp_le : Real.exp (coeff * lam) ≤ Real.exp ((T : ℝ) * |lam| * M) := by
+    refine Real.exp_le_exp.mpr ((le_abs_self _).trans ?_)
+    rw [abs_mul]
+    calc |coeff| * |lam| ≤ ((T : ℝ) * M) * |lam| :=
+          mul_le_mul_of_nonneg_right hcoeff_abs (abs_nonneg lam)
+      _ = (T : ℝ) * |lam| * M := by ring
+  rw [hderiv, abs_mul, abs_of_pos (Real.exp_pos _)]
+  calc Real.exp (coeff * lam) * |coeff| ≤ Real.exp ((T : ℝ) * |lam| * M) * ((T : ℝ) * M) :=
+        mul_le_mul hexp_le hcoeff_abs (abs_nonneg _) (Real.exp_pos _).le
+    _ = (T : ℝ) * M * Real.exp ((T : ℝ) * |lam| * M) := by ring
+
 /-- Step-wise Difference (Diff) potential along a reverse trajectory `x : Fin (T + 1) → E`: `1` at
 `s = 0`, and $\exp(\lambda_{T - (k+1)} r(\vec{x}_{T-(k+1)}, \mathbf{c}) -
 \lambda_{T - k} r(\vec{x}_{T-k}, \mathbf{c}))$ at `s = k.succ`. -/
@@ -606,9 +918,10 @@ theorem diffPotentialStepNorm_succ {E c : Type*} (N : ℕ → ℕ) (r : E → c 
     diffPotentialStepNorm N r lam T k.succ x prompt =
       diffPotentialStep r lam T k.succ x prompt := rfl
 
-private def diffPotentialTerm {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ)
-    (x : Fin (T + 1) → E) (prompt : c) (m : ℕ) : ℝ :=
-  if hm : m < T + 1 then adaptiveTemperature lam T (T - m) * r (x ⟨m, hm⟩) prompt else 0
+private lemma diffPotentialStep_eq_time {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    diffPotentialStep r lam T s x prompt =
+      timeDiffPotentialStep (fun _ y ↦ r y prompt) lam T s x := rfl
 
 /-- Telescoping product identity for the Difference potential: for `0 < T`,
 $\prod_{s=0}^T G^{\mathrm{Diff}}_s(\vec{x}, \mathbf{c}) = \exp(\lambda r(\vec{x}_0, \mathbf{c}))$.
@@ -617,26 +930,8 @@ theorem prod_diffPotentialStep_eq_exp {E c : Type*} (r : E → c → ℝ) (lam :
     (hT : 0 < T) (x : Fin (T + 1) → E) (prompt : c) :
     ∏ s : Fin (T + 1), diffPotentialStep r lam T s x prompt =
       Real.exp (lam * r (x (Fin.last T)) prompt) := by
-  rw [Fin.prod_univ_succ, diffPotentialStep_zero, one_mul]
-  have hstep (k : Fin T) : diffPotentialStep r lam T k.succ x prompt =
-      Real.exp (diffPotentialTerm r lam T x prompt (k.val + 1) -
-        diffPotentialTerm r lam T x prompt k.val) := by
-    have h1 : diffPotentialTerm r lam T x prompt (k.val + 1) =
-        adaptiveTemperature lam T (T - (k.val + 1)) * r (x k.succ) prompt := by
-      rw [diffPotentialTerm]; split_ifs with hlt <;> [rfl; omega]
-    have h0 : diffPotentialTerm r lam T x prompt k.val =
-        adaptiveTemperature lam T (T - k.val) * r (x k.castSucc) prompt := by
-      rw [diffPotentialTerm]; split_ifs with hlt <;> [rfl; omega]
-    rw [diffPotentialStep_succ, h1, h0]
-  simp_rw [hstep, ← Real.exp_sum]
-  rw [Fin.sum_univ_eq_sum_range (fun k : ℕ ↦
-      diffPotentialTerm r lam T x prompt (k + 1) - diffPotentialTerm r lam T x prompt k),
-    Finset.sum_range_sub]
-  congr 1
-  have hT_eq : diffPotentialTerm r lam T x prompt T = lam * r (x (Fin.last T)) prompt := by
-    simp [diffPotentialTerm, adaptiveTemperature_zero lam hT, Fin.last]
-  have h0_eq : diffPotentialTerm r lam T x prompt 0 = 0 := by simp [diffPotentialTerm]
-  rw [hT_eq, h0_eq, sub_zero]
+  simp_rw [diffPotentialStep_eq_time]
+  exact prod_timeDiffPotentialStep_eq_exp (fun _ y ↦ r y prompt) lam hT x
 
 /-- Telescoping product identity for `diffPotentialStepNorm`. -/
 theorem prod_diffPotentialStepNorm_eq_exp {E c : Type*} (N : ℕ → ℕ) (r : E → c → ℝ) (lam : ℝ)
@@ -649,16 +944,9 @@ theorem prod_diffPotentialStepNorm_eq_exp {E c : Type*} (N : ℕ → ℕ) (r : E
   rw [Fin.prod_univ_succ, diffPotentialStepNorm_zero, hprod_succ,
     prod_diffPotentialStep_eq_exp r lam hT x prompt]
 
-private def maxRewardPrefix {E c : Type*} (r : E → c → ℝ) (T : ℕ) (x : Fin (T + 1) → E)
-    (prompt : c) (m : ℕ) (hm : 1 ≤ m) : ℝ :=
-  (Finset.Icc 1 m).sup' (Finset.nonempty_Icc.mpr hm)
-    (fun j ↦ if hj : j < T + 1 then r (x ⟨j, hj⟩) prompt else 0)
-
 private def maxPotentialRawStep {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ)
     (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) : ℝ :=
-  if h0 : s = 0 then 1
-  else Real.exp
-    (lam * maxRewardPrefix r T x prompt s.val (Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0)))
+  timeMaxPotentialRawStep (fun _ y ↦ r y prompt) lam T s x
 
 /-- Step-wise Maximum (Max) potential along a reverse trajectory `x : Fin (T + 1) → E`: `1` at
 `s = 0`, $\exp(\lambda \max_{1 \le j \le s} r(\vec{x}_{T-j}, \mathbf{c}))$ for `0 < s < T`, and
@@ -685,14 +973,13 @@ theorem maxPotentialStep_of_pos_of_ne_last {E c : Type*} (r : E → c → ℝ) (
       Real.exp (lam * (Finset.Icc 1 s.val).sup' (Finset.nonempty_Icc.mpr hs0)
         (fun j ↦ if hj : j < T + 1 then r (x ⟨j, hj⟩) prompt else 0)) := by
   have hs0' : s ≠ 0 := Fin.ne_of_val_ne hs0.ne'
-  simp [maxPotentialStep, maxPotentialRawStep, maxRewardPrefix, hs0', hslast]
+  simp [maxPotentialStep, maxPotentialRawStep, timeMaxPotentialRawStep,
+    timeMaxRewardPrefix, hs0', hslast]
 
-private lemma maxPotentialStep_eq_raw_of_ne_last {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ)
-    {s : Fin (T + 1)} (hslast : s ≠ Fin.last T) (x : Fin (T + 1) → E) (prompt : c) :
-    maxPotentialStep r lam T s x prompt = maxPotentialRawStep r lam T s x prompt := by
-  by_cases hs0 : s = 0
-  · subst hs0; simp [maxPotentialStep, maxPotentialRawStep]
-  · simp [maxPotentialStep, hs0, hslast]
+private lemma maxPotentialStep_eq_time {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    maxPotentialStep r lam T s x prompt =
+      timeMaxPotentialStep (fun _ y ↦ r y prompt) lam T s x := rfl
 
 /-- Terminal renormalization formula for `maxPotentialStep` at `s = Fin.last T` (`0 < T`). -/
 theorem maxPotentialStep_last {E c : Type*} (r : E → c → ℝ) (lam : ℝ) {T : ℕ} (hT : 0 < T)
@@ -704,13 +991,10 @@ theorem maxPotentialStep_last {E c : Type*} (r : E → c → ℝ) (lam : ℝ) {T
     have : T = 0 := congrArg Fin.val h; omega
   simp only [maxPotentialStep, hlast0, ↓reduceIte]
   congr 1
-  exact Finset.prod_congr rfl fun u hu ↦
-    (maxPotentialStep_eq_raw_of_ne_last r lam T (Finset.ne_of_mem_erase hu) x prompt).symm
-
-private lemma maxPotentialRawStep_pos {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ)
-    (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
-    0 < maxPotentialRawStep r lam T s x prompt := by
-  dsimp only [maxPotentialRawStep]; split_ifs <;> [exact zero_lt_one; exact Real.exp_pos _]
+  refine Finset.prod_congr rfl fun u hu ↦ ?_
+  by_cases hu0 : u = 0
+  · subst hu0; simp [maxPotentialRawStep, timeMaxPotentialRawStep]
+  · simp [hu0, Finset.ne_of_mem_erase hu]
 
 /-- Product identity for the Maximum potential: for `0 < T`,
 $\prod_{s=0}^T G^{\mathrm{Max}}_s(\vec{x}, \mathbf{c}) = \exp(\lambda r(\vec{x}_0, \mathbf{c}))$.
@@ -719,218 +1003,52 @@ theorem prod_maxPotentialStep_eq_exp {E c : Type*} (r : E → c → ℝ) (lam : 
     (x : Fin (T + 1) → E) (prompt : c) :
     ∏ s : Fin (T + 1), maxPotentialStep r lam T s x prompt =
       Real.exp (lam * r (x (Fin.last T)) prompt) := by
-  rw [← Finset.mul_prod_erase Finset.univ _ (Finset.mem_univ (Fin.last T)),
-    maxPotentialStep_last r lam hT x prompt]
-  have hprod_pos :
-      0 < ∏ u ∈ Finset.univ.erase (Fin.last T), maxPotentialStep r lam T u x prompt := by
-    refine Finset.prod_pos fun u hu ↦ ?_
-    rw [maxPotentialStep_eq_raw_of_ne_last r lam T (Finset.ne_of_mem_erase hu) x prompt]
-    exact maxPotentialRawStep_pos r lam T u x prompt
-  exact div_mul_cancel₀ _ hprod_pos.ne'
+  simp_rw [maxPotentialStep_eq_time]
+  exact prod_timeMaxPotentialStep_eq_exp (fun _ y ↦ r y prompt) lam hT x
 
 /-- Strict positivity of every Difference potential factor. -/
 theorem diffPotentialStep_pos {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
     (x : Fin (T + 1) → E) (prompt : c) : 0 < diffPotentialStep r lam T s x prompt := by
-  refine Fin.cases zero_lt_one (fun k ↦ ?_) s
-  rw [diffPotentialStep_succ]; exact Real.exp_pos _
+  rw [diffPotentialStep_eq_time]; exact timeDiffPotentialStep_pos _ lam T s x
 
 /-- Strict positivity of every Maximum potential factor. -/
 theorem maxPotentialStep_pos {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
-    (x : Fin (T + 1) → E) (prompt : c) : 0 < maxPotentialStep r lam T s x prompt := by
-  by_cases hslast : s = Fin.last T
-  · subst hslast
-    cases T with
-    | zero => simp [maxPotentialStep]
-    | succ T' =>
-        rw [maxPotentialStep_last r lam (Nat.succ_pos T') x prompt]
-        refine div_pos (Real.exp_pos _) (Finset.prod_pos fun u hu ↦ ?_)
-        rw [maxPotentialStep_eq_raw_of_ne_last r lam (T' + 1) (Finset.ne_of_mem_erase hu) x prompt]
-        exact maxPotentialRawStep_pos r lam (T' + 1) u x prompt
-  · rw [maxPotentialStep_eq_raw_of_ne_last r lam T hslast x prompt]
-    exact maxPotentialRawStep_pos r lam T s x prompt
-
-private lemma abs_diffPotentialExponent_le {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
-    (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (k : Fin T) (x : Fin (T + 1) → E) :
-    |adaptiveTemperature lam T (T - (k.val + 1)) * r (x k.succ) prompt -
-      adaptiveTemperature lam T (T - k.val) * r (x k.castSucc) prompt| ≤ 2 * |lam| * M := by
-  have h1 : |adaptiveTemperature lam T (T - (k.val + 1)) * r (x k.succ) prompt| ≤ |lam| * M := by
-    rw [abs_mul]
-    exact mul_le_mul (abs_adaptiveTemperature_le lam T _) (hM _) (abs_nonneg _) (abs_nonneg _)
-  have h2 : |adaptiveTemperature lam T (T - k.val) * r (x k.castSucc) prompt| ≤ |lam| * M := by
-    rw [abs_mul]
-    exact mul_le_mul (abs_adaptiveTemperature_le lam T _) (hM _) (abs_nonneg _) (abs_nonneg _)
-  calc |adaptiveTemperature lam T (T - (k.val + 1)) * r (x k.succ) prompt -
-          adaptiveTemperature lam T (T - k.val) * r (x k.castSucc) prompt|
-    _ ≤ |adaptiveTemperature lam T (T - (k.val + 1)) * r (x k.succ) prompt| +
-          |adaptiveTemperature lam T (T - k.val) * r (x k.castSucc) prompt| := abs_sub _ _
-    _ ≤ |lam| * M + |lam| * M := add_le_add h1 h2
-    _ = 2 * |lam| * M := by ring
+    (x : Fin (T + 1) → E) (prompt : c) : 0 < maxPotentialStep r lam T s x prompt :=
+  timeMaxPotentialStep_pos _ lam T s x
 
 /-- Uniform upper bound on `diffPotentialStep` when the reward is bounded by `M ≥ 0`. -/
 theorem diffPotentialStep_le_exp {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
     (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
     (x : Fin (T + 1) → E) :
-    diffPotentialStep r lam T s x prompt ≤ Real.exp (2 * |lam| * M) := by
-  refine Fin.cases (Real.one_le_exp (by positivity)) (fun k ↦ ?_) s
-  rw [diffPotentialStep_succ]
-  exact Real.exp_le_exp.mpr ((le_abs_self _).trans (abs_diffPotentialExponent_le hM lam T k x))
+    diffPotentialStep r lam T s x prompt ≤ Real.exp (2 * |lam| * M) :=
+  (timeDiffPotentialStep_bounds hM0 (fun _ y ↦ hM y) lam T s x).2
 
 /-- Uniform lower bound on `diffPotentialStep` when the reward is bounded by `M ≥ 0`. -/
 theorem diffPotentialStep_ge_exp {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
     (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
     (x : Fin (T + 1) → E) :
-    Real.exp (-(2 * |lam| * M)) ≤ diffPotentialStep r lam T s x prompt := by
-  refine Fin.cases (Real.exp_le_one_iff.mpr (by nlinarith [abs_nonneg lam])) (fun k ↦ ?_) s
-  rw [diffPotentialStep_succ]
-  exact Real.exp_le_exp.mpr (abs_le.mp (abs_diffPotentialExponent_le hM lam T k x)).1
-
-private lemma abs_maxRewardPrefix_le {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
-    (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (T : ℕ) (x : Fin (T + 1) → E)
-    (m : ℕ) (hm : 1 ≤ m) : |maxRewardPrefix r T x prompt m hm| ≤ M := by
-  rw [abs_le]
-  refine ⟨?_, Finset.sup'_le _ _ fun j _ ↦ ?_⟩
-  · have hmem : 1 ∈ Finset.Icc 1 m := Finset.mem_Icc.mpr ⟨le_rfl, hm⟩
-    have h1 : -M ≤ if hj : 1 < T + 1 then r (x ⟨1, hj⟩) prompt else 0 := by
-      split_ifs with hj
-      · exact (abs_le.mp (hM _)).1
-      · linarith
-    exact h1.trans
-      (Finset.le_sup' (fun j ↦ if hj : j < T + 1 then r (x ⟨j, hj⟩) prompt else 0) hmem)
-  · split_ifs with hj
-    · exact (abs_le.mp (hM _)).2
-    · exact hM0
-
-private lemma maxPotentialRawStep_bounds {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
-    (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
-    (x : Fin (T + 1) → E) :
-    Real.exp (-(|lam| * M)) ≤ maxPotentialRawStep r lam T s x prompt ∧
-      maxPotentialRawStep r lam T s x prompt ≤ Real.exp (|lam| * M) := by
-  dsimp only [maxPotentialRawStep]
-  split_ifs with h0
-  · exact ⟨Real.exp_le_one_iff.mpr (by nlinarith [abs_nonneg lam]), Real.one_le_exp (by positivity)⟩
-  · have hm : 1 ≤ s.val := Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0)
-    have habs : |lam * maxRewardPrefix r T x prompt s.val hm| ≤ |lam| * M := by
-      rw [abs_mul]
-      exact mul_le_mul_of_nonneg_left (abs_maxRewardPrefix_le hM0 hM T x s.val hm) (abs_nonneg lam)
-    exact ⟨Real.exp_le_exp.mpr (abs_le.mp habs).1, Real.exp_le_exp.mpr (abs_le.mp habs).2⟩
-
-private lemma prod_maxPotentialRawStep_erase_last_bounds {E c : Type*} {r : E → c → ℝ}
-    {prompt : c} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T' : ℕ)
-    (x : Fin (T' + 2) → E) :
-    Real.exp (-((T' : ℝ) * |lam| * M)) ≤
-        ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-          maxPotentialRawStep r lam (T' + 1) u x prompt ∧
-      ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-          maxPotentialRawStep r lam (T' + 1) u x prompt ≤
-        Real.exp ((T' : ℝ) * |lam| * M) := by
-  have h0_mem : (0 : Fin (T' + 2)) ∈ Finset.univ.erase (Fin.last (T' + 1)) := by
-    refine Finset.mem_erase.mpr ⟨fun h ↦ ?_, Finset.mem_univ _⟩
-    have : (0 : ℕ) = T' + 1 := congrArg Fin.val h; omega
-  let S := (Finset.univ.erase (Fin.last (T' + 1))).erase 0
-  have hsplit : ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-      maxPotentialRawStep r lam (T' + 1) u x prompt =
-      ∏ u ∈ S, maxPotentialRawStep r lam (T' + 1) u x prompt := by
-    rw [← Finset.mul_prod_erase _ _ h0_mem]; simp [maxPotentialRawStep, S]
-  have hcard : S.card = T' := by simp [S, Finset.card_erase_of_mem h0_mem]
-  rw [hsplit]
-  refine ⟨?_, ?_⟩
-  · have hlo := Finset.prod_le_prod₀ (s := S) (fun _ _ ↦ Real.exp_nonneg _) fun u _ ↦
-      (maxPotentialRawStep_bounds hM0 hM lam (T' + 1) u x).1
-    have hconst : ∏ _u ∈ S, Real.exp (-(|lam| * M)) = Real.exp (-((T' : ℝ) * |lam| * M)) := by
-      rw [Finset.prod_const, hcard, ← Real.exp_nat_mul]; ring_nf
-    rwa [hconst] at hlo
-  · have hhi := Finset.prod_le_prod₀ (s := S)
-      (fun u _ ↦ (maxPotentialRawStep_pos r lam (T' + 1) u x prompt).le) fun u _ ↦
-      (maxPotentialRawStep_bounds hM0 hM lam (T' + 1) u x).2
-    have hconst : ∏ _u ∈ S, Real.exp (|lam| * M) = Real.exp ((T' : ℝ) * |lam| * M) := by
-      rw [Finset.prod_const, hcard, ← Real.exp_nat_mul]; ring_nf
-    rwa [hconst] at hhi
-
-private lemma maxPotentialStep_bounds {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
-    (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
-    (x : Fin (T + 1) → E) :
-    Real.exp (-((T : ℝ) * |lam| * M)) ≤ maxPotentialStep r lam T s x prompt ∧
-      maxPotentialStep r lam T s x prompt ≤ Real.exp ((T : ℝ) * |lam| * M) := by
-  by_cases hslast : s = Fin.last T
-  · subst hslast
-    cases T with
-    | zero => simp [maxPotentialStep]
-    | succ T' =>
-        rw [maxPotentialStep_last r lam (Nat.succ_pos T') x prompt]
-        have habs : |lam * r (x (Fin.last (T' + 1))) prompt| ≤ |lam| * M := by
-          rw [abs_mul]; exact mul_le_mul_of_nonneg_left (hM _) (abs_nonneg lam)
-        have hnum := abs_le.mp habs
-        have hcongr : ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-            maxPotentialStep r lam (T' + 1) u x prompt =
-            ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-              maxPotentialRawStep r lam (T' + 1) u x prompt :=
-          Finset.prod_congr rfl fun u hu ↦
-            maxPotentialStep_eq_raw_of_ne_last r lam (T' + 1) (Finset.ne_of_mem_erase hu) x prompt
-        have hden := prod_maxPotentialRawStep_erase_last_bounds hM0 hM lam T' x
-        rw [← hcongr] at hden
-        have hden_pos : 0 < ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-            maxPotentialStep r lam (T' + 1) u x prompt := by
-          rw [hcongr]
-          exact Finset.prod_pos fun u _ ↦ maxPotentialRawStep_pos r lam (T' + 1) u x prompt
-        refine ⟨?_, ?_⟩
-        · calc Real.exp (-(((T' + 1 : ℕ) : ℝ) * |lam| * M))
-            _ = Real.exp (-(|lam| * M)) / Real.exp ((T' : ℝ) * |lam| * M) := by
-                rw [← Real.exp_sub]; push_cast; ring_nf
-            _ ≤ Real.exp (lam * r (x (Fin.last (T' + 1))) prompt) /
-                  ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-                    maxPotentialStep r lam (T' + 1) u x prompt :=
-                div_le_div₀ (Real.exp_pos _).le (Real.exp_le_exp.mpr hnum.1) hden_pos hden.2
-        · calc Real.exp (lam * r (x (Fin.last (T' + 1))) prompt) /
-                ∏ u ∈ Finset.univ.erase (Fin.last (T' + 1)),
-                  maxPotentialStep r lam (T' + 1) u x prompt
-            _ ≤ Real.exp (|lam| * M) / Real.exp (-((T' : ℝ) * |lam| * M)) :=
-                div_le_div₀ (Real.exp_pos _).le (Real.exp_le_exp.mpr hnum.2)
-                  (Real.exp_pos _) hden.1
-            _ = Real.exp (((T' + 1 : ℕ) : ℝ) * |lam| * M) := by
-                rw [← Real.exp_sub]; push_cast; ring_nf
-  · rw [maxPotentialStep_eq_raw_of_ne_last r lam T hslast x prompt]
-    have hraw := maxPotentialRawStep_bounds hM0 hM lam T s x
-    have hT1 : (1 : ℝ) ≤ (T : ℝ) := by
-      have hTs : s.val < T := lt_of_le_of_ne (Nat.lt_succ_iff.mp s.isLt) (Fin.val_ne_of_ne hslast)
-      exact_mod_cast (Nat.succ_le_of_lt (Nat.zero_lt_of_lt hTs))
-    have hlamM : 0 ≤ |lam| * M := mul_nonneg (abs_nonneg lam) hM0
-    exact ⟨(Real.exp_le_exp.mpr (by nlinarith)).trans hraw.1,
-      hraw.2.trans (Real.exp_le_exp.mpr (by nlinarith))⟩
+    Real.exp (-(2 * |lam| * M)) ≤ diffPotentialStep r lam T s x prompt :=
+  (timeDiffPotentialStep_bounds hM0 (fun _ y ↦ hM y) lam T s x).1
 
 /-- Uniform upper bound on `maxPotentialStep` across all timesteps when `|r y prompt| ≤ M`. -/
 theorem maxPotentialStep_le_exp {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
     (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
     (x : Fin (T + 1) → E) :
     maxPotentialStep r lam T s x prompt ≤ Real.exp ((T : ℝ) * |lam| * M) :=
-  (maxPotentialStep_bounds hM0 hM lam T s x).2
+  (timeMaxPotentialStep_bounds hM0 (fun _ y ↦ hM y) lam T s x).2
 
 /-- Uniform lower bound on `maxPotentialStep` across all timesteps when `|r y prompt| ≤ M`. -/
 theorem maxPotentialStep_ge_exp {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
     (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
     (x : Fin (T + 1) → E) :
     Real.exp (-((T : ℝ) * |lam| * M)) ≤ maxPotentialStep r lam T s x prompt :=
-  (maxPotentialStep_bounds hM0 hM lam T s x).1
-
-private def diffStepCoeff {E c : Type*} (r : E → c → ℝ) (T : ℕ) (k : Fin T)
-    (x : Fin (T + 1) → E) (prompt : c) : ℝ :=
-  (((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) * r (x k.succ) prompt -
-    ((k.val : ℝ) / (T : ℝ)) * r (x k.castSucc) prompt
-
-private lemma diffPotentialStep_succ_eq_exp_mul {E c : Type*} (r : E → c → ℝ) (T : ℕ) (k : Fin T)
-    (x : Fin (T + 1) → E) (prompt : c) (lam : ℝ) :
-    diffPotentialStep r lam T k.succ x prompt = Real.exp (diffStepCoeff r T k x prompt * lam) := by
-  rw [diffPotentialStep_succ, adaptiveTemperature_def, adaptiveTemperature_def,
-    Nat.sub_sub_self (by omega : k.val + 1 ≤ T), Nat.sub_sub_self (by omega : k.val ≤ T)]
-  dsimp only [diffStepCoeff]; congr 1; ring
+  (timeMaxPotentialStep_bounds hM0 (fun _ y ↦ hM y) lam T s x).1
 
 /-- Smoothness of `diffPotentialStep` with respect to the reward temperature `lam`. -/
 theorem differentiable_diffPotentialStep_lam {E c : Type*} (r : E → c → ℝ) (T : ℕ)
     (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
     Differentiable ℝ (fun lam ↦ diffPotentialStep r lam T s x prompt) := by
-  refine Fin.cases ?_ (fun k ↦ ?_) s
-  · simp only [diffPotentialStep_zero]; exact differentiable_const 1
-  · simp_rw [diffPotentialStep_succ_eq_exp_mul]
-    exact Real.differentiable_exp.comp (differentiable_id.const_mul (diffStepCoeff r T k x prompt))
+  simp_rw [diffPotentialStep_eq_time]; exact differentiable_timeDiffPotentialStep_lam _ T s x
 
 /-- Uniform first-derivative bound on `lam ↦ diffPotentialStep r lam T s x prompt` across all
 timesteps `s` and trajectories `x` when `|r y prompt| ≤ M`. -/
@@ -938,44 +1056,23 @@ theorem abs_deriv_diffPotentialStep_lam_le {E c : Type*} {r : E → c → ℝ} {
     (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
     (x : Fin (T + 1) → E) :
     |deriv (fun μ ↦ diffPotentialStep r μ T s x prompt) lam| ≤
-      2 * M * Real.exp (2 * |lam| * M) := by
-  refine Fin.cases ?_ (fun k ↦ ?_) s
-  · simp only [diffPotentialStep_zero, deriv_const', abs_zero]; positivity
-  · simp_rw [diffPotentialStep_succ_eq_exp_mul]
-    set coeff := diffStepCoeff r T k x prompt
-    have hderiv : deriv (fun μ ↦ Real.exp (coeff * μ)) lam = Real.exp (coeff * lam) * coeff := by
-      have hlin : HasDerivAt (fun μ : ℝ ↦ coeff * μ) coeff lam := by
-        simpa using (hasDerivAt_id lam).const_mul coeff
-      exact ((Real.hasDerivAt_exp (coeff * lam)).comp lam hlin).deriv
-    have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr (Nat.zero_lt_of_lt k.isLt)
-    have hfrac1 : (((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) ≤ 1 :=
-      (div_le_one hT_pos).mpr (Nat.cast_le.mpr (by omega))
-    have hfrac0 : ((k.val : ℝ) / (T : ℝ)) ≤ 1 :=
-      (div_le_one hT_pos).mpr (Nat.cast_le.mpr (by omega))
-    have hcoeff_abs : |coeff| ≤ 2 * M := by
-      dsimp only [coeff, diffStepCoeff]
-      have ha1 : |(((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) * r (x k.succ) prompt| ≤ M := by
-        rw [abs_mul, abs_of_nonneg (by positivity), ← one_mul M]
-        exact mul_le_mul hfrac1 (hM _) (abs_nonneg _) zero_le_one
-      have ha2 : |((k.val : ℝ) / (T : ℝ)) * r (x k.castSucc) prompt| ≤ M := by
-        rw [abs_mul, abs_of_nonneg (by positivity), ← one_mul M]
-        exact mul_le_mul hfrac0 (hM _) (abs_nonneg _) zero_le_one
-      calc |(((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) * r (x k.succ) prompt -
-              ((k.val : ℝ) / (T : ℝ)) * r (x k.castSucc) prompt|
-        _ ≤ |(((k.val + 1 : ℕ) : ℝ) / (T : ℝ)) * r (x k.succ) prompt| +
-              |((k.val : ℝ) / (T : ℝ)) * r (x k.castSucc) prompt| := abs_sub _ _
-        _ ≤ M + M := add_le_add ha1 ha2
-        _ = 2 * M := by ring
-    have hexp_le : Real.exp (coeff * lam) ≤ Real.exp (2 * |lam| * M) := by
-      refine Real.exp_le_exp.mpr ((le_abs_self _).trans ?_)
-      rw [abs_mul]
-      calc |coeff| * |lam| ≤ (2 * M) * |lam| :=
-            mul_le_mul_of_nonneg_right hcoeff_abs (abs_nonneg lam)
-        _ = 2 * |lam| * M := by ring
-    rw [hderiv, abs_mul, abs_of_pos (Real.exp_pos _)]
-    calc Real.exp (coeff * lam) * |coeff| ≤ Real.exp (2 * |lam| * M) * (2 * M) :=
-          mul_le_mul hexp_le hcoeff_abs (abs_nonneg _) (Real.exp_pos _).le
-      _ = 2 * M * Real.exp (2 * |lam| * M) := by ring
+      2 * M * Real.exp (2 * |lam| * M) :=
+  abs_deriv_timeDiffPotentialStep_lam_le hM0 (fun _ y ↦ hM y) lam T s x
+
+/-- Smoothness of `maxPotentialStep` with respect to the reward temperature `lam`. -/
+theorem differentiable_maxPotentialStep_lam {E c : Type*} (r : E → c → ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    Differentiable ℝ (fun lam ↦ maxPotentialStep r lam T s x prompt) :=
+  differentiable_timeMaxPotentialStep_lam _ T s x
+
+/-- Uniform first-derivative bound on `lam ↦ maxPotentialStep r lam T s x prompt` across all
+timesteps `s` and trajectories `x` when `|r y prompt| ≤ M`. -/
+theorem abs_deriv_maxPotentialStep_lam_le {E c : Type*} {r : E → c → ℝ} {prompt : c} {M : ℝ}
+    (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
+    (x : Fin (T + 1) → E) :
+    |deriv (fun μ ↦ maxPotentialStep r μ T s x prompt) lam| ≤
+      (T : ℝ) * M * Real.exp ((T : ℝ) * |lam| * M) :=
+  abs_deriv_timeMaxPotentialStep_lam_le hM0 (fun _ y ↦ hM y) lam T s x
 
 end PotentialsAndRegularity
 
@@ -1026,5 +1123,235 @@ theorem reward_fsmcBestParticle_ge {E c : Type*} {N₀ : ℕ} (hN : 0 < N₀) (r
       ⟨⟨0, hN⟩, Finset.mem_univ _⟩)).2 i (Finset.mem_univ i)
 
 end FsmcAlgorithm
+
+section TweediePotentialsAndRegularity
+
+variable {E c : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+
+/-- Step-wise Tweedie-evaluated Difference (Diff) potential along a reverse trajectory
+`x : Fin (T + 1) → E`, matching Table 1 and Algorithm 1 (`alg:fsmc`). -/
+@[expose]
+def tweedieDiffPotentialStep (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ)
+    (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) : ℝ :=
+  Fin.cases 1 (fun k : Fin T ↦
+    Real.exp
+      (adaptiveTemperature lam T (T - (k.val + 1)) *
+          fsmcTweedieReward r score β (T - (k.val + 1)) (x k.succ) prompt -
+        adaptiveTemperature lam T (T - k.val) *
+          fsmcTweedieReward r score β (T - k.val) (x k.castSucc) prompt)) s
+
+/-- At index `0`, `tweedieDiffPotentialStep` equals `1`. -/
+@[simp]
+theorem tweedieDiffPotentialStep_zero (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieDiffPotentialStep r score β lam T 0 x prompt = 1 := rfl
+
+/-- Evaluation of `tweedieDiffPotentialStep` at successor index `k.succ`. -/
+@[simp]
+theorem tweedieDiffPotentialStep_succ (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) (k : Fin T) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieDiffPotentialStep r score β lam T k.succ x prompt =
+      Real.exp
+        (adaptiveTemperature lam T (T - (k.val + 1)) *
+            fsmcTweedieReward r score β (T - (k.val + 1)) (x k.succ) prompt -
+          adaptiveTemperature lam T (T - k.val) *
+            fsmcTweedieReward r score β (T - k.val) (x k.castSucc) prompt) := rfl
+
+/-- Normalized Tweedie-evaluated Difference potential with weight `(N T : ℝ)⁻¹` at `s = 0`. -/
+@[expose]
+def tweedieDiffPotentialStepNorm (N : ℕ → ℕ) (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) : ℝ :=
+  Fin.cases ((N T : ℝ)⁻¹) (fun k : Fin T ↦
+    Real.exp
+      (adaptiveTemperature lam T (T - (k.val + 1)) *
+          fsmcTweedieReward r score β (T - (k.val + 1)) (x k.succ) prompt -
+        adaptiveTemperature lam T (T - k.val) *
+          fsmcTweedieReward r score β (T - k.val) (x k.castSucc) prompt)) s
+
+/-- At index `0`, `tweedieDiffPotentialStepNorm` equals `(N T : ℝ)⁻¹`. -/
+@[simp]
+theorem tweedieDiffPotentialStepNorm_zero (N : ℕ → ℕ) (r : E → c → ℝ) (score : E → ℕ → E)
+    (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieDiffPotentialStepNorm N r score β lam T 0 x prompt = (N T : ℝ)⁻¹ := rfl
+
+/-- At successor index `k.succ`, `tweedieDiffPotentialStepNorm` agrees with
+`tweedieDiffPotentialStep`. -/
+@[simp]
+theorem tweedieDiffPotentialStepNorm_succ (N : ℕ → ℕ) (r : E → c → ℝ) (score : E → ℕ → E)
+    (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (k : Fin T) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieDiffPotentialStepNorm N r score β lam T k.succ x prompt =
+      tweedieDiffPotentialStep r score β lam T k.succ x prompt := rfl
+
+private lemma tweedieDiffPotentialStep_eq_time (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieDiffPotentialStep r score β lam T s x prompt =
+      timeDiffPotentialStep (fun t y ↦ fsmcTweedieReward r score β t y prompt) lam T s x := rfl
+
+/-- Telescoping product identity for `tweedieDiffPotentialStep`: for `0 < T`,
+$\prod_{s=0}^T G^{\mathrm{Diff}}_s(\vec{x}, \mathbf{c}) = \exp(\lambda r(\vec{x}_0, \mathbf{c}))$.
+-/
+theorem prod_tweedieDiffPotentialStep_eq_exp (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) {T : ℕ} (hT : 0 < T) (x : Fin (T + 1) → E) (prompt : c) :
+    ∏ s : Fin (T + 1), tweedieDiffPotentialStep r score β lam T s x prompt =
+      Real.exp (lam * r (x (Fin.last T)) prompt) := by
+  simp_rw [tweedieDiffPotentialStep_eq_time]
+  simpa [fsmcTweedieReward_zero] using
+    prod_timeDiffPotentialStep_eq_exp (fun t y ↦ fsmcTweedieReward r score β t y prompt) lam hT x
+
+/-- Telescoping product identity for `tweedieDiffPotentialStepNorm`. -/
+theorem prod_tweedieDiffPotentialStepNorm_eq_exp (N : ℕ → ℕ) (r : E → c → ℝ) (score : E → ℕ → E)
+    (β : ℕ → ℝ) (lam : ℝ) {T : ℕ} (hT : 0 < T) (x : Fin (T + 1) → E) (prompt : c) :
+    ∏ s : Fin (T + 1), tweedieDiffPotentialStepNorm N r score β lam T s x prompt =
+      (N T : ℝ)⁻¹ * Real.exp (lam * r (x (Fin.last T)) prompt) := by
+  have hprod_succ : ∏ k : Fin T, tweedieDiffPotentialStepNorm N r score β lam T k.succ x prompt =
+      ∏ s : Fin (T + 1), tweedieDiffPotentialStep r score β lam T s x prompt := by
+    rw [Fin.prod_univ_succ, tweedieDiffPotentialStep_zero, one_mul]; rfl
+  rw [Fin.prod_univ_succ, tweedieDiffPotentialStepNorm_zero, hprod_succ,
+    prod_tweedieDiffPotentialStep_eq_exp r score β lam hT x prompt]
+
+private def tweedieMaxPotentialRawStep (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) : ℝ :=
+  timeMaxPotentialRawStep (fun t y ↦ fsmcTweedieReward r score β t y prompt) lam T s x
+
+/-- Step-wise Tweedie-evaluated Maximum (Max) potential along a reverse trajectory
+`x : Fin (T + 1) → E`, matching Table 1 and Algorithm 1 (`alg:fsmc`). -/
+def tweedieMaxPotentialStep (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) : ℝ :=
+  if s = 0 then 1
+  else if s = Fin.last T then
+    Real.exp (lam * r (x (Fin.last T)) prompt) /
+      ∏ u ∈ Finset.univ.erase (Fin.last T), tweedieMaxPotentialRawStep r score β lam T u x prompt
+  else tweedieMaxPotentialRawStep r score β lam T s x prompt
+
+/-- At index `0`, `tweedieMaxPotentialStep` equals `1`. -/
+@[simp]
+theorem tweedieMaxPotentialStep_zero (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieMaxPotentialStep r score β lam T 0 x prompt = 1 := by
+  simp [tweedieMaxPotentialStep]
+
+/-- Interior evaluation of `tweedieMaxPotentialStep` for `0 < s.val` and `s ≠ Fin.last T`. -/
+theorem tweedieMaxPotentialStep_of_pos_of_ne_last (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) {s : Fin (T + 1)} (hs0 : 0 < s.val) (hslast : s ≠ Fin.last T)
+    (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieMaxPotentialStep r score β lam T s x prompt =
+      Real.exp (lam * (Finset.Icc 1 s.val).sup' (Finset.nonempty_Icc.mpr hs0)
+        (fun j ↦ if hj : j < T + 1 then
+          fsmcTweedieReward r score β (T - j) (x ⟨j, hj⟩) prompt else 0)) := by
+  have hs0' : s ≠ 0 := Fin.ne_of_val_ne hs0.ne'
+  simp [tweedieMaxPotentialStep, tweedieMaxPotentialRawStep, timeMaxPotentialRawStep,
+    timeMaxRewardPrefix, hs0', hslast]
+
+private lemma tweedieMaxPotentialStep_eq_time (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieMaxPotentialStep r score β lam T s x prompt =
+      timeMaxPotentialStep (fun t y ↦ fsmcTweedieReward r score β t y prompt) lam T s x := by
+  simp [tweedieMaxPotentialStep, timeMaxPotentialStep, tweedieMaxPotentialRawStep,
+    fsmcTweedieReward_zero]
+
+/-- Terminal renormalization formula for `tweedieMaxPotentialStep` at `s = Fin.last T`. -/
+theorem tweedieMaxPotentialStep_last (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) {T : ℕ} (hT : 0 < T) (x : Fin (T + 1) → E) (prompt : c) :
+    tweedieMaxPotentialStep r score β lam T (Fin.last T) x prompt =
+      Real.exp (lam * r (x (Fin.last T)) prompt) /
+        ∏ u ∈ Finset.univ.erase (Fin.last T),
+          tweedieMaxPotentialStep r score β lam T u x prompt := by
+  have hlast0 : (Fin.last T : Fin (T + 1)) ≠ 0 := fun h ↦ by
+    have : T = 0 := congrArg Fin.val h; omega
+  simp only [tweedieMaxPotentialStep, hlast0, ↓reduceIte]
+  congr 1
+  refine Finset.prod_congr rfl fun u hu ↦ ?_
+  by_cases hu0 : u = 0
+  · subst hu0; simp [tweedieMaxPotentialRawStep, timeMaxPotentialRawStep]
+  · simp [hu0, Finset.ne_of_mem_erase hu]
+
+/-- Product identity for `tweedieMaxPotentialStep`: for `0 < T`,
+$\prod_{s=0}^T G^{\mathrm{Max}}_s(\vec{x}, \mathbf{c}) = \exp(\lambda r(\vec{x}_0, \mathbf{c}))$.
+-/
+theorem prod_tweedieMaxPotentialStep_eq_exp (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ)
+    (lam : ℝ) {T : ℕ} (hT : 0 < T) (x : Fin (T + 1) → E) (prompt : c) :
+    ∏ s : Fin (T + 1), tweedieMaxPotentialStep r score β lam T s x prompt =
+      Real.exp (lam * r (x (Fin.last T)) prompt) := by
+  simp_rw [tweedieMaxPotentialStep_eq_time]
+  simpa [fsmcTweedieReward_zero] using
+    prod_timeMaxPotentialStep_eq_exp (fun t y ↦ fsmcTweedieReward r score β t y prompt) lam hT x
+
+/-- Strict positivity of every `tweedieDiffPotentialStep` factor. -/
+theorem tweedieDiffPotentialStep_pos (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ)
+    (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    0 < tweedieDiffPotentialStep r score β lam T s x prompt := by
+  rw [tweedieDiffPotentialStep_eq_time]; exact timeDiffPotentialStep_pos _ lam T s x
+
+/-- Strict positivity of every `tweedieMaxPotentialStep` factor. -/
+theorem tweedieMaxPotentialStep_pos (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ)
+    (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    0 < tweedieMaxPotentialStep r score β lam T s x prompt := by
+  rw [tweedieMaxPotentialStep_eq_time]; exact timeMaxPotentialStep_pos _ lam T s x
+
+/-- Uniform upper bound on `tweedieDiffPotentialStep` when `|r y prompt| ≤ M`. -/
+theorem tweedieDiffPotentialStep_le_exp {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ)
+    {prompt : c} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    tweedieDiffPotentialStep r score β lam T s x prompt ≤ Real.exp (2 * |lam| * M) :=
+  (timeDiffPotentialStep_bounds hM0 (fun t y ↦ hM (tweedieEstimate score β t y)) lam T s x).2
+
+/-- Uniform lower bound on `tweedieDiffPotentialStep` when `|r y prompt| ≤ M`. -/
+theorem tweedieDiffPotentialStep_ge_exp {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ)
+    {prompt : c} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    Real.exp (-(2 * |lam| * M)) ≤ tweedieDiffPotentialStep r score β lam T s x prompt :=
+  (timeDiffPotentialStep_bounds hM0 (fun t y ↦ hM (tweedieEstimate score β t y)) lam T s x).1
+
+/-- Uniform upper bound on `tweedieMaxPotentialStep` when `|r y prompt| ≤ M`. -/
+theorem tweedieMaxPotentialStep_le_exp {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ)
+    {prompt : c} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    tweedieMaxPotentialStep r score β lam T s x prompt ≤ Real.exp ((T : ℝ) * |lam| * M) := by
+  rw [tweedieMaxPotentialStep_eq_time]
+  exact (timeMaxPotentialStep_bounds hM0 (fun t y ↦ hM (tweedieEstimate score β t y)) lam T s x).2
+
+/-- Uniform lower bound on `tweedieMaxPotentialStep` when `|r y prompt| ≤ M`. -/
+theorem tweedieMaxPotentialStep_ge_exp {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ)
+    {prompt : c} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    Real.exp (-((T : ℝ) * |lam| * M)) ≤ tweedieMaxPotentialStep r score β lam T s x prompt := by
+  rw [tweedieMaxPotentialStep_eq_time]
+  exact (timeMaxPotentialStep_bounds hM0 (fun t y ↦ hM (tweedieEstimate score β t y)) lam T s x).1
+
+/-- Smoothness of `tweedieDiffPotentialStep` with respect to the reward temperature `lam`. -/
+theorem differentiable_tweedieDiffPotentialStep_lam (r : E → c → ℝ) (score : E → ℕ → E)
+    (β : ℕ → ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    Differentiable ℝ (fun lam ↦ tweedieDiffPotentialStep r score β lam T s x prompt) := by
+  simp_rw [tweedieDiffPotentialStep_eq_time]
+  exact differentiable_timeDiffPotentialStep_lam _ T s x
+
+/-- Uniform first-derivative bound on `lam ↦ tweedieDiffPotentialStep r score β lam T s x prompt`
+when `|r y prompt| ≤ M`. -/
+theorem abs_deriv_tweedieDiffPotentialStep_lam_le {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ)
+    {prompt : c} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    |deriv (fun μ ↦ tweedieDiffPotentialStep r score β μ T s x prompt) lam| ≤
+      2 * M * Real.exp (2 * |lam| * M) :=
+  abs_deriv_timeDiffPotentialStep_lam_le hM0 (fun t y ↦ hM (tweedieEstimate score β t y)) lam T s x
+
+/-- Smoothness of `tweedieMaxPotentialStep` with respect to the reward temperature `lam`. -/
+theorem differentiable_tweedieMaxPotentialStep_lam (r : E → c → ℝ) (score : E → ℕ → E)
+    (β : ℕ → ℝ) (T : ℕ) (s : Fin (T + 1)) (x : Fin (T + 1) → E) (prompt : c) :
+    Differentiable ℝ (fun lam ↦ tweedieMaxPotentialStep r score β lam T s x prompt) := by
+  simp_rw [tweedieMaxPotentialStep_eq_time]
+  exact differentiable_timeMaxPotentialStep_lam _ T s x
+
+/-- Uniform first-derivative bound on `lam ↦ tweedieMaxPotentialStep r score β lam T s x prompt`
+when `|r y prompt| ≤ M`. -/
+theorem abs_deriv_tweedieMaxPotentialStep_lam_le {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ)
+    {prompt : c} {M : ℝ} (hM0 : 0 ≤ M) (hM : ∀ y, |r y prompt| ≤ M) (lam : ℝ) (T : ℕ)
+    (s : Fin (T + 1)) (x : Fin (T + 1) → E) :
+    |deriv (fun μ ↦ tweedieMaxPotentialStep r score β μ T s x prompt) lam| ≤
+      (T : ℝ) * M * Real.exp ((T : ℝ) * |lam| * M) := by
+  simp_rw [tweedieMaxPotentialStep_eq_time]
+  exact abs_deriv_timeMaxPotentialStep_lam_le hM0
+    (fun t y ↦ hM (tweedieEstimate score β t y)) lam T s x
+
+end TweediePotentialsAndRegularity
 
 end Papers.arxiv_2508_12361

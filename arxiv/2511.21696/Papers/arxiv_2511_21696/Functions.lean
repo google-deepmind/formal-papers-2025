@@ -21,7 +21,7 @@ This module formalizes Section 3 of Liu, Ali, and An, *New Interval Calculus wit
 Interval Differential Equations* (`arXiv:2511.21696v1`):
 
 - Pointwise arithmetic of interval-valued functions (IVFs) and mixed real-interval functions,
-  plus Example `\label{ex3}` comparing `[0, 2] - [-1, 1] * |x - 2|` against its generalized
+  plus Example 3.2 comparing `[0, 2] - [-1, 1] * |x - 2|` against its generalized
   Hukuhara counterpart.
 - Continuity characterization: an IVF `f` is continuous on
   `Set.Icc a b` if and only if its endpoints `f_l, f_r` (equivalently center and radius `f_c, f_w`)
@@ -43,15 +43,15 @@ Interval Differential Equations* (`arXiv:2511.21696v1`):
 
 Corresponds to `New_interval_operator.tex` (L1184–1304):
 - L1194–1224: pointwise IVF arithmetic via `RI` operations and `RI.ofReal`.
-- `\label{ex3}` (L1201–1217): `example_ex3_ivf_vs_gh` (with corrected piecewise endpoint order).
-- `\label{CIdef}`–`\label{thmcont}` (L1229–1261): `continuousWithinAt_ri_iff_c_w`,
+- Example 3.2 (L1201–1217): `example_ex3_ivf_vs_gh` (with corrected piecewise endpoint order).
+- Definition 3.4–Theorem 3.5 (L1229–1261): `continuousWithinAt_ri_iff_c_w`,
   `continuousOn_ri_iff_c_w`, `continuousOn_ri_iff_lo_hi`.
-- `\label{cnorm}`–`\label{thm3.22}` (L1263–1302): `continuousMap_norm_attained`,
+- Definition 3.6–Theorem 3.9 (L1263–1302): `continuousMap_norm_attained`,
   `continuousMap_norm_props`, `instCompleteSpace_continuousMap_Icc`.
 
 ## Formalization Notes
 
-- Example `\label{ex3}` (L1205–1208): swaps the piecewise endpoint branches for `g(x) =
+- Example 3.2 (L1205–1208): swaps the piecewise endpoint branches for `g(x) =
   [0, 2] ⊖_{gH} ([-1, 1] ⊙ |x - 2|)` on `[0, 1) ∪ (3, 4]` and `[1, 3]` (yielding invalid
   reversed endpoints `[2, 0]` at `x = 0` and `x = 2`). Formalized with the exact true branches
   in `example_ex3_ivf_vs_gh` (disproved in `ErrataCounterexamples.lean`).
@@ -67,7 +67,7 @@ open scoped Topology
 
 noncomputable section
 
-/-- Example `\label{ex3}` (L1201–1217), corrected branches: on `[0, 4]`,
+/-- Example 3.2 (L1201–1217), corrected branches: on `[0, 4]`,
 `f(x) = [0, 2] - [-1, 1] * |x - 2|` equals `[0, 2]`, whereas `g(x) = [0, 2] ⊖_{gH}
 ([-1, 1] ⊙ |x - 2|)` equals `[2 - |x - 2|, |x - 2|]` on `[0, 1) ∪ (3, 4]` and
 `[|x - 2|, 2 - |x - 2|]` on `[1, 3]`. -/
@@ -145,7 +145,7 @@ theorem continuousWithinAt_ri_iff_lo_hi {f : ℝ → RI} {s : Set ℝ} {x : ℝ}
     · simpa [RI.c_def] using (hlo.add hhi).div_const 2
     · simpa [RI.w_def] using (hhi.sub hlo).div_const 2
 
-/-- Theorem `\label{thmcont}` (center-radius form): `f` is continuous on `Set.Icc a b` iff
+/-- Theorem 3.5 (center-radius form): `f` is continuous on `Set.Icc a b` iff
 `f_c` and `f_w` are continuous on `Set.Icc a b`. -/
 theorem continuousOn_ri_iff_c_w {f : ℝ → RI} {a b : ℝ} :
     ContinuousOn f (Set.Icc a b) ↔
@@ -153,7 +153,7 @@ theorem continuousOn_ri_iff_c_w {f : ℝ → RI} {a b : ℝ} :
       ContinuousOn (fun t ↦ (f t).w) (Set.Icc a b) := by
   simp only [ContinuousOn, continuousWithinAt_ri_iff_c_w, forall_and]
 
-/-- Theorem `\label{thmcont}` (endpoint form): `f` is continuous on `Set.Icc a b` iff
+/-- Theorem 3.5 (endpoint form): `f` is continuous on `Set.Icc a b` iff
 `f_l` and `f_r` are continuous on `Set.Icc a b`. -/
 theorem continuousOn_ri_iff_lo_hi {f : ℝ → RI} {a b : ℝ} :
     ContinuousOn f (Set.Icc a b) ↔
@@ -172,7 +172,7 @@ theorem toContinuousMapIcc_apply {f : ℝ → RI} {a b : ℝ} (hf : ContinuousOn
     (x : Set.Icc a b) :
     toContinuousMapIcc hf x = f x.1 := rfl
 
-/-- Definition `\label{cnorm}`: on a nonempty compact interval `Set.Icc a b` (`a ≤ b`), the
+/-- Definition 3.6: on a nonempty compact interval `Set.Icc a b` (`a ≤ b`), the
 canonical sup-norm `‖F‖` on `C(Set.Icc a b, RI)` equals `⨆ x, ‖F x‖` and is attained at some
 point `x₀ ∈ Set.Icc a b`. -/
 theorem continuousMap_norm_attained {a b : ℝ} (hab : a ≤ b) (F : C(Set.Icc a b, RI)) :
@@ -186,12 +186,12 @@ theorem continuousMap_norm_attained {a b : ℝ} (hab : a ≤ b) (F : C(Set.Icc a
   intro x
   exact hx₀ (Set.mem_univ x)
 
-/-- Proposition `\label{cp3}`: norm axioms on `C(Set.Icc a b, RI)`. -/
+/-- Proposition 3.7: norm axioms on `C(Set.Icc a b, RI)`. -/
 theorem continuousMap_norm_props (a b : ℝ) (F G : C(Set.Icc a b, RI)) (k : ℝ) :
     0 ≤ ‖F‖ ∧ (‖F‖ = 0 ↔ F = 0) ∧ ‖k • F‖ = |k| * ‖F‖ ∧ ‖F + G‖ ≤ ‖F‖ + ‖G‖ :=
   ⟨norm_nonneg F, norm_eq_zero, norm_smul k F, norm_add_le F G⟩
 
-/-- Theorem `\label{thm3.22}` (and Lemma `\label{thm3.21}`): `C(Set.Icc a b, RI)` is a Banach
+/-- Theorem 3.9 (and Lemma 3.8): `C(Set.Icc a b, RI)` is a Banach
 space under the sup-norm. -/
 noncomputable instance instCompleteSpace_continuousMap_Icc (a b : ℝ) :
     CompleteSpace C(Set.Icc a b, RI) :=

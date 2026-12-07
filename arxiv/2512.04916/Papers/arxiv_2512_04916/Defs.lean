@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order
 
 This module sets up the core predicates, combinatorial Ramsey numbers, divisor bounds,
 set-Bernoulli independence and union-bound helpers, and the threshold conjecture used across the
-formalization of *Monochromatic products in random integer sets* (`arXiv:2512.04916v1`), proved
+formalization of *Monochromatic products in random integer sets* (`arXiv:2512.04916v2`), proved
 under standard Lean axioms.
 
 ## Main declarations
@@ -57,7 +57,7 @@ under standard Lean axioms.
 ## Source correspondence
 
 Formalizes foundational definitions and auxiliary results from
-`main.tex` (`arXiv:2512.04916v1`) under standard Lean axioms:
+`main.tex` (`arXiv:2512.04916v2`) under standard Lean axioms:
 - Section 1: product-Schur and non-degenerate product-Schur properties
   (`Remark \ref{rem:degenerate}`), Schur and double-sum Schur numbers `S(r)` and `S'(r)`, exact
   values at `r = 2, 3`, and Abbott–Hanson bounds `3 S(r - 1) - 1 \le S'(r) \le S(r)`.
@@ -70,7 +70,7 @@ Formalizes foundational definitions and auxiliary results from
 
 ## Formalization Notes
 
-- Section 1 (`main.tex:289`) of `arXiv:2512.04916v1` writes `S'(3) = S(3) = 15` (while
+- Section 1 (`main.tex:289`) of `arXiv:2512.04916v2` writes `S'(3) = S(3) = 15` (while
   `main.tex:293` uses `14` and `196 = 14^2`), and Remark 4.2 (`\label{rmrk}`, `main.tex:1191`)
   writes `(while S'(3) = 13)`. `not_isSchurRamsey_thirteen_three`, `isSchurRamsey_fourteen_three`,
   `schurNumber_three`, and `doubleSumSchurNumber_three` prove `S(3) = S'(3) = 14`.

@@ -72,15 +72,15 @@ numbers* (`arXiv:2504.19052v1`).
 
 ## Source correspondence
 
-- `main.tex`, Section 2.2 (`\label{def2.1}` and lines 176–191):
+- `main.tex`, Section 2.2 (Definition 2.1 and lines 176–191):
   `absLogHeight₁_eq_primitiveMinpoly_sum`,
   `absLogHeight₁_div_int_of_coprime`, `absLogHeight₁_natCast_of_pos`,
   `NumberField.absLogHeight₁_add_le`, `NumberField.absLogHeight₁_sub_le`,
   `NumberField.absLogHeight₁_mul_le`, `absLogHeight₁_div_le`,
   `absLogHeight₁_zpow`, `absLogHeight₁_ratFunc_kPell_lt`,
   `four_mul_log_goldenRatio_add_lt_mul_log`, `absLogHeight₁_ratFunc_kPell_lt_mul_log`.
-- `main.tex`, Section 2.2 (`\label{thm:Matp}`) and Sections 3.1,
-  3.3 (`\label{eq3.4p}`, `\label{eq3.15p}`, lines 318–337 and 479–501):
+- `main.tex`, Section 2.2 (Theorem 2.1) and Sections 3.1,
+  3.3 (equations (3.3) and (3.14), lines 318–337 and 479–501):
   `goldenField`, `finrank_goldenField`, `goldenRatio_mem_goldenField`,
   `ten_div_five_sub_sqrt_five_eq`, `ten_div_five_sub_sqrt_five_mem_goldenField`,
   `irrational_five_sub_sqrt_five_div_ten_mul_goldenRatio_pow`,
@@ -97,7 +97,7 @@ numbers* (`arXiv:2504.19052v1`).
 None.
 -/
 
-@[expose] public section
+public section
 
 /-! ### 1. Logarithmic Weil Height Formula and Arithmetic Properties -/
 
@@ -185,7 +185,7 @@ end LogarithmicHeightAPI
 
 /-- The real quadratic intermediate field $\mathbb{Q}(\varphi) \subseteq \mathbb{R}$ generated over
 $\mathbb{Q}$ by `Real.goldenRatio`. -/
-noncomputable def goldenField : IntermediateField ℚ ℝ :=
+@[expose] noncomputable def goldenField : IntermediateField ℚ ℝ :=
   IntermediateField.adjoin ℚ {Real.goldenRatio}
 
 /-- Defining equation for `goldenField`. -/

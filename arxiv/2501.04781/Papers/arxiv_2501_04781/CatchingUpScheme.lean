@@ -13,9 +13,10 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04781.ApproxProjection
-public import Papers.arxiv_2501_04781.CatchingUpGrid
+public import Papers.arxiv_2501_04781.Defs
 
+import Papers.arxiv_2501_04781.ApproxProjection
+import Papers.arxiv_2501_04781.CatchingUpGrid
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Topology.MetricSpace.HausdorffDistance
 
@@ -48,7 +49,7 @@ Formalization of Theorem 3.2 in Section 3 of Garrido–Lioi–Vilches
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter intervalIntegral MeasureTheory Metric Set
 open scoped ENNReal NNReal Pointwise RealInnerProductSpace Topology
@@ -90,7 +91,7 @@ private lemma discrete_gronwall_bound {n : ℕ} {u : ℕ → ℝ} {a b : ℝ} (h
       _ = ((k : ℝ) + 1) * b * Real.exp (((k : ℝ) + 1) * a) := by ring
       _ = ((k + 1 : ℕ) : ℝ) * b * Real.exp (((k + 1 : ℕ) : ℝ) * a) := by push_cast; rfl
 
-/-- Theorem 3.2 (`\label{scheme}`, `arXiv:2501.04781`): a priori estimates (a)(i)–(vi), cross-grid
+/-- **Theorem 3.2 (`arXiv:2501.04781`, Section 3)**: a priori estimates (a)(i)–(vi), cross-grid
 estimate (b), uniform almost-everywhere derivative bound (c), and discrete proximal subdifferential
 inclusion (d) for the inexact catching-up algorithm. -/
 theorem inexactCatchingUp_properties
@@ -199,10 +200,9 @@ theorem inexactCatchingUp_properties
       rw [ae_restrict_iff' measurableSet_uIoc]
       filter_upwards [ae_restrict_iff' measurableSet_Icc |>.mp (hf_norm_ae x)] with s hs hmem
       exact hs (hsub hmem)
-    have hint_on : IntegrableOn (fun s ↦ f s x) (Set.uIoc a b) volume :=
-      Measure.integrableOn_of_bounded measure_Ioc_lt_top.ne
-        (hf_sel x).1.aestronglyMeasurable hae_uIoc
-    exact intervalIntegrable_iff.mpr hint_on
+    have : Fact (volume (Set.uIoc a b) < ⊤) := ⟨measure_Ioc_lt_top⟩
+    exact intervalIntegrable_iff.mpr
+      (Integrable.of_bound ((hf_sel x).1.mono_set hsub) (h x + Real.sqrt γ) hae_uIoc)
   have hf_integral_norm_le : ∀ (x : H) {a b : ℝ}, a ∈ Set.Icc 0 T → b ∈ Set.Icc 0 T → a ≤ b →
       ‖∫ s in a..b, f s x‖ ≤ (h x + Real.sqrt γ) * (b - a) := by
     intro x a b ha hb hab

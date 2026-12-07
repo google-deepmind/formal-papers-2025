@@ -1,5 +1,7 @@
 # Multimodal Search on a Line (`arXiv:2502.07000v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Multimodal Search on a Line* by Jared Coleman, Dmitry Ivanov, Evangelos Kranakis, Danny Krizanc, and Oscar Morales Ponce (`arXiv:2502.07000v1`). All 6 algorithms, 4 lemmas, and 7 theorems in the paper are formalized and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 
 ## Source & Attribution

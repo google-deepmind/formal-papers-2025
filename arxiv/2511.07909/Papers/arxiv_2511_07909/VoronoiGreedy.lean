@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengjun Xu, Takashi Goda, "Constructive
-   quasi-uniform sequences over triangles", arXiv:2511.07909 (v1),
-   https://arxiv.org/abs/2511.07909v1, DOI: https://doi.org/10.1090/mcom/4259.
+   quasi-uniform sequences over triangles", arXiv:2511.07909 (v2),
+   https://arxiv.org/abs/2511.07909v2, DOI: https://doi.org/10.1090/mcom/4259.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,11 +19,11 @@ import Mathlib.Data.Set.Card
 import Mathlib.MeasureTheory.Measure.OpenPos
 
 /-!
-# Voronoi-Guided Greedy Packing and Convergence (`arXiv:2511.07909v1`, Section 3.1)
+# Voronoi-Guided Greedy Packing and Convergence (`arXiv:2511.07909v2`, Section 3.1)
 
 This module formalizes Algorithms 1–2, Remark 3.1, Lemma 3.2, Theorem 3.3, and Remark 3.4 of
 Hengjun Xu and Takashi Goda, *"Constructive quasi-uniform sequences over triangles"*
-(`arXiv:2511.07909v1`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
+(`arXiv:2511.07909v2`), under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **Simple greedy packing (Algorithm 1, `alg:greedy`)**: `IsSimpleGreedySeq` and
   `exists_simpleGreedySeq`.

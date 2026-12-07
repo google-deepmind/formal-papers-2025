@@ -14,14 +14,18 @@ public import PaperLib.NumericalAnalysis.ScatteredData.MaternKernel
 public import PaperLib.NumericalAnalysis.ScatteredData.PowerFunctionBound
 public import Papers.arxiv_2509_07806.KernelOps
 
+import Papers.arxiv_2509_07806.InteriorConeBound
+
 /-!
 # Two-Layered Native-Space Isometric Isomorphisms and Convergence Bounds
 
-Section 2 (`\label{Preliminari}`, lines 233–290) and Section 3 / Subsec. 3.1 (lines 323–374) of
+Section 2 (lines 233–290) and Section 3 / Subsec. 3.1 (lines 323–374) of
 `MainArXive.tex` (`arXiv:2509.07806v1`) on
 `EuclideanSpace ℝ (Fin d)`: RKHS bridge, nodal-subspace uniqueness, exact interpolant norm,
-native-space isometric isomorphisms `pullbackNativeEquiv` and `twoLayeredNativeEquiv`, and repaired
-2L convergence bounds (instantiations and Prop. 3.1 counterexample live in `Instantiations`).
+general bounded/compact interior-cone fill-distance convergence bounds, native-space isometric
+isomorphisms `pullbackNativeEquiv` and `twoLayeredNativeEquiv`, and repaired 2L convergence bounds
+(instantiations, non-convex L-shaped witness, and Prop. 3.1 counterexample live in
+`Instantiations`).
 Proposition 3.1 (line 332) writes $\sqrt{\boldsymbol{f}^{\intercal}
 \mathsf{K}_{\mathsf{\Sigma}}^{-1} \boldsymbol{f}}$ instead of $\|f\|$ (or $\|f -
 s_{\mathsf{\Sigma}}\|$) because line 373 equates $\|f\|$ with $\|s_{\mathsf{\Sigma}}\|$ (iff
@@ -154,9 +158,53 @@ theorem abs_sub_nodalInterpolant_le_powerFunction_mul_norm {ι : Type*} [Fintype
   exact RKHS.abs_sub_apply_le_powerFunction_mul_norm
     (RKHS.kernelInterpolant_mem_nodalSubspace H x _)
     (RKHS.kernelInterpolant_apply_node hK (fun i ↦ f (x i))) z
-/-- Global $C^m$ fill-distance convergence bound on compact convex `Ω` with nonempty interior. -/
+/-- Global $C^m$ fill-distance convergence bound on bounded interior-cone domains `Ω` when `κ` is
+$C^m$ on `closure Ω ×ˢ closure Ω`. -/
+theorem exists_abs_sub_nodalInterpolant_le_fillDistance_rpow_of_isBounded [NeZero d] {m : ℕ}
+    (hm : 1 ≤ m) {R θ : ℝ} (hbdd : Bornology.IsBounded Ω)
+    (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    (hκ_eq : ∀ a b : Ω, RKHS.kernel H a b 1 = κ a.1 b.1)
+    (hκ_smooth : ContDiffOn ℝ m (Function.uncurry κ) (closure Ω ×ˢ closure Ω)) :
+    ∃ h₀ > 0, ∃ C > 0, ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω),
+      (RKHS.collocationMatrix H x).PosDef →
+      Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω ≤ h₀ → ∀ (f : H) (y : Ω),
+        |f y - nodalInterpolant κ (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+          C * (Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω) ^ ((m : ℝ) / 2) * ‖f‖ := by
+  obtain ⟨h₀, hh₀, C₂, _, C₁, hC₁, hpow⟩ :=
+    exists_powerFunction_le_fillDistance_rpow_of_isBounded_interiorCone hm hbdd hcone hκ_eq
+      hκ_smooth
+  refine ⟨h₀, hh₀, C₁ * max (Real.sqrt (secondArgDerivMax m Ω Ω κ)) 1,
+    mul_pos hC₁ (lt_of_lt_of_le zero_lt_one (le_max_right _ _)), fun {ι} _ _ _ x hK hh f y ↦ ?_⟩
+  have hsqrt : Real.sqrt (secondArgDerivMax m Ω (Ω ∩ Metric.ball y.1
+      (C₂ * Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω)) κ) ≤
+      max (Real.sqrt (secondArgDerivMax m Ω Ω κ)) 1 :=
+    (Real.sqrt_le_sqrt (secondArgDerivMax_mono Set.inter_subset_left fun β ↦
+      bddAbove_multiDerivWithin_secondArg_of_isBounded_interiorCone hbdd hcone Subset.rfl β
+        hκ_smooth)).trans (le_max_left _ _)
+  have hbound : RKHS.powerFunction H x y ≤ C₁ * max (Real.sqrt (secondArgDerivMax m Ω Ω κ)) 1 *
+      (Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω) ^ ((m : ℝ) / 2) :=
+    (hpow x hh y).trans ((mul_le_mul_of_nonneg_left hsqrt
+      (mul_nonneg hC₁.le (Real.rpow_nonneg (Metric.fillDistance_nonneg _ _) _))).trans_eq
+      (by ring))
+  exact (abs_sub_nodalInterpolant_le_powerFunction_mul_norm hκ_eq hK f y).trans
+    (mul_le_mul_of_nonneg_right hbound (norm_nonneg _))
+
+/-- Global $C^m$ fill-distance convergence bound on compact interior-cone domains `Ω`. -/
 theorem exists_abs_sub_nodalInterpolant_le_fillDistance_rpow [NeZero d] {m : ℕ} (hm : 1 ≤ m)
-    (hcomp : IsCompact Ω) (hconv : Convex ℝ Ω) (hint : (interior Ω).Nonempty)
+    {R θ : ℝ} (hcomp : IsCompact Ω) (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    (hκ_eq : ∀ a b : Ω, RKHS.kernel H a b 1 = κ a.1 b.1)
+    (hκ_smooth : ContDiffOn ℝ m (Function.uncurry κ) (Ω ×ˢ Ω)) :
+    ∃ h₀ > 0, ∃ C > 0, ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω),
+      (RKHS.collocationMatrix H x).PosDef →
+      Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω ≤ h₀ → ∀ (f : H) (y : Ω),
+        |f y - nodalInterpolant κ (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+          C * (Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω) ^ ((m : ℝ) / 2) * ‖f‖ :=
+  exists_abs_sub_nodalInterpolant_le_fillDistance_rpow_of_isBounded hm hcomp.isBounded hcone hκ_eq
+    (by rwa [hcomp.isClosed.closure_eq])
+
+/-- Global $C^m$ fill-distance convergence bound on compact convex `Ω` with nonempty interior. -/
+theorem exists_abs_sub_nodalInterpolant_le_fillDistance_rpow_of_convex [NeZero d] {m : ℕ}
+    (hm : 1 ≤ m) (hcomp : IsCompact Ω) (hconv : Convex ℝ Ω) (hint : (interior Ω).Nonempty)
     (hκ_eq : ∀ a b : Ω, RKHS.kernel H a b 1 = κ a.1 b.1)
     (hκ_smooth : ContDiffOn ℝ m (Function.uncurry κ) (Ω ×ˢ Ω)) :
     ∃ h₀ > 0, ∃ C > 0, ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω),
@@ -164,24 +212,43 @@ theorem exists_abs_sub_nodalInterpolant_le_fillDistance_rpow [NeZero d] {m : ℕ
       Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω ≤ h₀ → ∀ (f : H) (y : Ω),
         |f y - nodalInterpolant κ (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
           C * (Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω) ^ ((m : ℝ) / 2) * ‖f‖ := by
-  obtain ⟨h₀, hh₀, C₂, _, C₁, hC₁, hbound⟩ :=
-    RKHS.exists_abs_sub_le_fillDistance_rpow hm hcomp hconv hint hκ_eq hκ_smooth
-  refine ⟨h₀, hh₀, C₁ * max (Real.sqrt (secondArgDerivMax m Ω Ω κ)) 1,
-    mul_pos hC₁ (lt_of_lt_of_le zero_lt_one (le_max_right _ _)), fun {ι} _ _ _ x hK hh f y ↦ ?_⟩
-  have hsqrt : Real.sqrt (secondArgDerivMax m Ω (Ω ∩ Metric.closedBall y.1
-      (C₂ * Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω)) κ) ≤
-      max (Real.sqrt (secondArgDerivMax m Ω Ω κ)) 1 :=
-    (Real.sqrt_le_sqrt (secondArgDerivMax_mono Set.inter_subset_left fun β ↦
-      bddAbove_multiDerivWithin_secondArg_of_subset hcomp hconv hint Subset.rfl β
-        hκ_smooth)).trans (le_max_left _ _)
-  rw [nodalInterpolant_subtype_eq_rkhs hκ_eq]
-  exact (((hbound x hh y le_rfl).2 f _ (RKHS.kernelInterpolant_mem_nodalSubspace H x _)
-    (RKHS.kernelInterpolant_apply_node hK _)).trans (mul_le_mul_of_nonneg_right
-    (mul_le_mul_of_nonneg_left hsqrt (mul_nonneg hC₁.le
-      (Real.rpow_nonneg (Metric.fillDistance_nonneg _ _) _))) (norm_nonneg _))).trans_eq (by ring)
-/-- Global $C^{2\gamma}$ fill-distance error bound on compact convex `Ω` with nonempty interior. -/
+  obtain ⟨_, _, _, _, hcone⟩ := hconv.exists_hasInteriorConeCondition hcomp.isBounded hint
+  exact exists_abs_sub_nodalInterpolant_le_fillDistance_rpow hm hcomp hcone hκ_eq hκ_smooth
+
+/-- Global $C^{2\gamma}$ fill-distance error bound on bounded interior-cone domains `Ω` when `κ` is
+$C^{2\gamma}$ on `closure Ω ×ˢ closure Ω`. -/
+theorem exists_abs_sub_nodalInterpolant_le_fillDistance_pow_of_isBounded [NeZero d] {γ : ℕ}
+    (hγ : 1 ≤ γ) {R θ : ℝ} (hbdd : Bornology.IsBounded Ω)
+    (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    (hκ_eq : ∀ a b : Ω, RKHS.kernel H a b 1 = κ a.1 b.1)
+    (hκ_smooth : ContDiffOn ℝ (2 * γ : ℕ) (Function.uncurry κ) (closure Ω ×ˢ closure Ω)) :
+    ∃ h₀ > 0, ∃ C > 0, ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω),
+      (RKHS.collocationMatrix H x).PosDef →
+      Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω ≤ h₀ → ∀ (f : H) (y : Ω),
+        |f y - nodalInterpolant κ (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+          C * (Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω) ^ γ * ‖f‖ := by
+  obtain ⟨h₀, hh₀, C, hC, hbound⟩ :=
+    exists_abs_sub_nodalInterpolant_le_fillDistance_rpow_of_isBounded (by omega : 1 ≤ 2 * γ)
+      hbdd hcone hκ_eq hκ_smooth
+  exact ⟨h₀, hh₀, C, hC, fun x hK hh f y ↦ (hbound x hK hh f y).trans_eq
+    (by rw [show ((2 * γ : ℕ) : ℝ) / 2 = (γ : ℝ) by push_cast; ring, Real.rpow_natCast])⟩
+
+/-- Global $C^{2\gamma}$ fill-distance error bound on compact interior-cone domains `Ω`. -/
 theorem exists_abs_sub_nodalInterpolant_le_fillDistance_pow [NeZero d] {γ : ℕ} (hγ : 1 ≤ γ)
-    (hcomp : IsCompact Ω) (hconv : Convex ℝ Ω) (hint : (interior Ω).Nonempty)
+    {R θ : ℝ} (hcomp : IsCompact Ω) (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    (hκ_eq : ∀ a b : Ω, RKHS.kernel H a b 1 = κ a.1 b.1)
+    (hκ_smooth : ContDiffOn ℝ (2 * γ : ℕ) (Function.uncurry κ) (Ω ×ˢ Ω)) :
+    ∃ h₀ > 0, ∃ C > 0, ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω),
+      (RKHS.collocationMatrix H x).PosDef →
+      Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω ≤ h₀ → ∀ (f : H) (y : Ω),
+        |f y - nodalInterpolant κ (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+          C * (Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω) ^ γ * ‖f‖ :=
+  exists_abs_sub_nodalInterpolant_le_fillDistance_pow_of_isBounded hγ hcomp.isBounded hcone hκ_eq
+    (by rwa [hcomp.isClosed.closure_eq])
+
+/-- Global $C^{2\gamma}$ fill-distance error bound on compact convex `Ω` with nonempty interior. -/
+theorem exists_abs_sub_nodalInterpolant_le_fillDistance_pow_of_convex [NeZero d] {γ : ℕ}
+    (hγ : 1 ≤ γ) (hcomp : IsCompact Ω) (hconv : Convex ℝ Ω) (hint : (interior Ω).Nonempty)
     (hκ_eq : ∀ a b : Ω, RKHS.kernel H a b 1 = κ a.1 b.1)
     (hκ_smooth : ContDiffOn ℝ (2 * γ : ℕ) (Function.uncurry κ) (Ω ×ˢ Ω)) :
     ∃ h₀ > 0, ∃ C > 0, ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω),
@@ -189,10 +256,8 @@ theorem exists_abs_sub_nodalInterpolant_le_fillDistance_pow [NeZero d] {γ : ℕ
       Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω ≤ h₀ → ∀ (f : H) (y : Ω),
         |f y - nodalInterpolant κ (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
           C * (Metric.fillDistance (Set.range fun j ↦ (x j).1) Ω) ^ γ * ‖f‖ := by
-  obtain ⟨h₀, hh₀, C, hC, hbound⟩ := exists_abs_sub_nodalInterpolant_le_fillDistance_rpow
-    (by omega : 1 ≤ 2 * γ) hcomp hconv hint hκ_eq hκ_smooth
-  exact ⟨h₀, hh₀, C, hC, fun x hK hh f y ↦ (hbound x hK hh f y).trans_eq
-    (by rw [show ((2 * γ : ℕ) : ℝ) / 2 = (γ : ℝ) by push_cast; ring, Real.rpow_natCast])⟩
+  obtain ⟨_, _, _, _, hcone⟩ := hconv.exists_hasInteriorConeCondition hcomp.isBounded hint
+  exact exists_abs_sub_nodalInterpolant_le_fillDistance_pow hγ hcomp hcone hκ_eq hκ_smooth
 end Section2Euclidean
 
 /-! ### 2. Canonical Native Spaces and Isometric Isomorphism Under Invertible Linear Maps -/
@@ -529,15 +594,40 @@ end TwoLayeredNativeSpace
 section TwoLayeredConvergence
 variable {d : ℕ} {Ω : Set (EuclideanSpace ℝ (Fin d))}
 
-private lemma fillDistance_mappedNodes_pos [NeZero d] (hcomp : IsCompact Ω) (hconv : Convex ℝ Ω)
-    (hint : (interior Ω).Nonempty) {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
-    {ι : Type*} [Finite ι] [Nonempty ι] (x : ι → Ω) :
+private lemma isBounded_mappedDomain (S : Matrix (Fin d) (Fin d) ℝ)
+    (hbdd : Bornology.IsBounded Ω) : Bornology.IsBounded (mappedDomain S Ω) :=
+  (hbdd.isCompact_closure.image ((Matrix.toEuclideanCLM (𝕜 := ℝ) S).continuous.congr fun x ↦
+    Matrix.toEuclideanCLM_apply S x)).isBounded.subset (Set.image_mono subset_closure)
+
+private lemma closure_mappedDomain_eq {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
+    (Ω : Set (EuclideanSpace ℝ (Fin d))) :
+    closure (mappedDomain S Ω) = mappedDomain S (closure Ω) := by
+  let L := S.toEuclideanCLE (isUnit_iff_ne_zero.mp hS)
+  have himg : ∀ T, mappedDomain S T = L.toHomeomorph '' T := fun T ↦ by
+    rw [mappedDomain_def]; ext y; simp [L, Matrix.toEuclideanCLE_apply]
+  rw [himg Ω, himg (closure Ω), ← L.toHomeomorph.image_closure Ω]
+
+private lemma hasInteriorConeCondition_mappedDomain {R θ : ℝ}
+    (hcone : Metric.HasInteriorConeCondition R θ Ω) {S : Matrix (Fin d) (Fin d) ℝ}
+    (hS : IsUnit S.det) :
+    ∃ R' > 0, ∃ θ' ∈ Set.Ioo 0 (Real.pi / 2),
+      Metric.HasInteriorConeCondition R' θ' (mappedDomain S Ω) := by
+  let L := S.toEuclideanCLE (isUnit_iff_ne_zero.mp hS)
+  have himg : mappedDomain S Ω = L '' Ω := by
+    rw [mappedDomain_def]; ext y; simp [L, Matrix.toEuclideanCLE_apply]
+  rw [himg]
+  exact L.exists_hasInteriorConeCondition_image hcone
+
+private lemma fillDistance_mappedNodes_pos [NeZero d] (hbdd : Bornology.IsBounded Ω) {R θ : ℝ}
+    (hcone : Metric.HasInteriorConeCondition R θ Ω) {S : Matrix (Fin d) (Fin d) ℝ}
+    (hS : IsUnit S.det) {ι : Type*} [Finite ι] [Nonempty ι] (x : ι → Ω) :
     0 < Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) := by
-  obtain ⟨R, _, θ, _, hcone⟩ := (convex_mappedDomain S hconv).exists_hasInteriorConeCondition
-    (isCompact_mappedDomain S hcomp).isBounded (nonempty_interior_mappedDomain hS hint)
-  obtain ⟨w, hw⟩ := nonempty_interior_mappedDomain hS hint
-  exact Metric.fillDistance_pos_of_hasInteriorConeCondition hcone
-    (isCompact_mappedDomain S hcomp).isBounded ⟨w, interior_subset hw⟩ (mappedNodes S x)
+  obtain ⟨R', _, θ', _, hcone'⟩ := hasInteriorConeCondition_mappedDomain hcone hS
+  have hne : (mappedDomain S Ω).Nonempty :=
+    ⟨mappedNodes S x (Classical.arbitrary ι), (x (Classical.arbitrary ι)).1,
+      (x (Classical.arbitrary ι)).2, rfl⟩
+  exact Metric.fillDistance_pos_of_hasInteriorConeCondition hcone'
+    (isBounded_mappedDomain S hbdd) hne (mappedNodes S x)
 
 /-- Smoothness transfer from `isotropicKernel ϕ 1` to `twoLayeredKernel ϕ S` on `Ω ×ˢ Ω`. -/
 theorem contDiffOn_twoLayeredKernel_of_isotropic {ϕ : ℝ → ℝ} (S : Matrix (Fin d) (Fin d) ℝ)
@@ -579,6 +669,7 @@ theorem abs_sub_nodalInterpolant_pullback_le_powerFunction
     (by simpa only [hκ_eq] using hκS_spd) hx
   rw [← powerFunction_pullbackNative hS hkΨ x y, mul_comm]
   exact abs_sub_nodalInterpolant_le_powerFunction_mul_norm hκ_eq hK_col f y
+
 private lemma twoLayered_colloc_posDef {ϕ : ℝ → ℝ} {S : Matrix (Fin d) (Fin d) ℝ}
     (hκ_spd : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ twoLayeredKernel ϕ S a.1 b.1))
     {ι : Type*} {x : ι → Ω} (hx : Function.Injective x) :
@@ -586,8 +677,80 @@ private lemma twoLayered_colloc_posDef {ϕ : ℝ → ℝ} {S : Matrix (Fin d) (F
     (RKHS.collocationMatrix hk_tl.KolmogorovSpace x).PosDef := by
   intro hk_tl _; exact RKHS.posDef_collocationMatrix_of_isStrictlyPosDefKernel
     hk_tl.KolmogorovSpace (by simpa only [fun a b ↦ hk_tl.rkhs_kernel_one a b] using hκ_spd) hx
-/-- Repaired 2L fill-distance convergence bound for `pullbackKernel`. -/
+
+/-- Repaired 2L fill-distance convergence bound for `pullbackKernel` on bounded interior-cone
+domains `Ω` when `pullbackKernel κ S` is $C^{2\gamma}$ on `closure Ω ×ˢ closure Ω`. -/
+theorem exists_abs_sub_nodalInterpolant_pullback_le_fillDistance_pow_of_isBounded [NeZero d]
+    {γ : ℕ} (hγ : 1 ≤ γ) {R θ : ℝ} (hbdd : Bornology.IsBounded Ω)
+    (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    {κ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
+    {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
+    (hκS_spd : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ pullbackKernel κ S a.1 b.1))
+    (hκS_smooth : ContDiffOn ℝ (2 * γ : ℕ)
+      (Function.uncurry (pullbackKernel κ S)) (closure Ω ×ˢ closure Ω)) :
+    (let hkΨ := posSemidef_submatrix_of_pullbackKernel hS hκS_spd.posSemidef
+    let H_S := (hkΨ.compEquiv (pullbackDomainEquiv hS Ω)).KolmogorovSpace
+    let : RKHS ℝ H_S Ω ℝ := (hkΨ.compEquiv (pullbackDomainEquiv hS Ω)).rkhs
+    ∃ h₀ > 0, ∃ C₂ > 0, ∃ C > 0,
+      ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω), Function.Injective x →
+        Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ≤ h₀ →
+        0 < Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ∧
+        ∀ (f : H_S) (y : Ω),
+          |f y - nodalInterpolant (pullbackKernel κ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω κ x y *
+              ‖f - RKHS.kernelInterpolant H_S x (fun j ↦ f (x j))‖ ∧
+          |f y - nodalInterpolant (pullbackKernel κ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω κ x y * ‖f‖) := by
+  intro hkΨ H_S _; let : RKHS ℝ hkΨ.KolmogorovSpace (mappedDomain S Ω) ℝ := hkΨ.rkhs
+  obtain ⟨_, _, _, _, hconeΨ⟩ := hasInteriorConeCondition_mappedDomain hcone hS
+  have hκ_smooth : ContDiffOn ℝ (2 * γ : ℕ) (Function.uncurry κ)
+      (closure (mappedDomain S Ω) ×ˢ closure (mappedDomain S Ω)) := by
+    rw [closure_mappedDomain_eq hS Ω]
+    exact contDiffOn_uncurry_of_pullbackKernel (Ω := closure Ω) hS hκS_smooth
+  obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hpow⟩ :=
+    exists_powerFunction_le_fillDistance_pow_of_isBounded_interiorCone hγ
+      (isBounded_mappedDomain S hbdd) hconeΨ (fun a b ↦ hkΨ.rkhs_kernel_one a b) hκ_smooth
+  refine ⟨h₀, hh₀, C₂, hC₂, C, hC, fun {ι} _ _ _ x hx hh_le ↦
+    ⟨fillDistance_mappedNodes_pos hbdd hcone hS x, fun f y ↦ ?_⟩⟩
+  have hκ_eq : ∀ a b : Ω, RKHS.kernel H_S a b 1 = pullbackKernel κ S a.1 b.1 := fun a b ↦ by
+    rw [(hkΨ.compEquiv (pullbackDomainEquiv hS Ω)).rkhs_kernel_one,
+      pullbackDomainEquiv_apply_coe, pullbackDomainEquiv_apply_coe, pullbackKernel_def]
+  have hK_col := RKHS.posDef_collocationMatrix_of_isStrictlyPosDefKernel H_S
+    (by simpa only [hκ_eq] using hκS_spd) hx
+  have hP := hpow (pullbackDomainEquiv hS Ω ∘ x) hh_le (pullbackDomainEquiv hS Ω y)
+  rw [pullbackDomainEquiv_apply_coe, ← powerFunction_pullbackNative hS hkΨ x y] at hP
+  exact ⟨(abs_sub_nodalInterpolant_le_powerFunction_mul_norm_sub hκ_eq hK_col f y).trans
+    (mul_le_mul_of_nonneg_right hP (norm_nonneg _)),
+    (abs_sub_nodalInterpolant_le_powerFunction_mul_norm hκ_eq hK_col f y).trans
+      (mul_le_mul_of_nonneg_right hP (norm_nonneg _))⟩
+
+/-- Repaired 2L fill-distance convergence bound for `pullbackKernel` on compact interior-cone
+domains `Ω`. -/
 theorem exists_abs_sub_nodalInterpolant_pullback_le_fillDistance_pow [NeZero d] {γ : ℕ}
+    (hγ : 1 ≤ γ) {R θ : ℝ} (hcomp : IsCompact Ω) (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    {κ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
+    {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
+    (hκS_spd : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ pullbackKernel κ S a.1 b.1))
+    (hκS_smooth : ContDiffOn ℝ (2 * γ : ℕ) (Function.uncurry (pullbackKernel κ S)) (Ω ×ˢ Ω)) :
+    (let hkΨ := posSemidef_submatrix_of_pullbackKernel hS hκS_spd.posSemidef
+    let H_S := (hkΨ.compEquiv (pullbackDomainEquiv hS Ω)).KolmogorovSpace
+    let : RKHS ℝ H_S Ω ℝ := (hkΨ.compEquiv (pullbackDomainEquiv hS Ω)).rkhs
+    ∃ h₀ > 0, ∃ C₂ > 0, ∃ C > 0,
+      ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω), Function.Injective x →
+        Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ≤ h₀ →
+        0 < Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ∧
+        ∀ (f : H_S) (y : Ω),
+          |f y - nodalInterpolant (pullbackKernel κ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω κ x y *
+              ‖f - RKHS.kernelInterpolant H_S x (fun j ↦ f (x j))‖ ∧
+          |f y - nodalInterpolant (pullbackKernel κ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω κ x y * ‖f‖) :=
+  exists_abs_sub_nodalInterpolant_pullback_le_fillDistance_pow_of_isBounded hγ hcomp.isBounded hcone
+    hS hκS_spd (by rwa [hcomp.isClosed.closure_eq])
+
+/-- Repaired 2L fill-distance convergence bound for `pullbackKernel` on compact convex `Ω` with
+nonempty interior. -/
+theorem exists_abs_sub_nodalInterpolant_pullback_le_fillDistance_pow_of_convex [NeZero d] {γ : ℕ}
     (hγ : 1 ≤ γ) (hcomp : IsCompact Ω) (hconv : Convex ℝ Ω) (hint : (interior Ω).Nonempty)
     {κ : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ}
     {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
@@ -606,26 +769,78 @@ theorem exists_abs_sub_nodalInterpolant_pullback_le_fillDistance_pow [NeZero d] 
               ‖f - RKHS.kernelInterpolant H_S x (fun j ↦ f (x j))‖ ∧
           |f y - nodalInterpolant (pullbackKernel κ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
             twoLayeredPowerBound C C₂ γ S Ω κ x y * ‖f‖) := by
-  intro hkΨ H_S _; let : RKHS ℝ hkΨ.KolmogorovSpace (mappedDomain S Ω) ℝ := hkΨ.rkhs
-  obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hpow⟩ := RKHS.exists_powerFunction_le_fillDistance_pow hγ
-    (isCompact_mappedDomain S hcomp) (convex_mappedDomain S hconv)
-    (nonempty_interior_mappedDomain hS hint) (fun a b ↦ hkΨ.rkhs_kernel_one a b)
-    (contDiffOn_uncurry_of_pullbackKernel hS hκS_smooth)
+  obtain ⟨_, _, _, _, hcone⟩ := hconv.exists_hasInteriorConeCondition hcomp.isBounded hint
+  exact exists_abs_sub_nodalInterpolant_pullback_le_fillDistance_pow hγ hcomp hcone hS hκS_spd
+    hκS_smooth
+
+/-- Repaired 2L fill-distance convergence bound for `twoLayeredKernel` on bounded interior-cone
+domains `Ω` when `twoLayeredKernel ϕ S` is $C^{2\gamma}$ on `closure Ω ×ˢ closure Ω`. -/
+theorem exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow_of_isBounded [NeZero d]
+    {γ : ℕ} (hγ : 1 ≤ γ) {R θ : ℝ} (hbdd : Bornology.IsBounded Ω)
+    (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    {ϕ : ℝ → ℝ} {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
+    (hκ_spd : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ twoLayeredKernel ϕ S a.1 b.1))
+    (hκ_smooth : ContDiffOn ℝ (2 * γ : ℕ)
+      (Function.uncurry (twoLayeredKernel ϕ S)) (closure Ω ×ˢ closure Ω)) :
+    (let hk_tl := hκ_spd.posSemidef
+    let : RKHS ℝ hk_tl.KolmogorovSpace Ω ℝ := hk_tl.rkhs
+    ∃ h₀ > 0, ∃ C₂ > 0, ∃ C > 0,
+      ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω), Function.Injective x →
+        Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ≤ h₀ →
+        0 < Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ∧
+        ∀ (f : hk_tl.KolmogorovSpace) (y : Ω),
+          |f y - nodalInterpolant (twoLayeredKernel ϕ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω (isotropicKernel ϕ 1) x y *
+              ‖f - RKHS.kernelInterpolant hk_tl.KolmogorovSpace x (fun j ↦ f (x j))‖ ∧
+          |f y - nodalInterpolant (twoLayeredKernel ϕ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω (isotropicKernel ϕ 1) x y * ‖f‖) := by
+  intro hk_tl _; let hk_iso := posSemidef_isotropic_of_twoLayered hS hk_tl
+  let : RKHS ℝ hk_iso.KolmogorovSpace (mappedDomain S Ω) ℝ := hk_iso.rkhs
+  obtain ⟨_, _, _, _, hconeΨ⟩ := hasInteriorConeCondition_mappedDomain hcone hS
+  have hκ_iso_smooth : ContDiffOn ℝ (2 * γ : ℕ) (Function.uncurry (isotropicKernel ϕ 1))
+      (closure (mappedDomain S Ω) ×ˢ closure (mappedDomain S Ω)) := by
+    rw [closure_mappedDomain_eq hS Ω]
+    exact contDiffOn_uncurry_of_pullbackKernel (Ω := closure Ω) hS
+      (by simpa only [pullbackKernel_isotropicKernel_one] using hκ_smooth)
+  obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hpow⟩ :=
+    exists_powerFunction_le_fillDistance_pow_of_isBounded_interiorCone hγ
+      (isBounded_mappedDomain S hbdd) hconeΨ (fun a b ↦ hk_iso.rkhs_kernel_one a b) hκ_iso_smooth
   refine ⟨h₀, hh₀, C₂, hC₂, C, hC, fun {ι} _ _ _ x hx hh_le ↦
-    ⟨fillDistance_mappedNodes_pos hcomp hconv hint hS x, fun f y ↦ ?_⟩⟩
-  have hκ_eq : ∀ a b : Ω, RKHS.kernel H_S a b 1 = pullbackKernel κ S a.1 b.1 := fun a b ↦ by
-    rw [(hkΨ.compEquiv (pullbackDomainEquiv hS Ω)).rkhs_kernel_one,
-      pullbackDomainEquiv_apply_coe, pullbackDomainEquiv_apply_coe, pullbackKernel_def]
-  have hK_col := RKHS.posDef_collocationMatrix_of_isStrictlyPosDefKernel H_S
-    (by simpa only [hκ_eq] using hκS_spd) hx
+    ⟨fillDistance_mappedNodes_pos hbdd hcone hS x, fun f y ↦ ?_⟩⟩
   have hP := hpow (pullbackDomainEquiv hS Ω ∘ x) hh_le (pullbackDomainEquiv hS Ω y)
-  rw [pullbackDomainEquiv_apply_coe, ← powerFunction_pullbackNative hS hkΨ x y] at hP
-  exact ⟨(abs_sub_nodalInterpolant_le_powerFunction_mul_norm_sub hκ_eq hK_col f y).trans
-    (mul_le_mul_of_nonneg_right hP (norm_nonneg _)),
-    (abs_sub_nodalInterpolant_le_powerFunction_mul_norm hκ_eq hK_col f y).trans
+  rw [pullbackDomainEquiv_apply_coe, ← powerFunction_twoLayeredNative hS hk_iso hk_tl x y] at hP
+  exact ⟨(abs_sub_nodalInterpolant_le_powerFunction_mul_norm_sub
+      (fun a b ↦ hk_tl.rkhs_kernel_one a b) (twoLayered_colloc_posDef hκ_spd hx) f y).trans
+      (mul_le_mul_of_nonneg_right hP (norm_nonneg _)),
+    (abs_sub_nodalInterpolant_le_powerFunction_mul_norm (fun a b ↦ hk_tl.rkhs_kernel_one a b)
+      (twoLayered_colloc_posDef hκ_spd hx) f y).trans
       (mul_le_mul_of_nonneg_right hP (norm_nonneg _))⟩
-/-- Repaired 2L fill-distance convergence bound for `twoLayeredKernel`. -/
+
+/-- Repaired 2L fill-distance convergence bound for `twoLayeredKernel` on compact interior-cone
+domains `Ω`. -/
 theorem exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow [NeZero d] {γ : ℕ}
+    (hγ : 1 ≤ γ) {R θ : ℝ} (hcomp : IsCompact Ω) (hcone : Metric.HasInteriorConeCondition R θ Ω)
+    {ϕ : ℝ → ℝ} {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
+    (hκ_spd : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ twoLayeredKernel ϕ S a.1 b.1))
+    (hκ_smooth : ContDiffOn ℝ (2 * γ : ℕ) (Function.uncurry (twoLayeredKernel ϕ S)) (Ω ×ˢ Ω)) :
+    (let hk_tl := hκ_spd.posSemidef
+    let : RKHS ℝ hk_tl.KolmogorovSpace Ω ℝ := hk_tl.rkhs
+    ∃ h₀ > 0, ∃ C₂ > 0, ∃ C > 0,
+      ∀ {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι] (x : ι → Ω), Function.Injective x →
+        Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ≤ h₀ →
+        0 < Metric.fillDistance (Set.range (mappedNodes S x)) (mappedDomain S Ω) ∧
+        ∀ (f : hk_tl.KolmogorovSpace) (y : Ω),
+          |f y - nodalInterpolant (twoLayeredKernel ϕ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω (isotropicKernel ϕ 1) x y *
+              ‖f - RKHS.kernelInterpolant hk_tl.KolmogorovSpace x (fun j ↦ f (x j))‖ ∧
+          |f y - nodalInterpolant (twoLayeredKernel ϕ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
+            twoLayeredPowerBound C C₂ γ S Ω (isotropicKernel ϕ 1) x y * ‖f‖) :=
+  exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow_of_isBounded hγ hcomp.isBounded
+    hcone hS hκ_spd (by rwa [hcomp.isClosed.closure_eq])
+
+/-- Repaired 2L fill-distance convergence bound for `twoLayeredKernel` on compact convex `Ω` with
+nonempty interior. -/
+theorem exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow_of_convex [NeZero d] {γ : ℕ}
     (hγ : 1 ≤ γ) (hcomp : IsCompact Ω) (hconv : Convex ℝ Ω) (hint : (interior Ω).Nonempty)
     {ϕ : ℝ → ℝ} {S : Matrix (Fin d) (Fin d) ℝ} (hS : IsUnit S.det)
     (hκ_spd : Matrix.IsStrictlyPosDefKernel (fun a b : Ω ↦ twoLayeredKernel ϕ S a.1 b.1))
@@ -642,23 +857,10 @@ theorem exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow [NeZero d
               ‖f - RKHS.kernelInterpolant hk_tl.KolmogorovSpace x (fun j ↦ f (x j))‖ ∧
           |f y - nodalInterpolant (twoLayeredKernel ϕ S) (fun j ↦ (x j).1) (fun j ↦ f (x j)) y.1| ≤
             twoLayeredPowerBound C C₂ γ S Ω (isotropicKernel ϕ 1) x y * ‖f‖) := by
-  intro hk_tl _; let hk_iso := posSemidef_isotropic_of_twoLayered hS hk_tl
-  let : RKHS ℝ hk_iso.KolmogorovSpace (mappedDomain S Ω) ℝ := hk_iso.rkhs
-  obtain ⟨h₀, hh₀, C₂, hC₂, C, hC, hpow⟩ := RKHS.exists_powerFunction_le_fillDistance_pow hγ
-    (isCompact_mappedDomain S hcomp) (convex_mappedDomain S hconv)
-    (nonempty_interior_mappedDomain hS hint) (fun a b ↦ hk_iso.rkhs_kernel_one a b)
-    (contDiffOn_uncurry_of_pullbackKernel hS (by simpa only [pullbackKernel_isotropicKernel_one]
-      using hκ_smooth))
-  refine ⟨h₀, hh₀, C₂, hC₂, C, hC, fun {ι} _ _ _ x hx hh_le ↦
-    ⟨fillDistance_mappedNodes_pos hcomp hconv hint hS x, fun f y ↦ ?_⟩⟩
-  have hP := hpow (pullbackDomainEquiv hS Ω ∘ x) hh_le (pullbackDomainEquiv hS Ω y)
-  rw [pullbackDomainEquiv_apply_coe, ← powerFunction_twoLayeredNative hS hk_iso hk_tl x y] at hP
-  exact ⟨(abs_sub_nodalInterpolant_le_powerFunction_mul_norm_sub
-      (fun a b ↦ hk_tl.rkhs_kernel_one a b) (twoLayered_colloc_posDef hκ_spd hx) f y).trans
-      (mul_le_mul_of_nonneg_right hP (norm_nonneg _)),
-    (abs_sub_nodalInterpolant_le_powerFunction_mul_norm (fun a b ↦ hk_tl.rkhs_kernel_one a b)
-      (twoLayered_colloc_posDef hκ_spd hx) f y).trans
-      (mul_le_mul_of_nonneg_right hP (norm_nonneg _))⟩
+  obtain ⟨_, _, _, _, hcone⟩ := hconv.exists_hasInteriorConeCondition hcomp.isBounded hint
+  exact exists_abs_sub_nodalInterpolant_twoLayered_le_fillDistance_pow hγ hcomp hcone hS hκ_spd
+    hκ_smooth
+
 /-- Quadratic norm characterization of `RKHS.nodalSubspace` for `twoLayeredKernel ϕ S`. -/
 theorem norm_sq_eq_dotProduct_inv_of_mem_nodalSubspace_twoLayered
     {ϕ : ℝ → ℝ} {S : Matrix (Fin d) (Fin d) ℝ}

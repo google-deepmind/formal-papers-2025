@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,19 +17,18 @@ import Papers.arxiv_2507_12272.OrbitSets
 /-!
 # Orbit Sets as Base Compacta and Infinite-Dimensional Continua
 
-This module formalizes the first part of Section 4 (`\label{MoreOrbits}`) of `arXiv:2507.12272`
+This module formalizes the first part of Section 4 of `arXiv:2507.12272v1`
 under standard Lean axioms (while Examples 4.4 and 4.5 are formalized in `DendriteOrbits` and
 `GehmanDendrite`):
-- Example 4.2 (`\label{fig:enter-labelegt34}`): four constructions on convergent sequences, Cantor
+- Example 4.2: four constructions on convergent sequences, Cantor
   space, general compacta with closed homeomorphic copies, and `[0, 1]` whose orbit sets are
   homeomorphic to the base space.
-- Proposition 4.3 (`\label{ex0}`): an upper semicontinuous map on `[0, 1]` whose orbit set is an
+- Proposition 4.3: an upper semicontinuous map on `[0, 1]` whose orbit set is an
   infinite-dimensional continuum admitting a topological embedding of `[0, 1]^ℕ`.
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 4 (`\label{MoreOrbits}`): Example 4.2
-  (`\label{fig:enter-labelegt34}`) and Proposition 4.3 (`\label{ex0}`).
+- `arXiv:2507.12272v1`, Section 4: Example 4.2 (Figure 1) and Proposition 4.3.
 
 ## Formalization notes
 
@@ -450,9 +449,9 @@ private lemma continuous_ex42FourBranch : Continuous ex42FourBranch := by
     continuous_subtype_val continuous_subtype_val continuous_const fun t ht ↦ ?_
   rw [ht]; norm_num
 
-/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ from Example 4.2(4) (Figure 1,
-`\label{fig:enter-labelegt34}`): $F(0) = [1/2, 1]$, $F(t) = \{1/2 - 2t\}$ on $(0, 1/4]$,
-$F(t) = \{2t - 1/2\}$ on $[1/4, 1/2]$, and $F(t) = \{t\}$ on $[1/2, 1]$. -/
+/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ from Example 4.2(4) (Figure 1):
+$F(0) = [1/2, 1]$, $F(t) = \{1/2 - 2t\}$ on $(0, 1/4]$, $F(t) = \{2t - 1/2\}$ on $[1/4, 1/2]$,
+and $F(t) = \{t\}$ on $[1/2, 1]$. -/
 noncomputable def ex42FourMap (t : unitInterval) :
     TopologicalSpace.NonemptyCompacts unitInterval :=
   if t = 0 then
@@ -533,7 +532,7 @@ end Example42
 
 section Proposition43
 
-/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ in Proposition 4.3 (`\label{ex0}`):
+/-- Set-valued map $F \colon [0, 1] \to 2^{[0, 1]}$ in Proposition 4.3:
 $F(r) = [0, 1]$ and $F(t) = \{r\}$ for $t \neq r$. -/
 noncomputable def infDimOrbitMap (r t : unitInterval) :
     TopologicalSpace.NonemptyCompacts unitInterval :=
@@ -567,7 +566,7 @@ theorem upperHemicontinuous_infDimOrbitMap (r : unitInterval) :
     refine Filter.mem_of_superset (hU_open.mem_nhdsSet.mpr ?_) hUV
     dsimp only; rw [coe_infDimOrbitMap_of_ne hs, singleton_subset_iff]; exact hrU
 
-/-- Proposition 4.3 (`\label{ex0}`): For every $t_0 \in [0, 1]$, $\mathcal{O}_F(t_0)$ is a
+/-- Proposition 4.3: For every $t_0 \in [0, 1]$, $\mathcal{O}_F(t_0)$ is a
 continuum. -/
 theorem isContinuum_orbitSet_infDimOrbitMap (r t₀ : unitInterval) :
     TopologicalSpace.IsContinuum
@@ -616,7 +615,7 @@ theorem infDimOrbitEmbedSeq_mem_orbitSet (r t₀ : unitInterval) (s : ℕ → un
     exact mem_univ _
 
 /-- The embedding $\varphi \colon [0, 1]^{\mathbb{N}} \to \mathcal{O}_F(t_0)$ given by
-$\varphi(s) = (t_0, r, s_0, r, s_1, r, \ldots)$ in Proposition 4.3 (`\label{ex0}`). -/
+$\varphi(s) = (t_0, r, s_0, r, s_1, r, \ldots)$ in Proposition 4.3. -/
 def infDimOrbitEmbed (r t₀ : unitInterval) (s : ℕ → unitInterval) :
     ↥(orbitSet (fun t ↦ (infDimOrbitMap r t : Set unitInterval)) t₀) :=
   ⟨infDimOrbitEmbedSeq r t₀ s, infDimOrbitEmbedSeq_mem_orbitSet r t₀ s⟩
@@ -624,7 +623,7 @@ def infDimOrbitEmbed (r t₀ : unitInterval) (s : ℕ → unitInterval) :
 lemma coe_infDimOrbitEmbed (r t₀ : unitInterval) (s : ℕ → unitInterval) :
     (infDimOrbitEmbed r t₀ s : ℕ → unitInterval) = infDimOrbitEmbedSeq r t₀ s := by rfl
 
-/-- Proposition 4.3 (`\label{ex0}`): $\varphi \colon [0, 1]^{\mathbb{N}} \to \mathcal{O}_F(t_0)$
+/-- Proposition 4.3: $\varphi \colon [0, 1]^{\mathbb{N}} \to \mathcal{O}_F(t_0)$
 is a topological embedding, so $\mathcal{O}_F(t_0)$ is an infinite-dimensional continuum. -/
 theorem isEmbedding_infDimOrbitEmbed (r t₀ : unitInterval) :
     Topology.IsEmbedding (infDimOrbitEmbed r t₀) := by

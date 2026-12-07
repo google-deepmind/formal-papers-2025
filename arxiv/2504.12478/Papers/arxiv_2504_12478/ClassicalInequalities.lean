@@ -34,7 +34,7 @@ import TauCeti.Probability.Moments.Covariance
 # Classical Gaussian Comparison Inequalities (Gordon, Slepian, Sudakov–Fernique, Sudakov)
 
 This module formalizes the classical Gaussian comparison inequalities of Section 1 of Simona
-Diaconu, *Moment Inequalities for Suprema of Gaussian Random Processes* (`arXiv:2504.12478v1`), in
+Diaconu, *Moment Inequalities for Suprema of Gaussian Random Processes* (`arXiv:2504.12478v2`), in
 standard Lean axioms.
 
 ## Main declarations

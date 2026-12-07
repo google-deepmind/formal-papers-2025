@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Henry D. Pfister, Oscar Sprumont, Gilles
-   Zémor, "From Bit to Block: Decoding on Erasure Channels", arXiv:2501.05748 (v1),
+   Zémor, "From Bit to Block: Decoding on Erasure Channels", arXiv:2501.05748 (v2),
    https://arxiv.org/abs/2501.05748. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Base
 # Shared Definitions for Binary Erasure Channel Bit-to-Block Thresholds
 
 This module defines the paper-level objects and shared API for *From Bit to Block: Decoding on
-Erasure Channels* (`arXiv:2501.05748v1`) over canonical `TauCeti` and `PaperLib` carriers under
+Erasure Channels* (`arXiv:2501.05748v2`) over canonical `TauCeti` and `PaperLib` carriers under
 standard Lean axioms:
 
 * `coveredSubcode`: the subcode of codewords covered by an erasure pattern `ω`.

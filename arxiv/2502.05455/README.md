@@ -1,6 +1,8 @@
-# Formalization of *Exactly solvable multicomponent spinless fermions* (`arXiv:2502.05455v1`)
+# Formalization of *Exactly solvable multicomponent spinless fermions* (`arXiv:2502.05455v2`)
 
-Lean 4 formalization of Ryu Sasaki, *"Exactly solvable multicomponent spinless fermions"* (`arXiv:2502.05455v1`, `main.tex`), proved in full under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Ryu Sasaki, *"Exactly solvable multicomponent spinless fermions"* (`arXiv:2502.05455v2`, `main.tex`), proved in full under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 All compiled definitions, constructions, orthogonal polynomial relations, spectral decompositions, and spinless fermion diagonalizations across Sections 2, 3, and 4 are formalized unconditionally inside `namespace Papers.arxiv_2502_05455`, including a minor Type (2) Markov kernel connectivity discrepancy and its exact two-step repair documented under `## Formalization Notes` below.
 
@@ -9,7 +11,7 @@ All compiled definitions, constructions, orthogonal polynomial relations, spectr
 - **Title**: *Exactly solvable multicomponent spinless fermions*
 - **Author(s)**: Ryu Sasaki
 - **Copyright**: Copyright © 2025 Ryu Sasaki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.05455 (`arXiv:2502.05455v1`); arXiv hep-th (2025)
+- **Source**: https://arxiv.org/abs/2502.05455 (`arXiv:2502.05455v2`); arXiv hep-th (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

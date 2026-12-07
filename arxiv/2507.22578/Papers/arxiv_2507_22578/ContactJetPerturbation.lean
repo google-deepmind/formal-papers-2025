@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oleg I. Morozov, "Nonlocal conservation
-   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v2,
+   laws for the two-dimensional Euler equation in vorticity form", arXiv:2507.22578v1,
    https://arxiv.org/abs/2507.22578, DOI: https://doi.org/10.1016/j.geomphys.2025.105722.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This module develops the quadratic-base polynomial family `polyBase` and the master third-order
 jet perturbation identity `linMainOp_polyBase_perturb_formula` used to classify infinitesimal
-contact symmetries of `\mathcal{D}(u_t) = J(u, \mathcal{D}u)` (`arXiv:2507.22578v2`, lines
+contact symmetries of `\mathcal{D}(u_t) = J(u, \mathcal{D}u)` (`arXiv:2507.22578v1`, lines
 288–314).
 
 ## Main declarations
@@ -40,7 +40,7 @@ contact symmetries of `\mathcal{D}(u_t) = J(u, \mathcal{D}u)` (`arXiv:2507.22578
 
 ## Formalization Notes
 
-* Line 300 of `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v2`) prints
+* Line 300 of `Morozov_ncls_for_Euler_eq.tex` (`arXiv:2507.22578v1`) prints
   `\varphi_4 = -t x u_x + t y u + x y` (`printedSymPhi4`); the repaired generator
   `symPhi4` (`-t x u_x + t y u_y + x y`) is used in the complete classification below.
 -/

@@ -20,7 +20,7 @@ import Mathlib.Tactic.Abel
 This module formalizes in Lean with standard axioms the symmetric graded dual pairing
 $\langle -, - \rangle$ on $\mathcal{H}_{\mathrm{RT}}(X, \Omega)$, the induced undeformed dual
 product $\star$ (`dualMul`) at $\mu = 0$ via split subsets $N(F, G; H)$ and via $(k, l)$-shuffle
-matrices (Theorem 1.1 / Theorem 2.22, `\mlabel{thm:dul}`), and the deformed dual product
+matrices (Theorem 1.1 / Theorem 2.22), and the deformed dual product
 $\star_\mu$ (`deformedDualMul`) via $(k, l)$-quasi-shuffle matrices (Remark 2.24).
 
 ## Main declarations
@@ -43,8 +43,8 @@ $\star_\mu$ (`deformedDualMul`) via $(k, l)$-quasi-shuffle matrices (Remark 2.24
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 1 & Section 2.5 (lines 579–584, 1195–1209, 1668–1708, Theorem 1.1 / Theorem 2.22
-    `\mlabel{thm:dul}`): `forestPairing`, `forestTensorPairing`, `splitSets`,
+  - Section 1 & Section 2.5 (lines 579–584, 1195–1209, 1668–1708, Theorem 1.1 / Theorem 2.22):
+    `forestPairing`, `forestTensorPairing`, `splitSets`,
     `candidateSplitForests`, `dualMul`, `dualMul_basisForest_eq_sum_shuffles`,
     `coeffForest_dualMul_basisForest`, `dualMul_basisForest_eq_sum_candidateSplit`,
     `forestTensorPairing_comul_eq_forestPairing_dualMul`, `dualMul_unique_of_adjoint`.
@@ -103,7 +103,8 @@ theorem forestPairing_apply (R : Type*) (μ : R) [CommSemiring R] {X Ω : Type*}
 theorem forestPairing_basisForest_left (R : Type*) (μ : R) [CommSemiring R] {X Ω : Type*}
     (F : DecoratedForest X Ω) (y : MoerdijkBialg R μ X Ω) :
     forestPairing R μ (basisForest R μ F) y = coeffForest R μ F y := by
-  simp [forestPairing, ← MoerdijkBialg.basis_apply]
+  rw [forestPairing_apply R μ (basisForest R μ F) y, toMonoidAlgebra_basisForest]
+  simp
 
 /-- Symmetry of the graded dual pairing `forestPairing`. -/
 theorem forestPairing_symm (R : Type*) (μ : R) [CommSemiring R] {X Ω : Type*}
@@ -122,7 +123,7 @@ theorem forestPairing_symm (R : Type*) (μ : R) [CommSemiring R] {X Ω : Type*}
 theorem forestPairing_basisForest_right (R : Type*) (μ : R) [CommSemiring R] {X Ω : Type*}
     (x : MoerdijkBialg R μ X Ω) (G : DecoratedForest X Ω) :
     forestPairing R μ x (basisForest R μ G) = coeffForest R μ G x := by
-  rw [forestPairing_symm, forestPairing_basisForest_left]
+  rw [forestPairing_symm R μ x, forestPairing_basisForest_left]
 
 /-- Pairing a basis forest with itself equals `1`. -/
 @[grind =]

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengfeng Liu, Chunming Tang, Cuiling Fan,
-   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v1),
-   https://arxiv.org/abs/2509.24161v1. Original paper copyright (c) 2026 the author(s), licensed
+   "Capacity-Achieving Codes for Noisy Insertion Channels", arXiv:2509.24161 (v2),
+   https://arxiv.org/abs/2509.24161v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the $2 \times (n/2)$ array decomposition, run-length limited (RLL)
 irreducible code bounds, length-2 burst-insertion-correcting codes, and the final noisy
 insertion code construction of Section 3 of Liu, Tang, and Fan, *Capacity-Achieving Codes for Noisy
-Insertion Channels* (`arXiv:2509.24161v1`):
+Insertion Channels* (`arXiv:2509.24161v2`):
 1. **Codeword array $A_2(x)$**: row extraction `evenSubseq` ($A_2(x)_1$) and `oddSubseq`
    ($A_2(x)_2$), interleaving reconstruction `interleave`, and splitting a $2$-burst insertion into
    adjacent-position single point insertions (`array_split_of_isTwoBurstInsertion`).
@@ -64,7 +64,7 @@ Insertion Channels* (`arXiv:2509.24161v1`):
 
 ## Source correspondence
 
-* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v1`):
+* `Capacity-Achieving_Codes_for_Noisy_Insertion_Channels_20260311164203.tex` (`arXiv:2509.24161v2`):
   * Section 3, array $A_2(x)$ (lines 397–402): `evenSubseq`, `oddSubseq`, `interleave`,
     `array_split_of_isTwoBurstInsertion`.
   * Section 3, Definition 7 (line 403) and Lemma 3 (line 412): `maxRunLength`, `IsRll`,

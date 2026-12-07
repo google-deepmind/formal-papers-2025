@@ -27,7 +27,7 @@ public import Papers.arxiv_2506_06263.WeakConvergence
 
 Complete Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) of André Galligo, Joseph Najnudel, and Truong Vu, *Dynamics of rotationally
-invariant polynomial root sets under iterated differentiations* (`arXiv:2506.06263v1`).
+invariant polynomial root sets under iterated differentiations* (`arXiv:2506.06263v2`).
 
 ## Formalized Modules
 

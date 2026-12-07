@@ -18,7 +18,7 @@ import Mathlib.Data.Finset.Sort
 # Hexagon ($n = 6$) Conformal Integral (§4.3)
 
 Formalizes Section 4.3 (`\label{sec:hex}`, `Arxiv_1.tex:1480-1954`) of Alkalaev and Mandrygin
-(`arXiv:2507.01904v1`) under standard Lean axioms (the sixteen non-master basis functions of
+(`arXiv:2507.01904v2`) under standard Lean axioms (the sixteen non-master basis functions of
 Appendix B.2 live in `HexagonAppendixA` and `HexagonAppendixB`):
 
 1. All 20 ordered triples in $R_6$ (`\eqref{R_6}`), their four $\mathbb{Z}_6$-orbits of sizes

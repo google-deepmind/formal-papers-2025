@@ -22,7 +22,7 @@ import TauCeti.MeasureTheory.Measure.Haar.UnitAddTorus
 
 This module bridges the cold-ion free energy dissipation and uniform potential bounds from
 `EnergyEstimate` with the general-background convergence theorem from `GeneralBackground` to prove
-Theorem `\label{thm:ion}` of `arXiv:2506.07812v2`: global classical solutions to the 1D damped
+Theorem `\label{thm:ion}` of `arXiv:2506.07812v1`: global classical solutions to the 1D damped
 pressureless cold-ion Maxwell–Boltzmann Euler–Poisson system (`k = 1`, `c = exp φ`) satisfying
 uniform positive density bounds and uniform velocity-gradient bounds converge exponentially to the
 equilibrium `(1, 0, 0, 0, 0, 0)` in `coldIonQuantNorm6`, with constants and rates depending only
@@ -57,7 +57,7 @@ on `ν`, `ρMin`, `ρMax`, `M`, and the initial free energy `E₀ = ℰ(0)`.
 ## Source correspondence
 
 * Formalizes Section 1.2 and Section 3.2 (`Proof of Theorem \ref{thm:ion}`) of
-  `CKKT_EP_Large-Time_v2.tex` (`arXiv:2506.07812v2`).
+  `CKKT_EP_Large-Time_v2.tex` (`arXiv:2506.07812v1`).
 -/
 
 public section

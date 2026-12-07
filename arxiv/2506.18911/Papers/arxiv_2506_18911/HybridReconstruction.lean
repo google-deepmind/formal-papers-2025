@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: I. V. Anikin,
-   "Complexity of Radon transforms", arXiv:2506.18911 (v2),
+   "Complexity of Radon transforms", arXiv:2506.18911 (v3),
    https://arxiv.org/abs/2506.18911 (DOI: 10.54546/NaturalSciRev.100501).
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -17,10 +17,10 @@ public import Papers.arxiv_2506_18911.HybridWigner
 import Mathlib.Analysis.SpecialFunctions.Gaussian.GaussianIntegral
 
 /-!
-# End-to-End 3D Reconstruction via Complex Hybrid Radon Inversion (`arXiv:2506.18911v2`, §5)
+# End-to-End 3D Reconstruction via Complex Hybrid Radon Inversion (`arXiv:2506.18911v3`, §5)
 
 This module completes the formalization of Section 5 of I. V. Anikin, *Complexity of Radon
-transforms* (`arXiv:2506.18911v2`, *Natural Sci.Rev.* 2 (2025) 5, 100501), connecting the
+transforms* (`arXiv:2506.18911v3`, *Natural Sci.Rev.* 2 (2025) 5, 100501), connecting the
 universal regularized Radon inversion of `RegularizedInversion` and `FullCircleRecovery` with the
 continuous and discrete 3D-to-2D hybrid (Wigner-like) transforms $F(x_1, x_2; k)$ and
 $\widetilde{F}(x_1, x_2; k)$ of `HybridWigner`:

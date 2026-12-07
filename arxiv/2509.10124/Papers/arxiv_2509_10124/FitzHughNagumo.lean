@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Marie Dorchain, S. Nirmala Jenifer, Timoteo
-   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v1),
-   https://arxiv.org/abs/2509.10124v1. Original paper copyright (c) 2026 the author(s), licensed
+   Carletti, "Turing patterns on adaptive networks", arXiv:2509.10124 (v2),
+   https://arxiv.org/abs/2509.10124v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -30,19 +30,16 @@ import Mathlib.Tactic.Ring
 /-!
 # Networked FitzHugh–Nagumo Adaptive Model and Turing Instability
 
-Formalizes Appendix C (`\label{sec:anotheradapt}`, `MainDocument.tex:462–683`) of
-*Turing patterns on adaptive networks* (`arXiv:2509.10124v1`) under standard Lean axioms.
+Formalizes Appendix C (`MainDocument.tex:462–683`) of
+*Turing patterns on adaptive networks* (`arXiv:2509.10124v2`) under standard Lean axioms.
 
 ## Source correspondence & errata
 
-- `MainDocument.tex` Appendix C, Eqs. `\eqref{eq:modelw}`,
-  `\eqref{eq:FHNnet}`, `\eqref{eq:assumpth}`, `\eqref{eq:hfunc}`, `\eqref{eq:wstarsol}`,
-  `\eqref{eq:equilibhomog}`, `\eqref{eq:FHNstab}`, `\eqref{eq:modeldeltauv}`,
-  `\eqref{eq:modeldeltauvMat}`, `\eqref{eq:reldispeqApp}`, `\eqref{eq:Turing3}`,
-  `\eqref{eq:TPcondFHN}`, `\eqref{eq:rootreldispFHNmain}`, and Fig. 10.
+- `MainDocument.tex` Appendix C, Eqs. (S-1), (S-2), (S-3), (S-4), (S-5), (S-6), (S-7),
+  (S-8), (S-9), (S-10), (S-12), (S-13), (S-17), and Fig. 10.
 - See `ErrataCounterexamples.lean` (`erratum_fhn_nonedge_linearization_counterexample` and
   `erratum_fhn_edge_gated_linearization_repair`) for the adjacency gate `a_{ij}` in
-  `\eqref{eq:modelw}`.
+  Eq. (S-1).
 -/
 
 namespace Papers.arxiv_2509_10124
@@ -252,7 +249,7 @@ private theorem fhn_weight_symmetry_persistent_of_weightRHS_on {a b : ℝ} {h : 
         (abs_nonneg _)).trans_eq (mul_comm _ K))
     t ⟨ht, le_rfl⟩)
 
-/-- **Grönwall symmetry persistence for pairwise weight ODEs (`\label{eq:assumpth}`,
+/-- **Grönwall symmetry persistence for pairwise weight ODEs (Eq. (S-3),
 `MainDocument.tex:489–494`)**: if `h` is even and continuous and `w_{ij}(0) = w_{ji}(0)`, then
 `w_{ij}(t) = w_{ji}(t)` for all `t ≥ 0`. -/
 theorem fhn_weight_symmetry_persistent_of_weightRHS {a b : ℝ} {h : ℝ → ℝ → ℝ}
@@ -481,6 +478,19 @@ noncomputable def fhnAdaptiveSystemRHS [Fintype V] [DecidableEq V] (G : SimpleGr
       (fun j ↦ z (Sum.inl (j, 1))) (fun x y ↦ z (Sum.inr (x, y))) i
   | Sum.inr (i, j) => fhnEdgeWeightRHS G a b h (fun x ↦ z (Sum.inl (x, 0)))
       (fun x ↦ z (Sum.inl (x, 1))) (fun x y ↦ z (Sum.inr (x, y))) i j
+theorem fhnAdaptiveSystemRHS_def [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (μ γ α D_u D_v a b : ℝ) (h : ℝ → ℝ → ℝ) (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) :
+    fhnAdaptiveSystemRHS G μ γ α D_u D_v a b h z = fun idx ↦ match idx with
+      | Sum.inl (i, 0) => speciesURHS G (fhnURHS μ) D_u (fun j ↦ z (Sum.inl (j, 0)))
+          (fun j ↦ z (Sum.inl (j, 1))) (fun x y ↦ z (Sum.inr (x, y))) i
+      | Sum.inl (i, 1) => speciesVRHS G (fhnVRHS γ α) D_v (fun j ↦ z (Sum.inl (j, 0)))
+          (fun j ↦ z (Sum.inl (j, 1))) (fun x y ↦ z (Sum.inr (x, y))) i
+      | Sum.inr (i, j) => fhnEdgeWeightRHS G a b h (fun x ↦ z (Sum.inl (x, 0)))
+          (fun x ↦ z (Sum.inl (x, 1))) (fun x y ↦ z (Sum.inr (x, y))) i j := by
+  ext idx
+  rcases idx with ⟨i, c⟩ | ⟨i, j⟩
+  · fin_cases c <;> rfl
+  · rfl
 @[simp] theorem fhnAdaptiveSystemRHS_inl_zero [Fintype V] [DecidableEq V] (G : SimpleGraph V)
     (μ γ α D_u D_v a b : ℝ) (h : ℝ → ℝ → ℝ) (z : ((V × Fin 2) ⊕ (V × V)) → ℝ) (i : V) :
     fhnAdaptiveSystemRHS G μ γ α D_u D_v a b h z (Sum.inl (i, 0)) =
@@ -504,6 +514,16 @@ noncomputable def fhnHomogEquilibriumState (G : SimpleGraph V) (wStar : ℝ) :
   classical exact fun idx ↦ match idx with
     | Sum.inl _ => 0
     | Sum.inr (i, j) => if G.Adj i j then wStar else 0
+theorem fhnHomogEquilibriumState_def (G : SimpleGraph V) [DecidableRel G.Adj] (wStar : ℝ) :
+    fhnHomogEquilibriumState G wStar = fun idx ↦ match idx with
+      | Sum.inl _ => 0
+      | Sum.inr (i, j) => if G.Adj i j then wStar else 0 := by
+  ext idx
+  rcases idx with p | ⟨i, j⟩
+  · rfl
+  · unfold fhnHomogEquilibriumState
+    dsimp only
+    split_ifs <;> rfl
 @[simp] theorem fhnHomogEquilibriumState_inl (G : SimpleGraph V) (wStar : ℝ) (p : V × Fin 2) :
     fhnHomogEquilibriumState G wStar (Sum.inl p) = 0 := by unfold fhnHomogEquilibriumState; rfl
 @[simp] theorem fhnHomogEquilibriumState_inr (G : SimpleGraph V) [DecidableRel G.Adj] (wStar : ℝ)
@@ -699,6 +719,145 @@ theorem fderiv_even_kernel_zero {h : ℝ → ℝ → ℝ} (heven : ∀ x y, h (-
   simp only [negMap, ContinuousLinearMap.comp_apply, neg_apply,
     ContinuousLinearMap.id_apply, map_neg, zero_apply] at hp ⊢; linarith
 
+/-- Active-edge restriction of `fhnCouplingMatrix` to `{p : V × V // G.Adj p.1 p.2}`. -/
+noncomputable def fhnActiveCouplingMatrix [DecidableEq V] (G : SimpleGraph V)
+    (a wStar du_h dv_h : ℝ) : Matrix {p : V × V // G.Adj p.1 p.2} (V × Fin 2) ℝ :=
+  Matrix.of fun (p : {p : V × V // G.Adj p.1 p.2}) (q : V × Fin 2) ↦
+    fhnCouplingMatrix G a wStar du_h dv_h p.1 q
+
+theorem fhnActiveCouplingMatrix_def [DecidableEq V] (G : SimpleGraph V)
+    (a wStar du_h dv_h : ℝ) :
+    fhnActiveCouplingMatrix G a wStar du_h dv_h =
+      Matrix.of fun (p : {p : V × V // G.Adj p.1 p.2}) (q : V × Fin 2) ↦
+        fhnCouplingMatrix G a wStar du_h dv_h p.1 q := by
+  unfold fhnActiveCouplingMatrix; rfl
+
+/-- Homogeneous FHN equilibrium `(0, 0, w*)` on the `(2n + 2E)`-dimensional active-edge
+subspace. -/
+noncomputable def fhnHomogEquilibriumActiveState (G : SimpleGraph V) (wStar : ℝ) :
+    ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ :=
+  activeEdgeProj G (fhnHomogEquilibriumState G wStar)
+
+theorem fhnHomogEquilibriumActiveState_def (G : SimpleGraph V) (wStar : ℝ) :
+    fhnHomogEquilibriumActiveState G wStar =
+      activeEdgeProj G (fhnHomogEquilibriumState G wStar) := by
+  unfold fhnHomogEquilibriumActiveState; rfl
+
+@[simp] theorem fhnHomogEquilibriumActiveState_inl (G : SimpleGraph V) (wStar : ℝ) (p : V × Fin 2) :
+    fhnHomogEquilibriumActiveState G wStar (Sum.inl p) = 0 := by
+  simp [fhnHomogEquilibriumActiveState_def]
+
+@[simp] theorem fhnHomogEquilibriumActiveState_inr (G : SimpleGraph V) (wStar : ℝ)
+    (p : {p : V × V // G.Adj p.1 p.2}) :
+    fhnHomogEquilibriumActiveState G wStar (Sum.inr p) = wStar := by
+  classical
+  rcases p with ⟨⟨i, j⟩, hadj⟩
+  simp [fhnHomogEquilibriumActiveState_def, hadj]
+
+/-- Active-edge restriction of `fhnAdaptiveSystemRHS` on
+`((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ`. -/
+noncomputable def fhnAdaptiveSystemActiveRHS [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (μ γ α D_u D_v a b : ℝ) (h : ℝ → ℝ → ℝ)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ :=
+  activeEdgeProj G (fhnAdaptiveSystemRHS G μ γ α D_u D_v a b h (activeEdgeEmbed G y))
+
+theorem fhnAdaptiveSystemActiveRHS_def [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    (μ γ α D_u D_v a b : ℝ) (h : ℝ → ℝ → ℝ)
+    (y : ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ) :
+    fhnAdaptiveSystemActiveRHS G μ γ α D_u D_v a b h y =
+      activeEdgeProj G (fhnAdaptiveSystemRHS G μ γ α D_u D_v a b h (activeEdgeEmbed G y)) := by
+  unfold fhnAdaptiveSystemActiveRHS; rfl
+
+private lemma activeEdgeEmbed_fhnHomogEquilibriumActiveState (G : SimpleGraph V) (wStar : ℝ) :
+    activeEdgeEmbed G (fhnHomogEquilibriumActiveState G wStar) =
+      fhnHomogEquilibriumState G wStar := by
+  classical
+  ext idx
+  rcases idx with p | ⟨i, j⟩
+  · simp
+  · by_cases hadj : G.Adj i j <;> simp [hadj]
+
+theorem fhnAdaptiveSystemActiveRHS_eq_zero [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    {μ γ α D_u D_v a b : ℝ} {h : ℝ → ℝ → ℝ} (hb : b ≠ 0) :
+    fhnAdaptiveSystemActiveRHS G μ γ α D_u D_v a b h
+      (fhnHomogEquilibriumActiveState G (fhnEquilibriumWeight a b h)) = 0 := by
+  rw [fhnAdaptiveSystemActiveRHS_def, activeEdgeEmbed_fhnHomogEquilibriumActiveState,
+    fhnAdaptiveSystemRHS_fhnHomogEquilibriumState_eq_zero G hb]
+  ext idx
+  rcases idx with p | p <;> simp
+
+/-- **Exact Fréchet derivative of `fhnAdaptiveSystemActiveRHS`** at
+`fhnHomogEquilibriumActiveState G wStar`. -/
+theorem hasFDerivAt_fhnAdaptiveSystemActive [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] {μ γ α D_u D_v a b wStar du_h dv_h : ℝ} {h : ℝ → ℝ → ℝ}
+    (hb : b ≠ 0) (hw : wStar = fhnEquilibriumWeight a b h)
+    (hhderiv : HasFDerivAt (fun p : ℝ × ℝ ↦ h p.1 p.2)
+      (du_h • ContinuousLinearMap.fst ℝ ℝ ℝ + dv_h • ContinuousLinearMap.snd ℝ ℝ ℝ) (0, 0)) :
+    HasFDerivAt (fhnAdaptiveSystemActiveRHS G μ γ α D_u D_v a b h)
+      (LinearMap.toContinuousLinearMap
+        (activeEdgeMatrix G (fhnJ0 μ γ α) wStar D_u D_v
+          (fhnActiveCouplingMatrix G a wStar du_h dv_h) (-b * wStar)).mulVecLin)
+      (fhnHomogEquilibriumActiveState G wStar) := by
+  have hsys := hasFDerivAt_fhnAdaptiveSystem G (μ := μ) (γ := γ) (α := α) (D_u := D_u)
+    (D_v := D_v) hb hw hhderiv
+  have hembed : HasFDerivAt (activeEdgeEmbed G) (activeEdgeEmbedCLM G)
+      (fhnHomogEquilibriumActiveState G wStar) := by
+    have hclm := (activeEdgeEmbedCLM G).hasFDerivAt
+      (x := fhnHomogEquilibriumActiveState G wStar)
+    rwa [show (⇑(activeEdgeEmbedCLM G)) = activeEdgeEmbed G from
+      funext (activeEdgeEmbedCLM_apply G)] at hclm
+  have hproj : HasFDerivAt (activeEdgeProj G) (activeEdgeProjCLM G)
+      (fhnAdaptiveSystemRHS G μ γ α D_u D_v a b h
+        (activeEdgeEmbed G (fhnHomogEquilibriumActiveState G wStar))) := by
+    have hclm := (activeEdgeProjCLM G).hasFDerivAt
+      (x := fhnAdaptiveSystemRHS G μ γ α D_u D_v a b h
+        (activeEdgeEmbed G (fhnHomogEquilibriumActiveState G wStar)))
+    rwa [show (⇑(activeEdgeProjCLM G)) = activeEdgeProj G from
+      funext (activeEdgeProjCLM_apply G)] at hclm
+  rw [← activeEdgeEmbed_fhnHomogEquilibriumActiveState G wStar] at hsys
+  have hcomp := hproj.comp (fhnHomogEquilibriumActiveState G wStar)
+    (hsys.comp (fhnHomogEquilibriumActiveState G wStar) hembed)
+  change HasFDerivAt (fhnAdaptiveSystemActiveRHS G μ γ α D_u D_v a b h) _ _ at hcomp
+  refine hcomp.congr_fderiv ?_
+  rw [fhnLinearizedMatrix_def,
+    activeEdgeProjCLM_comp_linearizedBlockLowerMatrix_comp_activeEdgeEmbedCLM,
+    ← fhnActiveCouplingMatrix_def]
+
+/-- **Local exponential stability of the nonlinear FitzHugh–Nagumo active-edge ODE**
+`fhnAdaptiveSystemActiveRHS` around `fhnHomogEquilibriumActiveState G wStar`. -/
+theorem exists_ball_localExpDecay_fhnAdaptiveSystem [Fintype V] [DecidableEq V] (G : SimpleGraph V)
+    [DecidableRel G.Adj] (hedge : G.edgeFinset.Nonempty)
+    {μ γ α D_u D_v a b wStar du_h dv_h : ℝ} {h : ℝ → ℝ → ℝ}
+    (hb : 0 < b) (hah : b < a * h 0 0) (hw : wStar = fhnEquilibriumWeight a b h)
+    (hhderiv : HasFDerivAt (fun p : ℝ × ℝ ↦ h p.1 p.2)
+      (du_h • ContinuousLinearMap.fst ℝ ℝ ℝ + dv_h • ContinuousLinearMap.snd ℝ ℝ ℝ) (0, 0))
+    (hmodes : ∀ m : V, (modeMatrix (fhnJ0 μ γ α) wStar D_u D_v
+      ((unweightedLaplacian_isHermitian G).eigenvalues m)).IsHurwitzStable)
+    {r : ℝ} (hr : 0 < r) :
+    ∃ δ ∈ Set.Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ c_exp > (0 : ℝ),
+      ∀ y : ℝ → ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ,
+        ContinuousOn y (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt y
+            (fhnAdaptiveSystemActiveRHS G μ γ α D_u D_v a b h (y t))
+            (Set.Ici 0) t) →
+        ‖y 0 - fhnHomogEquilibriumActiveState G wStar‖ < δ →
+        ∀ t ≥ (0 : ℝ),
+          ‖y t - fhnHomogEquilibriumActiveState G wStar‖ < r ∧
+          ‖y t - fhnHomogEquilibriumActiveState G wStar‖ ≤
+            K * Real.exp (-c_exp * t) *
+              ‖y 0 - fhnHomogEquilibriumActiveState G wStar‖ := by
+  have hwStar_pos : 0 < wStar := hw ▸ fhnEquilibriumWeight_pos hb hah
+  have hcw : -b * wStar < 0 := by nlinarith
+  have hF0 : fhnAdaptiveSystemActiveRHS G μ γ α D_u D_v a b h
+      (fhnHomogEquilibriumActiveState G wStar) = 0 := by
+    rw [hw]
+    exact fhnAdaptiveSystemActiveRHS_eq_zero G hb.ne'
+  exact exists_ball_localExpDecay_activeEdge G hedge (fhnJ0 μ γ α) wStar D_u D_v
+    (fhnActiveCouplingMatrix G a wStar du_h dv_h) (-b * wStar) hcw hmodes hr hF0
+    (hasFDerivAt_fhnAdaptiveSystemActive G hb.ne' hw hhderiv)
+
 end CoupledFHNLinearization
 
 section FHNTuringCriteria
@@ -734,8 +893,7 @@ private lemma fhn_discriminant_factor {μ γ α D_u D_v : ℝ} (hDu : 0 < D_u) (
       field_simp [hDu.ne', hDv.ne']; ring,
     Real.sqrt_mul (sq_nonneg (D_u * D_v)), Real.sqrt_sq (mul_pos hDu hDv).le]
 
-/-- **Lower unstable Laplacian threshold `Λ_-` for FitzHugh–Nagumo**: matches Eq.
-`\eqref{eq:rootreldispFHNmain}`. -/
+/-- **Lower unstable Laplacian threshold `Λ_-` for FitzHugh–Nagumo**: matches Eq. (S-17). -/
 theorem fhn_unstableBandLower_eq {μ γ α wStar D_u D_v : ℝ}
     (hw : 0 < wStar) (hDu : 0 < D_u) (hDv : 0 < D_v) :
     unstableBandLower (fhnJ0 μ γ α) wStar D_u D_v =
@@ -744,8 +902,7 @@ theorem fhn_unstableBandLower_eq {μ γ α wStar D_u D_v : ℝ}
   rw [unstableBandLower_def, fhn_discriminant_factor hDu hDv, fhnJ0_one_one, fhnJ0_zero_zero]
   field_simp [hw.ne', hDu.ne', hDv.ne']; ring
 
-/-- **Upper unstable Laplacian threshold `Λ_+` for FitzHugh–Nagumo**: matches Eq.
-`\eqref{eq:rootreldispFHNmain}`. -/
+/-- **Upper unstable Laplacian threshold `Λ_+` for FitzHugh–Nagumo**: matches Eq. (S-17). -/
 theorem fhn_unstableBandUpper_eq {μ γ α wStar D_u D_v : ℝ}
     (hw : 0 < wStar) (hDu : 0 < D_u) (hDv : 0 < D_v) :
     unstableBandUpper (fhnJ0 μ γ α) wStar D_u D_v =
@@ -754,12 +911,52 @@ theorem fhn_unstableBandUpper_eq {μ γ α wStar D_u D_v : ℝ}
   rw [unstableBandUpper_def, fhn_discriminant_factor hDu hDv, fhnJ0_one_one, fhnJ0_zero_zero]
   field_simp [hw.ne', hDu.ne', hDv.ne']; ring
 
+/-- **Nonlinear FHN local exponential stability outside `[Λ_-, Λ_+]`**: when `0 < b < a h(0, 0)`,
+`μ < α γ`, `0 < D_u`, `0 < D_v`, and every Laplacian eigenvalue lies outside `[Λ_-, Λ_+]`,
+the nonlinear active-edge ODE `fhnAdaptiveSystemActiveRHS` is locally exponentially stable around
+`fhnHomogEquilibriumActiveState G wStar`. -/
+theorem exists_ball_localExpDecay_fhnAdaptiveSystem_of_forall_eigenvalue_not_mem
+    {V : Type*} [Fintype V] [DecidableEq V] (G : SimpleGraph V) [DecidableRel G.Adj]
+    (hedge : G.edgeFinset.Nonempty)
+    {μ γ α D_u D_v a b wStar du_h dv_h : ℝ} {h : ℝ → ℝ → ℝ}
+    (hb : 0 < b) (hah : b < a * h 0 0) (hw : wStar = fhnEquilibriumWeight a b h)
+    (hhderiv : HasFDerivAt (fun p : ℝ × ℝ ↦ h p.1 p.2)
+      (du_h • ContinuousLinearMap.fst ℝ ℝ ℝ + dv_h • ContinuousLinearMap.snd ℝ ℝ ℝ) (0, 0))
+    (htr : μ < α * γ) (hDu : 0 < D_u) (hDv : 0 < D_v)
+    (hT : IsContinuousTuringUnstable (fhnJ0 μ γ α) D_u D_v)
+    (hnot : ∀ m : V, (unweightedLaplacian_isHermitian G).eigenvalues m ∉
+      Set.Icc (unstableBandLower (fhnJ0 μ γ α) wStar D_u D_v)
+        (unstableBandUpper (fhnJ0 μ γ α) wStar D_u D_v))
+    {r : ℝ} (hr : 0 < r) :
+    ∃ δ ∈ Set.Ioo (0 : ℝ) r, ∃ K ≥ (1 : ℝ), ∃ c_exp > (0 : ℝ),
+      ∀ y : ℝ → ((V × Fin 2) ⊕ {p : V × V // G.Adj p.1 p.2}) → ℝ,
+        ContinuousOn y (Set.Ici 0) →
+        (∀ t ∈ Set.Ici (0 : ℝ),
+          HasDerivWithinAt y
+            (fhnAdaptiveSystemActiveRHS G μ γ α D_u D_v a b h (y t))
+            (Set.Ici 0) t) →
+        ‖y 0 - fhnHomogEquilibriumActiveState G wStar‖ < δ →
+        ∀ t ≥ (0 : ℝ),
+          ‖y t - fhnHomogEquilibriumActiveState G wStar‖ < r ∧
+          ‖y t - fhnHomogEquilibriumActiveState G wStar‖ ≤
+            K * Real.exp (-c_exp * t) *
+              ‖y 0 - fhnHomogEquilibriumActiveState G wStar‖ := by
+  have hwStar_pos : 0 < wStar := hw ▸ fhnEquilibriumWeight_pos hb hah
+  have hJ0_tr : (fhnJ0 μ γ α).trace < 0 := by
+    rw [fhnJ0_trace]
+    linarith
+  exact exists_ball_localExpDecay_fhnAdaptiveSystem G hedge hb hah hw hhderiv
+    ((isHurwitzStable_reactionDiffBlock_iff G (fhnJ0 μ γ α) wStar D_u D_v).mp
+      (isHurwitzStable_reactionDiffBlock_of_forall_eigenvalue_not_mem G (fhnJ0 μ γ α)
+        wStar D_u D_v hJ0_tr hwStar_pos hDu hDv hT hnot))
+    hr
+
 end FHNTuringCriteria
 
 section CompleteGraphK15Witness
 
 /-- **Concrete `K_{15}` FitzHugh–Nagumo Turing instability witness (`MainDocument.tex:664–667`,
-Fig. 10 `\label{fig:AdaptTPexp}`)**: with `a = 1`, `b = 0.5`, `c = 12`, `α = 0.5`, `μ = 1.8`,
+Fig. 10)**: with `a = 1`, `b = 0.5`, `c = 12`, `α = 0.5`, `μ = 1.8`,
 `γ = 4`, `D_u = 0.1`, `D_v = 1.0`, the equilibrium weight is `w* = 1`, the isolated equilibrium is
 Hurwitz stable, continuous Turing instability holds, and the nontrivial Laplacian eigenvalue
 `Λ = -15` of `K_{15}` (`⊤ : SimpleGraph (Fin 15)`) lies inside `(Λ_-, Λ_+)` with positive

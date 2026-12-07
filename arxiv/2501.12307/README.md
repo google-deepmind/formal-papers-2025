@@ -1,8 +1,10 @@
 # Order Supergraphs and Cyclic Separability of Finite Groups (`arXiv:2501.12307v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ramesh Prasad Panda and Papi Ray, *"Characterizing finite groups whose order
 supergraphs satisfy a connectivity condition"* (`arXiv:2501.12307v2`, compiled source `main.tex`,
-lines 1–591). Every theorem, corollary, proof argument, structural diagram decomposition
+lines 1–593). Every theorem, corollary, proof argument, structural diagram decomposition
 (Figures 1–5), and benchmark witness in Section 2 of the compiled paper (`main.tex`, lines 102–397)
 is formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`), with zero `sorry`s and zero external or custom axioms. Theorem 2.5 is formalized in
@@ -24,7 +26,6 @@ definitions of cyclic vertex cutsets and order supergraphs without numbered theo
 
 ## Module Map
 
-- `Papers/arxiv_2501_12307.lean` — Root export module re-exporting all submodules below.
 - `Papers/arxiv_2501_12307/DihedralDicyclic.lean` — Theorems 2.1 (`DihedralGroup n`, `n ≥ 3`) and
   2.2 (`QuaternionGroup n`, `n ≥ 2`), odd-divisor and `24 ∣ n` cyclic cutsets, universal-vertex
   and four-clique-chain obstructions (Figure 1), and non-vacuity witnesses (`n ∈ {3, 4, 5, 6, 9,
@@ -72,7 +73,7 @@ canonical shared types and predicates from `Mathlib`, `TauCeti`, and `PaperLib`:
 ## Formalization Notes
 
 Each statement or proof-step discrepancy below refers to the compiled preprint
-`main.tex` (`arXiv:2501.12307v2`, lines 1–591) and is verified
+`main.tex` (`arXiv:2501.12307v2`, lines 1–593) and is verified
 against the paper's standing finite-group assumptions via a compiling Lean 4 witness in
 `Papers/arxiv_2501_12307/NilpotentCounterexamples.lean` under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`).
@@ -107,7 +108,8 @@ against the paper's standing finite-group assumptions via a compiling Lean 4 wit
     (`(Multiplicative (ZMod 4) × Multiplicative (ZMod 2)) × Multiplicative (ZMod 3)`, $|X_4| = 4$).
   - `Papers.arxiv_2501_12307.not_literalThm25_iff_quaternionTwo_prod_zmodThree`
     (`QuaternionGroup 2 × Multiplicative (ZMod 3)`, $|X_4| = 6$).
-  - `Papers.arxiv_2501_12307.not_isCyclicallySeparable_dihedralFour_prod_zmodThree` and
+  - `Papers.arxiv_2501_12307.not_isCyclicallySeparable_dihedralFour_prod_zmodThree`,
+    `Papers.arxiv_2501_12307.sylow_two_exponent_four_dihedralFour_prod_zmodThree`, and
     `Papers.arxiv_2501_12307.encard_order_slices_dihedralFour_prod_zmodThree`
     (`DihedralGroup 4 × Multiplicative (ZMod 3)`, $|X_4| = 2$, $|X_2| = 5$, $|X_6| = 10$).
 - **Sharp repair** (`Nilpotent.lean`, `NilpotentCounterexamples.lean`):

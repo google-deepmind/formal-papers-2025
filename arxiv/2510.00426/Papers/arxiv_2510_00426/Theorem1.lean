@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingliang Du, Hua Wang, "Homogeneous
    fractional integral operators on weighted Lebesgue, Morrey and Campanato spaces",
-   arXiv:2510.00426, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
+   arXiv:2510.00426v1, https://arxiv.org/abs/2510.00426. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -43,19 +43,20 @@ $L^p(\omega^p)$.
 
 ## Source correspondence
 
-* `Yang2.tex`, Section 2 and Section 4
-  (`\label{mainw}`, `\eqref{cal2}`, `\eqref{wang2}`, `\eqref{wang3}`, `\eqref{cal4}`, and the
-  dyadic estimates for $\mathrm{I}$ and $\mathrm{II}$).
+* `Yang2.tex`, Section 2 (`Yang2.tex:233--235`, Theorem 2.3) and Section 4
+  (`Yang2.tex:426--619`, Eqs. (4.1), (4.3), (4.4), (4.6), (4.8), and the dyadic estimates for
+  $\mathrm{I}$ and $\mathrm{II}$).
 
 ## Formalization Notes
 
-* Theorem 2.3 (`\label{thm1}`, `Yang2.tex:234`) states boundedness for the unmodified integral
+* Theorem 2.3 (`Yang2.tex:234`) states boundedness for the unmodified integral
   $T_{\Omega,\alpha} f(x)$ on all of $L^p(\omega^p)$, which diverges everywhere on $\mathbb{R}^n$
   for $f(y) = (1 + |y|)^{-1}$ (see `README.md#formalization-notes` Item 2 and
   `counterexample_thm1_unmodified_everywhere_divergent` in `Examples.lean`). This module proves
   global $L^p(\omega^p) \to \mathcal{C}^{\gamma,\ell}_\omega$ boundedness for the Ding--Lu
   modified operator $\widetilde{T}_{\Omega,\alpha}$ and bounded-support boundedness for
-  $T_{\Omega,\alpha}$.
+  $T_{\Omega,\alpha}$, omitting the redundant condition $\alpha < 1 + n / p$ (implied by
+  $\gamma = \alpha - n / p < \beta \le 1$) and allowing ambient dimension $n \ge 1$.
 -/
 
 public section

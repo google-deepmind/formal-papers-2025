@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anum Fatima, Gesine Reinert, "A Pure
    Hypothesis Test for Inhomogeneous Random Graph Models Based on a Kernelised Stein
-   Discrepancy", arXiv:2505.21580 (v1), https://arxiv.org/abs/2505.21580. Original paper
+   Discrepancy", arXiv:2505.21580 (v3), https://arxiv.org/abs/2505.21580. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ Chen–Goldstein–Shao local-dependence `1`-Wasserstein bound, the orthogonal H
 approximation bound at the sharp active-edge rate `(N_0 p_min)^{-1/2}`, the explicit `N`-independent
 `1`-Wasserstein normal approximation theorem (`O(N^{-1/2} (N / N_0)³)`), and the symmetric-edge
 (`p ≡ 1 / 2`) counterexample from Anum Fatima and Gesine Reinert, *A Pure Hypothesis Test for
-Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v1`).
+Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arXiv:2505.21580v3`).
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arX
 
 ## Source correspondence
 
-`Paper_arXiv.tex` (`arXiv:2505.21580v1`):
+`Paper_arXiv.tex` (`arXiv:2505.21580v3`):
 - Section 5 Theorem 5.2 (`\label{normal_approx}`, `\eqref{bound}`, p. 5, lines 425–449):
   `irgStandardizedGKSSSq`, `irgNormalApproxConst`, `wassersteinEDist_irgStandardizedGKSSSq_le`,
   `wassersteinEDist_irgStandardizedGKSSSq_le_of_bounds`.
@@ -69,7 +69,7 @@ Inhomogeneous Random Graph Models Based on a Kernelised Stein Discrepancy* (`arX
 
 ## Formalization Notes
 
-In `arXiv:2505.21580v1` Section 5 Theorem 5.2 `\eqref{bound}` (p. 5, line 428) and Section A
+In `arXiv:2505.21580v3` Section 5 Theorem 5.2 `\eqref{bound}` (p. 5, line 428) and Section A
 `\eqref{eq:sigmalower}` (p. 12, line 644), when `p_s = 1 / 2` on all non-diagonal pairs (`N_0 = N`),
 `IRG-gKSS²` is deterministically constant (`σ = 0`), so the standardized variable vanishes
 identically and its law is `δ_0`, at positive constant `1`-Wasserstein distance from `N(0, 1)` for

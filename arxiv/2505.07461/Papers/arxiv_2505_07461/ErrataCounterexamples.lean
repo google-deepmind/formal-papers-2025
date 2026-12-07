@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Onur Ayberk Çakmak, Özgür Sarıoğlu,
-   "Chern-Simons potentials of higher-dimensional Pontryagin densities", arXiv:2505.07461 (v1),
+   "Chern-Simons potentials of higher-dimensional Pontryagin densities", arXiv:2505.07461 (v3),
    https://arxiv.org/abs/2505.07461. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.LinearCombination
 
 This module establishes genuine smooth differential-form counterexamples on Euclidean Darboux
 manifolds (`DarbouxSpace 4` of real dimension `8` and `DarbouxSpace 6` of real dimension `12`)
-clarifying two discrepancies in `arXiv:2505.07461v1`:
+clarifying two discrepancies in `arXiv:2505.07461v3`:
 
 1. **Ungraded subtraction in the Step 2 prose rule**: replacing a chosen `dω` (`0`) by `ω` (`1`)
    inside `d(...)` and uniformly subtracting `-1` times every single-atom `1 ↦ 0` flip omits the
@@ -72,13 +72,13 @@ clarifying two discrepancies in `arXiv:2505.07461v1`:
 
 ## Formalization Notes
 
-* Appendix B, Step 2 (`arXiv:2505.07461v1`, lines 981–986) states in prose that after converting
+* Appendix B, Step 2 (`arXiv:2505.07461v3`, lines 981–986) states in prose that after converting
   the chosen `0` (`dω`) to `1` (`ω`), each remaining `1` (`ω`) is converted to `0` (`dω`) one at a
   time and subtracted from `d(...)`. Differentiating past preceding `ω` factors introduces
   alternating graded Leibniz signs `(-1)^{\deg}` (used in Appendix A, line 826). On `110110`
   (line 985) the two odd terms cancel (`ungradedStep2_holds_on_110110`), whereas on `00011` the
   ungraded rule fails on `DarbouxSpace 4` (`erratum_appB_step2_counterexample`).
-* Section 3, Table 2, row `D = 12, (\bar{4}, 2)` (`arXiv:2505.07461v1`,
+* Section 3, Table 2, row `D = 12, (\bar{4}, 2)` (`arXiv:2505.07461v3`,
   lines 500–501, Footnote 4) prints `m^{\{\bar{4}, 2\}} = 4` (and `8` redundant equations) by
   subtracting `1` for Eq. `\label{eq:deriv_rel}` from `5` instead of from the `6` terms in
   Eq. `\label{eq:D12_ex}` (lines 593–598). Theorem `erratum_table2_d12_sector_4_2_rank_five`

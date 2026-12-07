@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Henkel, Stoimen Stoimenov, "Critical
-   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v1),
+   ageing correlators from Schrödinger-invariance", arXiv:2505.22301 (v2),
    https://arxiv.org/abs/2505.22301, DOI: https://doi.org/10.1088/1751-8121/ae2075. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -28,7 +28,7 @@ import TauCeti.Analysis.Calculus.ParametricFDeriv
 Formalizes the 1D Schrödinger Lie algebra $\mathfrak{sch}(1)$ generators
 $\langle X_{\pm 1,0}, Y_{\pm 1/2}, M_0 \rangle$ and their commutator relations from Section 2.2
 (lines 400–406) of Malte Henkel and Stoimen Stoimenov, *Critical ageing correlators from
-Schrödinger-invariance* (`arXiv:2505.22301v1`), under standard Lean axioms.
+Schrödinger-invariance* (`arXiv:2505.22301v2`), under standard Lean axioms.
 
 ## Main declarations
 

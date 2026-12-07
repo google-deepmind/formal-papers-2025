@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Bart Jacobs, "A Fresh Look at Bivariate
-   Binomial Distributions", arXiv:2512.04132, https://arxiv.org/abs/2512.04132, DOI:
+   Binomial Distributions", arXiv:2512.04132v4, https://arxiv.org/abs/2512.04132, DOI:
    https://doi.org/10.46298/entics.17042. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -22,14 +22,15 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 Definitions and evaluation APIs for multinomial distributions on multisets, marginal heads maps,
 bivariate/multivariate binomial distributions, and coordinate mean observables from Sections 2.4,
-3, and 4 of Bart Jacobs, *A Fresh Look at Bivariate Binomial Distributions* (`arXiv:2512.04132`),
+3, and 4 of Bart Jacobs, *A Fresh Look at Bivariate Binomial Distributions* (`arXiv:2512.04132v4`),
 built directly on `TauCeti.Probability.multinomialMeasure` and `Multiset.countPerms`.
 
 ## Main declarations
 
-- `multisetCoeff`, `multisetEquivFun`, `multisetCardFinset`, `pmfToStdSimplex`, `multinomialPMF`,
-  `multinomialSubPMF`: multinomial coefficients and distributions bridged directly to
-  `TauCeti.Probability.multinomialMeasure`.
+- `multisetCoeff`, `multisetEquivFun`, `multisetCardFinset`, `pmfToStdSimplex`,
+  `restrictSupportPMF`, `multinomialFinSuppPMF`, `multinomialPMF`, `multinomialSubPMF`:
+  multinomial coefficients and distributions for finite-support distributions on arbitrary
+  carriers and on finite carriers, bridged directly to `TauCeti.Probability.multinomialMeasure`.
 - `marginalHeads`, `marginalHeadsFin`, `marginalHeadsN`, `marginalHeadsNFin`: two-dimensional and
   `N`-dimensional marginal heads homomorphisms.
 - `bivBinomialPMF`, `bivBinomialNatPMF`, `multivarBinomialPMF`: bivariate and multivariate binomial
@@ -39,14 +40,13 @@ built directly on `TauCeti.Probability.multinomialMeasure` and `Multiset.countPe
 
 ## Source correspondence
 
-- `bivariate-binomial.tex` (`arXiv:2512.04132`):
-  - `\label{MultinomialEqn}`: `multisetCoeff`, `multinomialPMF`, `multinomialSubPMF`.
-  - `\label{MarginalHeadsDef}`, `\label{NaryMarginalHeadsEqn}`: `marginalHeads`,
-    `marginalHeads_eq_counts`, `marginalHeadsFin`, `marginalHeadsN`, `marginalHeadsNFin`.
-  - `\label{BivBinDef}`, `\label{BivBinEqn}`: `bivBinomialPMF`, `bivBinomialNatPMF`,
+- `bivariate-binomial.tex` (`arXiv:2512.04132v4`):
+  - Equation (9): `multisetCoeff`, `multinomialFinSuppPMF`, `multinomialPMF`, `multinomialSubPMF`.
+  - Definition 3.1 and Equation (10): `marginalHeads`, `marginalHeads_eq_counts`,
+    `marginalHeadsFin`, `marginalHeadsN`, `marginalHeadsNFin`.
+  - Definition 3.3 and Equation (12): `bivBinomialPMF`, `bivBinomialNatPMF`,
     `bivBinomialPMF_apply`, `multivarBinomialPMF`.
-  - `\label{MeanEqn}`, `\label{ProjDiag}`: `projTwoCoin`, `projFin`, `meanPairTwoCoin`,
-    `meanPairBivBin`.
+  - Equations (15)–(16): `projTwoCoin`, `projFin`, `meanPairTwoCoin`, `meanPairBivBin`.
 
 ## Formalization Notes
 
@@ -194,8 +194,206 @@ lemma coe_ennreal_pmfToStdSimplex_weights {X : Type*} [Fintype X] (ω : PMF X) (
   change ((ω x).toNNReal : ℝ≥0∞) = ω x
   exact ENNReal.coe_toNNReal (ω.apply_ne_top x)
 
-/-- Multinomial distribution `mn[K](ω) ∈ PMF (Multiset X)` defined directly as the pushforward of
-`TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)` along `multisetEquivFun.symm`. -/
+/-- Restrict a finitely supported probability mass function `ω : PMF X` to `hω.toFinset`. -/
+noncomputable def restrictSupportPMF {X : Type*} (ω : PMF X)
+    (hω : ω.support.Finite) : PMF hω.toFinset :=
+  PMF.ofFintype (fun x : hω.toFinset ↦ ω x.1) (by
+    have hsum : ∑ x ∈ hω.toFinset, ω x = ∑' x : X, ω x :=
+      (tsum_eq_sum (s := hω.toFinset) fun x hx ↦ by
+        by_contra hne
+        exact hx (hω.mem_toFinset.mpr hne)).symm
+    rw [Finset.sum_coe_sort hω.toFinset (fun x ↦ ω x), hsum, ω.tsum_coe])
+
+/-- Definitional equation for `restrictSupportPMF`. -/
+lemma restrictSupportPMF_def {X : Type*} (ω : PMF X) (hω : ω.support.Finite) (x : hω.toFinset) :
+    restrictSupportPMF ω hω x = ω x.1 := by rfl
+
+/-- Pointwise evaluation of `restrictSupportPMF`. -/
+@[simp]
+lemma restrictSupportPMF_apply {X : Type*} (ω : PMF X) (hω : ω.support.Finite)
+    (x : hω.toFinset) :
+    restrictSupportPMF ω hω x = ω x.1 := by rfl
+
+private lemma multisetCoeff_map_injective {α β : Type*} [DecidableEq α] [DecidableEq β]
+    {f : α → β} (hf : Function.Injective f) (ψ : Multiset α) :
+    multisetCoeff (ψ.map f) = multisetCoeff ψ := by
+  have hl : (∏ b ∈ (ψ.map f).toFinsupp.support, ((ψ.map f).toFinsupp b).factorial) *
+      multisetCoeff (ψ.map f) =
+      (∑ b ∈ (ψ.map f).toFinsupp.support, (ψ.map f).toFinsupp b).factorial := by
+    change (∏ b ∈ (ψ.map f).toFinsupp.support, ((ψ.map f).toFinsupp b).factorial) *
+        Nat.multinomial (ψ.map f).toFinsupp.support (ψ.map f).toFinsupp =
+      (∑ b ∈ (ψ.map f).toFinsupp.support, (ψ.map f).toFinsupp b).factorial
+    exact Nat.multinomial_spec (ψ.map f).toFinsupp.support (ψ.map f).toFinsupp
+  have hr : (∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial) * multisetCoeff ψ =
+      (∑ a ∈ ψ.toFinsupp.support, ψ.toFinsupp a).factorial := by
+    change (∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial) *
+        Nat.multinomial ψ.toFinsupp.support ψ.toFinsupp =
+      (∑ a ∈ ψ.toFinsupp.support, ψ.toFinsupp a).factorial
+    exact Nat.multinomial_spec ψ.toFinsupp.support ψ.toFinsupp
+  have hsupp_map : (ψ.map f).toFinsupp.support = (ψ.map f).toFinset := by
+    ext b
+    simp
+  have hsupp_psi : ψ.toFinsupp.support = ψ.toFinset := by
+    ext a
+    simp
+  have hprod : (∏ b ∈ (ψ.map f).toFinsupp.support, ((ψ.map f).toFinsupp b).factorial) =
+      ∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial := by
+    have hsupp : (ψ.map f).toFinsupp.support = ψ.toFinsupp.support.image f := by
+      rw [hsupp_map, hsupp_psi, Multiset.toFinset_map]
+    rw [hsupp, Finset.prod_image (fun a _ a' _ haa' ↦ hf haa')]
+    refine Finset.prod_congr rfl fun a _ ↦ ?_
+    simp [Multiset.count_map_eq_count' f ψ hf a]
+  have hsum : (∑ b ∈ (ψ.map f).toFinsupp.support, (ψ.map f).toFinsupp b) =
+      ∑ a ∈ ψ.toFinsupp.support, ψ.toFinsupp a := by
+    have hsum1 : (∑ b ∈ (ψ.map f).toFinsupp.support, (ψ.map f).toFinsupp b) = (ψ.map f).card := by
+      rw [hsupp_map]
+      exact Multiset.toFinset_sum_count_eq (ψ.map f)
+    have hsum2 : (∑ a ∈ ψ.toFinsupp.support, ψ.toFinsupp a) = ψ.card := by
+      rw [hsupp_psi]
+      exact Multiset.toFinset_sum_count_eq ψ
+    rw [hsum1, hsum2, Multiset.card_map]
+  have hmul : (∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial) * multisetCoeff (ψ.map f) =
+      (∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial) * multisetCoeff ψ := by
+    calc (∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial) * multisetCoeff (ψ.map f)
+        = (∏ b ∈ (ψ.map f).toFinsupp.support, ((ψ.map f).toFinsupp b).factorial) *
+            multisetCoeff (ψ.map f) := by rw [hprod]
+      _ = (∑ b ∈ (ψ.map f).toFinsupp.support, (ψ.map f).toFinsupp b).factorial := hl
+      _ = (∑ a ∈ ψ.toFinsupp.support, ψ.toFinsupp a).factorial := by rw [hsum]
+      _ = (∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial) * multisetCoeff ψ := hr.symm
+  have hpos : 0 < ∏ a ∈ ψ.toFinsupp.support, (ψ.toFinsupp a).factorial :=
+    Finset.prod_pos fun a _ ↦ Nat.factorial_pos _
+  exact Nat.eq_of_mul_eq_mul_left hpos hmul
+
+/-- Multinomial distribution `mn[K](ω) ∈ PMF (Multiset X)` for any carrier `X` and
+finite-support distribution `ω : PMF X`, defined by pushing forward
+`TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex (restrictSupportPMF ω hω))` along
+`Multiset.map Subtype.val`. -/
+noncomputable def multinomialFinSuppPMF {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) : PMF (Multiset X) :=
+  let ωS := restrictSupportPMF ω hω
+  let _ : IsProbabilityMeasure
+      (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ωS)) :=
+    TauCeti.Probability.isProbabilityMeasure_multinomialMeasure K (pmfToStdSimplex ωS)
+  ((TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ωS)).toPMF.map
+    (multisetEquivFun hω.toFinset).symm).map (Multiset.map Subtype.val)
+
+/-- Definitional equation for `multinomialFinSuppPMF`. -/
+lemma multinomialFinSuppPMF_def {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) :
+    let ωS := restrictSupportPMF ω hω
+    let _ : IsProbabilityMeasure
+        (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ωS)) :=
+      TauCeti.Probability.isProbabilityMeasure_multinomialMeasure K (pmfToStdSimplex ωS)
+    multinomialFinSuppPMF K ω hω =
+      ((TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ωS)).toPMF.map
+        (multisetEquivFun hω.toFinset).symm).map (Multiset.map Subtype.val) := by rfl
+
+/-- Explicit `ℝ≥0∞` probability mass of `multinomialFinSuppPMF` for a finite-support distribution
+on an arbitrary carrier `X`. -/
+lemma multinomialFinSuppPMF_apply {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) (φ : Multiset X) :
+    multinomialFinSuppPMF K ω hω φ =
+      if φ.card = K ∧ ∀ x ∈ φ, x ∈ hω.toFinset then
+        (multisetCoeff φ : ℝ≥0∞) * ∏ x ∈ hω.toFinset, ω x ^ φ.count x
+      else 0 := by
+  let ωS := restrictSupportPMF ω hω
+  have : IsProbabilityMeasure
+      (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ωS)) :=
+    TauCeti.Probability.isProbabilityMeasure_multinomialMeasure K (pmfToStdSimplex ωS)
+  rw [multinomialFinSuppPMF_def, PMF.map_apply]
+  by_cases hsupp : ∀ x ∈ φ, x ∈ hω.toFinset
+  · let φS : Multiset hω.toFinset :=
+      φ.pmap (fun x hx ↦ ⟨x, hx⟩) hsupp
+    have hmap : φS.map Subtype.val = φ := by
+      rw [Multiset.map_pmap]
+      exact (Multiset.pmap_eq_map (p := fun x ↦ x ∈ hω.toFinset) (fun x ↦ x) φ hsupp).trans
+        (Multiset.map_id' φ)
+    have hinj : Function.Injective (Multiset.map (Subtype.val : hω.toFinset → X)) :=
+      Multiset.map_injective Subtype.val_injective
+    rw [tsum_eq_single φS]
+    · simp only [hmap, ite_true, PMF.map_apply]
+      rw [tsum_eq_single (multisetEquivFun hω.toFinset φS)]
+      · rw [ite_eq_left (AddEquiv.symm_apply_apply _ _).symm, Measure.toPMF_apply,
+          TauCeti.Probability.multinomialMeasure_singleton]
+        have hsum : ∑ x : hω.toFinset, multisetEquivFun hω.toFinset φS x = φS.card := by
+          simp only [multisetEquivFun_apply]
+          exact (card_eq_sum_count φS).symm
+        have hcardS : φS.card = φ.card := by rw [← hmap, Multiset.card_map]
+        rw [hsum, hcardS]
+        by_cases hc : φ.card = K
+        · rw [ite_eq_left hc, ite_eq_left ⟨hc, hsupp⟩,
+            TauCeti.Probability.multinomialWeight_def]
+          have hfun : (multisetEquivFun hω.toFinset φS : hω.toFinset → ℕ) =
+              fun x ↦ φS.count x := funext fun x ↦ multisetEquivFun_apply φS x
+          rw [hfun]
+          have hcoeff : Nat.multinomial Finset.univ (fun x : hω.toFinset ↦ φS.count x) =
+              multisetCoeff φ := by
+            rw [← multisetCoeff_eq_natMultinomial, ← hmap,
+              multisetCoeff_map_injective Subtype.val_injective]
+          rw [hcoeff]
+          congr 1
+          rw [← Finset.prod_coe_sort hω.toFinset (fun x ↦ ω x ^ φ.count x)]
+          refine Finset.prod_congr rfl fun x _ ↦ ?_
+          rw [coe_ennreal_pmfToStdSimplex_weights, restrictSupportPMF_apply, ← hmap,
+            Multiset.count_map_eq_count' Subtype.val φS Subtype.val_injective x]
+        · rw [ite_eq_right hc, ite_eq_right (fun h ↦ hc h.1)]
+      · intro k hk
+        have hne : φS ≠ (multisetEquivFun hω.toFinset).symm k := fun h ↦ hk (by simp [h])
+        rw [ite_eq_right hne]
+    · intro ψ hψ
+      have hne : φ ≠ ψ.map Subtype.val := fun h ↦ hψ (hinj (hmap.trans h).symm)
+      rw [ite_eq_right hne]
+  · rw [ite_eq_right (fun h ↦ hsupp h.2)]
+    refine tsum_eq_zero_iff.mpr fun ψ ↦ ?_
+    have hne : φ ≠ ψ.map Subtype.val := by
+      intro h
+      apply hsupp
+      intro x hx
+      rw [h, Multiset.mem_map] at hx
+      rcases hx with ⟨y, _, rfl⟩
+      exact y.2
+    rw [ite_eq_right hne]
+
+/-- Explicit real probability mass of `multinomialFinSuppPMF` for a finite-support distribution
+on an arbitrary carrier `X`. -/
+lemma toReal_multinomialFinSuppPMF_apply {X : Type*} [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) (φ : Multiset X) :
+    (multinomialFinSuppPMF K ω hω φ).toReal =
+      if φ.card = K ∧ ∀ x ∈ φ, x ∈ hω.toFinset then
+        (multisetCoeff φ : ℝ) * ∏ x ∈ hω.toFinset, (ω x).toReal ^ φ.count x
+      else 0 := by
+  rw [multinomialFinSuppPMF_apply]
+  by_cases h : φ.card = K ∧ ∀ x ∈ φ, x ∈ hω.toFinset
+  · rw [ite_eq_left h, ite_eq_left h, ENNReal.toReal_mul, ENNReal.toReal_natCast,
+      ENNReal.toReal_prod]
+    congr 1
+    refine Finset.prod_congr rfl fun x _ ↦ ?_
+    rw [ENNReal.toReal_pow]
+  · rw [ite_eq_right h, ite_eq_right h, ENNReal.toReal_zero]
+
+/-- Support of `multinomialFinSuppPMF K ω hω` lies in multisets of cardinality `K`. -/
+lemma card_eq_of_mem_support_multinomialFinSuppPMF {X : Type*} [DecidableEq X]
+    {K : ℕ} {ω : PMF X} {hω : ω.support.Finite} {φ : Multiset X}
+    (hφ : φ ∈ (multinomialFinSuppPMF K ω hω).support) :
+    φ.card = K := by
+  by_contra hc
+  have h0 : multinomialFinSuppPMF K ω hω φ = 0 := by
+    rw [multinomialFinSuppPMF_apply, ite_eq_right (fun h ↦ hc h.1)]
+  exact ((multinomialFinSuppPMF K ω hω).mem_support_iff φ).mp hφ h0
+
+/-- Support of `multinomialFinSuppPMF K ω hω` consists of multisets whose elements lie in
+`ω.support`. -/
+lemma mem_support_of_mem_support_multinomialFinSuppPMF {X : Type*} [DecidableEq X]
+    {K : ℕ} {ω : PMF X} {hω : ω.support.Finite} {φ : Multiset X}
+    (hφ : φ ∈ (multinomialFinSuppPMF K ω hω).support) {x : X} (hx : x ∈ φ) :
+    x ∈ ω.support := by
+  by_contra hnx
+  have h0 : multinomialFinSuppPMF K ω hω φ = 0 := by
+    rw [multinomialFinSuppPMF_apply, ite_eq_right (fun h ↦ hnx (hω.mem_toFinset.mp (h.2 x hx)))]
+  exact ((multinomialFinSuppPMF K ω hω).mem_support_iff φ).mp hφ h0
+
+/-- Multinomial distribution `mn[K](ω) ∈ PMF (Multiset X)` on a finite carrier `X`, defined as
+the pushforward of `TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)`. -/
 noncomputable def multinomialPMF {X : Type*} [Fintype X] [DecidableEq X]
     (K : ℕ) (ω : PMF X) : PMF (Multiset X) :=
   let _ : IsProbabilityMeasure (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)) :=
@@ -204,8 +402,7 @@ noncomputable def multinomialPMF {X : Type*} [Fintype X] [DecidableEq X]
     (multisetEquivFun X).symm
 
 /-- Definitional equation for `multinomialPMF`. -/
-lemma multinomialPMF_def {X : Type*} [Fintype X] [DecidableEq X]
-    (K : ℕ) (ω : PMF X) :
+lemma multinomialPMF_def {X : Type*} [Fintype X] [DecidableEq X] (K : ℕ) (ω : PMF X) :
     let _ : IsProbabilityMeasure (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)) :=
       TauCeti.Probability.isProbabilityMeasure_multinomialMeasure K (pmfToStdSimplex ω)
     multinomialPMF K ω =
@@ -220,8 +417,7 @@ lemma multinomialPMF_apply {X : Type*} [Fintype X] [DecidableEq X]
       if φ.card = K then (multisetCoeff φ : ℝ≥0∞) * ∏ x : X, ω x ^ φ.count x else 0 := by
   have : IsProbabilityMeasure (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)) :=
     TauCeti.Probability.isProbabilityMeasure_multinomialMeasure K (pmfToStdSimplex ω)
-  rw [multinomialPMF, PMF.map_apply]
-  rw [tsum_eq_single (multisetEquivFun X φ)]
+  rw [multinomialPMF_def, PMF.map_apply, tsum_eq_single (multisetEquivFun X φ)]
   · rw [ite_eq_left (AddEquiv.symm_apply_apply _ _).symm, Measure.toPMF_apply,
       TauCeti.Probability.multinomialMeasure_singleton]
     have hsum : ∑ x : X, multisetEquivFun X φ x = φ.card := by
@@ -231,10 +427,12 @@ lemma multinomialPMF_apply {X : Type*} [Fintype X] [DecidableEq X]
     by_cases hc : φ.card = K
     · rw [ite_eq_left hc, ite_eq_left hc, TauCeti.Probability.multinomialWeight_def,
         multisetCoeff_eq_natMultinomial]
-      have hfun : (multisetEquivFun X φ : X → ℕ) = fun x ↦ φ.count x := by
-        funext x; exact multisetEquivFun_apply φ x
+      have hfun : (multisetEquivFun X φ : X → ℕ) = fun x ↦ φ.count x :=
+        funext fun x ↦ multisetEquivFun_apply φ x
       rw [hfun]
-      simp [coe_ennreal_pmfToStdSimplex_weights]
+      congr 1
+      refine Finset.prod_congr rfl fun x _ ↦ ?_
+      rw [coe_ennreal_pmfToStdSimplex_weights]
     · simp [hc]
   · intro k hk
     have hne : φ ≠ (multisetEquivFun X).symm k := fun h ↦ hk (by simp [h])
@@ -254,6 +452,31 @@ lemma toReal_multinomialPMF_apply {X : Type*} [Fintype X] [DecidableEq X]
     rw [ENNReal.toReal_pow]
   · simp [hc]
 
+/-- On a `Fintype` carrier, `multinomialFinSuppPMF` coincides with `multinomialPMF`. -/
+theorem multinomialFinSuppPMF_eq_multinomialPMF {X : Type*} [Fintype X] [DecidableEq X]
+    (K : ℕ) (ω : PMF X) (hω : ω.support.Finite) :
+    multinomialFinSuppPMF K ω hω = multinomialPMF K ω := by
+  ext φ
+  rw [multinomialFinSuppPMF_apply, multinomialPMF_apply]
+  by_cases hc : φ.card = K
+  · by_cases hsupp : ∀ x ∈ φ, x ∈ hω.toFinset
+    · rw [ite_eq_left ⟨hc, hsupp⟩, ite_eq_left hc]
+      congr 1
+      rw [← Finset.prod_subset (Finset.subset_univ hω.toFinset)]
+      intro x _ hx
+      have hcnt : φ.count x = 0 := Multiset.count_eq_zero_of_notMem (fun h ↦ hx (hsupp x h))
+      simp [hcnt]
+    · rw [ite_eq_right (fun h ↦ hsupp h.2), ite_eq_left hc]
+      push Not at hsupp
+      rcases hsupp with ⟨x, hxφ, hx0⟩
+      have hx' : x ∉ ω.support := fun h ↦ hx0 (hω.mem_toFinset.mpr h)
+      rw [PMF.mem_support_iff, not_not] at hx'
+      have h0 : ∏ y : X, ω y ^ φ.count y = 0 :=
+        Finset.prod_eq_zero (Finset.mem_univ x) (by
+          simp [hx', (Multiset.count_pos.mpr hxφ).ne'])
+      simp [h0]
+  · rw [ite_eq_right (fun h ↦ hc h.1), ite_eq_right hc]
+
 /-- Measure bridge: pushing `multinomialPMF K ω` to count vectors `X → ℕ` recovers
 `TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)`. -/
 theorem toMeasure_map_multisetEquivFun_multinomialPMF {X : Type*} [Fintype X] [DecidableEq X]
@@ -262,14 +485,33 @@ theorem toMeasure_map_multisetEquivFun_multinomialPMF {X : Type*} [Fintype X] [D
       TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω) := by
   have : IsProbabilityMeasure (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)) :=
     TauCeti.Probability.isProbabilityMeasure_multinomialMeasure K (pmfToStdSimplex ω)
-  rw [multinomialPMF, PMF.map_comp]
-  have hid : (⇑(multisetEquivFun X) ∘ ⇑(multisetEquivFun X).symm) = id := by
-    funext k; simp
-  rw [hid, PMF.map_id, Measure.toPMF_toMeasure]
+  have hpmf : (multinomialPMF K ω).map (multisetEquivFun X) =
+      (TauCeti.Probability.multinomialMeasure K (pmfToStdSimplex ω)).toPMF := by
+    ext k
+    rw [PMF.map_apply, tsum_eq_single ((multisetEquivFun X).symm k)]
+    · rw [ite_eq_left (AddEquiv.apply_symm_apply _ _).symm, multinomialPMF_apply,
+        Measure.toPMF_apply, TauCeti.Probability.multinomialMeasure_singleton,
+        card_multisetEquivFun_symm]
+      by_cases hk : ∑ x : X, k x = K
+      · rw [ite_eq_left hk, ite_eq_left hk, TauCeti.Probability.multinomialWeight_def,
+          multisetCoeff_eq_natMultinomial]
+        congr 1
+        · congr 1
+          refine Nat.multinomial_congr fun x _ ↦ ?_
+          exact count_multisetEquivFun_symm k x
+        · refine Finset.prod_congr rfl fun x _ ↦ ?_
+          rw [count_multisetEquivFun_symm k x, coe_ennreal_pmfToStdSimplex_weights]
+      · simp [hk]
+    · intro φ hφ
+      have hne : k ≠ multisetEquivFun X φ :=
+        fun h ↦ hφ ((multisetEquivFun X).symm_apply_eq.mpr h).symm
+      simp [hne]
+  rw [hpmf, Measure.toPMF_toMeasure]
 
 /-- Support of `multinomialPMF K ω` lies in multisets of cardinality `K`. -/
 lemma card_eq_of_mem_support_multinomialPMF {X : Type*} [Fintype X] [DecidableEq X]
-    {K : ℕ} {ω : PMF X} {φ : Multiset X} (hφ : φ ∈ (multinomialPMF K ω).support) :
+    {K : ℕ} {ω : PMF X} {φ : Multiset X}
+    (hφ : φ ∈ (multinomialPMF K ω).support) :
     φ.card = K := by
   by_contra hc
   have h0 : multinomialPMF K ω φ = 0 := by simp [multinomialPMF_apply, hc]

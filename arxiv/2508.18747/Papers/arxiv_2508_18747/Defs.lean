@@ -44,7 +44,7 @@ signed lifts, moduli of continuity, and Hölder classes $H^\omega(T, X)$ (`arXiv
   and is satisfied by all standard examples; see `README.md#formalization-notes`.
 -/
 
-@[expose] public section
+public section
 
 open TopologicalSpace
 open scoped ENNReal NNReal
@@ -70,9 +70,9 @@ noncomputable def optimalRecoveryError : ℝ≥0∞ := ⨅ Ψ : Y → X, recover
 /-- Optimality predicate `recoveryError Λ W I Φ = optimalRecoveryError Λ W I` for `Φ`. -/
 def IsOptimalRecoveryMethod : Prop := recoveryError Λ W I Φ = optimalRecoveryError Λ W I
 
-theorem recoveryError_def : recoveryError Λ W I Φ = ⨆ w : W, edist (Λ w.1) (Φ (I w)) := rfl
+theorem recoveryError_def : recoveryError Λ W I Φ = ⨆ w : W, edist (Λ w.1) (Φ (I w)) := by rfl
 
-theorem optimalRecoveryError_def : optimalRecoveryError Λ W I = ⨅ Ψ, recoveryError Λ W I Ψ := rfl
+theorem optimalRecoveryError_def : optimalRecoveryError Λ W I = ⨅ Ψ, recoveryError Λ W I Ψ := by rfl
 
 end Defs
 
@@ -93,7 +93,8 @@ theorem optimalRecoveryError_le (Φ : Y → X) : optimalRecoveryError Λ W I ≤
     C ≤ optimalRecoveryError Λ W I ↔ ∀ Ψ : Y → X, C ≤ recoveryError Λ W I Ψ := le_iInf_iff
 
 theorem isOptimalRecoveryMethod_iff :
-    IsOptimalRecoveryMethod Λ W I Φ ↔ recoveryError Λ W I Φ = optimalRecoveryError Λ W I := Iff.rfl
+    IsOptimalRecoveryMethod Λ W I Φ ↔ recoveryError Λ W I Φ = optimalRecoveryError Λ W I := by
+  exact Iff.rfl
 
 /-- Matching upper and lower bounds certify optimality of `Φ`. -/
 theorem IsOptimalRecoveryMethod.of_recoveryError_le_of_le {C : ℝ≥0∞}
@@ -158,7 +159,7 @@ def IsConvexElem {X : Type*} [AddCommMonoid X] [SMul ℝ X] (x : X) : Prop :=
   ∀ ⦃α β : ℝ⦄, 0 ≤ α → 0 ≤ β → (α + β) • x = α • x + β • x
 
 theorem isConvexElem_iff {X : Type*} [AddCommMonoid X] [SMul ℝ X] {x : X} :
-    IsConvexElem x ↔ ∀ ⦃α β : ℝ⦄, 0 ≤ α → 0 ≤ β → (α + β) • x = α • x + β • x := Iff.rfl
+    IsConvexElem x ↔ ∀ ⦃α β : ℝ⦄, 0 ≤ α → 0 ≤ β → (α + β) • x = α • x + β • x := by exact Iff.rfl
 
 section ConvexElem
 
@@ -186,7 +187,7 @@ def convexSubmonoid (X : Type*) [AddCommMonoid X] [DistribMulAction ℝ X] : Add
   ⟨⟨{x : X | IsConvexElem x}, fun {_ _} hx hy ↦ hx.add hy⟩, isConvexElem_zero⟩
 
 @[simp, grind =] theorem mem_convexSubmonoid_iff {X : Type*} [AddCommMonoid X]
-    [DistribMulAction ℝ X] {x : X} : x ∈ convexSubmonoid X ↔ IsConvexElem x := Iff.rfl
+    [DistribMulAction ℝ X] {x : X} : x ∈ convexSubmonoid X ↔ IsConvexElem x := by exact Iff.rfl
 
 /-- In a real module, every element is convex (`X = X^c`). -/
 theorem isConvexElem_of_module {X : Type*} [AddCommMonoid X] [Module ℝ X] (x : X) :
@@ -299,7 +300,7 @@ variable {X Y : Type*} [PseudoMetricSpace X] [PseudoMetricSpace Y] {lam : X → 
 def IsNonexpansiveMap (lam : X → Y) : Prop := ∀ x y : X, dist (lam x) (lam y) ≤ dist x y
 
 theorem isNonexpansiveMap_iff :
-    IsNonexpansiveMap lam ↔ ∀ x y, dist (lam x) (lam y) ≤ dist x y := Iff.rfl
+    IsNonexpansiveMap lam ↔ ∀ x y, dist (lam x) (lam y) ≤ dist x y := by exact Iff.rfl
 
 /-- Every nonexpansive map satisfies `LipschitzWith 1`. -/
 theorem IsNonexpansiveMap.lipschitzWith (h : IsNonexpansiveMap lam) : LipschitzWith 1 lam :=
@@ -315,7 +316,7 @@ end Nonexpansive
 def IsInvertibleElem {X : Type*} [AddCommMonoid X] (x : X) : Prop := ∃ x' : X, x + x' = 0
 
 theorem isInvertibleElem_iff {X : Type*} [AddCommMonoid X] {x : X} :
-    IsInvertibleElem x ↔ ∃ x' : X, x + x' = 0 := Iff.rfl
+    IsInvertibleElem x ↔ ∃ x' : X, x + x' = 0 := by exact Iff.rfl
 
 /-- Additive inverse `x'` of `x` when `IsInvertibleElem x`, and `0` otherwise. -/
 noncomputable def invElem {X : Type*} [AddCommMonoid X] (x : X) : X :=
@@ -416,7 +417,7 @@ instance instFunLike : FunLike (ConvexifyingOperator X) X X :=
 @[ext] theorem ext {P Q : ConvexifyingOperator X} (h : ∀ x : X, P x = Q x) : P = Q :=
   DFunLike.ext P Q h
 
-@[simp, grind =] theorem coe_mk (f : X → X) (h1 h2 h3 h4 h5) : ⇑(mk f h1 h2 h3 h4 h5) = f := rfl
+@[simp, grind =] theorem coe_mk (f : X → X) (h1 h2 h3 h4 h5) : ⇑(mk f h1 h2 h3 h4 h5) = f := by rfl
 
 theorem nonexpansive : IsNonexpansiveMap P := P.nonexpansive'
 
@@ -473,7 +474,7 @@ def id (X : Type*) [MetricSpace X] [AddCommMonoid X] [Module ℝ X] : Convexifyi
     fun _ ↦ rfl, fun _ _ _ _ ↦ rfl⟩
 
 @[simp, grind =] theorem id_apply {X : Type*} [MetricSpace X] [AddCommMonoid X] [Module ℝ X]
-    (x : X) : ConvexifyingOperator.id X x = x := rfl
+    (x : X) : ConvexifyingOperator.id X x = x := by rfl
 
 end ConvexifyingOperator
 
@@ -483,9 +484,9 @@ def posPart (ξ : ℝ) : ℝ := max ξ 0
 /-- Negative part `ξ_- = max (-ξ) 0` of `ξ : ℝ`. -/
 def negPart (ξ : ℝ) : ℝ := max (-ξ) 0
 
-theorem posPart_def (ξ : ℝ) : posPart ξ = max ξ 0 := rfl
+theorem posPart_def (ξ : ℝ) : posPart ξ = max ξ 0 := by rfl
 
-theorem negPart_def (ξ : ℝ) : negPart ξ = max (-ξ) 0 := rfl
+theorem negPart_def (ξ : ℝ) : negPart ξ = max (-ξ) 0 := by rfl
 
 @[simp] theorem posPart_nonneg (ξ : ℝ) : 0 ≤ posPart ξ := le_max_right ξ 0
 
@@ -515,7 +516,7 @@ theorem posPart_mul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (ξ : ℝ) : posPart (c *
 theorem negPart_mul_of_nonneg {c : ℝ} (hc : 0 ≤ c) (ξ : ℝ) : negPart (c * ξ) = c * negPart ξ := by
   simp only [negPart, ← mul_neg, mul_max_of_nonneg _ _ hc, mul_zero]
 
-@[simp, grind =] theorem posPart_neg (ξ : ℝ) : posPart (-ξ) = negPart ξ := rfl
+@[simp, grind =] theorem posPart_neg (ξ : ℝ) : posPart (-ξ) = negPart ξ := by rfl
 
 @[simp, grind =] theorem negPart_neg (ξ : ℝ) : negPart (-ξ) = posPart ξ := by
   simp [negPart, posPart]
@@ -533,11 +534,11 @@ variable {T X : Type*} [AddCommMonoid X] [SMul ℝ X] (f : T → ℝ) (x : X)
 /-- Signed lift `f_x(t) = f_+(t) • x + f_-(t) • invElem x` of `f : T → ℝ` along `x : X`. -/
 noncomputable def signedLift (t : T) : X := posPart (f t) • x + negPart (f t) • invElem x
 
-theorem signedLift_def : signedLift f x = fun t ↦ posPart (f t) • x + negPart (f t) • invElem x :=
-  rfl
+theorem signedLift_def :
+    signedLift f x = fun t ↦ posPart (f t) • x + negPart (f t) • invElem x := by rfl
 
 @[simp, grind =] theorem signedLift_apply (t : T) :
-    signedLift f x t = posPart (f t) • x + negPart (f t) • invElem x := rfl
+    signedLift f x t = posPart (f t) • x + negPart (f t) • invElem x := by rfl
 
 end SignedLiftBase
 
@@ -613,7 +614,7 @@ instance instFunLike : FunLike ModulusOfContinuity ℝ ℝ :=
 
 @[ext] theorem ext {a b : ModulusOfContinuity} (h : ∀ u, a u = b u) : a = b := DFunLike.ext a b h
 
-@[simp, grind =] theorem coe_mk (f : ℝ → ℝ) (h0 hm hc hs) : ⇑(mk f h0 hm hc hs) = f := rfl
+@[simp, grind =] theorem coe_mk (f : ℝ → ℝ) (h0 hm hc hs) : ⇑(mk f h0 hm hc hs) = f := by rfl
 
 @[simp, grind =] theorem map_zero : ω 0 = 0 := ω.map_zero'
 
@@ -637,13 +638,13 @@ theorem abs_apply_sub_le {u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) : |ω u - ω 
 def zero : ModulusOfContinuity :=
   ⟨fun _ ↦ 0, rfl, fun _ _ _ _ _ ↦ le_rfl, continuousOn_const, fun _ _ _ _ ↦ by simp⟩
 
-@[simp, grind =] theorem zero_apply (u : ℝ) : zero u = 0 := rfl
+@[simp, grind =] theorem zero_apply (u : ℝ) : zero u = 0 := by rfl
 
 /-- Linear identity modulus of continuity `ω(u) = u`. -/
 def id : ModulusOfContinuity :=
   ⟨fun u ↦ u, rfl, fun _ _ _ _ huv ↦ huv, continuousOn_id, fun _ _ _ _ ↦ le_rfl⟩
 
-@[simp, grind =] theorem id_apply (u : ℝ) : ModulusOfContinuity.id u = u := rfl
+@[simp, grind =] theorem id_apply (u : ℝ) : ModulusOfContinuity.id u = u := by rfl
 
 /-- Nonnegative scalar multiple `c * ω` of a modulus of continuity. -/
 def constMul {c : ℝ} (hc : 0 ≤ c) : ModulusOfContinuity :=
@@ -652,7 +653,7 @@ def constMul {c : ℝ} (hc : 0 ≤ c) : ModulusOfContinuity :=
     fun _ _ hu hv ↦ by simpa [mul_add] using mul_le_mul_of_nonneg_left (ω.subadditive hu hv) hc⟩
 
 @[simp, grind =] theorem constMul_apply {c : ℝ} (hc : 0 ≤ c) (u : ℝ) :
-    ω.constMul hc u = c * ω u := rfl
+    ω.constMul hc u = c * ω u := by rfl
 
 /-- Truncation `min (ω u) c` of a modulus of continuity by `c ≥ 0`. -/
 def minConst {c : ℝ} (hc : 0 ≤ c) : ModulusOfContinuity :=
@@ -665,7 +666,7 @@ def minConst {c : ℝ} (hc : 0 ≤ c) : ModulusOfContinuity :=
           ω.subadditive hu hv, ω.apply_nonneg hu, ω.apply_nonneg hv]⟩
 
 @[simp, grind =] theorem minConst_apply {c : ℝ} (hc : 0 ≤ c) (u : ℝ) :
-    ω.minConst hc u = min (ω u) c := rfl
+    ω.minConst hc u = min (ω u) c := by rfl
 
 end ModulusOfContinuity
 
@@ -682,7 +683,7 @@ section PseudoMetric
 variable [PseudoMetricSpace X]
 
 @[simp, grind =] theorem mem_hoelderClass_iff {f : T → X} :
-    f ∈ hoelderClass ω T X ↔ ∀ t s : T, dist (f s) (f t) ≤ ω (dist t s) := Iff.rfl
+    f ∈ hoelderClass ω T X ↔ ∀ t s : T, dist (f s) (f t) ≤ ω (dist t s) := by exact Iff.rfl
 
 /-- Constant maps belong to `H^ω(T, X)`. -/
 theorem const_mem_hoelderClass (x : X) : (fun _ : T ↦ x) ∈ hoelderClass ω T X :=

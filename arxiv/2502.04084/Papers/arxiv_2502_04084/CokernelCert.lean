@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 This module develops the general unimodular reduction and Smith/Bezout cokernel certification
 machinery underlying the explicit computations of $C_1(p)$ and $C_1(p)(\mathbb{Q})$ in Section 7
-(`\label{examples1}`, `main.tex:1089-1245`) of Elvira Lupoian, *"Modular Units on $X_1(p)$ and
+(`main.tex:1089-1245`) of Elvira Lupoian, *"Modular Units on $X_1(p)$ and
 Quotients of the Cuspidal Group"* (`arXiv:2502.04084v1`):
 
 1. **Smith/Bezout Cokernel Certificate Isomorphisms**:

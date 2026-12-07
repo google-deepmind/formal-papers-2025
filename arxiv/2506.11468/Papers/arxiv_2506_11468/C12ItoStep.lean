@@ -32,7 +32,7 @@ telescoping expectation identity `c12_step_id` at dyadic level `m` under standar
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* Proposition 2.1, lines 231–239: dyadic discretization identity used to prove `\label{unknown9}`.
+* Proposition 2.1, lines 231–239: dyadic discretization identity used to prove Eq. (5).
 
 -/
 

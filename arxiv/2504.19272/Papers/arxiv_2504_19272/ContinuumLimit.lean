@@ -29,12 +29,14 @@ Formalization of Section 4 ("Continuum Limit", `main.tex:1007-1283`) of Fischer 
 
 * **Minkowski Dirac sea & local correlation map (`main.tex:1020-1086`)**: Dirac equation
   `(i γ^k ∂_k - m) u = 0`, negative-energy plane waves, constant-time scalar product, pointwise
-  indefinite spin inner product `minkowskiSpinInner`, Riesz local correlation map
-  `localCorrelationMap` in `cfsOperatorSet H 2`, pushforward `localCorrelationCFS`, and a `4`-state
-  negative-energy Dirac-sea witness in `cfsRegularSet _ 2`.
+  indefinite spin inner product `minkowskiSpinInner`, Riesz local correlation maps
+  `localCorrelationMapOfEval` / `localCorrelationMap` in `cfsOperatorSet H 2`, pushforwards
+  `localCorrelationCFSOfEval` / `localCorrelationCFS`, and a `4`-state negative-energy Dirac-sea
+  witness in `cfsRegularSet _ 2`.
 * **Minkowski fermionic projector & Bessel kernel (`eq:p-sea`, `eq:alpha-beta`,
   `main.tex:1093-1121`)**: `seaAlpha`, `seaBeta`, `minkowskiSeaKernel`, Bessel differentiation on
-  `{z : ℂ | 0 < z.re}`, real-displacement closed chain, causal correspondence, and Errata Item 4
+  `{z : ℂ | 0 < z.re}`, real-displacement closed chain (`closedChainScalar_ofReal`,
+  `closedChainVector_ofReal`, `closedChainMatrix_ofReal`), causal correspondence, and Errata Item 4
   (`main.tex:1201`, `\delta(k^2 + m^2)` vs `\delta(k^2 - m^2)`).
 * **Proposition 4.1 (`main.tex:1149-1181`)**: `spinExpectation4`, `matrixVariance4`,
   `operatorVariance4`, Hilbert-space realization `closedChainLeftOp`, and unconditional
@@ -253,6 +255,97 @@ theorem gamma0CLM_mem_cfsRegularSet : gamma0CLM ∈ cfsRegularSet (EuclideanSpac
     LinearMap.HasFiniteRange.of_finite_dom,
     posEigenvalueCount_gamma0CLM, negEigenvalueCount_gamma0CLM⟩
 
+section GeneralLocalCorrelationConstruction
+
+variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+
+/-- Explicit **local correlation map** `F : ℝ^{1,3} → L(H)` induced by a continuous family of
+bounded spinor evaluation maps `E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))` on an
+arbitrary complex Hilbert space `H` (`main.tex:1078-1082`). -/
+def localCorrelationMapOfEval (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4)))
+    (x : Fin 4 → ℝ) : H →L[ℂ] H :=
+  -((E x).adjoint ∘L gamma0CLM ∘L E x)
+
+theorem localCorrelationMapOfEval_def (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4)))
+    (x : Fin 4 → ℝ) : localCorrelationMapOfEval E x = -((E x).adjoint ∘L gamma0CLM ∘L E x) := by
+  rw [localCorrelationMapOfEval]
+
+/-- Defining Riesz identity `⟨u, F(x) v⟩_H = ≺E x u | E x v≻_x` (`main.tex:1080-1082`). -/
+theorem inner_localCorrelationMapOfEval_eq
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) (x : Fin 4 → ℝ) (u v : H) :
+    ⟪u, localCorrelationMapOfEval E x v⟫_ℂ = -Dirac.spinorInner (E x u).ofLp (E x v).ofLp := by
+  rw [localCorrelationMapOfEval_def, neg_apply, inner_neg_right, ContinuousLinearMap.comp_apply,
+    ContinuousLinearMap.comp_apply, ContinuousLinearMap.adjoint_inner_right,
+    inner_gamma0CLM_eq_spinorInner]
+
+/-- For every `x ∈ ℝ^{1,3}`, `localCorrelationMapOfEval E x` is self-adjoint, has rank `≤ 4`, has
+at most `2` positive and at most `2` negative eigenvalues, and thus belongs to `cfsOperatorSet H 2`
+(`main.tex:1083-1085`). -/
+theorem localCorrelationMapOfEval_mem_cfsOperatorSet
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) (x : Fin 4 → ℝ) :
+    localCorrelationMapOfEval E x ∈ cfsOperatorSet H 2 := by
+  rw [mem_cfsOperatorSet_iff, localCorrelationMapOfEval_def]
+  have hFR0 : gamma0CLM.toLinearMap.HasFiniteRange := LinearMap.HasFiniteRange.of_finite_dom
+  have hSA : IsSelfAdjoint ((E x).adjoint ∘L gamma0CLM ∘L E x) :=
+    isSelfAdjoint_gamma0CLM.adjoint_conj (E x)
+  have hFR : ((E x).adjoint ∘L gamma0CLM ∘L E x).toLinearMap.HasFiniteRange :=
+    ContinuousLinearMap.hasFiniteRange_adjoint_comp hFR0 (E x)
+  refine ⟨hSA.neg, hFR.neg, ?_, ?_⟩
+  · rw [ContinuousLinearMap.posEigenvalueCount_neg]
+    exact (ContinuousLinearMap.negEigenvalueCount_adjoint_comp_le isSelfAdjoint_gamma0CLM hFR0
+      (E x)).trans_eq negEigenvalueCount_gamma0CLM
+  · rw [ContinuousLinearMap.negEigenvalueCount_neg]
+    exact (ContinuousLinearMap.posEigenvalueCount_adjoint_comp_le isSelfAdjoint_gamma0CLM hFR0
+      (E x)).trans_eq posEigenvalueCount_gamma0CLM
+
+/-- Continuity (and hence Borel measurability) of `localCorrelationMapOfEval E` on an arbitrary
+complex Hilbert space `H` (`main.tex:1071-1085`). -/
+theorem continuous_localCorrelationMapOfEval
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) :
+    Continuous (localCorrelationMapOfEval E) := by
+  rw [show localCorrelationMapOfEval E = fun x ↦ -((E x).adjoint ∘L gamma0CLM ∘L E x) by
+    ext x u; rw [localCorrelationMapOfEval_def]]
+  have hev : Continuous (fun x ↦ E x) := E.continuous
+  have hcomp1 := ((ContinuousLinearMap.compL ℂ H (EuclideanSpace ℂ (Fin 4))
+    (EuclideanSpace ℂ (Fin 4))) gamma0CLM).continuous.comp hev
+  exact (((ContinuousLinearMap.compL ℂ H (EuclideanSpace ℂ (Fin 4)) H).continuous₂).comp
+    ((ContinuousLinearMap.adjoint.continuous.comp hev).prodMk hcomp1)).neg
+
+/-- Borel measurability of `localCorrelationMapOfEval E`. -/
+theorem measurable_localCorrelationMapOfEval
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) :
+    Measurable (localCorrelationMapOfEval E) :=
+  (continuous_localCorrelationMapOfEval E).measurable
+
+end GeneralLocalCorrelationConstruction
+
+/-- Pushforward causal fermion system of spin dimension `2` induced by a continuous spinor
+evaluation map `E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))` and any Borel measure `μ`
+on `ℝ^{1,3}` on an arbitrary separable complex Hilbert space `H` (`main.tex:1085, 300-305`). -/
+def localCorrelationCFSOfEval {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) (μ : Measure (Fin 4 → ℝ)) :
+    CausalFermionSystem H 2 :=
+  CausalFermionSystem.ofLocalCorrelationMap μ (localCorrelationMapOfEval E)
+    (measurable_localCorrelationMapOfEval E) (localCorrelationMapOfEval_mem_cfsOperatorSet E)
+    (isClosed_cfsOperatorSet H 2).measurableSet
+
+theorem localCorrelationCFSOfEval_def {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) (μ : Measure (Fin 4 → ℝ)) :
+    localCorrelationCFSOfEval E μ = CausalFermionSystem.ofLocalCorrelationMap μ
+      (localCorrelationMapOfEval E) (measurable_localCorrelationMapOfEval E)
+      (localCorrelationMapOfEval_mem_cfsOperatorSet E)
+      (isClosed_cfsOperatorSet H 2).measurableSet := by rw [localCorrelationCFSOfEval]
+
+@[simp]
+theorem localCorrelationCFSOfEval_measure {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) (μ : Measure (Fin 4 → ℝ)) :
+    (localCorrelationCFSOfEval E μ).measure = Measure.map (localCorrelationMapOfEval E) μ := by
+  rw [localCorrelationCFSOfEval_def, CausalFermionSystem.ofLocalCorrelationMap_measure,
+    localCorrelationPushforward_def]
+
 section LocalCorrelationConstruction
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H] [FiniteDimensional ℂ H]
@@ -298,15 +391,29 @@ theorem continuous_spinorEvalCLM (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → 
       (b.toBasis.coord i).toContinuousLinearMap).continuous.comp hpt).add ih
   exact hsum Finset.univ
 
+/-- Continuous-map bundle of `spinorEvalCLM ψ`. -/
+def spinorEvalCMap (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) :
+    C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4)) :=
+  ⟨spinorEvalCLM ψ, continuous_spinorEvalCLM ψ⟩
+
+@[simp]
+theorem spinorEvalCMap_apply (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) (x : Fin 4 → ℝ) :
+    spinorEvalCMap ψ x = spinorEvalCLM ψ x := by rw [spinorEvalCMap]; rfl
+
 variable [CompleteSpace H]
 
 /-- Explicit **local correlation map** `F : ℝ^{1,3} → L(H)` representing the pointwise spin
 inner product `⟨u | v⟩_x = -ū(x) v(x)` via Riesz representation (`main.tex:1078-1082`). -/
 def localCorrelationMap (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) (x : Fin 4 → ℝ) : H →L[ℂ] H :=
   -((spinorEvalCLM ψ x).adjoint ∘L gamma0CLM ∘L spinorEvalCLM ψ x)
+
 theorem localCorrelationMap_def (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) (x : Fin 4 → ℝ) :
     localCorrelationMap ψ x = -((spinorEvalCLM ψ x).adjoint ∘L gamma0CLM ∘L spinorEvalCLM ψ x) := by
   rw [localCorrelationMap]
+
+theorem localCorrelationMap_eq_ofEval (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) :
+    localCorrelationMap ψ = localCorrelationMapOfEval (spinorEvalCMap ψ) := by
+  ext x; rw [localCorrelationMap_def, localCorrelationMapOfEval_def, spinorEvalCMap_apply]
 
 /-- Defining Riesz identity `⟨u, F(x) v⟩_H = ≺ψ^u(x) | ψ^v(x)≻_x` (`main.tex:1080-1082`). -/
 theorem inner_localCorrelationMap_eq (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) (x : Fin 4 → ℝ)
@@ -329,31 +436,14 @@ theorem eq_localCorrelationMap_of_inner_eq (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, 
 and at most `2` negative eigenvalues, and thus belongs to `cfsOperatorSet H 2`
 (`main.tex:1083-1085`). -/
 theorem localCorrelationMap_mem_cfsOperatorSet (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ))
-    (x : Fin 4 → ℝ) : localCorrelationMap ψ x ∈ cfsOperatorSet H 2 := by
-  rw [mem_cfsOperatorSet_iff, localCorrelationMap_def]
-  have hFR0 : gamma0CLM.toLinearMap.HasFiniteRange := LinearMap.HasFiniteRange.of_finite_dom
-  have hSA : IsSelfAdjoint ((spinorEvalCLM ψ x).adjoint ∘L gamma0CLM ∘L spinorEvalCLM ψ x) :=
-    isSelfAdjoint_gamma0CLM.adjoint_conj (spinorEvalCLM ψ x)
-  refine ⟨hSA.neg, LinearMap.HasFiniteRange.of_finite_dom, ?_, ?_⟩
-  · rw [ContinuousLinearMap.posEigenvalueCount_neg]
-    exact (ContinuousLinearMap.negEigenvalueCount_adjoint_comp_le isSelfAdjoint_gamma0CLM hFR0
-      (spinorEvalCLM ψ x)).trans_eq negEigenvalueCount_gamma0CLM
-  · rw [ContinuousLinearMap.negEigenvalueCount_neg]
-    exact (ContinuousLinearMap.posEigenvalueCount_adjoint_comp_le isSelfAdjoint_gamma0CLM hFR0
-      (spinorEvalCLM ψ x)).trans_eq posEigenvalueCount_gamma0CLM
+    (x : Fin 4 → ℝ) : localCorrelationMap ψ x ∈ cfsOperatorSet H 2 :=
+  localCorrelationMapOfEval_mem_cfsOperatorSet (spinorEvalCMap ψ) x
 
 /-- Continuity (and hence Borel measurability) of the local correlation map `F : ℝ^{1,3} → L(H)`
 (`main.tex:1071-1085`). -/
 theorem continuous_localCorrelationMap (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) :
-    Continuous (localCorrelationMap ψ) := by
-  rw [show localCorrelationMap ψ = fun x ↦
-      -((spinorEvalCLM ψ x).adjoint ∘L gamma0CLM ∘L spinorEvalCLM ψ x) by
-    ext x u; rw [localCorrelationMap_def]]
-  have hev := continuous_spinorEvalCLM ψ
-  have hcomp1 := ((ContinuousLinearMap.compL ℂ H (EuclideanSpace ℂ (Fin 4))
-    (EuclideanSpace ℂ (Fin 4))) gamma0CLM).continuous.comp hev
-  exact (((ContinuousLinearMap.compL ℂ H (EuclideanSpace ℂ (Fin 4)) H).continuous₂).comp
-    ((ContinuousLinearMap.adjoint.continuous.comp hev).prodMk hcomp1)).neg
+    Continuous (localCorrelationMap ψ) :=
+  continuous_localCorrelationMapOfEval (spinorEvalCMap ψ)
 
 /-- Borel measurability of `localCorrelationMap ψ`. -/
 theorem measurable_localCorrelationMap (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) :
@@ -362,85 +452,12 @@ theorem measurable_localCorrelationMap (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 
 
 end LocalCorrelationConstruction
 
-/-- In a finite-dimensional Hilbert space `H`, `cfsOperatorSet H n` is closed in operator norm
-(and hence Borel measurable). -/
+/-- In a finite-dimensional Hilbert space `H`, `cfsOperatorSet H n` is closed in operator norm. -/
 theorem isClosed_cfsOperatorSet_of_finiteDimensional (H : Type*) [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [FiniteDimensional ℂ H] (n : ℕ) :
     IsClosed (cfsOperatorSet H n) := by
-  rw [← isOpen_compl_iff, isOpen_iff_mem_nhds]
-  intro x₀ hx₀
-  rw [Set.mem_compl_iff, mem_cfsOperatorSet_iff] at hx₀
-  by_cases hsa : IsSelfAdjoint x₀
-  · have hfr : x₀.toLinearMap.HasFiniteRange := LinearMap.HasFiniteRange.of_finite_dom
-    have hnot : ¬ (x₀.posEigenvalueCount ≤ n ∧ x₀.negEigenvalueCount ≤ n) :=
-      fun h ↦ hx₀ ⟨hsa, hfr, h.1, h.2⟩
-    have hpert (T : H →L[ℂ] H) (_hT : IsSelfAdjoint T) (V : Submodule ℂ H)
-        (hVpos : ∀ v ∈ V, v ≠ 0 → 0 < (⟪v, T v⟫_ℂ).re) (hdim : n < Module.finrank ℂ V) :
-        ∃ r > 0, ∀ x ∈ Metric.ball T r, x ∈ (cfsOperatorSet H n)ᶜ := by
-      have hne : (Metric.sphere (0 : V) 1).Nonempty := by
-        have hpos_dim : 0 < Module.finrank ℂ V := lt_of_le_of_lt (Nat.zero_le n) hdim
-        have hne_bot : V ≠ ⊥ := fun hbot ↦ by rw [hbot, finrank_bot] at hpos_dim; omega
-        obtain ⟨v, hv_mem, hv_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne_bot
-        exact ⟨‖(⟨v, hv_mem⟩ : V)‖⁻¹ • ⟨v, hv_mem⟩, by simp [norm_smul, hv_ne]⟩
-      let f : V → ℝ := fun v ↦ (⟪(v : H), T (v : H)⟫_ℂ).re
-      have hfcont : Continuous f := Complex.continuous_re.comp <|
-        continuous_inner.comp
-          (continuous_subtype_val.prodMk (T.continuous.comp continuous_subtype_val))
-      obtain ⟨v₀, hv₀_mem, hv₀_min⟩ :=
-        (isCompact_sphere (0 : V) 1).exists_isMinOn hne hfcont.continuousOn
-      have hv₀_ne : (v₀ : H) ≠ 0 := fun h0 ↦ by
-        have hv₀1 : ‖v₀‖ = 1 := mem_sphere_zero_iff_norm.mp hv₀_mem
-        have hv0 : v₀ = 0 := Subtype.ext h0
-        simp [hv0] at hv₀1
-      refine ⟨f v₀, hVpos (v₀ : H) v₀.2 hv₀_ne, fun x hx hmem ↦ ?_⟩
-      rw [mem_cfsOperatorSet_iff] at hmem
-      have hxV : ∀ v ∈ V, v ≠ 0 → 0 < (⟪v, x v⟫_ℂ).re := by
-        intro v hv hv0
-        let w : V := ‖v‖⁻¹ • ⟨v, hv⟩
-        have hw_mem : w ∈ Metric.sphere (0 : V) 1 := by
-          simp [w, norm_smul, inv_mul_cancel₀ (norm_ne_zero_iff.mpr hv0)]
-        have hw_norm : ‖(w : H)‖ = 1 := by simpa using mem_sphere_zero_iff_norm.mp hw_mem
-        have hw_min : (⟪(v₀ : H), T (v₀ : H)⟫_ℂ).re ≤ (⟪(w : H), T (w : H)⟫_ℂ).re :=
-          hv₀_min hw_mem
-        have hre_diff : (⟪(w : H), T (w : H)⟫_ℂ).re - (⟪(w : H), x (w : H)⟫_ℂ).re < f v₀ := by
-          rw [← Complex.sub_re, ← inner_sub_right, ← sub_apply]
-          refine lt_of_le_of_lt (Complex.re_le_norm _) ?_
-          calc ‖⟪(w : H), (T - x) (w : H)⟫_ℂ‖
-              ≤ ‖(w : H)‖ * ‖(T - x) (w : H)‖ := norm_inner_le_norm _ _
-            _ ≤ ‖(w : H)‖ * (‖T - x‖ * ‖(w : H)‖) :=
-                mul_le_mul_of_nonneg_left ((T - x).le_opNorm _) (norm_nonneg _)
-            _ = ‖T - x‖ := by rw [hw_norm]; ring
-            _ < f v₀ := by simpa [dist_eq_norm, norm_sub_rev] using Metric.mem_ball.mp hx
-        have hwx : 0 < (⟪(w : H), x (w : H)⟫_ℂ).re := by dsimp only [f] at hre_diff; linarith
-        have hscale : (⟪v, x v⟫_ℂ).re = ‖v‖ ^ 2 * (⟪(w : H), x (w : H)⟫_ℂ).re := by
-          have hv_eq : v = (‖v‖ : ℂ) • (w : H) := by
-            rw [Complex.coe_smul]; simp [w, smul_smul, mul_inv_cancel₀ (norm_ne_zero_iff.mpr hv0)]
-          conv_lhs => rw [hv_eq]
-          rw [map_smul, inner_smul_left, inner_smul_right, Complex.conj_ofReal, ← mul_assoc,
-            ← sq, ← Complex.ofReal_pow, Complex.re_ofReal_mul]
-        exact hscale ▸ mul_pos (sq_pos_of_pos (norm_pos_iff.mpr hv0)) hwx
-      have hle_cnt := ContinuousLinearMap.finrank_le_posEigenvalueCount_of_re_inner_pos
-        hmem.1 hmem.2.1 hxV
-      exact absurd (hle_cnt.trans hmem.2.2.1) (not_le_of_gt hdim)
-    rcases not_and_or.mp hnot with hpos_gt | hneg_gt
-    · obtain ⟨V, _, hVdim, hVpos⟩ :=
-        ContinuousLinearMap.exists_subspace_finrank_eq_posEigenvalueCount hsa hfr
-      obtain ⟨r, hr, hball⟩ := hpert x₀ hsa V hVpos (hVdim ▸ lt_of_not_ge hpos_gt)
-      exact Filter.mem_of_superset (Metric.ball_mem_nhds x₀ hr) hball
-    · obtain ⟨V, _, hVdim, hVneg⟩ :=
-        ContinuousLinearMap.exists_subspace_finrank_eq_negEigenvalueCount hsa hfr
-      obtain ⟨r, hr, hball⟩ := hpert (-x₀) hsa.neg V
-        (fun v hv hv0 ↦ by simpa using hVneg v hv hv0) (hVdim ▸ lt_of_not_ge hneg_gt)
-      refine Filter.mem_of_superset (Metric.ball_mem_nhds x₀ hr) fun x hx hmem ↦ ?_
-      rw [mem_cfsOperatorSet_iff] at hmem
-      exact hball (-x) (by simpa [Metric.mem_ball, dist_neg_neg] using hx) <|
-        (mem_cfsOperatorSet_iff H n (-x)).mpr
-          ⟨hmem.1.neg, hmem.2.1.neg, by simpa using hmem.2.2.2, by simpa using hmem.2.2.1⟩
-  · have hclosed_sa : IsClosed {T : H →L[ℂ] H | IsSelfAdjoint T} := by
-      simp_rw [ContinuousLinearMap.isSelfAdjoint_iff']
-      exact isClosed_eq ContinuousLinearMap.adjoint.continuous continuous_id
-    exact Filter.mem_of_superset (hclosed_sa.isOpen_compl.mem_nhds hsa)
-      fun T hT hmem ↦ hT (mem_cfsOperatorSet_iff H n T |>.mp hmem).1
+  have _ := ‹FiniteDimensional ℂ H›
+  exact isClosed_cfsOperatorSet H n
 
 /-- Pushforward causal fermion system of spin dimension `2` induced by the Minkowski local
 correlation map `localCorrelationMap ψ` and any Borel measure `μ` on `ℝ^{1,3}`
@@ -448,17 +465,14 @@ correlation map `localCorrelationMap ψ` and any Borel measure `μ` on `ℝ^{1,3
 def localCorrelationCFS {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [FiniteDimensional ℂ H] (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ))
     (μ : Measure (Fin 4 → ℝ)) : CausalFermionSystem H 2 :=
-  CausalFermionSystem.ofLocalCorrelationMap μ (localCorrelationMap ψ)
-    (measurable_localCorrelationMap ψ) (localCorrelationMap_mem_cfsOperatorSet ψ)
-    (isClosed_cfsOperatorSet_of_finiteDimensional H 2).measurableSet
+  localCorrelationCFSOfEval (spinorEvalCMap ψ) μ
 
 @[simp]
 theorem localCorrelationCFS_measure {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [FiniteDimensional ℂ H]
     (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) (μ : Measure (Fin 4 → ℝ)) :
-    (localCorrelationCFS ψ μ).measure = Measure.map (localCorrelationMap ψ) μ := by
-  rw [localCorrelationCFS, CausalFermionSystem.ofLocalCorrelationMap_measure,
-    localCorrelationPushforward_def]
+    (localCorrelationCFS ψ μ).measure = Measure.map (localCorrelationMap ψ) μ :=
+  localCorrelationCFSOfEval_measure (spinorEvalCMap ψ) μ
 
 /-- Wave-function representation of `N` continuous states on `H = EuclideanSpace ℂ (Fin N)`
 (`main.tex:1071-1072`). -/
@@ -1435,15 +1449,13 @@ theorem errata_regularized_sea_lagrangian_alpha_power_disproof {m : ℝ} (hm : 0
 
 /-- Regularized Minkowski Dirac-sea Lagrangian $\mathcal{L}_\varepsilon(x, y)$
 (`main.tex:1220, 1245`). -/
-def regSeaLagrangian (m ε : ℝ) (x y : Fin 4 → ℝ) : ℝ :=
-  causalLagrangian 2
-    (closedChainLeftOp (seaAlpha m (regArg m ε x y)) (seaBeta m (regArg m ε x y)) (regVec ε x y))
-    gamma0CLM
+def regSeaLagrangian (m ε : ℝ) (x y : Fin 4 → ℝ) : ℝ := causalLagrangian 2
+  (closedChainLeftOp (seaAlpha m (regArg m ε x y)) (seaBeta m (regArg m ε x y)) (regVec ε x y))
+  gamma0CLM
 
-theorem regSeaLagrangian_def (m ε : ℝ) (x y : Fin 4 → ℝ) :
-    regSeaLagrangian m ε x y = causalLagrangian 2
-      (closedChainLeftOp (seaAlpha m (regArg m ε x y)) (seaBeta m (regArg m ε x y))
-        (regVec ε x y)) gamma0CLM := by rw [regSeaLagrangian]
+theorem regSeaLagrangian_def (m ε : ℝ) (x y : Fin 4 → ℝ) : regSeaLagrangian m ε x y =
+    causalLagrangian 2 (closedChainLeftOp (seaAlpha m (regArg m ε x y))
+      (seaBeta m (regArg m ε x y)) (regVec ε x y)) gamma0CLM := by rw [regSeaLagrangian]
 
 theorem regSeaLagrangian_eq_sub (m ε : ℝ) (x y : Fin 4 → ℝ) :
     regSeaLagrangian m ε x y = regSeaLagrangian m ε 0 (y - x) := by
@@ -1468,15 +1480,10 @@ theorem regularizedTotalVariance_eq_at_zero (m ε L lam : ℝ) (x : Fin 4 → �
   congr 1
   let f : (Fin 4 → ℝ) → ℝ := fun d ↦
     if |d 0| < L ∧ Real.sqrt (spatialNormSq d) < L then regSeaLagrangian m ε 0 d else 0
-  have h1 : (fun y : Fin 4 → ℝ ↦
-      if |y 0 - x 0| < L ∧ Real.sqrt (spatialNormSq (y - x)) < L then
-        regSeaLagrangian m ε x y else 0) = fun y ↦ f (y - x) := by
-    ext y; simp only [f, Pi.sub_apply]; rw [regSeaLagrangian_eq_sub]
-  have h2 : (fun y : Fin 4 → ℝ ↦
-      if |y 0 - (0 : Fin 4 → ℝ) 0| < L ∧ Real.sqrt (spatialNormSq (y - 0)) < L then
-        regSeaLagrangian m ε 0 y else 0) = f := by
-    ext y; simp only [f, Pi.zero_apply, sub_zero]
-  rw [h1, h2, MeasureTheory.integral_sub_right_eq_self]
+  rw [show (fun y : Fin 4 → ℝ ↦ if |y 0 - (0 : Fin 4 → ℝ) 0| < L ∧
+      Real.sqrt (spatialNormSq (y - 0)) < L then regSeaLagrangian m ε 0 y else 0) = f by
+    ext y; simp only [f, Pi.zero_apply, sub_zero], ← MeasureTheory.integral_sub_right_eq_self f x]
+  congr 1; ext y; simp only [f, Pi.sub_apply]; rw [regSeaLagrangian_eq_sub]
 
 /-- $l_\varepsilon(x)$ is independent of the basepoint `x ∈ ℝ^{1,3}` (`main.tex:1248`). -/
 theorem regularizedTotalVariance_independent (m ε L lam : ℝ) (x x' : Fin 4 → ℝ) :

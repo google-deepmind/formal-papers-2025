@@ -25,6 +25,7 @@ sources:
     url: "https://arxiv.org/abs/2502.06010"
     source_category: "arxiv"
     arxiv: "2502.06010"
+    arxiv_version: "v2"
     submitted_date: "2025-04-15"
     updated_date: "2025-09-29"
     venue: "Appl. Categ. Structures 33(16), 2025"

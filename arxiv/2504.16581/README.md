@@ -1,5 +1,7 @@
 # Revisiting Regret Benchmarks in Online Non-Stochastic Control (`arXiv:2504.16581`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record minor statement and proof discrepancies identified while formalizing Vijeth Hebbar and Cédric Langbort, *"Revisiting Regret Benchmarks in Online Non-Stochastic Control"* (`arXiv:2504.16581`, `root.tex`), together with the repaired formal statements and compiling counterexamples in `Papers/arxiv_2504_16581/SimulationsAndErrata.lean`.
@@ -38,7 +40,7 @@ The notes below record minor statement and proof discrepancies identified while 
 - **Title**: *Revisiting Regret Benchmarks in Online Non-Stochastic Control*
 - **Author(s)**: Vijeth Hebbar, Cédric Langbort
 - **Copyright**: Copyright © 2025 Vijeth Hebbar, Cédric Langbort (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.16581 (`arXiv:2504.16581`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2504.16581 (`arXiv:2504.16581v1`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

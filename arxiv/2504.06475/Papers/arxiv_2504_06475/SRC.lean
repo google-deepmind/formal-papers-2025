@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chris Camaño, Ethan N. Epperly, Joel A.
    Tropp, "Successive randomized compression: A randomized algorithm for the compressed MPO-MPS
-   product", arXiv:2504.06475 (v1), https://arxiv.org/abs/2504.06475, DOI:
+   product", arXiv:2504.06475 (v2), https://arxiv.org/abs/2504.06475, DOI:
    https://doi.org/10.22331/q-2026-03-10-2022. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -16,11 +16,11 @@ public import Papers.arxiv_2504_06475.Defs
 import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
-# Successive Randomized Compression: Algorithm 1 and Right-Canonical Form (`arXiv:2504.06475v1`)
+# Successive Randomized Compression: Algorithm 1 and Right-Canonical Form (`arXiv:2504.06475v2`)
 
 Formalizes Algorithm 1 (`alg:rand-MPO--MPS`, Section 3) of Camaño–Epperly–Tropp (*Successive
 randomized compression: A randomized algorithm for the compressed MPO-MPS product*,
-`arXiv:2504.06475v1`) under standard Lean axioms:
+`arXiv:2504.06475v2`) under standard Lean axioms:
 
 1. **Rank-agnostic thin QR factorization** (`thinQ`, `thinR`) built on
    `Matrix.exists_unitary_mul_isUpperTriangularRect` and

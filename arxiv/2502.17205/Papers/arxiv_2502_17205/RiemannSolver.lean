@@ -107,19 +107,19 @@ def IsCase2a (UL UR : State) : Prop :=
 def IsCase2b (UL UR : State) : Prop :=
   UR 0 * UR 1 < UL 0 * UL 1 ∧ case2GMStar UL UR ≤ fourthWaveThresh UL UR
 
-@[simp] lemma isCase1a_iff (UL UR : State) :
+lemma isCase1a_iff (UL UR : State) :
     IsCase1a UL UR ↔ UL 0 * UL 1 ≤ UR 0 * UR 1 ∧ fourthWaveThresh UL UR < case1GMStar UL UR :=
   Iff.rfl
 
-@[simp] lemma isCase1b_iff (UL UR : State) :
+lemma isCase1b_iff (UL UR : State) :
     IsCase1b UL UR ↔ UL 0 * UL 1 ≤ UR 0 * UR 1 ∧ case1GMStar UL UR ≤ fourthWaveThresh UL UR :=
   Iff.rfl
 
-@[simp] lemma isCase2a_iff (UL UR : State) :
+lemma isCase2a_iff (UL UR : State) :
     IsCase2a UL UR ↔ UR 0 * UR 1 < UL 0 * UL 1 ∧ fourthWaveThresh UL UR < case2GMStar UL UR :=
   Iff.rfl
 
-@[simp] lemma isCase2b_iff (UL UR : State) :
+lemma isCase2b_iff (UL UR : State) :
     IsCase2b UL UR ↔ UR 0 * UR 1 < UL 0 * UL 1 ∧ case2GMStar UL UR ≤ fourthWaveThresh UL UR :=
   Iff.rfl
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import TauCeti.MeasureTheory.Measure.AbsolutelyContinuous
 
 Core mathematical definitions and standing assumptions for the generalized Sinkhorn
 distance-regularized distributionally robust optimization (DRO) problem and its contextual nested
-dual formulation, following `arXiv:2503.22923v1`.
+dual formulation, following `arXiv:2503.22923v2`.
 
 ## Main declarations
 
@@ -55,7 +55,7 @@ dual formulation, following `arXiv:2503.22923v1`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Eq. `\eqref{primal1}`, `\eqref{primal1-0}`: `sinkhornPrimalObj`, `sinkhornPrimalValue`.
 * Examples `\ref{ex: 1}`, `\ref{ex: 2}`: `generalizedSinkhornDist_lt_top_of_not_ac`,

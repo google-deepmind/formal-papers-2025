@@ -50,22 +50,19 @@ for trace infidelity, generalized infidelity, and guard-subspace leakage stages.
   `traceInfidelity`, `generalizedInfidelity`, and column-decoupled guard-penalty stages.
 
 ## Source correspondence
-Corresponds to Section 3.4 Part I (`\label{sec:discrete_adjoint}`, lines 473–655) of
+Corresponds to Section 3.4 Part I (lines 473–655) of
 `arXiv:2505.09857` (`revised_manuscript.tex`):
-* `\label{eq:objective_gradient}`, `\label{eq:constraint}`, `\label{eq:DiscLagrangian}`,
-  `\label{eq:gradient_of_discL}`: `dotProductCLM`, `IsForwardStepTrajectory`, `discreteCost`,
+* Eqs. (19)–(23): `dotProductCLM`, `IsForwardStepTrajectory`, `discreteCost`,
   `discreteCostWithParam`, `hasDerivAt_discreteCostWithParam_direct`, `discreteLagrangian`,
   `discreteLagrangian_eq_terminal_add_sum`, `discreteLagrangian_eq_discreteCost`,
   `hasDerivAt_discreteLagrangian`.
-* `\label{thm:discrete_adjoint}`, `\label{eq:gradient_accumulation}`,
-  `\label{eq:terminal_condition}`, `\label{eq:adjoint_equations}`,
-  `\label{eq:discrete_adjoint_before_cancellation}`: `IsAdjointStepTrajectory`,
+* Theorem 1, Eqs. (24)–(27): `IsAdjointStepTrajectory`,
   `isAdjointStepTrajectory_last`, `isAdjointStepTrajectory_of_lt`, `gradientAccumulation`,
   `discrete_adjoint_before_cancellation`, `sum_dotProduct_eq_gradientAccumulation`,
   `hasDerivAt_discreteCost_of_hasDerivAt`, `hasDerivAt_discreteCost_eq_gradientAccumulation`,
   `hasDerivAt_coord_discreteCost_eq_gradientAccumulation`,
   `hasDerivAt_discreteCostWithParam_eq_add_gradientAccumulation`.
-* `\label{alg:discrete_adjoint}` (forward evolution, adjoint evolution, and gradient accumulation):
+* Algorithm 2 (forward evolution, adjoint evolution, and gradient accumulation):
   `forwardStepRollout`, `isForwardStepTrajectory_iff_eq_forwardStepRollout`,
   `existsUnique_isForwardStepTrajectory`, `adjointStepRollout`,
   `isAdjointStepTrajectory_iff_eq_adjointStepRollout`, `existsUnique_isAdjointStepTrajectory`,
@@ -83,7 +80,7 @@ Corresponds to Section 3.4 Part I (`\label{sec:discrete_adjoint}`, lines 473–6
   `hasFDerivAt_guardStage_realCols`.
 -/
 
-@[expose] public section
+public section
 noncomputable section
 
 open scoped Matrix Matrix.Norms.Frobenius
@@ -103,9 +100,9 @@ def dotProductCLM {α : Type*} [Fintype α] (g : α → ℝ) : (α → ℝ) →L
 
 /-- Definitional expansion of `dotProductCLM` on a vector `v`. -/
 theorem dotProductCLM_def {α : Type*} [Fintype α] (g v : α → ℝ) :
-    dotProductCLM g v = v ⬝ᵥ g := rfl
+    dotProductCLM g v = v ⬝ᵥ g := by rfl
 @[simp, grind =] theorem dotProductCLM_apply {α : Type*} [Fintype α] (g v : α → ℝ) :
-    dotProductCLM g v = v ⬝ᵥ g := rfl
+    dotProductCLM g v = v ⬝ᵥ g := by rfl
 @[simp] theorem dotProductCLM_zero {α : Type*} [Fintype α] :
     dotProductCLM (0 : α → ℝ) = 0 := by ext v; simp
 /-- Additivity of `dotProductCLM` in the gradient vector. -/
@@ -133,13 +130,13 @@ def IsForwardStepTrajectory {α : Type*} [Fintype α] (N_T : ℕ)
 theorem isForwardStepTrajectory_def {α : Type*} [Fintype α] (N_T : ℕ)
     (L R : Fin N_T → Matrix α α ℝ) (w₀ : α → ℝ) (w : Fin (N_T + 1) → (α → ℝ)) :
     IsForwardStepTrajectory N_T L R w₀ w =
-      (w 0 = w₀ ∧ ∀ n : Fin N_T, w n.succ - L n *ᵥ w n.succ = w n.castSucc + R n *ᵥ w n.castSucc) :=
-  rfl
-@[simp, grind =] theorem isForwardStepTrajectory_iff {α : Type*} [Fintype α] (N_T : ℕ)
+      (w 0 = w₀ ∧ ∀ n : Fin N_T,
+        w n.succ - L n *ᵥ w n.succ = w n.castSucc + R n *ᵥ w n.castSucc) := by rfl
+@[grind =] theorem isForwardStepTrajectory_iff {α : Type*} [Fintype α] (N_T : ℕ)
     (L R : Fin N_T → Matrix α α ℝ) (w₀ : α → ℝ) (w : Fin (N_T + 1) → (α → ℝ)) :
     IsForwardStepTrajectory N_T L R w₀ w ↔
-      w 0 = w₀ ∧ ∀ n : Fin N_T, w n.succ - L n *ᵥ w n.succ = w n.castSucc + R n *ᵥ w n.castSucc :=
-  Iff.rfl
+      w 0 = w₀ ∧ ∀ n : Fin N_T,
+        w n.succ - L n *ᵥ w n.succ = w n.castSucc + R n *ᵥ w n.castSucc := by exact Iff.rfl
 /-- Initial-state projection of `IsForwardStepTrajectory`. -/
 theorem IsForwardStepTrajectory.init {α : Type*} [Fintype α] {N_T : ℕ}
     {L R : Fin N_T → Matrix α α ℝ} {w₀ : α → ℝ} {w : Fin (N_T + 1) → (α → ℝ)}
@@ -165,7 +162,7 @@ def discreteCost {α : Type*} (N_T : ℕ) (j : Fin (N_T + 1) → (α → ℝ) �
 /-- Definitional expansion of `discreteCost`. -/
 theorem discreteCost_def {α : Type*} (N_T : ℕ) (j : Fin (N_T + 1) → (α → ℝ) → ℝ)
     (w : Fin (N_T + 1) → (α → ℝ)) :
-    discreteCost N_T j w = ∑ n : Fin (N_T + 1), j n (w n) := rfl
+    discreteCost N_T j w = ∑ n : Fin (N_T + 1), j n (w n) := by rfl
 
 /-- Discrete objective functional `J(θ) = ∑_{n=0}^{N_T} j_n(w_n, θ)` with explicit parameter
 dependence. -/
@@ -175,11 +172,11 @@ def discreteCostWithParam {α P : Type*} (N_T : ℕ) (j : Fin (N_T + 1) → (α 
 /-- Definitional expansion of `discreteCostWithParam`. -/
 theorem discreteCostWithParam_def {α P : Type*} (N_T : ℕ) (j : Fin (N_T + 1) → (α → ℝ) → P → ℝ)
     (w : Fin (N_T + 1) → (α → ℝ)) (θ : P) :
-    discreteCostWithParam N_T j w θ = ∑ n : Fin (N_T + 1), j n (w n) θ := rfl
+    discreteCostWithParam N_T j w θ = ∑ n : Fin (N_T + 1), j n (w n) θ := by rfl
 /-- When stage objectives ignore `θ`, `discreteCostWithParam` reduces to `discreteCost`. -/
 theorem discreteCostWithParam_const {α P : Type*} (N_T : ℕ)
     (j : Fin (N_T + 1) → (α → ℝ) → ℝ) (w : Fin (N_T + 1) → (α → ℝ)) (θ : P) :
-    discreteCostWithParam N_T (fun n x _ ↦ j n x) w θ = discreteCost N_T j w := rfl
+    discreteCostWithParam N_T (fun n x _ ↦ j n x) w θ = discreteCost N_T j w := by rfl
 
 /-- Direct sensitivity expansion of `discreteCostWithParam` along a parameter curve `θ : ℝ → P`,
 decomposing `dJ/ds` into explicit stagewise parameter derivatives and state-sensitivity inner
@@ -207,7 +204,7 @@ theorem discreteLagrangian_def {α : Type*} [Fintype α] (N_T : ℕ)
     (w : Fin (N_T + 1) → (α → ℝ)) (lam : Fin N_T → (α → ℝ)) :
     discreteLagrangian N_T j L R w lam = discreteCost N_T j w +
       ∑ n : Fin N_T,
-        (w n.succ - L n *ᵥ w n.succ - w n.castSucc - R n *ᵥ w n.castSucc) ⬝ᵥ lam n := rfl
+        (w n.succ - L n *ᵥ w n.succ - w n.castSucc - R n *ᵥ w n.castSucc) ⬝ᵥ lam n := by rfl
 /-- Terminal-stage splitting of `discreteLagrangian`. -/
 theorem discreteLagrangian_eq_terminal_add_sum {α : Type*} [Fintype α] (N_T : ℕ)
     (j : Fin (N_T + 1) → (α → ℝ) → ℝ) (L R : Fin N_T → Matrix α α ℝ)
@@ -254,8 +251,8 @@ theorem isAdjointStepTrajectory_def {α : Type*} [Fintype α] (N_T : ℕ)
         lam n - (L n)ᵀ *ᵥ lam n =
           lam ⟨n.val + 1, h⟩ + (R ⟨n.val + 1, h⟩)ᵀ *ᵥ lam ⟨n.val + 1, h⟩ - grad_j n.succ
       else
-        lam n - (L n)ᵀ *ᵥ lam n = -grad_j n.succ := rfl
-@[simp, grind =] theorem isAdjointStepTrajectory_iff {α : Type*} [Fintype α] (N_T : ℕ)
+        lam n - (L n)ᵀ *ᵥ lam n = -grad_j n.succ := by rfl
+@[grind =] theorem isAdjointStepTrajectory_iff {α : Type*} [Fintype α] (N_T : ℕ)
     (L R : Fin N_T → Matrix α α ℝ) (grad_j : Fin (N_T + 1) → (α → ℝ))
     (lam : Fin N_T → (α → ℝ)) :
     IsAdjointStepTrajectory N_T L R grad_j lam ↔ ∀ n : Fin N_T,
@@ -263,7 +260,7 @@ theorem isAdjointStepTrajectory_def {α : Type*} [Fintype α] (N_T : ℕ)
         lam n - (L n)ᵀ *ᵥ lam n =
           lam ⟨n.val + 1, h⟩ + (R ⟨n.val + 1, h⟩)ᵀ *ᵥ lam ⟨n.val + 1, h⟩ - grad_j n.succ
       else
-        lam n - (L n)ᵀ *ᵥ lam n = -grad_j n.succ := Iff.rfl
+        lam n - (L n)ᵀ *ᵥ lam n = -grad_j n.succ := by exact Iff.rfl
 /-- Interior backward adjoint step equation at `n : Fin N_T` with `n.val + 1 < N_T`. -/
 theorem isAdjointStepTrajectory_of_lt {α : Type*} [Fintype α] {N_T : ℕ}
     {L R : Fin N_T → Matrix α α ℝ} {grad_j : Fin (N_T + 1) → (α → ℝ)}
@@ -299,7 +296,7 @@ theorem gradientAccumulation_def {α : Type*} [Fintype α] (N_T : ℕ)
     (dL dR : Fin N_T → Matrix α α ℝ) (w : Fin (N_T + 1) → (α → ℝ))
     (lam : Fin N_T → (α → ℝ)) :
     gradientAccumulation N_T dL dR w lam =
-      -∑ n : Fin N_T, (dL n *ᵥ w n.succ + dR n *ᵥ w n.castSucc) ⬝ᵥ lam n := rfl
+      -∑ n : Fin N_T, (dL n *ᵥ w n.succ + dR n *ᵥ w n.castSucc) ⬝ᵥ lam n := by rfl
 @[simp] theorem gradientAccumulation_zero_steps {α : Type*} [Fintype α]
     (dL dR : Fin 0 → Matrix α α ℝ) (w : Fin 1 → (α → ℝ)) (lam : Fin 0 → (α → ℝ)) :
     gradientAccumulation 0 dL dR w lam = 0 := by simp [gradientAccumulation_def]
@@ -418,13 +415,13 @@ theorem sum_dotProduct_eq_gradientAccumulation {α : Type*} [Fintype α] (N_T : 
 
 private def realMatrixProjCLM (α β : Type*) (a : α) (b : β) : Matrix α β ℝ →L[ℝ] ℝ where
   toFun M := M a b
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  map_add' _ _ := by rfl
+  map_smul' _ _ := by rfl
   cont := continuous_id.matrix_elem a b
 private def realMatrixOfCLM (α β : Type*) : (α → β → ℝ) →L[ℝ] Matrix α β ℝ where
   toFun := Matrix.of
-  map_add' _ _ := rfl
-  map_smul' _ _ := rfl
+  map_add' _ _ := by rfl
+  map_smul' _ _ := by rfl
   cont := continuous_id.matrixOf
 /-- Entrywise characterization of `HasDerivAt` for real matrices under the Frobenius norm. -/
 theorem hasDerivAt_realMatrix_iff {α β : Type*} [Finite α] [Finite β]
@@ -617,7 +614,7 @@ def forwardStepRollout {α : Type*} [Fintype α] [DecidableEq α] (N_T : ℕ)
     else 0
 @[simp, grind =] theorem forwardStepRollout_zero {α : Type*} [Fintype α] [DecidableEq α]
     (N_T : ℕ) (L R : Fin N_T → Matrix α α ℝ) (w₀ : α → ℝ) :
-    forwardStepRollout N_T L R w₀ 0 = w₀ := rfl
+    forwardStepRollout N_T L R w₀ 0 = w₀ := by rfl
 @[simp, grind =] theorem forwardStepRollout_succ {α : Type*} [Fintype α] [DecidableEq α]
     {N_T : ℕ} (L R : Fin N_T → Matrix α α ℝ) (w₀ : α → ℝ) (n : Fin N_T) :
     forwardStepRollout N_T L R w₀ n.succ =
@@ -924,7 +921,7 @@ theorem hermiteForwardRollout_def {α : Type*} [Fintype α] [DecidableEq α] (p 
     hermiteForwardRollout p q N_T Δt A_deriv w₀ =
       forwardStepRollout N_T
         (fun n ↦ hermiteLeftOp p q Δt (A_deriv n.succ))
-        (fun n ↦ hermiteRightOp p q Δt (A_deriv n.castSucc)) w₀ := rfl
+        (fun n ↦ hermiteRightOp p q Δt (A_deriv n.castSucc)) w₀ := by rfl
 /-- Hermite Runge–Kutta `(p, q)` backward adjoint rollout using `hermiteLeftOp` and
 `hermiteRightOp`. -/
 def hermiteAdjointRollout {α : Type*} [Fintype α] [DecidableEq α] (p q N_T : ℕ) (Δt : ℝ)
@@ -939,7 +936,7 @@ theorem hermiteAdjointRollout_def {α : Type*} [Fintype α] [DecidableEq α] (p 
     hermiteAdjointRollout p q N_T Δt A_deriv grad_j =
       adjointStepRollout N_T
         (fun n ↦ hermiteLeftOp p q Δt (A_deriv n.succ))
-        (fun n ↦ hermiteRightOp p q Δt (A_deriv n.castSucc)) grad_j := rfl
+        (fun n ↦ hermiteRightOp p q Δt (A_deriv n.castSucc)) grad_j := by rfl
 /-- Hermite Runge–Kutta specialization of the discrete adjoint theorem: given parameter derivatives
 `dL n` and `dR n` of `hermiteLeftOp` and `hermiteRightOp` at `s₀`, invertibility of
 `1 - hermiteLeftOp p q Δt (A_deriv n.succ s₀)`, and stagewise Fréchet gradients `grad_j m`, the
@@ -982,9 +979,9 @@ def colDotProductCLM {α κ : Type*} [Fintype α] [Fintype κ] (G : κ → (α �
     (dotProductCLM (G c)).continuous.comp (continuous_apply c)
 /-- Definitional expansion of `colDotProductCLM`. -/
 theorem colDotProductCLM_def {α κ : Type*} [Fintype α] [Fintype κ] (G V : κ → (α → ℝ)) :
-    colDotProductCLM G V = ∑ c : κ, V c ⬝ᵥ G c := rfl
+    colDotProductCLM G V = ∑ c : κ, V c ⬝ᵥ G c := by rfl
 @[simp, grind =] theorem colDotProductCLM_apply {α κ : Type*} [Fintype α] [Fintype κ]
-    (G V : κ → (α → ℝ)) : colDotProductCLM G V = ∑ c : κ, V c ⬝ᵥ G c := rfl
+    (G V : κ → (α → ℝ)) : colDotProductCLM G V = ∑ c : κ, V c ⬝ᵥ G c := by rfl
 
 /-- Multi-column gate discrete objective functional `J_gate(W) = ∑_{m=0}^{N_T} J_m(W_m)` where
 each `W_m : κ → (α → ℝ)` stores the `E` real-valued state vectors at timestep `m`. -/
@@ -994,7 +991,7 @@ def gateDiscreteCost {α κ : Type*} (N_T : ℕ) (J : Fin (N_T + 1) → (κ → 
 /-- Definitional expansion of `gateDiscreteCost`. -/
 theorem gateDiscreteCost_def {α κ : Type*} (N_T : ℕ) (J : Fin (N_T + 1) → (κ → (α → ℝ)) → ℝ)
     (W : Fin (N_T + 1) → κ → (α → ℝ)) :
-    gateDiscreteCost N_T J W = ∑ m : Fin (N_T + 1), J m (W m) := rfl
+    gateDiscreteCost N_T J W = ∑ m : Fin (N_T + 1), J m (W m) := by rfl
 /-- Multi-column forward rollout evolving each initial column `W₀ c` independently under `(L, R)`.
 -/
 def gateForwardRollout {α κ : Type*} [Fintype α] [DecidableEq α] (N_T : ℕ)
@@ -1003,7 +1000,7 @@ def gateForwardRollout {α κ : Type*} [Fintype α] [DecidableEq α] (N_T : ℕ)
 /-- Definitional expansion of `gateForwardRollout`. -/
 theorem gateForwardRollout_def {α κ : Type*} [Fintype α] [DecidableEq α] (N_T : ℕ)
     (L R : Fin N_T → Matrix α α ℝ) (W₀ : κ → (α → ℝ)) (m : Fin (N_T + 1)) (c : κ) :
-    gateForwardRollout N_T L R W₀ m c = forwardStepRollout N_T L R (W₀ c) m := rfl
+    gateForwardRollout N_T L R W₀ m c = forwardStepRollout N_T L R (W₀ c) m := by rfl
 /-- Multi-column backward adjoint rollout solving the adjoint trajectory independently for each
 column `c : κ` with stagewise partial gradients `fun m ↦ grad_J m c`. -/
 def gateAdjointRollout {α κ : Type*} [Fintype α] [DecidableEq α] (N_T : ℕ)
@@ -1015,7 +1012,7 @@ theorem gateAdjointRollout_def {α κ : Type*} [Fintype α] [DecidableEq α] (N_
     (L R : Fin N_T → Matrix α α ℝ) (grad_J : Fin (N_T + 1) → κ → (α → ℝ))
     (n : Fin N_T) (c : κ) :
     gateAdjointRollout N_T L R grad_J n c =
-      adjointStepRollout N_T L R (fun m ↦ grad_J m c) n := rfl
+      adjointStepRollout N_T L R (fun m ↦ grad_J m c) n := by rfl
 
 /-- **Multi-Column Gate-Design Discrete Adjoint Theorem (Trajectory Form)**: when each column
 `c : κ` of `W` evolves independently under `IsForwardStepTrajectory` from `W₀ c`, each column
@@ -1095,21 +1092,24 @@ def realColsToComplexMatrix (ι κ : Type*) : (κ → (ι ⊕ ι → ℝ)) ≃�
   map_add' U V := by ext i j; apply Complex.ext <;> simp
   map_smul' r V := by ext i j; apply Complex.ext <;> simp [Complex.real_smul]
   invFun U j := complexToRealVec ι (fun i ↦ U i j)
-  left_inv W := by ext j (i | i) <;> rfl
+  left_inv W := by ext j (i | i) <;> simp
   right_inv U := by ext i j; simp
 /-- Definitional expansion of `realColsToComplexMatrix`. -/
 theorem realColsToComplexMatrix_def (ι κ : Type*) (W : κ → (ι ⊕ ι → ℝ)) :
     realColsToComplexMatrix ι κ W =
-      Matrix.of fun i j ↦ (complexToRealVec ι).symm (W j) i := rfl
+      Matrix.of fun i j ↦ (complexToRealVec ι).symm (W j) i := by rfl
 @[simp, grind =] theorem realColsToComplexMatrix_apply (ι κ : Type*) (W : κ → (ι ⊕ ι → ℝ))
     (i : ι) (j : κ) :
-    realColsToComplexMatrix ι κ W i j = ⟨W j (Sum.inl i), W j (Sum.inr i)⟩ := rfl
+    realColsToComplexMatrix ι κ W i j = ⟨W j (Sum.inl i), W j (Sum.inr i)⟩ := by
+  simp [realColsToComplexMatrix_def]
 @[simp, grind =] theorem realColsToComplexMatrix_symm_apply_inl (ι κ : Type*) (U : Matrix ι κ ℂ)
     (j : κ) (i : ι) :
-    (realColsToComplexMatrix ι κ).symm U j (Sum.inl i) = (U i j).re := rfl
+    (realColsToComplexMatrix ι κ).symm U j (Sum.inl i) = (U i j).re := by
+  simp [realColsToComplexMatrix]
 @[simp, grind =] theorem realColsToComplexMatrix_symm_apply_inr (ι κ : Type*) (U : Matrix ι κ ℂ)
     (j : κ) (i : ι) :
-    (realColsToComplexMatrix ι κ).symm U j (Sum.inr i) = (U i j).im := rfl
+    (realColsToComplexMatrix ι κ).symm U j (Sum.inr i) = (U i j).im := by
+  simp [realColsToComplexMatrix]
 
 private lemma frobInner_realCols_eq_sum {ι κ : Type*} [Fintype ι] [Fintype κ]
     (U_target : Matrix ι κ ℂ) (W : κ → (ι ⊕ ι → ℝ)) :
@@ -1149,7 +1149,7 @@ theorem traceFidelityGrad_def {ι κ : Type*} [Fintype ι] [Fintype κ] (U_targe
     traceFidelityGrad U_target W =
       (realColsToComplexMatrix ι κ).symm
         ((((2 / ((Fintype.card κ : ℝ) ^ 2) : ℝ) : ℂ) *
-          frobInner U_target (realColsToComplexMatrix ι κ W)) • U_target) := rfl
+          frobInner U_target (realColsToComplexMatrix ι κ W)) • U_target) := by rfl
 
 private lemma hasFDerivAt_re_frobInner {ι κ : Type*} [Fintype ι] [Fintype κ]
     (U_target : Matrix ι κ ℂ) (W : κ → (ι ⊕ ι → ℝ)) :
@@ -1240,14 +1240,15 @@ def traceInfidelityGrad {ι κ : Type*} [Fintype ι] [Fintype κ] (U_target : Ma
   -traceFidelityGrad U_target W
 /-- Definitional expansion of `traceInfidelityGrad`. -/
 theorem traceInfidelityGrad_def {ι κ : Type*} [Fintype ι] [Fintype κ] (U_target : Matrix ι κ ℂ)
-    (W : κ → (ι ⊕ ι → ℝ)) : traceInfidelityGrad U_target W = -traceFidelityGrad U_target W := rfl
+    (W : κ → (ι ⊕ ι → ℝ)) : traceInfidelityGrad U_target W = -traceFidelityGrad U_target W := by rfl
 /-- Exact Fréchet derivative of `W ↦ traceInfidelity (realColsToComplexMatrix ι κ W) U_target`. -/
 theorem hasFDerivAt_traceInfidelity_realCols {ι κ : Type*} [Fintype ι] [Fintype κ]
     (U_target : Matrix ι κ ℂ) (W : κ → (ι ⊕ ι → ℝ)) :
     HasFDerivAt (fun V ↦ traceInfidelity (realColsToComplexMatrix ι κ V) U_target)
       (colDotProductCLM (traceInfidelityGrad U_target W)) W := by
   have hfn : (fun V ↦ traceInfidelity (realColsToComplexMatrix ι κ V) U_target) =
-      fun V ↦ 1 - traceFidelity (realColsToComplexMatrix ι κ V) U_target := rfl
+      fun V ↦ 1 - traceFidelity (realColsToComplexMatrix ι κ V) U_target :=
+    funext fun V ↦ traceInfidelity_def _ _
   rw [hfn, traceInfidelityGrad_def, colDotProductCLM_neg]
   exact (hasFDerivAt_traceFidelity_realCols U_target W).const_sub 1
 
@@ -1260,7 +1261,7 @@ def generalizedInfidelityGrad {ι κ : Type*} [Fintype ι] [Fintype κ] (U_targe
 theorem generalizedInfidelityGrad_def {ι κ : Type*} [Fintype ι] [Fintype κ]
     (U_target : Matrix ι κ ℂ) (W : κ → (ι ⊕ ι → ℝ)) :
     generalizedInfidelityGrad U_target W =
-      (2 / (Fintype.card κ : ℝ)) • W - traceFidelityGrad U_target W := rfl
+      (2 / (Fintype.card κ : ℝ)) • W - traceFidelityGrad U_target W := by rfl
 private lemma hasFDerivAt_frobNormSq_realCols {ι κ : Type*} [Fintype ι] [Fintype κ]
     (W : κ → (ι ⊕ ι → ℝ)) :
     HasFDerivAt (fun V ↦ frobNormSq (realColsToComplexMatrix ι κ V))
@@ -1313,7 +1314,7 @@ def guardStageSingleGrad {ι : Type*} [Fintype ι] (W_guard : Matrix ι ι ℂ)
 theorem guardStageSingleGrad_def {ι : Type*} [Fintype ι] (W_guard : Matrix ι ι ℂ)
     (v : ι ⊕ ι → ℝ) :
     guardStageSingleGrad W_guard v =
-      complexToRealVec ι ((W_guard + W_guardᴴ) *ᵥ (complexToRealVec ι).symm v) := rfl
+      complexToRealVec ι ((W_guard + W_guardᴴ) *ᵥ (complexToRealVec ι).symm v) := by rfl
 /-- When `W_guard` is Hermitian, `guardStageSingleGrad W_guard v` equals
 `2 • complexToRealVec ι (W_guard *ᵥ ψ)`. -/
 theorem guardStageSingleGrad_of_isHermitian {ι : Type*} [Fintype ι] {W_guard : Matrix ι ι ℂ}
@@ -1332,7 +1333,7 @@ def guardStageGrad {ι κ : Type*} [Fintype ι] (W_guard : Matrix ι ι ℂ)
 /-- Definitional expansion of `guardStageGrad`. -/
 theorem guardStageGrad_def {ι κ : Type*} [Fintype ι] (W_guard : Matrix ι ι ℂ)
     (V : κ → (ι ⊕ ι → ℝ)) (c : κ) :
-    guardStageGrad W_guard V c = guardStageSingleGrad W_guard (V c) := rfl
+    guardStageGrad W_guard V c = guardStageSingleGrad W_guard (V c) := by rfl
 /-- Columnwise decoupling identity for a discrete guard-penalty stage:
 `Re ⟨U, W_guard U⟩_F = ∑ c : κ, Re (ψ_cᴴ (W_guard ψ_c))`. -/
 theorem re_frobInner_guard_realCols_eq_sum {ι κ : Type*} [Fintype ι] [Fintype κ]

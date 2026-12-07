@@ -37,18 +37,21 @@ demonstrating both:
   verifies the same 9-vertex 1D witness satisfies the literal unscaled feasibility predicate
   `IsDesignProblemFeasible ... 3 2 0 2` while still exiting both $\mathrm{dom}(M_{z^\star})$
   and $\mathbb{X}$ under $\theta$.
-- `Papers.arxiv_2512_11256.exists_global_nonfacet_interpolation_repaired_witness`: verifies
-  `SatisfiesDesignCorollary1` (via `design_problem_corollary1`) on the exact same feasible
-  witness using `simplicialActiveFacetFeedback`.
+- `Papers.arxiv_2512_11256.exists_global_nonfacet_interpolation_repaired_witness`,
+  `Papers.arxiv_2512_11256.exists_global_nonfacet_interpolation_unscaled_repaired_witness`: verifies
+  `SatisfiesDesignCorollary1` (via `design_problem_corollary1` and `design_problem_corollary1_1d`)
+  on the exact same rescaled and literal unscaled feasible witnesses using
+  `simplicialActiveFacetFeedback`.
 
 ## Source correspondence
 
-In `CLF.tex` (`arXiv:2512.11256v2`, Section 3.3
-`\label{cor::DesignProblem}` and `\label{eq::mu}`, `CLF.tex:521-530`; Section 4, `CLF.tex:624`):
-- `\label{cor::DesignProblem}` item 3, `\label{eq::mu}`:
+In `CLF.tex` (`arXiv:2512.11256v2`, Section 3.3 Corollary 1 and Eq. (19), `CLF.tex:521-530`;
+Section 4, `CLF.tex:624`):
+- Corollary 1 item 3, Eq. (19):
   `exists_global_nonfacet_interpolation_counterexample`,
   `exists_global_nonfacet_interpolation_unscaled_counterexample`,
-  `exists_global_nonfacet_interpolation_repaired_witness`.
+  `exists_global_nonfacet_interpolation_repaired_witness`,
+  `exists_global_nonfacet_interpolation_unscaled_repaired_witness`.
 
 ## Formalization notes
 
@@ -605,7 +608,7 @@ theorem exists_global_nonfacet_interpolation_counterexample :
   rwa [hdom_eq]
 
 /-- Unscaled $1$-dimensional $9$-vertex counterexample showing that even under the literal
-unscaled feasibility predicate `IsDesignProblemFeasible ... 3 2 0 2` of `\label{eq::DESIGN_PROBLEM}`
+unscaled feasibility predicate `IsDesignProblemFeasible ... 3 2 0 2` of Eq. (18)
 in `arXiv:2512.11256v2` (and all hypotheses of Corollary 1),
 arbitrary global barycentric weights $\theta(x) \in \Delta_9$ supported on non-adjacent vertices
 ($t_0 = -1$ and $t_8 = 1$) can yield a feasible input $\mu(0) \in \mathbb{U}$ exiting
@@ -671,5 +674,41 @@ theorem exists_global_nonfacet_interpolation_repaired_witness :
     gridCounterexample_hf, gridCounterexample_hL, fun _ _ _ _ ↦ le_rfl, ?_⟩
   exact design_problem_corollary1 gridCounterexampleSys (fun _ _ _ _ ↦ le_rfl)
     gridCounterexample_hf gridCounterexample_hL gridTemplate1D gridCounterexample_feasible
+
+/-- Unscaled repaired active-facet witness on the literal unscaled 1D 9-vertex feasible design
+instance of `exists_global_nonfacet_interpolation_unscaled_counterexample`: via
+`design_problem_corollary1_1d`, `simplicialActiveFacetFeedback` satisfies all five items of
+Corollary 1 (`SatisfiesDesignCorollary1`) without $2^\alpha, 2^\beta$ rescaling. -/
+theorem exists_global_nonfacet_interpolation_unscaled_repaired_witness :
+    ∃ (sys : DisturbedControlSystem 1 1) (L : (Fin 1 → ℝ) → (Fin 1 → ℝ) → ℝ)
+      (T : PolyhedralEpigraphTemplate 1 2 8 9 19) (d : ℝ) (u : Fin 9 → (Fin 1 → ℝ))
+      (y : Fin 9 → ℝ) (z : Fin (2 + 8) → ℝ) (lam kap : Fin 9 → ℝ)
+      (hfeas : IsDesignProblemFeasible sys.f L sys.𝕏 sys.𝕌 sys.𝕎 3 2 0 2 T d u y z lam kap),
+      HasSimplexJensenErrorBound sys.f sys.𝕏 sys.𝕌 3 2 ∧
+      HasStageCostConcavityDefectBound L sys.𝕏 sys.𝕌 0 2 ∧
+      (∀ x ∈ sys.𝕏, ∀ u' ∈ sys.𝕌, 0 ≤ L x u') ∧
+      SatisfiesDesignCorollary1 sys L T hfeas.config_cone d u := by
+  have hfeas_unscaled : IsDesignProblemFeasible gridCounterexampleSys.f gridCounterexampleCost
+      gridCounterexampleSys.𝕏 gridCounterexampleSys.𝕌 gridCounterexampleSys.𝕎 3 2 0 2
+      gridTemplate1D 1 gridCounterexampleU gridCounterexampleY gridZ0
+      gridCounterexampleLam gridCounterexampleKap :=
+    { dissipation_ineq := gridCounterexample_feasible.dissipation_ineq
+      epigraph_step_ineq := gridCounterexample_feasible.epigraph_step_ineq
+      nonlinearity_margin_nonneg := gridCounterexample_feasible.nonlinearity_margin_nonneg
+      nonlinearity_margin_bound := fun i j hj ↦
+        (mul_le_mul_of_nonneg_right (by norm_num : (3 : ℝ) ≤ 2 ^ (2 : ℝ) * 3)
+          (Real.rpow_nonneg (norm_nonneg _) _)).trans
+          (gridCounterexample_feasible.nonlinearity_margin_bound i j hj)
+      nonconvexity_margin_nonneg := gridCounterexample_feasible.nonconvexity_margin_nonneg
+      nonconvexity_margin_bound := fun i j hj ↦ by
+        simpa only [mul_zero] using gridCounterexample_feasible.nonconvexity_margin_bound i j hj
+      config_cone := gridCounterexample_feasible.config_cone
+      vertex_in_stateSet := gridCounterexample_feasible.vertex_in_stateSet
+      input_in_inputSet := gridCounterexample_feasible.input_in_inputSet }
+  refine ⟨gridCounterexampleSys, gridCounterexampleCost, gridTemplate1D, 1, gridCounterexampleU,
+    gridCounterexampleY, gridZ0, gridCounterexampleLam, gridCounterexampleKap, hfeas_unscaled,
+    gridCounterexample_hf, gridCounterexample_hL, fun _ _ _ _ ↦ le_rfl, ?_⟩
+  exact design_problem_corollary1_1d gridCounterexampleSys (fun _ _ _ _ ↦ le_rfl)
+    gridCounterexample_hf gridCounterexample_hL gridTemplate1D hfeas_unscaled
 
 end Papers.arxiv_2512_11256

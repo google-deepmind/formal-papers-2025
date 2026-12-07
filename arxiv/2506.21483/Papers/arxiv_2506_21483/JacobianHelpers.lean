@@ -553,7 +553,7 @@ lemma modBasicAlgMap_def {S C : ℕ} (laws : ColumnLaws C) (P : ℝ)
       | .yMole j i => η (.yMole j i) - laws.fvle i P (η (.temp j)) (x j)
       | .temp j => H j - n j * laws.fhl (η (.temp j)) (x j)
       | .liquid j => n ⟨j.val + 1, by omega⟩ - laws.fhold (η (.liquid j)) := by
-  ext r; cases r <;> rfl
+  funext r; exact modBasicAlgMap.eq_def laws P n x H η r
 
 @[simp, grind =] lemma modBasicAlgMap_vapor {S C : ℕ} (laws : ColumnLaws C) (P : ℝ)
     (n : Fin S → ℝ) (x : Fin S → Fin C → ℝ) (H : Fin S → ℝ)
@@ -654,7 +654,7 @@ theorem modBasic_jacobian_not_isUnit {S C : ℕ} (hS : 1 ≤ S) (laws : ColumnLa
     (n : Fin S → ℝ) (x : Fin S → Fin C → ℝ) (H : Fin S → ℝ)
     (η : ModBasicAlgIdx S C → ℝ) :
     ¬ IsUnit (coordJacobian (modBasicAlgMap laws P n x H) η) := by
-  rw [Matrix.isUnit_iff_isUnit_det, modBasic_jacobian_det_eq_zero hS]
+  rw [Matrix.isUnit_iff_isUnit_det, modBasic_jacobian_det_eq_zero hS laws]
   exact not_isUnit_zero
 
 end ModBasicJacobian

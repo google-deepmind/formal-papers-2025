@@ -27,11 +27,12 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 /-!
 # Entropy/Entropy-Flux Pairs and Riemann-Invariant Compatibility
 
-Formalizes Section 4 (`entropy`) and Section 4.2 Theorem 4.1 (`theo1`, `eq:entropyclass`,
+Formalizes Section 4 (`entropy`) and Section 4.2 Theorem 4.3 (`theo1`, `eq:entropyclass`,
 `eq: 4.6Relations`) of Barthwal–Rohde (`arXiv:2502.17205`): `IsEntropyPair`,
 `smooth_entropy_conservation`, the $C^1$ family `(familyEntropy, familyEntropyFlux)` and its
-square-root reparameterization, `hasFDerivAt_invRiemannInvMap`, `hasDerivAt_solveV_partial`, and
-`rtransformed_entropy_relations`.
+square-root ratio form `(familyEntropySqrt, familyEntropyFluxSqrt)`
+(`familyEntropySqrt_isEntropyPair`), `hasFDerivAt_invRiemannInvMap`, `hasDerivAt_solveV_partial`,
+and `rtransformed_entropy_relations`.
 -/
 
 public section
@@ -136,6 +137,13 @@ def familyEntropySqrt (rho muTilde nuTilde : ℝ → ℝ) (U : State) : ℝ :=
   rho (U 0 * U 1) + Real.sqrt (U 0 * U 1) * muTilde (U 1 / Real.sqrt (U 0 * U 1)) +
     Real.sqrt (U 2 * U 3) * nuTilde (U 3 / Real.sqrt (U 2 * U 3)) + 1 / (U 0 * U 1 + U 2 * U 3)
 
+lemma familyEntropySqrt_def (rho muTilde nuTilde : ℝ → ℝ) (U : State) :
+    familyEntropySqrt rho muTilde nuTilde U =
+      rho (U 0 * U 1) + Real.sqrt (U 0 * U 1) * muTilde (U 1 / Real.sqrt (U 0 * U 1)) +
+        Real.sqrt (U 2 * U 3) * nuTilde (U 3 / Real.sqrt (U 2 * U 3)) +
+        1 / (U 0 * U 1 + U 2 * U 3) := by
+  unfold familyEntropySqrt; rfl
+
 /-- Square-root ratio flux parameterization (`eq:entropyclass` with repaired `1/2` factors). -/
 def familyEntropyFluxSqrt (psi muTilde nuTilde : ℝ → ℝ) (U : State) : ℝ :=
   psi (U 0 * U 1) +
@@ -143,6 +151,16 @@ def familyEntropyFluxSqrt (psi muTilde nuTilde : ℝ → ℝ) (U : State) : ℝ 
     (U 0 * U 1 + (1 / 2 : ℝ) * (U 2 * U 3)) * Real.sqrt (U 2 * U 3) *
       nuTilde (U 3 / Real.sqrt (U 2 * U 3)) -
     (3 / 2 : ℝ) * Real.log (U 0 * U 1 + U 2 * U 3) - (U 0 * U 1) / (2 * (U 0 * U 1 + U 2 * U 3))
+
+lemma familyEntropyFluxSqrt_def (psi muTilde nuTilde : ℝ → ℝ) (U : State) :
+    familyEntropyFluxSqrt psi muTilde nuTilde U =
+      psi (U 0 * U 1) +
+        (1 / 2 : ℝ) * (U 0 * U 1) ^ (3 / 2 : ℝ) * muTilde (U 1 / Real.sqrt (U 0 * U 1)) +
+        (U 0 * U 1 + (1 / 2 : ℝ) * (U 2 * U 3)) * Real.sqrt (U 2 * U 3) *
+          nuTilde (U 3 / Real.sqrt (U 2 * U 3)) -
+        (3 / 2 : ℝ) * Real.log (U 0 * U 1 + U 2 * U 3) -
+        (U 0 * U 1) / (2 * (U 0 * U 1 + U 2 * U 3)) := by
+  unfold familyEntropyFluxSqrt; rfl
 
 /-- Equivalence between `(b/f, q/g)` and `(b/√(fb), q/√(gq))` when
 $\tilde\mu(y) = \mu(y^2)$ and $\tilde\nu(z) = \nu(z^2)$ on $(0, \infty)$. -/
@@ -261,7 +279,7 @@ private lemma vecMul_fluxJacobian (d U : State) :
   refine ⟨?_, ?_, ?_, ?_⟩ <;>
     simp [Matrix.vecMul, dotProduct, Fin.sum_univ_four, fluxJacobian_apply] <;> ring
 
-/-- **Theorem 4.1 (`theo1`)**: for differentiable $\rho, \mu, \nu, \psi$ on $(0, \infty)$ with
+/-- **Theorem 4.3 (`theo1`)**: for differentiable $\rho, \mu, \nu, \psi$ on $(0, \infty)$ with
 $\psi'(w) = \frac{3}{2} w \rho'(w)$, `(familyEntropy rho mu nu, familyEntropyFlux psi mu nu)` is
 an entropy/entropy-flux pair on $\mathcal{U}$. -/
 theorem familyEntropy_isEntropyPair {rho psi mu nu : ℝ → ℝ}
@@ -294,7 +312,7 @@ theorem familyEntropy_isEntropyPair {rho psi mu nu : ℝ → ℝ}
      field_simp [hf.ne', hg.ne', hs, (Real.sqrt_pos.mpr hu).ne', (Real.sqrt_pos.mpr hv).ne']
      ring_nf; first | (rw [hr1]; ring) | (rw [hr2]; ring))
 
-/-- **Theorem 4.1 (`theo1`, $C^1(0, \infty)$ statement)**. -/
+/-- **Theorem 4.3 (`theo1`, $C^1(0, \infty)$ statement)**. -/
 theorem familyEntropy_isEntropyPair_of_contDiffOn {rho psi mu nu : ℝ → ℝ}
     (hrho : ContDiffOn ℝ 1 rho (Set.Ioi 0))
     (hpsi : ∀ x > 0, HasDerivAt psi ((3 / 2 : ℝ) * x * deriv rho x) x)
@@ -303,6 +321,48 @@ theorem familyEntropy_isEntropyPair_of_contDiffOn {rho psi mu nu : ℝ → ℝ}
   let d (f : ℝ → ℝ) (hf : ContDiffOn ℝ 1 f (Set.Ioi 0)) (x : ℝ) (hx : 0 < x) :=
     (hf.differentiableOn one_ne_zero).differentiableAt (isOpen_Ioi.mem_nhds hx)
   familyEntropy_isEntropyPair (d rho hrho) hpsi (d mu hmu) (d nu hnu)
+
+/-- **Theorem 4.3 (`theo1`, square-root ratio form `eq:entropyclass`)**: for differentiable
+$\rho, \tilde\mu, \tilde\nu, \psi$ on $(0, \infty)$ with $\psi'(w) = \frac{3}{2} w \rho'(w)$,
+`(familyEntropySqrt rho muTilde nuTilde, familyEntropyFluxSqrt psi muTilde nuTilde)` is an
+entropy/entropy-flux pair on $\mathcal{U}$. -/
+theorem familyEntropySqrt_isEntropyPair {rho psi muTilde nuTilde : ℝ → ℝ}
+    (hrho : ∀ x > 0, DifferentiableAt ℝ rho x)
+    (hpsi : ∀ x > 0, HasDerivAt psi ((3 / 2 : ℝ) * x * deriv rho x) x)
+    (hmu : ∀ x > 0, DifferentiableAt ℝ muTilde x)
+    (hnu : ∀ x > 0, DifferentiableAt ℝ nuTilde x) :
+    IsEntropyPair (familyEntropySqrt rho muTilde nuTilde)
+      (familyEntropyFluxSqrt psi muTilde nuTilde) := by
+  let mu : ℝ → ℝ := fun x ↦ muTilde (Real.sqrt x)
+  let nu : ℝ → ℝ := fun x ↦ nuTilde (Real.sqrt x)
+  have hmu' : ∀ x > 0, DifferentiableAt ℝ mu x := fun x hx ↦
+    (hmu _ (Real.sqrt_pos.mpr hx)).comp x (Real.hasDerivAt_sqrt hx.ne').differentiableAt
+  have hnu' : ∀ x > 0, DifferentiableAt ℝ nu x := fun x hx ↦
+    (hnu _ (Real.sqrt_pos.mpr hx)).comp x (Real.hasDerivAt_sqrt hx.ne').differentiableAt
+  have hfam := familyEntropy_isEntropyPair hrho hpsi hmu' hnu'
+  rw [isEntropyPair_iff] at hfam ⊢
+  intro U hU
+  obtain ⟨dE, dQ, hE, hQ, hc⟩ := hfam U hU
+  refine ⟨dE, dQ, hE.congr_of_eventuallyEq ?_, hQ.congr_of_eventuallyEq ?_, hc⟩ <;>
+    filter_upwards [isOpen_inStateSpace.mem_nhds hU] with V hV <;>
+    rcases (inStateSpace_iff _).mp hV with ⟨hf, hb, hg, hq, _⟩
+  · exact (familyEntropy_reparameterization (psi := psi)
+      (fun y hy ↦ by simp only [mu, Real.sqrt_sq hy.le])
+      (fun z hz ↦ by simp only [nu, Real.sqrt_sq hz.le]) hf hb hg hq).1
+  · exact (familyEntropy_reparameterization (rho := rho)
+      (fun y hy ↦ by simp only [mu, Real.sqrt_sq hy.le])
+      (fun z hz ↦ by simp only [nu, Real.sqrt_sq hz.le]) hf hb hg hq).2
+
+/-- **Theorem 4.3 (`theo1`, square-root ratio $C^1(0, \infty)$ statement)**. -/
+theorem familyEntropySqrt_isEntropyPair_of_contDiffOn {rho psi muTilde nuTilde : ℝ → ℝ}
+    (hrho : ContDiffOn ℝ 1 rho (Set.Ioi 0))
+    (hpsi : ∀ x > 0, HasDerivAt psi ((3 / 2 : ℝ) * x * deriv rho x) x)
+    (hmu : ContDiffOn ℝ 1 muTilde (Set.Ioi 0)) (hnu : ContDiffOn ℝ 1 nuTilde (Set.Ioi 0)) :
+    IsEntropyPair (familyEntropySqrt rho muTilde nuTilde)
+      (familyEntropyFluxSqrt psi muTilde nuTilde) :=
+  let d (f : ℝ → ℝ) (hf : ContDiffOn ℝ 1 f (Set.Ioi 0)) (x : ℝ) (hx : 0 < x) :=
+    (hf.differentiableOn one_ne_zero).differentiableAt (isOpen_Ioi.mem_nhds hx)
+  familyEntropySqrt_isEntropyPair (d rho hrho) hpsi (d muTilde hmu) (d nuTilde hnu)
 
 /-! ### Riemann-invariant coordinates and transformed relations (`eq: 4.6Relations`) -/
 

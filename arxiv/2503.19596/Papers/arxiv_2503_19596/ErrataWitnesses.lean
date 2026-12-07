@@ -5,6 +5,15 @@ Authors: The Formal Papers contributors
 -/
 module
 
+/- Source paper attribution (adapted work):
+   Adapted (AI-generated Lean 4 formalization) from: Shun Maeta, "Classification of gradient
+   Einstein-type Kähler manifolds with $α=0$", arXiv:2503.19596 (v1),
+   https://arxiv.org/abs/2503.19596. Public domain dedication under CC0 1.0
+   (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
+   https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
+   Lean 4; no endorsement by the original authors is implied. See README.md.
+-/
+
 public import PaperLib.Geometry.Riemannian.HessianSplitting
 public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Papers.arxiv_2503_19596.Defs
@@ -18,7 +27,7 @@ import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.Curvature.Vect
 import TauCeti.Geometry.Manifold.VectorBundle.CovariantDerivative.LeviCivita.VectorSpace
 
 /-!
-# Counterexamples and Non-Vacuity Witnesses (`arXiv:2503.19596`)
+# Counterexamples and Non-Vacuity Witnesses (`arXiv:2503.19596v1`)
 
 Explicit disproofs of the literally false parts of Theorem 1.1 (`main.tex`) and concrete
 non-vacuity witnesses for Theorem 1.1(II)(A), Theorem 1.1(IV), and Corollary 1.4(1)-(4) on the
@@ -43,7 +52,7 @@ canonical flat Kähler manifold `(EuclideanSpace ℝ (Fin 4), stdKahlerJ4)` (`m 
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.19596`): Theorem 1.1(II)(A), (II)(B),
+* `main.tex` (`arXiv:2503.19596v1`): Theorem 1.1(II)(A), (II)(B),
   (III), (IV) and Corollary 1.4(1)-(4).
 -/
 

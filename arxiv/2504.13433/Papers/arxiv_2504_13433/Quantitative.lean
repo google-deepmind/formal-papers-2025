@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "A Recursive Block Pillar
-   Structure in the Kolakoski Sequence K(1,3)", arXiv:2504.13433 (v1),
+   Structure in the Kolakoski Sequence K(1,3)", arXiv:2504.13433 (v2),
    https://arxiv.org/abs/2504.13433. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Quantitative Analysis of Block–Pillar Recurrences, Density, and Pisot Growth Rate
 
-This module formalizes Section 5 of `arXiv:2504.13433v1`:
+This module formalizes Section 5 of `arXiv:2504.13433v2`:
 - exact recurrences for block/pillar lengths `(L_n, m_n)` and symbol counts `(c_n, o_n)`;
 - the fundamental identity `m_n = L_n - 2 c_n = N_3(B_n) - N_1(B_n)`;
 - exponential growth of `L_n` and `m_n`;

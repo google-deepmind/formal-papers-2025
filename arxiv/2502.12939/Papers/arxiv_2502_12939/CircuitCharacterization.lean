@@ -41,38 +41,194 @@ open Cslib.Circuits
 
 /-! ### Theorem `thm:fo_aco` (`main.tex:1274-1288`): `FO_K(O, Arb_K) = FAC⁰_K[O]` -/
 
+private theorem fanInAtMost_toCircuit {σ : Signature} {n r : ℕ} {F : Formula σ n}
+    (hF : F.FanInAtMost r) : F.toCircuit.FanInAtMost r := by
+  induction F with
+  | input _ => exact Circuit.fanInAtMost_wiring _ r
+  | gate op args ih =>
+    rw [Formula.toCircuit]
+    exact Circuit.FanInAtMost.comp
+      ((Circuit.fanInAtMost_oneGate op id r).mpr hF.1)
+      (Circuit.fanInAtMost_pi fun a => ih a (hF.2 a))
+
 /-- **Theorem `thm:fo_aco` (`main.tex:1274-1288`)**: for every commutative semiring `K`, branching
-order `bo`, comparison set `O ⊆ {=, ≠, ≤, ≰}`, and nonempty finite relational vocabulary `τ`, a
-function on encoded finite ordered `K`-interpretations is definable in `FO_K(O, Arb_K)` if and only
-if it agrees on all encoded `K`-interpretations with a function in `FAC⁰_K[O]`. -/
+order `bo`, comparison set `O ⊆ {=, ≠, ≤, ≰}`, and finite relational vocabulary `τ`, a function on
+encoded finite ordered `K`-interpretations is definable in `FO_K(O, Arb_K)` if and only if it agrees
+on all encoded `K`-interpretations with a function in `FAC⁰_K[O]`. -/
 theorem fo_arb_eq_fac0 {K : Type u} [CommSemiring K] (bo : BranchOrder K)
-    {τ : RelVocab} (hne : 0 < τ.numRels) {O : Set RelOp} (f : List K → K) :
+    {τ : RelVocab} {O : Set RelOp} (f : List K → K) :
     InFOKOnVocab K bo τ O Set.univ f ↔
       ∃ g : List K → K, InFAC0With K bo O g ∧
         ∀ (m : ℕ) (π : KInterp τ (Fin m) K), f (encodeInterpFin τ π) = g (encodeInterpFin τ π) := by
+  by_cases hne : 0 < τ.numRels
+  · constructor
+    · rintro ⟨σ, ρ, φ, _, _, hagree⟩
+      obtain ⟨g, hfac0, hpos, hnil, _⟩ := fo_arb_subset_fac0 bo hne ρ φ
+      refine ⟨g, hfac0, fun m π => ?_⟩
+      rcases m with _ | m'
+      · have hlen0 : (encodeInterpFin τ π).length = 0 := by
+          rw [encodeInterpFin_length, encLength_eq_sum]
+          exact Finset.sum_eq_zero fun R _ => by
+            have : max (τ.arity R) 1 ≠ 0 := by omega
+            simp [Nat.zero_pow (Nat.pos_of_ne_zero this)]
+        have hlen0' : (encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K))).length = 0 := by
+          rw [encodeInterpFin_length, encLength_eq_sum]
+          exact Finset.sum_eq_zero fun R _ => by
+            have : max (τ.arity R) 1 ≠ 0 := by omega
+            simp [Nat.zero_pow (Nat.pos_of_ne_zero this)]
+        rw [List.eq_nil_of_length_eq_zero hlen0, hnil]
+        have h0 := hagree 0 (fun _ => 0)
+        rw [List.eq_nil_of_length_eq_zero hlen0'] at h0
+        exact h0
+      · rw [hagree (m' + 1) π, hpos (m' + 1) (Nat.succ_pos m') π]
+    · rintro ⟨g, hfac0, hagree⟩
+      obtain ⟨σ, ρ, φ, hρ, hsent, hg⟩ := fac0_subset_fo_arb bo hne hfac0
+      exact ⟨σ, ρ, φ, hρ, hsent, fun m π => (hagree m π).trans (hg m π)⟩
+  · have hτ0 : τ.numRels = 0 := by omega
+    have hNil : ∀ (m : ℕ) (π : KInterp τ (Fin m) K), encodeInterpFin τ π = [] := fun m π => by
+      rw [List.eq_nil_iff_length_eq_zero, encodeInterpFin_length, encLength_eq_sum]
+      exact Finset.sum_eq_zero fun R _ => Fin.elim0 (hτ0 ▸ R)
+    constructor
+    · rintro _
+      let circ : ∀ n : ℕ, SemiringCircuit K O n 1 := fun n =>
+        (Formula.gate (σ := semiringArithSignature K O)
+          (SemiringArithOp.const (if n = 0 then f [] else 0)) Fin.elim0).toCircuit
+      let fam : SemiringCircuitFamily K O := ⟨circ⟩
+      refine ⟨fam.eval bo, ⟨fam, ?_, ?_, ?_, fun _ => rfl⟩, fun m π => ?_⟩
+      · have hbound : ∀ n, (fam.circuit n).size ≤ 1 := fun n => by
+          simp [fam, circ, Formula.size_toCircuit, Formula.size]
+        exact (by fun_prop : Cslib.PolynomiallyBounded (fun _ : ℕ => 1)).mono_of_le hbound
+      · intro n
+        exact Circuit.FanInAtMost.mono
+          (fanInAtMost_toCircuit (r := 0) (by simp [Formula.FanInAtMost])) (by omega)
+      · refine ⟨1, fun n => ?_⟩
+        exact (Formula.depth_toCircuit_le _).trans (by simp [Formula.depth])
+      · rw [hNil m π, SemiringCircuitFamily.eval_eq]
+        simp [fam, circ, Formula.eval_toCircuit, Formula.eval_gate]
+    · rintro ⟨g, _, hagree⟩
+      let σ : RelVocab := ⟨1, fun _ => 0⟩
+      let ρ : BuiltInInterp σ K := fun _ _ => g []
+      let φ : FOExtFormula τ σ O := .builtInAtom 0 Fin.elim0
+      refine ⟨σ, ρ, φ, BuiltInInterp.inFamily_univ ρ,
+        (FOExtFormula.isSentence_iff_freeVars φ).mpr (by simp [φ]), fun m π => ?_⟩
+      rw [hagree m π, hNil m π]
+      simp [φ, FOExtFormula.evalSentence_eq, ρ]
+
+private theorem exists_fin_prefix_interval_cc : ∀ {N : ℕ} (b : Fin N → ℕ) {j : ℕ},
+    j < ∑ R : Fin N, b R →
+    ∃ R : Fin N, (∑ S : Fin N, if S < R then b S else 0) ≤ j ∧
+      j < (∑ S : Fin N, if S < R then b S else 0) + b R
+  | 0, _, _, hj => by simp at hj
+  | N + 1, b, j, hj => by
+    rw [Fin.sum_univ_succ] at hj
+    by_cases h0 : j < b 0
+    · exact ⟨0, by simp, by simpa using h0⟩
+    · obtain ⟨R', hlo, hhi⟩ := exists_fin_prefix_interval_cc (fun R => b R.succ) (j := j - b 0)
+        (by omega)
+      have hpref : (∑ S : Fin (N + 1), if S < R'.succ then b S else 0) =
+          b 0 + ∑ S : Fin N, if S < R' then b S.succ else 0 := by
+        rw [Fin.sum_univ_succ]
+        simp [Fin.succ_pos, Fin.succ_lt_succ_iff]
+      exact ⟨R'.succ, by rw [hpref]; omega, by rw [hpref]; omega⟩
+
+private theorem exists_interp_of_length_eq_cc {K : Type u} [Zero K] {τ : RelVocab}
+    (hPosArity : ∀ R : Fin τ.numRels, 0 < τ.arity R)
+    {m : ℕ} {xs : List K} (hLen : xs.length = encLength τ m) :
+    ∃ π : KInterp τ (Fin m) K, xs = encodeInterpFin τ π := by
+  cases m with
+  | zero =>
+    refine ⟨fun _ => 0, ?_⟩
+    have h0 : encLength τ 0 = 0 := by
+      rw [encLength_eq_sum]
+      exact Finset.sum_eq_zero fun R _ => by simp [zero_pow (by omega : max (τ.arity R) 1 ≠ 0)]
+    have hxs0 : xs.length = 0 := hLen.trans h0
+    have henc0 : (encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K))).length = 0 := by
+      rw [encodeInterpFin_length, h0]
+    rw [List.eq_nil_of_length_eq_zero hxs0, List.eq_nil_of_length_eq_zero henc0]
+  | succ m' =>
+    have hm : 0 < m' + 1 := Nat.succ_pos m'
+    let π : KInterp τ (Fin (m' + 1)) K := fun l =>
+      xs[literalIndex τ (m' + 1) l]'(by rw [hLen]; exact literalIndex_lt_encLength τ hm l)
+    refine ⟨π, List.ext_getElem (by rw [hLen, encodeInterpFin_length]) fun j hj1 _ => ?_⟩
+    have hjEnc : j < encLength τ (m' + 1) := hLen ▸ hj1
+    rw [encLength_eq_sum] at hjEnc
+    obtain ⟨R, hlo, hhi⟩ := exists_fin_prefix_interval_cc
+      (fun R : Fin τ.numRels => (m' + 1) ^ max (τ.arity R) 1 * 2) hjEnc
+    have hRne : τ.arity R ≠ 0 := Nat.ne_of_gt (hPosArity R)
+    have hmax : max (τ.arity R) 1 = τ.arity R := max_eq_left (hPosArity R)
+    have hoff : (∑ S : Fin τ.numRels,
+        if S < R then (m' + 1) ^ max (τ.arity S) 1 * 2 else 0) = relOffset τ (m' + 1) R :=
+      (relOffset_eq_sum τ (m' + 1) R).symm
+    rw [hoff] at hlo hhi
+    rw [hmax] at hhi
+    set rem := j - relOffset τ (m' + 1) R
+    have hrem : rem < (m' + 1) ^ τ.arity R * 2 := by omega
+    by_cases hpos : rem < (m' + 1) ^ τ.arity R
+    · let l : Literal τ (Fin (m' + 1)) := ⟨R, true, finPowEquiv (m' + 1) (τ.arity R) ⟨rem, hpos⟩⟩
+      have hidx : literalIndex τ (m' + 1) l = j := by
+        rw [literalIndex_eq_of_ne_zero τ (m' + 1) l hRne]
+        simp only [l, ↓reduceIte, add_zero, Equiv.symm_apply_apply]
+        omega
+      have hget := getElem_encodeInterpFin_literalIndex τ hm π l
+      simpa [hidx, π] using hget.symm
+    · have hrem2 : rem - (m' + 1) ^ τ.arity R < (m' + 1) ^ τ.arity R := by omega
+      let l : Literal τ (Fin (m' + 1)) :=
+        ⟨R, false, finPowEquiv (m' + 1) (τ.arity R) ⟨rem - (m' + 1) ^ τ.arity R, hrem2⟩⟩
+      have hidx : literalIndex τ (m' + 1) l = j := by
+        rw [literalIndex_eq_of_ne_zero τ (m' + 1) l hRne]
+        simp only [l, Bool.false_eq_true, ↓reduceIte, Equiv.symm_apply_apply]
+        omega
+      have hget := getElem_encodeInterpFin_literalIndex τ hm π l
+      simpa [hidx, π] using hget.symm
+
+/-- Exact all-of-`K^*` variant of Theorem `thm:fo_aco` (`main.tex:1274-1288`): when every relation
+symbol in `τ` has positive arity and `f : K^* → K` vanishes off valid encoding lengths,
+`f ∈ FO_K(O, Arb_K)` over `τ` if and only if `f ∈ FAC⁰_K[O]`. -/
+theorem fo_arb_eq_fac0_of_zero_off {K : Type u} [CommSemiring K] (bo : BranchOrder K)
+    {τ : RelVocab} (hPosArity : ∀ R : Fin τ.numRels, 0 < τ.arity R)
+    {O : Set RelOp} {f : List K → K}
+    (hZeroOff : ∀ xs : List K, (∀ m : ℕ, xs.length ≠ encLength τ m) → f xs = 0) :
+    InFOKOnVocab K bo τ O Set.univ f ↔ InFAC0With K bo O f := by
+  classical
   constructor
-  · rintro ⟨σ, ρ, φ, _, _, hagree⟩
-    obtain ⟨g, hfac0, hpos, hnil, _⟩ := fo_arb_subset_fac0 bo hne ρ φ
-    refine ⟨g, hfac0, fun m π => ?_⟩
-    rcases m with _ | m'
-    · have hlen0 : (encodeInterpFin τ π).length = 0 := by
-        rw [encodeInterpFin_length, encLength_eq_sum]
-        exact Finset.sum_eq_zero fun R _ => by
-          have : max (τ.arity R) 1 ≠ 0 := by omega
-          simp [Nat.zero_pow (Nat.pos_of_ne_zero this)]
-      have hlen0' : (encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K))).length = 0 := by
-        rw [encodeInterpFin_length, encLength_eq_sum]
-        exact Finset.sum_eq_zero fun R _ => by
-          have : max (τ.arity R) 1 ≠ 0 := by omega
-          simp [Nat.zero_pow (Nat.pos_of_ne_zero this)]
-      rw [List.eq_nil_of_length_eq_zero hlen0, hnil]
-      have h0 := hagree 0 (fun _ => 0)
-      rw [List.eq_nil_of_length_eq_zero hlen0'] at h0
-      exact h0
-    · rw [hagree (m' + 1) π, hpos (m' + 1) (Nat.succ_pos m') π]
-  · rintro ⟨g, hfac0, hagree⟩
-    obtain ⟨σ, ρ, φ, hρ, hsent, hg⟩ := fac0_subset_fo_arb bo hne hfac0
-    exact ⟨σ, ρ, φ, hρ, hsent, fun m π => (hagree m π).trans (hg m π)⟩
+  · intro hf
+    obtain ⟨g, ⟨fam, hSize, hFanIn, ⟨d, hd⟩, hg⟩, hagree⟩ := (fo_arb_eq_fac0 bo f).mp hf
+    let zeroCirc (n : ℕ) : SemiringCircuit K O n 1 :=
+      (Formula.gate (σ := semiringArithSignature K O) (SemiringArithOp.const 0) Fin.elim0).toCircuit
+    let fam' : SemiringCircuitFamily K O :=
+      ⟨fun n => if ∃ m : ℕ, n = encLength τ m then fam.circuit n else zeroCirc n⟩
+    refine ⟨fam', ?_, ?_, ⟨max d 1, fun n => ?_⟩, fun xs => ?_⟩
+    · have hle : ∀ n, (fam'.circuit n).size ≤ (fam.circuit n).size + 1 := fun n => by
+        dsimp only [fam']
+        split_ifs
+        · omega
+        · simp [zeroCirc, Formula.size_toCircuit, Formula.size]
+      exact (hSize.add (by fun_prop : Cslib.PolynomiallyBounded (fun _ : ℕ => 1))).mono_of_le hle
+    · intro n
+      dsimp only [fam']
+      split_ifs with h
+      · exact hFanIn n
+      · exact Circuit.FanInAtMost.mono
+          (fanInAtMost_toCircuit (r := 0) (by simp [Formula.FanInAtMost])) (by omega)
+    · dsimp only [fam']
+      split_ifs
+      · exact (hd n).trans (le_max_left _ _)
+      · exact ((Formula.depth_toCircuit_le _).trans
+          (by simp [Formula.depth])).trans (le_max_right _ _)
+    · rw [SemiringCircuitFamily.eval_eq]
+      dsimp only [fam']
+      split_ifs with hLen
+      · obtain ⟨m, hm⟩ := hLen
+        obtain ⟨π, hπ⟩ := exists_interp_of_length_eq_cc hPosArity hm
+        have hev : (fam.circuit xs.length).eval (semiringArithInterpretation K bo O)
+            (fun i => xs[i.1]'i.isLt) 0 = g xs := by
+          simpa [SemiringCircuitFamily.eval_eq] using hg xs
+        rw [hev, hπ, ← hagree m π]
+      · push Not at hLen
+        rw [hZeroOff xs hLen]
+        simp [zeroCirc, Formula.eval_toCircuit, Formula.eval_gate]
+  · intro hfac0
+    exact (fo_arb_eq_fac0 bo f).mpr ⟨f, hfac0, fun _ _ => rfl⟩
 
 /-! ### Comparison-Nesting Discrepancy Witness: Literal Unnested BNF (`main.tex:817`) vs.
 `thm:fo_aco` -/
@@ -87,16 +243,6 @@ def neqFirstTwoNat (xs : List ℕ) : ℕ :=
   match xs with
   | x₀ :: x₁ :: _ => if x₀ = x₁ then 0 else 1
   | _ => 0
-
-private theorem fanInAtMost_toCircuit {σ : Signature} {n r : ℕ} {F : Formula σ n}
-    (hF : F.FanInAtMost r) : F.toCircuit.FanInAtMost r := by
-  induction F with
-  | input _ => exact Circuit.fanInAtMost_wiring _ r
-  | gate op args ih =>
-    rw [Formula.toCircuit]
-    exact Circuit.FanInAtMost.comp
-      ((Circuit.fanInAtMost_oneGate op id r).mpr hF.1)
-      (Circuit.fanInAtMost_pi fun a => ih a (hF.2 a))
 
 /-- `neqFirstTwoNat ∈ FAC⁰_ℕ[{=}]` via depth-2 constant-size arithmetic circuits using only `=`. -/
 theorem neqFirstTwoNat_mem_fac0_eq :

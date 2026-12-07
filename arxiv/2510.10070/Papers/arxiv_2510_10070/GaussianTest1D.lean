@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Rendon Restrepo, O. Gressel, "An
    efficient spectral Poisson solver for the nirvana-III code: the shearing-box case with
-   vertical vacuum boundary conditions", arXiv:2510.10070 (v1),
-   https://arxiv.org/abs/2510.10070v1, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
+   vertical vacuum boundary conditions", arXiv:2510.10070 (v2),
+   https://arxiv.org/abs/2510.10070v2, DOI: https://doi.org/10.1051/0004-6361/202557659. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,11 +23,11 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# 1D Shifted Gaussian Analytic Test (`arXiv:2510.10070v1`)
+# 1D Shifted Gaussian Analytic Test (`arXiv:2510.10070v2`)
 
 Formalization of Section 3.1 (Equations (16)–(18) & lines 355–364) of S. Rendon Restrepo and
 O. Gressel, *"An efficient spectral Poisson solver for the nirvana-III code: the shearing-box case
-with vertical vacuum boundary conditions"* (`arXiv:2510.10070v1`, `A&A` 706, A65, 2026).
+with vertical vacuum boundary conditions"* (`arXiv:2510.10070v2`, `A&A` 706, A65, 2026).
 
 ## Main declarations
 

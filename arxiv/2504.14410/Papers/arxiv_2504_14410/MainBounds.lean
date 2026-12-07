@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hoang Ly, Emina Soljanin, "On the
-   Redundancy of Function-Correcting Codes over Finite Fields", arXiv:2504.14410 (v1),
-   https://arxiv.org/abs/2504.14410v1. Original paper copyright (c) 2025 the author(s), licensed
+   Redundancy of Function-Correcting Codes over Finite Fields", arXiv:2504.14410 (v4),
+   https://arxiv.org/abs/2504.14410v4. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Mathlib.Algebra.Field.ZMod
 # Redundancy Bounds for Function-Correcting Codes over Finite Fields
 
 This module formalizes Section 3 of Hoang Ly and Emina Soljanin, *On the Redundancy of
-Function-Correcting Codes over Finite Fields* (`arXiv:2504.14410v1`, 2025), establishing
+Function-Correcting Codes over Finite Fields* (`arXiv:2504.14410v4`, 2025), establishing
 lower and upper bounds on the optimal redundancy `TauCeti.optimalFCCRedundancy f t` of
 `(f, t)`-function-correcting codes over finite fields under standard Lean axioms.
 
@@ -48,14 +48,14 @@ lower and upper bounds on the optimal redundancy `TauCeti.optimalFCCRedundancy f
 
 ## Source correspondence
 
-* `ISTC.tex` (`arXiv:2504.14410v1`, Section 3):
+* `ISTC.tex` (`arXiv:2504.14410v4`, Section 3):
   `\label{theo:bound_binary}` (Theorem 1),
   `\label{thm:bound_finite_field}` (Theorem 2),
   Section 3.3 logarithmic comparison and Conjecture 1.
 
 ## Formalization Notes
 
-* In `ISTC.tex` (`arXiv:2504.14410v1`), Theorem 1 and Section 3.3 (including Conjecture 1) state
+* In `ISTC.tex` (`arXiv:2504.14410v4`), Theorem 1 and Section 3.3 (including Conjecture 1) state
   the upper bound
   $r_f(k, t) < t \log_2(2k) / (1 - (t / k) \log_2 \mathrm{e})$ assuming only $k \ge 2$ and
   $|\mathrm{Im}(f)| \ge 2$, omitting both $t \ge 1$ and $(t / k) \log_2 \mathrm{e} < 1$.

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sihong Shao, Chuan Yang, Xinyang Ye,
    "Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and
-   Dinkelbach Iteration", arXiv:2506.23131v2, https://arxiv.org/abs/2506.23131v2, DOI:
+   Dinkelbach Iteration", arXiv:2506.23131v1, https://arxiv.org/abs/2506.23131v1, DOI:
    https://doi.org/10.1137/25m1772393. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ sign characterization for all `p ∈ [1, ∞]`, subgradient `ℓ^1` norm lower b
 criterion (Lemma 3.3 and Remark A.1), and monotone ratio descent of the three-step and Algorithm
 3.1 accepted DSI sequences (Theorem 3.2) in Sihong Shao, Chuan Yang, and Xinyang Ye, *Conductance
 Estimation in Digraphs: Submodular Transformation, Lovász Extension, and Dinkelbach Iteration*
-(`arXiv:2506.23131v2`, `article.tex`, Section 3 and Appendix A),
+(`arXiv:2506.23131v1`, `article.tex`, Section 3 and Appendix A),
 developed in `namespace Papers.arxiv_2506_23131` on top of
 `Papers.arxiv_2506_23131.DinkelbachTwoStep` and
 `Papers.arxiv_2506_23131.MedianSubdifferential`.
@@ -66,7 +66,7 @@ developed in `namespace Papers.arxiv_2506_23131` on top of
 ## Formalization Notes
 
 - `article.tex`, Section 3, Theorem 3.2 (line 666) and Appendix A,
-  Remark A.1 (line 1252) (`arXiv:2506.23131v2`): when `L(s^k) = 0` (`∑_i |s_i^k| = 1`), `p = 1`
+  Remark A.1 (line 1252) (`arXiv:2506.23131v1`): when `L(s^k) = 0` (`∑_i |s_i^k| = 1`), `p = 1`
   minimizers on `lpUnitSphere 1 V` need not be nonconstant
   (`exists_const_isMinOn_lpUnitSphere_one_singleArc2`). `IsThreeStepDsiSeq` records
   `IsNonconstantVec (x (k + 1))` and `IsDsiAcceptedSeq` enforces `L(s^k) < 0`.

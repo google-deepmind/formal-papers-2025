@@ -26,7 +26,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 This module formalizes the technical preliminaries on polynomial step-size schedules,
 Robbins–Siegmund almost-supermartingale convergence, finite-time polyhedral active-constraint
 identification, and Hilbert-space martingale strong laws of large numbers for
-*Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v2`), under standard
+*Stochastic Optimization with Optimal Importance Sampling* (`arXiv:2504.03560v3`), under standard
 Lean axioms.
 -/
 

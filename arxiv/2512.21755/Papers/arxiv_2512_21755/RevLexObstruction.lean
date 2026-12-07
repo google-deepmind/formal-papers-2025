@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Himanshu Chandrakar, "On Shellability of
-   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v1),
+   3-Cut Complexes of Hexagonal Grid Graphs", arXiv:2512.21755 (v2),
    https://arxiv.org/abs/2512.21755. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Papers.arxiv_2512_21755.CutComplexOrder
 # Reverse-Lexicographic Enumeration and Lemma 3.2
 
 This module constructs the canonical reverse-lexicographic enumeration `hexRevLexFacets` of the
-facets of $\Delta_3(H_{1 \times m \times n})$ (`arXiv:2512.21755v1`) via `cardThreeEnum` under
+facets of $\Delta_3(H_{1 \times m \times n})$ (`arXiv:2512.21755v2`) via `cardThreeEnum` under
 standard Lean axioms, and establishes Lemma 3.2: for every $i \in [\beta_{m,n}]$, keeping the
 neighborhood facet $T_i$ at its original reverse-lexicographic position $t_i$ violates the
 shelling condition `(*)` against an explicit earlier facet $F'_{i'} = (\{x_i, z - 1, z\})^c$;
@@ -41,7 +41,7 @@ shelling order.
 
 ## Formalization Notes
 
-* In Lemma 3.2 (`arXiv:2512.21755v1`, Section 3.2), the proof prints "$T_i$ is the open
+* In Lemma 3.2 (`arXiv:2512.21755v2`, Section 3.2), the proof prints "$T_i$ is the open
   neighborhood of a vertex $x_i$" in place of $T_i^c = \mathcal{N}(x_i)$, while the actual proof
   construction $F_{i'} := (\{x_i, z - 1, z\})^c$ uses $T_i^c = \mathcal{N}(x_i)$ and is verified
   in `exists_lt_revLex_obstruction_of_eq_relocatedCompl`.

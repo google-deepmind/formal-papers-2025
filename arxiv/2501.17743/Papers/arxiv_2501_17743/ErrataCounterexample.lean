@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisa Continelli, "A note on the
-   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v1,
+   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v2,
    https://arxiv.org/abs/2501.17743, DOI: https://doi.org/10.1007/s40574-025-00495-2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 # Counterexamples for Source Discrepancies in the Pointwise-Delayed Model
 
 Formalization of the literal position-coupled delayed system printed in Section 2 of
-`arXiv:2501.17743v1` together with explicit two-agent one-dimensional counterexamples for the
+`arXiv:2501.17743v2` together with explicit two-agent one-dimensional counterexamples for the
 printed acceleration equation in Section 2 and for the two proof-display typographical
 discrepancies in Section 3 on genuine `Papers.arxiv_2501_17743.IsPointwiseDelaySol` trajectories
 with strictly
@@ -65,7 +65,7 @@ positive constant delay.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.17743v1`): Section 2,
+* `main.tex` (`arXiv:2501.17743v2`): Section 2,
   `\eqref{onoff}` (line 94), `\eqref{taubounded}`, `\eqref{weight}`, `\eqref{PE}`, `\eqref{incond}`,
   Definition 2.1, Theorem 2.1 (`\label{uf}`, `\eqref{vel}`), Remark 2.2;
   Section 3, Lemma 3.1, Definition 3.1,

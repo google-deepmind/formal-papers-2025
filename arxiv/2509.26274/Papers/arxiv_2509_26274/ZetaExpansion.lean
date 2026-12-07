@@ -37,7 +37,7 @@ Formalization under standard Lean axioms of Definition 1.1 (`U`) and the general
 zeta expansion of Theorem 2.3 (`thm:sem`), together with the formal counterexample for Erratum 1a,
 from Andreas A. Buchheit, Jonathan K. Busse, Torsten Keßler, and Filipp N. Rybakov,
 *Zeta expansion for long-range interactions under periodic boundary conditions with applications to
-micromagnetics* (`arXiv:2509.26274v1`). Coordinatewise reflection-symmetric and cuboid zeta
+micromagnetics* (`arXiv:2509.26274v3`). Coordinatewise reflection-symmetric and cuboid zeta
 expansions, truncation error scaling (Corollary 2.5, `cor:error`), Erratum 2, and the 3D
 micromagnetic non-vacuity witness are proved in `Papers.«arxiv-2509.26274».ErrorScaling`.
 

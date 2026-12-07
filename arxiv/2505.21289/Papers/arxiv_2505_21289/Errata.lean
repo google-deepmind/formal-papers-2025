@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nurbek Tastan, Stefanos Laskaridis, Martin
    Takac, Karthik Nandakumar, Samuel Horvath, "LoFT: Low-Rank Adaptation That Behaves Like Full
-   Fine-Tuning", arXiv:2505.21289 (v1), https://arxiv.org/abs/2505.21289. Original paper
+   Fine-Tuning", arXiv:2505.21289 (v2), https://arxiv.org/abs/2505.21289. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.NormNum
 
 /-!
-# Compiled-Source Discrepancies and Counterexamples (`arXiv:2505.21289v1`)
+# Compiled-Source Discrepancies and Counterexamples (`arXiv:2505.21289v2`)
 
 Formalizes concrete counterexamples on canonical matrix carriers (all proved under standard Lean
-axioms) documenting six discrepancies in `arXiv:2505.21289v1` (`iclr2026_conference.tex`),
+axioms) documenting six discrepancies in `arXiv:2505.21289v2` (`iclr2026_conference.tex`),
 alongside pointers to the repaired statements proved in `MatrixFactorization`, `LoFTAdamW`, and
 `LoFTMuon`:
 

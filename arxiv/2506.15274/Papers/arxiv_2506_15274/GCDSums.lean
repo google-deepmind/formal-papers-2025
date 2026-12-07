@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -10,19 +10,21 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2506_15274.BloomWalkerEnergy
-public import Papers.arxiv_2506_15274.RandomZeta
+public import Mathlib.NumberTheory.LSeries.RiemannZeta
+public import Papers.arxiv_2506_15274.Defs
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
+import Papers.arxiv_2506_15274.BloomWalkerEnergy
+import Papers.arxiv_2506_15274.RandomZeta
 
 /-!
 # GCD Sum Bounds, Normalization Counterexample, and Representation-Function Estimates
 
 This module formalizes Section 3 of Bera–Malavika (*Metric Poissonian pair correlation and additive
-energy*, `arXiv:2506.15274`), combining the random zeta moment estimates from `RandomZeta` with
+energy*, `arXiv:2506.15274v2`), combining the random zeta moment estimates from `RandomZeta` with
 the Bloom–Walker multiplicative energy bound from `BloomWalkerEnergy`:
 
 - **Zeta lower bound and $\sigma = 1/2 \to \sigma$ comparison**:
@@ -37,42 +39,50 @@ the Bloom–Walker multiplicative energy bound from `BloomWalkerEnergy`:
   weights on `[1, m]` satisfying all hypotheses of the unnormalized bound while making the ratio
   to the right-hand side diverge to `+∞` as `m → ∞`.
 - **Representation-function GCD-sum bound**: `gcdSumReal_repFun_half_eq_sum`,
-  `gcdSumReal_repFun_le_const`, and `gcdSumReal_repFun_le` establish the explicit exponent
-  $\beta - 1 + 2\sqrt{2C + 1} - C$ for `55 ≤ A.card` and `15 / 2 ≤ C`.
+  `gcdSumReal_repFun_le_const`, `gcdSumReal_repFun_le` establish the explicit ceiling-free
+  exponent $\beta - 1 + 2\sqrt{2C + 1} - C$ for `55 ≤ A.card` and `15 / 2 ≤ C`, and
+  `gcdSumReal_repFun_le_const_v2`, `gcdSumReal_repFun_le_v2` deduce the `arXiv:2506.15274v2`
+  ceiling form.
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».inv_two_mul_sub_one_le_riemannZeta_re`
-- `Papers.«arxiv-2506.15274».gcdSumReal_le_l2NormSq`
-- `Papers.«arxiv-2506.15274».gcdSumReal_half_le_of_one_le_l2NormSq`
-- `Papers.«arxiv-2506.15274».gcdSumReal_repFun_half_le`
-- `Papers.«arxiv-2506.15274».gcdSum_upper_bound`
-- `Papers.«arxiv-2506.15274».unnormCounterexample`
-- `Papers.«arxiv-2506.15274».unnormCounterexample_ratio_tendsto_atTop`
-- `Papers.«arxiv-2506.15274».exists_counterexample_unnorm_gcdSum_thm`
-- `Papers.«arxiv-2506.15274».gcdSumReal_repFun_half_eq_sum`
-- `Papers.«arxiv-2506.15274».gcdSumReal_repFun_le_const`
-- `Papers.«arxiv-2506.15274».gcdSumReal_repFun_le`
+- `Papers.arxiv_2506_15274.inv_two_mul_sub_one_le_riemannZeta_re`
+- `Papers.arxiv_2506_15274.gcdSumReal_le_l2NormSq`
+- `Papers.arxiv_2506_15274.gcdSumReal_half_le_of_one_le_l2NormSq`
+- `Papers.arxiv_2506_15274.gcdSumReal_repFun_half_le`
+- `Papers.arxiv_2506_15274.gcdSum_upper_bound`
+- `Papers.arxiv_2506_15274.gcdSum_upper_bound_v2`
+- `Papers.arxiv_2506_15274.unnormCounterexample`
+- `Papers.arxiv_2506_15274.unnormCounterexample_ratio_tendsto_atTop`
+- `Papers.arxiv_2506_15274.exists_counterexample_unnorm_gcdSum_thm`
+- `Papers.arxiv_2506_15274.exists_counterexample_unnorm_gcdSum_v2`
+- `Papers.arxiv_2506_15274.gcdSumReal_repFun_half_eq_sum`
+- `Papers.arxiv_2506_15274.gcdSumReal_repFun_le_const`
+- `Papers.arxiv_2506_15274.gcdSumReal_repFun_le`
+- `Papers.arxiv_2506_15274.gcdSumReal_repFun_le_const_v2`
+- `Papers.arxiv_2506_15274.gcdSumReal_repFun_le_v2`
 
 ## Source correspondence
 
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 260–305): `gcdSumReal_le_l2NormSq`,
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 279–327): `gcdSumReal_le_l2NormSq`,
   `gcdSumReal_half_le_of_one_le_l2NormSq`, `inv_two_mul_sub_one_le_riemannZeta_re`, and the
-  repaired `gcdSum_upper_bound`.
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 311–330): `gcdSumReal_repFun_half_eq_sum`,
-  `gcdSumReal_repFun_half_le`, `gcdSumReal_repFun_le_const`, `gcdSumReal_repFun_le`.
+  repaired `gcdSum_upper_bound` / `gcdSum_upper_bound_v2`.
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 334–358): `gcdSumReal_repFun_half_eq_sum`,
+  `gcdSumReal_repFun_half_le`, `gcdSumReal_repFun_le_const`, `gcdSumReal_repFun_le`,
+  `gcdSumReal_repFun_le_const_v2`, `gcdSumReal_repFun_le_v2`.
 
 ## Formalization notes
 
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 262–270): the printed statement lacks a lower
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 281–289): the printed statement lacks a lower
   normalization such as `1 ≤ l2NormSq f` (or homogeneity in `f`). Scaling `f` to
   `unnormCounterexample m` keeps `l1Norm f = exp 4` fixed while `l2NormSq f = exp 8 / m → 0`,
   violating the printed bound by an unbounded factor (`unnormCounterexample_ratio_tendsto_atTop`,
-  `exists_counterexample_unnorm_gcdSum_thm`). Adding `1 ≤ l2NormSq f` and `f 0 = 0` repairs the
-  theorem (`gcdSum_upper_bound`).
+  `exists_counterexample_unnorm_gcdSum_thm`, `exists_counterexample_unnorm_gcdSum_v2`). Adding
+  `1 ≤ l2NormSq f` and `f 0 = 0` (positive-integer indexing) repairs the theorem
+  (`gcdSum_upper_bound`, `gcdSum_upper_bound_v2`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set Topology
 open scoped BigOperators Combinatorics.Additive
@@ -759,6 +769,52 @@ theorem gcdSum_upper_bound {f : ℕ → ℝ} (hf0 : f 0 = 0) (hf_nn : ∀ n, 0 �
             Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log L)) *
             l2NormSq f := by ring
 
+/-- **Repaired `arXiv:2506.15274v2` Theorem 3.1 (integer-ceiling form)**: for finitely supported
+nonnegative `f : ℕ → ℝ` with `f 0 = 0`, `4 ≤ log ‖f‖₁`, `1 ≤ ‖f‖₂²`, `(log ‖f‖₁)^4 ≤ K`, and
+`multEnergySum f ≤ K * (‖f‖₂²)²`, `S_f(1/2)` is bounded by
+`4(1+e^4) ((log ‖f‖₁)^β / log ‖f‖₁) exp((5/2)⌈√(log K / log log ‖f‖₁)⌉ log log ‖f‖₁) ‖f‖₂²`. -/
+theorem gcdSum_upper_bound_v2 {f : ℕ → ℝ} (hf0 : f 0 = 0) (hf_nn : ∀ n, 0 ≤ f n)
+    (hf_supp : (Function.support f).Finite) (hnorm1 : 4 ≤ Real.log (l1Norm f))
+    (hnorm2 : 1 ≤ l2NormSq f) {K : ℝ} (hK : (Real.log (l1Norm f)) ^ 4 ≤ K)
+    (hmul : multEnergySum f ≤ K * (l2NormSq f) ^ 2) :
+    gcdSumReal f (1 / 2) ≤
+      4 * (1 + Real.exp 4) *
+        ((Real.log (l1Norm f)) ^ betaConst / Real.log (l1Norm f)) *
+        Real.exp ((5 / 2 : ℝ) *
+          (Nat.ceil (Real.sqrt (Real.log K / Real.log (Real.log (l1Norm f)))) : ℝ) *
+          Real.log (Real.log (l1Norm f))) *
+        l2NormSq f := by
+  set L : ℝ := Real.log (l1Norm f)
+  have hL_pos : 0 < L := by linarith
+  have hlogL_pos : 0 < Real.log L := Real.log_pos (by linarith)
+  have hK_ge : (4 : ℝ) ^ 4 ≤ K := (pow_le_pow_left₀ (by norm_num) hnorm1 4).trans hK
+  have hlogK_nn : 0 ≤ Real.log K := Real.log_nonneg (by linarith)
+  have hrpow_eq : L ^ (betaConst - 1) = L ^ betaConst / L := by
+    rw [Real.rpow_sub hL_pos, Real.rpow_one]
+  have hsqrt_le :
+      Real.sqrt (Real.log K) * Real.sqrt (Real.log L) ≤
+        (Nat.ceil (Real.sqrt (Real.log K / Real.log L)) : ℝ) * Real.log L := by
+    calc Real.sqrt (Real.log K) * Real.sqrt (Real.log L)
+        = Real.sqrt (Real.log K / Real.log L) * Real.sqrt (Real.log L) *
+            Real.sqrt (Real.log L) := by
+          rw [Real.sqrt_div hlogK_nn, div_mul_cancel₀ _ (Real.sqrt_ne_zero'.mpr hlogL_pos)]
+      _ = Real.sqrt (Real.log K / Real.log L) * Real.log L := by
+          rw [mul_assoc, Real.mul_self_sqrt hlogL_pos.le]
+      _ ≤ (Nat.ceil (Real.sqrt (Real.log K / Real.log L)) : ℝ) * Real.log L :=
+          mul_le_mul_of_nonneg_right (Nat.le_ceil _) hlogL_pos.le
+  have hexp_le :
+      Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log L)) ≤
+        Real.exp ((5 / 2 : ℝ) *
+          (Nat.ceil (Real.sqrt (Real.log K / Real.log L)) : ℝ) * Real.log L) := by
+    refine Real.exp_le_exp.mpr ?_
+    simpa only [mul_assoc] using mul_le_mul_of_nonneg_left hsqrt_le (by norm_num : (0 : ℝ) ≤ 5 / 2)
+  have hbase := gcdSum_upper_bound hf0 hf_nn hf_supp hnorm1 hnorm2 hK hmul
+  rw [hrpow_eq] at hbase
+  refine hbase.trans ?_
+  exact mul_le_mul_of_nonneg_right
+    (mul_le_mul_of_nonneg_left hexp_le (by positivity))
+    (l2NormSq_nonneg f)
+
 /-! ### 3. Counterexample to the Unnormalized Section 3 Bound -/
 
 /-- Counterexample weight family `f_m(n) = (e^4 / m) * 1_{[1, m]}(n)` having fixed `‖f_m‖₁ = e^4`
@@ -768,7 +824,7 @@ noncomputable def unnormCounterexample (m n : ℕ) : ℝ :=
 
 /-- Definitional expansion of `unnormCounterexample`. -/
 theorem unnormCounterexample_def (m n : ℕ) :
-    unnormCounterexample m n = if 1 ≤ n ∧ n ≤ m then Real.exp 4 / (m : ℝ) else 0 := rfl
+    unnormCounterexample m n = if 1 ≤ n ∧ n ≤ m then Real.exp 4 / (m : ℝ) else 0 := by rfl
 
 private lemma unnormCounterexample_zero (m : ℕ) : unnormCounterexample m 0 = 0 := by
   simp [unnormCounterexample]
@@ -1072,6 +1128,149 @@ theorem exists_counterexample_unnorm_gcdSum_thm :
         Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) *
         l2NormSq f by ring]
 
+/-- **Counterexample to the unnormalized `arXiv:2506.15274v2` Theorem 3.1 (ceiling form)**:
+without a lower normalization such as `1 ≤ l2NormSq f`, for every `C : ℝ` there exist finitely
+supported nonnegative `f : ℕ → ℝ` with `f 0 = 0`, `4 ≤ log ‖f‖₁`, `(log ‖f‖₁)^4 ≤ K`, and
+`multEnergySum f ≤ K * (‖f‖₂²)²` that exceed `C` times the printed ceiling-form upper bound. -/
+theorem exists_counterexample_unnorm_gcdSum_v2 :
+    ∀ C : ℝ, ∃ (f : ℕ → ℝ) (K : ℝ),
+      f 0 = 0 ∧ (∀ n, 0 ≤ f n) ∧ (Function.support f).Finite ∧
+      4 ≤ Real.log (l1Norm f) ∧ (Real.log (l1Norm f)) ^ 4 ≤ K ∧
+      multEnergySum f ≤ K * (l2NormSq f) ^ 2 ∧
+      C * ((Real.log (l1Norm f)) ^ betaConst / Real.log (l1Norm f)) *
+        Real.exp ((5 / 2 : ℝ) *
+          (Nat.ceil (Real.sqrt (Real.log K / Real.log (Real.log (l1Norm f)))) : ℝ) *
+          Real.log (Real.log (l1Norm f))) * l2NormSq f <
+        gcdSumReal f (1 / 2) := by
+  intro C
+  let B : ℝ := max 0 (C * ((4 : ℝ) ^ betaConst / 4) * 32) + 1
+  have hev_m : ∀ᶠ m : ℕ in atTop, 1 ≤ m := eventually_ge_atTop 1
+  have hev_rat := unnormCounterexample_ratio_tendsto_atTop.eventually_ge_atTop B
+  obtain ⟨m, hm1, hm_rat⟩ := (hev_m.and hev_rat).exists
+  let f : ℕ → ℝ := unnormCounterexample m
+  let K : ℝ := max 256 (2 * (1 + Real.log (m : ℝ)))
+  refine ⟨f, K, unnormCounterexample_zero m, unnormCounterexample_nonneg m,
+    finite_support_unnormCounterexample m, ?_, ?_, ?_, ?_⟩
+  · rw [l1Norm_unnormCounterexample hm1, Real.log_exp]
+  · rw [l1Norm_unnormCounterexample hm1, Real.log_exp]
+    calc (4 : ℝ) ^ 4 = 256 := by norm_num
+      _ ≤ K := le_max_left _ _
+  · refine (multEnergySum_unnormCounterexample_le hm1).trans ?_
+    exact mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _)
+  · have hlog_f : Real.log (l1Norm f) = 4 := by
+      rw [show f = unnormCounterexample m from rfl, l1Norm_unnormCounterexample hm1, Real.log_exp]
+    rw [hlog_f]
+    have hlog4_pos : 0 < Real.log 4 := Real.log_pos (by norm_num)
+    have hlogK_nn : 0 ≤ Real.log K := Real.log_nonneg (by
+      have : (256 : ℝ) ≤ K := le_max_left _ _
+      linarith)
+    have hl2_pos : 0 < l2NormSq f := by
+      dsimp only [f]
+      rw [l2NormSq_unnormCounterexample hm1]
+      positivity
+    have hceil_lt :
+        (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) <
+          Real.sqrt (Real.log K / Real.log 4) + 1 :=
+      Nat.ceil_lt_add_one (Real.sqrt_nonneg _)
+    have hexp_ceil :
+        Real.exp ((5 / 2 : ℝ) *
+            (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4) ≤
+          Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) * 32 := by
+      have hsqrt_eq :
+          Real.sqrt (Real.log K / Real.log 4) * Real.log 4 =
+            Real.sqrt (Real.log K) * Real.sqrt (Real.log 4) := by
+        calc Real.sqrt (Real.log K / Real.log 4) * Real.log 4
+            = (Real.sqrt (Real.log K) / Real.sqrt (Real.log 4)) *
+                (Real.sqrt (Real.log 4) * Real.sqrt (Real.log 4)) := by
+              rw [Real.sqrt_div hlogK_nn, Real.mul_self_sqrt hlog4_pos.le]
+          _ = Real.sqrt (Real.log K) * Real.sqrt (Real.log 4) := by
+              field_simp [(Real.sqrt_pos.mpr hlog4_pos).ne']
+      have harg_le :
+          (5 / 2 : ℝ) * (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4 ≤
+            (5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4) +
+              (5 / 2 : ℝ) * Real.log 4 := by
+        have h1 :
+            (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4 ≤
+              Real.sqrt (Real.log K) * Real.sqrt (Real.log 4) + Real.log 4 := by
+          calc (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4
+              ≤ (Real.sqrt (Real.log K / Real.log 4) + 1) * Real.log 4 :=
+                mul_le_mul_of_nonneg_right hceil_lt.le hlog4_pos.le
+            _ = Real.sqrt (Real.log K / Real.log 4) * Real.log 4 + Real.log 4 := by ring
+            _ = Real.sqrt (Real.log K) * Real.sqrt (Real.log 4) + Real.log 4 := by rw [hsqrt_eq]
+        nlinarith
+      have hexp32 : Real.exp ((5 / 2 : ℝ) * Real.log 4) = 32 := by
+        have h4 : Real.log (4 : ℝ) = 2 * Real.log 2 := by
+          rw [show (4 : ℝ) = 2 ^ (2 : ℕ) by norm_num, Real.log_pow]; norm_num
+        rw [h4, show (5 / 2 : ℝ) * (2 * Real.log 2) = ((5 : ℕ) : ℝ) * Real.log 2 by ring,
+          ← Real.log_pow, Real.exp_log (by positivity)]
+        norm_num
+      calc Real.exp ((5 / 2 : ℝ) *
+              (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4)
+          ≤ Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4) +
+              (5 / 2 : ℝ) * Real.log 4) := Real.exp_le_exp.mpr harg_le
+        _ = Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) *
+              Real.exp ((5 / 2 : ℝ) * Real.log 4) := Real.exp_add _ _
+        _ = Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) * 32 := by
+            rw [hexp32]
+    have hden_pos :
+        0 < l2NormSq f * Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) *
+          Real.sqrt (Real.log 4)) := mul_pos hl2_pos (Real.exp_pos _)
+    have hB : C * ((4 : ℝ) ^ betaConst / 4) * 32 < B := by
+      dsimp only [B]
+      linarith [le_max_right 0 (C * ((4 : ℝ) ^ betaConst / 4) * 32)]
+    have hlt_main :
+        C * ((4 : ℝ) ^ betaConst / 4) * 32 *
+            Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) *
+            l2NormSq f <
+          gcdSumReal f (1 / 2) := by
+      have h1 := (lt_div_iff₀ hden_pos).mp (hB.trans_le hm_rat)
+      linarith [show C * ((4 : ℝ) ^ betaConst / 4) * 32 *
+          (l2NormSq f * Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4))) =
+        C * ((4 : ℝ) ^ betaConst / 4) * 32 *
+          Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) *
+          l2NormSq f by ring]
+    rcases le_or_gt C 0 with hC0 | hC0
+    · have hle0 :
+          C * ((4 : ℝ) ^ betaConst / 4) *
+              Real.exp ((5 / 2 : ℝ) *
+                (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4) *
+              l2NormSq f ≤ 0 := by
+        have hp : 0 ≤ ((4 : ℝ) ^ betaConst / 4) *
+            Real.exp ((5 / 2 : ℝ) *
+              (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4) *
+            l2NormSq f := by positivity
+        nlinarith
+      have hgcd_pos : 0 < gcdSumReal f (1 / 2) := by
+        have h4 : 0 < B * (l2NormSq f * Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) *
+            Real.sqrt (Real.log 4))) := by
+          have hBpos : 0 < B := by
+            dsimp only [B]; linarith [le_max_left 0 (C * ((4 : ℝ) ^ betaConst / 4) * 32)]
+          exact mul_pos hBpos hden_pos
+        exact h4.trans_le ((le_div_iff₀ hden_pos).mp hm_rat)
+      exact hle0.trans_lt hgcd_pos
+    · have hle_ceil :
+          C * ((4 : ℝ) ^ betaConst / 4) *
+              Real.exp ((5 / 2 : ℝ) *
+                (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4) *
+              l2NormSq f ≤
+            C * ((4 : ℝ) ^ betaConst / 4) * 32 *
+              Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) *
+              l2NormSq f := by
+        have hcoeff_nn : 0 ≤ C * ((4 : ℝ) ^ betaConst / 4) := by positivity
+        calc C * ((4 : ℝ) ^ betaConst / 4) *
+              Real.exp ((5 / 2 : ℝ) *
+                (Nat.ceil (Real.sqrt (Real.log K / Real.log 4)) : ℝ) * Real.log 4) *
+              l2NormSq f
+            ≤ C * ((4 : ℝ) ^ betaConst / 4) *
+                (Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) * 32) *
+                l2NormSq f :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hexp_ceil hcoeff_nn) hl2_pos.le
+          _ = C * ((4 : ℝ) ^ betaConst / 4) * 32 *
+                Real.exp ((5 / 2 : ℝ) * Real.sqrt (Real.log K) * Real.sqrt (Real.log 4)) *
+                l2NormSq f := by ring
+      exact hle_ceil.trans_lt hlt_main
+
 /-! ### 4. Representation-Function GCD-Sum Bound (Theorem 3.3) -/
 
 /-- Explicit constant form of the Section 3 representation-function GCD-sum bound: for `15 / 2 ≤ C`
@@ -1233,5 +1432,45 @@ theorem gcdSumReal_repFun_le :
             (Real.log (A.card : ℝ)) ^ (betaConst - 1 + 2 * Real.sqrt (2 * C + 1) - C) :=
   ⟨2050 * (1 + Real.exp 8), by positivity, fun _ hC _ hA hE ↦
     gcdSumReal_repFun_le_const hC hA hE⟩
+
+/-- Explicit constant form of `arXiv:2506.15274v2` Theorem 3.3 (ceiling exponent): for
+`15 / 2 ≤ C`, `55 ≤ A.card`, and `E[A] ≤ |A|³ / (log |A|)^C`,
+`S_{r_A 1_{>0}}(1/2) ≤ 2050(1+e^8)|A|³(log |A|)^(β - 1 + 4⌈√(2C + 1 + 10⁻¹⁸)/2⌉ - C)`. -/
+theorem gcdSumReal_repFun_le_const_v2 {C : ℝ} (hC : 15 / 2 ≤ C) {A : Finset ℕ}
+    (hA : 55 ≤ A.card) (hE : (E[A] : ℝ) ≤ (A.card : ℝ) ^ 3 / (Real.log (A.card : ℝ)) ^ C) :
+    gcdSumReal (fun n : ℕ ↦ if 0 < n then (repFun A (n : ℤ) : ℝ) else 0) (1 / 2) ≤
+      2050 * (1 + Real.exp 8) * (A.card : ℝ) ^ 3 *
+        (Real.log (A.card : ℝ)) ^
+          (betaConst - 1 +
+            4 * (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ) - C) := by
+  have hsqrt_le : 2 * Real.sqrt (2 * C + 1) ≤
+      4 * (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ) := by
+    have h1 : Real.sqrt (2 * C + 1) ≤ Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) :=
+      Real.sqrt_le_sqrt (by linarith [show (0 : ℝ) ≤ 1 / (10 : ℝ) ^ 18 by positivity])
+    have h2 : Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2 ≤
+        (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ) := Nat.le_ceil _
+    linarith
+  have hlog_ge : 1 ≤ Real.log (A.card : ℝ) := by
+    have h55 : (55 : ℝ) ≤ (A.card : ℝ) := by exact_mod_cast hA
+    exact (Real.le_log_iff_exp_le (by linarith)).mpr (Real.exp_one_lt_d9.le.trans (by linarith))
+  have hrpow_le : (Real.log (A.card : ℝ)) ^ (betaConst - 1 + 2 * Real.sqrt (2 * C + 1) - C) ≤
+      (Real.log (A.card : ℝ)) ^ (betaConst - 1 +
+        4 * (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ) - C) :=
+    Real.rpow_le_rpow_of_exponent_le hlog_ge (by linarith)
+  refine (gcdSumReal_repFun_le_const hC hA hE).trans ?_
+  exact mul_le_mul_of_nonneg_left hrpow_le (by positivity)
+
+/-- **`arXiv:2506.15274v2` Theorem 3.3 (ceiling exponent)**: there exists `C₂ > 0` such that for
+all `15 / 2 ≤ C`, `55 ≤ A.card`, and `E[A] ≤ |A|³ / (log |A|)^C`,
+`S_{r_A 1_{>0}}(1/2) ≤ C₂ |A|³ (log |A|)^(β - 1 + 4⌈√(2C + 1 + 10⁻¹⁸)/2⌉ - C)`. -/
+theorem gcdSumReal_repFun_le_v2 :
+    ∃ C₂ : ℝ, 0 < C₂ ∧ ∀ (C : ℝ), 15 / 2 ≤ C → ∀ (A : Finset ℕ), 55 ≤ A.card →
+      (E[A] : ℝ) ≤ (A.card : ℝ) ^ 3 / (Real.log (A.card : ℝ)) ^ C →
+      gcdSumReal (fun n : ℕ ↦ if 0 < n then (repFun A (n : ℤ) : ℝ) else 0) (1 / 2) ≤
+        C₂ * (A.card : ℝ) ^ 3 * (Real.log (A.card : ℝ)) ^
+          (betaConst - 1 +
+            4 * (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ) - C) :=
+  ⟨2050 * (1 + Real.exp 8), by positivity, fun _ hC _ hA hE ↦
+    gcdSumReal_repFun_le_const_v2 hC hA hE⟩
 
 end Papers.arxiv_2506_15274

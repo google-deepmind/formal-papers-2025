@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Keishi Sando, Hideitsu Hino, "Complex
-   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v1),
+   non-backtracking matrix for directed graphs", arXiv:2507.12503 (v2),
    https://arxiv.org/abs/2507.12503, DOI: https://doi.org/10.1093/comnet/cnaf012. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -59,12 +59,12 @@ non-backtracking matrix $B_\alpha$ under standard Lean axioms.
 ## Source correspondence
 
 - Keishi Sando and Hideitsu Hino, *Complex non-backtracking matrix for directed graphs*,
-  `arXiv:2507.12503v1`, `main.tex`
+  `arXiv:2507.12503v2`, `main.tex`
   (Section 4.4, Lemma 3, and Appendix C, lines 823–855 and 1068–1086).
 
 ## Formalization Notes
 
-- **Lemma 3 (Section 4.4, `main.tex`, lines 844–846, `arXiv:2507.12503v1`)**:
+- **Lemma 3 (Section 4.4, `main.tex`, lines 844–846, `arXiv:2507.12503v2`)**:
   The compiled statement asserts for all cluster counts `K` that $T_1$ has a single real
   eigenvalue with all remaining eigenvalues purely imaginary, and that $T_2$ has a single real
   eigenvalue with the remaining eigenvalues $(f - g)\exp(2\pi i k / K)$ ($k = 1, \dots, K - 1$).

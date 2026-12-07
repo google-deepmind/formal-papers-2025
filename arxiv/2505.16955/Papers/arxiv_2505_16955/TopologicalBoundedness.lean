@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Casals, Kenton Ke, "Boundedness
-   criteria for real quivers of rank 3", arXiv:2505.16955 (v1),
+   criteria for real quivers of rank 3", arXiv:2505.16955 (v3),
    https://arxiv.org/abs/2505.16955, DOI: https://doi.org/10.5802/alco.481. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Topology.Connected.Clopen
 /-!
 # Continuous Coxeter Mutation Action and Topological Boundedness Below Four
 
-Formalizes Remark (2) in Section 4 (`main.tex` lines 732--745) of `arXiv:2505.16955v1`: defines the
+Formalizes Remark (2) in Section 4 (`main.tex` lines 732--745) of `arXiv:2505.16955v3`: defines the
 universal rank-3 Coxeter mutation group
 `MutationGroup := Monoid.CoprodI (fun _ : Fin 3 ↦ Multiplicative (ZMod 2))` and its continuous
 action on skew-symmetric `3 × 3` real matrices and $\mathbb{R}^3$, proves orbit agreement with

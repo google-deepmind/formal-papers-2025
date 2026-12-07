@@ -38,13 +38,12 @@ A Sample Robust Optimization Approach* (`arXiv:2509.07387`,
 ## Source correspondence
 
 - `Nurse_transshipment_problem_2.tex`, Section 4.3 Proposition 2
-  (`\label{prop:ldr_singlepolicy_reformulation}`, L1318–1378) and Appendix B.2
-  (`\label{proof:prop2}`, L2551–2776).
+  (L1318–1378) and Appendix B.2 (L2551–2776).
 
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -100,12 +99,16 @@ private lemma zeroT_yM_ldr_epi_feasible {N : ℕ} (spec : NetworkSpec L T)
         (Finset.mem_univ n)
     linarith
 
-/-- **Exact Optimal-Value Equivalence (`sInf`) in Proposition 2**: the infimum of the
-semi-infinite LDR SRO program
-over all `(a, bP, xP, yP)` equals the infimum of the deterministic linear program `ldrLpObj` over
-`(a, bP, xP, yP, duals)` satisfying `IsLdrLpFeasible` (under `0 ≤ ε`, `∀ n, IsNonnegDemand (ξ n)`,
-and `0 ≤ spec.capacity`). -/
+/-- **Exact Optimal-Value Equivalence (`sInf`) in Proposition 2**: under nonnegative capacities
+and nonnegative cost parameters (`hP, hE, hC, hs, hec`), the infimum of the semi-infinite LDR SRO
+program over all `(a, bP, xP, yP)` equals the infimum of the deterministic linear program `ldrLpObj`
+over `(a, bP, xP, yP, duals)` satisfying `IsLdrLpFeasible`. -/
 theorem prop_ldr_lp_inf_eq {N : ℕ} (spec : NetworkSpec L T)
+    (hP : ∀ t i j, 0 ≤ plannedUnitCost spec t i j)
+    (hE : ∀ t i j, 0 ≤ emergencyUnitCost spec t i j)
+    (hC : ∀ t i j, 0 ≤ spec.cancelFee * plannedUnitCost spec t i j)
+    (hs : ∀ t i, 0 ≤ spec.shortageCost t i)
+    (hec : ∀ t i j, 0 ≤ emergencyUnitCost spec t i j + cancelAdjUnitCost spec t i j)
     (ξ : Fin N → DemandMatrix L T) (hξ : ∀ n : Fin N, IsNonnegDemand (ξ n)) {ε : ℝ} (hε : 0 ≤ ε)
     (hK : ∀ i, 0 ≤ spec.capacity i) :
     sInf {val : ℝ | ∃ (a : TransferSchedule L T) (bP xP : LdrTensor L T) (yP : LdrScalar L T),
@@ -236,29 +239,43 @@ theorem prop_ldr_lp_inf_eq {N : ℕ} (spec : NetworkSpec L T)
     obtain ⟨v₁, hv₁⟩ := hS_semi_ne
     obtain ⟨v₂, hv₂, _⟩ := hS_lp_le_of_semi v₁ hv₁
     exact ⟨v₂, hv₂⟩
-  have hbdd_iff : BddBelow S_semi ↔ BddBelow S_lp := by
-    constructor
-    · rintro ⟨m, hm⟩
-      refine ⟨m, fun v₂ hv₂ ↦ ?_⟩
-      obtain ⟨v₁, hv₁, h12⟩ := hS_semi_le_of_lp v₂ hv₂
-      exact (hm hv₁).trans h12
-    · rintro ⟨m, hm⟩
-      refine ⟨m, fun v₁ hv₁ ↦ ?_⟩
-      obtain ⟨v₂, hv₂, h21⟩ := hS_lp_le_of_semi v₁ hv₁
-      exact (hm hv₂).trans h21
+  have hS_semi_nonneg : ∀ v₁ ∈ S_semi, 0 ≤ v₁ := by
+    rintro _ ⟨a, bP, xP, yP, ha, _, hrob, rfl⟩
+    have hb : IsPolicyFeasible spec (⋃ n : Fin N, sroUncertaintySet (ξ n) ε) (evalLdrTensor bP) :=
+      ⟨evalLdrTensor_isNonanticipative bP, fun ζ hζ ↦ by
+        obtain ⟨n, hn⟩ := Set.mem_iUnion.mp hζ
+        exact (hrob n ζ hn).1⟩
+    have hepi : IsEpigraphPolicyFeasible spec ξ ε a
+        (evalLdrTensor bP) (evalLdrTensor xP) (evalLdrScalar yP) :=
+      ⟨hb, evalLdrTensor_isNonanticipative xP, evalLdrScalar_isNonanticipative yP,
+        fun n ζ hζ ↦ (hrob n ζ hζ).2⟩
+    have hbdd2 := fun n ↦ epigraphDeployCost_ldr_bddAbove spec a bP xP yP (ξ n) ε
+    have hbdd1 : ∀ n : Fin N, BddAbove ((fun ζ ↦ deployCost spec a (evalLdrTensor bP ζ) ζ) ''
+        sroUncertaintySet (ξ n) ε) := by
+      intro n
+      obtain ⟨M, hM⟩ := hbdd2 n
+      refine ⟨M, ?_⟩
+      rintro _ ⟨ζ, hζ, rfl⟩
+      exact (deployCost_le_epigraphDeployCost spec hs hec (hrob n ζ hζ).2).trans
+        (hM (Set.mem_image_of_mem _ hζ))
+    exact (sroPolicyObj_nonneg spec hP hE hC hs ξ hξ hε a ha (evalLdrTensor bP) hb hbdd1).trans
+      (prop_reformulation_policy_le spec hs hec ξ hξ hε a
+        (evalLdrTensor bP) (evalLdrTensor xP) (evalLdrScalar yP) hepi hbdd2)
+  have hB : BddBelow S_semi := ⟨0, hS_semi_nonneg⟩
+  have hB2 : BddBelow S_lp := by
+    refine ⟨0, ?_⟩
+    rintro v₂ hv₂
+    obtain ⟨v₁, hv₁, h12⟩ := hS_semi_le_of_lp v₂ hv₂
+    exact (hS_semi_nonneg v₁ hv₁).trans h12
   change sInf S_semi = sInf S_lp
-  by_cases hB : BddBelow S_semi
-  · have hB2 : BddBelow S_lp := hbdd_iff.mp hB
-    refine le_antisymm (le_csInf hS_lp_ne fun v₂ hv₂ ↦ ?_) (le_csInf hS_semi_ne fun v₁ hv₁ ↦ ?_)
-    · obtain ⟨v₁, hv₁, h12⟩ := hS_semi_le_of_lp v₂ hv₂
-      exact (csInf_le hB hv₁).trans h12
-    · obtain ⟨v₂, hv₂, h21⟩ := hS_lp_le_of_semi v₁ hv₁
-      exact (csInf_le hB2 hv₂).trans h21
-  · have hB2 : ¬ BddBelow S_lp := mt hbdd_iff.mpr hB
-    rw [Real.sInf_of_not_bddBelow hB, Real.sInf_of_not_bddBelow hB2]
+  refine le_antisymm (le_csInf hS_lp_ne fun v₂ hv₂ ↦ ?_) (le_csInf hS_semi_ne fun v₁ hv₁ ↦ ?_)
+  · obtain ⟨v₁, hv₁, h12⟩ := hS_semi_le_of_lp v₂ hv₂
+    exact (csInf_le hB hv₁).trans h12
+  · obtain ⟨v₂, hv₂, h21⟩ := hS_lp_le_of_semi v₁ hv₁
+    exact (csInf_le hB2 hv₂).trans h21
 
 /-- **LDR upper bound relative to full Proposition 1 epigraph optimum**: restricting the adaptive
-recourse policies `(b, x, y)` in `\label{prop:reformulation}` to affine linear decision rules
+recourse policies `(b, x, y)` in Proposition 1 to affine linear decision rules
 (`prop_ldr_lp_inf_eq`) yields a conservative upper bound whenever cost parameters satisfy the
 paper's nonnegativity conditions (`hP, hE, hC, hs, hec`). -/
 theorem prop_reformulation_inf_le_ldr_lp_inf {N : ℕ} (spec : NetworkSpec L T)
@@ -325,76 +342,9 @@ theorem prop_reformulation_inf_le_ldr_lp_inf {N : ℕ} (spec : NetworkSpec L T)
       rintro _ ⟨ζ, hζ, rfl⟩
       exact (deployCost_le_epigraphDeployCost spec hs hec (hepi.2.2.2 n ζ hζ)).trans
         (hM (Set.mem_image_of_mem _ hζ))
-    have hle := prop_reformulation_policy_le spec hs hec ξ hξ hε a b x y hepi hbdd2
-    refine le_trans ?_ hle
-    rw [sroPolicyObj_def]
-    by_cases hN0 : N = 0
-    · subst hN0
-      simp only [Nat.cast_zero, inv_zero, Finset.univ_eq_empty, Finset.sum_empty, mul_zero,
-        add_zero, plannedCost_def, dailyPlannedCost_def]
-      exact Finset.sum_nonneg fun t _ ↦ Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦
-        mul_nonneg (hP t i j) (ha.1 t i j)
-    · have hNpos : (0 : ℝ) < N := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN0)
-      have hterm (n : Fin N) : 0 ≤ plannedCost spec a + worstCaseSampleCost spec (ξ n) ε a b := by
-        have hmem := self_mem_sroUncertaintySet (hξ n) hε
-        have hsup := le_csSup (hbdd1 n) (Set.mem_image_of_mem _ hmem)
-        have h0 : 0 ≤ plannedCost spec a + deployCost spec a (b (ξ n)) (ξ n) := by
-          rw [plannedCost_def, deployCost_def, ← Finset.sum_add_distrib]
-          refine Finset.sum_nonneg fun t _ ↦ ?_
-          rw [dailyPlannedCost_def, dailyDeployCost_def]
-          have hpair :
-              (∑ i : Fin L, ∑ j : Fin L, plannedUnitCost spec t i j * a t i j) +
-                ∑ i : Fin L, ∑ j : Fin L,
-                  (emergencyUnitCost spec t i j * max (b (ξ n) t i j - a t i j) 0 +
-                    cancelAdjUnitCost spec t i j * max (a t i j - b (ξ n) t i j) 0) =
-              ∑ i : Fin L, ∑ j : Fin L,
-                (plannedUnitCost spec t i j * a t i j +
-                  emergencyUnitCost spec t i j * max (b (ξ n) t i j - a t i j) 0 +
-                  cancelAdjUnitCost spec t i j * max (a t i j - b (ξ n) t i j) 0) := by
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun i _ ↦ ?_
-            rw [← Finset.sum_add_distrib]
-            refine Finset.sum_congr rfl fun j _ ↦ by ring
-          have hpair0 : 0 ≤ ∑ i : Fin L, ∑ j : Fin L,
-              (plannedUnitCost spec t i j * a t i j +
-                emergencyUnitCost spec t i j * max (b (ξ n) t i j - a t i j) 0 +
-                cancelAdjUnitCost spec t i j * max (a t i j - b (ξ n) t i j) 0) := by
-            refine Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ ?_
-            have ha0 := ha.1 t i j
-            have hb0 := (hepi.1.2 (ξ n) (Set.mem_iUnion.mpr ⟨n, hmem⟩)).1 t i j
-            rcases le_total (b (ξ n) t i j) (a t i j) with hba | hab
-            · rw [max_eq_right (sub_nonpos.mpr hba), max_eq_left (sub_nonneg.mpr hba),
-                mul_zero, add_zero, cancelAdjUnitCost_def]
-              have hrew : plannedUnitCost spec t i j * a t i j +
-                  (spec.cancelFee - 1) * plannedUnitCost spec t i j * (a t i j - b (ξ n) t i j) =
-                  plannedUnitCost spec t i j * b (ξ n) t i j +
-                  spec.cancelFee * plannedUnitCost spec t i j * (a t i j - b (ξ n) t i j) := by
-                ring
-              rw [hrew]
-              exact add_nonneg (mul_nonneg (hP t i j) hb0)
-                (mul_nonneg (hC t i j) (sub_nonneg.mpr hba))
-            · rw [max_eq_left (sub_nonneg.mpr hab), max_eq_right (sub_nonpos.mpr hab),
-                mul_zero, add_zero]
-              exact add_nonneg (mul_nonneg (hP t i j) ha0)
-                (mul_nonneg (hE t i j) (sub_nonneg.mpr hab))
-          have hsh0 : 0 ≤ ∑ i : Fin L,
-              spec.shortageCost t i * max (staffingImbalance spec (b (ξ n)) (ξ n) t i) 0 :=
-            Finset.sum_nonneg fun i _ ↦ mul_nonneg (hs t i) (le_max_right _ _)
-          linarith
-        have hwcs : worstCaseSampleCost spec (ξ n) ε a b =
-            sSup ((fun ζ ↦ deployCost spec a (b ζ) ζ) '' sroUncertaintySet (ξ n) ε) :=
-          worstCaseSampleCost_def spec (ξ n) ε a b
-        linarith
-      have havg : 0 ≤ (N : ℝ)⁻¹ * ∑ n : Fin N,
-          (plannedCost spec a + worstCaseSampleCost spec (ξ n) ε a b) :=
-        mul_nonneg (inv_nonneg.mpr hNpos.le) (Finset.sum_nonneg fun n _ ↦ hterm n)
-      have heq_avg : (N : ℝ)⁻¹ * ∑ n : Fin N,
-          (plannedCost spec a + worstCaseSampleCost spec (ξ n) ε a b) =
-          plannedCost spec a + (N : ℝ)⁻¹ * ∑ n : Fin N, worstCaseSampleCost spec (ξ n) ε a b := by
-        rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
-          nsmul_eq_mul, mul_add, ← mul_assoc, inv_mul_cancel₀ hNpos.ne', one_mul]
-      linarith
-  rw [← prop_ldr_lp_inf_eq spec ξ hξ hε hK]
+    exact (sroPolicyObj_nonneg spec hP hE hC hs ξ hξ hε a ha b hepi.1 hbdd1).trans
+      (prop_reformulation_policy_le spec hs hec ξ hξ hε a b x y hepi hbdd2)
+  rw [← prop_ldr_lp_inf_eq spec hP hE hC hs hec ξ hξ hε hK]
   exact csInf_le_csInf hS_epi_bdd hS_semi_ne hsub
 
 end LdrInfEquiv

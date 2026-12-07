@@ -35,7 +35,7 @@ corner map out of `D^{k+1}` induced by a Serre fibration is a Serre fibration.
   Serre fibration property.
 -/
 
-@[expose] public section
+public section
 
 universe u
 
@@ -929,6 +929,7 @@ abbrev closedBallCornerTarget (k : ℕ) {E B : Type u} [TopologicalSpace E] [Top
 
 /-- Canonical corner map `C(ULift.{u} D^{k+1}, E) → closedBallCornerTarget k p` sending `φ` to
 `(φ ∘ i, p ∘ φ)`. -/
+@[expose]
 def closedBallCornerMap (k : ℕ) {E B : Type u} [TopologicalSpace E] [TopologicalSpace B]
     (p : C(E, B)) : C(C(ULift.{u} (StdClosedBall k), E), closedBallCornerTarget k p) where
   toFun φ := ⟨(φ.comp (uliftSphereToBall k), p.comp φ), rfl⟩

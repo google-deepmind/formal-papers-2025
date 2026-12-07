@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Peng Chen, Deliang Wei, Jiale Yao, Fang Li,
    "Tensor Completion via Monotone Inclusion: Generalized Low-Rank Priors Meet Deep Denoisers",
-   arXiv:2510.12425 (v1), https://arxiv.org/abs/2510.12425v1. Original paper copyright (c) 2025
+   arXiv:2510.12425 (v2), https://arxiv.org/abs/2510.12425v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,8 +27,8 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Davis–Yin Splitting Algorithm, Extended Stepsize Range, and Weak Convergence
 
 Formalizes Algorithm 1, the extended stepsize strictly pseudo-contractive
-analysis of the Davis–Yin splitting (DYS) operator `\mathrm{T}` (`\eqref{eq:T in DYS}`), and the
-general Hilbert-space weak convergence theorem of `arXiv:2510.12425v1`:
+analysis of the Davis–Yin splitting (DYS) operator $\mathrm{T}$ (Eq. (12)), and the
+general Hilbert-space weak convergence theorem of `arXiv:2510.12425v2`:
 * The three iterate sequences `dysZ`, `dysXB`, `dysXA` of Algorithm 1 (with 0-based indexing so
   `dysXB ... t` and `dysXA ... t` denote $x_{t+1}^{\mathrm{B}}$ and $x_{t+1}^{\mathrm{A}}$) and
   the equivalence of the Krasnosel'skii–Mann update with
@@ -57,19 +57,18 @@ general Hilbert-space weak convergence theorem of `arXiv:2510.12425v1`:
 * `dys_residual_cocoercivity_ineq`, `tendsto_norm_dysZ_sub_davisYinOp_zero`,
   `tendsto_apply_dysXB_of_tendsto_dysZ`: quantitative residual estimate, vanishing fixed-point
   residual, and strong convergence of $C(x_{t+1}^{\mathrm{B}})$.
-* `dys_convergence`, `dys_convergence_of_tendsto_sum`: Theorem `\label{the:convergence}`.
+* `dys_convergence`, `dys_convergence_of_tendsto_sum`: Theorem 7 (`main.tex` L555–561).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2510.12425v1`):
-* Eq. `\eqref{eq:T in DYS}` and Algorithm `\label{alg:DYS}` (L414–436).
-* Section `\label{sec:convergent_analysis}` (L552–561) and Theorem `\label{the:convergence}`
-  (L555–561).
+Corresponds to `main.tex` (`arXiv:2510.12425v2`):
+* Eq. (12) and Algorithm 1 (`main.tex` L414–436).
+* Section 3.5 and Theorem 7 (`main.tex` L552–561).
 
 ## Formalization Notes
 
-Theorem `\label{the:convergence}` (`main.tex` L555–561) omits the hypothesis that the monotone
-inclusion problem Eq. `\eqref{eq:MIP}` admits a solution, i.e.
+Theorem 7 (`main.tex` L555–561) omits the hypothesis that the monotone
+inclusion problem Eq. (6) admits a solution, i.e.
 $\mathrm{zer}(A + B + C) \neq \emptyset$; without this hypothesis the operator $\mathrm{T}$ has
 no fixed points and the iterates diverge (e.g., $A = B = 0$, $C \equiv 1$ on $\mathbb{R}$). We
 include `(hsol : (zeroSet (opAdd A (opAdd B (ofFun C)))).Nonempty)` explicitly; see
@@ -83,7 +82,7 @@ namespace Papers.arxiv_2510_12425
 open Filter Topology MonotoneOperator
 open scoped InnerProductSpace NNReal
 
-/-! ### 1. Davis–Yin Splitting Algorithm (`alg:DYS`, Eq. `\eqref{eq:T in DYS}`) -/
+/-! ### 1. Davis–Yin Splitting Algorithm (Algorithm 1, Eq. (12)) -/
 
 section Algorithm1
 
@@ -91,7 +90,7 @@ variable {H : Type*} [AddCommGroup H] [Module ℝ H]
 
 /-- Main Krasnosel'skii–Mann iterate sequence $\{z_t\}_{t \ge 0}$ of Algorithm 1: $z_{t+1} = (1
 - \lambda_t) z_t + \lambda_t \mathrm{T} z_t$, where
-$\mathrm{T} = \mathrm{davisYinOp}\ A\ B\ C\ \tau$ is Eq. `\eqref{eq:T in DYS}`. -/
+$\mathrm{T} = \mathrm{davisYinOp}\ A\ B\ C\ \tau$ is Eq. (12). -/
 noncomputable def dysZ (A B : H → Set H) (C : H → H) (τ : ℝ) (lam : ℕ → ℝ) (z₀ : H) : ℕ → H :=
   krasnoselskiiMann (davisYinOp A B C τ) lam z₀
 
@@ -147,7 +146,7 @@ theorem dysXA_apply (A B : H → Set H) (C : H → H) (τ : ℝ) (lam : ℕ → 
         ((2 : ℝ) • dysXB A B C τ lam z₀ t - dysZ A B C τ lam z₀ t -
           τ • C (dysXB A B C τ lam z₀ t)) := by rfl
 
-/-- Displacement identity for the DYS operator Eq. `\eqref{eq:T in DYS}`:
+/-- Displacement identity for the DYS operator Eq. (12):
 $\mathrm{T} z - z = \mathrm{J}_{\tau A}(2 \mathrm{J}_{\tau B}(z) - z -
 \tau C(\mathrm{J}_{\tau B}(z))) - \mathrm{J}_{\tau B}(z)$. -/
 theorem davisYinOp_sub_self_eq (A B : H → Set H) (C : H → H) (τ : ℝ) (z : H) :
@@ -500,7 +499,7 @@ private lemma mem_left_of_forall_add_inner_nonneg [CompleteSpace H] {A B : H →
 
 end ConvergenceHelpers
 
-/-! ### 4. General Weak Convergence Theorem for DYS (`the:convergence`) -/
+/-! ### 4. General Weak Convergence Theorem for DYS (Theorem 7, `main.tex` L555–561) -/
 
 section DYSConvergence
 
@@ -643,7 +642,7 @@ theorem tendsto_apply_dysXB_of_tendsto_dysZ {A B : H → Set H}
     exact hadd.congr fun t ↦ by simp only [w, sub_add_cancel]
   exact tendsto_sub_nhds_zero_iff.mp hsub
 
-/-- **Theorem `\label{the:convergence}`**: Let $A, B$ be maximally monotone and $C$ be
+/-- **Theorem 7** (`main.tex` L555–561): Let $A, B$ be maximally monotone and $C$ be
 $\beta$-cocoercive ($\beta > 0$) on a real Hilbert space $H$, assume
 $\mathrm{zer}(A + B + C) \neq \emptyset$, and take $\tau \in (0, 4\beta)$ and
 $\lambda_t \in [0, 1]$ satisfying $\sum_{t=0}^\infty \lambda_t = \infty$ (`¬ Summable lam`) and
@@ -790,7 +789,7 @@ theorem dys_convergence {A B : H → Set H}
     exact hsub.congr fun t ↦ by rw [hxA_eq_all t]
   exact ⟨zStar, xStar, hzStar, rfl, hxStar_sol, hz_weak, hxB_weak, hxA_weak⟩
 
-/-- Equivalent formulation of **Theorem `\label{the:convergence}`** stated with explicit divergence
+/-- Equivalent formulation of **Theorem 7** (`main.tex` L555–561) stated with explicit divergence
 of partial sums $\sum_{t=0}^{n-1} \lambda_t \to +\infty$ instead of `¬ Summable lam`. -/
 theorem dys_convergence_of_tendsto_sum {A B : H → Set H}
     (hA : IsMaximalMonotone A) (hB : IsMaximalMonotone B) {C : H → H} {β τ : ℝ}

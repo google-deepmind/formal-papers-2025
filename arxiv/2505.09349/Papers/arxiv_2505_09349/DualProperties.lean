@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Ilnura Usmanova and Kfir Yehuda Levy, "Safe Primal-Dual Optimization with a Single Smooth
-Constraint", arXiv:2505.09349, https://arxiv.org/abs/2505.09349. Original paper copyright
+Constraint", arXiv:2505.09349v1, https://arxiv.org/abs/2505.09349. Original paper copyright
 (c) 2025 Ilnura Usmanova and Kfir Yehuda Levy, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements and
@@ -78,13 +78,13 @@ Properties of the Lagrange dual function `dualFun f g` and canonical primal mini
 ## Source correspondence
 
 From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a Single Smooth`
-`Constraint, arXiv:2505.09349`:
+`Constraint, arXiv:2505.09349v1`:
 
-* `\label{lemma:upper_lambda}`, `\label{proof:lemma:upper_lambda}`:
+* Lemma 4 (`main.tex:705-713`, Appendix proof `main.tex:1729-1740`):
   `Papers.arxiv_2505_09349.lamStar_le_div`,
   `Papers.arxiv_2505_09349.lamStar_le_sub_div_neg`,
   `Papers.arxiv_2505_09349.sub_le_smooth_diam`.
-* `\label{lemma:dual-smoothness}`, `\label{proof:lemma:dual-smoothness}`:
+* Lemma 5 (`main.tex:720-723`, Appendix proof `main.tex:1741-1774`):
   `Papers.arxiv_2505_09349.norm_primalOpt_sub_le`,
   `Papers.arxiv_2505_09349.abs_g_primalOpt_sub_le`,
   `Papers.arxiv_2505_09349.abs_g_primalOpt_sub_le_two`,
@@ -92,11 +92,11 @@ From `Ilnura Usmanova and Kfir Yehuda Levy, Safe Primal-Dual Optimization with a
   `Papers.arxiv_2505_09349.dualFun_smooth_lower`,
   `Papers.arxiv_2505_09349.norm_primalOpt_sub_le_of_feasible`,
   `Papers.arxiv_2505_09349.dualFun_smooth_lower_of_feasible`.
-* `\label{lemma:local_dual_strong_concavity}`, `\label{proof:lemma:local_dual_strong_concavity}`:
+* Lemma 6 (`main.tex:737-749`, Appendix proof `main.tex:1775-1807`):
   `Papers.arxiv_2505_09349.strongConvexOn_neg_dualFun_Icc`,
   `Papers.arxiv_2505_09349.div_le_norm_grad_primalOpt_of_slater`,
   `Papers.arxiv_2505_09349.strongConvexOn_neg_dualFun_Icc_of_slater`.
-* `\label{lemma:lambda_str_bound}`, `\label{proof:lemma:lambda_str_bound}`:
+* Lemma 23 (`main.tex:2099-2102`, Appendix proof `main.tex:2197-2216`):
   `Papers.arxiv_2505_09349.neg_g_primalOpt_ge_of_le`,
   `Papers.arxiv_2505_09349.neg_g_primalOpt_ge_slater`,
   `Papers.arxiv_2505_09349.neg_g_primalOpt_pos_of_lamStar_lt`.
@@ -108,7 +108,7 @@ derivative-free bound `neg_g_primalOpt_ge_of_le` hold without global `C^2` regul
 extending the dual function to `λ < 0`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -300,7 +300,7 @@ theorem sub_le_smooth_diam {M_f R : ℝ} {f : E → ℝ} {gf : E → E}
 
 end UpperLambda
 
-/-! ### Sharp primal-minimizer Lipschitz stability and dual smoothness (Lemma 2) -/
+/-! ### Sharp primal-minimizer Lipschitz stability and dual smoothness (Lemma 5) -/
 
 private lemma continuous_of_hasLipschitzOn_univ {E : Type*} [NormedAddCommGroup E] {L_g : ℝ}
     {g : E → ℝ} (hg_lip : HasLipschitzOn L_g g univ) : Continuous g := by
@@ -804,7 +804,7 @@ theorem dualFun_smooth_lower_of_feasible {μ_f L_g lamStar lam₁ lam₂ : ℝ} 
 
 end DualSmoothness
 
-/-! ### Local dual strong concavity without `C^2` (Lemmas 3 and `lemma:lambda_str_bound`) -/
+/-! ### Local dual strong concavity without `C^2` (Lemma 6 and Lemma 23) -/
 
 section SlaterGrad
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elija Perrier, "Watts-Per-Intelligence:
-   Part I (Energy Efficiency)", arXiv:2504.05328 (v1), https://arxiv.org/abs/2504.05328.
+   Part I (Energy Efficiency)", arXiv:2504.05328 (v2), https://arxiv.org/abs/2504.05328.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.ENNReal
 
 Formalization under standard Lean axioms of explicit counterexamples on genuine carriers for
 three mathematical discrepancies in Section 4 of Elija Perrier,
-*Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v1`):
+*Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v2`):
 
 - **Normalized Geometric Binary-Word Distribution and Environmental Entropy-Flow Sign**: Defines
   the strictly positive normalized probability mass function
@@ -65,7 +65,7 @@ three mathematical discrepancies in Section 4 of Elija Perrier,
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.05328v1`), Section 4:
+Corresponds to `main.tex` (`arXiv:2504.05328v2`), Section 4:
 - Unnumbered entropy-change decomposition following Eq. (12) (`\label{eqn:entropycoarse}`, lines
   213–220): `Papers.arxiv_2504_05328.geometricWordPMF`,
   `Papers.arxiv_2504_05328.tsum_geometricWordPMF`,
@@ -81,7 +81,7 @@ Corresponds to `main.tex` (`arXiv:2504.05328v1`), Section 4:
 
 ## Formalization Notes
 
-In `main.tex` (`arXiv:2504.05328v1`, Section 4):
+In `main.tex` (`arXiv:2504.05328v2`, Section 4):
 1. In the unnumbered decomposition following `\label{eqn:entropycoarse}` (lines 213–220),
    $S_\pi(y) - S_\pi(x)$ is expanded as $(K(y) - K(x)) + [\log_2 \pi(x) - \log_2 \pi(y)]$, which
    has the opposite sign on the coarse-grained measure term; the exact identity is

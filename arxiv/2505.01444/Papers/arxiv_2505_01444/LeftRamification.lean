@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -12,6 +12,7 @@ module
 
 public import Papers.arxiv_2505_01444.UniquenessOfNaturalBases
 
+import PaperLib.Algebra.EvolutionAlgebra.Automorphism
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
@@ -22,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes left-multiplication ramification from Section 4.3 (`main.tex` lines
 1178–1204) of Alejandro González Nevado's *Order Structures around Evolution Algebras*
-(`arXiv:2505.01444`) under standard Lean axioms.
+(`arXiv:2505.01444v1`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -59,7 +60,7 @@ This module formalizes left-multiplication ramification from Section 4.3 (`main.
   towards itself) gives the general repair valid over every field including `ℚ`, `ℝ`, and `ℂ`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
@@ -73,9 +74,9 @@ def RamifiesInOneStep {A : Type*} [Mul A] (B D C : Set A) : Prop :=
   ∀ c ∈ C, ∃ d ∈ D, ∃ b ∈ B, c = d * b
 
 theorem ramifiesInOneStep_def {A : Type*} [Mul A] (B D C : Set A) :
-    RamifiesInOneStep B D C = (∀ c ∈ C, ∃ d ∈ D, ∃ b ∈ B, c = d * b) := rfl
+    RamifiesInOneStep B D C = (∀ c ∈ C, ∃ d ∈ D, ∃ b ∈ B, c = d * b) := by rfl
 
-@[simp, grind =] theorem ramifiesInOneStep_iff {A : Type*} [Mul A] (B D C : Set A) :
+@[grind =] theorem ramifiesInOneStep_iff {A : Type*} [Mul A] (B D C : Set A) :
     RamifiesInOneStep B D C ↔ ∀ c ∈ C, ∃ d ∈ D, ∃ b ∈ B, c = d * b := Iff.rfl
 
 /-- `B` ramifies inside itself towards `C` in one iteration (`D ⊆ B`). -/
@@ -83,9 +84,9 @@ def RamifiesInsideSelfInOneStep {A : Type*} [Mul A] (B C : Set A) : Prop :=
   RamifiesInOneStep B B C
 
 theorem ramifiesInsideSelfInOneStep_def {A : Type*} [Mul A] (B C : Set A) :
-    RamifiesInsideSelfInOneStep B C = RamifiesInOneStep B B C := rfl
+    RamifiesInsideSelfInOneStep B C = RamifiesInOneStep B B C := by rfl
 
-@[simp, grind =] theorem ramifiesInsideSelfInOneStep_iff {A : Type*} [Mul A] (B C : Set A) :
+@[grind =] theorem ramifiesInsideSelfInOneStep_iff {A : Type*} [Mul A] (B C : Set A) :
     RamifiesInsideSelfInOneStep B C ↔ ∀ c ∈ C, ∃ d ∈ B, ∃ b ∈ B, c = d * b := Iff.rfl
 
 /-- Iterated left multiplication `leftIterMul [d_n, ..., d_1] b = d_n * (... * (d_1 * b))`. -/
@@ -161,7 +162,9 @@ theorem cyclicMatrix_two_ramifies_counterexample (K : Type*) [Field K] :
     · exact ⟨EvolutionAlgebra.stdBasis M 0, ⟨0, rfl⟩,
         EvolutionAlgebra.stdBasis M 0, ⟨0, rfl⟩, he0_sq.symm⟩
   have hno_idem : ¬ ∃ e : A, IsNaturalIdempotent K e := by
-    rintro ⟨e, hesq, s, c, hc, i₀, hi₀⟩
+    rintro ⟨e, he⟩
+    rw [isNaturalIdempotent_iff, isNaturalElement_iff] at he
+    rcases he with ⟨hesq, s, c, hc, i₀, hi₀⟩
     have : FiniteDimensional K A := Module.Finite.of_basis (EvolutionAlgebra.stdBasis M)
     have hfin_s : Finite s := Module.Finite.finite_basis c
     have := Fintype.ofFinite s
@@ -373,7 +376,7 @@ theorem isNaturalIdempotent_of_ramifiesInsideSelfInOneStep_of_diag
     rw [hrep.symm, zero_smul] at heq; exact b.ne_zero i heq
   subst hj_eq_i
   have hr1 : r = 1 := by rw [Finsupp.single_eq_same] at hrep; exact hrep.symm
-  refine ⟨?_, isNaturalElement_of_basis b hb j⟩
+  refine (isNaturalIdempotent_iff _ _).mpr ⟨?_, isNaturalElement_of_basis b hb j⟩
   rw [hr, hr1, one_smul]
 
 /-- Repaired Corollary L1192: if a finite-dimensional evolution algebra `A` satisfies property
@@ -450,7 +453,8 @@ theorem cor1192_repaired_of_diag [FiniteDimensional K A]
     have hbUnit_nat : EvolutionAlgebra.IsNaturalBasis bUnit := fun p q hpq ↦ by
       simp only [bUnit, Module.Basis.unitsSMul_apply, smul_mul_smul_comm, hb p q hpq, smul_zero]
     have hbUnit_i : bUnit i = d⁻¹ • b i := by simp [bUnit, Module.Basis.unitsSMul_apply]
-    refine ⟨d⁻¹, inv_ne_zero hd_ne, ?_, hbUnit_i ▸ isNaturalElement_of_basis bUnit hbUnit_nat i⟩
+    refine ⟨d⁻¹, inv_ne_zero hd_ne, (isNaturalIdempotent_iff _ _).mpr
+      ⟨?_, hbUnit_i ▸ isNaturalElement_of_basis bUnit hbUnit_nat i⟩⟩
     rw [smul_mul_smul_comm, hsq, smul_smul, mul_assoc, inv_mul_cancel₀ hd_ne, mul_one]
   choose r hr_ne hr_idem using hscalar
   let e : Module.Basis ι K A := b.unitsSMul (fun i ↦ Units.mk0 (r i) (hr_ne i))
@@ -569,8 +573,8 @@ theorem sq_eq_one_of_forall_ramifiesInsideSelfInOneStep
     exact b.ne_zero i₀ heq
   subst hjk
   have hsq : c₀ j * c₀ j = (u * u) • b j := by
-    simp only [c₀, Module.Basis.unitsSMul_apply, smul_mul_smul_comm, (hidem j).1,
-      Units.smul_def, Units.val_mk0]
+    simp only [c₀, Module.Basis.unitsSMul_apply, smul_mul_smul_comm,
+      ((isNaturalIdempotent_iff _ _).mp (hidem j)).1, Units.smul_def, Units.val_mk0]
   rw [hsq] at heq
   have hrep := congrArg (fun z ↦ b.repr z i₀) heq
   simp only [map_smul, Module.Basis.repr_self, Finsupp.smul_single, smul_eq_mul, mul_one,
@@ -627,7 +631,8 @@ theorem cor1202_repaired_of_diag_orbit {ι : Type*} (b : Module.Basis ι K A)
       simp only [bUnit, Module.Basis.unitsSMul_apply, smul_mul_smul_comm, hb p q hpq, smul_zero]
     have hbUnit_j : bUnit j = (t j : K)⁻¹ • b j := by
       simp [bUnit, Module.Basis.unitsSMul_apply, Units.smul_def, Units.val_inv_eq_inv_val]
-    refine ⟨?_, hbUnit_j ▸ isNaturalElement_of_basis bUnit hbUnit_nat j⟩
+    refine (isNaturalIdempotent_iff _ _).mpr
+      ⟨?_, hbUnit_j ▸ isNaturalElement_of_basis bUnit hbUnit_nat j⟩
     rw [smul_mul_smul_comm, hsq, smul_smul, mul_assoc, inv_mul_cancel₀ (t j).ne_zero, mul_one]
   let e : Module.Basis ι K A := b.unitsSMul (fun i ↦ (t i)⁻¹)
   have he_nat : EvolutionAlgebra.IsNaturalBasis e := fun p q hpq ↦ by
@@ -661,7 +666,8 @@ theorem diagMatrix_all_naturalBases_ramify_of_sq_eq_one (n : ℕ) (K : Type*) [F
     · subst hij; simp [M, EvolutionAlgebra.diagMatrix_apply]
     · simp [M, EvolutionAlgebra.diagMatrix_apply, hij, Ne.symm hij]
   refine ⟨fun i ↦ ⟨1, by rw [one_smul, hbi_sq i]⟩, ?_, fun i ↦
-    ⟨hbi_sq i, isNaturalElement_of_basis b (EvolutionAlgebra.isNaturalBasis_stdBasis M) i⟩⟩
+    (isNaturalIdempotent_iff _ _).mpr
+      ⟨hbi_sq i, isNaturalElement_of_basis b (EvolutionAlgebra.isNaturalBasis_stdBasis M) i⟩⟩
   intro s c hc
   obtain ⟨σ, u, hc_eq⟩ := monomial_equiv_of_hasUniqueNaturalBasis huniq
     b (EvolutionAlgebra.isNaturalBasis_stdBasis M) c hc
@@ -718,7 +724,8 @@ theorem diagMatrix_all_naturalBases_ramify_orbit (n : ℕ) (K : Type*) [Field K]
     · subst hij; simp [M, EvolutionAlgebra.diagMatrix_apply]
     · simp [M, EvolutionAlgebra.diagMatrix_apply, hij, Ne.symm hij]
   refine ⟨fun i ↦ ⟨1, by rw [one_smul, hbi_sq i]⟩, ?_, ?_, fun i ↦
-    ⟨hbi_sq i, isNaturalElement_of_basis b (EvolutionAlgebra.isNaturalBasis_stdBasis M) i⟩⟩
+    (isNaturalIdempotent_iff _ _).mpr
+      ⟨hbi_sq i, isNaturalElement_of_basis b (EvolutionAlgebra.isNaturalBasis_stdBasis M) i⟩⟩
   · rintro _ ⟨i, rfl⟩
     exact ⟨b i, ⟨i, rfl⟩, b i, ⟨i, rfl⟩, (hbi_sq i).symm⟩
   · intro s c hc

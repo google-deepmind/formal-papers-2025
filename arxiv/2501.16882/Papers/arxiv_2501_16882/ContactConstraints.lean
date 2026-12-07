@@ -80,24 +80,23 @@ axioms:
 ## Source correspondence
 
 Corresponds to `contact-hybrid-arXiv.tex` (`arXiv:2501.16882v1`):
-* Section 2.1 (`\label{eq:omegaibody}`--`\label{eq:signn}`, `\label{eq:rhodef}`,
-  `\label{eq:dist-def}`, Remark 2.1, `\label{eq:equality}`, `\label{eq:kuhn1}`--`\label{eq:kuhn3}`):
+* Section 2.1 (eqs. (1)--(4), (5), (10), Remark 2.1, (13), (14)--(16), (17)):
   `symmStrainMat`, `hookeStressMat`, `normalTractionVec`, `scalarNormalStress`,
   `elasticBodyBilinearForm`, `elasticBodyForceForm`, `initialNormalGap`, `normalDispJump`,
   `deformedNormalGap`, `inner_deformed_points_eq_deformedNormalGap`,
   `normalDispJump_eq_add_of_opposing_normals`, `SatisfiesPointwiseEquality`,
   `SatisfiesPointwiseContact`.
-* Section 2.2 (`\label{eq:rocka}`--`\label{eq:S-nitsche}`, lines 277--301):
+* Section 2.2 (eqs. (21)--(25), (31)--(32), lines 225--301):
   `ConstraintMode`, `constraintOp`, `nitscheNormalStressScalar`, `nitscheConstraintScalar`,
   `lpConstraintOp`, `SatisfiesLpEquality`, `SatisfiesLpContact`, `SatisfiesLpConstraint`,
   `satisfiesLpConstraint_iff_lpConstraintOp_eq`, `meshBoundaryInner`, `meshBoundaryNormSq`,
   `meshBoundaryNorm`.
-* Appendix A (`\label{sec:kkt}`, lines 895--949):
+* Appendix A (eqs. (108)--(115), lines 895--949):
   `kuhn_tucker_iff_negPart_sub`, `contact_kuhn_tucker_iff_rockafellar`, `vecNegPart`,
   `norm_vecNegPart_sub_sq_le_inner_linear`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -109,6 +108,7 @@ open scoped ENNReal InnerProductSpace Matrix NNReal Topology
 /-! ### 1. Negative-Part Calculus, Rockafellar Complementarity, and Euclidean Monotonicity -/
 
 /-- The scalar negative-part operator `[x]_- = min x 0`. -/
+@[expose]
 def negPart (x : ℝ) : ℝ := min x 0
 /-- Definitional unfolding of `negPart`. -/
 theorem negPart_def (x : ℝ) : negPart x = min x 0 := rfl
@@ -177,6 +177,7 @@ theorem continuous_negPart : Continuous negPart := lipschitzWith_one_negPart.con
 theorem monotone_negPart : Monotone negPart := fun _ _ hab ↦ min_le_min_right 0 hab
 
 /-- Exact continuously differentiable antiderivative `(1 / 2) * negPart x ^ 2` of `negPart`. -/
+@[expose]
 def halfNegPartSq (x : ℝ) : ℝ := (1 / 2 : ℝ) * negPart x ^ 2
 /-- Definitional unfolding of `halfNegPartSq`. -/
 theorem halfNegPartSq_def (x : ℝ) : halfNegPartSq x = (1 / 2 : ℝ) * negPart x ^ 2 := rfl
@@ -260,6 +261,7 @@ theorem contact_kuhn_tucker_iff_rockafellar_jump {γ : ℝ} (hγ : 0 < γ) (σn 
     show σn + γ * (ρ - jump) = σn - γ * (jump - ρ) by ring]
 
 /-- Componentwise negative-part operator on `EuclideanSpace ℝ (Fin m)`. -/
+@[expose]
 def vecNegPart {m : ℕ} (y : EuclideanSpace ℝ (Fin m)) : EuclideanSpace ℝ (Fin m) :=
   WithLp.toLp 2 (fun j ↦ negPart (y.ofLp j))
 /-- Definitional unfolding of `vecNegPart`. -/
@@ -330,6 +332,7 @@ inductive ConstraintMode : Type
 
 /-- Unified scalar constraint operator acting as the identity in `.equality` mode and as `negPart`
 in `.inequality` mode. -/
+@[expose]
 def constraintOp (mode : ConstraintMode) (x : ℝ) : ℝ :=
   match mode with | .equality => x | .inequality => negPart x
 /-- Definitional unfolding of `constraintOp`. -/
@@ -391,11 +394,13 @@ theorem half_sq_sub_le_constraintOp_mul_sub (mode : ConstraintMode) (a a₀ : �
     nlinarith [negPart_mul_self a, negPart_mul_le a a₀, sq_nonneg (negPart a)]
 
 /-- Scalar Nitsche normal stress `Σ_{n,i} = σ_n - γ_0 * h_i⁻¹ * (jump - ρ)`. -/
+@[expose]
 def nitscheNormalStressScalar (γ₀ h σn ρ jump : ℝ) : ℝ := σn - γ₀ * h⁻¹ * (jump - ρ)
 /-- Definitional unfolding of `nitscheNormalStressScalar`. -/
 theorem nitscheNormalStressScalar_def (γ₀ h σn ρ jump : ℝ) :
     nitscheNormalStressScalar γ₀ h σn ρ jump = σn - γ₀ * h⁻¹ * (jump - ρ) := rfl
 /-- Unified Nitsche boundary stress operator `S_i = constraintOp mode Σ_{n,i}`. -/
+@[expose]
 def nitscheConstraintScalar (mode : ConstraintMode) (γ₀ h σn ρ jump : ℝ) : ℝ :=
   constraintOp mode (nitscheNormalStressScalar γ₀ h σn ρ jump)
 /-- Definitional unfolding of `nitscheConstraintScalar`. -/
@@ -404,6 +409,7 @@ theorem nitscheConstraintScalar_def (mode : ConstraintMode) (γ₀ h σn ρ jump
       constraintOp mode (nitscheNormalStressScalar γ₀ h σn ρ jump) := rfl
 
 /-- Unified continuously differentiable antiderivative `(1 / 2) * constraintOp mode x ^ 2`. -/
+@[expose]
 def halfConstraintSq (mode : ConstraintMode) (x : ℝ) : ℝ := (1 / 2 : ℝ) * constraintOp mode x ^ 2
 /-- Definitional unfolding of `halfConstraintSq`. -/
 theorem halfConstraintSq_def (mode : ConstraintMode) (x : ℝ) :
@@ -458,6 +464,7 @@ theorem memLp_constraintOp_comp (mode : ConstraintMode) {p : ℝ≥0∞} {f : α
       rw [Real.norm_eq_abs, Real.norm_eq_abs]; exact abs_constraintOp_le_abs mode (f z))
 
 /-- Measure-space lift of `constraintOp mode` to `Lp ℝ 2 μ` for an arbitrary measure `μ`. -/
+@[expose]
 def lpConstraintOp (mode : ConstraintMode) (f : Lp ℝ 2 μ) : Lp ℝ 2 μ :=
   (memLp_constraintOp_comp mode (Lp.memLp f)).toLp (fun z ↦ constraintOp mode (f z))
 /-- Definitional unfolding of `lpConstraintOp`. -/
@@ -652,6 +659,7 @@ section ElasticityAndContact
 variable {d : ℕ}
 
 /-- Matrix symmetric strain operator `ε(G) = (1 / 2) • (G + Gᵀ)`. -/
+@[expose]
 def symmStrainMat (G : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   (1 / 2 : ℝ) • (G + G.transpose)
 /-- Definitional unfolding of `symmStrainMat`. -/
@@ -688,6 +696,7 @@ theorem symmStrainMat_eq_self_of_isSymm {E : Matrix (Fin d) (Fin d) ℝ} (hE : E
   rw [hsum]; ring
 
 /-- Isotropic Hooke--Lamé stress tensor `σ(ε) = λ tr(ε) I + 2 μ ε` on `d × d` matrices. -/
+@[expose]
 def hookeStressMat (lam μ : ℝ) (eps : Matrix (Fin d) (Fin d) ℝ) : Matrix (Fin d) (Fin d) ℝ :=
   lam • Matrix.trace eps • (1 : Matrix (Fin d) (Fin d) ℝ) + (2 * μ) • eps
 /-- Definitional unfolding of `hookeStressMat`. -/
@@ -759,6 +768,7 @@ theorem sum_hookeStressMat_mul_comm (lam μ : ℝ) (E₁ E₂ : Matrix (Fin d) (
   rw [hcomm]; ring
 
 /-- Normal traction vector `σ_n(G) = σ(ε(G)) n` in `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def normalTractionVec (lam μ : ℝ) (n : EuclideanSpace ℝ (Fin d))
     (G : Matrix (Fin d) (Fin d) ℝ) : EuclideanSpace ℝ (Fin d) :=
   WithLp.toLp 2 ((hookeStressMat lam μ (symmStrainMat G)).mulVec n.ofLp)
@@ -788,6 +798,7 @@ theorem normalTractionVec_smul (lam μ c : ℝ) (n : EuclideanSpace ℝ (Fin d))
   ext i; simp [normalTractionVec, symmStrainMat_smul, hookeStressMat_smul, Matrix.smul_mulVec]
 
 /-- Scalar normal surface stress `σ_n = ⟪n, σ(ε(G)) n⟫_ℝ`. -/
+@[expose]
 def scalarNormalStress (lam μ : ℝ) (n : EuclideanSpace ℝ (Fin d))
     (G : Matrix (Fin d) (Fin d) ℝ) : ℝ := inner ℝ n (normalTractionVec lam μ n G)
 /-- Definitional unfolding of `scalarNormalStress`. -/
@@ -878,6 +889,7 @@ private theorem integrable_and_integral_finset_sum {ι α : Type*} [MeasurableSp
 
 /-- Weak isotropic elastic body bilinear form `a_i(v, w) = (σ_i(v), ε(w))_{Ω_i}` on
 `TauCeti.PDE.SobolevH1Vec Ω` with Lamé parameters `(lam, μ)`. -/
+@[expose]
 def elasticBodyBilinearForm (lam μ : ℝ) :
     TauCeti.PDE.SobolevH1Vec Ω →L[ℝ] TauCeti.PDE.SobolevH1Vec Ω →L[ℝ] ℝ :=
   TauCeti.PDE.isotropicElasticBilin μ lam
@@ -905,6 +917,7 @@ theorem elasticBodyBilinearForm_strain_coercive {lam μ : ℝ} (hμ : 0 < μ)
   (TauCeti.PDE.isotropicElasticBilin_strain_coercive hμ hbulk).2 u
 
 /-- Pointwise matrix representative `ε(u)(x)` of `TauCeti.PDE.sobolevSymmStrainL u` at `x`. -/
+@[expose]
 def sobolevStrainMat (u : TauCeti.PDE.SobolevH1Vec Ω) (x : EuclideanSpace ℝ (Fin d)) :
     Matrix (Fin d) (Fin d) ℝ :=
   fun i j ↦ (TauCeti.PDE.sobolevSymmStrainL u i j : EuclideanSpace ℝ (Fin d) → ℝ) x
@@ -985,6 +998,7 @@ theorem elasticBodyBilinearForm_eq_integral_hookeStressMat (lam μ : ℝ)
   linarith
 
 /-- Continuous linear map placing a scalar in coordinate `i` of `EuclideanSpace ℝ (Fin d)`. -/
+@[expose]
 def euclidSingleCLM (i : Fin d) : ℝ →L[ℝ] EuclideanSpace ℝ (Fin d) :=
   LinearMap.mkContinuous
     { toFun := fun y ↦ WithLp.toLp 2 (fun j ↦ if j = i then y else 0)
@@ -1003,6 +1017,7 @@ def euclidSingleCLM (i : Fin d) : ℝ →L[ℝ] EuclideanSpace ℝ (Fin d) :=
 
 /-- Canonical continuous linear embedding sending `v ∈ SobolevH1Vec Ω` to its vector `L²(Ω; ℝ^d)`
 value class in `Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict Ω)`. -/
+@[expose]
 def sobolevH1VecToLpEuclidL :
     TauCeti.PDE.SobolevH1Vec Ω →L[ℝ]
       Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d)))) :=
@@ -1057,6 +1072,7 @@ theorem norm_sobolevH1VecToLpEuclidL_eq (v : TauCeti.PDE.SobolevH1Vec Ω) :
 
 /-- Weak volume-force linear functional `l_i(v) = (f_i, v_i)_{Ω_i}` on `TauCeti.PDE.SobolevH1Vec Ω`
 for a body load `f ∈ Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict Ω)`. -/
+@[expose]
 def elasticBodyForceForm
     (f : Lp (EuclideanSpace ℝ (Fin d)) 2 (volume.restrict (Ω : Set (EuclideanSpace ℝ (Fin d))))) :
     TauCeti.PDE.SobolevH1Vec Ω →L[ℝ] ℝ :=
@@ -1099,6 +1115,7 @@ end WeakForms
 
 /-- Initial normal gap `ρ_{i,0}(z) = ⟪n_{i,0}(z), z - p_0(z)⟫_ℝ` between body `Ω_i` and the
 interstitial hybrid surface `Ω_0` along the closest-point map `p_0`. -/
+@[expose]
 def initialNormalGap (n_i0 p_0 : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d)) : ℝ := inner ℝ (n_i0 z) (z - p_0 z)
 /-- Definitional unfolding of `initialNormalGap`. -/
@@ -1108,6 +1125,7 @@ theorem initialNormalGap_def (n_i0 p_0 : EuclideanSpace ℝ (Fin d) → Euclidea
 
 /-- Normal displacement jump `[v_n(z)]_i = ⟪n_{i,0}(z), v_0(p_0(z)) - v_i(z)⟫_ℝ` across the
 hybrid interface. -/
+@[expose]
 def normalDispJump (n_i0 p_0 v_0 v_i : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d)) : ℝ := inner ℝ (n_i0 z) (v_0 (p_0 z) - v_i z)
 /-- Definitional unfolding of `normalDispJump`. -/
@@ -1121,6 +1139,7 @@ theorem normalDispJump_zero (n_i0 p_0 : EuclideanSpace ℝ (Fin d) → Euclidean
     (z : EuclideanSpace ℝ (Fin d)) : normalDispJump n_i0 p_0 0 0 z = 0 := by simp [normalDispJump]
 
 /-- Deformed normal gap `ρ̃_{i,0}(z, v_0, v_i) = ρ_{i,0}(z) - [v_n(z)]_i`. -/
+@[expose]
 def deformedNormalGap (n_i0 p_0 v_0 v_i : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d)) : ℝ :=
   initialNormalGap n_i0 p_0 z - normalDispJump n_i0 p_0 v_0 v_i z
@@ -1158,6 +1177,7 @@ theorem normalDispJump_eq_add_of_opposing_normals
   rw [normalDispJump, hni0, hni, inner_sub_right, inner_neg_left]; ring
 
 /-- Pointwise hybridized equality constraint `deformedNormalGap n_i0 p_0 u_0 u_i z = 0`. -/
+@[expose]
 def SatisfiesPointwiseEquality
     (n_i0 p_0 u_0 u_i : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (z : EuclideanSpace ℝ (Fin d)) : Prop := deformedNormalGap n_i0 p_0 u_0 u_i z = 0
@@ -1177,6 +1197,7 @@ theorem satisfiesPointwiseEquality_iff_jump_eq_gap
 
 /-- Pointwise hybridized Kuhn--Tucker contact conditions at `z`:
 `-deformedNormalGap ≤ 0`, `σn z ≤ 0`, and `σn z * deformedNormalGap = 0`. -/
+@[expose]
 def SatisfiesPointwiseContact
     (n_i0 p_0 u_0 u_i : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
     (σn : EuclideanSpace ℝ (Fin d) → ℝ) (z : EuclideanSpace ℝ (Fin d)) : Prop :=
@@ -1207,6 +1228,7 @@ section LpConstraints
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- `L²(μ)` hybridized equality constraint `jump = ρ`. -/
+@[expose]
 def SatisfiesLpEquality (ρ jump : Lp ℝ 2 μ) : Prop := jump = ρ
 /-- Definitional unfolding of `SatisfiesLpEquality`. -/
 @[simp, grind =]
@@ -1219,6 +1241,7 @@ theorem satisfiesLpEquality_iff_ae_sub_eq_zero (ρ jump : Lp ℝ 2 μ) :
   exact ⟨fun h ↦ h.mono fun _ hz ↦ by linarith, fun h ↦ h.mono fun _ hz ↦ by linarith⟩
 
 /-- `L²(μ)` almost-everywhere hybridized Kuhn--Tucker contact conditions on `(σn, ρ, jump)`. -/
+@[expose]
 def SatisfiesLpContact (σn ρ jump : Lp ℝ 2 μ) : Prop :=
   ∀ᵐ z ∂μ, -(ρ z - jump z) ≤ 0 ∧ σn z ≤ 0 ∧ σn z * (ρ z - jump z) = 0
 /-- Definitional unfolding of `SatisfiesLpContact`. -/
@@ -1227,6 +1250,7 @@ theorem satisfiesLpContact_iff (σn ρ jump : Lp ℝ 2 μ) :
       ∀ᵐ z ∂μ, -(ρ z - jump z) ≤ 0 ∧ σn z ≤ 0 ∧ σn z * (ρ z - jump z) = 0 := Iff.rfl
 
 /-- Unified `L²(μ)` boundary constraint predicate parameterized by `ConstraintMode`. -/
+@[expose]
 def SatisfiesLpConstraint (mode : ConstraintMode) (σn ρ jump : Lp ℝ 2 μ) : Prop :=
   match mode with
   | .equality => SatisfiesLpEquality ρ jump
@@ -1281,16 +1305,19 @@ section MeshBoundaryNorms
 variable {α : Type*} [MeasurableSpace α] {μ : Measure α}
 
 /-- Mesh-scaled boundary inner product `(v, w)_{H_h^s} = h ^ (-2 * s) * ⟪v, w⟫_ℝ` on `Lp ℝ 2 μ`. -/
+@[expose]
 def meshBoundaryInner (h s : ℝ) (v w : Lp ℝ 2 μ) : ℝ := h ^ (-2 * s) * inner ℝ v w
 /-- Definitional unfolding of `meshBoundaryInner`. -/
 theorem meshBoundaryInner_def (h s : ℝ) (v w : Lp ℝ 2 μ) :
     meshBoundaryInner h s v w = h ^ (-2 * s) * inner ℝ v w := rfl
 /-- Squared mesh-scaled boundary norm `‖v‖_{H_h^s}^2 = h ^ (-2 * s) * ‖v‖ ^ 2` on `Lp ℝ 2 μ`. -/
+@[expose]
 def meshBoundaryNormSq (h s : ℝ) (v : Lp ℝ 2 μ) : ℝ := h ^ (-2 * s) * ‖v‖ ^ 2
 /-- Definitional unfolding of `meshBoundaryNormSq`. -/
 theorem meshBoundaryNormSq_def (h s : ℝ) (v : Lp ℝ 2 μ) :
     meshBoundaryNormSq h s v = h ^ (-2 * s) * ‖v‖ ^ 2 := rfl
 /-- Mesh-scaled boundary norm `‖v‖_{H_h^s} = √(h ^ (-2 * s) * ‖v‖ ^ 2)` on `Lp ℝ 2 μ`. -/
+@[expose]
 def meshBoundaryNorm (h s : ℝ) (v : Lp ℝ 2 μ) : ℝ := Real.sqrt (meshBoundaryNormSq h s v)
 /-- Definitional unfolding of `meshBoundaryNorm`. -/
 theorem meshBoundaryNorm_def (h s : ℝ) (v : Lp ℝ 2 μ) :

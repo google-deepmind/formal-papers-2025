@@ -1,5 +1,7 @@
 # Cauchy Random Features for Operator Learning in Sobolev Space
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, assumptions, lemmas, and generalization error theorems in Chunyang Liao, Deanna Needell, and Hayden Schaeffer, *Cauchy Random Features for Operator Learning in Sobolev Space* (`arXiv:2503.00300v2`, 2025). All declarations are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2503_00300` and exported by [`Papers/arxiv_2503_00300.lean`](Papers/arxiv_2503_00300/).
 
 ## Source & Attribution

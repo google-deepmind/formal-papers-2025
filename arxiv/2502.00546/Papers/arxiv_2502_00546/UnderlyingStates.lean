@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Deterministic Underlying States are incompatible with a Counterfactual account of
-   Lüders' rule", arXiv:2502.00546 (v1), https://arxiv.org/abs/2502.00546, DOI:
+   Lüders' rule", arXiv:2502.00546 (v3), https://arxiv.org/abs/2502.00546, DOI:
    https://doi.org/10.1103/mrqr-sdyf. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Data.Finset.NoncommProd
 /-!
 # State-Updating Deterministic Underlying-State Models and Equivalence with Compatibility
 
-This module formalizes the central impossibility and equivalence theorem of `arXiv:2502.00546v1`:
+This module formalizes the central impossibility and equivalence theorem of `arXiv:2502.00546v3`:
 1. Pairwise compatibility `PairwiseCompatible` of an observable set `O : Set (H →ₗ[ℂ] H)`.
 2. State-updating deterministic underlying-state representations
    `IsStateUpdatingHiddenVariableRep` and existential realizability
@@ -61,7 +61,7 @@ This module formalizes the central impossibility and equivalence theorem of `arX
 
 ## Source correspondence
 
-- Compiled source `ImpossibilityTheorem.tex` (`arXiv:2502.00546v1`):
+- Compiled source `ImpossibilityTheorem.tex` (`arXiv:2502.00546v3`):
   - State-updating deterministic underlying-state models & Eqs. `eq:probabilityModel`–
     `eq:preLudersBayes` (lines 164–206): `IsStateUpdatingHiddenVariableRep`,
     `AdmitsStateUpdatingHiddenVariableRep`.

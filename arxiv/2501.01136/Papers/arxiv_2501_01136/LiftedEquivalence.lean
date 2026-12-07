@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ equivalence (Part 1 of `\label{theorem:equivariant_problem}`), and explicit `N =
 counterexample to literal Part 2 of Proposition 1 from Section 4
 (`files/DynamicalSystemSymmetries.tex:49-66`) and Appendix I (`files/Appendix.tex:55-76`) of
 Bousias, Pertigkiozoglou, Daniilidis, and Pappas, *Symmetries-enhanced Multi-Agent Reinforcement
-Learning* (`arXiv:2501.01136v1`), proved under standard Lean axioms:
+Learning* (`arXiv:2501.01136v2`), proved under standard Lean axioms:
 
 1. **Constrained extended-input embedding and trajectory identity**:
    `apply_mem_extendedInputSubmodule_self`, `embedOriginalInput`, `embedOriginalInputLinearMap`,
@@ -52,7 +52,7 @@ All declarations below belong to namespace `Papers.arxiv_2501_01136`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`:
+Corresponds to `arXiv:2501.01136v2`:
 * `files/DynamicalSystemSymmetries.tex:49-51`: `embedOriginalInput`,
   `embedOriginalInputLinearMap`, `remark_trajectory_identical_constrained`.
 * `files/DynamicalSystemSymmetries.tex:52-66`, `files/Appendix.tex:55-76`:

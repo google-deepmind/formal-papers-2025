@@ -1,10 +1,12 @@
-# Computing an Optimal Single Machine Schedule with Sequence-Dependent Setup Times Using Shortest Path Computations (`arXiv:2507.20611v1`)
+# Computing an Optimal Single Machine Schedule with Sequence-Dependent Setup Times Using Shortest Path Computations (`arXiv:2507.20611v2`)
 
-Lean 4 formalization of Dominik Leib, Till Heller, and Raphael Kühn, *"Computing an optimal single machine schedule with sequence dependent setup times using shortest path computations"* (`arXiv:2507.20611v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Dominik Leib, Till Heller, and Raphael Kühn, *"Computing an optimal single machine schedule with sequence dependent setup times using shortest path computations"* (`arXiv:2507.20611v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes
 
-The notes below record mathematical and indexing discrepancies identified in the source archive (`arXiv:2507.20611v1`) during formalization.
+The notes below record mathematical and indexing discrepancies identified in the source archive (`arXiv:2507.20611v2`) during formalization.
 
 1. **Case-sensitive `\input` filename in `main.tex` (line 122)**:
    `main.tex` includes `\input{Theoretical_Results}` using PascalCase, whereas the source file in the source archive is named `theoretical_results.tex` in lowercase, causing LaTeX compilation to fail on case-sensitive filesystems.
@@ -20,14 +22,14 @@ The notes below record mathematical and indexing discrepancies identified in the
 - **Title**: *Computing an optimal single machine schedule with sequence dependent setup times using shortest path computations*
 - **Author(s)**: Dominik Leib, Till Heller, Raphael Kühn
 - **Copyright**: Copyright © 2025 Dominik Leib, Till Heller, Raphael Kühn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20611 (`arXiv:2507.20611v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2507.20611 (`arXiv:2507.20611v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Verification
 
-All mathematical definitions, intermediate structural lemmas (Lemmas 3.2(a), 3.2(b), 3.3, and 3.4), the main canonical structure theorem (Theorem 3.1), the layered shortest-path graph reduction and polynomial-time solvability theorem (Corollary 4.1, including constructive DAG shortest paths, clamped vertex/edge bounds, rational optimality, and formal multi-tape Turing machine polynomial-time complexity), and the Section 5 three-color counterexample from `arXiv:2507.20611v1` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Illustrative schematic figures (Figures 1 and 2 in `introduction.tex` and `problem_formulation.tex`) are non-theorem visual illustrations and are outside the mathematical scope.
+All mathematical definitions, intermediate structural lemmas (Lemmas 3.2(a), 3.2(b), 3.3, and 3.4), the main canonical structure theorem (Theorem 3.1), the layered shortest-path graph reduction and polynomial-time solvability theorem (Corollary 4.1, including constructive DAG shortest paths, clamped vertex/edge bounds, rational optimality, and formal multi-tape Turing machine polynomial-time complexity), and the Section 5 three-color counterexample from `arXiv:2507.20611v2` are formalized and verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Illustrative schematic figures (Figures 1 and 2 in `introduction.tex` and `problem_formulation.tex`) are non-theorem visual illustrations and are outside the mathematical scope.
 
 ## Module Map
 
@@ -50,7 +52,7 @@ All mathematical definitions, intermediate structural lemmas (Lemmas 3.2(a), 3.2
 
 ## Theorem & Definition Index
 
-| Paper Reference (`arXiv:2507.20611v1`) | Lean 4 Declaration (`namespace Papers.arxiv_2507_20611`) | Module |
+| Paper Reference (`arXiv:2507.20611v2`) | Lean 4 Declaration (`namespace Papers.arxiv_2507_20611`) | Module |
 |:--- |:--- |:--- |
 | Section 2 (`problem_formulation.tex`) | `Job`, `IsPositiveTemp`, `totalColorChange`, `totalTempChange`, `IsSchedule`, `IsFeasibleSchedule`, `IsOptimalSchedule`, `isOptimalSchedule_min_card_iff`, `exists_isOptimalSchedule_of_feasible` | `Basic.lean` |
 | Section 3 (`theoretical_results.tex`) | `blocks`, `IsInternallySortedInc`, `IsInternallySortedDec`, `IsInternallySorted`, `sortBlockAsc`, `sortBlockDesc` | `Blocks.lean` |

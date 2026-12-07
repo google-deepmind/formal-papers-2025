@@ -1,24 +1,26 @@
-# Formalization of `arXiv:2509.22452v1`
+# Formalization of `arXiv:2509.22452v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Formalization in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of:
 
 > Andrea Rotnitzky, Ezequiel Smucler, and James M. Robins,
 > *A note on the relation between one-step, outcome regression and IPW-type estimators of parameters with the mixed bias property*,
-> `arXiv:2509.22452v1` (2025).
+> `arXiv:2509.22452v2` (2025).
 
 ## Source & Attribution
 
 - **Title**: A note on the relation between one-step, outcome regression and IPW-type estimators of parameters with the mixed bias property
 - **Authors**: Andrea Rotnitzky, Ezequiel Smucler, James M. Robins
 - **Retained Copyright**: Copyright © 2025 the author(s)
-- **Source**: <https://arxiv.org/abs/2509.22452> (`arXiv:2509.22452v1`)
+- **Source**: <https://arxiv.org/abs/2509.22452> (`arXiv:2509.22452v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (see Section 5 of CC BY 4.0 at <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2509_22452.lean` and `Papers/arxiv_2509_22452/**/*.lean`), together with `README.md`, is an AI-generated adaptation translating the mathematical definitions, propositions, and proofs of the preprint into machine-checked Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Overview
 
-This formalization covers all mathematical definitions, algebraic identities, estimator specializations, and asymptotic double-robustness statements in Sections 2–4 of `arXiv:2509.22452v1` (`augmented_note_v6.tex`) under standard Lean axioms:
+This formalization covers all mathematical definitions, algebraic identities, estimator specializations, and asymptotic double-robustness statements in Sections 2–4 of `arXiv:2509.22452v2` (`augmented_note_v6.tex`) under standard Lean axioms:
 
 - **Section 2 (`Papers/arxiv_2509_22452/MixedBias/Defs.lean`, `MixedBias/Asymptotics.lean`, `MixedBias.lean`, & `MixedBias/NonVacuity.lean`)**:
   - Nonparametric statistical models (`IsNonparametricModel`) whose tangent space equals `MeasureTheory.zeroMeanL2 P` and uniqueness of the scalar pathwise influence function (`influenceFunction`).
@@ -39,10 +41,10 @@ This formalization covers all mathematical definitions, algebraic identities, es
 
 ## Formalization Notes
 
-During formalization of `augmented_note_v6.tex` (`arXiv:2509.22452v1`), two minor typographical discrepancies were observed in the compiled source; both are repaired in the main statements and documented with explicit standard-Lean-axiom counterexamples on `Papers.arxiv_2509_22452.cfErratumMeasure ∈ cfStrictOverlapModel`:
+During formalization of `augmented_note_v6.tex` (`arXiv:2509.22452v2`), two minor typographical discrepancies were observed in the compiled source; both are repaired in the main statements and documented with explicit standard-Lean-axiom counterexamples on `Papers.arxiv_2509_22452.cfErratumMeasure ∈ cfStrictOverlapModel`:
 
-1. **Section 2, item 1 (`augmented_note_v6.tex:140`, `arXiv:2509.22452v1`)**: The first line of the three-way identity for $\chi(P)$ writes $\chi(P) = E_P\{m_1(O, b_P)\} + E_P(S_0)$, applying $m_1$ to $b_P \in \mathcal{B}$ rather than $a_P \in \mathcal{A}$ (compare line 130 and Theorem 2(i) of Rotnitzky, Smucler, and Robins, *Biometrika* 108(1), 231–238, 2021). The formalization proves the intended identity $\chi(P) = E_P\{m_1(O, a_P)\} + E_P(S_0)$ in `Papers.arxiv_2509_22452.IsMixedBiasDecomposition.param_eq_integral_m₁_add` and records the counterexample `Papers.arxiv_2509_22452.erratum1_integral_m₁_nuisanceB_ne_counterfactualMeanParam` ($2 \neq 5/4$).
-2. **Section 3 (`augmented_note_v6.tex:220`, `arXiv:2509.22452v1`)**: In the review of Robins et al. (2007) for the counterfactual outcome mean with $O = (A, L, Y)$ and $Z = (A, L)$, line 220 writes $b_P(Z) = A Y / P(A = 1 \mid L)$, whereas Section 2 (line 199) gives the $Z$-measurable inverse-propensity Riesz representer $b_P(Z) = A / P(A = 1 \mid L)$. The formalization uses the line 199 definition in `Papers.arxiv_2509_22452.cfNuisanceB` and documents the outcome-dependence and expectation discrepancy in `Papers.arxiv_2509_22452.erratum2_wrong_nuisanceB_depends_on_outcome` and `Papers.arxiv_2509_22452.erratum2_integral_wrong_nuisanceB_ne_counterfactualMeanParam` ($9/4 \neq 5/4$).
+1. **Section 2, item 1 (`augmented_note_v6.tex:140`, `arXiv:2509.22452v2`)**: The first line of the three-way identity for $\chi(P)$ writes $\chi(P) = E_P\{m_1(O, b_P)\} + E_P(S_0)$, applying $m_1$ to $b_P \in \mathcal{B}$ rather than $a_P \in \mathcal{A}$ (compare line 130 and Theorem 2(i) of Rotnitzky, Smucler, and Robins, *Biometrika* 108(1), 231–238, 2021). The formalization proves the intended identity $\chi(P) = E_P\{m_1(O, a_P)\} + E_P(S_0)$ in `Papers.arxiv_2509_22452.IsMixedBiasDecomposition.param_eq_integral_m₁_add` and records the counterexample `Papers.arxiv_2509_22452.erratum1_integral_m₁_nuisanceB_ne_counterfactualMeanParam` ($2 \neq 5/4$).
+2. **Section 3 (`augmented_note_v6.tex:220`, `arXiv:2509.22452v2`)**: In the review of Robins et al. (2007) for the counterfactual outcome mean with $O = (A, L, Y)$ and $Z = (A, L)$, line 220 writes $b_P(Z) = A Y / P(A = 1 \mid L)$, whereas Section 2 (line 199) gives the $Z$-measurable inverse-propensity Riesz representer $b_P(Z) = A / P(A = 1 \mid L)$. The formalization uses the line 199 definition in `Papers.arxiv_2509_22452.cfNuisanceB` and documents the outcome-dependence and expectation discrepancy in `Papers.arxiv_2509_22452.erratum2_wrong_nuisanceB_depends_on_outcome` and `Papers.arxiv_2509_22452.erratum2_integral_wrong_nuisanceB_ne_counterfactualMeanParam` ($9/4 \neq 5/4$).
 
 ## Module Map
 

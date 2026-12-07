@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: TOM HUTCHCROFT, NICOLAS MONOD, OMER TAMUZ,
    "A fixed-point theorem for face maps, or deletion-tolerant random finite sets",
-   arXiv:2505.21484v1 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
+   arXiv:2505.21484v2 (arXiv:2505.21484), https://arxiv.org/abs/2505.21484, DOI:
    https://doi.org/10.1017/s0305004126101868. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -26,7 +26,7 @@ import Mathlib.Topology.Algebra.Order.Field
 Formalization of Section 2 (`\label{sec:idem}`, lines 183--290), Theorem A
 (`\label{thm:random-sets}`, lines 125--129), and the Section 1 order-only poset generalization
 (lines 131--132) of Tom Hutchcroft, Nicolas Monod, and Omer Tamuz, *A fixed-point theorem for face
-maps, or deletion-tolerant random finite sets*, `arXiv:2505.21484v1` (`arXiv:2505.21484`; compiled
+maps, or deletion-tolerant random finite sets*, `arXiv:2505.21484v2` (`arXiv:2505.21484`; compiled
 source `sums.tex`).
 
 Starting from strictly increasing sequences `IncrSeq k` in `ℕ+` and their bijection

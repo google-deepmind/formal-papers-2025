@@ -1,5 +1,7 @@
 # Independent Set Enumeration in King Graphs by Tensor Network Contractions (`arXiv:2505.12776v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kai Liang, *Independent Set Enumeration in King Graphs by Tensor Network Contractions* (`arXiv:2505.12776v2`, `O4_til.tex`, revision dated 2025-06-23 per the revision note at `O4_til.tex:216` and `SOURCE_LICENSE.txt`).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Adjoint and Duality for Rank-Metric Codes in a Skew Polynomial Framework (`arXiv:2511.05084v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Adjoint and duality for rank-metric codes in a skew polynomial framework*
 by José Gómez-Torrecillas, F. J. Lobillo, Gabriel Navarro, and Paolo Santonastaso (`arXiv:2511.05084v1`).
 

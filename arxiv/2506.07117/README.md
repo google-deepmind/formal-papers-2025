@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2506.07117v1` (Triple-Bregman Balanced Primal-Dual Algorithm)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 **Paper:** Jintao Yu and Hongjin He, *A Triple-Bregman Balanced Primal-Dual Algorithm for Saddle Point Problems*, `arXiv:2506.07117v1` (`TBDA_0605.tex`).

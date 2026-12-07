@@ -11,8 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_18633.MainTheorem
+public import Papers.arxiv_2505_18633.Defs
+public import Papers.arxiv_2505_18633.TestFunctions
+import Papers.arxiv_2505_18633.FlrwScale
+import Papers.arxiv_2505_18633.MainTheorem
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -54,8 +58,8 @@ and 3.2 of Nakamura–Yoshizumi (`arXiv:2505.18633v1`).
 
 ## Source correspondence
 
-* `arXiv:2505.18633v1`, Section 1 (Corollary 1.3 `\label{Cor-3}`, Remark 1.4, Remark 1.5
-  `\label{Rem-5}`) and Section 3 (proof of Corollary 1.3 and Remark 3.2 `\label{Rem-4}`).
+* `arXiv:2505.18633v1`, Section 1 (Corollary 1.3, Remark 1.4, Remark 1.5)
+  and Section 3 (proof of Corollary 1.3 and Remark 3.2).
 
 ## Formalization Notes
 
@@ -63,9 +67,13 @@ and 3.2 of Nakamura–Yoshizumi (`arXiv:2505.18633v1`).
   $\sigma = -1 + 2/n$"; the proof in Section 3 (line 1314, equation `(B4)`) correctly uses
   $2 + n(1 + \sigma) = 0$, i.e., $\sigma = -1 - 2/n$. Both the counterexample at
   $\sigma = -1 + 2/n$ and the repaired identity at $\sigma = -1 - 2/n$ are formalized below.
+* Remark 3.2 (`arXiv:2505.18633v1`, Section 3, lines 1391–1396) prints an equality for
+  $\mathrm{II}'_R$ in expanding de Sitter spacetime omitting $\omega_n$ and using $a^n$ in place
+  of $a^{n/2}$; `deSitter_expanding_obstruction` proves the exact two-sided estimate and the same
+  blow-up limit $\lim_{R \to \infty} R^{-2} (\mathrm{II}'_R)^{1/p'} = +\infty$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_18633
 
@@ -181,128 +189,27 @@ private lemma cor3_nonexistence_of_flrwAsymptoticConditions {n : ℕ} (hn : 1 �
           curvedMassSq c ((m₀ : ℂ) * Complex.I) n (flrwScale n a₀ σ H) q.1 * u q.1 q.2)
         (volume.restrict (Ioi (0 : ℝ) ×ˢ univ)) := by
   rintro ⟨u, hsol, hfps, hMu_int⟩
-  let a_ext : ℝ → ℝ := fun t ↦ flrwScale n a₀ σ H (max 0 t)
-  let M_ext : ℝ → ℝ := fun t ↦ flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H (max 0 t)
-  have ha_eq : ∀ t ≥ 0, a_ext t = flrwScale n a₀ σ H t := fun t ht ↦ by
-    dsimp [a_ext]; rw [max_eq_right ht]
-  have hM_eq : ∀ t ≥ 0, M_ext t = flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H t := fun t ht ↦ by
-    dsimp [M_ext]; rw [max_eq_right ht]
-  have ha_cont : Continuous a_ext :=
-    (flrwScale_contDiff hn hσH).continuousOn.comp_continuous (continuous_const.max continuous_id)
-      fun t ↦ le_max_left 0 t
-  have hM_cont : Continuous M_ext := by
-    have hM_on : ContinuousOn (flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H) (Ici 0) := by
-      rw [show flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H = fun t ↦
-          -(m₀ ^ 2) + σ * ((n : ℝ) * H / (2 * c)) ^ 2 *
-            (1 + (n : ℝ) * (1 + σ) * H * t / 2) ^ (-2 : ℤ) from
-        funext (flrwCurvedMassSq_def n c (-(m₀ ^ 2)) σ H)]
-      refine continuousOn_const.add (continuousOn_const.mul ?_)
-      refine ContinuousOn.zpow₀ ?_ (-2) fun t ht ↦ Or.inl ?_
-      · fun_prop
-      · exact (flrwBase_pos_of_nonneg hn hσH ht).ne'
-    exact hM_on.comp_continuous (continuous_const.max continuous_id) fun t ↦ le_max_left 0 t
-  have hchar_eq : ∀ t ≥ 0, charRadius c a_ext r₀ t = charRadius c (flrwScale n a₀ σ H) r₀ t := by
-    intro t ht
-    rw [charRadius_def, charRadius_def]
-    congr 1
-    refine intervalIntegral.integral_congr fun s hs ↦ ?_
-    rw [uIcc_of_le ht] at hs
-    rw [ha_eq s hs.1]
-  have hB_eq : ∀ t > 0, nlkgCoeffB n lam p c r₀ a_ext t =
-      nlkgCoeffB n lam p c r₀ (flrwScale n a₀ σ H) t := by
-    intro t ht
-    rw [nlkgCoeffB_def, nlkgCoeffB_def, ha_eq t ht.le, hchar_eq t ht.le]
-  have hS_eq : initialDataThreshold n lam p c r₀ θ N a_ext M_ext =
-      initialDataThreshold n lam p c r₀ θ N
-        (flrwScale n a₀ σ H) (flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H) := by
-    rw [initialDataThreshold_def, initialDataThreshold_def]
-    congr 1; ext y
-    simp only [Set.mem_range, Subtype.exists, Set.mem_Ioi]
-    constructor <;> rintro ⟨t, ht, rfl⟩ <;> refine ⟨t, ht, ?_⟩
-    · rw [hM_eq t ht.le, hB_eq t ht]
-    · rw [← hM_eq t ht.le, ← hB_eq t ht]
-  have hasymp_ext : FlrwAsymptoticConditions n lam p c r₀ θ N a_ext M_ext := by
-    obtain ⟨h1, h2, h3, h4, h5⟩ := hasymp
-    refine ⟨fun t ht ↦ ?_, fun t ht ↦ ?_, ?_, ?_, ?_⟩
-    · rw [hM_eq t ht]; exact h1 t ht
-    · rw [hM_eq t ht]; exact h2 t ht
-    · have hcongr : (Set.range fun t : Ioi (0 : ℝ) ↦
-          Real.exp (-c * N * t.1) *
-            ((N ^ 2 + M_ext t.1) / ((1 - θ) * nlkgCoeffB n lam p c r₀ a_ext t.1)) ^
-              (1 / (p - 1))) =
-          Set.range fun t : Ioi (0 : ℝ) ↦
-            Real.exp (-c * N * t.1) *
-              ((N ^ 2 + flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H t.1) /
-                ((1 - θ) * nlkgCoeffB n lam p c r₀ (flrwScale n a₀ σ H) t.1)) ^
-                (1 / (p - 1)) := by
-        ext y; simp only [Set.mem_range, Subtype.exists, Set.mem_Ioi]
-        constructor <;> rintro ⟨t, ht, rfl⟩ <;> refine ⟨t, ht, ?_⟩
-        · rw [hM_eq t ht.le, hB_eq t ht]
-        · rw [← hM_eq t ht.le, ← hB_eq t ht]
-      rw [hcongr]; exact h3
-    · have hev : (fun R ↦ R ^ (-2 : ℝ) * testDecayTerm1 n c r₀ a_ext R ^ (1 / (p / (p - 1))))
-          =ᶠ[Filter.atTop]
-          fun R ↦ R ^ (-2 : ℝ) *
-            testDecayTerm1 n c r₀ (flrwScale n a₀ σ H) R ^ (1 / (p / (p - 1))) := by
-        filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
-        rw [testDecayTerm1_def, testDecayTerm1_def]
-        congr 3
-        refine intervalIntegral.integral_congr fun t ht ↦ ?_
-        rw [uIcc_of_le (by linarith : R / 2 ≤ R)] at ht
-        have ht0 : 0 ≤ t := le_trans (by positivity) ht.1
-        rw [hchar_eq t ht0, ha_eq t ht0]
-      rw [tendsto_congr' hev]; exact h4
-    · have hev :
-          (fun R ↦ R ^ (-2 : ℝ) * testDecayTerm2 n c r₀ (p / (p - 1)) a_ext R ^ (1 / (p / (p - 1))))
-          =ᶠ[Filter.atTop]
-          fun R ↦ R ^ (-2 : ℝ) *
-            testDecayTerm2 n c r₀ (p / (p - 1)) (flrwScale n a₀ σ H) R ^ (1 / (p / (p - 1))) := by
-        filter_upwards [eventually_ge_atTop (0 : ℝ)] with R hR
-        rw [testDecayTerm2_def, testDecayTerm2_def]
-        congr 2
-        refine intervalIntegral.integral_congr fun t ht ↦ ?_
-        rw [uIcc_of_le hR] at ht
-        rw [hchar_eq t ht.1, ha_eq t ht.1]
-      rw [tendsto_congr' hev]; exact h5
-  have hsol_ext : IsWeakGlobalNLKGSolution c lam p a_ext (fun t ↦ (M_ext t : ℂ)) u u₀ u₁ := by
-    refine ⟨hsol.1, ?_, fun ψ hψ_c hψ_comp ↦ ?_⟩
-    · refine hsol.2.1.congr ?_
-      filter_upwards [ae_restrict_mem (measurableSet_Ici.prod MeasurableSet.univ)] with q hq
-      dsimp only [Function.uncurry]
-      rw [ha_eq q.1 hq.1]
-    · have h := hsol.2.2 ψ hψ_c hψ_comp
-      have hcongr :
-          (∫ t in Ioi (0 : ℝ), ∫ x : Space n,
-            u t x * (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv (fun s ↦ ψ s x)) t : ℝ) : ℂ) -
-              (((flrwScale n a₀ σ H t)⁻¹ ^ 2 : ℝ) : ℂ) * (Δ (ψ t) x : ℂ) +
-              curvedMassSq c ((m₀ : ℂ) * Complex.I) n (flrwScale n a₀ σ H) t * (ψ t x : ℂ))) =
-          ∫ t in Ioi (0 : ℝ), ∫ x : Space n,
-            u t x * (((c⁻¹ ^ 2 : ℝ) : ℂ) * ((deriv (deriv (fun s ↦ ψ s x)) t : ℝ) : ℂ) -
-              (((a_ext t)⁻¹ ^ 2 : ℝ) : ℂ) * (Δ (ψ t) x : ℂ) +
-              (M_ext t : ℂ) * (ψ t x : ℂ)) := by
-        refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
-        rw [ha_eq t ht.le, hM_eq t ht.le,
-          curvedMassSq_flrwScale_imag_eq hn ha₀ hc.ne' hσH ht.le]
-      have hcongr2 :
-          (∫ t in Ioi (0 : ℝ), ∫ x : Space n,
-            ((-lam * (flrwScale n a₀ σ H t) ^ (-((n : ℝ) * (p - 1) / 2)) *
-              ‖u t x‖ ^ p : ℝ) : ℂ) * (ψ t x : ℂ)) =
-          ∫ t in Ioi (0 : ℝ), ∫ x : Space n,
-            ((-lam * (a_ext t) ^ (-((n : ℝ) * (p - 1) / 2)) *
-              ‖u t x‖ ^ p : ℝ) : ℂ) * (ψ t x : ℂ) := by
-        refine setIntegral_congr_fun measurableSet_Ioi fun t ht ↦ ?_
-        rw [ha_eq t ht.le]
-      rwa [hcongr, hcongr2] at h
-  have hfps_ext : HasFinitePropagationSpeed c a_ext r₀ u := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi, hfps] with t ht0 hft
-    filter_upwards [hft] with x hx hlt
-    exact hx (by rwa [← hchar_eq t ht0.le])
+  have ha_cont : ContinuousOn (flrwScale n a₀ σ H) (Ici 0) :=
+    (flrwScale_contDiff hn hσH).continuousOn
+  have hM_cont : ContinuousOn (flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H) (Ici 0) := by
+    rw [show flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H = fun t ↦
+        -(m₀ ^ 2) + σ * ((n : ℝ) * H / (2 * c)) ^ 2 *
+          (1 + (n : ℝ) * (1 + σ) * H * t / 2) ^ (-2 : ℤ) from
+      funext (flrwCurvedMassSq_def n c (-(m₀ ^ 2)) σ H)]
+    refine continuousOn_const.add (continuousOn_const.mul ?_)
+    refine ContinuousOn.zpow₀ ?_ (-2) fun t ht ↦ Or.inl ?_
+    · fun_prop
+    · exact (flrwBase_pos_of_nonneg hn hσH ht).ne'
+  have hsol' : IsWeakGlobalNLKGSolution c lam p (flrwScale n a₀ σ H)
+      (fun t ↦ (flrwCurvedMassSq n c (-(m₀ ^ 2)) σ H t : ℂ)) u u₀ u₁ := by
+    refine isWeakGlobalNLKGSolution_congr_Msq (fun t ht ↦ ?_) hsol
+    exact curvedMassSq_flrwScale_imag_eq hn ha₀ hc.ne' hσH ht.le
   refine nonexistence_global_weak_nlkg_solution hn hc hlam hp hr₀ hθ0 hθ1 hN
-    ha_cont (fun t ht ↦ by rw [ha_eq t ht]; exact flrwScale_pos hn ha₀ hσH ht)
-    hM_cont hu₀ hu₁ hsupp₁ hasymp_ext (by rwa [hS_eq]) hw₁ ⟨u, hsol_ext, hfps_ext, ?_⟩
+    ha_cont (fun t ht ↦ flrwScale_pos hn ha₀ hσH ht)
+    hM_cont hu₀ hu₁ hsupp₁ hasymp hS_lt hw₁ ⟨u, hsol', hfps, ?_⟩
   refine hMu_int.congr ?_
   filter_upwards [ae_restrict_mem (measurableSet_Ioi.prod MeasurableSet.univ)] with q hq
-  rw [hM_eq q.1 hq.1.le, curvedMassSq_flrwScale_imag_eq hn ha₀ hc.ne' hσH hq.1.le]
+  rw [curvedMassSq_flrwScale_imag_eq hn ha₀ hc.ne' hσH hq.1.le]
 
 /-! ### Corollary 1.3: Nonexistence of global weak solutions in FLRW spacetimes -/
 
@@ -336,7 +243,7 @@ theorem cor3_nonexistence_case1 {n : ℕ} (hn : 1 ≤ n)
 
 /-- **Corollary 1.3 (2)**: Nonexistence of global weak solutions in the expanding
 FLRW regime $H > 0$, $-1 < \sigma < \infty$, $m = i m_0$, with $N$ and $p$ satisfying
-`\eqref{Cor-3-2-p}`. -/
+`(1.21)`. -/
 theorem cor3_nonexistence_case2 {n : ℕ} (hn : 1 ≤ n)
     {c lam p r₀ θ a₀ σ H m₀ N : ℝ} {u₀ u₁ : Space n → ℂ}
     (hc : 0 < c) (hlam : 0 < lam) (hp : 1 < p) (hr₀ : 0 < r₀)
@@ -407,7 +314,7 @@ theorem cor3_nonexistence_case3 {n : ℕ} (hn : 1 ≤ n)
     (flrw_case3_satisfies hn hlam hp hc hr₀ hθ1 ha₀ hH hσ hN hp_lt) hS_lt hw₁
 
 /-- **Corollary 1.3**: Combined nonexistence theorem for global weak solutions
-of `\eqref{Cauchy}` under the FLRW scale factor `(Def-a)` and curved mass `(Def-M)` across
+of `(1.4)` under the FLRW scale factor `(1.16)` and curved mass `(1.3)` across
 regimes (1), (2), and (3). -/
 theorem cor3_nonexistence_flrw {n : ℕ} (hn : 1 ≤ n)
     {c lam p r₀ θ a₀ σ H m₀ N : ℝ} {u₀ u₁ : Space n → ℂ}
@@ -639,7 +546,7 @@ theorem cor3CriticalExp_erratum_counterexample :
 
 /-- **Remark 1.5**: The initial-velocity and initial-mass assumptions of
 Corollary 1.3 (`w₁ ≥ c N w₀` and `w₀ > S`) are weaker than (implied by) the conditions
-`\eqref{Rem-5-100}` and `\eqref{Rem-5-200}` in Nakamura–Yoshizumi (*J. Math. Phys.* 66, 2025,
+`(1.23)` and `(1.24)` in Nakamura–Yoshizumi (*J. Math. Phys.* 66, 2025,
 Corollary 1.2). -/
 theorem cor3_threshold_weaker_than_jmp2025 {n : ℕ} {lam p c r₀ θ a₀ N w₀ w₁ : ℝ}
     {a MsqReal : ℝ → ℝ}
@@ -779,13 +686,13 @@ theorem deSitter_curvedMass_characterization {n : ℕ} {lam p c r₀ θ a₀ H m
 
 /-- **Remark 3.2 (expanding de Sitter obstruction)**: In expanding de Sitter
 spacetime ($H > 0$, $\sigma = -1$), for every $1 < p < \infty$:
-1. $\mathrm{III}'_R = 0$ for all $R > 2(r_0 + c/(a_0 H))$, so `\eqref{Thm-2-Assume-2}` holds;
+1. $\mathrm{III}'_R = 0$ for all $R > 2(r_0 + c/(a_0 H))$, so `(1.13)` holds;
 2. for all $R \ge 2(r_0 + c/(a_0 H))$,
    $$\omega_n r_0^n \frac{2 a_0^{n/2} e^{nHR/2}(1 - e^{-nHR/4})}{nH} \le \mathrm{II}'_R \le
      \omega_n \left(r_0 + \frac{c}{a_0 H}\right)^n
      \frac{2 a_0^{n/2} e^{nHR/2}(1 - e^{-nHR/4})}{nH},$$
    and hence $\lim_{R \to \infty} R^{-2} (\mathrm{II}'_R)^{1/p'} = +\infty$, so
-   `\eqref{Thm-2-Assume-1}` fails. -/
+   `(1.12)` fails. -/
 theorem deSitter_expanding_obstruction {n : ℕ} {c r₀ a₀ H p : ℝ}
     (hn : 1 ≤ n) (hc : 0 < c) (hr₀ : 0 < r₀) (ha₀ : 0 < a₀) (hH : 0 < H) (hp : 1 < p) :
     let a := flrwScale n a₀ (-1) H
@@ -980,9 +887,9 @@ theorem deSitter_expanding_obstruction {n : ℕ} {c r₀ a₀ H p : ℝ}
 /-- **Remark 3.2 (contracting de Sitter obstruction)**: In contracting de Sitter
 spacetime ($H < 0$, $\sigma = -1$), for every $1 < p < \infty$:
 1. $\mathrm{II}'_R \le \omega_n a_0^{n/2} (R/2) R^n e^{n H R / 4}$ for sufficiently large $R$, so
-   $\lim_{R \to \infty} R^{-2} (\mathrm{II}'_R)^{1/p'} = 0$ and `\eqref{Thm-2-Assume-1}` holds;
+   $\lim_{R \to \infty} R^{-2} (\mathrm{II}'_R)^{1/p'} = 0$ and `(1.12)` holds;
 2. $\lim_{R \to \infty} R^{-2} (\mathrm{III}'_R)^{1/p'} = +\infty$ across all three regimes
-   $n/2 - 2p' > 0$, $n/2 - 2p' < 0$, and $n/2 - 2p' = 0$, so `\eqref{Thm-2-Assume-2}` fails. -/
+   $n/2 - 2p' > 0$, $n/2 - 2p' < 0$, and $n/2 - 2p' = 0$, so `(1.13)` fails. -/
 theorem deSitter_contracting_obstruction {n : ℕ} {c r₀ a₀ H p : ℝ}
     (hn : 1 ≤ n) (hc : 0 < c) (hr₀ : 0 < r₀) (ha₀ : 0 < a₀) (hH : H < 0) (hp : 1 < p) :
     let a := flrwScale n a₀ (-1) H

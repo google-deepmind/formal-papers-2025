@@ -1,5 +1,7 @@
 # Moerdijk Hopf Algebras of Decorated Rooted Forests (`arXiv:2508.18658v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Loïc Foissy, Xiao-Song Peng, Yunzhou Xie, and Yi Zhang, *"Moerdijk Hopf algebras of decorated rooted forests: an operated algebra approach"*, [`arXiv:2508.18658v1`](https://arxiv.org/abs/2508.18658) (`MHopfalgebra-26Aug26.tex`).
 
 ## Source & Attribution
@@ -10,17 +12,18 @@ Lean 4 formalization of Loïc Foissy, Xiao-Song Peng, Yunzhou Xie, and Yi Zhang,
 - **Source**: https://arxiv.org/abs/2508.18658 (`arXiv:2508.18658v1`); arXiv math.RA
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
 - All declarations in `Papers.arxiv_2508_18658` are proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). No extra axioms or external literature axioms are introduced.
-- Every compiled definition, construction, lemma, proposition, theorem, corollary, remark, and worked example in `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`) is formalized cleanly in `Papers/arxiv-2508.18658/` (excluding purely expository literature citations such as Remark 2.5(b) on Moerdijk's Hopf operads).
+- Every compiled definition, construction, lemma, proposition, theorem, corollary, remark, and worked example in `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`) is formalized cleanly in `Papers/arxiv_2508_18658/` (excluding purely expository literature citations such as Remark 2.5(b) on Moerdijk's Hopf operads).
 - Ten source statement/example discrepancies—covering the induced-subforest count in Remark 2.12(b), example matrices/sums in Section 2.5, nilpotent nonzero parameters in Remark 3.4, single-operator ranges vs. $\Omega$-operated coideals in Proposition 4.5, the omitted $\varepsilon_H(f(x)) = 0$ hypothesis in Theorem 4.6(1), and the $X = \emptyset$ case in Remark 4.10—are formalized with explicit counterexamples, sharp characterizations, and repaired theorems; see [Formalization Notes](#formalization-notes).
 
 ## Module Architecture
 
-- [`Papers/arxiv-2508.18658.lean`](Papers/arxiv_2508_18658/) — root export importing all fifteen modules of `Papers.arxiv_2508_18658`.
+The fifteen modules of `Papers.arxiv_2508_18658` reside under [`Papers/arxiv_2508_18658/`](Papers/arxiv_2508_18658/):
+
 - [`DecoratedForests.lean`](Papers/arxiv_2508_18658/DecoratedForests.lean) — decorated planar rooted trees `DecoratedTree` (`IsInternalOmegaTree`, equivalence to `PaperLib`'s `OrderedTree`), free concatenation monoid `DecoratedForest`, depth filtration, weight grading, free algebra `MoerdijkBialg R μ X Ω`, grafting operators `graftOp`, and universal operated evaluators (`evalForestMonoid`, `evalForestAlg`).
 - [`OperatedHopf.lean`](Papers/arxiv_2508_18658/OperatedHopf.lean) — Cartier–Quillen, symmetric, and Connes–Kreimer 1-cocycles (with note on expository Remark 2.5(b)); Goncharov Rota–Baxter operators on cocommutative Hopf algebras (proving the antipode is a Rota–Baxter operator); `OperatedMonoid`, `OperatedAlgebra`, `OperatedBialgHom`, `OperatedBialgEquiv`, and `IsCocycleBialgebra` (with `R[X]` witness and `IsSingleOperatedCoideal` vs. `IsOmegaOperatedCoideal` coideal results).
 - [`CocycleBialgebra.lean`](Papers/arxiv_2508_18658/CocycleBialgebra.lean) — free operated monoid/algebra equivalences on forests, recursive deformed coproduct $\Delta_\mu$ (`comulMoerdijkAlgHom`) and counit $\varepsilon_{\mathrm{RT}}$ (`counitMoerdijkAlgHom`), cocommutative $\Omega$-cocycle bialgebra structure on `MoerdijkBialg`, all four coproduct examples, and Proposition 4.5 counterexamples (`not_isOmegaOperatedCoideal_range_graftOp`, `counterexample_range_op_not_omegaOperatedCoideal`).

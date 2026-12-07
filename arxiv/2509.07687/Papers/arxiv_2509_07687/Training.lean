@@ -28,10 +28,12 @@ Formalizes Section 3 (Subsections 3.1–3.3) and the supervised/operator error f
 Section 4.1–4.2 of Sebastian Schaffer and Lukas Exl, *Physics-informed low-rank neural operators
 with application to parametric elliptic PDEs* (`arXiv:2509.07687v1`), scoped inside
 `Papers.arxiv_2509_07687`:
-1. **B-spline sampling (`Section 3.1`)**: clamped uniform `univariateBSpline`, Cox–de Boor
-   sparsity (`≤ K`), `tensorBSplineBasis` and `evalBSplineAnsatz` on `closedBox lo hi`,
-   multivariate sparsity (`≤ K ^ d`), basis-dimension formulas, convex-hull and Darcy `(1 / 5, 1)`
-   bounds, sharpness of `max |a| |b|`, Borel measurability, and the $L^\infty(\Omega)$ bound.
+1. **B-spline sampling (`Section 3.1`)**: clamped uniform `univariateBSpline` and exterior
+   equidistant ghost-knot `ghostUnivariateBSpline`, Cox–de Boor sparsity (`≤ K`),
+   `tensorBSplineBasis` / `ghostTensorBSplineBasis` and `evalBSplineAnsatz` /
+   `evalGhostBSplineAnsatz` on `closedBox lo hi`, multivariate sparsity (`≤ K ^ d`),
+   basis-dimension formulas, convex-hull and Darcy `(1 / 5, 1)` bounds, sharpness of `max |a| |b|`,
+   Borel measurability, and the $L^\infty(\Omega)$ bound.
 2. **Sensor standardization & Welford's algorithm (`Section 3.2`)**: `sensorMean` and `sensorVar`
    instantiating `NeuralNetwork.coordMean` / `NeuralNetwork.coordVar` (and linked to
    `ProbabilityTheory.sampleMean` / `ProbabilityTheory.sampleVariance`), `sensorM2`,
@@ -44,11 +46,17 @@ with application to parametric elliptic PDEs* (`arXiv:2509.07687v1`), scoped ins
 ## Main declarations
 
 * `univariateBSpline`, `sum_univariateBSpline_eq_one`, `card_support_univariateBSpline_le`,
-  `closedBox`, `tensorBSplineBasis`, `evalBSplineAnsatz`, `card_tensorBSpline_index`,
+  `ghostUniformKnot`, `ghostUnivariateBSpline`, `sum_ghostUnivariateBSpline_eq_one_Ico`,
+  `sum_ghostUnivariateBSpline_eq_one`, `card_support_ghostUnivariateBSpline_le`,
+  `closedBox`, `tensorBSplineBasis`, `evalBSplineAnsatz`, `ghostTensorBSplineBasis`,
+  `evalGhostBSplineAnsatz`, `card_tensorBSpline_index`,
   `card_tensorBSpline_index_isotropic`, `figure1_bspline_basis_card`,
   `section4_source_bspline_basis_card`, `section4_darcy_bspline_basis_card`,
   `sum_tensorBSplineBasis_eq_one`, `card_support_tensorBSplineBasis_le`,
+  `sum_ghostTensorBSplineBasis_eq_one`, `card_support_ghostTensorBSplineBasis_le`,
   `evalBSplineAnsatz_mem_Icc`, `abs_evalBSplineAnsatz_le_max`, `eLpNorm_top_evalBSplineAnsatz_le`,
+  `evalGhostBSplineAnsatz_mem_Icc`, `abs_evalGhostBSplineAnsatz_le_max`,
+  `eLpNorm_top_evalGhostBSplineAnsatz_le`, `evalGhostBSplineAnsatz_mem_Ioo_darcy`,
   `lt_evalBSplineAnsatz_of_forall_lt`, `evalBSplineAnsatz_mem_Ioo_darcy`,
   `evalBSplineAnsatz_const`, `exists_abs_evalBSplineAnsatz_eq_max`
 * `sensorMean`, `sensorM2`, `sensorVar`, `standardizeSensor`, `sensorMean_standardizeSensor`,
@@ -64,33 +72,38 @@ with application to parametric elliptic PDEs* (`arXiv:2509.07687v1`), scoped ins
 ## Source correspondence
 
 `main_arxiv.tex` (`arXiv:2509.07687v1`):
-* **Section 3.1 (`lines 242–258`), Section 4 (`lines 288, 425–437`)**:
-  `univariateBSpline`, `card_support_univariateBSpline_le`, `tensorBSplineBasis`,
-  `evalBSplineAnsatz`, `card_tensorBSpline_index`, `card_tensorBSpline_index_isotropic`,
-  `figure1_bspline_basis_card`, `section4_source_bspline_basis_card`,
-  `section4_darcy_bspline_basis_card`, `card_support_tensorBSplineBasis_le`,
-  `eLpNorm_top_evalBSplineAnsatz_le`, `evalBSplineAnsatz_mem_Ioo_darcy`.
-* **Section 3.2 (`lines 259–261`)**: `sensorMean`, `sensorVar`, `standardizeSensor`,
+* **Section 3.1 (`main_arxiv.tex:242–258`), Section 4 (`main_arxiv.tex:288, 425–437`)**:
+  `univariateBSpline`, `ghostUnivariateBSpline`, `card_support_univariateBSpline_le`,
+  `card_support_ghostUnivariateBSpline_le`, `tensorBSplineBasis`, `ghostTensorBSplineBasis`,
+  `evalBSplineAnsatz`, `evalGhostBSplineAnsatz`, `card_tensorBSpline_index`,
+  `card_tensorBSpline_index_isotropic`, `figure1_bspline_basis_card`,
+  `section4_source_bspline_basis_card`, `section4_darcy_bspline_basis_card`,
+  `card_support_tensorBSplineBasis_le`, `eLpNorm_top_evalBSplineAnsatz_le`,
+  `evalBSplineAnsatz_mem_Ioo_darcy`.
+* **Section 3.2 (`main_arxiv.tex:259–261`)**: `sensorMean`, `sensorVar`, `standardizeSensor`,
   `sensorMean_standardizeSensor`, `sensorVar_standardizeSensor`, `WelfordState`, `welfordList`,
   `welfordFin`, `welfordFin_m2_div`, `welfordList_append_eq_merge`.
-* **Section 3.3 (`lines 262–282`) & Section 4.1–4.2 (`\label{eq:loss-fn-fitting}`, `lines
-  296–366`)**: `batchPDELoss`, `batchBoundaryLoss`,
-  `batchPILoss`, `batchPILoss_eq_zero_iff`, `isMinOn_batchPILoss_of_exact`, `penaltySchedule`,
-  `batchFittingMSE`, `batchFittingRMSE`, `empiricalOperatorL2Error`,
-  `empiricalOperatorL2Error_triangle`.
+* **Section 3.3 (`main_arxiv.tex:262–282`) & Section 4.1–4.2 (`main_arxiv.tex:296–366`)**:
+  `batchPDELoss`, `batchBoundaryLoss`, `batchPILoss`, `batchPILoss_eq_zero_iff`,
+  `isMinOn_batchPILoss_of_exact`, `penaltySchedule`, `batchFittingMSE`, `batchFittingRMSE`,
+  `empiricalOperatorL2Error`, `empiricalOperatorL2Error_triangle`.
 
 ## Formalization notes
 
-* **Section 3.1 (`lines 251–254`)**: Line 251 writes $(r_i + K)^d$ while line 253 sums over
+* **Section 3.1 (`main_arxiv.tex:251–254`)**: Line 251 writes $(r_i + K)^d$ while line 253 sums over
   per-axis knot counts $r_1, \dots, r_d$; we formalize both $\prod_{j=1}^d (r_j + K)$ and
-  $(r_0 + K)^d$. Clamped B-splines of order $K$ on $r$ interior knots repeat each endpoint with
-  multiplicity $K$ ($r + 2K$ knots, yielding $r + K$ basis functions as in Figure 1).
-* **Section 3.3 (`line 274`)**: The displayed loss $J_{\mathrm{PDE}}$ prints unbound $f_i(\vec{x})$
-  inside the sum over $y \in \vec{Y}_i$; following $\mathcal{L}(u) = f$ in $\Omega$, `batchPDELoss`
-  evaluates `f i` at `y = Y i m`.
+  $(r_0 + K)^d$. For $r$ interior equidistant knots on $[a, b]$ and order $K \ge 1$, both
+  exterior equidistant ghost knots (`ghostUniformKnot` / `ghostUnivariateBSpline`, with $K - 1$
+  exterior ghost knots on each side, i.e. $2(K - 1) = K + 1$ total ghost knots at $K = 3$) and
+  clamped repeated-endpoint knots (`univariateBSpline`, repeating $a$ and $b$ with multiplicity $K$)
+  yield $r + 2K$ total knots and $r + K$ basis functions with the same partition-of-unity,
+  $\le K$ Cox–de Boor sparsity, $L^\infty$ convex-hull, and Darcy $(0.2, 1)$ coefficient bounds.
+* **Section 3.3 (`main_arxiv.tex:274`)**: The displayed loss $J_{\mathrm{PDE}}$ prints unbound
+  $f_i(\vec{x})$ inside the sum over $y \in \vec{Y}_i$; following $\mathcal{L}(u) = f$ in $\Omega$,
+  `batchPDELoss` evaluates `f i` at `y = Y i m`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07687
 
@@ -107,7 +120,7 @@ noncomputable def univariateBSpline (r K : ℕ) (a b : ℝ) (i : Fin (r + K)) (t
 theorem univariateBSpline_def (r K : ℕ) (a b : ℝ) (i : Fin (r + K)) (t : ℝ) :
     univariateBSpline r K a b i t =
       BSpline.clampedBasis (BSpline.clampedUniformKnot (r + K - 1) (K - 1) a b)
-        (K - 1) (r + K - 1) i.val t := rfl
+        (K - 1) (r + K - 1) i.val t  := by rfl
 
 /-- Nonnegativity of `univariateBSpline` across all `t : ℝ` whenever `a ≤ b`. -/
 theorem univariateBSpline_nonneg {r K : ℕ} {a b : ℝ} (hab : a ≤ b) (i : Fin (r + K)) (t : ℝ) :
@@ -198,6 +211,175 @@ theorem card_support_univariateBSpline_le {r K : ℕ} (hK : 1 ≤ K) {a b : ℝ}
           hIco.2.trans_le (BSpline.clampedUniformKnot_mem_Icc n p hab.le (i.val + p + 1)).2⟩
       rw [hemp]; exact Nat.zero_le K
 
+/-- Exterior equidistant ghost-knot sequence on `[a, b]` for order `K` (`1 ≤ K`) and `r`
+equidistant interior knots (`k (K - 1) = a`, `k (r + K) = b`, with `K - 1` exterior equidistant
+ghost knots below `a` and `K - 1` above `b`, `r + 2 * K` knots in total; `main_arxiv.tex:251`). -/
+noncomputable def ghostUniformKnot (r K : ℕ) (a b : ℝ) (j : ℕ) : ℝ :=
+  a + ((j : ℝ) - ((K - 1 : ℕ) : ℝ)) / ((r + 1 : ℕ) : ℝ) * (b - a)
+
+theorem ghostUniformKnot_def (r K : ℕ) (a b : ℝ) (j : ℕ) :
+    ghostUniformKnot r K a b j =
+      a + ((j : ℝ) - ((K - 1 : ℕ) : ℝ)) / ((r + 1 : ℕ) : ℝ) * (b - a)  := by rfl
+
+theorem strictMono_ghostUniformKnot (r K : ℕ) {a b : ℝ} (hab : a < b) :
+    StrictMono (ghostUniformKnot r K a b) := by
+  intro i j hij
+  simp only [ghostUniformKnot_def]
+  have hba : 0 < b - a := sub_pos.mpr hab
+  have hden : (0 : ℝ) < ((r + 1 : ℕ) : ℝ) := by positivity
+  have hij' : (i : ℝ) < (j : ℝ) := Nat.cast_lt.mpr hij
+  gcongr
+
+theorem monotone_ghostUniformKnot (r K : ℕ) {a b : ℝ} (hab : a ≤ b) :
+    Monotone (ghostUniformKnot r K a b) := by
+  rcases eq_or_lt_of_le hab with rfl | hlt
+  · intro i j _; simp [ghostUniformKnot_def]
+  · exact (strictMono_ghostUniformKnot r K hlt).monotone
+
+theorem ghostUniformKnot_left_endpoint (r K : ℕ) (a b : ℝ) :
+    ghostUniformKnot r K a b (K - 1) = a := by
+  simp [ghostUniformKnot_def]
+
+theorem ghostUniformKnot_right_endpoint (r : ℕ) {K : ℕ} (hK : 1 ≤ K) (a b : ℝ) :
+    ghostUniformKnot r K a b (r + K) = b := by
+  have hle : K - 1 ≤ r + K := by omega
+  have hsub : ((r + K : ℕ) : ℝ) - ((K - 1 : ℕ) : ℝ) = ((r + 1 : ℕ) : ℝ) := by
+    have hnat : r + K - (K - 1) = r + 1 := by omega
+    rw [← Nat.cast_sub hle, hnat]
+  rw [ghostUniformKnot_def, hsub, div_self (by positivity), one_mul]
+  ring
+
+/-- Univariate exterior equidistant ghost-knot B-spline basis function of order `K`
+(degree `K - 1`) on `r` equidistant interior knots over `[a, b]` (`main_arxiv.tex:251`). -/
+noncomputable def ghostUnivariateBSpline (r K : ℕ) (a b : ℝ) (i : Fin (r + K)) (t : ℝ) : ℝ :=
+  BSpline.basis (ghostUniformKnot r K a b) (K - 1) i.val t
+
+theorem ghostUnivariateBSpline_def (r K : ℕ) (a b : ℝ) (i : Fin (r + K)) (t : ℝ) :
+    ghostUnivariateBSpline r K a b i t =
+      BSpline.basis (ghostUniformKnot r K a b) (K - 1) i.val t  := by rfl
+
+theorem ghostUnivariateBSpline_nonneg {r K : ℕ} {a b : ℝ} (hab : a ≤ b)
+    (i : Fin (r + K)) (t : ℝ) : 0 ≤ ghostUnivariateBSpline r K a b i t :=
+  BSpline.basis_nonneg (monotone_ghostUniformKnot r K hab) (K - 1) i.val t
+
+theorem ghostUnivariateBSpline_le_one {r K : ℕ} {a b : ℝ} (hab : a ≤ b)
+    (i : Fin (r + K)) (t : ℝ) : ghostUnivariateBSpline r K a b i t ≤ 1 :=
+  BSpline.basis_le_one (monotone_ghostUniformKnot r K hab) (K - 1) i.val t
+
+/-- Half-open partition of unity `[a, b)` for `ghostUnivariateBSpline` of any order `1 ≤ K`. -/
+theorem sum_ghostUnivariateBSpline_eq_one_Ico {r K : ℕ} (hK : 1 ≤ K) {a b : ℝ} (hab : a < b)
+    {t : ℝ} (ht : t ∈ Set.Ico a b) :
+    ∑ i : Fin (r + K), ghostUnivariateBSpline r K a b i t = 1 := by
+  let g : ℕ → ℝ := fun j ↦ BSpline.basis (ghostUniformKnot r K a b) (K - 1) j t
+  have hk_mono := monotone_ghostUniformKnot r K hab.le
+  have hkp : ghostUniformKnot r K a b (K - 1) = a := ghostUniformKnot_left_endpoint r K a b
+  have hkn : ghostUniformKnot r K a b (r + K) = b := ghostUniformKnot_right_endpoint r hK a b
+  have hsum := BSpline.sum_basis_fin_eq_one hk_mono (p := K - 1) (n := r + K - 1) (by omega)
+    (by rwa [hkp, show r + K - 1 + 1 = r + K by omega, hkn])
+  have hn : r + K - 1 + 1 = r + K := by omega
+  change ∑ i : Fin (r + K - 1 + 1), g i.val = 1 at hsum
+  change ∑ i : Fin (r + K), g i.val = 1
+  rw [Fin.sum_univ_eq_sum_range g (r + K - 1 + 1), hn] at hsum
+  rwa [Fin.sum_univ_eq_sum_range g (r + K)]
+
+private theorem basis_at_knot_eq_zero_of_strictMono {k : ℕ → ℝ} (hk : StrictMono k) :
+    ∀ {p : ℕ}, 1 ≤ p → ∀ {m j : ℕ}, m ≤ j → BSpline.basis k p j (k m) = 0
+  | 0, hp, _, _, _ => absurd hp (by decide)
+  | 1, _, m, j, hmj => by
+    rw [BSpline.basis_succ_apply]
+    have hne1 : k (j + 1) ≠ k j := (hk (Nat.lt_succ_self j)).ne'
+    have hne2 : k (j + 2) ≠ k (j + 1) := (hk (Nat.lt_succ_self (j + 1))).ne'
+    rw [ite_eq_right hne1, ite_eq_right hne2]
+    have hright : BSpline.basis k 0 (j + 1) (k m) = 0 := by
+      rw [BSpline.basis_zero_apply, ite_eq_right]
+      intro ⟨hle, _⟩
+      exact absurd (hk (show m < j + 1 by omega)) (not_lt_of_ge hle)
+    rcases eq_or_lt_of_le hmj with rfl | hlt
+    · simp [hright]
+    · have hb0 : BSpline.basis k 0 j (k m) = 0 := by
+        rw [BSpline.basis_zero_apply, ite_eq_right]
+        intro ⟨hle, _⟩; exact absurd (hk hlt) (not_lt_of_ge hle)
+      rw [hb0, mul_zero, hright, mul_zero, add_zero]
+  | p + 2, _, m, j, hmj => by
+    rw [BSpline.basis_succ_apply]
+    have h1 := basis_at_knot_eq_zero_of_strictMono hk (by omega : 1 ≤ p + 1) hmj
+    have h2 := basis_at_knot_eq_zero_of_strictMono hk (by omega : 1 ≤ p + 1)
+      (show m ≤ j + 1 by omega)
+    simp [h1, h2]
+
+/-- Closed-interval partition of unity `[a, b]` for `ghostUnivariateBSpline` of order `2 ≤ K`
+(including the paper's quadratic `K = 3` splines). -/
+theorem sum_ghostUnivariateBSpline_eq_one {r K : ℕ} (hK : 2 ≤ K) {a b : ℝ} (hab : a < b)
+    {t : ℝ} (ht : t ∈ Set.Icc a b) :
+    ∑ i : Fin (r + K), ghostUnivariateBSpline r K a b i t = 1 := by
+  rcases eq_or_lt_of_le ht.2 with htb | hlt
+  · rw [htb]
+    have hk_strict := strictMono_ghostUniformKnot r K hab
+    have hK1 : 1 ≤ K := by omega
+    have hkp : ghostUniformKnot r K a b (K - 1) = a := ghostUniformKnot_left_endpoint r K a b
+    have hkn : ghostUniformKnot r K a b (r + K) = b := ghostUniformKnot_right_endpoint r hK1 a b
+    have hmem : b ∈ Set.Ico (ghostUniformKnot r K a b (K - 1))
+        (ghostUniformKnot r K a b (r + K + 1)) := by
+      rw [hkp]
+      exact ⟨hab.le, by have h1 := hk_strict (Nat.lt_succ_self (r + K)); rwa [hkn] at h1⟩
+    have hsum := BSpline.sum_basis_eq_one hk_strict.monotone (p := K - 1) (n := r + K)
+      (by omega) hmem
+    have hlast : BSpline.basis (ghostUniformKnot r K a b) (K - 1) (r + K) b = 0 := by
+      have h0 := basis_at_knot_eq_zero_of_strictMono hk_strict (by omega : 1 ≤ K - 1)
+        (le_refl (r + K))
+      rwa [hkn] at h0
+    rw [Finset.sum_range_succ, hlast, add_zero] at hsum
+    change ∑ i : Fin (r + K), BSpline.basis (ghostUniformKnot r K a b) (K - 1) i.val b = 1
+    rw [Fin.sum_univ_eq_sum_range (fun j ↦ BSpline.basis (ghostUniformKnot r K a b) (K - 1) j b)
+      (r + K)]
+    exact hsum
+  · exact sum_ghostUnivariateBSpline_eq_one_Ico (by omega) hab ⟨ht.1, hlt⟩
+
+/-- **Cox–de Boor local-support sparsity bound for `ghostUnivariateBSpline`**: for `1 ≤ K`,
+`a < b`, and every `t : ℝ`, at most `K` basis functions are nonzero at `t`. -/
+theorem card_support_ghostUnivariateBSpline_le {r K : ℕ} (hK : 1 ≤ K) {a b : ℝ} (hab : a < b)
+    (t : ℝ) : ((Finset.univ : Finset (Fin (r + K))).filter
+      fun i ↦ ghostUnivariateBSpline r K a b i t ≠ 0).card ≤ K := by
+  let k : ℕ → ℝ := ghostUniformKnot r K a b
+  let p : ℕ := K - 1
+  have hk_strict := strictMono_ghostUniformKnot r K hab
+  have hk_mono := hk_strict.monotone
+  let active := Finset.univ.filter fun i : Fin (r + K) ↦ ghostUnivariateBSpline r K a b i t ≠ 0
+  by_cases ht_mem : t ∈ Set.Ico (k 0) (k (r + 2 * K - 1))
+  · let S : Finset ℕ := (Finset.range (r + 2 * K - 1)).filter fun m ↦ k m ≤ t
+    have h0_mem : 0 ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), ht_mem.1⟩
+    let m : ℕ := S.max' ⟨0, h0_mem⟩
+    have hm_S : m ∈ S := Finset.max'_mem S ⟨0, h0_mem⟩
+    have hm_range : m < r + 2 * K - 1 := Finset.mem_range.mp (Finset.mem_filter.mp hm_S).1
+    have hm_le : k m ≤ t := (Finset.mem_filter.mp hm_S).2
+    have hm_lt : t < k (m + 1) := by
+      rcases eq_or_lt_of_le (show m + 1 ≤ r + 2 * K - 1 from hm_range) with hmn | hlt
+      · rw [hmn]; exact ht_mem.2
+      · by_contra hge
+        exact absurd (Finset.le_max' S (m + 1) (Finset.mem_filter.mpr
+          ⟨Finset.mem_range.mpr (by omega), not_lt.mp hge⟩)) (by omega)
+    have himg : active.image Fin.val ⊆ Finset.Ico (m + 1 - K) (m + 1) := fun v hv ↦ by
+      rcases Finset.mem_image.mp hv with ⟨i, hi, rfl⟩
+      have hi' : BSpline.basis k p i.val t ≠ 0 := (Finset.mem_filter.mp hi).2
+      have hIco := BSpline.mem_Ico_of_basis_ne_zero hk_mono hi'
+      have hi_upper : i.val < m + 1 := by
+        by_contra hge; exact not_lt_of_ge ((hk_mono (not_lt.mp hge)).trans hIco.1) hm_lt
+      have hi_lower : m < i.val + p + 1 := by
+        by_contra hle; exact not_lt_of_ge hm_le (hIco.2.trans_le (hk_mono (not_lt.mp hle)))
+      exact Finset.mem_Ico.mpr ⟨by omega, hi_upper⟩
+    calc active.card = (active.image Fin.val).card :=
+          (Finset.card_image_of_injective active Fin.val_injective).symm
+      _ ≤ (Finset.Ico (m + 1 - K) (m + 1)).card := Finset.card_le_card himg
+      _ ≤ K := by rw [Nat.card_Ico]; omega
+  · have hemp : active = ∅ := by
+      rw [Finset.filter_eq_empty_iff]; intro i _ hne
+      have hIco := BSpline.mem_Ico_of_basis_ne_zero hk_mono hne
+      have hle_top : i.val + p + 1 ≤ r + 2 * K - 1 := by omega
+      exact ht_mem ⟨(hk_mono (Nat.zero_le i.val)).trans hIco.1,
+        hIco.2.trans_le (hk_mono hle_top)⟩
+    change active.card ≤ K
+    rw [hemp]; exact Nat.zero_le K
+
 end UnivariateBSpline
 
 section TensorBSpline
@@ -210,10 +392,10 @@ def closedBox (lo hi : Fin d → ℝ) : Set (EuclideanSpace ℝ (Fin d)) :=
   {x | ∀ j, x j ∈ Set.Icc (lo j) (hi j)}
 /-- Definitional formula for `closedBox`. -/
 theorem closedBox_def (lo hi : Fin d → ℝ) :
-    closedBox lo hi = {x | ∀ j, x j ∈ Set.Icc (lo j) (hi j)} := rfl
+    closedBox lo hi = {x | ∀ j, x j ∈ Set.Icc (lo j) (hi j)}  := by rfl
 @[simp, grind =]
 theorem mem_closedBox {lo hi : Fin d → ℝ} {x : EuclideanSpace ℝ (Fin d)} :
-    x ∈ closedBox lo hi ↔ ∀ j, x j ∈ Set.Icc (lo j) (hi j) := Iff.rfl
+    x ∈ closedBox lo hi ↔ ∀ j, x j ∈ Set.Icc (lo j) (hi j)  := by exact Iff.rfl
 
 private lemma measurableSet_closedBox (lo hi : Fin d → ℝ) : MeasurableSet (closedBox lo hi) := by
   have heq : closedBox lo hi = ⋂ j : Fin d, (fun x : EuclideanSpace ℝ (Fin d) ↦ x j) ⁻¹'
@@ -230,12 +412,12 @@ theorem tensorBSplineBasis_def (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → 
     (idx : ∀ j, Fin (r j + K)) (x : EuclideanSpace ℝ (Fin d)) :
     tensorBSplineBasis r K lo hi idx x =
       BSpline.piTensorBasis (fun j ↦ univariateBSpline (r j) K (lo j) (hi j))
-        idx (WithLp.ofLp x) := rfl
+        idx (WithLp.ofLp x)  := by rfl
 @[simp, grind =]
 theorem tensorBSplineBasis_apply (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
     (idx : ∀ j, Fin (r j + K)) (x : EuclideanSpace ℝ (Fin d)) :
     tensorBSplineBasis r K lo hi idx x =
-      ∏ j : Fin d, univariateBSpline (r j) K (lo j) (hi j) (idx j) (x j) := rfl
+      ∏ j : Fin d, univariateBSpline (r j) K (lo j) (hi j) (idx j) (x j)  := by rfl
 
 /-- Anisotropic tensor-product B-spline basis count `∏ j, (r j + K)`. -/
 theorem card_tensorBSpline_index (r : Fin d → ℕ) (K : ℕ) :
@@ -308,7 +490,7 @@ noncomputable def evalBSplineAnsatz (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d
 /-- Definitional formula for `evalBSplineAnsatz`. -/
 theorem evalBSplineAnsatz_def (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
     (C : (∀ j, Fin (r j + K)) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    evalBSplineAnsatz r K lo hi C x = ∑ idx, C idx * tensorBSplineBasis r K lo hi idx x := rfl
+    evalBSplineAnsatz r K lo hi C x = ∑ idx, C idx * tensorBSplineBasis r K lo hi idx x  := by rfl
 
 section AnsatzBounds
 
@@ -462,6 +644,168 @@ theorem eLpNorm_top_evalBSplineAnsatz_le {r : Fin d → ℕ} {K : ℕ} (hK : 1 �
   filter_upwards [MeasureTheory.ae_restrict_mem (measurableSet_closedBox lo hi)] with x hx
   simpa only [Real.norm_eq_abs] using abs_evalBSplineAnsatz_le_max hK hlo hC hx
 
+/-! #### Exterior Equidistant Ghost-Knot Tensor-Product B-Spline Basis (`Section 3.1`) -/
+
+/-- Multivariate tensor-product B-spline basis built from `ghostUnivariateBSpline`
+(`main_arxiv.tex:251`). -/
+noncomputable def ghostTensorBSplineBasis (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
+    (idx : ∀ j, Fin (r j + K)) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  BSpline.piTensorBasis (fun j ↦ ghostUnivariateBSpline (r j) K (lo j) (hi j)) idx
+    (WithLp.ofLp x)
+
+theorem ghostTensorBSplineBasis_def (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
+    (idx : ∀ j, Fin (r j + K)) (x : EuclideanSpace ℝ (Fin d)) :
+    ghostTensorBSplineBasis r K lo hi idx x =
+      BSpline.piTensorBasis (fun j ↦ ghostUnivariateBSpline (r j) K (lo j) (hi j))
+        idx (WithLp.ofLp x)  := by rfl
+
+@[simp, grind =]
+theorem ghostTensorBSplineBasis_apply (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
+    (idx : ∀ j, Fin (r j + K)) (x : EuclideanSpace ℝ (Fin d)) :
+    ghostTensorBSplineBasis r K lo hi idx x =
+      ∏ j : Fin d, ghostUnivariateBSpline (r j) K (lo j) (hi j) (idx j) (x j)  := by rfl
+
+theorem ghostTensorBSplineBasis_nonneg {r : Fin d → ℕ} {K : ℕ} {lo hi : Fin d → ℝ}
+    (hlo : ∀ j, lo j ≤ hi j) (idx : ∀ j, Fin (r j + K)) (x : EuclideanSpace ℝ (Fin d)) :
+    0 ≤ ghostTensorBSplineBasis r K lo hi idx x :=
+  BSpline.piTensorBasis_nonneg (fun j i ↦ ghostUnivariateBSpline_nonneg (hlo j) i (x j)) idx
+
+theorem ghostTensorBSplineBasis_le_one {r : Fin d → ℕ} {K : ℕ} {lo hi : Fin d → ℝ}
+    (hlo : ∀ j, lo j ≤ hi j) (idx : ∀ j, Fin (r j + K)) (x : EuclideanSpace ℝ (Fin d)) :
+    ghostTensorBSplineBasis r K lo hi idx x ≤ 1 :=
+  BSpline.piTensorBasis_le_one (fun j i ↦ ghostUnivariateBSpline_nonneg (hlo j) i (x j))
+    (fun j i ↦ ghostUnivariateBSpline_le_one (hlo j) i (x j)) idx
+
+/-- Closed-box partition of unity for `ghostTensorBSplineBasis` of order `2 ≤ K`. -/
+theorem sum_ghostTensorBSplineBasis_eq_one (r : Fin d → ℕ) {K : ℕ} (hK : 2 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j) {x : EuclideanSpace ℝ (Fin d)}
+    (hx : x ∈ closedBox lo hi) :
+    ∑ idx : ∀ j, Fin (r j + K), ghostTensorBSplineBasis r K lo hi idx x = 1 :=
+  BSpline.sum_piTensorBasis_eq_one fun j ↦ sum_ghostUnivariateBSpline_eq_one hK (hlo j) (hx j)
+
+/-- **Multivariate Cox–de Boor sparsity bound** for `ghostTensorBSplineBasis`: at most `K ^ d`
+basis functions are nonzero at any query point `x`. -/
+theorem card_support_ghostTensorBSplineBasis_le (r : Fin d → ℕ) {K : ℕ} (hK : 1 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j) (x : EuclideanSpace ℝ (Fin d)) :
+    ((Finset.univ : Finset (∀ j, Fin (r j + K))).filter
+      fun idx ↦ ghostTensorBSplineBasis r K lo hi idx x ≠ 0).card ≤ K ^ d := by
+  let S : ∀ j : Fin d, Finset (Fin (r j + K)) := fun j ↦
+    Finset.univ.filter fun i ↦ ghostUnivariateBSpline (r j) K (lo j) (hi j) i (x j) ≠ 0
+  have hsub : (Finset.univ.filter fun idx : ∀ j, Fin (r j + K) ↦
+      ghostTensorBSplineBasis r K lo hi idx x ≠ 0) ⊆ Fintype.piFinset S := fun idx hidx ↦ by
+    have hprod := (Finset.mem_filter.mp hidx).2
+    rw [ghostTensorBSplineBasis_apply, Finset.prod_ne_zero_iff] at hprod
+    exact Fintype.mem_piFinset.mpr fun j ↦
+      Finset.mem_filter.mpr ⟨Finset.mem_univ _, hprod j (Finset.mem_univ j)⟩
+  calc (Finset.univ.filter fun idx : ∀ j, Fin (r j + K) ↦
+          ghostTensorBSplineBasis r K lo hi idx x ≠ 0).card
+      ≤ (Fintype.piFinset S).card := Finset.card_le_card hsub
+    _ = ∏ j : Fin d, (S j).card := Fintype.card_piFinset S
+    _ ≤ ∏ _j : Fin d, K :=
+      Finset.prod_le_prod fun j _ ↦ card_support_ghostUnivariateBSpline_le hK (hlo j) (x j)
+    _ = K ^ d := by simp
+
+/-- Tensor-product B-spline ansatz using exterior equidistant ghost knots (`main_arxiv.tex:251`). -/
+noncomputable def evalGhostBSplineAnsatz (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
+    (C : (∀ j, Fin (r j + K)) → ℝ) (x : EuclideanSpace ℝ (Fin d)) : ℝ :=
+  ∑ idx, C idx * ghostTensorBSplineBasis r K lo hi idx x
+
+theorem evalGhostBSplineAnsatz_def (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
+    (C : (∀ j, Fin (r j + K)) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
+    evalGhostBSplineAnsatz r K lo hi C x =
+      ∑ idx, C idx * ghostTensorBSplineBasis r K lo hi idx x  := by rfl
+
+theorem evalGhostBSplineAnsatz_const {r : Fin d → ℕ} {K : ℕ} (hK : 2 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j) (c : ℝ)
+    {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ closedBox lo hi) :
+    evalGhostBSplineAnsatz r K lo hi (fun _ ↦ c) x = c := by
+  rw [evalGhostBSplineAnsatz_def, ← Finset.mul_sum,
+    sum_ghostTensorBSplineBasis_eq_one r hK hlo hx, mul_one]
+
+theorem evalGhostBSplineAnsatz_mem_Icc {r : Fin d → ℕ} {K : ℕ} (hK : 2 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j) {C : (∀ j, Fin (r j + K)) → ℝ} {a b : ℝ}
+    (hC : ∀ idx, C idx ∈ Set.Icc a b) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ closedBox lo hi) :
+    evalGhostBSplineAnsatz r K lo hi C x ∈ Set.Icc a b := by
+  have hb : ∀ idx, 0 ≤ ghostTensorBSplineBasis r K lo hi idx x := fun idx ↦
+    ghostTensorBSplineBasis_nonneg (fun j ↦ (hlo j).le) idx x
+  have hsum := sum_ghostTensorBSplineBasis_eq_one r hK hlo hx
+  refine ⟨?_, ?_⟩
+  · calc a = ∑ idx, a * ghostTensorBSplineBasis r K lo hi idx x := by
+          rw [← Finset.mul_sum, hsum, mul_one]
+      _ ≤ ∑ idx, C idx * ghostTensorBSplineBasis r K lo hi idx x :=
+          Finset.sum_le_sum fun idx _ ↦ mul_le_mul_of_nonneg_right (hC idx).1 (hb idx)
+  · calc ∑ idx, C idx * ghostTensorBSplineBasis r K lo hi idx x
+        ≤ ∑ idx, b * ghostTensorBSplineBasis r K lo hi idx x :=
+          Finset.sum_le_sum fun idx _ ↦ mul_le_mul_of_nonneg_right (hC idx).2 (hb idx)
+      _ = b := by rw [← Finset.mul_sum, hsum, mul_one]
+
+theorem abs_evalGhostBSplineAnsatz_le_max {r : Fin d → ℕ} {K : ℕ} (hK : 2 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j) {C : (∀ j, Fin (r j + K)) → ℝ} {a b : ℝ}
+    (hC : ∀ idx, C idx ∈ Set.Icc a b) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ closedBox lo hi) :
+    |evalGhostBSplineAnsatz r K lo hi C x| ≤ max |a| |b| := by
+  have hmem := evalGhostBSplineAnsatz_mem_Icc hK hlo hC hx
+  exact abs_le.mpr ⟨by linarith [neg_abs_le a, le_max_left |a| |b|, hmem.1],
+    hmem.2.trans ((le_abs_self b).trans (le_max_right |a| |b|))⟩
+
+theorem lt_evalGhostBSplineAnsatz_of_forall_lt {r : Fin d → ℕ} {K : ℕ} (hK : 2 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j) {C : (∀ j, Fin (r j + K)) → ℝ} {c_min : ℝ}
+    (hC : ∀ idx, c_min < C idx) {x : EuclideanSpace ℝ (Fin d)} (hx : x ∈ closedBox lo hi) :
+    c_min < evalGhostBSplineAnsatz r K lo hi C x := by
+  have hb : ∀ idx, 0 ≤ ghostTensorBSplineBasis r K lo hi idx x := fun idx ↦
+    ghostTensorBSplineBasis_nonneg (fun j ↦ (hlo j).le) idx x
+  have hsum := sum_ghostTensorBSplineBasis_eq_one r hK hlo hx
+  have hex_pos : ∃ idx, 0 < ghostTensorBSplineBasis r K lo hi idx x := by
+    by_contra hnot; push Not at hnot
+    have hzero : ∀ idx, ghostTensorBSplineBasis r K lo hi idx x = 0 := fun idx ↦
+      le_antisymm (hnot idx) (hb idx)
+    simp_rw [hzero] at hsum; norm_num at hsum
+  obtain ⟨idx₀, hpos₀⟩ := hex_pos
+  calc c_min = ∑ idx, c_min * ghostTensorBSplineBasis r K lo hi idx x := by
+        rw [← Finset.mul_sum, hsum, mul_one]
+    _ < ∑ idx, C idx * ghostTensorBSplineBasis r K lo hi idx x :=
+        Finset.sum_lt_sum (fun idx _ ↦ mul_le_mul_of_nonneg_right (hC idx).le (hb idx))
+          ⟨idx₀, Finset.mem_univ idx₀, mul_lt_mul_of_pos_right (hC idx₀) hpos₀⟩
+
+theorem evalGhostBSplineAnsatz_mem_Ioo_darcy {r : Fin d → ℕ} {K : ℕ} (hK : 2 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j) {C : (∀ j, Fin (r j + K)) → ℝ}
+    (hC : ∀ idx, C idx ∈ Set.Ioo (1 / 5 : ℝ) 1) {x : EuclideanSpace ℝ (Fin d)}
+    (hx : x ∈ closedBox lo hi) : evalGhostBSplineAnsatz r K lo hi C x ∈ Set.Ioo (1 / 5 : ℝ) 1 := by
+  refine ⟨lt_evalGhostBSplineAnsatz_of_forall_lt hK hlo (fun idx ↦ (hC idx).1) hx, ?_⟩
+  have hneg := lt_evalGhostBSplineAnsatz_of_forall_lt hK hlo (C := -C) (c_min := -1)
+    (fun idx ↦ neg_lt_neg (hC idx).2) hx
+  have heq : evalGhostBSplineAnsatz r K lo hi (-C) x = -evalGhostBSplineAnsatz r K lo hi C x := by
+    simp only [evalGhostBSplineAnsatz_def, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
+  linarith
+
+theorem measurable_ghostUnivariateBSpline (r K : ℕ) (a b : ℝ) (i : Fin (r + K)) :
+    Measurable (ghostUnivariateBSpline r K a b i) := measurable_bsplineBasis _ _ _
+
+theorem measurable_ghostTensorBSplineBasis (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
+    (idx : ∀ j, Fin (r j + K)) : Measurable (ghostTensorBSplineBasis r K lo hi idx) := by
+  rw [funext (ghostTensorBSplineBasis_apply r K lo hi idx)]
+  exact Finset.measurable_prod Finset.univ fun j _ ↦
+    (measurable_ghostUnivariateBSpline (r j) K (lo j) (hi j) (idx j)).comp
+      (PiLp.continuous_apply 2 _ j).measurable
+
+theorem measurable_evalGhostBSplineAnsatz (r : Fin d → ℕ) (K : ℕ) (lo hi : Fin d → ℝ)
+    (C : (∀ j, Fin (r j + K)) → ℝ) : Measurable (evalGhostBSplineAnsatz r K lo hi C) :=
+  Finset.measurable_sum Finset.univ fun idx _ ↦
+    measurable_const.mul (measurable_ghostTensorBSplineBasis r K lo hi idx)
+
+theorem eLpNorm_top_evalGhostBSplineAnsatz_le {r : Fin d → ℕ} {K : ℕ} (hK : 2 ≤ K)
+    {lo hi : Fin d → ℝ} (hlo : ∀ j, lo j < hi j)
+    {C : (∀ j, Fin (r j + K)) → ℝ} {a b : ℝ} (hC : ∀ idx, C idx ∈ Set.Icc a b)
+    {Ω : Set (EuclideanSpace ℝ (Fin d))} (hΩ : Ω ⊆ closedBox lo hi) :
+    MeasureTheory.eLpNorm (evalGhostBSplineAnsatz r K lo hi C) ⊤
+      (MeasureTheory.volume.restrict Ω) ≤ ENNReal.ofReal (max |a| |b|) := by
+  refine (MeasureTheory.eLpNorm_mono_measure _
+    (MeasureTheory.Measure.restrict_mono hΩ le_rfl)).trans ?_
+  rw [MeasureTheory.eLpNorm_exponent_top
+    (measurable_evalGhostBSplineAnsatz r K lo hi C).aestronglyMeasurable]
+  refine MeasureTheory.eLpNormEssSup_le_of_ae_bound ?_
+  filter_upwards [MeasureTheory.ae_restrict_mem (measurableSet_closedBox lo hi)] with x hx
+  simpa only [Real.norm_eq_abs] using abs_evalGhostBSplineAnsatz_le_max hK hlo hC hx
+
 end TensorBSpline
 
 /-! ### 2. Sensor Standardization and Welford's Variance Algorithm (`Section 3.2`) -/
@@ -482,7 +826,7 @@ theorem sensorMean_eq_sampleMean {N : ℕ} (x : Fin N → ℝ) :
 noncomputable def sensorM2 {N : ℕ} (x : Fin N → ℝ) : ℝ := ∑ i : Fin N, (x i - sensorMean x) ^ 2
 /-- Definitional formula for `sensorM2`. -/
 theorem sensorM2_def {N : ℕ} (x : Fin N → ℝ) :
-    sensorM2 x = ∑ i : Fin N, (x i - sensorMean x) ^ 2 := rfl
+    sensorM2 x = ∑ i : Fin N, (x i - sensorMean x) ^ 2  := by rfl
 /-- Empirical population variance $\sigma^2(x) = M_2(x) / N$ across `N` sensor points,
 instantiating `NeuralNetwork.coordVar`. -/
 noncomputable abbrev sensorVar {N : ℕ} (x : Fin N → ℝ) : ℝ := NeuralNetwork.coordVar x
@@ -503,10 +847,10 @@ noncomputable def standardizeSensor {N : ℕ} (x : Fin N → ℝ) : Fin N → �
   fun i ↦ (x i - sensorMean x) / Real.sqrt (sensorVar x)
 /-- Definitional formula for `standardizeSensor`. -/
 theorem standardizeSensor_def {N : ℕ} (x : Fin N → ℝ) :
-    standardizeSensor x = fun i ↦ (x i - sensorMean x) / Real.sqrt (sensorVar x) := rfl
+    standardizeSensor x = fun i ↦ (x i - sensorMean x) / Real.sqrt (sensorVar x)  := by rfl
 @[simp, grind =]
 theorem standardizeSensor_apply {N : ℕ} (x : Fin N → ℝ) (i : Fin N) :
-    standardizeSensor x i = (x i - sensorMean x) / Real.sqrt (sensorVar x) := rfl
+    standardizeSensor x i = (x i - sensorMean x) / Real.sqrt (sensorVar x)  := by rfl
 
 /-- **Zero-mean normalization**: for `0 < N`, `standardizeSensor x` has zero empirical mean. -/
 theorem sensorMean_standardizeSensor {N : ℕ} (hN : 0 < N) (x : Fin N → ℝ) :
@@ -595,7 +939,7 @@ noncomputable def batchPDELoss (L : (X → ℝ) → X → ℝ) (f : Fin p → X 
 theorem batchPDELoss_def (L : (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
     (Y : ∀ i, Fin (M i) → X) (u : Fin p → X → ℝ) :
     batchPDELoss L f Y u =
-      (∑ i : Fin p, NeuralNetwork.physicsLoss L (f i) (Y i) (u i)) / (p : ℝ) := rfl
+      (∑ i : Fin p, NeuralNetwork.physicsLoss L (f i) (Y i) (u i)) / (p : ℝ)  := by rfl
 
 /-- Explicit double-sum formula for `batchPDELoss` matching Section 3.3. -/
 theorem batchPDELoss_eq_sum (L : (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
@@ -614,7 +958,7 @@ noncomputable def batchBoundaryLoss (Y_bdry : ∀ i, Fin (Mb i) → X) (u : Fin 
 /-- Definitional formula for `batchBoundaryLoss`. -/
 theorem batchBoundaryLoss_def (Y_bdry : ∀ i, Fin (Mb i) → X) (u : Fin p → X → ℝ) :
     batchBoundaryLoss Y_bdry u =
-      (∑ i : Fin p, NeuralNetwork.dirichletBoundaryLoss 0 (Y_bdry i) (u i)) / (p : ℝ) := rfl
+      (∑ i : Fin p, NeuralNetwork.dirichletBoundaryLoss 0 (Y_bdry i) (u i)) / (p : ℝ)  := by rfl
 
 /-- Explicit double-sum formula for `batchBoundaryLoss` matching Section 3.3. -/
 theorem batchBoundaryLoss_eq_sum (Y_bdry : ∀ i, Fin (Mb i) → X) (u : Fin p → X → ℝ) :
@@ -632,7 +976,8 @@ noncomputable def batchPILoss (lam : ℝ) (L : (X → ℝ) → X → ℝ) (f : F
 /-- Definitional formula for `batchPILoss`. -/
 theorem batchPILoss_def (lam : ℝ) (L : (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
     (Y : ∀ i, Fin (M i) → X) (Y_bdry : ∀ i, Fin (Mb i) → X) (u : Fin p → X → ℝ) :
-    batchPILoss lam L f Y Y_bdry u = batchPDELoss L f Y u + lam * batchBoundaryLoss Y_bdry u := rfl
+    batchPILoss lam L f Y Y_bdry u = batchPDELoss L f Y u + lam * batchBoundaryLoss Y_bdry u  := by
+  rfl
 
 /-- Bridge expressing `batchPILoss` as the mini-batch average of `NeuralNetwork.pinnLoss 1 lam`. -/
 theorem batchPILoss_eq_mean_pinnLoss (lam : ℝ) (L : (X → ℝ) → X → ℝ) (f : Fin p → X → ℝ)
@@ -718,13 +1063,13 @@ theorem isMinOn_batchPILoss_of_exact {lam : ℝ} (hlam : 0 ≤ lam) (L : (X → 
 /-- Default initial penalty weight $\lambda_0 = 0.1 = 1 / 10$ from Section 4.2. -/
 noncomputable def defaultInitialPenalty : ℝ := 1 / 10
 /-- Definitional formula for `defaultInitialPenalty`. -/
-theorem defaultInitialPenalty_def : defaultInitialPenalty = 1 / 10 := rfl
+theorem defaultInitialPenalty_def : defaultInitialPenalty = 1 / 10  := by rfl
 /-- Penalty-doubling schedule $\lambda_{\mathrm{step}} = 2^{\mathrm{step}} \lambda_0$
 (`Section 4.2`, line 344). -/
 noncomputable def penaltySchedule (lam₀ : ℝ) (step : ℕ) : ℝ := (2 : ℝ) ^ step * lam₀
 /-- Definitional formula for `penaltySchedule`. -/
 theorem penaltySchedule_def (lam₀ : ℝ) (step : ℕ) :
-    penaltySchedule lam₀ step = (2 : ℝ) ^ step * lam₀ := rfl
+    penaltySchedule lam₀ step = (2 : ℝ) ^ step * lam₀  := by rfl
 @[simp, grind =]
 theorem penaltySchedule_zero (lam₀ : ℝ) : penaltySchedule lam₀ 0 = lam₀ := by
   simp [penaltySchedule_def]
@@ -757,14 +1102,14 @@ theorem batchPILoss_mono_penaltySchedule {lam₀ : ℝ} (hlam₀ : 0 ≤ lam₀)
 /-! #### Supervised Function-Fitting MSE and RMSE (`Section 4.1`) -/
 
 /-- Supervised mini-batch function-fitting mean squared error $J_{\mathrm{MSE}}$
-(`\label{eq:loss-fn-fitting}`, line 297). -/
+(`Section 4.1`, `main_arxiv.tex:297`). -/
 noncomputable def batchFittingMSE {m_pts : ℕ} (Y : Fin m_pts → X) (u_pred f : Fin p → X → ℝ) : ℝ :=
   (∑ i : Fin p, (∑ m : Fin m_pts, (u_pred i (Y m) - f i (Y m)) ^ 2) / (m_pts : ℝ)) / (p : ℝ)
 /-- Definitional formula for `batchFittingMSE`. -/
 theorem batchFittingMSE_def {m_pts : ℕ} (Y : Fin m_pts → X) (u_pred f : Fin p → X → ℝ) :
     batchFittingMSE Y u_pred f =
       (∑ i : Fin p, (∑ m : Fin m_pts, (u_pred i (Y m) - f i (Y m)) ^ 2) / (m_pts : ℝ)) /
-        (p : ℝ) := rfl
+        (p : ℝ)  := by rfl
 /-- Nonnegativity of `batchFittingMSE`. -/
 theorem batchFittingMSE_nonneg {m_pts : ℕ} (Y : Fin m_pts → X) (u_pred f : Fin p → X → ℝ) :
     0 ≤ batchFittingMSE Y u_pred f :=
@@ -777,7 +1122,7 @@ noncomputable def batchFittingRMSE {m_pts : ℕ} (Y : Fin m_pts → X)
     (u_pred f : Fin p → X → ℝ) : ℝ := Real.sqrt (batchFittingMSE Y u_pred f)
 /-- Definitional formula for `batchFittingRMSE`. -/
 theorem batchFittingRMSE_def {m_pts : ℕ} (Y : Fin m_pts → X) (u_pred f : Fin p → X → ℝ) :
-    batchFittingRMSE Y u_pred f = Real.sqrt (batchFittingMSE Y u_pred f) := rfl
+    batchFittingRMSE Y u_pred f = Real.sqrt (batchFittingMSE Y u_pred f)  := by rfl
 /-- Nonnegativity of `batchFittingRMSE`. -/
 theorem batchFittingRMSE_nonneg {m_pts : ℕ} (Y : Fin m_pts → X) (u_pred f : Fin p → X → ℝ) :
     0 ≤ batchFittingRMSE Y u_pred f := Real.sqrt_nonneg _
@@ -832,7 +1177,7 @@ theorem empiricalOperatorL2Error_def {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fi
     (u_pred u_true : Fin p → EuclideanSpace ℝ (Fin d) → ℝ) :
     empiricalOperatorL2Error Ω u_pred u_true =
       (∑ i : Fin p, (MeasureTheory.eLpNorm (fun x ↦ u_pred i x - u_true i x) 2
-        (MeasureTheory.volume.restrict Ω)).toReal) / (p : ℝ) := rfl
+        (MeasureTheory.volume.restrict Ω)).toReal) / (p : ℝ)  := by rfl
 /-- Nonnegativity of `empiricalOperatorL2Error`. -/
 theorem empiricalOperatorL2Error_nonneg {d : ℕ} (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (u_pred u_true : Fin p → EuclideanSpace ℝ (Fin d) → ℝ) :

@@ -33,7 +33,7 @@ and diagonal-dominance / irreducibility invertibility criteria for PDMP moment g
 `H = Λ Q (I - 2M + M₂) - Λ`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset MeasureTheory Set
 open scoped BigOperators Matrix NNReal Topology
@@ -364,7 +364,7 @@ section PDMPMatrices
 /-- General PDMP linear system matrix `Λ Q diag(w) - Λ` for weights `w : K → ℝ` (yielding
 `B = Λ Q (I - M) - Λ` when `w_j = 1 - μ_j` and `H = Λ Q (I - 2M + M₂) - Λ` when
 `w_j = 1 - 2 μ_j + μ_{2,j}`). -/
-def pdmpLinearMatrix {K : Type*} [Fintype K] [DecidableEq K]
+@[expose] def pdmpLinearMatrix {K : Type*} [Fintype K] [DecidableEq K]
     (lam : K → ℝ) (Q : Matrix K K ℝ) (w : K → ℝ) : Matrix K K ℝ :=
   Matrix.diagonal lam * Q * Matrix.diagonal w - Matrix.diagonal lam
 

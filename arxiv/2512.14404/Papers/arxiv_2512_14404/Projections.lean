@@ -18,25 +18,25 @@ public import Papers.arxiv_2512_14404.Defs
 
 Formalizes the projection-difference characterization, comparison-error identity, extra-sum-of-
 squares formulas, and Foucart–Rauhut Lemma 3.4 characterization of support-constrained least
-squares from Section 2.2, Section 3.1, and Appendix A.3 of `arXiv:2512.14404v1`.
+squares from Section 2.2, Section 3.1, and Appendix C of `arXiv:2512.14404v1`.
 
 ## Main declarations
 
 * `starProjection_sub_eq_inf_orthogonal`, `starProjection_sub_isIdempotentElem_iff`:
   characterization of when `P_U - P_V` is an orthogonal projection (`V ≤ U`), repairing the
-  inclusion order in the citation of `\cite{Szedmak24}` Theorem 8.
+  inclusion order in the citation of Szedmák (2024) Theorem 8.
 * `norm_sq_sub_dictProj_eq`, `ssRegTotal_eq_inner`, `ssRegDiff_eq_norm_sq`:
-  comparison-error identity `\eqref{eq:comparison-error}` and extra-sum-of-squares formulas.
+  comparison-error identity (Eq. (2.3)) and extra-sum-of-squares formulas.
 * `toEuclideanLin_subDict_eq`, `isConstrainedLsSol_iff_dictProj`, `IsConstrainedLsSol.normal_eq`,
   `isConstrainedLsSol_constrainedPinvCoeffs`, `IsConstrainedLsSol.eq_constrainedPinvCoeffs`:
   Foucart–Rauhut Lemma 3.4 characterization of support-constrained least squares.
 
 ## Source correspondence
 
-* Appendix A.3 (`\cite{Szedmak24}` Theorem 8, lines 1202–1204):
+* Appendix C (Szedmák (2024) Theorem 8, lines 1202–1204):
   `starProjection_sub_eq_inf_orthogonal`, `starProjection_sub_isIdempotentElem_iff`.
-* Section 2.2 (`eq:comparison-error`, lines 348–350): `norm_sq_sub_dictProj_eq`.
-* Section 2.2 (`\cite{Foucart13}` Lemma 3.4, lines 353–361):
+* Section 2.2 (Eq. (2.3), lines 348–350): `norm_sq_sub_dictProj_eq`.
+* Section 2.2 (Foucart–Rauhut (2013) Lemma 3.4, lines 353–361):
   `isConstrainedLsSol_iff_dictProj`, `IsConstrainedLsSol.normal_eq`,
   `isConstrainedLsSol_constrainedPinvCoeffs`, `IsConstrainedLsSol.eq_constrainedPinvCoeffs`.
 * Section 3.1 (Extra-SS, lines 493–509): `ssRegTotal_eq_inner`, `ssRegTotal_eq_pinv_dotProduct`,
@@ -82,7 +82,7 @@ theorem starProjection_sub_eq_inf_orthogonal (U V : Submodule ℝ E)
     rw [sub_apply, heq, inner_add_left, h1, h2, add_zero]
 
 /-- On any real inner product space, `U.starProjection - V.starProjection` is an orthogonal
-projection (idempotent) if and only if `V ≤ U` (`\cite{Szedmak24}` Theorem 8, corrected direction).
+projection (idempotent) if and only if `V ≤ U` (Szedmák (2024) Theorem 8, corrected direction).
 -/
 theorem starProjection_sub_isIdempotentElem_iff (U V : Submodule ℝ E)
     [U.HasOrthogonalProjection] [V.HasOrthogonalProjection] :
@@ -231,7 +231,7 @@ theorem norm_sq_sub_dictProj_eq (D : Matrix m n ℝ) (S : Finset n)
   rw [hsymm]
   linarith
 
-/-- Strict positivity in `\eqref{eq:comparison-error}` holds iff `y ∉ Matrix.colSubspace D`. -/
+/-- Strict positivity in Eq. (2.3) holds iff `y ∉ Matrix.colSubspace D`. -/
 theorem norm_sq_sub_fullProj_pos_iff (D : Matrix m n ℝ) (y : EuclideanSpace ℝ m) :
     0 < ‖y - fullProj D y‖ ^ 2 ↔ y ∉ Matrix.colSubspace D := by
   rw [sq_pos_iff, norm_ne_zero_iff, sub_ne_zero, ne_comm, fullProj_def, ne_eq,
@@ -310,7 +310,7 @@ theorem toEuclideanLin_subDict_eq {m n : Type*} [Fintype n] [DecidableEq n]
 variable {m n : Type*} [Fintype m] [Fintype n] [DecidableEq n]
 
 /-- Characterization of support-constrained least-squares minimizers via `dictProj`
-(`\cite{Foucart13}` Lemma 3.4, lines 353–361). -/
+(Foucart–Rauhut (2013) Lemma 3.4, lines 353–361). -/
 theorem isConstrainedLsSol_iff_dictProj (D : Matrix m n ℝ) (y : EuclideanSpace ℝ m)
     (S : Finset n) (ξ : n → ℝ) :
     IsConstrainedLsSol D y S ξ ↔
@@ -409,7 +409,7 @@ theorem isConstrainedLsSol_iff_dictProj (D : Matrix m n ℝ) (y : EuclideanSpace
     nlinarith [norm_nonneg (y - P), norm_nonneg (y - D.toEuclideanLin (WithLp.toLp 2 z)),
       sq_nonneg ‖P - D.toEuclideanLin (WithLp.toLp 2 z)‖]
 
-/-- Normal equations (`\cite{Foucart13}` Lemma 3.4, line 358):
+/-- Normal equations (Foucart–Rauhut (2013) Lemma 3.4, line 358):
 for every minimizer `ξ` supported in `S`, `(Dᵀ *ᵥ (y - D *ᵥ ξ))_S = 0`. -/
 theorem IsConstrainedLsSol.normal_eq {D : Matrix m n ℝ} {y : EuclideanSpace ℝ m}
     {S : Finset n} {ξ : n → ℝ} (hξ : IsConstrainedLsSol D y S ξ) {i : n} (hi : i ∈ S) :

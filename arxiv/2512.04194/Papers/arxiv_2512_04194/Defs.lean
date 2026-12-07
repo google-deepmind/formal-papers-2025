@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matisse Teuwen, Mathijs Schuurmans,
    Panagiotis Patrinos, "Probabilistic Safety under Arbitrary Disturbance Distributions using
-   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194,
+   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194v1,
    https://arxiv.org/abs/2512.04194. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ public import Mathlib.Order.Interval.Set.Basic
 
 This module formalizes the core mathematical objects for discrete-time stochastic safety using
 piecewise-affine control barrier functions (pCBFs), following Teuwen, Schuurmans, and Patrinos
-(`arXiv:2512.04194`).
+(`arXiv:2512.04194v1`).
 
 ## Main declarations
 
@@ -76,7 +76,6 @@ def PiecewiseAffineBarrier.facetVal (B : PiecewiseAffineBarrier n d p) (i : Fin 
     (j : Fin (p i)) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   ⟪B.c i j, x⟫_ℝ - B.b i j
 
-@[simp]
 theorem PiecewiseAffineBarrier.facetVal_def (B : PiecewiseAffineBarrier n d p) (i : Fin d)
     (j : Fin (p i)) (x : EuclideanSpace ℝ (Fin n)) :
     B.facetVal i j x = ⟪B.c i j, x⟫_ℝ - B.b i j := by
@@ -112,7 +111,6 @@ theorem PiecewiseAffineBarrier.openPolyhedron_def (B : PiecewiseAffineBarrier n 
     B.openPolyhedron i = {x | ∀ j : Fin (p i), ⟪B.c i j, x⟫_ℝ < B.b i j} := by
   rfl
 
-@[simp]
 theorem PiecewiseAffineBarrier.mem_openPolyhedron_iff (B : PiecewiseAffineBarrier n d p)
     (i : Fin d) (x : EuclideanSpace ℝ (Fin n)) :
     x ∈ B.openPolyhedron i ↔ ∀ j : Fin (p i), ⟪B.c i j, x⟫_ℝ < B.b i j := by
@@ -158,7 +156,6 @@ def PiecewiseAffineBarrier.bTilde [NeZero d] [∀ i, NeZero (p i)]
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   B.b i j + α * B.barrier x
 
-@[simp]
 theorem PiecewiseAffineBarrier.bTilde_def [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p) (α : ℝ) (i : Fin d) (j : Fin (p i))
     (x : EuclideanSpace ℝ (Fin n)) :
@@ -175,7 +172,6 @@ def PiecewiseAffineBarrier.deltaHi [NeZero d] [∀ i, NeZero (p i)]
     (ξ : EuclideanSpace ℝ (Fin nXi)) : ℝ :=
   B.polyBarrier i (f x u + g x ξ) - α * B.barrier x
 
-@[simp]
 theorem PiecewiseAffineBarrier.deltaHi_def [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -194,7 +190,6 @@ def PiecewiseAffineBarrier.deltaH [NeZero d] [∀ i, NeZero (p i)]
     (ξ : EuclideanSpace ℝ (Fin nXi)) : ℝ :=
   B.barrier (f x u + g x ξ) - α * B.barrier x
 
-@[simp]
 theorem PiecewiseAffineBarrier.deltaH_def [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
@@ -319,7 +314,6 @@ def exitProbConst [MeasurableSpace Ω] (P : Measure Ω)
     (κ : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)) : ℝ :=
   exitProb P f g ξ S N x (fun _ ↦ κ)
 
-@[simp]
 theorem exitProbConst_def [MeasurableSpace Ω] (P : Measure Ω)
     (f : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m) → EuclideanSpace ℝ (Fin n))
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin nXi) → EuclideanSpace ℝ (Fin n))
@@ -414,7 +408,6 @@ theorem IsHighConfProbCBF_def (Pξ : Measure (EuclideanSpace ℝ (Fin nXi)))
 def uniformRiskAlloc (d : ℕ) (δ : ℝ) (_ : Fin d) : ℝ :=
   δ / d
 
-@[simp]
 theorem uniformRiskAlloc_def (d : ℕ) (δ : ℝ) (i : Fin d) :
     uniformRiskAlloc d δ i = δ / d := by
   rfl

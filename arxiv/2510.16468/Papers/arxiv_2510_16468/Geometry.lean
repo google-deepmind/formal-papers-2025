@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. A. Vyguzov, F. S. Stonyakin,
-   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468,
+   "Frank-Wolfe Algorithms for (L0, L1)-smooth functions", arXiv:2510.16468 (v5),
    https://arxiv.org/abs/2510.16468, DOI: https://doi.org/10.23952/jnva.10.2026.3.05. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -22,80 +22,80 @@ import TauCeti.Analysis.Convex.Extrema
 
 Geometric prerequisites for Frank–Wolfe optimization on compact convex sets in real inner product
 and Hilbert spaces, formalized from A. A. Vyguzov and F. S. Stonyakin, *Frank-Wolfe Algorithms for
-$(L_0, L_1)$-smooth functions* (`arXiv:2510.16468`, compiled source
+$(L_0, L_1)$-smooth functions* (`arXiv:2510.16468v5`, compiled source
 `FW_L0,L1.tex`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2510.16468».exists_diam_mem_of_isCompact`,
-  `Papers.«arxiv-2510.16468».norm_sub_le_diam_of_isCompact`: diameter attainment and pairwise norm
+- `Papers.arxiv_2510_16468.exists_diam_mem_of_isCompact`,
+  `Papers.arxiv_2510_16468.norm_sub_le_diam_of_isCompact`: diameter attainment and pairwise norm
   bound `‖x - y‖ ≤ Metric.diam Q` on compact sets.
-- `Papers.«arxiv-2510.16468».frankWolfeGapGrad`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_def`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_eq_sSup`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_singleton`,
-  `Papers.«arxiv-2510.16468».bddAbove_frankWolfeGapGrad_of_isBounded`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_nonneg`,
-  `Papers.«arxiv-2510.16468».le_frankWolfeGapGrad`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_le_iff`,
-  `Papers.«arxiv-2510.16468».exists_isLMO_of_isCompact`,
-  `Papers.«arxiv-2510.16468».exists_mem_eq_frankWolfeGapGrad_of_isCompact`,
-  `Papers.«arxiv-2510.16468».bddAbove_frankWolfeGapGrad_of_isLMO`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_eq_neg_inner_of_isLMO`: gradient-based Frank–Wolfe
+- `Papers.arxiv_2510_16468.frankWolfeGapGrad`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_def`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_eq_sSup`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_singleton`,
+  `Papers.arxiv_2510_16468.bddAbove_frankWolfeGapGrad_of_isBounded`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_nonneg`,
+  `Papers.arxiv_2510_16468.le_frankWolfeGapGrad`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_le_iff`,
+  `Papers.arxiv_2510_16468.exists_isLMO_of_isCompact`,
+  `Papers.arxiv_2510_16468.exists_mem_eq_frankWolfeGapGrad_of_isCompact`,
+  `Papers.arxiv_2510_16468.bddAbove_frankWolfeGapGrad_of_isLMO`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_eq_neg_inner_of_isLMO`: gradient-based Frank–Wolfe
   duality gap over `TauCeti.frankWolfeGap` and linear minimization oracle (LMO) representation.
-- `Papers.«arxiv-2510.16468».frankWolfeGapGrad_ge_inner`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_ge_sub`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_ge_sub_of_convexOn_univ`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_chain_of_isMinOn`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_strict_chain_of_lt`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_pos_of_lt`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_eq_zero_iff_isMinOn`: fundamental gap-suboptimality
+- `Papers.arxiv_2510_16468.frankWolfeGapGrad_ge_inner`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_ge_sub`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_ge_sub_of_convexOn_univ`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_chain_of_isMinOn`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_strict_chain_of_lt`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_pos_of_lt`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_eq_zero_iff_isMinOn`: fundamental gap-suboptimality
   chain `0 ≤ f x - f xStar ≤ ⟪gradient f x, x - xStar⟫_ℝ ≤ frankWolfeGapGrad Q f x` (with
   strict positivity when `f xStar < f x`).
-- `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_closedBall_subset`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_ball_subset`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_ball_subset_of_isMinOn`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_closedBall_subset_of_isMinOn`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_ball_subset_of_convexOn_univ`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_frankWolfeGapGrad_of_ball_subset`: scaling
+- `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_closedBall_subset`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_ball_subset`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_ball_subset_of_isMinOn`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_closedBall_subset_of_isMinOn`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_ball_subset_of_convexOn_univ`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_frankWolfeGapGrad_of_ball_subset`: scaling
   condition when the minimizer lies in the interior of the feasible set
   (`Metric.ball xStar r ⊆ Q`).
 
 ## Source correspondence
 
-Read against `FW_L0,L1.tex`:
+Read against `FW_L0,L1.tex` (`arXiv:2510.16468v5`):
 
-- Section 1, `\label{def:fw_gap}` and `\eqref{fw_gap}`:
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_def`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_eq_sSup`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_singleton`,
-  `Papers.«arxiv-2510.16468».bddAbove_frankWolfeGapGrad_of_isBounded`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_nonneg`,
-  `Papers.«arxiv-2510.16468».le_frankWolfeGapGrad`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_le_iff`,
-  `Papers.«arxiv-2510.16468».exists_isLMO_of_isCompact`,
-  `Papers.«arxiv-2510.16468».exists_mem_eq_frankWolfeGapGrad_of_isCompact`,
-  `Papers.«arxiv-2510.16468».bddAbove_frankWolfeGapGrad_of_isLMO`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_eq_neg_inner_of_isLMO`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_ge_inner`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_ge_sub`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_ge_sub_of_convexOn_univ`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_chain_of_isMinOn`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_strict_chain_of_lt`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_pos_of_lt`,
-  `Papers.«arxiv-2510.16468».frankWolfeGapGrad_eq_zero_iff_isMinOn`,
-  `Papers.«arxiv-2510.16468».exists_diam_mem_of_isCompact`,
-  `Papers.«arxiv-2510.16468».norm_sub_le_diam_of_isCompact`.
-- Section 3.2, `\label{prop:scaling_condition_for_convex_set}`:
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_closedBall_subset`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_ball_subset`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_ball_subset_of_isMinOn`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_closedBall_subset_of_isMinOn`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_neg_inner_of_ball_subset_of_convexOn_univ`,
-  `Papers.«arxiv-2510.16468».mul_norm_gradient_le_frankWolfeGapGrad_of_ball_subset`.
+- Section 2, Definition 2 and Eq. (8) (`FW_L0,L1.tex`, lines 178–189):
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_def`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_eq_sSup`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_singleton`,
+  `Papers.arxiv_2510_16468.bddAbove_frankWolfeGapGrad_of_isBounded`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_nonneg`,
+  `Papers.arxiv_2510_16468.le_frankWolfeGapGrad`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_le_iff`,
+  `Papers.arxiv_2510_16468.exists_isLMO_of_isCompact`,
+  `Papers.arxiv_2510_16468.exists_mem_eq_frankWolfeGapGrad_of_isCompact`,
+  `Papers.arxiv_2510_16468.bddAbove_frankWolfeGapGrad_of_isLMO`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_eq_neg_inner_of_isLMO`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_ge_inner`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_ge_sub`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_ge_sub_of_convexOn_univ`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_chain_of_isMinOn`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_strict_chain_of_lt`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_pos_of_lt`,
+  `Papers.arxiv_2510_16468.frankWolfeGapGrad_eq_zero_iff_isMinOn`,
+  `Papers.arxiv_2510_16468.exists_diam_mem_of_isCompact`,
+  `Papers.arxiv_2510_16468.norm_sub_le_diam_of_isCompact`.
+- Section 3.2, Proposition 2 (`FW_L0,L1.tex`, lines 431–442):
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_closedBall_subset`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_ball_subset`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_ball_subset_of_isMinOn`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_closedBall_subset_of_isMinOn`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_neg_inner_of_ball_subset_of_convexOn_univ`,
+  `Papers.arxiv_2510_16468.mul_norm_gradient_le_frankWolfeGapGrad_of_ball_subset`.
 
-Note: In `\eqref{fw_gap}`, strict positivity `0 < f x - f xStar` holds whenever `x` is not a
+Note: In Eq. (8), strict positivity `0 < f x - f xStar` holds whenever `x` is not a
 minimizer (`f xStar < f x`), while `0 ≤ f x - f xStar` holds for all `x ∈ Q`; both forms are
 formalized explicitly.
 -/

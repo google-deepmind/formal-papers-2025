@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -66,9 +66,9 @@ Lorentz rotations, under standard Lean axioms.
 
 ## Source correspondence
 
-* `cfc250204.tex` (`arXiv:2502.06035`): Section 2
-  (`\eqref{RM}`, Lemma 2.2 `\label{lem=kf}`) and Section 4 (`\label{sec-soliton}` axis alignment,
-  soliton axis invariance, and periodic rotation symmetry).
+* `cfc250204.tex` (`arXiv:2502.06035v1`): Section 2
+  (rotation matrices (2.7), Lemma 2.2 `lem=kf`) and Section 4 (axis alignment, soliton axis
+  invariance, and periodic rotation symmetry).
 -/
 
 public section
@@ -78,7 +78,7 @@ namespace Papers.arxiv_2502_06035
 open Matrix Real Set
 open scoped ContDiff
 
-/-! ### 1. One-parameter Lorentz rotation groups and Killing generators (`\eqref{RM}`) -/
+/-! ### 1. One-parameter Lorentz rotation groups and Killing generators (equation (2.7)) -/
 
 private theorem fin3_cases (i : Fin 3) : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeison Amorocho, Javier Camargo, Sergio
    Macías, "Orbit sets, transitivity, and sensitivity with upper semicontinuous maps",
-   arXiv:2507.12272, https://arxiv.org/abs/2507.12272. Original paper copyright (c) 2025 the
+   arXiv:2507.12272v1, https://arxiv.org/abs/2507.12272v1. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -16,7 +16,7 @@ import Papers.arxiv_2507_12272.Semicontinuity
 /-!
 # Three-Prong Example: Weak Dense Orbit Without Transitivity
 
-This module formalizes Example 5.3 of `arXiv:2507.12272` under standard Lean axioms on the
+This module formalizes Example 5.3 of `arXiv:2507.12272v1` under standard Lean axioms on the
 three-prong continuum $X = (\{0, 1, 2\} \times [0, 1]) \cup ([0, 2] \times \{0\})$, proving that
 any Vietoris-continuous extension `F : ↥prongSpace → NonemptyCompacts ↥prongSpace` of the
 prescribed map `G` on $\{0, 1, 2\} \times [0, 1]$ is non-transitive yet admits a weak dense orbit
@@ -38,7 +38,7 @@ from every point of $\{2\} \times [0, 1]$, and constructing an explicit continuo
 
 ## Source correspondence
 
-- `arXiv:2507.12272`, Section 5 (`\label{DensOrbTrans}`), Example 5.3.
+- `arXiv:2507.12272v1`, Section 5, Example 5.3.
 
 ## Formalization notes
 

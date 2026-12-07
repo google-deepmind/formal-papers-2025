@@ -24,7 +24,8 @@ This module formalizes the core Section 1 and Section 2 results of Isneri, Baca,
   Open Mapping Theorem criterion when both norms are complete (`normsEquivalent_of_le`).
 - The linear isometric equivalence `inducedLinearIsometryEquiv` induced by a linear bijection
   `T : E ≃ₗ[𝕜] F` into a normed space `F`, together with all items of Lemma 2.1
-  (`lemma3_1_a`–`lemma3_1_g`) and Theorem 1.2 (`theorem1_2`).
+  (`lemma3_1_a`, `inducedInnerProductSpace`, `lemma3_1_c`–`lemma3_1_g`) and Theorem 1.2
+  (`theorem1_2`).
 -/
 
 public section
@@ -186,10 +187,10 @@ theorem lemma3_1_a [NormedSpace 𝕜 F] (T : E ≃ₗ[𝕜] F) :
     (VectorNorm.induced T).map_smul',
     (VectorNorm.induced T).add_le'⟩
 
-/-- If `F` is an inner product space, then `⟪u, v⟫ := ⟪T u, T v⟫_F` defines an inner product on `E`
-inducing the norm `‖u‖ = ‖T u‖_F`. -/
+/-- **Lemma 2.1(b)**: If `F` is an inner product space, then `⟪u, v⟫ := ⟪T u, T v⟫_F` defines an
+inner product on `E` inducing the norm `‖u‖ = ‖T u‖_F`. -/
 @[instance_reducible]
-noncomputable def lemma3_1_b [InnerProductSpace 𝕜 F] (T : E ≃ₗ[𝕜] F) :
+noncomputable def inducedInnerProductSpace [InnerProductSpace 𝕜 F] (T : E ≃ₗ[𝕜] F) :
     @InnerProductSpace 𝕜 E _ (inducedNormedAddCommGroup T).toSeminormedAddCommGroup :=
   let _ := inducedNormedAddCommGroup T
   { inducedNormedSpace T with

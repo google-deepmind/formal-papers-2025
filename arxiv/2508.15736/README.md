@@ -1,10 +1,12 @@
 # Connecting Discrete Morse Functions via Birth-Death Transitions
 
-Formalization in Lean 4 of Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v1`, `birth-death_transitions.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v2`, `birth-death_transitions.tex`).
 
 ## Formalization Notes
 
-All compiled mathematical claims of Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v1`, `birth-death_transitions.tex`), were audited against canonical simplicial-complex and discrete-Morse-theory definitions under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each discrepancy found in the compiled text is paired below with a constructive counterexample on genuine finite simplicial complexes and discrete Morse functions in `Papers/arxiv_2508_15736/ErrataCounterexamples.lean` and with the sharp amended statement proved in the main development.
+All compiled mathematical claims of Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions* (`arXiv:2508.15736v2`, `birth-death_transitions.tex`), were audited against canonical simplicial-complex and discrete-Morse-theory definitions under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Each discrepancy found in the compiled text is paired below with a constructive counterexample on genuine finite simplicial complexes and discrete Morse functions in `Papers/arxiv_2508_15736/ErrataCounterexamples.lean` and with the sharp amended statement proved in the main development.
 
 ### 1. Critical-Cardinality Setup Without Single-Pair Inclusion (Section 3, `birth-death_transitions.tex:460-484, 495-530, 580-590`)
 
@@ -45,7 +47,7 @@ All compiled mathematical claims of Chong Zheng, *Connecting Discrete Morse Func
 - **Title**: *Connecting Discrete Morse Functions via Birth-Death Transitions*
 - **Author(s)**: Chong Zheng
 - **Copyright**: Copyright © 2025 Chong Zheng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.15736 (`arXiv:2508.15736v1`); arXiv math.CO (2025)
+- **Source**: https://arxiv.org/abs/2508.15736 (`arXiv:2508.15736v2`); arXiv math.CO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

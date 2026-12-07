@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Asterios Tsiourvas, Wei Sun, Georgia
    Perakis, "Causal LLM Routing: End-to-End Regret Minimization from Observational Data",
-   arXiv:2505.16037 (v1), https://arxiv.org/abs/2505.16037v1. Original paper copyright (c) 2025
+   arXiv:2505.16037 (v2), https://arxiv.org/abs/2505.16037v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -48,7 +48,7 @@ axioms.
 
 ## Source correspondence
 
-In `neurips_2024.tex` (`arXiv:2505.16037v1`):
+In `neurips_2024.tex` (`arXiv:2505.16037v2`):
 - Section 2.2, Equations (1)–(2) (lines 207–222):
   `populationRegret_eq_zero_of_isOptimalTreatment`, `isLeast_populationRegret`,
   `isMinOn_populationRegret_optimalTreatment`, `empiricalRegret_eq_zero_of_isOptimalTreatment`,

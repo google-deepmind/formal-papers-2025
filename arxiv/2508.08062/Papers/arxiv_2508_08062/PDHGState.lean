@@ -17,22 +17,23 @@ public import Papers.arxiv_2508_08062.Preliminaries
 # Primal–Dual State Space, Composite Formulation, and PDHG Operator
 
 Formalization of the combined Euclidean primal–dual state space `PDState`, the min-max and
-composite indicator-conjugate LP formulations (`\eqref{lag-con}`, `\eqref{lag-mini}`),
-coordinate projections onto the primal box and dual cone, and the
-Primal–Dual Hybrid Gradient (PDHG) fixed-point operator (`\eqref{eq:pdhg}`) from Section 3 and
-Supplementary Material `\label{appen:IQKX}` of Zhou–Cipolla–Vuong, *"Anderson Accelerated
-Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10).
+composite indicator-conjugate LP formulations (Eq. (7), `INFORMS-IJOC-Template.tex:319`;
+Eq. (10), `INFORMS-IJOC-Template.tex:343`), coordinate projections onto the primal box and dual
+cone, and the Primal–Dual Hybrid Gradient (PDHG) fixed-point operator (Eqs. (8a)–(8b),
+`INFORMS-IJOC-Template.tex:327–332`) from Section 3 and Supplementary Material Section 0.2
+(`INFORMS-IJOC-Template.tex:1493–1530`) of Zhou–Cipolla–Vuong, *"Anderson Accelerated Primal-Dual
+Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-10).
 
 ## Main declarations
 
 - **Combined primal–dual state space**: `PDState`, `pdIndexEquiv`, `pdPrimal`, `pdDual`, `pdPair`,
   `inner_pdPair`, `norm_sq_pdPair`.
-- **Min-max and composite formulations (`\eqref{lag-con}`, `\eqref{lag-mini}`)**:
+- **Min-max and composite formulations (Eqs. (7), (10))**:
   `LPBoxProblem.minmaxLagrangian`, `LPBoxProblem.primalBox_eq_inter`,
   `LPBoxProblem.constraintCone`, `LPBoxProblem.isPrimalFeasible_iff_mem_constraintCone`,
   `LPBoxProblem.fenchelConjugate_indicatorEReal_dualCone_eq_indicatorEReal_constraintCone`,
   `LPBoxProblem.compositeObj_eq`.
-- **Projections and PDHG operator (`\eqref{eq:pdhg}`, `\eqref{new-fixed-point}`)**:
+- **Projections and PDHG operator (Eqs. (8a)–(8b), (11))**:
   `LPBoxProblem.projPrimal`, `LPBoxProblem.projDual`, `LPBoxProblem.pdProj`,
   `LPBoxProblem.pdhgXUpdate`, `LPBoxProblem.pdhgYUpdate`, `LPBoxProblem.pdhgOp`,
   `LPBoxProblem.lipschitzWith_one_pdProj`, `LPBoxProblem.pdProj_pdhgOp`.

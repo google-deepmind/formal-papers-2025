@@ -1,5 +1,7 @@
 # Evaluating Gaussianity of Heterogeneous Fractional Brownian Motion
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 of *Evaluating Gaussianity of heterogeneous fractional Brownian motion* by Michał Balcerek, Adrian Pacheco-Pozo, Agnieszka Wyłomańska, and Diego Krapf (`arXiv:2501.10472v2`, DOI: `10.1088/1751-8121/adc9e5`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope & Foundations

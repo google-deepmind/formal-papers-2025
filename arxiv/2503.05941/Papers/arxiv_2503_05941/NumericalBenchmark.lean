@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Avinash Kumar,
 "Choosing Augmentation Parameters in OSQP- A New Approach based on Conjugate Directions",
-arXiv:2503.05941 (v1), https://arxiv.org/abs/2503.05941v1.
+arXiv:2503.05941 (v2), https://arxiv.org/abs/2503.05941v2.
 Original paper copyright (c) 2025 Avinash Kumar, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (Section 5; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ $\ell^2$ termination criterion, printed four-decimal conjugate directions, initi
 and exact cached-conjugate-direction versus Hestenes–Stiefel conjugate-gradient trajectory
 comparison from Section IV of Avinash Kumar, *Choosing Augmentation Parameters in OSQP- A New
 Approach based on Conjugate Directions* (`v1.tex`,
-`arXiv:2503.05941v1`):
+`arXiv:2503.05941v2`):
 
 1. **Section IV benchmark problem data and algorithmic parameters**: concrete `4 × 4` positive
    definite Hessian `kumarBenchP`, identity constraint matrix `kumarBenchA = 1`, linear cost
@@ -90,7 +90,7 @@ Approach based on Conjugate Directions* (`v1.tex`,
 
 ## Source correspondence
 
-Anchored to `v1.tex` (`arXiv:2503.05941v1`, Section IV, lines
+Anchored to `v1.tex` (`arXiv:2503.05941v2`, Section IV, lines
 398–494):
 
 - Section IV problem matrices and bounds (`\label{COP}`, lines 405–414):

@@ -16,11 +16,11 @@ public import Papers.arxiv_2502_00768.Defs
 public import Papers.arxiv_2502_00768.FrobeniusTransfer
 
 /-!
-# Frobenius Antecedents over $E_{0, K}$ and Lemma 4.3 Gauge Repair
+# Frobenius Antecedents over $E_{0, K}$ and Lemma 5.3 Gauge Repair
 
 Analytic-element Frobenius antecedents over $E_{0, K}$ (`arXiv:2502.00768v3`, Section 5),
-formal refutation and sharp repair of the transposed differential gauge equation in Lemma 2
-(`lemm_paso_0`), and Proposition 1 (`lemm_paso_base`).
+formal refutation and sharp repair of the transposed differential gauge equation in Lemma 5.3,
+and Proposition 5.4.
 
 ## Main declarations
 
@@ -28,13 +28,13 @@ formal refutation and sharp repair of the transposed differential gauge equation
 - `not_exists_frobBase_literal_lemm_paso_0`, `exists_lemm_paso_0_hypotheses_and_literal_false`:
   counterexample and non-vacuity witness refuting $\delta H_0 = p F(z^p) H_0 - H_0 A$ for
   $H_0 = Y_A (\Lambda_p(Y_A)(z^p))^{-1}$ under standard Lean axioms.
-- `exists_frobBase_and_gauges_of_memMK` (`lemm_paso_0`): sharp repaired Lemma 2 over $E_{0, K}$.
-- `frobAntecedentE0K`, `frobPassageE0K`, `frobAntecedent_step` (`lemm_paso_base`): single-step
-  Frobenius antecedent and passage matrix over $E_{0, K}$.
+- `exists_frobBase_and_gauges_of_memMK`: sharp repaired Lemma 5.3 over $E_{0, K}$.
+- `frobAntecedentE0K`, `frobPassageE0K`, `frobAntecedent_step`: single-step
+  Frobenius antecedent and passage matrix over $E_{0, K}$ (Proposition 5.4).
 
 ## Formalization notes
 
-In `V4._A_criterion_of_Algebraic_Independence_I.tex` lines 707–711 (`\label{lemm_paso_0}`),
+In Lemma 5.3 (`V4._A_criterion_of_Algebraic_Independence_I.tex`, lines 707–717),
 the statement writes $H_0 = Y_A (\Lambda_p(Y_A)(z^p))^{-1}$ with
 $\delta H_0 = p F(z^p) H_0 - H_0 A$, whereas the proof (line 749) defines
 $G_0 = \Lambda_p(Y_A)(z^p) Y_A^{-1}$ satisfying that equation while
@@ -209,7 +209,7 @@ theorem memMK_iff_onOpenDisc_uniformPart (p : ℕ) [Fact p.Prime] (K : Intermedi
 
 end ChristolTransferBridge
 
-/-! ### 2. Refutation of the literal gauge equation in Lemma 4.3 (standard Lean axioms) -/
+/-! ### 2. Refutation of the literal gauge equation in Lemma 5.3 (standard Lean axioms) -/
 
 section LiteralGaugeDisproof
 
@@ -229,7 +229,7 @@ private noncomputable def counterexampleEntryE0K (p : ℕ) [Fact p.Prime]
     ofRatFunc_mem_E0K p ⟨P_num, Q_den, hQ_disc, rfl⟩⟩
 
 /-- Concrete $1 \times 1$ system $A = (\frac{p z}{1 + p z}) \in M_1(E_{0, K})$ witnessing the
-transposed-gauge discrepancy in the literal statement of Lemma 4.3 (`lemm_paso_0`). -/
+transposed-gauge discrepancy in the literal statement of Lemma 5.3. -/
 noncomputable def lemmPaso0CounterexampleMat (p : ℕ) [Fact p.Prime]
     (K : IntermediateField ℚ_[p] ℂ_[p]) [CompleteSpace K] : Matrix (Fin 1) (Fin 1) (E0K p K) :=
   Matrix.of fun _ _ ↦ counterexampleEntryE0K p K
@@ -395,8 +395,8 @@ private lemma counterexample_memMK_and_norm (p : ℕ) [Fact p.Prime]
   refine (matNorm_le_iff zero_le_one).mpr fun i j ↦ ?_; fin_cases i; fin_cases j
   rw [Fin.zero_eta, Matrix.map_apply, hA00]; exact ha_norm
 
-/-- **Refutation of the literal gauge equation in Lemma 2** (`lemm_paso_0`,
-`V4._A_criterion_of_Algebraic_Independence_I.tex:707-711`), proved under **standard Lean axioms**:
+/-- **Refutation of the literal gauge equation in Lemma 5.3**
+(`V4._A_criterion_of_Algebraic_Independence_I.tex:707-717`), proved under **standard Lean axioms**:
 over any complete intermediate field $K \subseteq \mathbb{C}_p$, $A = (\frac{p z}{1 + p z})$
 satisfies $A \in \mathcal{M}_K$ and $\lVert A \rVert \le 1$, yet for the literal matrix
 $H_0 = Y_A (\Lambda_p(Y_A)(z^p))^{-1}$, **no** matrix $F \in M_1(K⟦X⟧)$ (and hence no
@@ -503,7 +503,7 @@ local instance instCompleteSpaceOfFiniteDimensionalAntecedent {p : ℕ} [Fact p.
   completeSpace_of_finiteDimensional p K
 
 /-- Non-vacuity witness over $K = \mathbb{Q}_p$ (`⊥`): all standing and local hypotheses of
-Lemma 4.3 (`IsFrobeniusField`, `MemMK`, and `matNorm ≤ 1`) are jointly satisfied, while the
+Lemma 5.3 (`IsFrobeniusField`, `MemMK`, and `matNorm ≤ 1`) are jointly satisfied, while the
 literal gauge equation fails. -/
 theorem exists_lemm_paso_0_hypotheses_and_literal_false (p : ℕ) [Fact p.Prime] :
     ∃ A₀ : Matrix (Fin 1) (Fin 1) (E0K p (⊥ : IntermediateField ℚ_[p] ℂ_[p])),
@@ -526,9 +526,9 @@ theorem exists_lemm_paso_0_hypotheses_and_literal_false (p : ℕ) [Fact p.Prime]
 
 end LiteralGaugeDisproof
 
-/-! ### 3. Sharp repaired Lemma 4.3 (`lemm_paso_0`) under standard Lean axioms -/
+/-! ### 3. Sharp repaired Lemma 5.3 under standard Lean axioms -/
 
-section RepairedLemma43
+section RepairedLemma53
 
 /-- Euler derivation $\delta = z \frac{d}{dz}$ restricted to `E0K p K`. -/
 noncomputable def e0kEulerDeriv (p : ℕ) [Fact p.Prime] (K : IntermediateField ℚ_[p] ℂ_[p])
@@ -1076,7 +1076,7 @@ private lemma exists_frobBaseMat_of_gauges (p : ℕ) [Fact p.Prime]
       rw [← matEulerDeriv_mul, hHG_ps, matEulerDeriv_one]
     exact mat_right_inv_ode_eq _ _ _ _ _ _ (p : K) hHG_ps hGH_ps hd1 hG_ode
 
-/-- **Sharp repaired Lemma 2** (`lemm_paso_0`, `arXiv:2502.00768v3`, lines 707–782), proved
+/-- **Sharp repaired Lemma 5.3** (`arXiv:2502.00768v3`, lines 707–782), proved
 strictly under **standard Lean axioms**:
 for any $A_0 \in M_n(E_{0, K})$ satisfying $A_0 \in \mathcal{M}_K$ and $\lVert A_0 \rVert \le 1$,
 both $G_0 = \Lambda_p(Y_A)(z^p) Y_A^{-1}$ and its inverse $H_0 = Y_A (\Lambda_p(Y_A)(z^p))^{-1}$
@@ -1109,9 +1109,9 @@ theorem exists_frobBase_and_gauges_of_memMK (p : ℕ) [Fact p.Prime]
     exists_frobBaseMat_of_gauges p K hnil hGH hHG hG₀_ps
   exact ⟨G₀, H₀, F, hGH, hHG, hG₀_norm, hH₀_norm, hG₀_ps, hH₀_ps, hF_ps, hG₀_ode, hH₀_ode⟩
 
-end RepairedLemma43
+end RepairedLemma53
 
-/-! ### 4. Proposition 4.4 (`lemm_paso_base`), Corollary 4.5 (`prop_ant`), and Theorem 3.1(i) -/
+/-! ### 4. Proposition 5.4, Corollary 5.5, and Theorem 3.1(i) -/
 
 section AntecedentTowerAndIntegrality
 
@@ -1440,7 +1440,7 @@ private lemma frobPassage_props_of_unpack (p : ℕ) [Fact p.Prime]
   exact ⟨hH₁_ps, hH₁_eval0, hH₁_norm,
     frobPassage_ode_of_unpack p K ha_mom ha₁_ps hcomp_ps hcomp1_ps hDp_ps hF_ps hH₀_ode hH₁_val⟩
 
-/-- **Proposition 1** (`lemm_paso_base`, `arXiv:2502.00768v3`, lines 786–992):
+/-- **Proposition 5.4** (`arXiv:2502.00768v3`, lines 786–808):
 for a MOM tuple $a \in (E_{0, K})^n$ ($n > 0$) with $A = \mathrm{eulerCompanion}(a) \in
 \mathcal{M}_K$, the Frobenius antecedent $a_1 = \mathrm{frobAntecedentE0K}(p, a) \in (E_{0, K})^n$
 and passage matrix $\widetilde{H}_1 = \mathrm{frobPassageE0K}(p, a) \in \mathrm{GL}_n(E_{0, K})$

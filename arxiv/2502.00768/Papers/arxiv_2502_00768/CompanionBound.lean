@@ -24,8 +24,7 @@ $D(t, 1^-)$.
 
 ## Source correspondence
 
-`arXiv:2502.00768v3`, Proposition 1(c) (`lemm_paso_base`, citing Christol
-[gillesff, Proposition 8.1]).
+`arXiv:2502.00768v3`, Proposition 5.4(c) (citing Christol [gillesff, Proposition 8.1]).
 
 ## Formalization notes
 
@@ -366,7 +365,7 @@ private lemma fracDeriv_mul {R : Type*} [CommRing R] [IsDomain R] (δ : R →+ R
     refine ⟨1, ?_⟩
     simp only [Submonoid.coe_one, Submonoid.coe_mul, one_mul, hδ]; ring
 
-/-- **Dwork–Frobenius companion norm bound** (`lemm_paso_base`(c), line 622): if $n > 0$ and the
+/-- **Dwork–Frobenius companion norm bound** (Proposition 5.4(c), lines 954–958): if $n > 0$ and the
 companion system $\delta Y = A Y$ of $L = \delta^n + \sum_{j=0}^{n-1} a_j \delta^j$
 ($a_j \in E_{\mathbb{C}_p}$) admits an invertible generic-disc solution on $D(t, 1^-)$, then
 $\lVert a_j \rVert \le 1$ for every $0 \le j < n$. -/

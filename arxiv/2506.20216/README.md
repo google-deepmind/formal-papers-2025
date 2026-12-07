@@ -1,5 +1,7 @@
 # Speed-Aware Network Design: A Parametric Optimization Approach (`arXiv:2506.20216v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical formulations, propositions, parametric mixed-integer
 linear programming (MILP) reformulation, sampling approximation strategy, and illustrative network
 benchmarks from `arXiv:2506.20216v1`.

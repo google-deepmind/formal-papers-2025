@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,30 +19,30 @@ import Mathlib.Data.Fintype.BigOperators
 # Univariate Existence Criterion, Worked Examples, and Solutions at Infinity ($n = 1$)
 
 Continuation of Section 3.1 of Grigoriev and Garay López, *Minimal solutions of tropical linear
-differential systems* (`arXiv:2503.23703`), formalized under standard Lean axioms:
+differential systems* (`arXiv:2503.23703v1`), formalized under standard Lean axioms:
 
-- Theorem `\label{existence}`: empty-solution criterion (i) and sharp characterization of
+- Theorem 3.16: empty-solution criterion (i) and sharp characterization of
   two-element minimal solutions (repaired (ii), with counterexample `P = ![0, 1, 1]` for `k = 2`).
-- Worked examples: `k = 1` (Example `\label{non-holonomic}`) and `P = 0` (`k(k+1)/2` minimal
+- Worked examples: `k = 1` (Example 3.10) and `P = 0` (`k(k+1)/2` minimal
   solutions).
-- Tropical solutions at $\infty$, repaired Lemma `\label{infty}`, and repaired Corollary.
+- Tropical solutions at $\infty$, repaired Lemma 3.18, and repaired Corollary 3.19.
 
 ## Formalization Notes
 
-- Theorem `\label{existence}` (ii): the forward direction fails for `k ≥ 2` (`P = ![0, 1, 1]` is
+- Theorem 3.16 (ii): the forward direction fails for `k ≥ 2` (`P = ![0, 1, 1]` is
   holonomic with no two-element minimal solutions yet `P 2 - 2 < P 0`); repaired via
   `no_two_elem_minSol1_iff_injOn` and `injective_evalA1_iff`.
-- Lemma `\label{infty}` (ii): `{0, -r}` is minimal iff `r = maxShift1 P - P 0 ≥ 1`
+- Lemma 3.18 (ii): `{0, -r}` is minimal iff `r = maxShift1 P - P 0 ≥ 1`
   and `¬ IsMaxShiftAttainedTwice P`.
-- Corollary (ii): requires `(minSolSet1 P).Nonempty` and
+- Corollary 3.19 (ii): requires `(minSolSet1 P).Nonempty` and
   `k = 1 ∨ IsMaxShiftAttainedTwice P`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23703
 
-/-! ### Criterion of existence of a nonzero solution (Theorem `\label{existence}`) -/
+/-! ### Criterion of existence of a nonzero solution (Theorem 3.16) -/
 
 section ExistenceCriterion
 
@@ -84,7 +84,7 @@ theorem injective_evalA1_iff {k : ℕ} {P : TLDE1 k} :
   · intro hall p q hpq
     rw [evalA1_eq_add_iff.mpr hall p, evalA1_eq_add_iff.mpr hall q] at hpq; omega
 
-/-- Theorem `\label{existence}` (i): `minSolSet1 P = ∅` iff `P 0 < P i - i` for all `1 ≤ i ≤ k`. -/
+/-- Theorem 3.16 (i): `minSolSet1 P = ∅` iff `P 0 < P i - i` for all `1 ≤ i ≤ k`. -/
 theorem minSolSet1_eq_empty_iff {k : ℕ} {P : TLDE1 k} :
     minSolSet1 P = ∅ ↔ ∀ i : Fin (k + 1), 1 ≤ i.1 → P 0 < P i - (i.1 : ℤ) := by
   constructor
@@ -129,7 +129,7 @@ theorem minSolSet1_eq_empty_iff {k : ℕ} {P : TLDE1 k} :
     · rw [Set.pair_eq_singleton, singleton_mem_minSolSet1_iff] at hS; exact hno_sing p hS
     · have heq := ((pair_mem_minSolSet1_iff hlt).mp hS).2.2; rw [hA p, hA q] at heq; omega
 
-/-- Theorem `\label{existence}` (i), solution-set form: `solSet1 P = {∅}` iff
+/-- Theorem 3.16 (i), solution-set form: `solSet1 P = {∅}` iff
 `P 0 < P i - i` for all `1 ≤ i ≤ k`. -/
 theorem solSet1_eq_singleton_empty_iff {k : ℕ} {P : TLDE1 k} :
     solSet1 P = {∅} ↔ ∀ i : Fin (k + 1), 1 ≤ i.1 → P 0 < P i - (i.1 : ℤ) := by
@@ -168,7 +168,7 @@ theorem solSet1_eq_singleton_empty_iff {k : ℕ} {P : TLDE1 k} :
         rw [hempty] at hm; exact hm
 
 /-- Exact characterization of absence of two-element minimal solutions (repaired Theorem
-`\label{existence}` (ii)). -/
+3.16 (ii)). -/
 theorem no_two_elem_minSol1_iff_injOn {k : ℕ} {P : TLDE1 k} :
     (∀ p q : ℕ, p < q → ({p, q} : Set ℕ) ∉ minSolSet1 P) ↔
       Set.InjOn (evalA1 P) {j : ℕ | ¬ IsInHyperplaneA1 P j} := by
@@ -181,13 +181,13 @@ theorem no_two_elem_minSol1_iff_injOn {k : ℕ} {P : TLDE1 k} :
     obtain ⟨hp, hq, heq⟩ := (pair_mem_minSolSet1_iff hlt).mp hmin
     exact hlt.ne (hinj hp hq heq)
 
-/-- Theorem `\label{existence}` (ii) reverse direction (unconditional for all `k`). -/
+/-- Theorem 3.16 (ii) reverse direction (unconditional for all `k`). -/
 theorem no_two_elem_minSol1_of_le_sub {k : ℕ} {P : TLDE1 k}
     (h : ∀ i : Fin (k + 1), P 0 ≤ P i - (i.1 : ℤ)) :
     ∀ p q : ℕ, p < q → ({p, q} : Set ℕ) ∉ minSolSet1 P :=
   no_two_elem_minSol1_iff_injOn.mpr ((injective_evalA1_iff.mpr h).injOn)
 
-/-- Counterexample showing the forward direction of Theorem `\label{existence}` (ii) fails for
+/-- Counterexample showing the forward direction of Theorem 3.16 (ii) fails for
 `k = 2`: `P = ![0, 1, 1]` is holonomic with no two-element minimal solutions yet `P 2 - 2 < P 0`. -/
 theorem counterexample_existence_ii :
     let P : TLDE1 2 := ![0, 1, 1]
@@ -219,7 +219,7 @@ theorem counterexample_existence_ii :
 
 end ExistenceCriterion
 
-/-! ### Worked examples: $k = 1$ (Example `\label{non-holonomic}`) and $P = 0$ -/
+/-! ### Worked examples: $k = 1$ (Example 3.10) and $P = 0$ -/
 
 section Examples
 
@@ -235,12 +235,12 @@ private theorem evalA1_k1_one (P : TLDE1 1) : evalA1 P 1 = min (P 0 + 1) (P 1) :
       · exact le_trans (min_le_left _ _) (by simp)
       · exact le_trans (min_le_right _ _) (by simp))
 
-/-- Example `\label{non-holonomic}` (first bullet): for `k = 1`, `P 1 - 1 > P 0` implies
+/-- Example 3.10 (first bullet): for `k = 1`, `P 1 - 1 > P 0` implies
 `minSolSet1 P = ∅`. -/
 theorem example_k1_no_sol {P : TLDE1 1} (h : P 1 - 1 > P 0) : minSolSet1 P = ∅ :=
   minSolSet1_eq_empty_iff.mpr fun i hi ↦ by fin_cases i <;> simp at hi ⊢; omega
 
-/-- Example `\label{non-holonomic}` (second bullet): for `k = 1`, `P 1 - P 0 = 1` implies
+/-- Example 3.10 (second bullet): for `k = 1`, `P 1 - P 0 = 1` implies
 `minSolSet1 P = {{q} | q ≥ 1}` (non-holonomic). -/
 theorem example_k1_nonholonomic {P : TLDE1 1} (h : P 1 - P 0 = 1) :
     minSolSet1 P = {S | ∃ q : ℕ, 1 ≤ q ∧ S = {q}} := by
@@ -265,7 +265,7 @@ theorem example_k1_nonholonomic {P : TLDE1 1} (h : P 1 - P 0 = 1) :
   · rintro ⟨q, hq, rfl⟩
     rw [singleton_mem_minSolSet1_iff, isInHyperplaneA1_iff_of_ge hq]; exact hk
 
-/-- Example `\label{non-holonomic}` (third bullet): for `k = 1`, `P 0 - P 1 ≥ 0` implies
+/-- Example 3.10 (third bullet): for `k = 1`, `P 0 - P 1 ≥ 0` implies
 `minSolSet1 P = {{0, (P 0 - P 1 + 1).toNat}}`. -/
 theorem example_k1_unique {P : TLDE1 1} (h : P 0 - P 1 ≥ 0) :
     minSolSet1 P = {{0, (P 0 - P 1 + 1).toNat}} := by
@@ -296,7 +296,7 @@ theorem example_k1_unique {P : TLDE1 1} (h : P 0 - P 1 ≥ 0) :
       rw [hqeq]
   · rintro rfl; simpa [Fin.last] using (mem_minSolSet1_of_antitone hanti 0).2
 
-/-- Theorem `\label{existence}` (ii) holds verbatim for `k = 1`. -/
+/-- Theorem 3.16 (ii) holds verbatim for `k = 1`. -/
 theorem no_two_elem_minSol1_iff_of_k1 {P : TLDE1 1} :
     (∀ p q : ℕ, p < q → ({p, q} : Set ℕ) ∉ minSolSet1 P) ↔
       ∀ i : Fin 2, P 0 ≤ P i - (i.1 : ℤ) := by
@@ -374,7 +374,7 @@ theorem example_zero_tlde1 (k : ℕ) :
 
 end Examples
 
-/-! ### Tropical solutions at $\infty$ (repaired Lemma `\label{infty}` and Corollary) -/
+/-! ### Tropical solutions at $\infty$ (repaired Lemma 3.18 and Corollary 3.19) -/
 
 section SolutionsAtInfty
 
@@ -417,6 +417,7 @@ theorem setMaxNonpos_singleton {s : ℤ} (hs : s ≤ 0) :
   rw [Set.mem_singleton_iff.mp hm] at heq; exact heq
 
 /-- Valuation $\mathrm{val}_S^{(\infty)}(i)$ at $\infty$ for $S \subseteq \mathbb{Z}_{\le 0}$. -/
+@[expose]
 noncomputable def tropValInfty (S : Set ℤ) (i : ℕ) : WithBot ℤ :=
   if i = 0 then setMaxNonpos S
   else setMaxNonpos {s ∈ S | s ≤ -1} + ((-(i : ℤ) : ℤ) : WithBot ℤ)
@@ -465,6 +466,7 @@ theorem tropValInfty_pair_zero_neg {r : ℕ} (hr : 1 ≤ r) (i : ℕ) :
     rw [hfilt, setMaxNonpos_singleton (by omega), ← WithBot.coe_add, sub_eq_add_neg]
 
 /-- Single term $a_i + \mathrm{val}_S^{(\infty)}(i)$ of `P : TLDE1 k` at $\infty$. -/
+@[expose]
 noncomputable def tlde1TermInfty {k : ℕ} (P : TLDE1 k) (S : Set ℤ) (i : Fin (k + 1)) :
     WithBot ℤ :=
   (P i : WithBot ℤ) + tropValInfty S i.1
@@ -475,6 +477,7 @@ theorem tlde1TermInfty_def {k : ℕ} (P : TLDE1 k) (S : Set ℤ) (i : Fin (k + 1
 
 /-- Tropical evaluation at $\infty$:
 $\max_{0 \le i \le k} \{a_i + \mathrm{val}_S^{(\infty)}(i)\}$. -/
+@[expose]
 noncomputable def tropEval1Infty {k : ℕ} (P : TLDE1 k) (S : Set ℤ) : WithBot ℤ :=
   Finset.univ.sup (tlde1TermInfty P S)
 
@@ -483,6 +486,7 @@ theorem tropEval1Infty_def {k : ℕ} (P : TLDE1 k) (S : Set ℤ) :
     tropEval1Infty P S = Finset.univ.sup (tlde1TermInfty P S) := rfl
 
 /-- `S ⊆ ℤ_{≤ 0}` is a tropical solution of `P : TLDE1 k` at $\infty$. -/
+@[expose]
 def IsSolInfty {k : ℕ} (P : TLDE1 k) (S : Set ℤ) : Prop :=
   S ⊆ Set.Iic 0 ∧
     (tropEval1Infty P S = ⊥ ∨
@@ -536,6 +540,7 @@ theorem maxShift1_le_iff {k : ℕ} {P : TLDE1 k} {z : ℤ} :
     obtain ⟨i, hi⟩ := exists_maxShift1_eq P; rw [← hi]; exact hall i⟩
 
 /-- Whether $\max_{0 \le i \le k} \{a_i - i\}$ is attained at two distinct indices `i₁ ≠ i₂`. -/
+@[expose]
 def IsMaxShiftAttainedTwice {k : ℕ} (P : TLDE1 k) : Prop :=
   ∃ i₁ i₂ : Fin (k + 1), i₁ ≠ i₂ ∧
     P i₁ - (i₁.1 : ℤ) = maxShift1 P ∧ P i₂ - (i₂.1 : ℤ) = maxShift1 P
@@ -586,7 +591,7 @@ private theorem isSolInfty_singleton_neg_iff {k : ℕ} {P : TLDE1 k} {r : ℕ} (
     exact ⟨Set.singleton_subset_iff.mpr (show -(r : ℤ) ≤ 0 by omega),
       Or.inr ⟨i₁, i₂, h12, by rw [hterm i₁, h1], by rw [hterm i₂, h2]⟩⟩
 
-/-- Lemma `\label{infty}` (i): for `1 ≤ r`, `{-(r : ℤ)} ∈ minSolSetInfty P` iff
+/-- Lemma 3.18 (i): for `1 ≤ r`, `{-(r : ℤ)} ∈ minSolSetInfty P` iff
 `IsMaxShiftAttainedTwice P`. -/
 theorem mem_minSolSetInfty_singleton_iff {k : ℕ} {P : TLDE1 k} {r : ℕ} (hr : 1 ≤ r) :
     ({-(r : ℤ)} : Set ℤ) ∈ minSolSetInfty P ↔ IsMaxShiftAttainedTwice P := by
@@ -595,7 +600,7 @@ theorem mem_minSolSetInfty_singleton_iff {k : ℕ} {P : TLDE1 k} {r : ℕ} (hr :
   obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.mpr hTne
   exact fun y hy ↦ (Set.mem_singleton_iff.mp hy).symm ▸ (Set.mem_singleton_iff.mp (hTsub hx)) ▸ hx
 
-/-- Repaired Lemma `\label{infty}` (ii): for `1 ≤ r`, `{0, -(r : ℤ)} ∈ minSolSetInfty P` iff
+/-- Repaired Lemma 3.18 (ii): for `1 ≤ r`, `{0, -(r : ℤ)} ∈ minSolSetInfty P` iff
 `(r : ℤ) = maxShift1 P - P 0` and `¬ IsMaxShiftAttainedTwice P`. -/
 theorem mem_minSolSetInfty_pair_iff {k : ℕ} {P : TLDE1 k} {r : ℕ} (hr : 1 ≤ r) :
     ({0, -(r : ℤ)} : Set ℤ) ∈ minSolSetInfty P ↔
@@ -678,7 +683,7 @@ private theorem isSolInfty_of_terms_eq {k : ℕ} {P : TLDE1 k} {T S : Set ℤ}
   · exact Or.inr ⟨i₁, i₂, h12, (ht i₁).trans (h1.trans hev.symm),
       (ht i₂).trans (h2.trans hev.symm)⟩
 
-/-- Lemma `\label{infty}` (classification): every minimal tropical solution at $\infty$ is either
+/-- Lemma 3.18 (classification): every minimal tropical solution at $\infty$ is either
 `{-(r : ℤ)}` or `{0, -(r : ℤ)}` for some `r ≥ 1`. -/
 theorem mem_minSolSetInfty_cases {k : ℕ} {P : TLDE1 k} {S : Set ℤ} (hS : S ∈ minSolSetInfty P) :
     (∃ r : ℕ, 1 ≤ r ∧ S = {-(r : ℤ)}) ∨ (∃ r : ℕ, 1 ≤ r ∧ S = {0, -(r : ℤ)}) := by
@@ -731,7 +736,7 @@ theorem mem_minSolSetInfty_cases {k : ℕ} {P : TLDE1 k} {S : Set ℤ} (hS : S �
     exact Or.inl ⟨r, hr, Set.Subset.antisymm
       (hmin _ hTsol (Set.singleton_ne_empty _) hTsub) hTsub⟩
 
-/-- Corollary (i): every univariate TLDE `P` of order `k ≥ 1` has either a
+/-- Corollary 3.19 (i): every univariate TLDE `P` of order `k ≥ 1` has either a
 minimal tropical solution or a minimal tropical solution at $\infty$. -/
 theorem exists_sol_or_solInfty {k : ℕ} (hk : 1 ≤ k) (P : TLDE1 k) :
     (minSolSet1 P).Nonempty ∨ (minSolSetInfty P).Nonempty := by
@@ -746,7 +751,7 @@ theorem exists_sol_or_solInfty {k : ℕ} (hk : 1 ≤ k) (P : TLDE1 k) :
     · let r : ℕ := (maxShift1 P - P 0).toNat
       exact ⟨{0, -(r : ℤ)}, (mem_minSolSetInfty_pair_iff (by omega : 1 ≤ r)).mpr ⟨by omega, htw⟩⟩
 
-/-- Repaired Corollary (ii) for order `k = 1`: if `minSolSet1 P` is nonempty and
+/-- Repaired Corollary 3.19 (ii) for order `k = 1`: if `minSolSet1 P` is nonempty and
 consists only of singletons, then `{-(r : ℤ)} ∈ minSolSetInfty P` for every `r ≥ 1`.
 For `k ≥ 2`, the literal claim fails (`counterexample_cor_infty_ii`), and the exact
 characterization is given by `mem_minSolSetInfty_singleton_iff`. -/

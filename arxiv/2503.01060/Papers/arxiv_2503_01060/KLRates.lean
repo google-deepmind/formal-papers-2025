@@ -66,6 +66,27 @@ theorem lojasiewiczRateConst_pos {β₀ θ₀ βMax θMax α ρ σ Lh κ MF Lψ 
   have := ubarGamma_pos hβ₀ hθ₀; have := dualCouplingFactor_pos θMax Lh κ σ
   have := hβ₀.trans_le hβ_le; have := hθ₀.trans_le hθ_le; positivity
 
+/-- Exact Theorem 3 (`corollary`) Łojasiewicz energy-decay constant under Remark 1's `L_ψ`
+formula `psiLipConst` and `c_kl ≤ 1` (covering `φ(s) = s^(1-ν)` where `c_kl = 1 - ν ≤ 1`):
+`c̄ = ubarGamma β₀ θ₀ / (4 * (2c + θMax + D_S)²)` without any extra `dualCouplingFactor`. -/
+noncomputable def lojasiewiczRateConstExact (β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S : ℝ) : ℝ :=
+  ubarGamma β₀ θ₀ / (4 * (2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S) ^ 2)
+
+/-- Definitional unfolding of `lojasiewiczRateConstExact`. -/
+theorem lojasiewiczRateConstExact_def (β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S : ℝ) :
+    P.lojasiewiczRateConstExact β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S =
+      ubarGamma β₀ θ₀ /
+        (4 * (2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S) ^ 2) := by rfl
+
+/-- Strict positivity of `lojasiewiczRateConstExact`. -/
+theorem lojasiewiczRateConstExact_pos {β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S : ℝ}
+    (hβ₀ : 0 < β₀) (hθ₀ : 0 < θ₀) (hα : 0 < α) (hρ : 0 < ρ) (hLh : 0 < Lh)
+    (hβ_le : β₀ ≤ βMax) (hθ_le : θ₀ ≤ θMax) (hLψ : 0 ≤ Lψ) (hDS : 0 ≤ D_S) :
+    0 < P.lojasiewiczRateConstExact β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S := by
+  rw [lojasiewiczRateConstExact_def, subdiffBoundConst_def]
+  have := ubarGamma_pos hβ₀ hθ₀
+  have := hβ₀.trans_le hβ_le; have := hθ₀.trans_le hθ_le; positivity
+
 end ConstrainedOptProblem
 
 /-! ### Private Continuity, Telescoping, and Pure-Real Energy-Rate Helpers -/
@@ -311,6 +332,49 @@ private lemma lojasiewicz_energy_recurrence {MF Lψ D_S : ℝ}
     (mul_le_mul_of_nonneg_left hsq (by positivity)).trans_eq (by field_simp [hc_kl.ne'])
   rw [lojasiewiczRateConst_def]; linarith
 
+private lemma lojasiewicz_energy_recurrence_exact {MF Mw Lψ D_S : ℝ}
+    (hxS : ∀ k, x k ∈ Sx) (hf_diff : ∀ k, ContDiffAt ℝ 1 P.f (x k))
+    (hh_diff : ∀ k, ContDiffAt ℝ 1 P.h (y k)) (hF_diff : ∀ k, ContDiffAt ℝ 1 P.F (x k))
+    (hMF : ∀ k, ‖fderiv ℝ P.F (x k)‖ ≤ MF)
+    (hF_lip : ∀ k, ‖P.F (x (k + 1)) - P.F (x k)‖ ≤ MF * ‖x (k + 1) - x k‖)
+    (hMw : ∀ k, ‖lam k + ρ • P.residual (x k) (y k)‖ ≤ Mw)
+    (hLψ : P.psiLipConst Lf LF MF Mw ρ ≤ Lψ) (hDS : ∀ y' ∈ Sy, ∀ y'' ∈ Sy, ‖y' - y''‖ ≤ D_S)
+    {U : Set (LyapunovSpace n p m)} {PStar τ c_kl ν : ℝ} (hc_kl : 0 < c_kl) (hc_kl_le : c_kl ≤ 1)
+    (hν : ν ∈ Ico 0 1) (hkl : VariationalAnalysis.SatisfiesSubdiffKLOn (P.lyapunovFun ρ) U PStar τ
+      (TauCeti.lojasiewiczProfile c_kl ν)) {j : ℕ} (hj : 1 ≤ j)
+    (hu_mem : lyapMk (pdMk (x (j + 1)) (y (j + 1)) (lam (j + 1))) (y j) (θ (j + 1) / 4) ∈ U)
+    (hE_pos : 0 < P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1)) (y j) (θ (j + 1) / 4) -
+      PStar) (hE_lt : P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1)) (y j) (θ (j + 1) / 4)
+      - PStar < τ) : P.lojasiewiczRateConstExact β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S *
+      (P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1)) (y j) (θ (j + 1) / 4) - PStar) ^
+        (2 * ν) ≤ (P.lyapunovReal ρ (x j) (y j) (lam j) (y (j - 1)) (θ j / 4) - PStar) -
+      (P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1)) (y j) (θ (j + 1) / 4) - PStar) := by
+  set u := lyapMk (pdMk (x (j + 1)) (y (j + 1)) (lam (j + 1))) (y j) (θ (j + 1) / 4)
+  set Pj := P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1)) (y j) (θ (j + 1) / 4)
+  set M := 2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S
+  obtain ⟨p, hp_mem, _, hdec⟩ := P.lyapunov_decrease_subdiff_sq_of_psiLipConst hseq hsmooth hxS hyS
+    hlips hNBar_mem htrans hρ hf_diff hh_diff hF_diff hMF hF_lip hMw hLψ hDS hj
+  have hu_val : P.lyapunovFun ρ u = (Pj : EReal) := P.lyapunovFun_eq_coe_lyapunovReal ρ
+    (lam (j + 1)) (y j) (θ (j + 1) / 4) (hseq.mem_dom (j + 1)) (hseq.mem_Y (j + 1))
+  have h1 := hkl.2 u hu_mem (hu_val ▸ EReal.coe_ne_bot _) (hu_val ▸ EReal.coe_ne_top _)
+    (by rw [hu_val, EReal.toReal_coe]; exact ⟨by linarith, by linarith⟩) (innerSL ℝ p)
+    ((VariationalAnalysis.mem_innerLimitingSubdiff_iff).1 hp_mem)
+  rw [hu_val, EReal.toReal_coe, innerSL_apply_norm, TauCeti.deriv_lojasiewiczProfile hν.2 hE_pos]
+    at h1
+  have hsq : (Pj - PStar) ^ (2 * ν) ≤ c_kl ^ 2 * ‖p‖ ^ 2 := by
+    have hp := mul_le_mul_of_nonneg_left h1 (Real.rpow_nonneg hE_pos.le ν)
+    rw [mul_one, ← mul_assoc, mul_left_comm _ c_kl, ← Real.rpow_add hE_pos, add_neg_cancel,
+      Real.rpow_zero, mul_one] at hp
+    have h := sq_le_sq' (by linarith [Real.rpow_nonneg hE_pos.le ν, hc_kl.le, norm_nonneg p]) hp
+    rwa [mul_pow, ← Real.rpow_natCast _ 2, ← Real.rpow_mul hE_pos.le, Nat.cast_ofNat,
+      mul_comm ν 2] at h
+  have hc1 : c_kl ^ 2 ≤ 1 := by nlinarith
+  have hsq1 : (Pj - PStar) ^ (2 * ν) ≤ ‖p‖ ^ 2 :=
+    hsq.trans (mul_le_of_le_one_left (sq_nonneg ‖p‖) hc1)
+  have := ubarGamma_pos hseq.beta0_pos hseq.theta0_pos
+  have hmul := mul_le_mul_of_nonneg_left hsq1 (by positivity : 0 ≤ ubarGamma β₀ θ₀ / (4 * M ^ 2))
+  rw [lojasiewiczRateConstExact_def]; linarith
+
 section FullAndPublic
 
 variable (hf_diff : ∀ x' ∈ Sx, ContDiffAt ℝ 1 P.f x')
@@ -427,54 +491,59 @@ private lemma kl_tail_bound_of_eventually_mem {U : Set (LyapunovSpace n p m)} {P
           P.step_sum_le_sqrt_energy hseq hsmooth hyS hlips hNBar_mem htrans hρ (by omega : 2 ≤ k)
             (by simpa only [PSeq, Nat.sub_add_cancel (by omega : 1 ≤ k)] using hP_ge (k - 1))]
 
-private lemma lojasiewicz_rates_of_bounds_eventually_mem {MF Lψ D_S : ℝ}
-    (hMF : ∀ k, ‖fderiv ℝ P.F (x k)‖ ≤ MF)
-    (hψ_lip : ∀ k, ‖P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
-      P.gradXPsiRho ρ (x k) (y k) (lam k)‖ ≤ Lψ * ‖pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
-        pdMk (x k) (y k) (lam k)‖) (hLψ : 0 ≤ Lψ)
-    (hDS : ∀ y' ∈ Sy, ∀ y'' ∈ Sy, ‖y' - y''‖ ≤ D_S) {U : Set (LyapunovSpace n p m)}
-    {PStar τ c_kl ν : ℝ} (hP_lim : Tendsto (fun k ↦ P.lyapunovReal ρ (x (k + 1)) (y (k + 1))
-      (lam (k + 1)) (y k) (θ (k + 1) / 4)) atTop (𝓝 PStar)) (hc_kl : 0 < c_kl)
-    (hν : ν ∈ Ico 0 1) (hkl : VariationalAnalysis.SatisfiesSubdiffKLOn (P.lyapunovFun ρ) U PStar τ
-      (TauCeti.lojasiewiczProfile c_kl ν)) (hu_mem : ∀ᶠ j in atTop,
-      lyapMk (pdMk (x (j + 1)) (y (j + 1)) (lam (j + 1))) (y j) (θ (j + 1) / 4) ∈ U) :
+private def hasKLRateBranches {n p m : ℕ} (x : ℕ → EuclideanSpace ℝ (Fin n))
+    (y : ℕ → EuclideanSpace ℝ (Fin p)) (lam : ℕ → EuclideanSpace ℝ (Fin m))
+    (zStar : PrimalDualSpace n p m) (E : ℕ → ℝ) (cBar ν : ℝ) : Prop :=
+  (ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∧
+    (ν ∈ Ioc 0 (1 / 2) →
+      (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∨
+      (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∀ k ≥ k₁,
+        ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤
+          C * Real.sqrt (E k₁) /
+            Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - k₁)))) ∧
+    (ν ∈ Ioo (1 / 2) 1 →
+      (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∨
+      (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
+        ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤
+          C * (1 / (μ * ((k - k₁ : ℕ) : ℝ) + (E k₁) ^ (1 - 2 * ν))) ^
+            ((1 - ν) / (2 * ν - 1))))
+
+private lemma lojasiewicz_rates_of_rec_eventually_mem {U : Set (LyapunovSpace n p m)}
+    {PStar τ c_kl ν cBar : ℝ} (hP_lim : Tendsto (fun k ↦ P.lyapunovReal ρ (x (k + 1)) (y (k + 1))
+      (lam (k + 1)) (y k) (θ (k + 1) / 4)) atTop (𝓝 PStar))
+    (hcBar_pos : 0 < cBar) (hν : ν ∈ Ico 0 1) (hkl : VariationalAnalysis.SatisfiesSubdiffKLOn
+      (P.lyapunovFun ρ) U PStar τ (TauCeti.lojasiewiczProfile c_kl ν)) (hu_mem : ∀ᶠ j in atTop,
+      lyapMk (pdMk (x (j + 1)) (y (j + 1)) (lam (j + 1))) (y j) (θ (j + 1) / 4) ∈ U)
+    (hrec_step : ∀ {j : ℕ}, 1 ≤ j → lyapMk (pdMk (x (j + 1)) (y (j + 1)) (lam (j + 1))) (y j)
+      (θ (j + 1) / 4) ∈ U → 0 < P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1)) (y j)
+        (θ (j + 1) / 4) - PStar → P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1)) (y j)
+        (θ (j + 1) / 4) - PStar < τ → cBar * (P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1))
+        (y j) (θ (j + 1) / 4) - PStar) ^ (2 * ν) ≤ (P.lyapunovReal ρ (x j) (y j) (lam j)
+        (y (j - 1)) (θ j / 4) - PStar) - (P.lyapunovReal ρ (x (j + 1)) (y (j + 1)) (lam (j + 1))
+        (y j) (θ (j + 1) / 4) - PStar)) :
     let zSeq : ℕ → PrimalDualSpace n p m := fun k ↦ pdMk (x k) (y k) (lam k)
     let E : ℕ → ℝ := fun k ↦ P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) - PStar
-    let cBar : ℝ := P.lojasiewiczRateConst β₀ θ₀ βMax θMax α ρ σ Lh κ MF Lψ D_S c_kl
     ∃ zStar : PrimalDualSpace n p m, Tendsto zSeq atTop (𝓝 zStar) ∧ pdX zStar ∈ Sx ∧
       pdY zStar ∈ Sy ∧ P.IsKKTWith (pdX zStar) (pdY zStar) (pdLam zStar) ∧ P.IsKKTPoint
-      (pdX zStar) (pdY zStar) ∧ 0 < cBar ∧ (ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∧
-      (ν ∈ Ioc 0 (1 / 2) → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∀ k > k₁, ‖zSeq k - zStar‖ ≤
-        C * Real.sqrt (E k₁) / Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - 1 - k₁))) ∧
-      (ν ∈ Ioo (1 / 2) 1 → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
-        ‖zSeq k - zStar‖ ≤ C * (1 / (μ * ((k - 1 - k₁ : ℕ) : ℝ) + (E k₁) ^ (1 - 2 * ν))) ^
-          ((1 - ν) / (2 * ν - 1))) := by
-  dsimp only; set zSeq := fun k ↦ pdMk (x k) (y k) (lam k)
+      (pdX zStar) (pdY zStar) ∧ hasKLRateBranches x y lam zStar E cBar ν := by
+  dsimp only [hasKLRateBranches]; set zSeq := fun k ↦ pdMk (x k) (y k) (lam k)
   set PSeq := fun k ↦ P.lyapunovReal ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) (y k) (θ (k + 1) / 4)
   set E := fun k ↦ P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) - PStar
-  set cBar := P.lojasiewiczRateConst β₀ θ₀ βMax θMax α ρ σ Lh κ MF Lψ D_S c_kl
   obtain ⟨hP_anti, zStar, hz_lim, hx, hy, hw, hp, k₀, _, C₀, hC₀, htail⟩ :=
     P.kl_tail_bound_of_eventually_mem hseq hsmooth hxS hyS hlam_bdd hlips hNBar_mem htrans hρ
       hf_diff hh_diff hF_diff hg_cont hP_lim hkl hu_mem
   have hP_ge : ∀ k, PStar ≤ PSeq k :=
     fun k ↦ le_of_tendsto hP_lim (eventually_atTop.2 ⟨k, fun _ hm ↦ hP_anti hm⟩)
-  have hcBar_pos : 0 < cBar := P.lojasiewiczRateConst_pos hseq.beta0_pos hseq.theta0_pos
-    hseq.alpha_pos hseq.rho_pos hsmooth.Lh_pos ((hseq.beta_bounds 0).1.trans (hseq.beta_bounds 0).2)
-    ((hseq.theta_bounds 0).1.trans (hseq.theta_bounds 0).2) hLψ
-    (by simpa using hDS (y 0) (hyS 0) (y 0) (hyS 0)) hc_kl
   have hE_eq : ∀ {k : ℕ}, 1 ≤ k → E k = PSeq (k - 1) - PStar := fun hk ↦ by
     dsimp only [E, PSeq]; rw [Nat.sub_add_cancel hk]
   have hE_anti : ∀ {a b : ℕ}, 1 ≤ a → a ≤ b → E b ≤ E a := fun ha hab ↦ by
     rw [hE_eq ha, hE_eq (ha.trans hab)]; exact sub_le_sub_right (hP_anti (by omega)) PStar
-  refine ⟨zStar, hz_lim, hx, hy, hw, hp, hcBar_pos, ?_⟩
+  refine ⟨zStar, hz_lim, hx, hy, hw, hp, ?_⟩
   by_cases hcase1 : ∃ K : ℕ, PSeq K = PStar
   · obtain ⟨K, zStar', hK, hz_lim', _, hzk⟩ := P.eventually_eq_of_exists_lyapunovReal_eq
       hseq hsmooth hyS hlips hNBar_mem htrans hρ hP_anti hP_ge hcase1
     rcases tendsto_nhds_unique hz_lim hz_lim' with rfl
-    have : 0 ≤ E (max K 2) := (hE_eq (by omega)).ge.trans' (sub_nonneg.2 (hP_ge _))
-    refine ⟨fun _ ↦ ⟨K, hK, hzk⟩, fun _ ↦ ⟨max K 2, by omega, 1, one_pos, fun k hk ↦ ?_⟩,
-      fun _ ↦ ⟨max K 2, by omega, 1, one_pos, 1, one_pos, fun k hk ↦ ?_⟩⟩ <;>
-      · rw [hzk k (by omega), sub_self, norm_zero]; positivity
+    exact ⟨fun _ ↦ ⟨K, hK, hzk⟩, fun _ ↦ Or.inl ⟨K, hK, hzk⟩, fun _ ↦ Or.inl ⟨K, hK, hzk⟩⟩
   · push Not at hcase1
     have hE_pos : ∀ {k : ℕ}, 1 ≤ k → 0 < E k := fun {k} hk ↦ by
       rw [hE_eq hk]; exact sub_pos.2 (lt_of_le_of_ne (hP_ge (k - 1)) (Ne.symm (hcase1 (k - 1))))
@@ -484,10 +553,8 @@ private lemma lojasiewicz_rates_of_bounds_eventually_mem {MF Lψ D_S : ℝ}
       (hP0.eventually (Iio_mem_nhds (lt_min hkl.1.eta_pos one_pos)))
     have hrec : ∀ {i : ℕ}, max K_u K_tau ≤ i → 1 ≤ i →
         cBar * (E (i + 1)) ^ (2 * ν) ≤ E i - E (i + 1) := fun {i} hi₁ hi₂ ↦ by
-      simpa only [E, cBar, Nat.add_sub_cancel] using P.lojasiewicz_energy_recurrence hseq hsmooth
-        hyS hlips hNBar_mem htrans hρ (fun l ↦ hf_diff _ (hxS l)) (fun l ↦ hh_diff _ (hyS l))
-        (fun l ↦ hF_diff _ (hxS l)) hMF hψ_lip hLψ hDS hc_kl hν hkl hi₂
-        (hK_u _ (by omega)) (by simpa [E] using hE_pos (by omega : 1 ≤ i + 1))
+      simpa only [E, Nat.add_sub_cancel] using hrec_step hi₂ (hK_u _ (by omega))
+        (by simpa [E] using hE_pos (by omega : 1 ≤ i + 1))
         (by simpa only [PSeq] using (hK_tau _ (by omega)).trans_le (min_le_left τ 1))
     have hbr1 : ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar := fun hν0 ↦ by
       obtain ⟨K_c, hK_c⟩ := eventually_atTop.1 (hP0.eventually (Iio_mem_nhds hcBar_pos))
@@ -511,24 +578,104 @@ private lemma lojasiewicz_rates_of_bounds_eventually_mem {MF Lψ D_S : ℝ}
         ((Real.rpow_le_rpow hEk.le (hE_anti (by omega) (by omega)) (by linarith [hν.2])).trans
           (le_max_left _ _)) (Real.rpow_nonneg hEk.le _) (by linarith)))
         (by simpa using mul_le_mul hM1 (le_max_right _ _) (Real.sqrt_nonneg _) (by linarith))
-    refine ⟨hbr1, fun hν2 ↦ ⟨k₁, by omega, C, hC_pos, fun k hk ↦ (hC_step k hk).trans ?_⟩,
-      fun hν3 ↦ ?_⟩
-    · rw [max_eq_right ((Real.rpow_le_rpow_of_exponent_ge (hE_pos (by omega)) ((hE_anti
-        (by omega) (by omega)).trans hEk1_le1) (by linarith [hν2.2])).trans_eq
-        (Real.sqrt_eq_rpow _).symm), mul_div_assoc]; gcongr
-      have hgd := geom_decay_of_lojasiewicz_rec (k₁ := k₁) hcBar_pos hν2
-        (fun _ hi ↦ hE_pos (by omega)) (fun ha hab ↦ hE_anti (by omega) hab)
-        (fun _ hi ↦ hrec (by omega) (by omega)) (k - 1 - k₁)
-      rw [show k₁ + (k - 1 - k₁) = k - 1 by omega] at hgd
-      exact (Real.sqrt_le_sqrt hgd).trans_eq (Real.sqrt_div hEk1_pos.le _)
+    refine ⟨hbr1, fun hν2 ↦ ?_, fun hν3 ↦ ?_⟩
+    · set q := 1 + cBar * (E k₁) ^ (2 * ν - 1)
+      have hq_pos : 0 < q := by dsimp [q]; positivity
+      have hsqq_pos : 0 < Real.sqrt q := Real.sqrt_pos.2 hq_pos
+      have hsqE_pos : 0 < Real.sqrt (E k₁) := Real.sqrt_pos.2 hEk1_pos
+      set C₂ := max (C * Real.sqrt q) (‖zSeq k₁ - zStar‖ / Real.sqrt (E k₁))
+      have hC₂_pos : 0 < C₂ := lt_of_lt_of_le (mul_pos hC_pos hsqq_pos) (le_max_left _ _)
+      refine Or.inr ⟨k₁, by omega, hEk1_pos, C₂, hC₂_pos, fun k hk ↦ ?_⟩
+      rcases eq_or_lt_of_le hk with rfl | hk_gt
+      · rw [Nat.sub_self, pow_zero, Real.sqrt_one, div_one]
+        exact (div_mul_cancel₀ ‖zSeq k₁ - zStar‖ hsqE_pos.ne').symm.le.trans
+          (mul_le_mul_of_nonneg_right (le_max_right _ _) hsqE_pos.le)
+      · have hgt : ‖zSeq k - zStar‖ ≤
+            C * Real.sqrt (E k₁) / Real.sqrt (q ^ (k - 1 - k₁)) := by
+          refine (hC_step k hk_gt).trans ?_
+          rw [max_eq_right ((Real.rpow_le_rpow_of_exponent_ge (hE_pos (by omega)) ((hE_anti
+            (by omega) (by omega)).trans hEk1_le1) (by linarith [hν2.2])).trans_eq
+            (Real.sqrt_eq_rpow _).symm), mul_div_assoc]; gcongr
+          have hgd := geom_decay_of_lojasiewicz_rec (k₁ := k₁) hcBar_pos hν2
+            (fun _ hi ↦ hE_pos (by omega)) (fun ha hab ↦ hE_anti (by omega) hab)
+            (fun _ hi ↦ hrec (by omega) (by omega)) (k - 1 - k₁)
+          rw [show k₁ + (k - 1 - k₁) = k - 1 by omega] at hgd
+          exact (Real.sqrt_le_sqrt hgd).trans_eq (Real.sqrt_div hEk1_pos.le _)
+        have hdenom : Real.sqrt (q ^ (k - k₁)) =
+            Real.sqrt (q ^ (k - 1 - k₁)) * Real.sqrt q := by
+          rw [show k - k₁ = (k - 1 - k₁) + 1 by omega, pow_succ,
+            Real.sqrt_mul (pow_nonneg hq_pos.le _)]
+        have hsq_prev : 0 < Real.sqrt (q ^ (k - 1 - k₁)) := Real.sqrt_pos.2 (pow_pos hq_pos _)
+        have heq : C * Real.sqrt (E k₁) / Real.sqrt (q ^ (k - 1 - k₁)) =
+            (C * Real.sqrt q) * Real.sqrt (E k₁) / Real.sqrt (q ^ (k - k₁)) := by
+          rw [hdenom]; field_simp [hsqq_pos.ne', hsq_prev.ne']
+        exact hgt.trans (heq.le.trans (div_le_div_of_nonneg_right
+          (mul_le_mul_of_nonneg_right (le_max_left _ _) hsqE_pos.le) (Real.sqrt_nonneg _)))
     · obtain ⟨μ, hμ_pos, hpoly⟩ := poly_decay_of_lojasiewicz_rec (k₁ := k₁) hcBar_pos hν3
         (fun _ hi ↦ hE_pos (by omega)) (fun ha hab ↦ hE_anti (by omega) hab)
         (fun _ hi ↦ hrec (by omega) (by omega))
-      refine ⟨k₁, by omega, C, hC_pos, μ, hμ_pos, fun k hk ↦ (hC_step k hk).trans ?_⟩
-      rw [max_eq_left ((Real.sqrt_eq_rpow _).trans_le (Real.rpow_le_rpow_of_exponent_ge
-        (hE_pos (by omega)) ((hE_anti (by omega) (by omega)).trans hEk1_le1)
-        (by linarith [hν3.1])))]; gcongr
-      simpa only [show k₁ + (k - 1 - k₁) = k - 1 by omega] using hpoly (k - 1 - k₁)
+      set A := (E k₁) ^ (1 - 2 * ν)
+      have hA_pos : 0 < A := Real.rpow_pos_of_pos hEk1_pos _
+      set p := (1 - ν) / (2 * ν - 1)
+      have hp_pos : 0 < p := div_pos (by linarith [hν3.2]) (by linarith [hν3.1])
+      set r := 1 + μ / A
+      have hr_pos : 0 < r := by dsimp [r]; positivity
+      set C₃ := C * r ^ p
+      have hC₃_pos : 0 < C₃ := mul_pos hC_pos (Real.rpow_pos_of_pos hr_pos _)
+      refine Or.inr ⟨k₁, by omega, hEk1_pos, C₃, hC₃_pos, μ, hμ_pos, fun k hk ↦ ?_⟩
+      have hgt : ‖zSeq k - zStar‖ ≤
+          C * (1 / (μ * ((k - 1 - k₁ : ℕ) : ℝ) + A)) ^ p := by
+        refine (hC_step k hk).trans ?_
+        rw [max_eq_left ((Real.sqrt_eq_rpow _).trans_le (Real.rpow_le_rpow_of_exponent_ge
+          (hE_pos (by omega)) ((hE_anti (by omega) (by omega)).trans hEk1_le1)
+          (by linarith [hν3.1])))]; gcongr
+        simpa only [show k₁ + (k - 1 - k₁) = k - 1 by omega] using hpoly (k - 1 - k₁)
+      set t := ((k - 1 - k₁ : ℕ) : ℝ)
+      have hcast : ((k - k₁ : ℕ) : ℝ) = t + 1 := by
+        dsimp [t]; exact_mod_cast (show k - k₁ = (k - 1 - k₁) + 1 by omega)
+      have hd1_pos : 0 < μ * t + A := by positivity
+      have hd2_pos : 0 < μ * ((k - k₁ : ℕ) : ℝ) + A := by rw [hcast]; positivity
+      have hden_le : μ * ((k - k₁ : ℕ) : ℝ) + A ≤ r * (μ * t + A) := by
+        rw [hcast]; dsimp [r]
+        have hdiff : (1 + μ / A) * (μ * t + A) - (μ * (t + 1) + A) = μ ^ 2 * t / A := by
+          field_simp [hA_pos.ne']; ring
+        have hnn : 0 ≤ μ ^ 2 * t / A := by positivity
+        linarith
+      have hfrac : 1 / (μ * t + A) ≤ r * (1 / (μ * ((k - k₁ : ℕ) : ℝ) + A)) := by
+        rw [mul_one_div, div_le_div_iff₀ hd1_pos hd2_pos, one_mul]; exact hden_le
+      have hpow := (Real.rpow_le_rpow (by positivity) hfrac hp_pos.le).trans_eq
+        (Real.mul_rpow hr_pos.le (by positivity))
+      exact hgt.trans ((mul_le_mul_of_nonneg_left hpow hC_pos.le).trans_eq
+        (by dsimp [C₃]; ring))
+
+private lemma lojasiewicz_rates_of_bounds_eventually_mem {MF Lψ D_S : ℝ}
+    (hMF : ∀ k, ‖fderiv ℝ P.F (x k)‖ ≤ MF)
+    (hψ_lip : ∀ k, ‖P.gradXPsiRho ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+      P.gradXPsiRho ρ (x k) (y k) (lam k)‖ ≤ Lψ * ‖pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1)) -
+        pdMk (x k) (y k) (lam k)‖) (hLψ : 0 ≤ Lψ)
+    (hDS : ∀ y' ∈ Sy, ∀ y'' ∈ Sy, ‖y' - y''‖ ≤ D_S) {U : Set (LyapunovSpace n p m)}
+    {PStar τ c_kl ν : ℝ} (hP_lim : Tendsto (fun k ↦ P.lyapunovReal ρ (x (k + 1)) (y (k + 1))
+      (lam (k + 1)) (y k) (θ (k + 1) / 4)) atTop (𝓝 PStar)) (hc_kl : 0 < c_kl)
+    (hν : ν ∈ Ico 0 1) (hkl : VariationalAnalysis.SatisfiesSubdiffKLOn (P.lyapunovFun ρ) U PStar τ
+      (TauCeti.lojasiewiczProfile c_kl ν)) (hu_mem : ∀ᶠ j in atTop,
+      lyapMk (pdMk (x (j + 1)) (y (j + 1)) (lam (j + 1))) (y j) (θ (j + 1) / 4) ∈ U) :
+    let zSeq : ℕ → PrimalDualSpace n p m := fun k ↦ pdMk (x k) (y k) (lam k)
+    let E : ℕ → ℝ := fun k ↦ P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) - PStar
+    let cBar : ℝ := P.lojasiewiczRateConst β₀ θ₀ βMax θMax α ρ σ Lh κ MF Lψ D_S c_kl
+    ∃ zStar : PrimalDualSpace n p m, Tendsto zSeq atTop (𝓝 zStar) ∧ pdX zStar ∈ Sx ∧
+      pdY zStar ∈ Sy ∧ P.IsKKTWith (pdX zStar) (pdY zStar) (pdLam zStar) ∧ P.IsKKTPoint
+      (pdX zStar) (pdY zStar) ∧ 0 < cBar ∧ hasKLRateBranches x y lam zStar E cBar ν := by
+  have hcBar_pos : 0 < P.lojasiewiczRateConst β₀ θ₀ βMax θMax α ρ σ Lh κ MF Lψ D_S c_kl :=
+    P.lojasiewiczRateConst_pos hseq.beta0_pos hseq.theta0_pos hseq.alpha_pos hseq.rho_pos
+      hsmooth.Lh_pos ((hseq.beta_bounds 0).1.trans (hseq.beta_bounds 0).2)
+      ((hseq.theta_bounds 0).1.trans (hseq.theta_bounds 0).2) hLψ
+      (by simpa using hDS (y 0) (hyS 0) (y 0) (hyS 0)) hc_kl
+  obtain ⟨zStar, hz, hx, hy, hw, hp, hbr⟩ := P.lojasiewicz_rates_of_rec_eventually_mem hseq hsmooth
+    hxS hyS hlam_bdd hlips hNBar_mem htrans hρ hf_diff hh_diff hF_diff hg_cont hP_lim
+    hcBar_pos hν hkl hu_mem fun hj hu hE_pos hE_lt ↦ P.lojasiewicz_energy_recurrence hseq hsmooth
+      hyS hlips hNBar_mem htrans hρ (fun l ↦ hf_diff _ (hxS l)) (fun l ↦ hh_diff _ (hyS l))
+      (fun l ↦ hF_diff _ (hxS l)) hMF hψ_lip hLψ hDS hc_kl hν hkl hj hu hE_pos hE_lt
+  exact ⟨zStar, hz, hx, hy, hw, hp, hcBar_pos, hbr⟩
 
 /-! ### Lemma 11 (`main_result2`) and Theorem 3 (`corollary`) -/
 
@@ -583,12 +730,16 @@ theorem lojasiewicz_rates_of_uniform_subdiffKL {PStar ε τ c_kl ν : ℝ}
       pdX zStar ∈ Sx ∧ pdY zStar ∈ Sy ∧ P.IsKKTWith (pdX zStar) (pdY zStar) (pdLam zStar) ∧
       P.IsKKTPoint (pdX zStar) (pdY zStar) ∧ ∃ cBar > (0 : ℝ),
         (ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∧
-        (ν ∈ Ioc 0 (1 / 2) → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∀ k > k₁, ‖pdMk (x k) (y k)
-          (lam k) - zStar‖ ≤ C * Real.sqrt (E k₁) / Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1))
-            ^ (k - 1 - k₁))) ∧
-        (ν ∈ Ioo (1 / 2) 1 → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
-          ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤ C * (1 / (μ * ((k - 1 - k₁ : ℕ) : ℝ) +
-            (E k₁) ^ (1 - 2 * ν))) ^ ((1 - ν) / (2 * ν - 1))) := by
+        (ν ∈ Ioc 0 (1 / 2) →
+          (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∨
+          (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∀ k ≥ k₁,
+            ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤ C * Real.sqrt (E k₁) /
+              Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - k₁)))) ∧
+        (ν ∈ Ioo (1 / 2) 1 →
+          (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∨
+          (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
+            ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤ C * (1 / (μ * ((k - k₁ : ℕ) : ℝ) +
+              (E k₁) ^ (1 - 2 * ν))) ^ ((1 - ν) / (2 * ν - 1)))) := by
   obtain ⟨MF, Lψ, D_S, _, hLψ, _, hMF, hψ_lip, hDS⟩ :=
     P.exists_smooth_lip_diam_bounds hseq hsmooth hxS hyS hlam_bdd hF_diff
   obtain ⟨zStar, hz, hx, hy, hw, hp, hcBar, hbr⟩ := P.lojasiewicz_rates_of_bounds_eventually_mem
@@ -616,14 +767,74 @@ theorem lojasiewicz_rates_of_bounds_at_limit {MF Lψ D_S : ℝ}
     let E : ℕ → ℝ := fun k ↦ P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) - PStar
     let cBar : ℝ := P.lojasiewiczRateConst β₀ θ₀ βMax θMax α ρ σ Lh κ MF Lψ D_S c_kl
     (ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∧
-      (ν ∈ Ioc 0 (1 / 2) → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∀ k > k₁, ‖zSeq k - zStar‖ ≤
-        C * Real.sqrt (E k₁) / Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - 1 - k₁))) ∧
-      (ν ∈ Ioo (1 / 2) 1 → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
-        ‖zSeq k - zStar‖ ≤ C * (1 / (μ * ((k - 1 - k₁ : ℕ) : ℝ) + (E k₁) ^ (1 - 2 * ν))) ^
-          ((1 - ν) / (2 * ν - 1))) := by
+      (ν ∈ Ioc 0 (1 / 2) →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∀ k ≥ k₁,
+          ‖zSeq k - zStar‖ ≤ C * Real.sqrt (E k₁) /
+            Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - k₁)))) ∧
+      (ν ∈ Ioo (1 / 2) 1 →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
+          ‖zSeq k - zStar‖ ≤ C * (1 / (μ * ((k - k₁ : ℕ) : ℝ) + (E k₁) ^ (1 - 2 * ν))) ^
+            ((1 - ν) / (2 * ν - 1)))) := by
   obtain ⟨zStar', hz_lim', _, _, _, _, _, hbr⟩ := P.lojasiewicz_rates_of_bounds_eventually_mem
     hseq hsmooth hxS hyS hlam_bdd hlips hNBar_mem htrans hρ hf_diff hh_diff hF_diff hg_cont hMF
     hψ_lip hLψ hDS hP_lim hc_kl hν hkl ((tendsto_lyapMk_seq hz_lim hθ_lim).eventually hU)
+  rcases tendsto_nhds_unique hz_lim hz_lim' with rfl; exact hbr
+
+/-- **Theorem 3 (`corollary`, exact-constant form under Remark 1's `L_ψ`)**: when `L_ψ` satisfies
+Remark 1's explicit formula `psiLipConst Lf LF MF Mw ρ ≤ Lψ` (with `‖F(x_{k+1}) - F(x_k)‖ ≤
+MF ‖x_{k+1} - x_k‖` and `‖λ_k + ρ(F(x_k) + G y_k)‖ ≤ Mw`) and `0 < c_kl ≤ 1` (covering
+`φ(s) = s^(1 - ν)` where `c_kl = 1 - ν`), all three Theorem 3 branches hold with the exact
+paper constant `cBar = P.lojasiewiczRateConstExact β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S` and exact
+paper indices `k - k₁` (`k ≥ k₁` for `ν ∈ (0, 1/2]` and `k > k₁` for `ν ∈ (1/2, 1)`), retaining
+the repaired `∃ C > 0`, `∃ μ > 0`, and explicit finite termination when `E k₁ = 0`. -/
+theorem lojasiewicz_rates_exact_of_psiLipConst_at_limit {MF Mw Lψ D_S : ℝ}
+    (hMF : ∀ k, ‖fderiv ℝ P.F (x k)‖ ≤ MF)
+    (hF_lip : ∀ k, ‖P.F (x (k + 1)) - P.F (x k)‖ ≤ MF * ‖x (k + 1) - x k‖)
+    (hMw : ∀ k, ‖lam k + ρ • P.residual (x k) (y k)‖ ≤ Mw)
+    (hLψ : P.psiLipConst Lf LF MF Mw ρ ≤ Lψ) (hDS : ∀ y' ∈ Sy, ∀ y'' ∈ Sy, ‖y' - y''‖ ≤ D_S)
+    {zStar : PrimalDualSpace n p m} {γStar : ℝ}
+    (hz_lim : Tendsto (fun k ↦ pdMk (x k) (y k) (lam k)) atTop (𝓝 zStar))
+    (hθ_lim : Tendsto (fun k ↦ θ (k + 1) / 4) atTop (𝓝 γStar)) {U : Set (LyapunovSpace n p m)}
+    (hU : U ∈ 𝓝 (lyapMk zStar (pdY zStar) γStar)) {PStar τ c_kl ν : ℝ} (hP_lim : Tendsto (fun k ↦
+      P.lyapunovReal ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) (y k) (θ (k + 1) / 4)) atTop
+      (𝓝 PStar)) (hc_kl : 0 < c_kl) (hc_kl_le : c_kl ≤ 1) (hν : ν ∈ Ico 0 1) (hkl :
+      VariationalAnalysis.SatisfiesSubdiffKLOn (P.lyapunovFun ρ) U PStar τ
+        (TauCeti.lojasiewiczProfile c_kl ν)) :
+    let zSeq : ℕ → PrimalDualSpace n p m := fun k ↦ pdMk (x k) (y k) (lam k)
+    let E : ℕ → ℝ := fun k ↦ P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) - PStar
+    let cBar : ℝ := P.lojasiewiczRateConstExact β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S
+    (ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∧
+      (ν ∈ Ioc 0 (1 / 2) →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∀ k ≥ k₁,
+          ‖zSeq k - zStar‖ ≤ C * Real.sqrt (E k₁) /
+            Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - k₁)))) ∧
+      (ν ∈ Ioo (1 / 2) 1 →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
+          ‖zSeq k - zStar‖ ≤ C * (1 / (μ * ((k - k₁ : ℕ) : ℝ) + (E k₁) ^ (1 - 2 * ν))) ^
+            ((1 - ν) / (2 * ν - 1)))) := by
+  have hMF0 : 0 ≤ MF := (norm_nonneg _).trans (hMF 0)
+  have hMw0 : 0 ≤ Mw := (norm_nonneg _).trans (hMw 0)
+  have hLψ_nn : 0 ≤ Lψ := by
+    have hψ_nn : 0 ≤ P.psiLipConst Lf LF MF Mw ρ := by
+      rw [psiLipConst_def]
+      have := hsmooth.Lf_pos.le; have := hsmooth.LF_pos.le; have := hseq.rho_pos.le
+      positivity
+    linarith
+  have hcBar_pos : 0 < P.lojasiewiczRateConstExact β₀ θ₀ βMax θMax α ρ MF Lh Lψ D_S :=
+    P.lojasiewiczRateConstExact_pos hseq.beta0_pos hseq.theta0_pos hseq.alpha_pos hseq.rho_pos
+      hsmooth.Lh_pos ((hseq.beta_bounds 0).1.trans (hseq.beta_bounds 0).2)
+      ((hseq.theta_bounds 0).1.trans (hseq.theta_bounds 0).2) hLψ_nn
+      (by simpa using hDS (y 0) (hyS 0) (y 0) (hyS 0))
+  obtain ⟨zStar', hz_lim', _, _, _, _, hbr⟩ := P.lojasiewicz_rates_of_rec_eventually_mem hseq
+    hsmooth hxS hyS hlam_bdd hlips hNBar_mem htrans hρ hf_diff hh_diff hF_diff hg_cont hP_lim
+    hcBar_pos hν hkl ((tendsto_lyapMk_seq hz_lim hθ_lim).eventually hU)
+    fun hj hu hE_pos hE_lt ↦ P.lojasiewicz_energy_recurrence_exact hseq hsmooth hyS hlips hNBar_mem
+      htrans hρ hxS (fun l ↦ hf_diff _ (hxS l)) (fun l ↦ hh_diff _ (hyS l))
+      (fun l ↦ hF_diff _ (hxS l)) hMF hF_lip hMw hLψ hDS hc_kl hc_kl_le hν hkl hj hu hE_pos hE_lt
   rcases tendsto_nhds_unique hz_lim hz_lim' with rfl; exact hbr
 
 /-- **Theorem 3 (`corollary`, single-point KL form)**: under a local Łojasiewicz KL inequality
@@ -637,13 +848,18 @@ theorem lojasiewicz_rates_of_subdiffKLAt_limit {zStar : PrimalDualSpace n p m} {
       VariationalAnalysis.SatisfiesSubdiffKLOn (P.lyapunovFun ρ) U PStar τ
         (TauCeti.lojasiewiczProfile c_kl ν)) :
     let E : ℕ → ℝ := fun k ↦ P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) - PStar
-    ∃ cBar > (0 : ℝ), (ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∧
-      (ν ∈ Ioc 0 (1 / 2) → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∀ k > k₁, ‖pdMk (x k) (y k)
-        (lam k) - zStar‖ ≤ C * Real.sqrt (E k₁) / Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^
-          (k - 1 - k₁))) ∧
-      (ν ∈ Ioo (1 / 2) 1 → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
-        ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤ C * (1 / (μ * ((k - 1 - k₁ : ℕ) : ℝ) +
-          (E k₁) ^ (1 - 2 * ν))) ^ ((1 - ν) / (2 * ν - 1))) := by
+    ∃ cBar > (0 : ℝ),
+      (ν = 0 → ∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∧
+      (ν ∈ Ioc 0 (1 / 2) →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∀ k ≥ k₁,
+          ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤ C * Real.sqrt (E k₁) /
+            Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - k₁)))) ∧
+      (ν ∈ Ioo (1 / 2) 1 →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, pdMk (x k) (y k) (lam k) = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
+          ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤ C * (1 / (μ * ((k - k₁ : ℕ) : ℝ) +
+            (E k₁) ^ (1 - 2 * ν))) ^ ((1 - ν) / (2 * ν - 1)))) := by
   obtain ⟨MF, Lψ, D_S, _, hLψ, _, hMF, hψ_lip, hDS⟩ :=
     P.exists_smooth_lip_diam_bounds hseq hsmooth hxS hyS hlam_bdd hF_diff
   obtain ⟨zStar', hz_lim', _, _, _, _, hcBar, hbr⟩ := P.lojasiewicz_rates_of_bounds_eventually_mem
@@ -660,13 +876,19 @@ theorem lojasiewicz_rates_of_hasSubdiffLojasiewiczAt {zStar : PrimalDualSpace n 
       (fun k ↦ P.lyapunovReal ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) (y k) (θ (k + 1) / 4))
       atTop (𝓝 PStar)) (hloj : VariationalAnalysis.HasSubdiffLojasiewiczAt (P.lyapunovFun ρ)
       (lyapMk zStar (pdY zStar) γStar) ν) :
+    let zSeq : ℕ → PrimalDualSpace n p m := fun k ↦ pdMk (x k) (y k) (lam k)
     let E : ℕ → ℝ := fun k ↦ P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) - PStar
     ∃ cBar > (0 : ℝ),
-      (ν ≤ 1 / 2 → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∀ k > k₁, ‖pdMk (x k) (y k) (lam k) - zStar‖
-        ≤ C * Real.sqrt (E k₁) / Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - 1 - k₁))) ∧
-      (1 / 2 < ν → ∃ k₁ : ℕ, 2 ≤ k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
-        ‖pdMk (x k) (y k) (lam k) - zStar‖ ≤ C * (1 / (μ * ((k - 1 - k₁ : ℕ) : ℝ) +
-          (E k₁) ^ (1 - 2 * ν))) ^ ((1 - ν) / (2 * ν - 1))) := by
+      (ν ≤ 1 / 2 →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∀ k ≥ k₁,
+          ‖zSeq k - zStar‖ ≤ C * Real.sqrt (E k₁) /
+            Real.sqrt ((1 + cBar * (E k₁) ^ (2 * ν - 1)) ^ (k - k₁)))) ∧
+      (1 / 2 < ν →
+        (∃ K : ℕ, 1 ≤ K ∧ ∀ k ≥ K, zSeq k = zStar) ∨
+        (∃ k₁ : ℕ, 2 ≤ k₁ ∧ 0 < E k₁ ∧ ∃ C > (0 : ℝ), ∃ μ > (0 : ℝ), ∀ k > k₁,
+          ‖zSeq k - zStar‖ ≤ C * (1 / (μ * ((k - k₁ : ℕ) : ℝ) +
+            (E k₁) ^ (1 - 2 * ν))) ^ ((1 - ν) / (2 * ν - 1)))) := by
   obtain ⟨_, _, _, _, PStar', _, hP_lim', hP_const⟩ := P.exists_lyapunovReal_limit_and_clusterSet
     hseq hsmooth hxS hyS hlam_bdd hlips hNBar_mem htrans hρ hf_diff hh_diff hF_diff hg_cont
   rcases tendsto_nhds_unique hP_lim hP_lim' with rfl

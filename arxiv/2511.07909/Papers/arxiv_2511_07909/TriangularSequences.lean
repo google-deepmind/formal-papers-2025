@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hengjun Xu, Takashi Goda, "Constructive
-   quasi-uniform sequences over triangles", arXiv:2511.07909 (v1),
-   https://arxiv.org/abs/2511.07909v1, DOI: https://doi.org/10.1090/mcom/4259.
+   quasi-uniform sequences over triangles", arXiv:2511.07909 (v2),
+   https://arxiv.org/abs/2511.07909v2, DOI: https://doi.org/10.1090/mcom/4259.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.Algebra.Order.Round
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 
 /-!
-# Triangular Kronecker Lattices for `arXiv:2511.07909v1`
+# Triangular Kronecker Lattices for `arXiv:2511.07909v2`
 
 This module formalizes Section 3.2.2 of Hengjun Xu and Takashi Goda,
-*"Constructive quasi-uniform sequences over triangles"* (`arXiv:2511.07909v1`), under standard Lean
+*"Constructive quasi-uniform sequences over triangles"* (`arXiv:2511.07909v2`), under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 * **Integer lattice covering in rotated right triangles (Lemma 3.12, `lem:T_contains_integer`)**:

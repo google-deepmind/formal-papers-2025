@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixtus Dakurah, "Topologically Invariant
-   Permutation Test", arXiv:2511.06153 (v1), https://arxiv.org/abs/2511.06153v1. Original paper
+   Permutation Test", arXiv:2511.06153 (v2), https://arxiv.org/abs/2511.06153v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,11 +24,11 @@ public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.Order.Hom.Basic
 
 /-!
-# Core Definitions for Topologically Invariant Permutation Test (`arXiv:2511.06153v1`)
+# Core Definitions for Topologically Invariant Permutation Test (`arXiv:2511.06153v2`)
 
 Shared definitions and `@[simp]` / `_def` API lemmas for Section 2 (`Methods`,
 `draft.article.tex:103-300`) of Sixtus Dakurah, *Topologically Invariant Permutation Test*
-(`arXiv:2511.06153v1`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
+(`arXiv:2511.06153v2`), built on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers.
 -/
 
 public section

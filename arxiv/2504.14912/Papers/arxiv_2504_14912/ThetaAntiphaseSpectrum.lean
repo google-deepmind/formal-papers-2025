@@ -44,11 +44,11 @@ the $N = 3$ sign-typo counterexample), under standard Lean axioms.
 ## Source correspondence
 
 - `main_v2-arxiv.tex` (`arXiv:2504.14912v1`), Section III.B.6
-  (lines 494–526, Table `\ref{table2}`).
+  (lines 494–526, Table II).
 
 ## Formalization Notes
 
-- Table `\ref{table2}` (row $N = 3$, line 513) prints $(+K/3, 2)$ instead of $(-K/3, 2)$; at
+- Table II (row $N = 3$, line 513) prints $(+K/3, 2)$ instead of $(-K/3, 2)$; at
   $N = 3$ the characteristic polynomial is $X^3 (X + 2K/3)(X + K/3)^2$, so $+K/3$ is not an
   eigenvalue whenever $K \ne 0$ (`not_isRoot_charpoly_thetaAntiphaseJacobian_three`).
 -/

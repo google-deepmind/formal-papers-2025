@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taizo Sadahiro, "A quotient-lifting
    approach to the Hamiltonicity of the cylindrical 5-puzzle graph", arXiv:2507.03926,
-   https://arxiv.org/abs/2507.03926v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.03926v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import Mathlib.GroupTheory.OrderOfElement
 This module formalizes the remaining quotient-lifting statements of Section 5
 (`hamiltonrevise.tex` lines 654–670, Table 3 `\label{tab:s5hamilton}` lines 664–666) of Taizo
 Sadahiro's *"A quotient-lifting approach to the Hamiltonicity of the cylindrical 5-puzzle graph"*
-(`arXiv:2507.03926v1`, `hamiltonrevise.tex`):
+(`arXiv:2507.03926v3`, `hamiltonrevise.tex`):
 
 1. **Counterexamples for the `table3Row2` entry (`## Formalization Notes`)**:
    - `table3Row2` (`VLVLVLVRVLVL VRVRVRVLVRVR`) contains $6$ `L`s, $6$ `R`s, and $12$ `V`s, so its

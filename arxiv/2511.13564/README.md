@@ -1,5 +1,7 @@
 # Any fully graphic region of degree sequences can be sampled rapidly
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Péter L. Erdős, Gábor Lippner, Na'ama Nevo, and Lajos Soukup, *Any fully graphic region of degree sequences can be sampled rapidly* (`arXiv:2511.13564v1`).
 
 All declarations in `Papers/arxiv_2511_13564/` live inside `namespace Papers.arxiv_2511_13564` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), building on the Erdős–Gallai theorem and degree-sequence machinery in [`PaperLib/Combinatorics/SimpleGraph/ErdosGallai.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Combinatorics/SimpleGraph/ErdosGallai.lean) and [`PaperLib/Combinatorics/SimpleGraph/DegreeSequence.lean`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Combinatorics/SimpleGraph/DegreeSequence.lean).

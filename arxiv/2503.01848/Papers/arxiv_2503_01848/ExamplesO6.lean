@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lavinia Corina Ciungu,
-   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v1),
+   "Implicative-ortholattices as orthogonality spaces", arXiv:2503.01848 (v5),
    https://arxiv.org/abs/2503.01848. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -18,7 +18,7 @@ public import Papers.arxiv_2503_01848.SasakiSets
 
 This module formalizes all seven examples based on the six-element benzene implicative
 ortholattice $O_6 = \{0, a, b, c, d, 1\}$ in Lavinia Corina Ciungu,
-*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`), together with its
+*Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`), together with its
 canonical isomorphism to `BenzeneO6`, its associated orthogonality space $(X', \perp)$ and
 orthoclosed-set lattice $\mathcal{CL}(X', \perp)$, and verified counterexamples to two
 discrepancies in the compiled source. All proofs use only standard Lean axioms.
@@ -51,7 +51,7 @@ Corresponds to the $O_6$-based examples in
 
 ## Formalization Notes
 
-1. In `arXiv:2503.01848v1`, Example 4.17(1)
+1. In `arXiv:2503.01848v5`, Example 4.17(1)
    (`Implicative-ortholattices_as_orthogonality_spaces.tex:1223`) states that in $O_6$ we have
    $\varphi_a b \perp c$ while $b \not\perp \varphi_a c$. However, from the $\wedge_Q$ table in
    Example 2.22 (`:553`) and Definition 4.1 (`:909`), $\varphi_a c = c \Cap a = 0$, and
@@ -62,7 +62,7 @@ Corresponds to the $O_6$-based examples in
    Theorem 4.5 (`:1022`)—is valid and witnessed by $(b, c, a)$:
    $\varphi_b c = 0 \perp a$, whereas $\varphi_b a = b$ and $c \not\perp b$ (see
    `exO6_cioml60_60_part1_repaired` and `not_forall_iolOrtho_sasakiProj_exO6`).
-2. In `arXiv:2503.01848v1`, Example 7.13 (`:2063-2071`) claims that the associated orthogonality
+2. In `arXiv:2503.01848v5`, Example 7.13 (`:2063-2071`) claims that the associated orthogonality
    space $(X', \perp)$ of $O_6$ is normal. While the block partition $(\{a\}, \{c\})$ of
    $\{a, c\}$ admits the unique decomposition $(\{a\}, \{c, d\})$ (`exO6_block_ac_unique_decomp`),
    the block partition $(\{a\}, \{d\})$ of $\{a, d\}$ admits two distinct decompositions,

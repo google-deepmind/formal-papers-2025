@@ -11,8 +11,8 @@ module
    original authors is implied. See README.md.
 -/
 
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2507_12906.Defs
-public import Papers.arxiv_2507_12906.Preliminaries
 
 import Mathlib.Data.Set.Finite.Lattice
 import Mathlib.Order.Interval.Finset.Nat
@@ -22,6 +22,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Zify
+import Papers.arxiv_2507_12906.Preliminaries
 
 /-!
 # Difference of Two $g$-Repdigits Representing Thabit and Williams Numbers
@@ -62,33 +63,30 @@ follow from `Papers.arxiv_2507_12906.log_abs_rat_three_gt` (via `Preliminaries`)
 ## Source correspondence
 
 - `main.tex`:
-  - Lemma 14 (`\label{lemma:diff_m_l}`, lines 919–929): `Papers.arxiv_2507_12906.diff_m_le_l`.
-  - Lemma 15 (`\label{lemma:diff_l_n}`, lines 931–949):
+  - Lemma 14 (lines 919–929): `Papers.arxiv_2507_12906.diff_m_le_l`.
+  - Lemma 15 (lines 931–949):
     `Papers.arxiv_2507_12906.diff_n_lt_one_five_mul_log_g`.
-  - Lemma 16 (`\label{lemma:diff_m_l_n}`, lines 951–1007):
+  - Lemma 16 (lines 951–1007):
     `Papers.arxiv_2507_12906.diff_l_lt_one_three_mul_log_ratio_add_two`,
     `Papers.arxiv_2507_12906.exists_diffRepdigitSolution_violating_l_bound`.
-  - Lemma 17 (`\label{tm:second_3}`, `\label{tm:second_4}`, `\label{lemma:diff_lambda3}`,
-    lines 1016–1064): `Papers.arxiv_2507_12906.diffLambda₃`,
+  - Lemma 17 (Eqs. (71)–(72), lines 1016–1064): `Papers.arxiv_2507_12906.diffLambda₃`,
     `Papers.arxiv_2507_12906.diffLambda₃_def`, `Papers.arxiv_2507_12906.abs_diffLambda₃_lt`,
     `Papers.arxiv_2507_12906.diffLambda₃_ne_zero`.
-  - Step 1 Matveev bound (`\label{tm:second_5}`, lines 1065–1075):
+  - Step 1 Matveev bound (Eq. (75), lines 1065–1075):
     `Papers.arxiv_2507_12906.diff_l_sub_m_lt`.
-  - Lemma 18 (`\label{tm:second_8}`, `\label{diff:lambda_4}`, `\label{lemma:diff_lambda4}`,
-    lines 1080–1119): `Papers.arxiv_2507_12906.diffLambda₄`,
+  - Lemma 18 (Eqs. (78)–(79), lines 1080–1119): `Papers.arxiv_2507_12906.diffLambda₄`,
     `Papers.arxiv_2507_12906.diffLambda₄_def`, `Papers.arxiv_2507_12906.abs_diffLambda₄_lt`,
     `Papers.arxiv_2507_12906.diffLambda₄_ne_zero`.
-  - Step 2 Matveev bound (`\label{tm:second_10}`, lines 1134–1155):
+  - Step 2 Matveev bound (Eq. (82), lines 1134–1155):
     `Papers.arxiv_2507_12906.diff_n_lt_step2`.
-  - Theorem 4 (`\label{tm:second}`, lines 207–212, 1156–1173):
+  - Theorem 4 (lines 207–212, 1156–1173):
     `Papers.arxiv_2507_12906.diff_bounds`,
     `Papers.arxiv_2507_12906.finite_diffRepdigitSolution_pos`,
     `Papers.arxiv_2507_12906.isDiffRepdigitSolution_two_ten_mm_witness`.
 
 ## Formalization notes
 
-- Excluding Proposition 2 (`\label{prop:infinitely_diff}`) in Lemma 16 (`\label{lemma:diff_m_l_n}`)
-  and Theorem 4 (`\label{tm:second}`) is equivalent to $0 < (b + s_1) b^n + s_2$
+- Excluding Proposition 2 in Lemma 16 and Theorem 4 is equivalent to $0 < (b + s_1) b^n + s_2$
   (`thabitWilliamsVal_pos_iff`), since the vanishing case $(2 - 1) \cdot 2^0 - 1 = 0$ admits
   equal-repdigit solutions $(d, d, l, l, 0)$ with arbitrarily large $l$
   (`Papers.arxiv_2507_12906.exists_diffRepdigitSolution_violating_l_bound`).

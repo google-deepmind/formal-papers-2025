@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ming Li, Ao-Li Zhu, "Coefficient estimates
-   for the class of q-starlike functions", arXiv:2508.03223 (v1),
-   https://arxiv.org/abs/2508.03223v1. Original paper copyright (c) 2025 the author(s), licensed
+   for the class of q-starlike functions", arXiv:2508.03223 (v2),
+   https://arxiv.org/abs/2508.03223v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ public import PaperLib.Analysis.UnivalentFunctions.Starlike
 /-!
 # The $\zeta$-Difference Operator and $\zeta$-Starlike Function Classes
 
-This module formalizes Section 1 of `arXiv:2508.03223v1` (*Coefficient estimates for the
+This module formalizes Section 1 of `arXiv:2508.03223v2` (*Coefficient estimates for the
 $q$-starlike class*, Ming Li and Ao-Li Zhu) under standard Lean axioms:
 
 1. **Ruscheweyh convolution derivative identity**: representation of `deriv f` on
@@ -47,7 +47,7 @@ $q$-starlike class*, Ming Li and Ao-Li Zhu) under standard Lean axioms:
 
 ## Source correspondence
 
-In `q_starlike_functions0809.tex` (`arXiv:2508.03223v1`):
+In `q_starlike_functions0809.tex` (`arXiv:2508.03223v2`):
 
 - Section 1, Equation (1): `Complex.IsNormalizedAnalytic`.
 - Section 1, Equation (2) (lines 59–67): `hadamardProd_koebe_eq_mul_deriv`,

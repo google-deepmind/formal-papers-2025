@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 Formalization of the converse PDE-to-CME reduction in Section 2.2 and Appendix A of Yuntao Lu and
 Yunxin Zhang, *Approximation Error of the Burst Approximation for a Stochastic Gene Expression
-Model* (`arXiv:2509.09122v1`), proved under standard Lean axioms, together with concrete 2-state
+Model* (`arXiv:2509.09122v3`), proved under standard Lean axioms, together with concrete 2-state
 Poisson–Markov witnesses:
 
 1. **Converse PDE → CME and bidirectional equivalence (`genFun_pde_implies_cme`,
@@ -39,7 +39,7 @@ Poisson–Markov witnesses:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2509.09122v1`):
+* `main.tex` (`arXiv:2509.09122v3`):
   - Section 2.2 (`\label{sec3}`, Eq. `\eqref{partial1}`) and Appendix A (Eqs. `\eqref{CME1}`,
     `\eqref{CME2}`, `\eqref{CME_Matrix}`): `genFun_pde_implies_cme`, `satisfiesCME_iff_genFun_pde`.
 -/

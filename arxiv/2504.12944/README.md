@@ -1,6 +1,8 @@
-# Lean 4 Formalization of `arXiv:2504.12944v1`
+# Lean 4 Formalization of `arXiv:2504.12944v2`
 
-Formalization in Lean 4 (`v4.36.0`, module system) of Luke Fairley, Rob Shone, Peter Jacko, and Jefferson Huang, *"A Bi-Objective Markov Decision Process Design approach to redundancy allocation with dynamic maintenance for a parallel system"*, `arXiv:2504.12944v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`, module system) of Luke Fairley, Rob Shone, Peter Jacko, and Jefferson Huang, *"A Bi-Objective Markov Decision Process Design approach to redundancy allocation with dynamic maintenance for a parallel system"*, `arXiv:2504.12944v2`.
 
 **Scope**: All mathematical definitions, CTMDP dynamics, finite-horizon continuous-time cost limits, weakly accessible constant-gain Bellman optimality, LP and MILP formulations, structural theorems, propositions, lemmas, corollaries, dynamic programming state/action reductions, algorithms, event-rate scaling invariance results, analytical `6-20` benchmark calculations, locally repaired formulations, formal counterexamples to five minor compiled-source discrepancies, and joint non-vacuity witnesses are formalized in `Papers.arxiv_2504_12944` strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Experimental Gurobi/Julia runtime tables and empirical Pareto-front plots from Section 4 are computational solver benchmarks rather than mathematical claims and are outside the formalization scope; minor statement/algorithm discrepancies repaired during formalization are documented under [Formalization Notes](#formalization-notes) below.
 
@@ -9,7 +11,7 @@ Formalization in Lean 4 (`v4.36.0`, module system) of Luke Fairley, Rob Shone, P
 - **Title**: *A Bi-Objective Markov Decision Process Design approach to redundancy allocation with dynamic maintenance for a parallel system*
 - **Author(s)**: Luke Fairley, Rob Shone, Peter Jacko, Jefferson Huang
 - **Copyright**: Copyright © 2025 Luke Fairley, Rob Shone, Peter Jacko, Jefferson Huang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.12944 (`arXiv:2504.12944v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2504.12944 (`arXiv:2504.12944v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -38,7 +40,7 @@ Root export module: [`Papers/arxiv_2504_12944.lean`](Papers/arxiv_2504_12944/) (
 
 ---
 
-## Source-to-Lean Correspondence (`arXiv:2504.12944v1`)
+## Source-to-Lean Correspondence (`arXiv:2504.12944v2`)
 
 - **Section 2.1 — Dynamic Maintenance Problem (`BO-DMP`, `p-DMP`)**:
   - States, cardinalities, impulsive actions, and transition rates: `CompState`, `DMPState`, `card_compState`, `card_dmpState`, `FeasibleAction`, `postDecision`, `dmpGenerator`, `isMarkovGenerator_dmpGenerator`, `dmpUniformized`, `dmpKernel`.
@@ -69,9 +71,9 @@ Root export module: [`Papers/arxiv_2504_12944.lean`](Papers/arxiv_2504_12944/) (
 
 ## Formalization Notes
 
-During formalization of `arXiv:2504.12944v1` (`main_short.tex`), we identified five minor locally repairable discrepancies in compiled definitions, equations, and algorithms. Every theorem, lemma, proposition, corollary, and reformulation in the paper holds under the sharp repairs below, and each literal compiled discrepancy has a formal counterexample proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`ErrataCounterexamples.lean`](Papers/arxiv_2504_12944/ErrataCounterexamples.lean) and [`APPFramework.lean`](Papers/arxiv_2504_12944/APPFramework.lean).
+During formalization of `arXiv:2504.12944v2` (`main_short.tex`), we identified five minor locally repairable discrepancies in compiled definitions, equations, and algorithms. Every theorem, lemma, proposition, corollary, and reformulation in the paper holds under the sharp repairs below, and each literal compiled discrepancy has a formal counterexample proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in [`ErrataCounterexamples.lean`](Papers/arxiv_2504_12944/ErrataCounterexamples.lean) and [`APPFramework.lean`](Papers/arxiv_2504_12944/APPFramework.lean).
 
-### 1. Component State-Space Cardinality Formula (`main_short.tex:230–231`, `arXiv:2504.12944v1`)
+### 1. Component State-Space Cardinality Formula (`main_short.tex:230–231`, `arXiv:2504.12944v2`)
 
 - **Compiled source**: Section 2.1 states that for component type $i$ with $M_i$ copies, $s_i = (s_{i1}, s_{i2}) \in \mathbb{N}_0^2$ satisfying $s_{i1} + s_{i2} \le M_i$ can take $M_i(M_i + 1)/2$ values, giving $|\mathcal{S}| = \prod_{i=1}^N M_i(M_i + 1)/2$.
 - **Discrepancy**: Counting pairs $(s_{i1}, s_{i2}) \in \mathbb{N}_0^2$ with $s_{i1} + s_{i2} \le M_i$ includes $s_{i1} + s_{i2} = M_i$ as well as $0 \le s_{i1} + s_{i2} < M_i$, giving $\binom{M_i + 2}{2} = (M_i + 1)(M_i + 2)/2$ states (for example, $3$ states when $M_i = 1$: $(0,0)$, $(1,0)$, and $(0,1)$, whereas $1 \cdot 2 / 2 = 1$). Note that $M_i = 0$ would even make the product formula vanish, whereas the state space has size $1$.
@@ -81,7 +83,7 @@ During formalization of `arXiv:2504.12944v1` (`main_short.tex`), we identified f
 - **Formalized repair (`Defs.lean`)**:
   - `Papers.arxiv_2504_12944.card_compState` proves `Fintype.card (CompState M) = (M + 1) * (M + 2) / 2`, and `Papers.arxiv_2504_12944.card_dmpState` proves `Fintype.card (DMPState M) = ∏ i : Fin N, (M i + 1) * (M i + 2) / 2`.
 
-### 2. Zero-Action Diagonal Transition Rate (`main_short.tex:254`, `arXiv:2504.12944v1`)
+### 2. Zero-Action Diagonal Transition Rate (`main_short.tex:254`, `arXiv:2504.12944v2`)
 
 - **Compiled source**: Section 2.1 defines the zero-action transition rates $q(\mathbf{s}, \mathbf{s}')$ with off-diagonal failure rate $s_{i0}\alpha_i$, off-diagonal repair-completion rate $s_{i1}\tau_i$, and diagonal entry
   $$q(\mathbf{s}, \mathbf{s}) = -\sum_{i=1}^N \bigl(s_{i1}(\tau_i + \alpha_i) + s_{i0}\alpha_i\bigr).$$
@@ -93,7 +95,7 @@ During formalization of `arXiv:2504.12944v1` (`main_short.tex`), we identified f
 - **Formalized repair (`Dynamics.lean`)**:
   - `Papers.arxiv_2504_12944.dmpTotalExitRate` uses $\sum_i (s_{i0}\alpha_i + s_{i1}\tau_i)$ and `Papers.arxiv_2504_12944.isMarkovGenerator_dmpGenerator` proves `Matrix.IsMarkovGenerator` for every deterministic stationary policy.
 
-### 3. Balance Equation Inner Action Index (`main_short.tex:287`, Eq. (3), `arXiv:2504.12944v1`)
+### 3. Balance Equation Inner Action Index (`main_short.tex:287`, Eq. (3), `arXiv:2504.12944v2`)
 
 - **Compiled source**: Equation (3) of `BO-DMP` writes the balance constraint for each target state $\mathbf{s}' \in \mathcal{S}$ as
   $$\sum_{\mathbf{s} \in \mathcal{S}} \sum_{\mathbf{a} \in \mathcal{A}(\mathbf{s}')} q(\mathbf{s}, \mathbf{a}, \mathbf{s}')\,\pi(\mathbf{s}, \mathbf{a}) = 0.$$
@@ -104,7 +106,7 @@ During formalization of `arXiv:2504.12944v1` (`main_short.tex`), we identified f
 - **Formalized repair (`LPAndIDDMP.lean`)**:
   - `Papers.arxiv_2504_12944.IsDMPFeasible` indexes the inner sum by `a : FeasibleAction s` (`∑ s, ∑ a : FeasibleAction s, dmpRate P s a s' * π s a = 0`), preserving exact equivalence with `ProbabilityTheory.IsCTMCGlobalBalance` (`isCTMCGlobalBalance_dmpGenerator_iff`).
 
-### 4. Appendix A.1 Five-State Set (`main_short.tex:966`, `arXiv:2504.12944v1`)
+### 4. Appendix A.1 Five-State Set (`main_short.tex:966`, `arXiv:2504.12944v2`)
 
 - **Compiled source**: In the non-unichain example of Theorem 1 ($N = 2$, $M_1 = 1$, $M_2 = 2$), Appendix A.1 states that starting from `((0,1),(1,0))`, the five-state set
   $$\{((0,1),(1,0)),\, ((0,1),(1,1)),\, ((0,1),(0,1)),\, ((0,1),(0,0)),\, ((0,1),(2,0))\}$$
@@ -115,7 +117,7 @@ During formalization of `arXiv:2504.12944v1` (`main_short.tex`), we identified f
 - **Formalized repair (`WeaklyCommunicating.lean`)**:
   - Replacing the five-state set with the four-state set `nonUnichainClassTwo` (`{((0,1),(0,0)), ((0,1),(0,1)), ((0,1),(1,0)), ((0,1),(1,1))}`) proves `isClosedSet_nonUnichainClassTwo` and `nonUnichainClassTwo_eq_communicatingClass`, which together with `nonUnichainClassOne` establish Theorem 1 (`weaklyCommunicating_and_exists_not_isUnichain`, `exists_dmp_not_isUnichain`) completely intact.
 
-### 5. Algorithm 1 (`SP1`) `while` Loop Guard (`main_short.tex:1132`, `arXiv:2504.12944v1`)
+### 5. Algorithm 1 (`SP1`) `while` Loop Guard (`main_short.tex:1132`, `arXiv:2504.12944v2`)
 
 - **Compiled source**: Algorithm 1 (Appendix B.2) sets $\varepsilon \gets \varepsilon_{\min}$ (with negative $\varepsilon_{\min}, \Delta\varepsilon$, e.g., $\varepsilon_{\min} = 0$, $\Delta\varepsilon = -0.1$ in Section 4.2 line 603) and writes `while` $\varepsilon \le \ln g^f_f$ `do` ... $\varepsilon \gets \ln g^f + \Delta\varepsilon$.
 - **Discrepancy**: The inequality direction in the loop guard is reversed relative to the intended sweep described in Section 3.3 (line 525: "until $\varepsilon$ would exceed the minimum value of LFR found by F-DOP"). Because $\ln g^f_f$ is the minimum attainable log failure rate (`fdopObj P (fdopOptDesign P kc) < 0` on nontrivial instances such as `instance6_20Base`), starting with $\varepsilon_{\min} = 0 > \ln g^f_f$ exits immediately in zero iterations, whereas starting at $\varepsilon_{\min} \le \ln g^f_f$ with $\Delta\varepsilon < 0$ produces iterates $\ln g^f + \Delta\varepsilon < \ln g^f_f$ satisfying $\varepsilon \le \ln g^f_f$ forever and never terminating.

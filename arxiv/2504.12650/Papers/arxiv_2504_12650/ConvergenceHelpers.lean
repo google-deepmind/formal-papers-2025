@@ -30,7 +30,7 @@ pathwise supremum $\sup_{0 \le u \le t} \|R_\delta(u) - R(u)\|_F^2$ used in the 
 **Lemma 2** (`main_new.tex`, `lines 262–268`).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -62,12 +62,12 @@ structure IsSOItoSDESolution {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     BrownianIntegrable ℱ P (fun s ω ↦
       ((R s ω : Matrix (Fin n) (Fin n) ℝ) * B j (R s ω : Matrix (Fin n) (Fin n) ℝ)) p q)
   /-- Stochastic integral processes $\int_0^t (R(s) B_j(R(s)))_{pq}\,dW_j(s)$. -/
-  ito_term : Fin d → Fin n → Fin n → ℝ≥0 → Ω → ℝ
-  /-- Characterization of `ito_term j p q` as the Brownian Itô integral against $W_j$. -/
+  itoTerm : Fin d → Fin n → Fin n → ℝ≥0 → Ω → ℝ
+  /-- Characterization of `itoTerm j p q` as the Brownian Itô integral against $W_j$. -/
   is_ito_integral : ∀ (j : Fin d) (p q : Fin n),
     ProbabilityTheory.IsBrownianItoIntegral ℱ (W j) P
       (fun s ω ↦ ((R s ω : Matrix (Fin n) (Fin n) ℝ) * B j (R s ω : Matrix (Fin n) (Fin n) ℝ)) p q)
-      (ito_term j p q)
+      (itoTerm j p q)
   /-- Integral form of `Eq. (2)` on $[0, t]$ for every matrix entry $(p, q)$. -/
   integral_eq : ∀ (t : ℝ≥0) (p q : Fin n), ∀ᵐ ω ∂P,
     (R t ω : Matrix (Fin n) (Fin n) ℝ) p q =
@@ -75,10 +75,10 @@ structure IsSOItoSDESolution {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
         (∫ s in Set.Ioc (0 : ℝ) (t : ℝ),
           ((R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ) *
             BoI (R (Real.toNNReal s) ω : Matrix (Fin n) (Fin n) ℝ)) p q) +
-        ∑ j : Fin d, ito_term j p q t ω
+        ∑ j : Fin d, itoTerm j p q t ω
 
 /-- `IsSOItoSDESolution` depends only on the values of `BoI` and `B` along $\mathrm{SO}(n)$. -/
-def IsSOItoSDESolution.of_eq_on_SO {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
+def IsSOItoSDESolution.ofEqOnSO {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpace Ω}
     {ℱ : Filtration ℝ≥0 mΩ} {W : Fin d → ℝ≥0 → Ω → ℝ} {P : Measure Ω}
     {BoI BoI' : Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ}
     {B B' : Fin d → Matrix (Fin n) (Fin n) ℝ → Matrix (Fin n) (Fin n) ℝ}
@@ -103,7 +103,7 @@ def IsSOItoSDESolution.of_eq_on_SO {n d : ℕ} {Ω : Type*} {mΩ : MeasurableSpa
       rw [hB_eq]
     rw [hfun]
     exact hR.ito_integrable j p q
-  ito_term := hR.ito_term
+  itoTerm := hR.itoTerm
   is_ito_integral j p q := by
     have hfun : (fun s ω ↦
         ((R s ω : Matrix (Fin n) (Fin n) ℝ) * B' j (R s ω : Matrix (Fin n) (Fin n) ℝ)) p q) =
@@ -769,22 +769,24 @@ theorem measurable_sSup_eulerIto_sub_sol {n d : ℕ} {Ω : Type*}
         ((eventuallyEq_nhdsWithin_of_eqOn hagree).filter_mono (nhdsWithin_le_iff.mpr hnhds))
         (hagree ⟨hu, hlo, huT⟩)
     · let m := taspGridIndex T M u
+      have hmem_u := taspGridIndex_mem_Icc hT hM hu.1 huT
       have hm_lt : m < M := by
-        have hdiv_nn : 0 ≤ u / δ := div_nonneg hu.1 hδ_pos.le
-        have hdiv_lt : u / δ < (M : ℝ) := by
-          rw [div_lt_iff₀ hδ_pos, mul_taspStepSize_self T hM]
-          exact hu_lt
-        exact (min_le_left _ _).trans_lt ((Nat.floor_lt hdiv_nn).mpr hdiv_lt)
-      have hu_lo : (m : ℝ) * δ ≤ u := (taspGridIndex_mem_Icc hT hM hu.1 huT).2.1
+        refine lt_of_le_of_ne hmem_u.1 fun heq ↦ ?_
+        have h1 : (m : ℝ) * δ ≤ u := hmem_u.2.1
+        rw [heq, mul_taspStepSize_self T hM] at h1
+        exact not_le_of_gt hu_lt h1
+      have hu_lo : (m : ℝ) * δ ≤ u := hmem_u.2.1
       have hu_hi : u < ((m + 1 : ℕ) : ℝ) * δ := by
-        have hdiv_nn : 0 ≤ u / δ := div_nonneg hu.1 hδ_pos.le
-        have hdiv_lt : u / δ < (M : ℝ) := by
-          rw [div_lt_iff₀ hδ_pos, mul_taspStepSize_self T hM]
-          exact hu_lt
-        have hfl_lt : ⌊u / δ⌋₊ < M := (Nat.floor_lt hdiv_nn).mpr hdiv_lt
-        have hidx : m = ⌊u / δ⌋₊ := min_eq_left hfl_lt.le
-        rw [hidx, Nat.cast_add, Nat.cast_one]
-        exact (div_lt_iff₀ hδ_pos).mp (Nat.lt_floor_add_one (u / δ))
+        refine lt_of_le_of_ne hmem_u.2.2 fun heq ↦ ?_
+        rcases lt_or_eq_of_le (Nat.succ_le_of_lt hm_lt) with hm1_lt | hm1_eq
+        · have hstep : ((m + 1 : ℕ) : ℝ) * δ < (((m + 1) + 1 : ℕ) : ℝ) * δ := by
+            push_cast; linarith
+          have hidx : m = m + 1 := taspGridIndex_eq_of_mem_Ico hT hm1_lt heq.ge (heq ▸ hstep)
+          omega
+        · have hm1_eq' : m + 1 = M := hm1_eq
+          have hT_eq : u = T := by
+            rw [heq, hm1_eq', mul_taspStepSize_self T hM]
+          linarith
       rcases eq_or_lt_of_le hu_lo with hu_grid | hu_gt
       · rcases Nat.eq_zero_or_pos m with hm0 | hm_pos
         · have hagree : Set.EqOn (fun s ↦ eulerItoGridProcess BoI B R₀ T M W s ω)

@@ -818,8 +818,9 @@ theorem erratum_quicsort_split_and_remainder_coeffs :
 
 /-- Counterexample to the uncenteredness claim on lines 1860 (`thm:local_error_bounds_app`) and
 1923 (`thm:conditional_local_error_bounds_app`): on stationary `quadraticPotential 1` ULD
-(`γ = u = 1`), `∫ ω, (∫ r₁ in 0..h, ∫ r₂ in 0..r₁, ∫ r₃ in 0..r₂, ⟪v_{r₂}, W_{r₃} - W₀⟫) > 0`
-for sufficiently small `h > 0`. -/
+(`γ = u = 1`, where `∇³ f ≡ 0`), the inner-product proxy satisfies
+`∫ ω, (∫ r₁ in 0..h, ∫ r₂ in 0..r₁, ∫ r₃ in 0..r₂, ⟪v_{r₂}, W_{r₃} - W₀⟫) > 0`
+for sufficiently small `h > 0`, showing `(v_{r₂}, W_{r₃} - W₀)` is not centered. -/
 theorem erratum_local_error_triple_integral_uncentered :
     ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω)
       (W : ℝ → Ω → EuclideanSpace ℝ (Fin 2)) (x₀ v₀ : Ω → EuclideanSpace ℝ (Fin 2)),
@@ -1340,6 +1341,102 @@ private lemma hasDerivAt_half_max_sq (t : ℝ) :
       simpa using ((hasDerivAt_pow 2 t).const_mul (1 / 2 : ℝ))
     simpa [max_eq_left ht.le] using hd.congr_of_eventuallyEq hev
 
+private lemma hasGradientAt_c11KinkPot (x : EuclideanSpace ℝ (Fin 2)) :
+    HasGradientAt c11KinkPot (x + max (x 0) 0 • EuclideanSpace.single 0 (1 : ℝ)) x := by
+  let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+  have hx0 : ∀ y : EuclideanSpace ℝ (Fin 2), ⟪e₀, y⟫ = y 0 := fun y ↦ by
+    simp [e₀, EuclideanSpace.inner_single_left]
+  have hq : HasGradientAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2 + 0)
+      ((1 : ℝ) • x) x := TauCeti.hasGradientAt_mul_norm_sq_add 1 0 x
+  have hq' : HasGradientAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) x x := by
+    simpa only [add_zero, one_smul] using hq
+  have hproj_fd : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ ⟪e₀, y⟫)
+      (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 2)) e₀) x := by
+    convert (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 2)) e₀).hasFDerivAt (x := x)
+      using 1
+    ext y
+    simp [InnerProductSpace.toDual_apply_apply]
+  have hcomp : HasGradientAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
+      (1 / 2 : ℝ) * (max ⟪e₀, y⟫ 0) ^ 2) (max ⟪e₀, x⟫ 0 • e₀) x := by
+    rw [hasGradientAt_iff_hasFDerivAt, map_smul]
+    exact (hasDerivAt_half_max_sq ⟪e₀, x⟫).comp_hasFDerivAt x hproj_fd
+  have hsum : HasGradientAt ((fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) +
+      fun y ↦ (1 / 2 : ℝ) * (max ⟪e₀, y⟫ 0) ^ 2) (x + max ⟪e₀, x⟫ 0 • e₀) x := by
+    rw [hasGradientAt_iff_hasFDerivAt, map_add]
+    exact hq'.hasFDerivAt.add hcomp.hasFDerivAt
+  have hc11 : c11KinkPot = (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) +
+      fun y ↦ (1 / 2 : ℝ) * (max ⟪e₀, y⟫ 0) ^ 2 := by
+    ext y; simp [c11KinkPot, hx0]
+  rw [hc11, ← hx0]
+  exact hsum
+
+private lemma hasPotentialA1_c11KinkPot : HasPotentialA1 1 c11KinkPot := by
+  let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+  have hx0 : ∀ y : EuclideanSpace ℝ (Fin 2), ⟪e₀, y⟫ = y 0 := fun y ↦ by
+    simp [e₀, EuclideanSpace.inner_single_left]
+  have hdiff : Differentiable ℝ c11KinkPot := fun x ↦ (hasGradientAt_c11KinkPot x).differentiableAt
+  have hgrad : ∀ x, gradient c11KinkPot x = x + max (x 0) 0 • e₀ :=
+    fun x ↦ (hasGradientAt_c11KinkPot x).gradient
+  rw [hasPotentialA1_iff_tangent]
+  refine ⟨one_pos, hdiff, fun x y ↦ ?_⟩
+  rw [hgrad]
+  have hq : (1 / 2 : ℝ) * ‖x‖ ^ 2 + ⟪x, y - x⟫ + (1 / 2 : ℝ) * ‖x - y‖ ^ 2 =
+      (1 / 2 : ℝ) * ‖y‖ ^ 2 := by
+    have hnorm : ‖x - y‖ ^ 2 = ‖x‖ ^ 2 - 2 * ⟪x, y⟫ + ‖y‖ ^ 2 := by
+      simpa using norm_sub_sq_real x y
+    have hsub : ⟪x, y - x⟫ = ⟪x, y⟫ - ‖x‖ ^ 2 := by
+      rw [inner_sub_right, real_inner_self_eq_norm_sq]
+    linarith
+  have he0 : ⟪e₀, y - x⟫ = y 0 - x 0 := hx0 (y - x)
+  have hkink : (1 / 2 : ℝ) * (max (x 0) 0) ^ 2 + max (x 0) 0 * (y 0 - x 0) ≤
+      (1 / 2 : ℝ) * (max (y 0) 0) ^ 2 := by
+    by_cases hx : 0 ≤ x 0 <;> by_cases hy : 0 ≤ y 0
+    · simp only [max_eq_left hx, max_eq_left hy]; nlinarith [sq_nonneg (y 0 - x 0)]
+    · have hy' : y 0 ≤ 0 := le_of_not_ge hy
+      simp only [max_eq_left hx, max_eq_right hy']; nlinarith [sq_nonneg (x 0)]
+    · have hx' : x 0 ≤ 0 := le_of_not_ge hx
+      simp only [max_eq_right hx', max_eq_left hy]; nlinarith [sq_nonneg (y 0)]
+    · have hx' : x 0 ≤ 0 := le_of_not_ge hx
+      have hy' : y 0 ≤ 0 := le_of_not_ge hy
+      simp [max_eq_right hx', max_eq_right hy']
+  simp only [c11KinkPot, inner_add_left, real_inner_smul_left, he0]
+  linarith
+
+private lemma hasPotentialA2_c11KinkPot : HasPotentialA2 2 c11KinkPot := by
+  let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
+  have hdiff : Differentiable ℝ c11KinkPot := fun x ↦ (hasGradientAt_c11KinkPot x).differentiableAt
+  have hgrad : ∀ x, gradient c11KinkPot x = x + max (x 0) 0 • e₀ :=
+    fun x ↦ (hasGradientAt_c11KinkPot x).gradient
+  rw [hasPotentialA2_def]
+  refine ⟨hdiff, by norm_num, fun x y ↦ ?_⟩
+  rw [hgrad, hgrad]
+  have hdiff_eq : (x + max (x 0) 0 • e₀) - (y + max (y 0) 0 • e₀) =
+      (x - y) + (max (x 0) 0 - max (y 0) 0) • e₀ := by module
+  have he0_norm : ‖e₀‖ = 1 := by simp [e₀]
+  have hmax_lip : |max (x 0) 0 - max (y 0) 0| ≤ |x 0 - y 0| := by
+    by_cases hx : 0 ≤ x 0 <;> by_cases hy : 0 ≤ y 0
+    · simp [max_eq_left hx, max_eq_left hy]
+    · have hy' : y 0 ≤ 0 := le_of_not_ge hy
+      rw [max_eq_left hx, max_eq_right hy', sub_zero, abs_of_nonneg hx,
+        abs_of_nonneg (by linarith)]
+      linarith
+    · have hx' : x 0 ≤ 0 := le_of_not_ge hx
+      rw [max_eq_right hx', max_eq_left hy, zero_sub, abs_neg, abs_of_nonneg hy,
+        abs_of_nonpos (by linarith)]
+      linarith
+    · have hx' : x 0 ≤ 0 := le_of_not_ge hx
+      have hy' : y 0 ≤ 0 := le_of_not_ge hy
+      simp [max_eq_right hx', max_eq_right hy']
+  have hcoord : |x 0 - y 0| ≤ ‖x - y‖ := by
+    simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0
+  rw [hdiff_eq]
+  calc ‖(x - y) + (max (x 0) 0 - max (y 0) 0) • e₀‖
+      ≤ ‖x - y‖ + ‖(max (x 0) 0 - max (y 0) 0) • e₀‖ := norm_add_le _ _
+    _ = ‖x - y‖ + |max (x 0) 0 - max (y 0) 0| := by
+        rw [norm_smul, Real.norm_eq_abs, he0_norm, mul_one]
+    _ ≤ ‖x - y‖ + ‖x - y‖ := add_le_add le_rfl (hmax_lip.trans hcoord)
+    _ = 2 * ‖x - y‖ := by ring
+
 /-- Counterexample for `eq:n2_f_x_v` (lines 217–218, 989–993): `(A.1)` (`m = 1`) and `(A.2)`
 (`M₁ = 2`) hold globally for the `C^{1,1}` potential
 `c11KinkPot(x) = (1/2) ‖x‖² + (1/2) max(x₀, 0)²` on `EuclideanSpace ℝ (Fin 2)`, yet
@@ -1351,92 +1448,9 @@ theorem erratum_hessian_bounds_requires_twice_diff :
       HasPotentialA1 1 f ∧ HasPotentialA2 2 f ∧
         ¬ DifferentiableAt ℝ (gradient f) 0 ∧ hessian f 0 = 0 := by
   let e₀ : EuclideanSpace ℝ (Fin 2) := EuclideanSpace.single 0 1
-  have hx0 : ∀ y : EuclideanSpace ℝ (Fin 2), ⟪e₀, y⟫ = y 0 := fun y ↦ by
-    simp [e₀, EuclideanSpace.inner_single_left]
   have he0_0 : e₀ 0 = 1 := by simp [e₀]
-  have hgrad_at : ∀ x : EuclideanSpace ℝ (Fin 2),
-      HasGradientAt c11KinkPot (x + max (x 0) 0 • e₀) x := fun x ↦ by
-    have hq : HasGradientAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2 + 0)
-        ((1 : ℝ) • x) x := TauCeti.hasGradientAt_mul_norm_sq_add 1 0 x
-    have hq' : HasGradientAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) x x := by
-      simpa only [add_zero, one_smul] using hq
-    have hproj_fd : HasFDerivAt (fun y : EuclideanSpace ℝ (Fin 2) ↦ ⟪e₀, y⟫)
-        (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 2)) e₀) x := by
-      convert (InnerProductSpace.toDual ℝ (EuclideanSpace ℝ (Fin 2)) e₀).hasFDerivAt (x := x)
-        using 1
-      ext y
-      simp [InnerProductSpace.toDual_apply_apply]
-    have hcomp : HasGradientAt (fun y : EuclideanSpace ℝ (Fin 2) ↦
-        (1 / 2 : ℝ) * (max ⟪e₀, y⟫ 0) ^ 2) (max ⟪e₀, x⟫ 0 • e₀) x := by
-      rw [hasGradientAt_iff_hasFDerivAt, map_smul]
-      exact (hasDerivAt_half_max_sq ⟪e₀, x⟫).comp_hasFDerivAt x hproj_fd
-    have hsum : HasGradientAt ((fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) +
-        fun y ↦ (1 / 2 : ℝ) * (max ⟪e₀, y⟫ 0) ^ 2) (x + max ⟪e₀, x⟫ 0 • e₀) x := by
-      rw [hasGradientAt_iff_hasFDerivAt, map_add]
-      exact hq'.hasFDerivAt.add hcomp.hasFDerivAt
-    have hc11 : c11KinkPot = (fun y : EuclideanSpace ℝ (Fin 2) ↦ (1 / 2 : ℝ) * ‖y‖ ^ 2) +
-        fun y ↦ (1 / 2 : ℝ) * (max ⟪e₀, y⟫ 0) ^ 2 := by
-      ext y; simp [c11KinkPot, hx0]
-    rw [hc11, ← hx0]
-    exact hsum
-  have hdiff : Differentiable ℝ c11KinkPot := fun x ↦ (hgrad_at x).differentiableAt
   have hgrad : ∀ x, gradient c11KinkPot x = x + max (x 0) 0 • e₀ :=
-    fun x ↦ (hgrad_at x).gradient
-  have ha1 : HasPotentialA1 1 c11KinkPot := by
-    rw [hasPotentialA1_iff_tangent]
-    refine ⟨one_pos, hdiff, fun x y ↦ ?_⟩
-    rw [hgrad]
-    have hq : (1 / 2 : ℝ) * ‖x‖ ^ 2 + ⟪x, y - x⟫ + (1 / 2 : ℝ) * ‖x - y‖ ^ 2 =
-        (1 / 2 : ℝ) * ‖y‖ ^ 2 := by
-      have hnorm : ‖x - y‖ ^ 2 = ‖x‖ ^ 2 - 2 * ⟪x, y⟫ + ‖y‖ ^ 2 := by
-        simpa using norm_sub_sq_real x y
-      have hsub : ⟪x, y - x⟫ = ⟪x, y⟫ - ‖x‖ ^ 2 := by
-        rw [inner_sub_right, real_inner_self_eq_norm_sq]
-      linarith
-    have he0 : ⟪e₀, y - x⟫ = y 0 - x 0 := hx0 (y - x)
-    have hkink : (1 / 2 : ℝ) * (max (x 0) 0) ^ 2 + max (x 0) 0 * (y 0 - x 0) ≤
-        (1 / 2 : ℝ) * (max (y 0) 0) ^ 2 := by
-      by_cases hx : 0 ≤ x 0 <;> by_cases hy : 0 ≤ y 0
-      · simp only [max_eq_left hx, max_eq_left hy]; nlinarith [sq_nonneg (y 0 - x 0)]
-      · have hy' : y 0 ≤ 0 := le_of_not_ge hy
-        simp only [max_eq_left hx, max_eq_right hy']; nlinarith [sq_nonneg (x 0)]
-      · have hx' : x 0 ≤ 0 := le_of_not_ge hx
-        simp only [max_eq_right hx', max_eq_left hy]; nlinarith [sq_nonneg (y 0)]
-      · have hx' : x 0 ≤ 0 := le_of_not_ge hx
-        have hy' : y 0 ≤ 0 := le_of_not_ge hy
-        simp [max_eq_right hx', max_eq_right hy']
-    simp only [c11KinkPot, inner_add_left, real_inner_smul_left, he0]
-    linarith
-  have ha2 : HasPotentialA2 2 c11KinkPot := by
-    rw [hasPotentialA2_def]
-    refine ⟨hdiff, by norm_num, fun x y ↦ ?_⟩
-    rw [hgrad, hgrad]
-    have hdiff_eq : (x + max (x 0) 0 • e₀) - (y + max (y 0) 0 • e₀) =
-        (x - y) + (max (x 0) 0 - max (y 0) 0) • e₀ := by module
-    have he0_norm : ‖e₀‖ = 1 := by simp [e₀]
-    have hmax_lip : |max (x 0) 0 - max (y 0) 0| ≤ |x 0 - y 0| := by
-      by_cases hx : 0 ≤ x 0 <;> by_cases hy : 0 ≤ y 0
-      · simp [max_eq_left hx, max_eq_left hy]
-      · have hy' : y 0 ≤ 0 := le_of_not_ge hy
-        rw [max_eq_left hx, max_eq_right hy', sub_zero, abs_of_nonneg hx,
-          abs_of_nonneg (by linarith)]
-        linarith
-      · have hx' : x 0 ≤ 0 := le_of_not_ge hx
-        rw [max_eq_right hx', max_eq_left hy, zero_sub, abs_neg, abs_of_nonneg hy,
-          abs_of_nonpos (by linarith)]
-        linarith
-      · have hx' : x 0 ≤ 0 := le_of_not_ge hx
-        have hy' : y 0 ≤ 0 := le_of_not_ge hy
-        simp [max_eq_right hx', max_eq_right hy']
-    have hcoord : |x 0 - y 0| ≤ ‖x - y‖ := by
-      simpa [Real.norm_eq_abs] using PiLp.norm_apply_le (x - y) 0
-    rw [hdiff_eq]
-    calc ‖(x - y) + (max (x 0) 0 - max (y 0) 0) • e₀‖
-        ≤ ‖x - y‖ + ‖(max (x 0) 0 - max (y 0) 0) • e₀‖ := norm_add_le _ _
-      _ = ‖x - y‖ + |max (x 0) 0 - max (y 0) 0| := by
-          rw [norm_smul, Real.norm_eq_abs, he0_norm, mul_one]
-      _ ≤ ‖x - y‖ + ‖x - y‖ := add_le_add le_rfl (hmax_lip.trans hcoord)
-      _ = 2 * ‖x - y‖ := by ring
+    fun x ↦ (hasGradientAt_c11KinkPot x).gradient
   have hnot_diff : ¬ DifferentiableAt ℝ (gradient c11KinkPot) 0 := by
     intro hda
     have hs : HasDerivAt (fun t : ℝ ↦ t • e₀) e₀ 0 := by
@@ -1466,7 +1480,7 @@ theorem erratum_hessian_bounds_requires_twice_diff :
         he0_0, mul_one, PiLp.zero_apply, max_self, add_zero, sub_zero, max_eq_right ht.le]
       field_simp [ht.ne]
     linarith
-  exact ⟨c11KinkPot, ha1, ha2, hnot_diff,
+  exact ⟨c11KinkPot, hasPotentialA1_c11KinkPot, hasPotentialA2_c11KinkPot, hnot_diff,
     by rw [hessian_def, fderiv_zero_of_not_differentiableAt hnot_diff]⟩
 
 end ContractivityAndTaylorErrata

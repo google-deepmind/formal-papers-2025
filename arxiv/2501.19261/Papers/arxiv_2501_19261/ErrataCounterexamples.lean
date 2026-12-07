@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Iannotti, Gianluca Esposito,
    Lorenzo Campos Venuti, Alioscia Hamma, "Entanglement and Stabilizer entropies of random
-   bipartite pure quantum states", arXiv:2501.19261 (v1), https://arxiv.org/abs/2501.19261v1, DOI:
+   bipartite pure quantum states", arXiv:2501.19261 (v4), https://arxiv.org/abs/2501.19261v4, DOI:
    https://doi.org/10.22331/q-2025-07-21-1797. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -27,7 +27,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module formalizes genuine-carrier disproofs and non-vacuity checks under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`) for the typographical and algebraic discrepancies
-identified in `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`),
+identified in `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v4`),
 with all standing paper hypotheses intact:
 
 1. **Standing-hypothesis non-vacuity**: `errataStandingHypotheses_nonvacuous` exhibits genuine
@@ -73,7 +73,7 @@ with all standing paper hypotheses intact:
 
 ## Source correspondence
 
-- `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
+- `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v4`):
   - Section 3, Eqs. (13)–(14) (lines 339–344).
   - Section 4, Eqs. (31)–(32) (lines 544 & 551).
   - Section 4.1, Eq. (36) (line 640).

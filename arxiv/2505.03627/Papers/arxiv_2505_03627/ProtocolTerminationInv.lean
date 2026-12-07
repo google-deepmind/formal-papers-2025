@@ -222,7 +222,9 @@ theorem liveRun_oneBs_mono {P V : Type*} [Fintype P] [DecidableEq P] [LinearOrde
     (((L.stateBefore isObj ord Δ f e t₂).proc p).oneBs b q).isSome = true := by
   induction hle with
   | refl => exact h
-  | step _ ih => exact liveStepList_oneBs_mono isObj ord Δ f e _ _ _ p b q ih
+  | step _ ih =>
+    exact liveStepList_oneBs_mono isObj ord Δ f e _
+      (L.stateBefore isObj ord Δ f e _) (L.events _) p b q ih
 
 /-- Decision-relay invariant: whenever `p` has `decided = some v`, `p` has already sent `.decide v`
 to every `q ≠ p`. -/
@@ -469,8 +471,8 @@ theorem foldl_max_le {α : Type*} (f : α → ℕ) (l : List α) (a B : ℕ)
 theorem maxOneA_eq_foldl {P V : Type*} (s : LiveState P V) :
     maxOneA s = s.sent.foldl (fun acc pkt => max acc (match pkt.pkt.body with
       | .oneA b => b | _ => 0)) 0 := by
-  unfold maxOneA
-  congr 1; funext acc pkt
+  refine congrArg (fun f => s.sent.foldl f 0) ?_
+  funext acc pkt
   cases pkt.pkt.body <;> simp
 
 theorem le_maxOneA_of_mem {P V : Type*} {s : LiveState P V}

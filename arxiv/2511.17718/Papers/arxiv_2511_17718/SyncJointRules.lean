@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nazanin Mirhosseini, Jie Luo, "Unified
    Error Analysis for Synchronous and Asynchronous Two-User Random Access", arXiv:2511.17718
-   (v1), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2511.17718. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ Defines the weighted likelihood, marginalized output distributions, optimal Neym
 thresholds, constraint set, deterministic sub-decoder rule `subDecoder12Rule`, and repaired
 grouped and pairwise upper bounds (`syncJointBoundGrouped`, `syncJointBound`) for Section II-A
 (`Theorem 1`) and Appendix A of Mirhosseini and Luo
-(`arXiv:2511.17718v1`).
+(`arXiv:2511.17718v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ grouped and pairwise upper bounds (`syncJointBoundGrouped`, `syncJointBound`) fo
 
 ## Source correspondence
 
-In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`):
+In `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`):
 - Section II-A (`Theorem 1`, lines 115–147): pairwise bound terms.
 - Appendix A (`\label{AppGEP12}`, lines 319–544): weighted likelihood, constraint sets, optimal
   thresholds, and `D_{12}` decoding rule.

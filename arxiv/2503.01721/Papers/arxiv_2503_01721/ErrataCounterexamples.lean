@@ -26,8 +26,7 @@ carriers for boundary cases in Nico Lorenz and Marc Christian Zimmermann,
    (`GaloisField 2 3`, `f = 8 ≤ 9`) and any `a ≠ 0`, `G_{ℍ, a}` is connected with exact diameter
    `ediam(G_{ℍ, a}) = 3 ≠ 4`; over `𝔽_2`, `𝔽_3`, and `𝔽_4` (`f ≤ 4 ≤ 9`), `G_{ℍ, 1}` is
    disconnected with `ediam(G_{ℍ, 1}) = ⊤ ≠ 4`.
-2. **Sum-Set Decompositions (Lemma 3.12, `\label{lem:NumberOfSums}`, Tables 3–4,
-   `main.tex:703–731`)**:
+2. **Sum-Set Decompositions (Lemma 3.12, Tables 3–4, `main.tex:703–731`)**:
    For the hyperbolic plane `q = ℍ` (`dim = 2`, isotropic, polar-nondegenerate) and `a ≠ b` in
    `Fˣ`, nonzero isotropic vectors on the coordinate axes admit unique decompositions in
    `V_a + V_b`:
@@ -40,17 +39,16 @@ carriers for boundary cases in Nico Lorenz and Marc Christian Zimmermann,
    - Over `GaloisField 2 2` (`|F| = 4`, `char = 2`, `k = 3`), for `a = 1` and `b ∉ {0, 1}`
      (`IsSquare (1 * b)`), there are `9 = 3 * k ≠ k = 3` nonzero vectors with a unique
      decomposition and `|V_1 + V_b| = 9 ≠ k * (k + 1) / 2 = 6`.
-3. **Triangle Subform Characterization (`\label{lem:triangle}`, Lemma 4.1, `main.tex:941–951`)**:
+3. **Triangle Subform Characterization (Lemma 4.1, `main.tex:941–951`)**:
    Over `ZMod 3`, for `q = ⟨1, 1⟩`, `a = 1`, `v = ![1, 0]`, `w = ![0, 1]`, and
    `W = span(v, w) = ⊤`, the walk `(0, v, -v, 0)` is a triangle in `G_{q, 1}` contained in `W`,
    while `q|_W` is neither equivalent to `[1, 1⁻¹]` (which is polar-degenerate in characteristic
    `3`) nor to `⟨1⟩` (`finrank W = 2 ≠ 1`).
-4. **Girth Table in Characteristic `3` (`\label{thm:girth}`, Table 5, `main.tex:983–988`)**:
+4. **Girth Table in Characteristic `3` (Theorem 4.2, Table 5, `main.tex:983–988`)**:
    Over `GaloisField 3 2` (`|F| = 9 ≠ 3`), `q = ℍ` (`dim = 2`) is polar-nondegenerate and not
    equivalent to `[1, 1⁻¹]`, yet `G_{ℍ, 1}` has girth `egirth = 3 ≠ 4`, witnessed by the triangle
    `(0, ![1, 1], ![-1, -1], 0)`.
-5. **Orthogonal-Splitting `3`-Cycle Count (`\label{lem:CyclesLength3With0}`, Lemma 4.5(b),
-   `main.tex:1088–1090`)**:
+5. **Orthogonal-Splitting `3`-Cycle Count (Lemma 4.5(b), `main.tex:1088–1090`)**:
    Over `ZMod 3` (`char ≠ 2`), for `q = ⟨1, 1⟩ ≅ ⟨1⟩ ⊥ q'` with `q' = ⟨1⟩` and `a = 1`, the
    expression `|V_{q, 1}| * |V_{q', 3}| / 2` evaluates to `4 * 1 / 2 = 2` because `0 ∈ V_{q', 0}`,
    whereas all `2` unoriented `3`-cycles through `0` in `G_{q, 1}` have `1`-dimensional vertex
@@ -64,7 +62,7 @@ carriers for boundary cases in Nico Lorenz and Marc Christian Zimmermann,
      `cycleCountAt 4 0 = 10`, and `cycleCount 4 = 40`.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 open QuadraticMap QuadraticForm SimpleGraph
@@ -267,7 +265,7 @@ theorem counterexample_conjecture_3_2_gf8 :
 
 end Conjecture32
 
-/-! ### 2. Sum-Set Decompositions (`\label{lem:NumberOfSums}`, Tables 3–4, `main.tex:703–731`) -/
+/-! ### 2. Sum-Set Decompositions (Lemma 3.12, Tables 3–4, `main.tex:703–731`) -/
 
 section SumSetDecompositions
 
@@ -312,7 +310,7 @@ private theorem natCard_uniqueDecomp_and_add_of_injective {F V : Type*} [Field F
     (Nat.card_congr (Equiv.ofBijective Ψ hΨ_bij)).symm⟩
 
 /-- Counterexample on `q = hyperbolicPlane₂ (ZMod 3)` (`a = 1, b = 2`, `k = 2`) for
-`\label{lem:NumberOfSums}` (Lemma 3.12, `main.tex:703–731`): `w = ![2, 0] ≠ 0` has a unique
+Lemma 3.12 (`main.tex:703–731`): `w = ![2, 0] ≠ 0` has a unique
 decomposition in `V_1 + V_2` despite `¬ IsSquare ((1 : ZMod 3) * 2)`, the number of nonzero `w` with
 a unique decomposition is `4 = 2 * 2 ≠ 0`, and `|V_1 + V_2| = 4 ≠ 2 ^ 2 / 2 = 2`. -/
 theorem counterexample_lemma_3_12_zmod_three :
@@ -396,7 +394,7 @@ theorem counterexample_lemma_3_12_zmod_three :
     by rw [hsum_card, hc1, hc2]⟩
 
 /-- Counterexample on `q = hyperbolicPlane₂ (ZMod 5)` (`a = 1, b = 4`, `k = 4`) for
-`\label{lem:NumberOfSums}` (Lemma 3.12, `main.tex:703–731`): `IsSquare ((1 : ZMod 5) * 4)` and
+Lemma 3.12 (`main.tex:703–731`): `IsSquare ((1 : ZMod 5) * 4)` and
 `1 ≠ 4`, yet there are `16 = 4 * 4 ≠ 2 * 4 = 8` nonzero vectors with a unique decomposition in
 `V_1 + V_4`, and `|V_1 + V_4| = 16 ≠ 4 * (4 + 2) / 2 = 12`. -/
 theorem counterexample_lemma_3_12_zmod_five :
@@ -470,7 +468,7 @@ theorem counterexample_lemma_3_12_zmod_five :
     by rw [hsum_card, hc1, hc4]⟩
 
 /-- Counterexample on `q = hyperbolicPlane₂ (GaloisField 2 2)` (`|F| = 4`, `char = 2`, `k = 3`)
-for Lemma 3.12 (`\label{lem:NumberOfSums}`, `main.tex:703–731`): there exists `b ∈ GaloisField 2 2`
+for Lemma 3.12 (`main.tex:703–731`): there exists `b ∈ GaloisField 2 2`
 with `b ≠ 0`, `b ≠ 1`, and `IsSquare (1 * b)` such that `9 = 3 * 3 ≠ 3` nonzero vectors have a
 unique decomposition in `V_1 + V_b` and `|V_1 + V_b| = 9 ≠ 3 * (3 + 1) / 2 = 6`. -/
 theorem counterexample_lemma_3_12_gf4 :
@@ -614,7 +612,7 @@ theorem counterexample_lemma_3_12_gf4 :
 
 end SumSetDecompositions
 
-/-! ### 3. Lemma 4.1 (`\label{lem:triangle}`, `main.tex:941–951`): Characteristic-`3` Span -/
+/-! ### 3. Lemma 4.1 (`main.tex:941–951`): Characteristic-`3` Span -/
 
 section TriangleSubformCharThree
 
@@ -689,7 +687,7 @@ private lemma not_isNondegeneratePolar_binaryQuadForm_one_one_char_three {F : Ty
   exact one_ne_zero (congrFun hz 0)
 
 /-- Counterexample to the `2`-dimensional characteristic-`3` gap in Lemma 4.1
-(`\label{lem:triangle}`, `arXiv:2503.01721v1`, `main.tex:941–951`): over `ZMod 3`, for
+(`arXiv:2503.01721v1`, `main.tex:941–951`): over `ZMod 3`, for
 `q = ⟨1, 1⟩`, `a = 1`, `v = ![1, 0]`, `w = ![0, 1]`, and `W = span(v, w) = ⊤`, the walk
 `(0, v, -v, 0)` is a triangle in `G_{q, 1}` with vertices in `W`, yet `q|_W` is neither equivalent
 to `[1, 1⁻¹]` nor to `⟨1⟩`. -/
@@ -754,12 +752,12 @@ theorem counterexample_lemma_4_1_zmod_three :
 
 end TriangleSubformCharThree
 
-/-! ### 4. Theorem 4.2, Table 5 (`\label{thm:girth}`, `main.tex:983–988`): `𝔽_9` Hyperbolic Girth -/
+/-! ### 4. Theorem 4.2, Table 5 (`main.tex:983–988`): `𝔽_9` Hyperbolic Girth -/
 
 section GirthTableCharThree
 
 /-- Counterexample to the `F = 𝔽_3` (rather than `char(F) = 3`) condition in Table 5 of
-Theorem 4.2 (`\label{thm:girth}`, `arXiv:2503.01721v1`, `main.tex:983–988`): over
+Theorem 4.2 (`arXiv:2503.01721v1`, `main.tex:983–988`): over
 `F = GaloisField 3 2` (`|F| = 9 ≠ 3`), `q = hyperbolicPlane₂ F` is polar-nondegenerate of
 dimension `2` and is not equivalent to `[1, 1⁻¹]`, yet `G_{ℍ, 1}` contains the triangle
 `(0, ![1, 1], ![-1, -1], 0)` and therefore has `egirth = 3 ≠ 4`. -/
@@ -816,12 +814,12 @@ theorem counterexample_theorem_4_2_table_5_gf9 :
 
 end GirthTableCharThree
 
-/-! ### 5. Lemma 4.5(b) (`\label{lem:CyclesLength3With0}`, `main.tex:1088–1090`): `3a = 0` Term -/
+/-! ### 5. Lemma 4.5(b) (`main.tex:1088–1090`): `3a = 0` Term -/
 
 section CyclesLength3CharThree
 
 /-- Counterexample to the unguarded `|V_{q', 3a}|` factor in Lemma 4.5(b)
-(`\label{lem:CyclesLength3With0}`, `arXiv:2503.01721v1`, `main.tex:1088–1090`) when `char(F) = 3`:
+(`arXiv:2503.01721v1`, `main.tex:1088–1090`) when `char(F) = 3`:
 over `ZMod 3`, for `q = ⟨1, 1⟩ ≅ ⟨1⟩ ⊥ q'` with `q' = ⟨1⟩` and `a = 1`, the formula
 `|V_{q, 1}| * |V_{q', 3 * 1}| / 2` equals `2`, whereas the number of unoriented `3`-cycles through
 `0` in `G_{q, 1}` with `2`-dimensional vertex span is `0` (all `2` incident `3`-cycles have

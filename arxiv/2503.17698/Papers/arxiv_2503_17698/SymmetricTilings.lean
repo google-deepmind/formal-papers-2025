@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from: Kai
    Liang, "Solving Tiling Enumeration Problems by Tensor Network Contractions", arXiv:2503.17698
-   (v1), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
+   (v4), https://arxiv.org/abs/2503.17698. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Ring
 # Left-Right Symmetric Tilings and Folded Alphabets (Example 5.2, Parts 1–2)
 
 This module formalizes the first half of Section 5.2 Example 5.2 (lines 1979–2030 and 2060–2064)
-of `arXiv:2503.17698v1` (`TilEnumbyTNC_prepv1.tex`):
+of `arXiv:2503.17698v4` (`TilEnumbyTNC_prepv1.tex`):
 1. Left-right chessboard reflection involution (`rectReflectCell`, `lrReflectFinpartition`,
    `lrReflectPolyominoTilingI123`, `lrReflectPartialPlacement`), symmetric partial placements and
    tilings, and the `{I_2, I_3}` symmetric counting equivalence
@@ -34,7 +34,7 @@ Even/odd folding, complexity bounds, Erratum 8, and Burnside/Pólya flip-quotien
 
 ## Source correspondence
 
-* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v1`): Section 5.2,
+* `TilEnumbyTNC_prepv1.tex` (`arXiv:2503.17698v4`): Section 5.2,
   Example 5.2 (lines 1979–2030, 2060–2064).
 
 ## Formalization Notes

@@ -29,21 +29,21 @@ axioms:
    exact algebraic conjugation
    $e^{-|x|^2/4} (\mathscr{L} \varphi)(x) = H(e^{-|x|^2/4} \varphi)(x) + \frac{m}{2} e^{-|x|^2/4}
    \varphi(x)$.
-2. **Riccati gauge conjugation (`\label{L:ouho}`)**:
+2. **Riccati gauge conjugation (Lemma 3.1)**:
    the nonlinear Riccati gauge transformation $u(x, t) = e^{-h(x, t)} f(x, t)$ for
    $i h_t + \Delta h - |\nabla h|^2 = \Phi$, proving exact operator conjugation and equivalence
    between $i(\Delta u + \Phi u) - u_t = 0$ and $i(\Delta f - 2\langle \nabla h, \nabla f\rangle)
    - f_t = 0$.
-3. **Cauchy problem equivalence (`\label{P:connect}`)**:
+3. **Cauchy problem equivalence (Proposition 3.2)**:
    specialization to $\Phi(x, t) = -\frac{|x|^2}{4}$ and $h(x, t) = \frac{|x|^2}{4} + i\frac{m}{2}
    t$, establishing exact equivalence between the harmonic oscillator Cauchy problem
    $\partial_t u - i H u = 0$, $u(x, 0) = u_0(x)$ and the Ornstein–Uhlenbeck Cauchy problem
    $\partial_t f - i \mathscr{L} f = 0$, $f(x, 0) = e^{|x|^2/4} u_0(x)$.
 4. **Harmonic oscillator unitary group $e^{itH}$, Mehler-type kernel, and Fourier intertwining
-   (`\label{C:HOim}`, `\label{C:semigroup}`)**:
+   (Corollaries 3.3 and 3.4)**:
    construction of $e^{itH}$ on $L^2(\mathbb{R}^m)$ by conjugating $e^{it\mathscr{L}}$ with the
    Bargmann unitary equivalence and multiplying by $e^{-i \frac{m}{2} t}$, the oscillatory integral
-   formula `\eqref{eitHg}` on $J^+$, the chirped Fourier representation `\eqref{finalino}` on
+   formula Eq. (3.10) on $J^+$, the chirped Fourier representation Eq. (3.11) on
    $J^+$, and a $2$-dimensional Gaussian ground-state eigenfunction witness.
 
 ## Main declarations
@@ -65,10 +65,7 @@ axioms:
 ## Source correspondence
 
 - `Schrodinger_OU.tex`, Section 3 Appendix, lines 838–934
-  (`\label{S:app}`, `\label{H}`, `\label{cpHO}`, `\label{L:ouho}`, `\label{riccati}`,
-  `\label{pdeho}`, `\label{genexp}`, `\label{PDEou}`, `\label{P:connect}`, `\label{fu}`,
-  `\label{h}`, `\label{eitH}`, `\label{C:HOim}`, `\label{eitHg}`, `\label{C:semigroup}`,
-  `\label{finalino}`).
+  (Section 3, Eqs. (3.1)–(3.11), Lemma 3.1, Proposition 3.2, Corollaries 3.3–3.4).
 -/
 
 public section
@@ -784,7 +781,7 @@ theorem coeFn_hoUnitaryGroup (m : ℕ) (t : ℝ)
   rw [hsub, Complex.exp_add]
   ring
 
-/-- Pointwise representative formula `\eqref{eitH}` on Schwartz initial data
+/-- Pointwise representative formula Eq. (3.9) on Schwartz initial data
 $u_0 \in \mathscr{S}(\mathbb{R}^m)$: letting $\varphi_0(x) = e^{|x|^2/4} u_0(x) \in
 \mathscr{K}(\mathbb{R}^m)$, almost everywhere with respect to Lebesgue measure,
 $(e^{itH} u_0)(x) = e^{-|x|^2/4 - i \frac{m}{2} t} (e^{it\mathscr{L}} \varphi_0)(x)$. -/

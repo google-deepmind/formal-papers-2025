@@ -69,7 +69,7 @@ $T^2 + S < c_2^2$) and `smart_lemma_vi_1_floor` (retaining floor rounding with t
 $2 T = 1 + \sum_{i=1}^k X_i$ and $(2 T)^2 + S < c_2^2$).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_19052
 
@@ -80,7 +80,7 @@ open scoped Matrix
 
 /-- Smart's `k × k` inhomogeneous approximation matrix with `1` along the first `k - 1` diagonal
 entries, `0` elsewhere in the top `k - 1` rows, and `(m j : ℝ)` across row `k - 1`. -/
-def smartApproxMatrix {k : ℕ} (m : Fin k → ℤ) : Matrix (Fin k) (Fin k) ℝ :=
+@[expose] def smartApproxMatrix {k : ℕ} (m : Fin k → ℤ) : Matrix (Fin k) (Fin k) ℝ :=
   Matrix.of fun i j : Fin k ↦
     if i.1 + 1 < k then (if i = j then 1 else 0) else (m j : ℝ)
 
@@ -133,6 +133,7 @@ theorem det_smartApproxMatrix {k : ℕ} (hk : 1 ≤ k) (m : Fin k → ℤ) :
 
 /-- Smart's inhomogeneous target vector `(0, …, 0, -m₀)` in `EuclideanSpace ℝ (Fin k)` (`k ≥ 1`).
 -/
+@[expose]
 noncomputable def smartTargetVec {k : ℕ} (hk : 1 ≤ k) (m₀ : ℤ) : EuclideanSpace ℝ (Fin k) :=
   WithLp.toLp 2 fun i : Fin k ↦
     if i = ⟨k - 1, Nat.sub_lt hk zero_lt_one⟩ then -(m₀ : ℝ) else 0
@@ -160,7 +161,7 @@ theorem smartTargetVec_eq_approxTargetVec {k : ℕ} (hk : 1 ≤ k) (m₀ : ℤ) 
     rw [smartTargetVec_apply]; simp only [heq, ↓reduceIte]
 
 /-- Sum of squared coordinate bounds `S = ∑_{i < k - 1} X_i²` in Smart's approximation reduction. -/
-def smartSumSq {k : ℕ} (X : Fin k → ℝ) : ℝ :=
+@[expose] def smartSumSq {k : ℕ} (X : Fin k → ℝ) : ℝ :=
   ∑ i ∈ Finset.univ.filter (fun i : Fin k ↦ i.1 + 1 < k), X i ^ 2
 
 /-- Definitional expansion of `smartSumSq`. -/
@@ -184,7 +185,7 @@ theorem smartSumSq_const (n : ℕ) (X₀ : ℝ) :
   rw [heq, Finset.card_map, Finset.card_fin]
 
 /-- Half-sum bound `T = (1 + ∑_i X_i) / 2` in Smart's nearest-integer approximation reduction. -/
-noncomputable def smartHalfSum {k : ℕ} (X : Fin k → ℝ) : ℝ := (1 + ∑ i : Fin k, X i) / 2
+@[expose] noncomputable def smartHalfSum {k : ℕ} (X : Fin k → ℝ) : ℝ := (1 + ∑ i : Fin k, X i) / 2
 
 /-- Definitional expansion of `smartHalfSum`. -/
 theorem smartHalfSum_def {k : ℕ} (X : Fin k → ℝ) : smartHalfSum X = (1 + ∑ i : Fin k, X i) / 2 :=

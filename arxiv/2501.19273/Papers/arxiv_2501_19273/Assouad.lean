@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,12 +18,12 @@ import TauCeti.InformationTheory.KullbackLeibler.Pinsker
 # Assouad Hypercube Construction and General Measure-Family Lower Bounds
 
 Formalization of the Assouad hypercube distribution family on `Convexity.StdSimplex ℝ≥0 (Fin k)`
-and the general measure-family Assouad lower bounds via Pinsker's inequality (Lemma
-`\label{lem:lower-bound-partial}`) for `self-consumption_arxiv.tex`.
+and the general measure-family Assouad lower bounds via Pinsker's inequality (Lemma 7) for
+`self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`).
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
+All declarations reside in `namespace Papers.arxiv_2501_19273`:
 
 * `AssouadVertex`, `assouadSign`, `assouadFlip`, `assouadFlipEquiv`, `assouadStdSimplex`: Assouad
   binary hypercube vertices $\{+1, -1\}^{\lfloor k/2 \rfloor}$, coordinate sign flips, and perturbed
@@ -37,15 +37,15 @@ All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
 
 ## Source correspondence
 
-Anchored to `self-consumption_arxiv.tex`:
+Anchored to `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`):
 
-* Section VI / Appendix A setup (lines 370–380): `AssouadVertex`, `assouadSign`, `assouadFlip`,
+* Appendix A setup (lines 437–448): `AssouadVertex`, `assouadSign`, `assouadFlip`,
   `assouadStdSimplex`.
-* Lemma `\label{lem:lower-bound-partial}` (lines 382–388, 603–634):
+* Lemma 7 (lines 449–455, 668–701):
   `iSup_integral_l2SqLoss_ge_assouad_kl`, `iSup_integral_l1Loss_ge_assouad_kl`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -59,7 +59,7 @@ open ProbabilityTheory
 abbrev AssouadVertex (k : ℕ) : Type := Fin (k / 2) → Bool
 
 /-- Maps a Boolean coordinate `true`/`false` to its Assouad sign `+1`/`-1`. -/
-def assouadSign (b : Bool) : ℝ := if b then 1 else -1
+@[expose] def assouadSign (b : Bool) : ℝ := if b then 1 else -1
 
 /-- Explicit definition of `assouadSign`. -/
 theorem assouadSign_def (b : Bool) : assouadSign b = if b then 1 else -1 := rfl
@@ -72,7 +72,7 @@ theorem assouadSign_def (b : Bool) : assouadSign b = if b then 1 else -1 := rfl
   cases b <;> norm_num
 
 /-- Flips coordinate `j` of an Assouad hypercube vertex `v`. -/
-def assouadFlip {k : ℕ} (v : AssouadVertex k) (j : Fin (k / 2)) : AssouadVertex k :=
+@[expose] def assouadFlip {k : ℕ} (v : AssouadVertex k) (j : Fin (k / 2)) : AssouadVertex k :=
   Function.update v j (!v j)
 
 /-- Explicit definition of `assouadFlip`. -/
@@ -90,7 +90,7 @@ theorem assouadFlip_def {k : ℕ} (v : AssouadVertex k) (j : Fin (k / 2)) :
 
 /-- Bijection between Assouad hypercube vertices with coordinate `j` equal to `true` and those with
 coordinate `j` equal to `false`, given by `assouadFlip`. -/
-def assouadFlipEquiv {k : ℕ} (j : Fin (k / 2)) :
+@[expose] def assouadFlipEquiv {k : ℕ} (j : Fin (k / 2)) :
     {v : AssouadVertex k // v j = true} ≃ {v : AssouadVertex k // v j = false} where
   toFun v := ⟨assouadFlip v.1 j, by simp [v.2]⟩
   invFun v := ⟨assouadFlip v.1 j, by simp [v.2]⟩
@@ -106,7 +106,8 @@ def assouadFlipEquiv {k : ℕ} (j : Fin (k / 2)) :
     ((assouadFlipEquiv j).symm v).1 = assouadFlip v.1 j := rfl
 
 /-- Real-valued coordinate weight of the Assouad hypercube distribution `p_v` at index `j'`. -/
-noncomputable def assouadWeightReal {k : ℕ} (δ : ℝ) (v : AssouadVertex k) (j' : Fin k) : ℝ :=
+@[expose] noncomputable def assouadWeightReal {k : ℕ} (δ : ℝ) (v : AssouadVertex k)
+    (j' : Fin k) : ℝ :=
   if h1 : j'.1 < k / 2 then (1 + assouadSign (v ⟨j'.1, h1⟩) * δ) / (k : ℝ)
   else if h2 : j'.1 < 2 * (k / 2) then
     (1 - assouadSign (v ⟨j'.1 - k / 2, by have : j'.1 < 2 * (k / 2) := h2; omega⟩) * δ) / (k : ℝ)
@@ -210,8 +211,8 @@ private lemma sum_assouadWeightReal {k : ℕ} [NeZero k] (δ : ℝ) (v : Assouad
 `v : AssouadVertex k` and perturbation parameter `δ ∈ [0, 1]`. For $j < \lfloor k/2 \rfloor$,
 $p_v[j] = (1 + v_j \delta) / k$ and $p_v[j + \lfloor k/2 \rfloor] = (1 - v_j \delta) / k$; when
 $k$ is odd, the remaining coordinate has weight $1 / k$. -/
-noncomputable def assouadStdSimplex {k : ℕ} [NeZero k] (δ : ℝ) (hδ : δ ∈ Set.Icc (0 : ℝ) 1)
-    (v : AssouadVertex k) : Convexity.StdSimplex ℝ≥0 (Fin k) where
+@[expose] noncomputable def assouadStdSimplex {k : ℕ} [NeZero k] (δ : ℝ)
+    (hδ : δ ∈ Set.Icc (0 : ℝ) 1) (v : AssouadVertex k) : Convexity.StdSimplex ℝ≥0 (Fin k) where
   weights := Finsupp.equivFunOnFinite.symm fun j' ↦ Real.toNNReal (assouadWeightReal δ v j')
   nonneg := fun _ ↦ bot_le
   total := by
@@ -304,7 +305,7 @@ theorem coe_weights_assouadStdSimplex_sub_flip {k : ℕ} [NeZero k] (δ : ℝ)
         · rw [coe_weights_assouadStdSimplex_last δ hδ v j' (by omega),
             coe_weights_assouadStdSimplex_last δ hδ (assouadFlip v j) j' (by omega), sub_self]
 
-/-! ### 2. General Measure-Family Assouad Engine and Lemma `\label{lem:lower-bound-partial}` -/
+/-! ### 2. General Measure-Family Assouad Engine and Lemma 7 -/
 
 private lemma continuous_l2SqLoss_left {k : ℕ} (p : Convexity.StdSimplex ℝ≥0 (Fin k)) :
     Continuous fun q : Convexity.StdSimplex ℝ≥0 (Fin k) ↦ l2SqLoss q p := by
@@ -792,7 +793,7 @@ theorem iSup_integral_l1Loss_ge_assouad_kl_pinsker {Ω : Type*} [MeasurableSpace
     (assouad_pointwise_l1Loss_ge δ hδ) hfin hest
   rwa [show (2 * δ / (k : ℝ)) * ((k : ℝ) / 8) = δ / 4 by field_simp [hk_pos.ne']; ring] at hmain
 
-/-- General measure-family Assouad $\ell_2^2$ minimax lower bound (Lemma 6 in KL form for an
+/-- General measure-family Assouad $\ell_2^2$ minimax lower bound (Lemma 7 in KL form for an
 arbitrary measurable space `(Ω, mΩ)` and arbitrary family of probability laws `μ p`, valid for all
 `2 ≤ k`). -/
 theorem iSup_integral_l2SqLoss_ge_assouad_kl {Ω : Type*} [MeasurableSpace Ω] {k : ℕ} (hk : 2 ≤ k)
@@ -818,7 +819,7 @@ theorem iSup_integral_l2SqLoss_ge_assouad_kl {Ω : Type*} [MeasurableSpace Ω] {
   exact (mul_le_mul_of_nonneg_left (assouad_one_sub_sqrt_div_half_le_two hk _ hS)
     (by positivity)).trans (iSup_integral_l2SqLoss_ge_assouad_kl_pinsker hk μ δ hδ hfin hest)
 
-/-- General measure-family Assouad $\ell_1$ minimax lower bound (Lemma 6 in KL form for an
+/-- General measure-family Assouad $\ell_1$ minimax lower bound (Lemma 7 in KL form for an
 arbitrary measurable space `(Ω, mΩ)` and arbitrary family of probability laws `μ p`, valid for all
 `2 ≤ k`). -/
 theorem iSup_integral_l1Loss_ge_assouad_kl {Ω : Type*} [MeasurableSpace Ω] {k : ℕ} (hk : 2 ≤ k)

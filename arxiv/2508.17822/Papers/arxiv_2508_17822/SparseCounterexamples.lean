@@ -11,11 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.EdgeIndependence
+import PaperLib.Probability.Combinatorics.BinomialRandomGraph.EdgeIndependence
 public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.SparseGeodesic
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Papers.arxiv_2508_17822.Defs
-public import Papers.arxiv_2508_17822.PoissonAndEnsembles
+import Papers.arxiv_2508_17822.PoissonAndEnsembles
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
@@ -584,57 +584,69 @@ end CounterexampleA
 
 section CounterexampleB
 
+/-- Even-sized finite vertex type `Fin (2 * (n + 10))` for
+`sparse_sbm_selfConn_two_counterexample`. -/
+abbrev sparseSbmV (n : ℕ) : Type := Fin (2 * (n + 10))
+
+/-- Balanced 2-class labeling on `sparseSbmV n`. -/
+def sparseSbmY (n : ℕ) (i : sparseSbmV n) : Fin 2 := ⟨i.val % 2, Nat.mod_lt _ (by omega)⟩
+
+/-- Logarithmic degree scale `log (n + 10)` for `sparse_sbm_selfConn_two_counterexample`. -/
+noncomputable abbrev sparseSbmD (n : ℕ) : ℝ := Real.log ((n : ℝ) + 10)
+
+/-- Balanced `k = 2, h = 1 / 2` planted-partition block matrix for
+`sparse_sbm_selfConn_two_counterexample`. -/
+noncomputable abbrev sparseSbmB (n : ℕ) : Matrix (Fin 2) (Fin 2) ℝ :=
+  plantedPartitionB 2 (sparseSbmD n) (1 / 2)
+
+theorem isSymm_sparseSbmB (n : ℕ) : (sparseSbmB n).IsSymm := by
+  ext u v
+  by_cases huv : u = v
+  · subst huv; rfl
+  · simp [sparseSbmB, plantedPartitionB_apply_ne, huv, Ne.symm]
+
+/-- Induced `Sym2 (sparseSbmV n) → unitInterval` SBM edge probability for
+`sparse_sbm_selfConn_two_counterexample`. -/
+noncomputable abbrev sparseSbmProb (n : ℕ) : Sym2 (sparseSbmV n) → unitInterval :=
+  sbmEdgeProb (sparseSbmB n) (isSymm_sparseSbmB n) (sparseSbmY n) (Fintype.card (sparseSbmV n))
+
 /-- Counterexample refuting the printed `O(⟨d⟩^{-ℓ})` self-connectivity scaling in
 `eq:expected_l_homophily_approx`, `theorem:sbm_higher_order_homophily`, and
 `lemma:planted_partition_connectivity` (`main.tex:660, 1326, 1989–1993, 2016`) at `ℓ = 2` on a
 balanced 2-community sparse planted-partition SBM (`k = 2`, `h = 1 / 2`, `d_n = log (n + 10)`).
-Proves `IsSparseEnsemble V p`, `⟨d_n⟩ → ∞`, `⟨d_n⟩^4 = o(|V n|)`, the sharp lower bound
-`c * ⟨d_n⟩⁻¹ ≤ E[higherOrderSelfConn G.moorePenroseSymmAdj 2]`, and
+Proves `IsSparseEnsemble sparseSbmV sparseSbmProb`, `⟨d_n⟩ → ∞`, `⟨d_n⟩^4 = o(|V n|)`, the sharp
+lower bound `c * ⟨d_n⟩⁻¹ ≤ E[higherOrderSelfConn G.moorePenroseSymmAdj 2]`, and
 `¬ (E[higherOrderSelfConn G.moorePenroseSymmAdj 2] =O[atTop] ⟨d_n⟩⁻²)`. -/
 theorem sparse_sbm_selfConn_two_counterexample :
-    let V : ℕ → Type := fun n ↦ Fin (2 * (n + 10))
-    let y : ∀ n, V n → Fin 2 := fun _ i ↦ ⟨i.val % 2, Nat.mod_lt _ (by omega)⟩
-    let d : ℕ → ℝ := fun n ↦ Real.log ((n : ℝ) + 10)
-    let B : ℕ → Matrix (Fin 2) (Fin 2) ℝ := fun n ↦ plantedPartitionB 2 (d n) (1 / 2)
-    let hB : ∀ n, (B n).IsSymm := fun n ↦ by
-      ext u v
-      by_cases huv : u = v
-      · subst huv; rfl
-      · simp [B, plantedPartitionB_apply_ne, huv, Ne.symm]
-    let p : ∀ n, Sym2 (V n) → unitInterval :=
-      fun n ↦ sbmEdgeProb (B n) (hB n) (y n) (Fintype.card (V n))
-    IsSparseEnsemble V p ∧
-      Tendsto (fun n ↦ expectedMeanDegree (p n)) atTop atTop ∧
-      ((fun n ↦ (expectedMeanDegree (p n)) ^ 4) =o[atTop]
-        fun n ↦ (Fintype.card (V n) : ℝ)) ∧
+    IsSparseEnsemble sparseSbmV sparseSbmProb ∧
+      Tendsto (fun n ↦ expectedMeanDegree (sparseSbmProb n)) atTop atTop ∧
+      ((fun n ↦ (expectedMeanDegree (sparseSbmProb n)) ^ 4) =o[atTop]
+        fun n ↦ (Fintype.card (sparseSbmV n) : ℝ)) ∧
       (∃ c > (0 : ℝ), ∀ᶠ n in atTop,
-        c * (expectedMeanDegree (p n))⁻¹ ≤
+        c * (expectedMeanDegree (sparseSbmProb n))⁻¹ ≤
           ∫ G, higherOrderSelfConn G.moorePenroseSymmAdj 2
-            ∂(inhomogeneousRandomMeasure (V n) (p n))) ∧
+            ∂(inhomogeneousRandomMeasure (sparseSbmV n) (sparseSbmProb n))) ∧
       ¬ ((fun n ↦
           ∫ G, higherOrderSelfConn G.moorePenroseSymmAdj 2
-            ∂(inhomogeneousRandomMeasure (V n) (p n))) =O[atTop]
-          fun n ↦ (expectedMeanDegree (p n))⁻¹ ^ 2) := by
-  dsimp only
-  let V : ℕ → Type := fun n ↦ Fin (2 * (n + 10))
-  let y : ∀ n, V n → Fin 2 := fun _ i ↦ ⟨i.val % 2, Nat.mod_lt _ (by omega)⟩
-  let d : ℕ → ℝ := fun n ↦ Real.log ((n : ℝ) + 10)
-  let B : ∀ n, Matrix (Fin 2) (Fin 2) ℝ := fun n ↦ plantedPartitionB 2 (d n) (1 / 2)
-  let hB : ∀ n, (B n).IsSymm := fun n ↦ by
-    ext u v
-    by_cases huv : u = v
-    · subst huv; rfl
-    · simp [B, plantedPartitionB_apply_ne, huv, Ne.symm]
-  let p : ∀ n, Sym2 (V n) → unitInterval :=
-    fun n ↦ sbmEdgeProb (B n) (hB n) (y n) (Fintype.card (V n))
+            ∂(inhomogeneousRandomMeasure (sparseSbmV n) (sparseSbmProb n))) =O[atTop]
+          fun n ↦ (expectedMeanDegree (sparseSbmProb n))⁻¹ ^ 2) := by
+  let V := sparseSbmV
+  let y := sparseSbmY
+  let d := sparseSbmD
+  let B := sparseSbmB
+  let hB := isSymm_sparseSbmB
+  let p := sparseSbmProb
   let q : ∀ n, unitInterval :=
     fun n ↦ Set.projIcc (0 : ℝ) 1 zero_le_one (d n / (Fintype.card (V n) : ℝ))
   have hB_const : ∀ n (u v : Fin 2), B n u v = d n := fun n u v ↦ by
-    dsimp [B]; by_cases huv : u = v
+    dsimp [B, sparseSbmB]; by_cases huv : u = v
     · subst huv; rw [plantedPartitionB_apply_eq]; ring
     · rw [plantedPartitionB_apply_ne _ _ huv]; ring
   have hp_const : ∀ n, p n = fun _ : Sym2 (V n) ↦ q n := fun n ↦ by
-    funext e; induction e using Sym2.ind with | _ a b => simp [p, q, sbmEdgeProb_apply, hB_const]
+    funext e; induction e using Sym2.ind with | _ a b =>
+      simp only [p, q, sbmEdgeProb_apply]
+      rw [show sparseSbmB n (sparseSbmY n a) (sparseSbmY n b) = d n from hB_const n _ _,
+        show Fintype.card (V n) = 2 * (n + 10) from Fintype.card_fin _]
   have hq_val : ∀ n, (q n : ℝ) = d n / (2 * ((n : ℝ) + 10)) := fun n ↦ by
     have hd_pos : 0 < d n := by linarith [two_lt_log_add_ten n]
     have hd_lt : d n < 2 * ((n : ℝ) + 10) := by

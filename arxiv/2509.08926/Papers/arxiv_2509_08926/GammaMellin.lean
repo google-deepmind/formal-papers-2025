@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Waqar Ahmad, Evan Murphy, Vladimir A.
    Krylov, "Similarity-based Outlier Detection for Noisy Object Re-Identification Using Beta
-   Mixtures", arXiv:2509.08926 (v1), https://arxiv.org/abs/2509.08926v1. Original paper copyright
+   Mixtures", arXiv:2509.08926 (v3), https://arxiv.org/abs/2509.08926v3. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Analysis.Analytic.IsolatedZeros
 
 Formalizes Section IV (`\label{sec:Beta}`, lines 268–367) of Ahmad, Murphy, and Krylov,
 *"Similarity-based Outlier Detection for Noisy Object Re-Identification Using Beta Mixtures"*
-(`arXiv:2509.08926v1`), under standard Lean axioms: Lemma 1 (`tendsto_mul_gamma_neg_add`),
+(`arXiv:2509.08926v3`), under standard Lean axioms: Lemma 1 (`tendsto_mul_gamma_neg_add`),
 Eq. (6) real/complex Beta Mellin transforms (`betaMellin`, `twoBetaMixtureMellin`, `betaMellinC`,
 `twoBetaMixtureMellinC`, `integral_Icc_rpow_mul_*`, `mellin_indicator_Icc_*`), analytic
 continuation and Identity Theorem transfer (`realPoleSet`, `analyticOnNhd_*`,

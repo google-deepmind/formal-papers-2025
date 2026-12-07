@@ -1,8 +1,10 @@
 # Modal Logic for Simulation, Refinement, and Mutual Ignorance
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the semantics, Hilbert proof systems, soundness, syntactic reductions, and
 completeness theorems from *Modal Logic for Simulation, Refinement, and Mutual Ignorance*
-(`arXiv:2511.22390`).
+(`arXiv:2511.22390v1`).
 
 ## Formalization Notes
 
@@ -15,7 +17,7 @@ completeness theorems from *Modal Logic for Simulation, Refinement, and Mutual I
   `not_valid_sml_MK` and `not_valid_sq4_without_consistency` witness failure directly on the
   one-state finite model `KripkeModel.isolatedModel ∅` (and `exists_nontrivial_proofSystem_witnesses`
   exhibits nontrivial countable-atom, finite-agent witnesses over `Bool`).
-- **Simulation McKinsey discrepancy**: See `## Formalization Notes` for the counterexample
+- **Simulation McKinsey discrepancy**: See Section 1 below for the counterexample
   (`not_satisfies_sml_MK_box_dia_top`, `not_valid_sml_MK`) and repaired validity under
   mutual-simulation invariance (`valid_sml_MK_of_mutualSim_invariant`).
 - **Cover normal form for agents with no diamonds**: In the reduction proofs of Section 4.3,
@@ -51,7 +53,7 @@ Consequently, for $\varphi = \Box_a \Diamond_a \top \in \mathcal{L}^\Box$:
    at every pointed model $M_s$.
 2. Every pointed Kripke model $M_1, s_1$ is simulated by `addDeadEndModel M₁ a` at `some s₁`
    (adding one dead-end $a$-successor, again preserving finiteness and countability), where
-   $\Box_a \Diamond_a \top$ fails. Hence $M_s \not\models \langle\rightrightarrows\rangle[\rightrightarrows](\Box_a \Diamond_a \top)$
+   $\Box_a \Diamond_a \top$ fails. Hence $M_s \not\models \langle\rightrightarrows\rangle[\rightrightarrows]\,(\Box_a \Diamond_a \top)$
    at every pointed model $M_s$.
 
 Thus $\mathbf{MK}^{\rightrightarrows}$ fails at every pointed Kripke model (including finite models
@@ -77,7 +79,7 @@ In `Papers/arxiv_2511_22390/Semantics.lean`:
   and **CR**$^{\rightrightarrows}$), as well as all four refinement validities including
   $\mathbf{MK}^{\leftleftarrows}$ (`valid_rml_MK`, where the isolated one-point model is genuinely
   bisimulation-atomic under refinement), hold as stated and are proved unconditionally in
-  `Semantics.lean`.
+  `Papers/arxiv_2511_22390/Semantics.lean`.
 
 ## Source & Attribution
 
@@ -96,25 +98,24 @@ In `Papers/arxiv_2511_22390/Semantics.lean`:
   [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The original paper is licensed under CC BY 4.0 without warranties
   (see Section 5 of the CC BY 4.0 legal code).
-- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2511_22390/`, the
-  umbrella module `Papers/arxiv_2511_22390.lean`, and the accompanying `README.md`
-  files are an AI-generated Lean 4 formalization adapted from the source preprint, translating its
-  definitions, Hilbert systems, semantic results, and proofs into machine-checked Lean 4 code.
-  No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: The Lean 4 modules under `Papers/arxiv_2511_22390/` and
+  the accompanying `README.md` are an AI-generated Lean 4 formalization adapted from the source
+  preprint, translating its definitions, Hilbert systems, semantic results, and proofs into
+  machine-checked Lean 4 code. No endorsement by or affiliation with the original authors or
+  copyright holders is implied.
 
 ## Section-to-Module Mapping
 
 | Paper Section (`SimTARK.tex`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2: Languages, fragments, modal depth; Section 4.1: substitution & tautologies | `Papers/arxiv_2511_22390/Syntax.lean` | `Formula`, `Formula.cover`, `Formula.IsPropFormula`, `Formula.IsBasicModal`, `Formula.IsRmlFormula`, `Formula.IsSmlFormula`, `Formula.IsOmlFormula`, `Formula.IsNegFormula`, `Formula.modalDepth`, `Formula.substAtom`, `Formula.IsPropTautology` |
-| Section 2: Structures, Semantics, two-agent example; Section 3: Refinement, Simulation (`propSIMform`), Negative fragment, Mutual Factual Ignorance (`prop:MI2ref`) | `Papers/arxiv_2511_22390/Semantics.lean` | `KripkeModel`, `KripkeModel.originModel`, `KripkeModel.isolatedModel`, `IsSimulation`, `IsRefinement`, `IsBisimulation`, `Simulates`, `Refines`, `Bisimilar`, `Refines.confluent`, `Simulates.confluent`, `Satisfies`, `Valid`, `Satisfiable`, `valid_rml_{T,4,CR,MK}`, `valid_sml_{T,4,CR}`, `not_valid_sml_MK`, `valid_sml_MK_of_mutualSim_invariant`, `Simulates.satisfies_of_isNegFormula`, `originModel_refines`, `valid_of_originModel_rmlBox`, `KripkeModel.twoAgentExampleModel` |
-| Section 2: Worked refinement/simulation and two-agent examples; Sections 3–4: consistency & non-vacuity witnesses | `Papers/arxiv_2511_22390/Examples.lean` | `KripkeModel.refinementExM`, `KripkeModel.refinementExM'`, `KripkeModel.refinementExM''`, `KripkeModel.refinementExM'''`, `not_submodel_refinementExM''_M`, `KripkeModel.twoAgentOriginCopyModel`, `twoAgentExampleModel_knows_p_and_uncertain`, `not_derives{ML,RML,OML,SML,ROSML}_bot`, `exists_nontrivial_proofSystem_witnesses` |
+| Section 2: Structures, Semantics, two-agent example; Section 3: Refinement, Simulation (`propSIMform`), Negative fragment, Mutual Factual Ignorance (`prop:MI2ref`) | `Papers/arxiv_2511_22390/Semantics.lean` | `KripkeModel`, `KripkeModel.originModel`, `KripkeModel.isolatedModel`, `IsSimulation`, `IsRefinement`, `IsBisimulation`, `Simulates`, `Refines`, `Bisimilar`, `Refines.confluent`, `Simulates.confluent`, `Satisfies`, `Valid`, `Satisfiable`, `valid_rml_T`, `valid_rml_4`, `valid_rml_CR`, `valid_rml_MK`, `valid_sml_T`, `valid_sml_4`, `valid_sml_CR`, `not_valid_sml_MK`, `valid_sml_MK_of_mutualSim_invariant`, `Simulates.satisfies_of_isNegFormula`, `originModel_refines`, `valid_of_originModel_rmlBox`, `KripkeModel.twoAgentExampleModel` |
+| Section 2: Worked refinement/simulation and two-agent examples; Sections 3–4: consistency & non-vacuity witnesses | `Papers/arxiv_2511_22390/Examples.lean` | `KripkeModel.refinementExM`, `KripkeModel.refinementExM'`, `KripkeModel.refinementExM''`, `KripkeModel.refinementExM'''`, `not_submodel_refinementExM''_M`, `KripkeModel.twoAgentOriginCopyModel`, `twoAgentExampleModel_knows_p_and_uncertain`, `not_derivesML_bot`, `not_derivesRML_bot`, `not_derivesOML_bot`, `not_derivesSML_bot`, `not_derivesROSML_bot`, `exists_nontrivial_proofSystem_witnesses` |
 | Section 4.1: Proof Systems (**ML**, **RML**, **OML**, **SML**, **ROSML**), **AR** and origin necessitation derivations | `Papers/arxiv_2511_22390/ProofSystems.lean` | `conjAgents`, `DerivesML`, `ConsistentML`, `DerivesRML`, `DerivesOML`, `DerivesSML`, `DerivesROSML`, `DerivesRML.ar`, `DerivesOML.originNec`, modular inclusions `toRML`/`toOML`/`toSML`/`toROSML` |
 | Section 4.1–4.2: Soundness and canonical-model completeness of **ML** | `Papers/arxiv_2511_22390/MLCompleteness.lean` | `DerivesML.sound`, `IsConsSetML`, `IsMaxConsML`, `exists_isMaxConsML`, `canonicalModelML`, `truthLemma_canonicalModelML`, `consistentML_iff_satisfiable`, `DerivesML.complete` |
 | Section 4.1: Unguarded **SQ4** counterexample; Section 4.2: Soundness (`prop:RMLsoundness`, `prop:OMLsoundness`, `prop:SMLsoundness`, `prop:ROSMLsoundness`) | `Papers/arxiv_2511_22390/Soundness.lean` | `DerivesRML.sound`, `DerivesOML.sound`, `DerivesSML.sound`, `DerivesROSML.sound`, `not_valid_sq4_without_consistency` |
 | Section 4.3: Completeness of **RML** (`prop:RMLComplete`) and **SML** (`prop:SMLComplete`) | `Papers/arxiv_2511_22390/ReductionRMLSML.lean` | `exists_dnf_basicModal`, `exists_coverNormalForm_consistent`, `exists_basicModal_rmlDia`, `exists_basicModal_smlDia`, `DerivesRML.complete`, `derivesRML_iff_valid`, `DerivesSML.complete`, `derivesSML_iff_valid` |
 | Section 4.3: Completeness of **OML** (`prop:OMLComplete`) and **ROSML** (`prop:ROSMLComplete`) | `Papers/arxiv_2511_22390/Completeness.lean` | `Formula.unifyAgent`, `DerivesOML.origin_iff_unifyAgent`, `exists_propFormula_originBox`, `DerivesOML.complete`, `derivesOML_iff_valid`, `exists_basicModal_rosml`, `DerivesROSML.complete`, `derivesROSML_iff_valid`, `DerivesSML.toROSML` |
-| Umbrella re-export | `Papers/arxiv_2511_22390.lean` | Publicly imports all eight modules above |
 
 ## Building
 

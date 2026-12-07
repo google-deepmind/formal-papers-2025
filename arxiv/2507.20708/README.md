@@ -1,13 +1,15 @@
-# Exposing the Illusion of Fairness: Auditing Vulnerabilities to Distributional Manipulation Attacks (`arXiv:2507.20708v1`)
+# Exposing the Illusion of Fairness: Auditing Vulnerabilities to Distributional Manipulation Attacks (`arXiv:2507.20708v3`)
 
-Lean 4 formalization of the mathematical definitions, projection theorems, convex mixture inequalities, algorithmic guarantees, and verified repairs for Lafargue, Monteiro, Claeys, Risser, and Loubes (*"Exposing the Illusion of Fairness: Auditing Vulnerabilities to Distributional Manipulation Attacks"*, `arXiv:2507.20708v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, projection theorems, convex mixture inequalities, algorithmic guarantees, and verified repairs for Lafargue, Monteiro, Claeys, Risser, and Loubes (*"Exposing the Illusion of Fairness: Auditing Vulnerabilities to Distributional Manipulation Attacks"*, `arXiv:2507.20708v3`).
 
 ## Source & Attribution
 
 - **Title**: *Exposing the Illusion of Fairness: Auditing Vulnerabilities to Distributional Manipulation Attacks*
 - **Author(s)**: Valentin Lafargue, Adriana Laurindo Monteiro, Emmanuelle Claeys, Laurent Risser, Jean-Michel Loubes
 - **Copyright**: Copyright © 2026 Valentin Lafargue, Adriana Laurindo Monteiro, Emmanuelle Claeys, Laurent Risser, Jean-Michel Loubes (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.20708 (`arXiv:2507.20708v1`); European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases, Applied Data Science Track, 2026
+- **Source**: https://arxiv.org/abs/2507.20708 (`arXiv:2507.20708v3`); European Conference on Machine Learning and Principles and Practice of Knowledge Discovery in Databases, Applied Data Science Track, 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -22,7 +24,7 @@ All declarations live in `namespace Papers.arxiv_2507_20708` and are proven **wi
   - Section 5.2 (Theorem 5.2, Remark 4), Appendix G (Proposition 2), Appendix H.2–H.3, and Appendix K.3 (Algorithm 3): sufficiency of best-response maps via dual certificates, split-mass necessity counterexample, exact Fréchet gradients, and sharp necessary-and-sufficient Kantorovich duality (`wassersteinIneq_minimizer_iff_kantorovichOpt`, `wassersteinEq_minimizer_iff_kantorovichOpt`, and singleton Monge recovery).
   - Appendix H.4 and Appendix K.3 (`main_all.tex:1370`): joint convexity of `W₂²` under mixture-preserving couplings, protected-group conditional disintegration, and strict/equality sharpness witnesses.
   - Section 5.2 (Figure 2 / `Images/Mathcha/Alteration.tex`, Algorithm 1 `Replace`, constrained matching) and Appendix K.1–K.2 (four-bin transition formulas and Algorithm 2): 4-bin move combinatorics, `Replace` termination and overshoot lemma, deterministic `k`-fold oversampling identities, `W₂²` single-point replacement bound, and Equality of Odds reduction.
-- **Discrepancies and repairs**: Five statement/formula discrepancies found in `arXiv:2507.20708v1` (literal Eq. (6) normalization and covariance rank; necessity of deterministic pushforwards in Theorem 5.2, Remark 4, and Proposition 2; gradient signs at `main_all.tex:309` and Algorithm 3; `n_2` typo in Eq. (14) of Appendix K.1; and Appendix K.2 bin-transition monotonicity claims) are refuted by explicit Lean theorems and accompanied by sharp repaired theorems; see [Formalization Notes](#formalization-notes).
+- **Discrepancies and repairs**: Five statement/formula discrepancies found in `arXiv:2507.20708v3` (literal Eq. (6) normalization and covariance rank; necessity of deterministic pushforwards in Theorem 5.2, Remark 4, and Proposition 2; gradient signs at `main_all.tex:309` and Algorithm 3; `n_2` typo in Eq. (14) of Appendix K.1; and Appendix K.2 bin-transition monotonicity claims) are refuted by explicit Lean theorems and accompanied by sharp repaired theorems; see [Formalization Notes](#formalization-notes).
 - **Non-mathematical experimental content**: Benchmark tables, training/runtime evaluations, empirical dataset statistics (Adult, Folktables, BAF, CelebA), and prose conclusions/disclosures in Sections 1, 3, 4 (statistical-test setup, aside from Remark 2), 6–8 (plus Ethical Considerations / Reproducibility statement) and Appendices B (experimental `SBS` comparison, aside from `DP` at `main_all.tex:773`), C.1–C.2, D–F, I–J, K.4, L–O carry no mathematical proof claims and are outside the scope of this formalization.
 
 ## Module Map
@@ -39,7 +41,7 @@ All declarations live in `namespace Papers.arxiv_2507_20708` and are proven **wi
 
 ## Formalization Notes
 
-All items below concern compiled statements in `main_all.tex` (`arXiv:2507.20708v1`). Every discrepancy has been independently verified by a public Lean 4 counterexample or structural refutation theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with a sharp repaired theorem in `Papers/arxiv_2507_20708/`.
+All items below concern compiled statements in `main_all.tex` (`arXiv:2507.20708v3`). Every discrepancy has been independently verified by a public Lean 4 counterexample or structural refutation theorem under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), together with a sharp repaired theorem in `Papers/arxiv_2507_20708/`.
 
 ---
 

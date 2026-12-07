@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v7),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 This module sets up the $p$-adic measure-theoretic and operator-theoretic framework for the
 paper *Boundedness and norm of certain $p$-adic Hardy-Littlewood-Pólya-type operators*
-(`arXiv:2505.09335v2`). Since $\{0\} \subset \mathbb{Q}_p$ has Haar measure zero, integration and
+(`arXiv:2505.09335v7`). Since $\{0\} \subset \mathbb{Q}_p$ has Haar measure zero, integration and
 $L^q$ spaces on $\mathbb{Q}_p^* = \mathbb{Q}_p \setminus \{0\}$ agree with those on $\mathbb{Q}_p$
 for the normalized additive Haar measure `padicHaar` (`TauCeti.localAddHaar ℚ_[p]`) and its
 power-weighted counterparts `weightedPadicMeasure p θ`.

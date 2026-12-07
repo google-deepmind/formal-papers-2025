@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,10 @@ public import PaperLib.NumericalAnalysis.FiniteElement.UnitIntervalP1
 public import Papers.arxiv_2505_19062.Constraints
 public import Papers.arxiv_2505_19062.Defs
 public import Papers.arxiv_2505_19062.PoissonApplication
+public import TauCeti.Analysis.Sobolev.LipschitzDomain.Trace.Frontier
 public import TauCeti.Analysis.Sobolev.W1p.Zero
+
+import TauCeti.Analysis.Sobolev.W1p.MeasurePreserving
 
 /-!
 # Poisson Control Cost Bounds, Box Constraints, Dirichlet Boundary Control, and 1D Benchmarks
@@ -31,7 +34,7 @@ This module continues the PDE application formalization of Langer, Löscher, Ste
 * `Papers.arxiv_2505_19062.dirichletLaplacianOp_discrete_infSup_one`,
   `Papers.arxiv_2505_19062.laplacian_control_cost_bounds`,
   `Papers.arxiv_2505_19062.laplacian_cost_bound_uninverted_counterexample`: Section 3.5 control
-  cost bounds `\eqref{Eqn:Application:cost bounds laplacian}` and counterexample to the uninverted
+  cost bounds Eq. (3.18) and counterexample to the uninverted
   factor `c_S` at line 2881.
 * `Papers.arxiv_2505_19062.stateBoxConstraintSet`,
   `Papers.arxiv_2505_19062.weakControlBoxConstraintSet`,
@@ -42,13 +45,20 @@ This module continues the PDE application formalization of Langer, Löscher, Ste
   `Papers.arxiv_2505_19062.dirichletBoundaryState`,
   `Papers.arxiv_2505_19062.existsUnique_dirichletBoundaryVI`,
   `Papers.arxiv_2505_19062.IsDirichletBoundaryMixedSolution`,
-  `Papers.arxiv_2505_19062.isDirichletBoundaryMixedSolution_iff`: Section 4.1 Dirichlet boundary
-  control on harmonic `H¹(Ω)` functions, constrained VI, and saddle-point mixed equivalence.
+  `Papers.arxiv_2505_19062.isDirichletBoundaryMixedSolution_iff`,
+  `Papers.arxiv_2505_19062.dirichletInteriorTrace`, `Papers.arxiv_2505_19062.h12TraceSubmodule`,
+  `Papers.arxiv_2505_19062.boundaryControlOp`, `Papers.arxiv_2505_19062.harmonicExtension`,
+  `Papers.arxiv_2505_19062.h12ZeroMeanDual`, `Papers.arxiv_2505_19062.steklovPoincare`,
+  `Papers.arxiv_2505_19062.existsUnique_dirichletBoundaryControl`: Section 4.1 Dirichlet boundary
+  control on harmonic `H¹(Ω)` functions, `H^{1/2}(Γ)` trace space, harmonic extension,
+  `H_*^{-1/2}(Γ)` zero-mean dual, Steklov–Poincaré operator, constrained VI, and mixed equivalence.
 * `Papers.arxiv_2505_19062.smoothTarget1D`, `Papers.arxiv_2505_19062.hatTarget1D`,
   `Papers.arxiv_2505_19062.stepTarget1D`, `Papers.arxiv_2505_19062.greensFunction1D`,
   `Papers.arxiv_2505_19062.unitP1_nonvacuity_witness`,
-  `Papers.arxiv_2505_19062.w1p0_ball_nonvacuity_witness`: Sections 1 and 3.8.1 benchmark targets,
-  1D Green's function, and concrete infinite-dimensional non-vacuity witnesses.
+  `Papers.arxiv_2505_19062.w1p0_ball_nonvacuity_witness`,
+  `Papers.arxiv_2505_19062.dirichletBoundaryTrace_disc_nonvacuity_witness`: Sections 1, 3.8.1,
+  and 4.1 benchmark targets, 1D Green's function, and concrete infinite-dimensional non-vacuity
+  witnesses.
 -/
 
 public section
@@ -56,7 +66,7 @@ public section
 noncomputable section
 
 open MeasureTheory Set TopologicalSpace
-open scoped ENNReal InnerProductSpace Matrix
+open scoped ENNReal InnerProductSpace Matrix NNReal
 
 namespace Papers.arxiv_2505_19062
 
@@ -77,7 +87,7 @@ private lemma convex_lp_box {α : Type*} [MeasurableSpace α] {ν : Measure α}
     have hmul : g_p x = a * g_p x + b * g_p x := by rw [← add_mul, hab, one_mul]
     linarith [mul_le_mul_of_nonneg_left h1 ha, mul_le_mul_of_nonneg_left h2 hb]
 
-/-! ### 1. Control Recovering, Cost Bounds `\eqref{Eqn:Application:cost bounds laplacian}`, and
+/-! ### 1. Control Recovering, Cost Bounds Eq. (3.18), and
 Erratum Counterexample (Section 3.5) -/
 
 section ControlCostBounds
@@ -119,7 +129,7 @@ theorem dirichletLaplacianOp_discrete_infSup_one (Y_h : Submodule ℝ W10)
     mul_div_cancel_right₀ _ (norm_pos_iff.mpr hne).ne']
 
 /-- Repaired two-sided Laplacian control cost estimate
-`\eqref{Eqn:Application:cost bounds laplacian}` (L2874–2882):
+Eq. (3.18) (L2874–2882):
 `‖∇y_{ρh}‖_{L²(Ω)} ≤ ‖\widetilde{u}_{ρh}‖_{H⁻¹(Ω)} ≤ c_S⁻¹ * ‖∇y_{ρh}‖_{L²(Ω)}`. -/
 theorem laplacian_control_cost_bounds (hLap : IsCoercive Δ₀) (Y_h : Submodule ℝ W10)
     {y_h : W10} (hy_h : y_h ∈ Y_h) {u_h : StrongDual ℝ W10}
@@ -151,7 +161,7 @@ theorem laplacian_control_cost_bounds (hLap : IsCoercive Δ₀) (Y_h : Submodule
 end PoissonCost
 
 /-- Concrete 2D Hilbert-space counterexample refuting the printed uninverted `c_S` in
-`\eqref{Eqn:Application:cost bounds laplacian}` (L2881): for `Y_h = span {(1, 0)}` and
+Eq. (3.18) (L2881): for `Y_h = span {(1, 0)}` and
 `U_h = span {(3/5, 4/5)}`, the exact discrete inf-sup constant is `c_S = 3/5 ∈ (0, 1)`,
 `y_h = (1, 0)` has `‖y_h‖ = 1 ≠ 0`, and the reconstructed control `u_h ∈ U_h` has
 `‖u_h‖ = 5/3 = c_S⁻¹ * ‖y_h‖`, strictly violating `‖u_h‖ ≤ c_S * ‖y_h‖ = 3/5`. -/
@@ -235,7 +245,6 @@ def stateBoxConstraintSet (g_m g_p : L2Ω) : Set W10 :=
   {y | g_m ≤ᵐ[mu.restrict Omega] val₀ y ∧ val₀ y ≤ᵐ[mu.restrict Omega] g_p}
 
 /-- Membership characterization for `stateBoxConstraintSet`. -/
-@[simp]
 theorem mem_stateBoxConstraintSet (g_m g_p : L2Ω) (y : W10) :
     y ∈ stateBoxConstraintSet mu Omega g_m g_p ↔ g_m ≤ val₀ y ∧ val₀ y ≤ g_p := by
   simp only [stateBoxConstraintSet, Set.mem_ofPred_eq, Lp.coeFn_le]
@@ -244,7 +253,7 @@ theorem mem_stateBoxConstraintSet (g_m g_p : L2Ω) (y : W10) :
 theorem isClosed_stateBoxConstraintSet (g_m g_p : L2Ω) :
     IsClosed (stateBoxConstraintSet mu Omega g_m g_p) := by
   have heq : stateBoxConstraintSet mu Omega g_m g_p = val₀ ⁻¹' Set.Icc g_m g_p := by
-    ext y; simp [Set.mem_Icc]
+    ext y; simp only [mem_stateBoxConstraintSet, Set.mem_preimage, Set.mem_Icc]
   rw [heq]; exact isClosed_Icc.preimage (val₀).continuous
 
 /-- Convexity of `stateBoxConstraintSet` in `H¹₀(Ω)`. -/
@@ -357,7 +366,6 @@ def harmonicSubspace : Submodule ℝ W1 :=
   ⨅ v : W10, LinearMap.ker (((innerSL ℝ (grad₀ v)).comp grad1).toLinearMap)
 
 /-- Membership characterization for `harmonicSubspace`. -/
-@[simp]
 theorem mem_harmonicSubspace_iff (y : W1) :
     y ∈ harmonicSubspace mu Omega ↔ ∀ v : W10, ⟪TauCeti.W1p.gradient y, grad₀ v⟫_ℝ = 0 := by
   simp only [harmonicSubspace, Submodule.mem_iInf, LinearMap.mem_ker,
@@ -368,7 +376,10 @@ theorem mem_harmonicSubspace_iff (y : W1) :
 theorem isClosed_harmonicSubspace : IsClosed (harmonicSubspace mu Omega : Set W1) := by
   have heq : (harmonicSubspace mu Omega : Set W1) =
       ⋂ v : W10, {y : W1 | ((innerSL ℝ (grad₀ v)).comp grad1) y = 0} := by
-    ext y; simp [real_inner_comm]
+    ext y
+    simp only [SetLike.mem_coe, mem_harmonicSubspace_iff, Set.mem_iInter, Set.mem_ofPred_eq,
+      ContinuousLinearMap.comp_apply, innerSL_apply_apply, TauCeti.W1p.gradientL_apply,
+      real_inner_comm]
   rw [heq]
   exact isClosed_iInter fun v ↦ isClosed_eq ((innerSL ℝ (grad₀ v)).comp grad1).continuous
     continuous_const
@@ -377,7 +388,7 @@ private local instance instCompleteHarmonic : CompleteSpace (harmonicSubspace mu
   (isClosed_harmonicSubspace mu Omega).completeSpace_coe
 
 /-- Dirichlet energy form on `harmonicSubspace` (`|u_ρ|²_{H^{1/2}(Γ)} = ‖∇y_ρ‖²_{L²(Ω)}`,
-`\eqref{Eqn:Dirichlet OCP reduced Functional}`). -/
+Eq. (4.3)). -/
 def harmonicDirichletForm :
     harmonicSubspace mu Omega →L[ℝ] StrongDual ℝ (harmonicSubspace mu Omega) :=
   (innerSL ℝ).bilinearComp ((grad1).comp (harmonicSubspace mu Omega).subtypeL)
@@ -422,12 +433,12 @@ theorem isCoercive_harmonicRegularizedBilin {ρ : ℝ} (hρ : 0 < ρ) :
     _ ≤ 1 * ‖TauCeti.W1p.value y.1‖ ^ 2 + ρ * ‖TauCeti.W1p.gradient y.1‖ ^ 2 := add_le_add h1 h2
     _ = ‖TauCeti.W1p.value y.1‖ ^ 2 + ρ * ‖TauCeti.W1p.gradient y.1‖ ^ 2 := by ring
 
-/-- Unique harmonic state solution `y_ρ ∈ Y` of `\eqref{Eqn:Dirichlet OCP gradient equation}`. -/
+/-- Unique harmonic state solution `y_ρ ∈ Y` of Eq. (4.4). -/
 def dirichletBoundaryState {ρ : ℝ} (hρ : 0 < ρ) (yBar : L2Ω) : harmonicSubspace mu Omega :=
   (isCoercive_harmonicRegularizedBilin mu Omega hρ).solutionOfFunctional
     (((val1).comp (harmonicSubspace mu Omega).subtypeL).gelfandDual yBar)
 
-/-- Variational equation `\eqref{Eqn:Dirichlet OCP gradient equation}` for
+/-- Variational equation Eq. (4.4) for
 `dirichletBoundaryState`. -/
 theorem dirichletBoundaryState_vf {ρ : ℝ} (hρ : 0 < ρ) (yBar : L2Ω)
     (y : harmonicSubspace mu Omega) :
@@ -441,7 +452,7 @@ theorem dirichletBoundaryState_vf {ρ : ℝ} (hρ : 0 < ρ) (yBar : L2Ω)
     ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply, TauCeti.W1p.valueL_apply,
     harmonicDirichletForm_apply] using h
 
-/-- Uniqueness for `\eqref{Eqn:Dirichlet OCP gradient equation}` on `harmonicSubspace`. -/
+/-- Uniqueness for Eq. (4.4) on `harmonicSubspace`. -/
 theorem eq_dirichletBoundaryState {ρ : ℝ} (hρ : 0 < ρ) {yBar : L2Ω}
     {y_ρ : harmonicSubspace mu Omega}
     (hvf : ∀ y : harmonicSubspace mu Omega,
@@ -455,7 +466,7 @@ theorem eq_dirichletBoundaryState {ρ : ℝ} (hρ : 0 < ρ) {yBar : L2Ω}
       harmonicDirichletForm_apply] using hvf y
 
 /-- Existence and uniqueness for the constrained Dirichlet boundary VI
-`\eqref{Eqn:Dirichlet OCP VI}` on `Y_{s/c} = {y ∈ harmonicSubspace : g_- ≤ y ≤ g_+ a.e.}`
+Eq. (4.5) on `Y_{s/c} = {y ∈ harmonicSubspace : g_- ≤ y ≤ g_+ a.e.}`
 (L3909–3920). -/
 theorem existsUnique_dirichletBoundaryVI {ρ : ℝ} (hρ : 0 < ρ) (g_m g_p : L2Ω)
     (hKne : {y : harmonicSubspace mu Omega |
@@ -495,7 +506,7 @@ theorem existsUnique_dirichletBoundaryVI {ρ : ℝ} (hρ : 0 < ρ) (g_m g_p : L2
     Submodule.subtypeL_apply, TauCeti.W1p.valueL_apply, harmonicDirichletForm_apply,
     AddSubgroupClass.coe_sub] using hvi
 
-/-- Saddle-point mixed formulation `\eqref{Eqn:Dirichlet OCP Mixed}` on `H¹(Ω) × H¹₀(Ω)`
+/-- Saddle-point mixed formulation Eq. (4.6) on `H¹(Ω) × H¹₀(Ω)`
 (L3928–3938). -/
 def IsDirichletBoundaryMixedSolution (ρ : ℝ) (yBar : L2Ω) (y_ρ : W1) (p_ρ : W10) : Prop :=
   (∀ y : W1,
@@ -618,8 +629,8 @@ private lemma isDirichletBoundaryMixedSolution_of_vf
   rw [hadd1, hadd2, hadd3, hadd4]
   linarith [hvf_harm, hp_eq]
 
-/-- Equivalence between the saddle-point mixed system `\eqref{Eqn:Dirichlet OCP Mixed}` on
-`H¹(Ω) × H¹₀(Ω)` and the harmonic variational equation `\eqref{Eqn:Dirichlet OCP gradient equation}`
+/-- Equivalence between the saddle-point mixed system Eq. (4.6) on
+`H¹(Ω) × H¹₀(Ω)` and the harmonic variational equation Eq. (4.4)
 (Section 4.1, L3923–3938). -/
 theorem isDirichletBoundaryMixedSolution_iff
     {mu : Measure E} [mu.IsAddHaarMeasure] {Omega : Opens E}
@@ -649,22 +660,521 @@ theorem isDirichletBoundaryMixedSolution_iff
 
 end DirichletBoundaryControl
 
+section DirichletBoundaryTraceAndSteklovPoincare
+
+variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+  [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+  {Omega : Opens (WithLp 2 (ℝ × E))} {L : ℝ≥0}
+
+local notation "Dom" => WithLp 2 (ℝ × E)
+local notation "W1" => TauCeti.W1p (volume : Measure Dom) Omega 2
+local notation "W10" => TauCeti.W1p0 (volume : Measure Dom) Omega 2
+local notation "L2Ω" => Lp ℝ 2 (Measure.restrict (volume : Measure Dom) Omega)
+local notation "σΓ" =>
+  Measure.restrict (μHE[Module.finrank ℝ E] : Measure Dom) (frontier (Omega : Set Dom))
+
+/-- Interior Dirichlet trace `γ₀^{int} : H¹(Ω) →L[ℝ] L²(Γ)` on a bounded Lipschitz domain
+(Section 4.1, L3872–3875). -/
+def dirichletInteriorTrace
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    W1 →L[ℝ] Lp ℝ 2 σΓ :=
+  TauCeti.W1p.frontierTrace (p := (2 : ℝ≥0∞)) (by norm_num) hΩ hb
+
+/-- Trace space `H^{1/2}(Γ) = range(γ₀^{int}) ⊆ L²(Γ)` (Section 4.1, L3874–3876). -/
+def h12TraceSubmodule
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    Submodule ℝ (Lp ℝ 2 σΓ) :=
+  LinearMap.range (dirichletInteriorTrace hΩ hb).toLinearMap
+
+/-- Boundary control observation map `B = γ₀^{int}|_Y : Y →ₗ[ℝ] H^{1/2}(Γ)` (L3875–3876). -/
+def boundaryControlOp
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    harmonicSubspace (volume : Measure Dom) Omega →ₗ[ℝ] h12TraceSubmodule hΩ hb where
+  toFun y := ⟨dirichletInteriorTrace hΩ hb y.1, LinearMap.mem_range_self _ y.1⟩
+  map_add' y z := Subtype.ext ((dirichletInteriorTrace hΩ hb).map_add y.1 z.1)
+  map_smul' c y := Subtype.ext ((dirichletInteriorTrace hΩ hb).map_smul c y.1)
+
+@[simp]
+theorem boundaryControlOp_apply
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (y : harmonicSubspace (volume : Measure Dom) Omega) :
+    (boundaryControlOp hΩ hb y).1 = dirichletInteriorTrace hΩ hb y.1 := by
+  unfold boundaryControlOp; rfl
+
+private theorem boundaryControlOp_injective
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    Function.Injective (boundaryControlOp hΩ hb) := by
+  refine (injective_iff_map_eq_zero _).mpr fun y hy ↦ ?_
+  have htr0 : TauCeti.W1p.frontierTrace (p := (2 : ℝ≥0∞)) (by norm_num) hΩ hb y.1 = 0 :=
+    congrArg Subtype.val hy
+  have hy0_mem : y.1 ∈ TauCeti.w1p0Submodule (volume : Measure Dom) Omega 2 :=
+    (TauCeti.W1p.mem_w1p0Submodule_iff_frontierTrace_eq_zero (p := (2 : ℝ≥0∞))
+      (by norm_num) hΩ hb y.1).mpr htr0
+  let y₀ : W10 := ⟨y.1, hy0_mem⟩
+  have hlap0 : dirichletLaplacianOp (volume : Measure Dom) Omega y₀ y₀ = 0 := by
+    rw [dirichletLaplacianOp_apply, w1p0GradientL_apply]
+    simpa only [w1p0GradientL_apply] using
+      (mem_harmonicSubspace_iff (volume : Measure Dom) Omega y.1).mp y.2 y₀
+  obtain ⟨c, hc, hcoer⟩ := hLap
+  have hnorm0 : ‖y₀‖ = 0 := by
+    by_contra hne
+    have hpos : 0 < ‖y₀‖ := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hne)
+    have hpos2 : 0 < c * ‖y₀‖ * ‖y₀‖ := mul_pos (mul_pos hc hpos) hpos
+    have hle := hcoer y₀
+    rw [hlap0] at hle
+    linarith
+  exact Subtype.ext (congrArg Subtype.val (norm_eq_zero.mp hnorm0))
+
+private theorem boundaryControlOp_surjective
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    Function.Surjective (boundaryControlOp hΩ hb) := by
+  intro u
+  obtain ⟨w, hw⟩ := u.2
+  have hdecomp : ∃ q : W10, w - q.1 ∈ harmonicSubspace (volume : Measure Dom) Omega :=
+    exists_harmonic_decomp (mu := (volume : Measure Dom)) (Omega := Omega) hLap w
+  obtain ⟨q, hq⟩ := hdecomp
+  have hq0 : dirichletInteriorTrace hΩ hb q.1 = 0 :=
+    (TauCeti.W1p.mem_w1p0Submodule_iff_frontierTrace_eq_zero (p := (2 : ℝ≥0∞))
+      (by norm_num) hΩ hb q.1).mp q.2
+  refine ⟨⟨w - q.1, hq⟩, Subtype.ext ?_⟩
+  rw [boundaryControlOp_apply, (dirichletInteriorTrace hΩ hb).map_sub, hq0, sub_zero]
+  exact hw
+
+/-- `B = γ₀^{int}|_Y : Y →ₗ[ℝ] H^{1/2}(Γ)` is a linear bijection whenever the Dirichlet
+Laplacian is coercive on `H¹₀(Ω)` (uniqueness and existence of harmonic extensions). -/
+theorem boundaryControlOp_bijective
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    Function.Bijective (boundaryControlOp hΩ hb) :=
+  ⟨boundaryControlOp_injective hΩ hb hLap, boundaryControlOp_surjective hΩ hb hLap⟩
+
+/-- Linear isomorphism `B : Y ≃ₗ[ℝ] H^{1/2}(Γ)` (Section 4.1, L3875–3876). -/
+def boundaryControlEquiv
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    harmonicSubspace (volume : Measure Dom) Omega ≃ₗ[ℝ] h12TraceSubmodule hΩ hb :=
+  LinearEquiv.ofBijective (boundaryControlOp hΩ hb)
+    (boundaryControlOp_bijective hΩ hb hLap)
+
+/-- Harmonic extension operator `H = B⁻¹ : H^{1/2}(Γ) ≃ₗ[ℝ] Y` mapping Dirichlet data
+`u ∈ H^{1/2}(Γ)` to its unique weakly harmonic extension `y ∈ Y ⊆ H¹(Ω)` (L3888). -/
+def harmonicExtension
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    h12TraceSubmodule hΩ hb ≃ₗ[ℝ] harmonicSubspace (volume : Measure Dom) Omega :=
+  (boundaryControlEquiv hΩ hb hLap).symm
+
+@[simp]
+theorem dirichletInteriorTrace_harmonicExtension
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (u : h12TraceSubmodule hΩ hb) :
+    dirichletInteriorTrace hΩ hb (harmonicExtension hΩ hb hLap u).1 = u.1 :=
+  congrArg Subtype.val ((boundaryControlEquiv hΩ hb hLap).apply_symm_apply u)
+
+@[simp]
+theorem harmonicExtension_boundaryControlOp
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (y : harmonicSubspace (volume : Measure Dom) Omega) :
+    harmonicExtension hΩ hb hLap (boundaryControlOp hΩ hb y) = y :=
+  (boundaryControlEquiv hΩ hb hLap).symm_apply_apply y
+
+/-- Uniqueness characterization of the harmonic extension `H u`: any harmonic `y ∈ H¹(Ω)` with
+interior trace `u` coincides with `(H u).1`. -/
+theorem eq_harmonicExtension_of_mem_harmonicSubspace
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    {y : W1} (hy : y ∈ harmonicSubspace (volume : Measure Dom) Omega)
+    {u : h12TraceSubmodule hΩ hb} (htr : dirichletInteriorTrace hΩ hb y = u.1) :
+    y = (harmonicExtension hΩ hb hLap u).1 := by
+  have hbu : boundaryControlOp hΩ hb ⟨y, hy⟩ = u := Subtype.ext htr
+  calc y = (⟨y, hy⟩ : harmonicSubspace (volume : Measure Dom) Omega).1 := rfl
+    _ = (harmonicExtension hΩ hb hLap (boundaryControlOp hΩ hb ⟨y, hy⟩)).1 :=
+      congrArg Subtype.val (harmonicExtension_boundaryControlOp hΩ hb hLap ⟨y, hy⟩).symm
+    _ = (harmonicExtension hΩ hb hLap u).1 := by rw [hbu]
+
+/-- Constant function `1` in `H¹(Ω)` on a bounded domain `Ω`. -/
+def constOneW1 (hb : Bornology.IsBounded (Omega : Set Dom)) : W1 :=
+  have : IsFiniteMeasure ((volume : Measure Dom).restrict (Omega : Set Dom)) :=
+    isFiniteMeasure_restrict.2 hb.measure_lt_top.ne
+  TauCeti.W1p.const (1 : ℝ)
+
+theorem constOneW1_gradient (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    TauCeti.W1p.gradient (constOneW1 hb) = 0 := by
+  have : IsFiniteMeasure ((volume : Measure Dom).restrict (Omega : Set Dom)) :=
+    isFiniteMeasure_restrict.2 hb.measure_lt_top.ne
+  exact TauCeti.W1p.gradient_const (1 : ℝ)
+
+theorem constOneW1_mem_harmonicSubspace (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    constOneW1 hb ∈ harmonicSubspace (volume : Measure Dom) Omega :=
+  (mem_harmonicSubspace_iff (volume : Measure Dom) Omega _).mpr fun v ↦ by
+    rw [constOneW1_gradient hb, inner_zero_left]
+
+/-- Constant trace `1_Γ = γ₀^{int}(1) ∈ H^{1/2}(Γ)` (L3879). -/
+def constOneTrace
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom)) : h12TraceSubmodule hΩ hb :=
+  ⟨dirichletInteriorTrace hΩ hb (constOneW1 hb), LinearMap.mem_range_self _ _⟩
+
+/-- The boundary trace `constOneTrace` equals `1` almost everywhere on `Γ`. -/
+theorem constOneTrace_ae_eq_one
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    (constOneTrace hΩ hb).1 =ᵐ[σΓ] fun _ ↦ (1 : ℝ) := by
+  have : IsFiniteMeasure ((volume : Measure Dom).restrict (Omega : Set Dom)) :=
+    isFiniteMeasure_restrict.2 hb.measure_lt_top.ne
+  refine TauCeti.W1p.frontierTrace_ae_eq_of_continuousOn (p := (2 : ℝ≥0∞))
+    (by norm_num) hΩ hb (f := fun _ ↦ (1 : ℝ)) continuousOn_const ?_
+  have h1 := Lp.coeFn_const 2 ((volume : Measure Dom).restrict (Omega : Set Dom)) (1 : ℝ)
+  filter_upwards [h1] with x hx
+  simpa [constOneW1, TauCeti.W1p.value_const] using hx
+
+theorem harmonicExtension_constOneTrace
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    (harmonicExtension hΩ hb hLap (constOneTrace hΩ hb)).1 = constOneW1 hb :=
+  (eq_harmonicExtension_of_mem_harmonicSubspace hΩ hb hLap
+    (constOneW1_mem_harmonicSubspace hb) rfl).symm
+
+private def evalConstOneTraceLM
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    (h12TraceSubmodule hΩ hb →ₗ[ℝ] ℝ) →ₗ[ℝ] ℝ where
+  toFun ψ := ψ (constOneTrace hΩ hb)
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- Zero-mean dual subspace `H_*^{-1/2}(Γ) = {ψ : H^{1/2}(Γ) →ₗ[ℝ] ℝ | ⟨ψ, 1_Γ⟩ = 0}`
+(Section 4.1, L3877–3879). -/
+def h12ZeroMeanDual
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom)) :
+    Submodule ℝ (h12TraceSubmodule hΩ hb →ₗ[ℝ] ℝ) :=
+  LinearMap.ker (evalConstOneTraceLM hΩ hb)
+
+@[simp]
+theorem mem_h12ZeroMeanDual_iff
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (ψ : h12TraceSubmodule hΩ hb →ₗ[ℝ] ℝ) :
+    ψ ∈ h12ZeroMeanDual hΩ hb ↔ ψ (constOneTrace hΩ hb) = 0 := Iff.rfl
+
+private def steklovPoincareFunctional
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (u : h12TraceSubmodule hΩ hb) : h12TraceSubmodule hΩ hb →ₗ[ℝ] ℝ where
+  toFun v := ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1,
+    TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ
+  map_add' v₁ v₂ := by
+    have hadd : (harmonicExtension hΩ hb hLap (v₁ + v₂)).1 =
+        (harmonicExtension hΩ hb hLap v₁).1 + (harmonicExtension hΩ hb hLap v₂).1 :=
+      congrArg Subtype.val ((harmonicExtension hΩ hb hLap).map_add v₁ v₂)
+    have hg : TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (v₁ + v₂)).1 =
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v₁).1 +
+          TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v₂).1 :=
+      (congrArg TauCeti.W1p.gradient hadd).trans (TauCeti.W1p.gradient_add _ _)
+    exact (congrArg (⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1, ·⟫_ℝ) hg).trans
+      (inner_add_right _ _ _)
+  map_smul' c v := by
+    have hsmul : (harmonicExtension hΩ hb hLap (c • v)).1 =
+        c • (harmonicExtension hΩ hb hLap v).1 :=
+      congrArg Subtype.val ((harmonicExtension hΩ hb hLap).map_smul c v)
+    have hg : TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (c • v)).1 =
+        c • TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1 :=
+      (congrArg TauCeti.W1p.gradient hsmul).trans
+        ((TauCeti.W1p.gradientL_apply _).symm.trans
+          (((TauCeti.W1p.gradientL (mu := (volume : Measure Dom))
+              (Omega := Omega) (p := 2)).map_smul c _).trans
+            (congrArg (c • ·) (TauCeti.W1p.gradientL_apply _))))
+    exact (congrArg (⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1, ·⟫_ℝ) hg).trans
+      ((inner_smul_right _ _ _).trans (by simp))
+
+/-- Steklov–Poincaré operator `S : H^{1/2}(Γ) →ₗ[ℝ] H_*^{-1/2}(Γ)` defined via
+`⟨S u, v⟩_Γ = ⟨∇(H u), ∇(H v)⟩_{L²(Ω)}` (Section 4.1, L3880–3888). -/
+def steklovPoincare
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    h12TraceSubmodule hΩ hb →ₗ[ℝ] h12ZeroMeanDual hΩ hb where
+  toFun u := ⟨steklovPoincareFunctional hΩ hb hLap u, by
+    rw [mem_h12ZeroMeanDual_iff]
+    change ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1,
+      TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (constOneTrace hΩ hb)).1⟫_ℝ = 0
+    have hg : TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (constOneTrace hΩ hb)).1 = 0 :=
+      (congrArg TauCeti.W1p.gradient (harmonicExtension_constOneTrace hΩ hb hLap)).trans
+        (constOneW1_gradient hb)
+    exact (congrArg (⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1, ·⟫_ℝ) hg).trans
+      (inner_zero_right _)⟩
+  map_add' u₁ u₂ := Subtype.ext <| LinearMap.ext fun v ↦ by
+    change ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (u₁ + u₂)).1,
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ =
+      ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u₁).1,
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ +
+      ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u₂).1,
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ
+    have hadd : (harmonicExtension hΩ hb hLap (u₁ + u₂)).1 =
+        (harmonicExtension hΩ hb hLap u₁).1 + (harmonicExtension hΩ hb hLap u₂).1 :=
+      congrArg Subtype.val ((harmonicExtension hΩ hb hLap).map_add u₁ u₂)
+    have hg : TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (u₁ + u₂)).1 =
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u₁).1 +
+          TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u₂).1 :=
+      (congrArg TauCeti.W1p.gradient hadd).trans (TauCeti.W1p.gradient_add _ _)
+    exact (congrArg (⟪·, TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ) hg).trans
+      (inner_add_left _ _ _)
+  map_smul' c u := Subtype.ext <| LinearMap.ext fun v ↦ by
+    change ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (c • u)).1,
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ =
+      c * ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1,
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ
+    have hsmul : (harmonicExtension hΩ hb hLap (c • u)).1 =
+        c • (harmonicExtension hΩ hb hLap u).1 :=
+      congrArg Subtype.val ((harmonicExtension hΩ hb hLap).map_smul c u)
+    have hg : TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (c • u)).1 =
+        c • TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1 := by
+      calc TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (c • u)).1
+          = TauCeti.W1p.gradient (c • (harmonicExtension hΩ hb hLap u).1) :=
+            congrArg TauCeti.W1p.gradient hsmul
+        _ = TauCeti.W1p.gradientL (c • (harmonicExtension hΩ hb hLap u).1) :=
+            (TauCeti.W1p.gradientL_apply _).symm
+        _ = c • TauCeti.W1p.gradientL (harmonicExtension hΩ hb hLap u).1 :=
+            (TauCeti.W1p.gradientL (mu := (volume : Measure Dom))
+              (Omega := Omega) (p := 2)).map_smul c _
+        _ = c • TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1 :=
+            congrArg (c • ·) (TauCeti.W1p.gradientL_apply _)
+    exact (congrArg (⟪·, TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ) hg).trans
+      (inner_smul_left _ _ _)
+
+@[simp]
+theorem steklovPoincare_apply
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (u v : h12TraceSubmodule hΩ hb) :
+    (steklovPoincare hΩ hb hLap u).1 v =
+      ⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1,
+        TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ := by
+  unfold steklovPoincare steklovPoincareFunctional; rfl
+
+theorem steklovPoincare_symm
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (u v : h12TraceSubmodule hΩ hb) :
+    (steklovPoincare hΩ hb hLap u).1 v = (steklovPoincare hΩ hb hLap v).1 u :=
+  (steklovPoincare_apply hΩ hb hLap u v).trans
+    ((real_inner_comm _ _).trans (steklovPoincare_apply hΩ hb hLap v u).symm)
+
+theorem steklovPoincare_eval_constOneTrace
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (u : h12TraceSubmodule hΩ hb) :
+    (steklovPoincare hΩ hb hLap u).1 (constOneTrace hΩ hb) = 0 :=
+  (mem_h12ZeroMeanDual_iff hΩ hb _).mp (steklovPoincare hΩ hb hLap u).2
+
+theorem steklovPoincare_constOneTrace_eq_zero
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega)) :
+    steklovPoincare hΩ hb hLap (constOneTrace hΩ hb) = 0 := by
+  refine Subtype.ext <| LinearMap.ext fun v ↦ ?_
+  have hg : TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (constOneTrace hΩ hb)).1 = 0 :=
+    (congrArg TauCeti.W1p.gradient (harmonicExtension_constOneTrace hΩ hb hLap)).trans
+      (constOneW1_gradient hb)
+  exact (steklovPoincare_apply hΩ hb hLap _ v).trans
+    ((congrArg (⟪·, TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ) hg).trans
+      (inner_zero_left _))
+
+/-- Steklov–Poincaré `H^{1/2}(Γ)` seminorm identity
+`|u|_{H^{1/2}(Γ)}² = ⟨S u, u⟩_Γ = ∫_Ω |∇(H u)|² dx` (Section 4.1, L3884–3887). -/
+theorem steklovPoincare_self_eq_norm_gradient_sq
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (u : h12TraceSubmodule hΩ hb) :
+    (steklovPoincare hΩ hb hLap u).1 u =
+      ‖TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1‖ ^ 2 :=
+  (steklovPoincare_apply hΩ hb hLap u u).trans (real_inner_self_eq_norm_sq _)
+
+/-- Boundary-control objective functional `\mathcal{J}(y(u), u)` expressed in `H^{1/2}(Γ)`
+via the Steklov–Poincaré seminorm (Eqs. (4.1)–(4.2), L3854–3888). -/
+def dirichletBoundaryControlFunctional
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (ρ : ℝ) (yBar : L2Ω) (u : h12TraceSubmodule hΩ hb) : ℝ :=
+  (1 / 2 : ℝ) * ‖TauCeti.W1p.value (harmonicExtension hΩ hb hLap u).1 - yBar‖ ^ 2 +
+    (ρ / 2) * (steklovPoincare hΩ hb hLap u).1 u
+
+/-- Exact equality of the boundary-control objective `\mathcal{J}(H u, u)` and the reduced
+harmonic functional `\check{\mathcal{J}}(H u)` (Eq. (4.3), L3892–3896). -/
+theorem dirichletBoundaryControlFunctional_eq_reduced
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (ρ : ℝ) (yBar : L2Ω) (u : h12TraceSubmodule hΩ hb) :
+    dirichletBoundaryControlFunctional hΩ hb hLap ρ yBar u =
+      (1 / 2 : ℝ) * ‖TauCeti.W1p.value (harmonicExtension hΩ hb hLap u).1 - yBar‖ ^ 2 +
+        (ρ / 2) * ‖TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1‖ ^ 2 :=
+  congrArg ((1 / 2 : ℝ) * ‖TauCeti.W1p.value (harmonicExtension hΩ hb hLap u).1 - yBar‖ ^ 2 +
+      (ρ / 2) * ·)
+    (steklovPoincare_self_eq_norm_gradient_sq hΩ hb hLap u)
+
+/-- Equivalence between the Steklov–Poincaré boundary-control variational equation on
+`H^{1/2}(Γ)` and Eq. (4.4) on `Y` (Section 4.1, L3889–3907).
+-/
+theorem dirichletBoundaryControl_vf_iff
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    {ρ : ℝ} (hρ : 0 < ρ) (yBar : L2Ω) (u : h12TraceSubmodule hΩ hb) :
+    (∀ v : h12TraceSubmodule hΩ hb,
+      ⟪TauCeti.W1p.value (harmonicExtension hΩ hb hLap u).1,
+          TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ +
+        ρ * (steklovPoincare hΩ hb hLap u).1 v =
+      ⟪yBar, TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ) ↔
+      u = boundaryControlOp hΩ hb
+        (dirichletBoundaryState (volume : Measure Dom) Omega hρ yBar) := by
+  constructor
+  · intro hvf
+    have hy_harm : harmonicExtension hΩ hb hLap u =
+        dirichletBoundaryState (volume : Measure Dom) Omega hρ yBar :=
+      eq_dirichletBoundaryState (mu := (volume : Measure Dom)) (Omega := Omega) hρ fun y ↦ by
+        have h := hvf (boundaryControlOp hΩ hb y)
+        have hby : (harmonicExtension hΩ hb hLap (boundaryControlOp hΩ hb y)).1 = y.1 :=
+          congrArg Subtype.val (harmonicExtension_boundaryControlOp hΩ hb hLap y)
+        have hs := steklovPoincare_apply hΩ hb hLap u (boundaryControlOp hΩ hb y)
+        have hval :
+            TauCeti.W1p.value (harmonicExtension hΩ hb hLap (boundaryControlOp hΩ hb y)).1 =
+              TauCeti.W1p.value y.1 := congrArg TauCeti.W1p.value hby
+        have hgrad :
+            TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap (boundaryControlOp hΩ hb y)).1 =
+              TauCeti.W1p.gradient y.1 := congrArg TauCeti.W1p.gradient hby
+        exact ((congrArg₂ (· + ρ * ·)
+          (congrArg (⟪TauCeti.W1p.value (harmonicExtension hΩ hb hLap u).1, ·⟫_ℝ) hval.symm)
+          (congrArg (⟪TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap u).1, ·⟫_ℝ)
+            hgrad.symm)).trans (congrArg (_ + ρ * ·) hs.symm)).trans
+          (h.trans (congrArg (⟪yBar, ·⟫_ℝ) hval))
+    have htr := dirichletInteriorTrace_harmonicExtension hΩ hb hLap u
+    have hbu : u = boundaryControlOp hΩ hb (harmonicExtension hΩ hb hLap u) :=
+      Subtype.ext htr.symm
+    exact hbu.trans (congrArg (boundaryControlOp hΩ hb) hy_harm)
+  · intro hu v
+    have hy_eq : (harmonicExtension hΩ hb hLap u).1 =
+        (dirichletBoundaryState (volume : Measure Dom) Omega hρ yBar).1 :=
+      congrArg Subtype.val
+        ((congrArg (harmonicExtension hΩ hb hLap) hu).trans
+          (harmonicExtension_boundaryControlOp hΩ hb hLap _))
+    have hs := steklovPoincare_apply hΩ hb hLap u v
+    have hvf := dirichletBoundaryState_vf (mu := (volume : Measure Dom)) (Omega := Omega) hρ yBar
+      (harmonicExtension hΩ hb hLap v)
+    have hval := congrArg (fun z : W1 ↦ ⟪TauCeti.W1p.value z,
+      TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ) hy_eq
+    have hgrad := congrArg (fun z : W1 ↦ ⟪TauCeti.W1p.gradient z,
+      TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap v).1⟫_ℝ) hy_eq
+    exact (congrArg (_ + ρ * ·) hs).trans ((congrArg₂ (· + ρ * ·) hval hgrad).trans hvf)
+
+/-- Existence and uniqueness of the boundary control `u_ρ ∈ H^{1/2}(Γ)` solving the
+Steklov–Poincaré reduced problem (Section 4.1, L3872–3907). -/
+theorem existsUnique_dirichletBoundaryControl
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    {ρ : ℝ} (hρ : 0 < ρ) (yBar : L2Ω) :
+    ∃! u : h12TraceSubmodule hΩ hb, ∀ v : h12TraceSubmodule hΩ hb,
+      ⟪TauCeti.W1p.value (harmonicExtension hΩ hb hLap u).1,
+          TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ +
+        ρ * (steklovPoincare hΩ hb hLap u).1 v =
+      ⟪yBar, TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ := by
+  refine ⟨boundaryControlOp hΩ hb
+      (dirichletBoundaryState (volume : Measure Dom) Omega hρ yBar), ?_, ?_⟩
+  · exact (dirichletBoundaryControl_vf_iff hΩ hb hLap hρ yBar _).mpr rfl
+  · intro u hu
+    exact (dirichletBoundaryControl_vf_iff hΩ hb hLap hρ yBar u).mp hu
+
+/-- Non-degeneracy of `constOneTrace` and nonzero optimal boundary control for `ȳ = 1` whenever
+`1_Ω ≠ 0` in `L²(Ω)`. -/
+theorem dirichletBoundaryControl_constOne_nonzero
+    (hΩ : (Omega : Set Dom).IsLipschitzDomainWith L)
+    (hb : Bornology.IsBounded (Omega : Set Dom))
+    (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) Omega))
+    (hne : TauCeti.W1p.value (constOneW1 hb) ≠ 0) {ρ : ℝ} :
+    constOneTrace hΩ hb ≠ 0 ∧
+      ∀ u_ρ : h12TraceSubmodule hΩ hb,
+        (∀ v : h12TraceSubmodule hΩ hb,
+          ⟪TauCeti.W1p.value (harmonicExtension hΩ hb hLap u_ρ).1,
+              TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ +
+            ρ * (steklovPoincare hΩ hb hLap u_ρ).1 v =
+          ⟪TauCeti.W1p.value (constOneW1 hb),
+              TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ) →
+        u_ρ ≠ 0 := by
+  refine ⟨fun h0 ↦ ?_, fun u_ρ hu_ρ hu0 ↦ ?_⟩
+  · have h1 : (harmonicExtension hΩ hb hLap (constOneTrace hΩ hb)).1 = 0 :=
+      congrArg Subtype.val ((congrArg (harmonicExtension hΩ hb hLap) h0).trans
+        (harmonicExtension hΩ hb hLap).map_zero)
+    exact hne ((congrArg TauCeti.W1p.value
+      ((harmonicExtension_constOneTrace hΩ hb hLap).symm.trans h1)).trans TauCeti.W1p.value_zero)
+  · have hz : (harmonicExtension hΩ hb hLap u_ρ).1 = 0 :=
+      congrArg Subtype.val ((congrArg (harmonicExtension hΩ hb hLap) hu0).trans
+        (harmonicExtension hΩ hb hLap).map_zero)
+    have hsp : (steklovPoincare hΩ hb hLap u_ρ).1 (constOneTrace hΩ hb) = 0 :=
+      (steklovPoincare_apply hΩ hb hLap u_ρ (constOneTrace hΩ hb)).trans
+        ((congrArg (⟪·, TauCeti.W1p.gradient (harmonicExtension hΩ hb hLap
+            (constOneTrace hΩ hb)).1⟫_ℝ)
+          ((congrArg TauCeti.W1p.gradient hz).trans TauCeti.W1p.gradient_zero)).trans
+          (inner_zero_left _))
+    have hlhs : ⟪TauCeti.W1p.value (harmonicExtension hΩ hb hLap u_ρ).1,
+        TauCeti.W1p.value (harmonicExtension hΩ hb hLap (constOneTrace hΩ hb)).1⟫_ℝ +
+        ρ * (steklovPoincare hΩ hb hLap u_ρ).1 (constOneTrace hΩ hb) = 0 :=
+      (congrArg₂ (· + ρ * ·)
+        ((congrArg (⟪·, TauCeti.W1p.value (harmonicExtension hΩ hb hLap
+            (constOneTrace hΩ hb)).1⟫_ℝ)
+          ((congrArg TauCeti.W1p.value hz).trans TauCeti.W1p.value_zero)).trans
+          (inner_zero_left _))
+        hsp).trans (by ring)
+    have hrhs : ⟪TauCeti.W1p.value (constOneW1 hb),
+        TauCeti.W1p.value (harmonicExtension hΩ hb hLap (constOneTrace hΩ hb)).1⟫_ℝ =
+        ⟪TauCeti.W1p.value (constOneW1 hb), TauCeti.W1p.value (constOneW1 hb)⟫_ℝ :=
+      congrArg (⟪TauCeti.W1p.value (constOneW1 hb), ·⟫_ℝ)
+        (congrArg TauCeti.W1p.value (harmonicExtension_constOneTrace hΩ hb hLap))
+    exact hne (inner_self_eq_zero.mp
+      (hrhs.symm.trans ((hu_ρ (constOneTrace hΩ hb)).symm.trans hlhs)))
+
+end DirichletBoundaryTraceAndSteklovPoincare
+
 /-! ### 4. 1D Benchmark Targets, Green's Function, and Concrete Non-Vacuity Witnesses
 (Sections 1 & 3.8.1) -/
 
 section UnitIntervalBenchmark
 
-/-- Smooth 1D target `\overline{y}_1(x) = 4 x (1 - x)` (`\eqref{Eqn:Introduction:target-u1}`). -/
+/-- Smooth 1D target `\overline{y}_1(x) = 4 x (1 - x)` (Eq. (1.11)). -/
 def smoothTarget1D (x : ℝ) : ℝ := 4 * x * (1 - x)
 
-/-- Piecewise linear hat target `\overline{y}_2(x)` (`\eqref{Eqn:Introduction:target-u2}`). -/
+/-- Piecewise linear hat target `\overline{y}_2(x)` (Eq. (1.12)). -/
 def hatTarget1D (x : ℝ) : ℝ :=
   if x ≤ 1 / 4 then 0
   else if x ≤ 1 / 2 then 4 * x - 1
   else if x ≤ 3 / 4 then 3 - 4 * x
   else 0
 
-/-- Discontinuous step target `\overline{y}_3(x)` (`\eqref{Eqn:Introduction:target-u3}`). -/
+/-- Discontinuous step target `\overline{y}_3(x)` (Eq. (1.13)). -/
 def stepTarget1D (x : ℝ) : ℝ :=
   if 1 / 4 < x ∧ x < 3 / 4 then 1 else 0
 
@@ -714,8 +1224,8 @@ theorem isCoercive_unitP1LaplacianForm (N : ℕ) : IsCoercive (unitP1LaplacianFo
     mul_assoc] using h
 
 /-- Concrete infinite-dimensional non-vacuity witness on `UnitIntervalL2 = L²(0, 1)` and
-`unitP1Submodule N` (`N ≥ 1`), verifying `finrank = N`, nontriviality, uniform Poincaré coercivity
-`c₁ = π²`, benchmark values, and the `O((1/(N+1))²)` Ritz approximation bound. -/
+`unitP1Submodule N` (`N ≥ 1`), verifying `finrank = N`, nontriviality, uniform Poincaré
+coercivity `c₁ = π²`, benchmark values, and the `O((1/(N+1))²)` Ritz approximation bound. -/
 theorem unitP1_nonvacuity_witness {N : ℕ} (hN : 1 ≤ N) :
     Module.finrank ℝ (unitP1Submodule N) = N ∧
     Nontrivial (unitP1Submodule N) ∧
@@ -745,13 +1255,7 @@ private lemma poissonEnergyState_ne_zero_of_value_ne_zero {E : Type*} [Measurabl
     (hw_val : TauCeti.W1p.value w.1 ≠ 0) :
     w ≠ 0 ∧ poissonEnergyState hLap 1 one_pos
       (TauCeti.W1p0.valueL (mu := mu) (Omega := Omega) (p := 2) w) ≠ 0 := by
-  have hw_ne : w ≠ 0 := by
-    intro h0; subst h0
-    have h0v : TauCeti.W1p.value (0 : TauCeti.W1p0 mu Omega 2).1 = 0 := by
-      simpa only [TauCeti.W1p0.valueL_apply] using
-        map_zero (TauCeti.W1p0.valueL (mu := mu) (Omega := Omega) (p := 2))
-    exact hw_val h0v
-  refine ⟨hw_ne, fun hsol ↦ ?_⟩
+  refine ⟨fun h0 ↦ hw_val (h0 ▸ TauCeti.W1p.value_zero), fun hsol ↦ ?_⟩
   have hvf := poissonEnergyState_vf hLap 1 one_pos
     (TauCeti.W1p0.valueL (mu := mu) (Omega := Omega) (p := 2) w) w
   rw [hsol, map_zero, map_zero, inner_zero_left, inner_zero_left, mul_zero, add_zero,
@@ -776,10 +1280,212 @@ theorem w1p0_ball_nonvacuity_witness :
   have hLap : IsCoercive (dirichletLaplacianOp mu1 unitBall1DOpen) :=
     isCoercive_dirichletLaplacianOp_of_subset_ball (d := 0) (Omega := unitBall1DOpen)
       (z := 0) (R := 1) one_pos (by intro x hx; exact hx)
-  have hne : (unitBall1DOpen : Set E1).Nonempty := ⟨0, Metric.mem_ball_self one_pos⟩
   obtain ⟨w, hw_val⟩ := TauCeti.W1p0.exists_value_ne_zero
-    (mu := mu1) (Omega := unitBall1DOpen) (p := 2) hne
+    (mu := mu1) (Omega := unitBall1DOpen) (p := 2) ⟨0, Metric.mem_ball_self one_pos⟩
   exact ⟨hLap, w, poissonEnergyState_ne_zero_of_value_ne_zero hLap hw_val⟩
+
+private lemma prod_norm_eq_one_sq {p : WithLp 2 (ℝ × ℝ)} (hp : ‖p‖ = 1) :
+    p.fst ^ 2 + p.snd ^ 2 = 1 := by
+  have hn : ‖p‖ ^ 2 = 1 := by rw [hp, one_pow]
+  rw [WithLp.prod_norm_sq_eq_of_L2] at hn; simpa only [Real.norm_eq_abs, sq_abs] using hn
+
+private def rotAtUnit (p : WithLp 2 (ℝ × ℝ)) (h1 : p.fst ^ 2 + p.snd ^ 2 = 1) :
+    WithLp 2 (ℝ × ℝ) ≃ₗᵢ[ℝ] WithLp 2 (ℝ × ℝ) where
+  toFun x := WithLp.toLp 2 (-(p.fst * x.fst + p.snd * x.snd), p.snd * x.fst - p.fst * x.snd)
+  map_add' x y := by
+    rw [← WithLp.toLp_add]
+    exact congrArg (WithLp.toLp 2) <| Prod.ext (by simp; ring) (by simp; ring)
+  map_smul' c x := by
+    rw [RingHom.id_apply, ← WithLp.toLp_smul]
+    exact congrArg (WithLp.toLp 2) <| Prod.ext (by simp; ring) (by simp; ring)
+  invFun z := WithLp.toLp 2 (-(p.fst * z.fst) + p.snd * z.snd, -(p.snd * z.fst + p.fst * z.snd))
+  left_inv x := congrArg (WithLp.toLp 2) <| Prod.ext
+    (by dsimp; linear_combination x.fst * h1) (by dsimp; linear_combination x.snd * h1)
+  right_inv z := congrArg (WithLp.toLp 2) <| Prod.ext
+    (by dsimp; linear_combination z.fst * h1) (by dsimp; linear_combination z.snd * h1)
+  norm_map' x := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _),
+      WithLp.prod_norm_sq_eq_of_L2, WithLp.prod_norm_sq_eq_of_L2]
+    dsimp; simp only [sq_abs]
+    linear_combination (x.fst ^ 2 + x.snd ^ 2) * h1
+
+private def discGraph (y : ℝ) : ℝ :=
+  1 - Real.sqrt (1 - (max (-(1 / 2 : ℝ)) (min (1 / 2) y)) ^ 2)
+
+private lemma discGraph_lipschitz : LipschitzWith 1 discGraph := by
+  refine LipschitzWith.of_dist_le_mul fun y₁ y₂ ↦ ?_
+  rw [NNReal.coe_one, one_mul, Real.dist_eq, Real.dist_eq]
+  have hmax : ∀ a b c : ℝ, |max a b - max a c| ≤ |b - c| := fun a b c ↦ by
+    rcases le_total a b with hab | hab <;> rcases le_total a c with hac | hac <;>
+      simp only [max_eq_left, max_eq_right, *] <;> rw [abs_le] <;> constructor <;>
+      linarith [le_abs_self (b - c), neg_le_abs (b - c)]
+  have hmin : ∀ a b c : ℝ, |min a b - min a c| ≤ |b - c| := fun a b c ↦ by
+    rcases le_total b a with hba | hba <;> rcases le_total c a with hca | hca <;>
+      simp only [min_eq_left, min_eq_right, *] <;> rw [abs_le] <;> constructor <;>
+      linarith [le_abs_self (b - c), neg_le_abs (b - c)]
+  set u₁ := max (-(1 / 2 : ℝ)) (min (1 / 2) y₁)
+  set u₂ := max (-(1 / 2 : ℝ)) (min (1 / 2) y₂)
+  have hu₁ : |u₁| ≤ 1 / 2 :=
+    abs_le.mpr ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+  have hu₂ : |u₂| ≤ 1 / 2 :=
+    abs_le.mpr ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+  set s₁ := Real.sqrt (1 - u₁ ^ 2)
+  set s₂ := Real.sqrt (1 - u₂ ^ 2)
+  have hu1_sq : u₁ ^ 2 ≤ 1 / 4 := by nlinarith [(abs_le.mp hu₁).1, (abs_le.mp hu₁).2]
+  have hu2_sq : u₂ ^ 2 ≤ 1 / 4 := by nlinarith [(abs_le.mp hu₂).1, (abs_le.mp hu₂).2]
+  have hs₁ : 1 / 2 ≤ s₁ := Real.le_sqrt_of_sq_le (by linarith)
+  have hs₂ : 1 / 2 ≤ s₂ := Real.le_sqrt_of_sq_le (by linarith)
+  have hsq : (s₁ - s₂) * (s₁ + s₂) = -(u₁ - u₂) * (u₁ + u₂) := by
+    nlinarith [Real.sq_sqrt (by linarith : 0 ≤ 1 - u₁ ^ 2),
+      Real.sq_sqrt (by linarith : 0 ≤ 1 - u₂ ^ 2)]
+  have habs_s : |s₁ - s₂| * (s₁ + s₂) = |u₁ - u₂| * |u₁ + u₂| := by
+    rw [← abs_of_nonneg (by linarith : 0 ≤ s₁ + s₂), ← abs_mul, hsq, abs_mul, abs_neg]
+  have hle_s : |discGraph y₁ - discGraph y₂| ≤ |u₁ - u₂| := by
+    have hle_sum : |u₁ + u₂| ≤ 1 := (abs_add_le u₁ u₂).trans (by linarith)
+    rw [show discGraph y₁ - discGraph y₂ = s₂ - s₁ by unfold discGraph; ring, abs_sub_comm]
+    nlinarith [abs_nonneg (s₁ - s₂), abs_nonneg (u₁ - u₂)]
+  exact hle_s.trans ((hmax _ _ _).trans (hmin _ _ _))
+
+private lemma isLipschitzDomainWith_unitBall_prod :
+    (Metric.ball (0 : WithLp 2 (ℝ × ℝ)) 1).IsLipschitzDomainWith 1 := by
+  rw [Set.isLipschitzDomainWith_iff]
+  refine ⟨Metric.isOpen_ball, fun p hp ↦ ?_⟩
+  rw [Set.isLipschitzDomainAtWith_iff]
+  have hp_norm : ‖p‖ = 1 := by
+    rwa [frontier_ball (0 : WithLp 2 (ℝ × ℝ)) one_ne_zero, mem_sphere_zero_iff_norm] at hp
+  have h1 := prod_norm_eq_one_sq hp_norm
+  let R := rotAtUnit p h1
+  let v₀ : WithLp 2 (ℝ × ℝ) := WithLp.toLp 2 (1, 0)
+  let e : WithLp 2 (ℝ × ℝ) ≃ᵃⁱ[ℝ] WithLp 2 (ℝ × ℝ) :=
+    R.toAffineIsometryEquiv.trans (AffineIsometryEquiv.constVAdd ℝ _ v₀)
+  refine ⟨e, discGraph, 1 / 2, 1 / 2, ?_,
+      Set.IsLipschitzChart.isLipschitzChartWith ?_ (by unfold discGraph; norm_num)⟩
+  · exact congrArg (WithLp.toLp 2) <| Prod.ext
+      (by change (1 : ℝ) + -(p.fst * p.fst + p.snd * p.snd) = 0; linarith)
+      (by change (0 : ℝ) + (p.snd * p.fst - p.fst * p.snd) = 0; ring)
+  · refine Set.isLipschitzChart_of_forall_mem_iff
+        (by norm_num) (by norm_num) discGraph_lipschitz fun z hz ↦ ?_
+    rw [TauCeti.mem_normalCylinder] at hz
+    have hz_ball : e.symm z ∈ Metric.ball 0 1 ↔ ‖z - v₀‖ < 1 := by
+      have hsymm : e.symm z = R.symm (-v₀ +ᵥ z) := rfl
+      rw [Metric.mem_ball, dist_zero_right, hsymm, LinearIsometryEquiv.norm_map,
+        vadd_eq_add, add_comm, sub_eq_add_neg]
+    rw [hz_ball, ← sq_lt_sq₀ (norm_nonneg _) zero_le_one, one_pow, WithLp.prod_norm_sq_eq_of_L2]
+    have hzs : |z.snd| < 1 / 2 := by simpa [Real.norm_eq_abs] using hz.2.2
+    have hcl : max (-(1 / 2 : ℝ)) (min (1 / 2) z.snd) = z.snd := by
+      rw [abs_lt] at hzs; rw [min_eq_right hzs.2.le, max_eq_right hzs.1.le]
+    have hdg : discGraph z.snd = 1 - Real.sqrt (1 - z.snd ^ 2) := by unfold discGraph; rw [hcl]
+    have h1mz : 0 < 1 - z.fst := by linarith [hz.2.1]
+    have h1mz2 : 0 < 1 - z.snd ^ 2 := by nlinarith [abs_nonneg z.snd, sq_abs z.snd]
+    rw [show (z - v₀).fst = z.fst - 1 from rfl, show (z - v₀).snd = z.snd from sub_zero _]
+    simp only [Real.norm_eq_abs, sq_abs]; rw [hdg]
+    constructor
+    · intro hlt
+      have hsqrt := Real.sqrt_lt_sqrt (sq_nonneg _) (by nlinarith : (1 - z.fst) ^ 2 < 1 - z.snd ^ 2)
+      rw [Real.sqrt_sq h1mz.le] at hsqrt; linarith
+    · intro hlt
+      have hsq := sq_lt_sq' (by linarith [Real.sqrt_nonneg (1 - z.snd ^ 2)])
+        (by linarith : 1 - z.fst < Real.sqrt (1 - z.snd ^ 2))
+      rw [Real.sq_sqrt h1mz2.le] at hsq; nlinarith
+
+private def prod2ToEucl2 : WithLp 2 (ℝ × ℝ) ≃ₗᵢ[ℝ] EuclideanSpace ℝ (Fin 2) where
+  toFun x := !₂[x.fst, x.snd]
+  map_add' x y := by ext i; fin_cases i <;> rfl
+  map_smul' c x := by ext i; fin_cases i <;> rfl
+  invFun y := WithLp.toLp 2 (y 0, y 1)
+  left_inv x := rfl
+  right_inv y := by ext i; fin_cases i <;> rfl
+  norm_map' x := by
+    rw [← sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _),
+      EuclideanSpace.norm_sq_eq, WithLp.prod_norm_sq_eq_of_L2, Fin.sum_univ_two]
+    dsimp; simp only [sq_abs]; rfl
+
+/-- Open unit disc `B(0, 1) ⊆ WithLp 2 (ℝ × ℝ)` for Section 4.1 trace and Steklov–Poincaré
+non-vacuity instantiation. -/
+def unitDisc2DOpen : Opens (WithLp 2 (ℝ × ℝ)) :=
+  ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
+
+private lemma isCoercive_dirichletLaplacianOp_unitDisc :
+    IsCoercive
+      (dirichletLaplacianOp (volume : Measure (WithLp 2 (ℝ × ℝ))) unitDisc2DOpen) := by
+  let Dom := WithLp 2 (ℝ × ℝ)
+  let ball2 : Opens (EuclideanSpace ℝ (Fin 2)) := ⟨Metric.ball 0 1, Metric.isOpen_ball⟩
+  let g : EuclideanSpace ℝ (Fin 2) ≃ᵃⁱ[ℝ] Dom := prod2ToEucl2.symm.toAffineIsometryEquiv
+  have hball_eq :
+      (ball2 : Set (EuclideanSpace ℝ (Fin 2))) = g ⁻¹' (unitDisc2DOpen : Set Dom) := by
+    ext x; change x ∈ Metric.ball 0 1 ↔ prod2ToEucl2.symm x ∈ Metric.ball 0 1
+    rw [Metric.mem_ball, Metric.mem_ball, dist_zero_right, dist_zero_right,
+      prod2ToEucl2.symm.norm_map]
+  have hball_eq' :
+      (unitDisc2DOpen : Set Dom) = g.symm ⁻¹' (ball2 : Set (EuclideanSpace ℝ (Fin 2))) := by
+    ext y; change y ∈ Metric.ball 0 1 ↔ prod2ToEucl2 y ∈ Metric.ball 0 1
+    rw [Metric.mem_ball, Metric.mem_ball, dist_zero_right, dist_zero_right, prod2ToEucl2.norm_map]
+  refine ⟨(5 : ℝ)⁻¹, by norm_num, fun u ↦ ?_⟩
+  let u' := TauCeti.W1p.compAffineIsometryEquivL g hball_eq u.1
+  have hu' : u' ∈ TauCeti.w1p0Submodule volume ball2 2 :=
+    TauCeti.W1p.compAffineIsometryEquivL_mem_w1p0Submodule g hball_eq u.2
+  have hpoinc := TauCeti.W1p.norm_value_le_mul_norm_gradient_of_subset_ball
+    (Omega := ball2) (c := 0) (R := 1) (fun x hx ↦ hx) hu'
+  have hgrad_eq : ‖TauCeti.W1p.gradient u'‖ = ‖TauCeti.W1p.gradient u.1‖ :=
+    TauCeti.W1p.norm_gradient_compAffineIsometryEquivL g hball_eq u.1
+  have hnorm_le2 : ‖u.1‖ ≤ ‖u'‖ := by
+    have := TauCeti.W1p.norm_compAffineIsometryEquivL_le g.symm hball_eq' u'
+    simpa only [u', TauCeti.W1p.compAffineIsometryEquivL_symm_compAffineIsometryEquivL] using this
+  have hnorm_eq : ‖u‖ = ‖u'‖ :=
+    le_antisymm hnorm_le2 (TauCeti.W1p.norm_compAffineIsometryEquivL_le g hball_eq u.1)
+  have hval_sq : ‖TauCeti.W1p.value u'‖ ^ 2 ≤ 4 * ‖TauCeti.W1p.gradient u'‖ ^ 2 := by
+    nlinarith [norm_nonneg (TauCeti.W1p.value u'), norm_nonneg (TauCeti.W1p.gradient u'), hpoinc]
+  have hnorm_sq_u :
+      ‖u‖ ^ 2 = ‖TauCeti.W1p.value u'‖ ^ 2 + ‖TauCeti.W1p.gradient u'‖ ^ 2 :=
+    (congrArg (· ^ 2) hnorm_eq).trans
+      (TauCeti.W1p.norm_sq_eq_norm_value_sq_add_norm_gradient_sq u')
+  have h5 : (5 : ℝ)⁻¹ * ‖u‖ ^ 2 ≤ ‖TauCeti.W1p.gradient u'‖ ^ 2 := by linarith
+  simpa only [sq, mul_assoc, dirichletLaplacianOp_self, w1p0GradientL_apply, hgrad_eq] using h5
+
+/-- Non-vacuity witness for Section 4.1 on `unitDisc2DOpen`: bounded `1`-Lipschitz domain with
+coercive `dirichletLaplacianOp`, `constOneTrace ≠ 0`, and unique nonzero optimal control `u_ρ`. -/
+theorem dirichletBoundaryTrace_disc_nonvacuity_witness :
+    let Dom := WithLp 2 (ℝ × ℝ)
+    ∃ (hΩ : (unitDisc2DOpen : Set Dom).IsLipschitzDomainWith 1)
+      (hb : Bornology.IsBounded (unitDisc2DOpen : Set Dom))
+      (hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) unitDisc2DOpen))
+      (u : h12TraceSubmodule hΩ hb),
+      u ≠ 0 ∧
+        (∃! u_ρ : h12TraceSubmodule hΩ hb, ∀ v : h12TraceSubmodule hΩ hb,
+          ⟪TauCeti.W1p.value (harmonicExtension hΩ hb hLap u_ρ).1,
+              TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ +
+            (1 : ℝ) * (steklovPoincare hΩ hb hLap u_ρ).1 v =
+          ⟪TauCeti.W1p.value (constOneW1 hb),
+              TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ) ∧
+        ∀ u_ρ : h12TraceSubmodule hΩ hb,
+          (∀ v : h12TraceSubmodule hΩ hb,
+            ⟪TauCeti.W1p.value (harmonicExtension hΩ hb hLap u_ρ).1,
+                TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ +
+              (1 : ℝ) * (steklovPoincare hΩ hb hLap u_ρ).1 v =
+            ⟪TauCeti.W1p.value (constOneW1 hb),
+                TauCeti.W1p.value (harmonicExtension hΩ hb hLap v).1⟫_ℝ) →
+          u_ρ ≠ 0 := by
+  intro Dom
+  have hΩ : (unitDisc2DOpen : Set Dom).IsLipschitzDomainWith 1 :=
+    isLipschitzDomainWith_unitBall_prod
+  have hb : Bornology.IsBounded (unitDisc2DOpen : Set Dom) := Metric.isBounded_ball
+  have hLap : IsCoercive (dirichletLaplacianOp (volume : Measure Dom) unitDisc2DOpen) :=
+    isCoercive_dirichletLaplacianOp_unitDisc
+  have hone_val_ne : TauCeti.W1p.value (constOneW1 hb) ≠ 0 := fun h0 ↦ by
+    have hpos : (0 : ENNReal) < (volume.restrict (unitDisc2DOpen : Set Dom)) univ := by
+      rw [Measure.restrict_apply MeasurableSet.univ, univ_inter]
+      exact Metric.isOpen_ball.measure_pos volume ⟨0, Metric.mem_ball_self one_pos⟩
+    have : IsFiniteMeasure ((volume : Measure Dom).restrict (unitDisc2DOpen : Set Dom)) :=
+      isFiniteMeasure_restrict.2 hb.measure_lt_top.ne
+    have h1 := Lp.coeFn_const 2 (volume.restrict (unitDisc2DOpen : Set Dom)) (1 : ℝ)
+    have h0a := h0 ▸ Lp.coeFn_zero ℝ 2 (volume.restrict (unitDisc2DOpen : Set Dom))
+    have h01 : ∀ᵐ x ∂volume.restrict (unitDisc2DOpen : Set Dom), (0 : ℝ) = 1 := by
+      filter_upwards [h1, h0a] with x hx1 hx0
+      exact hx0.symm.trans (by simpa [constOneW1, TauCeti.W1p.value_const] using hx1)
+    exact hpos.ne' (measure_mono_null (fun _ _ ↦ by norm_num) (ae_iff.mp h01))
+  have hcw := dirichletBoundaryControl_constOne_nonzero hΩ hb hLap hone_val_ne (ρ := 1)
+  exact ⟨hΩ, hb, hLap, constOneTrace hΩ hb, hcw.1,
+    existsUnique_dirichletBoundaryControl hΩ hb hLap one_pos _, hcw.2⟩
 
 end UnitIntervalBenchmark
 

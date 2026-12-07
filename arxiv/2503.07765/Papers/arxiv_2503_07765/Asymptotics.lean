@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Brian Nelson, Behrouz Farhang-Boroujeny,
    "Theoretical Analysis of Multi-coding with Arbitrary Correlations Among the Codes",
-   arXiv:2503.07765 (v1), https://arxiv.org/abs/2503.07765. Original paper copyright (c) 2025
+   arXiv:2503.07765 (v3), https://arxiv.org/abs/2503.07765. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 # Analytical Insights and High-SNR Asymptotics of Correlated Multi-Coding
 
 This module formalizes Section VI (`sec:discussion`), Figure 3 (`simplexD3.pdf`), and
-Appendix A (`app:ts_ratio`), covering equations (73)–(86) of `arXiv:2503.07765v1`.
+Appendix A (`app:ts_ratio`), covering equations (73)–(86) of `arXiv:2503.07765v3`.
 
 ## Main declarations
 
@@ -50,7 +50,7 @@ Appendix A (`app:ts_ratio`), covering equations (73)–(86) of `arXiv:2503.07765
 ## Source correspondence
 
 Formalizes Section VI (`sec:discussion`), Figure 3 (`simplexD3.pdf`), and Appendix A
-(`app:ts_ratio`) in `non_ortho.tex` (`arXiv:2503.07765v1`). See
+(`app:ts_ratio`) in `non_ortho.tex` (`arXiv:2503.07765v3`). See
 `README.md#formalization-notes` for notes on equation (82) and equation (85).
 -/
 

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -21,7 +21,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 This module formalizes the recursive multi-layer randomness spaces, product probability measures,
 `N`-layer QMLHFL execution protocol (Algorithm 1), dataset-size-weighted variant (Remark 1),
 gradient evaluation complexity (Remark 2), and homogeneous nested gradient-sum identity (Eq. 42)
-for `arXiv:2505.08145v1` under standard Lean axioms.
+for `arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ for `arXiv:2505.08145v1` under standard Lean axioms.
 
 ## Source correspondence
 
-* Section III.A (`Algorithm`, Algorithm 1, `\label{local_update}`–`\label{cloud_broadcast}`):
+* Section III.A (`Algorithm`, Algorithm 1, Eqs. (7)–(11)):
   `BlockNoise`, `StepNoise`, `RoundNoise`, `localStep`, `nodeBlock`, `aggStep`, `qmlhflRound`,
   `qmlhflState`, `qmlhflFinal`.
 * Section III.A Remark 1 (dataset-size-weighted algorithm): `weightedNodeBlock`, `weightedAggStep`,
@@ -295,7 +295,7 @@ def topCloud {N : ℕ} (H : Hierarchy.{u} N) (hN : 0 < N) :
 theorem topCloud_def {N : ℕ} (H : Hierarchy.{u} N) (hN : 0 < N) :
     topCloud H hN =
       (Fin.ext (Nat.sub_add_cancel hN).symm :
-        Fin.last N = (⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ : Fin N).succ) ▸ H.cloud := (rfl)
+        Fin.last N = (⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ : Fin N).succ) ▸ H.cloud := by rfl
 
 private theorem node_cast_eq_cloud {N : ℕ} (H : Hierarchy.{u} N) {m : Fin (N + 1)}
     (hm : m = Fin.last N) (u : H.Node m) : u = hm.symm ▸ H.cloud := by
@@ -338,7 +338,7 @@ variable {N d : ℕ} (H : Hierarchy.{u} N) (τ : Fin N → ℕ) (μ : ℝ)
   (Q : ∀ n : Fin N, R_q n → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d))
 
 omit [MeasurableSpace R_g] in
-/-- Single local SGD step `w ↦ w - μ • g_loc i w r` at device `i` (Eq. `\label{local_update}`). -/
+/-- Single local SGD step `w ↦ w - μ • g_loc i w r` at device `i` (Eq. (7)). -/
 def localStep (i : H.Node 0) (r : R_g) (w : EuclideanSpace ℝ (Fin d)) :
     EuclideanSpace ℝ (Fin d) :=
   w - μ • g_loc i w r
@@ -352,7 +352,7 @@ omit [MeasurableSpace R_g] in
 
 /-- Recursive intra-layer block transition `nodeBlock` at layer `k < N` and node `u`: runs `τ 0`
 local SGD steps at layer `0`, and `τ (k + 1)` nested quantized aggregation steps at layer `k + 1`
-(Algorithm 1, `\label{local_update}`–`\label{edge_broadcast}`). -/
+(Algorithm 1, Eqs. (7)–(9)). -/
 def nodeBlock :
     (k : ℕ) → (hk : k < N) → H.Node ⟨k, Nat.lt_succ_of_lt hk⟩ →
       BlockNoise H τ R_g R_q k hk → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d)
@@ -366,7 +366,7 @@ def nodeBlock :
     runLoopSteps step (τ ⟨k + 1, hk⟩) ω w
 
 /-- One quantized aggregation step at layer `k : Fin N` for server `u : H.Node k.succ`
-(`\label{edge_update}` / `\label{cloud_update}`). -/
+(Eqs. (8) and (10)). -/
 def aggStep (k : Fin N) (u : H.Node k.succ) (η : StepNoise H τ R_g R_q k)
     (x : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   x + ∑ v ∈ H.children k u,
@@ -400,8 +400,7 @@ theorem aggStep_def (k : Fin N) (u : H.Node k.succ) :
         Q k ((stepNoiseEquiv H τ R_g R_q k η).2 v) (nodeBlock H τ μ g_loc Q k.val k.isLt v
           ((stepNoiseEquiv H τ R_g R_q k η).1 v) x - x) := (rfl)
 
-/-- One complete global communication round of `N`-layer QMLHFL (`\label{cloud_update}` and
-`\label{cloud_broadcast}`). -/
+/-- One complete global communication round of `N`-layer QMLHFL (Eqs. (10) and (11)). -/
 def qmlhflRound (hN : 0 < N) (η : RoundNoise H τ R_g R_q hN)
     (w : EuclideanSpace ℝ (Fin d)) : EuclideanSpace ℝ (Fin d) :=
   aggStep H τ μ g_loc Q ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ (topCloud H hN)

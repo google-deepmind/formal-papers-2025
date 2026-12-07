@@ -32,22 +32,22 @@ the paper's stated hypotheses and require the repaired formulations proved in th
 1. **Section 3, Proof of Theorem 3.3 (lines 376–380)**: Strong convergence $S_{n,\rho} f \to f$
    does not imply operator-norm convergence $\|Id - S_{n,\rho}\|_{\infty^*} \to 0$; in fact
    $\|Id - S_{n,\rho}\|_{\infty^*} \ge 1$ for every $n \ge 1$.
-2. **Section 4, Proposition 4.1 (`\label{naseem}`, lines 503–512)**: Even on a uniform partition
+2. **Section 4, Proposition 4.1 (lines 503–512)**: Even on a uniform partition
    of $[0, 1]$ with Lipschitz data $f, \ss$, $\ss \ne f$, noncollinear nodes, and
    $\kappa = \sum_{i=1}^N |\alpha_i| = 3/2 > 1$, the box dimension of $G(f^\alpha)$ can equal
    $1 \ne 1 + \log_3(3/2)$.
-3. **Section 4, Theorem 4.1 (`\label{Thml}`, lines 533–581, Eq. (`\ref{11}`), line 569)**: On
+3. **Section 4, Theorem 4.1 (lines 533–581, Eq. (28), line 569)**: On
    $[0, 1]$ with $N = 3$ ($p = (0, 1/3, 2/3, 1)$) and variable scaling functions $\alpha_i \in
    \mathcal{H}^{0,1}([0, 1])$ satisfying $M = \max_i (\|\alpha_i\|_\infty / a_i) = 1/2 < 1$, the
    raw one-step seminorm contraction $|T\phi - T\psi|_1 \le M |\phi - \psi|_1$ fails
    ($|T\phi - T\psi|_1 \ge 8 > 4 \ge M |\phi - \psi|_1$).
-4. **Section 4, Theorem 4.2 (lines 583–601, Eq. (`\ref{110}`), line 597)**: On $[0, 1]$ with
+4. **Section 4, Theorem 4.2 (lines 583–601, Eq. (31), line 597)**: On $[0, 1]$ with
    $N = 3$ ($p = (0, 1/3, 2/3, 1)$), $\mu = 1$, ramp sigmoidal $\sigma \in \mathcal{A}(1)$,
    $f(x) = 1/2 - |x - 1/2| \in \mathcal{H}^{0,1}([0, 1])$, and $\alpha = (1/12, 0, 0)$ ($M = 1/4
    < 1$), neither $\|f - S_{n,\rho} f\|_{0,1}$ nor $\|f_n^\alpha - f\|_{0,1}$ tends to $0$ as
    $n \to \infty$ ($\|f - S_{2j+1,\rho} f\|_{0,1} \ge 1$ and $\|f_{2j+1}^\alpha - f\|_{0,1}
    \ge 1/5$ for all $j \in \mathbb{N}$).
-5. **Section 5, Theorem 5.1 (`\label{Thm5}`, lines 660–666)**: Pointwise vertical contractivity
+5. **Section 5, Theorem 5.1 (lines 660–666)**: Pointwise vertical contractivity
    $|\alpha_i(N)| < 1$ for each $N$ without a uniform bound $\sup_{N,i} |\alpha_i(N)| \le \kappa <
    1$ does not imply double-sequence uniform convergence $f_{n,N}^{\alpha(N)} \to f$ as
    $n, N \to \infty$: for $f(x) = 1/2 - |x - 1/2|$ on $[0, 1]$, $\sigma \in \mathcal{A}(1)$ the
@@ -309,7 +309,7 @@ private lemma lipschitzWith_boxCeBase : LipschitzWith 9 boxCeBase := by
   · exact hmono hxy
   · rw [dist_comm (boxCeBase x), dist_comm x]; exact hmono hyx
 
-/-- Counterexample to Proposition 4.1 (`\label{naseem}`, lines 503–512 of
+/-- Counterexample to Proposition 4.1 (lines 503–512 of
 `AA_AK_MI_Fractal_2026.tex` in `arXiv:2505.06229v2`): on $[0, 1]$ with the uniform $3$-subinterval
 partition $\Delta = \{0, 1/3, 2/3, 1\}$, Lipschitz data $f, \ss$ satisfying $\ss(0) = f(0)$,
 $\ss(1) = f(1)$, $\ss \ne f$, noncollinear nodes $\{(x_i, f(x_i))\}_{i=0}^3$, and scaling vector
@@ -448,7 +448,7 @@ theorem counterexample_proposition4_1_boxDim_formula :
     have h1 := (ENNReal.ofReal_eq_ofReal_iff zero_le_one (by positivity)).mp heq
     linarith
 
-/-! ### 3. Seminorm contraction failure in Theorem 4.1 (Eq. (`\ref{11}`)) -/
+/-! ### 3. Seminorm contraction failure in Theorem 4.1 (Eq. (28)) -/
 
 private noncomputable def varScaleSpike3 (t : ℝ) : ℝ :=
   max 0 (min (1 / 6) (16 * (t - 1 / 32)))
@@ -502,7 +502,7 @@ private lemma holderWith_rampSigmoidal_one : HolderWith 2 1 (rampSigmoidal 1) :=
     change (1 : ℝ) * (1 * (1 / 2)) ≤ 2
     norm_num)).holderWith
 
-/-- Counterexample to Theorem 4.1 (`\label{Thml}`, lines 533–581; Eq. (`\ref{11}`), line 569 of
+/-- Counterexample to Theorem 4.1 (lines 533–581; Eq. (28), line 569 of
 `AA_AK_MI_Fractal_2026.tex` in `arXiv:2505.06229v2`): for $\mu = 1$ on $[0, 1]$ with $N = 3$
 ($p = (0, 1/3, 2/3, 1)$) and variable scaling
 $\alpha_0(t) = \max(0, \min(1/6, 16(t - 1/32)))$, $\alpha_1 = \alpha_2 = 0$ satisfying
@@ -774,7 +774,7 @@ private lemma nnInterpEval_centerTent_mid (j : ℕ) :
     rw [hfilt, Finset.sum_pair hne]
   rw [hsplit]; dsimp only [n]; push_cast; ring
 
-/-- Counterexample to Theorem 4.2 (lines 583–601, Eq. (`\ref{110}`), line 597 of
+/-- Counterexample to Theorem 4.2 (lines 583–601, Eq. (31), line 597 of
 `AA_AK_MI_Fractal_2026.tex` in `arXiv:2505.06229v2`): for $\mu = 1$ on $[0, 1]$, ramp sigmoidal
 $\sigma \in \mathcal{A}(1)$, $f(x) = 1/2 - |x - 1/2| \in \mathcal{H}^{0,1}([0, 1])$, $N = 3$
 ($p = (0, 1/3, 2/3, 1)$), and $\alpha = (1/12, 0, 0)$ (so $M = 1/4 < 1$), for every
@@ -1056,7 +1056,7 @@ theorem counterexample_theorem4_2_holder_convergence :
 
 /-! ### 5. Non-uniform scaling counterexample in Theorem 5.1 -/
 
-/-- Counterexample to Theorem 5.1 (`\label{Thm5}`, lines 660–666 of `AA_AK_MI_Fractal_2026.tex`
+/-- Counterexample to Theorem 5.1 (lines 660–666 of `AA_AK_MI_Fractal_2026.tex`
 in `arXiv:2505.06229v2`): pointwise vertical contractivity $|\alpha_i(N)| < 1$ for every $N \ge 1$
 and $i \in \mathrm{Fin}\,N$, without a uniform contraction bound $\sup_{N,i} |\alpha_i(N)| \le
 \kappa < 1$, does not guarantee double-sequence uniform convergence $f_{n,N}^{\alpha(N)} \to f$

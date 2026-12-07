@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -19,7 +19,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 # Intra-Layer Schedule and Sequential Iteration Sample Spaces
 
 This module formalizes the mixed-radix intra-layer iteration schedule and sequential `Fin m → R`
-product-measure combinators for `arXiv:2505.08145v1` under standard Lean axioms.
+product-measure combinators for `arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -44,7 +44,7 @@ product-measure combinators for `arXiv:2505.08145v1` under standard Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory
 open scoped BigOperators
@@ -59,6 +59,7 @@ variable {N : ℕ}
 
 /-- Total number of local gradient updates $\prod_{m=0}^{N-1} \tau_m$ performed per device during
 one global round. -/
+@[expose]
 def totalLocalSteps (τ : Fin N → ℕ) : ℕ :=
   ∏ m : Fin N, τ m
 
@@ -77,6 +78,7 @@ theorem cast_totalLocalSteps_pos {τ : Fin N → ℕ} (hτ : ∀ m, 0 < τ m) :
   Nat.cast_pos.mpr (totalLocalSteps_pos hτ)
 
 /-- Prefix product $\prod_{m < k} \tau_m$ of iteration counts below layer `k`. -/
+@[expose]
 def prefixSteps (τ : Fin N → ℕ) (k : ℕ) : ℕ :=
   ∏ m ∈ Finset.univ.filter (fun m : Fin N ↦ m.val < k), τ m
 
@@ -116,6 +118,7 @@ theorem prefixSteps_pos {τ : Fin N → ℕ} (hτ : ∀ m, 0 < τ m) (k : ℕ) :
   Finset.prod_pos fun m _ ↦ hτ m
 
 /-- Tuple of intra-layer iteration indices $(t_0, \dots, t_{N-1})$ with $t_m < \tau_m$. -/
+@[expose]
 def IntraIndex (τ : Fin N → ℕ) : Type :=
   ∀ m : Fin N, Fin (τ m)
 
@@ -133,6 +136,7 @@ theorem card_intraIndex (τ : Fin N → ℕ) :
 
 /-- Mixed-radix linear index $\sum_{m=0}^{N-1} t_m \prod_{j < m} \tau_j$ of an intra-layer
 index tuple `idx`. -/
+@[expose]
 def lexIndex {τ : Fin N → ℕ} (idx : IntraIndex τ) : ℕ :=
   ∑ m : Fin N, (idx m).val * prefixSteps τ m.val
 
@@ -288,6 +292,7 @@ theorem lexIndex_injective {τ : Fin N → ℕ} :
     omega
 
 /-- Bijection between `IntraIndex τ` and `Fin (totalLocalSteps τ)` induced by `lexIndex`. -/
+@[expose]
 noncomputable def lexEquiv {τ : Fin N → ℕ} (hτ : ∀ m, 0 < τ m) :
     IntraIndex τ ≃ Fin (totalLocalSteps τ) :=
   let f : IntraIndex τ → Fin (totalLocalSteps τ) :=
@@ -348,6 +353,7 @@ abbrev LoopSample (R : Type u) (m : ℕ) : Type u :=
   Fin m → R
 
 /-- Product probability measure `Measure.pi (fun _ : Fin m ↦ μ)` on `LoopSample R m`. -/
+@[expose]
 noncomputable def loopSampleMeasure {R : Type u} [MeasurableSpace R]
     (μ : Measure R) (m : ℕ) : Measure (LoopSample R m) :=
   Measure.pi fun _ : Fin m ↦ μ
@@ -365,6 +371,7 @@ instance instIsProbabilityMeasureLoopSampleMeasure {R : Type u} [MeasurableSpace
 
 /-- Sequential state transition over `m` steps starting from `x₀ : α`, applying `stepFn (ω r)`
 in chronological order `r = 0, …, m - 1`. -/
+@[expose]
 def runLoopSteps {R : Type u} {α : Type v} (stepFn : R → α → α) :
     ∀ (m : ℕ), (Fin m → R) → α → α
   | 0, _, x₀ => x₀
@@ -392,6 +399,7 @@ theorem runLoopSteps_snoc {R : Type u} {α : Type v} (stepFn : R → α → α)
   simp [runLoopSteps_succ, Fin.snoc_last, Fin.init_snoc]
 
 /-- Prefix projection from `Fin m → R` to `Fin k → R` for `k ≤ m` via `Fin.castLE`. -/
+@[expose]
 def loopSamplePrefix {R : Type u} {k m : ℕ} (h : k ≤ m) (ω : Fin m → R) : Fin k → R :=
   fun j ↦ ω (Fin.castLE h j)
 
@@ -433,6 +441,7 @@ theorem measurable_loopSamplePrefix {R : Type u} [MeasurableSpace R] {k m : ℕ}
     Measurable (loopSamplePrefix (R := R) h) :=
   measurable_pi_iff.mpr fun j ↦ measurable_pi_apply (Fin.castLE h j)
 
+open TauCeti (measurePreserving_pi_comp_embedding) in
 /-- Pushing `loopSampleMeasure μ m` forward by `loopSamplePrefix h` yields `loopSampleMeasure μ k`.
 -/
 theorem measurePreserving_loopSamplePrefix {R : Type u} [MeasurableSpace R]
@@ -441,10 +450,12 @@ theorem measurePreserving_loopSamplePrefix {R : Type u} [MeasurableSpace R]
       (loopSampleMeasure μ m) (loopSampleMeasure μ k) := by
   have hfun : loopSamplePrefix (R := R) h = fun (ω : Fin m → R) (j : Fin k) ↦
       ω (Fin.castLEEmb h j) := rfl
+  refine ⟨measurable_loopSamplePrefix h, ?_⟩
   rw [hfun, loopSampleMeasure_def, loopSampleMeasure_def]
-  exact TauCeti.measurePreserving_pi_comp_embedding (fun _ : Fin m ↦ μ) (Fin.castLEEmb h)
+  exact (measurePreserving_pi_comp_embedding (fun _ : Fin m ↦ μ) (Fin.castLEEmb h)).map_eq
 
 /-- Extracting the `r`-th step randomness (`r < m`) from `ω : Fin m → R`. -/
+@[expose]
 def loopSampleStepAt {R : Type u} {m : ℕ} (r : ℕ) (hr : r < m) (ω : Fin m → R) : R :=
   ω ⟨r, hr⟩
 
@@ -525,6 +536,7 @@ theorem measurePreserving_init_prod_last {R : Type u} [MeasurableSpace R]
   · simp [loopSampleStepAt_apply, Fin.last]
 
 /-- Intermediate state after `k` steps (`k ≤ m`) of running `stepFn` along `ω : Fin m → R`. -/
+@[expose]
 def loopIntermediate {R : Type u} {α : Type v} (stepFn : R → α → α)
     {m : ℕ} (k : ℕ) (hk : k ≤ m) (ω : Fin m → R) (x₀ : α) : α :=
   runLoopSteps stepFn k (loopSamplePrefix hk ω) x₀

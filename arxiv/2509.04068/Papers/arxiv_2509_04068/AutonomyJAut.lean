@@ -13,12 +13,12 @@ module
 
 public import PaperLib.Combinatorics.AssociationScheme.JordanAut
 public import PaperLib.Combinatorics.AssociationScheme.RelCoherentConfig
-public import Papers.arxiv_2509_04068.AutonomyOrbitals
 
 import PaperLib.Combinatorics.AssociationScheme.JordanConfig
 import PaperLib.Combinatorics.AssociationScheme.Rainbow
 import PaperLib.Combinatorics.AssociationScheme.RainbowFusion
 import PaperLib.Combinatorics.AssociationScheme.ThinCoherentConfig
+import Papers.arxiv_2509_04068.AutonomyOrbitals
 import Mathlib.Data.Fintype.BigOperators
 
 /-!

@@ -1,5 +1,7 @@
 # Safe $L^2$ Stability and Imitation Learning for Boundary Control (`arXiv:2511.11997v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Imitation Learning with Safety and $L^2$ Stability Certificates for Boundary Control of Reaction–Diffusion PDEs* (`arXiv:2511.11997v1`).
 
 ## Source & Attribution

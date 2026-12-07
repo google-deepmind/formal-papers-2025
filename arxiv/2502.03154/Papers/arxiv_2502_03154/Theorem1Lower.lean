@@ -12,11 +12,13 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Log.Base
 public import Papers.arxiv_2502_03154.Defs
-public import Papers.arxiv_2502_03154.HeightAux
-public import Papers.arxiv_2502_03154.SeriesAux
+public import TauCeti.NumberTheory.Height.House
 
 import PaperLib.NumberTheory.Height.PolyEval
+import Papers.arxiv_2502_03154.HeightAux
+import Papers.arxiv_2502_03154.SeriesAux
 import Mathlib.Analysis.PSeries
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.SpecificLimits.Basic
 import TauCeti.NumberTheory.Height.Absolute
 import TauCeti.NumberTheory.Height.FiniteOrder
@@ -60,20 +62,21 @@ the growth, house, monotonicity, non-vanishing, and signed real-part hypotheses 
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 3):
-  -  (lines 363–444): `summable_norm_div_of_thm1_hyp`,
+  - Lemma 15 (`lem:lower bound 1`, lines 363–444): `summable_norm_div_of_thm1_hyp`,
     `norm_one_add_div_sq`, `norm_one_add_div_sign`, `partialProd_ne_tprod`,
     `norm_sub_partialProd_le`, `norm_sub_partialProd_ge`, `lemma_lower_bound_1`.
 
 ## Formalization notes
 
-- In  (`main.tex:128–144`) and  (`main.tex:363–392`),
-  the non-vanishing factor guard `α_n ≠ -b_n` (equivalently `1 + b_n / α_n ≠ 0`) is required; see
+- In Theorem 1 (`main.tex:128–144`) and Lemma 15 (`main.tex:363–392`), when `e = -1`, the
+  non-vanishing factor guard `α_n ≠ -b_n` (equivalently `1 + b_n / α_n ≠ 0`) is required (while
+  for `e = 1` it follows automatically from `(Re(α_n / b_n) + 1/2) ≥ 0` and `1 ≤ b_n`); see
   `Papers.arxiv_2502_03154.not_lemma_lower_bound_1_without_ne_neg` and
   `Papers.arxiv_2502_03154.not_thm_main1_without_ne_neg` in `Counterexamples.lean` and
   `Papers/arxiv_2502_03154/README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 
@@ -315,12 +318,27 @@ private lemma norm_partialProd_le_max_one_tprod {e : ℝ} (he : e = -1 ∨ e = 1
       (eventually_atTop.mpr ⟨N, fun _ hm ↦ monotone_norm_partialProd hb hα_ne hre hm⟩)
     exact hle.trans (le_max_right _ _)
 
-/-- Under the non-vanishing hypothesis `α_n ≠ -b_n` and the signed real-part hypothesis (strict
-infinitely often), every partial product `x_N` differs from the infinite product `x`. -/
+private lemma ne_neg_of_sign {e : ℝ} (he : e = -1 ∨ e = 1)
+    {b : ℕ → ℕ} {α : ℕ → ℂ}
+    (hb : ∀ n, 1 ≤ n → 1 ≤ b n)
+    (hne_neg : e = -1 → ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
+    (hre : ∀ n, 1 ≤ n → 0 ≤ ((α n / (b n : ℂ)).re + 1 / 2) * e)
+    (n : ℕ) (hn : 1 ≤ n) : α n ≠ -(b n : ℂ) := by
+  rcases he with rfl | rfl
+  · exact hne_neg rfl n hn
+  · intro heq
+    have hb_ne : (b n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.pos_iff_ne_zero.mp (hb n hn))
+    have h1 := hre n hn
+    rw [heq, neg_div, div_self hb_ne] at h1
+    norm_num at h1
+
+/-- Under the non-vanishing hypothesis `α_n ≠ -b_n` (when `e = -1`) and the signed real-part
+hypothesis (strict infinitely often), every partial product `x_N` differs from the infinite
+product `x`. -/
 theorem partialProd_ne_tprod {e : ℝ} (he : e = -1 ∨ e = 1)
     {b : ℕ → ℕ} {α : ℕ → ℂ}
     (hb : ∀ n, 1 ≤ n → 1 ≤ b n) (hα_ne : ∀ n, 1 ≤ n → α n ≠ 0)
-    (hne_neg : ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
+    (hne_neg : e = -1 → ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
     (hre : ∀ n, 1 ≤ n → 0 ≤ ((α n / (b n : ℂ)).re + 1 / 2) * e)
     (hre_io : ∀ M : ℕ, ∃ n, M ≤ n ∧ 1 ≤ n ∧ 0 < ((α n / (b n : ℂ)).re + 1 / 2) * e)
     (hmult : Multipliable (fun k : ℕ ↦ 1 + (b (k + 1) : ℂ) / α (k + 1))) (N : ℕ) :
@@ -329,7 +347,8 @@ theorem partialProd_ne_tprod {e : ℝ} (he : e = -1 ∨ e = 1)
   let xN : ℕ → ℂ := fun m ↦ ∏ n ∈ Finset.Icc 1 m, (1 + (b n : ℂ) / α n)
   have hxN_pos (m : ℕ) : 0 < ‖xN m‖ := norm_pos_iff.mpr <|
     Finset.prod_ne_zero_iff.mpr fun n hn ↦
-      one_add_div_ne_zero (hα_ne n (Finset.mem_Icc.mp hn).1) (hne_neg n (Finset.mem_Icc.mp hn).1)
+      one_add_div_ne_zero (hα_ne n (Finset.mem_Icc.mp hn).1)
+        (ne_neg_of_sign he hb hne_neg hre n (Finset.mem_Icc.mp hn).1)
   have hstep_eq (m : ℕ) (hm1 : 1 ≤ m) :
       ‖xN m‖ = ‖xN (m - 1)‖ * ‖1 + (b m : ℂ) / α m‖ := by
     have hm_eq : m - 1 + 1 = m := Nat.sub_add_cancel hm1
@@ -373,7 +392,7 @@ theorem partialProd_ne_tprod {e : ℝ} (he : e = -1 ∨ e = 1)
 theorem norm_sub_partialProd_le {e : ℝ} (he : e = -1 ∨ e = 1)
     {b : ℕ → ℕ} {α : ℕ → ℂ}
     (hb : ∀ n, 1 ≤ n → 1 ≤ b n) (hα_ne : ∀ n, 1 ≤ n → α n ≠ 0)
-    (hne_neg : ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
+    (hne_neg : e = -1 → ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
     (hre : ∀ n, 1 ≤ n → 0 ≤ ((α n / (b n : ℂ)).re + 1 / 2) * e)
     (hsum : Summable (fun k : ℕ ↦ ‖(b (k + 1) : ℂ) / α (k + 1)‖)) (N : ℕ) :
     ‖(∏' k : ℕ, (1 + (b (k + 1) : ℂ) / α (k + 1))) -
@@ -397,7 +416,8 @@ theorem norm_sub_partialProd_le {e : ℝ} (he : e = -1 ∨ e = 1)
       prod_mul_tprod_nat_add hmult N hshift
   have hxN_pos : 0 < ‖xN‖ := norm_pos_iff.mpr <|
     Finset.prod_ne_zero_iff.mpr fun n hn ↦
-      one_add_div_ne_zero (hα_ne n (Finset.mem_Icc.mp hn).1) (hne_neg n (Finset.mem_Icc.mp hn).1)
+      one_add_div_ne_zero (hα_ne n (Finset.mem_Icc.mp hn).1)
+        (ne_neg_of_sign he hb hne_neg hre n (Finset.mem_Icc.mp hn).1)
   obtain ⟨-, -, htail_le⟩ := norm_one_sub_tprod_one_add_le htail_sum
   set S : Set ℝ := (fun K : ℕ ↦ ∏ j ∈ Finset.Icc 1 (K - 1), ‖1 + tail j‖) '' Set.Ici 1
   have hCsup : sSup S ≤ max 1 ‖x‖ / ‖xN‖ := by
@@ -438,7 +458,7 @@ theorem norm_sub_partialProd_ge {D : ℕ} {ε a e : ℝ}
       TauCeti.house (α n) * (b n : ℝ) ≤ ‖α n‖ * (2 : ℝ) ^ ((Real.logb 2 ‖α n‖) ^ a))
     (hmono : ∀ n, 1 ≤ n → ‖α n‖ ≤ ‖α (n + 1)‖)
     (hgrow : ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n, n₀ ≤ n → (n : ℝ) ^ (1 + ε) < ‖α n‖)
-    (hα_ne : ∀ n, 1 ≤ n → α n ≠ 0) (hne_neg : ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
+    (hα_ne : ∀ n, 1 ≤ n → α n ≠ 0) (hne_neg : e = -1 → ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
     (hre : ∀ n, 1 ≤ n → 0 ≤ ((α n / (b n : ℂ)).re + 1 / 2) * e)
     (hre_io : ∀ M : ℕ, ∃ n, M ≤ n ∧ 1 ≤ n ∧ 0 < ((α n / (b n : ℂ)).re + 1 / 2) * e)
     (hdeg : algDeg (IntermediateField.adjoin ℚ (α '' Set.Ici 1))
@@ -614,9 +634,9 @@ theorem norm_sub_partialProd_ge {D : ℕ} {ε a e : ℝ}
 /-! ### Main lower bound divergence (`lem:lower bound 1`) -/
 
 /-- **Lemma 15 (`lem:lower bound 1`)**: Under the standing hypotheses of Theorem 1 (without the
-final root-divergence assumption) together with `α_n ≠ 0` and the non-vanishing factor guard
-`α_n ≠ -b_n`, if the infinite product `∏_{n=1}^∞ (1 + b_n / α_n)` has degree at most `D` over
-`ℚ(α_1, α_2, …)`, then
+final root-divergence assumption) together with `α_n ≠ 0` and the conditional non-vanishing factor
+guard `e = -1 → ∀ n ≥ 1, α_n ≠ -b_n`, if the infinite product `∏_{n=1}^∞ (1 + b_n / α_n)` has
+degree at most `D` over `ℚ(α_1, α_2, …)`, then
 `(2 ^ (N^2 * (log₂ ‖α_N‖)^a) * ∏_{n=1}^N ‖α_n‖) ^ (D * D_N) * ∑_{n > N} ‖b_n / α_n‖ → ∞`. -/
 theorem lemma_lower_bound_1 {D : ℕ} {ε a e : ℝ}
     (hD : 1 ≤ D) (hε : 0 < ε) (ha0 : 0 < a) (ha1 : a < 1) (he : e = -1 ∨ e = 1)
@@ -626,7 +646,7 @@ theorem lemma_lower_bound_1 {D : ℕ} {ε a e : ℝ}
       TauCeti.house (α n) * (b n : ℝ) ≤ ‖α n‖ * (2 : ℝ) ^ ((Real.logb 2 ‖α n‖) ^ a))
     (hmono : ∀ n, 1 ≤ n → ‖α n‖ ≤ ‖α (n + 1)‖)
     (hgrow : ∃ n₀ : ℕ, 1 ≤ n₀ ∧ ∀ n, n₀ ≤ n → (n : ℝ) ^ (1 + ε) < ‖α n‖)
-    (hα_ne : ∀ n, 1 ≤ n → α n ≠ 0) (hne_neg : ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
+    (hα_ne : ∀ n, 1 ≤ n → α n ≠ 0) (hne_neg : e = -1 → ∀ n, 1 ≤ n → α n ≠ -(b n : ℂ))
     (hre : ∀ n, 1 ≤ n → 0 ≤ ((α n / (b n : ℂ)).re + 1 / 2) * e)
     (hre_io : ∀ M : ℕ, ∃ n, M ≤ n ∧ 1 ≤ n ∧ 0 < ((α n / (b n : ℂ)).re + 1 / 2) * e)
     (hdeg : algDeg (IntermediateField.adjoin ℚ (α '' Set.Ici 1))

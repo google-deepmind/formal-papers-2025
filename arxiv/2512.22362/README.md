@@ -1,5 +1,7 @@
 # On the Number of Words of Length $N$ over a Three-Letter Alphabet
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Pablo Serra, *On the Number of Words of Length $N$ over a Three-Letter
 Alphabet* (`arXiv:2512.22362v3`).
 

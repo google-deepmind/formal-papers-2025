@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2510.24489v1`
+# Formalization of `arXiv:2510.24489v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 This file documents mathematical discrepancies found in the compiled LaTeX source of
-`arXiv:2510.24489v1` (*"Nonlinear forward-backward-half forward splitting with momentum for
+`arXiv:2510.24489v2` (*"Nonlinear forward-backward-half forward splitting with momentum for
 monotone inclusions"* by Liqian Qin, Yuchao Tang, and Jigen Peng; file
 `nonlinearFBHF20251028_1_.tex`). Each error below is accompanied
 by a machine-checked counterexample satisfying the source paper's standing assumptions and by
@@ -167,7 +169,7 @@ the corresponding amended theorem formalized in `Papers.arxiv_2510_24489`.
 - **Title**: *Nonlinear forward-backward-half forward splitting with momentum for monotone inclusions*
 - **Author(s)**: Liqian Qin, Yuchao Tang, Jigen Peng
 - **Copyright**: Copyright © 2025 Liqian Qin, Yuchao Tang, Jigen Peng (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.24489 (`arXiv:2510.24489`, pinned version `arXiv:2510.24489v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2510.24489 (`arXiv:2510.24489`, pinned version `arXiv:2510.24489v2`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -176,7 +178,7 @@ the corresponding amended theorem formalized in `Papers.arxiv_2510_24489`.
 
 This directory formalizes the mathematical definitions, lemmas, propositions, theorems, remarks,
 and operator-splitting applications of Liqian Qin, Yuchao Tang, and Jigen Peng, *"Nonlinear
-forward-backward-half forward splitting with momentum for monotone inclusions"* (`arXiv:2510.24489v1`,
+forward-backward-half forward splitting with momentum for monotone inclusions"* (`arXiv:2510.24489v2`,
 compiled source `nonlinearFBHF20251028_1_.tex`).
 
 - **Namespace**: `Papers.arxiv_2510_24489`
@@ -213,4 +215,4 @@ compiled source `nonlinearFBHF20251028_1_.tex`).
 | `Papers/arxiv_2510_24489/StochasticCounterexamples.lean` | Counterexamples to un-amended Lemma 4.1 (`λ > 1` and `λ ∈ [0, 1]` misplaced `γ L_k θ`) and un-amended Theorem 4.2 (`‖·‖²` vs `‖·‖_S²` and boundary `c = 0` rate) |
 | `Papers/arxiv_2510_24489/StochasticThm41Counterexample.lean` | Counterexample to un-amended Theorem 4.1 Lyapunov supermartingale descent (`E_1[Γ_2(0)] > Γ_1(0)` under exact Eq. (64)) |
 | `Papers/arxiv_2510_24489/StochasticLinearConvergence.lean` | Amended Theorem 4.2 (Eq. (66)) with exact third branch `c > 0` |
-| `## Formalization Notes` | Compiled `arXiv:2510.24489v1` formalization notes, disproofs, and amended theorem statements |
+| `## Formalization Notes` | Compiled `arXiv:2510.24489v2` formalization notes, disproofs, and amended theorem statements |

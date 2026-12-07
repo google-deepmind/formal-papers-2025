@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Henry D. Pfister, Oscar Sprumont, Gilles
-   Zémor, "From Bit to Block: Decoding on Erasure Channels", arXiv:2501.05748 (v1),
+   Zémor, "From Bit to Block: Decoding on Erasure Channels", arXiv:2501.05748 (v2),
    https://arxiv.org/abs/2501.05748. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,10 +19,10 @@ import Mathlib.LinearAlgebra.Dimension.RankNullity
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Literal Counterexamples and Non-Vacuity Witnesses (`arXiv:2501.05748v1`)
+# Literal Counterexamples and Non-Vacuity Witnesses (`arXiv:2501.05748v2`)
 
 This module formalizes literal refutations of the intrinsic-threshold statements in *From Bit to
-Block: Decoding on Erasure Channels* (`arXiv:2501.05748v1`) over canonical `TauCeti` and
+Block: Decoding on Erasure Channels* (`arXiv:2501.05748v2`) over canonical `TauCeti` and
 `PaperLib` carriers under standard Lean axioms, together with standing-hypothesis non-vacuity
 witnesses:
 

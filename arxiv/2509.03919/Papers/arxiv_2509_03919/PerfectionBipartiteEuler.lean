@@ -2,8 +2,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sudip Bera, Peter J. Cameron, "On the
    difference of the intersection power graph and the power graph of a finite group",
-   arXiv:2509.03919, https://arxiv.org/abs/2509.03919, DOI:
-   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2026 the author(s),
+   arXiv:2509.03919v2, https://arxiv.org/abs/2509.03919v2, DOI:
+   https://doi.org/10.1016/j.disc.2026.115387. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,11 +27,10 @@ import Papers.arxiv_2509_03919.PGroups
 # Perfectness, Bipartiteness, and Eulerian Properties of Difference Graphs
 
 This module formalizes Section 6 of S. Bera and P. J. Cameron, *"On the difference of the
-intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919`), on
+intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919v2`), on
 canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axioms:
 
-1. **Perfectness on finite nilpotent groups** (Theorem 6.1 `\label{t:nilp}`, Proposition 6.2
-   `\label{t:nilp_imperf}`, Lemma 6.3 `\label{t:nilp_imperf2}`, Lemma 6.4 `\label{t:cyc_perf}`):
+1. **Perfectness on finite nilpotent groups** (Theorem 6.1, Proposition 6.2, Lemma 6.3, Lemma 6.4):
    odd-hole imperfectness for $|\pi(G)| \ge 4$ (`not_isPerfect_diffGraph_of_isNilpotent_four_le`)
    and non-cyclic nilpotent groups with $|\pi(G)| = 3$
    (`not_isPerfect_diffGraph_of_isNilpotent_not_isCyclic`, together with the concrete
@@ -40,10 +39,10 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axio
    complete-tripartite cograph perfection and Bergeness on $\mathbb{Z}_{p_1 p_2 p_3}$
    (`isBerge_and_isPerfect_diffGraph_zmod_three_primes`,
    `isPerfect_diffGraph_of_isCyclic_card_eq_three_iff`, `isPerfect_diffGraph_of_isNilpotent_iff`).
-2. **Bipartiteness when $|\pi(Z(G))| \ge 2$** (Theorem 6.5 `\label{t:bip}`):
+2. **Bipartiteness when $|\pi(Z(G))| \ge 2$** (Theorem 6.5):
    non-cyclic triangle existence (`exists_triangle_diffGraph_of_two_le_center_not_isCyclic`) and
    full characterization `isBipartite_diffGraph_iff` ($G \cong \mathbb{Z}_{p^\alpha q}$).
-3. **Even-degree and Eulerian properties** (Theorem 6.6 `\label{t:euler}`):
+3. **Even-degree and Eulerian properties** (Theorem 6.6):
    `natCard_genSet_eq_totient`, `four_le_orderOf_of_mem_diffGraphVertex`,
    `even_natCard_neighborSet_diffGraph`, `even_degree_diffGraph`,
    `hasCycleDecomposition_diffGraph`, `exists_closed_isEulerian_diffGraph_of_connected`, and
@@ -71,13 +70,13 @@ canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers under standard Lean axio
 
 ## Formalization Notes
 
-1. **`\label{t:nilp_imperf2}` proof (line 964)**: The proof asserts that every non-cyclic
+1. **Lemma 6.3 proof (line 964)**: The proof asserts that every non-cyclic
    nilpotent group $G$ with $\lvert\pi(G)\rvert = 3$ has at least three cyclic subgroups of order
    $p_1$ for some $p_1 \in \pi(G)$, which fails on $Q_8 \times \mathbb{Z}_3 \times \mathbb{Z}_5$
    (`nilpotent_noncyclic_three_primes_subsingleton_primeOrderSubgroups`). The theorem
    statement itself holds via the Sylow $Q_8$ subgroup case
    (`not_isPerfect_diffGraph_of_isNilpotent_not_isCyclic`).
-2. **`\label{t:euler}` proof (lines 1082, 1092)**: The theorem statement ("$\mathcal{D}(G)$ is an
+2. **Theorem 6.6 proof (lines 1082, 1092)**: The theorem statement ("$\mathcal{D}(G)$ is an
    even graph") is true and formalized via `even_degree_diffGraph` and
    `hasCycleDecomposition_diffGraph`, whereas the proof prose conflates even degree with
    Eulerian connectedness (disconnected even difference graphs include $\mathbb{Z}_{pq}$, where

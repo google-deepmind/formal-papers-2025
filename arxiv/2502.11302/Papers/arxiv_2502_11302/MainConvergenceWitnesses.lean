@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -419,7 +419,7 @@ private def mcTauBarSeq : ℕ → ℝ := Nat.rec
     (mcDBarSeq (k + 1)))
 
 private lemma mc_bounded : AssumptionBounded mcP mcO 1 mcZSeq (fun _ ↦ 0) mcVBarSeq (fun _ ↦ 1) :=
-  { block_form := fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one, fun _ ↦ zero_lt_one,
+  { block_form := fun _ ↦ ⟨1, onesVec 2, Matrix.isSymm_one, fun _ ↦ by simp [onesVec_apply],
       mc_one_eq_hessianBlock⟩
     unique_sol_noisy := fun k ↦
       (existsUnique_perturbedNewtonSol_of_spd_null (mc_rank_noisy k) (fun w _ ↦ mc_spd_one w)).2 _ _
@@ -694,10 +694,20 @@ theorem exists_nonlinear_main_convergence_witness_fin2 :
       (∃ dSupS : ℝ, 0 < dSupS ∧ ∀ k : ℕ,
         (alphaMaxSeq k)⁻¹ ≤ max 1 (p.etaS⁻¹ * ‖primalS (dSeq k)‖) ∧
         max 1 (p.etaS⁻¹ * ‖primalS (dSeq k)‖) ≤ max 1 (p.etaS⁻¹ * dSupS)) := by
-  obtain ⟨Lg, LJ, hLg, hLJ, _, _, hpart1, hpart2⟩ :=
+  obtain ⟨⟨Lg, LJ, hLg, hLJ, hlipG, hlipJ⟩, hmain⟩ :=
     thm_main1 mc_err0 mc_bounded mc_sBounded mc_trialSeg mc_isAlgoRun
-  obtain ⟨k0, xiD, epsD, gSup, JSup, tauBar, hxiD, hepsD, hg, hJ, htau, hkTau, hdm, hcor, hk⟩ :=
+  obtain ⟨hpart1, hpart2⟩ := hmain Lg LJ hLJ.le hlipG hlipJ
+  obtain ⟨⟨k0, xiD, epsD, gSup, JSup, tauBar, hxiD, hepsD, hg, hJ, htau, hkTau, hdm, hcor⟩,
+      hpart2_all⟩ :=
     hpart2 mc_sigmaJ
+  have hk := hpart2_all k0 xiD epsD gSup JSup tauBar hxiD hkTau hdm
+    (fun j hj ↦ (hcor j hj).1) (fun j hj ↦ (hcor j hj).2.2.2.1)
+    (fun j hj ↦ (hcor j hj).2.2.2.2)
+  obtain ⟨⟨LgJ, LJJ, hLgJ, hLJJ, hlipGJ, hlipJJ⟩, hJcAll⟩ :=
+    thm_Jc mc_err0 mc_bounded mc_sBounded mc_trialSeg mc_isAlgoRun
+  obtain ⟨⟨xiThree, xiFour, h3, h4, hdmJ⟩, hJcInst⟩ :=
+    hJcAll LgJ LJJ hLJJ.le hlipGJ hlipJJ
+  have hkJc := hJcInst xiThree xiFour h3 h4 (fun k ↦ (hdmJ k).1) (fun k ↦ (hdmJ k).2)
   refine ⟨mcP, mcO, mcNoise, mcParams, 1, 0, mcX, mcZSeq, fun _ ↦ 0, mcDSeq,
     mcVBarSeq, mcUBarSeq, mcDBarSeq, fun _ ↦ 1, mcYSeq, mcYBarSeq,
     fun _ ↦ 1, fun _ ↦ 1, fun _ ↦ 1, mcTauBarSeq,
@@ -705,8 +715,8 @@ theorem exists_nonlinear_main_convergence_witness_fin2 :
     mc_err0, mc_trialSeg, mc_bounded, mc_sBounded, mc_sigmaJ,
     ⟨0, 0, le_rfl, mc_noiseLevel⟩, mc_isAlgoRun,
     ⟨Lg, LJ, k0, xiD, epsD, gSup, JSup, tauBar, hLg, hLJ, hxiD, hepsD, hg, hJ, htau, hkTau,
-      hpart1, hdm, hcor, hk⟩,
-    thm_Jc mc_err0 mc_bounded mc_sBounded mc_trialSeg mc_isAlgoRun,
+      hpart1, hdm, fun j hj ↦ ⟨(hcor j hj).1, (hcor j hj).2.1, (hcor j hj).2.2.1⟩, hk⟩,
+    ⟨LgJ, LJJ, xiThree, xiFour, hLgJ, hLJJ, h3, h4, hlipGJ, hlipJJ, hdmJ, hkJc⟩,
     exists_inv_alphaMaxSeq_le mc_err0 mc_bounded mc_sBounded mc_sigmaJ mc_isAlgoRun⟩
 
 end MainConvergenceWitness

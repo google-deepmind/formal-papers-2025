@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dominik Leib, Till Heller, Raphael Kühn,
    "Computing an optimal single machine schedule with sequence dependent setup times using
-   shortest path computations", arXiv:2507.20611 (v1), https://arxiv.org/abs/2507.20611v1.
+   shortest path computations", arXiv:2507.20611 (v2), https://arxiv.org/abs/2507.20611v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Layered Shortest-Path Graph and Path-to-Schedule Soundness
 
 Formalization of the layered card digraph `G = (V, E)` of Section 4 (`algorithm.tex`) from Leib,
-Heller, and Kühn (`arXiv:2507.20611v1`), together with its polynomial `O(kHat * N_0 * N_1)` vertex
+Heller, and Kühn (`arXiv:2507.20611v2`), together with its polynomial `O(kHat * N_0 * N_1)` vertex
 bound, arc-weight conservativity via `Quiver.IsConservativeWeight`, and forward path-to-schedule
 soundness.
 

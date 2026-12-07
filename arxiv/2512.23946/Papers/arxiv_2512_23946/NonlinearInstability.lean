@@ -16,9 +16,9 @@ public import Papers.arxiv_2512_23946.DifferenceEnergy
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 
 /-!
-# End-to-End Nonlinear Instability Theorem (`\label{ThmNonlinear}`)
+# End-to-End Nonlinear Instability Theorem (Theorem 2.2)
 
-Complete end-to-end PDE proof of Theorem 2.2 (`\label{ThmNonlinear}`) on the periodic 2D channel
+Complete end-to-end PDE proof of Theorem 2.2 on the periodic 2D channel
 slab $\Omega_L = 2\pi L \mathbb{T} \times (-1, 1)$:
 
 * `Papers.arxiv_2512_23946.nonlinear_instability_of_lt_muCritK`: for every $L > 0$,
@@ -42,13 +42,13 @@ slab $\Omega_L = 2\pi L \mathbb{T} \times (-1, 1)$:
 ## Source correspondence
 
 - Theorem 2.2 (`Navier-revision.tex`, `arXiv:2512.23946v2`,
-  `\label{ThmNonlinear}`, lines 284–294) and Section 4 (`lines 495–665`):
+  lines 284–294) and Section 4 (`lines 495–665`):
   `nonlinear_instability_of_lt_muCritK`, `nonlinear_instability_of_lt_muCrit`.
 
 ## Formalization notes
 
 - `nonlinear_instability_of_lt_muCritK` formalizes the fixed-period subcritical condition
-  $0 < \mu < \mu_c(1/L, \Xi)$ (`\eqref{mu-c}`), while `nonlinear_instability_of_lt_muCrit`
+  $0 < \mu < \mu_c(1/L, \Xi)$ (Eq. (1.3)), while `nonlinear_instability_of_lt_muCrit`
   handles $0 < \mu < \mu_c(\Xi)$ by choosing $L > 0$ sufficiently large via
   `tendsto_muCritK_nhdsGT`. Both establish the logarithmic escape-time upper bound
   $T^\delta \le C_T |\log \delta|$ for $\delta \in (0, \delta_0)$ ($\delta_0 \le e^{-1}$)
@@ -598,7 +598,7 @@ private lemma nonlinear_instability_raw {L μ : ℝ} {Ξ : ℝ × ℝ}
   dsimp [C₄, l2Norm, Tδ] at hsep
   linarith only [hsep]
 
-/-- **Theorem 2.2 (`\label{ThmNonlinear}`, lattice-fixed subcritical regime)**: for every
+/-- **Theorem 2.2 (lattice-fixed subcritical regime)**: for every
 horizontal period $L > 0$, slip parameters $\Xi = (\xi_-, \xi_+) \in \mathbb{R}^2$, and
 subcritical viscosity $0 < \mu < \mu_c(1/L, \Xi)$, there exist $\delta_0 \in (0, e^{-1}]$,
 $\varepsilon_0 > 0$, $m_0 > 0$ (independent of $\delta$), $C_T > 0$, a normalized perturbation
@@ -730,7 +730,7 @@ theorem nonlinear_instability_of_lt_muCritK {L μ : ℝ} {Ξ : ℝ × ℝ}
   · linarith only [hu1_0_h2, hu2_0_h2]
   · rw [hsub_eq]; dsimp [m₀]; linarith only [hsep_raw]
 
-/-- **Theorem 2.2 (`\label{ThmNonlinear}`)**: whenever $\Xi = (\xi_-, \xi_+) \in \mathbb{R}^2$
+/-- **Theorem 2.2**: whenever $\Xi = (\xi_-, \xi_+) \in \mathbb{R}^2$
 and $0 < \mu < \mu_c(\Xi)$, there exists a horizontal period $L > 0$ such that the trivial steady
 state $(0, 0)$ of the 2D periodic Navier–slip Navier–Stokes equations on
 $\Omega_L = 2\pi L \mathbb{T} \times (-1, 1)$ is nonlinearly unstable in $L^2(\Omega_L)$ with

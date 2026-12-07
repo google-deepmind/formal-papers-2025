@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Runfeng Liu and Qi Wang,
 "On the cross-correlation properties of large-size families of Costas arrays",
-arXiv:2506.12559 (v1), https://arxiv.org/abs/2506.12559.
+arXiv:2506.12559 (v2), https://arxiv.org/abs/2506.12559.
 Original paper copyright (c) 2025 Runfeng Liu and Qi Wang, licensed under Creative Commons
 Attribution 4.0 International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
@@ -29,7 +29,7 @@ public import Papers.arxiv_2506_12559.CharacterBounds
 # Cross-Correlation Bounds for $\mathcal{P}_p$, $\mathcal{PW}_p$, and $\mathcal{PW}_p^l$
 
 This module formalizes Section 4 (`\label{sec-pwp}`) of Runfeng Liu and Qi Wang, *On the
-cross-correlation properties of large-size families of Costas arrays* (`arXiv:2506.12559v1`,
+cross-correlation properties of large-size families of Costas arrays* (`arXiv:2506.12559v2`,
 `fca-rev.tex`):
 * Construction 7 & Lemma 5 (`powerExpWelchFamily`, `disjoint_expWelchFamily_powerPermFamily`,
   `card_powerExpWelchFamily`): the union family $\mathcal{PW}_p = \mathcal{W}_p \cup \mathcal{P}_p$,
@@ -67,7 +67,7 @@ cross-correlation properties of large-size families of Costas arrays* (`arXiv:25
 
 ## Source correspondence
 
-Section `\label{sec-pwp}` of `fca-rev.tex` (`arXiv:2506.12559v1`):
+Section `\label{sec-pwp}` of `fca-rev.tex` (`arXiv:2506.12559v2`):
 * Construction 7 (lines 537–543): `powerExpWelchFamily`, `card_powerExpWelchFamily`.
 * Lemma 5 (lines 546–560): `expWelchPerm_zero_ne_powerPerm`,
   `disjoint_expWelchFamily_powerPermFamily`.

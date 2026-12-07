@@ -23,7 +23,7 @@ $L^\infty$ Hardy-type uniqueness theorems directly for the Ornstein–Uhlenbeck 
 $e^{it\mathscr{L}}$ on $L^2(\mathbb{R}^m, d\gamma)$ from Sections 1 and 2 of Nicola Garofalo,
 *Dispersive equations with invariant measures* (`arXiv:2509.23466v1`), under standard Lean axioms:
 
-1. **Sharp Beckner dispersive inequality (`\label{P:disp}`, `\eqref{disp}`)**:
+1. **Sharp Beckner dispersive inequality (Proposition 1.4, Eq. (1.26))**:
    - `eLpNorm_bargmannPsi_ouUnitaryGroup_le_beckner` and
      `lpNorm_bargmannPsi_ouUnitaryGroup_le_beckner`: for $\varphi \in \mathscr{K}(\mathbb{R}^m)$,
      $t \notin \pi\mathbb{Z}$ ($\sin t \ne 0$), and $1 \le p \le 2$,
@@ -38,14 +38,13 @@ $e^{it\mathscr{L}}$ on $L^2(\mathbb{R}^m, d\gamma)$ from Sections 1 and 2 of Nic
      `prop_disp_gaussian_equality_counterexample`: strict inequality whenever $m \ge 1$,
      $1 \le p < 2$, $\Re \alpha > 0$, and $\Im \alpha \ne \frac{\cot t}{4}$ (witnessed at $m = 1$,
      $\alpha = 1$, $t = \pi/4$, $p = 1$).
-2. **$L^2(\mathbb{R}^m, d\gamma)$ Hardy uniqueness (`\label{P:main}`, `\eqref{L2}`)**:
+2. **$L^2(\mathbb{R}^m, d\gamma)$ Hardy uniqueness (Proposition 1.5, Eq. (1.29))**:
    `ouUnitaryGroup_eq_zero_of_gaussian_memLp` and
    `ouUnitaryGroup_eq_zero_of_gaussian_eLpNorm_add_lt_top`: if $m \ge 1$, $a, b > 0$,
    $a b \sin^2 s \ge 1/16$, and
    $\|e^{a|\cdot|^2} f_0\|_{L^2(d\gamma)} + \|e^{b|\cdot|^2} e^{is\mathscr{L}} f_0\|_{L^2(d\gamma)}
    < \infty$, then $f_0 = 0$ and $e^{it\mathscr{L}} f_0 = 0$ for all $t \in \mathbb{R}$.
-3. **$L^\infty$ Hardy uniqueness and critical characterization (`\label{P:main2}`,
-   `\eqref{Linfty}`)**:
+3. **$L^\infty$ Hardy uniqueness and critical characterization (Proposition 1.6, Eq. (1.30))**:
    - `ouUnitaryGroup_eq_zero_of_bargmannPsi_ae_bound_gt` and
      `ouUnitaryGroup_eq_zero_of_bargmannPsi_bound_gt`: supercritical uniqueness $f_0 = 0$ (and
      $e^{it\mathscr{L}} f_0 = 0$ for all $t$) when $m \ge 1$, $a, b > 0$, and
@@ -57,8 +56,7 @@ $e^{it\mathscr{L}}$ on $L^2(\mathbb{R}^m, d\gamma)$ from Sections 1 and 2 of Nic
 ## Source correspondence
 
 - `Schrodinger_OU.tex`, Sections 1 and 2, lines 529–570 and 737–832
-  (`\label{P:disp}`, `\eqref{disp}`, `\label{P:main}`, `\eqref{L2}`, `\label{P:main2}`,
-  `\eqref{Linfty}`).
+  (Propositions 1.4–1.6, Eqs. (1.26), (1.29), (1.30)).
 -/
 
 public section
@@ -138,7 +136,7 @@ theorem eLpNorm_bargmannPsi_ouUnitaryGroup_eq_fourier {m : ℕ}
       (intertwining_modulus_of_formula hs₀ (bargmannPsi_ouUnitaryGroup_of_mem_JPos hφ hs₀)) hr,
     ← abs_of_pos hsin_pos, hsin, hcot]
 
-/-! ### 2. Sharp Beckner Dispersive Inequality and Optimality (`\label{P:disp}`) -/
+/-! ### 2. Sharp Beckner Dispersive Inequality and Optimality (Proposition 1.4) -/
 
 /-- Sharp Beckner dispersive inequality for the Ornstein–Uhlenbeck unitary group $e^{it\mathscr{L}}$
 (`eLpNorm` formulation): for every $\varphi \in \mathscr{K}(\mathbb{R}^m)$, every $t \in \mathbb{R}$
@@ -345,7 +343,7 @@ theorem not_exists_const_dispersive_ouUnitaryGroup_gt_two {m : ℕ} (hm : 1 ≤ 
     (le_div_iff₀' hκ_pos).mpr hspec
   exact hdiv.trans_eq (by ring)
 
-/-! ### 3. $L^2(\mathbb{R}^m, d\gamma)$ Hardy Uniqueness (`\label{P:main}`) -/
+/-! ### 3. $L^2(\mathbb{R}^m, d\gamma)$ Hardy Uniqueness (Proposition 1.5) -/
 
 private lemma memLp_rexp_bargmannPsi_of_memLp_ouGaussian {m : ℕ} {a : ℝ}
     (f₀ : Lp ℂ 2 (ouGaussianMeasure m))
@@ -469,7 +467,7 @@ theorem ouUnitaryGroup_eq_zero_of_gaussian_memLp {m : ℕ} (hm : 1 ≤ m)
       (Lp.coeFn_zero ℂ 2 (ouGaussianMeasure m)).symm)
   exact ⟨hf₀_zero, fun t ↦ by rw [hf₀_zero, map_zero]⟩
 
-/-- Sum-of-`eLpNorm`s formulation (`\eqref{L2}`) of Gaussian-measure $L^2$ Hardy uniqueness for
+/-- Sum-of-`eLpNorm`s formulation (Eq. (1.29)) of Gaussian-measure $L^2$ Hardy uniqueness for
 $e^{it\mathscr{L}}$: if $m \ge 1$, $a, b > 0$, $a b \sin^2 s \ge 1/16$, and
 $\|e^{a|\cdot|^2} f_0\|_{L^2(d\gamma)} + \|e^{b|\cdot|^2} e^{is\mathscr{L}} f_0\|_{L^2(d\gamma)}
 < \infty$, then $f_0 = 0$ and $e^{it\mathscr{L}} f_0 = 0$ for all $t \in \mathbb{R}$. -/
@@ -493,7 +491,7 @@ theorem ouUnitaryGroup_eq_zero_of_gaussian_eLpNorm_add_lt_top {m : ℕ} (hm : 1 
     exact le_add_self.trans_lt hsum
   exact ouUnitaryGroup_eq_zero_of_gaussian_memLp hm ha hb hab hf₀ hfs
 
-/-! ### 4. $L^\infty$ Hardy Uniqueness and Critical Characterization (`\label{P:main2}`) -/
+/-! ### 4. $L^\infty$ Hardy Uniqueness and Critical Characterization (Proposition 1.6) -/
 
 private lemma integrable_bargmannPsi_of_ae_gaussian_bound {m : ℕ}
     (f₀ : Lp ℂ 2 (ouGaussianMeasure m)) {C a : ℝ} (ha : 0 < a)
@@ -585,7 +583,7 @@ theorem ouUnitaryGroup_eq_zero_of_bargmannPsi_ae_bound_gt {m : ℕ} (hm : 1 ≤ 
   exact ⟨hf₀_zero, fun t ↦ by rw [hf₀_zero, map_zero]⟩
 
 /-- Supercritical $L^\infty$ Hardy uniqueness for $e^{it\mathscr{L}}$ under pointwise Gaussian
-bounds (`\eqref{Linfty}`): on $\mathbb{R}^m$ ($m \ge 1$), if $C, a, b > 0$ and
+bounds (Eq. (1.30)): on $\mathbb{R}^m$ ($m \ge 1$), if $C, a, b > 0$ and
 $a b \sin^2 s > 1/16$, then any $f_0 \in L^2(\mathbb{R}^m, d\gamma)$ satisfying the pointwise
 estimates $\|e^{-|x|^2/4} f_0(x)\| \le C e^{-a|x|^2}$ and
 $\|e^{-|x|^2/4} (e^{is\mathscr{L}} f_0)(x)\| \le C e^{-b|x|^2}$ vanishes identically ($f_0 = 0$ and

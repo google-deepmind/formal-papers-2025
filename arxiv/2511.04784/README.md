@@ -1,5 +1,7 @@
 # Insights into Tail-Based and Order Statistics (`arXiv:2511.04784`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, finite-sample distributions, strong convergence laws, and asymptotic normality and ratio-distribution theorems in Hamidreza Maleki Almani, *"Insights into Tail-Based and Order Statistics"* (`arXiv:2511.04784`).
 
 ## Formalization Notes
@@ -67,7 +69,7 @@ The notes below record statement discrepancies identified while formalizing Hami
 - **Title**: *Insights into Tail-Based and Order Statistics*
 - **Author(s)**: Hamidreza Maleki Almani
 - **Copyright**: Copyright © 2025 Hamidreza Maleki Almani (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.04784 (`arXiv:2511.04784`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2511.04784 (`arXiv:2511.04784v1`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

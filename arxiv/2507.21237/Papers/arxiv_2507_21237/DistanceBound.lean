@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -18,7 +18,7 @@ import PaperLib.Combinatorics.Grid.BoundaryConnectivity
 # Minimum Distance Lower Bound for `(2,2)`-GB Codes via Toric Lattice Lifting
 
 This module formalizes Section 2 (`L525–558`) and Section 3 (`L560–846`) of Arnault, Gaborit,
-and Saussay (`arXiv:2507.21237v2`), establishing the fundamental Manhattan-norm lower bound on
+and Saussay (`arXiv:2507.21237v1`), establishing the fundamental Manhattan-norm lower bound on
 the minimum distance of weight-four Generalized Bicycle codes:
 
 - Lifting walks in the Cayley multigraph `cayleyMultigraph (ZMod n) 1 α` to walks in the integer

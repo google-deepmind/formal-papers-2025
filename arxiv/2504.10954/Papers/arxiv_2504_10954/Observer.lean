@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Irene Schimperna, Lea Bold, Karl Worthmann,
-   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v1),
+   "Offset-free Nonlinear MPC with Koopman-based Surrogate Models", arXiv:2504.10954 (v2),
    https://arxiv.org/abs/2504.10954. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Tactic
 Formalization of the state-space and lifted-space disturbance observers (Section 4.1, eq. (6)
 and Remark 2) and the unconditional observer convergence part of Theorem 1 (Section 4.2) of
 Irene Schimperna, Lea Bold, and Karl Worthmann, *"Offset-free Nonlinear MPC with Koopman-based
-Surrogate Models"* (`arXiv:2504.10954v1`), proved under standard Lean axioms.
+Surrogate Models"* (`arXiv:2504.10954v2`), proved under standard Lean axioms.
 
 ## Main declarations
 
@@ -329,7 +329,7 @@ theorem coordProjMatrix_liftedObserverPrediction_bilinearEDMD {n m M : ℕ}
     (coordProjMatrix_toEuclideanLin_dict hn hΨ)
     (fun y v ↦ bilinearEDMDSurrogate_def hn K₀ K Ψ y v) hd₀ k
 
-/-- **Remark 2 Subscript Discrepancy Witness**: on line 308 of `arXiv:2504.10954v1`, the lifted
+/-- **Remark 2 Subscript Discrepancy Witness**: on line 308 of `arXiv:2504.10954v2`, the lifted
 MPC prediction equation writes $\widehat{K}_{u(k)} z(k + i) + \hat{d}(k)$ with frozen control
 $u(k)$ instead of time-varying $u(k + i)$. For a 1D bilinear SafEDMD model ($n = 1, m = 1, M = 1$)
 with control sequence $u = (0, 1, \dots)$, the frozen-control update strictly disagrees with the

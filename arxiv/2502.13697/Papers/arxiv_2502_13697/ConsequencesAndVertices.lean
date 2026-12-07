@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anas Mifrani, Dominikus Noll, "Linear
    programming for finite-horizon vector-valued Markov decision processes", arXiv:2502.13697,
-   https://arxiv.org/abs/2502.13697v1, DOI: https://doi.org/10.61208/pjo-2025-028. Original paper
+   https://arxiv.org/abs/2502.13697v3, DOI: https://doi.org/10.61208/pjo-2025-028. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -80,7 +80,7 @@ Corresponds to Sections 5–6 of
 ## Formalization Notes
 
 All results are proved under standard Lean axioms. For the deterministic equivalence-class size at
-unreachable state-epoch pairs (`pjo-sample_1_.tex:1389-1390`, `arXiv:2502.13697v1`),
+unreachable state-epoch pairs (`pjo-sample_1_.tex:1389-1390`, `arXiv:2502.13697v3`),
 `card_equiv_detPolicies` and `card_other_equiv_detPolicies` prove
 `∏ p ∈ unreachPairs π, numActions p.2` (and `- 1`), replacing `(k_{s₁}-1)⋯(k_{s_r}-1)`
 (witness in `WeightRecovery.lean`; see `README.md`).

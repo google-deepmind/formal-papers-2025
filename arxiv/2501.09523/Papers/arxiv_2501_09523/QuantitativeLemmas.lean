@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulo Firmino, Laurentiu Leustean, "Rates
    of (T-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration",
-   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v1. Original paper copyright (c) 2025 the
+   arXiv:2501.09523, https://arxiv.org/abs/2501.09523v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Normed.Group.Basic
 
 This module formalizes Section 3 of Paulo Firmino and Laurențiu Leuștean, *Rates of
 (T-)asymptotic regularity of the generalized Krasnoselskii-Mann-type iteration*
-(`arXiv:2501.09523v1`), excluding the iterate bound `\label{lemma-upper-bound-xnz}` (which depends
+(`arXiv:2501.09523v2`), excluding the iterate bound `\label{lemma-upper-bound-xnz}` (which depends
 on the generalized Krasnoselskii-Mann iteration and is formalized in `LiminfModulus.lean`):
 
 - Upper bounds on partial sums and infinite sums of nonnegative series with a Cauchy modulus,

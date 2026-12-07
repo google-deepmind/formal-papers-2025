@@ -70,13 +70,11 @@ for two-stream diagonal RIS-assisted wiretap channels under standard Lean axioms
 
 ## Source correspondence
 
-* `arXiv:2501.18236v1`, `sections/5-Evaluation_of_Secrecy_Rate.tex` (`\label{Sec. Evaluation}`):
-  `\label{eq. Output Z}`, `\label{eq. Rs det}`, `\label{eq. independent noise}`,
-  `\label{eq. Op Problem}` (lines 4–41); `\label{eq. surrogate function}`,
-  `\label{eq. surrogate1}`, `\label{eq. surrogate2}`, `\label{eq. maximizer}`,
-  `\label{eq. ascent}`, `\label{eq. op KKT}`, `\label{Algorithm 1}` (lines 43–91, 189–200);
-  `\label{eq. Lagrangian}`, `\label{eq. constraint}`, `\label{eq. P1}`–`\label{eq. check2}`,
-  `\label{eq. taga'}`–`\label{eq. tagc'}`, `\label{eq. quadractic equation for P1}` (lines 92–186).
+* `arXiv:2501.18236v1`, `sections/5-Evaluation_of_Secrecy_Rate.tex:1-200` (Section 5):
+  Subsection 5.1, Eqs. (67)–(74) (`sections/5-Evaluation_of_Secrecy_Rate.tex:4-41`);
+  Subsection 5.2, Eqs. (80)–(84) and Algorithm 1 (`sections/5-Evaluation_of_Secrecy_Rate.tex:43-91,
+  189-200`); KKT Lagrangian, constraints, and closed-form equations, Eqs. (85)–(89)
+  (`sections/5-Evaluation_of_Secrecy_Rate.tex:92-186`).
   For formalization notes on Section 5.2 KKT conditions, see `README.md` (`## Formalization Notes`).
 -/
 
@@ -277,7 +275,11 @@ private lemma realTwoStreamMatrix_quadCov_conj (α₁ α₂ : ℂ) (P₁ P₂ N�
 private lemma posDef_awgnQuadCov {v₁ v₂ : ℝ} (hv₁ : 0 < v₁) (hv₂ : 0 < v₂) :
     (awgnQuadCov v₁ v₂).PosDef := by
   rw [awgnQuadCov_def, Matrix.posDef_diagonal_iff]
-  intro i; fin_cases i <;> simp <;> linarith
+  intro i; fin_cases i
+  · exact half_pos hv₁
+  · exact half_pos hv₁
+  · exact half_pos hv₂
+  · exact half_pos hv₂
 
 private lemma det_awgnQuadCov (v₁ v₂ : ℝ) :
     (awgnQuadCov v₁ v₂).det = (v₁ / 2) ^ 2 * (v₂ / 2) ^ 2 := by
@@ -417,7 +419,8 @@ theorem toReal_klDiv_awgnJointCov (α₁ α₂ : ℂ) {P₁ P₂ N₁ N₂ : ℝ
   have htr : ((awgnMarginalProdCov α₁ α₂ P₁ P₂ N₁ N₂)⁻¹ *
       awgnJointCov α₁ α₂ P₁ P₂ N₁ N₂).trace = 8 := by
     rw [hMinv, hJ_eq, Matrix.fromBlocks_multiply, hinvX', hinvY']
-    simp [Matrix.trace, Fintype.sum_sum_type]; norm_num
+    simp only [Matrix.trace, Matrix.diag_apply, Matrix.fromBlocks_apply₁₁,
+      Matrix.fromBlocks_apply₂₂, Fintype.sum_sum_type]; norm_num
   have hratio : (awgnMarginalProdCov α₁ α₂ P₁ P₂ N₁ N₂).det /
       (awgnJointCov α₁ α₂ P₁ P₂ N₁ N₂).det =
       ((1 + P₁ * ‖α₁‖ ^ 2 / N₁) * (1 + P₂ * ‖α₂‖ ^ 2 / N₂)) ^ 2 := by
@@ -520,12 +523,12 @@ def powerSimplex (P_t : ℝ) : Set (ℝ × ℝ) := {p | 0 ≤ p.1 ∧ 0 ≤ p.2 
 theorem powerSimplex_def (P_t : ℝ) :
     powerSimplex P_t = {p | 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ P_t} := by rfl
 
-@[simp] theorem mem_powerSimplex_iff {P_t : ℝ} {p : ℝ × ℝ} :
+theorem mem_powerSimplex_iff {P_t : ℝ} {p : ℝ × ℝ} :
     p ∈ powerSimplex P_t ↔ 0 ≤ p.1 ∧ 0 ≤ p.2 ∧ p.1 + p.2 ≤ P_t := by rfl
 
 /-- `powerSimplex P_t` is nonempty whenever `0 ≤ P_t`. -/
 theorem powerSimplex_nonempty {P_t : ℝ} (hPt : 0 ≤ P_t) : (powerSimplex P_t).Nonempty :=
-  ⟨(0, 0), by simp [hPt]⟩
+  ⟨(0, 0), mem_powerSimplex_iff.mpr ⟨le_rfl, le_rfl, by simpa using hPt⟩⟩
 
 /-- `powerSimplex P_t` is convex for every `P_t : ℝ`. -/
 theorem convex_powerSimplex (P_t : ℝ) : Convex ℝ (powerSimplex P_t) := by
@@ -1036,7 +1039,9 @@ theorem isMaxOn_mmSurrogate_iff_repairedKKT {d : ℕ} [NeZero d]
           by_cases h1 : P₂ = 0 <;> simp [actS, ν₂, f, h1]
         have ht2 : (if h : actS 2 then c (Sum.inl ⟨2, h⟩) * f (Sum.inl ⟨2, h⟩) (u₁, u₂, τ)
             else 0) = -lam * (u₁ + u₂) := by
-          by_cases h2 : P₁ + P₂ = P_t <;> simp [actS, lam, f, h2]; ring
+          by_cases h2 : P₁ + P₂ = P_t
+          · simp only [actS, lam, f, h2, ↓reduceDIte, linForm3_apply]; ring
+          · simp only [actS, lam, h2, ↓reduceDIte, zero_mul, neg_zero]
         rw [ht0, ht1, ht2]; ring
       have hright : (∑ x : {j : Fin d // T j P₁ P₂ = M P₁ P₂},
           c (Sum.inr x) * f (Sum.inr x) (u₁, u₂, τ)) =
@@ -1169,14 +1174,15 @@ theorem exists_counterexample_boundary_kkt_omitted_multipliers :
       ¬ ∃ lam : ℝ, 0 ≤ lam ∧
         μ₁ / (1 + 0 * μ₁) - β₁ 0 / (1 + β₁ 0 * 0) - lam = 0 := by
   dsimp only
-  have hmem : ((0 : ℝ), (3 / 4 : ℝ)) ∈ powerSimplex 10 := by simp; norm_num
+  have hmem : ((0 : ℝ), (3 / 4 : ℝ)) ∈ powerSimplex 10 :=
+    mem_powerSimplex_iff.mpr ⟨le_rfl, by norm_num, by norm_num⟩
   have hmax : IsMaxOn (fun p : ℝ × ℝ ↦ mmSurrogate (1 / 2) 4 ![2] ![1] 0 0 p.1 p.2)
       (powerSimplex 10) (0, 3 / 4) := by
     rw [isMaxOn_mmSurrogate_finOne_iff (by norm_num) (by norm_num) le_rfl le_rfl
       (by norm_num) (by norm_num) hmem]
     exact ⟨0, 3 / 2, 0, le_rfl, by norm_num, le_rfl, by norm_num, by norm_num,
       by norm_num, by norm_num, by norm_num⟩
-  refine ⟨by norm_num, by simp, hmem, hmax, ?_, ?_⟩
+  refine ⟨by norm_num, mem_powerSimplex_iff.mpr ⟨le_rfl, le_rfl, by norm_num⟩, hmem, hmax, ?_, ?_⟩
   · rintro ⟨p₁, p₂⟩ hp hne
     have hsup_one : ∀ f : Fin 1 → ℝ, Finset.univ.sup' Finset.univ_nonempty f = f 0 := fun f ↦
       le_antisymm (Finset.sup'_le _ _ fun j _ ↦ by fin_cases j; exact le_rfl)
@@ -1216,7 +1222,7 @@ theorem exists_counterexample_multiEve_reciprocal_max :
       ¬ IsMaxOn (fun p : ℝ × ℝ ↦ mmSurrogate μ₁ μ₂ β₁ β₂ 0 0 p.1 p.2)
           (powerSimplex 10) (3 / 4, 1 / 4) := by
   dsimp only
-  refine ⟨?_, ?_, ?_, by simp; norm_num, ?_⟩
+  refine ⟨?_, ?_, ?_, mem_powerSimplex_iff.mpr ⟨by norm_num, by norm_num, by norm_num⟩, ?_⟩
   · have h : Finset.univ.sup' Finset.univ_nonempty
         (fun j : Fin 2 ↦ (![(1 / 2 : ℝ), 1] j) / (1 + (![(1 / 2 : ℝ), 1] j) * 0)) = 1 := by
       apply le_antisymm
@@ -1243,7 +1249,7 @@ theorem exists_counterexample_multiEve_reciprocal_max :
     rw [h]; norm_num
   · rw [isMaxOn_mmSurrogate_iff_repairedKKT (by norm_num) (by norm_num) le_rfl le_rfl
       (fun j ↦ by fin_cases j <;> norm_num) (fun j ↦ by fin_cases j <;> norm_num)
-      (by simp; norm_num)]
+      (mem_powerSimplex_iff.mpr ⟨by norm_num, by norm_num, by norm_num⟩)]
     rintro ⟨lam, ν₁, ν₂, γ, _, _, _, _, hγ_sum, _, hs1, hs2, hcs, hc1, hc2⟩
     rw [Fin.sum_univ_two] at hγ_sum hs1 hs2
     simp only [Matrix.cons_val_zero, Matrix.cons_val_one] at hs1 hs2

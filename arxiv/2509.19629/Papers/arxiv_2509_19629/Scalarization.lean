@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Nahid Sultana, M. M. Rizvi, G. M. Wali Ullah,
 and Micah Nehring, "A Multiobjective Optimization Framework for Irrigation Water Allocation",
-arXiv:2509.19629, https://arxiv.org/abs/2509.19629v2. Original paper copyright (c) 2026 the authors,
+arXiv:2509.19629, https://arxiv.org/abs/2509.19629v3. Original paper copyright (c) 2026 the authors,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (Section 5 of CC BY 4.0, see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical models, statements, and proofs translated and formalized in Lean 4; no

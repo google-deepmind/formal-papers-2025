@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shohei Satake, "On cyclotomic
-   nearly-doubly-regular tournaments", arXiv:2502.12090v1, https://arxiv.org/abs/2502.12090v1.
+   nearly-doubly-regular tournaments", arXiv:2502.12090v2, https://arxiv.org/abs/2502.12090v2.
    Original paper copyright (c) 2025 Shohei Satake, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.LinearAlgebra.Matrix.Charpoly.Eigs
 # Character Sums, Quadratic Gauss Sums, and Canonical Spectrum of Cyclotomic Tournaments
 
 This module formalizes the character-theoretic and spectral arguments from Section 3 of
-Shohei Satake, *On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v1`):
+Shohei Satake, *On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v2`):
 
 1. **Character-sum norm identity for almost difference sets** (Lemma 11 `\label{lem:cha}`,
    `main.tex:239-247`):

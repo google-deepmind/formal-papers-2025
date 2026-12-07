@@ -1,5 +1,7 @@
 # Transordinal Fixed-Point Operators and Self-Referential Games (`arXiv:2507.16620`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Faruk Alpay and Hamdi Al Alakkad, *"Transordinal Fixed-Point Operators and Self-Referential Games: A Categorical Framework for Reflective Semantic Convergence"* (`arXiv:2507.16620`), verified strictly under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero megatheorem axioms.
 
 ## Scope and Verification Summary
@@ -8,27 +10,17 @@ This package formalizes all four definitions (Definitions 3.1–3.4) and audits 
 
 - **Definitions 3.1–3.4** are formalized on canonical upstream `Mathlib` category-theory and ordinal carriers (`CategoryTheory.Endofunctor.Algebra`, `CategoryTheory.Endofunctor.Coalgebra`, `CategoryTheory.SmallObject.SuccStruct`, `CategoryTheory.SmallObject.TransfiniteIteration`) and upstream `CslibFrontier` game-theory carriers (`Cslib.GameTheory.CostGame`, `CostGame.IsPureNash`, `CostGame.IsMixedNash`, `CostGame.exists_isMixedNash`, `CostGame.isMixedNash_single_iff`).
 - **Theorem 4.1** (`thm:transordinalfp`, `main.tex:171-179`) is proved in full under standard Lean axioms — including existence of the transordinal structure, initial `F`-algebra universal property, regular-cardinal ordinal bound `Θ ≤ κ`, the dual terminal `F`-coalgebra remark, and a transfinite (`Θ = ω`) joint non-vacuity witness — together with three compiling counterexamples establishing the necessity of three sharp clarifications in the source wording (documented in `## Formalization Notes`).
-- **Theorem 4.2** (`thm:reflectiveeq`, `main.tex:181-194`) does not hold in its stated generality under all standing and local hypotheses. We commit public disproof theorems under standard Lean axioms (paired with a joint non-vacuity witness) refuting existence when `W = ∅`, pure-strategy existence on 2×2 Matching Pennies, pure and mixed equilibrium uniqueness on 2×2 symmetric common-payoff Stag Hunt, and strict `< Θ` stabilization on `Θ = ω` (documented in `## Refuted Key Results` and `## Formalization Notes`). The sound categorical-to-game direction of Definition 3.4 (`main.tex:151`) is proved in `Papers.arxiv_2507_16620.adamekChain_convergentGame`.
+- **Theorem 4.2** (`thm:reflectiveeq`, `main.tex:181-194`) does not hold in its stated generality under all standing and local hypotheses. We commit public disproof theorems under standard Lean axioms (paired with a joint non-vacuity witness) refuting existence when `W = ∅`, pure-strategy existence on 2×2 Matching Pennies, pure and mixed equilibrium uniqueness on 2×2 symmetric common-payoff Stag Hunt, and strict `< Θ` stabilization on `Θ = ω` (documented in `## Formalization Notes`). The sound categorical-to-game direction of Definition 3.4 (`main.tex:151`) is proved in `Papers.arxiv_2507_16620.adamekChain_convergentGame`.
 
 ## Source & Attribution
 
 - **Title**: *Transordinal Fixed-Point Operators and Self-Referential Games: A Categorical Framework for Reflective Semantic Convergence*
 - **Author(s)**: Faruk Alpay, Hamdi Al Alakkad
 - **Copyright**: Copyright © 2025 Faruk Alpay, Hamdi Al Alakkad (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.16620 (`arXiv:2507.16620`)
+- **Source**: https://arxiv.org/abs/2507.16620 (`arXiv:2507.16620v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 4.2** (`main.tex:181-194`, `arXiv:2507.16620`) — formally refuted under all standing and local hypotheses (`Papers.arxiv_2507_16620.ReflectiveGameHypotheses`), with joint non-vacuity verified by `Papers.arxiv_2507_16620.reflectiveGameHypotheses_nonvacuous`:
-  - `Papers.arxiv_2507_16620.thm_reflectiveeq_uniqueness_false_stag_hunt` — refutes uniqueness of outcomes `o_α` and `o_Θ` (`main.tex:190`) in both pure and mixed strategies on constant 2×2 symmetric common-payoff Stag Hunt with agreement winning condition `W = {bothStag, bothHare}` (two reflective equilibria with distinct outcomes and strictly ranked payoffs `2 > 1` for both players at every stage `α ≤ Θ`).
-  - `Papers.arxiv_2507_16620.thm_reflectiveeq_existence_false_empty_win` — refutes existence (`main.tex:188`) in both pure and mixed strategies when `W = ∅` (hypothesis (1) holds vacuously while no profile satisfies `W`).
-  - `Papers.arxiv_2507_16620.thm_reflectiveeq_pure_existence_false_matching_pennies` — refutes pure-strategy existence without chance elements (`main.tex:136,188`) even for `W = Set.univ`, via constant 2×2 zero-sum Matching Pennies (which has mixed equilibria at every stage via `StageGame.exists_isMixedNash` but no pure Nash equilibrium).
-  - `Papers.arxiv_2507_16620.thm_reflectiveeq_stabilization_below_theta_false` — refutes the strict stabilization bound `∃ β < Θ, ∀ α ≥ β, M_α = M_β` (`main.tex:191`) on `Θ = ω` even when the reflective equilibrium is unique and `M_ω = ω` is a fixed point of `omegaSuccFunctor`.
-
-Downstream results not formalized (depend on refuted Theorem 4.2): `main.tex` contains no numbered downstream lemma, proposition, theorem, or corollary environments depending on Theorem 4.2; the informal bijection remark between `F^∞` and `o_Θ` (`main.tex:196`) is omitted because `o_Θ` need not exist or be unique in general (the sound one-way construction from a stabilized Adámek chain to a convergent reflective game is formalized in `Papers.arxiv_2507_16620.adamekChain_convergentGame`).
 
 ## Modules and Main Results
 
@@ -53,8 +45,10 @@ All observations below concern compiled statements in `main.tex` (`arXiv:2507.16
 
 ### 2. Refutation of Theorem 4.2 (`main.tex:181-194`)
 
-Under all three stated hypotheses of Theorem 4.2 (`ReflectiveGameHypotheses`, jointly inhabited on a non-degenerate transfinite game by `reflectiveGameHypotheses_nonvacuous`), three conclusions of Theorem 4.2 fail:
+Under all three stated hypotheses of Theorem 4.2 (`Papers.arxiv_2507_16620.ReflectiveGameHypotheses`, jointly inhabited on a non-degenerate transfinite game by `Papers.arxiv_2507_16620.reflectiveGameHypotheses_nonvacuous`), three conclusions of Theorem 4.2 fail:
 
 1. **Non-uniqueness of equilibrium outcomes (`main.tex:190, 219`)**: The proof sketch at `main.tex:219` assumes that if `o_β` yields a strictly higher payoff for Player `T` than `o'_β`, then Player `T` can unilaterally deviate from `(σ'_β, τ'_β)` to force outcome `o_β`. In two-player games this does not hold because outcomes depend jointly on both players' strategies. In the constant 2×2 symmetric common-payoff Stag Hunt game `stagHuntGame Θ` with agreement winning condition `W = {bothStag, bothHare}`, all hypotheses of Theorem 4.2 hold (with constant payoffs across stages), yet `(Stag, Stag)` and `(Hare, Hare)` both form pure and mixed reflective equilibria with distinct outcomes and strictly ranked payoffs (`2 > 1`) for both players at every stage `α ≤ Θ` (`Papers.arxiv_2507_16620.thm_reflectiveeq_uniqueness_false_stag_hunt`).
-2. **Non-existence without non-emptiness of `W` or mixed strategies (`main.tex:136, 188`)**: Hypothesis (1) (*"winning persists"*) holds vacuously when `W = ∅`, in which case neither pure nor mixed reflective equilibria exist even on a 1×1 game (`Papers.arxiv_2507_16620.thm_reflectiveeq_existence_false_empty_win`). Even with `W = Set.univ`, pure-strategy reflective equilibria (as suggested by *"possibly chance elements, though none are needed here"* at `main.tex:136`) fail to exist on constant 2×2 Matching Pennies, although mixed Nash equilibria exist at every stage by Nash's theorem (`Papers.arxiv_2507_16620.thm_reflectiveeq_pure_existence_false_matching_pennies`).
+2. **Non-existence without non-emptiness of `W` or mixed strategies (`main.tex:136, 188`)**: Hypothesis (1) (*"winning persists"*) holds vacuously when `W = ∅`, in which case neither pure nor mixed reflective equilibria exist even on a 1×1 game (`Papers.arxiv_2507_16620.thm_reflectiveeq_existence_false_empty_win`). Even with `W = Set.univ`, pure-strategy reflective equilibria (as suggested by *"possibly chance elements, though none are needed here"* at `main.tex:136`) fail to exist on constant 2×2 Matching Pennies, although mixed Nash equilibria exist at every stage by Nash's theorem via `StageGame.exists_isMixedNash` (`Papers.arxiv_2507_16620.thm_reflectiveeq_pure_existence_false_matching_pennies`).
 3. **Strict stabilization bound `β < Θ` (`main.tex:191`)**: Even when a reflective semantic game of length `Θ = ω` has a unique reflective equilibrium whose limit interpretation `M_ω = ω` is a fixed point of the one-step update functor `omegaSuccFunctor`, the strictly increasing chain `M_n = n` reaches `ω` only at `Θ = ω` and does not stabilize at any strictly earlier ordinal `β < ω` (`Papers.arxiv_2507_16620.thm_reflectiveeq_stabilization_below_theta_false`).
+
+Downstream results not formalized (depend on Theorem 4.2): `main.tex` contains no numbered downstream lemma, proposition, theorem, or corollary environments depending on Theorem 4.2; the informal bijection remark between `F^∞` and `o_Θ` (`main.tex:196`) is omitted because `o_Θ` need not exist or be unique in general (the sound one-way construction from a stabilized Adámek chain to a convergent reflective game is formalized in `Papers.arxiv_2507_16620.adamekChain_convergentGame`).

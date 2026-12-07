@@ -1,5 +1,7 @@
 # Formalization of *On the Analysis of Qualitative Nyquist Plots*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All notes below refer to the compiled LaTeX source `2024_Nyquist_Diagrams.tex` (`arXiv:2503.23805v1`). Each mathematical discrepancy is witnessed on explicit Hurwitz-stable rational transfer functions satisfying every standing assumption of Section 2 ($a_0 \neq 0$, $b_0 \neq 0$, $a_m \neq 0$, $b_n \neq 0$) in [`Errata.lean`](Papers/arxiv_2503_23805/Errata.lean).

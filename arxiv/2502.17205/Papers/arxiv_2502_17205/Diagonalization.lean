@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Global Riemann-Invariant Coordinate Inverse and Diagonalization (Lemma 4.1)
 
 This module formalizes the second half of Section 4.1 (`eq: selectedinvariants`–`Rtransformed`,
-Lemma 4.1 `\label{lemma}`) of Rahul Barthwal and Christian Rohde, *A hyperbolic model for two-layer
+Lemma 4.1) of Rahul Barthwal and Christian Rohde, *A hyperbolic model for two-layer
 thin film flow with a perfectly soluble anti-surfactant* (`arXiv:2502.17205`,
 DOI `10.1137/25m1736992`).
 

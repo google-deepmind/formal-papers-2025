@@ -54,7 +54,7 @@ pointwise second-order time derivative and spatial Laplacian bounds.
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_18633
 
@@ -68,7 +68,7 @@ noncomputable def timeCutoff (t : ℝ) : ℝ :=
   (Real.smoothTransition (2 - 2 * t)) ^ 3
 
 lemma timeCutoff_def (t : ℝ) :
-    timeCutoff t = (Real.smoothTransition (2 - 2 * t)) ^ 3 := rfl
+    timeCutoff t = (Real.smoothTransition (2 - 2 * t)) ^ 3 := by rfl
 
 /-- Smooth radial spatial cutoff $\phi(x) = \psi(2 - 2\|x\|)^3$, equal to $1$ for $\|x\| \le 1/2$
 and $0$ for $\|x\| \ge 1$. -/
@@ -76,21 +76,21 @@ noncomputable def spaceCutoff {n : ℕ} (x : Space n) : ℝ :=
   (Real.smoothTransition (2 - 2 * ‖x‖)) ^ 3
 
 lemma spaceCutoff_def {n : ℕ} (x : Space n) :
-    spaceCutoff x = (Real.smoothTransition (2 - 2 * ‖x‖)) ^ 3 := rfl
+    spaceCutoff x = (Real.smoothTransition (2 - 2 * ‖x‖)) ^ 3 := by rfl
 
 /-- Rescaled spacetime cutoff $\psi_R(t, x) = \eta(t/R)\phi(x/R)$. -/
 noncomputable def scaledSpacetimeCutoff {n : ℕ} (R t : ℝ) (x : Space n) : ℝ :=
   timeCutoff (t / R) * spaceCutoff ((R⁻¹) • x)
 
 lemma scaledSpacetimeCutoff_def {n : ℕ} (R t : ℝ) (x : Space n) :
-    scaledSpacetimeCutoff R t x = timeCutoff (t / R) * spaceCutoff ((R⁻¹) • x) := rfl
+    scaledSpacetimeCutoff R t x = timeCutoff (t / R) * spaceCutoff ((R⁻¹) • x) := by rfl
 
 /-- Power test function $\psi_R(t, x)^{p'}$. -/
 noncomputable def scaledSpacetimeCutoffPow {n : ℕ} (R p' t : ℝ) (x : Space n) : ℝ :=
   (scaledSpacetimeCutoff R t x) ^ p'
 
 lemma scaledSpacetimeCutoffPow_def {n : ℕ} (R p' t : ℝ) (x : Space n) :
-    scaledSpacetimeCutoffPow R p' t x = (scaledSpacetimeCutoff R t x) ^ p' := rfl
+    scaledSpacetimeCutoffPow R p' t x = (scaledSpacetimeCutoff R t x) ^ p' := by rfl
 
 /-- Auxiliary radial profile $\rho(r) = \psi(2 - 2\sqrt{r})$ on $\mathbb{R}$, identically equal to
 $1$ for $r \le 1/4$ and $0$ for $r \ge 1$. -/
@@ -465,7 +465,7 @@ theorem scaledSpacetimeCutoffPow_eq_one_on_half_box {n : ℕ} {R p' t : ℝ}
   simp [scaledSpacetimeCutoffPow, scaledSpacetimeCutoff, timeCutoff_eq_one_of_le ht',
     spaceCutoff_eq_one_of_norm_le hx']
 
-/-- Second-order temporal derivative estimate (`\eqref{Blow-Up-1000-t}`): for $p' > 1$, there is
+/-- Second-order temporal derivative estimate (equation `(2.8)`): for $p' > 1$, there is
 $C \ge 0$ independent of $R > 0$, $t \ge 0$, and $x \in \mathbb{R}^n$ such that
 $$|\partial_t^2 \psi_R^{p'}(t, x)| \le C R^{-2} \mathbf{1}_{[R/2, R]}(t)
   \mathbf{1}_{\overline{B(0, R)}}(x) \psi_R(t, x)^{p'-1}.$$ -/
@@ -574,7 +574,7 @@ theorem exists_bound_deriv2_t_scaledSpacetimeCutoffPow (n : ℕ) {p' : ℝ} (hp'
       simp [spaceCutoff_eq_zero_of_norm_ge hx1, Real.zero_rpow (by linarith : p' ≠ 0)]
     simp [hind_x, hA0]
 
-/-- Spatial Laplacian estimate (`\eqref{Blow-Up-1000-x}`): for $p' > 1$, there is $C \ge 0$
+/-- Spatial Laplacian estimate (equation `(2.9)`): for $p' > 1$, there is $C \ge 0$
 independent of $R > 0$, $t \ge 0$, and $x \in \mathbb{R}^n$ such that
 $$|\Delta \psi_R^{p'}(t, x)| \le C R^{-2} \mathbf{1}_{[0, R]}(t)
   \mathbf{1}_{\{R/2 \le |y| \le R\}}(x) \psi_R(t, x)^{p'-1}.$$ -/
@@ -720,7 +720,7 @@ noncomputable def compactTimeCutoff (t : ℝ) : ℝ :=
 
 lemma compactTimeCutoff_def (t : ℝ) :
     compactTimeCutoff t =
-      (Real.smoothTransition (2 + 2 * t) * Real.smoothTransition (2 - 2 * t)) ^ 3 := rfl
+      (Real.smoothTransition (2 + 2 * t) * Real.smoothTransition (2 - 2 * t)) ^ 3 := by rfl
 
 /-- Two-sided compactly supported spacetime cutoff on $\mathbb{R} \times \mathbb{R}^n$, agreeing
 identically with `scaledSpacetimeCutoff R t x` for $t \ge -R/2$. -/
@@ -729,7 +729,7 @@ noncomputable def compactScaledSpacetimeCutoff {n : ℕ} (R t : ℝ) (x : Space 
 
 lemma compactScaledSpacetimeCutoff_def {n : ℕ} (R t : ℝ) (x : Space n) :
     compactScaledSpacetimeCutoff R t x =
-      compactTimeCutoff (t / R) * spaceCutoff ((R⁻¹) • x) := rfl
+      compactTimeCutoff (t / R) * spaceCutoff ((R⁻¹) • x) := by rfl
 
 /-- Two-sided compactly supported $p'$-power test function on $\mathbb{R} \times \mathbb{R}^n$,
 agreeing identically with `scaledSpacetimeCutoffPow R p' t x` for $t \ge -R/2$. -/
@@ -738,7 +738,7 @@ noncomputable def compactScaledSpacetimeCutoffPow {n : ℕ} (R p' t : ℝ) (x : 
 
 lemma compactScaledSpacetimeCutoffPow_def {n : ℕ} (R p' t : ℝ) (x : Space n) :
     compactScaledSpacetimeCutoffPow R p' t x =
-      (compactScaledSpacetimeCutoff R t x) ^ p' := rfl
+      (compactScaledSpacetimeCutoff R t x) ^ p' := by rfl
 
 /-- For $t \ge -R/2$ and $R > 0$, `compactScaledSpacetimeCutoffPow` equals
 `scaledSpacetimeCutoffPow`. -/

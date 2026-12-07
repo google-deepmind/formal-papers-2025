@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Papers.arxiv_2501_01136.GroupRepSchur
 Formalizes the unitary-representation characterization and Maschke's theorem from Appendix IV
 (`Group Representation Theory`, `files/Appendix.tex:175-182, 218-224`) of Nikolaos Bousias,
 Stefanos Pertigkiozoglou, Kostas Daniilidis, and George Pappas, *Symmetries-enhanced Multi-Agent
-Reinforcement Learning*, `arXiv:2501.01136v1`, under standard Lean axioms (`propext`,
+Reinforcement Learning*, `arXiv:2501.01136v2`, under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 - Unitary representations via Hermitian inner-product preservation (`files/Appendix.tex:175-182`).
 - Maschke's complement lemma, categorical complete reducibility over `ℂ`, Burnside's
@@ -41,7 +41,7 @@ Reinforcement Learning*, `arXiv:2501.01136v1`, under standard Lean axioms (`prop
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`, `files/Appendix.tex:175-182, 218-224`:
+Corresponds to `arXiv:2501.01136v2`, `files/Appendix.tex:175-182, 218-224`:
 * `files/Appendix.tex:175-182`: `isUnitary_iff_hermitian_preserved`.
 * `files/Appendix.tex:218-224` (Maschke complement lemma and Theorem `Maschke`):
   `isUnit_card_iff_not_ringChar_dvd`, `maschke_exists_compl_subrepresentation`,

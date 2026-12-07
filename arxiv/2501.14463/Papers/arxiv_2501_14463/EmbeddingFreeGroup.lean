@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Free-Group Conveyor Belts and Proof of Main Theorem C
 
 This module formalizes Section 6.1 and Main Theorem C (`main.tex:231-236, 1694-1795`) of Barbieri,
-Carrasco-Vargas, and Rivera-Burgos (`arXiv:2501.14463v1`) under standard Lean axioms, together with
+Carrasco-Vargas, and Rivera-Burgos (`arXiv:2501.14463v2`) under standard Lean axioms, together with
 the reusable `EggConveyorLens` machinery shared with Section 6.2 (`EmbeddingNonamenable.lean`).
 
 ## Main declarations

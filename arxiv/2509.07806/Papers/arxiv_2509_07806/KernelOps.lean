@@ -25,20 +25,20 @@ positivity bounds for the synthetic benchmark targets defined in `Papers.arxiv_2
 ## Source correspondence
 
 `MainArXive.tex` (`arXiv:2509.07806v1`):
-* Section 2 (`\label{Preliminari}`, lines 233–269):
+* Section 2 (lines 233–269):
   `isotropicKernel_eq_sqrt_quadForm`, `nodalInterpolant_eval_node`.
-* Section 3 (`\label{2lfuse}`, lines 296–326):
+* Section 3 (lines 296–326):
   `posDef_shapeMatrix_iff_isUnit_det`, `sqrt_dotProduct_shapeMatrix_eq_norm`,
   `twoLayeredKernel_eq_norm`, `twoLayeredKernel_eq_isotropicKernel_one`,
   `pullbackKernel_isotropicKernel_one`, `kernelCollocMatrix_pullbackKernel`,
   `nodalInterpolant_pullbackKernel`, `nodalInterpolant_eq_fVec_dotProduct_inv_mulVec`.
-* Subsection 3.2 & Remark 3.1 (`\label{diag}`, lines 380–430): `norm_spectralFeatureMap_sub`,
+* Subsection 3.2 & Remark 3.1 (lines 380–430): `norm_spectralFeatureMap_sub`,
   `posSemidef_truncatedShapeMatrix`, `norm_reducedFeatureMap_sub`, `shapeMatrix_smul_one`,
   `twoLayeredKernel_smul_one`, `shapeMatrix_diagonal`,
   `norm_toEuclideanLin_diagonal_eq_coordPrefixProj`.
-* Remark 3.2 (`\label{remark_noise}`, lines 434–440): `posDef_ridgeMatrix`,
+* Remark 3.2 (lines 434–440): `posDef_ridgeMatrix`,
   `nodalInterpolant_smoothedData_eq_ridgePredictor`.
-* Section 4 (`\label{numerics}`, lines 454–473): `isCompact_unitCube`, `convex_unitCube`,
+* Section 4 (lines 454–473): `isCompact_unitCube`, `convex_unitCube`,
   `syntheticTargetF2_pos_of_mem_unitCube`.
 
 ## Formalization Notes

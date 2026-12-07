@@ -12,6 +12,8 @@ module
    preprint; no endorsement by the original authors is implied.
 -/
 
+public import PaperLib.Computability.Complexity.AsymptoticCostBound
+public import PaperLib.NumericalAnalysis.FastFourier.ArithmeticCircuit
 public import PaperLib.NumericalAnalysis.NeuralNetwork.PhysicsInformed
 public import PaperLib.NumericalAnalysis.Transformer.Architecture
 public import Mathlib.MeasureTheory.Integral.Bochner.Basic
@@ -51,7 +53,7 @@ encoder–decoder architecture from Sections 1, 2, 4.1, and 4.2 of Sebastian Sch
   `integral_mcLowRankSample_apply`, `integral_mcLowRankSample`.
 - **PILNO architecture, smoothness, complexity & parameter counts**: `PILNOArch`,
   `PILNOArch.ofSymmetric`, `PILNOArch.asymParamCount`, `PILNOArch.symmParamCount`,
-  `PILNOArch.symmParamCount_withoutLN`, `encodeLatentUpTo`, `encodeLatentUpTo_zero_apply`,
+  `PILNOArch.symmParamCountWithoutLN`, `encodeLatentUpTo`, `encodeLatentUpTo_zero_apply`,
   `encodeLatentUpTo_succ_apply`, `encodePILNO`, `encodePILNO_apply`, `psiFinalPILNO`,
   `decodePointPILNO`, `decodeCloudPILNO`, `evalPILNO`, `evalPILNOScalar`, `decodeCloudPILNO_apply`,
   `evalPILNO_eq_encode_decode`, `evalPILNO_eq_decoder_kernel_sum`, `contDiff_decodePointPILNO_tanh`,
@@ -59,7 +61,10 @@ encoder–decoder architecture from Sections 1, 2, 4.1, and 4.2 of Sebastian Sch
   `fderiv_evalPILNO_eq_fderiv_decodePoint`, `decodePointPILNO_congr_decoder`,
   `iteratedFDeriv_evalPILNO_eq_iteratedFDeriv_decodePoint`, `lowRankConvMulCount`,
   `denseConvMulCount`, `lowRankConvMulCount_lt_denseConvMulCount_iff`, `encoderKernelMulCount`,
-  `decoderKernelMulCount`, `encoderKernelMulCount_le`, `funcFittingPILNOArch`,
+  `decoderKernelMulCount`, `encoderKernelMulCount_le`, `mulGateCount`, `dotProdCircuit`,
+  `matMulCircuit`, `lowRankConvCircuit`, `denseConvCircuit`, `encoderKernelCircuit`,
+  `decoderKernelCircuit`, `costIsBigO_lowRankConvCircuit`, `costIsBigO_encoderKernelCircuit`,
+  `costIsBigO_decoderKernelCircuit`, `funcFittingPILNOArch`,
   `funcFittingPILNO_symmParamCount_eq`, `poissonPILNOArch`, `poissonPILNO_symmParamCount_eq`,
   `poissonPILNO_symmParamCount_ne_printed`, `poissonPILNO_symmParamCount_withoutLN_eq`,
   `poissonPILNO_symmParamCount_withoutLN_ne_printed`, `poissonPILNO_symmParamCount_mod_ten`,
@@ -67,17 +72,18 @@ encoder–decoder architecture from Sections 1, 2, 4.1, and 4.2 of Sebastian Sch
 
 ## Source correspondence
 From `main_arxiv.tex` (`arXiv:2509.07687v1`):
-- Section 1, `\eqref{eq:conv}`, `\eqref{eq:iter-scheme}`, `\eqref{eq:encdec}` (p. 2):
-  `scalarKernelOp`–`neuralOpReadout`, `evalPILNO_eq_encode_decode`.
-- Sections 1 & 2, low-rank kernels and `ψ_t = φ_t` (pp. 2–4):
+- Section 1 (`main_arxiv.tex:128–151`): `scalarKernelOp`–`neuralOpReadout`,
+  `evalPILNO_eq_encode_decode`.
+- Sections 1 & 2, low-rank kernels and `ψ_t = φ_t` (`main_arxiv.tex:140, 205–233`):
   `lowRankKernel`–`exists_lowRankKernel_ne_symmLowRankKernel`.
-- Section 2, `\eqref{eq:iter-scheme2}`, Eq. (5), `\eqref{eq:encoder}`, `\eqref{eq:decoder}`, and
-  complexity / derivative decoupling (pp. 3–4): `layerNormParamCount`–`encoderKernelMulCount_le`.
-- Sections 4, 4.1, and 4.2 (pp. 5–7): `PILNOArch.asymParamCount`, `PILNOArch.symmParamCount`,
-  `PILNOArch.symmParamCount_withoutLN`, `funcFittingPILNOArch`–`poissonPILNOArch_spec`.
+- Section 2, iterative scheme, Monte Carlo update, encoder/decoder (`main_arxiv.tex:202–235`):
+  `layerNormParamCount`–`costIsBigO_decoderKernelCircuit`.
+- Sections 4, 4.1, and 4.2 (`main_arxiv.tex:283–391`): `PILNOArch.asymParamCount`,
+  `PILNOArch.symmParamCount`, `PILNOArch.symmParamCountWithoutLN`,
+  `funcFittingPILNOArch`–`poissonPILNOArch_spec`.
 
 ## Formalization notes
-- **Section 4.2 trainable parameter count (`arXiv:2509.07687v1`, Section 4.2, p. 7)**:
+- **Section 4.2 trainable parameter count (`arXiv:2509.07687v1`, `main_arxiv.tex:342`)**:
   For the 2D scalar-to-scalar symmetric-kernel PILNO model (`S = 50, R = 200, T = 7`) with `𝓝₀`
   `[50, 50, 50]` (`5200`), `𝓝_t` `[50, 50]` (`5100`) + `LN_t` (`100`) for `t = 1, ..., 6`, shared
   `φ_t` `[50, 50, 50, 200]` (`15450`) for `t = 1, ..., 7`, and `𝓝_7` `[50, 10, 1]` (`3071`), the
@@ -89,7 +95,7 @@ From `main_arxiv.tex` (`arXiv:2509.07687v1`):
   `147623` (`poissonPILNO_symmParamCount_add_scalarAffine`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07687
 
@@ -109,11 +115,11 @@ noncomputable def scalarKernelOp (Ω : Set (EuclideanSpace ℝ (Fin d)))
 lemma scalarKernelOp_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    scalarKernelOp Ω k f x = ∫ y in Ω, k x y * f y := rfl
+    scalarKernelOp Ω k f x = ∫ y in Ω, k x y * f y  := by rfl
 @[simp, grind =] lemma scalarKernelOp_apply (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (f : EuclideanSpace ℝ (Fin d) → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    scalarKernelOp Ω k f x = ∫ y in Ω, k x y * f y := rfl
+    scalarKernelOp Ω k f x = ∫ y in Ω, k x y * f y  := by rfl
 
 /-- Additivity of `scalarKernelOp` in the input function under `IntegrableOn` guards. -/
 theorem scalarKernelOp_add (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -141,17 +147,17 @@ noncomputable def featureKernelOp (Ω : Set (EuclideanSpace ℝ (Fin d)))
 lemma featureKernelOp_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    featureKernelOp Ω k v x = fun s ↦ ∫ y in Ω, k x y * v y s := rfl
+    featureKernelOp Ω k v x = fun s ↦ ∫ y in Ω, k x y * v y s  := by rfl
 @[simp, grind =] lemma featureKernelOp_apply (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) (x : EuclideanSpace ℝ (Fin d)) (s : Fin S) :
-    featureKernelOp Ω k v x s = ∫ y in Ω, k x y * v y s := rfl
+    featureKernelOp Ω k v x s = ∫ y in Ω, k x y * v y s  := by rfl
 
 /-- Each coordinate of `featureKernelOp` agrees with `scalarKernelOp` on that feature channel. -/
 theorem featureKernelOp_eq_scalarKernelOp (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) (x : EuclideanSpace ℝ (Fin d)) (s : Fin S) :
-    featureKernelOp Ω k v x s = scalarKernelOp Ω k (fun y ↦ v y s) x := rfl
+    featureKernelOp Ω k v x s = scalarKernelOp Ω k (fun y ↦ v y s) x  := by rfl
 
 /-- Additivity of `featureKernelOp` in the latent feature field under `IntegrableOn` guards. -/
 theorem featureKernelOp_add (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -177,11 +183,11 @@ noncomputable def neuralOpStep (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ
 lemma neuralOpStep_def (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ)
     (W : Matrix (Fin S) (Fin S) ℝ) (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
-    neuralOpStep Ω σ W k v x = multidimAct σ (W.mulVec (v x) + featureKernelOp Ω k v x) := rfl
+    neuralOpStep Ω σ W k v x = multidimAct σ (W.mulVec (v x) + featureKernelOp Ω k v x)  := by rfl
 @[simp, grind =] lemma neuralOpStep_apply (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ)
     (W : Matrix (Fin S) (Fin S) ℝ) (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) (x : EuclideanSpace ℝ (Fin d)) (s : Fin S) :
-    neuralOpStep Ω σ W k v x s = σ ((W.mulVec (v x)) s + ∫ y in Ω, k x y * v y s) := rfl
+    neuralOpStep Ω σ W k v x s = σ ((W.mulVec (v x)) s + ∫ y in Ω, k x y * v y s)  := by rfl
 
 /-- `T`-layer iterative neural operator applying `neuralOpStep` across layers `0, ..., T - 1`. -/
 noncomputable def neuralOpIter (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ) :
@@ -195,14 +201,14 @@ noncomputable def neuralOpIter (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ
 @[simp, grind =] lemma neuralOpIter_zero (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ)
     (W : Fin 0 → Matrix (Fin S) (Fin S) ℝ)
     (k : Fin 0 → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
-    (v₀ : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) : neuralOpIter Ω σ W k v₀ = v₀ := rfl
+    (v₀ : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) : neuralOpIter Ω σ W k v₀ = v₀  := by rfl
 @[simp, grind =] lemma neuralOpIter_succ (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ)
     (W : Fin (T + 1) → Matrix (Fin S) (Fin S) ℝ)
     (k : Fin (T + 1) → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v₀ : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) :
     neuralOpIter Ω σ W k v₀ =
       neuralOpStep Ω σ (W (Fin.last T)) (k (Fin.last T))
-        (neuralOpIter Ω σ (fun t ↦ W t.castSucc) (fun t ↦ k t.castSucc) v₀) := rfl
+        (neuralOpIter Ω σ (fun t ↦ W t.castSucc) (fun t ↦ k t.castSucc) v₀)  := by rfl
 
 /-- Projected neural operator `x ↦ 𝓝_d(v_T(x))` applying `readout` pointwise to `neuralOpIter`. -/
 noncomputable def neuralOpReadout (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ)
@@ -216,13 +222,14 @@ lemma neuralOpReadout_def (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → 
     (k : Fin T → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (readout : ANNChain S d_out) (v₀ : EuclideanSpace ℝ (Fin d) → Fin S → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) :
-    neuralOpReadout Ω σ W k readout v₀ x = readout.realize σ (neuralOpIter Ω σ W k v₀ x) := rfl
+    neuralOpReadout Ω σ W k readout v₀ x = readout.realize σ (neuralOpIter Ω σ W k v₀ x)  := by rfl
 @[simp, grind =] lemma neuralOpReadout_apply (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ)
     (W : Fin T → Matrix (Fin S) (Fin S) ℝ)
     (k : Fin T → EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (readout : ANNChain S d_out) (v₀ : EuclideanSpace ℝ (Fin d) → Fin S → ℝ)
     (x : EuclideanSpace ℝ (Fin d)) (o : Fin d_out) :
-    neuralOpReadout Ω σ W k readout v₀ x o = readout.realize σ (neuralOpIter Ω σ W k v₀ x) o := rfl
+    neuralOpReadout Ω σ W k readout v₀ x o = readout.realize σ (neuralOpIter Ω σ W k v₀ x) o  := by
+  rfl
 
 end IntegralOperators
 
@@ -236,20 +243,20 @@ variable {d R S N : ℕ}
 def lowRankKernel (ψ φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ := dotProduct (ψ x) (φ y)
 lemma lowRankKernel_def (ψ φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ)
-    (x y : EuclideanSpace ℝ (Fin d)) : lowRankKernel ψ φ x y = dotProduct (ψ x) (φ y) := rfl
+    (x y : EuclideanSpace ℝ (Fin d)) : lowRankKernel ψ φ x y = dotProduct (ψ x) (φ y)  := by rfl
 @[simp, grind =] lemma lowRankKernel_apply (ψ φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ)
-    (x y : EuclideanSpace ℝ (Fin d)) : lowRankKernel ψ φ x y = dotProduct (ψ x) (φ y) := rfl
+    (x y : EuclideanSpace ℝ (Fin d)) : lowRankKernel ψ φ x y = dotProduct (ψ x) (φ y)  := by rfl
 /-- Explicit sum expansion `lowRankKernel ψ φ x y = ∑ r, ψ x r * φ y r`. -/
 lemma lowRankKernel_eq_sum (ψ φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ)
-    (x y : EuclideanSpace ℝ (Fin d)) : lowRankKernel ψ φ x y = ∑ r : Fin R, ψ x r * φ y r := rfl
+    (x y : EuclideanSpace ℝ (Fin d)) : lowRankKernel ψ φ x y = ∑ r : Fin R, ψ x r * φ y r  := by rfl
 
 /-- Symmetric low-rank kernel `k(x, y) = φ(x)ᵀ φ(y)` obtained by setting `ψ = φ`. -/
 def symmLowRankKernel (φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ)
     (x y : EuclideanSpace ℝ (Fin d)) : ℝ := lowRankKernel φ φ x y
 lemma symmLowRankKernel_def (φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ)
-    (x y : EuclideanSpace ℝ (Fin d)) : symmLowRankKernel φ x y = lowRankKernel φ φ x y := rfl
+    (x y : EuclideanSpace ℝ (Fin d)) : symmLowRankKernel φ x y = lowRankKernel φ φ x y  := by rfl
 @[simp, grind =] lemma symmLowRankKernel_apply (φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ)
-    (x y : EuclideanSpace ℝ (Fin d)) : symmLowRankKernel φ x y = dotProduct (φ x) (φ y) := rfl
+    (x y : EuclideanSpace ℝ (Fin d)) : symmLowRankKernel φ x y = dotProduct (φ x) (φ y)  := by rfl
 
 /-- Continuous `R × S` latent moment matrix `Z_{r, s} = ∫ y in Ω, φ y r * v y s`. -/
 noncomputable def continuousLatentMatrix (Ω : Set (EuclideanSpace ℝ (Fin d)))
@@ -257,11 +264,11 @@ noncomputable def continuousLatentMatrix (Ω : Set (EuclideanSpace ℝ (Fin d)))
     Matrix (Fin R) (Fin S) ℝ := Matrix.of fun r s ↦ ∫ y in Ω, φ y r * v y s
 lemma continuousLatentMatrix_def (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ) (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) :
-    continuousLatentMatrix Ω φ v = Matrix.of fun r s ↦ ∫ y in Ω, φ y r * v y s := rfl
+    continuousLatentMatrix Ω φ v = Matrix.of fun r s ↦ ∫ y in Ω, φ y r * v y s  := by rfl
 @[simp, grind =] lemma continuousLatentMatrix_apply (Ω : Set (EuclideanSpace ℝ (Fin d)))
     (φ : EuclideanSpace ℝ (Fin d) → Fin R → ℝ) (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ)
     (r : Fin R) (s : Fin S) :
-    continuousLatentMatrix Ω φ v r s = ∫ y in Ω, φ y r * v y s := rfl
+    continuousLatentMatrix Ω φ v r s = ∫ y in Ω, φ y r * v y s  := by rfl
 
 /-- Continuous low-rank integral factorization: when each product `y ↦ φ y r * v y s` is integrable
 on `Ω`, `featureKernelOp Ω (lowRankKernel ψ φ) v x = (continuousLatentMatrix Ω φ v)ᵀ *ᵥ ψ x`. -/
@@ -342,12 +349,12 @@ variable {d R S : ℕ}
 /-- Number of trainable scalar parameters `2 * S` stored in `LayerNormAffine S`. -/
 def layerNormParamCount {S : ℕ} (_ln : LayerNormAffine S) : ℕ := 2 * S
 @[simp, grind =] lemma layerNormParamCount_eq {S : ℕ} (ln : LayerNormAffine S) :
-    layerNormParamCount ln = 2 * S := rfl
+    layerNormParamCount ln = 2 * S  := by rfl
 
 /-- Canonical unit layer-normalization parameters with unit gain `1` and zero bias `0`. -/
 def unitLayerNorm (S : ℕ) : LayerNormAffine S := ⟨1, 0⟩
-@[simp, grind =] lemma gain_unitLayerNorm (S : ℕ) : (unitLayerNorm S).gain = 1 := rfl
-@[simp, grind =] lemma bias_unitLayerNorm (S : ℕ) : (unitLayerNorm S).bias = 0 := rfl
+@[simp, grind =] lemma gain_unitLayerNorm (S : ℕ) : (unitLayerNorm S).gain = 1  := by rfl
+@[simp, grind =] lemma bias_unitLayerNorm (S : ℕ) : (unitLayerNorm S).bias = 0  := by rfl
 
 /-- Constant-shift invariance of `LayerNormAffine.eval` under adding a uniform scalar `c` across
 channels (`0 < S`). -/
@@ -386,13 +393,13 @@ lemma continuousLNOStep_def (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ �
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) (x : EuclideanSpace ℝ (Fin d)) :
     continuousLNOStep Ω σ ε ln net k v x =
-      multidimAct σ (net.realize σ (ln.eval ε (v x + featureKernelOp Ω k v x))) := rfl
+      multidimAct σ (net.realize σ (ln.eval ε (v x + featureKernelOp Ω k v x)))  := by rfl
 @[simp, grind =] lemma continuousLNOStep_apply (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ)
     (ε : ℝ) (ln : LayerNormAffine S) (net : ANNChain S S)
     (k : EuclideanSpace ℝ (Fin d) → EuclideanSpace ℝ (Fin d) → ℝ)
     (v : EuclideanSpace ℝ (Fin d) → Fin S → ℝ) (x : EuclideanSpace ℝ (Fin d)) (s : Fin S) :
     continuousLNOStep Ω σ ε ln net k v x s =
-      σ (net.realize σ (ln.eval ε (v x + featureKernelOp Ω k v x)) s) := rfl
+      σ (net.realize σ (ln.eval ε (v x + featureKernelOp Ω k v x)) s)  := by rfl
 
 /-- Factorization of `continuousLNOStep` for `lowRankKernel ψ φ` via `continuousLatentMatrix`. -/
 theorem continuousLNOStep_lowRankKernel (Ω : Set (EuclideanSpace ℝ (Fin d))) (σ : ℝ → ℝ) (ε : ℝ)
@@ -417,9 +424,9 @@ variable {d N R S d' : ℕ}
 def evalCloud {α : Type*} (g : α → Fin d' → ℝ) (X : Fin N → α) : Matrix (Fin N) (Fin d') ℝ :=
   Matrix.of fun i j ↦ g (X i) j
 lemma evalCloud_def {α : Type*} (g : α → Fin d' → ℝ) (X : Fin N → α) :
-    evalCloud g X = Matrix.of fun i j ↦ g (X i) j := rfl
+    evalCloud g X = Matrix.of fun i j ↦ g (X i) j  := by rfl
 @[simp, grind =] lemma evalCloud_apply {α : Type*} (g : α → Fin d' → ℝ) (X : Fin N → α)
-    (i : Fin N) (j : Fin d') : evalCloud g X i j = g (X i) j := rfl
+    (i : Fin N) (j : Fin d') : evalCloud g X i j = g (X i) j  := by rfl
 
 /-- Pointwise-to-matrix Monte Carlo low-rank identity (`mulVec` form). -/
 theorem mcLowRank_sum_eq_mulVec (volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
@@ -447,10 +454,10 @@ noncomputable def mcLatentUpdateMatrix (volΩ : ℝ)
   V + (volΩ / (N : ℝ)) • (Ψ * (Φᵀ * V))
 lemma mcLatentUpdateMatrix_def (volΩ : ℝ)
     (Ψ Φ : Matrix (Fin N) (Fin R) ℝ) (V : Matrix (Fin N) (Fin S) ℝ) :
-    mcLatentUpdateMatrix volΩ Ψ Φ V = V + (volΩ / (N : ℝ)) • (Ψ * (Φᵀ * V)) := rfl
+    mcLatentUpdateMatrix volΩ Ψ Φ V = V + (volΩ / (N : ℝ)) • (Ψ * (Φᵀ * V))  := by rfl
 @[simp, grind =] lemma mcLatentUpdateMatrix_apply (volΩ : ℝ)
     (Ψ Φ : Matrix (Fin N) (Fin R) ℝ) (V : Matrix (Fin N) (Fin S) ℝ) (j : Fin N) (s : Fin S) :
-    mcLatentUpdateMatrix volΩ Ψ Φ V j s = V j s + (volΩ / (N : ℝ)) * (Ψ * (Φᵀ * V)) j s := rfl
+    mcLatentUpdateMatrix volΩ Ψ Φ V j s = V j s + (volΩ / (N : ℝ)) * (Ψ * (Φᵀ * V)) j s  := by rfl
 
 /-- Entrywise sensor-cloud update identity on `(ψ(X), φ(X), v(X))`. -/
 theorem mcLatentUpdateMatrix_evalCloud_apply (volΩ : ℝ)
@@ -465,7 +472,7 @@ noncomputable def uniformMeasureOn (Ω : Set (EuclideanSpace ℝ (Fin d))) :
     MeasureTheory.Measure (EuclideanSpace ℝ (Fin d)) :=
   (MeasureTheory.volume Ω)⁻¹ • MeasureTheory.volume.restrict Ω
 lemma uniformMeasureOn_def (Ω : Set (EuclideanSpace ℝ (Fin d))) :
-    uniformMeasureOn Ω = (MeasureTheory.volume Ω)⁻¹ • MeasureTheory.volume.restrict Ω := rfl
+    uniformMeasureOn Ω = (MeasureTheory.volume Ω)⁻¹ • MeasureTheory.volume.restrict Ω  := by rfl
 
 /-- When `Ω` has positive finite Lebesgue volume, `uniformMeasureOn Ω` is a probability measure. -/
 theorem isProbabilityMeasure_uniformMeasureOn {Ω : Set (EuclideanSpace ℝ (Fin d))}
@@ -547,20 +554,23 @@ structure PILNOArch (d d_in d_out S R T : ℕ) where
 namespace PILNOArch
 
 /-- Construct a symmetric-kernel PILNO architecture (`ψ_t = φ_t` for all `t : Fin T`). -/
-def ofSymmetric (embedChain : ANNChain d_in S) (latentLN : Fin (T - 1) → LayerNormAffine S)
-    (latentChain : Fin (T - 1) → ANNChain S S) (phiChain : Fin T → ANNChain d R)
-    (decoderChain : ANNChain S d_out) : PILNOArch d d_in d_out S R T :=
+@[expose] def ofSymmetric (embedChain : ANNChain d_in S)
+    (latentLN : Fin (T - 1) → LayerNormAffine S) (latentChain : Fin (T - 1) → ANNChain S S)
+    (phiChain : Fin T → ANNChain d R) (decoderChain : ANNChain S d_out) :
+    PILNOArch d d_in d_out S R T :=
   ⟨embedChain, latentLN, latentChain, phiChain, phiChain, decoderChain⟩
 section OfSymmetric
 variable (e : ANNChain d_in S) (ln : Fin (T - 1) → LayerNormAffine S)
   (lc : Fin (T - 1) → ANNChain S S) (pc : Fin T → ANNChain d R) (dc : ANNChain S d_out)
-@[simp, grind =] lemma embedChain_ofSymmetric : (ofSymmetric e ln lc pc dc).embedChain = e := rfl
-@[simp, grind =] lemma latentLN_ofSymmetric : (ofSymmetric e ln lc pc dc).latentLN = ln := rfl
-@[simp, grind =] lemma latentChain_ofSymmetric : (ofSymmetric e ln lc pc dc).latentChain = lc := rfl
-@[simp, grind =] lemma psiChain_ofSymmetric : (ofSymmetric e ln lc pc dc).psiChain = pc := rfl
-@[simp, grind =] lemma phiChain_ofSymmetric : (ofSymmetric e ln lc pc dc).phiChain = pc := rfl
+@[simp, grind =] lemma embedChain_ofSymmetric : (ofSymmetric e ln lc pc dc).embedChain = e  := by
+  rfl
+@[simp, grind =] lemma latentLN_ofSymmetric : (ofSymmetric e ln lc pc dc).latentLN = ln  := by rfl
+@[simp, grind =] lemma latentChain_ofSymmetric : (ofSymmetric e ln lc pc dc).latentChain = lc  := by
+  rfl
+@[simp, grind =] lemma psiChain_ofSymmetric : (ofSymmetric e ln lc pc dc).psiChain = pc  := by rfl
+@[simp, grind =] lemma phiChain_ofSymmetric : (ofSymmetric e ln lc pc dc).phiChain = pc  := by rfl
 @[simp, grind =] lemma decoderChain_ofSymmetric :
-    (ofSymmetric e ln lc pc dc).decoderChain = dc := rfl
+    (ofSymmetric e ln lc pc dc).decoderChain = dc  := by rfl
 end OfSymmetric
 
 /-- Total trainable scalar parameter count of an asymmetric-kernel `PILNOArch`. -/
@@ -574,7 +584,7 @@ lemma asymParamCount_def (arch : PILNOArch d d_in d_out S R T) :
       (∑ t : Fin (T - 1),
         (layerNormParamCount (arch.latentLN t) + (arch.latentChain t).paramCount)) +
       (∑ t : Fin T, ((arch.psiChain t).paramCount + (arch.phiChain t).paramCount)) +
-      arch.decoderChain.paramCount := rfl
+      arch.decoderChain.paramCount  := by rfl
 
 /-- Total trainable scalar parameter count of a symmetric-kernel `PILNOArch` sharing `ψ_t = φ_t`. -/
 def symmParamCount (arch : PILNOArch d d_in d_out S R T) : ℕ :=
@@ -585,27 +595,27 @@ lemma symmParamCount_def (arch : PILNOArch d d_in d_out S R T) :
     arch.symmParamCount = arch.embedChain.paramCount +
       (∑ t : Fin (T - 1),
         (layerNormParamCount (arch.latentLN t) + (arch.latentChain t).paramCount)) +
-      (∑ t : Fin T, (arch.phiChain t).paramCount) + arch.decoderChain.paramCount := rfl
+      (∑ t : Fin T, (arch.phiChain t).paramCount) + arch.decoderChain.paramCount  := by rfl
 
 /-- Total trainable scalar parameter count of a symmetric-kernel `PILNOArch` sharing `ψ_t = φ_t`,
 excluding affine layer-normalization parameters. -/
-def symmParamCount_withoutLN (arch : PILNOArch d d_in d_out S R T) : ℕ :=
+def symmParamCountWithoutLN (arch : PILNOArch d d_in d_out S R T) : ℕ :=
   arch.embedChain.paramCount + (∑ t : Fin (T - 1), (arch.latentChain t).paramCount) +
     (∑ t : Fin T, (arch.phiChain t).paramCount) + arch.decoderChain.paramCount
-lemma symmParamCount_withoutLN_def (arch : PILNOArch d d_in d_out S R T) :
-    arch.symmParamCount_withoutLN = arch.embedChain.paramCount +
+lemma symmParamCountWithoutLN_def (arch : PILNOArch d d_in d_out S R T) :
+    arch.symmParamCountWithoutLN = arch.embedChain.paramCount +
       (∑ t : Fin (T - 1), (arch.latentChain t).paramCount) +
-      (∑ t : Fin T, (arch.phiChain t).paramCount) + arch.decoderChain.paramCount := rfl
+      (∑ t : Fin T, (arch.phiChain t).paramCount) + arch.decoderChain.paramCount  := by rfl
 
 /-- The asymmetric parameter count equals `symmParamCount` plus the parameters of `psiChain`. -/
 theorem asymParamCount_eq_symmParamCount_add (arch : PILNOArch d d_in d_out S R T) :
     arch.asymParamCount = arch.symmParamCount + ∑ t : Fin T, (arch.psiChain t).paramCount := by
-  simp only [asymParamCount_def, symmParamCount_def, Finset.sum_add_distrib]; omega
+  simp only [asymParamCount_def arch, symmParamCount_def arch, Finset.sum_add_distrib]; omega
 
 /-- Parameter sharing in a symmetric kernel never exceeds the asymmetric parameter count. -/
 theorem symmParamCount_le_asymParamCount (arch : PILNOArch d d_in d_out S R T) :
     arch.symmParamCount ≤ arch.asymParamCount := by
-  rw [asymParamCount_eq_symmParamCount_add]; exact Nat.le_add_right _ _
+  rw [asymParamCount_eq_symmParamCount_add arch]; exact Nat.le_add_right _ _
 
 end PILNOArch
 
@@ -626,7 +636,7 @@ noncomputable def encodeLatentUpTo (arch : PILNOArch d d_in d_out S R T) (σ : �
     (ε volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (h0 : 0 ≤ T - 1) :
     encodeLatentUpTo arch σ ε volΩ X f 0 h0 =
-      evalCloud (fun x ↦ multidimAct σ (arch.embedChain.realize σ (f x))) X := rfl
+      evalCloud (fun x ↦ multidimAct σ (arch.embedChain.realize σ (f x))) X  := by rfl
 @[simp, grind =] lemma encodeLatentUpTo_succ (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
     (ε volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (k : ℕ) (hk : k + 1 ≤ T - 1) :
@@ -637,14 +647,14 @@ noncomputable def encodeLatentUpTo (arch : PILNOArch d d_in d_out S R T) (σ : �
       let H := mcLatentUpdateMatrix volΩ Ψ Φ V
       Matrix.of fun i s ↦
         multidimAct σ ((arch.latentChain ⟨k, hk⟩).realize σ
-          ((arch.latentLN ⟨k, hk⟩).eval ε (fun s' ↦ H i s'))) s := rfl
+          ((arch.latentLN ⟨k, hk⟩).eval ε (fun s' ↦ H i s'))) s  := by rfl
 
 /-- Entry `(i, s)` of the initial latent state `v_0(X)` equals `σ (𝓝₀(f(X_i)))_s`. -/
 theorem encodeLatentUpTo_zero_apply (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
     (ε volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (h0 : 0 ≤ T - 1) (i : Fin N) (s : Fin S) :
     encodeLatentUpTo arch σ ε volΩ X f 0 h0 i s =
-      σ (arch.embedChain.realize σ (f (X i)) s) := rfl
+      σ (arch.embedChain.realize σ (f (X i)) s)  := by rfl
 
 /-- Entry `(i, s)` of the latent encoder update `v_{k+1}(X)` coincides with the Monte Carlo
 low-rank kernel sum followed by `LN` and `𝓝_{k+1}`. -/
@@ -680,7 +690,7 @@ lemma encodePILNO_def (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ) (
       if hT : 0 < T then
         (evalCloud (fun x ↦ (arch.phiChain ⟨T - 1, by omega⟩).realize σ x.ofLp) X)ᵀ *
           encodeLatentUpTo arch σ ε volΩ X f (T - 1) le_rfl
-      else 0 := rfl
+      else 0  := by rfl
 @[simp, grind =] lemma encodePILNO_zero (arch : PILNOArch d d_in d_out S R 0) (σ : ℝ → ℝ)
     (ε volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) :
@@ -693,7 +703,7 @@ theorem encodePILNO_apply (arch : PILNOArch d d_in d_out S R T) (hT : 0 < T) (σ
     encodePILNO arch σ ε volΩ X f r s =
       ∑ i : Fin N, (arch.phiChain ⟨T - 1, by omega⟩).realize σ (X i).ofLp r *
         encodeLatentUpTo arch σ ε volΩ X f (T - 1) le_rfl i s := by
-  simp [encodePILNO_def, hT, Matrix.mul_apply]
+  simp [encodePILNO_def arch, hT, Matrix.mul_apply]
 
 /-- Final left kernel factor `ψ_T(y) ∈ ℝ^R` evaluated at `y ∈ ℝ^d` (`0` when `T = 0`). -/
 def psiFinalPILNO (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
@@ -702,7 +712,7 @@ def psiFinalPILNO (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
 lemma psiFinalPILNO_def (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
     psiFinalPILNO arch σ y =
-      if hT : 0 < T then (arch.psiChain ⟨T - 1, by omega⟩).realize σ y.ofLp else 0 := rfl
+      if hT : 0 < T then (arch.psiChain ⟨T - 1, by omega⟩).realize σ y.ofLp else 0  := by rfl
 @[simp, grind =] lemma psiFinalPILNO_of_pos (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
     (hT : 0 < T) (y : EuclideanSpace ℝ (Fin d)) :
     psiFinalPILNO arch σ y = (arch.psiChain ⟨T - 1, by omega⟩).realize σ y.ofLp := by
@@ -715,7 +725,7 @@ def decodePointPILNO (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
 lemma decodePointPILNO_def (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
     (Z : Matrix (Fin R) (Fin S) ℝ) (y : EuclideanSpace ℝ (Fin d)) :
     decodePointPILNO arch σ Z y =
-      arch.decoderChain.realize σ (Zᵀ.mulVec (psiFinalPILNO arch σ y)) := rfl
+      arch.decoderChain.realize σ (Zᵀ.mulVec (psiFinalPILNO arch σ y))  := by rfl
 
 /-- Target-cloud PILNO decoder `u_LNO(Y) = 𝓝_T(ψ_T(Y) * Z) ∈ ℝ^{M × d_out}`. -/
 def decodeCloudPILNO (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
@@ -727,7 +737,7 @@ lemma decodeCloudPILNO_def (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → �
     (Z : Matrix (Fin R) (Fin S) ℝ) (Y : Fin M → EuclideanSpace ℝ (Fin d)) :
     decodeCloudPILNO arch σ Z Y =
       let V_T := evalCloud (psiFinalPILNO arch σ) Y * Z
-      Matrix.of fun m o ↦ arch.decoderChain.realize σ (fun s ↦ V_T m s) o := rfl
+      Matrix.of fun m o ↦ arch.decoderChain.realize σ (fun s ↦ V_T m s) o  := by rfl
 /-- Each row `m` of `decodeCloudPILNO arch σ Z Y` equals `decodePointPILNO arch σ Z (Y m)`. -/
 @[simp, grind =] theorem decodeCloudPILNO_apply (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ)
     (Z : Matrix (Fin R) (Fin S) ℝ) (Y : Fin M → EuclideanSpace ℝ (Fin d)) (m : Fin M) :
@@ -746,7 +756,7 @@ lemma evalPILNO_def (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ) (ε
     (X : Fin N → EuclideanSpace ℝ (Fin d)) (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
     evalPILNO arch σ ε volΩ X f y =
-      decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f) y := rfl
+      decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f) y  := by rfl
 
 /-- Scalar-output specialization `u(y) ∈ ℝ` of `evalPILNO` when `d_out = 1`. -/
 noncomputable def evalPILNOScalar (arch : PILNOArch d d_in 1 S R T) (σ : ℝ → ℝ) (ε volΩ : ℝ)
@@ -755,12 +765,12 @@ noncomputable def evalPILNOScalar (arch : PILNOArch d d_in 1 S R T) (σ : ℝ �
 lemma evalPILNOScalar_def (arch : PILNOArch d d_in 1 S R T) (σ : ℝ → ℝ) (ε volΩ : ℝ)
     (X : Fin N → EuclideanSpace ℝ (Fin d)) (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ)
     (y : EuclideanSpace ℝ (Fin d)) :
-    evalPILNOScalar arch σ ε volΩ X f y = evalPILNO arch σ ε volΩ X f y 0 := rfl
+    evalPILNOScalar arch σ ε volΩ X f y = evalPILNO arch σ ε volΩ X f y 0  := by rfl
 @[simp, grind =] lemma evalPILNOScalar_apply (arch : PILNOArch d d_in 1 S R T) (σ : ℝ → ℝ)
     (ε volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
     evalPILNOScalar arch σ ε volΩ X f y =
-      decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f) y 0 := rfl
+      decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f) y 0  := by rfl
 
 /-- Encoder–decoder factorization (`Z = E(X, f)`, `u(y) = D(Z, y)`). -/
 theorem evalPILNO_eq_encode_decode (arch : PILNOArch d d_in d_out S R T) (σ : ℝ → ℝ) (ε volΩ : ℝ)
@@ -831,13 +841,13 @@ theorem fderiv_evalPILNO_eq_fderiv_decodePoint (arch : PILNOArch d d_in d_out S 
     (σ : ℝ → ℝ) (ε volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (y : EuclideanSpace ℝ (Fin d)) :
     fderiv ℝ (evalPILNO arch σ ε volΩ X f) y =
-      fderiv ℝ (decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f)) y := rfl
+      fderiv ℝ (decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f)) y  := by rfl
 /-- Higher-order spatial Fréchet derivatives of `evalPILNO` coincide with `decodePointPILNO`. -/
 theorem iteratedFDeriv_evalPILNO_eq_iteratedFDeriv_decodePoint (arch : PILNOArch d d_in d_out S R T)
     (σ : ℝ → ℝ) (ε volΩ : ℝ) (X : Fin N → EuclideanSpace ℝ (Fin d))
     (f : EuclideanSpace ℝ (Fin d) → Fin d_in → ℝ) (m : ℕ) (y : EuclideanSpace ℝ (Fin d)) :
     iteratedFDeriv ℝ m (evalPILNO arch σ ε volΩ X f) y =
-      iteratedFDeriv ℝ m (decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f)) y := rfl
+      iteratedFDeriv ℝ m (decodePointPILNO arch σ (encodePILNO arch σ ε volΩ X f)) y  := by rfl
 
 /-- Decoder-parameter localization: for fixed `Z`, `decodePointPILNO` depends solely on
 `decoderChain` and `psiChain` at layer `T - 1`, independent of all encoder parameters. -/
@@ -857,10 +867,10 @@ theorem decodePointPILNO_congr_decoder {arch₁ arch₂ : PILNOArch d d_in d_out
 
 /-- Scalar multiplication count `2 * N * R * S` of a low-rank update `Ψ * (Φᵀ * V)`. -/
 def lowRankConvMulCount (N R S : ℕ) : ℕ := 2 * N * R * S
-lemma lowRankConvMulCount_def (N R S : ℕ) : lowRankConvMulCount N R S = 2 * N * R * S := rfl
+lemma lowRankConvMulCount_def (N R S : ℕ) : lowRankConvMulCount N R S = 2 * N * R * S  := by rfl
 /-- Scalar multiplication count `N * N * S` of a dense `N × N` kernel product `K * V`. -/
 def denseConvMulCount (N S : ℕ) : ℕ := N * N * S
-lemma denseConvMulCount_def (N S : ℕ) : denseConvMulCount N S = N * N * S := rfl
+lemma denseConvMulCount_def (N S : ℕ) : denseConvMulCount N S = N * N * S  := by rfl
 
 /-- For `0 < N` and `0 < S`, `lowRankConvMulCount N R S < denseConvMulCount N S ↔ 2 * R < N`. -/
 theorem lowRankConvMulCount_lt_denseConvMulCount_iff (hN : 0 < N) (hS : 0 < S) :
@@ -872,10 +882,10 @@ theorem lowRankConvMulCount_lt_denseConvMulCount_iff (hN : 0 < N) (hS : 0 < S) :
 /-- Total kernel multiplication count `(2 * (T - 1) + 1) * N * R * S` of a `T`-layer encoder. -/
 def encoderKernelMulCount (N R S T : ℕ) : ℕ := (2 * (T - 1) + 1) * N * R * S
 lemma encoderKernelMulCount_def (N R S T : ℕ) :
-    encoderKernelMulCount N R S T = (2 * (T - 1) + 1) * N * R * S := rfl
+    encoderKernelMulCount N R S T = (2 * (T - 1) + 1) * N * R * S  := by rfl
 /-- Total kernel multiplication count `M * R * S` of decoding `M` target points. -/
 def decoderKernelMulCount (M R S : ℕ) : ℕ := M * R * S
-lemma decoderKernelMulCount_def (M R S : ℕ) : decoderKernelMulCount M R S = M * R * S := rfl
+lemma decoderKernelMulCount_def (M R S : ℕ) : decoderKernelMulCount M R S = M * R * S  := by rfl
 
 /-- Exact linearity (additivity) of `encoderKernelMulCount` in the sensor-point count `N`. -/
 theorem encoderKernelMulCount_add_points (N₁ N₂ R S T : ℕ) :
@@ -893,6 +903,472 @@ theorem encoderKernelMulCount_le (hT : 1 ≤ T) :
   rw [encoderKernelMulCount_def]
   have hcoef : 2 * (T - 1) + 1 ≤ 2 * T := by omega
   simpa only [mul_assoc] using Nat.mul_le_mul_right (N * R * S) hcoef
+
+/-! #### Certified Arithmetic-Circuit Execution Model and Asymptotic Scaling -/
+
+/-- Exact multiplication-gate count of a straight-line arithmetic circuit `C`. -/
+def mulGateCount {K α β : Type*} (C : NumericalAnalysis.ArithmeticCircuit K α β) : ℕ :=
+  ∑ g : Fin C.size, if (C.gates g).op = .mul then 1 else 0
+
+lemma mulGateCount_le_size {K α β : Type*} (C : NumericalAnalysis.ArithmeticCircuit K α β) :
+    mulGateCount C ≤ C.size :=
+  (Finset.sum_le_sum (s := Finset.univ)
+    (f := fun g : Fin C.size ↦ if (C.gates g).op = .mul then 1 else 0)
+    (g := fun _ ↦ 1) fun _ _ ↦ by split_ifs <;> omega).trans_eq (by simp)
+
+@[simp] lemma mulGateCount_wireMap (K α β : Type*) (f : β → K ⊕ α) :
+    mulGateCount (NumericalAnalysis.ArithmeticCircuit.wireMap K α β f) = 0 := by simp [mulGateCount]
+
+@[simp] lemma mulGateCount_mapInput {K α β γ : Type*}
+    (C : NumericalAnalysis.ArithmeticCircuit K α β) (f : α → γ) :
+    mulGateCount (C.mapInput f) = mulGateCount C  := by rfl
+
+@[simp] lemma mulGateCount_reindexOutput {K α β γ : Type*}
+    (C : NumericalAnalysis.ArithmeticCircuit K α β) (g : γ → β) :
+    mulGateCount (C.reindexOutput g) = mulGateCount C  := by rfl
+
+lemma mulGateCount_comp {K α β γ : Type*} (C₂ : NumericalAnalysis.ArithmeticCircuit K β γ)
+    (C₁ : NumericalAnalysis.ArithmeticCircuit K α β) :
+    mulGateCount (C₂.comp C₁) = mulGateCount C₁ + mulGateCount C₂ := by
+  unfold mulGateCount
+  refine (Fin.sum_univ_add (a := C₁.size) (b := C₂.size) fun g ↦
+    if ((C₂.comp C₁).gates g).op = .mul then 1 else 0).trans ?_
+  congr 1 <;> refine Finset.sum_congr rfl fun i _ ↦ ?_
+  · suffices h : ((C₂.comp C₁).gates (Fin.castAdd C₂.size i)).op = (C₁.gates i).op by rw [h]
+    dsimp only [NumericalAnalysis.ArithmeticCircuit.comp]; split_ifs with hk
+    · rfl
+    · exfalso; simp [i.isLt] at hk
+  · suffices h : ((C₂.comp C₁).gates (Fin.natAdd C₁.size i)).op = (C₂.gates i).op by rw [h]
+    dsimp only [NumericalAnalysis.ArithmeticCircuit.comp]; split_ifs with hk
+    · exfalso; simp at hk
+    · simp only [NumericalAnalysis.ArithmeticGate.castLE_op,
+        NumericalAnalysis.ArithmeticGate.substGate_op]
+      exact congrArg (fun g ↦ (C₂.gates g).op) (Fin.ext (by simp) :
+        (⟨(Fin.natAdd C₁.size i).val - C₁.size, _⟩ : Fin C₂.size) = i)
+
+lemma mulGateCount_prod {K α β₁ β₂ : Type*} (C₁ : NumericalAnalysis.ArithmeticCircuit K α β₁)
+    (C₂ : NumericalAnalysis.ArithmeticCircuit K α β₂) :
+    mulGateCount (C₁.prod C₂) = mulGateCount C₁ + mulGateCount C₂ := by
+  unfold mulGateCount
+  refine (Fin.sum_univ_add (a := C₁.size) (b := C₂.size) fun g ↦
+    if ((C₁.prod C₂).gates g).op = .mul then 1 else 0).trans ?_
+  congr 1 <;> refine Finset.sum_congr rfl fun i _ ↦ ?_
+  · suffices h : ((C₁.prod C₂).gates (Fin.castAdd C₂.size i)).op = (C₁.gates i).op by rw [h]
+    dsimp only [NumericalAnalysis.ArithmeticCircuit.prod]; split_ifs with hk
+    · rfl
+    · exfalso; simp [i.isLt] at hk
+  · suffices h : ((C₁.prod C₂).gates (Fin.natAdd C₁.size i)).op = (C₂.gates i).op by rw [h]
+    dsimp only [NumericalAnalysis.ArithmeticCircuit.prod]; split_ifs with hk
+    · exfalso; simp at hk
+    · simp only [NumericalAnalysis.ArithmeticGate.castLE_op,
+        NumericalAnalysis.ArithmeticGate.shiftGates_op]
+      exact congrArg (fun g ↦ (C₂.gates g).op) (Fin.ext (by simp) :
+        (⟨(Fin.natAdd C₁.size i).val - C₁.size, _⟩ : Fin C₂.size) = i)
+
+lemma mulGateCount_finPi {K α β : Type*} (m : ℕ)
+    (C : Fin m → NumericalAnalysis.ArithmeticCircuit K α β) :
+    mulGateCount (NumericalAnalysis.ArithmeticCircuit.finPi m C) =
+      ∑ i : Fin m, mulGateCount (C i) := by
+  induction m with
+  | zero => rfl
+  | succ m ih =>
+    change mulGateCount ((NumericalAnalysis.ArithmeticCircuit.finPi m (fun i ↦ C i.castSucc)).prod
+      (C (Fin.last m))) = _
+    rw [mulGateCount_prod, ih, Fin.sum_univ_castSucc]
+
+/-- Straight-line arithmetic circuit computing `∑ j, a_j * b_j` (`size = k + (k - 1)`). -/
+noncomputable def dotProdCircuit (k : ℕ) :
+    NumericalAnalysis.ArithmeticCircuit ℝ (Fin k ⊕ Fin k) Unit where
+  size := k + (k - 1)
+  gates g :=
+    if hg : g.val < k then
+      ⟨.mul, .input (.inl ⟨g.val, hg⟩), .input (.inr ⟨g.val, hg⟩)⟩
+    else if _ht : g.val - k = 0 then ⟨.add, .gate ⟨0, by omega⟩, .gate ⟨1, by omega⟩⟩
+    else ⟨.add, .gate ⟨k + (g.val - k - 1), by omega⟩, .gate ⟨g.val - k + 1, by omega⟩⟩
+  outputs _ :=
+    if _hk0 : k = 0 then .const 0
+    else if _hk1 : k = 1 then .gate ⟨0, by omega⟩
+    else .gate ⟨k + (k - 2), by omega⟩
+
+lemma dotProdCircuit_size_le (k : ℕ) : (dotProdCircuit k).size ≤ 2 * k := by
+  change k + (k - 1) ≤ 2 * k; omega
+
+lemma mulGateCount_dotProdCircuit (k : ℕ) : mulGateCount (dotProdCircuit k) = k := by
+  unfold mulGateCount
+  refine (Fin.sum_univ_add (a := k) (b := k - 1) fun g : Fin (dotProdCircuit k).size ↦
+    if ((dotProdCircuit k).gates g).op = .mul then 1 else 0).trans ?_
+  have h1 : (∑ j : Fin k, if ((dotProdCircuit k).gates (Fin.castAdd (k - 1) j)).op = .mul
+      then 1 else 0) = k := by
+    calc ∑ j : Fin k, _ = ∑ _ : Fin k, 1 := Finset.sum_congr rfl fun j _ ↦ by
+          suffices h : ((dotProdCircuit k).gates (Fin.castAdd (k - 1) j)).op = .mul by simp [h]
+          dsimp only [dotProdCircuit]
+          split_ifs with hg <;> first | rfl | (exfalso; simp [j.isLt] at hg)
+      _ = k := by simp
+  have h2 : (∑ t : Fin (k - 1), if ((dotProdCircuit k).gates (Fin.natAdd k t)).op = .mul
+      then 1 else 0) = 0 := by
+    calc ∑ t : Fin (k - 1), _ = ∑ _ : Fin (k - 1), 0 := Finset.sum_congr rfl fun t _ ↦ by
+          suffices h : ((dotProdCircuit k).gates (Fin.natAdd k t)).op = .add by simp [h]
+          dsimp only [dotProdCircuit]; split_ifs with hg <;> first | rfl | (exfalso; simp at hg)
+      _ = 0 := by simp
+  rw [h1, h2, add_zero]
+
+private lemma dotProdCircuit_gateVal_mul {k : ℕ} (a b : Fin k → ℝ) (i : ℕ) (hi : i < k) :
+    (dotProdCircuit k).gateVal (Sum.elim a b)
+        ⟨i, Nat.lt_of_lt_of_le hi (Nat.le_add_right _ _)⟩ = a ⟨i, hi⟩ * b ⟨i, hi⟩ := by
+  rw [NumericalAnalysis.ArithmeticCircuit.gateVal_eq]
+  have hgate : (dotProdCircuit k).gates ⟨i, Nat.lt_of_lt_of_le hi (Nat.le_add_right _ _)⟩ =
+      ⟨.mul, .input (.inl ⟨i, hi⟩), .input (.inr ⟨i, hi⟩)⟩ := by
+    change (if hg : i < k then _ else _) = _; rw [dite_eq_left hi]
+  rw [hgate, NumericalAnalysis.ArithmeticGate.evalVal_mk, NumericalAnalysis.ArithmeticOp.eval_mul]
+  rfl
+
+private lemma dotProdCircuit_gateVal_add {k : ℕ} (hk : 2 ≤ k) (a b : Fin k → ℝ) :
+    ∀ t (ht : t < k - 1),
+      (dotProdCircuit k).gateVal (Sum.elim a b) ⟨k + t, by change k + t < k + (k - 1); omega⟩ =
+        ∑ j ∈ Finset.range (t + 2), if hj : j < k then a ⟨j, hj⟩ * b ⟨j, hj⟩ else 0
+  | 0, ht => by
+    rw [NumericalAnalysis.ArithmeticCircuit.gateVal_eq]
+    have hgate : (dotProdCircuit k).gates ⟨k + 0, by change k + 0 < k + (k - 1); omega⟩ =
+        ⟨.add, .gate ⟨0, by dsimp; omega⟩, .gate ⟨1, by dsimp; omega⟩⟩ := by
+      change (if hg : k + 0 < k then _ else if ht' : k + 0 - k = 0 then _ else _) = _
+      rw [dite_eq_right (by omega), dite_eq_left (by omega)]
+    rw [hgate, NumericalAnalysis.ArithmeticGate.evalVal_mk, NumericalAnalysis.ArithmeticOp.eval_add]
+    change (dotProdCircuit k).gateVal (Sum.elim a b) ⟨0, by change 0 < k + (k - 1); omega⟩ +
+        (dotProdCircuit k).gateVal (Sum.elim a b) ⟨1, by change 1 < k + (k - 1); omega⟩ = _
+    rw [dotProdCircuit_gateVal_mul a b 0 (by omega), dotProdCircuit_gateVal_mul a b 1 (by omega),
+      Finset.sum_range_succ, Finset.sum_range_one, dite_eq_left (by omega), dite_eq_left (by omega)]
+  | t + 1, ht => by
+    rw [NumericalAnalysis.ArithmeticCircuit.gateVal_eq]
+    have hgate : (dotProdCircuit k).gates
+          ⟨k + (t + 1), by change k + (t + 1) < k + (k - 1); omega⟩ =
+        ⟨.add, .gate ⟨k + t, by dsimp; omega⟩, .gate ⟨t + 2, by dsimp; omega⟩⟩ := by
+      change (if hg : k + (t + 1) < k then _ else if ht' : k + (t + 1) - k = 0 then _ else _) = _
+      rw [dite_eq_right (by omega), dite_eq_right (by omega)]
+      simp only [show k + (t + 1) - k - 1 = t by omega, show k + (t + 1) - k + 1 = t + 2 by omega]
+    rw [hgate, NumericalAnalysis.ArithmeticGate.evalVal_mk, NumericalAnalysis.ArithmeticOp.eval_add]
+    have ih := dotProdCircuit_gateVal_add hk a b t (by omega)
+    change (dotProdCircuit k).gateVal (Sum.elim a b)
+          ⟨k + t, by change k + t < k + (k - 1); omega⟩ +
+        (dotProdCircuit k).gateVal (Sum.elim a b)
+          ⟨t + 2, by change t + 2 < k + (k - 1); omega⟩ = _
+    rw [ih, dotProdCircuit_gateVal_mul a b (t + 2) (by omega)]
+    conv_rhs => rw [Finset.sum_range_succ, dite_eq_left (by omega)]
+
+/-- Semantic correctness of `dotProdCircuit k`: evaluates to `∑ j : Fin k, a j * b j`. -/
+theorem dotProdCircuit_eval (k : ℕ) (a b : Fin k → ℝ) :
+    (dotProdCircuit k).eval (Sum.elim a b) () = ∑ j : Fin k, a j * b j := by
+  rw [NumericalAnalysis.ArithmeticCircuit.eval_def, NumericalAnalysis.ArithmeticCircuit.wireVal_def]
+  change NumericalAnalysis.ArithmeticWire.evalVal (Sum.elim a b) _
+      (if _hk0 : k = 0 then .const 0
+       else if _hk1 : k = 1 then .gate ⟨0, by dsimp [dotProdCircuit]; omega⟩
+       else .gate ⟨k + (k - 2), by dsimp [dotProdCircuit]; omega⟩) = _
+  by_cases hk0 : k = 0
+  · subst hk0; simp
+  · rw [dite_eq_right hk0]
+    by_cases hk1 : k = 1
+    · subst hk1
+      rw [dite_eq_left rfl, NumericalAnalysis.ArithmeticWire.evalVal_gate,
+        dotProdCircuit_gateVal_mul a b 0 (by omega), Fin.sum_univ_one]; rfl
+    · rw [dite_eq_right hk1, NumericalAnalysis.ArithmeticWire.evalVal_gate]
+      change (dotProdCircuit k).gateVal (Sum.elim a b)
+          ⟨k + (k - 2), by change k + (k - 2) < k + (k - 1); omega⟩ = _
+      rw [dotProdCircuit_gateVal_add (by omega) a b (k - 2) (by omega),
+        show k - 2 + 2 = k by omega, ← Fin.sum_univ_eq_sum_range]
+      exact Finset.sum_congr rfl fun j _ ↦ by simp [j.isLt]
+
+/-- Straight-line arithmetic circuit multiplying an `m × k` matrix by a `k × n` matrix. -/
+noncomputable def matMulCircuit (m k n : ℕ) :
+    NumericalAnalysis.ArithmeticCircuit ℝ ((Fin m × Fin k) ⊕ (Fin k × Fin n)) (Fin m × Fin n) :=
+  (NumericalAnalysis.ArithmeticCircuit.finPi m fun i ↦
+    NumericalAnalysis.ArithmeticCircuit.finPi n fun j ↦
+      (dotProdCircuit k).mapInput
+        (Sum.elim (fun p ↦ .inl (i, p)) (fun p ↦ .inr (p, j)))).reindexOutput
+    (fun ⟨i, j⟩ ↦ (i, j, ()))
+
+theorem matMulCircuit_size_le (m k n : ℕ) : (matMulCircuit m k n).size ≤ 2 * m * k * n := by
+  rw [show (matMulCircuit m k n).size = m * (n * (dotProdCircuit k).size) from by
+    simp [matMulCircuit, NumericalAnalysis.ArithmeticCircuit.finPi_size]]
+  calc m * (n * (dotProdCircuit k).size) ≤ m * (n * (2 * k)) :=
+        Nat.mul_le_mul_left m (Nat.mul_le_mul_left n (dotProdCircuit_size_le k))
+    _ = 2 * m * k * n := by ring
+
+theorem mulGateCount_matMulCircuit (m k n : ℕ) :
+    mulGateCount (matMulCircuit m k n) = m * k * n := by
+  simp only [matMulCircuit, mulGateCount_reindexOutput, mulGateCount_finPi, mulGateCount_mapInput,
+    mulGateCount_dotProdCircuit, Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+  ring
+
+/-- Semantic correctness of `matMulCircuit m k n`: computes `(A * B) i j` exactly. -/
+theorem matMulCircuit_eval (m k n : ℕ) (A : Matrix (Fin m) (Fin k) ℝ)
+    (B : Matrix (Fin k) (Fin n) ℝ) (i : Fin m) (j : Fin n) :
+    (matMulCircuit m k n).eval (Sum.elim (fun p ↦ A p.1 p.2) (fun p ↦ B p.1 p.2)) (i, j) =
+      (A * B) i j := by
+  dsimp only [matMulCircuit]
+  rw [NumericalAnalysis.ArithmeticCircuit.eval_reindexOutput,
+    NumericalAnalysis.ArithmeticCircuit.eval_finPi,
+    NumericalAnalysis.ArithmeticCircuit.eval_finPi,
+    NumericalAnalysis.ArithmeticCircuit.eval_mapInput]
+  have henv : (fun x : Fin k ⊕ Fin k ↦
+        Sum.elim (fun p : Fin m × Fin k ↦ A p.1 p.2) (fun p : Fin k × Fin n ↦ B p.1 p.2)
+          (Sum.elim (fun p ↦ .inl (i, p)) (fun p ↦ .inr (p, j)) x)) =
+      Sum.elim (fun p ↦ A i p) (fun p ↦ B p j) := by ext x; cases x <;> rfl
+  rw [henv, dotProdCircuit_eval, Matrix.mul_apply]
+
+/-- Certified right-parenthesized low-rank kernel convolution circuit computing `Ψ * (Φᵀ * V)`. -/
+noncomputable def lowRankConvCircuit (N R S : ℕ) :
+    NumericalAnalysis.ArithmeticCircuit ℝ
+      ((Fin N × Fin R) ⊕ ((Fin N × Fin R) ⊕ (Fin N × Fin S))) (Fin N × Fin S) :=
+  (matMulCircuit N R S).comp
+    ((NumericalAnalysis.ArithmeticCircuit.wireMap ℝ
+        ((Fin N × Fin R) ⊕ ((Fin N × Fin R) ⊕ (Fin N × Fin S))) (Fin N × Fin R)
+        (fun p ↦ .inr (.inl p))).prod
+      ((matMulCircuit R N S).mapInput
+        (Sum.elim (fun p ↦ .inr (.inl (p.2, p.1))) (fun p ↦ .inr (.inr p)))))
+
+theorem lowRankConvCircuit_size_le (N R S : ℕ) :
+    (lowRankConvCircuit N R S).size ≤ 4 * N * R * S := by
+  change (NumericalAnalysis.ArithmeticCircuit.wireMap ℝ _ _ _).size +
+      (matMulCircuit R N S).size + (matMulCircuit N R S).size ≤ 4 * N * R * S
+  rw [NumericalAnalysis.ArithmeticCircuit.wireMap_size, zero_add]
+  have h1 := matMulCircuit_size_le R N S; have h2 := matMulCircuit_size_le N R S; linarith
+
+theorem mulGateCount_lowRankConvCircuit (N R S : ℕ) :
+    mulGateCount (lowRankConvCircuit N R S) = lowRankConvMulCount N R S := by
+  dsimp only [lowRankConvCircuit]
+  rw [mulGateCount_comp, mulGateCount_prod, mulGateCount_wireMap, zero_add, mulGateCount_mapInput,
+    mulGateCount_matMulCircuit, mulGateCount_matMulCircuit, lowRankConvMulCount_def]; ring
+
+/-- Semantic correctness of `lowRankConvCircuit`: evaluates to `(Ψ * (Φᵀ * V)) i s`. -/
+theorem lowRankConvCircuit_eval (N R S : ℕ) (Ψ Φ : Matrix (Fin N) (Fin R) ℝ)
+    (V : Matrix (Fin N) (Fin S) ℝ) (i : Fin N) (s : Fin S) :
+    (lowRankConvCircuit N R S).eval
+        (Sum.elim (fun p ↦ Ψ p.1 p.2)
+          (Sum.elim (fun p ↦ Φ p.1 p.2) (fun p ↦ V p.1 p.2))) (i, s) =
+      (Ψ * (Φᵀ * V)) i s := by
+  dsimp only [lowRankConvCircuit]
+  rw [NumericalAnalysis.ArithmeticCircuit.eval_comp]
+  set env := Sum.elim (fun p : Fin N × Fin R ↦ Ψ p.1 p.2)
+    (Sum.elim (fun p : Fin N × Fin R ↦ Φ p.1 p.2) (fun p : Fin N × Fin S ↦ V p.1 p.2))
+  have hout : ∀ x : (Fin N × Fin R) ⊕ (Fin R × Fin S),
+      ((NumericalAnalysis.ArithmeticCircuit.wireMap ℝ _ (Fin N × Fin R)
+          (fun p ↦ .inr (.inl p))).prod
+        ((matMulCircuit R N S).mapInput
+          (Sum.elim (fun p ↦ .inr (.inl (p.2, p.1))) (fun p ↦ .inr (.inr p))))).eval env x =
+      Sum.elim (fun p ↦ Ψ p.1 p.2) (fun p ↦ (Φᵀ * V) p.1 p.2) x := by
+    rintro (p | p)
+    · rw [NumericalAnalysis.ArithmeticCircuit.eval_prod_inl,
+        NumericalAnalysis.ArithmeticCircuit.eval_wireMap]; rfl
+    · rw [NumericalAnalysis.ArithmeticCircuit.eval_prod_inr,
+        NumericalAnalysis.ArithmeticCircuit.eval_mapInput]
+      have henv2 : (fun y : (Fin R × Fin N) ⊕ (Fin N × Fin S) ↦
+            env (Sum.elim (fun q : Fin R × Fin N ↦ .inr (.inl (q.2, q.1)))
+              (fun q : Fin N × Fin S ↦ .inr (.inr q)) y)) =
+          Sum.elim (fun q ↦ (Φᵀ) q.1 q.2) (fun q ↦ V q.1 q.2) := by ext y; cases y <;> rfl
+      rw [henv2, matMulCircuit_eval]; rfl
+  rw [NumericalAnalysis.ArithmeticCircuit.eval_congr_env _ hout, matMulCircuit_eval]
+
+/-- Certified `mcLatentUpdateMatrix` bridge via `lowRankConvCircuit`. -/
+theorem mcLatentUpdateMatrix_eq_lowRankConvCircuit (volΩ : ℝ) (Ψ Φ : Matrix (Fin N) (Fin R) ℝ)
+    (V : Matrix (Fin N) (Fin S) ℝ) (j : Fin N) (s : Fin S) :
+    mcLatentUpdateMatrix volΩ Ψ Φ V j s =
+      V j s + (volΩ / (N : ℝ)) *
+        (lowRankConvCircuit N R S).eval
+          (Sum.elim (fun p ↦ Ψ p.1 p.2)
+            (Sum.elim (fun p ↦ Φ p.1 p.2) (fun p ↦ V p.1 p.2))) (j, s) := by
+  rw [mcLatentUpdateMatrix_apply, lowRankConvCircuit_eval]
+
+/-- Naive dense-kernel matrix circuit computing `(Ψ * Φᵀ) * V` by materializing `Ψ * Φᵀ`. -/
+noncomputable def denseConvCircuit (N R S : ℕ) :
+    NumericalAnalysis.ArithmeticCircuit ℝ
+      ((Fin N × Fin R) ⊕ ((Fin N × Fin R) ⊕ (Fin N × Fin S))) (Fin N × Fin S) :=
+  (matMulCircuit N N S).comp
+    (((matMulCircuit N R N).mapInput
+        (Sum.elim (fun p ↦ .inl p) (fun p ↦ .inr (.inl (p.2, p.1))))).prod
+      (NumericalAnalysis.ArithmeticCircuit.wireMap ℝ _ (Fin N × Fin S)
+        (fun p ↦ .inr (.inr (.inr p)))))
+
+theorem mulGateCount_denseConvCircuit (N R S : ℕ) :
+    mulGateCount (denseConvCircuit N R S) = N * N * R + N * N * S := by
+  dsimp only [denseConvCircuit]
+  rw [mulGateCount_comp, mulGateCount_prod, mulGateCount_mapInput, mulGateCount_matMulCircuit,
+    mulGateCount_wireMap, add_zero, mulGateCount_matMulCircuit]
+  ring
+
+/-- Semantic equivalence between `denseConvCircuit` and `lowRankConvCircuit`. -/
+theorem denseConvCircuit_eval_eq_lowRankConvCircuit_eval (N R S : ℕ)
+    (Ψ Φ : Matrix (Fin N) (Fin R) ℝ) (V : Matrix (Fin N) (Fin S) ℝ) (i : Fin N) (s : Fin S) :
+    (denseConvCircuit N R S).eval
+        (Sum.elim (fun p ↦ Ψ p.1 p.2)
+          (Sum.elim (fun p ↦ Φ p.1 p.2) (fun p ↦ V p.1 p.2))) (i, s) =
+      (lowRankConvCircuit N R S).eval
+        (Sum.elim (fun p ↦ Ψ p.1 p.2)
+          (Sum.elim (fun p ↦ Φ p.1 p.2) (fun p ↦ V p.1 p.2))) (i, s) := by
+  rw [lowRankConvCircuit_eval]; dsimp only [denseConvCircuit]
+  rw [NumericalAnalysis.ArithmeticCircuit.eval_comp]
+  set env := Sum.elim (fun p : Fin N × Fin R ↦ Ψ p.1 p.2)
+    (Sum.elim (fun p : Fin N × Fin R ↦ Φ p.1 p.2) (fun p : Fin N × Fin S ↦ V p.1 p.2))
+  have hout : ∀ x : (Fin N × Fin N) ⊕ (Fin N × Fin S),
+      (((matMulCircuit N R N).mapInput
+          (Sum.elim (fun p ↦ .inl p) (fun p ↦ .inr (.inl (p.2, p.1))))).prod
+        (NumericalAnalysis.ArithmeticCircuit.wireMap ℝ _ (Fin N × Fin S)
+          (fun p ↦ .inr (.inr (.inr p))))).eval env x =
+      Sum.elim (fun p ↦ (Ψ * Φᵀ) p.1 p.2) (fun p ↦ V p.1 p.2) x := by
+    rintro (p | p)
+    · rw [NumericalAnalysis.ArithmeticCircuit.eval_prod_inl,
+        NumericalAnalysis.ArithmeticCircuit.eval_mapInput]
+      have henv2 : (fun y : (Fin N × Fin R) ⊕ (Fin R × Fin N) ↦
+            env (Sum.elim (fun q : Fin N × Fin R ↦ .inl q)
+              (fun q : Fin R × Fin N ↦ .inr (.inl (q.2, q.1))) y)) =
+          Sum.elim (fun q ↦ Ψ q.1 q.2) (fun q ↦ (Φᵀ) q.1 q.2) := by ext y; cases y <;> rfl
+      rw [henv2, matMulCircuit_eval]; rfl
+    · rw [NumericalAnalysis.ArithmeticCircuit.eval_prod_inr,
+        NumericalAnalysis.ArithmeticCircuit.eval_wireMap]; rfl
+  rw [NumericalAnalysis.ArithmeticCircuit.eval_congr_env _ hout, matMulCircuit_eval,
+    Matrix.mul_assoc]
+
+/-- Strict multiplication-gate advantage of `lowRankConvCircuit` over `denseConvCircuit`
+whenever `0 < N`, `0 < S`, and `2 * R < N`. -/
+theorem mulGateCount_lowRankConvCircuit_lt_denseConvCircuit (hN : 0 < N) (hS : 0 < S)
+    (hR : 2 * R < N) :
+    mulGateCount (lowRankConvCircuit N R S) < mulGateCount (denseConvCircuit N R S) := by
+  rw [mulGateCount_lowRankConvCircuit, mulGateCount_denseConvCircuit, lowRankConvMulCount_def]
+  have h1 : 2 * N * R * S < N * N * S := by
+    calc 2 * N * R * S = (2 * R) * (N * S) := by ring
+      _ < N * (N * S) := Nat.mul_lt_mul_of_pos_right hR (Nat.mul_pos hN hS)
+      _ = N * N * S := by ring
+  omega
+
+/-- Certified `T`-layer PILNO encoder kernel-contraction circuit executing `T - 1` low-rank kernel
+updates (`lowRankConvCircuit N R S`) and the final latent projection (`Φ_Tᵀ * V_{T-1}`). -/
+noncomputable def encoderKernelCircuit (N R S T : ℕ) :
+    NumericalAnalysis.ArithmeticCircuit ℝ
+      ((Fin (T - 1) × ((Fin N × Fin R) ⊕ ((Fin N × Fin R) ⊕ (Fin N × Fin S)))) ⊕
+        ((Fin R × Fin N) ⊕ (Fin N × Fin S)))
+      ((Fin (T - 1) × (Fin N × Fin S)) ⊕ (Fin R × Fin S)) :=
+  if _hT : 0 < T then
+    (NumericalAnalysis.ArithmeticCircuit.finPi (T - 1) fun t ↦
+      (lowRankConvCircuit N R S).mapInput (fun p ↦ .inl (t, p))).prod
+      ((matMulCircuit R N S).mapInput (fun p ↦ .inr p))
+  else
+    NumericalAnalysis.ArithmeticCircuit.wireMap ℝ _ _ (fun _ ↦ .inl (0 : ℝ))
+
+theorem encoderKernelCircuit_size_le (N R S T : ℕ) :
+    (encoderKernelCircuit N R S T).size ≤ 4 * T * N * R * S := by
+  dsimp only [encoderKernelCircuit]
+  by_cases hT : 0 < T
+  · rw [dite_eq_left hT, NumericalAnalysis.ArithmeticCircuit.prod_size,
+      NumericalAnalysis.ArithmeticCircuit.finPi_size,
+      NumericalAnalysis.ArithmeticCircuit.mapInput_size]
+    simp only [NumericalAnalysis.ArithmeticCircuit.mapInput_size, Finset.sum_const,
+      Finset.card_univ, Fintype.card_fin, smul_eq_mul]
+    have h1 := lowRankConvCircuit_size_le N R S
+    have h2 := matMulCircuit_size_le R N S
+    calc (T - 1) * (lowRankConvCircuit N R S).size + (matMulCircuit R N S).size
+        ≤ (T - 1) * (4 * N * R * S) + 4 * N * R * S :=
+          Nat.add_le_add (Nat.mul_le_mul_left _ h1) (by linarith)
+      _ = ((T - 1) + 1) * (4 * N * R * S) := by ring
+      _ = 4 * T * N * R * S := by rw [Nat.sub_add_cancel hT]; ring
+  · rw [dite_eq_right hT, NumericalAnalysis.ArithmeticCircuit.wireMap_size]; omega
+
+/-- Exact multiplication-gate count of `encoderKernelCircuit` for `0 < T`. -/
+theorem mulGateCount_encoderKernelCircuit (hT : 0 < T) (N R S : ℕ) :
+    mulGateCount (encoderKernelCircuit N R S T) = encoderKernelMulCount N R S T := by
+  dsimp only [encoderKernelCircuit]
+  rw [dite_eq_left hT, mulGateCount_prod, mulGateCount_finPi, mulGateCount_mapInput,
+    mulGateCount_matMulCircuit]
+  simp only [mulGateCount_mapInput, mulGateCount_lowRankConvCircuit, Finset.sum_const,
+    Finset.card_univ, Fintype.card_fin, smul_eq_mul, lowRankConvMulCount_def,
+    encoderKernelMulCount_def]; ring
+
+/-- Semantic correctness of `encoderKernelCircuit` for `0 < T`. -/
+theorem encoderKernelCircuit_eval (hT : 0 < T) (N R S : ℕ)
+    (Ψ Φ : Fin (T - 1) → Matrix (Fin N) (Fin R) ℝ) (V : Fin (T - 1) → Matrix (Fin N) (Fin S) ℝ)
+    (Φ_T : Matrix (Fin N) (Fin R) ℝ) (V_last : Matrix (Fin N) (Fin S) ℝ) :
+    let env := Sum.elim
+      (fun p : Fin (T - 1) × ((Fin N × Fin R) ⊕ ((Fin N × Fin R) ⊕ (Fin N × Fin S))) ↦
+        Sum.elim (fun q ↦ Ψ p.1 q.1 q.2)
+          (Sum.elim (fun q ↦ Φ p.1 q.1 q.2) (fun q ↦ V p.1 q.1 q.2)) p.2)
+      (Sum.elim (fun q : Fin R × Fin N ↦ (Φ_Tᵀ) q.1 q.2) (fun q : Fin N × Fin S ↦ V_last q.1 q.2))
+    (∀ t i s, (encoderKernelCircuit N R S T).eval env (.inl (t, (i, s))) =
+        (Ψ t * ((Φ t)ᵀ * V t)) i s) ∧
+      (∀ r s, (encoderKernelCircuit N R S T).eval env (.inr (r, s)) = (Φ_Tᵀ * V_last) r s) := by
+  intro env; dsimp only [encoderKernelCircuit]; rw [dite_eq_left hT]
+  refine ⟨fun t i s ↦ ?_, fun r s ↦ ?_⟩
+  · rw [NumericalAnalysis.ArithmeticCircuit.eval_prod_inl,
+      NumericalAnalysis.ArithmeticCircuit.eval_finPi,
+      NumericalAnalysis.ArithmeticCircuit.eval_mapInput]
+    exact lowRankConvCircuit_eval N R S (Ψ t) (Φ t) (V t) i s
+  · rw [NumericalAnalysis.ArithmeticCircuit.eval_prod_inr,
+      NumericalAnalysis.ArithmeticCircuit.eval_mapInput]
+    exact matMulCircuit_eval R N S Φ_Tᵀ V_last r s
+
+/-- Certified PILNO decoder kernel-contraction circuit computing `Ψ_T * Z` on `M` target points. -/
+noncomputable def decoderKernelCircuit (M R S : ℕ) :
+    NumericalAnalysis.ArithmeticCircuit ℝ ((Fin M × Fin R) ⊕ (Fin R × Fin S)) (Fin M × Fin S) :=
+  matMulCircuit M R S
+
+theorem decoderKernelCircuit_size_le (M R S : ℕ) :
+    (decoderKernelCircuit M R S).size ≤ 2 * M * R * S := matMulCircuit_size_le M R S
+
+theorem mulGateCount_decoderKernelCircuit (M R S : ℕ) :
+    mulGateCount (decoderKernelCircuit M R S) = decoderKernelMulCount M R S :=
+  mulGateCount_matMulCircuit M R S
+
+theorem decoderKernelCircuit_eval (M R S : ℕ) (Ψ_T : Matrix (Fin M) (Fin R) ℝ)
+    (Z : Matrix (Fin R) (Fin S) ℝ) (m : Fin M) (s : Fin S) :
+    (decoderKernelCircuit M R S).eval
+        (Sum.elim (fun p ↦ Ψ_T p.1 p.2) (fun p ↦ Z p.1 p.2)) (m, s) = (Ψ_T * Z) m s :=
+  matMulCircuit_eval M R S Ψ_T Z m s
+
+/-- Formal joint `O(N R S)` circuit-size complexity bound (`Cslib.CostIsBigO`). -/
+theorem costIsBigO_lowRankConvCircuit :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ × ℕ ↦ (p.1 : ℝ) * p.2.1 * p.2.2) id
+      (fun p ↦ (lowRankConvCircuit p.1 p.2.1 p.2.2).size) := by
+  refine Cslib.CostIsBigO.of_le_nat (F := fun p : ℕ × ℕ × ℕ ↦ 4 * p.1 * p.2.1 * p.2.2)
+    (fun _ _ h ↦ Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 4 h.1) h.2.1) h.2.2)
+    ?_ (fun p ↦ lowRankConvCircuit_size_le p.1 p.2.1 p.2.2)
+  rw [show (fun p : ℕ × ℕ × ℕ ↦ ((4 * p.1 * p.2.1 * p.2.2 : ℕ) : ℝ)) =
+      fun p : ℕ × ℕ × ℕ ↦ (4 : ℝ) * ((p.1 : ℝ) * p.2.1 * p.2.2) from by ext p; push_cast; ring]
+  exact Asymptotics.isBigO_const_mul_self (4 : ℝ) _ Filter.atTop
+
+/-- Formal joint `O(N R S T)` circuit-size complexity bound (`Cslib.CostIsBigO`). -/
+theorem costIsBigO_encoderKernelCircuit :
+    Cslib.CostIsBigO Filter.atTop
+      (fun p : ℕ × ℕ × ℕ × ℕ ↦ (p.1 : ℝ) * p.2.1 * p.2.2.1 * p.2.2.2) id
+      (fun p ↦ (encoderKernelCircuit p.1 p.2.1 p.2.2.1 p.2.2.2).size) := by
+  refine Cslib.CostIsBigO.of_le_nat
+    (F := fun p : ℕ × ℕ × ℕ × ℕ ↦ 4 * p.2.2.2 * p.1 * p.2.1 * p.2.2.1)
+    (fun _ _ h ↦ Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 4 h.2.2.2) h.1)
+      h.2.1) h.2.2.1) ?_ (fun p ↦ encoderKernelCircuit_size_le p.1 p.2.1 p.2.2.1 p.2.2.2)
+  rw [show (fun p : ℕ × ℕ × ℕ × ℕ ↦ ((4 * p.2.2.2 * p.1 * p.2.1 * p.2.2.1 : ℕ) : ℝ)) =
+      fun p ↦ (4 : ℝ) * ((p.1 : ℝ) * p.2.1 * p.2.2.1 * p.2.2.2) from by ext p; push_cast; ring]
+  exact Asymptotics.isBigO_const_mul_self (4 : ℝ) _ Filter.atTop
+
+/-- Formal joint `O(M R S)` circuit-size complexity bound (`Cslib.CostIsBigO`). -/
+theorem costIsBigO_decoderKernelCircuit :
+    Cslib.CostIsBigO Filter.atTop (fun p : ℕ × ℕ × ℕ ↦ (p.1 : ℝ) * p.2.1 * p.2.2) id
+      (fun p ↦ (decoderKernelCircuit p.1 p.2.1 p.2.2).size) := by
+  refine Cslib.CostIsBigO.of_le_nat (F := fun p : ℕ × ℕ × ℕ ↦ 2 * p.1 * p.2.1 * p.2.2)
+    (fun _ _ h ↦ Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 2 h.1) h.2.1) h.2.2)
+    ?_ (fun p ↦ decoderKernelCircuit_size_le p.1 p.2.1 p.2.2)
+  rw [show (fun p : ℕ × ℕ × ℕ ↦ ((2 * p.1 * p.2.1 * p.2.2 : ℕ) : ℝ)) =
+      fun p : ℕ × ℕ × ℕ ↦ (2 : ℝ) * ((p.1 : ℝ) * p.2.1 * p.2.2) from by ext p; push_cast; ring]
+  exact Asymptotics.isBigO_const_mul_self (2 : ℝ) _ Filter.atTop
+
+/-- Linear `O(N)` scaling in sensor-point count `N` for fixed `(R, S, T)`. -/
+theorem costIsBigO_encoderKernelCircuit_points (R S T : ℕ) :
+    Cslib.CostIsBigO Filter.atTop (fun N : ℕ ↦ (N : ℝ)) id
+      (fun N ↦ (encoderKernelCircuit N R S T).size) :=
+  Cslib.CostIsBigO.of_le_add_mul 0 (4 * T * R * S) fun N ↦
+    (encoderKernelCircuit_size_le N R S T).trans_eq (by dsimp; ring)
+
+/-- Linear `O(M)` scaling in target-point count `M` for fixed `(R, S)`. -/
+theorem costIsBigO_decoderKernelCircuit_points (R S : ℕ) :
+    Cslib.CostIsBigO Filter.atTop (fun M : ℕ ↦ (M : ℝ)) id
+      (fun M ↦ (decoderKernelCircuit M R S).size) :=
+  Cslib.CostIsBigO.of_le_add_mul 0 (2 * R * S) fun M ↦
+    (decoderKernelCircuit_size_le M R S).trans_eq (by dsimp; ring)
+
 
 /-! #### Concrete Section 4.1 & 4.2 PILNO Architectures and Exact Parameter Counts -/
 
@@ -970,20 +1446,20 @@ theorem poissonPILNO_symmParamCount_ne_printed : arch.symmParamCount ≠ 147623 
 include hemb hlat hphi hdec in
 /-- Without affine layer-normalization parameters, every Section 4.2 `PILNOArch 2 1 1 50 200 7`
 has exact symmetric parameter count `147021` (`5200 + 6 * 5100 + 7 * 15450 + 3071`). -/
-theorem poissonPILNO_symmParamCount_withoutLN_eq : arch.symmParamCount_withoutLN = 147021 := by
+theorem poissonPILNO_symmParamCount_withoutLN_eq : arch.symmParamCountWithoutLN = 147021 := by
   have hemb_c := chain_paramCount_eq_of_dims_eq (c₂ := poissonPILNOArch.embedChain) hemb
   have hlat_c := fun t ↦
     chain_paramCount_eq_of_dims_eq (c₂ := poissonPILNOArch.latentChain t) (hlat t)
   have hphi_c := fun t ↦
     chain_paramCount_eq_of_dims_eq (c₂ := poissonPILNOArch.phiChain t) (hphi t)
   have hdec_c := chain_paramCount_eq_of_dims_eq (c₂ := poissonPILNOArch.decoderChain) hdec
-  simp only [PILNOArch.symmParamCount_withoutLN_def, hemb_c, hlat_c, hphi_c, hdec_c]; rfl
+  simp only [PILNOArch.symmParamCountWithoutLN_def, hemb_c, hlat_c, hphi_c, hdec_c]; rfl
 
 include hemb hlat hphi hdec in
 /-- Discrepancy witness for Section 4.2 without layer-norm parameters:
-`arch.symmParamCount_withoutLN ≠ 147623`. -/
+`arch.symmParamCountWithoutLN ≠ 147623`. -/
 theorem poissonPILNO_symmParamCount_withoutLN_ne_printed :
-    arch.symmParamCount_withoutLN ≠ 147623 := by
+    arch.symmParamCountWithoutLN ≠ 147623 := by
   rw [poissonPILNO_symmParamCount_withoutLN_eq arch hemb hlat hphi hdec]; omega
 
 include hemb hlat hphi hdec in

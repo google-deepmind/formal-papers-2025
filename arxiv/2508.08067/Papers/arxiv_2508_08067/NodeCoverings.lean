@@ -61,15 +61,14 @@ standard axioms:
 
 ## Source correspondence
 
-`paper.tex`, Section 5 (`\label{sec:nodes}`, lines 638–718) and
-Section 6.1 (`\label{sec:numerical_experiments}`, line 734):
+`paper.tex`, Section 5 (lines 638–718) and Section 6.1 (line 734):
 * Section 5.1 — Mixed Equispaced-Chebyshev nodes: `coarseStep`, `coarseNode`, `mixedECSubnode`,
   `mixedECCovering`, `mixedECCovering_stencilNodes`, `card_mixedECCovering_stencilSet_inter_succ`,
   `mixedECBenchmarkCovering`, `mixedECBenchmark_overlap_castSucc_succ`.
 * Section 5.2 & Section 6.1 — Equispaced nodes and sliding-window covering: `equispacedNode`,
   `equispacedStencilCount`, `equispacedCovering`,
   `card_equispacedCovering_stencilSet_inter_of_lt`,
-  `card_equispacedCovering_stencilSet_inter_last`, `equispacedBenchmark40_7_0`,
+  `card_equispacedCovering_stencilSet_inter_last`, `equispacedBenchmark40Deg7Q0`,
   `equispacedBenchmark40_7_1`, `equispacedStencilCount_mul_add_one`,
   `equispacedCovering_mul_add_one_stencil`.
 * Section 5.3 — Mixed Equispaced-Mock-Chebyshev nodes:
@@ -709,20 +708,21 @@ theorem equispacedStencilCount_40_7_0 : equispacedStencilCount 40 7 0 = 6 := rfl
 
 /-- Concrete equispaced benchmark covering for `n = 40, d = 7, q = 0` (`6` stencils of size `8`).
 -/
-noncomputable def equispacedBenchmark40_7_0 : MultinodeCovering 40 6 8 :=
+noncomputable def equispacedBenchmark40Deg7Q0 : MultinodeCovering 40 6 8 :=
   equispacedCovering 40 7 0 (by decide) (by decide) (by decide)
 
-/-- Consecutive interior stencils `0..4` of `equispacedBenchmark40_7_0` overlap in `1` node. -/
+/-- Consecutive interior stencils `0..4` of `equispacedBenchmark40Deg7Q0` overlap in `1` node. -/
 theorem card_equispacedBenchmark40_7_0_inter_interior (k : Fin 4) :
-    (equispacedBenchmark40_7_0.stencilSet ⟨k.1, by have := k.2; omega⟩ ∩
-      equispacedBenchmark40_7_0.stencilSet ⟨k.1 + 1, by have := k.2; omega⟩).card = 1 :=
+    (equispacedBenchmark40Deg7Q0.stencilSet ⟨k.1, by have := k.2; omega⟩ ∩
+      equispacedBenchmark40Deg7Q0.stencilSet ⟨k.1 + 1, by have := k.2; omega⟩).card = 1 :=
   card_equispacedCovering_stencilSet_inter_of_lt 40 7 0 (by decide) (by decide) (by decide)
     (by change k.1 + 2 < 6; have := k.2; omega)
 
-/-- In `equispacedBenchmark40_7_0` (`n = 40, d = 7, q = 0`), the final stencil `5` overlaps stencil
-`4` in exact cardinality `4`. -/
+/-- In `equispacedBenchmark40Deg7Q0` (`n = 40, d = 7, q = 0`), the final stencil `5` overlaps
+stencil `4` in exact cardinality `4`. -/
 theorem card_equispacedBenchmark40_7_0_inter_last :
-    (equispacedBenchmark40_7_0.stencilSet 4 ∩ equispacedBenchmark40_7_0.stencilSet 5).card = 4 :=
+    (equispacedBenchmark40Deg7Q0.stencilSet 4 ∩
+      equispacedBenchmark40Deg7Q0.stencilSet 5).card = 4 :=
   card_equispacedCovering_stencilSet_inter_last 40 7 0 (by decide) (by decide) (by decide)
 
 /-- For `n = 40, d = 7, q = 1`, the sliding-window covering has `7` stencils. -/
@@ -1001,9 +1001,8 @@ theorem mixedEMCCovering_stencil (n_e d n_s : ℕ) (hne : 2 ≤ n_e) (hd : 1 ≤
     (sel : MockChebyshevSelector d n_s) (i : Fin (n_e - 1)) (r : Fin (d + 1)) :
     (mixedEMCCovering n_e d n_s hne hd sel).stencil i r =
       ⟨i.1 * d + r.1, by
-        have hi : i.1 + 1 ≤ n_e - 1 := i.2
-        have := Nat.mul_le_mul_right d hi
-        nlinarith [r.2]⟩ := by rfl
+        nlinarith [i.2, r.2,
+          Nat.mul_le_mul_right d (show i.1 + 1 ≤ n_e - 1 from i.2)]⟩ := by rfl
 
 /-- Local stencil nodes of `mixedEMCCovering` evaluate directly to `mixedEMCSubnode`. -/
 @[simp, grind =]

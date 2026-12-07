@@ -11,15 +11,16 @@ module
 -/
 
 public import Mathlib.Analysis.Normed.Lp.MeasurableSpace
-public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Papers.arxiv_2507_10359.Defs
 public import Papers.arxiv_2507_10359.DiscretisationBounds
 public import Papers.arxiv_2507_10359.MetricDerivAndExtremal
 public import Papers.arxiv_2507_10359.ReedsShepp
 
+import Mathlib.Analysis.Normed.Module.FiniteDimension
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Topology.ContinuousMap.Algebra
+import Mathlib.Topology.ContinuousMap.Compact
 import Mathlib.Topology.Instances.EReal.Lemmas
 
 /-!
@@ -298,33 +299,191 @@ theorem tendstoGamma_polygonal {E H : Type*} [NormedAddCommGroup E] [NormedSpace
     (fun γ ↦ tendsto_polygonalCurve_sampleCurve hk_top hk_pos γ)
     (fun n γ ↦ actionWeight_polygonal_le α β (hk_pos n) γ)
 
-private def bezierCurveLinear {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] (m : ℕ) :
-    (Fin (m + 1) → E) →ₗ[ℝ] CurveSpace E where
-  toFun := bezierCurve m
-  map_add' c₁ c₂ := by
-    ext t
-    simp only [bezierCurve_apply, ContinuousMap.add_apply, Pi.add_apply, smul_add,
-      Finset.sum_add_distrib]
-  map_smul' r c := by
-    ext t
-    simp only [bezierCurve_apply, RingHom.id_apply, ContinuousMap.smul_apply, Pi.smul_apply,
-      Finset.smul_sum, smul_comm (bernstein m _ t) r]
+private lemma bernstein_poly_coeff_eq_zero (m : ℕ) :
+    ∀ d : Fin (m + 1) → ℝ,
+      (∑ i : Fin (m + 1), Polynomial.C (d i) * Polynomial.X ^ (i : ℕ) *
+        (1 - Polynomial.X) ^ (m - (i : ℕ))) = 0 → d = 0 := by
+  induction m with
+  | zero =>
+    intro d h
+    ext i
+    rw [Fin.eq_zero i]
+    simpa using congrArg (Polynomial.eval 0) h
+  | succ m ih =>
+    intro d h
+    have hd0 : d 0 = 0 := by
+      have h0 := congrArg (Polynomial.eval 0) h
+      rw [Fin.sum_univ_succ, Polynomial.eval_add, ← Polynomial.coe_evalRingHom, map_sum] at h0
+      simpa [Polynomial.coe_evalRingHom] using h0
+    have hmul : Polynomial.X * (∑ i : Fin (m + 1), Polynomial.C (d i.succ) *
+        Polynomial.X ^ (i : ℕ) * (1 - Polynomial.X) ^ (m - (i : ℕ))) = 0 := by
+      rw [Finset.mul_sum]
+      calc ∑ i : Fin (m + 1), Polynomial.X * (Polynomial.C (d i.succ) *
+              Polynomial.X ^ (i : ℕ) * (1 - Polynomial.X) ^ (m - (i : ℕ)))
+          = ∑ i : Fin (m + 1), Polynomial.C (d i.succ) * Polynomial.X ^ (i.succ : ℕ) *
+              (1 - Polynomial.X) ^ (m + 1 - (i.succ : ℕ)) := by
+            refine Finset.sum_congr rfl fun i _ ↦ ?_
+            simp only [Fin.val_succ, Nat.succ_sub_succ_eq_sub, pow_succ]
+            ring
+        _ = ∑ i : Fin (m + 2), Polynomial.C (d i) * Polynomial.X ^ (i : ℕ) *
+              (1 - Polynomial.X) ^ (m + 1 - (i : ℕ)) := by
+            conv_rhs => rw [Fin.sum_univ_succ, hd0, Polynomial.C_0, zero_mul, zero_mul, zero_add]
+        _ = 0 := h
+    have hsub := (mul_eq_zero.mp hmul).resolve_left Polynomial.X_ne_zero
+    have ihd := ih (fun i ↦ d i.succ) hsub
+    ext i
+    refine Fin.cases hd0 (fun j ↦ congrFun ihd j) i
 
-/-- In any finite-dimensional real normed space `E`, the set of degree-`m` Bézier curves is a
-finite-dimensional subspace of `CurveSpace E`, hence closed. -/
+private def bernsteinNode (m : ℕ) (j : Fin (m + 1)) : unitInterval :=
+  if m = 0 then 0 else bernstein.z j
+
+private lemma injective_bernsteinNode {m : ℕ} (hm : m ≠ 0) :
+    Function.Injective (fun j : Fin (m + 1) ↦ (bernsteinNode m j : ℝ)) := by
+  intro i j hij
+  have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hm)
+  simp only [bernsteinNode, hm, ↓reduceIte, bernstein.z] at hij
+  have hcast : (i : ℝ) = (j : ℝ) := (div_left_inj₀ hm_pos.ne').mp hij
+  exact Fin.ext (Nat.cast_injective hcast)
+
+private def bernsteinEvalLin (m : ℕ) : (Fin (m + 1) → ℝ) →ₗ[ℝ] (Fin (m + 1) → ℝ) where
+  toFun d j := ∑ i : Fin (m + 1), bernstein m i (bernsteinNode m j) * d i
+  map_add' d₁ d₂ := by
+    ext j
+    simp [mul_add, Finset.sum_add_distrib]
+  map_smul' r d := by
+    ext j
+    simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    ring
+
+private lemma injective_bernsteinEvalLin (m : ℕ) :
+    Function.Injective (bernsteinEvalLin m) := by
+  rw [injective_iff_map_eq_zero]
+  intro d hd
+  by_cases hm : m = 0
+  · subst hm
+    ext i
+    rw [Fin.eq_zero i]
+    have h0 := congrFun hd 0
+    simpa [bernsteinEvalLin, bernstein_apply] using h0
+  · let P : Polynomial ℝ := ∑ i : Fin (m + 1),
+        Polynomial.C (d i * (m.choose (i : ℕ) : ℝ)) * Polynomial.X ^ (i : ℕ) *
+          (1 - Polynomial.X) ^ (m - (i : ℕ))
+    have hdeg_term : ∀ i ∈ (Finset.univ : Finset (Fin (m + 1))),
+        (Polynomial.C (d i * (m.choose (i : ℕ) : ℝ)) * Polynomial.X ^ (i : ℕ) *
+          (1 - Polynomial.X) ^ (m - (i : ℕ))).natDegree ≤ m := fun i _ ↦ by
+      have hi : (i : ℕ) ≤ m := Nat.lt_succ_iff.mp i.isLt
+      have h1 : (Polynomial.C (d i * (m.choose (i : ℕ) : ℝ)) *
+          Polynomial.X ^ (i : ℕ)).natDegree ≤ (i : ℕ) :=
+        (Polynomial.natDegree_C_mul_le _ _).trans (Polynomial.natDegree_X_pow_le _)
+      have h2 : ((1 - Polynomial.X : Polynomial ℝ) ^ (m - (i : ℕ))).natDegree ≤ m - (i : ℕ) :=
+        (Polynomial.natDegree_pow_le).trans (by
+          have h1x : (1 - Polynomial.X : Polynomial ℝ).natDegree ≤ 1 :=
+            (Polynomial.natDegree_sub_le _ _).trans (by simp)
+          exact Nat.le_trans (Nat.mul_le_mul_left _ h1x) (by omega))
+      exact (Polynomial.natDegree_mul_le).trans (by omega)
+    have hP_deg : P.natDegree < (Finset.univ.image
+        (fun j : Fin (m + 1) ↦ (bernsteinNode m j : ℝ))).card := by
+      rw [Finset.card_image_of_injective _ (injective_bernsteinNode hm), Finset.card_fin]
+      exact (Polynomial.natDegree_sum_le_of_forall_le _ _ hdeg_term).trans_lt (Nat.lt_succ_self m)
+    have hP_eval : ∀ x ∈ Finset.univ.image (fun j : Fin (m + 1) ↦ (bernsteinNode m j : ℝ)),
+        P.eval x = 0 := by
+      rintro x hx
+      obtain ⟨j, _, rfl⟩ := Finset.mem_image.mp hx
+      have hj := congrFun hd j
+      simp only [bernsteinEvalLin, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at hj
+      change Polynomial.evalRingHom (bernsteinNode m j : ℝ) P = 0
+      rw [← hj]
+      dsimp only [P]
+      rw [map_sum]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      change Polynomial.eval (bernsteinNode m j : ℝ) _ = _
+      simp only [Polynomial.eval_mul, Polynomial.eval_C, Polynomial.eval_pow, Polynomial.eval_X,
+        Polynomial.eval_sub, Polynomial.eval_one, bernstein_apply]
+      ring
+    have hP_zero : P = 0 := Polynomial.eq_zero_of_natDegree_lt_card_of_eval_eq_zero' P _
+      hP_eval hP_deg
+    have hcoeff := bernstein_poly_coeff_eq_zero m (fun i ↦ d i * (m.choose (i : ℕ) : ℝ)) hP_zero
+    ext i
+    have hci := congrFun hcoeff i
+    have hpos : (m.choose (i : ℕ) : ℝ) ≠ 0 :=
+      Nat.cast_ne_zero.mpr (Nat.choose_pos (Nat.lt_succ_iff.mp i.isLt)).ne'
+    exact (mul_eq_zero.mp hci).resolve_right hpos
+
+private noncomputable def bernsteinInvMat (m : ℕ) : Fin (m + 1) → Fin (m + 1) → ℝ :=
+  let e := LinearEquiv.ofBijective (bernsteinEvalLin m)
+    ⟨injective_bernsteinEvalLin m, (LinearMap.injective_iff_surjective).mp
+      (injective_bernsteinEvalLin m)⟩
+  fun k j ↦ e.symm (Pi.single j 1) k
+
+private lemma sum_bernsteinInvMat_mul (m : ℕ) (k i : Fin (m + 1)) :
+    ∑ j : Fin (m + 1), bernsteinInvMat m k j * bernstein m i (bernsteinNode m j) =
+      if k = i then 1 else 0 := by
+  let e := LinearEquiv.ofBijective (bernsteinEvalLin m)
+    ⟨injective_bernsteinEvalLin m, (LinearMap.injective_iff_surjective).mp
+      (injective_bernsteinEvalLin m)⟩
+  have hlin : (fun j ↦ bernstein m i (bernsteinNode m j)) =
+      ∑ j : Fin (m + 1), bernstein m i (bernsteinNode m j) • Pi.single j (1 : ℝ) := by
+    ext j
+    simp [Finset.sum_apply, Pi.single_apply]
+  have hev : e (Pi.single i 1) = fun j ↦ bernstein m i (bernsteinNode m j) := by
+    ext j
+    simp [e, bernsteinEvalLin, Pi.single_apply]
+  have hinv := congrFun (hev ▸ e.symm_apply_apply (Pi.single i (1 : ℝ))) k
+  rw [hlin, map_sum] at hinv
+  simpa [bernsteinInvMat, e, smul_eq_mul, mul_comm, eq_comm, Pi.single_apply] using hinv
+
+private def bezierLeftInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (m : ℕ) (γ : CurveSpace E) : Fin (m + 1) → E :=
+  fun k ↦ ∑ j : Fin (m + 1), bernsteinInvMat m k j • evalAt (bernsteinNode m j) γ
+
+private lemma continuous_bezierLeftInv {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    (m : ℕ) : Continuous (bezierLeftInv (E := E) m) := by
+  refine continuous_pi fun k ↦ ?_
+  have hsum : ∀ s : Finset (Fin (m + 1)), Continuous (fun γ : CurveSpace E ↦
+      ∑ j ∈ s, bernsteinInvMat m k j • evalAt (bernsteinNode m j) γ) := by
+    intro s
+    induction s using Finset.induction with
+    | empty => simp [continuous_const]
+    | @insert j s hjs ih =>
+      simp only [Finset.sum_insert hjs]
+      exact ((continuous_const (y := bernsteinInvMat m k j)).smul
+        (continuous_evalAt (bernsteinNode m j))).add ih
+  exact hsum Finset.univ
+
+private lemma leftInverse_bezierLeftInv_bezierCurve {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] (m : ℕ) :
+    Function.LeftInverse (bezierLeftInv (E := E) m) (bezierCurve (E := E) m) := by
+  intro c
+  ext k
+  simp only [bezierLeftInv, evalAt_apply, bezierCurve_apply, Finset.smul_sum, smul_smul]
+  rw [Finset.sum_comm]
+  calc ∑ i : Fin (m + 1), ∑ j : Fin (m + 1),
+          (bernsteinInvMat m k j * bernstein m i (bernsteinNode m j)) • c i
+      = ∑ i : Fin (m + 1), (if k = i then (1 : ℝ) else 0) • c i :=
+        Finset.sum_congr rfl fun i _ ↦ by
+          rw [← Finset.sum_smul, sum_bernsteinInvMat_mul]
+    _ = c k := by simp
+
+/-- In any real normed space `E`, the set of degree-`m` Bézier curves is closed in `CurveSpace E`.
+-/
 theorem isClosed_range_bezierCurve {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] (m : ℕ) :
+    (m : ℕ) :
     IsClosed (Set.range (bezierCurve (E := E) m)) := by
-  have hrange : Set.range (bezierCurve (E := E) m) =
-      (LinearMap.range (bezierCurveLinear (E := E) m) : Set (CurveSpace E)) := Set.ext fun _ ↦ .rfl
-  rw [hrange]
-  exact Submodule.isClosed_of_finiteDimensional (LinearMap.range (bezierCurveLinear (E := E) m))
+  have hset : Set.range (bezierCurve (E := E) m) =
+      {γ : CurveSpace E | bezierCurve m (bezierLeftInv m γ) = γ} := by
+    ext γ
+    simp only [Set.mem_range, Set.mem_ofPred_eq]
+    exact ⟨fun ⟨c, hc⟩ ↦ by subst hc; rw [leftInverse_bezierLeftInv_bezierCurve m c],
+      fun h ↦ ⟨bezierLeftInv m γ, h⟩⟩
+  rw [hset]
+  exact isClosed_eq ((continuous_bezierCurve m).comp (continuous_bezierLeftInv m)) continuous_id
 
-/-- **Bézier Γ-convergence**: in any finite-dimensional real normed space `E` with action weight
-`actionWeight α β` (`0 < β < ⊤`), the degree-`(n + 1)` Bézier constrained energies Γ-converge to
-the continuous dynamic energy. -/
+/-- **Bézier Γ-convergence**: in any real normed space `E` with action weight `actionWeight α β`
+(`0 < β < ⊤`), the degree-`(n + 1)` Bézier constrained energies Γ-converge to the continuous
+dynamic energy. -/
 theorem tendstoGamma_bezier {E H : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup H] {m : ℕ}
+    [MeasurableSpace E] [BorelSpace E] [NormedAddCommGroup H] {m : ℕ}
     {A : Fin m → FiniteMeasure E → H} (hA : ∀ i, Continuous (A i))
     (t : Fin m → unitInterval) (b : Fin m → H)
     {α β : ℝ≥0∞} (hβ : 0 < β) (hβtop : β ≠ ⊤) :
@@ -454,6 +613,91 @@ theorem tendstoGamma_piecewiseGeodesic {X H : Type*} [MetricSpace X] [Measurable
     (fun n γ ↦ piecewiseGeodesic_mem_piecewiseGeodesicSet seg hseg (hk_pos n) (sampleCurve (k n) γ))
     (fun γ ↦ tendsto_piecewiseGeodesic_sampleCurve seg hseg hk_top hk_pos γ)
     (fun n γ ↦ actionWeight_piecewiseGeodesic_le seg hseg α β (hk_pos n) γ)
+
+/-- When the chosen geodesic segments `seg x y t` depend jointly continuously on `(x, y, t)`,
+`piecewiseGeodesic seg hseg k hk` is continuous from `(Fin (k + 1) → X)` to `CurveSpace X`. -/
+theorem continuous_piecewiseGeodesic {X : Type*} [MetricSpace X]
+    (seg : X → X → (ℝ → X)) (hseg : ∀ x y, TauCeti.IsGeodesicSegment (seg x y) x y)
+    (hseg_cont : Continuous (fun p : (X × X) × unitInterval ↦ seg p.1.1 p.1.2 (p.2 : ℝ)))
+    (k : ℕ) (hk : 0 < k) :
+    Continuous (piecewiseGeodesic seg hseg k hk) := by
+  refine ContinuousMap.continuous_of_continuous_uncurry _ ?_
+  let S : Fin k → Set ((Fin (k + 1) → X) × unitInterval) := fun j ↦
+    Set.univ ×ˢ {t : unitInterval | (j : ℝ) / (k : ℝ) ≤ (t : ℝ) ∧
+      (t : ℝ) ≤ ((j.1 + 1 : ℕ) : ℝ) / (k : ℝ)}
+  have hk_pos : (0 : ℝ) < (k : ℝ) := Nat.cast_pos.mpr hk
+  have huniv : Set.univ = ⋃ j : Fin k, S j := by
+    ext ⟨c, t⟩
+    simp only [Set.mem_univ, Set.mem_iUnion, S, Set.mem_prod, true_and, Set.mem_ofPred_eq,
+      true_iff]
+    by_cases ht1 : (t : ℝ) = 1
+    · refine ⟨⟨k - 1, Nat.sub_lt hk Nat.one_pos⟩, ?_, ?_⟩
+      · have hle : ((k - 1 : ℕ) : ℝ) ≤ (k : ℝ) := by exact_mod_cast Nat.sub_le k 1
+        simpa [ht1] using (div_le_one hk_pos).mpr hle
+      · rw [Nat.sub_add_cancel hk, div_self hk_pos.ne', ht1]
+    · have ht_lt : (t : ℝ) < 1 := lt_of_le_of_ne t.2.2 ht1
+      have hkt_nonneg : 0 ≤ (k : ℝ) * (t : ℝ) := mul_nonneg hk_pos.le t.2.1
+      have hkt_lt : (k : ℝ) * (t : ℝ) < (k : ℝ) := by
+        simpa only [mul_one] using mul_lt_mul_of_pos_left ht_lt hk_pos
+      have hj_lt : Nat.floor ((k : ℝ) * (t : ℝ)) < k :=
+        (Nat.floor_lt hkt_nonneg).mpr (by exact_mod_cast hkt_lt)
+      refine ⟨⟨Nat.floor ((k : ℝ) * (t : ℝ)), hj_lt⟩, ?_, ?_⟩
+      · exact (div_le_iff₀ hk_pos).mpr (by
+          rw [mul_comm (t : ℝ) (k : ℝ)]; exact Nat.floor_le hkt_nonneg)
+      · exact (le_div_iff₀ hk_pos).mpr (by
+          rw [mul_comm (t : ℝ) (k : ℝ), Nat.cast_add, Nat.cast_one]
+          exact (Nat.lt_floor_add_one ((k : ℝ) * (t : ℝ))).le)
+  have hS_closed : ∀ j : Fin k, IsClosed (S j) := fun j ↦
+    isClosed_univ.prod ((isClosed_le continuous_const continuous_subtype_val).inter
+      (isClosed_le continuous_subtype_val continuous_const))
+  have hcont_on : ∀ j : Fin k, ContinuousOn
+      (Function.uncurry fun c (t : unitInterval) ↦ piecewiseGeodesic seg hseg k hk c t)
+      (S j) := fun j ↦ by
+    let param : (Fin (k + 1) → X) × unitInterval → (X × X) × unitInterval := fun p ↦
+      ((p.1 ⟨j.1, Nat.lt_succ_of_lt j.isLt⟩, p.1 ⟨j.1 + 1, Nat.succ_lt_succ j.isLt⟩),
+        Set.projIcc 0 1 zero_le_one ((k : ℝ) * ((p.2 : ℝ) - (j : ℝ) / (k : ℝ))))
+    have hparam_cont : Continuous param :=
+      (((continuous_apply _).comp continuous_fst).prodMk
+        ((continuous_apply _).comp continuous_fst)).prodMk
+        (continuous_projIcc.comp (continuous_const.mul
+          ((continuous_subtype_val.comp continuous_snd).sub continuous_const)))
+    refine (hseg_cont.comp hparam_cont).continuousOn.congr fun ⟨c, t⟩ ht ↦ ?_
+    simp only [S, Set.mem_prod, Set.mem_univ, true_and, Set.mem_ofPred_eq] at ht
+    have hmem : (k : ℝ) * ((t : ℝ) - (j : ℝ) / (k : ℝ)) ∈ Set.Icc (0 : ℝ) 1 := by
+      refine ⟨mul_nonneg hk_pos.le (sub_nonneg.mpr ht.1), ?_⟩
+      have hdiff : ((j.1 + 1 : ℕ) : ℝ) / (k : ℝ) - (j : ℝ) / (k : ℝ) = 1 / (k : ℝ) := by
+        rw [Nat.cast_add, Nat.cast_one]; ring
+      calc (k : ℝ) * ((t : ℝ) - (j : ℝ) / (k : ℝ))
+          ≤ (k : ℝ) * (((j.1 + 1 : ℕ) : ℝ) / (k : ℝ) - (j : ℝ) / (k : ℝ)) :=
+            mul_le_mul_of_nonneg_left (sub_le_sub_right ht.2 _) hk_pos.le
+        _ = (k : ℝ) * (1 / (k : ℝ)) := by rw [hdiff]
+        _ = 1 := mul_one_div_cancel hk_pos.ne'
+    change piecewiseGeodesic seg hseg k hk c t =
+      seg (c ⟨j.1, Nat.lt_succ_of_lt j.isLt⟩) (c ⟨j.1 + 1, Nat.succ_lt_succ j.isLt⟩)
+        (Set.projIcc 0 1 zero_le_one ((k : ℝ) * ((t : ℝ) - (j : ℝ) / (k : ℝ))) : ℝ)
+    rw [piecewiseGeodesic_eq_on_cell seg hseg hk c j.isLt ht.1 ht.2,
+      congrArg Subtype.val (Set.projIcc_of_mem zero_le_one hmem)]
+  have hS_lf : LocallyFinite S := fun _ ↦ ⟨Set.univ, Filter.univ_mem, Set.toFinite _⟩
+  rw [← continuousOn_univ, huniv]
+  exact hS_lf.continuousOn_iUnion hS_closed hcont_on
+
+/-- **Piecewise geodesic Γ-convergence for continuous geodesic selectors**: discharges `hT_meas`
+automatically whenever `seg x y t` depends jointly continuously on `(x, y, t)`. -/
+theorem tendstoGamma_piecewiseGeodesic_of_continuous {X H : Type*} [MetricSpace X]
+    [MeasurableSpace X] [BorelSpace X] [NormedAddCommGroup H] {m : ℕ}
+    {A : Fin m → FiniteMeasure X → H} (hA : ∀ i, Continuous (A i))
+    (t : Fin m → unitInterval) (b : Fin m → H)
+    {α β : ℝ≥0∞} (hβ : 0 < β) (hβtop : β ≠ ⊤)
+    (seg : X → X → (ℝ → X)) (hseg : ∀ x y, TauCeti.IsGeodesicSegment (seg x y) x y)
+    (hseg_cont : Continuous (fun p : (X × X) × unitInterval ↦ seg p.1.1 p.1.2 (p.2 : ℝ)))
+    {k : ℕ → ℕ} (hk_top : Tendsto k atTop atTop) (hk_pos : ∀ n, 0 < k n) :
+    TauCeti.TendstoGamma
+      (fun n ↦ constrainedEnergy (dynamicEnergy A t b (actionWeight α β))
+        (piecewiseGeodesicSet (k n) (hk_pos n)))
+      (dynamicEnergy A t b (actionWeight α β)) :=
+  tendstoGamma_piecewiseGeodesic hA t b hβ hβtop seg hseg hk_top hk_pos fun n ↦
+    ((continuous_piecewiseGeodesic seg hseg hseg_cont (k n) (hk_pos n)).comp
+      (continuous_sampleCurve (k n))).measurable
 
 /-! ### Section 5: Unravelling Frank–Wolfe (UFW) definitions and stopping criterion -/
 

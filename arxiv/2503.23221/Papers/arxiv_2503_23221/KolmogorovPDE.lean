@@ -36,15 +36,15 @@ with Piecewise Deterministic Markov Processe in Capital Markets* (`arXiv:2503.23
 
 ## Source correspondence
 
-- Remark 1 and Equation `\label{eq.1.3}`:
+- Remark 1 (Eq. (3)) and Eq. (8):
   `\mathcal{U} f(r, \nu) = \lim_{t \to 0^+} (P_t f(r, \nu) - f(r, \nu)) / t`.
-- Equation `\label{eq.1.4}`: conditional expectation
+- Eq. (10): conditional expectation
   `z(t, r, \nu) = \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)] = (\mathcal{P}_t f)(r, \nu)` solves
   `\partial_t z(t, r, \nu) = \mathcal{U} z(t, r, \nu)`, `z(0, r, \nu) = f(r, \nu)`, and
   satisfies `\mathcal{P}_{s+t} = \mathcal{P}_s \mathcal{P}_t`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal NNReal Topology
@@ -137,7 +137,7 @@ theorem continuous_pdmpExpectation_time {K : Type*} [Fintype K] [DecidableEq K]
   exact h_nonpos.union_of_isClosed h_nonneg isClosed_Iic isClosed_Ici
 
 /-- Right/within derivative of `t \mapsto \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)]` on `[0, \infty)`
-(Equation `\label{eq.1.4}`):
+(Eq. (10)):
 `\partial_t \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)] =`
 `\mathcal{U}(\mathbb{E}_{(\cdot,\cdot)}[f(R_t, \nu_t)])(r, \nu)`
 for all `t \ge 0` (including `t = 0`). -/
@@ -264,7 +264,7 @@ theorem hasDerivWithinAt_pdmpExpectation_nonneg {K : Type*} [Fintype K] [Decidab
   rw [← hgen_eq]
   exact hF_deriv.hasDerivWithinAt.congr hF_eq (hF_eq t ht)
 
-/-- **Kolmogorov transport PDE** at positive times `t > 0` (Equation `\label{eq.1.4}`):
+/-- **Kolmogorov transport PDE** at positive times `t > 0` (Eq. (10)):
 `\partial_t \mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)] =
 \mathcal{U}(\mathbb{E}_{(\cdot,\cdot)}[f(R_t, \nu_t)])(r, \nu)`. -/
 theorem hasDerivAt_pdmpExpectation {K : Type*} [Fintype K] [DecidableEq K]
@@ -281,7 +281,7 @@ theorem hasDerivAt_pdmpExpectation {K : Type*} [Fintype K] [DecidableEq K]
     (Ici_mem_nhds ht)
 
 /-- **Kolmogorov transport PDE** at initial time `t = 0`
-(`\partial_{t+} z(0, r, \nu) = \mathcal{U} f(r, \nu)`, Equation `\label{eq.1.4}`). -/
+(`\partial_{t+} z(0, r, \nu) = \mathcal{U} f(r, \nu)`, Eq. (10)). -/
 theorem hasDerivWithinAt_pdmpExpectation_zero {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K] [Nonempty K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)
@@ -301,7 +301,7 @@ theorem hasDerivWithinAt_pdmpExpectation_zero {K : Type*} [Fintype K] [Decidable
   rw [pdmpExpectation_zero lam hlam Q hQ G hG hG_supp f _ j,
     pdmpExpectation_zero lam hlam Q hQ G hG hG_supp f r ν]
 
-/-- **Generator identification** (Remark 1 `\label{ec: OperadorInf}` & Equation `\label{eq.1.3}`):
+/-- **Generator identification** (Remark 1, Eq. (3) & Eq. (8)):
 the infinitesimal generator `\lim_{t \to 0^+} (P_t g(r, \nu) - g(r, \nu)) / t` of the PDMP
 expectation semigroup equals `pdmpGenerator lam Q G (extendPDMPObs f) r ν`. -/
 theorem infinitesimalGenerator_pdmpExpectation_eq {K : Type*} [Fintype K] [DecidableEq K]
@@ -343,8 +343,9 @@ private noncomputable def pdmpExpectationObs {K : Type*} [Fintype K] [DecidableE
     (hG_supp : ∀ i, G i (Set.Icc (0 : ℝ) 1)ᶜ = 0)
     (f : PDMPObs K) (u : ℝ) : PDMPObs K :=
   fun ν' ↦ ⟨fun x ↦ pdmpExpectation lam hlam Q hQ G hG f u x.1 ν',
-    (continuous_pdmpExpectation_record lam hlam Q hQ G hG hG_supp f u ν').comp
-      continuous_subtype_val⟩
+    measurable_pdmpExpectation_comp lam hlam Q hQ G hG hG_supp f ν'
+      measurable_const continuous_subtype_val.measurable,
+    ⟨‖f‖, fun x ↦ pdmpExpectation_abs_le lam hlam Q hQ G hG f u x.1 ν'⟩⟩
 
 @[simp]
 private lemma pdmpExpectationObs_apply {K : Type*} [Fintype K] [DecidableEq K]
@@ -401,9 +402,9 @@ private lemma pdmpExpectationObs_lipschitz_le {K : Type*} [Fintype K] [Decidable
   have hL_nonneg : 0 ≤ (2 * lamMax + T * lamMax ^ 2) * ‖f‖ * (t₂ - t₁) := by positivity
   rw [pi_norm_le_iff_of_nonneg hL_nonneg]
   intro ν₀
-  rw [ContinuousMap.norm_le _ hL_nonneg]
+  rw [BoundedMeasurableIcc.norm_le _ hL_nonneg]
   intro r₀
-  simp only [Pi.sub_apply, ContinuousMap.coe_sub, pdmpExpectationObs_apply, Real.norm_eq_abs]
+  simp only [Pi.sub_apply, BoundedMeasurableIcc.coe_sub, pdmpExpectationObs_apply]
   rw [pdmpExpectation_renewal_eq lam hlam Q hQ G hG hG_supp f (ht₁.trans ht₁₂) r₀.1 ν₀,
     pdmpExpectation_renewal_eq lam hlam Q hQ G hG hG_supp f ht₁ r₀.1 ν₀]
   let J : ℝ → ℝ := fun u ↦ ∑ j : K, Q ν₀ j * ∫ ρ in Set.Icc (0 : ℝ) 1,
@@ -613,9 +614,9 @@ private lemma hasDerivAt_pdmpExpectationObs {K : Type*} [Fintype K] [DecidableEq
   have hnorm_le : ‖slope z u v - U (z u)‖ ≤ ε / 2 := by
     rw [pi_norm_le_iff_of_nonneg (half_pos hε).le]
     intro ν₀
-    rw [ContinuousMap.norm_le _ (half_pos hε).le]
+    rw [BoundedMeasurableIcc.norm_le _ (half_pos hε).le]
     intro r₀
-    simp only [Pi.sub_apply, ContinuousMap.coe_sub, slope_def_module, Real.norm_eq_abs]
+    simp only [Pi.sub_apply, BoundedMeasurableIcc.coe_sub, slope_def_module]
     let φ : ℝ → ℝ := fun s ↦ pdmpExpectation lam hlam Q hQ G hG f s r₀.1 ν₀
     have hφ_cont : Continuous φ :=
       continuous_pdmpExpectation_time lam hlam Q hQ G hG hG_supp f r₀.1 ν₀
@@ -649,7 +650,7 @@ private lemma hasDerivAt_pdmpExpectationObs {K : Type*} [Fintype K] [DecidableEq
       exact hξ_mem.trans_lt (hdist_abs.trans_le (min_le_left _ _))
     have hU_le : |U (z ξ) ν₀ r₀ - U (z u) ν₀ r₀| ≤ ε / 2 := by
       have h1 : |U (z ξ) ν₀ r₀ - U (z u) ν₀ r₀| ≤ ‖U (z ξ) - U (z u)‖ :=
-        (ContinuousMap.norm_coe_le_norm (U (z ξ) ν₀ - U (z u) ν₀) r₀).trans
+        (BoundedMeasurableIcc.norm_coe_le_norm (U (z ξ) ν₀ - U (z u) ν₀) r₀).trans
           (norm_le_pi_norm (U (z ξ) - U (z u)) ν₀)
       exact h1.trans (by simpa [dist_eq_norm] using (hδ_ball hξ_dist).le)
     change |(v - u)⁻¹ * (φ v - φ u) - U (z u) ν₀ r₀| ≤ ε / 2
@@ -660,7 +661,7 @@ private lemma hasDerivAt_pdmpExpectationObs {K : Type*} [Fintype K] [DecidableEq
 (`\mathbb{E}_{(r, \nu)}[f(R_t, \nu_t)] = (\mathcal{P}_t f)(r, \nu)`):
 for every `f : PDMPObs K`, `t \ge 0`, `r \in [0, 1]`, and `\nu \in K`, the conditional expectation
 agrees with the Banach-space Markov semigroup `\mathcal{P}_t = \exp(t \mathcal{U})` solving
-Equation `\label{eq.1.4}`. -/
+Eq. (10). -/
 theorem pdmpExpectation_eq_pdmpSemigroupCLM {K : Type*} [Fintype K] [DecidableEq K]
     [MeasurableSpace K] [MeasurableSingletonClass K] [Nonempty K]
     (lam : K → ℝ) (hlam : ∀ i, 0 < lam i)

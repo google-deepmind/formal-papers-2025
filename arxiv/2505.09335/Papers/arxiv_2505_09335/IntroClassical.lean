@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jianjun Jin, Huabing Li, "Boundedness and
-   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v2),
+   norm of certain p-adic Hardy-Littlewood-Pólya-type operators", arXiv:2505.09335 (v7),
    https://arxiv.org/abs/2505.09335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -28,7 +28,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 This file formalizes the two classical background Hardy-Littlewood-Pólya (HLP) theorems from
 Section 1 of Jianjun Jin and Huabing Li, *Boundedness and norm of certain $p$-adic
-Hardy-Littlewood-Pólya-type operators* (`arXiv:2505.09335v2`, `HLP-p-adic.tex:89-127`):
+Hardy-Littlewood-Pólya-type operators* (`arXiv:2505.09335v7`, `HLP-p-adic.tex:89-127`):
 
 1. **Continuous HLP operator** `hlpRealOp` on $L^q(\mathbb{R}_+)$ ($q > 1$):
    `(hlpRealOp f y) = ∫ x in Set.Ioi (0 : ℝ), f x / max x y` is bounded on

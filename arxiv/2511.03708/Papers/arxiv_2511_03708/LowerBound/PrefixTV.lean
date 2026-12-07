@@ -18,8 +18,6 @@ public import Papers.arxiv_2511_03708.LowerBound.HardInstances
 import Mathlib.InformationTheory.KullbackLeibler.DataProcessing
 import Mathlib.MeasureTheory.Integral.Prod
 import TauCeti.InformationTheory.KullbackLeibler.ChainRule
-import all Papers.arxiv_2511_03708.ProblemSetup
-import all Papers.arxiv_2511_03708.LowerBound.HardInstances
 
 /-!
 # Prefix Causality, Bad-Batch Partition, Single-Bin TV, and Step 3 Le Cam Localization
@@ -32,7 +30,7 @@ disjoint bad-batch partition `badBatchEvent`, the single-bin KL/TV bound
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 5.1, Section 5.3 Steps 3–4, Appendix A.4, and Appendix C.2.
 -/
 
@@ -506,8 +504,7 @@ theorem probTvDist_prefixSampleLaw_hardBandit_le {d M : ℕ} (S_lay : StripeLayo
     have hrk σ' : (S_lay.hardBandit hβ0 hL S σ' i).rewardKernel x =
         (bernoulliMeasure (1 : ℝ) 0 (p σ' x)).prod
           (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩) := by
-      rw [StripeLayout.hardBandit_rewardKernel]
-      exact (Kernel.prod_apply _ _ x).trans (by rw [Kernel.const_apply]; rfl)
+      rw [StripeLayout.hardBandit_rewardKernel, StripeLayout.hardRewardKernel_apply]
     rw [hrk σMinus, hrk σPlus, Measure.klDiv_prod_left, measure_univ, one_mul]
     refine (klDiv_bernoulliMeasure_real_le_binaryKL (p σMinus x) (p σPlus x)).trans ?_
     have hsame : (x ∉ S_lay.microCell m j ∨ ¬ (m ≤ i ∧ j ∈ S m)) → p σMinus x = p σPlus x := by

@@ -11,6 +11,7 @@ module
 -/
 
 public import Mathlib.Order.Interval.Finset.Nat
+public import Papers.arxiv_2510_20781.LaplaceFamilies
 public import Papers.arxiv_2510_20781.ModelSteadyState
 
 import Mathlib.Analysis.Calculus.ContDiff.Basic
@@ -62,25 +63,29 @@ Dalwadi, Pearce, and Chapman (`arXiv:2510.20781v1`).
   entries, the algebraic cancellation $\lambda \updown{q}{1}{0} + \updown{q}{0}{2} =
   -(\mathcal{D}_{0*}' / \mathcal{D}_{0*}) \updown{q}{0}{1}$, and Taylor jet uniqueness for
   smooth solutions of the amplitude hierarchy.
-- `Papers.arxiv_2510_20781.integral_wkbjEta_isBigO`,
+- `Papers.arxiv_2510_20781.integral_wkbjEta_family_isBigO`,
+  `Papers.arxiv_2510_20781.integral_wkbjEta_golden_family_isBigO`,
+  `Papers.arxiv_2510_20781.integral_mul_wkbjEta_family_isBigO`,
+  `Papers.arxiv_2510_20781.integral_wkbjEta_isBigO`,
   `Papers.arxiv_2510_20781.integral_mul_wkbjEta_isBigO`:
-  two-term Laplace asymptotic evaluations of $\int_0^\infty \eta(u)\,\mathrm{d}u$ and
-  $\alpha_0 \int_0^\infty u \eta(u)\,\mathrm{d}u$ recovering the bifurcation condition.
+  two-term Laplace asymptotic evaluations of $\int_0^\infty \eta_\varepsilon(u)\,\mathrm{d}u$ and
+  $\alpha_0 \int_0^\infty u \eta_\varepsilon(u)\,\mathrm{d}u$ for general $\varepsilon$-dependent
+  WKBJ families, recovering the bifurcation condition.
 
 ## Source correspondence
 
-- `\label{sec:weakly_nonlinear}` (`main.tex`, lines 197–258,
-  326–338, and 561–575): `\label{eqn:WNA_Dp_perturb}`,
-  `\label{eqn:gov_eta3_c3}`.
-- `\label{sec:leading_orders}` (`main.tex`, lines 259–323):
-  `\label{eqn:wna_Odelta_separation}`, and recovery of `\label{eqn:bif_condition}`.
+- Section 4 (`main.tex`, lines 197–258,
+  326–338, and 561–575): Eq. (4.2),
+  Eq. (4.42a).
+- Section 4.1 (`main.tex`, lines 259–323):
+  Eq. (4.7), and recovery of Eq. (3.8).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -107,7 +112,7 @@ theorem linOpDensity_def (D0 : ℝ → ℝ) (ε lam uStar gp : ℝ) (nStar : ℝ
       D0 u * iteratedDeriv 2 (fun x' ↦ η1 x' u) x +
         ε * iteratedDeriv 2 (fun u' ↦ η1 x u') u +
         deriv (fun u' ↦ lam * (u' - uStar) * η1 x u') u -
-        c1 x * gp * deriv nStar u := rfl
+        c1 x * gp * deriv nStar u := by rfl
 
 /-- Simp evaluation lemma for `linOpDensity`. -/
 @[simp, grind =]
@@ -117,7 +122,7 @@ theorem linOpDensity_apply (D0 : ℝ → ℝ) (ε lam uStar gp : ℝ) (nStar : �
       D0 u * iteratedDeriv 2 (fun x' ↦ η1 x' u) x +
         ε * iteratedDeriv 2 (fun u' ↦ η1 x u') u +
         deriv (fun u' ↦ lam * (u' - uStar) * η1 x u') u -
-        c1 x * gp * deriv nStar u := rfl
+        c1 x * gp * deriv nStar u := by rfl
 
 /-- When $g(c^*) - \lambda u^* = 0$, the state-space drift term in `linOpDensity` agrees with
 $-\partial_u [f(u, c^*) \eta_1]$ for `kinetics g lam u' cStar`. -/
@@ -146,13 +151,13 @@ def linOpSignal (Dc beta alpha0 : ℝ) (η1 : ℝ → ℝ → ℝ) (c1 : ℝ →
 /-- Defining formula for `linOpSignal`. -/
 theorem linOpSignal_def (Dc beta alpha0 : ℝ) (η1 : ℝ → ℝ → ℝ) (c1 : ℝ → ℝ) (x : ℝ) :
     linOpSignal Dc beta alpha0 η1 c1 x =
-      Dc * iteratedDeriv 2 c1 x - beta * c1 x + alpha0 * ∫ u in Ioi (0 : ℝ), u * η1 x u := rfl
+      Dc * iteratedDeriv 2 c1 x - beta * c1 x + alpha0 * ∫ u in Ioi (0 : ℝ), u * η1 x u := by rfl
 
 /-- Simp evaluation lemma for `linOpSignal`. -/
 @[simp, grind =]
 theorem linOpSignal_apply (Dc beta alpha0 : ℝ) (η1 : ℝ → ℝ → ℝ) (c1 : ℝ → ℝ) (x : ℝ) :
     linOpSignal Dc beta alpha0 η1 c1 x =
-      Dc * iteratedDeriv 2 c1 x - beta * c1 x + alpha0 * ∫ u in Ioi (0 : ℝ), u * η1 x u := rfl
+      Dc * iteratedDeriv 2 c1 x - beta * c1 x + alpha0 * ∫ u in Ioi (0 : ℝ), u * η1 x u := by rfl
 
 /-- Second-order inhomogeneous forcing on the right-hand side of the $\mathcal{O}(\delta^2)$
 cell-density problem. -/
@@ -164,14 +169,14 @@ def secondOrderDensityRHS (gp gpp : ℝ) (nStar : ℝ → ℝ) (η1 : ℝ → �
 theorem secondOrderDensityRHS_def (gp gpp : ℝ) (nStar : ℝ → ℝ) (η1 : ℝ → ℝ → ℝ)
     (c1 : ℝ → ℝ) (x u : ℝ) :
     secondOrderDensityRHS gp gpp nStar η1 c1 x u =
-      c1 x ^ 2 * (gpp / 2) * deriv nStar u + c1 x * gp * deriv (fun u' ↦ η1 x u') u := rfl
+      c1 x ^ 2 * (gpp / 2) * deriv nStar u + c1 x * gp * deriv (fun u' ↦ η1 x u') u := by rfl
 
 /-- Simp evaluation lemma for `secondOrderDensityRHS`. -/
 @[simp, grind =]
 theorem secondOrderDensityRHS_apply (gp gpp : ℝ) (nStar : ℝ → ℝ) (η1 : ℝ → ℝ → ℝ)
     (c1 : ℝ → ℝ) (x u : ℝ) :
     secondOrderDensityRHS gp gpp nStar η1 c1 x u =
-      c1 x ^ 2 * (gpp / 2) * deriv nStar u + c1 x * gp * deriv (fun u' ↦ η1 x u') u := rfl
+      c1 x ^ 2 * (gpp / 2) * deriv nStar u + c1 x * gp * deriv (fun u' ↦ η1 x u') u := by rfl
 
 /-- Third-order inhomogeneous forcing on the right-hand side of the $\mathcal{O}(\delta^3)$
 cell-density problem. -/
@@ -191,7 +196,7 @@ theorem thirdOrderDensityRHS_def (gp gpp gppp : ℝ) (d : ℝ → ℝ) (nStar : 
         (c2 x τ * gp + c1 x τ ^ 2 * (gpp / 2)) * deriv (fun u' ↦ η1 x u' τ) u +
         c1 x τ * gp * deriv (fun u' ↦ η2 x u' τ) u +
         deriv (fun τ' ↦ η1 x u τ') τ -
-        d u * iteratedDeriv 2 (fun x' ↦ η1 x' u τ) x := rfl
+        d u * iteratedDeriv 2 (fun x' ↦ η1 x' u τ) x := by rfl
 
 /-- Simp evaluation lemma for `thirdOrderDensityRHS`. -/
 @[simp, grind =]
@@ -202,7 +207,7 @@ theorem thirdOrderDensityRHS_apply (gp gpp gppp : ℝ) (d : ℝ → ℝ) (nStar 
         (c2 x τ * gp + c1 x τ ^ 2 * (gpp / 2)) * deriv (fun u' ↦ η1 x u' τ) u +
         c1 x τ * gp * deriv (fun u' ↦ η2 x u' τ) u +
         deriv (fun τ' ↦ η1 x u τ') τ -
-        d u * iteratedDeriv 2 (fun x' ↦ η1 x' u τ) x := rfl
+        d u * iteratedDeriv 2 (fun x' ↦ η1 x' u τ) x := by rfl
 
 /-- Third-order inhomogeneous forcing $\partial_\tau c_1$ on the right-hand side of the
 $\mathcal{O}(\delta^3)$ autoinducer problem. -/
@@ -211,12 +216,12 @@ def thirdOrderSignalRHS (c1 : ℝ → ℝ → ℝ) (x τ : ℝ) : ℝ :=
 
 /-- Defining formula for `thirdOrderSignalRHS`. -/
 theorem thirdOrderSignalRHS_def (c1 : ℝ → ℝ → ℝ) (x τ : ℝ) :
-    thirdOrderSignalRHS c1 x τ = deriv (fun τ' ↦ c1 x τ') τ := rfl
+    thirdOrderSignalRHS c1 x τ = deriv (fun τ' ↦ c1 x τ') τ := by rfl
 
 /-- Simp evaluation lemma for `thirdOrderSignalRHS`. -/
 @[simp, grind =]
 theorem thirdOrderSignalRHS_apply (c1 : ℝ → ℝ → ℝ) (x τ : ℝ) :
-    thirdOrderSignalRHS c1 x τ = deriv (fun τ' ↦ c1 x τ') τ := rfl
+    thirdOrderSignalRHS c1 x τ = deriv (fun τ' ↦ c1 x τ') τ := by rfl
 
 /-- Slow-time cell-density profile $n_\delta(x, u, \tau) = n^*(u) + \delta \eta_1 + \delta^2 \eta_2
 + \delta^3 \eta_3$. -/
@@ -226,13 +231,13 @@ def wnaDensityProfile (nStar : ℝ → ℝ) (η1 η2 η3 : ℝ → ℝ → ℝ �
 /-- Defining formula for `wnaDensityProfile`. -/
 theorem wnaDensityProfile_def (nStar : ℝ → ℝ) (η1 η2 η3 : ℝ → ℝ → ℝ → ℝ) (δ x u τ : ℝ) :
     wnaDensityProfile nStar η1 η2 η3 δ x u τ =
-      nStar u + δ * η1 x u τ + δ ^ 2 * η2 x u τ + δ ^ 3 * η3 x u τ := rfl
+      nStar u + δ * η1 x u τ + δ ^ 2 * η2 x u τ + δ ^ 3 * η3 x u τ := by rfl
 
 /-- Simp evaluation lemma for `wnaDensityProfile`. -/
 @[simp, grind =]
 theorem wnaDensityProfile_apply (nStar : ℝ → ℝ) (η1 η2 η3 : ℝ → ℝ → ℝ → ℝ) (δ x u τ : ℝ) :
     wnaDensityProfile nStar η1 η2 η3 δ x u τ =
-      nStar u + δ * η1 x u τ + δ ^ 2 * η2 x u τ + δ ^ 3 * η3 x u τ := rfl
+      nStar u + δ * η1 x u τ + δ ^ 2 * η2 x u τ + δ ^ 3 * η3 x u τ := by rfl
 
 /-- Slow-time autoinducer profile $c_\delta(x, \tau) = c^* + \delta c_1 + \delta^2 c_2
 + \delta^3 c_3$. -/
@@ -242,13 +247,13 @@ def wnaSignalProfile (cStar : ℝ) (c1 c2 c3 : ℝ → ℝ → ℝ) (δ x τ : �
 /-- Defining formula for `wnaSignalProfile`. -/
 theorem wnaSignalProfile_def (cStar : ℝ) (c1 c2 c3 : ℝ → ℝ → ℝ) (δ x τ : ℝ) :
     wnaSignalProfile cStar c1 c2 c3 δ x τ =
-      cStar + δ * c1 x τ + δ ^ 2 * c2 x τ + δ ^ 3 * c3 x τ := rfl
+      cStar + δ * c1 x τ + δ ^ 2 * c2 x τ + δ ^ 3 * c3 x τ := by rfl
 
 /-- Simp evaluation lemma for `wnaSignalProfile`. -/
 @[simp, grind =]
 theorem wnaSignalProfile_apply (cStar : ℝ) (c1 c2 c3 : ℝ → ℝ → ℝ) (δ x τ : ℝ) :
     wnaSignalProfile cStar c1 c2 c3 δ x τ =
-      cStar + δ * c1 x τ + δ ^ 2 * c2 x τ + δ ^ 3 * c3 x τ := rfl
+      cStar + δ * c1 x τ + δ ^ 2 * c2 x τ + δ ^ 3 * c3 x τ := by rfl
 
 /-- Truncated $\delta$-expansion of the cell density evaluated on the slow timescale
 $\tau = \delta^2 t$. -/
@@ -259,14 +264,14 @@ def wnaDensityAnsatz (nStar : ℝ → ℝ) (η1 η2 η3 : ℝ → ℝ → ℝ �
 theorem wnaDensityAnsatz_def (nStar : ℝ → ℝ) (η1 η2 η3 : ℝ → ℝ → ℝ → ℝ) (δ x u t : ℝ) :
     wnaDensityAnsatz nStar η1 η2 η3 δ x u t =
       nStar u + δ * η1 x u (δ ^ 2 * t) + δ ^ 2 * η2 x u (δ ^ 2 * t) +
-        δ ^ 3 * η3 x u (δ ^ 2 * t) := rfl
+        δ ^ 3 * η3 x u (δ ^ 2 * t) := by rfl
 
 /-- Simp evaluation lemma for `wnaDensityAnsatz`. -/
 @[simp, grind =]
 theorem wnaDensityAnsatz_apply (nStar : ℝ → ℝ) (η1 η2 η3 : ℝ → ℝ → ℝ → ℝ) (δ x u t : ℝ) :
     wnaDensityAnsatz nStar η1 η2 η3 δ x u t =
       nStar u + δ * η1 x u (δ ^ 2 * t) + δ ^ 2 * η2 x u (δ ^ 2 * t) +
-        δ ^ 3 * η3 x u (δ ^ 2 * t) := rfl
+        δ ^ 3 * η3 x u (δ ^ 2 * t) := by rfl
 
 /-- Truncated $\delta$-expansion of the autoinducer concentration evaluated on the slow timescale
 $\tau = \delta^2 t$. -/
@@ -277,14 +282,14 @@ def wnaSignalAnsatz (cStar : ℝ) (c1 c2 c3 : ℝ → ℝ → ℝ) (δ x t : ℝ
 theorem wnaSignalAnsatz_def (cStar : ℝ) (c1 c2 c3 : ℝ → ℝ → ℝ) (δ x t : ℝ) :
     wnaSignalAnsatz cStar c1 c2 c3 δ x t =
       cStar + δ * c1 x (δ ^ 2 * t) + δ ^ 2 * c2 x (δ ^ 2 * t) +
-        δ ^ 3 * c3 x (δ ^ 2 * t) := rfl
+        δ ^ 3 * c3 x (δ ^ 2 * t) := by rfl
 
 /-- Simp evaluation lemma for `wnaSignalAnsatz`. -/
 @[simp, grind =]
 theorem wnaSignalAnsatz_apply (cStar : ℝ) (c1 c2 c3 : ℝ → ℝ → ℝ) (δ x t : ℝ) :
     wnaSignalAnsatz cStar c1 c2 c3 δ x t =
       cStar + δ * c1 x (δ ^ 2 * t) + δ ^ 2 * c2 x (δ ^ 2 * t) +
-        δ ^ 3 * c3 x (δ ^ 2 * t) := rfl
+        δ ^ 3 * c3 x (δ ^ 2 * t) := by rfl
 
 /-- Slow-time rescaled cell-density PDE residual as a function of $\delta$ at fixed $(x, u, \tau)$
 for perturbed diffusivity $\mathcal{D}_0(u) + \delta^2 d(u)$. -/
@@ -304,7 +309,7 @@ theorem wnaCellDensitySlowResidual_def (D0 d : ℝ → ℝ) (ε : ℝ) (g : ℝ 
       δ ^ 2 * deriv (fun τ' ↦ wnaDensityProfile nStar η1 η2 η3 δ x u τ') τ -
         cellDensityPDERHS (fun u' ↦ D0 u' + δ ^ 2 * d u') ε (kinetics g lam)
           (fun x' u' _ ↦ wnaDensityProfile nStar η1 η2 η3 δ x' u' τ)
-          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x u 0 := rfl
+          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x u 0 := by rfl
 
 /-- Simp evaluation lemma for `wnaCellDensitySlowResidual`. -/
 @[simp, grind =]
@@ -315,7 +320,7 @@ theorem wnaCellDensitySlowResidual_apply (D0 d : ℝ → ℝ) (ε : ℝ) (g : �
       δ ^ 2 * deriv (fun τ' ↦ wnaDensityProfile nStar η1 η2 η3 δ x u τ') τ -
         cellDensityPDERHS (fun u' ↦ D0 u' + δ ^ 2 * d u') ε (kinetics g lam)
           (fun x' u' _ ↦ wnaDensityProfile nStar η1 η2 η3 δ x' u' τ)
-          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x u 0 := rfl
+          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x u 0 := by rfl
 
 /-- Slow-time rescaled autoinducer PDE residual as a function of $\delta$ at fixed $(x, \tau)$. -/
 def wnaSignalSlowResidual (Dc beta alpha0 : ℝ) (nStar : ℝ → ℝ) (η1 η2 η3 : ℝ → ℝ → ℝ → ℝ)
@@ -332,7 +337,7 @@ theorem wnaSignalSlowResidual_def (Dc beta alpha0 : ℝ) (nStar : ℝ → ℝ)
       δ ^ 2 * deriv (fun τ' ↦ wnaSignalProfile cStar c1 c2 c3 δ x τ') τ -
         signalPDERHS Dc beta alpha0
           (fun x' u' _ ↦ wnaDensityProfile nStar η1 η2 η3 δ x' u' τ)
-          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x 0 := rfl
+          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x 0 := by rfl
 
 /-- Simp evaluation lemma for `wnaSignalSlowResidual`. -/
 @[simp, grind =]
@@ -342,7 +347,7 @@ theorem wnaSignalSlowResidual_apply (Dc beta alpha0 : ℝ) (nStar : ℝ → ℝ)
       δ ^ 2 * deriv (fun τ' ↦ wnaSignalProfile cStar c1 c2 c3 δ x τ') τ -
         signalPDERHS Dc beta alpha0
           (fun x' u' _ ↦ wnaDensityProfile nStar η1 η2 η3 δ x' u' τ)
-          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x 0 := rfl
+          (fun x' _ ↦ wnaSignalProfile cStar c1 c2 c3 δ x' τ) x 0 := by rfl
 
 /-- Slow-time chain rule $\partial_t [\Phi(\delta^2 t)] = \delta^2 \Phi'(\delta^2 t)$ for any
 function $\Phi$ differentiable at $\delta^2 t$. -/
@@ -373,7 +378,7 @@ theorem cellDensityResidual_wnaAnsatz_slowTime {D0 d : ℝ → ℝ} {ε : ℝ} {
     unfold wnaDensityProfile
     fun_prop (disch := assumption)
   have htime : (fun t' ↦ wnaDensityAnsatz nStar η1 η2 η3 δ x u t') =
-      fun t' ↦ wnaDensityProfile nStar η1 η2 η3 δ x u (δ ^ 2 * t') := rfl
+      fun t' ↦ wnaDensityProfile nStar η1 η2 η3 δ x u (δ ^ 2 * t') := by rfl
   have hdt := deriv_slowTime_ansatz (Phi := fun τ' ↦ wnaDensityProfile nStar η1 η2 η3 δ x u τ')
     (δ := δ) (t := τ / δ ^ 2) (by rwa [hτ])
   rw [hτ] at hdt
@@ -398,7 +403,7 @@ theorem signalResidual_wnaAnsatz_slowTime {Dc beta alpha0 : ℝ} {nStar : ℝ �
     unfold wnaSignalProfile
     fun_prop (disch := assumption)
   have htime : (fun t' ↦ wnaSignalAnsatz cStar c1 c2 c3 δ x t') =
-      fun t' ↦ wnaSignalProfile cStar c1 c2 c3 δ x (δ ^ 2 * t') := rfl
+      fun t' ↦ wnaSignalProfile cStar c1 c2 c3 δ x (δ ^ 2 * t') := by rfl
   have hdt := deriv_slowTime_ansatz (Phi := fun τ' ↦ wnaSignalProfile cStar c1 c2 c3 δ x τ')
     (δ := δ) (t := τ / δ ^ 2) (by rwa [hτ])
   rw [hτ] at hdt
@@ -600,20 +605,17 @@ theorem wnaCellDensitySlowResidual_jet (D0 d : ℝ → ℝ) (ε : ℝ) {g : ℝ 
         iteratedDeriv_fun_add (hu0.add h1) h2, iteratedDeriv_fun_add hu0 h1]
       simp only [iteratedDeriv_const_mul_field]; rfl
     have hu1_d : deriv (fun u' ↦ wnaDensityProfile nStar η1 η2 η3 δ x u' τ) u = U δ := by
-      have h0 := (hu0.differentiableAt (by norm_num)).hasDerivAt
-      have h1 := (hu1.differentiableAt (by norm_num)).hasDerivAt.const_mul δ
-      have h2 := (hu2.differentiableAt (by norm_num)).hasDerivAt.const_mul (δ ^ 2)
-      have h3 := (hu3.differentiableAt (by norm_num)).hasDerivAt.const_mul (δ ^ 3)
-      simpa [wnaDensityProfile_apply, U, u1_0, u1_1, u1_2, u1_3] using
-        (((h0.fun_add h1).fun_add h2).fun_add h3).deriv
+      have hd := ((((hu0.differentiableAt (by norm_num)).hasDerivAt.fun_add
+        ((hu1.differentiableAt (by norm_num)).hasDerivAt.const_mul δ)).fun_add
+        ((hu2.differentiableAt (by norm_num)).hasDerivAt.const_mul (δ ^ 2))).fun_add
+        ((hu3.differentiableAt (by norm_num)).hasDerivAt.const_mul (δ ^ 3))).deriv
+      simpa [wnaDensityProfile_apply, U, u1_0, u1_1, u1_2, u1_3] using hd
     have hkin_d : deriv (fun u' ↦ kinetics g lam u'
         (wnaSignalProfile cStar c1 c2 c3 δ x τ) *
         wnaDensityProfile nStar η1 η2 η3 δ x u' τ) u =
         (G δ - lam * u) * U δ - lam * (n0 + δ * n1 + δ ^ 2 * n2 + δ ^ 3 * n3) := by
-      have h0 := hu0.differentiableAt (by norm_num)
-      have h1 := hu1.differentiableAt (by norm_num)
-      have h2 := hu2.differentiableAt (by norm_num)
-      have h3 := hu3.differentiableAt (by norm_num)
+      have h0 := hu0.differentiableAt (by norm_num); have h1 := hu1.differentiableAt (by norm_num)
+      have h2 := hu2.differentiableAt (by norm_num); have h3 := hu3.differentiableAt (by norm_num)
       have hn_diff : DifferentiableAt ℝ (fun u' ↦ wnaDensityProfile nStar η1 η2 η3 δ x u' τ) u := by
         unfold wnaDensityProfile; fun_prop (disch := assumption)
       have hf_d : HasDerivAt (fun u' ↦ kinetics g lam u'
@@ -643,16 +645,16 @@ theorem wnaCellDensitySlowResidual_jet (D0 d : ℝ → ℝ) (ε : ℝ) {g : ℝ 
   have hU1_0 : deriv U 0 = u1_1 := by
     simpa [U] using (hasDerivAt_cubic_coeffs u1_0 u1_1 u1_2 u1_3 0).deriv
   have hU2_0 : iteratedDeriv 2 U 0 = 2 * u1_2 := by
-    have hU' : deriv U = fun s ↦ u1_1 + 2 * u1_2 * s + 3 * u1_3 * s ^ 2 := by
-      ext s; exact (hasDerivAt_cubic_coeffs u1_0 u1_1 u1_2 u1_3 s).deriv
+    have hU' : deriv U = fun s ↦ u1_1 + 2 * u1_2 * s + 3 * u1_3 * s ^ 2 :=
+      funext fun s ↦ (hasDerivAt_cubic_coeffs u1_0 u1_1 u1_2 u1_3 s).deriv
     rw [iteratedDeriv_succ, iteratedDeriv_one, hU']
     simpa using (hasDerivAt_quad_coeffs u1_1 u1_2 u1_3 0).deriv
   have hU3_0 : iteratedDeriv 3 U 0 = 6 * u1_3 := by
     have hU'' : iteratedDeriv 2 U = fun s ↦ 2 * u1_2 + 6 * u1_3 * s := by
-      have hU' : deriv U = fun s ↦ u1_1 + 2 * u1_2 * s + 3 * u1_3 * s ^ 2 := by
-        ext s; exact (hasDerivAt_cubic_coeffs u1_0 u1_1 u1_2 u1_3 s).deriv
+      have hU' : deriv U = fun s ↦ u1_1 + 2 * u1_2 * s + 3 * u1_3 * s ^ 2 :=
+        funext fun s ↦ (hasDerivAt_cubic_coeffs u1_0 u1_1 u1_2 u1_3 s).deriv
       rw [iteratedDeriv_succ, iteratedDeriv_one, hU']
-      ext s; exact (hasDerivAt_quad_coeffs u1_1 u1_2 u1_3 s).deriv
+      exact funext fun s ↦ (hasDerivAt_quad_coeffs u1_1 u1_2 u1_3 s).deriv
     rw [iteratedDeriv_succ, hU'']
     simp [((hasDerivAt_const (0 : ℝ) (2 * u1_2)).fun_add
       ((hasDerivAt_id' (0 : ℝ)).const_mul (6 * u1_3))).deriv]
@@ -674,17 +676,17 @@ theorem wnaCellDensitySlowResidual_jet (D0 d : ℝ → ℝ) (ε : ℝ) {g : ℝ 
       ((hG_cd.mul hU_cd).differentiableAt (by norm_num)).hasDerivAt).deriv
   have hres2 : iteratedDeriv 2 resN 0 =
       iteratedDeriv 2 P 0 + iteratedDeriv 2 (fun δ ↦ G δ * U δ) 0 := by
-    rw [hres_eq]
-    exact iteratedDeriv_fun_add (hP_cd.of_le (by norm_num)) ((hG_cd.mul hU_cd).of_le (by norm_num))
+    rw [hres_eq]; exact iteratedDeriv_fun_add (hP_cd.of_le (by norm_num))
+      ((hG_cd.mul hU_cd).of_le (by norm_num))
   have hres3 : iteratedDeriv 3 resN 0 =
       iteratedDeriv 3 P 0 + iteratedDeriv 3 (fun δ ↦ G δ * U δ) 0 := by
     rw [hres_eq]; exact iteratedDeriv_fun_add hP_cd (hG_cd.mul hU_cd)
-  have hd1 :=
-    deriv_linear_drift_mul (lam := lam) (uStar := uStar) (hu1.differentiableAt (by norm_num))
-  have hd2 :=
-    deriv_linear_drift_mul (lam := lam) (uStar := uStar) (hu2.differentiableAt (by norm_num))
-  have hd3 :=
-    deriv_linear_drift_mul (lam := lam) (uStar := uStar) (hu3.differentiableAt (by norm_num))
+  have hd1 := deriv_linear_drift_mul (lam := lam) (uStar := uStar)
+    (hu1.differentiableAt (by norm_num))
+  have hd2 := deriv_linear_drift_mul (lam := lam) (uStar := uStar)
+    (hu2.differentiableAt (by norm_num))
+  have hd3 := deriv_linear_drift_mul (lam := lam) (uStar := uStar)
+    (hu3.differentiableAt (by norm_num))
   change P 0 = b0 at hP0
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [hres_eq]; change P 0 + G 0 * U 0 = _; rw [hP0, hG0, hU0]
@@ -871,12 +873,12 @@ def wkbjEta (lam uStar ε : ℝ) (q : ℝ → ℝ) (u : ℝ) : ℝ :=
 
 /-- Defining formula for `wkbjEta`. -/
 theorem wkbjEta_def (lam uStar ε : ℝ) (q : ℝ → ℝ) (u : ℝ) :
-    wkbjEta lam uStar ε q u = ε ^ (-(3 / 2 : ℝ)) * q u * gaussKernel lam uStar ε u := rfl
+    wkbjEta lam uStar ε q u = ε ^ (-(3 / 2 : ℝ)) * q u * gaussKernel lam uStar ε u := by rfl
 
 /-- Simp evaluation lemma for `wkbjEta`. -/
 @[simp, grind =]
 theorem wkbjEta_apply (lam uStar ε : ℝ) (q : ℝ → ℝ) (u : ℝ) :
-    wkbjEta lam uStar ε q u = ε ^ (-(3 / 2 : ℝ)) * q u * gaussKernel lam uStar ε u := rfl
+    wkbjEta lam uStar ε q u = ε ^ (-(3 / 2 : ℝ)) * q u * gaussKernel lam uStar ε u := by rfl
 
 /-- Fundamental state-flux conjugation identity for `wkbjEta`: for $\varepsilon > 0$ and
 differentiable $q$ at $u$,
@@ -892,12 +894,9 @@ theorem wkbjEta_stateFlux {lam uStar ε u : ℝ} {q : ℝ → ℝ} (hε : 0 < ε
     have hqK := hq.hasDerivAt.fun_mul (hasDerivAt_gaussKernel lam uStar ε u)
     have hmul := hqK.const_mul (ε ^ (-(3 / 2 : ℝ)))
     refine hmul.congr_of_eventuallyEq (Eventually.of_forall fun v ↦ ?_)
-    dsimp only [wkbjEta_apply]; ring
+    rw [wkbjEta_apply]; ring
   have hpow : ε * ε ^ (-(3 / 2 : ℝ)) = ε ^ (-(1 / 2 : ℝ)) := by
-    calc
-      ε * ε ^ (-(3 / 2 : ℝ)) = ε ^ (1 : ℝ) * ε ^ (-(3 / 2 : ℝ)) := by rw [rpow_one]
-      _ = ε ^ ((1 : ℝ) + -(3 / 2 : ℝ)) := (rpow_add hε _ _).symm
-      _ = ε ^ (-(1 / 2 : ℝ)) := by norm_num
+    nth_rw 1 [← rpow_one ε]; rw [← rpow_add hε]; norm_num
   rw [hd.deriv, wkbjEta_def]
   calc
     ε * (ε ^ (-(3 / 2 : ℝ)) * (deriv q u * gaussKernel lam uStar ε u +
@@ -924,18 +923,14 @@ theorem wkbjEta_ode_lhs {D0 : ℝ → ℝ} {lam uStar ε k u : ℝ} {q : ℝ →
   obtain ⟨r, hr_pos, hr_sub⟩ := Metric.mem_nhds_iff.mp hU_mem
   have hq_ev : ∀ᶠ u' in 𝓝 u, DifferentiableAt ℝ q u' := by
     filter_upwards [Metric.ball_mem_nhds u hr_pos] with u' hu'
-    have hcd := (hU_cd.mono hr_sub).contDiffAt (Metric.isOpen_ball.mem_nhds hu')
-    exact hcd.differentiableAt (by norm_num)
+    exact ((hU_cd.mono hr_sub).contDiffAt (Metric.isOpen_ball.mem_nhds hu')).differentiableAt
+      (by norm_num)
   have hev : (fun u' ↦ ε * deriv (wkbjEta lam uStar ε q) u' +
         lam * (u' - uStar) * wkbjEta lam uStar ε q u') =ᶠ[𝓝 u]
-      (fun u' ↦ ε ^ (-(1 / 2 : ℝ)) * deriv q u' * gaussKernel lam uStar ε u') := by
-    filter_upwards [hq_ev] with u' hu'
-    exact wkbjEta_stateFlux hε hu'
-  have hw_cd : ContDiffAt ℝ 2 (wkbjEta lam uStar ε q) u := by
-    have hfn : wkbjEta lam uStar ε q =
-        fun u' ↦ ε ^ (-(3 / 2 : ℝ)) * q u' * gaussKernel lam uStar ε u' := rfl
-    rw [hfn]
-    exact ((contDiffAt_const.mul hq).mul (contDiff_gaussKernel lam uStar ε).contDiffAt)
+      (fun u' ↦ ε ^ (-(1 / 2 : ℝ)) * deriv q u' * gaussKernel lam uStar ε u') :=
+    hq_ev.mono fun u' hu' ↦ wkbjEta_stateFlux hε hu'
+  have hw_cd : ContDiffAt ℝ 2 (wkbjEta lam uStar ε q) u :=
+    ((contDiffAt_const.mul hq).mul (contDiff_gaussKernel lam uStar ε).contDiffAt)
   have hw1_diff : DifferentiableAt ℝ (deriv (wkbjEta lam uStar ε q)) u :=
     (hw_cd.derivWithin (m := 1) (by norm_num)).differentiableAt (by simp)
   have hw_drift : DifferentiableAt ℝ (fun u' ↦ lam * (u' - uStar) * wkbjEta lam uStar ε q u') u :=
@@ -952,17 +947,13 @@ theorem wkbjEta_ode_lhs {D0 : ℝ → ℝ} {lam uStar ε k u : ℝ} {q : ℝ →
       ε ^ (-(1 / 2 : ℝ)) * (iteratedDeriv 2 q u * gaussKernel lam uStar ε u +
         deriv q u * (-lam * (u - uStar) / ε * gaussKernel lam uStar ε u)) := by
     rw [iteratedDeriv_succ, iteratedDeriv_one]
-    have hmul := (hq1_diff.hasDerivAt.fun_mul (hasDerivAt_gaussKernel lam uStar ε u)).const_mul
-      (ε ^ (-(1 / 2 : ℝ)))
-    simpa [mul_assoc] using hmul.deriv
+    simpa [mul_assoc] using ((hq1_diff.hasDerivAt.fun_mul
+      (hasDerivAt_gaussKernel lam uStar ε u)).const_mul (ε ^ (-(1 / 2 : ℝ)))).deriv
   have hpow : ε ^ (-(1 / 2 : ℝ)) = ε * ε ^ (-(3 / 2 : ℝ)) := by
-    calc
-      ε ^ (-(1 / 2 : ℝ)) = ε ^ ((1 : ℝ) + -(3 / 2 : ℝ)) := by norm_num
+    calc ε ^ (-(1 / 2 : ℝ)) = ε ^ ((1 : ℝ) + -(3 / 2 : ℝ)) := by norm_num
       _ = ε ^ (1 : ℝ) * ε ^ (-(3 / 2 : ℝ)) := rpow_add hε _ _
       _ = ε * ε ^ (-(3 / 2 : ℝ)) := by rw [rpow_one]
-  rw [← hlhs, hev.deriv_eq, hrhs, hpow, wkbjEta_def]
-  field_simp [hε.ne']
-  ring
+  rw [← hlhs, hev.deriv_eq, hrhs, hpow, wkbjEta_def]; field_simp [hε.ne']; ring
 
 /-- Equivalence between the first-order WKBJ ODE for `wkbjEta` forced by `gp * deriv
 (steadyDensityLead ...)` and the singularly perturbed amplitude equation for $q$. -/
@@ -989,7 +980,7 @@ theorem tendsto_wkbjEta_stateFlux_atTop {lam uStar ε : ℝ} {q : ℝ → ℝ} (
     (hq_diff : ∀ u > 0, DifferentiableAt ℝ q u) (hq_poly : IsPolyBoundedOnIoi (deriv q) uStar) :
     Tendsto (fun u ↦ ε * deriv (wkbjEta lam uStar ε q) u +
         lam * (u - uStar) * wkbjEta lam uStar ε q u) atTop (𝓝 0) := by
-  rcases hq_poly with ⟨C, hC, N, hN⟩
+  rw [isPolyBoundedOnIoi_iff] at hq_poly; rcases hq_poly with ⟨C, hC, N, hN⟩
   have hb : 0 < lam / (2 * ε) := div_pos hlam (mul_pos zero_lt_two hε)
   have htend_pow : ∀ m : ℕ, Tendsto (fun u : ℝ ↦ |u - uStar| ^ m * gaussKernel lam uStar ε u)
       atTop (𝓝 0) := fun m ↦ by
@@ -1028,25 +1019,23 @@ theorem isExpSmall_wkbjEta_stateFlux_zero_family {lam uStar p : ℝ} {q : ℝ �
     (hq_bigO : (fun ε ↦ deriv (q ε) 0) =O[𝓝[>] (0 : ℝ)] (fun ε ↦ ε ^ p)) :
     IsExpSmall (fun ε ↦ ε * deriv (wkbjEta lam uStar ε (q ε)) 0 +
       lam * (0 - uStar) * wkbjEta lam uStar ε (q ε) 0) := by
-  obtain ⟨M, hM⟩ := hq_bigO.bound
-  let c : ℝ := lam * uStar ^ 2 / 2
+  obtain ⟨M, hM⟩ := hq_bigO.bound; let c : ℝ := lam * uStar ^ 2 / 2
   have hc : 0 < c := by positivity
   have hexp : IsExpSmall (fun ε ↦ Real.exp (-c / ε)) :=
-    ⟨1, zero_lt_one, c, hc, Eventually.of_forall fun _ ↦ by simp⟩
+    (isExpSmall_iff _).mpr ⟨1, zero_lt_one, c, hc, Eventually.of_forall fun _ ↦ by simp⟩
   refine (((hexp.mul_rpow p).const_mul (max M 1)).mul_rpow (-(1 / 2 : ℝ))).of_abs_le ?_
   filter_upwards [self_mem_nhdsWithin, hq_diff, hM] with ε (hε : 0 < ε) hdiff hMε
   rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (rpow_pos_of_pos hε p)] at hMε
   rw [wkbjEta_stateFlux hε hdiff]
-  have hK : gaussKernel lam uStar ε 0 = Real.exp (-c / ε) := by
-    rw [gaussKernel_def]; congr 1; dsimp only [c]; ring
+  have hK : gaussKernel lam uStar ε 0 = Real.exp (-c / ε) := by rw [gaussKernel_def]; congr 1; ring
   have hmax : 0 ≤ max M 1 := zero_le_one.trans (le_max_right M 1)
   have hrhs_nn : 0 ≤ ε ^ (-(1 / 2 : ℝ)) * (max M 1 * (ε ^ p * Real.exp (-c / ε))) :=
     mul_nonneg (rpow_pos_of_pos hε _).le
       (mul_nonneg hmax (mul_nonneg (rpow_pos_of_pos hε p).le (Real.exp_pos _).le))
   rw [hK, abs_mul, abs_mul, abs_of_pos (rpow_pos_of_pos hε _), abs_of_pos (Real.exp_pos _),
     abs_of_nonneg hrhs_nn]
-  have hM_le : |deriv (q ε) 0| ≤ max M 1 * ε ^ p := hMε.trans
-    (mul_le_mul_of_nonneg_right (le_max_left M 1) (rpow_pos_of_pos hε p).le)
+  have hM_le : |deriv (q ε) 0| ≤ max M 1 * ε ^ p :=
+    hMε.trans (mul_le_mul_of_nonneg_right (le_max_left M 1) (rpow_pos_of_pos hε p).le)
   have h1 := mul_le_mul_of_nonneg_left hM_le (rpow_pos_of_pos hε (-(1 / 2 : ℝ))).le
   simpa [mul_assoc] using mul_le_mul_of_nonneg_right h1 (Real.exp_pos _).le
 
@@ -1056,12 +1045,10 @@ $u^* > 0$. -/
 theorem isExpSmall_wkbjEta_stateFlux_zero {lam uStar : ℝ} {q : ℝ → ℝ}
     (hlam : 0 < lam) (huStar : 0 < uStar) (hq_diff : DifferentiableAt ℝ q 0) :
     IsExpSmall (fun ε ↦ ε * deriv (wkbjEta lam uStar ε q) 0 +
-      lam * (0 - uStar) * wkbjEta lam uStar ε q 0) := by
-  refine isExpSmall_wkbjEta_stateFlux_zero_family (p := 0) (q := fun _ ↦ q) hlam huStar
-    (Eventually.of_forall fun _ ↦ hq_diff) ?_
-  refine IsBigO.of_bound |deriv q 0| ?_
-  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  simp [Real.norm_eq_abs]
+      lam * (0 - uStar) * wkbjEta lam uStar ε q 0) :=
+  isExpSmall_wkbjEta_stateFlux_zero_family (p := 0) (q := fun _ ↦ q) hlam huStar
+    (Eventually.of_forall fun _ ↦ hq_diff) (IsBigO.of_bound |deriv q 0|
+      (Eventually.of_forall fun _ ↦ by simp [Real.norm_eq_abs]))
 
 /-- Recursive power-series coefficients $\updown{q}{j}{\ell}$ of the smooth WKBJ amplitude
 expansion $q(u) \sim \sum_j q_j(u) \varepsilon^j$ around $u = u^*$, where `D0Jet m` represents
@@ -1070,18 +1057,13 @@ def qCoeff (D0Jet : ℕ → ℝ) (k lam rhoStar gp : ℝ) : ℕ → ℕ → ℝ
   | 0, 0 => 0
   | 0, ℓ + 1 =>
     ((if ℓ + 1 = 1 then Real.sqrt (lam ^ 3 / (2 * Real.pi)) * rhoStar * gp else 0) -
-      k ^ 2 * ∑ m ∈ Finset.Icc 1 (ℓ + 1),
-        if 1 ≤ m then
-          (D0Jet m / (m.factorial : ℝ)) * qCoeff D0Jet k lam rhoStar gp 0 (ℓ + 1 - m)
-        else 0) /
+      k ^ 2 * ∑ m ∈ Finset.Icc 1 (ℓ + 1), if 1 ≤ m then
+        (D0Jet m / (m.factorial : ℝ)) * qCoeff D0Jet k lam rhoStar gp 0 (ℓ + 1 - m) else 0) /
       (D0Jet 0 * k ^ 2 + ((ℓ + 1 : ℕ) : ℝ) * lam)
   | j + 1, ℓ =>
-    ((((ℓ + 1 : ℕ) : ℝ) * ((ℓ + 2 : ℕ) : ℝ) *
-        qCoeff D0Jet k lam rhoStar gp j (ℓ + 2)) -
-      k ^ 2 * ∑ m ∈ Finset.Icc 1 ℓ,
-        if 1 ≤ m ∧ m ≤ ℓ then
-          (D0Jet m / (m.factorial : ℝ)) * qCoeff D0Jet k lam rhoStar gp (j + 1) (ℓ - m)
-        else 0) /
+    ((((ℓ + 1 : ℕ) : ℝ) * ((ℓ + 2 : ℕ) : ℝ) * qCoeff D0Jet k lam rhoStar gp j (ℓ + 2)) -
+      k ^ 2 * ∑ m ∈ Finset.Icc 1 ℓ, if 1 ≤ m ∧ m ≤ ℓ then
+        (D0Jet m / (m.factorial : ℝ)) * qCoeff D0Jet k lam rhoStar gp (j + 1) (ℓ - m) else 0) /
       (D0Jet 0 * k ^ 2 + (ℓ : ℝ) * lam)
 termination_by j ℓ => (j, ℓ)
 decreasing_by
@@ -1131,8 +1113,7 @@ theorem qCoeff_succ_zero (D0Jet : ℕ → ℝ) (k lam rhoStar gp : ℝ) (j : ℕ
 /-- Defining recurrence evaluation for `qCoeff` at `(j + 1, ℓ + 1)`. -/
 theorem qCoeff_succ_succ (D0Jet : ℕ → ℝ) (k lam rhoStar gp : ℝ) (j ℓ : ℕ) :
     qCoeff D0Jet k lam rhoStar gp (j + 1) (ℓ + 1) =
-      ((((ℓ + 2 : ℕ) : ℝ) * ((ℓ + 3 : ℕ) : ℝ) *
-          qCoeff D0Jet k lam rhoStar gp j (ℓ + 3)) -
+      ((((ℓ + 2 : ℕ) : ℝ) * ((ℓ + 3 : ℕ) : ℝ) * qCoeff D0Jet k lam rhoStar gp j (ℓ + 3)) -
         k ^ 2 * ∑ m ∈ Finset.Icc 1 (ℓ + 1),
           (D0Jet m / (m.factorial : ℝ)) * qCoeff D0Jet k lam rhoStar gp (j + 1) (ℓ + 1 - m)) /
         (D0Jet 0 * k ^ 2 + ((ℓ + 1 : ℕ) : ℝ) * lam) := by
@@ -1148,9 +1129,7 @@ theorem qCoeff_zero_one (D0Jet : ℕ → ℝ) (k lam rhoStar gp : ℝ) :
 theorem qCoeff_zero_two (D0Jet : ℕ → ℝ) (k lam rhoStar gp : ℝ) :
     qCoeff D0Jet k lam rhoStar gp 0 2 =
       -k ^ 2 * D0Jet 1 * qCoeff D0Jet k lam rhoStar gp 0 1 / (D0Jet 0 * k ^ 2 + 2 * lam) := by
-  rw [qCoeff_zero_succ]
-  have hIcc : Finset.Icc 1 2 = {1, 2} := by decide
-  rw [hIcc, Finset.sum_pair (by norm_num)]
+  rw [qCoeff_zero_succ, show Finset.Icc 1 2 = {1, 2} from by decide, Finset.sum_pair (by norm_num)]
   simp only [Nat.factorial_one, Nat.cast_one, div_one, Nat.sub_self, qCoeff_zero_zero,
     mul_zero, add_zero]
   norm_num; ring
@@ -1169,13 +1148,8 @@ theorem qCoeff_golden_identity (D0Jet : ℕ → ℝ) {k lam : ℝ} (rhoStar gp :
     lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2 =
       -(D0Jet 1 / D0Jet 0) * qCoeff D0Jet k lam rhoStar gp 0 1 := by
   rw [qCoeff_one_zero, qCoeff_zero_two]
-  have hden' : lam * 2 + k ^ 2 * D0Jet 0 ≠ 0 := fun h ↦
-    hden (by rw [show D0Jet 0 * k ^ 2 + 2 * lam = lam * 2 + k ^ 2 * D0Jet 0 by ring]; exact h)
-  field_simp [hD0, hk, hden, hden']
-  rw [show D0Jet 1 * qCoeff D0Jet k lam rhoStar gp 0 1 * (-(lam * 2) + -(k ^ 2 * D0Jet 0)) =
-      -(D0Jet 1 * qCoeff D0Jet k lam rhoStar gp 0 1) * (k ^ 2 * D0Jet 0 + lam * 2) by ring,
-    mul_div_cancel_right₀ _ (by rw [show k ^ 2 * D0Jet 0 + lam * 2 =
-      lam * 2 + k ^ 2 * D0Jet 0 by ring]; exact hden')]
+  have hden' : k ^ 2 * D0Jet 0 + lam * 2 ≠ 0 := by intro h; apply hden; linear_combination h
+  field_simp [hD0, hk, hden, hden']; ring
 
 private lemma iteratedDeriv_sub_const_mul_deriv {f : ℝ → ℝ} {uStar : ℝ} {ℓ : ℕ}
     (hf : ContDiffAt ℝ (ℓ + 1) f uStar) :
@@ -1208,20 +1182,17 @@ private lemma iteratedDeriv_mul_eq_factorial_sum {D0 f : ℝ → ℝ} {uStar : �
   rw [iteratedDeriv_fun_mul hD0 hf, ← Nat.Ico_zero_eq_range,
     Finset.sum_eq_sum_Ico_succ_bot (Nat.zero_lt_succ ℓ)]
   simp only [Nat.choose_zero_right, Nat.cast_one, one_mul, iteratedDeriv_zero, Nat.sub_zero, hIco]
-  congr 1; rw [Finset.mul_sum]
-  refine Finset.sum_congr rfl fun m hm ↦ ?_
-  have hch : (ℓ.choose m : ℝ) =
-      (ℓ.factorial : ℝ) / ((m.factorial : ℝ) * ((ℓ - m).factorial : ℝ)) := by
-    have hreal : (ℓ.choose m : ℝ) * ((m.factorial : ℝ) * ((ℓ - m).factorial : ℝ)) =
-        (ℓ.factorial : ℝ) := by
-      exact_mod_cast (by simpa [mul_assoc] using
-        Nat.choose_mul_factorial_mul_factorial (Finset.mem_Icc.mp hm).2 :
-          ℓ.choose m * (m ! * (ℓ - m)!) = ℓ !)
-    have hm_ne : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_pos m).ne'
-    have hnm_ne : ((ℓ - m).factorial : ℝ) ≠ 0 :=
-      Nat.cast_ne_zero.mpr (Nat.factorial_pos (ℓ - m)).ne'
-    field_simp [hm_ne, hnm_ne]; linarith
-  rw [hch]; ring
+  congr 1; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun m hm ↦ ?_
+  have hreal : (ℓ.choose m : ℝ) * ((m.factorial : ℝ) * ((ℓ - m).factorial : ℝ)) =
+      (ℓ.factorial : ℝ) := by
+    exact_mod_cast (by simpa [mul_assoc] using
+      Nat.choose_mul_factorial_mul_factorial (Finset.mem_Icc.mp hm).2 :
+        ℓ.choose m * (m ! * (ℓ - m)!) = ℓ !)
+  have hm_ne : (m.factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_pos m).ne'
+  have hnm_ne : ((ℓ - m).factorial : ℝ) ≠ 0 :=
+    Nat.cast_ne_zero.mpr (Nat.factorial_pos (ℓ - m)).ne'
+  rw [show (ℓ.choose m : ℝ) = (ℓ.factorial : ℝ) / ((m.factorial : ℝ) * ((ℓ - m).factorial : ℝ))
+    from eq_div_iff (mul_ne_zero hm_ne hnm_ne) |>.mpr hreal]; ring
 
 private lemma iteratedDeriv_qODE_lhs {D0 q : ℝ → ℝ} {uStar k lam : ℝ} {ℓ : ℕ}
     (hD0 : ContDiffAt ℝ ⊤ D0 uStar) (hq : ContDiffAt ℝ ⊤ q uStar) :
@@ -1239,8 +1210,8 @@ private lemma iteratedDeriv_qODE_lhs {D0 q : ℝ → ℝ} {uStar k lam : ℝ} {�
       fun u ↦ lam * ((u - uStar) * deriv q u) + k ^ 2 * (D0 u * q u) := by ext u; ring
   have hcd1 : ContDiffAt ℝ (ℓ : ℕ) (fun u ↦ (u - uStar) * deriv q u) uStar :=
     (contDiffAt_id.sub contDiffAt_const).mul hb
-  have hcd2 : ContDiffAt ℝ (ℓ : ℕ) (fun u ↦ D0 u * q u) uStar := hD0_l.mul hq_l
-  rw [hfn_l, iteratedDeriv_fun_add (contDiffAt_const.mul hcd1) (contDiffAt_const.mul hcd2),
+  rw [hfn_l, iteratedDeriv_fun_add (contDiffAt_const.mul hcd1)
+      (contDiffAt_const.mul (hD0_l.mul hq_l)),
     iteratedDeriv_const_mul_field lam (fun u ↦ (u - uStar) * deriv q u),
     iteratedDeriv_const_mul_field (k ^ 2) (fun u ↦ D0 u * q u),
     iteratedDeriv_sub_const_mul_deriv hq_l1, iteratedDeriv_mul_eq_factorial_sum hD0_l hq_l]
@@ -1253,10 +1224,9 @@ private lemma sum_Icc_iteratedDeriv_qCoeff {D0 q : ℝ → ℝ} {uStar k lam rho
     (∑ m ∈ Finset.Icc 1 ℓ, (iteratedDeriv m D0 uStar / (m.factorial : ℝ)) *
         (iteratedDeriv (ℓ - m) q uStar / ((ℓ - m).factorial : ℝ))) =
       ∑ m ∈ Finset.Icc 1 ℓ, (iteratedDeriv m D0 uStar / (m.factorial : ℝ)) *
-        qCoeff (fun r ↦ iteratedDeriv r D0 uStar) k lam rhoStar gp j (ℓ - m) := by
-  refine Finset.sum_congr rfl fun m hm ↦ ?_
-  have hfac_ne : ((ℓ - m).factorial : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_pos _).ne'
-  rw [hih m hm, mul_div_cancel_left₀ _ hfac_ne]
+        qCoeff (fun r ↦ iteratedDeriv r D0 uStar) k lam rhoStar gp j (ℓ - m) :=
+  Finset.sum_congr rfl fun m hm ↦ by
+    rw [hih m hm, mul_div_cancel_left₀ _ (Nat.cast_ne_zero.mpr (Nat.factorial_pos _).ne')]
 
 /-- Taylor jet uniqueness for the smooth WKBJ amplitude hierarchy around $u = u^*$: if $D_0$
 and all $q_j$ are $C^\infty$ at $u^*$ with $D_0(u^*) > 0$, $k \neq 0$, $\lambda > 0$, and the
@@ -1298,12 +1268,8 @@ theorem iteratedDeriv_eq_qCoeff {D0 : ℝ → ℝ} {qSeq : ℕ → ℝ → ℝ} 
           have hsub := congrFun (iteratedDeriv_comp_sub_const (n + 1) (fun x : ℝ ↦ x) uStar) uStar
           rw [sub_self] at hsub
           change iteratedDeriv (n + 1) (fun u ↦ u - uStar) uStar = _ at hsub
-          rw [hsub.trans iteratedDeriv_fun_id_zero]
-          split_ifs with hn1
-          · rw [hn1]; simp; ring
-          · simp
-        change _ = iteratedDeriv (n + 1) _ uStar at hderiv
-        rw [hsum, hrhs] at hderiv
+          rw [hsub.trans iteratedDeriv_fun_id_zero]; split_ifs with hn1 <;> simp [hn1]; ring
+        change _ = iteratedDeriv (n + 1) _ uStar at hderiv; rw [hsum, hrhs] at hderiv
         have hden_pos : 0 < D0 uStar * k ^ 2 + ((n + 1 : ℕ) : ℝ) * lam := by positivity
         rw [qCoeff_zero_succ, show iteratedDeriv 0 D0 uStar = D0 uStar by simp,
           mul_div_assoc', eq_div_iff hden_pos.ne', mul_comm (iteratedDeriv (n + 1) _ _),
@@ -1340,9 +1306,35 @@ private lemma sqrt_two_pi_div_lam_eq {lam : ℝ} (hlam : 0 < lam) :
 
 private lemma sqrt_two_pi_div_lam_mul_inv {lam : ℝ} (hlam : 0 < lam) :
     Real.sqrt (2 * Real.pi / lam ^ 3) * Real.sqrt (lam ^ 3 / (2 * Real.pi)) = 1 := by
-  rw [← Real.sqrt_mul (by positivity),
-    show (2 * Real.pi / lam ^ 3) * (lam ^ 3 / (2 * Real.pi)) = 1 by
-      field_simp [hlam.ne', Real.pi_pos.ne'], Real.sqrt_one]
+  rw [← Real.sqrt_mul (by positivity), show (2 * Real.pi / lam ^ 3) * (lam ^ 3 / (2 * Real.pi)) = 1
+    by field_simp [hlam.ne', Real.pi_pos.ne'], Real.sqrt_one]
+
+/-- Family-level Laplace asymptotic expansion of $\int_0^\infty \eta_\varepsilon(u)\,\mathrm{d}u$
+for any $\varepsilon$-dependent WKBJ family $q_\varepsilon(u) = q_0(u) + \varepsilon q_1(u) +
+\mathcal{O}(\varepsilon^2 (1 + |u - u^*|^N))$ matching the inner jet `qCoeff`. -/
+theorem integral_wkbjEta_family_isBigO {D0Jet : ℕ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    {lam uStar k rhoStar gp : ℝ} (hlam : 0 < lam) (huStar : 0 < uStar)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_0 : q0 uStar = 0)
+    (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
+    (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0) :
+    (fun ε ↦ (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (q ε) u) -
+      Real.sqrt (2 * Real.pi / lam ^ 3) *
+        (lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2))
+      =O[𝓝[>] (0 : ℝ)] id := by
+  refine (laplace_Ioi_rpow_neg_three_halves_family hlam huStar hq0_cd hq1_cd hq_meas hq0_meas
+    hq1_meas hq0_poly hq1_poly hq_rem hq0_0).congr' ?_ EventuallyEq.rfl
+  filter_upwards [self_mem_nhdsWithin] with ε _
+  rw [← show (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (q ε) u) =
+      ε ^ (-(3 / 2 : ℝ)) * (∫ u in Ioi (0 : ℝ), q ε u * gaussKernel lam uStar ε u) by
+    rw [← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by simp only [wkbjEta_apply]; ring,
+    hq0_2, hq1_0, sqrt_two_pi_div_lam_eq hlam]; ring
 
 /-- Two-term Laplace asymptotic expansion of $\int_0^\infty \eta(u)\,\mathrm{d}u$ for the WKBJ
 ansatz $\eta(u) = \varepsilon^{-3/2} (q_0(u) + \varepsilon q_1(u)) K_\varepsilon(u)$ matching
@@ -1358,19 +1350,38 @@ theorem integral_wkbjEta_isBigO {D0Jet : ℕ → ℝ} {q0 q1 : ℝ → ℝ}
     (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0) :
     (fun ε ↦ (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) -
       Real.sqrt (2 * Real.pi / lam ^ 3) *
-        (lam * qCoeff D0Jet k lam rhoStar gp 1 0 +
-          qCoeff D0Jet k lam rhoStar gp 0 2)) =O[𝓝[>] (0 : ℝ)] id := by
-  have hlap := laplace_Ioi_rpow_neg_three_halves hlam huStar hq0_cd hq1_cd hq0_meas hq1_meas
-    hq0_poly hq1_poly hq0_0
-  refine hlap.congr' ?_ EventuallyEq.rfl
-  filter_upwards [self_mem_nhdsWithin] with ε _
-  have hint_eq : (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) =
-      ε ^ (-(3 / 2 : ℝ)) *
-        (∫ u in Ioi (0 : ℝ), (q0 u + ε * q1 u) * gaussKernel lam uStar ε u) := by
-    rw [← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
-    simp only [wkbjEta_apply]; ring
-  rw [← hint_eq, hq0_2, hq1_0, sqrt_two_pi_div_lam_eq hlam]; ring
+        (lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2))
+      =O[𝓝[>] (0 : ℝ)] id :=
+  integral_wkbjEta_family_isBigO (q := fun ε u' ↦ q0 u' + ε * q1 u') hlam huStar
+    (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε)) hq0_cd hq1_cd hq0_meas
+    hq1_meas hq0_poly hq1_poly ((IsPolyBoundedOrderOnIoi.zero uStar 2).congr
+      (Eventually.of_forall fun _ _ _ ↦ by simp only [sub_self])) hq0_0 hq0_2 hq1_0
+
+/-- Family-level simplified Laplace asymptotic expansion of $\int_0^\infty \eta_\varepsilon(u)
+\,\mathrm{d}u$ via `qCoeff_golden_identity`. -/
+theorem integral_wkbjEta_golden_family_isBigO {D0Jet : ℕ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    {lam uStar k rhoStar gp : ℝ} (hlam : 0 < lam) (huStar : 0 < uStar)
+    (hD0 : D0Jet 0 ≠ 0) (hk : k ≠ 0) (hden2 : D0Jet 0 * k ^ 2 + 2 * lam ≠ 0)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_0 : q0 uStar = 0)
+    (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
+    (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0) :
+    (fun ε ↦ (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (q ε) u) -
+      (-(D0Jet 1 / D0Jet 0) * (rhoStar * gp / (D0Jet 0 * k ^ 2 + lam)))) =O[𝓝[>] (0 : ℝ)] id := by
+  have hbase := integral_wkbjEta_family_isBigO hlam huStar hq_meas hq0_cd hq1_cd hq0_meas hq1_meas
+    hq0_poly hq1_poly hq_rem hq0_0 hq0_2 hq1_0
+  have hval : Real.sqrt (2 * Real.pi / lam ^ 3) *
+      (lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2) =
+      -(D0Jet 1 / D0Jet 0) * (rhoStar * gp / (D0Jet 0 * k ^ 2 + lam)) := by
+    rw [qCoeff_golden_identity D0Jet rhoStar gp hD0 hk hden2, qCoeff_zero_one]
+    linear_combination -(D0Jet 1 / D0Jet 0) * (rhoStar * gp / (D0Jet 0 * k ^ 2 + lam)) *
+      sqrt_two_pi_div_lam_mul_inv hlam
+  rwa [← hval]
 
 /-- Simplified two-term Laplace asymptotic expansion of $\int_0^\infty \eta(u)\,\mathrm{d}u$
 via `qCoeff_golden_identity`. -/
@@ -1385,19 +1396,81 @@ theorem integral_wkbjEta_golden_isBigO {D0Jet : ℕ → ℝ} {q0 q1 : ℝ → �
     (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
     (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0) :
     (fun ε ↦ (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) -
-      (-(D0Jet 1 / D0Jet 0) * (rhoStar * gp / (D0Jet 0 * k ^ 2 + lam)))) =O[𝓝[>] (0 : ℝ)] id := by
-  have hbase := integral_wkbjEta_isBigO hlam huStar hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly
-    hq1_poly hq0_0 hq0_2 hq1_0
-  have hval : Real.sqrt (2 * Real.pi / lam ^ 3) *
-      (lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2) =
-      -(D0Jet 1 / D0Jet 0) * (rhoStar * gp / (D0Jet 0 * k ^ 2 + lam)) := by
-    rw [qCoeff_golden_identity D0Jet rhoStar gp hD0 hk hden2, qCoeff_zero_one]
-    rw [show Real.sqrt (2 * Real.pi / lam ^ 3) * (-(D0Jet 1 / D0Jet 0) *
-        (Real.sqrt (lam ^ 3 / (2 * Real.pi)) * rhoStar * gp / (D0Jet 0 * k ^ 2 + lam))) =
-      -(D0Jet 1 / D0Jet 0) * ((Real.sqrt (2 * Real.pi / lam ^ 3) *
-        Real.sqrt (lam ^ 3 / (2 * Real.pi))) * (rhoStar * gp / (D0Jet 0 * k ^ 2 + lam))) by ring,
-      sqrt_two_pi_div_lam_mul_inv hlam, one_mul]
-  rwa [← hval]
+      (-(D0Jet 1 / D0Jet 0) * (rhoStar * gp / (D0Jet 0 * k ^ 2 + lam)))) =O[𝓝[>] (0 : ℝ)] id :=
+  integral_wkbjEta_golden_family_isBigO (q := fun ε u' ↦ q0 u' + ε * q1 u') hlam huStar
+    hD0 hk hden2 (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε))
+    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly ((IsPolyBoundedOrderOnIoi.zero uStar 2).congr
+      (Eventually.of_forall fun _ _ _ ↦ by simp only [sub_self])) hq0_0 hq0_2 hq1_0
+
+/-- Family-level leading-order Laplace asymptotic evaluation of
+$\alpha_0 \int_0^\infty u \eta_\varepsilon(u)\,\mathrm{d}u$ for any $\varepsilon$-dependent
+WKBJ family $q_\varepsilon(u) = q_0(u) + \varepsilon q_1(u) +
+\mathcal{O}(\varepsilon^2 (1 + |u - u^*|^N))$, recovering the algebraic bifurcation condition. -/
+theorem integral_mul_wkbjEta_family_isBigO {D0Jet : ℕ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    {alpha0 lam uStar k rhoStar gp : ℝ} (hlam : 0 < lam) (huStar : 0 < uStar)
+    (hD0 : D0Jet 0 ≠ 0) (hk : k ≠ 0) (hden2 : D0Jet 0 * k ^ 2 + 2 * lam ≠ 0)
+    (hq_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_0 : q0 uStar = 0)
+    (hq0_1 : deriv q0 uStar = qCoeff D0Jet k lam rhoStar gp 0 1)
+    (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
+    (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0) :
+    (fun ε ↦ (alpha0 * ∫ u in Ioi (0 : ℝ), u * wkbjEta lam uStar ε (q ε) u) -
+      alpha0 * rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) /
+        (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam))) =O[𝓝[>] (0 : ℝ)] id := by
+  let ϕ : ℝ → ℝ → ℝ := fun ε u ↦ u * q ε u
+  let ϕ₀ : ℝ → ℝ := fun u ↦ u * q0 u; let ϕ₁ : ℝ → ℝ := fun u ↦ u * q1 u
+  have hϕ_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ ϕ ε u - (ϕ₀ u + ε * ϕ₁ u)) uStar 2 :=
+    (hq_rem.mul_left_poly (IsPolyBoundedOnIoi.id uStar)).congr
+      (Eventually.of_forall fun _ _ _ ↦ by dsimp only [ϕ, ϕ₀, ϕ₁]; ring)
+  have hϕ₀_2 : iteratedDeriv 2 ϕ₀ uStar =
+      2 * qCoeff D0Jet k lam rhoStar gp 0 1 + 2 * uStar * qCoeff D0Jet k lam rhoStar gp 0 2 := by
+    have hmul := iteratedDeriv_fun_mul (f := fun u : ℝ ↦ u) (g := q0)
+      (contDiffAt_id : ContDiffAt ℝ 2 (fun u : ℝ ↦ u) uStar) (hq0_cd.of_le (by norm_num))
+    change iteratedDeriv 2 ϕ₀ uStar = _ at hmul
+    rw [hmul, Finset.sum_range_succ, Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton,
+      show iteratedDeriv 0 (fun u : ℝ ↦ u) uStar = uStar by simp,
+      show iteratedDeriv 1 (fun u : ℝ ↦ u) uStar = 1 by simp,
+      show iteratedDeriv 2 (fun u : ℝ ↦ u) uStar = 0 by simp [iteratedDeriv_fun_id],
+      iteratedDeriv_zero, iteratedDeriv_one, hq0_0, hq0_1, hq0_2]; norm_num; ring
+  have hlap := (laplace_Ioi_rpow_neg_three_halves_family (ϕ := ϕ) (ϕ₀ := ϕ₀) (ϕ₁ := ϕ₁) hlam huStar
+    ((contDiff_id.contDiffAt : ContDiffAt ℝ 4 (fun u : ℝ ↦ u) uStar).mul hq0_cd)
+    ((contDiff_id.contDiffAt : ContDiffAt ℝ 2 (fun u : ℝ ↦ u) uStar).mul hq1_cd)
+    (hq_meas.mono fun _ h ↦ continuous_id.aestronglyMeasurable.mul h)
+    (continuous_id.aestronglyMeasurable.mul hq0_meas) (continuous_id.aestronglyMeasurable.mul
+      hq1_meas) ((IsPolyBoundedOnIoi.id uStar).mul hq0_poly) ((IsPolyBoundedOnIoi.id uStar).mul
+      hq1_poly) hϕ_rem (by simp [ϕ₀, hq0_0])).const_mul_left alpha0
+  have hval : alpha0 * (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 ϕ₀ uStar / 2) +
+        Real.sqrt (2 * Real.pi / lam) * ϕ₁ uStar) =
+      alpha0 * rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) /
+        (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam)) := by
+    rw [hϕ₀_2, show ϕ₁ uStar = uStar * qCoeff D0Jet k lam rhoStar gp 1 0 by simp [ϕ₁, hq1_0],
+      sqrt_two_pi_div_lam_eq hlam,
+      show Real.sqrt (2 * Real.pi / lam ^ 3) * ((2 * qCoeff D0Jet k lam rhoStar gp 0 1 +
+          2 * uStar * qCoeff D0Jet k lam rhoStar gp 0 2) / 2) +
+        Real.sqrt (2 * Real.pi / lam ^ 3) * lam * (uStar * qCoeff D0Jet k lam rhoStar gp 1 0) =
+      Real.sqrt (2 * Real.pi / lam ^ 3) * (qCoeff D0Jet k lam rhoStar gp 0 1 + uStar *
+        (lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2)) by ring,
+      qCoeff_golden_identity D0Jet rhoStar gp hD0 hk hden2, qCoeff_zero_one]
+    have hfac : alpha0 * (Real.sqrt (2 * Real.pi / lam ^ 3) *
+          (Real.sqrt (lam ^ 3 / (2 * Real.pi)) * rhoStar * gp / (D0Jet 0 * k ^ 2 + lam) +
+            uStar * (-(D0Jet 1 / D0Jet 0) * (Real.sqrt (lam ^ 3 / (2 * Real.pi)) *
+              rhoStar * gp / (D0Jet 0 * k ^ 2 + lam))))) =
+        alpha0 * (Real.sqrt (2 * Real.pi / lam ^ 3) * Real.sqrt (lam ^ 3 / (2 * Real.pi))) *
+          (rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) / (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam))) := by
+      field_simp [hD0]; ring
+    rw [hfac, sqrt_two_pi_div_lam_mul_inv hlam, mul_one]; ring
+  refine hlap.congr' ?_ EventuallyEq.rfl
+  filter_upwards [self_mem_nhdsWithin] with ε _
+  have hint_eq : (∫ u in Ioi (0 : ℝ), u * wkbjEta lam uStar ε (q ε) u) =
+      ε ^ (-(3 / 2 : ℝ)) * (∫ u in Ioi (0 : ℝ), ϕ ε u * gaussKernel lam uStar ε u) := by
+    rw [← integral_const_mul]
+    exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by simp only [wkbjEta_apply, ϕ]; ring
+  rw [← hint_eq, ← hval]; ring
 
 /-- Leading-order Laplace asymptotic evaluation of $\alpha_0 \int_0^\infty u \eta(u)\,\mathrm{d}u$
 for the two-term WKBJ ansatz $\eta(u) = \varepsilon^{-3/2} (q_0(u) + \varepsilon q_1(u))
@@ -1416,57 +1489,10 @@ theorem integral_mul_wkbjEta_isBigO {D0Jet : ℕ → ℝ} {q0 q1 : ℝ → ℝ}
     (fun ε ↦ (alpha0 * ∫ u in Ioi (0 : ℝ),
         u * wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) -
       alpha0 * rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) /
-        (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam))) =O[𝓝[>] (0 : ℝ)] id := by
-  let ϕ₀ : ℝ → ℝ := fun u ↦ u * q0 u
-  let ϕ₁ : ℝ → ℝ := fun u ↦ u * q1 u
-  have hϕ₀_2 : iteratedDeriv 2 ϕ₀ uStar =
-      2 * qCoeff D0Jet k lam rhoStar gp 0 1 + 2 * uStar * qCoeff D0Jet k lam rhoStar gp 0 2 := by
-    have hmul := iteratedDeriv_fun_mul (f := fun u : ℝ ↦ u) (g := q0)
-      (contDiffAt_id : ContDiffAt ℝ 2 (fun u : ℝ ↦ u) uStar) (hq0_cd.of_le (by norm_num))
-    change iteratedDeriv 2 (fun u ↦ u * q0 u) uStar = _ at hmul
-    rw [hmul, Finset.sum_range_succ, Finset.sum_range_succ, Finset.range_one, Finset.sum_singleton]
-    rw [show iteratedDeriv 0 (fun u : ℝ ↦ u) uStar = uStar by simp,
-      show iteratedDeriv 1 (fun u : ℝ ↦ u) uStar = 1 by simp,
-      show iteratedDeriv 2 (fun u : ℝ ↦ u) uStar = 0 by simp [iteratedDeriv_fun_id],
-      iteratedDeriv_zero, iteratedDeriv_one, hq0_0, hq0_1, hq0_2]
-    norm_num; ring
-  have hlap := (laplace_Ioi_rpow_neg_three_halves hlam huStar (contDiffAt_id.mul hq0_cd)
-    (contDiffAt_id.mul hq1_cd) (continuous_id.aestronglyMeasurable.mul hq0_meas)
-    (continuous_id.aestronglyMeasurable.mul hq1_meas) ((IsPolyBoundedOnIoi.id uStar).mul hq0_poly)
-    ((IsPolyBoundedOnIoi.id uStar).mul hq1_poly) (by simp [hq0_0])).const_mul_left alpha0
-  change (fun ε ↦ alpha0 * ((ε ^ (-(3 / 2 : ℝ)) *
-      ∫ u in Ioi (0 : ℝ), (ϕ₀ u + ε * ϕ₁ u) * gaussKernel lam uStar ε u) -
-    (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 ϕ₀ uStar / 2) +
-      Real.sqrt (2 * Real.pi / lam) * ϕ₁ uStar))) =O[𝓝[>] (0 : ℝ)] id at hlap
-  have hval : alpha0 * (Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 ϕ₀ uStar / 2) +
-        Real.sqrt (2 * Real.pi / lam) * ϕ₁ uStar) =
-      alpha0 * rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) /
-        (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam)) := by
-    rw [hϕ₀_2, show ϕ₁ uStar = uStar * qCoeff D0Jet k lam rhoStar gp 1 0 from by simp [ϕ₁, hq1_0],
-      sqrt_two_pi_div_lam_eq hlam]
-    rw [show Real.sqrt (2 * Real.pi / lam ^ 3) * ((2 * qCoeff D0Jet k lam rhoStar gp 0 1 +
-          2 * uStar * qCoeff D0Jet k lam rhoStar gp 0 2) / 2) +
-        Real.sqrt (2 * Real.pi / lam ^ 3) * lam * (uStar * qCoeff D0Jet k lam rhoStar gp 1 0) =
-      Real.sqrt (2 * Real.pi / lam ^ 3) * (qCoeff D0Jet k lam rhoStar gp 0 1 + uStar *
-        (lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2)) by ring,
-      qCoeff_golden_identity D0Jet rhoStar gp hD0 hk hden2, qCoeff_zero_one]
-    rw [show Real.sqrt (lam ^ 3 / (2 * Real.pi)) * rhoStar * gp / (D0Jet 0 * k ^ 2 + lam) +
-        uStar * (-(D0Jet 1 / D0Jet 0) * (Real.sqrt (lam ^ 3 / (2 * Real.pi)) * rhoStar * gp /
-          (D0Jet 0 * k ^ 2 + lam))) =
-      Real.sqrt (lam ^ 3 / (2 * Real.pi)) * (rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) /
-        (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam))) by field_simp [hD0]; ring]
-    rw [show alpha0 * (Real.sqrt (2 * Real.pi / lam ^ 3) * (Real.sqrt (lam ^ 3 / (2 * Real.pi)) *
-        (rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) / (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam))))) =
-      alpha0 * ((Real.sqrt (2 * Real.pi / lam ^ 3) * Real.sqrt (lam ^ 3 / (2 * Real.pi))) *
-        (rhoStar * gp * (D0Jet 0 - uStar * D0Jet 1) / (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam)))) by
-      ring, sqrt_two_pi_div_lam_mul_inv hlam, one_mul]; ring
-  refine hlap.congr' ?_ EventuallyEq.rfl
-  filter_upwards [self_mem_nhdsWithin] with ε _
-  have hint_eq : (∫ u in Ioi (0 : ℝ), u * wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) =
-      ε ^ (-(3 / 2 : ℝ)) * (∫ u in Ioi (0 : ℝ), (ϕ₀ u + ε * ϕ₁ u) * gaussKernel lam uStar ε u) := by
-    rw [← integral_const_mul]
-    refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
-    simp only [wkbjEta_apply, ϕ₀, ϕ₁]; ring
-  rw [← hint_eq, ← hval]; ring
+        (D0Jet 0 * (D0Jet 0 * k ^ 2 + lam))) =O[𝓝[>] (0 : ℝ)] id :=
+  integral_mul_wkbjEta_family_isBigO (q := fun ε u' ↦ q0 u' + ε * q1 u') hlam huStar
+    hD0 hk hden2 (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε))
+    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly ((IsPolyBoundedOrderOnIoi.zero uStar 2).congr
+      (Eventually.of_forall fun _ _ _ ↦ by simp only [sub_self])) hq0_0 hq0_1 hq0_2 hq1_0
 
 end Papers.arxiv_2510_20781

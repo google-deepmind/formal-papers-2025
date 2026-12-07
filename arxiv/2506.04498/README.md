@@ -1,5 +1,7 @@
 # Blow-Up and Blow-Up-Time Estimates for a Singular Pseudo-Parabolic Equation with a Space-Time Variable Exponent (`arXiv:2506.04498v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the functional framework, Hardy and Sobolev inequalities, local well-posedness and continuation, energy identities, finite-time blow-up criteria, and upper and lower blow-up-time bounds in `arXiv:2506.04498v3`.
 
 ## Source & Attribution

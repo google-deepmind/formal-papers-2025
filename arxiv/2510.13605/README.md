@@ -1,5 +1,7 @@
 # The Generalized Marshall–Olkin Lomax Distribution (`arXiv:2510.13605v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical distribution theory, series representations, quantile and
 shape measures, moments and generating functions, maximum likelihood estimation, right-censored
 regression model, nested likelihood-ratio hierarchy, Dunn–Smyth quantile residual distribution, and

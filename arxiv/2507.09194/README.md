@@ -1,11 +1,13 @@
-# Formalization of `arXiv:2507.09194v1`
+# Formalization of `arXiv:2507.09194v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *A Simple and Effective ASP-Based Tool for Enumerating Minimal Hitting Sets*
 - **Author(s)**: Mohimenul Kabir, Kuldeep S Meel
 - **Copyright**: Copyright © 2026 Mohimenul Kabir, Kuldeep S Meel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.09194 (`arXiv:2507.09194v1`); DOI: https://doi.org/10.4204/EPTCS.439.17; EPTCS 439, 2026, pp. 238-247
+- **Source**: https://arxiv.org/abs/2507.09194 (`arXiv:2507.09194v3`); DOI: https://doi.org/10.4204/EPTCS.439.17; EPTCS 439, 2026, pp. 238-247
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -17,7 +19,7 @@ This directory formalizes the mathematical definitions, syntactic and semantic A
 shifting translation with quadratic literal-count blowup, extended reasoning tasks (counting,
 specified size, required-item integrity constraints, general and weighted objective optimization,
 brave and cautious reasoning), instance-size and average-disjunction-size metrics, and the concrete
-running example and sharpness witnesses from Kabir and Meel (`arXiv:2507.09194v1`). Empirical solver
+running example and sharpness witnesses from Kabir and Meel (`arXiv:2507.09194v3`). Empirical solver
 runtime plots, tool configurations (Clingo/Wasp), and hardware cluster benchmark tables in Section 4
 (`section/experiment.tex`) are experimental evaluations rather than deductive theorems.
 

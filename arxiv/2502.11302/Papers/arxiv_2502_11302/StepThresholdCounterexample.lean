@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -33,7 +33,7 @@ evaluating `ρ_{k,3}` at `ξ₂(τ̄)` strictly underestimates `4(4 + 2ζ)ε_k /
 ## Source correspondence
 
 * `body.tex` (`arXiv:2502.11302v1`), `body.tex:997`
-  (`Theorem \ref{thm.main1}`, `\eqref{eq.stat_cond_0_v3}`).
+  (`Theorem 1`, `(51)`).
 
 ## Formalization notes
 
@@ -151,7 +151,7 @@ private lemma ce_assumptionBounded_one (P : NlpProblem 1 1) (O : NoisyOracle 1 1
   have hspd : ∀ q : EuclideanSpace ℝ (Fin 1 ⊕ Fin 1), q ≠ 0 →
       0 < ⟪q, (1 : Matrix (Fin 1 ⊕ Fin 1) (Fin 1 ⊕ Fin 1) ℝ).toEuclideanLin q⟫_ℝ :=
     fun q hq ↦ by rw [ce_one_toEuclideanLin_id, real_inner_self_eq_norm_sq]; positivity
-  { block_form := fun _ ↦ ⟨1, onesVec 1, Matrix.isSymm_one, fun _ ↦ zero_lt_one,
+  { block_form := fun _ ↦ ⟨1, onesVec 1, Matrix.isSymm_one, fun _ ↦ by simp [onesVec_apply],
       ce_one_eq_hessianBlock⟩
     unique_sol_noisy := fun k ↦ (existsUnique_perturbedNewtonSol_of_spd_null
       (by rw [NoisyOracle.barrierJac_def]; exact hasFullRowRank_combinedJac_of_pos _ (hs k))
@@ -335,9 +335,9 @@ theorem erratum5b_thm_main1_xiTwo_tauBar_counterexample :
     fun _ _ ↦ by simp [zSeq, onesVec_apply]
   have hS : AssumptionSBounded zSeq := ⟨1, zero_lt_one, fun _ ↦ by
     dsimp only [zSeq]; rw [primalS_mkPrimal, norm_onesVec]; norm_num⟩
-  have hSig := ce_sigmaJ_zero err5bO (ε := ε) (fun _ ↦ rfl) rfl zSeq fun _ ↦ rfl
+  have hSig := ce_sigmaJ_zero err5bO (ε := ε) (fun _ ↦ rfl) rfl zSeq fun _ ↦ primalS_mkPrimal _ _
   have hNL := ce_noiseLevel_zero err5bP err5bO (ε := ε) err5b_jac_eq (fun _ ↦ rfl) rfl zSeq
-    fun _ ↦ rfl
+    fun _ ↦ primalS_mkPrimal _ _
   have hg0_val : ∀ k, err5bP.trueGrad0 (xSeq k) = WithLp.toLp 2 ![-dxSeq k] := fun k ↦ by
     rw [err5b_grad_eq]; ext i; fin_cases i; simp [xSeq, dxSeq, pow_succ]; ring
   have hcon_n : ∀ k, err5bO.barrierCon (zSeq k) = 0 := fun _ ↦ by
@@ -353,7 +353,8 @@ theorem erratum5b_thm_main1_xiTwo_tauBar_counterexample :
       combinedGrad (WithLp.toLp 2 ![-dxSeq k]) 1 := fun k ↦ by
     rw [NlpProblem.trueBarrierGrad_def, primalX_mkPrimal]
     exact congrArg (combinedGrad · 1) (hg0_val k)
-  have hjac_n : ∀ k, err5bO.barrierJac (zSeq k) = combinedJac 0 (onesVec 1) := fun _ ↦ rfl
+  have hjac_n : ∀ k, err5bO.barrierJac (zSeq k) = combinedJac 0 (onesVec 1) := fun _ ↦ by
+    rw [NoisyOracle.barrierJac_def, primalS_mkPrimal]; rfl
   have hjac_t : ∀ k, err5bP.trueBarrierJac (zSeq k) = combinedJac 0 (onesVec 1) := fun k ↦ by
     rw [NlpProblem.trueBarrierJac_def, primalX_mkPrimal, primalS_mkPrimal, err5b_jac_eq]
   have hf_val : ∀ k, err5bP.fBar0 (xSeq k) = (1 / 2 : ℝ) ^ (2 * k + 2) / 4 := fun k ↦ by

@@ -53,7 +53,7 @@ Anchored to `SimTARK.tex` (arXiv:2511.22390):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_22390
 
@@ -86,69 +86,69 @@ section Connectives
 variable {P A : Type u}
 
 /-- Classical disjunction $\varphi \vee \psi := \neg(\neg \varphi \wedge \neg \psi)$. -/
-def or (φ ψ : Formula P A) : Formula P A :=
+@[expose] def or (φ ψ : Formula P A) : Formula P A :=
   (φ.neg.and ψ.neg).neg
 
 theorem or_def (φ ψ : Formula P A) : φ.or ψ = (φ.neg.and ψ.neg).neg := rfl
 
 /-- Material implication $\varphi \to \psi := \neg \varphi \vee \psi$. -/
-def imp (φ ψ : Formula P A) : Formula P A :=
+@[expose] def imp (φ ψ : Formula P A) : Formula P A :=
   φ.neg.or ψ
 
 theorem imp_def (φ ψ : Formula P A) : φ.imp ψ = φ.neg.or ψ := rfl
 
 /-- Biconditional $\varphi \leftrightarrow \psi := (\varphi \to \psi) \wedge (\psi \to \varphi)$. -/
-def iff (φ ψ : Formula P A) : Formula P A :=
+@[expose] def iff (φ ψ : Formula P A) : Formula P A :=
   (φ.imp ψ).and (ψ.imp φ)
 
 theorem iff_def (φ ψ : Formula P A) : φ.iff ψ = (φ.imp ψ).and (ψ.imp φ) := rfl
 
 /-- Propositional truth $\top$ built from an explicit atom `p`. -/
-def topOf (p : P) : Formula P A :=
+@[expose] def topOf (p : P) : Formula P A :=
   (atom p).or (atom p).neg
 
 theorem topOf_def (p : P) : (topOf p : Formula P A) = (atom p).or (atom p).neg := rfl
 
 /-- Propositional falsity $\bot$ built from an explicit atom `p`. -/
-def botOf (p : P) : Formula P A :=
+@[expose] def botOf (p : P) : Formula P A :=
   (topOf p).neg
 
 theorem botOf_def (p : P) : (botOf p : Formula P A) = (topOf p).neg := rfl
 
 /-- Propositional truth $\top$ using an arbitrary atom from a nonempty atom type `P`. -/
-noncomputable def top [Nonempty P] : Formula P A :=
+@[expose] noncomputable def top [Nonempty P] : Formula P A :=
   topOf (Classical.arbitrary P)
 
 theorem top_def [Nonempty P] : (top : Formula P A) = topOf (Classical.arbitrary P) := rfl
 
 /-- Propositional falsity $\bot$ using an arbitrary atom from a nonempty atom type `P`. -/
-noncomputable def bot [Nonempty P] : Formula P A :=
+@[expose] noncomputable def bot [Nonempty P] : Formula P A :=
   botOf (Classical.arbitrary P)
 
 theorem bot_def [Nonempty P] : (bot : Formula P A) = botOf (Classical.arbitrary P) := rfl
 
 /-- Epistemic diamond modality $\Diamond_a \varphi := \neg \Box_a \neg \varphi$. -/
-def dia (a : A) (φ : Formula P A) : Formula P A :=
+@[expose] def dia (a : A) (φ : Formula P A) : Formula P A :=
   (box a φ.neg).neg
 
 theorem dia_def (a : A) (φ : Formula P A) : dia a φ = (box a φ.neg).neg := rfl
 
 /-- Existential refinement quantifier $\langle\leftleftarrows\rangle \varphi :=
 \neg [\leftleftarrows] \neg \varphi$. -/
-def rmlDia (φ : Formula P A) : Formula P A :=
+@[expose] def rmlDia (φ : Formula P A) : Formula P A :=
   (rmlBox φ.neg).neg
 
 theorem rmlDia_def (φ : Formula P A) : φ.rmlDia = (rmlBox φ.neg).neg := rfl
 
 /-- Existential simulation quantifier $\langle\rightrightarrows\rangle \varphi :=
 \neg [\rightrightarrows] \neg \varphi$. -/
-def smlDia (φ : Formula P A) : Formula P A :=
+@[expose] def smlDia (φ : Formula P A) : Formula P A :=
   (smlBox φ.neg).neg
 
 theorem smlDia_def (φ : Formula P A) : φ.smlDia = (smlBox φ.neg).neg := rfl
 
 /-- Finite conjunction $\bigwedge_{\varphi \in l} \varphi$ of a list of formulas. -/
-noncomputable def conjList [Nonempty P] : List (Formula P A) → Formula P A
+@[expose] noncomputable def conjList [Nonempty P] : List (Formula P A) → Formula P A
   | [] => top
   | φ :: l => φ.and (conjList l)
 
@@ -166,7 +166,7 @@ theorem conjList_cons [Nonempty P] (φ : Formula P A) (l : List (Formula P A)) :
     conjList (φ :: l) = φ.and (conjList l) := rfl
 
 /-- Finite disjunction $\bigvee_{\varphi \in l} \varphi$ of a list of formulas. -/
-noncomputable def disjList [Nonempty P] : List (Formula P A) → Formula P A
+@[expose] noncomputable def disjList [Nonempty P] : List (Formula P A) → Formula P A
   | [] => bot
   | φ :: l => φ.or (disjList l)
 
@@ -185,7 +185,7 @@ theorem disjList_cons [Nonempty P] (φ : Formula P A) (l : List (Formula P A)) :
 
 /-- The cover operator $\nabla_a \Phi := \bigwedge_{\varphi \in \Phi} \Diamond_a \varphi \wedge
 \Box_a \bigvee_{\varphi \in \Phi} \varphi$ for an agent `a` and a finite list `Φ` of formulas. -/
-noncomputable def cover [Nonempty P] (a : A) (Φ : List (Formula P A)) : Formula P A :=
+@[expose] noncomputable def cover [Nonempty P] (a : A) (Φ : List (Formula P A)) : Formula P A :=
   (conjList (Φ.map (dia a))).and (box a (disjList Φ))
 
 theorem cover_def [Nonempty P] (a : A) (Φ : List (Formula P A)) :
@@ -199,7 +199,7 @@ variable {P A : Type u}
 
 /-- The propositional fragment $\mathcal{L}_0$: formulas built only from atoms, negation,
 and conjunction. -/
-def IsPropFormula : Formula P A → Prop
+@[expose] def IsPropFormula : Formula P A → Prop
   | .atom _ => True
   | .neg φ => φ.IsPropFormula
   | .and φ ψ => φ.IsPropFormula ∧ ψ.IsPropFormula
@@ -287,7 +287,7 @@ theorem isPropFormula_disjList [Nonempty P] (l : List (Formula P A)) :
 
 /-- The basic modal fragment $\mathcal{L}^\Box$: formulas built from atoms, Booleans, and
 epistemic box modalities $\Box_a$. -/
-def IsBasicModal : Formula P A → Prop
+@[expose] def IsBasicModal : Formula P A → Prop
   | .atom _ => True
   | .neg φ => φ.IsBasicModal
   | .and φ ψ => φ.IsBasicModal ∧ ψ.IsBasicModal
@@ -393,7 +393,7 @@ theorem isBasicModal_cover [Nonempty P] (a : A) (Φ : List (Formula P A)) :
 
 /-- The refinement modal logic fragment $\mathcal{L}^{\Box\leftleftarrows}$: formulas using
 epistemic boxes $\Box_a$ and refinement quantifiers $[\leftleftarrows]$. -/
-def IsRmlFormula : Formula P A → Prop
+@[expose] def IsRmlFormula : Formula P A → Prop
   | .atom _ => True
   | .neg φ => φ.IsRmlFormula
   | .and φ ψ => φ.IsRmlFormula ∧ ψ.IsRmlFormula
@@ -502,7 +502,7 @@ theorem isRmlFormula_cover [Nonempty P] (a : A) (Φ : List (Formula P A)) :
 
 /-- The simulation modal logic fragment $\mathcal{L}^{\Box\rightrightarrows}$: formulas using
 epistemic boxes $\Box_a$ and simulation quantifiers $[\rightrightarrows]$. -/
-def IsSmlFormula : Formula P A → Prop
+@[expose] def IsSmlFormula : Formula P A → Prop
   | .atom _ => True
   | .neg φ => φ.IsSmlFormula
   | .and φ ψ => φ.IsSmlFormula ∧ ψ.IsSmlFormula
@@ -611,7 +611,7 @@ theorem isSmlFormula_cover [Nonempty P] (a : A) (Φ : List (Formula P A)) :
 
 /-- The origin modal logic fragment $\mathcal{L}^{\Box\circ}$: formulas using epistemic boxes
 $\Box_a$ and the origin modality $[\circ]$. -/
-def IsOmlFormula : Formula P A → Prop
+@[expose] def IsOmlFormula : Formula P A → Prop
   | .atom _ => True
   | .neg φ => φ.IsOmlFormula
   | .and φ ψ => φ.IsOmlFormula ∧ ψ.IsOmlFormula
@@ -794,7 +794,7 @@ variable {P A : Type u}
 
 /-- The epistemic modal depth ($\Box$-depth) $d(\varphi)$ of a formula, counting only nesting of
 epistemic modalities $\Box_a$. -/
-def modalDepth : Formula P A → ℕ
+@[expose] def modalDepth : Formula P A → ℕ
   | .atom _ => 0
   | .neg φ => φ.modalDepth
   | .and φ ψ => max φ.modalDepth ψ.modalDepth
@@ -928,7 +928,7 @@ variable {P A : Type u}
 
 /-- Uniform substitution $\varphi[\chi / p]$ replacing every occurrence of atom `p` in $\varphi$
 with $\chi$. Takes the target formula $\varphi$ first to support dot notation `φ.substAtom p χ`. -/
-noncomputable def substAtom : Formula P A → P → Formula P A → Formula P A
+@[expose] noncomputable def substAtom : Formula P A → P → Formula P A → Formula P A
   | .atom q, p, χ => by
       classical
       exact if q = p then χ else .atom q
@@ -1098,7 +1098,7 @@ variable {P A : Type u}
 
 /-- Boolean evaluation of a formula treating all non-Boolean subformulas (atoms and modal
 subformulas) as independent propositional atoms via `v`. -/
-def propEval (v : Formula P A → Bool) : Formula P A → Bool
+@[expose] def propEval (v : Formula P A → Bool) : Formula P A → Bool
   | .neg φ => !(φ.propEval v)
   | .and φ ψ => φ.propEval v && ψ.propEval v
   | φ => v φ
@@ -1192,7 +1192,7 @@ theorem propEval_disjList [Nonempty P] (v : Formula P A → Bool) (l : List (For
 
 /-- A formula is a substitution instance of a classical propositional tautology if it evaluates to
 `true` under every Boolean assignment to its atomic and modal subformulas. -/
-def IsPropTautology (φ : Formula P A) : Prop :=
+@[expose] def IsPropTautology (φ : Formula P A) : Prop :=
   ∀ v : Formula P A → Bool, φ.propEval v = true
 
 theorem isPropTautology_def (φ : Formula P A) :

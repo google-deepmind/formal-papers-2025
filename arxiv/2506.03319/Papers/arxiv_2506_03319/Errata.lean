@@ -23,8 +23,8 @@ import Mathlib.Data.Finset.Card
 This module constructs concrete topologically planar counterexamples satisfying all standing and
 local hypotheses of the two minor statement discrepancies in Nicolas Bousquet and Daniel W.
 Cranston, *A Linear Kernel for Independent Set Reconfiguration in Planar Graphs*
-(`arXiv:2506.03319v2`), together with the sharp repaired form of Lemma
-`\label{lem:deletion2perclass_upd}`(b) for a third $2$-class, strictly under standard Lean axioms.
+(`arXiv:2506.03319v2`), together with the sharp repaired form of Lemma 23(b) for a third
+$2$-class, strictly under standard Lean axioms.
 
 ## Main declarations
 
@@ -35,8 +35,8 @@ Cranston, *A Linear Kernel for Independent Set Reconfiguration in Planar Graphs*
   $C = \mathrm{projClass}\ G\ X\ Y_3$ is a third distinct $2$-class (removing at most $4$ vertices
   from $C$ yields $C' \subseteq C$ such that $C', C_1, C_2$ are pairwise anticomplete).
 - `erratum_lem_reduc_equiv_and_locked_classes3_moreover`: a $24$-vertex planar subdivided-$K_4$
-  instance satisfying all literal hypotheses of the "moreover" clauses of Lemmas `lem:reduc-equiv`
-  and `lem:locked_classes3` (including $3$-cleanness, non-greediness, unlocking of an $I_s$-locked
+  instance satisfying all literal hypotheses of the "moreover" clauses of Lemmas 28 and 31
+  (including $3$-cleanness, non-greediness, unlocking of an $I_s$-locked
   $2$-class of size $5$ sharing an important key vertex with another size-$5$ class, reachability
   from $I_s$ to $I$ in $G$, deletion solely outside $I$ inside a size-$5$ class sharing an
   important key vertex with another size-$5$ class, and preservation of all important vertices),
@@ -47,10 +47,9 @@ Cranston, *A Linear Kernel for Independent Set Reconfiguration in Planar Graphs*
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
 (`arXiv:2506.03319v2`):
-- Section 3.2 (`sec:firstobs`), Lemma `\label{lem:deletion2perclass_upd}`(b) (L808--816):
+- Section 3.2, Lemma 23(b) (L808--816):
   `erratum_lem_deletion2perclass_upd_b`, `lem_deletion2perclass_upd_b_of_twoClass`.
-- Sections 3.4--3.5 (`sec:combining`, `sec:weaklyclean`), Lemma `\label{lem:reduc-equiv}`
-  (L1070--1077) and Lemma `\label{lem:locked_classes3}` (L1436--1445):
+- Sections 3.4--3.5, Lemma 28 (L1070--1077) and Lemma 31 (L1436--1445):
   `erratum_lem_reduc_equiv_and_locked_classes3_moreover`.
 -/
 
@@ -320,11 +319,11 @@ private lemma isWagnerPlanar_of_card_core_le_four [Fintype V]
 
 end PlanarityHelpers
 
-/-! ### 2. Counterexample 1 & Repair: Lemma `\label{lem:deletion2perclass_upd}`(b) (L808--816) -/
+/-! ### 2. Counterexample 1 & Repair: Lemma 23(b) (L808--816) -/
 
 section Counterexample2
 
-/-- $10$-vertex planar fan graph for Lemma `\label{lem:deletion2perclass_upd}`(b):
+/-- $10$-vertex planar fan graph for Lemma 23(b):
 `I_s = {0, 1}`, `I_t = {0, 2}`, `X = {0, 1, 2}`, `C₁ = {3}` (`Y₁ = {0, 1}`), `C₂ = {4}`
 (`Y₂ = {0, 2}`), and `C = {5, 6, 7, 8, 9}` induces the path `5-6-7-8-9` with apex `3` adjacent to
 every vertex of `C`. Deleting vertex `3` leaves a forest. -/
@@ -379,7 +378,7 @@ private lemma ce2Graph_isTopologicallyPlanar : ce2Graph.IsTopologicallyPlanar :=
   (isTopologicallyPlanar_iff_isWagnerPlanar ce2Graph).mpr
     (isWagnerPlanar_of_isAcyclic_delete ce2Graph_delete3_isAcyclic)
 
-/-- **Counterexample (Lemma `\label{lem:deletion2perclass_upd}`(b), L808--816)**:
+/-- **Counterexample (Lemma 23(b), L808--816)**:
 There exists a $10$-vertex topologically planar graph `G`, independent sets `I_s, I_t` of size
 `2` (`X = I_s ∪ I_t`), two distinct anticomplete $2$-classes `C₁ = projClass G X Y₁` and
 `C₂ = projClass G X Y₂`, and a connected vertex subset `C ⊆ V \ (C₁ ∪ C₂ ∪ X)` of size `5`, such
@@ -463,9 +462,9 @@ theorem erratum_lem_deletion2perclass_upd_b :
       exact (isAnticomplete_iff.mp hanti).2 v hv 3 (Finset.mem_singleton_self 3) hadj
     simp [hempty, C]
 
-/-- **Sharp Repaired Lemma `\label{lem:deletion2perclass_upd}`(b) (third $2$-class case)**:
+/-- **Sharp Repaired Lemma 23(b) (third $2$-class case)**:
 when `C = projClass G X Y₃` is a third $2$-class distinct from `Y₁` and `Y₂` and `C₁, C₂` are
-anticomplete, Remark `\label{rem:CC'}`(a) bounds the neighbors of `C₁` and `C₂` in `C` by at most
+anticomplete, Remark 21(a) bounds the neighbors of `C₁` and `C₂` in `C` by at most
 `2` each, yielding `C' ⊆ C` with `C.card ≤ C'.card + 4` such that `C', C₁, C₂` are pairwise
 anticomplete. -/
 theorem lem_deletion2perclass_upd_b_of_twoClass {V : Type*} [Fintype V] [DecidableEq V]
@@ -501,12 +500,12 @@ theorem lem_deletion2perclass_upd_b_of_twoClass {V : Type*} [Fintype V] [Decidab
 
 end Counterexample2
 
-/-! ### 3. Counterexample 2: "Moreover" Clauses of `lem:reduc-equiv` and `lem:locked_classes3` -/
+/-! ### 3. Counterexample 2: "Moreover" Clauses of Lemma 28 and Lemma 31 -/
 
 section Counterexample3
 
-/-- $24$-vertex planar subdivided-$K_4$ graph for the "moreover" clauses of Lemma
-`\label{lem:reduc-equiv}` (L1027--1028) and Lemma `\label{lem:locked_classes3}` (L1375--1377):
+/-- $24$-vertex planar subdivided-$K_4$ graph for the "moreover" clauses of Lemma 28
+(L1070--1077) and Lemma 31 (L1436--1445):
 - Core 4 vertices `{0, 1, 2, 3}` (`0 = u, 1 = j₁, 2 = j₂, 3 = w`).
 - `I_s = {0, 1, 2}`, `I_t = {3, 4, 5}`, `X = {0, 1, 2, 3, 4, 5}`.
 - `3` is adjacent to `1, 2`; `4` is adjacent to `0, 1`; `5` is adjacent to `0, 2`.
@@ -844,8 +843,7 @@ private lemma ce3_frozen_in_S' :
     subst ih
     exact (hno_step _ hstep.2.2 hstep.1).elim
 
-/-- **Counterexample ("moreover" clauses of Lemmas `\label{lem:reduc-equiv}` (L1070--1077) and
-`\label{lem:locked_classes3}` (L1436--1445))**:
+/-- **Counterexample ("moreover" clauses of Lemma 28 (L1070--1077) and Lemma 31 (L1436--1445))**:
 There exists a $24$-vertex topologically planar graph `G` with equal-sized independent sets
 `I_s, I_t` of size `3` (`X = I_s ∪ I_t`), an independent set `I` that is $3$-clean (hence weakly
 clean) and not $I_s$-greedy, and a vertex subset `S' ⊆ V` formed from `G` by deleting vertices

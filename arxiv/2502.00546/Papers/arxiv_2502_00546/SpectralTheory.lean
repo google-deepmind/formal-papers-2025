@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alisson Tezzin, Bárbara Amaral, Jonte R.
    Hance, "Deterministic Underlying States are incompatible with a Counterfactual account of
-   Lüders' rule", arXiv:2502.00546 (v1), https://arxiv.org/abs/2502.00546, DOI:
+   Lüders' rule", arXiv:2502.00546 (v3), https://arxiv.org/abs/2502.00546, DOI:
    https://doi.org/10.1103/mrqr-sdyf. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import TauCeti.Analysis.InnerProductSpace.Symmetric.FunctionalCalculus
 # Spectral Projections, Projective Measurements, and Commutativity
 
 This module develops the finite-dimensional Hilbert-space spectral projection machinery for
-`arXiv:2502.00546v1`:
+`arXiv:2502.00546v3`:
 1. Real point spectra `realSpectrum`, spectral orthogonal projections `spectralProj` onto
    eigenspaces, spectral projective measurements `spectralMeasurement`, resolution of the identity,
    and spectral decomposition.
@@ -50,7 +50,7 @@ This module develops the finite-dimensional Hilbert-space spectral projection ma
 
 ## Source correspondence
 
-- Compiled source `ImpossibilityTheorem.tex` (`arXiv:2502.00546v1`):
+- Compiled source `ImpossibilityTheorem.tex` (`arXiv:2502.00546v3`):
   - Quantum state update (lines 102–106): `realSpectrum`, `spectralProj`,
     `range_spectralProj_eq_eigenspace`, `isCompl_eigenspace_orthogonal`, `spectralMeasurement`,
     `isProjectiveMeasurement_spectralMeasurement`.

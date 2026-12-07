@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Samir M. Perlaza, Gaetan Bisson,
    "Variations on the Expectation due to Changes in the Probability Measure", arXiv:2502.02887
-   (v1), https://arxiv.org/abs/2502.02887v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2502.02887v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChangeOfReference
 # Marginal-Versus-Conditional Variations, Mutual Information, and Lautum Information
 
 This module formalizes Section 5 of Samir M. Perlaza and Gaetan Bisson,
-*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v1`),
+*"Variations on the Expectation due to Changes in the Probability Measure"* (`arXiv:2502.02887v2`),
 introducing mutual information $I(P_{Y|X}; P_X)$ and lautum information $L(P_{Y|X}; P_X)$ on
 Euclidean Borel conditional probability measures bridged to canonical
 `InformationTheory.channelMutualInfo` and `InformationTheory.channelLautumInfo`, proving the two
@@ -61,7 +61,7 @@ $\mathbb{R}^1$ with strictly positive variation, mutual information, and lautum 
 
 ## Source correspondence
 
-* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v1`), Section 5:
+* `V2-PerlazaBisson-Arxiv.tex` (`arXiv:2502.02887v2`), Section 5:
   definitions of $I(P_{Y|X}; P_X)$ and $L(P_{Y|X}; P_X)$ (Eqs. (32)–(33), lines 580–581),
   Theorem 8 (`\label{TheoremDecember25at20h12in2024Nice}`,
   Eq. (34) `\label{EqDecember24at17h55Nice}`), intermediate proof identities (Eqs. (35)–(37):

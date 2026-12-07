@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lóránt Nagy, Miklós Rásonyi, "On the
-   utility problem in a market where price impact is transient", arXiv:2511.12093 (v1),
-   https://arxiv.org/abs/2511.12093v1. Original paper copyright (c) 2026 the author(s), licensed
+   utility problem in a market where price impact is transient", arXiv:2511.12093 (v2),
+   https://arxiv.org/abs/2511.12093v2. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Function.SimpleFuncDenseLp
 Formalizes Section 4 Assumptions `\ref{A1}`–`\ref{A3}` and Lemmas
 `\ref{continuous_version}`, `\ref{lemma::infinite_loss}`, and `\ref{lemma::monotonicity_}` of
 Lóránt Nagy and Miklós Rásonyi, *"On the utility problem in a market where price impact is
-transient"* (`arXiv:2511.12093v1`).
+transient"* (`arXiv:2511.12093v2`).
 
 ## Main declarations
 
@@ -58,7 +58,7 @@ transient"* (`arXiv:2511.12093v1`).
 
 ## Source correspondence
 
-Corresponds to `impfin.tex` (`arXiv:2511.12093v1`), Section 4
+Corresponds to `impfin.tex` (`arXiv:2511.12093v2`), Section 4
 (`\label{single}`, lines 587–763):
 * Lines 590–594: `singleStepPayoff`.
 * `Assumption \ref{A1}`: `HasStepRegularity`.

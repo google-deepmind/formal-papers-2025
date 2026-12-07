@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Momin Abbas, Ali Falahati, Hossein Goli,
    Mohammad Mohammadi Amiri, "Medix: Out-of-Distribution Detection from Unlabeled Wild Data via
-   Robust Gradient Statistics", arXiv:2510.06505 (v1), https://arxiv.org/abs/2510.06505.
+   Robust Gradient Statistics", arXiv:2510.06505 (v2), https://arxiv.org/abs/2510.06505.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_06505.HuberMixture
 # Inlier Misclassification Bound and Fourth-Moment EWM Reference Accuracy
 
 Formalizes Theorem 4.2 (`\label{thm:inlier_misclassification_bound}`, Appendix C.1) and
-Corollary 4.5 (`\label{cor:ref-acc-moment}`, Appendix C.3) of `arXiv:2510.06505v1`.
+Corollary 4.5 (`\label{cor:ref-acc-moment}`, Appendix C.3) of `arXiv:2510.06505v2`.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ Corollary 4.5 (`\label{cor:ref-acc-moment}`, Appendix C.3) of `arXiv:2510.06505v
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2510.06505v1`):
+From `main.tex` (`arXiv:2510.06505v2`):
 
 - Theorem 4.2 & Appendix C.1 (lines 446–466, 1201–1234): `inlierCount_hoeffding_lower_tail`,
   `contamination_ratio_le`, `subgaussian_inlier_coord_union_bound`, `inlier_ewm_accuracy_bound`,

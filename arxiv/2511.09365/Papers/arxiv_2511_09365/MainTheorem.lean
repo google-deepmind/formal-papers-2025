@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ben Green, Mehtaab Sawhney, "Bounds for
-   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v1.
+   monochromatic solutions to $\{x+y,xy\}$", arXiv:2511.09365, https://arxiv.org/abs/2511.09365v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Tactic.Positivity
 # Main Theorem: Double-Exponential Ramsey Bounds for $\{x + y, xy\}$
 
 This module completes the proof of Theorem 1.1 (`\label{thm:main}`, lines 203–205) and its
-infinitary corollary (Section 1.1, line 213) of Green and Sawhney (`arXiv:2511.09365v1`) under
+infinitary corollary (Section 1.1, line 213) of Green and Sawhney (`arXiv:2511.09365v2`) under
 standard Lean axioms.
 
 ## Main declarations
@@ -39,7 +39,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-`sums-products-main.tex` (`arXiv:2511.09365v1`):
+`sums-products-main.tex` (`arXiv:2511.09365v2`):
 * Section 7.3 (`\label{proj-ramsey-46}`, line 937): `proj_ramsey_46`.
 * Section 7.3 (`\label{desired-result}`, line 902): `desired_result`.
 * Section 1 (`Theorem 1.1`, lines 203–205): `thm_main`.

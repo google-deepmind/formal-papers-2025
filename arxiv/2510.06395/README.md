@@ -1,5 +1,7 @@
 # A Flux-Tunable Discrete Angular Filter
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tristan Lawrie and Oliver M. Brown, *A Flux-Tunable Discrete Angular
 Filter* (`arXiv:2510.06395v2`, DOI `10.12693/APhysPolA.148.S25`, `Acta Physica Polonica A`,
 Vol. 148, No. 5, 2025).

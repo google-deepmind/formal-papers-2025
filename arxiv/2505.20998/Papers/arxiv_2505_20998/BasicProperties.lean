@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Compression and
-   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v1),
-   https://arxiv.org/abs/2505.20998v1, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
+   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v2),
+   https://arxiv.org/abs/2505.20998v2, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,10 +21,10 @@ import PaperLib.Combinatorics.Additive.SumsetRace
 import Mathlib.Algebra.Group.Action.Pointwise.Finset
 
 /-!
-# Section 1 Identities, Metric Diameter, and Worked Sumset Examples (`arXiv:2505.20998v1`)
+# Section 1 Identities, Metric Diameter, and Worked Sumset Examples (`arXiv:2505.20998v2`)
 
 Formalization of Section 1 of Melvyn B. Nathanson, *Compression and complexity for sumset sizes
-in additive number theory* (`arXiv:2505.20998v1`, `Compression_of_sumsets.tex`, lines 215–315):
+in additive number theory* (`arXiv:2505.20998v2`, `Compression_of_sumsets.tex`, lines 215–315):
 affine invariance, `ℕ`/`ℤ`/`ℚ` domain equalities in one and `n` dimensions, extremal sumset
 sizes over `ℤ` and `ℝ` via `Finset.sumsetSizeSet` and `Finset.pnatSumset`, small-parameter
 evaluations, real metric diameter of finite integer sets, and all Section 1 five-element numerical

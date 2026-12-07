@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Slope
 
 Formalization of the one-dimensional foundations of Fadel, Sá Earp, and Silva,
 *The exterior derivative and the mean value equality in $\mathbb{R}^n$*
-(`arXiv:2510.00999`, dated `2026-03-24`).
+(`arXiv:2510.00999v3`, dated `2026-03-24`).
 
 ## Main declarations
 
@@ -35,14 +35,16 @@ Formalization of the one-dimensional foundations of Fadel, Sá Earp, and Silva,
 
 ## Source correspondence
 
-- `sections/introduction.tex` and
-  `sections/exterior-derivative.tex`:
-  - `\label{lemma: 0-forms dim 1}`: `hasDerivAt_iff_flux_limit_oneDim`.
-  - `\label{lemma: fundamental}`: `trisection_lemma_oneDim`.
+- `sections/introduction.tex`:
+  - Lemma 2 (`sections/introduction.tex:35–55`): `hasDerivAt_iff_flux_limit_oneDim`.
+  - Lemma 1 (`sections/introduction.tex:13–23`): `trisection_lemma_oneDim`.
 - `sections/repercussions-of-trisection-lemma.tex`:
-  - `\label{lemma: fundamental}` (proof): `trisection_lemma_oneDim`.
-  - `\label{thm: one_dim}`: `hasDerivAt_mean_value_theorem_oneDim`, `mean_value_theorem_oneDim`.
-  - `\label{thm: ftc}`: `second_ftc_riemann`, `second_ftc_riemann_eq`.
+  - Proof of Lemma 1 (`sections/repercussions-of-trisection-lemma.tex:7–15`):
+    `trisection_lemma_oneDim`.
+  - Theorem 3 (`sections/repercussions-of-trisection-lemma.tex:23–27`):
+    `hasDerivAt_mean_value_theorem_oneDim`, `mean_value_theorem_oneDim`.
+  - Theorem 4 (`sections/repercussions-of-trisection-lemma.tex:67–71`):
+    `second_ftc_riemann`, `second_ftc_riemann_eq`.
 
 ## Formalization Notes
 

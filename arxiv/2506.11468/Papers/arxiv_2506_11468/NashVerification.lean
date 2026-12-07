@@ -39,21 +39,22 @@ Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 ## Source correspondence
 
 Cites `LQSNDGBGFT.tex` (`arXiv:2506.11468v1`):
-* Proposition 2.1 (`\label{4-4}`–`\label{4-5}`, lines 204–262): `IsFeedbackNashEquilibrium`,
+* Proposition 2.1 (Eq. (6)–Eq. (7), lines 204–262): `IsFeedbackNashEquilibrium`,
   `prop_nashVerification`.
-* Lines 272–295 (`\label{4-6}`–`\label{4-7}`): `quad_hamiltonian_min₁`,
+* Lines 272–295 (Eq. (8)–Eq. (9)): `quad_hamiltonian_min₁`,
   `quad_hamiltonian_min₂`, `riccatiScalarOffset`.
-* Theorem 2.1 (`\label{4-8}`, lines 297–322): `IsCoupledRiccatiSolution`,
+* Theorem 2.1 (Eq. (10), lines 297–322): `IsCoupledRiccatiSolution`,
   `thm_feedbackNash_value_of_riccati`, `thm_isFeedbackNashEquilibrium_of_riccati`.
 
 ## Formalization notes
 
 Problem 1.1 (`LQSNDGBGFT.tex:96–102`) literally defines an open-loop Nash
-equilibrium (`IsTwoTeamNashEquilibrium`), whereas the proof of Proposition 2.1 (line 252)
-evaluates `ū²_s = K̄₂(s, x_s)` along the deviated trajectory `x_s` (closed-loop
+equilibrium (`IsTwoTeamNashEquilibrium`), whereas the proof of Proposition 2.1 (lines 250–259,
+Eq. (7)) evaluates `ū²_s = K̄₂(s, x_s)` along the deviated trajectory `x_s` (closed-loop
 feedback Nash `IsFeedbackNashEquilibrium`). Literal open-loop `IsTwoTeamNashEquilibrium` fails
-for nonzero coupling `ε ≠ 0` (disproved in `OpenLoopDisproof.lean`); see
-`README.md#formalization-notes`.
+for nonzero coupling `ε ≠ 0` (disproved in `OpenLoopDisproof.lean`). Additionally,
+`IsC12ValueFunction` makes explicit the joint `C^{1,2}` continuity and quadratic/linear/bounded
+growth conditions implicit in Proposition 2.1(i); see `README.md#formalization-notes`.
 -/
 
 public section
@@ -122,7 +123,7 @@ theorem isFeedbackNashEquilibrium_def (P : TeamGameParams) (ε : ℝ) (ℱ : Fil
               (fun t ω ↦ Kbar₁ (t : ℝ) (xbar t ω)) (fun t ω ↦ Kbar₂ (t : ℝ) (xbar t ω)) ≤
             teamCost₂ P ε μP x₂ (fun t ω ↦ Kbar₁ (t : ℝ) (x₂ t ω)) v₂)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isFeedbackNashEquilibrium_iff {P : TeamGameParams} {ε : ℝ} {ℱ : Filtration ℝ≥0 mΩ}
     {μP : Measure Ω} {x₀ : JointStateSpace} {W : ℝ≥0 → Ω → JointStateSpace}
     {Kbar₁ Kbar₂ : ℝ → JointStateSpace → TeamSpace} :
@@ -881,7 +882,7 @@ theorem isCoupledRiccatiSolution_def (P : TeamGameParams) (ε : ℝ)
               (Pi₁ t ∘L controlOp₁ P ∘L (controlOp₁ P).adjoint ∘L Pi₁ t)) x, x⟫_ℝ +
             ⟪stateCostOp₂ P x, x⟫_ℝ)) := rfl
 
-@[simp, grind =]
+@[grind =]
 theorem isCoupledRiccatiSolution_iff {P : TeamGameParams} {ε : ℝ}
     {Pi₁ Pi₂ : ℝ → JointStateSpace →L[ℝ] JointStateSpace} :
     IsCoupledRiccatiSolution P ε Pi₁ Pi₂ ↔

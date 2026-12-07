@@ -7,7 +7,7 @@ Released under Apache 2.0 license as described in the file LICENSE.
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Susie Lu, John Urschel, "On the Maximum
-   Spread of Non-Negative Matrices", arXiv:2508.05760 (v1), https://arxiv.org/abs/2508.05760.
+   Spread of Non-Negative Matrices", arXiv:2508.05760 (v2), https://arxiv.org/abs/2508.05760.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Papers.arxiv_2508_05760.NonsymmetricSuboptimality
 This module formalizes the symmetric nonnegative spread theorem (`\label{thm:spread}`, Theorem 1),
 the Directed Spread Theorem (`\label{thm:main}`, Theorem 2), and the affirmative resolution of the
 Breen–Riasanovsky–Tait–Urschel open problem on directed graph spectral spread from Susie Lu and
-John Urschel, *On the Maximum Spread of Non-Negative Matrices*, `arXiv:2508.05760v1`
+John Urschel, *On the Maximum Spread of Non-Negative Matrices*, `arXiv:2508.05760v2`
 (`main.tex`, lines 177–202 and 312–560), under standard Lean axioms.
 All declarations live in `namespace Papers.arxiv_2508_05760`.
 

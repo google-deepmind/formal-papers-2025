@@ -18,7 +18,11 @@ public import PaperLib.Analysis.Fourier.HegerfeldtSpreading
 
 import Mathlib.Analysis.InnerProductSpace.Adjoint
 import Mathlib.Analysis.InnerProductSpace.PiL2
+import Mathlib.Analysis.SpecialFunctions.Gaussian.FourierTransform
 import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
+import TauCeti.Analysis.Distribution.TemperedDistribution.Lp
+import TauCeti.Analysis.Fourier.Continuous
+import TauCeti.Analysis.Normed.Lp.Basic
 
 /-!
 # Description of Experiments and Quantum Reference Frames in CFS
@@ -38,7 +42,10 @@ Formalization of Section 5 ("Description of Experiments",
   limit are delocalized (`diracHamiltonian_eq_affine`,
   `eq_zero_of_hasCompactSupport_of_negEnergyDiracEigenstate`,
   `eq_zero_of_negEnergyDiracEvolution_ae_zero_on_spacetimeOpen`,
+  `eq_zero_of_negEnergyDiracEvolution_ae_zero_on_open`,
+  `isDelocalized_localCorrelationCFSOfEval_of_dense_nonzero`,
   `isDelocalized_localCorrelationCFS_of_dense_nonzero`, `cor_minkowski_continuum_delocalized`,
+  the infinite-dimensional $L^2$ witness `exists_minkowski_l2_negEnergy_delocalized_witness`,
   and the concrete 4-state Dirac-sea witness `exists_minkowski_diracSea_all_delocalized_witness`).
 * **Preferred reference frames & quasi-delocalized states (`main.tex:1398-1425`)**:
   `delocalizedBasisCount`, `IsPreferredBasis`, `exists_preferredBasis`,
@@ -51,7 +58,7 @@ Formalization of Section 5 ("Description of Experiments",
 
 ## Source correspondence
 
-* `main.tex`, Section 5 (`\label{sec:experiment}`, L1286–1473).
+* `main.tex`, Section 5 (`L1286–1473`).
 -/
 
 public section
@@ -59,7 +66,7 @@ public section
 noncomputable section
 
 open Complex Filter MeasureTheory Set
-open scoped InnerProductSpace Matrix Topology ENNReal
+open scoped InnerProductSpace Matrix Topology ENNReal FourierTransform
 
 namespace Papers.arxiv_2504_19272
 
@@ -338,6 +345,21 @@ theorem eq_zero_of_negEnergyDiracEvolution_ae_zero_on_spacetimeOpen {m : ℝ}
   exact MeasureTheory.eq_zero_of_posFreqEvolution_ae_zero_on_spacetimeOpen hWopen hWne
     (by filter_upwards [hzero] with p hp hpW; exact hp hpW b)
 
+/-- **Spacetime cylinder open-set non-vanishing for negative-energy Dirac evolutions**
+(`main.tex:1376`): a nonzero negative-energy Dirac spinor evolution
+`t ↦ fun b ↦ posFreqEvolution 3 m t (ψ b)` cannot vanish a.e. on any nonempty open spatial region
+`U ⊆ ℝ³` across a nonempty time interval `(a, b)`. -/
+theorem eq_zero_of_negEnergyDiracEvolution_ae_zero_on_open {m : ℝ}
+    {ψ : Fin 4 → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))}
+    {U : Set (EuclideanSpace ℝ (Fin 3))} (hUopen : IsOpen U) (hUne : U.Nonempty)
+    {a b : ℝ} (hab : a < b)
+    (hzero : ∀ t ∈ Set.Ioo a b, ∀ᵐ x ∂volume, x ∈ U →
+      ∀ c : Fin 4, MeasureTheory.posFreqEvolution 3 m t (ψ c) x = 0) :
+    ψ = 0 := by
+  ext1 c
+  exact MeasureTheory.eq_zero_of_posFreqEvolution_ae_zero_on_open hUopen hUne hab
+    (fun t ht ↦ by filter_upwards [hzero t ht] with x hx hxU; exact hx hxU c)
+
 private lemma rangeStarProjection_apply_ne_zero_of_apply_ne_zero {H : Type*}
     [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H] {A : H →L[ℂ] H}
     (hSA : IsSelfAdjoint A) (hFR : A.toLinearMap.HasFiniteRange) {u : H} (hAu : A u ≠ 0) :
@@ -354,19 +376,15 @@ private lemma rangeStarProjection_apply_ne_zero_of_apply_ne_zero {H : Type*}
   rw [← ContinuousLinearMap.adjoint_inner_right, hSA.adjoint_eq] at h1
   exact h1
 
-/-- If `spinorEvalCLM ψ x` is surjective onto `ℂ⁴` and `ψ u x ≠ 0`, then
-`localCorrelationMap ψ x u ≠ 0`
-(and hence `physicalWaveFunction u (localCorrelationMap ψ x) ≠ 0`). -/
-theorem localCorrelationMap_apply_ne_zero_of_surjective {H : Type*} [NormedAddCommGroup H]
-    [InnerProductSpace ℂ H] [CompleteSpace H] [FiniteDimensional ℂ H]
-    (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) {x : Fin 4 → ℝ}
-    (hsurj : LinearMap.range (spinorEvalCLM ψ x).toLinearMap = ⊤) {u : H} (hux : ψ u x ≠ 0) :
-    localCorrelationMap ψ x u ≠ 0 := by
-  let T := spinorEvalCLM ψ x
-  have hTu : T u ≠ 0 := fun h0 ↦ hux (by
-    have := congrArg WithLp.ofLp h0
-    simpa [T, spinorEvalCLM_apply] using this)
-  have hgTu : gamma0CLM (T u) ≠ 0 := fun h0 ↦ hTu (by
+/-- If `E x` is surjective onto `ℂ⁴` and `E x u ≠ 0`, then `localCorrelationMapOfEval E x u ≠ 0`
+(on an arbitrary complex Hilbert space `H`). -/
+theorem localCorrelationMapOfEval_apply_ne_zero_of_surjective {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H]
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4))) {x : Fin 4 → ℝ}
+    (hsurj : LinearMap.range (E x).toLinearMap = ⊤) {u : H} (hux : E x u ≠ 0) :
+    localCorrelationMapOfEval E x u ≠ 0 := by
+  let T := E x
+  have hgTu : gamma0CLM (T u) ≠ 0 := fun h0 ↦ hux (by
     have h := congrArg gamma0CLM h0
     have hsq : Dirac.gamma 0 * Dirac.gamma 0 = 1 := by simpa [sq] using Dirac.gamma_zero_sq
     have hid : gamma0CLM (gamma0CLM (T u)) = T u := by
@@ -382,28 +400,46 @@ theorem localCorrelationMap_apply_ne_zero_of_surjective {H : Type*} [NormedAddCo
     change T v = w at hv
     nth_rw 2 [← hv]
     rw [← ContinuousLinearMap.adjoint_inner_left, hw, inner_zero_left]
-  rw [localCorrelationMap_def, neg_apply, neg_ne_zero,
+  rw [localCorrelationMapOfEval_def, neg_apply, neg_ne_zero,
     ContinuousLinearMap.comp_apply, ContinuousLinearMap.comp_apply]
   exact fun h0 ↦ hgTu (hadj_inj (by simpa using h0))
 
-/-- General Minkowski continuum-limit delocalization bridge (`main.tex:1371-1377`):
-for any open-positive Borel measure `μ` on `ℝ^{1,3}` and `cfs = localCorrelationCFS ψ μ`, if
-`{x | localCorrelationMap ψ x u ≠ 0}` is dense in `ℝ^{1,3}`, then `IsDelocalized cfs u`. -/
-theorem isDelocalized_localCorrelationCFS_of_dense_nonzero {H : Type*} [NormedAddCommGroup H]
+/-- If `spinorEvalCLM ψ x` is surjective onto `ℂ⁴` and `ψ u x ≠ 0`, then
+`localCorrelationMap ψ x u ≠ 0`
+(and hence `physicalWaveFunction u (localCorrelationMap ψ x) ≠ 0`). -/
+theorem localCorrelationMap_apply_ne_zero_of_surjective {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [FiniteDimensional ℂ H]
-    (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ))
+    (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ)) {x : Fin 4 → ℝ}
+    (hsurj : LinearMap.range (spinorEvalCLM ψ x).toLinearMap = ⊤) {u : H} (hux : ψ u x ≠ 0) :
+    localCorrelationMap ψ x u ≠ 0 := by
+  rw [localCorrelationMap_eq_ofEval]
+  refine localCorrelationMapOfEval_apply_ne_zero_of_surjective (spinorEvalCMap ψ)
+    (by simpa [spinorEvalCMap_apply] using hsurj) ?_
+  intro h0
+  apply hux
+  have := congrArg WithLp.ofLp h0
+  simpa [spinorEvalCMap_apply, spinorEvalCLM_apply] using this
+
+/-- General Minkowski continuum-limit delocalization bridge (`main.tex:1371-1377`) on an
+arbitrary separable complex Hilbert space `H`: for any open-positive Borel measure `μ` on `ℝ^{1,3}`
+and `cfs = localCorrelationCFSOfEval E μ`, if `{x | localCorrelationMapOfEval E x u ≠ 0}` is dense
+in `ℝ^{1,3}`, then `IsDelocalized cfs u`. -/
+theorem isDelocalized_localCorrelationCFSOfEval_of_dense_nonzero {H : Type*}
+    [NormedAddCommGroup H] [InnerProductSpace ℂ H] [CompleteSpace H]
+    [TopologicalSpace.SeparableSpace H]
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4)))
     (μ : Measure (Fin 4 → ℝ)) [μ.IsOpenPosMeasure] {u : H}
-    (hdense : Dense {x : Fin 4 → ℝ | localCorrelationMap ψ x u ≠ 0}) :
-    IsDelocalized (localCorrelationCFS ψ μ) u := by
-  let cfs := localCorrelationCFS ψ μ
-  let F := localCorrelationMap ψ
-  have hF_cont : Continuous F := continuous_localCorrelationMap ψ
+    (hdense : Dense {x : Fin 4 → ℝ | localCorrelationMapOfEval E x u ≠ 0}) :
+    IsDelocalized (localCorrelationCFSOfEval E μ) u := by
+  let cfs := localCorrelationCFSOfEval E μ
+  let F := localCorrelationMapOfEval E
+  have hF_cont : Continuous F := continuous_localCorrelationMapOfEval E
   have hF_meas : Measurable F := hF_cont.measurable
   have hsupp_sub : cfs.spacetime ⊆ closure (Set.range F) := by
     rw [CausalFermionSystem.spacetime_def]
     refine Measure.support_subset_of_isClosed isClosed_closure ?_
     dsimp only [cfs]
-    rw [localCorrelationCFS_measure, mem_ae_iff,
+    rw [localCorrelationCFSOfEval_measure, mem_ae_iff,
       Measure.map_apply hF_meas isClosed_closure.measurableSet.compl]
     have hpre : F ⁻¹' (closure (Set.range F))ᶜ = ∅ := by
       ext x
@@ -446,7 +482,7 @@ theorem isDelocalized_localCorrelationCFS_of_dense_nonzero {H : Type*} [NormedAd
     have hW₂_ne : W₂.Nonempty := ⟨x₁, hx₁_W, hx₁_dense⟩
     have hW₂_sub : W₂ ⊆ F ⁻¹' (N ∩ interior V) := fun x hx ↦ by
       refine ⟨hEN ?_, hx.1⟩
-      have hmem := localCorrelationMap_mem_cfsOperatorSet ψ x
+      have hmem := localCorrelationMapOfEval_mem_cfsOperatorSet E x
       have hmem' := (mem_cfsOperatorSet_iff H 2 (F x)).mp hmem
       have hpi : physicalWaveFunction u (F x) ≠ 0 := by
         rw [physicalWaveFunction_def, spinProjection_def]
@@ -458,29 +494,358 @@ theorem isDelocalized_localCorrelationCFS_of_dense_nonzero {H : Type*} [NormedAd
     have hμ_zero : μ W₂ = 0 := by
       refine measure_mono_null hW₂_sub ?_
       dsimp only [cfs] at hM_null
-      rwa [localCorrelationCFS_measure, Measure.map_apply hF_meas hM_meas] at hM_null
+      rwa [localCorrelationCFSOfEval_measure, Measure.map_apply hF_meas hM_meas] at hM_null
     exact (hW₂_open.measure_pos μ hW₂_ne).ne' hμ_zero
   rw [isDelocalized_iff]
   refine Set.Subset.antisymm (oneParticleSpacetime_subset_spacetime cfs u) ?_
   exact hsupp_sub.trans ((isClosed_oneParticleSpacetime cfs u).closure_subset_iff.mpr hrange_sub)
 
-/-- **Corollary 5.1 (`main.tex:1371-1377`)**: in a Minkowski continuum-limit CFS
-`localCorrelationCFS ψ μ` where `u` evolves by negative-energy `posFreqEvolution` (so Hegerfeldt
-guarantees non-vanishing on every nonempty open set) and `spinorEvalCLM ψ x` is surjective onto `ℂ⁴`
-on a dense subset of `ℝ^{1,3}`, `u` is delocalized (`IsDelocalized (localCorrelationCFS ψ μ) u`). -/
-theorem cor_minkowski_continuum_delocalized {H : Type*} [NormedAddCommGroup H]
+/-- Finite-dimensional specialization of
+`isDelocalized_localCorrelationCFSOfEval_of_dense_nonzero`. -/
+theorem isDelocalized_localCorrelationCFS_of_dense_nonzero {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℂ H] [CompleteSpace H] [FiniteDimensional ℂ H]
     (ψ : H →ₗ[ℂ] C(Fin 4 → ℝ, Fin 4 → ℂ))
     (μ : Measure (Fin 4 → ℝ)) [μ.IsOpenPosMeasure] {u : H}
-    (hnonvan : ∀ W : Set (Fin 4 → ℝ), IsOpen W → W.Nonempty → ∃ x ∈ W, ψ u x ≠ 0 ∧
-      LinearMap.range (spinorEvalCLM ψ x).toLinearMap = ⊤) :
+    (hdense : Dense {x : Fin 4 → ℝ | localCorrelationMap ψ x u ≠ 0}) :
     IsDelocalized (localCorrelationCFS ψ μ) u := by
-  refine isDelocalized_localCorrelationCFS_of_dense_nonzero ψ μ ?_
+  have hsys : localCorrelationCFS ψ μ = localCorrelationCFSOfEval (spinorEvalCMap ψ) μ := by
+    ext : 1
+    rw [localCorrelationCFS_measure, localCorrelationCFSOfEval_measure,
+      localCorrelationMap_eq_ofEval]
+  rw [hsys]
+  refine isDelocalized_localCorrelationCFSOfEval_of_dense_nonzero (spinorEvalCMap ψ) μ ?_
+  simpa [← localCorrelationMap_eq_ofEval] using hdense
+
+/-- **Corollary 5.1 (`main.tex:1371-1377`)**: in a Minkowski continuum-limit CFS
+`localCorrelationCFSOfEval E μ` on an arbitrary separable complex Hilbert space `H` where the spinor
+evaluation `E x` has dense full range onto `ℂ⁴`, every state `u : H` evolving as a nonzero
+continuous $L^2(\mathbb{R}^3, \mathbb{C}^4)$ negative-energy Dirac evolution (`posFreqEvolution`)
+is delocalized (`IsDelocalized (localCorrelationCFSOfEval E μ) u`).
+The proof composes Hegerfeldt's open-set non-vanishing theorem
+(`eq_zero_of_negEnergyDiracEvolution_ae_zero_on_open`) with
+`isDelocalized_localCorrelationCFSOfEval_of_dense_nonzero`. -/
+theorem cor_minkowski_continuum_delocalized {H : Type*} [NormedAddCommGroup H]
+    [InnerProductSpace ℂ H] [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
+    (E : C(Fin 4 → ℝ, H →L[ℂ] EuclideanSpace ℂ (Fin 4)))
+    (μ : Measure (Fin 4 → ℝ)) [μ.IsOpenPosMeasure]
+    (hdense_surj : Dense {x : Fin 4 → ℝ | LinearMap.range (E x).toLinearMap = ⊤})
+    {m : ℝ} {u : H} {ψ₀ : Fin 4 → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))}
+    (hψ₀ : ψ₀ ≠ 0)
+    (hevol : ∀ t : ℝ, ∀ b : Fin 4,
+      (fun x3 : EuclideanSpace ℝ (Fin 3) ↦ (E (Fin.cons t x3.ofLp) u).ofLp b) =ᵐ[volume]
+        MeasureTheory.posFreqEvolution 3 m t (ψ₀ b)) :
+    IsDelocalized (localCorrelationCFSOfEval E μ) u := by
+  refine isDelocalized_localCorrelationCFSOfEval_of_dense_nonzero E μ ?_
   rw [Metric.dense_iff]
   intro x₀ r hr
-  obtain ⟨x, hx_ball, hx_ne, hsurj⟩ :=
-    hnonvan (Metric.ball x₀ r) Metric.isOpen_ball (Metric.nonempty_ball.mpr hr)
-  exact ⟨x, hx_ball, localCorrelationMap_apply_ne_zero_of_surjective ψ hsurj hx_ne⟩
+  have hex_ne : ∃ x ∈ Metric.ball x₀ r, E x u ≠ 0 := by
+    by_contra hvan
+    push Not at hvan
+    let t₀ : ℝ := x₀ 0
+    let x3₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 (fun j : Fin 3 ↦ x₀ j.succ)
+    let δ : ℝ := r / 2
+    have hδ : 0 < δ := by positivity
+    have hball_sub : ∀ t ∈ Set.Ioo (t₀ - δ) (t₀ + δ), ∀ x3 ∈ Metric.ball x3₀ δ,
+        Fin.cons t x3.ofLp ∈ Metric.ball x₀ r := by
+      intro t ht x3 hx3
+      rw [Metric.mem_ball, dist_eq_norm]
+      refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg hδ.le).mpr fun i ↦ ?_)
+        (by dsimp [δ]; linarith)
+      refine Fin.cases ?_ (fun j ↦ ?_) i
+      · have ht' : |t - t₀| < δ := abs_lt.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
+        simpa [t₀] using ht'.le
+      · have hj1 : ‖x3.ofLp j - x3₀.ofLp j‖ ≤ ‖x3 - x3₀‖ := PiLp.norm_apply_le (x3 - x3₀) j
+        have hj2 : ‖x3 - x3₀‖ < δ := by simpa [Metric.mem_ball, dist_eq_norm] using hx3
+        simpa [x3₀] using (hj1.trans_lt hj2).le
+    have hzero_all : ∀ t ∈ Set.Ioo (t₀ - δ) (t₀ + δ), ∀ c : Fin 4, ∀ᵐ x3 ∂volume,
+        x3 ∈ Metric.ball x3₀ δ → MeasureTheory.posFreqEvolution 3 m t (ψ₀ c) x3 = 0 :=
+      fun t ht c ↦ by
+        filter_upwards [hevol t c] with x3 hx3 hmem
+        have hzeroE : E (Fin.cons t x3.ofLp) u = 0 := hvan _ (hball_sub t ht x3 hmem)
+        have hzero_c : (E (Fin.cons t x3.ofLp) u).ofLp c = 0 := by
+          simpa using congrArg (fun z : EuclideanSpace ℂ (Fin 4) ↦ z.ofLp c) hzeroE
+        rw [← hx3, hzero_c]
+    have hzero : ∀ t ∈ Set.Ioo (t₀ - δ) (t₀ + δ), ∀ᵐ x3 ∂volume,
+        x3 ∈ Metric.ball x3₀ δ → ∀ c : Fin 4, MeasureTheory.posFreqEvolution 3 m t (ψ₀ c) x3 = 0 :=
+      fun t ht ↦ (ae_all_iff.mpr (hzero_all t ht)).mono fun x3 hx3 hmem c ↦ hx3 c hmem
+    exact hψ₀ (eq_zero_of_negEnergyDiracEvolution_ae_zero_on_open Metric.isOpen_ball
+      (Metric.nonempty_ball.mpr hδ) (by linarith) hzero)
+  obtain ⟨x₁, hx₁_ball, hx₁_ne⟩ := hex_ne
+  have hEu_cont : Continuous fun x : Fin 4 → ℝ ↦ E x u :=
+    (ContinuousLinearMap.apply ℂ (EuclideanSpace ℂ (Fin 4)) u).continuous.comp E.continuous
+  let W : Set (Fin 4 → ℝ) := Metric.ball x₀ r ∩ {x : Fin 4 → ℝ | E x u ≠ 0}
+  have hW_open : IsOpen W := Metric.isOpen_ball.inter (isOpen_ne.preimage hEu_cont)
+  have hW_ne : W.Nonempty := ⟨x₁, hx₁_ball, hx₁_ne⟩
+  obtain ⟨x, ⟨hx_ball, hx_ne⟩, hsurj⟩ := hdense_surj.inter_open_nonempty W hW_open hW_ne
+  exact ⟨x, hx_ball, localCorrelationMapOfEval_apply_ne_zero_of_surjective E hsurj hx_ne⟩
+
+private lemma coeFn_fourierInv_toLp_Euc {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {f : E → ℂ}
+    (hf : Integrable f volume) (hf₂ : MemLp f 2 volume) :
+    ⇑((Lp.fourierTransformₗᵢ E ℂ).symm (hf₂.toLp f)) =ᵐ[volume] 𝓕⁻ f := by
+  change ⇑(𝓕⁻ (hf₂.toLp f) : Lp ℂ 2 (volume : Measure E)) =ᵐ[volume] 𝓕⁻ f
+  refine Lp.ae_eq_of_toTemperedDistribution_apply_eq _ hf.continuous_fourierInv.locallyIntegrable
+    fun φ ↦ ?_
+  rw [← Lp.fourierInv_toTemperedDistribution_eq]
+  exact Lp.fourierInv_toTemperedDistribution_apply _ hf hf₂.coeFn_toLp φ
+
+private def gaussTest3D (ξ : EuclideanSpace ℝ (Fin 3)) : ℂ := (Real.exp (-‖ξ‖ ^ 2) : ℂ)
+
+private lemma continuous_gaussTest3D : Continuous gaussTest3D := by
+  rw [show gaussTest3D = fun ξ : EuclideanSpace ℝ (Fin 3) ↦ (Real.exp (-‖ξ‖ ^ 2) : ℂ) from rfl]
+  fun_prop
+
+private lemma integrable_gaussTest3D : Integrable gaussTest3D volume := by
+  have h0 := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add
+    (V := EuclideanSpace ℝ (Fin 3)) (b := (1 : ℂ)) (by simp) 0 0
+  refine h0.congr (Eventually.of_forall fun ξ ↦ ?_)
+  simp [gaussTest3D, Complex.ofReal_exp]
+
+private lemma memLp_gaussTest3D : MemLp gaussTest3D 2 volume := by
+  have hb_re : 0 < (2 : ℂ).re := by simp
+  have h2 := GaussianFourier.integrable_cexp_neg_mul_sq_norm_add
+    (V := EuclideanSpace ℝ (Fin 3)) (b := (2 : ℂ)) hb_re 0 0
+  refine (memLp_two_iff_integrable_sq_norm continuous_gaussTest3D.aestronglyMeasurable).mpr
+    (h2.norm.congr (Eventually.of_forall fun ξ ↦ ?_))
+  simp only [gaussTest3D, zero_mul, add_zero, Complex.norm_exp, Complex.norm_real, Real.norm_eq_abs,
+    abs_of_pos (Real.exp_pos _), ← Real.exp_nat_mul]
+  congr 1
+  rw [show -(2 : ℂ) * (‖ξ‖ : ℂ) ^ 2 = ((-(2 : ℝ) * ‖ξ‖ ^ 2 : ℝ) : ℂ) by push_cast; ring,
+    Complex.ofReal_re]
+  ring
+
+private def gaussTest3DLp : Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))) :=
+  memLp_gaussTest3D.toLp gaussTest3D
+
+private lemma gaussTest3DLp_ne_zero : gaussTest3DLp ≠ 0 := by
+  intro h0
+  rw [gaussTest3DLp] at h0
+  have hae : gaussTest3D =ᵐ[volume] 0 :=
+    memLp_gaussTest3D.coeFn_toLp.symm.trans (h0 ▸ Lp.coeFn_zero ℂ 2 volume)
+  have hball : volume (Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1) ≠ 0 :=
+    (Metric.isOpen_ball.measure_pos volume (Metric.nonempty_ball.mpr one_pos)).ne'
+  have hnot : ∃ ξ ∈ Metric.ball (0 : EuclideanSpace ℝ (Fin 3)) 1, gaussTest3D ξ = 0 := by
+    by_contra hnone
+    push Not at hnone
+    exact hball (measure_mono_null (fun _ h ↦ hnone _ h) (ae_iff.mp hae))
+  obtain ⟨ξ, _, hξ⟩ := hnot
+  exact (Real.exp_pos _).ne' (Complex.ofReal_eq_zero.mp hξ)
+
+private def gaussEvolFreq3D (m t : ℝ) (ξ : EuclideanSpace ℝ (Fin 3)) : ℂ :=
+  Complex.exp (Complex.I * (MeasureTheory.relativisticDispersion 3 m ξ : ℂ) * (t : ℂ)) *
+    gaussTest3D ξ
+
+private lemma norm_gaussEvolFreq3D (m t : ℝ) (ξ : EuclideanSpace ℝ (Fin 3)) :
+    ‖gaussEvolFreq3D m t ξ‖ = ‖gaussTest3D ξ‖ := by
+  rw [gaussEvolFreq3D, norm_mul]
+  have hnorm1 : ‖Complex.exp
+      (Complex.I * (MeasureTheory.relativisticDispersion 3 m ξ : ℂ) * (t : ℂ))‖ = 1 := by
+    rw [Complex.norm_exp]
+    have hre :
+        (Complex.I * (MeasureTheory.relativisticDispersion 3 m ξ : ℂ) * (t : ℂ)).re = 0 := by
+      simp [mul_assoc]
+    rw [hre, Real.exp_zero]
+  rw [hnorm1, one_mul]
+
+private lemma continuous_gaussEvolFreq3D (m t : ℝ) : Continuous (gaussEvolFreq3D m t) := by
+  have := MeasureTheory.continuous_relativisticDispersion 3 m
+  rw [show gaussEvolFreq3D m t = fun ξ ↦ Complex.exp
+    (Complex.I * (MeasureTheory.relativisticDispersion 3 m ξ : ℂ) * (t : ℂ)) *
+      gaussTest3D ξ from rfl]
+  exact (Complex.continuous_exp.comp (((continuous_const.mul
+    (Complex.continuous_ofReal.comp this)).mul continuous_const))).mul continuous_gaussTest3D
+
+private lemma integrable_gaussEvolFreq3D (m t : ℝ) : Integrable (gaussEvolFreq3D m t) volume :=
+  integrable_gaussTest3D.norm.mono' (continuous_gaussEvolFreq3D m t).aestronglyMeasurable
+    (Eventually.of_forall fun ξ ↦ (norm_gaussEvolFreq3D m t ξ).le)
+
+private lemma memLp_gaussEvolFreq3D (m t : ℝ) : MemLp (gaussEvolFreq3D m t) 2 volume :=
+  memLp_gaussTest3D.norm.mono' (continuous_gaussEvolFreq3D m t).aestronglyMeasurable
+    (Eventually.of_forall fun ξ ↦ (norm_gaussEvolFreq3D m t ξ).le)
+
+private def gaussEvol3D (m t : ℝ) (x3 : EuclideanSpace ℝ (Fin 3)) : ℂ :=
+  𝓕⁻ (gaussEvolFreq3D m t) x3
+
+private lemma continuous_gaussEvol3D (m : ℝ) :
+    Continuous (fun p : ℝ × EuclideanSpace ℝ (Fin 3) ↦ gaussEvol3D m p.1 p.2) := by
+  simp only [gaussEvol3D, Real.fourierInv_eq']
+  refine continuous_of_dominated
+    (F := fun p : ℝ × EuclideanSpace ℝ (Fin 3) ↦ fun ξ : EuclideanSpace ℝ (Fin 3) ↦
+      Complex.exp ((↑(2 * Real.pi * ⟪ξ, p.2⟫_ℝ) * Complex.I)) • gaussEvolFreq3D m p.1 ξ)
+    (bound := fun ξ ↦ ‖gaussTest3D ξ‖) ?_ ?_ integrable_gaussTest3D.norm ?_
+  · intro p
+    have h1 : Continuous fun ξ ↦
+        Complex.exp ((↑(2 * Real.pi * ⟪ξ, p.2⟫_ℝ) * Complex.I)) •
+          gaussEvolFreq3D m p.1 ξ := by
+      have hphase : Continuous fun ξ : EuclideanSpace ℝ (Fin 3) ↦
+          Complex.exp ((↑(2 * Real.pi * ⟪ξ, p.2⟫_ℝ) * Complex.I)) := by fun_prop
+      exact hphase.smul (continuous_gaussEvolFreq3D m p.1)
+    exact h1.aestronglyMeasurable
+  · intro p
+    refine Eventually.of_forall fun ξ ↦ ?_
+    rw [smul_eq_mul, norm_mul, norm_gaussEvolFreq3D]
+    have hnorm1 : ‖Complex.exp (↑(2 * Real.pi * ⟪ξ, p.2⟫_ℝ) * Complex.I)‖ = 1 := by
+      rw [Complex.norm_exp]; simp
+    rw [hnorm1, one_mul]
+  · refine Eventually.of_forall fun ξ ↦ ?_
+    have := MeasureTheory.continuous_relativisticDispersion 3 m
+    have hphase : Continuous fun p : ℝ × EuclideanSpace ℝ (Fin 3) ↦
+        Complex.exp ((↑(2 * Real.pi * ⟪ξ, p.2⟫_ℝ) * Complex.I)) := by fun_prop
+    have hevol : Continuous fun p : ℝ × EuclideanSpace ℝ (Fin 3) ↦
+        gaussEvolFreq3D m p.1 ξ := by
+      rw [show (fun p : ℝ × EuclideanSpace ℝ (Fin 3) ↦ gaussEvolFreq3D m p.1 ξ) = fun p ↦
+        Complex.exp (Complex.I * (MeasureTheory.relativisticDispersion 3 m ξ : ℂ) * (p.1 : ℂ)) *
+          gaussTest3D ξ from rfl]
+      fun_prop
+    exact hphase.smul hevol
+
+private lemma gaussEvol3D_ae_eq_posFreqEvolution (m t : ℝ) :
+    (fun x3 : EuclideanSpace ℝ (Fin 3) ↦ gaussEvol3D m t x3) =ᵐ[volume]
+      MeasureTheory.posFreqEvolution 3 m t gaussTest3DLp := by
+  have hmul : MeasureTheory.posFreqMultiplier 3 m t gaussTest3DLp =
+      (memLp_gaussEvolFreq3D m t).toLp (gaussEvolFreq3D m t) := by
+    apply Lp.ext
+    filter_upwards [MeasureTheory.coeFn_posFreqMultiplier 3 m t gaussTest3DLp,
+      memLp_gaussTest3D.coeFn_toLp, (memLp_gaussEvolFreq3D m t).coeFn_toLp] with ξ h1 h2 h3
+    rw [h1, gaussTest3DLp, h2, h3, gaussEvolFreq3D]
+  rw [MeasureTheory.posFreqEvolution_def, hmul]
+  exact (coeFn_fourierInv_toLp_Euc (integrable_gaussEvolFreq3D m t)
+    (memLp_gaussEvolFreq3D m t)).symm
+
+private lemma continuous_prod_eval_aux (f : ℝ → EuclideanSpace ℝ (Fin 3) → ℂ)
+    (hf : Continuous (fun p : ℝ × EuclideanSpace ℝ (Fin 3) ↦ f p.1 p.2)) :
+    Continuous (fun x : Fin 4 → ℝ ↦ f (x 0) (WithLp.toLp 2 (fun j : Fin 3 ↦ x j.succ))) := by
+  have h1 : Continuous fun x : Fin 4 → ℝ ↦
+      (x 0, (WithLp.toLp 2 (fun j : Fin 3 ↦ x j.succ) : EuclideanSpace ℝ (Fin 3))) :=
+    (continuous_apply 0).prodMk
+      ((PiLp.continuous_toLp 2 (fun _ : Fin 3 ↦ ℝ)).comp
+        (continuous_pi fun j ↦ continuous_apply j.succ))
+  exact hf.comp h1
+
+private def gaussEvolCMap (m : ℝ) : C(Fin 4 → ℝ, ℂ) :=
+  ⟨fun x ↦ gaussEvol3D m (x 0) (WithLp.toLp 2 (fun j : Fin 3 ↦ x j.succ)),
+    continuous_prod_eval_aux (gaussEvol3D m) (continuous_gaussEvol3D m)⟩
+
+private lemma dense_gaussEvolCMap_ne_zero (m : ℝ) :
+    Dense {x : Fin 4 → ℝ | gaussEvolCMap m x ≠ 0} := by
+  rw [Metric.dense_iff]
+  intro x₀ r hr
+  by_contra hvan
+  push Not at hvan
+  have hvan' : ∀ z ∈ Metric.ball x₀ r, gaussEvolCMap m z = 0 := fun z hz ↦ by
+    by_contra hne
+    exact Set.notMem_empty z (hvan ▸ ⟨hz, hne⟩)
+  let t₀ : ℝ := x₀ 0
+  let x3₀ : EuclideanSpace ℝ (Fin 3) := WithLp.toLp 2 (fun j : Fin 3 ↦ x₀ j.succ)
+  let δ : ℝ := r / 2
+  have hδ : 0 < δ := by positivity
+  have hball_sub : ∀ t ∈ Set.Ioo (t₀ - δ) (t₀ + δ), ∀ x3 ∈ Metric.ball x3₀ δ,
+      Fin.cons t x3.ofLp ∈ Metric.ball x₀ r := by
+    intro t ht x3 hx3
+    rw [Metric.mem_ball, dist_eq_norm]
+    refine lt_of_le_of_lt ((pi_norm_le_iff_of_nonneg hδ.le).mpr fun i ↦ ?_)
+      (by dsimp [δ]; linarith)
+    refine Fin.cases ?_ (fun j ↦ ?_) i
+    · have ht' : |t - t₀| < δ := abs_lt.mpr ⟨by linarith [ht.1], by linarith [ht.2]⟩
+      simpa [t₀] using ht'.le
+    · have hj1 : ‖x3.ofLp j - x3₀.ofLp j‖ ≤ ‖x3 - x3₀‖ := PiLp.norm_apply_le (x3 - x3₀) j
+      have hj2 : ‖x3 - x3₀‖ < δ := by simpa [Metric.mem_ball, dist_eq_norm] using hx3
+      simpa [x3₀] using (hj1.trans_lt hj2).le
+  have hzero : ∀ t ∈ Set.Ioo (t₀ - δ) (t₀ + δ), ∀ᵐ x3 ∂volume,
+      x3 ∈ Metric.ball x3₀ δ → MeasureTheory.posFreqEvolution 3 m t gaussTest3DLp x3 = 0 :=
+    fun t ht ↦ by
+      filter_upwards [gaussEvol3D_ae_eq_posFreqEvolution m t] with x3 hx3 hmem
+      have hfx : gaussEvolCMap m (Fin.cons t x3.ofLp) = 0 := hvan' _ (hball_sub t ht x3 hmem)
+      have hft : gaussEvol3D m t x3 = 0 := by simpa [gaussEvolCMap] using hfx
+      rw [← hx3, hft]
+  exact gaussTest3DLp_ne_zero (MeasureTheory.eq_zero_of_posFreqEvolution_ae_zero_on_open
+    Metric.isOpen_ball (Metric.nonempty_ball.mpr hδ) (by linarith) hzero)
+
+private def lpProj4 : lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] EuclideanSpace ℂ (Fin 4) :=
+  LinearMap.mkContinuous
+    { toFun := fun w ↦ WithLp.toLp 2 (fun j : Fin 4 ↦ w j)
+      map_add' := fun u v ↦ by ext j; simp
+      map_smul' := fun c u ↦ by ext j; simp }
+    1 fun w ↦ by
+      rw [one_mul]
+      have hsq : ‖WithLp.toLp 2 (fun j : Fin 4 ↦ w j)‖ ^ 2 ≤ ‖w‖ ^ 2 := by
+        rw [EuclideanSpace.norm_sq_eq]
+        have hsum_w : Summable fun k : ℕ ↦ ‖w k‖ ^ 2 := by
+          simpa using (lp.memℓp w).summable (by norm_num)
+        have hle_sum : (∑ j : Fin 4, ‖w j‖ ^ 2) ≤ ∑' k : ℕ, ‖w k‖ ^ 2 := by
+          calc (∑ j : Fin 4, ‖w j‖ ^ 2)
+              = ∑ k ∈ Finset.range 4, ‖w k‖ ^ 2 := by
+                  rw [← Fin.sum_univ_eq_sum_range (fun k ↦ ‖w k‖ ^ 2)]
+            _ ≤ ∑' k : ℕ, ‖w k‖ ^ 2 :=
+                hsum_w.sum_le_tsum (Finset.range 4) (fun _ _ ↦ sq_nonneg _)
+        have hnorm_lp : ‖w‖ ^ 2 = ∑' k : ℕ, ‖w k‖ ^ 2 := by
+          simpa using (lp.norm_rpow_eq_tsum (by norm_num) w)
+        simpa [hnorm_lp, Real.norm_eq_abs, sq_abs] using hle_sum
+      exact le_of_sq_le_sq hsq (norm_nonneg w)
+
+private lemma lpProj4_apply (w : lp (fun _ : ℕ ↦ ℂ) 2) (j : Fin 4) :
+    (lpProj4 w).ofLp j = w j := rfl
+
+/-- Infinite-dimensional non-vacuity witness for **Corollary 5.1**: on the infinite-dimensional
+separable Hilbert space `ℓ²(ℕ, ℂ)`, for any `m : ℝ` there exist a continuous spinor evaluation map
+`E` with dense full range onto `ℂ⁴` and a nonzero state `u : ℓ²(ℕ, ℂ)` evolving via a nonzero
+$L^2(\mathbb{R}^3, \mathbb{C}^4)$ negative-energy `posFreqEvolution`, so
+`cor_minkowski_continuum_delocalized` yields `IsDelocalized (localCorrelationCFSOfEval E volume) u`.
+-/
+theorem exists_minkowski_l2_negEnergy_delocalized_witness (m : ℝ) :
+    let _ : TopologicalSpace.SeparableSpace (lp (fun _ : ℕ ↦ ℂ) 2) :=
+      lp.separableSpace (by norm_num)
+    ∃ (E : C(Fin 4 → ℝ, lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] EuclideanSpace ℂ (Fin 4)))
+      (u : lp (fun _ : ℕ ↦ ℂ) 2)
+      (ψ₀ : Fin 4 → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))),
+      u ≠ 0 ∧ ψ₀ ≠ 0 ∧
+      Dense {x : Fin 4 → ℝ | LinearMap.range (E x).toLinearMap = ⊤} ∧
+      (∀ t : ℝ, ∀ b : Fin 4,
+        (fun x3 : EuclideanSpace ℝ (Fin 3) ↦ (E (Fin.cons t x3.ofLp) u).ofLp b) =ᵐ[volume]
+          MeasureTheory.posFreqEvolution 3 m t (ψ₀ b)) ∧
+      IsDelocalized (localCorrelationCFSOfEval E volume) u := by
+  intro instSep
+  let E : C(Fin 4 → ℝ, lp (fun _ : ℕ ↦ ℂ) 2 →L[ℂ] EuclideanSpace ℂ (Fin 4)) :=
+    ⟨fun x ↦ gaussEvolCMap m x • lpProj4, (gaussEvolCMap m).continuous.smul continuous_const⟩
+  let u : lp (fun _ : ℕ ↦ ℂ) 2 := lp.single 2 0 (1 : ℂ)
+  let ψ₀ : Fin 4 → Lp ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3))) :=
+    fun b ↦ if b = 0 then gaussTest3DLp else 0
+  have hu_ne : u ≠ 0 := by
+    intro h0
+    have h1 := congrArg (fun w : lp (fun _ : ℕ ↦ ℂ) 2 ↦ w 0) h0
+    simp [u] at h1
+  have hψ₀_ne : ψ₀ ≠ 0 := fun h0 ↦ gaussTest3DLp_ne_zero (by simpa [ψ₀] using congrFun h0 0)
+  have hdense_surj : Dense {x : Fin 4 → ℝ | LinearMap.range (E x).toLinearMap = ⊤} := by
+    refine (dense_gaussEvolCMap_ne_zero m).mono fun x hx ↦ ?_
+    change LinearMap.range (E x).toLinearMap = ⊤
+    rw [LinearMap.range_eq_top]
+    intro y
+    refine ⟨∑ j : Fin 4, ((gaussEvolCMap m x)⁻¹ * y.ofLp j) • lp.single 2 (j : ℕ) (1 : ℂ), ?_⟩
+    ext k
+    change (gaussEvolCMap m x) * (lpProj4 (∑ j : Fin 4,
+      ((gaussEvolCMap m x)⁻¹ * y.ofLp j) • lp.single 2 (j : ℕ) (1 : ℂ))).ofLp k = y.ofLp k
+    rw [lpProj4_apply, lp.coeFn_sum, Finset.sum_apply]
+    simp only [lp.coeFn_smul, Pi.smul_apply, smul_eq_mul, lp.coeFn_single, Pi.single_apply,
+      Fin.val_inj, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq, Finset.mem_univ, ↓reduceIte]
+    rw [← mul_assoc, mul_inv_cancel₀ hx, one_mul]
+  have hevol : ∀ t : ℝ, ∀ b : Fin 4,
+      (fun x3 : EuclideanSpace ℝ (Fin 3) ↦ (E (Fin.cons t x3.ofLp) u).ofLp b) =ᵐ[volume]
+        MeasureTheory.posFreqEvolution 3 m t (ψ₀ b) := fun t b ↦ by
+    have hpt : ∀ x3 : EuclideanSpace ℝ (Fin 3), (E (Fin.cons t x3.ofLp) u).ofLp b =
+        gaussEvolCMap m (Fin.cons t x3.ofLp) * u b := fun _ ↦ rfl
+    simp_rw [hpt]
+    by_cases hb : b = 0
+    · subst hb
+      filter_upwards [gaussEvol3D_ae_eq_posFreqEvolution m t] with x3 hx3
+      have hu0 : u (0 : ℕ) = 1 := by simp [u]
+      simpa [gaussEvolCMap, hu0, ψ₀] using hx3
+    · have hu_b : u (b : ℕ) = 0 := by simp [u, Fin.val_eq_zero_iff, hb]
+      have hψ_b : ψ₀ b = 0 := by simp [ψ₀, hb]
+      filter_upwards [Lp.coeFn_zero ℂ 2 (volume : Measure (EuclideanSpace ℝ (Fin 3)))] with x3 hx3
+      rw [hu_b, mul_zero, hψ_b, MeasureTheory.posFreqEvolution_def, map_zero, map_zero]
+      exact hx3.symm
+  exact ⟨E, u, ψ₀, hu_ne, hψ₀_ne, hdense_surj, hevol,
+    cor_minkowski_continuum_delocalized E volume hdense_surj hψ₀_ne hevol⟩
 
 /-- Non-vacuity witness for **Corollary 5.1**: on the 4-state negative-energy Minkowski Dirac sea
 of Section 4 (`m > 0`) equipped with Lebesgue measure, every nonzero state
@@ -673,15 +1038,13 @@ theorem exists_minkowski_diracSea_all_delocalized_witness {m : ℝ} (hm : 0 < m)
     · rw [localCorrelationMap_def, ContinuousLinearMap.negEigenvalueCount_neg]
       exact (ContinuousLinearMap.posEigenvalueCount_adjoint_comp_eq isSelfAdjoint_gamma0CLM hFR0
         eT).trans posEigenvalueCount_gamma0CLM
-  · refine cor_minkowski_continuum_delocalized (waveFunctionMap φ) volume fun W _ hWne ↦ ?_
-    obtain ⟨x, hxW⟩ := hWne
-    refine ⟨x, hxW, ?_, ?_⟩
-    · intro h0
-      apply hu
-      have hTu : spinorEvalCLM (waveFunctionMap φ) x u = 0 := by
-        ext i; have := congrFun h0 i; simpa [spinorEvalCLM_apply] using this
-      exact hlin_indep x (by simpa using hTu)
-    · exact LinearMap.range_eq_top.mpr (hbij x).2
+  · refine isDelocalized_localCorrelationCFS_of_dense_nonzero (waveFunctionMap φ) volume ?_
+    refine dense_iff_closure_eq.mpr (Set.eq_univ_iff_forall.mpr fun x ↦ subset_closure ?_)
+    refine localCorrelationMap_apply_ne_zero_of_surjective (waveFunctionMap φ)
+      (LinearMap.range_eq_top.mpr (hbij x).2) fun h0 ↦ hu ?_
+    have hTu : spinorEvalCLM (waveFunctionMap φ) x u = 0 := by
+      ext i; have := congrFun h0 i; simpa [spinorEvalCLM_apply] using this
+    exact hlin_indep x (by simpa using hTu)
 
 end ContinuumMinkowskiDelocalization
 
@@ -783,7 +1146,7 @@ theorem isQuasiDelocalized_def {H : Type*} [NormedAddCommGroup H] [InnerProductS
       U_L ⊆ oneParticleSpacetime cfs u ∧
         ∀ U : Set (H →L[ℂ] H), U ⊆ cfs.spacetime → U_L ⊆ U → IsLocalizedIn cfs u U →
           C * cfs.measure U_L ≤ cfs.measure U :=
-  Iff.rfl
+  show IsQuasiDelocalized cfs U_L C u ↔ _ from by rw [IsQuasiDelocalized]
 
 /-- Quasi-delocalized background subspace
 $\mathcal{H}_B = \mathrm{span}\{u_i \mid u_i \text{ quasi-delocalized w.r.t. } \mathcal{U}_L\}$
@@ -938,7 +1301,7 @@ theorem isSpatialSuperpositionState_def {H : Type*} [NormedAddCommGroup H]
     (cfs : CausalFermionSystem H n) (U₁ U₂ : Set (H →L[ℂ] H)) (u : H) :
     IsSpatialSuperpositionState cfs U₁ U₂ u ↔
       IsLocalizedIn cfs u (U₁ ∪ U₂) ∧ ∀ x ∈ U₁, ∀ y ∈ U₂, IsSpacelike n x y :=
-  Iff.rfl
+  show IsSpatialSuperpositionState cfs U₁ U₂ u ↔ _ from by rw [IsSpatialSuperpositionState]
 
 end MacroscopicSuperposition
 

@@ -21,7 +21,8 @@ sources:
     year: 2025
     url: "https://arxiv.org/abs/2503.03069"
     source_category: "arxiv"
-    arxiv: "2503.03069v1"
+    arxiv: "2503.03069"
+    arxiv_version: "v4"
     doi: "10.3934/ipi.2026007"
     venue: "Inverse Problems and Imaging"
 

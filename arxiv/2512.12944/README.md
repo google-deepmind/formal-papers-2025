@@ -1,5 +1,7 @@
 # Intrinsic Geometry of Operational Contexts: A Riemannian-Style Framework for Quantum Channels (`arXiv:2512.12944v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kazuyuki Yoshida, *Intrinsic Geometry of Operational Contexts: A Riemannian-Style Framework for Quantum Channels* (`arXiv:2512.12944v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 ## Source & Attribution

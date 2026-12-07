@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Slade Sanderson, "Superoptimal continued
-   fractions", arXiv:2508.19743v1, https://arxiv.org/abs/2508.19743, DOI:
+   fractions", arXiv:2508.19743v2, https://arxiv.org/abs/2508.19743, DOI:
    https://doi.org/10.1090/proc/17626. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2508_19743.PiDigits
 
 Formalizes the concrete numerical example `\label{eg: jump}` of Section 3.1.1 and the full
 standalone counterexample for Source Erratum 2 (`\eqref{G_Delta,M_Delta}` at `y = 0`) from
-S. Sanderson, *Superoptimal continued fractions* (`arXiv:2508.19743v1`):
+S. Sanderson, *Superoptimal continued fractions* (`arXiv:2508.19743v2`):
 
 1. **Exact hit table for `π - 3` in `jumpRegion 2`**: reduces `nakadaMap^[n] (piFrac, 0) ∈
    jumpRegion 2` (`1 ≤ n ≤ 21`) to the pure integer inequality `2 * q_{n - 1} ≤ q_n`, certifies

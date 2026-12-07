@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Lisi, Luca Sabatini, "Sylow
-   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222,
-   https://arxiv.org/abs/2505.21222, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222v3,
+   https://arxiv.org/abs/2505.21222v3, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -77,19 +77,19 @@ $\mathrm{Sym}(3)^n$:
 ## Source correspondence
 
 - `Syl_Sync_Small.tex`:
-  - Section 4.1 (`\label{sec4}`, line 557):
+  - Section 4.1 (line 557):
     `Papers.arxiv_2505_21222.Equiv.Perm.pCore_eq_bot_of_five_le`,
     `Papers.arxiv_2505_21222.alternatingGroup.pCore_eq_bot_of_five_le`,
     `Papers.arxiv_2505_21222.alternatingGroup.pCore_two_fin_four_ne_bot`,
     `Papers.arxiv_2505_21222.Equiv.Perm.pCore_two_fin_four_ne_bot`.
-  - Equation `\label{eqSym}` (lines 560–578):
+  - Equation (4.1) (lines 560–567):
     `Papers.arxiv_2505_21222.Subgroup.exists_conj_inf_eq_bot_of_sum_conjInterNeBotProb_lt_one`.
-  - `\label{propSym}` (Proposition 4.1, lines 583–620):
+  - Proposition 4.1 (lines 583–620):
     `Papers.arxiv_2505_21222.Equiv.Perm.exists_const_conjInterNeBotProb_sylow_le_of_odd_prime`
     and `alternatingGroup.exists_const_conjInterNeBotProb_sylow_le_of_odd_prime`,
     `Papers.arxiv_2505_21222.Equiv.Perm.exists_conjInterNeBotProb_sylow_two_le`,
     `Papers.arxiv_2505_21222.alternatingGroup.exists_conjInterNeBotProb_sylow_two_le`.
-  - `\label{thSym}` (Theorem 1.4, lines 245–249, 622–630):
+  - Theorem 1.4 (lines 245–249, 622–630):
     `Papers.arxiv_2505_21222.Equiv.Perm.exists_sylow_conjInter_eq_bot_of_large`,
     `Papers.arxiv_2505_21222.alternatingGroup.exists_sylow_conjInter_eq_bot_of_large`,
     `Papers.arxiv_2505_21222.exists_sylow_conjInter_eq_bot_sym_and_alt_of_large`,
@@ -100,7 +100,7 @@ $\mathrm{Sym}(3)^n$:
     `Papers.arxiv_2505_21222.alternatingGroup.exists_sylowSynchronizationFor_of_large`,
     `Papers.arxiv_2505_21222.alternatingGroup.exists_coreSylowSynchronizationFor_of_large`,
     `Papers.arxiv_2505_21222.Group.exists_sylowSynchronizationFor_sym_and_alt_of_large`.
-  - `\label{remSmallGS}` (Remark 4.2, lines 644–652):
+  - Remark 4.2 (lines 644–652):
     `Papers.arxiv_2505_21222.Sylow.goodElements_two_perm_fin_three_eq_compl`,
     `Papers.arxiv_2505_21222.Sylow.goodElements_ratio_two_perm_fin_three_pi`,
     `Papers.arxiv_2505_21222.Sylow.tendsto_goodElements_ratio_two_perm_fin_three_pi`,
@@ -111,7 +111,7 @@ $\mathrm{Sym}(3)^n$:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Pointwise
 

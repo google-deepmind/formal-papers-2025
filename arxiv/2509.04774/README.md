@@ -1,5 +1,7 @@
 # Associated Primes of Powers of Edge Ideals of Edge-Weighted Trees (`arXiv:2509.04774v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Jiaxin Li, Tran Nam Trung, and Guangjun Zhu, *Associated primes of powers
 of edge ideals of edge-weighted trees*, `arXiv:2509.04774v1` (2025-09-05).
 

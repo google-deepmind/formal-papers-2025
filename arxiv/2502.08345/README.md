@@ -1,5 +1,7 @@
 # Formalization of *The Queue Automaton Revisited* (`arXiv:2502.08345`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Jos C. M. Baeten and Bas Luttik, *The Queue Automaton Revisited* (`arXiv:2502.08345`).
 
 All 13 definitions, 6 examples, 2 lemmas, 5 theorems, 2 corollaries, Figure `infbranch`, and the converse remark of Theorem 5 from the compiled source (`main.tex`) are formalized unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms and zero megatheorem axioms. One discrepancy in the literal Example 6 specification (`main.tex:941-945`) is proved via a compiling counterexample theorem and documented in `## Formalization Notes`; Theorem 5 itself is nevertheless proved verbatim using the literal Example 6 queue specification `Q^{io}`.
@@ -9,7 +11,7 @@ All 13 definitions, 6 examples, 2 lemmas, 5 theorems, 2 corollaries, Figure `inf
 - **Title**: *The Queue Automaton Revisited*
 - **Author(s)**: Jos C. M. Baeten, Bas Luttik
 - **Copyright**: Copyright © 2025 Jos C. M. Baeten, Bas Luttik (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.08345 (`arXiv:2502.08345`)
+- **Source**: https://arxiv.org/abs/2502.08345 (`arXiv:2502.08345v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

@@ -1,5 +1,7 @@
 # Characteristic Quasi-Polynomials of Deletions of Shi Arrangements of Type C and Type D (`arXiv:2509.02043v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Akihiro Higashitani, Masato Konoike, Norihiro Nakashima, and Satoshi Ono, *Characteristic quasi-polynomials of deletions of Shi arrangements of type C and type D* (`arXiv:2509.02043v3`, 2026-11-11).
 
 ## Source & Attribution

@@ -1,5 +1,7 @@
 # Nonlinear MPC for Feedback-Interconnected Systems (`arXiv:2511.19336`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the two-timescale suboptimal and reduced-order Model Predictive Control (MPC) stability theory, boundary-layer Lyapunov analysis, DC-motor actuated pendulum model, and closed-loop stability proof from Stefano Di Gregorio, Guido Carnevale, and Giuseppe Notarstefano's preprint *Nonlinear MPC for Feedback-Interconnected Systems: a Suboptimal and Reduced-Order Model Approach* (`arXiv:2511.19336v2`).
 
 ## Source & Attribution

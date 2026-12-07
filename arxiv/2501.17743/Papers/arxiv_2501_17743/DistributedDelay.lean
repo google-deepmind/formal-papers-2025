@@ -6,7 +6,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elisa Continelli, "A note on the
-   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v1,
+   Cucker-Smale model with time delay and communication failures", arXiv:2501.17743v2,
    https://arxiv.org/abs/2501.17743, DOI: https://doi.org/10.1007/s40574-025-00495-2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -64,7 +64,7 @@ the Persistence Excitation Condition **(PE)**.
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.17743v1`), Section 4
+* `main.tex` (`arXiv:2501.17743v2`), Section 4
   (`\label{distributed}`, lines 440–719):
   * Lemma 4.1 (`\eqref{scalprdist}`, lines 472–528):
     `inner_vel_le_velInnerWindowSup_distributed`, `velInnerWindowInf_le_inner_vel_distributed`,

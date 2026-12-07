@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Helling, "Bohmian Mechanics fails
-   to compute multi-time correlations", arXiv:2502.14449 (v1), https://arxiv.org/abs/2502.14449v1.
+   to compute multi-time correlations", arXiv:2502.14449 (v2), https://arxiv.org/abs/2502.14449v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Calculus.Gradient
 # Setting the Stage: Bohmian Continuity Transport and the Qubit GHZ System
 
 Section 2 (`Setting the stage`) of R. C. Helling, *Bohmian Mechanics fails to compute multi-time
-correlations*, `arXiv:2502.14449v1` (`GHZbohm.tex`, L125–289): Schrödinger continuity & Bohmian
+correlations*, `arXiv:2502.14449v2` (`GHZbohm.tex`, L125–289): Schrödinger continuity & Bohmian
 equivariance, algebraic GHZ contradiction, and Pauli GHZ realization, proved under standard Lean
 axioms.
 
@@ -47,7 +47,7 @@ axioms.
 
 ## Source correspondence
 
-* `GHZbohm.tex` (`arXiv:2502.14449v1`, Section 2, L125–289): `\label{eq:guidingeq}`, and
+* `GHZbohm.tex` (`arXiv:2502.14449v2`, Section 2, L125–289): `\label{eq:guidingeq}`, and
   `\label{GHZstate}`.
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Accessible Quantum Gates on Classical Stabilizer Codes (`arXiv:2507.05408`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of **Victor Barizien, Hugo Jacinto, and Nicolas Sangouard**,
 *Accessible Quantum Gates on Classical Stabilizer Codes* (`arXiv:2507.05408v1`), proving the
 no-go theorem (**Theorem 1**) for $r$-transversal layers and consecutive-gate circuits on

@@ -39,7 +39,7 @@ Section IV-B, Theorem 1).
 ## Source correspondence
 
 - `acc_draft.tex`:
-  - Section IV-B, Theorem 1 (`\label{thm:deterministic}`, lines 359–440):
+  - Section IV-B, Theorem 1 (lines 359–440):
     `loadShiftFrom_cost_le_carry`, `loadShift_optimal`, `eq_loadShift_of_optimal`,
     `antitone_of_optimal`, `deterministic_optimal`.
 -/

@@ -1,12 +1,14 @@
 # Dispersive Equations with Invariant Measures (`arXiv:2509.23466`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
-During the Lean 4 formalization of Nicola Garofalo, *"Dispersive equations with invariant measures"* (`arXiv:2509.23466v1`), three minor normalization and endpoint discrepancies were identified in `Schrodinger_OU.tex`: the $(2\pi)^{m/4}$ Gaussian normalization factor in Eq. (1.21), the chirp-matching condition $\Im \alpha = \frac{\cot t}{4}$ for Gaussian equality in Proposition 1.4, and the strict inequality $a b \sin^2 s > \frac{1}{16}$ required for $L^\infty$ uniqueness in Proposition 1.6. All three are local and repairable without affecting the main qualitative conclusions of the paper. For each item, the formalization provides both a machine-checked counterexample to the literal printed claim and the sharp amended theorem proved under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`).
+During the Lean 4 formalization of Nicola Garofalo, *"Dispersive equations with invariant measures"* (`arXiv:2509.23466v1`), three minor normalization and endpoint discrepancies were identified in `Schrodinger_OU.tex`: the $(2\pi)^{m/4}$ Gaussian normalization factor in Eq. (1.21), the chirp-matching condition $\Im \alpha = \frac{\cot t}{4}$ for Gaussian equality in Proposition 1.4, and the strict inequality $a b \sin^2 s > \frac{1}{16}$ required for $L^\infty$ uniqueness in Proposition 1.6. All three are local and repairable without affecting the main qualitative conclusions of the paper. For each item, the formalization provides both a machine-checked counterexample to the literal printed claim and the sharp amended theorem proved under standard Lean axioms (`[propext, Classical.choice, Quot.sound]`). In addition, statements whose conclusion fails in dimension $m = 0$ carry an explicit positive-dimension guard `1 ≤ m` matching the paper's convention $m \in \mathbb{N} = \{1, 2, \dots\}$.
 
 ---
 
-### 1. Normalization Factor $(2\pi)^{m/4}$ in Eq. (1.21) (`Schrodinger_OU.tex`, line 395)
+### 1. Normalization Factor $(2\pi)^{m/4}$ in Eq. (1.21) (`Schrodinger_OU.tex`, line 478)
 
 - **Printed statement (`Schrodinger_OU.tex`, Section 1, Eq. (1.21))**: For $d\gamma(x) = (2\pi)^{-m/2} e^{-|x|^2/2}\,dx$ and $\psi(x) = e^{-|x|^2/4} \varphi(x)$, Eq. (1.21) writes
   $$\|\psi\|_{L^2(\mathbb{R}^m)} = \|\varphi\|_{L^2(\mathbb{R}^m, d\gamma)}.$$
@@ -47,6 +49,13 @@ During the Lean 4 formalization of Nicola Garofalo, *"Dispersive equations with 
   - Supercritical uniqueness ($a b \sin^2 s > \frac{1}{16}$): `Papers.arxiv_2509_23466.ouUnitaryGroup_eq_zero_of_bargmannPsi_bound_gt`, `Papers.arxiv_2509_23466.ouUnitaryGroup_eq_zero_of_bargmannPsi_ae_bound_gt`
   - Critical Gaussian characterization ($a b \sin^2 s = \frac{1}{16}$): `Papers.arxiv_2509_23466.exists_gaussian_of_bargmannPsi_ae_bound_eq`
 
+---
+
+### 4. Positive-Dimension Guard $m \ge 1$ (`Schrodinger_OU.tex`, line 339)
+
+- **Printed convention (`Schrodinger_OU.tex`, Section 1, line 339)**: Throughout the manuscript, $m \in \mathbb{N}$ denotes a positive spatial dimension ($\mathbb{N} = \{1, 2, \dots\}$).
+- **Lean formalization**: Because Lean's `ℕ` starts at `0` and `EuclideanSpace ℝ (Fin 0)` is the $0$-dimensional singleton space (where $e^{-a\|x\|^2} \equiv 1$ and the Fourier transform is an identity), the dispersive strictness/optimality claims and the $L^2$ and $L^\infty$ Hardy uncertainty principles fail at $m = 0$. The corresponding Lean declarations (`hardyUncertaintyL2_complex`, `hardyUncertaintyL2_real`, `hardyUncertaintyL2_of_eLpNorm_add_lt_top`, `eLpNorm_fourier_chirpedGaussianPhase_lt_beckner`, and `not_exists_const_fourier_chirpedGaussian_gt_two` in `DispersiveUncertainty.lean`; `eLpNorm_bargmannPsi_ouUnitaryGroup_gaussian_lt_beckner`, `not_exists_const_dispersive_ouUnitaryGroup_gt_two`, `ouUnitaryGroup_eq_zero_of_gaussian_memLp`, `ouUnitaryGroup_eq_zero_of_gaussian_eLpNorm_add_lt_top`, `ouUnitaryGroup_eq_zero_of_bargmannPsi_ae_bound_gt`, and `ouUnitaryGroup_eq_zero_of_bargmannPsi_bound_gt` in `UncertaintyPrinciples.lean`) therefore carry the explicit hypothesis `1 ≤ m`.
+
 ## Source & Attribution
 
 - **Title**: *Dispersive equations with invariant measures*
@@ -59,25 +68,24 @@ During the Lean 4 formalization of Nicola Garofalo, *"Dispersive equations with 
 
 ## Overview
 
-This directory formalizes 100% of Nicola Garofalo's paper *"Dispersive equations with invariant measures"* (`arXiv:2509.23466v1`, Sections 1–3). Every theorem in both the paper formalization (`Papers/arxiv_2509_23466/*.lean` and `Papers/arxiv_2509_23466.lean`) and its supporting Fourier-analytic library modules (`PaperLib/Analysis/Fourier/BecknerHardy/{Beckner,BecknerHypercontractivity,HardyMultidim}.lean`) is proved unconditionally under **standard Lean axioms** (`[propext, Classical.choice, Quot.sound]`), with zero `sorry`s and no custom axioms.
+This directory formalizes 100% of Nicola Garofalo's paper *"Dispersive equations with invariant measures"* (`arXiv:2509.23466v1`, Sections 1–3). Every theorem in both the paper formalization (`Papers/arxiv_2509_23466/*.lean`) and its supporting Fourier-analytic `PaperLib` modules (`PaperLib/Analysis/Fourier/BecknerHardy/{Beckner,BecknerHypercontractivity,HardyMultidim}.lean`) is proved unconditionally under **standard Lean axioms** (`[propext, Classical.choice, Quot.sound]`), with zero `sorry`s and no custom axioms.
 
 ## Module Architecture
 
 | Module | Lines | Scope |
 |:--- | ---: |:--- |
-| `PaperLib/Analysis/Fourier/BecknerHardy/BecknerHypercontractivity.lean` | 695 | Sharp 1D Beckner constant `becknerConst`, complex Mehler Gaussian hypercontractivity via Boolean CLT chaos, and asymmetric Hermite–Gaussian Fourier scaling |
-| `PaperLib/Analysis/Fourier/BecknerHardy/Beckner.lean` | 1,132 | Multidimensional Beckner sharp Hausdorff–Young inequality (`1 ≤ p ≤ 2`), Gaussian saturation, and strict sub-extremality of chirped complex Gaussians |
-| `PaperLib/Analysis/Fourier/BecknerHardy/HardyMultidim.lean` | 1,475 | Multidimensional $L^2$ Hardy uncertainty principle (`a b ≥ π²`, Cowling–Escauriaza–Kenig–Ponce–Vega) and multidimensional $L^\infty$ Hardy uncertainty (`a b > π²` uniqueness, `a b = π²` Gaussian characterization) |
-| `Papers/arxiv_2509_23466/Foundations.lean` | 1,473 | Kolmogorov–Hörmander operators (Eq. (1.4)), covariance matrices (Eqs. (1.6) & (1.12)), Smoluchowski–Kramers & Kolmogorov examples, Gaussian measure $d\gamma$, Bargmann transform (Eq. (1.20)), and dense class $\mathscr{K}(\mathbb{R}^m)$ |
+| `PaperLib/Analysis/Fourier/BecknerHardy/BecknerHypercontractivity.lean` | 683 | Sharp 1D Beckner constant `becknerConst`, complex Mehler Gaussian hypercontractivity via Boolean CLT chaos, and asymmetric Hermite–Gaussian Fourier scaling |
+| `PaperLib/Analysis/Fourier/BecknerHardy/Beckner.lean` | 1,120 | Multidimensional Beckner sharp Hausdorff–Young inequality (`1 ≤ p ≤ 2`), Gaussian saturation, and strict sub-extremality of chirped complex Gaussians |
+| `PaperLib/Analysis/Fourier/BecknerHardy/HardyMultidim.lean` | 1,459 | Multidimensional $L^2$ Hardy uncertainty principle (`a b ≥ π²`, Cowling–Escauriaza–Kenig–Ponce–Vega) and multidimensional $L^\infty$ Hardy uncertainty (`a b > π²` uniqueness, `a b = π²` Gaussian characterization) |
+| `Papers/arxiv_2509_23466/Foundations.lean` | 1,461 | Kolmogorov–Hörmander operators (Eq. (1.4)), covariance matrices (Eqs. (1.6) & (1.12)), Smoluchowski–Kramers & Kolmogorov examples, Gaussian measure $d\gamma$, Bargmann transform (Eq. (1.20)), and dense class $\mathscr{K}(\mathbb{R}^m)$ |
 | `Papers/arxiv_2509_23466/OrnsteinUhlenbeck.lean` | 1,349 | Ornstein–Uhlenbeck operator $\mathscr{L}$, invariant measure identity $\int \mathscr{L}\varphi\,d\gamma = 0$, $L^2(d\gamma)$ symmetry, multivariate Hermite Hilbert basis, and strongly continuous $2\pi$-periodic unitary group $e^{it\mathscr{L}}$ |
-| `Papers/arxiv_2509_23466/ComplexDriftTransform.lean` | 565 | Complex non-commutative Lie group left translations (Eq. (1.9)) and drift-removing transformation $v(x, t) = f(e^{it}x, t)$ (Eqs. (2.1)–(2.8)) |
+| `Papers/arxiv_2509_23466/ComplexDriftTransform.lean` | 564 | Complex non-commutative Lie group left translations (Eq. (1.9)) and drift-removing transformation $v(x, t) = f(e^{it}x, t)$ (Eqs. (2.1)–(2.8)) |
 | `Papers/arxiv_2509_23466/SchrodingerKernel.lean` | 782 | Explicit oscillatory integral kernel `ouSchrodingerKernel` on $J = J^+ \cup J^-$, kernel Bargmann–Fourier formula, and $\mathscr{K}(\mathbb{R}^m)$ / $L^2(d\gamma)$ preservation |
-| `Papers/arxiv_2509_23466/SchrodingerEvolution.lean` | 1,144 | Verification that `ouSchrodingerKernel φ` solves $\partial_t f - i\mathscr{L} f = 0$ on $\mathbb{R}^m \times J$ (Proposition 1.1) and uniform local bounds on $\mathscr{L}(f(\cdot, t))$ |
-| `Papers/arxiv_2509_23466/SemigroupIntertwining.lean` | 1,056 | Identification of $e^{it\mathscr{L}}\varphi$ with `ouSchrodingerKernel` on $J$, Bargmann–Fourier intertwining (Proposition 1.2, Eq. (1.24)) on $\mathscr{K}$ and $L^2(d\gamma)$, and global $\mathscr{K}$-stability (Remark 1.3) |
-| `Papers/arxiv_2509_23466/DispersiveUncertainty.lean` | 1,204 | Multidimensional $L^2$ Hardy theorem (Theorem 2.1), non-singular time reduction $t \notin \pi\mathbb{Z} \to J^+$, Gaussian chirp family, and intertwining transfer lemmas |
-| `Papers/arxiv_2509_23466/UncertaintyPrinciples.lean` | 692 | Sharp dispersive inequality & optimality (Proposition 1.4), $L^2(d\gamma)$ Hardy uniqueness (Proposition 1.5), and supercritical $L^\infty$ uniqueness & critical Gaussian characterization (Proposition 1.6) |
-| `Papers/arxiv_2509_23466/HarmonicOscillator.lean` | 1,007 | Section 3 Appendix: Riccati gauge transformation (Lemma 3.1), harmonic oscillator $\leftrightarrow$ OU Cauchy equivalence (Proposition 3.2), unitary group $e^{itH}$, and Mehler/Fourier formulas (Corollaries 3.3 & 3.4) |
-| `Papers/arxiv_2509_23466.lean` | 79 | Umbrella module publicly re-exporting all paper submodules |
+| `Papers/arxiv_2509_23466/SchrodingerEvolution.lean` | 1,140 | Verification that `ouSchrodingerKernel φ` solves $\partial_t f - i\mathscr{L} f = 0$ on $\mathbb{R}^m \times J$ (Proposition 1.1) and uniform local bounds on $\mathscr{L}(f(\cdot, t))$ |
+| `Papers/arxiv_2509_23466/SemigroupIntertwining.lean` | 1,052 | Identification of $e^{it\mathscr{L}}\varphi$ with `ouSchrodingerKernel` on $J$, Bargmann–Fourier intertwining (Proposition 1.2, Eq. (1.24)) on $\mathscr{K}$ and $L^2(d\gamma)$, and global $\mathscr{K}$-stability (Remark 1.3) |
+| `Papers/arxiv_2509_23466/DispersiveUncertainty.lean` | 1,189 | Multidimensional $L^2$ Hardy theorem (Theorem 2.1), non-singular time reduction $t \notin \pi\mathbb{Z} \to J^+$, Gaussian chirp family, and intertwining transfer lemmas |
+| `Papers/arxiv_2509_23466/UncertaintyPrinciples.lean` | 691 | Sharp dispersive inequality & optimality (Proposition 1.4), $L^2(d\gamma)$ Hardy uniqueness (Proposition 1.5), and supercritical $L^\infty$ uniqueness & critical Gaussian characterization (Proposition 1.6) |
+| `Papers/arxiv_2509_23466/HarmonicOscillator.lean` | 1,004 | Section 3 Appendix: Riccati gauge transformation (Lemma 3.1), harmonic oscillator $\leftrightarrow$ OU Cauchy equivalence (Proposition 3.2), unitary group $e^{itH}$, and Mehler/Fourier formulas (Corollaries 3.3 & 3.4) |
 
 ## Source-to-Lean Correspondence
 

@@ -353,7 +353,7 @@ private lemma satisfiesOrientationInvariance_of_sym
        ext ⟨x, hx⟩)
     · simpa [hj, hbas, Fin.cast_cast] using (congrFun hdom ⟨x, hseg ▸ hx⟩).symm
     · simpa [hj, hbas, Fin.cast_cast] using congrFun hdom ⟨x, hseg ▸ hx⟩
-  intro e g href hg
+  intro e g hg
   cases e
   · exact hempty hdv0 g
   · exact hempty hdv1 g
@@ -364,7 +364,7 @@ private lemma satisfiesOrientationInvariance_of_sym
       (fun h ↦ by have := congrFun h 1; norm_num at this) he1 g hg
   · exact hedge hde2 triangleEntitySet_e2_eq_closedSeg
       (fun h ↦ by have := congrFun h 0; norm_num at this) he2 g hg
-  · have href' : g '' refTriangle = refTriangle := href
+  · have href' : g '' refTriangle = refTriangle := hg
     have hsub (g' : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ)) (hg' : g' '' refTriangle = refTriangle) :
         Set.range (fun j : L.entityDofIndices (.f0 : TriangleEntity) ↦
           refTriangle.domRestrict (idPushforward (R := ℝ) g'.toEquiv (L.basisFun j.1).1)) ⊆

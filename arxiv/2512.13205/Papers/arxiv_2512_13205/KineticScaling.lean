@@ -26,10 +26,10 @@ stationary uniaxial compressible Navier-Stokes-Fourier (NSF) flows:
 - Derivative and algebraic identities for the local kinetic field
   `ω(x) = (1 / 2) * (v(x) + J / σ) ^ 2`.
 - Velocity-variable differential equation `𝒢'_P(ρ) ∂_v ρ = ∂_v 𝒢_P(ρ) = v + J / σ`
-  (Eq. `\eqref{dGdu0}`).
+  (Eq. (4)).
 - Spatial conservation law `𝒢_P(ρ(x)) = ω(x) + ξ` along any nonempty convex interval `I` and the
   resulting master-curve collapse `ρ(x) = ℛ_P(ω(x) + ξ)`, `T(x) = 𝒯_P(ω(x) + ξ)`
-  (Eq. `\eqref{rhow}`).
+  (Eq. (5)).
 - Strict monotonicity and invertibility criteria for the isobaric density primitive `𝒢_P` under
   positivity of the transport coefficients and definite sign of `τ'_P(ρ)`.
 
@@ -40,19 +40,18 @@ stationary uniaxial compressible Navier-Stokes-Fourier (NSF) flows:
 - `Papers.arxiv_2512_13205.hasDerivAt_isobaricPrimitive_comp_rho`: equality of spatial
   derivatives `(𝒢_P ∘ ρ)'(x) = (v(x) + J / σ) * v'(x)` for integrated NSF solutions.
 - `Papers.arxiv_2512_13205.hasDerivAt_isobaricPrimitive_wrt_velocity`: velocity-parameterized
-  ODE `∂_v 𝒢_P(ρ(x(v))) = v + J / σ` (Eq. `\eqref{dGdu0}`).
+  ODE `∂_v 𝒢_P(ρ(x(v))) = v + J / σ` (Eq. (4)).
 - `Papers.arxiv_2512_13205.isobaricPrimitive_eq_kineticField_add_shift`: existence of a shift
   `ξ : ℝ` such that `𝒢_P(ρ(x)) = ω(x) + ξ` on `I`.
 - `Papers.arxiv_2512_13205.density_temperature_kinetic_scaling`: master-curve representation
-  `ρ(x) = ℛ_P(ω(x) + ξ)` and `T(x) = 𝒯_P(ω(x) + ξ)` (Eq. `\eqref{rhow}`).
+  `ρ(x) = ℛ_P(ω(x) + ξ)` and `T(x) = 𝒯_P(ω(x) + ξ)` (Eq. (5)).
 - `Papers.arxiv_2512_13205.isobaricPrimitive_strictMonoOn_of_pos_neg` and
   `Papers.arxiv_2512_13205.isobaricPrimitive_strictAntiOn_of_pos_pos`: strict monotonicity and
   global left-invertibility of `𝒢_P` on convex density domains.
 
 ## Source correspondence
 
-- `NSF-scaling-submitted-arXiv.tex` (`arXiv:2512.13205v1`), lines 126-137, Eqs. `\eqref{dGdu0}`
-  and `\eqref{rhow}`.
+- `NSF-scaling-submitted-arXiv.tex` (`arXiv:2512.13205v1`), lines 126-137, Eqs. (4) and (5).
 -/
 
 namespace Papers.arxiv_2512_13205
@@ -163,7 +162,7 @@ theorem hasDerivAt_isobaricPrimitive_comp_rho
   convert hGρ_vel.sub hω using 1
   ring
 
-/-- Velocity-variable differential equation (Eq. `\eqref{dGdu0}`): using a local inverse `x_v` of
+/-- Velocity-variable differential equation (Eq. (4)): using a local inverse `x_v` of
 the monotonic velocity profile `v` near `u` (so `ρ_v(u) := ρ(x_v(u))`), the isobaric density
 primitive satisfies `∂_v 𝒢_P(ρ_v(u)) = u + J / σ` and
 `-(κ_P(ρ_v(u)) * τ'_P(ρ_v(u)) / η_P(ρ_v(u))) * ∂_v ρ_v(u) = u + J / σ`. -/
@@ -257,7 +256,7 @@ theorem isobaricPrimitive_eq_kineticField_add_shift
         hx hx₀
     linarith
 
-/-- Master-curve scaling law (Eq. `\eqref{rhow}`): if `ℛ_P` is a left-inverse of `𝒢_P` on
+/-- Master-curve scaling law (Eq. (5)): if `ℛ_P` is a left-inverse of `𝒢_P` on
 `J_ρ`, then there exists a single shift `ξ : ℝ` such that for all `x ∈ I`,
 `ρ(x) = ℛ_P(ω(x) + ξ)` and `T(x) = 𝒯_P(ω(x) + ξ)`. -/
 theorem density_temperature_kinetic_scaling

@@ -1,5 +1,7 @@
 # A Double Iteratively Reweighted Algorithm for Solving Group Sparse Nonconvex Optimization Models
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Wanqin Nie, Kai Tu, Minglu Ye, and Shuqin Sun**, *"A double iteratively reweighted algorithm for solving group sparse nonconvex optimization models"*, `arXiv:2511.19163v1` (2025), under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

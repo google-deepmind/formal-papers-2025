@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alejandro González Nevado, "Order
-   Structures around Evolution Algebras", arXiv:2505.01444, https://arxiv.org/abs/2505.01444.
+   Structures around Evolution Algebras", arXiv:2505.01444v1, https://arxiv.org/abs/2505.01444.
    Public domain dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/),
    provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -26,31 +26,32 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the concluding socle-decomposition theory of Section 4.3 (`main.tex` lines
 1224–1268) of Alejandro González Nevado's *Order Structures around Evolution Algebras*
-(`arXiv:2505.01444`) under standard Lean axioms: the minimal-ideal partitions `ExMinId`/`InMinId`
+(`arXiv:2505.01444v1`) under standard Lean axioms: the minimal-ideal partitions `ExMinId`/`InMinId`
 and `NatMinId`/`NonNatMinId`, the socle dimensions `sdni` and `msdnonni : ℕ∞`, the socle of
-natural idempotency `socNid`, unique idempotent generation in `NatMinId` (Proposition `\ref{107}`),
-unconditional faithfulness of `sdni`, and the socle decomposition theorem (Theorem `\ref{108}`).
+natural idempotency `socNid`, unique idempotent generation in `NatMinId` (Proposition 107),
+unconditional faithfulness of `sdni`, and the socle decomposition theorem (Theorem 108).
 Natural-basis idempotent counting invariants (`main.tex` lines 1206–1220) are formalized in
-`Papers.«arxiv-2505.01444».NatBasisIdempotents`.
+`Papers.arxiv_2505_01444.NatBasisIdempotents`.
 
 ## Main declarations
 
-- **Socle of natural idempotency and Proposition `\ref{107}` (`main.tex` L1224–1252)**:
+- **Socle of natural idempotency and Proposition 107 (`main.tex` L1224–1252)**:
   `natidem`, `mnonnatidem`, `NatMinId`, `NonNatMinId`, `ExMinId`, `InMinId`, `sdni`, `msdnonni`,
   `msdnonni_eq_top_iff`, `socNid`, `prop107_existsUnique_idempotent_of_mem_natMinId`,
   `socNid_eq_iSup_natMinId`, `socle_eq_socNid_sup_nonNatMinId`, `mul_eq_zero_of_mem_natidem_ne`,
   `linearIndependent_natidem`, `finite_natidem`, `finite_natMinId`, `finrank_socNid_eq_sdni`,
   `disjoint_socNid_iSup_nonNatMinId`, `msdnonni_threeDim_rat_eq_top`.
-- **Socle decomposition Theorem `\ref{108}` (`main.tex` L1256–1262)**:
+- **Socle decomposition Theorem 108 (`main.tex` L1256–1262)**:
   `thm108_socle_decomp_of_simpleEvolHasIdemp`, `thm108_socle_decomp_of_isFSEANI`,
-  `thm108_socle_decomp_of_isRealClosed`, `thm108_socle_decomp_of_isAlgClosed`.
+  `thm108_socle_decomp_of_isRealClosed`, `thm108_socle_decomp_of_isAlgClosed`,
+  `thm108_mixed_real_witness`.
 
 ## Source correspondence
 
 - `main.tex`, Section 4.3 (lines 1224–1268):
-  - Definition `\ref{104}` L1224 (`sdni`, `msdnonni`), Notation L1230 (`ExMinId`, `InMinId`,
-    `natidem`, `mnonnatidem`, `NonNatMinId`, `NatMinId`), Definition `\ref{106}` L1236 (`socNid`),
-    Proposition `\ref{107}` L1242, lines 1250–1252, and Theorem `\ref{108}` L1256.
+  - Definition 104 L1224 (`sdni`, `msdnonni`), Notation 105 L1230 (`ExMinId`, `InMinId`,
+    `natidem`, `mnonnatidem`, `NonNatMinId`, `NatMinId`), Definition 106 L1236 (`socNid`),
+    Proposition 107 L1242, lines 1250–1252, and Theorem 108 L1256.
 
 ## Formalization notes
 
@@ -58,18 +59,18 @@ Natural-basis idempotent counting invariants (`main.tex` lines 1206–1220) are 
   finite-dimensional evolution algebras over infinite fields (`msdnonni_threeDim_rat_eq_top` gives
   a 3D `ℚ`-evolution algebra whose 2D minimal ideal contains infinitely many minimal non-natural
   idempotents, so `msdnonni : ℕ∞` evaluates to `⊤`).
-- **Theorem `\ref{108}` (`main.tex` line 1256)**: in addition to the `m`-FSEANI hypothesis for
-  `m ≤ n - s` (needed because Conjecture `\ref{Con}` fails in dimensions `2` and `3`), the
+- **Theorem 108 (`main.tex` line 1256)**: in addition to the `m`-FSEANI hypothesis for
+  `m ≤ n - s` (needed because Conjecture 60 fails in dimensions `2` and `3`), the
   faithfulness `dim(soc_nid(A)) = s` and the disjointness of `soc_nid(A)` from the non-natural
   minimal ideals actually hold *unconditionally* in every finite-dimensional evolution algebra
   without requiring property `2`LI (`finrank_socNid_eq_sdni`, `disjoint_socNid_iSup_nonNatMinId`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_01444
 
-/-! ### 2. `NatMinId`, `socNid`, Proposition `\ref{107}`, and unconditional `sdni` faithfulness -/
+/-! ### 2. `NatMinId`, `socNid`, Proposition 107, and unconditional `sdni` faithfulness -/
 
 section NatIdealsAndSocleDim
 
@@ -81,7 +82,7 @@ variable (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A]
 def natidem : Set A :=
   {e : A | IsNaturalIdempotent K e}
 
-theorem natidem_def : natidem K A = {e : A | IsNaturalIdempotent K e} := rfl
+theorem natidem_def : natidem K A = {e : A | IsNaturalIdempotent K e} := by rfl
 
 @[simp, grind =] theorem mem_natidem_iff {e : A} :
     e ∈ natidem K A ↔ IsNaturalIdempotent K e := Iff.rfl
@@ -93,9 +94,9 @@ def mnonnatidem : Set A :=
 
 theorem mnonnatidem_def :
     mnonnatidem K A =
-      {e : A | e ∈ minidem (A := A) K Set.univ ∧ ¬ IsNaturalIdempotent K e} := rfl
+      {e : A | e ∈ minidem (A := A) K Set.univ ∧ ¬ IsNaturalIdempotent K e} := by rfl
 
-@[simp, grind =] theorem mem_mnonnatidem_iff {e : A} :
+@[grind =] theorem mem_mnonnatidem_iff {e : A} :
     e ∈ mnonnatidem K A ↔
       e ∈ minidem (A := A) K Set.univ ∧ ¬ IsNaturalIdempotent K e := Iff.rfl
 
@@ -106,9 +107,9 @@ def NatMinId : Set (Submodule K A) :=
 
 theorem natMinId_def :
     NatMinId K A =
-      {N : Submodule K A | ∃ e : A, IsNaturalIdempotent K e ∧ tidSpan K {e} = N} := rfl
+      {N : Submodule K A | ∃ e : A, IsNaturalIdempotent K e ∧ tidSpan K {e} = N} := by rfl
 
-@[simp, grind =] theorem mem_natMinId_iff {N : Submodule K A} :
+@[grind =] theorem mem_natMinId_iff {N : Submodule K A} :
     N ∈ NatMinId K A ↔ ∃ e : A, IsNaturalIdempotent K e ∧ tidSpan K {e} = N := Iff.rfl
 
 /-- Notation L1231: the set `NonNatMinId(A)` of all minimal ideals of `A` that cannot be
@@ -117,10 +118,11 @@ def NonNatMinId : Set (Submodule K A) :=
   {I : Submodule K A | I ∈ MinIdSet K A ∧ I ∉ NatMinId K A}
 
 theorem nonNatMinId_def :
-    NonNatMinId K A = {I : Submodule K A | I ∈ MinIdSet K A ∧ I ∉ NatMinId K A} := rfl
+    NonNatMinId K A = {I : Submodule K A | I ∈ MinIdSet K A ∧ I ∉ NatMinId K A} := by rfl
 
-@[simp, grind =] theorem mem_nonNatMinId_iff {I : Submodule K A} :
-    I ∈ NonNatMinId K A ↔ IsMinimalIdeal K I ∧ I ∉ NatMinId K A := Iff.rfl
+@[grind =] theorem mem_nonNatMinId_iff {I : Submodule K A} :
+    I ∈ NonNatMinId K A ↔ IsMinimalIdeal K I ∧ I ∉ NatMinId K A := by
+  simp [NonNatMinId, mem_minIdSet_iff]
 
 /-- Notation L1231: the set `ExMinId(A)` of all minimal ideals of `A` spanned by a subset of a
 natural basis of `A` (extension evolution ideals). -/
@@ -131,45 +133,47 @@ def ExMinId : Set (Submodule K A) :=
 theorem exMinId_def :
     ExMinId K A =
       {E : Submodule K A | E ∈ MinIdSet K A ∧ ∃ (s : Set A) (b : Module.Basis s K A) (C : Set s),
-        EvolutionAlgebra.IsNaturalBasis b ∧ Submodule.span K (b '' C) = E} := rfl
+        EvolutionAlgebra.IsNaturalBasis b ∧ Submodule.span K (b '' C) = E} := by rfl
 
-@[simp, grind =] theorem mem_exMinId_iff {E : Submodule K A} :
+@[grind =] theorem mem_exMinId_iff {E : Submodule K A} :
     E ∈ ExMinId K A ↔ IsMinimalIdeal K E ∧
       ∃ (s : Set A) (b : Module.Basis s K A) (C : Set s),
-        EvolutionAlgebra.IsNaturalBasis b ∧ Submodule.span K (b '' C) = E := Iff.rfl
+        EvolutionAlgebra.IsNaturalBasis b ∧ Submodule.span K (b '' C) = E := by
+  simp [ExMinId, mem_minIdSet_iff]
 
 /-- Notation L1231: the set `InMinId(A)` of all minimal ideals of `A` not in `ExMinId(A)`. -/
 def InMinId : Set (Submodule K A) :=
   {I : Submodule K A | I ∈ MinIdSet K A ∧ I ∉ ExMinId K A}
 
 theorem inMinId_def :
-    InMinId K A = {I : Submodule K A | I ∈ MinIdSet K A ∧ I ∉ ExMinId K A} := rfl
+    InMinId K A = {I : Submodule K A | I ∈ MinIdSet K A ∧ I ∉ ExMinId K A} := by rfl
 
-@[simp, grind =] theorem mem_inMinId_iff {I : Submodule K A} :
-    I ∈ InMinId K A ↔ IsMinimalIdeal K I ∧ I ∉ ExMinId K A := Iff.rfl
+@[grind =] theorem mem_inMinId_iff {I : Submodule K A} :
+    I ∈ InMinId K A ↔ IsMinimalIdeal K I ∧ I ∉ ExMinId K A := by
+  simp [InMinId, mem_minIdSet_iff]
 
 end NatIdealDefs
 
-/-- Definition `\ref{104}` (part 2): the socle dimension of non-natural idempotency
+/-- Definition 104 (part 2): the socle dimension of non-natural idempotency
 `msdnonni(A)` is the extended cardinality (`ℕ∞`) of distinct minimal idempotents of `A` that are
 not natural (`⊤` when infinitely many exist). -/
 noncomputable def msdnonni (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A] : ℕ∞ :=
   (mnonnatidem K A).encard
 
 theorem msdnonni_def (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A] :
-    msdnonni K A = (mnonnatidem K A).encard := rfl
+    msdnonni K A = (mnonnatidem K A).encard := by rfl
 
 theorem msdnonni_eq_top_iff (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A] :
     msdnonni K A = ⊤ ↔ (mnonnatidem K A).Infinite := by
   rw [msdnonni_def, Set.encard_eq_top_iff]
 
-/-- Definition `\ref{106}` (`main.tex` line 1236): the socle of natural idempotency `soc_nid(A)`
+/-- Definition 106 (`main.tex` line 1236): the socle of natural idempotency `soc_nid(A)`
 is the sum of all `K ∙ e` as `e` ranges over `natidem(A)`. -/
 def socNid (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A] : Submodule K A :=
   ⨆ e ∈ natidem K A, Submodule.span K {e}
 
 theorem socNid_def (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A] :
-    socNid K A = ⨆ e ∈ natidem K A, Submodule.span K {e} := rfl
+    socNid K A = ⨆ e ∈ natidem K A, Submodule.span K {e} := by rfl
 
 section Prop107AndSocleSplitting
 
@@ -179,9 +183,9 @@ variable {K A : Type*} [Field K] [NonUnitalNonAssocRing A] [Module K A]
 /-- Every `N ∈ NatMinId K A` is a minimal two-sided ideal of `A` (`NatMinId K A ⊆ MinIdSet K A`). -/
 theorem natMinId_subset_minIdSet : NatMinId K A ⊆ MinIdSet K A := by
   rintro _ ⟨e, he, rfl⟩
-  exact (isMinimalIdempotent_of_isNaturalIdempotent he).2.1
+  exact (mem_minIdSet_iff K A).mpr (isMinimalIdempotent_of_isNaturalIdempotent he).2.1
 
-/-- Proposition `\ref{107}` (`main.tex` line 1242): every ideal `N ∈ NatMinId(A)` has a unique
+/-- Proposition 107 (`main.tex` line 1242): every ideal `N ∈ NatMinId(A)` has a unique
 idempotent generator `e_N` (`e_N * e_N = e_N` and `tidSpan K {e_N} = N`), which is moreover a
 natural idempotent with `N = K ∙ e_N`. -/
 theorem prop107_existsUnique_idempotent_of_mem_natMinId {N : Submodule K A}
@@ -189,14 +193,15 @@ theorem prop107_existsUnique_idempotent_of_mem_natMinId {N : Submodule K A}
     ∃! e : A, NonAssocAlgebra.IsNonzeroIdempotent e ∧ tidSpan K {e} = N := by
   obtain ⟨e, he_nat, rfl⟩ := hN
   have he_info := isMinimalIdempotent_of_isNaturalIdempotent he_nat
-  refine ⟨e, ⟨⟨he_nat.ne_zero, he_nat.1⟩, rfl⟩, ?_⟩
+  have he_sq := ((isNaturalIdempotent_iff _ _).mp he_nat).1
+  refine ⟨e, ⟨⟨he_nat.ne_zero, he_sq⟩, rfl⟩, ?_⟩
   rintro u ⟨hu_idem, hu_tid⟩
   have hu_mem : u ∈ K ∙ e :=
     he_info.2.2.2.1 ▸ hu_tid ▸ mem_tidSpan_of_mem (Set.mem_singleton u)
   obtain ⟨k, hk_eq⟩ := Submodule.mem_span_singleton.mp hu_mem
   have hk0 : k ≠ 0 := fun h0 ↦ hu_idem.1 (by rw [← hk_eq, h0, zero_smul])
   have hsq : u * u = (k * k) • e := by
-    rw [← hk_eq, smul_mul_smul_comm, he_nat.1]
+    rw [← hk_eq, smul_mul_smul_comm, he_sq]
   rw [hu_idem.2, ← hk_eq] at hsq
   have hdiff : (k * k - k) • e = 0 := by
     rw [sub_smul, hsq, sub_self]
@@ -229,23 +234,25 @@ theorem socle_eq_socNid_sup_nonNatMinId :
   · refine iSup_le fun I ↦ ?_
     by_cases hNat : I.1 ∈ NatMinId K A
     · exact le_sup_of_le_left (le_iSup₂_of_le I.1 hNat le_rfl)
-    · exact le_sup_of_le_right (le_iSup₂_of_le I.1 ⟨I.2, hNat⟩ le_rfl)
+    · exact le_sup_of_le_right (le_iSup₂_of_le I.1 ⟨(mem_minIdSet_iff K A).mpr I.2, hNat⟩ le_rfl)
   · refine sup_le ?_ ?_
     · refine iSup_le fun N ↦ iSup_le fun hN ↦
-        le_iSup (fun J : MinId K A ↦ J.1) ⟨N, natMinId_subset_minIdSet hN⟩
+        le_iSup (fun J : MinId K A ↦ J.1)
+          ⟨N, (mem_minIdSet_iff K A).mp (natMinId_subset_minIdSet hN)⟩
     · refine iSup_le fun I ↦ iSup_le fun hI ↦
-        le_iSup (fun J : MinId K A ↦ J.1) ⟨I, hI.1⟩
+        le_iSup (fun J : MinId K A ↦ J.1) ⟨I, (mem_minIdSet_iff K A).mp hI.1⟩
 
 /-- Distinct natural idempotents in `A` are mutually orthogonal (`e * u = 0`). -/
 theorem mul_eq_zero_of_mem_natidem_ne {e u : A}
     (he : e ∈ natidem K A) (hu : u ∈ natidem K A) (heu : e ≠ u) :
     e * u = 0 := by
-  have he_min := (isMinimalIdempotent_of_isNaturalIdempotent he).2.1
-  have hu_min := (isMinimalIdempotent_of_isNaturalIdempotent hu).2.1
+  have he_min := (isMinimalIdeal_iff _ _).mp (isMinimalIdempotent_of_isNaturalIdempotent he).2.1
+  have hu_min := (isMinimalIdeal_iff _ _).mp (isMinimalIdempotent_of_isNaturalIdempotent hu).2.1
   have htid_ne : tidSpan K {e} ≠ tidSpan K {u} := by
     intro hEq
     have huniq := (prop107_existsUnique_idempotent_of_mem_natMinId ⟨e, he, rfl⟩).unique
-      ⟨⟨he.ne_zero, he.1⟩, rfl⟩ ⟨⟨hu.ne_zero, hu.1⟩, hEq.symm⟩
+      ⟨⟨he.ne_zero, ((isNaturalIdempotent_iff _ _).mp he).1⟩, rfl⟩
+      ⟨⟨hu.ne_zero, ((isNaturalIdempotent_iff _ _).mp hu).1⟩, hEq.symm⟩
     exact heu huniq
   have hdisj : tidSpan K {e} ⊓ tidSpan K {u} = ⊥ := by
     by_contra hne
@@ -271,7 +278,7 @@ theorem linearIndependent_natidem :
   have hmul := congrArg (fun x : A ↦ (i : A) * x) hg
   rw [mul_zero, Finset.mul_sum] at hmul
   rw [Finset.sum_eq_single i] at hmul
-  · rw [mul_smul_comm, i.2.1] at hmul
+  · rw [mul_smul_comm, ((isNaturalIdempotent_iff _ _).mp i.2).1] at hmul
     exact (smul_eq_zero.mp hmul).resolve_right i.2.ne_zero
   · intro j _ hji
     rw [mul_smul_comm, mul_eq_zero_of_mem_natidem_ne i.2 j.2 (Subtype.coe_ne_coe.mpr hji.symm),
@@ -293,7 +300,7 @@ theorem finite_natMinId [FiniteDimensional K A] : (NatMinId K A).Finite := by
 
 end Prop107AndSocleSplitting
 
-/-- Definition `\ref{104}` (part 1): in a finite-dimensional algebra `A`, the socle dimension
+/-- Definition 104 (part 1): in a finite-dimensional algebra `A`, the socle dimension
 of natural idempotency `sdni(A)` is the number of distinct ideals (1D subspaces) generated by
 natural idempotents of `A`. -/
 noncomputable def sdni (K A : Type*) [Field K] [NonUnitalNonAssocRing A] [Module K A]
@@ -333,13 +340,13 @@ theorem finrank_socNid_eq_sdni [FiniteDimensional K A] :
            obtain ⟨u, hu_nat, hu_tid⟩ := N.2
            have hspec := (prop107_existsUnique_idempotent_of_mem_natMinId N.2).exists.choose_spec
            have heq := (prop107_existsUnique_idempotent_of_mem_natMinId N.2).unique
-             hspec ⟨⟨hu_nat.ne_zero, hu_nat.1⟩, hu_tid⟩
+             hspec ⟨⟨hu_nat.ne_zero, ((isNaturalIdempotent_iff _ _).mp hu_nat).1⟩, hu_tid⟩
            exact heq.symm ▸ hu_nat⟩
       left_inv := fun e ↦ Subtype.ext <| by
         have hspec :=
           (prop107_existsUnique_idempotent_of_mem_natMinId ⟨(e : A), e.2, rfl⟩).exists.choose_spec
         exact (prop107_existsUnique_idempotent_of_mem_natMinId ⟨(e : A), e.2, rfl⟩).unique
-          hspec ⟨⟨e.2.ne_zero, e.2.1⟩, rfl⟩
+          hspec ⟨⟨e.2.ne_zero, ((isNaturalIdempotent_iff _ _).mp e.2).1⟩, rfl⟩
       right_inv := fun N ↦ Subtype.ext <| by
         exact (prop107_existsUnique_idempotent_of_mem_natMinId N.2).exists.choose_spec.2 }
   rw [hfinrank_nat, sdni_def, Set.ncard_congr' φ]
@@ -353,7 +360,7 @@ theorem disjoint_socNid_iSup_nonNatMinId :
   intro x hx_nid hx_non
   have hann : ∀ e ∈ natidem K A, e * x = 0 := by
     intro e he
-    have he_min := (isMinimalIdempotent_of_isNaturalIdempotent he).2.1
+    have he_min := (isMinimalIdeal_iff _ _).mp (isMinimalIdempotent_of_isNaturalIdempotent he).2.1
     let annE : Submodule K A :=
       { carrier := {y : A | e * y = 0}
         add_mem' := fun {a b} ha hb ↦ by
@@ -363,17 +370,19 @@ theorem disjoint_socNid_iSup_nonNatMinId :
           change e * (r • a) = 0; rw [mul_smul_comm, ha, smul_zero] }
     have hle : (⨆ I ∈ NonNatMinId K A, I) ≤ annE := by
       refine iSup_le fun I ↦ iSup_le fun hI y hyI ↦ ?_
-      have hne : tidSpan K {e} ≠ I := fun hEq ↦ hI.2 ⟨e, he, hEq⟩
+      have hI' := (mem_nonNatMinId_iff K A).mp hI
+      have hI_min := (isMinimalIdeal_iff _ _).mp hI'.1
+      have hne : tidSpan K {e} ≠ I := fun hEq ↦ hI'.2 ⟨e, he, hEq⟩
       have hdisj : tidSpan K {e} ⊓ I = ⊥ := by
         by_contra hbot
         have hts : NonAssocAlgebra.IsTwoSidedIdealSubmodule K (tidSpan K {e} ⊓ I) :=
-          ⟨fun a z hz ↦ ⟨he_min.2.1.1 a z hz.1, hI.1.2.1.1 a z hz.2⟩,
-           fun z hz a ↦ ⟨he_min.2.1.2 z hz.1 a, hI.1.2.1.2 z hz.2 a⟩⟩
+          ⟨fun a z hz ↦ ⟨he_min.2.1.1 a z hz.1, hI_min.2.1.1 a z hz.2⟩,
+           fun z hz a ↦ ⟨he_min.2.1.2 z hz.1 a, hI_min.2.1.2 z hz.2 a⟩⟩
         have hle₁ := he_min.2.2 _ hts hbot inf_le_left
-        have hle₂ := hI.1.2.2 _ hts hbot inf_le_right
+        have hle₂ := hI_min.2.2 _ hts hbot inf_le_right
         exact hne (le_antisymm (hle₁ ▸ inf_le_right) (hle₂ ▸ inf_le_left))
       have hmem : e * y ∈ tidSpan K {e} ⊓ I :=
-        ⟨he_min.2.1.2 e (mem_tidSpan_of_mem (Set.mem_singleton e)) y, hI.1.2.1.1 e y hyI⟩
+        ⟨he_min.2.1.2 e (mem_tidSpan_of_mem (Set.mem_singleton e)) y, hI_min.2.1.1 e y hyI⟩
       rw [hdisj, Submodule.mem_bot] at hmem
       exact hmem
     exact hle hx_non
@@ -389,7 +398,7 @@ theorem disjoint_socNid_iSup_nonNatMinId :
   refine Finset.sum_eq_zero fun e hec ↦ ?_
   have hmul := hann e.1 e.2
   rw [Finsupp.sum, Finset.mul_sum, Finset.sum_eq_single e] at hmul
-  · rw [mul_smul_comm, e.2.1] at hmul
+  · rw [mul_smul_comm, ((isNaturalIdempotent_iff _ _).mp e.2).1] at hmul
     have hc0 : c e = 0 := (smul_eq_zero.mp hmul).resolve_right e.2.ne_zero
     rw [hc0, zero_smul]
   · intro u _ hue
@@ -487,7 +496,8 @@ theorem msdnonni_threeDim_rat_eq_top :
         (fun r u _ hu ↦ by rw [mul_smul_comm]; exact I.smul_mem _ hu) hx
     exact ⟨hl, fun x hx a ↦ (EvolutionAlgebra.isNaturalBasis_stdBasis M).comm x a ▸ hl a x hx⟩
   have hI_min : IsMinimalIdeal ℚ I := by
-    refine ⟨fun hbot ↦ ?_, hI_id, fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
+    refine (isMinimalIdeal_iff _ _).mpr
+      ⟨fun hbot ↦ ?_, hI_id, fun J hJ hJne hJI ↦ le_antisymm hJI ?_⟩
     · have hv10 : v1 0 = 0 := congrFun ((Submodule.mem_bot ℚ).mp (hbot ▸ hv1_mem)) 0
       simp [A, v1, e0, e1, EvolutionAlgebra.stdBasis_apply,
         EvolutionAlgebra.ofMatrix_sub_apply] at hv10
@@ -541,7 +551,8 @@ theorem msdnonni_threeDim_rat_eq_top :
           ring
     have het_tid : tidSpan ℚ {et t} = I :=
       tidSpan_singleton_eq_of_isMinimalIdeal hI_min het_I het_ne
-    refine ⟨⟨Set.mem_univ _, het_sq, het_tid.symm ▸ hI_min⟩, fun hnat ↦ ?_⟩
+    refine ⟨(mem_minidem_iff ℚ A _ _).mpr ⟨Set.mem_univ _,
+      (isMinimalIdempotent_iff _ _).mpr ⟨het_sq, het_tid.symm ▸ hI_min⟩⟩, fun hnat ↦ ?_⟩
     have hspan_eq : I = Submodule.span ℚ {et t} :=
       het_tid ▸ (isMinimalIdempotent_of_isNaturalIdempotent hnat).2.2.2.1
     have hv1_span : v1 ∈ Submodule.span ℚ {et t} := hspan_eq ▸ hv1_mem
@@ -580,14 +591,14 @@ theorem msdnonni_threeDim_rat_eq_top :
 
 end NatIdealsAndSocleDim
 
-/-! ### 3. Theorem `\ref{108}`: socle decomposition of evolution-minimal-ideally simple algebras -/
+/-! ### 3. Theorem 108: socle decomposition of evolution-minimal-ideally simple algebras -/
 
 section Theorem108
 
 variable {K A : Type*} [Field K] [NonUnitalNonAssocRing A] [Module K A]
   [IsScalarTower K A A] [SMulCommClass K A A]
 
-/-- Theorem `\ref{108}` (`main.tex` line 1256, generalized via `SimpleEvolHasIdemp`): let `A` be
+/-- Theorem 108 (`main.tex` line 1256, generalized via `SimpleEvolHasIdemp`): let `A` be
 an `n`-dimensional evolution-minimal-ideally simple algebra over `K` with `sdni(A) = s`. Then:
 1. `dim(soc_nid(A)) = s` and `dim(∑_{I ∈ NonNatMinId(A)} I) ≤ n - s`.
 2. If `SimpleEvolHasIdemp m K` holds for every `0 < m ≤ n - s`, then every `I ∈ NonNatMinId(A)`
@@ -623,7 +634,9 @@ theorem thm108_socle_decomp_of_simpleEvolHasIdemp [FiniteDimensional K A]
   have hex_gen : ∀ I ∈ NonNatMinId K A,
       ∃ a : A, IsMinimalIdempotent K a ∧ ¬ IsNaturalIdempotent K a ∧ tidSpan K {a} = I := by
     intro I hI
-    obtain ⟨⟨hid, hS, hmul⟩, _, hev⟩ := hA I hI.1
+    have hI' := (mem_nonNatMinId_iff K A).mp hI
+    obtain ⟨⟨hid, hS, hmul⟩, hev⟩ :=
+      (isEvolMinimalIdeallySimpleNonZeroMul_iff _ _).mp hA I hI'.1
     let eI : ↥I ≃ₗ[K] ↥(idealToSubalgebra hid) :=
       { toFun := fun x ↦ ⟨x.1, x.2⟩
         invFun := fun x ↦ ⟨x.1, x.2⟩
@@ -632,7 +645,8 @@ theorem thm108_socle_decomp_of_simpleEvolHasIdemp [FiniteDimensional K A]
         map_add' := fun _ _ ↦ rfl
         map_smul' := fun _ _ ↦ rfl }
     have : FiniteDimensional K (idealToSubalgebra hid) := eI.finiteDimensional
-    obtain ⟨ω, ⟨e⟩⟩ := exists_equiv_ofMatrix_of_isEvolutionAlgebra hev
+    obtain ⟨ω, ⟨e⟩⟩ := exists_equiv_ofMatrix_of_isEvolutionAlgebra
+      ((isEvolutionSubalgebra_iff _ _).mp hev.isEvolutionSubalgebra)
     have hS_mat : NonAssocAlgebra.IsSimple K (EvolutionAlgebra.OfMatrix ω) :=
       (NonAssocAlgebra.isSimple_congr e).mp hS
     have hm_pos : 0 < Module.finrank K (idealToSubalgebra hid) := by
@@ -646,15 +660,16 @@ theorem thm108_socle_decomp_of_simpleEvolHasIdemp [FiniteDimensional K A]
         Submodule.finrank_mono (le_iSup₂_of_le I hI le_rfl)
       rw [← eI.finrank_eq]
       omega
-    obtain ⟨u, hu_ne, hu_idem⟩ := hhas _ hm_pos hm_le ω hS_mat
+    obtain ⟨u, hu_ne, hu_idem⟩ := (simpleEvolHasIdemp_iff _ _).mp (hhas _ hm_pos hm_le) ω hS_mat
     let a : A := (e.symm u).1
     have ha_mem : a ∈ I := (e.symm u).2
     have ha_ne : a ≠ 0 := fun h ↦ hu_ne <| by
       have : e.symm u = 0 := Subtype.ext h
       simpa using congrArg e this
     have ha_sq : a * a = a := congrArg Subtype.val (map_mul e.symm u u ▸ congrArg e.symm hu_idem)
-    have ha_tid : tidSpan K {a} = I := tidSpan_singleton_eq_of_isMinimalIdeal hI.1 ha_mem ha_ne
-    refine ⟨a, ⟨ha_sq, ha_tid.symm ▸ hI.1⟩, fun ha_nat ↦ hI.2 ⟨a, ha_nat, ha_tid⟩, ha_tid⟩
+    have ha_tid : tidSpan K {a} = I := tidSpan_singleton_eq_of_isMinimalIdeal hI'.1 ha_mem ha_ne
+    refine ⟨a, (isMinimalIdempotent_iff _ _).mpr ⟨ha_sq, ha_tid.symm ▸ hI'.1⟩,
+      fun ha_nat ↦ hI'.2 ⟨a, ha_nat, ha_tid⟩, ha_tid⟩
   choose aI haI_spec using hex_gen
   let eN : NatMinId K A → A := fun N ↦
     Classical.choose (prop107_existsUnique_idempotent_of_mem_natMinId N.2).exists
@@ -671,7 +686,8 @@ theorem thm108_socle_decomp_of_simpleEvolHasIdemp [FiniteDimensional K A]
       obtain ⟨e, he_nat, he_tid⟩ := hN'
       have he_eq : e = eN ⟨N, hN⟩ :=
         (prop107_existsUnique_idempotent_of_mem_natMinId hN).unique
-          ⟨⟨he_nat.ne_zero, he_nat.1⟩, he_tid⟩ (heN_spec ⟨N, hN⟩)
+          ⟨⟨he_nat.ne_zero, ((isNaturalIdempotent_iff _ _).mp he_nat).1⟩, he_tid⟩
+          (heN_spec ⟨N, hN⟩)
       have hspan_eq : N = Submodule.span K {eN ⟨N, hN⟩} := by
         rw [← he_eq, ← he_tid]
         exact (isMinimalIdempotent_of_isNaturalIdempotent he_nat).2.2.2.1
@@ -681,7 +697,7 @@ theorem thm108_socle_decomp_of_simpleEvolHasIdemp [FiniteDimensional K A]
       obtain ⟨e, he_nat, he_tid⟩ := N.2
       have he_eq : eN N = e :=
         (prop107_existsUnique_idempotent_of_mem_natMinId N.2).unique
-          (heN_spec N) ⟨⟨he_nat.ne_zero, he_nat.1⟩, he_tid⟩
+          (heN_spec N) ⟨⟨he_nat.ne_zero, ((isNaturalIdempotent_iff _ _).mp he_nat).1⟩, he_tid⟩
       rw [he_eq, ← (isMinimalIdempotent_of_isNaturalIdempotent he_nat).2.2.2.1, he_tid]
       exact le_iSup₂_of_le N.1 N.2 le_rfl
   · refine le_antisymm ?_ ?_
@@ -692,7 +708,7 @@ theorem thm108_socle_decomp_of_simpleEvolHasIdemp [FiniteDimensional K A]
       rw [(haI_spec I.1 I.2).2.2]
       exact le_iSup₂_of_le I.1 I.2 le_rfl
 
-/-- Theorem `\ref{108}` (`main.tex` line 1256) under the `m`-FSEANI hypothesis (`0 < m ≤ n - s`). -/
+/-- Theorem 108 (`main.tex` line 1256) under the `m`-FSEANI hypothesis (`0 < m ≤ n - s`). -/
 theorem thm108_socle_decomp_of_isFSEANI [FiniteDimensional K A]
     (hA : IsEvolMinimalIdeallySimpleNonZeroMul K A)
     (hfseani : ∀ m : ℕ, 0 < m → m ≤ Module.finrank K A - sdni K A → IsFSEANI m K) :
@@ -712,15 +728,16 @@ theorem thm108_socle_decomp_of_isFSEANI [FiniteDimensional K A]
             (⨆ I : NonNatMinId K A, tidSpan K {aI I}) := by
   intro n s
   obtain ⟨h1, h2, h3⟩ := thm108_socle_decomp_of_simpleEvolHasIdemp hA
-  obtain ⟨h4, h5⟩ := h3 fun m hm hle ω hS ↦ by
+  obtain ⟨h4, h5⟩ := h3 fun m hm hle ↦ (simpleEvolHasIdemp_iff _ _).mpr fun ω hS ↦ by
     have hnt : IsNonTrivialZeroAxis (idempPolyOfMatrix ω) := by
       have h := isNonTrivialZeroAxis_of_isSimple hS
         (EvolutionAlgebra.stdBasis ω) (EvolutionAlgebra.isNaturalBasis_stdBasis ω)
       rwa [EvolutionAlgebra.structureMatrix_stdBasis] at h
-    exact (isNnidempMatrix_iff_exists_isNonzeroIdempotent ω).mp (hfseani m hm hle ω hnt)
+    exact (isNnidempMatrix_iff_exists_isNonzeroIdempotent ω).mp
+      ((isFSEANI_iff _ _).mp (hfseani m hm hle) ω hnt)
   exact ⟨h1, h2, h4, h5⟩
 
-/-- Unconditional specialization of Theorem `\ref{108}` over any real closed field `R` (such as
+/-- Unconditional specialization of Theorem 108 over any real closed field `R` (such as
 `ℝ`). -/
 theorem thm108_socle_decomp_of_isRealClosed {R B : Type*} [Field R] [IsRealClosed R]
     [NonUnitalNonAssocRing B] [Module R B] [IsScalarTower R B B] [SMulCommClass R B B]
@@ -744,7 +761,7 @@ theorem thm108_socle_decomp_of_isRealClosed {R B : Type*} [Field R] [IsRealClose
   obtain ⟨h4, h5⟩ := h3 fun m _ _ ↦ simpleEvolHasIdemp_of_isRealClosed m R
   exact ⟨h1, h2, h4, h5⟩
 
-/-- Unconditional specialization of Theorem `\ref{108}` over any algebraically closed field `F`
+/-- Unconditional specialization of Theorem 108 over any algebraically closed field `F`
 (such as `ℂ`). -/
 theorem thm108_socle_decomp_of_isAlgClosed {F B : Type*} [Field F] [IsAlgClosed F]
     [NonUnitalNonAssocRing B] [Module F B] [IsScalarTower F B B] [SMulCommClass F B B]
@@ -767,6 +784,161 @@ theorem thm108_socle_decomp_of_isAlgClosed {F B : Type*} [Field F] [IsAlgClosed 
   obtain ⟨h1, h2, h3⟩ := thm108_socle_decomp_of_simpleEvolHasIdemp hB
   obtain ⟨h4, h5⟩ := h3 fun m _ _ ↦ simpleEvolHasIdemp_of_isAlgClosed m F
   exact ⟨h1, h2, h4, h5⟩
+
+/-- `diag(1) × cyclic(2)` over `ℝ`: a 3D evolution-minimal-ideally simple algebra with
+`sdni = 1` (from the 1D natural factor) and a 2D simple non-natural minimal ideal (from
+`cyclic(2)`), so both summands in Theorem 108 are simultaneously nontrivial. -/
+noncomputable abbrev mixedAlgReal : Type :=
+  EvolutionAlgebra.OfMatrix (EvolutionAlgebra.diagMatrix (Fin 1) ℝ) ×
+    EvolutionAlgebra.OfMatrix (EvolutionAlgebra.cyclicMatrix 2 ℝ)
+
+private lemma isSimple_diag1_real :
+    NonAssocAlgebra.IsSimple ℝ
+      (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.diagMatrix (Fin 1) ℝ)) := by
+  rw [EvolutionAlgebra.isSimple_ofMatrix_iff]
+  refine ⟨⟨0⟩, ?_, fun u v ↦ by rw [Subsingleton.elim u v]⟩
+  rw [Matrix.det_fin_one]
+  simp [EvolutionAlgebra.diagMatrix_apply]
+
+private lemma isSimple_cyclic2_real :
+    NonAssocAlgebra.IsSimple ℝ
+      (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.cyclicMatrix 2 ℝ)) := by
+  have hmap : (EvolutionAlgebra.cyclicMatrix 2 ℚ).map (algebraMap ℚ ℝ) =
+      EvolutionAlgebra.cyclicMatrix 2 ℝ := by
+    ext i j; simp [EvolutionAlgebra.cyclicMatrix_apply]
+  rw [← hmap]
+  exact (EvolutionAlgebra.isSimple_baseChange_iff (K := ℚ) (L := ℝ) _).mp
+    EvolutionAlgebra.isSimple_ofMatrix_cyclic_fin2_rat
+
+/-- Non-vacuity witness for Theorem 108 over `ℝ`: `mixedAlgReal` is a 3D
+evolution-minimal-ideally simple algebra with both `1 ≤ sdni ℝ mixedAlgReal` and
+`(NonNatMinId ℝ mixedAlgReal).Nonempty`. -/
+theorem thm108_mixed_real_witness :
+    let : FiniteDimensional ℝ mixedAlgReal :=
+      Module.Finite.of_basis
+        ((EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 1) ℝ)).prod
+          (EvolutionAlgebra.stdBasis (EvolutionAlgebra.cyclicMatrix 2 ℝ)))
+    IsEvolMinimalIdeallySimpleNonZeroMul ℝ mixedAlgReal ∧
+    Module.finrank ℝ mixedAlgReal = 3 ∧
+    1 ≤ sdni ℝ mixedAlgReal ∧
+    (NonNatMinId ℝ mixedAlgReal).Nonempty ∧
+    Module.finrank ℝ (socNid ℝ mixedAlgReal) = sdni ℝ mixedAlgReal ∧
+    Module.finrank ℝ (⨆ I ∈ NonNatMinId ℝ mixedAlgReal, I : Submodule ℝ mixedAlgReal) ≤
+      Module.finrank ℝ mixedAlgReal - sdni ℝ mixedAlgReal := by
+  have : Module.Finite ℝ (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.diagMatrix (Fin 1) ℝ)) :=
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis _)
+  have : Module.Finite ℝ (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.cyclicMatrix 2 ℝ)) :=
+    Module.Finite.of_basis (EvolutionAlgebra.stdBasis _)
+  let : FiniteDimensional ℝ mixedAlgReal :=
+    Module.Finite.of_basis
+      ((EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 1) ℝ)).prod
+        (EvolutionAlgebra.stdBasis (EvolutionAlgebra.cyclicMatrix 2 ℝ)))
+  have h1 : EvolutionAlgebra.IsEvolutionAlgebra ℝ
+      (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.diagMatrix (Fin 1) ℝ)) :=
+    EvolutionAlgebra.isEvolutionAlgebra_ofMatrix _
+  have h2 : EvolutionAlgebra.IsEvolutionAlgebra ℝ
+      (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.cyclicMatrix 2 ℝ)) :=
+    EvolutionAlgebra.isEvolutionAlgebra_ofMatrix _
+  have hA : IsEvolMinimalIdeallySimpleNonZeroMul ℝ mixedAlgReal :=
+    isEvolMinimalIdeallySimpleNonZeroMul_prod isSimple_diag1_real isSimple_cyclic2_real h1 h2
+  have hthm := thm108_socle_decomp_of_isRealClosed hA
+  have hdim : Module.finrank ℝ mixedAlgReal = 3 := by
+    rw [Module.finrank_prod]
+    have d1 :
+        Module.finrank ℝ (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.diagMatrix (Fin 1) ℝ)) = 1 :=
+      Module.finrank_eq_card_basis (EvolutionAlgebra.stdBasis _)
+    have d2 :
+        Module.finrank ℝ (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.cyclicMatrix 2 ℝ)) = 2 :=
+      Module.finrank_eq_card_basis (EvolutionAlgebra.stdBasis _)
+    omega
+  have hnat : IsNaturalIdempotent ℝ
+      ((EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 1) ℝ) 0, (0 : _)) :
+        mixedAlgReal) := by
+    let b1 := EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 1) ℝ)
+    let b2 := EvolutionAlgebra.stdBasis (EvolutionAlgebra.cyclicMatrix 2 ℝ)
+    let bp := b1.prod b2
+    have hbp_nat : EvolutionAlgebra.IsNaturalBasis bp := by
+      rintro (i | i) (j | j) hij
+      · exfalso; apply hij; congr 1; exact Subsingleton.elim i j
+      · simp [bp]
+      · simp [bp]
+      · simp only [bp, Module.Basis.prod_apply, Sum.elim_inr, LinearMap.coe_inr,
+          Function.comp_apply, Prod.mk_mul_mk, zero_mul]
+        exact Prod.ext rfl
+          (EvolutionAlgebra.isNaturalBasis_stdBasis _ i j (fun h ↦ hij (congrArg Sum.inr h)))
+    have hbp0 : bp (Sum.inl 0) =
+        ((EvolutionAlgebra.stdBasis (EvolutionAlgebra.diagMatrix (Fin 1) ℝ) 0, (0 : _)) :
+          mixedAlgReal) := by
+      simp [bp, b1, Module.Basis.prod_apply]
+    rw [isNaturalIdempotent_iff]
+    refine ⟨?_, hbp0 ▸ isNaturalElement_of_basis bp hbp_nat (Sum.inl 0)⟩
+    apply Prod.ext
+    · funext j
+      rw [Prod.fst_mul, EvolutionAlgebra.ofMatrix_mul_apply, Fin.sum_univ_one]
+      fin_cases j
+      simp [EvolutionAlgebra.stdBasis_apply, EvolutionAlgebra.diagMatrix_apply]
+    · simp
+  have hsdni_pos : 1 ≤ sdni ℝ mixedAlgReal := by
+    rw [sdni_def]
+    have hmem : tidSpan ℝ {((EvolutionAlgebra.stdBasis _ 0, (0 : _)) : mixedAlgReal)} ∈
+        NatMinId ℝ mixedAlgReal := (mem_natMinId_iff ℝ mixedAlgReal).mpr ⟨_, hnat, rfl⟩
+    exact (Set.ncard_pos (finite_natMinId (K := ℝ) (A := mixedAlgReal))).mpr ⟨_, hmem⟩
+  let I2 : Submodule ℝ mixedAlgReal := Submodule.prod ⊥ ⊤
+  have hI2_min : IsMinimalIdeal ℝ I2 := by
+    rw [isMinimalIdeal_iff]
+    refine ⟨?_, ?_, ?_⟩
+    · intro hbot
+      have hmem : ((0, EvolutionAlgebra.stdBasis (EvolutionAlgebra.cyclicMatrix 2 ℝ) 0) :
+          mixedAlgReal) ∈ I2 := ⟨rfl, trivial⟩
+      rw [hbot] at hmem
+      have h0 := congrArg (fun p : mixedAlgReal ↦ p.2 0) hmem
+      simp [EvolutionAlgebra.stdBasis_apply, EvolutionAlgebra.ofMatrix_zero_apply] at h0
+    · refine ⟨fun a x hx ↦ ⟨?_, trivial⟩, fun x hx a ↦ ⟨?_, trivial⟩⟩
+      · change a.1 * x.1 = 0; rw [hx.1, mul_zero]
+      · change x.1 * a.1 = 0; rw [hx.1, zero_mul]
+    · intro J hJ hJne hJI
+      let J2 : Submodule ℝ (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.cyclicMatrix 2 ℝ)) :=
+        J.map (LinearMap.snd ℝ _ _)
+      have hJ2_tid : NonAssocAlgebra.IsTwoSidedIdealSubmodule ℝ J2 := by
+        refine ⟨?_, ?_⟩
+        · rintro a _ ⟨x, hxJ, rfl⟩
+          exact ⟨(0, a) * x, hJ.1 (0, a) x hxJ, rfl⟩
+        · rintro _ ⟨x, hxJ, rfl⟩ a
+          exact ⟨x * (0, a), hJ.2 x hxJ (0, a), rfl⟩
+      rcases isSimple_cyclic2_real.2 J2 hJ2_tid with hJ2bot | hJ2top
+      · exfalso; apply hJne; rw [eq_bot_iff]
+        intro x hxJ
+        have hx1 : x.1 = 0 := (hJI hxJ).1
+        have hx2 : x.2 = 0 := by
+          have : x.2 ∈ J2 := ⟨x, hxJ, rfl⟩
+          rwa [hJ2bot, Submodule.mem_bot] at this
+        exact Prod.ext hx1 hx2
+      · apply le_antisymm hJI
+        intro x hxI2
+        have hx2 : x.2 ∈ J2 := hJ2top ▸ trivial
+        obtain ⟨y, hyJ, hy2⟩ := hx2
+        have hy1 : y.1 = 0 := (hJI hyJ).1
+        have hxy : x = y := Prod.ext (hxI2.1.trans hy1.symm) hy2.symm
+        exact hxy ▸ hyJ
+  have hI2_nonnat : I2 ∈ NonNatMinId ℝ mixedAlgReal := by
+    rw [mem_nonNatMinId_iff]
+    refine ⟨hI2_min, ?_⟩
+    rw [mem_natMinId_iff]
+    rintro ⟨e, he_nat, he_eq⟩
+    have hdim1 : Module.finrank ℝ I2 = 1 := by
+      rw [← he_eq]; exact (isMinimalIdempotent_of_isNaturalIdempotent he_nat).2.2.1
+    have hdim2 : Module.finrank ℝ I2 = 2 := by
+      let eqv : (EvolutionAlgebra.OfMatrix (EvolutionAlgebra.cyclicMatrix 2 ℝ)) ≃ₗ[ℝ] I2 :=
+        { toFun := fun y ↦ ⟨(0, y), rfl, trivial⟩
+          invFun := fun x ↦ x.1.2
+          left_inv := fun _ ↦ rfl
+          right_inv := fun x ↦ Subtype.ext (Prod.ext x.2.1.symm rfl)
+          map_add' := fun _ _ ↦ Subtype.ext (Prod.ext (add_zero 0).symm rfl)
+          map_smul' := fun r _ ↦ Subtype.ext (Prod.ext (smul_zero r).symm rfl) }
+      rw [← eqv.finrank_eq]
+      exact Module.finrank_eq_card_basis (EvolutionAlgebra.stdBasis _)
+    omega
+  exact ⟨hA, hdim, hsdni_pos, ⟨I2, hI2_nonnat⟩, hthm.1, hthm.2.1⟩
 
 end Theorem108
 

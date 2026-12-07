@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nir Gavish, Guy Katriel, "Optimal
-   regulation in a periodic environment: insights from a simple model", arXiv:2502.06267 (v1),
-   https://arxiv.org/abs/2502.06267v1. Original paper copyright (c) 2025 the author(s), licensed
+   regulation in a periodic environment: insights from a simple model", arXiv:2502.06267 (v2),
+   https://arxiv.org/abs/2502.06267v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Calculus.PeriodicDeriv
 
 This module proves the unconditional uniform convergence proposition in Section 3.3 of Gavish and
 Katriel, *"Optimal regulation in a periodic environment: insights from a simple model"*
-(`arXiv:2502.06267v1`) under standard Lean axioms, establishing an explicit $O(1 / \bar\eta)$
+(`arXiv:2502.06267v2`) under standard Lean axioms, establishing an explicit $O(1 / \bar\eta)$
 uniform error bound on $\mathbb{R}$ for $\alpha_{\mathrm{opt}, \bar\eta}(t) / (T \bar\eta)$.
 
 ## Main declarations

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Intersections of
-   sumsets in additive number theory", arXiv:2512.23574 (v1), https://arxiv.org/abs/2512.23574,
+   sumsets in additive number theory", arXiv:2512.23574 (v3), https://arxiv.org/abs/2512.23574,
    DOI: https://doi.org/10.1017/S0004972726101270. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -16,7 +16,7 @@ public import PaperLib.Combinatorics.Additive.SumsetIntersection
 # Intersections of Sumsets in Discrete Semigroups and Groups (Theorems 1–3)
 
 This module formalizes Section 1 and Section 2 (Theorems 1–3) of M. B. Nathanson,
-*Intersections of sumsets in additive number theory* (`arXiv:2512.23574v1`,
+*Intersections of sumsets in additive number theory* (`arXiv:2512.23574v3`,
 `Intersections_of_sumsets.tex`, lines 212–408), establishing
 foundational characterizations and positive criteria for when the `h`-fold sumset operator
 `Set.iterAdd h` commutes with countable decreasing intersections `⋂ q, A_q q` in additive

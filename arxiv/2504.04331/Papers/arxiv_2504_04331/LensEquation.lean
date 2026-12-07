@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ali Övgün, Mohsen Fathi, "Shedding Light on
    Gravity: Black Hole Shadows and Lensing Signatures in Lorentz Gauge Theory", arXiv:2504.04331
-   (v1), https://arxiv.org/abs/2504.04331, DOI: https://doi.org/10.1016/j.nuclphysb.2025.117063.
+   (v2), https://arxiv.org/abs/2504.04331, DOI: https://doi.org/10.1016/j.nuclphysb.2025.117063.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Analysis.SpecificLimits.Basic
 Formalization of the Section 4 weak-deflection profile (`Fig. 2`, `main.tex:477–483`) and
 solar-limb PPN constraint (`main.tex:483–498`), together with Section 6.1 strong-lensing
 observables, Einstein rings, magnifications, EHT `2 θ_∞` bounds, and Erratum 4d
-(`eq:lensEq_0`–`eq:rmag_0`, `main.tex:805–892`) of Övgün and Fathi (`arXiv:2504.04331v1`) using
+(`eq:lensEq_0`–`eq:rmag_0`, `main.tex:805–892`) of Övgün and Fathi (`arXiv:2504.04331v2`) using
 standard Lean axioms:
 
 - **Section 4 weak-deflection profile (`Fig. 2`) & PPN constraint**: `weakDeflectionPaper`,

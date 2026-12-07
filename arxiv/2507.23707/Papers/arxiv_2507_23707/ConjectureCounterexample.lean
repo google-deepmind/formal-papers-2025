@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Renato Luis Garrido Cavalcante, Tomasz
    Piotrowski, Slawomir Stanczak, "Cellular, Cell-less, and Everything in Between: A Unified
-   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v1),
+   Framework for Utility Region Analysis in Wireless Networks", arXiv:2507.23707 (v6),
    https://arxiv.org/abs/2507.23707. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ Formalization of Sections IV.A (self-interference positivity), IV.B (favorable p
 channel Z-compatibility, `def.ch_compatible`), IV.C (`2 × 2` principal-minor obstruction,
 `remark.zmatrix`), IV.D (counterexample refuting the Stańczak–Wiczanowski–Boche spectral convexity
 conjecture, `subsect.conjecture`), and the Section V `3 × 3` simulation obstruction matrix of
-Cavalcante, Piotrowski, and Stańczak, `arXiv:2507.23707v1`.
+Cavalcante, Piotrowski, and Stańczak, `arXiv:2507.23707v6`.
 
 ## Main declarations
 

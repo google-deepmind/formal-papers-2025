@@ -58,14 +58,14 @@ three-dimensional Sobolev spaces $\mathbf{H}_0(\mathrm{curl}, \Omega)$.
 ## Source correspondence
 
 Corresponds to `arXiv:2502.13038v1` (`mptnumanalpaperv8.tex`):
-* Section 5 (`\label{sect:mpt}`, lines 709–809): `piecewisePermeability`, `mptNu`, `skinDepth`,
+* Section 5 (lines 709–809): `piecewisePermeability`, `mptNu`, `skinDepth`,
   `nonDimSkinDepth`, `nonDimSkinDepth_mptNu`, `coordCrossField`, `theta0Total`, `mptN0Matrix`,
   `mptRMatrix`, `mptRtildeMatrix`, `mptIMatrix`, `mptCommZ`, `mptCommZ0`, `mptCommZtilde`,
   `mptCommutatorGrowthBounds`,
   `mptExtendedCommutatorGrowthBounds`.
-* Section 5.1 (`\label{sect:numericalcomp}`, lines 811–839): `IsMPTEddyWeakSol`,
+* Section 5.1 (lines 811–839): `IsMPTEddyWeakSol`,
   `IsMPTRegEddyWeakSol`.
-* Section 5.2 (`\label{sect:errorscontproblem}`, lines 851–926): `mptIMatrixCurlCurl`,
+* Section 5.2 (lines 851–926): `mptIMatrixCurlCurl`,
   `mptIMatrix_eq_mptIMatrixCurlCurl`, `l2NormOn`, `hcurlNormOn` (continuous regularization bounds
   and Appendix B residual indicators continue in `MPTRegularizationErrors`).
 
@@ -74,7 +74,7 @@ Corresponds to `arXiv:2502.13038v1` (`mptnumanalpaperv8.tex`):
 None in Sections 5.0–5.1.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_13038
 
@@ -144,24 +144,25 @@ $\nu := \alpha^2 \sigma_* \mu_0 \omega$. -/
 def mptNu (α σStar μ0 ω : ℝ) : ℝ := α ^ 2 * σStar * μ0 * ω
 
 /-- Definitional unfolding of `mptNu`. -/
-@[simp, grind =]
-lemma mptNu_def (α σStar μ0 ω : ℝ) : mptNu α σStar μ0 ω = α ^ 2 * σStar * μ0 * ω := rfl
+@[grind =]
+lemma mptNu_def (α σStar μ0 ω : ℝ) : mptNu α σStar μ0 ω = α ^ 2 * σStar * μ0 * ω := by rw [mptNu]
 
 /-- Physical electromagnetic skin depth $\delta := \sqrt{2 / (\omega \sigma_* \mu_0 \mu_r)}$. -/
 noncomputable def skinDepth (ω σStar μ0 μr : ℝ) : ℝ :=
   Real.sqrt (2 / (ω * σStar * μ0 * μr))
 
 /-- Definitional unfolding of `skinDepth`. -/
-@[simp, grind =]
+@[grind =]
 lemma skinDepth_def (ω σStar μ0 μr : ℝ) :
-    skinDepth ω σStar μ0 μr = Real.sqrt (2 / (ω * σStar * μ0 * μr)) := rfl
+    skinDepth ω σStar μ0 μr = Real.sqrt (2 / (ω * σStar * μ0 * μr)) := by rw [skinDepth]
 
 /-- Non-dimensional skin depth $\tau := \sqrt{2 / (\mu_r \nu)}$ on the unit-scaled object $B$. -/
 noncomputable def nonDimSkinDepth (μr ν : ℝ) : ℝ := Real.sqrt (2 / (μr * ν))
 
 /-- Definitional unfolding of `nonDimSkinDepth`. -/
-@[simp, grind =]
-lemma nonDimSkinDepth_def (μr ν : ℝ) : nonDimSkinDepth μr ν = Real.sqrt (2 / (μr * ν)) := rfl
+@[grind =]
+lemma nonDimSkinDepth_def (μr ν : ℝ) :
+    nonDimSkinDepth μr ν = Real.sqrt (2 / (μr * ν)) := by rw [nonDimSkinDepth]
 
 /-- Exact scaling relation $\tau = \delta / \alpha$ between the non-dimensional and physical skin
 depths for positive physical parameters $\alpha, \omega, \sigma_*, \mu_0, \mu_r > 0$. -/
@@ -181,7 +182,8 @@ noncomputable def coordCrossField (i : Fin 3) (ξ : Euclid3) : Vec3C :=
 /-- Definitional unfolding of `coordCrossField`. -/
 lemma coordCrossField_def (i : Fin 3) (ξ : Euclid3) :
     coordCrossField i ξ =
-      crossVec3C (realToVec3C (EuclideanSpace.single i 1)) (realToVec3C ξ) := rfl
+      crossVec3C (realToVec3C (EuclideanSpace.single i 1)) (realToVec3C ξ) := by
+  rw [coordCrossField]
 
 /-- Pointwise norm bound $\|\mathbf{e}_i \times \boldsymbol{\xi}\| \le \|\boldsymbol{\xi}\|$. -/
 lemma norm_coordCrossField_le (i : Fin 3) (ξ : Euclid3) : ‖coordCrossField i ξ‖ ≤ ‖ξ‖ := by
@@ -213,7 +215,7 @@ noncomputable def theta0Total (θ0Tilde : Fin 3 → Euclid3 → Vec3C) (i : Fin 
 /-- Pointwise evaluation of `theta0Total`. -/
 @[simp, grind =]
 lemma theta0Total_apply (θ0Tilde : Fin 3 → Euclid3 → Vec3C) (i : Fin 3) (ξ : Euclid3) :
-    theta0Total θ0Tilde i ξ = θ0Tilde i ξ + coordCrossField i ξ := rfl
+    theta0Total θ0Tilde i ξ = θ0Tilde i ξ + coordCrossField i ξ := by rw [theta0Total]
 
 /-! ### MPT Real Symmetric $3 \times 3$ Tensor Matrices and Parameter-Dependent Commutators -/
 
@@ -260,7 +262,8 @@ lemma mptN0Matrix_def (B Ω : Set Euclid3) (α μr : ℝ)
     mptN0Matrix B Ω α μr curlθ0Tilde = Matrix.of fun i j ↦
       α ^ 3 * (if i = j then ∫ _ in B, (1 - μr⁻¹) else 0) +
         (α ^ 3 / 4) * ∫ ξ in Ω,
-          (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ0Tilde i ξ, curlθ0Tilde j ξ⟫_ℂ := rfl
+          (piecewisePermeability B μr ξ)⁻¹ *
+            RCLike.re ⟪curlθ0Tilde i ξ, curlθ0Tilde j ξ⟫_ℂ := by rw [mptN0Matrix]
 
 /-- Entrywise evaluation of `mptN0Matrix`. -/
 @[simp, grind =]
@@ -269,7 +272,8 @@ lemma mptN0Matrix_apply (B Ω : Set Euclid3) (α μr : ℝ)
     mptN0Matrix B Ω α μr curlθ0Tilde i j =
       α ^ 3 * (if i = j then ∫ _ in B, (1 - μr⁻¹) else 0) +
         (α ^ 3 / 4) * ∫ ξ in Ω,
-          (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ0Tilde i ξ, curlθ0Tilde j ξ⟫_ℂ := rfl
+          (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ0Tilde i ξ, curlθ0Tilde j ξ⟫_ℂ := by
+  rw [mptN0Matrix_def, Matrix.of_apply]
 
 /-- Real-part eddy-current $3 \times 3$ tensor matrix $\mathcal{R}(\alpha B, \omega, \sigma_*,
 \mu_r)$ on $\Omega \subseteq \mathbb{R}^3$. -/
@@ -283,7 +287,8 @@ noncomputable def mptRMatrix (B Ω : Set Euclid3) (α μr : ℝ)
 lemma mptRMatrix_def (B Ω : Set Euclid3) (α μr : ℝ) (curlθ1 : Fin 3 → Euclid3 → Vec3C) :
     mptRMatrix B Ω α μr curlθ1 = Matrix.of fun i j ↦
       -(α ^ 3 / 4) * ∫ ξ in Ω,
-        (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ1 i ξ, curlθ1 j ξ⟫_ℂ := rfl
+        (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ1 i ξ, curlθ1 j ξ⟫_ℂ := by
+  rw [mptRMatrix]
 
 /-- Entrywise evaluation of `mptRMatrix`. -/
 @[simp, grind =]
@@ -291,7 +296,8 @@ lemma mptRMatrix_apply (B Ω : Set Euclid3) (α μr : ℝ)
     (curlθ1 : Fin 3 → Euclid3 → Vec3C) (i j : Fin 3) :
     mptRMatrix B Ω α μr curlθ1 i j =
       -(α ^ 3 / 4) * ∫ ξ in Ω,
-        (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ1 i ξ, curlθ1 j ξ⟫_ℂ := rfl
+        (piecewisePermeability B μr ξ)⁻¹ * RCLike.re ⟪curlθ1 i ξ, curlθ1 j ξ⟫_ℂ := by
+  rw [mptRMatrix_def, Matrix.of_apply]
 
 /-- Combined real-part MPT tensor matrix $\tilde{\mathcal{R}} = \mathcal{N}^0 + \mathcal{R}$. -/
 noncomputable def mptRtildeMatrix (B Ω : Set Euclid3) (α μr : ℝ)
@@ -302,14 +308,16 @@ noncomputable def mptRtildeMatrix (B Ω : Set Euclid3) (α μr : ℝ)
 lemma mptRtildeMatrix_def (B Ω : Set Euclid3) (α μr : ℝ)
     (curlθ0Tilde curlθ1 : Fin 3 → Euclid3 → Vec3C) :
     mptRtildeMatrix B Ω α μr curlθ0Tilde curlθ1 =
-      mptN0Matrix B Ω α μr curlθ0Tilde + mptRMatrix B Ω α μr curlθ1 := rfl
+      mptN0Matrix B Ω α μr curlθ0Tilde + mptRMatrix B Ω α μr curlθ1 := by
+  rw [mptRtildeMatrix]
 
 /-- Entrywise evaluation of `mptRtildeMatrix`. -/
 @[simp, grind =]
 lemma mptRtildeMatrix_apply (B Ω : Set Euclid3) (α μr : ℝ)
     (curlθ0Tilde curlθ1 : Fin 3 → Euclid3 → Vec3C) (i j : Fin 3) :
     mptRtildeMatrix B Ω α μr curlθ0Tilde curlθ1 i j =
-      mptN0Matrix B Ω α μr curlθ0Tilde i j + mptRMatrix B Ω α μr curlθ1 i j := rfl
+      mptN0Matrix B Ω α μr curlθ0Tilde i j + mptRMatrix B Ω α μr curlθ1 i j := by
+  rw [mptRtildeMatrix_def, Matrix.add_apply]
 
 /-- Imaginary-part MPT $3 \times 3$ tensor matrix $\mathcal{I}(\alpha B, \omega, \sigma_*, \mu_r)$
 integrated over the conducting inclusion $B$. -/
@@ -323,7 +331,8 @@ noncomputable def mptIMatrix (B : Set Euclid3) (α ν : ℝ)
 lemma mptIMatrix_def (B : Set Euclid3) (α ν : ℝ) (θ0Tilde θ1 : Fin 3 → Euclid3 → Vec3C) :
     mptIMatrix B α ν θ0Tilde θ1 = Matrix.of fun i j ↦
       (α ^ 3 / 4) * ∫ ξ in B,
-        ν * RCLike.re ⟪θ1 i ξ + theta0Total θ0Tilde i ξ, θ1 j ξ + theta0Total θ0Tilde j ξ⟫_ℂ := rfl
+        ν * RCLike.re ⟪θ1 i ξ + theta0Total θ0Tilde i ξ, θ1 j ξ + theta0Total θ0Tilde j ξ⟫_ℂ := by
+  rw [mptIMatrix]
 
 /-- Entrywise evaluation of `mptIMatrix`. -/
 @[simp, grind =]
@@ -331,7 +340,8 @@ lemma mptIMatrix_apply (B : Set Euclid3) (α ν : ℝ)
     (θ0Tilde θ1 : Fin 3 → Euclid3 → Vec3C) (i j : Fin 3) :
     mptIMatrix B α ν θ0Tilde θ1 i j =
       (α ^ 3 / 4) * ∫ ξ in B,
-        ν * RCLike.re ⟪θ1 i ξ + theta0Total θ0Tilde i ξ, θ1 j ξ + theta0Total θ0Tilde j ξ⟫_ℂ := rfl
+        ν * RCLike.re ⟪θ1 i ξ + theta0Total θ0Tilde i ξ, θ1 j ξ + theta0Total θ0Tilde j ξ⟫_ℂ := by
+  rw [mptIMatrix_def, Matrix.of_apply]
 
 /-- Alternative curl-curl representation of the imaginary-part MPT matrix
 $(\mathcal{I})_{ij} = \frac{\alpha^3}{4} \int_B \frac{1}{\nu}
@@ -347,7 +357,8 @@ lemma mptIMatrixCurlCurl_def (B : Set Euclid3) (α ν : ℝ)
     (curlInvMuCurlθ1 : Fin 3 → Euclid3 → Vec3C) :
     mptIMatrixCurlCurl B α ν curlInvMuCurlθ1 = Matrix.of fun i j ↦
       (α ^ 3 / 4) * ∫ ξ in B,
-        (1 / ν) * RCLike.re ⟪curlInvMuCurlθ1 i ξ, curlInvMuCurlθ1 j ξ⟫_ℂ := rfl
+        (1 / ν) * RCLike.re ⟪curlInvMuCurlθ1 i ξ, curlInvMuCurlθ1 j ξ⟫_ℂ := by
+  rw [mptIMatrixCurlCurl]
 
 /-- Entrywise evaluation of `mptIMatrixCurlCurl`. -/
 @[simp, grind =]
@@ -355,7 +366,8 @@ lemma mptIMatrixCurlCurl_apply (B : Set Euclid3) (α ν : ℝ)
     (curlInvMuCurlθ1 : Fin 3 → Euclid3 → Vec3C) (i j : Fin 3) :
     mptIMatrixCurlCurl B α ν curlInvMuCurlθ1 i j =
       (α ^ 3 / 4) * ∫ ξ in B,
-        (1 / ν) * RCLike.re ⟪curlInvMuCurlθ1 i ξ, curlInvMuCurlθ1 j ξ⟫_ℂ := rfl
+        (1 / ν) * RCLike.re ⟪curlInvMuCurlθ1 i ξ, curlInvMuCurlθ1 j ξ⟫_ℂ := by
+  rw [mptIMatrixCurlCurl_def, Matrix.of_apply]
 
 /-- Exact equivalence between `mptIMatrix` and the curl-curl integral `mptIMatrixCurlCurl` whenever
 $\nabla \times \mu_r^{-1} \nabla \times \boldsymbol{\theta}_i^{(1)} =
@@ -530,16 +542,18 @@ $\mathcal{Z}(\nu) := [\mathcal{R}(\nu), \mathcal{I}(\nu)]$. -/
 def mptCommZ (R I : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ := R * I - I * R
 
 /-- Definitional unfolding of `mptCommZ`. -/
-@[simp, grind =]
-lemma mptCommZ_def (R I : Matrix (Fin 3) (Fin 3) ℝ) : mptCommZ R I = R * I - I * R := rfl
+@[grind =]
+lemma mptCommZ_def (R I : Matrix (Fin 3) (Fin 3) ℝ) :
+    mptCommZ R I = R * I - I * R := by rw [mptCommZ]
 
 /-- Parameter-dependent magnetostatic-imaginary MPT commutator
 $\mathcal{Z}^{(0)}(\nu) := [\mathcal{N}^{(0)}, \mathcal{I}(\nu)]$. -/
 def mptCommZ0 (N0 I : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 3) ℝ := N0 * I - I * N0
 
 /-- Definitional unfolding of `mptCommZ0`. -/
-@[simp, grind =]
-lemma mptCommZ0_def (N0 I : Matrix (Fin 3) (Fin 3) ℝ) : mptCommZ0 N0 I = N0 * I - I * N0 := rfl
+@[grind =]
+lemma mptCommZ0_def (N0 I : Matrix (Fin 3) (Fin 3) ℝ) :
+    mptCommZ0 N0 I = N0 * I - I * N0 := by rw [mptCommZ0]
 
 /-- Combined real-imaginary MPT commutator
 $\tilde{\mathcal{Z}}(\nu) := [\tilde{\mathcal{R}}(\nu), \mathcal{I}(\nu)]$. -/
@@ -547,9 +561,9 @@ def mptCommZtilde (Rtilde I : Matrix (Fin 3) (Fin 3) ℝ) : Matrix (Fin 3) (Fin 
   Rtilde * I - I * Rtilde
 
 /-- Definitional unfolding of `mptCommZtilde`. -/
-@[simp, grind =]
+@[grind =]
 lemma mptCommZtilde_def (Rtilde I : Matrix (Fin 3) (Fin 3) ℝ) :
-    mptCommZtilde Rtilde I = Rtilde * I - I * Rtilde := rfl
+    mptCommZtilde Rtilde I = Rtilde * I - I * Rtilde := by rw [mptCommZtilde]
 
 /-- Skew-symmetry $(\mathcal{Z})^\top = -\mathcal{Z}$ of the commutator of symmetric matrices. -/
 theorem transpose_mptCommZ {R I : Matrix (Fin 3) (Fin 3) ℝ} (hR : R.IsSymm) (hI : I.IsSymm) :
@@ -601,9 +615,9 @@ noncomputable def l2NormOn (S : Set Euclid3) (u : Euclid3 → Vec3C) : ℝ :=
   Real.sqrt (∫ ξ in S, ‖u ξ‖ ^ 2)
 
 /-- Definitional unfolding of `l2NormOn`. -/
-@[simp, grind =]
+@[grind =]
 lemma l2NormOn_def (S : Set Euclid3) (u : Euclid3 → Vec3C) :
-    l2NormOn S u = Real.sqrt (∫ ξ in S, ‖u ξ‖ ^ 2) := rfl
+    l2NormOn S u = Real.sqrt (∫ ξ in S, ‖u ξ‖ ^ 2) := by rw [l2NormOn]
 
 /-- Nonnegativity of `l2NormOn`. -/
 lemma l2NormOn_nonneg (S : Set Euclid3) (u : Euclid3 → Vec3C) : 0 ≤ l2NormOn S u :=
@@ -620,9 +634,10 @@ noncomputable def hcurlNormOn (Ω : Set Euclid3) (u curlu : Euclid3 → Vec3C) :
   Real.sqrt ((∫ ξ in Ω, ‖u ξ‖ ^ 2) + (∫ ξ in Ω, ‖curlu ξ‖ ^ 2))
 
 /-- Definitional unfolding of `hcurlNormOn`. -/
-@[simp, grind =]
+@[grind =]
 lemma hcurlNormOn_def (Ω : Set Euclid3) (u curlu : Euclid3 → Vec3C) :
-    hcurlNormOn Ω u curlu = Real.sqrt ((∫ ξ in Ω, ‖u ξ‖ ^ 2) + (∫ ξ in Ω, ‖curlu ξ‖ ^ 2)) := rfl
+    hcurlNormOn Ω u curlu =
+      Real.sqrt ((∫ ξ in Ω, ‖u ξ‖ ^ 2) + (∫ ξ in Ω, ‖curlu ξ‖ ^ 2)) := by rw [hcurlNormOn]
 
 /-- Nonnegativity of `hcurlNormOn`. -/
 lemma hcurlNormOn_nonneg (Ω : Set Euclid3) (u curlu : Euclid3 → Vec3C) :
@@ -827,7 +842,7 @@ def IsMPTEddyWeakSol (B Ω : Set Euclid3) (μr ν : ℝ)
       Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, theta0Total θ0Tilde i ξ⟫_ℂ)
 
 /-- Unfolding characterization of `IsMPTEddyWeakSol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMPTEddyWeakSol_iff {B Ω : Set Euclid3} {μr ν : ℝ}
     {θ0Tilde θ1 curlθ1 : Fin 3 → Euclid3 → Vec3C} :
     IsMPTEddyWeakSol B Ω μr ν θ0Tilde θ1 curlθ1 ↔
@@ -836,7 +851,8 @@ lemma isMPTEddyWeakSol_iff {B Ω : Set Euclid3} {μr ν : ℝ}
       ∀ (i : Fin 3) (w curlw : Euclid3 → Vec3C), MemH0CurlOn Ω w curlw →
         (∫ ξ in Ω, ((piecewisePermeability B μr ξ)⁻¹ : ℂ) * ⟪curlw ξ, curlθ1 i ξ⟫_ℂ) -
           Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, θ1 i ξ⟫_ℂ) =
-          Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, theta0Total θ0Tilde i ξ⟫_ℂ) := Iff.rfl
+          Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, theta0Total θ0Tilde i ξ⟫_ℂ) := by
+  rw [IsMPTEddyWeakSol]
 
 /-- Regularized weak eddy-current variational problem in $\mathbf{H}_0(\mathrm{curl}, \Omega)$
 with parameter $\varepsilon$. -/
@@ -850,7 +866,7 @@ def IsMPTRegEddyWeakSol (B Ω : Set Euclid3) (μr ν ε : ℝ)
       Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, theta0Total θ0Tildeε i ξ⟫_ℂ)
 
 /-- Unfolding characterization of `IsMPTRegEddyWeakSol`. -/
-@[simp, grind =]
+@[grind =]
 lemma isMPTRegEddyWeakSol_iff {B Ω : Set Euclid3} {μr ν ε : ℝ}
     {θ0Tildeε θ1ε curlθ1ε : Fin 3 → Euclid3 → Vec3C} :
     IsMPTRegEddyWeakSol B Ω μr ν ε θ0Tildeε θ1ε curlθ1ε ↔
@@ -859,7 +875,8 @@ lemma isMPTRegEddyWeakSol_iff {B Ω : Set Euclid3} {μr ν ε : ℝ}
         (∫ ξ in Ω, ((piecewisePermeability B μr ξ)⁻¹ : ℂ) * ⟪curlw ξ, curlθ1ε i ξ⟫_ℂ) -
           Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, θ1ε i ξ⟫_ℂ) +
           (ε : ℂ) * (∫ ξ in (Ω \ closure B), ⟪w ξ, θ1ε i ξ⟫_ℂ) =
-          Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, theta0Total θ0Tildeε i ξ⟫_ℂ) := Iff.rfl
+          Complex.I * (ν : ℂ) * (∫ ξ in B, ⟪w ξ, theta0Total θ0Tildeε i ξ⟫_ℂ) := by
+  rw [IsMPTRegEddyWeakSol]
 
 private lemma self_weighted_curl_integral_eq_ofReal {B Ω : Set Euclid3} {μr : ℝ}
     (u : Euclid3 → Vec3C) :

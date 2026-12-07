@@ -24,7 +24,7 @@ import TauCeti.Geometry.Euclidean.Volume.Sphere
 # Singular Dual Directions and Reverse Radial Gauss Map for Pseudo-Cones
 
 This module formalizes Section 1 of Rolf Schneider's *"Measure transport via
-pseudo-cones"* (`arXiv:2503.10449v1`) under standard Lean axioms:
+pseudo-cones"* (`arXiv:2503.10449v2`) under standard Lean axioms:
 
 - **Singular dual directions and Hausdorff dimension bound**:
   `Papers.arxiv_2503_10449.fullSingularDualDirs`

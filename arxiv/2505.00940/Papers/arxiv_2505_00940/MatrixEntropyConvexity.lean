@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 This module formalizes the strong convexity of the matrix negative-entropy mirror map
 $\psi_1(M) = \mathrm{Tr}(M \log M)$ with respect to the Schatten-$1$ (nuclear) norm
 `Matrix.traceNorm` on $\mathcal{F}^1$ and $\mathcal{F}^k$ (Lemma 8) from Wang, Liu, Lei, Bach, and
-Guo (`arXiv:2505.00940v1`):
+Guo (`arXiv:2505.00940v3`):
 
 1. **Logarithmic-mean / arithmetic-mean and Hessian bounds**: `two_div_add_le_dslope_log_add_one`
    and `traceSpectralHessianCLM_mul_log_ge_traceNorm_sq`.

@@ -26,8 +26,9 @@ This module proves Repairs 1 and 2 to Section 3 Corollary 1 (`main.tex:1245-1248
 * `fixedExtSentenceProg`: end-to-end `K`-TM program discovering the unique domain size `m` from
   `|xs| = encLength τ m`, evaluating `φ`, and outputting `[⟦φ⟧_{π, ρ}]` in polynomial space.
 * `fok_polySpaceBuiltIn_bssPolySpaceComputable` (**Repair 2**): every function in
-  `InFOKOnVocab K bo τ O (PolySpaceArb K bo)` (`0 < τ.numRels`) agrees on every encoded
-  `K`-interpretation `encodeInterpFin τ π` with a `BSS_K` polynomial-space computable function.
+  `InFOKOnVocab K bo τ O (PolySpaceArb K bo)` (for any relational vocabulary `τ`) agrees on every
+  encoded `K`-interpretation `encodeInterpFin τ π` with a `BSS_K` polynomial-space computable
+  function.
 * `fok_polySpaceBuiltIn_bssPolySpaceComputable_of_zero_off`: total `BSS_K` polynomial-space
   computability on all of `K^*` when every symbol in `τ` has positive arity and `f` vanishes off
   valid encoding lengths.
@@ -751,135 +752,142 @@ private theorem ktmPolySpace_of_inFamily [Nontrivial K] {σ : RelVocab} {ρ : Bu
   rw [encodeArbInput_comp_cast hAr a] at hsp
   exact ⟨t, hh, hsp⟩
 
-/-- **Repair 2 to Section 3 Corollary 1 (`main.tex:1245-1248`)**: over any nonempty vocabulary `τ`,
-every function `f ∈ FO_K(O, PolySpaceArb K bo)` agrees on all encoded `K`-interpretations
-`encodeInterpFin τ π` with a `BSS_K` polynomial-space computable function (i.e., `f` is computed
-in `PSPACE_K` on all valid encodings, and outputs `0` off valid encodings). -/
+private theorem bssPolySpace_emptyVocab_const [Nontrivial K] (c₀ : K) :
+    ∃ (M : BSSMachine K bo) (s : ℕ → ℕ), Cslib.PolynomiallyBounded s ∧
+      ∀ xs : List K,
+        ∃ t : ℕ, M.HaltsWith xs [if xs = [] then c₀ else 0] t ∧
+          M.spaceUsed xs t ≤ s xs.length := by
+  let empVocab : RelVocab := ⟨0, Fin.elim0⟩
+  let subM0 : Fin empVocab.numRels × Bool → KTuringMachine K bo := fun p => Fin.elim0 p.1
+  let P : ExtProg empVocab subM0 1 :=
+    KTMProg.iteCell rDef (extIsSym .blank)
+      (KTMProg.writeConst rDef c₀ .stay)
+      ((KTMProg.writeConst rDef 0 .left).seq (KTMProg.writeSym rDef .blank .right))
+  let Mktm := P.toMachine rDef
+  obtain ⟨Mbss, C, hSim⟩ := exists_bss_simulating_ktm Mktm
+  refine ⟨Mbss, fun n => C * (n + 2) + C, ?_, fun xs => ?_⟩
+  · have h1 : Cslib.PolynomiallyBounded (fun n : ℕ => n + 2) :=
+      (by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add (by fun_prop)
+    exact ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => C)).mul h1).add (by fun_prop)
+  · let regs0 : ExtReg empVocab subM0 1 → K := fun _ => 0
+    let Tin : ℤ → ExtSym empVocab subM0 ⊕ K := Mktm.inputTape xs
+    by_cases hxs : xs = []
+    · have hAt1 : Tin 1 = .inl .blank := Mktm.inputTape_apply_gt xs (by simp [hxs])
+      have hW := KTMProg.runs_writeConst (K := K) (bo := bo) (Γ := ExtSym empVocab subM0)
+        (blank := .blank) (rDef (σ := empVocab) (subM := subM0) (D := 1)) c₀ .stay regs0 Tin 1
+      simp only [KTMShift.delta_stay, add_zero, min_self, max_self] at hW
+      have hRun : P.Runs regs0 Tin 1 regs0 (Function.update Tin 1 (.inr c₀)) 1 1 1 2 := by
+        dsimp only [P]
+        simpa only [min_self, max_self] using
+          KTMProg.runs_iteCell_true (K := K) (bo := bo) (blank := .blank)
+            (rDef (σ := empVocab) (subM := subM0) (D := 1)) (extIsSym .blank)
+            (KTMProg.writeConst rDef c₀ .stay) _ (by rw [hAt1]; simp) hW
+      obtain ⟨hHalt, hSp⟩ := P.toMachine_halts_and_space rDef xs [c₀] hRun
+        (fun k hk => by
+          have hk0 : k = 0 := by simp at hk; omega
+          subst hk0
+          simp [Function.update_self])
+        (by
+          rw [Function.update_of_ne (by simp)]
+          exact Mktm.inputTape_apply_gt xs (by simp [hxs]))
+      obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim xs [c₀] _ hHalt
+      have hIfNil : ([if xs = [] then c₀ else 0] : List K) = [c₀] := by simp [hxs]
+      rw [hIfNil]
+      have hSpLe : Mktm.spaceUsed xs 3 ≤ xs.length + 2 := by
+        refine hSp.trans ?_
+        have hlen0 : xs.length = 0 := by simp [hxs]
+        simp only [List.length_singleton, Nat.cast_one]
+        omega
+      exact ⟨tB, hHaltB, hSpB.trans (Nat.add_le_add_right (Nat.mul_le_mul_left C hSpLe) C)⟩
+    · have hlen : 0 < xs.length := List.length_pos_of_ne_nil hxs
+      have hAt1 : Tin 1 = .inr (xs[0]'hlen) :=
+        Mktm.inputTape_apply_pos xs hlen
+      have hW1 := KTMProg.runs_writeConst (K := K) (bo := bo) (Γ := ExtSym empVocab subM0)
+        (blank := .blank) (rDef (σ := empVocab) (subM := subM0) (D := 1)) 0 .left regs0 Tin 1
+      have hW2 := KTMProg.runs_writeSym (K := K) (bo := bo) (Γ := ExtSym empVocab subM0)
+        (blank := .blank) (rDef (σ := empVocab) (subM := subM0) (D := 1)) .blank .right
+        regs0 (Function.update Tin 1 (.inr 0)) 2
+      simp only [KTMShift.delta_left, KTMShift.delta_right] at hW1 hW2
+      have hSeq := (hW1.mono_band (lo' := 1) (hi' := 2) (by omega) (by omega)).seq
+        (hW2.mono_band (lo' := 1) (hi' := 2) (by omega) (by omega))
+      have hRun : P.Runs regs0 Tin 1 regs0
+          (Function.update (Function.update Tin 1 (.inr 0)) 2 (.inl .blank)) 1 1 2 3 := by
+        dsimp only [P]
+        simpa using KTMProg.runs_iteCell_false (K := K) (bo := bo) (blank := .blank)
+          (rDef (σ := empVocab) (subM := subM0) (D := 1)) (extIsSym .blank)
+          (KTMProg.writeConst rDef c₀ .stay) _ (by rw [hAt1]; simp) hSeq
+      obtain ⟨hHalt, hSp⟩ := P.toMachine_halts_and_space rDef xs [0] hRun
+        (fun k hk => by
+          have hk0 : k = 0 := by simp at hk; omega
+          subst hk0
+          simp [Function.update_of_ne, Function.update_self])
+        (by simp [Function.update_self])
+      obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim xs [0] _ hHalt
+      have hIfCons : ([if xs = [] then c₀ else 0] : List K) = [0] := by simp [hxs]
+      rw [hIfCons]
+      have hSpLe : Mktm.spaceUsed xs 4 ≤ xs.length + 2 := by
+        refine hSp.trans ?_
+        simp only [List.length_singleton]
+        omega
+      exact ⟨tB, hHaltB, hSpB.trans (Nat.add_le_add_right (Nat.mul_le_mul_left C hSpLe) C)⟩
+
+/-- **Repair 2 to Section 3 Corollary 1 (`main.tex:1245-1248`)**: over any relational
+vocabulary `τ`, every function `f ∈ FO_K(O, PolySpaceArb K bo)` agrees on all encoded
+`K`-interpretations `encodeInterpFin τ π` with a `BSS_K` polynomial-space computable function (i.e.,
+`f` is computed in `PSPACE_K` on all valid encodings, and outputs `0` off valid encodings). -/
 theorem fok_polySpaceBuiltIn_bssPolySpaceComputable [Nontrivial K]
-    (τ : RelVocab) (hτ : 0 < τ.numRels) {O : Set RelOp} (hO : bo.AllowsSet O)
+    (τ : RelVocab) {O : Set RelOp} (hO : bo.AllowsSet O)
     {f : List K → K} (hf : InFOKOnVocab K bo τ O (PolySpaceArb K bo) f) :
     ∃ (M : BSSMachine K bo) (s : ℕ → ℕ), Cslib.PolynomiallyBounded s ∧
       ∀ (m : ℕ) (π : KInterp τ (Fin m) K),
         ∃ t : ℕ, M.HaltsWith (encodeInterpFin τ π) [f (encodeInterpFin τ π)] t ∧
           M.spaceUsed (encodeInterpFin τ π) t ≤ s (encodeInterpFin τ π).length := by
   classical
-  obtain ⟨σ, ρ, φ, hρ, _, heval⟩ := hf
-  have hSubK := ktmPolySpace_of_inFamily (K := K) (bo := bo) hρ
-  choose subM subSi hSubSiPoly hSubSiRun using hSubK
-  obtain ⟨subS, hSubSPoly, hSubSMono, hSubSLe⟩ := exists_polyBound_max_fin subSi hSubSiPoly
-  have hSub : ∀ (p : Fin σ.numRels × Bool) (m : ℕ) (a : Fin (σ.arity p.1) → Fin m),
-      ∃ t : ℕ, (subM p).HaltsWith (encodeArbInput K m a) [ρ m ⟨p.1, p.2, a⟩] t ∧
-        (subM p).spaceUsed (encodeArbInput K m a) t ≤ subS m := fun p m a => by
-    obtain ⟨t, hh, hsp⟩ := hSubSiRun p m a
-    exact ⟨t, hh, hsp.trans (hSubSLe p m)⟩
-  let c₀ : K := φ.evalSentence bo (fun _ : Literal τ (Fin 0) => (0 : K)) ρ
-  let Mktm := (fixedExtSentenceProg (K := K) (bo := bo) subM hO φ c₀).toMachine rDef
-  obtain ⟨Mbss, C, hSim⟩ := exists_bss_simulating_ktm Mktm
-  let Sktm : ℕ → ℕ := fun n => 3 * n + evalExtHiBound τ φ n (subS n) + 20
-  have hSktmPoly : Cslib.PolynomiallyBounded Sktm := by
-    have h1 : Cslib.PolynomiallyBounded (fun n => 3 * n) := by fun_prop
-    have h2 : Cslib.PolynomiallyBounded (fun n => (φ.quantDepth + 1) * (n + 1)) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.quantDepth + 1)).mul
-        ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add (by fun_prop))
-    have h3 : Cslib.PolynomiallyBounded (fun n => 4 * encLength τ n) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 4)).mul (encLength_polyBounded τ)
-    have h4 : Cslib.PolynomiallyBounded (fun n => 2 * subS n) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul hSubSPoly
-    have h5 : Cslib.PolynomiallyBounded (fun n => 2 * ((φ.maxBuiltInArity + 1) * (n + 1))) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul
-        ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.maxBuiltInArity + 1)).mul
-          ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add
-            (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 1))))
-    have hHi : Cslib.PolynomiallyBounded (fun n => evalExtHiBound τ φ n (subS n)) := by
-      have hEq : (fun n => evalExtHiBound τ φ n (subS n)) =
-          fun n => (φ.quantDepth + 1) * (n + 1) + 4 * encLength τ n + 2 * subS n +
-            2 * ((φ.maxBuiltInArity + 1) * (n + 1)) + 16 := by funext n; rfl
-      rw [hEq]
-      exact (((h2.add h3).add h4).add h5).add
-        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 16))
-    exact (h1.add hHi).add (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 20))
-  refine ⟨Mbss, fun n => C * Sktm n + C,
-    ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => C)).mul hSktmPoly).add (by fun_prop),
-    fun m π => ?_⟩
-  have hm0 : m = 0 → φ.evalSentence bo π ρ = c₀ := fun h0 => by
-    subst h0
-    have h1 := heval 0 π
-    have h2 := heval 0 (fun _ => 0)
-    have hNil : encodeInterpFin τ π = encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K)) := by
-      have hl1 : (encodeInterpFin τ π).length = 0 := by
-        rw [encodeInterpFin_length, encLength_eq_sum]
-        exact Finset.sum_eq_zero fun R _ => by simp [zero_pow (by omega : max (τ.arity R) 1 ≠ 0)]
-      have hl2 : (encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K))).length = 0 := by
-        rw [encodeInterpFin_length, encLength_eq_sum]
-        exact Finset.sum_eq_zero fun R _ => by simp [zero_pow (by omega : max (τ.arity R) 1 ≠ 0)]
-      rw [List.eq_nil_of_length_eq_zero hl1, List.eq_nil_of_length_eq_zero hl2]
-    rw [← h1, hNil, h2]
-  obtain ⟨tK, hHaltK, hSpK⟩ :=
-    (fixedExtSentenceProg_total hτ hO ρ subM subS hSubSMono hSub φ c₀
-      (encodeInterpFin τ π)).1 m π rfl hm0
-  obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim (encodeInterpFin τ π) [φ.evalSentence bo π ρ] tK hHaltK
-  rw [← heval m π] at hHaltB
-  exact ⟨tB, hHaltB, hSpB.trans (Nat.add_le_add_right (Nat.mul_le_mul_left C hSpK) C)⟩
-
-/-- Exact total `BSS_K` polynomial-space computability variant of Repair 2 on all of `K^*` when
-every relation symbol in `τ` has positive arity and `f` vanishes off valid encoding lengths
-(`main.tex:1245-1248`). -/
-theorem fok_polySpaceBuiltIn_bssPolySpaceComputable_of_zero_off [Nontrivial K]
-    (τ : RelVocab) (hτ : 0 < τ.numRels) (hPosArity : ∀ R : Fin τ.numRels, 0 < τ.arity R)
-    {O : Set RelOp} (hO : bo.AllowsSet O)
-    {f : List K → K} (hf : InFOKOnVocab K bo τ O (PolySpaceArb K bo) f)
-    (hZeroOff : ∀ xs : List K, (∀ m : ℕ, xs.length ≠ encLength τ m) → f xs = 0) :
-    ∃ (M : BSSMachine K bo) (s : ℕ → ℕ), Cslib.PolynomiallyBounded s ∧
-      ∀ xs : List K, ∃ t : ℕ, M.HaltsWith xs [f xs] t ∧ M.spaceUsed xs t ≤ s xs.length := by
-  classical
-  obtain ⟨σ, ρ, φ, hρ, _, heval⟩ := hf
-  have hSubK := ktmPolySpace_of_inFamily (K := K) (bo := bo) hρ
-  choose subM subSi hSubSiPoly hSubSiRun using hSubK
-  obtain ⟨subS, hSubSPoly, hSubSMono, hSubSLe⟩ := exists_polyBound_max_fin subSi hSubSiPoly
-  have hSub : ∀ (p : Fin σ.numRels × Bool) (m : ℕ) (a : Fin (σ.arity p.1) → Fin m),
-      ∃ t : ℕ, (subM p).HaltsWith (encodeArbInput K m a) [ρ m ⟨p.1, p.2, a⟩] t ∧
-        (subM p).spaceUsed (encodeArbInput K m a) t ≤ subS m := fun p m a => by
-    obtain ⟨t, hh, hsp⟩ := hSubSiRun p m a
-    exact ⟨t, hh, hsp.trans (hSubSLe p m)⟩
-  let c₀ : K := φ.evalSentence bo (fun _ : Literal τ (Fin 0) => (0 : K)) ρ
-  let Mktm := (fixedExtSentenceProg (K := K) (bo := bo) subM hO φ c₀).toMachine rDef
-  obtain ⟨Mbss, C, hSim⟩ := exists_bss_simulating_ktm Mktm
-  let Sktm : ℕ → ℕ := fun n => 3 * n + evalExtHiBound τ φ n (subS n) + 20
-  have hSktmPoly : Cslib.PolynomiallyBounded Sktm := by
-    have h1 : Cslib.PolynomiallyBounded (fun n => 3 * n) := by fun_prop
-    have h2 : Cslib.PolynomiallyBounded (fun n => (φ.quantDepth + 1) * (n + 1)) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.quantDepth + 1)).mul
-        ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add (by fun_prop))
-    have h3 : Cslib.PolynomiallyBounded (fun n => 4 * encLength τ n) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 4)).mul (encLength_polyBounded τ)
-    have h4 : Cslib.PolynomiallyBounded (fun n => 2 * subS n) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul hSubSPoly
-    have h5 : Cslib.PolynomiallyBounded (fun n => 2 * ((φ.maxBuiltInArity + 1) * (n + 1))) :=
-      (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul
-        ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.maxBuiltInArity + 1)).mul
-          ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add
-            (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 1))))
-    have hHi : Cslib.PolynomiallyBounded (fun n => evalExtHiBound τ φ n (subS n)) := by
-      have hEq : (fun n => evalExtHiBound τ φ n (subS n)) =
-          fun n => (φ.quantDepth + 1) * (n + 1) + 4 * encLength τ n + 2 * subS n +
-            2 * ((φ.maxBuiltInArity + 1) * (n + 1)) + 16 := by funext n; rfl
-      rw [hEq]
-      exact (((h2.add h3).add h4).add h5).add
-        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 16))
-    exact (h1.add hHi).add (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 20))
-  refine ⟨Mbss, fun n => C * Sktm n + C,
-    ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => C)).mul hSktmPoly).add (by fun_prop),
-    fun xs => ?_⟩
-  have hTot := fixedExtSentenceProg_total hτ hO ρ subM subS hSubSMono hSub φ c₀ xs
-  by_cases hLen : ∃ m : ℕ, xs.length = encLength τ m
-  · obtain ⟨m, hmEq⟩ := hLen
-    obtain ⟨π, hπ⟩ := exists_interp_of_length_eq hPosArity hmEq
+  by_cases hτ : 0 < τ.numRels
+  · obtain ⟨σ, ρ, φ, hρ, _, heval⟩ := hf
+    have hSubK := ktmPolySpace_of_inFamily (K := K) (bo := bo) hρ
+    choose subM subSi hSubSiPoly hSubSiRun using hSubK
+    obtain ⟨subS, hSubSPoly, hSubSMono, hSubSLe⟩ := exists_polyBound_max_fin subSi hSubSiPoly
+    have hSub : ∀ (p : Fin σ.numRels × Bool) (m : ℕ) (a : Fin (σ.arity p.1) → Fin m),
+        ∃ t : ℕ, (subM p).HaltsWith (encodeArbInput K m a) [ρ m ⟨p.1, p.2, a⟩] t ∧
+          (subM p).spaceUsed (encodeArbInput K m a) t ≤ subS m := fun p m a => by
+      obtain ⟨t, hh, hsp⟩ := hSubSiRun p m a
+      exact ⟨t, hh, hsp.trans (hSubSLe p m)⟩
+    let c₀ : K := φ.evalSentence bo (fun _ : Literal τ (Fin 0) => (0 : K)) ρ
+    let Mktm := (fixedExtSentenceProg (K := K) (bo := bo) subM hO φ c₀).toMachine rDef
+    obtain ⟨Mbss, C, hSim⟩ := exists_bss_simulating_ktm Mktm
+    let Sktm : ℕ → ℕ := fun n => 3 * n + evalExtHiBound τ φ n (subS n) + 20
+    have hSktmPoly : Cslib.PolynomiallyBounded Sktm := by
+      have h1 : Cslib.PolynomiallyBounded (fun n => 3 * n) := by fun_prop
+      have h2 : Cslib.PolynomiallyBounded (fun n => (φ.quantDepth + 1) * (n + 1)) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.quantDepth + 1)).mul
+          ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add (by fun_prop))
+      have h3 : Cslib.PolynomiallyBounded (fun n => 4 * encLength τ n) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 4)).mul (encLength_polyBounded τ)
+      have h4 : Cslib.PolynomiallyBounded (fun n => 2 * subS n) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul hSubSPoly
+      have h5 : Cslib.PolynomiallyBounded (fun n => 2 * ((φ.maxBuiltInArity + 1) * (n + 1))) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul
+          ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.maxBuiltInArity + 1)).mul
+            ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add
+              (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 1))))
+      have hHi : Cslib.PolynomiallyBounded (fun n => evalExtHiBound τ φ n (subS n)) := by
+        have hEq : (fun n => evalExtHiBound τ φ n (subS n)) =
+            fun n => (φ.quantDepth + 1) * (n + 1) + 4 * encLength τ n + 2 * subS n +
+              2 * ((φ.maxBuiltInArity + 1) * (n + 1)) + 16 := by funext n; rfl
+        rw [hEq]
+        exact (((h2.add h3).add h4).add h5).add
+          (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 16))
+      exact (h1.add hHi).add (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 20))
+    refine ⟨Mbss, fun n => C * Sktm n + C,
+      ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => C)).mul hSktmPoly).add (by fun_prop),
+      fun m π => ?_⟩
     have hm0 : m = 0 → φ.evalSentence bo π ρ = c₀ := fun h0 => by
       subst h0
       have h1 := heval 0 π
       have h2 := heval 0 (fun _ => 0)
-      have hNil : encodeInterpFin τ π =
-          encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K)) := by
+      have hNil :
+          encodeInterpFin τ π = encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K)) := by
         have hl1 : (encodeInterpFin τ π).length = 0 := by
           rw [encodeInterpFin_length, encLength_eq_sum]
           exact Finset.sum_eq_zero fun R _ => by simp [zero_pow (by omega : max (τ.arity R) 1 ≠ 0)]
@@ -888,29 +896,127 @@ theorem fok_polySpaceBuiltIn_bssPolySpaceComputable_of_zero_off [Nontrivial K]
           exact Finset.sum_eq_zero fun R _ => by simp [zero_pow (by omega : max (τ.arity R) 1 ≠ 0)]
         rw [List.eq_nil_of_length_eq_zero hl1, List.eq_nil_of_length_eq_zero hl2]
       rw [← h1, hNil, h2]
-    obtain ⟨tK, hHaltK, hSpK⟩ := hTot.1 m π hπ hm0
-    obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim xs [φ.evalSentence bo π ρ] tK hHaltK
-    have hfx : f xs = φ.evalSentence bo π ρ := by rw [hπ, heval m π]
-    rw [← hfx] at hHaltB
+    obtain ⟨tK, hHaltK, hSpK⟩ :=
+      (fixedExtSentenceProg_total hτ hO ρ subM subS hSubSMono hSub φ c₀
+        (encodeInterpFin τ π)).1 m π rfl hm0
+    obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim (encodeInterpFin τ π) [φ.evalSentence bo π ρ] tK hHaltK
+    rw [← heval m π] at hHaltB
     exact ⟨tB, hHaltB, hSpB.trans (Nat.add_le_add_right (Nat.mul_le_mul_left C hSpK) C)⟩
-  · push Not at hLen
-    obtain ⟨tK, hHaltK, hSpK⟩ := hTot.2 hLen
-    obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim xs [0] tK hHaltK
-    rw [hZeroOff xs hLen]
-    exact ⟨tB, hHaltB, hSpB.trans (Nat.add_le_add_right (Nat.mul_le_mul_left C hSpK) C)⟩
+  · have hτ0 : τ.numRels = 0 := by omega
+    obtain ⟨M, s, hs, hRun⟩ := bssPolySpace_emptyVocab_const (K := K) (bo := bo) (f [])
+    refine ⟨M, s, hs, fun m π => ?_⟩
+    have hNil : encodeInterpFin τ π = [] := by
+      rw [List.eq_nil_iff_length_eq_zero, encodeInterpFin_length, encLength_eq_sum]
+      exact Finset.sum_eq_zero fun R _ => Fin.elim0 (hτ0 ▸ R)
+    simpa [hNil] using hRun []
 
-/-- **Repair 1 to Section 3 Corollary 1 (`main.tex:1245-1248`)**: over any nonempty vocabulary `τ`,
-every function in `FO_K(O)` without built-in relations (`F = ∅`) agrees on all encoded
+/-- Exact total `BSS_K` polynomial-space computability variant of Repair 2 on all of `K^*` when
+every relation symbol in `τ` has positive arity and `f` vanishes off valid encoding lengths
+(`main.tex:1245-1248`). -/
+theorem fok_polySpaceBuiltIn_bssPolySpaceComputable_of_zero_off [Nontrivial K]
+    (τ : RelVocab) (hPosArity : ∀ R : Fin τ.numRels, 0 < τ.arity R)
+    {O : Set RelOp} (hO : bo.AllowsSet O)
+    {f : List K → K} (hf : InFOKOnVocab K bo τ O (PolySpaceArb K bo) f)
+    (hZeroOff : ∀ xs : List K, (∀ m : ℕ, xs.length ≠ encLength τ m) → f xs = 0) :
+    ∃ (M : BSSMachine K bo) (s : ℕ → ℕ), Cslib.PolynomiallyBounded s ∧
+      ∀ xs : List K, ∃ t : ℕ, M.HaltsWith xs [f xs] t ∧ M.spaceUsed xs t ≤ s xs.length := by
+  classical
+  by_cases hτ : 0 < τ.numRels
+  · obtain ⟨σ, ρ, φ, hρ, _, heval⟩ := hf
+    have hSubK := ktmPolySpace_of_inFamily (K := K) (bo := bo) hρ
+    choose subM subSi hSubSiPoly hSubSiRun using hSubK
+    obtain ⟨subS, hSubSPoly, hSubSMono, hSubSLe⟩ := exists_polyBound_max_fin subSi hSubSiPoly
+    have hSub : ∀ (p : Fin σ.numRels × Bool) (m : ℕ) (a : Fin (σ.arity p.1) → Fin m),
+        ∃ t : ℕ, (subM p).HaltsWith (encodeArbInput K m a) [ρ m ⟨p.1, p.2, a⟩] t ∧
+          (subM p).spaceUsed (encodeArbInput K m a) t ≤ subS m := fun p m a => by
+      obtain ⟨t, hh, hsp⟩ := hSubSiRun p m a
+      exact ⟨t, hh, hsp.trans (hSubSLe p m)⟩
+    let c₀ : K := φ.evalSentence bo (fun _ : Literal τ (Fin 0) => (0 : K)) ρ
+    let Mktm := (fixedExtSentenceProg (K := K) (bo := bo) subM hO φ c₀).toMachine rDef
+    obtain ⟨Mbss, C, hSim⟩ := exists_bss_simulating_ktm Mktm
+    let Sktm : ℕ → ℕ := fun n => 3 * n + evalExtHiBound τ φ n (subS n) + 20
+    have hSktmPoly : Cslib.PolynomiallyBounded Sktm := by
+      have h1 : Cslib.PolynomiallyBounded (fun n => 3 * n) := by fun_prop
+      have h2 : Cslib.PolynomiallyBounded (fun n => (φ.quantDepth + 1) * (n + 1)) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.quantDepth + 1)).mul
+          ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add (by fun_prop))
+      have h3 : Cslib.PolynomiallyBounded (fun n => 4 * encLength τ n) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 4)).mul (encLength_polyBounded τ)
+      have h4 : Cslib.PolynomiallyBounded (fun n => 2 * subS n) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul hSubSPoly
+      have h5 : Cslib.PolynomiallyBounded (fun n => 2 * ((φ.maxBuiltInArity + 1) * (n + 1))) :=
+        (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 2)).mul
+          ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => φ.maxBuiltInArity + 1)).mul
+            ((by fun_prop : Cslib.PolynomiallyBounded (fun n : ℕ => n)).add
+              (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 1))))
+      have hHi : Cslib.PolynomiallyBounded (fun n => evalExtHiBound τ φ n (subS n)) := by
+        have hEq : (fun n => evalExtHiBound τ φ n (subS n)) =
+            fun n => (φ.quantDepth + 1) * (n + 1) + 4 * encLength τ n + 2 * subS n +
+              2 * ((φ.maxBuiltInArity + 1) * (n + 1)) + 16 := by funext n; rfl
+        rw [hEq]
+        exact (((h2.add h3).add h4).add h5).add
+          (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 16))
+      exact (h1.add hHi).add (by fun_prop : Cslib.PolynomiallyBounded (fun _ => 20))
+    refine ⟨Mbss, fun n => C * Sktm n + C,
+      ((by fun_prop : Cslib.PolynomiallyBounded (fun _ => C)).mul hSktmPoly).add (by fun_prop),
+      fun xs => ?_⟩
+    have hTot := fixedExtSentenceProg_total hτ hO ρ subM subS hSubSMono hSub φ c₀ xs
+    by_cases hLen : ∃ m : ℕ, xs.length = encLength τ m
+    · obtain ⟨m, hmEq⟩ := hLen
+      obtain ⟨π, hπ⟩ := exists_interp_of_length_eq hPosArity hmEq
+      have hm0 : m = 0 → φ.evalSentence bo π ρ = c₀ := fun h0 => by
+        subst h0
+        have h1 := heval 0 π
+        have h2 := heval 0 (fun _ => 0)
+        have hNil : encodeInterpFin τ π =
+            encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K)) := by
+          have hl1 : (encodeInterpFin τ π).length = 0 := by
+            rw [encodeInterpFin_length, encLength_eq_sum]
+            exact Finset.sum_eq_zero fun R _ => by
+              simp [zero_pow (by omega : max (τ.arity R) 1 ≠ 0)]
+          have hl2 : (encodeInterpFin τ (fun _ : Literal τ (Fin 0) => (0 : K))).length = 0 := by
+            rw [encodeInterpFin_length, encLength_eq_sum]
+            exact Finset.sum_eq_zero fun R _ => by
+              simp [zero_pow (by omega : max (τ.arity R) 1 ≠ 0)]
+          rw [List.eq_nil_of_length_eq_zero hl1, List.eq_nil_of_length_eq_zero hl2]
+        rw [← h1, hNil, h2]
+      obtain ⟨tK, hHaltK, hSpK⟩ := hTot.1 m π hπ hm0
+      obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim xs [φ.evalSentence bo π ρ] tK hHaltK
+      have hfx : f xs = φ.evalSentence bo π ρ := by rw [hπ, heval m π]
+      rw [← hfx] at hHaltB
+      exact ⟨tB, hHaltB, hSpB.trans (Nat.add_le_add_right (Nat.mul_le_mul_left C hSpK) C)⟩
+    · push Not at hLen
+      obtain ⟨tK, hHaltK, hSpK⟩ := hTot.2 hLen
+      obtain ⟨tB, _, hHaltB, hSpB⟩ := hSim xs [0] tK hHaltK
+      rw [hZeroOff xs hLen]
+      exact ⟨tB, hHaltB, hSpB.trans (Nat.add_le_add_right (Nat.mul_le_mul_left C hSpK) C)⟩
+  · have hτ0 : τ.numRels = 0 := by omega
+    obtain ⟨M, s, hs, hRun⟩ := bssPolySpace_emptyVocab_const (K := K) (bo := bo) (f [])
+    refine ⟨M, s, hs, fun xs => ?_⟩
+    by_cases hxs : xs = []
+    · subst hxs
+      simpa using hRun []
+    · have hOff : ∀ m : ℕ, xs.length ≠ encLength τ m := fun m => by
+        have h0 : encLength τ m = 0 := by
+          rw [encLength_eq_sum]
+          exact Finset.sum_eq_zero fun R _ => Fin.elim0 (hτ0 ▸ R)
+        rw [h0]
+        exact List.length_pos_iff.mpr hxs |>.ne'
+      rw [hZeroOff xs hOff]
+      simpa [hxs] using hRun xs
+
+/-- **Repair 1 to Section 3 Corollary 1 (`main.tex:1245-1248`)**: over any relational vocabulary
+`τ`, every function in `FO_K(O)` without built-in relations (`F = ∅`) agrees on all encoded
 `K`-interpretations `encodeInterpFin τ π` with a `BSS_K` polynomial-space computable function. -/
 theorem fok_empty_builtIn_bssPolySpaceComputable [Nontrivial K]
-    (τ : RelVocab) (hτ : 0 < τ.numRels) {O : Set RelOp} (hO : bo.AllowsSet O)
+    (τ : RelVocab) {O : Set RelOp} (hO : bo.AllowsSet O)
     {f : List K → K} (hf : InFOKOnVocab K bo τ O ∅ f) :
     ∃ (M : BSSMachine K bo) (s : ℕ → ℕ), Cslib.PolynomiallyBounded s ∧
       ∀ (m : ℕ) (π : KInterp τ (Fin m) K),
         ∃ t : ℕ, M.HaltsWith (encodeInterpFin τ π) [f (encodeInterpFin τ π)] t ∧
           M.spaceUsed (encodeInterpFin τ π) t ≤ s (encodeInterpFin τ π).length := by
   obtain ⟨σ, ρ, φ, hρ, hsent, heval⟩ := hf
-  exact fok_polySpaceBuiltIn_bssPolySpaceComputable τ hτ hO
+  exact fok_polySpaceBuiltIn_bssPolySpaceComputable τ hO
     ⟨σ, ρ, φ, fun P =>
       ⟨let ⟨f, hf, h, heq⟩ := (hρ P).1; ⟨f, Set.empty_subset _ hf, h, heq⟩,
        let ⟨f', hf', h', heq'⟩ := (hρ P).2; ⟨f', Set.empty_subset _ hf', h', heq'⟩⟩,

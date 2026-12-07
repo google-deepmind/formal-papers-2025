@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -55,7 +55,7 @@ lattice sampling is not square-summable.
 ## Source correspondence
 
 Formalizes Theorem 4.2, Remark 4.6's initial profile, and intermediate identities `(4.8)` and
-`(4.9)` in Section 4 of `arXiv:2510.12038v1`:
+`(4.9)` in Section 4 of `arXiv:2510.12038v2`:
 * Section 4, Theorem (`\label{thm: quantum_scaling_limit}`,
   `\label{eqns: scaling_quantum_expectation}`, `Section4.tex`, lines 38–60): `rescaledInitFun`,
   `rescaledInitState`, `quantumScalingSol`, `tendsto_quantum_scaling_limit`,

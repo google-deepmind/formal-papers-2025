@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Tian, Y. Zheng, Xiaoting Wang, Ching-Yi
    Lai, "Enhancing Fault-Tolerant Surface Code Decoding with Iterative Lattice Reweighting",
-   arXiv:2509.06756 (v1), https://arxiv.org/abs/2509.06756. Original paper copyright (c) 2025
+   arXiv:2509.06756 (v2), https://arxiv.org/abs/2509.06756. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2509_06756.SurfaceCodeDistance
 /-!
 # Theoretical Guarantees of IRMWPM, Worked Examples, and Source Counterexamples
 
-Formalizes the main theoretical guarantees of Section II.B.2 of `arXiv:2509.06756v1`:
+Formalizes the main theoretical guarantees of Section II.B.2 of `arXiv:2509.06756v2`:
 - **Lemma 1**: monotonic non-increase of the joint reweighted
   matching weight $W_j \ge W_{j+0.5} \ge W_{j+1}$ across alternating MWPM updates on any
   `SymmetricReweightingSystem`, and $\mathrm{wt}(\hat{E}^{(j)}) \ge \mathrm{wt}(\hat{E}^{(j+0.5)})
@@ -52,12 +52,12 @@ Formalizes the main theoretical guarantees of Section II.B.2 of `arXiv:2509.0675
 
 ## Source correspondence
 
-- `main_v1.4.tex` (`arXiv:2509.06756v1`, Section II.B.2,
+- `main_v1.4.tex` (`arXiv:2509.06756v2`, Section II.B.2,
   Lemma 1, Lemma 2, Theorem 2, Algorithm 1, Fig. 4).
 
 ## Formalization notes
 
-Two mathematical clarifications to `arXiv:2509.06756v1` are formalized with compiling
+Two mathematical clarifications to `arXiv:2509.06756v2` are formalized with compiling
 counterexamples and repaired theorems (see `Papers/arxiv_2509_06756/README.md`):
 1. Lemma 1 (`\label{lemma:nonincreasing}`, line 950) states non-increase in terms of raw Pauli
    weight $\mathrm{wt}(\hat{E}^{(j)})$ under circuit-level noise rather than reweighted matching

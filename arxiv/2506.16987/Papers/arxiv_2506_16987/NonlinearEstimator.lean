@@ -34,7 +34,7 @@ import Mathlib.Tactic.FinCases
 # Discretized Control Systems, Nonlinear Estimators, Separation Principle & Observer Placement
 
 This module formalizes Section 3.2 (`eqn:disc_benney`, `eqn:disc_wr`), Section 4.1
-(`sub:observation_and_estimation`, equations `(4.5)`–`(4.8)` and Erratum 3 at `eqn:wr_est_2`),
+(`sub:observation_and_estimation`, equations `(4.5)`–`(4.10)` and Note 3 at `eqn:wr_est_2`),
 and Section 4.3 (`sub:observer_placement`, lines 422–434) of Oscar Holroyd, Radu Cimpeanu, and
 Susana N. Gomes, *Non-linear estimators for the observation and stabilisation of falling liquid
 films* (`arXiv:2506.16987v1`), in Lean with standard Lean axioms.
@@ -43,23 +43,26 @@ films* (`arXiv:2506.16987v1`), in Lean with standard Lean axioms.
 
 - `discBenneyClosedLoop`, `discWRSystemMatrix`, `discWRInputMatrix`, `discWROutputMatrix`,
   `discWRClosedLoop`, `periodicBenneyLinMatrix`, `periodicWRLinMatrix`: spatial finite-difference
-  control systems `(3.10)`–`(3.11)` on general grids and on periodic `ZMod N` grids via
+  control systems `(3.11)`–`(3.12)` on general grids and on periodic `ZMod N` grids via
   `periodicCentralDiff1`/`periodicCentralDiff2`, plus full interfacial observation `C_h = 1,
   C_q = 0`.
 - `benneyEstimatorRHS`, `wrEstimatorHeightRHS`, `wrEstimatorFluxRate`,
   `printedWREstimatorFluxRate`, `wrEstimatorFluxRate_eq_wrFluxRate_add`,
   `printedWREstimatorFluxRate_discrepancy_witness`, `hasDerivAt_wrEstimator_nusselt`: nonlinear
-  Benney and weighted-residual estimators `(4.5)`–`(4.7)`, Erratum 3 comparing printed `f w / (2 h)`
+  Benney and weighted-residual estimators `(4.5)`–`(4.7)`, Note 3 comparing printed `f w / (2 h)`
   against physical `f w / (2 z)`, and proof that both share the exact Nusselt linearization.
 - `coupledPlantEstimatorMatrix`, `hasDerivAt_estimationError_coupled`,
   `isHurwitz_coupledPlantEstimatorMatrix_iff`, `exists_exp_decay_estimationError_of_isHurwitz`,
   `dualObserverGain`, `dualObserver_lqr_synthesis`: coupled plant–estimator dynamics, error ODE
-  `(4.8)`, separation principle via block similarity, exponential error decay, and dual LQR observer
-  design from `(A, C)` detectability.
+  `(4.10)`, separation principle via block similarity, exponential error decay, and dual LQR
+  observer design from `(A, C)` detectability.
 - `periodicShiftMat`, `periodicShiftMat_mulVec`, `periodicShiftMat_comm_circulant`,
-  `uniform_shift_lqr_invariance`, `relative_shift_not_invariant_witness`: periodic shift symmetry
-  for uniform actuator–observer shifts and non-invariance under relative offset
-  (`sub:observer_placement`).
+  `thinFilmStateWeight_comm_periodicShiftMat`, `uniform_shift_closedLoop_invariance`,
+  `uniform_shift_lqr_invariance`, `uniform_shift_thinFilm_lqr_invariance`,
+  `uniform_shift_observer_lqr_invariance`, `relative_shift_not_invariant_witness`: periodic shift
+  symmetry for uniform actuator–observer shifts (closed-loop similarity, Hurwitz stability, CARE
+  solution covariance `T * P * T⁻¹`, LQR cost invariance, and dual observer invariance) and
+  non-invariance under relative offset (`sub:observer_placement`).
 - `supercritical_thinFilm_coupled_control_witness`: end-to-end non-vacuous supercritical unstable
   plant witness (`p = 3 < n = 6`, `m = 3`) jointly satisfying instability of `A`, stabilizability,
   detectability, CARE synthesis for `K` and `L`, and Hurwitz stability of the coupled closed-loop
@@ -75,15 +78,17 @@ films* (`arXiv:2506.16987v1`), in Lean with standard Lean axioms.
   `wrEstimatorFluxRate`, `printedWREstimatorFluxRate`, `coupledPlantEstimatorMatrix`,
   `hasDerivAt_estimationError_coupled`, `isHurwitz_coupledPlantEstimatorMatrix_iff`,
   `dualObserver_lqr_synthesis`.
-- `sub:observer_placement` (lines 422–434): `periodicShiftMat`, `uniform_shift_lqr_invariance`,
-  `relative_shift_not_invariant_witness`.
+- `sub:observer_placement` (lines 422–434): `periodicShiftMat`,
+  `thinFilmStateWeight_comm_periodicShiftMat`, `uniform_shift_closedLoop_invariance`,
+  `uniform_shift_lqr_invariance`, `uniform_shift_thinFilm_lqr_invariance`,
+  `uniform_shift_observer_lqr_invariance`, `relative_shift_not_invariant_witness`.
 
 ## Formalization Notes
 
 In Section 4.1, equation `(4.7)` (`article-arxiv.tex`, line 340) prints
 the forcing-flux coupling term in the weighted-residual height–flux estimator `(z, w)` as
 `+ f w / (2 h)` (referencing the unmeasured physical height `h`) rather than `+ f w / (2 z)`
-obtained by substituting `(z, w)` into `(2.14)` and dividing by
+obtained by substituting `(z, w)` into `(2.15)` and dividing by
 `(2 Re / 5) z^2`. Theorem `printedWREstimatorFluxRate_discrepancy_witness` exhibits a smooth
 positive `L`-periodic state tuple `(h, z, w, f)` where `h ≠ z` and the printed expression strictly
 differs from `wrEstimatorFluxRate`, while `hasDerivAt_wrEstimator_nusselt` proves both share the
@@ -238,7 +243,7 @@ theorem periodicBenneyLinMatrix_isCirculantZMod (P : ThinFilmParams) (N : ℕ) [
 
 end DiscretizedControlSystems
 
-/-! ### 2. Nonlinear Estimators (`eqn:benney_est`, `eqn:wr_est_1`, `eqn:wr_est_2`) & Erratum 3 -/
+/-! ### 2. Nonlinear Estimators (`eqn:benney_est`, `eqn:wr_est_1`, `eqn:wr_est_2`) & Note 3 -/
 
 section NonlinearEstimators
 
@@ -248,13 +253,13 @@ def benneyEstimatorRHS (P : ThinFilmParams) (z f g : ℝ → ℝ) (x : ℝ) : �
   benneyRHS P z f x + g x
 
 theorem benneyEstimatorRHS_def (P : ThinFilmParams) (z f g : ℝ → ℝ) (x : ℝ) :
-    benneyEstimatorRHS P z f g x = benneyRHS P z f x + g x := by
-  rfl
+    benneyEstimatorRHS P z f g x = benneyRHS P z f x + g x :=
+  by rfl
 
 @[simp, grind =]
 theorem benneyEstimatorRHS_apply (P : ThinFilmParams) (z f g : ℝ → ℝ) (x : ℝ) :
-    benneyEstimatorRHS P z f g x = benneyRHS P z f x + g x := by
-  rfl
+    benneyEstimatorRHS P z f g x = benneyRHS P z f x + g x :=
+  by rfl
 
 /-- Nonlinear weighted-residual height estimator right-hand side (`eqn:wr_est_1`, line 339):
 `z_t = f(x) - w_x(x) + g_1(x)`. -/
@@ -262,13 +267,13 @@ def wrEstimatorHeightRHS (f w g₁ : ℝ → ℝ) (x : ℝ) : ℝ :=
   f x - deriv w x + g₁ x
 
 theorem wrEstimatorHeightRHS_def (f w g₁ : ℝ → ℝ) (x : ℝ) :
-    wrEstimatorHeightRHS f w g₁ x = f x - deriv w x + g₁ x := by
-  rfl
+    wrEstimatorHeightRHS f w g₁ x = f x - deriv w x + g₁ x :=
+  by rfl
 
 @[simp, grind =]
 theorem wrEstimatorHeightRHS_apply (f w g₁ : ℝ → ℝ) (x : ℝ) :
-    wrEstimatorHeightRHS f w g₁ x = f x - deriv w x + g₁ x := by
-  rfl
+    wrEstimatorHeightRHS f w g₁ x = f x - deriv w x + g₁ x :=
+  by rfl
 
 /-- Physical nonlinear weighted-residual flux estimator right-hand side dividing `eqn:wr` for
 `(z, w)` by `(2 Re / 5) z^2`, where the forcing–flux coupling term is `f w / (2 z)`:
@@ -285,8 +290,8 @@ theorem wrEstimatorFluxRate_def (P : ThinFilmParams) (z w f g₂ : ℝ → ℝ) 
       -(5 * w x / (2 * P.Re * z x ^ 2)) +
         (5 * z x / (6 * P.Re)) * (2 - 2 * Real.cot P.θ * deriv z x + iteratedDeriv 3 z x / P.Ca) +
         9 * w x ^ 2 * deriv z x / (7 * z x ^ 2) - 17 * w x * deriv w x / (7 * z x) +
-        f x * w x / (2 * z x) + g₂ x := by
-  rfl
+        f x * w x / (2 * z x) + g₂ x :=
+  by rfl
 
 @[simp, grind =]
 theorem wrEstimatorFluxRate_apply (P : ThinFilmParams) (z w f g₂ : ℝ → ℝ) (x : ℝ) :
@@ -294,8 +299,8 @@ theorem wrEstimatorFluxRate_apply (P : ThinFilmParams) (z w f g₂ : ℝ → ℝ
       -(5 * w x / (2 * P.Re * z x ^ 2)) +
         (5 * z x / (6 * P.Re)) * (2 - 2 * Real.cot P.θ * deriv z x + iteratedDeriv 3 z x / P.Ca) +
         9 * w x ^ 2 * deriv z x / (7 * z x ^ 2) - 17 * w x * deriv w x / (7 * z x) +
-        f x * w x / (2 * z x) + g₂ x := by
-  rfl
+        f x * w x / (2 * z x) + g₂ x :=
+  by rfl
 
 /-- Literal printed weighted-residual flux estimator expression in `eqn:wr_est_2`
 (`article-arxiv.tex:340`), which writes `+ f w / (2 h)` (referencing the unmeasured physical film
@@ -311,8 +316,8 @@ theorem printedWREstimatorFluxRate_def (P : ThinFilmParams) (h z w f g₂ : ℝ 
       -(5 * w x / (2 * P.Re * z x ^ 2)) +
         (5 * z x / (6 * P.Re)) * (2 - 2 * Real.cot P.θ * deriv z x + iteratedDeriv 3 z x / P.Ca) +
         9 * w x ^ 2 * deriv z x / (7 * z x ^ 2) - 17 * w x * deriv w x / (7 * z x) +
-        f x * w x / (2 * h x) + g₂ x := by
-  rfl
+        f x * w x / (2 * h x) + g₂ x :=
+  by rfl
 
 /-- **Exact derivation of `wrEstimatorFluxRate` from `wrFluxRate`.** Whenever `z x ≠ 0`,
 `wrEstimatorFluxRate P z w f g₂ x = wrFluxRate P z w f x + g₂ x`. -/
@@ -332,10 +337,10 @@ theorem printedWREstimatorFluxRate_sub_wrEstimatorFluxRate (P : ThinFilmParams)
     (h z w f g₂ : ℝ → ℝ) (x : ℝ) :
     printedWREstimatorFluxRate P h z w f g₂ x - wrEstimatorFluxRate P z w f g₂ x =
       f x * w x / (2 * h x) - f x * w x / (2 * z x) := by
-  rw [printedWREstimatorFluxRate_def, wrEstimatorFluxRate_def]
+  rw [printedWREstimatorFluxRate_def P, wrEstimatorFluxRate_def P]
   ring
 
-/-- **Erratum 3 counterexample (`article-arxiv.tex:340`, `eqn:wr_est_2`).** Taking smooth positive
+/-- **Note 3 counterexample (`article-arxiv.tex:340`, `eqn:wr_est_2`).** Taking smooth positive
 `L`-periodic functions `h(x) = 1 + (1/4) sin(2π x / L)`, `z(x) = 3/2`, `w(x) = 2/3`, `f(x) = 1`,
 `g₂(x) = 0`, at `x = 0` we have `h(0) = 1 ≠ 3/2 = z(0)` and `printedWREstimatorFluxRate` strictly
 differs from `wrEstimatorFluxRate` (by `1/9`) for every `P : ThinFilmParams`. -/
@@ -361,7 +366,7 @@ theorem printedWREstimatorFluxRate_discrepancy_witness (P : ThinFilmParams) :
   · rw [ne_eq, ← sub_eq_zero, printedWREstimatorFluxRate_sub_wrEstimatorFluxRate]
     norm_num
 
-/-- **Invariance of the first-order Nusselt linearization across Erratum 3.** Around the Nusselt
+/-- **Invariance of the first-order Nusselt linearization across Note 3.** Around the Nusselt
 state `(h₀ = 1, z₀ = 1, w₀ = 2/3, f₀ = 0, g₂₀ = 0)`, both `wrEstimatorFluxRate` and the literal
 printed `printedWREstimatorFluxRate` share the exact same Gateaux/Fréchet derivative
 `linWRFluxRHS P zHat wHat fHat x + g₂Hat x`. -/
@@ -455,7 +460,7 @@ theorem coupledPlantEstimatorMatrix_def [Fintype m] [Fintype p]
       Matrix.fromBlocks A (B * K) (L * C) (A + B * K - L * C) := by
   rfl
 
-/-- **Error dynamics `(4.8)` (`eqn:estimator_error`, line 349).** Along any coupled plant–estimator
+/-- **Error dynamics `(4.10)` (`eqn:estimator_error`, line 349).** Along any coupled plant–estimator
 trajectory `ẋ = A x + B (K z)`, `ż = A z + B (K z) + L (C x - C z)`, the estimation error
 `e = x - z` satisfies `ė = (A - L * C) *ᵥ e t`. -/
 theorem hasDerivAt_estimationError_coupled [Fintype n] [Fintype m] [Fintype p]
@@ -674,14 +679,20 @@ theorem periodicShiftMat_comm_circulant (N : ℕ) [NeZero N] (δ : ZMod N) (v : 
   rw [periodicShiftMat_def]
   exact Matrix.circulant_mul_comm v _
 
-/-- **Uniform shift invariance (`sub:observer_placement`).** If a periodic translation `T_δ`
+/-- The scalar quadrature weight `thinFilmStateWeight β L (ZMod N)` commutes with every
+periodic shift matrix `periodicShiftMat N δ`. -/
+theorem thinFilmStateWeight_comm_periodicShiftMat (β L : ℝ) (N : ℕ) [NeZero N] (δ : ZMod N) :
+    thinFilmStateWeight β L (ZMod N) * periodicShiftMat N δ =
+      periodicShiftMat N δ * thinFilmStateWeight β L (ZMod N) := by
+  rw [thinFilmStateWeight_def, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, Matrix.mul_one]
+
+/-- **Closed-loop shift similarity (`sub:observer_placement`).** If a periodic translation `T_δ`
 commutes with `A` and shifts both actuators `B ↦ T_δ * B` and observers `C ↦ C * T_{-δ}`
 together, then `A + (T_δ * B) * K * (C * T_{-δ}) = T_δ * (A + B * K * C) * T_δ⁻¹`, preserving
-Hurwitz stability of the closed loop and leaving the LQR optimal matrix `P` and cost invariant
-whenever `Q = q • 1` (e.g. `thinFilmStateWeight β L (ZMod N)`). -/
-theorem uniform_shift_lqr_invariance {N : ℕ} [NeZero N] {m p : Type*} [Fintype m] [Fintype p]
-    (δ : ZMod N) {A : Matrix (ZMod N) (ZMod N) ℝ} (B : Matrix (ZMod N) m ℝ)
-    (K : Matrix m p ℝ) (C : Matrix p (ZMod N) ℝ)
+Hurwitz stability of the closed loop. -/
+theorem uniform_shift_closedLoop_invariance {N : ℕ} [NeZero N] {m p : Type*}
+    [Fintype m] [Fintype p] (δ : ZMod N) {A : Matrix (ZMod N) (ZMod N) ℝ}
+    (B : Matrix (ZMod N) m ℝ) (K : Matrix m p ℝ) (C : Matrix p (ZMod N) ℝ)
     (hcomm : A * periodicShiftMat N δ = periodicShiftMat N δ * A) :
     let T := periodicShiftMat N δ
     matrixClosedLoop A (T * B) K (C * T⁻¹) = T * matrixClosedLoop A B K C * T⁻¹ ∧
@@ -697,6 +708,365 @@ theorem uniform_shift_lqr_invariance {N : ℕ} [NeZero N] {m p : Type*} [Fintype
     rw [matrixClosedLoop_def, matrixClosedLoop_def, Matrix.mul_add, Matrix.add_mul, hTinvA]
     simp only [Matrix.mul_assoc]
   exact ⟨hcl, hcl ▸ isHurwitz_conj_of_isUnit hT_unit⟩
+
+private lemma periodicShiftMat_transpose_eq_inv {N : ℕ} [NeZero N] (δ : ZMod N) :
+    (periodicShiftMat N δ)ᵀ = (periodicShiftMat N δ)⁻¹ := by
+  rw [periodicShiftMat_transpose, periodicShiftMat_inv]
+
+private lemma periodicShiftMat_mul_inv {N : ℕ} [NeZero N] (δ : ZMod N) :
+    periodicShiftMat N δ * (periodicShiftMat N δ)⁻¹ = 1 := by
+  rw [periodicShiftMat_inv, periodicShiftMat_mul, add_neg_cancel, periodicShiftMat_zero]
+
+private lemma periodicShiftMat_inv_mul {N : ℕ} [NeZero N] (δ : ZMod N) :
+    (periodicShiftMat N δ)⁻¹ * periodicShiftMat N δ = 1 := by
+  rw [periodicShiftMat_inv, periodicShiftMat_mul, neg_add_cancel, periodicShiftMat_zero]
+
+private lemma posDef_conj_periodicShiftMat {N : ℕ} [NeZero N] (δ : ZMod N)
+    {M : Matrix (ZMod N) (ZMod N) ℝ} (hM : M.PosDef) :
+    (periodicShiftMat N δ * M * (periodicShiftMat N δ)⁻¹).PosDef := by
+  let T := periodicShiftMat N δ
+  have hT_tr : Tᵀ = T⁻¹ := periodicShiftMat_transpose_eq_inv δ
+  have hTTinv : T * T⁻¹ = 1 := periodicShiftMat_mul_inv δ
+  have hsymm : (T * M * T⁻¹).IsHermitian := by
+    change (T * M * T⁻¹)ᵀ = T * M * T⁻¹
+    have hM_symm : Mᵀ = M := (by simpa using hM.1 : M.IsSymm).eq
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hM_symm, ← hT_tr, Matrix.transpose_transpose,
+      hT_tr, Matrix.mul_assoc]
+  refine Matrix.PosDef.of_dotProduct_mulVec_pos hsymm fun x hx ↦ ?_
+  have hTx_ne : T⁻¹.mulVec x ≠ 0 := by
+    intro h0
+    apply hx
+    calc x = (T * T⁻¹).mulVec x := by rw [hTTinv, Matrix.one_mulVec]
+      _ = T.mulVec (T⁻¹.mulVec x) := by rw [Matrix.mulVec_mulVec]
+      _ = 0 := by rw [h0, Matrix.mulVec_zero]
+  have hquad : dotProduct x ((T * M * T⁻¹).mulVec x) =
+      dotProduct (T⁻¹.mulVec x) (M.mulVec (T⁻¹.mulVec x)) := by
+    rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+      ← Matrix.mulVec_transpose, hT_tr, ← Matrix.mulVec_mulVec]
+  dsimp only [star]
+  change 0 < dotProduct x ((T * M * T⁻¹).mulVec x)
+  rw [hquad]
+  simpa using hM.dotProduct_mulVec_pos hTx_ne
+
+/-- **Uniform shift LQR invariance (`sub:observer_placement`).** If a periodic translation `T_δ`
+commutes with `A` and `Q` (e.g. `Q = thinFilmStateWeight β L (ZMod N)`), and shifts actuators
+`B ↦ T_δ * B` and observers `C ↦ C * T_{-δ}` together, then:
+1. the unique stabilizing positive-definite CARE solution transforms covariantly as
+   `P' = T_δ * P * T_δ⁻¹` (satisfying `P'.PosDef` and `SatisfiesCARE A (T_δ * B) Q R P'`),
+2. the optimal LQR gain transforms as `K' = lqrGain (T_δ * B) R P' = K * T_δ⁻¹`,
+3. the closed-loop matrices `A + (T_δ * B) * K'` and `A + (T_δ * B) * K₀ * (C * T_δ⁻¹)` are
+   conjugate by `T_δ` to their unshifted counterparts and preserve Hurwitz stability, and
+4. for every initial state `x₀`, the infinite-horizon LQR cost `discreteQuadraticCost Q R` along
+   the shifted closed-loop trajectory starting at `T_δ *ᵥ x₀` equals the unshifted optimal cost
+   `x₀ ⬝ᵥ P *ᵥ x₀`. -/
+theorem uniform_shift_lqr_invariance {N : ℕ} [NeZero N] {m p : Type*}
+    [Fintype m] [DecidableEq m] [Fintype p]
+    (δ : ZMod N) {A Q : Matrix (ZMod N) (ZMod N) ℝ} (B : Matrix (ZMod N) m ℝ)
+    (C : Matrix p (ZMod N) ℝ) (R : Matrix m m ℝ) (P : Matrix (ZMod N) (ZMod N) ℝ)
+    (hA_comm : A * periodicShiftMat N δ = periodicShiftMat N δ * A)
+    (hQ_comm : Q * periodicShiftMat N δ = periodicShiftMat N δ * Q)
+    (hQ : Q.PosDef) (hP : P.PosDef) (hR : R.PosDef)
+    (hcare : SatisfiesCARE A B Q R P)
+    (hhurw : IsHurwitz (A + B * lqrGain B R P)) :
+    let T := periodicShiftMat N δ
+    let P' := T * P * T⁻¹
+    let K := lqrGain B R P
+    let K' := lqrGain (T * B) R P'
+    P'.PosDef ∧
+      SatisfiesCARE A (T * B) Q R P' ∧
+      (∀ P'' : Matrix (ZMod N) (ZMod N) ℝ,
+        P''.PosDef → SatisfiesCARE A (T * B) Q R P'' →
+        IsHurwitz (A + (T * B) * lqrGain (T * B) R P'') → P'' = P') ∧
+      K' = K * T⁻¹ ∧
+      matrixClosedLoop A (T * B) K' 1 = T * matrixClosedLoop A B K 1 * T⁻¹ ∧
+      IsHurwitz (matrixClosedLoop A (T * B) K' 1) ∧
+      (∀ (K₀ : Matrix m p ℝ),
+        matrixClosedLoop A (T * B) K₀ (C * T⁻¹) = T * matrixClosedLoop A B K₀ C * T⁻¹ ∧
+        (IsHurwitz (matrixClosedLoop A (T * B) K₀ (C * T⁻¹)) ↔
+          IsHurwitz (matrixClosedLoop A B K₀ C))) ∧
+      (∀ x₀ : ZMod N → ℝ,
+        let x : ℝ → ZMod N → ℝ := fun t ↦ (NormedSpace.exp (t • (A + B * K))).mulVec x₀
+        let u : ℝ → m → ℝ := fun t ↦ K.mulVec (x t)
+        let x' : ℝ → ZMod N → ℝ :=
+          fun t ↦ (NormedSpace.exp (t • (A + (T * B) * K'))).mulVec (T.mulVec x₀)
+        let u' : ℝ → m → ℝ := fun t ↦ K'.mulVec (x' t)
+        discreteQuadraticCost Q R x' u' = discreteQuadraticCost Q R x u ∧
+          discreteQuadraticCost Q R x' u' = dotProduct x₀ (P.mulVec x₀)) := by
+  intro T P' K K'
+  have hT_unit : IsUnit T := isUnit_periodicShiftMat N δ
+  have hT_tr : Tᵀ = T⁻¹ := periodicShiftMat_transpose_eq_inv δ
+  have hTTinv : T * T⁻¹ = 1 := periodicShiftMat_mul_inv δ
+  have hTinvT : T⁻¹ * T = 1 := periodicShiftMat_inv_mul δ
+  have hTA : T * A * T⁻¹ = A := by
+    rw [← hA_comm, Matrix.mul_assoc, hTTinv, Matrix.mul_one]
+  have hAT : T * Aᵀ * T⁻¹ = Aᵀ := by
+    have htr : (A * T)ᵀ = (T * A)ᵀ := congrArg Matrix.transpose hA_comm
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hT_tr] at htr
+    calc T * Aᵀ * T⁻¹ = T * (Aᵀ * T⁻¹) * T * T⁻¹ := by
+          rw [Matrix.mul_assoc (T * (Aᵀ * T⁻¹)) T T⁻¹, hTTinv, Matrix.mul_one]
+          simp only [Matrix.mul_assoc]
+      _ = T * (T⁻¹ * Aᵀ) * T * T⁻¹ := by rw [htr]
+      _ = Aᵀ := by
+          rw [← Matrix.mul_assoc T T⁻¹ Aᵀ, hTTinv, Matrix.one_mul, Matrix.mul_assoc, hTTinv,
+            Matrix.mul_one]
+  have hTQ : T * Q * T⁻¹ = Q := by
+    rw [← hQ_comm, Matrix.mul_assoc, hTTinv, Matrix.mul_one]
+  have hP' : P'.PosDef := posDef_conj_periodicShiftMat δ hP
+  have hcare' : SatisfiesCARE A (T * B) Q R P' := by
+    rw [satisfiesCARE_iff] at hcare ⊢
+    have h1 : Aᵀ * P' = T * (Aᵀ * P) * T⁻¹ := by
+      calc Aᵀ * (T * P * T⁻¹) = (T * Aᵀ * T⁻¹) * (T * P * T⁻¹) := by rw [hAT]
+        _ = T * Aᵀ * (T⁻¹ * T) * P * T⁻¹ := by simp only [Matrix.mul_assoc]
+        _ = T * (Aᵀ * P) * T⁻¹ := by rw [hTinvT, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    have h2 : P' * A = T * (P * A) * T⁻¹ := by
+      calc (T * P * T⁻¹) * A = (T * P * T⁻¹) * (T * A * T⁻¹) := by rw [hTA]
+        _ = T * P * (T⁻¹ * T) * A * T⁻¹ := by simp only [Matrix.mul_assoc]
+        _ = T * (P * A) * T⁻¹ := by rw [hTinvT, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+    have h3 : P' * (T * B) * R⁻¹ * (T * B)ᵀ * P' = T * (P * B * R⁻¹ * Bᵀ * P) * T⁻¹ := by
+      rw [Matrix.transpose_mul, hT_tr]
+      calc (T * P * T⁻¹) * (T * B) * R⁻¹ * (Bᵀ * T⁻¹) * (T * P * T⁻¹)
+          = T * P * (T⁻¹ * T) * B * R⁻¹ * Bᵀ * (T⁻¹ * T) * P * T⁻¹ := by
+            simp only [Matrix.mul_assoc]
+        _ = T * (P * B * R⁻¹ * Bᵀ * P) * T⁻¹ := by
+            rw [hTinvT, Matrix.mul_one, Matrix.mul_one]
+            simp only [Matrix.mul_assoc]
+    rw [h1, h2, h3, ← hTQ]
+    calc T * (Aᵀ * P) * T⁻¹ + T * (P * A) * T⁻¹ + T * Q * T⁻¹ -
+          T * (P * B * R⁻¹ * Bᵀ * P) * T⁻¹
+        = T * (Aᵀ * P + P * A + Q - P * B * R⁻¹ * Bᵀ * P) * T⁻¹ := by
+          simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul]
+      _ = 0 := by rw [hcare, Matrix.mul_zero, Matrix.zero_mul]
+  have hK' : K' = K * T⁻¹ := by
+    dsimp only [K', K]
+    rw [lqrGain_def, lqrGain_def, Matrix.transpose_mul, hT_tr]
+    calc -(R⁻¹ * (Bᵀ * T⁻¹) * (T * P * T⁻¹))
+        = -(R⁻¹ * Bᵀ * (T⁻¹ * T) * P * T⁻¹) := by simp only [Matrix.mul_assoc]
+      _ = -(R⁻¹ * Bᵀ * P) * T⁻¹ := by
+          rw [hTinvT, Matrix.mul_one, Matrix.neg_mul]
+  have hcl_lqr : matrixClosedLoop A (T * B) K' 1 = T * matrixClosedLoop A B K 1 * T⁻¹ := by
+    rw [matrixClosedLoop_one, matrixClosedLoop_one, hK']
+    calc A + (T * B) * (K * T⁻¹) = T * A * T⁻¹ + T * (B * K) * T⁻¹ := by
+          rw [hTA]; simp only [Matrix.mul_assoc]
+      _ = T * (A + B * K) * T⁻¹ := by simp only [Matrix.mul_add, Matrix.add_mul]
+  have hhurw' : IsHurwitz (matrixClosedLoop A (T * B) K' 1) := by
+    rw [hcl_lqr, isHurwitz_conj_of_isUnit hT_unit, matrixClosedLoop_one]
+    exact hhurw
+  have huniq : ∀ P'' : Matrix (ZMod N) (ZMod N) ℝ,
+      P''.PosDef → SatisfiesCARE A (T * B) Q R P'' →
+      IsHurwitz (A + (T * B) * lqrGain (T * B) R P'') → P'' = P' := by
+    intro P'' hP'' hcare'' hhurw''
+    have hstab' : IsStabilizable A (T * B) := by
+      rw [isStabilizable_iff]
+      exact ⟨K', by simpa [matrixClosedLoop_one] using hhurw'⟩
+    obtain ⟨Pstar, _, hPstar_uniq⟩ := existsUnique_stabilizing_care_of_isStabilizable hQ hR hstab'
+    have h1 : P'' = Pstar := hPstar_uniq P'' ⟨hP'', hcare'', hhurw''⟩
+    have h2 : P' = Pstar :=
+      hPstar_uniq P' ⟨hP', hcare', by simpa [matrixClosedLoop_one] using hhurw'⟩
+    exact h1.trans h2.symm
+  have hcost : ∀ x₀ : ZMod N → ℝ,
+      let x : ℝ → ZMod N → ℝ := fun t ↦ (NormedSpace.exp (t • (A + B * K))).mulVec x₀
+      let u : ℝ → m → ℝ := fun t ↦ K.mulVec (x t)
+      let x' : ℝ → ZMod N → ℝ :=
+        fun t ↦ (NormedSpace.exp (t • (A + (T * B) * K'))).mulVec (T.mulVec x₀)
+      let u' : ℝ → m → ℝ := fun t ↦ K'.mulVec (x' t)
+      discreteQuadraticCost Q R x' u' = discreteQuadraticCost Q R x u ∧
+        discreteQuadraticCost Q R x' u' = dotProduct x₀ (P.mulVec x₀) := by
+    intro x₀ x u x' u'
+    have h_old := (discreteQuadraticCost_closedLoop_eq hP hR hcare hhurw x₀).2
+    have hhurw_cl' : IsHurwitz (A + (T * B) * K') := by
+      simpa [matrixClosedLoop_one] using hhurw'
+    have h_new := (discreteQuadraticCost_closedLoop_eq hP' hR hcare' hhurw_cl' (T.mulVec x₀)).2
+    have hquad : dotProduct (T.mulVec x₀) (P'.mulVec (T.mulVec x₀)) =
+        dotProduct x₀ (P.mulVec x₀) := by
+      dsimp only [P']
+      have hTP : (T * P * T⁻¹) * T = T * P := by
+        rw [Matrix.mul_assoc (T * P) T⁻¹ T, hTinvT, Matrix.mul_one]
+      rw [Matrix.mulVec_mulVec, hTP, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+        ← Matrix.mulVec_transpose, hT_tr, Matrix.mulVec_mulVec, hTinvT, Matrix.one_mulVec]
+    rw [h_new, hquad] at *
+    exact ⟨h_old.symm, rfl⟩
+  exact ⟨hP', hcare', huniq, hK', hcl_lqr, hhurw',
+    fun K₀ ↦ uniform_shift_closedLoop_invariance δ B K₀ C hA_comm, hcost⟩
+
+/-- Specialization of `uniform_shift_lqr_invariance` to the thin-film state weight
+`Q = thinFilmStateWeight β L (ZMod N)` (`0 < β`, `0 < L`, `sub:observer_placement`). -/
+theorem uniform_shift_thinFilm_lqr_invariance {N : ℕ} [NeZero N] {m : Type*}
+    [Fintype m] [DecidableEq m]
+    (δ : ZMod N) {β L : ℝ} (hβ : 0 < β) (hL : 0 < L)
+    {A : Matrix (ZMod N) (ZMod N) ℝ} (B : Matrix (ZMod N) m ℝ)
+    (R : Matrix m m ℝ) (P : Matrix (ZMod N) (ZMod N) ℝ)
+    (hA_comm : A * periodicShiftMat N δ = periodicShiftMat N δ * A)
+    (hP : P.PosDef) (hR : R.PosDef)
+    (hcare : SatisfiesCARE A B (thinFilmStateWeight β L (ZMod N)) R P)
+    (hhurw : IsHurwitz (A + B * lqrGain B R P)) :
+    let T := periodicShiftMat N δ
+    let P' := T * P * T⁻¹
+    let K := lqrGain B R P
+    let K' := lqrGain (T * B) R P'
+    let Q := thinFilmStateWeight β L (ZMod N)
+    P'.PosDef ∧
+      SatisfiesCARE A (T * B) Q R P' ∧
+      K' = K * T⁻¹ ∧
+      IsHurwitz (A + (T * B) * K') ∧
+      (∀ x₀ : ZMod N → ℝ,
+        discreteQuadraticCost Q R
+          (fun t ↦ (NormedSpace.exp (t • (A + (T * B) * K'))).mulVec (T.mulVec x₀))
+          (fun t ↦ K'.mulVec ((NormedSpace.exp (t • (A + (T * B) * K'))).mulVec (T.mulVec x₀))) =
+          dotProduct x₀ (P.mulVec x₀)) := by
+  have hQ_pd : (thinFilmStateWeight β L (ZMod N)).PosDef :=
+    posDef_thinFilmStateWeight (ZMod N) hβ hL
+  have hQ_comm := thinFilmStateWeight_comm_periodicShiftMat β L N δ
+  obtain ⟨hP', hcare', _, hK', _, hhurw', _, hcost⟩ :=
+    uniform_shift_lqr_invariance δ B (1 : Matrix (ZMod N) (ZMod N) ℝ) R P hA_comm hQ_comm
+      hQ_pd hP hR hcare hhurw
+  refine ⟨hP', hcare', hK', ?_, fun x₀ ↦ (hcost x₀).2⟩
+  simpa [matrixClosedLoop_one] using hhurw'
+
+/-- **Uniform shift invariance for dual observer LQR and coupled plant–estimator dynamics
+(`sub:observer_placement`).** Shifting observers `C ↦ C * T_δ⁻¹` transforms the dual input
+`Cᵀ ↦ T_δ * Cᵀ`, so the dual observer CARE solution transforms as `P_o' = T_δ * P_o * T_δ⁻¹`,
+the dual observer gain transforms as `L' = T_δ * L`, and the coupled plant–estimator matrix is
+conjugate by `fromBlocks T_δ 0 0 T_δ`, preserving Hurwitz stability and dual LQR cost. -/
+theorem uniform_shift_observer_lqr_invariance {N : ℕ} [NeZero N] {m p : Type*}
+    [Fintype m] [Fintype p] [DecidableEq p]
+    (δ : ZMod N) {A Q_o : Matrix (ZMod N) (ZMod N) ℝ} (B : Matrix (ZMod N) m ℝ)
+    (C : Matrix p (ZMod N) ℝ) (R_o : Matrix p p ℝ) (K : Matrix m (ZMod N) ℝ)
+    (P_o : Matrix (ZMod N) (ZMod N) ℝ)
+    (hA_comm : A * periodicShiftMat N δ = periodicShiftMat N δ * A)
+    (hQo_comm : Q_o * periodicShiftMat N δ = periodicShiftMat N δ * Q_o)
+    (hQo : Q_o.PosDef) (hPo : P_o.PosDef) (hRo : R_o.PosDef)
+    (hcare_o : SatisfiesCARE Aᵀ Cᵀ Q_o R_o P_o) :
+    let T := periodicShiftMat N δ
+    let P_o' := T * P_o * T⁻¹
+    let L := dualObserverGain C R_o P_o
+    let L' := dualObserverGain (C * T⁻¹) R_o P_o'
+    let U := Matrix.fromBlocks T 0 0 T
+    let K_o := lqrGain Cᵀ R_o P_o
+    let K_o' := lqrGain (C * T⁻¹)ᵀ R_o P_o'
+    P_o'.PosDef ∧
+      SatisfiesCARE Aᵀ (C * T⁻¹)ᵀ Q_o R_o P_o' ∧
+      L' = T * L ∧
+      coupledPlantEstimatorMatrix A (T * B) (C * T⁻¹) (K * T⁻¹) L' =
+        U * coupledPlantEstimatorMatrix A B C K L * U⁻¹ ∧
+      (IsHurwitz (coupledPlantEstimatorMatrix A (T * B) (C * T⁻¹) (K * T⁻¹) L') ↔
+        IsHurwitz (coupledPlantEstimatorMatrix A B C K L)) ∧
+      (∀ y₀ : ZMod N → ℝ,
+        let y : ℝ → ZMod N → ℝ := fun t ↦ (NormedSpace.exp (t • (Aᵀ + Cᵀ * K_o))).mulVec y₀
+        let v : ℝ → p → ℝ := fun t ↦ K_o.mulVec (y t)
+        let y' : ℝ → ZMod N → ℝ :=
+          fun t ↦ (NormedSpace.exp (t • (Aᵀ + (C * T⁻¹)ᵀ * K_o'))).mulVec (T.mulVec y₀)
+        let v' : ℝ → p → ℝ := fun t ↦ K_o'.mulVec (y' t)
+        discreteQuadraticCost Q_o R_o y' v' = discreteQuadraticCost Q_o R_o y v ∧
+          discreteQuadraticCost Q_o R_o y' v' = dotProduct y₀ (P_o.mulVec y₀)) := by
+  intro T P_o' L L' U K_o K_o'
+  have hT_unit : IsUnit T := isUnit_periodicShiftMat N δ
+  have hT_tr : Tᵀ = T⁻¹ := periodicShiftMat_transpose_eq_inv δ
+  have hTTinv : T * T⁻¹ = 1 := periodicShiftMat_mul_inv δ
+  have hTinvT : T⁻¹ * T = 1 := periodicShiftMat_inv_mul δ
+  have hTA : T * A * T⁻¹ = A := by
+    rw [← hA_comm, Matrix.mul_assoc, hTTinv, Matrix.mul_one]
+  have hAT : Aᵀ * T = T * Aᵀ := by
+    have htr : (A * T)ᵀ = (T * A)ᵀ := congrArg Matrix.transpose hA_comm
+    rw [Matrix.transpose_mul, Matrix.transpose_mul, hT_tr] at htr
+    calc Aᵀ * T = T * (T⁻¹ * Aᵀ) * T := by
+          rw [← Matrix.mul_assoc T T⁻¹ Aᵀ, hTTinv, Matrix.one_mul]
+      _ = T * (Aᵀ * T⁻¹) * T := by rw [htr]
+      _ = T * Aᵀ := by
+          rw [Matrix.mul_assoc T (Aᵀ * T⁻¹) T, Matrix.mul_assoc Aᵀ T⁻¹ T, hTinvT, Matrix.mul_one]
+  have hCT : (C * T⁻¹)ᵀ = T * Cᵀ := by
+    rw [Matrix.transpose_mul, ← hT_tr, Matrix.transpose_transpose]
+  have hRo_symm : R_o.IsSymm := by simpa using hRo.1
+  have hPo_symm : P_o.IsSymm := by simpa using hPo.1
+  have hRo_unit : IsUnit R_o.det := (Matrix.isUnit_iff_isUnit_det R_o).mp hRo.isUnit
+  have hRo_inv_symm : R_o⁻¹.IsSymm := hRo.isHermitian.isSymm.inv
+  have hRinvR : R_o⁻¹ * R_o = 1 := Matrix.nonsing_inv_mul R_o hRo_unit
+  have hhurw_o : IsHurwitz (Aᵀ + Cᵀ * K_o) := by
+    refine isHurwitz_of_lyapunov hPo ?_
+    have hKo_tr : K_oᵀ = -(P_o * Cᵀ * R_o⁻¹) := by
+      dsimp only [K_o]
+      rw [lqrGain_def, Matrix.transpose_neg, Matrix.transpose_mul, Matrix.transpose_mul,
+        Matrix.transpose_transpose, hPo_symm.eq, hRo_inv_symm.eq, Matrix.mul_assoc]
+    have hKo_tr_C_Po : K_oᵀ * (Cᵀ)ᵀ * P_o = -(P_o * Cᵀ * R_o⁻¹ * (Cᵀ)ᵀ * P_o) := by
+      rw [hKo_tr, Matrix.neg_mul, Matrix.neg_mul]
+    have hPo_C_Ko : P_o * Cᵀ * K_o = -(P_o * Cᵀ * R_o⁻¹ * (Cᵀ)ᵀ * P_o) := by
+      dsimp only [K_o]
+      rw [lqrGain_def, Matrix.mul_neg]
+      simp only [Matrix.mul_assoc]
+    have hQ_eq : Q_o = P_o * Cᵀ * R_o⁻¹ * (Cᵀ)ᵀ * P_o - ((Aᵀ)ᵀ * P_o + P_o * Aᵀ) := by
+      rw [satisfiesCARE_iff] at hcare_o
+      exact eq_sub_of_add_eq' (sub_eq_zero.mp hcare_o)
+    have hlyap_eq : -((Aᵀ + Cᵀ * K_o)ᵀ * P_o + P_o * (Aᵀ + Cᵀ * K_o)) =
+        Q_o + K_oᵀ * R_o * K_o := by
+      have hKRK : K_oᵀ * R_o * K_o = P_o * Cᵀ * R_o⁻¹ * (Cᵀ)ᵀ * P_o := by
+        rw [hKo_tr]
+        dsimp only [K_o]
+        rw [lqrGain_def, Matrix.neg_mul, Matrix.mul_neg, Matrix.neg_mul, neg_neg]
+        calc P_o * Cᵀ * R_o⁻¹ * R_o * (R_o⁻¹ * (Cᵀ)ᵀ * P_o)
+            = P_o * Cᵀ * (R_o⁻¹ * R_o) * (R_o⁻¹ * (Cᵀ)ᵀ * P_o) := by
+              simp only [Matrix.mul_assoc]
+          _ = P_o * Cᵀ * R_o⁻¹ * (Cᵀ)ᵀ * P_o := by
+              rw [hRinvR, Matrix.mul_one]
+              simp only [Matrix.mul_assoc]
+      rw [Matrix.transpose_add, Matrix.transpose_mul, Matrix.add_mul, Matrix.mul_add,
+        hKo_tr_C_Po, ← Matrix.mul_assoc P_o Cᵀ K_o, hPo_C_Ko, hKRK, hQ_eq]
+      abel
+    rw [hlyap_eq]
+    have hsymm : (Q_o + K_oᵀ * R_o * K_o).IsHermitian := by
+      change (Q_o + K_oᵀ * R_o * K_o)ᵀ = Q_o + K_oᵀ * R_o * K_o
+      have hQo_symm : Q_oᵀ = Q_o := (by simpa using hQo.1 : Q_o.IsSymm).eq
+      rw [Matrix.transpose_add, Matrix.transpose_mul, Matrix.transpose_mul,
+        Matrix.transpose_transpose, hQo_symm, hRo_symm.eq, Matrix.mul_assoc]
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos hsymm fun x hx ↦ ?_
+    have hq_pos : 0 < dotProduct x (Q_o.mulVec x) := by
+      simpa using hQo.dotProduct_mulVec_pos hx
+    have hkrk_nonneg : 0 ≤ dotProduct x ((K_oᵀ * R_o * K_o).mulVec x) := by
+      rw [Matrix.mul_assoc, ← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec,
+        ← Matrix.mulVec_transpose, Matrix.transpose_transpose]
+      simpa using hRo.posSemidef.dotProduct_mulVec_nonneg (K_o.mulVec x)
+    dsimp only [star]
+    change 0 < dotProduct x ((Q_o + K_oᵀ * R_o * K_o).mulVec x)
+    rw [Matrix.add_mulVec, dotProduct_add]
+    linarith
+  obtain ⟨hPo', hcare_o_shift, _, _, _, _, _, hcost_o⟩ :=
+    uniform_shift_lqr_invariance δ Cᵀ (1 : Matrix (ZMod N) (ZMod N) ℝ) R_o P_o
+      hAT hQo_comm hQo hPo hRo hcare_o hhurw_o
+  have hcare_o' : SatisfiesCARE Aᵀ (C * T⁻¹)ᵀ Q_o R_o P_o' := by
+    rw [hCT]
+    exact hcare_o_shift
+  have hL' : L' = T * L := by
+    have hPo'_symm : P_o'.IsSymm := by simpa using hPo'.1
+    dsimp only [L', L]
+    rw [dualObserverGain_eq_of_isSymm hRo_symm hPo'_symm,
+      dualObserverGain_eq_of_isSymm hRo_symm hPo_symm, hCT]
+    calc (T * P_o * T⁻¹) * (T * Cᵀ) * R_o⁻¹
+        = T * P_o * (T⁻¹ * T) * Cᵀ * R_o⁻¹ := by simp only [Matrix.mul_assoc]
+      _ = T * (P_o * Cᵀ * R_o⁻¹) := by rw [hTinvT, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+  have hU_inv : U * Matrix.fromBlocks T⁻¹ 0 0 T⁻¹ = 1 ∧
+      Matrix.fromBlocks T⁻¹ 0 0 T⁻¹ * U = 1 := by
+    refine ⟨?_, ?_⟩ <;>
+    · dsimp only [U]
+      rw [Matrix.fromBlocks_multiply, ← Matrix.fromBlocks_one]
+      simp [hTTinv, hTinvT]
+  have hU_unit : IsUnit U := ⟨⟨U, Matrix.fromBlocks T⁻¹ 0 0 T⁻¹, hU_inv.1, hU_inv.2⟩, rfl⟩
+  have hU_inv_eq : U⁻¹ = Matrix.fromBlocks T⁻¹ 0 0 T⁻¹ :=
+    Matrix.inv_eq_right_inv hU_inv.1
+  have hconj : coupledPlantEstimatorMatrix A (T * B) (C * T⁻¹) (K * T⁻¹) L' =
+      U * coupledPlantEstimatorMatrix A B C K L * U⁻¹ := by
+    rw [coupledPlantEstimatorMatrix_def, coupledPlantEstimatorMatrix_def, hL', hU_inv_eq]
+    dsimp only [U]
+    rw [Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
+    congr 1 <;> simp only [Matrix.zero_mul, Matrix.mul_zero, add_zero, zero_add]
+    · exact hTA.symm
+    · simp only [Matrix.mul_assoc]
+    · simp only [Matrix.mul_assoc]
+    · calc A + (T * B) * (K * T⁻¹) - (T * L) * (C * T⁻¹)
+          = T * A * T⁻¹ + T * (B * K) * T⁻¹ - T * (L * C) * T⁻¹ := by
+            rw [hTA]; simp only [Matrix.mul_assoc]
+        _ = T * (A + B * K - L * C) * T⁻¹ := by
+            simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_sub, Matrix.sub_mul]
+  refine ⟨hPo', hcare_o', hL', hconj, hconj ▸ isHurwitz_conj_of_isUnit hU_unit, ?_⟩
+  intro y₀
+  simpa only [K_o', K_o, hCT] using hcost_o y₀
 
 /-- **Non-invariance under relative actuator–observer upstream shift (`sub:observer_placement`,
 `fig:actuator-placement`, lines 424–434).** On `N = 2` grid points (`ZMod 2`) with `m = p = 1`,

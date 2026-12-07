@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,46 +15,47 @@ public import Papers.arxiv_2508_16346.ThreeDissections
 import Mathlib.Tactic
 
 /-!
-# Dissections of $\overline{S_3}$, Nadji–Ahmia's Lemma, and Theorem `tm1`
+# Dissections of $\overline{S_3}$, Nadji–Ahmia's Lemma, and Theorem 1.1
 
-Formalization of the $2$-dissections (`\eqref{s31}`, `\eqref{s32}`) and exact `6n + 1`,
-`6n + 3`, `6n + 5` dissections of $\overline{S_3}$, Lemma `lem:nadji-ahmia` (`\eqref{eq2}` and
-`\eqref{eq3}`), and Theorem `tm1` (`\eqref{tsp31}`, repaired `\eqref{tsp3n}`, `\eqref{tsp3n1}`,
-and `\eqref{tsp3n2}`) together with the counterexample `tm1_literal_false`, from Sections 1 and 4
+Formalization of the $2$-dissections (Eq. (4.38), Eq. (4.39)) and exact `6n + 1`,
+`6n + 3`, `6n + 5` dissections of $\overline{S_3}$, Lemma 1.1 (Eq. (1.4) and
+Eq. (1.5)), and Theorem 1.1 (Eq. (4.1), repaired Eq. (1.6), Eq. (1.7),
+and Eq. (1.8)) together with the counterexample `tm1_literal_false`, from Sections 1 and 4
 of K. C. Ajeyakashi, H. S. Sumanth Bharadwaj, and S. Chandankumar,
-*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346`), under
+*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346v1`), under
 standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2508_16346.dissect_dissect`.
 - `Papers.arxiv_2508_16346.schurOverpartitionSeries_three_two_dissect`,
-  `Papers.arxiv_2508_16346.dissect_two_zero_schurOverpartitionSeries_three` (`\eqref{s31}`),
-  `Papers.arxiv_2508_16346.dissect_two_one_schurOverpartitionSeries_three` (`\eqref{s32}`).
+  `Papers.arxiv_2508_16346.dissect_two_zero_schurOverpartitionSeries_three` (Eq. (4.38)),
+  `Papers.arxiv_2508_16346.dissect_two_one_schurOverpartitionSeries_three` (Eq. (4.39)).
 - `Papers.arxiv_2508_16346.dissect_six_one_schurOverpartitionSeries_three`,
-  `Papers.arxiv_2508_16346.dissect_six_three_schurOverpartitionSeries_three` (`\eqref{eq1}`),
+  `Papers.arxiv_2508_16346.dissect_six_three_schurOverpartitionSeries_three`
+  ((6, 3)-dissection, cf. Eq. (4.7)),
   `Papers.arxiv_2508_16346.dissect_six_five_schurOverpartitionSeries_three`.
-- `Papers.arxiv_2508_16346.dissect_twelve_seven_schurOverpartitionSeries_three` (`\eqref{eq2}`),
-  `Papers.arxiv_2508_16346.dissect_twelve_eleven_schurOverpartitionSeries_three` (`\eqref{eq3}`),
+- `Papers.arxiv_2508_16346.dissect_twelve_seven_schurOverpartitionSeries_three` (Eq. (1.4)),
+  `Papers.arxiv_2508_16346.dissect_twelve_eleven_schurOverpartitionSeries_three` (Eq. (1.5)),
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_twelve_mul_add_seven`,
   `Papers.arxiv_2508_16346.schurOverpartitionCount_three_twelve_mul_add_eleven`.
-- `Papers.arxiv_2508_16346.schurOverpartitionSeries_three_mul_expand_eq` (`\eqref{tsp31}`),
+- `Papers.arxiv_2508_16346.schurOverpartitionSeries_three_mul_expand_eq` (Eq. (4.1)),
   `Papers.arxiv_2508_16346.dissect_three_zero_schurOverpartitionSeries_three_mul`
-  (repaired `\eqref{tsp3n}`),
+  (repaired Eq. (1.6)),
   `Papers.arxiv_2508_16346.dissect_three_one_schurOverpartitionSeries_three_mul`
-  (`\eqref{tsp3n1}`),
+  (Eq. (1.7)),
   `Papers.arxiv_2508_16346.dissect_three_two_schurOverpartitionSeries_three_mul`
-  (`\eqref{tsp3n2}`),
+  (Eq. (1.8)),
   `Papers.arxiv_2508_16346.tm1_literal_false`.
 
 ## Source correspondence
 
-- `t-_Schur_Overpartions.tex`: Section 1 (`lem:nadji-ahmia`,
-  lines 125–132; Theorem `tm1`, lines 145–160) and Section 4 (lines 569–581, 769–781).
+- `t-_Schur_Overpartions.tex`: Section 1 (Lemma 1.1,
+  lines 125–132; Theorem 1.1, lines 145–160) and Section 4 (lines 569–581, 769–781).
 
 ## Formalization Notes
 
-- `\eqref{tsp3n}` (line 147) prints a spurious $f_4$ in the first numerator
+- Eq. (1.6) (line 147) prints a spurious $f_4$ in the first numerator
   (`tm1_literal_false` shows mismatch at $\ell = 1$, $n = 4$, coefficient $22 \ne 21$).
   Repaired in `dissect_three_zero_schurOverpartitionSeries_three_mul`.
 -/
@@ -147,7 +148,7 @@ theorem dissect_dissect {R : Type*} [Semiring R] (a b r s : ℕ) (f : R⟦X⟧) 
   rw [PowerSeries.coeff_dissect, PowerSeries.coeff_dissect, PowerSeries.coeff_dissect,
     show b * (a * n + r) + s = b * a * n + (b * r + s) by ring]
 
-/-! ### `2`- and `6`-Dissections of $\overline{S_3}(n)$ (`s31`, `s32`, `eq1`) -/
+/-! ### `2`- and `6`-Dissections of $\overline{S_3}(n)$ (Eqs. (4.38)–(4.39)) -/
 
 section DissectionsS3
 
@@ -201,7 +202,7 @@ theorem schurOverpartitionSeries_three_two_dissect (R : Type*) [CommRing R] :
     refine mul_inv_mul_mul_inv (hu4.mul (hu6.pow 3)) ((hu2.pow 4).mul hu12) (hu2.mul hu6) ?_
     ring
 
-/-- Even `2`-dissection `\eqref{s31}` of `\overline{S_3}`:
+/-- Even `2`-dissection Eq. (4.38) of `\overline{S_3}`:
 `dissect 2 0 (S_3) = f_2^3 f_6^3 (f_1^2 f_3^2 f_4 f_{12})^{-1}`. -/
 theorem dissect_two_zero_schurOverpartitionSeries_three (R : Type*) [CommRing R] :
     dissect 2 0 (schurOverpartitionSeries 3 R) =
@@ -238,7 +239,7 @@ theorem dissect_two_zero_schurOverpartitionSeries_three (R : Type*) [CommRing R]
     ring
   exact PowerSeries.dissect_two_zero_of_eq heq
 
-/-- Odd `2`-dissection `\eqref{s32}` of `\overline{S_3}`:
+/-- Odd `2`-dissection Eq. (4.39) of `\overline{S_3}`:
 `dissect 2 1 (S_3) = 2 f_4 f_{12} (f_1 f_3)^{-1}`. -/
 theorem dissect_two_one_schurOverpartitionSeries_three (R : Type*) [CommRing R] :
     dissect 2 1 (schurOverpartitionSeries 3 R) =
@@ -372,7 +373,7 @@ theorem dissect_six_one_schurOverpartitionSeries_three (R : Type*) [CommRing R] 
   exact PowerSeries.dissect_three_zero_of_eq
     (dissect_two_one_schurOverpartitionSeries_three_eq_three_dissect R)
 
-/-- Exact `(6, 3)`-dissection of `\overline{S_3}` (`\eqref{eq1}`):
+/-- Exact `(6, 3)`-dissection of `\overline{S_3}` ((6, 3)-dissection, cf. Eq. (4.7)):
 `dissect 6 3 (S_3) = 2 f_2^2 f_3^3 f_4 f_{12} (f_1^5 f_6^2)^{-1}`. -/
 theorem dissect_six_three_schurOverpartitionSeries_three (R : Type*) [CommRing R] :
     dissect 6 3 (schurOverpartitionSeries 3 R) =
@@ -403,11 +404,11 @@ theorem dissect_six_five_schurOverpartitionSeries_three (R : Type*) [CommRing R]
 
 end DissectionsS3
 
-/-! ### Lemma `lem:nadji-ahmia` (`\eqref{eq2}` and `\eqref{eq3}`, lines 125–132) -/
+/-! ### Lemma 1.1 (Eq. (1.4) and Eq. (1.5), lines 125–132) -/
 
 section NadjiAhmia
 
-/-- Lemma `lem:nadji-ahmia`, `\eqref{eq2}`:
+/-- Lemma 1.1, Eq. (1.4):
 `dissect 12 7 (S_3) = 8 f_2^4 f_3^4 f_4^4 (f_1^{10} f_6^2)^{-1}`. -/
 theorem dissect_twelve_seven_schurOverpartitionSeries_three (R : Type*) [CommRing R] :
     dissect 12 7 (schurOverpartitionSeries 3 R) =
@@ -458,7 +459,7 @@ theorem dissect_twelve_seven_schurOverpartitionSeries_three (R : Type*) [CommRin
         Ring.inverse (pentagonalSeries R ^ 10 * pser R 6 ^ 2) by ring]
   exact mul_inv_mul_mul_inv hu6 hu10 (hu10.mul hu6) (by ring)
 
-/-- Lemma `lem:nadji-ahmia`, `\eqref{eq3}`:
+/-- Lemma 1.1, Eq. (1.5):
 `dissect 12 11 (S_3) = 16 f_2^3 f_3 f_4^4 f_6 f_1^{-9}`. -/
 theorem dissect_twelve_eleven_schurOverpartitionSeries_three (R : Type*) [CommRing R] :
     dissect 12 11 (schurOverpartitionSeries 3 R) =
@@ -497,7 +498,7 @@ theorem dissect_twelve_eleven_schurOverpartitionSeries_three (R : Type*) [CommRi
         Ring.inverse (pentagonalSeries R ^ 9) by ring]
   exact mul_inv_eq_mul_inv (hu1.pow 10) (hu1.pow 9) (by ring)
 
-/-- Integer coefficient identity for `\eqref{eq2}`:
+/-- Integer coefficient identity for Eq. (1.4):
 `\overline{S_3}(12n + 7) = 8 [q^n] f_2^4 f_3^4 f_4^4 (f_1^{10} f_6^2)^{-1}`. -/
 theorem schurOverpartitionCount_three_twelve_mul_add_seven (n : ℕ) :
     (schurOverpartitionCount 3 (12 * n + 7) : ℤ) =
@@ -512,7 +513,7 @@ theorem schurOverpartitionCount_three_twelve_mul_add_seven (n : ℕ) :
     show (8 : ℤ⟦X⟧) = C 8 by rfl, PowerSeries.coeff_C_mul] at h
   exact h
 
-/-- Integer coefficient identity for `\eqref{eq3}`:
+/-- Integer coefficient identity for Eq. (1.5):
 `\overline{S_3}(12n + 11) = 16 [q^n] f_2^3 f_3 f_4^4 f_6 f_1^{-9}`. -/
 theorem schurOverpartitionCount_three_twelve_mul_add_eleven (n : ℕ) :
     (schurOverpartitionCount 3 (12 * n + 11) : ℤ) =
@@ -529,11 +530,11 @@ theorem schurOverpartitionCount_three_twelve_mul_add_eleven (n : ℕ) :
 
 end NadjiAhmia
 
-/-! ### Theorem `tm1` (`\eqref{tsp31}`–`\eqref{tsp3n2}`) and Literal Erratum Witness -/
+/-! ### Theorem 1.1 (Eq. (4.1)–Eq. (1.8)) and Literal Discrepancy Witness -/
 
 section TheoremTm1
 
-/-- `3`-dissection product identity `\eqref{tsp31}` (Section 4, lines 574–579) for
+/-- `3`-dissection product identity Eq. (4.1) (Section 4, lines 574–579) for
 `\overline{S_{3\ell}}` with `\ell` odd. -/
 theorem schurOverpartitionSeries_three_mul_expand_eq {l : ℕ} (hl_odd : Odd l)
     (R : Type*) [CommRing R] :
@@ -755,7 +756,7 @@ private lemma schurOverpartitionSeries_three_mul_eq_three_dissect {l : ℕ} (hl_
       simp only [map_sub, map_mul, map_ofNat, PowerSeries.expand_X]; ring]
   rw [h0a, h0b', h1a, h1b', h2a, h2b]
 
-/-- Repaired `\eqref{tsp3n}` (Theorem `tm1`, dropping the spurious `f_4` in the first numerator):
+/-- Repaired Eq. (1.6) (Theorem 1.1, dropping the spurious `f_4` in the first numerator):
 `dissect 3 0 (S_{3\ell}) = f_2^4 f_3^6 f_\ell^2 f_{4\ell} (f_1^8 f_6 f_{12} f_{2\ell}^3)^{-1}`
 `- 4 X f_2^4 f_3^3 f_{12}^2 f_\ell^2 f_{4\ell} (f_1^7 f_4 f_6 f_{2\ell}^3)^{-1}`. -/
 theorem dissect_three_zero_schurOverpartitionSeries_three_mul {l : ℕ} (hl_odd : Odd l)
@@ -783,7 +784,7 @@ theorem dissect_three_zero_schurOverpartitionSeries_three_mul {l : ℕ} (hl_odd 
   PowerSeries.dissect_three_zero_of_eq
     (schurOverpartitionSeries_three_mul_eq_three_dissect hl_odd R)
 
-/-- `\eqref{tsp3n1}` (Theorem `tm1`):
+/-- Eq. (1.7) (Theorem 1.1):
 `dissect 3 1 (S_{3\ell}) = 2 f_2^3 f_3^3 f_6^2 f_\ell^2 f_{4\ell} (f_1^7 f_{2\ell}^3 f_{12})^{-1}`
 `- 8 X f_2^3 f_6^2 f_{12}^2 f_\ell^2 f_{4\ell} (f_1^6 f_4 f_{2\ell}^3)^{-1}`. -/
 theorem dissect_three_one_schurOverpartitionSeries_three_mul {l : ℕ} (hl_odd : Odd l)
@@ -809,7 +810,7 @@ theorem dissect_three_one_schurOverpartitionSeries_three_mul {l : ℕ} (hl_odd :
   PowerSeries.dissect_three_one_of_eq
     (schurOverpartitionSeries_three_mul_eq_three_dissect hl_odd R)
 
-/-- `\eqref{tsp3n2}` (Theorem `tm1`):
+/-- Eq. (1.8) (Theorem 1.1):
 `dissect 3 2 (S_{3\ell}) = 4 f_2^2 f_6^5 f_\ell^2 f_{4\ell} (f_1^6 f_{2\ell}^3 f_{12})^{-1}`
 `- 2 f_2^5 f_3^6 f_{12}^2 f_\ell^2 f_{4\ell} (f_1^8 f_6^4 f_4 f_{2\ell}^3)^{-1}`. -/
 theorem dissect_three_two_schurOverpartitionSeries_three_mul {l : ℕ} (hl_odd : Odd l)
@@ -835,7 +836,7 @@ theorem dissect_three_two_schurOverpartitionSeries_three_mul {l : ℕ} (hl_odd :
   PowerSeries.dissect_three_two_of_eq
     (schurOverpartitionSeries_three_mul_eq_three_dissect hl_odd R)
 
-/-- Counterexample showing the literal `\eqref{tsp3n}` (source line 147, with an extra `f_4` in
+/-- Counterexample showing the literal Eq. (1.6) (source line 147, with an extra `f_4` in
 the first numerator) fails at `\ell = 1`, `n = 4` (`\overline{S_3}(12) = 22 ≠ 21`, coefficient
 difference `-1`). -/
 theorem tm1_literal_false :

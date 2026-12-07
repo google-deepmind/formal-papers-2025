@@ -11,8 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2509_07387.StochasticEquiv
+public import Papers.arxiv_2509_07387.StochasticMeasureEquiv
 public import Papers.arxiv_2509_07387.RollingHorizon
 public import Papers.arxiv_2509_07387.LdrInfEquiv
+public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
@@ -30,9 +32,11 @@ intended-domain non-vacuity witnesses for Section 3–4 main results in
    `0 ≤ emergencyUnitCost + cancelAdjUnitCost` in `prop_reformulation_policy_le` and
    `prop_reformulation_inf_eq`.
 2. **State transition and DP / rolling-horizon witnesses** (`twoHospital_state_witness`,
-   `dp_and_rollingSubhorizon_witness`): concrete 2-hospital, 2-day and 2-scenario witnesses
-   inhabiting all hypotheses of `staffingImbalance_eq_state_form`,
-   `plannedCost_add_dpRec_zero_eq_sInf_stochasticObj`, and
+   `dp_and_rollingSubhorizon_witness`, `continuous_measure_dp_witness`): concrete 2-hospital,
+   2-day discrete and non-atomic continuous probability-space witnesses inhabiting all hypotheses
+   of `staffingImbalance_eq_state_form`, `plannedCost_add_dpRec_zero_eq_sInf_stochasticObj`,
+   `plannedCost_add_dpRecMeasure_zero_eq_sInf_stochasticObjMeasure`,
+   `sInf_dpMeasure_outer_eq_sInf_stochasticObjMeasure`, and
    `rollingSubhorizon_global_deployFeasible` (including discarded infeasible future recourse).
 3. **SRO & LDR LP positive-radius witnesses** (`ldr_lp_positive_slope_witness`,
    `sro_twoHospital_witness`): nontrivial `ε = 1 > 0` witnesses with nonzero planned transfers,
@@ -46,12 +50,13 @@ intended-domain non-vacuity witnesses for Section 3–4 main results in
 - `Papers.arxiv_2509_07387.twoHospital_state_witness`,
   `Papers.arxiv_2509_07387.ldr_lp_positive_slope_witness`,
   `Papers.arxiv_2509_07387.sro_twoHospital_witness`,
-  `Papers.arxiv_2509_07387.dp_and_rollingSubhorizon_witness`.
+  `Papers.arxiv_2509_07387.dp_and_rollingSubhorizon_witness`,
+  `Papers.arxiv_2509_07387.continuous_measure_dp_witness`.
 
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -369,6 +374,79 @@ theorem dp_and_rollingSubhorizon_witness :
     · simp only [activeOut_def, activeWindow_def, Finset.sum_filter, bSub, spec]
       fin_cases t <;> fin_cases i <;> simp [Fin.sum_univ_two] <;> norm_num
   · exact plannedCost_add_dpRec_zero_eq_sInf_stochasticObj spec hω hK a w hw hwsum ξ
+
+/-- Joint non-vacuity witness on a **continuous probability space with null singletons**
+`P = Measure.volume.restrict (Set.Icc (0 : ℝ) 1)` (`NullSingletonClass P`,
+`IsProbabilityMeasure P`) with a measurable time-correlated demand process
+`ξ : ℝ → DemandMatrix 2 2`, inhabiting all hypotheses of the general probability-space
+DP-to-stochastic equivalences `plannedCost_add_dpRecMeasure_zero_eq_sInf_stochasticObjMeasure`
+and `sInf_dpMeasure_outer_eq_sInf_stochasticObjMeasure`. -/
+theorem continuous_measure_dp_witness :
+    let spec : NetworkSpec 2 2 :=
+      ⟨![10, 5], fun _ _ ↦ 2, 1, fun _ _ ↦ 1.2, fun _ ↦ 1.6, 0.05, fun _ _ ↦ 15⟩
+    let P : MeasureTheory.Measure ℝ := MeasureTheory.volume.restrict (Set.Icc (0 : ℝ) 1)
+    let ξ : ℝ → DemandMatrix 2 2 := fun ω t i ↦
+      if t = 0 then 4 + min (max ω 0) 1
+      else (if i = 1 then 8 + 2 * min (max ω 0) 1 else 4)
+    let a : TransferSchedule 2 2 := fun t i j ↦ if t = 0 ∧ i = 0 ∧ j = 1 then 2 else 0
+    ∃ (_ : MeasureTheory.NullSingletonClass P) (hProb : MeasureTheory.IsProbabilityMeasure P),
+      (∀ i, 0 ≤ spec.capacity i) ∧
+      (∀ i j, 1 ≤ spec.minStay i j) ∧
+      Measurable ξ ∧
+      (∀ (t : Fin 2) (i : Fin 2), MeasureTheory.Integrable (fun ω ↦ ξ ω t i) P) ∧
+      sInf {v : ℝ | ∃ π : DemandMatrix 2 2 → TransferSchedule 2 2,
+        IsPolicyFeasible spec (Set.range ξ) π ∧ Measurable π ∧
+        v = stochasticObjMeasure P spec ξ a π} =
+        plannedCost spec a + @dpRecMeasure 2 2 ℝ _ P hProb spec a ξ 0 0 0 ∧
+      sInf {v : ℝ | ∃ b₀ : TransferSchedule 2 2,
+        IsPlannedFeasible spec b₀ ∧
+        v = plannedCost spec b₀ + @dpRecMeasure 2 2 ℝ _ P hProb spec b₀ ξ 0 0 0} =
+      sInf {v : ℝ | ∃ (b₀ : TransferSchedule 2 2) (π : DemandMatrix 2 2 → TransferSchedule 2 2),
+        IsPlannedFeasible spec b₀ ∧ IsPolicyFeasible spec (Set.range ξ) π ∧ Measurable π ∧
+        v = stochasticObjMeasure P spec ξ b₀ π} := by
+  intro spec P ξ a
+  have hNo : MeasureTheory.NullSingletonClass P := inferInstance
+  have hProb : MeasureTheory.IsProbabilityMeasure P := by
+    refine ⟨?_⟩
+    rw [MeasureTheory.Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Icc]
+    simp
+  have hK : ∀ i, 0 ≤ spec.capacity i := fun i ↦ by fin_cases i <;> norm_num [spec]
+  have hω : ∀ i j, 1 ≤ spec.minStay i j := fun _ _ ↦ by norm_num [spec]
+  have hunitMeas : Measurable (fun ω : ℝ ↦ min (max ω 0) 1) :=
+    (measurable_id.max measurable_const).min measurable_const
+  have hξm : Measurable ξ := by
+    rw [measurable_pi_iff]
+    intro t
+    rw [measurable_pi_iff]
+    intro i
+    fin_cases t <;> fin_cases i
+    · exact measurable_const.add hunitMeas
+    · exact measurable_const.add hunitMeas
+    · exact measurable_const
+    · exact measurable_const.add (measurable_const.mul hunitMeas)
+  have hξInt : ∀ (t : Fin 2) (i : Fin 2), MeasureTheory.Integrable (fun ω ↦ ξ ω t i) P := by
+    intro t i
+    have hcoord_meas : Measurable (fun ω ↦ ξ ω t i) :=
+      (measurable_pi_apply i).comp ((measurable_pi_apply t).comp hξm)
+    refine ⟨hcoord_meas.aestronglyMeasurable, ?_⟩
+    have hbd : ∀ ω, ‖ξ ω t i‖ₑ ≤ ENNReal.ofReal 10 := by
+      intro ω
+      rw [Real.eNorm_eq_ofReal_abs]
+      refine ENNReal.ofReal_le_ofReal ?_
+      have h0 : 0 ≤ min (max ω 0) 1 := le_min (le_max_right _ _) zero_le_one
+      have h1 : min (max ω 0) 1 ≤ 1 := min_le_right _ _
+      dsimp [ξ]
+      split_ifs <;> rw [abs_le] <;> constructor <;> linarith
+    have hint_le : ∫⁻ ω, ‖ξ ω t i‖ₑ ∂P ≤ ∫⁻ _, ENNReal.ofReal 10 ∂P :=
+      MeasureTheory.lintegral_mono hbd
+    refine hint_le.trans_lt ?_
+    rw [MeasureTheory.lintegral_const, hProb.measure_univ, mul_one]
+    exact ENNReal.ofReal_lt_top
+  refine ⟨hNo, hProb, hK, hω, hξm, hξInt, ?_, ?_⟩
+  · exact @plannedCost_add_dpRecMeasure_zero_eq_sInf_stochasticObjMeasure
+      2 2 ℝ _ P hProb spec hω hK a ξ hξm hξInt
+  · exact @sInf_dpMeasure_outer_eq_sInf_stochasticObjMeasure
+      2 2 ℝ _ P hProb spec hω hK ξ hξm hξInt
 
 end SharpnessAndWitnesses
 

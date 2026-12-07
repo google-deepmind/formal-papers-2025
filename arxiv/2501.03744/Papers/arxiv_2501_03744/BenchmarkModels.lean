@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sezen Ece Kayacık, Beste Basciftci, Albert
    H. Schrotenboer, Iris F. A. Vis, Evrim Ursavas, "Hydrogen Network Expansion Planning
-   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v1),
+   considering the Chicken-and-egg Dilemma and Market Uncertainty", arXiv:2501.03744 (v2),
    https://arxiv.org/abs/2501.03744. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,8 +15,8 @@ public import Papers.arxiv_2501_03744.Algorithms
 /-!
 # Benders Decomposition, Out-of-Sample Evaluation, and Deterministic Model
 
-This module formalizes Sections 3.2, 4.2.2, and Appendix D of `arXiv:2501.03744v1` under standard
-Lean axioms, building on `Papers.arxiv-2501.03744.Algorithms`:
+This module formalizes Sections 3.2, 4.2.2, and Appendix D of `arXiv:2501.03744v2` under standard
+Lean axioms, building on `Papers.arxiv_2501_03744.Algorithms`:
 
 1. **Benders decomposition and C&CG dominance (Section 3.2)**:
    - `bendersCutRHS`, `IsBendersMasterFeasible`, `bendersMaster_lower_bound`,
@@ -37,17 +37,18 @@ Lean axioms, building on `Papers.arxiv-2501.03744.Algorithms`:
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.03744v1`:
-- Section 3.2: `(24)` Benders decomposition `(BMP)` (`\eqref{BendersCut}`).
-- Section 4.2.2: `(25)` Out-of-sample evaluation (`\eqref{model:simulation}`).
-- Appendix D: `\eqref{model:deterministic}`.
+Corresponds to `arXiv:2501.03744v2`:
+- Section 3.2: `(24a)`–`(24b)` Benders decomposition `(BMP)`.
+- Section 4.2.2: `(25)` Out-of-sample evaluation.
+- Appendix D: `(34a)`–`(34i)` Decision-dependent deterministic formulation.
 
 ## Formalization Notes
 
-None.
+See `README.md#formalization-notes` regarding the `(24b)` cumulative-capacity summation limit and
+Appendix D `(34c)` period index.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set
 open scoped BigOperators Matrix
@@ -75,7 +76,7 @@ lemma bendersCutRHS_def {Supply Port Demand : Type*}
     bendersCutRHS P ξ_star y β₁ β₂ ν_star ψ_star =
       ∑ t : Fin T, ((∑ i : Supply, -(cumCapacity y i t) * ν_star i t) +
         ∑ j : Demand, (ξ_star j t * ψ_star j t - P.revenue j t * ξ_star j t -
-          (β₁ j t - β₂ j t) * ξ_star j t)) := rfl
+          (β₁ j t - β₂ j t) * ξ_star j t)) := by rfl
 
 lemma bendersCutRHS_eq_dualSubproblemObj_sub {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Demand] {T : ℕ}
@@ -85,9 +86,9 @@ lemma bendersCutRHS_eq_dualSubproblemObj_sub {Supply Port Demand : Type*}
     bendersCutRHS P ξ_star y β₁ β₂ ν_star ψ_star =
       dualSubproblemObj P y ξ_star ν_star ψ_star -
         ∑ t : Fin T, ∑ j : Demand, (β₁ j t - β₂ j t) * ξ_star j t := by
-  rw [bendersCutRHS_def, dualSubproblemObj_def, ← Finset.sum_sub_distrib]
+  rw [bendersCutRHS_def P, dualSubproblemObj_def P, ← Finset.sum_sub_distrib]
   refine Finset.sum_congr rfl fun t _ ↦ ?_
-  rw [periodDualSubproblemObj_def, add_sub_assoc]
+  rw [periodDualSubproblemObj_def P, add_sub_assoc]
   congr 1
   simp_rw [sub_eq_add_neg, Finset.sum_add_distrib, ← Finset.sum_neg_distrib]
 
@@ -122,7 +123,7 @@ lemma isBendersMasterFeasible_def {Supply Port Demand Idx : Type*} {T : ℕ}
       (∀ j t, 0 ≤ β₂ j t ∧ β₂ j t ≤ validBetaBound P t) ∧
       IsMcCormickFeasible (validBetaBoundFn P) (validBetaBoundFn P) x β₁ β₂ Φ₁ Φ₂ ∧
       ∀ k ∈ Θ, IsDualSubproblemFeasible P (ν_Θ k) (τ_Θ k) (η_Θ k) (ψ_Θ k) ∧
-        bendersCutRHS P (ξ_Θ k) y β₁ β₂ (ν_Θ k) (ψ_Θ k) ≤ α) := rfl
+        bendersCutRHS P (ξ_Θ k) y β₁ β₂ (ν_Θ k) (ψ_Θ k) ≤ α) := by rfl
 
 @[simp, grind =]
 lemma isBendersMasterFeasible_iff {Supply Port Demand Idx : Type*} {T : ℕ}
@@ -152,8 +153,9 @@ theorem isBendersMasterFeasible_mono {Supply Port Demand Idx : Type*} {T : ℕ}
     {x y : Supply → Fin T → ℝ} {α : ℝ} {β₁ β₂ : Demand → Fin T → ℝ}
     {Φ₁ Φ₂ : Supply → Demand → Fin T → ℝ}
     (hf : IsBendersMasterFeasible P Θ₂ ξ_Θ ν_Θ τ_Θ η_Θ ψ_Θ x y α β₁ β₂ Φ₁ Φ₂) :
-    IsBendersMasterFeasible P Θ₁ ξ_Θ ν_Θ τ_Θ η_Θ ψ_Θ x y α β₁ β₂ Φ₁ Φ₂ :=
-  ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1, fun k hk ↦ hf.2.2.2.2 k (hsub hk)⟩
+    IsBendersMasterFeasible P Θ₁ ξ_Θ ν_Θ τ_Θ η_Θ ψ_Θ x y α β₁ β₂ Φ₁ Φ₂ := by
+  rw [isBendersMasterFeasible_iff] at hf ⊢
+  exact ⟨hf.1, hf.2.1, hf.2.2.1, hf.2.2.2.1, fun k hk ↦ hf.2.2.2.2 k (hsub hk)⟩
 
 /-- Benders lower-bound validity: every robust-feasible `(x, y)` extends to a Benders master
 feasible point over any family of dual-feasible cuts `(ξ_Θ k, ν_Θ k, τ_Θ k, η_Θ k, ψ_Θ k)` with
@@ -175,9 +177,11 @@ theorem bendersMaster_lower_bound {Supply Port Demand Idx : Type*}
         robustObjective P (fun x _ ↦ unboundedLocMoment barMu lamL x) x y := by
   obtain ⟨α, β₁, β₂, Φ₁, Φ₂, hdual, hb1, hb2, hmc, hobj_eq⟩ :=
     exists_ccg_dual_witness hP barMu lamL hfeas hne
-  refine ⟨α, β₁, β₂, Φ₁, Φ₂, ⟨hfeas, hb1, hb2, hmc, fun k hk ↦ ⟨hΘ_dual k hk, ?_⟩⟩, hobj_eq⟩
+  refine ⟨α, β₁, β₂, Φ₁, Φ₂,
+    isBendersMasterFeasible_iff.mpr ⟨hfeas, hb1, hb2, hmc, fun k hk ↦ ⟨hΘ_dual k hk, ?_⟩⟩,
+    hobj_eq⟩
   have hξ_nn : ∀ j t, 0 ≤ ξ_Θ k j t :=
-    fun j t ↦ (hP.demandLow_nonneg j t).trans (hΘ_supp k hk j t).1
+    fun j t ↦ (hP.demandLow_nonneg j t).trans (mem_demandSupport_iff.mp (hΘ_supp k hk) j t).1
   obtain ⟨hk_h, hk_z, hk_v, hf_k, heq_k⟩ :=
     exists_feasible_recourseValue_eq P hfeas.y_nonneg hξ_nn
   have hweak_lp : dualSubproblemObj P y (ξ_Θ k) (ν_Θ k) (ψ_Θ k) ≤ recourseValue P y (ξ_Θ k) := by
@@ -186,7 +190,7 @@ theorem bendersMaster_lower_bound {Supply Port Demand Idx : Type*}
       (isSubproblemFeasible_iff_forall_period.mp hf_k t)
       (isDualSubproblemFeasible_iff_forall_period.mp (hΘ_dual k hk) t)
   rw [bendersCutRHS_eq_dualSubproblemObj_sub]
-  linarith [hdual.2.2 (ξ_Θ k) (hΘ_supp k hk)]
+  linarith [(isMomentDualFeasible_iff.mp hdual).2.2 (ξ_Θ k) (hΘ_supp k hk)]
 
 /-- C&CG dominates Benders: for any shared scenario set `S'` and any dual-feasible cut
 multipliers `(ν_S k, τ_S k, η_S k, ψ_S k)` at `ξ_S k`, every C&CG master feasible tuple
@@ -205,17 +209,19 @@ theorem isBendersMasterFeasible_of_isCCGMasterFeasible {Supply Port Demand Idx :
     {v : Idx → Port → Fin T → ℝ}
     (hccg : IsCCGMasterFeasible P S' ξ_S x y α β₁ β₂ Φ₁ Φ₂ h z v) :
     IsBendersMasterFeasible P S' ξ_S ν_S τ_S η_S ψ_S x y α β₁ β₂ Φ₁ Φ₂ := by
-  refine ⟨hccg.1, hccg.2.1, hccg.2.2.1, hccg.2.2.2.1, fun k hk ↦ ⟨h_dual k hk, ?_⟩⟩
+  rcases isCCGMasterFeasible_iff.mp hccg with ⟨hf, hb1, hb2, hmc, hrec⟩
+  refine isBendersMasterFeasible_iff.mpr ⟨hf, hb1, hb2, hmc, fun k hk ↦ ⟨h_dual k hk, ?_⟩⟩
+  have hk_rec := isDiscreteRecourseFeasible_iff.mp hrec k hk
   have hweak : dualSubproblemObj P y (ξ_S k) (ν_S k) (ψ_S k) ≤
       subproblemObj P (ξ_S k) (h k) (z k) (v k) := by
     rw [dualSubproblemObj_def, subproblemObj_eq_sum_periodSubproblemObj]
     exact Finset.sum_le_sum fun t _ ↦ periodDualSubproblemObj_le_periodSubproblemObj P
-      (isSubproblemFeasible_iff_forall_period.mp (hccg.2.2.2.2 k hk).1 t)
+      (isSubproblemFeasible_iff_forall_period.mp hk_rec.1 t)
       (isDualSubproblemFeasible_iff_forall_period.mp (h_dual k hk) t)
   rw [bendersCutRHS_eq_dualSubproblemObj_sub]
-  linarith [(hccg.2.2.2.2 k hk).2]
+  linarith [hk_rec.2]
 
-/-! ### 2. Out-of-Sample Evaluation Model (Section 4.2.2, `\eqref{model:simulation}`) -/
+/-! ### 2. Out-of-Sample Evaluation Model (Section 4.2.2, (25)) -/
 
 /-- Scenario-indexed operational feasibility for out-of-sample simulation evaluation over scenario
 index set `Ω` with realizations `d`. -/
@@ -234,7 +240,7 @@ lemma isOutOfSampleFeasible_def {Supply Port Demand Idx : Type*}
     (z : Idx → NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ)
     (v : Idx → Port → Fin T → ℝ) :
     IsOutOfSampleFeasible Ω d y_hat h z v =
-      (∀ ω ∈ Ω, IsSubproblemFeasible y_hat (d ω) (h ω) (z ω) (v ω)) := rfl
+      (∀ ω ∈ Ω, IsSubproblemFeasible y_hat (d ω) (h ω) (z ω) (v ω)) := by rfl
 
 @[simp, grind =]
 lemma isOutOfSampleFeasible_iff {Supply Port Demand Idx : Type*}
@@ -269,7 +275,7 @@ lemma outOfSampleObj_def {Supply Port Demand Idx : Type*}
     (v : Idx → Port → Fin T → ℝ) :
     outOfSampleObj P Ω p d x_hat y_hat h z v =
       firstStageCost P x_hat y_hat +
-        ∑ ω ∈ Ω, p ω * subproblemObj P (d ω) (h ω) (z ω) (v ω) := rfl
+        ∑ ω ∈ Ω, p ω * subproblemObj P (d ω) (h ω) (z ω) (v ω) := by rfl
 
 /-- Attainment and scenario separability of the out-of-sample evaluation model: when `y_hat ≥ 0`,
 `d ω ≥ 0`, and `p ω ≥ 0`, the minimum over all feasible operational trajectories `(h, z, v)` is
@@ -337,7 +343,7 @@ lemma isDeterministicFeasible_def {Supply Port Demand : Type*}
     (v : Port → Fin T → ℝ) :
     IsDeterministicFeasible P barMu lamL x y h z v =
       (IsFirstStageFeasible P x y ∧
-        IsSubproblemFeasible y (unboundedLocMoment barMu lamL x) h z v) := rfl
+        IsSubproblemFeasible y (unboundedLocMoment barMu lamL x) h z v) := by rfl
 
 @[simp, grind =]
 lemma isDeterministicFeasible_iff {Supply Port Demand : Type*}
@@ -372,7 +378,7 @@ lemma deterministicObj_def {Supply Port Demand : Type*}
     (z : NetworkNode Supply Port Demand → NetworkNode Supply Port Demand → Fin T → ℝ)
     (v : Port → Fin T → ℝ) :
     deterministicObj P barMu lamL x y h z v =
-      firstStageCost P x y + subproblemObj P (unboundedLocMoment barMu lamL x) h z v := rfl
+      firstStageCost P x y + subproblemObj P (unboundedLocMoment barMu lamL x) h z v := by rfl
 
 private lemma continuousOn_deterministicObj {Supply Port Demand : Type*}
     [Fintype Supply] [Fintype Port] [Fintype Demand] [Nonempty Port] {T : ℕ}
@@ -392,10 +398,14 @@ private lemma continuousOn_deterministicObj {Supply Port Demand : Type*}
               unboundedLocMoment barMu lamL p₂.1 j t|) := by
     obtain ⟨L, hL_nn, hL⟩ := exists_lipschitz_recourseValue_pair P
     refine ⟨L, hL_nn, fun ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ hf₁ hf₂ ↦ hL hf₁.y_nonneg hf₂.y_nonneg ?_ ?_⟩
-    · exact fun j t ↦ mul_nonneg (hbarMu j t) (add_nonneg zero_le_one
-        (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hlam i j) (hf₁.x_nonneg i t)))
-    · exact fun j t ↦ mul_nonneg (hbarMu j t) (add_nonneg zero_le_one
-        (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hlam i j) (hf₂.x_nonneg i t)))
+    · exact fun j t ↦ by
+        rw [unboundedLocMoment_apply]
+        exact mul_nonneg (hbarMu j t) (add_nonneg zero_le_one
+          (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hlam i j) (hf₁.x_nonneg i t)))
+    · exact fun j t ↦ by
+        rw [unboundedLocMoment_apply]
+        exact mul_nonneg (hbarMu j t) (add_nonneg zero_le_one
+          (Finset.sum_nonneg fun i _ ↦ mul_nonneg (hlam i j) (hf₂.x_nonneg i t)))
   obtain ⟨L, hL_nn, hLip_eq⟩ := hLip
   have hcont_rec : ContinuousOn (fun p : (Supply → Fin T → ℝ) × (Supply → Fin T → ℝ) ↦
       recourseValue P p.2 (unboundedLocMoment barMu lamL p.1))
@@ -489,19 +499,21 @@ theorem exists_isLeast_deterministicObj {Supply Port Demand : Type*}
     fun p ↦ firstStageCost P p.1 p.2 + recourseValue P p.2 (unboundedLocMoment barMu lamL p.1)
   have hg_cont : ContinuousOn g S := continuousOn_deterministicObj P barMu lamL hbarMu hlam
   obtain ⟨⟨x_star, y_star⟩, hfeas_star, hmin⟩ := hS_comp.exists_isMinOn hS_ne hg_cont
-  have hm_nn : ∀ j t, 0 ≤ unboundedLocMoment barMu lamL x_star j t := fun j t ↦
-    mul_nonneg (hbarMu j t) (add_nonneg zero_le_one (Finset.sum_nonneg fun i _ ↦
+  have hm_nn : ∀ j t, 0 ≤ unboundedLocMoment barMu lamL x_star j t := fun j t ↦ by
+    rw [unboundedLocMoment_apply]
+    exact mul_nonneg (hbarMu j t) (add_nonneg zero_le_one (Finset.sum_nonneg fun i _ ↦
       mul_nonneg (hlam i j) (hfeas_star.x_nonneg i t)))
   obtain ⟨h_star, z_star, v_star, hf_sub, heq_sub⟩ :=
     exists_feasible_recourseValue_eq P hfeas_star.y_nonneg hm_nn
-  refine ⟨x_star, y_star, h_star, z_star, v_star, ⟨hfeas_star, hf_sub⟩, ?_,
-    fun x' y' h' z' v' hf' ↦ ?_⟩
+  refine ⟨x_star, y_star, h_star, z_star, v_star,
+    isDeterministicFeasible_iff.mpr ⟨hfeas_star, hf_sub⟩, ?_, fun x' y' h' z' v' hf' ↦ ?_⟩
   · rw [deterministicObj_def, heq_sub]
   · rw [deterministicObj_def, deterministicObj_def, heq_sub]
-    have hle1 : g (x_star, y_star) ≤ g (x', y') := isMinOn_iff.mp hmin (x', y') hf'.1
+    have hf'_ := isDeterministicFeasible_iff.mp hf'
+    have hle1 : g (x_star, y_star) ≤ g (x', y') := isMinOn_iff.mp hmin (x', y') hf'_.1
     have hle2 : recourseValue P y' (unboundedLocMoment barMu lamL x') ≤
         subproblemObj P (unboundedLocMoment barMu lamL x') h' z' v' :=
-      recourseValue_le_of_feasible P hf'.2
+      recourseValue_le_of_feasible P hf'_.2
     dsimp [g] at hle1; linarith
 
 /-- Distributionally robust dominance over deterministic evaluation (`DET+DDU ≤ DRO+DDU`): whenever
@@ -545,6 +557,7 @@ theorem deterministic_eq_robustObjective_of_degenerate {Supply Port Demand : Typ
     firstStageCost P x y + recourseValue P y (unboundedLocMoment barMu lamL x) =
       robustObjective P (fun x _ ↦ unboundedLocMoment barMu lamL x) x y := by
   have h_supp : unboundedLocMoment barMu lamL x ∈ demandSupport P := by
+    rw [mem_demandSupport_iff]
     intro j t; rw [h_lo, h_hi]; exact ⟨le_rfl, le_rfl⟩
   refine le_antisymm (deterministic_le_robustObjective hP barMu lamL hfeas h_supp) ?_
   have hne : (ambiguitySet P (unboundedLocMoment barMu lamL x)).Nonempty := by
@@ -556,11 +569,11 @@ theorem deterministic_eq_robustObjective_of_degenerate {Supply Port Demand : Typ
   rw [robustObjective_apply, worstCaseExpectedCost_def]
   refine add_le_add_right (csSup_le (hne.image _) ?_) _
   rintro _ ⟨μ, hμ, rfl⟩
-  have hprob : IsProbabilityMeasure μ := hμ.1
+  obtain ⟨hprob, hsupp_ae, _⟩ := mem_ambiguitySet_iff.mp hμ
   have h_ae : ∀ᵐ ξ ∂μ, ξ = unboundedLocMoment barMu lamL x := by
-    refine (ae_iff.mpr hμ.2.1).mono fun ξ hξ ↦ ?_
+    refine (ae_iff.mpr hsupp_ae).mono fun ξ hξ ↦ ?_
     ext j t
-    obtain ⟨h1, h2⟩ := hξ j t
+    obtain ⟨h1, h2⟩ := mem_demandSupport_iff.mp hξ j t
     rw [h_lo] at h1; rw [h_hi] at h2
     exact le_antisymm h2 h1
   have hint_eq : ∫ ξ, recourseValue P y ξ ∂μ =

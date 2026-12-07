@@ -17,9 +17,8 @@ public import Papers.arxiv_2505_08491.TransposedConvolution
 
 Concrete seven-stage depth-3 (`L = 3`) 3D convolutional U-Net $\mathcal{U}_3$ instantiation with
 per-channel affine biases, trainable stride-2 3D transposed-convolutional upsampling, and zero-shot
-mesh resolution transfer from Section 4.2 (`\label{sec:unet}`, Fig. 3 `\label{fig:unet-arch}`,
-Table 1 `\label{tab:unet}`) and Section 5.6 (lines 760–868) of Dimola, Franco, and Zunino
-(`arXiv:2505.08491v1`):
+mesh resolution transfer from Section 4.2 (Fig. 3, Table 1) and Section 5.6 (lines 760–868)
+of Dimola, Franco, and Zunino (`arXiv:2505.08491v1`):
 
 1. **Seven-stage `2 → 32 → 64 → 128 → 128 → 64 → 32 → 1` depth-3 3D $\mathcal{U}_3$ hierarchy
    (`NeuralNetwork.relu`, `u3DecAct`, `u3ResGridShape`, `u3GridShape`, `u3EncChannels`,
@@ -41,6 +40,16 @@ Table 1 `\label{tab:unet}`) and Section 5.6 (lines 760–868) of Dimola, Franco,
    both transposed-convolutional upsampling stages for $4 \le N$
    (`exists_u3PrecondAtRes_coarse_bottleneck_active`).
 
+3. **Finite-dimensional $\mathbb{R}^t$ parameterization and Table 1 parameter schedule
+   (`U3ParamIndex`, `u3ActiveParamDim`, `u3Unpack`, `u3Pack`, `u3PrecondVecAtRes`,
+   `unetHypothesisSet_u3MultiLevelUNetAtRes_eq_range_vec`, `u3Table1ParamCounts`,
+   `u3Table1TotalParams`)**:
+   explicit finite-dimensional Euclidean parameterization $\theta \in \mathbb{R}^t$
+   (`t = u3ActiveParamDim`) realizing the exact same hypothesis set as `U3KernelTuple` via
+   `u3PrecondVecAtRes N θ := u3PrecondAtRes N (u3Unpack θ)`, together with the seven-row Table 1
+   channel/grid/parameter-count schedule (`1,091,929` total parameters) and exact $3^3 / 2^3$
+   kernel count identities for Stages 2–5.
+
 ## Main declarations
 
 - `continuous_neuralNetwork_relu`, `u3DecAct`, `continuous_u3DecAct`.
@@ -52,19 +61,31 @@ Table 1 `\label{tab:unet}`) and Section 5.6 (lines 760–868) of Dimola, Franco,
   `continuous_u3PrecondAtRes_theta`, `u3PrecondAtRes_zero_of_zero_bias`,
   `exists_u3PrecondAtRes_mem_unetHypothesisSet`, `exists_u3Precond_mem_unetHypothesisSet`,
   `exists_u3PrecondAtRes_coarse_bottleneck_active`.
+- `U3ParamIndex`, `u3ActiveParamDim`, `u3ActiveParamDim_eq`, `u3Unpack`, `u3Pack`,
+  `continuous_u3Unpack`, `continuous_u3Pack`, `u3PrecondVecAtRes`, `u3PrecondVec`,
+  `continuous_u3PrecondVecAtRes`, `continuous_u3PrecondVecAtRes_theta`,
+  `u3PrecondAtRes_u3Unpack_u3Pack`, `unetHypothesisSet_u3MultiLevelUNetAtRes_eq_range_vec`,
+  `exists_u3PrecondVecAtRes_mem_unetHypothesisSet`,
+  `exists_u3PrecondVecAtRes_coarse_bottleneck_active`.
+- `u3Table1InputChannels`, `u3Table1OutputChannels`, `u3Table1InputGridSide`,
+  `u3Table1OutputGridSide`, `u3Table1ParamCounts`, `u3Table1TotalParams`,
+  `u3Table1TotalParams_eq`.
 
 ## Source correspondence
 
 - `preprint.tex` (`arXiv:2505.08491v1`):
-  - Section 4.2 (`\label{sec:unet}`), Fig. 3 (`\label{fig:unet-arch}`), and Table 1
-    (`\label{tab:unet}`):
+  - Section 4.2, Fig. 3, and Table 1:
     `u3GridShape`, `u3EncChannels`, `u3OutChannels`, `u3DecAct`, `u3StagePoolAtRes`,
     `u3TransposedUpsampleAtRes`, `cubeStencil3D`, `transposedStencil3D`, `U3KernelTuple`,
-    `u3MultiLevelUNet`, `u3Precond`, `exists_u3Precond_mem_unetHypothesisSet`,
+    `u3MultiLevelUNet`, `u3Precond`, `U3ParamIndex`, `u3ActiveParamDim`, `u3PrecondVec`,
+    `unetHypothesisSet_u3MultiLevelUNetAtRes_eq_range_vec`, `u3Table1ParamCounts`,
+    `u3Table1TotalParams`, `exists_u3Precond_mem_unetHypothesisSet`,
     `exists_u3PrecondAtRes_coarse_bottleneck_active`.
   - Section 5.6 (lines 760–868, zero-shot deployment across $N \in \{21, 41, 81, 101\}$):
-    `u3ResGridShape`, `u3MultiLevelUNetAtRes`, `u3PrecondAtRes`, `continuous_u3PrecondAtRes`,
-    `continuous_u3PrecondAtRes_theta`, `exists_u3PrecondAtRes_mem_unetHypothesisSet`.
+    `u3ResGridShape`, `u3MultiLevelUNetAtRes`, `u3PrecondAtRes`, `u3PrecondVecAtRes`,
+    `continuous_u3PrecondAtRes`, `continuous_u3PrecondAtRes_theta`,
+    `continuous_u3PrecondVecAtRes`, `continuous_u3PrecondVecAtRes_theta`,
+    `exists_u3PrecondAtRes_mem_unetHypothesisSet`.
 -/
 
 public section
@@ -775,5 +796,463 @@ theorem exists_u3PrecondAtRes_coarse_bottleneck_active (N : ℕ) (hN : 4 ≤ N) 
     simp only [u3PrecondAtRes, MultiLevelUNet.toEuclidPrecond_def, Equiv.apply_symm_apply] at hk
     exact one_ne_zero (heval3.symm.trans hk)
 end ConcreteU3Architecture
+
+/-! ### 4. Finite-Dimensional $\mathbb{R}^t$ Parameterization and Table 1 Schedule -/
+
+section FiniteDimensionalParamAndTable1
+
+/-- Exact cardinality $3^3 = 27$ of the cubic 3D stencil `cubeStencil3D`. -/
+theorem cubeStencil3D_card : cubeStencil3D.card = 27 := by
+  simp only [cubeStencil3D, Fintype.card_piFinset, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin]
+  decide
+
+/-- Exact cardinality $3^3 = 27$ of the transposed-convolution 3D stencil `transposedStencil3D`. -/
+theorem transposedStencil3D_card : transposedStencil3D.card = 27 := by
+  simp only [transposedStencil3D, Fintype.card_piFinset, Finset.prod_const, Finset.card_univ,
+    Fintype.card_fin]
+  decide
+
+/-- Finite index type enumerating all active scalar trainable parameters (kernels on their
+$3 \times 3 \times 3$ stencils and per-channel biases) used by `u3MultiLevelUNetAtRes` at
+depth `L = 3`. -/
+abbrev U3ParamIndex : Type :=
+  (Fin (u3OutChannels 0) × Fin (u3EncChannels 0) × ↥cubeStencil3D) ⊕
+  Fin (u3OutChannels 0) ⊕
+  (Σ j : Fin 3, Fin (u3EncChannels j.1) × Fin (u3EncChannels (j.1 + 1)) × ↥cubeStencil3D) ⊕
+  (Σ j : Fin 3, Fin (u3EncChannels j.1)) ⊕
+  (Σ j : Fin 2, Fin (u3OutChannels j.1 + u3EncChannels j.1) ×
+    Fin (u3OutChannels j.1 + u3EncChannels j.1) × ↥transposedStencil3D) ⊕
+  (Σ j : Fin 2, Fin (u3OutChannels j.1 + u3EncChannels j.1)) ⊕
+  (Σ j : Fin 3, Fin (u3OutChannels (j.1 + 1)) ×
+    Fin (u3OutChannels j.1 + u3EncChannels j.1) × ↥cubeStencil3D) ⊕
+  (Σ j : Fin 3, Fin (u3OutChannels (j.1 + 1)))
+
+/-- Total finite-dimensional trainable parameter count $t$ for `u3MultiLevelUNetAtRes` at
+depth `L = 3`. -/
+def u3ActiveParamDim : ℕ := Fintype.card U3ParamIndex
+
+/-- Exact parameter count $t = 3{,}487{,}937$ for the active weights of `u3MultiLevelUNetAtRes`
+across its $3^3$ convolution and transposed-convolution stencils and channel biases. -/
+theorem u3ActiveParamDim_eq : u3ActiveParamDim = 3487937 := by
+  unfold u3ActiveParamDim U3ParamIndex
+  simp only [Fintype.card_sum, Fintype.card_prod, Fintype.card_sigma, Fintype.card_fin,
+    Fintype.card_coe, cubeStencil3D_card, transposedStencil3D_card, Fin.sum_univ_three,
+    Fin.sum_univ_two, Fin.coe_ofNat_eq_mod]
+  norm_num [u3OutChannels, u3EncChannels]
+
+/-- Canonical bijection between active parameter coordinates `U3ParamIndex` and
+`Fin u3ActiveParamDim`. -/
+noncomputable def u3ParamIndexEquiv : U3ParamIndex ≃ Fin u3ActiveParamDim :=
+  Fintype.equivFin U3ParamIndex
+
+/-- Map a finite-dimensional parameter vector `θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)` to a
+full `U3KernelTuple` by placing each active coordinate on its $3^3$ stencil and zero elsewhere. -/
+noncomputable def u3Unpack (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) : U3KernelTuple :=
+  let v : U3ParamIndex → ℝ := fun idx ↦ θ.ofLp (u3ParamIndexEquiv idx)
+  ((fun c c' q ↦ if hq : q ∈ cubeStencil3D then v (.inl (c, c', ⟨q, hq⟩)) else 0,
+    fun c ↦ v (.inr (.inl c))),
+   fun j ↦ if hj : j < 3 then
+      (fun c c' q ↦ if hq : q ∈ cubeStencil3D then
+          v (.inr (.inr (.inl ⟨⟨j, hj⟩, (c, c', ⟨q, hq⟩)⟩))) else 0,
+        fun c ↦ v (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, c⟩)))))
+     else (0, 0),
+   fun j ↦ if hj : j < 2 then
+      (fun c c' q ↦ if hq : q ∈ transposedStencil3D then
+          v (.inr (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, (c, c', ⟨q, hq⟩)⟩))))) else 0,
+        fun c ↦ v (.inr (.inr (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, c⟩)))))))
+     else (0, 0),
+   fun j ↦ if hj : j < 3 then
+      (fun c c' q ↦ if hq : q ∈ cubeStencil3D then
+          v (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, (c, c', ⟨q, hq⟩)⟩))))))) else 0,
+        fun c ↦ v (.inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨⟨j, hj⟩, c⟩))))))))
+     else (0, 0))
+
+/-- Read out the active finite-dimensional coordinates of `θ : U3KernelTuple` at a given
+`U3ParamIndex`. -/
+def u3PackCoord (θ : U3KernelTuple) : U3ParamIndex → ℝ
+  | .inl (c, c', q) => θ.1.1 c c' q.1
+  | .inr (.inl c) => θ.1.2 c
+  | .inr (.inr (.inl ⟨j, (c, c', q)⟩)) => (θ.2.1 j.1).1 c c' q.1
+  | .inr (.inr (.inr (.inl ⟨j, c⟩))) => (θ.2.1 j.1).2 c
+  | .inr (.inr (.inr (.inr (.inl ⟨j, (c, c', q)⟩)))) => (θ.2.2.1 j.1).1 c c' q.1
+  | .inr (.inr (.inr (.inr (.inr (.inl ⟨j, c⟩))))) => (θ.2.2.1 j.1).2 c
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨j, (c, c', q)⟩)))))) => (θ.2.2.2 j.1).1 c c' q.1
+  | .inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨j, c⟩)))))) => (θ.2.2.2 j.1).2 c
+
+/-- Pack the active trainable weights of `θ : U3KernelTuple` into the finite-dimensional
+Euclidean space `EuclideanSpace ℝ (Fin u3ActiveParamDim)`. -/
+noncomputable def u3Pack (θ : U3KernelTuple) : EuclideanSpace ℝ (Fin u3ActiveParamDim) :=
+  WithLp.toLp 2 fun k ↦ u3PackCoord θ (u3ParamIndexEquiv.symm k)
+
+/-- Additivity of `u3Unpack`. -/
+theorem u3Unpack_add (θ₁ θ₂ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    u3Unpack (θ₁ + θ₂) = u3Unpack θ₁ + u3Unpack θ₂ := by
+  refine Prod.ext (Prod.ext (by ext; dsimp [u3Unpack]; split_ifs <;> simp)
+    (by ext; dsimp [u3Unpack]))
+    (Prod.ext (funext fun j ↦ ?_) (Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)))
+  · by_cases hj : j < 3 <;> simp only [u3Unpack, hj, ↓reduceDIte, Pi.add_apply, Prod.mk_add_mk]
+    · refine Prod.ext (by ext; dsimp; split_ifs <;> simp) (by ext; simp)
+    · simp
+  · by_cases hj : j < 2 <;> simp only [u3Unpack, hj, ↓reduceDIte, Pi.add_apply, Prod.mk_add_mk]
+    · refine Prod.ext (by ext; dsimp; split_ifs <;> simp) (by ext; simp)
+    · simp
+  · by_cases hj : j < 3 <;> simp only [u3Unpack, hj, ↓reduceDIte, Pi.add_apply, Prod.mk_add_mk]
+    · refine Prod.ext (by ext; dsimp; split_ifs <;> simp) (by ext; simp)
+    · simp
+
+/-- Scalar homogeneity of `u3Unpack`. -/
+theorem u3Unpack_smul (a : ℝ) (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    u3Unpack (a • θ) = a • u3Unpack θ := by
+  refine Prod.ext (Prod.ext (by ext; dsimp [u3Unpack]; split_ifs <;> simp)
+    (by ext; dsimp [u3Unpack]))
+    (Prod.ext (funext fun j ↦ ?_) (Prod.ext (funext fun j ↦ ?_) (funext fun j ↦ ?_)))
+  · by_cases hj : j < 3 <;> simp only [u3Unpack, hj, ↓reduceDIte, Pi.smul_apply, Prod.smul_mk]
+    · refine Prod.ext (by ext; dsimp; split_ifs <;> simp) (by ext; simp)
+    · simp
+  · by_cases hj : j < 2 <;> simp only [u3Unpack, hj, ↓reduceDIte, Pi.smul_apply, Prod.smul_mk]
+    · refine Prod.ext (by ext; dsimp; split_ifs <;> simp) (by ext; simp)
+    · simp
+  · by_cases hj : j < 3 <;> simp only [u3Unpack, hj, ↓reduceDIte, Pi.smul_apply, Prod.smul_mk]
+    · refine Prod.ext (by ext; dsimp; split_ifs <;> simp) (by ext; simp)
+    · simp
+
+private lemma continuous_u3Coord (idx : U3ParamIndex) :
+    Continuous (fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦
+      θ.ofLp (u3ParamIndexEquiv idx)) :=
+  (continuous_apply (u3ParamIndexEquiv idx)).comp (PiLp.continuous_ofLp 2 _)
+
+/-- Continuity of `u3Unpack : EuclideanSpace ℝ (Fin u3ActiveParamDim) → U3KernelTuple`. -/
+theorem continuous_u3Unpack : Continuous u3Unpack := by
+  refine Continuous.prodMk (Continuous.prodMk ?_ ?_)
+    (Continuous.prodMk ?_ (Continuous.prodMk ?_ ?_))
+  · refine continuous_pi fun c ↦ continuous_pi fun c' ↦ continuous_pi fun q ↦ ?_
+    by_cases hq : q ∈ cubeStencil3D
+    · simpa [u3Unpack, hq] using continuous_u3Coord (.inl (c, c', ⟨q, hq⟩))
+    · simpa [u3Unpack, hq] using continuous_const
+  · exact continuous_pi fun c ↦ continuous_u3Coord (.inr (.inl c))
+  · refine continuous_pi fun j ↦ ?_
+    by_cases hj : j < 3
+    · simp only [hj, ↓reduceDIte]
+      refine Continuous.prodMk
+        (continuous_pi fun c ↦ continuous_pi fun c' ↦ continuous_pi fun q ↦ ?_)
+        (continuous_pi fun c ↦ continuous_u3Coord (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, c⟩)))))
+      by_cases hq : q ∈ cubeStencil3D
+      · simpa [hq] using continuous_u3Coord (.inr (.inr (.inl ⟨⟨j, hj⟩, (c, c', ⟨q, hq⟩)⟩)))
+      · simpa [hq] using continuous_const
+    · simp only [hj, ↓reduceDIte]; exact continuous_const
+  · refine continuous_pi fun j ↦ ?_
+    by_cases hj : j < 2
+    · simp only [hj, ↓reduceDIte]
+      refine Continuous.prodMk
+        (continuous_pi fun c ↦ continuous_pi fun c' ↦ continuous_pi fun q ↦ ?_)
+        (continuous_pi fun c ↦
+          continuous_u3Coord (.inr (.inr (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, c⟩)))))))
+      by_cases hq : q ∈ transposedStencil3D
+      · simpa [hq] using
+          continuous_u3Coord (.inr (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, (c, c', ⟨q, hq⟩)⟩)))))
+      · simpa [hq] using continuous_const
+    · simp only [hj, ↓reduceDIte]; exact continuous_const
+  · refine continuous_pi fun j ↦ ?_
+    by_cases hj : j < 3
+    · simp only [hj, ↓reduceDIte]
+      refine Continuous.prodMk
+        (continuous_pi fun c ↦ continuous_pi fun c' ↦ continuous_pi fun q ↦ ?_)
+        (continuous_pi fun c ↦
+          continuous_u3Coord (.inr (.inr (.inr (.inr (.inr (.inr (.inr ⟨⟨j, hj⟩, c⟩))))))))
+      by_cases hq : q ∈ cubeStencil3D
+      · simpa [hq] using
+          continuous_u3Coord
+            (.inr (.inr (.inr (.inr (.inr (.inr (.inl ⟨⟨j, hj⟩, (c, c', ⟨q, hq⟩)⟩)))))))
+      · simpa [hq] using continuous_const
+    · simp only [hj, ↓reduceDIte]; exact continuous_const
+
+/-- Continuity of `u3Pack : U3KernelTuple → EuclideanSpace ℝ (Fin u3ActiveParamDim)`. -/
+theorem continuous_u3Pack : Continuous u3Pack := by
+  refine (PiLp.continuous_toLp 2 _).comp (continuous_pi fun k ↦ ?_)
+  rcases u3ParamIndexEquiv.symm k with
+    ⟨c, c', q⟩ | c | ⟨j, c, c', q⟩ | ⟨j, c⟩ | ⟨j, c, c', q⟩ | ⟨j, c⟩ |
+      ⟨j, c, c', q⟩ | ⟨j, c⟩
+  · exact (continuous_apply q.1).comp ((continuous_apply c').comp ((continuous_apply c).comp
+      (continuous_fst.comp continuous_fst)))
+  · exact (continuous_apply c).comp (continuous_snd.comp continuous_fst)
+  · exact (continuous_apply q.1).comp ((continuous_apply c').comp ((continuous_apply c).comp
+      (continuous_fst.comp ((continuous_apply j.1).comp (continuous_fst.comp continuous_snd)))))
+  · exact (continuous_apply c).comp (continuous_snd.comp ((continuous_apply j.1).comp
+      (continuous_fst.comp continuous_snd)))
+  · exact (continuous_apply q.1).comp ((continuous_apply c').comp ((continuous_apply c).comp
+      (continuous_fst.comp ((continuous_apply j.1).comp
+        (continuous_fst.comp (continuous_snd.comp continuous_snd))))))
+  · exact (continuous_apply c).comp (continuous_snd.comp ((continuous_apply j.1).comp
+      (continuous_fst.comp (continuous_snd.comp continuous_snd))))
+  · exact (continuous_apply q.1).comp ((continuous_apply c').comp ((continuous_apply c).comp
+      (continuous_fst.comp ((continuous_apply j.1).comp
+        (continuous_snd.comp (continuous_snd.comp continuous_snd))))))
+  · exact (continuous_apply c).comp (continuous_snd.comp ((continuous_apply j.1).comp
+      (continuous_snd.comp (continuous_snd.comp continuous_snd))))
+
+/-- Right-inverse identity `u3Pack (u3Unpack θ) = θ` on
+`EuclideanSpace ℝ (Fin u3ActiveParamDim)`. -/
+@[simp] theorem u3Pack_u3Unpack (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    u3Pack (u3Unpack θ) = θ := by
+  apply WithLp.ofLp_injective 2
+  ext k
+  have hcoord : ∀ idx : U3ParamIndex,
+      u3PackCoord (u3Unpack θ) idx = θ.ofLp (u3ParamIndexEquiv idx) := fun idx ↦ by
+    rcases idx with ⟨c, c', q⟩ | c | ⟨j, c, c', q⟩ | ⟨j, c⟩ | ⟨j, c, c', q⟩ | ⟨j, c⟩ |
+      ⟨j, c, c', q⟩ | ⟨j, c⟩
+    · simp [u3PackCoord, u3Unpack, q.2]
+    · simp [u3PackCoord, u3Unpack]
+    · simp [u3PackCoord, u3Unpack, j.isLt, q.2]
+    · simp [u3PackCoord, u3Unpack, j.isLt]
+    · have hj : (j.1 : ℕ) ≤ 1 := Nat.lt_succ_iff.mp j.isLt
+      simp [u3PackCoord, u3Unpack, hj, q.2]
+    · have hj : (j.1 : ℕ) ≤ 1 := Nat.lt_succ_iff.mp j.isLt
+      simp [u3PackCoord, u3Unpack, hj]
+    · simp [u3PackCoord, u3Unpack, j.isLt, q.2]
+    · simp [u3PackCoord, u3Unpack, j.isLt]
+  simp only [u3Pack, WithLp.toLp_ofLp, hcoord, Equiv.apply_symm_apply]
+
+/-- Finite-dimensional $\mathbb{R}^t$-parametrized two-channel Euclidean preconditioner
+`u3PrecondVecAtRes N θ := u3PrecondAtRes N (u3Unpack θ)` (`θ ∈ ℝ^t`, `t = u3ActiveParamDim`). -/
+noncomputable def u3PrecondVecAtRes (N : ℕ) (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    EuclideanSpace ℝ (Fin (N ^ 3)) × EuclideanSpace ℝ (Fin (N ^ 3)) →
+      EuclideanSpace ℝ (Fin (N ^ 3)) :=
+  u3PrecondAtRes N (u3Unpack θ)
+theorem u3PrecondVecAtRes_def (N : ℕ) (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    u3PrecondVecAtRes N θ = u3PrecondAtRes N (u3Unpack θ) := by rfl
+
+/-- Baseline `N = 21` finite-dimensional $\mathbb{R}^t$-parametrized preconditioner
+`u3PrecondVec θ`. -/
+noncomputable abbrev u3PrecondVec (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    EuclideanSpace ℝ (Fin (21 ^ 3)) × EuclideanSpace ℝ (Fin (21 ^ 3)) →
+      EuclideanSpace ℝ (Fin (21 ^ 3)) :=
+  u3PrecondVecAtRes 21 θ
+
+/-- Input continuity of `u3PrecondVecAtRes N θ` for any `N : ℕ` and `θ ∈ ℝ^t`. -/
+theorem continuous_u3PrecondVecAtRes (N : ℕ) (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    Continuous (u3PrecondVecAtRes N θ) :=
+  continuous_u3PrecondAtRes N (u3Unpack θ)
+
+/-- Input continuity of baseline `u3PrecondVec θ` for any `θ ∈ ℝ^t`. -/
+theorem continuous_u3PrecondVec (θ : EuclideanSpace ℝ (Fin u3ActiveParamDim)) :
+    Continuous (u3PrecondVec θ) :=
+  continuous_u3PrecondVecAtRes 21 θ
+
+/-- Parameter continuity of `θ ↦ u3PrecondVecAtRes N θ vd` on the finite-dimensional Euclidean
+parameter space `EuclideanSpace ℝ (Fin u3ActiveParamDim)`. -/
+theorem continuous_u3PrecondVecAtRes_theta (N : ℕ)
+    (vd : EuclideanSpace ℝ (Fin (N ^ 3)) × EuclideanSpace ℝ (Fin (N ^ 3))) :
+    Continuous (fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦ u3PrecondVecAtRes N θ vd) :=
+  (continuous_u3PrecondAtRes_theta N vd).comp continuous_u3Unpack
+
+/-- Parameter continuity of baseline `θ ↦ u3PrecondVec θ vd` on `ℝ^t`. -/
+theorem continuous_u3PrecondVec_theta
+    (vd : EuclideanSpace ℝ (Fin (21 ^ 3)) × EuclideanSpace ℝ (Fin (21 ^ 3))) :
+    Continuous (fun θ : EuclideanSpace ℝ (Fin u3ActiveParamDim) ↦ u3PrecondVec θ vd) :=
+  continuous_u3PrecondVecAtRes_theta 21 vd
+
+private lemma convLattice_congr_stencil {d cIn cOut : ℕ} (S : Finset (Fin d → ℤ))
+    {k₁ k₂ : Fin cOut → Fin cIn → (Fin d → ℤ) → ℝ}
+    (hk : ∀ i j, ∀ q ∈ S, k₁ i j q = k₂ i j q) (X : Fin cIn → (Fin d → ℤ) → ℝ) :
+    convLattice S k₁ X = convLattice S k₂ X := by
+  ext i p
+  simp only [convLattice_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun q hq ↦ ?_
+  rw [hk i j q hq]
+
+private lemma convGridAffine_congr_stencil {d cIn cOut : ℕ} (S : Finset (Fin d → ℤ))
+    {k₁ k₂ : Fin cOut → Fin cIn → (Fin d → ℤ) → ℝ}
+    (hk : ∀ i j, ∀ q ∈ S, k₁ i j q = k₂ i j q)
+    {b₁ b₂ : Fin cOut → ℝ} (hb : b₁ = b₂) (n : Fin d → ℕ) (X : GridTensor d cIn n) :
+    convGridAffine S k₁ b₁ n X = convGridAffine S k₂ b₂ n X := by
+  ext i idx
+  simp only [convGridAffine_apply, convGrid_def, restrictGrid_apply,
+    convLattice_congr_stencil S hk, hb]
+
+private lemma convTransposeLattice_congr_stencil {d cIn cOut : ℕ} (stride : ℕ)
+    (S : Finset (Fin d → ℤ)) {k₁ k₂ : Fin cOut → Fin cIn → (Fin d → ℤ) → ℝ}
+    (hk : ∀ i j, ∀ q ∈ S, k₁ i j q = k₂ i j q) (X : Fin cIn → (Fin d → ℤ) → ℝ) :
+    convTransposeLattice stride S k₁ X = convTransposeLattice stride S k₂ X := by
+  ext i p
+  simp only [convTransposeLattice_apply]
+  refine Finset.sum_congr rfl fun j _ ↦ Finset.sum_congr rfl fun q hq ↦ ?_
+  split_ifs <;> simp [hk i j q hq]
+
+private lemma convTransposeGridAffine_congr_stencil {d cIn cOut : ℕ} (stride : ℕ)
+    (S : Finset (Fin d → ℤ)) {k₁ k₂ : Fin cOut → Fin cIn → (Fin d → ℤ) → ℝ}
+    (hk : ∀ i j, ∀ q ∈ S, k₁ i j q = k₂ i j q) {b₁ b₂ : Fin cOut → ℝ} (hb : b₁ = b₂)
+    (nCoarse nFine : Fin d → ℕ) (X : GridTensor d cIn nCoarse) :
+    convTransposeGridAffine stride S k₁ b₁ nCoarse nFine X =
+      convTransposeGridAffine stride S k₂ b₂ nCoarse nFine X := by
+  ext i idx
+  simp only [convTransposeGridAffine_apply, convTransposeGrid_def, restrictGrid_apply,
+    convTransposeLattice_congr_stencil stride S hk, hb]
+
+/-- Exact invariance of `u3MultiLevelUNetAtRes` evaluation under `u3Unpack ∘ u3Pack` at every
+depth `L ≤ 3`. -/
+theorem u3MultiLevelUNetAtRes_eval_u3Unpack_u3Pack (N : ℕ) (θ : U3KernelTuple) :
+    ∀ L : ℕ, L ≤ 3 → ∀ X : GridTensor 3 (u3EncChannels L) (u3ResGridShape N L),
+      (u3MultiLevelUNetAtRes N (u3Unpack (u3Pack θ))).eval L X =
+        (u3MultiLevelUNetAtRes N θ).eval L X := by
+  intro L hL X
+  have hphi0 : ∀ Y, (u3MultiLevelUNetAtRes N (u3Unpack (u3Pack θ))).phi0 Y =
+      (u3MultiLevelUNetAtRes N θ).phi0 Y := by
+    intro Y
+    ext c idx
+    dsimp only [u3MultiLevelUNetAtRes]
+    rw [convGridAffine_congr_stencil cubeStencil3D (k₂ := θ.1.1) (b₂ := θ.1.2)
+      (fun c c' q hq ↦ by simp [u3Unpack, u3Pack, u3PackCoord, hq])
+      (funext fun c ↦ by simp [u3Unpack, u3Pack, u3PackCoord])]
+  have hphiSucc : ∀ j, j < 3 → ∀ Y,
+      (u3MultiLevelUNetAtRes N (u3Unpack (u3Pack θ))).phiSucc j Y =
+        (u3MultiLevelUNetAtRes N θ).phiSucc j Y := by
+    intro j hj Y
+    ext c idx
+    dsimp only [u3MultiLevelUNetAtRes]
+    rw [convGridAffine_congr_stencil cubeStencil3D (k₂ := (θ.2.1 j).1) (b₂ := (θ.2.1 j).2)
+      (fun c c' q hq ↦ by simp [u3Unpack, u3Pack, u3PackCoord, hj, hq])
+      (funext fun c ↦ by simp [u3Unpack, u3Pack, u3PackCoord, hj])]
+  have hup : ∀ j, j < 3 → ∀ Y,
+      u3TransposedUpsampleAtRes N (u3Unpack (u3Pack θ)).2.2.1 j Y =
+        u3TransposedUpsampleAtRes N θ.2.2.1 j Y := by
+    intro j hj Y
+    match j with
+    | 0 =>
+      exact convTransposeGridAffine_congr_stencil 2 transposedStencil3D
+        (k₂ := (θ.2.2.1 0).1) (b₂ := (θ.2.2.1 0).2)
+        (fun c c' q hq ↦ by simp [u3Unpack, u3Pack, u3PackCoord, hq])
+        (funext fun c ↦ by simp [u3Unpack, u3Pack, u3PackCoord]) _ _ Y
+    | 1 =>
+      exact convTransposeGridAffine_congr_stencil 2 transposedStencil3D
+        (k₂ := (θ.2.2.1 1).1) (b₂ := (θ.2.2.1 1).2)
+        (fun c c' q hq ↦ by simp [u3Unpack, u3Pack, u3PackCoord, hq])
+        (funext fun c ↦ by simp [u3Unpack, u3Pack, u3PackCoord]) _ _ Y
+    | 2 => rfl
+    | _ + 3 => omega
+  have hpsiSucc : ∀ j, j < 3 → ∀ Y,
+      (u3MultiLevelUNetAtRes N (u3Unpack (u3Pack θ))).psiSucc j Y =
+        (u3MultiLevelUNetAtRes N θ).psiSucc j Y := by
+    intro j hj Y
+    ext c idx
+    dsimp only [u3MultiLevelUNetAtRes]
+    rw [hup j hj Y,
+      convGridAffine_congr_stencil cubeStencil3D (k₂ := (θ.2.2.2 j).1) (b₂ := (θ.2.2.2 j).2)
+        (fun c c' q hq ↦ by simp [u3Unpack, u3Pack, u3PackCoord, hj, hq])
+        (funext fun c ↦ by simp [u3Unpack, u3Pack, u3PackCoord, hj])]
+  induction L with
+  | zero =>
+    rw [MultiLevelUNet.eval_zero, MultiLevelUNet.eval_zero, hphi0 X]
+    rfl
+  | succ j ih =>
+    rw [MultiLevelUNet.eval_succ, MultiLevelUNet.eval_succ, hphiSucc j (by omega),
+      ih (by omega), hpsiSucc j (by omega)]
+
+/-- Projection invariance of `u3PrecondAtRes`: for every `θ : U3KernelTuple`, packing into
+`ℝ^t` and unpacking reproduces `u3PrecondAtRes N θ` identically. -/
+theorem u3PrecondAtRes_u3Unpack_u3Pack (N : ℕ) (θ : U3KernelTuple) :
+    u3PrecondVecAtRes N (u3Pack θ) = u3PrecondAtRes N θ := by
+  ext vd k
+  simp only [u3PrecondVecAtRes, u3PrecondAtRes, MultiLevelUNet.toEuclidPrecond_def]
+  rw [u3MultiLevelUNetAtRes_eval_u3Unpack_u3Pack N θ 3 (le_refl 3)]
+
+/-- Exact equality between the $\mathcal{U}_3$ hypothesis set parametrized by `U3KernelTuple` and
+the range of `u3PrecondVecAtRes N` over the finite-dimensional Euclidean space `ℝ^t`
+(`t = u3ActiveParamDim`):
+$\mathcal{H} = \{ \mathcal{U}_3(\cdot; \theta) \}_{\theta \in \mathbb{R}^t}$. -/
+theorem unetHypothesisSet_u3MultiLevelUNetAtRes_eq_range_vec (N : ℕ) :
+    unetHypothesisSet (u3MultiLevelUNetAtRes N) 3 u3EncChannels_three u3OutChannels_three
+      (u3ResNodeEquiv N) = Set.range (u3PrecondVecAtRes N) := by
+  ext f
+  simp only [unetHypothesisSet_def, Set.mem_range]
+  refine ⟨fun ⟨θ, hθ⟩ ↦ ⟨u3Pack θ, ?_⟩, fun ⟨θ, hθ⟩ ↦ ⟨u3Unpack θ, hθ⟩⟩
+  rw [u3PrecondAtRes_u3Unpack_u3Pack]
+  exact hθ
+
+/-- Signed fine-grid inhabitation witness in `EuclideanSpace ℝ (Fin u3ActiveParamDim)`. -/
+theorem exists_u3PrecondVecAtRes_mem_unetHypothesisSet (N : ℕ) (s : ℝ) :
+    ∃ θ : EuclideanSpace ℝ (Fin u3ActiveParamDim),
+      u3PrecondVecAtRes N θ ∈ unetHypothesisSet (u3MultiLevelUNetAtRes N) 3
+        u3EncChannels_three u3OutChannels_three (u3ResNodeEquiv N) ∧
+      Continuous (u3PrecondVecAtRes N θ) ∧
+      u3PrecondVecAtRes N θ (0, 0) = 0 ∧
+      u3PrecondVecAtRes N θ (WithLp.toLp 2 (fun _ ↦ 1), 0) = WithLp.toLp 2 (fun _ ↦ s) := by
+  obtain ⟨θ₀, -, hmem, hcont, h0, hs⟩ := exists_u3PrecondAtRes_mem_unetHypothesisSet N s
+  refine ⟨u3Pack θ₀, by rw [unetHypothesisSet_def]; exact ⟨u3Unpack (u3Pack θ₀), rfl⟩,
+    continuous_u3PrecondVecAtRes N (u3Pack θ₀), ?_, ?_⟩
+  · simpa [u3PrecondAtRes_u3Unpack_u3Pack] using h0
+  · simpa [u3PrecondAtRes_u3Unpack_u3Pack] using hs
+
+/-- Finite-dimensional `ℝ^t` witness for active coarse-bottleneck propagation across all `L = 3`
+scales when `4 ≤ N`. -/
+theorem exists_u3PrecondVecAtRes_coarse_bottleneck_active (N : ℕ) (hN : 4 ≤ N) :
+    ∃ θ : EuclideanSpace ℝ (Fin u3ActiveParamDim),
+      (∀ (c : Fin (u3OutChannels 3)) (j : Fin (u3EncChannels 2)) (q : Fin 3 → ℤ),
+        ((u3Unpack θ).2.2.2 2).1 c (Fin.natAdd (u3OutChannels 2) j) q = 0) ∧
+      u3PrecondVecAtRes N θ (0, 0) = 0 ∧
+      u3PrecondVecAtRes N θ (WithLp.toLp 2 (fun _ ↦ 1), 0) ≠ 0 := by
+  obtain ⟨θ₀, hskip, h0, hne⟩ := exists_u3PrecondAtRes_coarse_bottleneck_active N hN
+  refine ⟨u3Pack θ₀, fun c j q ↦ ?_, ?_, ?_⟩
+  · dsimp only [u3Unpack, u3Pack, u3PackCoord]
+    by_cases hq : q ∈ cubeStencil3D
+    · simp only [Nat.lt_add_one, ↓reduceDIte, hq]
+      convert hskip c j q
+      simp
+    · simp [hq]
+  · simpa [u3PrecondAtRes_u3Unpack_u3Pack] using h0
+  · simpa [u3PrecondAtRes_u3Unpack_u3Pack] using hne
+
+/-- Input channel counts across the seven rows of Table 1. -/
+def u3Table1InputChannels : Fin 7 → ℕ := ![2, 32, 64, 128, 128, 64, 32]
+
+/-- Output channel counts across the seven rows of Table 1. -/
+def u3Table1OutputChannels : Fin 7 → ℕ := ![32, 64, 128, 128, 64, 32, 1]
+
+/-- Cubic grid side lengths at input across the seven rows of Table 1 (`N = 21`). -/
+def u3Table1InputGridSide : Fin 7 → ℕ := ![21, 21, 10, 5, 5, 10, 21]
+
+/-- Cubic grid side lengths at output across the seven rows of Table 1 (`N = 21`). -/
+def u3Table1OutputGridSide : Fin 7 → ℕ := ![21, 10, 5, 5, 10, 21, 21]
+
+/-- Trainable parameter counts reported per row in Table 1. -/
+def u3Table1ParamCounts : Fin 7 → ℕ := ![13840, 55296, 221184, 442368, 286784, 71912, 545]
+
+/-- Total parameter count summed across the seven rows of Table 1. -/
+def u3Table1TotalParams : ℕ := ∑ i : Fin 7, u3Table1ParamCounts i
+
+/-- Exact Table 1 parameter sum $13{,}840 + 55{,}296 + 221{,}184 + 442{,}368 + 286{,}784 +
+71{,}912 + 545 = 1{,}091{,}929$. -/
+theorem u3Table1TotalParams_eq : u3Table1TotalParams = 1091929 := by
+  decide
+
+/-- The Table 1 total parameter count satisfies $\theta \approx 10^6$ ($900{,}000 \le t \le
+1{,}100{,}000$). -/
+theorem u3Table1TotalParams_near_one_million :
+    900000 ≤ u3Table1TotalParams ∧ u3Table1TotalParams ≤ 1100000 := by
+  rw [u3Table1TotalParams_eq]; decide
+
+/-- Exact $3^3$ convolution parameter counts for Stages 2, 3, and 4 of Table 1 and exact
+$2^3 + 3^3$ transposed-convolution + skip-convolution + bias parameter count for Stage 5. -/
+theorem u3Table1_stage_kernel_formulas :
+    u3Table1InputChannels 1 * u3Table1OutputChannels 1 * 27 = u3Table1ParamCounts 1 ∧
+    u3Table1InputChannels 2 * u3Table1OutputChannels 2 * 27 = u3Table1ParamCounts 2 ∧
+    u3Table1InputChannels 3 * u3Table1OutputChannels 3 * 27 = u3Table1ParamCounts 3 ∧
+    u3Table1InputChannels 4 * u3Table1OutputChannels 4 * 8 +
+      (u3Table1OutputChannels 4 + u3Table1OutputChannels 4) *
+        u3Table1OutputChannels 4 * 27 + u3Table1OutputChannels 4 =
+      u3Table1ParamCounts 4 := by
+  decide
+
+/-- Stage 6 of Table 1 reports `71,912` parameters rather than the single-block stride-2 $2^3$
+transposed-convolution + skip-$3^3$ convolution + bias count `71,712`. -/
+theorem u3Table1_stage6_ne_single_tconv_conv :
+    u3Table1InputChannels 5 * u3Table1OutputChannels 5 * 8 +
+      (u3Table1OutputChannels 5 + u3Table1OutputChannels 5) *
+        u3Table1OutputChannels 5 * 27 + u3Table1OutputChannels 5 ≠
+      u3Table1ParamCounts 5 := by
+  decide
+
+end FiniteDimensionalParamAndTable1
+
 end Papers.arxiv_2505_08491
 end

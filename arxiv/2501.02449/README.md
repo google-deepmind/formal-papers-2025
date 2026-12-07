@@ -1,5 +1,7 @@
 # The Mean Value Theorem: Analytical Proof and Computational Approaches
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Márcio Matheus de Lima Barboza and Francisco Márcio Barboza**, *The Mean Value Theorem: Analytical Proof and Computational Approaches* (`arXiv:2501.02449v1`, 2025).
 
 ## Formalization Notes

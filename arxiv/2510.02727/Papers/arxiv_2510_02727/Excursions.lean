@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ethan Torres, Ramavarapu Sreenivas, Richard
    Sowers, "Path Enumeration by Position-Visit Counts in Recombining Trinomial Trees",
-   arXiv:2510.02727 (v1), https://arxiv.org/abs/2510.02727v1. Original paper copyright (c) 2026
+   arXiv:2510.02727 (v2), https://arxiv.org/abs/2510.02727v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Tactic
 # Positive Excursions and the Flip Representation
 
 Formalizes Section 4, Appendix E, and Appendix F remarks of
-`arXiv:2510.02727v1`:
+`arXiv:2510.02727v2`:
 - `IsExcursionInterval`, `excursionIntervals`, `mem_excursionIntervals_iff`,
   `excursionIntervals_pairwise`, `excursionIntervals_isChain`: maximal positive runs $(l_m, r_m)$.
 - `excursionCount`, `excursionIndicator`, `lockFlag`, `flippableExcursions`: $\nu$, indicators

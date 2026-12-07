@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,42 +18,42 @@ import Mathlib.Tactic
 /-!
 # Basic 2-Dissection Identities and the 3-Dissection of $\psi(q)$
 
-Formalization of the basic $2$-dissection identities (`\eqref{f12}`, `\eqref{1byf12}`,
-`\eqref{1byf1f3}`, `\eqref{f33byf1}`, repaired `\eqref{gr}`, and `\eqref{f3byf13}`), together with
-the Jacobi triple product evaluation `f(X, X^2)` and the $3$-dissection `\eqref{f22byf1}` of
+Formalization of the basic $2$-dissection identities (Eq. (2.6), Eq. (2.7),
+Eq. (2.14), Eq. (2.9), repaired Eq. (2.11), and Eq. (2.10)), together with
+the Jacobi triple product evaluation `f(X, X^2)` and the $3$-dissection Eq. (2.19) of
 $\psi(q)$, from Section 2 of K. C. Ajeyakashi, H. S. Sumanth Bharadwaj, and S. Chandankumar,
-*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346`), under
+*Extending Recent Congruence Results on $t$-Schur Overpartitions* (`arXiv:2508.16346v1`), under
 standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2508_16346.pentagonalSeries_sq_mul_dissect_two`,
-  `Papers.arxiv_2508_16346.pentagonalSeries_sq_dissect_two` (`\eqref{f12}`).
+  `Papers.arxiv_2508_16346.pentagonalSeries_sq_dissect_two` (Eq. (2.6)).
 - `Papers.arxiv_2508_16346.pentagonalSeries_sq_mul_inv_dissect_two`,
-  `Papers.arxiv_2508_16346.ringInverse_pentagonalSeries_sq_dissect_two` (`\eqref{1byf12}`).
+  `Papers.arxiv_2508_16346.ringInverse_pentagonalSeries_sq_dissect_two` (Eq. (2.7)).
 - `Papers.arxiv_2508_16346.ringInverse_pentagonalSeries_mul_expand_three_dissect_two`
-  (`\eqref{1byf1f3}`),
+  (Eq. (2.14)),
   `Papers.arxiv_2508_16346.pentagonalSeries_mul_expand_three_dissect_two`.
 - `Papers.arxiv_2508_16346.expand_three_pentagonalSeries_cube_mul_inv_dissect_two`
-  (`\eqref{f33byf1}`).
+  (Eq. (2.9)).
 - `Papers.arxiv_2508_16346.pentagonalSeries_cube_mul_inv_expand_three_dissect_two`
-  (repaired `\eqref{gr}`), `Papers.arxiv_2508_16346.gr_literal_false`.
+  (repaired Eq. (2.11)), `Papers.arxiv_2508_16346.gr_literal_false`.
 - `Papers.arxiv_2508_16346.expand_three_pentagonalSeries_mul_inv_cube_dissect_two`
-  (`\eqref{f3byf13}`).
+  (Eq. (2.10)).
 - `Papers.arxiv_2508_16346.ramanujanF_X_X_sq`,
-  `Papers.arxiv_2508_16346.ramanujanPsi_dissect_three_eq` (`\eqref{f22byf1}`).
+  `Papers.arxiv_2508_16346.ramanujanPsi_dissect_three_eq` (Eq. (2.19)).
 
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`, Section 2 (`Preliminaries`,
-  lines 188–215, 217–223, 249–251, 283–288): `\eqref{f12}`, `\eqref{1byf12}`, `\eqref{f33byf1}`,
-  `\eqref{gr}`, `\eqref{f3byf13}`, `\eqref{1byf1f3}`, and `\eqref{f22byf1}`.
+  lines 188–215, 217–223, 249–251, 283–288): Eq. (2.6), Eq. (2.7), Eq. (2.9),
+  Eq. (2.11), Eq. (2.10), Eq. (2.14), and Eq. (2.19).
 
 ## Formalization Notes
 
-- `\eqref{gr}` (line 219) prints $f_4^2$ instead of $f_4$ in the second denominator
-  (`gr_literal_false` shows mismatch at $q^5$: $0 \ne -3$). Repaired in
-  `pentagonalSeries_cube_mul_inv_expand_three_dissect_two`.
+- Eq. (2.11) (line 219) prints $f_4^2$ instead of $f_4$ in the second denominator
+  (`gr_literal_false` shows mismatch at $q^5$: cleared-denominator $6 \ne 3$, corresponding
+  to uncleared $0 \ne -3$). Repaired in `pentagonalSeries_cube_mul_inv_expand_three_dissect_two`.
 -/
 
 public section
@@ -222,11 +222,11 @@ private lemma coeff_X_pow_mul_ser {f : ℤ⟦X⟧} {cf : ℕ → ℤ} (hf : ∀ 
     (m n : ℕ) : ((X : ℤ⟦X⟧) ^ m * f).coeff n = if m ≤ n then cf (n - m) else 0 := by
   rw [PowerSeries.coeff_X_pow_mul']; split_ifs <;> simp [hf]
 
-/-! ### Basic `2`-Dissections (`\eqref{f12}` through `\eqref{f3byf13}`) -/
+/-! ### Basic `2`-Dissections (Eq. (2.6) through Eq. (2.10)) -/
 
 section BasicTwoDissections
 
-/-- Denominator-free `2`-dissection `\eqref{f12}` for `f_1^2`:
+/-- Denominator-free `2`-dissection Eq. (2.6) for `f_1^2`:
 `f_1^2 * f_4^2 * f_{16}^2 * f_8 = f_2 * f_8^6 - 2 X f_2 * f_4^2 * f_{16}^4`. -/
 theorem pentagonalSeries_sq_mul_dissect_two (R : Type*) [CommRing R] :
     pentagonalSeries R ^ 2 * expand 4 (NeZero.ne 4) (pentagonalSeries R) ^ 2 *
@@ -254,7 +254,7 @@ theorem pentagonalSeries_sq_mul_dissect_two (R : Type*) [CommRing R] :
             expand_E_mul_expand_psi R 8]
           simp only [← pser_def]; ring
 
-/-- `2`-dissection `\eqref{f12}` for `f_1^2`:
+/-- `2`-dissection Eq. (2.6) for `f_1^2`:
 `f_1^2 = f_2 f_8^5 (f_4^2 f_{16}^2)^{-1} - 2 X f_2 f_{16}^2 f_8^{-1}`. -/
 theorem pentagonalSeries_sq_dissect_two (R : Type*) [CommRing R] :
     pentagonalSeries R ^ 2 =
@@ -282,7 +282,7 @@ theorem pentagonalSeries_sq_dissect_two (R : Type*) [CommRing R] :
         rw [Ring.inverse_mul_cancel _ hu24, Ring.inverse_mul_cancel _ hu8]; ring
     _ = _ := by ring
 
-/-- Denominator-free `2`-dissection `\eqref{1byf12}` for `1 / f_1^2`:
+/-- Denominator-free `2`-dissection Eq. (2.7) for `1 / f_1^2`:
 `f_1^2 * (f_8^6 + 2 X f_4^2 f_{16}^4) = f_2^5 f_{16}^2 f_8`. -/
 theorem pentagonalSeries_sq_mul_inv_dissect_two (R : Type*) [CommRing R] :
     pentagonalSeries R ^ 2 *
@@ -310,7 +310,7 @@ theorem pentagonalSeries_sq_mul_inv_dissect_two (R : Type*) [CommRing R] :
           rw [← hphi, pser_def R 4, pser_def R 2,
             PowerSeries.ramanujanPhi_mul_pentagonalSeries_sq_mul_expand_four_sq]
 
-/-- `2`-dissection `\eqref{1byf12}` for `1 / f_1^2`:
+/-- `2`-dissection Eq. (2.7) for `1 / f_1^2`:
 `f_1^{-2} = f_8^5 (f_2^5 f_{16}^2)^{-1} + 2 X f_4^2 f_{16}^2 (f_2^5 f_8)^{-1}`. -/
 theorem ringInverse_pentagonalSeries_sq_dissect_two (R : Type*) [CommRing R] :
     Ring.inverse (pentagonalSeries R ^ 2) =
@@ -346,7 +346,7 @@ theorem ringInverse_pentagonalSeries_sq_dissect_two (R : Type*) [CommRing R] :
         rw [Ring.inverse_mul_cancel _ hu2, Ring.inverse_mul_cancel _ hu3]; ring
     _ = _ := by ring
 
-/-- `2`-dissection `\eqref{1byf1f3}` for `1 / (f_1 f_3)`:
+/-- `2`-dissection Eq. (2.14) for `1 / (f_1 f_3)`:
 `(f_1 f_3)^{-1} = f_8^2 f_{12}^5 (f_2^2 f_4 f_6^4 f_{24}^2)^{-1}`
 `+ X f_4^5 f_{24}^2 (f_2^4 f_6^2 f_8^2 f_{12})^{-1}`. -/
 theorem ringInverse_pentagonalSeries_mul_expand_three_dissect_two (R : Type*) [CommRing R] :
@@ -524,7 +524,7 @@ theorem pentagonalSeries_mul_expand_three_dissect_two (R : Type*) [CommRing R] :
   simp only [← pser_def] at hcl
   rw [one_mul, hcl]; ring
 
-/-- `2`-dissection `\eqref{f33byf1}` for `f_3^3 / f_1`:
+/-- `2`-dissection Eq. (2.9) for `f_3^3 / f_1`:
 `f_3^3 f_1^{-1} = f_4^3 f_6^2 (f_2^2 f_{12})^{-1} + X f_{12}^3 f_4^{-1}`. -/
 theorem expand_three_pentagonalSeries_cube_mul_inv_dissect_two (R : Type*) [CommRing R] :
     expand 3 (NeZero.ne 3) (pentagonalSeries R) ^ 3 * Ring.inverse (pentagonalSeries R) =
@@ -555,7 +555,7 @@ theorem expand_three_pentagonalSeries_cube_mul_inv_dissect_two (R : Type*) [Comm
           rw [ramanujanPsi_mul_expand_three_pentagonalSeries_cube]; ring
     _ = _ := by rw [expand_phi_neg_mul_expand_E R 6, expand_phi_neg_mul_expand_E R 2]; ring
 
-/-- Repaired `2`-dissection `\eqref{gr}` for `f_1^3 / f_3` (with `f_4` instead of `f_4^2` in the
+/-- Repaired `2`-dissection Eq. (2.11) for `f_1^3 / f_3` (with `f_4` instead of `f_4^2` in the
 second denominator):
 `f_1^3 f_3^{-1} = f_4^3 f_{12}^{-1} - 3 X f_2^2 f_{12}^3 (f_4 f_6^2)^{-1}`. -/
 theorem pentagonalSeries_cube_mul_inv_expand_three_dissect_two (R : Type*) [CommRing R] :
@@ -592,9 +592,9 @@ theorem pentagonalSeries_cube_mul_inv_expand_three_dissect_two (R : Type*) [Comm
           rw [expand_three_ramanujanPsi_mul_pentagonalSeries_cube]; ring
     _ = _ := by rw [expand_phi_neg_mul_expand_E R 6, expand_phi_neg_mul_expand_E R 2]; ring
 
-/-- Counterexample showing the literal `\eqref{gr}` denominator `f_4^2 f_6^2` (source line 219)
-fails at `q^5`, where the literal LHS coefficient is `0` while the literal RHS coefficient is
-`-3`. -/
+/-- Counterexample showing the literal Eq. (2.11) denominator `f_4^2 f_6^2` (source line 219)
+fails at `q^5`: the cleared-denominator polynomials have `q^5`-coefficients `6 ≠ 3`
+(corresponding to `0 ≠ -3` in the uncleared Eq. (2.11)). -/
 theorem gr_literal_false :
     ∃ n : ℕ,
       (pentagonalSeries ℤ ^ 3 * expand 4 (NeZero.ne 4) (pentagonalSeries ℤ) ^ 2 *
@@ -645,7 +645,7 @@ theorem gr_literal_false :
         (coeff_expand_eq_serExp (NeZero.ne 2) coeff_pentagonalSeries_eq_pentCoeff) 2) 1 j
   rw [hL, hR]; decide
 
-/-- `2`-dissection `\eqref{f3byf13}` for `f_3 / f_1^3`:
+/-- `2`-dissection Eq. (2.10) for `f_3 / f_1^3`:
 `f_3 f_1^{-3} = f_4^6 f_6^3 (f_2^9 f_{12}^2)^{-1} + 3 X f_4^2 f_6 f_{12}^2 f_2^{-7}`. -/
 theorem expand_three_pentagonalSeries_mul_inv_cube_dissect_two (R : Type*) [CommRing R] :
     expand 3 (NeZero.ne 3) (pentagonalSeries R) * Ring.inverse (pentagonalSeries R ^ 3) =
@@ -778,7 +778,7 @@ theorem ramanujanF_X_X_sq (R : Type*) [CommRing R] :
           rw [h3a, h1p, PowerSeries.tprod_one_add_succ_mul_pentagonalSeries]
     _ = _ := by rw [← h3p]; ring
 
-/-- `3`-dissection `\eqref{f22byf1}` for `\psi(q) = f_2^2 / f_1`:
+/-- `3`-dissection Eq. (2.19) for `\psi(q) = f_2^2 / f_1`:
 `\psi(q) = f_6 f_9^2 (f_3 f_{18})^{-1} + X f_{18}^2 f_9^{-1}`. -/
 theorem ramanujanPsi_dissect_three_eq (R : Type*) [CommRing R] :
     ramanujanPsi R =

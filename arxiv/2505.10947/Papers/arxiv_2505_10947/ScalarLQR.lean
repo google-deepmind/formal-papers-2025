@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kehan Long, Jorge Cortés, Nikolay Atanasov,
    "Certifying Stability of Reinforcement Learning Policies using Generalized Lyapunov
-   Functions", arXiv:2505.10947 (v1), https://arxiv.org/abs/2505.10947. Original paper copyright
+   Functions", arXiv:2505.10947 (v4), https://arxiv.org/abs/2505.10947. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_10947.LQRStabilityLMI
 # Scalar Discounted LQR Benchmark and Multi-Step LMI Improvement
 
 Formalization of Examples 3.3 and 4.7 from *Certifying Stability of Reinforcement Learning Policies
-using Generalized Lyapunov Functions* (`arXiv:2505.10947v1`), proved under standard Lean axioms on
+using Generalized Lyapunov Functions* (`arXiv:2505.10947v4`), proved under standard Lean axioms on
 canonical `Mathlib` and `PaperLib` carriers:
 
 - The scalar LQR system $x_{k+1} = 2 x_k + u_k$, $\ell(x, u) = x^2 + u^2$, exact discounted and
@@ -44,7 +44,7 @@ canonical `Mathlib` and `PaperLib` carriers:
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2505.10947v1`):
+Compiled source `main.tex` (`arXiv:2505.10947v4`):
 - Example 3.3 (`main.tex:331-338`) and Example 4.7 (`main.tex:441-445`):
   `scalarA`, `scalarB`, `scalarC`, `scalarR`, `scalarUndiscountedP`, `scalarDiscountedP`,
   `scalar_lqr_stabilizable`, `scalar_lqr_detectable`, `scalar_lqr_discounted_dare`,

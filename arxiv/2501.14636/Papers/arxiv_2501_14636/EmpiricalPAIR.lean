@@ -66,22 +66,23 @@ Inference and Regularization (PAIR) in `arXiv:2501.14636v1` (Section 3.2.2):
 
 ## Source correspondence
 
-- `article.tex`, Section 3.2.2:
-  - Empirical latent mappings:
+- `article.tex`, Section 3.2.2 (`article.tex:415-478`):
+  - Empirical latent mappings (Eq. (3.17), `article.tex:425-432`):
     `empiricalLatentForwardMap`, `empiricalLatentInverseMap`,
     `frobenius_norm_mul_sub_sq_add_pinv_completion`, `empiricalLatentForwardMap_opt`,
     `empiricalLatentForwardMap_min_norm`, `empiricalLatentForwardMap_eq_of_rank_eq`.
-  - Proposition 1: `empiricalOptimalPAIR`,
-    `empiricalOptimalPAIR_forwardMatrix`, `empiricalOptimalPAIR_inverseMatrix`.
-  - Uncompressed noiseless connections (`B = A * X`, `rX = n`, `rB = q`):
+  - Proposition 3.4 (`article.tex:434-441`, Eq. (3.18); inverse at `article.tex:457`):
+    `empiricalOptimalPAIR`, `empiricalOptimalPAIR_forwardMatrix`,
+    `empiricalOptimalPAIR_inverseMatrix`.
+  - Uncompressed noiseless connections (`B = A * X`, `rX = n`, `rB = q`, `article.tex:459-475`):
     `empirical_uncompressed_forward_fullRank`, `empirical_uncompressed_inverse_fullRank`,
     `empirical_uncompressed_forward_rankDeficient_repaired`,
     `empirical_uncompressed_inverse_rankDeficient_repaired`.
 
 ## Formalization Notes
 
-- In `article.tex`, Section 3.2.2 (uncompressed rank-deficient
-  display formulas for `\widehat{P}` and `\widehat{P}^\dagger` when `\mathrm{rank}(X) = k < n`):
+- In `article.tex`, Section 3.2.2 (`article.tex:459-475`, uncompressed rank-deficient display
+  formulas for `\widehat{P}` and `\widehat{P}^\dagger` when `\mathrm{rank}(X) = k < n`):
   1. `U_{X, k}` has dimensions `n × k`, so `U_{X, k} * U_{X, k}ᵀ` is already `n × n`; padding it
      as `[[U_{X, k} U_{X, k}ᵀ, 0], [0, 0]]` produces `(2n - k) × (2n - k)` rather than `n × n`
      (`erratum_rankDeficient_block_dim_mismatch`).
@@ -93,9 +94,15 @@ Inference and Regularization (PAIR) in `arXiv:2501.14636v1` (Section 3.2.2):
      general invertible `K_X` yields `\widehat{P} ≠ B * X.pinv`
      (`erratum_rankDeficient_nonOrthogonal_KX_counterexample`,
      `erratum_rankDeficient_nonOrthogonal_KB_counterexample`).
+- In `article.tex`, Section 3.2.2 / Proposition 3.4 (`article.tex:419-457`, Eq. (3.18)):
+  the paired latent least-squares problem `‖M Z_X - Z_B‖` requires paired sample count `Q = N`,
+  and the truncated SVD factors `Σ_{X, r_X}`, `V_{X, r_X}` and `Σ_{B, r_B}`, `V_{B, r_B}` require
+  `rX ≤ min n N` and `rB ≤ min q N`, made explicit in `empiricalOptimalPAIR_forwardMatrix` and
+  `empiricalOptimalPAIR_inverseMatrix`. Also `article.tex:422` writes `D_b ∈ ℝ^{n × r_b}` for
+  `ℝ^{q × r_b}` and `article.tex:457` writes `\widehat{P}` for `\widehat{P}^\dagger`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -109,6 +116,7 @@ section EmpiricalLatentMaps
 
 /-- Empirical Bayes optimal forward latent linear mapping `Z_b * Z_x.pinv` minimizing
 `‖M * Z_x - Z_b‖` with minimal Frobenius norm. -/
+@[expose]
 def empiricalLatentForwardMap {rB rX N : ℕ}
     (Z_b : Matrix (Fin rB) (Fin N) ℝ) (Z_x : Matrix (Fin rX) (Fin N) ℝ) :
     Matrix (Fin rB) (Fin rX) ℝ :=
@@ -128,6 +136,7 @@ theorem empiricalLatentForwardMap_apply {rB rX N : ℕ}
 
 /-- Empirical Bayes optimal inverse latent linear mapping `Z_x * Z_b.pinv` minimizing
 `‖M_dag * Z_b - Z_x‖` with minimal Frobenius norm. -/
+@[expose]
 def empiricalLatentInverseMap {rX rB N : ℕ}
     (Z_x : Matrix (Fin rX) (Fin N) ℝ) (Z_b : Matrix (Fin rB) (Fin N) ℝ) :
     Matrix (Fin rX) (Fin rB) ℝ :=
@@ -420,82 +429,86 @@ latent mappings for a fully linear PAIR network with dimensions `(n, q, N, rX, r
 @[ext]
 structure EmpiricalPAIR (n q N rX rB : ℕ) where
   /-- Empirical parameter encoder `K_X⁻¹ * U_{X, r_X}ᵀ`. -/
-  E_X_hat : Matrix (Fin rX) (Fin n) ℝ
+  EXHat : Matrix (Fin rX) (Fin n) ℝ
   /-- Empirical parameter decoder `U_{X, r_X} * K_X`. -/
-  D_X_hat : Matrix (Fin n) (Fin rX) ℝ
+  DXHat : Matrix (Fin n) (Fin rX) ℝ
   /-- Empirical observation encoder `K_B⁻¹ * U_{B, r_B}ᵀ`. -/
-  E_B_hat : Matrix (Fin rB) (Fin q) ℝ
+  EBHat : Matrix (Fin rB) (Fin q) ℝ
   /-- Empirical observation decoder `U_{B, r_B} * K_B`. -/
-  D_B_hat : Matrix (Fin q) (Fin rB) ℝ
-  /-- Encoded parameter training samples `E_X_hat * X`. -/
-  Z_X : Matrix (Fin rX) (Fin N) ℝ
-  /-- Encoded observation training samples `E_B_hat * B`. -/
-  Z_B : Matrix (Fin rB) (Fin N) ℝ
-  /-- Optimal empirical latent forward map `Z_B * Z_X.pinv`. -/
-  M_hat : Matrix (Fin rB) (Fin rX) ℝ
-  /-- Optimal empirical latent inverse map `Z_X * Z_B.pinv`. -/
-  M_dag_hat : Matrix (Fin rX) (Fin rB) ℝ
+  DBHat : Matrix (Fin q) (Fin rB) ℝ
+  /-- Encoded parameter training samples `EXHat * X`. -/
+  ZX : Matrix (Fin rX) (Fin N) ℝ
+  /-- Encoded observation training samples `EBHat * B`. -/
+  ZB : Matrix (Fin rB) (Fin N) ℝ
+  /-- Optimal empirical latent forward map `ZB * ZX.pinv`. -/
+  MHat : Matrix (Fin rB) (Fin rX) ℝ
+  /-- Optimal empirical latent inverse map `ZX * ZB.pinv`. -/
+  MDagHat : Matrix (Fin rX) (Fin rB) ℝ
 
-/-- Forward linear PAIR surrogate matrix `P_hat = D_B_hat * M_hat * E_X_hat`. -/
+/-- Forward linear PAIR surrogate matrix `P_hat = P.DBHat * P.MHat * P.EXHat`. -/
+@[expose]
 def EmpiricalPAIR.forwardMatrix {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
     Matrix (Fin q) (Fin n) ℝ :=
-  P.D_B_hat * P.M_hat * P.E_X_hat
+  P.DBHat * P.MHat * P.EXHat
 
 /-- Definitional expansion of `EmpiricalPAIR.forwardMatrix`. -/
 theorem EmpiricalPAIR.forwardMatrix_def {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
-    P.forwardMatrix = P.D_B_hat * P.M_hat * P.E_X_hat := rfl
+    P.forwardMatrix = P.DBHat * P.MHat * P.EXHat := rfl
 
 /-- Entrywise evaluation of `EmpiricalPAIR.forwardMatrix`. -/
 @[simp, grind =]
 theorem EmpiricalPAIR.forwardMatrix_apply {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB)
     (i : Fin q) (j : Fin n) :
     P.forwardMatrix i j =
-      ∑ k : Fin rX, (∑ l : Fin rB, P.D_B_hat i l * P.M_hat l k) * P.E_X_hat k j := rfl
+      ∑ k : Fin rX, (∑ l : Fin rB, P.DBHat i l * P.MHat l k) * P.EXHat k j := rfl
 
-/-- Inverse linear PAIR surrogate matrix `P_dag_hat = D_X_hat * M_dag_hat * E_B_hat`. -/
+/-- Inverse linear PAIR surrogate matrix `P_dag_hat = P.DXHat * P.MDagHat * P.EBHat`. -/
+@[expose]
 def EmpiricalPAIR.inverseMatrix {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
     Matrix (Fin n) (Fin q) ℝ :=
-  P.D_X_hat * P.M_dag_hat * P.E_B_hat
+  P.DXHat * P.MDagHat * P.EBHat
 
 /-- Definitional expansion of `EmpiricalPAIR.inverseMatrix`. -/
 theorem EmpiricalPAIR.inverseMatrix_def {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
-    P.inverseMatrix = P.D_X_hat * P.M_dag_hat * P.E_B_hat := rfl
+    P.inverseMatrix = P.DXHat * P.MDagHat * P.EBHat := rfl
 
 /-- Entrywise evaluation of `EmpiricalPAIR.inverseMatrix`. -/
 @[simp, grind =]
 theorem EmpiricalPAIR.inverseMatrix_apply {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB)
     (i : Fin n) (j : Fin q) :
     P.inverseMatrix i j =
-      ∑ k : Fin rB, (∑ l : Fin rX, P.D_X_hat i l * P.M_dag_hat l k) * P.E_B_hat k j := rfl
+      ∑ k : Fin rB, (∑ l : Fin rX, P.DXHat i l * P.MDagHat l k) * P.EBHat k j := rfl
 
 /-- Forward linear PAIR surrogate as a Euclidean map
 `EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin q)`. -/
+@[expose]
 def EmpiricalPAIR.forwardSurrogate {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
     EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin q) :=
-  pairForward P.D_B_hat.toEuclideanLin P.M_hat.toEuclideanLin P.E_X_hat.toEuclideanLin
+  pairForward P.DBHat.toEuclideanLin P.MHat.toEuclideanLin P.EXHat.toEuclideanLin
 
 /-- Definitional expansion of `EmpiricalPAIR.forwardSurrogate`. -/
 theorem EmpiricalPAIR.forwardSurrogate_def {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
     P.forwardSurrogate =
-      pairForward P.D_B_hat.toEuclideanLin P.M_hat.toEuclideanLin P.E_X_hat.toEuclideanLin := rfl
+      pairForward P.DBHat.toEuclideanLin P.MHat.toEuclideanLin P.EXHat.toEuclideanLin := rfl
 
 /-- Evaluation of `EmpiricalPAIR.forwardSurrogate` as `P.forwardMatrix.toEuclideanLin`. -/
 @[simp, grind =]
 theorem EmpiricalPAIR.forwardSurrogate_apply {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB)
     (x : EuclideanSpace ℝ (Fin n)) :
     P.forwardSurrogate x = P.forwardMatrix.toEuclideanLin x :=
-  pairForward_toEuclideanLin P.D_B_hat P.M_hat P.E_X_hat x
+  pairForward_toEuclideanLin P.DBHat P.MHat P.EXHat x
 
 /-- Inverse linear PAIR surrogate as a Euclidean map
 `EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin n)`. -/
+@[expose]
 def EmpiricalPAIR.inverseSurrogate {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
     EuclideanSpace ℝ (Fin q) → EuclideanSpace ℝ (Fin n) :=
-  pairInverse P.D_X_hat.toEuclideanLin P.M_dag_hat.toEuclideanLin P.E_B_hat.toEuclideanLin
+  pairInverse P.DXHat.toEuclideanLin P.MDagHat.toEuclideanLin P.EBHat.toEuclideanLin
 
 /-- Definitional expansion of `EmpiricalPAIR.inverseSurrogate`. -/
 theorem EmpiricalPAIR.inverseSurrogate_def {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB) :
     P.inverseSurrogate =
-      pairInverse P.D_X_hat.toEuclideanLin P.M_dag_hat.toEuclideanLin P.E_B_hat.toEuclideanLin :=
+      pairInverse P.DXHat.toEuclideanLin P.MDagHat.toEuclideanLin P.EBHat.toEuclideanLin :=
   rfl
 
 /-- Evaluation of `EmpiricalPAIR.inverseSurrogate` as `P.inverseMatrix.toEuclideanLin`. -/
@@ -503,26 +516,27 @@ theorem EmpiricalPAIR.inverseSurrogate_def {n q N rX rB : ℕ} (P : EmpiricalPAI
 theorem EmpiricalPAIR.inverseSurrogate_apply {n q N rX rB : ℕ} (P : EmpiricalPAIR n q N rX rB)
     (b : EuclideanSpace ℝ (Fin q)) :
     P.inverseSurrogate b = P.inverseMatrix.toEuclideanLin b :=
-  pairInverse_toEuclideanLin P.D_X_hat P.M_dag_hat P.E_B_hat b
+  pairInverse_toEuclideanLin P.DXHat P.MDagHat P.EBHat b
 
 /-- Construct the empirical Bayes optimal linear PAIR system from paired data `(X, B)`, full SVDs
 `(D_X, D_B)`, latent dimensions `rX ≤ n`, `rB ≤ q`, and change-of-basis matrices `K_X`, `K_B`. -/
+@[expose]
 def empiricalOptimalPAIR {n q N rX rB : ℕ}
     (X : Matrix (Fin n) (Fin N) ℝ) (B : Matrix (Fin q) (Fin N) ℝ)
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
     EmpiricalPAIR n q N rX rB where
-  E_X_hat := K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ
-  D_X_hat := leftSingularCols D_X hrXn * K_X
-  E_B_hat := K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ
-  D_B_hat := leftSingularCols D_B hrBq * K_B
-  Z_X := (K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ) * X
-  Z_B := (K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ) * B
-  M_hat := empiricalLatentForwardMap
+  EXHat := K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ
+  DXHat := leftSingularCols D_X hrXn * K_X
+  EBHat := K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ
+  DBHat := leftSingularCols D_B hrBq * K_B
+  ZX := (K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ) * X
+  ZB := (K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ) * B
+  MHat := empiricalLatentForwardMap
     ((K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ) * B)
     ((K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ) * X)
-  M_dag_hat := empiricalLatentInverseMap
+  MDagHat := empiricalLatentInverseMap
     ((K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ) * X)
     ((K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ) * B)
 
@@ -532,7 +546,7 @@ theorem empiricalOptimalPAIR_E_X_hat {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).E_X_hat =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).EXHat =
       K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ := rfl
 
 @[simp]
@@ -541,7 +555,7 @@ theorem empiricalOptimalPAIR_D_X_hat {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).D_X_hat =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).DXHat =
       leftSingularCols D_X hrXn * K_X := rfl
 
 @[simp]
@@ -550,7 +564,7 @@ theorem empiricalOptimalPAIR_E_B_hat {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).E_B_hat =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).EBHat =
       K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ := rfl
 
 @[simp]
@@ -559,7 +573,7 @@ theorem empiricalOptimalPAIR_D_B_hat {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).D_B_hat =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).DBHat =
       leftSingularCols D_B hrBq * K_B := rfl
 
 @[simp]
@@ -568,7 +582,7 @@ theorem empiricalOptimalPAIR_Z_X {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).Z_X =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).ZX =
       (K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ) * X := rfl
 
 @[simp]
@@ -577,7 +591,7 @@ theorem empiricalOptimalPAIR_Z_B {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).Z_B =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).ZB =
       (K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ) * B := rfl
 
 @[simp]
@@ -586,7 +600,7 @@ theorem empiricalOptimalPAIR_M_hat {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).M_hat =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).MHat =
       empiricalLatentForwardMap
         ((K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ) * B)
         ((K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ) * X) := rfl
@@ -597,7 +611,7 @@ theorem empiricalOptimalPAIR_M_dag_hat {n q N rX rB : ℕ}
     (D_X : Matrix.FullSVD n N) (D_B : Matrix.FullSVD q N)
     (hrXn : rX ≤ n) (hrBq : rB ≤ q)
     (K_X : Matrix (Fin rX) (Fin rX) ℝ) (K_B : Matrix (Fin rB) (Fin rB) ℝ) :
-    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).M_dag_hat =
+    (empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B).MDagHat =
       empiricalLatentInverseMap
         ((K_X⁻¹ * (leftSingularCols D_X hrXn)ᵀ) * X)
         ((K_B⁻¹ * (leftSingularCols D_B hrBq)ᵀ) * B) := rfl
@@ -616,7 +630,7 @@ private lemma isUnit_transpose_of_isUnit {m : ℕ} {A : Matrix (Fin m) (Fin m) �
 /-- **Closed-form empirical Bayes forward PAIR surrogate**:
 when `D_X.IsFullSVD X`, `D_B.IsFullSVD B`, `K_X` and `K_B` are units, and all leading `rX`
 singular values of `X` are strictly positive:
-1. `P.Z_X * P.Z_Xᵀ` is a unit and `P.M_hat = P.Z_B * P.Z_Xᵀ * (P.Z_X * P.Z_Xᵀ)⁻¹`;
+1. `P.ZX * P.ZXᵀ` is a unit and `P.MHat = P.ZB * P.ZXᵀ * (P.ZX * P.ZXᵀ)⁻¹`;
 2. `P.forwardMatrix = U_{B, rB} * Σ_{B, rB} * V_{B, rB}ᵀ * V_{X, rX} * Σ_{X, rX}⁻¹ * U_{X, rX}ᵀ`;
 3. `P.forwardMatrix = truncatedSVDMatrix D_B hrB_min * (truncatedSVDMatrix D_X hrX_min).pinv`. -/
 theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
@@ -632,7 +646,7 @@ theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
     let hrBq : rB ≤ q := hrB_min.trans (min_le_left q N)
     let hrBN : rB ≤ N := hrB_min.trans (min_le_right q N)
     let P := empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B
-    (IsUnit (P.Z_X * P.Z_Xᵀ) ∧ P.M_hat = P.Z_B * P.Z_Xᵀ * (P.Z_X * P.Z_Xᵀ)⁻¹) ∧
+    (IsUnit (P.ZX * P.ZXᵀ) ∧ P.MHat = P.ZB * P.ZXᵀ * (P.ZX * P.ZXᵀ)⁻¹) ∧
     (P.forwardMatrix =
       leftSingularCols D_B hrBq * sigmaTruncMatrix D_B hrB_min *
         (rightSingularCols D_B hrBN)ᵀ * rightSingularCols D_X hrXN *
@@ -646,15 +660,15 @@ theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
   let U_B := leftSingularCols D_B hrBq
   let V_B := rightSingularCols D_B hrBN
   let S_B := sigmaTruncMatrix D_B hrB_min
-  have hZX_eq : P.Z_X = K_X⁻¹ * S_X * V_Xᵀ := by
-    calc P.Z_X
+  have hZX_eq : P.ZX = K_X⁻¹ * S_X * V_Xᵀ := by
+    calc P.ZX
         = K_X⁻¹ * (U_Xᵀ * X) := by
             change (K_X⁻¹ * U_Xᵀ) * X = _
             rw [Matrix.mul_assoc]
       _ = K_X⁻¹ * (S_X * V_Xᵀ) := by rw [leftSingularCols_transpose_mul hDX hrX_min]
       _ = K_X⁻¹ * S_X * V_Xᵀ := (Matrix.mul_assoc _ _ _).symm
-  have hZB_eq : P.Z_B = K_B⁻¹ * S_B * V_Bᵀ := by
-    calc P.Z_B
+  have hZB_eq : P.ZB = K_B⁻¹ * S_B * V_Bᵀ := by
+    calc P.ZB
         = K_B⁻¹ * (U_Bᵀ * B) := by
             change (K_B⁻¹ * U_Bᵀ) * B = _
             rw [Matrix.mul_assoc]
@@ -662,8 +676,8 @@ theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
       _ = K_B⁻¹ * S_B * V_Bᵀ := (Matrix.mul_assoc _ _ _).symm
   have hSX_sym : S_Xᵀ = S_X := by
     simp only [S_X, sigmaTruncMatrix_def, Matrix.diagonal_transpose]
-  have hZX_gram : P.Z_X * P.Z_Xᵀ = K_X⁻¹ * S_X ^ 2 * (K_X⁻¹)ᵀ := by
-    calc P.Z_X * P.Z_Xᵀ
+  have hZX_gram : P.ZX * P.ZXᵀ = K_X⁻¹ * S_X ^ 2 * (K_X⁻¹)ᵀ := by
+    calc P.ZX * P.ZXᵀ
         = (K_X⁻¹ * S_X * V_Xᵀ) * (V_X * (S_Xᵀ * (K_X⁻¹)ᵀ)) := by
             rw [hZX_eq, Matrix.transpose_mul, Matrix.transpose_mul, Matrix.transpose_transpose]
       _ = K_X⁻¹ * S_X * (V_Xᵀ * V_X) * S_X * (K_X⁻¹)ᵀ := by
@@ -674,21 +688,21 @@ theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
   have hSX_unit : IsUnit S_X := isUnit_sigmaTruncMatrix_of_pos D_X hrX_min hposX
   have hSX2_unit : IsUnit (S_X ^ 2) := isUnit_sigmaTruncMatrix_sq_of_pos D_X hrX_min hposX
   have hKx_inv_unit : IsUnit K_X⁻¹ := isUnit_nonsing_inv_of_isUnit hKx
-  have hUnit_ZX : IsUnit (P.Z_X * P.Z_Xᵀ) := by
+  have hUnit_ZX : IsUnit (P.ZX * P.ZXᵀ) := by
     rw [hZX_gram]
     exact (hKx_inv_unit.mul hSX2_unit).mul (isUnit_transpose_of_isUnit hKx_inv_unit)
-  have hrank_ZX : P.Z_X.rank = rX := by
+  have hrank_ZX : P.ZX.rank = rX := by
     simpa only [Matrix.conjTranspose_eq_transpose_of_trivial, Fintype.card_fin] using
-      (Matrix.isUnit_self_mul_conjTranspose_iff_rank_eq_card P.Z_X).mp hUnit_ZX
-  have hM_normal : P.M_hat = P.Z_B * P.Z_Xᵀ * (P.Z_X * P.Z_Xᵀ)⁻¹ :=
-    (empiricalLatentForwardMap_eq_of_rank_eq P.Z_B hrank_ZX).2
+      (Matrix.isUnit_self_mul_conjTranspose_iff_rank_eq_card P.ZX).mp hUnit_ZX
+  have hM_normal : P.MHat = P.ZB * P.ZXᵀ * (P.ZX * P.ZXᵀ)⁻¹ :=
+    (empiricalLatentForwardMap_eq_of_rank_eq P.ZB hrank_ZX).2
   have hdet_Kx : IsUnit K_X.det := (Matrix.isUnit_iff_isUnit_det K_X).mp hKx
   have hdet_Kb : IsUnit K_B.det := (Matrix.isUnit_iff_isUnit_det K_B).mp hKb
   have hdet_SX : IsUnit S_X.det := (Matrix.isUnit_iff_isUnit_det S_X).mp hSX_unit
   have hdet_SX2 : IsUnit (S_X ^ 2).det := (Matrix.isUnit_iff_isUnit_det (S_X ^ 2)).mp hSX2_unit
   have hT_Kx : (K_X⁻¹)ᵀ * K_Xᵀ = 1 := by
     rw [← Matrix.transpose_mul, K_X.mul_nonsing_inv hdet_Kx, Matrix.transpose_one]
-  have hinv_gram : (P.Z_X * P.Z_Xᵀ)⁻¹ = K_Xᵀ * (S_X ^ 2)⁻¹ * K_X := by
+  have hinv_gram : (P.ZX * P.ZXᵀ)⁻¹ = K_Xᵀ * (S_X ^ 2)⁻¹ * K_X := by
     refine Matrix.inv_eq_right_inv ?_
     rw [hZX_gram]
     calc (K_X⁻¹ * S_X ^ 2 * (K_X⁻¹)ᵀ) * (K_Xᵀ * (S_X ^ 2)⁻¹ * K_X)
@@ -704,7 +718,7 @@ theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
           simp only [Matrix.mul_assoc],
         S_X.mul_nonsing_inv hdet_SX, Matrix.mul_one, S_X.mul_nonsing_inv hdet_SX]
     rw [hsq_inv, ← Matrix.mul_assoc, S_X.mul_nonsing_inv hdet_SX, Matrix.one_mul]
-  have hM_svd : P.M_hat = K_B⁻¹ * S_B * V_Bᵀ * V_X * S_X⁻¹ * K_X := by
+  have hM_svd : P.MHat = K_B⁻¹ * S_B * V_Bᵀ * V_X * S_X⁻¹ * K_X := by
     rw [hM_normal, hinv_gram, hZB_eq, hZX_eq, Matrix.transpose_mul, Matrix.transpose_mul,
       Matrix.transpose_transpose, hSX_sym]
     calc (K_B⁻¹ * S_B * V_Bᵀ) * (V_X * (S_X * (K_X⁻¹)ᵀ)) * (K_Xᵀ * (S_X ^ 2)⁻¹ * K_X)
@@ -714,8 +728,8 @@ theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
       _ = K_B⁻¹ * S_B * V_Bᵀ * V_X * S_X⁻¹ * K_X := by rw [hS_cancel]
   have hfwd_svd : P.forwardMatrix = U_B * S_B * V_Bᵀ * V_X * S_X⁻¹ * U_Xᵀ := by
     rw [EmpiricalPAIR.forwardMatrix_def]
-    have hP_D : P.D_B_hat = U_B * K_B := rfl
-    have hP_E : P.E_X_hat = K_X⁻¹ * U_Xᵀ := rfl
+    have hP_D : P.DBHat = U_B * K_B := rfl
+    have hP_E : P.EXHat = K_X⁻¹ * U_Xᵀ := rfl
     rw [hP_D, hP_E, hM_svd]
     calc (U_B * K_B) * (K_B⁻¹ * S_B * V_Bᵀ * V_X * S_X⁻¹ * K_X) * (K_X⁻¹ * U_Xᵀ)
         = U_B * (K_B * K_B⁻¹) * S_B * V_Bᵀ * V_X * S_X⁻¹ * (K_X * K_X⁻¹) * U_Xᵀ := by
@@ -730,7 +744,7 @@ theorem empiricalOptimalPAIR_forwardMatrix {n q N rX rB : ℕ}
 /-- **Closed-form empirical Bayes inverse PAIR surrogate**:
 when `D_X.IsFullSVD X`, `D_B.IsFullSVD B`, `K_X` and `K_B` are units, and all leading `rB`
 singular values of `B` are strictly positive:
-1. `P.Z_B * P.Z_Bᵀ` is a unit and `P.M_dag_hat = P.Z_X * P.Z_Bᵀ * (P.Z_B * P.Z_Bᵀ)⁻¹`;
+1. `P.ZB * P.ZBᵀ` is a unit and `P.MDagHat = P.ZX * P.ZBᵀ * (P.ZB * P.ZBᵀ)⁻¹`;
 2. `P.inverseMatrix = U_{X, rX} * Σ_{X, rX} * V_{X, rX}ᵀ * V_{B, rB} * Σ_{B, rB}⁻¹ * U_{B, rB}ᵀ`;
 3. `P.inverseMatrix = truncatedSVDMatrix D_X hrX_min * (truncatedSVDMatrix D_B hrB_min).pinv`. -/
 theorem empiricalOptimalPAIR_inverseMatrix {n q N rX rB : ℕ}
@@ -746,7 +760,7 @@ theorem empiricalOptimalPAIR_inverseMatrix {n q N rX rB : ℕ}
     let hrBq : rB ≤ q := hrB_min.trans (min_le_left q N)
     let hrBN : rB ≤ N := hrB_min.trans (min_le_right q N)
     let P := empiricalOptimalPAIR X B D_X D_B hrXn hrBq K_X K_B
-    (IsUnit (P.Z_B * P.Z_Bᵀ) ∧ P.M_dag_hat = P.Z_X * P.Z_Bᵀ * (P.Z_B * P.Z_Bᵀ)⁻¹) ∧
+    (IsUnit (P.ZB * P.ZBᵀ) ∧ P.MDagHat = P.ZX * P.ZBᵀ * (P.ZB * P.ZBᵀ)⁻¹) ∧
     (P.inverseMatrix =
       leftSingularCols D_X hrXn * sigmaTruncMatrix D_X hrX_min *
         (rightSingularCols D_X hrXN)ᵀ * rightSingularCols D_B hrBN *
@@ -872,23 +886,23 @@ theorem empirical_uncompressed_forward_fullRank {n q N : ℕ}
   have hUX_unit : IsUnit D_X.U :=
     ⟨⟨D_X.U, D_X.Uᵀ, (Matrix.mem_orthogonalGroup_iff (Fin n) ℝ).mp
       ((Matrix.FullSVD.isFullSVD_iff D_X X).mp hDX).1, hUX_orth⟩, rfl⟩
-  have hEX_unit : IsUnit P.E_X_hat := by
+  have hEX_unit : IsUnit P.EXHat := by
     change IsUnit (K_X⁻¹ * (leftSingularCols D_X le_rfl)ᵀ)
     rw [leftSingularCols_eq_self]
     exact (isUnit_nonsing_inv_of_isUnit hKx).mul (isUnit_transpose_of_isUnit hUX_unit)
   have hdet_Kb : IsUnit K_B.det := (Matrix.isUnit_iff_isUnit_det K_B).mp hKb
-  have hDBEB : P.D_B_hat * P.E_B_hat = 1 := by
+  have hDBEB : P.DBHat * P.EBHat = 1 := by
     change (leftSingularCols D_B le_rfl * K_B) * (K_B⁻¹ * (leftSingularCols D_B le_rfl)ᵀ) = 1
     rw [leftSingularCols_eq_self]
     calc (D_B.U * K_B) * (K_B⁻¹ * D_B.Uᵀ)
         = D_B.U * (K_B * K_B⁻¹) * D_B.Uᵀ := by simp only [Matrix.mul_assoc]
       _ = D_B.U * D_B.Uᵀ := by rw [K_B.mul_nonsing_inv hdet_Kb, Matrix.mul_one]
       _ = 1 := hUB_orth
-  have hZX_pinv : P.Z_X.pinv * P.E_X_hat = X.pinv :=
+  have hZX_pinv : P.ZX.pinv * P.EXHat = X.pinv :=
     pinv_unit_mul_mul_unit hEX_unit hX
   rw [EmpiricalPAIR.forwardMatrix_def]
-  calc P.D_B_hat * P.M_hat * P.E_X_hat
-      = (P.D_B_hat * P.E_B_hat) * B * (P.Z_X.pinv * P.E_X_hat) := by
+  calc P.DBHat * P.MHat * P.EXHat
+      = (P.DBHat * P.EBHat) * B * (P.ZX.pinv * P.EXHat) := by
           simp only [P, empiricalOptimalPAIR, empiricalLatentForwardMap, Matrix.mul_assoc]
     _ = B * X.pinv := by rw [hDBEB, Matrix.one_mul, hZX_pinv]
     _ = A := hBX
@@ -986,7 +1000,7 @@ theorem empiricalOptimalPAIR_uncompressed_forward_rankDeficient {n q N : ℕ}
   have hKx_comm : K_X * K_Xᵀ = 1 := by
     rw [← hKx_inv]
     exact K_X.mul_nonsing_inv hdet_Kx
-  have hEX_orth : P.E_X_hatᵀ * P.E_X_hat = 1 := by
+  have hEX_orth : P.EXHatᵀ * P.EXHat = 1 := by
     change (K_X⁻¹ * (leftSingularCols D_X le_rfl)ᵀ)ᵀ *
       (K_X⁻¹ * (leftSingularCols D_X le_rfl)ᵀ) = 1
     rw [leftSingularCols_eq_self, hKx_inv, Matrix.transpose_mul, Matrix.transpose_transpose,
@@ -996,19 +1010,19 @@ theorem empiricalOptimalPAIR_uncompressed_forward_rankDeficient {n q N : ℕ}
       _ = D_X.U * D_X.Uᵀ := by rw [hKx_comm, Matrix.mul_one]
       _ = 1 := hUX_comm
   have hdet_Kb : IsUnit K_B.det := (Matrix.isUnit_iff_isUnit_det K_B).mp hKb
-  have hDBEB : P.D_B_hat * P.E_B_hat = 1 := by
+  have hDBEB : P.DBHat * P.EBHat = 1 := by
     change (leftSingularCols D_B le_rfl * K_B) * (K_B⁻¹ * (leftSingularCols D_B le_rfl)ᵀ) = 1
     rw [leftSingularCols_eq_self]
     calc (D_B.U * K_B) * (K_B⁻¹ * D_B.Uᵀ)
         = D_B.U * (K_B * K_B⁻¹) * D_B.Uᵀ := by simp only [Matrix.mul_assoc]
       _ = D_B.U * D_B.Uᵀ := by rw [K_B.mul_nonsing_inv hdet_Kb, Matrix.mul_one]
       _ = 1 := hUB_comm
-  have hZX_pinv : P.Z_X.pinv * P.E_X_hat = X.pinv :=
+  have hZX_pinv : P.ZX.pinv * P.EXHat = X.pinv :=
     pinv_orthogonal_mul_mul_orthogonal hEX_orth X
   have hfwd : P.forwardMatrix = B * X.pinv := by
     rw [EmpiricalPAIR.forwardMatrix_def]
-    calc P.D_B_hat * P.M_hat * P.E_X_hat
-        = (P.D_B_hat * P.E_B_hat) * B * (P.Z_X.pinv * P.E_X_hat) := by
+    calc P.DBHat * P.MHat * P.EXHat
+        = (P.DBHat * P.EBHat) * B * (P.ZX.pinv * P.EXHat) := by
             simp only [P, empiricalOptimalPAIR, empiricalLatentForwardMap, Matrix.mul_assoc]
       _ = B * X.pinv := by rw [hDBEB, Matrix.one_mul, hZX_pinv]
   exact ⟨hfwd, hfwd.trans (empirical_uncompressed_forward_rankDeficient_repaired hDX hB hk_min).1⟩
@@ -1102,7 +1116,7 @@ private lemma finTwo_rankOne_isFullSVD :
     exact hcard.symm
   exact ⟨hD, hrank⟩
 
-/-- **Erratum witness 1 (block dimension mismatch)**: for `n = 2` and `k = 1`,
+/-- **Counterexample witness 1 (block dimension mismatch)**: for `n = 2` and `k = 1`,
 `U_k : Matrix (Fin 2) (Fin 1) ℝ` already makes `U_k * U_kᵀ` a `2 × 2` matrix
 (`X * X.pinv = U_k * U_kᵀ`), whereas padding `U_k * U_kᵀ` with a `(2 - 1) × (2 - 1)` zero block
 via `Matrix.fromBlocks (U_k * U_kᵀ) 0 0 0` yields a `3 × 3` matrix
@@ -1129,11 +1143,12 @@ theorem erratum_rankDeficient_block_dim_mismatch :
     fin_cases i <;> fin_cases j <;> simp [X, Matrix.mul_apply, Fin.sum_univ_two]
   exact ⟨hUk.trans hpinv.symm, by decide, by decide⟩
 
-/-- **Erratum witness 2 (coordinate-block projection failure)**: on `Fin 2` with `k = 1`, `A = 1`,
-`X = Matrix.of ![![1, 0], ![1, 0]]`, and `B = A * X`, both `B * X.pinv` and `A⁻¹ * B * B.pinv`
-equal `![![1 / 2, 1 / 2], ![1 / 2, 1 / 2]] = U_{X, 1} * U_{X, 1}ᵀ`, whereas the `2 × 2` top-left
-coordinate-block projection `Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 0` (reindexed
-to `Fin 2`) equals `![![1, 0], ![0, 0]]`, so `B * X.pinv ≠ A * P_coord` and
+/-- **Counterexample witness 2 (coordinate-block projection failure)**: on `Fin 2` with `k = 1`,
+`A = 1`, `X = Matrix.of ![![1, 0], ![1, 0]]`, and `B = A * X`, both `B * X.pinv` and
+`A⁻¹ * B * B.pinv` equal `![![1 / 2, 1 / 2], ![1 / 2, 1 / 2]] = U_{X, 1} * U_{X, 1}ᵀ`, whereas
+the `2 × 2` top-left coordinate-block projection
+`Matrix.fromBlocks (1 : Matrix (Fin 1) (Fin 1) ℝ) 0 0 0` (reindexed to `Fin 2`) equals
+`![![1, 0], ![0, 0]]`, so `B * X.pinv ≠ A * P_coord` and
 `A⁻¹ * B * B.pinv ≠ A⁻¹ * P_coord`. -/
 theorem erratum_rankDeficient_coordTrunc_counterexample :
     ∃ (X A B : Matrix (Fin 2) (Fin 2) ℝ) (D_X : Matrix.FullSVD 2 2),
@@ -1264,7 +1279,7 @@ theorem erratum_rankDeficient_coordTrunc_counterexample :
       (by simpa [hB_eq] using hk_min) isUnit_one hK1
   exact ⟨hBX.trans hUk.symm, hBX, hPcoord, hne_fwd, hne_inv, hfwd_pair, hinv_pair⟩
 
-/-- **Erratum witness 3 (non-orthogonal `K_X` in uncompressed rank-deficient forward PAIR)**:
+/-- **Counterexample witness 3 (non-orthogonal `K_X` in uncompressed rank-deficient forward PAIR)**:
 on `Fin 2` with `rX = 2`, `rB = 2`, `k = 1`, `X = B = Matrix.of ![![1, 0], ![0, 0]]`,
 `D_X = D_B = ⟨1, ![1, 0], 1⟩`, `K_B = 1`, and non-orthogonal invertible
 `K_X = Matrix.of ![![1, 1], ![0, 1]]`, we have
@@ -1323,7 +1338,7 @@ theorem erratum_rankDeficient_nonOrthogonal_KX_counterexample :
   rw [hfwd, hBX] at h01
   norm_num at h01
 
-/-- **Erratum witness 4 (non-orthogonal `K_B` in uncompressed rank-deficient inverse PAIR)**:
+/-- **Counterexample witness 4 (non-orthogonal `K_B` in uncompressed rank-deficient inverse PAIR)**:
 on `Fin 2` with `rX = 2`, `rB = 2`, `k = 1`, `X = B = Matrix.of ![![1, 0], ![0, 0]]`,
 `D_X = D_B = ⟨1, ![1, 0], 1⟩`, `K_X = 1`, and non-orthogonal invertible
 `K_B = Matrix.of ![![1, 1], ![0, 1]]`, we have

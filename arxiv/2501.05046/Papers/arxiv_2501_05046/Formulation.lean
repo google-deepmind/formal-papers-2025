@@ -110,7 +110,7 @@ capacity bounds, and nonnegativity while minimizing `objectiveCost`.
   reindexing (`shiftVehiclesRight`) in Tables 4–6.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2501_05046
 
@@ -133,7 +133,8 @@ structure LogisticsNetwork (N K : Type*) where
   loadSize : K → ℝ
 
 /-- Empty logistics network with no routes and zero parameters. -/
-instance instInhabitedLogisticsNetwork {N K : Type*} : Inhabited (LogisticsNetwork N K) :=
+instance instInhabitedLogisticsNetwork {N K : Type*} :
+    Inhabited (LogisticsNetwork N K) :=
   ⟨{ arcs := ∅, arcCost := 0, transitTime := 0, vehicleCap := 0, loadSize := 0 }⟩
 
 /-! ### 2. Objective Function and Cargo Load -/
@@ -143,7 +144,7 @@ section Objective
 variable {N K : Type*} {T : ℕ}
 
 /-- Total transportation cost over `Fin T`, summing `arcCost e * vehicles t e` across `net.arcs`. -/
-def objectiveCost (net : LogisticsNetwork N K) (vehicles : Fin T → N × N → ℤ) : ℝ :=
+@[expose] def objectiveCost (net : LogisticsNetwork N K) (vehicles : Fin T → N × N → ℤ) : ℝ :=
   ∑ t : Fin T, ∑ e ∈ net.arcs, net.arcCost e * (vehicles t e : ℝ)
 
 theorem objectiveCost_def (net : LogisticsNetwork N K) (vehicles : Fin T → N × N → ℤ) :
@@ -158,37 +159,42 @@ theorem objectiveCost_def (net : LogisticsNetwork N K) (vehicles : Fin T → N �
 /-- `objectiveCost` depends only on vehicle counts along routes in `net.arcs`. -/
 theorem objectiveCost_congr (net : LogisticsNetwork N K) {v₁ v₂ : Fin T → N × N → ℤ}
     (h : ∀ (t : Fin T), ∀ e ∈ net.arcs, v₁ t e = v₂ t e) :
-    objectiveCost net v₁ = objectiveCost net v₂ :=
-  Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun e he ↦ by rw [h t e he]
+    objectiveCost net v₁ = objectiveCost net v₂ := by
+  rw [objectiveCost_apply net, objectiveCost_apply net]
+  exact Finset.sum_congr rfl fun t _ ↦ Finset.sum_congr rfl fun e he ↦ by rw [h t e he]
 
 /-- Deploying zero vehicles incurs zero total transportation cost. -/
 theorem objectiveCost_zero (net : LogisticsNetwork N K) :
-    objectiveCost net (0 : Fin T → N × N → ℤ) = 0 := by simp
+    objectiveCost net (0 : Fin T → N × N → ℤ) = 0 := by
+  rw [objectiveCost_apply net]
+  simp
 
 /-- `objectiveCost` is additive in the integer vehicle schedule. -/
 theorem objectiveCost_add (net : LogisticsNetwork N K) (v₁ v₂ : Fin T → N × N → ℤ) :
     objectiveCost net (v₁ + v₂) = objectiveCost net v₁ + objectiveCost net v₂ := by
-  simp only [objectiveCost_apply, Pi.add_apply, Int.cast_add, mul_add, Finset.sum_add_distrib]
+  simp only [objectiveCost_apply net, Pi.add_apply, Int.cast_add, mul_add, Finset.sum_add_distrib]
 
 /-- `objectiveCost` preserves differences of integer vehicle schedules. -/
 theorem objectiveCost_sub (net : LogisticsNetwork N K) (v₁ v₂ : Fin T → N × N → ℤ) :
     objectiveCost net (v₁ - v₂) = objectiveCost net v₁ - objectiveCost net v₂ := by
-  simp only [objectiveCost_apply, Pi.sub_apply, Int.cast_sub, mul_sub, Finset.sum_sub_distrib]
+  simp only [objectiveCost_apply net, Pi.sub_apply, Int.cast_sub, mul_sub, Finset.sum_sub_distrib]
 
 /-- `objectiveCost` is nonnegative when route costs and vehicle counts are nonnegative on
 `net.arcs`. -/
 theorem objectiveCost_nonneg (net : LogisticsNetwork N K) (vehicles : Fin T → N × N → ℤ)
     (hCost : ∀ e ∈ net.arcs, 0 ≤ net.arcCost e)
-    (hVeh : ∀ (t : Fin T), ∀ e ∈ net.arcs, 0 ≤ vehicles t e) : 0 ≤ objectiveCost net vehicles :=
-  Finset.sum_nonneg fun t _ ↦ Finset.sum_nonneg fun e he ↦
+    (hVeh : ∀ (t : Fin T), ∀ e ∈ net.arcs, 0 ≤ vehicles t e) : 0 ≤ objectiveCost net vehicles := by
+  rw [objectiveCost_apply net]
+  exact Finset.sum_nonneg fun t _ ↦ Finset.sum_nonneg fun e he ↦
     mul_nonneg (hCost e he) (Int.cast_nonneg (hVeh t e he))
 
 /-- `objectiveCost` is monotone in vehicle counts on `net.arcs` under nonnegative route costs. -/
 theorem objectiveCost_mono (net : LogisticsNetwork N K) {v₁ v₂ : Fin T → N × N → ℤ}
     (hCost : ∀ e ∈ net.arcs, 0 ≤ net.arcCost e)
     (hLe : ∀ (t : Fin T), ∀ e ∈ net.arcs, v₁ t e ≤ v₂ t e) :
-    objectiveCost net v₁ ≤ objectiveCost net v₂ :=
-  Finset.sum_le_sum fun t _ ↦ Finset.sum_le_sum fun e he ↦
+    objectiveCost net v₁ ≤ objectiveCost net v₂ := by
+  rw [objectiveCost_apply net, objectiveCost_apply net]
+  exact Finset.sum_le_sum fun t _ ↦ Finset.sum_le_sum fun e he ↦
     mul_le_mul_of_nonneg_left (Int.cast_le.mpr (hLe t e he)) (hCost e he)
 
 /-- `objectiveCost` increases strictly when `v₁ ≤ v₂` on `net.arcs` with nonnegative route costs
@@ -211,8 +217,8 @@ section CargoLoad
 variable {N K : Type*} [Fintype K] {T : ℕ}
 
 /-- Total cargo load carried across route `e` at time step `t`. -/
-def arcCargoLoad (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (t : Fin T)
-    (e : N × N) : ℝ := ∑ k : K, (flow k t e : ℝ) * net.loadSize k
+@[expose] def arcCargoLoad (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
+    (t : Fin T) (e : N × N) : ℝ := ∑ k : K, (flow k t e : ℝ) * net.loadSize k
 
 theorem arcCargoLoad_def (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (t : Fin T)
     (e : N × N) : arcCargoLoad net flow t e = ∑ k : K, (flow k t e : ℝ) * net.loadSize k := rfl
@@ -225,8 +231,9 @@ theorem arcCargoLoad_def (net : LogisticsNetwork N K) (flow : K → Fin T → N 
 nonnegative. -/
 theorem arcCargoLoad_nonneg (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (t : Fin T)
     (e : N × N) (hLoad : ∀ k : K, 0 ≤ net.loadSize k) (hFlow : ∀ k : K, 0 ≤ flow k t e) :
-    0 ≤ arcCargoLoad net flow t e :=
-  Finset.sum_nonneg fun k _ ↦ mul_nonneg (Int.cast_nonneg (hFlow k)) (hLoad k)
+    0 ≤ arcCargoLoad net flow t e := by
+  rw [arcCargoLoad_def net]
+  exact Finset.sum_nonneg fun k _ ↦ mul_nonneg (Int.cast_nonneg (hFlow k)) (hLoad k)
 
 /-- Under positive commodity load sizes and nonnegative flows at `(t, e)`, `arcCargoLoad` vanishes
 if and only if every commodity flow at `(t, e)` vanishes. -/
@@ -253,8 +260,10 @@ variable {N K : Type*} {T : ℕ}
 theorem sum_filter_add_transitTime_eq_zero_of_lt (net : LogisticsNetwork N K)
     (flow : K → Fin T → N × N → ℤ) (k : K) (t : Fin T) (e : N × N) (h : t.1 < net.transitTime e) :
     (∑ s ∈ Finset.univ.filter (fun s : Fin T ↦ s.1 + net.transitTime e = t.1),
-      (flow k s e : ℝ) * net.loadSize k) = 0 :=
-  Finset.sum_eq_zero fun s hs ↦ by have := (Finset.mem_filter.mp hs).2; omega
+      (flow k s e : ℝ) * net.loadSize k) = 0 := by
+  refine Finset.sum_eq_zero fun s hs ↦ ?_
+  have hmem : s.1 + net.transitTime e = t.1 := (Finset.mem_filter.mp hs).2
+  omega
 
 /-- Guarded evaluation of the transit-delayed arrival sum: when `net.transitTime e ≤ t.1`, the
 unique `s : Fin T` with `s.1 + net.transitTime e = t.1` is `⟨t.1 - net.transitTime e, _⟩`. -/
@@ -275,8 +284,9 @@ variable [DecidableEq N]
 
 /-- Total load of commodity `k` departing depot `i` along outgoing routes `(i, j) ∈ net.arcs` at
 step `t`. -/
-def outflowLoad (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (k : K) (t : Fin T)
-    (i : N) : ℝ := ∑ e ∈ net.arcs.filter (fun e ↦ e.1 = i), (flow k t e : ℝ) * net.loadSize k
+@[expose] def outflowLoad (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (k : K)
+    (t : Fin T) (i : N) : ℝ :=
+  ∑ e ∈ net.arcs.filter (fun e ↦ e.1 = i), (flow k t e : ℝ) * net.loadSize k
 
 theorem outflowLoad_def (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (k : K)
     (t : Fin T) (i : N) : outflowLoad net flow k t i =
@@ -289,7 +299,7 @@ theorem outflowLoad_def (net : LogisticsNetwork N K) (flow : K → Fin T → N �
 /-- Total load of commodity `k` arriving at depot `i` at step `t` along incoming routes
 `(j, i) ∈ net.arcs`, summed over departure steps `s : Fin T` with `s.1 + net.transitTime e = t.1`.
 -/
-def delayedInflowLoad (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (k : K)
+@[expose] def delayedInflowLoad (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (k : K)
     (t : Fin T) (i : N) : ℝ :=
   ∑ e ∈ net.arcs.filter (fun e ↦ e.2 = i),
     ∑ s ∈ Finset.univ.filter (fun s : Fin T ↦ s.1 + net.transitTime e = t.1),
@@ -327,7 +337,7 @@ theorem delayedInflowLoad_eq_of_transitTime_eq (net : LogisticsNetwork N K)
   rw [sum_filter_add_transitTime_eq net flow k t e (hde ▸ hd)]; simp [hde]
 
 /-- Nodal flow conservation across all commodities, time steps, and depots. -/
-def IsFlowConserved (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[expose] def IsFlowConserved (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) : Prop :=
   ∀ (k : K) (t : Fin T) (i : N), outflowLoad net flow k t i - delayedInflowLoad net flow k t i =
     d k t i
@@ -336,7 +346,7 @@ theorem isFlowConserved_def (net : LogisticsNetwork N K) (d : K → Fin T → N 
     (flow : K → Fin T → N × N → ℤ) : IsFlowConserved net d flow = ∀ (k : K) (t : Fin T) (i : N),
       outflowLoad net flow k t i - delayedInflowLoad net flow k t i = d k t i := rfl
 
-@[simp, grind =] theorem isFlowConserved_iff (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[grind =] theorem isFlowConserved_iff (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) : IsFlowConserved net d flow ↔ ∀ (k : K) (t : Fin T) (i : N),
       outflowLoad net flow k t i - delayedInflowLoad net flow k t i = d k t i := Iff.rfl
 
@@ -366,7 +376,7 @@ section Capacity
 variable [Fintype K]
 
 /-- Per-arc vehicle capacity constraint along `net.arcs`. -/
-def IsCapacityFeasible (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
+@[expose] def IsCapacityFeasible (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
     (vehicles : Fin T → N × N → ℤ) : Prop :=
   ∀ (t : Fin T), ∀ e ∈ net.arcs, arcCargoLoad net flow t e ≤ (vehicles t e : ℝ) * net.vehicleCap
 
@@ -374,7 +384,7 @@ theorem isCapacityFeasible_def (net : LogisticsNetwork N K) (flow : K → Fin T 
     (vehicles : Fin T → N × N → ℤ) : IsCapacityFeasible net flow vehicles = ∀ (t : Fin T),
       ∀ e ∈ net.arcs, arcCargoLoad net flow t e ≤ (vehicles t e : ℝ) * net.vehicleCap := rfl
 
-@[simp, grind =] theorem isCapacityFeasible_iff (net : LogisticsNetwork N K)
+@[grind =] theorem isCapacityFeasible_iff (net : LogisticsNetwork N K)
     (flow : K → Fin T → N × N → ℤ) (vehicles : Fin T → N × N → ℤ) :
     IsCapacityFeasible net flow vehicles ↔ ∀ (t : Fin T), ∀ e ∈ net.arcs,
       arcCargoLoad net flow t e ≤ (vehicles t e : ℝ) * net.vehicleCap := Iff.rfl
@@ -388,7 +398,7 @@ theorem IsCapacityFeasible.mono_vehicles {net : LogisticsNetwork N K} {flow : K 
 end Capacity
 
 /-- Nonnegativity constraint on integer commodity flows and vehicle counts along `net.arcs`. -/
-def IsNonnegSchedule (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
+@[expose] def IsNonnegSchedule (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
     (vehicles : Fin T → N × N → ℤ) : Prop :=
   (∀ (k : K) (t : Fin T), ∀ e ∈ net.arcs, 0 ≤ flow k t e) ∧
     (∀ (t : Fin T), ∀ e ∈ net.arcs, 0 ≤ vehicles t e)
@@ -398,7 +408,7 @@ theorem isNonnegSchedule_def (net : LogisticsNetwork N K) (flow : K → Fin T �
       ((∀ (k : K) (t : Fin T), ∀ e ∈ net.arcs, 0 ≤ flow k t e) ∧
         (∀ (t : Fin T), ∀ e ∈ net.arcs, 0 ≤ vehicles t e)) := rfl
 
-@[simp, grind =] theorem isNonnegSchedule_iff (net : LogisticsNetwork N K)
+@[grind =] theorem isNonnegSchedule_iff (net : LogisticsNetwork N K)
     (flow : K → Fin T → N × N → ℤ) (vehicles : Fin T → N × N → ℤ) :
     IsNonnegSchedule net flow vehicles ↔
       (∀ (k : K) (t : Fin T), ∀ e ∈ net.arcs, 0 ≤ flow k t e) ∧
@@ -409,7 +419,7 @@ section FullMCNF
 variable [DecidableEq N] [Fintype K]
 
 /-- Full feasibility predicate for the time-expanded MCNF problem. -/
-def IsMCNFFeasible (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[expose] def IsMCNFFeasible (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) (vehicles : Fin T → N × N → ℤ) : Prop :=
   IsFlowConserved net d flow ∧ IsCapacityFeasible net flow vehicles ∧
     IsNonnegSchedule net flow vehicles
@@ -419,7 +429,7 @@ theorem isMCNFFeasible_def (net : LogisticsNetwork N K) (d : K → Fin T → N �
     IsMCNFFeasible net d flow vehicles = (IsFlowConserved net d flow ∧
       IsCapacityFeasible net flow vehicles ∧ IsNonnegSchedule net flow vehicles) := rfl
 
-@[simp, grind =] theorem isMCNFFeasible_iff (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[grind =] theorem isMCNFFeasible_iff (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) (vehicles : Fin T → N × N → ℤ) :
     IsMCNFFeasible net d flow vehicles ↔ IsFlowConserved net d flow ∧
       IsCapacityFeasible net flow vehicles ∧ IsNonnegSchedule net flow vehicles := Iff.rfl
@@ -430,7 +440,7 @@ theorem IsMCNFFeasible.zero (net : LogisticsNetwork N K) : IsMCNFFeasible net
   ⟨fun _ _ _ ↦ by simp, fun _ _ _ ↦ by simp, ⟨fun _ _ _ _ ↦ le_rfl, fun _ _ _ ↦ le_rfl⟩⟩
 
 /-- Global optimality predicate for the time-expanded MCNF problem. -/
-def IsMCNFOptimal (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[expose] def IsMCNFOptimal (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) (vehicles : Fin T → N × N → ℤ) : Prop :=
   IsMCNFFeasible net d flow vehicles ∧ ∀ flow' vehicles',
     IsMCNFFeasible net d flow' vehicles' → objectiveCost net vehicles ≤ objectiveCost net vehicles'
@@ -441,7 +451,7 @@ theorem isMCNFOptimal_def (net : LogisticsNetwork N K) (d : K → Fin T → N �
       IsMCNFFeasible net d flow' vehicles' →
         objectiveCost net vehicles ≤ objectiveCost net vehicles') := rfl
 
-@[simp, grind =] theorem isMCNFOptimal_iff (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
+@[grind =] theorem isMCNFOptimal_iff (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
     (flow : K → Fin T → N × N → ℤ) (vehicles : Fin T → N × N → ℤ) :
     IsMCNFOptimal net d flow vehicles ↔ IsMCNFFeasible net d flow vehicles ∧ ∀ flow' vehicles',
       IsMCNFFeasible net d flow' vehicles' →
@@ -594,8 +604,9 @@ variable {N K : Type*} [Fintype K] {T : ℕ}
 
 /-- Pointwise minimal nonnegative integer vehicle count carrying `arcCargoLoad net flow t e` under
 payload capacity `net.vehicleCap`. -/
-noncomputable def minVehicles (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
-    (t : Fin T) (e : N × N) : ℤ := max 0 ⌈arcCargoLoad net flow t e / net.vehicleCap⌉
+@[expose] noncomputable def minVehicles (net : LogisticsNetwork N K)
+    (flow : K → Fin T → N × N → ℤ) (t : Fin T) (e : N × N) : ℤ :=
+  max 0 ⌈arcCargoLoad net flow t e / net.vehicleCap⌉
 
 theorem minVehicles_def (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (t : Fin T)
     (e : N × N) : minVehicles net flow t e = max 0 ⌈arcCargoLoad net flow t e / net.vehicleCap⌉ :=
@@ -607,18 +618,21 @@ theorem minVehicles_def (net : LogisticsNetwork N K) (flow : K → Fin T → N �
 
 /-- `minVehicles` is always nonnegative. -/
 theorem minVehicles_nonneg (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ) (t : Fin T)
-    (e : N × N) : 0 ≤ minVehicles net flow t e := le_max_left 0 _
+    (e : N × N) : 0 ≤ minVehicles net flow t e := by
+  rw [minVehicles_def net]
+  exact le_max_left 0 _
 
 /-- When `0 ≤ arcCargoLoad` and `0 ≤ vehicleCap`, `minVehicles` equals the integer ceiling. -/
 theorem minVehicles_eq_ceil_of_nonneg (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
     (t : Fin T) (e : N × N) (hCargo : 0 ≤ arcCargoLoad net flow t e) (hW : 0 ≤ net.vehicleCap) :
-    minVehicles net flow t e = ⌈arcCargoLoad net flow t e / net.vehicleCap⌉ :=
-  max_eq_right (Int.ceil_nonneg (div_nonneg hCargo hW))
+    minVehicles net flow t e = ⌈arcCargoLoad net flow t e / net.vehicleCap⌉ := by
+  rw [minVehicles_def net]
+  exact max_eq_right (Int.ceil_nonneg (div_nonneg hCargo hW))
 
 /-- For `0 < net.vehicleCap`, `minVehicles net flow` is capacity-feasible for any `flow`. -/
 theorem isCapacityFeasible_minVehicles (net : LogisticsNetwork N K) (flow : K → Fin T → N × N → ℤ)
     (hW : 0 < net.vehicleCap) : IsCapacityFeasible net flow (minVehicles net flow) := by
-  intro t e _; rw [minVehicles_def]
+  intro t e _; rw [minVehicles_def net]
   exact (div_le_iff₀ hW).mp ((Int.le_ceil _).trans (Int.cast_le.mpr (le_max_right 0 _)))
 
 /-- Pointwise minimality of `minVehicles` among capacity-feasible nonnegative schedules when
@@ -701,7 +715,7 @@ theorem flow_eq_zero_of_vehicles_eq_zero {net : LogisticsNetwork N K}
     (fun k' ↦ hNonneg.1 k' t e he)).mp (le_antisymm hle hge) k
 
 /-- Post-processing filter setting commodity flows to `0` wherever `vehicles t e = 0`. -/
-def zeroUnscheduledFlow {N K : Type*} {T : ℕ} (vehicles : Fin T → N × N → ℤ)
+@[expose] def zeroUnscheduledFlow {N K : Type*} {T : ℕ} (vehicles : Fin T → N × N → ℤ)
     (flow : K → Fin T → N × N → ℤ) (k : K) (t : Fin T) (e : N × N) : ℤ :=
   if vehicles t e = 0 then 0 else flow k t e
 
@@ -893,7 +907,7 @@ instance instFintypeDepotRole : Fintype DepotRole where
   complete r := by cases r <;> simp
 
 /-- Signed unit multiplier `+1`, `0`, `-1` attached to a `DepotRole`. -/
-def roleSign : DepotRole → ℤ
+@[expose] def roleSign : DepotRole → ℤ
   | .origin => 1
   | .intermediate => 0
   | .destination => -1
@@ -910,8 +924,8 @@ section SupplyDemandRules
 variable {N K : Type*} {T : ℕ}
 
 /-- Unit nodal supply/demand profile taking values `+loadSize k`, `0`, or `-loadSize k`. -/
-def unitSupplyDemand (role : K → Fin T → N → DepotRole) (loadSize : K → ℝ) (k : K) (t : Fin T)
-    (i : N) : ℝ := (roleSign (role k t i) : ℝ) * loadSize k
+@[expose] def unitSupplyDemand (role : K → Fin T → N → DepotRole) (loadSize : K → ℝ) (k : K)
+    (t : Fin T) (i : N) : ℝ := (roleSign (role k t i) : ℝ) * loadSize k
 
 theorem unitSupplyDemand_def (role : K → Fin T → N → DepotRole) (loadSize : K → ℝ) (k : K)
     (t : Fin T) (i : N) :
@@ -934,8 +948,8 @@ theorem unitSupplyDemand_of_destination {role : K → Fin T → N → DepotRole}
     unitSupplyDemand role loadSize k t i = -loadSize k := by simp [h]
 
 /-- Multi-unit nodal supply/demand profile `(units k t i) * loadSize k`. -/
-def multiUnitSupplyDemand (units : K → Fin T → N → ℤ) (loadSize : K → ℝ) (k : K) (t : Fin T)
-    (i : N) : ℝ := (units k t i : ℝ) * loadSize k
+@[expose] def multiUnitSupplyDemand (units : K → Fin T → N → ℤ) (loadSize : K → ℝ) (k : K)
+    (t : Fin T) (i : N) : ℝ := (units k t i : ℝ) * loadSize k
 
 theorem multiUnitSupplyDemand_def (units : K → Fin T → N → ℤ) (loadSize : K → ℝ) (k : K)
     (t : Fin T) (i : N) :
@@ -971,7 +985,8 @@ variable {N K : Type*} {T : ℕ}
 
 /-- Forward unit-delay shift on `Fin (T + 1)`, setting step `0` to `0` and step `s + 1` to step
 `s`. -/
-def shiftVehiclesRight (vehicles : Fin (T + 1) → N × N → ℤ) (t : Fin (T + 1)) (e : N × N) : ℤ :=
+@[expose] def shiftVehiclesRight (vehicles : Fin (T + 1) → N × N → ℤ) (t : Fin (T + 1))
+    (e : N × N) : ℤ :=
   if h : t.1 = 0 then 0 else vehicles ⟨t.1 - 1, by omega⟩ e
 
 theorem shiftVehiclesRight_def (vehicles : Fin (T + 1) → N × N → ℤ) (t : Fin (T + 1)) (e : N × N) :
@@ -993,7 +1008,8 @@ theorem shiftVehiclesRight_succ (vehicles : Fin (T + 1) → N × N → ℤ) (s :
 
 /-- Backward unit-delay shift on `Fin (T + 1)`, mapping step `s + 1` to step `s` with `0` at
 `Fin.last T`. -/
-def shiftVehiclesLeft (vehicles : Fin (T + 1) → N × N → ℤ) (t : Fin (T + 1)) (e : N × N) : ℤ :=
+@[expose] def shiftVehiclesLeft (vehicles : Fin (T + 1) → N × N → ℤ) (t : Fin (T + 1))
+    (e : N × N) : ℤ :=
   if h : t.1 < T then vehicles ⟨t.1 + 1, by omega⟩ e else 0
 
 theorem shiftVehiclesLeft_def (vehicles : Fin (T + 1) → N × N → ℤ) (t : Fin (T + 1)) (e : N × N) :
@@ -1077,8 +1093,8 @@ variable [DecidableEq N]
 
 /-- Instantaneous arrival load of commodity `k` at depot `i` at step `t` under an arrival-indexed
 flow schedule `arrFlow`. -/
-def arrivalInflowLoad {T : ℕ} (net : LogisticsNetwork N K) (arrFlow : K → Fin T → N × N → ℤ)
-    (k : K) (t : Fin T) (i : N) : ℝ :=
+@[expose] def arrivalInflowLoad {T : ℕ} (net : LogisticsNetwork N K)
+    (arrFlow : K → Fin T → N × N → ℤ) (k : K) (t : Fin T) (i : N) : ℝ :=
   ∑ e ∈ net.arcs.filter (fun e ↦ e.2 = i), (arrFlow k t e : ℝ) * net.loadSize k
 
 theorem arrivalInflowLoad_def {T : ℕ} (net : LogisticsNetwork N K)
@@ -1108,8 +1124,9 @@ theorem arrivalInflowLoad_shiftVehiclesRight_eq_delayedInflowLoad (net : Logisti
 /-- Cumulative depot inventory of commodity `k` at depot `i` through step `t` under an
 arrival-indexed flow `arrFlow`, retaining destination demand in inventory when `retainDemand i` is
 `true`. -/
-def cumulativeArrivalInventory {T : ℕ} (net : LogisticsNetwork N K) (d : K → Fin T → N → ℝ)
-    (retainDemand : N → Bool) (arrFlow : K → Fin T → N × N → ℤ) (k : K) (t : Fin T) (i : N) : ℝ :=
+@[expose] def cumulativeArrivalInventory {T : ℕ} (net : LogisticsNetwork N K)
+    (d : K → Fin T → N → ℝ) (retainDemand : N → Bool) (arrFlow : K → Fin T → N × N → ℤ)
+    (k : K) (t : Fin T) (i : N) : ℝ :=
   ∑ τ ∈ Finset.univ.filter (fun τ : Fin T ↦ τ ≤ t),
     ((if retainDemand i then max 0 (d k τ i) else d k τ i) +
       arrivalInflowLoad net arrFlow k τ i - outflowLoad net arrFlow k τ i)
@@ -1197,7 +1214,7 @@ section BenchmarkWitness
 
 /-- Three-depot (`0 → 1 → 2`), two-commodity network with unit transit delays, capacity `30`,
 positive route costs `4` and `2`, and load sizes `10` and `20`. -/
-def twoHopNetwork : LogisticsNetwork (Fin 3) (Fin 2) where
+@[expose] def twoHopNetwork : LogisticsNetwork (Fin 3) (Fin 2) where
   arcs := {(0, 1), (1, 2)}
   arcCost e := if e = (0, 1) then 4 else if e = (1, 2) then 2 else 0
   transitTime _ := 1
@@ -1206,18 +1223,18 @@ def twoHopNetwork : LogisticsNetwork (Fin 3) (Fin 2) where
 
 /-- Three-step nodal supply/demand profile transporting one unit each of commodities `0` and `1`
 (combined load `30`) from depot `0` at step `0` via relay `1` at step `1` to `2` at step `2`. -/
-def twoHopDemand (k : Fin 2) (t : Fin 3) (i : Fin 3) : ℝ :=
+@[expose] def twoHopDemand (k : Fin 2) (t : Fin 3) (i : Fin 3) : ℝ :=
   unitSupplyDemand (fun _ s j ↦ if s = 0 ∧ j = 0 then .origin
     else if s = 2 ∧ j = 2 then .destination else .intermediate) twoHopNetwork.loadSize k t i
 
 /-- Flow schedule routing one unit of each commodity on `(0, 1)` at step `0` and on `(1, 2)` at
 step `1`. -/
-def twoHopFlow (_ : Fin 2) (t : Fin 3) (e : Fin 3 × Fin 3) : ℤ :=
+@[expose] def twoHopFlow (_ : Fin 2) (t : Fin 3) (e : Fin 3 × Fin 3) : ℤ :=
   if (t = 0 ∧ e = (0, 1)) ∨ (t = 1 ∧ e = (1, 2)) then 1 else 0
 
 /-- Tight single-vehicle schedule deploying `1` vehicle on `(0, 1)` at step `0` and `1` vehicle on
 `(1, 2)` at step `1` (total cost `6`). -/
-def twoHopVehicles (t : Fin 3) (e : Fin 3 × Fin 3) : ℤ :=
+@[expose] def twoHopVehicles (t : Fin 3) (e : Fin 3 × Fin 3) : ℤ :=
   if (t = 0 ∧ e = (0, 1)) ∨ (t = 1 ∧ e = (1, 2)) then 1 else 0
 
 /-- Concrete intended-domain sanity check: `(twoHopFlow, twoHopVehicles)` is MCNF-optimal on the

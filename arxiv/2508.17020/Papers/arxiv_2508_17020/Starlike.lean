@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vasudevarao Allu, Raju Biswas, Rajib
    Mandal, Hiroshi Yanagihara, "Landau-type theorems for certain bounded poly-analytic and
-   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v1.
+   reduced poly-analytic functions", arXiv:2508.17020, https://arxiv.org/abs/2508.17020v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ import TauCeti.AlgebraicTopology.Singular.InvarianceOfDomain
 # Coefficient Criterion for Fully Starlike Poly-Analytic Functions
 
 This module formalizes Lemma 2.3 of Allu, Biswas, Mandal, and Yanagihara
-(`arXiv:2508.17020v1`) under standard Lean axioms, together with reusable Taylor series expansion
+(`arXiv:2508.17020v2`) under standard Lean axioms, together with reusable Taylor series expansion
 and absolute-summability lemmas for holomorphic functions on the open unit disk `ball (0 : ℂ) 1`.
 Given a poly-analytic function `F(z) = ∑_{k=0}^{m-1} \bar{z}^k f_k(z)` of order `m ≥ 1` whose
 analytic components satisfy `f_0(0) = 0`, `f_0'(0) = 1`, `f_k(0) = 0` (`1 ≤ k < m`), and the
@@ -54,7 +54,7 @@ sense-preserving (`Complex.IsSensePreservingOn`), injective (`Set.InjOn`), and f
 ## Source correspondence
 
 Corresponds to Section 2 (Lemma 2.3) of
-`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v1`):
+`P9_Allu_Biswas_Mandal_Yanagihara.tex` (`arXiv:2508.17020v2`):
 - Lemma 2.3 (, lines 161–166) and equations `\ref{f4}`–`\ref{f5}` (lines 164–191):
   `lem_polyAnalytic_fullyStarlike`.
 

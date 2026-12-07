@@ -47,12 +47,12 @@ separable (`SimpleGraph.IsCyclicallySeparable`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.12307`, Theorem 2.5, lines 326–423,
+* `main.tex` (`arXiv:2501.12307v2`, Theorem 2.5, lines 277–375,
   including Figures 4 and 5): `isCyclicallySeparable_orderSupergraph_of_isNilpotent_iff`.
 
 ## Formalization notes
 
-* Condition (v) of Theorem 2.5 (`main.tex`, line 333) states that `G` has a Sylow `2`-subgroup
+* Condition (v) of Theorem 2.5 (`main.tex`, line 284) states that `G` has a Sylow `2`-subgroup
   "of exponent at least `4` and not normal, and a Sylow `3`-subgroup". In a finite nilpotent
   group every Sylow subgroup is normal, making the literal condition vacuously false and omitting
   nilpotent `{2, 3}`-groups such as `C_4 × C_2 × C_3` and `Q_8 × C_3` whose Sylow `2`-subgroup has
@@ -60,8 +60,8 @@ separable (`SimpleGraph.IsCyclicallySeparable`):
   formalized in `Papers/arxiv_2501_12307/NilpotentCounterexamples.lean`). Condition (v) is
   repaired here to require two distinct cyclic subgroups of order `4` in a Sylow `2`-subgroup
   together with a nontrivial Sylow `3`-subgroup.
-* In the sufficiency proof of Theorem 2.5, `main.tex` line 344 writes `a^2 b` (instead of
-  `a^p b`) for an element of order `p q` when `orderOf a = p^2`, and line 352 writes `a^2 b`
+* In the sufficiency proof of Theorem 2.5, `main.tex` line 295 writes `a^2 b` (instead of
+  `a^p b`) for an element of order `p q` when `orderOf a = p^2`, and line 303 writes `a^2 b`
   (instead of `a^3 b`) for an element of order `6` when `orderOf a = 9` and `orderOf b = 2`.
 -/
 

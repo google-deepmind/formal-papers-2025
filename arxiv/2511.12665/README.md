@@ -1,5 +1,7 @@
 # The Iterates of FISTA Converge Even Under Inexact Computations and Stochastic Gradients (`arXiv:2511.12665v4`)
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization of Saverio Salzo, *"The iterates of FISTA converge even under inexact computations and stochastic gradients"* (`arXiv:2511.12665v4`, compiled source `Iterates_of_Inexact_FISTA_v4.tex`, 2026-10-23), built on `Mathlib`, `TauCeti`, and `PaperLib` inside `namespace Papers.arxiv_2511_12665`.
 
 ## Formalization Notes

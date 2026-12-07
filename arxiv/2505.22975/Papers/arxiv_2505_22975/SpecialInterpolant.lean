@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paweł Goldstein, Piotr Hajłasz,
    "$C^2$-Lusin approximation of convex functions: one variable case",
-   arXiv:2505.22975 (v3), https://arxiv.org/abs/2505.22975v3. Original paper copyright (c) 2025 the
+   arXiv:2505.22975 (v2), https://arxiv.org/abs/2505.22975v2. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -42,7 +42,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the local tent-density interpolation and cofinite $C^2$ convergence
 estimates of Section 2.1 ("Proof of a special case") of Paweł Goldstein and Piotr Hajłasz,
-*"$C^2$-Lusin approximation of convex functions: one variable case"* (`arXiv:2505.22975v3`):
+*"$C^2$-Lusin approximation of convex functions: one variable case"* (`arXiv:2505.22975v2`):
 
 1. **One-sided endpoint integral average supremum (`endpointAvgMax`)**: the quantity
    `max (sup_{x ∈ (0, b - a]} (1 / x) ∫_a^{a + x} h) (sup_{x ∈ (0, b - a]} (1 / x) ∫_{b - x}^b h)`

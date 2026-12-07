@@ -1,5 +1,7 @@
 # Dynamic Off-the-Grid Untangling of Curves by Riemannian Metric (`arXiv:2507.10359`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Théo Bertrand and Bastien Laville, *Dynamic off-the-grid untangling of
 curves by Riemannian metric* (TeX title: *Dynamic off-the-grid untangling of curves with
 Reeds-Shepp metric*), `arXiv:2507.10359` (submitted 2025-07-14).
@@ -27,25 +29,26 @@ external axioms or megatheorems.
   statements.
 - **Formalization Notes**: Four local discrepancies observed in the compiled LaTeX source (each
   accompanied by a formal counterexample and repaired statement proved under standard Lean axioms)
-  are documented in `## Formalization Notes` below.
+  together with three standard domain/hypothesis clarifications are documented in
+  `## Formalization Notes` below.
 
 ## Module Map
 
 | Module | Contents |
 | :--- | :--- |
 | `Papers.arxiv_2507_10359.Defs` | Curve space `C([0,1], X)`, evaluation maps, `AC^p`, `lengthWeight` & `actionWeight`, `diracFM`, weak-star embedding `toWeakDualBC`, dynamic energy `dynamicEnergy` & `constrainedEnergy`, `RotoTrans d`, `RotoTransTrajectory d`, and `reedsSheppMatrix` / `reedsSheppInvMatrix`. |
-| `Papers.arxiv_2507_10359.ReedsShepp` | Symmetry, positive definiteness, norm equivalence, periodicity, and inverse of the relaxed Reeds–Shepp tensor; rotation-matrix orientation counterexample & transpose repair; smooth `ContMDiffRiemannianMetric` on `ℝ³`; all 27 Levi-Civita Christoffel symbols; geodesic Euler–Lagrange characterization; Riemannian gradient, Riemannian GD step, Sasaki metric, and penalized piecewise-geodesic energy (Section 3, Appendices C–D). |
+| `Papers.arxiv_2507_10359.ReedsShepp` | Symmetry, positive definiteness, norm equivalence, periodicity, and inverse of the relaxed Reeds–Shepp tensor; rotation-matrix orientation counterexample & transpose repair; analytic `ContMDiffRiemannianMetric` both directly on the quotient `RotoTrans 2 = ℝ² × S¹` (`reedsSheppRotoTransMetric`) and on its universal cover `ℝ³` (`reedsSheppRiemannianMetric`) linked by the local Riemannian isometry `rotoTransCover`; formal identification of `TauCeti.Manifold.christoffelMap` with all 27 Levi-Civita Christoffel symbols; geodesic Euler–Lagrange characterization; Riemannian gradient, Riemannian GD step, genuine `TangentBundle` Sasaki metric (`RiemannianGeometry.sasakiRiemannianMetric` from `PaperLib.Geometry.Riemannian.SasakiMetric`), and penalized piecewise-geodesic energy (Section 3, Appendices C–D). |
 | `Papers.arxiv_2507_10359.MetricDerivAndExtremal` | Metric derivative optimality, Euclidean and Riemannian metric-derivative identities (Appendix A), geodesic-distance formula note & counterexample, lower semicontinuity of `lengthWeight` and `actionWeight` (Appendix B Lemma 1) with partition-supremum counterexample, and closedness and extreme-point characterization of `unitWeightBall` (Appendix B Lemma 2). |
 | `Papers.arxiv_2507_10359.DiscretisationBounds` | Grid sampling `sampleCurve`, polygonal, Bézier, and piecewise-geodesic discretisations (`def:discretisation`), Bernstein derivative and Beta integral identities, energy-contraction inequalities (Section 4.2 Claim), uniform convergence, Riemannian exponential/logarithm specialization, and position-dependent metric counterexample. |
 | `Papers.arxiv_2507_10359.RepresenterAndRecovery` | General locally-convex Representer Theorem (`th:rpz`), positive-cone Representer Theorem, Arzelà–Ascoli + Prokhorov compactness of the Benamou–Brenier unit ball, existence of global minimizers for `dynamicEnergy`, and sparse solutions of balanced recovery (Section 2). |
-| `Papers.arxiv_2507_10359.GammaConvergence` | Lower semicontinuity of `dynamicEnergy`, pushforward weak-star convergence, the main $\Gamma$-convergence theorem (`gamma_convergence_discretisation`), minimizer convergence, projection idempotence, full instantiations for polygonal, Bézier, and piecewise-geodesic discretisations, UFW mathematical definitions, and concrete crossing-curve untangling & non-vacuity witnesses (Sections 4–5). |
-| `Papers.arxiv_2507_10359` | Umbrella module re-exporting all six submodules. |
+| `Papers.arxiv_2507_10359.GammaConvergence` | Lower semicontinuity of `dynamicEnergy`, pushforward weak-star convergence, the main $\Gamma$-convergence theorem (`gamma_convergence_discretisation`), minimizer convergence, projection idempotence, full instantiations for polygonal and Bézier discretisations in arbitrary real normed spaces and piecewise-geodesic discretisations in metric spaces (including `tendstoGamma_piecewiseGeodesic_of_continuous`), UFW mathematical definitions, and concrete crossing-curve untangling & non-vacuity witnesses (Sections 4–5). |
 
 ## Formalization Notes
 
-The following four local discrepancies were noted in the compiled LaTeX source of
-`arXiv:2507.10359` (submitted 2025-07-14). Each item is accompanied by a formal counterexample and
-repaired theorem proved under standard Lean axioms in `Papers/arxiv_2507_10359/`.
+The following four local discrepancies and three hypothesis/convention clarifications were noted
+relative to the compiled LaTeX source of `arXiv:2507.10359` (submitted 2025-07-14). Every
+formalization note below is backed by proved results under standard Lean axioms in
+`Papers/arxiv_2507_10359/`.
 
 1. **Rotation-matrix orientation in the relaxed Reeds–Shepp quadratic form**
    (`sections/riemann_RS_lift.tex:297-310`, `arXiv:2507.10359`):
@@ -117,11 +120,12 @@ repaired theorem proved under standard Lean axioms in `Papers/arxiv_2507_10359/`
      $\gamma(t) = (\sin(\pi t), 1 - \cos(\pi t), \pi t)$ has kinetic energy $2\pi^2$, whereas its
      $k = 1$ polygonal interpolation (which coincides with its degree-$1$ Bézier curve)
      $L(t) = (0, 2t, \pi t)$ has strictly larger Reeds–Shepp kinetic energy $202 + \pi^2$.
-   - For any constant (normed/Euclidean) metric, polygonal and Bézier discretisations both satisfy
-     $w(P^n(S_n(\gamma))) \le w(\gamma)$ for all $n \ge 1$; for an arbitrary geodesic metric space
-     or complete Riemannian manifold (including $(\mathbb{M}_2, g_{\varepsilon,\xi})$), the
-     piecewise-geodesic discretisation satisfies $w(P^n(S_n(\gamma))) \le w(\gamma)$ for all
-     $n \ge 1$.
+   - For any constant metric on an arbitrary real normed space, polygonal and Bézier
+     discretisations both satisfy $w(P^n(S_n(\gamma))) \le w(\gamma)$ for all $n \ge 1$ and full
+     $\Gamma$-convergence (`tendstoGamma_polygonal`, `tendstoGamma_bezier`); for an arbitrary
+     geodesic metric space or complete Riemannian manifold (including $(\mathbb{M}_2, g_{\varepsilon,\xi})$),
+     the piecewise-geodesic discretisation satisfies $w(P^n(S_n(\gamma))) \le w(\gamma)$ for all
+     $n \ge 1$ (`actionWeight_piecewiseGeodesic_le`, `tendstoGamma_piecewiseGeodesic`).
    - Counterexample: `Papers.arxiv_2507_10359.erratum_reedsShepp_polygonal_bezier_increases_energy`
      (`Papers/arxiv_2507_10359/DiscretisationBounds.lean`).
    - Repaired bounds and $\Gamma$-convergence instantiations:
@@ -132,12 +136,44 @@ repaired theorem proved under standard Lean axioms in `Papers/arxiv_2507_10359/`
      `Papers.arxiv_2507_10359.tendstoGamma_bezier`, and
      `Papers.arxiv_2507_10359.tendstoGamma_piecewiseGeodesic`.
 
+5. **Topological and compactness hypotheses in the Representer Theorem (`representer_theorem`)**
+   (`sections/state_of_the_art.tex:175-188`):
+   - The source text explicitly notes *"up to some hypotheses"* (`state_of_the_art.tex:175`) and
+     writes $F$ as a *"semi-norm"*. For a general seminorm with nontrivial kernel $\ker F \neq \{0\}$,
+     the unit ball $\{u \mid F(u) \le 1\}$ contains entire subspaces and therefore has no extreme
+     points ($\operatorname{Ext}(\{F \le 1\}) = \emptyset$).
+   - `representer_theorem` explicitly assumes a locally convex Hausdorff real TVS $\Omega$, compact
+     unit ball $\{u \mid F(u) \le 1\}$ (which forces $\ker F = \{0\}$, matching the paper's
+     subsequent Radon-measure and curve-action norm applications), and existence of a minimizer
+     $u_0$.
+
+6. **Balanced recovery domain, positive cone, and sparsity bound (`solutions_of_balanced_recovery`)**
+   (`sections/Introduction_and_contributions.tex:154-155`, `sections/state_of_the_art.tex:38,342-349`):
+   - Matching the paper's standing hypothesis ($\mathcal{X} \subset \mathbb{R}^d$ closed and
+     bounded) and positive-measure setting $\mathcal{M}^+$, `solutions_of_balanced_recovery` assumes
+     `[CompactSpace X]` and works over `FiniteMeasure` (required since the linear regularizer
+     $\int w\,\mathrm{d}\sigma$ is unbounded below on signed measures).
+   - For finite-dimensional vector-valued observations $A_i : \mathcal{M}^+(X) \to H$,
+     Carathéodory's theorem in $\prod_{i=1}^m H$ yields the sharp sparsity bound
+     $p \le m \cdot \dim_{\mathbb{R}} H$ (generalizing the paper's bound $T$ in `state_of_the_art.tex:347`,
+     which corresponds to scalar measurements $\dim_{\mathbb{R}} \mathcal{H} = 1$).
+
+7. **Measurability and continuity hypotheses in $\Gamma$-convergence (`gamma_convergence_discretisation`,
+   `tendstoGamma_piecewiseGeodesic`)** (`sections/theoretical_results.tex:86-96,156-194`):
+   - `gamma_convergence_discretisation` explicitly supplies continuity of $A_i$, measurability of
+     $P_n$ and $T_n$, and closedness/measurability of the discretisation ranges.
+   - Because an arbitrary choice-selected minimizing geodesic selector `seg` on spaces without
+     unique geodesics (such as antipodal pairs on $S^1$) need not be measurable,
+     `tendstoGamma_piecewiseGeodesic` explicitly takes `hT_meas`, while
+     `tendstoGamma_piecewiseGeodesic_of_continuous` discharges `hT_meas` automatically whenever
+     `seg x y t` varies jointly continuously in `(x, y, t)`.
+
 ## Source & Attribution
 
 - **Title**: *Dynamic off-the-grid untangling of curves by Riemannian metric*
 - **Author(s)**: Bastien Laville, Théo Bertrand
 - **Copyright**: Copyright © 2025 Bastien Laville, Théo Bertrand (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.10359 (`arXiv:2507.10359`); arXiv math.DG
+- **Source**: https://arxiv.org/abs/2507.10359 (`arXiv:2507.10359v1`); arXiv math.DG
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

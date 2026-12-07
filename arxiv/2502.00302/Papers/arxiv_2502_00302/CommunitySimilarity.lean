@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yixuan He, Aaron Sandel, David Wipf, Mihai
    Cucuringu, John Mitani, Gesine Reinert, "Learning to Fuse Temporal Proximity Networks: A Case
-   Study in Chimpanzee Social Interactions", arXiv:2502.00302 (v1),
+   Study in Chimpanzee Social Interactions", arXiv:2502.00302 (v3),
    https://arxiv.org/abs/2502.00302. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ public import Papers.arxiv_2502_00302.DurationSimilarity
 
 This module formalizes Section 6.2 and Appendix B.3 (`\label{prop:prob_same_community_each_time}`)
 of He, Sandel, Wipf, Cucuringu, Mitani, and Reinert, *Learning to Fuse Temporal Proximity Networks:
-A Case Study in Chimpanzee Social Interactions* (`arXiv:2502.00302v1`), under standard Lean axioms.
+A Case Study in Chimpanzee Social Interactions* (`arXiv:2502.00302v3`), under standard Lean axioms.
 
 Given a finite set `s : Finset V` of co-existing nodes at time step `t` partitioned into
 communities `P : Finpartition s`, a uniform random permutation of `s` induces a Bernoulli indicator

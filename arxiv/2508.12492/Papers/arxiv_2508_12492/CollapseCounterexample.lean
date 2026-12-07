@@ -22,7 +22,7 @@ import Mathlib.Analysis.ODE.PicardLindelof
 
 Explicit Picard–Lindelöf ODE construction for both pressureless (`A = 0`) and isothermal (`A = 1`)
 regimes demonstrating that the global upper bound `W(y) < -1 / 3` and density monotonicity
-`R'(y) < 0` in Section 3.2 of Nedeljkov and Ružičić (`arXiv:2508.12492v2`,
+`R'(y) < 0` in Section 3.2 of Nedeljkov and Ružičić (`arXiv:2508.12492v1`,
 `Gravitational_collapse_HE_v2.tex` lines 886–893) require an initial-density or barrier hypothesis
 such as `0 < -2 W(y) - R(y)` (`thm_main_anl_repaired`) or `d₁ ≤ (2 / 3) ε`
 (`thm_main_anl_of_small_d1`).

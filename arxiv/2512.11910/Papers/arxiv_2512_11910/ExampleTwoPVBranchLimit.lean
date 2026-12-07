@@ -12,7 +12,6 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Papers.arxiv_2512_11910.ExampleTwoPVHelpers
-public import Papers.arxiv_2512_11910.ExampleTwoPVSeries
 
 import Mathlib.Algebra.BigOperators.Fin
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -27,6 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Papers.arxiv_2512_11910.BranchCalculus
 import Papers.arxiv_2512_11910.Defs
 import Papers.arxiv_2512_11910.ExampleTwo
+import Papers.arxiv_2512_11910.ExampleTwoPVSeries
 
 /-!
 # Infinite-Truncation Branch Sum Convergence for Example 2

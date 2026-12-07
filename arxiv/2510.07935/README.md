@@ -1,10 +1,12 @@
 # Tighter PAC-Bayes Risk Certificates
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the theoretical results in:
 
 > Diego García-Pérez, Emilio Parrado-Hernández, and John Shawe-Taylor,
 > *"Some theoretical improvements on the tightness of PAC-Bayes risk certificates for neural networks"*,
-> [`arXiv:2510.07935v1`](https://arxiv.org/abs/2510.07935) (2025).
+> [`arXiv:2510.07935v2`](https://arxiv.org/abs/2510.07935) (2025).
 
 ## Formalization Notes
 
@@ -12,7 +14,7 @@ The notes below record statement discrepancies and domain/quantifier nuances ide
 
 - **Authors**: Diego García-Pérez, Emilio Parrado-Hernández, and John Shawe-Taylor
 - **Title**: *Some theoretical improvements on the tightness of PAC-Bayes risk certificates for neural networks*
-- **Source Version**: `arXiv:2510.07935v1` (`https://arxiv.org/abs/2510.07935`)
+- **Source Version**: `arXiv:2510.07935v2` (`https://arxiv.org/abs/2510.07935`)
 
 All referenced Lean declarations live in `namespace Papers.arxiv_2510_07935`.
 
@@ -20,7 +22,7 @@ All referenced Lean declarations live in `namespace Papers.arxiv_2510_07935`.
 
 ### 1. Sign of $\nabla_\theta K$ in the Final Step of Appendix B, Equation (11)
 
-- **Source location**: `arXiv:2510.07935v1`, Appendix B, Equation (11) (`\label{eq: maurer objective all}`, `main.tex` lines 296–302).
+- **Source location**: `arXiv:2510.07935v2`, Appendix B, Equation (11) (`\label{eq: maurer objective all}`, `main.tex` lines 296–302).
 - **Source Statement**:
   For $f(p, K, q) := \mathrm{kl}(p \Vert q) - K$ and $\xi := \left(\frac{1-p}{1-q} - \frac{p}{q}\right)^{-1}$, line 300 writes:
   $$-\left(\nabla_\theta p \frac{\partial f}{\partial p} + \nabla_\theta K \frac{\partial f}{\partial K}\right) \left(\frac{\partial f}{\partial q}\right)^{-1} = -\xi \left(\nabla_\theta p \left(\log \frac{p}{q} - \log \frac{1-p}{1-q}\right) + \nabla_\theta K\right).$$
@@ -38,7 +40,7 @@ All referenced Lean declarations live in `namespace Papers.arxiv_2510_07935`.
 
 ### 2. Boundary $p = q$ ($K = 0$) in the Implicit Function Theorem Domain of Appendix B
 
-- **Source location**: `arXiv:2510.07935v1`, Appendix B (`\label{appendix: mb reasoning}`, `main.tex` line 281).
+- **Source location**: `arXiv:2510.07935v2`, Appendix B (`\label{appendix: mb reasoning}`, `main.tex` line 281).
 - **Source Statement**:
   Line 281 states that $f(p, K, q) := \mathrm{kl}(p \Vert q) - K$ is continuously differentiable and invertible in its domain $\{(p, K, q) : 0 < p \le q < 1, K \ge 0\}$, and applies the Implicit Function Theorem to conclude existence of a continuously differentiable solution $g(p, K)$.
 - **Formalization Note**:
@@ -55,7 +57,7 @@ All referenced Lean declarations live in `namespace Papers.arxiv_2510_07935`.
 
 ### 3. Gradient Weight Ratio $c_K / c_L$ of $f_{\mathrm{rts}}$ vs. Maurer's Bound in Section 5.1
 
-- **Source location**: `arXiv:2510.07935v1`, Section 5.1 (`inputs/sec5.tex` line 54).
+- **Source location**: `arXiv:2510.07935v2`, Section 5.1 (`inputs/sec5.tex` line 54).
 - **Source Statement**:
   When expressing the gradient of a bound as $c_L \nabla \hat{L}_S^{xe} + c_K \nabla K$, Section 5.1 states that $f_{\mathrm{pbq}}$ overestimates the ratio $c_K / c_L$ in Maurer's bound while $f_{\mathrm{rts}}$ underestimates it.
 - **Formalization Note**:
@@ -71,7 +73,7 @@ All referenced Lean declarations live in `namespace Papers.arxiv_2510_07935`.
 
 ### 4. Exact $< 1/4$ Threshold in PBQ vs. Classic Pinsker (Section 2.1.2)
 
-- **Source location**: `arXiv:2510.07935v1`, Section 2.1.2 (`inputs/sec2_1.tex` line 21).
+- **Source location**: `arXiv:2510.07935v2`, Section 2.1.2 (`inputs/sec2_1.tex` line 21).
 - **Source Statement**:
   The prose notes that for `refinedPinskerBound` (PBQ) to improve upon `classicPinskerBound` (CP), the true risk $L(Q)$ should be $< 1/4$.
 - **Formalization Note**:
@@ -86,10 +88,10 @@ All referenced Lean declarations live in `namespace Papers.arxiv_2510_07935`.
 - **Title**: *Some theoretical improvements on the tightness of PAC-Bayes risk certificates for neural networks*
 - **Authors**: Diego García-Pérez, Emilio Parrado-Hernández, John Shawe-Taylor
 - **Copyright**: Copyright © 2025 the authors (retained under CC BY 4.0)
-- **Source**: [`https://arxiv.org/abs/2510.07935`](https://arxiv.org/abs/2510.07935) (`arXiv:2510.07935v1`)
+- **Source**: [`https://arxiv.org/abs/2510.07935`](https://arxiv.org/abs/2510.07935) (`arXiv:2510.07935v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0), canonical URL [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/), legal code [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Disclaimer of Warranties**: The source preprint is provided under CC BY 4.0 without warranties as set forth in Section 5 of the CC BY 4.0 Legal Code ([`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2510_07935/`), its umbrella module (`Papers/arxiv_2510_07935.lean`), and the reusable PAC-Bayes-kl foundation (`PaperLib/Probability/PacBayes/BernoulliKL.lean`) constitute an AI-generated Lean 4 formalization adapted from `arXiv:2510.07935v1`, translating and formally proving the definitions, risk bounds, relaxation inequalities, regime partitions, implicit-differentiation objectives, and KL-modulation identities, together with `README.md`. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: This directory (`Papers/arxiv_2510_07935/`), its umbrella module (`Papers/arxiv_2510_07935.lean`), and the reusable PAC-Bayes-kl foundation (`PaperLib/Probability/PacBayes/BernoulliKL.lean`) constitute an AI-generated Lean 4 formalization adapted from `arXiv:2510.07935v2`, translating and formally proving the definitions, risk bounds, relaxation inequalities, regime partitions, implicit-differentiation objectives, and KL-modulation identities, together with `README.md`. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 

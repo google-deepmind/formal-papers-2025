@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alvaro Otero Sanchez, "On key exchange
-   protocol based on Two-side multiplication action", arXiv:2504.15880 (v1),
-   https://arxiv.org/abs/2504.15880v1. Original paper copyright (c) 2025 the author(s), licensed
+   protocol based on Two-side multiplication action", arXiv:2504.15880 (v2),
+   https://arxiv.org/abs/2504.15880v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,7 +18,7 @@ public import Papers.arxiv_2504_15880.TwistedGroupRing
 This module formalizes the dihedral twisted group ring $K^\alpha D_{2m}$, its star operator
 $h \mapsto h^*$, Proposition 2.18, and the dihedral key exchange protocol and linear cryptanalysis
 from Section 2.2 (`\subsection{Finite ring}`, lines 370-454) of Alvaro Otero Sanchez, *On key
-exchange protocol based on Two-side multiplication action* (`arXiv:2504.15880v1`):
+exchange protocol based on Two-side multiplication action* (`arXiv:2504.15880v2`):
 
 1. **Dihedral presentation and normalized $2$-cocycle $\alpha$** (`dihedralRot`, `dihedralRefl`,
    `dihedralExponent`, `zmodPow`, `dihedralCocycle`, `instIsFactorSetDihedralCocycle`,

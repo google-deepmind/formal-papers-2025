@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. A. Buslov, "Splitting a graph by a
    given partition of the set of vertices based on the minimum weight of the induced trees",
-   arXiv:2507.11909 (v1) (2025-09-21), https://arxiv.org/abs/2507.11909v1. Original paper
+   arXiv:2507.11909 (v2) (2025-09-21), https://arxiv.org/abs/2507.11909v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2507_11909.ForestRepresentatives
 
 Formalization of Subsections 2.4–2.6 and Figures 1–3 from V. A. Buslov, *Splitting a graph by a
 given partition of the set of vertices based on the minimum weight of the induced trees*
-(`Splitting.tex`, `arXiv:2507.11909v1`):
+(`Splitting.tex`, `arXiv:2507.11909v2`):
 
 * **§2.4 Minimum principals**: `IsMinimalPrincipal`, existence `exists_minimalPrincipal`,
   **Theorem 1** (`isMinimalPrincipal_iff`, `Eq. l=`), and **Theorem 2**
@@ -28,10 +28,10 @@ given partition of the set of vertices based on the minimum weight of the induce
   **Theorem 3** (`mem_minDivisibleKEnteringForests_iff`).
 * **§2.6 Removing irrelevant arcs**: `lightweightDigraph` (`hat Psi`) and preservation of the
   splitting digraph, splitting weights, minimal principals, and `tilde F^{*k}`.
-* **Figures 1–3 concrete 9-vertex witness**: explicit construction on `Fin 9` with partition
-  `P = {{s,t,x,u}, {y,v}, {p,r,q}}` verifying tree-divisibility, exact subset/partition-arc
-  tree weights `lambda^bullet_X <= 3` and `lambda_{XY} <= 8`, and strict inequality
-  `psi^aleph_{XY} = 5 > 4 = f^aleph_{XY}` in **Theorem 2**.
+* **Figures 1–3 concrete 9-vertex witness** (in `FiguresWitness.lean`): explicit construction on
+  `Fin 9` with partition `P = {{s,t,x,u}, {y,v}, {p,r,q}}` verifying tree-divisibility, exact
+  subset/partition-arc tree weights `lambda^bullet_X = 3` and `lambda_{XY} = 8`, and strict
+  inequality `psi^aleph_{XY} = 5 > 4 = f^aleph_{XY}` in **Theorem 2**.
 
 ## Source correspondence
 
@@ -47,7 +47,7 @@ given partition of the set of vertices based on the minimum weight of the induce
 None in the sections formalized here.
 -/
 
-@[expose] public section
+public section
 
 open Finset Function Relation Digraph
 
@@ -303,7 +303,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- A principal `F` of `F'` in `Ψ` is a *minimal principal* if it minimizes `totalWeight F w` among
 all principals of `F'` (§2.4 line 607). -/
-def IsMinimalPrincipal (Ψ : Digraph V) (w : V → V → ℝ)
+@[expose] def IsMinimalPrincipal (Ψ : Digraph V) (w : V → V → ℝ)
     (P : Finpartition (Finset.univ : Finset V)) (F' : Digraph P.parts) (F : Digraph V) : Prop :=
   IsPrincipal Ψ P F' F ∧ ∀ G : Digraph V, IsPrincipal Ψ P F' G → totalWeight F w ≤ totalWeight G w
 
@@ -889,13 +889,13 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 
 /-- The set `F^{*k}(Ψ, P)` of `k`-component spanning entering forests of `Ψ` that are
 tree-divisible by `P` (§2.5 line 682). -/
-def divisibleKEnteringForests (Ψ : Digraph V)
+@[expose] def divisibleKEnteringForests (Ψ : Digraph V)
     (P : Finpartition (Finset.univ : Finset V)) (k : ℕ) : Set (Digraph V) :=
   {F ∈ kEnteringForests Ψ k | IsDivisibleEnteringForest F P}
 
 /-- The set `tilde F^{*k}(Ψ, P)` of minimum-weight `P`-divisible `k`-component spanning entering
 forests of `Ψ` (§2.5 lines 682–685). -/
-def minDivisibleKEnteringForests (Ψ : Digraph V) (w : V → V → ℝ)
+@[expose] def minDivisibleKEnteringForests (Ψ : Digraph V) (w : V → V → ℝ)
     (P : Finpartition (Finset.univ : Finset V)) (k : ℕ) : Set (Digraph V) :=
   {F ∈ divisibleKEnteringForests Ψ P k |
     ∀ G ∈ divisibleKEnteringForests Ψ P k, totalWeight F w ≤ totalWeight G w}
@@ -1043,7 +1043,7 @@ variable {V : Type*} [Fintype V] [DecidableEq V]
 /-- The lightweight digraph `hat Ψ` obtained from `Ψ` by retaining only arcs belonging to minimal
 subset trees `tilde T^•_X` (`X ∈ P.parts`) or minimal partition-arc trees `tilde T_{XY}`
 (`X, Y ∈ P.parts`) (§2.6 line 857). -/
-def lightweightDigraph (Ψ : Digraph V) (w : V → V → ℝ)
+@[expose] def lightweightDigraph (Ψ : Digraph V) (w : V → V → ℝ)
     (P : Finpartition (Finset.univ : Finset V)) : Digraph V where
   Adj u v :=
     (∃ X ∈ P.parts, ∃ T : Subdigraph Ψ, T.IsMinSubsetTree w (X : Set V) ∧ T.Adj u v) ∨
@@ -1057,7 +1057,7 @@ theorem lightweightDigraph_le (Ψ : Digraph V) (w : V → V → ℝ)
   exacts [T.adj_sub huv, T.adj_sub huv]
 
 /-- Lifting a `Subdigraph (lightweightDigraph Ψ w P)` to `Subdigraph Ψ`. -/
-def Subdigraph.liftLightweight {Ψ : Digraph V} {w : V → V → ℝ}
+@[expose] def Subdigraph.liftLightweight {Ψ : Digraph V} {w : V → V → ℝ}
     {P : Finpartition (Finset.univ : Finset V)} (T : Subdigraph (lightweightDigraph Ψ w P)) :
     Subdigraph Ψ :=
   T.mapOfLE (lightweightDigraph_le Ψ w P)
@@ -1071,7 +1071,7 @@ theorem Subdigraph.liftLightweight_verts {Ψ : Digraph V} {w : V → V → ℝ}
 theorem Subdigraph.liftLightweight_adj {Ψ : Digraph V} {w : V → V → ℝ}
     {P : Finpartition (Finset.univ : Finset V)} (T : Subdigraph (lightweightDigraph Ψ w P))
     (u v : V) :
-    T.liftLightweight.Adj u v ↔ T.Adj u v := .rfl
+    T.liftLightweight.Adj u v ↔ T.Adj u v := by rfl
 
 theorem Subdigraph.liftLightweight_totalWeight {Ψ : Digraph V} (w : V → V → ℝ)
     {P : Finpartition (Finset.univ : Finset V)} (T : Subdigraph (lightweightDigraph Ψ w P)) :
@@ -1079,15 +1079,15 @@ theorem Subdigraph.liftLightweight_totalWeight {Ψ : Digraph V} (w : V → V →
 
 /-- Projecting a `Subdigraph Ψ` whose arcs all lie in `lightweightDigraph Ψ w P` to
 `Subdigraph (lightweightDigraph Ψ w P)`. -/
-def Subdigraph.toLightweight {Ψ : Digraph V} {w : V → V → ℝ}
+@[expose] def Subdigraph.toLightweight {Ψ : Digraph V} {w : V → V → ℝ}
     {P : Finpartition (Finset.univ : Finset V)} (T : Subdigraph Ψ)
     (hT : ∀ u v, T.Adj u v → (lightweightDigraph Ψ w P).Adj u v) :
     Subdigraph (lightweightDigraph Ψ w P) where
   verts := T.verts
-  Adj := T.Adj
-  adj_sub h := hT _ _ h
-  fst_mem h := T.fst_mem h
-  snd_mem h := T.snd_mem h
+  arcs := T.arcs
+  adj_sub' h := hT _ _ h
+  fst_mem' h := T.fst_mem' h
+  snd_mem' h := T.snd_mem' h
 
 /-- `hat Ψ` and `Ψ` have identical `subsetTreeWeight` on every `X ∈ P.parts`. -/
 theorem subsetTreeWeight_lightweightDigraph (Ψ : Digraph V) (w : V → V → ℝ)

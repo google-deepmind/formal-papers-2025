@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hayder Tirmazi, "Random Number Generation
-   from Pulsars", arXiv:2502.18430 (v1), https://arxiv.org/abs/2502.18430. Original paper
+   from Pulsars", arXiv:2502.18430 (v2), https://arxiv.org/abs/2502.18430. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
 import TauCeti.Probability.ProbabilityMassFunction.Marginal
 
 /-!
-# Leftover Hash Lemma and Pulsar RNG Strong-Extractor Guarantees (`arXiv:2502.18430v1`)
+# Leftover Hash Lemma and Pulsar RNG Strong-Extractor Guarantees (`arXiv:2502.18430v2`)
 
 Formalization of the Pulsar RNG hash-evaluation construction, the Leftover Hash Lemma, the
 main strong-extractor theorem for pulsar timing-variation entropy sources, and a concrete

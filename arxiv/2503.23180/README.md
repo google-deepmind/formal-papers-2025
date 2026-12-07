@@ -1,5 +1,7 @@
 # Transformation of the Discrete Stable Process via Branching Reproduction Environment
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical definitions, constructions, lemmas, and theorems in Maroussia Slavtchova-Bojkova and Penka Mayster, *"Transformation of the discrete stable process via branching reproduction environment"* (`arXiv:2503.23180v1`).
 
 ## Formalization Notes

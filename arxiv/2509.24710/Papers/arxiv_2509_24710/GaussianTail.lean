@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dennis Elbrächter, Giovanni S. Alberti,
-   Matteo Santacesaria, "MAD: Manifold Attracted Diffusion", arXiv:2509.24710 (v2),
+   Matteo Santacesaria, "MAD: Manifold Attracted Diffusion", arXiv:2509.24710 (v3),
    https://arxiv.org/abs/2509.24710. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 
 Formalizes the Gaussian tail-vanishing estimates as `γ → 0⁺` for densities supported outside the
 unit ball around a reference point `x₀`, used in the proof of Lemma 3.2 (`lem:extension`) of
-`arXiv:2509.24710v2` via smooth bump localization:
+`arXiv:2509.24710v3` via smooth bump localization:
 
 - `Papers.«arxiv-2509.24710».tendsto_measureGaussianConv_tail_zero`: `(p₂ * g_γ)(x₀) → 0`.
 - `Papers.«arxiv-2509.24710».tendsto_gradient_measureGaussianConv_tail_zero`:

@@ -18,7 +18,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 # Nonexistence Outside the Orthant Interior and Concrete $\mathbb{R}^3$ Witnesses
 
 Formalization under standard Lean axioms of the non-interior nonexistence remark from Section 3
-of Mushkarov–Nikolov (`arXiv:2502.19381v1`) and concrete $\mathbb{R}^3$ witnesses for Proposition 8
+of Mushkarov–Nikolov (`arXiv:2502.19381v2`) and concrete $\mathbb{R}^3$ witnesses for Proposition 8
 and its counting, uniqueness, and nonexistence corollaries:
 
 * `not_exists_min_segment_nonnegOrthant_of_notMem_interior`: for any $A \notin \mathrm{int}(K)$,
@@ -30,7 +30,7 @@ and its counting, uniqueness, and nonexistence corollaries:
 
 ## Source correspondence
 
-* Section 3 (`cone.tex`, lines 466–474, `arXiv:2502.19381v1`):
+* Section 3 (`cone.tex`, lines 466–474, `arXiv:2502.19381v2`):
   non-interior nonexistence remark and concrete $\mathbb{R}^3$ examples.
 -/
 

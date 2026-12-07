@@ -1,14 +1,16 @@
 # Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and Dinkelbach Iteration
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, constructions, lemmas, propositions,
-theorems, corollaries, and algorithmic convergence results in `arXiv:2506.23131v2`.
+theorems, corollaries, and algorithmic convergence results in `arXiv:2506.23131v1`.
 
 ## Source & Attribution
 
 - **Title**: *Conductance Estimation in Digraphs: Submodular Transformation, Lovász Extension, and Dinkelbach Iteration*
 - **Author(s)**: Sihong Shao, Chuan Yang, Xinyang Ye
 - **Copyright**: Copyright © 2026 Sihong Shao, Chuan Yang, Xinyang Ye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.23131 (`arXiv:2506.23131v2`); DOI: https://doi.org/10.1137/25m1772393; *SIAM Journal on Matrix Analysis and Applications*
+- **Source**: https://arxiv.org/abs/2506.23131 (`arXiv:2506.23131v1`); DOI: https://doi.org/10.1137/25m1772393; *SIAM Journal on Matrix Analysis and Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ theorems, corollaries, and algorithmic convergence results in `arXiv:2506.23131v
 ## Scope
 
 All sound mathematical definitions, intermediate lemmas, propositions, theorems, corollaries, and
-algorithmic convergence results in Sections 1–3 and Appendices A–B of `arXiv:2506.23131v2`,
+algorithmic convergence results in Sections 1–3 and Appendices A–B of `arXiv:2506.23131v1`,
 together with the discrete `{0, 1}` conductance formulation stated in Section 4.1, are formalized
 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external
 megatheorems and zero unproved conjecture or preprint hypotheses.
@@ -24,11 +26,11 @@ megatheorems and zero unproved conjecture or preprint hypotheses.
 Section 4 consists otherwise of empirical Julia benchmark comparisons (synthetic Directed
 Stochastic Block Model plots in Figure 1 and runtime/quality tables against Sweepcut and Gurobi on
 synthetic and real-world networks in Tables 1–2), which are numerical experiments rather than
-mathematical theorem statements. Statement discrepancies identified in `arXiv:2506.23131v2`—including
+mathematical theorem statements. Statement discrepancies identified in `arXiv:2506.23131v1`—including
 the strongly connected 4-vertex counterexample `Papers.arxiv_2506_23131.erratum5Digraph_counterexample`
 (standing-hypothesis witness `Papers.arxiv_2506_23131.erratum5Digraph_properties`) refuting the
 unconditional $1$-flip $C_r$ local-optimality claim of Theorem 3.5 (`\label{them:local convergence}`,
-`article.tex:967`, `arXiv:2506.23131v2`, with no subsequent paper results depending on Theorem 3.5)
+`article.tex:967`, `arXiv:2506.23131v1`, with no subsequent paper results depending on Theorem 3.5)
 together with the three sharp repaired local-optimality guarantees proved in
 `Papers.arxiv_2506_23131.LocalConvergence`—are documented with compiling counterexamples and
 sharp repairs under `## Formalization Notes` below.
@@ -108,7 +110,7 @@ sharp repairs under `## Formalization Notes` below.
 ## Formalization Notes
 
 Each note below documents a mathematical discrepancy encountered while formalizing
-`arXiv:2506.23131v2` (`article.tex`), naming a compiling Lean
+`arXiv:2506.23131v1` (`article.tex`), naming a compiling Lean
 counterexample on genuine weighted-digraph carriers satisfying the paper's standing assumptions and
 summarizing the repaired statement proved in `namespace Papers.arxiv_2506_23131`.
 

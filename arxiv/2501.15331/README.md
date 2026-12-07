@@ -1,11 +1,13 @@
-# $L_2$-Approximation Using Median Lattice Algorithms (`arXiv:2501.15331v2`)
+# $L_2$-Approximation Using Median Lattice Algorithms (`arXiv:2501.15331v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the paper *"$L_2$-approximation using median lattice algorithms"* by
-Zexin Pan, Peter Kritzer, and Takashi Goda (`arXiv:2501.15331v2`).
+Zexin Pan, Peter Kritzer, and Takashi Goda (`arXiv:2501.15331v3`).
 
 ## Formalization Notes
 
-Display (22) and both bullets of Theorem 13 in `arXiv:2501.15331v2` omit the exponent `2` on
+Display (22) and both bullets of Theorem 13 in `arXiv:2501.15331v3` omit the exponent `2` on
 $\|f\|_{d,\alpha,\boldsymbol{\gamma}}$ when bounding the squared $L_2$ error. The printed
 inequality holds verbatim on the closed unit ball $\|f\|_{d,\alpha,\boldsymbol{\gamma}} \le 1$,
 whereas general $f \in \mathcal{H}_{d,\alpha,\boldsymbol{\gamma}}$ requires
@@ -14,7 +16,7 @@ $\|f\|_{d,\alpha,\boldsymbol{\gamma}}^2$.
 ### 1. Omitted Exponent `2` on `\|f\|_{d,\alpha,\boldsymbol{\gamma}}` in Display (22) and Theorem 13
 
 ### Compiled source location
-- `L2_approximation_median_lattice_v2.tex` (`arXiv:2501.15331v2`), Section 4:
+- `L2_approximation_median_lattice_v2.tex` (`arXiv:2501.15331v3`), Section 4:
   - Display (22) (lines 738–741);
   - Theorem 13, first bullet (lines 774–779) and second bullet (lines 782–788).
 
@@ -83,7 +85,7 @@ $c \in \mathbb{R}$, whereas $\|c f\|_{d,\alpha,\boldsymbol{\gamma}}$ scales line
 - **Title**: *$L_2$-approximation using median lattice algorithms*
 - **Author(s)**: Zexin Pan, Peter Kritzer, and Takashi Goda
 - **Copyright**: Copyright © 2026 Zexin Pan, Peter Kritzer, and Takashi Goda (retained under CC BY 4.0). Retained open-access notice from the manuscript: *"For open access purposes, the authors have applied a CC BY public copyright license to any author accepted manuscript version arising from this submission."*
-- **Source**: <https://arxiv.org/abs/2501.15331> (`arXiv:2501.15331v2`); DOI: <https://doi.org/10.1007/s00365-026-09763-6>; *Constructive Approximation* (2026)
+- **Source**: <https://arxiv.org/abs/2501.15331> (`arXiv:2501.15331v3`); DOI: <https://doi.org/10.1007/s00365-026-09763-6>; *Constructive Approximation* (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: Provided "as is", without warranties or conditions of any kind (Section 5 of `CC BY 4.0`; see <https://creativecommons.org/licenses/by/4.0/legalcode>).
 - **Modifications / Adaptation Notice**: These Lean 4 modules under `Papers/arxiv_2501_15331/`, `Papers/arxiv_2501_15331.lean`, and `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -92,7 +94,7 @@ $c \in \mathbb{R}$, whereas $\|c f\|_{d,\alpha,\boldsymbol{\gamma}}$ scales line
 
 ## Scope and Foundations
 
-Every theorem, proposition, lemma, corollary, and quantitative remark in `arXiv:2501.15331v2` is
+Every theorem, proposition, lemma, corollary, and quantitative remark in `arXiv:2501.15331v3` is
 formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no
 external megatheorem axioms and no unproven conjecture hypotheses:
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Compression and
-   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v1),
-   https://arxiv.org/abs/2505.20998v1, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
+   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v2),
+   https://arxiv.org/abs/2505.20998v2, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,10 +17,10 @@ public import Mathlib.Analysis.Normed.Group.Constructions
 public import Mathlib.Analysis.Normed.Group.Real
 
 /-!
-# Section 3 Lattice Reduction via Base-`g` Freiman Isomorphism (`arXiv:2505.20998v1`)
+# Section 3 Lattice Reduction via Base-`g` Freiman Isomorphism (`arXiv:2505.20998v2`)
 
 Formalization of Section 3 of Melvyn B. Nathanson, *Compression and complexity for sumset sizes
-in additive number theory* (`arXiv:2505.20998v1`, `Compression_of_sumsets.tex`, lines 687–795):
+in additive number theory* (`arXiv:2505.20998v2`, `Compression_of_sumsets.tex`, lines 687–795):
 the tuple-sum characterization of Freiman `h`-isomorphisms, the `ℓ∞` norm on `Fin n → ℝ`, the
 explicit base-`g` Freiman `h`-isomorphism from any finite lattice subset `A ⊆ Fin n → ℤ` into
 `ℤ`, the dimension-collapse theorem

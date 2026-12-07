@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikhil S. Mande, Swagato Sanyal, Viktor
    Zamaraev, "Complexity of learning matchings and half graphs via edge queries",
-   arXiv:2507.03151 (v1), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
+   arXiv:2507.03151 (v2), https://arxiv.org/abs/2507.03151. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the foundational definitions, canonical graph and matrix bridges, and query
 complexity models from Sections 1.1 and 2 (`\label{sec:prelims}`) of Mande, Sanyal, and Zamaraev
-(`arXiv:2507.03151v1`) under standard Lean axioms.
+(`arXiv:2507.03151v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -52,7 +52,7 @@ complexity models from Sections 1.1 and 2 (`\label{sec:prelims}`) of Mande, Sany
 
 ## Source correspondence
 
-Anchored to `main-journal.tex` (`arXiv:2507.03151v1`):
+Anchored to `main-journal.tex` (`arXiv:2507.03151v2`):
 
 - Section 1.1 (lines 200–208): `identAdj`, `lowerTriAdj`, `modelHalfGraphAdj`, `matchingFamily`,
   `mem_matchingFamily_iff_isPermutationMatrix`, `mem_matchingFamily_iff_degree_eq_one`,

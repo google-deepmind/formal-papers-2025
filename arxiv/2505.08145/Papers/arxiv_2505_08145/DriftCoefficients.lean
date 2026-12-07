@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seyed Mohammad Azimi-Abarghouyi, Carlo
    Fischione, "A Generalized Hierarchical Federated Learning Framework with Theoretical
-   Guarantees", arXiv:2505.08145 (v1), https://arxiv.org/abs/2505.08145v1. Public domain
+   Guarantees", arXiv:2505.08145 (v2), https://arxiv.org/abs/2505.08145v2. Public domain
    dedication under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided
    without warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
    Modifications: formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -17,7 +17,7 @@ public import Papers.arxiv_2505_08145.MomentCoefficients
 This module defines the repaired multi-layer client-drift variance and gradient coefficients,
 establishes the exact closed-form bound on `repairedRoundDriftSigmaCoeff` in terms of
 `rateErrorBracket`, and characterizes `repairedStepSizeCondition` (including its unit-schedule
-specialization) for `arXiv:2505.08145v1` under standard Lean axioms.
+specialization) for `arXiv:2505.08145v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -34,14 +34,15 @@ specialization) for `arXiv:2505.08145v1` under standard Lean axioms.
 ## Source correspondence
 
 * Section IV (`Convergence Analysis`) and Appendix A (`Proof of Theorem 1`,
-  `\label{difference}`–`\label{minus_bound}`): `repairedDriftSigmaCoeff`,
+  `QMLHFL_Revised2.tex:922–1069`): `repairedDriftSigmaCoeff`,
   `repairedDriftGradCoeff`, `rateErrorBracket`, `repairedRoundDriftSigmaCoeff_le`,
   `repairedStepSizeCondition`.
 
 ## Formalization notes
 
 * Replaces the literally false multi-step variance splitting in Appendix A Steps `(a)`–`(c)` and
-  the one-round descent inequality `\label{minus_bound}` (`wPot_minus_bound_counterexample`) with
+  the one-round descent inequality at `QMLHFL_Revised2.tex:1053–1069`
+  (`wPot_minus_bound_counterexample`) with
   the Young-split drift coefficients `repairedRoundDriftSigmaCoeff` and
   `repairedRoundDriftGradCoeff`, which recover exact unquantized unit-schedule step-size `L * μ ≤ 1`
   when `q = 0` and `∀ n, τ n = 1`.
@@ -90,12 +91,12 @@ theorem driftLocalGradCoeff_def {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → �
       if m ≤ 1 then 0
       else 2 * (1 + 2 * (N : ℝ)) * (prefixSteps τ k : ℝ) *
         ∑ s : Fin m, (meanGradCoeff τ k s.val +
-          repairedVarCoeff H q τ k hk u s.val / (H.deviceCount u : ℝ)) := (rfl)
+          repairedVarCoeff H q τ k hk u s.val / (H.deviceCount u : ℝ)) := by rfl
 
 theorem driftLocalGradCoeff_eq_zero_of_le_one {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     (τ : Fin N → ℕ) (k : ℕ) (hk : k < N) (u : H.Node ⟨k, Nat.lt_succ_of_lt hk⟩) {m : ℕ}
     (hm : m ≤ 1) : driftLocalGradCoeff H q τ k hk u m = 0 := by
-  rw [driftLocalGradCoeff_def]; exact ite_eq_left_iff.mpr fun h ↦ absurd hm h
+  rw [driftLocalGradCoeff_def H]; exact ite_eq_left_iff.mpr fun h ↦ absurd hm h
 
 theorem driftLocalGradCoeff_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ}
     (hq : ∀ n, 0 ≤ q n) (τ : Fin N → ℕ) (k : ℕ) (hk : k < N)
@@ -145,7 +146,7 @@ noncomputable def repairedDriftSigmaCoeff {N : ℕ} (H : Hierarchy.{u} N) (q : F
 
 @[simp] theorem repairedDriftSigmaCoeff_zero {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     (τ : Fin N → ℕ) (h0 : 0 < N) (i : H.Node 0) (m : ℕ) :
-    repairedDriftSigmaCoeff H q τ 0 h0 i m = driftLocalSigmaCoeff N q τ 0 h0 m := (rfl)
+    repairedDriftSigmaCoeff H q τ 0 h0 i m = driftLocalSigmaCoeff N q τ 0 h0 m := by rfl
 
 @[simp] theorem repairedDriftSigmaCoeff_succ {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     (τ : Fin N → ℕ) {k : ℕ} (hk : k + 1 < N)
@@ -154,18 +155,23 @@ noncomputable def repairedDriftSigmaCoeff {N : ℕ} (H : Hierarchy.{u} N) (q : F
       driftLocalSigmaCoeff N q τ (k + 1) hk m +
         (m : ℝ) * ∑ v ∈ H.children ⟨k, Nat.lt_of_succ_lt hk⟩ u,
           repairedDriftSigmaCoeff H q τ k (Nat.lt_of_succ_lt hk) v
-            (τ ⟨k, Nat.lt_of_succ_lt hk⟩) := (rfl)
+            (τ ⟨k, Nat.lt_of_succ_lt hk⟩) := by rfl
 
 theorem repairedDriftSigmaCoeff_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ}
     (hq : ∀ n, 0 ≤ q n) (τ : Fin N → ℕ) :
     ∀ (k : ℕ) (hk : k < N) (u : H.Node ⟨k, Nat.lt_succ_of_lt hk⟩) (m : ℕ),
-      0 ≤ repairedDriftSigmaCoeff H q τ k hk u m
-  | 0, h0, _, m => driftLocalSigmaCoeff_nonneg N hq τ 0 h0 m
-  | k + 1, hk, u, m => by
-    rw [repairedDriftSigmaCoeff_succ]
+      0 ≤ repairedDriftSigmaCoeff H q τ k hk u m := by
+  intro k
+  induction k with
+  | zero =>
+    intro h0 _ m
+    exact driftLocalSigmaCoeff_nonneg N hq τ 0 h0 m
+  | succ k ih =>
+    intro hk u m
+    rw [repairedDriftSigmaCoeff_succ H]
     refine add_nonneg (driftLocalSigmaCoeff_nonneg N hq τ (k + 1) hk m)
       (mul_nonneg (Nat.cast_nonneg m) (Finset.sum_nonneg fun v _ ↦
-        repairedDriftSigmaCoeff_nonneg H hq τ k (Nat.lt_of_succ_lt hk) v _))
+        ih (Nat.lt_of_succ_lt hk) v _))
 
 theorem repairedDriftSigmaCoeff_unit_eq_zero {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     {τ : Fin N → ℕ} (hτ : ∀ n, τ n = 1) :
@@ -192,7 +198,7 @@ noncomputable def repairedDriftGradCoeff {N : ℕ} (H : Hierarchy.{u} N) (q : Fi
 
 @[simp] theorem repairedDriftGradCoeff_zero {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     (τ : Fin N → ℕ) (h0 : 0 < N) (i : H.Node 0) (m : ℕ) :
-    repairedDriftGradCoeff H q τ 0 h0 i m = driftLocalGradCoeff H q τ 0 h0 i m := (rfl)
+    repairedDriftGradCoeff H q τ 0 h0 i m = driftLocalGradCoeff H q τ 0 h0 i m := by rfl
 
 @[simp] theorem repairedDriftGradCoeff_succ {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     (τ : Fin N → ℕ) {k : ℕ} (hk : k + 1 < N)
@@ -202,7 +208,7 @@ noncomputable def repairedDriftGradCoeff {N : ℕ} (H : Hierarchy.{u} N) (q : Fi
         (H.children ⟨k, Nat.lt_of_succ_lt hk⟩ u).sup'
           (H.children_nonempty ⟨k, Nat.lt_of_succ_lt hk⟩ u) fun v ↦
           repairedDriftGradCoeff H q τ k (Nat.lt_of_succ_lt hk) v
-            (τ ⟨k, Nat.lt_of_succ_lt hk⟩) := (rfl)
+            (τ ⟨k, Nat.lt_of_succ_lt hk⟩) := by rfl
 
 theorem repairedDriftGradCoeff_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ}
     (hq : ∀ n, 0 ≤ q n) (τ : Fin N → ℕ) :
@@ -249,7 +255,7 @@ theorem repairedRoundDriftSigmaCoeff_def {N : ℕ} (H : Hierarchy.{u} N) (q : Fi
     repairedRoundDriftSigmaCoeff H q τ hN =
       ∑ u ∈ H.children ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ (topCloud H hN),
         repairedDriftSigmaCoeff H q τ (N - 1) (Nat.sub_lt hN zero_lt_one) u
-          (τ ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) := (rfl)
+          (τ ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) := by rfl
 
 theorem repairedRoundDriftSigmaCoeff_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ}
     (hq : ∀ n, 0 ≤ q n) (τ : Fin N → ℕ) (hN : 0 < N) :
@@ -270,7 +276,7 @@ theorem repairedRoundDriftGradCoeff_def {N : ℕ} (H : Hierarchy.{u} N) (q : Fin
       (H.children ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ (topCloud H hN)).sup'
         (H.children_nonempty ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩ (topCloud H hN)) fun u ↦
         repairedDriftGradCoeff H q τ (N - 1) (Nat.sub_lt hN zero_lt_one) u
-          (τ ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) := (rfl)
+          (τ ⟨N - 1, Nat.sub_lt hN zero_lt_one⟩) := by rfl
 
 theorem repairedRoundDriftGradCoeff_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ}
     (hq : ∀ n, 0 ≤ q n) (τ : Fin N → ℕ) (hN : 0 < N) :
@@ -308,18 +314,18 @@ theorem rateErrorBracket_def {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     rateErrorBracket H q τ =
       ∑ n : Fin N,
         ((H.layerCard n.castSucc : ℝ) / (H.totalDevices : ℝ)) * ((τ n - 1 : ℕ) : ℝ) *
-          quantProd q n.val * (prefixSteps τ n.val : ℝ) := (rfl)
+          quantProd q n.val * (prefixSteps τ n.val : ℝ) := by rfl
 
 theorem rateErrorBracket_nonneg {N : ℕ} (H : Hierarchy.{u} N) {q : Fin N → ℝ}
     (hq : ∀ n, 0 ≤ q n) (τ : Fin N → ℕ) : 0 ≤ rateErrorBracket H q τ := by
-  rw [rateErrorBracket_def]
+  rw [rateErrorBracket_def H]
   refine Finset.sum_nonneg fun n _ ↦ ?_
   have hqp := quantProd_nonneg hq n.val
   positivity
 
 @[simp] theorem rateErrorBracket_eq_zero_of_unit {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N → ℝ)
     {τ : Fin N → ℕ} (hτ : ∀ n, τ n = 1) : rateErrorBracket H q τ = 0 := by
-  rw [rateErrorBracket_def]
+  rw [rateErrorBracket_def H]
   exact Finset.sum_eq_zero fun n _ ↦ by
     rw [hτ n, Nat.sub_self, Nat.cast_zero, mul_zero, zero_mul, zero_mul]
 
@@ -509,7 +515,7 @@ theorem repairedStepSizeCondition_def {N : ℕ} (H : Hierarchy.{u} N) (q : Fin N
       (0 ≤ μ ∧
         L * μ * (totalLocalSteps τ : ℝ) +
           (L * μ / (H.totalDevices : ℝ)) * repairedCloudVarCoeff H q τ hN +
-          L ^ 2 * μ ^ 2 * repairedRoundDriftGradCoeff H q τ hN ≤ 1) := (rfl)
+          L ^ 2 * μ ^ 2 * repairedRoundDriftGradCoeff H q τ hN ≤ 1) := by rfl
 
 /-- Under unit schedule `∀ n, τ n = 1` and zero quantization `q = 0`, `repairedStepSizeCondition`
 reduces to `0 ≤ μ ∧ L * μ ≤ 1`. -/

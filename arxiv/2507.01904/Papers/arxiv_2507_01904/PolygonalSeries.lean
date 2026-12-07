@@ -20,7 +20,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Basic
 # Polygonal Functions, Basis Functions, Reduction, and Reconstruction Sums
 
 Formalizes Sections 3.4 and 2.1 ("Polygonal functions" and "Reconstruction") of Alkalaev and
-Mandrygin (`arXiv:2507.01904v1`) under standard Lean axioms: transianic exponents, series
+Mandrygin (`arXiv:2507.01904v2`) under standard Lean axioms: transianic exponents, series
 coefficients (`polygonalCoeff`) and exact sign invariant (`polygonalCoeff_sign_eq`), polygonal
 and basis functions (`polygonalFunction`, `basisFunction`), the $n = 3$ star-triangle identity,
 conformal covariance (`\eqref{in_transform}`), cyclic equivariance (`\eqref{2.9}`), dimension
@@ -29,7 +29,7 @@ reduction at $a_n = 0$ (`\eqref{reduction}`), and non-repeating orbit reconstruc
 
 ## Source correspondence
 
-* `Arxiv_1.tex` (`arXiv:2507.01904v1`), Sections 2.1 and 3.4:
+* `Arxiv_1.tex` (`arXiv:2507.01904v2`), Sections 2.1 and 3.4:
   `\eqref{in_transform}`, `\eqref{rep1}`, `\eqref{2.9}`, `\eqref{rep2}`, `\eqref{conj_fin}`,
   `\eqref{bare_n_1}`, `\eqref{bare_n_2}`, `\eqref{bare_n_3}`, `\eqref{reduction}`.
 -/

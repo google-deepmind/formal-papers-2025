@@ -45,7 +45,7 @@ See `README.md#formalization-notes` regarding the $2$-relaxed triangle inequalit
 series distance `coordProbDist` on line 247.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal NNReal
@@ -317,7 +317,7 @@ lemma coordKyFanDist_coord_bound {W : Type*} [TopologicalSpace W] [MeasurableSpa
     (fun j _ ↦ mul_nonneg (by positivity) (kyFanDist_nonneg hV h𝔑V _ _))
 
 /-- `PseudoMetricSpace` structure on `BorelKernelMap 𝔑 V (ℕ → ℂ)` induced by `coordKyFanDist`. -/
-@[instance_reducible]
+@[expose, instance_reducible]
 noncomputable def coordProbPseudoMetricSpace {W : Type*} [TopologicalSpace W] [MeasurableSpace W]
     {𝔑 : Set (ProbabilityMeasure W)} {V : Set W} (hV : MeasurableSet V)
     (h𝔑V : ∀ η ∈ 𝔑, (η : Measure W) V = 1) :

@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2510.03607`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tobi David Olabiyi, *Multiplication Operator Semigroups on Banach lattice
 valued continuous function spaces* (`arXiv:2510.03607`), carried out strictly under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -93,12 +95,17 @@ Hausdorff and $E$ is a complex Banach lattice:
 
 Both Lemma 1 (`lem_msg2_disproof`) and Theorem 1 (`thm1_disproof`) are disproved under all standing
 and local hypotheses, and `exists_standing_hypotheses_inhabited` verifies that those hypotheses are
-jointly satisfied on the non-degenerate pair $(\Omega_0, E_0)$. Note that local existence at points
-of $\Omega_0$ holds (each $m_t(x) = e^{t \phi(x)}$ pointwise with $\phi(n) = in P_n$, $\phi(\infty) = 0$),
-so the obstruction is specifically continuity of $x \mapsto \phi(x)$ into
-$\mathcal{Z}(E_0)_{\mathbf{s}}$; strengthening the hypothesis to require uniform continuity of
-$t \mapsto m_t(x)$ uniformly on compact subsets of $\Omega$ (equivalently, local uniform
-boundedness of $\|\phi(x)\|$) would be a separate theorem not asserted in the paper.
+jointly satisfied on the non-degenerate pair `OnePoint ℕ × C₀(ℕ, ℂ)` ($(\Omega_0, E_0)$). Note that
+local existence at points of $\Omega_0$ holds (each $m_t(x) = e^{t \phi(x)}$ pointwise with
+$\phi(n) = in P_n$, $\phi(\infty) = 0$), so the obstruction is specifically continuity of
+$x \mapsto \phi(x)$ into $\mathcal{Z}(E_0)_{\mathbf{s}}$; strengthening the hypothesis to require
+uniform continuity of $t \mapsto m_t(x)$ uniformly on compact subsets of $\Omega$ (equivalently,
+local uniform boundedness of $\|\phi(x)\|$) would be a separate theorem not asserted in the paper.
+
+**Downstream results**: Theorem 1 (`main.tex:204-223`) is formally refuted rather than formalized
+conditionally; no other compiled claim in `main.tex` depends on Lemma 1 or Theorem 1. All sound
+upstream and forward results (Definition 1, Proposition 2 (i)–(iv), Remark 3, Definition 4,
+Proposition 5 (i)–(ii), and Section 5 (i)–(iv)) are formalized unconditionally.
 
 ---
 
@@ -127,26 +134,10 @@ The following items reflect standard Lean typing and precision rather than diffe
 - **Title**: *Multiplication Operator Semigroups on Banach lattice valued continuous function spaces*
 - **Author(s)**: Tobi David Olabiyi
 - **Copyright**: Copyright © 2025 Tobi David Olabiyi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.03607 (`arXiv:2510.03607`); arXiv math.FA (2025)
+- **Source**: https://arxiv.org/abs/2510.03607 (`arXiv:2510.03607v1`); arXiv math.FA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- Lemma 1 (`main.tex:433-442`, `arXiv:2510.03607`): Formally
-  disproved by `Papers.arxiv_2510_03607.lem_msg2_disproof` (with standing-hypothesis non-vacuity
-  witnessed by `Papers.arxiv_2510_03607.exists_standing_hypotheses_inhabited` on
-  `OnePoint ℕ × C₀(ℕ, ℂ)`), under standard Lean axioms. See `## Formalization Notes`.
-- Theorem 1 (`main.tex:204-223`, `arXiv:2510.03607`): Formally
-  disproved by `Papers.arxiv_2510_03607.thm1_disproof` under standard Lean axioms; the paper's
-  proof (`main.tex:469`) relies directly on Lemma 1, and the verbatim statement of Theorem 1
-  fails on the same counterexample. See `## Formalization Notes`.
-**Downstream results not formalized (depend on refuted Lemma 1)**: Theorem 1
-(`main.tex:204-223`) is formally refuted rather than formalized
-conditionally; no other compiled claim in `main.tex` depends on Lemma 1 or Theorem 1. All sound
-upstream and forward results (Definition 1, Proposition 2 (i)–(iv), Remark 3, Definition 4,
-Proposition 5 (i)–(ii), and Section 5 (i)–(iv)) are formalized unconditionally.
 
 ## Module Architecture
 

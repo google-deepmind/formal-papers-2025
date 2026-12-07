@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 /-!
 # The Barnsley–Harrington Smoothness Theorem for Fractal Interpolation Functions
 
-Recalls and specializes Theorem 6.1 (`\label{brans}`, lines 706–721) of Bhat, Khan, and
+Recalls and specializes Theorem 6.1 (lines 706–721) of Bhat, Khan, and
 Mursaleen (`arXiv:2505.06229v2`, Section 6) from the canonical `PaperLib` formalization in
 `PaperLib.Dynamics.IteratedFunctionSystem.FractalInterpolation.Smoothness`
 (`Dynamics.fifDerivScale`, `Dynamics.fifDerivVertical`, `Dynamics.IsFIFSmoothScale`,
@@ -54,7 +54,7 @@ non-degenerate $N = 3$, $r = 1$ witness.
     `Dynamics.fifDerivNodeLeft`, `Dynamics.fifDerivNodeRight`, `Dynamics.fifDerivNode`,
     `Dynamics.IsFIFSmoothJoined` in
     `PaperLib.Dynamics.IteratedFunctionSystem.FractalInterpolation.Smoothness`.
-  - Theorem 6.1 (`\label{brans}`, lines 706–721):
+  - Theorem 6.1 (lines 706–721):
     `Papers.arxiv_2505_06229.barnsleyHarrington_contDiffOn`,
     `Papers.arxiv_2505_06229.barnsleyHarrington_iteratedDerivWithin_eq`.
 

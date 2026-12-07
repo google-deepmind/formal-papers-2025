@@ -408,7 +408,8 @@ theorem snr_linearizedNodeMap [DecidableEq V] [DecidableEq κ] (F : FeatureModel
       (∑ q : Fin dIn, ∑ r : Fin dIn, F.sigmaCov q r * signalSensitivity H y i p q r) /
         (∑ q : Fin dIn, ∑ r : Fin dIn, F.phiCov q r * globalSensitivity H i p q r +
           ∑ q : Fin dIn, ∑ r : Fin dIn, F.psiCov q r * noiseSensitivity H i p q r) := by
-  rw [signalNoiseRatio_def, variance_condExp_linearizedNodeMap, integral_condVar_linearizedNodeMap]
+  rw [signalNoiseRatio_def, variance_condExp_linearizedNodeMap F,
+    integral_condVar_linearizedNodeMap F]
 
 end SnrSensitivity
 
@@ -427,28 +428,28 @@ theorem nodeMapPartial_nodewiseMap_of_ne [DecidableEq V]
   rw [nodeMapPartial_def]
   let g : (V → EuclideanSpace ℝ (Fin dIn)) → ℝ := fun X ↦ nodewiseMap f X i p
   let v : V → EuclideanSpace ℝ (Fin dIn) := Pi.single j (EuclideanSpace.single q (1 : ℝ))
-  by_cases hg : DifferentiableAt ℝ g 0
-  · let c : ℕ → ℝ := fun n ↦ (n : ℝ)
-    let d : ℕ → V → EuclideanSpace ℝ (Fin dIn) := fun n ↦ ((n : ℝ)⁻¹) • v
-    have hd0 : Tendsto d atTop (𝓝 0) := by
-      simpa [d] using (tendsto_natCast_atTop_atTop (R := ℝ)).inv_tendsto_atTop.smul_const v
-    have hcd : Tendsto (fun n ↦ c n • d n) atTop (𝓝 v) := by
-      refine tendsto_const_nhds.congr' ?_
-      filter_upwards [eventually_ge_atTop 1] with n hn
-      have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
-      simp [c, d, smul_smul, mul_inv_cancel₀ hn0]
-    have hlim := hg.hasFDerivAt.hasFDerivWithinAt.lim hd0
-      (Eventually.of_forall fun _ ↦ Set.mem_univ _) hcd
-    have hzero : Tendsto (fun n ↦ c n • (g (0 + d n) - g 0)) atTop (𝓝 0) := by
-      have hconst : ∀ n, c n • (g (0 + d n) - g 0) = 0 := fun n ↦ by
-        have hdi : d n i = 0 := by simp [d, v, hji.symm]
-        simp [g, hdi]
-      simp_rw [hconst]
-      exact tendsto_const_nhds
-    have hval : fderiv ℝ g 0 v = 0 := tendsto_nhds_unique hlim hzero
-    simpa [g, v] using hval
-  · rw [fderiv_zero_of_not_differentiableAt hg]
-    rfl
+  by_contra hne
+  have hg : DifferentiableAt ℝ g 0 :=
+    Classical.byContradiction fun hnd ↦
+      hne (by change fderiv ℝ g 0 v = 0; rw [fderiv_zero_of_not_differentiableAt hnd]; rfl)
+  let c : ℕ → ℝ := fun n ↦ (n : ℝ)
+  let d : ℕ → V → EuclideanSpace ℝ (Fin dIn) := fun n ↦ ((n : ℝ)⁻¹) • v
+  have hd0 : Tendsto d atTop (𝓝 0) := by
+    simpa [d] using (tendsto_natCast_atTop_atTop (R := ℝ)).inv_tendsto_atTop.smul_const v
+  have hcd : Tendsto (fun n ↦ c n • d n) atTop (𝓝 v) := by
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [eventually_ge_atTop 1] with n hn
+    have hn0 : (n : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    simp [c, d, smul_smul, mul_inv_cancel₀ hn0]
+  have hlim := hg.hasFDerivAt.hasFDerivWithinAt.lim hd0
+    (Eventually.of_forall fun _ ↦ Set.mem_univ _) hcd
+  have hzero : Tendsto (fun n ↦ c n • (g (0 + d n) - g 0)) atTop (𝓝 0) := by
+    have hconst : ∀ n, c n • (g (0 + d n) - g 0) = 0 := fun n ↦ by
+      have hdi : d n i = 0 := by simp [d, v, hji.symm]
+      simp [g, hdi]
+    simp_rw [hconst]
+    exact tendsto_const_nhds
+  exact hne (tendsto_nhds_unique hlim hzero)
 
 /-- Signal sensitivity of a non-relational `nodewiseMap` equals its noise sensitivity. -/
 theorem signalSensitivity_nodewiseMap [Fintype V] [DecidableEq V] [DecidableEq κ]

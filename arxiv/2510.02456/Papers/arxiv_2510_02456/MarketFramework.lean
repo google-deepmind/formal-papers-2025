@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashish Jha, Valentin Leplat, and Anh Huy
-   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v1),
-   https://arxiv.org/abs/2510.02456v1. Original paper copyright (c) 2025 the author(s), licensed
+   Phan, "Market-Driven Subset Selection for Budgeted Training", arXiv:2510.02456 (v2),
+   https://arxiv.org/abs/2510.02456v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -16,7 +16,7 @@ import PaperLib.Probability.SpinGlassConformalKPZ.GuerraInterpolation
 # Market-Based Data Selection Framework via Logarithmic Market Scoring Rules
 
 This module formalizes Section 3 of Ashish Jha, Valentin Leplat, and
-Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training"* (`arXiv:2510.02456v1`):
+Anh Huy Phan, *"Market-Driven Subset Selection for Budgeted Training"* (`arXiv:2510.02456v2`):
 
 1. **Subset selection as LMSR market pricing**: the Logarithmic Market Scoring Rule cost function
    `Papers.arxiv_2510_02456.lmsrCost` ($C(q) = \beta \log \sum_{j \in s} \exp(q_j / \beta)$) and

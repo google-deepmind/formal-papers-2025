@@ -1,5 +1,7 @@
 # Formalization of *Soft Best-of-n Sampling for Model Alignment* (`arXiv:2505.03156v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the mathematical definitions, upper bounds, variational characterization, asymptotic limits, and additive-reward results of Claudio Mayrink Verdun, Alex Oesterling, Himabindu Lakkaraju, and Flavio P. Calmon, *"Soft Best-of-n Sampling for Model Alignment"* (`arXiv:2505.03156v1`), proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
 **Important scope and refutation notice**: Theorem 2 (`guarantees.tex:54-60`, `appendix.tex:289-380`, `arXiv:2505.03156v1`) does not hold as stated because `TV(P^*_λ ‖ P_{n,λ}) = O(1/n)` and `KL(P^*_λ ‖ P_{n,λ}) = O(1/n^2)` universally over every finite alphabet. Accordingly, `Papers.arxiv_2505_03156.thm_KL_lowerbound_disproof` and `Papers.arxiv_2505_03156.thm_KL_lowerbound_witness_disproof` formally disprove Theorem 2 under standard Lean axioms (paired with the standing-hypothesis non-vacuity witness `Papers.arxiv_2505_03156.non_vacuity_tilted_softBon`), the dependent converse-tightness prose assertion in `additive_reward.tex:94` and `intro.tex:30` is omitted, and five local formula discrepancies in the paper are formalized via explicit counterexamples together with sharp repaired theorems (see `## Formalization Notes` below).
@@ -13,11 +15,6 @@ This directory contains a Lean 4 formalization of the mathematical definitions, 
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-- **Theorem 2** (`arxiv/guarantees.tex:54-60` and `arxiv/appendix.tex:289-380`, `arXiv:2505.03156v1`), asserting `TV(P^*_λ ‖ P_{n,λ}) ≥ C' / √(n - 1)` and `KL(P^*_λ ‖ P_{n,λ}) ≥ Ω(1/n)` — formally disproved under standard Lean axioms by `Papers.arxiv_2505_03156.thm_KL_lowerbound_disproof` and `Papers.arxiv_2505_03156.thm_KL_lowerbound_witness_disproof` (with standing-hypothesis non-vacuity witness `Papers.arxiv_2505_03156.non_vacuity_tilted_softBon`; see `## Formalization Notes`).
-  - Downstream results not formalized (depend on the refuted Theorem 2): the converse optimality/tightness remark for Eq. (20) in `additive_reward.tex:94` (*"and this condition cannot be improved in general due to our lower bound"*) and the corresponding summary claim in `intro.tex:30` (the algebraic equivalence and sufficient sample-count condition in Eq. (20) itself are repaired and proved in `Papers.arxiv_2505_03156.eq_lambda_match_repaired_iff` and `Papers.arxiv_2505_03156.eq_lambda_match_repaired`).
 
 ## Canonical Shared Carriers & Imports
 
@@ -64,7 +61,7 @@ Every disproof, counterexample, non-vacuity witness, and repaired theorem below 
   - `Papers.arxiv_2505_03156.probTvDist_tiltedDist_softBonMeasure_le` (`O(1/n)` TV upper bound) and `Papers.arxiv_2505_03156.toReal_klDiv_tiltedDist_softBonMeasure_le_sq` (`O(1/n^2)` KL upper bound).
   - `Papers.arxiv_2505_03156.thm_KL_lowerbound_disproof` (universal refutation for all finite `X`, `P`, `r`, `λ > 0`, `C' > 0`) and `Papers.arxiv_2505_03156.thm_KL_lowerbound_witness_disproof` (explicit `Bool` fair-coin witness with `0 ≤ r ≤ 1`, `λ = 1`, `Var_P(exp(r/λ)) > 0`).
   - `Papers.arxiv_2505_03156.non_vacuity_tilted_softBon` (joint inhabitation of all standing hypotheses, upper bounds, strict positivity of TV/KL at `n = 2`, and failure of both claimed lower bounds).
-- **Dependent claims not formalized**: the converse tightness remark in `additive_reward.tex:94` (*"and this condition cannot be improved in general due to our lower bound"*) and the corresponding converse summary bullet in `intro.tex:30`.
+- **Dependent claims not formalized**: the converse optimality/tightness remark for Eq. (20) in `additive_reward.tex:94` (*"and this condition cannot be improved in general due to our lower bound"*) and the corresponding converse summary bullet in `intro.tex:30` (the algebraic equivalence and sufficient sample-count condition in Eq. (20) itself are repaired and proved in `Papers.arxiv_2505_03156.eq_lambda_match_repaired_iff` and `Papers.arxiv_2505_03156.eq_lambda_match_repaired`).
 
 ### 2. Local Statement Discrepancies & Sharp Repairs
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Beck, Emily Clader, "Musical
-   Chords by the Numbers", arXiv:2505.13411 (v1), https://arxiv.org/abs/2505.13411v1. Original
+   Chords by the Numbers", arXiv:2505.13411 (v2), https://arxiv.org/abs/2505.13411v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -15,7 +15,7 @@ public import Mathlib.Data.Fintype.BigOperators
 public import Papers.arxiv_2505_13411.Basic
 
 /-!
-# Chord Equivalences and Triad Equivalence Classes (`arXiv:2505.13411v1`)
+# Chord Equivalences and Triad Equivalence Classes (`arXiv:2505.13411v2`)
 
 Formalizes the cardinalities and quotient structure of the triad spaces `T` and `T_0`, the
 invariance of symmetric harmonicity under translations (equivalence (a)), inversions
@@ -465,7 +465,7 @@ theorem triadSymmetricHarmonicity_invertTriad (S : JustScale 12) (p : Normalized
         -(p.1.2.val : ZMod 12) := by
     rw [h12a, hba]
     grind
-  rw [triadSymmetricHarmonicity_def, triadSymmetricHarmonicity_def,
+  rw [triadSymmetricHarmonicity_def S, triadSymmetricHarmonicity_def S,
     invertTriad_fst_val, invertTriad_snd_val, hdiff, h12a, hba,
     symmIntervalHarmonicity_neg, symmIntervalHarmonicity_neg]
   ac_rfl
@@ -593,7 +593,7 @@ theorem triadSymmetricHarmonicity_reflectTriad (S : JustScale 12) (p : Normalize
       (((12 - p.1.1.val : ℕ) : ZMod 12)) - (((12 - p.1.2.val : ℕ) : ZMod 12)) =
         (p.1.2.val : ZMod 12) - (p.1.1.val : ZMod 12) := by
     rw [h12a, h12b, neg_sub_neg]
-  rw [triadSymmetricHarmonicity_def, triadSymmetricHarmonicity_def,
+  rw [triadSymmetricHarmonicity_def S, triadSymmetricHarmonicity_def S,
     reflectTriad_fst_val, reflectTriad_snd_val, hdiff, h12a, h12b,
     symmIntervalHarmonicity_neg, symmIntervalHarmonicity_neg]
   ac_rfl
@@ -618,7 +618,7 @@ theorem symmIntervalHarmonicity_intervalDist {N : ℕ} [NeZero N] (S : JustScale
   rw [intervalDist_def]
   rcases le_total (x - y).val (y - x).val with h | h
   · rw [Nat.min_eq_left h, ZMod.natCast_zmod_val]
-  · rw [Nat.min_eq_right h, ZMod.natCast_zmod_val, ← neg_sub x y, symmIntervalHarmonicity_neg]
+  · rw [Nat.min_eq_right h, ZMod.natCast_zmod_val, ← neg_sub x y, symmIntervalHarmonicity_neg S]
 
 /-- Undirected interval distance on unordered pitch-class pairs `Sym2 (ZMod N)`. -/
 def pairIntervalDist {N : ℕ} : Sym2 (ZMod N) → ℕ :=
@@ -680,8 +680,8 @@ theorem cMajor_cMinor_intervalDistMultiset :
 
 theorem triadSymmetricHarmonicity_cMajor_eq_cMinor (S : JustScale 12) :
     triadSymmetricHarmonicity S cMajorTriad = triadSymmetricHarmonicity S cMinorTriad := by
-  rw [← invertTriad_reflectTriad_cMajorTriad, triadSymmetricHarmonicity_invertTriad,
-    triadSymmetricHarmonicity_reflectTriad]
+  rw [← invertTriad_reflectTriad_cMajorTriad, triadSymmetricHarmonicity_invertTriad S,
+    triadSymmetricHarmonicity_reflectTriad S]
 
 /-! ### 3. Consecutive Step-Interval Set and All 12 Triad Equivalence Classes -/
 

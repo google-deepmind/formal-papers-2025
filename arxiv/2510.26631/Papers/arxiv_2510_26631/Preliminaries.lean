@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail S. Arbatskiy, Maksim V. Kukushkin,
    Dmitriy E. Balandin, Alexey V. Churov, "Natural methods of unsupervised topological
-   alignment", arXiv:2510.26631v1, https://arxiv.org/abs/2510.26631v1. Original paper copyright (c)
+   alignment", arXiv:2510.26631v2, https://arxiv.org/abs/2510.26631v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 # Preliminaries: Complex Euclidean Inner Product, Proximity Graphs, and Hermitian Components
 
 This module formalizes Section 2 (Preliminaries) of *Natural methods of unsupervised topological
-alignment* (`arXiv:2510.26631v1`) under standard Lean axioms: matrix row and column vectors, the
+alignment* (`arXiv:2510.26631v2`) under standard Lean axioms: matrix row and column vectors, the
 first-slot-linear complex Euclidean inner product, orthogonal coordinate subspace decomposition and
 projection, `argmin` over subsets, `ε`-neighborhood and symmetric `k`-nearest-neighbor proximity
 graphs with heat-kernel and simple `{0, 1}` weight matrices, and Hermitian vs. entrywise real and

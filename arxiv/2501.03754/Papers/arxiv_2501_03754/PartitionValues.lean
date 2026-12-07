@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Mircea Merca, Ken Ono, and Wei-Lun Tsai,
-"Do perfect powers repel partition numbers?", arXiv:2501.03754,
-https://arxiv.org/abs/2501.03754. Original paper copyright (c) 2025 Mircea Merca, Ken Ono,
+"Do perfect powers repel partition numbers?", arXiv:2501.03754v2,
+https://arxiv.org/abs/2501.03754v2. Original paper copyright (c) 2025 Mircea Merca, Ken Ono,
 and Wei-Lun Tsai, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -18,73 +18,81 @@ public import PaperLib.NumberTheory.Diophantine.PrimePowerGap
 
 This module develops the computational and enumerative partition-number foundations for the
 formalization of Mircea Merca, Ken Ono, and Wei-Lun Tsai, *Do perfect powers repel partition
-numbers?* (`arXiv:2501.03754`), proved under standard Lean axioms:
+numbers?* (`arXiv:2501.03754v2`), proved under standard Lean axioms:
 
 1. **Euler's pentagonal recurrence in the $(3 k^2 + k) / 2$ convention**:
-   `Nat.Partition.secondPentagonal` defines the generalized pentagonal numbers
+   `Papers.arxiv_2501_03754.secondPentagonal` defines the generalized pentagonal numbers
    $\omega(-k) = (3 k^2 + k) / 2$ for $k \in \mathbb{Z}$, and
-   `Nat.Partition.card_partition_eq_sum_secondPentagonal` establishes Euler's recurrence
+   `Papers.arxiv_2501_03754.card_partition_eq_sum_secondPentagonal` establishes Euler's recurrence
    $p(n) = \sum_{k \ne 0} (-1)^{k + 1} p(n - (3 k^2 + k) / 2)$ for $n \ge 1$ by reindexing
    `Nat.Partition.card_partition_eq_sum_pentagonal` under $k \mapsto -k$.
 2. **Kernel-verified table of partition numbers $p(0), \dots, p(192)$**:
-   `Nat.Partition.smallPartitionArray` and `Nat.Partition.smallPartitionVal` store the exact values
-   of $p(n)$ for $0 \le n \le 192$. Using the quadratic pentagonal bound
-   `Nat.Partition.mem_Icc_twelve_of_pentagonal_le` (restricting Euler's recurrence to the at most
-   $24$ nonzero indices in $[-12, 12]$) and strong induction, we prove
-   `Nat.Partition.smallPartitionVal_eq_card_partition` and
-   `Nat.Partition.card_partition_eq_smallPartitionArray_getD`, together with explicit evaluations
-   for $0 \le n \le 20$ and highlighted values up to $p(192) = 1987276856363$.
+   `Papers.arxiv_2501_03754.smallPartitionArray` and `Papers.arxiv_2501_03754.smallPartitionVal`
+   store the exact values of $p(n)$ for $0 \le n \le 192$. Using the quadratic pentagonal bound
+   `Papers.arxiv_2501_03754.mem_Icc_twelve_of_pentagonal_le` (restricting Euler's recurrence to the
+   at most $24$ nonzero indices in $[-12, 12]$) and strong induction, we prove
+   `Papers.arxiv_2501_03754.smallPartitionVal_eq_card_partition` and
+   `Papers.arxiv_2501_03754.card_partition_eq_smallPartitionArray_getD`, together with explicit
+   evaluations for $0 \le n \le 20$ and highlighted values up to $p(192) = 1987276856363$.
 3. **Disjointness from the Bennett–Siksek perfect-power value set**:
    Combining monotonicity of $p(n)$ above $p(192) = 1987276856363 > 12545^3 = 1974294778625$ with
    the verified table for $n \le 192$, we prove
-   `Nat.Partition.lt_card_partition_of_mem_bennettSiksekPowerValues` and
-   `Nat.Partition.card_partition_notMem_bennettSiksekPowerValues`, confirming that no partition
-   number $p(n)$ lies in `PaperLib.Nat.bennettSiksekPowerValues`.
+   `Papers.arxiv_2501_03754.lt_card_partition_of_mem_bennettSiksekPowerValues` and
+   `Papers.arxiv_2501_03754.card_partition_notMem_bennettSiksekPowerValues`, confirming that no
+   partition number $p(n)$ lies in `PaperLib.Nat.bennettSiksekPowerValues`.
 
 ## Main declarations
 
-- `Nat.Partition.secondPentagonal`, `Nat.Partition.secondPentagonal_def`,
-  `Nat.Partition.secondPentagonal_zero`, `Nat.Partition.secondPentagonal_neg`,
-  `Nat.Partition.two_mul_natCast_secondPentagonal`,
-  `Nat.Partition.natCast_secondPentagonal_eq_div`,
-  `Nat.Partition.card_partition_eq_sum_secondPentagonal`
-- `Nat.Partition.smallPartitionArray`, `Nat.Partition.smallPartitionVal`,
-  `Nat.Partition.smallPartitionVal_def`, `Nat.Partition.mem_Icc_twelve_of_pentagonal_le`,
-  `Nat.Partition.card_partition_eq_sum_pentagonal_Icc_twelve`,
-  `Nat.Partition.smallPartitionVal_eq_card_partition`,
-  `Nat.Partition.card_partition_eq_smallPartitionArray_getD`
-- `Nat.Partition.card_partition_small_table`, `Nat.Partition.card_partition_zero`,
-  `Nat.Partition.card_partition_one`, `Nat.Partition.card_partition_four`,
-  `Nat.Partition.card_partition_seven`, `Nat.Partition.card_partition_ten`,
-  `Nat.Partition.card_partition_thirteen`, `Nat.Partition.card_partition_fifteen`,
-  `Nat.Partition.card_partition_sixteen`, `Nat.Partition.card_partition_nineteen`,
-  `Nat.Partition.card_partition_twenty`, `Nat.Partition.card_partition_thirty`,
-  `Nat.Partition.card_partition_thirty_five`, `Nat.Partition.card_partition_forty`,
-  `Nat.Partition.card_partition_fifty`, `Nat.Partition.card_partition_192`
-- `Nat.Partition.lt_card_partition_of_mem_bennettSiksekPowerValues`,
-  `Nat.Partition.card_partition_notMem_bennettSiksekPowerValues`
+- `Papers.arxiv_2501_03754.secondPentagonal`, `Papers.arxiv_2501_03754.secondPentagonal_def`,
+  `Papers.arxiv_2501_03754.secondPentagonal_zero`, `Papers.arxiv_2501_03754.secondPentagonal_neg`,
+  `Papers.arxiv_2501_03754.two_mul_natCast_secondPentagonal`,
+  `Papers.arxiv_2501_03754.natCast_secondPentagonal_eq_div`,
+  `Papers.arxiv_2501_03754.card_partition_eq_sum_secondPentagonal`
+- `Papers.arxiv_2501_03754.smallPartitionArray`, `Papers.arxiv_2501_03754.smallPartitionVal`,
+  `Papers.arxiv_2501_03754.smallPartitionVal_def`,
+  `Papers.arxiv_2501_03754.mem_Icc_twelve_of_pentagonal_le`,
+  `Papers.arxiv_2501_03754.card_partition_eq_sum_pentagonal_Icc_twelve`,
+  `Papers.arxiv_2501_03754.smallPartitionVal_eq_card_partition`,
+  `Papers.arxiv_2501_03754.card_partition_eq_smallPartitionArray_getD`
+- `Papers.arxiv_2501_03754.card_partition_small_table`,
+  `Papers.arxiv_2501_03754.card_partition_zero`, `Papers.arxiv_2501_03754.card_partition_one`,
+  `Papers.arxiv_2501_03754.card_partition_four`, `Papers.arxiv_2501_03754.card_partition_seven`,
+  `Papers.arxiv_2501_03754.card_partition_ten`, `Papers.arxiv_2501_03754.card_partition_thirteen`,
+  `Papers.arxiv_2501_03754.card_partition_fifteen`,
+  `Papers.arxiv_2501_03754.card_partition_sixteen`,
+  `Papers.arxiv_2501_03754.card_partition_nineteen`,
+  `Papers.arxiv_2501_03754.card_partition_twenty`, `Papers.arxiv_2501_03754.card_partition_thirty`,
+  `Papers.arxiv_2501_03754.card_partition_thirty_five`,
+  `Papers.arxiv_2501_03754.card_partition_forty`, `Papers.arxiv_2501_03754.card_partition_fifty`,
+  `Papers.arxiv_2501_03754.card_partition_192`
+- `Papers.arxiv_2501_03754.lt_card_partition_of_mem_bennettSiksekPowerValues`,
+  `Papers.arxiv_2501_03754.card_partition_notMem_bennettSiksekPowerValues`
 
 ## Source correspondence
 
-Source file: `main.tex`:
+Source file: `main.tex` (`arXiv:2501.03754v2`):
 - Introduction, Euler's pentagonal recurrence (lines 269–272):
-  `Nat.Partition.secondPentagonal`, `Nat.Partition.two_mul_natCast_secondPentagonal`,
-  `Nat.Partition.natCast_secondPentagonal_eq_div`,
-  `Nat.Partition.card_partition_eq_sum_secondPentagonal`.
+  `Papers.arxiv_2501_03754.secondPentagonal`,
+  `Papers.arxiv_2501_03754.two_mul_natCast_secondPentagonal`,
+  `Papers.arxiv_2501_03754.natCast_secondPentagonal_eq_div`,
+  `Papers.arxiv_2501_03754.card_partition_eq_sum_secondPentagonal`.
 - Proof of the prime-power gap exclusion for $p(n)$, finite verification that no element of
   `PaperLib.Nat.bennettSiksekPowerValues` is a partition number (line 329):
-  `Nat.Partition.smallPartitionArray`, `Nat.Partition.smallPartitionVal`,
-  `Nat.Partition.smallPartitionVal_eq_card_partition`,
-  `Nat.Partition.card_partition_eq_smallPartitionArray_getD`,
-  `Nat.Partition.lt_card_partition_of_mem_bennettSiksekPowerValues`,
-  `Nat.Partition.card_partition_notMem_bennettSiksekPowerValues`.
+  `Papers.arxiv_2501_03754.smallPartitionArray`, `Papers.arxiv_2501_03754.smallPartitionVal`,
+  `Papers.arxiv_2501_03754.smallPartitionVal_eq_card_partition`,
+  `Papers.arxiv_2501_03754.card_partition_eq_smallPartitionArray_getD`,
+  `Papers.arxiv_2501_03754.lt_card_partition_of_mem_bennettSiksekPowerValues`,
+  `Papers.arxiv_2501_03754.card_partition_notMem_bennettSiksekPowerValues`.
 - Worked examples, remarks, near-miss scan, and sample tables of $p(n)$ (lines 332–395):
-  `Nat.Partition.card_partition_small_table`, `Nat.Partition.card_partition_ten`,
-  `Nat.Partition.card_partition_thirteen`, `Nat.Partition.card_partition_fifteen`,
-  `Nat.Partition.card_partition_sixteen`, `Nat.Partition.card_partition_nineteen`,
-  `Nat.Partition.card_partition_twenty`, `Nat.Partition.card_partition_thirty`,
-  `Nat.Partition.card_partition_thirty_five`, `Nat.Partition.card_partition_forty`,
-  `Nat.Partition.card_partition_fifty`, `Nat.Partition.card_partition_192`.
+  `Papers.arxiv_2501_03754.card_partition_small_table`,
+  `Papers.arxiv_2501_03754.card_partition_ten`, `Papers.arxiv_2501_03754.card_partition_thirteen`,
+  `Papers.arxiv_2501_03754.card_partition_fifteen`,
+  `Papers.arxiv_2501_03754.card_partition_sixteen`,
+  `Papers.arxiv_2501_03754.card_partition_nineteen`,
+  `Papers.arxiv_2501_03754.card_partition_twenty`, `Papers.arxiv_2501_03754.card_partition_thirty`,
+  `Papers.arxiv_2501_03754.card_partition_thirty_five`,
+  `Papers.arxiv_2501_03754.card_partition_forty`, `Papers.arxiv_2501_03754.card_partition_fifty`,
+  `Papers.arxiv_2501_03754.card_partition_192`.
 
 ## Formalization Notes
 
@@ -94,8 +102,9 @@ None.
 public section
 
 open scoped BigOperators
+open Nat.Partition
 
-namespace Nat.Partition
+namespace Papers.arxiv_2501_03754
 
 /-! ### 1. Euler's Recurrence in the $(3 k^2 + k) / 2$ Convention -/
 
@@ -105,7 +114,7 @@ the index sign convention $p(n) = \sum_{k \ne 0} (-1)^{k + 1} p(n - (3 k^2 + k) 
 def secondPentagonal (k : ℤ) : ℕ :=
   pentagonal (-k)
 
-/-- Definitional unfolding of `Nat.Partition.secondPentagonal`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.secondPentagonal`. -/
 theorem secondPentagonal_def (k : ℤ) : secondPentagonal k = pentagonal (-k) :=
   rfl
 
@@ -221,7 +230,7 @@ def smallPartitionArray : Array ℕ :=
 def smallPartitionVal (i : Fin 193) : ℕ :=
   smallPartitionArray.getD i.1 0
 
-/-- Definitional unfolding of `Nat.Partition.smallPartitionVal`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.smallPartitionVal`. -/
 theorem smallPartitionVal_def (i : Fin 193) :
     smallPartitionVal i = smallPartitionArray.getD i.1 0 := by
   rfl
@@ -541,4 +550,4 @@ theorem card_partition_notMem_bennettSiksekPowerValues (n : ℕ) :
   · intro hm
     exact (lt_card_partition_of_mem_bennettSiksekPowerValues (by omega) hm).ne rfl
 
-end Nat.Partition
+end Papers.arxiv_2501_03754

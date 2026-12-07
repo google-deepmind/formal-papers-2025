@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Melvyn B. Nathanson, "Compression and
-   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v1),
-   https://arxiv.org/abs/2505.20998v1, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
+   complexity for sumset sizes in additive number theory", arXiv:2505.20998 (v2),
+   https://arxiv.org/abs/2505.20998v2, DOI: https://doi.org/10.1016/j.jnt.2025.09.025. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,10 +18,10 @@ import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic.FinCases
 
 /-!
-# Section 4 Euclidean Slab Compression and Coordinatewise Lattice Compression (`arXiv:2505.20998v1`)
+# Section 4 Euclidean Slab Compression and Coordinatewise Lattice Compression (`arXiv:2505.20998v2`)
 
 Formalization of Section 4 of Melvyn B. Nathanson, *Compression and complexity for sumset sizes
-in additive number theory* (`arXiv:2505.20998v1`, `Compression_of_sumsets.tex`, lines 799–1113):
+in additive number theory* (`arXiv:2505.20998v2`, `Compression_of_sumsets.tex`, lines 799–1113):
 hyperplane and slab convexity, disjointness, and Minkowski additivity, directional diameter,
 slab compression in arbitrary real inner product spaces and `EuclideanSpace ℝ (Fin n)`
 (`compression:theorem:big`), coordinatewise lattice compression (`compression:theorem:bigger`),

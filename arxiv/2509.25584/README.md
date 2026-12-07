@@ -1,13 +1,15 @@
 # Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models
 
-Lean 4 formalization of the mathematical theory in `arXiv:2509.25584v1` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in `arXiv:2509.25584v2` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
 
 - **Title**: *Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models*
 - **Author(s)**: Max Hartman, Vidhata Jayaraman, Moulik Choraria, Akhil Bhimaraju, Lav R. Varshney
 - **Copyright**: Copyright © 2026 Max Hartman, Vidhata Jayaraman, Moulik Choraria, Akhil Bhimaraju, Lav R. Varshney (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.25584 (`arXiv:2509.25584v1`); arXiv cs.AI (2026)
+- **Source**: https://arxiv.org/abs/2509.25584 (`arXiv:2509.25584v2`); arXiv cs.AI (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -15,7 +17,7 @@ Lean 4 formalization of the mathematical theory in `arXiv:2509.25584v1` under st
 ## Scope
 
 - **Axiom footprint**: Every declaration in `Papers.arxiv_2509_25584` depends only on the standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no external `megatheorem` axioms or open-conjecture hypotheses.
-- **Formalized mathematical content**: All compiled definitions, mathematical constructions, algorithms, lemmas, propositions, theorems, and corollaries in `example_paper.tex` (`arXiv:2509.25584v1`), including:
+- **Formalized mathematical content**: All compiled definitions, mathematical constructions, algorithms, lemmas, propositions, theorems, and corollaries in `example_paper.tex` (`arXiv:2509.25584v2`), including:
   - Cosine distance and the four redundancy notions: geometric (Definition 1), proximal (Definition 2), functional (Definition 3), and informational (Definition 4).
   - Optimal and finite-sample empirical geometric-to-functional redundancy bounds (Theorems 1 and 2, with Appendix A.2 proofs).
   - Distance-based Fano inequalities and informational redundancy bounds: Duchi–Wainwright continuum Fano inequality (Theorem 3), Braun–Pokutta mutual-information lower bound (Theorem 4), and conditional-entropy Fano inequality / proximal-to-informational redundancy (Corollary 4).
@@ -28,11 +30,11 @@ Lean 4 formalization of the mathematical theory in `arXiv:2509.25584v1` under st
 
 ## Formalization Notes
 
-This section records three boundary and totalization conditions in compiled statements of Max Hartman, Vidhata Jayaraman, Moulik Choraria, Akhil Bhimaraju, and Lav R. Varshney, *"Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models"* (`arXiv:2509.25584v1`, `example_paper.tex`), together with their formalized repairs and compiling counterexamples in `Papers.arxiv_2509_25584`.
+This section records three boundary and totalization conditions in compiled statements of Max Hartman, Vidhata Jayaraman, Moulik Choraria, Akhil Bhimaraju, and Lav R. Varshney, *"Skip-It? Theoretical Conditions for Layer Skipping in Vision-Language Models"* (`arXiv:2509.25584v2`, `example_paper.tex`), together with their formalized repairs and compiling counterexamples in `Papers.arxiv_2509_25584`.
 
 ### 1. Upper threshold condition `t < 1` in Proposition 1
 
-- **Compiled location**: Section 3.4, Proposition 1 (`example_paper.tex`, lines 225–228) and Appendix A.2 (`example_paper.tex`, lines 674–686) in `arXiv:2509.25584v1`.
+- **Compiled location**: Section 3.4, Proposition 1 (`example_paper.tex`, lines 225–228) and Appendix A.2 (`example_paper.tex`, lines 674–686) in `arXiv:2509.25584v2`.
 - **Statement discrepancy**: Proposition 1 states that for any symmetric function $\rho : \mathcal{X} \times \mathcal{X} \to \mathbb{R}$ with $0 \le \rho \le 1$,
   $$\mathbb{P}[\rho(X, Y) > t] < \frac{\epsilon - t}{1 - t} \implies \mathbb{E}[\rho(X, Y)] < \epsilon,$$
   without restricting $t < 1$. In the proof (`example_paper.tex`, lines 680–684), the integral $\int_0^1 \mathbb{P}[D > s]\,\mathrm{d}s$ is split at $t \in [0, 1]$ and the strict inequality $\mathbb{P}[D > t] < (\epsilon - t)/(1 - t)$ is multiplied by $1 - t$, which preserves $<$ only when $1 - t > 0$ (i.e., $t < 1$). Even when $1 - t \neq 0$, for $t > 1$ (for example $t = 2$ and $\epsilon = 1/2$), the right-hand side is $(\epsilon - t)/(1 - t) = 3/2 > 0$, while $0 \le \rho \le 1$ forces $\mathbb{P}[\rho(X, Y) > 2] = 0 < 3/2$ even when $\mathbb{E}[\rho(X, Y)] = 1 \ge \epsilon$.
@@ -42,7 +44,7 @@ This section records three boundary and totalization conditions in compiled stat
 
 ### 2. Non-strict `≤` vs. strict `<` when Lipschitz constants (and estimator errors) vanish in Theorems 1 and 2
 
-- **Compiled location**: Section 3.2, Theorem 1 (`example_paper.tex`, lines 190–196) and Theorem 2 (`example_paper.tex`, lines 202–208), together with their Appendix A.2 restatements and proofs (Theorem 1 at lines 687–722 and Theorem 2 at lines 724–742 of `example_paper.tex`) in `arXiv:2509.25584v1`.
+- **Compiled location**: Section 3.2, Theorem 1 (`example_paper.tex`, lines 190–196) and Theorem 2 (`example_paper.tex`, lines 202–208), together with their Appendix A.2 restatements and proofs (Theorem 1 at lines 687–722 and Theorem 2 at lines 724–742 of `example_paper.tex`) in `arXiv:2509.25584v2`.
 - **Statement discrepancy**: Theorems 1 and 2 state strict inequalities
   $$\mathbb{E}\!\left[\|\mathbb{E}[Z \mid X_\ell] - \mathbb{E}[Z \mid X_{\ell-1}]\|_2^2\right] < 2(\alpha^2 + \beta^2)\epsilon$$
   and
@@ -54,7 +56,7 @@ This section records three boundary and totalization conditions in compiled stat
 
 ### 3. Removable singularity `λ = 1` in Theorem 6 and Lemma 5
 
-- **Compiled location**: Appendix A.2, Theorem 6 (`example_paper.tex`, lines 856–870; proof lines 872–897) and Lemma 5 (`example_paper.tex`, lines 899–904; proof lines 905–937) in `arXiv:2509.25584v1`.
+- **Compiled location**: Appendix A.2, Theorem 6 (`example_paper.tex`, lines 856–870; proof lines 872–897) and Lemma 5 (`example_paper.tex`, lines 899–904; proof lines 905–937) in `arXiv:2509.25584v2`.
 - **Statement note**: Theorem 6 and Lemma 5 write closed-form geometric-series quotients $(\lambda^L - 1)/(\lambda - 1)$ and $(\lambda^{n-L-1} - 1)/(\lambda - 1)$ without explicitly excluding the removable singularity $\lambda = 1$ (which evaluates to $0$ under Lean's division-by-zero totalization).
 - **Formalized statements**: [`LayerSkipping.lean`](Papers/arxiv_2509_25584/LayerSkipping.lean) proves the unguarded truncated geometric-sum bounds valid for all $\lambda \ge 0$ (`Papers.arxiv_2509_25584.lateEntry_error_le_sum`, `Papers.arxiv_2509_25584.earlyExit_error_le_sum`), the exact $\lambda = 1$ specializations (`Papers.arxiv_2509_25584.lateEntry_error_le_of_one`, `Papers.arxiv_2509_25584.earlyExit_error_le_of_one`), and the closed-form quotient bounds guarded by `lam ≠ 1` (`Papers.arxiv_2509_25584.lateEntry_error_le_of_ne_one`, `Papers.arxiv_2509_25584.earlyExit_error_le_of_ne_one`).
 

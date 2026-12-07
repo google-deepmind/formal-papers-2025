@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tara Mina, Lindsey Marinello, John
    Christian, "Remarks on stochastic cloning and delayed-state filtering", arXiv:2508.21260
-   (v1), https://arxiv.org/abs/2508.21260v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2508.21260v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -17,7 +17,7 @@ public import PaperLib.Probability.Filtering.CorrelatedNoiseKalman
 # Forward-Time and Backward-Time Delayed-State Kalman Filter
 
 Formalization of Section 6 (`\label{sec:brownAndHwangFilter}`, Eqs. (26)–(61)) of
-`arXiv:2508.21260v1`, establishing:
+`arXiv:2508.21260v2`, establishing:
 
 1. Bidirectional innovation equivalence (`Eqs. (26)–(30)`): `fwdInnov_eq_scInnov`,
    `bwdInnov_eq_scInnov`, `bwdInnov_eq_fwdInnov`.

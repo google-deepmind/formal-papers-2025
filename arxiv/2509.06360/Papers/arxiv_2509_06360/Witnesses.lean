@@ -274,7 +274,15 @@ theorem witness_thm_lb :
     let c : Fin 2 → ℂ := ![(Real.sqrt 2)⁻¹ • (1 : ℂ), (Real.sqrt 2)⁻¹ • Complex.I]
     let C := objMatrix c
     (Fintype.card (SdpConstraintIdx 2) = 8 ∧
-      ahoIterationCost (sdpMatrixDim 2) (sdpConstraintCount 2) ≤ 155 * 2 ^ 7) ∧
+      ahoIterationCost (sdpMatrixDim 2) (sdpConstraintCount 2) ≤ 155 * 2 ^ 7 ∧
+      Turing.MultiTapeTM.ComputableInPolyTime solveSdp encSdpSolveInput
+        (Turing.MultiTapeTM.encOption
+          (Turing.MultiTapeTM.encList Turing.MultiTapeTM.encRat)) ∧
+      ∀ {ε : ℝ}, 0 < ε → ∃ inp : SdpSolveInput, ∃ z : List ℚ,
+        inp.dim = 2 ∧ 0 ≤ inp.mMax ∧ inp.mMax < 1 ∧ 0 < inp.eps ∧
+        solveSdp inp = some z ∧
+        IsSdpFeasible hd Fdiag Fsup (hermOfRatList 2 z) ∧
+        hermInner (hermOfRatList 2 z) C ≤ sdpPrimalOpt hd Fdiag Fsup C + ε) ∧
     (∃ F₀, IsSdpStrictlyFeasible hd Fdiag Fsup F₀) ∧
     (∃ Fstar yStar,
       IsSdpFeasible hd Fdiag Fsup Fstar ∧

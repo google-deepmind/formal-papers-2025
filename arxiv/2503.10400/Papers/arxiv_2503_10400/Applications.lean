@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Akira Sone, Akram Touil, Kenji Maeda, Paola
    Cappellaro, Sebastian Deffner, "No-go theorem for environment-assisted invariance in
-   non-unitary dynamics", arXiv:2503.10400 (v1), https://arxiv.org/abs/2503.10400, DOI:
+   non-unitary dynamics", arXiv:2503.10400 (v3), https://arxiv.org/abs/2503.10400, DOI:
    https://doi.org/10.1088/1367-2630/ade46f. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 # Physical Applications: EASTA and AdS/CFT Eternal Black Holes
 
 Formalizes Section 4 (`\label{sec:implications}`: Section 4.1 `\label{sec:STA}`, Fig. 1, and
-Section 4.2 `\label{sec:AdS/CFT}`, Fig. 2) of `arXiv:2503.10400v1` using standard Lean axioms
+Section 4.2 `\label{sec:AdS/CFT}`, Fig. 2) of `arXiv:2503.10400v3` using standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
 1. **Environment-assisted shortcuts to adiabaticity (EASTA)**: maximally entangled initial state
@@ -78,7 +78,7 @@ Section 4.2 `\label{sec:AdS/CFT}`, Fig. 2) of `arXiv:2503.10400v1` using standar
 
 ## Source correspondence
 
-Corresponds to `outputFinal.tex` (`arXiv:2503.10400v1`):
+Corresponds to `outputFinal.tex` (`arXiv:2503.10400v3`):
 Section 4.1 (lines 492–542, Fig. 1) and Section 4.2 (lines 552–590, Fig. 2).
 
 ## Formalization notes

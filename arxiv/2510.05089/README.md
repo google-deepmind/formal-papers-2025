@@ -1,5 +1,7 @@
 # QuantumBoost (`arXiv:2510.05089`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Amira Abbas, Yanlin Chen, Tuyen Nguyen, and Ronald de Wolf,
 *"QuantumBoost: A lazy, yet fast, quantum algorithm for learning with weak hypotheses"*
 (`arXiv:2510.05089`), proved unconditionally under standard Lean axioms (`propext`,
@@ -17,7 +19,7 @@ Lean 4 formalization of Amira Abbas, Yanlin Chen, Tuyen Nguyen, and Ronald de Wo
 
 ## Module Structure & Result Map
 
-Exported via `Papers/arxiv-2510.05089.lean`:
+Modules under `Papers/arxiv_2510_05089/` (`Papers.arxiv_2510_05089.*`):
 
 | Source item (`main.tex`) | Module | Lean declaration(s) |
 | :--- | :--- | :--- |
@@ -38,7 +40,7 @@ Exported via `Papers/arxiv-2510.05089.lean`:
 | Algorithms 1 & 2 (`alg:kale_smoothboost`, `alg:lqb`) | `QuantumBoost.lean`, `QuantumBoostAnalysis.lean` | `lossVec`, `multUpdate`, `implicitMeasure`, `ValidProjScales`, `quantumBoostLoopPMF`, `quantumBoostPMF`, `quantumBoostPMF_empirical_error` |
 | Theorem 19 (`thm:regret_lqb`, `main.tex:528-568`) | `QuantumBoost.lean` | `potential_update_step`, `quantumBoost_regret_bound` |
 | Theorem 20 (`thm:error_bound`, `main.tex:572-620`) | `QuantumBoost.lean` | `quantumBoost_empirical_error` |
-| Corollary 21 (`cor:generror`, `main.tex:624-633`) | `QuantumBoostAnalysis.lean` | `generror_literal_d_counterexample`, `qbSampleSize`, `vc_bound_le_half_delta`, `quantumBoost_generalization_error` |
+| Corollary 21 (`cor:generror`, `main.tex:624-633`) | `QuantumBoostAnalysis.lean` | `generror_literal_d_counterexample`, `qbSampleSize`, `vc_bound_le_half_delta`, `quantumBoost_generalization_error`, `quantumBoostPMF_generalization_error` |
 | Theorem 22 (`thm:quantum_approx`, `main.tex:638-650`) | `ApproxProjection.lean` | `quantumMeanEstPMF`, `quantumApproxProjPMF`, `approx_bregman_quantum` |
 | Theorem 23 (`main.tex:654-676`, Overall runtime) | `QuantumBoost.lean`, `QuantumBoostAnalysis.lean` | `exp_neg_three_le_one_sub_pow_qbInterval`, `exists_bregmanProjection_scale_le_21`, `quantumBoost_runtime` |
 
@@ -63,11 +65,10 @@ The formalization directly reuses and bridges canonical upstream libraries:
 
 ## Formalization Notes
 
-During formalization of `arXiv:2510.05089`, three mathematical adjustments relative to the compiled
-preprint (`main.tex`) were identified and verified under standard
-Lean axioms:
+During formalization of `arXiv:2510.05089v1`, three mathematical adjustments relative to the compiled
+preprint (`main.tex`) were identified and verified under standard Lean axioms:
 
-1. **Lemma 18 (`lem:RE_approx`, `main.tex:512-524` & Appendix A.2 `main.tex:747-807`, `arXiv:2510.05089`)**:
+1. **Lemma 18 (`lem:RE_approx`, `main.tex:512-524` & Appendix A.2 `main.tex:747-807`, `arXiv:2510.05089v1`)**:
    - *Observation*: The literal statement of Lemma 18 omits the condition $|M^*| = \varepsilon m$
      (invoked in the proof at `main.tex:775`: *"Since $|M_E| = |M^*| = \varepsilon m$"*) and allows
      an arbitrary $(\zeta \varepsilon m)$-approximate Bregman projection $M^{t+1}$ even when
@@ -88,7 +89,7 @@ Lean axioms:
      Theorem 19 (`quantumBoost_regret_bound`) and all downstream results are proved unconditionally
      using `re_approx_of_scaleClip`.
 
-2. **Corollary 21 (`cor:generror`, `main.tex:624-633`, also Informal Theorem 2 `main.tex:214-219` and Theorem 23 `main.tex:655`, `arXiv:2510.05089`)**:
+2. **Corollary 21 (`cor:generror`, `main.tex:624-633`, also Informal Theorem 2 `main.tex:214-219` and Theorem 23 `main.tex:655`, `arXiv:2510.05089v1`)**:
    - *Observation*: The stated sample complexity $m = \Theta((d \log(d / (\delta \varepsilon)) + \log(1/\delta)) / \varepsilon^2)$
      uses $d = \mathrm{VC\text{-}dim}(\mathcal{H})$ (the weak learner's hypothesis class) rather than
      $\bar{d} = \mathrm{VC\text{-}dim}(\bar{\mathcal{H}}) = \tilde{O}(T d)$ from Claim 12
@@ -102,13 +103,15 @@ Lean axioms:
      and $\gamma = 1 / (2N)$ yields a valid $\gamma$-weak learner for every $f : \mathrm{Fin}\;N \to \mathrm{Bool}$
      and every distribution $D$, yet every randomized learner/booster fails with joint probability
      $\ge 1/8 > 1/16 = \delta$ on some $f$.
-   - *Sharp repair*: `Papers.arxiv_2510_05089.quantumBoost_generalization_error` proves the
-     generalization bound using $\bar{d} = \mathrm{VC\text{-}dim}(\mathrm{majClass}\;\mathcal{H}\;T) \le \lfloor 3 T d \log(3 T) \rfloor$
+   - *Sharp repair*: `Papers.arxiv_2510_05089.quantumBoost_generalization_error` and
+     `Papers.arxiv_2510_05089.quantumBoostPMF_generalization_error` prove the generalization bound
+     (including the joint failure probability $\le \delta$ over training sample and internal
+     randomness) using $\bar{d} = \mathrm{VC\text{-}dim}(\mathrm{majClass}\;\mathcal{H}\;T) \le \lfloor 3 T d \log(3 T) \rfloor$
      and $m \ge \mathrm{qbSampleSize}\;\bar{d}\;\varepsilon\;\delta = \Theta((\bar{d} \log(1/\varepsilon) + \log(1/\delta)) / \varepsilon^2)$,
      matching `main.tex:231` and Table 1. QuantumBoost's overall runtime $\tilde{O}(W / (\sqrt{\varepsilon}\gamma^4))$
      (`quantumBoost_runtime`) is unaffected.
 
-3. **Appendix A.1 proof constant (`thm:mean_estimate`, `main.tex:730-739`, `arXiv:2510.05089`)**:
+3. **Appendix A.1 proof constant (`thm:mean_estimate`, `main.tex:730-739`, `arXiv:2510.05089v1`)**:
    - *Observation*: The statement of Theorem 16 (`thm:mean_estimate`) holds as written and is proved
      verbatim in `Papers.arxiv_2510_05089.mean_estimation`. In the proof (`main.tex:731-739`),
      choosing $|\lambda - \sqrt{\mu}| \le \sqrt{\varepsilon}\zeta / 2$ yields
@@ -117,3 +120,13 @@ Lean axioms:
      the amplitude-estimation precision by a constant factor of `2` to
      `meanEstPrecision ε ζ = ⌈4 / (√ε · ζ)⌉₊` (`|λ - √μ| ≤ √ε · ζ / 4`) makes the bound hold
      strictly with the same $O(\log(1 / \delta) / (\sqrt{\varepsilon}\zeta))$ query complexity.
+
+*Formalization modeling notes*:
+- **Countable domain for VC uniform convergence**: `vc_generalization_empirical_bound`,
+  `quantumBoost_generalization_error`, and `quantumBoostPMF_generalization_error` assume
+  `[Countable α]` for measurability of uniform-convergence events via `CslibFrontier`, covering all
+  discrete, finite, and bitstring domains (e.g., $\mathcal{X} = \{0,1\}^n$ as in `main.tex:182,275`).
+- **Unitary / query-level quantum model**: Theorems 14, 15, 16, 22, and 23 construct explicit
+  Hilbert-space `LinearIsometryEquiv` unitaries and prove exact oracle-query counts and algebraic
+  runtime sums matching all exponents in `main.tex`, abstracting over elementary gate-set
+  compilation and QCROM/RAM machine encodings (`main.tex:271-285`).

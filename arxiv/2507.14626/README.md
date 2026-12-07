@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.14626`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 (`v4.36.0`) of *Elephant random walks with multiple extractions and general reinforcement functions* by Moumanti Podder and Archi Roy.
 
 ## Source & Attribution
@@ -7,14 +9,14 @@ Formalization in Lean 4 (`v4.36.0`) of *Elephant random walks with multiple extr
 - **Title**: *Elephant random walks with multiple extractions and general reinforcement functions*
 - **Author(s)**: Moumanti Podder, Archi Roy
 - **Copyright**: Copyright © 2026 Moumanti Podder, Archi Roy (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.14626 (`arXiv:2507.14626v1`); DOI: https://doi.org/10.1007/s10959-025-01471-4
+- **Source**: https://arxiv.org/abs/2507.14626 (`arXiv:2507.14626v2`); DOI: https://doi.org/10.1007/s10959-025-01471-4
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Compiled source**: `Revision_first_draft.tex` (1,072 compiled lines, `arXiv:2507.14626v1`).
+- **Compiled source**: `Revision_first_draft.tex` (1,072 compiled lines, `arXiv:2507.14626v2`).
 - **Verification scope**: Every definition, main theorem (Theorems 4.1, 4.5–4.7, and 4.9–4.12), proposition (Propositions 4.2–4.4), corollary (Corollary 4.8), post-proposition example, probability-space construction, Section 5 approximation/martingale estimate, multivariate stochastic approximation theorem (Theorem 5.4), and non-vacuity witness in `Papers.arxiv_2507_14626` is proved with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **External textbook theorems**:
   - Duflo (2013) Proposition 1.2.3 (Theorem 5.1) is proved in `DeterministicSA.lean` (`duflo_prop_1_2_3_real`) for `d = 1` under standard Lean axioms.
@@ -23,7 +25,7 @@ Formalization in Lean 4 (`v4.36.0`) of *Elephant random walks with multiple extr
 
 ## Formalization Notes
 
-During the formalization of `Revision_first_draft.tex` (`arXiv:2507.14626v1`), seven minor statement discrepancies were identified and resolved with explicit counterexamples on genuine mathematical carriers under standard Lean axioms together with sharp repaired theorems across the main pipeline:
+During the formalization of `Revision_first_draft.tex` (`arXiv:2507.14626v2`), seven minor statement discrepancies were identified and resolved with explicit counterexamples on genuine mathematical carriers under standard Lean axioms together with sharp repaired theorems across the main pipeline:
 
 1. **Swapped Examples and Range Bounds after Propositions 4.2 and 4.3 (`Revision_first_draft.tex:172, 182`)**:
    - *Source statement*: After Proposition 4.2, the text asserts that `f(x) = c x` with `0 < c < p / (2p - 1)` satisfies `(C1)` (`p > 1/2` and `f` decreasing) and `f(x) = c'(1 - x)` with `0 < c' < (1 - p) / (1 - 2p)` satisfies `(C2)` (`p < 1/2` and `f` increasing). After Proposition 4.3, the text asserts that `f(x) = c'' e^x` satisfies `f([0, 1]) ⊆ [0, 1]` and `(D1)` whenever `0 < c'' < p / (2p - 1)` (for `p > 1/2`) or `0 < c'' < (1 - p) / (1 - 2p)` (for `p < 1/2`).

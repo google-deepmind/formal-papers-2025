@@ -68,7 +68,7 @@ namespace Papers.arxiv_2502_04084
 
 namespace PrimeData
 
-/-! ### 1. Bernoulli Column Sum (`Lem \ref{columnsum}`) -/
+/-! ### 1. Bernoulli Column Sum (Lemma 15) -/
 
 private theorem eval_bernoulli_two_rat (x : ℚ) :
     (Polynomial.bernoulli 2).eval x = x ^ 2 - x + 1 / 6 := by
@@ -237,7 +237,7 @@ private theorem sum_zmod_eq_zero_add_units {M : Type*} [AddCommMonoid M] (d : Pr
       exact ⟨(Ne.isUnit ha0).unit, Finset.mem_univ _, rfl⟩)
     fun _ _ ↦ rfl
 
-/-- **Lemma `columnsum`** (`main.tex:794-802`): $\sum_{i=0}^{n-1} a_i = -n / 12$. -/
+/-- **Lemma 15** (`main.tex:794-802`): $\sum_{i=0}^{n-1} a_i = -n / 12$. -/
 theorem sum_bernA (d : PrimeData) : ∑ i : Fin d.n, d.bernA i = -(d.n : ℚ) / 12 := by
   have hsum_units :
       (∑ u : (ZMod d.p)ˣ,
@@ -541,9 +541,9 @@ theorem eigenval_matN_of_ne_zero (d : PrimeData) {j : Fin d.n} (hj : j ≠ 0) :
   rw [hsplit, hzero, mul_zero, sub_zero, ← Matrix.eigenval_def,
     eigenval_bernA_eq_generalizedBernoulli]
 
-/-! ### 3. Repaired Determinant of `matN` (`Lem \ref{dets}`) -/
+/-! ### 3. Repaired Determinant of `matN` (Lemma 16) -/
 
-/-- Repaired `Lem \ref{dets}` (`main.tex:804-852`): exact determinant of `matN` over `ℂ`,
+/-- Repaired Lemma 16 (`main.tex:804-852`): exact determinant of `matN` over `ℂ`,
 incorporating the anti-circulant sign `(-1)^((n - 1) / 2)`, the principal eigenvalue `-n / 6`,
 and the `(1 / 4)` factors on `B_{2, χ}`. -/
 theorem det_matN (d : PrimeData) :

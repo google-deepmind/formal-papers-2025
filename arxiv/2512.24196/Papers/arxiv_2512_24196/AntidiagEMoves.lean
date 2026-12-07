@@ -17,7 +17,7 @@ public import Papers.arxiv_2512_24196.AntidiagExchange
 
 Formalization of the $E_-$-commutation lemmas of Section 4.2 (lines 2373–2435) of Yijie Lin,
 *"On the 1-leg Donaldson-Thomas $\mathbb{Z}_2\times\mathbb{Z}_2$-vertex"*
-(`arXiv:2512.24196v1`), proved under standard Lean axioms:
+(`arXiv:2512.24196v2`), proved under standard Lean axioms:
 
 1. **Lemma 4.20**: converting $\Gamma_-(1)$ to $\Gamma'_-(1)$
    across an even-length middle chain (`lemma4_20_antidiag_E_move_4`).

@@ -23,18 +23,27 @@ finite-dimensional real inner product space `E` under standard Lean axioms:
 - Path-prefix Feynman--Kac lifting (`reversePathInitLaw`, `reversePathTransitionKernel`,
   `reversePathUncondLaw`) of the time-reversed DDPM chain and terminal marginal identity
   `feynmanKacFlow_reversePath_map_last_eq_rewardTiltedTarget` (Eq. (9)--(10)).
-- Path-prefix liftings `diffPathPotential` and `maxPathPotential` of the Difference (Diff) and
-  Maximum (Max) potentials with Feynman--Kac regularity and product identities.
+- Path-prefix liftings `diffPathPotential`, `maxPathPotential`, `tweedieDiffPathPotential`, and
+  `tweedieMaxPathPotential` of the Difference (Diff) and Maximum (Max) potentials with
+  Feynman--Kac regularity and product identities.
 - Asymptotic $L^2$, in-probability, and in-expectation convergence of F-SMC-A along any
   reverse-time funnel schedule $N_0^{(k)} \le \cdots \le N_T^{(k)}$ with $N_0^{(k)} \to \infty$
   (`fsmc_convergence_l2`, `fsmc_convergence_inProbability`, `fsmc_convergence_inExpectation`),
-  specialized to F-SMC-A(D) and F-SMC-A(M), plus `exists_fsmc_endToEnd_convergence_witness`.
+  specialized to both noisy-state and Tweedie-evaluated F-SMC-A(D) and F-SMC-A(M), plus
+  non-vacuous end-to-end witnesses (`exists_fsmc_endToEnd_convergence_witness`,
+  `exists_fsmc_tweedie_endToEnd_convergence_witness`).
 
 ## Source correspondence
 
 - `arxiv1.0.tex` (`arXiv:2508.12361v1`):
   - Section 4.1, Eq. (8): `rewardTiltedTarget`,
     `isProbabilityMeasure_rewardTiltedTarget`, `rewardTiltedTarget_eq_withDensity`.
+  - Section 4.2, Table 1, Algorithm 1: `tweedieDiffPathPotential`, `tweedieMaxPathPotential`,
+    `isRegularFeynmanKac_tweedieDiffPathPotential`, `isRegularFeynmanKac_tweedieMaxPathPotential`,
+    `fsmc_tweedieDiff_convergence_l2`, `fsmc_tweedieDiff_convergence_inProbability`,
+    `fsmc_tweedieDiff_convergence_inExpectation`, `fsmc_tweedieMax_convergence_l2`,
+    `fsmc_tweedieMax_convergence_inProbability`, `fsmc_tweedieMax_convergence_inExpectation`,
+    `exists_fsmc_tweedie_endToEnd_convergence_witness`.
   - Section 4.3, Eq. (9)--(13):
     `reversePathInitLaw`, `reversePathTransitionKernel`, `reversePathUncondLaw`,
     `feynmanKacFlow_reversePath_map_last_eq_rewardTiltedTarget`, `diffPathPotential`,
@@ -48,7 +57,18 @@ finite-dimensional real inner product space `E` under standard Lean axioms:
 
 ## Formalization Notes
 
-None.
+- Section 5 (`arxiv1.0.tex:507`) and Appendix 2 (`arxiv1.0.tex:627`) use systematic resampling in
+  experiments, whereas Theorem 1 (`arxiv1.0.tex:406-417`) leaves the resampling policy unspecified.
+  Because unshuffled systematic resampling (`smcSelectionKernel .systematic`) fails uniform
+  $L^2$-consistency across variable population sizes
+  (`not_exists_uniform_consistent_smcSelectionKernel_systematic`), the unconditional convergence
+  theorems (`fsmc_convergence_*`, `fsmc_diff_convergence_*`, `fsmc_max_convergence_*`,
+  `fsmc_tweedieDiff_convergence_*`, `fsmc_tweedieMax_convergence_*`) restrict `scheme` to
+  `.multinomial ∨ .stratified`.
+- Both the literal noisy-state potentials from the proof of Theorem 1 (`diffPathPotential`,
+  `maxPathPotential`) and the Tweedie-evaluated potentials from Table 1 / Section 4.2 / Algorithm 1
+  (`tweedieDiffPathPotential`, `tweedieMaxPathPotential`) are formalized and proved to converge to
+  `rewardTiltedTarget`.
 -/
 
 public section
@@ -510,27 +530,30 @@ private lemma measurable_diffPotentialStep {E c : Type*} [MeasurableSpace E] {r 
   exact Real.measurable_exp.comp (((hr.comp (measurable_pi_apply k.succ)).const_mul _).sub
     ((hr.comp (measurable_pi_apply k.castSucc)).const_mul _))
 
-private def maxRawStep {E c : Type*} (r : E → c → ℝ) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
-    (x : Fin (T + 1) → E) (prompt : c) : ℝ :=
+private def timeMaxRawStep {E : Type*} (R : ℕ → E → ℝ) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
+    (x : Fin (T + 1) → E) : ℝ :=
   if h0 : s = 0 then 1
   else Real.exp (lam * (Finset.Icc 1 s.val).sup'
     (Finset.nonempty_Icc.mpr (Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0)))
-    (fun j ↦ if hj : j < T + 1 then r (x ⟨j, hj⟩) prompt else 0))
+    (fun j ↦ if hj : j < T + 1 then R (T - j) (x ⟨j, hj⟩) else 0))
 
-private lemma measurable_maxRawStep {E c : Type*} [MeasurableSpace E] {r : E → c → ℝ}
-    (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (prompt : c) (hr : Measurable (fun x ↦ r x prompt)) :
-    Measurable fun x : Fin (T + 1) → E ↦ maxRawStep r lam T s x prompt := by
-  dsimp only [maxRawStep]; by_cases h0 : s = 0
+private lemma measurable_timeMaxRawStep {E : Type*} [MeasurableSpace E] {R : ℕ → E → ℝ}
+    (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (hR : ∀ t ≤ T, Measurable (R t)) :
+    Measurable fun x : Fin (T + 1) → E ↦ timeMaxRawStep R lam T s x := by
+  dsimp only [timeMaxRawStep]; by_cases h0 : s = 0
   · subst h0; simp
   · simp only [dite_eq_right h0]
     refine Real.measurable_exp.comp ((measurable_finset_sup' _ _ _ fun j _ ↦ ?_).const_mul lam)
     by_cases hj : j < T + 1
-    · simp only [dite_eq_left hj]; exact hr.comp (measurable_pi_apply (⟨j, hj⟩ : Fin (T + 1)))
+    · simp only [dite_eq_left hj]
+      exact (hR _ (Nat.sub_le T j)).comp (measurable_pi_apply (⟨j, hj⟩ : Fin (T + 1)))
     · simp only [dite_eq_right hj]; exact measurable_const
 
 private lemma measurable_maxPotentialStep {E c : Type*} [MeasurableSpace E] {r : E → c → ℝ}
     (lam : ℝ) (T : ℕ) (s : Fin (T + 1)) (prompt : c) (hr : Measurable (fun x ↦ r x prompt)) :
     Measurable fun x : Fin (T + 1) → E ↦ maxPotentialStep r lam T s x prompt := by
+  let R : ℕ → E → ℝ := fun _ y ↦ r y prompt
+  have hR : ∀ t ≤ T, Measurable (R t) := fun _ _ ↦ hr
   by_cases h0 : s = 0
   · subst h0; simp [maxPotentialStep_zero]
   · by_cases hlast : s = Fin.last T
@@ -538,24 +561,23 @@ private lemma measurable_maxPotentialStep {E c : Type*} [MeasurableSpace E] {r :
       have hT : 0 < T := Nat.pos_of_ne_zero fun hT0 ↦ h0 (Fin.ext (by simp [hT0]))
       rw [show (fun x : Fin (T + 1) → E ↦ maxPotentialStep r lam T (Fin.last T) x prompt) =
           fun x ↦ Real.exp (lam * r (x (Fin.last T)) prompt) /
-            ∏ u ∈ Finset.univ.erase (Fin.last T), maxRawStep r lam T u x prompt from
+            ∏ u ∈ Finset.univ.erase (Fin.last T), timeMaxRawStep R lam T u x from
           funext fun x ↦ by
             rw [maxPotentialStep_last r lam hT x prompt]; congr 1
             refine Finset.prod_congr rfl fun u hu ↦ ?_
-            dsimp only [maxRawStep]; by_cases hu0 : u = 0
+            dsimp only [timeMaxRawStep]; by_cases hu0 : u = 0
             · subst hu0; simp
             · rw [dite_eq_right hu0, maxPotentialStep_of_pos_of_ne_last r lam T
                 (Nat.pos_of_ne_zero (Fin.val_ne_of_ne hu0)) (Finset.ne_of_mem_erase hu)]]
       exact (Real.measurable_exp.comp
         ((hr.comp (measurable_pi_apply (Fin.last T))).const_mul lam)).div
-        (Finset.measurable_prod _ fun (u : Fin (T + 1)) _ ↦
-          measurable_maxRawStep lam T u prompt hr)
+        (Finset.measurable_prod _ fun u _ ↦ measurable_timeMaxRawStep lam T u hR)
     · rw [show (fun x : Fin (T + 1) → E ↦ maxPotentialStep r lam T s x prompt) =
-          fun x ↦ maxRawStep r lam T s x prompt from funext fun x ↦ by
-            dsimp only [maxRawStep]
+          fun x ↦ timeMaxRawStep R lam T s x from funext fun x ↦ by
+            dsimp only [timeMaxRawStep]
             rw [maxPotentialStep_of_pos_of_ne_last r lam T
               (Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0)) hlast, dite_eq_right h0]]
-      exact measurable_maxRawStep lam T s prompt hr
+      exact measurable_timeMaxRawStep lam T s hR
 
 /-- Path-prefix lifting of the Difference (Diff) potential to prefixes `xs : Fin (t + 1) → E`,
 padding prefixes of length `t + 1 ≤ T + 1` with their terminal state and defaulting to `1` for
@@ -700,6 +722,235 @@ theorem prod_maxPathPotential_eq_exp {E c : Type*} (r : E → c → ℝ) (lam : 
   simp_rw [hfactor]; exact prod_maxPotentialStep_eq_exp r lam hT xs prompt
 
 end DiffAndMaxPathPotentials
+
+section TweedieDiffAndMaxPathPotentials
+
+private lemma measurable_fsmcTweedieReward {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ) (t : ℕ) (prompt : c)
+    (hr : Measurable (fun x ↦ r x prompt)) (hscore : Measurable (fun x ↦ score x t)) :
+    Measurable (fun x ↦ fsmcTweedieReward r score β t x prompt) :=
+  hr.comp <| (measurable_id.add (hscore.const_smul (1 - alphaBar β t))).const_smul _
+
+private lemma measurable_tweedieDiffPotentialStep {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
+    (prompt : c) (hr : Measurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t)) :
+    Measurable fun x : Fin (T + 1) → E ↦ tweedieDiffPotentialStep r score β lam T s x prompt := by
+  refine Fin.cases measurable_const (fun k ↦ ?_) s
+  simp only [tweedieDiffPotentialStep_succ]
+  have hr1 := measurable_fsmcTweedieReward score β (T - (k.val + 1)) prompt hr
+    (hscore _ (Nat.sub_le T (k.val + 1)))
+  have hr0 := measurable_fsmcTweedieReward score β (T - k.val) prompt hr
+    (hscore _ (Nat.sub_le T k.val))
+  exact Real.measurable_exp.comp (((hr1.comp (measurable_pi_apply k.succ)).const_mul _).sub
+    ((hr0.comp (measurable_pi_apply k.castSucc)).const_mul _))
+
+private lemma measurable_tweedieMaxPotentialStep {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (s : Fin (T + 1))
+    (prompt : c) (hr : Measurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t)) :
+    Measurable fun x : Fin (T + 1) → E ↦ tweedieMaxPotentialStep r score β lam T s x prompt := by
+  let R : ℕ → E → ℝ := fun t y ↦ fsmcTweedieReward r score β t y prompt
+  have hR : ∀ t ≤ T, Measurable (R t) := fun t ht ↦
+    measurable_fsmcTweedieReward score β t prompt hr (hscore t ht)
+  by_cases h0 : s = 0
+  · subst h0; simp [tweedieMaxPotentialStep_zero]
+  · by_cases hlast : s = Fin.last T
+    · subst hlast
+      have hT : 0 < T := Nat.pos_of_ne_zero fun hT0 ↦ h0 (Fin.ext (by simp [hT0]))
+      rw [show (fun x : Fin (T + 1) → E ↦
+            tweedieMaxPotentialStep r score β lam T (Fin.last T) x prompt) =
+          fun x ↦ Real.exp (lam * r (x (Fin.last T)) prompt) /
+            ∏ u ∈ Finset.univ.erase (Fin.last T), timeMaxRawStep R lam T u x from
+          funext fun x ↦ by
+            rw [tweedieMaxPotentialStep_last r score β lam hT x prompt]; congr 1
+            refine Finset.prod_congr rfl fun u hu ↦ ?_
+            dsimp only [timeMaxRawStep]; by_cases hu0 : u = 0
+            · subst hu0; simp
+            · rw [dite_eq_right hu0, tweedieMaxPotentialStep_of_pos_of_ne_last r score β lam T
+                (Nat.pos_of_ne_zero (Fin.val_ne_of_ne hu0)) (Finset.ne_of_mem_erase hu)]]
+      exact (Real.measurable_exp.comp
+        ((hr.comp (measurable_pi_apply (Fin.last T))).const_mul lam)).div
+        (Finset.measurable_prod _ fun u _ ↦ measurable_timeMaxRawStep lam T u hR)
+    · rw [show (fun x : Fin (T + 1) → E ↦ tweedieMaxPotentialStep r score β lam T s x prompt) =
+          fun x ↦ timeMaxRawStep R lam T s x from funext fun x ↦ by
+            dsimp only [timeMaxRawStep]
+            rw [tweedieMaxPotentialStep_of_pos_of_ne_last r score β lam T
+              (Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0)) hlast, dite_eq_right h0]]
+      exact measurable_timeMaxRawStep lam T s hR
+
+/-- Path-prefix lifting of the Tweedie-evaluated Difference (Diff) potential to prefixes
+`xs : Fin (t + 1) → E`, matching Table 1 and Algorithm 1 (`alg:fsmc`). -/
+@[expose]
+def tweedieDiffPathPotential {E c : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (t : ℕ) (xs : Fin (t + 1) → E) : ℝ :=
+  if ht : t < T + 1 then tweedieDiffPotentialStep r score β lam T ⟨t, ht⟩
+    (fun j : Fin (T + 1) ↦
+      if hj : j.val ≤ t then xs ⟨j.val, Nat.lt_succ_of_le hj⟩ else xs (Fin.last t)) prompt
+  else 1
+
+/-- Defining formula for `tweedieDiffPathPotential`. -/
+theorem tweedieDiffPathPotential_def {E c : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (t : ℕ) (xs : Fin (t + 1) → E) :
+    tweedieDiffPathPotential r score β lam T prompt t xs =
+      if ht : t < T + 1 then tweedieDiffPotentialStep r score β lam T ⟨t, ht⟩
+        (fun j : Fin (T + 1) ↦
+          if hj : j.val ≤ t then xs ⟨j.val, Nat.lt_succ_of_le hj⟩ else xs (Fin.last t)) prompt
+      else 1 := rfl
+
+/-- Strict positivity of `tweedieDiffPathPotential` at every prefix length `t`. -/
+theorem tweedieDiffPathPotential_pos {E c : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (t : ℕ) (xs : Fin (t + 1) → E) : 0 < tweedieDiffPathPotential r score β lam T prompt t xs := by
+  dsimp only [tweedieDiffPathPotential]; split_ifs with ht
+  · exact tweedieDiffPotentialStep_pos r score β lam T ⟨t, ht⟩ _ prompt
+  · exact zero_lt_one
+
+/-- Bounded measurability of `tweedieDiffPathPotential` at every prefix length `t`. -/
+theorem isBoundedMeasurable_tweedieDiffPathPotential {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t)) (t : ℕ) :
+    MeasureTheory.IsBoundedMeasurable (tweedieDiffPathPotential r score β lam T prompt t) := by
+  rcases exists_nonneg_reward_bound hr with ⟨M₀, hM₀0, hM₀⟩
+  exact isBoundedMeasurable_paddedPotential T
+    (fun s y ↦ tweedieDiffPotentialStep r score β lam T s y prompt)
+    (fun s ↦ measurable_tweedieDiffPotentialStep score β lam T s prompt hr.1 hscore)
+    (Real.one_le_exp (by positivity))
+    (fun s y ↦ (abs_of_pos (tweedieDiffPotentialStep_pos r score β lam T s y prompt)).symm ▸
+      tweedieDiffPotentialStep_le_exp score β hM₀0 hM₀ lam T s y) t
+
+/-- Feynman--Kac regularity of the path-prefix reverse diffusion model with
+`tweedieDiffPathPotential`. -/
+theorem isRegularFeynmanKac_tweedieDiffPathPotential {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (pT : Measure E) [IsProbabilityMeasure pT] (s : E → ℕ → E) (σ : ℕ → ℝ)
+    {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t)) :
+    IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ T)
+      (tweedieDiffPathPotential r score β lam T prompt) :=
+  isRegularFeynmanKac_reversePath pT s σ T
+    (isBoundedMeasurable_tweedieDiffPathPotential score β lam T prompt hr hscore)
+    (tweedieDiffPathPotential_pos r score β lam T prompt)
+
+/-- Product identity for `tweedieDiffPathPotential`: for `0 < T`,
+$\prod_{t=0}^T G^{\mathrm{Diff}}_t(\vec{x}_{T:T-t}, \mathbf{c}) =
+\exp(\lambda r(\vec{x}_0, \mathbf{c}))$. -/
+theorem prod_tweedieDiffPathPotential_eq_exp {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ)
+    {T : ℕ} (hT : 0 < T) (prompt : c) (xs : Fin (T + 1) → E) :
+    ∏ t : Fin (T + 1), tweedieDiffPathPotential r score β lam T prompt t.val
+        (fun j : Fin (t.val + 1) ↦ xs ⟨j.val, by omega⟩) =
+      Real.exp (lam * r (xs (Fin.last T)) prompt) := by
+  have hfactor : ∀ t : Fin (T + 1),
+      tweedieDiffPathPotential r score β lam T prompt t.val
+          (fun j : Fin (t.val + 1) ↦ xs ⟨j.val, by omega⟩) =
+        tweedieDiffPotentialStep r score β lam T t xs prompt := fun t ↦ by
+    dsimp only [tweedieDiffPathPotential]; rw [dite_eq_left t.isLt]
+    refine Fin.cases rfl (fun k ↦ ?_) t
+    rw [show (⟨(k.succ : Fin (T + 1)).val, k.succ.isLt⟩ : Fin (T + 1)) = k.succ from rfl]
+    simp only [tweedieDiffPotentialStep_succ, dite_true, Nat.le_refl, Fin.val_succ,
+      Fin.val_castSucc, Nat.le_succ]; congr 2
+  simp_rw [hfactor]; exact prod_tweedieDiffPotentialStep_eq_exp r score β lam hT xs prompt
+
+/-- Path-prefix lifting of the Tweedie-evaluated Maximum (Max) potential to prefixes
+`xs : Fin (t + 1) → E`, matching Table 1 and Algorithm 1 (`alg:fsmc`). -/
+@[expose]
+def tweedieMaxPathPotential {E c : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (t : ℕ) (xs : Fin (t + 1) → E) : ℝ :=
+  if ht : t < T + 1 then tweedieMaxPotentialStep r score β lam T ⟨t, ht⟩
+    (fun j : Fin (T + 1) ↦
+      if hj : j.val ≤ t then xs ⟨j.val, Nat.lt_succ_of_le hj⟩ else xs (Fin.last t)) prompt
+  else 1
+
+/-- Defining formula for `tweedieMaxPathPotential`. -/
+theorem tweedieMaxPathPotential_def {E c : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (t : ℕ) (xs : Fin (t + 1) → E) :
+    tweedieMaxPathPotential r score β lam T prompt t xs =
+      if ht : t < T + 1 then tweedieMaxPotentialStep r score β lam T ⟨t, ht⟩
+        (fun j : Fin (T + 1) ↦
+          if hj : j.val ≤ t then xs ⟨j.val, Nat.lt_succ_of_le hj⟩ else xs (Fin.last t)) prompt
+      else 1 := rfl
+
+/-- Strict positivity of `tweedieMaxPathPotential` at every prefix length `t`. -/
+theorem tweedieMaxPathPotential_pos {E c : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (t : ℕ) (xs : Fin (t + 1) → E) : 0 < tweedieMaxPathPotential r score β lam T prompt t xs := by
+  dsimp only [tweedieMaxPathPotential]; split_ifs with ht
+  · exact tweedieMaxPotentialStep_pos r score β lam T ⟨t, ht⟩ _ prompt
+  · exact zero_lt_one
+
+/-- Bounded measurability of `tweedieMaxPathPotential` at every prefix length `t`. -/
+theorem isBoundedMeasurable_tweedieMaxPathPotential {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E]
+    {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t)) (t : ℕ) :
+    MeasureTheory.IsBoundedMeasurable (tweedieMaxPathPotential r score β lam T prompt t) := by
+  rcases exists_nonneg_reward_bound hr with ⟨M₀, hM₀0, hM₀⟩
+  exact isBoundedMeasurable_paddedPotential T
+    (fun s y ↦ tweedieMaxPotentialStep r score β lam T s y prompt)
+    (fun s ↦ measurable_tweedieMaxPotentialStep score β lam T s prompt hr.1 hscore)
+    (Real.one_le_exp (by positivity))
+    (fun s y ↦ (abs_of_pos (tweedieMaxPotentialStep_pos r score β lam T s y prompt)).symm ▸
+      tweedieMaxPotentialStep_le_exp score β hM₀0 hM₀ lam T s y) t
+
+/-- Feynman--Kac regularity of the path-prefix reverse diffusion model with
+`tweedieMaxPathPotential`. -/
+theorem isRegularFeynmanKac_tweedieMaxPathPotential {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    (pT : Measure E) [IsProbabilityMeasure pT] (s : E → ℕ → E) (σ : ℕ → ℝ)
+    {r : E → c → ℝ} (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (T : ℕ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t)) :
+    IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ T)
+      (tweedieMaxPathPotential r score β lam T prompt) :=
+  isRegularFeynmanKac_reversePath pT s σ T
+    (isBoundedMeasurable_tweedieMaxPathPotential score β lam T prompt hr hscore)
+    (tweedieMaxPathPotential_pos r score β lam T prompt)
+
+/-- Product identity for `tweedieMaxPathPotential`: for `0 < T`,
+$\prod_{t=0}^T G^{\mathrm{Max}}_t(\vec{x}_{T:T-t}, \mathbf{c}) =
+\exp(\lambda r(\vec{x}_0, \mathbf{c}))$. -/
+theorem prod_tweedieMaxPathPotential_eq_exp {E c : Type*} [NormedAddCommGroup E]
+    [InnerProductSpace ℝ E] (r : E → c → ℝ) (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ)
+    {T : ℕ} (hT : 0 < T) (prompt : c) (xs : Fin (T + 1) → E) :
+    ∏ t : Fin (T + 1), tweedieMaxPathPotential r score β lam T prompt t.val
+        (fun j : Fin (t.val + 1) ↦ xs ⟨j.val, by omega⟩) =
+      Real.exp (lam * r (xs (Fin.last T)) prompt) := by
+  have hfactor : ∀ t : Fin (T + 1),
+      tweedieMaxPathPotential r score β lam T prompt t.val
+          (fun j : Fin (t.val + 1) ↦ xs ⟨j.val, by omega⟩) =
+        tweedieMaxPotentialStep r score β lam T t xs prompt := fun t ↦ by
+    dsimp only [tweedieMaxPathPotential]; rw [dite_eq_left t.isLt]
+    by_cases h0 : t = 0
+    · subst h0; simp [tweedieMaxPotentialStep_zero]
+    · by_cases hlast : t = Fin.last T
+      · subst hlast
+        rw [show (fun j : Fin (T + 1) ↦
+            if hj : j.val ≤ (Fin.last T).val then
+              (fun j' : Fin ((Fin.last T).val + 1) ↦ xs ⟨j'.val, by omega⟩)
+                ⟨j.val, Nat.lt_succ_of_le hj⟩
+            else (fun j' : Fin ((Fin.last T).val + 1) ↦ xs ⟨j'.val, by omega⟩)
+              (Fin.last (Fin.last T).val)) = xs from funext fun j ↦ by
+          simp [Nat.lt_succ_iff.mp j.isLt]]
+      · have hs0 : 0 < t.val := Nat.pos_of_ne_zero (Fin.val_ne_of_ne h0)
+        rw [tweedieMaxPotentialStep_of_pos_of_ne_last r score β lam T hs0 hlast,
+          tweedieMaxPotentialStep_of_pos_of_ne_last r score β lam T hs0 hlast]; congr 2
+        refine Finset.sup'_congr (α := ℝ) _ rfl fun j hj ↦ ?_
+        by_cases hjlt : j < T + 1 <;> simp [hjlt, (Finset.mem_Icc.mp hj).2]
+  simp_rw [hfactor]; exact prod_tweedieMaxPotentialStep_eq_exp r score β lam hT xs prompt
+
+end TweedieDiffAndMaxPathPotentials
 
 section FsmcConvergence
 
@@ -976,57 +1227,255 @@ theorem fsmc_max_convergence_inExpectation (pT : Measure E) [IsProbabilityMeasur
     r lam prompt hr (prod_maxPathPotential_eq_exp r lam hT prompt) scheme hscheme N_rev
     hN_funnel hN_tendsto0 hφ
 
+/-- $L^2$ convergence of Tweedie-evaluated F-SMC-A(D) for `0 < T` and bounded measurable `r`. -/
+theorem fsmc_tweedieDiff_convergence_l2 (pT : Measure E) [IsProbabilityMeasure pT]
+    (s : E → ℕ → E) (σ : ℕ → ℝ) {T : ℕ} (hT : 0 < T) {c : Type*} (r : E → c → ℝ)
+    (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t))
+    (scheme : SmcResamplingScheme) (hscheme : scheme = .multinomial ∨ scheme = .stratified)
+    (N_rev : ℕ → ℕ → ℕ) (hN_funnel : ∀ k, IsFunnelSchedule (N_rev k) T)
+    (hN_tendsto0 : Tendsto (fun k ↦ N_rev k 0) atTop atTop) {φ : E → ℝ}
+    (hφ : MeasureTheory.IsBoundedMeasurable φ) :
+    Tendsto (fun k ↦ Real.sqrt (∫ xs, (measureEval
+          (fsmcTerminalEmpirical T (tweedieDiffPathPotential r score β lam T prompt T) xs) φ -
+        measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ T) r lam prompt) φ) ^ 2
+      ∂(fsmcPathMarginalLaw pT s σ T
+          (tweedieDiffPathPotential r score β lam T prompt) scheme (N_rev k) T)))
+      atTop (nhds 0) :=
+  fsmc_convergence_l2 pT s σ T (tweedieDiffPathPotential r score β lam T prompt)
+    (isBoundedMeasurable_tweedieDiffPathPotential score β lam T prompt hr hscore)
+    (tweedieDiffPathPotential_pos r score β lam T prompt)
+    r lam prompt hr (prod_tweedieDiffPathPotential_eq_exp r score β lam hT prompt)
+    scheme hscheme N_rev hN_funnel hN_tendsto0 hφ
+
+/-- Convergence in probability of Tweedie-evaluated F-SMC-A(D) for `0 < T` and bounded measurable
+reward `r`. -/
+theorem fsmc_tweedieDiff_convergence_inProbability (pT : Measure E) [IsProbabilityMeasure pT]
+    (s : E → ℕ → E) (σ : ℕ → ℝ) {T : ℕ} (hT : 0 < T) {c : Type*} (r : E → c → ℝ)
+    (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t))
+    (scheme : SmcResamplingScheme) (hscheme : scheme = .multinomial ∨ scheme = .stratified)
+    (N_rev : ℕ → ℕ → ℕ) (hN_funnel : ∀ k, IsFunnelSchedule (N_rev k) T)
+    (hN_tendsto0 : Tendsto (fun k ↦ N_rev k 0) atTop atTop) {φ : E → ℝ}
+    (hφ : MeasureTheory.IsBoundedMeasurable φ) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun k ↦ (fsmcPathMarginalLaw pT s σ T
+          (tweedieDiffPathPotential r score β lam T prompt) scheme (N_rev k) T).real
+        {xs | ε ≤ |measureEval
+            (fsmcTerminalEmpirical T (tweedieDiffPathPotential r score β lam T prompt T) xs) φ -
+          measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ T) r lam prompt) φ|})
+      atTop (nhds 0) :=
+  fsmc_convergence_inProbability pT s σ T (tweedieDiffPathPotential r score β lam T prompt)
+    (isBoundedMeasurable_tweedieDiffPathPotential score β lam T prompt hr hscore)
+    (tweedieDiffPathPotential_pos r score β lam T prompt)
+    r lam prompt hr (prod_tweedieDiffPathPotential_eq_exp r score β lam hT prompt)
+    scheme hscheme N_rev hN_funnel hN_tendsto0 hφ hε
+
+/-- Convergence in expectation of Tweedie-evaluated F-SMC-A(D) for `0 < T` and bounded measurable
+reward `r`. -/
+theorem fsmc_tweedieDiff_convergence_inExpectation (pT : Measure E) [IsProbabilityMeasure pT]
+    (s : E → ℕ → E) (σ : ℕ → ℝ) {T : ℕ} (hT : 0 < T) {c : Type*} (r : E → c → ℝ)
+    (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t))
+    (scheme : SmcResamplingScheme) (hscheme : scheme = .multinomial ∨ scheme = .stratified)
+    (N_rev : ℕ → ℕ → ℕ) (hN_funnel : ∀ k, IsFunnelSchedule (N_rev k) T)
+    (hN_tendsto0 : Tendsto (fun k ↦ N_rev k 0) atTop atTop) {φ : E → ℝ}
+    (hφ : MeasureTheory.IsBoundedMeasurable φ) :
+    Tendsto (fun k ↦ ∫ xs,
+        measureEval
+          (fsmcTerminalEmpirical T (tweedieDiffPathPotential r score β lam T prompt T) xs) φ
+      ∂(fsmcPathMarginalLaw pT s σ T
+          (tweedieDiffPathPotential r score β lam T prompt) scheme (N_rev k) T))
+      atTop
+      (nhds (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ T) r lam prompt) φ)) :=
+  fsmc_convergence_inExpectation pT s σ T (tweedieDiffPathPotential r score β lam T prompt)
+    (isBoundedMeasurable_tweedieDiffPathPotential score β lam T prompt hr hscore)
+    (tweedieDiffPathPotential_pos r score β lam T prompt)
+    r lam prompt hr (prod_tweedieDiffPathPotential_eq_exp r score β lam hT prompt)
+    scheme hscheme N_rev hN_funnel hN_tendsto0 hφ
+
+/-- $L^2$ convergence of Tweedie-evaluated F-SMC-A(M) for `0 < T` and bounded measurable `r`. -/
+theorem fsmc_tweedieMax_convergence_l2 (pT : Measure E) [IsProbabilityMeasure pT]
+    (s : E → ℕ → E) (σ : ℕ → ℝ) {T : ℕ} (hT : 0 < T) {c : Type*} (r : E → c → ℝ)
+    (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t))
+    (scheme : SmcResamplingScheme) (hscheme : scheme = .multinomial ∨ scheme = .stratified)
+    (N_rev : ℕ → ℕ → ℕ) (hN_funnel : ∀ k, IsFunnelSchedule (N_rev k) T)
+    (hN_tendsto0 : Tendsto (fun k ↦ N_rev k 0) atTop atTop) {φ : E → ℝ}
+    (hφ : MeasureTheory.IsBoundedMeasurable φ) :
+    Tendsto (fun k ↦ Real.sqrt (∫ xs, (measureEval
+          (fsmcTerminalEmpirical T (tweedieMaxPathPotential r score β lam T prompt T) xs) φ -
+        measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ T) r lam prompt) φ) ^ 2
+      ∂(fsmcPathMarginalLaw pT s σ T
+          (tweedieMaxPathPotential r score β lam T prompt) scheme (N_rev k) T)))
+      atTop (nhds 0) :=
+  fsmc_convergence_l2 pT s σ T (tweedieMaxPathPotential r score β lam T prompt)
+    (isBoundedMeasurable_tweedieMaxPathPotential score β lam T prompt hr hscore)
+    (tweedieMaxPathPotential_pos r score β lam T prompt)
+    r lam prompt hr (prod_tweedieMaxPathPotential_eq_exp r score β lam hT prompt)
+    scheme hscheme N_rev hN_funnel hN_tendsto0 hφ
+
+/-- Convergence in probability of Tweedie-evaluated F-SMC-A(M) for `0 < T` and bounded measurable
+reward `r`. -/
+theorem fsmc_tweedieMax_convergence_inProbability (pT : Measure E) [IsProbabilityMeasure pT]
+    (s : E → ℕ → E) (σ : ℕ → ℝ) {T : ℕ} (hT : 0 < T) {c : Type*} (r : E → c → ℝ)
+    (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t))
+    (scheme : SmcResamplingScheme) (hscheme : scheme = .multinomial ∨ scheme = .stratified)
+    (N_rev : ℕ → ℕ → ℕ) (hN_funnel : ∀ k, IsFunnelSchedule (N_rev k) T)
+    (hN_tendsto0 : Tendsto (fun k ↦ N_rev k 0) atTop atTop) {φ : E → ℝ}
+    (hφ : MeasureTheory.IsBoundedMeasurable φ) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun k ↦ (fsmcPathMarginalLaw pT s σ T
+          (tweedieMaxPathPotential r score β lam T prompt) scheme (N_rev k) T).real
+        {xs | ε ≤ |measureEval
+            (fsmcTerminalEmpirical T (tweedieMaxPathPotential r score β lam T prompt T) xs) φ -
+          measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ T) r lam prompt) φ|})
+      atTop (nhds 0) :=
+  fsmc_convergence_inProbability pT s σ T (tweedieMaxPathPotential r score β lam T prompt)
+    (isBoundedMeasurable_tweedieMaxPathPotential score β lam T prompt hr hscore)
+    (tweedieMaxPathPotential_pos r score β lam T prompt)
+    r lam prompt hr (prod_tweedieMaxPathPotential_eq_exp r score β lam hT prompt)
+    scheme hscheme N_rev hN_funnel hN_tendsto0 hφ hε
+
+/-- Convergence in expectation of Tweedie-evaluated F-SMC-A(M) for `0 < T` and bounded measurable
+reward `r`. -/
+theorem fsmc_tweedieMax_convergence_inExpectation (pT : Measure E) [IsProbabilityMeasure pT]
+    (s : E → ℕ → E) (σ : ℕ → ℝ) {T : ℕ} (hT : 0 < T) {c : Type*} (r : E → c → ℝ)
+    (score : E → ℕ → E) (β : ℕ → ℝ) (lam : ℝ) (prompt : c)
+    (hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x prompt))
+    (hscore : ∀ t ≤ T, Measurable (fun x ↦ score x t))
+    (scheme : SmcResamplingScheme) (hscheme : scheme = .multinomial ∨ scheme = .stratified)
+    (N_rev : ℕ → ℕ → ℕ) (hN_funnel : ∀ k, IsFunnelSchedule (N_rev k) T)
+    (hN_tendsto0 : Tendsto (fun k ↦ N_rev k 0) atTop atTop) {φ : E → ℝ}
+    (hφ : MeasureTheory.IsBoundedMeasurable φ) :
+    Tendsto (fun k ↦ ∫ xs,
+        measureEval
+          (fsmcTerminalEmpirical T (tweedieMaxPathPotential r score β lam T prompt T) xs) φ
+      ∂(fsmcPathMarginalLaw pT s σ T
+          (tweedieMaxPathPotential r score β lam T prompt) scheme (N_rev k) T))
+      atTop
+      (nhds (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ T) r lam prompt) φ)) :=
+  fsmc_convergence_inExpectation pT s σ T (tweedieMaxPathPotential r score β lam T prompt)
+    (isBoundedMeasurable_tweedieMaxPathPotential score β lam T prompt hr hscore)
+    (tweedieMaxPathPotential_pos r score β lam T prompt)
+    r lam prompt hr (prod_tweedieMaxPathPotential_eq_exp r score β lam hT prompt)
+    scheme hscheme N_rev hN_funnel hN_tendsto0 hφ
+
 end ConvergenceTheorems
 
-/-- Non-vacuous joint witness on `ℝ` with `pT = stdGaussian ℝ`, score `s x _ = -x`, noise
-scale `σ _ = 1`, smooth bounded reward `r x _ = (1 + x ^ 2)⁻¹`, horizon `T = 30`, and scaled
-benchmark funnel schedule `N_rev k t = (k + 1) * paperBenchmarkFunnelSchedule t`. -/
-theorem exists_fsmc_endToEnd_convergence_witness :
-    ∃ (pT : Measure ℝ) (s : ℝ → ℕ → ℝ) (σ : ℕ → ℝ) (r : ℝ → Unit → ℝ) (N_rev : ℕ → ℕ → ℕ),
-      IsProbabilityMeasure pT ∧ MeasureTheory.IsBoundedMeasurable (fun x ↦ r x ()) ∧
-      (∀ k t, 1 ≤ N_rev k t) ∧ (∀ k, IsFunnelSchedule (N_rev k) 30) ∧
-      Tendsto (fun k ↦ N_rev k 0) atTop atTop ∧
-      IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ 30)
-        (diffPathPotential r 1 30 ()) ∧
-      IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ 30)
-        (maxPathPotential r 1 30 ()) ∧
-      (∀ (φ : ℝ → ℝ), MeasureTheory.IsBoundedMeasurable φ →
-        Tendsto (fun k ↦ ∫ xs,
-            measureEval (fsmcTerminalEmpirical 30 (diffPathPotential r 1 30 () 30) xs) φ
-          ∂(fsmcPathMarginalLaw pT s σ 30 (diffPathPotential r 1 30 ()) .stratified (N_rev k) 30))
-          atTop (nhds
-            (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ 30) r 1 ()) φ)) ∧
-        Tendsto (fun k ↦ ∫ xs,
-            measureEval (fsmcTerminalEmpirical 30 (maxPathPotential r 1 30 () 30) xs) φ
-          ∂(fsmcPathMarginalLaw pT s σ 30 (maxPathPotential r 1 30 ()) .stratified (N_rev k) 30))
-          atTop (nhds
-            (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ 30) r 1 ()) φ))) := by
-  let pT : Measure ℝ := ProbabilityTheory.stdGaussian ℝ
-  let s : ℝ → ℕ → ℝ := fun x _ ↦ -x; let σ : ℕ → ℝ := fun _ ↦ 1
-  let r : ℝ → Unit → ℝ := fun x _ ↦ (1 + x ^ 2)⁻¹
-  let N_rev : ℕ → ℕ → ℕ := fun k t ↦ (k + 1) * paperBenchmarkFunnelSchedule t
-  have hr : MeasureTheory.IsBoundedMeasurable (fun x ↦ r x ()) :=
-    ⟨by dsimp only [r]; fun_prop, 1, fun x ↦ by
-      dsimp only [r]; rw [abs_of_nonneg (inv_nonneg.mpr (by positivity))]
-      exact inv_le_one_of_one_le₀ (by linarith [sq_nonneg x])⟩
-  have hN_pos : ∀ k t, 1 ≤ N_rev k t := fun k t ↦ Nat.mul_pos (Nat.succ_pos k) (by
+private lemma isBoundedMeasurable_witnessReward :
+    MeasureTheory.IsBoundedMeasurable (fun x : ℝ ↦ ((1 + x ^ 2)⁻¹ : ℝ)) :=
+  ⟨by fun_prop, 1, fun x ↦ by
+    rw [abs_of_nonneg (inv_nonneg.mpr (by positivity))]
+    exact inv_le_one_of_one_le₀ (by linarith [sq_nonneg x])⟩
+
+private lemma witnessFunnel_pos (k t : ℕ) :
+    1 ≤ (k + 1) * paperBenchmarkFunnelSchedule t :=
+  Nat.mul_pos (Nat.succ_pos k) (by
     change 1 ≤ if t ≤ 5 then 4 else if t ≤ 10 then 4 else if t ≤ 15 then 6
       else if t ≤ 20 then 10 else 12
     split_ifs <;> decide)
-  have hN_funnel : ∀ k, IsFunnelSchedule (N_rev k) 30 := fun k t ht ↦
-    Nat.mul_le_mul_left (k + 1) (isFunnelSchedule_paperBenchmarkFunnelSchedule t ht)
-  have hN_tendsto0 : Tendsto (fun k ↦ N_rev k 0) atTop atTop := by
-    have hp0 : paperBenchmarkFunnelSchedule 0 = 4 := by decide
-    rw [show (fun k ↦ N_rev k 0) = fun k ↦ (k + 1) * 4 from
-      funext fun k ↦ by change (k + 1) * paperBenchmarkFunnelSchedule 0 = (k + 1) * 4; rw [hp0]]
-    exact tendsto_atTop_atTop.mpr fun B ↦ ⟨B, fun k hk ↦ by omega⟩
-  refine ⟨pT, s, σ, r, N_rev, inferInstance, hr, hN_pos, hN_funnel, hN_tendsto0,
-    isRegularFeynmanKac_diffPathPotential pT s σ 1 30 () hr,
-    isRegularFeynmanKac_maxPathPotential pT s σ 1 30 () hr,
-    fun φ hφ ↦ ⟨fsmc_diff_convergence_inExpectation pT s σ (by norm_num) r 1 () hr .stratified
-        (Or.inr rfl) N_rev hN_funnel hN_tendsto0 hφ,
-      fsmc_max_convergence_inExpectation pT s σ (by norm_num) r 1 () hr .stratified
-        (Or.inr rfl) N_rev hN_funnel hN_tendsto0 hφ⟩⟩
+
+private lemma witnessFunnel_isFunnel (k : ℕ) :
+    IsFunnelSchedule (fun t ↦ (k + 1) * paperBenchmarkFunnelSchedule t) 30 := fun t ht ↦
+  Nat.mul_le_mul_left (k + 1) (isFunnelSchedule_paperBenchmarkFunnelSchedule t ht)
+
+private lemma witnessFunnel_tendsto0 :
+    Tendsto (fun k ↦ (k + 1) * paperBenchmarkFunnelSchedule 0) atTop atTop := by
+  have hp0 : paperBenchmarkFunnelSchedule 0 = 4 := by decide
+  rw [show (fun k ↦ (k + 1) * paperBenchmarkFunnelSchedule 0) = fun k ↦ (k + 1) * 4 from
+    funext fun k ↦ by rw [hp0]]
+  exact tendsto_atTop_atTop.mpr fun B ↦ ⟨B, fun k hk ↦ by omega⟩
+
+/-- Non-vacuous joint witness on `ℝ` with `pT = stdGaussian ℝ`, score `s x _ = -x`, noise
+scale `σ _ = 1`, smooth bounded reward `r x b = if b then (1 + x ^ 2)⁻¹ else -(1 + x ^ 2)⁻¹`
+at prompt `true : Bool`, horizon `T = 30`, and scaled benchmark funnel schedule
+`N_rev k t = (k + 1) * paperBenchmarkFunnelSchedule t`. -/
+theorem exists_fsmc_endToEnd_convergence_witness :
+    ∃ (pT : Measure ℝ) (s : ℝ → ℕ → ℝ) (σ : ℕ → ℝ) (r : ℝ → Bool → ℝ) (N_rev : ℕ → ℕ → ℕ),
+      IsProbabilityMeasure pT ∧ MeasureTheory.IsBoundedMeasurable (fun x ↦ r x true) ∧
+      (∀ k t, 1 ≤ N_rev k t) ∧ (∀ k, IsFunnelSchedule (N_rev k) 30) ∧
+      Tendsto (fun k ↦ N_rev k 0) atTop atTop ∧
+      IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ 30)
+        (diffPathPotential r 1 30 true) ∧
+      IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ 30)
+        (maxPathPotential r 1 30 true) ∧
+      (∀ (φ : ℝ → ℝ), MeasureTheory.IsBoundedMeasurable φ →
+        Tendsto (fun k ↦ ∫ xs,
+            measureEval (fsmcTerminalEmpirical 30 (diffPathPotential r 1 30 true 30) xs) φ
+          ∂(fsmcPathMarginalLaw pT s σ 30 (diffPathPotential r 1 30 true)
+              .stratified (N_rev k) 30))
+          atTop (nhds
+            (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ 30) r 1 true) φ)) ∧
+        Tendsto (fun k ↦ ∫ xs,
+            measureEval (fsmcTerminalEmpirical 30 (maxPathPotential r 1 30 true 30) xs) φ
+          ∂(fsmcPathMarginalLaw pT s σ 30 (maxPathPotential r 1 30 true)
+              .stratified (N_rev k) 30))
+          atTop (nhds
+            (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ 30) r 1 true) φ))) :=
+  ⟨ProbabilityTheory.stdGaussian ℝ, fun x _ ↦ -x, fun _ ↦ 1,
+    fun x b ↦ if b then (1 + x ^ 2)⁻¹ else -(1 + x ^ 2)⁻¹,
+    fun k t ↦ (k + 1) * paperBenchmarkFunnelSchedule t, inferInstance,
+    isBoundedMeasurable_witnessReward, witnessFunnel_pos, witnessFunnel_isFunnel,
+    witnessFunnel_tendsto0,
+    isRegularFeynmanKac_diffPathPotential _ _ _ 1 30 true isBoundedMeasurable_witnessReward,
+    isRegularFeynmanKac_maxPathPotential _ _ _ 1 30 true isBoundedMeasurable_witnessReward,
+    fun _ hφ ↦ ⟨fsmc_diff_convergence_inExpectation _ _ _ (by norm_num) _ 1 true
+        isBoundedMeasurable_witnessReward .stratified (Or.inr rfl) _ witnessFunnel_isFunnel
+        witnessFunnel_tendsto0 hφ,
+      fsmc_max_convergence_inExpectation _ _ _ (by norm_num) _ 1 true
+        isBoundedMeasurable_witnessReward .stratified (Or.inr rfl) _ witnessFunnel_isFunnel
+        witnessFunnel_tendsto0 hφ⟩⟩
+
+/-- Non-vacuous joint witness on `ℝ` for the Tweedie-evaluated Diff and Max potentials
+(`tweedieDiffPathPotential`, `tweedieMaxPathPotential`) with `pT = stdGaussian ℝ`, score
+`s x _ = -x`, noise schedules `σ _ = 1`, `β _ = 1 / 10`, smooth bounded reward
+`r x b = if b then (1 + x ^ 2)⁻¹ else -(1 + x ^ 2)⁻¹` at prompt `true : Bool`,
+horizon `T = 30`, and scaled benchmark funnel schedule
+`N_rev k t = (k + 1) * paperBenchmarkFunnelSchedule t`. -/
+theorem exists_fsmc_tweedie_endToEnd_convergence_witness :
+    ∃ (pT : Measure ℝ) (s : ℝ → ℕ → ℝ) (σ β : ℕ → ℝ) (r : ℝ → Bool → ℝ)
+      (N_rev : ℕ → ℕ → ℕ),
+      IsProbabilityMeasure pT ∧ MeasureTheory.IsBoundedMeasurable (fun x ↦ r x true) ∧
+      (∀ t ≤ 30, Measurable (fun x ↦ s x t)) ∧
+      (∀ k t, 1 ≤ N_rev k t) ∧ (∀ k, IsFunnelSchedule (N_rev k) 30) ∧
+      Tendsto (fun k ↦ N_rev k 0) atTop atTop ∧
+      IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ 30)
+        (tweedieDiffPathPotential r s β 1 30 true) ∧
+      IsRegularFeynmanKac (reversePathInitLaw pT) (reversePathTransitionKernel s σ 30)
+        (tweedieMaxPathPotential r s β 1 30 true) ∧
+      (∀ (φ : ℝ → ℝ), MeasureTheory.IsBoundedMeasurable φ →
+        Tendsto (fun k ↦ ∫ xs, measureEval
+            (fsmcTerminalEmpirical 30 (tweedieDiffPathPotential r s β 1 30 true 30) xs) φ
+          ∂(fsmcPathMarginalLaw pT s σ 30
+              (tweedieDiffPathPotential r s β 1 30 true) .stratified (N_rev k) 30))
+          atTop (nhds
+            (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ 30) r 1 true) φ)) ∧
+        Tendsto (fun k ↦ ∫ xs, measureEval
+            (fsmcTerminalEmpirical 30 (tweedieMaxPathPotential r s β 1 30 true 30) xs) φ
+          ∂(fsmcPathMarginalLaw pT s σ 30
+              (tweedieMaxPathPotential r s β 1 30 true) .stratified (N_rev k) 30))
+          atTop (nhds
+            (measureEval (rewardTiltedTarget (ddpmMarginalLikelihood pT s σ 30) r 1 true) φ))) :=
+  ⟨ProbabilityTheory.stdGaussian ℝ, fun x _ ↦ -x, fun _ ↦ 1, fun _ ↦ 1 / 10,
+    fun x b ↦ if b then (1 + x ^ 2)⁻¹ else -(1 + x ^ 2)⁻¹,
+    fun k t ↦ (k + 1) * paperBenchmarkFunnelSchedule t,
+    inferInstance, isBoundedMeasurable_witnessReward, fun _ _ ↦ measurable_neg,
+    witnessFunnel_pos, witnessFunnel_isFunnel, witnessFunnel_tendsto0,
+    isRegularFeynmanKac_tweedieDiffPathPotential _ _ _ _ _ 1 30 true
+      isBoundedMeasurable_witnessReward (fun _ _ ↦ measurable_neg),
+    isRegularFeynmanKac_tweedieMaxPathPotential _ _ _ _ _ 1 30 true
+      isBoundedMeasurable_witnessReward (fun _ _ ↦ measurable_neg),
+    fun _ hφ ↦ ⟨fsmc_tweedieDiff_convergence_inExpectation _ _ _ (by norm_num) _ _ _ 1 true
+        isBoundedMeasurable_witnessReward (fun _ _ ↦ measurable_neg) .stratified (Or.inr rfl) _
+        witnessFunnel_isFunnel witnessFunnel_tendsto0 hφ,
+      fsmc_tweedieMax_convergence_inExpectation _ _ _ (by norm_num) _ _ _ 1 true
+        isBoundedMeasurable_witnessReward (fun _ _ ↦ measurable_neg) .stratified (Or.inr rfl) _
+        witnessFunnel_isFunnel witnessFunnel_tendsto0 hφ⟩⟩
 
 end FsmcConvergence
 

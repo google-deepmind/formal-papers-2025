@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 
 Formalization of Section 4.3 (Theorem 4.5 and Remark 4.6)
 of Zepeng Wang and Juan Peypouquet, *Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping* (`arXiv:2506.21730v1`,
+asymptotically vanishing viscosity and Hessian-driven damping* (`arXiv:2506.21730v2`,
 `2025-07-17`), verified under standard Lean axioms.
 
 For a real Hilbert space `H`, a `μ`-strongly convex `L`-smooth function `f : H → ℝ` (`0 < μ`,
@@ -60,7 +60,7 @@ this module establishes:
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`,
+Read against `main.tex` (`arXiv:2506.21730v2`, `2025-07-17`,
 Section 4.3, lines 779–832):
 
 * Theorem 4.5 (lines 784–826): `Papers.arxiv_2506_21730.apmStrongRate`,

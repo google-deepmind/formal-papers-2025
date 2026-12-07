@@ -30,7 +30,7 @@ via `cartVelOfAxisym` and `coneSurfaceMeasure3D` to prove full **Theorem 4.1**
 (`\label{main theorem 3D}`), establishes the counterexample to the printed $\tau$ Radon–Nikodym
 and integral scaling factors (`\label{eq418}` and `\label{3.70}` vs. the true $\tau^2$ factor),
 and proves joint intended-domain non-vacuity on the curved cone $f(x) = x + x^2$ under standard
-Lean axioms (`arXiv:2508.16909v1`, `Main-v6.tex`).
+Lean axioms (`arXiv:2508.16909v2`, `Main-v6.tex`).
 -/
 
 @[expose] public section

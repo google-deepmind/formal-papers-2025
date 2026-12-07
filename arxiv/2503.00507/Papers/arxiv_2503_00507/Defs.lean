@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhuo Ouyang, Kaiwen Hu, Qi Zhang, Yifei
    Wang, Yisen Wang, "Projection Head is Secretly an Information Bottleneck", arXiv:2503.00507
-   (v1), https://arxiv.org/abs/2503.00507v1. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2503.00507v2. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -16,7 +16,7 @@ public import PaperLib.InformationTheory.Entropy.DataProcessing
 # Contrastive Information Flow and Auxiliary Cutoff and Processing Lemmas
 
 Formalizes the discrete Markov information-flow formulation of contrastive representation learning
-and the auxiliary information-cutoff and information-processing lemmas from `arXiv:2503.00507v1`
+and the auxiliary information-cutoff and information-processing lemmas from `arXiv:2503.00507v2`
 under standard Lean axioms.
 
 In contrastive pretraining with a projection head (`camera_ready.tex`, Section 3.1 and Figure 1),

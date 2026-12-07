@@ -351,7 +351,7 @@ end DerivedMappingSpace
 
 section Corollary313
 
-/-- **Corollary 3.13 (`\label{hmap}`, homotopy-category isomorphism)**: For a compact
+/-- **Corollary 3.13 (homotopy-category isomorphism)**: For a compact
 finite-dimensional real Lie group `G`, a compact `G`-CW complex `K`, and any sequential diagram
 `X : ℕ ⥤ GCGWHObj.{u, u} G`, the sequential homotopy colimit commutes with the derived mapping
 space functor `Map(K, -)` in `Ho(G-CGWH)`:
@@ -449,7 +449,7 @@ noncomputable def hocolimFunctor_mappingSpace_iso
   exact iso1 ≪≫ iso2 ≪≫ iso3 ≪≫ iso4 ≪≫
     (derivedMappingSpaceFunctor hG cw hW0 L₂).mapIso iso5.symm
 
-/-- **Corollary 3.13 (`\label{hmap}`, point-set `G`-weak homotopy equivalence)**: For a compact
+/-- **Corollary 3.13 (point-set `G`-weak homotopy equivalence)**: For a compact
 finite-dimensional real Lie group `G`, a compact `G`-CW complex `K`, any sequential diagram
 `X : ℕ ⥤ GCGWHObj.{u, u} G`, any projective cofibrant replacement `w : CX ⟶ X` (with `w` a
 projective trivial fibration) and colimit cocone `cCX` of `CX`, and any projective cofibrant
@@ -555,7 +555,7 @@ theorem hocolim_mappingSpace_weakEquivalence
   intro H hH
   exact (hf₂ H hH).comp (hf₁ H hH)
 
-/-- **Corollary 3.13 (`\label{hmap}`, finite `G`-CW skeleton version)**: point-set `G`-weak
+/-- **Corollary 3.13 (finite `G`-CW skeleton version)**: point-set `G`-weak
 homotopy equivalence in `GCGWHObj.{u, u} G` for a finite `G`-CW complex presented by
 `TopologicalSpace.EquivariantFiniteCWSkeleton G d K`. -/
 theorem hocolim_mappingSpace_weakEquivalence_of_finiteGCW

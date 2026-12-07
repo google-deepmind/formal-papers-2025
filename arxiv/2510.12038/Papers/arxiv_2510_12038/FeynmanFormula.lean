@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jean-Pierre Fouque, Tomoyuki Ichiba, Ka Lok
-   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v1),
+   Lam, "Feynman Formula for Discrete-time Quantum Walks", arXiv:2510.12038 (v2),
    https://arxiv.org/abs/2510.12038. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -46,7 +46,7 @@ probability space realizing i.i.d. Poisson increments.
 
 ## Source correspondence
 
-Formalizes Section 2.3 and equation `(3.4)` of `arXiv:2510.12038v1`:
+Formalizes Section 2.3 and equation `(3.4)` of `arXiv:2510.12038v2`:
 * Section 2.3, Lemma (`\label{lemma: Poisson-like_coefficients}`,
   `\label{eqns: Poisson-like_coefficients}`, `\label{eqns: one-step-proof}`, lines 233–259):
   `rotWalkOp_apply_eq_tsum`, `rotQuantumWalk_eq_tsum_fin`.

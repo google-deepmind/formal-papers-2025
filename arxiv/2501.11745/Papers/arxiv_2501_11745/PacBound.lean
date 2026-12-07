@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Krishnendu S. Tharakan, Hayssam Dahrouj,
    Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri, "Personalized Federated Learning for
-   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v1),
+   Cellular VR: Online Learning and Dynamic Caching", arXiv:2501.11745 (v2),
    https://arxiv.org/abs/2501.11745. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import Mathlib.Analysis.Real.Sqrt
 # PAC Generalization Bound for Decentralized Personalized Federated Caching
 
 Formalizes Theorem 1 (`\label{thm:mainresult_cachingvr}`, Eq. (286)) and its full Appendix A
-proof (`\label{appendix:proof_main_res_cachingvr}`, Eqs. (706)–(798)) of `arXiv:2501.11745v1`:
+proof (`\label{appendix:proof_main_res_cachingvr}`, Eqs. (706)–(798)) of `arXiv:2501.11745v2`:
 
 1. Deterministic algebraic decomposition across neighboring base stations (steps (a)–(b)),
    intra-BS neighboring users (steps (c)–(d)), and conditioning horizon shifts (step (e)).
@@ -52,7 +52,7 @@ proof (`\label{appendix:proof_main_res_cachingvr}`, Eqs. (706)–(798)) of `arXi
 
 ## Source correspondence
 
-* `single_main.tex` (`arXiv:2501.11745v1`), Theorem
+* `single_main.tex` (`arXiv:2501.11745v2`), Theorem
   `\label{thm:mainresult_cachingvr}` (Eqs. (281)–(295)) and Appendix
   `\label{appendix:proof_main_res_cachingvr}` (Eqs. (703)–(801)).
 

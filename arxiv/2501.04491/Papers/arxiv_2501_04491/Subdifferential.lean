@@ -24,10 +24,11 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 
 Exact Fréchet and Mordukhovich (limiting) subdifferential calculus for `FITS³`
 (`FITS3-group.tex`, `arXiv:2501.04491v1`, submitted 2025-01-08):
-* `ℓ_p` norm smoothness (`p > 1`, `lpNormGrad`), `ℓ₁` subdifferential, and positive scaling;
-* composite regularizer `MemRegLpSubdiff` (Remark `\label{property_psi}`(ii));
+* `ℓ_p` norm smoothness (`p > 1`, `lpNormGrad`), `ℓ₁` subdifferential, and positive scaling
+  (`smul_mem_limitingSubdiff_const_mul_iff`);
+* composite regularizer `MemRegLpSubdiff` (Remark 2.1(ii), Eq. (4));
 * finite separable `Pi`-sum exactness, `objective` subdifferential and `IsStationaryPoint`
-  (`\label{eq:object-func_00}`, `\label{eq_optcon2}`–`4`);
+  (Eq. (1), Eq. (31)–(33));
 * exact transfer and `L²`-product subgradient norm bound for `lyapunovH`/`lyapunovHWithLp`.
 
 ## Formalization Notes
@@ -344,7 +345,7 @@ theorem smul_mem_limitingSubdiff_const_mul_iff {f : E → ℝ} {c : ℝ} (hc : 0
 end ConstMul
 
 /-- Exact limiting subdifferential of `u ↦ c * lpNorm p u` at `w ≠ 0` for `c > 0`, `1 ≤ p`
-(`\label{eq_optcon2}`–`\label{eq_optcon4}`). -/
+(Eq. (31)–(33), `FITS3-group.tex`, lines 1234–1255). -/
 theorem mem_limitingSubdiff_const_mul_lpNorm_iff {ι : Type*} [Fintype ι] {c p : ℝ}
     (hc : 0 < c) (hp : 1 ≤ p) {w g : EuclideanSpace ℝ ι} (hw : w ≠ 0) :
     innerSL ℝ g ∈ limitingSubdiff

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhun Gou, Nan-Jing Huang, Jian-Hao Kang,
    Jen-Chih Yao, "Nash Equilibria of Noncooperative/Mixed Differential Games with Density
-   Constraints in Infinite Dimensions", arXiv:2508.07623 (v1), https://arxiv.org/abs/2508.07623.
+   Constraints in Infinite Dimensions", arXiv:2508.07623 (v2), https://arxiv.org/abs/2508.07623.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,25 +25,25 @@ payoffs (OWAP), formalized under standard Lean axioms.
 
 ## Main declarations
 
-- `Papers.«arxiv-2508.07623».eventually_existsUnique_perturbedAffineVI`,
-  `Papers.«arxiv-2508.07623».tendsto_perturbedAffineVI`:
+- `Papers.arxiv_2508_07623.eventually_existsUnique_perturbedAffineVI`,
+  `Papers.arxiv_2508_07623.tendsto_perturbedAffineVI`:
   general coercive affine variational inequality perturbation engine on `perturbedMarketSet`.
-- `Papers.«arxiv-2508.07623».IsNNEStable`, `Papers.«arxiv-2508.07623».IsPayoffStable`,
-  `Papers.«arxiv-2508.07623».IsOWAPStable`,
-  `Papers.«arxiv-2508.07623».eventually_existsUnique_isPerturbedNNEVI`,
-  `Papers.«arxiv-2508.07623».tendsto_perturbedNNEVI`,
-  `Papers.«arxiv-2508.07623».tendsto_perturbedPayoffVector`,
-  `Papers.«arxiv-2508.07623».tendsto_perturbedOWAP`,
-  `Papers.«arxiv-2508.07623».isNNEStable_and_isOWAPStable_of_isCoerciveOperator`,
-  `Papers.«arxiv-2508.07623».isPayoffStable_of_isCoerciveOperator`:
+- `Papers.arxiv_2508_07623.IsNNEStable`, `Papers.arxiv_2508_07623.IsPayoffStable`,
+  `Papers.arxiv_2508_07623.IsOWAPStable`,
+  `Papers.arxiv_2508_07623.eventually_existsUnique_isPerturbedNNEVI`,
+  `Papers.arxiv_2508_07623.tendsto_perturbedNNEVI`,
+  `Papers.arxiv_2508_07623.tendsto_perturbedPayoffVector`,
+  `Papers.arxiv_2508_07623.tendsto_perturbedOWAP`,
+  `Papers.arxiv_2508_07623.isNNEStable_and_isOWAPStable_of_isCoerciveOperator`,
+  `Papers.arxiv_2508_07623.isPayoffStable_of_isCoerciveOperator`:
   stability predicates and unconditional stability of noncooperative variational equilibria,
   payoff vectors, and weighted aggregate payoffs under positive definiteness of `P`.
 
 ## Source correspondence
 
-Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
+Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v2`):
 
-- Definition 3.2 (`\eqref{73}`), Theorem 3.8 (`\label{47}`), and Remark 3.4 (`\label{90}`):
+- Definition 3.2 (Eq. (30)), Theorem 3.8, and Remark 3.4:
   `IsNNEStable`, `IsPayoffStable`, `IsOWAPStable`, `eventually_existsUnique_perturbedAffineVI`,
   `tendsto_perturbedAffineVI`, `eventually_existsUnique_isPerturbedNNEVI`,
   `tendsto_perturbedNNEVI`, `tendsto_perturbedPayoffVector`, `tendsto_perturbedOWAP`,
@@ -52,7 +52,7 @@ Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
 
 ## Formalization notes
 
-- In the proof of Theorem 3.8 (`\label{47}`, line 709), the affine rescaling
+- In the proof of Theorem 3.8 (line 709), the affine rescaling
   `Z ↦ (Z - \varepsilon_{2k}) / (1 + \varepsilon_{1k})` integrates to
   `(1 + \varepsilon_{1k} - (b - a) \varepsilon_{2k}^{(i)}) / (1 + \varepsilon_{1k})` rather than
   `1` when `\varepsilon_{2k}^{(i)} ≠ 0`. Replacing the denominator in coordinate `i` by
@@ -60,7 +60,7 @@ Anchored to `Gou-2025_Cournot_game.tex` (`arXiv:2508.07623v1`):
   restores an exact affine bijection between `U^n` and `U_ε^n`, so Theorem 3.8 holds as stated.
 -/
 
-@[expose] public section
+public section
 
 open MeasureTheory Set Filter Topology
 open scoped InnerProductSpace RealInnerProductSpace ENNReal NNReal
@@ -673,7 +673,7 @@ theorem tendsto_perturbedAffineVI {a b : ℝ} (hab : a < b) {n : ℕ}
 /-- Stability predicate for the noncooperative variational equilibrium:
 `lim_{k → ∞} ‖u - v_seq k‖_{H^n} = 0` whenever `(G_seq k, ε₁ k, ε₂ k)` satisfies
 `TendstoPerturbedGame` and `v_seq k` eventually solves `IsPerturbedNNEVI`. -/
-def IsNNEStable {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
+@[expose] def IsNNEStable {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   ∀ (G_seq : ℕ → DifferentialGame a b s T n) (ε₁ : ℕ → ℝ)
     (ε₂ : ℕ → EuclideanSpace ℝ (Fin n)) (v_seq : ℕ → MarketL2 a b n),
@@ -694,7 +694,7 @@ theorem isNNEStable_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T 
 
 /-- Stability predicate for the market payoff vector `\widehat{V} = P u + Q`:
 `lim_{k → ∞} ‖\widehat{V} - \widehat{W}_k‖_{H^n} = 0` where `\widehat{W}_k = P_k v_seq k + Q_k`. -/
-def IsPayoffStable {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
+@[expose] def IsPayoffStable {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   ∀ (G_seq : ℕ → DifferentialGame a b s T n) (ε₁ : ℕ → ℝ)
     (ε₂ : ℕ → EuclideanSpace ℝ (Fin n)) (v_seq : ℕ → MarketL2 a b n),
@@ -717,7 +717,7 @@ theorem isPayoffStable_def {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s
 
 /-- Stability predicate for the overall weighted aggregate payoff (OWAP)
 `lim_{k → ∞} |⟪u, \widehat{V}⟫_{H^n} - ⟪v_seq k, \widehat{W}_k⟫_{H^n}| = 0`. -/
-def IsOWAPStable {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
+@[expose] def IsOWAPStable {a b s T : ℝ} {n : ℕ} (G : DifferentialGame a b s T n) (hsT : s ≤ T)
     (u : MarketL2 a b n) : Prop :=
   ∀ (G_seq : ℕ → DifferentialGame a b s T n) (ε₁ : ℕ → ℝ)
     (ε₂ : ℕ → EuclideanSpace ℝ (Fin n)) (v_seq : ℕ → MarketL2 a b n),

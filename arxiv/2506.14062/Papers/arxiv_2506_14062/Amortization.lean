@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Lilith Orion Hafner, Adriano Meligrana,
    "Exact and Efficient Sampling from Dynamic Discrete Distributions with Finite-Precision
-   Weights", arXiv:2506.14062 (v1), https://arxiv.org/abs/2506.14062. Original paper copyright
+   Weights", arXiv:2506.14062 (v2), https://arxiv.org/abs/2506.14062. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the geometric-resizing dynamic array model, potential-function amortized
 element-move bounds, per-level vector and locator-table update decomposition, and $O(n)$ total
 bucket capacity bounds for the Exact BUcket Sampling (EBUS) algorithm of Hafner and Meligrana
-(`arXiv:2506.14062v1`).
+(`arXiv:2506.14062v2`).
 
 ## Main declarations
 

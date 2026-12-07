@@ -1,19 +1,21 @@
-# Masked Modulation: High-Throughput Half-Duplex ISAC Transmission Waveform Design (`arXiv:2502.08996v1`)
+# Masked Modulation: High-Throughput Half-Duplex ISAC Transmission Waveform Design (`arXiv:2502.08996v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Yifeng Xiong, Junsheng Mu, Shuangyang Li, Marco Lops, and Jianhua Zhang,
 *Masked Modulation: High-Throughput Half-Duplex ISAC Transmission Waveform Design*,
-`arXiv:2502.08996v1` (`cs.IT` / `math.IT`, 2025).
+`arXiv:2502.08996v2` (`cs.IT` / `math.IT`, 2025).
 
 ## Scope
 
 - Every compiled definition, lemma, proposition, corollary, and Singer difference-set example
-  (Table II) in `main.tex` (`arXiv:2502.08996v1`) is formalized in
+  (Table II) in `main.tex` (`arXiv:2502.08996v2`) is formalized in
   `namespace Papers.arxiv_2502_08996` under **standard Lean axioms** (`propext`,
   `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero custom axioms.
 - Section V (*Numerical Results*, Figs. 3–13) presents Monte Carlo and radar imaging plots
   illustrating the analytical theorems proved in Sections II–IV; all analytical claims and Table II
   Singer difference-set parameters are proved formally.
-- Three equations in `arXiv:2502.08996v1`—the random-mask expected ARGI formula in Proposition 4,
+- Three equations in `arXiv:2502.08996v2`—the random-mask expected ARGI formula in Proposition 4,
   the mainlobe-to-AESL ratio and its asymptotic form in Section IV-C, and the slow-time 2D sidelobe
   formula in Corollary 2—contain algebraic or boundary omissions under the paper's standing
   assumptions (alongside minor cyclic modulo and summation-index typos in Proposition 8 and
@@ -81,7 +83,7 @@ Lean 4 formalization of Yifeng Xiong, Junsheng Mu, Shuangyang Li, Marco Lops, an
 ## Formalization Notes
 
 The notes below record mathematical inaccuracies and index typos found in `main.tex`
-(`arXiv:2502.08996v1`) under the paper's standing assumptions, together with compiling
+(`arXiv:2502.08996v2`) under the paper's standing assumptions, together with compiling
 counterexamples in [ErrataCounterexamples.lean](Papers/arxiv_2502_08996/ErrataCounterexamples.lean) and sharp corrected
 formulas in [RandomMasks.lean](Papers/arxiv_2502_08996/RandomMasks.lean), [Expectation.lean](Papers/arxiv_2502_08996/Expectation.lean), and
 [SlowTime.lean](Papers/arxiv_2502_08996/SlowTime.lean).
@@ -201,13 +203,13 @@ formulas in [RandomMasks.lean](Papers/arxiv_2502_08996/RandomMasks.lean), [Expec
 - **Authors / Creators**: Yifeng Xiong, Junsheng Mu, Shuangyang Li, Marco Lops, Jianhua Zhang
 - **Retained Copyright Notice**: Copyright © 2025 Yifeng Xiong, Junsheng Mu, Shuangyang Li,
   Marco Lops, Jianhua Zhang
-- **Source Location**: <https://arxiv.org/abs/2502.08996> (`arXiv:2502.08996v1`)
+- **Source Location**: <https://arxiv.org/abs/2502.08996> (`arXiv:2502.08996v2`)
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Adaptation Notice**: This Lean 4 formalization and accompanying documentation are an
   AI-generated adapted work translating the mathematical definitions, theorem statements, and
-  proofs from `arXiv:2502.08996v1`.
+  proofs from `arXiv:2502.08996v2`.
 - **Warranty Disclaimer**: As provided under Section 5 of the CC BY 4.0 license, the original
   work and this adaptation are provided on an "as-is" basis without warranties or conditions of
   any kind, either express or implied.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Guram Bezhanishvili and Mashiath Khan, "Finite axiomatization of GL x S5 and Grz x S5",
-arXiv:2512.09381 (v1), https://arxiv.org/abs/2512.09381v1. Original paper copyright (c) 2025
+arXiv:2512.09381 (v4), https://arxiv.org/abs/2512.09381v4. Original paper copyright (c) 2025
 Guram Bezhanishvili and Mashiath Khan, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -51,7 +51,7 @@ $\mathbf{M}^+\mathbf{GrzB}[n] \hookrightarrow \mathbf{MGLB}[n]$.
 ## Source correspondence
 
 Corresponds to `Product_Logics/Product_Logics.tex`
-(`arXiv:2512.09381v1`):
+(`arXiv:2512.09381v4`):
 
 - Theorem 3.16 (`\label{locally_finite}`, lines 730–733): `isLocallyTabular_mgrz_withDepth`,
   `isLocallyTabular_mgl_withDepth`.

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Franciszek Kobus, "Certain Representation
-   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v1),
+   of the Rationals With Bounded Partial Quotients", arXiv:2504.07970 (v4),
    https://arxiv.org/abs/2504.07970. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Fractal Triangle Structure of `{1, 2}` Collatz Representations
 
 This module formalizes the first part of Section 3 of *Collatz Representations With Bounded Partial
-Quotients* (`arXiv:2504.07970v1`): finite and infinite `{1, 2}` sequences, the planar points
+Quotients* (`arXiv:2504.07970v4`): finite and infinite `{1, 2}` sequences, the planar points
 `pointRelated A = (C⁻¹[A, (2)], C⁻¹[A, (1)])` in `EuclideanSpace ℝ (Fin 2)`, the pictures `P_n`
 and triangulated graphs `triangleGraph n`, injectivity and vertex incidence counts, Lemma 3.5
 (`\label{statements}`), Hypotheses 1 and 2 (self-similar right triangles with scaling `2/3` and

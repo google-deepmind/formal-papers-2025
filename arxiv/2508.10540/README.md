@@ -1,5 +1,7 @@
 # Formalization of *Improper currents in theories with local invariance*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Nuno Barros e Sá, *"Improper currents in theories with local invariance"* (`arXiv:2508.10540v1`), isolated inside `namespace Papers.arxiv_2508_10540` and exported through [`Papers/arxiv_2508_10540.lean`](Papers/arxiv_2508_10540/).
 
 ## Source & Attribution

@@ -76,16 +76,15 @@ proved under standard Lean axioms:
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-- `\label{ex:frac}`,
-  `\label{eq:24}`–`\label{eq:27}` (lines 675–782): constrained pseudo-convex optimality
+- Example 3, Eq. (26)–(33) (lines 675–782): constrained pseudo-convex optimality
   equivalences and standing splitting assumptions.
-- `\label{QuadFracPro}`, `\label{LinFracPro}` (lines 706–724): `fracHalfspace`, `quadFracObj`,
+- Eq. (29)–(30) (lines 706–724): `fracHalfspace`, `quadFracObj`,
   `quadFracGrad`, `linFracObj`, `linFracGrad`, `rankTwoSymOp` reduction, and pseudo-convexity
   criteria.
 - Linear-fractional Hessian and modulus estimate (lines 789–811): `linFracPaperModA`,
   `linFracPaperModA_counterexample`, `linFracModA`, `linFracModB`, `linFracHess`,
   `isGeneralizedLipschitzOn_linFracGrad`.
-- `\label{eq:35}`, `\label{eq:42}` (lines 812–871): `quadFracModA`,
+- Eq. (34)–(36) (lines 812–871): `quadFracModA`,
   `quadFracModB`, `quadFracModC`, `quadFracHess`, `norm_quadFracHess_le`,
   `norm_quadFracGrad_sub_le`, `isGeneralizedLipschitzOn_quadFracGrad`,
   `isAFBFStandingSplitting_quadFrac`.
@@ -103,7 +102,7 @@ Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
   bound (`isGeneralizedLipschitzOn_linFracGrad`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -299,7 +298,7 @@ variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 def fracHalfspace (d : H) : Set H := {x : H | 0 ≤ ⟪d, x⟫_ℝ}
 
 /-- Definitional unfolding of `fracHalfspace`. -/
-theorem fracHalfspace_def (d : H) : fracHalfspace d = {x : H | 0 ≤ ⟪d, x⟫_ℝ} := rfl
+theorem fracHalfspace_def (d : H) : fracHalfspace d = {x : H | 0 ≤ ⟪d, x⟫_ℝ} := by rfl
 
 @[simp, grind =] theorem mem_fracHalfspace_iff {d x : H} :
     x ∈ fracHalfspace d ↔ 0 ≤ ⟪d, x⟫_ℝ := Iff.rfl
@@ -341,11 +340,11 @@ noncomputable def quadFracObj (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (x
 /-- Definitional unfolding of `quadFracObj`. -/
 theorem quadFracObj_def (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) :
     quadFracObj Q h d h₀ d₀ =
-      fun x ↦ ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := rfl
+      fun x ↦ ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := by rfl
 
 @[simp, grind =] theorem quadFracObj_apply (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (x : H) :
     quadFracObj Q h d h₀ d₀ x =
-      ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := rfl
+      ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := by rfl
 
 /-- Gradient of `quadFracObj Q h d h₀ d₀` for symmetric $Q$. -/
 noncomputable def quadFracGrad (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (x : H) : H :=
@@ -355,11 +354,11 @@ noncomputable def quadFracGrad (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (
 /-- Definitional unfolding of `quadFracGrad`. -/
 theorem quadFracGrad_def (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) :
     quadFracGrad Q h d h₀ d₀ = fun x ↦ ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ •
-      ((⟪d, x⟫_ℝ + d₀) • (Q x - h) - ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) • d) := rfl
+      ((⟪d, x⟫_ℝ + d₀) • (Q x - h) - ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) • d) := by rfl
 
 @[simp, grind =] theorem quadFracGrad_apply (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (x : H) :
     quadFracGrad Q h d h₀ d₀ x = ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ •
-      ((⟪d, x⟫_ℝ + d₀) • (Q x - h) - ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) • d) := rfl
+      ((⟪d, x⟫_ℝ + d₀) • (Q x - h) - ((1 / 2 : ℝ) * ⟪x, Q x⟫_ℝ - ⟪h, x⟫_ℝ + h₀) • d) := by rfl
 
 /-- Continuity of `quadFracGrad Q h d h₀ d₀` on $\{x \mid \langle d, x \rangle + d_0 \neq 0\}$. -/
 theorem continuousOn_quadFracGrad (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) :
@@ -394,10 +393,10 @@ noncomputable def linFracObj (r h d : H) (h₀ d₀ : ℝ) (x : H) : ℝ :=
 
 /-- Definitional unfolding of `linFracObj`. -/
 theorem linFracObj_def (r h d : H) (h₀ d₀ : ℝ) :
-    linFracObj r h d h₀ d₀ = fun x ↦ ⟪r, x⟫_ℝ + (⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := rfl
+    linFracObj r h d h₀ d₀ = fun x ↦ ⟪r, x⟫_ℝ + (⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := by rfl
 
 @[simp, grind =] theorem linFracObj_apply (r h d : H) (h₀ d₀ : ℝ) (x : H) :
-    linFracObj r h d h₀ d₀ x = ⟪r, x⟫_ℝ + (⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := rfl
+    linFracObj r h d h₀ d₀ x = ⟪r, x⟫_ℝ + (⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) := by rfl
 
 /-- Gradient of `linFracObj r h d h₀ d₀`. -/
 noncomputable def linFracGrad (r h d : H) (h₀ d₀ : ℝ) (x : H) : H :=
@@ -406,11 +405,11 @@ noncomputable def linFracGrad (r h d : H) (h₀ d₀ : ℝ) (x : H) : H :=
 /-- Definitional unfolding of `linFracGrad`. -/
 theorem linFracGrad_def (r h d : H) (h₀ d₀ : ℝ) :
     linFracGrad r h d h₀ d₀ = fun x ↦
-      r + ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ • ((⟪d, x⟫_ℝ + d₀) • h - (⟪h, x⟫_ℝ + h₀) • d) := rfl
+      r + ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ • ((⟪d, x⟫_ℝ + d₀) • h - (⟪h, x⟫_ℝ + h₀) • d) := by rfl
 
 @[simp, grind =] theorem linFracGrad_apply (r h d : H) (h₀ d₀ : ℝ) (x : H) :
     linFracGrad r h d h₀ d₀ x =
-      r + ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ • ((⟪d, x⟫_ℝ + d₀) • h - (⟪h, x⟫_ℝ + h₀) • d) := rfl
+      r + ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ • ((⟪d, x⟫_ℝ + d₀) • h - (⟪h, x⟫_ℝ + h₀) • d) := by rfl
 
 /-- Continuity of `linFracGrad r h d h₀ d₀` on $\{x \mid \langle d, x \rangle + d_0 \neq 0\}$. -/
 theorem continuousOn_linFracGrad (r h d : H) (h₀ d₀ : ℝ) :
@@ -442,10 +441,10 @@ noncomputable def rankTwoSymOp (d r : H) : H →L[ℝ] H :=
 /-- Definitional unfolding of `rankTwoSymOp`. -/
 theorem rankTwoSymOp_def (d r : H) :
     rankTwoSymOp d r =
-      (1 / 2 : ℝ) • ((innerSL ℝ d).smulRight r + (innerSL ℝ r).smulRight d) := rfl
+      (1 / 2 : ℝ) • ((innerSL ℝ d).smulRight r + (innerSL ℝ r).smulRight d) := by rfl
 
 @[simp, grind =] theorem rankTwoSymOp_apply (d r x : H) :
-    rankTwoSymOp d r x = (1 / 2 : ℝ) • (⟪d, x⟫_ℝ • r + ⟪r, x⟫_ℝ • d) := rfl
+    rankTwoSymOp d r x = (1 / 2 : ℝ) • (⟪d, x⟫_ℝ • r + ⟪r, x⟫_ℝ • d) := by rfl
 
 /-- The rank-two operator `rankTwoSymOp d r` is symmetric on $H$. -/
 theorem isSymmetric_rankTwoSymOp (d r : H) : (rankTwoSymOp d r).IsSymmetric := fun x y ↦ by
@@ -659,10 +658,10 @@ noncomputable def linFracModB (h d : H) (d₀ : ℝ) (_z₁ : H) : ℝ :=
 
 /-- Definitional unfolding of `linFracModB`. -/
 theorem linFracModB_def (h d : H) (d₀ : ℝ) :
-    linFracModB h d d₀ = fun _z₁ ↦ (8 / d₀ ^ 6) * ‖d‖ ^ 4 * ‖h‖ ^ 2 := rfl
+    linFracModB h d d₀ = fun _z₁ ↦ (8 / d₀ ^ 6) * ‖d‖ ^ 4 * ‖h‖ ^ 2 := by rfl
 
 @[simp, grind =] theorem linFracModB_apply (h d : H) (d₀ : ℝ) (z₁ : H) :
-    linFracModB h d d₀ z₁ = (8 / d₀ ^ 6) * ‖d‖ ^ 4 * ‖h‖ ^ 2 := rfl
+    linFracModB h d d₀ z₁ = (8 / d₀ ^ 6) * ‖d‖ ^ 4 * ‖h‖ ^ 2 := by rfl
 
 end NormedGroupModB
 
@@ -676,11 +675,11 @@ noncomputable def linFracPaperModA (h d : H) (h₀ d₀ : ℝ) (z₁ : H) : ℝ 
 /-- Definitional unfolding of `linFracPaperModA`. -/
 theorem linFracPaperModA_def (h d : H) (h₀ d₀ : ℝ) :
     linFracPaperModA h d h₀ d₀ = fun z₁ ↦
-      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + |⟪d, h⟫_ℝ|) ^ 2 := rfl
+      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + |⟪d, h⟫_ℝ|) ^ 2 := by rfl
 
 @[simp, grind =] theorem linFracPaperModA_apply (h d : H) (h₀ d₀ : ℝ) (z₁ : H) :
     linFracPaperModA h d h₀ d₀ z₁ =
-      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + |⟪d, h⟫_ℝ|) ^ 2 := rfl
+      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + |⟪d, h⟫_ℝ|) ^ 2 := by rfl
 
 /-- Repaired leading generalized Lipschitz modulus $a(z_1)$ for linear-fractional programs,
 replacing $|\langle d, h \rangle|$ with $\|d\| \|h\|$. -/
@@ -690,11 +689,11 @@ noncomputable def linFracModA (h d : H) (h₀ d₀ : ℝ) (z₁ : H) : ℝ :=
 /-- Definitional unfolding of `linFracModA`. -/
 theorem linFracModA_def (h d : H) (h₀ d₀ : ℝ) :
     linFracModA h d h₀ d₀ = fun z₁ ↦
-      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + ‖d‖ * ‖h‖) ^ 2 := rfl
+      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + ‖d‖ * ‖h‖) ^ 2 := by rfl
 
 @[simp, grind =] theorem linFracModA_apply (h d : H) (h₀ d₀ : ℝ) (z₁ : H) :
     linFracModA h d h₀ d₀ z₁ =
-      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + ‖d‖ * ‖h‖) ^ 2 := rfl
+      (8 / d₀ ^ 4) * ((‖d‖ ^ 2 / d₀) * |⟪h, z₁⟫_ℝ + h₀| + ‖d‖ * ‖h‖) ^ 2 := by rfl
 
 /-- Discrepancy 1 counterexample on `EuclideanSpace ℝ (Fin 2)`: with $d = !₂[1, 0]$,
 $h = !₂[0, 1]$, $r = 0$, $d_0 = 1 > 0$, $h_0 = 0$, the problem is genuinely pseudo-convex on
@@ -786,7 +785,7 @@ noncomputable def linFracHess (h d : H) (h₀ d₀ : ℝ) (x : H) : H →L[ℝ] 
 theorem linFracHess_def (h d : H) (h₀ d₀ : ℝ) :
     linFracHess h d h₀ d₀ = fun x ↦
       (2 * (⟪h, x⟫_ℝ + h₀) / (⟪d, x⟫_ℝ + d₀) ^ 3) • (innerSL ℝ d).smulRight d -
-        ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ • ((innerSL ℝ d).smulRight h + (innerSL ℝ h).smulRight d) := rfl
+        ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ • ((innerSL ℝ d).smulRight h + (innerSL ℝ h).smulRight d) := by rfl
 
 @[simp, grind =] theorem linFracHess_apply (h d : H) (h₀ d₀ : ℝ) (x v : H) :
     linFracHess h d h₀ d₀ x v =
@@ -888,6 +887,7 @@ theorem isGeneralizedLipschitzOn_linFracGrad (r h d : H) (h₀ : ℝ) {d₀ : �
     exact continuous_const.mul (((continuous_const.mul
       ((continuous_const.inner continuous_id).add continuous_const).abs).add
         continuous_const).pow 2)
+  rw [isGeneralizedLipschitzOn_iff]
   refine ⟨hcontA, continuous_const, continuous_const,
     fun z₁ ↦ mul_nonneg (by positivity) (sq_nonneg _),
     fun _ ↦ by rw [linFracModB_apply]; positivity,
@@ -977,13 +977,13 @@ theorem quadFracModA_def (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) :
     quadFracModA Q h d h₀ d₀ = fun z₁ ↦
       3 * (‖Q‖ / d₀ +
         (2 * ‖d‖ ^ 2 / d₀ ^ 3) * (‖Q‖ * ‖z₁‖ ^ 2 + |⟪h, z₁⟫_ℝ - h₀|) +
-        (2 * ‖d‖ / d₀ ^ 2) * ‖Q z₁ - h‖) ^ 2 := rfl
+        (2 * ‖d‖ / d₀ ^ 2) * ‖Q z₁ - h‖) ^ 2 := by rfl
 
 @[simp, grind =] theorem quadFracModA_apply (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (z₁ : H) :
     quadFracModA Q h d h₀ d₀ z₁ =
       3 * (‖Q‖ / d₀ +
         (2 * ‖d‖ ^ 2 / d₀ ^ 3) * (‖Q‖ * ‖z₁‖ ^ 2 + |⟪h, z₁⟫_ℝ - h₀|) +
-        (2 * ‖d‖ / d₀ ^ 2) * ‖Q z₁ - h‖) ^ 2 := rfl
+        (2 * ‖d‖ / d₀ ^ 2) * ‖Q z₁ - h‖) ^ 2 := by rfl
 
 /-- Quartic generalized Lipschitz modulus $b(z_1)$ for quadratic-over-linear fractional
 programs. -/
@@ -993,11 +993,11 @@ noncomputable def quadFracModB (Q : H →L[ℝ] H) (h d : H) (d₀ : ℝ) (_z₁
 /-- Definitional unfolding of `quadFracModB`. -/
 theorem quadFracModB_def (Q : H →L[ℝ] H) (h d : H) (d₀ : ℝ) :
     quadFracModB Q h d d₀ =
-      fun _z₁ ↦ 12 * ((‖d‖ ^ 2 / d₀ ^ 3) * ‖h‖ + (‖d‖ / d₀ ^ 2) * ‖Q‖) ^ 2 := rfl
+      fun _z₁ ↦ 12 * ((‖d‖ ^ 2 / d₀ ^ 3) * ‖h‖ + (‖d‖ / d₀ ^ 2) * ‖Q‖) ^ 2 := by rfl
 
 @[simp, grind =] theorem quadFracModB_apply (Q : H →L[ℝ] H) (h d : H) (d₀ : ℝ) (z₁ : H) :
     quadFracModB Q h d d₀ z₁ =
-      12 * ((‖d‖ ^ 2 / d₀ ^ 3) * ‖h‖ + (‖d‖ / d₀ ^ 2) * ‖Q‖) ^ 2 := rfl
+      12 * ((‖d‖ ^ 2 / d₀ ^ 3) * ‖h‖ + (‖d‖ / d₀ ^ 2) * ‖Q‖) ^ 2 := by rfl
 
 /-- Sextic generalized Lipschitz modulus $c(z_1) = \frac{12 \|d\|^4}{d_0^6} \|Q\|^2$ for
 quadratic-over-linear fractional programs. -/
@@ -1006,10 +1006,10 @@ noncomputable def quadFracModC (Q : H →L[ℝ] H) (d : H) (d₀ : ℝ) (_z₁ :
 
 /-- Definitional unfolding of `quadFracModC`. -/
 theorem quadFracModC_def (Q : H →L[ℝ] H) (d : H) (d₀ : ℝ) :
-    quadFracModC Q d d₀ = fun _z₁ ↦ (12 * ‖d‖ ^ 4 / d₀ ^ 6) * ‖Q‖ ^ 2 := rfl
+    quadFracModC Q d d₀ = fun _z₁ ↦ (12 * ‖d‖ ^ 4 / d₀ ^ 6) * ‖Q‖ ^ 2 := by rfl
 
 @[simp, grind =] theorem quadFracModC_apply (Q : H →L[ℝ] H) (d : H) (d₀ : ℝ) (z₁ : H) :
-    quadFracModC Q d d₀ z₁ = (12 * ‖d‖ ^ 4 / d₀ ^ 6) * ‖Q‖ ^ 2 := rfl
+    quadFracModC Q d d₀ z₁ = (12 * ‖d‖ ^ 4 / d₀ ^ 6) * ‖Q‖ ^ 2 := by rfl
 
 /-- Hessian operator $\nabla^2 f(x)$ of `quadFracObj Q h d h₀ d₀`. -/
 noncomputable def quadFracHess (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (x : H) : H →L[ℝ] H :=
@@ -1024,7 +1024,7 @@ theorem quadFracHess_def (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) :
       (⟪d, x⟫_ℝ + d₀)⁻¹ • Q +
         ((⟪d, x⟫_ℝ + d₀) ^ 2)⁻¹ •
           ((2 * quadFracObj Q h d h₀ d₀ x) • (innerSL ℝ d).smulRight d -
-            (innerSL ℝ d).smulRight (Q x - h) - (innerSL ℝ (Q x - h)).smulRight d) := rfl
+            (innerSL ℝ d).smulRight (Q x - h) - (innerSL ℝ (Q x - h)).smulRight d) := by rfl
 
 @[simp, grind =] theorem quadFracHess_apply (Q : H →L[ℝ] H) (h d : H) (h₀ d₀ : ℝ) (x v : H) :
     quadFracHess Q h d h₀ d₀ x v =
@@ -1204,6 +1204,7 @@ theorem isGeneralizedLipschitzOn_quadFracGrad {Q : H →L[ℝ] H} (hQ_sym : Q.Is
     have hterm2 : Continuous fun x : H ↦ (2 * ‖d‖ / d₀ ^ 2) * ‖Q x - h‖ :=
       continuous_const.mul (Q.continuous.sub continuous_const).norm
     exact continuous_const.mul (((continuous_const.add hterm1).add hterm2).pow 2)
+  rw [isGeneralizedLipschitzOn_iff]
   refine ⟨hcontA, continuous_const, continuous_const,
     fun z₁ ↦ mul_nonneg (by norm_num) (sq_nonneg _),
     fun _ ↦ by rw [quadFracModB_apply]; positivity,

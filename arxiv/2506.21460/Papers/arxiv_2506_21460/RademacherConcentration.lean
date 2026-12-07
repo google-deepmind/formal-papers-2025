@@ -46,10 +46,10 @@ entropy duality, under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2506.21460v1`, Section 5.1 and Section 5.2: upper-tail and
+- `arXiv:2506.21460v2`, Section 5.1 and Section 5.2: upper-tail and
   lower-tail Rademacher supremum concentration around expectation after conditioning on noise
   magnitudes.
-- `arXiv:2506.21460v1`, Section 5.3: localized Rademacher supremum
+- `arXiv:2506.21460v2`, Section 5.3: localized Rademacher supremum
   concentration for estimation error control.
 
 ## Formalization Notes

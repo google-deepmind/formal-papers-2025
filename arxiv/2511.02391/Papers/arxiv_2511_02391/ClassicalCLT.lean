@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. T. Dung, H. T. P. Thao, "Total variation
-   bounds in the Lindeberg central limit theorem", arXiv:2511.02391,
+   bounds in the Lindeberg central limit theorem", arXiv:2511.02391v2,
    https://arxiv.org/abs/2511.02391. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -11,9 +11,10 @@ module
 -/
 
 public import Papers.arxiv_2511_02391.LindebergEquivalence
+public import Mathlib.MeasureTheory.Measure.LevyConvergence
 
 import PaperLib.InformationTheory.FisherInformation.StamInequality
-import Mathlib.MeasureTheory.Measure.LevyConvergence
+import PaperLib.Probability.CentralLimitTheorem.FellerConverse
 import Mathlib.Probability.Independence.CharacteristicFunction
 import TauCeti.Probability.Distributions.Gaussian.Basic
 import TauCeti.Probability.Distributions.Gaussian.Moments
@@ -24,7 +25,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Classical Lindeberg Central Limit Theorem Recovery (Corollary 1.2)
 
 Formalization of Corollary 1.2 from *Total variation bounds in the Lindeberg central limit
-theorem* (`arXiv:2511.02391` by N. T. Dung and H. T. P. Thao) under standard Lean axioms,
+theorem* (`arXiv:2511.02391v2` by N. T. Dung and H. T. P. Thao) under standard Lean axioms,
 recovering the classical Lindeberg central limit theorem via independent Gaussian perturbation and
 Lévy's continuity theorem.
 
@@ -372,8 +373,10 @@ theorem lindeberg_clt_of_totalVariationBound
     rw [hbX_eq n, mul_pow, Real.sq_sqrt (by norm_num)]
   have h_arrY : ProbabilityTheory.IsLindebergArray
       (fun n k ω ↦ if 0 < n then Y k ω / partialNormStd P Y n else 0)
-      (fun n ↦ n) (fun _ ↦ P) :=
-    (ProbabilityTheory.isLindebergArray_div_iff hmem hpos).mpr h_lind
+      (fun n ↦ n) (fun _ ↦ P) := by
+    simpa only [partialNormStd_eq] using
+      (ProbabilityTheory.isLindebergArray_div_iff hmem hpos).mpr
+        (by simpa only [partialNormStd_eq] using h_lind)
   have hfeller_Y : Tendsto (fun n ↦ (Finset.range n).fold max (0 : ℝ)
       (fun k ↦ (∫ ω, Y k ω ^ 2 ∂P) / partialNormStd P Y n ^ 2)) atTop (𝓝 0) := by
     refine h_arrY.tendsto_fold_max_integral_sq.congr' ?_
@@ -865,7 +868,8 @@ theorem lindeberg_clt_of_totalVariationBound
     have hX_char : charFun (P'.map (partialNormSum P' X n)) (t * √2) =
         charFun (P'.map (fun q ↦ ∑ k ∈ Finset.range n, X k q)) (t / a) := by
       have h_eq : partialNormSum P' X n =
-          (fun y : ℝ ↦ y / partialNormStd P' X n) ∘ (fun q ↦ ∑ k ∈ Finset.range n, X k q) := rfl
+          (fun y : ℝ ↦ y / partialNormStd P' X n) ∘ (fun q ↦ ∑ k ∈ Finset.range n, X k q) := by
+        ext q; rw [partialNormSum_eq]; rfl
       rw [h_eq, ← AEMeasurable.map_map_of_aemeasurable (by fun_prop)
         (Finset.aemeasurable_fun_sum _ fun k _ ↦ (hX_mem k).aestronglyMeasurable.aemeasurable)]
       have h1 := h_char_map_div
@@ -876,7 +880,8 @@ theorem lindeberg_clt_of_totalVariationBound
     have hY_char : charFun (P.map (partialNormSum P Y n)) t =
         charFun (P.map (fun ω ↦ ∑ k ∈ Finset.range n, Y k ω)) (t / a) := by
       have h_eq : partialNormSum P Y n =
-          (fun y : ℝ ↦ y / a) ∘ (fun ω ↦ ∑ k ∈ Finset.range n, Y k ω) := rfl
+          (fun y : ℝ ↦ y / a) ∘ (fun ω ↦ ∑ k ∈ Finset.range n, Y k ω) := by
+        ext ω; rw [partialNormSum_eq]; rfl
       rw [h_eq, ← AEMeasurable.map_map_of_aemeasurable (by fun_prop)
         (Finset.aemeasurable_fun_sum _ fun k _ ↦ hY_aem k)]
       exact h_char_map_div (P.map (fun ω ↦ ∑ k ∈ Finset.range n, Y k ω)) a t

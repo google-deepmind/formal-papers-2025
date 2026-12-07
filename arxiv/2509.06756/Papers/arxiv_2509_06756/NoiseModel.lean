@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yi Tian, Y. Zheng, Xiaoting Wang, Ching-Yi
    Lai, "Enhancing Fault-Tolerant Surface Code Decoding with Iterative Lattice Reweighting",
-   arXiv:2509.06756 (v1), https://arxiv.org/abs/2509.06756. Original paper copyright (c) 2025
+   arXiv:2509.06756 (v2), https://arxiv.org/abs/2509.06756. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -48,7 +48,7 @@ space-time surface-code decoding lattices, the standalone and conditional probab
 
 ## Source correspondence
 
-- `main_v1.4.tex` (`arXiv:2509.06756v1`): single-qubit and two-qubit depolarizing distributions,
+- `main_v1.4.tex` (`arXiv:2509.06756v2`): single-qubit and two-qubit depolarizing distributions,
   six-class
   fault-path correlation classification, and Table III conditional reweighting probabilities.
 

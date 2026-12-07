@@ -61,9 +61,9 @@ Bezhanishvili, and Nick Bezhanishvili, *Esakia order-compactifications and local
 ## Source correspondence
 
 Corresponds to `main.tex` (`arXiv:2512.22042v1`):
-- Section 2 (`\label{Section: Preliminaries}`, lines 160–295): `Upset`, Definition 2.1
-  (`IsNachbinSpace`, `IsOrderHausdorff`, `orderClosedTopology_iff_isOrderHausdorff`),
-  Definition 2.2 & Remark 2.3 (`IsOrderZeroDimensional`, `ClopenUpperSet.ordConnected_sdiff`,
+- Section 2 (lines 160–295): `Upset`, Definition 2.1 (`IsNachbinSpace`, `IsOrderHausdorff`,
+  `orderClosedTopology_iff_isOrderHausdorff`), Definition 2.2 & Remark 2.3
+  (`IsOrderZeroDimensional`, `ClopenUpperSet.ordConnected_sdiff`,
   `IsOrderZeroDimensional.isTopologicalBasis_isClopen_ordConnected`,
   `IsOrderZeroDimensional.zeroDimensionalSpace`, `IsOrderZeroDimensional.of_isEmbedding`),
   Definition 2.4 & Theorem 2.5 (`IsPriestleySpace`, `PriestleySpectrum`, `evalPriestleyIso`,
@@ -72,7 +72,7 @@ Corresponds to `main.tex` (`arXiv:2512.22042v1`):
   `PriestleySpace.exists_finset_clopenUpperSet_sdiff_of_isClopen`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_22042
 
@@ -216,7 +216,7 @@ noncomputable instance instCompletelyDistribLattice : CompletelyDistribLattice (
 instance instInhabited : Inhabited (Upset X) := ⟨⊥⟩
 
 /-- Canonical order isomorphism between `Upset X` (ordered by inclusion) and `(UpperSet X)ᵒᵈ`. -/
-def orderIsoUpperSetDual : Upset X ≃o (UpperSet X)ᵒᵈ where
+@[expose] def orderIsoUpperSetDual : Upset X ≃o (UpperSet X)ᵒᵈ where
   toFun U := toDual ⟨U.carrier, U.upper'⟩
   invFun U := ⟨(ofDual U).carrier, (ofDual U).upper'⟩
   left_inv _ := rfl
@@ -233,7 +233,7 @@ section ClopenBridge
 variable {X : Type*} [Preorder X] [TopologicalSpace X]
 
 /-- Canonical bounded lattice homomorphism embedding `ClopenUpperSet X` into `Upset X`. -/
-def ofClopenUpperSet : BoundedLatticeHom (ClopenUpperSet X) (Upset X) where
+@[expose] def ofClopenUpperSet : BoundedLatticeHom (ClopenUpperSet X) (Upset X) where
   toFun U := ⟨U, U.upper⟩
   map_sup' _ _ := rfl; map_inf' _ _ := rfl; map_top' := rfl; map_bot' := rfl
 
@@ -277,7 +277,7 @@ theorem IsNachbinSpace.toOrderClosedTopology [h : IsNachbinSpace X] : OrderClose
 variable (X) in
 /-- A preordered topological space `X` is *order-Hausdorff* if whenever `¬ x ≤ y`, there exist an
 upset neighborhood `U ∈ nhds x` and a disjoint downset neighborhood `V ∈ nhds y`. -/
-def IsOrderHausdorff : Prop :=
+@[expose] def IsOrderHausdorff : Prop :=
   ∀ ⦃x y : X⦄, ¬ x ≤ y →
     ∃ U ∈ nhds x, ∃ V ∈ nhds y, IsUpperSet U ∧ IsLowerSet V ∧ Disjoint U V
 
@@ -632,11 +632,13 @@ lemma mem_of_le {P : PriestleySpectrum D} {a b : D} (hab : a ≤ b) (ha : a ∈ 
   classical induction s using Finset.induction_on with | empty => simp | insert _ _ _ h => simp [h]
 
 /-- Characteristic indicator map embedding `PriestleySpectrum D` into the Cantor cube `D → Bool`. -/
-noncomputable def indicator (P : PriestleySpectrum D) (a : D) : Bool := by
+@[expose] noncomputable def indicator (P : PriestleySpectrum D) (a : D) : Bool := by
   classical exact decide (a ∈ P)
 
 lemma indicator_def (P : PriestleySpectrum D) (a : D) :
-    P.indicator a = @decide (a ∈ P) (Classical.propDecidable (a ∈ P)) := by classical rfl
+    P.indicator a = @decide (a ∈ P) (Classical.propDecidable (a ∈ P)) := by
+  let _ := P.toPFilter
+  classical rfl
 @[simp, grind =] lemma indicator_eq_true_iff {P : PriestleySpectrum D} {a : D} :
     P.indicator a = true ↔ a ∈ P := by classical simp [indicator]
 @[simp, grind =] lemma indicator_eq_false_iff {P : PriestleySpectrum D} {a : D} :
@@ -650,7 +652,7 @@ noncomputable instance instTopologicalSpace : TopologicalSpace (PriestleySpectru
   TopologicalSpace.induced indicator Pi.topologicalSpace
 
 /-- Basic clopen upper set $\varphi(a) = \{P \in \mathsf{Spec}(D) \mid a \in P\}$. -/
-def basicOpen (a : D) : Set (PriestleySpectrum D) := {P | a ∈ P}
+@[expose] def basicOpen (a : D) : Set (PriestleySpectrum D) := {P | a ∈ P}
 
 lemma basicOpen_def (a : D) : basicOpen a = {P : PriestleySpectrum D | a ∈ P} := rfl
 @[simp, grind =] lemma mem_basicOpen_iff {a : D} {P : PriestleySpectrum D} :
@@ -780,7 +782,7 @@ instance instPriestleySpace : PriestleySpace (PriestleySpectrum D) where
     exact ⟨basicOpen a, isClopen_basicOpen a, isUpperSet_basicOpen a, haP, haQ⟩
 
 /-- Spectral clopen upper set $\varphi(a) \in \mathsf{ClopUp}(\mathsf{Spec}(D))$. -/
-noncomputable def toClopenUpperSet (a : D) : ClopenUpperSet (PriestleySpectrum D) :=
+@[expose] noncomputable def toClopenUpperSet (a : D) : ClopenUpperSet (PriestleySpectrum D) :=
   ClopenUpperSet.ofIsClopen (basicOpen a) (isClopen_basicOpen a) (isUpperSet_basicOpen a)
 
 lemma toClopenUpperSet_def (a : D) :
@@ -826,7 +828,7 @@ theorem toClopenUpperSet_surjective : Function.Surjective (toClopenUpperSet (D :
 
 variable (D) in
 /-- Algebraic Priestley representation: `D ≃o ClopenUpperSet (PriestleySpectrum D)`. -/
-noncomputable def clopenUpperSetOrderIso : D ≃o ClopenUpperSet (PriestleySpectrum D) where
+@[expose] noncomputable def clopenUpperSetOrderIso : D ≃o ClopenUpperSet (PriestleySpectrum D) where
   toEquiv := Equiv.ofBijective toClopenUpperSet
     ⟨toClopenUpperSet_injective, toClopenUpperSet_surjective⟩
   map_rel_iff' := toClopenUpperSet_le_iff
@@ -852,7 +854,8 @@ variable {D₁ D₂ D₃ : Type*} [DistribLattice D₁] [BoundedOrder D₁]
 
 /-- Contravariant spectral pullback `f⁻¹ : PriestleySpectrum D₂ →Co PriestleySpectrum D₁` along a
 bounded lattice homomorphism `f : BoundedLatticeHom D₁ D₂`. -/
-def comap (f : BoundedLatticeHom D₁ D₂) : PriestleySpectrum D₂ →Co PriestleySpectrum D₁ where
+@[expose] def comap (f : BoundedLatticeHom D₁ D₂) :
+    PriestleySpectrum D₂ →Co PriestleySpectrum D₁ where
   toFun P :=
     { toPFilter := Order.IsPFilter.toPFilter <|
         Order.IsPFilter.of_def (F := {a : D₁ | f a ∈ P})
@@ -906,7 +909,7 @@ section PreorderEval
 variable {X Y : Type*} [Preorder X] [TopologicalSpace X] [Preorder Y] [TopologicalSpace Y]
 
 /-- Spatial evaluation map $x \mapsto \{U \in \mathsf{ClopUp}(X) \mid x \in U\}$. -/
-def evalPriestleySpectrum (x : X) : PriestleySpectrum (ClopenUpperSet X) where
+@[expose] def evalPriestleySpectrum (x : X) : PriestleySpectrum (ClopenUpperSet X) where
   toPFilter := Order.IsPFilter.toPFilter <|
     Order.IsPFilter.of_def (F := {U : ClopenUpperSet X | x ∈ U}) ⟨⊤, trivial⟩
       (fun U hU V hV ↦ ⟨U ⊓ V, ⟨hU, hV⟩, inf_le_left, inf_le_right⟩) (fun hUV hU ↦ hUV hU)
@@ -930,7 +933,7 @@ theorem continuous_evalPriestleySpectrum : Continuous (evalPriestleySpectrum (X 
   exact continuous_def.mpr fun u _ ↦ isOpen_preimage_bool_of_eq ht hf u
 
 /-- The spatial Priestley evaluation map bundled as a continuous monotone map. -/
-def evalPriestleyContinuousOrderHom : X →Co PriestleySpectrum (ClopenUpperSet X) :=
+@[expose] def evalPriestleyContinuousOrderHom : X →Co PriestleySpectrum (ClopenUpperSet X) :=
   ⟨⟨evalPriestleySpectrum, monotone_evalPriestleySpectrum⟩, continuous_evalPriestleySpectrum⟩
 @[simp, grind =] lemma evalPriestleyContinuousOrderHom_apply (x : X) :
     evalPriestleyContinuousOrderHom x = evalPriestleySpectrum x := rfl
@@ -981,14 +984,14 @@ theorem evalPriestleySpectrum_bijective [CompactSpace X] [PriestleySpace X] :
 
 variable (X) in
 /-- Spatial Priestley representation (order component). -/
-noncomputable def evalPriestleyOrderIso [CompactSpace X] [PriestleySpace X] :
+@[expose] noncomputable def evalPriestleyOrderIso [CompactSpace X] [PriestleySpace X] :
     X ≃o PriestleySpectrum (ClopenUpperSet X) where
   toEquiv := Equiv.ofBijective evalPriestleySpectrum evalPriestleySpectrum_bijective
   map_rel_iff' := evalPriestleySpectrum_le_iff
 
 variable (X) in
 /-- Spatial Priestley representation (topological component). -/
-noncomputable def evalPriestleyHomeomorph [CompactSpace X] [PriestleySpace X] :
+@[expose] noncomputable def evalPriestleyHomeomorph [CompactSpace X] [PriestleySpace X] :
     X ≃ₜ PriestleySpectrum (ClopenUpperSet X) where
   toEquiv := (evalPriestleyOrderIso X).toEquiv
   continuous_toFun := continuous_evalPriestleySpectrum
@@ -998,7 +1001,7 @@ noncomputable def evalPriestleyHomeomorph [CompactSpace X] [PriestleySpace X] :
 
 variable (X) in
 /-- Spatial Priestley representation: `X ≃ₑ PriestleySpectrum (ClopenUpperSet X)`. -/
-noncomputable def evalPriestleyIso [CompactSpace X] [PriestleySpace X] :
+@[expose] noncomputable def evalPriestleyIso [CompactSpace X] [PriestleySpace X] :
     X ≃ₑ PriestleySpectrum (ClopenUpperSet X) :=
   ⟨evalPriestleyOrderIso X, continuous_evalPriestleySpectrum,
     (evalPriestleyHomeomorph X).symm.continuous⟩
@@ -1029,7 +1032,7 @@ variable (X : Type*) [Preorder X] [TopologicalSpace X]
 /-- Contravariant arrow bijection between `X →Co Y` and
 `BoundedLatticeHom (ClopenUpperSet Y) (ClopenUpperSet X)` for any preordered topological space `X`
 and compact Priestley space `Y`. -/
-noncomputable def ClopenUpperSet.priestleyComapEquiv :
+@[expose] noncomputable def ClopenUpperSet.priestleyComapEquiv :
     (X →Co Y) ≃ BoundedLatticeHom (ClopenUpperSet Y) (ClopenUpperSet X) where
   toFun f := ClopenUpperSet.comap f
   invFun ψ := (evalPriestleyIso Y).symm.toEsakiaHom.toContinuousOrderHom.comp
@@ -1059,7 +1062,9 @@ section PriestleyCategory
 structure PriestleyCat where
   /-- The underlying compact partially ordered Priestley space. -/
   carrier : Type u
+  /-- Partial order on `carrier`. -/
   [partialOrder : PartialOrder carrier]
+  /-- Topology on `carrier`. -/
   [topSpace : TopologicalSpace carrier]
   [compactSpace : CompactSpace carrier]
   [priestleySpace : PriestleySpace carrier]
@@ -1119,7 +1124,7 @@ lemma hom_comp {X Y Z : PriestleyCat.{u}} (f : X ⟶ Y) (g : Y ⟶ Z) :
 instance instInhabited : Inhabited PriestleyCat.{u} := ⟨of PUnit⟩
 
 /-- Categorical isomorphism in `PriestleyCat.{u}` induced by an order-homeomorphism `X ≃ₑ Y`. -/
-def Iso.mk {X Y : PriestleyCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
+@[expose] def Iso.mk {X Y : PriestleyCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
   hom := ofHom e.toEsakiaHom.toContinuousOrderHom
   inv := ofHom e.symm.toEsakiaHom.toContinuousOrderHom
   hom_inv_id := ext fun x ↦ e.symm_apply_apply x; inv_hom_id := ext fun y ↦ e.apply_symm_apply y
@@ -1129,7 +1134,7 @@ def Iso.mk {X Y : PriestleyCat.{u}} (e : X ≃ₑ Y) : X ≅ Y where
     (Iso.mk e).inv = ofHom e.symm.toEsakiaHom.toContinuousOrderHom := rfl
 
 /-- Contravariant clopen-upset functor `PriestleyCat.{u} ⥤ BddDistLat.{u}ᵒᵖ`. -/
-def toBddDistLatOp : PriestleyCat.{u} ⥤ BddDistLat.{u}ᵒᵖ where
+@[expose] def toBddDistLatOp : PriestleyCat.{u} ⥤ BddDistLat.{u}ᵒᵖ where
   obj X := Opposite.op (BddDistLat.of (ClopenUpperSet X))
   map f := (BddDistLat.ofHom (ClopenUpperSet.comap f.hom)).op
   map_id _ := Quiver.Hom.unop_inj (BddDistLat.hom_ext ClopenUpperSet.comap_id)
@@ -1141,7 +1146,7 @@ def toBddDistLatOp : PriestleyCat.{u} ⥤ BddDistLat.{u}ᵒᵖ where
 end PriestleyCat
 
 /-- Contravariant Priestley-spectrum functor `BddDistLat.{u}ᵒᵖ ⥤ PriestleyCat.{u}`. -/
-noncomputable def BddDistLat.toPriestleyCat : BddDistLat.{u}ᵒᵖ ⥤ PriestleyCat.{u} where
+@[expose] noncomputable def BddDistLat.toPriestleyCat : BddDistLat.{u}ᵒᵖ ⥤ PriestleyCat.{u} where
   obj D := PriestleyCat.of (PriestleySpectrum D.unop)
   map f := PriestleyCat.ofHom (PriestleySpectrum.comap f.unop.hom)
   map_id _ := PriestleyCat.hom_ext PriestleySpectrum.comap_id

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Felipe Arenas-Uribe, Hasan A. Poonawala,
    Jesse B. Hoagg, "Geometric Conditions for Lossless Convexification in Linear Optimal Control
    with Discrete-Valued Inputs: Real-Time Implementation for Spacecraft Rendezvous",
-   arXiv:2511.07711 (v1), https://arxiv.org/abs/2511.07711v1. Original paper copyright (c) 2026
+   arXiv:2511.07711 (v3), https://arxiv.org/abs/2511.07711v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -26,7 +26,7 @@ import Mathlib.Tactic.Linter.Style
 # Definitions for Lossless Convexification with Discrete-Valued Inputs
 
 Core definitions, API lemmas, and normality predicates for the Lagrange-form and Mayer-form
-optimal control formulations in `main.tex` (`arXiv:2511.07711v1`):
+optimal control formulations in `main.tex` (`arXiv:2511.07711v3`):
 
 - **Cost functionals and epigraphs**: the $\ell^1$ norm `l1Norm` (reusing canonical
   `EuclideanSpace.l1Norm`), epigraph sets `epigraphSet`, and polyhedral convexity
@@ -51,7 +51,7 @@ optimal control formulations in `main.tex` (`arXiv:2511.07711v1`):
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2511.07711v1`, Sections 2–4):
+`main.tex` (`arXiv:2511.07711v3`, Sections 2–4):
 - Section 2: `minCost`, `maxCost`, `epigraphSet`,
   `IsPolyhedralConvexFun`, `relaxedAugmentedSet`,
   `AssumptionA1`, `l1Norm`.

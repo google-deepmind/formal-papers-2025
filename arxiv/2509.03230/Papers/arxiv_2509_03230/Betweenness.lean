@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Silvia Noschese, Lothar Reichel, "Network
-   connectivity analysis via shortest paths", arXiv:2509.03230 (v1),
+   connectivity analysis via shortest paths", arXiv:2509.03230 (v2),
    https://arxiv.org/abs/2509.03230. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ This module formalizes node betweenness centrality (Section 1, lines 207–210; 
 588–591), edge $K$-betweenness centrality $\hat{b}_{i,j}^{(K)}$ (Section 4, `\label{kb}` and
 `\label{ineq_he2}`, lines 593–625), and undirected edge-betweenness symmetry (Remark 5, lines
 875–883) of Silvia Noschese and Lothar Reichel, *"Network connectivity
-analysis via shortest paths"* (`arXiv:2509.03230v1`):
+analysis via shortest paths"* (`arXiv:2509.03230v2`):
 
 1. **Edge $K$-betweenness centrality and shortest-path decomposition**:
    `walkUsesArc`, `kShortestPathsThroughArc`, `edgeKBetweennessCentrality`,
@@ -43,7 +43,7 @@ analysis via shortest paths"* (`arXiv:2509.03230v1`):
 
 ## Source correspondence
 
-- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v1`):
+- `paperR5_after_galley_proof.tex` (`arXiv:2509.03230v2`):
   - Section 1 (lines 207–210) & Section 4 (lines 588–591): `walkUsesInteriorNode`,
     `kShortestPathsThroughNode`, `nodeKBetweennessCentrality`, `nodeBetweennessCentrality`,
     `kShortestPathsThroughNode_eq_mul`.

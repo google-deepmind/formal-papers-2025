@@ -22,7 +22,7 @@ import Mathlib.Probability.Independence.Integration
 This module derives the expected one-step squared-norm contraction bound for Algorithm 1 in
 Section 3.2 of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H.
 Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A
-Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean with standard axioms (followed by
+Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean with standard axioms (followed by
 `Papers.arxiv_2511_14048.StochasticConvergence`):
 
 - Combining `norm_algoStep_sub_sq_le` (`StochasticStep`), iterate-sample independence

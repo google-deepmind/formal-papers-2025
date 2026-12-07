@@ -31,7 +31,7 @@ of Barman and Mishra (`arXiv:2503.17529v1`).
 The spatial domain is a finite vertex set `V` equipped with symmetric nonnegative edge weights
 `w : V → V → ℝ` (`WeightedGraph.IsGraphWeight w`), whose discrete Laplacian operator
 `WeightedGraph.graphLaplacian w` satisfies
-`(Δ F)(x) = ∑ y : V, w x y * (F y - F x)` (matching eq. `\label{delta}` when `w x y = 0` for
+`(Δ F)(x) = ∑ y : V, w x y * (F y - F x)` (matching Eq. (1.1), `main.tex:110`, when `w x y = 0` for
 non-adjacent vertices).
 
 ## Main declarations
@@ -49,8 +49,8 @@ non-adjacent vertices).
   solution predicates for the full system and the reduced system obtained by `R = N - S - V - I`.
 - `Papers.arxiv_2503_17529.totalPop_eq_const`: exact per-node total population conservation
   `S x t + V x t + I x t + R x t = N` for all `x ∈ V` and `t ≥ 0` from initial condition
-  `\label{init}`, proved directly via the heat/damping ODE for `U(x, t) = S + V + I + R - N`
-  without invoking external citations.
+  Eq. (1.3) (`main.tex:126-131`), proved directly via the heat/damping ODE for
+  `U(x, t) = S + V + I + R - N` without invoking external citations.
 - `Papers.arxiv_2503_17529.nonneg_of_isFullSolution`,
   `Papers.arxiv_2503_17529.le_totalPop_of_isFullSolution`,
   `Papers.arxiv_2503_17529.strictPos_of_isReducedSolution`: forward invariance of the nonnegative
@@ -62,25 +62,27 @@ non-adjacent vertices).
 
 ## Source correspondence
 
-- `main.tex` (Section 1, Table `\label{tab:parameters}`, and Section 3 `\label{model_reduce}`):
-  - Eq. `\label{delta}`: `WeightedGraph.graphLaplacian`.
-  - Table `\label{tab:parameters}`: `Papers.arxiv_2503_17529.Params`.
-  - System `\label{model}` & `\label{init}`: `Papers.arxiv_2503_17529.IsFullSolution`.
-  - Section 1 conservation & nonnegativity/boundedness claims:
+- `main.tex` (Section 1, Table 1, and Section 2 Eq. (2.1)):
+  - Eq. (1.1) (`main.tex:110-112`): `WeightedGraph.graphLaplacian`.
+  - Table 1 (`main.tex:138-161`): `Papers.arxiv_2503_17529.Params`.
+  - System Eqs. (1.2)–(1.3) (`main.tex:114-131`): `Papers.arxiv_2503_17529.IsFullSolution`.
+  - Section 1 conservation & nonnegativity/boundedness claims (`main.tex:133`):
     `Papers.arxiv_2503_17529.totalPop_eq_const`,
     `Papers.arxiv_2503_17529.nonneg_of_isFullSolution`,
     `Papers.arxiv_2503_17529.le_totalPop_of_isFullSolution`.
-  - Reduced system `\label{model_reduce}` & equivalence:
+  - Reduced system Eq. (2.1) (`main.tex:297-305`) & equivalence:
     `Papers.arxiv_2503_17529.IsReducedSolution`,
     `Papers.arxiv_2503_17529.isReducedSolution_of_isFullSolution`,
     `Papers.arxiv_2503_17529.isFullSolution_of_isReducedSolution`.
 
 ## Formalization Notes
 
-None for the definitions and conservation/invariance properties in this module.
+`Params` preserves Table 1's `0 ≤ μ` (`main.tex:132, 149`); see `README.md#formalization-notes`
+for the positive-`μ` and nonempty-graph conditions required by downstream equilibrium and
+stability theorems.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set Topology WeightedGraph
 
@@ -88,8 +90,8 @@ namespace Papers.arxiv_2503_17529
 
 /-! ### 1. Model Parameters and State Spaces -/
 
-/-- Parameter structure for the networked SVIRS epidemic model (`\label{model}`,
-Table `\label{tab:parameters}`). -/
+/-- Parameter structure for the networked SVIRS epidemic model (Eq. (1.2), Table 1,
+`main.tex:114-161`). -/
 @[ext]
 structure Params where
   /-- Total population per node $N > 0$. -/
@@ -179,27 +181,29 @@ variable {V : Type*} [Fintype V]
 /-! ### 2. Networked SVIRS Right-Hand Sides and Solution Predicates -/
 
 /-- Right-hand side for `dS/dt(x, t)` in the full SVIRS system. -/
-noncomputable def rhsS (P : Params) (w : V → V → ℝ) (S V_ I R : V → ℝ) (x : V) : ℝ :=
+@[expose] noncomputable def rhsS (P : Params) (w : V → V → ℝ) (S V_ I R : V → ℝ) (x : V) :
+    ℝ :=
   P.ε * graphLaplacian w S x + P.μ * (1 - P.r) * P.N - (P.μ + P.p) * S x -
     P.β * S x * I x + P.ξ * V_ x + P.η * R x
 
 /-- Right-hand side for `dV/dt(x, t)` in the full SVIRS system. -/
-noncomputable def rhsV (P : Params) (w : V → V → ℝ) (S V_ I : V → ℝ) (x : V) : ℝ :=
+@[expose] noncomputable def rhsV (P : Params) (w : V → V → ℝ) (S V_ I : V → ℝ) (x : V) : ℝ :=
   P.ε * graphLaplacian w V_ x + P.μ * P.r * P.N + P.p * S x -
     P.β * P.σ * V_ x * I x - (P.μ + P.ξ) * V_ x
 
 /-- Right-hand side for `dI/dt(x, t)` in the full SVIRS system. -/
-noncomputable def rhsI (P : Params) (w : V → V → ℝ) (S V_ I : V → ℝ) (x : V) : ℝ :=
+@[expose] noncomputable def rhsI (P : Params) (w : V → V → ℝ) (S V_ I : V → ℝ) (x : V) : ℝ :=
   P.ε * graphLaplacian w I x + P.β * S x * I x + P.β * P.σ * V_ x * I x -
     (P.μ + P.γ) * I x
 
 /-- Right-hand side for `dR/dt(x, t)` in the full SVIRS system. -/
-noncomputable def rhsR (P : Params) (w : V → V → ℝ) (I R : V → ℝ) (x : V) : ℝ :=
+@[expose] noncomputable def rhsR (P : Params) (w : V → V → ℝ) (I R : V → ℝ) (x : V) : ℝ :=
   P.ε * graphLaplacian w R x + P.γ * I x - (P.μ + P.η) * R x
 
 /-- Right-hand side for `dS/dt(x, t)` in the reduced SVIRS system,
 obtained by substituting `R = N - S - V - I`. -/
-noncomputable def reducedRhsS (P : Params) (w : V → V → ℝ) (S V_ I : V → ℝ) (x : V) : ℝ :=
+@[expose] noncomputable def reducedRhsS (P : Params) (w : V → V → ℝ) (S V_ I : V → ℝ) (x : V) :
+    ℝ :=
   P.ε * graphLaplacian w S x + P.μ * (1 - P.r) * P.N - (P.μ + P.p) * S x -
     P.β * S x * I x + P.ξ * V_ x + P.η * (P.N - S x - V_ x - I x)
 
@@ -240,7 +244,7 @@ theorem rhs_sum_eq (P : Params) (w : V → V → ℝ) (S V_ I R : V → ℝ) (x 
 
 /-- A global forward solution `(S, V, I, R) : V → ℝ → ℝ` to the full networked SVIRS ODE system
 on `[0, ∞)` (differentiable on `[0, ∞)` in time at every node `x`). -/
-def IsFullSolution (P : Params) (w : V → V → ℝ)
+@[expose] def IsFullSolution (P : Params) (w : V → V → ℝ)
     (S V_ I R : V → ℝ → ℝ) : Prop :=
   ∀ t ≥ 0, ∀ x : V,
     HasDerivAt (S x) (rhsS P w (fun y ↦ S y t) (fun y ↦ V_ y t) (fun y ↦ I y t)
@@ -260,7 +264,7 @@ lemma isFullSolution_def (P : Params) (w : V → V → ℝ) (S V_ I R : V → �
 
 /-- A global forward solution `(S, V, I) : V → ℝ → ℝ` to the reduced networked SVIRS ODE system
 on `[0, ∞)`. -/
-def IsReducedSolution (P : Params) (w : V → V → ℝ)
+@[expose] def IsReducedSolution (P : Params) (w : V → V → ℝ)
     (S V_ I : V → ℝ → ℝ) : Prop :=
   ∀ t ≥ 0, ∀ x : V,
     HasDerivAt (S x) (reducedRhsS P w (fun y ↦ S y t) (fun y ↦ V_ y t) (fun y ↦ I y t) x) t ∧

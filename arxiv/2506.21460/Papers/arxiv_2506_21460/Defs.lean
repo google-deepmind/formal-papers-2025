@@ -22,7 +22,7 @@ excess risks (including the empirical probability measure $\mathbb{P}_n$ special
 optimism, penalized, extended-real indicator, and constrained least-squares $M$-estimators,
 compact-set minimizer existence, firm non-expansiveness, and equispaced-grid $q$-variation,
 Tikhonov, and total-variation penalties from Martin J. Wainwright, *"Wild refitting for black box
-prediction"* (`arXiv:2506.21460v1`).
+prediction"* (`arXiv:2506.21460v2`).
 
 ## Main declarations
 
@@ -93,7 +93,7 @@ prediction"* (`arXiv:2506.21460v1`).
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 1: general squared-error risk and population excess risk
     over a covariate-response distribution and its $L^2$ orthogonality identity and
     non-negativity.

@@ -33,27 +33,36 @@ standard axioms.
   for strongly monotone finite-sum composite variational inequalities.
 * `Papers.arxiv_2509_04133.tikhonov_rrVR_monotone_convergence`,
   `Papers.arxiv_2509_04133.tikhonov_soVR_monotone_convergence`,
+  `Papers.arxiv_2509_04133.tikhonov_vr_monotone_complexity_general`,
   `Papers.arxiv_2509_04133.tikhonov_vr_monotone_complexity`: Tikhonov regularization reduction for
-  monotone operators yielding $\widetilde{\mathcal{O}}(n L^2 R^2 / \varepsilon^2)$ total steps.
+  monotone operators yielding $\widetilde{\mathcal{O}}(n (1 + LR/\varepsilon)^2)$ for all
+  $\varepsilon > 0$ and $\widetilde{\mathcal{O}}(n L^2 R^2 / \varepsilon^2)$ for
+  $\varepsilon \le L R$.
 
 ## Source correspondence
 
 Read against `brainlab.tex` (`arXiv:2509.04133`):
 
-* `\label{cor:proxegvr}` (lines 315–322, 822–829): `vrStepOracleCalls`,
+* Corollary 2 (`brainlab.tex:315–322, 822–829`): `vrStepOracleCalls`,
   `pmfExpect_vrStepOracleCalls`, `pmfExpect_vrStepOracleCalls_inv`, `rrVR_iteration_complexity`,
   `soVR_iteration_complexity`, `vr_complexity_ceil`.
-* `\label{rem:egvr}` (lines 324–326): `tikhonov_rrVR_monotone_convergence`,
-  `tikhonov_soVR_monotone_convergence`, `tikhonov_vr_monotone_complexity`.
+* Remark 2 (`brainlab.tex:324–326`): `tikhonov_rrVR_monotone_convergence`,
+  `tikhonov_soVR_monotone_convergence`, `tikhonov_vr_monotone_complexity_general`,
+  `tikhonov_vr_monotone_complexity`.
 
 ## Formalization Notes
 
-* `\label{cor:proxegvr}` (lines 315–322, 822–829) inherits the parameter coupling
-  $\alpha = 1 - p = 1 - 1 / n$ ($n \ge 2$) from `\label{th:proxegvr}`; see
+* Corollary 2 (`brainlab.tex:315–322, 822–829`) inherits the parameter coupling
+  $\alpha = 1 - p = 1 - 1 / n$ ($n \ge 2$) from Theorem 2 (`brainlab.tex:306–313`); see
   `Papers/arxiv_2509_04133/VarianceReduction.lean` and `README.md#formalization-notes`.
+* Remark 2 (`brainlab.tex:324–326`) states $\widetilde{\mathcal{O}}(n L^2 / \varepsilon^2)$ in the
+  small-accuracy regime $\varepsilon \le L R$ (`tikhonov_vr_monotone_complexity`, which assumes
+  `ε ≤ L * R` so that $(L + \varepsilon / R)^2 \le 4 L^2$). The unrestricted version
+  `tikhonov_vr_monotone_complexity_general` removes `ε ≤ L * R` by retaining the exact factor
+  $(L + \varepsilon / R)^2 / (\varepsilon / R)^2$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,7 +77,7 @@ section ComplexityAndTikhonov
 
 /-- Component-operator oracle calls performed at one variance-reduced extragradient iteration:
 `2` evaluations for `F_i(z^{t+1/2}) - F_i(ω)` plus `n` evaluations on `coin = true`. -/
-def vrStepOracleCalls (n : ℕ) (coin : Bool) : ℝ := if coin then 2 + (n : ℝ) else 2
+@[expose] def vrStepOracleCalls (n : ℕ) (coin : Bool) : ℝ := if coin then 2 + (n : ℝ) else 2
 /-- Defining formula for `vrStepOracleCalls`. -/
 theorem vrStepOracleCalls_def (n : ℕ) (coin : Bool) :
     vrStepOracleCalls n coin = if coin then 2 + (n : ℝ) else 2 := rfl
@@ -346,14 +355,14 @@ theorem tikhonov_soVR_monotone_convergence {n : ℕ} {F : Fin n → H → H} {g 
   exact ⟨zMu, ⟨hzMu, hpot_le, dist_expect_of_pot_expect _ _ (by linarith [sq_nonneg ‖zMu - z₀‖])
     hpot_le⟩, fun z hz ↦ hzMu_uniq z hz.1⟩
 
-/-- Explicit $\widetilde{\mathcal{O}}(n L^2 / \varepsilon^2)$ complexity bound for monotone
-operators via Tikhonov regularization with `μ = ε / R` (`0 < ε ≤ L * R`). -/
-theorem tikhonov_vr_monotone_complexity {n : ℕ} {F : Fin n → H → H} {g : H → EReal}
+/-- Unrestricted monotone Tikhonov-regularized VR complexity bound valid for all `0 < ε`
+(without requiring `ε ≤ L * R`). -/
+theorem tikhonov_vr_monotone_complexity_general {n : ℕ} {F : Fin n → H → H} {g : H → EReal}
     {L R ε : ℝ} {z₀ zStar : H} (hn : 2 ≤ n) (hL_pos : 0 < L) (hL : IsComponentLipschitz F L)
-    (hmono : IsComponentMonotone F) (hR : 0 < R) (hε : 0 < ε) (hε_le : ε ≤ L * R)
+    (hmono : IsComponentMonotone F) (hR : 0 < R) (hε : 0 < ε)
     (hproper : TauCeti.IsProper g) (hconv : Convex ℝ {p : H × ℝ | g p.1 ≤ p.2})
     (hlsc : LowerSemicontinuous g) (hzStar : IsCompositeVISol (finiteSumOp F) g zStar)
-    (S : ℕ) (hT : 96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) *
+    (S : ℕ) (hT : 24 * (n : ℝ) * ((L + ε / R) ^ 2 / (ε / R) ^ 2) *
       Real.log (4 * ‖z₀ - zStar‖ ^ 2 / ε) ≤ (S * n : ℝ)) :
     let μ : ℝ := ε / R
     let Fμ : Fin n → H → H := fun i ↦ tikhonovOp (F i) μ z₀
@@ -375,7 +384,6 @@ theorem tikhonov_vr_monotone_complexity {n : ℕ} {F : Fin n → H → H} {g : H
   have hn_pos_r : (0 : ℝ) < n := Nat.cast_pos.2 hn_pos
   set μ : ℝ := ε / R
   have hμ_pos : 0 < μ := div_pos hε hR
-  have hμ_le_L : μ ≤ L := (div_le_iff₀ hR).2 hε_le
   set γ : ℝ := μ / (6 * (n : ℝ) * (L + μ) ^ 2)
   have hγ_pos : 0 < γ := by positivity
   have hγ_eq : γ = (1 - (1 - (n : ℝ)⁻¹)) * μ / (6 * (L + μ) ^ 2) := by
@@ -418,34 +426,69 @@ theorem tikhonov_vr_monotone_complexity {n : ℕ} {F : Fin n → H → H} {g : H
         _ ≤ 1 * V₀ := mul_le_mul_of_nonneg_right hpow_le hV_nn
         _ = V₀ := one_mul V₀
         _ ≤ ε' := hV_le
-    · have hlog_pos : 0 < Real.log (V₀ / ε') := Real.log_pos ((one_lt_div hε').2 hV_gt)
-      have hratio : V₀ / ε' = 4 * ‖z₀ - zStar‖ ^ 2 / ε := by
+    · have hratio : V₀ / ε' = 4 * ‖z₀ - zStar‖ ^ 2 / ε := by
         simp only [V₀, ε']; field_simp [hε.ne']; ring
-      have hc_inv_le : (γ * μ / 4)⁻¹ ≤ 96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) := by
-        have h1 : (γ * μ / 4)⁻¹ = 24 * (n : ℝ) * ((L + μ) ^ 2 / μ ^ 2) := by
-          simp only [γ]; field_simp [hμ_pos.ne', (add_pos hL_pos hμ_pos).ne', hn_pos_r.ne']; ring
-        have hsq4 : (L + μ) ^ 2 ≤ 4 * L ^ 2 := by
-          calc (L + μ) ^ 2 ≤ (2 * L) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
-            _ = 4 * L ^ 2 := by ring
-        have hmu_sq : 4 * L ^ 2 / μ ^ 2 = 4 * (L ^ 2 * R ^ 2 / ε ^ 2) := by
-          simp only [μ]; field_simp [hε.ne', hR.ne']
-        rw [h1]
-        calc 24 * (n : ℝ) * ((L + μ) ^ 2 / μ ^ 2)
-            ≤ 24 * (n : ℝ) * (4 * L ^ 2 / μ ^ 2) := by gcongr
-          _ = 96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) := by rw [hmu_sq]; ring
+      have hc_inv_eq : (γ * μ / 4)⁻¹ = 24 * (n : ℝ) * ((L + ε / R) ^ 2 / (ε / R) ^ 2) := by
+        simp only [γ, μ]
+        field_simp [hε.ne', hR.ne', (add_pos hL_pos hμ_pos).ne', hn_pos_r.ne']; ring
       have hstep : (γ * μ / 4)⁻¹ * Real.log (V₀ / ε') ≤ ((S * n : ℕ) : ℝ) := by
-        rw [Nat.cast_mul]
-        calc (γ * μ / 4)⁻¹ * Real.log (V₀ / ε')
-            ≤ 96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) * Real.log (V₀ / ε') :=
-              mul_le_mul_of_nonneg_right hc_inv_le hlog_pos.le
-          _ = 96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) * Real.log (4 * ‖z₀ - zStar‖ ^ 2 / ε) := by
-              rw [hratio]
-          _ ≤ (S * n : ℝ) := hT
+        rw [Nat.cast_mul, hc_inv_eq, hratio]; exact hT
       have hpow := pow_one_sub_mul_le_eps hc_pos hc_le hε' (by positivity : 0 ≤ V₀) hstep
       calc 2 * (1 - γ * μ / 4) ^ (S * n) * ‖z₀ - zStar‖ ^ 2
           = (1 - γ * μ / 4) ^ (S * n) * V₀ := by simp only [V₀]; ring
         _ ≤ ε' := hpow
   exact ⟨zMu', hzMu', hres, hrr_pot.trans htarget, hso_pot.trans htarget⟩
+
+/-- Explicit $\widetilde{\mathcal{O}}(n L^2 / \varepsilon^2)$ complexity bound for monotone
+operators via Tikhonov regularization with `μ = ε / R` in the small-accuracy regime
+`0 < ε ≤ L * R`. -/
+theorem tikhonov_vr_monotone_complexity {n : ℕ} {F : Fin n → H → H} {g : H → EReal}
+    {L R ε : ℝ} {z₀ zStar : H} (hn : 2 ≤ n) (hL_pos : 0 < L) (hL : IsComponentLipschitz F L)
+    (hmono : IsComponentMonotone F) (hR : 0 < R) (hε : 0 < ε) (hε_le : ε ≤ L * R)
+    (hproper : TauCeti.IsProper g) (hconv : Convex ℝ {p : H × ℝ | g p.1 ≤ p.2})
+    (hlsc : LowerSemicontinuous g) (hzStar : IsCompositeVISol (finiteSumOp F) g zStar)
+    (S : ℕ) (hT : 96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) *
+      Real.log (4 * ‖z₀ - zStar‖ ^ 2 / ε) ≤ (S * n : ℝ)) :
+    let μ : ℝ := ε / R
+    let Fμ : Fin n → H → H := fun i ↦ tikhonovOp (F i) μ z₀
+    let γ : ℝ := μ / (6 * (n : ℝ) * (L + μ) ^ 2)
+    ∃ zMu : H, IsCompositeVISol (tikhonovOp (finiteSumOp F) μ z₀) g zMu ∧
+      (∀ u : H, g u ≠ ⊥ → g u ≠ ⊤ →
+        ⟪finiteSumOp F zMu, zMu - u⟫_ℝ + (g zMu).toReal - (g u).toReal ≤
+          (ε / (2 * R)) * ‖u - z₀‖ ^ 2) ∧
+      pmfExpect (rrVRSamplePMF n (n : ℝ)⁻¹ (by positivity)
+          (inv_le_one_of_one_le₀ (by exact_mod_cast Nat.one_le_of_lt hn)) S)
+          (fun ωs ↦ vrPotential zMu (rrVRRunDet Fμ g γ (1 - (n : ℝ)⁻¹) S ωs (z₀, z₀))) ≤
+        ε / 2 ∧
+      pmfExpect (soVRSamplePMF n (n : ℝ)⁻¹ (by positivity)
+          (inv_le_one_of_one_le₀ (by exact_mod_cast Nat.one_le_of_lt hn)) S)
+          (fun ωs ↦ vrPotential zMu (soVRRunDet Fμ g γ (1 - (n : ℝ)⁻¹) S ωs (z₀, z₀))) ≤
+        ε / 2 := by
+  have hT_gen : 24 * (n : ℝ) * ((L + ε / R) ^ 2 / (ε / R) ^ 2) *
+      Real.log (4 * ‖z₀ - zStar‖ ^ 2 / ε) ≤ (S * n : ℝ) := by
+    rcases le_or_gt (4 * ‖z₀ - zStar‖ ^ 2 / ε) 1 with hratio | hratio
+    · have hlog_le : Real.log (4 * ‖z₀ - zStar‖ ^ 2 / ε) ≤ 0 := by
+        rcases eq_or_lt_of_le (show 0 ≤ 4 * ‖z₀ - zStar‖ ^ 2 / ε by positivity) with h0 | hpos
+        · rw [← h0, Real.log_zero]
+        · exact Real.log_nonpos hpos.le hratio
+      have hcoef_nn : 0 ≤ 24 * (n : ℝ) * ((L + ε / R) ^ 2 / (ε / R) ^ 2) := by positivity
+      have hSn_nn : (0 : ℝ) ≤ S * n := by positivity
+      exact (mul_nonpos_of_nonneg_of_nonpos hcoef_nn hlog_le).trans hSn_nn
+    · have hlog_pos : 0 < Real.log (4 * ‖z₀ - zStar‖ ^ 2 / ε) := Real.log_pos hratio
+      have hμ_le_L : ε / R ≤ L := (div_le_iff₀ hR).2 hε_le
+      have hsq4 : (L + ε / R) ^ 2 ≤ 4 * L ^ 2 := by
+        calc (L + ε / R) ^ 2 ≤ (2 * L) ^ 2 := pow_le_pow_left₀ (by positivity) (by linarith) 2
+          _ = 4 * L ^ 2 := by ring
+      have hmu_sq : 4 * L ^ 2 / (ε / R) ^ 2 = 4 * (L ^ 2 * R ^ 2 / ε ^ 2) := by
+        field_simp [hε.ne', hR.ne']
+      have hcoef : 24 * (n : ℝ) * ((L + ε / R) ^ 2 / (ε / R) ^ 2) ≤
+          96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) := by
+        calc 24 * (n : ℝ) * ((L + ε / R) ^ 2 / (ε / R) ^ 2)
+            ≤ 24 * (n : ℝ) * (4 * L ^ 2 / (ε / R) ^ 2) := by gcongr
+          _ = 96 * (n : ℝ) * (L ^ 2 * R ^ 2 / ε ^ 2) := by rw [hmu_sq]; ring
+      exact (mul_le_mul_of_nonneg_right hcoef hlog_pos.le).trans hT
+  exact tikhonov_vr_monotone_complexity_general hn hL_pos hL hmono hR hε hproper hconv hlsc
+    hzStar S hT_gen
 
 end ComplexityAndTikhonov
 

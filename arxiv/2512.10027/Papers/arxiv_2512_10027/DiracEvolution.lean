@@ -55,9 +55,7 @@ identities and moment ODE differentiation along global solutions under standard 
 
 ## Source correspondence
 
-- `main.tex`, Sections 2.2–2.3 (`\eqref{eq:integrodiff}`,
-  Theorem 1 `\label{Th:wellpos}`), Section 3 (`\label{sec:transitions}`), and Appendix B
-  (`\label{app:asymp}`).
+- `main.tex`, Sections 2.2–2.3 (Equation (1), Theorem 1), Section 3, and Appendix B.
 - For singular Dirac transition kernels $T_{hk}^i(x, y, u) = \delta_{\phi_{hk}(x, y) - u}$,
   well-posedness in the Banach state space $\mathbf{X} = \bigoplus_{i=1}^n L^1(D_i)$ requires that
   each active transition map $\phi_{hk}$ be nonsingular (`QuasiMeasurePreserving`) from

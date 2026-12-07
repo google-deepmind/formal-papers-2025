@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2511.21466v1`: Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based Optimization
+# Formalization of `arXiv:2511.21466v3`: Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based Optimization
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All formalization notes below refer strictly to the compiled text of `main.tex` in `arXiv:2511.21466v1` (lines 1–688, stopping at `\end{document}`). All Lean results and counterexamples cited below are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+All formalization notes below refer strictly to the compiled text of `main.tex` in `arXiv:2511.21466v3` (lines 1–688, stopping at `\end{document}`). All Lean results and counterexamples cited below are verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 
 ### 1. Section 5.1, Proposition 2 (`main.tex` lines 429–443; proof lines 445–479)
 
-- **Source location**: Section 5.1 (*The infinite width model ($M \to \infty$)*), Proposition 2 (`main.tex`, lines 429–443), referencing Eq. (32) (`main.tex` line 388), in `arXiv:2511.21466v1`.
+- **Source location**: Section 5.1 (*The infinite width model ($M \to \infty$)*), Proposition 2 (`main.tex`, lines 429–443), referencing Eq. (32) (`main.tex` line 388), in `arXiv:2511.21466v3`.
 - **Statement in the paper**: Proposition 2 states that given $N$ uniform $M$-atom empirical measures
   $$\hat{\mu}_n = \frac{1}{M}\sum_{i=1}^{M}\delta(x - \bm{x}_{n,i}) \in \mathcal{P}_2(\mathbb{R}^d), \qquad n = 1, \dots, N,$$
   the quadratic Wasserstein barycenter $\bar{\mu}$ in Eq. (32) is given by a uniform $M$-atom empirical measure
@@ -34,16 +36,16 @@ All formalization notes below refer strictly to the compiled text of `main.tex` 
 - **Title**: *Mean-Field Model for Two-Layer Neural Networks Trained with Consensus-Based Optimization*
 - **Author(s)**: William De Deyn, Michael Herty, Giovanni Samaey
 - **Copyright**: Copyright © 2026 William De Deyn, Michael Herty, Giovanni Samaey (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.21466 (`arXiv:2511.21466v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2511.21466 (`arXiv:2511.21466v3`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This repository formalizes the mathematical definitions, algorithms, inequalities, propositions, and mean-field analyses of **Sections 1–3 and 5.1–5.3** of `arXiv:2511.21466v1` (`main.tex`, compiled lines 1–688 up to `\end{document}`). All Lean 4 declarations reside inside `namespace Papers.arxiv_2511_21466`, build over canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s or custom axioms.
+This repository formalizes the mathematical definitions, algorithms, inequalities, propositions, and mean-field analyses of **Sections 1–3 and 5.1–5.3** of `arXiv:2511.21466v3` (`main.tex`, compiled lines 1–688 up to `\end{document}`). All Lean 4 declarations reside inside `namespace Papers.arxiv_2511_21466`, build over canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, and are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s or custom axioms.
 
-- **Exact formalized version**: `arXiv:2511.21466v1` (`v1`).
+- **Exact formalized version**: `arXiv:2511.21466v3` (`v1`).
 - **Source discrepancy and repairs**: The unrestricted empirical Wasserstein barycenter statement in Section 5.1, Proposition 2 fails for $N \ge 3$ and $d \ge 2$; `EmpiricalBarycenterCounterexample.lean` proves an explicit $N = 3, M = 3, d = 3$ counterexample, and `EmpiricalBarycenterRepairs.lean` proves three sharp amended theorems (restricted $M$-atom optimization, unrestricted $N = 2$, and unrestricted $d = 1$). See `## Formalization Notes` for details.
 - **Empirical experiments omitted**: Numerical benchmark runs, training datasets, and simulation plots in Section 4 (Examples 1–3: Sine, MNIST, and Multi-Task Sine) and the empirical PyTorch curves in Section 5.3 (Example 4, Figures 8–9) are outside formalization scope; Section 5.3's discrete empirical OT-CBO update equations, permutation optimal-transport coupling equivalence, noisy variance floor, and geometric noise-schedule convergence are formalized in `DiscreteOptimalTransportCBO.lean`.
 

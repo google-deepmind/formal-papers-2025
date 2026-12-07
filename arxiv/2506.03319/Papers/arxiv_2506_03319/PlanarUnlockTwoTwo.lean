@@ -17,8 +17,8 @@ import Mathlib.Data.Finset.Card
 /-!
 # Unlocking Pairs of $2$-Classes of Size at Least `5`: $(2,2)$-Clean Activation
 
-This module formalizes the $(2,2)$-clean half of Lemma `\label{lem:locked_classes3}` in Section 3.5
-(`\label{sec:weaklyclean}`) of Nicolas Bousquet and Daniel W. Cranston, *A Linear Kernel for
+This module formalizes the $(2,2)$-clean half of Lemma 31 in Section 3.5 of Nicolas Bousquet and
+Daniel W. Cranston, *A Linear Kernel for
 Independent Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`), handling both disjoint
 and overlapping configurations between the cleared size-`≥ 5` pair `(Y_A, Y_B)` and the locked
 $(2,2)$-clean witness pair `(Y_C, Y_{C'})` (via `lem_deletion2perclass_upd_a` when
@@ -641,7 +641,7 @@ private lemma activate_twoTwo_case1_shared_j1 {G : SimpleGraph V} [DecidableRel 
         · simp only [ne_eq, hw1, hw2]; clear * - hw1 hw2; tauto
     exact hreach2.trans (hsdiff_fin ▸ hret)
 
-/-- Phase 3 activation for $(2,2)$-clean independent sets in Lemma `\label{lem:locked_classes3}`:
+/-- Phase 3 activation for $(2,2)$-clean independent sets in Lemma 31:
 if both witness classes `Y_C, Y_{C'}` (sharing key vertex `x_sh`) are locked in `I_s` and some
 $2$-class of size at least `5` sharing a key vertex with another $2$-class of size at least `5` can
 be unlocked from `I_s`, then `I_s` reconfigures to `(I_s.erase j₁).erase j₂ ∪ {i₁, i₂}`. -/

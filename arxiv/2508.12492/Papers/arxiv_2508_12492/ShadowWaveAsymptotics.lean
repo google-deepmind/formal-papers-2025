@@ -35,7 +35,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 Formalizes global Taylor remainder bounds on compactly supported test functions, core/exterior
 spacetime integral splitting across `‖x‖ = ε t`, `IsLocallyUniformlyBigO` combinators, and the
 master weak mass residual asymptotic expansion from Section 2 of Nedeljkov and Ružičić
-(`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` lines 238–346):
+(`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` lines 238–346):
 
 1. **Test-function Taylor bounds, asymptotic combinators, and cone splitting**:
    - `exists_testFunction_taylor_bounds`, `isBigO_nhdsGT_id_of_Ioo`,
@@ -70,7 +70,7 @@ Corresponds to `Gravitational_collapse_HE_v2.tex` Section 2:
 
 ## Formalization Notes
 
-In `arXiv:2508.12492v2` Section 2 (`\label{thm:sdw}` and `\label{thm:sdw0}`, lines 330–332,
+In `arXiv:2508.12492v1` Section 2 (`\label{thm:sdw}` and `\label{thm:sdw0}`, lines 330–332,
 489–492, and 542–545), for `ν = 1` the core convective term is integrated by parts as if
 `u_ε(t) ω(x)` had zero spatial divergence, omitting `div(ω) = 2 / ‖x‖` whose core ball integral
 cancels the boundary flux `-4 π t² α(t) β(t)`. As proved in `weakMassResidual_asymptotic` (and

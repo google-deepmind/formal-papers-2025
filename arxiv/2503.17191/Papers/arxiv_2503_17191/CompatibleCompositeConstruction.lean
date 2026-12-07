@@ -41,7 +41,7 @@ and Stefania Damato, *"Distributive Laws of Monadic Containers"* (`arXiv:2503.17
     `compOfDistrLaw_middle_shape`, `compOfDistrLaw_middle_pos_1`, `compOfDistrLaw_middle_pos_2`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_17191
 
@@ -71,9 +71,9 @@ private lemma right_unit_pos_of_eq {C : PFunctor.{uA₁, uB₁}} (M : MonadicCon
 lemma compOfDistrLaw_left_unit_shape {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) (x : (C_S.comp C_T).A) :
-    compOfDistrLaw_σ d ⟨M_S.ι, fun _ ↦ M_T.ι⟩ (fun _ ↦ x) = x := by
+    compOfDistrLawSigma d ⟨M_S.ι, fun _ ↦ M_T.ι⟩ (fun _ ↦ x) = x := by
   obtain ⟨s, f⟩ := x
-  simp only [compOfDistrLaw_σ_apply]
+  simp only [compOfDistrLawSigma_apply]
   have hs : M_S.σ M_S.ι (fun _ ↦ d.u₁ M_T.ι (fun _ ↦ s)) = s := by
     have hfun : (fun _ : C_S.B M_S.ι ↦ d.u₁ M_T.ι (fun _ ↦ s)) = fun _ ↦ s :=
       funext fun _ ↦ d.unit_ιS_s₁ s
@@ -102,10 +102,10 @@ lemma compOfDistrLaw_left_unit_shape {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFun
 lemma compOfDistrLaw_left_unit_pos {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) {x : (C_S.comp C_T).A}
-    (pq : (C_S.comp C_T).B (compOfDistrLaw_σ d ⟨M_S.ι, fun _ ↦ M_T.ι⟩ (fun _ ↦ x))) :
-    (compOfDistrLaw_pr d pq).2 ≍ pq := by
+    (pq : (C_S.comp C_T).B (compOfDistrLawSigma d ⟨M_S.ι, fun _ ↦ M_T.ι⟩ (fun _ ↦ x))) :
+    (compOfDistrLawPr d pq).2 ≍ pq := by
   obtain ⟨s, f⟩ := x
-  simp only [compOfDistrLaw_pr_apply]
+  simp only [compOfDistrLawPr_apply]
   have hs : M_S.σ M_S.ι (fun _ ↦ d.u₁ M_T.ι (fun _ ↦ s)) = s := by
     have hfun : (fun _ : C_S.B M_S.ι ↦ d.u₁ M_T.ι (fun _ ↦ s)) = fun _ ↦ s :=
       funext fun _ ↦ d.unit_ιS_s₁ s
@@ -151,9 +151,9 @@ lemma compOfDistrLaw_left_unit_pos {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunct
 lemma compOfDistrLaw_right_unit_shape {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) (x : (C_S.comp C_T).A) :
-    compOfDistrLaw_σ d x (fun _ ↦ ⟨M_S.ι, fun _ ↦ M_T.ι⟩) = x := by
+    compOfDistrLawSigma d x (fun _ ↦ ⟨M_S.ι, fun _ ↦ M_T.ι⟩) = x := by
   obtain ⟨s, f⟩ := x
-  simp only [compOfDistrLaw_σ_apply]
+  simp only [compOfDistrLawSigma_apply]
   have hs : M_S.σ s (fun p ↦ d.u₁ (f p) (fun _ ↦ M_S.ι)) = s := by
     have hfun : (fun p ↦ d.u₁ (f p) (fun _ ↦ M_S.ι)) = fun _ ↦ M_S.ι :=
       funext fun p ↦ d.unit_ιT_s₁ (f p)
@@ -170,10 +170,10 @@ lemma compOfDistrLaw_right_unit_shape {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFu
 lemma compOfDistrLaw_right_unit_pos {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) {x : (C_S.comp C_T).A}
-    (pq : (C_S.comp C_T).B (compOfDistrLaw_σ d x (fun _ ↦ ⟨M_S.ι, fun _ ↦ M_T.ι⟩))) :
-    (compOfDistrLaw_pr d pq).1 ≍ pq := by
+    (pq : (C_S.comp C_T).B (compOfDistrLawSigma d x (fun _ ↦ ⟨M_S.ι, fun _ ↦ M_T.ι⟩))) :
+    (compOfDistrLawPr d pq).1 ≍ pq := by
   obtain ⟨s, f⟩ := x
-  simp only [compOfDistrLaw_pr_apply]
+  simp only [compOfDistrLawPr_apply]
   have hs : M_S.σ s (fun p ↦ d.u₁ (f p) (fun _ ↦ M_S.ι)) = s := by
     have hfun : (fun p ↦ d.u₁ (f p) (fun _ ↦ M_S.ι)) = fun _ ↦ M_S.ι :=
       funext fun p ↦ d.unit_ιT_s₁ (f p)
@@ -208,8 +208,8 @@ lemma compOfDistrLaw_inl_map_σ {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) (s : C_S.A) (g : C_S.B s → C_S.A) :
     (⟨M_S.σ s g, fun _ ↦ M_T.ι⟩ : (C_S.comp C_T).A) =
-      compOfDistrLaw_σ d ⟨s, fun _ ↦ M_T.ι⟩ (fun pq ↦ ⟨g pq.1, fun _ ↦ M_T.ι⟩) := by
-  simp only [compOfDistrLaw_σ_apply]
+      compOfDistrLawSigma d ⟨s, fun _ ↦ M_T.ι⟩ (fun pq ↦ ⟨g pq.1, fun _ ↦ M_T.ι⟩) := by
+  simp only [compOfDistrLawSigma_apply]
   have hs : M_S.σ s g = M_S.σ s (fun p ↦ d.u₁ M_T.ι (fun _ ↦ g p)) := by
     congr 1
     funext p
@@ -225,7 +225,7 @@ lemma compOfDistrLaw_inl_map_pr_1 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
     (d : MonadicDistributiveLaw M_T M_S) {s : C_S.A} {g : C_S.B s → C_S.A}
     (q : (C_S.comp C_T).B ⟨M_S.σ s g, fun _ ↦ M_T.ι⟩) :
     (M_S.pr q.1).1 =
-      (compOfDistrLaw_pr d (compOfDistrLaw_inl_map_σ d s g ▸ q)).1.1 := by
+      (compOfDistrLawPr d (compOfDistrLaw_inl_map_σ d s g ▸ q)).1.1 := by
   let q' := compOfDistrLaw_inl_map_σ d s g ▸ q
   have hq : q ≍ q' := (MonadicContainer.eqRec_heq (C := C_S.comp C_T)
     (compOfDistrLaw_inl_map_σ d s g) q).symm
@@ -241,10 +241,10 @@ lemma compOfDistrLaw_inl_map_pr_2 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
     (d : MonadicDistributiveLaw M_T M_S) {s : C_S.A} {g : C_S.B s → C_S.A}
     (q : (C_S.comp C_T).B ⟨M_S.σ s g, fun _ ↦ M_T.ι⟩) :
     (M_S.pr q.1).2 ≍
-      (compOfDistrLaw_pr d (compOfDistrLaw_inl_map_σ d s g ▸ q)).2.1 := by
+      (compOfDistrLawPr d (compOfDistrLaw_inl_map_σ d s g ▸ q)).2.1 := by
   let q' := compOfDistrLaw_inl_map_σ d s g ▸ q
-  change (M_S.pr q.1).2 ≍ (compOfDistrLaw_pr d q').2.1
-  rw [compOfDistrLaw_pr_apply]
+  change (M_S.pr q.1).2 ≍ (compOfDistrLawPr d q').2.1
+  rw [compOfDistrLawPr_apply]
   dsimp only
   have hq : q ≍ q' := (MonadicContainer.eqRec_heq (C := C_S.comp C_T)
     (compOfDistrLaw_inl_map_σ d s g) q).symm
@@ -259,8 +259,8 @@ lemma compOfDistrLaw_inr_map_σ {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) (t : C_T.A) (g : C_T.B t → C_T.A) :
     (⟨M_S.ι, fun _ ↦ M_T.σ t g⟩ : (C_S.comp C_T).A) =
-      compOfDistrLaw_σ d ⟨M_S.ι, fun _ ↦ t⟩ (fun pq ↦ ⟨M_S.ι, fun _ ↦ g pq.2⟩) := by
-  simp only [compOfDistrLaw_σ_apply]
+      compOfDistrLawSigma d ⟨M_S.ι, fun _ ↦ t⟩ (fun pq ↦ ⟨M_S.ι, fun _ ↦ g pq.2⟩) := by
+  simp only [compOfDistrLawSigma_apply]
   have hs : M_S.ι = M_S.σ M_S.ι (fun _ ↦ d.u₁ t (fun _ ↦ M_S.ι)) := by
     have hfun : (fun _ : C_S.B M_S.ι ↦ d.u₁ t (fun _ ↦ M_S.ι)) = fun _ ↦ M_S.ι :=
       funext fun _ ↦ d.unit_ιT_s₁ t
@@ -278,7 +278,7 @@ lemma compOfDistrLaw_inr_map_pr_1 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
     (d : MonadicDistributiveLaw M_T M_S) {t : C_T.A} {g : C_T.B t → C_T.A}
     (q : (C_S.comp C_T).B ⟨M_S.ι, fun _ ↦ M_T.σ t g⟩) :
     (M_T.pr q.2).1 =
-      (compOfDistrLaw_pr d (compOfDistrLaw_inr_map_σ d t g ▸ q)).1.2 := by
+      (compOfDistrLawPr d (compOfDistrLaw_inr_map_σ d t g ▸ q)).1.2 := by
   let q' := compOfDistrLaw_inr_map_σ d t g ▸ q
   have hq : q ≍ q' := (MonadicContainer.eqRec_heq (C := C_S.comp C_T)
     (compOfDistrLaw_inr_map_σ d t g) q).symm
@@ -302,7 +302,7 @@ lemma compOfDistrLaw_inr_map_pr_2 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
     (d : MonadicDistributiveLaw M_T M_S) {t : C_T.A} {g : C_T.B t → C_T.A}
     (q : (C_S.comp C_T).B ⟨M_S.ι, fun _ ↦ M_T.σ t g⟩) :
     (M_T.pr q.2).2 ≍
-      (compOfDistrLaw_pr d (compOfDistrLaw_inr_map_σ d t g ▸ q)).2.2 := by
+      (compOfDistrLawPr d (compOfDistrLaw_inr_map_σ d t g ▸ q)).2.2 := by
   let q' := compOfDistrLaw_inr_map_σ d t g ▸ q
   have hq : q ≍ q' := (MonadicContainer.eqRec_heq (C := C_S.comp C_T)
     (compOfDistrLaw_inr_map_σ d t g) q).symm
@@ -326,8 +326,8 @@ lemma compOfDistrLaw_inr_map_pr_2 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
 lemma compOfDistrLaw_middle_shape {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) (s : C_S.A) (f : C_S.B s → C_T.A) :
-    compOfDistrLaw_σ d ⟨s, fun _ ↦ M_T.ι⟩ (fun pq ↦ ⟨M_S.ι, fun _ ↦ f pq.1⟩) = ⟨s, f⟩ := by
-  simp only [compOfDistrLaw_σ_apply]
+    compOfDistrLawSigma d ⟨s, fun _ ↦ M_T.ι⟩ (fun pq ↦ ⟨M_S.ι, fun _ ↦ f pq.1⟩) = ⟨s, f⟩ := by
+  simp only [compOfDistrLawSigma_apply]
   have hs : M_S.σ s (fun _ ↦ d.u₁ M_T.ι (fun _ ↦ M_S.ι)) = s := by
     have hfun : (fun _ : C_S.B s ↦ d.u₁ M_T.ι (fun _ ↦ M_S.ι)) = fun _ ↦ M_S.ι :=
       funext fun _ ↦ d.unit_ιS_s₁ M_S.ι
@@ -345,7 +345,7 @@ lemma compOfDistrLaw_middle_pos_1 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) {s : C_S.A} {f : C_S.B s → C_T.A}
     (pq : (C_S.comp C_T).B ⟨s, f⟩) :
-    (compOfDistrLaw_pr d (x := ⟨s, fun _ ↦ M_T.ι⟩)
+    (compOfDistrLawPr d (x := ⟨s, fun _ ↦ M_T.ι⟩)
       (g := fun pq' ↦ ⟨M_S.ι, fun _ ↦ f pq'.1⟩)
       ((compOfDistrLaw_middle_shape d s f).symm ▸ pq)).1.1 = pq.1 := by
   let pq' := (compOfDistrLaw_middle_shape d s f).symm ▸ pq
@@ -361,7 +361,7 @@ lemma compOfDistrLaw_middle_pos_2 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) {s : C_S.A} {f : C_S.B s → C_T.A}
     (pq : (C_S.comp C_T).B ⟨s, f⟩) :
-    (compOfDistrLaw_pr d (x := ⟨s, fun _ ↦ M_T.ι⟩)
+    (compOfDistrLawPr d (x := ⟨s, fun _ ↦ M_T.ι⟩)
       (g := fun pq' ↦ ⟨M_S.ι, fun _ ↦ f pq'.1⟩)
       ((compOfDistrLaw_middle_shape d s f).symm ▸ pq)).2.2 ≍ pq.2 := by
   let pq' := (compOfDistrLaw_middle_shape d s f).symm ▸ pq
@@ -376,13 +376,13 @@ lemma compOfDistrLaw_middle_pos_2 {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFuncto
 
 /-- Compatible composite monadic container of `M_S` over `M_T` constructed from a monadic
 container distributive law `d : MonadicDistributiveLaw M_T M_S` (of `M_S` over `M_T` under Beck's
-convention; Proposition `distr-law-to-composite` in
-`mainmatter/composite-monad-cont.tex:24–39`). -/
+convention; Proposition 5.2 in `mainmatter/composite-monad-cont.tex:24–39`). -/
+@[expose]
 def ofDistributiveLaw {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) : CompatibleComposite M_S M_T where
-  σ := compOfDistrLaw_σ d
-  pr := compOfDistrLaw_pr d
+  σ := compOfDistrLawSigma d
+  pr := compOfDistrLawPr d
   left_unit_shape := compOfDistrLaw_left_unit_shape d
   left_unit_pos := compOfDistrLaw_left_unit_pos d
   right_unit_shape := compOfDistrLaw_right_unit_shape d
@@ -405,7 +405,7 @@ def ofDistributiveLaw {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB
 lemma ofDistributiveLaw_σ {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA₂, uB₂}}
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S) :
-    (ofDistributiveLaw d).σ = compOfDistrLaw_σ d :=
+    (ofDistributiveLaw d).σ = compOfDistrLawSigma d :=
   rfl
 
 @[simp]
@@ -413,8 +413,8 @@ lemma ofDistributiveLaw_pr {C_S : PFunctor.{uA₁, uB₁}} {C_T : PFunctor.{uA�
     {M_S : MonadicContainer C_S} {M_T : MonadicContainer C_T}
     (d : MonadicDistributiveLaw M_T M_S)
     {x : (C_S.comp C_T).A} {g : (C_S.comp C_T).B x → (C_S.comp C_T).A}
-    (pq : (C_S.comp C_T).B (compOfDistrLaw_σ d x g)) :
-    (ofDistributiveLaw d).pr pq = compOfDistrLaw_pr d pq :=
+    (pq : (C_S.comp C_T).B (compOfDistrLawSigma d x g)) :
+    (ofDistributiveLaw d).pr pq = compOfDistrLawPr d pq :=
   rfl
 
 end CompatibleComposite

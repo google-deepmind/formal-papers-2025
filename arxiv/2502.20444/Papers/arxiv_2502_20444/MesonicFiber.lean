@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import Papers.arxiv_2502_20444.SpindleFibrations
 Formalizes the reduced mesonic-fiber identities and fiber-mesonic constant-map formulas of
 Section 5.2 together with the wrapped-brane $\mathcal{I}$-extremization relations of Section 6.2 of
 Luca Cassia and Kiril Hristov, *Constant maps in equivariant topological strings and geometric
-modeling of fluxes* (`arXiv:2502.20444v1`): reduced fibration fluxes
+modeling of fluxes* (`arXiv:2502.20444v4`): reduced fibration fluxes
 $p_\alpha = \sum_i v_\alpha^i n_i$, shift compatibility of effective equivariant parameters
 $\nu_\alpha$, reduced generating function factorization in shifted $(\mu_\pm, \nu^\pm)$ variables,
 genus-zero and genus-one constant maps under a fiber-mesonic twist (and Calabi–Yau simplification),
@@ -41,7 +41,7 @@ points with an explicit Calabi–Yau fourfold non-vacuity witness.
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Sections 5.2 & 6.2):
+- `main.tex` (`arXiv:2502.20444v4`, Sections 5.2 & 6.2):
   `\label{eq:reducedintermsoforiginalcharges}`, `main.tex` lines 1836–1847,
   `main.tex` lines 1942–1949, and
   `\label{eq:importantrelationfibered2}`.

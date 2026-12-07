@@ -43,7 +43,7 @@ compatibility on `U : TopologicalSpace.Opens E3`.
 ## Source correspondence
 
 * Section 2 of Diatta, Ciss, and Diallo (`arXiv:2508.10217`):
-  - `\label{eq2.1}`: `walkerMatrix`, `walkerBilinCLM`, `walkerMetric`,
+  - Equation (2.1): `walkerMatrix`, `walkerBilinCLM`, `walkerMetric`,
     `walkerMetric_isLorentzian`, `walkerMetric_signature_neg`, `walkerMetric_isLightlike_dt`.
 
 ## Formalization Notes

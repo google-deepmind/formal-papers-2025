@@ -1,5 +1,7 @@
 # A Direct Approach for Detection of Bottom Topography in Shallow Water
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, equations, propositions, theorems,
 corollaries, remarks, and proofs of `arXiv:2510.03505v1` inside `namespace Papers.arxiv_2510_03505`,
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -84,6 +86,36 @@ All line references below refer to `Inverse_p_SW.tex` in
   $C_{1,2} = \frac{1}{C_1}(e^{C_2(a_2 - a_1)} - 1)$ holds with $C_1, C_2, C_4 > 0$ and
   $C_3 > 0 \iff \|\partial_x \widetilde{\zeta}\|_{L^\infty(I)} > 0$
   (`Papers.arxiv_2510_03505.proposition_stability` in `LipschitzStability.lean`).
+
+---
+
+### 3. Explicit Regularity, Supremum Boundedness, and Admissible Perturbation Bounds
+
+- **Compiled location**: Section 2.2 (line 161), Section 3.1 (Theorem 3.1, lines 287–296;
+  Remark 3.1, lines 386–389; Remark 3.2, lines 391–393; Corollary 3.1, Equation (24),
+  lines 411–420), Section 3.2 (Proposition 3.1, lines 467–492), and Appendix A
+  (lines 972–1046) of `arXiv:2510.03505v1`.
+- **Clarifications in formalization**:
+  1. *Regularity and boundary continuity*: The paper assumes sufficient smoothness throughout
+     (line 161, and $\mathbb{W}^m(t_f)$ with $m \ge 2$ in Remark 3.1, line 388) and evaluates
+     traces at $x = a_1, a_2$ as well as bed-slope integrals over $I = (a_1, a_2)$.
+     `Nondegeneracy.lean` makes these explicit as $u, h \in C^1$ on the interior
+     $(0, t_f) \times (a_1, a_2)$ (or $(t_s, t_f) \times (a_1, a_2)$) and continuous up to
+     $[a_1, a_2]$, $b \in C^1([a_1, a_2])$, and $q$ continuous on $(0, t_f) \times [a_1, a_2]$
+     (`subcritical_discharge_lower_bound`, `exists_open_time_neighborhood_positive_discharge`,
+     `transcritical_discharge_lower_bound`, and their shifted counterparts).
+  2. *Supremum over an open space-time domain in Corollary 3.1*: In Equation (24) (line 414),
+     $\max_{(0, t_f) \times I} h$ over the open rectangle $(0, t_f) \times I$ need not be attained
+     and may be unbounded. Because `sSup` on `ℝ` returns `0` for unbounded sets,
+     `transcritical_discharge_lower_bound` and `transcritical_discharge_lower_bound_shifted`
+     replace $\max$ by `sSup` guarded by an explicit `BddAbove` hypothesis on $h$ over
+     $(0, t_f) \times (a_1, a_2)$ (respectively $(t_s, t_f) \times (a_1, a_2)$).
+  3. *Admissible perturbed discharge lower bound in Proposition 3.1*: Proposition 3.1 (line 468)
+     invokes assumption (5) ($q \ge \beta > 0$), while the proof in Appendix A (lines 993 and
+     1038–1043) also applies $1 / \widetilde{q}^2 \le 1 / \beta^2$ to the perturbed measurement.
+     Both `β ≤ channelRep hab q x` and `β ≤ channelRep hab qTilde x` on $(a_1, a_2)$ are made
+     explicit in `proposition_stability_unconditional` and `proposition_stability`
+     (`LipschitzStability.lean`).
 
 ## Source & Attribution
 

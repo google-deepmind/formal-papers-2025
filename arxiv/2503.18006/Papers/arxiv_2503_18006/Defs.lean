@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Zuyev, Victoria Grushkovskaya,
    "On classical solutions in the stabilization problem for nonholonomic control systems with
-   time-varying feedback laws", arXiv:2503.18006 (v1), https://arxiv.org/abs/2503.18006, DOI:
+   time-varying feedback laws", arXiv:2503.18006 (v2), https://arxiv.org/abs/2503.18006, DOI:
    https://doi.org/10.1109/CDC57313.2025.11312233. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Mul
 Core definitions for driftless control-affine systems on Euclidean space `EuclideanSpace ℝ (Fin n)`,
 bracket-generating rank conditions of degree of nonholonomy `2`, oscillatory time-varying feedback
 controls, and the associated closed-loop vector fields and Lyapunov increment functions from
-Sections 1–2 of `arXiv:2503.18006v1`.
+Sections 1–2 of `arXiv:2503.18006v2`.
 
 ## Main declarations
 

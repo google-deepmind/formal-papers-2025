@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jeffrey Shallit, "The Tribonacci constant
-   and finite automata", arXiv:2510.10834 (v1), https://arxiv.org/abs/2510.10834v1. Original paper
+   and finite automata", arXiv:2510.10834 (v2), https://arxiv.org/abs/2510.10834v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the Beatty/Sturmian sequences and Binet residual analysis in Section 4
 ("The main theorem", lines 163–225) of Jeffrey Shallit,
-*The Tribonacci constant and finite automata* (`arXiv:2510.10834v1`):
+*The Tribonacci constant and finite automata* (`arXiv:2510.10834v2`):
 
 1. **The sequences $a(n)$, $b(n)$, $c(n)$ and shift/recoding identities** (`aSeq`, `aNatSeq`,
    `bSeq`, `bNatSeq`, `cSeq`, `cNatSeq`):
@@ -44,7 +44,7 @@ This module formalizes the Beatty/Sturmian sequences and Binet residual analysis
 
 ## Source correspondence
 
-* `trib2.tex`, Section 4 (lines 163–225, `arXiv:2510.10834v1`).
+* `trib2.tex`, Section 4 (lines 163–225, `arXiv:2510.10834v2`).
 -/
 
 public section
@@ -251,7 +251,7 @@ theorem one_le_cSeq (n : ℕ) : 1 ≤ cSeq n := by
 theorem cSeq_nonneg (n : ℕ) : 0 ≤ cSeq n :=
   le_trans zero_le_one (one_le_cSeq n)
 
-/-- **Source Erratum 1 (`trib2.tex:182`, `arXiv:2510.10834v1`)**:
+/-- **Source Erratum 1 (`trib2.tex:182`, `arXiv:2510.10834v2`)**:
 The formula $\exists y, z\, (A(n + 2, y) \wedge A(n + 1, z) \wedge z = y + 2)$ printed on line 182
 has $y$ and $z$ swapped: since $a(n + 2) - a(n + 1) = c(n + 1) \ge 1$, the equation $z = y + 2$
 is unsatisfiable for every $n \in \mathbb{N}$. The sharp repair is $y = z + 2$

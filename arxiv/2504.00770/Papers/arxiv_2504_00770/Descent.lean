@@ -36,8 +36,8 @@ Chorobura, Lupu, and Necoara (`arXiv:2504.00770v1`):
 4. **Assumption 2, subdifferential separability, and Lemma 2**:
    subgradient bound
    `S_F(x_{k+1})^2 ≤ (4 N L^2 + 4 N H_{ψ,\max}^2 + 2 H_{F,\max}^2) ‖x_{k+1} - x_k‖^2`.
-5. **Erratum witness for Lemma 2**: explicit 1D example showing the unsquared `2 H_{F,\max}`
-   coefficient in the source statement fails (`1 ≤ 2/3` is false).
+5. **Source discrepancy counterexample for Lemma 2**: explicit 1D example showing the
+   unsquared `2 H_{F,\max}` coefficient in the source statement fails (`1 ≤ 2/3` is false).
 
 ## Main declarations
 
@@ -51,20 +51,26 @@ Chorobura, Lupu, and Necoara (`arXiv:2504.00770v1`):
   `Papers.arxiv_2504_00770.subdiffDist_sq_le_of_assumption2`
 - `Papers.arxiv_2504_00770.lemma2_unsquared_counterexample`
 
-## Source correspondence
+## Source correspondence (`RCD_matrix_fact_cdc22_vers2.tex`)
 
-- `\label{lip2}`: `block_descent_of_grad_lip`.
-- `\label{lemma:1}`: `cpgdBlockUpdate_descent`, `cpgdSeq_descent`, `compositeObj_cpgdSeq_descent`.
-- `\label{ass2}`, `\label{eq:Hmax}`: `Assumption2`, `exists_HF_max_of_assumption2`.
-- `\label{lemma:2}`, `\label{eq:107}`--`\label{eq:6}`:
+- Eq. (18) (`RCD_matrix_fact_cdc22_vers2.tex:598`): `block_descent_of_grad_lip`.
+- Lemma 1 (`RCD_matrix_fact_cdc22_vers2.tex:280`): `cpgdBlockUpdate_descent`, `cpgdSeq_descent`,
+  `compositeObj_cpgdSeq_descent`.
+- Assumption 2, Eq. (11) (`RCD_matrix_fact_cdc22_vers2.tex:296-309`): `Assumption2`,
+  `exists_HF_max_of_assumption2`.
+- Lemma 2, Eq. (12), Eqs. (21)-(24) (`RCD_matrix_fact_cdc22_vers2.tex:316-323, 696-726`):
   `mem_limitingSubdiff_compositeObj_of_normalCone`, `subdiffDist_sq_le_of_assumption2`.
 
 ## Formalization Notes
 
-Lemma 2 (`\label{lemma:2}`, `\eqref{eq:107}` and `\eqref{eq:6}`) prints `2 H_{F,\max}` instead of
-`2 H_{F,\max}^2` when bounding `‖H_{F_{i_k}^k} d_{k}^{(i_k)}‖^2`. `subdiffDist_sq_le_of_assumption2`
-proves the corrected bound with `2 * H_F_max ^ 2`, and `lemma2_unsquared_counterexample` exhibits an
-explicit 1D instance where the unsquared bound fails (`1 > 2 / 3`).
+- Lemma 2 (`RCD_matrix_fact_cdc22_vers2.tex:318, 689, 699, 724`) prints `2 H_{F,\max}` instead of
+  `2 H_{F,\max}^2` when bounding `‖H_{F_{i_k}^k} d_{k}^{(i_k)}‖^2`.
+  `subdiffDist_sq_le_of_assumption2` proves the corrected bound with `2 * H_F_max ^ 2`, and
+  `lemma2_unsquared_counterexample` exhibits an explicit 1D instance where the unsquared bound
+  fails (`1 > 2 / 3`).
+- `Assumption2` makes explicit the uniform upper bound `H_f_seq k i ≤ HfMax`, which is needed
+  for `H_{F,\max} < ∞` in Eq. (11) (`RCD_matrix_fact_cdc22_vers2.tex:308`) and stationarity in
+  Lemma 3 when `H_f_seq` can vary with `k`.
 -/
 
 public section
@@ -280,16 +286,18 @@ for `x ∈ Q` and `H_f > L_i(x) / 2`,
 theorem cpgdBlockUpdate_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i)}
     (A1 : Assumption1 f ψ Q) (i : Fin N) {H_f : ℝ} {x : BlockVec E}
     (hx : x ∈ Optimization.productSet Q) (hHf : A1.L i x / 2 < H_f) :
-    let x' := cpgdBlockUpdate f ψ Q A1.p A1.H_psi i H_f x
+    let x' := cpgdBlockUpdate f ψ Q A1.p A1.HPsi i H_f x
     f x' + ψ x' ≤ f x + ψ x - (H_f - A1.L i x / 2) * ‖blockProj E i x' - blockProj E i x‖ ^ 2 := by
   intro x'
   have hHf_pos : 0 < H_f := lt_of_le_of_lt (div_nonneg (A1.L_nonneg i x) zero_le_two) hHf
   let g_i : E i := blockProj E i (gradient (fun z ↦ f z + ψ z) x)
-  let H_F : ℝ := adaptiveStepHF A1.p (A1.H_psi i) ‖x‖ H_f ‖g_i‖
+  let H_F : ℝ := adaptiveStepHF A1.p (A1.HPsi i) ‖x‖ H_f ‖g_i‖
   let xbar_i : E i := blockProj E i x - (1 / H_F) • g_i
   let x_next_i : E i := Optimization.metricProj (Q i) xbar_i
   let d : E i := x_next_i - blockProj E i x
-  have hx'_eq : x' = x + blockInject E i d := rfl
+  have hx'_eq : x' = x + blockInject E i d := by
+    dsimp [x']
+    exact cpgdBlockUpdate_def f ψ Q A1.p A1.HPsi i H_f x
   have hproj_diff : blockProj E i x' - blockProj E i x = d := by
     simp [hx'_eq, d]
   have hHF_pos : 0 < H_F :=
@@ -315,13 +323,15 @@ theorem cpgdBlockUpdate_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, 
   -- Gradient sum decomposition
   have hgrad_sum : g_i = blockProj E i (gradient f x) + blockProj E i (gradient ψ x) := by
     dsimp [g_i]
-    rw [gradient_add_apply (A1.f_diff x) (hpsi_diff x)]
-    rfl
+    rw [gradient_add_apply (A1.f_diff x) (hpsi_diff x), map_add]
   -- Projection variational inequality for `x_next_i = proj_{Q_i}(xbar_i)`
+  have hx_proj : blockProj E i x ∈ Q i := by
+    rw [blockProj_apply]
+    exact hx i
   have hvi : ⟪g_i, d⟫_ℝ ≤ -H_F * ‖d‖ ^ 2 := by
     have hobtuse : ⟪xbar_i - x_next_i, blockProj E i x - x_next_i⟫_ℝ ≤ 0 :=
       Optimization.inner_sub_metricProj_le_zero (A1.Q_nonempty i) (A1.Q_closed i)
-        (A1.Q_convex i) xbar_i (hx i)
+        (A1.Q_convex i) xbar_i hx_proj
     have h1 : xbar_i - x_next_i = -d - (1 / H_F) • g_i := by
       dsimp [xbar_i, d]; abel
     have h2 : blockProj E i x - x_next_i = -d := by
@@ -337,10 +347,10 @@ theorem cpgdBlockUpdate_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, 
     rw [hexp] at hmul
     linarith
   -- Non-expansiveness of projection: `‖d‖ ≤ α_i`
-  let α_i : ℝ := adaptiveStepAlpha A1.p (A1.H_psi i) ‖x‖ H_f ‖g_i‖
+  let α_i : ℝ := adaptiveStepAlpha A1.p (A1.HPsi i) ‖x‖ H_f ‖g_i‖
   have hd_le_alpha : ‖d‖ ≤ α_i := by
     have hproj_x : Optimization.metricProj (Q i) (blockProj E i x) = blockProj E i x :=
-      Optimization.metricProj_eq_self (hx i)
+      Optimization.metricProj_eq_self hx_proj
     have hlip1 :=
       (Optimization.lipschitzWith_one_metricProj (Q i)).dist_le_mul xbar_i (blockProj E i x)
     rw [NNReal.coe_one, one_mul, dist_eq_norm, dist_eq_norm, hproj_x] at hlip1
@@ -361,9 +371,9 @@ theorem cpgdBlockUpdate_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, 
       (A1.H_psi_nonneg i) (A1.hess_psi_bound i) x d ⟨ht.1.le, ht.2.le⟩
     have hpow_d : ‖d‖ ^ A1.p ≤ α_i ^ A1.p :=
       pow_le_pow_left₀ (norm_nonneg d) hd_le_alpha A1.p
-    have hcoeff_nn : 0 ≤ (2 : ℝ) ^ (A1.p - 1) * A1.H_psi i := by
+    have hcoeff_nn : 0 ≤ (2 : ℝ) ^ (A1.p - 1) * A1.HPsi i := by
       have := A1.H_psi_nonneg i; positivity
-    have hHF_sub : (2 : ℝ) ^ (A1.p - 1) * A1.H_psi i * (‖x‖ ^ A1.p + α_i ^ A1.p) = H_F - H_f := by
+    have hHF_sub : (2 : ℝ) ^ (A1.p - 1) * A1.HPsi i * (‖x‖ ^ A1.p + α_i ^ A1.p) = H_F - H_f := by
       dsimp [H_F, α_i]
       rw [adaptiveStepHF_def]
       ring
@@ -371,10 +381,10 @@ theorem cpgdBlockUpdate_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, 
             blockProj E i (gradient ψ x), d⟫_ℝ
         ≤ ‖blockProj E i (gradient ψ (x + t • blockInject E i d)) -
             blockProj E i (gradient ψ x)‖ * ‖d‖ := hcs
-      _ ≤ ((2 : ℝ) ^ (A1.p - 1) * A1.H_psi i * (‖x‖ ^ A1.p + ‖d‖ ^ A1.p) * ‖d‖) * ‖d‖ :=
+      _ ≤ ((2 : ℝ) ^ (A1.p - 1) * A1.HPsi i * (‖x‖ ^ A1.p + ‖d‖ ^ A1.p) * ‖d‖) * ‖d‖ :=
             mul_le_mul_of_nonneg_right hhess_b (norm_nonneg d)
-      _ = ((2 : ℝ) ^ (A1.p - 1) * A1.H_psi i * (‖x‖ ^ A1.p + ‖d‖ ^ A1.p)) * ‖d‖ ^ 2 := by ring
-      _ ≤ ((2 : ℝ) ^ (A1.p - 1) * A1.H_psi i * (‖x‖ ^ A1.p + α_i ^ A1.p)) * ‖d‖ ^ 2 :=
+      _ = ((2 : ℝ) ^ (A1.p - 1) * A1.HPsi i * (‖x‖ ^ A1.p + ‖d‖ ^ A1.p)) * ‖d‖ ^ 2 := by ring
+      _ ≤ ((2 : ℝ) ^ (A1.p - 1) * A1.HPsi i * (‖x‖ ^ A1.p + α_i ^ A1.p)) * ‖d‖ ^ 2 :=
             mul_le_mul_of_nonneg_right
               (mul_le_mul_of_nonneg_left (by linarith) hcoeff_nn) (sq_nonneg _)
       _ = (H_F - H_f) * ‖d‖ ^ 2 := by rw [hHF_sub]
@@ -398,17 +408,17 @@ theorem cpgdSeq_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i
     (A1 : Assumption1 f ψ Q) {H_f_seq : ℕ → Fin N → ℝ} {x₀ : BlockVec E}
     (hx₀ : x₀ ∈ Optimization.productSet Q) {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
     (k : ℕ) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     f (x (k + 1)) + ψ (x (k + 1)) ≤ f (x k) + ψ (x k) - (eta_min / 2) * ‖x (k + 1) - x k‖ ^ 2 := by
   intro x
   have hxk_mem : x k ∈ Optimization.productSet Q :=
     cpgdSeq_mem_productSet (f := f) (ψ := ψ)
-      A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.H_psi H_f_seq hx₀ k
+      A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.HPsi H_f_seq hx₀ k
   have hinner_desc : ∀ m : ℕ, m ≤ N →
-      let z := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k m (x k)
+      let z := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k m (x k)
       f z + ψ z ≤ f (x k) + ψ (x k) - (eta_min / 2) * ‖z - x k‖ ^ 2 := by
     intro m hm
     induction m with
@@ -417,13 +427,13 @@ theorem cpgdSeq_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i
     | succ m ih =>
         have hm_lt : m < N := Nat.lt_of_succ_le hm
         let i : Fin N := ⟨m, hm_lt⟩
-        let z_m := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k m (x k)
-        let z_succ := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k (m + 1) (x k)
-        have hz_succ_eq : z_succ = cpgdBlockUpdate f ψ Q A1.p A1.H_psi i (H_f_seq k i) z_m :=
-          cpgdInnerState_succ_of_lt f ψ Q A1.p A1.H_psi H_f_seq k hm_lt (x k)
+        let z_m := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k m (x k)
+        let z_succ := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k (m + 1) (x k)
+        have hz_succ_eq : z_succ = cpgdBlockUpdate f ψ Q A1.p A1.HPsi i (H_f_seq k i) z_m :=
+          cpgdInnerState_succ_of_lt f ψ Q A1.p A1.HPsi H_f_seq k hm_lt (x k)
         have hzm_mem : z_m ∈ Optimization.productSet Q :=
           cpgdInnerState_mem_productSet (f := f) (ψ := ψ) A1.Q_nonempty A1.Q_closed A1.Q_convex
-            A1.p A1.H_psi H_f_seq k m hxk_mem
+            A1.p A1.HPsi H_f_seq k m hxk_mem
         have hHf_step := hHf k i
         have hHf_strict : A1.L i z_m / 2 < H_f_seq k i := by linarith
         have hblk := cpgdBlockUpdate_descent A1 i hzm_mem hHf_strict
@@ -435,12 +445,12 @@ theorem cpgdSeq_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i
             rw [hz_succ_eq]
             dsimp only [d_m]
             rw [hz_succ_eq]
-            exact cpgdBlockUpdate_eq_add_blockInject f ψ Q A1.p A1.H_psi i (H_f_seq k i) z_m
+            exact cpgdBlockUpdate_eq_add_blockInject f ψ Q A1.p A1.HPsi i (H_f_seq k i) z_m
           rw [hstep]; abel
         have hzm_coord : blockProj E i (z_m - x k) = 0 := by
           rw [map_sub, sub_eq_zero, blockProj_apply, blockProj_apply]
           have happly := cpgdInnerState_apply_of_le (f := f) (ψ := ψ) (Q := Q)
-            (p := A1.p) (H_psi := A1.H_psi) (H_f_seq := H_f_seq) (k := k) hm_lt.le (x k) i
+            (p := A1.p) (H_psi := A1.HPsi) (H_f_seq := H_f_seq) (k := k) hm_lt.le (x k) i
           rw [happly, ite_eq_right (lt_irrefl m)]
         have horth : ⟪z_m - x k, blockInject E i d_m⟫_ℝ = 0 := by
           rw [inner_blockInject_right, hzm_coord, inner_zero_left]
@@ -468,17 +478,17 @@ theorem compositeObj_cpgdSeq_descent {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
     (A1 : Assumption1 f ψ Q) {H_f_seq : ℕ → Fin N → ℝ} {x₀ : BlockVec E}
     (hx₀ : x₀ ∈ Optimization.productSet Q) {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
     (k : ℕ) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     compositeObj f ψ Q (x (k + 1)) ≤
       compositeObj f ψ Q (x k) - (((eta_min / 2) * ‖x (k + 1) - x k‖ ^ 2 : ℝ) : EReal) := by
   intro x
   have hxk := cpgdSeq_mem_productSet (f := f) (ψ := ψ)
-    A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.H_psi H_f_seq hx₀ k
+    A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.HPsi H_f_seq hx₀ k
   have hxk1 := cpgdSeq_mem_productSet (f := f) (ψ := ψ)
-    A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.H_psi H_f_seq hx₀ (k + 1)
+    A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.HPsi H_f_seq hx₀ (k + 1)
   rw [compositeObj_of_mem hxk, compositeObj_of_mem hxk1, ← EReal.coe_sub, EReal.coe_le_coe_iff]
   exact cpgdSeq_descent A1 hx₀ heta hHf k
 
@@ -489,7 +499,7 @@ end DescentLemma1
 section SubdiffAndLemma2
 
 /-- **Assumption 2** for a CPGD iterate sequence `(x_k)_{k ≥ 0}`:
-- `A.5`: `(x_k)_{k ≥ 0}` is bounded (`‖x_k‖ ≤ R`), `L_{i_k}(x_{k, i_k - 1}) ≤ L_max`, and
+- `A.5`: `(x_k)_{k ≥ 0}` is bounded (`‖x_k‖ ≤ R`), `L_{i_k}(x_{k, i_k - 1}) ≤ LMax`, and
   `H_{f, U_{i_k}} ≤ H_{f,\max}`;
 - `A.6`: the full gradient `∇ f` is Lipschitz continuous on every bounded subset of `BlockVec E`. -/
 structure Assumption2 {N : ℕ} {E : Fin N → Type*}
@@ -501,21 +511,21 @@ structure Assumption2 {N : ℕ} {E : Fin N → Type*}
   /-- Positivity of `R`. -/
   R_pos : 0 < R
   /-- Boundedness of the sequence `(x_k)_{k ≥ 0}` (`A.5`). -/
-  seq_norm_le : ∀ k : ℕ, ‖cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k‖ ≤ R
-  /-- Uniform upper bound `L_max > 0` on block Lipschitz constants (`A.5`). -/
-  L_max : ℝ
-  /-- Positivity of `L_max`. -/
-  L_max_pos : 0 < L_max
-  /-- Uniform bound `L_{i_k}(x_{k, i_k - 1}) ≤ L_max` (`A.5`). -/
+  seq_norm_le : ∀ k : ℕ, ‖cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k‖ ≤ R
+  /-- Uniform upper bound `LMax > 0` on block Lipschitz constants (`A.5`). -/
+  LMax : ℝ
+  /-- Positivity of `LMax`. -/
+  L_max_pos : 0 < LMax
+  /-- Uniform bound `L_{i_k}(x_{k, i_k - 1}) ≤ LMax` (`A.5`). -/
   L_le_max : ∀ (k : ℕ) (i : Fin N),
-    A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-      (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) ≤ L_max
+    A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+      (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) ≤ LMax
   /-- Uniform upper bound `H_{f,\max} > 0` on proximal parameters (`A.5`). -/
-  H_f_max : ℝ
+  HfMax : ℝ
   /-- Positivity of `H_{f,\max}`. -/
-  H_f_max_pos : 0 < H_f_max
+  H_f_max_pos : 0 < HfMax
   /-- Uniform bound `H_{f, U_{i_k}} ≤ H_{f,\max}` (`A.5`). -/
-  H_f_le_max : ∀ (k : ℕ) (i : Fin N), H_f_seq k i ≤ H_f_max
+  H_f_le_max : ∀ (k : ℕ) (i : Fin N), H_f_seq k i ≤ HfMax
   /-- Local Lipschitz continuity of `∇ f` on bounded subsets of `BlockVec E` (`A.6`). -/
   grad_f_lipschitzOn_bounded : ∀ B : Set (BlockVec E), Bornology.IsBounded B →
     ∃ L : ℝ≥0, LipschitzOnWith L (gradient f) B
@@ -619,6 +629,7 @@ theorem mem_limitingSubdiff_compositeObj_of_normalCone {f ψ : BlockVec E → �
     change (∑ i : Fin N, ⟪g_i i, v.ofLp i⟫_ℝ) = ⟪∑ i : Fin N, blockInject E i (g_i i), v⟫_ℝ
     rw [sum_inner]
     refine Finset.sum_congr rfl fun i _ ↦ ?_
+    rw [← blockProj_apply E i v]
     exact (inner_blockInject_left E i (g_i i) v).symm
   rw [hlin_eq] at hpull
   -- 5. Add the smooth term `h(z) = f(z) + ψ(z)`
@@ -645,11 +656,11 @@ theorem mem_limitingSubdiff_compositeObj_of_normalCone {f ψ : BlockVec E → �
 theorem norm_cpgdInnerState_le_two_mul_R {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i)}
     {A1 : Assumption1 f ψ Q} {H_f_seq : ℕ → Fin N → ℝ} {x₀ : BlockVec E}
     (A2 : Assumption2 A1 H_f_seq x₀) (k : ℕ) (i : Fin N) :
-    ‖cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-      (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)‖ ≤ 2 * A2.R := by
-  let x_k := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k
-  let x_k1 := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ (k + 1)
-  let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1 x_k
+    ‖cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+      (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)‖ ≤ 2 * A2.R := by
+  let x_k := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k
+  let x_k1 := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ (k + 1)
+  let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1 x_k
   have hsq : ‖x_ki‖ ^ 2 ≤ (2 * A2.R) ^ 2 := by
     rw [norm_sq_eq_sum_blocks E x_ki]
     have hcoord : ∀ j : Fin N,
@@ -657,7 +668,7 @@ theorem norm_cpgdInnerState_le_two_mul_R {f ψ : BlockVec E → ℝ} {Q : ∀ i 
       intro j
       rw [blockProj_apply, blockProj_apply, blockProj_apply]
       have happly := cpgdInnerState_apply_of_le (f := f) (ψ := ψ) (Q := Q)
-        (p := A1.p) (H_psi := A1.H_psi) (H_f_seq := H_f_seq) (k := k) (Nat.le_of_lt i.2) x_k j
+        (p := A1.p) (H_psi := A1.HPsi) (H_f_seq := H_f_seq) (k := k) (Nat.le_of_lt i.2) x_k j
       dsimp only [x_ki, x_k1, x_k] at happly ⊢
       rw [happly, cpgdSeq_succ]
       split_ifs
@@ -683,25 +694,25 @@ theorem exists_HF_max_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
     {A1 : Assumption1 f ψ Q} {H_f_seq : ℕ → Fin N → ℝ} {x₀ : BlockVec E}
     (A2 : Assumption2 A1 H_f_seq x₀) {eta_min : ℝ} (heta : 0 < eta_min)
     (hHf_low : ∀ (k : ℕ) (i : Fin N),
-      (A1.L i (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
+      (A1.L i (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)) + eta_min) / 2 ≤ H_f_seq k i)
     {G_max : ℝ} (hG_nonneg : 0 ≤ G_max)
     (hG : ∀ (k : ℕ) (i : Fin N),
       ‖blockProj E i (gradient (fun z ↦ f z + ψ z)
-        (cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-          (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)))‖ ≤ G_max) :
+        (cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+          (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)))‖ ≤ G_max) :
     ∃ H_F_max > 0, ∀ (k : ℕ) (i : Fin N),
-      let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)
-      adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+      let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)
+      adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ≤ H_F_max := by
-  let H_psi_max : ℝ := ∑ i : Fin N, A1.H_psi i
+  let H_psi_max : ℝ := ∑ i : Fin N, A1.HPsi i
   have hHpsi_max_nn : 0 ≤ H_psi_max := Finset.sum_nonneg fun i _ ↦ A1.H_psi_nonneg i
   let alpha_max : ℝ := G_max / (eta_min / 2)
   have halpha_max_nn : 0 ≤ alpha_max := div_nonneg hG_nonneg (half_pos heta).le
   let H_F_max : ℝ :=
     (2 : ℝ) ^ (A1.p - 1) * H_psi_max * (2 * A2.R) ^ A1.p +
-      (2 : ℝ) ^ (A1.p - 1) * H_psi_max * alpha_max ^ A1.p + A2.H_f_max
+      (2 : ℝ) ^ (A1.p - 1) * H_psi_max * alpha_max ^ A1.p + A2.HfMax
   have hHF_max_pos : 0 < H_F_max := by
     dsimp [H_F_max]
     have := A2.R_pos
@@ -709,7 +720,7 @@ theorem exists_HF_max_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
     positivity
   refine ⟨H_F_max, hHF_max_pos, fun k i ↦ ?_⟩
   intro x_ki
-  have hHpsi_le : A1.H_psi i ≤ H_psi_max :=
+  have hHpsi_le : A1.HPsi i ≤ H_psi_max :=
     Finset.single_le_sum (fun j _ ↦ A1.H_psi_nonneg j) (Finset.mem_univ i)
   have hr_le : ‖x_ki‖ ≤ 2 * A2.R := norm_cpgdInnerState_le_two_mul_R A2 k i
   have hHf_ge : eta_min / 2 ≤ H_f_seq k i := by
@@ -717,24 +728,24 @@ theorem exists_HF_max_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
     linarith [hHf_low k i]
   have hHf_pos : 0 < H_f_seq k i := lt_of_lt_of_le (half_pos heta) hHf_ge
   have halpha_le :
-      adaptiveStepAlpha A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+      adaptiveStepAlpha A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ≤ alpha_max := by
-    calc adaptiveStepAlpha A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+    calc adaptiveStepAlpha A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
           ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖
         ≤ ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ / H_f_seq k i :=
           adaptiveStepAlpha_le_div A1.p (A1.H_psi_nonneg i) (norm_nonneg _) hHf_pos (norm_nonneg _)
       _ ≤ G_max / (eta_min / 2) :=
           div_le_div₀ hG_nonneg (hG k i) (half_pos heta) hHf_ge
-  have halpha_nn : 0 ≤ adaptiveStepAlpha A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+  have halpha_nn : 0 ≤ adaptiveStepAlpha A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
       ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ :=
     adaptiveStepAlpha_nonneg A1.p (A1.H_psi_nonneg i) (norm_nonneg _) hHf_pos (norm_nonneg _)
   rw [adaptiveStepHF_def]
   have := A2.R_pos
   have := A1.H_psi_nonneg i
-  have h1 : (2 : ℝ) ^ (A1.p - 1) * A1.H_psi i * ‖x_ki‖ ^ A1.p ≤
+  have h1 : (2 : ℝ) ^ (A1.p - 1) * A1.HPsi i * ‖x_ki‖ ^ A1.p ≤
       (2 : ℝ) ^ (A1.p - 1) * H_psi_max * (2 * A2.R) ^ A1.p := by gcongr
-  have h2 : (2 : ℝ) ^ (A1.p - 1) * A1.H_psi i *
-      adaptiveStepAlpha A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+  have h2 : (2 : ℝ) ^ (A1.p - 1) * A1.HPsi i *
+      adaptiveStepAlpha A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ^ A1.p ≤
       (2 : ℝ) ^ (A1.p - 1) * H_psi_max * alpha_max ^ A1.p := by gcongr
   have h3 := A2.H_f_le_max k i
@@ -742,10 +753,11 @@ theorem exists_HF_max_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fi
   dsimp [H_F_max]
   linarith
 
-/-- **Lemma 2 (`\label{lemma:2}`, corrected with `2 H_{F,\max}^2`)**: under `Assumption1` and
-`Assumption2`, if `L ≥ 0` is a Lipschitz constant for `∇ f` on `closedBall 0 (2 R)`,
-`L_{ψ,\max} ≥ 0` bounds `‖U_i^T ∇^2 ψ(y)‖` on `closedBall 0 (2 R)`, and `H_{F,\max} ≥ 0` bounds
-`H_{F_{i_k}^k}`, then for `C = 4 N L^2 + 4 N L_{ψ,\max}^2 + 2 H_{F,\max}^2` and all `k : ℕ`,
+/-- **Lemma 2** (`RCD_matrix_fact_cdc22_vers2.tex:316-323`, corrected with `2 H_{F,\max}^2`):
+under `Assumption1` and `Assumption2`, if `L ≥ 0` is a Lipschitz constant for `∇ f` on
+`closedBall 0 (2 R)`, `L_{ψ,\max} ≥ 0` bounds `‖U_i^T ∇^2 ψ(y)‖` on `closedBall 0 (2 R)`, and
+`H_{F,\max} ≥ 0` bounds `H_{F_{i_k}^k}`, then for
+`C = 4 N L^2 + 4 N L_{ψ,\max}^2 + 2 H_{F,\max}^2` and all `k : ℕ`,
 `S_F(x_{k+1})^2 ≤ C ‖x_{k+1} - x_k‖^2`. -/
 theorem subdiffDist_sq_le_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i : Fin N, Set (E i)}
     (A1 : Assumption1 f ψ Q) {H_f_seq : ℕ → Fin N → ℝ} {x₀ : BlockVec E}
@@ -757,18 +769,18 @@ theorem subdiffDist_sq_le_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i 
       ∀ v : BlockVec E, ‖blockProj E i (fderiv ℝ (gradient ψ) y v)‖ ≤ L_psi_max * ‖v‖)
     {H_F_max : ℝ}
     (hHF_max : ∀ (k : ℕ) (i : Fin N),
-      let x_ki := cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1
-        (cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀ k)
-      adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki‖ (H_f_seq k i)
+      let x_ki := cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1
+        (cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀ k)
+      adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki‖ (H_f_seq k i)
         ‖blockProj E i (gradient (fun z ↦ f z + ψ z) x_ki)‖ ≤ H_F_max)
     (k : ℕ) :
-    let x := cpgdSeq f ψ Q A1.p A1.H_psi H_f_seq x₀
+    let x := cpgdSeq f ψ Q A1.p A1.HPsi H_f_seq x₀
     let C := 4 * (N : ℝ) * (L : ℝ) ^ 2 + 4 * (N : ℝ) * L_psi_max ^ 2 + 2 * H_F_max ^ 2
     subdiffDist (compositeObj f ψ Q) (x (k + 1)) ^ 2 ≤ C * ‖x (k + 1) - x k‖ ^ 2 := by
   intro x C
   have hxk1_mem : x (k + 1) ∈ Optimization.productSet Q :=
     cpgdSeq_mem_productSet (f := f) (ψ := ψ)
-      A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.H_psi H_f_seq hx₀ (k + 1)
+      A1.Q_nonempty A1.Q_closed A1.Q_convex A1.p A1.HPsi H_f_seq hx₀ (k + 1)
   have hpsi_diff : Differentiable ℝ ψ := A1.psi_contDiff.differentiable (by decide)
   -- Continuity of `fderiv ℝ (f + ψ)` at `x (k + 1)`
   have hcont_fderiv : ContinuousAt (fderiv ℝ (fun z ↦ f z + ψ z)) (x (k + 1)) := by
@@ -790,11 +802,11 @@ theorem subdiffDist_sq_le_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i 
       (hgrad_f_cont.add hgrad_psi_cont)
   -- Define normal-cone multipliers `φ_i` at `x (k + 1)` from optimality of block subproblem `i`
   let x_ki : Fin N → BlockVec E := fun i ↦
-    cpgdInnerState f ψ Q A1.p A1.H_psi H_f_seq k i.1 (x k)
+    cpgdInnerState f ψ Q A1.p A1.HPsi H_f_seq k i.1 (x k)
   let g_ki : ∀ i : Fin N, E i := fun i ↦
     blockProj E i (gradient (fun z ↦ f z + ψ z) (x_ki i))
   let H_F_ki : Fin N → ℝ := fun i ↦
-    adaptiveStepHF A1.p (A1.H_psi i) ‖x_ki i‖ (H_f_seq k i) ‖g_ki i‖
+    adaptiveStepHF A1.p (A1.HPsi i) ‖x_ki i‖ (H_f_seq k i) ‖g_ki i‖
   let xbar_ki : ∀ i : Fin N, E i := fun i ↦
     blockProj E i (x_ki i) - (1 / H_F_ki i) • g_ki i
   let d_ki : ∀ i : Fin N, E i := fun i ↦
@@ -805,9 +817,9 @@ theorem subdiffDist_sq_le_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i 
     intro i
     rw [blockProj_apply]
     have h1 := cpgdInnerState_apply_of_le (f := f) (ψ := ψ) (Q := Q)
-      (p := A1.p) (H_psi := A1.H_psi) (H_f_seq := H_f_seq) (k := k) (Nat.succ_le_of_lt i.2) (x k) i
+      (p := A1.p) (H_psi := A1.HPsi) (H_f_seq := H_f_seq) (k := k) (Nat.succ_le_of_lt i.2) (x k) i
     rw [ite_eq_left (Nat.lt_succ_self i.1), ← cpgdSeq_succ] at h1
-    rw [← h1, cpgdInnerState_succ_of_lt f ψ Q A1.p A1.H_psi H_f_seq k i.2 (x k),
+    rw [← h1, cpgdInnerState_succ_of_lt f ψ Q A1.p A1.HPsi H_f_seq k i.2 (x k),
       cpgdBlockUpdate_def]
     simp [xbar_ki, H_F_ki, g_ki, x_ki]
   have hd_eq_step : ∀ i : Fin N, d_ki i = blockProj E i (x (k + 1) - x k) := by
@@ -817,7 +829,7 @@ theorem subdiffDist_sq_le_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i 
     congr 1
     rw [blockProj_apply, blockProj_apply]
     have h1 := cpgdInnerState_apply_of_le (f := f) (ψ := ψ) (Q := Q)
-      (p := A1.p) (H_psi := A1.H_psi) (H_f_seq := H_f_seq) (k := k) (Nat.le_of_lt i.2) (x k) i
+      (p := A1.p) (H_psi := A1.HPsi) (H_f_seq := H_f_seq) (k := k) (Nat.le_of_lt i.2) (x k) i
     dsimp only [x_ki]
     rw [h1, ite_eq_right (lt_irrefl i.1)]
   have hφ_normal : ∀ (i : Fin N), ∀ y_i ∈ Q i, ⟪φ_i i, y_i - (x (k + 1)).ofLp i⟫_ℝ ≤ 0 := by
@@ -867,7 +879,7 @@ theorem subdiffDist_sq_le_of_assumption2 {f ψ : BlockVec E → ℝ} {Q : ∀ i 
       refine Finset.sum_le_sum fun j _ ↦ ?_
       rw [blockProj_apply, blockProj_apply, PiLp.sub_apply, PiLp.sub_apply]
       have happly := cpgdInnerState_apply_of_le (f := f) (ψ := ψ) (Q := Q)
-        (p := A1.p) (H_psi := A1.H_psi) (H_f_seq := H_f_seq) (k := k) (Nat.le_of_lt i.2) (x k) j
+        (p := A1.p) (H_psi := A1.HPsi) (H_f_seq := H_f_seq) (k := k) (Nat.le_of_lt i.2) (x k) j
       dsimp only [x_ki, x] at happly ⊢
       rw [happly, cpgdSeq_succ]
       split_ifs
@@ -1007,26 +1019,26 @@ end GeneralHilbert
 
 end SubdiffAndLemma2
 
-/-! ### Erratum Witness for the Unsquared Coefficient in Lemma 2 -/
+/-! ### Counterexample for the Unsquared Coefficient in Lemma 2 -/
 
 section Lemma2Counterexample
 
-/-- Single-block 1D space `Fin 1 → ℝ` for the Lemma 2 erratum counterexample. -/
+/-- Single-block 1D space `Fin 1 → ℝ` for the Lemma 2 counterexample. -/
 abbrev CounterexampleBlock : Fin 1 → Type := fun _ ↦ ℝ
 
-/-- Linear objective `f(x) = x_0` for the Lemma 2 erratum counterexample. -/
+/-- Linear objective `f(x) = x_0` for the Lemma 2 counterexample. -/
 noncomputable def counterexampleF (x : BlockVec CounterexampleBlock) : ℝ := x.ofLp 0
 
-/-- Zero smooth nonseparable term `ψ(x) = 0` for the Lemma 2 erratum counterexample. -/
+/-- Zero smooth nonseparable term `ψ(x) = 0` for the Lemma 2 counterexample. -/
 def counterexamplePsi (_ : BlockVec CounterexampleBlock) : ℝ := 0
 
-/-- Unit interval constraint `Q_0 = [0, 1]` for the Lemma 2 erratum counterexample. -/
+/-- Unit interval constraint `Q_0 = [0, 1]` for the Lemma 2 counterexample. -/
 def counterexampleQ (_ : Fin 1) : Set ℝ := Set.Icc (0 : ℝ) 1
 
-/-- Constant proximal parameter `H_f = 3` for the Lemma 2 erratum counterexample. -/
+/-- Constant proximal parameter `H_f = 3` for the Lemma 2 counterexample. -/
 def counterexampleHfSeq (_ : ℕ) (_ : Fin 1) : ℝ := 3
 
-/-- Starting point `x_0 = 1` for the Lemma 2 erratum counterexample. -/
+/-- Starting point `x_0 = 1` for the Lemma 2 counterexample. -/
 noncomputable def counterexampleX₀ : BlockVec CounterexampleBlock :=
   WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ))
 
@@ -1050,7 +1062,7 @@ private lemma ce_gradient_psi (x : BlockVec CounterexampleBlock) :
     exact hasFDerivAt_const (0 : ℝ) x
   exact hg.gradient
 
-/-- `Assumption1` witness for the 1D Lemma 2 erratum counterexample. -/
+/-- `Assumption1` witness for the 1D Lemma 2 counterexample. -/
 noncomputable def counterexampleAssumption1 :
     Assumption1 counterexampleF counterexamplePsi counterexampleQ where
   L := fun _ _ ↦ 0
@@ -1069,7 +1081,7 @@ noncomputable def counterexampleAssumption1 :
   psi_contDiff := contDiff_const
   p := 1
   one_le_p := le_rfl
-  H_psi := fun _ ↦ 0
+  HPsi := fun _ ↦ 0
   H_psi_nonneg := fun _ ↦ le_rfl
   hess_psi_bound := fun i y h ↦ by
     fin_cases i
@@ -1107,7 +1119,7 @@ private lemma ce_cpgdBlockUpdate (x : BlockVec CounterexampleBlock) :
 
 private lemma ce_seq_closed_form (k : ℕ) :
     cpgdSeq counterexampleF counterexamplePsi counterexampleQ
-      counterexampleAssumption1.p counterexampleAssumption1.H_psi
+      counterexampleAssumption1.p counterexampleAssumption1.HPsi
       counterexampleHfSeq counterexampleX₀ k =
       WithLp.toLp 2 (fun _ : Fin 1 ↦ max (0 : ℝ) (1 - (k : ℝ) / 3)) := by
   induction k with
@@ -1117,7 +1129,7 @@ private lemma ce_seq_closed_form (k : ℕ) :
   | succ k ih =>
       rw [cpgdSeq_succ, cpgdStep_def,
         cpgdInnerState_succ_of_lt counterexampleF counterexamplePsi counterexampleQ
-          counterexampleAssumption1.p counterexampleAssumption1.H_psi counterexampleHfSeq
+          counterexampleAssumption1.p counterexampleAssumption1.HPsi counterexampleHfSeq
           k (m := 0) (by decide : 0 < 1),
         cpgdInnerState_zero, counterexampleHfSeq, ih]
       dsimp only [counterexampleAssumption1]
@@ -1150,7 +1162,7 @@ private lemma ce_seq_closed_form (k : ℕ) :
         simp only [sub_zero, RCLike.inner_apply, conj_trivial]
         nlinarith [hy.1]
 
-/-- `Assumption2` witness for the 1D Lemma 2 erratum counterexample. -/
+/-- `Assumption2` witness for the 1D Lemma 2 counterexample. -/
 noncomputable def counterexampleAssumption2 :
     Assumption2 counterexampleAssumption1 counterexampleHfSeq counterexampleX₀ where
   R := 1
@@ -1164,17 +1176,17 @@ noncomputable def counterexampleAssumption2 :
       have hk : (0 : ℝ) ≤ (k : ℝ) := Nat.cast_nonneg k
       exact max_le zero_le_one (by linarith)
     rwa [abs_of_nonneg h0]
-  L_max := 1
+  LMax := 1
   L_max_pos := zero_lt_one
   L_le_max := fun _ _ ↦ zero_le_one
-  H_f_max := 3
+  HfMax := 3
   H_f_max_pos := by norm_num
   H_f_le_max := fun _ _ ↦ le_rfl
   grad_f_lipschitzOn_bounded := fun B _ ↦ ⟨0, fun x _ y _ ↦ by simp [ce_gradient_f]⟩
 
 private lemma ce_x1_eq :
     cpgdSeq counterexampleF counterexamplePsi counterexampleQ
-      counterexampleAssumption1.p counterexampleAssumption1.H_psi
+      counterexampleAssumption1.p counterexampleAssumption1.HPsi
       counterexampleHfSeq counterexampleX₀ 1 =
       WithLp.toLp 2 (fun _ : Fin 1 ↦ (2 / 3 : ℝ)) := by
   rw [ce_seq_closed_form 1]
@@ -1186,10 +1198,10 @@ private lemma ce_x1_eq :
 private lemma ce_subdiffDist_sq_one :
     subdiffDist (compositeObj counterexampleF counterexamplePsi counterexampleQ)
       (cpgdSeq counterexampleF counterexamplePsi counterexampleQ
-        counterexampleAssumption1.p counterexampleAssumption1.H_psi
+        counterexampleAssumption1.p counterexampleAssumption1.HPsi
         counterexampleHfSeq counterexampleX₀ 1) ^ 2 = 1 := by
   set x₁ := cpgdSeq counterexampleF counterexamplePsi counterexampleQ
-    counterexampleAssumption1.p counterexampleAssumption1.H_psi
+    counterexampleAssumption1.p counterexampleAssumption1.HPsi
     counterexampleHfSeq counterexampleX₀ 1
   have hx1 : x₁ = WithLp.toLp 2 (fun _ : Fin 1 ↦ (2 / 3 : ℝ)) := ce_x1_eq
   have hnbhd : Optimization.productSet counterexampleQ ∈ 𝓝 x₁ := by
@@ -1286,25 +1298,26 @@ private lemma ce_subdiffDist_sq_one :
   rw [subdiffDist_def, hsubdiff_eq, Metric.infDist_singleton, dist_zero_left, hfderiv_norm]
   norm_num
 
-/-- **Erratum counterexample for Lemma 2**: on the 1D problem
+/-- **Source discrepancy counterexample for Lemma 2**: on the 1D problem
 `min_{x ∈ [0, 1]} x` (`N = 1`, `f(x) = x`, `ψ = 0`, `Q = [0, 1]`, `H_f = 3`, `x_0 = 1`),
 `Assumption1` and `Assumption2` hold with `L = 0`, `H_{ψ,\max} = 0`, and `H_{F,\max} = 3`,
 while at `k = 0` we have `x_1 = 2/3`, `S_F(x_1)^2 = 1`, and
 `(4 N L^2 + 4 N H_{ψ,\max}^2 + 2 H_{F,\max}) ‖x_1 - x_0‖^2 = 2/3 < 1`, refuting the unsquared
-`2 H_{F,\max}` bound printed in `\eqref{eq:107}` and `\eqref{eq:6}`. -/
+`2 H_{F,\max}` bound printed in Eq. (12), Eq. (21), and Eq. (24)
+(`RCD_matrix_fact_cdc22_vers2.tex:318, 699, 724`). -/
 theorem lemma2_unsquared_counterexample :
     let x := cpgdSeq counterexampleF counterexamplePsi counterexampleQ
-      counterexampleAssumption1.p counterexampleAssumption1.H_psi
+      counterexampleAssumption1.p counterexampleAssumption1.HPsi
       counterexampleHfSeq counterexampleX₀
     (∀ (k : ℕ) (i : Fin 1),
       (counterexampleAssumption1.L i (cpgdInnerState counterexampleF counterexamplePsi
-        counterexampleQ counterexampleAssumption1.p counterexampleAssumption1.H_psi
+        counterexampleQ counterexampleAssumption1.p counterexampleAssumption1.HPsi
         counterexampleHfSeq k i.1 (x k)) + 6) / 2 ≤ counterexampleHfSeq k i) ∧
       (∀ (k : ℕ) (i : Fin 1),
         let x_ki := cpgdInnerState counterexampleF counterexamplePsi counterexampleQ
-          counterexampleAssumption1.p counterexampleAssumption1.H_psi
+          counterexampleAssumption1.p counterexampleAssumption1.HPsi
           counterexampleHfSeq k i.1 (x k)
-        adaptiveStepHF counterexampleAssumption1.p (counterexampleAssumption1.H_psi i) ‖x_ki‖
+        adaptiveStepHF counterexampleAssumption1.p (counterexampleAssumption1.HPsi i) ‖x_ki‖
           (counterexampleHfSeq k i)
           ‖blockProj CounterexampleBlock i
             (gradient (fun z ↦ counterexampleF z + counterexamplePsi z) x_ki)‖ ≤ 3) ∧
@@ -1318,18 +1331,18 @@ theorem lemma2_unsquared_counterexample :
     dsimp only
     change adaptiveStepHF 1 0
       ‖cpgdInnerState counterexampleF counterexamplePsi counterexampleQ
-        counterexampleAssumption1.p counterexampleAssumption1.H_psi
+        counterexampleAssumption1.p counterexampleAssumption1.HPsi
         counterexampleHfSeq k 0 (x k)‖
       (counterexampleHfSeq k 0)
       ‖blockProj CounterexampleBlock 0
         (gradient (fun z ↦ counterexampleF z + counterexamplePsi z)
           (cpgdInnerState counterexampleF counterexamplePsi counterexampleQ
-            counterexampleAssumption1.p counterexampleAssumption1.H_psi
+            counterexampleAssumption1.p counterexampleAssumption1.HPsi
             counterexampleHfSeq k 0 (x k)))‖ ≤ 3
     have hg : blockProj CounterexampleBlock 0
         (gradient (fun z ↦ counterexampleF z + counterexamplePsi z)
           (cpgdInnerState counterexampleF counterexamplePsi counterexampleQ
-            counterexampleAssumption1.p counterexampleAssumption1.H_psi
+            counterexampleAssumption1.p counterexampleAssumption1.HPsi
             counterexampleHfSeq k 0 (x k))) = 1 := by
       have hpsi_diff : Differentiable ℝ counterexamplePsi := differentiable_const 0
       rw [gradient_add_apply (counterexampleAssumption1.f_diff _) (hpsi_diff _),
@@ -1340,7 +1353,8 @@ theorem lemma2_unsquared_counterexample :
     rw [adaptiveStepHF_def]
     ring_nf
     exact le_rfl
-  · have hx0 : x 0 = WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ)) := rfl
+  · have hx0 : x 0 = WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ)) := by
+      simp [x, cpgdSeq_zero, counterexampleX₀]
     have hx1 : x 1 = WithLp.toLp 2 (fun _ : Fin 1 ↦ (2 / 3 : ℝ)) := ce_x1_eq
     have hnorm_diff : ‖x 1 - x 0‖ = 1 / 3 := by
       rw [hx1, hx0, PiLp.norm_eq_of_L2]

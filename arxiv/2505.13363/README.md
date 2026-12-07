@@ -1,5 +1,7 @@
 # Heterogeneous Diffusion in an Harmonic Potential: The Role of the Interpretation (`arXiv:2505.13363v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of all mathematical definitions, analytical derivations, probability density
 solutions, moment formulas, predictor–corrector numerical updates, and smooth diffusivity
 regularizations in `arXiv:2505.13363v1`, verified under **standard Lean axioms** (`propext`,

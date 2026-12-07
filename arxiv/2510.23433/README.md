@@ -1,5 +1,7 @@
 # Associative Ternary Algebras and Ternary Lie Algebras at Cube Roots of Unity
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Anti Maria Aader, Viktor Abramov, and Olga Liivapuu, *"Associative ternary algebras and ternary Lie algebras at cube roots of unity"* (`arXiv:2510.23433v1`), compiled from `preprint.tex` (lines 1–1062 up to `\end{document}`; post-`\end{document}` journal template lines 1063–1184 are uncompiled and omitted).
 
 All results are proved unconditionally **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) on canonical `Mathlib`, `TauCeti`, and `PaperLib` carriers, with all project declarations residing inside `namespace Papers.arxiv_2510_23433`.

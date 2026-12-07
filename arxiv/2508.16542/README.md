@@ -1,5 +1,7 @@
 # A Novel Approach to find Exact Solutions of Nonlinear ODE Systems: Applications to Coupled Non-Integrable and Integrable mKdV Equations (`arXiv:2508.16542v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Prakash Kumar Das**, *"A Novel Approach to find Exact Solutions of Nonlinear ODE Systems: Applications to Coupled Non-Integrable and Integrable mKdV Equations"* (`arXiv:2508.16542v1`), inside `namespace Papers.arxiv_2508_16542`.
 
 ## Source & Attribution

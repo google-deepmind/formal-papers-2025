@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniel Gaigall, Stefan Weber, "Jointly
    Exchangeable Collective Risk Models: Interaction, Structure, and Limit Theorems",
-   arXiv:2504.06287 (v1), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
+   arXiv:2504.06287 (v2), https://arxiv.org/abs/2504.06287. Original paper copyright (c) 2026
    Daniel Gaigall, Stefan Weber (retained under CC BY 4.0:
    https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -28,19 +28,19 @@ together with `L²(P)` integrability of `totalLoss` and the cubic asymptotic var
 
 ## Main Results
 
-* `Papers.«arxiv-2504.06287».tauSq_eq_jointArrayAsympVar`, `tauSq_nonneg`: identification and
+* `Papers.arxiv_2504_06287.tauSq_eq_jointArrayAsympVar`, `tauSq_nonneg`: identification and
   nonnegativity of `tauSq P G`.
-* `Papers.«arxiv-2504.06287».muL_eq`, `sigmaLSq_eq_variance_sum_sq`,
+* `Papers.arxiv_2504_06287.muL_eq`, `sigmaLSq_eq_variance_sum_sq`,
   `tendsto_sigmaLSq_div_cube`: closed-form mean and variance of the single-event portfolio loss
   and its cubic growth limit.
-* `Papers.«arxiv-2504.06287».memLp_totalLoss`, `integrable_totalLoss`: `L²(P)` and `L¹(P)`
+* `Papers.arxiv_2504_06287.memLp_totalLoss`, `integrable_totalLoss`: `L²(P)` and `L¹(P)`
   integrability of `totalLoss Gₖ N n t`.
-* `Papers.«arxiv-2504.06287».muS_eq`, `sigmaSSq_eq`, `thm1_a`, `thm1_b`: Wald's first and second
+* `Papers.arxiv_2504_06287.muS_eq`, `sigmaSSq_eq`, `thm1_a`, `thm1_b`: Wald's first and second
   moment equations for `totalLoss Gₖ N n t` and full moment formulas (`thm1`).
 
 ## Source correspondence
 
-Formalizes Theorem 7 (`Risk-model.tex`, `\label{thm1}`) from `arXiv:2504.06287v1`.
+Formalizes Theorem 7 (Section 3.1, `Risk-model.tex`) from `arXiv:2504.06287v2`.
 
 ## Axioms
 

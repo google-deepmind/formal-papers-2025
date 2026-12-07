@@ -39,7 +39,7 @@ polynomial (`adaNAGG_poly_convergence`, `adaNAGG_12_convergence`) and square-roo
 (`adaNAGG_sqrt_convergence`) parameter families. All results use standard Lean axioms.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -53,7 +53,7 @@ variable (τ α : ℕ → ℝ) (B₀ : ℝ)
 /-- Generalized AdaNAG Lyapunov weight `A_k = α_{k+1} * τ_{k+1} * (τ_{k+1} - 1)`. -/
 def adaNAGGA (k : ℕ) : ℝ := α (k + 1) * τ (k + 1) * (τ (k + 1) - 1)
 /-- Definitional unfolding of `adaNAGGA`. -/
-theorem adaNAGGA_def (k : ℕ) : adaNAGGA τ α k = α (k + 1) * τ (k + 1) * (τ (k + 1) - 1) := rfl
+theorem adaNAGGA_def (k : ℕ) : adaNAGGA τ α k = α (k + 1) * τ (k + 1) * (τ (k + 1) - 1) := by rfl
 /-- Positivity of `adaNAGGA τ α k` when `0 < α (k + 1)` and `1 < τ (k + 1)`. -/
 theorem adaNAGGA_pos {τ α : ℕ → ℝ} {k : ℕ} (ha : 0 < α (k + 1)) (ht : 1 < τ (k + 1)) :
     0 < adaNAGGA τ α k := mul_pos (mul_pos ha (zero_lt_one.trans ht)) (sub_pos.mpr ht)
@@ -62,10 +62,10 @@ def adaNAGGB : ℕ → ℝ
   | 0 => B₀
   | k + 1 => α (k + 1) ^ 2 * τ (k + 1) ^ 2 * ((τ (k + 1) - 1) ^ 2 / (α k * τ k ^ 2) - 1)
 /-- Initial weight `adaNAGGB τ α B₀ 0 = B₀`. -/
-@[simp] theorem adaNAGGB_zero : adaNAGGB τ α B₀ 0 = B₀ := rfl
+@[simp] theorem adaNAGGB_zero : adaNAGGB τ α B₀ 0 = B₀ := by rfl
 /-- Successor formula for `adaNAGGB`. -/
 @[simp] theorem adaNAGGB_succ (k : ℕ) : adaNAGGB τ α B₀ (k + 1) =
-    α (k + 1) ^ 2 * τ (k + 1) ^ 2 * ((τ (k + 1) - 1) ^ 2 / (α k * τ k ^ 2) - 1) := rfl
+    α (k + 1) ^ 2 * τ (k + 1) ^ 2 * ((τ (k + 1) - 1) ^ 2 / (α k * τ k ^ 2) - 1) := by rfl
 /-- Recursive characterization of `adaNAGGB`. -/
 theorem adaNAGGB_def (k : ℕ) : adaNAGGB τ α B₀ k = Nat.casesOn k B₀ fun m ↦
     α (m + 1) ^ 2 * τ (m + 1) ^ 2 * ((τ (m + 1) - 1) ^ 2 / (α m * τ m ^ 2) - 1) := by
@@ -75,10 +75,11 @@ def adaNAGGRs : ℕ → ℝ
   | 0 => α 0 * τ 0 / adaNAGGA τ α 0
   | k + 1 => (adaNAGGA τ α k + α (k + 1) * τ (k + 1)) / adaNAGGA τ α (k + 1)
 /-- At `k = 0`, `adaNAGGRs τ α 0 = α 0 * τ 0 / adaNAGGA τ α 0`. -/
-@[simp] theorem adaNAGGRs_zero : adaNAGGRs τ α 0 = α 0 * τ 0 / adaNAGGA τ α 0 := rfl
+@[simp] theorem adaNAGGRs_zero : adaNAGGRs τ α 0 = α 0 * τ 0 / adaNAGGA τ α 0 := by rfl
 /-- At `k + 1`, `adaNAGGRs τ α (k + 1)`. -/
 @[simp] theorem adaNAGGRs_succ (k : ℕ) :
-    adaNAGGRs τ α (k + 1) = (adaNAGGA τ α k + α (k + 1) * τ (k + 1)) / adaNAGGA τ α (k + 1) := rfl
+    adaNAGGRs τ α (k + 1) = (adaNAGGA τ α k + α (k + 1) * τ (k + 1)) / adaNAGGA τ α (k + 1) :=
+  by rfl
 /-- Recursive characterization of `adaNAGGRs`. -/
 theorem adaNAGGRs_def (k : ℕ) : adaNAGGRs τ α k = Nat.casesOn k (α 0 * τ 0 / adaNAGGA τ α 0)
     fun m ↦ (adaNAGGA τ α m + α (m + 1) * τ (m + 1)) / adaNAGGA τ α (m + 1) := by cases k <;> rfl
@@ -105,7 +106,7 @@ def adaNAGGRho (k : ℕ) : ℝ :=
   (adaNAGGB τ α B₀ (k + 1) + α (k + 1) ^ 2 * τ (k + 1) ^ 2) / adaNAGGA τ α k
 /-- Definitional unfolding of `adaNAGGRho`. -/
 theorem adaNAGGRho_def (k : ℕ) : adaNAGGRho τ α B₀ k =
-    (adaNAGGB τ α B₀ (k + 1) + α (k + 1) ^ 2 * τ (k + 1) ^ 2) / adaNAGGA τ α k := rfl
+    (adaNAGGB τ α B₀ (k + 1) + α (k + 1) ^ 2 * τ (k + 1) ^ 2) / adaNAGGA τ α k := by rfl
 /-- Simplified expression for `B_{k+1} + α_{k+1}² τ_{k+1}²`. -/
 theorem adaNAGGB_succ_add_sq {τ α : ℕ → ℝ} {B₀ : ℝ} {k : ℕ} (ha : α k ≠ 0) (ht : τ k ≠ 0) :
     adaNAGGB τ α B₀ (k + 1) + α (k + 1) ^ 2 * τ (k + 1) ^ 2 =
@@ -135,7 +136,7 @@ theorem adaNAGGRs_le_inv_adaNAGGRho {τ α : ℕ → ℝ} {B₀ : ℝ} (ha : ∀
 def adaNAGGRL (k : ℕ) : ℝ := (adaNAGGA τ α k / adaNAGGB τ α B₀ k + adaNAGGRho τ α B₀ k)⁻¹
 /-- Definitional unfolding of `adaNAGGRL`. -/
 theorem adaNAGGRL_def (k : ℕ) :
-    adaNAGGRL τ α B₀ k = (adaNAGGA τ α k / adaNAGGB τ α B₀ k + adaNAGGRho τ α B₀ k)⁻¹ := rfl
+    adaNAGGRL τ α B₀ k = (adaNAGGA τ α k / adaNAGGB τ α B₀ k + adaNAGGRho τ α B₀ k)⁻¹ := by rfl
 /-- Positivity of `adaNAGGRL τ α B₀ k` when `0 < B_k`. -/
 theorem adaNAGGRL_pos {τ α : ℕ → ℝ} {B₀ : ℝ} (ha : ∀ j, 0 < α j) (ht : ∀ j, 1 < τ j)
     {k : ℕ} (hB : 0 < adaNAGGB τ α B₀ k) : 0 < adaNAGGRL τ α B₀ k :=
@@ -150,9 +151,9 @@ theorem adaNAGGAdmissible_def (r : ℝ) : AdaNAGGAdmissible τ α B₀ r =
     (0 < r ∧ (∀ k : ℕ, 0 < α k ∧ α k ≤ 1) ∧ (∀ k : ℕ, 1 < τ k) ∧
       (∀ k : ℕ, 0 < adaNAGGB τ α B₀ k) ∧
       (∀ k : ℕ, 1 ≤ τ k ^ 2 / (τ (k + 1) * (τ (k + 1) - 1))) ∧
-      (∀ k : ℕ, r / α (k + 1) ≤ adaNAGGRL τ α B₀ k)) := rfl
-/-- Simp characterization of `AdaNAGGAdmissible`. -/
-@[simp] theorem adaNAGGAdmissible_iff {τ α : ℕ → ℝ} {B₀ r : ℝ} : AdaNAGGAdmissible τ α B₀ r ↔
+      (∀ k : ℕ, r / α (k + 1) ≤ adaNAGGRL τ α B₀ k)) := by rfl
+/-- Characterization of `AdaNAGGAdmissible`. -/
+theorem adaNAGGAdmissible_iff {τ α : ℕ → ℝ} {B₀ r : ℝ} : AdaNAGGAdmissible τ α B₀ r ↔
     0 < r ∧ (∀ k : ℕ, 0 < α k ∧ α k ≤ 1) ∧ (∀ k : ℕ, 1 < τ k) ∧ (∀ k : ℕ, 0 < adaNAGGB τ α B₀ k) ∧
       (∀ k : ℕ, 1 ≤ τ k ^ 2 / (τ (k + 1) * (τ (k + 1) - 1))) ∧
       (∀ k : ℕ, r / α (k + 1) ≤ adaNAGGRL τ α B₀ k) := Iff.rfl
@@ -291,38 +292,38 @@ theorem adaNAGGState_def (k : ℕ) : adaNAGGState f g τ α s₀ B₀ x₀ k =
   cases k <;> rfl
 /-- Definitional unfolding of `adaNAGGX`. -/
 theorem adaNAGGX_def (k : ℕ) :
-    adaNAGGX f g τ α s₀ B₀ x₀ k = (adaNAGGState f g τ α s₀ B₀ x₀ k).1 := rfl
+    adaNAGGX f g τ α s₀ B₀ x₀ k = (adaNAGGState f g τ α s₀ B₀ x₀ k).1 := by rfl
 /-- Definitional unfolding of `adaNAGGZ`. -/
 theorem adaNAGGZ_def (k : ℕ) :
-    adaNAGGZ f g τ α s₀ B₀ x₀ k = (adaNAGGState f g τ α s₀ B₀ x₀ k).2.1 := rfl
+    adaNAGGZ f g τ α s₀ B₀ x₀ k = (adaNAGGState f g τ α s₀ B₀ x₀ k).2.1 := by rfl
 /-- Definitional unfolding of `adaNAGGS`. -/
 theorem adaNAGGS_def (k : ℕ) :
-    adaNAGGS f g τ α s₀ B₀ x₀ k = (adaNAGGState f g τ α s₀ B₀ x₀ k).2.2 := rfl
+    adaNAGGS f g τ α s₀ B₀ x₀ k = (adaNAGGState f g τ α s₀ B₀ x₀ k).2.2 := by rfl
 /-- Definitional unfolding of `adaNAGGY`. -/
 theorem adaNAGGY_def (k : ℕ) : adaNAGGY f g τ α s₀ B₀ x₀ k =
     adaNAGGX f g τ α s₀ B₀ x₀ k -
-      adaNAGGS f g τ α s₀ B₀ x₀ k • g (adaNAGGX f g τ α s₀ B₀ x₀ k) := rfl
+      adaNAGGS f g τ α s₀ B₀ x₀ k • g (adaNAGGX f g τ α s₀ B₀ x₀ k) := by rfl
 /-- Definitional unfolding of `adaNAGGL`. -/
 theorem adaNAGGL_def (k : ℕ) : adaNAGGL f g τ α s₀ B₀ x₀ k =
-    stepLipEst f g (adaNAGGX f g τ α s₀ B₀ x₀ k) (adaNAGGX f g τ α s₀ B₀ x₀ (k + 1)) := rfl
+    stepLipEst f g (adaNAGGX f g τ α s₀ B₀ x₀ k) (adaNAGGX f g τ α s₀ B₀ x₀ (k + 1)) := by rfl
 /-- Initial primal point `x_0 = x₀`. -/
-@[simp] theorem adaNAGGX_zero : adaNAGGX f g τ α s₀ B₀ x₀ 0 = x₀ := rfl
+@[simp] theorem adaNAGGX_zero : adaNAGGX f g τ α s₀ B₀ x₀ 0 = x₀ := by rfl
 /-- Initial anchor point `z_0 = x₀`. -/
-@[simp] theorem adaNAGGZ_zero : adaNAGGZ f g τ α s₀ B₀ x₀ 0 = x₀ := rfl
+@[simp] theorem adaNAGGZ_zero : adaNAGGZ f g τ α s₀ B₀ x₀ 0 = x₀ := by rfl
 /-- Initial step size `s_0 = s₀`. -/
-@[simp] theorem adaNAGGS_zero : adaNAGGS f g τ α s₀ B₀ x₀ 0 = s₀ := rfl
+@[simp] theorem adaNAGGS_zero : adaNAGGS f g τ α s₀ B₀ x₀ 0 = s₀ := by rfl
 /-- Anchor recurrence `z_{k+1} = z_k - (s_k * α_k * τ_k) • g (x_k)`. -/
 @[simp] theorem adaNAGGZ_succ (k : ℕ) : adaNAGGZ f g τ α s₀ B₀ x₀ (k + 1) =
     adaNAGGZ f g τ α s₀ B₀ x₀ k -
-      (adaNAGGS f g τ α s₀ B₀ x₀ k * α k * τ k) • g (adaNAGGX f g τ α s₀ B₀ x₀ k) := rfl
+      (adaNAGGS f g τ α s₀ B₀ x₀ k * α k * τ k) • g (adaNAGGX f g τ α s₀ B₀ x₀ k) := by rfl
 /-- Primal recurrence `x_{k+1} = (1 - 1 / τ_{k+1}) • y_{k+1} + (1 / τ_{k+1}) • z_{k+1}`. -/
 @[simp] theorem adaNAGGX_succ (k : ℕ) : adaNAGGX f g τ α s₀ B₀ x₀ (k + 1) =
     (1 - 1 / τ (k + 1)) • adaNAGGY f g τ α s₀ B₀ x₀ k +
-      (1 / τ (k + 1)) • adaNAGGZ f g τ α s₀ B₀ x₀ (k + 1) := rfl
+      (1 / τ (k + 1)) • adaNAGGZ f g τ α s₀ B₀ x₀ (k + 1) := by rfl
 /-- Step-size recurrence `s_{k+1} = adaMinInv (r_k^s * s_k) (r_k^L) L_{k+1}`. -/
 @[simp] theorem adaNAGGS_succ (k : ℕ) : adaNAGGS f g τ α s₀ B₀ x₀ (k + 1) =
     adaMinInv (adaNAGGRs τ α k * adaNAGGS f g τ α s₀ B₀ x₀ k) (adaNAGGRL τ α B₀ k)
-      (adaNAGGL f g τ α s₀ B₀ x₀ k) := rfl
+      (adaNAGGL f g τ α s₀ B₀ x₀ k) := by rfl
 end
 /-- Nonnegativity of `adaNAGGL` for convex differentiable `f`. -/
 theorem adaNAGGL_nonneg {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
@@ -349,7 +350,7 @@ def adaNAGGLyapInit : ℝ :=
   (1 / 2) * ‖x₀ - xStar‖ ^ 2 + (1 / 2) * s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) * ‖g x₀‖ ^ 2
 /-- Definitional unfolding of `adaNAGGLyapInit`. -/
 theorem adaNAGGLyapInit_def : adaNAGGLyapInit τ α s₀ B₀ g x₀ xStar =
-    (1 / 2) * ‖x₀ - xStar‖ ^ 2 + (1 / 2) * s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) * ‖g x₀‖ ^ 2 := rfl
+    (1 / 2) * ‖x₀ - xStar‖ ^ 2 + (1 / 2) * s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) * ‖g x₀‖ ^ 2 := by rfl
 end
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
 /-- Lyapunov potential `V_k` for `AdaNAG-G`. -/
@@ -366,7 +367,7 @@ theorem adaNAGGLyap_def (f : E → ℝ) (g : E → E) (τ α : ℕ → ℝ) (s�
           (f (adaNAGGX f g τ α s₀ B₀ x₀ k) - f xStar) +
         (1 / 2) * adaNAGGS f g τ α s₀ B₀ x₀ k ^ 2 * adaNAGGB τ α B₀ k *
           ‖g (adaNAGGX f g τ α s₀ B₀ x₀ k)‖ ^ 2 +
-        (1 / 2) * ‖adaNAGGZ f g τ α s₀ B₀ x₀ (k + 1) - xStar‖ ^ 2 := rfl
+        (1 / 2) * ‖adaNAGGZ f g τ α s₀ B₀ x₀ (k + 1) - xStar‖ ^ 2 := by rfl
 /-- Nonnegativity of `adaNAGGLyap` at any minimizer `xStar`. -/
 theorem adaNAGGLyap_nonneg {f : E → ℝ} {g : E → E} (hconv : ConvexOn ℝ univ f)
     (hd : ∀ z : E, HasFDerivAt f (innerSL ℝ (g z)) z) {τ α : ℕ → ℝ} {s₀ B₀ : ℝ} (hs₀ : 0 < s₀)
@@ -470,7 +471,7 @@ theorem adaNAGG_lyapunov_step {f : E → ℝ} {g : E → E} (hconv : ConvexOn �
       rw [← hgrad, real_inner_self_eq_norm_sq, hρeq]; ring
     have hbreg : sk1 * Ak * (f xk1 - f xk + ⟪g xk1, xk - xk1⟫_ℝ) ≤ 0 :=
       mul_nonpos_of_nonneg_of_nonpos (mul_nonneg hsk1_pos.le hAk_pos.le)
-        (bregmanDenom_nonpos hconv hf.hasFDerivAt xk xk1)
+        (bregmanDenom_def f g xk xk1 ▸ bregmanDenom_nonpos hconv hf.hasFDerivAt xk xk1)
     have hρterm : (1 / 2) * sk1 * Ak * (ρk * sk1 - sk) * ‖g xk‖ ^ 2 ≤ 0 :=
       mul_nonpos_of_nonpos_of_nonneg
         (mul_nonpos_of_nonneg_of_nonpos (by positivity) (sub_nonpos.mpr hρle)) (sq_nonneg ‖g xk‖)
@@ -614,7 +615,8 @@ theorem adaNAGG_stepsize_lowerbound_recInvMin {f : E → ℝ} {g : E → E}
   | zero =>
     rw [zero_add, adaNAGGS_succ, adaNAGGS_zero, adaNAGGRs_zero, recInvMin_succ, recInvMin_zero]
     refine le_adaMinInv_of_le ((mul_le_mul_of_nonneg_left (adaMinInv_le_left ..)
-      (div_pos hadm.r_pos (hadm.alpha_pos 1)).le).trans_eq ?_) (hdiv 0)
+      (div_pos hadm.r_pos (hadm.alpha_pos 1)).le).trans_eq ?_)
+      (fun hne ↦ by have h := hdiv 0 hne; rwa [recInvMin_zero] at h)
     dsimp [s₀, Lseq]
     field_simp [(hadm.A_pos 0).ne', (hadm.alpha_pos 0).ne', (hadm.tau_pos 0).ne']
   | succ m ih =>
@@ -666,13 +668,13 @@ def adaNAGGConst : ℝ :=
   ‖x₀ - xStar‖ ^ 2 + (s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) - s₀ * α 0 * τ 0 / L) * ‖g x₀‖ ^ 2
 /-- Definitional unfolding of `adaNAGGConst`. -/
 theorem adaNAGGConst_def : adaNAGGConst τ α s₀ B₀ L g x₀ xStar = ‖x₀ - xStar‖ ^ 2 +
-    (s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) - s₀ * α 0 * τ 0 / L) * ‖g x₀‖ ^ 2 := rfl
+    (s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) - s₀ * α 0 * τ 0 / L) * ‖g x₀‖ ^ 2 := by rfl
 /-- Weak initial energy constant with `- s₀ * α 0 * τ 0 / (2 * L)`. -/
 def adaNAGGConstWeak : ℝ :=
   ‖x₀ - xStar‖ ^ 2 + (s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) - s₀ * α 0 * τ 0 / (2 * L)) * ‖g x₀‖ ^ 2
 /-- Definitional unfolding of `adaNAGGConstWeak`. -/
 theorem adaNAGGConstWeak_def : adaNAGGConstWeak τ α s₀ B₀ L g x₀ xStar = ‖x₀ - xStar‖ ^ 2 +
-    (s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) - s₀ * α 0 * τ 0 / (2 * L)) * ‖g x₀‖ ^ 2 := rfl
+    (s₀ ^ 2 * (B₀ + α 0 ^ 2 * τ 0 ^ 2) - s₀ * α 0 * τ 0 / (2 * L)) * ‖g x₀‖ ^ 2 := by rfl
 end
 /-- Sharp-vs-weak comparison `adaNAGGConst ≤ adaNAGGConstWeak`. -/
 theorem adaNAGGConst_le_adaNAGGConstWeak {τ α : ℕ → ℝ} {s₀ B₀ L : ℝ} (hs₀ : 0 ≤ s₀)

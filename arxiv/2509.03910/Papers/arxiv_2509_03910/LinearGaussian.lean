@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Brune, Marcello Carioni, Tristan
    van Leeuwen, Lasse Veenstra, "An invertible generative model for forward and inverse
-   problems", arXiv:2509.03910 (v1), https://arxiv.org/abs/2509.03910. Original paper copyright
+   problems", arXiv:2509.03910 (v2), https://arxiv.org/abs/2509.03910. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -27,14 +27,15 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 # Linear-Gaussian Inverse Problems and Closed-Form Reversible Simulators
 
 This module formalizes Section 4.1 of Brune, Carioni, van Leeuwen, and
-Veenstra (`arXiv:2509.03910v1`) under standard Lean axioms. For a linear inverse problem with
+Veenstra (`arXiv:2509.03910v2`) under standard Lean axioms. For a linear inverse problem with
 Gaussian prior $\mathcal{N}(0, \Sigma_U)$ and Gaussian likelihood $\mathcal{N}(K u, \Sigma_F)$,
 we establish positive definiteness of the joint, observation-marginal, and posterior covariance
 matrices via Woodbury identities, construct the lower- and upper-triangular transport maps
 $\widecheck{F}$ and $\widehat{F}$, derive the closed-form linear reversible simulator $S$ and its
 exact inverse $R = S^{-1}$, prove convergence to the deterministic forward limit as
-$\Sigma_F = \sigma^2 I \to 0^+$, compute the exact $L^2$ operator norm and condition number of
-the deterministic limit, and formalize three source discrepancies in Section 4.1.
+$\Sigma_F \to 0^+$ (general invertible $K$ and arbitrary $\Sigma_U \succ 0$), compute the exact
+$L^2$ operator norm and condition number of the deterministic limit, and formalize four source
+clarifications and discrepancies in Section 4.1.
 
 ## Main definitions
 
@@ -48,17 +49,24 @@ the deterministic limit, and formalize three source discrepancies in Section 4.1
 * `Papers.arxiv_2509_03910.deterministicLimitSimMatrix` and `l2CondNumber`: deterministic
   forward limit $S_0 = \begin{pmatrix} 0 & -I \\ K & 0 \end{pmatrix}$ and $L^2$ condition number.
 
-## Source correspondence & errata
+## Source correspondence
 
-* Section 4.1 (`\label{linearexample}`, lines 795–819).
-* Erratum 1 (line 804): $\widehat{F}$ prints $(K \Sigma_U K^\top + \Sigma_U)^{-1/2}$ with typo
-  $\Sigma_U$ for $\Sigma_F$ (`exists_upperTriangularCovMatrix_typo_counterexample`).
-* Erratum 2 (lines 810, 813): transposes on non-symmetric Cholesky factors $A^{1/2}$ are omitted
+* Section 4.1 (lines 795–819).
+* Note 1 (line 804): $\widehat{F}$ prints $(K \Sigma_U K^\top + \Sigma_U)^{-1/2}$ in the
+  $(1,2)$ block with typo $\Sigma_U$ for $\Sigma_F$
+  (`exists_upperTriangularCovMatrix_typo_counterexample`).
+* Note 2 (lines 810, 813): transposes on non-symmetric Cholesky factors $A^{1/2}$ are omitted
   (`exists_gaussianSimMatrix_nonsymm_cholesky_counterexample`).
-* Erratum 3 (line 818): $\kappa(S_0)$ is claimed to equal $\|K\|_2$ whereas the exact value is
-  $\max(\|K\|_2, 1) \max(\|K^{-1}\|_2, 1)$
+* Note 3 (line 818): $\kappa(S_0)$ is claimed to equal $\|K\|_2$ whereas the exact value is
+  $\max(\|K\|_2, 1) \max(\|K^{-1}\|_2, 1)$ (for $n \ge 1$, `[NeZero n]`)
   (`exists_deterministicLimitSimMatrix_condNumber_lt_one_counterexample`,
   `exists_deterministicLimitSimMatrix_condNumber_gt_one_counterexample`).
+* Note 4 (lines 816–818): for general invertible $K$ and arbitrary $\Sigma_U \succ 0$,
+  as $\Sigma_F \to 0$ the $(1,2)$ block approaches an orthogonal matrix (`CFC.sqrt` isotropic
+  polar limit `tendsto_gaussianSimMatrix_polarLimit`, general vanishing noise
+  `tendsto_gaussianSimMatrix_vanishingNoise_orthog`), equaling $-I$ for `K.PosDef`
+  (`tendsto_gaussianSimMatrix_deterministicLimit`) but not for general invertible $K$ such as
+  $K = -I_1$ (`exists_deterministicLimitSimMatrix_nonPosDef_counterexample`).
 -/
 
 public section
@@ -163,14 +171,10 @@ theorem postCovMatrix_mul_transpose_mul_inv_eq (hSigmaU : SigmaU.PosDef) (hSigma
   let _ := (posDef_obsCovMatrix K hSigmaU hSigmaF).isUnit.invertible
   have h1 : (Kᵀ * SigmaF⁻¹ * K + SigmaU⁻¹) * (SigmaU * Kᵀ) =
       Kᵀ * SigmaF⁻¹ * obsCovMatrix SigmaU K SigmaF := by
-    calc (Kᵀ * SigmaF⁻¹ * K + SigmaU⁻¹) * (SigmaU * Kᵀ)
-        = Kᵀ * SigmaF⁻¹ * (K * SigmaU * Kᵀ) + (SigmaU⁻¹ * SigmaU) * Kᵀ := by
-          rw [Matrix.add_mul]; simp only [Matrix.mul_assoc]
-      _ = Kᵀ * SigmaF⁻¹ * (K * SigmaU * Kᵀ) + Kᵀ * (SigmaF⁻¹ * SigmaF) := by
-          rw [Matrix.inv_mul_of_invertible, Matrix.one_mul, Matrix.inv_mul_of_invertible,
-            Matrix.mul_one]
-      _ = Kᵀ * SigmaF⁻¹ * obsCovMatrix SigmaU K SigmaF := by
-          rw [obsCovMatrix, Matrix.mul_add]; simp only [Matrix.mul_assoc]
+    rw [Matrix.add_mul, ← Matrix.mul_assoc SigmaU⁻¹, Matrix.inv_mul_of_invertible,
+      Matrix.one_mul, obsCovMatrix, Matrix.mul_add, Matrix.mul_assoc Kᵀ SigmaF⁻¹ SigmaF,
+      Matrix.inv_mul_of_invertible, Matrix.mul_one]
+    simp only [Matrix.mul_assoc]
   have hprec : (Kᵀ * SigmaF⁻¹ * K + SigmaU⁻¹) * (SigmaU * Kᵀ * (obsCovMatrix SigmaU K SigmaF)⁻¹) =
       Kᵀ * SigmaF⁻¹ := by
     rw [← Matrix.mul_assoc, h1, Matrix.mul_assoc, Matrix.mul_inv_of_invertible, Matrix.mul_one]
@@ -178,14 +182,9 @@ theorem postCovMatrix_mul_transpose_mul_inv_eq (hSigmaU : SigmaU.PosDef) (hSigma
     rw [add_comm]; simpa only [Matrix.conjTranspose_eq_transpose_of_trivial] using
       (hSigmaU.inv.woodbury_posDef hSigmaF.inv K).isUnit
   let _ := hunit.invertible
-  rw [postCovMatrix]
-  calc (Kᵀ * SigmaF⁻¹ * K + SigmaU⁻¹)⁻¹ * Kᵀ * SigmaF⁻¹
-      = (Kᵀ * SigmaF⁻¹ * K + SigmaU⁻¹)⁻¹ * (Kᵀ * SigmaF⁻¹) := by rw [Matrix.mul_assoc]
-    _ = (Kᵀ * SigmaF⁻¹ * K + SigmaU⁻¹)⁻¹ *
-          ((Kᵀ * SigmaF⁻¹ * K + SigmaU⁻¹) * (SigmaU * Kᵀ * (obsCovMatrix SigmaU K SigmaF)⁻¹)) := by
-          rw [hprec]
-    _ = SigmaU * Kᵀ * (obsCovMatrix SigmaU K SigmaF)⁻¹ := by
-          rw [← Matrix.mul_assoc, Matrix.inv_mul_of_invertible, Matrix.one_mul]
+  rw [postCovMatrix, Matrix.mul_assoc _ Kᵀ]
+  conv_lhs => rhs; rw [← hprec]
+  rw [← Matrix.mul_assoc, Matrix.inv_mul_of_invertible, Matrix.one_mul]
 
 /-- **Innovation residual identity**:
 $I - K \Sigma_{\mathrm{post}} K^\top \Sigma_F^{-1} = \Sigma_F \Sigma_Y^{-1}$. -/
@@ -644,7 +643,7 @@ variable {SigmaU : Matrix (Fin n) (Fin n) ℝ} (K : Matrix (Fin m) (Fin n) ℝ)
 
 /-- Closed-form linear reversible simulator matrix
 $S = \begin{pmatrix} L_{\mathrm{post}}^\top \Sigma_U^{-1} & -L_{\mathrm{post}}^\top K^\top
-(L_F^\top)^{-1} \\ K & L_F \end{pmatrix}$ (`\label{eq:gaussianS}`, line 810). -/
+(L_F^\top)^{-1} \\ K & L_F \end{pmatrix}$ (Eq. (18), line 810). -/
 noncomputable def gaussianSimMatrix (SigmaU : Matrix (Fin n) (Fin n) ℝ)
     (K : Matrix (Fin m) (Fin n) ℝ) (L_F : Matrix (Fin m) (Fin m) ℝ)
     (L_post : Matrix (Fin n) (Fin n) ℝ) : Matrix (Fin n ⊕ Fin m) (Fin n ⊕ Fin m) ℝ :=
@@ -669,7 +668,8 @@ theorem gaussianSimMatrix_eq_symmetric_sqrt (SigmaU : Matrix (Fin n) (Fin n) ℝ
       Matrix.fromBlocks (L_post * SigmaU⁻¹) (-L_post * Kᵀ * L_F⁻¹) K L_F := by
   rw [gaussianSimMatrix, hLF_symm.eq, hLpost_symm.eq]
 
-/-- When $L_F$ is a symmetric square root, `gaussianRevMatrix` matches equation (19) verbatim. -/
+/-- When $L_F$ is a symmetric square root, `gaussianRevMatrix` matches Section 4.1 (line 813)
+verbatim. -/
 theorem gaussianRevMatrix_eq_symmetric_sqrt (SigmaU : Matrix (Fin n) (Fin n) ℝ)
     (SigmaF : Matrix (Fin m) (Fin m) ℝ) (hLF_symm : L_F.IsSymm)
     (L_post : Matrix (Fin n) (Fin n) ℝ) :
@@ -860,7 +860,7 @@ theorem isReversibleSimulator_gaussianSimEquiv (hSigmaU : SigmaU.PosDef) (hSigma
 
 end ClosedFormGaussianSimulator
 
-section DeterministicLimitAndErrata
+section DeterministicLimitAndCounterexamples
 
 variable {n : ℕ}
 
@@ -911,130 +911,146 @@ private theorem inv_smul_one {p : ℕ} (c : ℝ) (hc : c ≠ 0) :
   refine Matrix.inv_eq_right_inv ?_
   rw [Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, mul_inv_cancel₀ hc, one_smul]
 
-private theorem posDef_sq {K : Matrix (Fin n) (Fin n) ℝ} (hK : K.PosDef) : (K ^ 2).PosDef := by
-  have hK_symm : Kᵀ = K := hK.isHermitian.eq
-  have hHerm : (K ^ 2).IsHermitian := by
-    rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial, sq,
-      Matrix.transpose_mul, hK_symm]
+private theorem posDef_transpose_mul_self {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsUnit K) :
+    (Kᵀ * K).PosDef := by
+  let _ := hK.invertible
+  have hHerm : (Kᵀ * K).IsHermitian := by
+    rw [Matrix.IsHermitian, Matrix.conjTranspose_eq_transpose_of_trivial,
+      Matrix.transpose_mul, Matrix.transpose_transpose]
   refine Matrix.PosDef.of_dotProduct_mulVec_pos hHerm fun x hx ↦ ?_
-  have hKx : K *ᵥ x ≠ 0 := fun h0 ↦ hx (hK.mulVec_injective (by simpa using h0))
-  have hquad : star x ⬝ᵥ (K ^ 2 *ᵥ x) = (K *ᵥ x) ⬝ᵥ (K *ᵥ x) := by
-    rw [sq, ← Matrix.mulVec_mulVec, star_trivial, Matrix.dotProduct_mulVec,
-      ← Matrix.mulVec_transpose, hK_symm]
+  have hKx : K *ᵥ x ≠ 0 := fun h0 ↦ hx <| by
+    have := congrArg (fun v ↦ K⁻¹ *ᵥ v) h0
+    simpa [Matrix.mulVec_mulVec, Matrix.inv_mul_of_invertible] using this
+  have hquad : star x ⬝ᵥ ((Kᵀ * K) *ᵥ x) = (K *ᵥ x) ⬝ᵥ (K *ᵥ x) := by
+    rw [← Matrix.mulVec_mulVec, star_trivial, Matrix.dotProduct_mulVec,
+      ← Matrix.mulVec_transpose, Matrix.transpose_transpose]
   rw [hquad]; exact Matrix.dotProduct_star_self_pos_iff.mpr hKx
 
-/-- **Deterministic forward limit** (Section 4.1, lines 816–817): for symmetric positive
-definite $K$, prior $\Sigma_U = I_n$, and vanishing noise $\Sigma_F = \sigma^2 I_n$ with
+private theorem cfc_sqrt_transpose (A : Matrix (Fin n) (Fin n) ℝ) :
+    (CFC.sqrt A)ᵀ = CFC.sqrt A := by
+  simpa using (Matrix.nonneg_iff_posSemidef.mp (CFC.sqrt_nonneg A)).isHermitian.eq
+
+private theorem isUnit_transpose {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsUnit K) : IsUnit Kᵀ := by
+  rw [Matrix.isUnit_iff_isUnit_det, Matrix.det_transpose, ← Matrix.isUnit_iff_isUnit_det]; exact hK
+
+/-- For any invertible $K$, the polar factor $Q = (K^\top K)^{-1/2} K^\top$ is orthogonal:
+$Q^\top Q = I$ and $Q Q^\top = I$. -/
+theorem orthogonal_polarFactor_of_isUnit {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsUnit K) :
+    let Q := CFC.sqrt ((Kᵀ * K)⁻¹) * Kᵀ
+    Qᵀ * Q = 1 ∧ Q * Qᵀ = 1 := by
+  intro Q
+  have hM0 : (Kᵀ * K).PosDef := posDef_transpose_mul_self hK
+  let _ := hK.invertible; let _ := (isUnit_transpose hK).invertible
+  have hsq : CFC.sqrt ((Kᵀ * K)⁻¹) * CFC.sqrt ((Kᵀ * K)⁻¹) = (Kᵀ * K)⁻¹ := by
+    simpa only [sq] using CFC.sq_sqrt ((Kᵀ * K)⁻¹) hM0.inv.posSemidef.nonneg
+  have hqtq : Qᵀ * Q = 1 := by
+    calc Qᵀ * Q = K * (CFC.sqrt ((Kᵀ * K)⁻¹))ᵀ * (CFC.sqrt ((Kᵀ * K)⁻¹) * Kᵀ) := by
+          simp [Q, Matrix.transpose_mul, Matrix.mul_assoc]
+      _ = K * (CFC.sqrt ((Kᵀ * K)⁻¹) * CFC.sqrt ((Kᵀ * K)⁻¹)) * Kᵀ := by
+          rw [cfc_sqrt_transpose]; simp only [Matrix.mul_assoc]
+      _ = K * (Kᵀ * K)⁻¹ * Kᵀ := by rw [hsq]
+      _ = (K * K⁻¹) * ((Kᵀ)⁻¹ * Kᵀ) := by rw [Matrix.mul_inv_rev]; simp only [Matrix.mul_assoc]
+      _ = 1 := by rw [Matrix.mul_inv_of_invertible, Matrix.inv_mul_of_invertible, Matrix.mul_one]
+  have hdet : Q.det * Q.det = 1 := by
+    simpa [Matrix.det_mul, Matrix.det_transpose] using congrArg Matrix.det hqtq
+  have hQ : IsUnit Q := (Matrix.isUnit_iff_isUnit_det Q).mpr ⟨⟨Q.det, Q.det, hdet, hdet⟩, rfl⟩
+  let _ := hQ.invertible
+  refine ⟨hqtq, ?_⟩
+  calc Q * Qᵀ = Q * (Qᵀ * (Q * Q⁻¹)) := by rw [Matrix.mul_inv_of_invertible, Matrix.mul_one]
+    _ = Q * ((Qᵀ * Q) * Q⁻¹) := by simp only [Matrix.mul_assoc]
+    _ = 1 := by rw [hqtq, Matrix.one_mul, Matrix.mul_inv_of_invertible]
+
+/-- **Deterministic forward limit (general invertible $K$, polar-factor form)**
+(Section 4.1, lines 816–817): for arbitrary positive-definite prior $\Sigma_U$, invertible
+forward operator $K$, and vanishing isotropic noise $\Sigma_F = \sigma^2 I_n$ with
 $L_F = \sigma I_n$ and $L_{\mathrm{post}}(\sigma) = \Sigma_{\mathrm{post}}(\sigma)^{1/2}$,
-$S(\sigma)$ converges entrywise to $S_0$ as $\sigma \to 0^+$. -/
-theorem tendsto_gaussianSimMatrix_deterministicLimit
-    {K : Matrix (Fin n) (Fin n) ℝ} (hK : K.PosDef) :
+$S(\sigma)$ converges entrywise as $\sigma \to 0^+$ to
+$\begin{pmatrix} 0 & -Q \\ K & 0 \end{pmatrix}$, where $Q = (K^\top K)^{-1/2} K^\top$ is
+orthogonal. -/
+theorem tendsto_gaussianSimMatrix_polarLimit
+    {SigmaU : Matrix (Fin n) (Fin n) ℝ} (hSigmaU : SigmaU.PosDef)
+    {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsUnit K) :
     Filter.Tendsto
-      (fun σ : ℝ ↦ gaussianSimMatrix (1 : Matrix (Fin n) (Fin n) ℝ) K
-        (σ • (1 : Matrix (Fin n) (Fin n) ℝ))
-        (CFC.sqrt (postCovMatrix (1 : Matrix (Fin n) (Fin n) ℝ) K
-          ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)))))
-      (𝓝[>] (0 : ℝ)) (𝓝 (deterministicLimitSimMatrix K)) := by
-  have hK_symm : Kᵀ = K := hK.isHermitian.eq
-  have hKinv_symm : (K⁻¹)ᵀ = K⁻¹ := hK.inv.isHermitian.eq
-  have hK2 : (K ^ 2).PosDef := posDef_sq hK
-  have hlim_R : Filter.Tendsto (fun σ : ℝ ↦ (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹)
-      (𝓝[>] (0 : ℝ)) (𝓝 ((K ^ 2)⁻¹)) := by
+      (fun σ : ℝ ↦ gaussianSimMatrix SigmaU K (σ • (1 : Matrix (Fin n) (Fin n) ℝ))
+        (CFC.sqrt (postCovMatrix SigmaU K ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)))))
+      (𝓝[>] (0 : ℝ)) (𝓝 (Matrix.fromBlocks 0 (-CFC.sqrt ((Kᵀ * K)⁻¹) * Kᵀ) K 0)) := by
+  have hM0 : (Kᵀ * K).PosDef := posDef_transpose_mul_self hK
+  have hlim_R : Filter.Tendsto (fun σ : ℝ ↦ (Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹)
+      (𝓝[>] (0 : ℝ)) (𝓝 ((Kᵀ * K)⁻¹)) := by
     have hinv_det : ContinuousAt (Ring.inverse : ℝ → ℝ)
-        (K ^ 2 + ((0 : ℝ) ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)).det := by
+        (Kᵀ * K + ((0 : ℝ) ^ 2) • SigmaU⁻¹).det := by
       rw [Ring.inverse_eq_inv']
-      exact ContinuousAt.inv₀ continuousAt_id (by simpa using hK2.det_pos.ne')
-    have hinv_at : ContinuousAt
-        (fun σ : ℝ ↦ (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹) 0 :=
+      exact ContinuousAt.inv₀ continuousAt_id (by simpa using hM0.det_pos.ne')
+    have hinv_at : ContinuousAt (fun σ : ℝ ↦ (Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹) 0 :=
       ContinuousAt.comp (g := Inv.inv) (continuousAt_matrix_inv _ hinv_det) (by fun_prop)
     exact tendsto_nhdsWithin_of_tendsto_nhds (by simpa using hinv_at.tendsto)
-  have hsqrt_K2inv : CFC.sqrt ((K ^ 2)⁻¹) = K⁻¹ := by
-    have hsq : (K ^ 2)⁻¹ = (K⁻¹) ^ 2 := by
-      let _ := hK.isUnit.invertible; rw [sq, sq, Matrix.mul_inv_rev]
-    rw [hsq]; exact CFC.sqrt_sq K⁻¹ hK.inv.posSemidef.nonneg
   have hlim_sqrt : Filter.Tendsto
-      (fun σ : ℝ ↦ CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))
-      (𝓝[>] (0 : ℝ)) (𝓝 K⁻¹) := by
-    rw [← hsqrt_K2inv]
-    refine (CFC.continuousOn_sqrt.continuousWithinAt hK2.inv.posSemidef.nonneg).tendsto.comp ?_
+      (fun σ : ℝ ↦ CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))
+      (𝓝[>] (0 : ℝ)) (𝓝 (CFC.sqrt ((Kᵀ * K)⁻¹))) := by
+    refine (CFC.continuousOn_sqrt.continuousWithinAt hM0.inv.posSemidef.nonneg).tendsto.comp ?_
     rw [tendsto_nhdsWithin_iff]
     exact ⟨hlim_R, Filter.Eventually.of_forall fun σ ↦
-      (hK2.add_posSemidef (Matrix.PosSemidef.one.smul (sq_nonneg σ))).inv.posSemidef.nonneg⟩
+      (hM0.add_posSemidef (hSigmaU.inv.posSemidef.smul (sq_nonneg σ))).inv.posSemidef.nonneg⟩
   have hev : ∀ᶠ σ : ℝ in 𝓝[>] (0 : ℝ),
-      gaussianSimMatrix (1 : Matrix (Fin n) (Fin n) ℝ) K (σ • (1 : Matrix (Fin n) (Fin n) ℝ))
-        (CFC.sqrt (postCovMatrix (1 : Matrix (Fin n) (Fin n) ℝ) K
-          ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)))) =
-      Matrix.fromBlocks
-        (σ • (CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))ᵀ)
-        (-(CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))ᵀ * K)
+      gaussianSimMatrix SigmaU K (σ • (1 : Matrix (Fin n) (Fin n) ℝ))
+        (CFC.sqrt (postCovMatrix SigmaU K ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)))) =
+      Matrix.fromBlocks (σ • (CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))ᵀ * SigmaU⁻¹)
+        (-(CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))ᵀ * Kᵀ)
         K (σ • (1 : Matrix (Fin n) (Fin n) ℝ)) := by
     filter_upwards [self_mem_nhdsWithin] with σ (hσ : 0 < σ)
     have hσ_ne : σ ≠ 0 := hσ.ne'; have hσ2_ne : σ ^ 2 ≠ 0 := pow_ne_zero 2 hσ_ne
-    have hR : (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)).PosDef :=
-      hK2.add_posSemidef (Matrix.PosSemidef.one.smul (sq_nonneg σ))
+    have hR : (Kᵀ * K + (σ ^ 2) • SigmaU⁻¹).PosDef :=
+      hM0.add_posSemidef (hSigmaU.inv.posSemidef.smul (sq_nonneg σ))
     let _ := hR.isUnit.invertible
-    have hinv_one : (1 : Matrix (Fin n) (Fin n) ℝ)⁻¹ = 1 :=
-      Matrix.inv_eq_right_inv (Matrix.mul_one _)
-    have hpost_eq : postCovMatrix (1 : Matrix (Fin n) (Fin n) ℝ) K
-        ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)) =
-        (σ ^ 2) • (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ := by
-      have hprec : (Kᵀ * ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ * K +
-          (1 : Matrix (Fin n) (Fin n) ℝ)⁻¹) *
-          ((σ ^ 2) • (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹) = 1 := by
-        rw [hK_symm, hinv_one, inv_smul_one _ hσ2_ne]
-        calc (K * ((σ ^ 2)⁻¹ • (1 : Matrix (Fin n) (Fin n) ℝ)) * K + 1) *
-              ((σ ^ 2) • (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹)
-            = ((σ ^ 2) • (K * ((σ ^ 2)⁻¹ • (1 : Matrix (Fin n) (Fin n) ℝ)) * K + 1)) *
-                (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ := by
-              rw [Matrix.mul_smul, Matrix.smul_mul]
-          _ = (((σ ^ 2) * (σ ^ 2)⁻¹) • (K * K) + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)) *
-                (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ := by
-              rw [smul_add, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, smul_smul]
-          _ = 1 := by rw [mul_inv_cancel₀ hσ2_ne, one_smul, ← sq, Matrix.mul_inv_of_invertible]
+    have hpost_eq : postCovMatrix SigmaU K ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)) =
+        (σ ^ 2) • (Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹ := by
+      have hprec : (Kᵀ * ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹ * K + SigmaU⁻¹) *
+          ((σ ^ 2) • (Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹) = 1 := by
+        rw [inv_smul_one _ hσ2_ne]
+        have hterm : Kᵀ * ((σ ^ 2)⁻¹ • (1 : Matrix (Fin n) (Fin n) ℝ)) * K =
+            (σ ^ 2)⁻¹ • (Kᵀ * K) := by rw [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one]
+        rw [hterm, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul, smul_smul,
+          mul_inv_cancel₀ hσ2_ne, one_smul, Matrix.mul_smul, ← Matrix.smul_mul,
+          ← Matrix.add_mul, Matrix.mul_inv_of_invertible]
       rw [postCovMatrix]; exact Matrix.inv_eq_right_inv hprec
-    have hsqrt_smul : CFC.sqrt ((σ ^ 2) • (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹) =
-        σ • CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹) := by
-      set B := (K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹
+    have hsqrt_smul : CFC.sqrt ((σ ^ 2) • (Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹) =
+        σ • CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹) := by
+      set B := (Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹
       have hsq : (σ • CFC.sqrt B) ^ 2 = (σ ^ 2) • B := by
         rw [sq, Matrix.smul_mul, Matrix.mul_smul, smul_smul, ← sq, ← sq,
           CFC.sq_sqrt B hR.inv.posSemidef.nonneg]
       rw [← hsq]; exact CFC.sqrt_sq (σ • CFC.sqrt B) (smul_nonneg hσ.le (CFC.sqrt_nonneg B))
-    rw [gaussianSimMatrix, hpost_eq, hsqrt_smul, hinv_one, Matrix.mul_one,
-      Matrix.transpose_smul, Matrix.transpose_smul, Matrix.transpose_one,
-      inv_smul_one _ hσ_ne, hK_symm, Matrix.mul_smul, Matrix.mul_one, Matrix.neg_mul,
-      Matrix.smul_mul, smul_neg, smul_smul, inv_mul_cancel₀ hσ_ne, one_smul, ← Matrix.neg_mul]
+    rw [gaussianSimMatrix, hpost_eq, hsqrt_smul]
+    simp only [Matrix.transpose_smul, Matrix.transpose_one, inv_smul_one _ hσ_ne, Matrix.mul_one,
+      Matrix.neg_mul, Matrix.smul_mul, Matrix.mul_smul, smul_neg, smul_smul,
+      inv_mul_cancel₀ hσ_ne, one_smul]
   refine (Filter.tendsto_congr' hev).mpr ?_
   have hlim_T : Filter.Tendsto
-      (fun σ : ℝ ↦ (CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))ᵀ)
-      (𝓝[>] (0 : ℝ)) (𝓝 (K⁻¹)ᵀ) :=
+      (fun σ : ℝ ↦ (CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))ᵀ)
+      (𝓝[>] (0 : ℝ)) (𝓝 (CFC.sqrt ((Kᵀ * K)⁻¹))ᵀ) :=
     (Continuous.matrix_transpose continuous_id).continuousAt.tendsto.comp hlim_sqrt
   have h11 : Filter.Tendsto
-      (fun σ : ℝ ↦ σ • (CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))ᵀ)
+      (fun σ : ℝ ↦ σ • (CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))ᵀ * SigmaU⁻¹)
       (𝓝[>] (0 : ℝ)) (𝓝 0) := by
-    simpa using (tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id).smul hlim_T
+    have h0 := (tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id).smul hlim_T
+    simpa using h0.mul tendsto_const_nhds (b := SigmaU⁻¹)
   have h12 : Filter.Tendsto
-      (fun σ : ℝ ↦ -(CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))ᵀ * K)
-      (𝓝[>] (0 : ℝ)) (𝓝 (-1)) := by
-    let _ := hK.isUnit.invertible
-    have hmul := hlim_T.neg.mul tendsto_const_nhds (b := K)
-    have heq12 : -(K⁻¹)ᵀ * K = -1 := by
-      rw [hKinv_symm, Matrix.neg_mul, Matrix.inv_mul_of_invertible]
-    rwa [heq12] at hmul
+      (fun σ : ℝ ↦ -(CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))ᵀ * Kᵀ)
+      (𝓝[>] (0 : ℝ)) (𝓝 (-CFC.sqrt ((Kᵀ * K)⁻¹) * Kᵀ)) := by
+    have hmul := hlim_T.neg.mul tendsto_const_nhds (b := Kᵀ)
+    rwa [cfc_sqrt_transpose] at hmul
   have h22 : Filter.Tendsto (fun σ : ℝ ↦ σ • (1 : Matrix (Fin n) (Fin n) ℝ))
       (𝓝[>] (0 : ℝ)) (𝓝 (0 : Matrix (Fin n) (Fin n) ℝ)) := by
-    have hsmul : Continuous (fun σ : ℝ ↦ σ • (1 : Matrix (Fin n) (Fin n) ℝ)) :=
-      continuous_id.smul continuous_const
-    simpa using (hsmul.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds
-  rw [deterministicLimitSimMatrix]
-  change Filter.Tendsto
-    (fun (σ : ℝ) (i j : Fin n ⊕ Fin n) ↦
-      Matrix.fromBlocks
-        (σ • (CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))ᵀ)
-        (-(CFC.sqrt ((K ^ 2 + (σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ))⁻¹))ᵀ * K)
-        K (σ • (1 : Matrix (Fin n) (Fin n) ℝ)) i j)
-    (𝓝[>] (0 : ℝ))
-    (𝓝 (fun (i j : Fin n ⊕ Fin n) ↦
-      Matrix.fromBlocks (0 : Matrix (Fin n) (Fin n) ℝ) (-1) K 0 i j))
+    have h : Filter.Tendsto (fun σ : ℝ ↦ σ • (1 : Matrix (Fin n) (Fin n) ℝ)) (𝓝[>] (0 : ℝ))
+        (𝓝 ((0 : ℝ) • (1 : Matrix (Fin n) (Fin n) ℝ))) :=
+      (tendsto_nhdsWithin_of_tendsto_nhds Filter.tendsto_id).smul tendsto_const_nhds
+    rwa [zero_smul] at h
+  change Filter.Tendsto (fun (σ : ℝ) (i j : Fin n ⊕ Fin n) ↦ Matrix.fromBlocks
+      (σ • (CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))ᵀ * SigmaU⁻¹)
+      (-(CFC.sqrt ((Kᵀ * K + (σ ^ 2) • SigmaU⁻¹)⁻¹))ᵀ * Kᵀ)
+      K (σ • (1 : Matrix (Fin n) (Fin n) ℝ)) i j) (𝓝[>] (0 : ℝ))
+    (𝓝 (fun (i j : Fin n ⊕ Fin n) ↦ Matrix.fromBlocks (0 : Matrix (Fin n) (Fin n) ℝ)
+      (-CFC.sqrt ((Kᵀ * K)⁻¹) * Kᵀ) K 0 i j))
   rw [tendsto_pi_nhds]; intro i; rw [tendsto_pi_nhds]; intro j
   rcases i with i | i <;> rcases j with j | j
   · exact (continuous_apply j).continuousAt.tendsto.comp
@@ -1044,6 +1060,224 @@ theorem tendsto_gaussianSimMatrix_deterministicLimit
   · exact tendsto_const_nhds
   · exact (continuous_apply j).continuousAt.tendsto.comp
       ((continuous_apply i).continuousAt.tendsto.comp h22)
+
+/-- **Deterministic forward limit** (Section 4.1, lines 816–817): for arbitrary positive-definite
+prior $\Sigma_U$, symmetric positive-definite $K$, and vanishing noise $\Sigma_F = \sigma^2 I_n$
+with $L_F = \sigma I_n$ and $L_{\mathrm{post}}(\sigma) = \Sigma_{\mathrm{post}}(\sigma)^{1/2}$,
+$S(\sigma)$ converges entrywise to $S_0 = \begin{pmatrix} 0 & -I_n \\ K & 0 \end{pmatrix}$ as
+$\sigma \to 0^+$. -/
+theorem tendsto_gaussianSimMatrix_deterministicLimit
+    {SigmaU : Matrix (Fin n) (Fin n) ℝ} (hSigmaU : SigmaU.PosDef)
+    {K : Matrix (Fin n) (Fin n) ℝ} (hK : K.PosDef) :
+    Filter.Tendsto
+      (fun σ : ℝ ↦ gaussianSimMatrix SigmaU K
+        (σ • (1 : Matrix (Fin n) (Fin n) ℝ))
+        (CFC.sqrt (postCovMatrix SigmaU K
+          ((σ ^ 2) • (1 : Matrix (Fin n) (Fin n) ℝ)))))
+      (𝓝[>] (0 : ℝ)) (𝓝 (deterministicLimitSimMatrix K)) := by
+  have hlim := tendsto_gaussianSimMatrix_polarLimit hSigmaU hK.isUnit
+  have hK_symm : Kᵀ = K := hK.isHermitian.eq
+  have hsqrt : CFC.sqrt ((Kᵀ * K)⁻¹) * Kᵀ = 1 := by
+    let _ := hK.isUnit.invertible
+    have hsq : (Kᵀ * K)⁻¹ = (K⁻¹) ^ 2 := by rw [hK_symm, sq, Matrix.mul_inv_rev]
+    rw [hsq, CFC.sqrt_sq K⁻¹ hK.inv.posSemidef.nonneg, hK_symm, Matrix.inv_mul_of_invertible]
+  simpa only [deterministicLimitSimMatrix, Matrix.neg_mul, hsqrt] using hlim
+
+private theorem trace_sq_mul_transpose_sub_one (A : Matrix (Fin n) (Fin n) ℝ) :
+    Matrix.trace ((A * Aᵀ - 1)ᵀ * (A * Aᵀ - 1)) =
+      Matrix.trace ((Aᵀ * A - 1)ᵀ * (Aᵀ * A - 1)) := by
+  have h1 : (A * Aᵀ - 1)ᵀ * (A * Aᵀ - 1) = A * Aᵀ * (A * Aᵀ) - A * Aᵀ - A * Aᵀ + 1 := by
+    simp [Matrix.transpose_sub, Matrix.transpose_mul, Matrix.sub_mul, Matrix.mul_sub]; abel
+  have h2 : (Aᵀ * A - 1)ᵀ * (Aᵀ * A - 1) = Aᵀ * A * (Aᵀ * A) - Aᵀ * A - Aᵀ * A + 1 := by
+    simp [Matrix.transpose_sub, Matrix.transpose_mul, Matrix.sub_mul, Matrix.mul_sub]; abel
+  have htr1 : Matrix.trace (A * Aᵀ * (A * Aᵀ)) = Matrix.trace (Aᵀ * A * (Aᵀ * A)) := by
+    calc Matrix.trace (A * Aᵀ * (A * Aᵀ))
+        = Matrix.trace (A * (Aᵀ * A * Aᵀ)) := by simp only [Matrix.mul_assoc]
+      _ = Matrix.trace (Aᵀ * A * Aᵀ * A) := Matrix.trace_mul_comm A (Aᵀ * A * Aᵀ)
+      _ = Matrix.trace (Aᵀ * A * (Aᵀ * A)) := by simp only [Matrix.mul_assoc]
+  rw [h1, h2, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub,
+    Matrix.trace_add, Matrix.trace_sub, Matrix.trace_sub, htr1, Matrix.trace_mul_comm A Aᵀ]
+
+private theorem tendsto_zero_of_trace_transpose_mul_tendsto_zero
+    {ι : Type*} {l : Filter ι} {A : ι → Matrix (Fin n) (Fin n) ℝ}
+    (htr : Filter.Tendsto (fun t ↦ Matrix.trace ((A t)ᵀ * A t)) l (𝓝 0)) :
+    Filter.Tendsto A l (𝓝 0) := by
+  refine tendsto_pi_nhds.mpr fun i ↦ tendsto_pi_nhds.mpr fun j ↦ ?_
+  simp only [Matrix.zero_apply]; rw [Metric.tendsto_nhds]; intro ε hε
+  filter_upwards [(Metric.tendsto_nhds.mp htr) (ε ^ 2) (sq_pos_of_pos hε)] with t ht
+  have hsq_le : (A t i j) ^ 2 ≤ Matrix.trace ((A t)ᵀ * A t) := by
+    have h1 : (A t i j) ^ 2 ≤ ((A t)ᵀ * A t) j j := by
+      rw [Matrix.mul_apply]
+      simpa [Matrix.transpose_apply, sq] using Finset.single_le_sum
+        (f := fun k ↦ (A t k j) ^ 2) (fun k _ ↦ sq_nonneg _) (Finset.mem_univ i)
+    exact h1.trans (Finset.single_le_sum (f := fun r ↦ ((A t)ᵀ * A t) r r) (fun r _ ↦ by
+      rw [Matrix.mul_apply]
+      exact Finset.sum_nonneg fun k _ ↦ by simp [Matrix.transpose_apply, mul_self_nonneg])
+      (Finset.mem_univ j))
+  have hlt : |A t i j| < ε := (sq_lt_sq₀ (abs_nonneg _) hε.le).mp
+    ((sq_abs (A t i j)).symm ▸ hsq_le.trans_lt
+      ((le_abs_self _).trans_lt (by simpa [Real.dist_eq] using ht)))
+  simpa [Real.dist_eq] using hlt
+
+private theorem tendsto_mul_transpose_self_one_of_transpose_mul
+    {ι : Type*} {l : Filter ι} {M : ι → Matrix (Fin n) (Fin n) ℝ}
+    (hMtM : Filter.Tendsto (fun t ↦ (M t)ᵀ * M t) l (𝓝 1)) :
+    Filter.Tendsto (fun t ↦ M t * (M t)ᵀ) l (𝓝 1) := by
+  have hsub : Filter.Tendsto (fun t ↦ M t * (M t)ᵀ - 1) l (𝓝 0) := by
+    refine tendsto_zero_of_trace_transpose_mul_tendsto_zero ?_
+    have hsubY : Filter.Tendsto (fun t ↦ (M t)ᵀ * M t - 1) l (𝓝 0) := by
+      simpa using hMtM.sub (tendsto_const_nhds (x := (1 : Matrix (Fin n) (Fin n) ℝ)))
+    have hcont : Continuous (fun Y : Matrix (Fin n) (Fin n) ℝ ↦ Matrix.trace (Yᵀ * Y)) := by
+      simp only [Matrix.trace, Matrix.diag, Matrix.mul_apply, Matrix.transpose_apply]; fun_prop
+    have htr := (hcont.tendsto 0).comp hsubY
+    rw [Matrix.transpose_zero, Matrix.mul_zero, Matrix.trace_zero] at htr
+    exact htr.congr fun t ↦ (trace_sq_mul_transpose_sub_one (M t)).symm
+  simpa using hsub.add (tendsto_const_nhds (x := (1 : Matrix (Fin n) (Fin n) ℝ)))
+
+/-- **General vanishing-noise limit** (Section 4.1, lines 816–818): for arbitrary
+positive-definite prior $\Sigma_U$, arbitrary invertible $K$, arbitrary vanishing covariance family
+$\Sigma_F(t) \to 0$, and arbitrary square-root factorizations $L_F(t) L_F(t)^\top = \Sigma_F(t)$
+and $L_{\mathrm{post}}(t) L_{\mathrm{post}}(t)^\top = \Sigma_{\mathrm{post}}(t)$, both
+$L_F(t) \to 0$ and $L_{\mathrm{post}}(t) \to 0$ (the $(1,1)$ and $(2,2)$ blocks of $S$ vanish),
+and the $(1,2)$ block $M(t) = -L_{\mathrm{post}}(t)^\top K^\top (L_F(t)^\top)^{-1}$ is
+asymptotically orthogonal: $M(t)^\top M(t) \to I_n$ and $M(t) M(t)^\top \to I_n$. -/
+theorem tendsto_gaussianSimMatrix_vanishingNoise_orthog
+    {ι : Type*} {l : Filter ι}
+    {SigmaU : Matrix (Fin n) (Fin n) ℝ} (hSigmaU : SigmaU.PosDef)
+    {K : Matrix (Fin n) (Fin n) ℝ} (hK : IsUnit K)
+    {SigmaF L_F L_post : ι → Matrix (Fin n) (Fin n) ℝ}
+    (hSigmaF_pos : ∀ᶠ t in l, (SigmaF t).PosDef)
+    (hLF : ∀ᶠ t in l, L_F t * (L_F t)ᵀ = SigmaF t)
+    (hLpost : ∀ᶠ t in l, L_post t * (L_post t)ᵀ = postCovMatrix SigmaU K (SigmaF t))
+    (hSigmaF_lim : Filter.Tendsto SigmaF l (𝓝 0)) :
+    Filter.Tendsto L_F l (𝓝 0) ∧ Filter.Tendsto L_post l (𝓝 0) ∧
+    Filter.Tendsto (fun t ↦
+      let M := -(L_post t)ᵀ * Kᵀ * ((L_F t)ᵀ)⁻¹; Mᵀ * M) l (𝓝 1) ∧
+    Filter.Tendsto (fun t ↦
+      let M := -(L_post t)ᵀ * Kᵀ * ((L_F t)ᵀ)⁻¹; M * Mᵀ) l (𝓝 1) := by
+  let M : ι → Matrix (Fin n) (Fin n) ℝ := fun t ↦ -(L_post t)ᵀ * Kᵀ * ((L_F t)ᵀ)⁻¹
+  have hcont_tr : Continuous (fun S : Matrix (Fin n) (Fin n) ℝ ↦ Matrix.trace S) := by
+    simp only [Matrix.trace, Matrix.diag]; fun_prop
+  have hLF_lim : Filter.Tendsto L_F l (𝓝 0) := by
+    refine tendsto_zero_of_trace_transpose_mul_tendsto_zero ?_
+    have htr_ev : ∀ᶠ t in l, Matrix.trace ((L_F t)ᵀ * L_F t) = Matrix.trace (SigmaF t) := by
+      filter_upwards [hLF] with t ht; rw [Matrix.trace_mul_comm, ht]
+    refine (Filter.tendsto_congr' htr_ev).mpr ?_
+    have h := (hcont_tr.tendsto 0).comp hSigmaF_lim
+    rwa [Matrix.trace_zero] at h
+  have hLT : Filter.Tendsto (fun t ↦ (L_F t)ᵀ) l (𝓝 0) := by
+    rw [← Matrix.transpose_zero (m := Fin n) (n := Fin n) (α := ℝ)]
+    exact ((Continuous.matrix_transpose continuous_id).tendsto 0).comp hLF_lim
+  have hMtM_ev : ∀ᶠ t in l,
+      (M t)ᵀ * M t = (1 + (L_F t)ᵀ * (Kᵀ)⁻¹ * SigmaU⁻¹ * K⁻¹ * L_F t)⁻¹ := by
+    filter_upwards [hSigmaF_pos, hLF, hLpost] with t hS_t hLF_t hLpost_t
+    let _ := hK.invertible; let _ := (isUnit_transpose hK).invertible
+    let _ := invOfMulT hS_t hLF_t; let _ := invOfMulTT hS_t hLF_t
+    let _ := (posDef_postCovMatrix K hSigmaU hS_t).isUnit.invertible
+    have hT_inv : (((L_F t)ᵀ)⁻¹)ᵀ = (L_F t)⁻¹ := by
+      rw [← Matrix.transpose_nonsing_inv, Matrix.transpose_transpose]
+    have hMtM_eq : (M t)ᵀ * M t =
+        (L_F t)⁻¹ * K * postCovMatrix SigmaU K (SigmaF t) * Kᵀ * ((L_F t)ᵀ)⁻¹ := by
+      simp only [M, Matrix.transpose_mul, hT_inv, Matrix.transpose_neg, Matrix.transpose_transpose,
+        Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.mul_assoc,
+        ← Matrix.mul_assoc (L_post t) (L_post t)ᵀ, hLpost_t]
+    have hprec : 1 + (L_F t)ᵀ * (Kᵀ)⁻¹ * SigmaU⁻¹ * K⁻¹ * L_F t =
+        ((L_F t)ᵀ * (Kᵀ)⁻¹) * (Kᵀ * (SigmaF t)⁻¹ * K + SigmaU⁻¹) * (K⁻¹ * L_F t) := by
+      rw [← inv_transpose_mul_inv_of_mul_transpose_eq hS_t hLF_t]
+      simp only [Matrix.mul_add, Matrix.add_mul, Matrix.mul_assoc]
+      have h1 : (L_F t)ᵀ * ((Kᵀ)⁻¹ * (Kᵀ * (((L_F t)ᵀ)⁻¹ * ((L_F t)⁻¹ * (K * (K⁻¹ * L_F t)))))) =
+          1 := by
+        calc (L_F t)ᵀ * ((Kᵀ)⁻¹ * (Kᵀ * (((L_F t)ᵀ)⁻¹ * ((L_F t)⁻¹ * (K * (K⁻¹ * L_F t))))))
+            = (L_F t)ᵀ * (((Kᵀ)⁻¹ * Kᵀ) * (((L_F t)ᵀ)⁻¹ * ((L_F t)⁻¹ * ((K * K⁻¹) * L_F t)))) := by
+              simp only [Matrix.mul_assoc]
+          _ = 1 := by
+              rw [Matrix.inv_mul_of_invertible, Matrix.one_mul, Matrix.mul_inv_of_invertible,
+                Matrix.one_mul, Matrix.inv_mul_of_invertible, Matrix.mul_one,
+                Matrix.mul_inv_of_invertible]
+      rw [h1]
+    have hprod : (1 + (L_F t)ᵀ * (Kᵀ)⁻¹ * SigmaU⁻¹ * K⁻¹ * L_F t) * ((M t)ᵀ * M t) = 1 := by
+      rw [hMtM_eq, hprec, inv_postCovMatrix_eq K hSigmaU hS_t]
+      calc ((L_F t)ᵀ * (Kᵀ)⁻¹) * (postCovMatrix SigmaU K (SigmaF t))⁻¹ * (K⁻¹ * L_F t) *
+            ((L_F t)⁻¹ * K * postCovMatrix SigmaU K (SigmaF t) * Kᵀ * ((L_F t)ᵀ)⁻¹)
+          = (L_F t)ᵀ * ((Kᵀ)⁻¹ * (((postCovMatrix SigmaU K (SigmaF t))⁻¹ *
+              ((K⁻¹ * (L_F t * (L_F t)⁻¹) * K) *
+                postCovMatrix SigmaU K (SigmaF t))) * Kᵀ)) * ((L_F t)ᵀ)⁻¹ := by
+            simp only [Matrix.mul_assoc]
+        _ = 1 := by
+            rw [Matrix.mul_inv_of_invertible, Matrix.mul_one, Matrix.inv_mul_of_invertible,
+              Matrix.one_mul, Matrix.inv_mul_of_invertible, Matrix.one_mul,
+              Matrix.inv_mul_of_invertible, Matrix.mul_one, Matrix.mul_inv_of_invertible]
+    exact (Matrix.inv_eq_right_inv hprod).symm
+  have hinner_lim : Filter.Tendsto
+      (fun t ↦ 1 + (L_F t)ᵀ * (Kᵀ)⁻¹ * SigmaU⁻¹ * K⁻¹ * L_F t) l (𝓝 1) := by
+    have hmul : Filter.Tendsto (fun t ↦ (L_F t)ᵀ * (Kᵀ)⁻¹ * SigmaU⁻¹ * K⁻¹ * L_F t) l (𝓝 0) := by
+      have h := (((hLT.mul (tendsto_const_nhds (x := (Kᵀ)⁻¹))).mul
+        (tendsto_const_nhds (x := SigmaU⁻¹))).mul (tendsto_const_nhds (x := K⁻¹))).mul hLF_lim
+      simpa only [Matrix.zero_mul, Matrix.mul_zero] using h
+    simpa using (tendsto_const_nhds (x := (1 : Matrix (Fin n) (Fin n) ℝ))).add hmul
+  have hMtM_lim : Filter.Tendsto (fun t ↦ (M t)ᵀ * M t) l (𝓝 1) := by
+    refine (Filter.tendsto_congr' hMtM_ev).mpr ?_
+    have hinv_det : ContinuousAt (Ring.inverse : ℝ → ℝ) (1 : Matrix (Fin n) (Fin n) ℝ).det := by
+      rw [Ring.inverse_eq_inv']; exact ContinuousAt.inv₀ continuousAt_id (by simp)
+    have h1inv : (1 : Matrix (Fin n) (Fin n) ℝ)⁻¹ = 1 := Matrix.inv_eq_right_inv (Matrix.mul_one 1)
+    have h := (continuousAt_matrix_inv 1 hinv_det).tendsto.comp hinner_lim
+    rwa [h1inv] at h
+  have hMMt_lim : Filter.Tendsto (fun t ↦ M t * (M t)ᵀ) l (𝓝 1) :=
+    tendsto_mul_transpose_self_one_of_transpose_mul hMtM_lim
+  have hLpost_lim : Filter.Tendsto L_post l (𝓝 0) := by
+    refine tendsto_zero_of_trace_transpose_mul_tendsto_zero ?_
+    have htr_ev : ∀ᶠ t in l, Matrix.trace ((L_post t)ᵀ * L_post t) =
+        Matrix.trace (K⁻¹ * L_F t * ((M t)ᵀ * M t) * (L_F t)ᵀ * (Kᵀ)⁻¹) := by
+      filter_upwards [hSigmaF_pos, hLF] with t hS_t hLF_t
+      let _ := hK.invertible; let _ := (isUnit_transpose hK).invertible
+      let _ := invOfMulT hS_t hLF_t; let _ := invOfMulTT hS_t hLF_t
+      have hK_inv : ((Kᵀ)⁻¹)ᵀ = K⁻¹ := by
+        rw [← Matrix.transpose_nonsing_inv, Matrix.transpose_transpose]
+      have hLpostT : (L_post t)ᵀ = -M t * (L_F t)ᵀ * (Kᵀ)⁻¹ := by
+        rw [← Matrix.mul_one (L_post t)ᵀ, ← Matrix.mul_inv_of_invertible Kᵀ,
+          ← Matrix.mul_one Kᵀ, ← Matrix.inv_mul_of_invertible (L_F t)ᵀ]
+        simp only [M, Matrix.neg_mul, neg_neg, Matrix.mul_assoc]
+      have hLpost_eq : L_post t = -K⁻¹ * L_F t * (M t)ᵀ := by
+        have ht := congrArg Matrix.transpose hLpostT
+        rw [Matrix.transpose_transpose, Matrix.transpose_mul, Matrix.transpose_mul,
+          Matrix.transpose_neg, Matrix.transpose_transpose, hK_inv] at ht
+        simpa only [Matrix.mul_neg, Matrix.neg_mul, Matrix.mul_assoc] using ht
+      rw [Matrix.trace_mul_comm, hLpostT, hLpost_eq]
+      simp only [Matrix.neg_mul, Matrix.mul_neg, neg_neg, Matrix.mul_assoc]
+    refine (Filter.tendsto_congr' htr_ev).mpr ?_
+    have hprod_lim : Filter.Tendsto (fun t ↦
+        K⁻¹ * L_F t * ((M t)ᵀ * M t) * (L_F t)ᵀ * (Kᵀ)⁻¹) l (𝓝 0) := by
+      have h := ((((tendsto_const_nhds (x := K⁻¹)).mul hLF_lim).mul hMtM_lim).mul hLT).mul
+        (tendsto_const_nhds (x := (Kᵀ)⁻¹))
+      simpa only [Matrix.mul_zero, Matrix.zero_mul] using h
+    have h := (hcont_tr.tendsto 0).comp hprod_lim
+    rwa [Matrix.trace_zero] at h
+  exact ⟨hLF_lim, hLpost_lim, hMtM_lim, hMMt_lim⟩
+
+/-- **Non-SPD Counterexample for the Literal Limit $S_0$** (Section 4.1, lines 817–818):
+for $K = -I_1$ (invertible, non-positive-definite), $\Sigma_U = I_1$, and
+$\Sigma_F = \sigma^2 I_1$, using the symmetric square root `CFC.sqrt` sends $S(\sigma)$ to
+$\begin{pmatrix} 0 & I_1 \\ -I_1 & 0 \end{pmatrix} \neq S_0$. -/
+theorem exists_deterministicLimitSimMatrix_nonPosDef_counterexample :
+    ∃ K : Matrix (Fin 1) (Fin 1) ℝ, IsUnit K ∧
+      Filter.Tendsto
+        (fun σ : ℝ ↦ gaussianSimMatrix (1 : Matrix (Fin 1) (Fin 1) ℝ) K
+          (σ • (1 : Matrix (Fin 1) (Fin 1) ℝ))
+          (CFC.sqrt (postCovMatrix (1 : Matrix (Fin 1) (Fin 1) ℝ) K
+            ((σ ^ 2) • (1 : Matrix (Fin 1) (Fin 1) ℝ)))))
+        (𝓝[>] (0 : ℝ)) (𝓝 (Matrix.fromBlocks 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) K 0)) ∧
+      Matrix.fromBlocks 0 (1 : Matrix (Fin 1) (Fin 1) ℝ) K 0 ≠
+        deterministicLimitSimMatrix K := by
+  let K : Matrix (Fin 1) (Fin 1) ℝ := -1
+  have hK : IsUnit K := isUnit_one.neg
+  have hlim := tendsto_gaussianSimMatrix_polarLimit Matrix.PosDef.one hK
+  have heq : -CFC.sqrt ((Kᵀ * K)⁻¹) * Kᵀ = (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+    have hKtK : Kᵀ * K = 1 := by simp [K]
+    rw [hKtK, inv_one, CFC.sqrt_one]; simp [K]
+  rw [heq] at hlim
+  refine ⟨K, hK, hlim, fun h ↦ ?_⟩
+  have h12 := congrFun (congrFun h (Sum.inl 0)) (Sum.inr 0)
+  simp [deterministicLimitSimMatrix] at h12; norm_num at h12
 
 /-- $L^2$ condition number $\kappa(A) = \|A\|_2 \|A^{-1}\|_2$ of a square matrix. -/
 noncomputable def l2CondNumber {ι : Type*} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι ℝ) : ℝ :=
@@ -1091,29 +1325,21 @@ private theorem opNorm_antiDiagFromBlocks (A B : Matrix (Fin n) (Fin n) ℝ) :
   · rw [Matrix.l2_opNorm_def]
     refine ((Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin n) (n := Fin n)).trans
       LinearMap.toContinuousLinearMap A).opNorm_le_bound (norm_nonneg T) fun x ↦ ?_
-    let v := EuclideanSpace.sumEquivProd.symm (x, (0 : EuclideanSpace ℝ (Fin n)))
+    set v := EuclideanSpace.sumEquivProd.symm (x, (0 : EuclideanSpace ℝ (Fin n)))
     have hTv : ‖T v‖ = ‖A.toEuclideanLin x‖ := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
-      change ‖T (EuclideanSpace.sumEquivProd.symm (x, 0))‖ ^ 2 = ‖A.toEuclideanLin x‖ ^ 2
-      rw [hTv_eq, norm_sumEquivProd_symm_sq]; simp
+      dsimp only [v]; rw [hTv_eq, norm_sumEquivProd_symm_sq]; simp
     have hv : ‖v‖ = ‖x‖ := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
-      change ‖EuclideanSpace.sumEquivProd.symm (x, 0)‖ ^ 2 = ‖x‖ ^ 2
-      rw [norm_sumEquivProd_symm_sq]; simp
-    calc ‖A.toEuclideanLin x‖ = ‖T v‖ := hTv.symm
-      _ ≤ ‖T‖ * ‖v‖ := T.le_opNorm v
-      _ = ‖T‖ * ‖x‖ := by rw [hv]
+      dsimp only [v]; rw [norm_sumEquivProd_symm_sq]; simp
+    exact hTv ▸ hv ▸ T.le_opNorm v
   · rw [Matrix.l2_opNorm_def]
     refine ((Matrix.toEuclideanLin (𝕜 := ℝ) (m := Fin n) (n := Fin n)).trans
       LinearMap.toContinuousLinearMap B).opNorm_le_bound (norm_nonneg T) fun y ↦ ?_
-    let v := EuclideanSpace.sumEquivProd.symm ((0 : EuclideanSpace ℝ (Fin n)), y)
+    set v := EuclideanSpace.sumEquivProd.symm ((0 : EuclideanSpace ℝ (Fin n)), y)
     have hTv : ‖T v‖ = ‖B.toEuclideanLin y‖ := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
-      change ‖T (EuclideanSpace.sumEquivProd.symm (0, y))‖ ^ 2 = ‖B.toEuclideanLin y‖ ^ 2
-      rw [hTv_eq, norm_sumEquivProd_symm_sq]; simp
+      dsimp only [v]; rw [hTv_eq, norm_sumEquivProd_symm_sq]; simp
     have hv : ‖v‖ = ‖y‖ := (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).mp <| by
-      change ‖EuclideanSpace.sumEquivProd.symm (0, y)‖ ^ 2 = ‖y‖ ^ 2
-      rw [norm_sumEquivProd_symm_sq]; simp
-    calc ‖B.toEuclideanLin y‖ = ‖T v‖ := hTv.symm
-      _ ≤ ‖T‖ * ‖v‖ := T.le_opNorm v
-      _ = ‖T‖ * ‖y‖ := by rw [hv]
+      dsimp only [v]; rw [norm_sumEquivProd_symm_sq]; simp
+    exact hTv ▸ hv ▸ T.le_opNorm v
 
 /-- Exact $L^2$ operator norm $\|S_0\|_2 = \max(\|K\|_2, 1)$ for $n \ge 1$. -/
 theorem opNorm_deterministicLimitSimMatrix [NeZero n] (K : Matrix (Fin n) (Fin n) ℝ) :
@@ -1134,45 +1360,69 @@ theorem l2CondNumber_deterministicLimitSimMatrix [NeZero n]
     l2CondNumber (deterministicLimitSimMatrix K) = max ‖K‖ 1 * max ‖K⁻¹‖ 1 := by
   rw [l2CondNumber, opNorm_deterministicLimitSimMatrix K, opNorm_inv_deterministicLimitSimMatrix hK]
 
-/-- **Section 4.1 Erratum 1 Counterexample** (line 804): using the typographical factor
-$L_{\mathrm{typo}} L_{\mathrm{typo}}^\top = K \Sigma_U K^\top + \Sigma_U$ instead of
-$K \Sigma_U K^\top + \Sigma_F$ in $\widehat{F}$ fails to factor $\Sigma_{U,F}$. -/
+/-- **Section 4.1 Note 1 Counterexample** (line 804): placing the typographical factor
+$L_{\mathrm{typo}} L_{\mathrm{typo}}^\top = K \Sigma_U K^\top + \Sigma_U$ in the $(1,2)$ block
+while keeping $L_Y L_Y^\top = K \Sigma_U K^\top + \Sigma_F$ in the $(2,2)$ block (literally as
+printed on line 804) fails to factor $\Sigma_{U,F}$ for **every** choice of factors
+$(L_{\mathrm{post}}, L_Y, L_{\mathrm{typo}})$ (and positive-diagonal Cholesky factors exist). -/
 theorem exists_upperTriangularCovMatrix_typo_counterexample :
-    ∃ (SigmaU K SigmaF L_post L_Y L_typo : Matrix (Fin 1) (Fin 1) ℝ),
+    ∃ (SigmaU K SigmaF : Matrix (Fin 1) (Fin 1) ℝ),
       SigmaU.PosDef ∧ SigmaF.PosDef ∧
-      L_post * L_postᵀ = postCovMatrix SigmaU K SigmaF ∧
-      L_Y * L_Yᵀ = K * SigmaU * Kᵀ + SigmaF ∧ L_typo * L_typoᵀ = K * SigmaU * Kᵀ + SigmaU ∧
-      upperTriangularCovMatrix SigmaU K L_post L_typo *
-        (upperTriangularCovMatrix SigmaU K L_post L_typo)ᵀ ≠ jointCovMatrix SigmaU K SigmaF := by
-  have hsq : Real.sqrt (14 / 9 : ℝ) * Real.sqrt (14 / 9 : ℝ) = 14 / 9 :=
-    Real.mul_self_sqrt (by norm_num)
-  refine ⟨(2 : ℝ) • 1, 1, (7 : ℝ) • 1, (Real.sqrt (14 / 9 : ℝ)) • 1, (3 : ℝ) • 1, (2 : ℝ) • 1,
-    Matrix.PosDef.one.smul (by norm_num), Matrix.PosDef.one.smul (by norm_num), ?_, ?_, ?_, ?_⟩
-  · rw [postCovMatrix, inv_smul_one 7 (by norm_num), inv_smul_one 2 (by norm_num)]
+      (∃ (L_post L_Y L_typo : Matrix (Fin 1) (Fin 1) ℝ),
+        0 < L_post 0 0 ∧ 0 < L_Y 0 0 ∧ 0 < L_typo 0 0 ∧
+        L_post * L_postᵀ = postCovMatrix SigmaU K SigmaF ∧
+        L_Y * L_Yᵀ = K * SigmaU * Kᵀ + SigmaF ∧
+        L_typo * L_typoᵀ = K * SigmaU * Kᵀ + SigmaU) ∧
+      (∀ (L_post L_Y L_typo : Matrix (Fin 1) (Fin 1) ℝ),
+        L_post * L_postᵀ = postCovMatrix SigmaU K SigmaF →
+        L_Y * L_Yᵀ = K * SigmaU * Kᵀ + SigmaF →
+        L_typo * L_typoᵀ = K * SigmaU * Kᵀ + SigmaU →
+        Matrix.fromBlocks L_post (SigmaU * Kᵀ * (L_typoᵀ)⁻¹) 0 L_Y *
+          (Matrix.fromBlocks L_post (SigmaU * Kᵀ * (L_typoᵀ)⁻¹) 0 L_Y)ᵀ ≠
+          jointCovMatrix SigmaU K SigmaF) := by
+  have hpost_eq : postCovMatrix ((2 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) 1
+      ((7 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ)) = (14 / 9 : ℝ) • 1 := by
+    rw [postCovMatrix, inv_smul_one 7 (by norm_num), inv_smul_one 2 (by norm_num)]
     have hsum : (1 : Matrix (Fin 1) (Fin 1) ℝ)ᵀ * ((7 : ℝ)⁻¹ • 1) * 1 + (2 : ℝ)⁻¹ • 1 =
         (9 / 14 : ℝ) • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
       ext i j; fin_cases i; fin_cases j; simp; norm_num
-    rw [hsum, inv_smul_one (9 / 14 : ℝ) (by norm_num), Matrix.transpose_smul, Matrix.transpose_one,
-      Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul, hsq]
-    norm_num
-  · ext i j; fin_cases i; fin_cases j; simp; norm_num
-  · ext i j; fin_cases i; fin_cases j; simp; norm_num
-  · intro h
+    rw [hsum, inv_smul_one (9 / 14 : ℝ) (by norm_num)]; norm_num
+  refine ⟨(2 : ℝ) • 1, 1, (7 : ℝ) • 1,
+    Matrix.PosDef.one.smul (by norm_num), Matrix.PosDef.one.smul (by norm_num), ?_, ?_⟩
+  · refine ⟨(Real.sqrt (14 / 9 : ℝ)) • 1, (3 : ℝ) • 1, (2 : ℝ) • 1,
+      by simp [Real.sqrt_pos], by norm_num, by norm_num, ?_, ?_, ?_⟩
+    · rw [hpost_eq, Matrix.transpose_smul, Matrix.transpose_one, Matrix.smul_mul, Matrix.mul_smul,
+        Matrix.one_mul, smul_smul, Real.mul_self_sqrt (by norm_num)]
+    · ext i j; fin_cases i; fin_cases j; simp; norm_num
+    · ext i j; fin_cases i; fin_cases j; simp; norm_num
+  · intro L_post L_Y L_typo hp _ hlt h
+    have hlt00 := congrFun (congrFun hlt 0) 0
+    simp only [Matrix.mul_apply, Matrix.transpose_apply, Finset.univ_unique,
+      Fin.default_eq_zero, Finset.sum_singleton, Matrix.smul_apply, Matrix.one_apply_eq,
+      smul_eq_mul, mul_one, Matrix.add_apply] at hlt00
+    have hb_ne : L_typo 0 0 ≠ 0 := fun hb0 ↦ by rw [hb0, zero_mul] at hlt00; norm_num at hlt00
+    have hLT_inv : (L_typoᵀ)⁻¹ = (L_typo 0 0)⁻¹ • (1 : Matrix (Fin 1) (Fin 1) ℝ) := by
+      rw [show L_typoᵀ = L_typo 0 0 • (1 : Matrix (Fin 1) (Fin 1) ℝ) by
+        ext i j; fin_cases i; fin_cases j; simp, inv_smul_one _ hb_ne]
+    rw [Matrix.fromBlocks_transpose, Matrix.fromBlocks_multiply, jointCovMatrix] at h
     have h11 := congrFun (congrFun h (Sum.inl 0)) (Sum.inl 0)
-    simp only [upperTriangularCovMatrix, jointCovMatrix, Matrix.fromBlocks_multiply,
-      Matrix.fromBlocks_transpose, Matrix.transpose_smul, Matrix.transpose_one,
-      inv_smul_one 2 (by norm_num), Matrix.fromBlocks_apply₁₁, Matrix.smul_mul, Matrix.mul_smul,
-      Matrix.one_mul, Matrix.mul_one, smul_smul, Matrix.add_apply, Matrix.smul_apply,
-      Matrix.one_apply, ↓reduceIte, smul_eq_mul, hsq] at h11
-    norm_num at h11
+    simp only [Matrix.fromBlocks_apply₁₁, hp, hpost_eq, hLT_inv, Matrix.add_apply, Matrix.mul_apply,
+      Matrix.transpose_apply, Matrix.smul_apply, Matrix.one_apply_eq, Finset.univ_unique,
+      Fin.default_eq_zero, Finset.sum_singleton, smul_eq_mul, mul_one] at h11
+    have hbb : (L_typo 0 0)⁻¹ * (L_typo 0 0)⁻¹ = 1 / 4 := by
+      rw [← mul_inv, show L_typo 0 0 * L_typo 0 0 = 4 by linarith]; norm_num
+    nlinarith [h11, hbb]
 
-/-- **Section 4.1 Erratum 2 Counterexample** (lines 810 & 813): when $\Sigma_F^{1/2}$ is a
-non-symmetric lower-triangular Cholesky factor, omitting the transposes in (18)–(19) yields
+/-- **Section 4.1 Note 2 Counterexample** (lines 810 & 813): when $\Sigma_F^{1/2}$ is a
+non-symmetric lower-triangular Cholesky factor and $\Sigma_{\mathrm{post}}^{1/2}$ is a Cholesky
+factor, omitting the transposes on lines 810 and 813 yields
 $S_{\mathrm{lit}} R_{\mathrm{lit}} \ne I$. -/
 theorem exists_gaussianSimMatrix_nonsymm_cholesky_counterexample :
     ∃ (SigmaU K SigmaF L_F L_post : Matrix (Fin 2) (Fin 2) ℝ),
-      SigmaU.PosDef ∧ SigmaF.PosDef ∧ L_F * L_Fᵀ = SigmaF ∧
-      L_post * L_postᵀ = postCovMatrix SigmaU K SigmaF ∧
+      SigmaU.PosDef ∧ SigmaF.PosDef ∧
+      L_F 0 1 = 0 ∧ 0 < L_F 0 0 ∧ 0 < L_F 1 1 ∧ ¬ L_F.IsSymm ∧
+      L_post 0 1 = 0 ∧ 0 < L_post 0 0 ∧ 0 < L_post 1 1 ∧
+      L_F * L_Fᵀ = SigmaF ∧ L_post * L_postᵀ = postCovMatrix SigmaU K SigmaF ∧
       Matrix.fromBlocks (L_post * SigmaU⁻¹) (-L_post * Kᵀ * L_F⁻¹) K L_F *
         Matrix.fromBlocks L_post (postCovMatrix SigmaU K SigmaF * Kᵀ * SigmaF⁻¹)
           (-L_F⁻¹ * K * L_post) (L_F * (SigmaF + K * SigmaU * Kᵀ)⁻¹) ≠ 1 := by
@@ -1185,12 +1435,14 @@ theorem exists_gaussianSimMatrix_nonsymm_cholesky_counterexample :
   have hSigmaF : (L_F * L_Fᵀ).PosDef := by
     simpa only [Matrix.mul_one, Matrix.conjTranspose_eq_transpose_of_trivial] using
       Matrix.PosDef.one.mul_mul_conjTranspose_same hLF_inj
-  refine ⟨1, 0, L_F * L_Fᵀ, L_F, 1, Matrix.PosDef.one, hSigmaF, rfl, by simp [postCovMatrix], ?_⟩
-  intro h
+  have hLF_nonsymm : ¬ L_F.IsSymm := fun hs ↦ by
+    have := congrFun (congrFun hs.eq 0) 1; simp [L_F] at this
+  refine ⟨1, 0, L_F * L_Fᵀ, L_F, 1, Matrix.PosDef.one, hSigmaF,
+    by simp [L_F], by simp [L_F], by simp [L_F], hLF_nonsymm,
+    by simp, by simp, by simp, rfl, by simp [postCovMatrix], fun h ↦ ?_⟩
   let _ := hSigmaF.isUnit.invertible
   have hblock : L_F * L_F * (L_F * L_Fᵀ)⁻¹ = 1 := by
-    ext i j
-    simpa [Matrix.fromBlocks_multiply, Matrix.mul_assoc, Matrix.one_apply, Sum.inr.injEq]
+    ext i j; simpa [Matrix.fromBlocks_multiply, Matrix.mul_assoc, Matrix.one_apply, Sum.inr.injEq]
       using congrFun (congrFun h (Sum.inr i)) (Sum.inr j)
   have hsq_eq : L_F * L_F = L_F * L_Fᵀ := by
     rw [← Matrix.mul_one (L_F * L_F), ← Matrix.inv_mul_of_invertible (L_F * L_Fᵀ),
@@ -1200,7 +1452,7 @@ theorem exists_gaussianSimMatrix_nonsymm_cholesky_counterexample :
     Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_one] at h10
   norm_num at h10
 
-/-- **Section 4.1 Erratum 3 Counterexample (Small-Gain Case)** (line 818): when $\|K\|_2 < 1$,
+/-- **Section 4.1 Note 3 Counterexample (Small-Gain Case)** (line 818): when $\|K\|_2 < 1$,
 $\kappa(S_0) = \|K^{-1}\|_2 > 1 > \|K\|_2$. -/
 theorem exists_deterministicLimitSimMatrix_condNumber_lt_one_counterexample :
     ∃ K : Matrix (Fin 1) (Fin 1) ℝ, IsUnit K ∧ ‖K‖ < 1 ∧
@@ -1209,14 +1461,13 @@ theorem exists_deterministicLimitSimMatrix_condNumber_lt_one_counterexample :
   let K : Matrix (Fin 1) (Fin 1) ℝ := Matrix.diagonal fun _ ↦ (1 / 2 : ℝ)
   have hK : IsUnit K := by rw [Matrix.isUnit_iff_isUnit_det]; simp [K]
   have hK_norm : ‖K‖ = 1 / 2 := by simp [K, Pi.norm_def]
-  have hKinv : K⁻¹ = Matrix.diagonal fun _ ↦ (2 : ℝ) := by
-    refine Matrix.inv_eq_right_inv ?_; ext i j; fin_cases i; fin_cases j; simp [K]
+  have hKinv : K⁻¹ = Matrix.diagonal fun _ ↦ (2 : ℝ) :=
+    Matrix.inv_eq_right_inv <| by ext i j; fin_cases i; fin_cases j; simp [K]
   have hKinv_norm : ‖K⁻¹‖ = 2 := by simp [hKinv, Pi.norm_def]
-  refine ⟨K, hK, by rw [hK_norm]; norm_num, ?_, ?_⟩
-  · rw [l2CondNumber_deterministicLimitSimMatrix hK, hK_norm, hKinv_norm]; norm_num
-  · rw [l2CondNumber_deterministicLimitSimMatrix hK, hK_norm, hKinv_norm]; norm_num
+  refine ⟨K, hK, by rw [hK_norm]; norm_num, ?_, ?_⟩ <;>
+    (rw [l2CondNumber_deterministicLimitSimMatrix hK, hK_norm, hKinv_norm]; norm_num)
 
-/-- **Section 4.1 Erratum 3 Counterexample (Mixed-Spectrum Case)** (line 818): when $\|K\|_2 > 1$
+/-- **Section 4.1 Note 3 Counterexample (Mixed-Spectrum Case)** (line 818): when $\|K\|_2 > 1$
 and $\|K^{-1}\|_2 > 1$, $\kappa(S_0) = \|K\|_2 \|K^{-1}\|_2 > \|K\|_2$. -/
 theorem exists_deterministicLimitSimMatrix_condNumber_gt_one_counterexample :
     ∃ K : Matrix (Fin 2) (Fin 2) ℝ, IsUnit K ∧ 1 < ‖K‖ ∧ 1 < ‖K⁻¹‖ ∧
@@ -1228,23 +1479,17 @@ theorem exists_deterministicLimitSimMatrix_condNumber_gt_one_counterexample :
     rw [Matrix.l2_opNorm_diagonal]
     refine le_antisymm ((pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun i ↦ ?_)
       (by simpa using norm_le_pi_norm (![(4 : ℝ), 1 / 2]) 0)
-    fin_cases i
-    · simp
-    · simp; norm_num
-  have hKinv : K⁻¹ = Matrix.diagonal ![(1 / 4 : ℝ), 2] := by
-    refine Matrix.inv_eq_right_inv ?_
+    fin_cases i <;> [simp; (simp; norm_num)]
+  have hKinv : K⁻¹ = Matrix.diagonal ![(1 / 4 : ℝ), 2] := Matrix.inv_eq_right_inv <| by
     ext i j; fin_cases i <;> fin_cases j <;> simp [K, Matrix.mul_apply, Fin.sum_univ_two]
   have hKinv_norm : ‖K⁻¹‖ = 2 := by
     rw [hKinv, Matrix.l2_opNorm_diagonal]
     refine le_antisymm ((pi_norm_le_iff_of_nonneg (by norm_num)).mpr fun i ↦ ?_)
       (by simpa using norm_le_pi_norm (![(1 / 4 : ℝ), 2]) 1)
-    fin_cases i
-    · simp; norm_num
-    · simp
-  refine ⟨K, hK, by rw [hK_norm]; norm_num, by rw [hKinv_norm]; norm_num, ?_, ?_⟩
-  · rw [l2CondNumber_deterministicLimitSimMatrix hK, hK_norm, hKinv_norm]; norm_num
-  · rw [l2CondNumber_deterministicLimitSimMatrix hK, hK_norm, hKinv_norm]; norm_num
+    fin_cases i <;> [(simp; norm_num); simp]
+  refine ⟨K, hK, by rw [hK_norm]; norm_num, by rw [hKinv_norm]; norm_num, ?_, ?_⟩ <;>
+    (rw [l2CondNumber_deterministicLimitSimMatrix hK, hK_norm, hKinv_norm]; norm_num)
 
-end DeterministicLimitAndErrata
+end DeterministicLimitAndCounterexamples
 
 end Papers.arxiv_2509_03910

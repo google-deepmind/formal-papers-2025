@@ -75,7 +75,7 @@ $(X \times [0, 1), \iota(\mathcal{T}))$ onto its zero slice $(X \times \{0\}, \i
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_16549
 
@@ -101,7 +101,7 @@ variable {X : Type*}
 @[simp] lemma top_eq_one_fuzzySubset : (⊤ : FuzzySubset X) = 1 := rfl
 
 /-- Zadeh's algebraic complement `1 - F` of a fuzzy subset `F : X → [0, 1]`. -/
-def fuzzyCompl (F : FuzzySubset X) : FuzzySubset X := fun x ↦ unitInterval.symm (F x)
+@[expose] def fuzzyCompl (F : FuzzySubset X) : FuzzySubset X := fun x ↦ unitInterval.symm (F x)
 
 lemma fuzzyCompl_def (F : FuzzySubset X) : fuzzyCompl F = fun x ↦ unitInterval.symm (F x) := rfl
 @[simp, grind =] lemma fuzzyCompl_apply (F : FuzzySubset X) (x : X) :
@@ -122,7 +122,7 @@ lemma fuzzyCompl_injective : Function.Injective (fuzzyCompl (X := X)) :=
   fuzzyCompl_involutive.injective
 
 /-- The constant fuzzy subset on `X` taking value `c ∈ [0, 1]` everywhere. -/
-def constFuzzy (X : Type*) (c : unitInterval) : FuzzySubset X := fun _ ↦ c
+@[expose] def constFuzzy (X : Type*) (c : unitInterval) : FuzzySubset X := fun _ ↦ c
 
 lemma constFuzzy_def (X : Type*) (c : unitInterval) : constFuzzy X c = fun _ ↦ c := rfl
 @[simp, grind =] lemma constFuzzy_apply (c : unitInterval) (x : X) : constFuzzy X c x = c := rfl
@@ -132,7 +132,7 @@ lemma constFuzzy_def (X : Type*) (c : unitInterval) : constFuzzy X c = fun _ ↦
     fuzzyCompl (constFuzzy X c) = constFuzzy X (unitInterval.symm c) := rfl
 
 /-- The crisp indicator fuzzy subset `I_A : X → [0, 1]` of `A ⊆ X` (`1` on `A`, `0` off `A`). -/
-noncomputable def crispIndicator (A : Set X) : FuzzySubset X :=
+@[expose] noncomputable def crispIndicator (A : Set X) : FuzzySubset X :=
   fun x ↦ @ite _ (x ∈ A) (Classical.propDecidable _) 1 0
 
 lemma crispIndicator_def (A : Set X) (x : X) :
@@ -264,7 +264,7 @@ lemma continuous_into_unitIntervalRight_iff {Z : Type*} [TopologicalSpace Z]
     fun hf _ ⟨γ, ⟨h0, h1⟩, hs⟩ ↦ hs ▸ hf γ h0 h1⟩
 
 /-- Lowen's family `ω(τ) = C((X, τ), I_r)` of continuous maps into `UnitIntervalRight`. -/
-def lowenOmega (X : Type*) [TopologicalSpace X] : Set (FuzzySubset X) :=
+@[expose] def lowenOmega (X : Type*) [TopologicalSpace X] : Set (FuzzySubset X) :=
   {F | Continuous (fun x ↦ UnitIntervalRight.mk (F x))}
 
 @[simp] lemma mem_lowenOmega_iff [TopologicalSpace X] {F : FuzzySubset X} :
@@ -327,9 +327,9 @@ def lowenInitialTop {X : Type*} (𝒯 : Set (FuzzySubset X)) : TopologicalSpace 
   ⨅ T ∈ 𝒯, TopologicalSpace.induced (fun x ↦ UnitIntervalRight.mk (T x)) inferInstance
 
 /-- The point `1/3 ∈ [0, 1]`. -/
-noncomputable def oneThirdUnit : unitInterval := ⟨1 / 3, by norm_num, by norm_num⟩
+@[expose] noncomputable def oneThirdUnit : unitInterval := ⟨1 / 3, by norm_num, by norm_num⟩
 /-- The point `2/3 ∈ [0, 1]`. -/
-noncomputable def twoThirdsUnit : unitInterval := ⟨2 / 3, by norm_num, by norm_num⟩
+@[expose] noncomputable def twoThirdsUnit : unitInterval := ⟨2 / 3, by norm_num, by norm_num⟩
 
 @[simp] lemma coe_oneThirdUnit : (oneThirdUnit : ℝ) = 1 / 3 := rfl
 @[simp] lemma coe_twoThirdsUnit : (twoThirdsUnit : ℝ) = 2 / 3 := rfl
@@ -583,7 +583,7 @@ section InitialTopologies
 variable {X : Type*}
 
 /-- The shifted evaluation map `T* : X × [0, 1) → (-1, 1]_r`, `T*(x, α) = T(x) - α`. -/
-def shiftedEval (T : FuzzySubset X) (p : X × HalfOpenUnit) : RightIntervalSpace where
+@[expose] def shiftedEval (T : FuzzySubset X) (p : X × HalfOpenUnit) : RightIntervalSpace where
   val := (T p.1 : ℝ) - (p.2 : ℝ)
   gt_neg_one := by linarith [(T p.1).2.1, p.2.2.2]
   le_one := by linarith [(T p.1).2.2, p.2.2.1]
@@ -594,7 +594,7 @@ lemma shiftedEval_def (T : FuzzySubset X) (p : X × HalfOpenUnit) :
     (shiftedEval T p).val = (T p.1 : ℝ) - (p.2 : ℝ) := rfl
 
 /-- The second-coordinate map `π₂ : X × [0, 1) → (-1, 1]_r` sending `(x, α)` to `α`. -/
-def sndToRightInterval (p : X × HalfOpenUnit) : RightIntervalSpace where
+@[expose] def sndToRightInterval (p : X × HalfOpenUnit) : RightIntervalSpace where
   val := (p.2 : ℝ)
   gt_neg_one := by linarith [p.2.2.1]
   le_one := le_of_lt p.2.2.2
@@ -630,7 +630,7 @@ theorem iotaProdTop_le_psiStarTop {𝒯 : Set (FuzzySubset X)} (h𝒯 : IsFuzzyT
   fun _ hs ↦ isOpen_iotaProdTop_of_isOpen_psiStarTop h𝒯 hs
 
 /-- Embedding a fuzzy subset `T : X → [0, 1]` into `(-1, 1]_r`. -/
-def toRightInterval (T : FuzzySubset X) (x : X) : RightIntervalSpace where
+@[expose] def toRightInterval (T : FuzzySubset X) (x : X) : RightIntervalSpace where
   val := (T x : ℝ)
   gt_neg_one := by linarith [(T x).2.1]
   le_one := (T x).2.2
@@ -656,7 +656,7 @@ end InitialTopologies
   snd : HalfOpenUnit
 
 /-- Underlying pair in `X × HalfOpenUnit` of a point in `ProdSpace 𝒯`. -/
-def ProdSpace.toProd {X : Type*} {𝒯 : Set (FuzzySubset X)} (p : ProdSpace 𝒯) :
+@[expose] def ProdSpace.toProd {X : Type*} {𝒯 : Set (FuzzySubset X)} (p : ProdSpace 𝒯) :
     X × HalfOpenUnit := (p.fst, p.snd)
 
 @[simp, grind =]
@@ -687,16 +687,17 @@ section CarrierAPI
 variable {X : Type*} (𝒯 : Set (FuzzySubset X))
 
 /-- The zero slice `X × {0}` inside `ProdSpace 𝒯`. -/
-def ZeroSlice : Set (ProdSpace 𝒯) := {p | p.snd = 0}
+@[expose] def ZeroSlice : Set (ProdSpace 𝒯) := {p | p.snd = 0}
 @[simp, grind =] lemma mem_zeroSlice_iff {p : ProdSpace 𝒯} : p ∈ ZeroSlice 𝒯 ↔ p.snd = 0 := Iff.rfl
 
 /-- Subbasis open set `(T*)⁻¹((γ, 1]) = {(x, α) | γ < T(x) - α}` in `ProdSpace 𝒯`. -/
-def shiftedEvalOpen (T : FuzzySubset X) (γ : ℝ) : Set (ProdSpace 𝒯) :=
+@[expose] def shiftedEvalOpen (T : FuzzySubset X) (γ : ℝ) : Set (ProdSpace 𝒯) :=
   {p | γ < (T p.fst : ℝ) - (p.snd : ℝ)}
 /-- Subbasis open set `π₂⁻¹((γ, 1]) = {(x, α) | γ < α}` in `ProdSpace 𝒯`. -/
-def sndOpen (γ : ℝ) : Set (ProdSpace 𝒯) := {p | γ < (p.snd : ℝ)}
+@[expose] def sndOpen (γ : ℝ) : Set (ProdSpace 𝒯) := {p | γ < (p.snd : ℝ)}
 /-- Subbasis open set `T⁻¹((γ, 1]) = {x | γ < T(x)}` in `BaseSpace 𝒯`. -/
-def baseEvalOpen (T : FuzzySubset X) (γ : ℝ) : Set (BaseSpace 𝒯) := {x | γ < (T x.val : ℝ)}
+@[expose] def baseEvalOpen (T : FuzzySubset X) (γ : ℝ) : Set (BaseSpace 𝒯) :=
+  {x | γ < (T x.val : ℝ)}
 
 @[simp, grind =] lemma mem_shiftedEvalOpen_iff {T : FuzzySubset X} {γ : ℝ} {p : ProdSpace 𝒯} :
     p ∈ shiftedEvalOpen 𝒯 T γ ↔ γ < (T p.fst : ℝ) - (p.snd : ℝ) := Iff.rfl
@@ -809,7 +810,7 @@ lemma zeroSlice_inter_sndOpen_of_nonneg {γ : ℝ} (hγ : 0 ≤ γ) :
   intro hp; simp [hp, not_lt.mpr hγ]
 
 /-- First-coordinate projection gives a homeomorphism `(X × {0}, ι(𝒯)) ≃ₜ (X, ι_X(𝒯))`. -/
-def zeroSliceHomeomorph : ZeroSlice 𝒯 ≃ₜ BaseSpace 𝒯 where
+@[expose] def zeroSliceHomeomorph : ZeroSlice 𝒯 ≃ₜ BaseSpace 𝒯 where
   toFun p := ⟨p.1.fst⟩
   invFun x := ⟨⟨x.val, 0⟩, rfl⟩
   left_inv p := by
@@ -915,7 +916,7 @@ private lemma isOpen_shifted_retract_on_prod {T : FuzzySubset X} (hT : T ∈ �
 
 /-- The deformation retraction homotopy `H : I × (X × J) → X × J` defined by
 `H(t, (x, α)) = (x, (1 - t) α)`. -/
-noncomputable def retractHomotopy : C(unitInterval × ProdSpace 𝒯, ProdSpace 𝒯) where
+@[expose] noncomputable def retractHomotopy : C(unitInterval × ProdSpace 𝒯, ProdSpace 𝒯) where
   toFun q := ⟨q.2.fst, ⟨(1 - (q.1 : ℝ)) * (q.2.snd : ℝ), one_sub_mul_mem_Ico q.1 q.2.snd⟩⟩
   continuous_toFun := by
     rw [continuous_into_prodSpace_iff]
@@ -927,18 +928,15 @@ noncomputable def retractHomotopy : C(unitInterval × ProdSpace 𝒯, ProdSpace 
 @[simp] lemma coe_retractHomotopy_snd (t : unitInterval) (p : ProdSpace 𝒯) :
     ((retractHomotopy 𝒯 (t, p)).snd : ℝ) = (1 - (t : ℝ)) * (p.snd : ℝ) := rfl
 
-@[simp] lemma retractHomotopy_zero (p : ProdSpace 𝒯) : retractHomotopy 𝒯 (0, p) = p := by
-  ext
-  · rfl
-  · simp
+@[simp] lemma retractHomotopy_zero (p : ProdSpace 𝒯) : retractHomotopy 𝒯 (0, p) = p :=
+  ProdSpace.ext (retractHomotopy_fst 𝒯 0 p) (Subtype.ext (by simp [coe_retractHomotopy_snd]))
 
-@[simp] lemma retractHomotopy_one (p : ProdSpace 𝒯) : retractHomotopy 𝒯 (1, p) = ⟨p.fst, 0⟩ := by
-  ext
-  · rfl
-  · simp
+@[simp] lemma retractHomotopy_one (p : ProdSpace 𝒯) : retractHomotopy 𝒯 (1, p) = ⟨p.fst, 0⟩ :=
+  ProdSpace.ext (retractHomotopy_fst 𝒯 1 p) (Subtype.ext (by simp [coe_retractHomotopy_snd]))
 
 lemma retractHomotopy_one_mem_zeroSlice (p : ProdSpace 𝒯) :
-    retractHomotopy 𝒯 (1, p) ∈ ZeroSlice 𝒯 := by simp
+    retractHomotopy 𝒯 (1, p) ∈ ZeroSlice 𝒯 := by
+  rw [mem_zeroSlice_iff, retractHomotopy_one 𝒯 p]
 
 @[simp] lemma retractHomotopy_of_mem_zeroSlice (t : unitInterval) {p : ProdSpace 𝒯}
     (hp : p ∈ ZeroSlice 𝒯) : retractHomotopy 𝒯 (t, p) = p := by
@@ -957,7 +955,7 @@ theorem exists_strong_deformation_retraction_zeroSlice :
     (retractHomotopy_one_mem_zeroSlice 𝒯) (fun t _ hp ↦ retractHomotopy_of_mem_zeroSlice 𝒯 t hp)
 
 /-- The canonical retraction `σ : X × [0, 1) → X × {0}` sending `(x, α)` to `(x, 0)`. -/
-def sigmaRetract : C(ProdSpace 𝒯, ZeroSlice 𝒯) where
+@[expose] def sigmaRetract : C(ProdSpace 𝒯, ZeroSlice 𝒯) where
   toFun p := ⟨⟨p.fst, 0⟩, rfl⟩
   continuous_toFun := by
     have hEq : (fun p : ProdSpace 𝒯 ↦ (⟨⟨p.fst, 0⟩, rfl⟩ : ZeroSlice 𝒯)) =
@@ -972,7 +970,8 @@ def sigmaRetract : C(ProdSpace 𝒯, ZeroSlice 𝒯) where
 @[simp] lemma coe_sigmaRetract_apply (p : ProdSpace 𝒯) :
     (sigmaRetract 𝒯 p : ProdSpace 𝒯) = ⟨p.fst, 0⟩ := rfl
 lemma coe_sigmaRetract_eq_retractHomotopy_one (p : ProdSpace 𝒯) :
-    (sigmaRetract 𝒯 p : ProdSpace 𝒯) = retractHomotopy 𝒯 (1, p) := by simp
+    (sigmaRetract 𝒯 p : ProdSpace 𝒯) = retractHomotopy 𝒯 (1, p) := by
+  rw [coe_sigmaRetract_apply, retractHomotopy_one 𝒯 p]
 
 @[simp] lemma sigmaRetract_inclusion (x : ZeroSlice 𝒯) : sigmaRetract 𝒯 x = x := by
   apply Subtype.ext; ext
@@ -990,7 +989,7 @@ noncomputable def idHomotopyRelSigmaRetract :
   prop' t _ hp := retractHomotopy_of_mem_zeroSlice 𝒯 t hp
 
 /-- Homotopy equivalence `(X × {0}, ι(𝒯)) ≃ₕ (X × [0, 1), ι(𝒯))` with inverse `sigmaRetract 𝒯`. -/
-noncomputable def zeroSliceHomotopyEquiv : ZeroSlice 𝒯 ≃ₕ ProdSpace 𝒯 where
+@[expose] noncomputable def zeroSliceHomotopyEquiv : ZeroSlice 𝒯 ≃ₕ ProdSpace 𝒯 where
   toFun := ContinuousMap.subtypeVal (ZeroSlice 𝒯)
   invFun := sigmaRetract 𝒯
   left_inv := by

@@ -59,8 +59,7 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `section3.tex` (Sections 3.1–3.2, Lemma
-`\ref{lem:propEqui}`, Theorems `\ref{theo:varFix}` and `\ref{theo:twoVarIneq}`, and the closed-form
+Corresponds to `section3.tex` (Sections 3.1–3.2, Lemma 5, Theorems 4 and 6, and the closed-form
 hidden-layer subproblem solution) for `arXiv:2510.01525v1`.
 
 ## Formalization Notes
@@ -68,7 +67,7 @@ hidden-layer subproblem solution) for `arXiv:2510.01525v1`.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01525
 
@@ -81,6 +80,7 @@ section ValidInequalities
 
 /-- Variable-fixing equality $x_i = (1 - c) / 2$ for $c \in \{-1, 1\}$ (fixing $x_i = 1$ when
 `c = -1` and $x_i = 0$ when `c = 1`). -/
+@[expose]
 def IsVarFixed {n : ℕ} (x : Fin n → ℝ) (i : Fin n) (c : ℝ) : Prop :=
   x i = (1 - c) / 2
 
@@ -113,6 +113,7 @@ theorem isVarFixed_iff_mul_eq {n : ℕ} (x : Fin n → ℝ) (i : Fin n) {c : ℝ
   rcases hc with rfl | rfl <;> constructor <;> intro h <;> linarith
 
 /-- Two-variable valid inequality $c_i x_i + c_k x_k \le (c_i + c_k) / 2$. -/
+@[expose]
 def IsTwoVarIneq {n : ℕ} (x : Fin n → ℝ) (i k : Fin n) (ci ck : ℝ) : Prop :=
   ci * x i + ck * x k ≤ (ci + ck) / 2
 
@@ -282,6 +283,7 @@ variable {L : ℕ}
 
 /-- Layer-dependent reference threshold $R_i^\ell$: `refThresholdInput q` at the first hidden
 layer (`ℓ = 0`) and `refThresholdHidden` at deeper hidden layers (`0 < ℓ.val`). -/
+@[expose]
 noncomputable def layerRefThreshold (net : BinarizedNetwork L) (q : ℕ) (ℓ : Fin (L + 1))
     (i : Fin (net.width ℓ.succ)) : ℝ :=
   if ℓ.val = 0 then refThresholdInput q (net.weight ℓ i) (net.bias ℓ i)
@@ -298,7 +300,7 @@ lemma layerRefThreshold_def (net : BinarizedNetwork L) (q : ℕ) (ℓ : Fin (L +
 lemma layerRefThreshold_zero (net : BinarizedNetwork L) (q : ℕ)
     (i : Fin (net.width (0 : Fin (L + 1)).succ)) :
     net.layerRefThreshold q 0 i = refThresholdInput q (net.weight 0 i) (net.bias 0 i) := by
-  rw [layerRefThreshold_def]
+  rw [BinarizedNetwork.layerRefThreshold_def net]
   split_ifs with h
   · rfl
   · exact absurd rfl h
@@ -308,7 +310,7 @@ lemma layerRefThreshold_succ (net : BinarizedNetwork (L + 1)) (q : ℕ) (ℓ : F
     (i : Fin (net.width ℓ.succ.succ)) :
     net.layerRefThreshold q ℓ.succ i =
       (refThresholdHidden (net.weight ℓ.succ i) (net.bias ℓ.succ i) : ℝ) := by
-  rw [layerRefThreshold_def]
+  rw [BinarizedNetwork.layerRefThreshold_def net]
   split_ifs with h
   · simp at h
   · rfl
@@ -420,6 +422,7 @@ section VariableFixing
 
 /-- Objective image $\{c \sum_j w_j x_j : x \in X_{\mathrm{out}}\}$ for the variable-fixing
 subproblem. -/
+@[expose]
 def varFixObjSet {n : ℕ} (w : Fin n → SignType) (c : ℝ) (Xout : Set (Fin n → ℝ)) : Set ℝ :=
   (fun x ↦ c * ∑ j, ((w j : ℤ) : ℝ) * x j) '' Xout
 
@@ -435,6 +438,7 @@ lemma mem_varFixObjSet_iff {n : ℕ} (w : Fin n → SignType) (c : ℝ) (Xout : 
 
 /-- Optimal objective value $z^* = \sup \{c \sum_j w_j x_j : x \in X_{\mathrm{out}}\}$ for the
 variable-fixing subproblem (totalized to `0` on empty `Xout` via `sSup`). -/
+@[expose]
 noncomputable def varFixOpt {n : ℕ} (w : Fin n → SignType) (c : ℝ)
     (Xout : Set (Fin n → ℝ)) : ℝ :=
   sSup (varFixObjSet w c Xout)
@@ -636,6 +640,7 @@ section TwoVariableIneq
 
 /-- Feasible set $\{x \in X_{\mathrm{out}} : c_k R_k / 2 \le c_k \sum_j w_{kj} x_j\}$ for the
 two-variable inequality subproblem. -/
+@[expose]
 def twoVarIneqFeasSet {n : ℕ} (wk : Fin n → SignType) (Rk ck : ℝ)
     (Xout : Set (Fin n → ℝ)) : Set (Fin n → ℝ) :=
   {x ∈ Xout | ck * Rk / 2 ≤ ck * ∑ j, ((wk j : ℤ) : ℝ) * x j}
@@ -661,6 +666,7 @@ lemma twoVarIneqFeasSet_subset {n : ℕ} (wk : Fin n → SignType) (Rk ck : ℝ)
 /-- Optimal objective value $z^* = \sup \{c_i \sum_j w_{ij} x_j : x \in X_{\mathrm{out}},\
 c_k \sum_j w_{kj} x_j \ge c_k R_k / 2\}$ (totalized to `0` on an empty feasible set via
 `sSup`). -/
+@[expose]
 noncomputable def twoVarIneqOpt {n : ℕ} (wi wk : Fin n → SignType) (Rk ci ck : ℝ)
     (Xout : Set (Fin n → ℝ)) : ℝ :=
   sSup (varFixObjSet wi ci (twoVarIneqFeasSet wk Rk ck Xout))
@@ -924,6 +930,7 @@ section HiddenFixingSubproblem
 
 /-- Binary box $\{x \in \{0, 1\}^n : \forall j \in \mathrm{fixed},\ x_j = \mathrm{val}_j\}$
 defined solely by variable fixings. -/
+@[expose]
 def fixedBinaryBox {n : ℕ} (fixed : Finset (Fin n)) (val : Fin n → ℝ) :
     Set (Fin n → ℝ) :=
   {x | (∀ j, Optimization.IsBinary (x j)) ∧ ∀ j ∈ fixed, x j = val j}
@@ -946,6 +953,7 @@ lemma fixedBinaryBox_subset_binary {n : ℕ} (fixed : Finset (Fin n)) (val : Fin
 
 /-- Closed-form maximizer over `fixedBinaryBox`: retains `val j` on `fixed`, sets unfixed
 coordinates with `c * w j = 1` to `1`, and sets all remaining unfixed coordinates to `0`. -/
+@[expose]
 noncomputable def hiddenFixingMaximizer {n : ℕ} (w : Fin n → SignType) (c : ℝ)
     (fixed : Finset (Fin n)) (val : Fin n → ℝ) : Fin n → ℝ :=
   fun j ↦ if j ∈ fixed then val j else if c * ((w j : ℤ) : ℝ) = 1 then 1 else 0

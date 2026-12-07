@@ -1,5 +1,7 @@
 # Indefinite Structure of the Bergman Kernel on the Open Unit Disk (`arXiv:2508.17698v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Indefinite structure of the Bergman kernel on the open unit disk* by Kenta Kojin, Shuhei Kuwahara, and Michio Seto (`arXiv:2508.17698v1`), proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Formalization Notes

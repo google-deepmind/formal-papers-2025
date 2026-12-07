@@ -22,7 +22,7 @@ import TauCeti.Analysis.Sobolev.W1p.Extension
 # Variational Setup for Bounded-Potential Energy Minimizers
 
 This module formalizes Section 2.1 ("Mathematical setup") of *Borderline regularity in singular
-free boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean axioms.
+free boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean axioms.
 We work on open domains `Ω ⊆ ℝ^{n + 1}` modeled as `Opens (EuclideanSpace ℝ (Fin (n + 1)))` with
 Lebesgue measure `volume`, using `TauCeti.W1p volume Ω 2` and `TauCeti.w1p0Submodule volume Ω 2`
 for `H¹(Ω)` and `H¹₀(Ω)`.
@@ -50,14 +50,14 @@ for `H¹(Ω)` and `H¹₀(Ω)`.
 
 ## Source correspondence
 
-Corresponds to Section 2.1 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 2.1 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * `\eqref{main functional}` and `\eqref{fifi}`: `dirichletPotentialEnergy`, `IsEnergyMinimizer`,
   `IsLocalEnergyMinimizer`, `IsLocalEnergyMinimizer.isEnergyMinimizer`,
   `IsEnergyMinimizer.isLocalEnergyMinimizer`.
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 2.1, `\eqref{fifi}`), the potential term in
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 2.1, `\eqref{fifi}`), the potential term in
   the definition of `\mathcal{J}(v, \Omega)` is written as `\sigma(x, u)` rather than
   `\sigma(x, v)`. Since `\mathcal{J}(v, \Omega)` is evaluated on competing functions `v`, the
   formalization uses `\sigma(x, v(x))` throughout (`dirichletPotentialEnergy`), separating the

@@ -13,6 +13,7 @@ module
 public import PaperLib.Analysis.Bifurcation.Basic
 public import PaperLib.Analysis.Bifurcation.ScalarNormalForm
 public import Papers.arxiv_2510_20781.AmplitudeIntegrals
+public import Papers.arxiv_2510_20781.LaplaceFamilies
 public import Papers.arxiv_2510_20781.SecondHarmonicSignal
 
 import Mathlib.Analysis.Calculus.Deriv.Add
@@ -51,13 +52,16 @@ Section 5 in Ridgway, Dalwadi, Pearce, and Chapman (`arXiv:2510.20781v1`):
   `Papers.arxiv_2510_20781.thirdOrder_solvability_second_hom_eq`,
   `Papers.arxiv_2510_20781.thirdOrder_solvability_second_iff_stuartLandau`:
   $\mathcal{O}(\delta^3)$ Fredholm solvability and homogeneous-mode invariance.
-- `Papers.arxiv_2510_20781.pitchforkCubicCoeff`,
+- `Papers.arxiv_2510_20781.eventually_ampInt0_family_pos`,
+  `Papers.arxiv_2510_20781.eventually_ampInt0_pos`,
+  `Papers.arxiv_2510_20781.pitchforkCubicCoeff`,
   `Papers.arxiv_2510_20781.pitchforkCubicCoeffLead`,
   `Papers.arxiv_2510_20781.pitchforkCubicCoeff_isBigO`,
   `Papers.arxiv_2510_20781.stuartLandauRHS`,
   `Papers.arxiv_2510_20781.stuartLandauLeadRHS`,
   `Papers.arxiv_2510_20781.stuartLandauRHS_lead_eq`:
-  cubic coefficient $\mu$, Stuart–Landau ODE, and $\mathcal{O}(\varepsilon)$ asymptotics.
+  cubic coefficient $\mu$, Stuart–Landau ODE, positivity, and $\mathcal{O}(\varepsilon)$
+  asymptotics.
 - `Papers.arxiv_2510_20781.pitchforkUnfoldingVF`,
   `Papers.arxiv_2510_20781.isBifurcationPoint_pitchforkUnfoldingVF`,
   `Papers.arxiv_2510_20781.exists_supercritical_pitchfork_amplitude`,
@@ -65,19 +69,22 @@ Section 5 in Ridgway, Dalwadi, Pearce, and Chapman (`arXiv:2510.20781v1`):
   `Papers.arxiv_2510_20781.pitchfork_nontrivial_stability_dichotomy`:
   supercritical ($\mu > 0$) and subcritical ($\mu < 0$) pitchfork bifurcation and stability.
 - `Papers.arxiv_2510_20781.bifurcatingDensityLead`,
+  `Papers.arxiv_2510_20781.bifurcatingDensity_wkbj_family_isBigO`,
   `Papers.arxiv_2510_20781.bifurcatingDensity_wkbj_isBigO`,
   `Papers.arxiv_2510_20781.densityOrderParam`,
   `Papers.arxiv_2510_20781.orderParamCoeff`,
-  `Papers.arxiv_2510_20781.densityOrderParam_bifurcatingDensityLead_div`:
+  `Papers.arxiv_2510_20781.densityOrderParam_bifurcatingDensityLead_div`,
+  `Papers.arxiv_2510_20781.densityOrderParam_wkbj_family_isBigO`,
+  `Papers.arxiv_2510_20781.densityOrderParam_wkbj_isBigO`:
   nontrivial density profiles and order-parameter scaling.
 
 ## Source correspondence
 
-- `\label{sec:Odelta3}` (`main.tex`, lines 559–636):
-  `\label{eqn:gov_eta3_c3}`,
-  `\label{eqn:wna_sub_super_cond}`.
-- `\label{sec:numerical_results}` (`main.tex`, lines 659–664):
-  `\label{eqn:b_def}`.
+- Section 4.3 (`main.tex`, lines 559–636):
+  Eq. (4.42a),
+  Eq. (4.47).
+- Section 5 (`main.tex`, lines 659–664):
+  Eq. (5.2).
 
 ## Formalization Notes
 
@@ -107,24 +114,18 @@ private lemma integral_cos_two_mul_cos_neumannWavenumber {L : ℝ} (hL : L ≠ 0
       fun x ↦ (1 / 2 : ℝ) * Real.cos (neumannWavenumber L (3 * n) * x) +
         (1 / 2 : ℝ) * Real.cos (neumannWavenumber L n * x) := by
     ext x
-    have hm2 : 2 * neumannWavenumber L n * x = 2 * (neumannWavenumber L n * x) := by ring
     have hm3 : neumannWavenumber L (3 * n) * x =
         2 * (neumannWavenumber L n * x) + neumannWavenumber L n * x := by
       rw [← mul_neumannWavenumber' 3 L n]; push_cast; ring
-    rw [hm2, hm3, Real.cos_add, Real.cos_two_mul, Real.sin_two_mul]
-    have hs := Real.sin_sq_add_cos_sq (neumannWavenumber L n * x)
-    linear_combination (Real.cos (neumannWavenumber L n * x)) * hs
-  have hi3 : IntervalIntegrable
-      (fun x ↦ (1 / 2 : ℝ) * Real.cos (neumannWavenumber L (3 * n) * x)) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  have hi1 : IntervalIntegrable
-      (fun x ↦ (1 / 2 : ℝ) * Real.cos (neumannWavenumber L n * x)) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  rw [hcongr, intervalIntegral.integral_add hi3 hi1, intervalIntegral.integral_const_mul,
+    rw [show 2 * neumannWavenumber L n * x = 2 * (neumannWavenumber L n * x) by ring, hm3,
+      Real.cos_add, Real.cos_two_mul, Real.sin_two_mul]
+    linear_combination (Real.cos (neumannWavenumber L n * x)) *
+      Real.sin_sq_add_cos_sq (neumannWavenumber L n * x)
+  rw [hcongr, intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) 0 L)
+      (Continuous.intervalIntegrable (by fun_prop) 0 L), intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul,
     integral_cos_neumannWavenumber_eq_zero hL (Nat.mul_ne_zero (by norm_num) hn),
-    integral_cos_neumannWavenumber_eq_zero hL hn]
-  ring
+    integral_cos_neumannWavenumber_eq_zero hL hn]; ring
 
 private lemma thirdOrderDensityRHS_hom_pointwise (gp gpp gppp c20 c22 k : ℝ)
     (d nStar η η20 η22 : ℝ → ℝ) (A B : ℝ → ℝ) (x u τ : ℝ) (hη_u : DifferentiableAt ℝ η u)
@@ -389,44 +390,23 @@ theorem thirdOrder_solvability_first_eq_zero {L gp gpp gppp c20 c22 τ : ℝ} {n
     rw [hcongr, h]
     simp only [mul_one, mul_zero, zero_mul, add_zero]
     dsimp only [C1, C2, C3, J_n, J_η, J_20, J_22, J_0, J_d]
-  have hx1 : IntervalIntegrable (fun x ↦ C1 * Real.cos (k * x)) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  have hx2 : IntervalIntegrable
-      (fun x ↦ C2 * (Real.cos (2 * k * x) * Real.cos (k * x))) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  have hx3 : IntervalIntegrable (fun x ↦ C3 * Real.cos (k * x) ^ 3) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  rw [funext hinner, intervalIntegral.integral_add (hx1.add hx2) hx3,
-    intervalIntegral.integral_add hx1 hx2, intervalIntegral.integral_const_mul,
-    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
+  rw [funext hinner, intervalIntegral.integral_add
+      ((Continuous.intervalIntegrable (by fun_prop) 0 L).add
+        (Continuous.intervalIntegrable (by fun_prop) 0 L))
+      (Continuous.intervalIntegrable (by fun_prop) 0 L),
+    intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) 0 L)
+      (Continuous.intervalIntegrable (by fun_prop) 0 L),
+    intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
+    intervalIntegral.integral_const_mul]
   dsimp only [k]
   rw [integral_cos_neumannWavenumber_eq_zero hL hn,
     integral_cos_two_mul_cos_neumannWavenumber hL hn,
-    integral_cos_pow_three_neumannWavenumber hL hn]
-  ring
-
-private lemma isExpSmall_gaussKernel_zero {lam uStar : ℝ} (hlam : 0 < lam) (huStar : 0 < uStar) :
-    IsExpSmall (fun ε ↦ gaussKernel lam uStar ε 0) :=
-  ⟨1, zero_lt_one, lam * uStar ^ 2 / 2, by positivity, Eventually.of_forall fun ε ↦ by
-    dsimp only; rw [gaussKernel_def, abs_of_pos (Real.exp_pos _), one_mul]
-    exact le_of_eq (by congr 1; ring)⟩
-
-private lemma isExpSmall_mul_isBigO_rpow {r f : ℝ → ℝ} {p : ℝ}
-    (hr : IsExpSmall r) (hf : f =O[𝓝[>] (0 : ℝ)] (fun ε ↦ ε ^ p)) :
-    IsExpSmall (fun ε ↦ r ε * f ε) := by
-  obtain ⟨M, hM⟩ := hf.bound
-  refine ((hr.mul_rpow p).const_mul (max M 1)).of_abs_le ?_
-  filter_upwards [self_mem_nhdsWithin, hM] with ε (hε : 0 < ε) hMε
-  rw [Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos (rpow_pos_of_pos hε p)] at hMε
-  have hM_le := hMε.trans (mul_le_mul_of_nonneg_right (le_max_left M 1) (rpow_pos_of_pos hε p).le)
-  rw [abs_mul, abs_mul, abs_of_nonneg (zero_le_one.trans (le_max_right M 1)), abs_mul,
-    abs_of_pos (rpow_pos_of_pos hε p)]
-  exact (mul_le_mul_of_nonneg_left hM_le (abs_nonneg _)).trans_eq (by ring)
+    integral_cos_pow_three_neumannWavenumber hL hn]; ring
 
 private lemma isExpSmall_steadyDensityLead_zero (rhoStar : ℝ) {lam uStar : ℝ}
     (hlam : 0 < lam) (huStar : 0 < uStar) :
     IsExpSmall (fun ε ↦ steadyDensityLead rhoStar lam uStar ε 0) := by
-  refine (((isExpSmall_gaussKernel_zero hlam huStar).mul_rpow (-(1 / 2 : ℝ))).const_mul
+  refine (((isExpSmall_gaussKernel_at_zero hlam huStar).mul_rpow (-(1 / 2 : ℝ))).const_mul
     (rhoStar * Real.sqrt (lam / (2 * Real.pi)))).congr ?_
   filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
   rw [steadyDensityLead_def, steadyNormLead_def,
@@ -464,15 +444,14 @@ theorem isExpSmall_thirdOrder_solvability_first_hom
         x u τ) := by
   intro k
   have hexp_n := (isExpSmall_steadyDensityLead_zero rhoStar hlam huStar).const_mul gpp
-  have hexp_η := ((isExpSmall_mul_isBigO_rpow (isExpSmall_gaussKernel_zero hlam huStar)
+  have hexp_η := ((isExpSmall_mul_isBigO_rpow_right (isExpSmall_gaussKernel_at_zero hlam huStar)
     hq0_bigO).mul_rpow (-(3 / 2 : ℝ))).const_mul (2 * gp)
   refine ((hexp_n.add hexp_η).const_mul (-(A τ * B τ * L / 2))).congr ?_
   filter_upwards [self_mem_nhdsWithin, hq_cd, hq_poly, hη20_diff, hη22_diff, hη20_int,
     hη22_int] with ε (hε : 0 < ε) hqc ⟨hqp, hq'p⟩ h20d h22d h20i h22i
-  have hn_cont : Continuous (steadyDensityLead rhoStar lam uStar ε) := by
-    rw [show steadyDensityLead rhoStar lam uStar ε =
-      fun u ↦ steadyNormLead rhoStar lam ε * gaussKernel lam uStar ε u from rfl]
-    exact continuous_const.mul (continuous_gaussKernel lam uStar ε)
+  have hn_cont : Continuous (steadyDensityLead rhoStar lam uStar ε) :=
+    (continuous_const.mul (continuous_gaussKernel lam uStar ε)).congr
+      (fun u ↦ (steadyDensityLead_apply _ _ _ _ u).symm)
   have hn_int : IntegrableOn (deriv (steadyDensityLead rhoStar lam uStar ε)) (Ioi (0 : ℝ)) := by
     rw [show deriv (steadyDensityLead rhoStar lam uStar ε) =
         fun u ↦ (-ε ^ (-(3 / 2 : ℝ)) * rhoStar * Real.sqrt (lam ^ 3 / (2 * Real.pi))) *
@@ -483,12 +462,13 @@ theorem isExpSmall_thirdOrder_solvability_first_hom
     (tendsto_gaussKernel_mul_atTop hlam hε
       (IsPolyBoundedOnIoi.const (steadyNormLead rhoStar lam ε) uStar)).congr'
       (by filter_upwards [Ioi_mem_atTop (0 : ℝ)] with u _; rw [steadyDensityLead_apply, mul_comm])
-  have hn_diff : ∀ u > 0, DifferentiableAt ℝ (steadyDensityLead rhoStar lam uStar ε) u :=
-    fun u _ ↦ ((hasDerivAt_gaussKernel lam uStar ε u).const_mul
-      (steadyNormLead rhoStar lam ε)).differentiableAt
+  have hn_diff : ∀ u > 0, DifferentiableAt ℝ (steadyDensityLead rhoStar lam uStar ε) u := fun u _ ↦
+    (((hasDerivAt_gaussKernel lam uStar ε u).const_mul (steadyNormLead rhoStar lam ε)
+      ).congr_of_eventuallyEq (Eventually.of_forall fun v ↦ steadyDensityLead_apply _ _ _ _ v)
+      ).differentiableAt
   have hη_diff_all : ∀ u ≥ 0, DifferentiableAt ℝ (wkbjEta lam uStar ε (q ε)) u := fun u hu ↦ by
-    rw [show wkbjEta lam uStar ε (q ε) =
-      fun v ↦ ε ^ (-(3 / 2 : ℝ)) * q ε v * gaussKernel lam uStar ε v from rfl]
+    rw [show wkbjEta lam uStar ε (q ε) = fun v ↦ ε ^ (-(3 / 2 : ℝ)) * q ε v *
+      gaussKernel lam uStar ε v from funext fun _ ↦ wkbjEta_apply _ _ _ _ _]
     exact ((differentiableAt_const _).mul ((hqc u hu).differentiableAt one_ne_zero)).mul
       (differentiable_gaussKernel lam uStar ε u)
   have hq_meas : AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))) :=
@@ -507,7 +487,7 @@ theorem isExpSmall_thirdOrder_solvability_first_hom
       have hd' : HasDerivAt (wkbjEta lam uStar ε (q ε)) _ u :=
         ((((hqc u hu.le).differentiableAt one_ne_zero).hasDerivAt.fun_mul
           (hasDerivAt_gaussKernel lam uStar ε u)).const_mul (ε ^ (-(3 / 2 : ℝ)))
-          ).congr_of_eventuallyEq (Eventually.of_forall fun v ↦ by dsimp [wkbjEta_apply]; ring)
+          ).congr_of_eventuallyEq (Eventually.of_forall fun v ↦ by rw [wkbjEta_apply]; ring)
       rw [hd'.deriv, pow_one]; ring
     have hlin_meas : AEStronglyMeasurable (fun u ↦ (lam / ε) * (u - uStar) ^ 1)
         (volume.restrict (Ioi (0 : ℝ))) :=
@@ -522,12 +502,12 @@ theorem isExpSmall_thirdOrder_solvability_first_hom
   have hη0_int : IntegrableOn (wkbjEta lam uStar ε (q ε)) (Ioi (0 : ℝ)) :=
     (integrableOn_mul_gaussKernel_Ioi hlam hε (hq_meas.const_mul (ε ^ (-(3 / 2 : ℝ))))
       (hqp.const_mul _)).congr_fun
-      (fun u _ ↦ by dsimp only [wkbjEta_apply]) measurableSet_Ioi
+      (fun u _ ↦ by rw [wkbjEta_apply]) measurableSet_Ioi
   have hdη_int : IntegrableOn (fun u ↦ d u * wkbjEta lam uStar ε (q ε) u) (Ioi (0 : ℝ)) :=
     (integrableOn_mul_gaussKernel_Ioi hlam hε
       ((hd_meas.mul hq_meas).const_mul (ε ^ (-(3 / 2 : ℝ))))
       ((hd_poly.mul hqp).const_mul _)).congr_fun
-      (fun u _ ↦ by dsimp only [Pi.mul_apply, wkbjEta_apply]; ring) measurableSet_Ioi
+      (fun u _ ↦ by dsimp only [Pi.mul_apply]; rw [wkbjEta_apply]; ring) measurableSet_Ioi
   rw [thirdOrder_solvability_first_hom_eq (c20 := c20 ε) (c22 := c22 ε) hL hn d
     (steadyDensityLead rhoStar lam uStar ε) (wkbjEta lam uStar ε (q ε)) (η20 ε) (η22 ε) A B
     hn_cont.continuousAt.continuousWithinAt hn_diff hn_int hn_top
@@ -535,12 +515,12 @@ theorem isExpSmall_thirdOrder_solvability_first_hom
     hη_int hη_top h20d h22d h20i h22i hη0_int hdη_int hA_τ, wkbjEta_apply]
   ring
 
-/-- Cubic Stuart–Landau coefficient $\mu$ defined in `\label{eqn:wna_mu_def}`. -/
+/-- Cubic Stuart–Landau coefficient $\mu$ defined in Eq. (4.43b). -/
 def pitchforkCubicCoeff (gp gpp gppp c20 c22 I2 I3 I4 I5 : ℝ) : ℝ :=
   (c20 + c22 / 2) * (gpp * I2 + gp * I3) + (gppp * I2 + 3 * gpp * I3) / 8 +
     gp * (I4 + I5 / 2)
 
-@[simp, grind =]
+@[grind =]
 theorem pitchforkCubicCoeff_def (gp gpp gppp c20 c22 I2 I3 I4 I5 : ℝ) :
     pitchforkCubicCoeff gp gpp gppp c20 c22 I2 I3 I4 I5 =
       (c20 + c22 / 2) * (gpp * I2 + gp * I3) + (gppp * I2 + 3 * gpp * I3) / 8 +
@@ -609,27 +589,23 @@ theorem thirdOrder_solvability_second_hom_eq {L gp gpp gppp c20 c22 τ : ℝ} {n
     have hd : deriv (fun τ' ↦ A τ' * Real.cos (k * x)) τ = deriv A τ * Real.cos (k * x) :=
       (hA_τ.hasDerivAt.mul_const (Real.cos (k * x))).deriv
     rw [thirdOrderSignalRHS_apply, hd]; ring
-  have hx1 : IntervalIntegrable (fun x ↦ P1 * Real.cos (k * x) ^ 2) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  have hx2 : IntervalIntegrable
-      (fun x ↦ P2 * (Real.cos (2 * k * x) * Real.cos (k * x) ^ 2)) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  have hx4 : IntervalIntegrable (fun x ↦ P4 * Real.cos (k * x) ^ 4) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  have hxB : IntervalIntegrable (fun x ↦ PB * Real.cos (k * x) ^ 3) volume 0 L :=
-    Continuous.intervalIntegrable (by fun_prop) 0 L
-  rw [funext hinner, funext hsig_pt, intervalIntegral.integral_add ((hx1.add hx2).add hx4) hxB,
-    intervalIntegral.integral_add (hx1.add hx2) hx4, intervalIntegral.integral_add hx1 hx2,
+  rw [funext hinner, funext hsig_pt, intervalIntegral.integral_add
+      (((Continuous.intervalIntegrable (by fun_prop) 0 L).add
+        (Continuous.intervalIntegrable (by fun_prop) 0 L)).add
+        (Continuous.intervalIntegrable (by fun_prop) 0 L))
+      (Continuous.intervalIntegrable (by fun_prop) 0 L),
+    intervalIntegral.integral_add ((Continuous.intervalIntegrable (by fun_prop) 0 L).add
+      (Continuous.intervalIntegrable (by fun_prop) 0 L))
+      (Continuous.intervalIntegrable (by fun_prop) 0 L),
+    intervalIntegral.integral_add (Continuous.intervalIntegrable (by fun_prop) 0 L)
+      (Continuous.intervalIntegrable (by fun_prop) 0 L),
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul,
     intervalIntegral.integral_const_mul]
   dsimp only [k]
-  rw [integral_cos_sq_neumannWavenumber hL hn,
-    integral_cos_two_mul_cos_sq_neumannWavenumber hL hn,
-    integral_cos_pow_four_neumannWavenumber hL hn,
-    integral_cos_pow_three_neumannWavenumber hL hn]
-  dsimp only [mu, P1, P2, P4, I0, I1, I2, I3, I4, I5]
-  rw [pitchforkCubicCoeff_def]; ring
+  rw [integral_cos_sq_neumannWavenumber hL hn, integral_cos_two_mul_cos_sq_neumannWavenumber hL hn,
+    integral_cos_pow_four_neumannWavenumber hL hn, integral_cos_pow_three_neumannWavenumber hL hn]
+  dsimp only [mu, P1, P2, P4, I0, I1, I2, I3, I4, I5]; rw [pitchforkCubicCoeff_def]; ring
 
 /-- Invariance of the second $\mathcal{O}(\delta^3)$ Fredholm solvability integral under adding
 a homogeneous $\mathcal{O}(\delta)$ mode $B(\tau) \cos(k_n x) (\eta(u), 1)^T$
@@ -667,36 +643,32 @@ theorem thirdOrder_solvability_second_hom_invariant {L gp gpp gppp c20 c22 τ : 
     (c20 := c20) (c22 := c22) hL hn d nStar η η20 η22 W A (fun _ ↦ 0) hη_diff hη20_diff
     hη22_diff hI0 hI1 hI2 hI3 hI4 hI5 hA_τ
   simp only [zero_mul, add_zero] at h0
-  have h0_eq :
+  have h0_eq : (∫ x in (0 : ℝ)..L, ∫ u in Ioi (0 : ℝ),
+      thirdOrderDensityRHS gp gpp gppp d nStar (fun x' u' τ' ↦ A τ' * η u' * Real.cos (k * x'))
+        (fun x' u' τ' ↦ secondOrderDensityMode (A τ') η20 η22 k x' u')
+        (fun x' τ' ↦ A τ' * Real.cos (k * x')) (fun x' τ' ↦ secondOrderSignalMode (A τ') c20 c22 k
+          x') x u τ * W u * Real.cos (k * x)) =
       (∫ x in (0 : ℝ)..L, ∫ u in Ioi (0 : ℝ),
-        thirdOrderDensityRHS gp gpp gppp d nStar
-          (fun x' u' τ' ↦ A τ' * η u' * Real.cos (k * x'))
-          (fun x' u' τ' ↦ secondOrderDensityMode (A τ') η20 η22 k x' u')
-          (fun x' τ' ↦ A τ' * Real.cos (k * x'))
-          (fun x' τ' ↦ secondOrderSignalMode (A τ') c20 c22 k x')
-          x u τ * W u * Real.cos (k * x)) =
-      (∫ x in (0 : ℝ)..L, ∫ u in Ioi (0 : ℝ),
-        thirdOrderDensityRHS gp gpp gppp d nStar
-          (fun x' u' τ' ↦ A τ' * η u' * Real.cos (k * x'))
+        thirdOrderDensityRHS gp gpp gppp d nStar (fun x' u' τ' ↦ A τ' * η u' * Real.cos (k * x'))
           (fun x' u' _ ↦ secondOrderDensityMode (A τ) η20 η22 k x' u')
-          (fun x' τ' ↦ A τ' * Real.cos (k * x'))
-          (fun x' _ ↦ secondOrderSignalMode (A τ) c20 c22 k x')
-          x u τ * W u * Real.cos (k * x)) := by
-    congr 1
+          (fun x' τ' ↦ A τ' * Real.cos (k * x')) (fun x' _ ↦ secondOrderSignalMode (A τ) c20 c22
+            k x') x u τ * W u * Real.cos (k * x)) :=
+    intervalIntegral.integral_congr fun x _ ↦ setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by
+      simp only [thirdOrderDensityRHS_def]
   dsimp only [k] at hB h0 h0_eq ⊢; linarith
 
-/-- Right-hand side of the cubic Stuart–Landau amplitude ODE `\label{eqn:wna_C_ODE}`:
+/-- Right-hand side of the cubic Stuart–Landau amplitude ODE Eq. (4.43a):
 $-\frac{I_1}{I_0 + 1} k^2 A - \frac{\mu}{I_0 + 1} A^3$. -/
 def stuartLandauRHS (I0 I1 mu k A : ℝ) : ℝ :=
   -(I1 / (I0 + 1)) * k ^ 2 * A - (mu / (I0 + 1)) * A ^ 3
 
-@[simp, grind =]
+@[grind =]
 theorem stuartLandauRHS_def (I0 I1 mu k A : ℝ) :
     stuartLandauRHS I0 I1 mu k A = -(I1 / (I0 + 1)) * k ^ 2 * A - (mu / (I0 + 1)) * A ^ 3 := by
   rfl
 
 /-- Exact equivalence between the second $\mathcal{O}(\delta^3)$ Fredholm solvability condition
-and the cubic Stuart–Landau amplitude ODE `\label{eqn:wna_C_ODE}` whenever $L > 0$, $n \neq 0$,
+and the cubic Stuart–Landau amplitude ODE Eq. (4.43a) whenever $L > 0$, $n \neq 0$,
 and $I_0 + 1 \neq 0$. -/
 theorem thirdOrder_solvability_second_iff_stuartLandau {L gp gpp gppp c20 c22 τ : ℝ} {n : ℕ}
     (hL : 0 < L) (hn : n ≠ 0) (d nStar η η20 η22 W : ℝ → ℝ) (A B : ℝ → ℝ)
@@ -752,7 +724,7 @@ def pitchforkCubicCoeffLead (D0Jet : ℕ → ℝ) (Dc beta k lam alpha0 uStar rh
   let I5 := ampInt5Lead D0Jet k lam alpha0 uStar rhoStar gp gpp c22
   pitchforkCubicCoeff gp gpp gppp c20 c22 I2 I3 I4 I5
 
-@[simp, grind =]
+@[grind =]
 theorem pitchforkCubicCoeffLead_def
     (D0Jet : ℕ → ℝ) (Dc beta k lam alpha0 uStar rhoStar gp gpp gppp : ℝ) :
     pitchforkCubicCoeffLead D0Jet Dc beta k lam alpha0 uStar rhoStar gp gpp gppp =
@@ -775,7 +747,7 @@ def stuartLandauLeadRHS
         (D0Star * k ^ 2 - (2 * D0Star * k ^ 2 + lam) * uStar * (D0Star' / D0Star)))) * A -
     (mu / (ampInt0Lead D0Star D0Star' k lam alpha0 rhoStar uStar gp + 1)) * A ^ 3
 
-@[simp, grind =]
+@[grind =]
 theorem stuartLandauLeadRHS_def
     (D0Star D0Star' k lam alpha0 rhoStar uStar gp dStar' mu A : ℝ) :
     stuartLandauLeadRHS D0Star D0Star' k lam alpha0 rhoStar uStar gp dStar' mu A =
@@ -786,7 +758,7 @@ theorem stuartLandauLeadRHS_def
         (mu / (ampInt0Lead D0Star D0Star' k lam alpha0 rhoStar uStar gp + 1)) * A ^ 3 := by rfl
 
 /-- Exact algebraic equivalence between `stuartLandauRHS` at `(ampInt0Lead, ampInt1Lead)` and
-the simplified leading-order Stuart–Landau ODE `\label{eqn:wna_C_ODE_simp}`. -/
+the simplified leading-order Stuart–Landau ODE Eq. (4.45). -/
 theorem stuartLandauRHS_lead_eq
     {D0Star D0Star' k lam alpha0 rhoStar uStar gp dStar' mu A : ℝ}
     (hD0 : 0 < D0Star) (hD0' : D0Star' ≤ 0) (hk : k ≠ 0) (hlam : 0 < lam)
@@ -798,6 +770,44 @@ theorem stuartLandauRHS_lead_eq
   rw [stuartLandauRHS_def,
     neg_ampInt1Lead_div_add_one_mul_sq hD0 hD0' hk hlam halpha0 hrho huStar hgp,
     stuartLandauLeadRHS_def]
+
+/-- Family-level positivity of $I_0(\varepsilon)$ and $I_0(\varepsilon) + 1$ for all
+sufficiently small $\varepsilon > 0$ under motility repression $\mathcal{D}_{0*}' \le 0$. -/
+theorem eventually_ampInt0_family_pos {D0Jet : ℕ → ℝ} {q W : ℝ → ℝ → ℝ} {q0 q1 W0 W1 : ℝ → ℝ}
+    {k lam alpha0 uStar rhoStar gp : ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (hD0 : 0 < D0Jet 0) (hD0' : D0Jet 1 ≤ 0)
+    (hk : k ≠ 0) (halpha0 : 0 < alpha0) (hrho : 0 < rhoStar) (hgp : 0 < gp)
+    (hq_m : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hW_m : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (W ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hW0_cd : ContDiffAt ℝ 4 W0 uStar) (hW1_cd : ContDiffAt ℝ 2 W1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hW0_meas : AEStronglyMeasurable W0 (volume.restrict (Ioi (0 : ℝ))))
+    (hW1_meas : AEStronglyMeasurable W1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hW0_poly : IsPolyBoundedOnIoi W0 uStar) (hW1_poly : IsPolyBoundedOnIoi W1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hW_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ W ε u - (W0 u + ε * W1 u)) uStar 2)
+    (hq0_0 : q0 uStar = 0) (hq0_1 : deriv q0 uStar = qCoeff D0Jet k lam rhoStar gp 0 1)
+    (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
+    (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0)
+    (hW0_0 : W0 uStar = wCoeff D0Jet k lam alpha0 uStar 0 0)
+    (hW0_1 : deriv W0 uStar = wCoeff D0Jet k lam alpha0 uStar 0 1) :
+    ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      0 < ampInt0 (wkbjEta lam uStar ε (q ε)) (W ε) ∧
+      0 < ampInt0 (wkbjEta lam uStar ε (q ε)) (W ε) + 1 := by
+  have h0_pos := ampInt0Lead_pos hD0 hD0' hk hlam halpha0 hrho huStar hgp
+  have hbigO := ampInt0_family_isBigO hlam huStar hD0 hk hq_m hW_m hq0_cd hq1_cd hW0_cd hW1_cd
+    hq0_meas hq1_meas hW0_meas hW1_meas hq0_poly hq1_poly hW0_poly hW1_poly hq_rem hW_rem
+    hq0_0 hq0_1 hq0_2 hq1_0 hW0_0 hW0_1
+  have htend : Tendsto (fun ε ↦ ampInt0 (wkbjEta lam uStar ε (q ε)) (W ε)) (𝓝[>] (0 : ℝ))
+      (𝓝 (ampInt0Lead (D0Jet 0) (D0Jet 1) k lam alpha0 rhoStar uStar gp)) := by
+    simpa only [sub_add_cancel, zero_add] using
+      (hbigO.trans_tendsto (tendsto_id.mono_left nhdsWithin_le_nhds)).add_const
+        (ampInt0Lead (D0Jet 0) (D0Jet 1) k lam alpha0 rhoStar uStar gp)
+  filter_upwards [htend.eventually (Ioi_mem_nhds h0_pos)] with ε hε_pos
+  exact ⟨hε_pos, by linarith⟩
 
 /-- Positivity of $I_0(\varepsilon)$ and $I_0(\varepsilon) + 1$ for all sufficiently small
 $\varepsilon > 0$ under motility repression $\mathcal{D}_{0*}' \le 0$. -/
@@ -821,29 +831,14 @@ theorem eventually_ampInt0_pos {D0Jet : ℕ → ℝ} {q0 q1 W0 W1 : ℝ → ℝ}
     ∀ᶠ ε in 𝓝[>] (0 : ℝ),
       0 < ampInt0 (wkbjEta lam uStar ε (fun u ↦ q0 u + ε * q1 u)) (fun u ↦ W0 u + ε * W1 u) ∧
       0 < ampInt0 (wkbjEta lam uStar ε (fun u ↦ q0 u + ε * q1 u))
-        (fun u ↦ W0 u + ε * W1 u) + 1 := by
-  have h0_pos := ampInt0Lead_pos hD0 hD0' hk hlam halpha0 hrho huStar hgp
-  have hbigO := ampInt0_isBigO hlam huStar hD0 hk hq0_cd hq1_cd hW0_cd hW1_cd
-    hq0_meas hq1_meas hW0_meas hW1_meas hq0_poly hq1_poly hW0_poly hW1_poly
+        (fun u ↦ W0 u + ε * W1 u) + 1 :=
+  eventually_ampInt0_family_pos (q := fun ε u ↦ q0 u + ε * q1 u) (W := fun ε u ↦ W0 u + ε * W1 u)
+    hlam huStar hD0 hD0' hk halpha0 hrho hgp
+    (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε))
+    (Eventually.of_forall fun ε ↦ hW0_meas.add (hW1_meas.const_mul ε))
+    hq0_cd hq1_cd hW0_cd hW1_cd hq0_meas hq1_meas hW0_meas hW1_meas
+    hq0_poly hq1_poly hW0_poly hW1_poly (rem_sub_self _ uStar 2) (rem_sub_self _ uStar 2)
     hq0_0 hq0_1 hq0_2 hq1_0 hW0_0 hW0_1
-  have htend : Tendsto
-      (fun ε ↦ ampInt0 (wkbjEta lam uStar ε (fun u ↦ q0 u + ε * q1 u)) (fun u ↦ W0 u + ε * W1 u))
-      (𝓝[>] (0 : ℝ)) (𝓝 (ampInt0Lead (D0Jet 0) (D0Jet 1) k lam alpha0 rhoStar uStar gp)) := by
-    have ht := (hbigO.trans_tendsto (tendsto_id.mono_left nhdsWithin_le_nhds)).add_const
-      (ampInt0Lead (D0Jet 0) (D0Jet 1) k lam alpha0 rhoStar uStar gp)
-    simpa only [sub_add_cancel, zero_add] using ht
-  filter_upwards [htend.eventually (Ioi_mem_nhds h0_pos)] with ε hε_pos
-  exact ⟨hε_pos, by linarith⟩
-
-private lemma isBigO_id_mul_of_sub' {f g : ℝ → ℝ} {a b : ℝ}
-    (hf : (fun ε ↦ f ε - a) =O[𝓝[>] (0 : ℝ)] id) (hg : (fun ε ↦ g ε - b) =O[𝓝[>] (0 : ℝ)] id) :
-    (fun ε ↦ f ε * g ε - a * b) =O[𝓝[>] (0 : ℝ)] id := by
-  have hfg : (fun ε ↦ (f ε - a) * (g ε - b)) =O[𝓝[>] (0 : ℝ)] id :=
-    (hf.mul hg).trans <| IsBigO.of_bound 1 <| by
-      filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with ε ⟨hε, _⟩
-      rw [one_mul, Real.norm_eq_abs, Real.norm_eq_abs, id_eq, abs_mul, abs_of_pos hε]; nlinarith
-  exact ((hfg.add (hg.const_mul_left a)).add (hf.const_mul_left b)).congr'
-    (Eventually.of_forall fun ε ↦ by dsimp only; ring) EventuallyEq.rfl
 
 private lemma isBigO_id_inv_of_sub {f : ℝ → ℝ} {a : ℝ} (ha : a ≠ 0)
     (hf : (fun ε ↦ f ε - a) =O[𝓝[>] (0 : ℝ)] id) :
@@ -894,7 +889,7 @@ theorem pitchforkCubicCoeff_isBigO {D0Jet : ℕ → ℝ}
         gp * ampInt3Lead D0Jet k lam alpha0 uStar rhoStar gp)) =O[𝓝[>] (0 : ℝ)] id :=
     ((hI2.const_mul_left gpp).add (hI3.const_mul_left gp)).congr'
       (Eventually.of_forall fun ε ↦ by dsimp only; ring) EventuallyEq.rfl
-  have ht1 := isBigO_id_mul_of_sub' hc hg23
+  have ht1 := isBigO_id_mul_of_sub hc hg23
   have ht2 := ((hI2.const_mul_left gppp).add (hI3.const_mul_left (3 * gpp))).const_mul_left
     (1 / 8 : ℝ)
   have ht3 := (hI4.add (hI5.const_mul_left (1 / 2 : ℝ))).const_mul_left gp
@@ -903,8 +898,8 @@ theorem pitchforkCubicCoeff_isBigO {D0Jet : ℕ → ℝ}
   rw [pitchforkCubicCoeff_def, pitchforkCubicCoeffLead_def, pitchforkCubicCoeff_def]; ring
 
 /-- Rigorous $\mathcal{O}(\varepsilon)$ convergence of both coefficients of the Stuart–Landau
-amplitude ODE (`\label{eqn:wna_C_ODE}` $\to$ `\label{eqn:wna_C_ODE_simp}`), including general
-$d(u^*) = d_* \neq 0$ (`\label{sec:Odelta3}`, line 617). -/
+amplitude ODE (Eq. (4.43a) $\to$ Eq. (4.45)), including general
+$d(u^*) = d_* \neq 0$ (Section 4.3, line 617). -/
 theorem stuartLandau_coeffs_isBigO {D0Star D0Star' k lam alpha0 rhoStar uStar gp dStar dStar' : ℝ}
     {I0 I1 mu : ℝ → ℝ} {muLead : ℝ}
     (hD0 : 0 < D0Star) (hD0' : D0Star' ≤ 0) (hk : k ≠ 0) (hlam : 0 < lam)
@@ -927,10 +922,10 @@ theorem stuartLandau_coeffs_isBigO {D0Star D0Star' k lam alpha0 rhoStar uStar gp
     hI0.congr' (Eventually.of_forall fun ε ↦ by dsimp only; ring) EventuallyEq.rfl
   have hinv := isBigO_id_inv_of_sub hden_pos.ne' hI0_add
   refine ⟨?_, ?_⟩
-  · refine ((isBigO_id_mul_of_sub' hI1 hinv).const_mul_left (-k ^ 2)).congr' ?_ EventuallyEq.rfl
+  · refine ((isBigO_id_mul_of_sub hI1 hinv).const_mul_left (-k ^ 2)).congr' ?_ EventuallyEq.rfl
     filter_upwards [self_mem_nhdsWithin] with ε _
     rw [div_eq_mul_inv, div_eq_mul_inv]; ring
-  · refine ((isBigO_id_mul_of_sub' hmu hinv).const_mul_left (-1 : ℝ)).congr' ?_ EventuallyEq.rfl
+  · refine ((isBigO_id_mul_of_sub hmu hinv).const_mul_left (-1 : ℝ)).congr' ?_ EventuallyEq.rfl
     filter_upwards [self_mem_nhdsWithin] with ε _
     rw [div_eq_mul_inv, div_eq_mul_inv]; ring
 
@@ -1038,28 +1033,22 @@ private lemma pitchforkUnfoldingVF_jets
       funext fun y ↦ hF_eq (θ, y), hd.deriv]; ring
   have hd2 : deriv (deriv (fun A ↦ F (0, A))) = fun A ↦ -6 * c * A := by
     rw [hd1 0]; ext A
-    have hd : HasDerivAt (fun y : ℝ ↦ s * 0 - 3 * c * y ^ 2)
-        (0 - 3 * c * (2 * A ^ (2 - 1))) A :=
-      (hasDerivAt_const A (s * 0)).sub ((hasDerivAt_pow 2 A).const_mul (3 * c))
-    rw [hd.deriv]; ring
+    have hd := ((hasDerivAt_const A (s * 0)).sub ((hasDerivAt_pow 2 A).const_mul (3 * c))).deriv
+    rw [show (fun y : ℝ ↦ s * 0 - 3 * c * y ^ 2) =
+      (fun _ ↦ s * 0) - fun y ↦ 3 * c * y ^ 2 from rfl, hd]; ring
   have hd3 : iteratedDeriv 3 (fun A ↦ F (0, A)) 0 = -6 * c := by
-    have hd : HasDerivAt (fun y : ℝ ↦ -6 * c * y) (-6 * c * 1) 0 :=
-      (hasDerivAt_id (0 : ℝ)).const_mul (-6 * c)
-    rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_one, hd2, hd.deriv]; ring
+    rw [iteratedDeriv_succ, iteratedDeriv_succ, iteratedDeriv_one, hd2,
+      show (fun y : ℝ ↦ -6 * c * y) = fun y ↦ -6 * c * id y from rfl,
+      ((hasDerivAt_id (0 : ℝ)).const_mul (-6 * c)).deriv]; ring
   have htr : deriv (fun θ ↦ deriv (fun A ↦ F (θ, A)) 0) 0 = s := by
-    rw [show (fun θ ↦ deriv (fun A ↦ F (θ, A)) 0) = fun θ ↦ s * θ by
-      ext θ; rw [hd1 θ]; ring]
-    have hd := ((hasDerivAt_id (0 : ℝ)).const_mul s).deriv
-    simp only [id_eq, mul_one] at hd; exact hd
+    rw [show (fun θ ↦ deriv (fun A ↦ F (θ, A)) 0) = fun θ ↦ s * θ from
+      funext fun θ ↦ by rw [hd1 θ]; ring]; simp
   have hratio : -iteratedDeriv 3 (fun A ↦ F (0, A)) 0 /
       (3 * deriv (fun θ ↦ deriv (fun A ↦ F (θ, A)) 0) 0) =
       2 * mu * D0Star * (D0Star * k ^ 2 + lam) / (alpha0 * rhoStar * gp * uStar) := by
-    rw [hd3, htr]
-    dsimp only [s, c]
-    rw [pitchforkUnfoldingVF_den_eq hD0 hk hlam]
+    rw [hd3, htr]; dsimp only [s, c]; rw [pitchforkUnfoldingVF_den_eq hD0 hk hlam]
     have hDklam : D0Star * k ^ 2 + lam ≠ 0 := by positivity
-    field_simp [hI0.ne', hD0.ne', hk2.ne', hDklam, halpha0.ne', hrho.ne', hgp.ne', huStar.ne']
-    ring
+    field_simp [hI0.ne', hD0.ne', hk2.ne', hDklam, halpha0.ne', hrho.ne', hgp.ne', huStar.ne']; ring
   refine ⟨by rw [funext hF_eq]; fun_prop, fun θ ↦ by simp [hF_eq],
     fun θ A ↦ by simp only [hF_eq]; ring, hs_pos, hd1, by rw [hd1 0]; ring, htr,
     by rw [hd2]; ring, hd3, hratio⟩
@@ -1180,7 +1169,7 @@ theorem pitchforkUnfoldingVF_eq_zero_iff
   exact or_congr_right eq_comm
 
 /-- Linear stability dichotomy of the trivial and nontrivial steady branches of
-`pitchforkUnfoldingVF` (`\label{sec:Odelta3}`, lines 630–635):
+`pitchforkUnfoldingVF` (Section 4.3, lines 630–635):
 1. The trivial branch $\tilde{A} = 0$ is linearly stable ($\partial_{\tilde{A}} F < 0$) for
    $\mathcal{D}_*' > \mathcal{D}_{0*}'$ ($\theta < 0$) and linearly unstable
    ($\partial_{\tilde{A}} F > 0$) for $\mathcal{D}_*' < \mathcal{D}_{0*}'$ ($\theta > 0$);
@@ -1207,22 +1196,15 @@ theorem pitchfork_nontrivial_stability_dichotomy
   refine ⟨fun DStar' hgt ↦ ?_, fun DStar' hlt ↦ ?_, fun θ A hzero hAne ↦ ?_⟩
   · rw [hd1 (D0Star' - DStar')]; nlinarith
   · rw [hd1 (D0Star' - DStar')]; nlinarith
-  · have hzero' := hzero
-    dsimp only [F] at hzero'
-    rw [pitchforkUnfoldingVF_apply] at hzero'
-    have hlin : (alpha0 * rhoStar * gp * uStar * (D0Star * k ^ 2 + lam) * k ^ 2 /
-        (D0Star * k ^ 2 * (D0Star * k ^ 2 + lam) ^ 2 +
-          alpha0 * rhoStar * gp *
-            (D0Star * k ^ 2 - (2 * D0Star * k ^ 2 + lam) * uStar * (D0Star' / D0Star)))) * θ =
-        (mu / (I0L + 1)) * A ^ 2 := by
-      have hmul : A * ((alpha0 * rhoStar * gp * uStar * (D0Star * k ^ 2 + lam) * k ^ 2 /
-          (D0Star * k ^ 2 * (D0Star * k ^ 2 + lam) ^ 2 +
-            alpha0 * rhoStar * gp *
-              (D0Star * k ^ 2 - (2 * D0Star * k ^ 2 + lam) * uStar * (D0Star' / D0Star)))) * θ -
-          (mu / (I0L + 1)) * A ^ 2) = 0 := by linarith
-      exact sub_eq_zero.mp ((mul_eq_zero.mp hmul).resolve_left hAne)
+  · have hzero' := hzero; dsimp only [F] at hzero'; rw [pitchforkUnfoldingVF_apply] at hzero'
+    let lin := (alpha0 * rhoStar * gp * uStar * (D0Star * k ^ 2 + lam) * k ^ 2 /
+        (D0Star * k ^ 2 * (D0Star * k ^ 2 + lam) ^ 2 + alpha0 * rhoStar * gp *
+          (D0Star * k ^ 2 - (2 * D0Star * k ^ 2 + lam) * uStar * (D0Star' / D0Star)))) * θ
+    have hlin : lin = (mu / (I0L + 1)) * A ^ 2 :=
+      sub_eq_zero.mp ((mul_eq_zero.mp (show A * (lin - (mu / (I0L + 1)) * A ^ 2) = 0 by
+        dsimp only [lin]; linarith)).resolve_left hAne)
     have hjac : deriv (fun A' ↦ F (θ, A')) A = -2 * (mu / (I0L + 1)) * A ^ 2 := by
-      rw [hd1 θ]; dsimp only [I0L]; linear_combination hlin
+      rw [hd1 θ]; dsimp only [I0L, lin] at hlin ⊢; linear_combination hlin
     have hA2 : 0 < A ^ 2 := sq_pos_of_ne_zero hAne
     refine ⟨hjac, fun hmu ↦ ?_, fun hmu ↦ ?_⟩
     · rw [hjac]; have : 0 < mu / (I0L + 1) := div_pos hmu hI0; nlinarith
@@ -1268,23 +1250,17 @@ theorem bifurcatingDensityLead_eq_elimination
       bifurcatingDensityLead rhoStar D0Star D0Star' k lam alpha0 uStar gp mu (-s) DStar' x := by
   intro ATilde etaMassLead
   have hDklam : 0 < D0Star * k ^ 2 + lam := by positivity
+  have hmul : 0 ≤ -(DStar' - D0Star') / mu := by
+    rcases lt_or_gt_of_ne hmu with hlt | hgt
+    · exact div_nonneg_of_nonpos (by linarith [nonneg_of_mul_nonpos_right hsign hlt]) hlt.le
+    · exact div_nonneg (by linarith [nonpos_of_mul_nonpos_right hsign hgt]) hgt.le
   have hrad_nn : 0 ≤ -alpha0 * rhoStar * uStar * gp * (DStar' - D0Star') /
       (mu * D0Star * (D0Star * k ^ 2 + lam)) := by
-    have hmul : 0 ≤ -(DStar' - D0Star') / mu := by
-      rcases lt_or_gt_of_ne hmu with hlt | hgt
-      · have hge : 0 ≤ DStar' - D0Star' := nonneg_of_mul_nonpos_right hsign hlt
-        exact div_nonneg_of_nonpos (by linarith) hlt.le
-      · have hle : DStar' - D0Star' ≤ 0 := nonpos_of_mul_nonpos_right hsign hgt
-        exact div_nonneg (by linarith) hgt.le
-    have hrew : -alpha0 * rhoStar * uStar * gp * (DStar' - D0Star') /
+    rw [show -alpha0 * rhoStar * uStar * gp * (DStar' - D0Star') /
         (mu * D0Star * (D0Star * k ^ 2 + lam)) =
-        (alpha0 * rhoStar * uStar * gp / (D0Star * (D0Star * k ^ 2 + lam))) *
-          (-(DStar' - D0Star') / mu) := by
-      field_simp [hmu, hD0.ne', hDklam.ne']
-    rw [hrew]
-    have h1 : 0 < alpha0 * rhoStar * uStar * gp / (D0Star * (D0Star * k ^ 2 + lam)) := by
-      positivity
-    exact mul_nonneg h1.le hmul
+      (alpha0 * rhoStar * uStar * gp / (D0Star * (D0Star * k ^ 2 + lam))) *
+        (-(DStar' - D0Star') / mu) by field_simp [hmu, hD0.ne', hDklam.ne']]
+    exact mul_nonneg (by positivity) hmul
   have hfac_pos : 0 < rhoStar * gp / (D0Star * (D0Star * k ^ 2 + lam)) := by positivity
   have hsqrt_eq : Real.sqrt (-alpha0 * rhoStar * uStar * gp * (DStar' - D0Star') /
         (mu * D0Star * (D0Star * k ^ 2 + lam))) *
@@ -1294,8 +1270,43 @@ theorem bifurcatingDensityLead_eq_elimination
     rw [← Real.sqrt_sq hfac_pos.le, ← Real.sqrt_mul hrad_nn]
     congr 1; field_simp [hmu, hD0.ne', hDklam.ne']
   rw [bifurcatingDensityLead_apply, ← hsqrt_eq]
-  dsimp only [ATilde, etaMassLead]
-  field_simp [hD0.ne', hDklam.ne']
+  dsimp only [ATilde, etaMassLead]; field_simp [hD0.ne', hDklam.ne']
+
+/-- Family-level $\mathcal{O}(\varepsilon)$ Laplace asymptotic approximation of the bifurcating
+cell-density profile $\rho_\varepsilon(x)$ by `bifurcatingDensityLead` for an arbitrary
+$\varepsilon$-dependent WKBJ family $q(\varepsilon, u)$. -/
+theorem bifurcatingDensity_wkbj_family_isBigO {D0Jet : ℕ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    {rhoStar k lam alpha0 uStar gp mu s DStar' : ℝ}
+    (hD0 : 0 < D0Jet 0) (hlam : 0 < lam) (huStar : 0 < uStar) (hk : k ≠ 0)
+    (halpha0 : 0 < alpha0) (hrho : 0 < rhoStar) (hgp : 0 < gp)
+    (hsign : mu * (DStar' - D0Jet 1) ≤ 0) (hmu : mu ≠ 0)
+    (hq_m : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_0 : q0 uStar = 0)
+    (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
+    (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0) (x : ℝ) :
+    let ATilde := s * Real.sqrt (-alpha0 * rhoStar * uStar * gp * (DStar' - D0Jet 1) /
+      (mu * D0Jet 0 * (D0Jet 0 * k ^ 2 + lam)))
+    (fun ε ↦ (∫ u in Ioi (0 : ℝ),
+        steadyDensity (exactNormFactor rhoStar lam uStar ε) lam uStar ε u) +
+      ATilde * (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (q ε) u) * Real.cos (k * x) -
+      bifurcatingDensityLead rhoStar (D0Jet 0) (D0Jet 1) k lam alpha0 uStar gp mu
+        (-s) DStar' x) =O[𝓝[>] (0 : ℝ)] id := by
+  intro ATilde
+  have hden2 : 0 < D0Jet 0 * k ^ 2 + 2 * lam := by positivity
+  have hmass := (integral_wkbjEta_golden_family_isBigO hlam huStar hD0.ne' hk hden2.ne' hq_m
+    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly hq_rem hq0_0 hq0_2 hq1_0).const_mul_left
+    (ATilde * Real.cos (k * x))
+  have helim := bifurcatingDensityLead_eq_elimination
+    (k := k) (s := s) hD0 hlam halpha0 hrho huStar hgp hsign hmu x
+  refine hmass.congr' ?_ EventuallyEq.rfl
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+  rw [integral_steadyDensity_exactNormFactor rhoStar hlam hε uStar]
+  dsimp only [ATilde] at helim ⊢; linarith
 
 /-- Rigorous $\mathcal{O}(\varepsilon)$ Laplace asymptotic approximation of the bifurcating
 cell-density profile $\rho_\varepsilon(x)$ by `bifurcatingDensityLead`. -/
@@ -1318,44 +1329,31 @@ theorem bifurcatingDensity_wkbj_isBigO {D0Jet : ℕ → ℝ} {q0 q1 : ℝ → �
       ATilde * (∫ u in Ioi (0 : ℝ),
         wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) * Real.cos (k * x) -
       bifurcatingDensityLead rhoStar (D0Jet 0) (D0Jet 1) k lam alpha0 uStar gp mu
-        (-s) DStar' x) =O[𝓝[>] (0 : ℝ)] id := by
-  intro ATilde
-  have hden2 : 0 < D0Jet 0 * k ^ 2 + 2 * lam := by positivity
-  have hmass := (integral_wkbjEta_golden_isBigO hlam huStar hD0.ne' hk hden2.ne'
-    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly hq0_0 hq0_2 hq1_0).const_mul_left
-    (ATilde * Real.cos (k * x))
-  have helim := bifurcatingDensityLead_eq_elimination
-    (k := k) (s := s) hD0 hlam halpha0 hrho huStar hgp hsign hmu x
-  refine hmass.congr' ?_ EventuallyEq.rfl
-  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  rw [integral_steadyDensity_exactNormFactor rhoStar hlam hε uStar]
-  dsimp only [ATilde] at helim ⊢
-  linarith
+        (-s) DStar' x) =O[𝓝[>] (0 : ℝ)] id :=
+  bifurcatingDensity_wkbj_family_isBigO (q := fun ε u' ↦ q0 u' + ε * q1 u')
+    hD0 hlam huStar hk halpha0 hrho hgp hsign hmu
+    (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε))
+    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly (rem_sub_self _ uStar 2)
+    hq0_0 hq0_2 hq1_0 x
 
-/-- Spatial order parameter $\Delta\rho := |\rho(L) - \rho(0)|$ (`\label{sec:numerical_results}`,
+/-- Spatial order parameter $\Delta\rho := |\rho(L) - \rho(0)|$ (Section 5,
 line 659). -/
 def densityOrderParam (rho : ℝ → ℝ) (L : ℝ) : ℝ := |rho L - rho 0|
-
 theorem densityOrderParam_def (rho : ℝ → ℝ) (L : ℝ) :
     densityOrderParam rho L = |rho L - rho 0| := by rfl
-
-@[simp, grind =]
-theorem densityOrderParam_apply (rho : ℝ → ℝ) (L : ℝ) :
+@[simp, grind =] theorem densityOrderParam_apply (rho : ℝ → ℝ) (L : ℝ) :
     densityOrderParam rho L = |rho L - rho 0| := by rfl
 
 /-- Leading-order square-root scaling coefficient $b$ in
 $\Delta\rho / \rho^* = b \sqrt{|\mathcal{D}_*' - \mathcal{D}_{0*}'|}$. -/
 def orderParamCoeff (D0Star D0Star' k lam alpha0 rhoStar uStar gp mu : ℝ) : ℝ :=
-  -2 * D0Star' *
-    Real.sqrt (alpha0 * rhoStar * uStar * gp ^ 3 /
-      (|mu| * D0Star ^ 3 * (D0Star * k ^ 2 + lam) ^ 3))
-
-@[simp, grind =]
-theorem orderParamCoeff_def (D0Star D0Star' k lam alpha0 rhoStar uStar gp mu : ℝ) :
-    orderParamCoeff D0Star D0Star' k lam alpha0 rhoStar uStar gp mu =
-      -2 * D0Star' *
-        Real.sqrt (alpha0 * rhoStar * uStar * gp ^ 3 /
-          (|mu| * D0Star ^ 3 * (D0Star * k ^ 2 + lam) ^ 3)) := by rfl
+  -2 * D0Star' * Real.sqrt (alpha0 * rhoStar * uStar * gp ^ 3 /
+    (|mu| * D0Star ^ 3 * (D0Star * k ^ 2 + lam) ^ 3))
+@[grind =] theorem orderParamCoeff_def
+    (D0Star D0Star' k lam alpha0 rhoStar uStar gp mu : ℝ) :
+    orderParamCoeff D0Star D0Star' k lam alpha0 rhoStar uStar gp mu = -2 * D0Star' *
+      Real.sqrt (alpha0 * rhoStar * uStar * gp ^ 3 /
+        (|mu| * D0Star ^ 3 * (D0Star * k ^ 2 + lam) ^ 3)) := by rfl
 
 /-- Strict positivity of `orderParamCoeff` when $\mathcal{D}_{0*}' < 0$, $\mu \neq 0$, and all
 model parameters are positive. -/
@@ -1392,16 +1390,13 @@ theorem densityOrderParam_bifurcatingDensityLead_div
   have hcosL : Real.cos (k * L) = -1 := by
     rw [hkL, add_mul, one_mul, Real.cos_add_pi, show 2 * (m : ℝ) * Real.pi = (m : ℝ) * (2 * Real.pi)
       by ring, Real.cos_nat_mul_two_pi]
-  have hcos0 : Real.cos (k * 0) = 1 := by simp
   have hquot : -(DStar' - D0Star') / mu = |DStar' - D0Star'| / |mu| := by
     rcases lt_or_gt_of_ne hmu with hlt | hgt
-    · have hge : 0 ≤ DStar' - D0Star' := nonneg_of_mul_nonpos_right hsign hlt
-      rw [abs_of_nonneg hge, abs_of_neg hlt]; field_simp [hlt.ne]
-    · have hle : DStar' - D0Star' ≤ 0 := nonpos_of_mul_nonpos_right hsign hgt
-      rw [abs_of_nonpos hle, abs_of_pos hgt]
+    · rw [abs_of_nonneg (nonneg_of_mul_nonpos_right hsign hlt), abs_of_neg hlt]; field_simp [hlt.ne]
+    · rw [abs_of_nonpos (nonpos_of_mul_nonpos_right hsign hgt), abs_of_pos hgt]
   have hDklam : 0 < D0Star * k ^ 2 + lam := by positivity
-  let C : ℝ := alpha0 * rhoStar * uStar * gp ^ 3 /
-    (|mu| * D0Star ^ 3 * (D0Star * k ^ 2 + lam) ^ 3)
+  let C : ℝ :=
+    alpha0 * rhoStar * uStar * gp ^ 3 / (|mu| * D0Star ^ 3 * (D0Star * k ^ 2 + lam) ^ 3)
   have hrad_eq : -alpha0 * uStar * (rhoStar * gp) ^ 3 * (DStar' - D0Star') /
       (mu * D0Star ^ 3 * (D0Star * k ^ 2 + lam) ^ 3) = (rhoStar ^ 2 * C) * |DStar' - D0Star'| := by
     have h1 : -alpha0 * uStar * (rhoStar * gp) ^ 3 * (DStar' - D0Star') /
@@ -1412,16 +1407,61 @@ theorem densityOrderParam_bifurcatingDensityLead_div
     rw [h1, hquot]; dsimp only [C]; field_simp [(abs_pos.mpr hmu).ne']
   have hC_nn : 0 ≤ C := by have := abs_pos.mpr hmu; dsimp only [C]; positivity
   rw [densityOrderParam_apply, bifurcatingDensityLead_apply, bifurcatingDensityLead_apply,
-    hcosL, hcos0, hrad_eq, Real.sqrt_mul (by positivity), Real.sqrt_mul (sq_nonneg rhoStar),
-    Real.sqrt_sq hrho.le]
-  have hdiff : (rhoStar + s * D0Star' * (rhoStar * Real.sqrt C * Real.sqrt |DStar' - D0Star'|) *
-        (-1)) -
-      (rhoStar + s * D0Star' * (rhoStar * Real.sqrt C * Real.sqrt |DStar' - D0Star'|) * 1) =
-      s * (-2 * D0Star' * Real.sqrt C * Real.sqrt |DStar' - D0Star'|) * rhoStar := by ring
-  rw [hdiff, abs_mul, abs_mul, hs, one_mul, abs_of_pos hrho, ← orderParamCoeff_def,
-    abs_of_nonneg (mul_nonneg
-      (orderParamCoeff_pos (k := k) hD0 hD0' hlam halpha0 hrho huStar hgp hmu).le
-      (Real.sqrt_nonneg _)), mul_div_cancel_right₀ _ hrho.ne']
+    hcosL, show Real.cos (k * 0) = 1 by simp, hrad_eq, Real.sqrt_mul (by positivity),
+    Real.sqrt_mul (sq_nonneg rhoStar), Real.sqrt_sq hrho.le,
+    show (rhoStar + s * D0Star' * (rhoStar * Real.sqrt C * Real.sqrt |DStar' - D0Star'|) * (-1)) -
+        (rhoStar + s * D0Star' * (rhoStar * Real.sqrt C * Real.sqrt |DStar' - D0Star'|) * 1) =
+      s * (-2 * D0Star' * Real.sqrt C * Real.sqrt |DStar' - D0Star'|) * rhoStar by ring,
+    abs_mul, abs_mul, hs, one_mul, abs_of_pos hrho, ← orderParamCoeff_def, abs_of_nonneg
+      (mul_nonneg (orderParamCoeff_pos (k := k) hD0 hD0' hlam halpha0 hrho huStar hgp hmu).le
+        (Real.sqrt_nonneg _)), mul_div_cancel_right₀ _ hrho.ne']
+
+/-- Family-level $\mathcal{O}(\varepsilon)$ Laplace asymptotic approximation of the normalized
+order parameter $\Delta\rho_\varepsilon / \rho^*$ by $b \sqrt{|\mathcal{D}_*' - \mathcal{D}_{0*}'|}$
+for any odd Neumann mode $n = 2 m + 1$ and arbitrary $\varepsilon$-dependent WKBJ family
+$q(\varepsilon, u)$. -/
+theorem densityOrderParam_wkbj_family_isBigO {D0Jet : ℕ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    {L rhoStar lam alpha0 uStar gp mu s DStar' : ℝ} {m : ℕ}
+    (hL : L ≠ 0) (hD0 : 0 < D0Jet 0) (hD0' : D0Jet 1 < 0) (hlam : 0 < lam)
+    (huStar : 0 < uStar) (halpha0 : 0 < alpha0) (hrho : 0 < rhoStar) (hgp : 0 < gp)
+    (hsign : mu * (DStar' - D0Jet 1) ≤ 0) (hmu : mu ≠ 0) (hs : |s| = 1)
+    (hq_m : ∀ᶠ ε in 𝓝[>] (0 : ℝ), AEStronglyMeasurable (q ε) (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_cd : ContDiffAt ℝ 4 q0 uStar) (hq1_cd : ContDiffAt ℝ 2 q1 uStar)
+    (hq0_meas : AEStronglyMeasurable q0 (volume.restrict (Ioi (0 : ℝ))))
+    (hq1_meas : AEStronglyMeasurable q1 (volume.restrict (Ioi (0 : ℝ))))
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
+    (hq0_0 : q0 uStar = 0)
+    (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet (neumannWavenumber L (2 * m + 1))
+      lam rhoStar gp 0 2)
+    (hq1_0 : q1 uStar = qCoeff D0Jet (neumannWavenumber L (2 * m + 1)) lam rhoStar gp 1 0) :
+    let k := neumannWavenumber L (2 * m + 1)
+    let ATilde := s * Real.sqrt (-alpha0 * rhoStar * uStar * gp * (DStar' - D0Jet 1) /
+      (mu * D0Jet 0 * (D0Jet 0 * k ^ 2 + lam)))
+    (fun ε ↦ densityOrderParam (fun x ↦
+        (∫ u in Ioi (0 : ℝ), steadyDensity (exactNormFactor rhoStar lam uStar ε) lam uStar ε u) +
+        ATilde * (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (q ε) u) * Real.cos (k * x)) L / rhoStar -
+      orderParamCoeff (D0Jet 0) (D0Jet 1) k lam alpha0 rhoStar uStar gp mu *
+        Real.sqrt |DStar' - D0Jet 1|) =O[𝓝[>] (0 : ℝ)] id := by
+  intro k ATilde
+  have hlead := densityOrderParam_bifurcatingDensityLead_div (m := m) (s := -s)
+    hL hD0 hD0' hlam halpha0 hrho huStar hgp hsign hmu (by rwa [abs_neg])
+  have hk_ne : k ≠ 0 := by
+    rw [show k = (2 * (m : ℝ) + 1) * Real.pi / L by simp [k]]
+    exact div_ne_zero (mul_ne_zero (by positivity) Real.pi_pos.ne') hL
+  have hL_bigO := bifurcatingDensity_wkbj_family_isBigO (q := q) (q0 := q0) (q1 := q1) (s := s)
+    hD0 hlam huStar hk_ne halpha0 hrho hgp hsign hmu hq_m hq0_cd hq1_cd hq0_meas hq1_meas
+    hq0_poly hq1_poly hq_rem hq0_0 hq0_2 hq1_0 L
+  have h0_bigO := bifurcatingDensity_wkbj_family_isBigO (q := q) (q0 := q0) (q1 := q1) (s := s)
+    hD0 hlam huStar hk_ne halpha0 hrho hgp hsign hmu hq_m hq0_cd hq1_cd hq0_meas hq1_meas
+    hq0_poly hq1_poly hq_rem hq0_0 hq0_2 hq1_0 0
+  obtain ⟨C, hC⟩ := (hL_bigO.sub h0_bigO).bound
+  refine IsBigO.of_bound (C / rhoStar) ?_
+  filter_upwards [self_mem_nhdsWithin, hC] with ε (hε : 0 < ε) hCε
+  rw [← hlead, densityOrderParam_apply, densityOrderParam_apply, ← sub_div, Real.norm_eq_abs,
+    abs_div, abs_of_pos hrho, div_mul_eq_mul_div, div_le_div_iff_of_pos_right hrho]
+  rw [Real.norm_eq_abs, Real.norm_eq_abs] at hCε
+  refine (abs_abs_sub_abs_le_abs_sub _ _).trans ?_; convert hCε using 2; ring
 
 /-- Rigorous $\mathcal{O}(\varepsilon)$ Laplace asymptotic approximation of the normalized order
 parameter $\Delta\rho_\varepsilon / \rho^*$ by $b \sqrt{|\mathcal{D}_*' - \mathcal{D}_{0*}'|}$
@@ -1443,33 +1483,15 @@ theorem densityOrderParam_wkbj_isBigO {D0Jet : ℕ → ℝ} {q0 q1 : ℝ → ℝ
     let ATilde := s * Real.sqrt (-alpha0 * rhoStar * uStar * gp * (DStar' - D0Jet 1) /
       (mu * D0Jet 0 * (D0Jet 0 * k ^ 2 + lam)))
     (fun ε ↦ densityOrderParam (fun x ↦
-        (∫ u in Ioi (0 : ℝ),
-          steadyDensity (exactNormFactor rhoStar lam uStar ε) lam uStar ε u) +
-        ATilde * (∫ u in Ioi (0 : ℝ),
-          wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) * Real.cos (k * x)) L /
-      rhoStar -
+        (∫ u in Ioi (0 : ℝ), steadyDensity (exactNormFactor rhoStar lam uStar ε) lam uStar ε u) +
+        ATilde * (∫ u in Ioi (0 : ℝ), wkbjEta lam uStar ε (fun u' ↦ q0 u' + ε * q1 u') u) *
+          Real.cos (k * x)) L / rhoStar -
       orderParamCoeff (D0Jet 0) (D0Jet 1) k lam alpha0 rhoStar uStar gp mu *
-        Real.sqrt |DStar' - D0Jet 1|) =O[𝓝[>] (0 : ℝ)] id := by
-  intro k ATilde
-  have hs_neg : |-s| = 1 := by rwa [abs_neg]
-  have hlead := densityOrderParam_bifurcatingDensityLead_div (m := m) (s := -s)
-    hL hD0 hD0' hlam halpha0 hrho huStar hgp hsign hmu hs_neg
-  have hk_ne : k ≠ 0 := by
-    rw [show k = (2 * (m : ℝ) + 1) * Real.pi / L by simp [k]]
-    exact div_ne_zero (mul_ne_zero (by positivity) Real.pi_pos.ne') hL
-  have hL_bigO := bifurcatingDensity_wkbj_isBigO (q0 := q0) (q1 := q1) (s := s)
-    hD0 hlam huStar hk_ne halpha0 hrho hgp hsign hmu hq0_cd hq1_cd hq0_meas hq1_meas
-    hq0_poly hq1_poly hq0_0 hq0_2 hq1_0 L
-  have h0_bigO := bifurcatingDensity_wkbj_isBigO (q0 := q0) (q1 := q1) (s := s)
-    hD0 hlam huStar hk_ne halpha0 hrho hgp hsign hmu hq0_cd hq1_cd hq0_meas hq1_meas
-    hq0_poly hq1_poly hq0_0 hq0_2 hq1_0 0
-  obtain ⟨C, hC⟩ := (hL_bigO.sub h0_bigO).bound
-  refine IsBigO.of_bound (C / rhoStar) ?_
-  filter_upwards [self_mem_nhdsWithin, hC] with ε (hε : 0 < ε) hCε
-  rw [← hlead, densityOrderParam_apply, densityOrderParam_apply, ← sub_div, Real.norm_eq_abs,
-    abs_div, abs_of_pos hrho, div_mul_eq_mul_div, div_le_div_iff_of_pos_right hrho]
-  rw [Real.norm_eq_abs, Real.norm_eq_abs] at hCε
-  refine (abs_abs_sub_abs_le_abs_sub _ _).trans ?_
-  convert hCε using 2; ring
+        Real.sqrt |DStar' - D0Jet 1|) =O[𝓝[>] (0 : ℝ)] id :=
+  densityOrderParam_wkbj_family_isBigO (q := fun ε u' ↦ q0 u' + ε * q1 u')
+    hL hD0 hD0' hlam huStar halpha0 hrho hgp hsign hmu hs
+    (Eventually.of_forall fun ε ↦ hq0_meas.add (hq1_meas.const_mul ε))
+    hq0_cd hq1_cd hq0_meas hq1_meas hq0_poly hq1_poly (rem_sub_self _ uStar 2)
+    hq0_0 hq0_2 hq1_0
 
 end Papers.arxiv_2510_20781

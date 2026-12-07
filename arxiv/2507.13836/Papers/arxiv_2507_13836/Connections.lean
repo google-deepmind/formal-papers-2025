@@ -52,21 +52,18 @@ mappings into vector bundles Part II: Application to Variational Problems"*
 
 ## Source correspondence
 
-Anchored to `contentMain.tex` (Section `\label{sec:Preliminaries}`,
-lines 131–179, `arXiv:2507.13836v1`):
-- Vertical subbundle, connection maps, horizontal splitting, and `\eqref{eq:Qtriv}`
-  (lines 131–150).
+Anchored to `contentMain.tex` (Section 2, lines 131–179, `arXiv:2507.13836v1`):
+- Vertical subbundle, connection maps, horizontal splitting, and Eq. (2.4) (lines 131–150).
 - Fibrewise scaling `m_s`, homogeneity, and linearity (lines 151–157).
-- Consistent vector back-transport (`\label{def:consistentConnectionPrimal}`, lines 158–162).
-- Basepoint map `\eqref{eq:YBasePoint}` and primal Newton equation
-  `\eqref{eq:NewtonEquationPrimal}` (lines 163–178).
+- Consistent vector back-transport, Definition 2.3 (lines 158–162).
+- Basepoint map Eq. (2.5) and primal Newton equation Eq. (2.6) (lines 163–178).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -94,7 +91,7 @@ def verticalSubspace (e : TotalSpace F E) : Submodule ℝ (TangentSpace (IY.prod
 /-- Definitional unfolding of `verticalSubspace`. -/
 theorem verticalSubspace_def (e : TotalSpace F E) :
     verticalSubspace (IY := IY) F E e =
-      LinearMap.ker (mfderiv (IY.prod 𝓘(ℝ, F)) IY (π F E) e).toLinearMap :=
+      LinearMap.ker (mfderiv (IY.prod 𝓘(ℝ, F)) IY (π F E) e).toLinearMap := by
   rfl
 
 /-- Membership in `verticalSubspace F E e`: `v` is vertical iff `v.1 = 0`. -/
@@ -129,15 +126,15 @@ def horizontalSubspace
 theorem horizontalSubspace_def
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj)
     (e : TotalSpace F E) :
-    horizontalSubspace (IY := IY) F E Q e = LinearMap.ker (Q e).toLinearMap :=
+    horizontalSubspace (IY := IY) F E Q e = LinearMap.ker (Q e).toLinearMap := by
   rfl
 
 /-- Membership in `horizontalSubspace F E Q e`. -/
 @[simp] theorem mem_horizontalSubspace_iff
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj)
     (e : TotalSpace F E) (v : TangentSpace (IY.prod 𝓘(ℝ, F)) e) :
-    v ∈ horizontalSubspace (IY := IY) F E Q e ↔ Q e v = 0 :=
-  Iff.rfl
+    v ∈ horizontalSubspace (IY := IY) F E Q e ↔ Q e v = 0 := by
+  exact Iff.rfl
 
 end VerticalAndHorizontalSubspaces
 
@@ -161,14 +158,14 @@ def verticalLift (e : TotalSpace F E) : E e.proj →L[ℝ] TangentSpace (IY.prod
 theorem verticalLift_def (e : TotalSpace F E) :
     verticalLift (IY := IY) F E e =
       (ContinuousLinearMap.inr ℝ EY F).comp
-        ((trivializationAt F E e.proj).continuousLinearMapAt ℝ e.proj) :=
+        ((trivializationAt F E e.proj).continuousLinearMapAt ℝ e.proj) := by
   rfl
 
 /-- Evaluation of `verticalLift`. -/
 @[simp] theorem verticalLift_apply (e : TotalSpace F E) (w : E e.proj) :
     verticalLift (IY := IY) F E e w =
       ((0, (trivializationAt F E e.proj).continuousLinearMapAt ℝ e.proj w) :
-        TangentSpace (IY.prod 𝓘(ℝ, F)) e) :=
+        TangentSpace (IY.prod 𝓘(ℝ, F)) e) := by
   rfl
 
 /-- The vertical lift is injective at every point of the total space. -/
@@ -199,7 +196,7 @@ theorem verticalSubspace_eq_range_verticalLift (e : TotalSpace F E) :
 
 /-- A connection map on `E` is a family `Q e : T_e E →L[ℝ] E_{p(e)}` with
 `Q e ∘ verticalLift F E e = id`. -/
-def IsConnectionMap
+@[expose] def IsConnectionMap
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) : Prop :=
   ∀ e, (Q e).comp (verticalLift F E e) = ContinuousLinearMap.id ℝ (E e.proj)
 
@@ -207,15 +204,15 @@ def IsConnectionMap
 theorem isConnectionMap_def
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) :
     IsConnectionMap Q =
-      (∀ e, (Q e).comp (verticalLift F E e) = ContinuousLinearMap.id ℝ (E e.proj)) :=
+      (∀ e, (Q e).comp (verticalLift F E e) = ContinuousLinearMap.id ℝ (E e.proj)) := by
   rfl
 
 /-- Characterization of `IsConnectionMap`. -/
 theorem isConnectionMap_iff
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) :
     IsConnectionMap Q ↔
-      ∀ e, (Q e).comp (verticalLift F E e) = ContinuousLinearMap.id ℝ (E e.proj) :=
-  Iff.rfl
+      ∀ e, (Q e).comp (verticalLift F E e) = ContinuousLinearMap.id ℝ (E e.proj) := by
+  exact Iff.rfl
 
 /-- A connection map restricts to the identity on the vertical lift. -/
 @[simp] theorem IsConnectionMap.comp_verticalLift
@@ -274,7 +271,7 @@ theorem connectorAt_def
     (e : TotalSpace F E) :
     connectorAt (IY := IY) F E Q e =
       -(((trivializationAt F E e.proj).continuousLinearMapAt ℝ e.proj).comp
-        ((Q e).comp (ContinuousLinearMap.inl ℝ EY F))) :=
+        ((Q e).comp (ContinuousLinearMap.inl ℝ EY F))) := by
   rfl
 
 /-- Evaluation of `connectorAt`. -/
@@ -283,7 +280,7 @@ theorem connectorAt_def
     (e : TotalSpace F E) (δy : EY) :
     connectorAt (IY := IY) F E Q e δy =
       -((trivializationAt F E e.proj).continuousLinearMapAt ℝ e.proj
-        (Q e ((δy, 0) : TangentSpace (IY.prod 𝓘(ℝ, F)) e))) :=
+        (Q e ((δy, 0) : TangentSpace (IY.prod 𝓘(ℝ, F)) e))) := by
   rfl
 
 /-- **Trivialization formula for a connection map**:
@@ -334,30 +331,30 @@ variable {Y F : Type*} (E : Y → Type*) [∀ y, AddCommMonoid (E y)] [∀ y, Mo
 
 variable (F) in
 /-- Fibrewise scaling `m_s(e) := ⟨e.proj, s • e.2⟩` on the total space of `E`. -/
-def fiberScale (s : ℝ) (e : TotalSpace F E) : TotalSpace F E :=
+@[expose] def fiberScale (s : ℝ) (e : TotalSpace F E) : TotalSpace F E :=
   ⟨e.proj, s • e.2⟩
 
 /-- Definitional unfolding of `fiberScale`. -/
 theorem fiberScale_def (s : ℝ) :
-    (fiberScale F E s : TotalSpace F E → TotalSpace F E) = fun e ↦ ⟨e.proj, s • e.2⟩ :=
+    (fiberScale F E s : TotalSpace F E → TotalSpace F E) = fun e ↦ ⟨e.proj, s • e.2⟩ := by
   rfl
 
 variable {E} in
 /-- Evaluation of `fiberScale`. -/
 @[simp] theorem fiberScale_apply (s : ℝ) (e : TotalSpace F E) :
-    fiberScale F E s e = ⟨e.proj, s • e.2⟩ :=
+    fiberScale F E s e = ⟨e.proj, s • e.2⟩ := by
   rfl
 
 variable {E} in
 /-- Base projection of `fiberScale F E s e`. -/
-@[simp] theorem fiberScale_proj (s : ℝ) (e : TotalSpace F E) :
-    (fiberScale F E s e).proj = e.proj :=
+theorem fiberScale_proj (s : ℝ) (e : TotalSpace F E) :
+    (fiberScale F E s e).proj = e.proj := by
   rfl
 
 variable {E} in
 /-- Fibre part of `fiberScale F E s e`. -/
 @[simp] theorem fiberScale_snd (s : ℝ) (e : TotalSpace F E) :
-    (fiberScale F E s e).2 = s • e.2 :=
+    (fiberScale F E s e).2 = s • e.2 := by
   rfl
 
 end FiberScaling
@@ -411,7 +408,7 @@ theorem isHomogeneousConnectionMap_def
       (∀ (s : ℝ) (e : TotalSpace F E) (δe : TangentSpace (IY.prod 𝓘(ℝ, F)) e),
         Q (fiberScale F E s e)
             (mfderiv (IY.prod 𝓘(ℝ, F)) (IY.prod 𝓘(ℝ, F)) (fiberScale F E s) e δe) =
-          s • Q e δe) :=
+          s • Q e δe) := by
   rfl
 
 variable [VectorBundle ℝ F E]
@@ -525,7 +522,7 @@ theorem isHomogeneousConnectionMap_iff
 
 /-- A linear connection map is a connection map whose trivialization connector
 `v ↦ connectorAt F E Q ⟨y, v⟩` is `ℝ`-linear on every fibre `E y`. -/
-def IsLinearConnectionMap
+@[expose] def IsLinearConnectionMap
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) : Prop :=
   IsConnectionMap Q ∧ ∀ y : Y, IsLinearMap ℝ (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩)
 
@@ -534,7 +531,7 @@ theorem isLinearConnectionMap_def
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) :
     IsLinearConnectionMap Q =
       (IsConnectionMap Q ∧
-        ∀ y : Y, IsLinearMap ℝ (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩)) :=
+        ∀ y : Y, IsLinearMap ℝ (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩)) := by
   rfl
 
 /-- Every linear connection map is a connection map. -/
@@ -627,7 +624,7 @@ theorem isLinearConnectionMap_of_homogeneous_differentiableAt_zero
 /-- A continuous linear connection map is a linear connection map whose trivialization connector
 depends continuously (and linearly) on the fibre vector `v : E y` (automatically satisfied in
 finite dimensions and by connections induced by differentiable vector transports). -/
-def IsContinuousLinearConnectionMap
+@[expose] def IsContinuousLinearConnectionMap
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) : Prop :=
   IsLinearConnectionMap Q ∧
     ∀ y : Y, Continuous (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩)
@@ -637,7 +634,7 @@ theorem isContinuousLinearConnectionMap_def
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) :
     IsContinuousLinearConnectionMap Q =
       (IsLinearConnectionMap Q ∧
-        ∀ y : Y, Continuous (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩)) :=
+        ∀ y : Y, Continuous (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩)) := by
   rfl
 
 /-- Characterization of `IsContinuousLinearConnectionMap`. -/
@@ -645,8 +642,8 @@ theorem isContinuousLinearConnectionMap_iff
     (Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj) :
     IsContinuousLinearConnectionMap Q ↔
       IsLinearConnectionMap Q ∧
-        ∀ y : Y, Continuous (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩) :=
-  Iff.rfl
+        ∀ y : Y, Continuous (fun v : E y ↦ connectorAt (IY := IY) F E Q ⟨y, v⟩) := by
+  exact Iff.rfl
 
 /-- Every continuous linear connection map is a linear connection map. -/
 theorem IsContinuousLinearConnectionMap.isLinearConnectionMap
@@ -667,7 +664,7 @@ def connectorCLM
 @[simp] theorem connectorCLM_apply
     {Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj}
     (hQ : IsContinuousLinearConnectionMap Q) (y : Y) (v : E y) :
-    connectorCLM hQ y v = connectorAt (IY := IY) F E Q ⟨y, v⟩ :=
+    connectorCLM hQ y v = connectorAt (IY := IY) F E Q ⟨y, v⟩ := by
   rfl
 
 /-- The trivialized continuous linear connector `B_{y, τ} : F →L[ℝ] (EY →L[ℝ] F)`. -/
@@ -682,7 +679,7 @@ def trivConnectorCLM
     {Q : ∀ e : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e →L[ℝ] E e.proj}
     (hQ : IsContinuousLinearConnectionMap Q) (y : Y) (v_τ : F) :
     trivConnectorCLM hQ y v_τ =
-      connectorAt (IY := IY) F E Q ⟨y, (trivializationAt F E y).symmL ℝ y v_τ⟩ :=
+      connectorAt (IY := IY) F E Q ⟨y, (trivializationAt F E y).symmL ℝ y v_τ⟩ := by
   rfl
 
 /-- Over a finite-dimensional model fibre `F`, every linear connection map is automatically a
@@ -778,7 +775,7 @@ theorem isConsistentConnectionAt_def
     (Q : ∀ e' : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e' →L[ℝ] E e'.proj)
     (e : TotalSpace F E) (V : ∀ yHat : Y, E yHat →L[ℝ] E e.proj) :
     IsConsistentConnectionAt Q e V =
-      (Q e = mfderiv (IY.prod 𝓘(ℝ, F)) 𝓘(ℝ, E e.proj) (naturalInclusionConst V) e) :=
+      (Q e = mfderiv (IY.prod 𝓘(ℝ, F)) 𝓘(ℝ, E e.proj) (naturalInclusionConst V) e) := by
   rfl
 
 omit [VectorBundle ℝ F E] in
@@ -787,8 +784,8 @@ theorem isConsistentConnectionAt_iff
     (Q : ∀ e' : TotalSpace F E, TangentSpace (IY.prod 𝓘(ℝ, F)) e' →L[ℝ] E e'.proj)
     (e : TotalSpace F E) (V : ∀ yHat : Y, E yHat →L[ℝ] E e.proj) :
     IsConsistentConnectionAt Q e V ↔
-      Q e = mfderiv (IY.prod 𝓘(ℝ, F)) 𝓘(ℝ, E e.proj) (naturalInclusionConst V) e :=
-  Iff.rfl
+      Q e = mfderiv (IY.prod 𝓘(ℝ, F)) 𝓘(ℝ, E e.proj) (naturalInclusionConst V) e := by
+  exact Iff.rfl
 
 /-- A connection map consistent at `e` with a differentiable vector back-transport `V`
 (`V e.proj = id`) satisfies `(Q e).comp (verticalLift F E e) = id`. -/
@@ -842,16 +839,16 @@ section PrimalNewtonBase
 variable {X Y F_E : Type*} {E : Y → Type*}
 
 /-- Basepoint map `y(x) := p(F(x))` of `F : X → TotalSpace F_E E`. -/
-def basePoint (F : X → TotalSpace F_E E) (x : X) : Y :=
+@[expose] def basePoint (F : X → TotalSpace F_E E) (x : X) : Y :=
   (F x).proj
 
 /-- Definitional unfolding of `basePoint`. -/
-theorem basePoint_def (F : X → TotalSpace F_E E) (x : X) : basePoint F x = (F x).proj :=
+theorem basePoint_def (F : X → TotalSpace F_E E) (x : X) : basePoint F x = (F x).proj := by
   rfl
 
 /-- Evaluation of `basePoint`. -/
 @[simp] theorem basePoint_apply (F : X → TotalSpace F_E E) (x : X) :
-    basePoint F x = (F x).proj :=
+    basePoint F x = (F x).proj := by
   rfl
 
 end PrimalNewtonBase
@@ -869,7 +866,7 @@ variable {EX : Type*} [NormedAddCommGroup EX] [NormedSpace ℝ EX]
   [∀ y, Module ℝ (E y)] [TopologicalSpace (TotalSpace F_E E)] [FiberBundle F_E E]
 
 /-- Primal Newton equation at `x`: `Q (F x) (F'(x) δx) + (F x).2 = 0`. -/
-def IsPrimalNewtonDir
+@[expose] def IsPrimalNewtonDir
     (Q : ∀ e : TotalSpace F_E E, TangentSpace (IY.prod 𝓘(ℝ, F_E)) e →L[ℝ] E e.proj)
     (F : X → TotalSpace F_E E) (x : X) (δx : TangentSpace IY_X x) : Prop :=
   Q (F x) (mfderiv IY_X (IY.prod 𝓘(ℝ, F_E)) F x δx) + (F x).2 = 0
@@ -879,7 +876,7 @@ theorem isPrimalNewtonDir_def
     (Q : ∀ e : TotalSpace F_E E, TangentSpace (IY.prod 𝓘(ℝ, F_E)) e →L[ℝ] E e.proj)
     (F : X → TotalSpace F_E E) (x : X) (δx : TangentSpace IY_X x) :
     IsPrimalNewtonDir (IY_X := IY_X) (IY := IY) Q F x δx =
-      (Q (F x) (mfderiv IY_X (IY.prod 𝓘(ℝ, F_E)) F x δx) + (F x).2 = 0) :=
+      (Q (F x) (mfderiv IY_X (IY.prod 𝓘(ℝ, F_E)) F x δx) + (F x).2 = 0) := by
   rfl
 
 /-- Characterization of `IsPrimalNewtonDir`. -/
@@ -887,8 +884,8 @@ theorem isPrimalNewtonDir_iff
     (Q : ∀ e : TotalSpace F_E E, TangentSpace (IY.prod 𝓘(ℝ, F_E)) e →L[ℝ] E e.proj)
     (F : X → TotalSpace F_E E) (x : X) (δx : TangentSpace IY_X x) :
     IsPrimalNewtonDir (IY_X := IY_X) (IY := IY) Q F x δx ↔
-      Q (F x) (mfderiv IY_X (IY.prod 𝓘(ℝ, F_E)) F x δx) + (F x).2 = 0 :=
-  Iff.rfl
+      Q (F x) (mfderiv IY_X (IY.prod 𝓘(ℝ, F_E)) F x δx) + (F x).2 = 0 := by
+  exact Iff.rfl
 
 /-- Unique solvability of the primal Newton equation when the Newton operator is bijective. -/
 theorem existsUnique_isPrimalNewtonDir_of_bijective
@@ -918,7 +915,7 @@ theorem isPrimalNewtonDir_eq_zero_iff
 
 /-- Primal Newton linear operator `Q (F x) ∘ F' x : T_x X →L[ℝ] E_{(F x).proj}` associated to a
 connection map `Q` and a Newton-derivative `F'`. -/
-def primalNewtonOperatorWrt
+@[expose] def primalNewtonOperatorWrt
     (Q : ∀ e : TotalSpace F_E E, TangentSpace (IY.prod 𝓘(ℝ, F_E)) e →L[ℝ] E e.proj)
     (F : X → TotalSpace F_E E)
     (F' : ∀ x : X, TangentSpace IY_X x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E)) (F x))
@@ -931,7 +928,7 @@ theorem primalNewtonOperatorWrt_def
     (F : X → TotalSpace F_E E)
     (F' : ∀ x : X, TangentSpace IY_X x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E)) (F x))
     (x : X) :
-    primalNewtonOperatorWrt Q F F' x = (Q (F x)).comp (F' x) :=
+    primalNewtonOperatorWrt Q F F' x = (Q (F x)).comp (F' x) := by
   rfl
 
 /-- Evaluation of `primalNewtonOperatorWrt` on a tangent vector `δx`. -/
@@ -940,12 +937,12 @@ theorem primalNewtonOperatorWrt_def
     (F : X → TotalSpace F_E E)
     (F' : ∀ x : X, TangentSpace IY_X x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E)) (F x))
     (x : X) (δx : TangentSpace IY_X x) :
-    primalNewtonOperatorWrt Q F F' x δx = Q (F x) (F' x δx) :=
+    primalNewtonOperatorWrt Q F F' x δx = Q (F x) (F' x δx) := by
   rfl
 
 /-- Semismooth primal Newton equation at `x` with respect to a Newton-derivative `F'`:
 `primalNewtonOperatorWrt Q F F' x δx + (F x).2 = 0`. -/
-def IsPrimalNewtonDirWrt
+@[expose] def IsPrimalNewtonDirWrt
     (Q : ∀ e : TotalSpace F_E E, TangentSpace (IY.prod 𝓘(ℝ, F_E)) e →L[ℝ] E e.proj)
     (F : X → TotalSpace F_E E)
     (F' : ∀ x : X, TangentSpace IY_X x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E)) (F x))
@@ -958,7 +955,7 @@ theorem isPrimalNewtonDirWrt_def
     (F : X → TotalSpace F_E E)
     (F' : ∀ x : X, TangentSpace IY_X x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E)) (F x))
     (x : X) (δx : TangentSpace IY_X x) :
-    IsPrimalNewtonDirWrt Q F F' x δx = (primalNewtonOperatorWrt Q F F' x δx + (F x).2 = 0) :=
+    IsPrimalNewtonDirWrt Q F F' x δx = (primalNewtonOperatorWrt Q F F' x δx + (F x).2 = 0) := by
   rfl
 
 /-- Characterization of `IsPrimalNewtonDirWrt`. -/
@@ -968,8 +965,8 @@ theorem isPrimalNewtonDirWrt_iff
     (F : X → TotalSpace F_E E)
     (F' : ∀ x : X, TangentSpace IY_X x →L[ℝ] TangentSpace (IY.prod 𝓘(ℝ, F_E)) (F x))
     (x : X) (δx : TangentSpace IY_X x) :
-    IsPrimalNewtonDirWrt Q F F' x δx ↔ Q (F x) (F' x δx) + (F x).2 = 0 :=
-  Iff.rfl
+    IsPrimalNewtonDirWrt Q F F' x δx ↔ Q (F x) (F' x δx) + (F x).2 = 0 := by
+  exact Iff.rfl
 
 /-- Unique solvability of the semismooth primal Newton equation when
 `primalNewtonOperatorWrt Q F F' x` is bijective. -/
@@ -1008,8 +1005,8 @@ theorem isPrimalNewtonDir_iff_wrt
     (Q : ∀ e : TotalSpace F_E E, TangentSpace (IY.prod 𝓘(ℝ, F_E)) e →L[ℝ] E e.proj)
     (F : X → TotalSpace F_E E) (x : X) (δx : TangentSpace IY_X x) :
     IsPrimalNewtonDir (IY_X := IY_X) (IY := IY) Q F x δx ↔
-      IsPrimalNewtonDirWrt Q F (mfderiv IY_X (IY.prod 𝓘(ℝ, F_E)) F) x δx :=
-  Iff.rfl
+      IsPrimalNewtonDirWrt Q F (mfderiv IY_X (IY.prod 𝓘(ℝ, F_E)) F) x δx := by
+  exact Iff.rfl
 
 end PrimalNewtonEquation
 
@@ -1026,7 +1023,7 @@ def witnessRot : E2 →L[ℝ] E2 :=
      map_smul' := fun c v ↦ by ext i; fin_cases i <;> simp } : E2 →ₗ[ℝ] E2).toContinuousLinearMap
 
 @[simp]
-private theorem witnessRot_apply (v : E2) : witnessRot v = WithLp.toLp 2 ![-v 1, v 0] :=
+theorem witnessRot_apply (v : E2) : witnessRot v = WithLp.toLp 2 ![-v 1, v 0] := by
   rfl
 
 /-- Concrete nontrivial, non-flat connection map `Q ⟨y, v⟩ (δy, δe) = δe - ⟪witnessRot y, δy⟫ • v`
@@ -1038,16 +1035,26 @@ def witnessQ (e : TotalSpace E2 (Bundle.Trivial E2 E2)) :
 
 @[simp] theorem witnessQ_apply (e : TotalSpace E2 (Bundle.Trivial E2 E2)) (δy δe : E2) :
     witnessQ e ((δy, δe) : TangentSpace (𝓘(ℝ, E2).prod 𝓘(ℝ, E2)) e) =
-      δe - ⟪witnessRot e.proj, δy⟫ • e.2 :=
+      δe - ⟪witnessRot e.proj, δy⟫ • e.2 := by
   rfl
 
 /-- Concrete forward vector transport `V→_y(yHat) = exp(⟪witnessRot y, yHat - y⟫) • id`. -/
 def witnessFwd (y yHat : E2) : Bundle.Trivial E2 E2 y →L[ℝ] Bundle.Trivial E2 E2 yHat :=
   (Real.exp ⟪witnessRot y, yHat - y⟫) • ContinuousLinearMap.id ℝ E2
 
+/-- Evaluation of `witnessFwd`. -/
+@[simp] theorem witnessFwd_apply (y yHat v : E2) :
+    witnessFwd y yHat v = Real.exp ⟪witnessRot y, yHat - y⟫ • v := by
+  rfl
+
 /-- Concrete vector back-transport `V←_y(yHat) = exp(-⟪witnessRot y, yHat - y⟫) • id`. -/
 def witnessBack (y yHat : E2) : Bundle.Trivial E2 E2 yHat →L[ℝ] Bundle.Trivial E2 E2 y :=
   (Real.exp (-⟪witnessRot y, yHat - y⟫)) • ContinuousLinearMap.id ℝ E2
+
+/-- Evaluation of `witnessBack`. -/
+@[simp] theorem witnessBack_apply (y yHat v : E2) :
+    witnessBack y yHat v = Real.exp (-⟪witnessRot y, yHat - y⟫) • v := by
+  rfl
 
 /-- Concrete witness mapping `F(x) = ⟨x, x - !₂[-1, 2]⟩`. -/
 def witnessF (x : E2) : TotalSpace E2 (Bundle.Trivial E2 E2) :=

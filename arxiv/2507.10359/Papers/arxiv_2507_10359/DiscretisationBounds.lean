@@ -697,7 +697,7 @@ theorem tendsto_bezierCurve_sampleCurve (γ : CurveSpace E) :
 
 end NormedSpace
 
-/-! ### Erratum: polygonal and degree-1 Bézier interpolation under the Reeds–Shepp metric -/
+/-! ### Formalization Note 4: polygonal and degree-1 Bézier interpolation under Reeds–Shepp -/
 
 private lemma euclideanSpaceEquiv_symm_apply (v : Fin 3 → ℝ) (i : Fin 3) :
     ((EuclideanSpace.equiv (Fin 3) ℝ).symm v).ofLp i = v i := rfl

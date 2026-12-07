@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuntao Lu, Yunxin Zhang, "Approximation
    Error of the Burst Approximation for a Stochastic Gene Expression Model", arXiv:2509.09122
-   (v1), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2509.09122. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -24,7 +24,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 
 Formalization of the time-dependent binomial moment ODE hierarchy in Section 3.3 (Eq. `\eqref{ODE}`)
 of Yuntao Lu and Yunxin Zhang, *Approximation Error of the Burst Approximation for a Stochastic
-Gene Expression Model* (`arXiv:2509.09122v1`), proved under standard Lean axioms, together with
+Gene Expression Model* (`arXiv:2509.09122v3`), proved under standard Lean axioms, together with
 joint non-vacuity witnesses on the explicit 2-state Poisson–Markov solution `twoStatePoissonSol`:
 
 1. **Binomial moment ODE hierarchy (`binomialMoment_ode_hierarchy_series`,

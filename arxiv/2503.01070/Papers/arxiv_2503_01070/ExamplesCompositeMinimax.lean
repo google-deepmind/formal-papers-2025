@@ -51,17 +51,17 @@ standard Lean axioms.
 ## Source correspondence
 
 Anchored to `MOR_feb25_vers1.tex` (`arXiv:2503.01070v1`):
-`\label{ex:3terms}`–`\label{eq:3terms}` (`CompositeThreeTerms`),
-`\label{ex:minimax}`–`\label{condbis}` (`GeneralMinimax`),
-`\label{e:Fnm}`–`\label{eq:30}` (`MinimaxCaseA`),
-`\label{e:AFnm}`–`\label{eq:34}` (`MinimaxCaseB`), `\label{opA:QCQP}` (`ConvexQCQP`).
+Example 1, Eq. (9) (`CompositeThreeTerms`),
+Example 2, Eq. (10)–(12) (`GeneralMinimax`),
+Eq. (13)–(17) (`MinimaxCaseA`),
+Eq. (19)–(23) (`MinimaxCaseB`), Remark 2, Eq. (24) (`ConvexQCQP`).
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_01070
 
@@ -149,7 +149,7 @@ noncomputable def compositeSubdiffOp (D : Set H₁) (L : H₁ →L[ℝ] H₂) (h
 theorem compositeSubdiffOp_def (D : Set H₁) (L : H₁ →L[ℝ] H₂) (h₂ : H₂ → EReal) (x : H₁) :
     compositeSubdiffOp D L h₂ x = opAdd (VariationalAnalysis.convexNormalCone D)
       (fun z ↦ ContinuousLinearMap.adjoint L '' TauCeti.subdifferential (innerₗ H₂) h₂ (L z)) x :=
-  rfl
+  by rfl
 /-- Membership characterization for `compositeSubdiffOp`. -/
 @[simp, grind =] theorem mem_compositeSubdiffOp_iff {D : Set H₁} {L : H₁ →L[ℝ] H₂}
     {h₂ : H₂ → EReal} {x w : H₁} :
@@ -181,7 +181,9 @@ theorem isMaximalMonotone_compositeSubdiffOp (hD_ne : D.Nonempty) (hD_closed : I
 /-- Resolvent-projection growth for `compositeSubdiffOp` with $\zeta=1$, $\tau=L_{h_2}\|L\|$. -/
 theorem hasResolventProjGrowth_compositeSubdiffOp (hD_ne : D.Nonempty) (hD_closed : IsClosed D)
     (hD_conv : Convex ℝ D) (hLh₂ : 0 ≤ Lh₂) :
-    HasResolventProjGrowth (compositeSubdiffOp D L h₂) 1 (Lh₂ * ‖L‖) := fun u w γ hγ ↦ by
+    HasResolventProjGrowth (compositeSubdiffOp D L h₂) 1 (Lh₂ * ‖L‖) := by
+  rw [hasResolventProjGrowth_iff]
+  intro u w γ hγ
   rw [effectiveDomain_compositeSubdiffOp L hh₂_bot hh₂_conv hdom hlip hLh₂, one_mul]
   exact norm_nearestPointProj_sub_resolvent_indicator_add_comp_le hD_ne hD_closed hD_conv L
     hh₂_bot hh₂_conv hdom hLh₂ hlip u w hγ
@@ -303,27 +305,27 @@ def minimaxOpA [Neg H₂] (gradFx : H₁ → H₂ → H₁) (gradFy : H₁ → H
 /-- Definitional unfolding of `minimaxOpA`. -/
 theorem minimaxOpA_def [Neg H₂] (gradFx : H₁ → H₂ → H₁) (gradFy : H₁ → H₂ → H₂) :
     minimaxOpA gradFx gradFy = fun z ↦ WithLp.toLp 2 (gradFx z.fst z.snd, -gradFy z.fst z.snd) :=
-  rfl
+  by rfl
 /-- Pointwise evaluation of `minimaxOpA`. -/
 @[simp, grind =] theorem minimaxOpA_apply [Neg H₂] (gradFx : H₁ → H₂ → H₁) (gradFy : H₁ → H₂ → H₂)
     (z : WithLp 2 (H₁ × H₂)) :
-    minimaxOpA gradFx gradFy z = WithLp.toLp 2 (gradFx z.fst z.snd, -gradFy z.fst z.snd) := rfl
+    minimaxOpA gradFx gradFy z = WithLp.toLp 2 (gradFx z.fst z.snd, -gradFy z.fst z.snd) := by rfl
 /-- Separable smooth gradient operator $B(x, y) = (\nabla \varphi_1(x), \nabla \psi_1(y))$. -/
 def minimaxOpB (gradPhi1 : H₁ → H₁) (gradPsi1 : H₂ → H₂) (z : WithLp 2 (H₁ × H₂)) :
     WithLp 2 (H₁ × H₂) := WithLp.toLp 2 (gradPhi1 z.fst, gradPsi1 z.snd)
 /-- Definitional unfolding of `minimaxOpB`. -/
 theorem minimaxOpB_def (gradPhi1 : H₁ → H₁) (gradPsi1 : H₂ → H₂) :
-    minimaxOpB gradPhi1 gradPsi1 = fun z ↦ WithLp.toLp 2 (gradPhi1 z.fst, gradPsi1 z.snd) := rfl
+    minimaxOpB gradPhi1 gradPsi1 = fun z ↦ WithLp.toLp 2 (gradPhi1 z.fst, gradPsi1 z.snd) := by rfl
 /-- Pointwise evaluation of `minimaxOpB`. -/
 @[simp, grind =] theorem minimaxOpB_apply (gradPhi1 : H₁ → H₁) (gradPsi1 : H₂ → H₂)
     (z : WithLp 2 (H₁ × H₂)) :
-    minimaxOpB gradPhi1 gradPsi1 z = WithLp.toLp 2 (gradPhi1 z.fst, gradPsi1 z.snd) := rfl
+    minimaxOpB gradPhi1 gradPsi1 z = WithLp.toLp 2 (gradPhi1 z.fst, gradPsi1 z.snd) := by rfl
 /-- Product set-valued operator $C(x, y) = C_1(x) \times C_2(y)$ on `WithLp 2 (H₁ × H₂)`. -/
 def minimaxOpC (C₁ : H₁ → Set H₁) (C₂ : H₂ → Set H₂) (z : WithLp 2 (H₁ × H₂)) :
     Set (WithLp 2 (H₁ × H₂)) := {w | w.fst ∈ C₁ z.fst ∧ w.snd ∈ C₂ z.snd}
 /-- Definitional unfolding of `minimaxOpC`. -/
 theorem minimaxOpC_def (C₁ : H₁ → Set H₁) (C₂ : H₂ → Set H₂) (z : WithLp 2 (H₁ × H₂)) :
-    minimaxOpC C₁ C₂ z = {w | w.fst ∈ C₁ z.fst ∧ w.snd ∈ C₂ z.snd} := rfl
+    minimaxOpC C₁ C₂ z = {w | w.fst ∈ C₁ z.fst ∧ w.snd ∈ C₂ z.snd} := by rfl
 /-- Membership characterization for `minimaxOpC`. -/
 @[simp, grind =] theorem mem_minimaxOpC_iff {C₁ : H₁ → Set H₁} {C₂ : H₂ → Set H₂}
     {z w : WithLp 2 (H₁ × H₂)} :
@@ -522,11 +524,11 @@ def minimaxCaseAOpA (gradG : H → H) (g : H → ℝ) : WithLp 2 (H × ℝ) → 
   minimaxOpA (fun x y ↦ y • gradG x) (fun x _ ↦ g x)
 /-- Definitional unfolding of `minimaxCaseAOpA`. -/
 theorem minimaxCaseAOpA_def (gradG : H → H) (g : H → ℝ) :
-    minimaxCaseAOpA gradG g = fun z ↦ WithLp.toLp 2 (z.snd • gradG z.fst, -g z.fst) := rfl
+    minimaxCaseAOpA gradG g = fun z ↦ WithLp.toLp 2 (z.snd • gradG z.fst, -g z.fst) := by rfl
 /-- Pointwise evaluation of `minimaxCaseAOpA`. -/
 @[simp, grind =] theorem minimaxCaseAOpA_apply (gradG : H → H) (g : H → ℝ)
     (z : WithLp 2 (H × ℝ)) :
-    minimaxCaseAOpA gradG g z = WithLp.toLp 2 (z.snd • gradG z.fst, -g z.fst) := rfl
+    minimaxCaseAOpA gradG g z = WithLp.toLp 2 (z.snd • gradG z.fst, -g z.fst) := by rfl
 /-- Product operator $C(x, y) = (N_D(x) + \partial t_2(x)) \times N_{[0, \infty)}(y)$. -/
 noncomputable def minimaxCaseAOpC [CompleteSpace H] (D : Set H) (t₂ : H → EReal) :
     WithLp 2 (H × ℝ) → Set (WithLp 2 (H × ℝ)) :=
@@ -535,7 +537,7 @@ noncomputable def minimaxCaseAOpC [CompleteSpace H] (D : Set H) (t₂ : H → ER
 /-- Definitional unfolding of `minimaxCaseAOpC`. -/
 theorem minimaxCaseAOpC_def [CompleteSpace H] (D : Set H) (t₂ : H → EReal) :
     minimaxCaseAOpC D t₂ = minimaxOpC (compositeSubdiffOp D (ContinuousLinearMap.id ℝ H) t₂)
-      (VariationalAnalysis.convexNormalCone (Set.Ici (0 : ℝ))) := rfl
+      (VariationalAnalysis.convexNormalCone (Set.Ici (0 : ℝ))) := by rfl
 /-- Membership characterization for `minimaxCaseAOpC`. -/
 @[simp, grind =] theorem mem_minimaxCaseAOpC_iff [CompleteSpace H] {D : Set H} {t₂ : H → EReal}
     {z w : WithLp 2 (H × ℝ)} :
@@ -614,6 +616,7 @@ theorem isGeneralizedLipschitzOn_minimaxCaseAOpA {ν Lg : ℝ} {g : H → ℝ} {
   have hc1 : Continuous (WithLp.fst : WithLp 2 (H × ℝ) → H) := WithLp.continuous_fst 2 H ℝ
   have hc2 : Continuous (WithLp.snd : WithLp 2 (H × ℝ) → ℝ) := WithLp.continuous_snd 2 H ℝ
   have hcg : Continuous gradG := continuousOn_univ.mp (hg.continuousOn_grad hν_pos)
+  rw [isGeneralizedLipschitzOn_iff]
   refine ⟨by fun_prop, by fun_prop, continuous_const, fun _ ↦ by positivity,
     fun _ ↦ by positivity, fun _ ↦ by positivity, fun z₁ _ z₂ _ ↦ ?_⟩
   rw [norm_sq_minimaxCaseAOpA_sub_eq]
@@ -732,7 +735,7 @@ def partialNonnegOrthant (m mBar : ℕ) : Set (EuclideanSpace ℝ (Fin m)) :=
   {y | ∀ i : Fin m, i.val < mBar → 0 ≤ y i}
 /-- Definitional unfolding of `partialNonnegOrthant`. -/
 theorem partialNonnegOrthant_def (m mBar : ℕ) :
-    partialNonnegOrthant m mBar = {y | ∀ i : Fin m, i.val < mBar → 0 ≤ y i} := rfl
+    partialNonnegOrthant m mBar = {y | ∀ i : Fin m, i.val < mBar → 0 ≤ y i} := by rfl
 /-- Membership characterization for `partialNonnegOrthant`. -/
 @[simp, grind =] theorem mem_partialNonnegOrthant_iff {m mBar : ℕ}
     {y : EuclideanSpace ℝ (Fin m)} :
@@ -798,14 +801,14 @@ theorem minimaxCaseBOpA_def {H : Type*} [SMul ℝ H] [AddCommMonoid H] {m : ℕ}
     (gradG : Fin m → H → H) (g : Fin m → H → ℝ) :
     minimaxCaseBOpA gradG g = fun z ↦
       WithLp.toLp 2 (∑ i : Fin m, z.snd i • gradG i z.fst,
-        -(WithLp.toLp 2 fun i ↦ g i z.fst)) := rfl
+        -(WithLp.toLp 2 fun i ↦ g i z.fst)) := by rfl
 /-- Pointwise evaluation of `minimaxCaseBOpA`. -/
 @[simp, grind =] theorem minimaxCaseBOpA_apply {H : Type*} [SMul ℝ H] [AddCommMonoid H] {m : ℕ}
     (gradG : Fin m → H → H) (g : Fin m → H → ℝ)
     (z : WithLp 2 (H × EuclideanSpace ℝ (Fin m))) :
     minimaxCaseBOpA gradG g z =
       WithLp.toLp 2 (∑ i : Fin m, z.snd i • gradG i z.fst,
-        -(WithLp.toLp 2 fun i ↦ g i z.fst)) := rfl
+        -(WithLp.toLp 2 fun i ↦ g i z.fst)) := by rfl
 
 /-- Multi-constraint product operator $(N_D + \partial t_2) \times N_{K_{m,\bar{m}}}$. -/
 noncomputable def minimaxCaseBOpC {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
@@ -818,7 +821,7 @@ theorem minimaxCaseBOpC_def {H : Type*} [NormedAddCommGroup H] [InnerProductSpac
     [CompleteSpace H] (D : Set H) (t₂ : H → EReal) (m mBar : ℕ) :
     minimaxCaseBOpC D t₂ m mBar =
       minimaxOpC (compositeSubdiffOp D (ContinuousLinearMap.id ℝ H) t₂)
-        (VariationalAnalysis.convexNormalCone (partialNonnegOrthant m mBar)) := rfl
+        (VariationalAnalysis.convexNormalCone (partialNonnegOrthant m mBar)) := by rfl
 /-- Membership characterization for `minimaxCaseBOpC`. -/
 @[simp, grind =] theorem mem_minimaxCaseBOpC_iff {H : Type*} [NormedAddCommGroup H]
     [InnerProductSpace ℝ H] [CompleteSpace H] {D : Set H} {t₂ : H → EReal} {m mBar : ℕ}
@@ -836,12 +839,12 @@ def minimaxCaseBMaxGradSq {H : Type*} [NormedAddCommGroup H] {m : ℕ} [NeZero m
 theorem minimaxCaseBMaxGradSq_def {H : Type*} [NormedAddCommGroup H] {m : ℕ} [NeZero m]
     (gradG : Fin m → H → H) (x : H) :
     minimaxCaseBMaxGradSq gradG x =
-      Finset.univ.sup' Finset.univ_nonempty fun i : Fin m ↦ ‖gradG i x‖ ^ 2 := rfl
+      Finset.univ.sup' Finset.univ_nonempty fun i : Fin m ↦ ‖gradG i x‖ ^ 2 := by rfl
 /-- Pointwise evaluation of `minimaxCaseBMaxGradSq`. -/
 @[simp, grind =] theorem minimaxCaseBMaxGradSq_apply {H : Type*} [NormedAddCommGroup H] {m : ℕ}
     [NeZero m] (gradG : Fin m → H → H) (x : H) :
     minimaxCaseBMaxGradSq gradG x =
-      Finset.univ.sup' Finset.univ_nonempty fun i : Fin m ↦ ‖gradG i x‖ ^ 2 := rfl
+      Finset.univ.sup' Finset.univ_nonempty fun i : Fin m ↦ ‖gradG i x‖ ^ 2 := by rfl
 
 /-- Scale $\rho(x, y) = 2 \max(m \max_i \|\nabla g_i(x)\|^2, (\sum_i L_{g_i} |y_i|)^2)$. -/
 noncomputable def minimaxCaseBRho {H : Type*} [NormedAddCommGroup H] {m : ℕ} [NeZero m]
@@ -851,13 +854,13 @@ noncomputable def minimaxCaseBRho {H : Type*} [NormedAddCommGroup H] {m : ℕ} [
 theorem minimaxCaseBRho_def {H : Type*} [NormedAddCommGroup H] {m : ℕ} [NeZero m]
     (gradG : Fin m → H → H) (Lg : Fin m → ℝ) (x : H) (y : EuclideanSpace ℝ (Fin m)) :
     minimaxCaseBRho gradG Lg x y =
-      2 * max ((m : ℝ) * minimaxCaseBMaxGradSq gradG x) ((∑ i : Fin m, Lg i * |y i|) ^ 2) := rfl
+      2 * max ((m : ℝ) * minimaxCaseBMaxGradSq gradG x) ((∑ i : Fin m, Lg i * |y i|) ^ 2) := by rfl
 /-- Pointwise evaluation of `minimaxCaseBRho`. -/
 @[simp, grind =] theorem minimaxCaseBRho_apply {H : Type*} [NormedAddCommGroup H] {m : ℕ}
     [NeZero m] (gradG : Fin m → H → H) (Lg : Fin m → ℝ) (x : H)
     (y : EuclideanSpace ℝ (Fin m)) :
     minimaxCaseBRho gradG Lg x y =
-      2 * max ((m : ℝ) * minimaxCaseBMaxGradSq gradG x) ((∑ i : Fin m, Lg i * |y i|) ^ 2) := rfl
+      2 * max ((m : ℝ) * minimaxCaseBMaxGradSq gradG x) ((∑ i : Fin m, Lg i * |y i|) ^ 2) := by rfl
 
 variable {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]
 
@@ -1047,6 +1050,7 @@ theorem isGeneralizedLipschitzOn_minimaxCaseBOpA {m : ℕ} [NeZero m] {Lg : Fin 
       2 * (minimaxCaseBRho gradG Lg z.fst z.snd + ∑ i : Fin m, ‖gradG i z.fst‖ ^ 2)) :=
     continuous_const.mul (hcrho.add (continuous_finsetSum Finset.univ fun i _ ↦
       ((hg i).continuous_grad.comp (WithLp.continuous_fst 2 H E)).norm.pow 2))
+  rw [isGeneralizedLipschitzOn_iff]
   refine ⟨hca, continuous_const, continuous_const,
     fun z ↦ mul_nonneg zero_le_two (add_nonneg (mul_nonneg zero_le_two
       (le_trans (sq_nonneg _) (le_max_right _ _))) (Finset.sum_nonneg fun _ _ ↦ sq_nonneg _)),
@@ -1155,22 +1159,22 @@ noncomputable def qcqpFun {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : Euclid
 /-- Definitional unfolding of `qcqpFun`. -/
 theorem qcqpFun_def {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : EuclideanSpace ℝ (Fin n))
     (r : ℝ) :
-    qcqpFun M l r = fun x ↦ (1 / 2 : ℝ) * ⟪x, M.toEuclideanLin x⟫_ℝ + ⟪l, x⟫_ℝ - r := rfl
+    qcqpFun M l r = fun x ↦ (1 / 2 : ℝ) * ⟪x, M.toEuclideanLin x⟫_ℝ + ⟪l, x⟫_ℝ - r := by rfl
 /-- Pointwise evaluation of `qcqpFun`. -/
 @[simp, grind =] theorem qcqpFun_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (l : EuclideanSpace ℝ (Fin n)) (r : ℝ) (x : EuclideanSpace ℝ (Fin n)) :
-    qcqpFun M l r x = (1 / 2 : ℝ) * ⟪x, M.toEuclideanLin x⟫_ℝ + ⟪l, x⟫_ℝ - r := rfl
+    qcqpFun M l r x = (1 / 2 : ℝ) * ⟪x, M.toEuclideanLin x⟫_ℝ + ⟪l, x⟫_ℝ - r := by rfl
 /-- Gradient $M x + l$ of `qcqpFun M l r` on $\mathbb{R}^n$. -/
 noncomputable def qcqpGrad {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : EuclideanSpace ℝ (Fin n))
     (x : EuclideanSpace ℝ (Fin n)) : EuclideanSpace ℝ (Fin n) :=
   M.toEuclideanLin x + l
 /-- Definitional unfolding of `qcqpGrad`. -/
 theorem qcqpGrad_def {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ) (l : EuclideanSpace ℝ (Fin n)) :
-    qcqpGrad M l = fun x ↦ M.toEuclideanLin x + l := rfl
+    qcqpGrad M l = fun x ↦ M.toEuclideanLin x + l := by rfl
 /-- Pointwise evaluation of `qcqpGrad`. -/
 @[simp, grind =] theorem qcqpGrad_apply {n : ℕ} (M : Matrix (Fin n) (Fin n) ℝ)
     (l : EuclideanSpace ℝ (Fin n)) (x : EuclideanSpace ℝ (Fin n)) :
-    qcqpGrad M l x = M.toEuclideanLin x + l := rfl
+    qcqpGrad M l x = M.toEuclideanLin x + l := by rfl
 private lemma inner_toEuclideanLin_symm {n : ℕ} {M : Matrix (Fin n) (Fin n) ℝ}
     (hM : M.IsHermitian) (x y : EuclideanSpace ℝ (Fin n)) :
     ⟪x, M.toEuclideanLin y⟫_ℝ = ⟪M.toEuclideanLin x, y⟫_ℝ :=
@@ -1243,7 +1247,7 @@ noncomputable def qcqpOpA {n m : ℕ} (Q : Fin m → Matrix (Fin n) (Fin n) ℝ)
 theorem qcqpOpA_def {n m : ℕ} (Q : Fin m → Matrix (Fin n) (Fin n) ℝ)
     (l : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ) :
     qcqpOpA Q l r =
-      minimaxCaseBOpA (fun i ↦ qcqpGrad (Q i) (l i)) (fun i ↦ qcqpFun (Q i) (l i) (r i)) := rfl
+      minimaxCaseBOpA (fun i ↦ qcqpGrad (Q i) (l i)) (fun i ↦ qcqpFun (Q i) (l i) (r i)) := by rfl
 /-- Pointwise evaluation of `qcqpOpA`. -/
 @[simp, grind =] theorem qcqpOpA_apply {n m : ℕ} (Q : Fin m → Matrix (Fin n) (Fin n) ℝ)
     (l : Fin m → EuclideanSpace ℝ (Fin n)) (r : Fin m → ℝ)
@@ -1251,7 +1255,7 @@ theorem qcqpOpA_def {n m : ℕ} (Q : Fin m → Matrix (Fin n) (Fin n) ℝ)
     qcqpOpA Q l r z =
       WithLp.toLp 2 (∑ i : Fin m, z.snd i • ((Q i).toEuclideanLin z.fst + l i),
         -(WithLp.toLp 2 fun i ↦ (1 / 2 : ℝ) * ⟪z.fst, (Q i).toEuclideanLin z.fst⟫_ℝ +
-          ⟪l i, z.fst⟫_ℝ - r i)) := rfl
+          ⟪l i, z.fst⟫_ℝ - r i)) := by rfl
 /-- Objective-gradient operator $B(x, y) = (Q_0 x + b, 0)$ for convex QCQP. -/
 noncomputable def qcqpOpB {n m : ℕ} (Q₀ : Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n)) :
@@ -1260,12 +1264,12 @@ noncomputable def qcqpOpB {n m : ℕ} (Q₀ : Matrix (Fin n) (Fin n) ℝ)
   minimaxOpB (qcqpGrad Q₀ b) (fun _ ↦ 0)
 /-- Definitional unfolding of `qcqpOpB`. -/
 theorem qcqpOpB_def {n m : ℕ} (Q₀ : Matrix (Fin n) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin n)) :
-    qcqpOpB Q₀ b = minimaxOpB (qcqpGrad Q₀ b) (fun _ : EuclideanSpace ℝ (Fin m) ↦ 0) := rfl
+    qcqpOpB Q₀ b = minimaxOpB (qcqpGrad Q₀ b) (fun _ : EuclideanSpace ℝ (Fin m) ↦ 0) := by rfl
 /-- Pointwise evaluation of `qcqpOpB`. -/
 @[simp, grind =] theorem qcqpOpB_apply {n m : ℕ} (Q₀ : Matrix (Fin n) (Fin n) ℝ)
     (b : EuclideanSpace ℝ (Fin n))
     (z : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m))) :
-    qcqpOpB (m := m) Q₀ b z = WithLp.toLp 2 (Q₀.toEuclideanLin z.fst + b, 0) := rfl
+    qcqpOpB (m := m) Q₀ b z = WithLp.toLp 2 (Q₀.toEuclideanLin z.fst + b, 0) := by rfl
 /-- Primal-dual orthant normal-cone operator $C$ for convex QCQP. -/
 noncomputable def qcqpOpC (n m mBar : ℕ) :
     WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m)) →
@@ -1276,7 +1280,7 @@ noncomputable def qcqpOpC (n m mBar : ℕ) :
 theorem qcqpOpC_def (n m mBar : ℕ) :
     qcqpOpC n m mBar =
       minimaxOpC (VariationalAnalysis.convexNormalCone (partialNonnegOrthant n n))
-        (VariationalAnalysis.convexNormalCone (partialNonnegOrthant m mBar)) := rfl
+        (VariationalAnalysis.convexNormalCone (partialNonnegOrthant m mBar)) := by rfl
 /-- Membership characterization for `qcqpOpC`. -/
 @[simp, grind =] theorem mem_qcqpOpC_iff {n m mBar : ℕ}
     {z w : WithLp 2 (EuclideanSpace ℝ (Fin n) × EuclideanSpace ℝ (Fin m))} :

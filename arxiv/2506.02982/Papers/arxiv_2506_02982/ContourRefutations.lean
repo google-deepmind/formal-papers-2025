@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Contour Integration Refutations (Lemmas 2(ii), 6(i), 6(iii), 7, and `eq:Isimp`)
 
-This module formalizes the public standard-axiom Case-2 disproofs for the aperiodic contour of
+This module formalizes the public standard-axiom disproofs for the aperiodic contour of
 Section 4 (Lemma 2(ii), `eq:limcauchy`, and `eq:Isimp`/`eq:limint0`) and the `p`-periodic contour
 of Section 5 (Lemma 6(i), Lemma 6(iii), and Lemma 7 `eq:collect`) of Pierre Nicodème,
 *Bounded Discrete Bridges* (`arXiv:2506.02982v3`):
@@ -103,9 +103,9 @@ private lemma not_tendsto_div_pow_zero {f : ℝ → ℂ} {L : ℂ} (hL : L ≠ 0
   have hEq : ‖L‖ = 0 := tendsto_nhds_unique hnorm_L hnorm_zero
   exact hL (norm_eq_zero.mp hEq)
 
-/-! ### 2. Case-2 Disproofs of Lemma 2(ii), `eq:limcauchy`, and `eq:Isimp` -/
+/-! ### 2. Disproofs of Lemma 2(ii), `eq:limcauchy`, and `eq:Isimp` -/
 
-/-- Case-2 refutation of Lemma 2(ii) (`lem:contourrho` part (ii), `rhbridge.tex:1022–1039`):
+/-- Standard-axiom refutation of Lemma 2(ii) (`lem:contourrho` part (ii), `rhbridge.tex:1022–1039`):
 on the aperiodic reduced Motzkin walk at strictly positive height `h = 1 > 0` (`n = 4`,
 `s(r) = r^13 = o(r^12)`), the circular arc integral `I_r = ∫_{Γ_r} B_1(z)/z^5 dz` converges to
 `-2πi ≠ 0`, and therefore is NOT `o(r^4)`. -/
@@ -162,7 +162,7 @@ theorem lemma_contourrho_part_ii_false :
   exact ⟨motzkinWalk_standing_hypotheses, by norm_num, tendsto_r_pow_div_r_pow 13 12 (by norm_num),
     hlim, not_tendsto_div_pow_zero hL 4 hlim⟩
 
-/-- Case-2 refutation of `eq:limcauchy` (`rhbridge.tex:1035–1037`):
+/-- Standard-axiom refutation of `eq:limcauchy` (`rhbridge.tex:1035–1037`):
 on `motzkinWalk` at strictly positive height `h = 1 > 0` (`n = 4`, `y = 1/6 < 1/3 = ρ`,
 `s(r) = r^13 = o(r^12)`), `(1/(2πi)) (∫_{C_r} - ∫_{γ^+ ∪ γ^-})` converges to `-1 ≠ 0` as
 `r → 0^+`, refuting `= o(r^4)`. -/
@@ -326,9 +326,9 @@ theorem eq_Isimp_noninteger_blowup {M : ℝ} (hMlt : M < -1) (hMni : ∀ k : ℤ
   rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hr]
   simp [c]
 
-/-! ### 3. Case-2 Disproofs of Lemma 6(i), Lemma 6(iii), and Lemma 7 (`eq:collect`) -/
+/-! ### 3. Disproofs of Lemma 6(i), Lemma 6(iii), and Lemma 7 (`eq:collect`) -/
 
-/-- Case-2 refutation of Lemma 6(i) (`lem:gammaper` part (i), `rhbridge.tex:2206–2214`):
+/-- Standard-axiom refutation of Lemma 6(i) (`lem:gammaper` part (i), `rhbridge.tex:2206–2214`):
 on the periodic reduced Dyck walk at strictly positive height `h = 1 > 0` (`p = 2`, `n = 2`,
 `pn = 4`, `s(r) = r^7 = o(r^6)`), the sum of the two circular arcs `∑_{ℓ<2} Γ_{r,ℓ}` converges to
 `-2πi ≠ 0`, refuting `= o(r^2)`. -/
@@ -511,7 +511,7 @@ private lemma periodicContourCrIntegral_dyck_two_scale {r s y : ℝ} (hr0 : 0 < 
   rw [hscale_plus ℓ, hscale_perp ℓ, hscale_minus ℓ, hscale_arc ℓ]
   ring
 
-/-- Case-2 refutation of Lemma 6(iii) (`lem:gammaper` part (iii), `rhbridge.tex:2216–2220`):
+/-- Standard-axiom refutation of Lemma 6(iii) (`lem:gammaper` part (iii), `rhbridge.tex:2216–2220`):
 on the periodic reduced Dyck walk at strictly positive height `h = 1 > 0` (`p = 2`, `n = 2`,
 `pn = 4`, `y = 1/8` so `2 y = 1/4 < 1/2 = ρ`, `s(r) = r^7 = o(r^6)`), BOTH:
 1. the typo-repaired form (`B_1(z) / z^5` summed over `0 ≤ ℓ < 2`) has difference converging to
@@ -757,7 +757,7 @@ theorem lemma_gammaper_part_iii_false :
     hlim_rep, not_tendsto_div_pow_zero (by norm_num) 2 hlim_rep,
     hlim_lit, not_tendsto_div_pow_zero (by norm_num) 2 hlim_lit⟩
 
-/-- Case-2 refutation of Lemma 7 (`eq:collect`, `rhbridge.tex:2227–2234`):
+/-- Standard-axiom refutation of Lemma 7 (`eq:collect`, `rhbridge.tex:2227–2234`):
 on the periodic reduced Dyck walk at strictly positive height `h = 1 > 0` (`p = 2`, `n = 4`,
 `y = 1/4 < 1/2 = ρ`, `s(r) = r^13 = o(r^12)`), for `F̄(z) = B̄_1(z)/z^4 = B_1(z)/z^5`, the
 difference `(1/(2πi)) (∫_{\widehat{C}_r} F̄ - ∑_{ℓ<2} (∫_{γ_ℓ^+} F̄ + ∫_{γ_ℓ^-} F̄))` converges to

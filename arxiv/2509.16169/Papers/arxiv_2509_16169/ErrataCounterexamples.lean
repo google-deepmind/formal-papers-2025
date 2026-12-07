@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Viacheslav Goncharov, "An easier way to
-   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169,
+   compute 2-cocycles coming from a reduction for semidirect products", arXiv:2509.16169v2,
    https://arxiv.org/abs/2509.16169, DOI: https://doi.org/10.1016/j.geomphys.2026.105878.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -11,24 +11,32 @@ module
    authors is implied. See README.md.
 -/
 
+public import Mathlib.Geometry.Manifold.Instances.UnitsOfNormedAlgebra
 public import Papers.arxiv_2509_16169.CircleVirasoroBorel
+public import Papers.arxiv_2509_16169.CoadjointOrbitSymplectic
+public import Papers.arxiv_2509_16169.LoopSl2Cocycle
 public import Papers.arxiv_2509_16169.SemidirectReduction
 public import TauCeti.Algebra.Lie.Heisenberg.Basic
+public import TauCeti.Geometry.Lie.Tangent.Prod
 public import TauCeti.Geometry.Manifold.VectorField.LieBracket
 
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import TauCeti.Geometry.Lie.Adjoint.Representation.Coadjoint.Prod
+import TauCeti.Geometry.Lie.Adjoint.Units.Basic
+import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 
 /-!
-# Shifting-Trick Orbit Term Counterexample and Non-Vacuity Witnesses (`arXiv:2509.16169`)
+# Shifting-Trick Orbit Term Counterexample and Non-Vacuity Witnesses (`arXiv:2509.16169v2`)
 
 This module provides:
 1. A counterexample on `TauCeti.heisenberg ℝ` and `(T^*\mathbb{R}, dq \wedge dp)` to literal
-   equality `c_{res} = c_{stab}` in Section 2.3.2, Theorem `\label{MainTh}`
+   equality `c_{res} = c_{stab}` in Section 2.3.2, Theorem 1
    (`2.3.2_The_theorem.tex`, lines 7–24 & 51–66) when `\gamma_{\mathfrak{g}}` does not vanish on
    `\mathfrak{g}_{(\eta, a)}`, together with a proof that the cocycles remain cohomologous.
-2. Non-vacuity witnesses on `TauCeti.heisenberg ℝ` and non-degenerate witnesses on the
-   infinite-dimensional semidirect product Lie algebra `DiffBorelLieAlg`
-   (`\mathfrak{h} = \mathrm{loopBorelIdeal} \neq \bot`,
+2. Non-vacuity witnesses on `TauCeti.heisenberg ℝ`, on `GL_2(\mathbb{R})`
+   (`coadjointOrbitSymplectomorphism_nonvacuous` for `CoadjointOrbitSymplectic`), and
+   non-degenerate witnesses on the infinite-dimensional semidirect product Lie algebra
+   `DiffBorelLieAlg` (`\mathfrak{h} = \mathrm{loopBorelIdeal} \neq \bot`,
    `\gamma = \mathrm{combinedCocycle}\,4\,1\,1 \neq 0`, `\eta = \mathrm{borelEta} \neq 0`,
    `a = 1`) for `stabilizerQuotientLieEquiv`, `kksSymplecticForm_orbitEquiv`,
    `residualMomentMap_isMomentMap`, and `residualCocycle_eq_stabCocycle_of_reductionDiagram`.
@@ -195,13 +203,13 @@ theorem mem_heisStabilizer_zero (v : TauCeti.heisenberg ℝ) :
     zero_add, one_mul, EmbeddingLike.map_eq_zero_iff]
   rfl
 
-/-! ### Counterexample to Literal Equality in Theorem `\label{MainTh}` -/
+/-! ### Counterexample to Literal Equality in Theorem 1 -/
 
-/-- **Counterexample to literal equality `c_{res} = c_{stab}` in Theorem `\label{MainTh}`**:
+/-- **Counterexample to literal equality `c_{res} = c_{stab}` in Theorem 1**:
 with `\mathfrak{g} = \mathrm{TauCeti.heisenberg}\,\mathbb{R}`, `\mathfrak{h} = \bot`,
 `\eta = \mathrm{heisEta}`, `a = 1`, `\gamma_{\mathfrak{g}} = \mathrm{heisCocycle}`, and the
 Hamiltonian `\mathfrak{g}`-action on `(T^*\mathbb{R}, dq \wedge dp)` with `\mu \equiv \eta` and
-`\overline{\mu} \equiv 0`, every hypothesis of Theorem `\label{MainTh}` holds, yet for
+`\overline{\mu} \equiv 0`, every hypothesis of Theorem 1 holds, yet for
 `X = \mathrm{heisenbergX}\,\mathbb{R}, Y = \mathrm{heisenbergY}\,\mathbb{R}`,
 `c_{res}(pr(X), pr(Y)) = 0 \neq -1 = c_{stab}(X, Y)`. -/
 theorem mainTh_literal_equality_false_without_cocycle_vanishing :
@@ -471,7 +479,7 @@ theorem combinedCocycle_witness_ne_zero : combinedCocycle 4 1 1 ≠ 0 := by
   norm_num at h1
 
 /-- Non-degenerate witness on `DiffBorelLieAlg` for `stabilizerQuotientLieEquiv` and
-`kksSymplecticForm_orbitEquiv` (Proposition `\label{SympOfOrbs}`) with `\mathfrak{h} =
+`kksSymplecticForm_orbitEquiv` (Proposition 1) with `\mathfrak{h} =
 \mathrm{loopBorelIdeal} \neq \bot`, `\gamma = \mathrm{combinedCocycle}\,4\,1\,1 \neq 0`,
 `\eta = \mathrm{borelEta} \neq 0`, `a = 1`, and `LambdaConsistency 4 1 1`. -/
 theorem diffBorel_kksSymplecticForm_orbitEquiv_nonvacuous :
@@ -507,7 +515,7 @@ theorem diffBorel_kksSymplecticForm_orbitEquiv_nonvacuous :
 
 /-- Non-degenerate witness on `DiffBorelLieAlg` and `(T^*\mathbb{R}, dq \wedge dp)` for
 `residualMomentMap_isMomentMap` and `residualCocycle_eq_stabCocycle_of_reductionDiagram`
-(Theorem `\label{MainTh}`) with `\mathfrak{h} = \mathrm{loopBorelIdeal} \neq \bot`,
+(Theorem 1) with `\mathfrak{h} = \mathrm{loopBorelIdeal} \neq \bot`,
 `\gamma = \mathrm{combinedCocycle}\,4\,1\,1 \neq 0`, `\eta = \mathrm{borelEta} \neq 0`, `a = 1`,
 `canonicalSymplecticForm.IsSymplectic`, nonzero moment maps `μ` and `μres`, and nonzero
 stabilizer elements `stabilizerElement 4 1 1 witnessCosVect` and
@@ -592,5 +600,469 @@ theorem diffBorel_mainTh_reductionDiagram_nonvacuous :
       borelEta 1 contMDiff_id contMDiff_id rfl (0, 0)
       (fun _ ↦ ⟨0, ⟨by simp, by simp only [mfderiv_id, ContinuousLinearMap.coe_id', id_eq]; rfl⟩⟩)
       (fun _ ↦ by simp) hvanish _ _⟩
+
+/-! ### Counterexample to Literal Additive Sign and Unit Factor in Section 3.1.3 -/
+
+private lemma derivVect_witnessCosVect :
+    LieAlgebra.Virasoro.SmoothCircleVect.derivVect witnessCosVect = -witnessSinVect := by
+  ext θ
+  simp [LieAlgebra.Virasoro.SmoothCircleVect.derivVect_apply, witnessCosVect, witnessSinVect]
+
+private lemma derivVect_witnessSinVect :
+    LieAlgebra.Virasoro.SmoothCircleVect.derivVect witnessSinVect = witnessCosVect := by
+  ext θ
+  simp [LieAlgebra.Virasoro.SmoothCircleVect.derivVect_apply, witnessCosVect, witnessSinVect]
+
+private lemma circleIntegral_cos_sq_add_sin_sq :
+    circleIntegral (LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessCosVect witnessCosVect +
+      LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessSinVect witnessSinVect) =
+      2 * Real.pi := by
+  have h1 : LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessCosVect witnessCosVect +
+      LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessSinVect witnessSinVect =
+      constCircleVect 1 := by
+    ext θ
+    have h := Real.cos_sq_add_sin_sq θ
+    simp only [LieAlgebra.Virasoro.SmoothCircleVect.add_apply,
+      LieAlgebra.Virasoro.SmoothCircleVect.mulVect_apply, witnessCosVect_apply,
+      witnessSinVect_apply, constCircleVect_apply]
+    rw [sq, sq] at h
+    exact h
+  rw [h1, circleIntegral_constCircleVect_one]
+
+/-- **Counterexample to the literal additive `r_f + N_f` formula and `1`-vs-`1/4` factor in
+Section 3.1.3 (`3.1.3_Stab.tex`, Eqs. (3.21)–(3.23))**: on the Hill operator
+`A = hillOperator 0 \in \mu_{loop}^{-1}(\eta)` with parameters `(l₁, l₂, l₃, a) = (4, 1, 1, 1)`
+satisfying `LambdaConsistency 4 1 1` and vector fields `witnessCosVect`, `witnessSinVect`, the
+literal additive formula `(r_f + N_f, combinedSl2Momentum)` differs from both `(1 / 4) * c_3`
+and `c_3` by the nonzero remainder `2 * tracePairing (lowerPart A) [N_f, N_g] = 6\pi`. -/
+theorem loopSl2_literal_additive_ne_gelfandFuchs :
+    let A := hillOperator 0
+    let f := witnessCosVect
+    let g := witnessSinVect
+    let r_f := -LoopSl2Alg.funMul f A
+    let r_g := -LoopSl2Alg.funMul g A
+    let u := stabilizerElement 4 1 1 f
+    let v := stabilizerElement 4 1 1 g
+    let Nf := ofLoopBorel u.left.unop
+    let Ng := ofLoopBorel v.left.unop
+    let val := (LoopSl2Alg.tracePairing A ⁅r_f + Nf, r_g + Ng⁆ +
+        LoopSl2Alg.loopSl2Cocycle (r_f + Nf) (r_g + Ng)) -
+      combinedSl2Momentum A ⁅u, v⁆
+    LambdaConsistency 4 1 1 ∧
+      IsInfinitesimalLift A r_f f ∧ IsInfinitesimalLift A r_g g ∧
+      (∀ b : LoopBorelAlg, loopBorelMomentum A b =
+        borelEta (LieAlgebra.SemiDirectSum.inl vectFieldDerivation ⟨b⟩)) ∧
+      2 * LoopSl2Alg.tracePairing (LoopSl2Alg.lowerPart A) ⁅Nf, Ng⁆ = 6 * Real.pi ∧
+      val ≠ (1 / 4 : ℝ) * realTwoCochainEval gelfandFuchsCocycle.1 u v ∧
+      val ≠ realTwoCochainEval gelfandFuchsCocycle.1 u v := by
+  intro A f g r_f r_g u v Nf Ng val
+  have hf : IsInfinitesimalLift A r_f f := isInfinitesimalLift_neg_funMul A f
+  have hg : IsInfinitesimalLift A r_g g := isInfinitesimalLift_neg_funMul A g
+  have hfib : ∀ b : LoopBorelAlg, loopBorelMomentum A b =
+      borelEta (LieAlgebra.SemiDirectSum.inl vectFieldDerivation ⟨b⟩) :=
+    hillOperator_mem_loopBorelMomentum_fiber 0
+  have hNfNg : LoopSl2Alg.tracePairing (LoopSl2Alg.lowerPart A) ⁅Nf, Ng⁆ = 3 * Real.pi := by
+    have hl : LoopSl2Alg.lower (LoopSl2Alg.lowerPart A) = constCircleVect 1 := by
+      simp [A]
+    have hu : LoopSl2Alg.upper ⁅Nf, Ng⁆ =
+        (3 / 2 : ℝ) •
+          (LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessCosVect witnessCosVect +
+            LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessSinVect witnessSinVect) := by
+      ext θ
+      simp only [Nf, Ng, u, v, f, g, LoopSl2Alg.bracket_upper, ofLoopBorel_diag,
+        ofLoopBorel_upper, stabilizerElement_left_unop, stabilizerLoopLift_diag,
+        stabilizerLoopLift_upper, derivVect_witnessCosVect, derivVect_witnessSinVect, map_neg,
+        LieAlgebra.Virasoro.SmoothCircleVect.smul_apply,
+        LieAlgebra.Virasoro.SmoothCircleVect.sub_apply,
+        LieAlgebra.Virasoro.SmoothCircleVect.mulVect_apply,
+        LieAlgebra.Virasoro.SmoothCircleVect.neg_apply,
+        LieAlgebra.Virasoro.SmoothCircleVect.add_apply]
+      ring
+    rw [LoopSl2Alg.tracePairing_eq_entries]
+    have hdiag0 : LoopSl2Alg.diag (LoopSl2Alg.lowerPart A) = 0 := by simp [A]
+    have hupper0 : LoopSl2Alg.upper (LoopSl2Alg.lowerPart A) = 0 := by simp [A]
+    rw [hdiag0, hupper0, hl]
+    simp only [zero_mulVect, smul_zero, zero_add, add_zero]
+    have hmul1 : LieAlgebra.Virasoro.SmoothCircleVect.mulVect (constCircleVect 1)
+        (LoopSl2Alg.upper ⁅Nf, Ng⁆) = LoopSl2Alg.upper ⁅Nf, Ng⁆ := by
+      ext θ
+      simp
+    rw [hmul1, hu, circleIntegral_smul, circleIntegral_cos_sq_add_sin_sq]
+    ring
+  have hadd := loopSl2_stabilizerCocycle_add_eq hf hg 4 1 1
+  dsimp only at hadd
+  have hval : val = (1 / 4 : ℝ) * realTwoCochainEval gelfandFuchsCocycle.1 u v + 6 * Real.pi := by
+    linarith [hadd, hNfNg]
+  have hgf : realTwoCochainEval gelfandFuchsCocycle.1 u v = -(2 * Real.pi) := by
+    have hq := quarter_gelfandFuchsCocycle_eq_integral 4 1 1 f g
+    have hint : circleIntegral (LieAlgebra.Virasoro.SmoothCircleVect.mulVect
+        (LieAlgebra.Virasoro.SmoothCircleVect.derivVect
+          (LieAlgebra.Virasoro.SmoothCircleVect.derivVect f))
+        (LieAlgebra.Virasoro.SmoothCircleVect.derivVect g)) = -Real.pi := by
+      have hid : LieAlgebra.Virasoro.SmoothCircleVect.mulVect
+          (LieAlgebra.Virasoro.SmoothCircleVect.derivVect
+            (LieAlgebra.Virasoro.SmoothCircleVect.derivVect f))
+          (LieAlgebra.Virasoro.SmoothCircleVect.derivVect g) =
+          -(LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessCosVect witnessCosVect) := by
+        ext θ
+        simp [f, g, derivVect_witnessCosVect, derivVect_witnessSinVect]
+      have hcos_sin : circleIntegral
+          (LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessCosVect witnessCosVect) =
+          Real.pi := by
+        have hsin_eq : circleIntegral
+            (LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessSinVect witnessSinVect) =
+            circleIntegral
+              (LieAlgebra.Virasoro.SmoothCircleVect.mulVect witnessCosVect witnessCosVect) := by
+          have hibp := circleIntegral_mulVect_derivVect witnessCosVect witnessSinVect
+          rw [derivVect_witnessCosVect, derivVect_witnessSinVect, neg_mulVect,
+            circleIntegral_neg] at hibp
+          linarith
+        have hsum := circleIntegral_cos_sq_add_sin_sq
+        rw [circleIntegral_add] at hsum
+        linarith
+      rw [hid, circleIntegral_neg, hcos_sin]
+    change (1 / 4 : ℝ) * realTwoCochainEval gelfandFuchsCocycle.1 u v = _ at hq
+    rw [hint] at hq
+    linarith
+  refine ⟨lambdaConsistency_witness, hf, hg, hfib, by linarith, ?_, ?_⟩
+  · rw [hval]
+    intro h
+    exact Real.pi_ne_zero (by linarith)
+  · rw [hval, hgf]
+    intro h
+    exact Real.pi_ne_zero (by linarith)
+
+/-! ### Non-Vacuity Witness for `CoadjointOrbitSymplectic` (Proposition 1, `SympOfOrbs`) -/
+
+/-- Ambient endomorphism algebra `\mathrm{End}_{\mathbb{R}}(\mathbb{R}^2)` for the
+`GL_2(\mathbb{R})` smooth coadjoint-orbit witness. -/
+abbrev GL2End : Type := (Fin 2 → ℝ) →L[ℝ] (Fin 2 → ℝ)
+
+/-- Real general linear group `GL_2(\mathbb{R})` as the Lie group of units of `GL2End`. -/
+abbrev GL2Group : Type := GL2Endˣ
+
+/-- Nilpotent upper-triangular generator `E_{0,1}` in `\mathfrak{gl}_2(\mathbb{R})`. -/
+@[expose] noncomputable def gl2E01 : GL2End :=
+  { toLinearMap :=
+      { toFun := fun v ↦ ![v 1, 0]
+        map_add' := fun u v ↦ by ext i; fin_cases i <;> simp
+        map_smul' := fun r v ↦ by ext i; fin_cases i <;> simp }
+    cont := by fun_prop }
+
+/-- Nilpotent lower-triangular generator `E_{1,0}` in `\mathfrak{gl}_2(\mathbb{R})`. -/
+@[expose] noncomputable def gl2E10 : GL2End :=
+  { toLinearMap :=
+      { toFun := fun v ↦ ![0, v 0]
+        map_add' := fun u v ↦ by ext i; fin_cases i <;> simp
+        map_smul' := fun r v ↦ by ext i; fin_cases i <;> simp }
+    cont := by fun_prop }
+
+section GL2Witness
+
+attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
+attribute [local instance] ContMDiffMul.boundarylessManifold
+
+/-- The coadjoint covector `\eta(A) = A_{0,0}` on `\mathfrak{gl}_2(\mathbb{R})`. -/
+@[expose] noncomputable def gl2Eta : Dual ℝ (GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group) where
+  toFun A := (NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : GL2End) A) ![1, 0] 0
+  map_add' _ _ := rfl
+  map_smul' _ _ := rfl
+
+/-- Smooth group inclusion `h \mapsto (h, 1)` of `GL_2(\mathbb{R})` into
+`GL_2(\mathbb{R}) \times GL_2(\mathbb{R})`. -/
+@[expose] noncomputable def gl2Inl :
+    ContMDiffMonoidMorphism 𝓘(ℝ, GL2End) (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) ∞
+      GL2Group (GL2Group × GL2Group) where
+  toMonoidHom := MonoidHom.inl GL2Group GL2Group
+  contMDiff_toFun := contMDiff_id.prodMk contMDiff_const
+
+private noncomputable def gl2Inr :
+    ContMDiffMonoidMorphism 𝓘(ℝ, GL2End) (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) ∞
+      GL2Group (GL2Group × GL2Group) where
+  toMonoidHom := MonoidHom.inr GL2Group GL2Group
+  contMDiff_toFun := contMDiff_const.prodMk contMDiff_id
+
+private lemma gl2Eta_bracket_eq_one :
+    let X : GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group :=
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : GL2End)).symm gl2E01
+    let Y : GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group :=
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : GL2End)).symm gl2E10
+    gl2Eta ⁅X, Y⁆ = 1 := by
+  intro X Y
+  have hX : X = (show GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group from gl2E01) :=
+    NormedSpace.fromTangentSpace_symm_apply (𝕜 := ℝ) (1 : GL2End) gl2E01
+  have hY : Y = (show GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group from gl2E10) :=
+    NormedSpace.fromTangentSpace_symm_apply (𝕜 := ℝ) (1 : GL2End) gl2E10
+  have h0 := TauCeti.Lie.groupLieAlgebra_units_ad_apply (R := GL2End) gl2E01 gl2E10
+  change (show GL2End from LieAlgebra.ad ℝ (GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group)
+      (show GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group from gl2E01)
+      (show GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group from gl2E10)) =
+    gl2E01 * gl2E10 - gl2E10 * gl2E01 at h0
+  conv_lhs at h0 => rw [← hX, ← hY, LieAlgebra.ad_apply]
+  have heval : gl2Eta ⁅X, Y⁆ =
+      (show GL2End from (⁅X, Y⁆ : GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group)) ![1, 0] 0 := rfl
+  rw [heval, h0]
+  simp [gl2E01, gl2E10]
+
+private noncomputable def gl2NuG :
+    Dual ℝ (GroupLieAlgebra (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group)) :=
+  TauCeti.Lie.groupLieAlgebraDualProdDualEquivDual ℝ
+    𝓘(ℝ, GL2End) GL2Group 𝓘(ℝ, GL2End) GL2Group (gl2Eta, 0)
+
+private lemma gl2_hν (y : GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group) :
+    gl2Eta y = gl2NuG (gl2Inl.groupLieAlgebraLieHom y) := by
+  rw [ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, gl2NuG]
+  change gl2Eta y =
+    ((TauCeti.Lie.groupLieAlgebraDualProdDualEquivDual ℝ
+        𝓘(ℝ, GL2End) GL2Group 𝓘(ℝ, GL2End) GL2Group (gl2Eta, 0)) ∘ₗ
+      ((MonoidHom.inl GL2Group GL2Group).groupLieAlgebraMap
+        𝓘(ℝ, GL2End) (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End))).toLinearMap) y
+  rw [TauCeti.Lie.groupLieAlgebraDualProdDualEquivDual_comp_groupLieAlgebraMap_inl]
+
+private lemma gl2_hfac (g : GL2Group × GL2Group) :
+    ∃ (h : GL2Group) (s : GL2Group × GL2Group),
+      s ∈ (TauCeti.Lie.coadjointRepresentation ℝ
+          (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group)).stabilizer gl2NuG ∧
+      g = gl2Inl h * s := by
+  refine ⟨g.1, (1, g.2), ?_, ?_⟩
+  · rw [gl2NuG, TauCeti.Lie.stabilizer_coadjointRepresentation_groupLieAlgebraDualProdDualEquivDual]
+    refine ⟨Subgroup.one_mem _, ?_⟩
+    change TauCeti.Lie.coadjointRepresentation ℝ 𝓘(ℝ, GL2End) GL2Group g.2 0 = 0
+    simp
+  · have hinl : gl2Inl g.1 = (g.1, 1) := rfl
+    rw [hinl]
+    exact Prod.ext (mul_one g.1).symm (one_mul g.2).symm
+
+private lemma gl2_hstab (h : GL2Group) :
+    gl2Inl h ∈ (TauCeti.Lie.coadjointRepresentation ℝ
+        (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group)).stabilizer gl2NuG ↔
+      h ∈ (TauCeti.Lie.coadjointRepresentation ℝ 𝓘(ℝ, GL2End) GL2Group).stabilizer gl2Eta := by
+  rw [gl2NuG, TauCeti.Lie.stabilizer_coadjointRepresentation_groupLieAlgebraDualProdDualEquivDual]
+  refine ⟨fun hh ↦ hh.1, fun hh ↦ ⟨hh, ?_⟩⟩
+  change TauCeti.Lie.coadjointRepresentation ℝ 𝓘(ℝ, GL2End) GL2Group (gl2Inl h).2 0 = 0
+  simp
+
+private lemma gl2Inr_coadjoint_apply (h₂ : GL2Group)
+    (w : GroupLieAlgebra (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group)) :
+    TauCeti.Lie.coadjointRepresentation ℝ (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End))
+      (GL2Group × GL2Group) (gl2Inr h₂) gl2NuG w = gl2NuG w := by
+  have hinr : gl2Inr h₂ = (1, h₂) := rfl
+  rw [hinr, gl2NuG, TauCeti.Lie.coadjointRepresentation_groupLieAlgebraDualProdDualEquivDual]
+  simp only [map_one, one_apply_eq_self, map_zero]
+
+private lemma gl2Inr_mem_lieAnnihilator (z : GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group) :
+    gl2Inr.groupLieAlgebraLieHom z ∈
+      lieAnnihilator ℝ
+        (GroupLieAlgebra (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group))
+        gl2NuG := by
+  rw [mem_lieAnnihilator]
+  ext w
+  simp only [Module.Dual.lie_apply, LinearMap.zero_apply, neg_eq_zero]
+  let φ : (GL2Group × GL2Group) → ℝ := fun g ↦
+    TauCeti.Lie.coadjointRepresentation ℝ (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End))
+      (GL2Group × GL2Group) g gl2NuG w
+  have hconst : φ ∘ gl2Inr = fun _ : GL2Group ↦ gl2NuG w :=
+    funext fun h₂ ↦ gl2Inr_coadjoint_apply h₂ w
+  have hdiff : MDifferentiableAt (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) 𝓘(ℝ) φ (gl2Inr 1) :=
+    (TauCeti.Lie.contMDiff_coadjointRepresentation_apply gl2NuG w).mdifferentiable (by simp) 1
+  have hcomp := ContinuousLinearMap.ext_iff.1
+    (mfderiv_comp (I := 𝓘(ℝ, GL2End)) (I' := 𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (I'' := 𝓘(ℝ))
+      (x := (1 : GL2Group)) hdiff (gl2Inr.contMDiff_toFun.mdifferentiable (by simp) 1))
+    z
+  have hlhs : mfderiv 𝓘(ℝ, GL2End) 𝓘(ℝ) (φ ∘ gl2Inr) 1 z = 0 := by
+    rw [hconst]
+    exact ContinuousLinearMap.ext_iff.1
+      (mfderiv_const (I := 𝓘(ℝ, GL2End)) (I' := 𝓘(ℝ))) z
+  have hmv := TauCeti.Lie.mvfderiv_coadjointRepresentation_apply_one gl2NuG w
+    (gl2Inr.groupLieAlgebraLieHom z)
+  rw [mvfderiv_apply_eq_mfderiv_apply] at hmv
+  have h0 : mfderiv (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) 𝓘(ℝ) φ 1
+      (gl2Inr.groupLieAlgebraLieHom z) = 0 := by
+    have hdz : mfderiv 𝓘(ℝ, GL2End) (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) gl2Inr 1 z =
+        gl2Inr.groupLieAlgebraLieHom z := by
+      rw [ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, MonoidHom.groupLieAlgebraMap_apply]
+      rfl
+    exact (congrArg (mfderiv (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) 𝓘(ℝ) φ 1) hdz.symm).trans
+      (hcomp.symm.trans hlhs)
+  rw [← neg_eq_zero, ← map_neg, lie_skew]
+  exact hmv.symm.trans h0
+
+private lemma gl2_hcompl
+    (ξ : GroupLieAlgebra (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group)) :
+    ∃ (y : GroupLieAlgebra 𝓘(ℝ, GL2End) GL2Group)
+      (s : GroupLieAlgebra (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group)),
+      s ∈ lieAnnihilator ℝ
+          (GroupLieAlgebra (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) (GL2Group × GL2Group)) gl2NuG ∧
+      ξ = gl2Inl.groupLieAlgebraLieHom y + s := by
+  refine ⟨(MonoidHom.fst GL2Group GL2Group).groupLieAlgebraMap
+      (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) 𝓘(ℝ, GL2End) ξ,
+    gl2Inr.groupLieAlgebraLieHom
+      ((MonoidHom.snd GL2Group GL2Group).groupLieAlgebraMap
+        (𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)) 𝓘(ℝ, GL2End) ξ),
+    gl2Inr_mem_lieAnnihilator _, ?_⟩
+  have hinl : gl2Inl.toMonoidHom = MonoidHom.inl GL2Group GL2Group := rfl
+  have hinr : gl2Inr.toMonoidHom = MonoidHom.inr GL2Group GL2Group := rfl
+  rw [ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom,
+    ContMDiffMonoidMorphism.coe_groupLieAlgebraLieHom, hinl, hinr]
+  simp
+
+private lemma gl2_heval :
+    let IH := 𝓘(ℝ, GL2End)
+    let νH : Dual ℝ (GroupLieAlgebra IH GL2Group) := gl2Eta
+    let _ := Subgroup.quotientChartedSpaceOfIsClosed IH
+      (TauCeti.Lie.isClosed_stabilizer_coadjointRepresentation IH νH)
+    have _ : IsManifold 𝓘(ℝ, Subgroup.QuotientModelSpace IH
+        ((TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH)) ∞
+        (GL2Group ⧸ (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) :=
+      Subgroup.isManifold_quotientOfIsClosed (I := IH)
+        (TauCeti.Lie.isClosed_stabilizer_coadjointRepresentation IH νH)
+    let X₀ : GroupLieAlgebra IH GL2Group :=
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : GL2End)).symm gl2E01
+    let Y₀ : GroupLieAlgebra IH GL2Group :=
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : GL2End)).symm gl2E10
+    (coadjointOrbitSymplecticForm νH).eval₂ (QuotientGroup.mk 1)
+      (mfderiv IH _ (QuotientGroup.mk :
+        GL2Group → GL2Group ⧸
+          (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) 1 X₀)
+      (mfderiv IH _ (QuotientGroup.mk :
+        GL2Group → GL2Group ⧸
+          (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) 1 Y₀) = 1 := by
+  intro IH νH instCH instMH X₀ Y₀
+  have h1 := SmoothForm.eval₂_mpullback
+    (QuotientGroup.mk :
+      GL2Group → GL2Group ⧸ (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH)
+    (Subgroup.contMDiff_quotientMk (I := IH)
+      (TauCeti.Lie.isClosed_stabilizer_coadjointRepresentation IH νH))
+    (coadjointOrbitSymplecticForm νH) 1 X₀ Y₀
+  have h2 := congrArg (fun (σ : SmoothTwoForm IH GL2Group) ↦ σ.eval₂ 1 X₀ Y₀)
+    (mpullback_quotientMk_coadjointOrbitSymplecticForm νH)
+  have h3 : νH.leftInvariantKirillovForm.eval₂ 1 X₀ Y₀ = 1 := by
+    have hmulX : mulInvariantVectorField X₀ (1 : GL2Group) = X₀ := by
+      rw [mulInvariantVectorField,
+        show (fun x : GL2Group ↦ (1 : GL2Group) * x) = id from funext one_mul, mfderiv_id]
+      rfl
+    have hmulY : mulInvariantVectorField Y₀ (1 : GL2Group) = Y₀ := by
+      rw [mulInvariantVectorField,
+        show (fun x : GL2Group ↦ (1 : GL2Group) * x) = id from funext one_mul, mfderiv_id]
+      rfl
+    rw [← hmulX, ← hmulY, νH.eval₂_leftInvariantKirillovForm_mulInvariantVectorField]
+    exact gl2Eta_bracket_eq_one
+  exact h1.symm.trans (h2.trans h3)
+
+/-- Non-vacuity witness for smooth coadjoint-orbit symplectic manifolds and Proposition 1
+(`coadjointOrbitSymplecticForm_isSymplectic`, `coadjointOrbitEquiv`, and
+`coadjointOrbitSymplectomorphism`) on `H = GL_2(\mathbb{R})` and
+`G = GL_2(\mathbb{R}) \times GL_2(\mathbb{R})` with `gl2Eta` (`\eta \neq 0`, non-abelian
+`\mathfrak{gl}_2(\mathbb{R})` with `gl2Eta ⁅X_0, Y_0⁆ = 1`, nonzero KKS `2`-form evaluation at
+the basepoint `[1]`, `.IsSymplectic` on both orbits, and smooth pullback equality). -/
+theorem coadjointOrbitSymplectomorphism_nonvacuous :
+    let IG := 𝓘(ℝ, GL2End).prod 𝓘(ℝ, GL2End)
+    let IH := 𝓘(ℝ, GL2End)
+    let νH : Dual ℝ (GroupLieAlgebra IH GL2Group) := gl2Eta
+    let νG : Dual ℝ (GroupLieAlgebra IG (GL2Group × GL2Group)) :=
+      TauCeti.Lie.groupLieAlgebraDualProdDualEquivDual ℝ IH GL2Group IH GL2Group (νH, 0)
+    let _ := Subgroup.quotientChartedSpaceOfIsClosed IH
+      (TauCeti.Lie.isClosed_stabilizer_coadjointRepresentation IH νH)
+    let _ := Subgroup.quotientChartedSpaceOfIsClosed IG
+      (TauCeti.Lie.isClosed_stabilizer_coadjointRepresentation IG νG)
+    have _ : IsManifold 𝓘(ℝ, Subgroup.QuotientModelSpace IH
+        ((TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH)) ∞
+        (GL2Group ⧸ (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) :=
+      Subgroup.isManifold_quotientOfIsClosed (I := IH)
+        (TauCeti.Lie.isClosed_stabilizer_coadjointRepresentation IH νH)
+    have _ : IsManifold 𝓘(ℝ, Subgroup.QuotientModelSpace IG
+        ((TauCeti.Lie.coadjointRepresentation ℝ IG (GL2Group × GL2Group)).stabilizer νG)) ∞
+        ((GL2Group × GL2Group) ⧸
+          (TauCeti.Lie.coadjointRepresentation ℝ IG (GL2Group × GL2Group)).stabilizer νG) :=
+      Subgroup.isManifold_quotientOfIsClosed (I := IG)
+        (TauCeti.Lie.isClosed_stabilizer_coadjointRepresentation IG νG)
+    let X₀ : GroupLieAlgebra IH GL2Group :=
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : GL2End)).symm gl2E01
+    let Y₀ : GroupLieAlgebra IH GL2Group :=
+      (NormedSpace.fromTangentSpace (𝕜 := ℝ) (1 : GL2End)).symm gl2E10
+    νH ≠ 0 ∧ νG ≠ 0 ∧ ⁅X₀, Y₀⁆ ≠ 0 ∧
+      (∀ y : GroupLieAlgebra IH GL2Group, νH y = νG (gl2Inl.groupLieAlgebraLieHom y)) ∧
+      (∀ g : GL2Group × GL2Group, ∃ (h : GL2Group) (s : GL2Group × GL2Group),
+        s ∈ (TauCeti.Lie.coadjointRepresentation ℝ IG (GL2Group × GL2Group)).stabilizer νG ∧
+          g = gl2Inl h * s) ∧
+      (∀ h : GL2Group,
+        gl2Inl h ∈ (TauCeti.Lie.coadjointRepresentation ℝ IG (GL2Group × GL2Group)).stabilizer νG ↔
+          h ∈ (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) ∧
+      (coadjointOrbitSymplecticForm νG).IsSymplectic ∧
+      (coadjointOrbitSymplecticForm νH).IsSymplectic ∧
+      (coadjointOrbitSymplecticForm νH).eval₂ (QuotientGroup.mk 1)
+        (mfderiv IH _ (QuotientGroup.mk :
+          GL2Group → GL2Group ⧸
+            (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) 1 X₀)
+        (mfderiv IH _ (QuotientGroup.mk :
+          GL2Group → GL2Group ⧸
+            (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) 1 Y₀) = 1 ∧
+      (coadjointOrbitSymplecticForm νH).1 (QuotientGroup.mk 1) ≠ 0 ∧
+      ∃ φ : (GL2Group ⧸ (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) ≃ₘ^∞⟮
+          𝓘(ℝ, Subgroup.QuotientModelSpace IH
+            ((TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH)),
+          𝓘(ℝ, Subgroup.QuotientModelSpace IG
+            ((TauCeti.Lie.coadjointRepresentation ℝ IG
+              (GL2Group × GL2Group)).stabilizer νG))⟯
+          ((GL2Group × GL2Group) ⧸
+            (TauCeti.Lie.coadjointRepresentation ℝ IG (GL2Group × GL2Group)).stabilizer νG),
+        (∀ h : GL2Group, φ (QuotientGroup.mk h) = QuotientGroup.mk (gl2Inl h)) ∧
+        SmoothForm.mpullback φ φ.contMDiff (coadjointOrbitSymplecticForm νG) =
+          coadjointOrbitSymplecticForm νH := by
+  intro IG IH νH νG instCH instCG instMH instMG X₀ Y₀
+  have hbr : νH ⁅X₀, Y₀⁆ = 1 := gl2Eta_bracket_eq_one
+  have hνH0 : νH ≠ 0 := by
+    intro h
+    rw [h, LinearMap.zero_apply] at hbr
+    exact one_ne_zero hbr.symm
+  have hνG0 : νG ≠ 0 := by
+    intro h
+    have h0 := gl2_hν ⁅X₀, Y₀⁆
+    change νH ⁅X₀, Y₀⁆ = νG (gl2Inl.groupLieAlgebraLieHom ⁅X₀, Y₀⁆) at h0
+    rw [h, LinearMap.zero_apply] at h0
+    rw [h0] at hbr
+    exact one_ne_zero hbr.symm
+  have hXY0 : ⁅X₀, Y₀⁆ ≠ 0 := by
+    intro h
+    rw [h, map_zero] at hbr
+    exact one_ne_zero hbr.symm
+  have heval := gl2_heval
+  have hform0 : (coadjointOrbitSymplecticForm νH).1 (QuotientGroup.mk 1) ≠ 0 := by
+    intro h0
+    have hval0 :
+        (coadjointOrbitSymplecticForm νH).eval₂ (QuotientGroup.mk 1)
+          (mfderiv IH _ (QuotientGroup.mk :
+            GL2Group → GL2Group ⧸
+              (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH)
+            1 X₀)
+          (mfderiv IH _ (QuotientGroup.mk :
+            GL2Group → GL2Group ⧸
+              (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH)
+            1 Y₀) = 0 := by
+      rw [SmoothBundleForm.eval₂_apply]
+      exact congrArg
+        (fun f : TangentSpace 𝓘(ℝ, Subgroup.QuotientModelSpace IH
+            ((TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH))
+            (QuotientGroup.mk 1 :
+              GL2Group ⧸ (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH)
+            [⋀^Fin 2]→L[ℝ] ℝ ↦
+          f ![mfderiv IH _ (QuotientGroup.mk :
+                GL2Group → GL2Group ⧸
+                  (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) 1 X₀,
+              mfderiv IH _ (QuotientGroup.mk :
+                GL2Group → GL2Group ⧸
+                  (TauCeti.Lie.coadjointRepresentation ℝ IH GL2Group).stabilizer νH) 1 Y₀])
+        h0
+    rw [heval] at hval0
+    exact one_ne_zero hval0
+  exact ⟨hνH0, hνG0, hXY0, gl2_hν, gl2_hfac, gl2_hstab,
+    coadjointOrbitSymplecticForm_isSymplectic νG,
+    coadjointOrbitSymplecticForm_isSymplectic νH,
+    heval, hform0,
+    coadjointOrbitEquiv gl2Inl νG νH gl2_hν gl2_hfac gl2_hstab gl2_hcompl,
+    fun h ↦ coadjointOrbitEquiv_mk gl2Inl νG νH gl2_hν gl2_hfac gl2_hstab gl2_hcompl h,
+    coadjointOrbitSymplectomorphism gl2Inl νG νH gl2_hν gl2_hfac gl2_hstab gl2_hcompl⟩
+
+end GL2Witness
 
 end Papers.arxiv_2509_16169

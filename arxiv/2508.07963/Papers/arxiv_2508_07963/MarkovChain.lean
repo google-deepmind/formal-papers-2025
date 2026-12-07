@@ -127,7 +127,9 @@ def HasMinProb (M : FinMarkovChain S) (pmin : ℝ) : Prop :=
 
 /-- Characterization of `FinMarkovChain.HasMinProb`. -/
 theorem hasMinProb_iff (M : FinMarkovChain S) (pmin : ℝ) :
-    M.HasMinProb pmin ↔ ∀ s t, 0 < M.trans s t → pmin ≤ M.trans s t := Iff.rfl
+    M.HasMinProb pmin ↔ ∀ s t, 0 < M.trans s t → pmin ≤ M.trans s t := by
+  change (∀ s t, 0 < M.trans s t → pmin ≤ M.trans s t) ↔ _
+  exact Iff.rfl
 
 /-- The directed graph of positive-probability transitions of `M`. -/
 def supportDigraph (M : FinMarkovChain S) : Digraph S where
@@ -143,7 +145,9 @@ def IsSCC (M : FinMarkovChain S) (C : Set S) : Prop :=
 
 /-- Characterization of `FinMarkovChain.IsSCC`. -/
 theorem isSCC_iff (M : FinMarkovChain S) (C : Set S) :
-    M.IsSCC C ↔ DigraphIsSCC M.supportDigraph C ∧ C ⊆ (M.states : Set S) := Iff.rfl
+    M.IsSCC C ↔ DigraphIsSCC M.supportDigraph C ∧ C ⊆ (M.states : Set S) := by
+  change (DigraphIsSCC M.supportDigraph C ∧ C ⊆ (M.states : Set S)) ↔ _
+  exact Iff.rfl
 
 /-- A BSCC of `M` (on its state set `M.states`). -/
 def IsBSCC (M : FinMarkovChain S) (B : Set S) : Prop :=
@@ -151,7 +155,9 @@ def IsBSCC (M : FinMarkovChain S) (B : Set S) : Prop :=
 
 /-- Characterization of `FinMarkovChain.IsBSCC`. -/
 theorem isBSCC_iff (M : FinMarkovChain S) (B : Set S) :
-    M.IsBSCC B ↔ DigraphIsBSCC M.supportDigraph B ∧ B ⊆ (M.states : Set S) := Iff.rfl
+    M.IsBSCC B ↔ DigraphIsBSCC M.supportDigraph B ∧ B ⊆ (M.states : Set S) := by
+  change (DigraphIsBSCC M.supportDigraph B ∧ B ⊆ (M.states : Set S)) ↔ _
+  exact Iff.rfl
 
 /-- Maximum cardinality of an SCC of `M`. -/
 noncomputable def maxSccSize (M : FinMarkovChain S) : ℕ :=
@@ -478,7 +484,9 @@ noncomputable def condProb (M : FinMarkovChain S) (E : Set (ℕ → S)) (π : Fi
 
 /-- `condProb` is always in `[0, 1]`. -/
 theorem condProb_nonneg (M : FinMarkovChain S) (E : Set (ℕ → S)) (π : FinTrace S) :
-    0 ≤ M.condProb E π := ENNReal.toReal_nonneg
+    0 ≤ M.condProb E π := by
+  change 0 ≤ (M.pathMeasure (E ∩ π.cone) / M.pathMeasure π.cone).toReal
+  exact ENNReal.toReal_nonneg
 
 /-- `condProb` is at most `1`. -/
 theorem condProb_le_one (M : FinMarkovChain S) (E : Set (ℕ → S)) (π : FinTrace S) :

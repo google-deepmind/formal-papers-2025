@@ -1,20 +1,22 @@
 # `arxiv-2502.09290` — Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`, standard Lean axioms `propext`, `Classical.choice`, `Quot.sound`) formalization of:
 
-> Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties*, *Renewable Energy* (2025), DOI `10.1016/j.renene.2025.122668`, `arXiv:2502.09290v1` (`main.tex`).
+> Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties*, *Renewable Energy* (2025), DOI `10.1016/j.renene.2025.122668`, `arXiv:2502.09290v2` (`main.tex`).
 
 ## Formalization Notes
 
-Source: Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties*, *Renewable Energy* (2025), `arXiv:2502.09290v1` (`main.tex`).
+Source: Canchen Jiang, Ariel Liebman, Bo Jie, and Hao Wang, *Dynamic Rolling Horizon Optimization for Network-Constrained V2X Value Stacking of Electric Vehicles Under Uncertainties*, *Renewable Energy* (2025), `arXiv:2502.09290v2` (`main.tex`).
 
-The notes below record four localized statement discrepancies in the compiled LaTeX formulas of `arXiv:2502.09290v1`, together with compiling Lean counterexample/separation witnesses on physical parameters (`IsPhysicalCommunityParams` / `IsPhysicalStackingParams`) and the amended formulations used in the main theorems.
+The notes below record four localized statement discrepancies in the compiled LaTeX formulas of `arXiv:2502.09290v2`, together with compiling Lean counterexample/separation witnesses on physical parameters (`IsPhysicalCommunityParams` / `IsPhysicalStackingParams`) and the amended formulations used in the main theorems.
 
 ---
 
 ### 1. Free Community Index on Thermal Discomfort Sensitivity $\beta^i$ (Section 3.1.2)
 
-1. **Compiled source location (`main.tex`, `arXiv:2502.09290v1`, Section 3.1.2, line 307)**:
+1. **Compiled source location (`main.tex`, `arXiv:2502.09290v2`, Section 3.1.2, line 307)**:
    ```latex
    \mathbf{C}_{\text{AC}}^{t} = \beta^{i} \sum_{i \in \mathcal{I}} (T_{\text{InB}}^{i,t} - T_{\text{InB}}^{i,\text{Pref}})^{2}
    ```
@@ -29,7 +31,7 @@ The notes below record four localized statement discrepancies in the compiled La
 
 ### 2. Two-Part Tariff (TPT) Per-Slot Peak-Charge Branch Formula (Section 3.1.3)
 
-1. **Compiled source location (`main.tex`, `arXiv:2502.09290v1`, Section 3.1.3, lines 332–338)**:
+1. **Compiled source location (`main.tex`, `arXiv:2502.09290v2`, Section 3.1.3, lines 332–338)**:
    ```latex
    \mathbf{C}^{t}_{\text{grid}} =
    \begin{cases}
@@ -48,7 +50,7 @@ The notes below record four localized statement discrepancies in the compiled La
 
 ### 3. Decoupling of $p_{\text{V2B}}^{i,t}$ in the Algebraic Constraints of Problem `S1` (Sections 4.1.1 and 4.3)
 
-1. **Compiled source location (`main.tex`, `arXiv:2502.09290v1`, Section 4.1.1 lines 385–390 and Section 4.3 lines 486–491)**:
+1. **Compiled source location (`main.tex`, `arXiv:2502.09290v2`, Section 4.1.1 lines 385–390 and Section 4.3 lines 486–491)**:
    - Lines 386–390 (Eq. (21)): $0 \le p_{\text{V2B}}^{i,t} \le \overline{P}_{\text{V2B}}^i$, followed by prose specifying that when $p_{\text{EV,Ex}}^{i,t} > 0$, EVPL export is prioritized to cover the local building net deficit $P_{\text{Bd,load}}^{i,t} + p_{\text{AC}}^{i,t} - p_{\text{renew}}^{i,t}$ via V2B before exporting any surplus to V2G and local energy trading.
    - Lines 486–491 (Problem (27)): $\min \mathbf{C}_{\text{total}}^t = \sum_{t \in \mathcal{H}_t} (\mathbf{C}_{\text{grid}}^t + \mathbf{C}_{\text{battery}}^t + \mathbf{C}_{\text{AC}}^t - \mathbf{R}_{\text{V2G}}^t)$ subject to Eqs. (1)–(24) and Eq. (26).
 2. **Note**:
@@ -62,7 +64,7 @@ The notes below record four localized statement discrepancies in the compiled La
 
 ### 4. Boundary Characterization of the Big-$M$ Binary Variable $y^{i,t}$ at $p_{\text{Rc,Ex}}^{i,t} = 0$ (Section 4.1.4)
 
-1. **Compiled source location (`main.tex`, `arXiv:2502.09290v1`, Section 4.1.4, lines 428–438)**:
+1. **Compiled source location (`main.tex`, `arXiv:2502.09290v2`, Section 4.1.4, lines 428–438)**:
    - Line 428:
      > Note that $y^{i,t} = 0$ represents $p_{\text{Rc,Ex}}^{i,t} > 0$, and $y^{i,t} = 1$ indicates $p_{\text{Rc,Ex}}^{i,t} \leq 0$.
    - Lines 429–438 (Eq. (26)):
@@ -79,7 +81,7 @@ The notes below record four localized statement discrepancies in the compiled La
 
 ### 5. Network Variables in the `V2B Alone` Baseline (Section 5.1)
 
-1. **Compiled source location (`main.tex`, `arXiv:2502.09290v1`, Section 5.1, lines 526–528)**:
+1. **Compiled source location (`main.tex`, `arXiv:2502.09290v2`, Section 5.1, lines 526–528)**:
    The prose list of decision variables for `V2B Alone` omits the distribution-network variables $p^{i,t}$, $q^{i,t}$, and $v^{i,t}$ that are explicitly included in `V2G Alone` and `Energy Trading Alone`.
 2. **Formalized formulations (`Papers/arxiv-2502.09290/EvaluationAndBaselines.lean`)**:
    Both the unnetworked baseline (`Papers.arxiv_2502_09290.IsV2BAloneFeasible`) and the network-constrained baseline (`Papers.arxiv_2502_09290.IsV2BAloneNetworkFeasible`) are formalized, with `IsV2BAloneNetworkFeasible.v2bAlone` embedding the network-constrained formulation into the unnetworked one.
@@ -105,7 +107,7 @@ All declarations live in namespace `Papers.arxiv_2502_09290` and are proved unde
   - Complete formalization of the `GRU-EN-TFD` forecasting architecture (Min-Max scaling, GRU cell/layer, ProbSparse self-attention, 1D max pooling, Temporal Fusion Decoder with static enrichment, causal self-attention, and ReLU position-wise FFN), the `LSTM` baseline layer, and RMSE evaluation (Section 4.2 and Section 6).
   - Complete formalization of the dynamic shrinking-window rolling-horizon optimization loop (`Algorithm 1`), Bellman suffix decomposition, online execution feasibility, perfect-prediction optimality, and multi-slot forecast-error extra-cost separation (Section 4.3).
   - Complete formalization of all eight baseline and ablation optimization models (`ChargeOnly`, `WithoutV2G`, `WithoutET`, `WithoutV2B`, `V2BAlone`, `V2BAloneNetwork`, `V2GAlone`, `ETAlone`), behind-the-meter V2B dominance over `V2GAlone` and `WithoutV2B`, strict baseline-separation witnesses under both TOU and TPT, relative extra cost (`REC`, `eq27`) and relative $\ell^2$ forecast error metrics (`eq28`–`eq30`), and concrete NEM, NYISO, and ISO-NE tariff parameterizations (Sections 5 and 6).
-- **Empirical scope boundary (Section 6)**: Numerical Gurobi/JuMP simulation outputs on external proprietary/historical 2019–2022 electricity market and load datasets (`NEM`, `ISO-NE`, `NYISO`) and empirical Adam training loss curves (`Tab: 1` and Figures 6–18) are numerical experiments whose raw datasets are not part of the `arXiv:2502.09290v1` LaTeX bundle; their governing mathematical formulations, network topology, tariff profiles, and analytical cost-dominance and error-sensitivity properties are formalized directly.
+- **Empirical scope boundary (Section 6)**: Numerical Gurobi/JuMP simulation outputs on external proprietary/historical 2019–2022 electricity market and load datasets (`NEM`, `ISO-NE`, `NYISO`) and empirical Adam training loss curves (`Tab: 1` and Figures 6–18) are numerical experiments whose raw datasets are not part of the `arXiv:2502.09290v2` LaTeX bundle; their governing mathematical formulations, network topology, tariff profiles, and analytical cost-dominance and error-sensitivity properties are formalized directly.
 
 ## Module Architecture
 

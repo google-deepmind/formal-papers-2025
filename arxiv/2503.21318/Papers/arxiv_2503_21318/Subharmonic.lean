@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Fabia Bayer, Remco I. Leine, "Explicit
    error bounds and guaranteed convergence of the Koopman-Hill projection stability method for
-   linear time-periodic dynamics", arXiv:2503.21318v1, https://arxiv.org/abs/2503.21318, DOI:
+   linear time-periodic dynamics", arXiv:2503.21318v2, https://arxiv.org/abs/2503.21318, DOI:
    https://doi.org/10.1007/s00332-026-10287-3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,7 +17,7 @@ public import Papers.arxiv_2503_21318.DirectErrorBound
 # Subharmonic Koopman-Hill Projection, Series, and Convergence
 
 Formalizes Section 4.1 (`\label{sec:subharmonics:formulation}`), Section 4.3
-(`\label{thm:subh:error}`), and Section 5.3 (`\label{sec:proof:subh:Q}`) of `arXiv:2503.21318v1`:
+(`\label{thm:subh:error}`), and Section 5.3 (`\label{sec:proof:subh:Q}`) of `arXiv:2503.21318v2`:
 subharmonic Fourier coefficients (`\label{eq:subh:J_subh}`), doubled Hill matrix and propagator
 (`\label{eq:subh:Q_def}`), alternating projection (`\label{eq:subh:KoopHill}`), unconditional
 series and absolute convergence (`\label{thm:subh:Q}`, `\label{thm:proof:Phsub}`), and doubled-rate
@@ -48,7 +48,7 @@ error bound (`\label{thm:subh:error}`, `\label{eq:subh:bound}`, `\label{eq:subh:
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.21318v1`): Section 4.1 (L571--L756),
+* `main.tex` (`arXiv:2503.21318v2`): Section 4.1 (L571--L756),
   Section 4.3 (L786--L834), and Section 5.3 (L1064--L1089).
 
 ## Formalization notes

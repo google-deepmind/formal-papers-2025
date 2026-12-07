@@ -1,5 +1,7 @@
 # Abstract Scene Graphs: Formalizing and Monitoring Spatial Properties of Automated Driving Functions
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the Abstract Scene Graph (ASG) formalism, Concrete Scene Graph (CSG) satisfaction semantics, Scene Graph comparison runtime monitoring, and Euclidean $\mathbb{R}^2$ NHTSA pre-crash spatial scenario specifications from `arXiv:2511.14430v1`.
 
 ## Formalization Notes

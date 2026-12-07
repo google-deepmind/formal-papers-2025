@@ -54,27 +54,27 @@ Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`)
 
 ## Main declarations
 
-* `Papers.«arxiv-2510.22349».HistorySpace`, `Papers.«arxiv-2510.22349».historySegment`,
-  `Papers.«arxiv-2510.22349».scaledReaction`, `Papers.«arxiv-2510.22349».diffOpAlpha`,
-  `Papers.«arxiv-2510.22349».diffOp`, `Papers.«arxiv-2510.22349».nonclassicalWavePDE`,
-  `Papers.«arxiv-2510.22349».profileODEAlpha`, `Papers.«arxiv-2510.22349».profileODE`,
-  `Papers.«arxiv-2510.22349».Gamma`, `Papers.«arxiv-2510.22349».H_op`.
-* `Papers.«arxiv-2510.22349».CondC1`, `Papers.«arxiv-2510.22349».CondC2`,
-  `Papers.«arxiv-2510.22349».CondC3`, `Papers.«arxiv-2510.22349».condC3_of_condC1_condC2`,
-  `Papers.«arxiv-2510.22349».lemma_3_1_bounds`,
-  `Papers.«arxiv-2510.22349».lemma_3_1_monotone`,
-  `Papers.«arxiv-2510.22349».lemma_3_1_order_preserving`.
-* `Papers.«arxiv-2510.22349».charPoly`, `Papers.«arxiv-2510.22349».charPolyReal`,
-  `Papers.«arxiv-2510.22349».charPoly_imag_ne_zero`,
-  `Papers.«arxiv-2510.22349».charPoly_rootCount`.
-* `Papers.«arxiv-2510.22349».greenCoeff₁`, `Papers.«arxiv-2510.22349».greenCoeff₂`,
-  `Papers.«arxiv-2510.22349».greenCoeff₃`, `Papers.«arxiv-2510.22349».greenKernel`,
-  `Papers.«arxiv-2510.22349».greenKernel_continuous`,
-  `Papers.«arxiv-2510.22349».greenKernel_differentiable`,
-  `Papers.«arxiv-2510.22349».greenKernel_deriv_continuous`,
-  `Papers.«arxiv-2510.22349».greenKernel_secondDeriv_jump`,
-  `Papers.«arxiv-2510.22349».greenKernel_neg`, `Papers.«arxiv-2510.22349».greenKernel_exp_decay`,
-  `Papers.«arxiv-2510.22349».integral_greenKernel`.
+* `Papers.arxiv_2510_22349.HistorySpace`, `Papers.arxiv_2510_22349.historySegment`,
+  `Papers.arxiv_2510_22349.scaledReaction`, `Papers.arxiv_2510_22349.diffOpAlpha`,
+  `Papers.arxiv_2510_22349.diffOp`, `Papers.arxiv_2510_22349.nonclassicalWavePDE`,
+  `Papers.arxiv_2510_22349.profileODEAlpha`, `Papers.arxiv_2510_22349.profileODE`,
+  `Papers.arxiv_2510_22349.Gamma`, `Papers.arxiv_2510_22349.H_op`.
+* `Papers.arxiv_2510_22349.CondC1`, `Papers.arxiv_2510_22349.CondC2`,
+  `Papers.arxiv_2510_22349.CondC3`, `Papers.arxiv_2510_22349.condC3_of_condC1_condC2`,
+  `Papers.arxiv_2510_22349.lemma_3_1_bounds`,
+  `Papers.arxiv_2510_22349.lemma_3_1_monotone`,
+  `Papers.arxiv_2510_22349.lemma_3_1_order_preserving`.
+* `Papers.arxiv_2510_22349.charPoly`, `Papers.arxiv_2510_22349.charPolyReal`,
+  `Papers.arxiv_2510_22349.charPoly_imag_ne_zero`,
+  `Papers.arxiv_2510_22349.charPoly_rootCount`.
+* `Papers.arxiv_2510_22349.greenCoeff₁`, `Papers.arxiv_2510_22349.greenCoeff₂`,
+  `Papers.arxiv_2510_22349.greenCoeff₃`, `Papers.arxiv_2510_22349.greenKernel`,
+  `Papers.arxiv_2510_22349.greenKernel_continuous`,
+  `Papers.arxiv_2510_22349.greenKernel_differentiable`,
+  `Papers.arxiv_2510_22349.greenKernel_deriv_continuous`,
+  `Papers.arxiv_2510_22349.greenKernel_secondDeriv_jump`,
+  `Papers.arxiv_2510_22349.greenKernel_neg`, `Papers.arxiv_2510_22349.greenKernel_exp_decay`,
+  `Papers.arxiv_2510_22349.integral_greenKernel`.
 
 ## Source correspondence
 
@@ -86,16 +86,16 @@ Toan, "Traveling waves in nonclassical diffusion equations" (`arXiv:2510.22349`)
   * Lemma 3.1 and conditions `(C1)`–`(C3)` (lines 593–632): `CondC1`, `CondC2`, `CondC3`,
     `condC3_of_condC1_condC2`, `lemma_3_1_bounds`, `lemma_3_1_monotone`,
     `lemma_3_1_order_preserving`.
-  * Characteristic polynomial, Proposition `r0`, and Proposition `prop:rootcount` (lines 642–700):
+  * Characteristic polynomial, Proposition 3.2, and Proposition 3.3 (lines 642–700):
     `charPoly`, `charPolyReal`, `charPoly_imag_ne_zero`, `charPoly_rootCount`.
-  * Green's conditions `(M1)`–`(M3)` and Lemma `Green` (lines 775–896): `greenCoeff₁`
+  * Green's conditions `(M1)`–`(M3)` and Lemma 3.6 (lines 775–896): `greenCoeff₁`
     (`greenCoeff₁_def`), `greenCoeff₂` (`greenCoeff₂_def`), `greenCoeff₃` (`greenCoeff₃_def`),
     `greenKernel`, `greenKernel_continuous`, `greenKernel_differentiable`,
     `greenKernel_deriv_continuous`, `greenKernel_secondDeriv_jump`, `greenKernel_neg`,
     `greenKernel_exp_decay`, `integral_greenKernel`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -113,7 +113,7 @@ abbrev HistorySpace (r : ℝ) : Type :=
   C(Set.Icc (-r) 0, ℝ)
 
 /-- The history segment `ϕ_ξ ∈ C([-r, 0], ℝ)` defined by `ϕ_ξ(θ) = ϕ(ξ + θ)`. -/
-def historySegment (r : ℝ) (_hr : 0 ≤ r) (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ)
+@[expose] def historySegment (r : ℝ) (_hr : 0 ≤ r) (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ)
     (ξ : ℝ) : HistorySpace r where
   toFun θ := ϕ (ξ + θ.1)
   continuous_toFun := hϕ.comp (continuous_const.add continuous_subtype_val)
@@ -139,13 +139,13 @@ theorem historySegment_const (r : ℝ) (hr : 0 ≤ r) (u ξ : ℝ) :
   ext; rfl
 
 /-- Time-rescaling map `θ ↦ c * θ` from `[-τ, 0]` into `[-cτ, 0]`. -/
-def scaleTimeMap (c : ℝ) (hc : 0 < c) (τ : ℝ) :
+@[expose] def scaleTimeMap (c : ℝ) (hc : 0 < c) (τ : ℝ) :
     C(Set.Icc (-τ) 0, Set.Icc (-(c * τ)) 0) where
   toFun θ := ⟨c * θ.1, ⟨by nlinarith [θ.2.1, hc], by nlinarith [θ.2.2, hc]⟩⟩
   continuous_toFun := Continuous.subtype_mk (continuous_const.mul continuous_subtype_val) _
 
 /-- Rescaled history `ψ^c ∈ C([-τ, 0], ℝ)` given by `ψ^c(θ) = ψ(c * θ)`. -/
-def scaledHistory (c : ℝ) (hc : 0 < c) {τ : ℝ} (ψ : HistorySpace (c * τ)) :
+@[expose] def scaledHistory (c : ℝ) (hc : 0 < c) {τ : ℝ} (ψ : HistorySpace (c * τ)) :
     HistorySpace τ :=
   ψ.comp (scaleTimeMap c hc τ)
 
@@ -165,7 +165,7 @@ theorem scaledHistory_const (c : ℝ) (hc : 0 < c) {τ : ℝ} (u : ℝ) :
   ext; rfl
 
 /-- Wave-speed rescaled reaction functional `f_c(ψ) = f(ψ^c)` on `C([-cτ, 0], ℝ)`. -/
-def scaledReaction (c : ℝ) (hc : 0 < c) {τ : ℝ} (_hτ : 0 ≤ τ)
+@[expose] def scaledReaction (c : ℝ) (hc : 0 < c) {τ : ℝ} (_hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ψ : HistorySpace (c * τ)) : ℝ :=
   f (scaledHistory c hc ψ)
 
@@ -191,7 +191,7 @@ theorem scaledReaction_const (c : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
 
 /-- Third-order linearized profile operator with parameter `α`:
 `L_α(ϕ)(ξ) = α c ϕ'''(ξ) + D ϕ''(ξ) - c ϕ'(ξ) - β ϕ(ξ)`. -/
-def diffOpAlpha (α c D β : ℝ) (ϕ : ℝ → ℝ) (ξ : ℝ) : ℝ :=
+@[expose] def diffOpAlpha (α c D β : ℝ) (ϕ : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   α * c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ - β * ϕ ξ
 
 /-- Definitional expansion of `diffOpAlpha`. -/
@@ -208,7 +208,7 @@ theorem diffOpAlpha_apply (α c D β : ℝ) (ϕ : ℝ → ℝ) (ξ : ℝ) :
   rfl
 
 /-- Third-order linearized profile operator `L(ϕ)(ξ) = c ϕ'''(ξ) + D ϕ''(ξ) - c ϕ'(ξ) - β ϕ(ξ)`. -/
-def diffOp (c D β : ℝ) (ϕ : ℝ → ℝ) (ξ : ℝ) : ℝ :=
+@[expose] def diffOp (c D β : ℝ) (ϕ : ℝ → ℝ) (ξ : ℝ) : ℝ :=
   diffOpAlpha 1 c D β ϕ ξ
 
 /-- Definitional expansion of `diffOp`. -/
@@ -223,25 +223,28 @@ theorem diffOp_apply (c D β : ℝ) (ϕ : ℝ → ℝ) (ξ : ℝ) :
       c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ - β * ϕ ξ := by
   simp [diffOp]
 
-/-- Nonclassical delayed reaction-diffusion PDE `\eqref{Nonclassical}`:
+/-- Nonclassical delayed reaction-diffusion PDE (Eq. (3.1)):
 `∂_t u(x,t) = D ∂_x^2 u(x,t) + α ∂_x^2 ∂_t u(x,t) + f(u_t(x))`. -/
-def nonclassicalWavePDE (α D : ℝ) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def nonclassicalWavePDE (α D : ℝ) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (u : ℝ → ℝ → ℝ) : Prop :=
-  ∃ hu : ∀ x : ℝ, Continuous (u x), ∀ x t : ℝ,
-    deriv (u x) t = D * iteratedDeriv 2 (fun y ↦ u y t) x +
-      α * iteratedDeriv 2 (fun y ↦ deriv (u y) t) x +
-      f (historySegment τ hτ (u x) (hu x) t)
+  ∃ hu : ∀ x : ℝ, Differentiable ℝ (u x),
+    (∀ t : ℝ, ContDiff ℝ 2 (fun y ↦ u y t)) ∧
+    (∀ t : ℝ, ContDiff ℝ 2 (fun y ↦ deriv (u y) t)) ∧
+    ∀ x t : ℝ,
+      deriv (u x) t = D * iteratedDeriv 2 (fun y ↦ u y t) x +
+        α * iteratedDeriv 2 (fun y ↦ deriv (u y) t) x +
+        f (historySegment τ hτ (u x) (hu x).continuous t)
 
-/-- Traveling-wave profile ODE `\eqref{5.2}` with parameter `α`:
+/-- Traveling-wave profile ODE (Eq. (3.2)) with parameter `α`:
 `α c ϕ'''(ξ) + D ϕ''(ξ) - c ϕ'(ξ) + f_c(ϕ_ξ) = 0`. -/
-def profileODEAlpha (α c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def profileODEAlpha (α c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ) : Prop :=
   ∀ ξ : ℝ, α * c * iteratedDeriv 3 ϕ ξ + D * iteratedDeriv 2 ϕ ξ - c * deriv ϕ ξ +
     scaledReaction c hc hτ f (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hϕ ξ) = 0
 
-/-- Normalized traveling-wave profile ODE `\eqref{5.3}` (`α = 1`):
+/-- Normalized traveling-wave profile ODE (Eq. (3.3), `α = 1`):
 `c ϕ'''(ξ) + D ϕ''(ξ) - c ϕ'(ξ) + f_c(ϕ_ξ) = 0`. -/
-def profileODE (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def profileODE (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ) : Prop :=
   profileODEAlpha 1 c D hc hτ f ϕ hϕ
 
@@ -278,7 +281,7 @@ theorem profileODE_iff (c D : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
   simp only [profileODE, profileODEAlpha, one_mul]
 
 /-- The set `Γ` of continuous nondecreasing wave profiles connecting `0` at `-∞` to `K` at `+∞`. -/
-def Gamma (K : ℝ) : Set (ℝ → ℝ) :=
+@[expose] def Gamma (K : ℝ) : Set (ℝ → ℝ) :=
   {ϕ | Continuous ϕ ∧ Monotone ϕ ∧
     Filter.Tendsto ϕ Filter.atBot (nhds 0) ∧ Filter.Tendsto ϕ Filter.atTop (nhds K)}
 
@@ -303,7 +306,7 @@ theorem mem_gamma_bounds {K : ℝ} {ϕ : ℝ → ℝ} (hϕ : ϕ ∈ Gamma K) :
   · exact ge_of_tendsto hϕ.2.2.2 ((eventually_ge_atTop ξ).mono fun y hy ↦ hϕ.2.1 hy)
 
 /-- Shifted nonlinear reaction operator `H(ϕ)(ξ) = β ϕ(ξ) + f_c(ϕ_ξ)`. -/
-def H_op (c β : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def H_op (c β : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (f : HistorySpace τ → ℝ) (ϕ : ℝ → ℝ) (hϕ : Continuous ϕ) (ξ : ℝ) : ℝ :=
   β * ϕ ξ + scaledReaction c hc hτ f (historySegment (c * τ) (mul_nonneg hc.le hτ) ϕ hϕ ξ)
 
@@ -329,12 +332,12 @@ end WaveAndProfile
 section ConditionsAndLemma31
 
 /-- Hypothesis `(C1)`: `K > 0`, `f(0̂) = f(K̂) = 0`, and `f(û) > 0` for `0 < u < K`. -/
-def CondC1 {τ : ℝ} (_hτ : 0 ≤ τ) (K : ℝ) (f : HistorySpace τ → ℝ) : Prop :=
+@[expose] def CondC1 {τ : ℝ} (_hτ : 0 ≤ τ) (K : ℝ) (f : HistorySpace τ → ℝ) : Prop :=
   0 < K ∧ f (ContinuousMap.const _ 0) = 0 ∧ f (ContinuousMap.const _ K) = 0 ∧
     ∀ u : ℝ, 0 < u → u < K → 0 < f (ContinuousMap.const _ u)
 
 /-- Hypothesis `(C2)`: `f` is globally Lipschitz and quasi-monotone with rate `β > 0`. -/
-def CondC2 (c : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def CondC2 (c : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (K β : ℝ) (f : HistorySpace τ → ℝ) : Prop :=
   (∃ L : NNReal, 0 < L ∧ LipschitzWith L f) ∧ 0 < β ∧
     ∀ φ ψ : HistorySpace (c * τ), (∀ s, 0 ≤ ψ s ∧ ψ s ≤ φ s ∧ φ s ≤ K) →
@@ -343,7 +346,7 @@ def CondC2 (c : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
           ψ ⟨0, right_mem_Icc.2 (neg_nonpos.2 (mul_nonneg hc.le hτ))⟩)
 
 /-- Hypothesis `(C3)`: `H` induces a continuous map on `BC(ℝ, [0, K])` bounded on `Γ`. -/
-def CondC3 (c : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
+@[expose] def CondC3 (c : ℝ) (hc : 0 < c) {τ : ℝ} (hτ : 0 ≤ τ)
     (K β : ℝ) (f : HistorySpace τ → ℝ) : Prop :=
   (∃ H_bc : {ϕ : ℝ →ᵇ ℝ | ∀ ξ, 0 ≤ ϕ ξ ∧ ϕ ξ ≤ K} → (ℝ →ᵇ ℝ),
     (∀ ϕ ξ, H_bc ϕ ξ = H_op c β hc hτ f ϕ.1 ϕ.1.continuous ξ) ∧ Continuous H_bc) ∧
@@ -519,7 +522,7 @@ end ConditionsAndLemma31
 section CharacteristicPolynomial
 
 /-- Complex characteristic polynomial `Δ(λ) = c λ³ + D λ² - c λ - β`. -/
-def charPoly (c D β : ℝ) (lam : ℂ) : ℂ :=
+@[expose] def charPoly (c D β : ℝ) (lam : ℂ) : ℂ :=
   (c : ℂ) * lam ^ 3 + (D : ℂ) * lam ^ 2 - (c : ℂ) * lam - (β : ℂ)
 
 /-- Definitional expansion of `charPoly`. -/
@@ -534,7 +537,7 @@ theorem charPoly_apply (c D β : ℝ) (lam : ℂ) :
   rfl
 
 /-- Real characteristic polynomial `Δ(λ) = c λ³ + D λ² - c λ - β` for `λ ∈ ℝ`. -/
-def charPolyReal (c D β lam : ℝ) : ℝ :=
+@[expose] def charPolyReal (c D β lam : ℝ) : ℝ :=
   c * lam ^ 3 + D * lam ^ 2 - c * lam - β
 
 /-- Definitional expansion of `charPolyReal`. -/
@@ -554,7 +557,7 @@ theorem charPoly_ofReal (c D β lam : ℝ) :
     charPoly c D β (lam : ℂ) = (charPolyReal c D β lam : ℂ) := by
   simp [charPoly, charPolyReal]
 
-/-- Proposition `\label{r0}`: for `c > 0`, `D > 0`, and `β > 0`, `Δ(iw) ≠ 0` for all `w ∈ ℝ`. -/
+/-- Proposition 3.2: for `c > 0`, `D > 0`, and `β > 0`, `Δ(iw) ≠ 0` for all `w ∈ ℝ`. -/
 theorem charPoly_imag_ne_zero {c D β : ℝ} (_hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) (w : ℝ) :
     charPoly c D β ((w : ℂ) * Complex.I) ≠ 0 := by
   intro hzero
@@ -675,7 +678,7 @@ private lemma exists_roots_factor_charPoly {c D β lam_pos : ℝ}
     rw [← hquad]
     ring
 
-/-- Proposition `\label{prop:rootcount}`: root count, left half-plane location, and spectral gap
+/-- Proposition 3.3: root count, left half-plane location, and spectral gap
 for `Δ(λ) = c λ³ + D λ² - c λ - β` when `c > 0`, `D > 0`, and `β > 0`. -/
 theorem charPoly_rootCount {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < β) :
     (∃! lam_pos : ℝ, 0 < lam_pos ∧ charPoly c D β (lam_pos : ℂ) = 0) ∧
@@ -714,12 +717,12 @@ theorem charPoly_rootCount {c D β : ℝ} (hc : 0 < c) (hD : 0 < D) (hβ : 0 < �
 
 end CharacteristicPolynomial
 
-/-! ### 4. Green's function `(M1)`–`(M3)` and Lemma `\label{Green}` -/
+/-! ### 4. Green's function `(M1)`–`(M3)` and Lemma 3.6 -/
 
 section GreensFunction
 
 /-- First Green's function coefficient `A₁ = -1 / (c (λ₁ - λ₂) (λ₁ - λ₃))`. -/
-def greenCoeff₁ (c lam₁ lam₂ lam₃ : ℝ) : ℝ :=
+@[expose] def greenCoeff₁ (c lam₁ lam₂ lam₃ : ℝ) : ℝ :=
   -1 / (c * (lam₁ - lam₂) * (lam₁ - lam₃))
 
 /-- Definitional expansion of `greenCoeff₁`. -/
@@ -734,7 +737,7 @@ theorem greenCoeff₁_apply (c lam₁ lam₂ lam₃ : ℝ) :
   rfl
 
 /-- Second Green's function coefficient `A₂ = -1 / (c (λ₂ - λ₁) (λ₂ - λ₃))`. -/
-def greenCoeff₂ (c lam₁ lam₂ lam₃ : ℝ) : ℝ :=
+@[expose] def greenCoeff₂ (c lam₁ lam₂ lam₃ : ℝ) : ℝ :=
   -1 / (c * (lam₂ - lam₁) * (lam₂ - lam₃))
 
 /-- Definitional expansion of `greenCoeff₂`. -/
@@ -749,7 +752,7 @@ theorem greenCoeff₂_apply (c lam₁ lam₂ lam₃ : ℝ) :
   rfl
 
 /-- Third Green's function coefficient `A₃ = -1 / (c (λ₃ - λ₁) (λ₃ - λ₂))`. -/
-def greenCoeff₃ (c lam₁ lam₂ lam₃ : ℝ) : ℝ :=
+@[expose] def greenCoeff₃ (c lam₁ lam₂ lam₃ : ℝ) : ℝ :=
   -1 / (c * (lam₃ - lam₁) * (lam₃ - lam₂))
 
 /-- Definitional expansion of `greenCoeff₃`. -/
@@ -765,7 +768,7 @@ theorem greenCoeff₃_apply (c lam₁ lam₂ lam₃ : ℝ) :
 
 /-- Green's kernel `G(ξ)` of the linearized operator `L` for real roots `λ₁, λ₂, λ₃`:
 `G(ξ) = A₃ e^{λ₃ ξ}` for `ξ < 0`, and `G(ξ) = -(A₁ e^{λ₁ ξ} + A₂ e^{λ₂ ξ})` for `ξ ≥ 0`. -/
-def greenKernel (c lam₁ lam₂ lam₃ ξ : ℝ) : ℝ :=
+@[expose] def greenKernel (c lam₁ lam₂ lam₃ ξ : ℝ) : ℝ :=
   if ξ < 0 then greenCoeff₃ c lam₁ lam₂ lam₃ * Real.exp (lam₃ * ξ)
   else -(greenCoeff₁ c lam₁ lam₂ lam₃ * Real.exp (lam₁ * ξ) +
     greenCoeff₂ c lam₁ lam₂ lam₃ * Real.exp (lam₂ * ξ))
@@ -1054,7 +1057,7 @@ private lemma greenCoeff_signs {c lam₁ lam₂ lam₃ : ℝ}
     div_neg_of_neg_of_pos (by norm_num)
       (mul_pos (mul_pos hc (sub_pos.mpr h₁₃)) (sub_pos.mpr h₂₃))⟩
 
-/-- Lemma `\label{Green}` (strict negativity): when `c > 0` and `λ₁ < λ₂ < 0 < λ₃`,
+/-- Lemma 3.6 (strict negativity): when `c > 0` and `λ₁ < λ₂ < 0 < λ₃`,
 `greenKernel c lam₁ lam₂ lam₃ ξ < 0` for all `ξ ∈ ℝ`. -/
 theorem greenKernel_neg {c lam₁ lam₂ lam₃ : ℝ}
     (hc : 0 < c) (h₁₂ : lam₁ < lam₂) (h₂₀ : lam₂ < 0) (h₀₃ : 0 < lam₃) :
@@ -1089,7 +1092,7 @@ theorem greenKernel_neg {c lam₁ lam₂ lam₃ : ℝ}
     rw [hid]
     exact neg_neg_of_pos (mul_pos (Real.exp_pos _) hT)
 
-/-- Lemma `\label{Green}` (exponential decay of `G` and its derivatives up to order `2`):
+/-- Lemma 3.6 (exponential decay of `G` and its derivatives up to order `2`):
 there exists `γ > 0` such that for `k ≤ 2`, `|G^(k)(ξ)| ≤ C_k e^{-γ |ξ|}` for all `ξ ≠ 0`. -/
 theorem greenKernel_exp_decay {c lam₁ lam₂ lam₃ : ℝ}
     (_hc : 0 < c) (h₁₂ : lam₁ < lam₂) (h₂₀ : lam₂ < 0) (h₀₃ : 0 < lam₃) :

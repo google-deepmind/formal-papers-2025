@@ -1,10 +1,12 @@
 # Matching Correlated VAR Time Series (`arXiv:2511.18553`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the statistical model, maximum likelihood and linear assignment estimators, cycle determinant and Gaussian tail bounds, convex relaxations, and permutation recovery guarantees from Ernesto Araya and Hemant Tyagi, *Matching correlated VAR time series*.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies encountered while formalizing Ernesto Araya and Hemant Tyagi, *Matching correlated VAR time series* (`arXiv:2511.18553v1`).
+The notes below record statement discrepancies encountered while formalizing Ernesto Araya and Hemant Tyagi, *Matching correlated VAR time series* (`arXiv:2511.18553v2`).
 
 ### 1. Index Ordering and Summation Limit in Lemma 10
 
@@ -43,7 +45,7 @@ In [`Papers/arxiv-2511.18553/DeterminantBound.lean`](Papers/arxiv_2511_18553/Det
 - **Title**: *Matching correlated VAR time series*
 - **Author(s)**: Ernesto Araya, Hemant Tyagi
 - **Copyright**: Copyright © 2025 Ernesto Araya, Hemant Tyagi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.18553 (`arXiv:2511.18553v1`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2511.18553 (`arXiv:2511.18553v2`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

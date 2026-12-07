@@ -1,6 +1,8 @@
-# Formalization of `arXiv:2511.17718v1`
+# Formalization of `arXiv:2511.17718v2`
 
-Formalization in Lean 4 (`v4.36.0`, `module` system) of Nazanin Mirhosseini and Jie Luo, *"Unified Error Analysis for Synchronous and Asynchronous Two-User Random Access"*, [`arXiv:2511.17718v1`](https://arxiv.org/abs/2511.17718) (`ISIT2026_Arxiv_Version.tex`, including `Figure1.eps` / `Figure1.eps.png`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 (`v4.36.0`, `module` system) of Nazanin Mirhosseini and Jie Luo, *"Unified Error Analysis for Synchronous and Asynchronous Two-User Random Access"*, [`arXiv:2511.17718v2`](https://arxiv.org/abs/2511.17718) (`ISIT2026_Arxiv_Version.tex`, including `Figure1.eps` / `Figure1.eps.png`).
 
 All declarations are proved in `namespace Papers.arxiv_2511_17718` under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s.
 
@@ -51,15 +53,15 @@ All declarations are proved in `namespace Papers.arxiv_2511_17718` under **stand
 - **Title**: *Unified Error Analysis for Synchronous and Asynchronous Two-User Random Access*
 - **Authors / Creators**: Nazanin Mirhosseini, Jie Luo
 - **Copyright**: Copyright © 2025 Nazanin Mirhosseini, Jie Luo (retained under CC BY 4.0).
-- **Source**: [`https://arxiv.org/abs/2511.17718`](https://arxiv.org/abs/2511.17718) (`arXiv:2511.17718v1`, submitted 2025-11-26, updated 2025-12-01)
+- **Source**: [`https://arxiv.org/abs/2511.17718`](https://arxiv.org/abs/2511.17718) (`arXiv:2511.17718v2`, submitted 2025-11-26, updated 2025-12-01)
 - **License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`), [`https://creativecommons.org/licenses/by/4.0/`](https://creativecommons.org/licenses/by/4.0/) (legal code: [`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided "as-is" without warranties of any kind under Section 5 of CC BY 4.0 ([`https://creativecommons.org/licenses/by/4.0/legalcode`](https://creativecommons.org/licenses/by/4.0/legalcode)).
-- **Adaptation Notice**: This Lean 4 formalization and accompanying documentation are an AI-generated adaptation derived from the `arXiv:2511.17718v1` LaTeX source (`ISIT2026_Arxiv_Version.tex`). Mathematical definitions, theorem statements, and proofs were translated and proved in Lean 4, including the theorem-statement repairs and counterexamples documented in [Formalization Notes](#formalization-notes).
+- **Adaptation Notice**: This Lean 4 formalization and accompanying documentation are an AI-generated adaptation derived from the `arXiv:2511.17718v2` LaTeX source (`ISIT2026_Arxiv_Version.tex`). Mathematical definitions, theorem statements, and proofs were translated and proved in Lean 4, including the theorem-statement repairs and counterexamples documented in [Formalization Notes](#formalization-notes).
 - **Non-Endorsement Notice**: No endorsement of this formalization or adaptation by the original authors is implied.
 
 ## Formalization Notes
 
-This note logs statement discrepancies (Sections 1–2) and minor LaTeX notation typos (Section 3) between the literal TeX formulas in `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`) and the mathematically sound statements proved in Lean 4 under `Papers.arxiv_2511_17718`.
+This note logs statement discrepancies (Sections 1–2) and minor LaTeX notation typos (Section 3) between the literal TeX formulas in `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`) and the mathematically sound statements proved in Lean 4 under `Papers.arxiv_2511_17718`.
 
 Every discrepancy in Sections 1–2 below is refuted by universal, genuine-carrier counterexamples on deterministic `Unit`-output discrete channels (`DiscreteChannel (Unit × Unit) Unit`) holding over **all** codebooks `C` and **all** decoder rules `dec`, and is paired with its sharp repair and full downstream formalization of Theorems 1–4 and combined receiver synthesis.
 
@@ -67,7 +69,7 @@ Every discrepancy in Sections 1–2 below is refuted by universal, genuine-carri
 
 ### 1. Strict `>` vs. Non-Strict `≥` in RCU Tail Probabilities (Theorems 1, 2, 4)
 
-- **Locations (`arXiv:2511.17718v1`, `ISIT2026_Arxiv_Version.tex`)**:
+- **Locations (`arXiv:2511.17718v2`, `ISIT2026_Arxiv_Version.tex`)**:
   - **Theorem 1**: lines 127, 129, 131 (`P_{\tilde{g}}(...) > P_g(...)` inside the RCU tail probability for cases `{1}`, `{2}`, `∅`).
   - **Theorem 2**: line 180 (`P_{\tilde{g}}(Y^{(N)}) > P_g(Y^{(N)})`).
   - **Theorem 4**: lines 274–275 (`P_{\tilde{g}_U}(Y_D^{(NL+T_2)}) > P_{g_U}(Y_D^{(NL+T_2)})`).
@@ -83,7 +85,7 @@ Every discrepancy in Sections 1–2 below is refuted by universal, genuine-carri
 
 ### 2. Union-Bound Truncation Cap `1 / |R|` vs. `1` (Theorems 1, 2, 4)
 
-- **Locations (`arXiv:2511.17718v1`, `ISIT2026_Arxiv_Version.tex`)**:
+- **Locations (`arXiv:2511.17718v2`, `ISIT2026_Arxiv_Version.tex`)**:
   - **Theorem 1**: lines 126, 128, 130 (`min{1/|R_{12g_1}|, ...}`, `min{1/|R_{12g_2}|, ...}`, `min{1/|R_{12}|, ...}`).
   - **Theorem 2**: line 179 (`min{1/|R_1|, ...}`).
   - **Theorem 4**: line 273 (`min{1/|R_{D_{g_S}}|, ...}`).
@@ -100,7 +102,7 @@ Every discrepancy in Sections 1–2 below is refuted by universal, genuine-carri
 
 ### 3. Minor LaTeX Notation Typos
 
-The following syntactic typos in `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v1`) do not affect mathematical meaning once read in context, and are resolved accordingly in the formalization:
+The following syntactic typos in `ISIT2026_Arxiv_Version.tex` (`arXiv:2511.17718v2`) do not affect mathematical meaning once read in context, and are resolved accordingly in the formalization:
 
 - **Theorem 2 and Appendix B**:
   - In `S_{\{1\}}^{(D_1)}` (`line 570`), the constraint writes `\tilde{g} \in \widehat{R}_1 \cup R_{1c}`, whereas Theorem 2 (`line 174`), `P_{c_{\{1\}}}^{(D_1)}` (`line 594`), `P_{m_{\{1\}}}^{(D_1)}` (`line 597`), and the Case `{1}` collision/miss-detection bound in Appendix B (`line 634`) use `R_{1c}` (`P₁.collision`, matching `SyncSingleBound.lean` and `SyncSingleErrata.lean`).

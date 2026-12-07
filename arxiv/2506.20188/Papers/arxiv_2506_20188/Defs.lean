@@ -65,7 +65,7 @@ bases, reference-cell determination of local shape functions, and canonical brid
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -113,7 +113,7 @@ namespace PolytopeCell
 variable {d : ℕ} (C : PolytopeCell d)
 
 /-- The codimension `d - dim(e)` of a sub-entity `e` in a `d`-dimensional cell. -/
-def codim (e : C.Entity) : ℕ := d - C.entityDim e
+@[expose] def codim (e : C.Entity) : ℕ := d - C.entityDim e
 
 theorem codim_def (e : C.Entity) : C.codim e = d - C.entityDim e := rfl
 
@@ -122,28 +122,28 @@ theorem codim_def (e : C.Entity) : C.codim e = d - C.entityDim e := rfl
   Nat.add_sub_of_le (C.entityDim_le e)
 
 /-- A sub-entity of dimension `0` is a vertex. -/
-def IsVertex (e : C.Entity) : Prop := C.entityDim e = 0
+@[expose] def IsVertex (e : C.Entity) : Prop := C.entityDim e = 0
 
 /-- A sub-entity of dimension `1` is an edge. -/
-def IsEdge (e : C.Entity) : Prop := C.entityDim e = 1
+@[expose] def IsEdge (e : C.Entity) : Prop := C.entityDim e = 1
 
 /-- A sub-entity of dimension `2` is a face. -/
-def IsFace (e : C.Entity) : Prop := C.entityDim e = 2
+@[expose] def IsFace (e : C.Entity) : Prop := C.entityDim e = 2
 
 /-- A sub-entity of dimension `3` is a volume. -/
-def IsVolume (e : C.Entity) : Prop := C.entityDim e = 3
+@[expose] def IsVolume (e : C.Entity) : Prop := C.entityDim e = 3
 
 /-- A sub-entity of codimension `0` is the cell itself. -/
-def IsCell (e : C.Entity) : Prop := C.codim e = 0
+@[expose] def IsCell (e : C.Entity) : Prop := C.codim e = 0
 
 /-- A sub-entity of codimension `1` is a facet. -/
-def IsFacet (e : C.Entity) : Prop := C.codim e = 1
+@[expose] def IsFacet (e : C.Entity) : Prop := C.codim e = 1
 
 /-- A sub-entity of codimension `2` is a ridge. -/
-def IsRidge (e : C.Entity) : Prop := C.codim e = 2
+@[expose] def IsRidge (e : C.Entity) : Prop := C.codim e = 2
 
 /-- A sub-entity of codimension `3` is a peak. -/
-def IsPeak (e : C.Entity) : Prop := C.codim e = 3
+@[expose] def IsPeak (e : C.Entity) : Prop := C.codim e = 3
 
 @[simp, grind =] theorem isVertex_iff (e : C.Entity) : C.IsVertex e ↔ C.entityDim e = 0 := Iff.rfl
 @[simp, grind =] theorem isEdge_iff (e : C.Entity) : C.IsEdge e ↔ C.entityDim e = 1 := Iff.rfl
@@ -202,7 +202,7 @@ theorem dim_three_entity_table (C₃ : PolytopeCell 3) (e : C₃.Entity) :
   omega
 
 /-- The sub-entities strictly contained in the closure of `e`, i.e., `closureSet e \ {e}`. -/
-def strictClosureSet (e : C.Entity) : Finset C.Entity := (C.closureSet e).erase e
+@[expose] def strictClosureSet (e : C.Entity) : Finset C.Entity := (C.closureSet e).erase e
 
 theorem strictClosureSet_def (e : C.Entity) :
     C.strictClosureSet e = (C.closureSet e).erase e := rfl
@@ -238,7 +238,7 @@ theorem strictClosureSet_eq_empty_of_isVertex {e : C.Entity} (hv : C.IsVertex e)
 end PolytopeCell
 
 /-- The canonical `0`-dimensional reference vertex cell in `ℝ^0`. -/
-def vertexCell : PolytopeCell 0 where
+@[expose] def vertexCell : PolytopeCell 0 where
   refCell := Set.univ
   Entity := Unit
   entitySet _ := Set.univ
@@ -286,7 +286,7 @@ structure EmbeddedPolytopeCell (d dg : ℕ) where
 attribute [local instance] EmbeddedPolytopeCell.entityFintype EmbeddedPolytopeCell.entityDecEq
 
 /-- The canonical embedding of a reference `PolytopeCell d` into `EmbeddedPolytopeCell d d`. -/
-def PolytopeCell.toEmbedded {d : ℕ} (C : PolytopeCell d) : EmbeddedPolytopeCell d d where
+@[expose] def PolytopeCell.toEmbedded {d : ℕ} (C : PolytopeCell d) : EmbeddedPolytopeCell d d where
   dim_le := le_rfl
   refCell := C.refCell
   Entity := C.Entity
@@ -317,7 +317,7 @@ section ValueShape
 
 /-- The **value size** of a finite element with value shape `shape : List ℕ`: the product of all
 entries of `shape`, equal to `1` when `shape = []` (scalar-valued elements). -/
-def valueShapeSize (shape : List ℕ) : ℕ := shape.prod
+@[expose] def valueShapeSize (shape : List ℕ) : ℕ := shape.prod
 
 theorem valueShapeSize_def (shape : List ℕ) : valueShapeSize shape = shape.prod := rfl
 
@@ -391,7 +391,7 @@ section CiarletAndDirectAPI
 variable {d dg : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
 
 /-- View a Ciarlet finite element on a reference cell as a direct finite element with `dg = d`. -/
-def CiarletElement.toDirect (E : CiarletElement d W) : DirectElement d d W where
+@[expose] def CiarletElement.toDirect (E : CiarletElement d W) : DirectElement d d W where
   cell := E.cell.toEmbedded
   space := E.space
   dual :=
@@ -407,7 +407,7 @@ variable {cell : EmbeddedPolytopeCell d dg} {space : Submodule ℝ ((Fin dg → 
   (L : DirectDualBasis cell space)
 
 /-- Bundled linear equivalence `space ≃ₗ[ℝ] (Fin L.dim → ℝ)` for a direct finite element. -/
-noncomputable def evalEquiv : space ≃ₗ[ℝ] (Fin L.dim → ℝ) :=
+@[expose] noncomputable def evalEquiv : space ≃ₗ[ℝ] (Fin L.dim → ℝ) :=
   LinearEquiv.ofBijective
     { toFun := fun p i ↦ L.dofs i p
       map_add' := fun p q ↦ by ext i; simp
@@ -418,7 +418,7 @@ noncomputable def evalEquiv : space ≃ₗ[ℝ] (Fin L.dim → ℝ) :=
     L.evalEquiv p i = L.dofs i p := rfl
 
 /-- The `j`-th nodal basis function `φ_j ∈ space` of a direct finite element. -/
-noncomputable def basisFun (j : Fin L.dim) : space :=
+@[expose] noncomputable def basisFun (j : Fin L.dim) : space :=
   L.evalEquiv.symm (Pi.single j 1)
 
 theorem basisFun_def (j : Fin L.dim) :
@@ -431,7 +431,7 @@ theorem basisFun_def (j : Fin L.dim) :
   rw [L.evalEquiv.apply_symm_apply, Pi.single_apply]
 
 /-- The nodal basis functions of a direct finite element form a `Module.Basis`. -/
-noncomputable def basisFunBasis : Module.Basis (Fin L.dim) ℝ space :=
+@[expose] noncomputable def basisFunBasis : Module.Basis (Fin L.dim) ℝ space :=
   Module.Basis.ofEquivFun L.evalEquiv
 
 @[simp, grind =] theorem basisFunBasis_apply (j : Fin L.dim) :
@@ -446,7 +446,7 @@ variable {cell : PolytopeCell d} {space : Submodule ℝ ((Fin d → ℝ) → W)}
   (L : CiarletDualBasis cell space)
 
 /-- The bundled linear equivalence `space ≃ₗ[ℝ] (Fin L.dim → ℝ)` given by DOF evaluation. -/
-noncomputable def evalEquiv : space ≃ₗ[ℝ] (Fin L.dim → ℝ) :=
+@[expose] noncomputable def evalEquiv : space ≃ₗ[ℝ] (Fin L.dim → ℝ) :=
   LinearEquiv.ofBijective
     { toFun := fun p i ↦ L.dofs i p
       map_add' := fun p q ↦ by ext i; simp
@@ -470,7 +470,7 @@ theorem evalEquiv_def :
 
 /-- The `j`-th finite element nodal basis function `φ_j ∈ space`, characterized by
 `L.dofs i (L.basisFun j) = δ_{ij}`. -/
-noncomputable def basisFun (j : Fin L.dim) : space :=
+@[expose] noncomputable def basisFun (j : Fin L.dim) : space :=
   L.evalEquiv.symm (Pi.single j 1)
 
 theorem basisFun_def (j : Fin L.dim) :
@@ -486,7 +486,7 @@ theorem isNodalDualPair_basisFun : IsNodalDualPair L.basisFun L.dofs :=
   fun i j ↦ L.dofs_basisFun i j
 
 /-- The finite element basis functions bundled as a `Module.Basis (Fin L.dim) ℝ space`. -/
-noncomputable def basisFunBasis : Module.Basis (Fin L.dim) ℝ space :=
+@[expose] noncomputable def basisFunBasis : Module.Basis (Fin L.dim) ℝ space :=
   Module.Basis.ofEquivFun L.evalEquiv
 
 theorem basisFunBasis_def :
@@ -545,7 +545,7 @@ theorem span_range_dofs : Submodule.span ℝ (Set.range L.dofs) = ⊤ := by
     Submodule.smul_mem _ _ (Submodule.subset_span ⟨i, rfl⟩)
 
 /-- The degrees of freedom bundled as a basis of `Module.Dual ℝ space`. -/
-noncomputable def dofsBasis : Module.Basis (Fin L.dim) ℝ (Module.Dual ℝ space) :=
+@[expose] noncomputable def dofsBasis : Module.Basis (Fin L.dim) ℝ (Module.Dual ℝ space) :=
   Module.Basis.mk L.dofs_linearIndependent L.span_range_dofs.ge
 
 @[simp, grind =] theorem dofsBasis_apply (i : Fin L.dim) : L.dofsBasis i = L.dofs i := by
@@ -565,7 +565,7 @@ theorem dim_eq_of_same_space (L₁ L₂ : CiarletDualBasis cell space) : L₁.di
 
 /-- Construct a `CiarletDualBasis` from a finite-dimensional space `space` and a `Module.Basis` of
 its dual space `Module.Dual ℝ space` equipped with sub-entity associations. -/
-noncomputable def ofDualBasis {n : ℕ} [Module.Finite ℝ space]
+@[expose] noncomputable def ofDualBasis {n : ℕ} [Module.Finite ℝ space]
     (b : Module.Basis (Fin n) ℝ (Module.Dual ℝ space))
     (entityOf : Fin n → cell.Entity)
     (dof_local : ∀ i (p q : space), Set.EqOn p.1 q.1 (cell.entitySet (entityOf i)) →
@@ -626,7 +626,7 @@ noncomputable def ofDualBasis {n : ℕ} [Module.Finite ℝ space]
 
 /-- Construct a `CiarletDualBasis` from an ambient unisolvent family `Submodule.IsUnisolvent` with
 sub-entity locality. -/
-def ofIsUnisolvent {n : ℕ}
+@[expose] def ofIsUnisolvent {n : ℕ}
     {σ : Fin n → (((Fin d → ℝ) → W) →ₗ[ℝ] ℝ)}
     (huni : space.IsUnisolvent σ)
     (entityOf : Fin n → cell.Entity)

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Papers.arxiv_2508_15907.WlogShift
 
 Proof of uniform-in-temperature exponential decay of correlations for finite-range, weakly
 interacting quantum spin systems (`thm:DoC`, `eq:thm-DoC`), matching Section 2.2 (`sec:mainres`)
-and Section 3.5 (`sec:pfmain`) of `arXiv:2508.15907v1`.
+and Section 3.5 (`sec:pfmain`) of `arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -36,7 +36,7 @@ and Section 3.5 (`sec:pfmain`) of `arXiv:2508.15907v1`.
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * Section 2.2 (`sec:mainres`, `thm:DoC`, `eq:thm-DoC`);
 * Section 3.5 (`sec:pfmain`, proof of `thm:DoC`).
 
@@ -652,7 +652,7 @@ theorem docXi_pos (D R : ℕ) : 0 < docXi D R := by
     linarith
   rw [docXi_def]; exact div_pos hmax hlog
 
-/-- Explicit-constant form of **Theorem `thm:DoC`** (`arXiv:2508.15907v1`, `eq:thm-DoC`):
+/-- Explicit-constant form of **Theorem `thm:DoC`** (`arXiv:2508.15907v2`, `eq:thm-DoC`):
 uniform-in-temperature exponential decay of correlations with explicit constants `docA`, `docC1`,
 `docC2`, and `docXi`. -/
 theorem thm_DoC_explicit (D q R : ℕ) [NeZero q]
@@ -719,7 +719,7 @@ theorem thm_DoC_explicit (D q R : ℕ) [NeZero q]
     hθ_eq, hratio_eq, ← docC1_def, ← docC2_def, ← docXi_def] at hbound
   exact hbound
 
-/-- **Theorem `thm:DoC`** (`arXiv:2508.15907v1`, `eq:thm-DoC`): uniform-in-temperature exponential
+/-- **Theorem `thm:DoC`** (`arXiv:2508.15907v2`, `eq:thm-DoC`): uniform-in-temperature exponential
 decay of correlations for finite-range, weakly interacting quantum spin Hamiltonians on `ℤ^D`. -/
 theorem thm_DoC (D q R : ℕ) [NeZero q] :
     ∃ a ∈ Set.Ioo (0 : ℝ) 1, ∃ C₁ > (0 : ℝ), ∃ C₂ > (0 : ℝ), ∃ ξ > (0 : ℝ),

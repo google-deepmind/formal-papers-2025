@@ -29,24 +29,24 @@ generalized Hausdorff distances* (`arXiv:2503.10815`, `2026-03-11`).
 - `Metric.finLpSumDist`, `Metric.isMetricDist_finLpSumDist`, `Metric.finMaxDist`,
   `Metric.isMetricDist_finMaxDist`: finite $L^p$ and supremum combinations of metrics
   (`Example MetVecSpDist` footnote, `lines 584–587`).
-- `Metric.weightedVecDoubleIntDist`, `Metric.weightedVecDoubleIntDist_comm`,
-  `Metric.weightedVecDoubleIntDist_triangle`, `Metric.weightedVecDoubleIntDist_pos_of_ne`:
-  weighted metric-vector-space double-integral Hausdorff distances with $(y, y')$-independent
-  weights (`Example MetVecSpDist`).
+- `weightedVecDoubleIntDist`, `weightedVecDoubleIntDist_comm`,
+  `weightedVecDoubleIntDist_triangle`, `weightedVecDoubleIntDist_pos_of_ne`:
+  weighted metric-vector-space double-integral Hausdorff distances (`[MetricSpace X]`,
+  `[AddCommGroup X]`) with $(y, y')$-independent weights (`Example MetVecSpDist`).
 
 ## Source correspondence
 
-- `main.tex` (Section 3.2, lines 545–595):
-  - `\label{DIntHausDist}`, `\label{DIntHausEq1}`, `\label{DIntHausEq2}`, `\label{PracGHDistEq2}`
-    (`Metric.doubleIntHausdorffDist`, `Metric.doubleIntHausdorffDist_comm`,
-    `Metric.doubleIntHausdorffDist_triangle`, `Metric.doubleIntHausdorffDist_pos_of_ne`)
-  - `\label{MetVecSpDist}`, `\label{PracGHDistEq3}` (`Metric.finLpSumDist`, `Metric.finMaxDist`,
-    `Metric.isMetricDist_finLpSumDist`, `Metric.isMetricDist_finMaxDist`,
-    `Metric.weightedVecDoubleIntDist`, `Metric.weightedVecDoubleIntDist_comm`,
-    `Metric.weightedVecDoubleIntDist_triangle`, `Metric.weightedVecDoubleIntDist_pos_of_ne`)
+- `SvMetricsGenHausDist.tex` (Section 3.2, lines 592–650):
+  - `DIntHausDist`, `DIntHausEq1`, `DIntHausEq2`, `PracGHDistEq2`
+    (`doubleIntHausdorffDist`, `doubleIntHausdorffDist_comm`,
+    `doubleIntHausdorffDist_triangle`, `doubleIntHausdorffDist_pos_of_ne`)
+  - `MetVecSpDist`, `PracGHDistEq3` (`finLpSumDist`, `finMaxDist`,
+    `isMetricDist_finLpSumDist`, `isMetricDist_finMaxDist`,
+    `weightedVecDoubleIntDist`, `weightedVecDoubleIntDist_comm`,
+    `weightedVecDoubleIntDist_triangle`, `weightedVecDoubleIntDist_pos_of_ne`)
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_10815
 
@@ -61,6 +61,7 @@ variable {X Y : Type*} [MetricSpace X] [MeasurableSpace X] [MeasurableSpace Y]
 
 /-- $L^p(X \times Y^2, \nu \times \mu^2)$-integral Hausdorff distance (`Eq. (PracGHDistEq2)` in
 `Example DIntHausDist`). -/
+@[expose]
 noncomputable def doubleIntHausdorffDist (ν : Measure X) (μ : Measure Y)
     (c : (Y → X) → (Y → X) → X → Y → Y → ℝ) (p : ℝ) (f g : Y → X) : ℝ :=
   ((∫⁻ z : X × Y × Y, ENNReal.ofReal |dist z.1 (f z.2.1) - dist z.1 (g z.2.2)| ^ p *
@@ -535,6 +536,7 @@ variable {Z : Type*} {n : ℕ}
 
 /-- Finite $L^p$-combination of metrics (`Example MetVecSpDist` footnote, `line 586`):
 $d_p(z, z') := \left(\sum_{i=1}^n d_i(z, z')^p\right)^{1/p}$. -/
+@[expose]
 noncomputable def finLpSumDist (d : Fin n → Z → Z → ℝ) (p : ℝ) (x y : Z) : ℝ :=
   (∑ i : Fin n, (d i x y) ^ p) ^ (1 / p)
 
@@ -544,6 +546,7 @@ theorem finLpSumDist_def (d : Fin n → Z → Z → ℝ) (p : ℝ) (x y : Z) :
 
 /-- Maximum combination of metrics (`Example MetVecSpDist` footnote, `line 586`):
 $d_\infty(z, z') := \max_i d_i(z, z')$. -/
+@[expose]
 def finMaxDist [NeZero n] (d : Fin n → Z → Z → ℝ) (x y : Z) : ℝ :=
   Finset.sup' Finset.univ Finset.univ_nonempty fun i ↦ d i x y
 
@@ -615,20 +618,13 @@ theorem isMetricDist_finMaxDist [NeZero n] {d : Fin n → Z → Z → ℝ}
 
 end FinMetricCombinations
 
-section DistSubLeftHelper
-
-private lemma dist_sub_left_eq {X : Type*} [NormedAddCommGroup X] (x a b : X) :
-    dist (x - a) (x - b) = dist a b := by
-  rw [dist_eq_norm, sub_sub_sub_cancel_left, norm_sub_rev, ← dist_eq_norm]
-
-end DistSubLeftHelper
-
 section WeightedVecDoubleInt
 
-variable {X Y : Type*} [NormedAddCommGroup X] [MeasurableSpace X] [MeasurableSpace Y]
+variable {X Y : Type*} [MetricSpace X] [AddCommGroup X] [MeasurableSpace X] [MeasurableSpace Y]
 
 /-- Weighted metric-vector-space integral Hausdorff distance (`Eq. (PracGHDistEq3)` in
 `Example MetVecSpDist`). -/
+@[expose]
 noncomputable def weightedVecDoubleIntDist (ν : Measure X) (μ : Measure Y)
     (c : (Y → X) → (Y → X) → X → Y → Y → ℝ) (α β : X → Y → Y → ℝ) (p : ℝ)
     (f g : Y → X) : ℝ :=
@@ -639,7 +635,7 @@ noncomputable def weightedVecDoubleIntDist (ν : Measure X) (μ : Measure Y)
       ENNReal.ofReal (dist (z.1 - f z.2.1) (z.1 - g z.2.2)) ^ p) *
     ENNReal.ofReal (c f g z.1 z.2.1 z.2.2) ∂(ν.prod (μ.prod μ))).toReal) ^ (1 / p)
 
-/-- Definitional unfolding of `Metric.weightedVecDoubleIntDist`. -/
+/-- Definitional unfolding of `weightedVecDoubleIntDist`. -/
 theorem weightedVecDoubleIntDist_def (ν : Measure X) (μ : Measure Y)
     (c : (Y → X) → (Y → X) → X → Y → Y → ℝ) (α β : X → Y → Y → ℝ) (p : ℝ)
     (f g : Y → X) :
@@ -667,20 +663,16 @@ theorem weightedVecDoubleIntDist_self_of_zero {ν : Measure X} {μ : Measure Y}
   simp [weightedVecDoubleIntDist, hzero, inv_ne_zero hp.ne']
 
 /-- Measurability of `(x, y, y') ↦ dist (x - u y) (x - v y')` on `X × Y × Y`. -/
-theorem measurable_dist_sub_left
+theorem measurable_dist_sub_left [MeasurableSub₂ X]
     (hdist : Measurable fun q : X × X ↦ dist q.1 q.2) {u v : Y → X}
     (hu : Measurable u) (hv : Measurable v) :
-    Measurable fun z : X × Y × Y ↦ dist (z.1 - u z.2.1) (z.1 - v z.2.2) := by
-  have hrew : (fun z : X × Y × Y ↦ dist (z.1 - u z.2.1) (z.1 - v z.2.2)) =
-      fun z : X × Y × Y ↦ dist (u z.2.1) (v z.2.2) :=
-    funext fun z ↦ dist_sub_left_eq z.1 (u z.2.1) (v z.2.2)
-  rw [hrew]
-  exact hdist.comp
-    ((hu.comp (measurable_fst.comp measurable_snd)).prodMk
-      (hv.comp (measurable_snd.comp measurable_snd)))
+    Measurable fun z : X × Y × Y ↦ dist (z.1 - u z.2.1) (z.1 - v z.2.2) :=
+  hdist.comp
+    ((measurable_fst.sub (hu.comp (measurable_fst.comp measurable_snd))).prodMk
+      (measurable_fst.sub (hv.comp (measurable_snd.comp measurable_snd))))
 
 /-- Symmetry of `weightedVecDoubleIntDist` under symmetric `α`, `β`, and `c`. -/
-theorem weightedVecDoubleIntDist_comm {ν : Measure X} {μ : Measure Y} [SFinite μ]
+theorem weightedVecDoubleIntDist_comm [MeasurableSub₂ X] {ν : Measure X} {μ : Measure Y} [SFinite μ]
     {c : (Y → X) → (Y → X) → X → Y → Y → ℝ} {α β : X → Y → Y → ℝ} {p : ℝ} {f g : Y → X}
     (hdist : Measurable fun q : X × X ↦ dist q.1 q.2)
     (hf : Measurable f) (hg : Measurable g)
@@ -757,10 +749,10 @@ private lemma fin2_lp_norm_eq (a b : ℝ≥0∞) {p : ℝ} (hp0 : p ≠ 0) :
     one_div_mul_cancel hp0, Real.rpow_one, Real.rpow_one]
 
 /-- Repaired triangle inequality for `weightedVecDoubleIntDist` (`Example MetVecSpDist`,
-`Eq. (PracGHDistEq3)`, `lines 583–593`) for all `1 ≤ p` when the weights `α, β` depend only on
+`Eq. (PracGHDistEq3)`, `lines 637–650`) for all `1 ≤ p` when the weights `α, β` depend only on
 `x : X` (`α x y y' = α₀ x`, `β x y y' = β₀ x`). -/
-theorem weightedVecDoubleIntDist_triangle {ν : Measure X} {μ : Measure Y} [SFinite μ]
-    {c : (Y → X) → (Y → X) → X → Y → Y → ℝ} {α β : X → Y → Y → ℝ} {α₀ β₀ : X → ℝ}
+theorem weightedVecDoubleIntDist_triangle [MeasurableSub₂ X] {ν : Measure X} {μ : Measure Y}
+    [SFinite μ] {c : (Y → X) → (Y → X) → X → Y → Y → ℝ} {α β : X → Y → Y → ℝ} {α₀ β₀ : X → ℝ}
     {p : ℝ} (hp : 1 ≤ p) {f g h : Y → X}
     (hα_eq : ∀ x y y', α x y y' = α₀ x) (hβ_eq : ∀ x y y', β x y y' = β₀ x)
     (hα_m : Measurable α₀) (hβ_m : Measurable β₀)
@@ -892,7 +884,7 @@ theorem weightedVecDoubleIntDist_triangle {ν : Measure X} {μ : Measure Y} [SFi
 /-- Positivity / faithfulness of `weightedVecDoubleIntDist` on continuous functions when
 `q(f) ≠ q(g)` and `α, c > 0` under full-support measures. -/
 theorem weightedVecDoubleIntDist_pos_of_ne [TopologicalSpace Y] [BorelSpace X]
-    [OpensMeasurableSpace Y] {ν : Measure X} {μ : Measure Y}
+    [OpensMeasurableSpace Y] [MeasurableSub₂ X] {ν : Measure X} {μ : Measure Y}
     [ν.IsOpenPosMeasure] [μ.IsOpenPosMeasure] [SFinite μ]
     {c : (Y → X) → (Y → X) → X → Y → Y → ℝ} {α β : X → Y → Y → ℝ} {p : ℝ} {f g : Y → X}
     (hf : Continuous f) (hg : Continuous g)

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -29,7 +29,7 @@ import Mathlib.Tactic
 
 This module verifies the Dirichlet sine eigenbasis and elliptic PDE on `[0, 1]^D`, establishes
 box exclusion and eigenvalue non-tie locus openness/density, and formalizes Theorem 3 Part 1 of
-`arXiv:2509.23249v1` (`subreg.tex`) under standard Lean axioms.
+`arXiv:2509.23249v4` (`subreg.tex`) under standard Lean axioms.
 
 ## Main declarations
 

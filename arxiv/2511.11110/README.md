@@ -1,5 +1,7 @@
 # Characterization of Continuous Stationary Fields as Generalized Ornstein–Uhlenbeck Fields
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Marko Voutilainen, Pauliina Ilmonen, and Lauri Viitasaari,
 *Characterization of continuous stationary fields as generalized Ornstein-Uhlenbeck fields via multi-parameter Langevin equation and multiple Riemann-Stieltjes integration*, `arXiv:2511.11110` (initially submitted November 2025; formalized from the compiled TeX revision `versio6.tex`, dated 2026-03-26).
 
@@ -8,7 +10,7 @@ Lean 4 formalization of Marko Voutilainen, Pauliina Ilmonen, and Lauri Viitasaar
 - **Title**: *Characterization of continuous stationary fields as generalized Ornstein-Uhlenbeck fields via multi-parameter Langevin equation and multiple Riemann-Stieltjes integration*
 - **Author(s)**: Marko Voutilainen, Pauliina Ilmonen, Lauri Viitasaari
 - **Copyright**: Copyright © 2025–2026 Marko Voutilainen, Pauliina Ilmonen, Lauri Viitasaari (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.11110 (`arXiv:2511.11110`, initial submission November 2025; compiled TeX revision `versio6.tex`, dated 2026-03-26); arXiv math.PR (2025; revised 2026-03-26)
+- **Source**: https://arxiv.org/abs/2511.11110 (`arXiv:2511.11110v2`, initial submission November 2025; compiled TeX revision `versio6.tex`, dated 2026-03-26); arXiv math.PR (2025; revised 2026-03-26)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

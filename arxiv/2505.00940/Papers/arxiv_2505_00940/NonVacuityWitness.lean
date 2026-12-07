@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhenyu Wang, Molei Liu, Jing Lei, Francis
    Bach, Zijian Guo, "StablePCA: Distributionally Robust Learning of Shared Representations from
-   Multi-Source Data", arXiv:2505.00940 (v1), https://arxiv.org/abs/2505.00940. Original paper
+   Multi-Source Data", arXiv:2505.00940 (v3), https://arxiv.org/abs/2505.00940. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Probability.Moments.SubGaussian
 This module constructs a concrete, heterogeneous, multi-source random feature model on canonical
 matrix and product-probability carriers ($L = 2$, $d = 3$, $k = 1$, $n_l = 8$, $T = 5$, $t = 3$)
 and proves that all standing assumptions and hypotheses of the deterministic and finite-sample
-main theorems of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v1`) hold simultaneously with a
+main theorems of Wang, Liu, Lei, Bach, and Guo (`arXiv:2505.00940v3`) hold simultaneously with a
 strictly positive high-probability lower bound $1 - 2 L e^{-t} > 4 / 5 > 1 / 2$:
 
 1. **Heterogeneous positive-definite source covariances (`witnessSigma`)**: models two sources
@@ -64,7 +64,7 @@ strictly positive high-probability lower bound $1 - 2 L e^{-t} > 4 / 5 > 1 / 2$:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2505.00940v1`):
+- `main.tex` (`arXiv:2505.00940v3`):
   - Section 2.3 (multi-source shared principal subspace geometry): `witnessSigma`, `witnessSamples`.
   - Sections 4–6 and Appendices A–C (Condition 1, Theorems 1–6, Equation (23), Algorithm 2,
     Algorithm 3): `subgaussianSourceSamples_witness`, `witness_joint_main_theorems_nonvacuous`.

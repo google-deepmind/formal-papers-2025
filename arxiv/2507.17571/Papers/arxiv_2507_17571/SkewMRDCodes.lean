@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Anna-Lena Horlemann, Nuh
    Aydin, "Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields", arXiv:2507.17571
-   (v1), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -19,7 +19,7 @@ This module formalizes rank-distance upper bounds, repaired Maximum Rank Distanc
 the $\mu$-closed MRD code construction, genuine-carrier counterexamples, concrete finite-field
 tower instantiations over $\mathbb{F}_{2^6} / \mathbb{F}_{2^3} / \mathbb{F}_2$, and Example 3.15
 from Subsection 3.3 of Hassan Ou-azzou, Anna-Lena Horlemann, and Nuh Aydin, *Bounds and Equivalence
-of Skew Polycyclic Codes over Finite Fields* (`arXiv:2507.17571v1`).
+of Skew Polycyclic Codes over Finite Fields* (`arXiv:2507.17571v2`).
 
 ## Main declarations
 

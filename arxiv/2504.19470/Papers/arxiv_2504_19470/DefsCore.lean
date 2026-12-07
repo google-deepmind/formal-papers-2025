@@ -815,11 +815,11 @@ theorem acceptProb_eq (F : UniformUnitaryOracleCircuitFamily)
 
 theorem acceptProb_nonneg (F : UniformUnitaryOracleCircuitFamily) (U : QuantumOracle)
     (x : List Bool) : 0 ≤ F.acceptProb U x :=
-  oracleAcceptProb_nonneg _ _ _ _
+  oracleAcceptProb_nonneg (F.width x.length) U (F.gates x.length) x
 
 theorem acceptProb_le_one (F : UniformUnitaryOracleCircuitFamily) (U : QuantumOracle)
     (x : List Bool) : F.acceptProb U x ≤ 1 :=
-  oracleAcceptProb_le_one _ _ _ _
+  oracleAcceptProb_le_one (F.width x.length) U (F.gates x.length) x
 
 /-- Polynomial upper bound on total gate count (and hence oracle query count). -/
 theorem exists_gateCount_polyBound (F : UniformUnitaryOracleCircuitFamily) :
@@ -967,13 +967,15 @@ theorem acceptProb_eq (V : UniformUnitaryOracleVerifierFamily) (U : QuantumOracl
 
 theorem acceptProb_nonneg (V : UniformUnitaryOracleVerifierFamily) (U : QuantumOracle)
     (x : List Bool) (ψ : Qubits (V.witnessLength x.length)) :
-    0 ≤ V.acceptProb U x ψ :=
-  measureProb_nonneg _ _
+    0 ≤ V.acceptProb U x ψ := by
+  rw [V.acceptProb_eq]
+  exact measureProb_nonneg _ (accepting (V.width x.length))
 
 theorem acceptProb_le_norm_sq (V : UniformUnitaryOracleVerifierFamily) (U : QuantumOracle)
     (x : List Bool) (ψ : Qubits (V.witnessLength x.length)) :
     V.acceptProb U x ψ ≤ ‖ψ‖ ^ 2 := by
-  refine (measureProb_le_measureProb_univ _ _).trans_eq ?_
+  rw [V.acceptProb_eq]
+  refine (measureProb_le_measureProb_univ _ (accepting (V.width x.length))).trans_eq ?_
   rw [measureProb_univ, LinearIsometryEquiv.norm_map, LinearIsometry.norm_map]
 
 theorem acceptProb_le_one (V : UniformUnitaryOracleVerifierFamily) (U : QuantumOracle)
@@ -995,16 +997,17 @@ theorem classicalAcceptProb_eq (V : UniformUnitaryOracleVerifierFamily)
 theorem acceptProb_ket (V : UniformUnitaryOracleVerifierFamily) (U : QuantumOracle)
     (x : List Bool) (z : Fin (V.witnessLength x.length) → Bool) :
     V.acceptProb U x (ket z) = V.classicalAcceptProb U x (List.ofFn z) := by
-  rw [acceptProb, embedState_ket, witnessQubits, glue_blockEmb_inputState _ _ rfl]
+  rw [V.acceptProb_eq, V.classicalAcceptProb_eq, oracleAcceptProb_eq]
+  rw [embedState_ket, V.witnessQubits_eq, glue_blockEmb_inputState _ _ rfl]
   rfl
 
 theorem classicalAcceptProb_nonneg (V : UniformUnitaryOracleVerifierFamily) (U : QuantumOracle)
     (x w : List Bool) : 0 ≤ V.classicalAcceptProb U x w :=
-  oracleAcceptProb_nonneg _ _ _ _
+  oracleAcceptProb_nonneg (V.width x.length) U (V.gates x.length) (x ++ w)
 
 theorem classicalAcceptProb_le_one (V : UniformUnitaryOracleVerifierFamily) (U : QuantumOracle)
     (x w : List Bool) : V.classicalAcceptProb U x w ≤ 1 :=
-  oracleAcceptProb_le_one _ _ _ _
+  oracleAcceptProb_le_one (V.width x.length) U (V.gates x.length) (x ++ w)
 
 /-- Locality: acceptance probability depends only on oracle widths `≤ width`. -/
 theorem acceptProb_congr (V : UniformUnitaryOracleVerifierFamily) {U₁ U₂ : QuantumOracle}

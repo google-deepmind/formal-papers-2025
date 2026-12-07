@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.26493`: A Generalisation of Sperner's Theorem Using Weighted Chains
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *A Generalisation of Sperner's Theorem Using Weighted Chains* (`arXiv:2509.26493v1`) by Yaël Dillies, Matthew Johnson, and Aleksandra Kowalska.
 
 Every declaration in this formalization is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) without external axioms or extra hypotheses. All declarations reside inside `namespace Papers.arxiv_2509_26493`, built on canonical shared carriers (`Order.chainProdRank`, `Order.IsSymmetricChainDecomp`, `Order.IsBoundedSymmetricChainDecomp`, `Nat.modChooseSum`, `Ring.choose`, `Nat.multinomial`).

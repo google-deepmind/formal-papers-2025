@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Elija Perrier, "Watts-Per-Intelligence:
-   Part I (Energy Efficiency)", arXiv:2504.05328 (v1), https://arxiv.org/abs/2504.05328.
+   Part I (Energy Efficiency)", arXiv:2504.05328 (v2), https://arxiv.org/abs/2504.05328.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Ring
 # Measuring Intelligence: Legg–Hutter Universal Intelligence and Finite-Task Measures
 
 This module formalizes Section 2 (`Measuring Intelligence`) of Elija Perrier,
-*Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v1`), in Lean with standard
+*Watts-Per-Intelligence: Part I (Energy Efficiency)* (`arXiv:2504.05328v2`), in Lean with standard
 axioms:
 
 - **Legg–Hutter Universal Intelligence**: Using prefix-free Kolmogorov complexity

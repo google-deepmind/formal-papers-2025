@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -32,7 +32,7 @@ This module provides matrix calculus characterizations (`hasDerivWithinAt_matrix
 SVD Grassmann geodesics (`GrassmannGeodesicCurve`, `IsGrassmannGeodesicAt`,
 `exists_geodesic_of_horizontal`) used to formalize Lemma 1 (`GeodesicLemma.lean`) and
 Theorem 2 (`SubspaceEmbedding.lean`) of Fanaskov et al., *Deep Learning for Subspace
-Regression* (`arXiv:2509.23249v1`).
+Regression* (`arXiv:2509.23249v4`).
 
 ## Main declarations
 
@@ -61,9 +61,8 @@ Regression* (`arXiv:2509.23249v1`).
 ## Formalization notes
 
 See `GeodesicLemma.lean`, `SubspaceEmbedding.lean`, and `README.md#formalization-notes` for the
-Lemma 1 `≠ 0`
-condition fix and the PSD cross-term justification for `subreg.tex:479` (proved here in
-`frobeniusSq_proj_embedding_le`).
+Lemma 1 `≠ 0` condition fix and the PSD cross-term justification for `subreg.tex:479` (proved here
+in `frobeniusSq_proj_embedding_le`).
 -/
 
 public section

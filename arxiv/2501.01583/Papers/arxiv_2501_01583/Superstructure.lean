@@ -45,11 +45,11 @@ Trajectories"* (`arXiv:2501.01583v1`), under standard Lean axioms.
 ## Source correspondence
 
 From `arXiv:2501.01583v1`:
-- `Methods.tex` Sec. III Fig. `\ref{fig:vis_abs}` (Fig. 6), and `Conclusion.tex` lines 9–11
+- `Methods.tex` Sec. IV Fig. 6, and `Conclusion.tex` lines 9–11
   (four-tier hierarchy combining base selection, feasible solution spaces, solution families,
   solution envelopes, and synthesized 3D rendezvous trajectories): `IsMonotoneAnchorChain`,
   `synthesizeTimeFixedFamilyTrajectory_of_validPeriods`, `multiAP_four_tier_synthesis`.
-- `Results.tex` Sec. IV.A–IV.B (non-coplanar three-anchor trajectory realization at $T_0 < T_f$):
+- `Results.tex` Sec. V.A–V.B (non-coplanar three-anchor trajectory realization at $T_0 < T_f$):
   `benchmark3DMissionDuration`, `benchmark3DChain_verified`,
   `benchmark3D_four_tier_infinitely_many_solutions`.
 
@@ -76,7 +76,7 @@ lemma isMonotoneAnchorChain_def {n_i : ℕ} (chain : BaseAnchorChain n_i) :
     IsMonotoneAnchorChain chain =
       (∀ i : Fin n_i, IsProgradeAnchor chain i ∨ IsRetrogradeAnchor chain i) := by rfl
 
-@[simp, grind =] lemma isMonotoneAnchorChain_iff {n_i : ℕ} {chain : BaseAnchorChain n_i} :
+@[grind =] lemma isMonotoneAnchorChain_iff {n_i : ℕ} {chain : BaseAnchorChain n_i} :
     IsMonotoneAnchorChain chain ↔
       ∀ i : Fin n_i, IsProgradeAnchor chain i ∨ IsRetrogradeAnchor chain i := by rfl
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Fung, Johnny Lim, "On the spectrum
-   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v1),
+   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v2),
    https://arxiv.org/abs/2508.07004. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.Matrix.PerronFrobenius.Nonnegative
 # Preliminaries, Strong-Component Factorization, and Cycle-Arc Deletion
 
 This module formalizes the preliminary results of Section 2 and reusable spectral decomposition
-tools for *On the Spectrum and Energy of Digraphs with Self-Loops* (`arXiv:2508.07004v1`) inside
+tools for *On the Spectrum and Energy of Digraphs with Self-Loops* (`arXiv:2508.07004v2`) inside
 `namespace Papers.«arxiv-2508.07004»`:
 
 1. **Perron–Frobenius and integral roots**: `perron_frobenius_nonneg`, `perron_frobenius_pos`,
@@ -57,7 +57,7 @@ tools for *On the Spectrum and Energy of Digraphs with Self-Loops* (`arXiv:2508.
 
 ## Source correspondence
 
-- `v4_Digraph_loop.tex` (`arXiv:2508.07004v1`):
+- `v4_Digraph_loop.tex` (`arXiv:2508.07004v2`):
   - `\label{Perron}` (lines 356–367): `perron_frobenius_nonneg`, `perron_frobenius_pos`.
   - `\label{rationalrootsofmonic}` (lines 369–373): `exists_int_eq_of_isRoot_monic`,
     `exists_int_eq_of_isRoot_monic_real`.

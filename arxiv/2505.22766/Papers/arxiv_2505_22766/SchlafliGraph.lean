@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paula M. S. Fialho, Aldo Procacci, "On the
-   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v1),
+   independent set polynomial of graphs and claw-free graphs", arXiv:2505.22766 (v2),
    https://arxiv.org/abs/2505.22766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ This module constructs the 27-vertex Schläfli graph `G_sch` via the double-six 
 27 lines on a cubic surface and proves its invariants, exact independence polynomial
 `1 + 27 x + 135 x² + 45 x³`, root bracket `-0.048706 < λ₁ < -0.048705`, comparative zero-free
 bounds, and the disconnected counterexample `G_sch ⊕g K₂` from Fialho–Procacci
-(`arXiv:2505.22766v1`), under standard Lean axioms.
+(`arXiv:2505.22766v2`), under standard Lean axioms.
 -/
 
 public section

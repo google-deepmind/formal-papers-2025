@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthias Beck, Emily Clader, "Musical
-   Chords by the Numbers", arXiv:2505.13411 (v1), https://arxiv.org/abs/2505.13411v1. Original
+   Chords by the Numbers", arXiv:2505.13411 (v2), https://arxiv.org/abs/2505.13411v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,11 +14,11 @@ public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Papers.arxiv_2505_13411.Scales
 
 /-!
-# Comparison with Brefeld and Stolzenburg (`arXiv:2505.13411v1`)
+# Comparison with Brefeld and Stolzenburg (`arXiv:2505.13411v2`)
 
 Formalizes the comparison between symmetric harmonicity, Brefeld's consonance value, and
 Stolzenburg's harmonicity (relative periodicity) from Sections 2 and 6 of Matthias Beck and
-Emily Clader, *"Musical Chords by the Numbers"* (`arXiv:2505.13411v1`).
+Emily Clader, *"Musical Chords by the Numbers"* (`arXiv:2505.13411v2`).
 
 ## Main declarations
 
@@ -28,11 +28,13 @@ Emily Clader, *"Musical Chords by the Numbers"* (`arXiv:2505.13411v1`).
   together with C-major evaluations and non-invariance under F-major inversions.
 - `stolzenburgTriadHarmonicity`, `stolzenburgVoicedTriadHarmonicity`: Stolzenburg's relative
   periodicity `\mathrm{lcm}(b_1, b_2, b_3)`, together with translation non-invariance on C-major
-  vs. E♭-major and inversion non-invariance on F-major.
+  vs. E♭-major `(3, 7, 10)` (and the paper's `1728` evaluation on E♭-minor `(3, 6, 10)`) and
+  inversion non-invariance on F-major.
 - `avgStolzenburgHarmonicity`, `ratCompetitionRank`: average Stolzenburg harmonicity over each
   triad equivalence class, exact Table 7 rankings across Scales A–E, and the dominance of the
   augmented triad `(4, 8)` over the major/minor triad `(3, 7)` under class averaging.
-- `stolzenburgBaseNormHarmonicity`: base-normalized Stolzenburg harmonicity used in Table 8.
+- `stolzenburgBaseNormHarmonicity`: base-normalized Stolzenburg harmonicity used in Table 8
+  (formula and representative evaluations).
 
 ## Source correspondence
 
@@ -44,11 +46,17 @@ Emily Clader, *"Musical Chords by the Numbers"* (`arXiv:2505.13411v1`).
 - `chords.tex:610–653`, Table 7: translation sensitivity of Stolzenburg's harmonicity on C-major
   vs. E♭-major, class-averaged Stolzenburg rankings across Scales A–E, and the `(4, 8)` vs.
   `(3, 7)` phenomenon.
-- `chords.tex:661, 686, 694`, Table 8: base-normalized Stolzenburg harmonicity.
+- `chords.tex:661, 686, 694`, Table 8: base-normalized Stolzenburg harmonicity (formula and
+  sample evaluations; the full `avg harm` ranking row depends on an unlisted external voicing
+  subset from Johnson-Laird et al., Experiment 1).
 
 ## Formalization Notes
 
-None.
+- `chords.tex:612–613` writes "the translated major triad E♭-G♭-B♭" and computes `1728`, which
+  corresponds to E♭-minor `(3, 6, 10)` (`eFlatMinorTriad`) rather than the pure `+3` translate
+  E♭-major `(3, 7, 10)` (`eFlatMajorTriad`, harmonicity `108`).
+- `chords.tex:634, 642` (Table 7, Rows A and E) contain adjacent rank transpositions; see
+  `README.md ## Formalization Notes`.
 -/
 
 namespace Papers.arxiv_2505_13411
@@ -109,18 +117,17 @@ theorem ascendingRatio_def (S : JustScale 12) (x₀ x₁ : Fin 12) :
       if x₀ ≤ x₁ then
         S.ratio (x₁.val : ZMod 12) / S.ratio (x₀.val : ZMod 12)
       else
-        2 * S.ratio (x₁.val : ZMod 12) / S.ratio (x₀.val : ZMod 12) := by
-  dsimp [ascendingRatio]
+        2 * S.ratio (x₁.val : ZMod 12) / S.ratio (x₀.val : ZMod 12) := by rfl
 
 theorem ascendingRatio_of_le (S : JustScale 12) {x₀ x₁ : Fin 12} (h : x₀ ≤ x₁) :
     ascendingRatio S x₀ x₁ = S.ratio (x₁.val : ZMod 12) / S.ratio (x₀.val : ZMod 12) := by
-  rw [ascendingRatio_def]
+  rw [ascendingRatio_def S]
   exact ite_eq_left_iff.mpr fun hn ↦ absurd h hn
 
 theorem ascendingRatio_of_gt (S : JustScale 12) {x₀ x₁ : Fin 12} (h : x₁ < x₀) :
     ascendingRatio S x₀ x₁ =
       2 * S.ratio (x₁.val : ZMod 12) / S.ratio (x₀.val : ZMod 12) := by
-  rw [ascendingRatio_def]
+  rw [ascendingRatio_def S]
   exact ite_eq_right (not_le.mpr h)
 
 theorem ascendingRatio_pos (S : JustScale 12) (x₀ x₁ : Fin 12) :
@@ -141,8 +148,7 @@ theorem brefeldTriadModifiedConsonance_def (S : JustScale 12) (t : Triad) :
     brefeldTriadModifiedConsonance S t =
       reducedProd (S.ratio (t.1.2.1.val : ZMod 12) / S.ratio (t.1.1.val : ZMod 12)) *
         reducedProd (S.ratio (t.1.2.2.val : ZMod 12) / S.ratio (t.1.2.1.val : ZMod 12)) *
-        reducedProd (S.ratio (t.1.2.2.val : ZMod 12) / S.ratio (t.1.1.val : ZMod 12)) := by
-  dsimp [brefeldTriadModifiedConsonance]
+        reducedProd (S.ratio (t.1.2.2.val : ZMod 12) / S.ratio (t.1.1.val : ZMod 12)) := by rfl
 
 /-- Brefeld's consonance value of a triad `t ∈ T`, equal to the geometric mean of the consonance
 values of its three pairwise intervals (`chords.tex:266–270`). -/
@@ -150,8 +156,7 @@ noncomputable def brefeldTriadConsonance (S : JustScale 12) (t : Triad) : ℝ :=
   (brefeldTriadModifiedConsonance S t : ℝ) ^ ((1 : ℝ) / 6)
 
 theorem brefeldTriadConsonance_def (S : JustScale 12) (t : Triad) :
-    brefeldTriadConsonance S t = (brefeldTriadModifiedConsonance S t : ℝ) ^ ((1 : ℝ) / 6) := by
-  dsimp [brefeldTriadConsonance]
+    brefeldTriadConsonance S t = (brefeldTriadModifiedConsonance S t : ℝ) ^ ((1 : ℝ) / 6) := by rfl
 
 /-- Brefeld's triad consonance equals the cube root of the product of the three pairwise
 interval consonance values (`chords.tex:267–270`). -/
@@ -264,8 +269,7 @@ theorem brefeldVoicedTriadModifiedConsonance_def (S : JustScale 12)
     brefeldVoicedTriadModifiedConsonance S v =
       reducedProd (ascendingRatio S v.1 v.2.1) *
         reducedProd (ascendingRatio S v.2.1 v.2.2) *
-        reducedProd (ascendingRatio S v.1 v.2.2) := by
-  dsimp [brefeldVoicedTriadModifiedConsonance]
+        reducedProd (ascendingRatio S v.1 v.2.2) := by rfl
 
 theorem brefeldVoicedTriadModifiedConsonance_triad (S : JustScale 12) (t : Triad) :
     brefeldVoicedTriadModifiedConsonance S t.1 = brefeldTriadModifiedConsonance S t := by
@@ -355,12 +359,11 @@ theorem stolzenburgTriadHarmonicity_def (S : JustScale 12) (t : Triad) :
     stolzenburgTriadHarmonicity S t =
       Nat.lcm
         (S.ratio (t.1.2.1.val : ZMod 12) / S.ratio (t.1.1.val : ZMod 12)).den
-        (S.ratio (t.1.2.2.val : ZMod 12) / S.ratio (t.1.1.val : ZMod 12)).den := by
-  dsimp [stolzenburgTriadHarmonicity]
+        (S.ratio (t.1.2.2.val : ZMod 12) / S.ratio (t.1.1.val : ZMod 12)).den := by rfl
 
 theorem stolzenburgTriadHarmonicity_pos (S : JustScale 12) (t : Triad) :
     0 < stolzenburgTriadHarmonicity S t := by
-  rw [stolzenburgTriadHarmonicity_def]
+  rw [stolzenburgTriadHarmonicity_def S]
   exact Nat.lcm_pos (Rat.den_pos _) (Rat.den_pos _)
 
 /-- Stolzenburg's harmonicity for an ascending triad voicing `(x₀, x₁, x₂)` (where notes below
@@ -376,8 +379,7 @@ theorem stolzenburgVoicedTriadHarmonicity_def (S : JustScale 12)
     stolzenburgVoicedTriadHarmonicity S v =
       Nat.lcm
         (ascendingRatio S v.1 v.2.1).den
-        (ascendingRatio S v.1 v.2.2).den := by
-  dsimp [stolzenburgVoicedTriadHarmonicity]
+        (ascendingRatio S v.1 v.2.2).den := by rfl
 
 theorem stolzenburgVoicedTriadHarmonicity_triad (S : JustScale 12) (t : Triad) :
     stolzenburgVoicedTriadHarmonicity S t.1 = stolzenburgTriadHarmonicity S t := by
@@ -426,9 +428,22 @@ private lemma rat_den_of_coprime {a b : ℕ} (ha : 0 < a) (hb : 0 < b) (hcop : N
   have h := den_nat_div_nat ha hb Nat.zero_lt_one Nat.zero_lt_one
   simpa [hcop.gcd_eq_one] using h
 
-/-- The E♭-major triad E♭-G♭-B♭ `(3, 6, 10) ∈ T` (`chords.tex:612–613`). -/
+/-- The true E♭-major triad E♭-G-B♭ `(3, 7, 10) ∈ T`, which is the `+3` translate of the C-major
+triad `(0, 4, 7)` (`chords.tex:612–613` slips `G♭` for `G`). -/
 def eFlatMajorTriad : Triad :=
+  ⟨(3, 7, 10), by decide, by decide⟩
+
+/-- The E♭-minor triad E♭-G♭-B♭ `(3, 6, 10) ∈ T` evaluated in `chords.tex:612–613`. -/
+def eFlatMinorTriad : Triad :=
   ⟨(3, 6, 10), by decide, by decide⟩
+
+/-- `eFlatMajorTriad` `(3, 7, 10)` is the pure `+3` translate of `cMajorRootTriad` `(0, 4, 7)` in
+`\mathbb{Z}_{12}`. -/
+theorem eFlatMajorTriad_is_translate_cMajor :
+    (eFlatMajorTriad.1.1.val : ZMod 12) = (cMajorRootTriad.1.1.val : ZMod 12) + 3 ∧
+      (eFlatMajorTriad.1.2.1.val : ZMod 12) = (cMajorRootTriad.1.2.1.val : ZMod 12) + 3 ∧
+      (eFlatMajorTriad.1.2.2.val : ZMod 12) = (cMajorRootTriad.1.2.2.val : ZMod 12) + 3 := by
+  decide
 
 /-- In Kepler's just scale, the C-major triad C-E-G `(0, 4, 7)` has relative frequencies
 `1/1, 5/4, 3/2`, so its Stolzenburg harmonicity equals `\mathrm{lcm}(1, 4, 2) = 4`
@@ -451,13 +466,36 @@ theorem keplerScale_cMajor_stolzenburgHarmonicity :
   rw [hd1, hd2]
   decide
 
-/-- In Kepler's just scale, the translated major triad E♭-G♭-B♭ `(3, 6, 10)` has relative
-frequencies `1/1, 75/64, 40/27`, so its Stolzenburg harmonicity equals
-`\mathrm{lcm}(1, 64, 27) = 1728` (`chords.tex:612–613`). -/
+/-- In Kepler's just scale, the translated major triad E♭-G-B♭ `(3, 7, 10)` has relative
+frequencies `1/1, 5/4, 40/27`, so its Stolzenburg harmonicity equals
+`\mathrm{lcm}(1, 4, 27) = 108` (`chords.tex:612–613`, corrected from `E♭-G♭-B♭`). -/
 theorem keplerScale_eFlatMajor_stolzenburgHarmonicity :
-    stolzenburgTriadHarmonicity keplerScale eFlatMajorTriad = 1728 := by
+    stolzenburgTriadHarmonicity keplerScale eFlatMajorTriad = 108 := by
   rw [stolzenburgTriadHarmonicity_def]
   dsimp [eFlatMajorTriad]
+  change Nat.lcm
+      (keplerScale.ratio ((7 : Fin 12).val : ZMod 12) /
+        keplerScale.ratio ((3 : Fin 12).val : ZMod 12)).den
+      (keplerScale.ratio ((10 : Fin 12).val : ZMod 12) /
+        keplerScale.ratio ((3 : Fin 12).val : ZMod 12)).den = 108
+  rw [keplerScale_ratio_fin, keplerScale_ratio_fin, keplerScale_ratio_fin]
+  dsimp [keplerRatiosList]
+  have hd1 : ((3 / 2 : ℚ) / (6 / 5)).den = 4 := by
+    rw [show ((3 / 2 : ℚ) / (6 / 5)) = ((5 : ℕ) : ℚ) / ((4 : ℕ) : ℚ) by norm_num,
+      rat_den_of_coprime (by decide) (by decide) (by decide)]
+  have hd2 : ((16 / 9 : ℚ) / (6 / 5)).den = 27 := by
+    rw [show ((16 / 9 : ℚ) / (6 / 5)) = ((40 : ℕ) : ℚ) / ((27 : ℕ) : ℚ) by norm_num,
+      rat_den_of_coprime (by decide) (by decide) (by decide)]
+  rw [hd1, hd2]
+  decide
+
+/-- In Kepler's just scale, the E♭-minor triad E♭-G♭-B♭ `(3, 6, 10)` evaluated in
+`chords.tex:612–613` has relative frequencies `1/1, 75/64, 40/27`, giving Stolzenburg harmonicity
+`\mathrm{lcm}(1, 64, 27) = 1728`. -/
+theorem keplerScale_eFlatMinor_stolzenburgHarmonicity :
+    stolzenburgTriadHarmonicity keplerScale eFlatMinorTriad = 1728 := by
+  rw [stolzenburgTriadHarmonicity_def]
+  dsimp [eFlatMinorTriad]
   change Nat.lcm
       (keplerScale.ratio ((6 : Fin 12).val : ZMod 12) /
         keplerScale.ratio ((3 : Fin 12).val : ZMod 12)).den
@@ -474,7 +512,8 @@ theorem keplerScale_eFlatMajor_stolzenburgHarmonicity :
   rw [hd1, hd2]
   decide
 
-/-- Stolzenburg's harmonicity is not invariant under translation (`chords.tex:296–297, 610–613`). -/
+/-- Stolzenburg's harmonicity is not invariant under pure translation (`4 ≠ 108` between C-major
+`(0, 4, 7)` and its `+3` translate E♭-major `(3, 7, 10)`) (`chords.tex:296–297, 610–613`). -/
 theorem stolzenburg_not_translation_invariant :
     stolzenburgTriadHarmonicity keplerScale cMajorRootTriad ≠
       stolzenburgTriadHarmonicity keplerScale eFlatMajorTriad := by
@@ -925,8 +964,7 @@ def stolzenburgBaseNormHarmonicity (S : JustScale 12) (p : NormalizedTriad) : �
 
 theorem stolzenburgBaseNormHarmonicity_def (S : JustScale 12) (p : NormalizedTriad) :
     stolzenburgBaseNormHarmonicity S p =
-      Nat.lcm (S.ratio (p.1.1.val : ZMod 12)).den (S.ratio (p.1.2.val : ZMod 12)).den := by
-  dsimp [stolzenburgBaseNormHarmonicity]
+      Nat.lcm (S.ratio (p.1.1.val : ZMod 12)).den (S.ratio (p.1.2.val : ZMod 12)).den := by rfl
 
 /-- Embedding of a translation-normalized triad `(a, b) ∈ T_0` as `(0, a, b) ∈ T`. -/
 def NormalizedTriad.toTriad (p : NormalizedTriad) : Triad :=
@@ -961,6 +999,31 @@ theorem keplerScale_baseNorm_values :
   norm_num at hd54 hd32 hd65 hd85
   rw [hd54, hd32, hd65, hd85]
   decide
+
+/-- In the continued fraction scale (used in Table 8, `chords.tex:690`), base-normalized
+Stolzenburg harmonicity assigns `4` to `(4, 7)`, `10` to `(3, 7)`, and `20` to `(4, 8)`. -/
+theorem continuedFractionScale_baseNorm_values :
+    stolzenburgBaseNormHarmonicity continuedFractionScale ⟨(4, 7), by decide, by decide⟩ = 4 ∧
+    stolzenburgBaseNormHarmonicity continuedFractionScale majMinTriadNorm = 10 ∧
+    stolzenburgBaseNormHarmonicity continuedFractionScale augTriadNorm = 20 := by
+  simp only [stolzenburgBaseNormHarmonicity_def, majMinTriadNorm, augTriadNorm,
+    continuedFractionScale_ratio, continuedFractionPairs_def]
+  have hd54 : ((5 : ℕ) / (4 : ℕ) : ℚ).den = 4 :=
+    rat_den_of_coprime (by decide) (by decide) (by decide)
+  have hd32 : ((3 : ℕ) / (2 : ℕ) : ℚ).den = 2 :=
+    rat_den_of_coprime (by decide) (by decide) (by decide)
+  have hd65 : ((6 : ℕ) / (5 : ℕ) : ℚ).den = 5 :=
+    rat_den_of_coprime (by decide) (by decide) (by decide)
+  have hd85 : ((8 : ℕ) / (5 : ℕ) : ℚ).den = 5 :=
+    rat_den_of_coprime (by decide) (by decide) (by decide)
+  norm_num at hd54 hd32 hd65 hd85
+  refine ⟨?_, ?_, ?_⟩
+  · change Nat.lcm ((5 / 4 : ℚ)).den ((3 / 2 : ℚ)).den = 4
+    rw [hd54, hd32]; decide
+  · change Nat.lcm ((6 / 5 : ℚ)).den ((3 / 2 : ℚ)).den = 10
+    rw [hd65, hd32]; decide
+  · change Nat.lcm ((5 / 4 : ℚ)).den ((8 / 5 : ℚ)).den = 20
+    rw [hd54, hd85]; decide
 
 end
 

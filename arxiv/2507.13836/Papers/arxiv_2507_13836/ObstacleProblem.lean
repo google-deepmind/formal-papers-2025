@@ -18,7 +18,9 @@ public import Papers.arxiv_2507_13836.VariationalNewton
 import Mathlib.Analysis.Calculus.ContDiff.Deriv
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.InnerProductSpace.Calculus
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+import Papers.arxiv_2507_13836.IntegralCalculusHelpers
 import TauCeti.Geometry.Manifold.MFDeriv.NormedSpace
 import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 
@@ -26,10 +28,10 @@ import TauCeti.Geometry.Manifold.Riemannian.Sphere.Basic
 # Obstacle Problem for Elastic Geodesics and `S²` Retraction
 
 Formalization under standard Lean axioms of the curved `S²` manifold retraction (Section 3.5 /
-Section 6.1) and the foundational definitions, first variations, north-pole cap specialization,
-and normed `C¹` curve space for Section 6.2 in
-Laura Weigl, Ronny Bergmann, and Anton Schiela, *"Newton's method for nonlinear mappings into
-vector bundles Part II: Application to Variational Problems"* (`arXiv:2507.13836v1`).
+Section 6.1) and the foundational definitions, first variations, and north-pole cap
+specialization on `H1Curve T d = H¹((0, T); ℝ^d)` for Section 6.2 in Laura Weigl, Ronny Bergmann,
+and Anton Schiela, *"Newton's method for nonlinear mappings into vector bundles Part II: Application
+to Variational Problems"* (`arXiv:2507.13836v1`).
 
 ## Main declarations
 
@@ -37,45 +39,47 @@ vector bundles Part II: Application to Variational Problems"* (`arXiv:2507.13836
   `sphereNormRetraction_mvfderiv_mem_sphere`, `sphereManifoldRetraction`,
   `coe_sphereManifoldRetraction`, `isRetraction_sphereManifoldRetraction`,
   `not_isManifoldNewtonDifferentiableAt_sphere_antipodalJump`.
-- **Moreau–Yosida positive-part semismoothness and Section 6.2 obstacle problem**:
+- **Moreau–Yosida positive-part semismoothness and Section 6.2 obstacle problem on `H1Curve`**:
   `posPart`, `posPartNewtonDeriv`, `posPart_mul_posPartNewtonDeriv`,
   `posPart_isNewtonDifferentiableAt`, `isNewtonDifferentiableAt_posPart`,
   `hasDerivAt_half_posPart_sq`, `IsObstacleFeasible`, `obstaclePenaltyEnergy`,
   `obstaclePenaltyEnergy_eq_geodesicDirichletEnergy_of_feasible`, `obstaclePenaltyDeriv`,
   `obstaclePenaltyDeriv_eq_newtonForm`, `hasDerivAt_obstaclePenaltyEnergy`,
   `obstaclePenaltySecondDeriv`, `obstacleCovariantSecondDeriv`.
-- **North-pole spherical cap specialization and `C¹` curve Banach spaces**:
+- **North-pole spherical cap specialization**:
   `northPoleCapConstraint`, `hasFDerivAt_northPoleCapConstraint`, `fderiv_northPoleCapConstraint`,
   `fderiv_fderiv_northPoleCapConstraint`, `obstaclePenaltyDeriv_northPoleCap`,
-  `obstaclePenaltySecondDeriv_northPoleCap`, `c1CurveSubmodule`, `C1Curve`, `c1CurveVal`,
-  `c1CurveVel`, `norm_c1CurveVal_le`, `norm_c1CurveVel_le`, `c1CurveOfContDiff`,
-  `tangentC1CurveSubmodule`, `TangentC1Curve`, `tangentC1CurveOfContDiff`, `extUicc`.
+  `obstaclePenaltySecondDeriv_northPoleCap`.
+- **Normed `C¹` curve space `C1Curve T E` and tangent subspace `TangentC1Curve`**:
+  `c1CurveSubmodule`, `C1Curve`, `c1CurveVal`, `c1CurveVel`, `c1CurveOfContDiff`,
+  `tangentC1CurveSubmodule`, `TangentC1Curve`, `tangentC1CurveOfContDiff`, `extUicc`,
+  `tangentC1Curve_deriv_eq`.
 
 ## Source correspondence
 
 Anchored to `contentMain.tex` (`arXiv:2507.13836v1`):
-- Pointwise normalization retraction `\eqref{eq:pointwiseRetraction}` bridged to abstract manifold
-  retractions (Section 3.5, lines 278–289, and Section 6.1, line 739):
+- Pointwise normalization retraction bridged to abstract manifold retractions (Section 3.5,
+  lines 278–289, and Section 6.1, line 739):
   `sphereManifoldRetraction`, `isRetraction_sphereManifoldRetraction`.
-- Section 6.2 (`\label{sec:ObstacleProblemElasticGeodesics}`, lines 811–905),
-  `\eqref{eq:obstacle_constraint}`, `\eqref{eq:obstacle_penalty}`,
-  `\eqref{eq:NewtonDerivativMax}`, `\eqref{eq:firstderivativeEuclidean}`, and the north-pole
-  spherical cap specialization: `posPart`, `posPartNewtonDeriv`, `isNewtonDifferentiableAt_posPart`,
-  `IsObstacleFeasible`, `obstaclePenaltyEnergy`,
+- Section 6.2 (lines 811–905), Moreau–Yosida obstacle penalization, positive-part Newton derivative,
+  and the north-pole spherical cap specialization: `posPart`, `posPartNewtonDeriv`,
+  `isNewtonDifferentiableAt_posPart`, `IsObstacleFeasible`, `obstaclePenaltyEnergy`,
   `obstaclePenaltyEnergy_eq_geodesicDirichletEnergy_of_feasible`, `obstaclePenaltyDeriv`,
   `hasDerivAt_obstaclePenaltyEnergy`, `obstaclePenaltySecondDeriv`,
   `obstacleCovariantSecondDeriv`, `northPoleCapConstraint`, `obstaclePenaltyDeriv_northPoleCap`,
-  `obstaclePenaltySecondDeriv_northPoleCap` (bounded CLM operators and semismoothness proofs
-  follow in `ObstacleOperators.lean` and `ObstacleSemismooth.lean`).
+  `obstaclePenaltySecondDeriv_northPoleCap` (bounded CLM operators and semismoothness proofs on
+  `H1Curve` follow in `ObstacleOperators.lean` and `ObstacleSemismooth.lean`).
 
 ## Formalization Notes
 
-None.
+- Section 6.2 is formalized directly on the Hilbert Sobolev space `H¹((0, T); ℝ^d)`
+  (`H1Curve T d` from `SobolevCurves.lean`) using the continuous representative `h1CurveExtVal`
+  and weak derivative `h1CurveVel`.
 -/
 
-@[expose] public section
+public section
 
-open Bundle Filter Set
+open Bundle Filter MeasureTheory Set
 open scoped InnerProductSpace Manifold Topology
 
 namespace Papers.arxiv_2507_13836
@@ -117,7 +121,7 @@ theorem sphereManifoldRetraction_def
         (mvfderiv (𝓡 2)
           ((↑) : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → EuclideanSpace ℝ (Fin 3))
           p.proj p.2),
-        sphereNormRetraction_mvfderiv_mem_sphere p⟩ := rfl
+        sphereNormRetraction_mvfderiv_mem_sphere p⟩ := by rfl
 
 /-- Ambient `ℝ³` coercion of `sphereManifoldRetraction`. -/
 @[simp, grind =]
@@ -127,7 +131,7 @@ theorem coe_sphereManifoldRetraction
       sphereNormRetraction (p.proj : EuclideanSpace ℝ (Fin 3))
         (mvfderiv (𝓡 2)
           ((↑) : Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1 → EuclideanSpace ℝ (Fin 3))
-          p.proj p.2) := rfl
+          p.proj p.2) := by rfl
 
 /-- Zero-vector centering property `sphereManifoldRetraction ⟨y, 0⟩ = y` on `S²`. -/
 @[simp]
@@ -188,7 +192,10 @@ theorem isRetraction_sphereManifoldRetraction :
     let f : E2 → S2 := fun w ↦
       retractionAt sphereManifoldRetraction y ((tangentSpaceCastModel (𝓡 2) y).symm w)
     have hf_eq : f = Set.codRestrict g (Metric.sphere (0 : E3) 1) hg_mem := by
-      ext1 w
+      funext w; ext1
+      change ((retractionAt sphereManifoldRetraction y
+        ((tangentSpaceCastModel (𝓡 2) y).symm w) : S2) : E3) = g w
+      rw [retractionAt_apply, coe_sphereManifoldRetraction]
       rfl
     have hg_diff : ContDiff ℝ 1 g := by
       rw [contDiff_iff_contDiffAt]
@@ -205,7 +212,7 @@ theorem isRetraction_sphereManifoldRetraction :
       have hAff : ContDiffAt ℝ 1 (fun w : E2 ↦ (y : E3) + L w) w₀ :=
         (contDiffAt_const (c := (y : E3))).add L.contDiff.contDiffAt
       exact (ContDiffAt.comp w₀ hNormInv hAff).congr_of_eventuallyEq
-        (Eventually.of_forall fun _ ↦ rfl)
+        (Eventually.of_forall fun w ↦ by simp [g, sphereNormRetraction_apply])
     have hf_mdiff : MDifferentiableAt 𝓘(ℝ, E2) (𝓡 2) f 0 := by
       rw [hf_eq]
       exact ((hg_diff.contMDiff).codRestrict_sphere hg_mem 0).mdifferentiableAt one_ne_zero
@@ -223,7 +230,12 @@ theorem isRetraction_sphereManifoldRetraction :
         simpa only [map_zero] using hasFDerivAt_sphereNormRetraction_zero hy1
       exact hR0.comp 0 L.hasFDerivAt
     have hComp_val : mvfderiv 𝓘(ℝ, E2) (ι ∘ f) 0 w₀ = mvfderiv (𝓡 2) ι y v := by
-      have hcomp_eq : ι ∘ f = g := rfl
+      have hcomp_eq : ι ∘ f = g := by
+        funext w
+        change ((retractionAt sphereManifoldRetraction y
+          ((tangentSpaceCastModel (𝓡 2) y).symm w) : S2) : E3) = g w
+        rw [retractionAt_apply, coe_sphereManifoldRetraction]
+        rfl
       rw [hcomp_eq, TauCeti.mvfderiv_eq_fderiv_apply, hg_fderiv.fderiv]
       have hw₀ : NormedSpace.fromTangentSpace (𝕜 := ℝ) (0 : E2) w₀ =
           tangentSpaceCastModel (𝓡 2) y v :=
@@ -237,15 +249,19 @@ theorem isRetraction_sphereManifoldRetraction :
       rw [hLv]
       exact sphereOrthProj_eq_self_of_inner_eq_zero
         (TauCeti.inner_coe_mvfderiv_subtypeVal_sphere y v)
+    have hf0 : f 0 = y := by
+      change retractionAt sphereManifoldRetraction y
+        ((tangentSpaceCastModel (𝓡 2) y).symm 0) = y
+      rw [retractionAt_apply, map_zero, sphereManifoldRetraction_zero]
     have hEq_emb :
-        mvfderiv (𝓡 2) ι y (sphereManifoldRetraction_zero y ▸ mfderiv 𝓘(ℝ, E2) (𝓡 2) f 0 w₀) =
+        mvfderiv (𝓡 2) ι y (hf0 ▸ mfderiv 𝓘(ℝ, E2) (𝓡 2) f 0 w₀) =
           mvfderiv (𝓡 2) ι y v := by
       rw [← hComp_val, ← hChain]
       have hrec : ∀ (z₀ : S2) (hz : z₀ = y) (u₀ : TangentSpace (𝓡 2) z₀),
           mvfderiv (𝓡 2) ι y (hz ▸ u₀) = mvfderiv (𝓡 2) ι z₀ u₀ := by
         rintro _ rfl _
         rfl
-      exact hrec (f 0) (sphereManifoldRetraction_zero y) (mfderiv 𝓘(ℝ, E2) (𝓡 2) f 0 w₀)
+      exact hrec (f 0) hf0 (mfderiv 𝓘(ℝ, E2) (𝓡 2) f 0 w₀)
     exact injective_mvfderiv_subtypeVal_sphere y hEq_emb
 
 /-- **Non-Newton-differentiability via antipodal jump on `S²`:** if `F : ℝ → S²` maps `0` to
@@ -288,7 +304,7 @@ section PosPartSection
 def posPart (x : ℝ) : ℝ := max 0 x
 
 /-- Definitional formula for `posPart`. -/
-theorem posPart_def (x : ℝ) : posPart x = max 0 x := rfl
+theorem posPart_def (x : ℝ) : posPart x = max 0 x := by rfl
 
 /-- Newton derivative `m'(x)` of `posPart`: `0` for `x < 0`, `1` for `x > 0`, and `c` at `0`. -/
 noncomputable def posPartNewtonDeriv (c x : ℝ) : ℝ :=
@@ -296,7 +312,7 @@ noncomputable def posPartNewtonDeriv (c x : ℝ) : ℝ :=
 
 /-- Definitional formula for `posPartNewtonDeriv`. -/
 theorem posPartNewtonDeriv_def (c x : ℝ) :
-    posPartNewtonDeriv c x = if x < 0 then 0 else if 0 < x then 1 else c := rfl
+    posPartNewtonDeriv c x = if x < 0 then 0 else if 0 < x then 1 else c := by rfl
 
 /-- Complementarity identity `m(x) m'(x) = m(x)` for every real `x` and `c`. -/
 theorem posPart_mul_posPartNewtonDeriv (c x : ℝ) :
@@ -374,165 +390,323 @@ theorem hasDerivAt_half_posPart_sq (x : ℝ) :
 
 end PosPartSection
 
-/-! ### Penalized obstacle problem for elastic geodesics -/
+/-! ### Penalized obstacle problem for elastic geodesics on `H1Curve` -/
 
 section ObstacleProblem
 
-/-- Pointwise obstacle feasibility `cᵢ(γ(t)) ≤ 0` for all `t ∈ Set.uIcc 0 T` and `i : Fin l`. -/
-def IsObstacleFeasible {E : Type*} {l : ℕ} (c : Fin l → E → ℝ) (T : ℝ) (γ : ℝ → E) : Prop :=
-  ∀ t ∈ Set.uIcc 0 T, ∀ i : Fin l, c i (γ t) ≤ 0
+private lemma ae_uIoc_of_ae_Ioo_obs {T : ℝ} (hT : 0 < T) {E : Type*} {f g : ℝ → E}
+    (h : f =ᵐ[volume.restrict (Ioo (0 : ℝ) T)] g) :
+    ∀ᵐ t ∂volume, t ∈ Set.uIoc (0 : ℝ) T → f t = g t := by
+  have h' : ∀ᵐ t ∂volume.restrict (Ioo (0 : ℝ) T), f t = g t := h
+  rw [MeasureTheory.ae_restrict_iff' measurableSet_Ioo] at h'
+  rw [Set.uIoc_of_le hT.le]
+  have hNe := MeasureTheory.compl_mem_ae_iff.mpr
+    (MeasureTheory.measure_singleton (μ := volume) T)
+  filter_upwards [h', hNe] with t ht hTne hIoc
+  exact ht ⟨hIoc.1, lt_of_le_of_ne hIoc.2 (by simpa using hTne)⟩
+
+/-- Pointwise obstacle feasibility `cᵢ(γ(t)) ≤ 0` for all `t ∈ Set.Icc 0 T` and `i : Fin l` on
+`γ : H1Curve T d`. -/
+def IsObstacleFeasible {d l : ℕ} (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    {T : ℝ} (hT : 0 < T) (γ : H1Curve T d) : Prop :=
+  ∀ t ∈ Set.Icc (0 : ℝ) T, ∀ i : Fin l, c i (h1CurveExtVal hT γ t) ≤ 0
 
 /-- Definitional formula for `IsObstacleFeasible`. -/
-theorem isObstacleFeasible_def {E : Type*} {l : ℕ} (c : Fin l → E → ℝ) (T : ℝ) (γ : ℝ → E) :
-    IsObstacleFeasible c T γ = (∀ t ∈ Set.uIcc 0 T, ∀ i : Fin l, c i (γ t) ≤ 0) := rfl
+theorem isObstacleFeasible_def {d l : ℕ} (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    {T : ℝ} (hT : 0 < T) (γ : H1Curve T d) :
+    IsObstacleFeasible c hT γ =
+      (∀ t ∈ Set.Icc (0 : ℝ) T, ∀ i : Fin l, c i (h1CurveExtVal hT γ t) ≤ 0) := by rfl
 
 /-- Characterization of `IsObstacleFeasible`. -/
-@[simp, grind =]
-theorem isObstacleFeasible_iff {E : Type*} {l : ℕ} (c : Fin l → E → ℝ) (T : ℝ) (γ : ℝ → E) :
-    IsObstacleFeasible c T γ ↔ ∀ t ∈ Set.uIcc 0 T, ∀ i : Fin l, c i (γ t) ≤ 0 := Iff.rfl
+theorem isObstacleFeasible_iff {d l : ℕ} (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    {T : ℝ} (hT : 0 < T) (γ : H1Curve T d) :
+    IsObstacleFeasible c hT γ ↔
+      ∀ t ∈ Set.Icc (0 : ℝ) T, ∀ i : Fin l, c i (h1CurveExtVal hT γ t) ≤ 0 := by exact Iff.rfl
 
-variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
-
-/-- Penalized obstacle energy `f(γ) = (1/2) ∫₀ᵀ (‖γ'(t)‖² + p ∑ᵢ max(0, cᵢ(γ(t)))²) dt`. -/
-noncomputable def obstaclePenaltyEnergy {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ) (γ : ℝ → E) : ℝ :=
-  (1 / 2 : ℝ) * ∫ t in (0 : ℝ)..T, (‖deriv γ t‖ ^ 2 + p * ∑ i : Fin l, (posPart (c i (γ t))) ^ 2)
+/-- Penalized obstacle energy `f(γ) = (1/2) ∫₀ᵀ (‖γ'(t)‖² + p ∑ᵢ max(0, cᵢ(γ(t)))²) dt` on
+`H1Curve T d`. -/
+noncomputable def obstaclePenaltyEnergy {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ) (γ : H1Curve T d) : ℝ :=
+  (1 / 2 : ℝ) *
+    ∫ t in (0 : ℝ)..T,
+      (‖h1CurveVel γ t‖ ^ 2 + p * ∑ i : Fin l, (posPart (c i (h1CurveExtVal hT γ t))) ^ 2)
 
 /-- Definitional formula for `obstaclePenaltyEnergy`. -/
-theorem obstaclePenaltyEnergy_def {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ) (γ : ℝ → E) :
-    obstaclePenaltyEnergy T p c γ =
+theorem obstaclePenaltyEnergy_def {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ) (γ : H1Curve T d) :
+    obstaclePenaltyEnergy hT p c γ =
       (1 / 2 : ℝ) *
-        ∫ t in (0 : ℝ)..T, (‖deriv γ t‖ ^ 2 + p * ∑ i : Fin l, (posPart (c i (γ t))) ^ 2) := rfl
+        ∫ t in (0 : ℝ)..T,
+          (‖h1CurveVel γ t‖ ^ 2 +
+            p * ∑ i : Fin l, (posPart (c i (h1CurveExtVal hT γ t))) ^ 2) := by rfl
 
-/-- On any obstacle-feasible curve `γ`, the Moreau–Yosida penalty vanishes identically and
+/-- On any obstacle-feasible `H¹` curve `γ`, the Moreau–Yosida penalty vanishes identically and
 `obstaclePenaltyEnergy` reduces to `geodesicDirichletEnergy`. -/
-theorem obstaclePenaltyEnergy_eq_geodesicDirichletEnergy_of_feasible {l : ℕ} {T p : ℝ}
-    {c : Fin l → E → ℝ} {γ : ℝ → E} (hfeas : IsObstacleFeasible c T γ) :
-    obstaclePenaltyEnergy T p c γ = geodesicDirichletEnergy T γ := by
+theorem obstaclePenaltyEnergy_eq_geodesicDirichletEnergy_of_feasible {l : ℕ} {T : ℝ} (hT : 0 < T)
+    {p : ℝ} {d : ℕ} {c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ} {γ : H1Curve T d}
+    (hfeas : IsObstacleFeasible c hT γ) :
+    obstaclePenaltyEnergy hT p c γ = geodesicDirichletEnergy hT γ := by
   rw [obstaclePenaltyEnergy_def, geodesicDirichletEnergy_def]
   congr 1
   refine intervalIntegral.integral_congr fun t ht ↦ ?_
-  have hsum : (∑ i : Fin l, (posPart (c i (γ t))) ^ 2) = 0 :=
-    Finset.sum_eq_zero fun i _ ↦ by simp [posPart_def, max_eq_left (hfeas t ht i)]
+  have ht' : t ∈ Set.Icc (0 : ℝ) T := by rwa [Set.uIcc_of_le hT.le] at ht
+  have hsum : (∑ i : Fin l, (posPart (c i (h1CurveExtVal hT γ t))) ^ 2) = 0 :=
+    Finset.sum_eq_zero fun i _ ↦ by simp [posPart_def, max_eq_left (hfeas t ht' i)]
   rw [hsum, mul_zero, add_zero]
 
-/-- First derivative of the penalized obstacle energy `f'(γ)φ`. -/
-noncomputable def obstaclePenaltyDeriv {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ)
-    (c' : Fin l → E → StrongDual ℝ E) (γ φ : ℝ → E) : ℝ :=
+/-- First derivative of the penalized obstacle energy `f'(γ)φ` on `H1Curve T d`. -/
+noncomputable def obstaclePenaltyDeriv {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    (c' : Fin l → EuclideanSpace ℝ (Fin d) → StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (γ φ : H1Curve T d) : ℝ :=
   ∫ t in (0 : ℝ)..T,
-    (⟪deriv γ t, deriv φ t⟫_ℝ + p * ∑ i : Fin l, posPart (c i (γ t)) * c' i (γ t) (φ t))
+    (⟪h1CurveVel γ t, h1CurveVel φ t⟫_ℝ +
+      p * ∑ i : Fin l,
+        posPart (c i (h1CurveExtVal hT γ t)) *
+          c' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT φ t))
 
 /-- Definitional formula for `obstaclePenaltyDeriv`. -/
-theorem obstaclePenaltyDeriv_def {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ)
-    (c' : Fin l → E → StrongDual ℝ E) (γ φ : ℝ → E) :
-    obstaclePenaltyDeriv T p c c' γ φ =
+theorem obstaclePenaltyDeriv_def {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    (c' : Fin l → EuclideanSpace ℝ (Fin d) → StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (γ φ : H1Curve T d) :
+    obstaclePenaltyDeriv hT p c c' γ φ =
       ∫ t in (0 : ℝ)..T,
-        (⟪deriv γ t, deriv φ t⟫_ℝ +
-          p * ∑ i : Fin l, posPart (c i (γ t)) * c' i (γ t) (φ t)) := rfl
+        (⟪h1CurveVel γ t, h1CurveVel φ t⟫_ℝ +
+          p * ∑ i : Fin l,
+            posPart (c i (h1CurveExtVal hT γ t)) *
+              c' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT φ t)) := by rfl
 
 /-- Equivalence between the unreduced Newton-derivative form of `f'(γ)φ` and
 `obstaclePenaltyDeriv` via `m(x) m'(x) = m(x)`. -/
-theorem obstaclePenaltyDeriv_eq_newtonForm {l : ℕ} (T p s : ℝ) (c : Fin l → E → ℝ)
-    (c' : Fin l → E → StrongDual ℝ E) (γ φ : ℝ → E) :
-    (∫ t in (0 : ℝ)..T, (⟪deriv γ t, deriv φ t⟫_ℝ +
+theorem obstaclePenaltyDeriv_eq_newtonForm {l : ℕ} {T : ℝ} (hT : 0 < T) (p s : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    (c' : Fin l → EuclideanSpace ℝ (Fin d) → StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (γ φ : H1Curve T d) :
+    (∫ t in (0 : ℝ)..T, (⟪h1CurveVel γ t, h1CurveVel φ t⟫_ℝ +
         p * ∑ i : Fin l,
-          posPart (c i (γ t)) * posPartNewtonDeriv s (c i (γ t)) * c' i (γ t) (φ t))) =
-      obstaclePenaltyDeriv T p c c' γ φ := by
+          posPart (c i (h1CurveExtVal hT γ t)) *
+            posPartNewtonDeriv s (c i (h1CurveExtVal hT γ t)) *
+            c' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT φ t))) =
+      obstaclePenaltyDeriv hT p c c' γ φ := by
   simp only [obstaclePenaltyDeriv_def, posPart_mul_posPartNewtonDeriv]
 
-/-- Exact directional derivative of `obstaclePenaltyEnergy` in direction `φ`. -/
-theorem hasDerivAt_obstaclePenaltyEnergy {l : ℕ} {T p : ℝ}
-    {c : Fin l → E → ℝ} {γ φ : ℝ → E}
-    (hc : ∀ i, ContDiff ℝ 1 (c i)) (hγ : ContDiff ℝ 1 γ) (hφ : ContDiff ℝ 1 φ) :
-    HasDerivAt (fun ε ↦ obstaclePenaltyEnergy T p c (fun t ↦ γ t + ε • φ t))
-      (obstaclePenaltyDeriv T p c (fun i x ↦ fderiv ℝ (c i) x) γ φ) (0 : ℝ) := by
+/-- Exact directional derivative of `obstaclePenaltyEnergy` in direction `φ` on `H1Curve T d`. -/
+theorem hasDerivAt_obstaclePenaltyEnergy {l : ℕ} {T : ℝ} (hT : 0 < T) {p : ℝ} {d : ℕ}
+    {c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ} (hc : ∀ i, ContDiff ℝ 1 (c i))
+    (γ φ : H1Curve T d) :
+    HasDerivAt (fun ε ↦ obstaclePenaltyEnergy hT p c (γ + ε • φ))
+      (obstaclePenaltyDeriv hT p c (fun i x ↦ fderiv ℝ (c i) x) γ φ) (0 : ℝ) := by
+  let E := EuclideanSpace ℝ (Fin d)
+  let x : ℝ → ℝ → E := fun ε t ↦ h1CurveExtVal hT γ t + ε • h1CurveExtVal hT φ t
+  let v : ℝ → ℝ → E := fun ε t ↦ h1CurveVel γ t + ε • h1CurveVel φ t
   let G : ℝ → ℝ → ℝ := fun ε t ↦
-    (1 / 2 : ℝ) * ‖deriv γ t + ε • deriv φ t‖ ^ 2 +
-      p * ∑ i : Fin l, (1 / 2 : ℝ) * (posPart (c i (γ t + ε • φ t))) ^ 2
+    (1 / 2 : ℝ) * ‖v ε t‖ ^ 2 +
+      p * ∑ i : Fin l, (1 / 2 : ℝ) * (posPart (c i (x ε t))) ^ 2
   let G' : ℝ → ℝ → ℝ := fun ε t ↦
-    ⟪deriv γ t + ε • deriv φ t, deriv φ t⟫_ℝ +
-      p * ∑ i : Fin l, posPart (c i (γ t + ε • φ t)) * fderiv ℝ (c i) (γ t + ε • φ t) (φ t)
+    ⟪v ε t, h1CurveVel φ t⟫_ℝ +
+      p * ∑ i : Fin l, posPart (c i (x ε t)) * fderiv ℝ (c i) (x ε t) (h1CurveExtVal hT φ t)
+  have hx_cont : Continuous (fun q : ℝ × ℝ ↦ x q.1 q.2) :=
+    (continuous_h1CurveExtVal hT γ).comp continuous_snd |>.add
+      (continuous_fst.smul ((continuous_h1CurveExtVal hT φ).comp continuous_snd))
+  have hx_comp : IsCompact (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) T) :=
+    isCompact_Icc.prod isCompact_Icc
   have hPosCont : Continuous posPart := continuous_const.max continuous_id
-  have hcCurveCont : Continuous (fun q : ℝ × ℝ ↦ γ q.2 + q.1 • φ q.2) :=
-    (hγ.continuous.comp continuous_snd).add
-      (continuous_fst.smul (hφ.continuous.comp continuous_snd))
-  have hdcCont : Continuous (fun q : ℝ × ℝ ↦ deriv γ q.2 + q.1 • deriv φ q.2) :=
-    ((hγ.continuous_deriv le_rfl).comp continuous_snd).add
-      (continuous_fst.smul ((hφ.continuous_deriv le_rfl).comp continuous_snd))
-  have hIntDeriv :=
-    hasDerivAt_intervalIntegral_of_continuous (a := 0) (b := T) (G := G) (G' := G')
-      ((continuous_const.mul (hdcCont.norm.pow 2)).add
-        (continuous_const.mul (continuous_finsetSum Finset.univ fun i _ ↦
-          continuous_const.mul ((hPosCont.comp ((hc i).continuous.comp hcCurveCont)).pow 2))))
-      ((hdcCont.inner ((hφ.continuous_deriv le_rfl).comp continuous_snd)).add
-        (continuous_const.mul (continuous_finsetSum Finset.univ fun i _ ↦
-          (hPosCont.comp ((hc i).continuous.comp hcCurveCont)).mul
-            ((((hc i).continuous_fderiv one_ne_zero).comp hcCurveCont).clm_apply
-              (hφ.continuous.comp continuous_snd)))))
-      (fun ε t ↦ by
-        have hTerm1 : HasDerivAt (fun x ↦ (1 / 2 : ℝ) * ‖deriv γ t + x • deriv φ t‖ ^ 2)
-            ⟪deriv γ t + ε • deriv φ t, deriv φ t⟫_ℝ ε := by
-          convert ((hasDerivAt_const_add_smul (deriv γ t) (deriv φ t) ε).norm_sq).const_mul
-            (1 / 2 : ℝ) using 1
-          ring
-        have hTerm2 : HasDerivAt
-            (fun x ↦ p * ∑ i : Fin l, (1 / 2 : ℝ) * (posPart (c i (γ t + x • φ t))) ^ 2)
-            (p * ∑ i : Fin l,
-              posPart (c i (γ t + ε • φ t)) * fderiv ℝ (c i) (γ t + ε • φ t) (φ t)) ε :=
-          HasDerivAt.const_mul p (HasDerivAt.fun_sum fun i _ ↦
-            (hasDerivAt_half_posPart_sq _).comp ε
-              (((hc i).differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt ε
-                (hasDerivAt_const_add_smul (γ t) (φ t) ε)))
-        exact hTerm1.fun_add hTerm2)
-  have hFunEq : (fun ε ↦ obstaclePenaltyEnergy T p c (fun t ↦ γ t + ε • φ t)) =
+  have hMC_exists : ∀ i : Fin l, ∃ M : ℝ, 0 ≤ M ∧
+      ∀ q ∈ Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) T, |posPart (c i (x q.1 q.2))| ≤ M := fun i ↦ by
+    obtain ⟨M, hM⟩ := hx_comp.exists_bound_of_continuousOn
+      ((hPosCont.comp (hc i).continuous).comp hx_cont).continuousOn
+    exact ⟨M, (norm_nonneg _).trans (hM (0, 0) ⟨⟨by norm_num, by norm_num⟩,
+      left_mem_Icc.mpr hT.le⟩), fun q hq ↦ by simpa [Real.norm_eq_abs] using hM q hq⟩
+  have hMDC_exists : ∀ i : Fin l, ∃ M : ℝ, 0 ≤ M ∧
+      ∀ q ∈ Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) T, ‖fderiv ℝ (c i) (x q.1 q.2)‖ ≤ M :=
+    fun i ↦ by
+      obtain ⟨M, hM⟩ := hx_comp.exists_bound_of_continuousOn
+        (((hc i).continuous_fderiv one_ne_zero).comp hx_cont).continuousOn
+      exact ⟨M, (norm_nonneg _).trans (hM (0, 0) ⟨⟨by norm_num, by norm_num⟩,
+        left_mem_Icc.mpr hT.le⟩), hM⟩
+  choose MC hMC_nn hMC using hMC_exists
+  choose MDC hMDC_nn hMDC using hMDC_exists
+  let Kφ : ℝ := TauCeti.sobolevIntervalConst T * ‖φ‖
+  have hKφ_nn : 0 ≤ Kφ := mul_nonneg (TauCeti.sobolevIntervalConst_nonneg T) (norm_nonneg _)
+  have hφ0_bd := norm_h1CurveExtVal_le hT φ
+  let S : ℝ → ℝ := fun t ↦ ‖h1CurveVel γ t‖ + ‖h1CurveVel φ t‖ + 1
+  let Ktot : ℝ := 1 + |p| * ∑ i : Fin l, MC i * MDC i * Kφ
+  have hSum_nn : 0 ≤ |p| * ∑ i : Fin l, MC i * MDC i * Kφ := mul_nonneg (abs_nonneg p)
+    (Finset.sum_nonneg fun i _ ↦ mul_nonneg (mul_nonneg (hMC_nn i) (hMDC_nn i)) hKφ_nn)
+  have hKtot_nn : 0 ≤ Ktot := add_nonneg zero_le_one hSum_nn
+  let μ0 : Measure ℝ := volume.restrict (Ioo (0 : ℝ) T)
+  have hγ_m : AEStronglyMeasurable (h1CurveVel γ) μ0 := (memLp_h1CurveVel γ).aestronglyMeasurable
+  have hφ_m : AEStronglyMeasurable (h1CurveVel φ) μ0 := (memLp_h1CurveVel φ).aestronglyMeasurable
+  have hS_mem : MemLp S 2 μ0 := by
+    have : IsFiniteMeasure μ0 := ⟨by simp [μ0]⟩
+    exact ((memLp_h1CurveVel γ).norm.add (memLp_h1CurveVel φ).norm).add (memLp_const 1)
+  have hBi : IntervalIntegrable (fun t ↦ Ktot * S t ^ 2) volume 0 T := by
+    rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hT.le]
+    exact IntegrableOn.congr_set_ae ((hS_mem.integrable_sq).const_mul Ktot) Ioo_ae_eq_Ioc.symm
+  have hxε_cont : ∀ ε : ℝ, Continuous (x ε) := fun ε ↦
+    (continuous_h1CurveExtVal hT γ).add
+      ((continuous_const (y := ε)).smul (continuous_h1CurveExtVal hT φ))
+  have hG_aesm : ∀ ε : ℝ, AEStronglyMeasurable (G ε) μ0 := fun ε ↦ by
+    have hpen : Continuous (fun t ↦ p * ∑ i : Fin l, (1 / 2 : ℝ) * (posPart (c i (x ε t))) ^ 2) :=
+      continuous_const.mul (continuous_finsetSum Finset.univ fun i _ ↦
+        continuous_const.mul ((hPosCont.comp ((hc i).continuous.comp (hxε_cont ε))).pow 2))
+    exact (((hγ_m.add (hφ_m.const_smul ε)).norm.pow 2).const_mul (1 / 2 : ℝ)).add
+      (hpen.aestronglyMeasurable (μ := μ0))
+  have hGm : ∀ ε ∈ Metric.ball (0 : ℝ) 1,
+      AEStronglyMeasurable (G ε) (volume.restrict (Set.uIoc 0 T)) := fun ε _ ↦ by
+    rw [Set.uIoc_of_le hT.le, ← Measure.restrict_congr_set Ioo_ae_eq_Ioc]; exact hG_aesm ε
+  have hGi : IntervalIntegrable (G 0) volume 0 T := by
+    have h1 : IntervalIntegrable (fun t ↦ (1 / 2 : ℝ) * ‖h1CurveVel γ t‖ ^ 2) volume 0 T :=
+      (intervalIntegrable_norm_h1CurveVel_sq hT.le γ).const_mul (1 / 2 : ℝ)
+    have h2 : IntervalIntegrable
+        (fun t ↦ p * ∑ i : Fin l, (1 / 2 : ℝ) * (posPart (c i (x 0 t))) ^ 2) volume 0 T :=
+      (continuous_const.mul (continuous_finsetSum Finset.univ fun i _ ↦
+        continuous_const.mul ((hPosCont.comp
+          ((hc i).continuous.comp (hxε_cont 0))).pow 2))).continuousOn.intervalIntegrable
+    exact (h1.add h2).congr fun t _ ↦ by simp [G, v]
+  have hG'm : AEStronglyMeasurable (G' 0) (volume.restrict (Set.uIoc 0 T)) := by
+    rw [Set.uIoc_of_le hT.le, ← Measure.restrict_congr_set Ioo_ae_eq_Ioc]
+    have hpen : Continuous (fun t ↦ p * ∑ i : Fin l,
+        posPart (c i (x 0 t)) * fderiv ℝ (c i) (x 0 t) (h1CurveExtVal hT φ t)) :=
+      continuous_const.mul (continuous_finsetSum Finset.univ fun i _ ↦
+        (hPosCont.comp ((hc i).continuous.comp (hxε_cont 0))).mul
+          ((((hc i).continuous_fderiv one_ne_zero).comp (hxε_cont 0)).clm_apply
+            (continuous_h1CurveExtVal hT φ)))
+    have hT1 : AEStronglyMeasurable (fun t ↦ ⟪v 0 t, h1CurveVel φ t⟫_ℝ) μ0 :=
+      (hγ_m.add (hφ_m.const_smul (0 : ℝ))).inner (𝕜 := ℝ) hφ_m
+    exact hT1.add (hpen.aestronglyMeasurable (μ := μ0))
+  have hbound : ∀ᵐ t ∂volume, t ∈ Set.uIoc 0 T →
+      ∀ ε ∈ Metric.ball (0 : ℝ) 1, ‖G' ε t‖ ≤ Ktot * S t ^ 2 :=
+    Eventually.of_forall fun t ht ε hε ↦ by
+      rw [Set.uIoc_of_le hT.le] at ht; rw [Metric.mem_ball, Real.dist_eq, sub_zero, abs_lt] at hε
+      have hq : (ε, t) ∈ Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (0 : ℝ) T :=
+        ⟨⟨hε.1.le, hε.2.le⟩, Set.Ioc_subset_Icc_self ht⟩
+      have hS1 : (1 : ℝ) ≤ S t := by
+        dsimp only [S]; linarith [norm_nonneg (h1CurveVel γ t), norm_nonneg (h1CurveVel φ t)]
+      have hS0 : 0 ≤ S t := zero_le_one.trans hS1
+      have hSsq : (1 : ℝ) ≤ S t ^ 2 := one_le_pow₀ hS1
+      have hv_bd : ‖v ε t‖ ≤ S t := by
+        have h1 : ‖ε • h1CurveVel φ t‖ ≤ ‖h1CurveVel φ t‖ := by
+          rw [norm_smul, Real.norm_eq_abs]
+          exact mul_le_of_le_one_left (norm_nonneg _) (abs_le.mpr ⟨hε.1.le, hε.2.le⟩)
+        have htri :=
+          (norm_add_le (h1CurveVel γ t) (ε • h1CurveVel φ t)).trans (add_le_add le_rfl h1)
+        dsimp only [S]; linarith
+      have hφ_bd : ‖h1CurveVel φ t‖ ≤ S t := by
+        dsimp only [S]; linarith [norm_nonneg (h1CurveVel γ t)]
+      have hTerm1 : |⟪v ε t, h1CurveVel φ t⟫_ℝ| ≤ 1 * S t ^ 2 :=
+        (abs_real_inner_le_norm _ _).trans
+          ((mul_le_mul hv_bd hφ_bd (norm_nonneg _) hS0).trans_eq (by ring))
+      have hTerm2 : |p * ∑ i : Fin l, posPart (c i (x ε t)) *
+            fderiv ℝ (c i) (x ε t) (h1CurveExtVal hT φ t)| ≤
+          (|p| * ∑ i : Fin l, MC i * MDC i * Kφ) * S t ^ 2 := by
+        have hsum : ∑ i : Fin l, |posPart (c i (x ε t)) *
+              fderiv ℝ (c i) (x ε t) (h1CurveExtVal hT φ t)| ≤
+            ∑ i : Fin l, MC i * MDC i * Kφ := by
+          refine Finset.sum_le_sum fun i _ ↦ ?_
+          rw [abs_mul, ← Real.norm_eq_abs (fderiv ℝ (c i) _ _)]
+          have hfi := (ContinuousLinearMap.le_opNorm (fderiv ℝ (c i) (x ε t))
+            (h1CurveExtVal hT φ t)).trans
+            (mul_le_mul (hMDC i (ε, t) hq) (hφ0_bd t) (norm_nonneg _) (hMDC_nn i))
+          exact mul_le_mul (hMC i (ε, t) hq) hfi (norm_nonneg _) (hMC_nn i) |>.trans_eq (by ring)
+        have hmul : |p * ∑ i : Fin l, posPart (c i (x ε t)) *
+              fderiv ℝ (c i) (x ε t) (h1CurveExtVal hT φ t)| ≤
+            |p| * ∑ i : Fin l, MC i * MDC i * Kφ := by
+          rw [abs_mul]
+          exact mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans hsum)
+            (abs_nonneg p)
+        exact hmul.trans (le_mul_of_one_le_right hSum_nn hSsq)
+      rw [Real.norm_eq_abs]; dsimp only [G', Ktot]
+      exact (abs_add_le _ _).trans ((add_le_add hTerm1 hTerm2).trans_eq (by ring))
+  have hderiv : ∀ᵐ t ∂volume, t ∈ Set.uIoc 0 T →
+      ∀ ε ∈ Metric.ball (0 : ℝ) 1, HasDerivAt (fun y ↦ G y t) (G' ε t) ε :=
+    Eventually.of_forall fun t _ ε _ ↦ by
+      have hTerm1 : HasDerivAt (fun y ↦ (1 / 2 : ℝ) * ‖h1CurveVel γ t + y • h1CurveVel φ t‖ ^ 2)
+          ⟪v ε t, h1CurveVel φ t⟫_ℝ ε := by
+        convert ((hasDerivAt_const_add_smul (h1CurveVel γ t) (h1CurveVel φ t) ε).norm_sq).const_mul
+          (1 / 2 : ℝ) using 1
+        ring
+      have hTerm2 : HasDerivAt
+          (fun y ↦ p * ∑ i : Fin l, (1 / 2 : ℝ) * (posPart (c i (x y t))) ^ 2)
+          (p * ∑ i : Fin l,
+            posPart (c i (x ε t)) * fderiv ℝ (c i) (x ε t) (h1CurveExtVal hT φ t)) ε :=
+        HasDerivAt.const_mul p (HasDerivAt.fun_sum fun i _ ↦
+          (hasDerivAt_half_posPart_sq _).comp ε
+            (((hc i).differentiable one_ne_zero _).hasFDerivAt.comp_hasDerivAt ε
+              (hasDerivAt_const_add_smul (h1CurveExtVal hT γ t) (h1CurveExtVal hT φ t) ε)))
+      exact hTerm1.fun_add hTerm2
+  have hIntDeriv := hasDerivAt_intervalIntegral_of_dominated_ae hGm hGi hG'm hbound hBi hderiv
+  have hFunEq : (fun ε ↦ obstaclePenaltyEnergy hT p c (γ + ε • φ)) =
       fun ε ↦ ∫ t in (0 : ℝ)..T, G ε t := by
-    ext ε
-    rw [obstaclePenaltyEnergy_def, ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun t _ ↦ ?_
-    have hcd : deriv (fun s ↦ γ s + ε • φ s) t = deriv γ t + ε • deriv φ t :=
-      ((hγ.differentiable one_ne_zero t).hasDerivAt.fun_add
-        ((hφ.differentiable one_ne_zero t).hasDerivAt.const_smul ε)).deriv
-    rw [hcd]
-    simp only [G]
+    ext ε; rw [obstaclePenaltyEnergy_def, ← intervalIntegral.integral_const_mul]
+    refine intervalIntegral.integral_congr_ae ?_
+    have hvel := (h1CurveVel_add γ (ε • φ)).trans (EventuallyEq.rfl.add (h1CurveVel_smul ε φ))
+    filter_upwards [ae_uIoc_of_ae_Ioo_obs hT hvel] with t ht htmem
+    have hteq := ht htmem; simp only [Pi.add_apply] at hteq
+    dsimp only [G, v, x]
+    rw [hteq, h1CurveExtVal_add, h1CurveExtVal_smul]
     rw [mul_add, ← mul_assoc, mul_comm (1 / 2 : ℝ) p, mul_assoc, Finset.mul_sum]
-  rw [hFunEq]
-  simpa [G', obstaclePenaltyDeriv_def] using hIntDeriv
+  rw [hFunEq]; simpa [G', x, v, obstaclePenaltyDeriv_def] using hIntDeriv
 
-/-- Ambient Euclidean Newton second derivative `f''_{\mathbb{R}^d}(γ)δγ φ`. -/
-noncomputable def obstaclePenaltySecondDeriv {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ)
-    (c' : Fin l → E → StrongDual ℝ E) (c'' : Fin l → E → E →L[ℝ] StrongDual ℝ E)
-    (s : ℝ) (γ δγ φ : ℝ → E) : ℝ :=
+/-- Ambient Euclidean Newton second derivative `f''_{\mathbb{R}^d}(γ)δγ φ` on `H1Curve T d`. -/
+noncomputable def obstaclePenaltySecondDeriv {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    (c' : Fin l → EuclideanSpace ℝ (Fin d) → StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (c'' : Fin l → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) →L[ℝ] StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (s : ℝ) (γ δγ φ : H1Curve T d) : ℝ :=
   ∫ t in (0 : ℝ)..T,
-    (⟪deriv δγ t, deriv φ t⟫_ℝ +
+    (⟪h1CurveVel δγ t, h1CurveVel φ t⟫_ℝ +
       p * ∑ i : Fin l,
-        posPartNewtonDeriv s (c i (γ t)) * (c' i (γ t) (δγ t)) * (c' i (γ t) (φ t)) +
-      p * ∑ i : Fin l, posPart (c i (γ t)) * c'' i (γ t) (δγ t) (φ t))
+        posPartNewtonDeriv s (c i (h1CurveExtVal hT γ t)) *
+          (c' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT δγ t)) *
+          (c' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT φ t)) +
+      p * ∑ i : Fin l, posPart (c i (h1CurveExtVal hT γ t)) *
+        c'' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT δγ t) (h1CurveExtVal hT φ t))
 
 /-- Definitional formula for `obstaclePenaltySecondDeriv`. -/
-theorem obstaclePenaltySecondDeriv_def {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ)
-    (c' : Fin l → E → StrongDual ℝ E) (c'' : Fin l → E → E →L[ℝ] StrongDual ℝ E)
-    (s : ℝ) (γ δγ φ : ℝ → E) :
-    obstaclePenaltySecondDeriv T p c c' c'' s γ δγ φ =
+theorem obstaclePenaltySecondDeriv_def {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    (c' : Fin l → EuclideanSpace ℝ (Fin d) → StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (c'' : Fin l → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) →L[ℝ] StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (s : ℝ) (γ δγ φ : H1Curve T d) :
+    obstaclePenaltySecondDeriv hT p c c' c'' s γ δγ φ =
       ∫ t in (0 : ℝ)..T,
-        (⟪deriv δγ t, deriv φ t⟫_ℝ +
+        (⟪h1CurveVel δγ t, h1CurveVel φ t⟫_ℝ +
           p * ∑ i : Fin l,
-            posPartNewtonDeriv s (c i (γ t)) * (c' i (γ t) (δγ t)) * (c' i (γ t) (φ t)) +
-          p * ∑ i : Fin l, posPart (c i (γ t)) * c'' i (γ t) (δγ t) (φ t)) := rfl
+            posPartNewtonDeriv s (c i (h1CurveExtVal hT γ t)) *
+              (c' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT δγ t)) *
+              (c' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT φ t)) +
+          p * ∑ i : Fin l, posPart (c i (h1CurveExtVal hT γ t)) *
+            c'' i (h1CurveExtVal hT γ t) (h1CurveExtVal hT δγ t) (h1CurveExtVal hT φ t)) := by rfl
 
 /-- Covariant Newton second derivative `Q^*_{f'(γ)} ∘ f''(γ)δγ φ = f''_{\mathbb{R}^d}(γ)δγ φ +
-f'(γ)(P'(γ)δγ φ)` for the obstacle problem on an embedded submanifold. -/
-noncomputable def obstacleCovariantSecondDeriv {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ)
-    (c' : Fin l → E → StrongDual ℝ E) (c'' : Fin l → E → E →L[ℝ] StrongDual ℝ E)
-    (P' : E → E →L[ℝ] E →L[ℝ] E) (s : ℝ) (γ δγ φ : ℝ → E) : ℝ :=
-  obstaclePenaltySecondDeriv T p c c' c'' s γ δγ φ +
-    obstaclePenaltyDeriv T p c c' γ (fun t ↦ P' (γ t) (δγ t) (φ t))
+f'(γ)(P'(γ)δγ φ)` for the obstacle problem on `H1Curve T d`. -/
+noncomputable def obstacleCovariantSecondDeriv {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    (c' : Fin l → EuclideanSpace ℝ (Fin d) → StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (c'' : Fin l → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) →L[ℝ] StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (P' : EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    (hP' : ContDiff ℝ 1 P') (s : ℝ) (γ δγ φ : H1Curve T d) : ℝ :=
+  obstaclePenaltySecondDeriv hT p c c' c'' s γ δγ φ +
+    obstaclePenaltyDeriv hT p c c' γ (bilinearEvalH1Curve hT P' hP' γ δγ φ)
 
 /-- Definitional formula for `obstacleCovariantSecondDeriv`. -/
-theorem obstacleCovariantSecondDeriv_def {l : ℕ} (T p : ℝ) (c : Fin l → E → ℝ)
-    (c' : Fin l → E → StrongDual ℝ E) (c'' : Fin l → E → E →L[ℝ] StrongDual ℝ E)
-    (P' : E → E →L[ℝ] E →L[ℝ] E) (s : ℝ) (γ δγ φ : ℝ → E) :
-    obstacleCovariantSecondDeriv T p c c' c'' P' s γ δγ φ =
-      obstaclePenaltySecondDeriv T p c c' c'' s γ δγ φ +
-        obstaclePenaltyDeriv T p c c' γ (fun t ↦ P' (γ t) (δγ t) (φ t)) := rfl
+theorem obstacleCovariantSecondDeriv_def {l : ℕ} {T : ℝ} (hT : 0 < T) (p : ℝ) {d : ℕ}
+    (c : Fin l → EuclideanSpace ℝ (Fin d) → ℝ)
+    (c' : Fin l → EuclideanSpace ℝ (Fin d) → StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (c'' : Fin l → EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) →L[ℝ] StrongDual ℝ (EuclideanSpace ℝ (Fin d)))
+    (P' : EuclideanSpace ℝ (Fin d) →
+      EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d) →L[ℝ] EuclideanSpace ℝ (Fin d))
+    (hP' : ContDiff ℝ 1 P') (s : ℝ) (γ δγ φ : H1Curve T d) :
+    obstacleCovariantSecondDeriv hT p c c' c'' P' hP' s γ δγ φ =
+      obstaclePenaltySecondDeriv hT p c c' c'' s γ δγ φ +
+        obstaclePenaltyDeriv hT p c c' γ (bilinearEvalH1Curve hT P' hP' γ δγ φ) := by rfl
 
 end ObstacleProblem
 
@@ -545,7 +719,7 @@ def northPoleCapConstraint (hRef : ℝ) (y : EuclideanSpace ℝ (Fin 3)) : ℝ :
 
 /-- Definitional formula for `northPoleCapConstraint`. -/
 theorem northPoleCapConstraint_def (hRef : ℝ) (y : EuclideanSpace ℝ (Fin 3)) :
-    northPoleCapConstraint hRef y = y 2 - 1 + hRef := rfl
+    northPoleCapConstraint hRef y = y 2 - 1 + hRef := by rfl
 
 /-- Exact Fréchet derivative `c'(y) = (0, 0, 1)` of `northPoleCapConstraint`. -/
 theorem hasFDerivAt_northPoleCapConstraint (hRef : ℝ) (y : EuclideanSpace ℝ (Fin 3)) :
@@ -577,35 +751,66 @@ theorem fderiv_fderiv_northPoleCapConstraint (hRef : ℝ) (y : EuclideanSpace �
   rw [hConst]
   simp
 
-/-- Specialization of `obstaclePenaltyDeriv` to `northPoleCapConstraint`. -/
-theorem obstaclePenaltyDeriv_northPoleCap (T p hRef : ℝ)
-    (γ φ : ℝ → EuclideanSpace ℝ (Fin 3)) :
-    obstaclePenaltyDeriv T p (fun _ : Fin 1 ↦ northPoleCapConstraint hRef)
+/-- Specialization of `obstaclePenaltyDeriv` to `northPoleCapConstraint` on `H1Curve T 3`. -/
+theorem obstaclePenaltyDeriv_northPoleCap {T : ℝ} (hT : 0 < T) (p hRef : ℝ)
+    (γ φ : H1Curve T 3) :
+    obstaclePenaltyDeriv hT p (fun _ : Fin 1 ↦ northPoleCapConstraint hRef)
       (fun _ _ ↦ EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) 2) γ φ =
       ∫ t in (0 : ℝ)..T,
-        (⟪deriv γ t, deriv φ t⟫_ℝ + p * posPart (γ t 2 - 1 + hRef) * φ t 2) := by
+        (⟪h1CurveVel γ t, h1CurveVel φ t⟫_ℝ +
+          p * posPart (h1CurveExtVal hT γ t 2 - 1 + hRef) * h1CurveExtVal hT φ t 2) := by
   simp [obstaclePenaltyDeriv_def, northPoleCapConstraint_def, mul_assoc]
 
-/-- Specialization of `obstaclePenaltySecondDeriv` to `northPoleCapConstraint`. -/
-theorem obstaclePenaltySecondDeriv_northPoleCap (T p hRef s : ℝ)
-    (γ δγ φ : ℝ → EuclideanSpace ℝ (Fin 3)) :
-    obstaclePenaltySecondDeriv T p (fun _ : Fin 1 ↦ northPoleCapConstraint hRef)
+/-- Specialization of `obstaclePenaltySecondDeriv` to `northPoleCapConstraint` on
+`H1Curve T 3`. -/
+theorem obstaclePenaltySecondDeriv_northPoleCap {T : ℝ} (hT : 0 < T) (p hRef s : ℝ)
+    (γ δγ φ : H1Curve T 3) :
+    obstaclePenaltySecondDeriv hT p (fun _ : Fin 1 ↦ northPoleCapConstraint hRef)
       (fun _ _ ↦ EuclideanSpace.proj (𝕜 := ℝ) (ι := Fin 3) 2)
       (fun _ _ ↦ (0 : EuclideanSpace ℝ (Fin 3) →L[ℝ]
         StrongDual ℝ (EuclideanSpace ℝ (Fin 3)))) s γ δγ φ =
       ∫ t in (0 : ℝ)..T,
-        (⟪deriv δγ t, deriv φ t⟫_ℝ +
-          p * posPartNewtonDeriv s (γ t 2 - 1 + hRef) * δγ t 2 * φ t 2) := by
+        (⟪h1CurveVel δγ t, h1CurveVel φ t⟫_ℝ +
+          p * posPartNewtonDeriv s (h1CurveExtVal hT γ t 2 - 1 + hRef) *
+            h1CurveExtVal hT δγ t 2 * h1CurveExtVal hT φ t 2) := by
   simp [obstaclePenaltySecondDeriv_def, northPoleCapConstraint_def, mul_assoc]
+
+/-- Non-degenerate feasible equatorial `S²` curve witness for `IsObstacleFeasible` with
+`northPoleCapConstraint (1 / 5)`. -/
+theorem isObstacleFeasible_northPoleCap_witness :
+    ∃ γ : H1Curve 1 3, h1CurveExtVal zero_lt_one γ 0 ≠ h1CurveExtVal zero_lt_one γ 1 ∧
+      (∀ t ∈ Set.Icc (0 : ℝ) 1,
+        h1CurveExtVal zero_lt_one γ t ∈ Metric.sphere (0 : EuclideanSpace ℝ (Fin 3)) 1) ∧
+      IsObstacleFeasible (fun _ : Fin 1 ↦ northPoleCapConstraint (1 / 5 : ℝ)) zero_lt_one γ := by
+  let f : ℝ → EuclideanSpace ℝ (Fin 3) :=
+    fun t ↦ WithLp.toLp 2 ![Real.cos (Real.pi * t), Real.sin (Real.pi * t), 0]
+  have hf : ContDiff ℝ 1 f :=
+    (WithLp.linearEquiv 2 ℝ (Fin 3 → ℝ)).symm.toContinuousLinearEquiv.contDiff.comp
+      (contDiff_pi.mpr fun i ↦ by
+        fin_cases i
+        · exact Real.contDiff_cos.comp (contDiff_const.mul contDiff_id)
+        · exact Real.contDiff_sin.comp (contDiff_const.mul contDiff_id)
+        · exact contDiff_const)
+  refine ⟨h1CurveOfContDiff zero_lt_one hf, fun hEq ↦ ?_, fun t ht ↦ ?_, fun t ht _ ↦ ?_⟩
+  · have h0 := congrArg (· 0) hEq
+    rw [h1CurveExtVal_h1CurveOfContDiff zero_lt_one hf ⟨le_rfl, zero_le_one⟩,
+      h1CurveExtVal_h1CurveOfContDiff zero_lt_one hf ⟨zero_le_one, le_rfl⟩] at h0
+    simp [f] at h0; norm_num at h0
+  · rw [h1CurveExtVal_h1CurveOfContDiff zero_lt_one hf ht, mem_sphere_zero_iff_norm,
+      ← sq_eq_sq₀ (norm_nonneg _) zero_le_one, one_pow, EuclideanSpace.norm_sq_eq,
+      Fin.sum_univ_three]
+    simp [f, Real.norm_eq_abs, sq_abs]
+  · rw [h1CurveExtVal_h1CurveOfContDiff zero_lt_one hf ht]
+    simp [northPoleCapConstraint_def, f]; norm_num
 
 end NorthPoleCap
 
 /-! ### Normed `C¹` curve space `C1Curve T E` and tangent test-curve subspace -/
 
+section C1CurveSpace
+
 local instance instCompactSpaceUIcc (T : ℝ) : CompactSpace (Set.uIcc (0 : ℝ) T) :=
   isCompact_iff_compactSpace.mp isCompact_uIcc
-
-section C1CurveSpace
 
 /-- Closed `ℝ`-submodule of `C([0, T], E) × C([0, T], E)` consisting of `(f, g)` represented on
 `Set.uIcc 0 T` by `(γ, deriv γ)` for some `C¹` curve `γ : ℝ → E`. -/
@@ -635,11 +840,14 @@ def c1CurveSubmodule (T : ℝ) (E : Type*) [NormedAddCommGroup E] [NormedSpace �
 abbrev C1Curve (T : ℝ) (E : Type*) [NormedAddCommGroup E] [NormedSpace ℝ E] :=
   ↥(c1CurveSubmodule T E)
 
-noncomputable instance instNormedAddCommGroupC1Curve (T : ℝ) (E : Type*)
+/-- Normed additive commutative group structure on `C1Curve T E` inherited from
+`c1CurveSubmodule T E`. -/
+noncomputable scoped instance instNormedAddCommGroupC1Curve (T : ℝ) (E : Type*)
     [NormedAddCommGroup E] [NormedSpace ℝ E] : NormedAddCommGroup (C1Curve T E) :=
   Submodule.normedAddCommGroup (c1CurveSubmodule T E)
 
-noncomputable instance instNormedSpaceC1Curve (T : ℝ) (E : Type*)
+/-- Normed `ℝ`-vector space structure on `C1Curve T E` inherited from `c1CurveSubmodule T E`. -/
+noncomputable scoped instance instNormedSpaceC1Curve (T : ℝ) (E : Type*)
     [NormedAddCommGroup E] [NormedSpace ℝ E] : NormedSpace ℝ (C1Curve T E) :=
   Submodule.normedSpace (c1CurveSubmodule T E)
 
@@ -653,35 +861,35 @@ def c1CurveVel {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 @[simp]
 theorem c1CurveVal_zero {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    c1CurveVal (0 : C1Curve T E) = 0 := rfl
+    c1CurveVal (0 : C1Curve T E) = 0 := by rfl
 
 @[simp]
 theorem c1CurveVel_zero {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] :
-    c1CurveVel (0 : C1Curve T E) = 0 := rfl
+    c1CurveVel (0 : C1Curve T E) = 0 := by rfl
 
 @[simp]
 theorem c1CurveVal_add {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (u v : C1Curve T E) : c1CurveVal (u + v) = c1CurveVal u + c1CurveVal v := rfl
+    (u v : C1Curve T E) : c1CurveVal (u + v) = c1CurveVal u + c1CurveVal v := by rfl
 
 @[simp]
 theorem c1CurveVel_add {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (u v : C1Curve T E) : c1CurveVel (u + v) = c1CurveVel u + c1CurveVel v := rfl
+    (u v : C1Curve T E) : c1CurveVel (u + v) = c1CurveVel u + c1CurveVel v := by rfl
 
 @[simp]
 theorem c1CurveVal_sub {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (u v : C1Curve T E) : c1CurveVal (u - v) = c1CurveVal u - c1CurveVal v := rfl
+    (u v : C1Curve T E) : c1CurveVal (u - v) = c1CurveVal u - c1CurveVal v := by rfl
 
 @[simp]
 theorem c1CurveVel_sub {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (u v : C1Curve T E) : c1CurveVel (u - v) = c1CurveVel u - c1CurveVel v := rfl
+    (u v : C1Curve T E) : c1CurveVel (u - v) = c1CurveVel u - c1CurveVel v := by rfl
 
 @[simp]
 theorem c1CurveVal_smul {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (a : ℝ) (u : C1Curve T E) : c1CurveVal (a • u) = a • c1CurveVal u := rfl
+    (a : ℝ) (u : C1Curve T E) : c1CurveVal (a • u) = a • c1CurveVal u := by rfl
 
 @[simp]
 theorem c1CurveVel_smul {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (a : ℝ) (u : C1Curve T E) : c1CurveVel (a • u) = a • c1CurveVel u := rfl
+    (a : ℝ) (u : C1Curve T E) : c1CurveVel (a • u) = a • c1CurveVel u := by rfl
 
 /-- Pointwise value bound `‖c1CurveVal u t‖ ≤ ‖u‖` for `u : C1Curve T E`. -/
 theorem norm_c1CurveVal_le {T : ℝ} {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -703,12 +911,12 @@ noncomputable def c1CurveOfContDiff (T : ℝ) {E : Type*} [NormedAddCommGroup E]
 @[simp]
 theorem c1CurveVal_ofContDiff (T : ℝ) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (γ : ℝ → E) (hγ : ContDiff ℝ 1 γ) (t : Set.uIcc (0 : ℝ) T) :
-    c1CurveVal (c1CurveOfContDiff T γ hγ) t = γ t := rfl
+    c1CurveVal (c1CurveOfContDiff T γ hγ) t = γ t := by rfl
 
 @[simp]
 theorem c1CurveVel_ofContDiff (T : ℝ) {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (γ : ℝ → E) (hγ : ContDiff ℝ 1 γ) (t : Set.uIcc (0 : ℝ) T) :
-    c1CurveVel (c1CurveOfContDiff T γ hγ) t = deriv γ t := rfl
+    c1CurveVel (c1CurveOfContDiff T γ hγ) t = deriv γ t := by rfl
 
 /-- Submodule of `C1Curve T E` consisting of test curves tangent to the embedded submanifold
 along `γStar` (`P (γStar t) (φ t) = φ t` on `Set.uIcc 0 T`). -/
@@ -730,12 +938,16 @@ abbrev TangentC1Curve (T : ℝ) {E : Type*} [NormedAddCommGroup E] [NormedSpace 
     (P : E → E →L[ℝ] E) (γStar : C1Curve T E) :=
   ↥(tangentC1CurveSubmodule T P γStar)
 
-noncomputable instance instNormedAddCommGroupTangentC1Curve (T : ℝ) {E : Type*}
+/-- Normed additive commutative group structure on `TangentC1Curve T P γStar` inherited from
+`tangentC1CurveSubmodule T P γStar`. -/
+noncomputable scoped instance instNormedAddCommGroupTangentC1Curve (T : ℝ) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (P : E → E →L[ℝ] E) (γStar : C1Curve T E) :
     NormedAddCommGroup (TangentC1Curve T P γStar) :=
   Submodule.normedAddCommGroup (tangentC1CurveSubmodule T P γStar)
 
-noncomputable instance instNormedSpaceTangentC1Curve (T : ℝ) {E : Type*}
+/-- Normed `ℝ`-vector space structure on `TangentC1Curve T P γStar` inherited from
+`tangentC1CurveSubmodule T P γStar`. -/
+noncomputable scoped instance instNormedSpaceTangentC1Curve (T : ℝ) {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] (P : E → E →L[ℝ] E) (γStar : C1Curve T E) :
     NormedSpace ℝ (TangentC1Curve T P γStar) :=
   Submodule.normedSpace (tangentC1CurveSubmodule T P γStar)
@@ -753,7 +965,7 @@ theorem val_tangentC1CurveOfContDiff (T : ℝ) {E : Type*} [NormedAddCommGroup E
     [NormedSpace ℝ E] (P : E → E →L[ℝ] E) (γStar : C1Curve T E) (φ : ℝ → E)
     (hφ : ContDiff ℝ 1 φ)
     (htan : ∀ t : Set.uIcc (0 : ℝ) T, P (c1CurveVal γStar t) (φ t) = φ t) :
-    (tangentC1CurveOfContDiff T P γStar φ hφ htan).1 = c1CurveOfContDiff T φ hφ := rfl
+    (tangentC1CurveOfContDiff T P γStar φ hφ htan).1 = c1CurveOfContDiff T φ hφ := by rfl
 
 /-- Zero-extension of a continuous map `f : C(Set.uIcc 0 T, E)` from `Set.uIcc 0 T` to `ℝ`. -/
 noncomputable def extUicc {T : ℝ} {E : Type*} [TopologicalSpace E] [Zero E]

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -17,7 +17,7 @@ public import Papers.arxiv_2512_20826.Separation
 /-!
 # Finite-Codimensional Hahn--Banach Infimum Extension (`arxiv-2512.20826`)
 
-Formalization of Section 2.2 (`\label{LemHB}`) of `arXiv:2512.20826v3`: the finite-codimensional
+Formalization of Section 2.2 (Lemma 2) of `arXiv:2512.20826v1`: the finite-codimensional
 dominated extension theorem for an infimum of linear functionals under pointwise boundedness
 below (or finiteness of the index set), together with concrete counterexamples in `ℝ` and `EReal`
 showing that boundedness below outside the kernel subspace is necessary for infinite index sets.
@@ -25,20 +25,20 @@ showing that boundedness below outside the kernel subspace is necessary for infi
 ## Main declarations
 
 * `Papers.«arxiv-2512.20826».exists_coeff_iInf_add_le_sublinear`: finite-codimensional dominated
-  extension for an infimum of linear functionals (`\label{LemHB}`) assuming pointwise boundedness
+  extension for an infimum of linear functionals (Lemma 2) assuming pointwise boundedness
   below on `V`.
 * `Papers.«arxiv-2512.20826».exists_coeff_iInf_add_le_sublinear_finite`: finite-index
   specialization of `Papers.«arxiv-2512.20826».exists_coeff_iInf_add_le_sublinear`.
 * `Papers.«arxiv-2512.20826».lemHB_counterexample`,
   `Papers.«arxiv-2512.20826».lemHB_counterexample_ereal`: explicit counterexamples in `ℝ` and
-  `EReal` showing that `\label{LemHB}` fails on infinite index sets without boundedness below
+  `EReal` showing that Lemma 2 fails on infinite index sets without boundedness below
   outside the kernel subspace.
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
-* Section 2.2 (`\label{LemHB}`, lines 591--648):
+* Section 2.2 (Lemma 2, lines 591--648):
   `Papers.«arxiv-2512.20826».exists_coeff_iInf_add_le_sublinear`,
   `Papers.«arxiv-2512.20826».exists_coeff_iInf_add_le_sublinear_finite`,
   `Papers.«arxiv-2512.20826».lemHB_counterexample`,
@@ -46,8 +46,8 @@ Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
 
 ## Formalization Notes
 
-In `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`, lines 591--648),
-`\label{LemHB}` states the finite-codimensional infimum extension over an arbitrary index set `I`
+In `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`, lines 591--648),
+Lemma 2 states the finite-codimensional infimum extension over an arbitrary index set `I`
 without assuming that `\inf_{i ∈ I} \mu_i(v)` is bounded below on `V` (or that `I` is finite).
 On an infinite index set `I`, `\inf_{i ∈ I} \mu_i(v)` can be finite everywhere on
 `U = \ker \eta_1 \cap \cdots \cap \ker \eta_m` while `\inf_{i ∈ I} (\mu_i(u') + \mu_i(w)) = -\infty`
@@ -58,7 +58,7 @@ precluding the existence of finite scalars `c_1, \dots, c_m ∈ ℝ`. Taking `V 
 `\inf_n \mu_n(N(N + 1), -1) ≥ N` for every `N : ℕ`, refuting the conclusion in both `ℝ` and `EReal`
 (`Papers.«arxiv-2512.20826».lemHB_counterexample` and
 `Papers.«arxiv-2512.20826».lemHB_counterexample_ereal`). Adding pointwise `BddBelow` on `V` (or
-`[Finite ι]`) repairs `\label{LemHB}`
+`[Finite ι]`) repairs Lemma 2
 (`Papers.«arxiv-2512.20826».exists_coeff_iInf_add_le_sublinear` and
 `Papers.«arxiv-2512.20826».exists_coeff_iInf_add_le_sublinear_finite`).
 -/

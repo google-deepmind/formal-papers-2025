@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastián Roca-Jerat, Juan Román-Roche, "A
    genetic algorithm to generate maximally orthogonal frames in complex space", arXiv:2504.21084
-   (v1), https://arxiv.org/abs/2504.21084v1, DOI: https://doi.org/10.1088/2632-2153/adf53d.
+   (v2), https://arxiv.org/abs/2504.21084v2, DOI: https://doi.org/10.1088/2632-2153/adf53d.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ and projective Riesz `s`-energy, together with the Welch–Rankin, orthoplex, an
 coherence lower bounds and their Grassmannian bound-saturation corollaries, all proved under
 standard Lean axioms. (The Bukh–Cox lower bound lives in `BukhCoxPerron` and `BukhCoxBound`.)
 
-## Source correspondence (`arXiv:2504.21084v1` / `main_v2.tex`)
+## Source correspondence (`arXiv:2504.21084v2` / `main_v2.tex`)
 
 - Section 2.2.5, Eq. (9)–(11) (`eq:mincoherence`, `eq:coherence`, `main_v2.tex:225-248`) &
   Section 3.2, Eq. (18) (`eq:smoothcoherence`, `main_v2.tex:331-334`):

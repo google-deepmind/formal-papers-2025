@@ -36,7 +36,7 @@ import TauCeti.MeasureTheory.Constructions.HaarToSphere
 Formalization of the 3D spherically symmetric shadow wave ansatz, spacetime weak residuals,
 core blowup and dominance relations, Remark 2.1 core-mass identities, 3D spherical and ball
 integrals, and hydrostatic core pressure-gravity cancellation from Section 2 of Nedeljkov and
-Ružičić (`arXiv:2508.12492v2`, `Gravitational_collapse_HE_v2.tex` lines 207–445).
+Ružičić (`arXiv:2508.12492v1`, `Gravitational_collapse_HE_v2.tex` lines 207–445).
 
 ## Main declarations
 

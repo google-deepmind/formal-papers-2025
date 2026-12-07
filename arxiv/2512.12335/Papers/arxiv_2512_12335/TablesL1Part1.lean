@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Om Prakash, "Hulls of Free
-   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v1),
+   Linear Codes over a Non-Unital Ring", arXiv:2512.12335 (v2),
    https://arxiv.org/abs/2512.12335. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,11 +13,11 @@ module
 public import Papers.arxiv_2512_12335.TableHelpers
 
 /-!
-# Section 4 Tables 2–3: $l_1$-Optimal Free Codes of Lengths $2$–$6$ (`arXiv:2512.12335v1`)
+# Section 4 Tables 2–3: $l_1$-Optimal Free Codes of Lengths $2$–$6$ (`arXiv:2512.12335v2`)
 
 Formalizes entries `#1..#27` (`tab2_1`..`tab2_20`, `tab3_1`..`tab3_7`) from Tables 2–3
 (`L1170–L1339`) of Anup Kushwaha and Om Prakash, *Hulls of Free Linear Codes over a Non-Unital
-Ring* (`arXiv:2512.12335v1`), together with:
+Ring* (`arXiv:2512.12335v2`), together with:
 
 * **Erratum (`Tab2 L1184`, entry `#4`)**: the literal `1 × 3` matrix `(κ, κ, κ)` yields a free
   `[3, 1, 3]` code with hull rank `0` (`tab2_4_lit_refuted`), rather than the claimed `[4, 1, 4]`

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Steffen Schotthöfer, H. Lexie Yang, Stefan
    Schnake, "Dynamical Low-Rank Compression of Neural Networks with Robustness under Adversarial
-   Attacks", arXiv:2505.08022 (v1), https://arxiv.org/abs/2505.08022. Original paper copyright
+   Attacks", arXiv:2505.08022 (v3), https://arxiv.org/abs/2505.08022. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.NormNum
 This module formalizes Section 5.1 (`\label{sec_tensor_extension}`,
 `\label{eqn:convolution_contraction}`, `\label{eqn:tucker_factorization}`,
 `\label{eqn:convolution_low-rank}`, `output.tex:427-461`) of Schotthöfer, Yang, and Schnake
-(`arXiv:2505.08022v1`):
+(`arXiv:2505.08022v3`):
 
 - **2D convolutional contraction and feature-mode Tucker decomposition**: full 2D convolution
   contraction `convContract2D`, feature-mode Tucker kernel `tuckerConvKernel`, bundled canonical
@@ -58,7 +58,7 @@ This module formalizes Section 5.1 (`\label{sec_tensor_extension}`,
 
 ## Source correspondence
 
-- `output.tex` (`arXiv:2505.08022v1`):
+- `output.tex` (`arXiv:2505.08022v3`):
   - Section 5.1, Equation (9) (`\label{eqn:convolution_contraction}`, lines 429–436):
     `convContract2D`.
   - Section 5.1, Equation (10) (`\label{eqn:tucker_factorization}`, lines 437–442):

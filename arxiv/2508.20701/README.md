@@ -1,8 +1,10 @@
 # Transparent Semantic Spaces (`arXiv:2508.20701v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ares Fabregat-Hernández, Javier Palanca, and Vicent Botti, *Transparent Semantic Spaces: A Categorical Approach to Explainable Word Embeddings* (`arXiv:2508.20701v1`, source file `Explainability_W2V.tex`).
 
-This formalization establishes all sound definitions, categorical and information-theoretic constructions, Yoneda/KL/softmax algebraic identities, and the row-stochastic Markov subcategory from the paper, together with formal disproofs and standing non-vacuity checks for the paper's key claims that fail under their stated definitions and hypotheses (Lemma 2.6, Theorem 2.7, Theorem 3.7, Lemma 4.10, Theorem 4.12, Remark 4.13, and Corollary 4.17). Every declaration is proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or external megatheorem axioms. See `## Refuted Key Results` and `## Formalization Notes` below for mathematical details.
+This formalization establishes all sound definitions, categorical and information-theoretic constructions, Yoneda/KL/softmax algebraic identities, and the row-stochastic Markov subcategory from the paper, together with formal disproofs and standing non-vacuity checks for the paper's key claims that fail under their stated definitions and hypotheses (Lemma 2.6, Theorem 2.7, Theorem 3.7, Lemma 4.10, Theorem 4.12, Remark 4.13, and Corollary 4.17). Every declaration is proved with zero `sorry`s under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero custom or external megatheorem axioms. See `## Formalization Notes` below for mathematical details.
 
 ## Source & Attribution
 
@@ -14,22 +16,11 @@ This formalization establishes all sound definitions, categorical and informatio
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
-## Refuted Key Results
-
-Every formal refutation below uses strictly standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) under all standing hypotheses of the paper (jointly verified on concrete finite corpora and positive matrices), and is detailed in `## Formalization Notes` below. *(Note: the compiled LaTeX preamble shares one section counter across theorems, lemmas, corollaries, definitions, examples, and remarks, so `thm:MonoidalCat`, `lem:convergence`, `thm:main`, and `cor:biasred` are Theorem 3.7, Lemma 4.10, Theorem 4.12, and Corollary 4.17 in the compiled PDF/TeX.)*
-
-- **Lemma 2.6 (`lem:aux`, `Explainability_W2V.tex:346`, App. A `lem:auxApp` at `Explainability_W2V.tex:965`, `arXiv:2508.20701v1`)**: refuted by `Papers.arxiv_2508_20701.disproof_lem_aux_literal` and `Papers.arxiv_2508_20701.disproof_lem_aux_strict` (standing non-vacuity `Papers.arxiv_2508_20701.nonvacuous_syntax_setup`; Definition 2.4 collapse and strict-extension composition failure in `Papers.arxiv_2508_20701.lHomLiteral_eq_zero_of_ne_of_len_eq` and `Papers.arxiv_2508_20701.lHomStrict_comp_fails`); see `## Formalization Notes` §1.
-- **Theorem 2.7 (`thm:colimmaxprob`, `Explainability_W2V.tex:372`, App. A `thm:colimmaxprobA` at `Explainability_W2V.tex:989`, `arXiv:2508.20701v1`)**: refuted by `Papers.arxiv_2508_20701.disproof_thm_colimmaxprob`, `Papers.arxiv_2508_20701.disproof_thm_colimmaxprob_nonempty_context`, and `Papers.arxiv_2508_20701.not_exists_min_gt_one`; see `## Formalization Notes` §1.
-- **Theorem 3.7 (`thm:MonoidalCat`, `Explainability_W2V.tex:524`, App. A `thm:MonoidalCatA` at `Explainability_W2V.tex:1029`, `arXiv:2508.20701v1`)**: refuted by `Papers.arxiv_2508_20701.pt_identity_fails`, `Papers.arxiv_2508_20701.pt_comp_assoc_fails`, `Papers.arxiv_2508_20701.pt_compProd_assoc_fails`, `Papers.arxiv_2508_20701.pt_tensor_assoc_fails_even_up_to_iso`, and `Papers.arxiv_2508_20701.no_rowRescaled_factorization_fin1_fin2` (standing non-vacuity `Papers.arxiv_2508_20701.probabilisticCategory_nonvacuous`); see `## Formalization Notes` §2.
-- **Lemma 4.10 (`lem:convergence`, `Explainability_W2V.tex:768`, App. A `lem:convergenceA` at `Explainability_W2V.tex:1061`, `arXiv:2508.20701v1`)**: refuted by `Papers.arxiv_2508_20701.disproof_lem_convergence_pseudometric`, `Papers.arxiv_2508_20701.disproof_lem_convergence_oscillating`, and `Papers.arxiv_2508_20701.disproof_lem_convergence_decreasing`; see `## Formalization Notes` §3.
-- **Theorem 4.12 (`thm:main`, `Explainability_W2V.tex:790`, App. A `thm:mainA` at `Explainability_W2V.tex:1076`, `arXiv:2508.20701v1`) and Remark 4.13 (`Explainability_W2V.tex:796`)**: refuted by `Papers.arxiv_2508_20701.disproof_glove_distSq_neg`, `Papers.arxiv_2508_20701.disproof_glove_unbiased_diagonal`, `Papers.arxiv_2508_20701.disproof_thm_main_glove_vs_mds`, `Papers.arxiv_2508_20701.disproof_thm_main_word2vec_vs_mds`, `Papers.arxiv_2508_20701.disproof_word2vec_unrealizable`, and `Papers.arxiv_2508_20701.disproof_remark_w2v_weights`; see `## Formalization Notes` §4.
-- **Corollary 4.17 (`cor:biasred`, `Explainability_W2V.tex:848`, App. A `cor:biasredA` at `Explainability_W2V.tex:1134`, `arXiv:2508.20701v1`)**: refuted by `Papers.arxiv_2508_20701.disproof_cor_biasred_glove` and `Papers.arxiv_2508_20701.disproof_cor_biasred_w2v`; see `## Formalization Notes` §5.
-
-Downstream dependent claims: None omitted — every downstream result (`Theorem 2.7`, `Theorem 4.12`, `Remark 4.13`, and `Corollary 4.17`) is directly formalized and refuted in Lean 4 alongside its sound algebraic identities.
-
 ## Formalization Notes
 
-All counterexamples, refutations, and standing non-vacuity checks below are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s against `arXiv:2508.20701v1` (`Explainability_W2V.tex`).
+All counterexamples, refutations, and standing non-vacuity checks below are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s under all standing hypotheses of the paper (jointly verified on concrete finite corpora and positive matrices) against `arXiv:2508.20701v1` (`Explainability_W2V.tex`). *(Note: the compiled LaTeX preamble shares one section counter across theorems, lemmas, corollaries, definitions, examples, and remarks, so `thm:MonoidalCat`, `lem:convergence`, `thm:main`, and `cor:biasred` are Theorem 3.7, Lemma 4.10, Theorem 4.12, and Corollary 4.17 in the compiled PDF/TeX.)*
+
+Downstream dependent claims: None omitted — every downstream result (`Theorem 2.7`, `Theorem 4.12`, `Remark 4.13`, and `Corollary 4.17`) is directly formalized and refuted in Lean 4 alongside its sound algebraic identities.
 
 ### 1. Enriched Category $\mathcal{L}_T$, Lemma 2.6 (`lem:aux`), and Theorem 2.7 (`thm:colimmaxprob`)
 

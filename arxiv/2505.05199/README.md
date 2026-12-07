@@ -1,17 +1,19 @@
-# Integrability and Chaos via Fractal Analysis of Spectral Form Factors (`arXiv:2505.05199v1`)
+# Integrability and Chaos via Fractal Analysis of Spectral Form Factors (`arXiv:2505.05199v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical definitions, lemmas, theorems, consequences, counterexample
 constructions, and appendix proofs of:
 
 > Lorenzo Campos Venuti, Jovan Odavić, and Alioscia Hamma, *Integrability and Chaos via fractal
 > analysis of Spectral Form Factors: Gaussian approximations and exact results*,
-> `arXiv:2505.05199v1` (*Phys. Rev. E* 113, 044128 (2026), DOI: `10.1103/5xw1-x4kh`).
+> `arXiv:2505.05199v3` (*Phys. Rev. E* 113, 044128 (2026), DOI: `10.1103/5xw1-x4kh`).
 
 ## Formalization Notes
 
 Source: Lorenzo Campos Venuti, Jovan Odavić, and Alioscia Hamma, *Integrability and Chaos via
 fractal analysis of Spectral Form Factors: Gaussian approximations and exact results*,
-`arXiv:2505.05199v1` (DOI: `10.1103/5xw1-x4kh`, *Phys. Rev. E* 113, 044128 (2026)), compiled file
+`arXiv:2505.05199v3` (DOI: `10.1103/5xw1-x4kh`, *Phys. Rev. E* 113, 044128 (2026)), compiled file
 `SFF_v5.tex`.
 
 1. **Appendix D, unnumbered Lemma (`SFF_v5.tex`, lines 1119–1124) — affine vs. linear independence over `ℚ`.**
@@ -123,10 +125,10 @@ fractal analysis of Spectral Form Factors: Gaussian approximations and exact res
 - **Title**: *Integrability and Chaos via fractal analysis of Spectral Form Factors: Gaussian approximations and exact results*
 - **Author(s)**: Lorenzo Campos Venuti, Jovan Odavić, Alioscia Hamma
 - **Copyright**: Copyright © 2026 Lorenzo Campos Venuti, Jovan Odavić, Alioscia Hamma (retained under CC BY 4.0; the source manuscript also notes image-processing functionality provided by `© Mathematica software`).
-- **Source**: https://arxiv.org/abs/2505.05199 (`arXiv:2505.05199v1`); DOI: https://doi.org/10.1103/5xw1-x4kh; *Phys. Rev. E* 113, 044128 (2026)
+- **Source**: https://arxiv.org/abs/2505.05199 (`arXiv:2505.05199v3`); DOI: https://doi.org/10.1103/5xw1-x4kh; *Phys. Rev. E* 113, 044128 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2505.05199v1`. Mathematical statements and proofs were translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint `arXiv:2505.05199v3`. Mathematical statements and proofs were translated and formalized in Lean 4; no endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 

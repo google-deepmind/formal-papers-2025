@@ -23,8 +23,10 @@ import Mathlib.Tactic.Ring
 /-!
 # MPNN Universal Approximation Theorems and Symmetric Selector Counterexample
 
-Formalizes `thm:obj` and `thm:sol` (`main.tex:357-374`), the canonical Polish/Borel structure on
-`StandardMILP`, and the asymmetric-selector counterexample (`not_thm_sol_asymmetric_selector`).
+Formalizes Theorem 2 and Theorem 3 (`main.tex:357-374`), the canonical Polish/Borel structure on
+`StandardMILP`, heterogeneous-dimension measurable-dataset approximation (`thm_sol_measurable`,
+`thm_sol_measurable_general`, `thm_sol_measurable_fixed`), and the asymmetric-selector necessity
+counterexample (`not_thm_sol_asymmetric_selector`).
 -/
 
 public section
@@ -282,26 +284,31 @@ private lemma continuous_bipartite_agg {α : Type*} [TopologicalSpace α] {a b d
       ((continuous_apply j).comp ((continuous_apply i).comp hA)))).congr fun x ↦
       (Finset.sum_subset (Finset.subset_univ _) fun j _ hj ↦ h0 x i j hj).symm))
 
-/-- Every layer state of `polyBipartiteMPNN m n L` is continuous on `StandardMILP m n`. -/
-theorem continuous_polyBipartiteMPNN_layerStates (m n L l : ℕ) :
-    Continuous (fun P : StandardMILP m n ↦ (polyBipartiteMPNN m n L).layerStates P l) := by
-  let net := polyBipartiteMPNN m n L; induction l with
+/-- Every layer state of `polyBipartiteMPNN M N L` is continuous on `StandardMILP m n`. -/
+theorem continuous_polyBipartiteMPNN_layerStates_of_dim (M N m n L l : ℕ) :
+    Continuous (fun P : StandardMILP m n ↦ (polyBipartiteMPNN M N L).layerStates P l) := by
+  let net := polyBipartiteMPNN M N L; induction l with
   | zero =>
     simp_rw [layerStates_zero]
-    exact (continuous_pi fun i ↦ (continuous_polyBipartiteMPNN_p0 m n L).comp
+    exact (continuous_pi fun i ↦ (continuous_polyBipartiteMPNN_p0 M N L).comp
       (continuous_consFeatureVec i)).prodMk (continuous_pi fun j ↦
-        (continuous_polyBipartiteMPNN_q0 m n L).comp (continuous_varFeatureVec j))
+        (continuous_polyBipartiteMPNN_q0 M N L).comp (continuous_varFeatureVec j))
   | succ l ih =>
     simp_rw [layerStates_succ]
     refine (continuous_bipartite_agg StandardMILP.varNeighbors StandardMILP.A _ _ (net.p l)
-      (net.f l) (continuous_polyBipartiteMPNN_p m n L l) (continuous_polyBipartiteMPNN_f m n L l)
+      (net.f l) (continuous_polyBipartiteMPNN_p M N L l) (continuous_polyBipartiteMPNN_f M N L l)
       (fun P i j hj ↦ by simp [net, not_not.mp fun h ↦ hj ((mem_varNeighbors_iff P i j).mpr h)])
       (continuous_fst.comp ih) (continuous_snd.comp ih) continuous_A).prodMk
       (continuous_bipartite_agg StandardMILP.consNeighbors (fun P j i ↦ P.A i j) _ _ (net.q l)
-      (net.g l) (continuous_polyBipartiteMPNN_q m n L l) (continuous_polyBipartiteMPNN_g m n L l)
+      (net.g l) (continuous_polyBipartiteMPNN_q M N L l) (continuous_polyBipartiteMPNN_g M N L l)
       (fun P j i hi ↦ by simp [net, not_not.mp fun h ↦ hi ((mem_consNeighbors_iff P j i).mpr h)])
       (continuous_snd.comp ih) (continuous_fst.comp ih) (continuous_pi fun j ↦ continuous_pi
         fun i ↦ (continuous_apply j).comp ((continuous_apply i).comp continuous_A)))
+
+/-- Every layer state of `polyBipartiteMPNN m n L` is continuous on `StandardMILP m n`. -/
+theorem continuous_polyBipartiteMPNN_layerStates (m n L l : ℕ) :
+    Continuous (fun P : StandardMILP m n ↦ (polyBipartiteMPNN m n L).layerStates P l) :=
+  continuous_polyBipartiteMPNN_layerStates_of_dim m n m n L l
 
 /-! ### Measurability of `lpOptVal` and `finiteMinNormOptSol` -/
 
@@ -564,56 +571,90 @@ private lemma exists_relu_pair_approx {d₁ d₂ dOut : ℕ}
         ((norm_toLp_append_le x₀ y₀).trans hR)
         (by rw [fin_append_sub]; exact (norm_toLp_append_le _ _).trans_lt hd)⟩
 
-private lemma exists_agg_mlp_approx {m n a b dS dT dM dOut : ℕ} {K : Set (StandardMILP m n)}
-    (hK : IsCompact K) (nbr : StandardMILP m n → Fin a → Finset (Fin b))
-    (A : StandardMILP m n → Fin a → Fin b → ℝ) (RA : ℝ) (hRA : ∀ P ∈ K, ∀ i j, |A P i j| ≤ RA)
-    (s₀ : StandardMILP m n → Fin a → Fin dS → ℝ) (hs : Continuous s₀)
-    (t₀ : StandardMILP m n → Fin b → Fin dT → ℝ) (ht : Continuous t₀)
+private lemma exists_bound_on_finset_compact (S : Finset (ℕ × ℕ))
+    {K : ∀ mn : ℕ × ℕ, Set (StandardMILP mn.1 mn.2)} (hK : ∀ mn ∈ S, IsCompact (K mn))
+    (φ : ∀ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 → ℝ) (hφ : ∀ mn ∈ S, Continuous (φ mn)) :
+    ∃ R : ℝ, 0 ≤ R ∧ ∀ mn ∈ S, ∀ P ∈ K mn, φ mn P ≤ R := by
+  have hex : ∀ mn : ℕ × ℕ, ∃ R : ℝ, 0 ≤ R ∧ (mn ∈ S → ∀ P ∈ K mn, φ mn P ≤ R) := fun mn ↦ by
+    by_cases h : mn ∈ S
+    · obtain ⟨R, hR0, hR⟩ := exists_bound_on_compact (hK mn h) (hφ mn h)
+      exact ⟨R, hR0, fun _ ↦ hR⟩
+    · exact ⟨0, le_rfl, fun hm ↦ absurd hm h⟩
+  choose R hR0 hR using hex
+  refine ⟨∑ mn ∈ S, R mn, sum_nonneg fun mn _ ↦ hR0 mn, fun mn hmn P hP ↦
+    (hR mn hmn P hP).trans (single_le_sum (fun mn' _ ↦ hR0 mn') hmn)⟩
+
+private lemma exists_sum_norm_bound_finset (S : Finset (ℕ × ℕ))
+    {K : ∀ mn : ℕ × ℕ, Set (StandardMILP mn.1 mn.2)} (hK : ∀ mn ∈ S, IsCompact (K mn))
+    {a : ℕ × ℕ → ℕ} {d : ℕ}
+    (f : ∀ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 → Fin (a mn) → Fin d → ℝ)
+    (hf : ∀ mn ∈ S, ∀ i, Continuous (fun P ↦ f mn P i)) :
+    ∃ R : ℝ, 0 ≤ R ∧ ∀ mn ∈ S, ∀ P ∈ K mn, ∑ i : Fin (a mn), ‖toLp 2 (f mn P i)‖ ≤ R :=
+  exists_bound_on_finset_compact S hK (fun mn P ↦ ∑ i : Fin (a mn), ‖toLp 2 (f mn P i)‖)
+    fun mn hmn ↦ continuous_finsetSum Finset.univ fun i _ ↦
+      continuous_norm.comp ((continuous_toLp 2 _).comp (hf mn hmn i))
+
+private lemma exists_agg_mlp_approx_finset {S : Finset (ℕ × ℕ)}
+    {K : ∀ mn : ℕ × ℕ, Set (StandardMILP mn.1 mn.2)} (hK : ∀ mn ∈ S, IsCompact (K mn))
+    {a b : ℕ × ℕ → ℕ} {B : ℕ} (hb : ∀ mn ∈ S, b mn ≤ B)
+    (nbr : ∀ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 → Fin (a mn) → Finset (Fin (b mn)))
+    (A : ∀ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 → Fin (a mn) → Fin (b mn) → ℝ)
+    (RA : ℝ) (hRA : ∀ mn ∈ S, ∀ P ∈ K mn, ∀ i j, |A mn P i j| ≤ RA)
+    {dS dT dM dOut : ℕ}
+    (s₀ : ∀ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 → Fin (a mn) → Fin dS → ℝ)
+    (hs : ∀ mn ∈ S, Continuous (s₀ mn))
+    (t₀ : ∀ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 → Fin (b mn) → Fin dT → ℝ)
+    (ht : ∀ mn ∈ S, Continuous (t₀ mn))
     (f₀ : (Fin dT → ℝ) → ℝ → Fin dM → ℝ) (hf : Continuous fun q : (Fin dT → ℝ) × ℝ ↦ f₀ q.1 q.2)
     (p₀ : (Fin dS → ℝ) → (Fin dM → ℝ) → Fin dOut → ℝ)
     (hp : Continuous fun q : (Fin dS → ℝ) × (Fin dM → ℝ) ↦ p₀ q.1 q.2) {η : ℝ} (hη : 0 < η) :
     ∃ δ > 0, ∃ (fHat : (Fin dT → ℝ) → ℝ → Fin dM → ℝ)
         (pHat : (Fin dS → ℝ) → (Fin dM → ℝ) → Fin dOut → ℝ),
       IsReluMLPTwo (fun t (e : Fin 1 → ℝ) ↦ fHat t (e 0)) ∧ IsReluMLPTwo pHat ∧
-      ∀ P ∈ K, ∀ (sP : Fin a → Fin dS → ℝ) (tP : Fin b → Fin dT → ℝ),
-        (∀ i, ‖toLp 2 (sP i - s₀ P i)‖ < δ) → (∀ j, ‖toLp 2 (tP j - t₀ P j)‖ < δ) →
-        ∀ i, ‖toLp 2 (pHat (sP i) (∑ j ∈ nbr P i, fHat (tP j) (A P i j)) -
-          p₀ (s₀ P i) (∑ j ∈ nbr P i, f₀ (t₀ P j) (A P i j)))‖ < η := by
-  obtain ⟨RS, _, hRS⟩ := exists_sum_norm_bound hK s₀ fun i ↦ (continuous_apply i).comp hs
-  obtain ⟨RT, _, hRT⟩ := exists_sum_norm_bound hK t₀ fun j ↦ (continuous_apply j).comp ht
+      ∀ mn ∈ S, ∀ P ∈ K mn, ∀ (sP : Fin (a mn) → Fin dS → ℝ) (tP : Fin (b mn) → Fin dT → ℝ),
+        (∀ i, ‖toLp 2 (sP i - s₀ mn P i)‖ < δ) → (∀ j, ‖toLp 2 (tP j - t₀ mn P j)‖ < δ) →
+        ∀ i, ‖toLp 2 (pHat (sP i) (∑ j ∈ nbr mn P i, fHat (tP j) (A mn P i j)) -
+          p₀ (s₀ mn P i) (∑ j ∈ nbr mn P i, f₀ (t₀ mn P j) (A mn P i j)))‖ < η := by
+  obtain ⟨RS, _, hRS⟩ := exists_sum_norm_bound_finset S hK s₀ fun mn hmn i ↦
+    (continuous_apply i).comp (hs mn hmn)
+  obtain ⟨RT, _, hRT⟩ := exists_sum_norm_bound_finset S hK t₀ fun mn hmn j ↦
+    (continuous_apply j).comp (ht mn hmn)
   obtain ⟨Rf, hRf_nn, hRf⟩ := exists_bound_on_compact ((isCompact_closedBall (0 : EuclideanSpace
     ℝ (Fin dT)) RT).prod isCompact_Icc) ((continuous_norm.comp ((continuous_toLp 2 _).comp
       hf)).comp ((continuous_ofLp 2 _).prodMap continuous_id))
-  obtain ⟨δp, hδp, pHat, hp_mlp, hp_ap⟩ := exists_relu_pair_approx p₀ hp (RS + b * Rf) hη
+  obtain ⟨δp, hδp, pHat, hp_mlp, hp_ap⟩ := exists_relu_pair_approx p₀ hp (RS + B * Rf) hη
   obtain ⟨δf, hδf, f₂, hf₂, hf_ap⟩ := exists_relu_pair_approx (d₁ := dT) (d₂ := 1)
     (fun t e ↦ f₀ t (e 0)) (hf.comp (continuous_fst.prodMk ((continuous_apply 0).comp
-      continuous_snd))) (RT + RA) (ε := (δp / 2) / ((b : ℝ) + 1)) (by positivity)
+      continuous_snd))) (RT + RA) (ε := (δp / 2) / ((B : ℝ) + 1)) (by positivity)
   have hf_eq : (fun t (e : Fin 1 → ℝ) ↦ f₂ t (fun _ ↦ e 0)) = f₂ := funext fun t ↦ funext fun e ↦
     congrArg (f₂ t) (funext fun u ↦ congrArg e (Subsingleton.elim 0 u))
   refine ⟨min (δp / 2) δf, by positivity, fun t a ↦ f₂ t (fun _ ↦ a), pHat, hf_eq ▸ hf₂,
-    hp_mlp, fun P hP sP tP hs_err ht_err i ↦ ?_⟩
-  let msg := ∑ j ∈ nbr P i, f₂ (tP j) (fun _ ↦ A P i j)
-  let msg₀ := ∑ j ∈ nbr P i, f₀ (t₀ P j) (A P i j)
-  have hcard : ((nbr P i).card : ℝ) ≤ b :=
-    Nat.cast_le.mpr ((card_le_univ _).trans_eq (Fintype.card_fin b))
-  have hmsg₀ : ‖toLp 2 msg₀‖ ≤ (b : ℝ) * Rf := norm_sum_toLp_le (nbr P i)
-    ((sum_le_card_nsmul (nbr P i) _ Rf fun j _ ↦ hRf (toLp 2 (t₀ P j), A P i j)
-      ⟨by simpa [Metric.mem_closedBall, dist_zero_right] using norm_toLp_le_sum (hRT P hP) j,
-        abs_le.mp (hRA P hP i j)⟩).trans (by
+    hp_mlp, fun mn hmn P hP sP tP hs_err ht_err i ↦ ?_⟩
+  let msg := ∑ j ∈ nbr mn P i, f₂ (tP j) (fun _ ↦ A mn P i j)
+  let msg₀ := ∑ j ∈ nbr mn P i, f₀ (t₀ mn P j) (A mn P i j)
+  have hcard : ((nbr mn P i).card : ℝ) ≤ B :=
+    Nat.cast_le.mpr (((card_le_univ _).trans_eq (Fintype.card_fin (b mn))).trans (hb mn hmn))
+  have hmsg₀ : ‖toLp 2 msg₀‖ ≤ (B : ℝ) * Rf := norm_sum_toLp_le (nbr mn P i)
+    ((sum_le_card_nsmul (nbr mn P i) _ Rf fun j _ ↦ hRf (toLp 2 (t₀ mn P j), A mn P i j)
+      ⟨by simpa [Metric.mem_closedBall, dist_zero_right] using
+          norm_toLp_le_sum (hRT mn hmn P hP) j,
+        abs_le.mp (hRA mn hmn P hP i j)⟩).trans (by
           rw [nsmul_eq_mul]; exact mul_le_mul_of_nonneg_right hcard hRf_nn))
   have hmsg_err : ‖toLp 2 (msg - msg₀)‖ < δp / 2 := by
-    have hf_b : ∀ j ∈ nbr P i, ‖toLp 2 (f₂ (tP j) (fun _ ↦ A P i j) -
-        f₀ (t₀ P j) (A P i j))‖ ≤ (δp / 2) / ((b : ℝ) + 1) := fun j _ ↦
-      (hf_ap (tP j) (t₀ P j) (fun _ ↦ A P i j) (fun _ ↦ A P i j) (by
-          simpa [norm_toLp_finOne] using add_le_add (norm_toLp_le_sum (hRT P hP) j) (hRA P hP i j))
+    have hf_b : ∀ j ∈ nbr mn P i, ‖toLp 2 (f₂ (tP j) (fun _ ↦ A mn P i j) -
+        f₀ (t₀ mn P j) (A mn P i j))‖ ≤ (δp / 2) / ((B : ℝ) + 1) := fun j _ ↦
+      (hf_ap (tP j) (t₀ mn P j) (fun _ ↦ A mn P i j) (fun _ ↦ A mn P i j) (by
+          simpa [norm_toLp_finOne] using
+            add_le_add (norm_toLp_le_sum (hRT mn hmn P hP) j) (hRA mn hmn P hP i j))
         (by simpa [sub_self] using (ht_err j).trans_le (min_le_right _ _))).le
     rw [← sum_sub_distrib]
-    have hlt : (b : ℝ) * ((δp / 2) / ((b : ℝ) + 1)) < δp / 2 := by
+    have hlt : (B : ℝ) * ((δp / 2) / ((B : ℝ) + 1)) < δp / 2 := by
       rw [mul_div_assoc', div_lt_iff₀ (by positivity)]; nlinarith [half_pos hδp]
-    exact ((norm_sum_toLp_le (nbr P i) (sum_le_card_nsmul (nbr P i) _ _ hf_b)).trans_eq
+    exact ((norm_sum_toLp_le (nbr mn P i) (sum_le_card_nsmul (nbr mn P i) _ _ hf_b)).trans_eq
       (nsmul_eq_mul _ _)).trans_lt
         ((mul_le_mul_of_nonneg_right hcard (by positivity)).trans_lt hlt)
-  exact hp_ap (sP i) (s₀ P i) msg msg₀ (add_le_add (norm_toLp_le_sum (hRS P hP) i) hmsg₀)
+  exact hp_ap (sP i) (s₀ mn P i) msg msg₀
+    (add_le_add (norm_toLp_le_sum (hRS mn hmn P hP) i) hmsg₀)
     ((add_lt_add ((hs_err i).trans_le (min_le_left _ _)) hmsg_err).trans_eq (add_halves δp))
 
 private lemma layerStates_congr_lt {L : ℕ} {dV dW mV mW : ℕ → ℕ} {dOut : ℕ}
@@ -631,237 +672,354 @@ private def IsMLPPrefix {L : ℕ} {dV dW mV mW : ℕ → ℕ} {dOut : ℕ}
     IsReluMLPTwo (net.q l) ∧ IsReluMLPTwo (fun t (e : Fin 1 → ℝ) ↦ net.f l t (e 0)) ∧
     IsReluMLPTwo (fun s (e : Fin 1 → ℝ) ↦ net.g l s (e 0))
 
-private lemma exists_relu_mpnn_prefix_approx (m n L₀ : ℕ) {K : Set (StandardMILP m n)}
-    (hK : IsCompact K) : ∀ k : ℕ, ∀ {η : ℝ}, 0 < η →
-      ∃ net : BipartiteMPNN (L₀ + 1) (polyDV m n L₀) (polyDW m n L₀)
-        (polyMV m n L₀) (polyMW m n L₀) 1, IsMLPPrefix net k ∧ ∀ P ∈ K,
-          (∀ i : Fin m, ‖toLp 2 ((net.layerStates P k).1 i -
-            ((polyBipartiteMPNN m n L₀).layerStates P k).1 i)‖ < η) ∧ (∀ j : Fin n,
-          ‖toLp 2 ((net.layerStates P k).2 j -
-            ((polyBipartiteMPNN m n L₀).layerStates P k).2 j)‖ < η)
+private lemma exists_relu_mpnn_prefix_approx_finset (S : Finset (ℕ × ℕ)) (M N L₀ : ℕ)
+    {K : ∀ mn : ℕ × ℕ, Set (StandardMILP mn.1 mn.2)} (hK : ∀ mn ∈ S, IsCompact (K mn))
+    (hm : ∀ mn ∈ S, mn.1 ≤ M) (hn : ∀ mn ∈ S, mn.2 ≤ N) :
+    ∀ k : ℕ, ∀ {η : ℝ}, 0 < η →
+      ∃ net : BipartiteMPNN (L₀ + 1) (polyDV M N L₀) (polyDW M N L₀)
+        (polyMV M N L₀) (polyMW M N L₀) 1, IsMLPPrefix net k ∧
+          ∀ mn ∈ S, ∀ P ∈ K mn,
+            (∀ i : Fin mn.1, ‖toLp 2 ((net.layerStates P k).1 i -
+              ((polyBipartiteMPNN M N L₀).layerStates P k).1 i)‖ < η) ∧
+            (∀ j : Fin mn.2, ‖toLp 2 ((net.layerStates P k).2 j -
+              ((polyBipartiteMPNN M N L₀).layerStates P k).2 j)‖ < η)
   | 0, η, hη => by
-    obtain ⟨RV0, _, hRV0⟩ := exists_sum_norm_bound hK consFeatureVec continuous_consFeatureVec
-    obtain ⟨RW0, _, hRW0⟩ := exists_sum_norm_bound hK varFeatureVec continuous_varFeatureVec
+    obtain ⟨RV0, _, hRV0⟩ := exists_sum_norm_bound_finset S hK
+      (fun mn ↦ consFeatureVec (m := mn.1) (n := mn.2))
+      fun mn _ i ↦ continuous_consFeatureVec i
+    obtain ⟨RW0, _, hRW0⟩ := exists_sum_norm_bound_finset S hK
+      (fun mn ↦ varFeatureVec (m := mn.1) (n := mn.2))
+      fun mn _ j ↦ continuous_varFeatureVec j
     obtain ⟨_, Φp0, hinp, houtp, hδp0, _, hp0_ap⟩ := exists_relu_mlp_approx_near_closedBall
-      (polyBipartiteMPNN m n L₀).p0 (continuous_polyBipartiteMPNN_p0 m n L₀) RV0 hη
+      (polyBipartiteMPNN M N L₀).p0 (continuous_polyBipartiteMPNN_p0 M N L₀) RV0 hη
     obtain ⟨_, Φq0, hinq, houtq, hδq0, _, hq0_ap⟩ := exists_relu_mlp_approx_near_closedBall
-      (polyBipartiteMPNN m n L₀).q0 (continuous_polyBipartiteMPNN_q0 m n L₀) RW0 hη
+      (polyBipartiteMPNN M N L₀).q0 (continuous_polyBipartiteMPNN_q0 M N L₀) RW0 hη
     exact ⟨⟨Φp0.realizeAt relu hinp houtp, Φq0.realizeAt relu hinq houtq, 0, 0, 0, 0, 0⟩,
       ⟨(isReluMLP_def _).mpr ⟨Φp0, hinp, houtp, fun _ ↦ rfl⟩, (isReluMLP_def _).mpr
-        ⟨Φq0, hinq, houtq, fun _ ↦ rfl⟩, fun _ h ↦ (Nat.not_lt_zero _ h).elim⟩, fun P hP ↦ by
+        ⟨Φq0, hinq, houtq, fun _ ↦ rfl⟩, fun _ h ↦ (Nat.not_lt_zero _ h).elim⟩,
+      fun mn hmn P hP ↦ by
       rw [layerStates_zero, layerStates_zero]
-      exact ⟨fun i ↦ hp0_ap _ _ (norm_toLp_le_sum (hRV0 P hP) i) (by simpa using hδp0),
-        fun j ↦ hq0_ap _ _ (norm_toLp_le_sum (hRW0 P hP) j) (by simpa using hδq0)⟩⟩
+      exact ⟨fun i ↦ hp0_ap _ _ (norm_toLp_le_sum (hRV0 mn hmn P hP) i) (by simpa using hδp0),
+        fun j ↦ hq0_ap _ _ (norm_toLp_le_sum (hRW0 mn hmn P hP) j) (by simpa using hδq0)⟩⟩
   | k + 1, η, hη => by
-    let net₀ := polyBipartiteMPNN m n L₀
-    have hck := continuous_polyBipartiteMPNN_layerStates m n L₀ k
-    obtain ⟨RA, _, hRA⟩ := exists_bound_on_compact hK (continuous_finsetSum Finset.univ fun i _ ↦
-      continuous_finsetSum Finset.univ fun j _ ↦
-        ((continuous_apply j).comp ((continuous_apply i).comp continuous_A)).abs)
-    have hRA_P (P : StandardMILP m n) (hP : P ∈ K) (i : Fin m) (j : Fin n) : |P.A i j| ≤ RA :=
+    let net₀ := polyBipartiteMPNN M N L₀
+    have hck (mn : ℕ × ℕ) := continuous_polyBipartiteMPNN_layerStates_of_dim M N mn.1 mn.2 L₀ k
+    obtain ⟨RA, _, hRA⟩ := exists_bound_on_finset_compact S hK
+      (fun mn P ↦ ∑ i : Fin mn.1, ∑ j : Fin mn.2, |P.A i j|) fun mn _ ↦
+        continuous_finsetSum Finset.univ fun i _ ↦ continuous_finsetSum Finset.univ fun j _ ↦
+          ((continuous_apply j).comp ((continuous_apply i).comp continuous_A)).abs
+    have hRA_P (mn : ℕ × ℕ) (hmn : mn ∈ S) (P : StandardMILP mn.1 mn.2) (hP : P ∈ K mn)
+        (i : Fin mn.1) (j : Fin mn.2) : |P.A i j| ≤ RA :=
       (single_le_sum (f := fun j' ↦ |P.A i j'|) (fun _ _ ↦ abs_nonneg _) (mem_univ j)).trans
         ((single_le_sum (f := fun i' ↦ ∑ j', |P.A i' j'|)
-          (fun _ _ ↦ sum_nonneg fun _ _ ↦ abs_nonneg _) (mem_univ i)).trans (hRA P hP))
-    obtain ⟨δV, hδV, f_k, p_k, hf_mlp, hp_mlp, hp_upd⟩ := exists_agg_mlp_approx hK
-      StandardMILP.varNeighbors StandardMILP.A RA hRA_P (fun P ↦ (net₀.layerStates P k).1)
-      (continuous_fst.comp hck) (fun P ↦ (net₀.layerStates P k).2) (continuous_snd.comp hck)
-      (net₀.f k) (continuous_polyBipartiteMPNN_f m n L₀ k) (net₀.p k)
-      (continuous_polyBipartiteMPNN_p m n L₀ k) hη
-    obtain ⟨δW, hδW, g_k, q_k, hg_mlp, hq_mlp, hq_upd⟩ := exists_agg_mlp_approx hK
-      StandardMILP.consNeighbors (fun P j i ↦ P.A i j) RA (fun P hP j i ↦ hRA_P P hP i j)
-      (fun P ↦ (net₀.layerStates P k).2) (continuous_snd.comp hck)
-      (fun P ↦ (net₀.layerStates P k).1) (continuous_fst.comp hck) (net₀.g k)
-      (continuous_polyBipartiteMPNN_g m n L₀ k) (net₀.q k)
-      (continuous_polyBipartiteMPNN_q m n L₀ k) hη
+          (fun _ _ ↦ sum_nonneg fun _ _ ↦ abs_nonneg _) (mem_univ i)).trans (hRA mn hmn P hP))
+    obtain ⟨δV, hδV, f_k, p_k, hf_mlp, hp_mlp, hp_upd⟩ := exists_agg_mlp_approx_finset hK hn
+      (fun mn ↦ StandardMILP.varNeighbors) (fun mn ↦ StandardMILP.A) RA hRA_P
+      (fun mn P ↦ (net₀.layerStates P k).1) (fun mn _ ↦ continuous_fst.comp (hck mn))
+      (fun mn P ↦ (net₀.layerStates P k).2) (fun mn _ ↦ continuous_snd.comp (hck mn))
+      (net₀.f k) (continuous_polyBipartiteMPNN_f M N L₀ k) (net₀.p k)
+      (continuous_polyBipartiteMPNN_p M N L₀ k) hη
+    obtain ⟨δW, hδW, g_k, q_k, hg_mlp, hq_mlp, hq_upd⟩ := exists_agg_mlp_approx_finset hK hm
+      (fun mn ↦ StandardMILP.consNeighbors) (fun mn P j i ↦ P.A i j) RA
+      (fun mn hmn P hP j i ↦ hRA_P mn hmn P hP i j)
+      (fun mn P ↦ (net₀.layerStates P k).2) (fun mn _ ↦ continuous_snd.comp (hck mn))
+      (fun mn P ↦ (net₀.layerStates P k).1) (fun mn _ ↦ continuous_fst.comp (hck mn))
+      (net₀.g k) (continuous_polyBipartiteMPNN_g M N L₀ k) (net₀.q k)
+      (continuous_polyBipartiteMPNN_q M N L₀ k) hη
     obtain ⟨netP, ⟨hp0P, hq0P, hprevMLP⟩, hprevErr⟩ :=
-      exists_relu_mpnn_prefix_approx m n L₀ hK k (η := min δV δW) (lt_min hδV hδW)
-    let net : BipartiteMPNN (L₀ + 1) (polyDV m n L₀) (polyDW m n L₀)
-        (polyMV m n L₀) (polyMW m n L₀) 1 := ⟨netP.p0, netP.q0,
+      exists_relu_mpnn_prefix_approx_finset S M N L₀ hK hm hn k (η := min δV δW) (lt_min hδV hδW)
+    let net : BipartiteMPNN (L₀ + 1) (polyDV M N L₀) (polyDW M N L₀)
+        (polyMV M N L₀) (polyMW M N L₀) 1 := ⟨netP.p0, netP.q0,
       fun l ↦ if h : l = k then h ▸ p_k else netP.p l,
       fun l ↦ if h : l = k then h ▸ q_k else netP.q l,
       fun l ↦ if h : l = k then h ▸ f_k else netP.f l,
       fun l ↦ if h : l = k then h ▸ g_k else netP.g l, netP.r⟩
-    refine ⟨net, ⟨hp0P, hq0P, fun l hl ↦ ?_⟩, fun P hP ↦ ?_⟩
+    refine ⟨net, ⟨hp0P, hq0P, fun l hl ↦ ?_⟩, fun mn hmn P hP ↦ ?_⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.mp hl with hlt | rfl
       · simp only [net, dite_eq_right hlt.ne]; exact hprevMLP l hlt
       · simpa [net] using ⟨hp_mlp, hq_mlp, hf_mlp, hg_mlp⟩
-    · obtain ⟨hV_err, hW_err⟩ := hprevErr P hP
+    · obtain ⟨hV_err, hW_err⟩ := hprevErr mn hmn P hP
       rw [layerStates_succ, layerStates_succ,
         layerStates_congr_lt net netP P k rfl rfl fun l hl ↦ by simp [net, dite_eq_right hl.ne]]
       simp only [net]
-      exact ⟨hp_upd P hP _ _ (fun i ↦ (hV_err i).trans_le (min_le_left _ _))
+      exact ⟨hp_upd mn hmn P hP _ _ (fun i ↦ (hV_err i).trans_le (min_le_left _ _))
           (fun j ↦ (hW_err j).trans_le (min_le_left _ _)),
-        hq_upd P hP _ _ (fun j ↦ (hW_err j).trans_le (min_le_right _ _))
+        hq_upd mn hmn P hP _ _ (fun j ↦ (hW_err j).trans_le (min_le_right _ _))
           (fun i ↦ (hV_err i).trans_le (min_le_right _ _))⟩
 
-/-- Measurable-dataset `minNormOptSol` approximation by ReLU bipartite MPNNs. -/
-theorem thm_sol_measurable {m n : ℕ} (μ : MeasureTheory.Measure (StandardMILP m n))
-    (D : Set (StandardMILP m n)) (hDm : MeasurableSet D) (hDfin : μ D < ⊤)
-    (hDlp : ∀ P ∈ D, P.r = 0 ∧ P.lpOptVal ≠ ⊤ ∧ P.lpOptVal ≠ ⊥)
+private noncomputable def quantPt (rInt : ℝ) (x : ℝ) : ℝ :=
+  ((⌊x / rInt⌋ : ℤ) : ℝ) * rInt + rInt / 2
+
+private lemma abs_sub_quantPt_le {rInt : ℝ} (hr : 0 < rInt) (x : ℝ) :
+    |x - quantPt rInt x| ≤ rInt / 2 := by
+  have h1 := (le_div_iff₀ hr).mp (Int.floor_le (x / rInt))
+  have h2 := (div_lt_iff₀ hr).mp (Int.lt_floor_add_one (x / rInt))
+  rw [abs_le]; constructor <;> dsimp [quantPt] <;> linarith
+
+private lemma exists_compact_step_approx_fiber {m n : ℕ}
+    (μ : MeasureTheory.Measure (StandardMILP m n)) (D : Set (StandardMILP m n))
+    (hDm : MeasurableSet D) (hDfin : μ D < ⊤) {rInt η : ℝ} (hrInt : 0 < rInt) (hη : 0 < η) :
+    ∃ K : Set (StandardMILP m n), K ⊆ D ∧ IsCompact K ∧ μ (D \ K) < ENNReal.ofReal η ∧
+      Continuous (fun x : K × Fin n ↦ quantPt rInt (finiteMinNormOptSol x.1.1 x.2)) := by
+  classical
+  let B (R : ℕ) := D ∩ {P | ∀ j : Fin n, |finiteMinNormOptSol P j| ≤ (R : ℝ)}
+  have hBm (R : ℕ) : MeasurableSet (B R) := hDm.inter (by
+    rw [Set.ofPred_forall]; exact MeasurableSet.iInter fun j ↦
+      (continuous_abs.measurable.comp (measurable_finiteMinNormOptSol j)) measurableSet_Iic)
+  have hUnion : (⋃ R : ℕ, B R) = D := Set.Subset.antisymm
+    (Set.iUnion_subset fun _ ↦ Set.inter_subset_left) fun P hP ↦
+    let ⟨R, hR⟩ := exists_mem_box (finiteMinNormOptSol P); mem_iUnion.mpr ⟨R, hP, hR⟩
+  have htend := tendsto_measure_iInter_atTop (μ := μ)
+    (fun R ↦ (hDm.diff (hBm R)).nullMeasurableSet) (fun _ _ hle P ⟨h1, h2⟩ ↦ ⟨h1,
+      fun hB ↦ h2 ⟨hB.1, fun j ↦ (hB.2 j).trans (by exact_mod_cast hle)⟩⟩)
+    ⟨0, ne_top_of_le_ne_top hDfin.ne (measure_mono Set.sdiff_subset)⟩
+  rw [show (⋂ R : ℕ, D \ B R) = ∅ by rw [← Set.sdiff_iUnion, hUnion, Set.sdiff_self],
+    measure_empty] at htend
+  obtain ⟨R, hR_lt⟩ := (htend.eventually
+    (eventually_lt_nhds (ENNReal.ofReal_pos.mpr (half_pos hη)))).exists
+  obtain ⟨N, hN⟩ := exists_nat_gt ((R : ℝ) / rInt)
+  let S : Finset (Fin n → ℤ) := Fintype.piFinset fun _ ↦ Finset.Icc (-(N : ℤ)) N
+  have hS_pos : 0 < S.card := Finset.card_pos.mpr ⟨0, Fintype.mem_piFinset.mpr fun _ ↦ by simp⟩
+  let κ (P : StandardMILP m n) (j : Fin n) := ⌊finiteMinNormOptSol P j / rInt⌋
+  have hκ_mem : ∀ P ∈ B R, κ P ∈ S := fun P hP ↦ Fintype.mem_piFinset.mpr fun j ↦ by
+    obtain ⟨hL, hU⟩ := abs_le.mp (hP.2 j)
+    refine Finset.mem_Icc.mpr ⟨Int.le_floor.mpr ?_, (Int.floor_lt.mpr ?_).le⟩
+    · rw [Int.cast_neg, Int.cast_natCast, neg_le, ← neg_div]
+      exact (div_le_div_of_nonneg_right (by linarith) hrInt.le).trans hN.le
+    · rw [Int.cast_natCast]; exact (div_le_div_of_nonneg_right hU hrInt.le).trans_lt hN
+  let A (τ : Fin n → ℤ) := B R ∩ {P | ∀ j, κ P j = τ j}
+  let ηCell := ENNReal.ofReal (η / 2) / (S.card : ℝ≥0∞)
+  have hK_each (τ : Fin n → ℤ) : ∃ Kτ ⊆ A τ, IsCompact Kτ ∧ μ (A τ \ Kτ) < ηCell :=
+    ((hBm R).inter (by
+      rw [show {P | ∀ j, κ P j = τ j} = ⋂ j, (fun P ↦ finiteMinNormOptSol P j / rInt) ⁻¹'
+        Set.Ico (τ j : ℝ) (τ j + 1) from by ext P; simp [κ, Int.floor_eq_iff]]
+      exact MeasurableSet.iInter fun j ↦ ((measurable_finiteMinNormOptSol j).div_const rInt)
+        measurableSet_Ico)).exists_isCompact_sdiff_lt (ne_top_of_le_ne_top hDfin.ne
+      (measure_mono (Set.inter_subset_left.trans Set.inter_subset_left)))
+      (ne_of_gt (ENNReal.div_pos (ENNReal.ofReal_pos.mpr (half_pos hη)).ne'
+        (ENNReal.natCast_ne_top _)))
+  choose Ksub hKsub_A hKsub_comp hKsub_lt using hK_each
+  let K := ⋃ τ : S, Ksub τ.1
+  have hK_comp : IsCompact K := isCompact_iUnion fun τ ↦ hKsub_comp τ.1
+  have hK_sub_D : K ⊆ D := Set.iUnion_subset fun τ ↦
+    (hKsub_A τ.1).trans (Set.inter_subset_left.trans Set.inter_subset_left)
+  have hDK_meas : μ (D \ K) < ENNReal.ofReal η := by
+    have hDK_sub : D \ K ⊆ (D \ B R) ∪ ⋃ τ : S, (A τ.1 \ Ksub τ.1) := fun P ⟨hPD, hPK⟩ ↦ by
+      by_cases hPB : P ∈ B R
+      · exact Or.inr (mem_iUnion.mpr ⟨⟨κ P, hκ_mem P hPB⟩, ⟨hPB, fun _ ↦ rfl⟩,
+          fun hKτ ↦ hPK (mem_iUnion.mpr ⟨⟨κ P, _⟩, hKτ⟩)⟩)
+      · exact Or.inl ⟨hPD, hPB⟩
+    have h2 := (measure_iUnion_fintype_le (μ := μ) fun τ : S ↦ A τ.1 \ Ksub τ.1).trans
+      ((sum_le_card_nsmul Finset.univ _ ηCell fun τ _ ↦ (hKsub_lt τ.1).le).trans_eq (by
+        simp only [card_univ, Fintype.card_coe, nsmul_eq_mul, ηCell]
+        exact ENNReal.mul_div_cancel (Nat.cast_ne_zero.mpr hS_pos.ne')
+          (ENNReal.natCast_ne_top _)))
+    simpa [← ENNReal.ofReal_add (half_pos hη).le (half_pos hη).le, add_halves] using
+      ((measure_mono hDK_sub).trans (measure_union_le _ _)).trans_lt
+        (ENNReal.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top ENNReal.ofReal_ne_top h2) hR_lt h2)
+  refine ⟨K, hK_sub_D, hK_comp, hDK_meas, continuous_iff_isClosed.mpr fun F hF ↦ ?_⟩
+  rw [show (fun x : K × Fin n ↦ quantPt rInt (finiteMinNormOptSol x.1.1 x.2)) ⁻¹' F =
+      ⋃ p ∈ {p : S × Fin n | ((p.1.1 p.2 : ℝ) * rInt + rInt / 2) ∈ F},
+        (Subtype.val ⁻¹' Ksub p.1.1) ×ˢ {p.2} from by
+    ext ⟨⟨P, hPK⟩, j⟩; simp only [mem_preimage, mem_iUnion, mem_prod, mem_singleton_iff,
+      mem_ofPred_eq, exists_prop]
+    exact ⟨fun hm ↦ let ⟨τ, hPτ⟩ := mem_iUnion.mp hPK
+      ⟨(τ, j), by simpa [quantPt, ← (hKsub_A τ.1 hPτ).2 j] using hm, hPτ, rfl⟩,
+      fun ⟨⟨τ, _⟩, hm, hPτ, rfl⟩ ↦ by
+        dsimp only at hm hPτ; dsimp only [quantPt]
+        have hκ : ⌊finiteMinNormOptSol P j / rInt⌋ = τ.1 j := (hKsub_A τ.1 hPτ).2 j
+        rw [hκ]; exact hm⟩]
+  exact (Set.toFinite _).isClosed_biUnion fun p _ ↦
+    ((hKsub_comp p.1.1).isClosed.preimage continuous_subtype_val).prod isClosed_singleton
+
+private lemma measurable_sigmaMk_of {ι : Type*} {β : ι → Type*} [∀ i, MeasurableSpace (β i)]
+    (i : ι) : Measurable (@Sigma.mk ι β i) :=
+  Measurable.of_le_map (iInf_le _ i)
+
+private lemma measurableSet_sigma_iff_of {ι : Type*} {β : ι → Type*}
+    [∀ i, MeasurableSpace (β i)] {s : Set (Sigma β)} :
+    MeasurableSet s ↔ ∀ i, MeasurableSet (Sigma.mk i ⁻¹' s) :=
+  MeasurableSpace.measurableSet_iInf
+
+private lemma measurableEmbedding_sigmaMk_of {ι : Type*} {β : ι → Type*}
+    [∀ i, MeasurableSpace (β i)] (i : ι) : MeasurableEmbedding (@Sigma.mk ι β i) :=
+  ⟨sigma_mk_injective, measurable_sigmaMk_of i, fun s hs ↦ measurableSet_sigma_iff_of.mpr fun j ↦ by
+    by_cases h : j = i
+    · subst h; simpa [Set.preimage_image_eq _ sigma_mk_injective] using hs
+    · have hem : (@Sigma.mk ι β j) ⁻¹' ((@Sigma.mk ι β i) '' s) = ∅ :=
+        Set.eq_empty_iff_forall_notMem.mpr fun _ ⟨_, _, hy⟩ ↦ h (congrArg Sigma.fst hy).symm
+      rw [hem]; exact MeasurableSet.empty⟩
+
+/-- Generalized heterogeneous-dimension measurable-dataset `minNormOptSol` approximation by ReLU
+bipartite MPNNs without requiring `r = 0` (`main.tex:365-374`). -/
+theorem thm_sol_measurable_general
+    (μ : MeasureTheory.Measure (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2))
+    (D : Set (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2))
+    (hDm : MeasurableSet D) (hDfin : μ D < ⊤)
+    (hDlp : ∀ x ∈ D, x.2.lpOptVal ≠ ⊤ ∧ x.2.lpOptVal ≠ ⊥)
     {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
     ∃ (L : ℕ) (dV dW mV mW : ℕ → ℕ) (net : BipartiteMPNN L dV dW mV mW 1),
       net.IsMLP ∧
-        μ {P ∈ D | δ < Real.sqrt (∑ j : Fin n, (net.eval P j 0 - minNormOptSol P j) ^ 2)} <
+        μ {x ∈ D | δ < Real.sqrt (∑ j : Fin x.1.2, (net.eval x.2 j 0 - minNormOptSol x.2 j) ^ 2)} <
           ENNReal.ofReal ε := by
   classical
-  rcases Nat.eq_zero_or_pos n with rfl | hn
+  obtain ⟨e, he⟩ := exists_surjective_nat (ℕ × ℕ)
+  let D_up (k : ℕ) : Set (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2) :=
+    D ∩ ⋃ i ∈ Finset.range k, {x | x.1 = e i}
+  have hD_up_m (k : ℕ) : MeasurableSet (D_up k) :=
+    hDm.inter (Finset.measurableSet_biUnion _ fun i _ ↦ measurableSet_sigma_iff_of.mpr fun mn ↦ by
+      by_cases h : mn = e i <;> simp [Set.preimage, h])
+  have hUnion : (⋃ k : ℕ, D_up k) = D := Set.Subset.antisymm
+    (Set.iUnion_subset fun _ ↦ Set.inter_subset_left) fun x hx ↦
+    let ⟨i, hi⟩ := he x.1
+    mem_iUnion.mpr
+      ⟨i + 1, hx, Set.mem_iUnion₂.mpr ⟨i, Finset.mem_range.mpr (Nat.lt_succ_self i), hi.symm⟩⟩
+  have htend := tendsto_measure_iInter_atTop (μ := μ)
+    (fun k ↦ (hDm.diff (hD_up_m k)).nullMeasurableSet)
+    (fun k₁ k₂ hle x ⟨h1, h2⟩ ↦ ⟨h1, fun hx ↦ h2 ⟨hx.1, by
+      obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp hx.2
+      exact Set.mem_iUnion₂.mpr
+        ⟨i, Finset.mem_range.mpr ((Finset.mem_range.mp hi).trans_le hle), hxi⟩⟩⟩)
+    ⟨0, ne_top_of_le_ne_top hDfin.ne (measure_mono Set.sdiff_subset)⟩
+  rw [show (⋂ k : ℕ, D \ D_up k) = ∅ by rw [← Set.sdiff_iUnion, hUnion, Set.sdiff_self],
+    measure_empty] at htend
+  obtain ⟨K₀, hK₀_lt⟩ := (htend.eventually
+    (eventually_lt_nhds (ENNReal.ofReal_pos.mpr (half_pos hε)))).exists
+  let S₀ : Finset (ℕ × ℕ) := (Finset.range K₀).image e
+  let S : Finset (ℕ × ℕ) := S₀.filter (fun mn ↦ 0 < mn.2)
+  by_cases hS_empty : S = ∅
   · obtain ⟨L, net, hmlp, _⟩ := thm_sol_finite ∅ (by simp) hδ
-    refine ⟨L, _, _, _, _, net, hmlp, ?_⟩
-    rw [show {P ∈ D | δ < Real.sqrt (∑ j : Fin 0, (net.eval P j 0 - minNormOptSol P j) ^ 2)} = ∅
-      from by ext; simp [hδ.le], measure_empty]; exact ENNReal.ofReal_pos.mpr hε
-  · let B (R : ℕ) := D ∩ {P | ∀ j : Fin n, |finiteMinNormOptSol P j| ≤ (R : ℝ)}
-    have hBm (R : ℕ) : MeasurableSet (B R) := hDm.inter (by
-      rw [Set.ofPred_forall]; exact MeasurableSet.iInter fun j ↦
-        (continuous_abs.measurable.comp (measurable_finiteMinNormOptSol j)) measurableSet_Iic)
-    have hUnion : (⋃ R : ℕ, B R) = D := Set.Subset.antisymm
-      (Set.iUnion_subset fun _ ↦ Set.inter_subset_left) fun P hP ↦
-      let ⟨R, hR⟩ := exists_mem_box (finiteMinNormOptSol P); mem_iUnion.mpr ⟨R, hP, hR⟩
-    have htend := tendsto_measure_iInter_atTop (μ := μ)
-      (fun R ↦ (hDm.diff (hBm R)).nullMeasurableSet) (fun _ _ hle P ⟨h1, h2⟩ ↦ ⟨h1,
-        fun hB ↦ h2 ⟨hB.1, fun j ↦ (hB.2 j).trans (by exact_mod_cast hle)⟩⟩)
-      ⟨0, ne_top_of_le_ne_top hDfin.ne (measure_mono Set.sdiff_subset)⟩
-    rw [show (⋂ R : ℕ, D \ B R) = ∅ by rw [← Set.sdiff_iUnion, hUnion, Set.sdiff_self],
-      measure_empty] at htend
-    obtain ⟨R, hR_lt⟩ := (htend.eventually
-      (eventually_lt_nhds (ENNReal.ofReal_pos.mpr (half_pos hε)))).exists
-    have hRn : 0 < Real.sqrt (n : ℝ) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hn)
-    let rInt := δ / (4 * Real.sqrt (n : ℝ)); have hrInt : 0 < rInt := by positivity
-    obtain ⟨N, hN⟩ := exists_nat_gt ((R : ℝ) / rInt)
-    let S : Finset (Fin n → ℤ) := Fintype.piFinset fun _ ↦ Finset.Icc (-(N : ℤ)) N
-    have hS_pos : 0 < S.card := Finset.card_pos.mpr ⟨0, Fintype.mem_piFinset.mpr fun _ ↦ by simp⟩
-    let κ (P : StandardMILP m n) (j : Fin n) := ⌊finiteMinNormOptSol P j / rInt⌋
-    let cPt (z : ℤ) := (z : ℝ) * rInt + rInt / 2
-    have hκ_mem : ∀ P ∈ B R, κ P ∈ S := fun P hP ↦ Fintype.mem_piFinset.mpr fun j ↦ by
-      obtain ⟨hL, hU⟩ := abs_le.mp (hP.2 j)
-      refine Finset.mem_Icc.mpr ⟨Int.le_floor.mpr ?_, (Int.floor_lt.mpr ?_).le⟩
-      · rw [Int.cast_neg, Int.cast_natCast, neg_le, ← neg_div]
-        exact (div_le_div_of_nonneg_right (by linarith) hrInt.le).trans hN.le
-      · rw [Int.cast_natCast]; exact (div_le_div_of_nonneg_right hU hrInt.le).trans_lt hN
-    have hκ_rad (x : ℝ) : |x - cPt ⌊x / rInt⌋| ≤ rInt / 2 := by
-      have := (le_div_iff₀ hrInt).mp (Int.floor_le (x / rInt))
-      have := (div_lt_iff₀ hrInt).mp (Int.lt_floor_add_one (x / rInt))
-      rw [abs_le]; constructor <;> dsimp [cPt] <;> linarith
-    let A (τ : Fin n → ℤ) := B R ∩ {P | ∀ j, κ P j = τ j}
-    have hA_disj : Pairwise fun τ₁ τ₂ ↦ Disjoint (A τ₁) (A τ₂) := fun _ _ hne ↦
-      let ⟨j, hj⟩ := Function.ne_iff.mp hne
-      Set.disjoint_iff.mpr fun _ ⟨h1, h2⟩ ↦ hj ((h1.2 j).symm.trans (h2.2 j))
-    let ηCell := ENNReal.ofReal (ε / 2) / (S.card : ℝ≥0∞)
-    have hK_each (τ : Fin n → ℤ) : ∃ Kτ ⊆ A τ, IsCompact Kτ ∧ μ (A τ \ Kτ) < ηCell :=
-      ((hBm R).inter (by
-        rw [show {P | ∀ j, κ P j = τ j} = ⋂ j, (fun P ↦ finiteMinNormOptSol P j / rInt) ⁻¹'
-          Set.Ico (τ j : ℝ) (τ j + 1) from by ext P; simp [κ, Int.floor_eq_iff]]
-        exact MeasurableSet.iInter fun j ↦ ((measurable_finiteMinNormOptSol j).div_const rInt)
-          measurableSet_Ico)).exists_isCompact_sdiff_lt (ne_top_of_le_ne_top hDfin.ne
-        (measure_mono (Set.inter_subset_left.trans Set.inter_subset_left)))
-        (ne_of_gt (ENNReal.div_pos (ENNReal.ofReal_pos.mpr (half_pos hε)).ne'
-          (ENNReal.natCast_ne_top _)))
-    choose Ksub hKsub_A hKsub_comp hKsub_lt using hK_each
-    let K := ⋃ τ : S, Ksub τ.1
-    have hK_comp : IsCompact K := isCompact_iUnion fun τ ↦ hKsub_comp τ.1
-    have hK_sub_D : K ⊆ D := Set.iUnion_subset fun τ ↦
-      (hKsub_A τ.1).trans (Set.inter_subset_left.trans Set.inter_subset_left)
-    have hDK_meas : μ (D \ K) < ENNReal.ofReal ε := by
-      have hDK_sub : D \ K ⊆ (D \ B R) ∪ ⋃ τ : S, (A τ.1 \ Ksub τ.1) := fun P ⟨hPD, hPK⟩ ↦ by
-        by_cases hPB : P ∈ B R
-        · exact Or.inr (mem_iUnion.mpr ⟨⟨κ P, hκ_mem P hPB⟩, ⟨hPB, fun _ ↦ rfl⟩,
-            fun hKτ ↦ hPK (mem_iUnion.mpr ⟨⟨κ P, _⟩, hKτ⟩)⟩)
-        · exact Or.inl ⟨hPD, hPB⟩
-      have h2 := (measure_iUnion_fintype_le (μ := μ) fun τ : S ↦ A τ.1 \ Ksub τ.1).trans
-        ((sum_le_card_nsmul Finset.univ _ ηCell fun τ _ ↦ (hKsub_lt τ.1).le).trans_eq (by
-          simp only [card_univ, Fintype.card_coe, nsmul_eq_mul, ηCell]
-          exact ENNReal.mul_div_cancel (Nat.cast_ne_zero.mpr hS_pos.ne')
-            (ENNReal.natCast_ne_top _)))
-      simpa [← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves] using
-        ((measure_mono hDK_sub).trans (measure_union_le _ _)).trans_lt
-          (ENNReal.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top ENNReal.ofReal_ne_top h2) hR_lt h2)
-    let s (P : StandardMILP m n) (j : Fin n) : ℝ :=
-      if h : ∃ τ : S, P ∈ Ksub τ.1 then cPt ((Classical.choose h).1 j) else 0
-    have hs_eq {τ : S} {P} (hPτ : P ∈ Ksub τ.1) : s P = fun j ↦ cPt (τ.1 j) := by
-      have hex : ∃ τ' : S, P ∈ Ksub τ'.1 := ⟨τ, hPτ⟩
-      have heq : Classical.choose hex = τ := Subtype.ext (by_contra fun hne ↦ Set.disjoint_left.mp
-        (hA_disj hne) (hKsub_A _ (Classical.choose_spec hex)) (hKsub_A _ hPτ))
-      funext j; dsimp only [s]; rw [dite_eq_left hex, heq]
-    have hs_err : ∀ P ∈ K, ∀ j : Fin n, |s P j - minNormOptSol P j| ≤ rInt / 2 := fun P hPK j ↦ by
-      obtain ⟨τ, hPτ⟩ := mem_iUnion.mp hPK
-      rw [hs_eq hPτ, ← congrFun (finiteMinNormOptSol_of_finite (hDlp P (hK_sub_D hPK)).2) j]
-      dsimp only; rw [← (hKsub_A τ.1 hPτ).2 j, abs_sub_comm]; exact hκ_rad _
-    have hsK_cont : Continuous (fun x : K × Fin n ↦ s x.1.1 x.2) := by
-      rw [continuous_iff_isClosed]; intro F hF
-      rw [show (fun x : K × Fin n ↦ s x.1.1 x.2) ⁻¹' F = ⋃ p ∈ {p : S × Fin n |
-          cPt (p.1.1 p.2) ∈ F}, (Subtype.val ⁻¹' Ksub p.1.1) ×ˢ {p.2} from by
-        ext ⟨⟨P, hPK⟩, j⟩; simp only [mem_preimage, mem_iUnion, mem_prod, mem_singleton_iff,
-          mem_ofPred_eq, exists_prop]
-        exact ⟨fun hm ↦ let ⟨τ, hPτ⟩ := mem_iUnion.mp hPK
-          ⟨(τ, j), by rwa [← congrFun (hs_eq hPτ) j], hPτ, rfl⟩,
-          fun ⟨⟨τ, _⟩, _, hPτ, rfl⟩ ↦ by rwa [congrFun (hs_eq hPτ) j]⟩]
-      exact (Set.toFinite _).isClosed_biUnion fun p _ ↦
-        ((hKsub_comp p.1.1).isClosed.preimage continuous_subtype_val).prod isClosed_singleton
-    let L₀ := 2 * (m + n); let net₀ := polyBipartiteMPNN m n L₀
-    let readVec (P : StandardMILP m n) (j : Fin n) := toLp 2
-      (Fin.append (∑ i, (net₀.layerStates P (L₀ + 1)).1 i) (Fin.append
-        (∑ j', (net₀.layerStates P (L₀ + 1)).2 j') ((net₀.layerStates P (L₀ + 1)).2 j)))
-    have hcont_L := continuous_polyBipartiteMPNN_layerStates m n L₀ (L₀ + 1)
-    have hst : Continuous fun p : K ↦ net₀.layerStates p.1 (L₀ + 1) :=
-      hcont_L.comp continuous_subtype_val
-    have hread_cont : Continuous (fun x : K × Fin n ↦ readVec x.1.1 x.2) :=
-      continuous_prod_of_discrete_right.mpr fun j ↦ (continuous_toLp 2 _).comp
+    refine ⟨L, _, _, _, _, net, hmlp, (measure_mono ?_).trans_lt
+      (hK₀_lt.trans (ENNReal.ofReal_lt_ofReal_iff hε |>.mpr (half_lt_self hε)))⟩
+    intro x ⟨hxD, hxgt⟩
+    refine ⟨hxD, fun hx_up ↦ ?_⟩
+    obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp hx_up.2
+    rcases Nat.eq_zero_or_pos x.1.2 with hn0 | hn_pos
+    · rcases x with ⟨⟨m, n⟩, P⟩; dsimp only at hn0; subst hn0
+      simp only [Finset.univ_eq_empty, Finset.sum_empty, Real.sqrt_zero] at hxgt
+      linarith
+    · have hxS : x.1 ∈ S := Finset.mem_filter.mpr
+        ⟨Finset.mem_image.mpr ⟨i, hi, hxi.symm⟩, hn_pos⟩
+      rw [hS_empty] at hxS; simp at hxS
+  · have hS_ne : S.Nonempty := Finset.nonempty_iff_ne_empty.mpr hS_empty
+    let M : ℕ := S.sup Prod.fst
+    let N : ℕ := S.sup Prod.snd
+    have hm_le : ∀ mn ∈ S, mn.1 ≤ M := fun mn hmn ↦ Finset.le_sup (f := Prod.fst) hmn
+    have hn_le : ∀ mn ∈ S, mn.2 ≤ N := fun mn hmn ↦ Finset.le_sup (f := Prod.snd) hmn
+    have hN_pos : 0 < N := let ⟨mn, hmn⟩ := hS_ne
+      lt_of_lt_of_le (Finset.mem_filter.mp hmn).2 (hn_le mn hmn)
+    have hRN : 0 < Real.sqrt (N : ℝ) := Real.sqrt_pos.mpr (Nat.cast_pos.mpr hN_pos)
+    let rInt := δ / (4 * Real.sqrt (N : ℝ))
+    have hrInt : 0 < rInt := by positivity
+    let η_fib := (ε / 2) / (S.card : ℝ)
+    have hη_fib : 0 < η_fib := div_pos (half_pos hε) (Nat.cast_pos.mpr hS_ne.card_pos)
+    let embFn (mn : ℕ × ℕ) : StandardMILP mn.1 mn.2 → Σ p : ℕ × ℕ, StandardMILP p.1 p.2 :=
+      Sigma.mk (β := fun p : ℕ × ℕ ↦ StandardMILP p.1 p.2) mn
+    have h_fib : ∀ mn : ℕ × ℕ, ∃ K : Set (StandardMILP mn.1 mn.2),
+        (mn ∈ S → K ⊆ embFn mn ⁻¹' D ∧ IsCompact K ∧
+          μ.comap (embFn mn) ((embFn mn ⁻¹' D) \ K) < ENNReal.ofReal η_fib ∧
+          Continuous (fun x : K × Fin mn.2 ↦ quantPt rInt (finiteMinNormOptSol x.1.1 x.2))) := by
+      intro mn
+      by_cases hmn : mn ∈ S
+      · let Dmn : Set (StandardMILP mn.1 mn.2) := embFn mn ⁻¹' D
+        let μmn := μ.comap (embFn mn)
+        have hDmn_m : MeasurableSet Dmn := measurable_sigmaMk_of mn hDm
+        have hDmn_fin : μmn Dmn < ⊤ := by
+          rw [Measure.comap_apply _ sigma_mk_injective
+            (fun _ hs ↦ (measurableEmbedding_sigmaMk_of mn).measurableSet_image.mpr hs) _ hDmn_m]
+          exact lt_of_le_of_lt (measure_mono (Set.image_preimage_subset _ _)) hDfin
+        obtain ⟨Kmn, hKsub, hKcomp, hKlt, hKcont⟩ :=
+          exists_compact_step_approx_fiber μmn Dmn hDmn_m hDmn_fin hrInt hη_fib
+        exact ⟨Kmn, fun _ ↦ ⟨hKsub, hKcomp, hKlt, hKcont⟩⟩
+      · exact ⟨∅, fun h ↦ absurd h hmn⟩
+    choose K hK_spec using h_fib
+    have hK_comp : ∀ mn ∈ S, IsCompact (K mn) := fun mn hmn ↦ (hK_spec mn hmn).2.1
+    have hK_sub : ∀ mn ∈ S, K mn ⊆ embFn mn ⁻¹' D := fun mn hmn ↦ (hK_spec mn hmn).1
+    let L₀ := 2 * (M + N); let net₀ := polyBipartiteMPNN M N L₀
+    let readVec {m n : ℕ} (P : StandardMILP m n) (j : Fin n) := toLp 2
+      (Fin.append (∑ i : Fin m, (net₀.layerStates P (L₀ + 1)).1 i) (Fin.append
+        (∑ j' : Fin n, (net₀.layerStates P (L₀ + 1)).2 j') ((net₀.layerStates P (L₀ + 1)).2 j)))
+    have hcont_L (mn : ℕ × ℕ) :=
+      continuous_polyBipartiteMPNN_layerStates_of_dim M N mn.1 mn.2 L₀ (L₀ + 1)
+    let T := Σ (mn : S), K mn.1 × Fin mn.1.2
+    have hT_comp : ∀ mn : S, CompactSpace (K mn.1 × Fin mn.1.2) := fun mn ↦ by
+      have : CompactSpace (K mn.1) := isCompact_iff_compactSpace.mp (hK_comp mn.1 mn.2)
+      infer_instance
+    have : CompactSpace T := by
+      rw [← isCompact_univ_iff]
+      have hu : (Set.univ : Set T) = ⋃ mn : S, Sigma.mk mn '' Set.univ := by ext ⟨i, x⟩; simp
+      rw [hu]
+      exact isCompact_iUnion fun mn ↦ isCompact_univ.image (continuous_sigmaMk (i := mn))
+    let qMap : T → EuclideanSpace ℝ (Fin (polyDV M N L₀ (L₀ + 1) +
+        (polyDW M N L₀ (L₀ + 1) + polyDW M N L₀ (L₀ + 1)))) :=
+      fun x ↦ readVec x.2.1.1 x.2.2
+    have hqMap_cont : Continuous qMap := continuous_sigma_iff.mpr fun mn ↦ by
+      have hst : Continuous fun p : K mn.1 ↦ net₀.layerStates p.1 (L₀ + 1) :=
+        (hcont_L mn.1).comp continuous_subtype_val
+      exact continuous_prod_of_discrete_right.mpr fun j ↦ (continuous_toLp 2 _).comp
         (continuous_fin_append.comp ((continuous_finsetSum Finset.univ fun i _ ↦
           (continuous_apply i).comp (continuous_fst.comp hst)).prodMk (continuous_fin_append.comp
           ((continuous_finsetSum Finset.univ fun j' _ ↦ (continuous_apply j').comp
             (continuous_snd.comp hst)).prodMk ((continuous_apply j).comp
               (continuous_snd.comp hst))))))
-    let Z := Set.range (fun x : K × Fin n ↦ readVec x.1.1 x.2)
-    have hK_sp : CompactSpace K := isCompact_iff_compactSpace.mp hK_comp
-    let q : K × Fin n → Z := fun x ↦ ⟨readVec x.1.1 x.2, x, rfl⟩
-    let r₀ : Z → ℝ := fun z ↦ s (Classical.choose z.2).1.1 (Classical.choose z.2).2
-    have hr₀_eq (x : K × Fin n) : r₀ (q x) = s x.1.1 x.2 := by
-      rcases x with ⟨⟨P₁, hP₁⟩, j₁⟩; let x₂ := Classical.choose (q ⟨⟨P₁, hP₁⟩, j₁⟩).2
-      have hof := congrArg WithLp.ofLp (Classical.choose_spec (q ⟨⟨P₁, hP₁⟩, j₁⟩).2)
-      have h23 := congrArg finRight hof; simp only [readVec, q, finRight_append] at h23
-      obtain ⟨hc, hv, hcol⟩ := polyBipartiteMPNN_injective
-        (by simpa only [readVec, q, ofLp_toLp, finLeft_append] using congrArg finLeft hof)
+    let sT : T → ℝ := fun x ↦ quantPt rInt (finiteMinNormOptSol x.2.1.1 x.2.2)
+    have hsT_cont : Continuous sT := continuous_sigma_iff.mpr fun mn ↦ (hK_spec mn.1 mn.2).2.2.2
+    let Z := Set.range qMap
+    let q : T → Z := fun x ↦ ⟨qMap x, x, rfl⟩
+    let r₀ : Z → ℝ := fun z ↦ sT (Classical.choose z.2)
+    have hr₀_eq (x : T) : r₀ (q x) = sT x := by
+      let x₂ := Classical.choose (q x).2
+      have hof := congrArg WithLp.ofLp (Classical.choose_spec (q x).2)
+      have h23 := congrArg finRight hof
+      simp only [qMap, readVec, q, finRight_append] at h23
+      obtain ⟨hc, hv, hcol⟩ := polyBipartiteMPNN_injective_of_le
+        (hm_le x₂.1.1 x₂.1.2) (hn_le x₂.1.1 x₂.1.2) (hm_le x.1.1 x.1.2) (hn_le x.1.1 x.1.2)
+        (by simpa only [qMap, readVec, q, ofLp_toLp, finLeft_append] using congrArg finLeft hof)
         (by simpa only [finLeft_append] using congrArg finLeft h23)
         (by simpa only [finRight_append] using congrArg finRight h23)
-      have hsol := minNormOptSol_eq_of_bipartiteWL_eq (by omega : m + n + m + n ≤ L₀) hc hv
-        (hDlp x₂.1.1 (hK_sub_D x₂.1.2)).2 hcol
-      obtain ⟨τ₂, hPτ₂⟩ := mem_iUnion.mp x₂.1.2; obtain ⟨τ₁, hPτ₁⟩ := mem_iUnion.mp hP₁
-      have hk : κ x₂.1.1 x₂.2 = κ P₁ j₁ := by
-        simp only [κ]; rw [finiteMinNormOptSol_of_finite (hDlp _ (hK_sub_D x₂.1.2)).2,
-          finiteMinNormOptSol_of_finite (hDlp P₁ (hK_sub_D hP₁)).2, hsol]
-      change s x₂.1.1 x₂.2 = s P₁ j₁
-      rw [congrFun (hs_eq hPτ₂) x₂.2, congrFun (hs_eq hPτ₁) j₁, ← (hKsub_A τ₂.1 hPτ₂).2 x₂.2,
-        ← (hKsub_A τ₁.1 hPτ₁).2 j₁, hk]
+      have hL_le : x₂.1.1.1 + x₂.1.1.2 + x.1.1.1 + x.1.1.2 ≤ L₀ := by
+        have h1 := hm_le x₂.1.1 x₂.1.2; have h2 := hn_le x₂.1.1 x₂.1.2
+        have h3 := hm_le x.1.1 x.1.2; have h4 := hn_le x.1.1 x.1.2; omega
+      have hx2_fin : x₂.2.1.1.lpOptVal ≠ ⊤ ∧ x₂.2.1.1.lpOptVal ≠ ⊥ :=
+        hDlp ⟨x₂.1.1, x₂.2.1.1⟩ (hK_sub x₂.1.1 x₂.1.2 x₂.2.1.2)
+      have hx1_fin : x.2.1.1.lpOptVal ≠ ⊤ ∧ x.2.1.1.lpOptVal ≠ ⊥ :=
+        hDlp ⟨x.1.1, x.2.1.1⟩ (hK_sub x.1.1 x.1.2 x.2.1.2)
+      have hsol := minNormOptSol_eq_of_bipartiteWL_eq hL_le hc hv hx2_fin hcol
+      change quantPt rInt (finiteMinNormOptSol x₂.2.1.1 x₂.2.2) =
+        quantPt rInt (finiteMinNormOptSol x.2.1.1 x.2.2)
+      rw [finiteMinNormOptSol_of_finite hx2_fin, finiteMinNormOptSol_of_finite hx1_fin, hsol]
     have hr₀_cont : Continuous r₀ := continuous_iff_isClosed.mpr fun F hF ↦ by
-      rw [show r₀ ⁻¹' F = q '' ((fun x : K × Fin n ↦ s x.1.1 x.2) ⁻¹' F) from by
+      rw [show r₀ ⁻¹' F = q '' (sT ⁻¹' F) from by
         ext ⟨_, x, rfl⟩; simp only [mem_preimage, mem_image]
         exact ⟨fun h ↦ ⟨x, by rwa [← hr₀_eq x], rfl⟩, fun ⟨x', hx', hqx⟩ ↦ by
           rwa [show r₀ (q x) = r₀ (q x') from congrArg r₀ hqx.symm, hr₀_eq x']⟩]
-      exact ((hF.preimage hsK_cont).isCompact.image (hread_cont.subtype_mk _)).isClosed
-    obtain ⟨rExt, hrExt⟩ := ContinuousMap.exists_restrict_eq (isCompact_range hread_cont).isClosed
+      exact ((hF.preimage hsT_cont).isCompact.image (hqMap_cont.subtype_mk _)).isClosed
+    obtain ⟨rExt, hrExt⟩ := ContinuousMap.exists_restrict_eq (isCompact_range hqMap_cont).isClosed
       ⟨r₀, hr₀_cont⟩
-    obtain ⟨RV, _, hRV⟩ := exists_sum_norm_bound hK_comp (fun P i ↦
-      (net₀.layerStates P (L₀ + 1)).1 i) fun i ↦ (continuous_apply i).comp
-        (continuous_fst.comp hcont_L)
-    obtain ⟨RW, _, hRW⟩ := exists_sum_norm_bound hK_comp (fun P j ↦
-      (net₀.layerStates P (L₀ + 1)).2 j) fun j ↦ (continuous_apply j).comp
-        (continuous_snd.comp hcont_L)
-    let rFlat (z : Fin (polyDV m n L₀ (L₀ + 1) + (polyDW m n L₀ (L₀ + 1) +
-        polyDW m n L₀ (L₀ + 1))) → ℝ) (_ : Fin 1) := rExt (toLp 2 z)
+    obtain ⟨RV, _, hRV⟩ := exists_sum_norm_bound_finset S hK_comp
+      (fun mn P i ↦ (net₀.layerStates P (L₀ + 1)).1 i) fun mn _ i ↦
+        (continuous_apply i).comp (continuous_fst.comp (hcont_L mn))
+    obtain ⟨RW, _, hRW⟩ := exists_sum_norm_bound_finset S hK_comp
+      (fun mn P j ↦ (net₀.layerStates P (L₀ + 1)).2 j) fun mn _ j ↦
+        (continuous_apply j).comp (continuous_snd.comp (hcont_L mn))
+    let rFlat (z : Fin (polyDV M N L₀ (L₀ + 1) + (polyDW M N L₀ (L₀ + 1) +
+        polyDW M N L₀ (L₀ + 1))) → ℝ) (_ : Fin 1) := rExt (toLp 2 z)
     obtain ⟨δr, Φr, hinr, houtr, hδr, _, hr_ap⟩ := exists_relu_mlp_approx_near_closedBall rFlat
       (continuous_pi fun _ ↦ rExt.continuous.comp (continuous_toLp 2 _)) (RV + RW + RW) hrInt
-    let η := δr / ((m : ℝ) + 2 * (n : ℝ) + 2)
+    let η := δr / ((M : ℝ) + 2 * (N : ℝ) + 2)
     obtain ⟨netP, ⟨hp0P, hq0P, hprevMLP⟩, hprevErr⟩ :=
-      exists_relu_mpnn_prefix_approx m n L₀ hK_comp (L₀ + 1) (η := η) (by positivity)
-    let net : BipartiteMPNN (L₀ + 1) (polyDV m n L₀) (polyDW m n L₀)
-        (polyMV m n L₀) (polyMW m n L₀) 1 := ⟨netP.p0, netP.q0, netP.p, netP.q, netP.f, netP.g,
+      exists_relu_mpnn_prefix_approx_finset S M N L₀ hK_comp hm_le hn_le (L₀ + 1) (η := η)
+        (by positivity)
+    let net : BipartiteMPNN (L₀ + 1) (polyDV M N L₀) (polyDW M N L₀)
+        (polyMV M N L₀) (polyMW M N L₀) 1 := ⟨netP.p0, netP.q0, netP.p, netP.q, netP.f, netP.g,
       fun a b c ↦ Φr.realizeAt relu hinr houtr (Fin.append a (Fin.append b c))⟩
     have hmlp : net.IsMLP := (isMLP_def net).mpr ⟨hp0P, hq0P, fun l hl ↦ (hprevMLP l hl).1,
       fun l hl ↦ (hprevMLP l hl).2.1, fun l hl ↦ (hprevMLP l hl).2.2.1,
       fun l hl ↦ (hprevMLP l hl).2.2.2,
       (isReluMLPThree_iff _).mpr ⟨Φr, hinr, houtr, fun _ _ _ ↦ rfl⟩⟩
-    have happrox : ∀ P ∈ K, ∀ j : Fin n, |net.eval P j 0 - rExt (readVec P j)| < rInt :=
-        fun P hP j ↦ by
-      obtain ⟨hV_err, hW_err⟩ := hprevErr P hP
+    have happrox : ∀ mn ∈ S, ∀ P ∈ K mn, ∀ j : Fin mn.2,
+        |net.eval P j 0 - rExt (readVec P j)| < rInt := fun mn hmn P hP j ↦ by
+      obtain ⟨hV_err, hW_err⟩ := hprevErr mn hmn P hP
       let sP := (netP.layerStates P (L₀ + 1)).1; let tP := (netP.layerStates P (L₀ + 1)).2
       let s₀ := (net₀.layerStates P (L₀ + 1)).1; let t₀ := (net₀.layerStates P (L₀ + 1)).2
       have hsum_err {ι d : ℕ} {a b : Fin ι → Fin d → ℝ} (h : ∀ i, ‖toLp 2 (a i - b i)‖ < η) :
@@ -869,15 +1027,24 @@ theorem thm_sol_measurable {m n : ℕ} (μ : MeasureTheory.Measure (StandardMILP
         rw [← sum_sub_distrib]
         exact norm_sum_toLp_le Finset.univ ((sum_le_sum fun i _ ↦ (h i).le).trans_eq (by simp))
       have hVs := hsum_err hV_err; have hWs := hsum_err hW_err
-      have hlt_sum : (m : ℝ) * η + (n : ℝ) * η + η < δr := by
-        rw [show (m : ℝ) * η + (n : ℝ) * η + η = ((m : ℝ) + n + 1) * (δr / (m + 2 * n + 2)) by
-          dsimp [η]; ring, mul_div_assoc', div_lt_iff₀ (by positivity)]; nlinarith
+      have hm_r : (mn.1 : ℝ) ≤ M := Nat.cast_le.mpr (hm_le mn hmn)
+      have hn_r : (mn.2 : ℝ) ≤ N := Nat.cast_le.mpr (hn_le mn hmn)
+      have hlt_sum : (mn.1 : ℝ) * η + (mn.2 : ℝ) * η + η < δr := by
+        have h1 : (mn.1 : ℝ) * η + (mn.2 : ℝ) * η + η ≤ ((M : ℝ) + N + 1) * η := by
+          nlinarith [show (0 : ℝ) < η by positivity]
+        have h2 : ((M : ℝ) + N + 1) * η < δr := by
+          rw [show ((M : ℝ) + N + 1) * η = ((M : ℝ) + N + 1) * (δr / (M + 2 * N + 2)) from rfl,
+            mul_div_assoc', div_lt_iff₀ (by positivity)]
+          nlinarith
+        exact h1.trans_lt h2
       let vP := Fin.append (∑ i, sP i) (Fin.append (∑ j', tP j') (tP j))
       let v₀ := Fin.append (∑ i, s₀ i) (Fin.append (∑ j', t₀ j') (t₀ j))
       have hR : ‖toLp 2 v₀‖ ≤ RV + RW + RW := by
         linarith [norm_toLp_append_le (∑ i, s₀ i) (Fin.append (∑ j', t₀ j') (t₀ j)),
-          norm_toLp_append_le (∑ j', t₀ j') (t₀ j), norm_sum_toLp_le Finset.univ (hRV P hP),
-          norm_sum_toLp_le Finset.univ (hRW P hP), norm_toLp_le_sum (hRW P hP) j]
+          norm_toLp_append_le (∑ j', t₀ j') (t₀ j),
+          norm_sum_toLp_le Finset.univ (hRV mn hmn P hP),
+          norm_sum_toLp_le Finset.univ (hRW mn hmn P hP),
+          norm_toLp_le_sum (hRW mn hmn P hP) j]
       have hD : ‖toLp 2 (vP - v₀)‖ < δr := by
         dsimp only [vP, v₀]; rw [fin_append_sub, fin_append_sub]
         linarith [norm_toLp_append_le ((∑ i, sP i) - ∑ i, s₀ i)
@@ -886,529 +1053,253 @@ theorem thm_sol_measurable {m n : ℕ} (μ : MeasureTheory.Measure (StandardMILP
       have hdiff := hr_ap vP v₀ hR hD; rw [norm_toLp_finOne] at hdiff
       simpa only [eval_def, layerStates_congr_lt net netP P (L₀ + 1) rfl rfl
         fun _ _ ↦ ⟨rfl, rfl, rfl, rfl⟩, net, rFlat, readVec, vP, v₀, Pi.sub_apply] using hdiff
-    refine ⟨L₀ + 1, _, _, _, _, net, hmlp, (measure_mono ?_).trans_lt hDK_meas⟩
-    intro P ⟨hPD, hPgt⟩; refine ⟨hPD, fun hPK ↦ ?_⟩
-    have hcoord (j : Fin n) : |net.eval P j 0 - minNormOptSol P j| < 2 * rInt := by
-      have h1 := happrox P hPK j
-      rw [show rExt (readVec P j) = s P j from
-        (congrArg (fun f : C(Z, ℝ) ↦ f (q (⟨P, hPK⟩, j))) hrExt).trans (hr₀_eq _)] at h1
-      linarith [(hs_err P hPK j).trans_lt (half_lt_self hrInt),
-        abs_sub_le (net.eval P j 0) (s P j) (minNormOptSol P j)]
-    have hsq (j : Fin n) : (net.eval P j 0 - minNormOptSol P j) ^ 2 < (2 * rInt) ^ 2 :=
-      sq_lt_sq' (by linarith [abs_lt.mp (hcoord j)]) (abs_lt.mp (hcoord j)).2
-    refine lt_asymm hPgt ((Real.sqrt_lt' hδ).mpr (lt_trans (sum_lt_sum (fun j _ ↦ (hsq j).le)
-      ⟨⟨0, hn⟩, mem_univ _, hsq ⟨0, hn⟩⟩) ?_))
-    simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
-    rw [show (n : ℝ) * (2 * rInt) ^ 2 = δ ^ 2 / 4 by
-      dsimp [rInt]; field_simp [hRn.ne', Nat.cast_ne_zero.mpr hn.ne']
-      rw [Real.sq_sqrt (Nat.cast_nonneg n)]; ring]
-    nlinarith [sq_pos_of_pos hδ]
+    have hBad_meas : μ ((D \ D_up K₀) ∪ ⋃ mn ∈ S, embFn mn '' ((embFn mn ⁻¹' D) \ K mn)) <
+        ENNReal.ofReal ε := by
+      have h_each : ∀ mn ∈ S, μ (embFn mn '' ((embFn mn ⁻¹' D) \ K mn)) <
+          ENNReal.ofReal η_fib := fun mn hmn ↦ by
+        have hdiff_m : MeasurableSet ((embFn mn ⁻¹' D) \ K mn) :=
+          (measurable_sigmaMk_of mn hDm).diff (hK_comp mn hmn).measurableSet
+        rw [← Measure.comap_apply _ sigma_mk_injective
+          (fun _ hs ↦ (measurableEmbedding_sigmaMk_of mn).measurableSet_image.mpr hs) _ hdiff_m]
+        exact (hK_spec mn hmn).2.2.1
+      have hsum_fib : μ (⋃ mn ∈ S, embFn mn '' ((embFn mn ⁻¹' D) \ K mn)) ≤
+          ENNReal.ofReal (ε / 2) := by
+        have h_le := measure_biUnion_finset_le (μ := μ) S
+          (fun mn ↦ embFn mn '' ((embFn mn ⁻¹' D) \ K mn))
+        have h_sum := Finset.sum_le_sum fun mn hmn ↦ (h_each mn hmn).le
+        refine (h_le.trans h_sum).trans_eq ?_
+        rw [Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast,
+          ← ENNReal.ofReal_mul (Nat.cast_nonneg _),
+          mul_div_cancel₀ _ (Nat.cast_ne_zero.mpr hS_ne.card_pos.ne')]
+      simpa [← ENNReal.ofReal_add (half_pos hε).le (half_pos hε).le, add_halves] using
+        (measure_union_le _ _).trans_lt
+          (ENNReal.add_lt_add_of_lt_of_le (ne_top_of_le_ne_top ENNReal.ofReal_ne_top hsum_fib)
+            hK₀_lt hsum_fib)
+    refine ⟨L₀ + 1, _, _, _, _, net, hmlp, (measure_mono ?_).trans_lt hBad_meas⟩
+    intro x ⟨hxD, hxgt⟩
+    by_cases hx_up : x ∈ D_up K₀
+    · rcases Nat.eq_zero_or_pos x.1.2 with hn0 | hn_pos
+      · rcases x with ⟨⟨m, n⟩, P⟩; dsimp only at hn0; subst hn0
+        simp only [Finset.univ_eq_empty, Finset.sum_empty, Real.sqrt_zero] at hxgt
+        linarith
+      · refine Or.inr ?_
+        obtain ⟨i, hi, hxi⟩ := Set.mem_iUnion₂.mp hx_up.2
+        have hxS : x.1 ∈ S := Finset.mem_filter.mpr
+          ⟨Finset.mem_image.mpr ⟨i, hi, hxi.symm⟩, hn_pos⟩
+        refine Set.mem_iUnion₂.mpr ⟨x.1, hxS, x.2, ⟨hxD, fun hxK ↦ ?_⟩, rfl⟩
+        have hx_fin := hDlp x hxD
+        have hcoord (j : Fin x.1.2) : |net.eval x.2 j 0 - minNormOptSol x.2 j| < 2 * rInt := by
+          have h1 := happrox x.1 hxS x.2 hxK j
+          have hr_eq : rExt (readVec x.2 j) = quantPt rInt (minNormOptSol x.2 j) := by
+            have := (congrArg (fun f : C(Z, ℝ) ↦ f (q ⟨⟨x.1, hxS⟩, ⟨x.2, hxK⟩, j⟩)) hrExt).trans
+              (hr₀_eq ⟨⟨x.1, hxS⟩, ⟨x.2, hxK⟩, j⟩)
+            simpa [q, qMap, sT, finiteMinNormOptSol_of_finite hx_fin] using this
+          rw [hr_eq] at h1
+          have h2 : |quantPt rInt (minNormOptSol x.2 j) - minNormOptSol x.2 j| ≤ rInt / 2 := by
+            rw [abs_sub_comm]; exact abs_sub_quantPt_le hrInt _
+          linarith [abs_sub_le (net.eval x.2 j 0) (quantPt rInt (minNormOptSol x.2 j))
+            (minNormOptSol x.2 j)]
+        have hsq (j : Fin x.1.2) : (net.eval x.2 j 0 - minNormOptSol x.2 j) ^ 2 < (2 * rInt) ^ 2 :=
+          sq_lt_sq' (by linarith [abs_lt.mp (hcoord j)]) (abs_lt.mp (hcoord j)).2
+        have hn_le' : (x.1.2 : ℝ) ≤ N := Nat.cast_le.mpr (hn_le x.1 hxS)
+        refine lt_asymm hxgt ((Real.sqrt_lt' hδ).mpr (lt_trans (sum_lt_sum (fun j _ ↦ (hsq j).le)
+          ⟨⟨0, hn_pos⟩, mem_univ _, hsq ⟨0, hn_pos⟩⟩) ?_))
+        simp only [sum_const, card_univ, Fintype.card_fin, nsmul_eq_mul]
+        have hN_eq : (N : ℝ) * (2 * rInt) ^ 2 = δ ^ 2 / 4 := by
+          dsimp [rInt]; field_simp [hRN.ne', Nat.cast_ne_zero.mpr hN_pos.ne']
+          rw [Real.sq_sqrt (Nat.cast_nonneg N)]; ring
+        nlinarith [mul_le_mul_of_nonneg_right hn_le' (sq_nonneg (2 * rInt)), sq_pos_of_pos hδ]
+    · exact Or.inl ⟨hxD, hx_up⟩
 
-/-! ### Necessity Counterexamples for Omitted Hypotheses of `thm:sol` and Non-Vacuity Witness -/
+/-- **Theorem 3** (measurable-dataset part, `main.tex:365-374`): heterogeneous-dimension finite
+Borel measure approximation of `minNormOptSol` by ReLU bipartite MPNNs. -/
+theorem thm_sol_measurable
+    (μ : MeasureTheory.Measure (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2))
+    (D : Set (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2))
+    (hDm : MeasurableSet D) (hDfin : μ D < ⊤)
+    (hDlp : ∀ x ∈ D, x.2.r = 0 ∧ x.2.lpOptVal ≠ ⊤ ∧ x.2.lpOptVal ≠ ⊥)
+    {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
+    ∃ (L : ℕ) (dV dW mV mW : ℕ → ℕ) (net : BipartiteMPNN L dV dW mV mW 1),
+      net.IsMLP ∧
+        μ {x ∈ D | δ < Real.sqrt (∑ j : Fin x.1.2, (net.eval x.2 j 0 - minNormOptSol x.2 j) ^ 2)} <
+          ENNReal.ofReal ε :=
+  thm_sol_measurable_general μ D hDm hDfin (fun x hx ↦ (hDlp x hx).2) hε hδ
 
-/-- Infeasible `1 × 1` LP (`x₀ ≤ -1` and `x₀ ≥ 0`). -/
-def infeasibleLP : StandardMILP 1 1 where
-  c := ![1]; A := Matrix.of ![![1]]; b := ![-1]
-  l := fun _ ↦ ((0 : ℝ) : WithBot ℝ); u := fun _ ↦ (⊤ : WithTop ℝ)
-  r := 0; hr := Nat.zero_le 1
+private lemma continuous_affineLayer_eval {dIn dOut : ℕ} (L : AffineLayer dIn dOut) :
+    Continuous L.eval := by
+  have heq : L.eval = fun x i ↦ (∑ j : Fin dIn, L.weight i j * x j) + L.bias i :=
+    funext fun x ↦ funext fun i ↦ by rw [AffineLayer.eval_def]; simp [Matrix.mulVec, dotProduct]
+  rw [heq]
+  exact continuous_pi fun i ↦ (continuous_finsetSum Finset.univ fun j _ ↦
+    continuous_const.mul (continuous_apply j)).add continuous_const
 
-/-- Unbounded-below `0 × 1` LP (`min -x₀` subject to `x₀ ≥ 0`). -/
-def unboundedLP : StandardMILP 0 1 where
-  c := ![-1]; A := 0; b := 0
-  l := fun _ ↦ ((0 : ℝ) : WithBot ℝ); u := fun _ ↦ (⊤ : WithTop ℝ)
-  r := 0; hr := Nat.zero_le 1
-
-/-- An infeasible LP admits no optimal solution in `ℝ^n`. -/
-theorem not_exists_isLPOptimal_infeasible : ¬ ∃ x : Fin 1 → ℝ, infeasibleLP.IsLPOptimal x := by
-  rintro ⟨x, hx⟩
-  rw [isLPOptimal_def, isLPFeasible_iff] at hx
-  have h1 := hx.1.1 0
-  have h2 := (hx.1.2 0).1
-  simp only [infeasibleLP, Matrix.mulVec, dotProduct, Fin.sum_univ_one, Matrix.of_apply,
-    Matrix.cons_val_fin_one, one_mul, WithBot.coe_le_coe] at h1 h2
-  linarith
-
-/-- An unbounded-below LP admits no optimal solution in `ℝ^n`. -/
-theorem not_exists_isLPOptimal_unbounded : ¬ ∃ x : Fin 1 → ℝ, unboundedLP.IsLPOptimal x := by
-  rintro ⟨x, hx⟩
-  rw [isLPOptimal_def] at hx
-  let x' : Fin 1 → ℝ := ![max (x 0) 0 + 1]
-  have hx' : unboundedLP.IsLPFeasible x' := by
-    rw [isLPFeasible_iff]
-    refine ⟨fun i ↦ Fin.elim0 i, fun j ↦ ?_⟩
-    fin_cases j
-    have hge : ((0 : ℝ) : WithBot ℝ) ≤ ((x' 0 : ℝ) : WithBot ℝ) :=
-      WithBot.coe_le_coe.mpr (by dsimp [x']; linarith [le_max_right (x 0) 0])
-    simpa [unboundedLP, x'] using hge
-  have hle := hx.2 x' hx'
-  simp only [unboundedLP, dotProduct, Fin.sum_univ_one, Matrix.cons_val_zero, neg_mul, one_mul,
-    x'] at hle
-  linarith [le_max_left (x 0) 0]
-
-private noncomputable def infRayLP (k : ℕ) : StandardMILP 1 1 where
-  c := ![1]
-  A := Matrix.of ![![-(1 / ((k : ℝ) + 1))]]
-  b := ![-((k : ℝ) + 1)]
-  l := fun _ ↦ ((0 : ℝ) : WithBot ℝ)
-  u := fun _ ↦ (⊤ : WithTop ℝ)
-  r := 0
-  hr := Nat.zero_le 1
-
-private lemma infRayLP_injective : Function.Injective infRayLP := by
-  intro k₁ k₂ h
-  have hb := congrFun (congrArg StandardMILP.b h) 0
-  simp only [infRayLP, Matrix.cons_val_zero, neg_inj, add_left_inj, Nat.cast_inj] at hb
-  exact hb
-
-private lemma infRayLP_isLPFeasible_iff (k : ℕ) (x : Fin 1 → ℝ) :
-    (infRayLP k).IsLPFeasible x ↔ ((k : ℝ) + 1) ^ 2 ≤ x 0 := by
-  rw [isLPFeasible_iff]
-  have hk : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-  simp only [infRayLP, Pi.le_def, Fin.forall_fin_one, Matrix.mulVec, dotProduct, Fin.sum_univ_one,
-    Matrix.of_apply, Matrix.cons_val_fin_one, WithBot.coe_le_coe, le_top, and_true]
-  constructor
-  · rintro ⟨hA, _⟩
-    have hmul : (k : ℝ) + 1 ≤ (1 / ((k : ℝ) + 1)) * x 0 := by linarith
-    have hdiv : (k : ℝ) + 1 ≤ x 0 / ((k : ℝ) + 1) := by
-      simpa [one_div, div_eq_inv_mul, mul_comm] using hmul
-    rw [le_div_iff₀ hk] at hdiv
-    nlinarith
-  · intro hx
-    have hx0 : 0 ≤ x 0 := by nlinarith
-    have hdiv : (k : ℝ) + 1 ≤ x 0 / ((k : ℝ) + 1) := (le_div_iff₀ hk).mpr (by nlinarith)
-    have hmul : (k : ℝ) + 1 ≤ (1 / ((k : ℝ) + 1)) * x 0 := by
-      simpa [one_div, div_eq_inv_mul, mul_comm] using hdiv
-    exact ⟨by linarith, hx0⟩
-
-private lemma infRayLP_props (k : ℕ) :
-    (infRayLP k).r = 0 ∧
-      ((infRayLP k).lpOptVal ≠ ⊤ ∧ (infRayLP k).lpOptVal ≠ ⊥) ∧
-      minNormOptSol (infRayLP k) 0 = ((k : ℝ) + 1) ^ 2 := by
-  let x₀ : Fin 1 → ℝ := ![((k : ℝ) + 1) ^ 2]
-  have hx₀_opt : (infRayLP k).IsLPOptimal x₀ := by
-    rw [isLPOptimal_def, infRayLP_isLPFeasible_iff]
-    refine ⟨le_rfl, fun x' hx' ↦ ?_⟩
-    rw [infRayLP_isLPFeasible_iff] at hx'
-    simpa [infRayLP, dotProduct, Fin.sum_univ_one, x₀] using hx'
-  have hval : (infRayLP k).lpOptVal = ((((k : ℝ) + 1) ^ 2 : ℝ) : EReal) := by
-    simpa [infRayLP, dotProduct, Fin.sum_univ_one, x₀] using
-      lpOptVal_eq_coe_of_isLPOptimal hx₀_opt
-  have hfin : (infRayLP k).lpOptVal ≠ ⊤ ∧ (infRayLP k).lpOptVal ≠ ⊥ := by
-    rw [hval]
-    exact ⟨EReal.coe_ne_top _, EReal.coe_ne_bot _⟩
-  have hopt_min := minNormOptSol_isLPOptimal hfin
-  have hx_ge : ((k : ℝ) + 1) ^ 2 ≤ minNormOptSol (infRayLP k) 0 :=
-    (infRayLP_isLPFeasible_iff k _).mp ((isLPOptimal_def _ _).mp hopt_min).1
-  have hx_le : minNormOptSol (infRayLP k) 0 ≤ ((k : ℝ) + 1) ^ 2 := by
-    have h2 := ((isLPOptimal_def _ _).mp hopt_min).2 x₀
-      ((infRayLP_isLPFeasible_iff k x₀).mpr le_rfl)
-    simpa [infRayLP, dotProduct, Fin.sum_univ_one, x₀] using h2
-  exact ⟨rfl, hfin, le_antisymm hx_le hx_ge⟩
-
-private lemma norm_toLp_le_sum_abs {d : ℕ} (x : Fin d → ℝ) :
-    ‖toLp 2 x‖ ≤ ∑ i : Fin d, |x i| := by
-  have hx : toLp 2 x = ∑ i : Fin d, toLp 2 (Pi.single i (x i)) := by
-    rw [← toLp_sum]
-    congr 1
-    ext j
-    simp
-  rw [hx]
-  refine (norm_sum_le Finset.univ _).trans (sum_le_sum fun i _ ↦ ?_)
-  rw [EuclideanSpace.norm_eq]
-  have hsum : (∑ j : Fin d, ‖(Pi.single i (x i) : Fin d → ℝ) j‖ ^ 2) = (x i) ^ 2 := by
-    rw [Finset.sum_eq_single i]
-    · simp
-    · intro j _ hji
-      simp [hji]
-    · intro hi
-      exact absurd (mem_univ i) hi
-  rw [hsum, Real.sqrt_sq_eq_abs]
-
-private lemma norm_apply_le_toLp {d : ℕ} (x : Fin d → ℝ) (i : Fin d) :
-    |x i| ≤ ‖toLp 2 x‖ := by
-  rw [EuclideanSpace.norm_eq, ← Real.sqrt_sq_eq_abs]
-  refine Real.sqrt_le_sqrt ?_
-  simpa [Real.norm_eq_abs, sq_abs] using
-    (single_le_sum (f := fun j : Fin d ↦ (x j) ^ 2) (fun _ _ ↦ sq_nonneg _) (mem_univ i))
-
-private lemma norm_toLp_castVec {m n : ℕ} (h : m = n) (x : Fin n → ℝ) :
-    ‖toLp 2 (castVec h x)‖ = ‖toLp 2 x‖ := by
-  subst h; rfl
-
-private lemma exists_affine_norm_bound_affineLayer {dIn dOut : ℕ} (L : AffineLayer dIn dOut) :
-    ∃ M B : ℝ, 0 ≤ M ∧ 0 ≤ B ∧
-      ∀ x : Fin dIn → ℝ, ‖toLp 2 (L.eval x)‖ ≤ M * ‖toLp 2 x‖ + B := by
-  let M : ℝ := ∑ i : Fin dOut, ∑ j : Fin dIn, |L.weight i j|
-  let B : ℝ := ‖toLp 2 L.bias‖
-  refine ⟨M, B, sum_nonneg fun _ _ ↦ sum_nonneg fun _ _ ↦ abs_nonneg _, norm_nonneg _,
-    fun x ↦ ?_⟩
-  rw [AffineLayer.eval_def, toLp_add]
-  refine (norm_add_le _ _).trans (add_le_add ?_ le_rfl)
-  refine (norm_toLp_le_sum_abs (L.weight *ᵥ x)).trans ?_
-  rw [Finset.sum_mul]
-  refine sum_le_sum fun i _ ↦ ?_
-  rw [Matrix.mulVec, dotProduct, Finset.sum_mul]
-  refine (Finset.abs_sum_le_sum_abs _ _).trans (sum_le_sum fun j _ ↦ ?_)
-  rw [abs_mul]
-  exact mul_le_mul_of_nonneg_left (norm_apply_le_toLp x j) (abs_nonneg _)
-
-private lemma exists_affine_norm_bound_annChain :
-    ∀ {dIn dOut : ℕ} (c : ANNChain dIn dOut),
-      ∃ M B : ℝ, 0 ≤ M ∧ 0 ≤ B ∧
-        ∀ x : Fin dIn → ℝ, ‖toLp 2 (c.realize relu x)‖ ≤ M * ‖toLp 2 x‖ + B
+private lemma continuous_annChain_realize :
+    ∀ {dIn dOut : ℕ} (c : ANNChain dIn dOut), Continuous (c.realize relu)
   | _, _, ANNChain.single L => by
-    simpa [ANNChain.realize_single] using exists_affine_norm_bound_affineLayer L
+    have heq : (ANNChain.single L).realize relu = L.eval := funext (ANNChain.realize_single L relu)
+    rw [heq]
+    exact continuous_affineLayer_eval L
   | _, _, ANNChain.cons head tail => by
-    obtain ⟨M₁, B₁, hM₁, hB₁, hhead⟩ := exists_affine_norm_bound_affineLayer head
-    obtain ⟨M₂, B₂, hM₂, hB₂, htail⟩ := exists_affine_norm_bound_annChain tail
-    refine ⟨M₂ * M₁, M₂ * B₁ + B₂, mul_nonneg hM₂ hM₁, by positivity, fun x ↦ ?_⟩
-    rw [ANNChain.realize_cons]
-    have hact : ‖toLp 2 (multidimAct relu (head.eval x))‖ ≤ ‖toLp 2 (head.eval x)‖ := by
-      rw [EuclideanSpace.norm_eq, EuclideanSpace.norm_eq]
-      refine Real.sqrt_le_sqrt (sum_le_sum fun i _ ↦ ?_)
-      simp only [multidimAct_apply, Real.norm_eq_abs, sq_abs]
-      rw [relu_def]
-      rcases le_total (head.eval x i) 0 with hle | hle
-      · rw [max_eq_right hle]; simp [sq_nonneg]
-      · rw [max_eq_left hle]
-    have h1 : ‖toLp 2 (head.eval x)‖ ≤ M₁ * ‖toLp 2 x‖ + B₁ := hhead x
-    calc
-      ‖toLp 2 (tail.realize relu (multidimAct relu (head.eval x)))‖
-          ≤ M₂ * ‖toLp 2 (multidimAct relu (head.eval x))‖ + B₂ := htail _
-      _ ≤ M₂ * (M₁ * ‖toLp 2 x‖ + B₁) + B₂ :=
-        add_le_add (mul_le_mul_of_nonneg_left (hact.trans h1) hM₂) le_rfl
-      _ = (M₂ * M₁) * ‖toLp 2 x‖ + (M₂ * B₁ + B₂) := by ring
+    have heq : (ANNChain.cons head tail).realize relu =
+        fun x ↦ tail.realize relu (fun i ↦ relu (head.eval x i)) :=
+      funext fun x ↦ by rw [ANNChain.realize_cons]; rfl
+    rw [heq]
+    exact (continuous_annChain_realize tail).comp (continuous_pi fun i ↦
+      continuous_relu.comp ((continuous_apply i).comp (continuous_affineLayer_eval head)))
 
-private lemma exists_affine_norm_bound_isReluMLP {dIn dOut : ℕ}
-    {fn : (Fin dIn → ℝ) → (Fin dOut → ℝ)} (hfn : IsReluMLP fn) :
-    ∃ M B : ℝ, 0 ≤ M ∧ 0 ≤ B ∧ ∀ x : Fin dIn → ℝ, ‖toLp 2 (fn x)‖ ≤ M * ‖toLp 2 x‖ + B := by
-  rw [isReluMLP_def] at hfn
-  obtain ⟨⟨m, n, c⟩, hin, hout, hΦ⟩ := hfn
-  obtain ⟨M, B, hM, hB, hc⟩ := exists_affine_norm_bound_annChain c
-  refine ⟨M, B, hM, hB, fun x ↦ ?_⟩
-  rw [hΦ x, ANN.realizeAt_def, ANN.realize_mk, norm_toLp_castVec hout.symm]
-  simpa [norm_toLp_castVec hin] using hc (castVec hin x)
+private lemma continuous_of_isReluMLP {dIn dOut : ℕ}
+    {fn : (Fin dIn → ℝ) → (Fin dOut → ℝ)} (hfn : IsReluMLP fn) : Continuous fn := by
+  obtain ⟨⟨m, n, c⟩, hin, hout, hΦ⟩ := (isReluMLP_def _).mp hfn
+  dsimp only at hin hout; subst hin; subst hout
+  have heq : fn = c.realize relu := funext fun x ↦ by
+    rw [hΦ x, ANN.realizeAt_def, ANN.realize_mk]; rfl
+  rw [heq]
+  exact continuous_annChain_realize c
 
-private lemma exists_affine_norm_bound_isReluMLPTwo {d₁ d₂ dOut : ℕ}
+private lemma continuous_of_isReluMLPTwo {d₁ d₂ dOut : ℕ}
     {fn : (Fin d₁ → ℝ) → (Fin d₂ → ℝ) → (Fin dOut → ℝ)} (hfn : IsReluMLPTwo fn) :
-    ∃ M B : ℝ, 0 ≤ M ∧ 0 ≤ B ∧
-      ∀ x y, ‖toLp 2 (fn x y)‖ ≤ M * (‖toLp 2 x‖ + ‖toLp 2 y‖) + B := by
-  rw [isReluMLPTwo_iff] at hfn
-  obtain ⟨⟨m, n, c⟩, hin, hout, hΦ⟩ := hfn
-  obtain ⟨M, B, hM, hB, hc⟩ := exists_affine_norm_bound_annChain c
-  refine ⟨M, B, hM, hB, fun x y ↦ ?_⟩
-  rw [hΦ x y, ANN.realizeAt_def, ANN.realize_mk, norm_toLp_castVec hout.symm]
-  have h1 : ‖toLp 2 (c.realize relu (castVec hin (Fin.append x y)))‖ ≤
-      M * ‖toLp 2 (Fin.append x y)‖ + B := by
-    simpa [norm_toLp_castVec hin] using hc (castVec hin (Fin.append x y))
-  exact h1.trans (add_le_add (mul_le_mul_of_nonneg_left (norm_toLp_append_le x y) hM) le_rfl)
+    Continuous (fun q : (Fin d₁ → ℝ) × (Fin d₂ → ℝ) ↦ fn q.1 q.2) := by
+  obtain ⟨⟨m, n, c⟩, hin, hout, hΦ⟩ := (isReluMLPTwo_iff _).mp hfn
+  dsimp only at hin hout; subst hin; subst hout
+  have heq : (fun q : (Fin d₁ → ℝ) × (Fin d₂ → ℝ) ↦ fn q.1 q.2) =
+      fun q ↦ c.realize relu (Fin.append q.1 q.2) := funext fun q ↦ by
+    rw [hΦ q.1 q.2, ANN.realizeAt_def, ANN.realize_mk]; rfl
+  rw [heq]
+  exact (continuous_annChain_realize c).comp continuous_fin_append
 
-private lemma exists_affine_norm_bound_isReluMLPThree {d₁ d₂ d₃ dOut : ℕ}
+private lemma continuous_of_isReluMLPThree {d₁ d₂ d₃ dOut : ℕ}
     {fn : (Fin d₁ → ℝ) → (Fin d₂ → ℝ) → (Fin d₃ → ℝ) → (Fin dOut → ℝ)}
     (hfn : IsReluMLPThree fn) :
-    ∃ M B : ℝ, 0 ≤ M ∧ 0 ≤ B ∧
-      ∀ x y w, ‖toLp 2 (fn x y w)‖ ≤ M * (‖toLp 2 x‖ + ‖toLp 2 y‖ + ‖toLp 2 w‖) + B := by
-  rw [isReluMLPThree_iff] at hfn
-  obtain ⟨⟨m, n, c⟩, hin, hout, hΦ⟩ := hfn
-  obtain ⟨M, B, hM, hB, hc⟩ := exists_affine_norm_bound_annChain c
-  refine ⟨M, B, hM, hB, fun x y w ↦ ?_⟩
-  rw [hΦ x y w, ANN.realizeAt_def, ANN.realize_mk, norm_toLp_castVec hout.symm]
-  have h1 : ‖toLp 2 (c.realize relu (castVec hin (Fin.append x (Fin.append y w))))‖ ≤
-      M * ‖toLp 2 (Fin.append x (Fin.append y w))‖ + B := by
-    simpa [norm_toLp_castVec hin] using hc (castVec hin (Fin.append x (Fin.append y w)))
-  have hnorm : ‖toLp 2 (Fin.append x (Fin.append y w))‖ ≤
-      ‖toLp 2 x‖ + ‖toLp 2 y‖ + ‖toLp 2 w‖ := by
-    linarith [norm_toLp_append_le x (Fin.append y w), norm_toLp_append_le y w]
-  exact h1.trans (add_le_add (mul_le_mul_of_nonneg_left hnorm hM) le_rfl)
+    Continuous (fun q : (Fin d₁ → ℝ) × (Fin d₂ → ℝ) × (Fin d₃ → ℝ) ↦ fn q.1 q.2.1 q.2.2) := by
+  obtain ⟨⟨m, n, c⟩, hin, hout, hΦ⟩ := (isReluMLPThree_iff _).mp hfn
+  dsimp only at hin hout; subst hin; subst hout
+  have heq : (fun q : (Fin d₁ → ℝ) × (Fin d₂ → ℝ) × (Fin d₃ → ℝ) ↦ fn q.1 q.2.1 q.2.2) =
+      fun q ↦ c.realize relu (Fin.append q.1 (Fin.append q.2.1 q.2.2)) := funext fun q ↦ by
+    rw [hΦ q.1 q.2.1 q.2.2, ANN.realizeAt_def, ANN.realize_mk]; rfl
+  rw [heq]
+  exact (continuous_annChain_realize c).comp
+    (continuous_fin_append.comp (continuous_fst.prodMk (continuous_fin_append.comp continuous_snd)))
 
-private lemma infRayLP_mpnn_linear_bound {L : ℕ} {dV dW mV mW : ℕ → ℕ}
-    (net : BipartiteMPNN L dV dW mV mW 1) (hmlp : net.IsMLP) :
-    ∃ M B : ℝ, 0 ≤ M ∧ 0 ≤ B ∧ ∀ k : ℕ, |net.eval (infRayLP k) 0 0| ≤ M * ((k : ℝ) + 1) + B := by
+private lemma measurable_bipartiteMPNN_eval_of_isMLP {m n L : ℕ} {dV dW mV mW : ℕ → ℕ}
+    {dOut : ℕ} (net : BipartiteMPNN L dV dW mV mW dOut) (hmlp : net.IsMLP) (j : Fin n) :
+    Measurable (fun P : StandardMILP m n ↦ net.eval P j) := by
   rw [isMLP_def] at hmlp
   obtain ⟨hp0, hq0, hp, hq, hf, hg, hr⟩ := hmlp
-  have hstates : ∀ l ≤ L, ∃ M B : ℝ, 0 ≤ M ∧ 0 ≤ B ∧
-      ∀ k : ℕ, ‖toLp 2 ((net.layerStates (infRayLP k) l).1 0)‖ ≤ M * ((k : ℝ) + 1) + B ∧
-        ‖toLp 2 ((net.layerStates (infRayLP k) l).2 0)‖ ≤ M * ((k : ℝ) + 1) + B := by
+  have hstates : ∀ l ≤ L,
+      Measurable (fun P : StandardMILP m n ↦ (net.layerStates P l).1) ∧
+      Measurable (fun P : StandardMILP m n ↦ (net.layerStates P l).2) := by
     intro l
     induction l with
     | zero =>
       intro _
-      obtain ⟨Mp, Bp, hMp, hBp, hp_bd⟩ := exists_affine_norm_bound_isReluMLP hp0
-      obtain ⟨Mq, Bq, hMq, hBq, hq_bd⟩ := exists_affine_norm_bound_isReluMLP hq0
-      refine ⟨max Mp Mq, max Bp (Mq * 2 + Bq), le_max_of_le_left hMp, le_max_of_le_left hBp,
-        fun k ↦ ?_⟩
-      have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-      have hcons : ‖toLp 2 (consFeatureVec (infRayLP k) 0)‖ ≤ (k : ℝ) + 1 := by
-        rw [consFeatureVec_def, norm_toLp_finOne]
-        have hb : (infRayLP k).b 0 = -((k : ℝ) + 1) := rfl
-        rw [hb, abs_neg, abs_of_pos hk_pos]
-      have hvar : ‖toLp 2 (varFeatureVec (infRayLP k) 0)‖ ≤ 2 := by
-        refine (norm_toLp_le_sum_abs _).trans ?_
-        rw [Fin.sum_univ_six, varFeatureVec_def,
-          varFeatureEncode_apply_zero, varFeatureEncode_apply_one,
-          varFeatureEncode_apply_two, varFeatureEncode_apply_three,
-          varFeatureEncode_apply_four, varFeatureEncode_apply_five]
-        have hc0 : (infRayLP k).c 0 = 1 := rfl
-        have hl0 : (infRayLP k).l 0 = ((0 : ℝ) : WithBot ℝ) := rfl
-        have hu0 : (infRayLP k).u 0 = (⊤ : WithTop ℝ) := rfl
-        have hr0 : (infRayLP k).r = 0 := rfl
-        rw [hc0, hl0, hu0, hr0]
-        simp only [WithBot.recBotCoe_coe, WithTop.recTopCoe_top, id_eq, Nat.not_lt_zero]
-        norm_num
-      rw [layerStates_zero]
-      constructor
-      · refine (hp_bd _).trans (add_le_add (mul_le_mul (le_max_left Mp Mq) hcons
-          (norm_nonneg _) (le_max_of_le_left hMp)) (le_max_left _ _))
-      · have h1 := (hq_bd _).trans (add_le_add (mul_le_mul_of_nonneg_left hvar hMq) le_rfl)
-        have h2 : Mq * 2 + Bq ≤ max Bp (Mq * 2 + Bq) := le_max_right _ _
-        have h3 : 0 ≤ max Mp Mq * ((k : ℝ) + 1) :=
-          mul_nonneg (le_max_of_le_left hMp) hk_pos.le
-        linarith
+      simp_rw [layerStates_zero]
+      exact ⟨(continuous_pi fun i ↦ (continuous_of_isReluMLP hp0).comp
+          (continuous_consFeatureVec i)).measurable,
+        (continuous_pi fun j' ↦ (continuous_of_isReluMLP hq0).comp
+          (continuous_varFeatureVec j')).measurable⟩
     | succ l ih =>
       intro hl
       have hlt : l < L := hl
-      obtain ⟨Ms, Bs, hMs, hBs, ihs⟩ := ih hlt.le
-      obtain ⟨Mp, Bp, hMp, hBp, hp_bd⟩ := exists_affine_norm_bound_isReluMLPTwo (hp l hlt)
-      obtain ⟨Mq, Bq, hMq, hBq, hq_bd⟩ := exists_affine_norm_bound_isReluMLPTwo (hq l hlt)
-      obtain ⟨Mf, Bf, hMf, hBf, hf_bd⟩ := exists_affine_norm_bound_isReluMLPTwo (hf l hlt)
-      obtain ⟨Mg, Bg, hMg, hBg, hg_bd⟩ := exists_affine_norm_bound_isReluMLPTwo (hg l hlt)
-      let M₁ := max (Mp * (Ms + Mf * Ms)) (Mq * (Ms + Mg * Ms))
-      let B₁ := max (Mp * (Bs + Mf * (Bs + 1) + Bf) + Bp)
-        (Mq * (Bs + Mg * (Bs + 1) + Bg) + Bq)
-      refine ⟨M₁, B₁, le_max_of_le_left (by positivity), le_max_of_le_left (by positivity),
-        fun k ↦ ?_⟩
-      have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-      have hne : (infRayLP k).A 0 0 ≠ 0 := by
-        simp only [infRayLP, Matrix.of_apply, Matrix.cons_val_fin_one,
-          ne_eq, neg_eq_zero, one_div, inv_eq_zero]
-        exact hk_pos.ne'
-      have hA_le : |(infRayLP k).A 0 0| ≤ 1 := by
-        simp only [infRayLP, Matrix.of_apply, Matrix.cons_val_fin_one,
-          abs_neg, one_div, abs_inv]
-        rw [abs_of_pos hk_pos]
-        exact inv_le_one_of_one_le₀ (by linarith)
-      have hvn : (infRayLP k).varNeighbors 0 = {0} := by
-        ext j; fin_cases j; simp [hne]
-      have hcn : (infRayLP k).consNeighbors 0 = {0} := by
-        ext i; fin_cases i; simp [hne]
-      obtain ⟨ihV, ihW⟩ := ihs k
-      have hf_k : ‖toLp 2 (net.f l ((net.layerStates (infRayLP k) l).2 0)
-          ((infRayLP k).A 0 0))‖ ≤ (Mf * Ms) * ((k : ℝ) + 1) + (Mf * (Bs + 1) + Bf) := by
-        have h1 := hf_bd ((net.layerStates (infRayLP k) l).2 0) (fun _ ↦ (infRayLP k).A 0 0)
-        rw [norm_toLp_finOne] at h1
-        have h2 : ‖toLp 2 ((net.layerStates (infRayLP k) l).2 0)‖ + |(infRayLP k).A 0 0| ≤
-            Ms * ((k : ℝ) + 1) + (Bs + 1) := by linarith
-        calc
-          ‖toLp 2 (net.f l ((net.layerStates (infRayLP k) l).2 0) ((infRayLP k).A 0 0))‖
-              ≤ Mf * (Ms * ((k : ℝ) + 1) + (Bs + 1)) + Bf :=
-            h1.trans (add_le_add (mul_le_mul_of_nonneg_left h2 hMf) le_rfl)
-          _ = (Mf * Ms) * ((k : ℝ) + 1) + (Mf * (Bs + 1) + Bf) := by ring
-      have hg_k : ‖toLp 2 (net.g l ((net.layerStates (infRayLP k) l).1 0)
-          ((infRayLP k).A 0 0))‖ ≤ (Mg * Ms) * ((k : ℝ) + 1) + (Mg * (Bs + 1) + Bg) := by
-        have h1 := hg_bd ((net.layerStates (infRayLP k) l).1 0) (fun _ ↦ (infRayLP k).A 0 0)
-        rw [norm_toLp_finOne] at h1
-        have h2 : ‖toLp 2 ((net.layerStates (infRayLP k) l).1 0)‖ + |(infRayLP k).A 0 0| ≤
-            Ms * ((k : ℝ) + 1) + (Bs + 1) := by linarith
-        calc
-          ‖toLp 2 (net.g l ((net.layerStates (infRayLP k) l).1 0) ((infRayLP k).A 0 0))‖
-              ≤ Mg * (Ms * ((k : ℝ) + 1) + (Bs + 1)) + Bg :=
-            h1.trans (add_le_add (mul_le_mul_of_nonneg_left h2 hMg) le_rfl)
-          _ = (Mg * Ms) * ((k : ℝ) + 1) + (Mg * (Bs + 1) + Bg) := by ring
-      rw [layerStates_succ]
+      obtain ⟨ihV, ihW⟩ := ih hlt.le
+      have hp_m := (continuous_of_isReluMLPTwo (hp l hlt)).measurable
+      have hq_m := (continuous_of_isReluMLPTwo (hq l hlt)).measurable
+      have hf_m := (continuous_of_isReluMLPTwo (hf l hlt)).measurable
+      have hg_m := (continuous_of_isReluMLPTwo (hg l hlt)).measurable
+      have hA_m (i : Fin m) (j' : Fin n) : Measurable (fun P : StandardMILP m n ↦ P.A i j') :=
+        ((continuous_apply j').comp ((continuous_apply i).comp continuous_A)).measurable
+      simp_rw [layerStates_succ]
       constructor
-      · dsimp only
-        rw [hvn, Finset.sum_singleton]
-        have hp1 := hp_bd ((net.layerStates (infRayLP k) l).1 0)
-          (net.f l ((net.layerStates (infRayLP k) l).2 0) ((infRayLP k).A 0 0))
-        have hp2 : ‖toLp 2 ((net.layerStates (infRayLP k) l).1 0)‖ +
-            ‖toLp 2 (net.f l ((net.layerStates (infRayLP k) l).2 0) ((infRayLP k).A 0 0))‖ ≤
-            (Ms + Mf * Ms) * ((k : ℝ) + 1) + (Bs + Mf * (Bs + 1) + Bf) := by linarith
-        calc
-          ‖toLp 2 (net.p l ((net.layerStates (infRayLP k) l).1 0)
-              (net.f l ((net.layerStates (infRayLP k) l).2 0) ((infRayLP k).A 0 0)))‖
-              ≤ Mp * ((Ms + Mf * Ms) * ((k : ℝ) + 1) + (Bs + Mf * (Bs + 1) + Bf)) + Bp :=
-            hp1.trans (add_le_add (mul_le_mul_of_nonneg_left hp2 hMp) le_rfl)
-          _ = (Mp * (Ms + Mf * Ms)) * ((k : ℝ) + 1) +
-              (Mp * (Bs + Mf * (Bs + 1) + Bf) + Bp) := by ring
-          _ ≤ M₁ * ((k : ℝ) + 1) + B₁ :=
-            add_le_add (mul_le_mul_of_nonneg_right (le_max_left _ _) hk_pos.le) (le_max_left _ _)
-      · dsimp only
-        rw [hcn, Finset.sum_singleton]
-        have hq1 := hq_bd ((net.layerStates (infRayLP k) l).2 0)
-          (net.g l ((net.layerStates (infRayLP k) l).1 0) ((infRayLP k).A 0 0))
-        have hq2 : ‖toLp 2 ((net.layerStates (infRayLP k) l).2 0)‖ +
-            ‖toLp 2 (net.g l ((net.layerStates (infRayLP k) l).1 0) ((infRayLP k).A 0 0))‖ ≤
-            (Ms + Mg * Ms) * ((k : ℝ) + 1) + (Bs + Mg * (Bs + 1) + Bg) := by linarith
-        calc
-          ‖toLp 2 (net.q l ((net.layerStates (infRayLP k) l).2 0)
-              (net.g l ((net.layerStates (infRayLP k) l).1 0) ((infRayLP k).A 0 0)))‖
-              ≤ Mq * ((Ms + Mg * Ms) * ((k : ℝ) + 1) + (Bs + Mg * (Bs + 1) + Bg)) + Bq :=
-            hq1.trans (add_le_add (mul_le_mul_of_nonneg_left hq2 hMq) le_rfl)
-          _ = (Mq * (Ms + Mg * Ms)) * ((k : ℝ) + 1) +
-              (Mq * (Bs + Mg * (Bs + 1) + Bg) + Bq) := by ring
-          _ ≤ M₁ * ((k : ℝ) + 1) + B₁ :=
-            add_le_add (mul_le_mul_of_nonneg_right (le_max_right _ _) hk_pos.le)
-              (le_max_right _ _)
-  obtain ⟨Ms, Bs, hMs, hBs, hL⟩ := hstates L le_rfl
-  obtain ⟨Mr, Br, hMr, hBr, hr_bd⟩ := exists_affine_norm_bound_isReluMLPThree hr
-  refine ⟨3 * (Mr * Ms), 3 * (Mr * Bs) + Br, by positivity, by positivity, fun k ↦ ?_⟩
-  obtain ⟨hV, hW⟩ := hL k
-  have hev := hr_bd (∑ i : Fin 1, (net.layerStates (infRayLP k) L).1 i)
-    (∑ j' : Fin 1, (net.layerStates (infRayLP k) L).2 j')
-    ((net.layerStates (infRayLP k) L).2 0)
-  rw [← eval_def, norm_toLp_finOne] at hev
-  simp only [Fin.sum_univ_one] at hev
-  have hsum : ‖toLp 2 ((net.layerStates (infRayLP k) L).1 0)‖ +
-      ‖toLp 2 ((net.layerStates (infRayLP k) L).2 0)‖ +
-      ‖toLp 2 ((net.layerStates (infRayLP k) L).2 0)‖ ≤
-      3 * (Ms * ((k : ℝ) + 1) + Bs) := by linarith
-  calc
-    |net.eval (infRayLP k) 0 0|
-        ≤ Mr * (3 * (Ms * ((k : ℝ) + 1) + Bs)) + Br :=
-      hev.trans (add_le_add (mul_le_mul_of_nonneg_left hsum hMr) le_rfl)
-    _ = (3 * (Mr * Ms)) * ((k : ℝ) + 1) + (3 * (Mr * Bs) + Br) := by ring
+      · refine Measurable.of_eval fun i ↦ ?_
+        have hmsg : Measurable (fun P : StandardMILP m n ↦
+            ∑ j' ∈ P.varNeighbors i, net.f l ((net.layerStates P l).2 j') (P.A i j')) := by
+          have heq : (fun P : StandardMILP m n ↦
+              ∑ j' ∈ P.varNeighbors i, net.f l ((net.layerStates P l).2 j') (P.A i j')) =
+              fun P ↦ ∑ j' : Fin n, if P.A i j' ≠ 0 then
+                net.f l ((net.layerStates P l).2 j') (P.A i j') else 0 := by
+            ext P k
+            simp only [Finset.sum_apply, apply_ite (fun v : Fin (mV l) → ℝ ↦ v k), Pi.zero_apply]
+            rw [← Finset.sum_filter]
+            refine Finset.sum_congr ?_ fun _ _ ↦ rfl
+            ext j'; simp [mem_varNeighbors_iff]
+          rw [heq]
+          refine Finset.measurable_sum Finset.univ fun j' _ ↦ Measurable.ite ?_ ?_ measurable_const
+          · exact (hA_m i j') (measurableSet_singleton 0).compl
+          · exact hf_m.comp (((measurable_pi_apply j').comp ihW).prodMk
+              (Measurable.of_eval fun _ ↦ hA_m i j'))
+        exact hp_m.comp (((measurable_pi_apply i).comp ihV).prodMk hmsg)
+      · refine Measurable.of_eval fun j' ↦ ?_
+        have hmsg : Measurable (fun P : StandardMILP m n ↦
+            ∑ i ∈ P.consNeighbors j', net.g l ((net.layerStates P l).1 i) (P.A i j')) := by
+          have heq : (fun P : StandardMILP m n ↦
+              ∑ i ∈ P.consNeighbors j', net.g l ((net.layerStates P l).1 i) (P.A i j')) =
+              fun P ↦ ∑ i : Fin m, if P.A i j' ≠ 0 then
+                net.g l ((net.layerStates P l).1 i) (P.A i j') else 0 := by
+            ext P k
+            simp only [Finset.sum_apply, apply_ite (fun v : Fin (mW l) → ℝ ↦ v k), Pi.zero_apply]
+            rw [← Finset.sum_filter]
+            refine Finset.sum_congr ?_ fun _ _ ↦ rfl
+            ext i; simp [mem_consNeighbors_iff]
+          rw [heq]
+          refine Finset.measurable_sum Finset.univ fun i _ ↦ Measurable.ite ?_ ?_ measurable_const
+          · exact (hA_m i j') (measurableSet_singleton 0).compl
+          · exact hg_m.comp (((measurable_pi_apply i).comp ihV).prodMk
+              (Measurable.of_eval fun _ ↦ hA_m i j'))
+        exact hq_m.comp (((measurable_pi_apply j').comp ihW).prodMk hmsg)
+  obtain ⟨hVL, hWL⟩ := hstates L le_rfl
+  simp_rw [eval_def]
+  exact (continuous_of_isReluMLPThree hr).measurable.comp
+    ((Finset.measurable_sum Finset.univ fun i _ ↦ (measurable_pi_apply i).comp hVL).prodMk
+      ((Finset.measurable_sum Finset.univ fun j' _ ↦
+        (measurable_pi_apply j').comp hWL).prodMk ((measurable_pi_apply j).comp hWL)))
 
-/-- Necessity of `μ D < ∞` in `thm:sol`: when `μ` is counting measure on an infinite family of
-`1 × 1` LPs whose minimum-norm optimal solutions grow quadratically in `k` while node features grow
-linearly, every ReLU `BipartiteMPNN` incurs error `> 1` on a set of infinite measure. -/
-theorem not_thm_sol_infinite_measure :
-    ∃ (μ : MeasureTheory.Measure (StandardMILP 1 1)) (D : Set (StandardMILP 1 1)),
-      MeasurableSet D ∧
-      (∀ P ∈ D, P.r = 0 ∧ P.lpOptVal ≠ ⊤ ∧ P.lpOptVal ≠ ⊥) ∧
-      ∀ (L : ℕ) (dV dW mV mW : ℕ → ℕ) (net : BipartiteMPNN L dV dW mV mW 1),
-        net.IsMLP →
-          ¬ (μ {P ∈ D | 1 < Real.sqrt (∑ j : Fin 1, (net.eval P j 0 - minNormOptSol P j) ^ 2)} <
-            ENNReal.ofReal 1) := by
-  let μ : MeasureTheory.Measure (StandardMILP 1 1) := Measure.count
-  let D : Set (StandardMILP 1 1) := Set.range infRayLP
-  refine ⟨μ, D, (Set.countable_range infRayLP).measurableSet, ?_,
-    fun L dV dW mV mW net hmlp hlt ↦ ?_⟩
-  · rintro P ⟨k, rfl⟩
-    exact ⟨(infRayLP_props k).1, (infRayLP_props k).2.1⟩
-  · obtain ⟨M, B, hM, hB, hbd⟩ := infRayLP_mpnn_linear_bound net hmlp
-    obtain ⟨K, hK⟩ := exists_nat_gt (M + B + 2)
-    let E := {P ∈ D | 1 < Real.sqrt (∑ j : Fin 1, (net.eval P j 0 - minNormOptSol P j) ^ 2)}
-    have hsub : infRayLP '' Set.Ici K ⊆ E := by
-      rintro P ⟨k, hk, rfl⟩
-      refine ⟨⟨k, rfl⟩, ?_⟩
-      have hk1 : M + B + 2 < (k : ℝ) + 1 := by
-        have hk' : (K : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-        linarith
-      have hk_pos : (0 : ℝ) < (k : ℝ) + 1 := by positivity
-      have hev := hbd k
-      have hsol := (infRayLP_props k).2.2
-      have hdiff : 1 < |net.eval (infRayLP k) 0 0 - minNormOptSol (infRayLP k) 0| := by
-        have hle_abs : net.eval (infRayLP k) 0 0 ≤ M * ((k : ℝ) + 1) + B :=
-          (le_abs_self _).trans hev
-        have hM_le : M * ((k : ℝ) + 1) ≤ (M + B + 2) * ((k : ℝ) + 1) :=
-          mul_le_mul_of_nonneg_right (by linarith) hk_pos.le
-        have hB_le : B ≤ B * ((k : ℝ) + 1) := le_mul_of_one_le_right hB (by linarith)
-        have hquad : M * ((k : ℝ) + 1) + B + 1 < ((k : ℝ) + 1) ^ 2 := by
-          nlinarith
-        rw [hsol]
-        exact lt_abs.mpr (Or.inr (by linarith))
-      simpa only [Fin.sum_univ_one, Real.sqrt_sq_eq_abs] using hdiff
-    have hinf : E.Infinite :=
-      ((Set.Ici_infinite K).image infRayLP_injective.injOn).mono hsub
-    have htop : μ E = ⊤ := Measure.count_apply_infinite hinf
-    rw [htop] at hlt
-    exact (not_top_lt hlt).elim
-
-/-- Concrete `2 × 2` LP instance witnessing joint non-vacuity of `thm_obj` and `thm_sol`. -/
-noncomputable def nonvacuityLP : StandardMILP 2 2 where
-  c := ![1, 1]
-  A := Matrix.of ![![-2, -1], ![-1, -2]]
-  b := ![-3 / 2, -3 / 2]
-  l := fun _ ↦ ((0 : ℝ) : WithBot ℝ)
-  u := fun _ ↦ ((2 : ℝ) : WithTop ℝ)
-  r := 0
-  hr := Nat.zero_le 2
-
-private lemma nonvacuityLP_isLPFeasible_iff (x : Fin 2 → ℝ) :
-    nonvacuityLP.IsLPFeasible x ↔
-      3 / 2 ≤ 2 * x 0 + x 1 ∧ 3 / 2 ≤ x 0 + 2 * x 1 ∧
-        0 ≤ x 0 ∧ x 0 ≤ 2 ∧ 0 ≤ x 1 ∧ x 1 ≤ 2 := by
-  rw [isLPFeasible_iff]
-  simp only [nonvacuityLP, Matrix.mulVec, dotProduct, Fin.sum_univ_two, Pi.le_def,
-    Fin.forall_fin_two, Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one,
-    WithBot.coe_le_coe, WithTop.coe_le_coe]
-  exact ⟨fun ⟨⟨hA0, hA1⟩, h0, h1⟩ ↦ ⟨by linarith, by linarith, h0.1, h0.2, h1.1, h1.2⟩,
-    fun ⟨hc0, hc1, h0l, h0u, h1l, h1u⟩ ↦ ⟨⟨by linarith, by linarith⟩, ⟨h0l, h0u⟩, ⟨h1l, h1u⟩⟩⟩
-
-private lemma nonvacuityLP_dot (x : Fin 2 → ℝ) : nonvacuityLP.c ⬝ᵥ x = x 0 + x 1 := by
-  simp [nonvacuityLP, dotProduct, Fin.sum_univ_two]
-
-private lemma nonvacuityLP_props :
-    nonvacuityLP.r = 0 ∧
-      nonvacuityLP.lpOptVal = ((1 : ℝ) : EReal) ∧
-      minNormOptSol nonvacuityLP = ![1 / 2, 1 / 2] := by
-  have hopt : nonvacuityLP.IsLPOptimal ![1 / 2, 1 / 2] := by
-    rw [isLPOptimal_def]
-    refine ⟨(nonvacuityLP_isLPFeasible_iff _).mpr (by norm_num), fun x' hx' ↦ ?_⟩
-    obtain ⟨hc0, hc1, _⟩ := (nonvacuityLP_isLPFeasible_iff x').mp hx'
-    rw [nonvacuityLP_dot, nonvacuityLP_dot]
-    norm_num
-    linarith
-  have hval : nonvacuityLP.lpOptVal = ((1 : ℝ) : EReal) := by
-    have hv := lpOptVal_eq_coe_of_isLPOptimal hopt
-    rwa [nonvacuityLP_dot, show (![1 / 2, 1 / 2] : Fin 2 → ℝ) 0 +
-      (![1 / 2, 1 / 2] : Fin 2 → ℝ) 1 = 1 by norm_num] at hv
-  have hfin : nonvacuityLP.lpOptVal ≠ ⊤ ∧ nonvacuityLP.lpOptVal ≠ ⊥ := by
-    rw [hval]
-    exact ⟨EReal.coe_ne_top 1, EReal.coe_ne_bot 1⟩
-  have hsol : minNormOptSol nonvacuityLP = ![1 / 2, 1 / 2] := by
-    have hm := minNormOptSol_isLPOptimal hfin
-    rw [isLPOptimal_def] at hm
-    obtain ⟨hc0, hc1, _⟩ := (nonvacuityLP_isLPFeasible_iff _).mp hm.1
-    have hle := hm.2 ![1 / 2, 1 / 2] ((nonvacuityLP_isLPFeasible_iff _).mpr (by norm_num))
-    rw [nonvacuityLP_dot, nonvacuityLP_dot] at hle
-    norm_num at hle
-    ext j
-    fin_cases j <;> simp <;> linarith
-  exact ⟨rfl, hval, hsol⟩
-
-/-- Joint non-vacuity witness for `thm_obj`, `thm_sol_finite`, and `thm_sol_measurable` on a
-nontrivial `2 × 2` LP with unique fractional canonical solution `(1 / 2, 1 / 2)`. -/
-theorem thm_obj_and_sol_nonvacuity_witness :
-    nonvacuityLP.r = 0 ∧
-      nonvacuityLP.lpOptVal = ((1 : ℝ) : EReal) ∧
-      minNormOptSol nonvacuityLP = ![1 / 2, 1 / 2] ∧
-      (∃ (L : ℕ) (net : BipartiteMPNN L (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) 1),
-        net.IsMLP ∧ |(∑ j : Fin 2, net.eval nonvacuityLP j 0) - 1| < 1 / 8) ∧
-      (∃ (L : ℕ) (net : BipartiteMPNN L (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) 1),
-        net.IsMLP ∧
-          Real.sqrt (∑ j : Fin 2, (net.eval nonvacuityLP j 0 - minNormOptSol nonvacuityLP j) ^ 2) <
-            1 / 8) ∧
-      (∃ (L : ℕ) (dV dW mV mW : ℕ → ℕ) (net : BipartiteMPNN L dV dW mV mW 1),
-        net.IsMLP ∧
-          Measure.dirac nonvacuityLP {P ∈ ({nonvacuityLP} : Set (StandardMILP 2 2)) |
-            1 / 8 < Real.sqrt (∑ j : Fin 2, (net.eval P j 0 - minNormOptSol P j) ^ 2)} <
-              ENNReal.ofReal (1 / 8)) := by
-  obtain ⟨hr, hval, hsol⟩ := nonvacuityLP_props
-  have hfin : nonvacuityLP.r = 0 ∧ nonvacuityLP.lpOptVal ≠ ⊤ ∧ nonvacuityLP.lpOptVal ≠ ⊥ := by
-    rw [hval]
-    exact ⟨hr, EReal.coe_ne_top 1, EReal.coe_ne_bot 1⟩
-  let Dfin : Finset (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2) := {⟨(2, 2), nonvacuityLP⟩}
-  have hDfin : ∀ x ∈ Dfin, x.2.r = 0 ∧ x.2.lpOptVal ≠ ⊤ ∧ x.2.lpOptVal ≠ ⊥ := by
-    intro x hx
-    simp only [Dfin, Finset.mem_singleton] at hx
-    subst hx
-    exact hfin
-  obtain ⟨L₁, net₁, hmlp₁, hobj⟩ := thm_obj Dfin hDfin (by norm_num : (0 : ℝ) < 1 / 8)
-  obtain ⟨L₂, net₂, hmlp₂, hsolf⟩ := thm_sol_finite Dfin hDfin (by norm_num : (0 : ℝ) < 1 / 8)
-  let Dset : Set (StandardMILP 2 2) := {nonvacuityLP}
-  have hDmeas : MeasurableSet Dset := measurableSet_singleton nonvacuityLP
-  have hDlt : Measure.dirac nonvacuityLP Dset < ⊤ := by simp [Dset]
-  have hDlp : ∀ P ∈ Dset, P.r = 0 ∧ P.lpOptVal ≠ ⊤ ∧ P.lpOptVal ≠ ⊥ := by
-    rintro P rfl
-    exact hfin
-  obtain ⟨L₃, dV, dW, mV, mW, net₃, hmlp₃, hsolm⟩ :=
-    thm_sol_measurable (Measure.dirac nonvacuityLP) Dset hDmeas hDlt hDlp
-      (by norm_num : (0 : ℝ) < 1 / 8) (by norm_num : (0 : ℝ) < 1 / 8)
-  have hobj' := hobj ⟨(2, 2), nonvacuityLP⟩ (Finset.mem_singleton.mpr rfl)
-  rw [hval, EReal.toReal_coe] at hobj'
-  exact ⟨hr, hval, hsol, ⟨L₁, net₁, hmlp₁, hobj'⟩,
-    ⟨L₂, net₂, hmlp₂, hsolf ⟨(2, 2), nonvacuityLP⟩ (Finset.mem_singleton.mpr rfl)⟩,
-    ⟨L₃, dV, dW, mV, mW, net₃, hmlp₃, hsolm⟩⟩
+/-- Fixed-dimension corollary of `thm_sol_measurable` on `StandardMILP m n`. -/
+theorem thm_sol_measurable_fixed {m n : ℕ} (μ : MeasureTheory.Measure (StandardMILP m n))
+    (D : Set (StandardMILP m n)) (hDm : MeasurableSet D) (hDfin : μ D < ⊤)
+    (hDlp : ∀ P ∈ D, P.r = 0 ∧ P.lpOptVal ≠ ⊤ ∧ P.lpOptVal ≠ ⊥)
+    {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
+    ∃ (L : ℕ) (dV dW mV mW : ℕ → ℕ) (net : BipartiteMPNN L dV dW mV mW 1),
+      net.IsMLP ∧
+        μ {P ∈ D | δ < Real.sqrt (∑ j : Fin n, (net.eval P j 0 - minNormOptSol P j) ^ 2)} <
+          ENNReal.ofReal ε := by
+  let emb : StandardMILP m n → Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 :=
+    Sigma.mk (β := fun mn : ℕ × ℕ ↦ StandardMILP mn.1 mn.2) (m, n)
+  let μ' := Measure.map emb μ
+  let D' : Set (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2) := emb '' D
+  have hDm' : MeasurableSet D' :=
+    (measurableEmbedding_sigmaMk_of (m, n)).measurableSet_image.mpr hDm
+  have hDfin' : μ' D' < ⊤ := by
+    rw [Measure.map_apply (measurable_sigmaMk_of (m, n)) hDm']
+    simpa [D', emb, Set.preimage_image_eq _ sigma_mk_injective] using hDfin
+  have hDlp' : ∀ x ∈ D', x.2.r = 0 ∧ x.2.lpOptVal ≠ ⊤ ∧ x.2.lpOptVal ≠ ⊥ := by
+    rintro _ ⟨P, hP, rfl⟩; exact hDlp P hP
+  obtain ⟨L, dV, dW, mV, mW, net, hmlp, hmeas⟩ :=
+    thm_sol_measurable μ' D' hDm' hDfin' hDlp' hε hδ
+  refine ⟨L, dV, dW, mV, mW, net, hmlp, ?_⟩
+  let B : Set (StandardMILP m n) :=
+    {P ∈ D | δ < Real.sqrt (∑ j : Fin n, (net.eval P j 0 - minNormOptSol P j) ^ 2)}
+  let B' : Set (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2) :=
+    {x ∈ D' | δ < Real.sqrt (∑ j : Fin x.1.2, (net.eval x.2 j 0 - minNormOptSol x.2 j) ^ 2)}
+  have hBsub : B ⊆ emb ⁻¹' B' := fun P ⟨hPD, hPgt⟩ ↦ ⟨⟨P, hPD, rfl⟩, hPgt⟩
+  have hB_eq : B = D ∩ {P : StandardMILP m n |
+      δ < Real.sqrt (∑ j : Fin n, (net.eval P j 0 - finiteMinNormOptSol P j) ^ 2)} := by
+    ext P
+    refine ⟨fun ⟨hPD, hgt⟩ ↦ ⟨hPD, ?_⟩, fun ⟨hPD, hgt⟩ ↦ ⟨hPD, ?_⟩⟩
+    · simpa [finiteMinNormOptSol_of_finite (hDlp P hPD).2] using hgt
+    · simpa [finiteMinNormOptSol_of_finite (hDlp P hPD).2] using hgt
+  have hBm : MeasurableSet B := by
+    rw [hB_eq]
+    refine hDm.inter (measurableSet_lt measurable_const (Measurable.sqrt
+      (Finset.measurable_sum Finset.univ fun j _ ↦ ?_)))
+    exact (((measurable_pi_apply 0).comp (measurable_bipartiteMPNN_eval_of_isMLP net hmlp j)).sub
+      (measurable_finiteMinNormOptSol j)).pow_const 2
+  have hBm' : MeasurableSet B' := by
+    have : B' = emb '' B := by
+      ext x; constructor
+      · rintro ⟨⟨P, hPD, rfl⟩, hgt⟩; exact ⟨P, ⟨hPD, hgt⟩, rfl⟩
+      · rintro ⟨P, ⟨hPD, hgt⟩, rfl⟩; exact ⟨⟨P, hPD, rfl⟩, hgt⟩
+    rw [this]
+    exact (measurableEmbedding_sigmaMk_of (m, n)).measurableSet_image.mpr hBm
+  exact (measure_mono hBsub).trans_lt
+    (by rwa [← Measure.map_apply (measurable_sigmaMk_of (m, n)) hBm'])
 
 end Papers.arxiv_2512_09355

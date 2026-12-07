@@ -1,5 +1,7 @@
 # Classical and Quantum Algorithms for Characters of the Symmetric Group (`arXiv:2501.12579`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sergey Bravyi, David Gosset, Vojtech Havlicek, and Louis Schatzki,
 *"Classical and quantum algorithms for characters of the symmetric group"* (`arXiv:2501.12579`).
 All 11 numbered/named claims (7 Lemmas, 1 Definition, 1 Fact, 1 Corollary, and 1 Conjecture

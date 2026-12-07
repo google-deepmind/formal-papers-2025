@@ -39,10 +39,10 @@ Robust Control of Nonlinear Systems: An Application to Partial Differential Equa
 
 Corresponds to `main.tex` (`arXiv:2508.21684v1`, Section II-C,
 lines 281–343):
-- `\label{rmk:evaluate}` (`main.tex:291-294`): `system_id_from_simulator`.
-- `\label{eq:ham-lin}` (`main.tex:316-323`): `linearSimHamiltonian_minimizer_le`,
+- Remark 3 (`main.tex:291-294`): `system_id_from_simulator`.
+- Eq. (4) (`main.tex:316-323`): `linearSimHamiltonian_minimizer_le`,
   `linearSimHamiltonian_eq_minimizer_iff`.
-- `\label{alg:ud}` (`main.tex:329-343`): `algRobustControl_branches_consistent`,
+- Algorithm 1 (`main.tex:329-343`): `algRobustControl_branches_consistent`,
   `algRobustControlKnownB_eq_linearRegularizedRobustTerm`.
 
 ## Formalization notes
@@ -63,7 +63,7 @@ section SimulatorAndAlgorithm1
 
 variable {n m : Type*}
 
-/-- **Remark 3 (`\label{rmk:evaluate}`, `main.tex:291-294`)**:
+/-- **Remark 3 (`main.tex:291-294`)**:
 Evaluating the disturbance-free simulator `S(x, u) = A x + B u` on coordinate basis vectors
 recovers the columns of `A` and `B` in `n + m` evaluations. -/
 theorem system_id_from_simulator [Fintype n] [Fintype m] [DecidableEq n] [DecidableEq m]
@@ -83,7 +83,7 @@ private lemma two_mul_linearSimHamiltonian_eq [Fintype n] [Fintype m]
   ring
 
 /-- Global optimality of `-(Matrix.careGain B R P_N *ᵥ x)` for the linear simulator
-control Hamiltonian `linearSimHamiltonian` (`\label{eq:ham-lin}`, `main.tex:316-323`). -/
+control Hamiltonian `linearSimHamiltonian` (Eq. (4), `main.tex:316-323`). -/
 theorem linearSimHamiltonian_minimizer_le [Fintype n] [Fintype m] [DecidableEq m]
     (A : Matrix n n ℝ) (B : Matrix n m ℝ) (Q : Matrix n n ℝ) {R : Matrix m m ℝ}
     (hR : R.PosDef) (P_N : Matrix n n ℝ) (x : n → ℝ) (u : m → ℝ) :
@@ -115,8 +115,8 @@ theorem linearSimHamiltonian_eq_minimizer_iff [Fintype n] [Fintype m] [Decidable
   · intro hu
     rw [hu]
 
-/-- **Consistency of the Known-`B` and Unknown-`B` Branches of Algorithm 1 (`\label{alg:ud}`,
-`main.tex:329-343`)**:
+/-- **Consistency of the Known-`B` and Unknown-`B` Branches of Algorithm 1
+(`main.tex:329-343`)**:
 When `B.rank = Fintype.card n`, the Moore–Penrose candidate
 `v := (max (euclidNorm (P_N *ᵥ x)) r)⁻¹ • (B.pinv *ᵥ (P_N *ᵥ x))`
 satisfies the least-norm simulator optimization criterion `IsAlgRobustSimMinimizer`, and every
@@ -185,8 +185,8 @@ theorem algRobustControl_branches_consistent [Fintype n] [Fintype m]
     exact sub_eq_zero.mp ((euclidNorm_eq_zero_iff _).mp hdiff0)
   rw [hv'_eq_v, algRobustControlKnownB_def]
 
-/-- **Known-`B` Algorithm 1 Output Equals Regularized Lyapunov-Redesign Control (`\label{alg:ud}`,
-Remark 2)**:
+/-- **Known-`B` Algorithm 1 Output Equals Regularized Lyapunov-Redesign Control (Algorithm 1,
+`main.tex:329-343`, Remark 2)**:
 For any gain `lam : ℝ` and regularization parameter `r : ℝ`, the known-`B` branch of Algorithm 1
 `algRobustControlKnownB B P_N r lam x` coincides identically with `linearRegularizedRobustTerm`
 evaluated at the constant bound `fun _ _ ↦ lam`. -/

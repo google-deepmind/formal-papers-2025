@@ -1,40 +1,41 @@
 # Landing with the Score: Riemannian Optimization through Denoising
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Andrey Kharitenko, Zebang Shen, Riccardo de Santi, Niao He, and Florian
 Doerfler, *Landing with the Score: Riemannian Optimization through Denoising* (`arXiv:2509.23357v2`,
 `iclr2026_conference_camera.tex`).
 
-All declarations live strictly inside `namespace Papers.arxiv_2509_23357` and are exported via
-`Papers/arxiv-2509.23357.lean`.
+All declarations live strictly inside `namespace Papers.arxiv_2509_23357` across the 23 standalone
+submodules in `Papers/arxiv_2509_23357/`.
 
 ## Module Overview
 
 | Module | Summary |
 |---|---|
-| `Papers/arxiv-2509.23357.lean` | Umbrella module re-exporting all 23 submodules. |
-| `Papers/arxiv-2509.23357/Defs.lean` | Core definitions (`tangentSubspace`, `normalSubspace`, `tangentProj`, `normalProj`, `sqDist`, `tubularNhbd`, `invReach`, `projJacobian`, `riemannianGrad`, `mongeChart`, `InManifoldClass`, `manifoldVolume`, `HasSmoothManifoldDensity`, `gaussianKernel`, `blurredDensity`, `posteriorMeasure`, `posteriorMean`, `posteriorCov`, `smoothedSqDist`, `linkFunction`, `steinScore`, `tweedieScore`, `scoreProjector`, `gaussianTailG0`, `gaussianTailG2`, `csmLoss`, `ScoreUniformApprox`, `ProjUniformApprox`, `landingField`, `drgdIterates`, `brockettCost`, `ioBehaviorSet`, `trackingObjective`, `unitCircle`). |
-| `Papers/arxiv-2509.23357/SteinScore.lean` | Orthogonal vector norm bounds (App. G.3.1 Lemma 25), positivity and smoothness of $p_\sigma$, Stein–Tweedie and link-function identities (Sec. 1 eq. (3), Sec. 2.2 eq. (4), App. C Lemma 14), conditional score-matching unique minimizer (App. D), and tubular approximation bounds (App. E.5 Corollary 19). |
-| `Papers/arxiv-2509.23357/SubmanifoldReach.lean` | Bilateral tangent/normal cones, positive Federer reach of compact $C^2$ embedded submanifolds, closest-point projection $\pi$ and $\nabla\mathrm{d}(x) = x - \pi(x)$ on $\mathcal{T}(\tau_{\mathcal{M}})$, normal-bundle parameterization, local Monge graphs, and tubular separation (App. B.1 Lemma 13). |
-| `Papers/arxiv-2509.23357/MongeChart.lean` | Monge chart continuation, Divol's Lemma A.1 (App. B Lemma 9, `lem:divolManifold`, parts 1–3), second fundamental form identification $\psi_p''(0) = \mathrm{II}_p$, and $C^{r-1}$ surface area factor `mongeAreaFactor`. |
-| `Papers/arxiv-2509.23357/ManifoldDensity.lean` | Compact submanifold membership in `InManifoldClass`, submanifold volume and smooth-density pullback formulas with $\nabla\tilde{\rho}_p(0) = \mathrm{grad}_{\mathcal{M}}\rho(p)$ (App. B.2), and $\mathbb{S}^1$ witnesses. |
-| `Papers/arxiv-2509.23357/TubularCurvature.lean` | Weingarten map $S_p^u$, squared-distance Hessian $H_x = I + S_{\pi(x)}^{\pi(x)-x}$, directional curvature radius $1/\rho(p, u)$, maximal curvature $\kappa_{\mathcal{M}} \le 1/\tau_{\mathcal{M}}$, and $\mathbb{S}^1$ computations. |
-| `Papers/arxiv-2509.23357/TubularProjector.lean` | $C^{r-1}$ smoothness of $\pi$ on $\mathcal{T}(\tau_{\mathcal{M}})$, App. B.1 Lemma 10 (`lem:invertibilityHessianSquareDistance`), $\nabla^2\mathrm{d}(x) = I - P_0(x)$, and App. B.1 Lemma 11 (`lem:projectorDifferenceNorm`). |
-| `Papers/arxiv-2509.23357/TubularProjectorDeriv.lean` | App. B.1 Lemma 12 (`lem:projectorSecondDerivativeNorm`) pointwise, uniform, and segment-Lipschitz bounds on $\|P_0'(x)\|$, plus the $\mathbb{S}^1$ counterexample to the spectral-norm equality in Lemma 10. |
-| `Papers/arxiv-2509.23357/GaussianTail.lean` | Gaussian tail bounds for $\mathrm{G}_0(R)$ and $\mathrm{G}_2(R)$ (App. G.3.2 Lemma 26), first- and second-order Taylor remainders, Euclidean Hessian matrices, minimum eigenvalues, and anisotropic Gaussian whitening lemmas. |
-| `Papers/arxiv-2509.23357/LaplaceFirstOrder.lean` | Nonasymptotic first-order Laplace method (App. E.1 Theorem 15), $O(\sigma\lvert\log\sigma\rvert^3)$ rate, and four counterexamples to constant/sign slips in the source display formulas. |
-| `Papers/arxiv-2509.23357/LaplaceSecondOrder.lean` | Product-space Hessian, trace coefficient $A_2(f, \bar{h})$, nonasymptotic second-order Laplace method (App. E.1 Theorem 16), $O(\sigma^3\lvert\log\sigma\rvert^3)$ rate, and the complement-square cross-term counterexample. |
-| `Papers/arxiv-2509.23357/ChartLaplace.lean` | Chart-level change of variables, exponent Hessian (`eq:Sigma`), Taylor remainder bounds, and trace cancellation $A_2(\bar{f}_2^{jl}, h) = \lambda(0)^2\langle e_j, P_0 e_l\rangle$ for App. E.2. |
-| `Papers/arxiv-2509.23357/ScoreProjectionExplicit.lean` | Explicit-constant local score projection and posterior covariance Jacobian bounds (App. E.2 Theorem 17) for all $0 \le k \le d$. |
-| `Papers/arxiv-2509.23357/ScoreProjectionLocal.lean` | Existential $O(\sigma\lvert\log\sigma\rvert^3)$ form of App. E.2 Theorem 17 (`localScoreProjectionJacobian`), the ellipse `hsep_V` counterexample (`erratum_localScoreProjection_hsep_V`), and the $\mathbb{S}^1$ joint non-vacuity witness (`localScoreProjectionJacobian_witness_unitCircle`). |
-| `Papers/arxiv-2509.23357/ScoreProjectionBounds.lean` | Manifold-parameter Laplace bounds (App. E.3) and two App. E.2 Theorem 17 counterexamples ($k = 0$ scaling and cross-term exponent). |
-| `Papers/arxiv-2509.23357/ScoreProjection.lean` | Uniform score projection and Jacobian approximation (Sec. 3 Theorem 1) and pointwise tangent-projector limit $P_\sigma(x) \to \mathrm{P}_{\mathrm{T}_x\mathcal{M}}$ (Sec. 3 Corollary 2). |
-| `Papers/arxiv-2509.23357/ScoreProjectionWitness.lean` | Unit-circle uniform-measure non-vacuity witness for Theorem 1 and Corollary 2, plus the $\mathbb{S}^1$ vanishing-density counterexample when $\rho$ vanishes on $\mathcal{M}$. |
-| `Papers/arxiv-2509.23357/LandingFlowBase.lean` | Sec. 4 gradient and backpropagation symmetry identities (Remark 4), App. F Lemmas 20–21, exact landing flow Theorem 22 ($\sigma = 0$), and the $\eta = 0$ counterexample. |
-| `Papers/arxiv-2509.23357/LandingFlow.lean` | Positive-noise ($\sigma > 0$) denoising landing flow Theorem 3: tubular invariance (`flowSigmaPositive_distance_invariance`) and Lyapunov convergence for $C^2$ gradient fields and the Tweedie score (`flowSigmaPositive_gradientField`, `flowSigmaPositive_tweedie`). |
-| `Papers/arxiv-2509.23357/LandingFlowErrata.lean` | $\mathbb{S}^1$ counterexamples for Theorem 3: the factor-of-$1/2$ threshold in $\tau_0$ and the periodic-orbit obstruction for general non-gradient vector fields $s$. |
-| `Papers/arxiv-2509.23357/GradientDescent.lean` | App. G Lemma 23 (`lem:estimatesFlow`), App. G.1 Theorem 24 (`discretizedLanding_mem_tubularNhbd`), and Sec. 5 Theorem 5 Denoising Riemannian Gradient Descent convergence (`drgd_convergence_of_projUniformApprox`, `drgd_convergence_of_projUniformApproxStrict`). |
-| `Papers/arxiv-2509.23357/GradientDescentWitness.lean` | Sec. 5 Theorem 5 counterexamples (closed tube $\overline{\mathcal{T}}(\epsilon)$ vs. $\overline{\mathcal{T}}(\epsilon')$, smoothness constant $L_0$, Lipschitz constant of $f \circ \pi$) and joint $\mathbb{S}^1$ non-vacuity witnesses for Theorem 24 and Theorem 5. |
-| `Papers/arxiv-2509.23357/ControlTracking.lean` | Sec. 6.1 orthogonal group $\mathrm{O}(n)$ compactness and Brockett cost smoothness/gradient/Lipschitz bounds; Sec. 6.2 data-driven control behavior submanifold $\mathcal{M}_{\mathrm{IO}}$ ($C^r$ embedded submanifold, closedness, non-compactness for $N_{\mathrm{h}}, n_u \ge 1$) and quadratic tracking objective properties. |
+| `Papers/arxiv_2509_23357/Defs.lean` | Core definitions (`tangentSubspace`, `normalSubspace`, `tangentProj`, `normalProj`, `sqDist`, `tubularNhbd`, `invReach`, `projJacobian`, `riemannianGrad`, `mongeChart`, `InManifoldClass`, `manifoldVolume`, `HasSmoothManifoldDensity`, `gaussianKernel`, `blurredDensity`, `posteriorMeasure`, `posteriorMean`, `posteriorCov`, `smoothedSqDist`, `linkFunction`, `steinScore`, `tweedieScore`, `scoreProjector`, `gaussianTailG0`, `gaussianTailG2`, `csmLoss`, `ScoreUniformApprox`, `ProjUniformApprox`, `landingField`, `drgdIterates`, `brockettCost`, `ioBehaviorSet`, `trackingObjective`, `unitCircle`). |
+| `Papers/arxiv_2509_23357/SteinScore.lean` | Orthogonal vector norm bounds (App. G.3.1 Lemma 25), positivity and smoothness of $p_\sigma$, Stein–Tweedie and link-function identities (Sec. 1 eq. (3), Sec. 2.2 eq. (4), App. C Lemma 14), conditional score-matching unique minimizer (App. D), and tubular approximation bounds (App. E.5 Corollary 19). |
+| `Papers/arxiv_2509_23357/SubmanifoldReach.lean` | Bilateral tangent/normal cones, positive Federer reach of compact $C^2$ embedded submanifolds, closest-point projection $\pi$ and $\nabla\mathrm{d}(x) = x - \pi(x)$ on $\mathcal{T}(\tau_{\mathcal{M}})$, normal-bundle parameterization, local Monge graphs, and tubular separation (App. B.1 Lemma 13). |
+| `Papers/arxiv_2509_23357/MongeChart.lean` | Monge chart continuation, Divol's Lemma A.1 (App. B Lemma 9, `lem:divolManifold`, parts 1–3), second fundamental form identification $\psi_p''(0) = \mathrm{II}_p$, and $C^{r-1}$ surface area factor `mongeAreaFactor`. |
+| `Papers/arxiv_2509_23357/ManifoldDensity.lean` | Compact submanifold membership in `InManifoldClass`, submanifold volume and smooth-density pullback formulas with $\nabla\tilde{\rho}_p(0) = \mathrm{grad}_{\mathcal{M}}\rho(p)$ (App. B.2), and $\mathbb{S}^1$ witnesses. |
+| `Papers/arxiv_2509_23357/TubularCurvature.lean` | Weingarten map $S_p^u$, squared-distance Hessian $H_x = I + S_{\pi(x)}^{\pi(x)-x}$, directional curvature radius $1/\rho(p, u)$, maximal curvature $\kappa_{\mathcal{M}} \le 1/\tau_{\mathcal{M}}$, and $\mathbb{S}^1$ computations. |
+| `Papers/arxiv_2509_23357/TubularProjector.lean` | $C^{r-1}$ smoothness of $\pi$ on $\mathcal{T}(\tau_{\mathcal{M}})$, App. B.1 Lemma 10 (`lem:invertibilityHessianSquareDistance`), $\nabla^2\mathrm{d}(x) = I - P_0(x)$, and App. B.1 Lemma 11 (`lem:projectorDifferenceNorm`). |
+| `Papers/arxiv_2509_23357/TubularProjectorDeriv.lean` | App. B.1 Lemma 12 (`lem:projectorSecondDerivativeNorm`) pointwise, uniform, and segment-Lipschitz bounds on $\|P_0'(x)\|$, plus the $\mathbb{S}^1$ counterexample to the spectral-norm equality in Lemma 10. |
+| `Papers/arxiv_2509_23357/GaussianTail.lean` | Gaussian tail bounds for $\mathrm{G}_0(R)$ and $\mathrm{G}_2(R)$ (App. G.3.2 Lemma 26), first- and second-order Taylor remainders, Euclidean Hessian matrices, minimum eigenvalues, and anisotropic Gaussian whitening lemmas. |
+| `Papers/arxiv_2509_23357/LaplaceFirstOrder.lean` | Nonasymptotic first-order Laplace method (App. E.1 Theorem 15), $O(\sigma\lvert\log\sigma\rvert^3)$ rate, and four counterexamples to constant/sign slips in the source display formulas. |
+| `Papers/arxiv_2509_23357/LaplaceSecondOrder.lean` | Product-space Hessian, trace coefficient $A_2(f, \bar{h})$, nonasymptotic second-order Laplace method (App. E.1 Theorem 16), $O(\sigma^3\lvert\log\sigma\rvert^3)$ rate, and the complement-square cross-term counterexample. |
+| `Papers/arxiv_2509_23357/ChartLaplace.lean` | Chart-level change of variables, exponent Hessian (`eq:Sigma`), Taylor remainder bounds, and trace cancellation $A_2(\bar{f}_2^{jl}, h) = \lambda(0)^2\langle e_j, P_0 e_l\rangle$ for App. E.2. |
+| `Papers/arxiv_2509_23357/ScoreProjectionExplicit.lean` | Explicit-constant local score projection and posterior covariance Jacobian bounds (App. E.2 Theorem 17) for all $0 \le k \le d$. |
+| `Papers/arxiv_2509_23357/ScoreProjectionLocal.lean` | Existential $O(\sigma\lvert\log\sigma\rvert^3)$ form of App. E.2 Theorem 17 (`localScoreProjectionJacobian`), the ellipse `hsep_V` counterexample (`erratum_localScoreProjection_hsep_V`), and the $\mathbb{S}^1$ joint non-vacuity witness (`localScoreProjectionJacobian_witness_unitCircle`). |
+| `Papers/arxiv_2509_23357/ScoreProjectionBounds.lean` | Manifold-parameter Laplace bounds (App. E.3) and two App. E.2 Theorem 17 counterexamples ($k = 0$ scaling and cross-term exponent). |
+| `Papers/arxiv_2509_23357/ScoreProjection.lean` | Uniform score projection and Jacobian approximation (Sec. 3 Theorem 1) and pointwise tangent-projector limit $P_\sigma(x) \to \mathrm{P}_{\mathrm{T}_x\mathcal{M}}$ (Sec. 3 Corollary 2). |
+| `Papers/arxiv_2509_23357/ScoreProjectionWitness.lean` | Unit-circle uniform-measure non-vacuity witness for Theorem 1 and Corollary 2, plus the $\mathbb{S}^1$ vanishing-density counterexample when $\rho$ vanishes on $\mathcal{M}$. |
+| `Papers/arxiv_2509_23357/LandingFlowBase.lean` | Sec. 4 gradient and backpropagation symmetry identities (Remark 4), App. F Lemmas 20–21, exact landing flow Theorem 22 ($\sigma = 0$), and the $\eta = 0$ counterexample. |
+| `Papers/arxiv_2509_23357/LandingFlow.lean` | Positive-noise ($\sigma > 0$) denoising landing flow Theorem 3: tubular invariance (`flowSigmaPositive_distance_invariance`, `flowSigmaPositive_scoreUniformApprox_distance_invariance`) and Lyapunov convergence for $C^1$ gradient fields and the Tweedie score (`flowSigmaPositive_gradientField`, `flowSigmaPositive_scoreUniformApprox_gradientField`, `flowSigmaPositive_tweedie`, `flowSigmaPositive_scoreUniformApprox_tweedie`). |
+| `Papers/arxiv_2509_23357/LandingFlowErrata.lean` | $\mathbb{S}^1$ counterexamples for Theorem 3: the factor-of-$1/2$ threshold in $\tau_0$ and the periodic-orbit obstruction for general non-gradient vector fields $s$. |
+| `Papers/arxiv_2509_23357/GradientDescent.lean` | App. G Lemma 23 (`lem:estimatesFlow`), App. G.1 Theorem 24 (`discretizedLanding_mem_tubularNhbd`), and Sec. 5 Theorem 5 Denoising Riemannian Gradient Descent convergence (`drgd_convergence_of_projUniformApprox`, `drgd_convergence_of_projUniformApproxStrict`, `drgd_convergence_of_scoreUniformApprox`, `drgd_convergence_of_scoreUniformApprox_of_lt_min`). |
+| `Papers/arxiv_2509_23357/GradientDescentWitness.lean` | Sec. 5 Theorem 5 counterexamples (closed tube $\overline{\mathcal{T}}(\epsilon)$ vs. $\overline{\mathcal{T}}(\epsilon')$, smoothness constant $L_0$, Lipschitz constant of $f \circ \pi$) and joint $\mathbb{S}^1$ non-vacuity witnesses for Theorem 24 and Theorem 5. |
+| `Papers/arxiv_2509_23357/ControlTracking.lean` | Sec. 6.1 orthogonal group $\mathrm{O}(n)$ compactness and Brockett cost smoothness/gradient/Lipschitz bounds; Sec. 6.2 data-driven control behavior submanifold $\mathcal{M}_{\mathrm{IO}}$ ($C^r$ embedded submanifold, closedness, non-compactness for $N_{\mathrm{h}}, n_u \ge 1$) and quadratic tracking objective properties. |
 
 ## Theorem and Claim Correspondence
 
@@ -50,9 +51,9 @@ solely for motivation and comparison with the $k = d$ Euclidean-density setting)
 | App. D Conditional Score Matching (`eq:conditionalScoreMatchingLoss`, L1222–1245) | `csmLossScale_eq_smLossScale_add`, `csmLossScale_ge_steinScore`, `csmLossScale_minimizer_iff`, `csmLoss_ge_steinScore` |
 | Sec. 3 Theorem 1 (`thm:uniformScoreProjectionJacobian`, L495–505, App. E.4 L1993–2029) | `uniformScoreProjectionJacobian`, `uniformScoreProjectionJacobian_tweedie`, `unitCircle_uniformScoreProjection_witness` |
 | Sec. 3 Corollary 2 (L510–516) | `tendsto_scoreProjector_tangentProj` |
-| Sec. 4 Theorem 3 (`thm:flowSigmaPositive`, L565–581, App. F.4 L2289–2351) | `flowSigmaPositive_distance_invariance`, `flowSigmaPositive_gradientField`, `flowSigmaPositive_tweedie` |
+| Sec. 4 Theorem 3 (`thm:flowSigmaPositive`, L565–581, App. F.4 L2289–2351) | `flowSigmaPositive_distance_invariance`, `flowSigmaPositive_scoreUniformApprox_distance_invariance`, `flowSigmaPositive_gradientField`, `flowSigmaPositive_scoreUniformApprox_gradientField`, `flowSigmaPositive_tweedie`, `flowSigmaPositive_scoreUniformApprox_tweedie` |
 | Sec. 4 Remark 4 (`rem:computation`, L585–591) | `landingBackpropField_eq_landingField_of_isSymmetric`, `landingBackpropField_tweedieScore`, `landingBackpropField_gradient`, `landingBackpropField_nearestPointProj` |
-| Sec. 5 Theorem 5 (`thm:riemannianGradientDescent`, L605–627, App. G.2 L2438–2501) | `drgd_convergence_of_projUniformApprox`, `drgd_convergence_of_projUniformApprox_of_lt_min`, `drgd_convergence_of_projUniformApproxStrict`, `drgd_convergence_witness_unitCircle` |
+| Sec. 5 Theorem 5 (`thm:riemannianGradientDescent`, L605–627, App. G.2 L2438–2501) | `drgd_convergence_of_projUniformApprox`, `drgd_convergence_of_projUniformApprox_of_lt_min`, `drgd_convergence_of_projUniformApproxStrict`, `drgd_convergence_of_scoreUniformApprox`, `drgd_convergence_of_scoreUniformApprox_of_lt_min`, `drgd_convergence_witness_unitCircle` |
 | Sec. 5 Remark 6 & App. A.3 (`rem:classicalResult`, `sec:classicalComplexityRGD`, L629–632, L869–893) | Complexity-recovery discussion comparing `drgd_convergence_of_projUniformApprox` at $\epsilon, \sigma \to 0$ with classical Riemannian gradient descent (`[Boumal 2023, Cor. 4.9]`). |
 | Sec. 5 Remark 7 (`rem:scoreBound`, L634–638) | `projUniformApprox_of_scoreUniformApprox` (plus prose discussion of $L^\infty$ vs. $L^2$ bounds). |
 | Sec. 6.1 Orthogonal Group & Brockett Cost (L646–658) | `isCompact_orthogonalGroupEuclid`, `contDiff_brockettCostEuclid`, `hasGradientAt_brockettCostEuclid`, `euclidToMat_gradient_brockettCostEuclid_of_isSymm`, `lipschitzWith_gradient_brockettCostEuclid` |
@@ -165,36 +166,49 @@ downstream consequences:
    (`Papers.arxiv_2509_23357.erratum_flowSigma0_eta_zero`). The repaired theorem
    `Papers.arxiv_2509_23357.flowSigma0` establishes $\mathrm{grad}_{\mathcal{M}} f(\pi(x_*)) = 0$
    for all $\eta \ge 0$ and additionally $x_* \in \mathcal{M}$ whenever $\eta > 0$.
-7. **Section 4 Theorem 3 ($\sigma > 0$) tube threshold and gradient-field structure**
+7. **Section 4 Theorem 3 ($\sigma > 0$) tube threshold, gradient-field structure, and gradient bound**
    (`thm:flowSigmaPositive`, `iclr2026_conference_camera.tex:565-581,2289-2351` in
    `arXiv:2509.23357v2`):
    (a) The tube radius $\tau_0 = \frac{1}{2}(C/\eta + 1)\epsilon$ (lines 573, 2326) is missing a
    factor of $2$ and fails on $\mathbb{S}^1$ with $f \equiv 0$
-   (`Papers.arxiv_2509_23357.erratum_flowSigmaPositive_tau0_half`); the sharp radius is
-   $(C/\eta + 1)\epsilon'$ (`Papers.arxiv_2509_23357.flowSigmaPositive_distance_invariance`).
-   (b) For an arbitrary non-gradient $C^2$ approximation $s$ satisfying `ProjUniformApprox`,
-   there exists a $C^\infty$ periodic orbit on $\mathbb{S}^1$ violating the accumulation-point
-   Riemannian gradient bound (lines 578–579, 2345–2351)
-   (`Papers.arxiv_2509_23357.erratum_flowSigmaPositive_nonGradient_periodicOrbit`). For any $C^2$
+   (`Papers.arxiv_2509_23357.erratum_flowSigmaPositive_tau0_half`); the sharp invariant radius is
+   $\tau_{\mathrm{inv}} = (C/\eta + 1)\epsilon'$ under the paper's $C^1$ regularity assumption on
+   $s$ (`Papers.arxiv_2509_23357.flowSigmaPositive_distance_invariance`,
+   `Papers.arxiv_2509_23357.flowSigmaPositive_scoreUniformApprox_distance_invariance`).
+   (b) For an arbitrary non-gradient $C^2$ (hence $C^1$) approximation $s$ satisfying
+   `ProjUniformApprox`, there exists a $C^\infty$ periodic orbit on $\mathbb{S}^1$ violating the
+   accumulation-point Riemannian gradient bound (lines 578–579, 2345–2351)
+   (`Papers.arxiv_2509_23357.erratum_flowSigmaPositive_nonGradient_periodicOrbit`). For any $C^1$
    gradient field $s = \nabla g$ — and in particular the exact Tweedie score $s = \pi_\sigma$ — the
-   full Lyapunov convergence and Riemannian gradient bound hold
-   (`Papers.arxiv_2509_23357.flowSigmaPositive_gradientField`,
-   `Papers.arxiv_2509_23357.flowSigmaPositive_tweedie`).
-8. **Section 5 Theorem 5 DRGD accumulation tube and smoothness constant**
+   full Lyapunov convergence and Riemannian gradient bound hold with repaired coefficient
+   $2(L + C + \eta) + \frac{2(1 + C/\eta)/\tau_{\mathcal{M}}}{1 - \tau/\tau_{\mathcal{M}}} C$
+   (incorporating the factor of $2$ in the reach-curvature term from $\tau_{\mathrm{inv}}$ vs.
+   $\tau_0$ and tightening $2\eta$ to $\eta$;
+   `Papers.arxiv_2509_23357.flowSigmaPositive_gradientField`,
+   `Papers.arxiv_2509_23357.flowSigmaPositive_scoreUniformApprox_gradientField`,
+   `Papers.arxiv_2509_23357.flowSigmaPositive_tweedie`,
+   `Papers.arxiv_2509_23357.flowSigmaPositive_scoreUniformApprox_tweedie`).
+8. **Section 5 Theorem 5 DRGD accumulation tube, smoothness constant, and error term**
    (`thm:riemannianGradientDescent`, `iclr2026_conference_camera.tex:605-627,2438-2501` in
    `arXiv:2509.23357v2`):
    (a) Accumulation points lie in $\overline{\mathcal{T}}(\epsilon')$ (where $\epsilon'$ bounds
    $\|s - \pi\|$ and $\|s' - P_0\|$) rather than $\overline{\mathcal{T}}(\epsilon)$ (line 622),
    witnessed both abstractly (`Papers.arxiv_2509_23357.erratum_drgd_closedTube_eps`) and for an
    exact Tweedie score (`Papers.arxiv_2509_23357.erratum_drgd_closedTube_eps_tweedie`).
-   (b) The printed smoothness constant $L_0$ (lines 609, 2472) underestimates
-   $\mathrm{Lip}(\nabla(f \circ \pi))$ on $\mathcal{T}(\tau)$
-   (`Papers.arxiv_2509_23357.erratum_drgd_smoothnessConst_twoL`) and does not in general bound
+   (b) The printed smoothness constant $L_0$ (lines 609, 2472) has $+2L$ instead of $+4L$ (since
+   $\|P_0\|^2 \le 4$ on $\mathcal{T}(\tau)$) and underestimates $\mathrm{Lip}(\nabla(f \circ \pi))$
+   (`Papers.arxiv_2509_23357.erratum_drgd_smoothnessConst_twoL`), and does not in general bound
    $\mathrm{Lip}(f \circ \pi)$ (line 2481, `Papers.arxiv_2509_23357.erratum_drgd_lip_comp_gt_L0`).
-   All are repaired with the sharp smoothness constant `drgdSmoothnessConstRepaired` in
+   Using the repaired smoothness constant `drgdSmoothnessConstRepaired` ($+4L$) together with
+   $\mathrm{Lip}(f \circ \pi|_{\mathcal{T}(\tau)}) \le 2C$ and
+   $\|P_0(x_k)(\nabla f(x_k) - \nabla f(\pi(x_k)))\| \le 2L\epsilon'$ replaces the error term
+   $2(2C + L_0\gamma_{\max}(C + L))\epsilon'$ (and stray $\gamma_k$ at line 625) with
+   $2(2C + 2C\gamma_{\max}(C + 2L))\epsilon'$ in
    `Papers.arxiv_2509_23357.drgd_convergence_of_projUniformApprox`,
-   `Papers.arxiv_2509_23357.drgd_convergence_of_projUniformApprox_of_lt_min`, and
-   `Papers.arxiv_2509_23357.drgd_convergence_of_projUniformApproxStrict`.
+   `Papers.arxiv_2509_23357.drgd_convergence_of_projUniformApprox_of_lt_min`,
+   `Papers.arxiv_2509_23357.drgd_convergence_of_projUniformApproxStrict`,
+   `Papers.arxiv_2509_23357.drgd_convergence_of_scoreUniformApprox`, and
+   `Papers.arxiv_2509_23357.drgd_convergence_of_scoreUniformApprox_of_lt_min`.
 9. **Section 6.2 unconstrained behavior manifold non-compactness** (`sec:dataDriven`,
    `iclr2026_conference_camera.tex:667-718` in `arXiv:2509.23357v2`):
    The full input–output rollout graph $\mathcal{M}_{\mathrm{IO}}$ is a closed

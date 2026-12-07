@@ -13,29 +13,34 @@ module
 
 public import Papers.arxiv_2512_09355.AnchoredWLRealization
 
+import Mathlib.Analysis.Real.Cardinality
+import Mathlib.LinearAlgebra.Basis.VectorSpace
+import Mathlib.SetTheory.Cardinal.Continuum
 import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 
 /-!
-# Subgraph GNN Approximation, Bridging Refutations, and Main Theorem
+# Subgraph GNN Approximation, Bridging Theorem, and Main Theorem
 
 This module formalizes Section 3 of Zhou, Wang, and Li (`arXiv:2512.09355v1`), including
 counterexamples and source repairs:
 1. `exists_affine_ray_relu_ann`: eventual affineness of any `IsReluMLP` function along rays.
-2. `not_lemma_bridging_relu_mlp` & `lemma_bridging_finite_dataset`: disproof of unrestricted
-   ReLU-MLP `lemma:bridging` and finite-dataset repair.
-3. `not_thm_main_asymmetric_xStar`: disproof of `thm:main` for asymmetric LP selectors.
-4. `thm_main` & `thm_main_nonvacuity_witness`: main approximation theorem via `minNormOptSol`
-   and a nontrivial witness on `nonvacuityMILP`.
+2. `not_lemma_bridging_relu_mlp`: disproof of global ReLU-MLP Lemma 4 (`main.tex:331-353`).
+3. `lemma_bridging` & `lemma_bridging_finite_dataset`: global function equality for general
+   `BipartiteSubgraphGNN` (Definition 6) and finite-dataset ReLU-MLP realization.
+4. `not_thm_main_asymmetric_xStar`: disproof of Theorem 1 for asymmetric LP selectors.
+5. `thm_main`, `thm_main_of_unique_lp_opt`, & `thm_main_nonvacuity_witness`: main approximation
+   theorem via `minNormOptSol` (and unique LP optima) and a nontrivial witness on
+   `nonvacuityMILP`.
 
 ## Source correspondence
 
 From `main.tex` (`arXiv:2512.09355v1`):
-- `lemma:bridging` (`main.tex:331-353`): `not_lemma_bridging_relu_mlp`,
+- Lemma 4 (`main.tex:331-353`): `lemma_bridging`, `not_lemma_bridging_relu_mlp`,
   `lemma_bridging_finite_dataset`.
-- `thm:main` (`main.tex:321-327`): `not_thm_main_asymmetric_xStar`, `thm_main`,
-  `thm_main_nonvacuity_witness`.
+- Theorem 1 (`main.tex:321-327`): `thm_main`, `thm_main_of_unique_lp_opt`,
+  `not_thm_main_asymmetric_xStar`, `thm_main_nonvacuity_witness`.
 -/
 
 public section
@@ -320,10 +325,259 @@ theorem not_lemma_bridging_relu_mlp :
     rw [hP1', hP2'] at h0eq; linarith
   · exact ⟨0, 4, P₁, 0, h⟩
 
-/-! ### Finite-Dataset Repair of `lemma:bridging` -/
+/-! ### Global Bridging Theorem (`main.tex:331-353`, Lemma 4) and Finite-Dataset ReLU-MLP Repair -/
 
-/-- Finite-dataset repair of `lemma:bridging`: on any finite MILP dataset `D`, every
-`ModifiedSubgraphGNN` is matched identically by a 1D-hidden-dimension ReLU
+private lemma continuum_le_mk_basis_real :
+    Cardinal.continuum ≤ Cardinal.mk (Module.Basis.ofVectorSpaceIndex ℚ ℝ) := by
+  let B := Module.Basis.ofVectorSpace ℚ ℝ
+  let I := Module.Basis.ofVectorSpaceIndex ℚ ℝ
+  have hne : Nonempty I := by
+    by_contra hempty
+    have : IsEmpty I := not_nonempty_iff.mp hempty
+    have : Subsingleton ℝ := B.repr.toEquiv.subsingleton
+    exact zero_ne_one (Subsingleton.elim (0 : ℝ) 1)
+  have hsurj : Function.Surjective (fun l : List (I × ℚ) ↦
+      B.repr.symm (l.map fun p ↦ Finsupp.single p.1 p.2).sum) := by
+    intro r
+    refine ⟨(B.repr r).support.toList.map (fun i ↦ (i, B.repr r i)), ?_⟩
+    simp only [List.map_map, Function.comp_def]
+    have hsum : (List.map (fun i ↦ Finsupp.single i ((B.repr r) i))
+        (B.repr r).support.toList).sum = B.repr r := by
+      rw [← Multiset.sum_coe, ← Multiset.map_coe, Finset.coe_toList,
+        ← Finset.sum_eq_multiset_sum]
+      simpa [Finsupp.sum] using Finsupp.sum_single (B.repr r)
+    rw [hsum, LinearEquiv.symm_apply_apply]
+  have hle : Cardinal.mk ℝ ≤ Cardinal.mk (List (I × ℚ)) :=
+    Cardinal.mk_le_of_surjective hsurj
+  rw [Cardinal.mk_real] at hle
+  by_contra hlt
+  have hlt' : Cardinal.mk I < Cardinal.continuum := lt_of_not_ge hlt
+  have hrat : Cardinal.mk ℚ ≤ Cardinal.aleph0 := Cardinal.mk_le_aleph0
+  have hprod : Cardinal.mk (I × ℚ) < Cardinal.continuum := by
+    rw [Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id]
+    exact Cardinal.mul_lt_of_lt Cardinal.aleph0_lt_continuum.le hlt'
+      (hrat.trans_lt Cardinal.aleph0_lt_continuum)
+  have hinf : Infinite (I × ℚ) := inferInstance
+  rw [Cardinal.mk_list_eq_mk] at hle
+  exact absurd (hle.trans_lt hprod) (lt_irrefl _)
+
+private lemma exists_multiset_sum_inj_of_le_continuum {α : Type}
+    (hα : Cardinal.mk α ≤ Cardinal.continuum) :
+    ∃ φ : α → ℝ, ∀ s₁ s₂ : Multiset α, (s₁.map φ).sum = (s₂.map φ).sum → s₁ = s₂ := by
+  classical
+  have hle : Cardinal.mk α ≤ Cardinal.mk (Module.Basis.ofVectorSpaceIndex ℚ ℝ) :=
+    hα.trans continuum_le_mk_basis_real
+  obtain ⟨emb⟩ := (Cardinal.le_def _ _).1 hle
+  let B := Module.Basis.ofVectorSpace ℚ ℝ
+  refine ⟨fun a ↦ B (emb a), fun s₁ s₂ hsum ↦ ?_⟩
+  let u : Finset α := s₁.toFinset ∪ s₂.toFinset
+  have hsum_eq : ∑ a ∈ u, ((s₁.count a : ℚ) - (s₂.count a : ℚ)) • B (emb a) = 0 := by
+    have hsub : ∀ s : Multiset α, (∀ a ∈ s, a ∈ u) →
+        ∑ a ∈ u, (s.count a : ℚ) • B (emb a) = (s.map fun a ↦ B (emb a)).sum := by
+      intro s hs
+      rw [← Finset.sum_subset (fun a ha ↦ hs a (Multiset.mem_toFinset.mp ha))
+        (fun a _ ha ↦ by simp [Multiset.count_eq_zero.mpr (mt Multiset.mem_toFinset.mpr ha)])]
+      have hms : (s.map fun a ↦ B (emb a)).sum = ∑ a ∈ s.toFinset, s.count a • B (emb a) :=
+        Finset.sum_multiset_map_count s (fun a ↦ B (emb a))
+      rw [hms]
+      refine Finset.sum_congr rfl fun a _ ↦ ?_
+      simp [Rat.smul_def, nsmul_eq_mul]
+    simp_rw [sub_smul, Finset.sum_sub_distrib,
+      hsub s₁ (fun a ha ↦ Finset.mem_union_left _ (Multiset.mem_toFinset.mpr ha)),
+      hsub s₂ (fun a ha ↦ Finset.mem_union_right _ (Multiset.mem_toFinset.mpr ha)),
+      hsum, sub_self]
+  have hli := B.linearIndependent.comp emb emb.injective
+  have hcoeff := linearIndependent_iff'.mp hli u (fun a ↦ (s₁.count a : ℚ) - (s₂.count a : ℚ))
+    hsum_eq
+  ext a
+  by_cases ha : a ∈ u
+  · have hq := hcoeff a ha
+    exact_mod_cast sub_eq_zero.mp hq
+  · have h1 : a ∉ s₁ := fun h ↦ ha (Finset.mem_union_left _ (Multiset.mem_toFinset.mpr h))
+    have h2 : a ∉ s₂ := fun h ↦ ha (Finset.mem_union_right _ (Multiset.mem_toFinset.mpr h))
+    rw [Multiset.count_eq_zero.mpr h1, Multiset.count_eq_zero.mpr h2]
+
+private lemma exists_inj_real_of_le_continuum {α : Type}
+    (hα : Cardinal.mk α ≤ Cardinal.continuum) : ∃ f : α → ℝ, Function.Injective f := by
+  rw [← Cardinal.mk_real] at hα
+  obtain ⟨emb⟩ := (Cardinal.le_def _ _).1 hα
+  exact ⟨emb, emb.injective⟩
+
+private lemma mk_fin_real_le_continuum : ∀ k : ℕ, Cardinal.mk (Fin k → ℝ) ≤ Cardinal.continuum
+  | 0 => by
+    have : Cardinal.mk (Fin 0 → ℝ) = 1 := Cardinal.mk_eq_one _
+    rw [this]; exact Cardinal.one_lt_aleph0.le.trans Cardinal.aleph0_lt_continuum.le
+  | k + 1 => by
+    have hle : Cardinal.mk (Fin (k + 1) → ℝ) ≤ Cardinal.mk (ℝ × (Fin k → ℝ)) :=
+      Cardinal.mk_le_of_injective (f := fun v ↦ (v 0, fun i : Fin k ↦ v i.succ))
+        fun u v huv ↦ funext (Fin.cases (congrArg Prod.fst huv)
+          (fun i ↦ congrFun (congrArg Prod.snd huv) i))
+    refine hle.trans ?_
+    rw [Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id, Cardinal.mk_real]
+    exact (mul_le_mul' le_rfl (mk_fin_real_le_continuum k)).trans_eq
+      (Cardinal.mul_eq_self Cardinal.aleph0_lt_continuum.le)
+
+private lemma mk_prod_le_continuum {α β : Type}
+    (hα : Cardinal.mk α ≤ Cardinal.continuum) (hβ : Cardinal.mk β ≤ Cardinal.continuum) :
+    Cardinal.mk (α × β) ≤ Cardinal.continuum := by
+  rw [Cardinal.mk_prod, Cardinal.lift_id, Cardinal.lift_id]
+  exact (mul_le_mul' hα hβ).trans_eq (Cardinal.mul_eq_self Cardinal.aleph0_lt_continuum.le)
+
+private lemma mk_sum_le_continuum {α β : Type}
+    (hα : Cardinal.mk α ≤ Cardinal.continuum) (hβ : Cardinal.mk β ≤ Cardinal.continuum) :
+    Cardinal.mk (α ⊕ β) ≤ Cardinal.continuum := by
+  rw [Cardinal.mk_sum, Cardinal.lift_id, Cardinal.lift_id]
+  exact (add_le_add hα hβ).trans_eq (Cardinal.add_eq_self Cardinal.aleph0_lt_continuum.le)
+
+private lemma mk_multiset_le_continuum {α : Type}
+    (hα : Cardinal.mk α ≤ Cardinal.continuum) :
+    Cardinal.mk (Multiset α) ≤ Cardinal.continuum := by
+  have hq : Cardinal.mk (Multiset α) ≤ Cardinal.mk (List α) :=
+    Cardinal.mk_le_of_surjective Quot.mk_surjective
+  exact hq.trans ((Cardinal.mk_list_le_max α).trans
+    (max_le Cardinal.aleph0_lt_continuum.le hα))
+
+private lemma mk_anchoredBipartiteColor_le_continuum :
+    ∀ p : ℕ, Cardinal.mk (AnchoredBipartiteColor p) ≤ Cardinal.continuum
+  | 0 => by
+    change Cardinal.mk (((Fin 1 → ℝ) × (Fin 6 → ℝ)) ⊕
+      ((Fin 6 → ℝ) × (Fin 6 → ℝ) × Bool)) ≤ Cardinal.continuum
+    have h1 := mk_fin_real_le_continuum 1
+    have h6 := mk_fin_real_le_continuum 6
+    have hb : Cardinal.mk Bool ≤ Cardinal.continuum := by
+      have : Cardinal.mk Bool = 2 := by simp
+      rw [this]
+      exact (Cardinal.ofNat_lt_aleph0 (n := 2)).le.trans Cardinal.aleph0_lt_continuum.le
+    exact mk_sum_le_continuum (mk_prod_le_continuum h1 h6)
+      (mk_prod_le_continuum h6 (mk_prod_le_continuum h6 hb))
+  | p + 1 => by
+    change Cardinal.mk (AnchoredBipartiteColor p ×
+      Multiset (AnchoredBipartiteColor p × ℝ)) ≤ Cardinal.continuum
+    have hp := mk_anchoredBipartiteColor_le_continuum p
+    have hr : Cardinal.mk ℝ ≤ Cardinal.continuum := by rw [Cardinal.mk_real]
+    exact mk_prod_le_continuum hp (mk_multiset_le_continuum (mk_prod_le_continuum hp hr))
+
+private lemma anchoredBipartiteColor_nonempty : ∀ p : ℕ, Nonempty (AnchoredBipartiteColor p)
+  | 0 => ⟨Sum.inl (0, 0)⟩
+  | p + 1 => let ⟨c⟩ := anchoredBipartiteColor_nonempty p; ⟨(c, 0)⟩
+
+/-- **Lemma 4** (`main.tex:331-353`): every `ModifiedSubgraphGNN` is matched identically on all
+MILPs of all dimensions `(m, n)` by a 1D-hidden-dimension `BipartiteSubgraphGNN` following
+Definition 6 (`main.tex:247-267`). -/
+theorem lemma_bridging
+    {L₁ L₂ : ℕ} {dV₁ dW₁ mV₁ mW₁ : ℕ → ℕ} {dMid : ℕ}
+    {dV₂ dW₂ mV₂ mW₂ : ℕ → ℕ} {dOut : ℕ}
+    (net' : ModifiedSubgraphGNN L₁ L₂ dV₁ dW₁ mV₁ mW₁ dMid dV₂ dW₂ mV₂ mW₂ dOut) :
+    ∃ (L : ℕ) (net : BipartiteSubgraphGNN L (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) dOut),
+      ∀ (m n : ℕ) (P : StandardMILP m n) (jAnchor : Fin n),
+        net.eval P jAnchor = net'.eval P jAnchor := by
+  classical
+  let L₀ : ℕ := max L₁ L₂
+  have henc_ex : ∀ l : ℕ, ∃ f : AnchoredBipartiteColor l → ℝ, Function.Injective f :=
+    fun l ↦ exists_inj_real_of_le_continuum (mk_anchoredBipartiteColor_le_continuum l)
+  choose enc henc using henc_ex
+  let dec (l : ℕ) : ℝ → AnchoredBipartiteColor l :=
+    @Function.invFun _ _ (anchoredBipartiteColor_nonempty l) (enc l)
+  have hdec_enc (l : ℕ) (c : AnchoredBipartiteColor l) : dec l (enc l c) = c :=
+    @Function.leftInverse_invFun _ _ (anchoredBipartiteColor_nonempty l) (enc l) (henc l) c
+  have hmsg_ex : ∀ l : ℕ, ∃ φ : AnchoredBipartiteColor l × ℝ → ℝ,
+      ∀ s₁ s₂ : Multiset (AnchoredBipartiteColor l × ℝ),
+        (s₁.map φ).sum = (s₂.map φ).sum → s₁ = s₂ := fun l ↦
+    exists_multiset_sum_inj_of_le_continuum
+      (mk_prod_le_continuum (mk_anchoredBipartiteColor_le_continuum l)
+        (by rw [Cardinal.mk_real]))
+  choose φ_msg hφ_msg using hmsg_ex
+  let encMsg (l : ℕ) (s : Multiset (AnchoredBipartiteColor l × ℝ)) : ℝ := (s.map (φ_msg l)).sum
+  let decMsg (l : ℕ) : ℝ → Multiset (AnchoredBipartiteColor l × ℝ) := Function.invFun (encMsg l)
+  have hdecMsg_enc (l : ℕ) (s : Multiset (AnchoredBipartiteColor l × ℝ)) :
+      decMsg l (encMsg l s) = s :=
+    Function.leftInverse_invFun (fun s₁ s₂ h ↦ hφ_msg l s₁ s₂ h) s
+  obtain ⟨φ_final, hφ_final⟩ :=
+    exists_multiset_sum_inj_of_le_continuum (mk_anchoredBipartiteColor_le_continuum L₀)
+  let summary : (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2 × Fin mn.2) → ℝ × ℝ := fun x ↦
+    (((anchoredConsMultiset x.2.1 x.2.2 L₀).map φ_final).sum,
+     ((anchoredVarMultiset x.2.1 x.2.2 L₀).map φ_final).sum)
+  let net : BipartiteSubgraphGNN (L₀ + 1) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) dOut :=
+    { p0 := fun fi fj' ↦ ![enc 0 (Sum.inl (fi, fj'))]
+      q0 := fun fj fj' ind ↦ ![enc 0 (Sum.inr (fj, fj', decide (ind 0 = 1)))]
+      p := fun l s msg ↦
+        if l < L₀ then ![enc (l + 1) (dec l (s 0), decMsg l (msg 0))]
+        else ![φ_final (dec L₀ (s 0))]
+      q := fun l t msg ↦
+        if l < L₀ then ![enc (l + 1) (dec l (t 0), decMsg l (msg 0))]
+        else ![φ_final (dec L₀ (t 0))]
+      f := fun l t a ↦ ![φ_msg l (dec l (t 0), a)]
+      g := fun l s a ↦ ![φ_msg l (dec l (s 0), a)]
+      r := fun sSum tSum ↦
+        if h : ∃ x, summary x = (sSum 0, tSum 0) then
+          let x := Classical.choose h
+          net'.eval x.2.1 x.2.2
+        else 0 }
+  have hstates : ∀ {m n : ℕ} (P : StandardMILP m n) (jAnchor : Fin n) (l : ℕ), l ≤ L₀ →
+      (net.layerStates P jAnchor l).1 = (fun i ↦ ![enc l (anchoredConsColor P jAnchor l i)]) ∧
+      (net.layerStates P jAnchor l).2 = (fun j ↦ ![enc l (anchoredVarColor P jAnchor l j)]) := by
+    intro m n P jAnchor l hl
+    induction l with
+    | zero =>
+      refine ⟨funext fun i ↦ ?_, funext fun j ↦ ?_⟩
+      · simp [net, BipartiteSubgraphGNN.layerStates_zero, anchoredConsColor_zero]
+      · simp only [net, BipartiteSubgraphGNN.layerStates_zero, anchoredVarColor_zero,
+          boolToVec_apply]
+        by_cases hjj : j = jAnchor <;> simp [hjj]
+    | succ l ih =>
+      obtain ⟨ihV, ihW⟩ := ih (Nat.le_of_succ_le hl)
+      have hlt : l < L₀ := hl
+      refine ⟨funext fun i ↦ ?_, funext fun j ↦ ?_⟩
+      · have hmsgV : (∑ j ∈ P.varNeighbors i, net.f l ((net.layerStates P jAnchor l).2 j)
+            (P.A i j)) 0 =
+            encMsg l ((P.varNeighbors i).val.map fun j ↦
+              (anchoredVarColor P jAnchor l j, P.A i j)) := by
+          simp only [Finset.sum_apply, net, ihW, Matrix.cons_val_zero, hdec_enc, encMsg]
+          rw [Finset.sum_eq_multiset_sum, Multiset.map_map]
+          rfl
+        simp only [BipartiteSubgraphGNN.layerStates_succ, net, hlt, ↓reduceIte, ihV,
+          Matrix.cons_val_zero, hdec_enc, hmsgV, hdecMsg_enc, anchoredConsColor_succ]
+      · have hmsgW : (∑ i ∈ P.consNeighbors j, net.g l ((net.layerStates P jAnchor l).1 i)
+            (P.A i j)) 0 =
+            encMsg l ((P.consNeighbors j).val.map fun i ↦
+              (anchoredConsColor P jAnchor l i, P.A i j)) := by
+          simp only [Finset.sum_apply, net, ihV, Matrix.cons_val_zero, hdec_enc, encMsg]
+          rw [Finset.sum_eq_multiset_sum, Multiset.map_map]
+          rfl
+        simp only [BipartiteSubgraphGNN.layerStates_succ, net, hlt, ↓reduceIte, ihW,
+          Matrix.cons_val_zero, hdec_enc, hmsgW, hdecMsg_enc, anchoredVarColor_succ]
+  refine ⟨L₀ + 1, net, fun m n P jAnchor ↦ ?_⟩
+  obtain ⟨hV_L, hW_L⟩ := hstates P jAnchor L₀ le_rfl
+  have hs_sum : (∑ i : Fin m, (net.layerStates P jAnchor (L₀ + 1)).1 i) 0 =
+      ((anchoredConsMultiset P jAnchor L₀).map φ_final).sum := by
+    simp only [Finset.sum_apply, BipartiteSubgraphGNN.layerStates_succ, net,
+      Nat.lt_irrefl, ↓reduceIte, hV_L, Matrix.cons_val_zero, hdec_enc, anchoredConsMultiset_def]
+    rw [Finset.sum_eq_multiset_sum, Multiset.map_map]
+    rfl
+  have ht_sum : (∑ j : Fin n, (net.layerStates P jAnchor (L₀ + 1)).2 j) 0 =
+      ((anchoredVarMultiset P jAnchor L₀).map φ_final).sum := by
+    simp only [Finset.sum_apply, BipartiteSubgraphGNN.layerStates_succ, net,
+      Nat.lt_irrefl, ↓reduceIte, hW_L, Matrix.cons_val_zero, hdec_enc, anchoredVarMultiset_def]
+    rw [Finset.sum_eq_multiset_sum, Multiset.map_map]
+    rfl
+  rw [BipartiteSubgraphGNN.eval_def]
+  dsimp only [net]
+  split_ifs with hex'
+  · have hspec : summary (Classical.choose hex') =
+        (((anchoredConsMultiset P jAnchor L₀).map φ_final).sum,
+         ((anchoredVarMultiset P jAnchor L₀).map φ_final).sum) := by
+      rw [Classical.choose_spec hex', hs_sum, ht_sum]
+    have hc_eq : anchoredConsMultiset (Classical.choose hex').2.1
+        (Classical.choose hex').2.2 L₀ = anchoredConsMultiset P jAnchor L₀ :=
+      hφ_final _ _ (Prod.ext_iff.mp hspec).1
+    have hv_eq : anchoredVarMultiset (Classical.choose hex').2.1
+        (Classical.choose hex').2.2 L₀ = anchoredVarMultiset P jAnchor L₀ :=
+      hφ_final _ _ (Prod.ext_iff.mp hspec).2
+    exact modifiedSubgraphGNN_eval_eq_of_anchoredWL_eq net' hc_eq hv_eq
+  · exact absurd ⟨⟨(m, n), P, jAnchor⟩, by rw [hs_sum, ht_sum]⟩ hex'
+
+/-- Finite-dataset ReLU-MLP version of Lemma 4 (`main.tex:331-353`): on any finite MILP
+dataset `D`, every `ModifiedSubgraphGNN` is matched identically by a 1D-hidden-dimension ReLU
 `BipartiteSubgraphGNN`. -/
 theorem lemma_bridging_finite_dataset
     (D : Finset (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2))
@@ -336,7 +590,7 @@ theorem lemma_bridging_finite_dataset
     (fun P j ↦ net'.eval P j) fun _ _ _ _ _ _ hc hv ↦
       modifiedSubgraphGNN_eval_eq_of_anchoredWL_eq net' hc hv⟩
 
-/-! ### Branch-LP Optimality Helpers & Asymmetric LP Disproof of `thm:main` -/
+/-! ### Branch-LP Optimality Helpers & Asymmetric LP Disproof of Theorem 1 -/
 
 private lemma lpOptVal_upBranch_eq {m : ℕ} {P : StandardMILP m 2} {j : Fin 2} {v val : ℝ}
     {x : Fin 2 → ℝ} (hx : P.IsLPFeasible x) (hb : ((⌈v⌉ : ℤ) : ℝ) ≤ x j)
@@ -561,9 +815,9 @@ theorem not_thm_main_asymmetric_xStar :
     ← congrFun (bipartiteSubgraphGNN_eval_asymmetricXStarMILP net) 0] at h1
   rw [abs_lt] at h0 h1; linarith
 
-/-! ### Main Theorem (`thm:main`) and Non-Vacuity Witness -/
+/-! ### Main Theorem (Theorem 1) and Non-Vacuity Witness -/
 
-/-- **Main Theorem** (`\label{thm:main}`, `main.tex:321-327`, using canonical `minNormOptSol`):
+/-- **Main Theorem** (Theorem 1, `main.tex:321-327`, using canonical `minNormOptSol`):
 on any finite MILP dataset `D` and candidate subsets `cand x` with finite strong branching gains,
 for every `δ > 0` there exists a 1D-hidden-dimension ReLU `BipartiteSubgraphGNN` uniformly
 approximating `sbScore f (minNormOptSol P) j` within `δ` for all `x ∈ D` and `j ∈ cand x`. -/
@@ -610,6 +864,34 @@ theorem thm_main
   have hev : net.eval x.2 j 0 = x.2.sbScore f (minNormOptSol x.2) j := by
     rw [heval x hx j]; simp [target, hfin_x]
   rw [hev, sub_self, abs_zero]; exact hδ
+
+/-- Corollary of `thm_main` (Theorem 1, `main.tex:321-327`): whenever every instance in `D`
+admits a unique LP relaxation optimal solution `xStar x`, a 1D-hidden-dimension ReLU
+`BipartiteSubgraphGNN` uniformly approximates `sbScore f (xStar x) j` directly. -/
+theorem thm_main_of_unique_lp_opt
+    (D : Finset (Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2))
+    (cand : (x : Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2) → Finset (Fin x.1.2))
+    (xStar : (x : Σ mn : ℕ × ℕ, StandardMILP mn.1 mn.2) → Fin x.1.2 → ℝ)
+    (huniq : ∀ x ∈ D, x.2.IsLPOptimal (xStar x) ∧
+      ∀ y : Fin x.1.2 → ℝ, x.2.IsLPOptimal y → y = xStar x)
+    (f : ℝ → ℝ → ℝ)
+    (hfin : ∀ x ∈ D, ∀ j ∈ cand x, x.2.HasFiniteStrongBranchingGains (xStar x) j)
+    {δ : ℝ} (hδ : 0 < δ) :
+    ∃ (L : ℕ) (net : BipartiteSubgraphGNN L (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) (fun _ ↦ 1) 1),
+      net.IsMLP ∧
+        ∀ x ∈ D, ∀ j ∈ cand x, |net.eval x.2 j 0 - x.2.sbScore f (xStar x) j| < δ := by
+  have hEq : ∀ x ∈ D, minNormOptSol x.2 = xStar x := fun x hx ↦
+    (huniq x hx).2 (minNormOptSol x.2) (minNormOptSol_isLPOptimal
+      ⟨by rw [StandardMILP.lpOptVal_eq_coe_of_isLPOptimal (huniq x hx).1]
+          exact EReal.coe_ne_top _,
+       by rw [StandardMILP.lpOptVal_eq_coe_of_isLPOptimal (huniq x hx).1]
+          exact EReal.coe_ne_bot _⟩)
+  have hfin' : ∀ x ∈ D, ∀ j ∈ cand x,
+      x.2.HasFiniteStrongBranchingGains (minNormOptSol x.2) j := fun x hx j hj ↦ by
+    rw [hEq x hx]; exact hfin x hx j hj
+  obtain ⟨L, net, hmlp, h⟩ := thm_main D cand f hfin' hδ
+  refine ⟨L, net, hmlp, fun x hx j hj ↦ ?_⟩
+  rw [← hEq x hx]; exact h x hx j hj
 
 /-- Concrete 2-variable, 2-constraint MILP instance witnessing non-vacuity of `thm_main` with
 unique LP optimum `(1/2, 1/2)` and strictly positive strong branching gains `(1/4, 1/2)`. -/

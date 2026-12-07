@@ -1,7 +1,9 @@
-# Clarke Differentials and the Envelope Theorem in Dynamic Programming (`arXiv:2509.17103v1`)
+# Clarke Differentials and the Envelope Theorem in Dynamic Programming (`arXiv:2509.17103v4`)
+
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of Yuhki Hosoya, *Clarke Differentials and the Envelope Theorem in Dynamic
-Programming* (`sagara2.tex`, `arXiv:2509.17103v1`; published in
+Programming* (`sagara2.tex`, `arXiv:2509.17103v4`; published in
 *Commun. Optim. Theory* 2027 (2027) 1, DOI `10.23952/cot.2027.1`), proved under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero megatheorem axioms.
 
@@ -15,7 +17,7 @@ unguarded formulation fails under its stated hypotheses (see `## Formalization N
 - **Title**: *Clarke Differentials and the Envelope Theorem in Dynamic Programming*
 - **Author(s)**: Yuhki Hosoya
 - **Copyright**: Copyright © 2025 Yuhki Hosoya (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.17103v1 (`arXiv:2509.17103v1`); DOI: https://doi.org/10.23952/cot.2027.1; Commun. Optim. Theory 2027 (2027) 1
+- **Source**: https://arxiv.org/abs/2509.17103v4 (`arXiv:2509.17103v4`); DOI: https://doi.org/10.23952/cot.2027.1; Commun. Optim. Theory 2027 (2027) 1
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (`## Formalization Notes`) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -66,7 +68,7 @@ re-exported by `Papers/arxiv_2509_17103.lean`.
 
 ## Formalization Notes
 
-All references below are to `sagara2.tex` (`arXiv:2509.17103v1`):
+All references below are to `sagara2.tex` (`arXiv:2509.17103v4`):
 
 1. **Concave branch of Proposition 7 (`sagara2.tex:249-251`, Appendix A.7 `sagara2.tex:679-696`)**:
    Proposition 7 states that a locally Lipschitz convex or concave function `f : U → ℝ`

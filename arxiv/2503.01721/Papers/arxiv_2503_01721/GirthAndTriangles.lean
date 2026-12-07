@@ -36,7 +36,7 @@ Marc Christian Zimmermann, *Diameter and Girth of Representation Graphs of Quadr
   `egirth_repGraph_dim_two_of_finite`, `egirth_repGraph_dim_ge_three_of_finite`,
   `egirth_repGraph_table_of_finite`: Theorem 4.2 (`thm:girth`, Table 5).
 * `triangleSpanDim`, `trianglesAtZeroOfDim`, `cCount`, `IsTrianglePairAtZero`,
-  `repGraph_cyclesOfLengthAt_three_zero_equiv`, `cycleCountAt_three_zero_eq_add_cCount`,
+  `repGraphCyclesOfLengthAtThreeZeroEquiv`, `cycleCountAt_three_zero_eq_add_cCount`,
   `three_mul_cycleCount_three_eq`, `cycleCount_three_eq_div`: Proposition 4.3.
 * `totallyIsotropicSubspaces`, `tCount`, `cCount_zero_one_eq`, `cCount_zero_two_eq`: Lemma 4.4.
 
@@ -48,7 +48,7 @@ Marc Christian Zimmermann, *Diameter and Girth of Representation Graphs of Quadr
    (not only `F = 𝔽_3`), via `(0, v, -v, 0)`.
 -/
 
-@[expose] public section
+public section
 
 open QuadraticMap QuadraticForm SimpleGraph
 
@@ -1009,6 +1009,7 @@ end Theorem42Girth
 
 section CyclesLength3
 /-- Dimension of the linear span of the vertices of an unoriented simple cycle `γ`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def triangleSpanDim (F : Type*) [Field F] {V : Type*} [AddCommGroup V] [Module F V]
     {G : SimpleGraph V} (γ : SimpleGraph.SimpleCycle G) : ℕ :=
   Module.finrank F (Submodule.span F {v : V | γ.HasVert v})
@@ -1017,6 +1018,7 @@ lemma triangleSpanDim_def (F : Type*) [Field F] {V : Type*} [AddCommGroup V] [Mo
     triangleSpanDim F γ = Module.finrank F (Submodule.span F {v : V | γ.HasVert v}) := rfl
 variable {F V : Type*} [Field F] [AddCommGroup V] [Module F V]
 /-- Unoriented `3`-cycles through `0` in `repGraph q a` whose vertex span has dimension `k`. -/
+@[nolint defsWithUnderscore]
 noncomputable def trianglesAtZeroOfDim (q : QuadraticForm F V) (a : F) (k : ℕ) [Fintype V] :
     Finset (SimpleGraph.SimpleCycle (repGraph q a)) := by
   classical
@@ -1035,12 +1037,14 @@ theorem mem_trianglesAtZeroOfDim (q : QuadraticForm F V) (a : F) (k : ℕ) [Fint
   rw [trianglesAtZeroOfDim_def, Finset.mem_filter, SimpleGraph.mem_cyclesOfLengthAt, and_assoc]
 /-- `c_k`: number of unoriented `3`-cycles `(0, v, w, 0)` in `repGraph q a` with
 `dim(span(v, w)) = k`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def cCount (q : QuadraticForm F V) (a : F) (k : ℕ) [Fintype V] : ℕ :=
   (trianglesAtZeroOfDim q a k).card
 lemma cCount_def (q : QuadraticForm F V) (a : F) (k : ℕ) [Fintype V] :
     cCount q a k = (trianglesAtZeroOfDim q a k).card := rfl
 /-- Predicate characterizing `2`-element sets `{v, w}` forming a triangle `(0, v, w, 0)` in
 `repGraph q a`. -/
+@[expose, nolint defsWithUnderscore]
 def IsTrianglePairAtZero (q : QuadraticForm F V) (a : F) (p : Finset V) : Prop :=
   p.card = 2 ∧ ∀ v ∈ p, ∀ w ∈ p, v ≠ w → v ≠ 0 ∧ w ≠ 0 ∧ q v = a ∧ q w = a ∧ q (v - w) = a
 lemma isTrianglePairAtZero_def (q : QuadraticForm F V) (a : F) (p : Finset V) :
@@ -1079,6 +1083,7 @@ lemma adj_of_length_three_of_hasVert {W : Type*} {G : SimpleGraph W}
   rw [SimpleGraph.SimpleCycle.hasVert_ofWalk_iff] at hx hy
   exact (three_walk_support_props c hlen).1 x y hx hy hxy
 /-- Unoriented `3`-cycle `(0, v, w, 0)` in `repGraph q a` attached to a triangle pair `{v, w}`. -/
+@[nolint defsWithUnderscore]
 noncomputable def cycleOfTrianglePair (q : QuadraticForm F V) (a : F) (p : Finset V)
     (hp : IsTrianglePairAtZero q a p) : SimpleGraph.SimpleCycle (repGraph q a) := by
   classical
@@ -1110,7 +1115,8 @@ private lemma setOf_hasVert_cycleOfTrianglePair (q : QuadraticForm F V) (a : F) 
     List.mem_cons, List.not_mem_nil, or_false]
 /-- Canonical bijection between unoriented `3`-cycles through `0` in `repGraph q a` and
 `2`-element sets `{v, w}` of nonzero vectors forming a triangle `(0, v, w, 0)`. -/
-noncomputable def repGraph_cyclesOfLengthAt_three_zero_equiv
+@[nolint defsWithUnderscore]
+noncomputable def repGraphCyclesOfLengthAtThreeZeroEquiv
     (q : QuadraticForm F V) (a : F) [Fintype V] :
     ((repGraph q a).cyclesOfLengthAt 3 0) ≃ {p : Finset V // IsTrianglePairAtZero q a p} := by
   classical
@@ -1179,19 +1185,19 @@ noncomputable def repGraph_cyclesOfLengthAt_three_zero_equiv
         rcases hx with rfl | rfl
         · exact (p.2.2 x (by rw [hp_eq]; simp) w (by rw [hp_eq]; simp) hvw).1
         · exact (p.2.2 v (by rw [hp_eq]; simp) x (by rw [hp_eq]; simp) hvw).2.1 }
-/-- Under `repGraph_cyclesOfLengthAt_three_zero_equiv`, `triangleSpanDim F γ` equals
+/-- Under `repGraphCyclesOfLengthAtThreeZeroEquiv`, `triangleSpanDim F γ` equals
 `finrank F (span F (p : Set V))`. -/
 theorem triangleSpanDim_eq_finrank_span_equiv (q : QuadraticForm F V) (a : F) [Fintype V]
     (γ : (repGraph q a).cyclesOfLengthAt 3 0) :
     triangleSpanDim F γ.1 =
       Module.finrank F
-        (Submodule.span F ((repGraph_cyclesOfLengthAt_three_zero_equiv q a γ).1 : Set V)) := by
+        (Submodule.span F ((repGraphCyclesOfLengthAtThreeZeroEquiv q a γ).1 : Set V)) := by
   rw [triangleSpanDim_def]
   have hset : Submodule.span F {x : V | γ.1.HasVert x} =
       Submodule.span F
-        (insert 0 ((repGraph_cyclesOfLengthAt_three_zero_equiv q a γ).1 : Set V)) := by
+        (insert 0 ((repGraphCyclesOfLengthAtThreeZeroEquiv q a γ).1 : Set V)) := by
     congr 1; ext x
-    simp only [repGraph_cyclesOfLengthAt_three_zero_equiv, Equiv.coe_fn_mk, Finset.coe_erase,
+    simp only [repGraphCyclesOfLengthAtThreeZeroEquiv, Equiv.coe_fn_mk, Finset.coe_erase,
       Finset.coe_filter, Finset.mem_univ, true_and, Set.mem_insert_iff]
     change γ.1.HasVert x ↔ x = 0 ∨ γ.1.HasVert x ∧ x ≠ 0
     obtain ⟨_, h0⟩ := (SimpleGraph.mem_cyclesOfLengthAt (repGraph q a) 3 0 γ.1).mp γ.2
@@ -1208,8 +1214,8 @@ theorem cycleCountAt_three_zero_eq_add_cCount (q : QuadraticForm F V) (a : F) [F
       (fun γ : SimpleGraph.SimpleCycle (repGraph q a) ↦ triangleSpanDim F γ = 1)]
   congr 2; ext γ; simp only [Finset.mem_filter]; refine and_congr_right fun hγ ↦ ?_
   have hdim := triangleSpanDim_eq_finrank_span_equiv q a ⟨γ, hγ⟩
-  have hp := (repGraph_cyclesOfLengthAt_three_zero_equiv q a ⟨γ, hγ⟩).2
-  set p := (repGraph_cyclesOfLengthAt_three_zero_equiv q a ⟨γ, hγ⟩).1
+  have hp := (repGraphCyclesOfLengthAtThreeZeroEquiv q a ⟨γ, hγ⟩).2
+  set p := (repGraphCyclesOfLengthAtThreeZeroEquiv q a ⟨γ, hγ⟩).1
   obtain ⟨v, w, hvw, hp_eq⟩ := Finset.card_eq_two.mp hp.1
   have hv0 : v ≠ 0 := (hp.2 v (by rw [hp_eq]; simp) w (by rw [hp_eq]; simp) hvw).1
   have hpos : 0 < Module.finrank F (Submodule.span F (p : Set V)) :=
@@ -1231,6 +1237,7 @@ theorem cycleCount_three_eq_div (q : QuadraticForm F V) (a : F) [Fintype V] :
   rw [SimpleGraph.cycleCount_addCayley_eq_div (valueSet q a) (by decide : 0 < 3),
     ← cycleCountAt_three_zero_eq_add_cCount]; rfl
 /-- Set of `i`-dimensional totally isotropic subspaces of `q`. -/
+@[expose, nolint defsWithUnderscore]
 def totallyIsotropicSubspaces (q : QuadraticForm F V) (i : ℕ) : Set (Submodule F V) :=
   {W | Module.finrank F W = i ∧ ∀ x ∈ W, q x = 0}
 lemma totallyIsotropicSubspaces_def (q : QuadraticForm F V) (i : ℕ) :
@@ -1240,6 +1247,7 @@ lemma totallyIsotropicSubspaces_def (q : QuadraticForm F V) (i : ℕ) :
 theorem mem_totallyIsotropicSubspaces (q : QuadraticForm F V) (i : ℕ) (W : Submodule F V) :
     W ∈ totallyIsotropicSubspaces q i ↔ Module.finrank F W = i ∧ ∀ x ∈ W, q x = 0 := Iff.rfl
 /-- `t_i`: the number of `i`-dimensional totally isotropic subspaces of `q`. -/
+@[expose, nolint defsWithUnderscore]
 noncomputable def tCount (q : QuadraticForm F V) (i : ℕ) : ℕ :=
   Nat.card (totallyIsotropicSubspaces q i)
 lemma tCount_def (q : QuadraticForm F V) (i : ℕ) :
@@ -1271,17 +1279,17 @@ private lemma cCount_zero_eq_tCount_mul_of_fiber [Finite F]
   have hcardPk : (trianglesAtZeroOfDim q 0 k).card = Fintype.card Pk := by
     rw [trianglesAtZeroOfDim_def, ← Finset.card_univ]
     refine Finset.card_bij
-      (fun γ hγ ↦ (⟨(repGraph_cyclesOfLengthAt_three_zero_equiv q 0
+      (fun γ hγ ↦ (⟨(repGraphCyclesOfLengthAtThreeZeroEquiv q 0
           ⟨γ, (Finset.mem_filter.mp hγ).1⟩).1,
-        (repGraph_cyclesOfLengthAt_three_zero_equiv q 0 ⟨γ, (Finset.mem_filter.mp hγ).1⟩).2, by
+        (repGraphCyclesOfLengthAtThreeZeroEquiv q 0 ⟨γ, (Finset.mem_filter.mp hγ).1⟩).2, by
           rw [← triangleSpanDim_eq_finrank_span_equiv q 0 ⟨γ, (Finset.mem_filter.mp hγ).1⟩]
           exact (Finset.mem_filter.mp hγ).2⟩ : Pk))
       (fun _ _ ↦ Finset.mem_univ _)
       (fun _ _ _ _ h ↦ congrArg Subtype.val
-        ((repGraph_cyclesOfLengthAt_three_zero_equiv q 0).injective
+        ((repGraphCyclesOfLengthAtThreeZeroEquiv q 0).injective
           (Subtype.ext (congrArg (fun x : Pk ↦ x.1) h)))) fun ⟨p, hp, hdim⟩ _ ↦ ?_
-    let γ := (repGraph_cyclesOfLengthAt_three_zero_equiv q 0).symm ⟨p, hp⟩
-    have heq := (repGraph_cyclesOfLengthAt_three_zero_equiv q 0).apply_symm_apply ⟨p, hp⟩
+    let γ := (repGraphCyclesOfLengthAtThreeZeroEquiv q 0).symm ⟨p, hp⟩
+    have heq := (repGraphCyclesOfLengthAtThreeZeroEquiv q 0).apply_symm_apply ⟨p, hp⟩
     exact ⟨γ.1, Finset.mem_filter.mpr ⟨γ.2, (triangleSpanDim_eq_finrank_span_equiv q 0 γ).trans
       (by rw [heq]; exact hdim)⟩,
       Subtype.ext (congrArg (fun x : {p : Finset V // IsTrianglePairAtZero q 0 p} ↦ x.1) heq)⟩

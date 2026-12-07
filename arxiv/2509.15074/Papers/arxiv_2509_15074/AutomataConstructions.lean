@@ -633,14 +633,16 @@ noncomputable def xEdges [DecidableEq V] (A : FinLinAut V) (X : V) :
 theorem xEdges_nodup [DecidableEq V] (A : FinLinAut V) (X : V) :
     (A.xEdges X).Nodup := by
   classical
-  unfold xEdges
+  change (Finset.univ.filter fun p : Fin A.numStates × Fin A.numStates =>
+    (A.trans p.1 p.2).var = some X ∧ (A.trans p.1 p.2).weight ≠ 0).toList.Nodup
   exact Finset.nodup_toList _
 
 theorem mem_xEdges_iff [DecidableEq V] (A : FinLinAut V) (X : V)
     (q u : Fin A.numStates) :
     (q, u) ∈ A.xEdges X ↔ (A.trans q u).var = some X ∧ (A.trans q u).weight ≠ 0 := by
   classical
-  unfold xEdges
+  change (q, u) ∈ (Finset.univ.filter fun p : Fin A.numStates × Fin A.numStates =>
+    (A.trans p.1 p.2).var = some X ∧ (A.trans p.1 p.2).weight ≠ 0).toList ↔ _
   simp
 
 theorem length_xEdges_le_size [DecidableEq V] (A : FinLinAut V) (X : V) :
@@ -648,7 +650,9 @@ theorem length_xEdges_le_size [DecidableEq V] (A : FinLinAut V) (X : V) :
   classical
   unfold xEdges size
   rw [Finset.length_toList]
-  refine Finset.card_le_card fun p hp => ?_
+  refine Finset.card_le_card (s := Finset.univ.filter
+    fun p : Fin A.numStates × Fin A.numStates =>
+      (A.trans p.1 p.2).var = some X ∧ (A.trans p.1 p.2).weight ≠ 0) fun p hp => ?_
   simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hp ⊢
   exact hp.2
 
@@ -1300,11 +1304,14 @@ theorem normalizePGA_mass {A : FinLinAut V} (hpos : 0 < A.mass) (hfin : A.mass �
   exact ENNReal.inv_mul_cancel hpos.ne' hfin
 
 theorem normalizePGA_numStates (A : FinLinAut V) : A.normalizePGA.numStates = A.numStates := by
-  unfold normalizePGA; rfl
+  unfold normalizePGA scaleInit
+  change A.numStates = A.numStates
+  rfl
 
 theorem normalizePGA_size (A : FinLinAut V) : A.normalizePGA.size = A.size := by
-  classical
-  unfold normalizePGA; rfl
+  rw [size_eq_card A.normalizePGA, size_eq_card A]
+  unfold normalizePGA scaleInit
+  rfl
 
 end FinLinAut
 

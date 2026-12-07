@@ -24,7 +24,7 @@ import TauCeti.LinearAlgebra.ExteriorPower.Basic
 
 This module formalizes Section 4.2 (`Theorem \label{cart}`, `Theorem \label{thm1kn}`, Claim 1, and
 Claim 2) of Vyacheslav Futorny and Santanu Tantubay, *Representations of Hamiltonian Lie algebras*
-(`arXiv:2503.00749v1`, `Type_H.tex`, lines 307–366), under standard
+(`arXiv:2503.00749v3`, `Type_H.tex`, lines 307–366), under standard
 Lean axioms.
 
 For `0 < n`, `α, β : Fin n ⊕ Fin n → ℂ`, and any `k` with `1 ≤ k ≤ n`, the Shen–Larsson
@@ -79,7 +79,7 @@ For `0 < n`, `α, β : Fin n ⊕ Fin n → ℂ`, and any `k` with `1 ≤ k ≤ n
 
 ## Source correspondence
 
-In `Type_H.tex` (`arXiv:2503.00749v1`), Section 4.2:
+In `Type_H.tex` (`arXiv:2503.00749v3`), Section 4.2:
 * Symplectic contraction `θ_j` and Theorem `\label{cart}` (lines 310–322): `cart_part_one`,
   `cart_part_two`, `finrank_ker_symplecticContract_eq` (building on `SymplecticContraction` and
   `SymplecticFundamental`).

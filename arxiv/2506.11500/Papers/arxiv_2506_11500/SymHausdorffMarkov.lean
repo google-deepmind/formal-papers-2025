@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: S. Bardyla, L. Elliott, J. D. Mitchell, Y.
-   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500,
+   Péresse, "A note on intrinsic topologies of groups", arXiv:2506.11500v2,
    https://arxiv.org/abs/2506.11500. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,20 +18,20 @@ public import «Papers».arxiv_2506_11500.«NoAlgebraicityCorollaries»
 # The Semigroup Hausdorff–Markov Topology of $\mathrm{Sym}(X)$ (Section 4)
 
 This module formalizes Section 4 of S. Bardyla, L. Elliott, J. D. Mitchell, and Y. Péresse,
-*A note on intrinsic topologies of groups* (`arXiv:2506.11500`):
+*A note on intrinsic topologies of groups* (`arXiv:2506.11500v2`):
 
-1. **Lemma 4.1 (`isOpen_pointStabilizer_iff_isClosed`, `\label{open iff closed}`)**: For an infinite
+1. **Lemma 4.1 (`isOpen_pointStabilizer_iff_isClosed`)**: For an infinite
    set $X$, a semigroup topology on $\mathrm{Sym}(X)$, and any $x \in X$, the point stabilizer
    $U_{x, x} = \{g \in \mathrm{Sym}(X) : g(x) = x\}$ is open if and only if it is closed.
-2. **Lemma 4.2 (`isClosed_setwiseStabilizerPair`, `\label{sstab(x,y) closed}`)**: For an infinite
+2. **Lemma 4.2 (`isClosed_setwiseStabilizerPair`)**: For an infinite
    set $X$ and distinct points $x \neq y$ in $X$, the setwise stabilizer
    $\mathrm{Sym}(X)_{\{x, y\}}$ is closed in the semigroup Zariski topology
    $\mathfrak{Z}(\mathrm{Sym}(X))$. When $x = y$, $\mathrm{Sym}(X)_{\{x, x\}} = U_{x, x}$ is
    proper and dense in $\mathfrak{Z}(\mathrm{Sym}(X))$ (demonstrated on `Equiv.Perm ℕ` at
    `x = y = 0` in `SetwiseStabilizerCounterexample.lean`).
-3. **Lemma 4.3 (`pointStabilizer_maximal_subsemigroup`, `\label{maximal subsemigroup}`)**: For any
+3. **Lemma 4.3 (`pointStabilizer_maximal_subsemigroup`)**: For any
    set $X$ and any $x \in X$, $U_{x, x}$ is a maximal subsemigroup of $\mathrm{Sym}(X)$.
-4. **Theorem 1.20 (`semigroupHausdorffMarkovTopology_perm_eq_pointwise`, `\label{paramin}`)**:
+4. **Theorem 1.20 (`semigroupHausdorffMarkovTopology_perm_eq_pointwise`)**:
    For every set $X$, the semigroup Hausdorff–Markov topology $\mathcal{HM}(\mathrm{Sym}(X))$
    coincides with the topology of pointwise convergence on $\mathrm{Sym}(X)$.
 
@@ -48,12 +48,12 @@ This module formalizes Section 4 of S. Bardyla, L. Elliott, J. D. Mitchell, and 
 ## Source correspondence
 
 * `Group_paper__Serhii_version___1_.tex`:
-  Section 1 (`\label{paramin}` at line 320) and Section 4 (lines 756–855).
+  Section 1 (Theorem 1.20 at line 320) and Section 4 (lines 756–855).
 
 ## Formalization notes
 
-* **Lemma 4.2 (`\label{sstab(x,y) closed}`, lines 795–803 of
-  `Group_paper__Serhii_version___1_.tex`, `arXiv:2506.11500v1`)**: The lemma states that
+* **Lemma 4.2 (lines 795–803 of
+  `Group_paper__Serhii_version___1_.tex`, `arXiv:2506.11500v2`)**: The lemma states that
   $\mathrm{Sym}(X)_{\{x, y\}}$ is closed in $(\mathrm{Sym}(X), \mathfrak{Z}(\mathrm{Sym}(X)))$
   for all $x, y \in X$, using the transposition $\phi_{x, y}$ swapping $x$ and $y$. When $x = y$,
   $\phi_{x, x} = \mathrm{id}_X$ is central while $\mathrm{Sym}(X)_{\{x, x\}} = U_{x, x}$ is a
@@ -63,7 +63,7 @@ This module formalizes Section 4 of S. Bardyla, L. Elliott, J. D. Mitchell, and 
   `isClosed_setwiseStabilizerPair`).
 -/
 
-@[expose] public section
+public section
 
 open Set Topology
 open scoped Cardinal
@@ -74,7 +74,7 @@ section SymHausdorffMarkov
 
 /-- The point stabilizer $U_{x, x} = \{g \in \mathrm{Sym}(X) : g(x) = x\}$ as a subgroup of
 `Equiv.Perm X`. -/
-def pointStabilizer {X : Type*} (x : X) : Subgroup (Equiv.Perm X) where
+@[expose] def pointStabilizer {X : Type*} (x : X) : Subgroup (Equiv.Perm X) where
   carrier := {g : Equiv.Perm X | g x = x}
   one_mem' := rfl
   mul_mem' {a b} ha hb := by
@@ -90,7 +90,7 @@ private lemma mem_pointStabilizer_iff {X : Type*} (x : X) (g : Equiv.Perm X) :
 
 /-- The setwise stabilizer $\mathrm{Sym}(X)_{\{x, y\}} = \{g \in \mathrm{Sym}(X) : g(\{x, y\}) =
 \{x, y\}\}$ as a subgroup of `Equiv.Perm X`. -/
-def setwiseStabilizerPair {X : Type*} (x y : X) : Subgroup (Equiv.Perm X) where
+@[expose] def setwiseStabilizerPair {X : Type*} (x y : X) : Subgroup (Equiv.Perm X) where
   carrier := {g : Equiv.Perm X | g '' ({x, y} : Set X) = {x, y}}
   one_mem' := by simp
   mul_mem' {a b} ha hb := by
@@ -169,7 +169,7 @@ private lemma mkSwapSets_apply_of_not_mem {X : Type*} {A B : Set X}
     else if hz' : z ∈ B then (eAB.symm ⟨z, hz'⟩).1 else z) = z
   simp [hzA, hzB]
 
-/-- **Lemma 4.1** (`\label{open iff closed}`): Let $X$ be an infinite set and $\tau$ a semigroup
+/-- **Lemma 4.1**: Let $X$ be an infinite set and $\tau$ a semigroup
 topology on $\mathrm{Sym}(X)$. For every $x \in X$, the point stabilizer $U_{x, x}$ is open in
 $\tau$ if and only if it is closed in $\tau$. -/
 theorem isOpen_pointStabilizer_iff_isClosed {X : Type*} [Infinite X]
@@ -352,7 +352,7 @@ theorem isOpen_pointStabilizer_iff_isClosed {X : Type*} [Infinite X]
       rw [hconj_stab]
       exact hy_open.preimage ((continuous_const.mul continuous_id).mul continuous_const)
 
-/-- **Lemma 4.2** (`\label{sstab(x,y) closed}`, repaired for `x ≠ y`): For every set $X$ and any
+/-- **Lemma 4.2** (repaired for `x ≠ y`): For every set $X$ and any
 two distinct elements $x \neq y$ in $X$, the setwise stabilizer $\mathrm{Sym}(X)_{\{x, y\}}$ is
 closed in $(\mathrm{Sym}(X), \mathfrak{Z}(\mathrm{Sym}(X)))$. -/
 theorem isClosed_setwiseStabilizerPair {X : Type*} {x y : X} (hxy : x ≠ y) :
@@ -492,7 +492,7 @@ theorem isClosed_setwiseStabilizerPair {X : Type*} {x y : X} (hxy : x ≠ y) :
   rw [← isOpen_compl_iff, hcompl_eq]
   exact TopologicalSpace.GenerateOpen.basic _ ⟨p, q, rfl⟩
 
-/-- **Lemma 4.3** (`\label{maximal subsemigroup}`): For every set $X$ and every $x \in X$, the
+/-- **Lemma 4.3**: For every set $X$ and every $x \in X$, the
 point stabilizer $U_{x, x}$ is a maximal subsemigroup of $\mathrm{Sym}(X)$: for any
 $f, g \in \mathrm{Sym}(X) \setminus U_{x, x}$, there exist $\phi, \psi \in U_{x, x}$ such that
 $g = \phi f \psi$. -/
@@ -517,7 +517,7 @@ theorem pointStabilizer_maximal_subsemigroup {X : Type*} (x : X)
   simp only [ψ, mul_assoc]
   rw [mul_inv_cancel_left, mul_inv_cancel_left]
 
-/-- **Lemma 4.3 (`Subsemigroup.closure` form)** (`\label{maximal subsemigroup}`, Section 4):
+/-- **Lemma 4.3 (`Subsemigroup.closure` form)** (Section 4):
 For every set $X$, every $x \in X$, and every permutation
 $f \in \mathrm{Sym}(X) \setminus U_{x, x}$, the subsemigroup generated by $U_{x, x} \cup \{f\}$
 is all of $\mathrm{Sym}(X)$. -/
@@ -940,7 +940,7 @@ private lemma pointwisePermTopology_eq_generateFrom (X : Type*) :
       (pointwisePermTopology X)).mp hcont_id).trans
       (@induced_id (Equiv.Perm X) (pointwisePermTopology X)).le
 
-/-- **Theorem 1.20** (`\label{paramin}`): For every set $X$, the semigroup Hausdorff–Markov
+/-- **Theorem 1.20**: For every set $X$, the semigroup Hausdorff–Markov
 topology $\mathcal{HM}(\mathrm{Sym}(X))$ coincides with the topology of pointwise convergence on
 $\mathrm{Sym}(X)$. -/
 theorem semigroupHausdorffMarkovTopology_perm_eq_pointwise (X : Type*) :

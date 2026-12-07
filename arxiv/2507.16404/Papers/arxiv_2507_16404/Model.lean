@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: J. Anglada Lloveras, M. Aguareles, E.
    Barrabés, "Analysis of travelling wave equations in sorption processes", arXiv:2507.16404
-   (v1), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
+   (v3), https://arxiv.org/abs/2507.16404. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 Formalization of Section 2 (`\label{sec:model}`) and the sensitivity observables of Sections 4–5
 of J. Anglada Lloveras, M. Aguareles, and E. Barrabés,
-*Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v1`):
+*Analysis of travelling-wave equations in sorption processes* (`arXiv:2507.16404v3`):
 
 1. **Adsorption-desorption kinetics and Sips isotherm (`\eqref{eq:Cads}`, `\eqref{eq:Sips}`,
    `\eqref{eq:q}`)**: law-of-mass-action rate in dimensional form, conversion to adsorbed fraction
@@ -58,7 +58,7 @@ of J. Anglada Lloveras, M. Aguareles, and E. Barrabés,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2507.16404v1`), `\label{sec:model}`,
+- `main.tex` (`arXiv:2507.16404v3`), `\label{sec:model}`,
   `\label{eq:Cads}`, `\label{eq:Sips}`, `\label{eq:q}`, `\label{eq:Sist_dim}`,
   `\label{eq:BC_dim}`, `\label{eq:Sist_ND}`, `\label{eq:Dank}`, `\label{eq:G_inf}`,
   `\label{values}`, `\label{values2}`, `\label{eq:ePe}`, `\label{eq:ePeBT}`, `\label{eq:v_err}`.

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Jonathan Brokman, Itay Gershon, Amit
    Giloni, Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa, "Identifying Memorization
    of Diffusion Models through $p$-Laplace Analysis: Estimators, Bounds and Applications",
-   arXiv:2505.08246, https://arxiv.org/abs/2505.08246v1. Original paper copyright (c) 2026 the
+   arXiv:2505.08246, https://arxiv.org/abs/2505.08246v2. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -15,8 +15,8 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Jonathan Brokman, Itay Gershon, Amit Giloni,
 Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa, "Identifying Memorization of Diffusion
-Models through p-Laplace Analysis: Estimators, Bounds and Applications", arXiv:2505.08246 (v1),
-https://arxiv.org/abs/2505.08246v1. Original paper copyright (c) 2025-2026 the author(s), licensed
+Models through p-Laplace Analysis: Estimators, Bounds and Applications", arXiv:2505.08246 (v2),
+https://arxiv.org/abs/2505.08246v2. Original paper copyright (c) 2025-2026 the author(s), licensed
 under Creative Commons Attribution 4.0 International (CC BY 4.0)
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (Section 5, Disclaimer
 of Warranties and Limitation of Liability, see
@@ -35,7 +35,7 @@ import TauCeti.Geometry.Euclidean.Volume.Sphere
 
 This module formalizes Section 3.5 (Proposition 1) and Appendix A (Proof of Proposition 1) of
 Brokman et al., *Identifying Memorization of Diffusion Models through `p`-Laplace Analysis:
-Estimators, Bounds and Applications* (`arXiv:2505.08246v1`):
+Estimators, Bounds and Applications* (`arXiv:2505.08246v2`):
 
 1. **Appendix A directional flux function `F(x) = ‖x‖^k ⟪x, n⟫`, exact gradient, annulus bounds,
    and Mean Value Theorem** (Appendix A lines 675–727):

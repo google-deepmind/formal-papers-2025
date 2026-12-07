@@ -84,7 +84,7 @@ equivariant homotopy groups `π_k^H(X, x)`.
 None.
 -/
 
-@[expose] public section
+public section
 
 universe u v w
 
@@ -191,7 +191,7 @@ variable {G K X : Type*} [Group G]
   [MulAction G K] [MulAction G X]
 
 /-- Conjugation action `(g • f)(k) = g • f(g⁻¹ • k)` of `G` on `C(K, X)`. -/
-def conjAct [ContinuousConstSMul G K] [ContinuousConstSMul G X] (g : G) (f : C(K, X)) :
+@[expose] def conjAct [ContinuousConstSMul G K] [ContinuousConstSMul G X] (g : G) (f : C(K, X)) :
     C(K, X) where
   toFun k := g • f (g⁻¹ • k)
   continuous_toFun :=
@@ -289,7 +289,7 @@ variable {G K X : Type*} [Group G]
 /-- Homeomorphism `{f : C(K, X) // ∀ h : H, conjAct (h : G) f = f} ≃ₜ EquivariantMap H K X`
 identifying `H`-fixed continuous maps under the conjugation action with `H`-equivariant continuous
 maps (with the subspace topology induced from `C(K, X)`). -/
-def fixedPointsConjContinuousMapHomeomorph (H : Subgroup G) :
+@[expose] def fixedPointsConjContinuousMapHomeomorph (H : Subgroup G) :
     {f : C(K, X) // ∀ h : H, conjAct (h : G) f = f} ≃ₜ EquivariantMap H K X where
   toFun f :=
     { toContinuousMap := f.1
@@ -350,7 +350,7 @@ theorem uWeakHausdorffSpace_continuousMap_of_compHaus {K X : Type u} [Topologica
     inferInstance
 
 /-- Functorial `k`-ification map `k(A) → k(B)` induced by a continuous map `f : C(A, B)`. -/
-def withGeneratedByTopologyMap {A B : Type u} [TopologicalSpace A] [TopologicalSpace B]
+@[expose] def withGeneratedByTopologyMap {A B : Type u} [TopologicalSpace A] [TopologicalSpace B]
     (f : C(A, B)) :
     C(WithGeneratedByTopology (fun L : CompHaus.{u} ↦ L) A,
       WithGeneratedByTopology (fun L : CompHaus.{u} ↦ L) B) :=
@@ -548,7 +548,7 @@ section CGWHMappingSpaces
 /-- For a compact Hausdorff `G`-space `K` and a `G`-CGWH space `X`, `cgwhMappingSpace K X` is the
 `k`-ified compact-open mapping space `WithGeneratedByTopology (CompHaus.{u}) C(K, X)` equipped with
 its `u`-CGWH structure and continuous conjugation `G`-action (Remark 3.5). -/
-def cgwhMappingSpace {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
+@[expose] def cgwhMappingSpace {G : Type u} [Group G] [TopologicalSpace G] [IsTopologicalGroup G]
     [CompactSpace G] [T2Space G]
     (K : Type u) [TopologicalSpace K] [CompactSpace K] [T2Space K]
     [MulAction G K] [ContinuousSMul G K]
@@ -602,7 +602,7 @@ theorem equiv_cgwhMappingSpace_smul {G : Type u} [Group G] [TopologicalSpace G]
 
 /-- Post-composition by a `G`-equivariant continuous map `f : EquivariantMap G X Y` induces a
 `G`-equivariant continuous map `cgwhMappingSpace K X → cgwhMappingSpace K Y`. -/
-def cgwhMappingSpacePostcomp {G : Type u} [Group G] [TopologicalSpace G]
+@[expose] def cgwhMappingSpacePostcomp {G : Type u} [Group G] [TopologicalSpace G]
     [IsTopologicalGroup G] [CompactSpace G] [T2Space G]
     (K : Type u) [TopologicalSpace K] [CompactSpace K] [T2Space K]
     [MulAction G K] [ContinuousSMul G K]
@@ -695,7 +695,7 @@ theorem isClosedEmbedding_cgwhMappingSpacePostcomp {G : Type u} [Group G] [Topol
 
 /-- Post-composition `EquivariantMap H K X → EquivariantMap H K Y` induced by a `G`-equivariant
 continuous map `f : EquivariantMap G X Y`. -/
-def equivariantMapPostcomp {G K X Y : Type*} [Group G]
+@[expose] def equivariantMapPostcomp {G K X Y : Type*} [Group G]
     [TopologicalSpace K] [TopologicalSpace X] [TopologicalSpace Y]
     [MulAction G K] [MulAction G X] [MulAction G Y]
     (H : Subgroup G) (f : EquivariantMap G X Y) :
@@ -908,7 +908,7 @@ variable {G : Type*} [Group G] (H : Subgroup G) (X : Type*) [TopologicalSpace X]
 
 /-- For a subgroup `H ≤ G`, a `G`-space `X`, and a `G`-fixed point `x ∈ MulAction.fixedPoints G X`,
 the `k`-th `H`-equivariant homotopy group is `π_k^H(X, x) := π_k(X^H, x)`. -/
-def equivariantHomotopyGroup (k : ℕ) (x : MulAction.fixedPoints G X) : Type _ :=
+@[expose] def equivariantHomotopyGroup (k : ℕ) (x : MulAction.fixedPoints G X) : Type _ :=
   HomotopyGroup (Fin k) (MulAction.fixedPoints H X) ⟨x.1, fun h ↦ x.2 h⟩
 
 /-- Definitional unfolding of `equivariantHomotopyGroup` as the `k`-th homotopy group of `X^H`. -/
@@ -930,6 +930,7 @@ variable {G X Y : Type*} [Group G] [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- Induced map `π_k^H(X, x) → π_k^H(Y, f x)` on equivariant homotopy groups for a `G`-equivariant
 continuous map `f : EquivariantMap G X Y`. -/
+@[expose]
 noncomputable def equivariantHomotopyGroupMap (k : ℕ) (H : Subgroup G)
     (f : EquivariantMap G X Y) (x : MulAction.fixedPoints G X) :
     equivariantHomotopyGroup H X k x →

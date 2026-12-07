@@ -28,7 +28,7 @@ assumptions (`SatisfiesAssumption`, `IsEigenTriplet`, and the respective Table 1
 structures) that disproves each of the four stated discrepancies in Kalita, Prajapati, and Sharma
 (*On structured condition number of rational matrix functions*, `arXiv:2509.21101`, Section 3):
 
-1. **Theorem 3.5 (`\eqref{eq:Herm}`)** (`counterexample_theorem35_herm_lower`): The $1 \times 1$
+1. **Theorem 3.5 (Eq. `(3.8)`)** (`counterexample_theorem35_herm_lower`): The $1 \times 1$
    Hermitian RMF $G(z) = \left[\frac{2}{3} + z + z^2 + \frac{1}{z^2 + z + 4}\right]$ at the
    simple eigenvalue $\lambda = -\frac{1}{2} + \frac{\sqrt{3}}{2}i \in \mathbb{C} \setminus
    \mathbb{R}$ satisfies
@@ -42,7 +42,7 @@ structures) that disproves each of the four stated discrepancies in Kalita, Praj
    $T$-odd RMF $G(z) = \begin{bmatrix} 0 & 1 & 0 \\ -1 & 0 & 0 \\ 0 & 0 & z \end{bmatrix}$ at
    $\lambda = 0$ with $x = y = e_3$ and $X_e = \emptyset$ has $x^T y = 1 \neq 0$ and
    $\kappa^{\mathrm{odd}_T}(0, G) = 0 \neq 1 = \kappa(0, G)$.
-4. **Theorems 3.10 & 3.11 (`\eqref{eq:Tpal}` & `\eqref{eq:*pal}`)**
+4. **Theorems 3.10 & 3.11 (Eqs. `(3.28)` & `(3.35)`)**
    (`counterexample_theorem311_starPal_lower`, `counterexample_theorem310_tPal_lower`): The
    $2 \times 2$ $*$-palindromic RMF
    $G(z) = \begin{bmatrix} 0 & 1 + 2iz \\ -2i + z & 0 \end{bmatrix}$ at $\lambda = 2i$ (and its
@@ -51,7 +51,7 @@ structures) that disproves each of the four stated discrepancies in Kalita, Praj
    \frac{1}{\sqrt{2}} \frac{B_2(2i)}{|y^* G'(2i) x|}$.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_21101
 
@@ -139,7 +139,7 @@ private theorem analyticOrderAt_eq_one_of_deriv_ne_zero' {f : ℂ → ℂ} {z : 
 
 end CounterexampleHelpers
 
-/-! ### 1. Counterexample to Theorem 3.5 (`\eqref{eq:Herm}`) -/
+/-! ### 1. Counterexample to Theorem 3.5 (Eq. `(3.8)`) -/
 
 section CounterexampleTheorem35
 
@@ -163,7 +163,7 @@ private theorem norm_cubeRootOmega : ‖cubeRootOmega‖ = 1 := by
   nlinarith [norm_nonneg cubeRootOmega]
 
 /-- $1 \times 1$ Hermitian RMF $G(z) = \left[\frac{2}{3} + z + z^2 + \frac{1}{z^2 + z + 4}\right]$
-disproving the $\frac{1}{\sqrt{2}}$ lower bound in Theorem 3.5 (`\eqref{eq:Herm}`). -/
+disproving the $\frac{1}{\sqrt{2}}$ lower bound in Theorem 3.5 (Eq. `(3.8)`). -/
 noncomputable def hermCounterexG : RationalMatrixFunction 2 1 1 where
   polyCoeff k := match k.1 with
     | 0 => !![(2 / 3 : ℂ)]
@@ -271,7 +271,7 @@ private theorem hermCounterexG_satisfiesAssumption :
     rw [hw0]
     norm_num
 
-/-- **Disproof of Theorem 3.5 (`\eqref{eq:Herm}`)**: For `hermCounterexG` and
+/-- **Disproof of Theorem 3.5 (Eq. `(3.8)`)**: For `hermCounterexG` and
 $\lambda = \omega_3 \in \mathbb{C} \setminus \mathbb{R}$, all hypotheses of Theorem 3.5 hold,
 yet $\kappa^{\mathrm{Herm}}(\lambda, G) < \frac{1}{\sqrt{2}} \kappa(\lambda, G)$. -/
 theorem counterexample_theorem35_herm_lower :
@@ -291,7 +291,9 @@ theorem counterexample_theorem35_herm_lower :
     · simp [lam, hermCounterexG_eval_omega]
   refine ⟨hermCounterexG_isHermitian, ?_, hermCounterexG_satisfiesAssumption, htrip, ?_⟩
   · simp [lam, cubeRootOmega]
-  · rw [ucond_eq hermCounterexG htrip, scond_def]
+  · rw [ucond_eq hermCounterexG hermCounterexG_satisfiesAssumption.1 htrip,
+      scond_eq_scondVar hermSet_isRealSubspace.toIsRealCone hermCounterexG
+        hermCounterexG_satisfiesAssumption.1 htrip, scondVar_def]
     have hdenom : 0 < ‖⟪y, (hermCounterexG.derivEval lam).toEuclideanLin x⟫_ℂ‖ :=
       norm_pos_iff.mpr
         (hermCounterexG.inner_derivEval_ne_zero_of_isSimpleEigenvalue
@@ -676,13 +678,13 @@ theorem counterexample_theorem39_tOdd_zero :
 
 end CounterexampleTheorem39
 
-/-! ### 4. Counterexamples to Theorems 3.10 & 3.11 (`\eqref{eq:Tpal}` & `\eqref{eq:*pal}`) -/
+/-! ### 4. Counterexamples to Theorems 3.10 & 3.11 (Eqs. `(3.28)` & `(3.35)`) -/
 
 section CounterexamplesPalindromic
 
 /-- $2 \times 2$ $*$-palindromic matrix polynomial
 $G(z) = \begin{bmatrix} 0 & 1 + 2iz \\ -2i + z & 0 \end{bmatrix}$ disproving the
-$\frac{1}{\sqrt{2}}$ lower bound in Theorem 3.11 (`\eqref{eq:*pal}`). -/
+$\frac{1}{\sqrt{2}}$ lower bound in Theorem 3.11 (Eq. `(3.35)`). -/
 noncomputable def starPalCounterexG : RationalMatrixFunction 1 0 2 where
   polyCoeff k := match k.1 with
     | 0 => !![0, 1; -2 * Complex.I, 0]
@@ -786,7 +788,7 @@ private theorem starPalCounterexG_satisfiesAssumption :
         _ = 3 := by rw [Complex.I_mul_I]; ring
     exact analyticOrderAt_eq_one_of_deriv_ne_zero' hana (by simp) (hd_val.deriv ▸ by norm_num)
 
-/-- **Disproof of Theorem 3.11 (`\eqref{eq:*pal}`)**: For `starPalCounterexG` at
+/-- **Disproof of Theorem 3.11 (Eq. `(3.35)`)**: For `starPalCounterexG` at
 $\lambda = 2i$, $\kappa^{\mathrm{pal}_*}(2i, G) \le 3 < \sqrt{10} =
 \frac{1}{\sqrt{2}} \frac{B_2(2i)}{|y^* G'(2i) x|}$. -/
 theorem counterexample_theorem311_starPal_lower :
@@ -835,7 +837,8 @@ theorem counterexample_theorem311_starPal_lower :
     rw [hn1, hn2, hn3, hn4]
     ring
   have hscond_le : scond (starPalSet 1 0 2) starPalCounterexG lam x y ≤ 3 := by
-    rw [scond_def, hdenom_eq, div_one]
+    rw [scond_eq_scondVar starPalSet_isRealSubspace.toIsRealCone starPalCounterexG
+      starPalCounterexG_satisfiesAssumption.1 htrip, scondVar_def, hdenom_eq, div_one]
     refine csSup_le ⟨0, 0, starPalSet_isRealSubspace.zero_mem, PerturbationTuple.zero_inUnitBall,
       by simp [PerturbationTuple.evalAt_zero]⟩ ?_
     rintro r ⟨dG, hdGPal, hdGball, rfl⟩
@@ -867,7 +870,7 @@ theorem counterexample_theorem311_starPal_lower :
 
 /-- $2 \times 2$ $T$-palindromic matrix polynomial
 $G(z) = \begin{bmatrix} 0 & 1 + 2iz \\ 2i + z & 0 \end{bmatrix}$ disproving the
-$\frac{1}{\sqrt{2}}$ lower bound in Theorem 3.10 (`\eqref{eq:Tpal}`). -/
+$\frac{1}{\sqrt{2}}$ lower bound in Theorem 3.10 (Eq. `(3.28)`). -/
 noncomputable def tPalCounterexG : RationalMatrixFunction 1 0 2 where
   polyCoeff k := match k.1 with
     | 0 => !![0, 1; 2 * Complex.I, 0]
@@ -970,7 +973,7 @@ private theorem tPalCounterexG_satisfiesAssumption :
         _ = -5 := by rw [Complex.I_mul_I]; ring
     exact analyticOrderAt_eq_one_of_deriv_ne_zero' hana (by simp) (hd_val.deriv ▸ by norm_num)
 
-/-- **Disproof of Theorem 3.10 (`\eqref{eq:Tpal}`)**: For `tPalCounterexG` at
+/-- **Disproof of Theorem 3.10 (Eq. `(3.28)`)**: For `tPalCounterexG` at
 $\lambda = -2i$, $\kappa^{\mathrm{pal}_T}(-2i, G) \le 3 < \sqrt{10} =
 \frac{1}{\sqrt{2}} \frac{B_1(-2i)}{|y^* G'(-2i) x|}$. -/
 theorem counterexample_theorem310_tPal_lower :
@@ -1025,7 +1028,8 @@ theorem counterexample_theorem310_tPal_lower :
     rw [hn1, hn2, hn3, hn4]
     ring
   have hscond_le : scond (tPalSet 1 0 2) tPalCounterexG lam x y ≤ 3 := by
-    rw [scond_def, hdenom_eq, div_one]
+    rw [scond_eq_scondVar tPalSet_isRealSubspace.toIsRealCone tPalCounterexG
+      tPalCounterexG_satisfiesAssumption.1 htrip, scondVar_def, hdenom_eq, div_one]
     refine csSup_le ⟨0, 0, tPalSet_isRealSubspace.zero_mem, PerturbationTuple.zero_inUnitBall,
       by simp [PerturbationTuple.evalAt_zero]⟩ ?_
     rintro r ⟨dG, hdGPal, hdGball, rfl⟩

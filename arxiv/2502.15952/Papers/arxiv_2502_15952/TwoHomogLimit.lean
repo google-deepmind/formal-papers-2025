@@ -20,7 +20,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Existence and Global ODE Structure of the 2-Homogeneous Escaped Limiting Flow
 
 Formalization of Lemma `\label{lim_exists_2hm}` and the two-sided gradient-flow properties of
-`escapeLimitTwoHomog` from Section 3.1 and Appendix B of Kumar & Haupt, `arXiv:2502.15952v1`.
+`escapeLimitTwoHomog` from Section 3.1 and Appendix B of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

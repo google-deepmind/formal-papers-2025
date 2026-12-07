@@ -14,17 +14,17 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import TauCeti.Probability.Distributions.Laplace.Basic
 
 /-!
-# Differential Privacy Errata Counterexamples, Repaired Corollary 1, and Parameter Feasibility
+# Differential Privacy Discrepancy Counterexamples, Repaired Corollary 1, and Feasibility
 
-Formalizes three concrete genuine-carrier counterexamples witnessing errata in the differential
-privacy results of Zichong Ou, Dandan Wang, Zixuan Liu, and Jie Lu, *Distributed Nonconvex
-Optimization with Double Privacy Protection and Exact Convergence* (`arXiv:2511.02283v1`),
+Formalizes three concrete genuine-carrier counterexamples witnessing discrepancies in the
+differential privacy results of Zichong Ou, Dandan Wang, Zixuan Liu, and Jie Lu, *Distributed
+Nonconvex Optimization with Double Privacy Protection and Exact Convergence* (`arXiv:2511.02283v1`),
 together with the repaired Corollary 1 and joint feasibility
 of differentially private parameters, all under standard Lean axioms.
 
 ## Main declarations
 
-- **Differential privacy errata counterexamples**:
+- **Differential privacy discrepancy counterexamples**:
   `theorem_dp_unguarded_alpha_counterexample`,
   `corollary_dp_swapped_delta_counterexample`,
   `corollary_dp_unamended_interval_counterexample`.
@@ -39,9 +39,10 @@ of differentially private parameters, all under standard Lean axioms.
 
 From `single-column_SupplementaryMaterial.tex`
 (`arXiv:2511.02283v1`), proved under standard Lean axioms:
-- Section V, Theorem 3 unguarded $\alpha \bar{M} < 1$ erratum:
-  `theorem_dp_unguarded_alpha_counterexample`.
-- Section V, Corollary 1 and Appendix Proof of Corollary 1:
+- Section V, Theorem 3 unguarded $\alpha \bar{M} < 1$ discrepancy
+  (`single-column_SupplementaryMaterial.tex:544-548`): `theorem_dp_unguarded_alpha_counterexample`.
+- Section V, Corollary 1 (`single-column_SupplementaryMaterial.tex:559-561`) and Appendix Proof of
+  Corollary 1 (`single-column_SupplementaryMaterial.tex:955-972`):
   `corollary_dp_swapped_delta_counterexample`, `corollary_dp_unamended_interval_counterexample`,
   `corollary_dp_param_bound`, `sum_inv_pow_le_of_geom_decay`, `corollary_dp_iff_geom_decay`,
   `dpp2GenTranscript_isApproxIndistinguishable_of_param_interval`,
@@ -81,9 +82,9 @@ namespace Papers.arxiv_2511_02283
 open InnerProductSpace MeasureTheory ProbabilityTheory Set
 open scoped BigOperators ENNReal
 
-/-! ### 1. Differential Privacy Errata Counterexamples on the 3-Node Path Graph -/
+/-! ### 1. Differential Privacy Discrepancy Counterexamples on the 3-Node Path Graph -/
 
-section DPERRATA
+section DPDiscrepancyCounterexamples
 
 private def dpExE0 : EuclideanSpace ℝ (Fin 1) :=
   EuclideanSpace.single 0 (1 : ℝ)
@@ -370,7 +371,7 @@ private lemma not_isApproxIndistinguishable_of_round0_ratio
   have hlt : ε < δ / u_e 0 := (lt_div_iff₀ (hu_e 0)).mpr hviol
   linarith
 
-/-- **Theorem 3 erratum counterexample (omission of $\alpha \bar{M} < 1$)**: on the
+/-- **Theorem 3 discrepancy counterexample (omission of $\alpha \bar{M} < 1$)**: on the
 $3$-node path graph ($d = 1$) with common $1$-smooth, lower-bounded, $1$-adjacent quadratic
 objectives `F₁`, `F₂`, standing parameters $\rho = 1, \alpha = 2, \beta = 1/2$
 ($0 < \beta < \alpha / \bar{\lambda}_{\mathbf{L}}$), $\eta^k = 1/2 \in (0, 1)$, $K = 1$,
@@ -426,7 +427,7 @@ theorem theorem_dp_unguarded_alpha_counterexample :
       (fun _ ↦ 1 / 2) one_pos zero_le_one (fun _ ↦ one_pos) (fun _ ↦ one_pos)
       (fun _ ↦ by norm_num) (by norm_num)
 
-/-- **Corollary 1 erratum counterexample (swapped $\bar{M}, \delta$ and missing $K$)**: on the
+/-- **Corollary 1 discrepancy counterexample (swapped $\bar{M}, \delta$ and missing $K$)**: on the
 $3$-node path graph ($d = 1$) with common $1$-smooth, lower-bounded, $4$-adjacent quadratic
 objectives `F₁`, `F₂`, standing parameters $\rho = 1, \alpha = 1/10, \beta = 1/60$
 ($0 < \beta < \alpha / \bar{\lambda}_{\mathbf{L}}$), $\eta^k = 1/2 \in (0, 1)$, $K = 2$,
@@ -778,7 +779,7 @@ private lemma c3_F2_tr_eval
     rw [c3Phi2, hz1]; ring
   exact ⟨hphi0, hphi1, hphi2⟩
 
-/-- **Corollary 1 erratum counterexample (exponent $K - 1$ instead of $K$ and omitted $K$)**:
+/-- **Corollary 1 discrepancy counterexample (exponent $K - 1$ instead of $K$ and omitted $K$)**:
 on the $3$-node path graph ($d = 1$) with common $1$-smooth, lower-bounded, $1$-adjacent quadratic
 objectives `F₁`, `F₂`, standing parameters $\rho = 1, \alpha = 1/4, \beta = 1/20$
 ($0 < \beta < \alpha / \bar{\lambda}_{\mathbf{L}}$), $\eta^k = 1/2 \in (0, 1)$, $\delta = 1$,
@@ -947,7 +948,7 @@ theorem corollary_dp_unamended_interval_counterexample :
       linarith
     linarith
 
-end DPERRATA
+end DPDiscrepancyCounterexamples
 
 /-! ### 2. Repaired Corollary 1 and Joint Feasibility -/
 

@@ -1,9 +1,11 @@
-# Formalization of `arXiv:2511.05003v1`
+# Formalization of `arXiv:2511.05003v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 Source paper: Ruifen Ma, Yanjing Sun, and Xiaofei Qi, *"Several kinds of Gaussian quantum channels
-related to Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v1` (*Physical Review A* 113,
+related to Einstein-Podolsky-Rosen steering"*, `arXiv:2511.05003v2` (*Physical Review A* 113,
 042422 (2026)).
 
 All mathematical counterexamples and repaired characterizations below are proved under standard
@@ -14,7 +16,7 @@ and `Papers/arxiv-2511.05003/Superchannels.lean`.
 
 ### 1. Theorem 8 (Eq. (11), `Several-kinds-of-Gaussian-quantum-channels-related-to-Einstein-Podolsky-Rosen-steering.tex:660–669`, and Appendix Proof `:945–983`)
 
-- **Source statement (`arXiv:2511.05003v1`)**: Theorem 8 states that an $(m+n)$-mode Gaussian
+- **Source statement (`arXiv:2511.05003v2`)**: Theorem 8 states that an $(m+n)$-mode Gaussian
   channel $\phi = \phi(K, M, \mathbf{d}) \in \mathcal{GC}^{(m,n)}$ belongs to
   $\mathcal{GC}^{(m,n)}_{\mathcal{MUS}(A \to B)}$ if and only if
   $$\mathbf{w}^{\dagger} M \mathbf{w} +
@@ -60,7 +62,7 @@ and `Papers/arxiv-2511.05003/Superchannels.lean`.
 
 ### 2. Section II.A, Eq. (2) (`Several-kinds-of-Gaussian-quantum-channels-related-to-Einstein-Podolsky-Rosen-steering.tex:204–213`)
 
-- **Source statement (`arXiv:2511.05003v1`)**: Section II.A displays the $(1+1)$-mode standard-form
+- **Source statement (`arXiv:2511.05003v2`)**: Section II.A displays the $(1+1)$-mode standard-form
   covariance matrix
   $$\Gamma = \begin{pmatrix} a & 0 & c & 0 \\ 0 & a & 0 & d \\
     c & 0 & b & 0 \\ 0 & d & 0 & b \end{pmatrix}$$
@@ -83,7 +85,7 @@ and `Papers/arxiv-2511.05003/Superchannels.lean`.
 
 ### 3. Theorem 7, Condition (2) (`Several-kinds-of-Gaussian-quantum-channels-related-to-Einstein-Podolsky-Rosen-steering.tex:538–559`, and Appendix Proof `:823–942`)
 
-- **Source statement (`arXiv:2511.05003v1`)**: Prior to Theorem 7, $\rho_\phi =
+- **Source statement (`arXiv:2511.05003v2`)**: Prior to Theorem 7, $\rho_\phi =
   (\phi \otimes I_H)(|\psi_r\rangle\langle\psi_r|)$ is introduced for a squeezing parameter
   $r \in \mathbb{R}$, and Condition (2) of Theorem 7 writes
   $\rho_\phi \in \mathcal{GS}^{(N,N)}_{\mathcal{US}(A \to B)}$ or
@@ -108,7 +110,7 @@ and `Papers/arxiv-2511.05003/Superchannels.lean`.
 - **Title**: *Several kinds of Gaussian quantum channels related to Einstein-Podolsky-Rosen steering*
 - **Author(s)**: Ruifen Ma, Yanjing Sun, Xiaofei Qi
 - **Copyright**: Copyright © 2026 Ruifen Ma, Yanjing Sun, Xiaofei Qi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.05003 (`arXiv:2511.05003v1`); Physical Review A,113,042422(2026)
+- **Source**: https://arxiv.org/abs/2511.05003 (`arXiv:2511.05003v2`); Physical Review A,113,042422(2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -118,7 +120,7 @@ and `Papers/arxiv-2511.05003/Superchannels.lean`.
 ## Scope & Foundations
 
 All mathematical definitions, constructions, propositions, theorems, examples, and counterexamples
-from the source archive (`arXiv:2511.05003v1`) are formalized under standard Lean
+from the source archive (`arXiv:2511.05003v2`) are formalized under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s, using the paper-independent
 bosonic phase-space formalism in:
 
@@ -133,7 +135,7 @@ bosonic phase-space formalism in:
   constant channels, tensor products, faithful action extensionality) and Xu's bosonic Gaussian
   superchannels `GaussianSuperchannel μ` with pre/post-channel factorization (`apply_eq_comp`).
 
-Three mathematical discrepancies present in `arXiv:2511.05003v1` (the `max` term in Theorem 8,
+Three mathematical discrepancies present in `arXiv:2511.05003v2` (the `max` term in Theorem 8,
 the Simon–Mukunda–Dutta symplectic invariant omitted from Section II.A Eq. (2), and the unquantified
 squeezing parameter $r$ in Theorem 7(2)) are documented with genuine-carrier counterexamples and
 sharp amended statements in [Formalization Notes](#formalization-notes) and formalized in
@@ -159,7 +161,7 @@ sharp amended statements in [Formalization Notes](#formalization-notes) and form
 
 ## Theorem & Claim Correspondence
 
-| Source Reference (`arXiv:2511.05003v1`) | Lean Declaration(s) (`Papers.arxiv_2511_05003`) | Notes |
+| Source Reference (`arXiv:2511.05003v2`) | Lean Declaration(s) (`Papers.arxiv_2511_05003`) | Notes |
 |:--- |:--- |:--- |
 | Section II.A, Eq. (2) | `stdBipartiteCov`, `stdBipartiteCov_counterexample`, `stdBipartiteCov_uncertainty_iff` | Counterexample + sharp SMD repair (`## Formalization Notes` §2) |
 | Section II.B, Eq. (3) | `IsUnsteerableAB`, `IsUnsteerableBA`, `isUnsteerableAB_iff_quadForm`, `isUnsteerableAB_iff_posSemidef_pm` | Full equivalence between LMI and $\pm i$ forms |

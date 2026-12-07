@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yuchen Ding, Honghu Liu, Zi Wang, "Note on
-   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v2,
+   a theorem of Birch--Erdős and m-ary partitions", arXiv:2503.11676v3,
    https://arxiv.org/abs/2503.11676. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import Mathlib.Tactic.Ring
 This module proves Lemma 2.1 (`\label{lemma}`, citing Theorem 1.1 of W.-X. Yu, *On the
 representations of an exponential type sequences*, Publ. Math. Debrecen **104** (2024), 253–261)
 used in Section 2 of Ding, Liu, and Wang, *Note on a theorem of Birch--Erdős and $m$-ary
-partitions* (`arXiv:2503.11676v2`): for coprime integers $p, q > 1$ and any $\varepsilon > 0$,
+partitions* (`arXiv:2503.11676v3`): for coprime integers $p, q > 1$ and any $\varepsilon > 0$,
 there exists $c > 0$ such that every sufficiently large integer $n$ can be represented as a sum
 of distinct integers $p^\alpha q^\beta$ ($\alpha, \beta \in \mathbb{N}$), each strictly greater
 than $c n / (\log n)^{1 + \varepsilon}$.

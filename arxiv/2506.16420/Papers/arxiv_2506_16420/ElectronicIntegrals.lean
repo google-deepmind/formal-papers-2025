@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Two-Electron Integrals, Coulomb/Exchange Operators, and Nondegeneracy Assumption `(H)`
 
 Shared electronic-structure carriers and algebraic identities used across Section 3.4, Section 4,
-and Appendix A of Laura Grazioli, Yukuan Hu, and Eric Cancès (`arXiv:2506.16420v1`) under standard
+and Appendix A of Laura Grazioli, Yukuan Hu, and Eric Cancès (`arXiv:2506.16420v2`) under standard
 Lean axioms.
 
 ## Main declarations
@@ -40,7 +40,7 @@ Lean axioms.
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 3.4
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 3.4
   (lines 610–629), Section 4 (lines 684–695, 740–745), and Appendix A.3 (lines 1084, 1146).
 
 ## Formalization Notes

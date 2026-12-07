@@ -1,5 +1,7 @@
 # The Completeness of Free Boolean Topological Groups (`arXiv:2507.12289v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 formalization under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) of Ol'ga V. Sipacheva and Mikhail G. Tkachenko, *"The completeness of free Boolean topological groups"*, `arXiv:2507.12289v1` (`Boolean-free3.tex`).
 
 ## Formalization Notes

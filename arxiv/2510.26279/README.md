@@ -1,5 +1,7 @@
 # Efficient Spectral Efficiency Maximization Design for IRS-Aided MIMO Systems (`arXiv:2510.26279v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of the mathematical model, closed-form subproblem updates, Wirtinger gradient derivation, algorithm invariants, fixed-point stationarity, and computational complexity analysis from:
 
 > Fuying Li, Yajun Wang, Zhuxian Lian, and Wen Chen, *"Efficient Spectral Efficiency Maximization Design for IRS-aided MIMO Systems"*, `arXiv:2510.26279v1` (2025).

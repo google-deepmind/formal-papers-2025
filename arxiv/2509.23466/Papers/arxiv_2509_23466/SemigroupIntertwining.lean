@@ -27,12 +27,12 @@ import TauCeti.MeasureTheory.Integral.Dilation
 
 This module identifies the explicit oscillatory integral kernel `ouSchrodingerKernel φ · t` with the
 Ornstein–Uhlenbeck unitary group $e^{it\mathscr{L}} \varphi$ on $J = J^+ \cup J^-$
-(`\label{P:semigroup}`), establishes the Bargmann–Fourier intertwining representation
-`\eqref{final}` both on $\mathscr{K}(\mathbb{R}^m)$ and for general initial data
-$f_0 \in L^2(\mathbb{R}^m, d\gamma)$ whose Bargmann transform lies in $L^1(\mathbb{R}^m)$, and
-proves global invariance of $\mathscr{K}(\mathbb{R}^m)$ under $e^{it\mathscr{L}}$ for all
-$t \in \mathbb{R}$ (`\label{R:stable}`), from Sections 1 and 2 of Nicola Garofalo, *Dispersive
-equations with invariant measures* (`arXiv:2509.23466v1`), under standard Lean axioms.
+(Proposition 1.2), establishes the Bargmann–Fourier intertwining representation Eq. (1.24) both
+on $\mathscr{K}(\mathbb{R}^m)$ and for general initial data $f_0 \in L^2(\mathbb{R}^m, d\gamma)$
+whose Bargmann transform lies in $L^1(\mathbb{R}^m)$, and proves global invariance of
+$\mathscr{K}(\mathbb{R}^m)$ under $e^{it\mathscr{L}}$ for all $t \in \mathbb{R}$ (Remark 1.3),
+from Sections 1 and 2 of Nicola Garofalo, *Dispersive equations with invariant measures*
+(`arXiv:2509.23466v1`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -47,8 +47,8 @@ equations with invariant measures* (`arXiv:2509.23466v1`), under standard Lean a
 
 ## Source correspondence
 
-- `Schrodinger_OU.tex`, Sections 1 and 2, lines 511–525 and
-  711–735 (`\label{P:semigroup}`, `\eqref{final}`, `\label{R:stable}`, `\eqref{nice}`).
+- `Schrodinger_OU.tex`, Sections 1 and 2, lines 511–525 and 711–735
+  (Proposition 1.2, Eq. (1.24), Remark 1.3, Eq. (1.25)).
 -/
 
 public section
@@ -639,7 +639,7 @@ theorem coeFn_ouUnitaryGroup_eq_ouSchrodingerKernel_volume {m : ℕ}
   rw [ouUnitaryGroup_toLp_eq_ouSchrodingerKernel_of_mem_J hφ ht]
   exact coeFn_toLp_volume_of_isInClassK (isInClassK_ouSchrodingerKernel hφ ht)
 
-/-- Bargmann–Fourier intertwining representation (`\label{P:semigroup}`, `\eqref{final}`) for
+/-- Bargmann–Fourier intertwining representation (Proposition 1.2, Eq. (1.24)) for
 $e^{it\mathscr{L}} \varphi$ when $\varphi \in \mathscr{K}(\mathbb{R}^m)$ and
 $t \in J^+ = (0, \pi)$: almost everywhere on $\mathbb{R}^m$,
 $e^{-|x|^2/4} (e^{it\mathscr{L}} \varphi)(x) =
@@ -707,7 +707,7 @@ private lemma isInClassK_comp_neg {m : ℕ} {φ : EuclideanSpace ℝ (Fin m) →
     ContinuousLinearEquiv.neg_apply, hψ (-x), bargmannPsi_apply, bargmannPsi_apply, norm_neg]
 
 /-- Global invariance of Garofalo's class $\mathscr{K}(\mathbb{R}^m)$ under the unitary group
-$e^{it\mathscr{L}}$ for all $t \in \mathbb{R}$ (`\label{R:stable}`): for every
+$e^{it\mathscr{L}}$ for all $t \in \mathbb{R}$ (Remark 1.3): for every
 $\varphi \in \mathscr{K}(\mathbb{R}^m)$ and every $t \in \mathbb{R}$, there exists a smooth
 representative $\varphi_t \in \mathscr{K}(\mathbb{R}^m)$ whose $L^2(\mathbb{R}^m, d\gamma)$
 class equals $e^{it\mathscr{L}} \varphi$. -/
@@ -753,7 +753,7 @@ theorem exists_isInClassK_ouUnitaryGroup {m : ℕ}
       exact ⟨fun x ↦ ouSchrodingerKernel φ x t₁, isInClassK_ouSchrodingerKernel hφ htJ,
         ouUnitaryGroup_toLp_eq_ouSchrodingerKernel_of_mem_J hφ htJ⟩
 
-/-! ### 3. Density Extension of `\eqref{final}` to $L^2(\mathbb{R}^m, d\gamma)$ -/
+/-! ### 3. Density Extension of Eq. (1.24) to $L^2(\mathbb{R}^m, d\gamma)$ -/
 
 private lemma memLp_unit_mul {X : Type*} [MeasurableSpace X] (μ : Measure X)
     {w : X → ℂ} (hw_meas : AEStronglyMeasurable w μ) (hw_norm : ∀ x, ‖w x‖ = 1)
@@ -875,7 +875,7 @@ private lemma coeFn_dilateL2LI {E : Type*} [NormedAddCommGroup E]
       fun x : E ↦ (α ^ (-(Module.finrank ℝ E : ℝ) / 2) : ℝ) • (g : E → ℂ) (α⁻¹ • x) :=
   (memLp_dilateL2_space hα g).coeFn_toLp
 
-/-- Bargmann–Fourier intertwining representation (`\eqref{final}`) for general initial data
+/-- Bargmann–Fourier intertwining representation (Eq. (1.24)) for general initial data
 $f_0 \in L^2(\mathbb{R}^m, d\gamma)$ whose Bargmann transform $\psi = e^{-|\cdot|^2/4} f_0$ is
 Bochner integrable on $\mathbb{R}^m$: for every $t \in J^+ = (0, \pi)$, almost everywhere with
 respect to Lebesgue measure,

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jan Fischer, Jobst Ziebell, "Tikhonov
-   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v1),
-   https://arxiv.org/abs/2504.00675v1. Original paper copyright (c) 2025 the author(s), licensed
+   Well-Posedness and Differentiability on Asymmetrically Normed Spaces", arXiv:2504.00675 (v2),
+   https://arxiv.org/abs/2504.00675v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Integral.Bochner.SumMeasure
 
 Formalizes a complete counterexample to the unguarded claim at `document.tex:979` of Jan Fischer
 and Jobst Ziebell, *Tikhonov Well-Posedness and Differentiability on Asymmetrically Normed Spaces*,
-`arXiv:2504.00675v1`, together with a proof that $(\mathcal{L}(\mu), p_\mu)$ is not $T_1$ in
+`arXiv:2504.00675v2`, together with a proof that $(\mathcal{L}(\mu), p_\mu)$ is not $T_1$ in
 general (`document.tex:1114`), under standard Lean axioms.
 
 ## Main declarations
@@ -42,7 +42,7 @@ general (`document.tex:1114`), under standard Lean axioms.
 ## Source correspondence
 
 Corresponds to the statement discrepancy at `document.tex:979` (cf. `document.tex:953`) and the
-non-$T_1$ remark at `document.tex:1114` of `arXiv:2504.00675v1`:
+non-$T_1$ remark at `document.tex:1114` of `arXiv:2504.00675v2`:
 
 - When $\mu$ is supported on $v_0 = e_0$, $v_{j+1} = e_{j+1} - 2 e_j$ with weights
   $2^{-(j+1)}$ in $\ell^2(\mathbb{N}, \mathbb{R})$, the measure $\mu$ is scalarly first-order

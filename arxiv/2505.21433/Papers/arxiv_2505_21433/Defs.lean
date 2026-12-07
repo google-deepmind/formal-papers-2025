@@ -117,7 +117,7 @@ theorem isFeasibleCut_iff {g : ℕ} (I : RequirementCutInstance V g) (C : Finset
     IsFeasibleCut I C ↔
       (C : Set (Sym2 V)) ⊆ I.G.edgeSet ∧
         ∀ i : Fin g, I.req i ≤ terminalComponentCount I.G (C : Set (Sym2 V)) (I.terminals i) :=
-  Iff.rfl
+  by rfl
 
 /-- Every terminal group of a Requirement Cut instance is nonempty. -/
 theorem RequirementCutInstance.terminals_nonempty {g : ℕ} (I : RequirementCutInstance V g)
@@ -419,9 +419,11 @@ theorem cutMetric_isBoundedSemiMetric (G : SimpleGraph V) (C : Set (Sym2 V)) :
         · rw [cutMetric_eq_one_of_not_reachable h]
       linarith
 
-/-- Feasibility for the LP relaxation `Relaxed LP` (`main.tex:397-402`): `d` is a `[0, 1]`-valued
-semi-metric on `V` such that for every terminal group `S_i`, every spanning tree `T` of the
-terminal clique on `S_i` has total `d`-length at least `r_i - 1`. -/
+/-- Feasibility for the repaired LP relaxation `Relaxed LP` (`main.tex:397-402`, following
+Nagarajan–Ravi 2010): `d` is a `[0, 1]`-valued semi-metric on `V` such that for every terminal
+group `S_i`, every spanning tree `T` of the terminal clique `K_{S_i}` has total `d`-length at
+least `r_i - 1`. (See `IsLiteralRelaxedLPFeasible` for the literal `G_{S_i}` wording printed at
+`main.tex:399`.) -/
 def IsRelaxedLPFeasible {g : ℕ} (I : RequirementCutInstance V g) (d : V → V → ℝ) : Prop :=
   IsBoundedSemiMetric d ∧
     ∀ i : Fin g, ∀ T : SimpleGraph (I.terminals i), T.IsTree →
@@ -435,7 +437,7 @@ theorem isRelaxedLPFeasible_iff {g : ℕ} (I : RequirementCutInstance V g) (d : 
         ∀ i : Fin g, ∀ T : SimpleGraph (I.terminals i), T.IsTree →
           ((I.req i - 1 : ℕ) : ℝ) ≤
             ∑ᶠ e ∈ T.edgeSet, sym2Dist d (Sym2.map Subtype.val e) :=
-  Iff.rfl
+  by rfl
 
 /-- The linear program objective value `∑ᶠ e ∈ G.edgeSet, c_e * d_e` (`main.tex:398`). -/
 noncomputable def lpObj {g : ℕ} (I : RequirementCutInstance V g) (d : V → V → ℝ) : ℝ :=
@@ -456,7 +458,40 @@ def IsRelaxedLPOptimal {g : ℕ} (I : RequirementCutInstance V g) (d : V → V �
 theorem isRelaxedLPOptimal_iff {g : ℕ} (I : RequirementCutInstance V g) (d : V → V → ℝ) :
     IsRelaxedLPOptimal I d ↔
       IsRelaxedLPFeasible I d ∧ ∀ d', IsRelaxedLPFeasible I d' → lpObj I d ≤ lpObj I d' :=
-  Iff.rfl
+  by rfl
+
+/-- Literal feasibility for `Relaxed LP` as printed in `main.tex:397-402`: `d` is a
+`[0, 1]`-valued semi-metric on `V` such that for every terminal group `S_i`, every spanning tree
+`T` of `G_{S_i} = cliqueGraph I.G (I.terminals i)` has total `d`-length at least `r_i - 1`. -/
+def IsLiteralRelaxedLPFeasible {g : ℕ} (I : RequirementCutInstance V g) (d : V → V → ℝ) :
+    Prop :=
+  IsBoundedSemiMetric d ∧
+    ∀ i : Fin g, ∀ T : SimpleGraph V, (cliqueGraph I.G (I.terminals i)).IsSpanningTree T →
+      ((I.req i - 1 : ℕ) : ℝ) ≤ ∑ᶠ e ∈ T.edgeSet, sym2Dist d e
+
+/-- Characterization of `IsLiteralRelaxedLPFeasible`. -/
+theorem isLiteralRelaxedLPFeasible_iff {g : ℕ} (I : RequirementCutInstance V g)
+    (d : V → V → ℝ) :
+    IsLiteralRelaxedLPFeasible I d ↔
+      IsBoundedSemiMetric d ∧
+        ∀ i : Fin g, ∀ T : SimpleGraph V,
+          (cliqueGraph I.G (I.terminals i)).IsSpanningTree T →
+          ((I.req i - 1 : ℕ) : ℝ) ≤ ∑ᶠ e ∈ T.edgeSet, sym2Dist d e :=
+  by rfl
+
+/-- Optimality of a feasible solution `d` to the literal `Relaxed LP` (`main.tex:397-402`). -/
+def IsLiteralRelaxedLPOptimal {g : ℕ} (I : RequirementCutInstance V g) (d : V → V → ℝ) :
+    Prop :=
+  IsLiteralRelaxedLPFeasible I d ∧
+    ∀ d', IsLiteralRelaxedLPFeasible I d' → lpObj I d ≤ lpObj I d'
+
+/-- Characterization of `IsLiteralRelaxedLPOptimal`. -/
+theorem isLiteralRelaxedLPOptimal_iff {g : ℕ} (I : RequirementCutInstance V g)
+    (d : V → V → ℝ) :
+    IsLiteralRelaxedLPOptimal I d ↔
+      IsLiteralRelaxedLPFeasible I d ∧
+        ∀ d', IsLiteralRelaxedLPFeasible I d' → lpObj I d ≤ lpObj I d' :=
+  by rfl
 
 /-- Feasibility for the integer program `IP-Steiner` on the complete graph `G_V = ⊤`
 (`main.tex:389-394`), where all added `0`-cost edges outside `I.G.edgeSet` are included in the
@@ -474,7 +509,7 @@ theorem isIPSteinerFeasible_iff {g : ℕ} (I : RequirementCutInstance V g) (C : 
         ∀ i : Fin g, ∀ T : (⊤ : SimpleGraph V).Subgraph,
           IsSteinerTree (⊤ : SimpleGraph V) (I.terminals i) T →
           I.req i - 1 ≤ (T.edgeSet ∩ ((C : Set (Sym2 V)) ∪ I.G.edgeSetᶜ)).ncard :=
-  Iff.rfl
+  by rfl
 
 end CliqueGraphAndLP
 

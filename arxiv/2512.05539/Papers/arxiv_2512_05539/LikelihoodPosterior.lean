@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swantje Mahncke, Malte Ott, Lars C.
    Reining, Thomas S. A. Wallis, "Ideal Observer for Segmentation of Dead Leaves Images",
-   arXiv:2512.05539 (v1), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
+   arXiv:2512.05539 (v3), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -31,8 +31,8 @@ import TauCeti.MeasureTheory.Measure.WithDensity
 /-!
 # Ideal Observer: Discrete and Continuous Dead-Leaves Likelihood Factorization
 
-Formalization of Section 3.1.2 (`likelihood.tex`) of Mahncke, Ott, Reining, and Wallis, *"Ideal
-Observer for Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v1`), proved under standard
+Formalization of Section 3.2 (`likelihood.tex`) of Mahncke, Ott, Reining, and Wallis, *"Ideal
+Observer for Segmentation of Dead Leaves Images"* (`arXiv:2512.05539v3`), proved under standard
 Lean axioms.
 
 ## Main declarations
@@ -41,14 +41,14 @@ Lean axioms.
   `likelihood_discrete_finpartition_eq_prod`, `likelihood_continuous_withDensity`,
   `likelihood_continuous_hasPDF`, `likelihood_continuous_pdf_toReal_ae_eq`,
   `likelihood_continuous_log_pdf_eq_sum`: discrete and continuous dead-leaves likelihood
-  factorizations (`\label{prop:likelihood}`).
+  factorizations (Proposition 2).
 * `likelihood_discrete_uniform_formula`, `likelihood_discrete_uniform`,
   `likelihood_discrete_uniform_const`: uniform discrete likelihood reduction and constancy across
   all unordered partitions (`likelihood.tex:38-50`).
 
 ## Source correspondence
 
-* Section 3.1.2 (`likelihood.tex`): `\label{prop:likelihood}`, continuous density likelihood,
+* Section 3.2 (`likelihood.tex`): Proposition 2 (`likelihood.tex:5-12`), density likelihood,
   log-likelihood sum, and uniform discrete likelihood invariance.
 
 ## Formalization notes
@@ -56,7 +56,7 @@ Lean axioms.
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2512_05539
 
@@ -248,7 +248,7 @@ end ProductHelpers
 
 section LikelihoodFactorization
 
-/-- Proposition 1 (`\label{prop:likelihood}`), `ℝ≥0∞` discrete version for an ordered partition
+/-- Proposition 2 (`likelihood.tex:5-12`), `ℝ≥0∞` discrete version for an ordered partition
 `v : Fin n → Finset α`. -/
 theorem likelihood_discrete_ennreal {Ω α E : Type*} [MeasurableSpace Ω] [DecidableEq α]
     [MeasurableSpace E] [Fintype E] [MeasurableSingletonClass E]
@@ -309,7 +309,7 @@ theorem likelihood_discrete_ennreal {Ω α E : Type*} [MeasurableSpace Ω] [Deci
   refine Finset.prod_congr rfl fun x _ ↦ ?_
   rw [Measure.map_apply (hTm ⟨x.1, hv.subset i x.2⟩) (MeasurableSet.singleton _)]
 
-/-- Proposition 1 (`\label{prop:likelihood}`), real-valued discrete version for an ordered
+/-- Proposition 2 (`likelihood.tex:5-12`), real-valued discrete version for an ordered
 partition `v : Fin n → Finset α` with common color PMF `p_c` and texture PMF `p_t`. -/
 theorem likelihood_discrete_eq_prod {Ω α E : Type*} [MeasurableSpace Ω] [DecidableEq α]
     [MeasurableSpace E] [Fintype E] [MeasurableSingletonClass E]
@@ -333,7 +333,7 @@ theorem likelihood_discrete_eq_prod {Ω α E : Type*} [MeasurableSpace Ω] [Deci
   congr 1
   exact Finset.prod_congr rfl fun x _ ↦ hp_t ⟨x.1, hv.subset i x.2⟩ _
 
-/-- Proposition 1 (`\label{prop:likelihood}`), unordered `Finpartition a` discrete version. -/
+/-- Proposition 2 (`likelihood.tex:5-12`), unordered `Finpartition a` discrete version. -/
 theorem likelihood_discrete_finpartition_eq_prod {Ω α E : Type*} [MeasurableSpace Ω]
     [DecidableEq α] [MeasurableSpace E] [Fintype E] [MeasurableSingletonClass E]
     [AddCommGroup E] [MeasurableAdd₂ E] {P : Measure Ω} [IsProbabilityMeasure P]
@@ -440,7 +440,7 @@ private lemma leafImageLaw_eq_withDensity {E ι : Type*} [Fintype ι] [AddCommGr
   · refine Measurable.lintegral_prod_right ?_
     exact Finset.measurable_fun_prod Finset.univ fun x _ ↦ hf_t.comp (hm_sub x)
 
-/-- Proposition 1 (`\label{prop:likelihood}`), continuous `withDensity` factorization on an
+/-- Proposition 2 (`likelihood.tex:5-12`), continuous `withDensity` factorization on an
 additive group with right-invariant Haar measure `ν`. -/
 theorem likelihood_continuous_withDensity {Ω α E : Type*} [MeasurableSpace Ω] [DecidableEq α]
     [MeasurableSpace E] [AddCommGroup E] [MeasurableAdd₂ E] [MeasurableNeg E]
@@ -526,7 +526,7 @@ theorem likelihood_continuous_withDensity {Ω α E : Type*} [MeasurableSpace Ω]
   rw [hpi_mp]
   congr 1
 
-/-- Proposition 1 (`\label{prop:likelihood}`), continuous `HasPDF` factorization. -/
+/-- Proposition 2 (`likelihood.tex:5-12`), continuous `HasPDF` factorization. -/
 theorem likelihood_continuous_hasPDF {Ω α E : Type*} [MeasurableSpace Ω] [DecidableEq α]
     [MeasurableSpace E] [AddCommGroup E] [MeasurableAdd₂ E] [MeasurableNeg E]
     {P : Measure Ω} [IsProbabilityMeasure P] {ν : Measure E} [SigmaFinite ν]
@@ -705,7 +705,7 @@ theorem likelihood_continuous_log_pdf_eq_sum {α E : Type*} [DecidableEq α]
 
 end LikelihoodFactorization
 
-/-! ### Discrete uniform likelihood reduction and Example 1 (`likelihood.tex:38-50`, `121-122`) -/
+/-! ### Discrete uniform likelihood reduction and Example 6 (`likelihood.tex:39-49`, `134-135`) -/
 
 section DiscreteUniform
 

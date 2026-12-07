@@ -41,8 +41,8 @@ lattices*, `arXiv:2503.02627v1`, under standard Lean axioms.
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{lemma_diff_non_stat_stat}`, `\label{eq_diff1}`: `lemma_diff_non_stat_stat`.
-  - `\label{thm_cv_stat}`, `\label{rmk_non_centered_rv}`:
+  - Lemma 5.2, Eq. (44): `lemma_diff_non_stat_stat`.
+  - Theorem 5.1, Remark 8:
     `sq_diff_nonStatLinearStat_statLinearStat_le_of_hasCharFunRadialAsymptotic_const`,
     `sq_diff_nonStatLinearStat1D_statLinearStat1D_le_of_hasCharFun1DAsymptotic`.
 -/
@@ -60,7 +60,7 @@ open scoped ENNReal FourierTransform NNReal Real RealInnerProductSpace SchwartzM
 i.i.d. non-degenerate perturbations
 $\xi$, and any square-integrable shift $U$ independent of $\xi$ (covering both
 $U \sim \mathrm{Unif}([-1/2, 1/2]^d)$ and constant shifts $U \equiv \mu$ from
-`\label{rmk_non_centered_rv}`), $\mathbb{E}[(T_r^0 - T_r^1)^2] / \mathrm{Var}[T_r^0] \to 0$ as
+Remark 8), $\mathbb{E}[(T_r^0 - T_r^1)^2] / \mathrm{Var}[T_r^0] \to 0$ as
 $r \to \infty$. -/
 theorem lemma_diff_non_stat_stat {d : ℕ} (hd : 1 ≤ d)
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ)) (hf : ∃ x₀, f x₀ ≠ 0)

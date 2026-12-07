@@ -20,19 +20,21 @@ import Mathlib.Tactic.Ring
 # Zero-Column Filtering and Cyclic Sign Variation Bounds for `2 × n` Matrices
 
 This module provides the column-list and zero-column filtering infrastructure supporting
-Section 4 (`\label{sec:2xn_case}`) of David Whiting, *Boundary measurements of positive networks
-on a cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`), proving that
-`cvar (nonzeroColsMatrix M) ≤ 2` is preserved under all elementary column operations (`Remark 4.4`,
-`\label{rem:cvar_iden}`).
+Section 4 of David Whiting, *Boundary measurements of positive networks
+on a cylinder of maximal rank 2 and 3* (`arXiv:2503.19275`), proving general cyclic sign
+variation monotonicity `cvar (nonzeroColsMatrix M) ≤ cvar (nonzeroColsMatrix M')` (and
+`cvar M ≤ cvar M'` when `M'` has no zero columns) under all elementary column operations
+(`Remark 4.5`), together with a counterexample when `M'` has zero columns.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_19275
 
 section ZeroColumnFiltering
 
 /-- List of columns of an `m × n` matrix. -/
+@[expose]
 def colList {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : List (Fin m → ℝ) :=
   List.ofFn fun j : Fin n ↦ M.col j
 
@@ -52,6 +54,7 @@ private theorem list_getElem_congr {α : Type*} {L₁ L₂ : List α} {k₁ k₂
   subst hL hk; rfl
 
 /-- List of nonzero columns of an `m × n` matrix, preserving left-to-right order. -/
+@[expose]
 noncomputable def nonzeroColList {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) : List (Fin m → ℝ) :=
   let := Classical.propDecidable
   (colList M).filter fun v ↦ v ≠ 0
@@ -63,6 +66,7 @@ theorem nonzeroColList_def {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
       (colList M).filter fun v ↦ v ≠ 0 := rfl
 
 /-- Matrix formed from a list of column vectors in `ℝ^m`. -/
+@[expose]
 def ofColList {m : ℕ} (L : List (Fin m → ℝ)) : Matrix (Fin m) (Fin L.length) ℝ :=
   Matrix.of fun r j ↦ L[j.val] r
 
@@ -71,6 +75,7 @@ theorem ofColList_def {m : ℕ} (L : List (Fin m → ℝ)) :
     ofColList L = Matrix.of fun r j ↦ L[j.val] r := rfl
 
 /-- Submatrix of `M` obtained by deleting all zero columns. -/
+@[expose]
 noncomputable def nonzeroColsMatrix {m n : ℕ} (M : Matrix (Fin m) (Fin n) ℝ) :
     Matrix (Fin m) (Fin (nonzeroColList M).length) ℝ :=
   ofColList (nonzeroColList M)
@@ -302,10 +307,9 @@ private theorem cvar_colDouble_eq {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ) (i 
             simp [hrot1, hrot2, hnle']
     rw [hlist, listCvar_insert_zero, List.take_append_drop]
 
-private theorem cvar_colDelete_one_le_two_of_neg_mul {r : ℕ} (M' : Matrix (Fin 2) (Fin (r + 3)) ℝ)
-    (hc' : cvar M' ≤ 2)
+private theorem cvar_colDelete_one_le_of_neg_mul {r : ℕ} (M' : Matrix (Fin 2) (Fin (r + 3)) ℝ)
     (hab_neg : cyclicMinor M' 0 * cyclicMinor M' ⟨1, by omega⟩ < 0) :
-    cvar (colDelete M' ⟨1, by omega⟩) ≤ 2 := by
+    cvar (colDelete M' ⟨1, by omega⟩) ≤ cvar M' := by
   let i₁ : Fin (r + 3) := ⟨1, by omega⟩
   have hsucc0 : i₁.succAbove 0 = 0 := Fin.succAbove_of_castSucc_lt _ _ (by simp [i₁])
   let a := cyclicMinor M' 0
@@ -367,18 +371,20 @@ private theorem cvar_colDelete_one_le_two_of_neg_mul {r : ℕ} (M' : Matrix (Fin
         have hidx_eq : (⟨k' + 1, by simp at hk₁; omega⟩ : Fin (r + 2)) =
             (⟨k', Nat.lt_succ_of_le hk_le⟩ : Fin (r + 1)).succ := Fin.ext rfl
         rw [hidx_eq, hsucc_k, hsucc_rot]
-  rw [cvar_def, vecCvar_def, hlistM] at hc'
-  rw [cvar_def, vecCvar_def, hlistD]
-  exact listCvar_cons_le_two_of_neg_mul tail hab_neg hc'
+  rw [cvar_def, vecCvar_def, hlistD, cvar_def, vecCvar_def, hlistM]
+  exact listCvar_cons_le_of_neg_mul tail hab_neg
 
-private theorem cvar_colDelete_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (Fin (n + 1)) ℝ)
-    (hM : IsNonnegMatrix M) (hnz : ∀ j : Fin (n + 1), M.col j ≠ 0) (i : Fin (n + 1))
-    (hc : cvar M ≤ 2) : cvar (colDelete M i) ≤ 2 := by
+private theorem cvar_colDelete_le {n : ℕ} (M : Matrix (Fin 2) (Fin (n + 1)) ℝ)
+    (hM : IsNonnegMatrix M) (hnz : ∀ j : Fin (n + 1), M.col j ≠ 0) (i : Fin (n + 1)) :
+    cvar (colDelete M i) ≤ cvar M := by
   cases n with
-  | zero => exact (cvar_le_two_of_le_two (colDelete M i) (by simp))
+  | zero =>
+    rw [cvar_def, vecCvar_def]; simp
   | succ m =>
     cases m with
-    | zero => exact (cvar_le_two_of_le_two (colDelete M i) (by simp))
+    | zero =>
+      rw [cvar_def, vecCvar_def, List.ofFn_succ, List.ofFn_zero, listCvar_singleton]
+      exact Nat.zero_le _
     | succ r =>
       let i₁ : Fin (r + 3) := ⟨1, by omega⟩
       let k : ℕ := (i₁ - i).val
@@ -390,7 +396,7 @@ private theorem cvar_colDelete_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (F
       have hnz' : ∀ j : Fin (r + 3), M'.col j ≠ 0 := fun j hcol ↦
         hnz _ (by
           ext row; simpa [M', colShift_iterate_apply, Matrix.col_apply] using congrFun hcol row)
-      have hc' : cvar M' ≤ 2 := by rwa [cvar_colShift_iterate]
+      have hc_eq : cvar M' = cvar M := cvar_colShift_iterate k M
       have hc_hs1 : cvar (colDelete M' i₁) = cvar (colDelete M i) := by
         dsimp only [M']; rw [← hik]
         generalize k = t
@@ -411,17 +417,17 @@ private theorem cvar_colDelete_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (F
               rw [cycPrev_succ, colDelete_colShift_succ]
               exact cvar_colShift_iterate 1 (colDelete A q.castSucc)
           rw [hstep, hprev, ih]
-      rw [← hc_hs1]
+      rw [← hc_hs1, ← hc_eq]
       let i₂ : Fin (r + 3) := ⟨2, by omega⟩
       have h01_rot : finRotate (r + 3) 0 = i₁ := Fin.ext (by rw [finRotate_val_mod]; simp [i₁])
       have h12_rot : finRotate (r + 3) i₁ = i₂ := Fin.ext (by rw [finRotate_val_mod]; simp [i₁, i₂])
       rcases le_total (colArg (M'.col 0)) (colArg (M'.col i₁)) with h01 | h10 <;>
         rcases le_total (colArg (M'.col i₁)) (colArg (M'.col i₂)) with h12 | h21
-      · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inl ⟨h01, h12⟩)]; exact hc'
+      · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inl ⟨h01, h12⟩)]
       · by_cases heq12 : colArg (M'.col i₁) = colArg (M'.col i₂)
-        · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inl ⟨h01, heq12.le⟩)]; exact hc'
+        · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inl ⟨h01, heq12.le⟩)]
         · by_cases heq01 : colArg (M'.col 0) = colArg (M'.col i₁)
-          · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inr ⟨h21, heq01.ge⟩)]; exact hc'
+          · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inr ⟨h21, heq01.ge⟩)]
           · have hlt01 : colArg (M'.col 0) < colArg (M'.col i₁) := lt_of_le_of_ne h01 heq01
             have hlt21 : colArg (M'.col i₂) < colArg (M'.col i₁) :=
               lt_of_le_of_ne h21 (Ne.symm heq12)
@@ -431,15 +437,15 @@ private theorem cvar_colDelete_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (F
             have hd21 : 0 < det2 (M'.col i₂) (M'.col i₁) :=
               (colArg_lt_iff_det2_pos (hM' 0 i₂) (hM' 1 i₂) (hnz' i₂)
                 (hM' 0 i₁) (hM' 1 i₁) (hnz' i₁)).mp hlt21
-            apply cvar_colDelete_one_le_two_of_neg_mul M' hc'
+            apply cvar_colDelete_one_le_of_neg_mul M'
             simp only [cyclicMinor_fin_two, h01_rot]
             change det2 (M'.col 0) (M'.col i₁) * det2 (M'.col i₁) (M'.col i₂) < 0
             rw [det2_swap (M'.col i₁) (M'.col i₂)]
             exact mul_neg_of_pos_of_neg hd01 (neg_lt_zero.mpr hd21)
       · by_cases heq12 : colArg (M'.col i₁) = colArg (M'.col i₂)
-        · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inr ⟨heq12.ge, h10⟩)]; exact hc'
+        · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inr ⟨heq12.ge, h10⟩)]
         · by_cases heq01 : colArg (M'.col 0) = colArg (M'.col i₁)
-          · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inl ⟨heq01.le, h12⟩)]; exact hc'
+          · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inl ⟨heq01.le, h12⟩)]
           · have hlt10 : colArg (M'.col i₁) < colArg (M'.col 0) :=
               lt_of_le_of_ne h10 (Ne.symm heq01)
             have hlt12 : colArg (M'.col i₁) < colArg (M'.col i₂) := lt_of_le_of_ne h12 heq12
@@ -449,16 +455,16 @@ private theorem cvar_colDelete_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (F
             have hd12 : 0 < det2 (M'.col i₁) (M'.col i₂) :=
               (colArg_lt_iff_det2_pos (hM' 0 i₁) (hM' 1 i₁) (hnz' i₁)
                 (hM' 0 i₂) (hM' 1 i₂) (hnz' i₂)).mp hlt12
-            apply cvar_colDelete_one_le_two_of_neg_mul M' hc'
+            apply cvar_colDelete_one_le_of_neg_mul M'
             simp only [cyclicMinor_fin_two, h01_rot]
             change det2 (M'.col 0) (M'.col i₁) * det2 (M'.col i₁) (M'.col i₂) < 0
             rw [det2_swap (M'.col 0) (M'.col i₁)]
             exact mul_neg_of_neg_of_pos (neg_lt_zero.mpr hd10) hd12
-      · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inr ⟨h21, h10⟩)]; exact hc'
+      · rw [cvar_colDelete_one_eq_of_monotone M' hM' hnz' (Or.inr ⟨h21, h10⟩)]
 
-private theorem cvar_colJoin_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (Fin (n + 2)) ℝ)
-    (hM : IsNonnegMatrix M) (hnz : ∀ j : Fin (n + 2), M.col j ≠ 0) (i : Fin (n + 1))
-    (hc : cvar M ≤ 2) : cvar (colJoin M i) ≤ 2 := by
+private theorem cvar_colJoin_le {n : ℕ} (M : Matrix (Fin 2) (Fin (n + 2)) ℝ)
+    (hM : IsNonnegMatrix M) (hnz : ∀ j : Fin (n + 2), M.col j ≠ 0) (i : Fin (n + 1)) :
+    cvar (colJoin M i) ≤ cvar M := by
   let u := M.col i.castSucc
   let w := M.col i.succ
   have huw : u + w ≠ 0 := by
@@ -536,16 +542,16 @@ private theorem cvar_colJoin_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (Fin
       have hnle : ¬ (j.val + 1 ≤ i.val) := by omega
       have hne : ¬ (j.val = i.val) := by omega
       simp [hnle, hne]
-  have hc_ins : cvar M_ins ≤ 2 := by
+  have hc_ins : cvar M_ins = cvar M := by
     have hred := (lem_2xm_reduction M_ins hM_ins hnz_ins idx hmono).2.2
     rw [hdel_mid] at hred
-    exact hred.symm.trans_le hc
+    exact hred.symm
   let M_del1 := colDelete M_ins i.castSucc.castSucc
   have hM_del1 : IsNonnegMatrix M_del1 := fun r j ↦ hM_ins r _
   have hnz_del1 : ∀ j : Fin (n + 2), M_del1.col j ≠ 0 := fun j hj ↦
     hnz_ins _ (by ext r; exact congrFun hj r)
-  have hc_del1 : cvar M_del1 ≤ 2 :=
-    cvar_colDelete_le_two_of_le_two M_ins hM_ins hnz_ins i.castSucc.castSucc hc_ins
+  have hc_del1 : cvar M_del1 ≤ cvar M_ins :=
+    cvar_colDelete_le M_ins hM_ins hnz_ins i.castSucc.castSucc
   have hdel_join : colDelete M_del1 i.succ = colJoin M i := by
     ext r j
     simp only [M_del1, colDelete_apply, M_ins, Matrix.of_apply, colJoin_apply]
@@ -574,7 +580,7 @@ private theorem cvar_colJoin_le_two_of_le_two {n : ℕ} (M : Matrix (Fin 2) (Fin
       simp only [Fin.val_succ, hnle, hne1, hnlt, hne, ↓reduceDIte, ↓reduceIte]
       rfl
   rw [← hdel_join]
-  exact cvar_colDelete_le_two_of_le_two M_del1 hM_del1 hnz_del1 i.succ hc_del1
+  exact (cvar_colDelete_le M_del1 hM_del1 hnz_del1 i.succ).trans (hc_del1.trans hc_ins.le)
 
 private theorem cvar_ofColList_eq_of_eq {m : ℕ} {L₁ L₂ : List (Fin m → ℝ)} (h : L₁ = L₂) :
     cvar (ofColList L₁) = cvar (ofColList L₂) := by
@@ -590,11 +596,13 @@ private theorem ofColList_col_ne_zero_of_eq {m n : ℕ} (M : Matrix (Fin m) (Fin
     (ofColList L).col j ≠ 0 := by
   subst hL; exact nonzeroColsMatrix_col_ne_zero M j
 
-private theorem cvar_nonzeroColsMatrix_colShiftLeft_le_two {n : ℕ}
-    (M : Matrix (Fin 2) (Fin n) ℝ) (hc : cvar (nonzeroColsMatrix M) ≤ 2) :
-    cvar (nonzeroColsMatrix (colShiftLeft M)) ≤ 2 := by
+private theorem cvar_nonzeroColsMatrix_colShiftLeft_le {n : ℕ}
+    (M : Matrix (Fin 2) (Fin n) ℝ) :
+    cvar (nonzeroColsMatrix (colShiftLeft M)) ≤ cvar (nonzeroColsMatrix M) := by
   cases n with
-  | zero => exact cvar_le_two_of_le_two _ (by simp [nonzeroColList, colList])
+  | zero =>
+    rw [cvar_def, vecCvar_def]
+    simp [nonzeroColList, colList]
   | succ m =>
     let v₀ := M.col 0
     let L := List.ofFn fun j : Fin m ↦ M.col j.succ
@@ -633,7 +641,7 @@ private theorem cvar_nonzeroColsMatrix_colShiftLeft_le_two {n : ℕ}
         rw [hcolS, hcolM, hv₀, filterNonzeroCols_append, filterNonzeroCols_cons_zero,
           filterNonzeroCols_cons_zero]
         simp [filterNonzeroCols]
-      exact (cvar_ofColList_eq_of_eq hlist_eq).trans_le hc
+      exact (cvar_ofColList_eq_of_eq hlist_eq).le
     · let L' := filterNonzeroCols L
       have hL_M : nonzeroColList M = v₀ :: L' := by
         change filterNonzeroCols (colList M) = v₀ :: L'
@@ -673,16 +681,15 @@ private theorem cvar_nonzeroColsMatrix_colShiftLeft_le_two {n : ℕ}
               (List.getElem_cons_zero _ _ _)
           rw [h0']
           exact congrFun hget.symm r
-      have hc_M : cvar (ofColList (v₀ :: L')) ≤ 2 := (cvar_ofColList_eq_of_eq hL_M).symm.trans_le hc
-      have hc_S : cvar (ofColList (L' ++ [v₀])) ≤ 2 := by
+      have hc_S : cvar (ofColList (L' ++ [v₀])) = cvar (ofColList (v₀ :: L')) := by
         rw [hshift_eq, cvar_submatrix_finCongr, colShiftLeft_def, cvar_submatrix_finRotate]
-        exact hc_M
-      exact (cvar_ofColList_eq_of_eq hL_S).trans_le hc_S
+      exact le_of_eq
+        (((cvar_ofColList_eq_of_eq hL_S).trans hc_S).trans (cvar_ofColList_eq_of_eq hL_M).symm)
 
-private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
+private theorem cvar_nonzeroColsMatrix_le_of_colOpStep {n₁ n₂ : ℕ}
     {M₁ : Matrix (Fin 2) (Fin n₁) ℝ} {M₂ : Matrix (Fin 2) (Fin n₂) ℝ}
-    (hM₁ : IsNonnegMatrix M₁) (hc₁ : cvar (nonzeroColsMatrix M₁) ≤ 2)
-    (hstep : ColOpStep M₁ M₂) : cvar (nonzeroColsMatrix M₂) ≤ 2 := by
+    (hM₁ : IsNonnegMatrix M₁) (hstep : ColOpStep M₁ M₂) :
+    cvar (nonzeroColsMatrix M₂) ≤ cvar (nonzeroColsMatrix M₁) := by
   cases hstep with
   | @join n A i =>
     let u := Matrix.col A i.castSucc
@@ -732,7 +739,7 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
         conv_rhs => rw [hsplit]
         rw [filterNonzeroCols_append, filterNonzeroCols_append, hu, zero_add,
           filterNonzeroCols_cons_zero]
-      exact (cvar_ofColList_eq_of_eq hlist_eq).trans_le hc₁
+      exact (cvar_ofColList_eq_of_eq hlist_eq).le
     · by_cases hw : w = 0
       · have hlist_eq : nonzeroColList (colJoin A i) = nonzeroColList A := by
           change filterNonzeroCols (colList (colJoin A i)) = filterNonzeroCols (colList A)
@@ -741,7 +748,7 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
           rw [filterNonzeroCols_append, filterNonzeroCols_append, hw, add_zero,
             filterNonzeroCols_cons_of_ne_zero hu, filterNonzeroCols_cons_of_ne_zero hu,
             filterNonzeroCols_cons_zero]
-        exact (cvar_ofColList_eq_of_eq hlist_eq).trans_le hc₁
+        exact (cvar_ofColList_eq_of_eq hlist_eq).le
       · have huw : u + w ≠ 0 := by
           intro hsum; apply hu; ext r
           have hr : u r + w r = 0 := congrFun hsum r
@@ -802,15 +809,16 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
                 (k₂ := (j.val - L₁.length - 1) + 2) (by simp; omega) rfl hs).trans
                 ((List.getElem_cons_succ _ _ _ _).trans (List.getElem_cons_succ _ _ _ _))
             rw [hL, hR]
-        have hc_MA : cvar M_A ≤ 2 := (cvar_ofColList_eq_of_eq hL_A).symm.trans_le hc₁
-        have hc_MA' : cvar (M_A.submatrix id (finCongr hlen_MA.symm)) ≤ 2 := by
-          rw [cvar_submatrix_finCongr]; exact hc_MA
-        have hc_J : cvar (ofColList (L₁ ++ (u + w) :: L₂)) ≤ 2 := by
+        have hc_MA : cvar M_A = cvar (nonzeroColsMatrix A) := (cvar_ofColList_eq_of_eq hL_A).symm
+        have hc_MA' : cvar (M_A.submatrix id (finCongr hlen_MA.symm)) = cvar M_A :=
+          cvar_submatrix_finCongr M_A hlen_MA.symm
+        have hc_J : cvar (ofColList (L₁ ++ (u + w) :: L₂)) ≤
+            cvar (M_A.submatrix id (finCongr hlen_MA.symm)) := by
           rw [hjoin_eq, cvar_submatrix_finCongr]
-          exact cvar_colJoin_le_two_of_le_two _ (fun r j ↦ hM_A_nonneg r _)
+          exact cvar_colJoin_le _ (fun r j ↦ hM_A_nonneg r _)
             (fun j hj ↦ hM_A_nz _ (by ext r; exact congrFun hj r))
-            ⟨L₁.length, by omega⟩ hc_MA'
-        exact (cvar_ofColList_eq_of_eq hL_J).trans_le hc_J
+            ⟨L₁.length, by omega⟩
+        exact (cvar_ofColList_eq_of_eq hL_J).trans_le (hc_J.trans (hc_MA'.trans hc_MA).le)
   | double _ i =>
     let u := Matrix.col M₁ i
     have hsplit : colList M₁ =
@@ -856,7 +864,7 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
         conv_rhs => rw [hsplit]
         rw [filterNonzeroCols_append, filterNonzeroCols_append, hu,
           filterNonzeroCols_cons_zero]
-      exact (cvar_ofColList_eq_of_eq hlist_eq).trans_le hc₁
+      exact (cvar_ofColList_eq_of_eq hlist_eq).le
     · let L₁ := filterNonzeroCols ((colList M₁).take i.val)
       let L₂ := filterNonzeroCols ((colList M₁).drop (i.val + 1))
       have hL_A : nonzeroColList M₁ = L₁ ++ u :: L₂ := by
@@ -917,16 +925,15 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
             exact list_getElem_congr (L₂ := u :: L₂)
               (k₂ := j.val - L₁.length - 1) hidx_lt rfl (Nat.sub_right_comm _ _ _)
           rw [hL, hR]
-      have hc_MA : cvar M_A ≤ 2 := (cvar_ofColList_eq_of_eq hL_A).symm.trans_le hc₁
-      have hc_D : cvar (ofColList (L₁ ++ u :: u :: L₂)) ≤ 2 := by
+      have hc_MA : cvar M_A = cvar (nonzeroColsMatrix M₁) := (cvar_ofColList_eq_of_eq hL_A).symm
+      have hc_D : cvar (ofColList (L₁ ++ u :: u :: L₂)) = cvar M_A := by
         rw [hdbl_eq, cvar_submatrix_finCongr, cvar_colDouble_eq, cvar_submatrix_finCongr]
-        exact hc_MA
-      exact (cvar_ofColList_eq_of_eq hL_D).trans_le hc_D
+      exact ((cvar_ofColList_eq_of_eq hL_D).trans (hc_D.trans hc_MA)).le
   | shift _ =>
     cases n₁ with
     | zero =>
-      exact cvar_le_two_of_le_two (nonzeroColsMatrix (colShift M₁))
-        (by simp [nonzeroColList, colList])
+      rw [cvar_def, vecCvar_def]
+      simp [nonzeroColList, colList]
     | succ m =>
       have hshift_eq : colShift M₁ = colShiftLeft^[m] M₁ := by
         ext r j
@@ -956,13 +963,14 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
             rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
           exact this.symm
       rw [hshift_eq]
-      have hiter_le : ∀ t : ℕ, cvar (nonzeroColsMatrix (colShiftLeft^[t] M₁)) ≤ 2 := by
+      have hiter_le : ∀ t : ℕ,
+          cvar (nonzeroColsMatrix (colShiftLeft^[t] M₁)) ≤ cvar (nonzeroColsMatrix M₁) := by
         intro t
         induction t with
-        | zero => exact hc₁
+        | zero => exact le_rfl
         | succ t ih =>
           rw [Function.iterate_succ_apply']
-          exact cvar_nonzeroColsMatrix_colShiftLeft_le_two _ ih
+          exact (cvar_nonzeroColsMatrix_colShiftLeft_le _).trans ih
       exact hiter_le m
   | @rescale _ _ i a ha =>
     let u := Matrix.col M₁ i
@@ -1012,7 +1020,7 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
         conv_rhs => rw [hsplit]
         rw [filterNonzeroCols_append, filterNonzeroCols_append, hu, smul_zero,
           filterNonzeroCols_cons_zero]
-      exact (cvar_ofColList_eq_of_eq hlist_eq).trans_le hc₁
+      exact (cvar_ofColList_eq_of_eq hlist_eq).le
     · let L₁ := filterNonzeroCols ((colList M₁).take i.val)
       let L₂ := filterNonzeroCols ((colList M₁).drop (i.val + 1))
       have hL_A : nonzeroColList M₁ = L₁ ++ u :: L₂ := by
@@ -1022,7 +1030,7 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
       have hlen_MA : (L₁ ++ u :: L₂).length = L₁.length + L₂.length + 1 := by simp; omega
       have hM_A_nonneg : IsNonnegMatrix M_A := ofColList_isNonneg_of_eq hM₁ hL_A
       have hM_A_nz : ∀ j, M_A.col j ≠ 0 := ofColList_col_ne_zero_of_eq M₁ hL_A
-      have hc_MA : cvar M_A ≤ 2 := (cvar_ofColList_eq_of_eq hL_A).symm.trans_le hc₁
+      have hc_MA : cvar M_A = cvar (nonzeroColsMatrix M₁) := (cvar_ofColList_eq_of_eq hL_A).symm
       rcases eq_or_lt_of_le ha with rfl | ha_pos
       · have hL_R : nonzeroColList (colRescale M₁ i 0) = L₁ ++ L₂ := by
           change filterNonzeroCols (colList (colRescale M₁ i 0)) = L₁ ++ L₂
@@ -1062,14 +1070,14 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
               (k₂ := (j.val - L₁.length) + 1) (by simp only [List.length_cons]; omega) rfl hs).trans
               (List.getElem_cons_succ _ _ _ _)
             exact congrFun h2.symm r
-        have hc_MA' : cvar (M_A.submatrix id (finCongr hlen_MA.symm)) ≤ 2 := by
-          rw [cvar_submatrix_finCongr]; exact hc_MA
-        have hc_R : cvar (ofColList (L₁ ++ L₂)) ≤ 2 := by
+        have hc_MA' : cvar (M_A.submatrix id (finCongr hlen_MA.symm)) = cvar M_A :=
+          cvar_submatrix_finCongr M_A hlen_MA.symm
+        have hc_R : cvar (ofColList (L₁ ++ L₂)) ≤
+            cvar (M_A.submatrix id (finCongr hlen_MA.symm)) := by
           rw [hdel_eq, cvar_submatrix_finCongr]
-          exact cvar_colDelete_le_two_of_le_two _ (fun r j ↦ hM_A_nonneg r _)
-            (fun j hj ↦ hM_A_nz _ (by ext r; exact congrFun hj r))
-            idx_d hc_MA'
-        exact (cvar_ofColList_eq_of_eq hL_R).trans_le hc_R
+          exact cvar_colDelete_le _ (fun r j ↦ hM_A_nonneg r _)
+            (fun j hj ↦ hM_A_nz _ (by ext r; exact congrFun hj r)) idx_d
+        exact (cvar_ofColList_eq_of_eq hL_R).trans_le (hc_R.trans (hc_MA'.trans hc_MA).le)
       · have hau : a • u ≠ 0 := smul_ne_zero ha_pos.ne' hu
         have hL_R : nonzeroColList (colRescale M₁ i a) = L₁ ++ (a • u) :: L₂ := by
           change filterNonzeroCols (colList (colRescale M₁ i a)) = L₁ ++ (a • u) :: L₂
@@ -1115,24 +1123,191 @@ private theorem cvar_nonzeroColsMatrix_le_two_of_colOpStep {n₁ n₂ : ℕ}
                   (k₂ := (j.val - L₁.length - 1) + 1) (by simp; omega) rfl hs).trans
                   (List.getElem_cons_succ _ _ _ _)
               rw [hL, hR]
-        have hc_R : cvar (ofColList (L₁ ++ (a • u) :: L₂)) ≤ 2 := by
+        have hc_R : cvar (ofColList (L₁ ++ (a • u) :: L₂)) ≤ cvar M_A := by
           rw [hres_eq, cvar_submatrix_finCongr]
-          exact (cvar_colRescale_le M_A idx_r ha_pos.le).trans hc_MA
-        exact (cvar_ofColList_eq_of_eq hL_R).trans_le hc_R
+          exact cvar_colRescale_le M_A idx_r ha_pos.le
+        exact (cvar_ofColList_eq_of_eq hL_R).trans_le (hc_R.trans hc_MA.le)
 
-/-- **Remark 4.4 (`\label{rem:cvar_iden}`)**: Any matrix constructible from a nonnegative `2 × n'`
+private theorem cvar_le_colDelete_of_col_eq_zero {n : ℕ} (M : Matrix (Fin 2) (Fin (n + 1)) ℝ)
+    (i : Fin (n + 1)) (hz : M.col i = 0) :
+    cvar M ≤ cvar (colDelete M i) := by
+  cases n with
+  | zero =>
+    have hi0 : i = 0 := Fin.ext (by omega)
+    subst hi0
+    have h00 : M 0 0 = 0 := congrFun hz 0
+    have h10 : M 1 0 = 0 := congrFun hz 1
+    have hcm0 : cyclicMinor M 0 = 0 := by
+      simp [cyclicMinor_fin_two, h00, h10]
+    rw [cvar_def, vecCvar_def, List.ofFn_succ, List.ofFn_zero, hcm0, listCvar_singleton]
+    exact Nat.zero_le _
+  | succ m =>
+    let i₁ : Fin (m + 2) := ⟨1, by omega⟩
+    let k : ℕ := (i₁ - i).val
+    have hk : Fin.ofNat (m + 2) k = i₁ - i := Fin.ext (Nat.mod_eq_of_lt (i₁ - i).isLt)
+    have hik : i + Fin.ofNat (m + 2) k = i₁ := by rw [hk, add_sub_cancel]
+    let M' := colShift^[k] M
+    have hcol_eq : ∀ x : Fin (m + 2),
+        M'.col x = M.col (x - Fin.ofNat (m + 2) k) := fun x ↦ by
+      ext r
+      simp only [M', colShift_iterate_apply, Matrix.col_apply]
+      congr 1; apply Fin.ext
+      rw [finRotate_symm_iterate_val, Fin.val_sub]
+      simp only [Fin.ofNat, Nat.add_assoc]
+      rw [Nat.add_comm x.val _]
+    have hi₁_sub : i₁ - Fin.ofNat (m + 2) k = i := by rw [← hik, add_sub_cancel_right]
+    have hz' : M'.col i₁ = 0 := by rw [hcol_eq i₁, hi₁_sub, hz]
+    have hc_eq : cvar M' = cvar M := cvar_colShift_iterate k M
+    have hc_hs1 : cvar (colDelete M' i₁) = cvar (colDelete M i) := by
+      dsimp only [M']; rw [← hik]
+      generalize k = t
+      induction t with
+      | zero => simp
+      | succ t ih =>
+        have hsucc : Fin.ofNat (m + 2) (t + 1) = Fin.ofNat (m + 2) t + 1 :=
+          Fin.ext (by simp [Fin.ofNat, Fin.val_add])
+        rw [Function.iterate_succ_apply', hsucc, ← add_assoc]
+        have hprev : cycPrev (i + Fin.ofNat (m + 2) t + 1) = i + Fin.ofNat (m + 2) t := by
+          rw [cycPrev_eq_sub_one, add_sub_cancel_right]
+        have hstep : ∀ (A : Matrix (Fin 2) (Fin (m + 2)) ℝ) (j : Fin (m + 2)),
+            cvar (colDelete (colShift A) j) = cvar (colDelete A (cycPrev j)) := by
+          intro A j
+          induction j using Fin.cases with
+          | zero => rw [cycPrev_zero, colDelete_colShift_zero]
+          | succ q =>
+            rw [cycPrev_succ, colDelete_colShift_succ]
+            exact cvar_colShift_iterate 1 (colDelete A q.castSucc)
+        rw [hstep, hprev, ih]
+    rw [← hc_eq, ← hc_hs1]
+    have hrot0 : finRotate (m + 2) 0 = i₁ := Fin.ext (by rw [finRotate_val_mod]; simp [i₁])
+    have h0i : M' 0 i₁ = 0 := congrFun hz' 0
+    have h1i : M' 1 i₁ = 0 := congrFun hz' 1
+    have hcm0 : cyclicMinor M' 0 = 0 := by
+      simp [cyclicMinor_fin_two, hrot0, h0i, h1i]
+    have hcm1 : cyclicMinor M' i₁ = 0 := by
+      simp [cyclicMinor_fin_two, h0i, h1i]
+    let c := cyclicMinor (colDelete M' i₁) 0
+    let tail := List.ofFn fun j : Fin m ↦ cyclicMinor M' j.succ.succ
+    have hlistM : List.ofFn (cyclicMinor M') = 0 :: 0 :: tail := by
+      apply List.ext_getElem
+      · simp [tail]
+      · intro k' hk₁ hk₂
+        rcases k' with _ | _ | k'
+        · simp [hcm0]
+        · simpa [i₁] using hcm1
+        · simp only [List.getElem_ofFn, List.getElem_cons_succ, tail]; congr 1
+    have hsucc0 : i₁.succAbove 0 = 0 := Fin.succAbove_of_castSucc_lt _ _ (by simp [i₁])
+    have hlistD : List.ofFn (cyclicMinor (colDelete M' i₁)) = c :: tail := by
+      apply List.ext_getElem
+      · simp [tail]
+      · intro k' hk₁ hk₂
+        rcases k' with _ | k'
+        · simp [c]
+        · simp only [List.getElem_ofFn, List.getElem_cons_succ, tail]
+          have hk_lt : k' < m := by simp at hk₁; omega
+          have hrot_succ : finRotate (m + 1) (⟨k', hk_lt⟩ : Fin m).succ =
+              ⟨(k' + 2) % (m + 1), Nat.mod_lt _ (by omega)⟩ := by
+            ext; rw [finRotate_val_mod]; simp [Nat.add_assoc]
+          have hsucc_k : i₁.succAbove (⟨k', hk_lt⟩ : Fin m).succ =
+              (⟨k', hk_lt⟩ : Fin m).succ.succ :=
+            Fin.succAbove_of_le_castSucc _ _ (by rw [Fin.le_def]; simp [i₁])
+          have hsucc_rot :
+              i₁.succAbove (finRotate (m + 1) (⟨k', hk_lt⟩ : Fin m).succ) =
+              finRotate (m + 2) (⟨k', hk_lt⟩ : Fin m).succ.succ := by
+            rw [hrot_succ]
+            ext
+            rw [finRotate_val_mod]
+            by_cases hlast : k' + 1 = m
+            · have hm1 : (k' + 2) % (m + 1) = 0 := by
+                have : k' + 2 = m + 1 := by omega
+                rw [this, Nat.mod_self]
+              have hm2 : ((⟨k', hk_lt⟩ : Fin m).succ.succ.val + 1) % (m + 2) = 0 := by
+                simp only [Fin.val_succ]
+                have : k' + 1 + 1 + 1 = m + 2 := by omega
+                rw [this, Nat.mod_self]
+              rw [hm2]
+              have h0eq : (⟨(k' + 2) % (m + 1), Nat.mod_lt _ (by omega)⟩ : Fin (m + 1)) = 0 :=
+                Fin.ext hm1
+              rw [h0eq, hsucc0]; rfl
+            · have hm1 : (k' + 2) % (m + 1) = k' + 2 := Nat.mod_eq_of_lt (by omega)
+              have hm2 : ((⟨k', hk_lt⟩ : Fin m).succ.succ.val + 1) % (m + 2) = k' + 3 := by
+                simp only [Fin.val_succ]; exact Nat.mod_eq_of_lt (by omega)
+              rw [hm2]
+              have hle : i₁ ≤
+                  (⟨(k' + 2) % (m + 1), Nat.mod_lt _ (by omega)⟩ : Fin (m + 1)).castSucc := by
+                rw [Fin.le_def]; simp [i₁, hm1]
+              rw [Fin.succAbove_of_le_castSucc _ _ hle]
+              simp [hm1, Nat.add_assoc]
+          simp only [cyclicMinor_fin_two, colDelete_apply]
+          have hidx_eq : (⟨k' + 1, by simp at hk₁; omega⟩ : Fin (m + 1)) =
+              (⟨k', hk_lt⟩ : Fin m).succ := Fin.ext rfl
+          rw [hidx_eq, hsucc_k, hsucc_rot]
+    rw [cvar_def, vecCvar_def, hlistM, cvar_def, vecCvar_def, hlistD,
+      listCvar_zero_cons, listCvar_zero_cons]
+    exact listCvar_le_cons c tail
+
+/-- Cyclic sign variation of a `2 × n` matrix is bounded above by the cyclic sign variation of
+its nonzero-column submatrix `nonzeroColsMatrix M`. -/
+theorem cvar_le_cvar_nonzeroColsMatrix :
+    ∀ {n : ℕ} (M : Matrix (Fin 2) (Fin n) ℝ),
+      cvar M ≤ cvar (nonzeroColsMatrix M)
+  | 0, M => by
+    obtain ⟨hlen, heq⟩ := nonzeroColsMatrix_eq_of_forall_ne_zero M (fun j ↦ j.elim0)
+    rw [heq, cvar_submatrix_finCongr]
+  | k + 1, M => by
+    by_cases hall : ∀ j : Fin (k + 1), M.col j ≠ 0
+    · obtain ⟨hlen, heq⟩ := nonzeroColsMatrix_eq_of_forall_ne_zero M hall
+      rw [heq, cvar_submatrix_finCongr]
+    · push Not at hall
+      obtain ⟨i, hi⟩ := hall
+      have h1 := cvar_le_colDelete_of_col_eq_zero M i hi
+      have ih := cvar_le_cvar_nonzeroColsMatrix (colDelete M i)
+      have hlist_eq := nonzeroColList_colDelete_zero M i hi
+      have hlen_eq : (nonzeroColList (colDelete M i)).length = (nonzeroColList M).length :=
+        congrArg List.length hlist_eq
+      have hmat_eq : nonzeroColsMatrix (colDelete M i) =
+          (nonzeroColsMatrix M).submatrix id (finCongr hlen_eq) := by
+        ext r j
+        simp only [nonzeroColsMatrix, ofColList, Matrix.submatrix_apply, id_eq, finCongr_apply]
+        have hget : (nonzeroColList (colDelete M i))[j.val] = (nonzeroColList M)[j.val]'(by
+            have := j.isLt; omega) := by
+          simp [hlist_eq]
+        exact congrFun hget r
+      rw [hmat_eq, cvar_submatrix_finCongr] at ih
+      exact h1.trans ih
+
+/-- **Remark 4.5**: Any matrix `M` constructible from a nonnegative
+`2 × n'` matrix `M'` satisfies `cvar (nonzeroColsMatrix M) ≤ cvar (nonzeroColsMatrix M')`. -/
+theorem cvar_nonzeroColsMatrix_le_of_isConstructibleFrom {n₂ n₁ : ℕ}
+    {M : Matrix (Fin 2) (Fin n₂) ℝ} {M' : Matrix (Fin 2) (Fin n₁) ℝ}
+    (hM' : IsNonnegMatrix M') (h : IsConstructibleFrom M M') :
+    cvar (nonzeroColsMatrix M) ≤ cvar (nonzeroColsMatrix M') := by
+  induction h with
+  | refl => exact le_rfl
+  | step hstep hrest ih =>
+    exact (ih (hstep.isNonnegMatrix hM')).trans (cvar_nonzeroColsMatrix_le_of_colOpStep hM' hstep)
+
+/-- **Remark 4.5**: If `M` is constructible from a nonnegative `2 × n'`
+matrix `M'` having no zero columns, then `cvar M ≤ cvar M'` unconditionally. -/
+theorem cvar_le_of_isConstructibleFrom {n₂ n₁ : ℕ}
+    {M : Matrix (Fin 2) (Fin n₂) ℝ} {M' : Matrix (Fin 2) (Fin n₁) ℝ}
+    (hM' : IsNonnegMatrix M') (hnz' : ∀ j : Fin n₁, M'.col j ≠ 0)
+    (h : IsConstructibleFrom M M') : cvar M ≤ cvar M' := by
+  have h1 := cvar_le_cvar_nonzeroColsMatrix M
+  have h2 := cvar_nonzeroColsMatrix_le_of_isConstructibleFrom hM' h
+  obtain ⟨hlen, heq⟩ := nonzeroColsMatrix_eq_of_forall_ne_zero M' hnz'
+  rw [heq, cvar_submatrix_finCongr] at h2
+  exact h1.trans h2
+
+/-- **Remark 4.5**: Any matrix constructible from a nonnegative `2 × n'`
 matrix `M'` with `cvar (nonzeroColsMatrix M') ≤ 2` satisfies `cvar (nonzeroColsMatrix M) ≤ 2`. -/
 theorem cvar_nonzeroColsMatrix_le_two_of_isConstructibleFrom {n₂ n₁ : ℕ}
     {M : Matrix (Fin 2) (Fin n₂) ℝ} {M' : Matrix (Fin 2) (Fin n₁) ℝ}
     (hM' : IsNonnegMatrix M') (hc' : cvar (nonzeroColsMatrix M') ≤ 2)
-    (h : IsConstructibleFrom M M') : cvar (nonzeroColsMatrix M) ≤ 2 := by
-  induction h with
-  | refl => exact hc'
-  | step hstep hrest ih =>
-    exact ih (hstep.isNonnegMatrix hM')
-      (cvar_nonzeroColsMatrix_le_two_of_colOpStep hM' hc' hstep)
+    (h : IsConstructibleFrom M M') : cvar (nonzeroColsMatrix M) ≤ 2 :=
+  (cvar_nonzeroColsMatrix_le_of_isConstructibleFrom hM' h).trans hc'
 
-/-- **Remark 4.4 (`\label{rem:cvar_iden}`)**: Every `2 × n` matrix constructible from `I₂`
+/-- **Remark 4.5**: Every `2 × n` matrix constructible from `I₂`
 satisfies `cvar (nonzeroColsMatrix M) ≤ 2`, and `cvar M ≤ 2` whenever `M` has no zero columns. -/
 theorem cvar_nonzeroColsMatrix_le_two_of_isConstructibleFrom_one {n : ℕ}
     {M : Matrix (Fin 2) (Fin n) ℝ}
@@ -1159,6 +1334,45 @@ theorem cvar_le_two_of_isConstructibleFrom_one {n : ℕ}
   obtain ⟨hlen, heq⟩ := nonzeroColsMatrix_eq_of_forall_ne_zero M hnz
   rw [heq, cvar_submatrix_finCongr] at hc
   exact hc
+
+/-- Counterexample showing that without filtering zero columns (or requiring `M'` to have no zero
+columns), raw cyclic sign variation need not be monotone under elementary column operations:
+joining the first two columns of `M' = !![1, 0, 0, 1, 0; 0, 0, 1, 0, 1]` increases `cvar` from
+`2` to `4` (while `cvar (nonzeroColsMatrix _)` remains `4`). -/
+theorem exists_zeroCol_cvar_increase_of_isConstructibleFrom :
+    ∃ (M' : Matrix (Fin 2) (Fin 5) ℝ) (M : Matrix (Fin 2) (Fin 4) ℝ),
+      IsNonnegMatrix M' ∧ IsConstructibleFrom M M' ∧ cvar M' = 2 ∧ cvar M = 4 := by
+  let M' : Matrix (Fin 2) (Fin 5) ℝ := !![1, 0, 0, 1, 0; 0, 0, 1, 0, 1]
+  let M : Matrix (Fin 2) (Fin 4) ℝ := colJoin M' 0
+  refine ⟨M', M, ?_, ?_, ?_, ?_⟩
+  · intro r j
+    fin_cases r <;> fin_cases j <;> simp [M']
+  · exact IsConstructibleFrom.step (ColOpStep.join M' 0) (IsConstructibleFrom.refl M)
+  · have hlist : List.ofFn (cyclicMinor M') = [0, 0, -1, 1, -1] := by
+      apply List.ext_getElem
+      · simp
+      · intro k hk₁ hk₂
+        have hk : k < 5 := by simpa using hk₁
+        rcases k with _ | _ | _ | _ | _ | k
+        · simp [M', cyclicMinor_fin_two, finRotate_apply]
+        · simp [M', cyclicMinor_fin_two, finRotate_apply]
+        · simp [M', cyclicMinor_fin_two, finRotate_apply]
+        · simp [M', cyclicMinor_fin_two, finRotate_apply]
+        · simp [M', cyclicMinor_fin_two, finRotate_apply]
+        · omega
+    rw [cvar_def, vecCvar_def, hlist, listCvar_zero_cons, listCvar_zero_cons]
+    have hnz : nonzeroList [(-1 : ℝ), 1, -1] = [-1, 1, -1] := by
+      rw [nonzeroList_cons_of_ne_zero (by norm_num),
+        nonzeroList_cons_of_ne_zero (by norm_num),
+        nonzeroList_cons_of_ne_zero (by norm_num), nonzeroList_nil]
+    rw [listCvar_def, hnz]
+    dsimp only
+    rw [List.cons_append, List.cons_append, List.cons_append, List.nil_append,
+      adjSignChanges_cons_cons, adjSignChanges_cons_cons, adjSignChanges_cons_cons]
+    norm_num
+  · refine cvar_eq_col_card_of_alternating M fun i ↦ ?_
+    fin_cases i <;>
+      simp [M, M', colJoin_apply, cyclicMinor_fin_two, finRotate_apply]
 
 end CvarMonotonicity
 

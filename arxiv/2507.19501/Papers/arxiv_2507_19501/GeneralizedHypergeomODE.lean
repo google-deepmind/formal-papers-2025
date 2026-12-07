@@ -56,7 +56,7 @@ generalized hypergeometric function and its special cases* (`arXiv:2507.19501v1`
   convergence requires `\Re(\sum \widehat{b}_j - \sum \widehat{a}_i) > 1` rather than `> 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 
@@ -554,6 +554,7 @@ theorem dualHypergeom_absConv_unit_circle {q : ℕ}
 /-! ### 2. Term-by-Term Differentiation and Differential Formulas (Eqs. (6.11)–(6.12)) -/
 
 /-- Dual-valued power series `\sum_{k=0}^\infty c_k \widehat{x}^k`. -/
+@[expose]
 noncomputable def dualPowerSeries (c : ℕ → DualNumber ℝ) (x : DualNumber ℝ) : DualNumber ℝ :=
   inl (∑' k : ℕ, (c k * x ^ k).fst) + inr (∑' k : ℕ, (c k * x ^ k).snd)
 
@@ -573,7 +574,7 @@ theorem dualHypergeom_eq_dualPowerSeries {p q : ℕ} (a : Fin p → DualNumber �
   rfl
 
 /-- Componentwise absolute convergence of a dual power series on `{x : dualAbs x < R}`. -/
-def IsDualPowerSeriesConvOn (c : ℕ → DualNumber ℝ) (R : ℝ) : Prop :=
+@[expose] def IsDualPowerSeriesConvOn (c : ℕ → DualNumber ℝ) (R : ℝ) : Prop :=
   ∀ r : ℝ, 0 ≤ r → r < R →
     Summable (fun k : ℕ ↦ |(c k).fst| * r ^ k) ∧
       Summable (fun k : ℕ ↦ |(c k).snd| * r ^ k)
@@ -1035,13 +1036,13 @@ theorem iteratedDualDeriv_dualHypergeom (r : ℕ) {p q : ℕ} (a : Fin p → Dua
 /-! ### 3. Generalized Dual Hypergeometric Differential Equation (Eqs. (6.13)–(6.15)) -/
 
 /-- Shifted dual Euler operator `(\widehat{\theta} + c) F(\widehat{x})`. -/
-noncomputable def dualThetaShift (c : DualNumber ℝ) (F : DualNumber ℝ → DualNumber ℝ)
+@[expose] noncomputable def dualThetaShift (c : DualNumber ℝ) (F : DualNumber ℝ → DualNumber ℝ)
     (x : DualNumber ℝ) : DualNumber ℝ :=
   dualThetaOp F x + c * F x
 
 /-- Iterated product of shifted dual Euler operators
 `(\widehat{\theta} + c_1) \cdots (\widehat{\theta} + c_m)`. -/
-noncomputable def dualThetaProd :
+@[expose] noncomputable def dualThetaProd :
     List (DualNumber ℝ) → (DualNumber ℝ → DualNumber ℝ) → DualNumber ℝ → DualNumber ℝ
   | [], F, x => F x
   | c :: cs, F, x => dualThetaShift c (dualThetaProd cs F) x

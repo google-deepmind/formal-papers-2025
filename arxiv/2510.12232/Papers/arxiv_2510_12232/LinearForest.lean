@@ -140,6 +140,11 @@ theorem isInducedLinearForest_singleton (G : SimpleGraph V) [DecidableRel G.Adj]
 def endDomCount (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (v : V) : ℕ :=
   ((segmentEnds G A).filter (G.Adj v)).card
 
+/-- Unfolding identity for `endDomCount`. -/
+theorem endDomCount_eq (G : SimpleGraph V) [DecidableRel G.Adj] (A : Finset V) (v : V) :
+    endDomCount G A v = ((segmentEnds G A).filter (G.Adj v)).card := by
+  rfl
+
 /-- Equality between `G.induce A` vertex degree and `inducedDeg G A u`. -/
 theorem inducedDeg_eq_degree_induce {G : SimpleGraph V} [DecidableRel G.Adj]
     {A : Finset V} {u : V} (hu : u ∈ A) :

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dima Grigoriev, Cristhian Garay López,
-   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703,
+   "Minimal solutions of tropical linear differential systems", arXiv:2503.23703v1,
    https://arxiv.org/abs/2503.23703. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,22 +25,22 @@ import Mathlib.Tactic.Ring
 # Univariate Tropical Linear Differential Equations ($n = 1$)
 
 Formalization of the first part of Section 3.1 of Grigoriev and Garay López, *Minimal solutions of
-tropical linear differential systems* (`arXiv:2503.23703`), under standard Lean axioms:
+tropical linear differential systems* (`arXiv:2503.23703v1`), under standard Lean axioms:
 
-- Proposition `\label{p:holonomic}`, Remark `\label{singular}`, Theorem `\label{thm:s_n=1}`:
+- Proposition 3.6, Remark 3.7, Theorem 3.8:
   non-holonomicity via `singSet1 k = V(A_k)` and structure of `highPart1` / `finPart1`.
-- Theorem `\label{complete}`: configurations `UnivariateConfig`, partition `{configCell k C}` of
+- Theorem 3.9: configurations `UnivariateConfig`, partition `{configCell k C}` of
   `(singSet1 k)ᶜ` into traces of `TauCeti.IsConvexPolyhedron` difference-constraint polyhedra,
   full dimension `k + 1` of `canonicalConfig k`, and codimension `≥ 1` when `C.low.Nonempty`.
-- Proposition `\label{p:Pregn=1}` and Remark `\label{rem:trop_disc_n=1}`: regularity, bound
+- Proposition 3.13 and Remark 3.14: regularity, bound
   `|μ(Sol(P))| ≤ k`, and tropical discriminant `tropicalDiscriminant1 k`.
 
-The existence criterion (`Theorem \label{existence}`), worked examples (`k = 1` and `P = 0`), and
-tropical solutions at $\infty$ (`Lemma \label{infty}` and Corollary) are in
+The existence criterion (Theorem 3.16), worked examples (`k = 1` and `P = 0`), and
+tropical solutions at $\infty$ (Lemma 3.18 and Corollary 3.19) are in
 `Papers.arxiv_2503_23703.UnivariateExistence`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2503_23703
 
@@ -156,7 +156,7 @@ theorem pair_mem_minSolSet1_iff {k : ℕ} {P : TLDE1 k} {p q : ℕ} (hpq : p < q
     · exact hnp hT
     · exact hnq hT
 
-/-- Univariate Proposition `\label{minimal}` (i): `{p, q} ∈ minSolSet1 P` with `p < q` implies
+/-- Univariate Proposition 3.3 (i): `{p, q} ∈ minSolSet1 P` with `p < q` implies
 `p < k`. -/
 theorem minSol1_pair_lt {k : ℕ} {P : TLDE1 k} {p q : ℕ} (hS : ({p, q} : Set ℕ) ∈ minSolSet1 P)
     (hpq : p < q) : p < k := by
@@ -165,7 +165,7 @@ theorem minSol1_pair_lt {k : ℕ} {P : TLDE1 k} {p q : ℕ} (hS : ({p, q} : Set 
   rw [evalA1_eq_add_sub_of_ge P hkp, evalA1_eq_add_sub_of_ge P (le_trans hkp hpq.le)] at heq
   omega
 
-/-- Univariate Proposition `\label{minimal}` (ii): uniqueness of `q ≥ k` for a given `p < k`. -/
+/-- Univariate Proposition 3.3 (ii): uniqueness of `q ≥ k` for a given `p < k`. -/
 theorem minSol1_high_exp_unique {k : ℕ} {P : TLDE1 k} {p q₁ q₂ : ℕ}
     (hS₁ : ({p, q₁} : Set ℕ) ∈ minSolSet1 P) (hS₂ : ({p, q₂} : Set ℕ) ∈ minSolSet1 P)
     (hp : p < k) (hq₁ : k ≤ q₁) (hq₂ : k ≤ q₂) : q₁ = q₂ := by
@@ -179,14 +179,15 @@ theorem isSol1_singleton_of_ge_iff {k : ℕ} {P : TLDE1 k} {s : ℕ} (hs : k ≤
   rw [← isInHyperplaneA1_def, isInHyperplaneA1_iff_of_ge hs]
 
 /-- Singular locus $\mathrm{Sing} = V(A_k) \subseteq \mathbb{Z}^{k+1}$
-(Remark `\label{singular}`). -/
+(Remark 3.7). -/
+@[expose]
 def singSet1 (k : ℕ) : Set (TLDE1 k) := {P | IsInHyperplaneA1 P k}
 
 /-- Membership in `singSet1 k`. -/
 @[simp, grind =]
 theorem mem_singSet1_iff {k : ℕ} {P : TLDE1 k} : P ∈ singSet1 k ↔ IsInHyperplaneA1 P k := Iff.rfl
 
-/-- Proposition `\label{p:holonomic}`: if `P ∈ singSet1 k`, then `{q}` is a solution for all
+/-- Proposition 3.6: if `P ∈ singSet1 k`, then `{q}` is a solution for all
 `q ≥ k`. -/
 theorem isSol1_singleton_of_mem_singSet1 {k : ℕ} {P : TLDE1 k} (hP : P ∈ singSet1 k)
     {q : ℕ} (hq : k ≤ q) : IsSol1 P {q} :=
@@ -211,17 +212,17 @@ private theorem mem_highPart1_iff_aux {k : ℕ} {P : TLDE1 k} {S : Set ℕ} :
     refine ⟨?_, by rw [setOrd_singleton, WithTop.coe_le_coe]; omega⟩
     rw [singleton_mem_minSolSet1_iff, isInHyperplaneA1_iff_of_ge (Nat.le_add_left k i)]; exact hk
 
-/-- Theorem `\label{thm:s_n=1}` (i): if `P ∉ V(A_k)`, then `highPart1 P = ∅`. -/
+/-- Theorem 3.8 (i): if `P ∉ V(A_k)`, then `highPart1 P = ∅`. -/
 theorem highPart1_eq_empty_of_not_mem_singSet1 {k : ℕ} {P : TLDE1 k}
     (hP : ¬ IsInHyperplaneA1 P k) : highPart1 P = ∅ := by
   ext S; rw [mem_highPart1_iff_aux]; simp [hP]
 
-/-- Theorem `\label{thm:s_n=1}` (i): if `P ∈ V(A_k)`, then `highPart1 P = {{i + k} | i : ℕ}`. -/
+/-- Theorem 3.8 (i): if `P ∈ V(A_k)`, then `highPart1 P = {{i + k} | i : ℕ}`. -/
 theorem highPart1_eq_of_mem_singSet1 {k : ℕ} {P : TLDE1 k} (hP : IsInHyperplaneA1 P k) :
     highPart1 P = {S | ∃ i : ℕ, S = {i + k}} := by
   ext S; rw [mem_highPart1_iff_aux]; simp [hP]
 
-/-- Theorem `\label{thm:s_n=1}` (ii): form and uniqueness of elements of `finPart1 P`. -/
+/-- Theorem 3.8 (ii): form and uniqueness of elements of `finPart1 P`. -/
 theorem mem_finPart1_cases {k : ℕ} {P : TLDE1 k} {S : Set ℕ} (hS : S ∈ finPart1 P) :
     ∃ p q : ℕ, S = {p, q} ∧
       ((p ≤ q ∧ q < k) ∨
@@ -242,7 +243,7 @@ theorem mem_finPart1_cases {k : ℕ} {P : TLDE1 k} {S : Set ℕ} (hS : S ∈ fin
     rw [isInHyperplaneA1_iff_of_ge hkq] at hnotq
     exact Or.inr ⟨hnotq, hpk, hkq, fun _ hq' hm' ↦ minSol1_high_exp_unique hm' hmin hpk hq' hkq⟩
 
-/-- Theorem `\label{thm:s_n=1}` (ii): `finPart1 P` is finite. -/
+/-- Theorem 3.8 (ii): `finPart1 P` is finite. -/
 theorem finPart1_finite {k : ℕ} (P : TLDE1 k) : (finPart1 P).Finite := by
   let f : Fin k × Fin k → Set ℕ := fun x ↦ {x.1.1, x.2.1}
   let g : Fin k → Set ℕ := fun p ↦ {p.1, (evalA1 P p.1 - evalA1 P k + k).toNat}
@@ -256,7 +257,7 @@ theorem finPart1_finite {k : ℕ} (P : TLDE1 k) : (finPart1 P).Finite := by
     have hqeq : (evalA1 P p - evalA1 P k + k).toNat = q := by omega
     exact Or.inr ⟨⟨p, hpk⟩, Set.mem_univ _, by simp only [g, hqeq]⟩
 
-/-- Proposition `\label{p:holonomic}`: `P` is non-holonomic iff `{s}` is a solution for some
+/-- Proposition 3.6: `P` is non-holonomic iff `{s}` is a solution for some
 `s ≥ k`. -/
 theorem not_isHolonomic1_iff_exists_singleton_ge {k : ℕ} {P : TLDE1 k} :
     ¬ IsHolonomic1 P ↔ ∃ s : ℕ, k ≤ s ∧ IsSol1 P {s} := by
@@ -277,21 +278,21 @@ theorem not_isHolonomic1_iff_exists_singleton_ge {k : ℕ} {P : TLDE1 k} :
       rw [singleton_mem_minSolSet1_iff, isInHyperplaneA1_iff_of_ge (Nat.le_add_left k i)]
       exact hk)
 
-/-- Remark `\label{singular}`: `P` is non-holonomic iff `P ∈ singSet1 k`. -/
+/-- Remark 3.7: `P` is non-holonomic iff `P ∈ singSet1 k`. -/
 theorem not_isHolonomic1_iff_mem_singSet1 {k : ℕ} {P : TLDE1 k} :
     ¬ IsHolonomic1 P ↔ P ∈ singSet1 k := by
   rw [not_isHolonomic1_iff_exists_singleton_ge, mem_singSet1_iff]
   exact ⟨fun ⟨_, hks, hs⟩ ↦ (isSol1_singleton_of_ge_iff hks).mp hs,
     fun hk ↦ ⟨k, le_rfl, (isSol1_singleton_of_ge_iff le_rfl).mpr hk⟩⟩
 
-/-- Theorem `\label{thm:s_n=1}` (i): `P` is holonomic iff `P ∉ V(A_k)`. -/
+/-- Theorem 3.8 (i): `P` is holonomic iff `P ∉ V(A_k)`. -/
 theorem isHolonomic1_iff_not_isInHyperplaneA1 {k : ℕ} {P : TLDE1 k} :
     IsHolonomic1 P ↔ ¬ IsInHyperplaneA1 P k := by
   rw [← not_iff_not, not_not]; exact not_isHolonomic1_iff_mem_singSet1
 
 end HolonomicAndDecomp
 
-/-! ### Configurations and polyhedral decomposition (Theorem `\label{complete}`) -/
+/-! ### Configurations and polyhedral decomposition (Theorem 3.9) -/
 
 section ConfigurationsAndPolyhedra
 
@@ -309,6 +310,7 @@ theorem finite_univariateConfig (k : ℕ) : Finite (UnivariateConfig k) :=
     cases C₁; cases C₂; simp only [Prod.mk.injEq] at h; rw [h.1, h.2]
 
 /-- The configuration `configOf P` of minimal solutions of `P : TLDE1 k`. -/
+@[expose]
 noncomputable def configOf {k : ℕ} (P : TLDE1 k) : UnivariateConfig k where
   low := @Finset.filter (Fin k × Fin k)
     (fun pq ↦ pq.1 ≤ pq.2 ∧ ({pq.1.1, pq.2.1} : Set ℕ) ∈ minSolSet1 P)
@@ -331,6 +333,7 @@ theorem mem_configOf_stars_iff {k : ℕ} {P : TLDE1 k} {p : Fin k} :
 
 /-- Configuration cell $U_C \subseteq \mathbb{Z}^{k+1}$ of holonomic TLDEs with
 configuration `C`. -/
+@[expose]
 def configCell (k : ℕ) (C : UnivariateConfig k) : Set (TLDE1 k) :=
   {P | IsHolonomic1 P ∧ configOf P = C}
 
@@ -344,7 +347,7 @@ theorem pairwiseDisjoint_configCell (k : ℕ) :
     Pairwise fun C₁ C₂ : UnivariateConfig k ↦ Disjoint (configCell k C₁) (configCell k C₂) :=
   fun _ _ hne ↦ Set.disjoint_left.mpr fun _ h1 h2 ↦ hne (h1.2.symm.trans h2.2)
 
-/-- Theorem `\label{complete}` (partition): `{configCell k C}` partitions `(singSet1 k)ᶜ`. -/
+/-- Theorem 3.9 (partition): `{configCell k C}` partitions `(singSet1 k)ᶜ`. -/
 theorem iUnion_configCell_eq_compl_singSet1 (k : ℕ) :
     ⋃ C : UnivariateConfig k, configCell k C = (singSet1 k)ᶜ := by
   ext P
@@ -353,6 +356,7 @@ theorem iUnion_configCell_eq_compl_singSet1 (k : ℕ) :
   exact ⟨fun ⟨_, hhol, _⟩ ↦ hhol, fun hhol ↦ ⟨configOf P, hhol, rfl⟩⟩
 
 /-- Canonical generic configuration $C_0 = \{\{i, \star\} \mid 0 \le i < k\}$. -/
+@[expose]
 def canonicalConfig (k : ℕ) : UnivariateConfig k := ⟨∅, Finset.univ⟩
 
 /-- `(canonicalConfig k).low = ∅`. -/
@@ -377,6 +381,7 @@ private theorem diffAffineMap_apply {k : ℕ} (j l : Fin (k + 1)) (c : ℤ) (x :
     diffAffineMap j l c x = x j - x l - (c : ℝ) := rfl
 
 /-- Real convex polyhedron cut out by integer difference constraints `x j - x l ≤ c`. -/
+@[expose]
 def diffPolyhedronReal (k : ℕ) (I : Finset (Fin (k + 1) × Fin (k + 1) × ℤ)) :
     Set (Fin (k + 1) → ℝ) :=
   {x | ∀ c ∈ I, x c.1 - x c.2.1 ≤ (c.2.2 : ℝ)}
@@ -536,7 +541,7 @@ private theorem config_eq_branchConfig {k : ℕ} {b : BranchIdx k} (hb : isValid
       Finset.mem_univ, true_and, hcmp_eq (Fin.last k) pq.castSucc, Fin.val_last,
       Fin.val_castSucc, hpq]
 
-/-- Theorem `\label{complete}` (polyhedral decomposition): every `configCell k C` is the integer
+/-- Theorem 3.9 (polyhedral decomposition): every `configCell k C` is the integer
 trace of a finite union of `TauCeti.IsConvexPolyhedron`s defined by `x j - x l ≤ c`. -/
 theorem configCell_eq_iUnion_diffPolyhedron (k : ℕ) (C : UnivariateConfig k) :
     ∃ ℐ : Finset (Finset (Fin (k + 1) × Fin (k + 1) × ℤ)),
@@ -577,6 +582,7 @@ theorem configCell_eq_iUnion_diffPolyhedron (k : ℕ) (C : UnivariateConfig k) :
 
 /-- The decreasing polyhedral cone
 `{x : Fin (k + 1) → ℝ | ∀ i : Fin k, x i.succ ≤ x i.castSucc}`. -/
+@[expose]
 def decreasingConeReal (k : ℕ) : Set (Fin (k + 1) → ℝ) :=
   {x | ∀ i : Fin k, x i.succ ≤ x i.castSucc}
 
@@ -611,7 +617,7 @@ theorem interior_decreasingConeReal_nonempty (k : ℕ) :
     interior_maximal hU_sub hU_open fun i ↦ ?_⟩
   simp only [Fin.val_succ, Fin.val_castSucc, Nat.cast_add, Nat.cast_one]; linarith
 
-/-- Theorem `\label{complete}` (full dimension): `decreasingConeReal k` has full affine dimension
+/-- Theorem 3.9 (full dimension): `decreasingConeReal k` has full affine dimension
 `k + 1`. -/
 theorem finrank_affineSpan_decreasingConeReal (k : ℕ) :
     Module.finrank ℝ (affineSpan ℝ (decreasingConeReal k)).direction = k + 1 := by
@@ -651,7 +657,7 @@ theorem evalA1_of_antitone {k : ℕ} {P : TLDE1 k} (hanti : Antitone P) (α : Fi
   have := hanti (Fin.le_iff_val_le_val.mpr hi₁); have := hanti (Fin.le_iff_val_le_val.mpr hi₂)
   exact h12 (Fin.ext (by omega))
 
-/-- Equation `\eqref{3}` in Theorem `\label{complete}`: if `a₀ ≥ a₁ ≥ ⋯ ≥ a_k`, then for each
+/-- Eq. (11) in Theorem 3.9: if `a₀ ≥ a₁ ≥ ⋯ ≥ a_k`, then for each
 `j < k`, `q_j = (a_j - a_k + k).toNat ≥ k` and `{j, q_j} ∈ minSolSet1 P`. -/
 theorem mem_minSolSet1_of_antitone {k : ℕ} {P : TLDE1 k}
     (h : ∀ i : Fin k, P i.succ ≤ P i.castSucc) (j : Fin k) :
@@ -670,7 +676,7 @@ theorem mem_minSolSet1_of_antitone {k : ℕ} {P : TLDE1 k}
     simp only [Fin.val_castSucc, Fin.val_last] at hj hk
     rw [evalA1_eq_add_sub_of_ge P hkq, hj, hk]; omega
 
-/-- Theorem `\label{complete}`: every integer point `P` with `a₀ > a₁ > ⋯ > a_k` lies in
+/-- Theorem 3.9: every integer point `P` with `a₀ > a₁ > ⋯ > a_k` lies in
 `configCell k (canonicalConfig k)`. -/
 theorem mem_configCell_canonicalConfig_of_strictAnti {k : ℕ} {P : TLDE1 k}
     (h : ∀ i : Fin k, P i.succ < P i.castSucc) : P ∈ configCell k (canonicalConfig k) := by
@@ -693,7 +699,7 @@ theorem mem_configCell_canonicalConfig_of_strictAnti {k : ℕ} {P : TLDE1 k}
   · simp only [mem_configOf_stars_iff, canonicalConfig_stars, Finset.mem_univ, iff_true]
     exact ⟨_, (mem_minSolSet1_of_antitone hle pq).1, (mem_minSolSet1_of_antitone hle pq).2⟩
 
-/-- Theorem `\label{complete}` (full dimension of $U_{C_0}$): the real embedding of
+/-- Theorem 3.9 (full dimension of $U_{C_0}$): the real embedding of
 `configCell k (canonicalConfig k)` in `ℝ^{k+1}` has full affine dimension `k + 1`. -/
 theorem finrank_affineSpan_configCell_canonicalConfig (k : ℕ) :
     Module.finrank ℝ
@@ -730,7 +736,7 @@ theorem finrank_affineSpan_configCell_canonicalConfig (k : ℕ) :
     exact Submodule.sum_mem _ fun m _ ↦ Submodule.smul_mem _ _ (hbasis m)
   rw [hdir_top, finrank_top, Module.finrank_pi]; simp
 
-/-- Theorem `\label{complete}` (codimension ≥ 1): if `C.low.Nonempty`, then `configCell k C` is
+/-- Theorem 3.9 (codimension ≥ 1): if `C.low.Nonempty`, then `configCell k C` is
 contained in a finite union of proper affine hyperplanes `{P | P i₁ - P i₂ = c}` (`i₁ ≠ i₂`). -/
 theorem configCell_subset_iUnion_hyperplanes_of_low_nonempty {k : ℕ} {C : UnivariateConfig k}
     (hne : C.low.Nonempty) :
@@ -758,11 +764,11 @@ theorem configCell_subset_iUnion_hyperplanes_of_low_nonempty {k : ℕ} {C : Univ
 
 end ConfigurationsAndPolyhedra
 
-/-! ### Regularity and the tropical discriminant (Proposition `\label{p:Pregn=1}`) -/
+/-! ### Regularity and the tropical discriminant (Proposition 3.13) -/
 
 section RegularityAndDiscriminant
 
-/-- Proposition `\label{p:Pregn=1}`: `P` is regular iff every minimal solution has the form
+/-- Proposition 3.13: `P` is regular iff every minimal solution has the form
 `{p, q}` with `p < k ≤ q`. -/
 theorem isRegular1_iff_minSolSet1 {k : ℕ} {P : TLDE1 k} :
     IsRegular1 P ↔ ∀ S ∈ minSolSet1 P, ∃ p q : ℕ, p < k ∧ k ≤ q ∧ S = {p, q} := by
@@ -816,7 +822,8 @@ theorem ncard_minSolSet1_le_of_isRegular1 {k : ℕ} {P : TLDE1 k} (hreg : IsRegu
     _ = k := by simp
 
 /-- The tropical discriminant $\Delta(k) \cap \mathbb{Z}^{k+1}$
-(Remark `\label{rem:trop_disc_n=1}`). -/
+(Remark 3.14). -/
+@[expose]
 def tropicalDiscriminant1 (k : ℕ) : Set (TLDE1 k) :=
   (⋃ j : Fin (k + 1), {P : TLDE1 k | IsInHyperplaneA1 P j.1}) ∪
     {P : TLDE1 k | WeaklyVanishes (Finset.univ : Finset (Fin k))
@@ -835,7 +842,7 @@ theorem mem_tropicalDiscriminant1_iff {k : ℕ} {P : TLDE1 k} :
   · exact ⟨p, q, hlt, heq⟩
   · exact ⟨q, p, hgt, heq.symm⟩
 
-/-- Remark `\label{rem:trop_disc_n=1}`: `P` is not regular iff `P ∈ tropicalDiscriminant1 k`. -/
+/-- Remark 3.14: `P` is not regular iff `P ∈ tropicalDiscriminant1 k`. -/
 theorem not_isRegular1_iff_mem_tropicalDiscriminant1 {k : ℕ} {P : TLDE1 k} :
     ¬ IsRegular1 P ↔ P ∈ tropicalDiscriminant1 k := by
   rw [isRegular1_iff, mem_tropicalDiscriminant1_iff, not_and_or, not_forall]

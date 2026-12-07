@@ -18,7 +18,7 @@ import PaperLib.Analysis.NormedSpace.Smoothness
 /-!
 # Zero Containment in the Numerical Range of Antilinear Operators
 
-This module formalizes Theorem 5.6 (`\label{T5.4}` in source) of Damian Kołaczek and Vladimir
+This module formalizes Theorem 5.6 (`main.tex:601-605`) of Damian Kołaczek and Vladimir
 Müller, *Real linear operators and numerical ranges* (`arXiv:2508.04347v1`): every continuous
 antilinear operator `A : X →L⋆[ℂ] X` on a complex Banach space `X` of rank at least `2` satisfies
 `0 ∈ W(A)` (and more locally, every finite-dimensional subspace `M₀ ≤ X` of rank at least `2`
@@ -36,11 +36,10 @@ admits `(m, x^*) ∈ Π(X)` with `m ∈ M₀ ⊔ span ℂ (A '' M₀)` and `x^*(
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2508.04347v1`, Section 5, Theorem 5.6 /
-  `\label{T5.4}`).
+* `main.tex` (`arXiv:2508.04347v1`, Section 5, Theorem 5.6, `main.tex:601-605`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2508_04347
 
@@ -937,7 +936,7 @@ end Helpers
 
 section AntilinearZero
 
-/-- **Theorem 5.6** (`\label{T5.4}` in source, localized form): given a continuous antilinear
+/-- **Theorem 5.6** (`main.tex:601-605`, localized form): given a continuous antilinear
 operator `A : X →L⋆[ℂ] X` on a complex Banach space `X` and a finite-dimensional submodule
 `M₀ ≤ X` of rank at least `2`, there exists `(m, x^*) ∈ Π(X)` with `m ∈ M₀ ⊔ span ℂ (A '' M₀)`
 and `x^*(A m) = 0`. -/
@@ -988,7 +987,7 @@ theorem exists_spatialPair_antilinear_eq_zero {X : Type*} [NormedAddCommGroup X]
     rw [hscaled, mul_eq_zero, Complex.ofReal_eq_zero, inv_eq_zero] at hzero
     exact hzero.resolve_left hC_pos.ne'
 
-/-- **Theorem 5.6** (`\label{T5.4}` in source): if `X` is a complex Banach space of rank at
+/-- **Theorem 5.6** (`main.tex:601-605`): if `X` is a complex Banach space of rank at
 least `2` and `A : X →L⋆[ℂ] X` is a continuous antilinear operator, then `0 ∈ W(A)`. -/
 theorem zero_mem_banachNumericalRange_antilinear {X : Type*} [NormedAddCommGroup X]
     [NormedSpace ℂ X] (hdim : 2 ≤ Module.rank ℂ X) (A : X →L⋆[ℂ] X) :

@@ -1,5 +1,7 @@
 # More is Less: Adding Polynomials for Faster Explanations in NLSAT
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Valentin Promies, Jasper Nalbach, Erika Ábrahám, and Paul Wagner, *More is Less: Adding Polynomials for Faster Explanations in NLSAT* (`arXiv:2512.14269`).
 
 All definitions, algorithms, correctness and termination theorems, sharpness counterexamples, approximation variants, and concrete non-degenerate witnesses are formalized in `namespace Papers.arxiv_2512_14269` and proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) on top of `Mathlib` and `TauCeti` semialgebraic/CAD carriers.
@@ -9,7 +11,7 @@ All definitions, algorithms, correctness and termination theorems, sharpness cou
 - **Title**: *More is Less: Adding Polynomials for Faster Explanations in NLSAT*
 - **Author(s)**: Valentin Promies, Jasper Nalbach, Erika Ábrahám, Paul Wagner
 - **Copyright**: Copyright © 2025 Valentin Promies, Jasper Nalbach, Erika Ábrahám, Paul Wagner (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.14269 (`arXiv:2512.14269`)
+- **Source**: https://arxiv.org/abs/2512.14269 (`arXiv:2512.14269v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

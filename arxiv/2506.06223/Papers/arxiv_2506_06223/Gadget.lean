@@ -137,14 +137,14 @@ noncomputable def gadgetArena {V : Type*} (G : StochasticArena V) (p : V → ℕ
         | .hat _ => Owner.rand
         | .win => Owner.rand
         | .lose => Owner.rand
-      edge := fun
+      edges := {e | match e.1, e.2 with
         | .bar u, .hat v => G.edge u v
         | .hat v, .bar w => v = w
         | .hat v, .win => Even (p v)
         | .hat v, .lose => Odd (p v)
         | .win, .win => True
         | .lose, .lose => True
-        | _, _ => False
+        | _, _ => False}
       trans := fun
         | .bar u => (G.trans u).map GadgetVertex.hat
         | .hat v =>
@@ -176,19 +176,19 @@ noncomputable def gadgetArena {V : Type*} (G : StochasticArena V) (p : V → ℕ
                 exact ⟨w, (PMF.mem_support_iff _ _).mpr hw, rfl⟩
             exact (G.edge_iff_rand u hx w).trans hmem.symm
           | bar w =>
-            simp only [false_iff, not_not]
+            simp only [Set.mem_ofPred_eq, false_iff, not_not]
             by_contra hne
             obtain ⟨z, _, heq⟩ :=
               (PMF.mem_support_map_iff ..).mp ((PMF.mem_support_iff _ _).mpr hne)
             cases heq
           | win =>
-            simp only [false_iff, not_not]
+            simp only [Set.mem_ofPred_eq, false_iff, not_not]
             by_contra hne
             obtain ⟨z, _, heq⟩ :=
               (PMF.mem_support_map_iff ..).mp ((PMF.mem_support_iff _ _).mpr hne)
             cases heq
           | lose =>
-            simp only [false_iff, not_not]
+            simp only [Set.mem_ofPred_eq, false_iff, not_not]
             by_contra hne
             obtain ⟨z, _, heq⟩ :=
               (PMF.mem_support_map_iff ..).mp ((PMF.mem_support_iff _ _).mpr hne)
@@ -269,10 +269,10 @@ noncomputable def liftPureEve {V : Type*} (G : StochasticArena V) (p : V → ℕ
       valid := fun v hv => by
         have hvalid := σ'.valid (.bar v) hv
         cases hnext : σ'.next (.bar v) hv with
-        | hat w => simpa [hnext, gadgetArena] using hvalid
-        | bar _ => simp [hnext, gadgetArena] at hvalid
-        | win => simp [hnext, gadgetArena] at hvalid
-        | lose => simp [hnext, gadgetArena] at hvalid }
+        | hat w => simpa [hnext, gadgetArena, StochasticArena.edge_iff] using hvalid
+        | bar _ => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+        | win => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+        | lose => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid }
   left_inv σ := by
     ext v hv
     rfl
@@ -283,9 +283,9 @@ noncomputable def liftPureEve {V : Type*} (G : StochasticArena V) (p : V → ℕ
       have hvalid := σ'.valid (.bar v) hx
       cases hnext : σ'.next (.bar v) hx with
       | hat w => simp [hnext]
-      | bar _ => simp [hnext, gadgetArena] at hvalid
-      | win => simp [hnext, gadgetArena] at hvalid
-      | lose => simp [hnext, gadgetArena] at hvalid
+      | bar _ => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+      | win => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+      | lose => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
     | hat _ => cases hx
     | win => cases hx
     | lose => cases hx
@@ -315,10 +315,10 @@ noncomputable def liftPureAdam {V : Type*} (G : StochasticArena V) (p : V → �
       valid := fun v hv => by
         have hvalid := γ'.valid (.bar v) hv
         cases hnext : γ'.next (.bar v) hv with
-        | hat w => simpa [hnext, gadgetArena] using hvalid
-        | bar _ => simp [hnext, gadgetArena] at hvalid
-        | win => simp [hnext, gadgetArena] at hvalid
-        | lose => simp [hnext, gadgetArena] at hvalid }
+        | hat w => simpa [hnext, gadgetArena, StochasticArena.edge_iff] using hvalid
+        | bar _ => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+        | win => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+        | lose => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid }
   left_inv γ := by
     ext v hv
     rfl
@@ -329,9 +329,9 @@ noncomputable def liftPureAdam {V : Type*} (G : StochasticArena V) (p : V → �
       have hvalid := γ'.valid (.bar v) hx
       cases hnext : γ'.next (.bar v) hx with
       | hat w => simp [hnext]
-      | bar _ => simp [hnext, gadgetArena] at hvalid
-      | win => simp [hnext, gadgetArena] at hvalid
-      | lose => simp [hnext, gadgetArena] at hvalid
+      | bar _ => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+      | win => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
+      | lose => simp [hnext, gadgetArena, StochasticArena.edge_iff] at hvalid
     | hat _ => cases hx
     | win => cases hx
     | lose => cases hx
@@ -350,7 +350,8 @@ theorem gadgetMC_eq {V : Type*} (G : StochasticArena V) (p : V → ℕ)
     gadgetMC G p α hα0 hα1 σ γ =
       inducedMC (gadgetArena G p α hα0 hα1)
         (liftPureEve G p α hα0 hα1 σ) (liftPureAdam G p α hα0 hα1 γ) := by
-  rfl
+  unfold gadgetMC
+  exact show inducedMC (gadgetArena G p α hα0 hα1) _ _ = _ from rfl
 
 section GadgetMCTransitions
 
@@ -585,8 +586,9 @@ theorem le_deltaMin {V : Type*} [Fintype V] (G : StochasticArena V) {c : ℝ}
   dsimp only
   split_ifs with h
   · refine Finset.le_inf' h _ fun e he => ?_
-    have hm := Finset.mem_filter.mp he
-    exact hpos e.1 e.2 hm.2.1 hm.2.2
+    have hm : G.owner e.1 = Owner.rand ∧ 0 < randProb G e.1 e.2 :=
+      (Finset.mem_filter.mp he).2
+    exact hpos e.1 e.2 hm.1 hm.2
   · exact hc1
 
 theorem deltaMin_le_randProb {V : Type*} [Fintype V] (G : StochasticArena V) {u w : V}

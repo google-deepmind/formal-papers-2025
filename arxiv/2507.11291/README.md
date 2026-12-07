@@ -1,16 +1,18 @@
-# Permutation patterns in streams (`arXiv:2507.11291v1`)
+# Permutation patterns in streams (`arXiv:2507.11291v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Permutation patterns in streams*
 - **Author(s)**: Benjamin Aram Berendsohn
-- **Source**: https://arxiv.org/abs/2507.11291v1
+- **Source**: https://arxiv.org/abs/2507.11291v2
 - **Source Paper License**: CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/)
 - **Copyright**: Copyright © 2025 Benjamin Aram Berendsohn (retained under CC-BY-4.0).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source work. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 Lean 4 (`v4.36.0`) formalization of Benjamin Aram Berendsohn, *Permutation patterns in streams*
-(`arXiv:2507.11291v1`). Every theorem, lemma, proposition, observation, algorithm, and invariant in
+(`arXiv:2507.11291v2`). Every theorem, lemma, proposition, observation, algorithm, and invariant in
 the manuscript is formally verified without `sorry`, using only standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), and the Section 6 open conjecture (Conjecture 6.1) is stated
 strictly as a `Prop` definition (`Papers.arxiv_2507_11291.sizeThreeSpaceConjecture`).
@@ -20,12 +22,12 @@ strictly as a `Prop` definition (`Papers.arxiv_2507_11291.sizeThreeSpaceConjectu
 - **Title**: *Permutation patterns in streams*
 - **Source Paper Author(s)**: Benjamin Aram Berendsohn
 - **Source Paper Copyright**: Copyright © 2025 Benjamin Aram Berendsohn (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.11291v1 (`arXiv:2507.11291v1`)
+- **Source**: https://arxiv.org/abs/2507.11291v2 (`arXiv:2507.11291v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC-BY-4.0`, https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Formalization Author(s)**: Google DeepMind
 - **Formalization Code License**: Apache License 2.0 (`Apache-2.0`, https://www.apache.org/licenses/LICENSE-2.0)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode, and Section 7 of Apache-2.0).
-- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2507.11291v1`. No endorsement by or affiliation with the original author or copyright holder is implied.
+- **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from `arXiv:2507.11291v2`. No endorsement by or affiliation with the original author or copyright holder is implied.
 
 ## Upstream Libraries Reused
 
@@ -63,9 +65,9 @@ All declarations live in `namespace Papers.arxiv_2507_11291` and are re-exported
 
 ## Paper-to-Lean Statement Map
 
-Every claim in `arXiv:2507.11291v1` maps 1:1 to a declaration in `namespace Papers.arxiv_2507_11291`:
+Every claim in `arXiv:2507.11291v2` maps 1:1 to a declaration in `namespace Papers.arxiv_2507_11291`:
 
-| Paper Item (`arXiv:2507.11291v1`) | Lean Declaration (`Papers.arxiv_2507_11291.*`) |
+| Paper Item (`arXiv:2507.11291v2`) | Lean Declaration (`Papers.arxiv_2507_11291.*`) |
 |---|---|
 | Theorem 1.1 (Section 1) | `theorem_lb_easy`, `theorem_lb_easy_real`, `theorem_lb_easy_seq`, `theorem_lb_easy_seq_real` |
 | Theorem 1.2 (Section 1) | `theorem_compl_mon`, `theorem_compl_mon_real` |
@@ -95,7 +97,7 @@ Every claim in `arXiv:2507.11291v1` maps 1:1 to a declaration in `namespace Pape
 
 ## Formalization Notes
 
-During formalization of `arXiv:2507.11291v1`, four boundary or polarity subtleties in the source
+During formalization of `arXiv:2507.11291v2`, four boundary or polarity subtleties in the source
 statements were identified, verified with compiling witnesses under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`), and addressed with exact repaired statements so that every
 downstream theorem holds unconditionally:

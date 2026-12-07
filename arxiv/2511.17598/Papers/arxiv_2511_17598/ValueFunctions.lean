@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zhizuo Chen, Theodore T. Allen,
    "Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement
-   Learning", arXiv:2511.17598 (v1), https://arxiv.org/abs/2511.17598. Original paper copyright
+   Learning", arXiv:2511.17598 (v2), https://arxiv.org/abs/2511.17598. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -22,7 +22,7 @@ import Mathlib.Topology.Algebra.InfiniteSum.Real
 
 This module formalizes Section 2.1 of Zhizuo Chen and Theodore T. Allen,
 *Non-stationary and Varying-discounting Markov Decision Processes for Reinforcement Learning*
-(`arXiv:2511.17598v1`), in Lean with standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2511.17598v2`), in Lean with standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 1. **Value functions and expected immediate rewards**: `stateValue` ($V^\pi_t(s)$),
@@ -66,7 +66,7 @@ This module formalizes Section 2.1 of Zhizuo Chen and Theodore T. Allen,
 
 ## Source correspondence
 
-* `NVMDP.tex` (`arXiv:2511.17598v1`):
+* `NVMDP.tex` (`arXiv:2511.17598v2`):
   * `\label{sec:nvmdp-fda}`: section overview and value function definitions.
   * `\label{sv-nvmdp}`, `\label{adv-nvmdp}`: `stateValue`, `actionValue`,
     `advantage`.

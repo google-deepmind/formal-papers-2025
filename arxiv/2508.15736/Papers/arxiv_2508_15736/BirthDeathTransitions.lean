@@ -18,7 +18,7 @@ public import Papers.arxiv_2508_15736.BirthDeath
 
 Formalization of Definition 3.1, Lemma 3.2, Theorem 3.5, and Lemma 3.3 (Equations `(1)`–`(5)`)
 of Chong Zheng, *Connecting Discrete Morse Functions via Birth-Death Transitions*
-(`arXiv:2508.15736v1`).
+(`arXiv:2508.15736v2`).
 
 As logged in `README.md#formalization-notes`, under the sharp single-pair hypothesis
 `V₁ = insert p V₂`

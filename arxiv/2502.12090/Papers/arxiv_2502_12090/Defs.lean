@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shohei Satake, "On cyclotomic
-   nearly-doubly-regular tournaments", arXiv:2502.12090v1, https://arxiv.org/abs/2502.12090v1.
+   nearly-doubly-regular tournaments", arXiv:2502.12090v2, https://arxiv.org/abs/2502.12090v2.
    Original paper copyright (c) 2025 Shohei Satake, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 # Definitions and Preliminaries for Cyclotomic Nearly-Doubly-Regular Tournaments
 
 This module formalizes the foundational definitions and basic properties from Sections 1 and 2 of
-Shohei Satake, *On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v1`):
+Shohei Satake, *On cyclotomic nearly-doubly-regular tournaments* (`arXiv:2502.12090v2`):
 
 1. **Tournament regularity classes** (`main.tex:48-53`):
    - `IsRegularTournament`: regular tournament of odd order $n$ with out-degree $(n - 1) / 2$ at

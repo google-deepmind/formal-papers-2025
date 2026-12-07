@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Bijan Bagchi and Sauvik Sen, "Painlevé-Gullstrand coordinates for Kiselev black holes",
-arXiv:2510.07263v1, https://arxiv.org/abs/2510.07263
+arXiv:2510.07263v2, https://arxiv.org/abs/2510.07263
 (J. Theor. Exp. Appl. Phys. 2(3), 01-14, 2026).
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -36,7 +36,7 @@ import Mathlib.Tactic.Ring
 # Charged Kiselev Black Holes in Painlevé–Gullstrand Coordinates: Radiation Sector
 
 Formalization of Subsection 2.1 of Bijan Bagchi and Sauvik Sen,
-*"Painlevé-Gullstrand coordinates for Kiselev black holes"* (`arXiv:2510.07263v1`), covering the
+*"Painlevé-Gullstrand coordinates for Kiselev black holes"* (`arXiv:2510.07263v2`), covering the
 radiation-dominated ($\omega = 1/3$) electrically charged Kiselev black hole in both conventional
 and modified Painlevé–Gullstrand coordinates and connecting it to the general ADM /
 Painlevé–Gullstrand metric geometry in `Papers.«arxiv-2510.07263».PainleveGullstrand`.
@@ -100,7 +100,7 @@ Painlevé–Gullstrand metric geometry in `Papers.«arxiv-2510.07263».PainleveG
     `kiselevRadHorizon_benchmark_zero`, `kiselevRadHorizon_benchmark_half`,
     `kiselevRadModShift_peak_benchmark_zero`, `kiselevRadModShift_peak_benchmark_half`:
     exact benchmark evaluations at $M = 1$, $Q = 3/4$, $\alpha \in \{0, 1/2\}$.
-- **Horizon reality condition discrepancy (`arXiv:2510.07263v1`, Subsection 2.1, line 168)**:
+- **Horizon reality condition discrepancy (`arXiv:2510.07263v2`, Subsection 2.1, line 168)**:
   - `exists_pos_kiselevRadLapse_eq_zero_iff`, `erratum_horizon_reality_counterexample_abs`,
     `erratum_horizon_reality_counterexample_abs_pos_charge`,
     `erratum_horizon_reality_counterexample_mass`,

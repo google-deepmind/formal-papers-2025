@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jifeng Ge, Juan Zhang, "Three-precision
    iterative refinement with parameter regularization and prediction for solving large sparse
-   linear systems", arXiv:2501.04229, https://arxiv.org/abs/2501.04229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   linear systems", arXiv:2501.04229v5, https://arxiv.org/abs/2501.04229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -18,15 +18,15 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.SingularValues
 
 /-!
-# Regularization Analysis and Precision Monotonicity for GADI-IR (`arXiv:2501.04229`)
+# Regularization Analysis and Precision Monotonicity for GADI-IR (`arXiv:2501.04229v5`)
 
 Formalizes Sections 3.1–3.2 of Jifeng Ge and Juan Zhang, *Three-Precision Iterative Refinement
 with Parameter Regularization and Prediction for Solving Large Sparse Linear Systems*
-(`arXiv:2501.04229`, `docsiamart.tex`, lines 961–1103): singular
+(`arXiv:2501.04229v5`, `docsiamart.tex`, lines 961–1103): singular
 values and Euclidean condition numbers of regularized positive-semidefinite matrices
 $\alpha I + U$, the PSD formula for $\hat{\kappa}(H, S)$, the unconditional limit
 $\lim_{\alpha \to \infty} \hat{\kappa} = 4$, monotonicity of $\alpha_B$ in $(u_r, u_f)$, and
-counterexamples documenting Erratum 6.
+counterexamples documenting Note 6.
 
 ## Main declarations
 
@@ -50,6 +50,7 @@ counterexamples documenting Erratum 6.
   factor as a function of precisions `(u_r, u_f)` and its monotone increase in both arguments.
 * `Papers.arxiv_2501_04229.not_eq_l2CondNumber_smul_one_add_skewHermitian_fin_three`,
   `Papers.arxiv_2501_04229.not_eq_l2CondNumber_smul_one_add_indefinite_fin_two`,
+  `Papers.arxiv_2501_04229.not_eq_l2CondNumber_smul_one_add_indefinite_nonsingular_fin_two`,
   `Papers.arxiv_2501_04229.not_antitone_gadiHatKappa_one`,
   `Papers.arxiv_2501_04229.not_antitone_gadiAlphaBPrecision_alpha_one`: explicit counterexamples
   to the unstated PSD hypothesis in (3.2) and the claimed `α`-antitonicity of `gadiHatKappa` and
@@ -70,16 +71,19 @@ counterexamples documenting Erratum 6.
 
 ## Formalization Notes
 
-* **Erratum 6** (`docsiamart.tex`, Section 3.1–3.2, `lines 982–984`, `1001`, `1007–1008`, and
-  `1076–1092`):
+* **Note 6** (`docsiamart.tex`, Section 3.1–3.2, `lines 982–984`, `1001`, `1007–1008`, `1065`,
+  and `1076–1092`):
   1. Equations (3.2) and (3.3) state `κ₂(αI + U) = (α + σ_max(U)) / (α + σ_min(U))` without
      requiring `U` to be Hermitian positive semidefinite. For skew-Hermitian accretive matrices
      (`Uᴴ = -U`) on `Fin 3`, `(1 + U).l2CondNumber = √5 ≠ 3`
      (`not_eq_l2CondNumber_smul_one_add_skewHermitian_fin_three`), and for indefinite real
-     symmetric matrices on `Fin 2`, `1 + U` can be singular (`(1 + U).l2CondNumber = 0 ≠ 1`,
-     `not_eq_l2CondNumber_smul_one_add_indefinite_fin_two`).
+     symmetric matrices on `Fin 2`, `1 + U` can be singular
+     (`not_eq_l2CondNumber_smul_one_add_indefinite_fin_two`) or nonsingular with
+     `(1 + U).l2CondNumber = 4 ≠ 4 / 3`
+     (`not_eq_l2CondNumber_smul_one_add_indefinite_nonsingular_fin_two`).
   2. Line 1001 in the derivation of (3.3) omits a factor of `2` on the `+ α^2` term (restored as
-     `4 α^2` in line 1003).
+     `4 α^2` in line 1003), and line 1065 omits `γ` on the second line of (3.5) (present in line
+     1063 and Theorem 2.6).
   3. Lines 1007–1008 claim that `gadiHatKappa` is monotonically decreasing in `α` (inherited in
      lines 1076–1092 for `f(α, u_r, u_f)`). Even for positive-definite `M = N = 1`, `gadiHatKappa`
      increases from `3 / 2` at `α = 1` to `20 / 9` at `α = 2`
@@ -664,9 +668,9 @@ theorem div_norm_residual_gadiIR_le_precision
 
 end PrecisionMonotonicity
 
-/-! ### Erratum 6 Counterexamples -/
+/-! ### Note 6 Counterexamples -/
 
-section Erratum6Counterexamples
+section Note6Counterexamples
 
 private lemma singularValues_eq_of_conjTranspose_mul_self_diagonal {n : ℕ}
     (M : Matrix (Fin n) (Fin n) ℝ) (d : Fin n → ℝ) (hd_anti : Antitone d)
@@ -684,7 +688,7 @@ private lemma singularValues_eq_of_conjTranspose_mul_self_diagonal {n : ℕ}
   exact (toEuclideanLin M).sq_singularValues_eq_of_adjoint_comp_self_eigenbasis e hd_anti
     (fun i ↦ by simpa only [RCLike.ofReal_real_eq_id, id_eq] using hgram i) k
 
-/-- **Erratum 6 counterexample (skew-Hermitian accretive matrix on `Fin 3`)**: the matrix
+/-- **Note 6 counterexample (skew-Hermitian accretive matrix on `Fin 3`)**: the matrix
 `U = Matrix.of ![![0, -2, 0], ![2, 0, 0], ![0, 0, 0]]` satisfies `Uᴴ = -U` and `U.IsAccretive`,
 yet at `α = 1`, `((1 : ℝ) • 1 + U).l2CondNumber = Real.sqrt 5 ≠ 3 =
 (1 + σ_0(U)) / (1 + σ_2(U))`. -/
@@ -763,18 +767,17 @@ theorem not_eq_l2CondNumber_smul_one_add_skewHermitian_fin_three :
     norm_num at hsq
   exact ⟨hU_skew, hU_acc, hcond, hrhs, by rw [hcond, hrhs]; exact hne⟩
 
-/-- **Erratum 6 counterexample (indefinite symmetric matrix on `Fin 2`)**: the matrix
-`U = diagonal ![1, -1]` is symmetric with `U.l2CondNumber = 1`, yet at `α = 1`, `1 + U` is singular
-so `((1 : ℝ) • 1 + U).l2CondNumber = 0 ≠ 1 = (1 + σ_0(U)) / (1 + σ_1(U))`. -/
+/-- **Note 6 counterexample (singular shift of indefinite symmetric matrix on `Fin 2`)**: the
+matrix `U = diagonal ![1, -1]` is symmetric and invertible with `U.l2CondNumber = 1`, yet at
+`α = 1`, `(1 : ℝ) • 1 + U` is singular (`¬ IsUnit ((1 : ℝ) • 1 + U)` and smallest singular value
+`0`), whereas `(1 + σ_0(U)) / (1 + σ_1(U)) = 1`. -/
 theorem not_eq_l2CondNumber_smul_one_add_indefinite_fin_two :
     let U : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![1, -1]
-    U.IsSymm ∧ U.l2CondNumber = 1 ∧
-      ((1 : ℝ) • 1 + U).l2CondNumber = 0 ∧
+    U.IsSymm ∧ IsUnit U ∧ U.l2CondNumber = 1 ∧
+      ¬ IsUnit ((1 : ℝ) • 1 + U) ∧
+      (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues 1 = 0 ∧
       (1 + (toEuclideanLin U).singularValues 0) /
-        (1 + (toEuclideanLin U).singularValues 1) = 1 ∧
-      ((1 : ℝ) • 1 + U).l2CondNumber ≠
-        (1 + (toEuclideanLin U).singularValues 0) /
-          (1 + (toEuclideanLin U).singularValues 1) := by
+        (1 + (toEuclideanLin U).singularValues 1) = 1 := by
   dsimp only
   set U : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![1, -1]
   have hU_symm : U.IsSymm := diagonal_transpose _
@@ -784,6 +787,7 @@ theorem not_eq_l2CondNumber_smul_one_add_indefinite_fin_two :
       fin_cases i <;> simp
     rw [h1]
     exact diagonal_one
+  have hU_unit : IsUnit U := isUnit_iff_exists_inv.mpr ⟨U, hU_sq⟩
   have hU_inv : U⁻¹ = U := Matrix.inv_eq_right_inv hU_sq
   have hU_norm : ‖U‖ = 1 := by
     rw [l2_opNorm_diagonal]
@@ -807,19 +811,120 @@ theorem not_eq_l2CondNumber_smul_one_add_indefinite_fin_two :
     have hnn := (toEuclideanLin U).singularValues_nonneg 1
     change (toEuclideanLin U).singularValues 1 ^ 2 = 1 at hsq
     nlinarith
+  have hshift_eq : (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + U = diagonal ![2, 0] := by
+    rw [one_smul]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [U]; norm_num
   have hdet0 : ((1 : ℝ) • 1 + U).det = 0 := by
-    rw [one_smul, show (1 : Matrix (Fin 2) (Fin 2) ℝ) + U = diagonal ![2, 0] by
-      ext i j; fin_cases i <;> fin_cases j <;> simp [U]; norm_num, det_diagonal, Fin.prod_univ_two]
+    rw [hshift_eq, det_diagonal, Fin.prod_univ_two]
     norm_num
-  have hshift_cond : ((1 : ℝ) • 1 + U).l2CondNumber = 0 :=
-    l2CondNumber_eq_zero_of_det_eq_zero hdet0
+  have hnot_unit : ¬ IsUnit ((1 : ℝ) • 1 + U) := by
+    rw [Matrix.isUnit_iff_isUnit_det, hdet0]
+    exact not_isUnit_zero
+  have hσ_shift1 : (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues 1 = 0 := by
+    have hHH : ((1 : ℝ) • 1 + U)ᴴ * ((1 : ℝ) • 1 + U) = diagonal ![4, 0] := by
+      rw [hshift_eq, conjTranspose_eq_transpose_of_trivial, diagonal_transpose,
+        diagonal_mul_diagonal]
+      congr 1
+      ext i
+      fin_cases i <;> norm_num
+    have hd_anti : Antitone (![4, 0] : Fin 2 → ℝ) := fun i j hij ↦ by
+      fin_cases i <;> fin_cases j <;> simp at hij ⊢
+    have hsq := singularValues_eq_of_conjTranspose_mul_self_diagonal ((1 : ℝ) • 1 + U) ![4, 0]
+      hd_anti hHH 1
+    change (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues 1 ^ 2 = 0 at hsq
+    exact sq_eq_zero_iff.mp hsq
   have hrhs : (1 + (toEuclideanLin U).singularValues 0) /
       (1 + (toEuclideanLin U).singularValues 1) = 1 := by
     rw [hσU0, hσU1]
     norm_num
-  exact ⟨hU_symm, hU_cond, hshift_cond, hrhs, by rw [hshift_cond, hrhs]; norm_num⟩
+  exact ⟨hU_symm, hU_unit, hU_cond, hnot_unit, hσ_shift1, hrhs⟩
 
-/-- **Erratum 6 counterexample (`gadiHatKappa` is not antitone in `α`)**: on
+/-- **Note 6 counterexample (nonsingular indefinite symmetric matrix on `Fin 2`)**: the matrix
+`U = diagonal ![1, -(1 / 2)]` is symmetric and invertible, and at `α = 1`, `(1 : ℝ) • 1 + U =
+diagonal ![2, 1 / 2]` is also invertible with `((1 : ℝ) • 1 + U).l2CondNumber = 4 ≠ 4 / 3 =
+(1 + σ_0(U)) / (1 + σ_1(U))`. -/
+theorem not_eq_l2CondNumber_smul_one_add_indefinite_nonsingular_fin_two :
+    let U : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![1, -(1 / 2 : ℝ)]
+    U.IsSymm ∧ IsUnit U ∧ IsUnit ((1 : ℝ) • 1 + U) ∧
+      ((1 : ℝ) • 1 + U).l2CondNumber = 4 ∧
+      (1 + (toEuclideanLin U).singularValues 0) /
+        (1 + (toEuclideanLin U).singularValues 1) = 4 / 3 ∧
+      ((1 : ℝ) • 1 + U).l2CondNumber ≠
+        (1 + (toEuclideanLin U).singularValues 0) /
+          (1 + (toEuclideanLin U).singularValues 1) := by
+  dsimp only
+  set U : Matrix (Fin 2) (Fin 2) ℝ := diagonal ![1, -(1 / 2 : ℝ)]
+  have hU_symm : U.IsSymm := diagonal_transpose _
+  have hU_unit : IsUnit U := by
+    refine isUnit_iff_exists_inv.mpr ⟨diagonal ![1, -2], ?_⟩
+    rw [diagonal_mul_diagonal]
+    have h1 : (fun i : Fin 2 ↦ (![(1 : ℝ), -(1 / 2)] i) * (![(1 : ℝ), -2] i)) = 1 :=
+      funext fun i ↦ by fin_cases i <;> norm_num
+    rw [h1]
+    exact diagonal_one
+  have hshift_eq : (1 : ℝ) • (1 : Matrix (Fin 2) (Fin 2) ℝ) + U = diagonal ![2, 1 / 2] := by
+    rw [one_smul]
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [U] <;> norm_num
+  have hshift_unit : IsUnit ((1 : ℝ) • 1 + U) := by
+    rw [hshift_eq]
+    refine isUnit_iff_exists_inv.mpr ⟨diagonal ![1 / 2, 2], ?_⟩
+    rw [diagonal_mul_diagonal]
+    have h1 : (fun i : Fin 2 ↦ (![(2 : ℝ), 1 / 2] i) * (![(1 / 2 : ℝ), 2] i)) = 1 :=
+      funext fun i ↦ by fin_cases i <;> norm_num
+    rw [h1]
+    exact diagonal_one
+  have hUU : Uᴴ * U = diagonal ![1, 1 / 4] := by
+    rw [conjTranspose_eq_transpose_of_trivial, hU_symm]
+    dsimp [U]
+    rw [diagonal_mul_diagonal]
+    congr 1
+    ext i
+    fin_cases i <;> norm_num
+  have hdU_anti : Antitone (![1, 1 / 4] : Fin 2 → ℝ) := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp at hij ⊢; norm_num
+  have hσU0 : (toEuclideanLin U).singularValues 0 = 1 := by
+    have hsq := singularValues_eq_of_conjTranspose_mul_self_diagonal U ![1, 1 / 4] hdU_anti hUU 0
+    have hnn := (toEuclideanLin U).singularValues_nonneg 0
+    change (toEuclideanLin U).singularValues 0 ^ 2 = 1 at hsq
+    nlinarith
+  have hσU1 : (toEuclideanLin U).singularValues 1 = 1 / 2 := by
+    have hsq := singularValues_eq_of_conjTranspose_mul_self_diagonal U ![1, 1 / 4] hdU_anti hUU 1
+    have hnn := (toEuclideanLin U).singularValues_nonneg 1
+    change (toEuclideanLin U).singularValues 1 ^ 2 = 1 / 4 at hsq
+    nlinarith
+  have hHH : ((1 : ℝ) • 1 + U)ᴴ * ((1 : ℝ) • 1 + U) = diagonal ![4, 1 / 4] := by
+    rw [hshift_eq, conjTranspose_eq_transpose_of_trivial, diagonal_transpose,
+      diagonal_mul_diagonal]
+    congr 1
+    ext i
+    fin_cases i <;> norm_num
+  have hdH_anti : Antitone (![4, 1 / 4] : Fin 2 → ℝ) := fun i j hij ↦ by
+    fin_cases i <;> fin_cases j <;> simp at hij ⊢; norm_num
+  have hσH0 : (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues 0 = 2 := by
+    have hsq := singularValues_eq_of_conjTranspose_mul_self_diagonal
+      ((1 : ℝ) • 1 + U) ![4, 1 / 4] hdH_anti hHH 0
+    have hnn := (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues_nonneg 0
+    change (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues 0 ^ 2 = 4 at hsq
+    nlinarith
+  have hσH1 : (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues 1 = 1 / 2 := by
+    have hsq := singularValues_eq_of_conjTranspose_mul_self_diagonal
+      ((1 : ℝ) • 1 + U) ![4, 1 / 4] hdH_anti hHH 1
+    have hnn := (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues_nonneg 1
+    change (toEuclideanLin ((1 : ℝ) • 1 + U)).singularValues 1 ^ 2 = 1 / 4 at hsq
+    nlinarith
+  have hcond : ((1 : ℝ) • 1 + U).l2CondNumber = 4 := by
+    rw [l2CondNumber_eq_div_singularValues hshift_unit, show (2 - 1 : ℕ) = 1 by rfl,
+      hσH0, hσH1]
+    norm_num
+  have hrhs : (1 + (toEuclideanLin U).singularValues 0) /
+      (1 + (toEuclideanLin U).singularValues 1) = 4 / 3 := by
+    rw [hσU0, hσU1]
+    norm_num
+  exact ⟨hU_symm, hU_unit, hshift_unit, hcond, hrhs, by rw [hcond, hrhs]; norm_num⟩
+
+/-- **Note 6 counterexample (`gadiHatKappa` is not antitone in `α`)**: on
 `Matrix (Fin 2) (Fin 2) ℝ`, for positive-definite `M = 1` and `N = 1`,
 `gadiHatKappa ((1 : ℝ) • 1 + M) ((1 : ℝ) • 1 + N) 1 = 3 / 2 < 20 / 9 =
 gadiHatKappa ((2 : ℝ) • 1 + M) ((2 : ℝ) • 1 + N) 2`. -/
@@ -865,7 +970,7 @@ theorem not_antitone_gadiHatKappa_one :
     fun hanti ↦ hlt.not_ge (hanti (by norm_num : (1 : ℝ) ≤ 2))
   exact ⟨PosDef.one, PosDef.one, h1, h2, hlt, hnot⟩
 
-/-- **Erratum 6 counterexample (`f(α, u_r, u_f)` is not antitone in `α`)**: for positive-definite
+/-- **Note 6 counterexample (`f(α, u_r, u_f)` is not antitone in `α`)**: for positive-definite
 `M = 1` and `N = 1`, `0 < γ`, `ω < 2`, `0 ≤ φ_H`, `0 ≤ φ_S`, `0 < u_r`, `0 ≤ u_f`, and
 `φ_H * u_r < 1 / 2`, `φ_S * u_r < 1 / 2`, `gadiAlphaBPrecision` evaluated on the shifted factors
 `((α : ℝ) • 1 + M)` and `((α : ℝ) • 1 + N)` strictly increases from `α = 1` to `α = 2`. -/
@@ -929,6 +1034,6 @@ theorem not_antitone_gadiAlphaBPrecision_alpha_one {γ lam ω φ_H φ_S u_r u_f 
     linarith
   exact ⟨hlt, fun hanti ↦ hlt.not_ge (hanti (by norm_num : (1 : ℝ) ≤ 2))⟩
 
-end Erratum6Counterexamples
+end Note6Counterexamples
 
 end Papers.arxiv_2501_04229

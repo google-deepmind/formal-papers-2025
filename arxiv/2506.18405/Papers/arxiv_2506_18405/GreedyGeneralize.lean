@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: V. Arvind Rameshwar, Anshoo Tandon,
-   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v1),
+   "$(\ell,δ)$-Diversity: Linkage-Robustness via a Composition Theorem", arXiv:2506.18405 (v2),
    https://arxiv.org/abs/2506.18405. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 
 This module formalizes order-contiguous quasi-identifier partitions, equal-block contiguous
 partitions, and the greedy contiguous generalization algorithm (`Greedy-Generalize`) for
-approximate $(\ell,\delta)$-diversity in `arXiv:2506.18405v1` under standard Lean axioms.
+approximate $(\ell,\delta)$-diversity in `arXiv:2506.18405v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -54,7 +54,7 @@ approximate $(\ell,\delta)$-diversity in `arXiv:2506.18405v1` under standard Lea
 
 * `approx-anon.tex` (`sec:utility`, `alg:greedy`, `prop:greedy`, and the finite-grid threshold
   remark on $p' = P(\overline{\mathbf{q}}, s)$ in `sec:utility`, lines 289–290) in
-  `arXiv:2506.18405v1`.
+  `arXiv:2506.18405v2`.
 -/
 
 public section

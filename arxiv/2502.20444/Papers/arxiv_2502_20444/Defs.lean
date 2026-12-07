@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ public import Mathlib.NumberTheory.Bernoulli
 
 Formalizes the mathematical definitions of Section 2 of Luca Cassia and Kiril Hristov,
 *Constant maps in equivariant topological strings and geometric modeling of fluxes*
-(`arXiv:2502.20444v1`):
+(`arXiv:2502.20444v4`):
 
 - **Classical constant-map polynomials** (Section 2.1): classical symplectic volume generating
   polynomial, classical genus-zero and genus-one constant maps, second Chern numbers, and the
@@ -74,7 +74,7 @@ Formalizes the mathematical definitions of Section 2 of Luca Cassia and Kiril Hr
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Section 2):
+- `main.tex` (`arXiv:2502.20444v4`, Section 2):
   - `\label{eq:intnum}`, `\label{eq:hodge-integrals}`: classical constant-map definitions.
   - `\label{eq:equiv-chern-roots}`, Definition 2.1: equivariant Chern roots, Jeffrey–Kirwan
     equivariant volume, and

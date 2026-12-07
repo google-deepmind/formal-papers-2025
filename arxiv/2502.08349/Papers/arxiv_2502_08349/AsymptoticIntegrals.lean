@@ -1,12 +1,12 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kuehn, Pascal Sedlmeier,
-   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349,
-   https://arxiv.org/abs/2502.08349. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349v1,
+   https://arxiv.org/abs/2502.08349v1. Original paper copyright (c) 2025 Christian Kuehn,
+   Pascal Sedlmeier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import Papers.arxiv_2502_08349.MelnikovIntegrals
@@ -28,7 +28,7 @@ This module formalizes in Lean with standard axioms the rescaled `(R10)`/`(R11)`
 integrals, explicit logistic antiderivatives and asymptotic improper integrals (Lemma 3.6),
 large-$r$ and near-threshold twist asymptotics (`H_2` Lemma 3.3 & Theorem 3.4; `H_3` Theorems
 3.5, 3.7 & Lemma 3.8), and linear independence of the two-parameter Melnikov gradients (`H_4`
-Theorem 3.10) for Kuehn & Sedlmeier, `arXiv:2502.08349`.
+Theorem 3.10) for Kuehn & Sedlmeier, `arXiv:2502.08349v1`.
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Theorem 3.10) for Kuehn & Sedlmeier, `arXiv:2502.08349`.
 
 ## Formalization notes
 
-* In Section 3.1, Eq. `\eqref{Mhatb}` (line 321 of `main.tex`), the printed formula for
+* In Section 3.1, Eq. (30) (line 321 of `main.tex`), the printed formula for
   $\widehat{M}_b(r)$ omits $D_0(r)$ in the numerator and has a leading minus sign that makes it
   strictly positive at $r = 7/10$ (`barkleyMhatBLiteral_seven_tenths_pos`), contradicting the
   printed claim $< 0$. The exact rescaled integral satisfies `barkleyMhatB_eq`,

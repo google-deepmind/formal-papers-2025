@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hassan Ou-azzou, Anna-Lena Horlemann, Nuh
    Aydin, "Bounds and Equivalence of Skew Polycyclic Codes over Finite Fields", arXiv:2507.17571
-   (v1), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
+   (v2), https://arxiv.org/abs/2507.17571. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -18,7 +18,7 @@ public import Papers.arxiv_2507_17571.SkewExponents
 This module formalizes $(p^r)$-linearized polynomial rings under polynomial addition and
 composition and their ring and $k$-algebra isomorphisms with $F[x; \sigma]$ from Section 2.2 of
 Hassan Ou-azzou, Anna-Lena Horlemann, and Nuh Aydin, *Bounds and Equivalence of Skew Polycyclic
-Codes over Finite Fields* (`arXiv:2507.17571v1`).
+Codes over Finite Fields* (`arXiv:2507.17571v2`).
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Robust Rank Estimation for Noisy Matrices (`arXiv:2510.19583v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Subhrajyoty Roy, Abhik Ghosh, and Ayanendranath Basu, *"Robust Rank
 Estimation for Noisy Matrices"*, `arXiv:2510.19583v1` (`stat.ME`, 2025). Theorem 2
 (Section 4.1, `main.tex:287-307`) is refuted under i.i.d.
@@ -7,7 +9,7 @@ standard Gaussian pure noise by `Papers.arxiv_2510_19583.not_thm_rank_selection_
 and `Papers.arxiv_2510_19583.rank_selection_consistency_zero_refuted`, while all sound
 definitions, intermediate identities, criterion/completion formulas, rank-one consistency
 (Theorem 1), first-order B-robustness (Theorem 3), and rank breakdown-point results are
-formalized under standard Lean axioms; see `## Refuted Key Results` and [Formalization Notes](#formalization-notes)
+formalized under standard Lean axioms; see [Formalization Notes](#formalization-notes)
 for details.
 
 ## Source & Attribution
@@ -37,25 +39,6 @@ additional compiled formula discrepancies are documented with verified counterex
 [Formalization Notes](#formalization-notes). Sections 5 and 6 numerical simulations and microarray PANCAN data experiments
 (`main.tex:351-500`, `655-1155`) are empirical studies whose underlying linear-algebraic completion,
 rescaling, and relative RMSE identities are formalized in `Criterion.lean`.
-
-## Refuted Key Results
-
-- **Theorem 2 (Section 4.1, `main.tex:287-307`, `311-315`, `555-620`,
-  Figure 1, `arXiv:2510.19583v1`)**: Disproved under standard Lean axioms by
-  `Papers.arxiv_2510_19583.not_thm_rank_selection_consistency_zero` and
-  `Papers.arxiv_2510_19583.not_dicmrNormal_rank_zero_lower_bound` (backed by
-  `Papers.arxiv_2510_19583.rank_selection_consistency_zero_refuted`, showing
-  $P(\mathrm{DICMR}_\alpha^\phi(0) < \mathrm{DICMR}_\alpha^\phi(1)) \to 0$ whenever $\alpha > 0$,
-  $c > 0$, and $1 < \alpha c$ for $(np)^{3/8}$ / $[\sigma_0/2, 2\sigma_0]$ compact-box Gaussian
-  DPD minimizers under i.i.d. standard normal noise), paired with the explicit joint non-vacuity
-  witness `Papers.arxiv_2510_19583.exists_gaussian_rank_zero_estimator_witness` and
-  `Papers.arxiv_2510_19583.dicmrZeroLowerBoundFormula_ge_half` ($\ge 1/2$). In Appendix A.2
-  (`main.tex:567`), the data-dependent minimizer $(\widehat{\lambda}_1, \widehat{\mathbf{u}}_1,
-  \widehat{\mathbf{v}}_1)$ is treated as independent of the noise matrix entries. See
-  [Formalization Notes](#formalization-notes) for details and all other verified statement discrepancies.
-
-Downstream results not formalized (depend on refuted Theorem 2): None (no
-subsequent result in `arXiv:2510.19583v1` depends on Theorem 2).
 
 ## Module Map
 
@@ -106,7 +89,7 @@ verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`
   - `Papers.arxiv_2510_19583.not_dicmrNormal_rank_zero_lower_bound`
   - `Papers.arxiv_2510_19583.rank_selection_consistency_zero_refuted`
   - `Papers.arxiv_2510_19583.exists_gaussian_rank_zero_estimator_witness` (joint non-vacuity
-    witness constructing genuine compact-box DPD minimizers on standard Gaussian product spaces)
+    witness constructing genuine $(np)^{3/8}$ / $[\sigma_0/2, 2\sigma_0]$ compact-box DPD minimizers on standard Gaussian product spaces)
   - `Papers.arxiv_2510_19583.dicmrZeroLowerBoundFormula_ge_half`
 - **Downstream impact**: No subsequent theorem in `arXiv:2510.19583v1` depends on Theorem 2.
 

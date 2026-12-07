@@ -1,5 +1,7 @@
 # Formalization of *Point and interval estimators of a changepoint in stochastical dominance between two distributions*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Notes below refer strictly to active compiled lines of `stoch_dominance.tex` (arXiv:`2512.08823v1`, submitted 2025-12-09, updated 2025-12-10; `%\end{document}` at line 287 is commented out, so Appendices A–C on lines 289–477 are compiled).

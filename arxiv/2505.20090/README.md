@@ -1,7 +1,9 @@
 # On Model Predictive Funnel Control with Equilibrium Endpoint Constraints (`arXiv:2505.20090`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Jens Göbel, Dario Dennstädt, Lukas Lanza, Karl Worthmann, Thomas Berger, Tobias Damm
-- **Preprint**: `arXiv:2505.20090` (https://arxiv.org/abs/2505.20090, submitted `2025-05-26`)
+- **Preprint**: `arXiv:2505.20090v1` (https://arxiv.org/abs/2505.20090, submitted `2025-05-26`)
 - **Root Lean Module**: `Papers.arxiv_2505_20090` (`Papers/arxiv_2505_20090.lean`)
 
 ## Scope

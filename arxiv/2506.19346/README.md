@@ -1,5 +1,7 @@
 # Two classes of NMDS codes from Roth-Lempel codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Zhonghao Liang and Qunying Liao, *"Two classes of NMDS codes from Roth-Lempel codes"*, `arXiv:2506.19346v1` (`Two.tex`).
 
 All definitions, preliminary coding-theoretic and subset-sum lemmas, main NMDS and boundary MDS theorems, exact minimum-weight multiplicities, worked examples, and the Section 5 classification summary table are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Four statement discrepancies in `arXiv:2506.19346v1` (three boundary discrepancies in Lemmas 2.4 and 2.5 and Corollary 3.1, plus misplaced MDS checkmarks on Theorem 4.1 rows in Section 5 Table 1) are documented with compiling finite-field counterexamples and sharp repaired characterizations in `## Formalization Notes`.

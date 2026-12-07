@@ -11,7 +11,7 @@ module
    authors is implied. See README.md. -/
 
 public import PaperLib.Analysis.PDE.KineticHopfLax
-public import Papers.arxiv_2509_10323.Schemes
+import Papers.arxiv_2509_10323.Schemes
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
 /-!
@@ -23,21 +23,21 @@ from `PaperLib.Analysis.PDE.KineticHopfLax` (`arXiv:2509.10323v1`, Sections 4.2 
 
 ## Source correspondence
 
-- `\label{def:pathCont}`,
-  `\label{eq:repFormContHL}`: `PDE.KineticVelocityPath`, `PDE.kineticAction`, `PDE.kineticHopfLax`,
+- Definitions 4.7–4.8,
+  Equation (4.4): `PDE.KineticVelocityPath`, `PDE.kineticAction`, `PDE.kineticHopfLax`,
   `pathPos`, `pathVelProfile`, `pathPos_eq_startPos_add_intervalIntegral`,
   `continuousWithinAt_pathVelProfile`, `kineticHopfLax1D_dpp`.
-- `\label{prop:ReducedActionCont}`, `\label{rem:ActionReduc}`: `reducedContActionSet`,
+- Proposition 5.1, Remark 2: `reducedContActionSet`,
   `sInf_reducedContActionSet_eq_kineticHopfLax`, `abs_vel_le_of_reducedThreeStageCost_le`,
   `exists_bounded_min_reducedContAction`, `erratum_reducedActionCont_literal`,
   `erratum_remark_actionReduc_velBound`.
 
 ## Formalization Notes
 
-- `\label{prop:ReducedActionCont}` (`arXiv:2509.10323v1`) omits $y$ in
+- Proposition 5.1 (`arXiv:2509.10323v1`) omits $y$ in
   $s^0 w^0 + s^1 w^1 + s^2 w^2 = x$ (and $w^0 = x/T$); `reducedThreeStageCost` and
   `reducedFreeTransportCost` restore $x - y$, and `erratum_reducedActionCont_literal` refutes $y=0$.
-- `\label{rem:ActionReduc}`(1) claims $|w^0|, |w^1| \le |v|$, refuted at $v = 0, x \neq y$
+- Remark 2(1) claims $|w^0|, |w^1| \le |v|$, refuted at $v = 0, x \neq y$
   (`erratum_remark_actionReduc_velBound`), while `abs_vel_le_of_reducedThreeStageCost_le`
   gives $\sqrt{4M + v^2 + 2}$.
 -/
@@ -1022,7 +1022,9 @@ private lemma tent_bump_isKineticInitData (c : ℝ) :
 s^2 w^2 = x$ (and free transport $w^0 = x/T$) in `prop:ReducedActionCont`. -/
 theorem erratum_reducedActionCont_literal :
     let φ_in : ℝ → ℝ → ℝ := fun y w ↦ w ^ 2 / 2 + 2 * min 1 |y - 1|
-    IsKineticInitData φ_in 2 2 ∧ Continuous (Function.uncurry φ_in) ∧
+    (0 < (2 : ℝ) ∧ (∀ x v : ℝ, |φ_in x v - v ^ 2 / 2| ≤ 2) ∧
+        (∀ v : ℝ, LipschitzWith (2 : NNReal) (fun x ↦ φ_in x v - v ^ 2 / 2))) ∧
+      Continuous (Function.uncurry φ_in) ∧
       kineticHopfLax φ_in 1 1 0 = 0 ∧
       2 ≤ φ_in 0 (1 / 1) + (if (1 / 1 : ℝ) ≠ 0 then 1 else 0) ∧
       (∀ s0 s1 s2 w0 w1 : ℝ, 0 ≤ s0 → 0 ≤ s1 → 0 ≤ s2 → s0 + s1 + s2 ≤ 1 →
@@ -1042,15 +1044,17 @@ theorem erratum_reducedActionCont_literal :
     refine le_csInf (kineticHopfLax1D_nonempty zero_le_one φ_in 1 0) fun _ ⟨γ, _, _, hc⟩ ↦ ?_
     have hnn : 0 ≤ φ_in γ.startPos γ.initVel := by positivity
     linarith [hc, kineticAction_nonneg γ]
-  refine ⟨hkin, hcont, le_antisymm h_le h_ge, by norm_num [φ_in],
-    fun s0 s1 s2 w0 w1 _ _ _ _ hdisp ↦ ?_⟩
+  refine ⟨(isKineticInitData_iff φ_in 2 2).mp hkin, hcont, le_antisymm h_le h_ge,
+    by norm_num [φ_in], fun s0 s1 s2 w0 w1 _ _ _ _ hdisp ↦ ?_⟩
   rw [reducedThreeStageCost_apply, show 1 - (s0 * w0 + s1 * w1 + s2 * 0) = 0 by linarith]
   norm_num [φ_in]; linarith [sq_nonneg w0, sq_nonneg w1]
 
-/-- Counterexample refuting `rem:ActionReduc`(1) (`|w⁰|, |w¹| ≤ |v|` and `w⁰, w¹ ≤ v`). -/
+/-- Counterexample refuting Remark 2(1) (`|w⁰|, |w¹| ≤ |v|` and `w⁰, w¹ ≤ v`). -/
 theorem erratum_remark_actionReduc_velBound :
     let φ_in : ℝ → ℝ → ℝ := fun y w ↦ w ^ 2 / 2 + 2 * min 1 |y|
-    IsKineticInitData φ_in 2 2 ∧ Continuous (Function.uncurry φ_in) ∧
+    (0 < (2 : ℝ) ∧ (∀ x v : ℝ, |φ_in x v - v ^ 2 / 2| ≤ 2) ∧
+        (∀ v : ℝ, LipschitzWith (2 : NNReal) (fun x ↦ φ_in x v - v ^ 2 / 2))) ∧
+      Continuous (Function.uncurry φ_in) ∧
       kineticHopfLax φ_in 1 1 0 ≤ 3 / 2 ∧
       (∀ s0 s1 s2 w0 w1 : ℝ, 0 ≤ s0 → 0 ≤ s1 → 0 ≤ s2 → s0 + s1 + s2 ≤ 1 →
         w0 ≤ 0 → w1 ≤ 0 → 2 ≤ reducedThreeStageCost φ_in 1 0 s0 s1 s2 w0 w1) ∧
@@ -1066,7 +1070,8 @@ theorem erratum_remark_actionReduc_velBound :
       norm_num [reducedThreeStageCost_apply, φ_in]) ▸ csInf_le (reducedContActionSet_bddBelow hφ
         zero_le_one 1 0) (Or.inr ⟨one_pos, 1, 0, 0, 1, 0, zero_le_one, le_rfl, le_rfl, by norm_num,
           rfl⟩)
-  refine ⟨hkin, hcont, hle_32, fun s0 s1 s2 w0 w1 hs0 hs1 _ _ hw0 hw1 ↦ ?_, fun γ hend _ hvel ↦ ?_⟩
+  refine ⟨(isKineticInitData_iff φ_in 2 2).mp hkin, hcont, hle_32,
+    fun s0 s1 s2 w0 w1 hs0 hs1 _ _ hw0 hw1 ↦ ?_, fun γ hend _ hvel ↦ ?_⟩
   · have hy : 1 ≤ 1 - (s0 * w0 + s1 * w1 + s2 * 0) := by
       nlinarith [mul_nonpos_of_nonneg_of_nonpos hs0 hw0, mul_nonpos_of_nonneg_of_nonpos hs1 hw1]
     rw [reducedThreeStageCost_apply]; dsimp only [φ_in]

@@ -1,5 +1,7 @@
 # Formalization of *p-adic Ghobber-Jaming Uncertainty Principle* (`arXiv:2506.18913`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of K. Mahesh Krishna, *p-adic Ghobber-Jaming Uncertainty Principle* (`arXiv:2506.18913`, source dated 2026-02-13, `P-ADIC_GHOBBER-JAMING.tex`), built inside `namespace Papers.arxiv_2506_18913` on shared canonical carriers from `Mathlib` and `PaperLib`.
 
 ## Formalization Notes
@@ -29,7 +31,7 @@ Compiled source checked: `P-ADIC_GHOBBER-JAMING.tex` (`arXiv:2506.18913`, dated 
 - **Title**: *p-adic Ghobber-Jaming Uncertainty Principle*
 - **Author(s)**: K. Mahesh Krishna
 - **Copyright**: Copyright © 2026 K. Mahesh Krishna (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.18913 (`arXiv:2506.18913`); arXiv math.FA (2026)
+- **Source**: https://arxiv.org/abs/2506.18913 (`arXiv:2506.18913v2`); arXiv math.FA (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

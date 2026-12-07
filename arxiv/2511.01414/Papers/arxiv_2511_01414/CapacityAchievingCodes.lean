@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Angelos Gkekas, Nikos A. Mitsiou, Ioannis
    Souldatos, George K. Karagiannidis, "On the Computability of Finding Capacity-Achieving
-   Codes", arXiv:2511.01414 (v1), https://arxiv.org/abs/2511.01414v1. Original paper copyright (c)
+   Codes", arXiv:2511.01414 (v2), https://arxiv.org/abs/2511.01414v2. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Papers.arxiv_2511_01414.ChannelCapacityComputability
 # Capacity-Achieving Block Code Search, Extensions, and Turing Machine Existence
 
 This module formalizes Sections V.F, V.H, V.I, V.J, and Appendix A of Gkekas, Mitsiou,
-Souldatos, and Karagiannidis (`arXiv:2511.01414v1`) under standard Lean axioms (`propext`,
+Souldatos, and Karagiannidis (`arXiv:2511.01414v2`) under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 - **Section V.F, Eq. (188)–(189) (`\AchievesError`)**: `achievesErrorStep`, `achievesError`,

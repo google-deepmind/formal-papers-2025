@@ -1,18 +1,20 @@
 # Accelerating Trust-Region Methods: An Attempt to Balance Global and Local Efficiency (`arXiv:2511.00680`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Accelerating Trust-Region Methods: An Attempt to Balance Global and Local Efficiency*
 - **Author(s)**: Yuntian Jiang, Chuwen Zhang, Bo Jiang, Yinyu Ye
 - **Copyright**: Copyright © 2025 Yuntian Jiang, Chuwen Zhang, Bo Jiang, Yinyu Ye (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.00680 (`arXiv:2511.00680v1`); arXiv math.OC (2025)
+- **Source**: https://arxiv.org/abs/2511.00680 (`arXiv:2511.00680v3`); arXiv math.OC (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Mathematical Scope
 
-This directory formalizes the mathematical definitions, assumptions, algorithms, lemmas, propositions, theorems, and corollaries of Yuntian Jiang, Chuwen Zhang, Bo Jiang, and Yinyu Ye, *Accelerating Trust-Region Methods: An Attempt to Balance Global and Local Efficiency* (`main_arxiv.tex`, `arXiv:2511.00680v1`), in Lean 4.
+This directory formalizes the mathematical definitions, assumptions, algorithms, lemmas, propositions, theorems, and corollaries of Yuntian Jiang, Chuwen Zhang, Bo Jiang, and Yinyu Ye, *Accelerating Trust-Region Methods: An Attempt to Balance Global and Local Efficiency* (`main_arxiv.tex`, `arXiv:2511.00680v3`), in Lean 4.
 
 - **Canonical mathematical carriers**: Results are stated on `EuclideanSpace ℝ (Fin n)` using Mathlib's gradient (`∇ f`), `TauCeti`'s Hessian operator (`gradHessian f`) and sigmoid (`Real.sigmoid`), Mathlib's `ConvexOn ℝ Set.univ f` and `ContDiff ℝ 2 f`, and reusable trust-region and cubic-proximal primitives (`Optimization.IsTrBallOpKKT`, `Optimization.resolventCLM`, `Optimization.resolventStepNorm`, `Optimization.resolventRatio`, `Optimization.cubicLinearMinimizer`, `Optimization.neg_rpow_div_le_four_mul_norm_cube_add_inner`) in [`PaperLib/Optimization/TrustRegion/`](https://github.com/google-deepmind/formal-papers/blob/main/PaperLib/Optimization/TrustRegion/SemidefiniteSubproblem.lean).
 - **Coverage & mathematical notes**:
@@ -21,7 +23,7 @@ This directory formalizes the mathematical definitions, assumptions, algorithms,
 
 ## Formalization Notes
 
-Three minor statement/intermediate-step discrepancies in `main_arxiv.tex` (`arXiv:2511.00680v1`, arXiv math.OC, 2025) were identified, refuted on genuine `EuclideanSpace ℝ (Fin n)` objectives under all standing and local assumptions under standard Lean axioms, and repaired with all downstream results proved:
+Three minor statement/intermediate-step discrepancies in `main_arxiv.tex` (`arXiv:2511.00680v3`, arXiv math.OC, 2025) were identified, refuted on genuine `EuclideanSpace ℝ (Fin n)` objectives under all standing and local assumptions under standard Lean axioms, and repaired with all downstream results proved:
 
 1. **Strict inequalities at exact minimizers in Newton quadratic contraction (Section 3.3, Lemma 3.14 and Lemma 3.16)**:
    - The source states the strict contractions $R_{i+1} < \frac{3M}{2\nu} R_i^2 < R_i$ (Lemma 3.14) and $\|\nabla f(z_{i+1})\| < \frac{9M}{2\nu^2}\|\nabla f(z_i)\|^2 < \|\nabla f(z_i)\|$ (Lemma 3.16) unconditionally for every $z_0 \in \mathcal{LQ}_p$ (resp. $\mathcal{LQ}_g$) and every $i \ge 0$. Whenever $z_i = x^*$ (either at $i = 0$ for $z_0 = x^*$, or at $i = 1$ when a non-optimal $z_0 \neq x^*$ maps directly to $x^*$ in one exact Newton step), $R_i = 0$ and $\nabla f(z_i) = 0$, rendering $0 < 0$ false.

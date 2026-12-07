@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rina Foygel Barber, Ashwin Pananjady,
    "Predictive inference for time series: why is split conformal effective despite temporal
-   dependence?", arXiv:2510.02471 (v1), https://arxiv.org/abs/2510.02471. Original paper
+   dependence?", arXiv:2510.02471 (v2), https://arxiv.org/abs/2510.02471. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ This module formalizes the finite-sample empirical quantile `\mathrm{Quantile}_b
 `\mathrm{EReal}` (with conventions `-\infty` for `b \le 0` and `+\infty` for `b > 1`), together
 with the order-statistic characterization, leave-one-out calibration equivalence, subvector
 deletion stability, empirical CDF bounds, and measurability used in Barber and Pananjady
-(`arXiv:2510.02471v1`, Section 1.1 footnote 2 and Appendix A.1, A.3, A.4).
+(`arXiv:2510.02471v2`, Section 1.1 footnote 2 and Appendix A.1, A.3, A.4).
 
 ## Main declarations
 

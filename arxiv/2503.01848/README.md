@@ -1,18 +1,20 @@
-# Implicative-Ortholattices as Orthogonality Spaces (`arXiv:2503.01848v1`)
+# Implicative-Ortholattices as Orthogonality Spaces (`arXiv:2503.01848v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Implicative-ortholattices as orthogonality spaces*
 - **Author(s)**: Lavinia Corina Ciungu
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2503.01848 (`arXiv:2503.01848v1`); arXiv math.GM (2026)
+- **Source**: https://arxiv.org/abs/2503.01848 (`arXiv:2503.01848v5`); arXiv math.GM (2026)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview
 
-This directory contains a complete Lean 4 formalization of Lavinia Corina Ciungu, *Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v1`). Every definition, lemma, proposition, theorem, corollary, and finite example in the paper is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms or unproved hypotheses.
+This directory contains a complete Lean 4 formalization of Lavinia Corina Ciungu, *Implicative-ortholattices as orthogonality spaces* (`arXiv:2503.01848v5`). Every definition, lemma, proposition, theorem, corollary, and finite example in the paper is formalized and proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), without additional axioms or unproved hypotheses.
 
 All declarations in `Papers/arxiv_2503_01848/` live inside `namespace Papers.arxiv_2503_01848` and are built on the shared reusable library foundations:
 
@@ -32,7 +34,7 @@ All declarations in `Papers/arxiv_2503_01848/` live inside `namespace Papers.arx
 
 ## Formalization Notes
 
-Five localized mathematical discrepancies were identified in Lavinia Corina Ciungu, *Implicative-ortholattices as orthogonality spaces*, `arXiv:2503.01848v1` (`Implicative-ortholattices_as_orthogonality_spaces.tex`). For each item, the formalization includes both a machine-checked counterexample to the literal statement and a proof of the sharp repaired statement under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Five localized mathematical discrepancies were identified in Lavinia Corina Ciungu, *Implicative-ortholattices as orthogonality spaces*, `arXiv:2503.01848v5` (`Implicative-ortholattices_as_orthogonality_spaces.tex`). For each item, the formalization includes both a machine-checked counterexample to the literal statement and a proof of the sharp repaired statement under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ### 1. Section 2, Proposition 2.18(5) (`Implicative-ortholattices_as_orthogonality_spaces.tex:439`)
 

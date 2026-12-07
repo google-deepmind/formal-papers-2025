@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Tactic
 # Parametric Eigenproblem Refutations (Theorem 3 Parts 2 and 3)
 
 Exact `D = 1` ordering classification, `countFk ord l + 1 ≤ finrank (unionSubspaceW ord l)`,
-standard-Lean-axioms disproofs of Theorem 3 Parts 2–3 (`arXiv:2509.23249v1`), and
+standard-Lean-axioms disproofs of Theorem 3 Parts 2–3 (`arXiv:2509.23249v4`), and
 a standing-hypothesis non-vacuity witness.
 
 ## Source correspondence & formalization notes

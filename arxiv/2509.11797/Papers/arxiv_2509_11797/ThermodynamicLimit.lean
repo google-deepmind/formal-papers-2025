@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthieu Cornillault, Samuel Belliard,
    "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and
-   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v1, DOI:
+   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v3, DOI:
    https://doi.org/10.21468/SciPostPhys.20.3.076. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -61,7 +61,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-- Section 2.3.2 (`arXiv:2509.11797v1`, lines 648–898):
+- Section 2.3.2 (`arXiv:2509.11797v3`, lines 648–898):
   - Equations `(671)`–`(675)`: `liouvilleSinh`, `liouvilleSin`, `liouvilleZero` and
     `f'' = exp(2 f)`.
   - Equations `(680)`–`(738)`: `tildeBeta`, `tildeFreeEnergy`, `bulkFreeEnergy`, Taylor expansion
@@ -73,13 +73,13 @@ under standard Lean axioms:
 
 ## Formalization Notes
 
-- Section 2.3.2, line 746 (`arXiv:2509.11797v1`): states `\tilde F(0) = -1`, whereas
+- Section 2.3.2, line 746 (`arXiv:2509.11797v3`): states `\tilde F(0) = -1`, whereas
   `tildeFreeEnergy tBeta 0 = 0` (`tildeFreeEnergy_zero_ne_neg_one`), matching lines 687 and 694.
-- Section 2.3.2, line 747 (`arXiv:2509.11797v1`): claims a parabolic branch
+- Section 2.3.2, line 747 (`arXiv:2509.11797v3`): claims a parabolic branch
   `y = \tilde\beta \tilde x` for `\tilde\beta > 0`, whereas
   `tildeFreeEnergy tBeta x / x → Real.sqrt tBeta`
   (`tildeFreeEnergy_parabolic_slope_counterexample` at `tBeta = 4`: `2 ≠ 4`).
-- Section 2.3.2, lines 758, 760, 767, 809, 814, and 817 (`arXiv:2509.11797v1`): differentiating
+- Section 2.3.2, lines 758, 760, 767, 809, 814, and 817 (`arXiv:2509.11797v3`): differentiating
   `-k_B \tilde x \ln \tilde x` yields `-k_B (\ln \tilde x + 1)`, not `-k_B (\ln \tilde x - 1)`;
   the resulting `2` offset propagates into lines 760, 767, and 809, turning `(Δ E^c_∞)^2`
   negative for `\tilde x > 1` when `\tilde\beta = 0`
@@ -244,12 +244,12 @@ theorem hasDerivAt_deriv_liouvilleZero {x₀ x : ℝ} (hx : x₀ < x) :
       Real.exp_add, exp_liouvilleZero hx]
     field_simp [hsub]; ring
 
-/-- Algebraic simplification `c / φ₁(x) = x (x + c) / c` (`arXiv:2509.11797v1`, line 680). -/
+/-- Algebraic simplification `c / φ₁(x) = x (x + c) / c` (`arXiv:2509.11797v3`, line 680). -/
 theorem div_phiBetaReal_one {c x : ℝ} (hc : c ≠ 0) (hx : x ≠ 0) (hxc : x + c ≠ 0) :
     c / phiBetaReal c 1 x = x * (x + c) / c := by
   rw [phiBetaReal_apply, one_mul]; field_simp [hc, hx, hxc]; ring
 
-/-- Limit `(α / sinh(α x)) * (x (x + c) / c) → 1` as `x → 0` (`arXiv:2509.11797v1`, line 685). -/
+/-- Limit `(α / sinh(α x)) * (x (x + c) / c) → 1` as `x → 0` (`arXiv:2509.11797v3`, line 685). -/
 theorem tendsto_sinh_factor_mul_div_zero {c α : ℝ} (hc : c ≠ 0) (hα : α ≠ 0) :
     Filter.Tendsto (fun x : ℝ ↦ (α / Real.sinh (α * x)) * (x * (x + c) / c))
       (𝓝[≠] 0) (𝓝 1) := by
@@ -468,7 +468,7 @@ theorem hasDerivAt_deriv_sincSin_zero : HasDerivAt (deriv sincSin) (-1 / 3) 0 :=
     Real.hasDerivAt_sin (fun y ↦ by simpa using Real.hasDerivAt_cos y)
     (by simpa using Real.hasDerivAt_cos 0)
 
-/-- Aspect-dependent effective parameter `\tilde\beta` (`arXiv:2509.11797v1`, line 722). -/
+/-- Aspect-dependent effective parameter `\tilde\beta` (`arXiv:2509.11797v3`, line 722). -/
 def tildeBeta (d : ℕ) (β : ℝ) : ℝ :=
   if 1 < d then 0 else if d = 1 then 3 * β else 3 * β * (β - 2)
 
@@ -490,7 +490,7 @@ theorem tildeBeta_one (β : ℝ) : tildeBeta 1 β = 3 * β := by simp
 /-- `tildeBeta 0 β = 3 * β * (β - 2)`. -/
 theorem tildeBeta_zero (β : ℝ) : tildeBeta 0 β = 3 * β * (β - 2) := by simp
 
-/-- Scaled dimensionless bulk free energy `\tilde F(\tilde x)` (`arXiv:2509.11797v1`, line 732). -/
+/-- Scaled dimensionless bulk free energy `\tilde F(\tilde x)` (`arXiv:2509.11797v3`, line 732). -/
 noncomputable def tildeFreeEnergy (tBeta x : ℝ) : ℝ :=
   Real.log
     ((if 0 < tBeta then sincSinh (Real.sqrt tBeta * x)
@@ -545,20 +545,20 @@ theorem bulkFreeEnergy_def (kB T c tBeta : ℝ) :
 theorem bulkFreeEnergy_apply (kB T c tBeta x : ℝ) :
     bulkFreeEnergy kB T c tBeta x = kB * T * tildeFreeEnergy tBeta (x / c) := by rfl
 
-/-- Bulk free energy vanishes at `x = 0` (`arXiv:2509.11797v1`, lines 687 and 694). -/
+/-- Bulk free energy vanishes at `x = 0` (`arXiv:2509.11797v3`, lines 687 and 694). -/
 theorem bulkFreeEnergy_at_zero (kB T c tBeta : ℝ) :
     bulkFreeEnergy kB T c tBeta 0 = 0 := by
   rw [bulkFreeEnergy_apply, zero_div, tildeFreeEnergy_at_zero, mul_zero]
 
 /-- For `1 < d`, `bulkFreeEnergy kB T c (tildeBeta d β) x = kB * T * ln(c / (x + c))`
-(`arXiv:2509.11797v1`, line 712). -/
+(`arXiv:2509.11797v3`, line 712). -/
 theorem bulkFreeEnergy_eq_of_one_lt_dist {d : ℕ} (hd : 1 < d) {kB T c β x : ℝ} (hc : c ≠ 0) :
     bulkFreeEnergy kB T c (tildeBeta d β) x = kB * T * Real.log (c / (x + c)) := by
   rw [bulkFreeEnergy_apply, tildeBeta_of_one_lt hd, tildeFreeEnergy_zero_param]
   congr 2; field_simp [hc]; ring
 
 /-- For `tBeta > 0`, `bulkFreeEnergy` splits into boundary `sincSinh` and bulk `c / (x + c)`
-logarithms (`arXiv:2509.11797v1`, line 716). -/
+logarithms (`arXiv:2509.11797v3`, line 716). -/
 theorem bulkFreeEnergy_eq_of_pos {kB T c tBeta x : ℝ} (hc : 0 < c) (ht : 0 < tBeta)
     (hx : 0 ≤ x) :
     bulkFreeEnergy kB T c tBeta x =
@@ -573,7 +573,7 @@ theorem bulkFreeEnergy_eq_of_pos {kB T c tBeta x : ℝ} (hc : 0 < c) (ht : 0 < t
   rw [hdiv, Real.log_mul (sincSinh_pos _).ne' (div_pos hc hxc).ne']
 
 /-- Link between `bulkFreeEnergy` and `liouvilleSinh` via `phiBetaReal`
-(`arXiv:2509.11797v1`, line 680). -/
+(`arXiv:2509.11797v3`, line 680). -/
 theorem neg_bulkFreeEnergy_div_eq_liouvilleSinh {kB T c tBeta x : ℝ} (hkB : kB ≠ 0)
     (hT : T ≠ 0) (hc : 0 < c) (ht : 0 < tBeta) (hx : 0 < x) :
     -bulkFreeEnergy kB T c tBeta x / (kB * T) =
@@ -732,7 +732,7 @@ theorem deriv_tildeFreeEnergy_zero (tBeta : ℝ) :
   (hasDerivAt_tildeFreeEnergy_zero tBeta).deriv
 
 /-- Second derivative of `tildeFreeEnergy tBeta` at `x = 0` equals `1 + tBeta / 3` for every
-`tBeta : ℝ` (`arXiv:2509.11797v1`, line 694). -/
+`tBeta : ℝ` (`arXiv:2509.11797v3`, line 694). -/
 theorem hasDerivAt_deriv_tildeFreeEnergy_zero (tBeta : ℝ) :
     HasDerivAt (deriv (tildeFreeEnergy tBeta)) (1 + tBeta / 3) 0 := by
   have h1x : ∀ᶠ x in 𝓝 (0 : ℝ), 0 < 1 + x :=
@@ -760,7 +760,7 @@ theorem deriv_deriv_tildeFreeEnergy_zero (tBeta : ℝ) :
   (hasDerivAt_deriv_tildeFreeEnergy_zero tBeta).deriv
 
 /-- Second-order Taylor expansion of `tildeFreeEnergy tBeta` at `x = 0`
-(`arXiv:2509.11797v1`, line 690). -/
+(`arXiv:2509.11797v3`, line 690). -/
 theorem tildeFreeEnergy_taylor_isLittleO_zero (tBeta : ℝ) :
     (fun x : ℝ ↦ tildeFreeEnergy tBeta x - (-x + (1 + tBeta / 3) / 2 * x ^ 2))
       =o[𝓝 0] fun x : ℝ ↦ x ^ 2 := by
@@ -821,7 +821,7 @@ theorem tildeFreeEnergy_taylor_isLittleO_zero (tBeta : ℝ) :
   exact Asymptotics.isLittleO_of_tendsto
     (fun x hx ↦ by rw [sq_eq_zero_iff.mp hx]; simp [r]) hr_tend
 
-/-- First derivative of `bulkFreeEnergy kB T c tBeta` at `x = 0` (`arXiv:2509.11797v1`, line 694).
+/-- First derivative of `bulkFreeEnergy kB T c tBeta` at `x = 0` (`arXiv:2509.11797v3`, line 694).
 -/
 theorem hasDerivAt_bulkFreeEnergy_zero (kB T c tBeta : ℝ) :
     HasDerivAt (bulkFreeEnergy kB T c tBeta) (-(kB * T) / c) 0 := by
@@ -836,7 +836,7 @@ theorem hasDerivAt_bulkFreeEnergy_zero (kB T c tBeta : ℝ) :
   convert hcomp using 1
   ring
 
-/-- `deriv (bulkFreeEnergy kB T c tBeta) 0 / (kB * T) = -1 / c` (`arXiv:2509.11797v1`,
+/-- `deriv (bulkFreeEnergy kB T c tBeta) 0 / (kB * T) = -1 / c` (`arXiv:2509.11797v3`,
 line 694). -/
 theorem deriv_bulkFreeEnergy_div_zero {kB T c : ℝ} (tBeta : ℝ) (hkB : kB ≠ 0) (hT : T ≠ 0)
     (hc : c ≠ 0) :
@@ -844,7 +844,7 @@ theorem deriv_bulkFreeEnergy_div_zero {kB T c : ℝ} (tBeta : ℝ) (hkB : kB ≠
   rw [(hasDerivAt_bulkFreeEnergy_zero kB T c tBeta).deriv]
   field_simp [hkB, hT, hc]
 
-/-- Second derivative of `bulkFreeEnergy kB T c tBeta` at `x = 0` (`arXiv:2509.11797v1`,
+/-- Second derivative of `bulkFreeEnergy kB T c tBeta` at `x = 0` (`arXiv:2509.11797v3`,
 line 694). -/
 theorem hasDerivAt_deriv_bulkFreeEnergy_zero (kB T : ℝ) {c : ℝ} (tBeta : ℝ) (hc : c ≠ 0) :
     HasDerivAt (deriv (bulkFreeEnergy kB T c tBeta))
@@ -890,7 +890,7 @@ theorem hasDerivAt_deriv_bulkFreeEnergy_zero (kB T : ℝ) {c : ℝ} (tBeta : ℝ
   ring
 
 /-- `deriv (deriv (bulkFreeEnergy kB T c tBeta)) 0 / (kB * T) = (tBeta / 3 + 1) / c^2`
-(`arXiv:2509.11797v1`, line 694). -/
+(`arXiv:2509.11797v3`, line 694). -/
 theorem deriv_deriv_bulkFreeEnergy_div_zero {kB T c : ℝ} (tBeta : ℝ) (hkB : kB ≠ 0) (hT : T ≠ 0)
     (hc : c ≠ 0) :
     deriv (deriv (bulkFreeEnergy kB T c tBeta)) 0 / (kB * T) = (tBeta / 3 + 1) / c ^ 2 := by
@@ -942,7 +942,7 @@ theorem cumulant_homogNormZ_div_eq_bulkFreeEnergy_second_deriv {kB T c : ℝ} (�
 
 /-- Thermodynamic `k → ∞` limit of the normalized Appendix C.2 second cumulant at fixed aspect
 offset `d = |n - m|` equals the bulk free energy second derivative
-(`arXiv:2509.11797v1`, lines 701–709). -/
+(`arXiv:2509.11797v3`, lines 701–709). -/
 theorem tendsto_cumulant_homogNormZ_eq_bulkFreeEnergy_second_deriv (d : ℕ) {kB T c : ℝ} (β : ℝ)
     (hkB : kB ≠ 0) (hT : T ≠ 0) (hc : c ≠ 0) :
     Filter.Tendsto
@@ -968,7 +968,7 @@ theorem tendsto_cumulant_homogNormZ_eq_bulkFreeEnergy_second_deriv (d : ℕ) {kB
 
 /-- Thermodynamic `k → ∞` limit of the normalized first derivative at fixed aspect offset `d`
 equals `deriv (bulkFreeEnergy kB T c (tildeBeta d β)) 0 / (kB * T) = -1 / c`
-(`arXiv:2509.11797v1`, lines 694 and 698). -/
+(`arXiv:2509.11797v3`, lines 694 and 698). -/
 theorem tendsto_neg_deriv_homogNormZ_div_eq_bulkFreeEnergy_deriv (d : ℕ) {kB T c : ℝ} (β : ℝ)
     (hkB : kB ≠ 0) (hT : T ≠ 0) (hc : c ≠ 0) :
     Filter.Tendsto
@@ -997,7 +997,7 @@ theorem tendsto_neg_deriv_homogNormZ_div_eq_bulkFreeEnergy_deriv (d : ℕ) {kB T
 
 /-- For `tBeta < 0` and `x > 0`, the argument of `Real.log` in `tildeFreeEnergy` is positive iff
 `x` lies in `(2 k π / √(-tBeta), (2 k + 1) π / √(-tBeta))` for some `k : ℕ`
-(`arXiv:2509.11797v1`, line 749). -/
+(`arXiv:2509.11797v3`, line 749). -/
 theorem sincSin_div_one_add_pos_iff {tBeta x : ℝ} (ht : tBeta < 0) (hx : 0 < x) :
     0 < sincSin (Real.sqrt (-tBeta) * x) / (1 + x) ↔
       ∃ k : ℕ, 2 * (k : ℝ) * Real.pi / Real.sqrt (-tBeta) < x ∧
@@ -1049,7 +1049,7 @@ theorem sincSin_div_one_add_pos_iff {tBeta x : ℝ} (ht : tBeta < 0) (hx : 0 < x
     exact Real.sin_pos_of_pos_of_lt_pi (sub_pos.mpr hlo') (by dsimp [θ]; linarith)
 
 /-- For `tBeta > 0`, the ratio `tildeFreeEnergy tBeta x / x` converges to `√tBeta` as `x → +∞`
-(correcting the `y = \tilde\beta \tilde x` slope claim on line 747 of `arXiv:2509.11797v1`). -/
+(correcting the `y = \tilde\beta \tilde x` slope claim on line 747 of `arXiv:2509.11797v3`). -/
 theorem tendsto_tildeFreeEnergy_div_atTop_of_pos {tBeta : ℝ} (ht : 0 < tBeta) :
     Filter.Tendsto (fun x : ℝ ↦ tildeFreeEnergy tBeta x / x)
       Filter.atTop (𝓝 (Real.sqrt tBeta)) := by
@@ -1126,7 +1126,7 @@ theorem tildeFreeEnergy_isEquivalent_atTop_of_pos {tBeta : ℝ} (ht : 0 < tBeta)
     exact mul_ne_zero hα.ne' hx.ne'
 
 /-- For `tBeta > 0`, `tildeFreeEnergy tBeta x → +∞` as `x → +∞`
-(`arXiv:2509.11797v1`, line 747). -/
+(`arXiv:2509.11797v3`, line 747). -/
 theorem tendsto_tildeFreeEnergy_atTop_of_pos {tBeta : ℝ} (ht : 0 < tBeta) :
     Filter.Tendsto (tildeFreeEnergy tBeta) Filter.atTop Filter.atTop := by
   have hmul := (tendsto_tildeFreeEnergy_div_atTop_of_pos ht).pos_mul_atTop (Real.sqrt_pos.mpr ht)
@@ -1135,7 +1135,7 @@ theorem tendsto_tildeFreeEnergy_atTop_of_pos {tBeta : ℝ} (ht : 0 < tBeta) :
   filter_upwards [Filter.eventually_gt_atTop (0 : ℝ)] with x hx
   exact div_mul_cancel₀ _ hx.ne'
 
-/-- For `tBeta = 0`, `tildeFreeEnergy 0 x → -∞` as `x → +∞` (`arXiv:2509.11797v1`, line 748). -/
+/-- For `tBeta = 0`, `tildeFreeEnergy 0 x → -∞` as `x → +∞` (`arXiv:2509.11797v3`, line 748). -/
 theorem tendsto_tildeFreeEnergy_zero_atBot :
     Filter.Tendsto (tildeFreeEnergy 0) Filter.atTop Filter.atBot := by
   have h1x_top : Filter.Tendsto (fun x : ℝ ↦ 1 + x) Filter.atTop Filter.atTop :=
@@ -1167,7 +1167,7 @@ theorem neBot_atTop_inf_sin_pos {tBeta : ℝ} (ht : tBeta < 0) :
   norm_num
 
 /-- For `tBeta < 0`, `tildeFreeEnergy tBeta x → -∞` along `x → +∞` restricted to its positivity
-domain `{x | 0 < sin(√(-tBeta) * x)}` (`arXiv:2509.11797v1`, line 748). -/
+domain `{x | 0 < sin(√(-tBeta) * x)}` (`arXiv:2509.11797v3`, line 748). -/
 theorem tendsto_tildeFreeEnergy_neg_atBot {tBeta : ℝ} (ht : tBeta < 0) :
     Filter.Tendsto (tildeFreeEnergy tBeta)
       (Filter.atTop ⊓ Filter.principal {x : ℝ | 0 < Real.sin (Real.sqrt (-tBeta) * x)})
@@ -1196,7 +1196,7 @@ theorem tendsto_tildeFreeEnergy_neg_atBot {tBeta : ℝ} (ht : tBeta < 0) :
 
 /-! ### 5. Temperature derivatives and canonical physical characteristics -/
 
-/-- Boltzmann weight `exp(-ε / (k_B * T))` (`arXiv:2509.11797v1`, line 576). -/
+/-- Boltzmann weight `exp(-ε / (k_B * T))` (`arXiv:2509.11797v3`, line 576). -/
 noncomputable def boltzmannWeight (ε kB T : ℝ) : ℝ :=
   Real.exp (-ε / (kB * T))
 
@@ -1216,7 +1216,7 @@ theorem boltzmannWeight_pos (ε kB T : ℝ) : 0 < boltzmannWeight ε kB T :=
   Real.exp_pos _
 
 /-- Temperature derivative of `boltzmannWeight ε kB`:
-`dx̃/dT = -x̃ * ln(x̃) / T` (`arXiv:2509.11797v1`, line 754). -/
+`dx̃/dT = -x̃ * ln(x̃) / T` (`arXiv:2509.11797v3`, line 754). -/
 theorem hasDerivAt_boltzmannWeight {ε kB T : ℝ} (hkB : kB ≠ 0) (hT : T ≠ 0) :
     HasDerivAt (boltzmannWeight ε kB)
       (-boltzmannWeight ε kB T * Real.log (boltzmannWeight ε kB T) / T) T := by
@@ -1253,7 +1253,7 @@ theorem thermoFreeEnergy_apply (kB : ℝ) (G x_tilde : ℝ → ℝ) (T : ℝ) :
   rfl
 
 /-- First temperature derivative of `F(T) = k_B * T * G(x_tilde T)`
-(`arXiv:2509.11797v1`, line 754). -/
+(`arXiv:2509.11797v3`, line 754). -/
 theorem hasDerivAt_thermoFreeEnergy {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
     (hx_deriv : HasDerivAt x_tilde (-x_tilde T * Real.log (x_tilde T) / T) T)
     (hG : ContDiffAt ℝ 2 G (x_tilde T)) :
@@ -1268,7 +1268,7 @@ theorem hasDerivAt_thermoFreeEnergy {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT :
   field_simp [hT]; ring
 
 /-- Repaired second temperature derivative of `F(T) = k_B * T * G(x_tilde T)`
-(correcting the `-k_B (\ln x̃ - 1)` sign error on line 758 of `arXiv:2509.11797v1` to
+(correcting the `-k_B (\ln x̃ - 1)` sign error on line 758 of `arXiv:2509.11797v3` to
 `-k_B (\ln x̃ + 1)`, canceling the linear derivative term in line 760). -/
 theorem hasDerivAt_deriv_thermoFreeEnergy {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
     (hx_pos : 0 < x_tilde T)
@@ -1305,7 +1305,7 @@ theorem hasDerivAt_deriv_thermoFreeEnergy {x_tilde G : ℝ → ℝ} {kB T : ℝ}
   convert hsub using 1
   field_simp [hT]; ring
 
-/-- Canonical average energy `\bar E^c_∞ = F - T ∂F/∂T` (`arXiv:2509.11797v1`, line 764). -/
+/-- Canonical average energy `\bar E^c_∞ = F - T ∂F/∂T` (`arXiv:2509.11797v3`, line 764). -/
 theorem thermoAvgEnergy_eq {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
     (hx_deriv : HasDerivAt x_tilde (-x_tilde T * Real.log (x_tilde T) / T) T)
     (hG : ContDiffAt ℝ 2 G (x_tilde T)) :
@@ -1314,7 +1314,7 @@ theorem thermoAvgEnergy_eq {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
   rw [(hasDerivAt_thermoFreeEnergy hT hx_deriv hG).deriv, thermoFreeEnergy_apply]; ring
 
 /-- Repaired canonical energy fluctuation `(Δ E^c_∞)^2 = -k_B T^3 ∂^2 F / ∂T^2`
-(correcting line 767 of `arXiv:2509.11797v1`). -/
+(correcting line 767 of `arXiv:2509.11797v3`). -/
 theorem thermoEnergyFluct_eq {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0) (hx_pos : 0 < x_tilde T)
     (hx_deriv : ∀ᶠ t in 𝓝 T, HasDerivAt x_tilde (-x_tilde t * Real.log (x_tilde t) / t) t)
     (hG : ContDiffAt ℝ 2 G (x_tilde T)) :
@@ -1324,7 +1324,7 @@ theorem thermoEnergyFluct_eq {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 
   rw [(hasDerivAt_deriv_thermoFreeEnergy hT hx_pos hx_deriv hG).deriv]
   field_simp [hT]
 
-/-- Canonical entropy `S^c_∞ = -∂F/∂T` (`arXiv:2509.11797v1`, line 773). -/
+/-- Canonical entropy `S^c_∞ = -∂F/∂T` (`arXiv:2509.11797v3`, line 773). -/
 theorem thermoEntropy_eq {x_tilde G : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
     (hx_deriv : HasDerivAt x_tilde (-x_tilde T * Real.log (x_tilde T) / T) T)
     (hG : ContDiffAt ℝ 2 G (x_tilde T)) :
@@ -1366,7 +1366,7 @@ theorem hasDerivAt_deriv_tildeFreeEnergy_zero_of_pos {x : ℝ} (hx : 0 < x) :
   ring
 
 /-- Closed form of the canonical average energy for `tildeBeta = 0`
-(`arXiv:2509.11797v1`, line 806). -/
+(`arXiv:2509.11797v3`, line 806). -/
 theorem tildeBeta_zero_thermoAvgEnergy {x_tilde : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
     (hx_pos : 0 < x_tilde T)
     (hx_deriv : HasDerivAt x_tilde (-x_tilde T * Real.log (x_tilde T) / T) T) :
@@ -1377,7 +1377,7 @@ theorem tildeBeta_zero_thermoAvgEnergy {x_tilde : ℝ → ℝ} {kB T : ℝ} (hT 
     (hasDerivAt_tildeFreeEnergy_zero_of_pos hx_pos).deriv]; ring
 
 /-- Repaired closed form of the canonical energy fluctuation for `tildeBeta = 0`
-(correcting line 809 of `arXiv:2509.11797v1`). -/
+(correcting line 809 of `arXiv:2509.11797v3`). -/
 theorem tildeBeta_zero_thermoEnergyFluct {x_tilde : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
     (hx_pos : 0 < x_tilde T)
     (hx_deriv : ∀ᶠ t in 𝓝 T, HasDerivAt x_tilde (-x_tilde t * Real.log (x_tilde t) / t) t) :
@@ -1407,7 +1407,7 @@ theorem tildeBeta_zero_thermoEnergyFluct_pos {x_tilde : ℝ → ℝ} {kB T : ℝ
   exact mul_pos (sq_pos_of_ne_zero (mul_ne_zero hkB hT))
     (div_pos (mul_pos hx_pos (sq_pos_of_ne_zero hlog)) (sq_pos_of_ne_zero (by linarith)))
 
-/-- Closed form of the canonical entropy for `tildeBeta = 0` (`arXiv:2509.11797v1`, line 812). -/
+/-- Closed form of the canonical entropy for `tildeBeta = 0` (`arXiv:2509.11797v3`, line 812). -/
 theorem tildeBeta_zero_thermoEntropy {x_tilde : ℝ → ℝ} {kB T : ℝ} (hT : T ≠ 0)
     (hx_pos : 0 < x_tilde T)
     (hx_deriv : HasDerivAt x_tilde (-x_tilde T * Real.log (x_tilde T) / T) T) :
@@ -1419,13 +1419,13 @@ theorem tildeBeta_zero_thermoEntropy {x_tilde : ℝ → ℝ} {kB T : ℝ} (hT : 
 
 /-! ### 6. Section 2.3.2 source discrepancy counterexamples -/
 
-/-- Counterexample refuting `\tilde F(0) = -1` on line 746 of `arXiv:2509.11797v1`. -/
+/-- Counterexample refuting `\tilde F(0) = -1` on line 746 of `arXiv:2509.11797v3`. -/
 theorem tildeFreeEnergy_zero_ne_neg_one (tBeta : ℝ) :
     tildeFreeEnergy tBeta 0 = 0 ∧ tildeFreeEnergy tBeta 0 ≠ -1 := by
   rw [tildeFreeEnergy_at_zero]; exact ⟨rfl, by norm_num⟩
 
 /-- Counterexample at `tBeta = 4` refuting the parabolic branch `y = \tilde\beta \tilde x`
-claimed on line 747 of `arXiv:2509.11797v1`: the true asymptotic slope is `√4 = 2 ≠ 4`. -/
+claimed on line 747 of `arXiv:2509.11797v3`: the true asymptotic slope is `√4 = 2 ≠ 4`. -/
 theorem tildeFreeEnergy_parabolic_slope_counterexample :
     Filter.Tendsto (fun x : ℝ ↦ tildeFreeEnergy 4 x / x) Filter.atTop (𝓝 2) ∧
       (2 : ℝ) ≠ 4 ∧
@@ -1439,7 +1439,7 @@ theorem tildeFreeEnergy_parabolic_slope_counterexample :
 
 /-- Counterexample at `k_B = 1`, `T = 1`, `ε = -ln 2` (`x̃(1) = 2`, `tBeta = 0`) refuting the
 second derivative and energy fluctuation formulas on lines 758, 760, 767, and 809 of
-`arXiv:2509.11797v1`: the true variance `(Δ E^c_∞)^2 = 2 (ln 2)^2 / 9 > 0` while line 809 yields
+`arXiv:2509.11797v3`: the true variance `(Δ E^c_∞)^2 = 2 (ln 2)^2 / 9 > 0` while line 809 yields
 `-2 ln 2 (6 - ln 2) / 9 < 0`. -/
 theorem thermoEnergyFluct_tildeBeta_zero_counterexample :
     let F : ℝ → ℝ := thermoFreeEnergy 1 (tildeFreeEnergy 0) (boltzmannWeight (-Real.log 2) 1)

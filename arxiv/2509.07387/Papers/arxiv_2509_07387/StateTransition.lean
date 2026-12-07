@@ -29,7 +29,7 @@ Robust Optimization Approach* (`arXiv:2509.07387`,
    terminal vanishing (`z_{T+1} = 0`), vanishing above `maxMinStay`, nonnegativity, and the state
    transition recursion `secondmentState_succ` (`secondmentState_succ_top` at `k = ω - 1`).
 2. **Exact window-to-state equivalence**: identities bridging the active-window sums (`activeOut`,
-   `activeIn`, `staffingImbalance` in `\label{eq:original_shortagecost2}`) to the state-vector
+   `activeIn`, `staffingImbalance` in Eq. (4)) to the state-vector
    representation whenever
    `1 ≤ spec.minStay i j`.
 3. **Capacity invariance across steps (`secondmentState_sum_succ_le_of_step`)**: proving that
@@ -56,21 +56,21 @@ Robust Optimization Approach* (`arXiv:2509.07387`,
 - `Nurse_transshipment_problem_2.tex`, Section 3.1–3.2:
   - State definition and recursion (L725–736): `secondmentState`, `secondmentState_zero`,
     `secondmentState_terminal`, `secondmentState_succ`, `secondmentState_succ_top`.
-  - Window-sum vs. state-vector imbalance `\label{eq:original_shortagecost2}` =
-    `\label{eq:original_shortagecost3}` (L697–744): `staffingImbalance_eq_state_form`.
-  - Inner capacity constraint equivalence `\label{orginal_model:eq3a}` (L783):
+  - Window-sum vs. state-vector imbalance Eq. (4) = Eq. (7) (L697–744):
+    `staffingImbalance_eq_state_form`.
+  - Inner capacity constraint equivalence Eq. (12) (L783):
     `activeOut_le_iff_state_cap`.
 
 ## Formalization Notes
 
-- For `minStay i j = 0`, `\label{eq:original_shortagecost2}` has an empty day-`t` window sum and
-  differs from `\label{eq:original_shortagecost3}` (`b_t^{ij} + ∑ k, z_t^{ij}(k)`); in the model's
+- For `minStay i j = 0`, Eq. (4) has an empty day-`t` window sum and
+  differs from Eq. (7) (`b_t^{ij} + ∑ k, z_t^{ij}(k)`); in the model's
   regime `∀ i j, 1 ≤ spec.minStay i j`, both agree identically (`staffingImbalance_eq_state_form`).
 
 Zero `sorry`s, standard Lean axioms only.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_07387
 
@@ -82,7 +82,7 @@ variable {L T : ℕ}
 secondment days (`1 ≤ k`) at the beginning of day `t` before day-`t` deployment: the sum of
 `b k₀ i j` over past days `k₀ < t` whose effective stay `effectiveStay spec i j k₀` satisfies
 `k₀ + effectiveStay spec i j k₀ = t + k`. -/
-def secondmentState (spec : NetworkSpec L T) (b : TransferSchedule L T)
+@[expose] def secondmentState (spec : NetworkSpec L T) (b : TransferSchedule L T)
     (t : ℕ) (i j : Fin L) (k : ℕ) : ℝ :=
   ∑ k₀ : Fin T, if k₀.1 < t ∧ k₀.1 + effectiveStay spec i j k₀ = t + k then b k₀ i j else 0
 
@@ -99,7 +99,7 @@ vanishes identically (`z_1 = 0`). -/
 lemma secondmentState_zero (spec : NetworkSpec L T) (b : TransferSchedule L T)
     (i j : Fin L) (k : ℕ) :
     secondmentState spec b 0 i j k = 0 := by
-  simp [secondmentState]
+  simp [secondmentState_def spec]
 
 /-- At the terminal horizon `T` (corresponding to `z_{T+1} = 0` in 1-based indexing), all nurses
 have returned home: `secondmentState spec b T i j k = 0` for all `k ≥ 1`. -/
@@ -132,7 +132,7 @@ nonnegative. -/
 lemma secondmentState_nonneg_of_lt (spec : NetworkSpec L T) {b : TransferSchedule L T}
     {t : ℕ} (hb : ∀ s : Fin T, s.1 < t → ∀ i j, 0 ≤ b s i j) (i j : Fin L) (k : ℕ) :
     0 ≤ secondmentState spec b t i j k := by
-  rw [secondmentState_def]
+  rw [secondmentState_def spec]
   refine Finset.sum_nonneg fun k₀ _ ↦ ?_
   split_ifs with h
   · exact hb k₀ h.1 i j
@@ -142,7 +142,7 @@ lemma secondmentState_nonneg_of_lt (spec : NetworkSpec L T) {b : TransferSchedul
 lemma secondmentState_eq_of_lt (spec : NetworkSpec L T) {b₁ b₂ : TransferSchedule L T}
     (t : ℕ) (hb : ∀ s : Fin T, s.1 < t → b₁ s = b₂ s) (i j : Fin L) (k : ℕ) :
     secondmentState spec b₁ t i j k = secondmentState spec b₂ t i j k := by
-  rw [secondmentState_def, secondmentState_def]
+  rw [secondmentState_def spec, secondmentState_def spec]
   refine Finset.sum_congr rfl fun k₀ _ ↦ ?_
   split_ifs with h
   · rw [hb k₀ h.1]

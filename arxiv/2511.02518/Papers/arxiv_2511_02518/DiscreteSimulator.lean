@@ -3,7 +3,7 @@ module
 /-
 Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Paulin Aubert, Etienne Chevalier, Vathana
-   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v1),
+   Ly Vath, "Option market making with hedging-induced market impact", arXiv:2511.02518 (v2),
    https://arxiv.org/abs/2511.02518, DOI: https://doi.org/10.1080/1350486X.2026.2671725.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -23,7 +23,7 @@ recursion `I_{k+1}^π = I_k^π + ΔN_k^a - ΔN_k^b`, clipped hedging inventory a
 state/control filtration `ℱ_k^π`, and the discrete-time compensated-intensity decomposition for
 `J_π` and `v̂` from Paulin Aubert, Etienne Chevalier, and Vathana Ly Vath, *Option market making
 with hedging-induced market impact* (`main.tex`,
-`arXiv:2511.02518v1`, §4.1, lines 783–864).
+`arXiv:2511.02518v2`, §4.1, lines 783–864).
 
 ## Main declarations
 

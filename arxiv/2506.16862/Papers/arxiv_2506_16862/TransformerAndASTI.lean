@@ -24,9 +24,8 @@ public import TauCeti.Probability.Process.StoppedValue
 /-!
 # Transformer Generalization and Adaptive Stopping-Time Inference (ASTI)
 
-This module formalizes Section 8 (`\label{sec:generalization}`,
-`\eqref{eq:depth_loss_transformer}`) and Section 9 (`\label{sec:algorithm}`,
-`\eqref{eq:practical_rule}`, Algorithm 1) of Qian Qi,
+This module formalizes Section 8 (`neurips_2025.tex:400-413`, Eq. (16)) and Section 9
+(`neurips_2025.tex:417-487`, Eq. (17), Algorithm 1) of Qian Qi,
 *"Optimal Depth of Neural Networks"* (`arXiv:2506.16862v1`).
 
 * **Section 8 (Generalization to the Transformer Architecture)**:
@@ -35,24 +34,26 @@ This module formalizes Section 8 (`\label{sec:generalization}`,
     via `h_{l+1} = TransformerBlock_l(h_l) = h_l + (TransformerBlock_l(h_l) - h_l)`.
   * `markov_property_transformer`: specialization of the Markov property
     to Transformer token trajectories.
-  * `transformerDepthRegularizationLoss` (`\eqref{eq:depth_loss_transformer}`): Frobenius-norm
-    depth regularizer `L_depth^Trans = ∑_{l=0}^{L-1} w_l * E[‖TransformerBlock_l(h_l) - h_l‖_F^2]`,
-    its entrywise expansion, link to negative expected utility drift, and finite expected optimal
-    stopping depth (`finiteness_of_expected_optimal_depth_transformer`).
+  * `transformerDepthRegularizationLoss` (Eq. (16)): Frobenius-norm depth regularizer
+    `L_depth^Trans = ∑_{l=0}^{L-1} w_l * E[‖TransformerBlock_l(h_l) - h_l‖_F^2]`, its entrywise
+    expansion, link to negative expected utility drift under Assumption A2
+    (`negative_expected_utility_drift_of_transformerDepthRegularizationLoss`) and global Lipschitz
+    regularity, and finite expected optimal stopping depth under Assumptions A1–A2
+    (`finiteness_of_expected_optimal_depth_transformer`) and global Lipschitz regularity.
 * **Section 9 (ASTI: Adaptive Stopping-Time Inference)**:
-  * `oneStepLookahead_stop_iff` (`\eqref{eq:practical_rule}`): equivalence of the one-step
-    lookahead reward comparison `g(h_l) - c * l ≥ g(h_{l+1}) - c * (l + 1)` with the marginal
-    utility gain threshold `g(h_{l+1}) - g(h_l) ≤ c`.
-  * `astiStoppingTime` and `astiPredict` (Algorithm 1 & Remark `\label{rem:look_then_leap}`):
+  * `oneStepLookahead_stop_iff` (Eq. (17)): equivalence of the one-step lookahead reward
+    comparison `g(h_l) - c * l ≥ g(h_{l+1}) - c * (l + 1)` with the marginal utility gain
+    threshold `g(h_{l+1}) - g(h_l) ≤ c`.
+  * `astiStoppingTime` and `astiPredict` (Algorithm 1 & Remark 9.1):
     the look-then-leap stopping depth `τ_ASTI ∈ {1, ..., L}` halting at `l + 1` on the first
     layer `l ∈ {0, ..., L - 2}` with `g(h_{l+1}) - g(h_l) ≤ c` (or defaulting to `L`), together
     with proof that `τ_ASTI` is a valid `IsFiniteStoppingTime`
     (`isFiniteStoppingTime_astiStoppingTime`) and `IsAdmissibleStoppingTime`
     (`isAdmissibleStoppingTime_astiStoppingTime`), and cost-monotone early exit
     (`astiStoppingTime_anti_cost`).
-  * `exists_transformer_and_asti_witness`: non-degenerate intended-domain witness on
-    `Matrix (Fin 2) (Fin 2) ℝ` and `EuclideanSpace ℝ (Fin 2)` over the fair-coin probability space
-    on `Bool`.
+  * `exists_transformer_and_asti_witness` and `exists_transformer_a2_finiteness_witness`:
+    non-degenerate intended-domain witnesses on `Matrix (Fin 2) (Fin 2) ℝ` and
+    `EuclideanSpace ℝ (Fin 2)` over the fair-coin probability space on `Bool`.
 
 ## Main declarations
 
@@ -62,7 +63,10 @@ This module formalizes Section 8 (`\label{sec:generalization}`,
 * `Papers.arxiv_2506_16862.transformerDepthRegularizationLoss`
 * `Papers.arxiv_2506_16862.transformerDepthRegularizationLoss_eq_entrywise`
 * `Papers.arxiv_2506_16862.negative_expected_utility_drift_of_transformerDepthRegularizationLoss`
+* `Papers.arxiv_2506_16862.negative_expected_utility_drift_of_transformerDepthRegularizationLoss_`
+  `of_lipschitzWith`
 * `Papers.arxiv_2506_16862.finiteness_of_expected_optimal_depth_transformer`
+* `Papers.arxiv_2506_16862.finiteness_of_expected_optimal_depth_transformer_of_lipschitzWith`
 * `Papers.arxiv_2506_16862.oneStepLookahead_stop_iff`
 * `Papers.arxiv_2506_16862.astiStoppingTime`
 * `Papers.arxiv_2506_16862.isFiniteStoppingTime_astiStoppingTime`
@@ -71,35 +75,39 @@ This module formalizes Section 8 (`\label{sec:generalization}`,
 * `Papers.arxiv_2506_16862.argmaxLogit`
 * `Papers.arxiv_2506_16862.astiPredict`
 * `Papers.arxiv_2506_16862.exists_transformer_and_asti_witness`
+* `Papers.arxiv_2506_16862.exists_transformer_a2_finiteness_witness`
 
 ## Source correspondence
 
-All labels and equation numbers below refer to `neurips_2025.tex`:
+All section, equation, and remark numbers below refer to `neurips_2025.tex`:
 
-* Section 8.1: `transformerResidual`,
+* Section 8.1 (`neurips_2025.tex:405-406`): `transformerResidual`,
   `transformerResidual_def`, `transformerState`, `transformerState_def`, `transformerState_zero`,
   `transformerState_succ`, `measurable_transformerState`, `markov_property_transformer`.
-* Section 8.2 (`\eqref{eq:depth_loss_transformer}`):
+* Section 8.2 (`neurips_2025.tex:408-412`, Eq. (16)):
   `transformerDepthRegularizationLoss`, `transformerDepthRegularizationLoss_def`,
   `transformerDepthRegularizationLoss_eq_depthRegularizationLoss`,
   `transformerDepthRegularizationLoss_eq_entrywise`, `transformerDepthRegularizationLoss_nonneg`,
   `negative_expected_utility_drift_of_transformerDepthRegularizationLoss`,
-  `finiteness_of_expected_optimal_depth_transformer`.
-* Section 9.1 (`\eqref{eq:practical_rule}`): `oneStepLookahead_state_stop_iff`,
+  `negative_expected_utility_drift_of_transformerDepthRegularizationLoss_of_lipschitzWith`,
+  `finiteness_of_expected_optimal_depth_transformer`,
+  `finiteness_of_expected_optimal_depth_transformer_of_lipschitzWith`.
+* Section 9.1 (`neurips_2025.tex:422-435`, Eq. (17)): `oneStepLookahead_state_stop_iff`,
   `oneStepLookahead_stop_iff`.
-* Section 9.2.2 (`\label{rem:look_then_leap}`, Algorithm 1): `astiStoppingTime`,
+* Section 9.2.2 (`neurips_2025.tex:437-481`, Remark 9.1, Algorithm 1): `astiStoppingTime`,
   `astiStoppingTime_def`, `astiStoppingTime_le`, `one_le_astiStoppingTime`,
   `astiStoppingTime_eq_succ_iff`, `astiStoppingTime_eq_horizon_iff`,
   `isFiniteStoppingTime_astiStoppingTime`, `isAdmissibleStoppingTime_astiStoppingTime`,
   `astiStoppingTime_anti_cost`, `argmaxLogit`, `le_argmaxLogit`, `astiPredict`,
-  `astiPredict_def`, `le_head_astiPredict`, `exists_transformer_and_asti_witness`.
+  `astiPredict_def`, `le_head_astiPredict`, `exists_transformer_and_asti_witness`,
+  `exists_transformer_a2_finiteness_witness`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Set
 open scoped MeasureTheory NNReal ENNReal ProbabilityTheory
@@ -114,7 +122,7 @@ attribute [local instance] Matrix.frobeniusNormedAddCommGroup Matrix.frobeniusNo
 
 /-- Residual increment `TransformerBlock_l(H) - H` expressing a Transformer layer update
 `H_{l+1} = TransformerBlock_l(H_l)` in additive residual form `H_l + f_l(H_l)`. -/
-def transformerResidual {N d : ℕ}
+@[expose] def transformerResidual {N d : ℕ}
     (block : ℕ → Matrix (Fin N) (Fin d) ℝ → Matrix (Fin N) (Fin d) ℝ)
     (l : ℕ) (H : Matrix (Fin N) (Fin d) ℝ) : Matrix (Fin N) (Fin d) ℝ :=
   block l H - H
@@ -128,7 +136,7 @@ theorem transformerResidual_def {N d : ℕ}
 
 /-- Sequence of token representation matrices `h_l : Ω → Matrix (Fin N) (Fin d) ℝ` generated by
 repeatedly applying `block l`, starting from `h₀`. -/
-def transformerState {Ω : Type*} {N d : ℕ}
+@[expose] def transformerState {Ω : Type*} {N d : ℕ}
     (h₀ : Ω → Matrix (Fin N) (Fin d) ℝ)
     (block : ℕ → Matrix (Fin N) (Fin d) ℝ → Matrix (Fin N) (Fin d) ℝ)
     (l : ℕ) (x : Ω) : Matrix (Fin N) (Fin d) ℝ :=
@@ -200,9 +208,10 @@ theorem markov_property_transformer {Ω : Type*} [MeasurableSpace Ω]
   markov_property_resnet P h₀ (transformerResidual block) hh₀
     (fun k ↦ (hblock k).sub measurable_id) l hA
 
-/-- Transformer depth regularizer (`\eqref{eq:depth_loss_transformer}`):
+/-- Transformer depth regularizer (Eq. (16), `neurips_2025.tex:410-412`):
 `L_depth^Trans = ∑_{l=0}^{L-1} w_l * E[‖TransformerBlock_l(h_l) - h_l‖_F^2]`. -/
-noncomputable def transformerDepthRegularizationLoss {Ω : Type*} [MeasurableSpace Ω] {N d : ℕ}
+@[expose] noncomputable def transformerDepthRegularizationLoss
+    {Ω : Type*} [MeasurableSpace Ω] {N d : ℕ}
     (w : ℕ → ℝ) (h₀ : Ω → Matrix (Fin N) (Fin d) ℝ)
     (block : ℕ → Matrix (Fin N) (Fin d) ℝ → Matrix (Fin N) (Fin d) ℝ)
     (P : Measure Ω) (L : ℕ) : ℝ :=
@@ -273,9 +282,44 @@ theorem transformerDepthRegularizationLoss_nonneg
     0 ≤ transformerDepthRegularizationLoss w h₀ block P L :=
   depthRegularizationLoss_nonneg h₀ (transformerResidual block) P hw
 
-/-- Negative expected utility drift induced by a small
-Transformer Frobenius depth regularizer `transformerDepthRegularizationLoss`. -/
+private lemma measurable_transformerResidual {N d : ℕ}
+    {mM : MeasurableSpace (Matrix (Fin N) (Fin d) ℝ)}
+    [@MeasurableSub₂ (Matrix (Fin N) (Fin d) ℝ) mM _]
+    {block : ℕ → Matrix (Fin N) (Fin d) ℝ → Matrix (Fin N) (Fin d) ℝ}
+    (hblock : ∀ l, Measurable (block l)) (l : ℕ) :
+    Measurable (transformerResidual block l) :=
+  (hblock l).sub measurable_id
+
+/-- Negative expected utility drift induced by a small Transformer Frobenius depth regularizer
+`transformerDepthRegularizationLoss` under Assumption A2 (`HasCompactLipschitzTrajectory`,
+Section 8.2, `neurips_2025.tex:408-412`). -/
 theorem negative_expected_utility_drift_of_transformerDepthRegularizationLoss
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {N d L₀ L : ℕ}
+    {mM : MeasurableSpace (Matrix (Fin N) (Fin d) ℝ)}
+    [@BorelSpace (Matrix (Fin N) (Fin d) ℝ)
+      Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace mM]
+    [@SecondCountableTopology (Matrix (Fin N) (Fin d) ℝ)
+      Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace]
+    [@MeasurableSub₂ (Matrix (Fin N) (Fin d) ℝ) mM _]
+    {w : ℕ → ℝ} (hw_nonneg : ∀ l < L, 0 ≤ w l)
+    {h₀ : Ω → Matrix (Fin N) (Fin d) ℝ}
+    {block : ℕ → Matrix (Fin N) (Fin d) ℝ → Matrix (Fin N) (Fin d) ℝ}
+    {g : Matrix (Fin N) (Fin d) ℝ → ℝ} {K : Set (Matrix (Fin N) (Fin d) ℝ)} {Kg : NNReal}
+    (hh₀ : Measurable h₀) (hblock : ∀ l, Measurable (block l))
+    (hA2 : HasCompactLipschitzTrajectory h₀ (transformerResidual block) g K Kg)
+    {δ c : ℝ} (hδ : 0 ≤ δ)
+    (hreg : ∀ l ∈ Set.Ico L₀ L,
+      0 < w l ∧ transformerDepthRegularizationLoss w h₀ block P L ≤ w l * δ ^ 2)
+    (hc : (Kg : ℝ) * δ < c) :
+    ∀ l ∈ Set.Ico L₀ L,
+      ∫ x, (g (transformerState h₀ block (l + 1) x) -
+        g (transformerState h₀ block l x)) ∂P < c :=
+  negative_expected_utility_drift_of_depthRegularizationLoss
+    P hh₀ (measurable_transformerResidual hblock) hA2 L₀ L hw_nonneg hδ hreg hc
+
+/-- Global-Lipschitz variant of
+`negative_expected_utility_drift_of_transformerDepthRegularizationLoss`. -/
+theorem negative_expected_utility_drift_of_transformerDepthRegularizationLoss_of_lipschitzWith
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {N d L₀ L : ℕ}
     {mM : MeasurableSpace (Matrix (Fin N) (Fin d) ℝ)}
     [@BorelSpace (Matrix (Fin N) (Fin d) ℝ)
@@ -301,22 +345,50 @@ theorem negative_expected_utility_drift_of_transformerDepthRegularizationLoss
     (hc : (Kg : ℝ) * δ < c) :
     ∀ l ∈ Set.Ico L₀ L,
       ∫ x, (g (transformerState h₀ block (l + 1) x) -
-        g (transformerState h₀ block l x)) ∂P < c := by
-  have hres_meas : ∀ l, Measurable (transformerResidual block l) :=
-    fun l ↦ (hblock l).sub measurable_id
-  have hres_eq : ∀ k x,
-      ‖transformerResidual block k (resnetState h₀ (transformerResidual block) k x)‖ =
-        ‖block k (transformerState h₀ block k x) - transformerState h₀ block k x‖ :=
-    fun _ _ ↦ rfl
-  exact negative_expected_utility_drift_of_depthRegularizationLoss_of_lipschitzWith
-    P hh₀ hres_meas hg_lip L₀ L hw_nonneg hδ
-    (fun l hl ↦ by simpa only [hres_eq] using hint_res l hl)
-    (fun l hl ↦ by simpa only [hres_eq] using hint_sq l hl)
-    hreg hc
+        g (transformerState h₀ block l x)) ∂P < c :=
+  negative_expected_utility_drift_of_depthRegularizationLoss_of_lipschitzWith
+    P hh₀ (measurable_transformerResidual hblock) hg_lip L₀ L hw_nonneg hδ
+    (fun l hl ↦ hint_res l hl) (fun l hl ↦ hint_sq l hl) hreg hc
 
-/-- Finiteness of expected optimal stopping depth for a Transformer
-architecture under bounded utility (A1) and diminishing Frobenius residual norms. -/
+/-- Finiteness of expected optimal stopping depth for a Transformer architecture under
+Assumptions A1 (`IsBoundedUtility`) and A2 (`HasCompactLipschitzTrajectory`), matching Section 8.2
+(`neurips_2025.tex:408-409`). -/
 theorem finiteness_of_expected_optimal_depth_transformer
+    {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {N d : ℕ}
+    {mM : MeasurableSpace (Matrix (Fin N) (Fin d) ℝ)}
+    [@BorelSpace (Matrix (Fin N) (Fin d) ℝ)
+      Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace mM]
+    [@SecondCountableTopology (Matrix (Fin N) (Fin d) ℝ)
+      Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace]
+    [@MeasurableSub₂ (Matrix (Fin N) (Fin d) ℝ) mM _]
+    {h₀ : Ω → Matrix (Fin N) (Fin d) ℝ}
+    {block : ℕ → Matrix (Fin N) (Fin d) ℝ → Matrix (Fin N) (Fin d) ℝ}
+    {g : Matrix (Fin N) (Fin d) ℝ → ℝ} {K : Set (Matrix (Fin N) (Fin d) ℝ)}
+    {gMin gMax : ℝ} {Kg : NNReal}
+    (hh₀ : Measurable h₀) (hblock : ∀ l, Measurable (block l))
+    (hA2 : HasCompactLipschitzTrajectory h₀ (transformerResidual block) g K Kg)
+    (hg_bdd : IsBoundedUtility g gMin gMax)
+    (L₀ : ℕ) (δ c : ℝ)
+    (hres_le : ∀ l ≥ L₀,
+      ∫ x, ‖block l (transformerState h₀ block l x) - transformerState h₀ block l x‖ ∂P ≤ δ)
+    (hc_drift : (Kg : ℝ) * δ < c) :
+    Integrable
+      (fun x ↦
+        (infiniteResnetOptimalStoppingTime h₀ (transformerResidual block) g gMin gMax c x : ℝ))
+      P ∧
+    (∫ x,
+        (infiniteResnetOptimalStoppingTime h₀ (transformerResidual block) g gMin gMax c x : ℝ)
+        ∂P ≤
+      (gMax - ∫ x, g (transformerState h₀ block L₀ x) ∂P) / c + (L₀ : ℝ)) ∧
+    (∫⁻ x,
+      (infiniteResnetOptimalStoppingTime h₀ (transformerResidual block) g gMin gMax c x :
+        ℝ≥0∞) ∂P < ⊤) := by
+  exact finiteness_of_expected_optimal_depth_of_hasCompactLipschitzTrajectory
+    P hh₀ (measurable_transformerResidual hblock) hA2 hg_bdd L₀ δ c hres_le hc_drift
+
+/-- Global-Lipschitz variant of `finiteness_of_expected_optimal_depth_transformer` under
+Assumption A1 (`IsBoundedUtility`). -/
+theorem finiteness_of_expected_optimal_depth_transformer_of_lipschitzWith
     {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P] {N d : ℕ}
     {mM : MeasurableSpace (Matrix (Fin N) (Fin d) ℝ)}
     [@BorelSpace (Matrix (Fin N) (Fin d) ℝ)
@@ -328,8 +400,7 @@ theorem finiteness_of_expected_optimal_depth_transformer
     {block : ℕ → Matrix (Fin N) (Fin d) ℝ → Matrix (Fin N) (Fin d) ℝ}
     {g : Matrix (Fin N) (Fin d) ℝ → ℝ} {gMin gMax : ℝ} {Kg : NNReal}
     (hh₀ : Measurable h₀) (hblock : ∀ l, Measurable (block l))
-    (hg_bdd : IsBoundedUtility g gMin gMax)
-    (hg_lip : LipschitzWith Kg g)
+    (hg_lip : LipschitzWith Kg g) (hg_bdd : IsBoundedUtility g gMin gMax)
     (L₀ : ℕ) (δ c : ℝ)
     (hint_res : ∀ l ≥ L₀,
       Integrable (fun x ↦
@@ -348,17 +419,8 @@ theorem finiteness_of_expected_optimal_depth_transformer
     (∫⁻ x,
       (infiniteResnetOptimalStoppingTime h₀ (transformerResidual block) g gMin gMax c x :
         ℝ≥0∞) ∂P < ⊤) := by
-  have hres_meas : ∀ l, Measurable (transformerResidual block l) :=
-    fun l ↦ (hblock l).sub measurable_id
-  have hres_eq : ∀ k x,
-      ‖transformerResidual block k (resnetState h₀ (transformerResidual block) k x)‖ =
-        ‖block k (transformerState h₀ block k x) - transformerState h₀ block k x‖ :=
-    fun _ _ ↦ rfl
   exact finiteness_of_expected_optimal_depth_of_lipschitzWith
-    P hh₀ hres_meas hg_lip hg_bdd L₀ δ c
-    (fun l hl ↦ by simpa only [hres_eq] using hint_res l hl)
-    (fun l hl ↦ by simpa only [hres_eq] using hres_le l hl)
-    hc_drift
+    P hh₀ (measurable_transformerResidual hblock) hg_lip hg_bdd L₀ δ c hint_res hres_le hc_drift
 
 end TransformerGeneralization
 
@@ -366,8 +428,9 @@ end TransformerGeneralization
 
 section ASTIAlgorithm
 
-/-- Algebraic derivation of the practical one-step lookahead rule (`\eqref{eq:practical_rule}`)
-on states: `g(h) - c * l ≥ g(h + f_l(h)) - c * (l + 1)` iff `g(h + f_l(h)) - g(h) ≤ c`. -/
+/-- Algebraic derivation of the practical one-step lookahead rule
+(Eq. (17), `neurips_2025.tex:430-434`) on states:
+`g(h) - c * l ≥ g(h + f_l(h)) - c * (l + 1)` iff `g(h + f_l(h)) - g(h) ≤ c`. -/
 theorem oneStepLookahead_state_stop_iff {E : Type*} [Add E]
     (f : ℕ → E → E) (g : E → ℝ) (c : ℝ) (l : ℕ) (h : E) :
     g (h + f l h) - c * ((l + 1 : ℕ) : ℝ) ≤ g h - c * (l : ℝ) ↔
@@ -375,7 +438,7 @@ theorem oneStepLookahead_state_stop_iff {E : Type*} [Add E]
   push_cast
   constructor <;> intro hle <;> linarith
 
-/-- Trajectory form of the one-step lookahead stopping rule (`\eqref{eq:practical_rule}`):
+/-- Trajectory form of the one-step lookahead stopping rule (Eq. (17), `neurips_2025.tex:430-434`):
 `Y_{l+1}(x) ≤ Y_l(x)` iff `g(h_{l+1}(x)) - g(h_l(x)) ≤ c`. -/
 theorem oneStepLookahead_stop_iff {Ω E : Type*} [Add E]
     (h₀ : Ω → E) (f : ℕ → E → E) (g : E → ℝ) (c : ℝ) (l : ℕ) (x : Ω) :
@@ -385,9 +448,9 @@ theorem oneStepLookahead_stop_iff {Ω E : Type*} [Add E]
   exact oneStepLookahead_state_stop_iff f g c l (resnetState h₀ f l x)
 
 /-- Look-then-leap Adaptive Stopping-Time Inference (ASTI) stopping depth
-(`\label{rem:look_then_leap}`, Algorithm 1): scans `l = 0, ..., L - 2` and returns `l + 1` for
-the first `l` satisfying `g(h_{l+1}(x)) - g(h_l(x)) ≤ c`, or defaults to `L`. -/
-noncomputable def astiStoppingTime {Ω E : Type*} [Add E]
+(Remark 9.1, Algorithm 1, `neurips_2025.tex:437-481`): scans `l = 0, ..., L - 2` and returns
+`l + 1` for the first `l` satisfying `g(h_{l+1}(x)) - g(h_l(x)) ≤ c`, or defaults to `L`. -/
+@[expose] noncomputable def astiStoppingTime {Ω E : Type*} [Add E]
     (h₀ : Ω → E) (f : ℕ → E → E) (g : E → ℝ) (c : ℝ) (L : ℕ) (x : Ω) : ℕ := by
   classical
   exact if h : ∃ l ∈ Finset.range (L - 1),
@@ -627,9 +690,17 @@ theorem astiStoppingTime_anti_cost {Ω E : Type*} [Add E]
   · exact le_rfl
 
 /-- Argmax index `argmaxLogit z : Fin K` maximizing `z k` over `k : Fin K`. -/
-noncomputable def argmaxLogit {K : ℕ} [NeZero K] (z : EuclideanSpace ℝ (Fin K)) : Fin K := by
+@[expose] noncomputable def argmaxLogit {K : ℕ} [NeZero K]
+    (z : EuclideanSpace ℝ (Fin K)) : Fin K := by
   classical
   exact (Finset.exists_max_image Finset.univ (fun k : Fin K ↦ z k) Finset.univ_nonempty).choose
+
+/-- Definitional unfolding of `argmaxLogit`. -/
+theorem argmaxLogit_def {K : ℕ} [NeZero K] (z : EuclideanSpace ℝ (Fin K)) :
+    argmaxLogit z =
+      (Finset.exists_max_image Finset.univ (fun k : Fin K ↦ z k) Finset.univ_nonempty).choose := by
+  classical
+  rfl
 
 /-- Optimality property of `argmaxLogit`: `z j ≤ z (argmaxLogit z)` for every `j : Fin K`. -/
 theorem le_argmaxLogit {K : ℕ} [NeZero K] (z : EuclideanSpace ℝ (Fin K)) (j : Fin K) :
@@ -640,8 +711,8 @@ theorem le_argmaxLogit {K : ℕ} [NeZero K] (z : EuclideanSpace ℝ (Fin K)) (j 
 
 /-- ASTI predicted class label `ŷ = argmax(head(h_{τ_ASTI}))` returned at stopping depth
 `τ_ASTI` (Algorithm 1, Steps 3(c) and 4). -/
-noncomputable def astiPredict {Ω E : Type*} [AddCommGroup E] [Module ℝ E] [TopologicalSpace E]
-    {K : ℕ} [NeZero K] (head : E →L[ℝ] EuclideanSpace ℝ (Fin K))
+@[expose] noncomputable def astiPredict {Ω E : Type*} [AddCommGroup E] [Module ℝ E]
+    [TopologicalSpace E] {K : ℕ} [NeZero K] (head : E →L[ℝ] EuclideanSpace ℝ (Fin K))
     (h₀ : Ω → E) (f : ℕ → E → E) (g : E → ℝ) (c : ℝ) (L : ℕ) (x : Ω) : Fin K :=
   argmaxLogit (head (resnetState h₀ f (astiStoppingTime h₀ f g c L x) x))
 
@@ -823,6 +894,276 @@ theorem exists_transformer_and_asti_witness :
       simp [head, resnetState_succ, astiWitnessInit, astiWitnessRes] at hle
       norm_num at hle
     · exact Fin.ext h1
+
+private noncomputable def transformerA2Block (_ : ℕ) (H : Matrix (Fin 2) (Fin 2) ℝ) :
+    Matrix (Fin 2) (Fin 2) ℝ :=
+  (1 / 2 : ℝ) • H
+
+private noncomputable def transformerA2Utility (H : Matrix (Fin 2) (Fin 2) ℝ) : ℝ :=
+  max (-1 : ℝ) (min 1 (H 0 0))
+
+private lemma measurableSub₂_of_borel {E : Type*} [NormedAddCommGroup E]
+    [SecondCountableTopology E] [MeasurableSpace E] [BorelSpace E] :
+    MeasurableSub₂ E :=
+  ⟨continuous_sub.measurable⟩
+
+private lemma measurable_smul_const_of_borel {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] [MeasurableSpace E] [BorelSpace E] (a : ℝ) :
+    Measurable (fun x : E ↦ a • x) :=
+  (continuous_const.smul continuous_id).measurable
+
+private lemma exists_transformer_a2_finiteness_witness_aux
+    {mM : MeasurableSpace (Matrix (Fin 2) (Fin 2) ℝ)}
+    [@BorelSpace (Matrix (Fin 2) (Fin 2) ℝ)
+      Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace mM]
+    [@MeasurableSub₂ (Matrix (Fin 2) (Fin 2) ℝ) mM _] :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (hT₀ : Ω → Matrix (Fin 2) (Fin 2) ℝ)
+      (block : ℕ → Matrix (Fin 2) (Fin 2) ℝ → Matrix (Fin 2) (Fin 2) ℝ)
+      (g : Matrix (Fin 2) (Fin 2) ℝ → ℝ)
+      (K : Set (Matrix (Fin 2) (Fin 2) ℝ)) (Kg : NNReal)
+      (_ : Measurable hT₀) (_ : ∀ l, Measurable (block l)),
+      HasCompactLipschitzTrajectory hT₀ (transformerResidual block) g K Kg ∧
+      IsBoundedUtility g (-1) 1 ∧
+      (∃ x₁ x₂ : Ω, g (hT₀ x₁) ≠ g (hT₀ x₂)) ∧
+      (0 < transformerDepthRegularizationLoss (polyDepthWeight 1) hT₀ block P 2) ∧
+      (∀ l ∈ Set.Ico 1 2,
+        ∫ x, (g (transformerState hT₀ block (l + 1) x) -
+          g (transformerState hT₀ block l x)) ∂P < 1) ∧
+      (Integrable
+        (fun x ↦
+          (infiniteResnetOptimalStoppingTime hT₀ (transformerResidual block) g (-1) 1 1 x : ℝ))
+        P ∧
+      ∫ x,
+          (infiniteResnetOptimalStoppingTime hT₀ (transformerResidual block) g (-1) 1 1 x : ℝ)
+          ∂P ≤
+        (1 - ∫ x, g (transformerState hT₀ block 1 x) ∂P) / 1 + (1 : ℝ) ∧
+      ∫⁻ x,
+        (infiniteResnetOptimalStoppingTime hT₀ (transformerResidual block) g (-1) 1 1 x :
+          ℝ≥0∞) ∂P < ⊤) := by
+  let : MeasurableSpace Bool := ⊤
+  have hh₀ : Measurable transformerWitnessInit := Measurable.of_discrete
+  have hblock : ∀ l, Measurable (transformerA2Block l) := fun _ ↦
+    @measurable_smul_const_of_borel (Matrix (Fin 2) (Fin 2) ℝ) _ _ mM ‹_› (1 / 2 : ℝ)
+  have hstate : ∀ l x,
+      transformerState transformerWitnessInit transformerA2Block l x =
+        ((1 / 2 : ℝ) ^ l) • transformerWitnessInit x := by
+    intro l x
+    induction l with
+    | zero => simp [transformerState_zero]
+    | succ l ih =>
+      rw [transformerState_succ, ih, transformerA2Block, smul_smul]
+      congr 1
+      ring
+  have hnorm_init : ∀ x : Bool, ‖transformerWitnessInit x‖ = 1 := by
+    intro x
+    rw [Matrix.frobenius_norm_def]
+    cases x <;>
+    · simp [transformerWitnessInit, Fin.sum_univ_two]
+  have hnorm_state : ∀ l x,
+      ‖transformerState transformerWitnessInit transformerA2Block l x‖ = (1 / 2 : ℝ) ^ l := by
+    intro l x
+    rw [hstate l x, norm_smul, Real.norm_of_nonneg (by positivity), hnorm_init x, mul_one]
+  let K : Set (Matrix (Fin 2) (Fin 2) ℝ) := Metric.closedBall 0 1
+  have hK_compact : IsCompact K := isCompact_closedBall 0 1
+  have hK_mem : ∀ l x,
+      resnetState transformerWitnessInit (transformerResidual transformerA2Block) l x ∈ K := by
+    intro l x
+    change transformerState transformerWitnessInit transformerA2Block l x ∈ K
+    rw [Metric.mem_closedBall, dist_zero_right, hnorm_state l x]
+    exact pow_le_one₀ (by norm_num) (by norm_num)
+  have hg_lip : LipschitzWith 1 transformerA2Utility := by
+    rw [lipschitzWith_iff_dist_le_mul]
+    intro A B
+    simp only [NNReal.coe_one, one_mul, Real.dist_eq, transformerA2Utility]
+    have hclamp : ∀ a b : ℝ, |max (-1 : ℝ) (min 1 a) - max (-1 : ℝ) (min 1 b)| ≤ |a - b| := by
+      intro a b
+      have hmin : |min (1 : ℝ) a - min 1 b| ≤ |a - b| := by
+        rw [abs_le]
+        rcases le_total a 1 with ha | ha <;> rcases le_total b 1 with hb | hb
+        · simp only [min_eq_right ha, min_eq_right hb]
+          exact abs_le.mp le_rfl
+        · simp only [min_eq_right ha, min_eq_left hb]
+          constructor <;> linarith [neg_abs_le (a - b), le_abs_self (a - b)]
+        · simp only [min_eq_left ha, min_eq_right hb]
+          constructor <;> linarith [neg_abs_le (a - b), le_abs_self (a - b)]
+        · simp only [min_eq_left ha, min_eq_left hb, sub_self]
+          exact ⟨neg_nonpos.mpr (abs_nonneg _), abs_nonneg _⟩
+      have hmax : ∀ u v : ℝ, |max (-1 : ℝ) u - max (-1 : ℝ) v| ≤ |u - v| := by
+        intro u v
+        rw [abs_le]
+        rcases le_total (-1 : ℝ) u with hu | hu <;> rcases le_total (-1 : ℝ) v with hv | hv
+        · simp only [max_eq_right hu, max_eq_right hv]
+          exact abs_le.mp le_rfl
+        · simp only [max_eq_right hu, max_eq_left hv]
+          constructor <;> linarith [neg_abs_le (u - v), le_abs_self (u - v)]
+        · simp only [max_eq_left hu, max_eq_right hv]
+          constructor <;> linarith [neg_abs_le (u - v), le_abs_self (u - v)]
+        · simp only [max_eq_left hu, max_eq_left hv, sub_self]
+          exact ⟨neg_nonpos.mpr (abs_nonneg _), abs_nonneg _⟩
+      exact (hmax (min 1 a) (min 1 b)).trans hmin
+    have hentry : |A 0 0 - B 0 0| ≤ ‖A - B‖ := by
+      have hsq : |A 0 0 - B 0 0| ^ 2 ≤ ‖A - B‖ ^ 2 := by
+        rw [Matrix.frobenius_norm_def]
+        have hsum_nonneg :
+            0 ≤ ∑ i : Fin 2, ∑ j : Fin 2, ‖(A - B) i j‖ ^ (2 : ℝ) :=
+          Finset.sum_nonneg fun i _ ↦ Finset.sum_nonneg fun j _ ↦ by positivity
+        rw [show ((∑ i : Fin 2, ∑ j : Fin 2, ‖(A - B) i j‖ ^ (2 : ℝ)) ^ (1 / 2 : ℝ)) ^ 2 =
+            ∑ i : Fin 2, ∑ j : Fin 2, ‖(A - B) i j‖ ^ (2 : ℝ) by
+          rw [← Real.rpow_two, ← Real.rpow_mul hsum_nonneg]; norm_num]
+        have hle_row : (∑ j : Fin 2, ‖(A - B) 0 j‖ ^ (2 : ℝ)) ≤
+            ∑ i : Fin 2, ∑ j : Fin 2, ‖(A - B) i j‖ ^ (2 : ℝ) :=
+          Finset.single_le_sum (f := fun i : Fin 2 ↦ ∑ j : Fin 2, ‖(A - B) i j‖ ^ (2 : ℝ))
+            (fun _ _ ↦ Finset.sum_nonneg fun _ _ ↦ by positivity) (Finset.mem_univ (0 : Fin 2))
+        have hle_entry : ‖(A - B) 0 0‖ ^ (2 : ℝ) ≤ ∑ j : Fin 2, ‖(A - B) 0 j‖ ^ (2 : ℝ) :=
+          Finset.single_le_sum (f := fun j : Fin 2 ↦ ‖(A - B) 0 j‖ ^ (2 : ℝ))
+            (fun _ _ ↦ by positivity) (Finset.mem_univ (0 : Fin 2))
+        have h00 : |A 0 0 - B 0 0| ^ 2 = ‖(A - B) 0 0‖ ^ (2 : ℝ) := by
+          have h2 : (2 : ℝ) = ((2 : ℕ) : ℝ) := rfl
+          rw [Matrix.sub_apply, Real.norm_eq_abs, h2, Real.rpow_natCast]
+        linarith
+      exact (abs_le_of_sq_le_sq' hsq (norm_nonneg (A - B))).2
+    exact (hclamp (A 0 0) (B 0 0)).trans (hentry.trans_eq (dist_eq_norm A B).symm)
+  have hA2 : HasCompactLipschitzTrajectory transformerWitnessInit
+      (transformerResidual transformerA2Block) transformerA2Utility K 1 :=
+    ⟨hK_compact, hK_mem, hg_lip.lipschitzOnWith⟩
+  have hg_bdd : IsBoundedUtility transformerA2Utility (-1) 1 := by
+    intro H
+    refine ⟨le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩
+  have hres_norm : ∀ l x,
+      ‖transformerA2Block l (transformerState transformerWitnessInit transformerA2Block l x) -
+        transformerState transformerWitnessInit transformerA2Block l x‖ =
+        (1 / 2 : ℝ) ^ (l + 1) := by
+    intro l x
+    rw [transformerA2Block, show (1 / 2 : ℝ) •
+        transformerState transformerWitnessInit transformerA2Block l x -
+        transformerState transformerWitnessInit transformerA2Block l x =
+      (-(1 / 2 : ℝ)) • transformerState transformerWitnessInit transformerA2Block l x by
+      rw [sub_eq_add_neg,
+        ← neg_one_smul ℝ (transformerState transformerWitnessInit transformerA2Block l x),
+        ← add_smul]
+      congr 1; ring]
+    rw [norm_smul, Real.norm_of_nonpos (by norm_num), hnorm_state l x]
+    ring
+  have hloss_val :
+      transformerDepthRegularizationLoss (polyDepthWeight 1) transformerWitnessInit
+        transformerA2Block fairBoolMeasureASTI 2 = 3 / 8 := by
+    rw [transformerDepthRegularizationLoss_def, Finset.sum_range_succ, Finset.sum_range_succ,
+      Finset.sum_range_zero, zero_add]
+    have hi0 : ∫ x,
+        ‖transformerA2Block 0 (transformerState transformerWitnessInit transformerA2Block 0 x) -
+          transformerState transformerWitnessInit transformerA2Block 0 x‖ ^ 2
+        ∂fairBoolMeasureASTI = 1 / 4 := by
+      simp_rw [hres_norm 0]
+      rw [MeasureTheory.integral_const, smul_eq_mul, Measure.real, measure_univ,
+        ENNReal.toReal_one, one_mul]
+      norm_num
+    have hi1 : ∫ x,
+        ‖transformerA2Block 1 (transformerState transformerWitnessInit transformerA2Block 1 x) -
+          transformerState transformerWitnessInit transformerA2Block 1 x‖ ^ 2
+        ∂fairBoolMeasureASTI = 1 / 16 := by
+      simp_rw [hres_norm 1]
+      rw [MeasureTheory.integral_const, smul_eq_mul, Measure.real, measure_univ,
+        ENNReal.toReal_one, one_mul]
+      norm_num
+    rw [hi0, hi1, polyDepthWeight_def, polyDepthWeight_def]
+    norm_num
+  have hw_nonneg : ∀ l < 2, 0 ≤ polyDepthWeight 1 l := fun l _ ↦ by
+    rw [polyDepthWeight_def]; positivity
+  have hreg : ∀ l ∈ Set.Ico 1 2,
+      0 < polyDepthWeight 1 l ∧
+        transformerDepthRegularizationLoss (polyDepthWeight 1) transformerWitnessInit
+          transformerA2Block fairBoolMeasureASTI 2 ≤ polyDepthWeight 1 l * (1 / 2 : ℝ) ^ 2 := by
+    intro l hl
+    rw [Set.mem_Ico] at hl
+    have hl1 : l = 1 := by omega
+    subst hl1
+    rw [hloss_val, polyDepthWeight_def]
+    norm_num
+  have hdrift := negative_expected_utility_drift_of_transformerDepthRegularizationLoss
+    fairBoolMeasureASTI hw_nonneg hh₀ hblock hA2 (by norm_num : (0 : ℝ) ≤ 1 / 2) hreg
+    (by norm_num : ((1 : NNReal) : ℝ) * (1 / 2 : ℝ) < 1)
+  have hres_le : ∀ l ≥ 1,
+      ∫ x, ‖transformerA2Block l (transformerState transformerWitnessInit transformerA2Block l x) -
+          transformerState transformerWitnessInit transformerA2Block l x‖
+        ∂fairBoolMeasureASTI ≤ (1 / 4 : ℝ) := by
+    intro l hl
+    simp_rw [hres_norm l]
+    rw [MeasureTheory.integral_const, smul_eq_mul, Measure.real, measure_univ,
+      ENNReal.toReal_one, one_mul]
+    have hpow : (1 / 2 : ℝ) ^ (l + 1) ≤ (1 / 2 : ℝ) ^ 2 :=
+      pow_le_pow_of_le_one (by norm_num) (by norm_num) (by omega)
+    linarith
+  have hfin := finiteness_of_expected_optimal_depth_transformer
+    fairBoolMeasureASTI hh₀ hblock hA2 hg_bdd 1 (1 / 4) 1 hres_le (by norm_num)
+  have hfin' :
+      Integrable
+        (fun x ↦
+          (infiniteResnetOptimalStoppingTime transformerWitnessInit
+            (transformerResidual transformerA2Block) transformerA2Utility (-1) 1 1 x : ℝ))
+        fairBoolMeasureASTI ∧
+      ∫ x,
+          (infiniteResnetOptimalStoppingTime transformerWitnessInit
+            (transformerResidual transformerA2Block) transformerA2Utility (-1) 1 1 x : ℝ)
+          ∂fairBoolMeasureASTI ≤
+        (1 - ∫ x, transformerA2Utility
+          (transformerState transformerWitnessInit transformerA2Block 1 x)
+          ∂fairBoolMeasureASTI) / 1 + (1 : ℝ) ∧
+      ∫⁻ x,
+        (infiniteResnetOptimalStoppingTime transformerWitnessInit
+          (transformerResidual transformerA2Block) transformerA2Utility (-1) 1 1 x :
+          ℝ≥0∞) ∂fairBoolMeasureASTI < ⊤ := by
+    simpa only [Nat.cast_one] using hfin
+  refine ⟨Bool, ⊤, fairBoolMeasureASTI, inferInstance, transformerWitnessInit, transformerA2Block,
+    transformerA2Utility, K, 1, hh₀, hblock, hA2, hg_bdd, ⟨true, false, ?_⟩, ?_, hdrift, hfin'⟩
+  · simp [transformerA2Utility, transformerWitnessInit]
+  · rw [hloss_val]; norm_num
+
+/-- Non-degenerate intended-domain witness for Section 8.2 (`neurips_2025.tex:408-412`):
+jointly inhabits `HasCompactLipschitzTrajectory` (Assumption A2),
+`IsBoundedUtility` (Assumption A1),
+`negative_expected_utility_drift_of_transformerDepthRegularizationLoss`, and
+`finiteness_of_expected_optimal_depth_transformer` on Frobenius-normed `Matrix (Fin 2) (Fin 2) ℝ`
+with non-constant utility and strictly positive residual increments at every layer. -/
+theorem exists_transformer_a2_finiteness_witness :
+    ∃ (Ω : Type) (_ : MeasurableSpace Ω) (P : Measure Ω) (_ : IsProbabilityMeasure P)
+      (mM : MeasurableSpace (Matrix (Fin 2) (Fin 2) ℝ))
+      (_ : @BorelSpace (Matrix (Fin 2) (Fin 2) ℝ)
+        Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace mM)
+      (_ : @MeasurableSub₂ (Matrix (Fin 2) (Fin 2) ℝ) mM _)
+      (hT₀ : Ω → Matrix (Fin 2) (Fin 2) ℝ)
+      (block : ℕ → Matrix (Fin 2) (Fin 2) ℝ → Matrix (Fin 2) (Fin 2) ℝ)
+      (g : Matrix (Fin 2) (Fin 2) ℝ → ℝ)
+      (K : Set (Matrix (Fin 2) (Fin 2) ℝ)) (Kg : NNReal)
+      (_ : Measurable hT₀) (_ : ∀ l, Measurable (block l)),
+      HasCompactLipschitzTrajectory hT₀ (transformerResidual block) g K Kg ∧
+      IsBoundedUtility g (-1) 1 ∧
+      (∃ x₁ x₂ : Ω, g (hT₀ x₁) ≠ g (hT₀ x₂)) ∧
+      (0 < transformerDepthRegularizationLoss (polyDepthWeight 1) hT₀ block P 2) ∧
+      (∀ l ∈ Set.Ico 1 2,
+        ∫ x, (g (transformerState hT₀ block (l + 1) x) -
+          g (transformerState hT₀ block l x)) ∂P < 1) ∧
+      (Integrable
+        (fun x ↦
+          (infiniteResnetOptimalStoppingTime hT₀ (transformerResidual block) g (-1) 1 1 x : ℝ))
+        P ∧
+      ∫ x,
+          (infiniteResnetOptimalStoppingTime hT₀ (transformerResidual block) g (-1) 1 1 x : ℝ)
+          ∂P ≤
+        (1 - ∫ x, g (transformerState hT₀ block 1 x) ∂P) / 1 + (1 : ℝ) ∧
+      ∫⁻ x,
+        (infiniteResnetOptimalStoppingTime hT₀ (transformerResidual block) g (-1) 1 1 x :
+          ℝ≥0∞) ∂P < ⊤) := by
+  let mM : MeasurableSpace (Matrix (Fin 2) (Fin 2) ℝ) :=
+    @borel (Matrix (Fin 2) (Fin 2) ℝ)
+      Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace
+  have hbm : @BorelSpace (Matrix (Fin 2) (Fin 2) ℝ)
+      Matrix.frobeniusNormedAddCommGroup.toUniformSpace.toTopologicalSpace mM := ⟨rfl⟩
+  have hsub2 : @MeasurableSub₂ (Matrix (Fin 2) (Fin 2) ℝ) mM _ :=
+    @measurableSub₂_of_borel (Matrix (Fin 2) (Fin 2) ℝ) _ _ mM hbm
+  obtain ⟨Ω, instΩ, P, instP, hT₀, block, g, K, Kg, hh₀, hblock, hrest⟩ :=
+    @exists_transformer_a2_finiteness_witness_aux mM hbm hsub2
+  exact ⟨Ω, instΩ, P, instP, mM, hbm, hsub2, hT₀, block, g, K, Kg, hh₀, hblock, hrest⟩
 
 end Witness
 

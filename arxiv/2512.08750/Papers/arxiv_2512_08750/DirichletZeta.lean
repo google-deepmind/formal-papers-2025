@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: A. J. D. Farias Junior, A. Smirnov, Herondy
    F. Santana Mota, E. R. Bezerra de Mello, "Vacuum Energy and Topological Mass in Interacting
-   Elko and Scalar Field Theories", arXiv:2512.08750 (v1), https://arxiv.org/abs/2512.08750.
+   Elko and Scalar Field Theories", arXiv:2512.08750 (v3), https://arxiv.org/abs/2512.08750.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -32,7 +32,7 @@ import TauCeti.MeasureTheory.Constructions.Pi
 # Dirichlet Plate Spectrum, Generalized Zeta Reduction, and One-Loop Effective Potential
 
 Formalization of Section 3 of Farias Junior, Smirnov, Santana Mota, and Bezerra de Mello
-(`arXiv:2512.08750v1`) under standard Lean axioms: Dirichlet eigenmodes and `-□ + M²` spectrum,
+(`arXiv:2512.08750v3`) under standard Lean axioms: Dirichlet eigenmodes and `-□ + M²` spectrum,
 3D Gaussian and Epstein–Hurwitz zeta reduction, meromorphic continuation `dirichletZetaCont` with
 `s = 0` evaluation, and finite-plate one-loop Elko/scalar Grassmann effective potentials.
 -/

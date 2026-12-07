@@ -22,7 +22,7 @@ This module defines the ball Robin eigenvalue predicate `IsBallRobinEigenvalue`,
 two-parameter eigenvalue array `ballRobinEigenvalue N α l m` ($\mu_{l, m}$ for $l \ge 0$,
 $m \ge 1$), and the unified Cartesian eigenfunction generator `ballRobinMode N α l m P` from
 Theorem 1.1(a)–(b) of Guowei Dai and Yingxin Sun, *"Complete spectrum of the Robin eigenvalue
-problem on the ball"* (`arXiv:2510.26331v1`), and verifies that every mode yields a genuine
+problem on the ball"* (`arXiv:2510.26331v3`), and verifies that every mode yields a genuine
 classical Robin eigenpair `IsBallRobinEigenpair N α (ballRobinEigenvalue N α l m)`.
 -/
 

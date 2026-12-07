@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dominic Yang, Sven Leyffer, and Miles
    Bakenhus, "Augmentation Algorithms for Integer Programs with Total Variation-like
-   Regularization", arXiv:2508.05822 (2025-08-20), https://arxiv.org/abs/2508.05822v1.
+   Regularization", arXiv:2508.05822 (2025-08-20), https://arxiv.org/abs/2508.05822v2.
    Copyright © 2025 Dominic Yang, Sven Leyffer, Miles Bakenhus. Retained manuscript notice:
    created by UChicago Argonne, LLC, Operator of Argonne National Laboratory, under U.S. DOE
    Contract No. DE-AC02-06CH11357, with retained U.S. Government worldwide license.

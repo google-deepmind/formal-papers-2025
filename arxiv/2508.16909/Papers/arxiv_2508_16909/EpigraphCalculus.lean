@@ -51,7 +51,7 @@ body profiles.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2508.16909v1` (`Main-v6.tex`):
+Corresponds to `arXiv:2508.16909v2` (`Main-v6.tex`):
 - Section 3.1 (`Main-v6.tex:534–566`): `\label{eq for zlsh}`, `\label{eq for zlsh1}`,
   `\label{2.14}`.
 - Section 4.3 (`Main-v6.tex:1259–1294`): `\label{derive of w_ab0}`, `\label{gaussgreenf}`,

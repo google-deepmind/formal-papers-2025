@@ -28,21 +28,20 @@ import Mathlib.Tactic.Ring
 /-!
 # Single-Vertex Crease Pattern $C_{2n}$ and Linear-Time Perfect Sampler
 
-Formalizes Section 4.1 (`\label{sec:single-vertex}`, `\label{pr:single-vertex-uniform}`,
-`\label{fact:single-marginal}`) and Observation `\label{obs:number-mountains}` of Hull, Michelen,
+Formalizes Section 4.1 (Proposition 24, Lemma 25) and Observation 27 of Hull, Michelen,
 and Yap (`arXiv:2502.04279v1`):
 
-- **Valid configurations on $C_{2n}$ (`\label{obs:number-mountains}`)**: local flat-foldability on
+- **Valid configurations on $C_{2n}$ (Observation 27)**: local flat-foldability on
   $C_{2n}$ with $2n$ equal sector angles reduces by Kawasaki's theorem and
   `OrigamiFlatFold.isFoldableFlatVertex_const_iff_satisfiesMaekawa` to `C2nValid n σ`, which for
   `1 ≤ n` holds iff `σ` has `n + 1` or `n - 1` mountain creases (`obs_number_mountains`), giving
   `2 * Nat.choose (2 * n) (n + 1)` valid configurations (`card_c2nValid`).
-- **Prefix-extension counts and conditional marginals (`\label{fact:single-marginal}`)**:
+- **Prefix-extension counts and conditional marginals (Lemma 25)**:
   closed-form binomial count `seqSumCount m k`, prefix-extension count `validExtCount`, prefix-sum
   count `validPrefixCount`, and the exact conditional marginal probability of a mountain crease at
   step `j < 2 * n` given either `σ(0), ..., σ(j - 1)` or `r = ∑_{i < j} (σ i).toInt` whenever
   `0 < validPrefixCount n j r` (`fact_single_marginal`).
-- **Linear-time sequential perfect sampler (`\label{pr:single-vertex-uniform}`)**: step transition
+- **Linear-time sequential perfect sampler (Proposition 24)**: step transition
   probabilities `stepProb`, joint product distribution `seqSamplerDist`, step count
   `seqSamplerSteps n = 2 * n`, telescoping product identity `seqSamplerDist_eq_ite`, `IsProbDist`,
   and exact agreement with `uniformDist (Subtype (C2nValid n))` (`pr_single_vertex_uniform`).
@@ -64,7 +63,7 @@ and Yap (`arXiv:2502.04279v1`):
 
 ## Formalization notes
 
-- In `\label{fact:single-marginal}` (`main.tex:548-550`), `r ∈ [-2n, 2n]` must equal the prefix
+- In Lemma 25 (`main.tex:548-550`), `r ∈ [-2n, 2n]` must equal the prefix
   sum `∑_{i < j} σ(i)` and have positive prefix probability `0 < validPrefixCount n j r`
   (see `fact_single_marginal_unconstrained_r_counterexample`, where at `n = 2, j = 0, r = 2` the
   binomial denominator is `7 > 0` and the binomial ratio is `3 / 7 ≠ 1 / 2`, and
@@ -78,7 +77,7 @@ namespace Papers.arxiv_2502_04279
 open Finset OrigamiFlatFold ProbabilityTheory
 open scoped BigOperators
 
-/-! ### 4.1.1 Valid MV assignments on $C_{2n}$ (`\label{obs:number-mountains}`) -/
+/-! ### 4.1.1 Valid MV assignments on $C_{2n}$ (Observation 27) -/
 
 /-- Local flat-foldability predicate on the single-vertex crease pattern $C_{2n}$ with $2n$ equally
 spaced creases. -/
@@ -120,7 +119,7 @@ theorem isPointingDown_iff_mountainCount_eq {n : ℕ} (hn : 1 ≤ n)
   rw [MVAssignment.isPointingDown_iff, MVAssignment.mvDiff_eq_two_mul_mountainCount_sub_card,
     Fintype.card_fin]; omega
 
-/-- **Observation on mountain counts in $C_{2n}$** (`\label{obs:number-mountains}`): for `1 ≤ n`,
+/-- **Observation on mountain counts in $C_{2n}$** (Observation 27): for `1 ≤ n`,
 `σ` satisfies Maekawa's condition iff `σ` has `n + 1` or `n - 1` mountain creases. -/
 theorem obs_number_mountains {n : ℕ} (hn : 1 ≤ n) (σ : MVAssignment (Fin (2 * n))) :
     σ.SatisfiesMaekawa ↔ σ.mountainCount = n + 1 ∨ σ.mountainCount = n - 1 := by
@@ -490,7 +489,7 @@ theorem validPrefixCount_pos_iff (n : ℕ) {j : ℕ} (hj : j ≤ 2 * n) (r : ℤ
       omega
 
 /-- Concrete witnesses where `validPrefixCount` and `validSuffixCount` vanish in
-`\label{fact:single-marginal}`. -/
+Lemma 25. -/
 theorem validPrefixCount_eq_zero_counterexamples :
     validPrefixCount 2 0 1 = 0 ∧ validSuffixCount 2 0 1 = 0 ∧ validPrefixCount 2 0 2 = 0 ∧
       validPrefixCount 3 5 5 = 0 ∧ validSuffixCount 3 5 5 = 0 := by
@@ -514,7 +513,7 @@ theorem validExtCount_pos_iff_validPrefixCount_pos {n j : ℕ} (hj : j ≤ 2 * n
   rw [show seqSumCount (2 * n - j) (2 - prefixSum j τ) +
     seqSumCount (2 * n - j) (-2 - prefixSum j τ) = 0 by omega, mul_zero] at h; omega
 
-/-! ### 4.1.3 Conditional marginal probabilities (`\label{fact:single-marginal}`) -/
+/-! ### 4.1.3 Conditional marginal probabilities (Lemma 25) -/
 
 /-- Conditional probability `ℙ(A | B)` under `uniformDist Ω` on a finite type `Ω`. -/
 noncomputable def uniformCondProb (Ω : Type*) [Fintype Ω] (A B : Ω → Prop) : ℝ :=
@@ -606,7 +605,7 @@ private lemma card_validPrefix_mountain (n : ℕ) {j : ℕ} (hj : j < 2 * n) (r 
       Fin.snoc_last _ _, by simpa using (Finset.mem_filter.mp hγ).2⟩,
       funext fun i ↦ Fin.snoc_castSucc _ _ i⟩)
 
-/-- **Conditional marginal given prefix sum** (`\label{fact:single-marginal}`, sum-conditioned
+/-- **Conditional marginal given prefix sum** (Lemma 25, sum-conditioned
 part). -/
 theorem fact_single_marginal_sum {n : ℕ} (hn : 1 ≤ n) {j : ℕ} (hj : j < 2 * n) {r : ℤ}
     (hpos : 0 < validPrefixCount n j r) :
@@ -626,7 +625,7 @@ theorem fact_single_marginal_sum {n : ℕ} (hn : 1 ≤ n) {j : ℕ} (hj : j < 2 
   push_cast
   exact mul_div_mul_left _ _ hpre_ne
 
-/-- **Single-vertex conditional marginal lemma** (`\label{fact:single-marginal}`): for `1 ≤ n`,
+/-- **Single-vertex conditional marginal lemma** (Lemma 25): for `1 ≤ n`,
 `j < 2 * n`, and any prefix `τ` with `r = prefixSum j τ` and `0 < validPrefixCount n j r`, both
 `ℙ(σ(j) = +1 | σ(0), ..., σ(j - 1))` and `ℙ(σ(j) = +1 | ∑_{i < j} σ(i) = r)` under
 `uniformDist (Subtype (C2nValid n))` equal the exact binomial ratio. -/
@@ -650,7 +649,7 @@ theorem fact_single_marginal {n : ℕ} (hn : 1 ≤ n) {j : ℕ} (hj : j < 2 * n)
     ← validExtCount_apply, validExtCount_eq n (le_of_lt hj) τ, hr]
 
 /-- Counterexample showing `r = prefixSum j τ` and `0 < validPrefixCount n j r` are required in
-`\label{fact:single-marginal}` (`main.tex:548-550`) even when the binomial denominator is strictly
+Lemma 25 (`main.tex:548-550`) even when the binomial denominator is strictly
 positive: for `n = 2`, `j = 0` (`1`-indexed `j = 1`), and `r = 2 ∈ [-4, 4]`, the binomial
 denominator is `7 > 0` and the binomial ratio equals `3 / 7`, whereas for every `τ`,
 `ℙ(σ(0) = +1 | ∀ i < 0, σ(i) = τ(i)) = 1 / 2 ≠ 3 / 7`. -/
@@ -684,7 +683,7 @@ theorem fact_single_marginal_unconstrained_r_counterexample
     sub_self, show (-2 : ℤ) - 2 = -4 by omega, hnum, hden]
   norm_num
 
-/-! ### 4.1.4 Linear-time sequential perfect sampler (`\label{pr:single-vertex-uniform}`) -/
+/-! ### 4.1.4 Linear-time sequential perfect sampler (Proposition 24) -/
 
 /-- Exact mountain marginal probability at step `j` given running prefix sum `r`, with fallback
 `1 / 2` on unreachable zero-extension prefixes or `j ≥ 2 * n`. -/
@@ -810,7 +809,7 @@ private lemma validSuffixCount_mul_partial_prod (n : ℕ) (σ : MVAssignment (Fi
     rw [← mul_assoc, validSuffixCount_mul_partial_prod n σ (Nat.le_of_succ_le hk),
       validSuffixCount_mul_stepProb (Nat.lt_of_succ_le hk), ← prefixSum_succ]
 
-/-- **Telescoping product formula** (`\label{pr:single-vertex-uniform}`): for `1 ≤ n`,
+/-- **Telescoping product formula** (Proposition 24): for `1 ≤ n`,
 `seqSamplerDist n σ` equals `1 / |Ω|` on `C2nValid n` and `0` outside. -/
 theorem seqSamplerDist_eq_ite {n : ℕ} (hn : 1 ≤ n) (σ : MVAssignment (Fin (2 * n))) :
     seqSamplerDist n σ =
@@ -848,7 +847,7 @@ theorem seqSamplerDist_subtype_eq_uniformDist {n : ℕ} (hn : 1 ≤ n) :
   rw [seqSamplerDist_eq_ite hn σ.1, ite_eq_left_iff.mpr fun h ↦ absurd σ.2 h,
     uniformDist_apply, one_div]
 
-/-- **Perfect linear-time sampler on $C_{2n}$** (`\label{pr:single-vertex-uniform}`): for `1 ≤ n`,
+/-- **Perfect linear-time sampler on $C_{2n}$** (Proposition 24): for `1 ≤ n`,
 `seqSamplerDist n` is a probability distribution supported on `C2nValid n` whose restriction to
 `Subtype (C2nValid n)` equals `uniformDist (Subtype (C2nValid n))` (zero TV distance) and runs in
 `seqSamplerSteps n = 2 * n` steps. -/
@@ -887,7 +886,7 @@ lemma singleVertexSamplerStep_def (n : ℕ) (u : Fin (2 * n) → ℝ)
           (if u j < mountainMarginalProb n j.1 st.1 then .mountain else .valley)) := rfl
 
 /-- Explicit `2 * n`-step `Fin.foldl` sequential perfect sampler
-(`\label{pr:single-vertex-uniform}`, `main.tex:540-565`) mapping i.i.d. uniform `[0, 1)` draws
+(Proposition 24, `main.tex:540-565`) mapping i.i.d. uniform `[0, 1)` draws
 `u : Fin (2 * n) → ℝ` to an MV assignment on $C_{2n}$ in `seqSamplerSteps n = 2 * n` $O(1)$-time
 iterations. -/
 @[expose] noncomputable def singleVertexPerfectSampler (n : ℕ) (u : Fin (2 * n) → ℝ) :
@@ -1005,7 +1004,7 @@ private lemma singleVertexPerfectSampler_eq_iff (n : ℕ) (u : Fin (2 * n) → �
     exact hagree (2 * n) le_rfl j.1 j.2
 
 /-- **Pushforward law of the explicit `Fin.foldl` sequential sampler**
-(`\label{pr:single-vertex-uniform}`, `main.tex:540-565`): under the i.i.d. uniform `[0, 1)` product
+(Proposition 24, `main.tex:540-565`): under the i.i.d. uniform `[0, 1)` product
 measure `Measure.pi (fun _ : Fin (2 * n) ↦ volume.restrict (Set.Ico 0 1))`, the output distribution
 of the `2 * n`-step `singleVertexPerfectSampler n` equals `seqSamplerDist n` (hence is uniform on
 `C2nValid n` and `0` outside for all `1 ≤ n`). -/

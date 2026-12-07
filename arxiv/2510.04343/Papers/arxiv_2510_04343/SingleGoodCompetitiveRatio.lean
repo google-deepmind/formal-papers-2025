@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tim S. G. van Eck, Pieter Kleer, Johan S.
    H. van Leeuwaarden, "Robust Optimality of Bundling Goods Beyond Finite Variance",
-   arXiv:2510.04343 (v1), https://arxiv.org/abs/2510.04343v1. Original paper copyright (c) 2026
+   arXiv:2510.04343 (v2), https://arxiv.org/abs/2510.04343v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2510_04343.SingleGoodDualEnvelope
 
 This module formalizes the single-good worst-case competitive ratio inner infimum and outer
 posted-price optimization problem over `ProbabilityTheory.meanMadAmbiguitySet` from Section 7 of
-van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v1`), reproducing the closed-form optimal
+van Eck, Kleer, and van Leeuwaarden (`arXiv:2510.04343v2`), reproducing the closed-form optimal
 price and competitive ratio of Kleer and van Leeuwaarden (2024).
 
 ## Main declarations
@@ -46,7 +46,7 @@ price and competitive ratio of Kleer and van Leeuwaarden (2024).
 
 ## Source correspondence
 
-- `Main.tex` (`arXiv:2510.04343v1`):
+- `Main.tex` (`arXiv:2510.04343v2`):
   - Section 7: single-good worst-case competitive ratio optimal price
     `p^*_{cr}` (Kleer and van Leeuwaarden, 2024) and optimal competitive ratio characterization.
 

@@ -28,12 +28,12 @@ import TauCeti.Algebra.BigOperators.ZPow
 Formalization of Section 8 of Lupoian (`arXiv:2502.04084v1`):
 
 * **Section 8.1 (`main.tex:1252-1310`)**: anti-circulant vs row-circulant duality
-  `Circ(c) = J * Circa(c)` (`circ_eq_permJ_mul_circa`), **Proposition `\ref{evals}`**
-  (`prop_evals`), two-block constant-coupled matrices `Bl(M, a)`, and **Proposition `\ref{diagbl}`**
+  `Circ(c) = J * Circa(c)` (`circ_eq_permJ_mul_circa`), **Proposition 20**
+  (`prop_evals`), two-block constant-coupled matrices `Bl(M, a)`, and **Proposition 21**
   (`diagBlEigenvec`, `prop_diagbl_mulVec`, `prop_diagbl_basis`).
 * **Section 8.2 (`main.tex:1312-1410`)**: zero-sum rational subspace `zeroSumSpace`, linear
   isomorphism `phiZeroSumEquiv` induced by `d.matM`, **Proposition (`main.tex:1340-1345`)**
-  (`prop_matM_inv`), **Proposition `\ref{X1pcongs2}`** (`X1pcongs2`, proved natively via `basis2`
+  (`prop_matM_inv`), **Proposition 23** (`X1pcongs2`, proved natively via `basis2`
   and `isUnit_matM` without external preprints), **Proposition (`main.tex:1390-1396`)**
   (`isLeast_addOrderOf_C_1_infty`, `addOrderOf_C_1_infty_eq_picZero`), and **Proposition
   (`main.tex:1399-1407`)** (`addOrderOf_divisorDPrime_eq` giving $N = \frac{p}{\gcd(p, |T|)} L$ for
@@ -61,7 +61,7 @@ theorem circ_eq_permJ_mul_circa {k : ℕ} (c : Fin k → ℂ) :
     Matrix.antiCirculant c = Matrix.negPerm k * Matrix.rowCirculant c :=
   Matrix.antiCirculant_eq_negPerm_mul_rowCirculant c
 
-/-- **Proposition `\ref{evals}` (`main.tex:1285-1287`)**: for a primitive `k`-th root of unity `ω`
+/-- **Proposition 20 (`main.tex:1285-1287`)**: for a primitive `k`-th root of unity `ω`
 and `i : Fin k`, `Matrix.eigenvec k ω i` is an eigenvector of `Matrix.rowCirculant c` with
 eigenvalue `Matrix.eigenval c ω i = ∑ j, c j * (ω ^ i) ^ j`. -/
 theorem prop_evals {k : ℕ} (c : Fin k → ℂ) {ω : ℂ} (hω : IsPrimitiveRoot ω k)
@@ -70,7 +70,7 @@ theorem prop_evals {k : ℕ} (c : Fin k → ℂ) {ω : ℂ} (hω : IsPrimitiveRo
       Matrix.eigenval c ω i • Matrix.eigenvec k ω i :=
   Matrix.rowCirculant_mulVec_eigenvec c hω.pow_eq_one i
 
-/-- Exact `2k`-element eigenvector family from **Proposition `\ref{diagbl}`**
+/-- Exact `2k`-element eigenvector family from **Proposition 21**
 (`main.tex:1306-1309`): `(1, 1)` at `Sum.inl 0`, `(1, -1)` at `Sum.inr 0`, `(e_i, e_i)` at
 `Sum.inl i` (`i ≠ 0`), and `(e_i, 0)` at `Sum.inr i` (`i ≠ 0`). -/
 def diagBlEigenvec (k : ℕ) (ω : ℂ) : Fin k ⊕ Fin k → (Fin k ⊕ Fin k → ℂ)
@@ -81,7 +81,7 @@ def diagBlEigenvec (k : ℕ) (ω : ℂ) : Fin k ⊕ Fin k → (Fin k ⊕ Fin k �
     if (i : ℕ) = 0 then Sum.elim (fun _ ↦ 1) (fun _ ↦ -1)
     else Sum.elim (Matrix.eigenvec k ω i) 0
 
-/-- **Proposition `\ref{diagbl}` (eigenpair equation, `main.tex:1302-1310`)**: every vector in
+/-- **Proposition 21 (eigenpair equation, `main.tex:1302-1310`)**: every vector in
 `diagBlEigenvec k ω` is an eigenvector of `Bl(Circa(c), a)` with eigenvalue
 `Matrix.twoBlockEigenval c a ω q`. -/
 theorem prop_diagbl_mulVec {k : ℕ} [NeZero k] (c : Fin k → ℂ) (a : ℂ) {ω : ℂ}
@@ -107,7 +107,7 @@ theorem prop_diagbl_mulVec {k : ℕ} [NeZero k] (c : Fin k → ℂ) (a : ℂ) {�
       exact Matrix.twoBlockConst_rowCirculant_mulVec_eigenvec_inl c a hω hi
 
 /-- Linear independence of the `2k`-element TeX eigenvector family `diagBlEigenvec k ω`
-(`Proposition \ref{diagbl}`, `main.tex:1304`). -/
+(Proposition 21, `main.tex:1304`). -/
 theorem linearIndependent_diagBlEigenvec {k : ℕ} [NeZero k] {ω : ℂ} (hω : IsPrimitiveRoot ω k) :
     LinearIndependent ℂ (diagBlEigenvec k ω) := by
   rw [Fintype.linearIndependent_iff]
@@ -145,7 +145,7 @@ theorem linearIndependent_diagBlEigenvec {k : ℕ} [NeZero k] {ω : ℂ} (hω : 
     have h2 : g (Sum.inl i) = 0 := by simpa [g', hi] using hall (Sum.inr i)
     linear_combination h1 - h2
 
-/-- **Proposition `\ref{diagbl}` (complete eigenbasis, `main.tex:1302-1310`)**: `diagBlEigenvec k ω`
+/-- **Proposition 21 (complete eigenbasis, `main.tex:1302-1310`)**: `diagBlEigenvec k ω`
 is a `ℂ`-basis of `Fin k ⊕ Fin k → ℂ` consisting of eigenvectors of `Bl(Circa(c), a)`. -/
 noncomputable def prop_diagbl_basis {k : ℕ} [NeZero k] {ω : ℂ} (hω : IsPrimitiveRoot ω k) :
     Module.Basis (Fin k ⊕ Fin k) ℂ (Fin k ⊕ Fin k → ℂ) :=
@@ -261,7 +261,7 @@ theorem prop_matM_inv (d : PrimeData) :
       ∀ j : Fin d.n, (d.bernB j : ℂ) = d.bernBComplex j :=
   ⟨d.isUnit_matM, d.inv_matM, d.bernB_cast_complex⟩
 
-/-- Rational exponent congruence predicate from **Proposition `\ref{X1pcongs2}`**
+/-- Rational exponent congruence predicate from **Proposition 23**
 (`main.tex:1374-1378`): `(i) e_i ∈ ℤ`, `(ii) p ∣ ∑ e_i α^{2i}`, `(iii) ∑ e_i = 0`. -/
 def SatisfiesX1pCongs2 (d : PrimeData) (e : Fin d.n → ℚ) : Prop :=
   ∃ z : Fin d.n → ℤ,
@@ -269,7 +269,7 @@ def SatisfiesX1pCongs2 (d : PrimeData) (e : Fin d.n → ℚ) : Prop :=
     (d.p : ℤ) ∣ (∑ i : Fin d.n, z i * d.α ^ (2 * (i : ℕ))) ∧
     ∑ i : Fin d.n, z i = 0
 
-/-- **Proposition `\ref{X1pcongs2}` (`main.tex:1370-1379`)**: for `e : Fin d.n → ℚ`,
+/-- **Proposition 23 (`main.tex:1370-1379`)**: for `e : Fin d.n → ℚ`,
 `f(τ) = ∏_{i=0}^{n-1} E_i(τ)^{e_i}` belongs to `F^∞(p)` iff `e` has integer entries satisfying
 `p ∣ ∑ e_i α^{2i}` and `∑ e_i = 0` (proved natively via `exists_e_eq_of_mem_F_infty` and
 `isUnit_matM`, using `CongruenceSubgroup.takagi_cuspidalClassNumber_Gamma1_prime`). -/

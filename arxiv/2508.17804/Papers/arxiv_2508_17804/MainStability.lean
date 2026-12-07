@@ -24,7 +24,7 @@ import Mathlib.Analysis.Calculus.FDeriv.Prod
 /-!
 # Main Free-Flow Stability Theorem and Global Asymptotic Stability Corollaries
 
-Formalization of Theorem 1 (`\label{theorem:main}`), Corollary 1 (single-commodity non-FIFO
+Formalization of Theorem 1, Corollary 1 (single-commodity non-FIFO
 global asymptotic stability), and Corollary 2 (global free-flow stability) from Section III of
 Sipione and Como (`arXiv:2508.17804v1`).
 
@@ -57,7 +57,7 @@ Corresponds to `multicommodity-stability-revised.tex`
   `DynamicalFlowNetwork.corollary2_globalAsymptoticStability_of_freeFlow`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Function Metric Set Topology
 open scoped Matrix NNReal ENNReal Topology
@@ -75,8 +75,8 @@ noncomputable def TransportationNetwork.freeFlowRadius (M : TransportationNetwor
 theorem TransportationNetwork.freeFlowRadius_def (M : TransportationNetwork V E K)
     (xStar : E × K → ℝ) :
     M.freeFlowRadius xStar =
-      sInf ((fun x ↦ ENNReal.ofReal (l1Norm (x - xStar))) '' (M.stateSpace \ M.freeFlowRegion)) :=
-  rfl
+      sInf ((fun x ↦ ENNReal.ofReal (l1Norm (x - xStar))) ''
+        (M.stateSpace \ M.freeFlowRegion)) := by rfl
 
 /-- Since `M.freeFlowRegion` is relatively open in `M.stateSpace`, every `xStar ∈ M.freeFlowRegion`
 has strictly positive free-flow radius `0 < M.freeFlowRadius xStar`. -/
@@ -100,7 +100,8 @@ theorem TransportationNetwork.freeFlowRadius_pos (M : TransportationNetwork V E 
 theorem TransportationNetwork.l1BallENNReal_freeFlowRadius_subset_freeFlowRegion
     (M : TransportationNetwork V E K) {xStar : E × K → ℝ} :
     M.l1BallENNReal xStar (M.freeFlowRadius xStar) ⊆ M.freeFlowRegion := by
-  intro x ⟨hx_ss, hx_lt⟩
+  intro x hx
+  obtain ⟨hx_ss, hx_lt⟩ := M.mem_l1BallENNReal_iff.mp hx
   by_contra hx_nff
   have hle : M.freeFlowRadius xStar ≤ ENNReal.ofReal (l1Norm (x - xStar)) :=
     sInf_le ⟨x, ⟨hx_ss, hx_nff⟩, rfl⟩
@@ -110,7 +111,8 @@ theorem TransportationNetwork.l1Ball_subset_freeFlowRegion_of_le_freeFlowRadius
     (M : TransportationNetwork V E K) {xStar : E × K → ℝ} {δ : ℝ}
     (hδ : ENNReal.ofReal δ ≤ M.freeFlowRadius xStar) :
     M.l1Ball xStar δ ⊆ M.freeFlowRegion := by
-  intro x ⟨hx_ss, hx_lt⟩
+  intro x hx
+  obtain ⟨hx_ss, hx_lt⟩ := M.mem_l1Ball_iff.mp hx
   by_contra hx_nff
   have h1 : M.freeFlowRadius xStar ≤ ENNReal.ofReal (l1Norm (x - xStar)) :=
     sInf_le ⟨x, ⟨hx_ss, hx_nff⟩, rfl⟩
@@ -130,7 +132,7 @@ def freeFlowJacobian [DecidableEq E] (M : TransportationNetwork V E K) (k : K)
   -(1 - (M.routing k)ᵀ) * Matrix.diagonal d'
 theorem freeFlowJacobian_def [DecidableEq E] (M : TransportationNetwork V E K) (k : K)
     (d' : E → ℝ) :
-    freeFlowJacobian M k d' = -(1 - (M.routing k)ᵀ) * Matrix.diagonal d' := rfl
+    freeFlowJacobian M k d' = -(1 - (M.routing k)ᵀ) * Matrix.diagonal d' := by rfl
 
 /-- Block-diagonal full free-flow Jacobian `⊕_k -(I - (R^{(k)})ᵀ) * D^{(k)}` on `E × K`. -/
 def freeFlowBlockJacobian [DecidableEq E] [DecidableEq K] (M : TransportationNetwork V E K)
@@ -139,7 +141,7 @@ def freeFlowBlockJacobian [DecidableEq E] [DecidableEq K] (M : TransportationNet
 theorem freeFlowBlockJacobian_def [DecidableEq E] [DecidableEq K] (M : TransportationNetwork V E K)
     (d' : E × K → ℝ) :
     freeFlowBlockJacobian M d' =
-      Matrix.blockDiagonal fun k ↦ freeFlowJacobian M k (fun i ↦ d' (i, k)) := rfl
+      Matrix.blockDiagonal fun k ↦ freeFlowJacobian M k (fun i ↦ d' (i, k)) := by rfl
 
 /-- **Hurwitz stability of each commodity block Jacobian**: if `0 < d' i` for all `i : E`, then
 `-(1 - (M.routing k)ᵀ) * diagonal d'` is Hurwitz stable, proved via the transpose weighted
@@ -304,8 +306,9 @@ theorem locallyAsymptoticallyStable_of_freeFlowEquilibrium [DecidableEq V]
   classical
   have _ : Nonempty E := M.nonempty_cells
   have _ : Nonempty K := M.nonempty_commodities
-  choose d' hd'_pos hd'_deriv using
-    fun p : E × K ↦ (M.isDemandFunction p.1 p.2).2.2 (xStar p) (hx_ff.1 p)
+  choose d' hd'_pos hd'_deriv using fun p : E × K ↦
+    (isDemandFunction_iff.mp (M.isDemandFunction p.1 p.2)).2
+      (xStar p) ((M.mem_freeFlowRegion_iff.mp hx_ff).1 p)
   let A : (E × K → ℝ) →L[ℝ] (E × K → ℝ) :=
     LinearMap.toContinuousLinearMap (freeFlowBlockJacobian M d').mulVecLin
   have hA : A.IsHurwitzStable :=
@@ -468,12 +471,14 @@ theorem locallyAsymptoticallyStable_of_freeFlowEquilibrium [DecidableEq V]
     calc B.lyapunovQuadratic (e (z - xStar))
         ≤ c₂ * ‖e (z - xStar)‖ ^ 2 := hup _
       _ ≤ c₂ * (C₁ * Mval) ^ 2 := by gcongr
+  rw [N.isAsymptoticallyStable_def, N.isStable_def]
   refine ⟨⟨hx_eq, fun ε hε ↦ ?_⟩, ?_⟩
   · let η₀ : ℝ := min (ρ / 2) (ε / (2 * cardEK * C₂))
     have hη₀ : 0 < η₀ := lt_min (half_pos hρ) (by positivity)
     let δ : ℝ := (Real.sqrt (c₁ / c₂) * η₀) / C₁
     have hδ : 0 < δ := by positivity
     refine ⟨δ, hδ, fun z hz t ht ↦ ?_⟩
+    rw [M.mem_l1Ball_iff] at hz
     have hVz0 : B.lyapunovQuadratic (e (z - xStar)) ≤ c₁ * η₀ ^ 2 := by
       calc B.lyapunovQuadratic (e (z - xStar))
           ≤ c₂ * (C₁ * δ) ^ 2 := hV_from_l1 z δ hδ.le hz.2.le
@@ -496,11 +501,13 @@ theorem locallyAsymptoticallyStable_of_freeFlowEquilibrium [DecidableEq V]
           ≤ B.lyapunovQuadratic (e (z - xStar)) * Real.exp (-μ * t) := hVexp
         _ ≤ (c₁ * η₀ ^ 2) * 1 := mul_le_mul hVz0 hexp_le (Real.exp_pos _).le (by positivity)
         _ ≤ c₁ * ((ε / 2) / (cardEK * C₂)) ^ 2 := by nlinarith
-    refine ⟨N.semiflow_mem_stateSpace hz.1 ht, ?_⟩
-    exact (hl1_from_V _ (ε / 2) (half_pos hε).le hVt_le).trans_lt (half_lt_self hε)
+    exact M.mem_l1Ball_iff.mpr ⟨N.semiflow_mem_stateSpace hz.1 ht,
+      (hl1_from_V _ (ε / 2) (half_pos hε).le hVt_le).trans_lt (half_lt_self hε)⟩
   · let δ_att : ℝ := (Real.sqrt (c₁ / c₂) * (ρ / 2)) / C₁
     have hδ_att : 0 < δ_att := by positivity
-    refine ⟨δ_att, hδ_att, fun z hz ↦ ⟨hz.1, ?_⟩⟩
+    refine ⟨δ_att, hδ_att, fun z hz ↦ N.mem_regionOfAttraction_iff.mpr ?_⟩
+    rw [M.mem_l1Ball_iff] at hz
+    refine ⟨hz.1, ?_⟩
     have hVz0_bar : B.lyapunovQuadratic (e (z - xStar)) ≤ Bbar := by
       calc B.lyapunovQuadratic (e (z - xStar))
           ≤ c₂ * (C₁ * δ_att) ^ 2 := hV_from_l1 z δ_att hδ_att.le hz.2.le
@@ -554,7 +561,7 @@ theorem locallyAsymptoticallyStable_of_freeFlowEquilibrium [DecidableEq V]
       _ < C₂ * (ε / C₂) := mul_lt_mul_of_pos_left hy_lt hC₂
       _ = ε := mul_div_cancel₀ ε hC₂.ne'
 
-/-- **Theorem 1 (`\label{theorem:main}`)**: if `N.inflow ∈ M.stabilityRegion`, then the unique
+/-- **Theorem 1**: if `N.inflow ∈ M.stabilityRegion`, then the unique
 free-flow equilibrium `x^* = M.freeFlowEquilibrium N.inflow ∈ M.freeFlowRegion` is locally
 asymptotically stable, `0 < M.freeFlowRadius x^* ≤ N.maxNonexpansiveRadius x^*`, and
 `M.l1BallENNReal x^* (M.freeFlowRadius x^*) ⊆ M.l1BallENNReal x^* (N.maxNonexpansiveRadius x^*) ⊆
@@ -562,16 +569,19 @@ N.regionOfAttraction x^*`. -/
 theorem theorem1_freeFlowStability [DecidableEq V] [DecidableEq E]
     {M : TransportationNetwork V E K} (N : DynamicalFlowNetwork M)
     (hin : N.inflow ∈ M.stabilityRegion) :
-    let xStar := M.freeFlowEquilibrium N.inflow
-    xStar ∈ M.freeFlowRegion ∧
-      N.IsEquilibrium xStar ∧
-      0 < M.freeFlowRadius xStar ∧
-      N.IsAsymptoticallyStable xStar ∧
-      M.freeFlowRadius xStar ≤ N.maxNonexpansiveRadius xStar ∧
-      M.l1BallENNReal xStar (M.freeFlowRadius xStar) ⊆
-        M.l1BallENNReal xStar (N.maxNonexpansiveRadius xStar) ∧
-      M.l1BallENNReal xStar (N.maxNonexpansiveRadius xStar) ⊆
-        N.regionOfAttraction xStar := by
+    M.freeFlowEquilibrium N.inflow ∈ M.freeFlowRegion ∧
+      N.IsEquilibrium (M.freeFlowEquilibrium N.inflow) ∧
+      0 < M.freeFlowRadius (M.freeFlowEquilibrium N.inflow) ∧
+      N.IsAsymptoticallyStable (M.freeFlowEquilibrium N.inflow) ∧
+      M.freeFlowRadius (M.freeFlowEquilibrium N.inflow) ≤
+        N.maxNonexpansiveRadius (M.freeFlowEquilibrium N.inflow) ∧
+      M.l1BallENNReal (M.freeFlowEquilibrium N.inflow)
+          (M.freeFlowRadius (M.freeFlowEquilibrium N.inflow)) ⊆
+        M.l1BallENNReal (M.freeFlowEquilibrium N.inflow)
+          (N.maxNonexpansiveRadius (M.freeFlowEquilibrium N.inflow)) ∧
+      M.l1BallENNReal (M.freeFlowEquilibrium N.inflow)
+          (N.maxNonexpansiveRadius (M.freeFlowEquilibrium N.inflow)) ⊆
+        N.regionOfAttraction (M.freeFlowEquilibrium N.inflow) := by
   obtain ⟨xStar, hx_ff, hx_eq⟩ := N.existsUnique_freeFlowEquilibrium_iff.mpr hin
   have hx_canon : xStar = M.freeFlowEquilibrium N.inflow := N.eq_freeFlowEquilibrium hx_ff hx_eq
   subst hx_canon
@@ -596,7 +606,8 @@ theorem theorem1_freeFlowStability [DecidableEq V] [DecidableEq E]
         (M.freeFlowRadius (M.freeFlowEquilibrium N.inflow)) ⊆
       M.l1BallENNReal (M.freeFlowEquilibrium N.inflow)
         (N.maxNonexpansiveRadius (M.freeFlowEquilibrium N.inflow)) :=
-    fun _ hx ↦ ⟨hx.1, hx.2.trans_le hrad_le⟩
+    fun _ hx ↦ M.mem_l1BallENNReal_iff.mpr
+      ⟨(M.mem_l1BallENNReal_iff.mp hx).1, (M.mem_l1BallENNReal_iff.mp hx).2.trans_le hrad_le⟩
   exact ⟨hx_ff, hx_eq, hpos, has, hrad_le, hball_sub,
     N.l1Ball_maxNonexpansiveRadius_subset_attr has⟩
 
@@ -652,11 +663,12 @@ private lemma nonFifoScale_antitone_of_le [Unique K]
 
 private lemma nonFifo_vectorField_cooperative [Unique K] [DecidableEq V]
     {M : TransportationNetwork V E K} {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
     {x y : E × K → ℝ} (hx : x ∈ M.stateSpace) (hy : y ∈ M.stateSpace) (hxy : x ≤ y)
     {i : E} (hi_eq : x (i, default) = y (i, default)) :
-    (M.nonFifoNetwork hlam).vectorField x (i, default) ≤
-      (M.nonFifoNetwork hlam).vectorField y (i, default) := by
-  let N := M.nonFifoNetwork hlam
+    (M.nonFifoNetwork hlam hdem_lip).vectorField x (i, default) ≤
+      (M.nonFifoNetwork hlam hdem_lip).vectorField y (i, default) := by
+  let N := M.nonFifoNetwork hlam hdem_lip
   have hin_le : ∑ j : E, M.nonFifoFlow x j i default ≤ ∑ j : E, M.nonFifoFlow y j i default := by
     by_cases hi : i ∈ M.graph.onRamps
     · have h0 : ∀ z : E × K → ℝ, ∑ j : E, M.nonFifoFlow z j i default = 0 := fun z ↦ by
@@ -695,15 +707,15 @@ private lemma nonFifo_vectorField_cooperative [Unique K] [DecidableEq V]
     · rw [N.outflow_of_mem_offRamps y hi, N.outflow_of_mem_offRamps x hi, hi_eq]
     · rw [N.outflow_of_notMem_offRamps y hi, N.outflow_of_notMem_offRamps x hi]
       refine Finset.sum_le_sum fun l _ ↦ ?_
-      change M.nonFifoFlow y i l default ≤ M.nonFifoFlow x i l default
-      simp only [TransportationNetwork.nonFifoFlow_def, hi_eq]
+      simp only [N, TransportationNetwork.nonFifoNetwork_flow,
+        TransportationNetwork.nonFifoFlow_def, hi_eq]
       exact mul_le_mul_of_nonneg_left (nonFifoScale_antitone_of_le hx hy hxy l)
         (mul_nonneg ((M.isRoutingMatrix default).nonneg i l)
           ((M.isDemandFunction i default).nonneg (hy (i, default))))
   change N.vectorField x (i, default) ≤ N.vectorField y (i, default)
   rw [N.vectorField_def, N.vectorField_def]
-  change N.inflow (i, default) + ∑ j : E, M.nonFifoFlow x j i default - N.outflow x i default ≤
-    N.inflow (i, default) + ∑ j : E, M.nonFifoFlow y j i default - N.outflow y i default
+  simp only [N, TransportationNetwork.nonFifoNetwork_flow,
+    TransportationNetwork.nonFifoNetwork_inflow]
   linarith
 
 private lemma sum_vectorField_antitone_of_le [Unique K] [DecidableEq V]
@@ -780,10 +792,12 @@ private lemma hasDerivAt_posPart_sq (r : ℝ) :
 
 private lemma nonFifo_semiflow_mono [Unique K] [DecidableEq V]
     {M : TransportationNetwork V E K} {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
     {x₀ y₀ : E × K → ℝ} (hx₀ : x₀ ∈ M.stateSpace) (hy₀ : y₀ ∈ M.stateSpace) (hxy₀ : x₀ ≤ y₀)
     {t : ℝ} (ht : 0 ≤ t) :
-    (M.nonFifoNetwork hlam).semiflow t x₀ ≤ (M.nonFifoNetwork hlam).semiflow t y₀ := by
-  let N := M.nonFifoNetwork hlam
+    (M.nonFifoNetwork hlam hdem_lip).semiflow t x₀ ≤
+      (M.nonFifoNetwork hlam hdem_lip).semiflow t y₀ := by
+  let N := M.nonFifoNetwork hlam hdem_lip
   let lamTot : ℝ := ∑ p, N.inflow p
   have hlam_nn : 0 ≤ lamTot := Finset.sum_nonneg fun p _ ↦ N.isExogenousInflow.nonneg p
   let R : ℝ := l1Norm x₀ + l1Norm y₀ + lamTot * t + 1
@@ -886,7 +900,8 @@ private lemma nonFifo_semiflow_mono [Unique K] [DecidableEq V]
         obtain ⟨i, k⟩ := p
         rw [Unique.eq_default k] at hum_eq ⊢
         have hcoop : N.vectorField (u s) (i, default) ≤ N.vectorField m (i, default) :=
-          nonFifo_vectorField_cooperative hlam hxu.1 hm_box.1 (fun q ↦ le_max_left _ _) hum_eq
+          nonFifo_vectorField_cooperative hlam hdem_lip hxu.1 hm_box.1 (fun q ↦ le_max_left _ _)
+            hum_eq
         have hlip : N.vectorField m (i, default) - N.vectorField (v s) (i, default) ≤
             (L : ℝ) * ∑ q : E × K, w q := by
           have h1 := (Real.dist_eq _ _).symm.le.trans
@@ -932,9 +947,10 @@ private lemma nonFifo_semiflow_mono [Unique K] [DecidableEq V]
 /-- **Global `ℓ₁`-nonexpansiveness of single-commodity non-FIFO MDFNs**: when `[Unique K]`, the
 non-FIFO MDFN is `ℓ₁`-nonexpansive on the entire state space `M.stateSpace`. -/
 theorem nonFifo_isL1NonexpansiveOn_stateSpace [Unique K] [DecidableEq V]
-    {M : TransportationNetwork V E K} {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam) :
-    (M.nonFifoNetwork hlam).IsL1NonexpansiveOn M.stateSpace := by
-  let N := M.nonFifoNetwork hlam
+    {M : TransportationNetwork V E K} {lam : E × K → ℝ} (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k)) :
+    (M.nonFifoNetwork hlam hdem_lip).IsL1NonexpansiveOn M.stateSpace := by
+  let N := M.nonFifoNetwork hlam hdem_lip
   have hsum_anti : ∀ u ∈ M.stateSpace, ∀ v ∈ M.stateSpace, u ≤ v → ∀ t ≥ (0 : ℝ),
       ∑ p : E × K, (N.semiflow t v p - N.semiflow t u p) ≤ ∑ p : E × K, (v p - u p) := by
     intro u hu v hv huv t ht
@@ -959,17 +975,20 @@ theorem nonFifo_isL1NonexpansiveOn_stateSpace [Unique K] [DecidableEq V]
     have hanti := antitoneOn_of_hasDerivWithinAt_nonpos (convex_Icc 0 t) hS_cont hS_deriv
       (fun s hs ↦ by
         rw [interior_Icc] at hs
-        have hmono_s := nonFifo_semiflow_mono hlam hu hv huv hs.1.le
+        have hmono_s := nonFifo_semiflow_mono hlam hdem_lip hu hv huv hs.1.le
         exact sub_nonpos.mpr (sum_vectorField_antitone_of_le N
           (N.semiflow_mem_stateSpace hu hs.1.le) (N.semiflow_mem_stateSpace hv hs.1.le) hmono_s))
     simpa [S, semiflow_zero] using hanti ⟨le_rfl, ht⟩ ⟨ht, le_rfl⟩ ht
+  rw [DynamicalFlowNetwork.isL1NonexpansiveOn_def]
   intro x hx y hy T _ _ t ht
   let z : E × K → ℝ := fun p ↦ max (x p) (y p)
   have hz_ss : z ∈ M.stateSpace := fun p ↦ le_max_of_le_left (hx p)
   have hxz : x ≤ z := fun p ↦ le_max_left _ _
   have hyz : y ≤ z := fun p ↦ le_max_right _ _
-  have hxt_zt : N.semiflow t x ≤ N.semiflow t z := nonFifo_semiflow_mono hlam hx hz_ss hxz ht.1
-  have hyt_zt : N.semiflow t y ≤ N.semiflow t z := nonFifo_semiflow_mono hlam hy hz_ss hyz ht.1
+  have hxt_zt : N.semiflow t x ≤ N.semiflow t z :=
+    nonFifo_semiflow_mono hlam hdem_lip hx hz_ss hxz ht.1
+  have hyt_zt : N.semiflow t y ≤ N.semiflow t z :=
+    nonFifo_semiflow_mono hlam hdem_lip hy hz_ss hyz ht.1
   have habs_split : ∀ a b c : ℝ, a ≤ c → b ≤ c → |b - a| ≤ (c - a) + (c - b) := by
     intro a b c hac hbc
     rcases le_total a b with hab | hba
@@ -980,7 +999,8 @@ theorem nonFifo_isL1NonexpansiveOn_stateSpace [Unique K] [DecidableEq V]
     rcases le_total a b with hab | hba
     · rw [max_eq_right hab, abs_of_nonneg (sub_nonneg.mpr hab)]; ring
     · rw [max_eq_left hba, abs_of_nonpos (sub_nonpos.mpr hba)]; ring
-  calc l1Norm (N.semiflow t y - N.semiflow t x)
+  rw [l1Norm_def, l1Norm_def]
+  calc ∑ p : E × K, |N.semiflow t y p - N.semiflow t x p|
       ≤ ∑ p : E × K, ((N.semiflow t z p - N.semiflow t x p) +
           (N.semiflow t z p - N.semiflow t y p)) :=
         Finset.sum_le_sum fun p _ ↦ habs_split _ _ _ (hxt_zt p) (hyt_zt p)
@@ -991,21 +1011,24 @@ theorem nonFifo_isL1NonexpansiveOn_stateSpace [Unique K] [DecidableEq V]
         add_le_add (hsum_anti x hx z hz_ss hxz t ht.1) (hsum_anti y hy z hz_ss hyz t ht.1)
     _ = ∑ p : E × K, ((max (x p) (y p) - x p) + (max (x p) (y p) - y p)) :=
         (Finset.sum_add_distrib).symm
-    _ = l1Norm (y - x) := Finset.sum_congr rfl fun p _ ↦ habs_eq (x p) (y p)
+    _ = ∑ p : E × K, |y p - x p| := Finset.sum_congr rfl fun p _ ↦ habs_eq (x p) (y p)
 
 /-- **Corollary 1**: in the single-commodity setting (`[Unique K]`), for every exogenous inflow
 `lam ∈ M.stabilityRegion`, the free-flow equilibrium `x^* = M.freeFlowEquilibrium lam` of the
-non-FIFO MDFN `M.nonFifoNetwork hlam` is globally asymptotically stable on `M.stateSpace`. -/
+non-FIFO MDFN `M.nonFifoNetwork hlam hdem_lip` is globally asymptotically stable on
+`M.stateSpace`. -/
 theorem corollary1_nonFifo_globalAsymptoticStability [Unique K] [DecidableEq V] [DecidableEq E]
     {M : TransportationNetwork V E K} {lam : E × K → ℝ}
-    (hlam : M.IsExogenousInflow lam) (hin : lam ∈ M.stabilityRegion) :
-    let N := M.nonFifoNetwork hlam
-    let xStar := M.freeFlowEquilibrium lam
-    N.maxNonexpansiveRadius xStar = ⊤ ∧
-      N.IsGloballyAsymptoticallyStable xStar := by
-  let N := M.nonFifoNetwork hlam
+    (hlam : M.IsExogenousInflow lam)
+    (hdem_lip : ∀ i k, IsLocallyLipschitzOnIci (M.demand i k))
+    (hin : lam ∈ M.stabilityRegion) :
+    (M.nonFifoNetwork hlam hdem_lip).maxNonexpansiveRadius (M.freeFlowEquilibrium lam) = ⊤ ∧
+      (M.nonFifoNetwork hlam hdem_lip).IsGloballyAsymptoticallyStable
+        (M.freeFlowEquilibrium lam) := by
+  let N := M.nonFifoNetwork hlam hdem_lip
   let xStar := M.freeFlowEquilibrium lam
-  have hnonexp_all : N.IsL1NonexpansiveOn M.stateSpace := nonFifo_isL1NonexpansiveOn_stateSpace hlam
+  have hnonexp_all : N.IsL1NonexpansiveOn M.stateSpace :=
+    nonFifo_isL1NonexpansiveOn_stateSpace hlam hdem_lip
   have hrad_top : N.maxNonexpansiveRadius xStar = ⊤ := by
     rw [maxNonexpansiveRadius_def, sSup_eq_top]
     intro b hb
@@ -1013,20 +1036,26 @@ theorem corollary1_nonFifo_globalAsymptoticStability [Unique K] [DecidableEq V] 
     let δ : ℝ := (q : ℝ) + 1
     have hδ : 0 < δ := by positivity
     refine ⟨ENNReal.ofReal δ, ⟨δ, hδ, rfl, ?_⟩, ?_⟩
-    · intro x hx y hy T hT _ t ht
-      exact hnonexp_all x hx.1 y hy.1 T hT
+    · rw [N.isL1NonexpansiveOn_def]
+      intro x hx y hy T hT _ t ht
+      rw [M.mem_l1Ball_iff] at hx hy
+      exact (N.isL1NonexpansiveOn_def _).mp hnonexp_all x hx.1 y hy.1 T hT
         (fun s hs ↦ ⟨N.semiflow_mem_stateSpace hx.1 hs.1, N.semiflow_mem_stateSpace hy.1 hs.1⟩)
         t ht
     · have hq_lt_δ : (q : ℝ) < δ := lt_add_one _
       exact hbq.trans
         (ENNReal.ofReal_coe_nnreal ▸ (ENNReal.ofReal_lt_ofReal_iff hδ).mpr hq_lt_δ)
-  obtain ⟨_, _, _, has, _, _, hattr_sub⟩ := N.theorem1_freeFlowStability hin
+  have hin' : N.inflow ∈ M.stabilityRegion := by simpa [N] using hin
+  obtain ⟨_, _, _, has, _, _, hattr_sub⟩ := N.theorem1_freeFlowStability hin'
+  have has' : N.IsAsymptoticallyStable xStar := by simpa [N, xStar] using has
   have hattr_eq : N.regionOfAttraction xStar = M.stateSpace := by
-    refine Subset.antisymm (fun _ hx ↦ hx.1) fun x hx ↦ hattr_sub ⟨hx, ?_⟩
-    change ENNReal.ofReal (l1Norm (x - xStar)) < N.maxNonexpansiveRadius xStar
-    rw [hrad_top]
-    exact ENNReal.ofReal_lt_top
-  exact ⟨hrad_top, has.1, hattr_eq⟩
+    refine Subset.antisymm (fun _ hx ↦ (N.mem_regionOfAttraction_iff.mp hx).1) fun x hx ↦ ?_
+    have hx' : x ∈ N.regionOfAttraction (M.freeFlowEquilibrium N.inflow) :=
+      hattr_sub (M.mem_l1BallENNReal_iff.mpr ⟨hx, by
+        rw [TransportationNetwork.nonFifoNetwork_inflow, hrad_top]; exact ENNReal.ofReal_lt_top⟩)
+    simpa [N, xStar] using hx'
+  exact ⟨hrad_top, N.isGloballyAsymptoticallyStable_def xStar |>.mpr
+    ⟨(N.isAsymptoticallyStable_def xStar |>.mp has').1, hattr_eq⟩⟩
 
 /-! ### 2. Corollary 2: Global asymptotic stability when the entire state space is free-flow -/
 
@@ -1038,20 +1067,19 @@ asymptotically stable on `M.stateSpace`. -/
 theorem corollary2_globalAsymptoticStability_of_freeFlow [DecidableEq V] [DecidableEq E]
     {M : TransportationNetwork V E K} (N : DynamicalFlowNetwork M)
     (hin : N.inflow ∈ M.stabilityRegion) (hff_all : M.freeFlowRegion = M.stateSpace) :
-    let xStar := M.freeFlowEquilibrium N.inflow
-    M.freeFlowRadius xStar = ⊤ ∧
-      N.maxNonexpansiveRadius xStar = ⊤ ∧
-      N.IsGloballyAsymptoticallyStable xStar := by
+    M.freeFlowRadius (M.freeFlowEquilibrium N.inflow) = ⊤ ∧
+      N.maxNonexpansiveRadius (M.freeFlowEquilibrium N.inflow) = ⊤ ∧
+      N.IsGloballyAsymptoticallyStable (M.freeFlowEquilibrium N.inflow) := by
   let xStar := M.freeFlowEquilibrium N.inflow
   have hbar_top : M.freeFlowRadius xStar = ⊤ := by
     rw [TransportationNetwork.freeFlowRadius_def, hff_all, sdiff_self, image_empty, sInf_empty]
   obtain ⟨_, _, _, has, hrad_le, _, hattr_sub⟩ := N.theorem1_freeFlowStability hin
   have hstar_top : N.maxNonexpansiveRadius xStar = ⊤ := top_le_iff.mp (hbar_top ▸ hrad_le)
   have hattr_eq : N.regionOfAttraction xStar = M.stateSpace := by
-    refine Subset.antisymm (fun _ hx ↦ hx.1) fun x hx ↦ hattr_sub ⟨hx, ?_⟩
-    rw [hstar_top]
-    exact ENNReal.ofReal_lt_top
-  exact ⟨hbar_top, hstar_top, has.1, hattr_eq⟩
+    refine Subset.antisymm (fun _ hx ↦ (N.mem_regionOfAttraction_iff.mp hx).1) fun x hx ↦
+      hattr_sub (M.mem_l1BallENNReal_iff.mpr ⟨hx, by rw [hstar_top]; exact ENNReal.ofReal_lt_top⟩)
+  exact ⟨hbar_top, hstar_top, N.isGloballyAsymptoticallyStable_def xStar |>.mpr
+    ⟨(N.isAsymptoticallyStable_def xStar |>.mp has).1, hattr_eq⟩⟩
 
 end DynamicalFlowNetwork
 

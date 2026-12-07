@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Zoltán Füredi, András Imolay, Ádám
-   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v2,
+   Schweitzer, "Clique Number of XOR-Powers of Kneser Graphs", arXiv:2510.01509v1,
    https://arxiv.org/abs/2510.01509, DOI: https://doi.org/10.37236/14969. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,10 +20,10 @@ import Mathlib.Tactic.Positivity
 import Papers.arxiv_2510_01509.PermutationBlocks
 
 /-!
-# Cross-Intersecting Matching Bound (`arXiv:2510.01509v2`, Section 2.2)
+# Cross-Intersecting Matching Bound (`arXiv:2510.01509v1`, Section 2.2)
 
 Proves Lemma 2.1 (`\label{cross-int}`, `\label{eq221}`) of Füredi, Imolay, and Schweitzer
-(`arXiv:2510.01509v2`) via the Bonferroni / random-ordering method, together with the inline sharp
+(`arXiv:2510.01509v1`) via the Bonferroni / random-ordering method, together with the inline sharp
 conjecture `γ = 0` (`CrossIntersectingSharpBoundConjecture`), its unconditional `k = 2` case, and
 the `1`-factorization equality witness on `Fin 4`, under standard Lean axioms.
 

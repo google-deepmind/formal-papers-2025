@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Giovani Peruzzo, "Useful trick to compute
-   correlation functions of composite operators", arXiv:2501.17138 (v1),
+   correlation functions of composite operators", arXiv:2501.17138 (v3),
    https://arxiv.org/abs/2501.17138. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -33,7 +33,7 @@ Main declarations: `phiPropagator`, `bPropagator`, `vertexPhi4`, `vertexBPhi2`, 
 `twoPointRepairedThroughTwoLoop`, `errata_tadpole_coeff_counterexample`,
 `errata_threeLoop_integral_counterexample`, under standard Lean axioms.
 Source: Section 4 (Eqs. (256)–(257), (279)–(281), (303), (327)–(328), Fig. 4) of
-`arXiv:2501.17138v1`.
+`arXiv:2501.17138v3`.
 -/
 
 public section

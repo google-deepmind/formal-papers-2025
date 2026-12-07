@@ -1,14 +1,16 @@
 # Learning Survival Distributions with the Asymmetric Laplace Distribution
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical results of **Deming Sheng and Ricardo Henao**,
-*Learning Survival Distributions with the Asymmetric Laplace Distribution* (`arXiv:2505.03712v1`),
+*Learning Survival Distributions with the Asymmetric Laplace Distribution* (`arXiv:2505.03712v2`),
 verified under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero
 additional axioms or conditional hypotheses.
 
 ## Formalization Notes
 
 The following minor algebraic and notational discrepancies in the compiled source
-`example_paper.tex` (`arXiv:2505.03712v1`) were identified during
+`example_paper.tex` (`arXiv:2505.03712v2`) were identified during
 formalization and resolved with exact amended identities alongside concrete witnesses on canonical
 probability carriers.
 
@@ -69,7 +71,7 @@ probability carriers.
 - **Title**: *Learning Survival Distributions with the Asymmetric Laplace Distribution*
 - **Author(s)**: Deming Sheng, Ricardo Henao
 - **Copyright**: Copyright © 2025 Deming Sheng, Ricardo Henao (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.03712 (`arXiv:2505.03712v1`); arXiv cs.LG, math.ST, stat.TH (2025)
+- **Source**: https://arxiv.org/abs/2505.03712 (`arXiv:2505.03712v2`); arXiv cs.LG, math.ST, stat.TH (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ probability carriers.
 
 All mathematical definitions, propositions, corollaries, theorems, and analytical baseline
 derivations in Sections 2, 3, and Appendix A (`Analytical Results`, Appendices A.1 and A.2) of
-`arXiv:2505.03712v1` are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib`
+`arXiv:2505.03712v2` are formalized on canonical `Mathlib`, `TauCeti`, and `PaperLib`
 measure-theoretic probability and survival-analysis carriers (`MeasureTheory.Measure ℝ`,
 `TauCeti.Probability.asymmetricLaplaceMeasure`, `TauCeti.Probability.logNormalMeasure`,
 `ProbabilityTheory.gaussianReal`, `ProbabilityTheory.cdf`, `ProbabilityTheory.survivalFun`,

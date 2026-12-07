@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Dan Leonte, Aamal Hussain, Raphael Huser,
    Francesco Belardinelli, Dario Paccagnan, "Convergence and Connectivity: Dynamics of
-   Multi-Agent Q-Learning in Random Networks", arXiv:2503.10186 (v1),
+   Multi-Agent Q-Learning in Random Networks", arXiv:2503.10186 (v2),
    https://arxiv.org/abs/2503.10186. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Topology.Order.IntermediateValue
 # Benchmark Network Games and Threshold Counterexamples
 
 This module formalizes the three network polymatrix game families analyzed in Section 4 of
-`arXiv:2503.10186v1` (Network Shapley, Network Sato, and Conflict Network games), computes their
+`arXiv:2503.10186v2` (Network Shapley, Network Sato, and Conflict Network games), computes their
 intensities of identical interests $\delta_I$, and provides executable Lean counterexamples at
 strict interior random-graph parameters to the omission of the intensity factor $\delta_I$ in the
 literal inequalities $T_k(N) > \rho^{ER}$ and $T_k(N) > \rho^{SB}$ of Theorems 1 and 2

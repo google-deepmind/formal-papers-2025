@@ -1,10 +1,12 @@
 # Quantum Sobolev Spaces Consisting of Hilbert–Schmidt Operators (`arXiv:2509.16575`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 * **Authors**: Anaté K. Lakmon, Yaogan Mensah
 * **Title**: *On quantum Sobolev spaces consisting of Hilbert-Schmidt operators*
-* **Source**: [`arXiv:2509.16575`](https://arxiv.org/abs/2509.16575) (`LM_qSobolev.tex`, posted 2025-11-23)
+* **Source**: [`arXiv:2509.16575v2`](https://arxiv.org/abs/2509.16575) (`LM_qSobolev.tex`, posted 2025-11-23)
 * **License & Attribution**: Original paper copyright © 2025 the author(s), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). This Lean 4 formalization is an AI-generated adapted work translating the mathematical definitions, statements, and proofs into Lean 4; no endorsement by the original authors is implied.
 * **Axioms**: Standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`)
 

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hao Zhu, Yuan Zhang, Joschka Boedecker,
-   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v1),
-   https://arxiv.org/abs/2501.15957v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Inverse Reinforcement Learning via Convex Optimization", arXiv:2501.15957 (v2),
+   https://arxiv.org/abs/2501.15957v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Topology.Order.Compact
 # Convex Inverse Reinforcement Learning: Hyperparameter Selection and Auto-Tuning
 
 Formalizes Section 2.3 and Appendix A of Hao Zhu, Yuan Zhang, and Joschka Boedecker,
-*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v1`):
+*Inverse Reinforcement Learning via Convex Optimization* (`arXiv:2501.15957v2`):
 
 1. **Subdifferential of the $\ell_1$ norm at `0`**: characterization of
    `∂(‖·‖₁)(0)` and `∂(λ ‖·‖₁)(0)` (`0 ≤ λ`) under `TauCeti.piDotPairing S` via coordinatewise
@@ -76,14 +76,14 @@ Formalizes Section 2.3 and Appendix A of Hao Zhu, Yuan Zhang, and Joschka Boedec
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2501.15957v1`):
+* `main.tex` (`arXiv:2501.15957v2`):
   * Section 2.3 (lines 118–145) and `\eqref{eq:lbdmax}` (lines 120–139).
   * Appendix A (, lines 326–336) and
     `media/lambda_autotune.py` (lines 1–43).
 
 ## Formalization Notes
 
-None for Section 2.3 and Appendix A (`arXiv:2501.15957v1`).
+None for Section 2.3 and Appendix A (`arXiv:2501.15957v2`).
 -/
 
 public section

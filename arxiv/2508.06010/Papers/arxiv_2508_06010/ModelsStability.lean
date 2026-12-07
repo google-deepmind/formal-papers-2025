@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 Formal proofs of the three main stability theorems in Andrey Sarantsev, Angel Piotrowski, and
 Ian Anderson, *Valuation Measure of the Stock Market using Stochastic Volatility and Stock
-Earnings* (`arXiv:2508.06010v1`, `simulator.tex`):
+Earnings* (`arXiv:2508.06010v2`, `simulator.tex`):
 
 * **Theorem 1** (`theorem_simplified_model_stationary`, Section 4.5, `simulator.tex:321-322`):
   existence and almost-sure uniqueness of a strictly stationary version of the simplified

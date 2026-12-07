@@ -1,5 +1,7 @@
 # `Papers/arxiv_2502_15014`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Victor Geadah, Juncal Arbelaiz, Harrison Ritz, Nathaniel D. Daw,
 Jonathan D. Cohen, and Jonathan W. Pillow, *Inferring System and Optimal Control Parameters of
 Closed-Loop Systems from Partial Observations* (`arXiv:2502.15014v1`, submitted 2025-02-20).
@@ -9,10 +11,10 @@ Closed-Loop Systems from Partial Observations* (`arXiv:2502.15014v1`, submitted 
 All proofs in `Papers/arxiv_2502_15014/` are checked with zero `sorry` under **standard Lean
 axioms** (`propext`, `Classical.choice`, `Quot.sound`).
 
-- **Refuted key result (Proposition 2):** Proposition 2 (`prop:iterative`, `CDC24.tex:436-452`)
+- **Proposition 2:** Proposition 2 (`prop:iterative`, `CDC24.tex:436-452`)
   is mathematically false under the paper's full standing assumptions; we prove formal disproofs
   and a standing-hypothesis non-vacuity witness under standard Lean axioms (see
-  [Refuted Key Results](#refuted-key-results) and [Formalization Notes](#formalization-notes)).
+  [Formalization Notes](#formalization-notes)).
   No downstream propositions in the paper depend on Proposition 2.
 - **Sound results and sharp repairs:** Definitions 1–2, Proposition 1 (counterexamples to
   Sylvester uniqueness and the eigenvalue sign remark, plus sharp repairs), Section 3 inline
@@ -20,22 +22,6 @@ axioms** (`propext`, `Classical.choice`, `Quot.sound`).
   Appendix A Proposition 4 and latent-space similarity invariance, and Section 2.3 / Appendix B
   EM monotonicity, Model (a) and Model (b) M-step optimality, and the Closed-loop identification
   Remark are formalized in full. Numerical figures (Figs. 2–4) illustrate empirical simulations.
-
-## Refuted Key Results
-
-- **Proposition 2** (`prop:iterative`, `CDC24.tex:436-462`, `arXiv:2502.15014v1`) — refuted in
-  `Papers.arxiv_2502_15014.prop2_disproof_monotone_and_limit` (monotonicity and convergence fail
-  from `A_0 = 0` on `A = 2`, `B = R = Q = C = 1`: `P_0 < P_1 < P_2 < \dots < P_{ss}` and
-  `A_j \to 1 \neq 2`), `Papers.arxiv_2502_15014.prop2_A_not_identifiable_from_BRQF` (`A = 1`
-  and `A = 2` yield identical `(B, R, Q, C, F_{ss})`),
-  `Papers.arxiv_2502_15014.prop2_disproof_no_solution_and_not_posDef` (no Sylvester solution at
-  `A_0 = F_{ss}^{-1}` and negative `P_0` at `A_0 = 3` under the stated `-F_{ss}^{-1}` eigenvalue
-  condition), and `Papers.arxiv_2502_15014.prop2_disproof_nonsymmetric_fin_two` (non-symmetric
-  `P_0` from `A_0 = I_2` in dimension `2`), with joint standing-hypothesis non-vacuity verified in
-  `Papers.arxiv_2502_15014.prop2_standing_hypotheses_nonvacuous`; see
-  [Formalization Notes](#formalization-notes).
-
-No downstream compiled propositions or theorems depend on Proposition 2; all other compiled results in the paper are verified in Lean.
 
 ## Module Map
 
@@ -93,6 +79,8 @@ statistics for Item 4).
      initialization `A_0 = I_2` yields the unique non-symmetric solution
      `P_0 = \begin{pmatrix} 7/6 & 2/9 \\ -1/6 & 17/18 \end{pmatrix}`, which is not positive
      definite.
+   No downstream compiled propositions or theorems depend on Proposition 2; all other compiled
+   results in the paper are verified in Lean.
 
 2. **Proposition 1 (`prop:param_recovery_sylvester_P`, `CDC24.tex:406-423`, `arXiv:2502.15014v1`) —
    Sylvester non-uniqueness and eigenvalue sign condition.**

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nour Jamoussi, Giuseppe Serra, Photios A.
    Stavrou, Marios Kountouris, "Cost-Free Personalization via Information-Geometric Projection
-   in Bayesian Federated Learning", arXiv:2509.10132 (v1), https://arxiv.org/abs/2509.10132v1.
+   in Bayesian Federated Learning", arXiv:2509.10132 (v2), https://arxiv.org/abs/2509.10132v2.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Gaussian.Basic
 /-!
 # Information-Geometric Projection–Barycenter Duality, Convex Divergences, and Asymptotics
 
-Variational duality (`arXiv:2509.10132v1`) under standard Lean axioms: Lagrangian saddle-point and
+Variational duality (`arXiv:2509.10132v2`) under standard Lean axioms: Lagrangian saddle-point and
 KKT equivalence, extended-value `IsFirstArgConvex` projection–barycenter duality, convexity of
 `f`-divergences and powered Wasserstein divergences, multiplier asymptotics, and errata witnesses.
 

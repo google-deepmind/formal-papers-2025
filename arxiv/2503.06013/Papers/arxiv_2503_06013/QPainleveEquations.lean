@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nobutaka Nakazono, "Solutions to an
    autonomous discrete KdV equation via Painlevé-type ordinary difference equations",
-   arXiv:2503.06013 (v1), https://arxiv.org/abs/2503.06013v1. Original paper copyright (c) 2026
+   arXiv:2503.06013 (v4), https://arxiv.org/abs/2503.06013v4. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the six canonical $q$-Painlevé equations of $A_7^{(1)}$-, $A_6^{(1)}$-,
 and $A_5^{(1)}$-surface types listed in Appendix A (`\label{appendix:qP_list}`, Equations
 (A.2)–(A.8)) together with Remark A.2 (the scalar elimination form (A.9) of
-$q$-P$_{\mathrm{II}}$) from Nobutaka Nakazono's paper (`arXiv:2503.06013v1`). All results are
+$q$-P$_{\mathrm{II}}$) from Nobutaka Nakazono's paper (`arXiv:2503.06013v4`). All results are
 proved unconditionally over an arbitrary field `K` under standard Lean axioms.
 
 ## Main declarations

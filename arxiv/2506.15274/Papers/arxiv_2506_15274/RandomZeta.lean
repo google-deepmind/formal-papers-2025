@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,8 +31,8 @@ import Mathlib.MeasureTheory.Integral.DominatedConvergence
 
 This module completes the formalization of Section 2 and the random-model identities (3.2)–(3.3)
 of Section 3 of Bera–Malavika (*Metric Poissonian pair correlation and additive energy*,
-`arXiv:2506.15274`), building on and publicly re-exporting
-`Papers.«arxiv-2506.15274».RandomZetaPartials`:
+`arXiv:2506.15274v2`), building on and publicly re-exporting
+`Papers.arxiv_2506_15274.RandomZetaPartials`:
 
 - **Random zeta limit $\zeta_X(\sigma)$**: `zetaX` as the $L^2(\mathbb{T}^{\infty})$ limit of
   `zetaXPartial σ M` (`tendsto_eLpNorm_zetaXPartial_zetaX`).
@@ -45,14 +45,14 @@ of Section 3 of Bera–Malavika (*Metric Poissonian pair correlation and additiv
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».zetaX`, `Papers.«arxiv-2506.15274».tendsto_eLpNorm_zetaXPartial_zetaX`.
-- `Papers.«arxiv-2506.15274».memLp_zetaX_rpow`,
-  `Papers.«arxiv-2506.15274».integral_norm_zetaX_rpow_le`,
-  `Papers.«arxiv-2506.15274».log_integral_norm_zetaX_rpow_le`,
-  `Papers.«arxiv-2506.15274».integral_norm_zetaX_pow_le`.
-- `Papers.«arxiv-2506.15274».integral_norm_sq_randomDirichlet_mul_zetaX`,
-  `Papers.«arxiv-2506.15274».integral_norm_sq_randomDirichlet_mul_zetaX_le`,
-  `Papers.«arxiv-2506.15274».integral_norm_sq_randomDirichlet_mul_zetaX_bound`.
+- `Papers.arxiv_2506_15274.zetaX`, `Papers.arxiv_2506_15274.tendsto_eLpNorm_zetaXPartial_zetaX`.
+- `Papers.arxiv_2506_15274.memLp_zetaX_rpow`,
+  `Papers.arxiv_2506_15274.integral_norm_zetaX_rpow_le`,
+  `Papers.arxiv_2506_15274.log_integral_norm_zetaX_rpow_le`,
+  `Papers.arxiv_2506_15274.integral_norm_zetaX_pow_le`.
+- `Papers.arxiv_2506_15274.integral_norm_sq_randomDirichlet_mul_zetaX`,
+  `Papers.arxiv_2506_15274.integral_norm_sq_randomDirichlet_mul_zetaX_le`,
+  `Papers.arxiv_2506_15274.integral_norm_sq_randomDirichlet_mul_zetaX_bound`.
 - Re-exported via `public import` from `RandomZetaPartials`: `pointwise_exp_cos_ge_inv`,
   `integral_inv_one_add_sq_sub_two_cos_rpow_le`, `integral_inv_one_add_sq_sub_two_cos_pow_le`,
   `besselI_zero_le_exp`, `log_besselI_zero_le`, `log_inv_one_sub_two_rpow_le`,
@@ -61,10 +61,10 @@ of Section 3 of Bera–Malavika (*Metric Poissonian pair correlation and additiv
 
 ## Source correspondence
 
-- Section 2 (`MPPC_and_additive_energy.tex`, lines 187–257):
-  - `\label{moment lemma}`: `memLp_zetaX_rpow`, `integral_norm_zetaX_rpow_le`,
+- Section 2 (`MPPC_and_additive_energy.tex`, lines 165–276):
+  - Lemma 2.1 (lines 184–187): `memLp_zetaX_rpow`, `integral_norm_zetaX_rpow_le`,
     `log_integral_norm_zetaX_rpow_le`, `integral_norm_zetaX_pow_le`.
-- Section 3 (`MPPC_and_additive_energy.tex`, lines 274–289):
+- Section 3 (`MPPC_and_additive_energy.tex`, lines 278–358):
   `integral_norm_sq_randomDirichlet_mul_zetaX`, `integral_norm_sq_randomDirichlet_mul_zetaX_le`,
   `integral_norm_sq_randomDirichlet_mul_zetaX_bound`.
 -/

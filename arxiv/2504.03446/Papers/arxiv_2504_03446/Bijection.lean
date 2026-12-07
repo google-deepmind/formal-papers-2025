@@ -25,8 +25,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 Formalizes Section 1 (definitions of $a(n)$, $A(x)$, $g(n)$, $G(x)$, the example $a(10) = 4$, and
 Theorem 1 — Kalmár's asymptotic formula for $G(x)$) and the opening of Section 2 of
 Noah Lebowitz-Lockard, *On a theorem of Erdős and Loxton* (`arXiv:2504.03446v1`):
-- the shift recurrence $a(n) = b(n) + b(n - 1)$ and summatory relation $A(x) = B(x) + B(x - 1) + 1$
-  for $x \ge 1$, together with a counterexample at $x = 1$ to the paper's omitted $+1$ term;
+- the shift recurrence $a(n) = b(n) + b(n - 1)$ (`a_eq_b_add_b_pred`) and summatory relation
+  $A(x) = B(x) + B(x - 1) + 1$ for $x \ge 1$ (`A_eq_B_add_B_sub_one_add_one`), together with a
+  counterexample at $x = 1$ to the paper's omitted $+1$ term;
 - the explicit bijection `strictPartitionOrderedFactorizationEquiv` between strict divisor-chain
   partitions of integers $n \ge 1$ and ordered factorizations of integers $m \ge 2$;
 - Proposition 6 ($G(x / 2) \le B(x) \le G(x)$ for all $x \in \mathbb{R}$) and its crude

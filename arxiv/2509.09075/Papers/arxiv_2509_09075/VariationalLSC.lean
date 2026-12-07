@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chloe Ngo, Christian Parkinson, Weinan
    Wang, "Optimal Control of an SIR Model with Noncompliance as a Social Contagion",
-   arXiv:2509.09075 (v1), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
+   arXiv:2509.09075 (v3), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ Gale–Klee–Rockafellar hyperrectangle corner bounds, weak $L^2$ lower semicon
 integral functionals (`integral_le_liminf_of_isWeakL2Tendsto`), `reducedCost`
 (`\eqref{eq:reduced}`), and uniform boundedness from below across measurable and BV admissible
 controls (Step 3 of Theorem 3.1) in Section 3.1 (`\label{sec:OptControl}`) of Ngo, Parkinson, and
-Wang (`arXiv:2509.09075v1`), formalized under standard Lean axioms.
+Wang (`arXiv:2509.09075v3`), formalized under standard Lean axioms.
 
 ## Main declarations
 

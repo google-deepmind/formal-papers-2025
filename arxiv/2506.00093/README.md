@@ -1,5 +1,7 @@
 # On a Family of Nested Recurrences and Their Arithmetical Solutions (`arXiv:2506.00093`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization of Benoit Cloitre,
 *On a Family of Nested Recurrences and Their Arithmetical Solutions* (`arXiv:2506.00093`,
 publication date `2025-05-30`, formalized from `nested_V4.tex`; no
@@ -19,7 +21,7 @@ Note on informal proof prose (`nested_V4.tex`):
 - **Title**: On a Family of Nested Recurrences and Their Arithmetical Solutions
 - **Author**: Benoit Cloitre
 - **Copyright**: Copyright © 2025 Benoit Cloitre (retained under CC BY 4.0)
-- **Source**: <https://arxiv.org/abs/2506.00093> (`arXiv:2506.00093`, 2025-05-30)
+- **Source**: <https://arxiv.org/abs/2506.00093> (`arXiv:2506.00093v1`, 2025-05-30)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0),
   <https://creativecommons.org/licenses/by/4.0/> (legal code:
   <https://creativecommons.org/licenses/by/4.0/legalcode>)

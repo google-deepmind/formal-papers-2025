@@ -1,5 +1,7 @@
 # An Iterative Process for the Feasibility-Seeking Problem with Sets That Are Unions of Convex Sets
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yair Censor and Alexander J. Zaslavski, *"An iterative process for the feasibility-seeking problem with sets that are unions of convex sets"*, `arXiv:2504.04912v1` (2025).
 
 ## Formalization Notes

@@ -1,5 +1,7 @@
 # Exponential Speedup of the Janashia-Lagvilava Matrix Spectral Factorization Algorithm (`arXiv:2503.02553v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of `arXiv:2503.02553v1` (*"Exponential Speedup of the Janashia-Lagvilava Matrix Spectral Factorization Algorithm"*, Ying Wang, Lasha Ephremidze, Ronaldo García Reyes, and Pedro Valdes-Sosa) in `namespace Papers.arxiv_2503_02553`, proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution

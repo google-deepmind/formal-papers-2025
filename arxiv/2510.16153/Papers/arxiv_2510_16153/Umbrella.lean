@@ -43,7 +43,8 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
   of a $4 \times n$ rectangle arises from a $4 \times n$ Graham matrix
   (`isCongruentGridCut_four_iff_exists_grahamMatrix`).
 - `Papers.arxiv_2510_16153.BenchmarkCuts`: explicit verification of all $12$ displayed
-  $4 \times 6$ grid cuts from the introduction (`paperExample4x6_1` through `paperExample4x6_12`).
+  $4 \times 6$ grid cuts from the introduction (`paperExample4x6Cut1` through
+  `paperExample4x6Cut12`).
 - `Papers.arxiv_2510_16153.SmallGridCounts`: decidable grid connectivity and exact small-$n$
   counts (`grahamMatrixCount 4 4 = 44`, `grahamCutCount 4 4 = 22`, `stipulatedGrahamCount 4 = 14`,
   `grahamRectSymCutCount 4 = 12`, `grahamGridAutCutCount 4 = 6`).

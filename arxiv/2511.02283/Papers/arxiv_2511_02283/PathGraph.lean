@@ -82,10 +82,10 @@ From `single-column_SupplementaryMaterial.tex`
   `{\bar{\lambda}}_{\mathbf{L}}`, `\kappa_{\mathbf{L}}`): `pathLaplacian3`, `pathMatrixL3`,
   `isConsensusLaplacian_pathMatrixL3`, `lambdaMinPosL_pathMatrixL3`, `lambdaMaxL_pathMatrixL3`,
   `kappaL_pathMatrixL3`.
-- Section II-B, Definition 1 (`\label{def Adjacency}`, eq. `\label{ineq: def delta adjacency}`):
+- Section II-B, Definition 1 and Eq. (4) (`single-column_SupplementaryMaterial.tex:237-242`):
   `sinBump`, `perturbNodeSin`, `isNodeDeltaAdjacent_perturbNodeSin`,
   `isDeltaAdjacent_perturbNodeSin`, `gradDiscrepancy_perturbNodeSin_same`.
-- Section IV-B, Assumption 4 (`\label{assumption:PL}`, eq. `\label{def pl}`):
+- Section IV-B, Assumption 4 and Eq. (32) (`single-column_SupplementaryMaterial.tex:508-513`):
   `shiftedQuadObjectives`, `isPolyakLojasiewicz_shiftedQuadObjectives`, `nonconvexSumPLObjectives`,
   `not_convexOn_nonconvexSumPLObjectives_zero`, `isPolyakLojasiewicz_nonconvexSumPL`.
 

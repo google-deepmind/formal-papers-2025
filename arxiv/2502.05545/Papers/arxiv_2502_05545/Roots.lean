@@ -51,20 +51,20 @@ Neumann boundary conditions at $x = 0$.
 ## Source correspondence
 
 `BoNaSeTa-SubmittedToArXiv-8Feb25.tex` (`arXiv:2502.05545v1`), Section 2:
-- Eqs. (2.20)–(2.22), (2.28)–(2.30): `xi2Of`, `Tfun`, `Ufun`, `xi1Conv`, `xi2Conv`,
+- Eqs. (2.19)–(2.23), (2.31)–(2.35): `xi2Of`, `Tfun`, `Ufun`, `xi1Conv`, `xi2Conv`,
   `convectiveV3`–`W1`.
-- Eqs. (2.34)–(2.39): `Vfun`, `Vcomp`, `mu1Dir`, `mu2Dir`, `dirichletU3`–`R1`.
-- Eqs. (2.44)–(2.50): `Pfun`, `Pcomp`, `lam1Neu`, `lam2Neu`, `neumannTheta3`–`S1`.
+- Eqs. (2.41)–(2.48): `Vfun`, `Vcomp`, `mu1Dir`, `mu2Dir`, `dirichletU3`–`R1`.
+- Eqs. (2.50)–(2.57): `Pfun`, `Pcomp`, `lam1Neu`, `lam2Neu`, `neumannTheta3`–`S1`.
 
 ## Formalization Notes
 
-See `README.md#formalization-notes`. In particular, Eq. (2.28) prints $\sqrt{\alpha_1/\alpha_2}$
-rather than $\sqrt{\alpha_2/\alpha_1}$, and Eq. (2.49) states domain $z \ge 0$ rather than
+See `README.md#formalization-notes`. In particular, Eq. (2.31) prints $\sqrt{\alpha_1/\alpha_2}$
+rather than $\sqrt{\alpha_2/\alpha_1}$, and Eq. (2.56) states domain $z \ge 0$ rather than
 $z > z_0$. Formalized definitions use the mathematically sound factor $\sqrt{\alpha_2/\alpha_1}$
 and domain $z > z_0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -78,12 +78,12 @@ open TauCeti.Real
 /-! ### Interface map $\xi_2(z)$ and shared algebraic identities -/
 
 /-- Interface parameter map $\xi_2(z) = \sqrt{\alpha_2 / \alpha_1}\,\mathrm{erf}^{-1}(H(z))$
-(corrected factor $\sqrt{\alpha_2/\alpha_1}$ from Eq. (2.31); also Eqs. (2.43) and (2.55)). -/
+(corrected factor $\sqrt{\alpha_2/\alpha_1}$ from Eq. (2.31); also Eqs. (2.46) and (2.55)). -/
 def xi2Of (p : StefanParams) (z : ℝ) : ℝ :=
   Real.sqrt (p.alpha2 / p.alpha1) * Real.erfInv (Hfun p z)
 
 theorem xi2Of_def (p : StefanParams) (z : ℝ) :
-    xi2Of p z = Real.sqrt (p.alpha2 / p.alpha1) * Real.erfInv (Hfun p z) := rfl
+    xi2Of p z = Real.sqrt (p.alpha2 / p.alpha1) * Real.erfInv (Hfun p z) := by rfl
 
 theorem xi2Of_z0 {p : StefanParams} (hp : IsThreePhaseParams p) : xi2Of p (z0 p) = 0 := by
   simp [xi2Of_def, Hfun_z0 hp]
@@ -192,7 +192,7 @@ theorem tendsto_xi2Of_atTop {p : StefanParams} (hp : IsThreePhaseParams p) :
 
 /-! ### Auxiliary strictly decreasing functions $T, U, V, P$ -/
 
-/-- Auxiliary function $T(z)$ for the convective boundary problem (Eq. (2.30)). -/
+/-- Auxiliary function $T(z)$ for the convective boundary problem (Eq. (2.35)). -/
 def Tfun (p : StefanParams) (h₀ Ainf z : ℝ) : ℝ :=
   (p.ste2 / (Real.sqrt Real.pi * p.c2)) * ((Ainf - p.B) / (p.B - p.C)) *
     Real.sqrt (p.k3 * p.c1 * p.c3 / p.k1) *
@@ -207,16 +207,16 @@ theorem Tfun_def (p : StefanParams) (h₀ Ainf z : ℝ) :
         (Real.exp (-z ^ 2 * p.alpha1 * (1 / p.alpha3 - 1 / p.alpha2)) /
           (p.k3 / (h₀ * Real.sqrt (Real.pi * p.alpha3)) +
             erf (z * Real.sqrt (p.alpha1 / p.alpha3)))) -
-        z * Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) := rfl
+        z * Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) := by rfl
 
-/-- Auxiliary function $U(z) = T(\xi_2(z))$ for Eq. (2.29'). -/
+/-- Auxiliary function $U(z) = T(\xi_2(z))$ for Eqs. (2.32) and (2.34). -/
 def Ufun (p : StefanParams) (h₀ Ainf z : ℝ) : ℝ :=
   Tfun p h₀ Ainf (xi2Of p z)
 
 theorem Ufun_def (p : StefanParams) (h₀ Ainf z : ℝ) :
-    Ufun p h₀ Ainf z = Tfun p h₀ Ainf (xi2Of p z) := rfl
+    Ufun p h₀ Ainf z = Tfun p h₀ Ainf (xi2Of p z) := by rfl
 
-/-- Auxiliary function $V(z)$ for the Dirichlet boundary problem (Eq. (2.39)). -/
+/-- Auxiliary function $V(z)$ for the Dirichlet boundary problem (Eq. (2.48)). -/
 def Vfun (p : StefanParams) (A z : ℝ) : ℝ :=
   (A - p.B) / p.l2 * Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1)) *
     (Real.exp (-z ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2)) /
@@ -228,16 +228,16 @@ theorem Vfun_def (p : StefanParams) (A z : ℝ) :
       (A - p.B) / p.l2 * Real.sqrt (p.c1 * p.c3 * p.k3 / (Real.pi * p.k1)) *
         (Real.exp (-z ^ 2 * (p.alpha1 / p.alpha3 - p.alpha1 / p.alpha2)) /
           erf (z * Real.sqrt (p.alpha1 / p.alpha3))) -
-        z * Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) := rfl
+        z * Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) := by rfl
 
-/-- Composition $V(\xi_2(z))$ appearing on the right-hand side of Eq. (2.38). -/
+/-- Composition $V(\xi_2(z))$ appearing on the right-hand side of Eq. (2.47). -/
 def Vcomp (p : StefanParams) (A z : ℝ) : ℝ :=
   Vfun p A (xi2Of p z)
 
 theorem Vcomp_def (p : StefanParams) (A z : ℝ) :
-    Vcomp p A z = Vfun p A (xi2Of p z) := rfl
+    Vcomp p A z = Vfun p A (xi2Of p z) := by rfl
 
-/-- Auxiliary function $P(z)$ for the Neumann boundary problem (Eq. (2.50)). -/
+/-- Auxiliary function $P(z)$ for the Neumann boundary problem (Eq. (2.57)). -/
 def Pfun (p : StefanParams) (q₀ z : ℝ) : ℝ :=
   Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) *
     (-z + q₀ / p.l2 * Real.sqrt (p.c1 / (p.rho * p.k1)) *
@@ -247,14 +247,14 @@ theorem Pfun_def (p : StefanParams) (q₀ z : ℝ) :
     Pfun p q₀ z =
       Real.exp (z ^ 2 * (p.alpha1 / p.alpha2)) *
         (-z + q₀ / p.l2 * Real.sqrt (p.c1 / (p.rho * p.k1)) *
-          Real.exp (-z ^ 2 * (p.alpha1 / p.alpha3))) := rfl
+          Real.exp (-z ^ 2 * (p.alpha1 / p.alpha3))) := by rfl
 
-/-- Composition $P(\xi_2(z))$ appearing on the right-hand side of Eq. (2.49). -/
+/-- Composition $P(\xi_2(z))$ appearing on the right-hand side of Eq. (2.56). -/
 def Pcomp (p : StefanParams) (q₀ z : ℝ) : ℝ :=
   Pfun p q₀ (xi2Of p z)
 
 theorem Pcomp_def (p : StefanParams) (q₀ z : ℝ) :
-    Pcomp p q₀ z = Pfun p q₀ (xi2Of p z) := rfl
+    Pcomp p q₀ z = Pfun p q₀ (xi2Of p z) := by rfl
 
 private theorem strictMonoOn_id_mul_exp {r : ℝ} (hr : 0 < r) :
     StrictMonoOn (fun z : ℝ ↦ z * Real.exp (z ^ 2 * r)) (Ici 0) := by
@@ -718,7 +718,7 @@ theorem strictAntiOn_Pfun {p : StefanParams} (hp : IsThreePhaseParams p)
 
 @[fun_prop]
 theorem continuous_Pfun (p : StefanParams) (q₀ : ℝ) : Continuous (Pfun p q₀) := by
-  unfold Pfun
+  rw [funext (Pfun_def p q₀)]
   fun_prop
 
 theorem tendsto_Pfun_atTop {p : StefanParams} (hp : IsThreePhaseParams p)
@@ -855,7 +855,7 @@ private theorem existsUnique_root_Ioi {Q R : ℝ → ℝ} {a : ℝ}
   · rfl
   · have := hF_mono hz_lt hw.1 hgt; linarith
 
-/-- Existence and uniqueness of the similarity root $\xi_1 > z_0$ solving Eq. (2.29')
+/-- Existence and uniqueness of the similarity root $\xi_1 > z_0$ solving Eq. (2.32)
 $Q(\xi_1) = U(\xi_1)$ when $h_0 > h_2$. -/
 theorem existsUnique_xi1Conv {p : StefanParams} (hp : IsThreePhaseParams p)
     {h₀ Ainf : ℝ} (hA : p.B < Ainf) (hh : h2 p Ainf < h₀) :
@@ -879,7 +879,7 @@ def xi2Conv (p : StefanParams) (h₀ Ainf : ℝ) : ℝ :=
   xi2Of p (xi1Conv p h₀ Ainf)
 
 theorem xi2Conv_def (p : StefanParams) (h₀ Ainf : ℝ) :
-    xi2Conv p h₀ Ainf = xi2Of p (xi1Conv p h₀ Ainf) := rfl
+    xi2Conv p h₀ Ainf = xi2Of p (xi1Conv p h₀ Ainf) := by rfl
 
 theorem z0_lt_xi1Conv {p : StefanParams} (hp : IsThreePhaseParams p)
     {h₀ Ainf : ℝ} (hA : p.B < Ainf) (hh : h2 p Ainf < h₀) :
@@ -908,7 +908,7 @@ theorem xi2Conv_lt_xi1Conv {p : StefanParams} (hp : IsThreePhaseParams p)
     xi2Conv p h₀ Ainf < xi1Conv p h₀ Ainf :=
   xi2Of_lt_self hp (z0_lt_xi1Conv hp hA hh)
 
-/-- Existence and uniqueness of the similarity root $\mu_1 > z_0$ solving Eq. (2.38)
+/-- Existence and uniqueness of the similarity root $\mu_1 > z_0$ solving Eq. (2.47)
 $Q(\mu_1) = V(\xi_2(\mu_1))$ when $A > B$. -/
 theorem existsUnique_mu1Dir {p : StefanParams} (hp : IsThreePhaseParams p)
     {A : ℝ} (hA : p.B < A) :
@@ -936,7 +936,7 @@ def mu2Dir (p : StefanParams) (A : ℝ) : ℝ :=
   xi2Of p (mu1Dir p A)
 
 theorem mu2Dir_def (p : StefanParams) (A : ℝ) :
-    mu2Dir p A = xi2Of p (mu1Dir p A) := rfl
+    mu2Dir p A = xi2Of p (mu1Dir p A) := by rfl
 
 theorem z0_lt_mu1Dir {p : StefanParams} (hp : IsThreePhaseParams p) {A : ℝ} (hA : p.B < A) :
     z0 p < mu1Dir p A :=
@@ -984,6 +984,9 @@ for the Neumann problem (P3). -/
 def lam2Neu (p : StefanParams) (q₀ : ℝ) : ℝ :=
   xi2Of p (lam1Neu p q₀)
 
+theorem lam2Neu_def (p : StefanParams) (q₀ : ℝ) :
+    lam2Neu p q₀ = xi2Of p (lam1Neu p q₀) := by rfl
+
 theorem z0_lt_lam1Neu {p : StefanParams} (hp : IsThreePhaseParams p)
     {q₀ : ℝ} (hq : q2 p < q₀) :
     z0 p < lam1Neu p q₀ :=
@@ -1017,7 +1020,7 @@ def freeBoundary (p : StefanParams) (ξ t : ℝ) : ℝ :=
   2 * ξ * Real.sqrt (p.alpha1 * t)
 
 theorem freeBoundary_def (p : StefanParams) (ξ t : ℝ) :
-    freeBoundary p ξ t = 2 * ξ * Real.sqrt (p.alpha1 * t) := rfl
+    freeBoundary p ξ t = 2 * ξ * Real.sqrt (p.alpha1 * t) := by rfl
 
 /-- Phase-3 similarity temperature parameterized by $(A_3, B_3)$:
 $\Phi_3(x, t) = A_3 + B_3\,\mathrm{erf}(x / (2\sqrt{\alpha_3 t}))$. -/
@@ -1025,10 +1028,10 @@ def phase3SimTemp (p : StefanParams) (A₃ B₃ x t : ℝ) : ℝ :=
   A₃ + B₃ * erf (x / (2 * Real.sqrt (p.alpha3 * t)))
 
 theorem phase3SimTemp_def (p : StefanParams) (A₃ B₃ x t : ℝ) :
-    phase3SimTemp p A₃ B₃ x t = A₃ + B₃ * erf (x / (2 * Real.sqrt (p.alpha3 * t))) := rfl
+    phase3SimTemp p A₃ B₃ x t = A₃ + B₃ * erf (x / (2 * Real.sqrt (p.alpha3 * t))) := by rfl
 
-/-- Phase-2 similarity temperature parameterized by $(\xi_2, \xi_1)$ (Eq. (2.21) / (2.35) /
-(2.45)):
+/-- Phase-2 similarity temperature parameterized by $(\xi_2, \xi_1)$ (Eq. (2.22) / (2.42) /
+(2.51)):
 $C + (B - C) \frac{\mathrm{erf}(\xi_1\sqrt{\alpha_1/\alpha_2}) -
   \mathrm{erf}(x/(2\sqrt{\alpha_2 t}))}
 {\mathrm{erf}(\xi_1\sqrt{\alpha_1/\alpha_2}) - \mathrm{erf}(\xi_2\sqrt{\alpha_1/\alpha_2})}$. -/
@@ -1042,18 +1045,18 @@ theorem phase2SimTemp_def (p : StefanParams) (ξ₂ ξ₁ x t : ℝ) :
       p.C + (p.B - p.C) *
         (erf (ξ₁ * Real.sqrt (p.alpha1 / p.alpha2)) - erf (x / (2 * Real.sqrt (p.alpha2 * t)))) /
         (erf (ξ₁ * Real.sqrt (p.alpha1 / p.alpha2)) -
-          erf (ξ₂ * Real.sqrt (p.alpha1 / p.alpha2))) := rfl
+          erf (ξ₂ * Real.sqrt (p.alpha1 / p.alpha2))) := by rfl
 
-/-- Phase-1 similarity temperature parameterized by $\xi_1$ (Eq. (2.22) / (2.36) / (2.46)):
+/-- Phase-1 similarity temperature parameterized by $\xi_1$ (Eq. (2.23) / (2.43) / (2.52)):
 $D + (C - D) \frac{\mathrm{erfc}(x/(2\sqrt{\alpha_1 t}))}{\mathrm{erfc}(\xi_1)}$. -/
 def phase1SimTemp (p : StefanParams) (ξ₁ x t : ℝ) : ℝ :=
   p.D + (p.C - p.D) * (erfc (x / (2 * Real.sqrt (p.alpha1 * t))) / erfc ξ₁)
 
 theorem phase1SimTemp_def (p : StefanParams) (ξ₁ x t : ℝ) :
     phase1SimTemp p ξ₁ x t =
-      p.D + (p.C - p.D) * (erfc (x / (2 * Real.sqrt (p.alpha1 * t))) / erfc ξ₁) := rfl
+      p.D + (p.C - p.D) * (erfc (x / (2 * Real.sqrt (p.alpha1 * t))) / erfc ξ₁) := by rfl
 
-/-- Convective phase-3 temperature $v_3$ (`BoNaSeTa`, Eq. (2.20)). -/
+/-- Convective phase-3 temperature $v_3$ (`BoNaSeTa`, Eq. (2.21)). -/
 def convectiveV3 (p : StefanParams) (h₀ Ainf x t : ℝ) : ℝ :=
   let ξ₂ := xi2Conv p h₀ Ainf
   let d := p.k3 / (h₀ * Real.sqrt (Real.pi * p.alpha3)) + erf (ξ₂ * Real.sqrt (p.alpha1 / p.alpha3))
@@ -1067,38 +1070,38 @@ theorem convectiveV3_def (p : StefanParams) (h₀ Ainf x t : ℝ) :
         Ainf * erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3)) -
         (Ainf - p.B) * erf (x / (2 * Real.sqrt (p.alpha3 * t)))) /
       (p.k3 / (h₀ * Real.sqrt (Real.pi * p.alpha3)) +
-        erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) := rfl
+        erf (xi2Conv p h₀ Ainf * Real.sqrt (p.alpha1 / p.alpha3))) := by rfl
 
-/-- Convective phase-2 temperature $v_2$ (`BoNaSeTa`, Eq. (2.21)). -/
+/-- Convective phase-2 temperature $v_2$ (`BoNaSeTa`, Eq. (2.22)). -/
 def convectiveV2 (p : StefanParams) (h₀ Ainf x t : ℝ) : ℝ :=
   phase2SimTemp p (xi2Conv p h₀ Ainf) (xi1Conv p h₀ Ainf) x t
 
 theorem convectiveV2_def (p : StefanParams) (h₀ Ainf x t : ℝ) :
     convectiveV2 p h₀ Ainf x t =
-      phase2SimTemp p (xi2Conv p h₀ Ainf) (xi1Conv p h₀ Ainf) x t := rfl
+      phase2SimTemp p (xi2Conv p h₀ Ainf) (xi1Conv p h₀ Ainf) x t := by rfl
 
-/-- Convective phase-1 temperature $v_1$ (`BoNaSeTa`, Eq. (2.22)). -/
+/-- Convective phase-1 temperature $v_1$ (`BoNaSeTa`, Eq. (2.23)). -/
 def convectiveV1 (p : StefanParams) (h₀ Ainf x t : ℝ) : ℝ :=
   phase1SimTemp p (xi1Conv p h₀ Ainf) x t
 
 theorem convectiveV1_def (p : StefanParams) (h₀ Ainf x t : ℝ) :
-    convectiveV1 p h₀ Ainf x t = phase1SimTemp p (xi1Conv p h₀ Ainf) x t := rfl
+    convectiveV1 p h₀ Ainf x t = phase1SimTemp p (xi1Conv p h₀ Ainf) x t := by rfl
 
-/-- Convective inner free boundary $w_2(t) = 2 \xi_2 \sqrt{\alpha_1 t}$ (Eq. (2.17)). -/
+/-- Convective inner free boundary $w_2(t) = 2 \xi_2 \sqrt{\alpha_1 t}$ (Eq. (2.19)). -/
 def convectiveW2 (p : StefanParams) (h₀ Ainf t : ℝ) : ℝ :=
   freeBoundary p (xi2Conv p h₀ Ainf) t
 
 theorem convectiveW2_def (p : StefanParams) (h₀ Ainf t : ℝ) :
-    convectiveW2 p h₀ Ainf t = freeBoundary p (xi2Conv p h₀ Ainf) t := rfl
+    convectiveW2 p h₀ Ainf t = freeBoundary p (xi2Conv p h₀ Ainf) t := by rfl
 
-/-- Convective outer free boundary $w_1(t) = 2 \xi_1 \sqrt{\alpha_1 t}$ (Eq. (2.18)). -/
+/-- Convective outer free boundary $w_1(t) = 2 \xi_1 \sqrt{\alpha_1 t}$ (Eq. (2.20)). -/
 def convectiveW1 (p : StefanParams) (h₀ Ainf t : ℝ) : ℝ :=
   freeBoundary p (xi1Conv p h₀ Ainf) t
 
 theorem convectiveW1_def (p : StefanParams) (h₀ Ainf t : ℝ) :
-    convectiveW1 p h₀ Ainf t = freeBoundary p (xi1Conv p h₀ Ainf) t := rfl
+    convectiveW1 p h₀ Ainf t = freeBoundary p (xi1Conv p h₀ Ainf) t := by rfl
 
-/-- Dirichlet phase-3 temperature $u_3$ (`BoNaSeTa`, Eq. (2.34)). -/
+/-- Dirichlet phase-3 temperature $u_3$ (`BoNaSeTa`, Eq. (2.41)). -/
 def dirichletU3 (p : StefanParams) (A x t : ℝ) : ℝ :=
   let ξ₂ := mu2Dir p A
   A * (erf (ξ₂ * Real.sqrt (p.alpha1 / p.alpha3)) - erf (x / (2 * Real.sqrt (p.alpha3 * t)))) /
@@ -1111,37 +1114,37 @@ theorem dirichletU3_def (p : StefanParams) (A x t : ℝ) :
         erf (x / (2 * Real.sqrt (p.alpha3 * t)))) /
         erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3)) +
         p.B * (erf (x / (2 * Real.sqrt (p.alpha3 * t))) /
-          erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3))) := rfl
+          erf (mu2Dir p A * Real.sqrt (p.alpha1 / p.alpha3))) := by rfl
 
-/-- Dirichlet phase-2 temperature $u_2$ (`BoNaSeTa`, Eq. (2.35)). -/
+/-- Dirichlet phase-2 temperature $u_2$ (`BoNaSeTa`, Eq. (2.42)). -/
 def dirichletU2 (p : StefanParams) (A x t : ℝ) : ℝ :=
   phase2SimTemp p (mu2Dir p A) (mu1Dir p A) x t
 
 theorem dirichletU2_def (p : StefanParams) (A x t : ℝ) :
-    dirichletU2 p A x t = phase2SimTemp p (mu2Dir p A) (mu1Dir p A) x t := rfl
+    dirichletU2 p A x t = phase2SimTemp p (mu2Dir p A) (mu1Dir p A) x t := by rfl
 
-/-- Dirichlet phase-1 temperature $u_1$ (`BoNaSeTa`, Eq. (2.36)). -/
+/-- Dirichlet phase-1 temperature $u_1$ (`BoNaSeTa`, Eq. (2.43)). -/
 def dirichletU1 (p : StefanParams) (A x t : ℝ) : ℝ :=
   phase1SimTemp p (mu1Dir p A) x t
 
 theorem dirichletU1_def (p : StefanParams) (A x t : ℝ) :
-    dirichletU1 p A x t = phase1SimTemp p (mu1Dir p A) x t := rfl
+    dirichletU1 p A x t = phase1SimTemp p (mu1Dir p A) x t := by rfl
 
 /-- Dirichlet inner free boundary $r_2(t) = 2 \mu_2 \sqrt{\alpha_1 t}$. -/
 def dirichletR2 (p : StefanParams) (A t : ℝ) : ℝ :=
   freeBoundary p (mu2Dir p A) t
 
 theorem dirichletR2_def (p : StefanParams) (A t : ℝ) :
-    dirichletR2 p A t = freeBoundary p (mu2Dir p A) t := rfl
+    dirichletR2 p A t = freeBoundary p (mu2Dir p A) t := by rfl
 
 /-- Dirichlet outer free boundary $r_1(t) = 2 \mu_1 \sqrt{\alpha_1 t}$. -/
 def dirichletR1 (p : StefanParams) (A t : ℝ) : ℝ :=
   freeBoundary p (mu1Dir p A) t
 
 theorem dirichletR1_def (p : StefanParams) (A t : ℝ) :
-    dirichletR1 p A t = freeBoundary p (mu1Dir p A) t := rfl
+    dirichletR1 p A t = freeBoundary p (mu1Dir p A) t := by rfl
 
-/-- Neumann phase-3 temperature $\theta_3$ (`BoNaSeTa`, Eq. (2.44)). -/
+/-- Neumann phase-3 temperature $\theta_3$ (`BoNaSeTa`, Eq. (2.50)). -/
 def neumannTheta3 (p : StefanParams) (q₀ x t : ℝ) : ℝ :=
   p.B + q₀ * Real.sqrt (Real.pi * p.alpha3) / p.k3 *
     (erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) -
@@ -1151,34 +1154,34 @@ theorem neumannTheta3_def (p : StefanParams) (q₀ x t : ℝ) :
     neumannTheta3 p q₀ x t =
       p.B + q₀ * Real.sqrt (Real.pi * p.alpha3) / p.k3 *
         (erf (lam2Neu p q₀ * Real.sqrt (p.alpha1 / p.alpha3)) -
-          erf (x / (2 * Real.sqrt (p.alpha3 * t)))) := rfl
+          erf (x / (2 * Real.sqrt (p.alpha3 * t)))) := by rfl
 
-/-- Neumann phase-2 temperature $\theta_2$ (`BoNaSeTa`, Eq. (2.45)). -/
+/-- Neumann phase-2 temperature $\theta_2$ (`BoNaSeTa`, Eq. (2.51)). -/
 def neumannTheta2 (p : StefanParams) (q₀ x t : ℝ) : ℝ :=
   phase2SimTemp p (lam2Neu p q₀) (lam1Neu p q₀) x t
 
 theorem neumannTheta2_def (p : StefanParams) (q₀ x t : ℝ) :
-    neumannTheta2 p q₀ x t = phase2SimTemp p (lam2Neu p q₀) (lam1Neu p q₀) x t := rfl
+    neumannTheta2 p q₀ x t = phase2SimTemp p (lam2Neu p q₀) (lam1Neu p q₀) x t := by rfl
 
-/-- Neumann phase-1 temperature $\theta_1$ (`BoNaSeTa`, Eq. (2.46)). -/
+/-- Neumann phase-1 temperature $\theta_1$ (`BoNaSeTa`, Eq. (2.52)). -/
 def neumannTheta1 (p : StefanParams) (q₀ x t : ℝ) : ℝ :=
   phase1SimTemp p (lam1Neu p q₀) x t
 
 theorem neumannTheta1_def (p : StefanParams) (q₀ x t : ℝ) :
-    neumannTheta1 p q₀ x t = phase1SimTemp p (lam1Neu p q₀) x t := rfl
+    neumannTheta1 p q₀ x t = phase1SimTemp p (lam1Neu p q₀) x t := by rfl
 
 /-- Neumann inner free boundary $s_2(t) = 2 \lambda_2 \sqrt{\alpha_1 t}$. -/
 def neumannS2 (p : StefanParams) (q₀ t : ℝ) : ℝ :=
   freeBoundary p (lam2Neu p q₀) t
 
 theorem neumannS2_def (p : StefanParams) (q₀ t : ℝ) :
-    neumannS2 p q₀ t = freeBoundary p (lam2Neu p q₀) t := rfl
+    neumannS2 p q₀ t = freeBoundary p (lam2Neu p q₀) t := by rfl
 
 /-- Neumann outer free boundary $s_1(t) = 2 \lambda_1 \sqrt{\alpha_1 t}$. -/
 def neumannS1 (p : StefanParams) (q₀ t : ℝ) : ℝ :=
   freeBoundary p (lam1Neu p q₀) t
 
 theorem neumannS1_def (p : StefanParams) (q₀ t : ℝ) :
-    neumannS1 p q₀ t = freeBoundary p (lam1Neu p q₀) t := rfl
+    neumannS1 p q₀ t = freeBoundary p (lam1Neu p q₀) t := by rfl
 
 end Papers.arxiv_2502_05545

@@ -52,10 +52,10 @@ and Diallo (`arXiv:2508.10217`).
 ## Source correspondence
 
 * Section 3 of Diatta, Ciss, and Diallo (`arXiv:2508.10217`):
-  - `\label{eq3.1}`: `IsPseudoRicciSoliton`, `IsGradientPseudoRicciSoliton`,
+  - Equation (3.1): `IsPseudoRicciSoliton`, `IsGradientPseudoRicciSoliton`,
     `IsNontrivialPseudoRicciSoliton`, `IsShrinkingSoliton`, `IsSteadySoliton`,
     `IsExpandingSoliton`.
-  - `\label{eq3.2}`: `lieDerivMetric_walkerField_dt_dt` through `lieDerivMetric_walkerField_dy_dy`.
+  - Equation (3.2): `lieDerivMetric_walkerField_dt_dt` through `lieDerivMetric_walkerField_dy_dy`.
   - Conditions `(C1)`–`(C6)`: `IsWalkerSolitonPDE`, `isPseudoRicciSoliton_walkerField_iff`.
 
 ## Formalization Notes

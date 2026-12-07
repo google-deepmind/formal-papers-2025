@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Curt Healey, "On a comprehensive review of
-   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v1. Original
+   a proof of Löwner's theorem", arXiv:2510.00121, https://arxiv.org/abs/2510.00121v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Curt Healey,
 "On a comprehensive review of a proof of Löwner's theorem",
-arXiv:2510.00121 (v1), https://arxiv.org/abs/2510.00121v1.
+arXiv:2510.00121 (v2), https://arxiv.org/abs/2510.00121v2.
 Original paper copyright (c) 2025 Curt Healey, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -34,7 +34,7 @@ import Papers.arxiv_2510_00121.OperatorMonotone
 
 Formalization of Section 4.3 ("Metrizability, Compactness, and Convexity of Positive Operator
 Monotone functions", lines 887–968) of Curt Healey's review of Löwner's theorem
-(`arXiv:2510.00121v1`), establishing:
+(`arXiv:2510.00121v2`), establishing:
 
 * Right-hand limits `f(0+)` and Barry Simon's growth and local Lipschitz bounds for positive
   operator monotone functions on `(0, ∞)` (`OperatorMonotone.rightLimitZero`,
@@ -82,7 +82,7 @@ Monotone functions", lines 887–968) of Curt Healey's review of Löwner's theor
 
 ## Source correspondence
 
-Read against Section 4.3 (`loewner_theorem_review.tex`, lines 887–968, `arXiv:2510.00121v1`):
+Read against Section 4.3 (`loewner_theorem_review.tex`, lines 887–968, `arXiv:2510.00121v2`):
 * `\eqref{locally-convex-neighbourhoods}` (lines 888–893):
   `OperatorMonotone.pointwiseBasicNhds`, `OperatorMonotone.pointwiseFinNhds`,
   `OperatorMonotone.hasBasis_nhds_pointwiseFinNhds`.

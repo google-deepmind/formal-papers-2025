@@ -31,11 +31,11 @@ Interval Differential Equations* (`arXiv:2511.21696v1`):
   `irIntegral f a b = 0` when `b ≤ a`.
 - Center-logarithm characterization and integrability of continuous
   IVFs.
-- Monotonicity, `RI`-linearity, subinterval integrability, and additivity (`\label{proprop}` and
+- Monotonicity, `RI`-linearity, subinterval integrability, and additivity (Proposition 5.4 and
   mixed real Corollary).
 - Fundamental Theorem of Calculus Part I and Newton--Leibniz.
 - Product integrability and Integration by Parts.
-- Repaired Monotone and Dominated Convergence theorems (`\label{TThem4.1}`, `\label{DCT}` with
+- Repaired Monotone and Dominated Convergence theorems (Theorem 5.15, Theorem 5.16 with
   explicit `IRIntegrableOn f a b` hypothesis) and uniform convergence of interval Riemann
   integrals (`irIntegrableOn_of_tendstoUniformlyOn`, `irIntegral_tendstoUniformlyOn`).
 
@@ -67,21 +67,21 @@ Concrete worked examples from Section 5 (quadratic FTC) live in
 
 Corresponds to `New_interval_operator.tex` (L1578–1940):
 - L1588–1596: `HasIRIntegral`, `IRIntegrableOn`, `irIntegral`.
-- `\label{int-1}`–`\label{int-2}` (L1598–1626): `irIntegrableOn_iff_c_logw`, `irIntegral_eq_ofCR`,
+- Theorem 5.2–Theorem 5.3 (L1598–1626): `irIntegrableOn_iff_c_logw`, `irIntegral_eq_ofCR`,
   `irIntegrableOn_of_continuousOn`.
-- `\label{proprop}` & Corollary (L1631–1698): `irIntegral_mono`,
+- Proposition 5.4 & Corollary (L1631–1698): `irIntegral_mono`,
   `irIntegral_const_mul_add_const_mul`, `irIntegral_mixed`, `IRIntegrableOn.mono`,
   `irIntegral_add_adjacent`.
-- `\label{FTC-1}`–`\label{tnb}` (L1707–1753): `irIntegral_continuousOn`,
+- Theorem 5.6–Theorem 5.7 (L1707–1753): `irIntegral_continuousOn`,
   `irIntegral_hasDerivWithinAt`, `irIntegral_eq_sub_of_isPrimitiveOn`.
-- `\label{lem3.313}`–`\label{fb1}` (L1799–1846): `IRIntegrableOn.mul`, `IRIntegrableOn.mul_real`,
+- Lemma 5.9–Corollary 5.12 (L1799–1846): `IRIntegrableOn.mul`, `IRIntegrableOn.mul_real`,
   `irIntegral_parts`, `irIntegral_parts_real`.
-- `\label{TThem4.1}`, `\label{DCT}` (L1888–1940): `irIntegral_tendsto_of_monotone_repaired`,
+- Theorem 5.15, Theorem 5.16 (L1888–1940): `irIntegral_tendsto_of_monotone_repaired`,
   `irIntegral_tendsto_of_dominated_repaired`.
 
 ## Formalization Notes
 
-- Theorems `\label{TThem4.1}` (L1888) and `\label{DCT}` (L1920) omit the Riemann integrability
+- Theorems 5.15 (L1888) and 5.16 (L1920) omit the Riemann integrability
   assumption `IRIntegrableOn f a b` on the pointwise limit `f`; both are stated and proved here in
   repaired form with `IRIntegrableOn f a b` explicit (disproved without it in
   `ErrataCounterexamples.lean`).
@@ -181,7 +181,7 @@ theorem irIntegrableOn_iff_exists {f : ℝ → RI} {a b : ℝ} :
     IRIntegrableOn f a b ↔ ∃ A : RI, HasIRIntegral f a b A :=
   ⟨fun h ↦ ⟨irIntegral f a b, h.hasIRIntegral⟩, fun ⟨_, h⟩ ↦ h.irIntegrableOn⟩
 
-/-- Theorem `\label{int-1}` (integrability): `f ∈ IR([a, b], RI)` iff `f_c` and `log ∘ f_w` are
+/-- Theorem 5.2 (integrability): `f ∈ IR([a, b], RI)` iff `f_c` and `log ∘ f_w` are
 Riemann integrable on `[a, b]`. -/
 theorem irIntegrableOn_iff_c_logw {f : ℝ → RI} {a b : ℝ} :
     IRIntegrableOn f a b ↔
@@ -209,7 +209,7 @@ theorem irIntegrableOn_iff_c_logw {f : ℝ → RI} {a b : ℝ} :
       (l := BoxIntegral.IntegrationParams.Riemann) (f := fun x : Fin 1 → ℝ ↦ f (x 0))
       (v := (volume : Measure (Fin 1 → ℝ)).toBoxAdditive)).mp hp
 
-/-- Theorem `\label{int-1}` (formula `\label{MI}`): for `a ≤ b` and `IRIntegrableOn f a b`,
+/-- Theorem 5.2 (formula Eq. (5.1)): for `a ≤ b` and `IRIntegrableOn f a b`,
 `(IR) ∫_a^b f(t) dt = ⟨∫_a^b f_c(t) dt; exp(∫_a^b log f_w(t) dt)⟩`. -/
 theorem irIntegral_eq_ofCR {f : ℝ → RI} {a b : ℝ} (hab : a ≤ b) (hf : IRIntegrableOn f a b) :
     irIntegral f a b =
@@ -277,7 +277,7 @@ theorem irIntegral_congr {f g : ℝ → RI} {a b : ℝ} (hab : a ≤ b) (hf : IR
     exact intervalIntegral.integral_congr (fun x hx ↦ by
       rw [Set.uIcc_of_le hab] at hx; rw [hfg x hx])
 
-/-- Theorem `\label{int-2}`: every continuous IVF on `[a, b]` is interval Riemann integrable on
+/-- Theorem 5.3: every continuous IVF on `[a, b]` is interval Riemann integrable on
 `[a, b]`. -/
 theorem irIntegrableOn_of_continuousOn {f : ℝ → RI} {a b : ℝ}
     (hf : ContinuousOn f (Set.Icc a b)) : IRIntegrableOn f a b := by
@@ -302,7 +302,7 @@ private theorem ae_restrict_Icc_of_ae_restrict_Ioc {a b : ℝ} {P : ℝ → Prop
   · rw [Set.Icc_eq_empty (not_le_of_gt hba), Measure.restrict_empty]
     simp
 
-/-- Proposition `\label{proprop}` (1) (**Monotonicity**): if `f(t) ≤ g(t)` on `[a, b]`, then
+/-- Proposition 5.4 (1) (**Monotonicity**): if `f(t) ≤ g(t)` on `[a, b]`, then
 `(IR) ∫_a^b f(t) dt ≤ (IR) ∫_a^b g(t) dt`. -/
 theorem irIntegral_mono {f g : ℝ → RI} {a b : ℝ} (hab : a ≤ b)
     (hf : IRIntegrableOn f a b) (hg : IRIntegrableOn g a b)
@@ -477,7 +477,7 @@ theorem irIntegral_const_mul (c : RI) {f : ℝ → RI} {a b : ℝ} (hab : a ≤ 
     simp_rw [RI.mul_log_w]
     exact intervalIntegral.integral_const_mul (Real.log c.w) _
 
-/-- Proposition `\label{proprop}` (2) (**Linearity** over `RI`): for `c₁, c₂ : RI`,
+/-- Proposition 5.4 (2) (**Linearity** over `RI`): for `c₁, c₂ : RI`,
 `(IR) ∫_a^b (c₁ * f + c₂ * g) = c₁ * (IR) ∫_a^b f + c₂ * (IR) ∫_a^b g`. -/
 theorem irIntegral_const_mul_add_const_mul (c₁ c₂ : RI) {f g : ℝ → RI} {a b : ℝ} (hab : a ≤ b)
     (hf : IRIntegrableOn f a b) (hg : IRIntegrableOn g a b) :
@@ -486,7 +486,7 @@ theorem irIntegral_const_mul_add_const_mul (c₁ c₂ : RI) {f g : ℝ → RI} {
   rw [irIntegral_add hab (hf.const_mul c₁) (hg.const_mul c₂),
     irIntegral_const_mul c₁ hab hf, irIntegral_const_mul c₂ hab hg]
 
-/-- Corollary following `\label{proprop}` (L1694–1698): mixed `RI`-and-real linearity. -/
+/-- Corollary following Proposition 5.4 (L1694–1698): mixed `RI`-and-real linearity. -/
 theorem irIntegrableOn_mixed (c₁ c₂ : RI) {f : ℝ → RI} {g : ℝ → ℝ} {a b : ℝ}
     (hf : IRIntegrableOn f a b) (hg : IsRiemannIntegrableOn g a b) :
     IRIntegrableOn (fun t ↦ c₁ * f t + c₂ * RI.ofReal (g t)) a b := by
@@ -510,14 +510,14 @@ theorem irIntegral_mixed (c₁ c₂ : RI) {f : ℝ → RI} {g : ℝ → ℝ} {a 
   · rw [irIntegral_c hab hofReal, RI.ofReal_c]; simp_rw [RI.ofReal_c]
   · rw [irIntegral_log_w hab hofReal, RI.ofReal_log_w]; simp_rw [RI.ofReal_log_w]
 
-/-- Proposition `\label{proprop}` (3) (**Subinterval integrability**): if `f ∈ IR([a, b], RI)`
+/-- Proposition 5.4 (3) (**Subinterval integrability**): if `f ∈ IR([a, b], RI)`
 and `[c, d] ⊆ [a, b]`, then `f ∈ IR([c, d], RI)`. -/
 theorem IRIntegrableOn.mono {f : ℝ → RI} {a b c d : ℝ} (hf : IRIntegrableOn f a b)
     (hac : a ≤ c) (hdb : d ≤ b) : IRIntegrableOn f c d := by
   obtain ⟨hfc, hfw⟩ := irIntegrableOn_iff_c_logw.mp hf
   exact irIntegrableOn_iff_c_logw.mpr ⟨hfc.mono hac hdb, hfw.mono hac hdb⟩
 
-/-- Proposition `\label{proprop}` (4) (**Additivity**): for `c ∈ [a, b]`,
+/-- Proposition 5.4 (4) (**Additivity**): for `c ∈ [a, b]`,
 `(IR) ∫_a^b f(t) dt = (IR) ∫_a^c f(t) dt + (IR) ∫_c^b f(t) dt`. -/
 theorem irIntegral_add_adjacent {f : ℝ → RI} {a b c : ℝ} (hf : IRIntegrableOn f a b)
     (hc : c ∈ Set.Icc a b) :
@@ -546,7 +546,7 @@ theorem irIntegral_sub_adjacent {f : ℝ → RI} {a b s t : ℝ} (hf : IRIntegra
 
 /-! ### Subsection 5.2: Fundamental Theorem of Calculus -/
 
-/-- Theorem `\label{FTC-1}` (continuity): `t ↦ (IR) ∫_a^t f(s) ds` is continuous on `[a, b]`
+/-- Theorem 5.6 (continuity): `t ↦ (IR) ∫_a^t f(s) ds` is continuous on `[a, b]`
 whenever `f ∈ IR([a, b], RI)`. -/
 theorem irIntegral_continuousOn {f : ℝ → RI} {a b : ℝ} (hab : a ≤ b)
     (hf : IRIntegrableOn f a b) :
@@ -575,7 +575,7 @@ theorem irIntegral_continuousOn {f : ℝ → RI} {a b : ℝ} (hab : a ≤ b)
       ht.1).henstockPrimitive_eq_intervalIntegral).symm
   exact ⟨hc_cont, hw_cont⟩
 
-/-- Theorem `\label{FTC-1}` (differentiability at continuity points within `[a, b]`): if
+/-- Theorem 5.6 (differentiability at continuity points within `[a, b]`): if
 `a < b`, `f ∈ IR([a, b], RI)`, and `f` is continuous within `[a, b]` at `x ∈ [a, b]`, then
 `t ↦ (IR) ∫_a^t f(s) ds` has derivative `f x` within `[a, b]` at `x`. -/
 theorem irIntegral_hasDerivWithinAt {f : ℝ → RI} {a b x : ℝ} (hab : a < b)
@@ -611,7 +611,7 @@ theorem irIntegral_hasDerivAt {f : ℝ → RI} {a b x : ℝ} (hf : IRIntegrableO
   (irIntegral_hasDerivWithinAt (hx.1.trans hx.2) hf (Set.Ioo_subset_Icc_self hx)
     hcont.continuousWithinAt).hasDerivAt (Icc_mem_nhds hx.1 hx.2)
 
-/-- Theorem `\label{tnb}` (Newton--Leibniz formula): if `f` is continuous on `[a, b]` and `F` is a
+/-- Theorem 5.7 (Newton--Leibniz formula): if `f` is continuous on `[a, b]` and `F` is a
 primitive of `f` on `[a, b]`, then `F b - F a = (IR) ∫_a^b f(t) dt`. -/
 theorem irIntegral_eq_sub_of_isPrimitiveOn {F f : ℝ → RI} {a b : ℝ} (hab : a ≤ b)
     (hcont : ContinuousOn f (Set.Icc a b)) (hprim : IsPrimitiveOn F f a b) :
@@ -685,7 +685,7 @@ private theorem isRiemannIntegrableOn_mul {f g : ℝ → ℝ} {a b : ℝ}
   · filter_upwards [hcontf, hcontg] with x hfx hgx
     exact hfx.mul hgx
 
-/-- Lemma `\label{lem3.313}`: product of two interval Riemann integrable IVFs is interval
+/-- Lemma 5.9: product of two interval Riemann integrable IVFs is interval
 Riemann integrable. -/
 theorem IRIntegrableOn.mul {f g : ℝ → RI} {a b : ℝ} (hf : IRIntegrableOn f a b)
     (hg : IRIntegrableOn g a b) : IRIntegrableOn (fun t ↦ f t * g t) a b := by
@@ -695,7 +695,7 @@ theorem IRIntegrableOn.mul {f g : ℝ → RI} {a b : ℝ} (hf : IRIntegrableOn f
     ⟨(isRiemannIntegrableOn_mul hfc hgc).congr (fun t _ ↦ (RI.mul_c (f t) (g t)).symm),
      (isRiemannIntegrableOn_mul hfw hgw).congr (fun t _ ↦ (RI.mul_log_w (f t) (g t)).symm)⟩
 
-/-- Corollary `\label{cor3.313}`: product of an `IR`-integrable IVF with a Riemann-integrable
+/-- Corollary 5.10: product of an `IR`-integrable IVF with a Riemann-integrable
 real function is `IR`-integrable. -/
 theorem IRIntegrableOn.mul_real {f : ℝ → RI} {g : ℝ → ℝ} {a b : ℝ}
     (hf : IRIntegrableOn f a b) (hg : IsRiemannIntegrableOn g a b) :
@@ -716,7 +716,7 @@ private theorem continuousOn_ri_mul {f g : ℝ → RI} {s : Set ℝ}
     (hf : ContinuousOn f s) (hg : ContinuousOn g s) : ContinuousOn (fun t ↦ f t * g t) s :=
   RI.isBoundedBilinearMap_mul.continuous.comp_continuousOn (hf.prodMk hg)
 
-/-- Theorem `\label{fb2}` (**Integration by Parts**): if `F, G` have continuous derivatives `F', G'`
+/-- Theorem 5.11 (**Integration by Parts**): if `F, G` have continuous derivatives `F', G'`
 on `[a, b]`, then `F b * G b - F a * G a = (IR) ∫_a^b F' * G + (IR) ∫_a^b F * G'`. -/
 theorem irIntegral_parts {F F' G G' : ℝ → RI} {a b : ℝ} (hab : a ≤ b)
     (hF : IsPrimitiveOn F F' a b) (hF'_cont : ContinuousOn F' (Set.Icc a b))
@@ -735,7 +735,7 @@ theorem irIntegral_parts {F F' G G' : ℝ → RI} {a b : ℝ} (hab : a ≤ b)
     irIntegrableOn_of_continuousOn (continuousOn_ri_mul hF'_cont hG_cont)
   rw [irIntegral_eq_sub_of_isPrimitiveOn hab hsum_cont hprim, irIntegral_add hab hF'G_int hFG'_int]
 
-/-- Corollary `\label{fb1}` (**Mixed real-interval Integration by Parts**). -/
+/-- Corollary 5.12 (**Mixed real-interval Integration by Parts**). -/
 theorem irIntegral_parts_real {F F' : ℝ → RI} {G G' : ℝ → ℝ} {a b : ℝ} (hab : a ≤ b)
     (hF : IsPrimitiveOn F F' a b) (hF'_cont : ContinuousOn F' (Set.Icc a b))
     (hG : ∀ x ∈ Set.Icc a b, HasDerivWithinAt G (G' x) (Set.Icc a b) x)
@@ -785,7 +785,7 @@ private theorem intervalIntegral_tendsto_of_riemann_dominated {φ_seq : ℕ → 
     hmeas hbound_int hbound hlim_ae
   simpa only [← intervalIntegral.integral_of_le hab.le] using htend
 
-/-- Repaired Theorem `\label{DCT}` (**Dominated Convergence** for the interval Riemann integral,
+/-- Repaired Theorem 5.16 (**Dominated Convergence** for the interval Riemann integral,
 adding the missing hypothesis `IRIntegrableOn f a b` on the pointwise limit `f`). -/
 theorem irIntegral_tendsto_of_dominated_repaired {f_seq : ℕ → ℝ → RI} {f g h : ℝ → RI}
     {a b : ℝ} (hab : a ≤ b) (hf_int : ∀ n, IRIntegrableOn (f_seq n) a b)
@@ -822,7 +822,7 @@ theorem irIntegral_tendsto_of_dominated_repaired {f_seq : ℕ → ℝ → RI} {f
       exact (irIntegral_w hlt.le (hf_int n)).symm
   · simp [irIntegral_self]
 
-/-- Repaired Theorem `\label{TThem4.1}` (**Monotone Convergence** for the interval Riemann
+/-- Repaired Theorem 5.15 (**Monotone Convergence** for the interval Riemann
 integral, adding the missing hypothesis `IRIntegrableOn f a b` on the pointwise limit `f`). -/
 theorem irIntegral_tendsto_of_monotone_repaired {f_seq : ℕ → ℝ → RI} {f : ℝ → RI} {a b : ℝ}
     (hab : a ≤ b) (hf_int : ∀ n, IRIntegrableOn (f_seq n) a b)
@@ -845,7 +845,7 @@ theorem irIntegral_tendsto_of_monotone_repaired {f_seq : ℕ → ℝ → RI} {f 
   exact irIntegral_tendsto_of_dominated_repaired hab hf_int hlim (hf_int 0) hflim_int
     hbound hflim_int
 
-/-- Corollary of repaired `\label{TThem4.1}`: if `(IR) ∫_a^b f_n → A` and `f ∈ IR([a, b], RI)`,
+/-- Corollary of repaired Theorem 5.15: if `(IR) ∫_a^b f_n → A` and `f ∈ IR([a, b], RI)`,
 then `(IR) ∫_a^b f = A`. -/
 theorem irIntegral_eq_of_monotone_tendsto_repaired {f_seq : ℕ → ℝ → RI} {f : ℝ → RI}
     {a b : ℝ} {A : RI} (hab : a ≤ b) (hf_int : ∀ n, IRIntegrableOn (f_seq n) a b)

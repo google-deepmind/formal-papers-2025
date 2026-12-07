@@ -20,7 +20,7 @@ import TauCeti.Analysis.Calculus.Gradient
 
 Formalization of the canonical square loss `sqLoss` verifying `IsSmoothConvexLoss` and pointwise
 lower boundedness, together with Lemma `\label{ex_not_escape}` from Appendix
-`\label{additonal_results}` of Kumar & Haupt, `arXiv:2502.15952v1`.
+`\label{additonal_results}` of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

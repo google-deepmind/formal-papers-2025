@@ -1,5 +1,7 @@
 # Dose-Escalation Trial Protocols that Extend Naturally to Admit Titration
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of David C. Norris's paper *Dose-Escalation Trial Protocols that Extend
 Naturally to Admit Titration* (`arXiv:2507.01370v1`, dated July 1, 2025), verified under standard
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).

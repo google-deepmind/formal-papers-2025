@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sixtus Dakurah, "Topologically Invariant
-   Permutation Test", arXiv:2511.06153 (v1), https://arxiv.org/abs/2511.06153v1. Original paper
+   Permutation Test", arXiv:2511.06153 (v2), https://arxiv.org/abs/2511.06153v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 Formalization of spectral heat kernel convolution, the Hodge heat diffusion Cauchy problem and
 its uniqueness, eigenbasis invariance of the heat kernel and heat smoothing, optimal low-frequency
 Hilbert space truncation, and empirical cross-network variance reduction from Section 2.3 of
-Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v1`), verified under
+Sixtus Dakurah, *Topologically Invariant Permutation Test* (`arXiv:2511.06153v2`), verified under
 standard Lean axioms.
 -/
 

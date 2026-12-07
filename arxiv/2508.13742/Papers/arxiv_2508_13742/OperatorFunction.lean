@@ -35,7 +35,7 @@ import TauCeti.Analysis.Complex.CauchyIntegralPolydisc
 
 Re-exports `OperatorFunctionBase`, `OperatorFunctionInvert`, and `OperatorFunctionDeriv`, and
 formalizes Proposition 7.1 of Agler--Evans--Lykova--Young, *Boundary behavior of functions in the
-Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`):
+Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`):
 
 * **Section 7 (Proposition 7.1, `Ilambdaproperties`)**: analyticity, strict contractivity on
   `polydisc d`, unitarity away from `{ζ | ∃ j, ζ j = τ j}`, radial limit `1` at `τ`, and

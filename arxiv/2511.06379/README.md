@@ -1,5 +1,7 @@
 # A Poisson Jump-driven SDE Approach to Distributed Gradient Descent with Sparse Communication
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All entries below document verifiable mathematical discrepancies in the compiled LaTeX source of
@@ -17,7 +19,7 @@ repaired theorems in [`Papers/arxiv_2511_06379/StabilityAnalysis.lean`](Papers/a
 - **Compiled location**: `src/statements/thm.pes-ms.proof.tex`,
   line 271.
 - **Note**: In the quadratic-form assembly $\mathcal{L}V(s) \le -s^\top M(t) s + \gamma'$
-  (line 218), the off-diagonal blocks of $R(t)$ in $\mathrm{eqn:R2\_def}$ are specified as
+  (line 218), the off-diagonal blocks of $R(t)$ in `eqn:R2_def` are specified as
   $(R(t))_{(j,i),(p,q)} = -2 Q_{jp}$ when $i = q$ and $j \ne p$ (and $0$ otherwise), matching
   neither the coupling indices of
   $W_3 = 2 \sum_{i=1}^n \sum_{j \ne i} \sum_{k \ne j} e_{(j,i)}^\top Q_{jk} e_{(k,j)}$ (line 154,
@@ -120,6 +122,32 @@ repaired theorems in [`Papers/arxiv_2511_06379/StabilityAnalysis.lean`](Papers/a
   [`StabilityAnalysis.lean`](Papers/arxiv_2511_06379/StabilityAnalysis.lean) prove the bound with prefactor $\sqrt{\alpha}$
   ($2|\iota| + 2$ for `distGDFlow`).
 
+### 6. Explicit Regularity, Nonemptiness, and Subscript Qualifiers
+
+- **Compiled locations**: `src/02-preliminaries.tex`, line 39;
+  `src/statements/lemma.gpues-ms-lyapunov-like-theorem.tex`, lines 3–16;
+  `src/statements/thm.pes-ms.tex`, lines 8–9; and
+  `src/statements/lemma.error-dynamics.tex`, line 36.
+- **Note**:
+  1. `isGPUESMS_multi_of_lyapunov` and `isGPUESMS_of_lyapunov` in
+     [`GPUESMS.lean`](Papers/arxiv_2511_06379/GPUESMS.lean) formalize the "sufficiently smooth" and SDE
+     well-posedness assumptions (`src/02-preliminaries.tex`, line 39) explicitly via joint
+     continuity, global spatial Lipschitzness, and bounded zero-evaluation of drift/jump
+     coefficients, together with $C^1$ smoothness (`ContDiff ℝ 1 V`) and linear gradient growth
+     $\|D V(x)\| \le K_D (1 + \|x\|)$.
+  2. `practical_exponential_stability_ms`, `practical_exponential_stability_ms_from_init`, and
+     `mean_square_exponential_stability_zero_drift` in
+     [`StabilityAnalysis.lean`](Papers/arxiv_2511_06379/StabilityAnalysis.lean) make explicit the implicit
+     nonemptiness condition `[Nonempty (AgentCoord ι d)]` (matching $n \ge 1, d_i \ge 1$) and
+     continuity of the channel drift coefficients `Continuous (a e)` on $\mathbb{R}$ (or
+     `ContinuousOn (a e) (Set.Ici (t_init : ℝ))` on $[t_{\mathrm{init}}, \infty)$ via
+     `clampCoeffs`).
+  3. In `src/statements/lemma.error-dynamics.tex`, line 36, the copy-error jump differential is
+     written $\mathrm{d}N_{(i,p)}$ instead of $\mathrm{d}N_{(j,i)}$ from
+     `src/statements/def.distributed-gd-flow.tex`, line 27; `distGDErrorJump` in
+     [`DistributedGradientFlow.lean`](Papers/arxiv_2511_06379/DistributedGradientFlow.lean) uses the intended
+     channel $(j, i)$ (`distGDJump_add_equilibrium`).
+
 ## Source & Attribution
 
 - **Title**: *A Poisson Jump-driven SDE Approach to Distributed Gradient Descent with Sparse Communication*
@@ -178,8 +206,6 @@ repaired theorems in [`Papers/arxiv_2511_06379/StabilityAnalysis.lean`](Papers/a
 
 ### Paper Modules (`Papers/arxiv_2511_06379/`)
 
-- [`Papers/arxiv_2511_06379.lean`](Papers/arxiv_2511_06379/): root umbrella re-exporting all
-  thirteen paper submodules.
 - [`Papers/arxiv_2511_06379/ChannelModel.lean`](Papers/arxiv_2511_06379/ChannelModel.lean): directed communication digraph
   notation, general channel SDEs, Ideal Sample-and-Hold, and Leaky Integrator realizations.
 - [`Papers/arxiv_2511_06379/MatrixBounds.lean`](Papers/arxiv_2511_06379/MatrixBounds.lean): symmetric $2 \times 2$ block

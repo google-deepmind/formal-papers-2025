@@ -1,23 +1,25 @@
 # Numerical Fragility in Transformers: A Layer-wise Theory for Risk Estimation and Selective Stabilization
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of:
 
 - **Author**: Jinwoo Baek
 - **Title**: *Numerical Fragility in Transformers: A Layer-wise Theory for Risk Estimation and Selective Stabilization*
-- **Source**: `arXiv:2510.21770v1` (`https://arxiv.org/abs/2510.21770`)
+- **Source**: `arXiv:2510.21770v2` (`https://arxiv.org/abs/2510.21770`)
 - **Umbrella module**: `Papers.arxiv_2510_21770` (`Papers/arxiv_2510_21770.lean`)
 
 ## Formalization Notes
 
-**Paper**: Jinwoo Baek, *"Numerical Fragility in Transformers: A Layer-wise Theory for Risk Estimation and Selective Stabilization"*, `arXiv:2510.21770v1`.
+**Paper**: Jinwoo Baek, *"Numerical Fragility in Transformers: A Layer-wise Theory for Risk Estimation and Selective Stabilization"*, `arXiv:2510.21770v2`.
 
-The notes below record one mathematical discrepancy in `camera_ready.tex` (`arXiv:2510.21770v1`) where Lemma 6 in Appendix A.7 does not hold literally under the paper's standing assumptions, together with the compiling Lean counterexample and sharp corrected bound in `Papers/arxiv_2510_21770/SoftmaxAndDropout.lean`.
+The notes below record one mathematical discrepancy in `camera_ready.tex` (`arXiv:2510.21770v2`) where Lemma 6 in Appendix A.7 does not hold literally under the paper's standing assumptions, together with the compiling Lean counterexample and sharp corrected bound in `Papers/arxiv_2510_21770/SoftmaxAndDropout.lean`.
 
 ---
 
 ### 1. Missing Norm-Ratio Factor in Appendix A.7 Post-Softmax Attention Dropout Lemma (Lemma 6)
 
-- **Source location**: `camera_ready.tex` (`arXiv:2510.21770v1`), Appendix A.7, Lemma 6 (*Attention dropout does not worsen $\kappa_{\mathrm{softmax}}$*, lines 2201–2204), accompanying Remark 1 (lines 2194–2199).
+- **Source location**: `camera_ready.tex` (`arXiv:2510.21770v2`), Appendix A.7, Lemma 6 (*Attention dropout does not worsen $\kappa_{\mathrm{softmax}}$*, lines 2201–2204), accompanying Remark 1 (lines 2194–2199).
 - **Description**: Under post-softmax inverted dropout $P' = \mathrm{Drop}_p(P) = (M / p) \odot P$ with keep probability $p \in (0, 1)$ and binary mask $M \in \{0, 1\}^{n \times n}$, Lemma 6 in Appendix A.7 states that if post-softmax dropout is applied with a fixed mask, then
   $$\kappa'_{\mathrm{softmax}} \le \kappa_{\mathrm{softmax}},$$
   with the sketch asserting that $J(P') = \mathrm{Diag}(M / p) J(P)$ and $\|P'\| = \|(M / p) \odot P\|$, so the $(1 / p)$ factors cancel in the ratio $\kappa'_{\mathrm{softmax}} = (\|S\| / \|P'\|) d'_{\mathrm{smx}}$.
@@ -39,14 +41,14 @@ The notes below record one mathematical discrepancy in `camera_ready.tex` (`arXi
 - **Title**: *Numerical Fragility in Transformers: A Layer-wise Theory for Risk Estimation and Selective Stabilization*
 - **Author(s)**: Jinwoo Baek
 - **Copyright**: Copyright © 2026 Jinwoo Baek (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.21770 (`arXiv:2510.21770v1`); arXiv cs.LG (2026)
+- **Source**: https://arxiv.org/abs/2510.21770 (`arXiv:2510.21770v2`); arXiv cs.LG (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope and Foundational Summary
 
-All declarations in this formalization are verified in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, megatheorems, or conditional open-conjecture hypotheses. Every mathematical definition, lemma, proposition, theorem, corollary, remark, and algorithm in Sections 3–5 and Appendix A.1–A.7 of `camera_ready.tex` (`arXiv:2510.21770v1`) is formalized; Section 6 (Experiments) and Appendix A.8 (Experimental Details) report empirical experiments on synthetic sweeps and GPT-2 / WikiText benchmarks on NVIDIA H100 GPUs and are outside the mathematical formalization scope.
+All declarations in this formalization are verified in Lean under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with no custom axioms, megatheorems, or conditional open-conjecture hypotheses. Every mathematical definition, lemma, proposition, theorem, corollary, remark, and algorithm in Sections 3–5 and Appendix A.1–A.7 of `camera_ready.tex` (`arXiv:2510.21770v2`) is formalized; Section 6 (Experiments) and Appendix A.8 (Experimental Details) report empirical experiments on synthetic sweeps and GPT-2 / WikiText benchmarks on NVIDIA H100 GPUs and are outside the mathematical formalization scope.
 
 - **Self-attention, softmax Jacobian, and dropout sensitivity** (`SoftmaxAndDropout.lean`, `SelfAttentionError.lean`):
   - Row-wise softmax $\mathcal{S}(S)$ (`Papers.arxiv_2510_21770.rowSoftmax`), row Jacobian $J(p) = \mathrm{Diag}(p) - pp^\top$ (`Papers.arxiv_2510_21770.softmaxJac`), positive semidefiniteness (`Papers.arxiv_2510_21770.softmaxJac_psd`), spectral norm bound $0 \le \|J(p)\|_2 \le 1/2$ (`Papers.arxiv_2510_21770.l2OpNorm_softmaxJac_le_half`), and exact attainment at two-way ties (`Papers.arxiv_2510_21770.l2OpNorm_softmaxJac_twoWayTie`).
@@ -63,7 +65,7 @@ All declarations in this formalization are verified in Lean under standard Lean 
 
 ## Section-to-Module Mapping
 
-| Source location (`arXiv:2510.21770v1`) | Lean module | Main declarations |
+| Source location (`arXiv:2510.21770v2`) | Lean module | Main declarations |
 |:--- |:--- |:--- |
 | Section 3 (Problem Formulation), Section 4.1 (Setup and Notation), Section 4.3 (Residual Relaxation: Thm. 2, Cor. 1), Appendix A.3 | `Papers/arxiv_2510_21770/NormsAndResidual.lean` | `frobenius_mul_l2OpNorm_le`, `l2OpNorm_mul_frobenius_le`, `l2OpNorm_le_frobenius`, `residual_stabilization`, `depthwise_relaxation`, `isBigO_one_add_div_one_sub_sub_linear`, `exists_nontrivial_residual_stabilization` |
 | Section 4.2 (Self-Attention Forward Error), Appendix A.1 (Lem. 3, Lem. 4), Appendix A.7 (Remark 1 & Lemma 6) | `Papers/arxiv_2510_21770/SoftmaxAndDropout.lean` | `rowSoftmax`, `softmaxJac`, `softmaxJac_psd`, `l2OpNorm_softmaxJac_le_half`, `l2OpNorm_softmaxJac_twoWayTie`, `softmaxDiffNorm`, `rowSoftmaxDeriv`, `frobenius_rowSoftmaxDeriv_le`, `softmax_kernel_forward_bound`, `invertedDropout`, `l2OpNorm_diagonal_mask_mul_le`, `exists_post_softmax_dropout_kappa_increase`, `post_softmax_dropout_kappa_le`, `post_softmax_dropout_kappa_full_mask` |

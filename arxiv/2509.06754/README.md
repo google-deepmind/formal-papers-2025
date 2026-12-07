@@ -1,8 +1,10 @@
 # Formalization of *Image Encryption Scheme Based on Hyper-Chaotic Map and Self-Adaptive Diffusion*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical definitions, cryptographic algorithms,
 statistical metrics, and structural properties of Yiqi Tang, *"Image Encryption Scheme Based on
-Hyper-Chaotic Map and Self-Adaptive Diffusion"* (`arXiv:2509.06754v1`), proved entirely under
+Hyper-Chaotic Map and Self-Adaptive Diffusion"* (`arXiv:2509.06754v3`), proved entirely under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Source & Attribution
@@ -10,14 +12,14 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Image Encryption Scheme Based on Hyper-Chaotic Map and Self-Adaptive Diffusion*
 - **Author(s)**: Yiqi Tang
 - **Copyright**: Copyright © 2025 Yiqi Tang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.06754v1 (`arXiv:2509.06754v1`)
+- **Source**: https://arxiv.org/abs/2509.06754v3 (`arXiv:2509.06754v3`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This package formalizes the mathematical constructions and provable claims of `arXiv:2509.06754v1`
+This package formalizes the mathematical constructions and provable claims of `arXiv:2509.06754v3`
 under standard Lean axioms:
 
 1. **Benchmark functions & 2D-RA hyper-chaotic map (Section 2)**: the `n`-D and 2D Rastrigin and
@@ -101,7 +103,7 @@ scope.
 
 ## Formalization Notes
 
-- **32-bit XOR key parameter range (`main.tex:289`, `arXiv:2509.06754v1`)**: Section 4.2 states
+- **32-bit XOR key parameter range (`main.tex:289`, `arXiv:2509.06754v3`)**: Section 4.2 states
   that after splitting the 256-bit SHA-256 key into eight 32-bit segments and computing
   `α = α₁ xor α₂` and `β = β₁ xor β₂`, the resulting decimal integers lie in `[0, 4278181887]`.
   For general 32-bit unsigned words, bitwise XOR spans `[0, 2^32 - 1] = [0, 4294967295]`, which
@@ -112,17 +114,17 @@ scope.
   and `deriveKeyParams_alpha_le` / `deriveKeyParams_beta_le` prove the sharp upper bound
   `2^32 - 1`. The paper's stated `(0, 1]` range for `x_init` and `y_init` holds verbatim
   (`deriveKeyParams_xInit_mem_Ioc`, `deriveKeyParams_yInit_mem_Ioc`).
-- **Radial tie-breaking parameterization (`main.tex:240-242`, `arXiv:2509.06754v1`)**: Since the
+- **Radial tie-breaking parameterization (`main.tex:240-242`, `arXiv:2509.06754v3`)**: Since the
   figure files illustrating equidistant left/right placement (`pictures/figure8`, `pictures/figure9`)
   are absent from the staged TeX source, `radialKey` and `radialOrder` are parameterized by
   `leftFirst : Bool`, and every diffusion, uniformity, reversibility, cropping, and chessboard
   theorem is proved uniformly for both conventions.
-- **Origin cusp of the 2D-RA Jacobian (`main.tex:89, 129-133`, `arXiv:2509.06754v1`)**: Because
+- **Origin cusp of the 2D-RA Jacobian (`main.tex:89, 129-133`, `arXiv:2509.06754v3`)**: Because
   `raUnwrappedX` contains `√(0.5 x² + 0.5 y²)`, the Jacobian `raJacobian` equals the Fréchet
   derivative away from `(0, 0)` (and away from integer jumps of `mod 1`; `hasFDerivAt_raUnwrapped`,
   `hasFDerivAt_raMap`), whereas at the origin `x ↦ raUnwrappedX α β bias x 0` is not differentiable
   whenever `α + bias ≠ 0` (`not_differentiableAt_raUnwrappedX_origin`).
-- **Ordered-pair factor in Eq. (13) (`main.tex:185`, `arXiv:2509.06754v1`)**: Equation (13) writes
+- **Ordered-pair factor in Eq. (13) (`main.tex:185`, `arXiv:2509.06754v3`)**: Equation (13) writes
   `(2 / (N(N-1))) ∑_{i=1}^N ∑_{j=1, j ≠ i}^N H(R - |series[i] - series[j]|)`. Because every
   unordered pair `{i, j}` (`i ≠ j`) is summed twice while keeping the factor `2 / (N(N-1))`, the
   literal expression equals twice the standard unordered-pair correlation integral

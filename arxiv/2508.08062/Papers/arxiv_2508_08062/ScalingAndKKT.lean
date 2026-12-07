@@ -22,13 +22,12 @@ Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-
 
 ## Main declarations
 
-- **Diagonal preconditioner (Remark `\ref{se:Dhat_construction}`)**:
+- **Diagonal preconditioner (Remark 5)**:
   `LPBoxProblem.dhatPrimalDiag`, `LPBoxProblem.dhatPrimalDiag_ge`,
   `LPBoxProblem.dhatPrimalDiag_pos`, `LPBoxProblem.dhatDualDiag`, `LPBoxProblem.dhatDualDiag_ge`,
   `LPBoxProblem.dhatDualDiag_pos`, `LPBoxProblem.dhatMatrix`, `LPBoxProblem.dhatMatrix_isSymm`,
   `LPBoxProblem.dhatMatrix_posDef`.
-- **KKT termination criteria (Remark `\ref{re:constrcution-termi-con}`,
-  `\eqref{duality-gap}`–`\eqref{dual-feasi}`)**: `LPBoxProblem.projDualBoundCone`,
+- **KKT termination criteria (Remark 6, Eqs. (22), (24), (25))**: `LPBoxProblem.projDualBoundCone`,
   `LPBoxProblem.projDualBoundCone_mem`, `LPBoxProblem.projDualBoundCone_eq_self`,
   `LPBoxProblem.projDualBoundCone_eq_hilbertProjection`, `LPBoxProblem.reducedCost`,
   `LPBoxProblem.lamPlus`, `LPBoxProblem.lamMinus`, `LPBoxProblem.relDualityGap`,
@@ -36,7 +35,7 @@ Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-
   `LPBoxProblem.kktResidual_nonneg`, `LPBoxProblem.isKKTSolution_of_kktResidual_eq_zero`,
   `LPBoxProblem.IsKKTSolution.kktResidual_eq_zero`, `LPBoxProblem.kktResidual_eq_zero_iff`,
   `witnessLPProblem_kktResidual_eq_zero`.
-- **Primal weight update and rescaling (Algorithm `\ref{alg:smooting}`, Remark `\ref{re:pwform}`)**:
+- **Primal weight update and rescaling (Remark 7 / Algorithm 7, Remark 8)**:
   `primalWeightStep`, `primalWeightStep_pos`, `primalWeightStep_eq_geom_mean`,
   `rescaledSteps_mul_eq`, `LPBoxProblem.assumption1_rescaled_iff`,
   `LPBoxProblem.isMetricOperator_pdhgMetricOp_rescaled`, `LPBoxProblem.dhatRescaled`,
@@ -45,10 +44,10 @@ Primal-Dual Hybrid Gradient for solving LP"* (`arXiv:2508.08062`, dated 2026-07-
 
 ## Source correspondence
 
-Anchored to `INFORMS-IJOC-Template.tex` (`arXiv:2508.08062`, dated
-2026-07-10), Section `\label{se:NE}`: Remark `\ref{se:Dhat_construction}` (lines 883–892),
-Remark `\ref{re:constrcution-termi-con}` (lines 895–908), Algorithm `\ref{alg:smooting}`
-(lines 911–930), and Remark `\ref{re:pwform}` (lines 934–956).
+Anchored to `INFORMS-IJOC-Template.tex` (`arXiv:2508.08062`, dated 2026-07-10), Section 5:
+Remark 5 (`INFORMS-IJOC-Template.tex:883–892`), Remark 6 (`INFORMS-IJOC-Template.tex:895–908`),
+Remark 7 / Algorithm 7 (`INFORMS-IJOC-Template.tex:911–930`), and Remark 8
+(`INFORMS-IJOC-Template.tex:934–956`).
 
 ## Formalization Notes
 

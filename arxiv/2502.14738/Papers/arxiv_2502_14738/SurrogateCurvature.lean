@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jayanth Bhargav, Shreyas Sundaram, Mahsa
    Ghasemi, "Robust Information Selection for Hypothesis Testing with Misclassification
-   Penalties", arXiv:2502.14738 (v1), https://arxiv.org/abs/2502.14738. Original paper copyright
+   Penalties", arXiv:2502.14738 (v2), https://arxiv.org/abs/2502.14738. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ surrogate total-penalty utility `g_{θ_p}` and aggregate Modified R-MPIS (M-RMPI
 from Section 4 of:
 
 * Jayanth Bhargav, Shreyas Sundaram, and Mahsa Ghasemi, *"Robust Information Selection for
-  Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v1`.
+  Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v2`.
 
 ## Source Correspondence
 
@@ -38,7 +38,7 @@ from Section 4 of:
   `eq_curvature_mrmpisObjective`), modularity at curvature `0`, and active-element redundancy
   characterization at curvature `1`.
 * Lemma 4, Equations (52)–(56):
-  in `arXiv:2502.14738v1`, the proof of Lemma 4 substitutes the max-penalty R-MPIS utility into
+  in `arXiv:2502.14738v2`, the proof of Lemma 4 substitutes the max-penalty R-MPIS utility into
   the surrogate curvature ratio. As a consequence:
   1. In Equation (53), the un-guarded minimum `min_{θ_i, θ_j ∈ Θ}
      |ξ_{pi} - ξ_{pj}|` vanishes at `θ_i = θ_j`, and even over distinct pairs `θ_i ≠ θ_j` dividing

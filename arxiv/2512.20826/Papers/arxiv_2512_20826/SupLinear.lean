@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Simon Foucart, "Optimal Algorithms for
-   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v3),
+   Nonlinear Estimation with Convex Models", arXiv:2512.20826 (v1),
    https://arxiv.org/abs/2512.20826.
    Original paper copyright (c) 2025 Simon Foucart (retained under CC BY 4.0), licensed under
    CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/,
@@ -26,12 +26,12 @@ Section 2.3 reduction for inaccurate observations.
 
 ## Main declarations
 
-* `Papers.«arxiv-2512.20826».exists_key_bound_of_supLinear`: separation inequality `\eqref{KEY}`
+* `Papers.«arxiv-2512.20826».exists_key_bound_of_supLinear`: separation inequality (1)
   for each linear component `γ_iStar` of a sup-linear functional `γ` on a nonempty convex set `K`.
 * `Papers.«arxiv-2512.20826».optimal_supAffine_of_supLinear_linear`: general linear-algebraic
   existence of an optimal sup-affine estimator for a sup-linear functional on a nonempty convex set.
 * `Papers.«arxiv-2512.20826».optimal_supAffine_of_supLinear`: normed-space optimality theorem
-  (`\label{Thm4Max}`) for a sup-linear functional over continuous linear functionals on a convex
+  (Theorem 1) for a sup-linear functional over continuous linear functionals on a convex
   set containing `0`.
 * `Papers.«arxiv-2512.20826».optimal_affine_of_linear_linear`,
   `Papers.«arxiv-2512.20826».optimal_affine_of_linear`: Sukharev's affine optimal-recovery theorem
@@ -57,14 +57,14 @@ Section 2.3 reduction for inaccurate observations.
 
 ## Source correspondence
 
-Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v3`):
+Read against `OR_NonlinearQ_v3.tex` (`arXiv:2512.20826v1`):
 
 * Section 1 & Section 3.2 Remark (Smolyak's linear recovery theorem and Sukharev's affine recovery
   theorem): `Papers.«arxiv-2512.20826».optimal_linear_of_linear_symmetric_linear`,
   `Papers.«arxiv-2512.20826».optimal_linear_of_linear_symmetric`,
   `Papers.«arxiv-2512.20826».optimal_affine_of_linear_linear`,
   `Papers.«arxiv-2512.20826».optimal_affine_of_linear`.
-* Section 2.1 (`\label{Thm4Max}`, `\eqref{KEY}`, `\eqref{DefC0}`, `\eqref{KEY1}`, `\eqref{KEY2}`):
+* Section 2.1 (Theorem 1, Eq. (1)--(4)):
   `Papers.«arxiv-2512.20826».exists_key_bound_of_supLinear`,
   `Papers.«arxiv-2512.20826».optimal_supAffine_of_supLinear_linear`,
   `Papers.«arxiv-2512.20826».optimal_supAffine_of_supLinear`.
@@ -118,7 +118,7 @@ private lemma convexOn_of_isSupLinear {K : Set F} (hK : Convex ℝ K) {γ : F �
     rw [hlin, smul_eq_mul, smul_eq_mul]
     exact add_le_add (mul_le_mul_of_nonneg_left hix ha) (mul_le_mul_of_nonneg_left hiy hb)
 
-/-- Separation inequality (`\eqref{KEY}`) for a sup-linear functional `γ(f) = sup_i γ_i(f)` on a
+/-- Separation inequality (Eq. (1)) for a sup-linear functional `γ(f) = sup_i γ_i(f)` on a
 nonempty convex set `K` in an arbitrary real vector space: for each index `iStar`, there exists
 `c ∈ ℝ^m` separating `(γ_{iStar} - ∑ k, c_k λ_k)(f')` from `(γ - ∑ k, c_k λ_k)(f'')` by at most
 `2 * intrinsicError K Λ γ` over all `f', f'' ∈ K`. -/
@@ -143,7 +143,7 @@ theorem exists_key_bound_of_supLinear {K : Set F} (hK : Convex ℝ K) (hK_ne : K
       bddAbove_intrinsicError_iff_sub.mp hbdd_eb
     have hmem : (f', f'') ∈ sameObsPairs K Λ := mem_sameObsPairs_iff.mpr ⟨hf', hf'', hΛ⟩
     have hle_eb : (γ f' - γ f'') / 2 ≤ intrinsicError K Λ γ := by
-      rw [intrinsicError_eq_sSup_sub]
+      rw [intrinsicError_eq_sSup_sub _ _ _ hbdd_eb]
       exact le_csSup hbdd_sub ⟨(f', f''), hmem, rfl⟩
     linarith
   obtain ⟨c, hc⟩ := exists_linear_sep_of_concave_convex hK hK_ne Λ hg₁ hg₂ hM
@@ -281,7 +281,7 @@ end LinearSupLinear
 
 section NormedAndCorollaries
 
-/-- Normed-space optimality theorem (`\label{Thm4Max}`): if `K` is a convex subset of a
+/-- Normed-space optimality theorem (Theorem 1): if `K` is a convex subset of a
 seminormed space containing `0` and `γ(f) = sup_i γ_i(f)` is a pointwise bounded-above supremum of
 continuous linear functionals with bounded-above intrinsic error on `K`, then there exists an
 optimal sup-affine estimator for `(K, Λ, γ)`. -/

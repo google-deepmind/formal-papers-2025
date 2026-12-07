@@ -1,5 +1,7 @@
 # Enhancing Finite-Difference-Based Derivative-Free Optimization Methods with Machine Learning (`arXiv:2502.07435`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the theoretical results in Timothé Taminiau, Estelle Massart, and Geovani Nunes Grapiglia, *Enhancing finite-difference-based derivative-free optimization methods with machine learning* (`arXiv:2502.07435`).
 
 ## Formalization Notes

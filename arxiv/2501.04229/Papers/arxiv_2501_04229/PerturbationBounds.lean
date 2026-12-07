@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jifeng Ge, Juan Zhang, "Three-precision
    iterative refinement with parameter regularization and prediction for solving large sparse
-   linear systems", arXiv:2501.04229, https://arxiv.org/abs/2501.04229. Original paper copyright
-   (c) 2025 the author(s), licensed under CC BY 4.0
+   linear systems", arXiv:2501.04229v5, https://arxiv.org/abs/2501.04229. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,12 +14,12 @@ module
 public import PaperLib.Analysis.Matrix.Perturbation
 
 /-!
-# Matrix Inverse Perturbation Bounds and Regularized Condition Factor (arXiv:2501.04229)
+# Matrix Inverse Perturbation Bounds and Regularized Condition Factor (`arXiv:2501.04229v5`)
 
 Formalization of the matrix inverse perturbation bounds and regularized condition factor
 $\hat{\kappa}(HS)$ from Sections 2.2–2.3 of Jifeng Ge and Juan Zhang,
 *Three-Precision Iterative Refinement with Parameter Regularization and Prediction for Solving
-Large Sparse Linear Systems* (`arXiv:2501.04229`, `docsiamart.tex`,
+Large Sparse Linear Systems* (`arXiv:2501.04229v5`, `docsiamart.tex`,
 lines 516–596 and 807–845).
 
 ## Main declarations
@@ -57,14 +57,14 @@ lines 516–596 and 807–845).
 ## Source correspondence
 
 - `docsiamart.tex`:
-  - Section 2.2, `\label{lem1}` (lines 566–575):
+  - Section 2.2, Lemma 2.2 (lines 566–575):
     `leftPerturbFactor`, `isUnit_add_and_inv_eq_one_add_mul_inv`,
     `exists_inv_add_eq_one_add_mul_inv`, `gadiPerturbBound`.
-  - Section 2.2–2.3, `\label{thm2}` & `\label{thm3}` (lines 593, 664–673, 842):
+  - Section 2.2–2.3, Theorem 2.3 & Theorem 2.6 (lines 593, 664–673, 842):
     `gadiHatKappa`, `gadiHatKappa_nonneg`, `gadiHatKappa_pos_of_pos`,
     `mul_l2_opNorm_inv_mul_inv_mul_le_gadiHatKappa`,
     `mul_l2_opNorm_inv_mul_inv_mul_le_gadiHatKappa_of_splitting`.
-  - Section 2.3, `\label{lem2}` (lines 808–823):
+  - Section 2.3, Lemma 2.5 (lines 808–823):
     `rightPerturbFactor`, `isUnit_add_and_inv_eq_inv_mul_one_add`,
     `exists_inv_add_eq_inv_mul_one_add`.
 
@@ -447,7 +447,7 @@ theorem exists_inv_add_eq_inv_mul_one_add {S F : Matrix ι ι 𝕜} {c : ℝ}
 
 end PerturbFactors
 
-section ErrataCounterexamples
+section Note2Counterexamples
 open scoped Matrix.Norms.L2Operator
 
 private lemma l2_opNorm_smul_one_fin_two (a : ℝ) :
@@ -562,6 +562,6 @@ theorem exists_inv_add_J_norm_ge_one_of_mismatch :
     · rw [hJ_norm]; norm_num
     · rw [hJ_norm, hκS]; dsimp [φ_ctrl, φ_num, u_r]; norm_num
 
-end ErrataCounterexamples
+end Note2Counterexamples
 
 end Papers.arxiv_2501_04229

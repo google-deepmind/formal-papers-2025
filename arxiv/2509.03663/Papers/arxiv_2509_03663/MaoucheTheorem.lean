@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Rudi Brits, Muhammad Hassen, Cheick Toure,
    "The Multiplicative Kowalski-Slodkowski Theorem for Hermitian Algebras", arXiv:2509.03663,
-   https://arxiv.org/abs/2509.03663v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2509.03663v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,12 +19,12 @@ public import Papers.arxiv_2509_03663.Defs
 import PaperLib.Analysis.BanachAlgebra.Maouche
 
 /-!
-# Maouche's Theorem on Multiplicative Spectral Selections (`arXiv:2509.03663v1`)
+# Maouche's Theorem on Multiplicative Spectral Selections (`arXiv:2509.03663v2`)
 
 This module formalizes Maouche's theorem (, Theorem 1.5) and its sharpness
 counterexamples on `C([0, 1], ℂ)` and `ℂ × ℂ` cited in the Introduction of Rudi Brits, Muhammad
 Hassen, and Cheick Touré, *"The Multiplicative Kowalski-Słodkowski Theorem for Hermitian Algebras"*
-(`arXiv:2509.03663v1`), without assuming `[NormOneClass A]` or continuity of the functional:
+(`arXiv:2509.03663v2`), without assuming `[NormOneClass A]` or continuity of the functional:
 
 * `existsUnique_algHom_eq_on_connectedComponent_of_map_mul_of_mem_spectrum`:
   every multiplicative map `φ : A → ℂ` on a unital complex Banach algebra satisfying

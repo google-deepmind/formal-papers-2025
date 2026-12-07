@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christoph Benzmüller, "Faithful Logic
-   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v1),
+   Embeddings in HOL -- Deep and Shallow", arXiv:2502.19311 (v3),
    https://arxiv.org/abs/2502.19311. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2502_19311.Embeddings
 Formalization of the Section 8 and Appendix Isabelle/HOL tests for the Gödel–Löb provability
 axiom (`PMLinHOL_shallow_minimal_Loeb_tests.thy`, `PMLinHOL_shallow_Loeb_tests.thy`, and
 `PMLinHOL_deep_Loeb_tests.thy`) from Christoph Benzmüller, *Faithful Logic Embeddings in HOL --
-Deep and Shallow* (`arXiv:2502.19311v1`), together with bridges to `UnimodalFormula.loebFormula`
+Deep and Shallow* (`arXiv:2502.19311v3`), together with bridges to `UnimodalFormula.loebFormula`
 in `PaperLib.Logic.NonClassical.KripkeSemantics`.
 
 ## Main declarations

@@ -1,5 +1,7 @@
 # Universality of the zeta function in short intervals (`arXiv:2502.15364v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Universality of the zeta function in short intervals*

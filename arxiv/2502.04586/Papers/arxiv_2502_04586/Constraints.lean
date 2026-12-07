@@ -53,7 +53,9 @@ polygonal vertex-cone ply-quality constraints for laminar composite process plan
 * `Papers.arxiv_2502_04586.polyMinOffset`, `Papers.arxiv_2502_04586.polyMaxOffset`,
   `Papers.arxiv_2502_04586.stayOutProj_hull_eq_Icc`,
   `Papers.arxiv_2502_04586.notMem_stayOutProj_hull_iff`,
-  `Papers.arxiv_2502_04586.notMem_Ioo_polyOffset_iff`.
+  `Papers.arxiv_2502_04586.notMem_Ioo_polyOffset_iff`,
+  `Papers.arxiv_2502_04586.stayOutProj_interior_hull_eq_Ioo`,
+  `Papers.arxiv_2502_04586.notMem_stayOutProj_interior_hull_iff`.
 * `Papers.arxiv_2502_04586.vertexOutEdge`, `Papers.arxiv_2502_04586.vertexInEdge`,
   `Papers.arxiv_2502_04586.vertexInteriorAngle`,
   `Papers.arxiv_2502_04586.IsSmallSubPlyVertex`, `Papers.arxiv_2502_04586.smallSubPlyVertices`,
@@ -75,7 +77,8 @@ polygonal vertex-cone ply-quality constraints for laminar composite process plan
   - Section 4.2 ("Stay-out zones", lines 96–104, Eq. (8)): `stayOutProj`,
     `disjoint_seamLine_iff_notMem_stayOutProj`, `stayOutProj_eq_Icc_sInf_sSup`, `polyMinOffset`,
     `polyMaxOffset`, `stayOutProj_hull_eq_Icc`, `notMem_stayOutProj_hull_iff`,
-    `notMem_Ioo_polyOffset_iff`.
+    `notMem_Ioo_polyOffset_iff`, `stayOutProj_interior_hull_eq_Ioo`,
+    `notMem_stayOutProj_interior_hull_iff`.
   - Section 4.3 ("Ply quality", lines 119–155, Eqs. (9)–(11)): `vertexOutEdge`, `vertexInEdge`,
     `vertexInteriorAngle`, `IsSmallSubPlyVertex`, `smallSubPlyVertices`, `IsFlimsySubPlyVertex`,
     `flimsySubPlyVertices`, `disjoint_smallSubPlyVertices_flimsySubPlyVertices`,
@@ -426,6 +429,108 @@ theorem notMem_Ioo_polyOffset_iff {n : ℕ} [NeZero n] (O dPerp : EuclideanSpace
     x ∉ Set.Ioo (polyMinOffset O dPerp poly) (polyMaxOffset O dPerp poly) ↔
       x ≤ polyMinOffset O dPerp poly ∨ polyMaxOffset O dPerp poly ≤ x := by
   rw [Set.mem_Ioo, not_and_or, not_lt, not_lt]
+
+private lemma convex_combo_mem_interior {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {C : Set E} (hC : Convex ℝ C) {p₀ p₁ : E} (hp₀ : p₀ ∈ interior C) (hp₁ : p₁ ∈ C)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht1 : t < 1) : (1 - t) • p₀ + t • p₁ ∈ interior C := by
+  rw [mem_interior_iff_mem_nhds, Metric.mem_nhds_iff] at hp₀ ⊢
+  obtain ⟨r, hr, hball⟩ := hp₀
+  refine ⟨(1 - t) * r, mul_pos (sub_pos.mpr ht1) hr, fun q hq ↦ ?_⟩
+  have h1t : 0 < 1 - t := sub_pos.mpr ht1
+  let q₀ := p₀ + (1 - t)⁻¹ • (q - ((1 - t) • p₀ + t • p₁))
+  have hq₀_dist : dist q₀ p₀ < r := by
+    rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_of_nonneg (inv_nonneg.mpr h1t.le)]
+    rw [Metric.mem_ball, dist_eq_norm] at hq
+    calc (1 - t)⁻¹ * ‖q - ((1 - t) • p₀ + t • p₁)‖
+        < (1 - t)⁻¹ * ((1 - t) * r) := mul_lt_mul_of_pos_left hq (inv_pos.mpr h1t)
+      _ = r := by field_simp
+  have hq_eq : q = (1 - t) • q₀ + t • p₁ := by
+    dsimp [q₀]
+    rw [smul_add, smul_smul, mul_inv_cancel₀ h1t.ne', one_smul]
+    abel
+  rw [hq_eq]
+  exact hC (hball (Metric.mem_ball.mpr hq₀_dist)) hp₁ h1t.le ht0 (by linarith)
+
+private lemma isOpen_stayOutProj_of_isOpen {O dPerp : EuclideanSpace ℝ (Fin 2)}
+    (hd : dPerp ≠ 0) {U : Set (EuclideanSpace ℝ (Fin 2))} (hU : IsOpen U) :
+    IsOpen (stayOutProj O dPerp U) := by
+  rw [Metric.isOpen_iff]
+  intro y hy
+  obtain ⟨p, hpU, rfl⟩ := mem_stayOutProj_iff.mp hy
+  obtain ⟨r, hr, hball⟩ := Metric.isOpen_iff.mp hU p hpU
+  have hnorm : 0 < ‖dPerp‖ := norm_pos_iff.mpr hd
+  refine ⟨r * ‖dPerp‖, mul_pos hr hnorm, fun z hz ↦ ?_⟩
+  let q := p + ((z - ⟪p - O, dPerp⟫_ℝ) / ‖dPerp‖ ^ 2) • dPerp
+  have hq_dist : dist q p < r := by
+    rw [dist_eq_norm, add_sub_cancel_left, norm_smul, Real.norm_eq_abs, abs_div,
+      abs_of_pos (sq_pos_of_pos hnorm)]
+    rw [Metric.mem_ball, Real.dist_eq] at hz
+    calc |z - ⟪p - O, dPerp⟫_ℝ| / ‖dPerp‖ ^ 2 * ‖dPerp‖
+        = |z - ⟪p - O, dPerp⟫_ℝ| / ‖dPerp‖ := by field_simp
+      _ < (r * ‖dPerp‖) / ‖dPerp‖ := div_lt_div_of_pos_right hz hnorm
+      _ = r := by field_simp
+  refine mem_stayOutProj_iff.mpr ⟨q, hball (Metric.mem_ball.mpr hq_dist), ?_⟩
+  dsimp [q]
+  rw [add_sub_right_comm, inner_add_left, real_inner_smul_left, real_inner_self_eq_norm_sq]
+  field_simp
+  ring
+
+/-- For a nonempty polygon `poly` whose convex hull has nonempty planar interior and a nonzero
+transverse normal `dPerp`, the stay-out projection of the open interior `interior (poly.hull ℝ)`
+is exactly the open offset interval `Set.Ioo (polyMinOffset O dPerp poly)
+(polyMaxOffset O dPerp poly)`. -/
+theorem stayOutProj_interior_hull_eq_Ioo {n : ℕ} [NeZero n] {O dPerp : EuclideanSpace ℝ (Fin 2)}
+    (hd : dPerp ≠ 0) (poly : Polygon (EuclideanSpace ℝ (Fin 2)) n)
+    (hne : (interior (poly.hull ℝ)).Nonempty) :
+    stayOutProj O dPerp (interior (poly.hull ℝ)) =
+      Set.Ioo (polyMinOffset O dPerp poly) (polyMaxOffset O dPerp poly) := by
+  refine Subset.antisymm ?_ ?_
+  · have hsub : stayOutProj O dPerp (interior (poly.hull ℝ)) ⊆
+        Set.Icc (polyMinOffset O dPerp poly) (polyMaxOffset O dPerp poly) := by
+      rw [← stayOutProj_hull_eq_Icc]
+      exact stayOutProj_mono interior_subset
+    have hopen : IsOpen (stayOutProj O dPerp (interior (poly.hull ℝ))) :=
+      isOpen_stayOutProj_of_isOpen hd isOpen_interior
+    rw [← hopen.interior_eq, ← interior_Icc]
+    exact interior_mono hsub
+  · intro y hy
+    obtain ⟨p₀, hp₀⟩ := hne
+    rcases lt_trichotomy y ⟪p₀ - O, dPerp⟫_ℝ with hy_lt | rfl | hy_gt
+    · obtain ⟨imin, himin⟩ := exists_vertex_eq_polyMinOffset O dPerp poly
+      have ha_lt : polyMinOffset O dPerp poly < ⟪p₀ - O, dPerp⟫_ℝ := hy.1.trans hy_lt
+      let t : ℝ := (⟪p₀ - O, dPerp⟫_ℝ - y) / (⟪p₀ - O, dPerp⟫_ℝ - polyMinOffset O dPerp poly)
+      have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hy_lt.le) (sub_nonneg.mpr ha_lt.le)
+      have ht1 : t < 1 := (div_lt_one (sub_pos.mpr ha_lt)).mpr (by linarith [hy.1])
+      refine mem_stayOutProj_iff.mpr ⟨(1 - t) • p₀ + t • poly imin,
+        convex_combo_mem_interior (poly.convex_hull ℝ) hp₀ (poly.apply_mem_hull ℝ imin) ht0 ht1, ?_⟩
+      have hsub_eq : (1 - t) • p₀ + t • poly imin - O =
+          (1 - t) • (p₀ - O) + t • (poly imin - O) := by
+        ext k; simp; ring
+      rw [hsub_eq, inner_add_left, real_inner_smul_left, real_inner_smul_left, himin]
+      dsimp [t]; field_simp; ring
+    · exact mem_stayOutProj_iff.mpr ⟨p₀, hp₀, rfl⟩
+    · obtain ⟨imax, himax⟩ := exists_vertex_eq_polyMaxOffset O dPerp poly
+      have h_lt_b : ⟪p₀ - O, dPerp⟫_ℝ < polyMaxOffset O dPerp poly := hy_gt.trans hy.2
+      let t : ℝ := (y - ⟪p₀ - O, dPerp⟫_ℝ) / (polyMaxOffset O dPerp poly - ⟪p₀ - O, dPerp⟫_ℝ)
+      have ht0 : 0 ≤ t := div_nonneg (sub_nonneg.mpr hy_gt.le) (sub_nonneg.mpr h_lt_b.le)
+      have ht1 : t < 1 := (div_lt_one (sub_pos.mpr h_lt_b)).mpr (by linarith [hy.2])
+      refine mem_stayOutProj_iff.mpr ⟨(1 - t) • p₀ + t • poly imax,
+        convex_combo_mem_interior (poly.convex_hull ℝ) hp₀ (poly.apply_mem_hull ℝ imax) ht0 ht1, ?_⟩
+      have hsub_eq : (1 - t) • p₀ + t • poly imax - O =
+          (1 - t) • (p₀ - O) + t • (poly imax - O) := by
+        ext k; simp; ring
+      rw [hsub_eq, inner_add_left, real_inner_smul_left, real_inner_smul_left, himax]
+      dsimp [t]; field_simp; ring
+
+/-- Closed two-branch linear disjunction for avoiding the open interior of a polygonal stay-out
+zone `poly`. -/
+theorem notMem_stayOutProj_interior_hull_iff {n : ℕ} [NeZero n]
+    {O dPerp : EuclideanSpace ℝ (Fin 2)} (hd : dPerp ≠ 0)
+    (poly : Polygon (EuclideanSpace ℝ (Fin 2)) n) (hne : (interior (poly.hull ℝ)).Nonempty)
+    (x : ℝ) :
+    x ∉ stayOutProj O dPerp (interior (poly.hull ℝ)) ↔
+      x ≤ polyMinOffset O dPerp poly ∨ polyMaxOffset O dPerp poly ≤ x := by
+  rw [stayOutProj_interior_hull_eq_Ioo hd poly hne, notMem_Ioo_polyOffset_iff]
 
 /-! ### Section 3: Planar Vertex Cones, Small/Flimsy Sub-Ply Vertices, and Local Extrema -/
 

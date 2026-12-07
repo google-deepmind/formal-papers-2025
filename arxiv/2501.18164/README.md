@@ -1,18 +1,20 @@
 # Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size
 
+> This formalization is of v6 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*,
-`arXiv:2501.18164v1` (https://arxiv.org/abs/2501.18164).
+`arXiv:2501.18164v6` (https://arxiv.org/abs/2501.18164).
 
 ## Formalization Notes
 
 - **Paper**: *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*
 - **Authors**: Kanata Oowada, Hideaki Iiduka
-- **Source Version**: `arXiv:2501.18164v1` (https://arxiv.org/abs/2501.18164)
+- **Source Version**: `arXiv:2501.18164v6` (https://arxiv.org/abs/2501.18164)
 
 ### 1. Missing Factor `1 / 2` in Appendix C Gradient Formulas (`main.tex` lines 520–531)
 
-- **Source location**: `main.tex` (`arXiv:2501.18164v1`), Appendix C, proof of Proposition 1, lines 520–531.
+- **Source location**: `main.tex` (`arXiv:2501.18164v6`), Appendix C, proof of Proposition 1, lines 520–531.
 - **Note**: In the proof of Proposition 1 for $f(w) = \frac{1}{N}\sum_{j=1}^N \sqrt{|\langle x_j, w\rangle|}$, the displayed partial-derivative step omits the scalar factor $\frac{1}{2}$ from $\frac{d}{du}\sqrt{|u|} = \frac{1}{2}\mathrm{Sign}(u)|u|^{-1/2}$ ($u \neq 0$), writing
   $$\nabla f(w) = \frac{1}{N}\sum_{j=1}^N \mathrm{Sign}(\langle x_j, w\rangle)|\langle x_j, w\rangle|^{-1/2} x_j$$
   and consequently
@@ -23,7 +25,7 @@ Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 
 ### 2. Asymptotic Failure of Unconditional $O(\epsilon^{-2})$ Increasing-BS SFO Complexity (`main.tex` lines 332–334 & 471–478)
 
-- **Source location**: `main.tex` (`arXiv:2501.18164v1`), Section 4.3 Theorem 7 (lines 332–334) and Appendix A.1 (lines 471–478).
+- **Source location**: `main.tex` (`arXiv:2501.18164v6`), Section 4.3 Theorem 7 (lines 332–334) and Appendix A.1 (lines 471–478).
 - **Note**: Theorem 7 states unconditionally for $\epsilon > 0$ that the SFO complexity for achieving $\|G_T\|^2 < \epsilon^2$ under an increasing batch size is $O(\epsilon^{-2})$, derived in Appendix A.1 from the fixed-$M$, dynamic-$K$ formula
   $$K = \frac{\tilde{Q}_1}{M\epsilon^2 - \tilde{Q}_3 \sigma^2 b_0^{-1}}, \qquad \mathrm{SFO}_\epsilon^{\mathrm{incr}} = \frac{b_0(\gamma^M - 1)}{\gamma - 1}\frac{\tilde{Q}_1}{M\epsilon^2 - \tilde{Q}_3 \sigma^2 b_0^{-1}}.$$
   This formula does not yield $O(\epsilon^{-2})$ complexity as $\epsilon \to 0^+$:
@@ -36,7 +38,7 @@ Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 
 ### 3. Displayed Inequalities in Appendix D.2 (`main.tex` lines 697 & 767–775)
 
-- **Source location**: `main.tex` (`arXiv:2501.18164v1`), Appendix D.2 (proof of Theorem 3), lines 697 and 767–775.
+- **Source location**: `main.tex` (`arXiv:2501.18164v6`), Appendix D.2 (proof of Theorem 3), lines 697 and 767–775.
 - **Discrepancy (a) — Missing factor `2` in diminishing-LR display (line 697)**: The displayed bound omits the factor $2$ on $f(x_0) - f^\star$ inherited from Lemma 1, writing
   $$\min_{t \in \{0, \dots, T-1\}} \mathbb{E}[\|\mathrm{grad} f(x_t)\|_{x_t}^2] \le \frac{f(x_0) - f^\star}{(2 - L_r \eta_{\max})\eta_{\max}}\frac{1}{\sqrt{T}} + \frac{L_r \eta_{\max}}{2 - L_r \eta_{\max}}\frac{\sigma^2}{b}\frac{1 + \log T}{\sqrt{T}}.$$
   - **Counterexample**: `Papers.arxiv_2501_18164.appendixD2_diminishingLR_missing_factor_two_counterexample` (`Papers/arxiv_2501_18164/DecayConvergence.lean`) on $\mathbb{R}$ with $f(x) = \frac{1}{2}x^2$, $L_r = 1$, $f^\star = 0$, $\sigma = 1$, $x_0 = 1$, $\eta_{\max} = 1$, $b = 10$, and $T = 1$, where all standing assumptions hold while the printed RHS equals $\frac{3}{5} < 1 = \min_t \mathbb{E}[\|\mathrm{grad} f(x_t)\|^2]$.
@@ -48,7 +50,7 @@ Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 
 ### 4. Floor Exponent $\underline{a}^{\lfloor c \rfloor}$ in Appendix D.3 (`main.tex` line 848)
 
-- **Source location**: `main.tex` (`arXiv:2501.18164v1`), Appendix D.3 (proof of Theorem 4), lines 843–850.
+- **Source location**: `main.tex` (`arXiv:2501.18164v6`), Appendix D.3 (proof of Theorem 4), lines 843–850.
 - **Note**: Defining $\underline{a} \coloneq \min(a, b_0)$ for $a, b_0 > 0$ and $c > 1$, line 848 writes
   $$\sum_{m=0}^{M} \frac{K}{(am + b_0)^c} \le \frac{K}{\underline{a}^{\lfloor c \rfloor}} \sum_{m=0}^{M} \frac{1}{(m + 1)^c} \le \frac{K \zeta(c)}{\underline{a}^{\lfloor c \rfloor}}.$$
   Because $\underline{a}^c \ge \underline{a}^{\lfloor c \rfloor}$ holds if and only if $\underline{a} \ge 1$ (when $c \notin \mathbb{Z}$), this floor-exponent bound requires the additional condition $1 \le \min(a, b_0)$ and can fail when $0 < \min(a, b_0) < 1$ and $c \notin \mathbb{Z}$.
@@ -57,7 +59,7 @@ Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 
 ### 5. Warm-Up Variance Accumulation and Coefficients in Appendix D.5 (`main.tex` lines 1127–1168)
 
-- **Source location**: `main.tex` (`arXiv:2501.18164v1`), Appendix D.5 (proof of Theorem 9), lines 1127, 1141, 1155, and 1168 (and lines 1087 & 1161).
+- **Source location**: `main.tex` (`arXiv:2501.18164v6`), Appendix D.5 (proof of Theorem 9), lines 1127, 1141, 1155, and 1168 (and lines 1087 & 1161).
 - **Note**:
   1. The displays at lines 1127, 1141, 1155, and 1168 bound $\min_{t \in \{T_w, \dots, T-1\}} \mathbb{E}[\|\mathrm{grad} f(x_t)\|_{x_t}^2]$ using $f(x_0) - f^\star$ without the $T$-independent warm-up variance accumulation $\frac{L_r \eta_{\max}^2 T_w \sigma^2}{b}$ incurred over $[0, T_w)$ (relying on the remark at line 646 that $(\mathbb{E}[f(x_t)])$ is decreasing, whereas Lemma 2 only gives $\mathbb{E}[f(x_{t+1})] \le \mathbb{E}[f(x_t)] + \frac{L_r \sigma^2 \eta_t^2}{2 b_t} - \eta_t(1 - \frac{L_r \eta_t}{2})\mathbb{E}[\|\mathrm{grad} f(x_t)\|^2]$).
   2. Line 1168 prints a looser factor $2 L_r (p + 1) \eta_{\max}^2$ in its constant variance term, implied by the sharper proved coefficient $L_r (p + 1) \eta_{\max}^2$. Additionally, lines 1087 and 1161 contain a minor typographical parenthesization $(\eta_{\max}^2 - \eta_{\min})^2$ in the intermediate expansion of $\eta_t^2$ (unused in the bound $\eta_t^2 \le \eta_{\max}^2$).
@@ -65,7 +67,7 @@ Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 
 ### 6. Stiefel Matrix Dimension Typo in Section 4.1 (`main.tex` line 271)
 
-- **Source location**: `main.tex` (`arXiv:2501.18164v1`), Section 4.1, line 271.
+- **Source location**: `main.tex` (`arXiv:2501.18164v6`), Section 4.1, line 271.
 - **Note**: For data vectors $x_j \in \mathbb{R}^n$ and $r \le n$, line 271 writes
   $$\mathrm{St}(r, n) \coloneq \{U \in \mathbb{R}^{r \times n} \mid U^\top U = I_n\}$$
   while simultaneously forming $U U^\top x_j$ in the objective $f(U) \coloneq \frac{1}{N}\sum_{j=1}^N \|x_j - U U^\top x_j\|^2$, and later writing $U \in \mathbb{R}^{n \times r}$ and $\mathrm{Gr}(r, n) \coloneq \mathrm{St}(r, n)/\mathrm{O}(r)$ in Section 4.2 (line 297). Whenever $r < n$ (including both PCA benchmarks $(N, n, r) = (7200, 1024, 10)$ and $(60000, 784, 10)$), the literal set $\{U \in \mathbb{R}^{r \times n} \mid U^\top U = I_n\}$ is empty because $\mathrm{rank}(U^\top U) \le r < n = \mathrm{rank}(I_n)$.
@@ -77,7 +79,7 @@ Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 - **Title**: *Faster Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size*
 - **Author(s)**: Kanata Oowada, Hideaki Iiduka
 - **Copyright**: Copyright © 2025 Kanata Oowada, Hideaki Iiduka (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.18164 (`arXiv:2501.18164v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2501.18164 (`arXiv:2501.18164v6`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -86,7 +88,7 @@ Lean 4 formalization of Kanata Oowada and Hideaki Iiduka,
 
 This directory provides a `sorry`-free formalization of the mathematical definitions, lemmas,
 propositions, theorems, benchmark manifold formulations, and appendix analyses of
-`arXiv:2501.18164v1`, proved strictly under standard Lean axioms (`propext`, `Classical.choice`,
+`arXiv:2501.18164v6`, proved strictly under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with zero additional axioms. Six source discrepancies are formally resolved and
 documented upfront here and in `## Formalization Notes`:
 
@@ -221,7 +223,7 @@ formalization establishes:
 
 ## Section-to-Module Mapping
 
-| Source Section / Result (`arXiv:2501.18164v1`) | Lean Module | Key Declarations |
+| Source Section / Result (`arXiv:2501.18164v6`) | Lean Module | Key Declarations |
 |:--- |:--- |:--- |
 | Section 2, Definition 1, Assumptions 1–2, Appendix D | `Papers/arxiv_2501_18164/RetractionEstimator.lean` | `IsRetraction`, `isRetraction_riemannianExp`, `IsRetractionSmooth`, `isRetractionSmooth_riemannianExp_of_hasRiemannianLipschitzGrad`, `empiricalRisk`, `IsBoundedVarianceEstimator`, `isBoundedVarianceEstimator_uniformFintype`, `minibatchGrad`, `expectBatch_norm_sub_minibatchGrad_sq_le` |
 | Section 2 RSGD update, Section 3 Lemma 1, Appendix D Lemma 2 | `Papers/arxiv_2501_18164/UnderlyingAnalysis.lean` | `RSGDHistory`, `totalSFO`, `rsgdIter`, `rsgdExpect`, `expectedGradNormSq`, `minExpectedGradNormSq`, `rsgd_descent_lemma`, `rsgd_underlying_analysis` |

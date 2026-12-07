@@ -53,7 +53,7 @@ and `README.md#formalization-notes`:
   `exists_case1_tangential_hybrid_nonunique`, `hertz_case1_tangential_hybrid_counterexample`.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -68,6 +68,7 @@ local notation "Euc2" => EuclideanSpace ℝ (Fin 2)
 
 /-- Vertical tensile Poisson ray `(0, clampedBodyEquiv 0 (0, b), 0)` in
 `ProductDisp V₀ ClampedBodySpace`. -/
+@[expose]
 def tensileRayDisp {V₀ : Type*} [NormedAddCommGroup V₀] (b : ℝ) :
     ProductDisp V₀ ClampedBodySpace :=
   mkProductDisp 0 (fun i ↦ Fin.cases (clampedBodyEquiv 0 (0, b)) (fun _ ↦ 0) i)
@@ -431,6 +432,7 @@ theorem hertz_small_gamma0_ray_counterexample :
 
 /-- Full `ℝ²`-valued hybrid jump operator `Lp Euc2 2 μContact →L[ℝ] Lp ℝ 2 μContact` projecting
 `u₀` onto `interfaceNormalToBody i` (`(1, 0)` at `0`, `(-1, 0)` at `1`). -/
+@[expose]
 def vecHybridJump (i : Fin 2) : Lp Euc2 2 μContact →L[ℝ] Lp ℝ 2 μContact :=
   (innerSL ℝ (interfaceNormalToBody i)).compLpL 2 μContact
 
@@ -463,6 +465,7 @@ theorem vecHybridJump_tangential_eq_zero (i : Fin 2) :
 
 /-- Purely tangential hybrid displacement shift `(τ • constContactVecLp (0, 1), 0)` in
 `ProductDisp (Lp Euc2 2 μContact) ClampedBodySpace`. -/
+@[expose]
 def tangentialHybridShift (τ : ℝ) : ProductDisp (Lp Euc2 2 μContact) ClampedBodySpace :=
   mkProductDisp (τ • constContactVecLp (WithLp.toLp 2 ![0, 1])) 0
 

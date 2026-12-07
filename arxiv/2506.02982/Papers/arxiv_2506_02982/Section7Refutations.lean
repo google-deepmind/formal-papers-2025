@@ -30,14 +30,20 @@ Formalizes Appendix `\section{Decomposition of the expansion}` (`rhbridge.tex:26
 Pierre Nicodème, *Bounded Discrete Bridges* (`arXiv:2506.02982v3`), using standard Lean axioms
 only:
 
-1. Scalar-support projection `polySeriesProjOne` (`\stackrel{1}{=}`, `rhbridge.tex:2685–2699`).
+1. Scalar-support projections `polySeriesProjOne` and `scalarSeriesProjOne` (`\stackrel{1}{=}`,
+   `rhbridge.tex:2685–2699`).
 2. Lemma 8 (`lem:eq1`, `rhbridge.tex:2709–2725`):
+   - Literal `z`-derivative caveat for Part (a) (`eq:1uv`, `lemma_eq1_part_a_false_dyckProb`) on
+     `dyckProbWalk` when evaluating `dv₁/dz` at `z = 1 - X²` without `dz/dX = -2X` (positive
+     proof under `d/dX [v₁(1 - X²)]` is in `Section7Lemma8Positive.lean` as
+     `lemma_eq1_part_a_dyckProb`).
+   - Refutation of Part (b) (`eq:ShX`, `lemma_eq1_part_b_false`).
    - Positive proof of Part (c) (`eq:eqT`, `lemma_eq1_part_c`) on formal power series over `ℝ[t]`.
-   - Case-2 refutations of Part (a) (`eq:1uv`, `lemma_eq1_part_a_false_dyckProb`) on
-     `dyckProbWalk`, Part (b) (`eq:ShX`, `lemma_eq1_part_b_false`), and literal Part (d)
-     (`lemma_eq1_part_d_false`).
+   - Literal-equality caveat for Part (d) (`lemma_eq1_part_d_false`, recording the missing `1/2`
+     before `\stackrel{1}{=}` in `rhbridge.tex:2723, 2782`; positive proof under `\stackrel{1}{=}`
+     at `rhbridge.tex:2769` is in `Section7Lemma8Positive.lean` as `lemma_eq1_part_d`).
 3. Proposition 1 (`prop:bneq1`, `rhbridge.tex:2783–2800`):
-   - Case-2 refutations of the literal LHS limit on `dyckProbWalk`
+   - Standard-axiom refutations of the literal LHS limit on `dyckProbWalk`
      (`prop_bneq1_lhs_false_dyckProb`) and `probMotzkinWalk` (`prop_bneq1_lhs_false_probMotzkin`).
    - Exact algebraic mismatch (`prop_bneq1_formula_mismatch`) between `eq:Xfin`, the
      substitution `s^i ↦ He_{k+i-1}`, and the order-2 displayed polynomials (`rhbridge.tex:2797`).
@@ -86,6 +92,47 @@ lemma polySeriesProjOne_coeff_coeff (F : PowerSeries (Polynomial ℝ)) (n d : �
   simp only [Polynomial.coeff_monomial_apply]
   rw [Finset.sum_ite_eq']
   simp only [Polynomial.mem_support_iff]
+
+/-- Formal scalar-support projection `\stackrel{1}{=}` on `ℝ⟦X⟧`: replaces every nonzero
+coefficient of `X^n` by `1` while keeping zero coefficients `0`. -/
+noncomputable def scalarSeriesProjOne (f : PowerSeries ℝ) : PowerSeries ℝ :=
+  PowerSeries.mk fun n => if f.coeff n ≠ 0 then (1 : ℝ) else 0
+
+lemma scalarSeriesProjOne_def (f : PowerSeries ℝ) :
+    scalarSeriesProjOne f = PowerSeries.mk fun n => if f.coeff n ≠ 0 then (1 : ℝ) else 0 := by
+  unfold scalarSeriesProjOne; rfl
+
+@[simp]
+lemma scalarSeriesProjOne_coeff (f : PowerSeries ℝ) (n : ℕ) :
+    (scalarSeriesProjOne f).coeff n = if f.coeff n ≠ 0 then (1 : ℝ) else 0 := by
+  rw [scalarSeriesProjOne_def, PowerSeries.coeff_mk]
+
+lemma polySeriesProjOne_map_C (f : PowerSeries ℝ) :
+    polySeriesProjOne (f.map (Polynomial.C : ℝ →+* Polynomial ℝ)) =
+      (scalarSeriesProjOne f).map (Polynomial.C : ℝ →+* Polynomial ℝ) := by
+  ext n d
+  rw [polySeriesProjOne_coeff_coeff]
+  simp only [PowerSeries.coeff_map, Polynomial.coeff_C]
+  rcases eq_or_ne d 0 with rfl | hd
+  · simp [scalarSeriesProjOne_coeff]
+  · simp [hd]
+
+lemma geomOneSub_mul_eq_one :
+    (1 - PowerSeries.X : PowerSeries ℝ) * PowerSeries.mk (fun _ => (1 : ℝ)) = 1 := by
+  ext n
+  rw [sub_mul, one_mul, map_sub, PowerSeries.coeff_one]
+  rcases n with _ | n
+  · simp
+  · simp [PowerSeries.coeff_succ_X_mul]
+
+lemma scalarSeriesProjOne_eq_geom_of_coeff_ne_zero {f : PowerSeries ℝ}
+    (hf : ∀ n : ℕ, f.coeff n ≠ 0) :
+    scalarSeriesProjOne f = PowerSeries.mk (fun _ => (1 : ℝ)) ∧
+      (1 - PowerSeries.X : PowerSeries ℝ) * scalarSeriesProjOne f = 1 := by
+  have heq : scalarSeriesProjOne f = PowerSeries.mk (fun _ => (1 : ℝ)) := by
+    ext n
+    simp [scalarSeriesProjOne_coeff, hf n]
+  exact ⟨heq, heq ▸ geomOneSub_mul_eq_one⟩
 
 /-! ### Section 2: Lemma 8 (`lem:eq1`) Part (c) (`eq:eqT`, `rhbridge.tex:2720–2722`) -/
 
@@ -330,9 +377,9 @@ theorem lemma_eq1_part_c :
             rw [(eqTArg_pow_coeff m (2 * i)).2.2.2 hlt, Polynomial.coeff_zero, mul_zero]
       simp only [hd, ↓reduceIte, hzero, ne_eq, not_true_eq_false]
 
-/-! ### Section 3: Lemma 8 (`lem:eq1`) Parts (a) and (b) Refutations -/
+/-! ### Section 3: Lemma 8 (`lem:eq1`) Parts (a), (b), and (d) -/
 
-private lemma dyckProbWalk_data_aux :
+lemma dyckProbWalk_data_aux :
     dyckProbWalk.c = 1 ∧ dyckProbWalk.d = 1 ∧ dyckProbWalk.jumpRange = {-1, 0, 1} ∧
       ∀ j : ℤ, dyckProbWalk.weight j = if j = -1 ∨ j = 1 then (1 : ℚ) / 2 else 0 := by
   have ⟨_, hper, hred, hprob, hder1, hder2⟩ := dyckProbWalk_standing_hypotheses
@@ -412,7 +459,7 @@ private lemma dyckProbWalk_data_aux :
   · push Not at h
     exact hw_only j h.1 h.2
 
-private lemma dyckProbWalk_evalPReal_eq (u : ℝ) :
+lemma dyckProbWalk_evalPReal_eq (u : ℝ) :
     dyckProbWalk.evalPReal u = (u⁻¹ + u) / 2 := by
   have ⟨_, _, hjr, hwt⟩ := dyckProbWalk_data_aux
   rw [dyckProbWalk.evalPReal_def, hjr, Finset.sum_insert (by decide),
@@ -420,7 +467,7 @@ private lemma dyckProbWalk_evalPReal_eq (u : ℝ) :
   simp [hwt]
   ring
 
-private lemma dyckProbWalk_ratio_eq {X : ℝ} (hX0 : 0 < X) (hX1 : X < 1) :
+lemma dyckProbWalk_ratio_eq {X : ℝ} (hX0 : 0 < X) (hX1 : X < 1) :
     let u₁ : ℝ → ℝ := fun z => (1 - Real.sqrt (1 - z ^ 2)) / z
     let v₁ : ℝ → ℝ := fun z => (1 + Real.sqrt (1 - z ^ 2)) / z
     u₁ (1 - X ^ 2) / v₁ (1 - X ^ 2) =
@@ -434,11 +481,13 @@ private lemma dyckProbWalk_ratio_eq {X : ℝ} (hX0 : 0 < X) (hX1 : X < 1) :
   rw [hsq]
   field_simp [hz.ne']
 
-/-- Case-2 refutation of Lemma 8(a) (`lem:eq1`, `eq:1uv`, `rhbridge.tex:2712–2714`) on
+/-- Literal `z`-derivative caveat for Lemma 8(a) (`lem:eq1`, `eq:1uv`, `rhbridge.tex:2706–2714`) on
 `dyckProbWalk` (`P(1) = 1, P'(1) = 0, σ = 1`): along `z = 1 - X^2`, `u₁(z), v₁(z)` solve the
-kernel equation `1 - z P(u) = 0`, `v₁'(z)` is the exact derivative of `v₁`, and
-`R(X) = u₁(1 - X^2) v₁'(1 - X^2) / v₁(1 - X^2)^2` blows up (`‖R(X)‖ → +∞` as `X → 0^+`),
-refuting `R(X) → 1 = (1 - 0)⁻¹` and any power-series expansion of `R(X)` at `X = 0`. -/
+kernel equation `1 - z P(u) = 0`, and `v₁'(z) = dv₁/dz` is the `z`-derivative of `v₁`. If one
+evaluates `R(X) = u₁(1 - X^2) v₁'(1 - X^2) / v₁(1 - X^2)^2` using the literal `z`-derivative
+`dv₁/dz` (omitting the chain-rule factor `dz/dX = -2X`), then `‖R(X)‖ → +∞` as `X → 0^+` and
+`R` admits no power-series expansion at `X = 0`. Under the paper's intended `X`-derivative
+`d/dX [v₁(1 - X^2)]`, Lemma 8(a) holds on `dyckProbWalk` (see `lemma_eq1_part_a_dyckProb`). -/
 theorem lemma_eq1_part_a_false_dyckProb :
     let u₁ : ℝ → ℝ := fun z => (1 - Real.sqrt (1 - z ^ 2)) / z
     let v₁ : ℝ → ℝ := fun z => (1 + Real.sqrt (1 - z ^ 2)) / z
@@ -628,7 +677,7 @@ theorem lemma_eq1_part_a_false_dyckProb :
     linarith [hbd_R X hX_mem]
   exact ⟨hstanding, hroots, hblow, hno_inv, hno_lim, hno_ps⟩
 
-/-- Case-2 refutation of Lemma 8(b) (`lem:eq1`, `eq:ShX`, `rhbridge.tex:2715–2717`) and
+/-- Standard-axiom refutation of Lemma 8(b) (`lem:eq1`, `eq:ShX`, `rhbridge.tex:2715–2717`) and
 `rhbridge.tex:2740`:
 1. `S_0(W) = 0 ≠ 1`, contradicting `S_h(0) = 1` and `rhbridge.tex:2739`;
 2. `∑_{i ≥ 0} S_i(W) X^i` (`eq:ShX`) differs at `[X^1]` from `∑_{i ≥ 0} S_i(W) X^{2i}`
@@ -730,9 +779,10 @@ theorem lemma_eq1_part_b_false :
       exact (Real.exp_pos _).ne'
     exact ⟨htend, hne1, hne0, fun hbad => hne1 (tendsto_nhds_unique htend hbad)⟩
 
-/-- Literal refutation of Lemma 8(d) (`lem:eq1`, `rhbridge.tex:2723`): since `X(t) = √t / √n`,
-its derivative with respect to `t` is `1 / (2 √t √n)`, differing from `1 / (√t √n)` by the
-missing factor `1 / 2` (before applying `\stackrel{1}{=}`). -/
+/-- Literal-equality caveat for Lemma 8(d) (`lem:eq1`, `rhbridge.tex:2723, 2782`): since
+`X(t) = √t / √n`, its derivative with respect to `t` is `1 / (2 √t √n)`, differing from
+`1 / (√t √n)` by the missing factor `1 / 2` in the literal `=` display prior to applying
+`\stackrel{1}{=}` (`rhbridge.tex:2769`, proved positively in `lemma_eq1_part_d`). -/
 theorem lemma_eq1_part_d_false {n t : ℝ} (hn : 0 < n) (ht : 0 < t) :
     HasDerivAt (fun u : ℝ => Real.sqrt u / Real.sqrt n)
       (1 / (2 * Real.sqrt t * Real.sqrt n)) t ∧
@@ -790,7 +840,7 @@ private lemma bridgeExceeding_exp_div_sqrt_tendsto_zero (W : DirectedWalk)
   exact div_le_div_of_nonneg_right
     (mul_le_of_le_one_left (Real.exp_pos _).le hle1) (Real.sqrt_nonneg _)
 
-/-- Case-2 refutation of Proposition 1 (`prop:bneq1`, `rhbridge.tex:2783–2800`) on
+/-- Standard-axiom refutation of Proposition 1 (`prop:bneq1`, `rhbridge.tex:2783–2800`) on
 `dyckProbWalk` (`P(1) = 1, P'(1) = 0, σ = 1, IsLukasiewicz, IsProbabilityWalk`): at `x = 1`,
 `(b_n^{>x σ √n} · e^{2 x^2}) / √(2π n)` vanishes at odd `n`, converges to `0` (both along all
 `n` and along `n = 2 m`), and hence fails to converge to `He_0 = 1`. -/
@@ -843,7 +893,7 @@ theorem prop_bneq1_lhs_false_dyckProb :
     rw [hHe0] at h
     norm_num at h
 
-/-- Case-2 refutation of Proposition 1 (`prop:bneq1`, `rhbridge.tex:2783–2800`) on
+/-- Standard-axiom refutation of Proposition 1 (`prop:bneq1`, `rhbridge.tex:2783–2800`) on
 `probMotzkinWalk` (`P(1) = 1, P'(1) = 0, σ = √(2/3), IsLukasiewicz, IsProbabilityWalk`):
 at `x = 1`, `(b_n^{>x σ √n} · e^{2 x^2}) / √(2π n) → 0 ≠ 1 = He_0`. -/
 theorem prop_bneq1_lhs_false_probMotzkin :

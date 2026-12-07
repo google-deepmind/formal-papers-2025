@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Meng Hua, Chenghong Bian, Haotian Wu, Deniz
    Gündüz, "Realizing Fully-Connected Layers Over the Air via Reconfigurable Intelligent
-   Surfaces", arXiv:2505.01170 (v1), https://arxiv.org/abs/2505.01170. Original paper copyright
+   Surfaces", arXiv:2505.01170 (v2), https://arxiv.org/abs/2505.01170. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -48,7 +48,7 @@ complex-to-real (R2C/C2R) Euclidean isometries:
 
 ## Source correspondence
 
-- `AirFC_Conference.tex` (`arXiv:2505.01170v1`):
+- `AirFC_Conference.tex` (`arXiv:2505.01170v2`):
   - Section II.A, Eq. (1): `digitalFCLayer`.
   - Section II.A–B, Eq. (3): `MultiRISSystem`, `MultiRISSystem.aggTxChannel`,
     `MultiRISSystem.aggRxChannel`, `risDiagMatrix`, `MultiRISSystem.effectiveChannel`,

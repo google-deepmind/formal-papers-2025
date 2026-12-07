@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Steven Bleiler, Shanyan Chen, Emma O'Neil,
    J. Eliot Reich, Julia Rezvani, Elijah Whitham-Powell, Ali Al-Bayaty, Jerzy Jegier, Sonia
    Yang, Marek Perkowski, "Visualizing the state space and transformations of higher order
-   quantum logics via toric geometry", arXiv:2510.01455 (v1), https://arxiv.org/abs/2510.01455v1.
+   quantum logics via toric geometry", arXiv:2510.01455 (v3), https://arxiv.org/abs/2510.01455v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Geometry.Manifold.IsManifold.RestrictScalars
 
 This module formalizes Section 1.1 and the toric state-space decomposition of Section 1.2 of
 Bleiler, Chen, O'Neil, Reich, Rezvani, Whitham-Powell, Al-Bayaty, Jegier, Yang, and Perkowski
-(`arXiv:2510.01455v1`), constructing the `n`-torus `Tⁿ = (S¹)ⁿ`, the identification of
+(`arXiv:2510.01455v3`), constructing the `n`-torus `Tⁿ = (S¹)ⁿ`, the identification of
 `(ℂⁿ⁺¹ \ {0}) / ℂˣ` with `ℂPⁿ = S²ⁿ⁺¹ / U(1)`, the right-hand Hopf map `S³ → ℂP¹`, the
 computational basis and Born measurement probabilities, the smooth/holomorphic toric action of
 `Tⁿ` on `ℂPⁿ`, the coincidence of toric orbits with quantum measurement equivalence classes,
@@ -62,11 +62,11 @@ the homeomorphism `ℂPⁿ / Tⁿ ≃ₜ Δⁿ`, and the isotropy classification
 
 ## Source correspondence
 
-* `manuscript.tex` Section 1.1 (`arXiv:2510.01455v1`, lines 127–171): `Torus` (Definition 1.1),
+* `manuscript.tex` Section 1.1 (`arXiv:2510.01455v3`, lines 127–171): `Torus` (Definition 1.1),
   `ofNeZeroQuotientHomeomorph` (Definition 1.4), `hopfMap` and `hopfMap_ratio_eq` (lines 155–158),
   and smooth/holomorphic toric action `contMDiff_const_torusSMul`, `contMDiff_torusExpSMul`
   (Definitions 1.2 & 1.5).
-* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v1`, lines 192–243): `basisState`
+* `manuscript.tex` Section 1.2 (`arXiv:2510.01455v3`, lines 192–243): `basisState`
   (Definition 1.6), `cp1_orbit_iff_measurementEquiv` (Proposition 1.7), `instSMulTorusCP`
   (Definition 1.8), `cpn_orbit_iff_measurementEquiv` (Theorem 1.9),
   `orbitQuotientSimplexHomeomorph`, and `cp1_orbit_pole_or_circle`.

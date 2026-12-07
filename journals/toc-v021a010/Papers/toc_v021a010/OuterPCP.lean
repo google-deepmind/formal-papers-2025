@@ -10,9 +10,12 @@ module
    original authors is implied. See README.md.
 -/
 
-public import Papers.toc_v021a010.Defs
+public import CslibFrontier.Logics.Propositional.CSP
+public import CslibFrontier.Logics.Propositional.CSP.Boolean
+public import CslibFrontier.Logics.Propositional.CSP.UnsatVal
 public import Papers.toc_v021a010.ProjectionParallelRep
 
+import Papers.toc_v021a010.Defs
 import CslibFrontier.Probability.PMF.Event
 import CslibFrontier.Probability.PMF.Filter
 import CslibFrontier.Probability.PMF.Map

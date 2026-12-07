@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2511.14925v1` (PAS-Net)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, architecture, Neural Tangent Kernel (NTK)
 gradient-flow convergence theory, and adaptive-scale spectral results from Changhong Mou, Yeyu Zhang,
 Xuewen Zhu, and Qiao Zhuang, *PAS-Net: Physics-informed Adaptive Scale Deep Operator Network*
@@ -9,7 +11,7 @@ unqualified strict-inequality sufficiency clause in Proposition 3 (`main.tex:428
 stated and are formally refuted under standard Lean axioms (`prop2_adaptive_eig_counterexample`,
 `prop2_gaussian_kernel_integral_collapse`, `prop2_gaussian_kernel_l2_operator_collapse`,
 `prop3_strict_inequality_counterexample`), with repaired theorems proved alongside them (see
-`## Refuted Key Results` and [Formalization Notes](#formalization-notes)).
+[Formalization Notes](#formalization-notes)).
 
 ## Source & Attribution
 
@@ -20,14 +22,6 @@ stated and are formally refuted under standard Lean axioms (`prop2_adaptive_eig_
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
-
-## Refuted Key Results
-
-Two spectral claims in Section 2.3.1 of `arXiv:2511.14925v1` fail under their stated hypotheses and
-are formally disproved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
-
-- `Papers.arxiv_2511_14925.prop2_adaptive_eig_counterexample` ([`IntegralOperatorCounterexample.lean`](Papers/arxiv_2511_14925/IntegralOperatorCounterexample.lean)) — disproof of Proposition 2 (`main.tex:390-424`, `arXiv:2511.14925v1`), proved from `Papers.arxiv_2511_14925.prop2_gaussian_kernel_integral_collapse` ([`Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean)) and `Papers.arxiv_2511_14925.prop2_gaussian_kernel_l2_operator_collapse` ([`IntegralOperatorCounterexample.lean`](Papers/arxiv_2511_14925/IntegralOperatorCounterexample.lean)): for the $C^\infty$, strictly positive definite, radially decreasing Gaussian kernel $K(z, z') = \exp(-\|z - z'\|^2)$ on $[0, 1]$ with Lebesgue measure, every eigenvalue and Rayleigh quotient of $\mathcal{T}_{K_\varepsilon}$ shrinks below any fixed $\lambda_0 > 0$ as $\varepsilon \to 0^+$ rather than satisfying $\lambda_{\min}(K_\varepsilon) \ge \lambda_{\min}(K)$ (see [Formalization Notes](#formalization-notes)). Dependent downstream claim omitted (depends on refuted Proposition 2): Eq. `(2.22)` (`main.tex:412-420`) for the literal composed kernel $K_\varepsilon(x, x') = K(\phi_\varepsilon(x), \phi_\varepsilon(x'))$ on continuous $L^2(\mu)$ (repaired replacements proved in [`NTKSemigroup.lean`](Papers/arxiv_2511_14925/NTKSemigroup.lean) and [`NTKConvergence.lean`](Papers/arxiv_2511_14925/NTKConvergence.lean)).
-- `Papers.arxiv_2511_14925.prop3_strict_inequality_counterexample` ([`Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean)) — disproof of Proposition 3 strict-inequality sufficiency & Eq. `(2.24)` (`main.tex:428-463`, `arXiv:2511.14925v1`): $G_x = (1, 0, 0)^\top$ and $G_\xi = (0, 1, 0)^\top$ satisfy $K = G_x G_x^\top \succeq 0$ and $\mathrm{range}(G_\xi) \not\subseteq \mathrm{range}(G_x)$, yet $\lambda_{\min}(K_\varepsilon) = 0 = \lambda_{\min}(K)$ (see [Formalization Notes](#formalization-notes)). Dependent downstream claim omitted (depends on refuted Proposition 3 strict-inequality clause): strict spectral-gap enlargement $\lambda_{\min}(K_\varepsilon) > \lambda_{\min}(K)$ assuming only $\mathrm{range}(G_\xi) \not\subseteq \mathrm{range}(G_x)$ without requiring every minimal-eigenvalue eigenvector of $K$ to lie outside $\ker(G_\xi^\top)$ (or $\dim\ker(G_x^\top) = 1$) (repaired theorems proved in [`NTKConvergence.lean`](Papers/arxiv_2511_14925/NTKConvergence.lean)).
 
 ## Module Map
 
@@ -105,15 +99,17 @@ are formally disproved under standard Lean axioms (`propext`, `Classical.choice`
 
 Covers every mathematical definition, proposition, remark, loss formulation, and benchmark PDE
 construction in `arXiv:2511.14925v1`, together with formal disproofs and sharp replacements for
-the two refuted spectral claims in Section 2.3.1 (`## Refuted Key Results`). Empirical training
-runs, SGD/Adam wall-clock timings, and numerical experiment plots in Sections 3–4 are benchmark
-measurements rather than mathematical theorem statements.
+the two spectral claims in Section 2.3.1 (see [Formalization Notes](#formalization-notes)). Empirical
+training runs, SGD/Adam wall-clock timings, and numerical experiment plots in Sections 3–4 are
+benchmark measurements rather than mathematical theorem statements.
 
 ## Formalization Notes
 
 This document records mathematical discrepancies identified while formalizing
-`main.tex` (`arXiv:2511.14925v1`), together with machine-checked
-counterexamples and repaired theorems in `namespace Papers.arxiv_2511_14925`.
+`main.tex` (`arXiv:2511.14925v1`), where two spectral claims in Section 2.3.1 fail under their
+stated hypotheses and are formally disproved under standard Lean axioms (`propext`,
+`Classical.choice`, `Quot.sound`), together with machine-checked counterexamples and repaired
+theorems in `namespace Papers.arxiv_2511_14925`.
 
 ### 1. Sufficiency of $\mathrm{range}(G_\xi) \not\subseteq \mathrm{range}(G_x)$ for Strict Eigenvalue Enlargement (Section 2.3.1, Proposition 3, Eq. (2.24))
 
@@ -143,7 +139,14 @@ counterexamples and repaired theorems in `namespace Papers.arxiv_2511_14925`.
      so $\lambda_{\min}(K_\varepsilon) = 0 = \lambda_{\min}(K)$.
 - **Formalization**:
   - Counterexample: `Papers.arxiv_2511_14925.prop3_strict_inequality_counterexample` in
-    [`Papers/arxiv_2511_14925/Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean).
+    [`Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean)
+    ([`Papers/arxiv_2511_14925/Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean)).
+  - Dependent downstream claim omitted (depends on Proposition 3 strict-inequality clause & Eq. `(2.24)`):
+    strict spectral-gap enlargement $\lambda_{\min}(K_\varepsilon) > \lambda_{\min}(K)$ assuming
+    only $\mathrm{range}(G_\xi) \not\subseteq \mathrm{range}(G_x)$ without requiring every
+    minimal-eigenvalue eigenvector of $K$ to lie outside $\ker(G_\xi^\top)$ (or
+    $\dim\ker(G_x^\top) = 1$) (repaired theorems proved in
+    [`NTKConvergence.lean`](Papers/arxiv_2511_14925/NTKConvergence.lean)).
   - Exact identity and repairs: `augmentedNTKMatrix_eq_add` ($K_\varepsilon = K + G_\xi G_\xi^\top$),
     `minEigenvalue_baselineNTKMatrix_le_augmented` ($\lambda_{\min}(K) \le \lambda_{\min}(K_\varepsilon)$),
     `minEigenvalue_baselineNTKMatrix_lt_augmented_iff` (necessary and sufficient characterization:
@@ -183,21 +186,29 @@ counterexamples and repaired theorems in `namespace Papers.arxiv_2511_14925`.
      \int_0^1 \int_0^1 K_\varepsilon(x, y)\,\varphi(x)\,\varphi(y)\,dy\,dx \le
      \lambda_0 \int_0^1 \varphi(x)^2\,dx$.
   Consequently, $\|\mathcal{T}_{K_\varepsilon}\|_{\mathrm{op}} \to 0$ as $\varepsilon \to 0^+$ on
-  $L^2([0, 1])$, so every eigenvalue of $\mathcal{T}_{K_\varepsilon}$ shrinks below any fixed
-  positive $\lambda_0 > 0$ for all sufficiently small $\varepsilon > 0$ rather than exceeding the
-  positive eigenvalues of $\mathcal{T}_K$. (Note also that on $L^2([0, 1])$ a compact positive
-  operator has infinitely many positive eigenvalues accumulating at $0$, so there is no positive
-  "smallest nonzero eigenvalue" unless restricted to a finite-dimensional subspace or finite
-  empirical measure.)
+  $L^2([0, 1])$, so every eigenvalue and Rayleigh quotient of $\mathcal{T}_{K_\varepsilon}$ shrinks
+  below any fixed positive $\lambda_0 > 0$ for all sufficiently small $\varepsilon > 0$ rather than
+  exceeding the positive eigenvalues of $\mathcal{T}_K$ or satisfying
+  $\lambda_{\min}(K_\varepsilon) \ge \lambda_{\min}(K)$. (Note also that on $L^2([0, 1])$ a compact
+  positive operator has infinitely many positive eigenvalues accumulating at $0$, so there is no
+  positive "smallest nonzero eigenvalue" unless restricted to a finite-dimensional subspace or
+  finite empirical measure.)
 - **Formalization**:
   - Continuous Lebesgue and $L^2([0, 1])$ integral-operator counterexamples
     ($\forall \lambda_0 > 0,\ \exists \varepsilon_0 > 0,\ \forall \varepsilon \in (0, \varepsilon_0)$)
     and direct Rayleigh-quotient refutation:
     `Papers.arxiv_2511_14925.prop2_gaussian_kernel_integral_collapse` in
-    [`Papers/arxiv_2511_14925/Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean), and
+    [`Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean)
+    ([`Papers/arxiv_2511_14925/Counterexamples.lean`](Papers/arxiv_2511_14925/Counterexamples.lean)), and
     `Papers.arxiv_2511_14925.prop2_gaussian_kernel_l2_operator_collapse` and
     `Papers.arxiv_2511_14925.prop2_adaptive_eig_counterexample` in
-    [`Papers/arxiv_2511_14925/IntegralOperatorCounterexample.lean`](Papers/arxiv_2511_14925/IntegralOperatorCounterexample.lean).
+    [`IntegralOperatorCounterexample.lean`](Papers/arxiv_2511_14925/IntegralOperatorCounterexample.lean)
+    ([`Papers/arxiv_2511_14925/IntegralOperatorCounterexample.lean`](Papers/arxiv_2511_14925/IntegralOperatorCounterexample.lean)).
+  - Dependent downstream claim omitted (depends on Proposition 2): Eq. `(2.22)` (`main.tex:412-420`)
+    for the literal composed kernel $K_\varepsilon(x, x') = K(\phi_\varepsilon(x), \phi_\varepsilon(x'))$
+    on continuous $L^2(\mu)$ (repaired replacements proved in
+    [`NTKSemigroup.lean`](Papers/arxiv_2511_14925/NTKSemigroup.lean) and
+    [`NTKConvergence.lean`](Papers/arxiv_2511_14925/NTKConvergence.lean)).
   - Repaired finite-sample and additive-channel theorems:
     1. On any finite empirical sample of $N \ge 2$ pairwise distinct points $x_1, \dots, x_N$
        (equivalently, uniform empirical measure on distinct collocation points) with $\lim_{r\to\infty}\kappa(r)=0$

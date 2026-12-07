@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Albertson and Sigma Indices of Balanced and General Caterpillar Trees
 
-Formalization of Sections 3 and 4 of Hamoud and Kornosov (`arXiv:2506.08213v1`), evaluating the
+Formalization of Sections 3 and 4 of Hamoud and Kornosov (`arXiv:2506.08213v3`), evaluating the
 Albertson irregularity index $\mathrm{irr}$ and the $\sigma$-irregularity index $\sigma$
 on balanced caterpillars $C(n, m)$ (`SimpleGraph.caterpillarGraph (fun _ : Fin n ↦ m)`) and
 general caterpillars with prescribed spine degree sequence $(d_1, \dots, d_n)$.
@@ -86,7 +86,7 @@ general caterpillars with prescribed spine degree sequence $(d_1, \dots, d_n)$.
 ## Source correspondence
 
 Corresponds to Sections 3 and 4 of `main.tex`
-(`arXiv:2506.08213v1`):
+(`arXiv:2506.08213v3`):
 - Proposition 3.1: `albertsonIndex_balancedCaterpillar_one`,
   `albertsonIrregularity_balancedCaterpillar_one`,
   `albertsonIndex_balancedCaterpillar_one_formula`, `albertsonIndex_balancedCaterpillar_two`,

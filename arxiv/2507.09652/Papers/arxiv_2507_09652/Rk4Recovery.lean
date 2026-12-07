@@ -22,7 +22,7 @@ Synthesis module connecting the symbolic fourth-order Runge--Kutta ($\mathsf{RK4
 polynomial propagator and Fibonacci degree theorems (`PolyOde.lean`) with the ordinary least
 squares (OLS) polynomial propagator estimator (`Propagator.lean`), full/diagonal data
 normalizations (`Normalization.lean`), benchmark vector fields (`DynamicalSystems.lean`), and Valid
-Prediction Time ($\mathsf{VPT}_\varepsilon$, `Setup.lean`) for `arXiv:2507.09652v1`
+Prediction Time ($\mathsf{VPT}_\varepsilon$, `Setup.lean`) for `arXiv:2507.09652v2`
 (*"Machine-Precision Prediction of Low-Dimensional Chaotic Systems from Noise-Free Data"* by
 Christof Schötz and Niklas Boers), proved under standard Lean axioms.
 
@@ -52,7 +52,7 @@ Christof Schötz and Niklas Boers), proved under standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2507.09652v1` (`sec_results.tex`, Section 3.2, and `sec_app_polyode.tex`):
+- `arXiv:2507.09652v2` (`sec_results.tex`, Section 3.2, and `sec_app_polyode.tex`):
   - When the observation step equals the solver step ($\Delta t = \Delta t_0$, $k = 1$), one
     $\mathsf{RK4}$ step of Lorenz-63 is an exact degree-$8$ polynomial propagator ($F_6 = 8$), so
     OLS polynomial regression of degree $p \ge 8$ (in particular $p = 8$) with invertible design
@@ -65,7 +65,7 @@ Christof Schötz and Niklas Boers), proved under standard Lean axioms.
     55$), no polynomial propagator of degree $p \le 16$ can replicate the $k$-step $\mathsf{RK4}$
     map across $\mathbb{R}^3$: `estimatedPropagator_ne_rk4_lorenz63_of_lt_fib`,
     `estimatedPropagator_olsCoefficients_ne_rk4_standardLorenz63`.
-- `arXiv:2507.09652v1` (`sec_setup.tex`, `\label{sec:setup}` and `sec_conclusion.tex`):
+- `arXiv:2507.09652v2` (`sec_setup.tex`, `\label{sec:setup}` and `sec_conclusion.tex`):
   - Polynomial representation of Lorenz-63 and Lorenz-96 dynamics versus non-polynomiality of
     Thomas' cyclically symmetric attractor across all polynomial feature degrees:
     `evalPolyMap_lorenz63MvPoly`, `evalPolyMap_lorenz96MvPoly`,

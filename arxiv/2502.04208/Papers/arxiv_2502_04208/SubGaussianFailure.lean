@@ -32,7 +32,7 @@ import TauCeti.Probability.Moments.Azuma
 /-!
 # Counterexample to Sub-Gaussian Extension: Rademacher Failure of the Sequential `t`-Test
 
-This module formalizes Section 5 ("No Free For All") of Grünwald and Koolen (`arXiv:2502.04208v1`)
+This module formalizes Section 5 ("No Free For All") of Grünwald and Koolen (`arXiv:2502.04208v2`)
 under standard Lean axioms:
 
 1. **Rademacher i.i.d. process and conditional sub-Gaussianity**: `rademacherSeqMeasure` on
@@ -75,7 +75,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Section 5):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Section 5):
 * Rademacher i.i.d. zero-mean conditional sub-Gaussian model: `rademacherSeqMeasure`,
   `hasSubgaussianMGF_rademacherCoord`, `hasCondSubgaussianMGF_rademacherCoord`.
 * Likelihood ratio `M_n^δ`: `scaleInvPsi`, `tTestLikRatio`,
@@ -89,7 +89,7 @@ From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Section 5):
 
 ## Formalization notes
 
-In Section 5 of `arXiv:2502.04208v1`, the `t`-test likelihood ratio `M_n^δ` from Equation
+In Section 5 of `arXiv:2502.04208v2`, the `t`-test likelihood ratio `M_n^δ` from Equation
 (`\label{eq:t-test}`), `f_{T(n-1, √n δ)}(t_n(U^n)) / f_{T(n-1, 0)}(t_n(U^n))`, is evaluated under
 discrete i.i.d. Rademacher `±1` data `Y_i`. On the constant event `Y_0 = ... = Y_{n-1}` (either
 all `+1` or all `-1`, probability `2 ^ (1 - n) > 0`), the sample standard deviation denominator

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Steven Bleiler, Shanyan Chen, Emma O'Neil,
    J. Eliot Reich, Julia Rezvani, Elijah Whitham-Powell, Ali Al-Bayaty, Jerzy Jegier, Sonia
    Yang, Marek Perkowski, "Visualizing the state space and transformations of higher order
-   quantum logics via toric geometry", arXiv:2510.01455 (v1), https://arxiv.org/abs/2510.01455v1.
+   quantum logics via toric geometry", arXiv:2510.01455 (v3), https://arxiv.org/abs/2510.01455v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes universal gate sets for permutative ternary quantum logic, two-qutrit controlled gates
 and multiplexers, Muthukrishnan–Stroud synthesis, and ternary SWAP and phased SWAP circuits from
-Sections 1.3.2, 2.1, and 2.3 of Bleiler et al. (`arXiv:2510.01455v1`), under standard Lean axioms.
+Sections 1.3.2, 2.1, and 2.3 of Bleiler et al. (`arXiv:2510.01455v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -56,7 +56,7 @@ Sections 1.3.2, 2.1, and 2.3 of Bleiler et al. (`arXiv:2510.01455v1`), under sta
 
 ## Source correspondence
 
-* Section 1.3.2 (`\label{sec:ternaryquantumlogictransforms}`, `manuscript.tex`, lines 609–612):
+* Section 1.3.2 (`manuscript.tex`, lines 609–612):
   `controlledChZ3Subgroup`, `onFirstWire_permUnitary_mem_controlledChZ3Subgroup`,
   `onSecondWire_permUnitary_mem_controlledChZ3Subgroup`,
   `controlledFirstHom_permUnitary_mem_controlledChZ3Subgroup`,
@@ -77,7 +77,7 @@ Sections 1.3.2, 2.1, and 2.3 of Bleiler et al. (`arXiv:2510.01455v1`), under sta
 
 ## Formalization Notes
 
-* In Section 2.1 (`manuscript.tex`, lines 663–666, `arXiv:2510.01455v1`), the theorem reads "The
+* In Section 2.1 (`manuscript.tex`, lines 663–666, `arXiv:2510.01455v3`), the theorem reads "The
   gate set `{CH, Z₃}` forms a universal generating set for permutative ternary quantum circuits",
   while its proof (lines 668–720) synthesizes the six single-qutrit permutations in `S₃`. On two
   qutrits, local single-wire `CH` and `Z₃` gates stay inside `U(3) ⊗ U(3)`
@@ -86,7 +86,7 @@ Sections 1.3.2, 2.1, and 2.3 of Bleiler et al. (`arXiv:2510.01455v1`), under sta
   (`ternarySwapUnitary_notMem_localChZ3Subgroup`). Adjoining `CZ₃` synthesizes `⊕₃`
   (`feynmanGaloisUnitary_mem_chZ3Cz3Subgroup`), and adjoining controlled `CH` and `Z₃` synthesizes
   all `21` Muthukrishnan–Stroud gates plus `SWAP` (`ternarySwapUnitary_mem_controlledChZ3Subgroup`).
-* In Section 2.1 (`manuscript.tex`, lines 722–723, `arXiv:2510.01455v1`), `{CH, SB}`, `{CH, SB†}`,
+* In Section 2.1 (`manuscript.tex`, lines 722–723, `arXiv:2510.01455v3`), `{CH, SB}`, `{CH, SB†}`,
   and `{CH₃, SB}` generate all six single-qutrit permutations, whereas `{CH₂, SB}` commutes with
   `P_{(02)}` (`commutes_swap02_of_mem_closure_ch2_sb`) and omits `P_{(01)}`
   (`permUnitary_swap01_notMem_closure_ch2_sb`); pairing `CH₂` with
@@ -1020,8 +1020,8 @@ def swapMux3 : Matrix.unitaryGroup (Fin 3 × Fin 3) ℂ :=
   muxFirst (permUnitary (Equiv.swap 0 2)) (permUnitary (Equiv.swap 1 2))
     (permUnitary (Equiv.swap 0 1))
 
-/-- Wire-`A` logical table `W(a, b) = a` after the first multiplexer of ternary `SWAP`. -/
-def swapTableW (a _b : Fin 3) : Fin 3 := a
+/-- Wire-`B` logical table `W(a, b) = b` before the first multiplexer of ternary `SWAP`. -/
+def swapTableW (_a b : Fin 3) : Fin 3 := b
 /-- Wire-`B` logical table `X(a, b) = b + 2 - a` after the first multiplexer of ternary `SWAP`. -/
 def swapTableX (a b : Fin 3) : Fin 3 := b + 2 - a
 /-- Wire-`A` logical table `Y(a, b) = b` after the second multiplexer of ternary `SWAP`. -/
@@ -1031,17 +1031,18 @@ def swapTableZ (a _b : Fin 3) : Fin 3 := a
 
 /-- Explicit `3 × 3` truth-table entries of `W, X, Y, Z`, including `X(1, 2) = 0`. -/
 theorem swapTables_explicit :
-    Matrix.of swapTableW = Matrix.of ![![0, 0, 0], ![1, 1, 1], ![2, 2, 2]] ∧
+    Matrix.of swapTableW = Matrix.of ![![0, 1, 2], ![0, 1, 2], ![0, 1, 2]] ∧
     Matrix.of swapTableX = Matrix.of ![![2, 0, 1], ![1, 2, 0], ![0, 1, 2]] ∧
     Matrix.of swapTableY = Matrix.of ![![0, 1, 2], ![0, 1, 2], ![0, 1, 2]] ∧
     Matrix.of swapTableZ = Matrix.of ![![0, 0, 0], ![1, 1, 1], ![2, 2, 2]] ∧
     swapTableX 1 2 = 0 := by
   refine ⟨?_, ?_, ?_, ?_, rfl⟩ <;> (ext a b; fin_cases a <;> fin_cases b <;> rfl)
 
-/-- State at `(W, X)` after applying `swapMux1` to `|a, b⟩`. -/
+/-- State `(a, X(a, b))` after applying `swapMux1` to `|a, b⟩` (where wire `B` enters at
+`W(a, b) = b`). -/
 theorem swapMux1_mulVec_basisVec2 (a b : Fin 3) :
     (swapMux1 : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ) *ᵥ basisVec2 a b =
-      basisVec2 (swapTableW a b) (swapTableX a b) := by
+      basisVec2 a (swapTableX a b) := by
   rw [swapMux1, ← permUnitary_one, muxFirst_permUnitary_mulVec_basisVec2]
   refine congrArg (basisVec2 a) ?_
   rw [shiftPlus1Perm_def, shiftMinus1Perm_def, swapTableX]; revert a b; decide
@@ -1054,7 +1055,7 @@ theorem swapMux2_mul_swapMux1_mulVec_basisVec2 (a b : Fin 3) :
   rw [Matrix.UnitaryGroup.mul_val, ← Matrix.mulVec_mulVec, swapMux1_mulVec_basisVec2,
     swapMux2, ← permUnitary_one, muxSecond_permUnitary_mulVec_basisVec2]
   refine congrArg (fun y ↦ basisVec2 y (swapTableX a b)) ?_
-  rw [shiftPlus1Perm_def, shiftMinus1Perm_def, swapTableW, swapTableX, swapTableY]
+  rw [shiftPlus1Perm_def, shiftMinus1Perm_def, swapTableX, swapTableY]
   revert a b; decide
 
 /-- State at `(Y, Z)` after applying `swapMux3 * swapMux2 * swapMux1` to `|a, b⟩`. -/

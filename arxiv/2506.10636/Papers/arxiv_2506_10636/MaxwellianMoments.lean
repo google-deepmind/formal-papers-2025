@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Chen, Giacomo Dimarco, Lorenzo
    Pareschi, "Structure and asymptotic preserving deep neural surrogates for uncertainty
-   quantification in multiscale kinetic equations", arXiv:2506.10636,
+   quantification in multiscale kinetic equations", arXiv:2506.10636 (v2),
    https://arxiv.org/abs/2506.10636. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ third-order velocity fluxes, kinetic-thermal energy and pressure identities, and
 2nd, and 3rd Gaussian velocity moment integrals of the local Maxwellian `bgkLocalMaxwellian` from
 Section 1 of Wei Chen, Giacomo Dimarco, and Lorenzo Pareschi, *Structure and asymptotic preserving
 deep neural surrogates for uncertainty quantification in multiscale kinetic equations*
-(`arXiv:2506.10636`).
+(`arXiv:2506.10636v2`).
 
 ## Main declarations
 

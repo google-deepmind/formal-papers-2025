@@ -29,8 +29,8 @@ standard Lean axioms.
 
 ## Source correspondence
 
-- `arXiv:2509.12220` (`2026-03-13` revision): Appendix F (`\label{sec:datagen-vp}`) and
-  Appendix G (`\label{sec:ions}`).
+- `arXiv:2509.12220` (`2026-03-13` revision): Appendix F (`main.tex:3245--3315`) and
+  Appendix G (`main.tex:3350--3368`).
 -/
 
 public section

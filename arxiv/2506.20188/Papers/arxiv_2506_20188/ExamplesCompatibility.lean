@@ -16,24 +16,31 @@ public import Papers.arxiv_2506_20188.ExamplesAssumptions
 /-!
 # Orientation Invariance of `RT_1` and Incompatibility of `RT_1` with Vector `CR_1`
 
-This module formalizes two symmetry and compatibility results on `triangleCell` under standard
-Lean axioms: `rt1PointElement` satisfies cell-preserving orientation invariance
-`SatisfiesOrientationInvariance` under `contravariantPiolaEuclidean`, whereas `rt1PointElement`
-and `vecCR1TriangleElement` are incompatible (`¬ AreCompatibleElements`) along edges under
-`contravariantPiolaEuclidean` and sub-entity dimension matching.
+This module formalizes symmetry, equivalence, and compatibility results on `triangleCell` under
+standard Lean axioms: `rt1PointElement` satisfies `SatisfiesCellOrientationInvariance` (while
+refuting ambient-unconstrained `SatisfiesOrientationInvariance`) under
+`contravariantPiolaEuclidean`, `rt1PointElement` and `rt1IntegralElement` have equivalent edge
+functional sets (`AreEquivalentFunctionalSets`) despite differing uncontrolled tangential traces,
+and `rt1PointElement` and `vecCR1TriangleElement` are incompatible (`¬ AreCompatibleElements`)
+along edges under `contravariantPiolaEuclidean` and sub-entity dimension matching.
 
 ## Main declarations
 
 * `Papers.arxiv_2506_20188.contravariantPiolaEuclidean_mem_rt1TriangleSpace`
 * `Papers.arxiv_2506_20188.satisfiesOrientationInvariance_rt1Point`
+* `Papers.arxiv_2506_20188.not_satisfiesOrientationInvariance_rt1Point`
+* `Papers.arxiv_2506_20188.areEquivalentFunctionalSets_rt1Point_rt1Integral_e2`
 * `Papers.arxiv_2506_20188.not_areCompatibleElements_rt1Point_vecCR1`
 
 ## Source correspondence
 
 * `main.tex` (`arXiv:2506.20188`):
-  *  (lines 523–539): `contravariantPiolaEuclidean_mem_rt1TriangleSpace`,
-    `satisfiesOrientationInvariance_rt1Point`.
-  *  (lines 898–907):
+  * Assumption 2 (orientation invariance, lines 523–539):
+    `contravariantPiolaEuclidean_mem_rt1TriangleSpace`, `satisfiesOrientationInvariance_rt1Point`,
+    `not_satisfiesOrientationInvariance_rt1Point`.
+  * Definition 5 (equivalent sets of functionals, lines 433–442):
+    `areEquivalentFunctionalSets_rt1Point_rt1Integral_e2`.
+  * Definition 7 (compatible elements, lines 898–907):
     `not_areCompatibleElements_rt1Point_vecCR1`.
 
 ## Formalization Notes
@@ -543,8 +550,8 @@ private lemma contravariantPiolaEuclidean_comp_symm
 /-- The point-evaluation degree-1 Raviart–Thomas element `rt1PointElement` satisfies
 cell-preserving orientation invariance under `contravariantPiolaEuclidean`. -/
 theorem satisfiesOrientationInvariance_rt1Point :
-    SatisfiesOrientationInvariance rt1PointElement contravariantPiolaEuclidean := by
-  rw [satisfiesOrientationInvariance_def]
+    SatisfiesCellOrientationInvariance rt1PointElement contravariantPiolaEuclidean := by
+  rw [satisfiesCellOrientationInvariance_def]
   change ∀ (e : triangleCell.Entity) (g : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ)),
     g '' refTriangle = refTriangle → g '' triangleCell.entitySet e = triangleCell.entitySet e →
     Submodule.span ℝ (Set.range fun j : rt1PointDual.entityDofIndices e ↦
@@ -576,6 +583,178 @@ theorem satisfiesOrientationInvariance_rt1Point :
     rw [Set.range_comp', ← Submodule.map_span]
     exact Submodule.mem_map_of_mem (contravariantPiolaEuclidean_rt1_basisFun_mem e g.symm
       (image_symm_of_image_eq href) (image_symm_of_image_eq hg) j)
+
+private def rt1PointBasis4 : (Fin 2 → ℝ) → EuclideanSpace ℝ (Fin 2) :=
+  fun x ↦ vec2 (2 * x 0 - 3 * x 0 ^ 2 - 3 * x 0 * x 1)
+    (-2 + 3 * x 0 + 5 * x 1 - 3 * x 0 * x 1 - 3 * x 1 ^ 2)
+
+private def rt1PointBasis5 : (Fin 2 → ℝ) → EuclideanSpace ℝ (Fin 2) :=
+  fun x ↦ vec2 (-x 0 + 3 * x 0 ^ 2) (1 - 3 * x 0 - x 1 + 3 * x 0 * x 1)
+
+private lemma rt1PointBasis4_mem : rt1PointBasis4 ∈ rt1TriangleSpace := by
+  have h : rt1PointBasis4 = (2 : ℝ) • rt1Gen 1 + (-2 : ℝ) • rt1Gen 3 + (3 : ℝ) • rt1Gen 4 +
+      (5 : ℝ) • rt1Gen 5 + (-3 : ℝ) • rt1Gen 6 + (-3 : ℝ) • rt1Gen 7 := by
+    ext x c
+    fin_cases c <;>
+      simp [rt1PointBasis4, rt1Gen_1, rt1Gen_3, rt1Gen_4, rt1Gen_5, rt1Gen_6, rt1Gen_7] <;>
+      ring
+  rw [h]
+  refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
+    (Submodule.add_mem _ (Submodule.add_mem _ ?_ ?_) ?_) ?_) ?_) ?_
+  all_goals exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
+
+private lemma rt1PointBasis5_mem : rt1PointBasis5 ∈ rt1TriangleSpace := by
+  have h : rt1PointBasis5 = (-1 : ℝ) • rt1Gen 1 + (1 : ℝ) • rt1Gen 3 + (-3 : ℝ) • rt1Gen 4 +
+      (-1 : ℝ) • rt1Gen 5 + (3 : ℝ) • rt1Gen 6 := by
+    ext x c
+    fin_cases c <;>
+      simp [rt1PointBasis5, rt1Gen_1, rt1Gen_3, rt1Gen_4, rt1Gen_5, rt1Gen_6];
+      ring
+  rw [h]
+  refine Submodule.add_mem _ (Submodule.add_mem _ (Submodule.add_mem _
+    (Submodule.add_mem _ ?_ ?_) ?_) ?_) ?_
+  all_goals exact Submodule.smul_mem _ _ (Submodule.subset_span ⟨_, rfl⟩)
+
+private lemma rt1Point_basisFun_4_eq :
+    (rt1PointDual.basisFun (Fin.cast rt1PointDual_dim.symm 4)).1 = rt1PointBasis4 := by
+  have heq : rt1PointDual.basisFun (Fin.cast rt1PointDual_dim.symm 4) =
+      ⟨rt1PointBasis4, rt1PointBasis4_mem⟩ := by
+    apply rt1PointDual.evalEquiv.injective; ext i
+    rw [CiarletDualBasis.evalEquiv_apply, CiarletDualBasis.evalEquiv_apply,
+      rt1PointDual.dofs_basisFun, rt1PointDual_dofs_apply]
+    obtain ⟨y, hy⟩ : ∃ y : Fin 8, Fin.cast rt1PointDual_dim i = y := ⟨_, rfl⟩
+    have hi : i = Fin.cast rt1PointDual_dim.symm y := by rw [← hy, Fin.cast_cast, Fin.cast_eq_self]
+    rw [hy, hi]
+    fin_cases y <;>
+      simp [rt1PointDofFun_0, rt1PointDofFun_1, rt1PointDofFun_2, rt1PointDofFun_3,
+        rt1PointDofFun_4, rt1PointDofFun_5, rt1PointDofFun_6, rt1PointDofFun_7,
+        mkDotDof_apply, rt1PointBasis4] <;> norm_num
+  exact congrArg Subtype.val heq
+
+private lemma rt1Point_basisFun_5_eq :
+    (rt1PointDual.basisFun (Fin.cast rt1PointDual_dim.symm 5)).1 = rt1PointBasis5 := by
+  have heq : rt1PointDual.basisFun (Fin.cast rt1PointDual_dim.symm 5) =
+      ⟨rt1PointBasis5, rt1PointBasis5_mem⟩ := by
+    apply rt1PointDual.evalEquiv.injective; ext i
+    rw [CiarletDualBasis.evalEquiv_apply, CiarletDualBasis.evalEquiv_apply,
+      rt1PointDual.dofs_basisFun, rt1PointDual_dofs_apply]
+    obtain ⟨y, hy⟩ : ∃ y : Fin 8, Fin.cast rt1PointDual_dim i = y := ⟨_, rfl⟩
+    have hi : i = Fin.cast rt1PointDual_dim.symm y := by rw [← hy, Fin.cast_cast, Fin.cast_eq_self]
+    rw [hy, hi]
+    fin_cases y <;>
+      simp [rt1PointDofFun_0, rt1PointDofFun_1, rt1PointDofFun_2, rt1PointDofFun_3,
+        rt1PointDofFun_4, rt1PointDofFun_5, rt1PointDofFun_6, rt1PointDofFun_7,
+        mkDotDof_apply, rt1PointBasis5] <;> norm_num
+  exact congrArg Subtype.val heq
+
+private lemma rt1_e2_basis_vanish_endpoints
+    (m : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity)) :
+    (rt1PointDual.basisFun m.1).1 ![0, 0] 0 = 0 ∧
+      ((rt1PointDual.basisFun m.1).1 ![1, 0] 0 +
+        (rt1PointDual.basisFun m.1).1 ![1, 0] 1 = 0) := by
+  have h1 := rt1_edge_normal_eq_zero 1 (rt1PointDual.basisFun m.1).2
+    (rt1Point_dof_basisFun_eq_zero m (by decide)) (rt1Point_dof_basisFun_eq_zero m (by decide))
+    ![0, 0] (mem_triangleEntitySet_e1.mpr (by norm_num))
+  have h0 := rt1_edge_normal_eq_zero 0 (rt1PointDual.basisFun m.1).2
+    (rt1Point_dof_basisFun_eq_zero m (by decide)) (rt1Point_dof_basisFun_eq_zero m (by decide))
+    ![1, 0] (mem_triangleEntitySet_e0.mpr (by norm_num))
+  simp only [triEdgeN, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
+    Matrix.cons_val_one] at h1 h0; exact ⟨by linarith, by linarith⟩
+
+private def e2ReflectAffine : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ) where
+  toFun x := ![1 - x 0, x 1]
+  invFun x := ![1 - x 0, x 1]
+  left_inv x := by ext i; fin_cases i <;> simp
+  right_inv x := by ext i; fin_cases i <;> simp
+  linear :=
+    { toFun := fun v ↦ ![-v 0, v 1]
+      map_add' := fun _ _ ↦ by ext i; fin_cases i <;> simp; ring
+      map_smul' := fun _ _ ↦ by ext i; fin_cases i <;> simp
+      invFun := fun v ↦ ![-v 0, v 1]
+      left_inv := fun _ ↦ by ext i; fin_cases i <;> simp
+      right_inv := fun _ ↦ by ext i; fin_cases i <;> simp }
+  map_vadd' p v := by ext i; fin_cases i <;> simp [vadd_eq_add]; ring
+
+/-- Unconstrained ambient orientation invariance `SatisfiesOrientationInvariance` fails for
+`rt1PointElement` under `contravariantPiolaEuclidean`, because an edge reflection such as
+`(x, y) ↦ (1 - x, y)` that does not preserve `refTriangle` changes the uncontrolled tangential
+component of edge basis functions. -/
+theorem not_satisfiesOrientationInvariance_rt1Point :
+    ¬ SatisfiesOrientationInvariance rt1PointElement contravariantPiolaEuclidean := by
+  intro h
+  have hg : e2ReflectAffine '' triangleCell.entitySet (.e2 : triangleCell.Entity) =
+      triangleCell.entitySet (.e2 : triangleCell.Entity) := by
+    ext y; constructor
+    · rintro ⟨x, hx, rfl⟩
+      simp only [triangleCell_entitySet, mem_triangleEntitySet_e2] at hx ⊢
+      exact ⟨by simp [e2ReflectAffine]; linarith, by simp [e2ReflectAffine]; linarith,
+        by simp [e2ReflectAffine, hx.2.2]⟩
+    · intro hy
+      refine ⟨e2ReflectAffine.symm y, ?_, e2ReflectAffine.apply_symm_apply y⟩
+      have hsymm_eq : e2ReflectAffine.symm y = ![1 - y 0, y 1] := rfl
+      simp only [triangleCell_entitySet, mem_triangleEntitySet_e2] at hy ⊢
+      rw [hsymm_eq]
+      exact ⟨by simp; linarith, by simp; linarith, by simp [hy.2.2]⟩
+  have hspan := h (.e2 : triangleCell.Entity) e2ReflectAffine hg
+  change Submodule.span ℝ
+      (Set.range fun j : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity) ↦
+        (triangleCell.entitySet (.e2 : triangleCell.Entity)).domRestrict
+          (contravariantPiolaEuclidean e2ReflectAffine (rt1PointDual.basisFun j.1).1)) =
+    Submodule.span ℝ
+      (Set.range fun j : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity) ↦
+        (triangleCell.entitySet (.e2 : triangleCell.Entity)).domRestrict
+          (rt1PointDual.basisFun j.1).1) at hspan
+  let idx4 : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity) :=
+    ⟨Fin.cast rt1PointDual_dim.symm 4,
+      (CiarletDualBasis.mem_entityDofIndices_iff _).mpr rfl⟩
+  have hmem : (triangleCell.entitySet (.e2 : triangleCell.Entity)).domRestrict
+      (contravariantPiolaEuclidean e2ReflectAffine (rt1PointDual.basisFun idx4.1).1) ∈
+      Submodule.span ℝ
+        (Set.range fun j : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity) ↦
+          (triangleCell.entitySet (.e2 : triangleCell.Entity)).domRestrict
+            (rt1PointDual.basisFun j.1).1) := by
+    rw [← hspan]
+    exact Submodule.subset_span ⟨idx4, rfl⟩
+  have hzero : ∀ f ∈ Submodule.span ℝ
+      (Set.range fun j : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity) ↦
+        (triangleCell.entitySet (.e2 : triangleCell.Entity)).domRestrict
+          (rt1PointDual.basisFun j.1).1),
+      f ⟨![0, 0], mem_triangleEntitySet_e2.mpr (by norm_num)⟩ 0 = 0 := by
+    intro f hf
+    refine Submodule.span_induction ?_ rfl
+      (fun _ _ _ _ h₁ h₂ ↦ by
+        simp only [Pi.add_apply, WithLp.ofLp_add, h₁, h₂, add_zero])
+      (fun _ _ _ h₁ ↦ by
+        simp only [Pi.smul_apply, WithLp.ofLp_smul, smul_eq_mul, h₁, mul_zero]) hf
+    rintro _ ⟨j, rfl⟩
+    exact (rt1_e2_basis_vanish_endpoints j).1
+  have h0 := hzero _ hmem
+  have hdet : (LinearMap.toMatrix' e2ReflectAffine.linear.toLinearMap).det = -1 := by
+    rw [Matrix.det_fin_two]
+    simp [e2ReflectAffine, LinearMap.toMatrix'_apply]
+  have hsymm0 : e2ReflectAffine.symm ![0, 0] = ![1, 0] :=
+    e2ReflectAffine.symm_apply_eq.mpr (by ext i; fin_cases i <;> simp [e2ReflectAffine])
+  have hlin : ∀ v : Fin 2 → ℝ, e2ReflectAffine.linear v = ![-v 0, v 1] := fun _ ↦ rfl
+  have hval : (triangleCell.entitySet (.e2 : triangleCell.Entity)).domRestrict
+      (contravariantPiolaEuclidean e2ReflectAffine (rt1PointDual.basisFun idx4.1).1)
+      ⟨![0, 0], mem_triangleEntitySet_e2.mpr (by norm_num)⟩ 0 = -1 := by
+    simp only [Set.domRestrict_apply, contravariantPiolaEuclidean_apply, hsymm0, hdet,
+      WithLp.ofLp_toLp, Pi.smul_apply, smul_eq_mul, idx4, rt1Point_basisFun_4_eq, rt1PointBasis4,
+      vec2_def, hlin]
+    norm_num
+  exact absurd (h0.symm.trans hval) (by norm_num)
+
+/-- Witness that `rt1PointElement` and `rt1IntegralElement` have equivalent functional sets on
+edge `e2` under `contravariantPiolaEuclidean` despite differing uncontrolled tangential traces. -/
+theorem areEquivalentFunctionalSets_rt1Point_rt1Integral_e2 :
+    AreEquivalentFunctionalSets rt1PointElement rt1IntegralElement contravariantPiolaEuclidean
+      .e2 .e2 := by
+  have hrefl : contravariantPiolaEuclidean (AffineEquiv.refl ℝ (Fin 2 → ℝ)) = LinearMap.id := by
+    ext v y c
+    simp [contravariantPiolaEuclidean_apply, Matrix.det_one]
+  exact areEquivalentFunctionalSets_of_areEquivalentSameEntity
+    rt1PointDual rt1IntegralDual contravariantPiolaEuclidean hrefl .e2
+    (isVariant_rt1_point_integral.2.2 .e2)
 
 end RaviartThomasOrientationInvariance
 
@@ -611,19 +790,63 @@ private lemma affine_e2_symm_origin {g : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → 
         ext i; rcases fin2_eq i with rfl | rfl <;> simp only [Pi.zero_apply] <;> linarith
       exact hε.ne' (congrFun (g.linear.injective (hu.trans (map_zero _).symm)) 0)
 
-private lemma rt1_e2_basis_vanish_endpoints
-    (m : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity)) :
-    (rt1PointDual.basisFun m.1).1 ![0, 0] 0 = 0 ∧
-      ((rt1PointDual.basisFun m.1).1 ![1, 0] 0 +
-        (rt1PointDual.basisFun m.1).1 ![1, 0] 1 = 0) := by
-  have h1 := rt1_edge_normal_eq_zero 1 (rt1PointDual.basisFun m.1).2
-    (rt1Point_dof_basisFun_eq_zero m (by decide)) (rt1Point_dof_basisFun_eq_zero m (by decide))
-    ![0, 0] (mem_triangleEntitySet_e1.mpr (by norm_num))
-  have h0 := rt1_edge_normal_eq_zero 0 (rt1PointDual.basisFun m.1).2
-    (rt1Point_dof_basisFun_eq_zero m (by decide)) (rt1Point_dof_basisFun_eq_zero m (by decide))
-    ![1, 0] (mem_triangleEntitySet_e0.mpr (by norm_num))
-  simp only [triEdgeN, dotProduct, Fin.sum_univ_two, Matrix.cons_val_zero,
-    Matrix.cons_val_one] at h1 h0; exact ⟨by linarith, by linarith⟩
+private lemma affine_e2_symm_one {g : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ)}
+    (hg : g '' triangleCell.entitySet (.e2 : triangleCell.Entity) =
+      triangleCell.entitySet (.e2 : triangleCell.Entity)) :
+    g.symm ![1, 0] = ![0, 0] ∨ g.symm ![1, 0] = ![1, 0] := by
+  have hsymm := image_symm_of_image_eq hg; set z := g.symm ![1, 0]
+  have hz : z ∈ triangleCell.entitySet (.e2 : triangleCell.Entity) :=
+    hsymm ▸ ⟨![1, 0], mem_triangleEntitySet_e2.mpr (by norm_num), rfl⟩
+  simp only [triangleCell_entitySet, mem_triangleEntitySet_e2] at hz
+  rcases hz with ⟨hz0, hz1, hzy⟩
+  by_cases h0 : z 0 = 0
+  · exact Or.inl (by ext i; fin_cases i <;> simp [h0, hzy])
+  · by_cases h1 : z 0 = 1
+    · exact Or.inr (by ext i; fin_cases i <;> simp [h1, hzy])
+    · exfalso; set ε := min (z 0) (1 - z 0)
+      have hε : 0 < ε :=
+        lt_min (lt_of_le_of_ne hz0 (Ne.symm h0)) (sub_pos.mpr (lt_of_le_of_ne (by linarith) h1))
+      have h1l := min_le_left (z 0) (1 - z 0); have h1r := min_le_right (z 0) (1 - z 0)
+      have hsg : (g.symm : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ)).symm = g := rfl
+      have hmid := affineEquiv_symm_mid (g := g.symm) (y := z) (w := ![ε, 0])
+        (by rw [hsg]; exact hg) rfl
+        (mem_triangleEntitySet_e2.mpr ⟨by simp; linarith, by simp; linarith, by simp [hzy]⟩)
+        (mem_triangleEntitySet_e2.mpr ⟨by simp; linarith, by simp; linarith, by simp [hzy]⟩)
+      simp only [hsg, mem_triangleEntitySet_e2, Pi.add_apply, Pi.sub_apply,
+        Matrix.cons_val_zero, Matrix.cons_val_one, zero_add, zero_sub] at hmid
+      have hu : g.linear ![ε, 0] = 0 := by
+        ext i; rcases fin2_eq i with rfl | rfl <;> simp only [Pi.zero_apply] <;> linarith
+      exact hε.ne' (congrFun (g.linear.injective (hu.trans (map_zero _).symm)) 0)
+
+private lemma affine_e2_symm_endpoints {g : (Fin 2 → ℝ) ≃ᵃ[ℝ] (Fin 2 → ℝ)}
+    (hg : g '' triangleCell.entitySet (.e2 : triangleCell.Entity) =
+      triangleCell.entitySet (.e2 : triangleCell.Entity)) :
+    ((g.symm ![0, 0] = ![0, 0] ∧ g.symm ![1, 0] = ![1, 0]) ∨
+      (g.symm ![0, 0] = ![1, 0] ∧ g.symm ![1, 0] = ![0, 0])) ∧
+      g.symm ![1 / 2, 0] = ![1 / 2, 0] := by
+  have hne : g.symm ![0, 0] ≠ g.symm ![1, 0] := fun h ↦ by
+    have h01 := congrFun (g.symm.injective h) 0
+    norm_num at h01
+  have hend : (g.symm ![0, 0] = ![0, 0] ∧ g.symm ![1, 0] = ![1, 0]) ∨
+      (g.symm ![0, 0] = ![1, 0] ∧ g.symm ![1, 0] = ![0, 0]) := by
+    rcases affine_e2_symm_origin hg with h0 | h0 <;> rcases affine_e2_symm_one hg with h1 | h1
+    · exact False.elim (hne (h0.trans h1.symm))
+    · exact Or.inl ⟨h0, h1⟩
+    · exact Or.inr ⟨h0, h1⟩
+    · exact False.elim (hne (h0.trans h1.symm))
+  have hmid_pt : (![1 / 2, 0] : Fin 2 → ℝ) =
+      AffineMap.lineMap ![0, 0] ![1, 0] (1 / 2 : ℝ) := by
+    ext i; fin_cases i <;> simp [AffineMap.lineMap_apply_module]
+  have hmid : g.symm ![1 / 2, 0] = ![1 / 2, 0] := by
+    rw [hmid_pt,
+      show g.symm (AffineMap.lineMap ![0, 0] ![1, 0] (1 / 2 : ℝ)) =
+        g.symm.toAffineMap (AffineMap.lineMap ![0, 0] ![1, 0] (1 / 2 : ℝ)) from rfl,
+      AffineMap.apply_lineMap]
+    dsimp only [AffineEquiv.coe_toAffineMap]
+    rcases hend with ⟨h0, h1⟩ | ⟨h0, h1⟩
+    · rw [h0, h1]
+    · rw [h0, h1]; ext i; fin_cases i <;> simp [AffineMap.lineMap_apply_module]; norm_num
+  exact ⟨hend, hmid⟩
 
 /-- Counterexample showing `rt1PointElement` (`H(div)`-conforming) and `vecCR1TriangleElement`
 (`H^1`-nonconforming vector element) are not compatible along edges under
@@ -633,65 +856,137 @@ theorem not_areCompatibleElements_rt1Point_vecCR1 :
       (fun e₁ e₂ ↦ triangleCell.entityDim e₁ = triangleCell.entityDim e₂) := by
   rw [areCompatibleElements_def]
   rintro ⟨_, hcomp⟩
-  obtain ⟨e₁, he₁⟩ : ∃ x : rt1PointElement.cell.Entity, x = .e2 := ⟨.e2, rfl⟩
-  obtain ⟨e₂, he₂⟩ : ∃ x : vecCR1TriangleElement.cell.Entity, x = .e2 := ⟨.e2, rfl⟩
-  have hnc₁ : ¬ rt1PointElement.cell.IsCell e₁ :=
-    (PolytopeCell.isCell_iff_entityDim_eq _ _).not.mpr (by rw [he₁]; decide)
-  have hnc₂ : ¬ vecCR1TriangleElement.cell.IsCell e₂ :=
-    (PolytopeCell.isCell_iff_entityDim_eq _ _).not.mpr (by rw [he₂]; decide)
+  have hnc₁ : ¬ rt1PointElement.cell.IsCell (.e2 : triangleCell.Entity) :=
+    (PolytopeCell.isCell_iff_entityDim_eq _ _).not.mpr (by decide)
+  have hnc₂ : ¬ vecCR1TriangleElement.cell.IsCell (.e2 : triangleCell.Entity) :=
+    (PolytopeCell.isCell_iff_entityDim_eq _ _).not.mpr (by decide)
   rcases (areEquivalentFunctionalSets_def rt1PointElement vecCR1TriangleElement
-      contravariantPiolaEuclidean e₁ e₂).mp
-      (hcomp rfl e₁ e₂ hnc₁ hnc₂ (by rw [he₁, he₂])) with ⟨eqv, g, M, hg, hEq⟩
-  let α₀ : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ :=
-    { toFun := fun v ↦ v 0, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
-  let α₁ : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ :=
-    { toFun := fun v ↦ v 0 + v 1,
-      map_add' := fun _ _ ↦ (by simp only [WithLp.ofLp_add, Pi.add_apply]; ring),
-      map_smul' := fun _ _ ↦
-        (by simp only [WithLp.ofLp_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]; ring) }
-  obtain ⟨α, hα1, hα0⟩ : ∃ α : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ, α (vec2 1 0) = 1 ∧
-      ∀ m : rt1PointDual.entityDofIndices (.e2 : triangleCell.Entity),
-        α ((rt1PointDual.basisFun m.1).1 (g.symm ![0, 0])) = 0 := by
-    rcases affine_e2_symm_origin (by rwa [he₁, he₂] at hg) with hz | hz
-    · exact ⟨α₀, rfl, fun m ↦ by rw [hz]; exact (rt1_e2_basis_vanish_endpoints m).1⟩
-    · exact ⟨α₁, by simp [α₁, vec2_def],
-        fun m ↦ by rw [hz]; exact (rt1_e2_basis_vanish_endpoints m).2⟩
-  let β : EuclideanSpace ℝ (Fin 2) →ₗ[ℝ] ℝ :=
-    { toFun := fun v ↦ α (WithLp.toLp 2 (g.linear.symm v.ofLp)),
-      map_add' := fun u v ↦ by simp [map_add], map_smul' := fun c u ↦ by simp [map_smul] }
-  have hβ_app : ∀ v, β v = α (WithLp.toLp 2 (g.linear.symm v.ofLp)) := fun _ ↦ rfl
-  have hβ_vecCR1 : ∀ k : vecCR1Dual.entityDofIndices (.e2 : triangleCell.Entity),
-      β ((vecCR1Dual.basisFun k.1).1 ![0, 0]) = 0 := fun k ↦ by
-    let k' : vecCR1TriangleElement.dual.entityDofIndices e₂ := ⟨k.1, by rw [he₂]; exact k.2⟩
-    have heq_j := hEq (eqv.symm k') (x := ![0, 0])
-      (by rw [he₂]; exact mem_triangleEntitySet_e2.mpr (by norm_num))
-    rw [Equiv.apply_symm_apply] at heq_j
-    change (contravariantPiolaEuclidean g (∑ m : rt1PointElement.dual.entityDofIndices e₁,
-        M (eqv.symm k') m • (rt1PointElement.dual.basisFun m.1).1)) ![0, 0] =
-      (vecCR1Dual.basisFun k.1).1 ![0, 0] at heq_j
-    rw [← heq_j, hβ_app, contravariantPiolaEuclidean_apply, WithLp.ofLp_toLp, map_smul,
-      LinearEquiv.symm_apply_apply, show WithLp.toLp 2
-        ((LinearMap.toMatrix' g.linear.toLinearMap).det⁻¹ •
-          ((∑ m : rt1PointElement.dual.entityDofIndices e₁,
-            M (eqv.symm k') m • (rt1PointElement.dual.basisFun m.1).1) (g.symm ![0, 0])).ofLp) =
-        (LinearMap.toMatrix' g.linear.toLinearMap).det⁻¹ •
-          ∑ m : rt1PointElement.dual.entityDofIndices e₁,
-            M (eqv.symm k') m • (rt1PointElement.dual.basisFun m.1).1 (g.symm ![0, 0]) by
-        ext c; simp, map_smul, map_sum]
-    refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun m _ ↦ ?_)
-    rw [map_smul, smul_eq_mul, mul_eq_zero]; right; exact hα0 ⟨m.1, by rw [← he₁]; exact m.2⟩
-  have hβ10 : β (vec2 1 0) = 0 := by
-    simpa [vecCR1_basisFun_eq, vecCR1Basis_4_apply] using
-      hβ_vecCR1 ⟨Fin.cast vecCR1Dual_dim.symm 4, vecCR1Dual_mem_entityDofIndices_e2 (.inl rfl)⟩
-  have hβ01 : β (vec2 0 1) = 0 := by
-    simpa [vecCR1_basisFun_eq, vecCR1Basis_5_apply] using
-      hβ_vecCR1 ⟨Fin.cast vecCR1Dual_dim.symm 5, vecCR1Dual_mem_entityDofIndices_e2 (.inr rfl)⟩
-  have hβ_zero : ∀ v : EuclideanSpace ℝ (Fin 2), β v = 0 := fun v ↦ by
-    have hv : v = v 0 • vec2 1 0 + v 1 • vec2 0 1 := by ext c; fin_cases c <;> simp [vec2_def]
-    rw [hv, map_add, map_smul, map_smul, hβ10, hβ01]; ring
-  have hgood : β (WithLp.toLp 2 (g.linear ![1, 0])) = 1 := by
-    rw [hβ_app, WithLp.ofLp_toLp, LinearEquiv.symm_apply_apply]; simpa [vec2_def] using hα1
-  linarith [hβ_zero (WithLp.toLp 2 (g.linear ![1, 0]))]
+      contravariantPiolaEuclidean (.e2 : triangleCell.Entity) (.e2 : triangleCell.Entity)).mp
+      (hcomp rfl (.e2 : triangleCell.Entity) (.e2 : triangleCell.Entity) hnc₁ hnc₂ rfl) with
+    ⟨eqv, g, M, ψ, hg, hEq, hkron⟩
+  change g '' triangleCell.entitySet (.e2 : triangleCell.Entity) =
+    triangleCell.entitySet (.e2 : triangleCell.Entity) at hg
+  obtain ⟨hend, hmid⟩ := affine_e2_symm_endpoints hg
+  let i4 : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity) :=
+    ⟨Fin.cast rt1PointDual_dim.symm 4, (CiarletDualBasis.mem_entityDofIndices_iff _).mpr rfl⟩
+  let i5 : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity) :=
+    ⟨Fin.cast rt1PointDual_dim.symm 5, (CiarletDualBasis.mem_entityDofIndices_iff _).mpr rfl⟩
+  have he2_eq : ∀ m : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+      m = i4 ∨ m = i5 := fun m ↦ by
+    have hm : rt1EntityOf (Fin.cast rt1PointDual_dim m.1) = .e2 :=
+      (CiarletDualBasis.mem_entityDofIndices_iff _).mp m.2
+    obtain ⟨y, hy⟩ : ∃ y : Fin 8, Fin.cast rt1PointDual_dim m.1 = y := ⟨_, rfl⟩
+    rw [hy] at hm
+    fin_cases y <;> try exact absurd hm (by decide)
+    · left; apply Subtype.ext; apply Fin.ext; simpa [i4] using congrArg Fin.val hy
+    · right; apply Subtype.ext; apply Fin.ext; simpa [i5] using congrArg Fin.val hy
+  have hi45 : i4 ≠ i5 := fun h ↦ by
+    have := congrArg (fun x : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity) ↦
+      x.1.1) h
+    simp [i4, i5] at this
+  have hsum_e2 : ∀ j : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+      (∑ m : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+        M j m • (rt1PointElement.dual.basisFun m.1).1) =
+      M j i4 • rt1PointBasis4 + M j i5 • rt1PointBasis5 := fun j ↦ by
+    have huniv :
+        (Finset.univ : Finset (rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity))) =
+          {i4, i5} := by
+      ext m; simp only [Finset.mem_univ, Finset.mem_insert, Finset.mem_singleton, true_iff]
+      exact he2_eq m
+    rw [huniv, Finset.sum_pair hi45]
+    change M j i4 • (rt1PointDual.basisFun i4.1).1 +
+      M j i5 • (rt1PointDual.basisFun i5.1).1 = _
+    rw [show i4.1 = Fin.cast rt1PointDual_dim.symm 4 from rfl,
+      show i5.1 = Fin.cast rt1PointDual_dim.symm 5 from rfl,
+      rt1Point_basisFun_4_eq, rt1Point_basisFun_5_eq]
+  have hM_eq : ∀ j : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+      M j i4 = M j i5 := fun j ↦ by
+    let v := ∑ m : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+      M j m • (rt1PointElement.dual.basisFun m.1).1
+    have h0 := hEq j (show (![0, 0] : Fin 2 → ℝ) ∈ triangleCell.entitySet .e2 from
+      mem_triangleEntitySet_e2.mpr (by norm_num))
+    have h12 := hEq j (show (![1 / 2, 0] : Fin 2 → ℝ) ∈ triangleCell.entitySet .e2 from
+      mem_triangleEntitySet_e2.mpr (by norm_num))
+    have h1 := hEq j (show (![1, 0] : Fin 2 → ℝ) ∈ triangleCell.entitySet .e2 from
+      mem_triangleEntitySet_e2.mpr (by norm_num))
+    have hpsi := vecCR1_e2_second_diff (ψ j).2
+    have hpush_diff : contravariantPiolaEuclidean g v ![0, 0] -
+        (2 : ℝ) • contravariantPiolaEuclidean g v ![1 / 2, 0] +
+        contravariantPiolaEuclidean g v ![1, 0] = 0 := by
+      rw [h0, h12, h1]; exact hpsi
+    have hdet : (LinearMap.toMatrix' g.linear.toLinearMap).det ≠ 0 := det_toMatrix'_linear_ne_zero g
+    have hlin_zero : g.linear ((v (g.symm ![0, 0]) - (2 : ℝ) • v (g.symm ![1 / 2, 0]) +
+        v (g.symm ![1, 0])).ofLp) = 0 := by
+      have hcon := congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦
+        (LinearMap.toMatrix' g.linear.toLinearMap).det • w.ofLp) hpush_diff
+      simp only [WithLp.ofLp_add, WithLp.ofLp_sub, WithLp.ofLp_smul, WithLp.ofLp_zero,
+        smul_zero, contravariantPiolaEuclidean_apply, smul_add, smul_sub,
+        smul_comm _ (2 : ℝ), smul_inv_smul₀ hdet] at hcon
+      simpa only [WithLp.ofLp_add, WithLp.ofLp_sub, WithLp.ofLp_smul, map_add, map_sub, map_smul]
+        using hcon
+    have hv_diff : v (g.symm ![0, 0]) - (2 : ℝ) • v (g.symm ![1 / 2, 0]) +
+        v (g.symm ![1, 0]) = 0 := by
+      ext c
+      exact congrFun (g.linear.injective (hlin_zero.trans (map_zero _).symm)) c
+    have hv_unrot : v ![0, 0] - (2 : ℝ) • v ![1 / 2, 0] + v ![1, 0] = 0 := by
+      rw [hmid] at hv_diff
+      rcases hend with ⟨hs0, hs1⟩ | ⟨hs0, hs1⟩
+      · rwa [hs0, hs1] at hv_diff
+      · rw [hs0, hs1] at hv_diff
+        simpa only [add_comm (v ![1, 0]), add_sub_assoc] using
+          (show v ![0, 0] - (2 : ℝ) • v ![1 / 2, 0] + v ![1, 0] =
+            v ![1, 0] - (2 : ℝ) • v ![1 / 2, 0] + v ![0, 0] by abel).trans hv_diff
+    have hc0 := congrArg (fun w : EuclideanSpace ℝ (Fin 2) ↦ w 0) hv_unrot
+    have hv_eq : v = M j i4 • rt1PointBasis4 + M j i5 • rt1PointBasis5 := hsum_e2 j
+    rw [hv_eq] at hc0
+    simp [rt1PointBasis4, rt1PointBasis5, vec2_def] at hc0
+    linarith
+  have hmid_collinear : ∀ j : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+      (ψ j).1 ![1 / 2, 0] =
+        M j i4 • contravariantPiolaEuclidean g (fun x ↦ vec2 (x 0) (-1)) ![1 / 2, 0] := by
+    intro j
+    have h12 : contravariantPiolaEuclidean g
+        (∑ m : rt1PointElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+          M j m • (rt1PointElement.dual.basisFun m.1).1) ![1 / 2, 0] = (ψ j).1 ![1 / 2, 0] :=
+      hEq j (show (![1 / 2, 0] : Fin 2 → ℝ) ∈ triangleCell.entitySet .e2 from
+        mem_triangleEntitySet_e2.mpr (by norm_num))
+    have hsum_mid : (M j i5 • rt1PointBasis4 + M j i5 • rt1PointBasis5) ![1 / 2, 0] =
+        M j i5 • vec2 (1 / 2 : ℝ) (-1) := by
+      ext k; fin_cases k <;> simp [rt1PointBasis4, rt1PointBasis5, vec2_def] <;> ring
+    have hvec_mid : (fun x : Fin 2 → ℝ ↦ vec2 (x 0) (-1)) ![1 / 2, 0] =
+        vec2 (1 / 2 : ℝ) (-1) := rfl
+    rw [← h12, hsum_e2 j, hM_eq j]
+    ext c
+    simp only [contravariantPiolaEuclidean_apply, hmid, hsum_mid, hvec_mid, WithLp.ofLp_smul,
+      map_smul, WithLp.ofLp_toLp, Pi.smul_apply, smul_eq_mul]
+    ring
+  let p : vecCR1TriangleElement.space := M i5 i4 • ψ i4 - M i4 i4 • ψ i5
+  have hp_mid : p.1 ![1 / 2, 0] = 0 := by
+    change M i5 i4 • (ψ i4).1 ![1 / 2, 0] - M i4 i4 • (ψ i5).1 ![1 / 2, 0] = 0
+    rw [hmid_collinear i4, hmid_collinear i5, smul_smul, smul_smul, mul_comm (M i5 i4) (M i4 i4),
+      sub_self]
+  have hp_dofs : ∀ k : vecCR1TriangleElement.dual.entityDofIndices (.e2 : triangleCell.Entity),
+      vecCR1TriangleElement.dual.dofs k.1 p = 0 :=
+    fun k ↦ vecCR1Dual_dofs_of_e2_midpoint_eq_zero p hp_mid k
+  have hp_eqv := hp_dofs (eqv i4)
+  have hlin : vecCR1TriangleElement.dual.dofs (eqv i4).1 p =
+      M i5 i4 * vecCR1TriangleElement.dual.dofs (eqv i4).1 (ψ i4) -
+        M i4 i4 * vecCR1TriangleElement.dual.dofs (eqv i4).1 (ψ i5) := by
+    simp [p, map_sub, map_smul, smul_eq_mul]
+  rw [hp_eqv, hkron i4 i4, hkron i4 i5] at hlin
+  have hM54 : M i5 i4 = 0 := by
+    split_ifs at hlin
+    · linarith
+    · exact absurd rfl ‹¬ i4 = i4›
+  have hpsi5_mid : (ψ i5).1 ![1 / 2, 0] = 0 := by
+    rw [hmid_collinear i5, hM54, zero_smul]
+  have hk_zero : vecCR1TriangleElement.dual.dofs (eqv i5).1 (ψ i5) = 0 :=
+    vecCR1Dual_dofs_of_e2_midpoint_eq_zero (ψ i5) hpsi5_mid (eqv i5)
+  have hk_one := hkron i5 i5
+  rw [hk_zero] at hk_one
+  split_ifs at hk_one
+  · norm_num at hk_one
+  · exact absurd rfl ‹¬ i5 = i5›
 
 end RT1VecCR1Incompatibility
 

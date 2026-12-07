@@ -1,12 +1,14 @@
 # Empirical Bayes Estimation for Lasso-Type Regularizers: Analysis of Automatic Relevance Determination
 
-Lean 4 formalization of Tsukasa Yoshida and Kazuho Watanabe, *Empirical Bayes Estimation for Lasso-Type Regularizers: Analysis of Automatic Relevance Determination* (`arXiv:2501.11280v2`, compiled source `main.tex`).
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Tsukasa Yoshida and Kazuho Watanabe, *Empirical Bayes Estimation for Lasso-Type Regularizers: Analysis of Automatic Relevance Determination* (`arXiv:2501.11280v4`, compiled source `main.tex`).
 
 All theorems, definitions, and counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2501_11280`, built on canonical Euclidean, matrix, measure-theoretic, quasiconvexity, and special-function carriers from `Mathlib`, `TauCeti`, and `PaperLib.Analysis.SpecialFunctions.ScaledErfc`.
 
 ## Formalization Notes
 
-Mathematical discrepancies identified in Tsukasa Yoshida and Kazuho Watanabe, *Empirical Bayes Estimation for Lasso-Type Regularizers: Analysis of Automatic Relevance Determination* (`arXiv:2501.11280v2`, compiled source `main.tex`), together with formal counterexamples in [`Errata.lean`](Papers/arxiv_2501_11280/Errata.lean) and [`ErrataMoments.lean`](Papers/arxiv_2501_11280/ErrataMoments.lean) and the sharp amended statements formalized in [`GeneralAsymptoticMoments.lean`](Papers/arxiv_2501_11280/GeneralAsymptoticMoments.lean), [`GeneralAsymptotic.lean`](Papers/arxiv_2501_11280/GeneralAsymptotic.lean), and [`GroupLassoDimThreeProfile.lean`](Papers/arxiv_2501_11280/GroupLassoDimThreeProfile.lean).
+Mathematical discrepancies identified in Tsukasa Yoshida and Kazuho Watanabe, *Empirical Bayes Estimation for Lasso-Type Regularizers: Analysis of Automatic Relevance Determination* (`arXiv:2501.11280v4`, compiled source `main.tex`), together with formal counterexamples in [`Errata.lean`](Papers/arxiv_2501_11280/Errata.lean) and [`ErrataMoments.lean`](Papers/arxiv_2501_11280/ErrataMoments.lean) and the sharp amended statements formalized in [`GeneralAsymptoticMoments.lean`](Papers/arxiv_2501_11280/GeneralAsymptoticMoments.lean), [`GeneralAsymptotic.lean`](Papers/arxiv_2501_11280/GeneralAsymptotic.lean), and [`GroupLassoDimThreeProfile.lean`](Papers/arxiv_2501_11280/GroupLassoDimThreeProfile.lean).
 
 ### 1. Theorem 2 (Eq. (16), lines 365–380): Boundary Cases `Φ = 0` and `‖Φᵀ y‖₂ = ‖Φ‖_F`
 
@@ -50,7 +52,7 @@ Mathematical discrepancies identified in Tsukasa Yoshida and Kazuho Watanabe, *E
 - **Title**: *Empirical Bayes Estimation for Lasso-Type Regularizers: Analysis of Automatic Relevance Determination*
 - **Author(s)**: Tsukasa Yoshida, Kazuho Watanabe
 - **Copyright**: Copyright © 2025 Tsukasa Yoshida, Kazuho Watanabe (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.11280v2 (`arXiv:2501.11280v2`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2501.11280v4 (`arXiv:2501.11280v4`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

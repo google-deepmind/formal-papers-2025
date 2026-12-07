@@ -1,14 +1,16 @@
-# Formalization of `arXiv:2501.14463v1`: *The automorphism group of a strongly irreducible subshift on a group*
+# Formalization of `arXiv:2501.14463v2`: *The automorphism group of a strongly irreducible subshift on a group*
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 This directory contains a Lean 4 formalization of the mathematical definitions, lemmas,
-propositions, theorems, corollaries, examples, and remarks of `arXiv:2501.14463v1`.
+propositions, theorems, corollaries, examples, and remarks of `arXiv:2501.14463v2`.
 
 ## Formalization Notes
 
-### Statement Discrepancies and Formalization Notes (`arXiv:2501.14463v1`)
+### Statement Discrepancies and Formalization Notes (`arXiv:2501.14463v2`)
 
 This section records statement discrepancies and proof-level formalization notes encountered when
-formalizing `main.tex` (`arXiv:2501.14463v1`). None of these items
+formalizing `main.tex` (`arXiv:2501.14463v2`). None of these items
 affect the validity of the five main theorems of the paper (`thm_ryan`,
 `thm_roots_of_shift_in_groups`, `thm_embedding_Z`, `thm_embedding_F2`, and `thm_markers`). Every
 counterexample and repaired theorem cited below is proved in `namespace Papers.arxiv_2501_14463`
@@ -191,7 +193,7 @@ under standard Lean axioms with zero `sorry`.
 - **Title**: *The automorphism group of a strongly irreducible subshift on a group*
 - **Author(s)**: Sebastián Barbieri, Nicanor Carrasco-Vargas, Paola Rivera-Burgos
 - **Copyright**: Copyright © 2025 Sebastián Barbieri, Nicanor Carrasco-Vargas, Paola Rivera-Burgos (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.14463 (`arXiv:2501.14463v1`); arXiv math.DS (2025)
+- **Source**: https://arxiv.org/abs/2501.14463 (`arXiv:2501.14463v2`); arXiv math.DS (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` (including `## Formalization Notes`) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

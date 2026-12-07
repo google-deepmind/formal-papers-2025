@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
+   Multi-Tier Products", arXiv:2501.18203v2, https://arxiv.org/abs/2501.18203v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -40,7 +40,7 @@ import Mathlib.Tactic.Ring
 /-!
 # $\mathrm{NP}$-Hardness of the Reduced Assortment Problem (`CAP`)
 
-Formalizes Proposition 1 and Appendix C (`IISE-Trans.tex`, `arXiv:2501.18203v1`) under standard
+Formalizes Proposition 1 and Appendix C (`IISE-Trans.tex`, `arXiv:2501.18203v2`) under standard
 Lean axioms: the two-group `CAP` carrier and binary encoding (`CAPItem`, `CAPInstance`, `capObj`,
 `IsCAPFeasible`, `IsCAPOptimal`, `capLanguage`, `capFlatList`, `encodeCAP`), optimality structure
 for Cases 1–3 (`capObj_flip_x1_eq`/`x2_eq`/`strict_gt`, `cap_optimal_eq_y`, `capObj_le_diag`),

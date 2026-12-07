@@ -19,7 +19,7 @@ import Mathlib.NumberTheory.Bertrand
 # Randomized `L_2`-Approximation Rates for Median Lattice Algorithms
 
 Near-optimal `O(M^{-α + ε})` randomized `L_2`-approximation rates for the median rank-1 lattice
-algorithm on weighted Korobov spaces (`arXiv:2501.15331v2`): fixed-dimension rates,
+algorithm on weighted Korobov spaces (`arXiv:2501.15331v3`): fixed-dimension rates,
 dimension-independent rates under `∑_j γ_j^{1/(2α)} < ∞`, and polynomial-in-dimension rates under
 logarithmic weight growth.
 

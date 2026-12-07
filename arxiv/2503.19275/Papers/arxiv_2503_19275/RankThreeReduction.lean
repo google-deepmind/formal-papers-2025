@@ -19,8 +19,8 @@ import Mathlib.Tactic.Ring
 /-!
 # Maximal Rank 3 Column Reduction and Triple Independence (Section 5 of arXiv:2503.19275)
 
-Formalization of `Lemma 5.1` (`\label{lem:col_rem}`), `Lemma 5.2` (`\label{lem:col_indep}`),
-and `Corollary 5.3` (`\label{cor:3x3_pos}`) of David Whiting, *Boundary measurements of positive
+Formalization of `Lemma 5.1`, `Lemma 5.2`,
+and `Corollary 5.3` of David Whiting, *Boundary measurements of positive
 networks on a cylinder of maximal rank 2 and 3*, `arXiv:2503.19275`, including explicit
 counterexamples for zero-column removal and same-width positive-minor generators.
 -/
@@ -823,7 +823,7 @@ private lemma fin3_fin4_perm_contradiction (M₁ : Matrix (Fin 3) (Fin 4) ℝ)
 /-- Counterexample showing that a same-width (`3 × 4`) generator with strictly positive `3 × 3`
 minors need not exist in general: `M = [e_0 | e_0 | e_1 | e_2]` is nonnegative of rank `3` with
 nonnegative `3 × 3` minors, yet no nonnegative `3 × 4` matrix `M'` with `HasPosMaximalThreeMinors`
-contains `e_0, e_1, e_2` in the nonnegative cone of its columns. -/
+contains all columns of `M` in the nonnegative cone of its columns. -/
 theorem exists_fin3_fin4_no_same_width_posThreeMinors_cone :
     ∃ M : Matrix (Fin 3) (Fin 4) ℝ,
       (∀ r c, 0 ≤ M r c) ∧
@@ -832,8 +832,8 @@ theorem exists_fin3_fin4_no_same_width_posThreeMinors_cone :
       ¬ ∃ M' : Matrix (Fin 3) (Fin 4) ℝ,
         (∀ r c, 0 ≤ M' r c) ∧
         HasPosMaximalThreeMinors M' ∧
-        ∀ k : Fin 3, ∃ w : Fin 4 → ℝ, (∀ j, 0 ≤ w j) ∧
-          ∀ r : Fin 3, (∑ j : Fin 4, w j * M' r j) = if r = k then 1 else 0 := by
+        ∀ c : Fin 4, ∃ w : Fin 4 → ℝ, (∀ j, 0 ≤ w j) ∧
+          ∀ r : Fin 3, (∑ j : Fin 4, w j * M' r j) = M r c := by
   let M : Matrix (Fin 3) (Fin 4) ℝ := Matrix.of fun r c ↦
     if (c = 0 ∨ c = 1) ∧ r = 0 then 1
     else if c = 2 ∧ r = 1 then 1
@@ -874,8 +874,9 @@ theorem exists_fin3_fin4_no_same_width_posThreeMinors_cone :
   · rintro ⟨M', hM', hpos, hcone⟩
     have hbasis : ∀ k : Fin 3, ∃ j : Fin 4, 0 < M' k j ∧ ∀ r ≠ k, M' r j = 0 := by
       intro k
-      obtain ⟨w, hw, hsum⟩ := hcone k
-      have hk1 : ∑ j : Fin 4, w j * M' k j = 1 := by simpa using hsum k
+      obtain ⟨w, hw, hsum⟩ := hcone k.succ
+      have hk1 : ∑ j : Fin 4, w j * M' k j = 1 := by
+        rw [hsum k]; fin_cases k <;> simp [M]
       have hex : ∃ j : Fin 4, 0 < w j * M' k j := by
         by_contra hcon; push Not at hcon
         have hle : ∑ j : Fin 4, w j * M' k j ≤ 0 := Finset.sum_nonpos fun j _ ↦ hcon j
@@ -886,7 +887,8 @@ theorem exists_fin3_fin4_no_same_width_posThreeMinors_cone :
       have hmk : 0 < M' k j := by
         by_contra hle; have : M' k j = 0 := le_antisymm (not_lt.1 hle) (hM' k j); simp [this] at hj
       refine ⟨j, hmk, fun r hr ↦ ?_⟩
-      have hsr : ∑ j' : Fin 4, w j' * M' r j' = 0 := by simpa [hr] using hsum r
+      have hsr : ∑ j' : Fin 4, w j' * M' r j' = 0 := by
+        rw [hsum r]; fin_cases k <;> fin_cases r <;> simp_all [M]
       have hge : ∀ j' ∈ Finset.univ, 0 ≤ w j' * M' r j' := fun j' _ ↦ mul_nonneg (hw j') (hM' r j')
       have hterm := (Finset.sum_eq_zero_iff_of_nonneg hge).1 hsr j (Finset.mem_univ j)
       exact (mul_eq_zero.1 hterm).resolve_left hwj.ne'

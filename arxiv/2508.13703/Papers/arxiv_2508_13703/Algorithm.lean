@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolai Antonov, Prěmysl Šůcha, Mikoláš
    Janota, Jan Hůla, "Minimizing the Weighted Number of Tardy Jobs: Data-Driven Heuristic for
-   Single-Machine Scheduling", arXiv:2508.13703 (v1), https://arxiv.org/abs/2508.13703, DOI:
+   Single-Machine Scheduling", arXiv:2508.13703 (v2), https://arxiv.org/abs/2508.13703, DOI:
    https://doi.org/10.1016/j.cor.2025.107281. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 Formalizes Algorithm 1 (`\label{alg:Classify}`, Section 4.1) and Algorithm 3
 (`\label{alg:SchedAlgo}`, Sections 4.2–4.3), together with Proposition 1 (feasibility guarantee,
 lines 366–388) and Remark 1 (`2n`-step termination bound, lines 390–392) of Antonov, Šůcha,
-Janota, and Hůla (`arXiv:2508.13703v1`), plus a joint intended-domain non-vacuity witness on
+Janota, and Hůla (`arXiv:2508.13703v2`), plus a joint intended-domain non-vacuity witness on
 `Fin 3`.
 
 ## Main declarations

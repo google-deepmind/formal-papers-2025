@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuf Fayziev, Shakhnoza Jumaeva, "On the
-   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v2,
-   https://arxiv.org/abs/2505.08252v2, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
+   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v1,
+   https://arxiv.org/abs/2505.08252v1, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -13,14 +13,14 @@ module
 
 public import PaperLib.Analysis.FractionalCalculus.PrabhakarOperator
 public import Mathlib.MeasureTheory.Function.AbsolutelyContinuous
-public import Papers.arxiv_2505_08252.MittagLefflerEstimates
 
+import Papers.arxiv_2505_08252.MittagLefflerEstimates
 import TauCeti.MeasureTheory.Function.MetricDerivative.Basic
 
 /-!
 # Scalar Fractional Langevin Cauchy Problem
 
-Formalizes the scalar fractional Langevin Cauchy problem (`\label{Lemma5}`, `\label{eqaux}`):
+Formalizes the scalar fractional Langevin Cauchy problem (Lemma 2.5, Eq. (2.1)):
 $$D_t^\beta(D_t^\alpha y(t)) + \lambda D_t^\beta y(t) = f(t), \quad 0 < t \le T, \qquad
   y(+0) = \varphi, \quad D_t^\alpha y(+0) = \psi,$$
 for $0 < \alpha < 1$, $0 < \beta < 1$, $\lambda \in \mathbb{R}$, $\varphi, \psi \in \mathbb{C}$,
@@ -31,35 +31,37 @@ $$y(t) = \varphi E_{\alpha, 1}(-\lambda t^\alpha) + (\psi + \lambda \varphi) t^\
 
 ## Main declarations
 
-* `Papers.«arxiv-2505.08252».Complex.mittagLefflerOne_neg_add_mul`: exact identity
+* `Papers.arxiv_2505_08252.Complex.mittagLefflerOne_neg_add_mul`: exact identity
   $E_{\alpha, 1}(-z) + z E_{\alpha, \alpha + 1}(-z) = 1$.
-* `Papers.«arxiv-2505.08252».Complex.scalarLangevinSol`,
-  `Papers.«arxiv-2505.08252».Complex.scalarLangevinSol_def`,
-  `Papers.«arxiv-2505.08252».Complex.scalarLangevinSol_eq_add_prabhakarIntegral`,
-  `Papers.«arxiv-2505.08252».Complex.scalarLangevinSol_eq_const_add`: explicit scalar Langevin
+* `Papers.arxiv_2505_08252.Complex.scalarLangevinSol`,
+  `Papers.arxiv_2505_08252.Complex.scalarLangevinSol_def`,
+  `Papers.arxiv_2505_08252.Complex.scalarLangevinSol_eq_add_prabhakarIntegral`,
+  `Papers.arxiv_2505_08252.Complex.scalarLangevinSol_eq_const_add`: explicit scalar Langevin
   solution and its Prabhakar-integral and reduced forms.
-* `Papers.«arxiv-2505.08252».Complex.continuousOn_scalarLangevinSol`,
-  `Papers.«arxiv-2505.08252».Complex.scalarLangevinSol_zero`,
-  `Papers.«arxiv-2505.08252».Complex.scalarLangevinSol_integral_eq`,
-  `Papers.«arxiv-2505.08252».Complex.eq_scalarLangevinSol_of_integral_eq`:
+* `Papers.arxiv_2505_08252.Complex.continuousOn_scalarLangevinSol`,
+  `Papers.arxiv_2505_08252.Complex.scalarLangevinSol_zero`,
+  `Papers.arxiv_2505_08252.Complex.scalarLangevinSol_integral_eq`,
+  `Papers.arxiv_2505_08252.Complex.eq_scalarLangevinSol_of_integral_eq`:
   continuity, initial value, Volterra integral equation, and uniqueness.
-* `Papers.«arxiv-2505.08252».Complex.IsRegularizedScalarLangevinSol`,
-  `Papers.«arxiv-2505.08252».Complex.scalarLangevinSol_isRegularizedScalarLangevinSol`,
-  `Papers.«arxiv-2505.08252».Complex.eq_scalarLangevinSol_of_isRegularizedScalarLangevinSol`:
+* `Papers.arxiv_2505_08252.Complex.IsRegularizedScalarLangevinSol`,
+  `Papers.arxiv_2505_08252.Complex.scalarLangevinBetaDeriv`,
+  `Papers.arxiv_2505_08252.Complex.scalarLangevinSol_isRegularizedScalarLangevinSol`,
+  `Papers.arxiv_2505_08252.Complex.eq_scalarLangevinSol_of_isRegularizedScalarLangevinSol`:
   existence and uniqueness of regularized Caputo solutions for all continuous
-  $f \in C([0, T]; \mathbb{C})$.
-* `Papers.«arxiv-2505.08252».Complex.IsStrictScalarLangevinSol`,
-  `Papers.«arxiv-2505.08252».Complex.IsStrictScalarLangevinSol.toRegularized`,
-  `Papers.«arxiv-2505.08252».Complex.eq_scalarLangevinSol_of_isStrictScalarLangevinSol`: literal
+  $f \in C([0, T]; \mathbb{C})$, with separated continuous $\beta$-derivatives on $(0, T]$.
+* `Papers.arxiv_2505_08252.Complex.IsStrictScalarLangevinSol`,
+  `Papers.arxiv_2505_08252.Complex.IsStrictScalarLangevinSol.toRegularized`,
+  `Papers.arxiv_2505_08252.Complex.eq_scalarLangevinSol_of_isStrictScalarLangevinSol`: literal
   Bochner Caputo solution predicate, embedding into regularized solutions, and unconditional
-  uniqueness.
+  uniqueness (strict existence theorems for $C^1$ and homogeneous forcing live in
+  `ScalarLangevinStrict.lean`).
 
 ## Source correspondence
 
-* `main.tex`: Section 2, `\label{Lemma5}` and `\label{eqaux}`.
+* `main.tex`: Section 2, Lemma 2.5 and Eq. (2.1).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08252
 
@@ -81,7 +83,7 @@ theorem mittagLefflerOne_neg_add_mul {α : ℂ} (hα : 0 < α.re) (z : ℂ) :
   rw [Gamma_one, inv_one, neg_mul] at h
   rw [mittagLefflerOne_def]; linear_combination -h
 
-private lemma scalarHomog_eq_const {α : ℝ} (hα : 0 < α) (lam : ℝ) (φ : ℂ) (t : ℝ) :
+lemma scalarHomog_eq_const {α : ℝ} (hα : 0 < α) (lam : ℝ) (φ : ℂ) (t : ℝ) :
     φ * mittagLeffler (α : ℂ) 1 (-((lam * t ^ α : ℝ) : ℂ)) +
       ((lam : ℂ) * φ) * ((t ^ α : ℝ) : ℂ) *
         mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * t ^ α : ℝ) : ℂ)) = φ := by
@@ -98,7 +100,7 @@ private lemma scalarHomog_eq_const {α : ℝ} (hα : 0 < α) (lam : ℝ) (φ : �
     _ = φ * 1 := by rw [h1]
     _ = φ := mul_one φ
 
-private lemma prabhakarKernel_one_ofReal_eq {α μ lam s : ℝ} :
+lemma prabhakarKernel_one_ofReal_eq {α μ lam s : ℝ} :
     ((Real.prabhakarKernel α μ (-lam) 1 s : ℝ) : ℂ) =
       ((s ^ (μ - 1) : ℝ) : ℂ) *
         mittagLeffler (α : ℂ) (μ : ℂ) (-((lam * s ^ α : ℝ) : ℂ)) := by
@@ -160,7 +162,7 @@ private lemma complex_ae_differentiableAt_and_ftc_of_ac {c : ℝ → ℂ} {a b :
     (hre.mono hsub).integral_deriv_eq_sub, (him.mono hsub).integral_deriv_eq_sub]
   apply Complex.ext <;> simp
 
-private lemma intervalIntegral_eq_sub_of_continuousOn_deriv {E : Type*} [NormedAddCommGroup E]
+lemma intervalIntegral_eq_sub_of_continuousOn_deriv {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] {F q : ℝ → E} {T : ℝ} (hT : 0 ≤ T)
     (hF_cont : ContinuousOn F (Icc 0 T)) (hq_int : IntervalIntegrable q volume 0 T)
     (hderiv : ∀ t ∈ Ioo 0 T, HasDerivAt F (q t) t) {t : ℝ} (ht : t ∈ Icc 0 T) :
@@ -178,13 +180,13 @@ private lemma intervalIntegral_eq_sub_of_continuousOn_deriv {E : Type*} [NormedA
       (nhdsWithin_le_iff.mpr (mem_nhdsWithin.mpr
         ⟨Ioi 0, isOpen_Ioi, ht_pos, fun _ hx ↦ ⟨hx.1.le, hx.2.le.trans ht.2⟩⟩))
 
-private lemma riemannLiouvilleIntegral_one_eq_intervalIntegral {E : Type*} [NormedAddCommGroup E]
+lemma riemannLiouvilleIntegral_one_eq_intervalIntegral {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {g : ℝ → E} {t : ℝ} (ht : 0 ≤ t) :
     riemannLiouvilleIntegral 1 0 g t = ∫ s in (0 : ℝ)..t, g s := by
   rw [riemannLiouvilleIntegral_one, intervalIntegral.integral_of_le ht,
     integral_Ioc_eq_integral_Ioo]
 
-private lemma hasDerivAt_riemannLiouvilleIntegral_one_of_continuousOn {E : Type*}
+theorem hasDerivAt_riemannLiouvilleIntegral_one_of_continuousOn {E : Type*}
     [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {T : ℝ} {g : ℝ → E}
     (hg : ContinuousOn g (Icc 0 T)) {t : ℝ} (ht : t ∈ Ioo 0 T) :
     HasDerivAt (riemannLiouvilleIntegral 1 0 g) (g t) t := by
@@ -432,13 +434,13 @@ private lemma riemannLiouvilleIntegral_of_deriv_eq_of_ac {E : Type*} [NormedAddC
       ∫ u in Ioo 0 t, ∫ s in Ioo 0 t, S.indicator G₂ (s, u) := integral_integral_swap hprod₂
   rw [hfub₁, hfub₂, heq₁, heq₂]
 
-/-! ### Explicit Scalar Langevin Solution (`\label{Lemma5}`) -/
+/-! ### Explicit Scalar Langevin Solution (Lemma 2.5) -/
 
-/-- Explicit solution formula for the scalar fractional Langevin Cauchy problem (`\label{Lemma5}`):
+/-- Explicit solution formula for the scalar fractional Langevin Cauchy problem (Lemma 2.5):
 $$y(t) = \varphi E_{\alpha, 1}(-\lambda t^\alpha) + (\psi + \lambda \varphi) t^\alpha
   E_{\alpha, \alpha + 1}(-\lambda t^\alpha) + \int_0^t (t - \eta)^{\alpha + \beta - 1}
   E_{\alpha, \alpha + \beta}(-\lambda (t - \eta)^\alpha) f(\eta)\,\mathrm{d}\eta.$$ -/
-def scalarLangevinSol (α β lam : ℝ) (φ ψ : ℂ) (f : ℝ → ℂ) (t : ℝ) : ℂ :=
+@[expose] def scalarLangevinSol (α β lam : ℝ) (φ ψ : ℂ) (f : ℝ → ℂ) (t : ℝ) : ℂ :=
   φ * mittagLeffler (α : ℂ) 1 (-((lam * t ^ α : ℝ) : ℂ)) +
     (ψ + (lam : ℂ) * φ) * ((t ^ α : ℝ) : ℂ) *
       mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * t ^ α : ℝ) : ℂ)) +
@@ -746,49 +748,116 @@ theorem eq_scalarLangevinSol_of_integral_eq {α β lam T : ℝ} (hα : 0 < α) (
     rw [hrl_sub]; linear_combination hy1 - hy2
   exact sub_eq_zero.mp (eq_zero_of_eq_neg_mul_riemannLiouvilleIntegral hα hz_cont hz_eq ht)
 
-/-! ### Regularized and Literal Caputo Scalar Solutions (`\label{Lemma5}`, `\label{eqaux}`) -/
+/-! ### Regularized and Literal Caputo Scalar Solutions (Lemma 2.5, Eq. (2.1)) -/
 
-/-- **Regularized scalar Caputo Langevin solution predicate** (`\label{eqaux}`): `y ∈ C([0, T]; ℂ)`
+/-- **Regularized scalar Caputo Langevin solution predicate** (Eq. (2.1)): `y ∈ C([0, T]; ℂ)`
 has `y 0 = φ` and admits a continuous regularized $\alpha$-derivative `g ∈ C([0, T]; ℂ)` with
-`g 0 = ψ`, $\frac{\mathrm{d}}{\mathrm{d}t} I_{0^+}^{1 - \alpha}(y - \varphi)(t) = g(t)$ on
-$(0, T)$, and $\frac{\mathrm{d}}{\mathrm{d}t} [I_{0^+}^{1 - \beta}(g - \psi) +
-\lambda I_{0^+}^{1 - \beta}(y - \varphi)](t) = f(t)$ on $(0, T)$. -/
-def IsRegularizedScalarLangevinSol (α β lam T : ℝ) (φ ψ : ℂ) (f y : ℝ → ℂ) : Prop :=
+`g 0 = ψ` and continuous regularized $\beta$-derivatives `dg, dy ∈ C((0, T]; ℂ)` such that
+$\frac{\mathrm{d}}{\mathrm{d}t} I_{0^+}^{1 - \alpha}(y - \varphi)(t) = g(t)$,
+$\frac{\mathrm{d}}{\mathrm{d}t} I_{0^+}^{1 - \beta}(g - \psi)(t) = dg(t)$, and
+$\frac{\mathrm{d}}{\mathrm{d}t} I_{0^+}^{1 - \beta}(y - \varphi)(t) = dy(t)$ on $(0, T)$,
+with $dg(t) + \lambda\,dy(t) = f(t)$ on $(0, T]$. -/
+@[expose] def IsRegularizedScalarLangevinSol (α β lam T : ℝ) (φ ψ : ℂ) (f y : ℝ → ℂ) : Prop :=
   ContinuousOn y (Icc 0 T) ∧ y 0 = φ ∧
     ∃ g : ℝ → ℂ, ContinuousOn g (Icc 0 T) ∧ g 0 = ψ ∧
       (∀ t ∈ Ioo 0 T,
         HasDerivAt (riemannLiouvilleIntegral (1 - α) 0 (fun s ↦ y s - φ)) (g t) t) ∧
-      (∀ t ∈ Ioo 0 T,
-        HasDerivAt (fun s ↦ riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ g r - ψ) s +
-          (lam : ℂ) * riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ y r - φ) s) (f t) t)
+      ∃ dg dy : ℝ → ℂ, ContinuousOn dg (Ioc 0 T) ∧ ContinuousOn dy (Ioc 0 T) ∧
+        (∀ t ∈ Ioo 0 T,
+          HasDerivAt (riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ g r - ψ)) (dg t) t) ∧
+        (∀ t ∈ Ioo 0 T,
+          HasDerivAt (riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ y r - φ)) (dy t) t) ∧
+        (∀ t ∈ Ioc 0 T, dg t + (lam : ℂ) * dy t = f t)
 
-/-- **Strict literal Bochner Caputo scalar Langevin solution predicate** (`\label{eqaux}`):
+/-- **Strict literal Bochner Caputo scalar Langevin solution predicate** (Eq. (2.1)):
 `y ∈ AC([0, T]; ℂ)` with `y 0 = φ`, `g := fun t ↦ if t = 0 then ψ else caputoDeriv α 0 y t`
-in `AC([0, T]; ℂ)`, and `caputoDeriv β 0 g t + lam * caputoDeriv β 0 y t = f t` on `(0, T]`. -/
-def IsStrictScalarLangevinSol (α β lam T : ℝ) (φ ψ : ℂ) (f y : ℝ → ℂ) : Prop :=
+in `AC([0, T]; ℂ)`, `caputoDeriv β 0 g, caputoDeriv β 0 y ∈ C((0, T]; ℂ)`, and
+`caputoDeriv β 0 g t + lam * caputoDeriv β 0 y t = f t` on `(0, T]`. -/
+@[expose] def IsStrictScalarLangevinSol (α β lam T : ℝ) (φ ψ : ℂ) (f y : ℝ → ℂ) : Prop :=
   let g : ℝ → ℂ := fun t ↦ if t = 0 then ψ else caputoDeriv α 0 y t
   AbsolutelyContinuousOnInterval y 0 T ∧ y 0 = φ ∧
     (∀ t ∈ Ioc 0 T, RiemannLiouvilleIntegrable (1 - α) 0 (deriv y) t) ∧
     AbsolutelyContinuousOnInterval g 0 T ∧
     (∀ t ∈ Ioc 0 T, RiemannLiouvilleIntegrable (1 - β) 0 (deriv g) t) ∧
     (∀ t ∈ Ioc 0 T, RiemannLiouvilleIntegrable (1 - β) 0 (deriv y) t) ∧
+    ContinuousOn (caputoDeriv β 0 g) (Ioc 0 T) ∧
+    ContinuousOn (caputoDeriv β 0 y) (Ioc 0 T) ∧
     (∀ t ∈ Ioc 0 T, caputoDeriv β 0 g t + (lam : ℂ) * caputoDeriv β 0 y t = f t)
+
+theorem hasDerivAt_riemannLiouvilleIntegral_of_ac_continuousOn {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] {β T : ℝ}
+    (hβ : β ∈ Ioo 0 1) (hT : 0 < T) {h : ℝ → E}
+    (hh_int : IntervalIntegrable (deriv h) volume 0 T)
+    (hh_ftc : ∀ s ∈ Icc 0 T, ∫ u in (0 : ℝ)..s, deriv h u = h s - h 0)
+    (hcap_cont : ContinuousOn (caputoDeriv β 0 h) (Ioc 0 T))
+    {t : ℝ} (ht : t ∈ Ioo 0 T) :
+    HasDerivAt (riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ h r - h 0))
+      (caputoDeriv β 0 h t) t := by
+  let δ : ℝ := t / 2
+  have hδ_pos : 0 < δ := by dsimp only [δ]; linarith [ht.1]
+  have hδ_lt : δ < t := by dsimp only [δ]; linarith [ht.1]
+  have hcap_int : IntervalIntegrable (caputoDeriv β 0 h) volume 0 T := by
+    rw [intervalIntegrable_iff_integrableOn_Ioo_of_le hT.le]
+    have hcongr : EqOn (caputoDeriv β 0 h) (riemannLiouvilleIntegral (1 - β) 0 (deriv h))
+        (Ioo 0 T) := fun s _ ↦ caputoDeriv_def β 0 h s
+    exact (integrableOn_riemannLiouvilleIntegral_of_intervalIntegrable (sub_pos.mpr hβ.2)
+      hT.le hh_int).congr_fun hcongr.symm measurableSet_Ioo
+  have hδ_int : IntervalIntegrable (caputoDeriv β 0 h) volume δ T := by
+    refine hcap_int.mono_set ?_
+    rw [uIcc_of_le hT.le, uIcc_of_le (hδ_lt.le.trans ht.2.le)]
+    exact Icc_subset_Icc_left hδ_pos.le
+  have hd_δ : HasDerivAt (fun s ↦ ∫ r in δ..s, caputoDeriv β 0 h r) (caputoDeriv β 0 h t) t := by
+    have hcont_Icc : ContinuousOn (caputoDeriv β 0 h) (Icc δ T) :=
+      hcap_cont.mono (fun r hr ↦ ⟨lt_of_lt_of_le hδ_pos hr.1, hr.2⟩)
+    have ht_nhds : Icc δ T ∈ 𝓝 t := Icc_mem_nhds hδ_lt ht.2
+    have hδt_int : IntervalIntegrable (caputoDeriv β 0 h) volume δ t := by
+      refine hδ_int.mono_set ?_
+      rw [uIcc_of_le hδ_lt.le, uIcc_of_le (hδ_lt.le.trans ht.2.le)]
+      exact Icc_subset_Icc_right ht.2.le
+    exact intervalIntegral.integral_hasDerivAt_right hδt_int
+      ((hcap_cont.mono Ioo_subset_Ioc_self).stronglyMeasurableAtFilter isOpen_Ioo t ht)
+      (hcont_Icc.continuousAt ht_nhds)
+  have hd_const : HasDerivAt (fun s ↦ (∫ r in (0 : ℝ)..δ, caputoDeriv β 0 h r) +
+      ∫ r in δ..s, caputoDeriv β 0 h r) (caputoDeriv β 0 h t) t := by
+    simpa using hd_δ.const_add (∫ r in (0 : ℝ)..δ, caputoDeriv β 0 h r)
+  refine hd_const.congr_of_eventuallyEq ?_
+  filter_upwards [Ioo_mem_nhds hδ_lt ht.2] with s hs
+  have hs_Icc : s ∈ Icc 0 T := ⟨(hδ_pos.trans hs.1).le, hs.2.le⟩
+  have hrl := riemannLiouvilleIntegral_of_deriv_eq_of_ac (sub_pos.mpr hβ.2) hT.le hh_int hh_ftc
+    hs_Icc
+  rw [hrl]
+  have hcongr : ∫ r in (0 : ℝ)..s, riemannLiouvilleIntegral (1 - β) 0 (deriv h) r =
+      ∫ r in (0 : ℝ)..s, caputoDeriv β 0 h r :=
+    intervalIntegral.integral_congr fun r _ ↦ (caputoDeriv_def β 0 h r).symm
+  rw [hcongr]
+  have h0δ : IntervalIntegrable (caputoDeriv β 0 h) volume 0 δ := by
+    refine hcap_int.mono_set ?_
+    rw [uIcc_of_le hT.le, uIcc_of_le hδ_pos.le]
+    exact Icc_subset_Icc_right (hδ_lt.le.trans ht.2.le)
+  have hδs : IntervalIntegrable (caputoDeriv β 0 h) volume δ s := by
+    refine hδ_int.mono_set ?_
+    rw [uIcc_of_le (hδ_lt.le.trans ht.2.le), uIcc_of_le hs.1.le]
+    exact Icc_subset_Icc_right hs.2.le
+  exact (intervalIntegral.integral_add_adjacent_intervals h0δ hδs).symm
 
 /-- Every strict literal Caputo scalar solution is a regularized Caputo scalar solution. -/
 theorem IsStrictScalarLangevinSol.toRegularized {α β lam T : ℝ} (hα : α ∈ Ioo 0 1)
     (hβ : β ∈ Ioo 0 1) (hT : 0 < T) {φ ψ : ℂ} {f y : ℝ → ℂ}
-    (hf : ContinuousOn f (Icc 0 T)) (hy : IsStrictScalarLangevinSol α β lam T φ ψ f y) :
+    (_hf : ContinuousOn f (Icc 0 T)) (hy : IsStrictScalarLangevinSol α β lam T φ ψ f y) :
     IsRegularizedScalarLangevinSol α β lam T φ ψ f y := by
   let g : ℝ → ℂ := fun t ↦ if t = 0 then ψ else caputoDeriv α 0 y t
-  obtain ⟨hy_ac, hy0, _, hg_ac, _, _, heq⟩ := hy
+  obtain ⟨hy_ac, hy0, _, hg_ac, _, _, hdg_cont, hdy_cont, heq⟩ := hy
   change AbsolutelyContinuousOnInterval g 0 T at hg_ac
+  change ContinuousOn (caputoDeriv β 0 g) (Ioc 0 T) at hdg_cont
+  change ContinuousOn (caputoDeriv β 0 y) (Ioc 0 T) at hdy_cont
   change ∀ t ∈ Ioc 0 T, caputoDeriv β 0 g t + (lam : ℂ) * caputoDeriv β 0 y t = f t at heq
   have hy_ftc := complex_ae_differentiableAt_and_ftc_of_ac hT.le hy_ac
   have hg_ftc := complex_ae_differentiableAt_and_ftc_of_ac hT.le hg_ac
   have hg_cont : ContinuousOn g (Icc 0 T) := by simpa [uIcc_of_le hT.le] using hg_ac.continuousOn
   have hy_cont : ContinuousOn y (Icc 0 T) := by simpa [uIcc_of_le hT.le] using hy_ac.continuousOn
   have hg0 : g 0 = ψ := by simp [g]
-  refine ⟨hy_cont, hy0, g, hg_cont, hg0, ?_, ?_⟩
+  refine ⟨hy_cont, hy0, g, hg_cont, hg0, ?_, caputoDeriv β 0 g, caputoDeriv β 0 y,
+    hdg_cont, hdy_cont, ?_, ?_, heq⟩
   · intro t ht
     have hev : riemannLiouvilleIntegral (1 - α) 0 (fun s ↦ y s - φ) =ᶠ[𝓝 t]
         riemannLiouvilleIntegral 1 0 g := by
@@ -804,39 +873,16 @@ theorem IsStrictScalarLangevinSol.toRegularized {α β lam T : ℝ} (hα : α �
     exact (hasDerivAt_riemannLiouvilleIntegral_one_of_continuousOn hg_cont ht).congr_of_eventuallyEq
       hev
   · intro t ht
-    have hev : (fun s ↦ riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ g r - ψ) s +
-          (lam : ℂ) * riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ y r - φ) s) =ᶠ[𝓝 t]
-        riemannLiouvilleIntegral 1 0 f := by
-      filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs
-      have h1 := riemannLiouvilleIntegral_of_deriv_eq_of_ac (sub_pos.mpr hβ.2) hT.le hg_ftc.2.1
-        hg_ftc.2.2 (Ioo_subset_Icc_self hs)
-      have h2 := riemannLiouvilleIntegral_of_deriv_eq_of_ac (sub_pos.mpr hβ.2) hT.le hy_ftc.2.1
-        hy_ftc.2.2 (Ioo_subset_Icc_self hs)
-      rw [hg0] at h1
-      rw [hy0] at h2
-      have hg_rl_int : IntervalIntegrable (riemannLiouvilleIntegral (1 - β) 0 (deriv g))
-          volume 0 s :=
-        (intervalIntegrable_iff_integrableOn_Ioo_of_le hs.1.le).2
-          ((integrableOn_riemannLiouvilleIntegral_of_intervalIntegrable (sub_pos.mpr hβ.2) hT.le
-            hg_ftc.2.1).mono_set (Ioo_subset_Ioo_right hs.2.le))
-      have hy_rl_int : IntervalIntegrable (riemannLiouvilleIntegral (1 - β) 0 (deriv y))
-          volume 0 s :=
-        (intervalIntegrable_iff_integrableOn_Ioo_of_le hs.1.le).2
-          ((integrableOn_riemannLiouvilleIntegral_of_intervalIntegrable (sub_pos.mpr hβ.2) hT.le
-            hy_ftc.2.1).mono_set (Ioo_subset_Ioo_right hs.2.le))
-      rw [h1, h2, ← intervalIntegral.integral_const_mul,
-        ← intervalIntegral.integral_add hg_rl_int (hy_rl_int.const_mul _),
-        riemannLiouvilleIntegral_one_eq_intervalIntegral hs.1.le]
-      refine intervalIntegral.integral_congr_ae (Eventually.of_forall fun u hu ↦ ?_)
-      rw [uIoc_of_le hs.1.le] at hu
-      rw [← caputoDeriv_def, ← caputoDeriv_def]
-      exact heq u ⟨hu.1, hu.2.trans hs.2.le⟩
-    exact (hasDerivAt_riemannLiouvilleIntegral_one_of_continuousOn hf ht).congr_of_eventuallyEq hev
+    simpa only [hg0] using hasDerivAt_riemannLiouvilleIntegral_of_ac_continuousOn hβ hT hg_ftc.2.1
+      hg_ftc.2.2 hdg_cont ht
+  · intro t ht
+    simpa only [hy0] using hasDerivAt_riemannLiouvilleIntegral_of_ac_continuousOn hβ hT hy_ftc.2.1
+      hy_ftc.2.2 hdy_cont ht
 
 /-- **Explicit regularized Caputo $\alpha$-derivative** of `scalarLangevinSol`:
 $g(t) = \psi E_{\alpha, 1}(-\lambda t^\alpha) + \int_0^t (t - \eta)^{\beta - 1}
 E_{\alpha, \beta}(-\lambda(t - \eta)^\alpha) f(\eta)\,\mathrm{d}\eta$. -/
-def scalarLangevinAlphaDeriv (α β lam : ℝ) (ψ : ℂ) (f : ℝ → ℂ) (t : ℝ) : ℂ :=
+@[expose] def scalarLangevinAlphaDeriv (α β lam : ℝ) (ψ : ℂ) (f : ℝ → ℂ) (t : ℝ) : ℂ :=
   ψ * mittagLeffler (α : ℂ) 1 (-((lam * t ^ α : ℝ) : ℂ)) +
     prabhakarIntegral α β (-lam) 1 0 f t
 
@@ -978,15 +1024,139 @@ theorem scalarLangevinAlphaDeriv_sub_add_mul_sol_sub {α β lam T : ℝ} (hα : 
         (lam : ℂ) * prabhakarIntegral α (α + β) (-lam) 1 0 f t) := by ring
   rw [hcalc, hhom, sub_self, zero_add, hint]
 
-/-- **Existence for the regularized scalar Langevin Cauchy problem** (`\label{Lemma5}`):
+/-- **Explicit regularized Caputo $\beta$-derivative** of `scalarLangevinSol`:
+$dy(t) = \psi t^{\alpha - \beta} E_{\alpha, \alpha + 1 - \beta}(-\lambda t^\alpha) +
+\int_0^t (t - \eta)^{\alpha - 1} E_{\alpha, \alpha}(-\lambda(t - \eta)^\alpha)
+f(\eta)\,\mathrm{d}\eta$. -/
+@[expose] def scalarLangevinBetaDeriv (α β lam : ℝ) (ψ : ℂ) (f : ℝ → ℂ) (t : ℝ) : ℂ :=
+  ψ * ((t ^ (α - β) : ℝ) : ℂ) *
+    mittagLeffler (α : ℂ) ((α + 1 - β : ℝ) : ℂ) (-((lam * t ^ α : ℝ) : ℂ)) +
+    prabhakarIntegral α α (-lam) 1 0 f t
+
+theorem scalarLangevinBetaDeriv_def (α β lam : ℝ) (ψ : ℂ) (f : ℝ → ℂ) (t : ℝ) :
+    scalarLangevinBetaDeriv α β lam ψ f t =
+      ψ * ((t ^ (α - β) : ℝ) : ℂ) *
+        mittagLeffler (α : ℂ) ((α + 1 - β : ℝ) : ℂ) (-((lam * t ^ α : ℝ) : ℂ)) +
+        prabhakarIntegral α α (-lam) 1 0 f t :=
+  rfl
+
+/-- `scalarLangevinBetaDeriv` is continuous on `(0, T]` for continuous forcing `f`. -/
+theorem continuousOn_scalarLangevinBetaDeriv {α β lam T : ℝ} (hα : 0 < α) (hT : 0 ≤ T)
+    (ψ : ℂ) {f : ℝ → ℂ} (hf : ContinuousOn f (Icc 0 T)) :
+    ContinuousOn (scalarLangevinBetaDeriv α β lam ψ f) (Ioc 0 T) := by
+  have hpow_α : Continuous (fun t : ℝ ↦ (t ^ α : ℝ)) :=
+    continuous_id.rpow_const fun _ ↦ Or.inr hα.le
+  have hml : Continuous (fun t : ℝ ↦
+      mittagLeffler (α : ℂ) ((α + 1 - β : ℝ) : ℂ) (-((lam * t ^ α : ℝ) : ℂ))) :=
+    (differentiable_mittagLeffler (by simpa using hα) _).continuous.comp
+      ((ofRealCLM.continuous.comp (continuous_const.mul hpow_α)).neg)
+  have hpow_αβ : ContinuousOn (fun t : ℝ ↦ ((t ^ (α - β) : ℝ) : ℂ)) (Ioc 0 T) :=
+    ofRealCLM.continuous.comp_continuousOn
+      (continuousOn_id.rpow_const fun _ ht ↦ Or.inl ht.1.ne')
+  exact ((continuousOn_const.mul hpow_αβ).mul hml.continuousOn).add
+    ((continuousOn_prabhakarIntegral hα hα hT hf).mono Ioc_subset_Icc_self)
+
+/-- Derivative of $I_{0^+}^{1 - \beta}(y - \varphi)$ at `t ∈ (0, T)` equals
+`scalarLangevinBetaDeriv α β lam ψ f t`. -/
+theorem hasDerivAt_riemannLiouvilleIntegral_scalarLangevinSol {α β lam T : ℝ}
+    (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1) (hT : 0 < T) (φ ψ : ℂ) {f : ℝ → ℂ}
+    (hf : ContinuousOn f (Icc 0 T)) {t : ℝ} (ht : t ∈ Ioo 0 T) :
+    HasDerivAt (riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ scalarLangevinSol α β lam φ ψ f r - φ))
+      (scalarLangevinBetaDeriv α β lam ψ f t) t := by
+  let Fhom : ℝ → ℂ := fun s ↦ ψ * ((s ^ (α + 1 - β) : ℝ) : ℂ) *
+    mittagLeffler (α : ℂ) ((α + 2 - β : ℝ) : ℂ) (-((lam * s ^ α : ℝ) : ℂ))
+  have hFhom_deriv : HasDerivAt Fhom
+      (ψ * ((t ^ (α - β) : ℝ) : ℂ) *
+        mittagLeffler (α : ℂ) ((α + 1 - β : ℝ) : ℂ) (-((lam * t ^ α : ℝ) : ℂ))) t := by
+    have hd := (hasDerivAt_ofReal_rpow_mul_mittagLeffler hα.1 (α + 2 - β) (-(lam : ℂ))
+      ht.1).const_mul ψ
+    have hev : (fun s : ℝ ↦ ψ * (((s ^ (α + 2 - β - 1) : ℝ) : ℂ) *
+          mittagLeffler (α : ℂ) ((α + 2 - β : ℝ) : ℂ) (-(lam : ℂ) * ((s ^ α : ℝ) : ℂ)))) =ᶠ[𝓝 t]
+        Fhom := by
+      filter_upwards [Ioi_mem_nhds ht.1] with s _
+      simp only [Fhom, show α + 2 - β - 1 = α + 1 - β by ring, Complex.ofReal_mul, neg_mul]
+      ring
+    convert hd.congr_of_eventuallyEq hev.symm using 1
+    simp only [show α + 2 - β - 2 = α - β by ring, show α + 2 - β - 1 = α + 1 - β by ring,
+      Complex.ofReal_mul, neg_mul]
+    ring
+  have hFint_deriv : HasDerivAt
+      (riemannLiouvilleIntegral 1 0 (prabhakarIntegral α α (-lam) 1 0 f))
+      (prabhakarIntegral α α (-lam) 1 0 f t) t :=
+    hasDerivAt_riemannLiouvilleIntegral_one_of_continuousOn
+      (continuousOn_prabhakarIntegral hα.1 hα.1 hT.le hf) ht
+  have hev : riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ scalarLangevinSol α β lam φ ψ f r - φ)
+      =ᶠ[𝓝 t] fun s ↦ Fhom s +
+        riemannLiouvilleIntegral 1 0 (prabhakarIntegral α α (-lam) 1 0 f) s := by
+    filter_upwards [Ioo_mem_nhds ht.1 ht.2] with s hs
+    have hpow : Continuous (fun r : ℝ ↦ (r ^ α : ℝ)) :=
+      continuous_id.rpow_const fun _ ↦ Or.inr hα.1.le
+    have hpow' : Continuous (fun r : ℝ ↦ (r ^ α : ℝ) * 1) := hpow.mul continuous_const
+    have hml : Continuous (fun r : ℝ ↦
+        mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * r ^ α : ℝ) : ℂ))) :=
+      (differentiable_mittagLeffler (by simpa using hα.1) _).continuous.comp
+        ((ofRealCLM.continuous.comp (continuous_const.mul hpow)).neg)
+    have h1_cont : ContinuousOn (fun r : ℝ ↦ ψ * ((r ^ α : ℝ) : ℂ) *
+        mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * r ^ α : ℝ) : ℂ))) (Icc 0 s) :=
+      ((continuousOn_const.mul (ofRealCLM.continuous.comp hpow).continuousOn).mul
+        hml.continuousOn).mono (subset_univ _)
+    have h2_cont : ContinuousOn (prabhakarIntegral α (α + β) (-lam) 1 0 f) (Icc 0 s) :=
+      (continuousOn_prabhakarIntegral hα.1 (add_pos hα.1 hβ.1) hT.le hf).mono
+        (Icc_subset_Icc_right hs.2.le)
+    have hI1 : RiemannLiouvilleIntegrable (1 - β) 0 (fun r : ℝ ↦ ψ * ((r ^ α : ℝ) : ℂ) *
+        mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * r ^ α : ℝ) : ℂ))) s :=
+      h1_cont.riemannLiouvilleIntegrable (sub_pos.mpr hβ.2)
+    have hI2 : RiemannLiouvilleIntegrable (1 - β) 0
+        (prabhakarIntegral α (α + β) (-lam) 1 0 f) s :=
+      h2_cont.riemannLiouvilleIntegrable (sub_pos.mpr hβ.2)
+    have hterm1 : riemannLiouvilleIntegral (1 - β) 0 (fun r : ℝ ↦ ψ * ((r ^ α : ℝ) : ℂ) *
+        mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * r ^ α : ℝ) : ℂ))) s = Fhom s := by
+      have hcongr : riemannLiouvilleIntegral (1 - β) 0 (fun r : ℝ ↦ ψ * ((r ^ α : ℝ) : ℂ) *
+          mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * r ^ α : ℝ) : ℂ))) s =
+          ψ * riemannLiouvilleIntegral (1 - β) 0 (fun r : ℝ ↦ ((r ^ ((α + 1) - 1) : ℝ) : ℂ) *
+            mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-(lam : ℂ) * ((r ^ α : ℝ) : ℂ))) s := by
+        rw [riemannLiouvilleIntegral_def, riemannLiouvilleIntegral_def, ← integral_const_mul]
+        refine setIntegral_congr_fun measurableSet_Ioo fun r _ ↦ ?_
+        rw [Complex.real_smul, Complex.real_smul, add_sub_cancel_right, Complex.ofReal_mul]
+        simp only [neg_mul]; ring
+      have hrl := MeasureTheory.riemannLiouvilleIntegral_ofReal_rpow_mul_mittagLeffler
+        (sub_pos.mpr hβ.2) (β := α + 1) (by linarith [hα.1]) hα.1 (-(lam : ℂ)) hs.1
+      rw [show α + 1 + (1 - β) - 1 = α + 1 - β by ring,
+        show α + 1 + (1 - β) = α + 2 - β by ring, neg_mul] at hrl
+      rw [hcongr, hrl]
+      dsimp only [Fhom]; simp only [Complex.ofReal_mul]; ring
+    have hterm2 : riemannLiouvilleIntegral (1 - β) 0
+        (prabhakarIntegral α (α + β) (-lam) 1 0 f) s =
+        riemannLiouvilleIntegral 1 0 (prabhakarIntegral α α (-lam) 1 0 f) s := by
+      have hsT : s ∈ Icc 0 T := Ioo_subset_Icc_self hs
+      rw [← prabhakarIntegral_zero_gamma α (1 - β) (-lam) 0,
+        prabhakarIntegral_prabhakarIntegral hα.1 (sub_pos.mpr hβ.2) (add_pos hα.1 hβ.1) hf hsT,
+        ← prabhakarIntegral_zero_gamma α 1 (-lam) 0,
+        prabhakarIntegral_prabhakarIntegral hα.1 one_pos hα.1 hf hsT,
+        show 1 - β + (α + β) = 1 + α by ring]
+    trans riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ (ψ * ((r ^ α : ℝ) : ℂ) *
+        mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * r ^ α : ℝ) : ℂ))) +
+        prabhakarIntegral α (α + β) (-lam) 1 0 f r) s
+    · exact riemannLiouvilleIntegral_congr fun r hr ↦ by
+        rw [scalarLangevinSol_eq_const_add hα.1 φ ψ f hr.1.le]; ring
+    · change riemannLiouvilleIntegral (1 - β) 0
+          ((fun r ↦ ψ * ((r ^ α : ℝ) : ℂ) *
+            mittagLeffler (α : ℂ) ((α + 1 : ℝ) : ℂ) (-((lam * r ^ α : ℝ) : ℂ))) +
+            prabhakarIntegral α (α + β) (-lam) 1 0 f) s = _
+      rw [riemannLiouvilleIntegral_add hI1 hI2, hterm1, hterm2]
+  exact (hFhom_deriv.add hFint_deriv).congr_of_eventuallyEq hev
+
+/-- **Existence for the regularized scalar Langevin Cauchy problem** (Lemma 2.5):
 for $0 < \alpha, \beta < 1$, $T > 0$, $\lambda \in \mathbb{R}$, $\varphi, \psi \in \mathbb{C}$, and
-$f \in C([0, T]; \mathbb{C})$, `scalarLangevinSol α β lam φ ψ f` solves `\eqref{eqaux}` in the
+$f \in C([0, T]; \mathbb{C})$, `scalarLangevinSol α β lam φ ψ f` solves Eq. (2.1) in the
 regularized Caputo sense `IsRegularizedScalarLangevinSol`. -/
 theorem scalarLangevinSol_isRegularizedScalarLangevinSol {α β lam T : ℝ} (hα : α ∈ Ioo 0 1)
     (hβ : β ∈ Ioo 0 1) (hT : 0 < T) (φ ψ : ℂ) {f : ℝ → ℂ} (hf : ContinuousOn f (Icc 0 T)) :
     IsRegularizedScalarLangevinSol α β lam T φ ψ f (scalarLangevinSol α β lam φ ψ f) := by
   let y := scalarLangevinSol α β lam φ ψ f
   let g := scalarLangevinAlphaDeriv α β lam ψ f
+  let dy := scalarLangevinBetaDeriv α β lam ψ f
+  let dg : ℝ → ℂ := fun t ↦ f t - (lam : ℂ) * dy t
   have hpow : Continuous (fun t : ℝ ↦ (t ^ α : ℝ)) :=
     continuous_id.rpow_const fun _ ↦ Or.inr hα.1.le
   have hml1 : Continuous (fun t : ℝ ↦
@@ -997,13 +1167,21 @@ theorem scalarLangevinSol_isRegularizedScalarLangevinSol {α β lam T : ℝ} (h�
     (continuous_const.mul hml1).continuousOn.add
       (continuousOn_prabhakarIntegral hα.1 hβ.1 hT.le hf)
   have hg_zero : g 0 = ψ := by simp [g, scalarLangevinAlphaDeriv, Real.zero_rpow hα.1.ne']
+  have hdy_cont : ContinuousOn dy (Ioc 0 T) :=
+    continuousOn_scalarLangevinBetaDeriv hα.1 hT.le ψ hf
+  have hdg_cont : ContinuousOn dg (Ioc 0 T) :=
+    (hf.mono Ioc_subset_Icc_self).sub (continuousOn_const.mul hdy_cont)
   have hy_sub_eq : ∀ t ∈ Icc 0 T, y t - φ = riemannLiouvilleIntegral α 0 g t := fun t ht ↦
     scalarLangevinSol_sub_eq_riemannLiouvilleIntegral hα hβ hT φ ψ hf ht
   have hsum_eq : ∀ t ∈ Icc 0 T,
       g t - ψ + (lam : ℂ) * (y t - φ) = riemannLiouvilleIntegral β 0 f t := fun t ht ↦
     scalarLangevinAlphaDeriv_sub_add_mul_sol_sub hα hβ φ ψ hf ht
+  have hdy_deriv : ∀ t ∈ Ioo 0 T,
+      HasDerivAt (riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ y r - φ)) (dy t) t := fun t ht ↦
+    hasDerivAt_riemannLiouvilleIntegral_scalarLangevinSol hα hβ hT φ ψ hf ht
   refine ⟨continuousOn_scalarLangevinSol hα.1 hβ.1 hT.le φ ψ hf,
-    scalarLangevinSol_zero hα.1.ne' β lam φ ψ f, g, hg_cont, hg_zero, ?_, ?_⟩
+    scalarLangevinSol_zero hα.1.ne' β lam φ ψ f, g, hg_cont, hg_zero, ?_,
+    dg, dy, hdg_cont, hdy_cont, ?_, hdy_deriv, fun t _ ↦ sub_add_cancel _ _⟩
   · intro t ht
     have hev : riemannLiouvilleIntegral (1 - α) 0 (fun s ↦ y s - φ) =ᶠ[𝓝 t]
         riemannLiouvilleIntegral 1 0 g := by
@@ -1039,15 +1217,24 @@ theorem scalarLangevinSol_isRegularizedScalarLangevinSol {α β lam T : ℝ} (h�
         riemannLiouvilleIntegral_riemannLiouvilleIntegral (sub_pos.mpr hβ.2) hβ.1 hf
           (Ioo_subset_Icc_self hs),
         sub_add_cancel]
-    exact (hasDerivAt_riemannLiouvilleIntegral_one_of_continuousOn hf ht).congr_of_eventuallyEq hev
+    have hdsum := (hasDerivAt_riemannLiouvilleIntegral_one_of_continuousOn hf
+      ht).congr_of_eventuallyEq hev
+    exact (hdsum.sub ((hdy_deriv t ht).const_mul (lam : ℂ))).congr_of_eventuallyEq
+      (Eventually.of_forall fun s ↦ by dsimp only [dg, Pi.sub_apply]; ring)
 
-/-- **Uniqueness for regularized scalar Langevin solutions** (`\label{Lemma5}`):
-any `IsRegularizedScalarLangevinSol` equals `scalarLangevinSol` on `[0, T]`. -/
-theorem eq_scalarLangevinSol_of_isRegularizedScalarLangevinSol {α β lam T : ℝ}
+/-- **Uniqueness for regularized scalar Langevin solutions from summed equation**
+(Lemma 2.5): any `y ∈ C([0, T]; ℂ)` satisfying the summed regularized equation with
+`g ∈ C([0, T]; ℂ)` equals `scalarLangevinSol` on `[0, T]`. -/
+theorem eq_scalarLangevinSol_of_regularized_sum {α β lam T : ℝ}
     (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1) (hT : 0 < T) {φ ψ : ℂ} {f y : ℝ → ℂ}
-    (hf : ContinuousOn f (Icc 0 T)) (hy : IsRegularizedScalarLangevinSol α β lam T φ ψ f y)
+    (hf : ContinuousOn f (Icc 0 T)) (hy_cont : ContinuousOn y (Icc 0 T)) (hy0 : y 0 = φ)
+    {g : ℝ → ℂ} (hg_cont : ContinuousOn g (Icc 0 T))
+    (hdα : ∀ t ∈ Ioo 0 T,
+      HasDerivAt (riemannLiouvilleIntegral (1 - α) 0 (fun s ↦ y s - φ)) (g t) t)
+    (hdβ : ∀ t ∈ Ioo 0 T,
+      HasDerivAt (fun s ↦ riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ g r - ψ) s +
+        (lam : ℂ) * riemannLiouvilleIntegral (1 - β) 0 (fun r ↦ y r - φ) s) (f t) t)
     {t : ℝ} (ht : t ∈ Icc 0 T) : y t = scalarLangevinSol α β lam φ ψ f t := by
-  obtain ⟨hy_cont, hy0, g, hg_cont, hg0, hdα, hdβ⟩ := hy
   have hy_sub_cont : ContinuousOn (fun s ↦ y s - φ) (Icc 0 T) := hy_cont.sub continuousOn_const
   have hF1_cont : ContinuousOn (riemannLiouvilleIntegral (1 - α) 0 (fun s ↦ y s - φ)) (Icc 0 T) :=
     continuousOn_riemannLiouvilleIntegral (sub_pos.mpr hα.2) hT.le hy_sub_cont
@@ -1185,7 +1372,19 @@ theorem eq_scalarLangevinSol_of_isRegularizedScalarLangevinSol {α β lam T : �
     linear_combination hcomb
   exact eq_scalarLangevinSol_of_integral_eq hα.1 hβ.1 φ ψ hf hy_cont hy_int_eq ht
 
-/-- **Uniqueness for strict literal Caputo scalar Langevin solutions** (`\label{Lemma5}`):
+/-- **Uniqueness for regularized scalar Langevin solutions** (Lemma 2.5):
+any `IsRegularizedScalarLangevinSol` equals `scalarLangevinSol` on `[0, T]`. -/
+theorem eq_scalarLangevinSol_of_isRegularizedScalarLangevinSol {α β lam T : ℝ}
+    (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1) (hT : 0 < T) {φ ψ : ℂ} {f y : ℝ → ℂ}
+    (hf : ContinuousOn f (Icc 0 T)) (hy : IsRegularizedScalarLangevinSol α β lam T φ ψ f y)
+    {t : ℝ} (ht : t ∈ Icc 0 T) : y t = scalarLangevinSol α β lam φ ψ f t := by
+  obtain ⟨hy_cont, hy0, g, hg_cont, _, hdα, dg, dy, _, _, hdg, hdy, heq⟩ := hy
+  refine eq_scalarLangevinSol_of_regularized_sum hα hβ hT hf hy_cont hy0 hg_cont hdα
+    (fun s hs ↦ ?_) ht
+  have hsum := (hdg s hs).add ((hdy s hs).const_mul (lam : ℂ))
+  rwa [heq s ⟨hs.1, hs.2.le⟩] at hsum
+
+/-- **Uniqueness for strict literal Caputo scalar Langevin solutions** (Lemma 2.5):
 any `IsStrictScalarLangevinSol` equals `scalarLangevinSol` on `[0, T]`. -/
 theorem eq_scalarLangevinSol_of_isStrictScalarLangevinSol {α β lam T : ℝ}
     (hα : α ∈ Ioo 0 1) (hβ : β ∈ Ioo 0 1) (hT : 0 < T) {φ ψ : ℂ} {f y : ℝ → ℂ}

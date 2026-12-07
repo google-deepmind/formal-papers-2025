@@ -35,7 +35,7 @@ import TauCeti.Analysis.Complex.Conformal.Rouche
 /-!
 # Gaussian Central Limit Theorem for $k$-bonacci Vector Summand Counts
 
-This module completes the proof of Theorem 1.23 (`\label{thm: number_of_summands}`) of
+This module completes the proof of Theorem 1.23 of
 `main.tex` under standard Lean axioms, establishing weak convergence
 of the standardized summand-count random variables $(K_n - \mu_n) / \sigma_n$ on
 $D_n \setminus D_{n-1}$ (and $(X_n - \mu_n) / \sigma_n$ on $W_{n,k}$) to the standard normal
@@ -53,8 +53,7 @@ distribution `ProbabilityTheory.gaussianReal 0 1`, and packaging all parts of Th
 
 ## Source correspondence
 
-Corresponds to Theorem 1.23 (`\label{thm: number_of_summands}`) and Subsection 3.2
-(`\label{subsection: number_of_summands}`) of `main.tex`.
+Corresponds to Theorem 1.23 and Subsection 3.2 of `main.tex`.
 
 ## Formalization notes
 
@@ -1209,7 +1208,7 @@ theorem tendstoInDistribution_standardizedShellRV {k : ℕ} (hk : 2 ≤ k) :
       simpa only [Measure.map_id, ← standardizedShellLaw_toMeasure] using
         tendsto_charFun_standardizedShellLaw hk t
 
-/-- **Theorem 1.23** (`\label{thm: number_of_summands}` of `arXiv:2510.15923`):
+/-- **Theorem 1.23** (`arXiv:2510.15923`):
 for every `k ≥ 2`, the summand-count random variable `K_n` on `D_n \setminus D_{n-1}` satisfies:
 1. Lekkerkerker asymptotic mean expansion `\mu_n = C_{\mathrm{Lek}} n + d + o(\gamma_1^n)` with
    `C_{\mathrm{Lek}} > 0` and `\gamma_1 ∈ (0, 1)`;

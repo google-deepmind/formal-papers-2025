@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Geivison Ribeiro, "Operator Ranges and
-   Spaceability: Extending a Result of Kitson and Timoney", arXiv:2510.11332 (v1),
-   https://arxiv.org/abs/2510.11332v1. Original paper copyright (c) 2025 the author(s), licensed
+   Spaceability: Extending a Result of Kitson and Timoney", arXiv:2510.11332 (v2),
+   https://arxiv.org/abs/2510.11332v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,7 +26,7 @@ import TauCeti.Analysis.Normed.Lp.Basic
 
 This module formalizes under standard Lean axioms two concrete Fréchet-space counterexamples
 documenting proof-step adjustments relative to the manuscript text of Geivison Ribeiro,
-*Operator Ranges and Spaceability: Extending a Result of Kitson and Timoney* (`arXiv:2510.11332v1`).
+*Operator Ranges and Spaceability: Extending a Result of Kitson and Timoney* (`arXiv:2510.11332v2`).
 
 ## Main declarations
 
@@ -48,13 +48,13 @@ documenting proof-step adjustments relative to the manuscript text of Geivison R
 
 ## Formalization notes
 
-- Proof of `\label{thm:Frechet-KT}`, lines 240–247, 264, and 285–286 (`arXiv:2510.11332v1`): in
+- Proof of `\label{thm:Frechet-KT}`, lines 240–247, 264, and 285–286 (`arXiv:2510.11332v2`): in
   non-normable Fréchet domains such as $Z_0 = \mathbb{R}^{\mathbb{N}}$, the seminorms
   $\|\cdot\|_{0, m}$ on a single vector $u_0 \in Z_0$ can grow faster than $2^m$, so requiring a
   uniform bound $\sup_r \rho_r(z) < \infty$ rather than convergence of $\rho_r(z)$ for each
   $r \in \mathbb{N}$ excludes coordinate vectors, prevents $S(D) = Y$, and breaks completeness of
   $(E, \mathcal{P})$; see `supCondition_counterexample`.
-- Proof of `\label{thm:Frechet-KT}`, lines 303–319 (`arXiv:2510.11332v1`): when
+- Proof of `\label{thm:Frechet-KT}`, lines 303–319 (`arXiv:2510.11332v2`): when
   $\widetilde{S}^{(N)}(W_N)$ is not closed in $\widetilde{X}$, the set
   $C_{N, j} \cap \widetilde{S}^{(N)}(W_N)$ is closed in the subspace topology of
   $\widetilde{S}^{(N)}(W_N)$ rather than in $\widetilde{X}$ itself; see

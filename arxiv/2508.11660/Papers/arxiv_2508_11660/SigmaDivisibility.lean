@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sagar Mandal, "Divisibility and Sequence
-   Properties of $\sigma^+$ and $\varphi^+$", arXiv:2508.11660 (v1),
-   https://arxiv.org/abs/2508.11660v1, DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907.
+   Properties of $\sigma^+$ and $\varphi^+$", arXiv:2508.11660 (v2),
+   https://arxiv.org/abs/2508.11660v2, DOI: https://doi.org/10.7546/nntdm.2025.31.4.899-907.
    Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -24,7 +24,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes the sum-of-divisors and prime-power-shifted sum-of-divisors divisibility
 theorems and abundancy index bounds from Section 2 of Sagar Mandal,
-*"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v1`).
+*"Divisibility and Sequence Properties of $\sigma^+$ and $\varphi^+$"* (`arXiv:2508.11660v2`).
 
 ## Main declarations
 
@@ -47,7 +47,7 @@ theorems and abundancy index bounds from Section 2 of Sagar Mandal,
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2508.11660v1`):
+- `main.tex` (`arXiv:2508.11660v2`):
   - Section 2, lines 94--113: `sigma_prime_add_one_dvd`, `not_add_one_dvd_sigma_prime_mul`,
     `sigma_twenty_eq`, `twenty_one_dvd_sigma_twenty`.
   - Theorem (`\label{thm2}`, lines 114--131): `sigma_eq_two_mul_add_one_of_prime_sq_mul_prime`,

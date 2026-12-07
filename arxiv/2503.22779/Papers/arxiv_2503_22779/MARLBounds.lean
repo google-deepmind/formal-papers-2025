@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Junkai Hu, Li Xia, "Policy Optimization and
    Multi-agent Reinforcement Learning for Mean-variance Team Stochastic Games", arXiv:2503.22779
-   (v1), https://arxiv.org/abs/2503.22779v1. Original paper copyright (c) 2025 the author(s),
+   (v3), https://arxiv.org/abs/2503.22779v3. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -23,7 +23,7 @@ import TauCeti.InformationTheory.KullbackLeibler.ChainRule
 This module formalizes the multi-agent sequential advantage decomposition, importance-sampling
 advantage estimator, average-reward and mean-variance trust-region performance lower bounds, and
 KL-regularized sequential policy improvement guarantees in Section 4
-(`main.tex`, `arXiv:2503.22779v1`) under standard Lean axioms.
+(`main.tex`, `arXiv:2503.22779v3`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,7 +63,7 @@ KL-regularized sequential policy improvement guarantees in Section 4
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2503.22779v1`):
+`main.tex` (`arXiv:2503.22779v3`):
 * Definition `\label{def:ma-QA function}`: `TeamStochasticGame.maQValue`,
   `TeamStochasticGame.maAdv`.
 * Equations `\label{eq:ad_decompostion}`, `\label{eq:MVPDF-firstterm}`:

@@ -16,7 +16,7 @@ public import Papers.arxiv_2502_15952.DeepHomogBounds
 # Perturbed Escape Stability for Deep Homogeneous Flows (`L > 2`)
 
 Formalization of Lemma `\label{init_dl3_Lhm}` from Section 3.2 and Appendix C of Kumar & Haupt,
-`arXiv:2502.15952v1`.
+`arXiv:2502.15952v3`.
 
 ## Main declarations
 

@@ -1,5 +1,7 @@
 # Formalization of arXiv:2504.05481 — *Describing the Numerical Range and $C$-Numerical Range of Matrices via Their Unitary Orbits and the Joukowsky Transform*
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Paper**: Ryan O'Loughlin, *Describing the Numerical Range and $C$-Numerical Range of Matrices via Their Unitary Orbits and the Joukowsky Transform* ([arXiv:2504.05481](https://arxiv.org/abs/2504.05481))
 - **Source**: `main.tex`
 - **Root umbrella**: `Papers/arxiv_2504_05481.lean` (`Papers.arxiv_2504_05481`)
@@ -69,7 +71,7 @@ theorem(s). All paper declarations live inside `namespace Papers.arxiv_2504_0548
 - **Title**: *Describing the Numerical Range and $C$-Numerical Range of Matrices via Their Unitary Orbits and the Joukowsky Transform*
 - **Author(s)**: Ryan O'Loughlin
 - **Copyright**: Copyright © 2025 Ryan O'Loughlin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.05481 (`arXiv:2504.05481`)
+- **Source**: https://arxiv.org/abs/2504.05481 (`arXiv:2504.05481v4`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

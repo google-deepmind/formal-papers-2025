@@ -25,7 +25,7 @@ the normalized rational integrator on `ODE.massSimplex (Fin N) 1`:
    establishes the exact identification `auxStep f h x = rationalHalfStage f (2 * h) x`, inherits
    unconditional simplex/face/positivity/corner/equilibrium invariance and uniform
    `(1 + h * Λ)`-Lipschitz regularity, proves the first-order Taylor expansion (clarifying the
-   scalar factor `1 / 2` in `arXiv:2507.22609v2`), proves global linear convergence under `C¹`
+   scalar factor `1 / 2` in `arXiv:2507.22609v1`), proves global linear convergence under `C¹`
    fitness regularity via `Papers.arxiv_2507_22609.nonuniform_discrete_gronwall_sq`, and proves
    asymptotic reproduction of `Papers.arxiv_2507_22609.localTruncError`.
 2. **Adaptive tolerances and PI stepsize controller**:
@@ -56,7 +56,7 @@ the normalized rational integrator on `ODE.massSimplex (Fin N) 1`:
 
 ## Source correspondence
 
-- Paper: `arXiv:2507.22609v2` (Section 4.2).
+- Paper: `arXiv:2507.22609v1` (Section 4.2).
 - Auxiliary scheme `\label{eq:auxiliary_scheme}`: `Papers.arxiv_2507_22609.auxFactor`,
   `Papers.arxiv_2507_22609.auxStep`, `Papers.arxiv_2507_22609.auxIterate`.
 - Auxiliary linear convergence and local error reproduction Theorem
@@ -77,7 +77,7 @@ the normalized rational integrator on `ODE.massSimplex (Fin N) 1`:
 
 ## Formalization Notes
 
-In the compiled proof of `thm:local_Estimate_Controller` (`arXiv:2507.22609v2`,
+In the compiled proof of `thm:local_Estimate_Controller` (`arXiv:2507.22609v1`,
 `main.tex` line 505), the first-order expansion of `\bm{\chi}(\bm{x}(t_n))` is written with
 `\frac{h_n}{2} \frac{d\bm{x}}{dt}(t_n)`, whereas `\chi_i` evaluates `\rho(h_n F_i)` with
 weight `1` and satisfies
@@ -294,7 +294,7 @@ theorem exists_step_lipschitz_auxStep {N : ℕ}
 
 /-- Uniform first-order Taylor expansion of `Papers.arxiv_2507_22609.auxStep` on
 `ODE.massSimplex (Fin N) 1`: `‖auxStep f h ξ - (ξ + h • replicatorField f ξ)‖ ≤ C * h²` for
-`h ∈ [0, T]`. (Corrects the scalar factor `1 / 2` in `arXiv:2507.22609v2`, line 505.) -/
+`h ∈ [0, T]`. (Corrects the scalar factor `1 / 2` in `arXiv:2507.22609v1`, line 505.) -/
 theorem norm_auxStep_sub_taylor1_le {N : ℕ}
     {f : EuclideanSpace ℝ (Fin N) → EuclideanSpace ℝ (Fin N)}
     (hf : ContinuousOn f (ODE.massSimplex (Fin N) 1)) (T : ℝ) :

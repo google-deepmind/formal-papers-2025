@@ -24,9 +24,9 @@ A. R. Aliabad and A. Taherifar, *An extension of $F$-spaces and its applications
 
 - Urysohn-type bounded continuous extension from subsets whose sublevel/superlevel pairs are
   completely separated (`exists_continuousMap_extends_unitInterval_of_level_sep`),
-- **Lemma 2.1 (`\label{p1}`)**: a space $X$ is an $F$-space if and only if any two disjoint
+- **Lemma 2.1**: a space $X$ is an $F$-space if and only if any two disjoint
   cozero-sets in $X$ are completely separated (`isFSpace_iff_disjoint_cozero_completelySeparated`),
-- **Lemma 2.2 (`\label{p2}`)**: a space $X$ is a quasi-$F$-space if and only if any two disjoint
+- **Lemma 2.2**: a space $X$ is a quasi-$F$-space if and only if any two disjoint
   $Z^\circ$-sets in $X$ have disjoint closures
   (`isQuasiFSpace_iff_disjoint_zZeroSet_disjoint_closure`).
 
@@ -38,8 +38,7 @@ A. R. Aliabad and A. Taherifar, *An extension of $F$-spaces and its applications
 
 ## Source correspondence
 
-- `AN_EXTENSION_OF_F-SP.new.tex`: Lemma 2.1 (`\label{p1}`) and
-  Lemma 2.2 (`\label{p2}`).
+- `AN_EXTENSION_OF_F-SP.new.tex`: Lemma 2.1 and Lemma 2.2.
 
 ## Formalization notes
 
@@ -400,7 +399,7 @@ private lemma abs_mem_span_of_disjoint_cozero_sep
     rwa [hwabs] at h1
   exact ⟨hmem_f, hmem_abs⟩
 
-/-- **Lemma 2.1 (`\label{p1}`, Gillman–Jerison 14.N)**: A topological space $X$ is an $F$-space if
+/-- **Lemma 2.1 (Gillman–Jerison 14.N)**: A topological space $X$ is an $F$-space if
 and only if any two disjoint cozero-sets in $X$ are completely separated. -/
 theorem isFSpace_iff_disjoint_cozero_completelySeparated :
     TopologicalSpace.IsFSpace X ↔
@@ -606,7 +605,7 @@ private lemma continuous_extend_cozero_of_bounded {u : C(X, ℝ)}
     · rw [hF_out z hzd, abs_zero]
       exact hε
 
-/-- **Lemma 2.2 (`\label{p2}`, Henriksen–Vermeer–Woods Lemma 2.10)**: A topological space $X$ is a
+/-- **Lemma 2.2 (Henriksen–Vermeer–Woods Lemma 2.10)**: A topological space $X$ is a
 quasi-$F$-space if and only if any two disjoint $Z^\circ$-sets in $X$ have disjoint closures. -/
 theorem isQuasiFSpace_iff_disjoint_zZeroSet_disjoint_closure :
     IsQuasiFSpace X ↔

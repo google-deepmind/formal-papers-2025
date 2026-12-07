@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Daniel Fadel, Henrique N. Sá Earp, Tomás S. R. Silva, "The exterior derivative and the mean value
-equality in \mathbb{R}^n", arXiv:2510.00999 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
+equality in \mathbb{R}^n", arXiv:2510.00999v3 (dated 2026-03-24), https://arxiv.org/abs/2510.00999.
 Original paper copyright (c) 2025-2026 the authors, licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -39,17 +39,18 @@ exactness on all affine forms, and worked examples in $\mathbb{R}^3$.
 ## Source correspondence
 
 Corresponds to `sections/numerical_exterior_derivative.tex`:
-- `\label{alg:sampler}` (L12–26): `sampleForm`, `sampleForm_basisFun`, `sampleForm_eq_self`,
-  `sampleForm_eq_iff`.
-- Centered cube and face-center quadrature (`\label{eq: eD_approx}`–`\label{eq:numerical_approx}`,
-  L28–64): `centeredCubeBox`, `centeredCubeMap`, `centeredCubeBlock`, `centeredCubeFaceCenter`,
-  `numericalExtDerivCoeff`, `numericalExtDerivCoeff_eq_faceCenter_quadrature`.
-- `\label{alg:R3}` (L67–118): `numericalExtDeriv`, `tendsto_numericalExtDeriv_of_differentiableAt`,
-  `numericalExtDeriv_eq_extDeriv_of_affine`.
-- `\label{ex:1R3}` and `\label{tab:datacloud}` (L122–161): `numericalExtDerivCoeff_oneForm`,
-  `example_radial_oneForm_R3`.
-- `\label{ex:2R3}` and `\label{tab:datacloud2}` (L163–236): `numericalExtDerivCoeff_twoForm_R3`,
-  `example_twoForm_R3`.
+- Algorithm 1 (`sections/numerical_exterior_derivative.tex:12–26`): `sampleForm`,
+  `sampleForm_basisFun`, `sampleForm_eq_self`, `sampleForm_eq_iff`.
+- Centered cube and face-center quadrature (Eq. (14)–Eq. (15),
+  `sections/numerical_exterior_derivative.tex:28–64`): `centeredCubeBox`, `centeredCubeMap`,
+  `centeredCubeBlock`, `centeredCubeFaceCenter`, `numericalExtDerivCoeff`,
+  `numericalExtDerivCoeff_eq_faceCenter_quadrature`.
+- Algorithm 2 (`sections/numerical_exterior_derivative.tex:67–118`): `numericalExtDeriv`,
+  `tendsto_numericalExtDeriv_of_differentiableAt`, `numericalExtDeriv_eq_extDeriv_of_affine`.
+- Example 3 and Table 1 (`sections/numerical_exterior_derivative.tex:122–161`):
+  `numericalExtDerivCoeff_oneForm`, `example_radial_oneForm_R3`.
+- Example 4 and Table 2 (`sections/numerical_exterior_derivative.tex:163–236`):
+  `numericalExtDerivCoeff_twoForm_R3`, `example_twoForm_R3`.
 
 ## Formalization Notes
 

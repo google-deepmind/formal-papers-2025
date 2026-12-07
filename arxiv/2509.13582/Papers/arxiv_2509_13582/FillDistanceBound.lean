@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sungwoo Jeong, Alex Townsend, Christopher
-   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v1),
+   Wang, "Convergence of pivoted Cholesky for Lipschitz kernels", arXiv:2509.13582 (v3),
    https://arxiv.org/abs/2509.13582. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # Fill-Distance Error Bounds for Pivoted Cholesky on Diagonal-Lipschitz Kernels
 
 Formalization of Section 2 of Jeong, Townsend, and Wang
-(`arXiv:2509.13582v1`):
+(`arXiv:2509.13582v3`):
 
 1. **Single-step diagonal Lipschitz control (`choleskyResidual_one_diag_le`)**: after one
 Cholesky step at pivot $z_0 \in \Omega$,
@@ -45,7 +45,7 @@ Cholesky step at pivot $z_0 \in \Omega$,
 
 ## Source correspondence
 
-`main.tex` (`arXiv:2509.13582v1`), Section 2:
+`main.tex` (`arXiv:2509.13582v3`), Section 2:
 * Lemma 2.1: `choleskyResidual_one_diag_le`.
 * Lemma 2.2:
   `choleskyResidual_diag_le_four_mul_dist`, `choleskyResidual_diag_le_four_mul_infDist`.

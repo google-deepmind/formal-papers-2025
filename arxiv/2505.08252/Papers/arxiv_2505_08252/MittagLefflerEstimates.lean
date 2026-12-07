@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yusuf Fayziev, Shakhnoza Jumaeva, "On the
-   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v2,
-   https://arxiv.org/abs/2505.08252v2, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
+   Cauchy problem for the Langevin-type fractional equation", arXiv:2505.08252v1,
+   https://arxiv.org/abs/2505.08252v1, DOI: https://doi.org/10.29229/uzmj.2025-2-10. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -11,9 +11,11 @@ module
    authors is implied. See README.md.
 -/
 
+public import PaperLib.Analysis.FractionalCalculus.ComplexRLDifferintegral
 public import PaperLib.Analysis.SpecialFunctions.CaputoLimit
 public import PaperLib.Analysis.SpecialFunctions.MittagLeffler
 
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import PaperLib.Analysis.FractionalCalculus.PrabhakarKernel
 import PaperLib.Analysis.SpecialFunctions.MittagLefflerSectorial
 import TauCeti.Analysis.Complex.SectorBounds
@@ -27,60 +29,67 @@ differentiation identities for Mittag-Leffler functions.
 
 ## Main declarations
 
-- `Papers.«arxiv-2505.08252».Complex.exists_norm_mittagLeffler_neg_uniform_le`,
-  `Papers.«arxiv-2505.08252».Complex.exists_norm_mittagLeffler_neg_le`,
-  `Papers.«arxiv-2505.08252».Real.exists_abs_mittagLeffler_neg_uniform_le`,
-  `Papers.«arxiv-2505.08252».Real.exists_abs_mittagLeffler_neg_le`:
+- `Papers.arxiv_2505_08252.Complex.exists_norm_mittagLeffler_neg_uniform_le`,
+  `Papers.arxiv_2505_08252.Complex.exists_norm_mittagLeffler_neg_le`,
+  `Papers.arxiv_2505_08252.Real.exists_abs_mittagLeffler_neg_uniform_le`,
+  `Papers.arxiv_2505_08252.Real.exists_abs_mittagLeffler_neg_le`:
   uniform negative-axis decay $\|E_{\alpha, \mu}(-t)\| \le C / (1 + t)$ independent of both
   $t \ge 0$ and $\alpha \in (0, 1)$, with fixed-$\alpha$ specializations.
-- `Papers.«arxiv-2505.08252».Complex.exists_norm_rpow_mul_mittagLeffler_neg_le_of_nonneg`,
-  `Papers.«arxiv-2505.08252».Complex.exists_norm_rpow_mul_mittagLeffler_neg_le`,
-  `Papers.«arxiv-2505.08252».Real.exists_abs_rpow_mul_mittagLeffler_neg_le_of_nonneg`,
-  `Papers.«arxiv-2505.08252».Real.exists_abs_rpow_mul_mittagLeffler_neg_le`: power-weighted decay
+- `Papers.arxiv_2505_08252.Complex.exists_norm_rpow_mul_mittagLeffler_neg_le_of_nonneg`,
+  `Papers.arxiv_2505_08252.Complex.exists_norm_rpow_mul_mittagLeffler_neg_le`,
+  `Papers.arxiv_2505_08252.Real.exists_abs_rpow_mul_mittagLeffler_neg_le_of_nonneg`,
+  `Papers.arxiv_2505_08252.Real.exists_abs_rpow_mul_mittagLeffler_neg_le`: power-weighted decay
   bounds $\|t^{\alpha - 1} E_{\alpha, \mu}(-\lambda t^\alpha)\| \le C \lambda^{\varepsilon - 1}
   t^{\varepsilon \alpha - 1}$ for $\alpha, \varepsilon \in (0, 1)$, $\lambda > 0$, and $t \ge 0$.
-- `Papers.«arxiv-2505.08252».Real.hasDerivAt_rpow_mul_mittagLeffler`,
-  `Papers.«arxiv-2505.08252».Complex.hasDerivAt_ofReal_cpow_mul_mittagLeffler`,
-  `Papers.«arxiv-2505.08252».Complex.hasDerivAt_ofReal_rpow_mul_mittagLeffler`: fractional
+- `Papers.arxiv_2505_08252.Real.hasDerivAt_rpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.Complex.hasDerivAt_ofReal_cpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.Complex.hasDerivAt_ofReal_rpow_mul_mittagLeffler`: fractional
   power-kernel derivatives on $(0, \infty)$.
-- `Papers.«arxiv-2505.08252».MeasureTheory.riemannLiouvilleIntegral_ofReal_rpow_mul_mittagLeffler`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.riemannLiouvilleIntegral_cpow_mul_mittagLeffler`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.riemannLiouvilleIntegral_rpow_mul_mittagLeffler`:
+- `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleIntegral_ofReal_rpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleIntegral_cpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleIntegral_rpow_mul_mittagLeffler`:
   Riemann–Liouville fractional integral action on
   $s^{\beta - 1} E_{\alpha, \beta}(\lambda s^\alpha)$.
-- `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_ofReal_mittagLefflerOne_rpow`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_cpow_mittagLefflerOne_rpow`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_mittagLefflerOne_rpow`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.iteratedDeriv_ofReal_mittagLefflerOne_rpow_nat`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.iteratedDeriv_mittagLefflerOne_rpow_nat`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDerivOrder_ofReal_mittagLefflerOne_rpow`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDerivOrder_cpow_mittagLefflerOne_rpow`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDerivOrder_mittagLefflerOne_rpow`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDerivOrder_ofReal_mittagLefflerOne_rpow_pos`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDerivOrder_mittagLefflerOne_rpow_pos`: Caputo
+- `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_ofReal_mittagLefflerOne_rpow`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_cpow_mittagLefflerOne_rpow`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_mittagLefflerOne_rpow`,
+  `Papers.arxiv_2505_08252.MeasureTheory.iteratedDeriv_ofReal_mittagLefflerOne_rpow_nat`,
+  `Papers.arxiv_2505_08252.MeasureTheory.iteratedDeriv_mittagLefflerOne_rpow_nat`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDerivOrder_ofReal_mittagLefflerOne_rpow`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDerivOrder_cpow_mittagLefflerOne_rpow`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDerivOrder_mittagLefflerOne_rpow`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDerivOrder_ofReal_mittagLefflerOne_rpow_pos`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDerivOrder_mittagLefflerOne_rpow_pos`: Caputo
   eigenfunction identities for $E_\alpha(\lambda t^\alpha)$ across $0 < \alpha < 1$ and
   $\alpha > 0$.
-- `Papers.«arxiv-2505.08252».MeasureTheory.riemannLiouvilleDeriv_ofReal_rpow_mul_mittagLeffler`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.riemannLiouvilleDeriv_cpow_mul_mittagLeffler`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.riemannLiouvilleDeriv_rpow_mul_mittagLeffler`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_ofReal_rpow_mul_mittagLeffler_of_one_lt`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_cpow_mul_mittagLeffler_of_one_lt`,
-  `Papers.«arxiv-2505.08252».MeasureTheory.caputoDeriv_rpow_mul_mittagLeffler_of_one_lt`,
+- `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleDeriv_ofReal_rpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleDeriv_cpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleDeriv_rpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.MeasureTheory.riemannLiouvilleDeriv_cpow_mul_mittagLeffler_complex`,
+  `Papers.arxiv_2505_08252.MeasureTheory.complexRLDifferintegral_cpow_mul_mittagLeffler`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_ofReal_rpow_mul_mittagLeffler_of_one_lt`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_cpow_mul_mittagLeffler_of_one_lt`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_rpow_mul_mittagLeffler_of_one_lt`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDeriv_cpow_mul_mittagLeffler_of_one_lt_re`,
+  `Papers.arxiv_2505_08252.MeasureTheory.caputoDerivOrder_cpow_mul_mittagLeffler_of_lt_re`,
+  `Papers.arxiv_2505_08252.MeasureTheory.complexCaputoDeriv_cpow_mul_mittagLeffler_of_lt_re`,
+  `Papers.arxiv_2505_08252.MeasureTheory.complexCaputoDeriv_cpow_mul_mittagLeffler_of_one_lt_re`,
   `MeasureTheory.caputoDeriv_mittagLefflerOne_ne_riemannLiouvilleDeriv_witness`:
   Riemann–Liouville and Caputo fractional differentiation of
-  $t^{\beta - 1} E_{\alpha, \beta}(\lambda t^\alpha)$, with a $\beta = 1$ boundary-defect
-  separation witness.
+  $t^{\beta - 1} E_{\alpha, \beta}(\lambda t^\alpha)$ (including full complex orders $\gamma$
+  and $\beta$), with a $\beta = 1$ boundary-defect separation witness.
 
 ## Source correspondence
 
-* `main.tex`: `\label{Lemma1}` (`exists_norm_mittagLeffler_neg*`,
-  `exists_abs_mittagLeffler_neg*`), `\label{Lemma2}` (`exists_norm_rpow_mul_mittagLeffler_neg*`,
-  `exists_abs_rpow_mul_mittagLeffler_neg*`), `\label{Lemma3}` (`caputoDeriv*_mittagLefflerOne*`,
-  `iteratedDeriv*_mittagLefflerOne*`), `\label{Lemma4}` (`riemannLiouvilleDeriv_*mittagLeffler`,
-  `caputoDeriv_*rpow_mul_mittagLeffler_of_one_lt`).
+* `main.tex`: Lemma 2.1 (`exists_norm_mittagLeffler_neg*`,
+  `exists_abs_mittagLeffler_neg*`), Lemma 2.2 (`exists_norm_rpow_mul_mittagLeffler_neg*`,
+  `exists_abs_rpow_mul_mittagLeffler_neg*`), Lemma 2.3 (`caputoDeriv*_mittagLefflerOne*`,
+  `iteratedDeriv*_mittagLefflerOne*`), Lemma 2.4 (`riemannLiouvilleDeriv_*mittagLeffler*`,
+  `complexRLDifferintegral_cpow_mul_mittagLeffler`,
+  `caputoDeriv_*rpow_mul_mittagLeffler*`, `complexCaputoDeriv_cpow_mul_mittagLeffler_*`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_08252
 
@@ -91,7 +100,7 @@ section
 open _root_.Complex
 namespace Complex
 
-/-! ### Uniform Negative-Axis Decay (`\label{Lemma1}`) -/
+/-! ### Uniform Negative-Axis Decay (Lemma 2.1) -/
 
 private lemma tendsto_kappa_exp_add_mul_atBot {κ : ℝ} (hκ : κ < 0) (M C : ℝ) :
     Tendsto (fun u : ℝ ↦ κ * Real.exp u + M * u + C) atTop atBot := by
@@ -206,7 +215,7 @@ private lemma norm_hankel_ray_integral_le {α σ t m : ℝ} (hα : α ∈ Set.Io
         setIntegral_mono_on hint.norm (hU_int.div_const m) measurableSet_Ioi hle_pt
     _ = (∫ u in Set.Ioi (0 : ℝ), U u) / m := integral_div _ _
 
-/-- **Uniform negative-axis decay of $E_{\alpha, \mu}(-t)$** (`\label{Lemma1}`): for every
+/-- **Uniform negative-axis decay of $E_{\alpha, \mu}(-t)$** (Lemma 2.1): for every
 $\mu \in \mathbb{C}$, there exists $C > 0$ independent of both $\alpha \in (0, 1)$ and $t \ge 0$
 such that $\|E_{\alpha, \mu}(-t)\| \le C / (1 + t)$. -/
 theorem exists_norm_mittagLeffler_neg_uniform_le (μ : ℂ) :
@@ -310,7 +319,7 @@ section
 namespace Real
 open _root_.Real
 
-/-- **Uniform real negative-axis decay of $E_{\alpha, \mu}(-t)$** (`\label{Lemma1}`): for every
+/-- **Uniform real negative-axis decay of $E_{\alpha, \mu}(-t)$** (Lemma 2.1): for every
 $\mu \in \mathbb{R}$, there exists $C > 0$ independent of $\alpha \in (0, 1)$ and $t \ge 0$ such
 that $|E_{\alpha, \mu}(-t)| \le C / (1 + t)$. -/
 theorem exists_abs_mittagLeffler_neg_uniform_le (μ : ℝ) :
@@ -333,7 +342,7 @@ theorem exists_abs_mittagLeffler_neg_le {α : ℝ} (hα : α ∈ Set.Ioo 0 1) (�
 end Real
 end
 
-/-! ### Power-Weighted Mittag-Leffler Decay (`\label{Lemma2}`) -/
+/-! ### Power-Weighted Mittag-Leffler Decay (Lemma 2.2) -/
 
 private lemma inv_one_add_le_rpow_sub_one {x ε : ℝ} (hx : 0 < x) (hε : ε ∈ Set.Ioo 0 1) :
     (1 + x)⁻¹ ≤ x ^ (ε - 1) := by
@@ -350,7 +359,7 @@ section
 namespace Complex
 open _root_.Complex
 
-/-- **Power-weighted Mittag-Leffler decay on $[0, \infty)$** (`\label{Lemma2}`): for
+/-- **Power-weighted Mittag-Leffler decay on $[0, \infty)$** (Lemma 2.2): for
 $\alpha, \varepsilon \in (0, 1)$, $\mu \in \mathbb{C}$, $\lambda > 0$, and $t \ge 0$,
 $\|t^{\alpha - 1} E_{\alpha, \mu}(-\lambda t^\alpha)\| \le C \lambda^{\varepsilon - 1}
 t^{\varepsilon \alpha - 1}$. -/
@@ -382,7 +391,7 @@ theorem exists_norm_rpow_mul_mittagLeffler_neg_le_of_nonneg
           rw [div_eq_mul_inv]; gcongr; exact hinv.trans_eq hpow
       _ = C * lam ^ (ε - 1) * t ^ (ε * α - 1) := by rw [← htexp]; ring
 
-/-- **Power-weighted Mittag-Leffler decay on $(0, \infty)$** (`\label{Lemma2}`). -/
+/-- **Power-weighted Mittag-Leffler decay on $(0, \infty)$** (Lemma 2.2). -/
 theorem exists_norm_rpow_mul_mittagLeffler_neg_le
     {α : ℝ} (hα : α ∈ Set.Ioo 0 1) (μ : ℂ) {ε : ℝ} (hε : ε ∈ Set.Ioo 0 1) :
     ∃ C > 0, ∀ {lam t : ℝ}, 0 < lam → 0 < t →
@@ -398,7 +407,7 @@ section
 namespace Real
 open _root_.Real
 
-/-- **Real power-weighted Mittag-Leffler decay on $[0, \infty)$** (`\label{Lemma2}`): for
+/-- **Real power-weighted Mittag-Leffler decay on $[0, \infty)$** (Lemma 2.2): for
 $\alpha, \varepsilon \in (0, 1)$, $\mu \in \mathbb{R}$, $\lambda > 0$, and $t \ge 0$,
 $|t^{\alpha - 1} E_{\alpha, \mu}(-\lambda t^\alpha)| \le C \lambda^{\varepsilon - 1}
 t^{\varepsilon \alpha - 1}$. -/
@@ -416,7 +425,7 @@ theorem exists_abs_rpow_mul_mittagLeffler_neg_le_of_nonneg
       Complex.norm_real, Real.norm_eq_abs]
   rw [← hcoe]; exact hbd hlam ht
 
-/-- **Real power-weighted Mittag-Leffler decay on $(0, \infty)$** (`\label{Lemma2}`). -/
+/-- **Real power-weighted Mittag-Leffler decay on $(0, \infty)$** (Lemma 2.2). -/
 theorem exists_abs_rpow_mul_mittagLeffler_neg_le
     {α : ℝ} (hα : α ∈ Set.Ioo 0 1) (μ : ℝ) {ε : ℝ} (hε : ε ∈ Set.Ioo 0 1) :
     ∃ C > 0, ∀ {lam t : ℝ}, 0 < lam → 0 < t →
@@ -540,6 +549,47 @@ private lemma integrableOn_sub_rpow_mul_rpow_Ioo {σ γ t : ℝ} (hσ : 0 < σ) 
       (fun s _ ↦ by dsimp only; ring) measurableSet_Ico
   rw [← Ioo_union_Ico_eq_Ioo (by linarith : 0 < t / 2) (by linarith : t / 2 ≤ t)]
   exact h1.union h2
+
+/-- Riemann–Liouville integrability of power-weighted complex Mittag-Leffler kernels on `(0, t)`. -/
+theorem riemannLiouvilleIntegrable_ofReal_rpow_mul_mittagLeffler
+    {σ β α t : ℝ} (hσ : 0 < σ) (hβ : 0 < β) (hα : 0 < α) (c w : ℂ) (ht : 0 < t) :
+    RiemannLiouvilleIntegrable σ 0
+      (fun s : ℝ ↦ c * ((s ^ (β - 1) : ℝ) : ℂ) *
+        Complex.mittagLeffler (α : ℂ) (β : ℂ) (w * ((s ^ α : ℝ) : ℂ))) t := by
+  have hpow_α : Continuous (fun s : ℝ ↦ (s ^ α : ℝ)) :=
+    continuous_id.rpow_const fun _ ↦ Or.inr hα.le
+  have hml_cont : Continuous (fun s : ℝ ↦
+      Complex.mittagLeffler (α : ℂ) (β : ℂ) (w * ((s ^ α : ℝ) : ℂ))) :=
+    (Complex.differentiable_mittagLeffler (by simpa using hα) _).continuous.comp
+      (continuous_const.mul (Complex.ofRealCLM.continuous.comp hpow_α))
+  obtain ⟨M, hM⟩ := isCompact_Icc.bddAbove_image (hml_cont.norm.continuousOn (s := Icc 0 t))
+  have hG_pos : 0 < Real.Gamma σ := Real.Gamma_pos_of_pos hσ
+  have hdom : IntegrableOn (fun s : ℝ ↦ ((‖c‖ * max M 0 : ℝ)) *
+      ((t - s) ^ (σ - 1) / Real.Gamma σ * s ^ (β - 1))) (Ioo 0 t) :=
+    (integrableOn_sub_rpow_mul_rpow_Ioo hσ (by linarith : -1 < β - 1) ht).const_mul _
+  refine hdom.mono' ?_ ?_
+  · refine ContinuousOn.aestronglyMeasurable ?_ measurableSet_Ioo
+    refine ContinuousOn.mul ?_ ?_
+    · exact Complex.ofRealCLM.continuous.comp_continuousOn
+        (((continuousOn_const.sub continuousOn_id).rpow_const fun _ (hs : _ ∈ Ioo 0 t) ↦
+          Or.inl (sub_pos.mpr hs.2).ne').div_const _)
+    · exact ((continuousOn_const.mul (Complex.ofRealCLM.continuous.comp_continuousOn
+        (continuousOn_id.rpow_const fun _ (hs : _ ∈ Ioo 0 t) ↦
+          Or.inl hs.1.ne'))).mul hml_cont.continuousOn)
+  · filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hts_pos : 0 < t - s := sub_pos.mpr hs.2
+    rw [norm_smul, Real.norm_of_nonneg (div_nonneg (Real.rpow_nonneg hts_pos.le _) hG_pos.le),
+      norm_mul, norm_mul, Complex.norm_real, Real.norm_of_nonneg (Real.rpow_nonneg hs.1.le _)]
+    have hle : ‖Complex.mittagLeffler (α : ℂ) (β : ℂ) (w * ((s ^ α : ℝ) : ℂ))‖ ≤ max M 0 :=
+      (hM ⟨s, Ioo_subset_Icc_self hs, rfl⟩).trans (le_max_left M 0)
+    calc ((t - s) ^ (σ - 1) / Real.Gamma σ) *
+          (‖c‖ * s ^ (β - 1) *
+            ‖Complex.mittagLeffler (α : ℂ) (β : ℂ) (w * ((s ^ α : ℝ) : ℂ))‖)
+        ≤ ((t - s) ^ (σ - 1) / Real.Gamma σ) * (‖c‖ * s ^ (β - 1) * max M 0) :=
+          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hle
+            (mul_nonneg (norm_nonneg _) (Real.rpow_nonneg hs.1.le _)))
+            (div_nonneg (Real.rpow_nonneg hts_pos.le _) hG_pos.le)
+      _ = (‖c‖ * max M 0) * ((t - s) ^ (σ - 1) / Real.Gamma σ * s ^ (β - 1)) := by ring
 
 /-- Left-sided Riemann–Liouville fractional integral of the complex-valued Mittag-Leffler kernel:
 for $\sigma, \beta, \alpha > 0$, $\lambda \in \mathbb{C}$, and $t > 0$,
@@ -683,7 +733,7 @@ theorem riemannLiouvilleIntegral_rpow_mul_mittagLeffler
     Complex.ofReal_mul, Complex.ofReal_mittagLeffler]
   push_cast; rfl
 
-/-! ### Caputo Eigenfunction Identity for $E_\alpha(\lambda t^\alpha)$ (`\label{Lemma3}`) -/
+/-! ### Caputo Eigenfunction Identity for $E_\alpha(\lambda t^\alpha)$ (Lemma 2.3) -/
 
 private lemma iteratedDeriv_cpow_mittagLefflerOne_eq {α : ℝ} (hα : 0 < α) {m : ℕ} (hm : 1 ≤ m)
     (lam : ℂ) {s : ℝ} (hs : 0 < s) :
@@ -730,7 +780,7 @@ private lemma iteratedDeriv_ofReal_mittagLefflerOne_eq {α : ℝ} (hα : 0 < α)
     ← ofReal_rpow_sub_one_eq_cpow hs.le (α + 1 - m), ← Complex.ofReal_cpow hs.le,
     show α + 1 - (m : ℝ) - 1 = α - (m : ℝ) by ring]
 
-/-- Integer-order differentiation identity for $E_m(\lambda t^m)$ (`\label{Lemma3}` at
+/-- Integer-order differentiation identity for $E_m(\lambda t^m)$ (Lemma 2.3 at
 $\alpha = m \in \mathbb{N}_{\ge 1}$). -/
 theorem iteratedDeriv_ofReal_mittagLefflerOne_rpow_nat {m : ℕ} (hm : 1 ≤ m) (lam : ℂ) {t : ℝ}
     (ht : 0 < t) :
@@ -742,7 +792,7 @@ theorem iteratedDeriv_ofReal_mittagLefflerOne_rpow_nat {m : ℕ} (hm : 1 ≤ m) 
     show (m : ℝ) + 1 - (m : ℝ) = 1 by ring, ← Complex.mittagLefflerOne_def] at heq
   exact heq
 
-/-- Real integer-order differentiation identity for $E_m(\lambda t^m)$ (`\label{Lemma3}` at
+/-- Real integer-order differentiation identity for $E_m(\lambda t^m)$ (Lemma 2.3 at
 $\alpha = m \in \mathbb{N}_{\ge 1}$). -/
 theorem iteratedDeriv_mittagLefflerOne_rpow_nat {m : ℕ} (hm : 1 ≤ m) (lam : ℝ) {t : ℝ}
     (ht : 0 < t) :
@@ -756,7 +806,7 @@ theorem iteratedDeriv_mittagLefflerOne_rpow_nat {m : ℕ} (hm : 1 ≤ m) (lam : 
     Complex.ofReal_mul, Complex.ofReal_mittagLefflerOne, Complex.ofReal_mul]
   simp
 
-/-- Higher-order Caputo eigenfunction identity (`\label{Lemma3}` for $m - 1 < \alpha < m$). -/
+/-- Higher-order Caputo eigenfunction identity (Lemma 2.3 for $m - 1 < \alpha < m$). -/
 theorem caputoDerivOrder_ofReal_mittagLefflerOne_rpow {m : ℕ} (hm : 1 ≤ m) {α : ℝ}
     (hα_lo : (m : ℝ) - 1 < α) (hα_hi : α < m) (lam : ℂ) {t : ℝ} (ht : 0 < t) :
     caputoDerivOrder m α 0 (fun s : ℝ ↦
@@ -786,7 +836,7 @@ theorem caputoDerivOrder_cpow_mittagLefflerOne_rpow {m : ℕ} (hm : 1 ≤ m) {α
   rw [hcongr, caputoDerivOrder_ofReal_mittagLefflerOne_rpow hm hα_lo hα_hi lam ht,
     Complex.ofReal_cpow ht.le]
 
-/-- Real higher-order Caputo eigenfunction identity (`\label{Lemma3}` for $m - 1 < \alpha < m$). -/
+/-- Real higher-order Caputo eigenfunction identity (Lemma 2.3 for $m - 1 < \alpha < m$). -/
 theorem caputoDerivOrder_mittagLefflerOne_rpow {m : ℕ} (hm : 1 ≤ m) {α : ℝ}
     (hα_lo : (m : ℝ) - 1 < α) (hα_hi : α < m) (lam : ℝ) {t : ℝ} (ht : 0 < t) :
     caputoDerivOrder m α 0 (fun s : ℝ ↦ Real.mittagLefflerOne α (lam * s ^ α)) t =
@@ -806,7 +856,7 @@ theorem caputoDerivOrder_mittagLefflerOne_rpow {m : ℕ} (hm : 1 ≤ m) {α : �
   rw [hcomm, caputoDerivOrder_ofReal_mittagLefflerOne_rpow hm hα_lo hα_hi (lam : ℂ) ht,
     Complex.ofReal_mul, Complex.ofReal_mittagLefflerOne, Complex.ofReal_mul]
 
-/-- **Caputo eigenfunction identity for $0 < \alpha < 1$** (`\label{Lemma3}`, complex
+/-- **Caputo eigenfunction identity for $0 < \alpha < 1$** (Lemma 2.3, complex
 $\lambda \in \mathbb{C}$ with real power). -/
 theorem caputoDeriv_ofReal_mittagLefflerOne_rpow {α : ℝ} (hα : α ∈ Set.Ioo 0 1) (lam : ℂ)
     {t : ℝ} (ht : 0 < t) :
@@ -816,7 +866,7 @@ theorem caputoDeriv_ofReal_mittagLefflerOne_rpow {α : ℝ} (hα : α ∈ Set.Io
   exact caputoDerivOrder_ofReal_mittagLefflerOne_rpow le_rfl (by simpa using hα.1)
     (by simpa using hα.2) lam ht
 
-/-- **Caputo eigenfunction identity for $0 < \alpha < 1$** (`\label{Lemma3}`, complex
+/-- **Caputo eigenfunction identity for $0 < \alpha < 1$** (Lemma 2.3, complex
 $\lambda \in \mathbb{C}$ with complex power `(s : ℂ) ^ (α : ℂ)`). -/
 theorem caputoDeriv_cpow_mittagLefflerOne_rpow {α : ℝ} (hα : α ∈ Set.Ioo 0 1) (lam : ℂ)
     {t : ℝ} (ht : 0 < t) :
@@ -826,7 +876,7 @@ theorem caputoDeriv_cpow_mittagLefflerOne_rpow {α : ℝ} (hα : α ∈ Set.Ioo 
   exact caputoDerivOrder_cpow_mittagLefflerOne_rpow le_rfl (by simpa using hα.1)
     (by simpa using hα.2) lam ht
 
-/-- **Real Caputo eigenfunction identity for $0 < \alpha < 1$** (`\label{Lemma3}`). -/
+/-- **Real Caputo eigenfunction identity for $0 < \alpha < 1$** (Lemma 2.3). -/
 theorem caputoDeriv_mittagLefflerOne_rpow {α : ℝ} (hα : α ∈ Set.Ioo 0 1) (lam : ℝ)
     {t : ℝ} (ht : 0 < t) :
     caputoDeriv α 0 (fun s : ℝ ↦ Real.mittagLefflerOne α (lam * s ^ α)) t =
@@ -835,7 +885,7 @@ theorem caputoDeriv_mittagLefflerOne_rpow {α : ℝ} (hα : α ∈ Set.Ioo 0 1) 
   exact caputoDerivOrder_mittagLefflerOne_rpow le_rfl (by simpa using hα.1)
     (by simpa using hα.2) lam ht
 
-/-- General $\alpha > 0$ Caputo eigenfunction identity (`\label{Lemma3}`, $\lambda \in \mathbb{C}$)
+/-- General $\alpha > 0$ Caputo eigenfunction identity (Lemma 2.3, $\lambda \in \mathbb{C}$)
 in terms of $m = \lceil \alpha \rceil$: when $\alpha = m$ it holds for `iteratedDeriv m`, and when
 $m - 1 < \alpha < m$ it holds for `caputoDerivOrder m α 0`. -/
 theorem caputoDerivOrder_ofReal_mittagLefflerOne_rpow_pos {α : ℝ} (hα : 0 < α) (lam : ℂ)
@@ -860,7 +910,7 @@ theorem caputoDerivOrder_ofReal_mittagLefflerOne_rpow_pos {α : ℝ} (hα : 0 < 
         Complex.mittagLefflerOne (m : ℂ) (lam * ((t ^ (m : ℝ) : ℝ) : ℂ)) from by rw [h_eq]; simp]
   exact iteratedDeriv_ofReal_mittagLefflerOne_rpow_nat hm_ge lam ht
 
-/-- General $\alpha > 0$ real Caputo eigenfunction identity (`\label{Lemma3}`,
+/-- General $\alpha > 0$ real Caputo eigenfunction identity (Lemma 2.3,
 $\lambda \in \mathbb{R}$) in terms of $m = \lceil \alpha \rceil$. -/
 theorem caputoDerivOrder_mittagLefflerOne_rpow_pos {α : ℝ} (hα : 0 < α) (lam : ℝ)
     {t : ℝ} (ht : 0 < t) :
@@ -883,10 +933,10 @@ theorem caputoDerivOrder_mittagLefflerOne_rpow_pos {α : ℝ} (hα : 0 < α) (la
         Real.mittagLefflerOne (m : ℝ) (lam * t ^ (m : ℝ)) from by rw [h_eq]]
   exact iteratedDeriv_mittagLefflerOne_rpow_nat hm_ge lam ht
 
-/-! ### Fractional Differentiation of Power-Weighted Mittag-Leffler Kernels (`\label{Lemma4}`) -/
+/-! ### Fractional Differentiation of Power-Weighted Mittag-Leffler Kernels (Lemma 2.4) -/
 
 /-- **Riemann–Liouville derivative of power-weighted complex Mittag-Leffler kernels**
-(`\label{Lemma4}`): for $\gamma \in (0, 1)$, $\beta > 0$, $\alpha > 0$, $\lambda \in \mathbb{C}$,
+(Lemma 2.4): for $\gamma \in (0, 1)$, $\beta > 0$, $\alpha > 0$, $\lambda \in \mathbb{C}$,
 and $t > 0$, $(D_{0^+}^\gamma (s \mapsto s^{\beta - 1} E_{\alpha, \beta}(\lambda s^\alpha)))(t) =
 t^{\beta - \gamma - 1} E_{\alpha, \beta - \gamma}(\lambda t^\alpha)$. -/
 theorem riemannLiouvilleDeriv_ofReal_rpow_mul_mittagLeffler
@@ -928,7 +978,7 @@ theorem riemannLiouvilleDeriv_cpow_mul_mittagLeffler
     ofReal_rpow_sub_one_eq_cpow ht.le (β - γ), Complex.ofReal_cpow ht.le]
 
 /-- **Real Riemann–Liouville derivative of power-weighted Mittag-Leffler kernels**
-(`\label{Lemma4}`). -/
+(Lemma 2.4). -/
 theorem riemannLiouvilleDeriv_rpow_mul_mittagLeffler
     {γ β α t : ℝ} (hγ : γ ∈ Set.Ioo 0 1) (hβ : 0 < β) (hα : 0 < α) (lam : ℝ) (ht : 0 < t) :
     riemannLiouvilleDeriv γ 0
@@ -946,7 +996,7 @@ theorem riemannLiouvilleDeriv_rpow_mul_mittagLeffler
   ring_nf
 
 /-- **Caputo derivative of power-weighted complex Mittag-Leffler kernels when $\beta > 1$**
-(`\label{Lemma4}`): for $\gamma \in (0, 1)$, $\beta > 1$, $\alpha > 0$, $\lambda \in \mathbb{C}$,
+(Lemma 2.4): for $\gamma \in (0, 1)$, $\beta > 1$, $\alpha > 0$, $\lambda \in \mathbb{C}$,
 and $t > 0$, $({}^C D_{0^+}^\gamma (s \mapsto s^{\beta - 1}
 E_{\alpha, \beta}(\lambda s^\alpha)))(t) = t^{\beta - \gamma - 1}
 E_{\alpha, \beta - \gamma}(\lambda t^\alpha)$. -/
@@ -977,7 +1027,7 @@ theorem caputoDeriv_cpow_mul_mittagLeffler_of_one_lt
     ofReal_rpow_sub_one_eq_cpow ht.le (β - γ), Complex.ofReal_cpow ht.le]
 
 /-- **Real Caputo derivative of power-weighted Mittag-Leffler kernels when $\beta > 1$**
-(`\label{Lemma4}`). -/
+(Lemma 2.4). -/
 theorem caputoDeriv_rpow_mul_mittagLeffler_of_one_lt
     {γ β α t : ℝ} (hγ : γ ∈ Set.Ioo 0 1) (hβ : 1 < β) (hα : 0 < α) (lam : ℝ) (ht : 0 < t) :
     caputoDeriv γ 0 (fun s : ℝ ↦ s ^ (β - 1) * Real.mittagLeffler α β (lam * s ^ α)) t =
@@ -1016,7 +1066,426 @@ theorem caputoDeriv_mittagLefflerOne_ne_riemannLiouvilleDeriv_witness :
   have hG : (Real.Gamma (1 / 2))⁻¹ ≠ 0 := inv_ne_zero (Real.Gamma_pos_of_pos (by norm_num)).ne'
   refine ⟨hcap, hrl, fun heq ↦ hG ?_⟩
   rw [hcap, hrl] at heq
-  linarith [heq, hdiff]
+  linarith [hdiff, heq]
+
+private lemma exists_gamma_re_div_norm_gamma_le (α : ℝ) (hα : 0 < α) (β : ℂ) (hβ : 0 < β.re) :
+    ∃ C > 0, ∀ n : ℕ,
+      Real.Gamma (α * (n : ℝ) + β.re) / ‖Complex.Gamma ((α : ℂ) * n + β)‖ ≤ C := by
+  let f : ℝ → ℝ := fun r ↦ Real.Gamma (r + β.re) / ‖Complex.Gamma ((r : ℂ) + β)‖
+  have hf_cont : ContinuousOn f (Icc 0 1) := by
+    refine ContinuousOn.div (fun r hr ↦ ?_) (ContinuousOn.norm fun r hr ↦ ?_) fun r hr ↦ ?_
+    · refine (Real.differentiableAt_Gamma fun m h ↦ ?_).continuousAt.comp
+        (continuousAt_id.add continuousAt_const) |>.continuousWithinAt
+      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+      linarith [hr.1, show r + β.re = -(m : ℝ) from h]
+    · refine (Complex.continuousAt_Gamma _ fun m h ↦ ?_).comp
+        (Complex.continuous_ofReal.continuousAt.add continuousAt_const) |>.continuousWithinAt
+      have hre := congrArg Complex.re h
+      have : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+      linarith [hr.1, show r + β.re = -(m : ℝ) from hre]
+    · exact norm_ne_zero_iff.mpr (Complex.Gamma_ne_zero_of_re_pos
+        (by simpa [Complex.add_re] using by linarith [hr.1]))
+  obtain ⟨C₀, hC₀⟩ := isCompact_Icc.bddAbove_image hf_cont
+  let C : ℝ := max C₀ 1
+  have hf_step (r : ℝ) (hr : 0 ≤ r) : f (r + 1) ≤ f r := by
+    have hre_pos : 0 < r + β.re := by linarith
+    have hc_ne : (r : ℂ) + β ≠ 0 := fun h ↦ by
+      have hre := congrArg Complex.re h
+      simp only [Complex.add_re, Complex.ofReal_re, Complex.zero_re] at hre; linarith
+    have hre_le : r + β.re ≤ ‖(r : ℂ) + β‖ := by
+      simpa [Complex.add_re, Complex.ofReal_re] using Complex.re_le_norm ((r : ℂ) + β)
+    dsimp only [f]
+    rw [show r + 1 + β.re = (r + β.re) + 1 by ring, Real.Gamma_add_one hre_pos.ne',
+      show ((r + 1 : ℝ) : ℂ) + β = ((r : ℂ) + β) + 1 by push_cast; ring,
+      Complex.Gamma_add_one ((r : ℂ) + β) hc_ne, norm_mul]
+    calc ((r + β.re) * Real.Gamma (r + β.re)) / (‖(r : ℂ) + β‖ * ‖Complex.Gamma ((r : ℂ) + β)‖)
+        = ((r + β.re) / ‖(r : ℂ) + β‖) * f r := by dsimp only [f]; ring
+      _ ≤ 1 * f r := mul_le_mul_of_nonneg_right (div_le_one_of_le₀ hre_le (norm_nonneg _))
+          (div_nonneg (Real.Gamma_pos_of_pos hre_pos).le (norm_nonneg _))
+      _ = f r := one_mul _
+  have hf_nat_add (k : ℕ) (r₀ : ℝ) (hr₀ : 0 ≤ r₀) : f ((k : ℝ) + r₀) ≤ f r₀ := by
+    induction k with
+    | zero => simp
+    | succ k ih =>
+      rw [Nat.cast_succ, show ((k : ℝ) + 1) + r₀ = ((k : ℝ) + r₀) + 1 by ring]
+      exact (hf_step _ (by positivity)).trans ih
+  refine ⟨C, lt_of_lt_of_le zero_lt_one (le_max_right _ _), fun n ↦ ?_⟩
+  let k : ℕ := Nat.floor (α * (n : ℝ))
+  let r₀ : ℝ := α * (n : ℝ) - k
+  have hr₀_mem : r₀ ∈ Icc 0 1 := ⟨sub_nonneg.mpr (Nat.floor_le (by positivity)),
+    by linarith [Nat.lt_floor_add_one (α * (n : ℝ))]⟩
+  have hfn : f (α * (n : ℝ)) ≤ C := by
+    calc f (α * (n : ℝ)) = f ((k : ℝ) + r₀) := by rw [show α * (n : ℝ) = (k : ℝ) + r₀ by simp [r₀]]
+      _ ≤ f r₀ := hf_nat_add k r₀ hr₀_mem.1
+      _ ≤ C₀ := hC₀ ⟨r₀, hr₀_mem, rfl⟩
+      _ ≤ C := le_max_left _ _
+  simpa [f, show ((α * (n : ℝ) : ℝ) : ℂ) = (α : ℂ) * n by push_cast; rfl] using hfn
+
+/-- **Complex-order Riemann–Liouville integral of power-weighted complex Mittag-Leffler
+kernels** for $\mathrm{Re}(\nu) < 0$, $\alpha > 0$, and complex $\beta \in \mathbb{C}$ with
+$\mathrm{Re}(\beta) > 0$. -/
+theorem complexRLIntegral_cpow_mul_mittagLeffler_complex
+    {ν β : ℂ} {α t : ℝ} (hν : ν.re < 0) (hα : 0 < α) (hβ : 0 < β.re) (lam : ℂ) (ht : 0 < t) :
+    complexRLIntegral ν 0 t (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) =
+      (t : ℂ) ^ (β - ν - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - ν) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  let σ : ℂ := -ν
+  have hσ : 0 < σ.re := by simpa [σ] using neg_pos.mpr hν
+  let meas : Measure ℝ := volume.restrict (Ioo 0 t)
+  let g : ℕ → ℝ → ℂ := fun n s ↦
+    (Complex.Gamma σ)⁻¹ * (((t - s : ℝ) : ℂ) ^ (σ - 1) * ((s : ℂ) ^ (β - 1) *
+      ((lam * (s : ℂ) ^ (α : ℂ)) ^ n / Complex.Gamma ((α : ℂ) * n + β))))
+  have hγ_re_real (n : ℕ) : 0 < α * (n : ℝ) + β.re := by positivity
+  have hγ_re (n : ℕ) : 0 < ((α : ℂ) * n + β).re := by
+    simpa [Complex.add_re, Complex.mul_re] using hγ_re_real n
+  have hcpow_mul_nat : ∀ {r : ℝ}, 0 < r → ∀ n : ℕ,
+      (r : ℂ) ^ ((α : ℂ) * n) = ((r : ℂ) ^ (α : ℂ)) ^ n := fun {r} hr n ↦ by
+    rw [show (α : ℂ) * n = ((α * (n : ℝ) : ℝ) : ℂ) by push_cast; rfl,
+      ← Complex.ofReal_cpow hr.le, Real.rpow_mul hr.le, Real.rpow_natCast,
+      Complex.ofReal_pow, Complex.ofReal_cpow hr.le]
+  have hg_eq (n : ℕ) {s : ℝ} (hs : s ∈ Ioo 0 t) :
+      g n s = (lam ^ n / (Complex.Gamma σ * Complex.Gamma ((α : ℂ) * n + β))) *
+        ((s : ℂ) ^ (((α : ℂ) * n + β) - 1) * ((t : ℂ) - s) ^ (σ - 1)) := by
+    have hpow_s' : (s : ℂ) ^ (((α : ℂ) * n + β) - 1) =
+        (s : ℂ) ^ (β - 1) * ((s : ℂ) ^ (α : ℂ)) ^ n := by
+      rw [← hcpow_mul_nat hs.1 n, ← Complex.cpow_add _ _ (Complex.ofReal_ne_zero.mpr hs.1.ne')]
+      congr 1; ring
+    dsimp only [g]
+    rw [show (t : ℂ) - s = ((t - s : ℝ) : ℂ) by push_cast; rfl, hpow_s', mul_pow]; ring
+  have hbeta_int (n : ℕ) :
+      IntegrableOn (fun s : ℝ ↦ (s : ℂ) ^ (((α : ℂ) * n + β) - 1) *
+        ((t : ℂ) - s) ^ (σ - 1)) (Ioo 0 t) := by
+    have hG_pos : 0 < Real.Gamma σ.re := Real.Gamma_pos_of_pos hσ
+    have hrpow := (integrableOn_sub_rpow_mul_rpow_Ioo hσ
+      (by linarith [hγ_re n] : -1 < ((α : ℂ) * n + β).re - 1) ht).const_mul (Real.Gamma σ.re)
+    refine hrpow.norm.mono' (ContinuousOn.aestronglyMeasurable (ContinuousOn.mul
+      (Complex.continuous_ofReal.continuousOn.cpow_const fun x hx ↦ Or.inl (by simpa using hx.1))
+      ((continuousOn_const.sub Complex.continuous_ofReal.continuousOn).cpow_const
+        fun x hx ↦ Or.inl (by simpa using sub_pos.mpr hx.2))) measurableSet_Ioo) ?_
+    filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs
+    have hts_pos : 0 < t - s := sub_pos.mpr hs.2
+    rw [norm_mul, Complex.norm_cpow_eq_rpow_re_of_pos hs.1,
+      show (t : ℂ) - s = ((t - s : ℝ) : ℂ) by push_cast; rfl,
+      Complex.norm_cpow_eq_rpow_re_of_pos hts_pos]
+    simp only [Complex.sub_re, Complex.one_re]
+    rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg hG_pos.le (mul_nonneg
+      (div_nonneg (Real.rpow_nonneg hts_pos.le _) hG_pos.le) (Real.rpow_nonneg hs.1.le _)))]
+    apply le_of_eq; field_simp [hG_pos.ne']
+  have hg_int (n : ℕ) : Integrable (g n) meas := ((hbeta_int n).const_mul _).congr
+    (by filter_upwards [ae_restrict_mem measurableSet_Ioo] with s hs; exact (hg_eq n hs).symm)
+  have hbeta_eval (n : ℕ) :
+      (∫ s in Ioo 0 t, (s : ℂ) ^ (((α : ℂ) * n + β) - 1) * ((t : ℂ) - s) ^ (σ - 1)) =
+        (t : ℂ) ^ ((α : ℂ) * n + β + σ - 1) *
+          (Complex.Gamma ((α : ℂ) * n + β) * Complex.Gamma σ /
+            Complex.Gamma ((α : ℂ) * n + β + σ)) := by
+    rw [← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le ht.le,
+      Complex.betaIntegral_scaled _ σ ht, Complex.betaIntegral_eq_Gamma_mul_div _ σ (hγ_re n) hσ]
+  have hGσ_ne : Complex.Gamma σ ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hσ
+  have hg_eval (n : ℕ) :
+      (∫ s, g n s ∂meas) = (t : ℂ) ^ (β - ν - 1) *
+        ((lam * (t : ℂ) ^ (α : ℂ)) ^ n / Complex.Gamma ((α : ℂ) * n + (β - ν))) := by
+    have hGz_ne : Complex.Gamma ((α : ℂ) * n + β) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos (hγ_re n)
+    have hpow_t : (t : ℂ) ^ ((α : ℂ) * n + β + σ - 1) =
+        (t : ℂ) ^ (β - ν - 1) * ((t : ℂ) ^ (α : ℂ)) ^ n := by
+      rw [← hcpow_mul_nat ht n, ← Complex.cpow_add _ _ (Complex.ofReal_ne_zero.mpr ht.ne')]
+      congr 1; simp only [σ]; ring
+    calc (∫ s, g n s ∂meas)
+        = ∫ s in Ioo 0 t, (lam ^ n / (Complex.Gamma σ * Complex.Gamma ((α : ℂ) * n + β))) *
+            ((s : ℂ) ^ (((α : ℂ) * n + β) - 1) * ((t : ℂ) - s) ^ (σ - 1)) :=
+          setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ hg_eq n hs
+      _ = (lam ^ n / (Complex.Gamma σ * Complex.Gamma ((α : ℂ) * n + β))) *
+            ∫ s in Ioo 0 t, (s : ℂ) ^ (((α : ℂ) * n + β) - 1) * ((t : ℂ) - s) ^ (σ - 1) :=
+          integral_const_mul _ _
+      _ = _ := by
+          rw [hbeta_eval n, hpow_t, mul_pow, show (α : ℂ) * n + β + σ = (α : ℂ) * n + (β - ν) by
+            simp only [σ]; ring]
+          field_simp [hGσ_ne, hGz_ne]
+  obtain ⟨Cγ, _, hCγ⟩ := exists_gamma_re_div_norm_gamma_le α hα β hβ
+  let Cσ : ℝ := Real.Gamma σ.re / ‖Complex.Gamma σ‖
+  have hCσ_pos : 0 < Cσ := div_pos (Real.Gamma_pos_of_pos hσ) (norm_pos_iff.mpr hGσ_ne)
+  have hnorm_eval (n : ℕ) :
+      (∫ s, ‖g n s‖ ∂meas) ≤ (Cσ * Cγ) * t ^ (β.re + σ.re - 1) *
+        ((‖lam‖ * t ^ α) ^ n / Real.Gamma (α * (n : ℝ) + (β.re + σ.re))) := by
+    have hGσ_pos : 0 < Real.Gamma σ.re := Real.Gamma_pos_of_pos hσ
+    have hG_reσ_pos : 0 < Real.Gamma (α * (n : ℝ) + (β.re + σ.re)) :=
+      Real.Gamma_pos_of_pos (by linarith [hγ_re_real n])
+    have hrl_eq :
+        (∫ s in Ioo 0 t, (t - s) ^ (σ.re - 1) / Real.Gamma σ.re * s ^ (α * (n : ℝ) + β.re - 1)) =
+          Real.Gamma (α * (n : ℝ) + β.re) / Real.Gamma (α * (n : ℝ) + (β.re + σ.re)) *
+            (t ^ (β.re + σ.re - 1) * (t ^ α) ^ n) := by
+      have h := riemannLiouvilleIntegral_sub_rpow hσ
+        (by linarith [hγ_re_real n] : -1 < α * (n : ℝ) + β.re - 1) ht
+      rw [riemannLiouvilleIntegral_def,
+        show α * (n : ℝ) + β.re - 1 + 1 = α * (n : ℝ) + β.re by ring,
+        show σ.re + (α * (n : ℝ) + β.re - 1) + 1 = α * (n : ℝ) + (β.re + σ.re) by ring,
+        show σ.re + (α * (n : ℝ) + β.re - 1) = α * (n : ℝ) + (β.re + σ.re) - 1 by ring] at h
+      have h' : (∫ s in Ioo 0 t, (t - s) ^ (σ.re - 1) / Real.Gamma σ.re *
+            s ^ (α * (n : ℝ) + β.re - 1)) = Real.Gamma (α * (n : ℝ) + β.re) /
+            Real.Gamma (α * (n : ℝ) + (β.re + σ.re)) * t ^ (α * (n : ℝ) + (β.re + σ.re) - 1) := by
+        simpa only [sub_zero, smul_eq_mul] using h
+      rw [h', ← Real.rpow_natCast (t ^ α) n, ← Real.rpow_mul ht.le, ← Real.rpow_add ht]
+      congr 1; congr 1; ring
+    have hcongr : (∫ s in Ioo 0 t, ‖g n s‖) = Cσ * (‖lam‖ ^ n / ‖Complex.Gamma ((α : ℂ) * n + β)‖) *
+          ∫ s in Ioo 0 t, (t - s) ^ (σ.re - 1) / Real.Gamma σ.re *
+            s ^ (α * (n : ℝ) + β.re - 1) := by
+      rw [← integral_const_mul]
+      refine setIntegral_congr_fun measurableSet_Ioo fun s hs ↦ ?_
+      rw [hg_eq n hs, norm_mul, norm_div, norm_pow, norm_mul, norm_mul,
+        Complex.norm_cpow_eq_rpow_re_of_pos hs.1,
+        show (t : ℂ) - s = ((t - s : ℝ) : ℂ) by push_cast; rfl,
+        Complex.norm_cpow_eq_rpow_re_of_pos (sub_pos.mpr hs.2)]
+      simp only [Cσ, Complex.sub_re, Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+        Complex.natCast_re, Complex.ofReal_im, Complex.natCast_im, mul_zero, sub_zero,
+        Complex.one_re]
+      field_simp [hGσ_pos.ne']
+    change (∫ s in Ioo 0 t, ‖g n s‖) ≤ _
+    rw [hcongr, hrl_eq, mul_pow]
+    calc Cσ * (‖lam‖ ^ n / ‖Complex.Gamma ((α : ℂ) * n + β)‖) *
+          (Real.Gamma (α * (n : ℝ) + β.re) / Real.Gamma (α * (n : ℝ) + (β.re + σ.re)) *
+            (t ^ (β.re + σ.re - 1) * (t ^ α) ^ n))
+        = Cσ * (Real.Gamma (α * (n : ℝ) + β.re) / ‖Complex.Gamma ((α : ℂ) * n + β)‖) *
+            (t ^ (β.re + σ.re - 1) * (‖lam‖ ^ n * (t ^ α) ^ n /
+              Real.Gamma (α * (n : ℝ) + (β.re + σ.re)))) := by ring
+      _ ≤ Cσ * Cγ * (t ^ (β.re + σ.re - 1) * (‖lam‖ ^ n * (t ^ α) ^ n /
+            Real.Gamma (α * (n : ℝ) + (β.re + σ.re)))) :=
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left (hCγ n) hCσ_pos.le)
+            (mul_nonneg (Real.rpow_nonneg ht.le _) (div_nonneg (by positivity) hG_reσ_pos.le))
+      _ = (Cσ * Cγ) * t ^ (β.re + σ.re - 1) *
+            (‖lam‖ ^ n * (t ^ α) ^ n / Real.Gamma (α * (n : ℝ) + (β.re + σ.re))) := by ring
+  have hnorm_sum : Summable fun n : ℕ ↦ ∫ s, ‖g n s‖ ∂meas := by
+    have hmaj : Summable fun n : ℕ ↦ (Cσ * Cγ) * t ^ (β.re + σ.re - 1) *
+        ((‖lam‖ * t ^ α) ^ n / Real.Gamma (α * (n : ℝ) + (β.re + σ.re))) := by
+      have hs := (Complex.summable_norm_mittagLeffler_term (α := (α : ℂ)) (by simpa using hα)
+        ((β.re + σ.re : ℝ) : ℂ) ((‖lam‖ * t ^ α : ℝ) : ℂ)).mul_left
+          ((Cσ * Cγ) * t ^ (β.re + σ.re - 1))
+      refine hs.congr fun n ↦ ?_
+      have hG_pos : 0 < Real.Gamma (α * (n : ℝ) + (β.re + σ.re)) :=
+        Real.Gamma_pos_of_pos (by linarith [hγ_re_real n])
+      rw [norm_div, norm_pow, Complex.norm_real, Real.norm_of_nonneg (by positivity),
+        show (α : ℂ) * n + ((β.re + σ.re : ℝ) : ℂ) =
+          ((α * (n : ℝ) + (β.re + σ.re) : ℝ) : ℂ) by push_cast; ring,
+        Complex.Gamma_ofReal, Complex.norm_real, Real.norm_of_nonneg hG_pos.le]
+    exact hmaj.of_nonneg_of_le (fun n ↦ integral_nonneg fun _ ↦ norm_nonneg _) hnorm_eval
+  have htsum := hasSum_integral_of_summable_integral_norm hg_int hnorm_sum
+  have hcongr_lhs : complexRLIntegral ν 0 t (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) =
+      ∫ s, (∑' n : ℕ, g n s) ∂meas := by
+    rw [complexRLIntegral_def, intervalIntegral.integral_of_le ht.le, integral_Ioc_eq_integral_Ioo,
+      ← integral_const_mul]
+    refine setIntegral_congr_fun measurableSet_Ioo fun s _ ↦ ?_
+    have hser := (((Complex.hasSum_mittagLeffler (α := (α : ℂ)) (by simpa using hα) β
+      (lam * (s : ℂ) ^ (α : ℂ))).mul_left ((s : ℂ) ^ (β - 1))).mul_left
+      (((t - s : ℝ) : ℂ) ^ (σ - 1))).mul_left (Complex.Gamma σ)⁻¹
+    simpa only [g, σ, sub_zero, neg_neg] using hser.tsum_eq.symm
+  have hrhs := (Complex.hasSum_mittagLeffler (α := (α : ℂ)) (by simpa using hα)
+    (β - ν) (lam * (t : ℂ) ^ (α : ℂ))).mul_left ((t : ℂ) ^ (β - ν - 1))
+  rw [funext hg_eval] at htsum; rw [hcongr_lhs, htsum.unique hrhs]
+
+/-- **Riemann–Liouville integral of power-weighted complex Mittag-Leffler kernels** for real
+$\sigma > 0$, $\alpha > 0$, and complex $\beta \in \mathbb{C}$ with $\mathrm{Re}(\beta) > 0$. -/
+theorem riemannLiouvilleIntegral_cpow_mul_mittagLeffler_complex
+    {σ α t : ℝ} {β : ℂ} (hσ : 0 < σ) (hα : 0 < α) (hβ : 0 < β.re) (lam : ℂ) (ht : 0 < t) :
+    riemannLiouvilleIntegral σ 0 (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) t =
+      (t : ℂ) ^ (β + (σ : ℂ) - 1) *
+        Complex.mittagLeffler (α : ℂ) (β + (σ : ℂ)) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  rw [← complexRLIntegral_neg_ofReal_eq_riemannLiouvilleIntegral ht.le,
+    complexRLIntegral_cpow_mul_mittagLeffler_complex (by simpa using neg_lt_zero.mpr hσ)
+      hα hβ lam ht, sub_neg_eq_add]
+
+/-- **Riemann–Liouville derivative of power-weighted complex Mittag-Leffler kernels**
+(Lemma 2.4) for real $\gamma \in (0, 1)$, $\alpha > 0$, and complex $\beta \in \mathbb{C}$
+with $\mathrm{Re}(\beta) > 0$. -/
+theorem riemannLiouvilleDeriv_cpow_mul_mittagLeffler_complex
+    {γ α t : ℝ} {β : ℂ} (hγ : γ ∈ Set.Ioo 0 1) (hα : 0 < α) (hβ : 0 < β.re) (lam : ℂ)
+    (ht : 0 < t) :
+    riemannLiouvilleDeriv γ 0 (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) t =
+      (t : ℂ) ^ (β - (γ : ℂ) - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - (γ : ℂ)) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  rw [riemannLiouvilleDeriv_def]
+  have hev : riemannLiouvilleIntegral (1 - γ) 0 (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) =ᶠ[𝓝 t]
+      fun y : ℝ ↦ (y : ℂ) ^ ((β - (γ : ℂ) + 1) - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - (γ : ℂ) + 1) (lam * (y : ℂ) ^ (α : ℂ)) := by
+    filter_upwards [Ioi_mem_nhds ht] with y hy
+    rw [riemannLiouvilleIntegral_cpow_mul_mittagLeffler_complex (by linarith [hγ.2]) hα hβ lam hy,
+      show β + ((1 - γ : ℝ) : ℂ) = β - (γ : ℂ) + 1 by push_cast; ring]
+  rw [((Complex.hasDerivAt_ofReal_cpow_mul_mittagLeffler (by simpa using hα) (β - (γ : ℂ) + 1) lam
+    ht).congr_of_eventuallyEq hev).deriv]
+  congr 2 <;> ring
+
+/-- Integer-order differentiation identity for the complex power-weighted Mittag-Leffler kernel
+$s^{\beta - 1} E_{\alpha, \beta}(\lambda s^\alpha)$ on $(0, \infty)$ for $\mathrm{Re}(\alpha) > 0$,
+$\beta \in \mathbb{C}$, and $m \in \mathbb{N}$. -/
+theorem iteratedDeriv_cpow_mul_mittagLeffler_nat
+    (m : ℕ) {α : ℂ} (hα : 0 < α.re) (β lam : ℂ) {t : ℝ} (ht : 0 < t) :
+    iteratedDeriv m (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler α β (lam * (s : ℂ) ^ α)) t =
+      (t : ℂ) ^ (β - (m : ℂ) - 1) *
+        Complex.mittagLeffler α (β - (m : ℂ)) (lam * (t : ℂ) ^ α) := by
+  have hev : (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) * Complex.mittagLeffler α β (lam * (s : ℂ) ^ α))
+      =ᶠ[𝓝 t] Complex.prabhakarKernel α β lam 1 := by
+    filter_upwards [Ioi_mem_nhds ht] with s _
+    rw [Complex.prabhakarKernel_def, Complex.prabhakar_one_gamma]
+  rw [hev.iteratedDeriv_eq m, Complex.iteratedDeriv_prabhakarKernel_of_pos hα β lam 1 m ht,
+    Complex.prabhakarKernel_def, Complex.prabhakar_one_gamma]
+
+/-- **Complex-order Riemann–Liouville differintegral of power-weighted complex Mittag-Leffler
+kernels** (Lemma 2.4): for any complex order $\gamma \in \mathbb{C}$ (in particular
+$\mathrm{Re}(\gamma) > 0$), $\alpha > 0$, complex $\beta \in \mathbb{C}$ with
+$\mathrm{Re}(\beta) > 0$, $\lambda \in \mathbb{C}$, and $t > 0$. -/
+theorem complexRLDifferintegral_cpow_mul_mittagLeffler
+    (γ : ℂ) {α t : ℝ} {β : ℂ} (hα : 0 < α) (hβ : 0 < β.re) (lam : ℂ) (ht : 0 < t) :
+    complexRLDifferintegral γ 0 t (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) =
+      (t : ℂ) ^ (β - γ - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - γ) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  by_cases hγ : γ.re < 0
+  · rw [complexRLDifferintegral_of_re_lt_zero hγ]
+    exact complexRLIntegral_cpow_mul_mittagLeffler_complex hγ hα hβ lam ht
+  · have hγ_nn : 0 ≤ γ.re := not_lt.mp hγ
+    rw [complexRLDifferintegral_of_re_nonneg hγ_nn]
+    set m : ℕ := ⌊γ.re⌋₊ + 1
+    have hm_re : (γ - (m : ℂ)).re < 0 := by
+      rw [Complex.sub_re, Complex.natCast_re]
+      simp only [m, Nat.cast_add, Nat.cast_one]
+      linarith [Nat.lt_floor_add_one γ.re]
+    have hev : (fun y : ℝ ↦ complexRLIntegral (γ - (m : ℂ)) 0 y (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+          Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ)))) =ᶠ[𝓝 t]
+        fun y : ℝ ↦ (y : ℂ) ^ ((β - γ + (m : ℂ)) - 1) *
+          Complex.mittagLeffler (α : ℂ) (β - γ + (m : ℂ)) (lam * (y : ℂ) ^ (α : ℂ)) := by
+      filter_upwards [Ioi_mem_nhds ht] with y hy
+      rw [complexRLIntegral_cpow_mul_mittagLeffler_complex hm_re hα hβ lam hy,
+        show β - (γ - (m : ℂ)) = β - γ + (m : ℂ) by ring]
+    rw [hev.iteratedDeriv_eq m,
+      iteratedDeriv_cpow_mul_mittagLeffler_nat m (by simpa using hα) (β - γ + (m : ℂ)) lam ht,
+      show β - γ + (m : ℂ) - (m : ℂ) = β - γ by ring]
+
+/-- **Caputo derivative of power-weighted complex Mittag-Leffler kernels when
+$\mathrm{Re}(\beta) > 1$** (Lemma 2.4): for real $\gamma \in (0, 1)$, $\alpha > 0$, and
+complex $\beta \in \mathbb{C}$ with $\mathrm{Re}(\beta) > 1$. -/
+theorem caputoDeriv_cpow_mul_mittagLeffler_of_one_lt_re
+    {γ α t : ℝ} {β : ℂ} (hγ : γ ∈ Set.Ioo 0 1) (hα : 0 < α) (hβ : 1 < β.re) (lam : ℂ)
+    (ht : 0 < t) :
+    caputoDeriv γ 0 (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) t =
+      (t : ℂ) ^ (β - (γ : ℂ) - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - (γ : ℂ)) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  rw [caputoDeriv_def, riemannLiouvilleIntegral_congr fun s hs ↦ by
+    rw [(Complex.hasDerivAt_ofReal_cpow_mul_mittagLeffler (by simpa using hα) β lam hs.1).deriv,
+      show β - 2 = (β - 1) - 1 by ring],
+    riemannLiouvilleIntegral_cpow_mul_mittagLeffler_complex (by linarith [hγ.2]) hα
+      (by simpa using sub_pos.mpr hβ) lam ht,
+    show β - 1 + ((1 - γ : ℝ) : ℂ) = β - (γ : ℂ) by push_cast; ring]
+
+/-- **Higher-order Caputo derivative of power-weighted complex Mittag-Leffler kernels**
+(Lemma 2.4): for $m \ge 1$, real $\gamma \in (m - 1, m)$, $\alpha > 0$, and complex
+$\beta \in \mathbb{C}$ with $\mathrm{Re}(\beta) > m$. -/
+theorem caputoDerivOrder_cpow_mul_mittagLeffler_of_lt_re
+    {m : ℕ} (hm : 1 ≤ m) {γ α t : ℝ} {β : ℂ} (hγ_lo : (m : ℝ) - 1 < γ) (hγ_hi : γ < m)
+    (hα : 0 < α) (hβ : (m : ℝ) < β.re) (lam : ℂ) (ht : 0 < t) :
+    caputoDerivOrder m γ 0 (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) t =
+      (t : ℂ) ^ (β - (γ : ℂ) - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - (γ : ℂ)) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  have _ := hm
+  have _ := hγ_lo
+  rw [caputoDerivOrder_def, riemannLiouvilleIntegral_congr fun s hs ↦
+    iteratedDeriv_cpow_mul_mittagLeffler_nat m (by simpa using hα) β lam hs.1,
+    riemannLiouvilleIntegral_cpow_mul_mittagLeffler_complex (sub_pos.mpr hγ_hi) hα
+      (by simpa using sub_pos.mpr hβ) lam ht,
+    show β - (m : ℂ) + (((m : ℝ) - γ : ℝ) : ℂ) = β - (γ : ℂ) by push_cast; ring]
+
+/-- **Complex-order Caputo derivative of power-weighted complex Mittag-Leffler kernels**
+(Lemma 2.4): for $\gamma \in \mathbb{C}$ with $\mathrm{Re}(\gamma) \ge 0$ (in particular
+$\mathrm{Re}(\gamma) > 0$), $\alpha > 0$, $\beta \in \mathbb{C}$ with
+$\mathrm{Re}(\beta) > \lfloor \mathrm{Re}(\gamma) \rfloor_+ + 1$, $\lambda \in \mathbb{C}$,
+and $t > 0$. -/
+theorem complexCaputoDeriv_cpow_mul_mittagLeffler_of_lt_re
+    {γ β : ℂ} {α t : ℝ} (_hγ : 0 ≤ γ.re) (hα : 0 < α)
+    (hβ : ((⌊γ.re⌋₊ + 1 : ℕ) : ℝ) < β.re) (lam : ℂ) (ht : 0 < t) :
+    complexCaputoDeriv γ 0 t (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) =
+      (t : ℂ) ^ (β - γ - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - γ) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  rw [complexCaputoDeriv_def]
+  set m : ℕ := ⌊γ.re⌋₊ + 1
+  have hm_re : (γ - (m : ℂ)).re < 0 := by
+    rw [Complex.sub_re, Complex.natCast_re]
+    simp only [m, Nat.cast_add, Nat.cast_one]
+    linarith [Nat.lt_floor_add_one γ.re]
+  have hβm : 0 < (β - (m : ℂ)).re := by
+    simpa [m, Complex.sub_re, Complex.natCast_re] using sub_pos.mpr hβ
+  rw [complexRLIntegral_congr_Ioo ht.le fun s hs ↦
+      iteratedDeriv_cpow_mul_mittagLeffler_nat m (by simpa using hα) β lam hs.1,
+    complexRLIntegral_cpow_mul_mittagLeffler_complex hm_re hα hβm lam ht,
+    show β - (m : ℂ) - (γ - (m : ℂ)) = β - γ by ring]
+
+/-- **Complex-order Caputo derivative of power-weighted complex Mittag-Leffler kernels when
+$\mathrm{Re}(\beta) > 1$** (Lemma 2.4): for $\gamma \in \mathbb{C}$ with
+$0 < \mathrm{Re}(\gamma) < 1$, $\alpha > 0$, $\beta \in \mathbb{C}$ with $\mathrm{Re}(\beta) > 1$,
+$\lambda \in \mathbb{C}$, and $t > 0$. -/
+theorem complexCaputoDeriv_cpow_mul_mittagLeffler_of_one_lt_re
+    {γ β : ℂ} {α t : ℝ} (hγ_pos : 0 < γ.re) (hγ_lt : γ.re < 1) (hα : 0 < α)
+    (hβ : 1 < β.re) (lam : ℂ) (ht : 0 < t) :
+    complexCaputoDeriv γ 0 t (fun s : ℝ ↦ (s : ℂ) ^ (β - 1) *
+        Complex.mittagLeffler (α : ℂ) β (lam * (s : ℂ) ^ (α : ℂ))) =
+      (t : ℂ) ^ (β - γ - 1) *
+        Complex.mittagLeffler (α : ℂ) (β - γ) (lam * (t : ℂ) ^ (α : ℂ)) := by
+  have hfl : ⌊γ.re⌋₊ = 0 := Nat.floor_eq_zero.mpr hγ_lt
+  exact complexCaputoDeriv_cpow_mul_mittagLeffler_of_lt_re hγ_pos.le hα
+    (by simpa [hfl] using hβ) lam ht
+
+/-- **General-order Caputo identity at $\beta = 1$** (Lemma 2.4 boundary case): for
+$\gamma \in \mathbb{C}$ with $\mathrm{Re}(\gamma) \ge 0$, $\alpha > \lfloor \mathrm{Re}(\gamma)
+\rfloor_+$, $\lambda \in \mathbb{C}$, and $t > 0$,
+$D_t^\gamma E_{\alpha, 1}(\lambda t^\alpha) =
+\lambda t^{\alpha - \gamma} E_{\alpha, \alpha - \gamma + 1}(\lambda t^\alpha) =
+t^{-\gamma} E_{\alpha, 1 - \gamma}(\lambda t^\alpha) - t^{-\gamma} / \Gamma(1 - \gamma)$. -/
+theorem complexCaputoDeriv_mittagLefflerOne_cpow
+    {γ : ℂ} {α t : ℝ} (_hγ : 0 ≤ γ.re) (hα : (⌊γ.re⌋₊ : ℝ) < α) (lam : ℂ) (ht : 0 < t) :
+    complexCaputoDeriv γ 0 t (fun s : ℝ ↦
+        Complex.mittagLefflerOne (α : ℂ) (lam * (s : ℂ) ^ (α : ℂ))) =
+      lam * (t : ℂ) ^ ((α : ℂ) - γ) *
+        Complex.mittagLeffler (α : ℂ) ((α : ℂ) - γ + 1) (lam * (t : ℂ) ^ (α : ℂ)) ∧
+    complexCaputoDeriv γ 0 t (fun s : ℝ ↦
+        Complex.mittagLefflerOne (α : ℂ) (lam * (s : ℂ) ^ (α : ℂ))) =
+      (t : ℂ) ^ (-γ) * Complex.mittagLeffler (α : ℂ) (1 - γ) (lam * (t : ℂ) ^ (α : ℂ)) -
+        (t : ℂ) ^ (-γ) / Complex.Gamma (1 - γ) := by
+  set m : ℕ := ⌊γ.re⌋₊ + 1
+  have hm : 1 ≤ m := Nat.succ_le_succ (Nat.zero_le _)
+  have hm_re : (γ - (m : ℂ)).re < 0 := by
+    rw [Complex.sub_re, Complex.natCast_re]
+    simp only [m, Nat.cast_add, Nat.cast_one]
+    linarith [Nat.lt_floor_add_one γ.re]
+  have hα_pos : 0 < α := lt_of_le_of_lt (Nat.cast_nonneg _) hα
+  have hαm : 0 < (((α + 1 - (m : ℝ) : ℝ) : ℂ)).re := by
+    simp only [Complex.ofReal_re, m, Nat.cast_add, Nat.cast_one]; linarith
+  have h1 : complexCaputoDeriv γ 0 t (fun s : ℝ ↦
+        Complex.mittagLefflerOne (α : ℂ) (lam * (s : ℂ) ^ (α : ℂ))) =
+      lam * (t : ℂ) ^ ((α : ℂ) - γ) *
+        Complex.mittagLeffler (α : ℂ) ((α : ℂ) - γ + 1) (lam * (t : ℂ) ^ (α : ℂ)) := by
+    rw [complexCaputoDeriv_def, complexRLIntegral_congr_Ioo ht.le fun s hs ↦
+        iteratedDeriv_cpow_mittagLefflerOne_eq hα_pos hm lam hs.1,
+      complexRLIntegral_const_mul,
+      complexRLIntegral_cpow_mul_mittagLeffler_complex hm_re hα_pos hαm lam ht]
+    have he1 : (((α + 1 - (m : ℝ) : ℝ) : ℂ)) - (γ - (m : ℂ)) - 1 = (α : ℂ) - γ := by
+      push_cast; ring
+    have he2 : (((α + 1 - (m : ℝ) : ℝ) : ℂ)) - (γ - (m : ℂ)) = (α : ℂ) - γ + 1 := by
+      push_cast; ring
+    rw [he1, he2]; ring
+  refine ⟨h1, ?_⟩
+  rw [h1]
+  have hshift := Complex.mul_mittagLeffler_add_left (α := (α : ℂ)) (by simpa using hα_pos)
+    (1 - γ) (lam * (t : ℂ) ^ (α : ℂ))
+  have ht_ne : (t : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr ht.ne'
+  have hpow : (t : ℂ) ^ ((α : ℂ) - γ) = (t : ℂ) ^ (-γ) * (t : ℂ) ^ (α : ℂ) := by
+    rw [← Complex.cpow_add _ _ ht_ne]; congr 1; ring
+  have hpar : (α : ℂ) + (1 - γ) = (α : ℂ) - γ + 1 := by ring
+  rw [hpow, ← hpar]
+  linear_combination (t : ℂ) ^ (-γ) * hshift
 
 end MeasureTheory
 

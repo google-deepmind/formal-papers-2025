@@ -1,5 +1,7 @@
 # Ergodicity of the Hard-Core PCA with a Random Walk Method (`arXiv:2506.18632v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Ergodicity of the hard-core PCA with a random walk method* by Jérôme Casse, Irène Marcovici, and Maxence Poutrel (`arXiv:2506.18632v1`).
 
 ## Source & Attribution

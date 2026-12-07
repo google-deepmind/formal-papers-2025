@@ -15,6 +15,7 @@ public import Papers.arxiv_2503_13830.Basic
 public import TauCeti.Analysis.Matrix.Sqrt
 
 import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+import Mathlib.Probability.Independence.Basic
 
 /-!
 # Hierarchical Multigrid and Coupled Karhunen–Loève–SPDE Decompositions
@@ -22,24 +23,27 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 This module formalizes Section 3 of Sohail Reddy's paper (`formulation.tex`, lines 126–334):
 
 * The general two-level conditioning decomposition
-  $\widetilde{\eta}_L = \mathcal{Q}_L \eta_\ell^L + (I - \mathcal{Q}_L)\eta_L$ (`Eq:mldecomp`),
-* Lemma 1 (`lemma:coarse_cov`) on the covariance and spectral equivalence of prolonged coarse
-  fields $\eta_\ell^L = \mathcal{I}\eta_\ell$,
-* Theorem 1 (`theorem:decomp`) establishing that $\widetilde{\eta}_L \sim \mathcal{N}(0, K_L)$
-  under independence and Galerkin projection symmetry,
-* Section 3.1 (`subsec:pdedecomp`): the multigrid white-noise and SPDE field decompositions
-  (`Eq:hpde:decomp`, `Eq:hpde:coarse-sample`, `Eq:hpde:fine-sample`),
-* Section 3.2 (`subsec:klpdedecomp`): the coupled Karhunen–Loève–multigrid projection
+  $\widetilde{\eta}_L = \mathcal{Q}_L \eta_\ell^L + (I - \mathcal{Q}_L)\eta_L$ (Eq. (17)),
+* Lemma 1 (`formulation.tex`, lines 152–169) on the covariance and spectral equivalence of
+  prolonged coarse fields $\eta_\ell^L = \mathcal{I}\eta_\ell$,
+* Theorem 1 (`formulation.tex`, lines 172–188) establishing that
+  $\widetilde{\eta}_L \sim \mathcal{N}(0, K_L)$ under independence and projection-covariance
+  compatibility (together with a counterexample showing spectral equivalence alone is insufficient),
+* Section 3.1 (`formulation.tex`, lines 202–236): the multigrid white-noise and SPDE field
+  decompositions (Eqs. (20)–(22)),
+* Section 3.2 (`formulation.tex`, lines 264–300): the coupled Karhunen–Loève–multigrid projection
   $\mathcal{Q}_L = P \widehat{\mathcal{Q}} \Pi_{\mathcal{M}}$, both equivalent forms of the
-  coupled white-noise decomposition (`Eq:klspde:decomp:complete` and
-  `Eq:klspde:decomp:alternative`), and exact preservation of the fine-level target Gaussian law
-  $\mathcal{N}(0, g^2 \mathcal{A}_L^{-1} \mathcal{M}_L \mathcal{A}_L^{-T})$.
+  coupled white-noise decomposition (Eqs. (24) and (25)), and exact preservation of the fine-level
+  target Gaussian law $\mathcal{N}(0, g^2 \mathcal{A}_L^{-1} \mathcal{M}_L \mathcal{A}_L^{-T})$.
 
 ## Main declarations
 
-* `Papers.arxiv_2503_13830.lemma_coarse_cov_hasLaw` and
-  `Papers.arxiv_2503_13830.lemma_coarse_cov_spectralEquiv`: Lemma 1 (`lemma:coarse_cov`).
-* `Papers.arxiv_2503_13830.theorem_decomp`: Theorem 1 (`theorem:decomp`).
+* `Papers.arxiv_2503_13830.lemma_coarse_cov_hasLaw`,
+  `Papers.arxiv_2503_13830.lemma_coarse_cov_proj_hasLaw`, and
+  `Papers.arxiv_2503_13830.lemma_coarse_cov_spectralEquiv`: Lemma 1.
+* `Papers.arxiv_2503_13830.theorem_decomp_spectralEquiv_counterexample`,
+  `Papers.arxiv_2503_13830.theorem_decomp`, and
+  `Papers.arxiv_2503_13830.theorem_decomp_of_galerkin`: Theorem 1 counterexample and sharp repairs.
 * `Papers.arxiv_2503_13830.hasLaw_multigridWhiteNoise` and
   `Papers.arxiv_2503_13830.hasLaw_multigridSPDESample`: Section 3.1 multigrid SPDE decomposition.
 * `Papers.arxiv_2503_13830.coupledKLWhiteNoiseComplete_eq_alt` and
@@ -48,16 +52,23 @@ This module formalizes Section 3 of Sohail Reddy's paper (`formulation.tex`, lin
 
 ## Source correspondence
 
-* `formulation.tex`, Section 3 (`sec:mldecomposition`, lines 129–188): Eq. `Eq:mldecomp`,
-  Assumptions `assume:iid` and `assume:specequiv`, Lemma 1 (`lemma:coarse_cov`), Theorem 1
-  (`theorem:decomp`).
-* `formulation.tex`, Section 3.1 (`subsec:pdedecomp`, lines 202–236): Eqs. `Eq:hpde:decomp`,
-  `Eq:hpde:coarse-sample`, `Eq:hpde:fine-sample`.
-* `formulation.tex`, Section 3.2 (`subsec:klpdedecomp`, lines 264–300): Eqs.
-  `Eq:klspde:decomp:almost-complete`, `Eq:klspde:decomp:complete`, `Eq:klspde:decomp:alternative`.
+* `formulation.tex`, Section 3 (lines 129–188): Eq. (17), Assumptions 1–2, Lemma 1, Theorem 1.
+* `formulation.tex`, Section 3.1 (lines 202–236): Eqs. (20)–(22).
+* `formulation.tex`, Section 3.2 (lines 264–300): Eqs. (23)–(25).
+
+## Formalization Notes
+
+* `formulation.tex`, Theorem 1 (lines 172–188): the theorem statement assumes only spectral
+  equivalence between $K_\ell$ and $K_L$, whereas the proof (lines 180–188) requires
+  $\mathcal{Q}_L P = P$ and the covariance-projection compatibility
+  $\mathcal{Q}_L K_L = P K_\ell P^T$. `theorem_decomp_spectralEquiv_counterexample` proves that
+  spectral equivalence (even with $K_\ell = P^T K_L P$, $P^T P = I$, $\mathcal{Q}_L^2 =
+  \mathcal{Q}_L$, and $\mathcal{Q}_L P = P$) is insufficient without $\mathcal{Q}_L K_L =
+  P K_\ell P^T$; `theorem_decomp` states the sharp repaired theorem and
+  `theorem_decomp_of_galerkin` discharges both projection identities from $P^T A_L P = A_\ell$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -72,7 +83,7 @@ variable {Ω ι_c ι_f : Type*} [MeasurableSpace Ω]
   [Fintype ι_c] [DecidableEq ι_c] [Fintype ι_f] [DecidableEq ι_f]
 
 /-- Two-level decomposition $\widetilde{\eta}_L = \mathcal{Q}_L \eta_\ell^L + (I - \mathcal{Q}_L)
-\eta_L$ with $\eta_\ell^L = P \eta_\ell$ (`Eq:mldecomp`). -/
+\eta_L$ with $\eta_\ell^L = P \eta_\ell$ (Eq. (17), `formulation.tex`, lines 131–133). -/
 def multilevelDecomp (Q_L : Matrix ι_f ι_f ℝ) (P : Matrix ι_f ι_c ℝ)
     (η_c : EuclideanSpace ℝ ι_c) (η_f : EuclideanSpace ℝ ι_f) : EuclideanSpace ℝ ι_f :=
   Q_L.toEuclideanLin (P.toEuclideanLin η_c) + (1 - Q_L).toEuclideanLin η_f
@@ -87,9 +98,10 @@ theorem multilevelDecomp_of_proj_mul {Q_L : Matrix ι_f ι_f ℝ} {P : Matrix ι
     rw [mulVec_mulVec, hQP]
   simp only [multilevelDecomp, hlin]
 
-/-- Lemma 1 (`lemma:coarse_cov`, covariance law): if $\eta_\ell \sim \mathcal{N}(0, K_\ell)$
-with $K_\ell \succeq 0$ and $\eta_\ell^L = \mathcal{I}\eta_\ell$, then $\eta_\ell^L \sim
-\mathcal{N}(0, K_\ell^L)$ with $K_\ell^L = \mathcal{I} K_\ell \mathcal{I}^T$. -/
+/-- Lemma 1 (`formulation.tex`, lines 152–159, covariance law): if
+$\eta_\ell \sim \mathcal{N}(0, K_\ell)$ with $K_\ell \succeq 0$ and
+$\eta_\ell^L = \mathcal{I}\eta_\ell$, then $\eta_\ell^L \sim \mathcal{N}(0, K_\ell^L)$ with
+$K_\ell^L = \mathcal{I} K_\ell \mathcal{I}^T$. -/
 theorem lemma_coarse_cov_hasLaw {Prob : Measure Ω} {η_c : Ω → EuclideanSpace ℝ ι_c}
     {K_c : Matrix ι_c ι_c ℝ} (hηc : HasLaw η_c (multivariateGaussian 0 K_c) Prob)
     (hKc : K_c.PosSemidef) (I_mat : Matrix ι_f ι_c ℝ) :
@@ -97,17 +109,35 @@ theorem lemma_coarse_cov_hasLaw {Prob : Measure Ω} {η_c : Ω → EuclideanSpac
       (multivariateGaussian 0 (I_mat * K_c * I_matᵀ)) Prob := by
   simpa only [map_zero] using hasLaw_toEuclideanLin_multivariateGaussian hηc hKc I_mat
 
+/-- Lemma 1 (`formulation.tex`, lines 154, 157): when $\mathcal{Q}_L \mathcal{I} = \mathcal{I}$,
+the projected prolonged coarse field $\mathcal{Q}_L \eta_\ell^L$ has Gaussian law
+$\mathcal{N}(0, K_\ell^L)$ with $K_\ell^L = \mathcal{I} K_\ell \mathcal{I}^T$. -/
+theorem lemma_coarse_cov_proj_hasLaw {Prob : Measure Ω} {η_c : Ω → EuclideanSpace ℝ ι_c}
+    {K_c : Matrix ι_c ι_c ℝ} (hηc : HasLaw η_c (multivariateGaussian 0 K_c) Prob)
+    (hKc : K_c.PosSemidef) (I_mat : Matrix ι_f ι_c ℝ) (Q_L : Matrix ι_f ι_f ℝ)
+    (hQI : Q_L * I_mat = I_mat) :
+    HasLaw (fun ω ↦ Q_L.toEuclideanLin (I_mat.toEuclideanLin (η_c ω)))
+      (multivariateGaussian 0 (I_mat * K_c * I_matᵀ)) Prob := by
+  have hfun : (fun ω ↦ Q_L.toEuclideanLin (I_mat.toEuclideanLin (η_c ω))) =
+      fun ω ↦ I_mat.toEuclideanLin (η_c ω) := by
+    ext ω r
+    change (Q_L *ᵥ (I_mat *ᵥ (η_c ω).ofLp)) r = (I_mat *ᵥ (η_c ω).ofLp) r
+    rw [mulVec_mulVec, hQI]
+  rw [hfun]
+  exact lemma_coarse_cov_hasLaw hηc hKc I_mat
+
 omit [DecidableEq ι_f] in
-/-- Lemma 1 (`lemma:coarse_cov`, quadratic-form equivalence): when $\mathcal{I}^T \mathcal{I} = I$,
-$K_\ell^L = \mathcal{I} K_\ell \mathcal{I}^T$ satisfies $(\eta_\ell^L)^T K_\ell^L \eta_\ell^L =
-\eta_\ell^T K_\ell \eta_\ell$ with spectral equivalence constants $c_1 = c_2 = 1$. -/
+/-- Lemma 1 (`formulation.tex`, lines 162–168, quadratic-form equivalence): when
+$\mathcal{I}^T \mathcal{I} = I$, $K_\ell^L = \mathcal{I} K_\ell \mathcal{I}^T$ satisfies
+$(\eta_\ell^L)^T K_\ell^L \eta_\ell^L = \eta_\ell^T K_\ell \eta_\ell$ with spectral equivalence
+constants $c_1 = c_2 = 1$ (Eq. (18)). -/
 theorem lemma_coarse_cov_spectralEquiv (K_c : Matrix ι_c ι_c ℝ) (I_mat : Matrix ι_f ι_c ℝ)
     (hI : I_matᵀ * I_mat = 1) (x : ι_c → ℝ) :
     (I_mat *ᵥ x) ⬝ᵥ (I_mat * K_c * I_matᵀ) *ᵥ (I_mat *ᵥ x) = x ⬝ᵥ K_c *ᵥ x :=
   quadForm_pushforward_of_transpose_mul_self K_c I_mat hI x
 
 omit [DecidableEq ι_c] in
-/-- Matrix covariance identity underlying Theorem 1 (`Eq:thm:decomp:covariance`):
+/-- Matrix covariance identity underlying Theorem 1 (Eq. (19), `formulation.tex`, lines 180–187):
 when $\mathcal{Q}_L P = P$ and $\mathcal{Q}_L K_L = K_L \mathcal{Q}_L^T =
 \mathcal{Q}_L K_L \mathcal{Q}_L^T = P K_\ell P^T$, the decomposed covariance equals $K_L$. -/
 theorem theorem_decomp_cov_identity {Q_L K_f : Matrix ι_f ι_f ℝ}
@@ -126,7 +156,7 @@ theorem theorem_decomp_cov_identity {Q_L K_f : Matrix ι_f ι_f ℝ}
   rw [h1, h2, hQKQ, hQK, hKQ]
   abel
 
-/-- Theorem 1 (`theorem:decomp`): if $\eta_\ell \sim \mathcal{N}(0, K_\ell)$ and
+/-- Theorem 1 (`formulation.tex`, lines 172–188): if $\eta_\ell \sim \mathcal{N}(0, K_\ell)$ and
 $\eta_L \sim \mathcal{N}(0, K_L)$ are independent centered Gaussian vectors and $\mathcal{Q}_L$
 satisfies $\mathcal{Q}_L P = P$ and $\mathcal{Q}_L K_L = P K_\ell P^T$ with symmetric
 $K_\ell, K_L$, then
@@ -186,6 +216,124 @@ theorem theorem_decomp_of_galerkin {Prob : Measure Ω}
     (galerkinProjection_mul_prolongation hGalerkin hAc.isUnit)
     (galerkinProjection_mul_inv hAf.isUnit)
 
+/-- Counterexample to the literal statement of Theorem 1 (`formulation.tex`, lines 172–177):
+even when $K_\ell \succ 0$, $K_L \succ 0$, $P^T P = I$, $K_\ell = P^T K_L P$ (giving spectral
+equivalence $(P x)^T K_L (P x) = x^T K_\ell x$ with $c_1 = c_2 = 1$, Assumption 2),
+$\mathcal{Q}_L^2 = \mathcal{Q}_L$, $\mathcal{Q}_L P = P$, and $\eta_\ell, \eta_L$ are independent
+centered Gaussians, the decomposed vector $\widetilde{\eta}_L$ need not follow
+$\mathcal{N}(0, K_L)$ unless the projection-covariance compatibility
+$\mathcal{Q}_L K_L = P K_\ell P^T$ holds. -/
+theorem theorem_decomp_spectralEquiv_counterexample :
+    let P : Matrix (Fin 2) (Fin 1) ℝ := !![1; 0]
+    let Q_L : Matrix (Fin 2) (Fin 2) ℝ := !![1, 0; 0, 0]
+    let K_f : Matrix (Fin 2) (Fin 2) ℝ := !![2, 1; 1, 2]
+    let K_c : Matrix (Fin 1) (Fin 1) ℝ := Pᵀ * K_f * P
+    let Prob : Measure (EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 2)) :=
+      (multivariateGaussian 0 K_c).prod (multivariateGaussian 0 K_f)
+    K_c.PosDef ∧ K_f.PosDef ∧ Pᵀ * P = 1 ∧ Q_L * Q_L = Q_L ∧ Q_L * P = P ∧
+      (∀ x : Fin 1 → ℝ, (P *ᵥ x) ⬝ᵥ K_f *ᵥ (P *ᵥ x) = x ⬝ᵥ K_c *ᵥ x) ∧
+      SpectralEquiv K_c (Pᵀ * K_f * P) ∧
+      HasLaw Prod.fst (multivariateGaussian 0 K_c) Prob ∧
+      HasLaw Prod.snd (multivariateGaussian 0 K_f) Prob ∧
+      IndepFun Prod.fst Prod.snd Prob ∧
+      ¬ HasLaw (fun ω ↦ multilevelDecomp Q_L P ω.1 ω.2)
+          (multivariateGaussian 0 K_f) Prob := by
+  intro P Q_L K_f K_c Prob
+  have hPP : Pᵀ * P = 1 := by
+    ext i j
+    fin_cases i
+    fin_cases j
+    simp [P, Matrix.mul_apply]
+  have hQQ : Q_L * Q_L = Q_L := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Q_L, Matrix.mul_apply]
+  have hQP : Q_L * P = P := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [Q_L, P, Matrix.mul_apply]
+  have hKf_symm : K_f.IsHermitian := by
+    ext i j
+    fin_cases i <;> fin_cases j <;> simp [K_f]
+  have hKf : K_f.PosDef := by
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos hKf_symm fun x hx ↦ ?_
+    have hx' : x 0 ≠ 0 ∨ x 1 ≠ 0 := by
+      by_contra h
+      push Not at h
+      apply hx
+      ext i
+      fin_cases i <;> simp [h.1, h.2]
+    have hquad : star x ⬝ᵥ K_f *ᵥ x =
+        (x 0) ^ 2 + (x 1) ^ 2 + (x 0 + x 1) ^ 2 := by
+      simp [dotProduct, Matrix.mulVec, Fin.sum_univ_two, K_f]
+      ring
+    rw [hquad]
+    rcases hx' with h0 | h1
+    · have : 0 < x 0 ^ 2 := sq_pos_of_ne_zero h0
+      nlinarith [sq_nonneg (x 1), sq_nonneg (x 0 + x 1)]
+    · have : 0 < x 1 ^ 2 := sq_pos_of_ne_zero h1
+      nlinarith [sq_nonneg (x 0), sq_nonneg (x 0 + x 1)]
+  have hKc : K_c.PosDef := by
+    have hKc_eq : K_c = !![(2 : ℝ)] := by
+      ext i j
+      fin_cases i
+      fin_cases j
+      simp [K_c, P, K_f, Matrix.mul_apply]
+    have hKc_symm : K_c.IsHermitian := by
+      ext i j
+      fin_cases i
+      fin_cases j
+      simp [hKc_eq]
+    refine Matrix.PosDef.of_dotProduct_mulVec_pos hKc_symm fun x hx ↦ ?_
+    have hx0 : x 0 ≠ 0 := fun h0 ↦ hx (by ext i; fin_cases i; exact h0)
+    have hquad : star x ⬝ᵥ K_c *ᵥ x = 2 * (x 0) ^ 2 := by
+      simp [hKc_eq, dotProduct, Matrix.mulVec]
+      ring
+    rw [hquad]
+    exact mul_pos two_pos (sq_pos_of_ne_zero hx0)
+  have hquad : ∀ x : Fin 1 → ℝ, (P *ᵥ x) ⬝ᵥ K_f *ᵥ (P *ᵥ x) = x ⬝ᵥ K_c *ᵥ x :=
+    fun x ↦ quadForm_prolongation K_f P x
+  have hfst : HasLaw Prod.fst (multivariateGaussian 0 K_c) Prob :=
+    { aemeasurable := measurable_fst.aemeasurable
+      map_eq := by simp [Prob, Measure.map_fst_prod] }
+  have hsnd : HasLaw Prod.snd (multivariateGaussian 0 K_f) Prob :=
+    { aemeasurable := measurable_snd.aemeasurable
+      map_eq := by simp [Prob, Measure.map_snd_prod] }
+  have hindep : IndepFun Prod.fst Prod.snd Prob :=
+    indepFun_prod measurable_id measurable_id
+  have hnot : ¬ HasLaw (fun ω ↦ multilevelDecomp Q_L P ω.1 ω.2)
+      (multivariateGaussian 0 K_f) Prob := by
+    intro hlaw
+    let K_tilde : Matrix (Fin 2) (Fin 2) ℝ :=
+      (Q_L * P) * K_c * (Q_L * P)ᵀ + (1 - Q_L) * K_f * (1 - Q_L)ᵀ
+    have hfun : (fun ω : EuclideanSpace ℝ (Fin 1) × EuclideanSpace ℝ (Fin 2) ↦
+          multilevelDecomp Q_L P ω.1 ω.2) =
+        fun ω ↦ (Q_L * P).toEuclideanLin ω.1 + (1 - Q_L).toEuclideanLin ω.2 := by
+      ext ω r
+      simp only [multilevelDecomp, Pi.add_apply, WithLp.ofLp_add]
+      change (Q_L *ᵥ (P *ᵥ ω.1.ofLp)) r + ((1 - Q_L) *ᵥ ω.2.ofLp) r =
+        ((Q_L * P) *ᵥ ω.1.ofLp) r + ((1 - Q_L) *ᵥ ω.2.ofLp) r
+      rw [mulVec_mulVec]
+    have hlaw_tilde : HasLaw (fun ω ↦ multilevelDecomp Q_L P ω.1 ω.2)
+        (multivariateGaussian 0 K_tilde) Prob := by
+      rw [hfun]
+      exact hasLaw_add_toEuclideanLin_of_indepFun hfst hKc.posSemidef hsnd hKf.posSemidef
+        hindep (Q_L * P) (1 - Q_L)
+    have hmeas_eq : multivariateGaussian 0 K_tilde = multivariateGaussian 0 K_f :=
+      hlaw_tilde.map_eq.symm.trans hlaw.map_eq
+    have hKt_psd : K_tilde.PosSemidef := by
+      have h1 := hKc.posSemidef.mul_mul_conjTranspose_same (Q_L * P)
+      have h2 := hKf.posSemidef.mul_mul_conjTranspose_same (1 - Q_L)
+      simpa only [K_tilde, Matrix.conjTranspose_eq_transpose_of_trivial] using h1.add h2
+    have hcov_eq := congrArg
+      (fun μ : Measure (EuclideanSpace ℝ (Fin 2)) ↦ cov[fun x ↦ x 0, fun x ↦ x 1; μ]) hmeas_eq
+    rw [covariance_eval_multivariateGaussian hKt_psd 0 1,
+      covariance_eval_multivariateGaussian hKf.posSemidef 0 1] at hcov_eq
+    have h01_tilde : K_tilde 0 1 = 0 := by
+      simp [K_tilde, hQP, P, Q_L, K_c, K_f, Matrix.mul_apply, vecMul, dotProduct,
+        Fin.sum_univ_two]
+    have h01_f : K_f 0 1 = 1 := by simp [K_f]
+    linarith
+  exact ⟨hKc, hKf, hPP, hQQ, hQP, hquad, SpectralEquiv.refl K_c, hfst, hsnd, hindep, hnot⟩
+
 end GeneralDecomposition
 
 section MultigridSPDE
@@ -194,12 +342,21 @@ variable {Ω ι_c ι_f : Type*} [MeasurableSpace Ω]
   [Fintype ι_c] [DecidableEq ι_c] [Fintype ι_f] [DecidableEq ι_f]
 
 /-- Multigrid white-noise decomposition $\widetilde{\mathcal{W}}_L = P \mathcal{M}_\ell^{-1/2}
-\xi_\ell + (I - P \Pi_{\mathcal{M}})\mathcal{M}_L^{-1/2}\xi_L$ (`Eq:hpde:decomp`). -/
+\xi_\ell + (I - P \Pi_{\mathcal{M}})\mathcal{M}_L^{-1/2}\xi_L$ (Eq. (20),
+`formulation.tex`, lines 220–224). -/
 def multigridWhiteNoise (P : Matrix ι_f ι_c ℝ)
     (M_c : Matrix ι_c ι_c ℝ) (M_f : Matrix ι_f ι_f ℝ)
     (ξ_c : EuclideanSpace ℝ ι_c) (ξ_f : EuclideanSpace ℝ ι_f) : EuclideanSpace ℝ ι_f :=
   P.toEuclideanLin ((M_c⁻¹ * CFC.sqrt M_c).toEuclideanLin ξ_c) +
     (1 - galerkinProjection P M_c M_f).toEuclideanLin ((M_f⁻¹ * CFC.sqrt M_f).toEuclideanLin ξ_f)
+
+/-- Joint continuity of `multigridWhiteNoise`. -/
+@[fun_prop]
+theorem continuous_multigridWhiteNoise (P : Matrix ι_f ι_c ℝ)
+    (M_c : Matrix ι_c ι_c ℝ) (M_f : Matrix ι_f ι_f ℝ) :
+    Continuous (Function.uncurry (multigridWhiteNoise P M_c M_f)) := by
+  unfold Function.uncurry multigridWhiteNoise
+  fun_prop
 
 /-- Multigrid white-noise realization $\widetilde{\mathcal{W}}_L$ has exact law
 $\mathcal{N}(0, \mathcal{M}_L^{-1})$ when $P^T \mathcal{M}_L P = \mathcal{M}_\ell$ and
@@ -287,7 +444,7 @@ theorem hasLaw_multigridWhiteNoise {Prob : Measure Ω}
   exact hasLaw_add_toEuclideanLin_of_indepFun hξc Matrix.PosSemidef.one
     hξf Matrix.PosSemidef.one hindep L_c L_f
 
-/-- Forcing-form matrix identity (`Eq:hpde:fine-sample`, lines 234–235):
+/-- Forcing-form matrix identity (Eq. (22), `formulation.tex`, lines 234–235):
 $\mathcal{M}_L (I - P \Pi_{\mathcal{M}}) = (I - \Pi_{\mathcal{M}}^T P^T) \mathcal{M}_L$
 for symmetric $\mathcal{M}_\ell, \mathcal{M}_L$. -/
 theorem mass_mul_one_sub_galerkinProjection (P : Matrix ι_f ι_c ℝ)
@@ -301,7 +458,7 @@ theorem mass_mul_one_sub_galerkinProjection (P : Matrix ι_f ι_c ℝ)
     Matrix.transpose_mul, Matrix.transpose_transpose, hMc_inv, hMf.eq, Matrix.mul_assoc]
 
 /-- Fine-level multigrid SPDE realization $\widetilde{\theta}_L = -g \mathcal{A}_L^{-1}
-\mathcal{M}_L \widetilde{\mathcal{W}}_L$ (`Eq:hpde:fine-sample`). -/
+\mathcal{M}_L \widetilde{\mathcal{W}}_L$ (Eq. (22), `formulation.tex`, line 235). -/
 def multigridSPDESample (g : ℝ) (P : Matrix ι_f ι_c ℝ)
     (A_f M_f : Matrix ι_f ι_f ℝ) (M_c : Matrix ι_c ι_c ℝ)
     (ξ_c : EuclideanSpace ℝ ι_c) (ξ_f : EuclideanSpace ℝ ι_f) : EuclideanSpace ℝ ι_f :=
@@ -499,7 +656,7 @@ theorem coupledKLProjection_cov_identities {P : Matrix ι_f ι_c ℝ}
 /-- Coupled KL–SPDE white-noise decomposition in full-space square-root form
 $\widetilde{\mathcal{W}}_L = P \mathcal{M}_\ell^{-1/2}\widehat{\Psi}\widehat{\xi} +
 (I - P \widehat{\Psi}\widehat{\Psi}^T \Pi_{\mathcal{M}})\mathcal{W}_L$
-(`Eq:klspde:decomp:complete`). -/
+(Eq. (24), `formulation.tex`, lines 289–291). -/
 def coupledKLWhiteNoiseComplete (P : Matrix ι_f ι_c ℝ)
     (M_c : Matrix ι_c ι_c ℝ) (M_f : Matrix ι_f ι_f ℝ) (Psi : Matrix ι_c ι_m ℝ)
     (ξ_hat : EuclideanSpace ℝ ι_m) (ξ_f : EuclideanSpace ℝ ι_f) : EuclideanSpace ℝ ι_f :=
@@ -511,7 +668,7 @@ def coupledKLWhiteNoiseComplete (P : Matrix ι_f ι_c ℝ)
 $\widetilde{\mathcal{W}}_L = P \widehat{\Psi} \widehat{\mathcal{M}}_\ell^{-1/2}\widehat{\xi} +
 (I - P \widehat{\Psi}\widehat{\Psi}^T \Pi_{\mathcal{M}})\mathcal{W}_L$ with
 $\widehat{\mathcal{M}}_\ell^{-1/2} = \widehat{\Psi}^T \mathcal{M}_\ell^{-1/2} \widehat{\Psi}$
-(`Eq:klspde:decomp:alternative`). -/
+(Eq. (25), `formulation.tex`, lines 297–299). -/
 def coupledKLWhiteNoiseAlt (P : Matrix ι_f ι_c ℝ)
     (M_c : Matrix ι_c ι_c ℝ) (M_f : Matrix ι_f ι_f ℝ) (Psi : Matrix ι_c ι_m ℝ)
     (ξ_hat : EuclideanSpace ℝ ι_m) (ξ_f : EuclideanSpace ℝ ι_f) : EuclideanSpace ℝ ι_f :=
@@ -519,9 +676,9 @@ def coupledKLWhiteNoiseAlt (P : Matrix ι_f ι_c ℝ)
     (1 - coupledKLProjection P M_c M_f Psi).toEuclideanLin
       ((M_f⁻¹ * CFC.sqrt M_f).toEuclideanLin ξ_f)
 
-/-- Equivalence of `Eq:klspde:decomp:complete` and `Eq:klspde:decomp:alternative`
-(`formulation.tex`, lines 290–299) whenever $\widehat{\mathcal{Q}}$ commutes with
-$\mathcal{M}_\ell^{-1/2}$ and $\widehat{\Psi}^T \widehat{\Psi} = I_m$. -/
+/-- Equivalence of the full-space and reduced modal forms (Eqs. (24)–(25), `formulation.tex`,
+lines 290–299) whenever $\widehat{\mathcal{Q}}$ commutes with $\mathcal{M}_\ell^{-1/2}$ and
+$\widehat{\Psi}^T \widehat{\Psi} = I_m$. -/
 theorem coupledKLWhiteNoiseComplete_eq_alt (P : Matrix ι_f ι_c ℝ)
     (M_c : Matrix ι_c ι_c ℝ) (M_f : Matrix ι_f ι_f ℝ)
     {Psi : Matrix ι_c ι_m ℝ} (hPsi : Psiᵀ * Psi = 1)

@@ -19,8 +19,8 @@ import TauCeti.Combinatorics.SimpleGraph.PathGraph
 /-!
 # Edge-Subdivided Trees and Bell Realizability of All Finite Trees
 
-This module formalizes edge-subdivided graphs (`subdivideAllEdges`), the tree subdivision
-corollary (`bellGraphComplSubdivideAllEdgesIso`, `bellGraphSubdivideFinTree`,
+This module formalizes edge-subdivided graphs (`subdivideAllEdges`, `card_subdivideAllEdges`), the
+tree subdivision corollary (`bellGraphComplSubdivideAllEdgesIso`, `bellGraphSubdivideFinTree`,
 Corollary `cor:tree-subdivision`), and finite-base Bell realizability of all finite trees
 (`isBellRealizable_tree`, tree half of Theorem `thm:trees-cycles`). All results are proved under
 standard Lean axioms.

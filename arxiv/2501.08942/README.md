@@ -1,5 +1,7 @@
 # Quantum Segre Maps via Cocycle Twists (`arXiv:2501.08942v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 Reference version: Yuri Bazlov, Runyang Chen, *"Quantum Segre maps via cocycle twists"*, `arXiv:2501.08942v1` (compiled source `Segre_maps_via_twists.tex`, lines 1–902).

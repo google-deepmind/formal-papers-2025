@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yufeng Yang, Yi Zhou, Zhaosong Lu, "Nested
    Stochastic Algorithm for Generalized Sinkhorn distance-Regularized Distributionally Robust
-   Optimization", arXiv:2503.22923v1, https://arxiv.org/abs/2503.22923v1. Original paper copyright
+   Optimization", arXiv:2503.22923v2, https://arxiv.org/abs/2503.22923v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 Trajectory model, one-step expected smooth descent, telescoping stationarity guarantees, and
 large-batch iteration bounds for the inner SGD sub-solver (Algorithm `\ref{alg1}`, Corollary
 `\ref{thm: innersgd}`, and Remark `\ref{remark: large batch size for inner problem}` in
-`arXiv:2503.22923v1`) under standard Lean axioms.
+`arXiv:2503.22923v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ large-batch iteration bounds for the inner SGD sub-solver (Algorithm `\ref{alg1}
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2503.22923v1`):
+From `main.tex` (`arXiv:2503.22923v2`):
 
 * Algorithm `\ref{alg1}`: `innerBatchMeasure`, `innerTrajMeasure`, `innerSgdIterate`.
 * Corollary `\ref{thm: innersgd}`: `innerSgd_convergence_repaired`,

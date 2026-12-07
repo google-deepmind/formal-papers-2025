@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiangtao Shi, Fanjie Xu, Na Li, "On an
-   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v1. Original
+   extension of Shlyk's theorem", arXiv:2506.02885, https://arxiv.org/abs/2506.02885v2. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_02885.Defs
 This module formalizes the proof that in any finite group $G$, the intersection
 `nonNormalSylowNormalizerInf G` of the normalizers of all non-normal Sylow subgroups of $G$ is
 nilpotent (and is a proper subgroup of $G$ whenever $G$ is non-nilpotent), following Jiangtao Shi,
-Fanjie Xu, and Na Li, *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v1`), under
+Fanjie Xu, and Na Li, *"On an extension of Shlyk's theorem"* (`arXiv:2506.02885v2`), under
 standard Lean axioms. It also establishes intended-domain witnesses on $\mathrm{Sym}(3)$ (where the
 intersection is $\bot$) and on
 $\mathrm{Sym}(3) \times \mathrm{Multiplicative}(\mathbb{Z}/5\mathbb{Z})$ (a non-nilpotent finite

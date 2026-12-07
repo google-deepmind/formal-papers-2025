@@ -1,14 +1,16 @@
 # HANN: Homotopy Auxiliary Neural Network for Solving Nonlinear Algebraic Equations
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, neural-network approximation guarantees, iterative refinement semantics, and algebraic/transcendental/time-varying benchmark systems from:
 
 - **Authors**: Ling-Zhe Zai, Lei-Lei Guo, Zhi-Yong Zhang
 - **Title**: *HANN: Homotopy auxiliary neural network for solving nonlinear algebraic equations*
-- **Preprint**: `arXiv:2509.26358v1` (arXiv `math.NA`, 2025)
+- **Preprint**: `arXiv:2509.26358v2` (arXiv `math.NA`, 2025)
 
 ## Formalization Notes
 
-Two typographical discrepancies in the compiled source (`arXiv:2509.26358v1`) affect the stated formulas when taken verbatim; both are formalized with machine-checked counterexamples and adjusted formulations in `Papers/arxiv_2509_26358/`.
+Two typographical discrepancies in the compiled source (`arXiv:2509.26358v2`) affect the stated formulas when taken verbatim; both are formalized with machine-checked counterexamples and adjusted formulations in `Papers/arxiv_2509_26358/`.
 
 ### 1. Sign of the Homotopy Perturbation Term in Section 2, Equation (2)
 
@@ -44,7 +46,7 @@ Two typographical discrepancies in the compiled source (`arXiv:2509.26358v1`) af
 - **Title**: *HANN: Homotopy auxiliary neural network for solving nonlinear algebraic equations*
 - **Author(s)**: Ling-Zhe Zai, Lei-Lei Guo, Zhi-Yong Zhang
 - **Copyright**: Copyright © 2025 Ling-Zhe Zai, Lei-Lei Guo, Zhi-Yong Zhang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.26358 (`arXiv:2509.26358v1`); arXiv math.NA (2025)
+- **Source**: https://arxiv.org/abs/2509.26358 (`arXiv:2509.26358v2`); arXiv math.NA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` form an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -53,13 +55,13 @@ Two typographical discrepancies in the compiled source (`arXiv:2509.26358v1`) af
 
 All results in this formalization are proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero custom axioms.
 
-- **Formalized mathematical content**: All definitions, equations, theoretical theorems, algorithms, and benchmark systems in Sections 2 and 3 of `arXiv:2509.26358v1` are formalized and proved, including:
+- **Formalized mathematical content**: All definitions, equations, theoretical theorems, algorithms, and benchmark systems in Sections 2 and 3 of `arXiv:2509.26358v2` are formalized and proved, including:
   - the Krantz–Parks global implicit homotopy continuation theorem (`Theorem 1`) in Banach and Euclidean settings, specialized to the HANN homotopy models;
   - feedforward neural-network parameterization (`HANN-1`), initial-condition and collocation mean-squared losses, equivalence with PINN loss, and logistic-sigmoid universal approximation consistency;
   - the iterative refinement state machine (`HANN-2`), iteration count bounds, patience early stopping (`numL > 10`), and monotone residual dominance over `HANN-1`;
   - exact root-counting, isolation, simplicity, contraction, positive equilibrium existence, and closed-form solution characterizations for all six benchmark systems in Section 3.
 - **Empirical training runs**: Numerical optimizer trajectories (L-BFGS / Adam floating-point training runs, wall-clock timings, and seed-dependent empirical residual tables in Tables 1–8) are empirical experiments rather than mathematical theorems and are outside the scope of deductive proof.
-- **Source discrepancies**: Two sign/exponent discrepancies in `arXiv:2509.26358v1` (in Section 2, Equation (2) and Subsection 3.4, Equation (10)) are documented with machine-checked counterexamples and adjusted formulations in `## Formalization Notes`.
+- **Source discrepancies**: Two sign/exponent discrepancies in `arXiv:2509.26358v2` (in Section 2, Equation (2) and Subsection 3.4, Equation (10)) are documented with machine-checked counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 

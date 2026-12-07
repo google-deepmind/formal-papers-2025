@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leonhard Grosse, Sara Saeidian, Tobias J.
    Oechtering, Mikael Skoglund, "Bounds on the privacy amplification of arbitrary channels via
-   the contraction of $f_α$-divergence", arXiv:2501.11473 (v1),
+   the contraction of $f_α$-divergence", arXiv:2501.11473 (v4),
    https://arxiv.org/abs/2501.11473. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -29,7 +29,7 @@ import TauCeti.Probability.ProbabilityMassFunction.Finite
 # Core Definitions for Privacy Amplification via $f_\alpha$-Divergence Contraction
 
 Foundational definitions, normalized divergence/channel bridges, and mechanism/channel families
-for the formalization of `arXiv:2501.11473v1`, built over `Mathlib`, `TauCeti`, and
+for the formalization of `arXiv:2501.11473v4`, built over `Mathlib`, `TauCeti`, and
 `PaperLib` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Main declarations

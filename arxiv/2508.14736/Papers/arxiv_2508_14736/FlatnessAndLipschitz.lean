@@ -31,7 +31,7 @@ import Papers.arxiv_2508_14736.TwoPhaseHolderStep
 # Flatness and Lipschitz Regularity at the Free Boundary
 
 This module formalizes Section 4 (`\label{LIP-sct}`, lines 512–577) of *Borderline regularity in
-singular free boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean
+singular free boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean
 axioms.
 
 We establish:
@@ -63,7 +63,7 @@ We establish:
 
 ## Source correspondence
 
-Corresponds to Section 4 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 4 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * Lemma 4.1 (`\label{flat lemma}`, lines 516–541): `exists_delta_flatness_of_nonneg_minimizer`,
   `exists_delta_flatness_autonomous`.
 * Theorem 4.1 (`\label{Lip at FB}`, lines 545–577): `exists_lipschitz_at_zero_point`,
@@ -71,7 +71,7 @@ Corresponds to Section 4 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
 
 ## Formalization notes
 
-* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`, Section 4, proof of Theorem 4.1, line 556), the
+* In `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`, Section 4, proof of Theorem 4.1, line 556), the
   rescaling `v(x) = u(x₀ + 2⁻¹ x) / K` uses radius `2⁻¹`, which can leave `B_{3/4}(0)` when
   `‖x₀‖ ∈ (1/4, 1/2)`. Rescaling instead with radius `1/4` keeps `B_{1/4}(x₀) ⊆ B_{3/4}(0)` for
   every `x₀ ∈ B_{1/2}(0)` and proves the exact stated Lipschitz estimate on `B_{1/4}(x₀)` with a

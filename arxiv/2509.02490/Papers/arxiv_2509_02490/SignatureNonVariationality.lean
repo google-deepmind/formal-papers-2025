@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Domenico
    Giulini, Philip K. Schwartz, "The trace-free Einstein tensor is not variational for the
-   metric as field variable", arXiv:2509.02490 (v1), https://arxiv.org/abs/2509.02490v1, DOI:
+   metric as field variable", arXiv:2509.02490 (v2), https://arxiv.org/abs/2509.02490v2, DOI:
    https://doi.org/10.1088/1361-6382/ae4709. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -37,7 +37,7 @@ import TauCeti.LinearAlgebra.QuadraticForm.Signature
 # Fixed-Signature Non-Variationality of the Trace-Free Einstein Tensor
 
 Strengthens the inverse-metric and metric-variable non-variationality theorems of von Blanckenburg,
-Giulini, and Schwartz (`arXiv:2509.02490v1`) from the full cone of invertible symmetric matrices to
+Giulini, and Schwartz (`arXiv:2509.02490v2`) from the full cone of invertible symmetric matrices to
 any fixed pseudo-Riemannian metric signature `(p, q)` with `p + q = n ≥ 3`, including both
 Lorentzian conventions `(n - 1, 1)` and `(1, n - 1)` as well as Riemannian signature `(n, 0)`. All
 results are proved under standard Lean axioms.
@@ -68,7 +68,7 @@ results are proved under standard Lean axioms.
 
 ## Source correspondence
 
-* `arXiv:2509.02490v1`, `trace-free_Einstein_not_variational.tex`, lines 140, 194--206, 324--389:
+* `arXiv:2509.02490v2`, `trace-free_Einstein_not_variational.tex`, lines 140, 194--206, 324--389:
   Theorem 1 and the contravariant metric-variable remark, restricted to the
   open cone of metrics of any fixed signature `(p, q)`.
 

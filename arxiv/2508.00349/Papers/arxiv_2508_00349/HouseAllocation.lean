@@ -22,7 +22,7 @@ import Mathlib.Tactic.Ring
 
 Formalizes Section 3 and the popularity characterizations of Section 2.2 of Yuga Kanaya and
 Kenjiro Takazawa, *On the Equivalence of the Graph-Structural and Optimization-Based
-Characterizations of Popular Matchings* (`arXiv:2508.00349v1`), under standard Lean axioms:
+Characterizations of Popular Matchings* (`arXiv:2508.00349v2`), under standard Lean axioms:
 
 1. **Subsection 3.1 (`lem_prime_ha`, `lem_dual_ha`, `graphChar_imp_optChar`, `cor_wcover_ha`,
    `cor_ha`)**: Direct LP-duality proof that the graph-structural characterization implies the

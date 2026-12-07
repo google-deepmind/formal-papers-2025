@@ -22,7 +22,7 @@ import Mathlib.Topology.Order.IntermediateValue
 This module formalizes the analytic theory of the positive- and negative-spectrum Robin
 characteristic functions $\widetilde{h}_{\nu+l}(k)$ and $\widehat{h}_{\nu+l}(k)$ and their roots
 $k_{\nu+l, m}$ and $\widehat{k}_{\nu+l, 1}$ from Section 3 of Guowei Dai and Yingxin Sun,
-*"Complete spectrum of the Robin eigenvalue problem on the ball"* (`arXiv:2510.26331v1`):
+*"Complete spectrum of the Robin eigenvalue problem on the ball"* (`arXiv:2510.26331v3`):
 
 1. **Lommel–Turán derivative identities and Lorch Theorems A & B**:
    - Strict positivity of the Lommel quadratic form

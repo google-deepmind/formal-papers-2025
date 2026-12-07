@@ -39,7 +39,8 @@ finite-length and global convergence theorems under the Kurdyka–Łojasiewicz (
   stepwise norm bound `‖p_{k+1}‖ ≤ ((2c + θ + D_S) / 2) ‖z_{k+1} - z_k‖` on `∂P(u_{k+1})`.
 - `Papers.arxiv_2503_01060.ConstrainedOptProblem.step_norm_sq_le_coupling`,
   `Papers.arxiv_2503_01060.ConstrainedOptProblem.lyapunov_decrease_step_norm_sq`,
-  `Papers.arxiv_2503_01060.ConstrainedOptProblem.lyapunov_decrease_subdiff_sq`:
+  `Papers.arxiv_2503_01060.ConstrainedOptProblem.lyapunov_decrease_subdiff_sq`,
+  `Papers.arxiv_2503_01060.ConstrainedOptProblem.lyapunov_decrease_subdiff_sq_of_psiLipConst`:
   coupled step-norm bound and Lyapunov descent in squared primal-dual steps and subgradients.
 - `Papers.arxiv_2503_01060.ConstrainedOptProblem.exists_lyapunovReal_limit_and_clusterSet`,
   `Papers.arxiv_2503_01060.ConstrainedOptProblem.critLyapunov_isKKTPoint`:
@@ -53,7 +54,7 @@ finite-length and global convergence theorems under the Kurdyka–Łojasiewicz (
 
 ## Source correspondence
 
-Formalizes Section 4.3 (Lemma 8 `bounded_grad`, equations (26) `rate` and (28) `llyap`,
+Formalizes Section 4.3 (Lemma 8 `bounded_grad`, equations (35) `rate` and (38) `llyap`,
 Lemma 9 `added_lemma`, and Lemma 10 `finite_length`) of `arXiv:2503.01060v1`
 (`revision1.tex`).
 
@@ -222,7 +223,7 @@ private lemma mem_dom_and_mem_Y_of_mem_innerLimitingSubdiff_augLag {ρ : ℝ}
   · simp [augLag_def, VariationalAnalysis.charIndicator_of_mem hy, hb]
   · simp [augLag_def, VariationalAnalysis.charIndicator_of_mem hy, ht]
 
-/-! ### Section 4.3: Lemma 8 (`bounded_grad`), Eq. (26) (`rate`), and Eq. (28) (`llyap`) -/
+/-! ### Section 4.3: Lemma 8 (`bounded_grad`), Eq. (35) (`rate`), and Eq. (38) (`llyap`) -/
 
 /-- **Lemma 8 (`bounded_grad`)**: stepwise subdifferential norm bound
 `‖p_{k+1}‖ ≤ ((2c + θ + D_S) / 2) ‖z_{k+1} - z_k‖` for some `p_{k+1} ∈ ∂P(u_{k+1})`. -/
@@ -279,7 +280,7 @@ theorem lyapunov_subdiff_bound {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF MF Lψ
       (-((θ (k + 1) / 4) • (y (k + 1) - y k))) (‖y (k + 1) - y k‖ ^ 2 / 2)‖ ≤ _; linarith
   refine ⟨q, hq_mem, (norm_add_le _ _).trans ?_⟩; rw [hnorm_v0]; linarith
 
-/-- Coupled step-norm bound (eq. (27) / `z_k`):
+/-- Coupled step-norm bound (eq. (37) / `z_k`):
 `‖Δz_{k+1}‖² ≤ dualCouplingFactor θMax Lh κ σ * (‖Δx_{k+1}‖² + ‖Δy_{k+1}‖² + ‖Δy_k‖²)`. -/
 theorem step_norm_sq_le_coupling {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF κ : ℝ}
     {Sx : Set (EuclideanSpace ℝ (Fin n))} {Sy : Set (EuclideanSpace ℝ (Fin p))}
@@ -320,7 +321,7 @@ theorem step_norm_sq_le_coupling {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF κ :
     ring
   linarith [mul_nonneg hq (sq_nonneg ‖x (k + 1) - x k‖), sq_nonneg ‖y k - y (k - 1)‖]
 
-/-- **Equation (28) (`llyap`)**: Lyapunov decrease in squared primal-dual step norm `‖Δz_{k+1}‖²`
+/-- **Equation (38) (`llyap`)**: Lyapunov decrease in squared primal-dual step norm `‖Δz_{k+1}‖²`
 with repaired coupling factor `dualCouplingFactor θMax Lh κ σ`. -/
 theorem lyapunov_decrease_step_norm_sq {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF κ : ℝ}
     {Sx : Set (EuclideanSpace ℝ (Fin n))} {Sy : Set (EuclideanSpace ℝ (Fin p))}
@@ -363,7 +364,7 @@ theorem lyapunov_decrease_step_norm_sq {ρ β₀ θ₀ βMax θMax α σ Lf Lh L
       min (4 * β₀) θ₀ / (16 * dualCouplingFactor θMax Lh κ σ) *
         ‖pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1)) - pdMk (x k) (y k) (lam k)‖ ^ 2 by ring]
 
-/-- **Equation (26) (`rate`, repaired)**: existence of `p_{k+1} ∈ ∂P(u_{k+1})` satisfying Lemma 8
+/-- **Equation (35) (`rate`, repaired)**: existence of `p_{k+1} ∈ ∂P(u_{k+1})` satisfying Lemma 8
 and quadratic Lyapunov descent in `‖p_{k+1}‖²`. -/
 theorem lyapunov_decrease_subdiff_sq {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF κ MF Lψ D_S : ℝ}
     {Sx : Set (EuclideanSpace ℝ (Fin n))} {Sy : Set (EuclideanSpace ℝ (Fin p))}
@@ -419,6 +420,407 @@ theorem lyapunov_decrease_subdiff_sq {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF 
       ubarGamma β₀ θ₀ / (4 * dualCouplingFactor θMax Lh κ σ * M ^ 2) * ‖p‖ ^ 2 := by
     field_simp [hM_pos.ne', hdc.ne']; ring
   exact ⟨p, hp_mem, hp_bd, by linarith⟩
+
+private lemma sum5_sq_le_sq {a b c d e : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d) (he : 0 ≤ e) :
+    a ^ 2 + b ^ 2 + c ^ 2 + d ^ 2 + e ^ 2 ≤ (a + b + c + d + e) ^ 2 := by
+  nlinarith [mul_nonneg ha hb, mul_nonneg ha hc, mul_nonneg ha hd, mul_nonneg ha he,
+    mul_nonneg hb hc, mul_nonneg hb hd, mul_nonneg hb he,
+    mul_nonneg hc hd, mul_nonneg hc he, mul_nonneg hd he]
+
+private lemma eq35_subdiff_sq_algebraic
+    {Lf Lh LF MF Mw nG σ κ θ₀ θ β α ρ Lψ DS dx dy1 dy0 dlam : ℝ}
+    (hm_or : dlam = 0 ∨ σ ≤ nG) (hσ : 0 < σ) (hnG : 0 ≤ nG)
+    (hθ0 : 0 < θ₀) (hθ : θ₀ ≤ θ) (hLh : 0 ≤ Lh) (_hκ : 0 ≤ κ)
+    (hLf : 0 ≤ Lf) (hLF : 0 ≤ LF) (hMw : 0 ≤ Mw) (hMF : 0 ≤ MF)
+    (hβ : 0 ≤ β) (hα : 0 ≤ α) (hDS : 0 ≤ DS)
+    (hdx : 0 ≤ dx) (hdy1 : 0 ≤ dy1) (_hdy0 : 0 ≤ dy0) (hdlam : 0 ≤ dlam)
+    (hρ : 32 * (θ + max Lh κ) ^ 2 / (θ₀ * σ ^ 2) ≤ ρ)
+    (hLψ : Lf + LF * Mw + (MF + nG) * (2 + ρ * (MF + nG)) ≤ Lψ)
+    (h_dlam_sq : dlam ^ 2 ≤ 2 * ((θ + max Lh κ) / σ) ^ 2 * (dy1 ^ 2 + dy0 ^ 2)) :
+    ((Lf + LF * Mw + 2 * ρ * MF ^ 2 + β + α) * dx + ρ * MF * nG * dy1 + MF * dlam) ^ 2 +
+      ((Lh + θ + θ / 4) * dy1 + nG * dlam) ^ 2 + (ρ⁻¹ * dlam) ^ 2 + ((θ / 4) * dy1) ^ 2 +
+      ((DS / 2) * dy1) ^ 2 ≤
+      ((2 * (Lψ + β + α + ρ * MF ^ 2 + Lh + θ + nG + ρ⁻¹) + θ + DS) / 2) ^ 2 *
+        (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := by
+  set c := Lψ + β + α + ρ * MF ^ 2 + Lh + θ + nG + ρ⁻¹
+  set px := (Lf + LF * Mw + 2 * ρ * MF ^ 2 + β + α) * dx + ρ * MF * nG * dy1 + MF * dlam
+  set py := (Lh + θ + θ / 4) * dy1 + nG * dlam
+  set plam := ρ⁻¹ * dlam
+  set pybar := (θ / 4) * dy1
+  set pgamma := (DS / 2) * dy1
+  have hθ_nn : 0 ≤ θ := hθ0.le.trans hθ
+  have hM : 0 < θ + max Lh κ := by linarith [le_max_left Lh κ]
+  have hA_pos : 0 < (θ + max Lh κ) / σ := div_pos hM hσ
+  have hθ0_le_Aσ : θ₀ ≤ ((θ + max Lh κ) / σ) * σ := by
+    rw [div_mul_cancel₀ _ hσ.ne']; linarith [le_max_left Lh κ]
+  have hρ_A : 32 * ((θ + max Lh κ) / σ) ^ 2 / θ₀ ≤ ρ := by
+    have : 32 * ((θ + max Lh κ) / σ) ^ 2 / θ₀ = 32 * (θ + max Lh κ) ^ 2 / (θ₀ * σ ^ 2) := by ring
+    linarith
+  have hρ_pos : 0 < ρ := lt_of_lt_of_le (div_pos (by positivity) hθ0) hρ_A
+  have hD_nn : 0 ≤ Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := Real.sqrt_nonneg _
+  have hDsq : (Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2)) ^ 2 = dx ^ 2 + dy1 ^ 2 + dy0 ^ 2 :=
+    Real.sq_sqrt (by positivity)
+  have hdx_le_D : dx ≤ Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) :=
+    calc dx = Real.sqrt (dx ^ 2) := (Real.sqrt_sq hdx).symm
+      _ ≤ Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) :=
+        Real.sqrt_le_sqrt (by linarith [sq_nonneg dy1, sq_nonneg dy0])
+  have hdy1_le_D : dy1 ≤ Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) :=
+    calc dy1 = Real.sqrt (dy1 ^ 2) := (Real.sqrt_sq hdy1).symm
+      _ ≤ Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) :=
+        Real.sqrt_le_sqrt (by linarith [sq_nonneg dx, sq_nonneg dy0])
+  have hClD : (MF + nG + ρ⁻¹) * dlam ≤
+      (ρ * MF * nG + ρ * nG ^ 2 + nG) * Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := by
+    rcases hm_or with hd0 | hσG
+    · rw [hd0, mul_zero]; positivity
+    · have h32A_le_ρσ : 32 * ((θ + max Lh κ) / σ) ≤ ρ * σ := by
+        have h1 : 32 * ((θ + max Lh κ) / σ) ^ 2 ≤ ρ * θ₀ := (div_le_iff₀ hθ0).mp hρ_A
+        have h2 : ρ * θ₀ ≤ ρ * (((θ + max Lh κ) / σ) * σ) :=
+          mul_le_mul_of_nonneg_left hθ0_le_Aσ hρ_pos.le
+        have h3 : ((θ + max Lh κ) / σ) * (32 * ((θ + max Lh κ) / σ)) ≤
+            ((θ + max Lh κ) / σ) * (ρ * σ) := by linarith
+        exact le_of_mul_le_mul_left h3 hA_pos
+      have h32A_le_ρG : 32 * ((θ + max Lh κ) / σ) ≤ ρ * nG := by
+        have : ρ * σ ≤ ρ * nG := mul_le_mul_of_nonneg_left hσG hρ_pos.le
+        linarith
+      have hA_invρ : ((θ + max Lh κ) / σ) * ρ⁻¹ ≤ nG / 32 := by
+        have h2 : 32 * (((θ + max Lh κ) / σ) * ρ⁻¹) ≤ nG := by
+          rw [show 32 * (((θ + max Lh κ) / σ) * ρ⁻¹) =
+            (32 * ((θ + max Lh κ) / σ)) / ρ by ring, div_le_iff₀ hρ_pos]
+          linarith
+        linarith
+      have hA_G : ((θ + max Lh κ) / σ) * nG ≤ ρ * nG ^ 2 / 32 := by
+        have := mul_le_mul_of_nonneg_right h32A_le_ρG hnG; linarith
+      have hA_MF : ((θ + max Lh κ) / σ) * MF ≤ ρ * MF * nG / 32 := by
+        have := mul_le_mul_of_nonneg_right h32A_le_ρG hMF; linarith
+      have hClA : 2 * ((θ + max Lh κ) / σ) * (MF + nG + ρ⁻¹) ≤
+          ρ * MF * nG + ρ * nG ^ 2 + nG := by
+        have hexp : 2 * ((θ + max Lh κ) / σ) * (MF + nG + ρ⁻¹) =
+            2 * (((θ + max Lh κ) / σ) * MF) + 2 * (((θ + max Lh κ) / σ) * nG) +
+            2 * (((θ + max Lh κ) / σ) * ρ⁻¹) := by ring
+        have h1 : 0 ≤ ρ * MF * nG := by positivity
+        have h2 : 0 ≤ ρ * nG ^ 2 := by positivity
+        linarith
+      have hdlam_le_2AD :
+          dlam ≤ 2 * ((θ + max Lh κ) / σ) * Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := by
+        refine le_of_sq_le_sq ?_ (by positivity)
+        · rw [mul_pow, hDsq]
+          have hstep : 2 * ((θ + max Lh κ) / σ) ^ 2 * (dy1 ^ 2 + dy0 ^ 2) ≤
+              4 * ((θ + max Lh κ) / σ) ^ 2 * (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := by
+            have hsq : 0 ≤ ((θ + max Lh κ) / σ) ^ 2 := sq_nonneg _
+            have hdx2 : 0 ≤ dx ^ 2 := sq_nonneg _
+            have hdy12 : 0 ≤ dy1 ^ 2 := sq_nonneg _
+            have hdy02 : 0 ≤ dy0 ^ 2 := sq_nonneg _
+            nlinarith
+          have h4 : (2 * ((θ + max Lh κ) / σ)) ^ 2 * (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) =
+              4 * ((θ + max Lh κ) / σ) ^ 2 * (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := by ring
+          linarith
+      have hCl_nn : 0 ≤ MF + nG + ρ⁻¹ := by positivity
+      calc (MF + nG + ρ⁻¹) * dlam
+          ≤ (MF + nG + ρ⁻¹) *
+            (2 * ((θ + max Lh κ) / σ) * Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2)) :=
+            mul_le_mul_of_nonneg_left hdlam_le_2AD hCl_nn
+        _ = 2 * ((θ + max Lh κ) / σ) * (MF + nG + ρ⁻¹) *
+            Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := by ring
+        _ ≤ (ρ * MF * nG + ρ * nG ^ 2 + nG) * Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) :=
+            mul_le_mul_of_nonneg_right hClA hD_nn
+  have hK_ge :
+      (Lf + LF * Mw + 2 * ρ * MF ^ 2 + β + α) +
+      (ρ * MF * nG + Lh + θ + θ / 2 + DS / 2) +
+      (ρ * MF * nG + ρ * nG ^ 2 + nG) ≤ (2 * c + θ + DS) / 2 := by
+    have hLψ' : Lf + LF * Mw + 2 * MF + 2 * nG + ρ * MF ^ 2 +
+        2 * ρ * MF * nG + ρ * nG ^ 2 ≤ Lψ := by linarith
+    have hρinv : 0 ≤ ρ⁻¹ := by positivity
+    have hc_eq : (2 * c + θ + DS) / 2 =
+        Lψ + β + α + ρ * MF ^ 2 + Lh + θ + nG + ρ⁻¹ + θ / 2 + DS / 2 := by
+      dsimp only [c]; ring
+    rw [hc_eq]; linarith
+  have hpx_nn : 0 ≤ px := by dsimp only [px]; positivity
+  have hpy_nn : 0 ≤ py := by dsimp only [py]; positivity
+  have hplam_nn : 0 ≤ plam := by dsimp only [plam]; positivity
+  have hpybar_nn : 0 ≤ pybar := by dsimp only [pybar]; positivity
+  have hpgamma_nn : 0 ≤ pgamma := by dsimp only [pgamma]; positivity
+  have h_sum_eq : px + py + plam + pybar + pgamma =
+      (Lf + LF * Mw + 2 * ρ * MF ^ 2 + β + α) * dx +
+      (ρ * MF * nG + Lh + θ + θ / 2 + DS / 2) * dy1 +
+      (MF + nG + ρ⁻¹) * dlam := by
+    dsimp only [px, py, plam, pybar, pgamma]; ring
+  have h_sum_le : px + py + plam + pybar + pgamma ≤
+      (2 * c + θ + DS) / 2 * Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2) := by
+    rw [h_sum_eq]
+    have hCx_nn : 0 ≤ Lf + LF * Mw + 2 * ρ * MF ^ 2 + β + α := by positivity
+    have hCy_nn : 0 ≤ ρ * MF * nG + Lh + θ + θ / 2 + DS / 2 := by positivity
+    have h1 := mul_le_mul_of_nonneg_left hdx_le_D hCx_nn
+    have h2 := mul_le_mul_of_nonneg_left hdy1_le_D hCy_nn
+    have h4 := mul_le_mul_of_nonneg_right hK_ge hD_nn
+    linarith
+  have h1 : px ^ 2 + py ^ 2 + plam ^ 2 + pybar ^ 2 + pgamma ^ 2 ≤
+      (px + py + plam + pybar + pgamma) ^ 2 :=
+    sum5_sq_le_sq hpx_nn hpy_nn hplam_nn hpybar_nn hpgamma_nn
+  have hsum_nn : 0 ≤ px + py + plam + pybar + pgamma := by
+    linarith [hpx_nn, hpy_nn, hplam_nn, hpybar_nn, hpgamma_nn]
+  have h2 : (px + py + plam + pybar + pgamma) ^ 2 ≤
+      ((2 * c + θ + DS) / 2 * Real.sqrt (dx ^ 2 + dy1 ^ 2 + dy0 ^ 2)) ^ 2 :=
+    pow_le_pow_left₀ hsum_nn h_sum_le 2
+  rw [mul_pow, hDsq] at h2
+  exact h1.trans h2
+
+/-- **Equation (35) (`rate`, exact constant under Remark 1's `L_ψ`)**: when `L_ψ` satisfies
+Remark 1's explicit formula `Lf + LF * Mw + (MF + ‖G‖)(2 + ρ(MF + ‖G‖)) ≤ L_ψ` (with `F`
+being `MF`-Lipschitz along steps and `‖λ_k + ρ(F(x_k) + G y_k)‖ ≤ Mw`), there exists
+`p_{k+1} ∈ ∂P(u_{k+1})` satisfying both Lemma 8 (`bounded_grad`) and Eq. (35) as written
+without any extra `dualCouplingFactor` denominator. -/
+theorem lyapunov_decrease_subdiff_sq_of_psiLipConst
+    {ρ β₀ θ₀ βMax θMax α σ Lf Lh LF κ MF Mw Lψ D_S : ℝ}
+    {Sx : Set (EuclideanSpace ℝ (Fin n))} {Sy : Set (EuclideanSpace ℝ (Fin p))}
+    {NBar : EuclideanSpace ℝ (Fin p) → Set (EuclideanSpace ℝ (Fin p))}
+    {x : ℕ → EuclideanSpace ℝ (Fin n)} {y : ℕ → EuclideanSpace ℝ (Fin p)}
+    {lam : ℕ → EuclideanSpace ℝ (Fin m)} {β θ : ℕ → ℝ}
+    (hseq : P.IsILADMMSeq ρ β₀ θ₀ βMax θMax α x y lam β θ)
+    (hsmooth : P.SatisfiesSmoothAssump Sx Sy σ Lf Lh LF)
+    (hxS : ∀ k, x k ∈ Sx) (hyS : ∀ k, y k ∈ Sy)
+    (hlips : HasLipschitzNormalCone P.Y NBar κ)
+    (hNBar_mem : ∀ k, -gradient P.h (y k) - matrixCLM P.G.transpose (lam (k + 1)) -
+      θ (k + 1) • (y (k + 1) - y k) ∈ NBar (y (k + 1)))
+    (htrans : P.HasUniformTransversality Sy σ) (hρ : rhoThreshold θMax Lh κ θ₀ σ ≤ ρ)
+    (hf_diff : ∀ k, ContDiffAt ℝ 1 P.f (x k)) (hh_diff : ∀ k, ContDiffAt ℝ 1 P.h (y k))
+    (hF_diff : ∀ k, ContDiffAt ℝ 1 P.F (x k)) (hMF : ∀ k, ‖fderiv ℝ P.F (x k)‖ ≤ MF)
+    (hF_lip : ∀ k, ‖P.F (x (k + 1)) - P.F (x k)‖ ≤ MF * ‖x (k + 1) - x k‖)
+    (hMw : ∀ k, ‖lam k + ρ • P.residual (x k) (y k)‖ ≤ Mw)
+    (hLψ : P.psiLipConst Lf LF MF Mw ρ ≤ Lψ)
+    (hDS : ∀ y' ∈ Sy, ∀ y'' ∈ Sy, ‖y' - y''‖ ≤ D_S)
+    {k : ℕ} (hk : 1 ≤ k) :
+    ∃ p ∈ VariationalAnalysis.innerLimitingSubdiff (P.lyapunovFun ρ)
+        (lyapMk (pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1))) (y k) (θ (k + 1) / 4)),
+      ‖p‖ ≤ (2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S) / 2 *
+          ‖pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1)) - pdMk (x k) (y k) (lam k)‖ ∧
+        P.lyapunovReal ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) (y k) (θ (k + 1) / 4) -
+          P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) ≤
+          -(ubarGamma β₀ θ₀ /
+            (4 * (2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S) ^ 2)) *
+            ‖p‖ ^ 2 := by
+  obtain ⟨vx, vy, vlam, hv_mem, hvx_bd, hvy_bd, hvy_shift_bd, hvlam_bd⟩ :=
+    P.subdiff_augLag_bound_components hseq hsmooth hxS hyS hf_diff hh_diff hF_diff hMF hF_lip
+      hMw k
+  set z1 := pdMk (x (k + 1)) (y (k + 1)) (lam (k + 1))
+  set dz := z1 - pdMk (x k) (y k) (lam k)
+  set u1 := lyapMk z1 (y k) (θ (k + 1) / 4)
+  set dxV := x (k + 1) - x k
+  set dyV := y (k + 1) - y k
+  set dlV := lam (k + 1) - lam k
+  let q := lyapMk (pdMk vx vy vlam) (0 : EuclideanSpace ℝ (Fin p)) (0 : ℝ) + lyapQuadGrad u1
+  have hq_mem : q ∈ VariationalAnalysis.innerLimitingSubdiff (P.lyapunovFun ρ) u1 := by
+    rw [P.mem_innerLimitingSubdiff_lyapunovFun_iff]
+    refine ⟨?_, show lyapYBar q = _ from zero_add _, show lyapGamma q = _ from zero_add _⟩
+    change (pdMk vx vy vlam + lyapZ (lyapQuadGrad u1)) - lyapZ (lyapQuadGrad u1) ∈ _
+    rwa [add_sub_cancel_right]
+  have hMF_nn : 0 ≤ MF := (norm_nonneg _).trans (hMF k)
+  have hMw_nn : 0 ≤ Mw := (norm_nonneg _).trans (hMw k)
+  have hG_nn : 0 ≤ ‖matrixCLM P.G‖ := norm_nonneg _
+  have hβ_le : β (k + 1) ≤ βMax := (hseq.beta_bounds k).2
+  have hθ_nn : 0 ≤ θ (k + 1) := hseq.theta0_pos.le.trans (hseq.theta_bounds k).1
+  have hθ_le : θ (k + 1) ≤ θMax := (hseq.theta_bounds k).2
+  have hβ_nnMax : 0 ≤ βMax := hseq.beta0_pos.le.trans ((hseq.beta_bounds k).1.trans hβ_le)
+  have hθ_nnMax : 0 ≤ θMax := hθ_nn.trans hθ_le
+  have hDS_nn : 0 ≤ D_S := by simpa using hDS (y 0) (hyS 0) (y 0) (hyS 0)
+  have hκ_pos : 0 < κ := (hasLipschitzNormalCone_iff.1 hlips).1
+  have hdx_le : ‖dxV‖ ≤ ‖dz‖ := by simpa [dxV, dz, z1] using norm_pdX_le dz
+  have hdy_le : ‖dyV‖ ≤ ‖dz‖ := by simpa [dyV, dz, z1] using norm_pdY_le dz
+  have hdl_le : ‖dlV‖ ≤ ‖dz‖ := by simpa [dlV, dz, z1] using norm_pdLam_le dz
+  have hybar_comp : ‖-((θ (k + 1) / 4) • dyV)‖ ≤ (θMax / 4) * ‖dyV‖ := by
+    rw [norm_neg, norm_smul, Real.norm_of_nonneg (by positivity)]
+    exact mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+  have hgamma_comp : ‖‖dyV‖ ^ 2 / 2‖ ≤ (D_S / 2) * ‖dyV‖ := by
+    rw [Real.norm_of_nonneg (by positivity)]
+    have h1 := mul_le_mul_of_nonneg_right (hDS (y (k + 1)) (hyS (k + 1)) (y k) (hyS k))
+      (norm_nonneg dyV)
+    linarith
+  have hq_step : ‖q‖ ≤ (2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S) / 2 *
+      ‖dz‖ := by
+    have hnorm_v0 : ‖lyapMk (pdMk vx vy vlam) (0 : EuclideanSpace ℝ (Fin p)) (0 : ℝ)‖ =
+        ‖pdMk vx vy vlam‖ :=
+      (sq_eq_sq₀ (norm_nonneg _) (norm_nonneg _)).1 (by rw [norm_lyapMk_sq]; simp)
+    have hψ_sub : Lf + LF * Mw + ρ * MF ^ 2 + ρ * MF * ‖matrixCLM P.G‖ + MF ≤ Lψ := by
+      have h1 : Lf + LF * Mw + (MF + ‖matrixCLM P.G‖) * (2 + ρ * (MF + ‖matrixCLM P.G‖)) ≤ Lψ :=
+        (psiLipConst_def P Lf LF MF Mw ρ).symm.le.trans hLψ
+      have hexp : (MF + ‖matrixCLM P.G‖) * (2 + ρ * (MF + ‖matrixCLM P.G‖)) =
+          2 * MF + 2 * ‖matrixCLM P.G‖ + ρ * MF ^ 2 + 2 * ρ * MF * ‖matrixCLM P.G‖ +
+            ρ * ‖matrixCLM P.G‖ ^ 2 := by ring
+      have ha : 0 ≤ ρ * MF * ‖matrixCLM P.G‖ :=
+        mul_nonneg (mul_nonneg hseq.rho_pos.le hMF_nn) hG_nn
+      have hb : 0 ≤ ρ * ‖matrixCLM P.G‖ ^ 2 := mul_nonneg hseq.rho_pos.le (sq_nonneg _)
+      linarith
+    have hvx_dz : ‖vx‖ ≤ (Lψ + βMax + α + ρ * MF ^ 2) * ‖dz‖ := by
+      have h1 : (Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α) * ‖dxV‖ ≤
+          (Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α) * ‖dz‖ := by
+        have := hsmooth.Lf_pos.le; have := hsmooth.LF_pos.le; have := hseq.rho_pos.le
+        have := hseq.alpha_pos.le
+        exact mul_le_mul_of_nonneg_left hdx_le (by positivity)
+      have h2 : ρ * MF * ‖matrixCLM P.G‖ * ‖dyV‖ ≤ ρ * MF * ‖matrixCLM P.G‖ * ‖dz‖ :=
+        mul_le_mul_of_nonneg_left hdy_le (mul_nonneg (mul_nonneg hseq.rho_pos.le hMF_nn) hG_nn)
+      have h3 : MF * ‖dlV‖ ≤ MF * ‖dz‖ := mul_le_mul_of_nonneg_left hdl_le hMF_nn
+      have h4 : (Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α +
+          ρ * MF * ‖matrixCLM P.G‖ + MF) * ‖dz‖ ≤ (Lψ + βMax + α + ρ * MF ^ 2) * ‖dz‖ :=
+        mul_le_mul_of_nonneg_right (by linarith) (norm_nonneg _)
+      have hβx : β (k + 1) * ‖dxV‖ ≤ βMax * ‖dxV‖ :=
+        mul_le_mul_of_nonneg_right hβ_le (norm_nonneg _)
+      linarith
+    have hvy_dz : ‖vy‖ ≤ (Lh + θMax + ‖matrixCLM P.G‖) * ‖dz‖ := by
+      have h1 : (Lh + θMax) * ‖dyV‖ ≤ (Lh + θMax) * ‖dz‖ :=
+        mul_le_mul_of_nonneg_left hdy_le (add_nonneg hsmooth.Lh_pos.le hθ_nnMax)
+      have h2 : ‖matrixCLM P.G‖ * ‖dlV‖ ≤ ‖matrixCLM P.G‖ * ‖dz‖ :=
+        mul_le_mul_of_nonneg_left hdl_le hG_nn
+      have hθy : θ (k + 1) * ‖dyV‖ ≤ θMax * ‖dyV‖ :=
+        mul_le_mul_of_nonneg_right hθ_le (norm_nonneg _)
+      linarith
+    have hvlam_dz : ‖vlam‖ ≤ ρ⁻¹ * ‖dz‖ := by
+      rw [hvlam_bd]; exact mul_le_mul_of_nonneg_left hdl_le (inv_nonneg.2 hseq.rho_pos.le)
+    have hv_dz : ‖pdMk vx vy vlam‖ ≤ P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax * ‖dz‖ := by
+      rw [subdiffBoundConst_def]
+      exact (norm_pdMk_le_add vx vy vlam).trans (by linarith)
+    have hquad_dz : ‖lyapQuadGrad u1‖ ≤ ((θMax + D_S) / 2) * ‖dz‖ := by
+      have h1 := norm_lyapMk_le_add (pdMk (0 : EuclideanSpace ℝ (Fin n))
+        ((θ (k + 1) / 4) • dyV) (0 : EuclideanSpace ℝ (Fin m)))
+        (-((θ (k + 1) / 4) • dyV)) (‖dyV‖ ^ 2 / 2)
+      have hpd : ‖pdMk (0 : EuclideanSpace ℝ (Fin n)) ((θ (k + 1) / 4) • dyV)
+          (0 : EuclideanSpace ℝ (Fin m))‖ = (θ (k + 1) / 4) * ‖dyV‖ := by
+        refine (sq_eq_sq₀ (norm_nonneg _) (by positivity)).1 ?_
+        rw [norm_pdMk_sq, norm_smul, Real.norm_of_nonneg (by positivity)]; simp
+      have hsq_le : ‖dyV‖ ^ 2 / 2 ≤ (D_S / 2) * ‖dz‖ := by
+        rw [← Real.norm_of_nonneg (by positivity : 0 ≤ ‖dyV‖ ^ 2 / 2)]
+        exact hgamma_comp.trans (mul_le_mul_of_nonneg_left hdy_le (by positivity))
+      have hlin : (θ (k + 1) / 4) * ‖dyV‖ ≤ (θMax / 4) * ‖dz‖ :=
+        mul_le_mul (by linarith) hdy_le (norm_nonneg _) (by linarith)
+      have hybar_dz : ‖-((θ (k + 1) / 4) • dyV)‖ ≤ (θMax / 4) * ‖dz‖ :=
+        hybar_comp.trans (mul_le_mul_of_nonneg_left hdy_le (by linarith))
+      change ‖lyapMk (pdMk 0 ((θ (k + 1) / 4) • dyV) 0) (-((θ (k + 1) / 4) • dyV))
+        (‖dyV‖ ^ 2 / 2)‖ ≤ _
+      rw [abs_of_nonneg (by positivity)] at h1
+      linarith
+    exact (norm_add_le _ _).trans (by rw [hnorm_v0]; linarith)
+  have hm_or : ‖dlV‖ = 0 ∨ σ ≤ ‖matrixCLM P.G‖ := by
+    by_cases hm0 : m = 0
+    · left
+      subst hm0
+      dsimp only [dlV]
+      rw [Subsingleton.elim (lam (k + 1)) (lam k), sub_self, norm_zero]
+    · right
+      have hm_pos : 0 < m := Nat.pos_of_ne_zero hm0
+      let e0 : EuclideanSpace ℝ (Fin m) := EuclideanSpace.single ⟨0, hm_pos⟩ (1 : ℝ)
+      have he0_norm : ‖e0‖ = 1 := by simp [e0, PiLp.norm_single]
+      have hv_memN : -gradient P.h (y 0) - matrixCLM P.G.transpose (lam 1) -
+          θ 1 • (y 1 - y 0) ∈ VariationalAnalysis.innerLimitingNormalCone P.Y (y 1) :=
+        ((hasLipschitzNormalCone_iff.1 hlips).2.1 (y 1) (hsmooth.Sy_sub_Y (hyS 1))).2.2
+          (hNBar_mem 0)
+      have htr := (P.hasUniformTransversality_iff.1 htrans).2 (y 1) (hyS 1) e0 _ hv_memN _ hv_memN
+      rw [sub_self, add_zero, he0_norm, mul_one] at htr
+      have hGno : ‖matrixCLM P.G.transpose e0‖ ≤ ‖matrixCLM P.G‖ := by
+        have hno : ‖matrixCLM P.G.transpose‖ = ‖matrixCLM P.G‖ := by
+          rw [← adjoint_matrixCLM, ContinuousLinearMap.adjoint.norm_map]
+        simpa [he0_norm, mul_one, hno] using (matrixCLM P.G.transpose).le_opNorm e0
+      exact htr.trans hGno
+  have hdl_sq := P.dual_step_sq_bound hseq hsmooth hyS hlips hNBar_mem htrans hk
+  have hk_eq : k - 1 + 1 = k := Nat.sub_add_cancel hk
+  have h_dlam_sq : ‖dlV‖ ^ 2 ≤ 2 * ((θMax + max Lh κ) / σ) ^ 2 *
+      (‖dyV‖ ^ 2 + ‖y k - y (k - 1)‖ ^ 2) := by
+    have hsq : ∀ {a : ℝ}, 0 ≤ a → a ≤ θMax + max Lh κ →
+        a ^ 2 / σ ^ 2 ≤ ((θMax + max Lh κ) / σ) ^ 2 := fun ha hle ↦ by
+      rw [div_pow]; exact div_le_div_of_nonneg_right (pow_le_pow_left₀ ha hle 2) (sq_nonneg σ)
+    have hc1 := hsq (add_nonneg hθ_nn hκ_pos.le) (add_le_add hθ_le (le_max_right Lh κ))
+    have hc0 := hsq (add_nonneg (hseq.theta0_pos.le.trans (hk_eq ▸ (hseq.theta_bounds (k - 1)).1))
+      hsmooth.Lh_pos.le) (add_le_add (hk_eq ▸ (hseq.theta_bounds (k - 1)).2) (le_max_left Lh κ))
+    have hy1 := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hc1 (by norm_num : (0 : ℝ) ≤ 2)) (sq_nonneg ‖dyV‖)
+    have hy0 := mul_le_mul_of_nonneg_right
+      (mul_le_mul_of_nonneg_left hc0 (by norm_num : (0 : ℝ) ≤ 2))
+      (sq_nonneg ‖y k - y (k - 1)‖)
+    linarith [hdl_sq]
+  have hq_sq_eq : ‖q‖ ^ 2 = ‖vx‖ ^ 2 + ‖vy + (θ (k + 1) / 4) • dyV‖ ^ 2 + ‖vlam‖ ^ 2 +
+      ‖-((θ (k + 1) / 4) • dyV)‖ ^ 2 + ‖‖dyV‖ ^ 2 / 2‖ ^ 2 := by
+    have hadd_eq : lyapMk (pdMk vx vy vlam) (0 : EuclideanSpace ℝ (Fin p)) (0 : ℝ) +
+        lyapMk (pdMk 0 ((θ (k + 1) / 4) • dyV) 0) (-((θ (k + 1) / 4) • dyV))
+          (‖dyV‖ ^ 2 / 2) =
+        lyapMk (pdMk vx (vy + (θ (k + 1) / 4) • dyV) vlam) (-((θ (k + 1) / 4) • dyV))
+          (‖dyV‖ ^ 2 / 2) := by
+      apply lyap_ext
+      · change pdMk vx vy vlam + pdMk 0 ((θ (k + 1) / 4) • dyV) 0 = _
+        rw [pdMk_add_pdMk, add_zero, add_zero]; rfl
+      · change (0 : EuclideanSpace ℝ (Fin p)) + _ = _; exact zero_add _
+      · change (0 : ℝ) + _ = _; exact zero_add _
+    change ‖lyapMk (pdMk vx vy vlam) 0 0 +
+      lyapMk (pdMk 0 ((θ (k + 1) / 4) • dyV) 0) (-((θ (k + 1) / 4) • dyV))
+        (‖dyV‖ ^ 2 / 2)‖ ^ 2 = _
+    rw [hadd_eq, norm_lyapMk_sq, norm_pdMk_sq]
+  have halg := eq35_subdiff_sq_algebraic hm_or hsmooth.sigma_pos hG_nn hseq.theta0_pos
+    ((hseq.theta_bounds k).1.trans hθ_le) hsmooth.Lh_pos.le hκ_pos.le
+    hsmooth.Lf_pos.le hsmooth.LF_pos.le hMw_nn hMF_nn hβ_nnMax hseq.alpha_pos.le hDS_nn
+    (norm_nonneg dxV) (norm_nonneg dyV) (norm_nonneg (y k - y (k - 1))) (norm_nonneg dlV)
+    ((rhoThreshold_def θMax Lh κ θ₀ σ).symm.le.trans hρ)
+    ((psiLipConst_def P Lf LF MF Mw ρ).symm.le.trans hLψ) h_dlam_sq
+  have hq_sq_le : ‖q‖ ^ 2 ≤
+      ((2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S) / 2) ^ 2 *
+        (‖dxV‖ ^ 2 + ‖dyV‖ ^ 2 + ‖y k - y (k - 1)‖ ^ 2) := by
+    have hvx_le' : ‖vx‖ ≤ (Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α) * ‖dxV‖ +
+        ρ * MF * ‖matrixCLM P.G‖ * ‖dyV‖ + MF * ‖dlV‖ :=
+      hvx_bd.trans (by linarith [mul_le_mul_of_nonneg_right hβ_le (norm_nonneg dxV)])
+    have hvy_le' : ‖vy + (θ (k + 1) / 4) • dyV‖ ≤
+        (Lh + θMax + θMax / 4) * ‖dyV‖ + ‖matrixCLM P.G‖ * ‖dlV‖ :=
+      hvy_shift_bd.trans (by linarith [mul_le_mul_of_nonneg_right hθ_le (norm_nonneg dyV)])
+    have h1 : ‖vx‖ ^ 2 ≤ ((Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α) * ‖dxV‖ +
+        ρ * MF * ‖matrixCLM P.G‖ * ‖dyV‖ + MF * ‖dlV‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg vx) hvx_le' 2
+    have h2 : ‖vy + (θ (k + 1) / 4) • dyV‖ ^ 2 ≤
+        ((Lh + θMax + θMax / 4) * ‖dyV‖ + ‖matrixCLM P.G‖ * ‖dlV‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) hvy_le' 2
+    have h3 : ‖vlam‖ ^ 2 = (ρ⁻¹ * ‖dlV‖) ^ 2 := by rw [hvlam_bd]
+    have h4 : ‖-((θ (k + 1) / 4) • dyV)‖ ^ 2 ≤ ((θMax / 4) * ‖dyV‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) hybar_comp 2
+    have h5 : ‖‖dyV‖ ^ 2 / 2‖ ^ 2 ≤ ((D_S / 2) * ‖dyV‖) ^ 2 :=
+      pow_le_pow_left₀ (norm_nonneg _) hgamma_comp 2
+    have hsum : ‖q‖ ^ 2 ≤ ((Lf + LF * Mw + 2 * ρ * MF ^ 2 + βMax + α) * ‖dxV‖ +
+          ρ * MF * ‖matrixCLM P.G‖ * ‖dyV‖ + MF * ‖dlV‖) ^ 2 +
+        ((Lh + θMax + θMax / 4) * ‖dyV‖ + ‖matrixCLM P.G‖ * ‖dlV‖) ^ 2 +
+        (ρ⁻¹ * ‖dlV‖) ^ 2 + ((θMax / 4) * ‖dyV‖) ^ 2 + ((D_S / 2) * ‖dyV‖) ^ 2 := by
+      rw [hq_sq_eq, h3]
+      linarith
+    rw [subdiffBoundConst_def]
+    exact hsum.trans halg
+  have hdec := P.lyapunov_decrease hseq hsmooth hyS hlips hNBar_mem htrans hρ hk
+  have hub_pos := ubarGamma_pos hseq.beta0_pos hseq.theta0_pos
+  have hprimal_dec : P.lyapunovReal ρ (x (k + 1)) (y (k + 1)) (lam (k + 1)) (y k) (θ (k + 1) / 4) -
+      P.lyapunovReal ρ (x k) (y k) (lam k) (y (k - 1)) (θ k / 4) ≤
+      -(ubarGamma β₀ θ₀ / 16) * (‖dxV‖ ^ 2 + ‖dyV‖ ^ 2 + ‖y k - y (k - 1)‖ ^ 2) := by
+    rw [ubarGamma_def]
+    have h1 := mul_le_mul_of_nonneg_right (show min (4 * β₀) θ₀ / 16 ≤ β (k + 1) / 4 by
+      linarith [min_le_left (4 * β₀) θ₀, (hseq.beta_bounds k).1]) (sq_nonneg ‖dxV‖)
+    have h2 := mul_le_mul_of_nonneg_right (show min (4 * β₀) θ₀ / 16 ≤ θ (k + 1) / 16 by
+      linarith [min_le_right (4 * β₀) θ₀, (hseq.theta_bounds k).1]) (sq_nonneg ‖dyV‖)
+    have h3 := mul_le_mul_of_nonneg_right (show min (4 * β₀) θ₀ / 16 ≤ θ k / 16 by
+      linarith [min_le_right (4 * β₀) θ₀, hk_eq ▸ (hseq.theta_bounds (k - 1)).1])
+      (sq_nonneg ‖y k - y (k - 1)‖)
+    linarith
+  set M : ℝ := 2 * P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax + θMax + D_S
+  have hc_pos : 0 < P.subdiffBoundConst Lψ βMax α ρ MF Lh θMax := by
+    have hLψ_pos : 0 < Lψ := by
+      have h1 := (psiLipConst_def P Lf LF MF Mw ρ).symm.le.trans hLψ
+      have := hseq.rho_pos
+      have h2 : 0 ≤ (MF + ‖matrixCLM P.G‖) * (2 + ρ * (MF + ‖matrixCLM P.G‖)) := by positivity
+      linarith [hsmooth.Lf_pos, mul_nonneg hsmooth.LF_pos.le hMw_nn]
+    rw [subdiffBoundConst_def]
+    have := hseq.alpha_pos; have := hseq.rho_pos; have := hsmooth.Lh_pos; positivity
+  have hM_pos : 0 < M := by linarith
+  have hsum_ge : 4 / M ^ 2 * ‖q‖ ^ 2 ≤ ‖dxV‖ ^ 2 + ‖dyV‖ ^ 2 + ‖y k - y (k - 1)‖ ^ 2 := by
+    have hq_sq_le' : ‖q‖ ^ 2 ≤ M ^ 2 / 4 * (‖dxV‖ ^ 2 + ‖dyV‖ ^ 2 + ‖y k - y (k - 1)‖ ^ 2) := by
+      linarith [show (M / 2) ^ 2 = M ^ 2 / 4 by ring]
+    have hmul := mul_le_mul_of_nonneg_left hq_sq_le' (by positivity : 0 ≤ 4 / M ^ 2)
+    have hid : 4 / M ^ 2 * (M ^ 2 / 4 * (‖dxV‖ ^ 2 + ‖dyV‖ ^ 2 + ‖y k - y (k - 1)‖ ^ 2)) =
+        ‖dxV‖ ^ 2 + ‖dyV‖ ^ 2 + ‖y k - y (k - 1)‖ ^ 2 := by field_simp [hM_pos.ne']
+    linarith
+  have hmul_dec := mul_le_mul_of_nonneg_left hsum_ge (by positivity : 0 ≤ ubarGamma β₀ θ₀ / 16)
+  have hid2 : ubarGamma β₀ θ₀ / 16 * (4 / M ^ 2 * ‖q‖ ^ 2) =
+      ubarGamma β₀ θ₀ / (4 * M ^ 2) * ‖q‖ ^ 2 := by
+    field_simp [hM_pos.ne']; ring
+  exact ⟨q, hq_mem, hq_step, by linarith⟩
 
 /-! ### Section 4.3: Lemma 9 (`added_lemma`) -/
 
@@ -603,7 +1005,7 @@ theorem critLyapunov_isKKTPoint (ρ : ℝ) {u : LyapunovSpace n p m}
 
 /-! ### Section 4.3: KL Telescoping Step, Tail Distance Bound, and Lemma 10 (`finite_length`) -/
 
-/-- One-step KL telescoping bound (eq. (32) / `used_later`): whenever `u_{j+1} ∈ U` and
+/-- One-step KL telescoping bound (eq. (41) / `used_later`): whenever `u_{j+1} ∈ U` and
 `0 < P_{j+1} - P* < τ` with `0 ≤ P_{j+2} - P*`,
 `s_{j+1} ≤ ((32 * dc / ubar) * η) * (ψ(E_{j+1}) - ψ(E_{j+2})) + ((2c + θMax + D_S) / η) * s_j`.
 -/

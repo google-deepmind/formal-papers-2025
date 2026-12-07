@@ -22,21 +22,21 @@ import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 Section 7 (`Special Cases`, TeX L541–632) of Dwivedi and Cortés (`arXiv:2507.19501v1`).
 ## Main declarations
 * Elementary special cases (TeX L544–567): `dualHypergeom_zero_zero`, `dualHypergeom_one_zero`
-  (`\label{5.1}`), `dualHypergeom_two_one_arcsin`, `dualHypergeom_two_one_arctan`,
+  (Eq. (7.1)), `dualHypergeom_two_one_arcsin`, `dualHypergeom_two_one_arctan`,
   `dualHypergeom_two_one_log_one_add`, `dualHypergeom_two_one_log_ratio`,
   `dualHypergeom_two_one_neg_nat` in `Papers.«arxiv-2507.19501»`.
-* Dual confluent function `Papers.«arxiv-2507.19501».dualConfluent` (`\label{5.2}`, L554, L576–608):
+* Dual confluent function `Papers.«arxiv-2507.19501».dualConfluent` (Eq. (7.2), L554, L576–608):
   `dualConfluent_absConv`, `dualConfluent_ode`, `dualConfluent_kummer_transform`, 6 differential
   formulas (`iteratedDualDeriv_*`), 3 contiguous relations (`dualConfluent_contig_one`–`three`),
   and 5 integral representations (`dualConfluent_eq_integral_*`).
-* Theorem 7.1 (`\label{5.10}`–`\label{5.13}`, L611–632): `isDualAntiderivOn_dualConfluent`,
+* Theorem 7.1 (Eqs. (7.22)–(7.25), L611–632): `isDualAntiderivOn_dualConfluent`,
   `isDualAntiderivOn_rpow_b_mul_dualConfluent`, `isDualAntiderivOn_rpow_a_mul_dualConfluent`,
   `isDualAntiderivOn_exp_neg_mul_dualConfluent`.
 ## Source correspondence
 * Source: Section 7 (`Special Cases`, `arXiv:2507.19501v1`, TeX L541–632); see `README.md` for
   formalization notes on the third integral representation. -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2507_19501
 open Real TrivSqZeroExt Filter MeasureTheory Polynomial Set
@@ -301,7 +301,7 @@ theorem dualHypergeom_zero_zero (x : DualNumber ℝ) : dualHypergeom ![] ![] x =
   rw [dualHypergeom_eq_dualPowerSeries, show dualHypergeomCoeff (![] : Fin 0 → DualNumber ℝ)
       (![] : Fin 0 → DualNumber ℝ) = fun k ↦ inl ((k ! : ℝ)⁻¹) from
     funext fun k ↦ by ext <;> simp [dualHypergeomCoeff_eq], dualPowerSeries_inv_factorial]
-/-- Dual binomial theorem (`\label{5.1}`, TeX L550):
+/-- Dual binomial theorem (Eq. (7.1), TeX L550):
 `{}_1F_0(\widehat{a}_1; -; \widehat{x}) = (1 - \widehat{x})^{-\widehat{a}_1}`
 for `|\widehat{x}| < 1`. -/
 theorem dualHypergeom_one_zero (a : DualNumber ℝ) {x : DualNumber ℝ} (hx : dualAbs x < 1) :
@@ -679,8 +679,9 @@ theorem dualHypergeom_two_one_neg_nat (n : ℕ) (x : DualNumber ℝ) :
     simp [hterm, show k ≤ n by simp at hk; omega]
 /-! ### 3. Dual Confluent Hypergeometric Function `{}_1F_1` (TeX L554, L576–608) -/
 /-- Dual-valued confluent hypergeometric function `{}_1F_1(\widehat{a}; \widehat{b}; \widehat{x})`
-(`\label{5.2}`, TeX L554). -/
-noncomputable def dualConfluent (a b x : DualNumber ℝ) : DualNumber ℝ := dualHypergeom ![a] ![b] x
+(Eq. (7.2), TeX L554). -/
+@[expose] noncomputable def dualConfluent (a b x : DualNumber ℝ) : DualNumber ℝ :=
+  dualHypergeom ![a] ![b] x
 theorem dualConfluent_def (a b x : DualNumber ℝ) :
     dualConfluent a b x = dualHypergeom ![a] ![b] x := rfl
 @[simp] theorem dualConfluent_fst (a b x : DualNumber ℝ) : (dualConfluent a b x).fst =
@@ -1373,7 +1374,7 @@ theorem dualConfluent_eq_integral_Ioo_symm_pos {a b : DualNumber ℝ} (ha : 0 < 
     simp only [sub_neg_eq_add, show 1 + -v = 1 - v by ring, neg_neg,
       show inl ((1 : ℝ) / 2) * inl (-v) * x = -(inl ((1 : ℝ) / 2) * inl v * x) by
         rw [inl_neg]; ring]
-/-! ### 7. Theorem 7.1: Dual Antiderivatives of `{}_1F_1` (`\label{5.10}`–`\label{5.13}`) -/
+/-! ### 7. Theorem 7.1: Dual Antiderivatives of `{}_1F_1` (Eqs. (7.22)–(7.25)) -/
 private lemma dualDeriv_const_mul' (c : DualNumber ℝ) {F : DualNumber ℝ → DualNumber ℝ}
     {x : DualNumber ℝ} (hF : IsDualDiffAt F x) :
     dualDeriv (fun y ↦ c * F y) x = c * dualDeriv F x := by
@@ -1386,7 +1387,7 @@ private lemma isDualAntiderivOn_dualDiv_mul {f g H : DualNumber ℝ → DualNumb
     funext fun x ↦ by rw [dualDiv_def]; ring]
   refine IsDualAntiderivOn.add_const (fun x hx ↦ ?_) C; obtain ⟨hd1, hd2⟩ := hF x hx
   rw [dualDeriv_const_mul' c⁻¹ hd1, hd2]; linear_combination f x * inv_mul_of_fst_ne_zero hc
-/-- Theorem 7.1, formula 1 (`\label{5.10}`, TeX L614). -/
+/-- Theorem 7.1, formula 1 (Eq. (7.22), TeX L614). -/
 theorem isDualAntiderivOn_dualConfluent (a b : DualNumber ℝ) (ha : (a - 1).fst ≠ 0)
     (hb : ∀ m : ℕ, (b - 1).fst ≠ -(m : ℝ)) (C : DualNumber ℝ) :
     IsDualAntiderivOn (dualConfluent a b)
@@ -1400,7 +1401,7 @@ theorem isDualAntiderivOn_dualConfluent (a b : DualNumber ℝ) (ha : (a - 1).fst
     dualDiv_def]
   linear_combination ((a - 1) * dualConfluent a b x) *
     mul_inv_of_fst_ne_zero (by simpa using hb 0 : (b - 1).fst ≠ 0)
-/-- Theorem 7.1, formula 2 (`\label{5.11}`, TeX L615). -/
+/-- Theorem 7.1, formula 2 (Eq. (7.23), TeX L615). -/
 theorem isDualAntiderivOn_rpow_b_mul_dualConfluent (a b : DualNumber ℝ)
     (hb : ∀ m : ℕ, b.fst ≠ -(m : ℝ)) (C : DualNumber ℝ) :
     IsDualAntiderivOn (fun x ↦ dualPowDual x (b - 1) * dualConfluent a b x)
@@ -1413,7 +1414,7 @@ theorem isDualAntiderivOn_rpow_b_mul_dualConfluent (a b : DualNumber ℝ)
     (by simpa [add_sub_cancel_right] using hb) hx
   simp only [iteratedDualDeriv_one, add_sub_cancel_right, pow_one, ascPochhammer_one,
     Polynomial.eval_X, Nat.cast_one] at hd; linear_combination hd
-/-- Theorem 7.1, formula 3 (`\label{5.12}`, TeX L616). -/
+/-- Theorem 7.1, formula 3 (Eq. (7.24), TeX L616). -/
 theorem isDualAntiderivOn_rpow_a_mul_dualConfluent (a b : DualNumber ℝ) (ha : (a - 1).fst ≠ 0)
     (hb : ∀ m : ℕ, b.fst ≠ -(m : ℝ)) (C : DualNumber ℝ) :
     IsDualAntiderivOn (fun x ↦ dualPowDual x (a - 2) * dualConfluent a b x)
@@ -1424,7 +1425,7 @@ theorem isDualAntiderivOn_rpow_a_mul_dualConfluent (a b : DualNumber ℝ) (ha : 
   have hd := iteratedDualDeriv_rpow_a_mul_dualConfluent 1 (a - 1) b hb hx
   simp only [iteratedDualDeriv_one, Nat.cast_one, sub_add_cancel, ascPochhammer_one,
     Polynomial.eval_X, show a - 1 - 1 = a - 2 by ring] at hd; linear_combination hd
-/-- Theorem 7.1, formula 4 (`\label{5.13}`, TeX L617). -/
+/-- Theorem 7.1, formula 4 (Eq. (7.25), TeX L617). -/
 theorem isDualAntiderivOn_exp_neg_mul_dualConfluent (a b : DualNumber ℝ)
     (hab : (1 + a - b).fst ≠ 0) (hb : ∀ m : ℕ, (b - 1).fst ≠ -(m : ℝ)) (C : DualNumber ℝ) :
     IsDualAntiderivOn (fun x ↦ dualExp (-x) * dualConfluent a b x)

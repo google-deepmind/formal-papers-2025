@@ -1,10 +1,12 @@
-# MAD: Manifold Attracted Diffusion (`arXiv:2509.24710v2`)
+# MAD: Manifold Attracted Diffusion (`arXiv:2509.24710v3`)
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of the mathematical theory and inference algorithm in:
 
 > Dennis Elbrächter, Giovanni S. Alberti, and Matteo Santacesaria,
 > *"MAD: Manifold Attracted Diffusion"*,
-> `arXiv:2509.24710v2` (Forty-third International Conference on Machine Learning, 2026).
+> `arXiv:2509.24710v3` (Forty-third International Conference on Machine Learning, 2026).
 
 All formalized definitions, lemmas, algorithmic derivations, and appendix results are proved
 unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
@@ -14,19 +16,19 @@ unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot
 - **Title**: *MAD: Manifold Attracted Diffusion*
 - **Author(s)**: Dennis Elbrächter, Giovanni S. Alberti, Matteo Santacesaria
 - **Copyright**: Copyright © 2026 Dennis Elbrächter, Giovanni S. Alberti, Matteo Santacesaria (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.24710 (`arXiv:2509.24710v2`); Forty-third International Conference on Machine Learning, 2026
+- **Source**: https://arxiv.org/abs/2509.24710 (`arXiv:2509.24710v3`); Forty-third International Conference on Machine Learning, 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Formalization Notes
 
-- **Exponent sign in the small-time asymptotic condition for `m(t)` (`sec:implementation`, remark following `eq:correction_factor`, `arxiv-v2.tex`, `arXiv:2509.24710v2`)**: Following Equation (7) (`eq:correction_factor`), which defines $m(t_i) = (1 + \gamma(t_i) - b\gamma(t_i)/t_i^2)^{-1}$, the remark states that $\lim_{t \to 0} m(t) = 1$ as long as $\gamma(t_i) \in o(t_i^{-2})$. Because $\gamma(t)$ is divided by $t^2$ in $b\gamma(t)/t^2$, convergence of $m(t) \to 1$ as $t \to 0^+$ requires $\gamma(t) \in o(t^2)$ (exponent $+2$, corresponding to $p > 2$ under the schedule $a\gamma^{2/p} + b\gamma = t^2$ with $a, b > 0$), whereas any positive schedule $\gamma(t) \to 0$ automatically lies in $o(t^{-2})$ without ensuring $m(t) \to 1$. In `Papers/arxiv-2509.24710/Inference.lean`, we formalize explicit counterexamples (`tendsto_correctionFactor_two_counterexample`, `not_tendsto_correctionFactor_one_solveScheduleGamma_p_eq_one`, and the threshold sharpness witness `tendsto_correctionFactor_p_eq_two_counterexample` at $p = 2$) together with the sharp repair (`tendsto_correctionFactor_one_of_isLittleO_sq` under $\gamma(t) \in o(t^2)$ and `tendsto_correctionFactor_solveScheduleGamma_one_of_two_lt` for $p > 2$).
+- **Exponent sign in the small-time asymptotic condition for `m(t)` (`sec:implementation`, remark following `eq:correction_factor`, `arxiv-v2.tex`, `arXiv:2509.24710v3`)**: Following Equation (7) (`eq:correction_factor`), which defines $m(t_i) = (1 + \gamma(t_i) - b\gamma(t_i)/t_i^2)^{-1}$, the remark states that $\lim_{t \to 0} m(t) = 1$ as long as $\gamma(t_i) \in o(t_i^{-2})$. Because $\gamma(t)$ is divided by $t^2$ in $b\gamma(t)/t^2$, convergence of $m(t) \to 1$ as $t \to 0^+$ requires $\gamma(t) \in o(t^2)$ (exponent $+2$, corresponding to $p > 2$ under the schedule $a\gamma^{2/p} + b\gamma = t^2$ with $a, b > 0$), whereas any positive schedule $\gamma(t) \to 0$ automatically lies in $o(t^{-2})$ without ensuring $m(t) \to 1$. In `Papers/arxiv-2509.24710/Inference.lean`, we formalize explicit counterexamples (`tendsto_correctionFactor_two_counterexample`, `not_tendsto_correctionFactor_one_solveScheduleGamma_p_eq_one`, and the threshold sharpness witness `tendsto_correctionFactor_p_eq_two_counterexample` at $p = 2$) together with the sharp repair (`tendsto_correctionFactor_one_of_isLittleO_sq` under $\gamma(t) \in o(t^2)$ and `tendsto_correctionFactor_solveScheduleGamma_one_of_two_lt` for $p > 2$).
 
 ## Scope
 
 - **Included**: Every mathematical definition, lemma, derivation, algorithm specification, and
-  appendix proposition in `arXiv:2509.24710v2`:
+  appendix proposition in `arXiv:2509.24710v3`:
   - Section 2 (`sec:background`): isotropic Gaussian kernels $g_\gamma$, positive $C^1$ densities
     $P(\mathbb{R}^d)$, continuity of the score operator $S \colon P(\mathbb{R}^d) \to C(\mathbb{R}^d, \mathbb{R}^d)$
     (`IsPositiveDensity.continuous_score`), denoiser $D(x,\sigma) = \sigma^2 S(p)(x) + x$,

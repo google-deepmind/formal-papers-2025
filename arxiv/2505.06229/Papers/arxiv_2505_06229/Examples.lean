@@ -30,21 +30,21 @@ import Mathlib.Tactic.Ring
 Formalization of the three numerical examples added in Bhat, Khan, and Mursaleen
 (`arXiv:2505.06229v2`, `AA_AK_MI_Fractal_2026.tex`):
 
-1. **Example 3.1 (`\label{ex1}`, lines 390–459)**: The quintic sigmoidal activation function
-   `Papers.arxiv_2505_06229.quinticSigmoidal` (Eq. `\ref{a1}`) in $\mathcal{A}(1/2)$, the
-   10-node partition `Papers.arxiv_2505_06229.example3_1Partition` of $[0, 1]$, the target
-   function $f(x) = 2\sin(2x)$ (`Papers.arxiv_2505_06229.example3_1Target`), and uniform
-   convergence corollaries via Theorem 3.1 (`\label{Thm31}`, $|\alpha|_\infty \to 0$) and
-   Theorem 3.2 (`\label{Thm3}`, $n \to \infty$, including $\alpha = 2/5$ as in Fig. `\ref{f12}`).
+1. **Example 3.1 (lines 390–459)**: The quintic sigmoidal activation function
+   `Papers.arxiv_2505_06229.quinticSigmoidal` (Eq. (23)) in $\mathcal{A}(1/2)$, the
+   10-node partition `Papers.arxiv_2505_06229.example31Partition` of $[0, 1]$, the target
+   function $f(x) = 2\sin(2x)$ (`Papers.arxiv_2505_06229.example31Target`), and uniform
+   convergence corollaries via Theorem 3.1 ($|\alpha|_\infty \to 0$) and
+   Theorem 3.2 ($n \to \infty$, including $\alpha = 2/5$ as in Fig. 2).
 2. **Example 3.2 (lines 462–497)**: The Weierstrass cosine series
    `Papers.arxiv_2505_06229.weierstrassFun`, termwise summability
    (`Papers.arxiv_2505_06229.summable_weierstrassTerm`), continuity via the Weierstrass M-test
    (`Papers.arxiv_2505_06229.continuous_weierstrassFun`), verification of
    $1 + \frac{3}{2}\pi < \frac{1}{2} \cdot 13$ (`example3_2_param_cond`), and uniform convergence
    on $[0, 1]$ (`Papers.arxiv_2505_06229.tendsto_example3_2_atTop`) for
-   `Papers.arxiv_2505_06229.example3_2Target`
+   `Papers.arxiv_2505_06229.example32Target`
    ($g(x) = \sum_{\eta=0}^\infty 2^{-\eta}\cos(13^\eta \pi x)$).
-3. **Example 5.1 (`\label{ex11}`, lines 669–698)**: Double-sequence uniform convergence of the
+3. **Example 5.1 (lines 669–698)**: Double-sequence uniform convergence of the
    discrete neural network $\alpha$-fractal approximation $f_{n, N}^\alpha$ of $2\sin(2x)$ on
    uniform partitions of $[0, 1]$ with `quinticSigmoidal`
    (`Papers.arxiv_2505_06229.tendsto_example5_1_atTop`), instantiating Theorem 5.1.
@@ -189,68 +189,68 @@ section Example3_1
 
 /-- Ten-point partition $\Delta = [0, 0.11, 0.24, 0.35, 0.46, 0.57, 0.69, 0.79, 0.9, 1.0]$ of
 $[0, 1]$. -/
-noncomputable def example3_1Partition : Fin 10 → ℝ :=
+noncomputable def example31Partition : Fin 10 → ℝ :=
   ![0, 11 / 100, 24 / 100, 35 / 100, 46 / 100, 57 / 100, 69 / 100, 79 / 100, 9 / 10, 1]
 
-/-- Definitional equation for `example3_1Partition`. -/
+/-- Definitional equation for `example31Partition`. -/
 lemma example3_1Partition_def :
-    example3_1Partition =
+    example31Partition =
       ![0, 11 / 100, 24 / 100, 35 / 100, 46 / 100, 57 / 100, 69 / 100, 79 / 100, 9 / 10, 1] := by
   rfl
 
-/-- Initial node of `example3_1Partition`. -/
-theorem example3_1Partition_zero : example3_1Partition 0 = 0 := by
+/-- Initial node of `example31Partition`. -/
+theorem example3_1Partition_zero : example31Partition 0 = 0 := by
   rfl
 
-/-- Terminal node of `example3_1Partition`. -/
-theorem example3_1Partition_last : example3_1Partition (Fin.last 9) = 1 := by
+/-- Terminal node of `example31Partition`. -/
+theorem example3_1Partition_last : example31Partition (Fin.last 9) = 1 := by
   rfl
 
-/-- Interval $[p_0, p_9]$ determined by `example3_1Partition` equals $[0, 1]$. -/
+/-- Interval $[p_0, p_9]$ determined by `example31Partition` equals $[0, 1]$. -/
 theorem Icc_example3_1Partition :
-    Set.Icc (example3_1Partition 0) (example3_1Partition (Fin.last 9)) = Set.Icc (0 : ℝ) 1 := by
+    Set.Icc (example31Partition 0) (example31Partition (Fin.last 9)) = Set.Icc (0 : ℝ) 1 := by
   rw [example3_1Partition_zero, example3_1Partition_last]
 
-/-- Strict monotonicity of `example3_1Partition`. -/
-theorem strictMono_example3_1Partition : StrictMono example3_1Partition := by
+/-- Strict monotonicity of `example31Partition`. -/
+theorem strictMono_example3_1Partition : StrictMono example31Partition := by
   rw [Fin.strictMono_iff_lt_succ]
   intro i
-  fin_cases i <;> norm_num [example3_1Partition]
+  fin_cases i <;> norm_num [example31Partition]
 
 /-- Continuous target function $f(x) = 2 \sin(2 x)$ on $[0, 1]$. -/
-noncomputable def example3_1Target : C(Set.Icc (0 : ℝ) 1, ℝ) :=
+noncomputable def example31Target : C(Set.Icc (0 : ℝ) 1, ℝ) :=
   ⟨fun x ↦ 2 * Real.sin (2 * x.1), by fun_prop⟩
 
-/-- Definitional equation for `example3_1Target`. -/
+/-- Definitional equation for `example31Target`. -/
 lemma example3_1Target_def :
-    ⇑example3_1Target = fun x : Set.Icc (0 : ℝ) 1 ↦ 2 * Real.sin (2 * x.1) := by
+    ⇑example31Target = fun x : Set.Icc (0 : ℝ) 1 ↦ 2 * Real.sin (2 * x.1) := by
   rfl
 
-/-- Pointwise evaluation of `example3_1Target`. -/
+/-- Pointwise evaluation of `example31Target`. -/
 @[simp, grind =] theorem example3_1Target_apply (x : Set.Icc (0 : ℝ) 1) :
-    example3_1Target x = 2 * Real.sin (2 * x.1) := by
+    example31Target x = 2 * Real.sin (2 * x.1) := by
   rfl
 
-/-- Canonical continuous embedding from the partition interval of `example3_1Partition` to
+/-- Canonical continuous embedding from the partition interval of `example31Partition` to
 $[0, 1]$. -/
-noncomputable def example3_1Domain :
-    C(Set.Icc (example3_1Partition 0) (example3_1Partition (Fin.last 9)), Set.Icc (0 : ℝ) 1) :=
+noncomputable def example31Domain :
+    C(Set.Icc (example31Partition 0) (example31Partition (Fin.last 9)), Set.Icc (0 : ℝ) 1) :=
   ⟨fun x ↦ ⟨x.1, by rw [← Icc_example3_1Partition]; exact x.2⟩,
     continuous_subtype_val.subtype_mk fun x ↦ by rw [← Icc_example3_1Partition]; exact x.2⟩
 
-/-- Definitional equation for the coercion of `example3_1Domain`. -/
+/-- Definitional equation for the coercion of `example31Domain`. -/
 lemma example3_1Domain_def :
-    (fun x ↦ (example3_1Domain x : ℝ)) = Subtype.val := by
+    (fun x ↦ (example31Domain x : ℝ)) = Subtype.val := by
   rfl
 
-/-- Pointwise coercion of `example3_1Domain`. -/
+/-- Pointwise coercion of `example31Domain`. -/
 @[grind =] theorem example3_1Domain_apply
-    (x : Set.Icc (example3_1Partition 0) (example3_1Partition (Fin.last 9))) :
-    (example3_1Domain x : ℝ) = x.1 := by
+    (x : Set.Icc (example31Partition 0) (example31Partition (Fin.last 9))) :
+    (example31Domain x : ℝ) = x.1 := by
   rfl
 
 /-- Uniform convergence of the neural network $\alpha$-fractal approximants of $2 \sin(2 x)$ on
-`example3_1Partition` with `quinticSigmoidal` as $|\alpha|_\infty \to 0$. -/
+`example31Partition` with `quinticSigmoidal` as $|\alpha|_\infty \to 0$. -/
 theorem tendsto_example3_1_of_maxScale_tendsto_zero {ι : Type*} {l : Filter ι}
     {α : ι → Fin 9 → ℝ} (hα : ∀ k, IsRBVerticallyContractive (α k))
     {n : ℕ} (hn : 0 < n)
@@ -258,14 +258,14 @@ theorem tendsto_example3_1_of_maxScale_tendsto_zero {ι : Type*} {l : Filter ι}
     Tendsto
       (fun k ↦ nnAlphaFractalMap inSigmoidalClass_quinticSigmoidal
         continuous_quinticSigmoidal strictMono_example3_1Partition (hα k) hn
-        (example3_1Target.comp example3_1Domain))
-      l (𝓝 (example3_1Target.comp example3_1Domain)) :=
+        (example31Target.comp example31Domain))
+      l (𝓝 (example31Target.comp example31Domain)) :=
   tendsto_nnAlphaFractalMap_of_maxScale_tendsto_zero inSigmoidalClass_quinticSigmoidal
     continuous_quinticSigmoidal strictMono_example3_1Partition hα hn
-    (example3_1Target.comp example3_1Domain) htend
+    (example31Target.comp example31Domain) htend
 
 /-- Pointwise uniform convergence `TendstoUniformlyOn` of `nnAlphaFractalFun` for
-$f(x) = 2 \sin(2 x)$ on $[0, 1]$ with `example3_1Partition` and `quinticSigmoidal` as
+$f(x) = 2 \sin(2 x)$ on $[0, 1]$ with `example31Partition` and `quinticSigmoidal` as
 $|\alpha|_\infty \to 0$. -/
 theorem tendstoUniformlyOn_example3_1_of_maxScale_tendsto_zero {ι : Type*} {l : Filter ι}
     {α : ι → Fin 9 → ℝ} (hα : ∀ k, IsRBVerticallyContractive (α k))
@@ -275,7 +275,7 @@ theorem tendstoUniformlyOn_example3_1_of_maxScale_tendsto_zero {ι : Type*} {l :
       (fun k ↦ nnAlphaFractalFun inSigmoidalClass_quinticSigmoidal
         continuous_quinticSigmoidal strictMono_example3_1Partition (hα k) hn
         (by fun_prop : ContinuousOn (fun x : ℝ ↦ 2 * Real.sin (2 * x))
-          (Set.Icc (example3_1Partition 0) (example3_1Partition (Fin.last 9)))))
+          (Set.Icc (example31Partition 0) (example31Partition (Fin.last 9)))))
       (fun x ↦ 2 * Real.sin (2 * x)) l (Set.Icc (0 : ℝ) 1) := by
   simpa only [Icc_example3_1Partition] using
     tendstoUniformlyOn_nnAlphaFractalFun_of_maxScale_tendsto_zero
@@ -283,17 +283,17 @@ theorem tendstoUniformlyOn_example3_1_of_maxScale_tendsto_zero {ι : Type*} {l :
       strictMono_example3_1Partition hα hn _ htend
 
 /-- Uniform convergence of the neural network $\alpha$-fractal approximants of $2 \sin(2 x)$ on
-`example3_1Partition` with `quinticSigmoidal` as $n \to \infty$ for any contractive scaling
+`example31Partition` with `quinticSigmoidal` as $n \to \infty$ for any contractive scaling
 vector $\alpha$. -/
 theorem tendsto_example3_1_atTop {α : Fin 9 → ℝ} (hα : IsRBVerticallyContractive α) :
     Tendsto
       (fun n : ℕ ↦ nnAlphaFractalMap inSigmoidalClass_quinticSigmoidal
         continuous_quinticSigmoidal strictMono_example3_1Partition hα (Nat.succ_pos n)
-        (example3_1Target.comp example3_1Domain))
-      atTop (𝓝 (example3_1Target.comp example3_1Domain)) :=
+        (example31Target.comp example31Domain))
+      atTop (𝓝 (example31Target.comp example31Domain)) :=
   tendsto_nnAlphaFractalMap inSigmoidalClass_quinticSigmoidal
     continuous_quinticSigmoidal strictMono_example3_1Partition hα
-    (example3_1Target.comp example3_1Domain)
+    (example31Target.comp example31Domain)
 
 /-- Constant vertical scaling vectors with $|c| < 1$ are vertically contractive. -/
 theorem isRBVerticallyContractive_const {N : ℕ} {c : ℝ} (hc : |c| < 1) :
@@ -306,8 +306,8 @@ theorem tendsto_example3_1_atTop_two_fifths :
       (fun n : ℕ ↦ nnAlphaFractalMap inSigmoidalClass_quinticSigmoidal
         continuous_quinticSigmoidal strictMono_example3_1Partition
         (isRBVerticallyContractive_const (N := 9) (c := 2 / 5) (by norm_num))
-        (Nat.succ_pos n) (example3_1Target.comp example3_1Domain))
-      atTop (𝓝 (example3_1Target.comp example3_1Domain)) :=
+        (Nat.succ_pos n) (example31Target.comp example31Domain))
+      atTop (𝓝 (example31Target.comp example31Domain)) :=
   tendsto_example3_1_atTop _
 
 end Example3_1
@@ -352,42 +352,42 @@ theorem example3_2_param_cond : 1 + 3 / 2 * Real.pi < (1 / 2 : ℝ) * 13 := by
 
 /-- Continuous Weierstrass target function $g(x) = \sum_{\eta=0}^\infty (1/2)^\eta
 \cos(13^\eta \pi x)$ on $[0, 1]$. -/
-noncomputable def example3_2Target : C(Set.Icc (0 : ℝ) 1, ℝ) :=
+noncomputable def example32Target : C(Set.Icc (0 : ℝ) 1, ℝ) :=
   ⟨fun x ↦ weierstrassFun (1 / 2) 13 x.1,
     (continuous_weierstrassFun (by norm_num) (by norm_num) 13).comp continuous_subtype_val⟩
 
-/-- Definitional equation for `example3_2Target`. -/
+/-- Definitional equation for `example32Target`. -/
 lemma example3_2Target_def :
-    ⇑example3_2Target = fun x : Set.Icc (0 : ℝ) 1 ↦ weierstrassFun (1 / 2) 13 x.1 := by
+    ⇑example32Target = fun x : Set.Icc (0 : ℝ) 1 ↦ weierstrassFun (1 / 2) 13 x.1 := by
   rfl
 
-/-- Pointwise evaluation of `example3_2Target`. -/
+/-- Pointwise evaluation of `example32Target`. -/
 @[grind =] theorem example3_2Target_apply (x : Set.Icc (0 : ℝ) 1) :
-    example3_2Target x = weierstrassFun (1 / 2) 13 x.1 := by
+    example32Target x = weierstrassFun (1 / 2) 13 x.1 := by
   rfl
 
 /-- Uniform convergence of the neural network $\alpha$-fractal approximants of the Weierstrass
-function `example3_2Target` on `example3_1Partition` with `quinticSigmoidal` as
+function `example32Target` on `example31Partition` with `quinticSigmoidal` as
 $n \to \infty$. -/
 theorem tendsto_example3_2_atTop {α : Fin 9 → ℝ} (hα : IsRBVerticallyContractive α) :
     Tendsto
       (fun n : ℕ ↦ nnAlphaFractalMap inSigmoidalClass_quinticSigmoidal
         continuous_quinticSigmoidal strictMono_example3_1Partition hα (Nat.succ_pos n)
-        (example3_2Target.comp example3_1Domain))
-      atTop (𝓝 (example3_2Target.comp example3_1Domain)) :=
+        (example32Target.comp example31Domain))
+      atTop (𝓝 (example32Target.comp example31Domain)) :=
   tendsto_nnAlphaFractalMap inSigmoidalClass_quinticSigmoidal
     continuous_quinticSigmoidal strictMono_example3_1Partition hα
-    (example3_2Target.comp example3_1Domain)
+    (example32Target.comp example31Domain)
 
 /-- Concrete witness $\alpha \equiv 1/5$ ($0.2$) for uniform convergence of the neural network
-$\alpha$-fractal approximants of `example3_2Target` as $n \to \infty$. -/
+$\alpha$-fractal approximants of `example32Target` as $n \to \infty$. -/
 theorem tendsto_example3_2_atTop_one_fifth :
     Tendsto
       (fun n : ℕ ↦ nnAlphaFractalMap inSigmoidalClass_quinticSigmoidal
         continuous_quinticSigmoidal strictMono_example3_1Partition
         (isRBVerticallyContractive_const (N := 9) (c := 1 / 5) (by norm_num))
-        (Nat.succ_pos n) (example3_2Target.comp example3_1Domain))
-      atTop (𝓝 (example3_2Target.comp example3_1Domain)) :=
+        (Nat.succ_pos n) (example32Target.comp example31Domain))
+      atTop (𝓝 (example32Target.comp example31Domain)) :=
   tendsto_example3_2_atTop _
 
 end Example3_2
@@ -406,10 +406,10 @@ theorem tendsto_example5_1_atTop {α : ∀ N : ℕ, Fin N → ℝ}
           continuous_quinticSigmoidal zero_lt_one
           (Nat.succ_pos p.1) (Nat.succ_pos p.2)
           (fun i ↦ lt_of_le_of_lt (hα.choose_spec.2 (p.2 + 1) i) hα.choose_spec.1)
-          example3_1Target)
-      (atTop ×ˢ atTop) (𝓝 example3_1Target) :=
+          example31Target)
+      (atTop ×ˢ atTop) (𝓝 example31Target) :=
   tendsto_discreteNNAlphaFractalMap inSigmoidalClass_quinticSigmoidal
-    continuous_quinticSigmoidal zero_lt_one hα example3_1Target
+    continuous_quinticSigmoidal zero_lt_one hα example31Target
 
 /-- Concrete constant-scale instantiation of discrete double-sequence convergence for
 $f(x) = 2\sin(2x)$ with uniform scaling $c$ satisfying $|c| < 1$. -/
@@ -420,8 +420,8 @@ theorem tendsto_example5_1_atTop_const {c : ℝ} (hc : |c| < 1) :
           continuous_quinticSigmoidal zero_lt_one
           (Nat.succ_pos p.1) (Nat.succ_pos p.2)
           (isRBVerticallyContractive_const (N := p.2 + 1) hc)
-          example3_1Target)
-      (atTop ×ˢ atTop) (𝓝 example3_1Target) := by
+          example31Target)
+      (atTop ×ˢ atTop) (𝓝 example31Target) := by
   have hα : ∃ κ < 1, ∀ (N : ℕ) (i : Fin N), |(fun _ : Fin N ↦ c) i| ≤ κ :=
     ⟨|c|, hc, fun _ _ ↦ le_rfl⟩
   simpa using tendsto_example5_1_atTop hα

@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christine Awofeso, Patrick Greaves, Oded
-   Lachish, Felix Reidl, "A practical algorithm for 2-admissibility", arXiv:2505.03419 (v1),
+   Lachish, Felix Reidl, "A practical algorithm for 2-admissibility", arXiv:2505.03419 (v2),
    https://arxiv.org/abs/2505.03419. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ import Mathlib.Tactic.FinCases
 
 This module formalizes Section 3 (`Admissibility and related measures`), the greedy elimination
 characterization at the start of Section 4 (`The theoretical algorithm`), and concrete connected
-finite-graph counterexamples for the compiled source discrepancies of `arXiv:2505.03419v1` (*A
+finite-graph counterexamples for the compiled source discrepancies of `arXiv:2505.03419v2` (*A
 practical
 algorithm for 2-admissibility*) under standard Lean axioms.
 

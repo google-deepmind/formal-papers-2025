@@ -44,7 +44,7 @@ This module formalizes Appendices A, B, and C of Beck, Liu, von Schwerin, and Te
    defines the IS-optimal mesh-size function
    $h^*(\mathbf{x}; \mathbf{y}) = (\mathrm{TOL} / Z_{\mathrm{IS}})^{1/p}
    \ell(\mathbf{y})^{-1/(p+d)} \rho(\mathbf{x}; \mathbf{y})^{-1/(p+d)}$, verifies the modified
-   spatial error identity of Eq. (43) and constraint saturation, and proves via Young's
+   spatial error identity of Eq. (85) and constraint saturation, and proves via Young's
    inequality that $h^*$ globally minimizes the expected work
    $\mathbb{E}_{\varphi_{\bm{\alpha}}}[\int_{\mathcal{D}}
    h(\mathbf{x}; \mathbf{y})^{-d}\,\mathrm{d}\mathbf{x}]$
@@ -73,14 +73,11 @@ This module formalizes Appendices A, B, and C of Beck, Liu, von Schwerin, and Te
 
 ## Source correspondence
 
-- `appendix_MLQMC.tex`: Appendix A (`\label{eq:gj_definition}`,
-  `\label{eq:Yk_set_identity}`, `\label{eq:jump_mesh2}`, `\label{eq:summation_Q}`,
-  `\label{eq:mu_k}`), Appendix B (`\label{eq:summation_by_parts}`), Appendix C
-  (`\label{eq:optimization_problem_1}`, `\label{eq:optimize_h_1}`,
-  `\label{eq:error_estimate_is_criteria}`).
+- `appendix_MLQMC.tex`: Appendix A (Eqs. (68)--(69), (74)--(75), (78)), Appendix B (Eq. (79)),
+  Appendix C (Eqs. (81), (84)--(85)).
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -167,11 +164,11 @@ theorem integral_piecewiseAdaptiveQoI_eq_tsum {s : ℕ} (K : (Fin s → ℝ) →
   rw [hy]
 
 /-- Closed-form 1-D $y_1$-discontinuity threshold $s_k$ solving
-$e^{-s_k p / (p + d)} \tilde{E}_k = R_{\mathrm{TOL}}$ from Eq. (37b). -/
+$e^{-s_k p / (p + d)} \tilde{E}_k = R_{\mathrm{TOL}}$ from Eq. (74). -/
 def stoppingThreshold1D (p dReal Etilde Rtol : ℝ) : ℝ :=
   -((p + dReal) / p) * Real.log (Rtol / Etilde)
 
-/-- Verification that `stoppingThreshold1D` satisfies Eq. (37b):
+/-- Verification that `stoppingThreshold1D` satisfies Eq. (74):
 $e^{-s_k p / (p + d)} \tilde{E}_k = R_{\mathrm{TOL}}$. -/
 theorem exp_neg_stoppingThreshold1D_eq {p dReal Etilde Rtol : ℝ}
     (hp : 0 < p) (hd : 0 < dReal) (hE : 0 < Etilde) (hR : 0 < Rtol) :
@@ -214,7 +211,7 @@ theorem integral_Ioi_exp_neg_gaussianReal_eq_cdf (s₀ : ℝ) :
   rw [h, hcdf, hsym]
   congr 1; norm_num
 
-/-- Shifted Gaussian CDF interval weight $\mu_k$ of Eq. (39), with $s_{-1} = +\infty$
+/-- Shifted Gaussian CDF interval weight $\mu_k$ of Eq. (78), with $s_{-1} = +\infty$
 ($\Phi(+\infty) = 1$). -/
 def levelCdfWeight (s : ℕ → ℝ) : ℕ → ℝ
   | 0 => 1 - cdf (gaussianReal 0 1) (s 0 + 1)
@@ -296,7 +293,7 @@ theorem hasSum_levelCdfWeight_tail {s : ℕ → ℝ} (hs : Antitone s)
     rwa [sub_zero] at h1
   exact hlim.congr' (h_eq.mono fun _ h ↦ h.symm)
 
-/-- **Abel Summation-by-Parts Identity** (Appendix B, Eq. (40)):
+/-- **Abel Summation-by-Parts Identity** (Appendix B, Eq. (79)):
 for any sequence $\tilde{Q}_k$ with differences $\Delta \tilde{Q}_0 = \tilde{Q}_0$ and
 $\Delta \tilde{Q}_{k+1} = \tilde{Q}_{k+1} - \tilde{Q}_k$,
 $\sum_{k=0}^K \tilde{Q}_k \mu_k =
@@ -321,7 +318,7 @@ theorem sum_mul_levelCdfWeight_eq_sum_diff_mul_tail (Qtilde : ℕ → ℝ) (s : 
     rw [hlev, htail, hdiff]
     ring
 
-/-- **Infinite Abel Summation-by-Parts Identity** (Appendix B, Eq. (40)):
+/-- **Infinite Abel Summation-by-Parts Identity** (Appendix B, Eq. (79)):
 when $s_0 \ge s_1 \ge \dots$ is monotone nonincreasing with summable Gaussian tail weights
 $\check{\mu}_k = \Phi(s_{k-1} + 1)$ and $\tilde{Q} : \mathbb{N} \to \mathbb{R}$ is bounded,
 $\sum_{k=0}^\infty \tilde{Q}_k \mu_k = \sum_{k=0}^\infty \Delta \tilde{Q}_k \check{\mu}_k$. -/
@@ -450,9 +447,10 @@ variable {d s : ℕ} {D : Set (Fin d → ℝ)}
 
 /-- Optimal sample-dependent mesh-size function under importance sampling proposal
 $\varphi_{\bm{\alpha}}$ with likelihood ratio $\ell(\mathbf{y}) = \varphi(\mathbf{y}) /
-\varphi_{\bm{\alpha}}(\mathbf{y})$ (Appendix C, Eq. (42)):
+\varphi_{\bm{\alpha}}(\mathbf{y})$ (Appendix C, Eq. (84)):
 $h^*(\mathbf{x}; \mathbf{y}) = \frac{\mathrm{TOL}^{1/p}}{Z_{\mathrm{IS}}^{1/p}}
 \ell(\mathbf{y})^{-1/(p+d)} \rho(\mathbf{x}; \mathbf{y})^{-1/(p+d)}$. -/
+@[expose]
 def isOptimalMeshFunction (tol p dReal ZIS : ℝ) (ell : (Fin s → ℝ) → ℝ)
     (ρ : (Fin d → ℝ) → (Fin s → ℝ) → ℝ) (x : Fin d → ℝ) (y : Fin s → ℝ) : ℝ :=
   (tol ^ (1 / p) / ZIS ^ (1 / p)) *
@@ -474,7 +472,7 @@ lemma isOptimalMeshFunction_pos {tol p dReal ZIS : ℝ} (htol : 0 < tol) (hZ : 0
   exact mul_pos (mul_pos (div_pos (Real.rpow_pos_of_pos htol _) (Real.rpow_pos_of_pos hZ _))
     (Real.rpow_pos_of_pos hell _)) (Real.rpow_pos_of_pos hρ _)
 
-/-- Modified pathwise spatial error identity under importance sampling (Appendix C, Eq. (43)):
+/-- Modified pathwise spatial error identity under importance sampling (Appendix C, Eq. (85)):
 $\int_{\mathcal{D}} \rho(\mathbf{x}; \mathbf{y}) h^*(\mathbf{x}; \mathbf{y})^p\,\mathrm{d}\mathbf{x}
 = \frac{\mathrm{TOL}}{Z_{\mathrm{IS}}} \int_{\mathcal{D}}
 \rho(\mathbf{x}; \mathbf{y})^{d/(p+d)} \ell(\mathbf{y})^{-p/(p+d)}\,\mathrm{d}\mathbf{x}$. -/
@@ -522,7 +520,7 @@ theorem integral_rho_mul_isOptimalMeshFunction_rpow_eq
   rw [hcongr, integral_const_mul]
 
 /-- Pointwise Young inequality bound establishing global optimality of $h^*$ for the constrained
-mesh optimization problem (Eqs. (41)--(42)):
+mesh optimization problem (Eqs. (81), (84)):
 $(h^*)^{-d} \le \frac{p}{p + d} h^{-d} +
 \frac{d}{p + d} \left(\frac{Z_{\mathrm{IS}}}{\mathrm{TOL}}\right)^{(p+d)/p}
 \rho h^p \ell$. -/
@@ -594,7 +592,7 @@ theorem isOptimalMeshFunction_rpow_neg_le_young {tol p dReal ZIS : ℝ}
   rw [h_lhs_id, h_term1, h_term2] at hyoung
   exact hyoung
 
-/-- **Global Optimality of $h^*$ under Importance Sampling** (Appendix C, Eq. (41)):
+/-- **Global Optimality of $h^*$ under Importance Sampling** (Appendix C, Eq. (81)):
 when $Z_{\mathrm{IS}} = \mathbb{E}_{\varphi_{\bm{\alpha}}}[\int_{\mathcal{D}}
 (\ell(\mathbf{y}) \rho(\mathbf{x}; \mathbf{y}))^{d/(p+d)}\,\mathrm{d}\mathbf{x}]$,
 the optimal mesh $h^*$ saturates the IS error constraint at $\mathrm{TOL}$, achieves expected work

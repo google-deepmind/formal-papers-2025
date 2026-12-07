@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: José A. Carrillo, Young-Pil Choi, Dowan Koo,
    Oliver Tse, "Exponential and algebraic decay in Euler--alignment system with nonlocal
-   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v1. Original paper
+   interaction forces", arXiv:2510.14123, https://arxiv.org/abs/2510.14123v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -160,7 +160,7 @@ theorem IsLambdaLambdaConvex.sub_sub_inner_bounds {d : ℕ} {W : EuclideanSpace 
       (((continuous_const.mul continuous_id).mul continuous_const).intervalIntegrable 0 1)
       fun s hs ↦ (hbounds s hs).2⟩
 
-/-- Two-sided quadratic potential bounds `(1.10)` / `\label{W_Lam}`:
+/-- Two-sided quadratic potential bounds (`LT_hydro_final_v2.tex:470`):
 `(λ / 2) ‖x‖² ≤ W(x) - W(0) ≤ (Λ / 2) ‖x‖²`. -/
 theorem IsLambdaLambdaConvex.quadratic_bounds {d : ℕ} {W : EuclideanSpace ℝ (Fin d) → ℝ}
     {lam Lam : ℝ} (hW : IsLambdaLambdaConvex W lam Lam) (x : EuclideanSpace ℝ (Fin d)) :

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Wei Cai, Shuixin Fang, Tao Zhou, "Deep
    random difference method for high-dimensional quasilinear parabolic partial differential
-   equations", arXiv:2506.20308 (v1), https://arxiv.org/abs/2506.20308v1. Original paper copyright
+   equations", arXiv:2506.20308 (v2), https://arxiv.org/abs/2506.20308v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,9 +14,9 @@ public import Papers.arxiv_2506_20308.LocalTruncation
 import Mathlib.MeasureTheory.Integral.Prod
 
 /-!
-# Zero-Stability Analysis for the Deep Random Difference Method (`arXiv:2506.20308v1`)
+# Zero-Stability Analysis for the Deep Random Difference Method (`arXiv:2506.20308v2`)
 
-This module formalizes Appendix A.2 (`Lemma 3`, `lem_priest`) of `arXiv:2506.20308v1` under
+This module formalizes Appendix A.2 (`Lemma 3`, `lem_priest`) of `arXiv:2506.20308v2` under
 standard Lean axioms: the nonlinear operator difference bound (Eq. (132)), pointwise error
 recursion (Eqs. (130)–(140)), Jensen + Fubini moment propagation
 (Eqs. (143)–(145)), backward sum and discrete Gronwall estimates

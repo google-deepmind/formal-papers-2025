@@ -1,5 +1,7 @@
 # Numbers with Four Close Factorizations (`arXiv:2508.02818v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Numbers with Four Close Factorizations* (LaTeX preamble title: *Integers with four close factorizations*)

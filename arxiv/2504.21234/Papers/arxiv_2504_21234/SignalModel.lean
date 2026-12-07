@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyao Cui, Qunsong Zeng, Zhanwei Wang,
    Kaibin Huang, "Realizing Quantum Wireless Sensing Without Extra Reference Sources:
-   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v1),
+   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v2),
    https://arxiv.org/abs/2504.21234. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -25,7 +25,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes the physical-layer signal bridges, linearization derivations, bandwidth comparison,
 and NLS/CRLB analytic derivative justifications in Sections II, III, and IV of Cui, Zeng, Wang,
-and Huang (`arXiv:2504.21234v1`) under standard Lean axioms.
+and Huang (`arXiv:2504.21234v2`) under standard Lean axioms.
 
 ## Source correspondence
 

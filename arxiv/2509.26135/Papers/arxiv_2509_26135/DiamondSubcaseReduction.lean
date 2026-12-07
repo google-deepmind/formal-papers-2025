@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -18,7 +18,7 @@ public import Papers.arxiv_2509_26135.ConnectedThirteenCases
 # Diamond Subcase Reduction (Cases 3(A), 3(B), 3(C) to Case 3(D))
 
 Eliminates Cases 3(A), 3(B), and 3(C) of the connected 13-vertex 4-regular `O_3`-free diamond
-analysis (`Section III.C.2`, Table 1 of `arXiv:2509.26135v1`), leaving strictly Case 3(D):
+analysis (`Section III.C.2`, Table 1 of `arXiv:2509.26135v3`), leaving strictly Case 3(D):
 8 pairwise distinct vertices `v₀, v₁, v₂, v₃, p₅, p₆, x, y` where `{v₀, v₁, v₂, v₃}` is a
 diamond (`v₂ ≁ v₃`), `N(v₀) = {v₁, v₂, v₃, p₅}`, `N(v₁) = {v₀, v₂, v₃, p₆}`,
 `N(v₂) = N(v₃) = {v₀, v₁, x, y}`, and `p₅ ≁ p₆` with `{p₅, p₆}` disjoint and non-adjacent
@@ -31,7 +31,7 @@ to `{x, y}`.
 ## Source correspondence
 
 * Section III.C.2, Table 1 of `GUPB-forbidden-induced-arXiv-v2.tex`
-  (`arXiv:2509.26135v1`).
+  (`arXiv:2509.26135v3`).
 -/
 
 @[expose] public section

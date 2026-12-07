@@ -1,5 +1,7 @@
 # Synthesis of Safety Certificates for Discrete-Time Uncertain Systems via Convex Optimization (`arXiv:2505.08559`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the definitions, convex programs, soundness and duality theorems, input/ambiguity/filter/SOS extensions, and numerical system witnesses from *Synthesis of safety certificates for discrete-time uncertain systems via convex optimization* (`arXiv:2505.08559v1`).
 
 ## Formalization Notes

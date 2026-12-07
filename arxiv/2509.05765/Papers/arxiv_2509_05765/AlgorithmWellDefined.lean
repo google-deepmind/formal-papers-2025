@@ -42,7 +42,7 @@ standard Lean axioms.
 ## Source correspondence
 
 - Generalized Hessian symmetry (`Final_version.tex:457-462`).
-- Lemma 3.1 `\label{well-defined}` (`Final_version.tex:509-530`).
+- Lemma 3.1 (`Final_version.tex:509-530`).
 -/
 
 public section
@@ -278,11 +278,13 @@ theorem exists_least_ssnStepSize_of_nonempty_subdiff
       IsLeast {j : ℕ | IsLocallySingleValuedLipschitzAt (pgMap f g (lTilde⁻¹ * β ^ j)) x} m ∧
       (fbeGenHessian f g (lTilde⁻¹ * β ^ m) x).Nonempty := by
   have hreg_copy := hreg
-  rw [isCompositeRegular_iff] at hreg; rw [isPGSSNConstants_iff] at hconst
+  rw [isCompositeRegular_iff] at hreg
+  rw [isProxRegularObjective_iff] at hprox
+  rw [isPGSSNConstants_iff] at hconst
   rcases hreg with ⟨_, _, hdom, hL, _, _, _, _, _, _, _⟩
   rcases hconst with ⟨hβ0, hβ1, hα, _, rfl, _, _, _, _, _, _, _, _⟩
   obtain ⟨γHat, hγHat_pos, _, _, hpg_ball⟩ :=
-    exists_pgMap_singleValued_lipschitz_and_fderiv_fbe hreg_copy hprox hx hne
+    exists_pgMap_singleValued_lipschitz_and_fderiv_fbe hreg_copy hx (hprox.1 x hx) hprox.2 hne
   have hlTilde_pos : 0 < L + 2 * α := by linarith
   have hlim : Tendsto (fun j : ℕ ↦ (L + 2 * α)⁻¹ * β ^ j) atTop (𝓝 0) := by
     simpa only [mul_zero] using
@@ -649,8 +651,8 @@ private lemma exists_pgSSNStep_state
   exact ⟨hy, hγ_mem, hx_mem, hx_desc, rfl, hm_least, hH_mem,
     ⟨le_rfl, hσHigh.le⟩, ⟨le_rfl, hςHigh.le⟩, hd_ball, hd_min, hl_least, rfl⟩
 
-/-- Complete constructive existence of an infinite `PGSSN` run (`\label{well-defined}`,
-Lemma 3.1) starting from any initial point `y₀ ∈ O` under Assumptions 1 and 2. -/
+/-- Complete constructive existence of an infinite `PGSSN` run (Lemma 3.1,
+`Final_version.tex:509-530`) starting from any initial point `y₀ ∈ O` under Assumptions 1 and 2. -/
 theorem exists_pgSSNRun
     {O : Set (EuclideanSpace ℝ (Fin n))} {f : EuclideanSpace ℝ (Fin n) → ℝ}
     {g : EuclideanSpace ℝ (Fin n) → EReal}

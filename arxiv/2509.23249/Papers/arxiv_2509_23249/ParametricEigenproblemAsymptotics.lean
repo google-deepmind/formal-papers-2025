@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ import Mathlib.Tactic
 /-!
 # Theorem 3 Part 6: Fixed-`k` Large-`D` Lower Bound, Asymptotic, and Joint Witness
 
-This module formalizes Part 6 of Theorem 3 in `arXiv:2509.23249v1` (`subreg.tex`), proving the
+This module formalizes Part 6 of Theorem 3 in `arXiv:2509.23249v4` (`subreg.tex`), proving the
 combinatorial lower bounds `Nat.choose D (k - 1) ≤ #_G(k, D)` and
 `Nat.choose D (k - 1) + (k - 2) * Nat.choose D (k - 2) ≤ #_G(k, D)`, the eventual inequality
 `D^{k - 1} / (k - 1)! ≤ #_G(k, D)`, the liminf asymptotic
@@ -34,7 +34,7 @@ for Theorem 3 Parts 1 and 4–6 under standard Lean axioms.
 
 ## Source correspondence
 
-- Section 2.3 (`subreg.tex:165`, Theorem 3 Part 6 `\label{th:parametric_eigenproblem}`) and
+- Section 2.3 (`subreg.tex:165`, Theorem 3 Part 6) and
   Appendix D.5 (`subreg.tex:718-719`).
 - Basis verification and Part 1 live in `ParametricEigenproblem.lean`; Parts 4–5 live in
   `ParametricEigenproblemBounds.lean`; Parts 2–3 refutations live in

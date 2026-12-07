@@ -1,5 +1,7 @@
 # SINDy on slow manifolds (`arXiv:2507.00747v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Diemen Delgado-Cano, Erick Kracht, Urban Fasel, and Benjamin Herrmann,
 *SINDy on slow manifolds* ([arXiv:2507.00747v1](https://arxiv.org/abs/2507.00747), submitted
 2025-07-01, `math.DS`). All paper-specific declarations are isolated in

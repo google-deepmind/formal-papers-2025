@@ -17,6 +17,7 @@ public import Papers.arxiv_2510_15923.Basic
 public import Papers.arxiv_2510_15923.SpectralBinet
 public import Papers.arxiv_2510_15923.VectorRep
 public import Papers.arxiv_2510_15923.Algorithms
+public import Papers.arxiv_2510_15923.AlgorithmTraces
 public import Papers.arxiv_2510_15923.PLRS
 public import Papers.arxiv_2510_15923.PLRSMinimality
 
@@ -36,27 +37,29 @@ This module bridges the `k`-bonacci numbers and vectors from `Basic.lean`, `Spec
 `VectorRep.lean`, and `Algorithms.lean` to the PLRS summand-minimality theory in `PLRS.lean` and
 `PLRSMinimality.lean`, establishes vector summand minimality (Theorem 1.26), and formalizes the
 Appendix A complexity analyses of the Anderson–Bicknell-Johnson (ABJ), Small Steps, and Large Steps
-algorithms under standard Lean axioms.
+algorithms via explicit arithmetic operation-count models under standard Lean axioms. For bounds
+on the instrumented `AlgTrace` step counts `.steps`, see `TraceComplexity.lean`.
 
 ## Source correspondence
 
-* Remark 3.4 (`\label{rmk:kbonacciPLRS}`): `kbonacci_succ_eq_plrsSeq_kbonacciSignature`,
+* Remark 3.4: `kbonacci_succ_eq_plrsSeq_kbonacciSignature`,
   `kbonacciNat_succ_eq_plrsSeq_kbonacciSignature`.
-* Lemma 1.24 (`\label{lem:binet}`): `kbonacci_generalized_binet_exact`,
+* Lemma 1.24: `kbonacci_generalized_binet_exact`,
   `kbonacciNat_generalized_binet_exact`, `kbonacciNat_generalized_binet_bound`,
   `kbonacciNat_generalized_binet_isBigO`.
-* Corollary 3.15 (`\label{lem:kbonacci-number-minimality}`): `kZeckendorf_summand_minimal`,
+* Corollary 3.15: `kZeckendorf_summand_minimal`,
   `kZeckendorf_summand_minimal_ge_one`.
-* Theorem 1.26 (`\label{thm: vec_sum_minimality}`): `vector_zeckendorf_summand_minimal`,
+* Theorem 1.26: `vector_zeckendorf_summand_minimal`,
   `vector_zeckendorf_summand_minimal_of_proj_lt`, `vector_minimality_proj_wrap_example`.
-* Lemma 1.11 (`\label{lem:old-algo-complexity}`), Section 2.1, Appendix A:
+* Lemma 1.11, Section 2.1, Appendix A:
   `vecL1NormNat`, `vecL1Norm`, `abjPotential`, `abjPath`, `abjDecomp`, `abjAlgSteps`,
   `abjAlgSteps_le_nonneg`, `abjAlgSteps_le`, `abj_case2_sign_check`,
+  `abjPath_length_neg_single_coord`, `abjMaxSummands_gt_srSummandCount_example`,
   `abjAlgSteps_sup_isBigO_inf_mul_log_of_conjecture`, `abjAlgSteps_sup_isBigO_inf_mul_log_k3`.
-* Proposition 2.5 (`\label{prop:complexity-small-steps}`), Appendix A:
+* Proposition 2.5, Appendix A:
   `abs_kbonacciDot_le_vecInfNorm_mul_kbonacci`, `vecGreedyOps`, `smallStepsAlgSteps`,
   `smallStepsAlgSteps_le_mul_cube_vecInfNorm`, `smallStepsAlgSteps_sup_isBigO_id`.
-* Proposition 2.8 (`\label{prop:complexity-large-steps}`), Section 2.4, Appendix A:
+* Proposition 2.8, Section 2.4, Appendix A:
   `largeStepsTableSet`, `largeStepsBoundComputeOps`, `largeStepsAlgSteps`,
   `largeStepsBoundComputeOps_sup_isBigO_log_sq_of_conjecture`,
   `largeStepsBoundComputeOps_sup_isBigO_log_sq_k3`,
@@ -64,10 +67,16 @@ algorithms under standard Lean axioms.
 
 ## Formalization notes
 
-* Appendix A (`arXiv:2510.15923v1`, lines 961–969) writes Case 2 of the recursive algorithm as
+* Appendix A (`arXiv:2510.15923v2`, lines 961–969) writes Case 2 of the recursive algorithm as
   `w = v + X_{-k}` before claiming `w` has strictly larger entries and `SR(v) = SR(w) + X_{-k}`;
-  `abj_case2_sign_check` exhibits the sign discrepancy at `k = 3`, and `abjStep` uses the
+  `abj_case2_sign_check` exhibits this sign discrepancy at `k = 3`, and `abjStep` uses the
   intended `w = v - X_{-k}` transition (`abjStep_add_eq`).
+* Outside the nonnegative orthant, Case 2 adds `1` to all `k - 1` coordinates, so
+  `v = (-M, 0, …, 0)` takes `(k - 1) * ‖v‖₁` recursive steps (`abjPath_length_neg_single_coord`);
+  the general-orthant bound `abjAlgSteps_le` therefore carries `(k - 1)`, while
+  `abjAlgSteps_le_nonneg` matches `k * (L_max + 1) * ‖v‖₁` on the nonnegative orthant.
+* Intermediate path vectors can have more SR summands than `v` (`v = (5, 1)` at `k = 3`,
+  `abjMaxSummands_gt_srSummandCount_example`), so the bound uses `abjMaxSummands` (`L_{v₁}`).
 -/
 
 public section
@@ -165,11 +174,9 @@ theorem kbonacciNat_generalized_binet_bound {k : ℕ} (hk : 2 ≤ k) {lam : Fin 
     ∃ C > 0, ∀ n : ℕ,
       |(kbonacciNat k (n + 1) : ℝ) - kbonacciBinetCoeff k * (kbonacciDomRoot k) ^ n| ≤
         C * ‖lam ⟨1, hk⟩‖ ^ n :=
-  generalized_binet_bound hk hinj hroots hord
-    (u := fun t ↦ (kbonacciNat k (t + 1) : ℝ))
+  generalized_binet_bound hk hinj hroots hord (u := fun t ↦ (kbonacciNat k (t + 1) : ℝ))
     (by simp [kbonacciNat_one (by omega : 1 ≤ k)])
-    (fun _ ht1 htk ↦ kbonacciNat_init_rec_real hk ht1 htk)
-    (fun _ ↦ kbonacciNat_add_k_rec_real hk)
+    (fun _ ht1 htk ↦ kbonacciNat_init_rec_real hk ht1 htk) (fun _ ↦ kbonacciNat_add_k_rec_real hk)
 
 /-- Asymptotic generalized Binet formula on `Basic.kbonacciNat`:
 `x_{n+1} = a₁ λ₁^n + O(n^{k-2} λ₂^n)`. -/
@@ -179,11 +186,9 @@ theorem kbonacciNat_generalized_binet_isBigO {k : ℕ} (hk : 2 ≤ k) {lam : Fin
     (hord : ∀ i j : Fin k, i ≤ j → ‖lam j‖ ≤ ‖lam i‖) :
     (fun n : ℕ ↦ (kbonacciNat k (n + 1) : ℝ) - kbonacciBinetCoeff k * (kbonacciDomRoot k) ^ n)
       =O[Filter.atTop] (fun n : ℕ ↦ (n : ℂ) ^ (k - 2) * (lam ⟨1, hk⟩) ^ n) :=
-  generalized_binet_isBigO hk hinj hroots hord
-    (u := fun t ↦ (kbonacciNat k (t + 1) : ℝ))
+  generalized_binet_isBigO hk hinj hroots hord (u := fun t ↦ (kbonacciNat k (t + 1) : ℝ))
     (by simp [kbonacciNat_one (by omega : 1 ≤ k)])
-    (fun _ ht1 htk ↦ kbonacciNat_init_rec_real hk ht1 htk)
-    (fun _ ↦ kbonacciNat_add_k_rec_real hk)
+    (fun _ ht1 htk ↦ kbonacciNat_init_rec_real hk ht1 htk) (fun _ ↦ kbonacciNat_add_k_rec_real hk)
 
 /-! ### Section 3: Corollary 3.15 Bridge on `Basic.kZeckendorfEval` -/
 
@@ -202,25 +207,19 @@ private theorem kZeckendorf_to_legal_plrsWord {k : ℕ} (hk : 2 ≤ k) {c : ℕ 
     have hle_M : ∀ i ∈ c.support, i ≤ M := fun i hi ↦ Finset.le_max' c.support i hi
     have hcoeff_le1 : ∀ i, c i ≤ 1 := (isKZeckendorfRep_iff.mp hc).2.1
     have hM_val : c M = 1 := by
-      have hpos : 0 < c M := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hM_mem)
-      have hle := hcoeff_le1 M; omega
+      have := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hM_mem); have := hcoeff_le1 M; omega
     let a : List ℕ := List.ofFn fun j : Fin (M - 1) ↦ c (M - j.1)
     have ha_len : a.length = M - 1 := List.length_ofFn
     have ha_ne : a ≠ [] := List.length_pos_iff.mp (by omega)
     have ha_leg : IsLegalPLRSWord σ a := by
       rw [isLegalPLRSWord_kbonacciSignature_iff]; right
       refine ⟨ha_ne, by simp [a, hM_val], ?_, ?_⟩
-      · intro x hx
-        simp only [a, List.mem_ofFn] at hx
-        rcases hx with ⟨j, rfl⟩; exact hcoeff_le1 _
-      · intro i hi
-        rw [ha_len] at hi
+      · intro x hx; simp only [a, List.mem_ofFn] at hx; rcases hx with ⟨j, rfl⟩; exact hcoeff_le1 _
+      · rw [hasNoKConsecOnes_iff]; intro i hi; rw [ha_len] at hi
         have hno := (isKZeckendorfRep_iff.mp hc).2.2 (M + 1 - (i + k)) (by omega)
-        push Not at hno
-        obtain ⟨r, hrk, hcr⟩ := hno
+        push Not at hno; obtain ⟨r, hrk, hcr⟩ := hno
         refine ⟨⟨k - 1 - r, by omega⟩, ?_⟩
-        have hidx : M - (i + (k - 1 - r)) = M + 1 - (i + k) + r := by omega
-        simp [a, hidx, hcr]
+        simp [a, show M - (i + (k - 1 - r)) = M + 1 - (i + k) + r by omega, hcr]
     have hrev_sum : ∀ f : ℕ → ℕ,
         ∑ j ∈ Finset.range (M - 1), f (M - j) = ∑ i ∈ Finset.Icc 2 M, f i := fun f ↦
       Finset.sum_bij (fun j _ ↦ M - j)
@@ -232,17 +231,14 @@ private theorem kZeckendorf_to_legal_plrsWord {k : ℕ} (hk : 2 ≤ k) {c : ℕ 
     have hsupp_sub : c.support ⊆ Finset.Icc 2 M :=
       fun i hi ↦ Finset.mem_Icc.mpr ⟨(isKZeckendorfRep_iff.mp hc).1 i hi, hle_M i hi⟩
     have ha_val : plrsWordVal σ a = kZeckendorfEval k c := by
-      rw [plrsWordVal_eq_sum_range, kZeckendorfEval_def, ha_len]
-      simp_rw [← kbonacciNat_def]
+      rw [plrsWordVal_eq_sum_range, kZeckendorfEval_def, ha_len]; simp_rw [← kbonacciNat_def]
       have h1 : ∑ j ∈ Finset.range (M - 1), a[j]?.getD 0 * plrsSeq σ (M - 1 - j) =
           ∑ j ∈ Finset.range (M - 1), c (M - j) * kbonacciNat k (M - j) := by
-        refine Finset.sum_congr rfl fun j hj ↦ ?_
-        rw [Finset.mem_range] at hj
+        refine Finset.sum_congr rfl fun j hj ↦ ?_; rw [Finset.mem_range] at hj
         rw [List.getElem?_eq_getElem (by omega), Option.getD_some,
           ← kbonacciNat_succ_eq_plrsSeq_kbonacciSignature hk (by omega)]
         simp [a, show M - 1 - j + 1 = M - j by omega]
-      rw [h1, hrev_sum (fun i ↦ c i * kbonacciNat k i)]
-      symm
+      rw [h1, hrev_sum (fun i ↦ c i * kbonacciNat k i)]; symm
       exact Finset.sum_subset hsupp_sub fun i _ hisupp ↦ by
         rw [Finsupp.notMem_support_iff.mp hisupp, zero_mul]
     have ha_sum : a.sum = c.support.card := by
@@ -251,10 +247,8 @@ private theorem kZeckendorf_to_legal_plrsWord {k : ℕ} (hk : 2 ≤ k) {c : ℕ 
       have h3 : ∑ i ∈ Finset.Icc 2 M, c i = ∑ i ∈ c.support, c i :=
         (Finset.sum_subset hsupp_sub fun i _ hisupp ↦ Finsupp.notMem_support_iff.mp hisupp).symm
       have h4 : ∑ i ∈ c.support, c i = c.support.card := by
-        rw [Finset.card_eq_sum_ones]
-        refine Finset.sum_congr rfl fun i hi ↦ ?_
-        have hpos : 0 < c i := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi)
-        have hle := hcoeff_le1 i; omega
+        rw [Finset.card_eq_sum_ones]; refine Finset.sum_congr rfl fun i hi ↦ ?_
+        have := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi); have := hcoeff_le1 i; omega
       rw [h1, hrev_sum c, h3, h4]
     exact ⟨a, ha_leg, ha_val, ha_sum⟩
 
@@ -268,51 +262,45 @@ theorem kZeckendorf_summand_minimal_ge_one {k n : ℕ} (hk : 2 ≤ k) {c d : ℕ
     c.support.card ≤ ∑ i ∈ d.support, d i ∧
       ∑ i ∈ c.support, c i ≤ ∑ i ∈ d.support, d i := by
   have hc_sum_eq : ∑ i ∈ c.support, c i = c.support.card := by
-    rw [Finset.card_eq_sum_ones]
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
-    have hpos : 0 < c i := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi)
-    have hle := (isKZeckendorfRep_iff.mp hc).2.1 i; omega
+    rw [Finset.card_eq_sum_ones]; refine Finset.sum_congr rfl fun i hi ↦ ?_
+    have := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi)
+    have := (isKZeckendorfRep_iff.mp hc).2.1 i; omega
   obtain ⟨a, ha_leg, ha_val, ha_sum⟩ := kZeckendorf_to_legal_plrsWord hk hc
   let d_ge2 : ℕ →₀ ℕ := d.erase 1
   let d' : ℕ →₀ ℕ := d_ge2.comapDomain (· + 1) (Set.injOn_of_injective (add_left_injective 1))
   have hd_split : d_ge2 + Finsupp.single 1 (d 1) = d := Finsupp.erase_add_single 1 d
-  have hd'_mem : ∀ j, j ∈ d'.support ↔ j + 1 ∈ d_ge2.support := fun j ↦ by
-    simp [d', Finsupp.mem_support_iff]
-  have hd_ge2_mem : ∀ i ∈ d_ge2.support, 2 ≤ i := by
-    intro i hi
+  have hd'_mem : ∀ j, j ∈ d'.support ↔ j + 1 ∈ d_ge2.support :=
+    fun j ↦ by simp [d', Finsupp.mem_support_iff]
+  have hd_ge2_mem : ∀ i ∈ d_ge2.support, 2 ≤ i := fun i hi ↦ by
     have hmem : i ∈ d.support.erase 1 := Finsupp.support_erase (f := d) (a := 1) ▸ hi
     have hi_ne : i ≠ 1 := (Finset.mem_erase.mp hmem).1
-    have hi1 : 1 ≤ i := hd i (Finset.mem_erase.mp hmem).2
-    omega
-  have hd'_pos : ∀ j ∈ d'.support, 1 ≤ j := fun j hj ↦ by
-    have := hd_ge2_mem (j + 1) ((hd'_mem j).mp hj); omega
+    have hi1 : 1 ≤ i := hd i (Finset.mem_erase.mp hmem).2; omega
+  have hd'_pos : ∀ j ∈ d'.support, 1 ≤ j :=
+    fun j hj ↦ by have := hd_ge2_mem (j + 1) ((hd'_mem j).mp hj); omega
   have hshift_sum : ∀ f : ℕ → ℕ → ℕ,
       ∑ j ∈ d'.support, f (j + 1) (d' j) = ∑ i ∈ d_ge2.support, f i (d_ge2 i) := fun f ↦
     Finset.sum_bij (fun j _ ↦ j + 1) (fun j hj ↦ (hd'_mem j).mp hj)
-      (fun _ _ _ _ _ ↦ by omega)
-      (fun i hi ↦ by
+      (fun _ _ _ _ _ ↦ by omega) (fun i hi ↦ by
         have := hd_ge2_mem i hi
         exact ⟨i - 1, (hd'_mem (i - 1)).mpr (by rwa [show i - 1 + 1 = i by omega]), by omega⟩)
       (fun _ _ ↦ rfl)
-  have hd'_sum : ∑ j ∈ d'.support, d' j = ∑ i ∈ d_ge2.support, d_ge2 i :=
-    hshift_sum (fun _ v ↦ v)
+  have hd'_sum : ∑ j ∈ d'.support, d' j = ∑ i ∈ d_ge2.support, d_ge2 i := hshift_sum (fun _ v ↦ v)
   have hd'_val : ∑ j ∈ d'.support, d' j * plrsSeq (kbonacciSignature k (by omega)) j =
       ∑ i ∈ d_ge2.support, d_ge2 i * kbonacciNat k i := by
     rw [← hshift_sum (fun i v ↦ v * kbonacciNat k i)]
     exact Finset.sum_congr rfl fun j hj ↦ by
       rw [← kbonacciNat_succ_eq_plrsSeq_kbonacciSignature hk (hd'_pos j hj)]
   have hsum_d : d 1 + ∑ i ∈ d_ge2.support, d_ge2 i = ∑ i ∈ d.support, d i := by
-    have h1 : d.sum (fun _ v ↦ v) = d_ge2.sum (fun _ v ↦ v) +
-        (Finsupp.single 1 (d 1)).sum (fun _ v ↦ v) := by
+    have h1 : d.sum (fun _ v ↦ v) =
+        d_ge2.sum (fun _ v ↦ v) + (Finsupp.single 1 (d 1)).sum (fun _ v ↦ v) := by
       conv_lhs => rw [← hd_split]
       exact Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
     rw [Finsupp.sum_single_index rfl] at h1
     change ∑ i ∈ d.support, d i = (∑ i ∈ d_ge2.support, d_ge2 i) + d 1 at h1; omega
   have hval_d : d 1 + ∑ i ∈ d_ge2.support, d_ge2 i * kbonacciNat k i =
       ∑ i ∈ d.support, d i * kbonacciNat k i := by
-    have h1 : d.sum (fun i v ↦ v * kbonacciNat k i) =
-        d_ge2.sum (fun i v ↦ v * kbonacciNat k i) +
-          (Finsupp.single 1 (d 1)).sum (fun i v ↦ v * kbonacciNat k i) := by
+    have h1 : d.sum (fun i v ↦ v * kbonacciNat k i) = d_ge2.sum (fun i v ↦ v * kbonacciNat k i) +
+        (Finsupp.single 1 (d 1)).sum (fun i v ↦ v * kbonacciNat k i) := by
       conv_lhs => rw [← hd_split]
       exact Finsupp.sum_add_index' (fun _ ↦ by simp) (fun _ _ _ ↦ by ring)
     rw [Finsupp.sum_single_index (by simp), kbonacciNat_one (by omega : 1 ≤ k), mul_one] at h1
@@ -333,7 +321,7 @@ theorem kZeckendorf_summand_minimal {k n : ℕ} (hk : 2 ≤ k) {c d : ℕ →₀
       ∑ i ∈ c.support, c i ≤ ∑ i ∈ d.support, d i :=
   kZeckendorf_summand_minimal_ge_one hk hc hceval (fun i hi ↦ by have := hd i hi; omega) hdeval
 
-/-! ### Section 4: Theorem 1.26 (`\label{thm: vec_sum_minimality}`) — Vector Summand Minimality -/
+/-! ### Section 4: Theorem 1.26 — Vector Summand Minimality -/
 
 /-- Multidimensional vector Zeckendorf summand minimality: for every `k ≥ 2` and every
 `v ∈ ℤ^{k-1}`, the unique satisfying representation `SR(v)` minimizes the number of summands
@@ -344,16 +332,14 @@ theorem vector_zeckendorf_summand_minimal {k : ℕ} (hk : 2 ≤ k) {v : Fin (k -
       ∑ i ∈ (satisfyingRep k hk v).support, satisfyingRep k hk v i ≤ ∑ i ∈ c'.support, c' i := by
   have hsum_eq_card : ∑ i ∈ (satisfyingRep k hk v).support, satisfyingRep k hk v i =
       srSummandCount k hk v := by
-    rw [srSummandCount_def, Finset.card_eq_sum_ones]
-    refine Finset.sum_congr rfl fun i hi ↦ ?_
-    have hpos : 0 < satisfyingRep k hk v i := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi)
-    have hle := (isSatisfyingRep_iff.mp (satisfyingRep_isSatisfyingRep hk v)).2.1 i; omega
+    rw [srSummandCount_def, Finset.card_eq_sum_ones]; refine Finset.sum_congr rfl fun i hi ↦ ?_
+    have := Nat.pos_of_ne_zero (Finsupp.mem_support_iff.mp hi)
+    have := (isSatisfyingRep_iff.mp (satisfyingRep_isSatisfyingRep hk v)).2.1 i; omega
   suffices hmain : ∀ (S : ℕ) (d : ℕ →₀ ℕ), (∀ i ∈ d.support, 1 ≤ i) →
       (∑ i ∈ d.support, d i = S) → srSummandCount k hk (vecRepEval k d) ≤ S by
     have hle := hmain (∑ i ∈ c'.support, c' i) c' hc'_pos rfl
     rw [heval] at hle; exact ⟨hle, by omega⟩
-  intro S
-  induction S with
+  intro S; induction S with
   | zero =>
     intro d _ hd0
     have hd_zero : d = 0 := by
@@ -361,8 +347,7 @@ theorem vector_zeckendorf_summand_minimal {k : ℕ} (hk : 2 ≤ k) {v : Fin (k -
       have hi : i ∈ d.support := Finsupp.mem_support_iff.mpr hne
       have hpos : 0 < d i := Nat.pos_of_ne_zero hne
       have hle := Finset.single_le_sum (f := fun j ↦ d j) (fun _ _ ↦ Nat.zero_le _) hi; omega
-    subst hd_zero
-    rw [vecRepEval_zero, srSummandCount_def]
+    subst hd_zero; rw [vecRepEval_zero, srSummandCount_def]
     have hsr0 : satisfyingRep k hk 0 = 0 := by
       symm; refine eq_satisfyingRep_of_isSatisfyingRepOf hk ⟨?_, vecRepEval_zero k⟩
       rw [isSatisfyingRep_iff]
@@ -371,8 +356,7 @@ theorem vector_zeckendorf_summand_minimal {k : ℕ} (hk : 2 ≤ k) {v : Fin (k -
   | succ S ih =>
     intro d hd_pos hd_sum
     have hsupp_ne : d.support.Nonempty := by
-      by_contra hempty
-      rw [Finset.not_nonempty_iff_eq_empty] at hempty
+      by_contra hempty; rw [Finset.not_nonempty_iff_eq_empty] at hempty
       rw [hempty, Finset.sum_empty] at hd_sum; omega
     obtain ⟨p, hp_mem⟩ := hsupp_ne
     have hp1 : 1 ≤ p := hd_pos p hp_mem
@@ -382,21 +366,18 @@ theorem vector_zeckendorf_summand_minimal {k : ℕ} (hk : 2 ≤ k) {v : Fin (k -
       ext i; by_cases hi : i = p
       · subst hi; simp [d'']; omega
       · simp [d'', hi]
-    have hd''_pos : ∀ i ∈ d''.support, 1 ≤ i := fun i hi ↦
-      hd_pos i (Finsupp.mem_support_iff.mpr fun h0 ↦
-        Finsupp.mem_support_iff.mp hi (by simp [d'', h0]))
+    have hd''_pos : ∀ i ∈ d''.support, 1 ≤ i := fun i hi ↦ hd_pos i
+      (Finsupp.mem_support_iff.mpr fun h0 ↦ Finsupp.mem_support_iff.mp hi (by simp [d'', h0]))
     have hd''_sum : ∑ i ∈ d''.support, d'' i = S := by
-      have h1 : d.sum (fun _ a ↦ a) = d''.sum (fun _ a ↦ a) +
-          (Finsupp.single p 1).sum (fun _ a ↦ a) := by
+      have h1 : d.sum (fun _ a ↦ a) =
+          d''.sum (fun _ a ↦ a) + (Finsupp.single p 1).sum (fun _ a ↦ a) := by
         conv_lhs => rw [hd_eq]
         exact Finsupp.sum_add_index' (fun _ ↦ rfl) (fun _ _ _ ↦ rfl)
       rw [Finsupp.sum_single_index rfl] at h1
       change ∑ i ∈ d.support, d i = (∑ i ∈ d''.support, d'' i) + 1 at h1; omega
     have heval_eq : vecRepEval k d = vecRepEval k d'' + kbonacciVec k (-(p : ℤ)) := by
       conv_lhs => rw [hd_eq, vecRepEval_add]
-      congr 1
-      rw [vecRepEval_def, Finsupp.support_single p (by decide : (1 : ℕ) ≠ 0),
-        Finset.sum_singleton]; simp
+      congr 1; rw [vecRepEval_def, Finsupp.support_single p (by decide), Finset.sum_singleton]; simp
     rw [heval_eq]
     exact le_trans (srSummandCount_add_kbonacciVec_neg_le hk hp1 (vecRepEval k d''))
       (Nat.add_le_add_right (ih d'' hd''_pos hd''_sum) 1)
@@ -429,8 +410,7 @@ private theorem reflectFinsupp_spec {m : ℕ} {c : ℕ →₀ ℕ}
     Finset.sum_bij (fun t _ ↦ m + 2 - t) (fun t ht ↦ ((hmem t).mp ht).2.2)
       (fun t₁ ht₁ t₂ ht₂ _ ↦ by have := (hmem t₁).mp ht₁; have := (hmem t₂).mp ht₂; omega)
       (fun i hi ↦ by
-        have := hrange i hi
-        refine ⟨m + 2 - i, (hmem _).mpr ⟨by omega, by omega, ?_⟩, by omega⟩
+        have := hrange i hi; refine ⟨m + 2 - i, (hmem _).mpr ⟨by omega, by omega, ?_⟩, by omega⟩
         rwa [show m + 2 - (m + 2 - i) = i by omega])
       (fun t ht ↦ by
         have h1 := (hmem t).mp ht
@@ -478,8 +458,7 @@ theorem vector_zeckendorf_summand_minimal_of_proj_lt {k m : ℕ} (hk : 2 ≤ k)
     intro d hd_r hd_ev hd_lt
     have hsum_cast : ((∑ i ∈ d.support, d i * kbonacciNat k (m + 2 - i) : ℕ) : ℤ) =
         ∑ i ∈ d.support, (d i : ℤ) * kbonacci k ((m : ℤ) + 2 - i) := by
-      rw [Nat.cast_sum]
-      refine Finset.sum_congr rfl fun i hi ↦ ?_
+      rw [Nat.cast_sum]; refine Finset.sum_congr rfl fun i hi ↦ ?_
       have := hd_r i hi; rw [Nat.cast_mul, kbonacciNat_cast_int hk]; congr 2; omega
     have hproj : kbonacciProj k ((m : ℤ) + 2) v =
         ((∑ i ∈ d.support, d i * kbonacciNat k (m + 2 - i) : ℕ) : ℤ) := by
@@ -523,8 +502,7 @@ theorem vector_minimality_proj_wrap_example :
   · intro N hN
     suffices h : kbonacci 3 N ≤ 2 * kbonacci 3 (N - 1 : ℕ) by
       have hcast : (kbonacciNat 3 N : ℤ) ≤ 2 * (kbonacciNat 3 (N - 1) : ℤ) := by
-        rw [kbonacciNat_cast_int (by decide), kbonacciNat_cast_int (by decide)]
-        exact_mod_cast h
+        rw [kbonacciNat_cast_int (by decide), kbonacciNat_cast_int (by decide)]; exact_mod_cast h
       exact_mod_cast hcast
     have hrec := kbonacci_add_one_add_sub (k := 3) (by decide) ((N - 1 : ℕ) : ℤ)
     have hnn : 0 ≤ kbonacci 3 (((N - 1 : ℕ) : ℤ) - (3 : ℕ)) :=
@@ -534,18 +512,15 @@ theorem vector_minimality_proj_wrap_example :
 /-! ### Section 5: Vector `ℓ₁` Norm and Lemma 1.11 (Anderson–Bicknell-Johnson Complexity) -/
 
 /-- Integer `ℓ₁` norm `∑ i, |v i|` of a vector `v : Fin m → ℤ`. -/
-def vecL1NormNat {m : ℕ} (v : Fin m → ℤ) : ℕ :=
-  ∑ i : Fin m, (v i).natAbs
+def vecL1NormNat {m : ℕ} (v : Fin m → ℤ) : ℕ := ∑ i : Fin m, (v i).natAbs
 
 theorem vecL1NormNat_def {m : ℕ} (v : Fin m → ℤ) :
     vecL1NormNat v = ∑ i : Fin m, (v i).natAbs := by rfl
 
 /-- Real `ℓ₁` norm `‖v‖₁ = ∑ i, |v i|` of a vector `v : Fin m → ℤ`. -/
-def vecL1Norm {m : ℕ} (v : Fin m → ℤ) : ℝ :=
-  ∑ i : Fin m, |(v i : ℝ)|
+def vecL1Norm {m : ℕ} (v : Fin m → ℤ) : ℝ := ∑ i : Fin m, |(v i : ℝ)|
 
-theorem vecL1Norm_def {m : ℕ} (v : Fin m → ℤ) :
-    vecL1Norm v = ∑ i : Fin m, |(v i : ℝ)| := by rfl
+theorem vecL1Norm_def {m : ℕ} (v : Fin m → ℤ) : vecL1Norm v = ∑ i : Fin m, |(v i : ℝ)| := by rfl
 
 private theorem natAbs_cast_real (z : ℤ) : (z.natAbs : ℝ) = |(z : ℝ)| := by
   rw [← Int.cast_natCast, Int.natCast_natAbs, Int.cast_abs]
@@ -583,156 +558,23 @@ theorem vecL1Norm_le_mul_vecInfNorm {m : ℕ} (v : Fin m → ℤ) :
   simpa using
     Finset.sum_le_sum (s := (Finset.univ : Finset (Fin m))) fun i _ ↦ abs_le_vecInfNorm v i
 
-/-- Maximum negative depth `max (0, max_i (-v_i))` of a vector `v : Fin m → ℤ`. -/
-def abjNegDepth {m : ℕ} (v : Fin m → ℤ) : ℕ := Finset.univ.sup fun i : Fin m ↦ (-v i).toNat
-
-theorem abjNegDepth_def {m : ℕ} (v : Fin m → ℤ) :
-    abjNegDepth v = Finset.univ.sup (fun i : Fin m ↦ (-v i).toNat) := by rfl
-
-/-- Exact step-count potential `d + ∑_i (v_i + d)` for the Anderson–Bicknell-Johnson recursive
-algorithm, where `d = abjNegDepth v`. Every recursive step reduces `abjPotential` by exactly `1`. -/
-def abjPotential {m : ℕ} (v : Fin m → ℤ) : ℕ :=
-  abjNegDepth v + ∑ i : Fin m, (v i + (abjNegDepth v : ℤ)).toNat
-
-theorem abjPotential_def {m : ℕ} (v : Fin m → ℤ) :
-    abjPotential v = abjNegDepth v + ∑ i : Fin m, (v i + (abjNegDepth v : ℤ)).toNat := by rfl
-
-private theorem neg_le_abjNegDepth {m : ℕ} (v : Fin m → ℤ) (i : Fin m) :
-    -(abjNegDepth v : ℤ) ≤ v i := by
-  have := Finset.le_sup (f := fun j : Fin m ↦ (-v j).toNat) (Finset.mem_univ i)
-  rw [← abjNegDepth_def] at this; omega
-
-private theorem abjNegDepth_eq_zero_of_nonneg {m : ℕ} {v : Fin m → ℤ} (hv : ∀ i, 0 ≤ v i) :
-    abjNegDepth v = 0 :=
-  Nat.eq_zero_of_le_zero <| by
-    rw [abjNegDepth_def]; exact Finset.sup_le fun i _ ↦ by have := hv i; omega
-
-theorem abjPotential_eq_zero_iff {m : ℕ} (v : Fin m → ℤ) : abjPotential v = 0 ↔ v = 0 := by
-  constructor
-  · intro h0; rw [abjPotential_def] at h0; ext i
-    have hi_le : (v i + (abjNegDepth v : ℤ)).toNat ≤ 0 := by
-      have := Finset.single_le_sum (f := fun j : Fin m ↦ (v j + (abjNegDepth v : ℤ)).toNat)
-        (fun _ _ ↦ Nat.zero_le _) (Finset.mem_univ i)
-      omega
-    have := neg_le_abjNegDepth v i; simp only [Pi.zero_apply]; omega
-  · rintro rfl
-    simp [abjPotential_def, abjNegDepth_eq_zero_of_nonneg (v := (0 : Fin m → ℤ)) fun _ ↦ le_rfl]
-
-/-- Single recursive step of the Anderson–Bicknell-Johnson algorithm (`main.tex` Appendix A, with
-the repaired sign `w = v - X_{-k} = v + (1, …, 1)` in Case 2 so `v = w + X_{-k}` and entries
-strictly increase): returns `(w, p)` with `v = w + X_{-p}`. -/
-def abjStep (k : ℕ) (v : Fin (k - 1) → ℤ) : (Fin (k - 1) → ℤ) × ℕ :=
-  if h : (Finset.univ.filter fun i : Fin (k - 1) ↦ 0 < v i).Nonempty then
-    let i := (Finset.univ.filter fun i : Fin (k - 1) ↦ 0 < v i).min' h
-    (v - Pi.single i 1, i.1 + 1)
-  else
-    (v - kbonacciVec k (-(k : ℤ)), k)
-
-theorem abjStep_add_eq {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
-    (abjStep k v).1 + kbonacciVec k (-((abjStep k v).2 : ℤ)) = v := by
-  dsimp only [abjStep]
-  split_ifs with h
-  · set i := (Finset.univ.filter fun j : Fin (k - 1) ↦ 0 < v j).min' h
-    change (v - Pi.single i 1) + kbonacciVec k (-((i.1 + 1 : ℕ) : ℤ)) = v
-    rw [kbonacciVec_neg_of_mem_Icc (by omega : 1 ≤ i.1 + 1) (by omega : i.1 + 1 ≤ k - 1),
-      show (⟨i.1 + 1 - 1, by omega⟩ : Fin (k - 1)) = i from Fin.ext (Nat.add_sub_cancel i.1 1),
-      sub_add_cancel]
-  · exact sub_add_cancel v _
-
-theorem abjStep_idx_bounds {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
-    1 ≤ (abjStep k v).2 ∧ (abjStep k v).2 ≤ k := by
-  dsimp only [abjStep]
-  split_ifs with h
-  · have hi := ((Finset.univ.filter fun j : Fin (k - 1) ↦ 0 < v j).min' h).2; omega
-  · omega
-
-private theorem abjStep_invariants {k : ℕ} (hk : 2 ≤ k) {v : Fin (k - 1) → ℤ} (hv : v ≠ 0) :
-    abjPotential (abjStep k v).1 + 1 = abjPotential v ∧
-    abjNegDepth (abjStep k v).1 ≤ abjNegDepth v ∧
-    ∀ j : Fin (k - 1),
-      (abjStep k v).1 j + (abjNegDepth (abjStep k v).1 : ℤ) ≤ v j + (abjNegDepth v : ℤ) := by
-  dsimp only [abjStep]
-  split_ifs with h
-  · dsimp only
-    set i := (Finset.univ.filter fun j : Fin (k - 1) ↦ 0 < v j).min' h
-    have hi_pos : 0 < v i := (Finset.mem_filter.mp (Finset.min'_mem _ h)).2
-    set w : Fin (k - 1) → ℤ := v - Pi.single i 1
-    have hw_eq : ∀ j : Fin (k - 1), (-w j).toNat = (-v j).toNat := fun j ↦ by
-      by_cases hj : j = i
-      · subst hj; simp only [w, Pi.sub_apply, Pi.single_eq_same]; omega
-      · simp only [w, Pi.sub_apply, Pi.single_eq_of_ne hj, sub_zero]
-    have hd_eq : abjNegDepth w = abjNegDepth v := by simp only [abjNegDepth_def, hw_eq]
-    have hcoord_le : ∀ j : Fin (k - 1),
-        w j + (abjNegDepth w : ℤ) ≤ v j + (abjNegDepth v : ℤ) := fun j ↦ by
-      rw [hd_eq]; by_cases hj : j = i
-      · subst hj; simp only [w, Pi.sub_apply, Pi.single_eq_same]; omega
-      · simp only [w, Pi.sub_apply, Pi.single_eq_of_ne hj, sub_zero, le_rfl]
-    have hsum_drop :
-        (∑ j : Fin (k - 1), (w j + (abjNegDepth w : ℤ)).toNat) + 1 =
-          ∑ j : Fin (k - 1), (v j + (abjNegDepth v : ℤ)).toNat := by
-      rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i),
-        ← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
-      have hrest : ∑ j ∈ Finset.univ.erase i, (w j + (abjNegDepth w : ℤ)).toNat =
-          ∑ j ∈ Finset.univ.erase i, (v j + (abjNegDepth v : ℤ)).toNat :=
-        Finset.sum_congr rfl fun j hj ↦ by
-          simp only [w, Pi.sub_apply, Pi.single_eq_of_ne (Finset.mem_erase.mp hj).1, sub_zero,
-            hd_eq]
-      have hi_term : (w i + (abjNegDepth w : ℤ)).toNat + 1 =
-          (v i + (abjNegDepth v : ℤ)).toNat := by
-        simp only [w, Pi.sub_apply, Pi.single_eq_same, hd_eq]; omega
-      omega
-    exact ⟨by rw [abjPotential_def, abjPotential_def, ← hsum_drop, hd_eq]; omega,
-      by omega, hcoord_le⟩
-  · dsimp only
-    set w : Fin (k - 1) → ℤ := v - kbonacciVec k (-(k : ℤ))
-    have hall_le : ∀ j : Fin (k - 1), v j ≤ 0 := fun j ↦ by
-      by_contra hgt; exact h ⟨j, Finset.mem_filter.mpr ⟨Finset.mem_univ j, by omega⟩⟩
-    have hw_apply : ∀ j : Fin (k - 1), w j = v j + 1 := fun j ↦ by
-      simp [w, kbonacciVec_neg_self hk]
-    have hex_neg : ∃ j : Fin (k - 1), v j < 0 := by
-      by_contra hall0; push Not at hall0
-      exact hv (funext fun j ↦ by
-        simp only [Pi.zero_apply]; have := hall_le j; have := hall0 j; omega)
-    have hd_pos : 1 ≤ abjNegDepth v := by
-      obtain ⟨j, hj⟩ := hex_neg
-      have := Finset.le_sup (f := fun r : Fin (k - 1) ↦ (-v r).toNat) (Finset.mem_univ j)
-      rw [← abjNegDepth_def] at this; omega
-    have hd_drop : abjNegDepth w + 1 = abjNegDepth v := by
-      refine le_antisymm ?_ ?_
-      · have hle : abjNegDepth w ≤ abjNegDepth v - 1 := by
-          rw [abjNegDepth_def]
-          refine Finset.sup_le fun j _ ↦ ?_
-          have h1 : (-v j).toNat ≤ abjNegDepth v :=
-            Finset.le_sup (f := fun r : Fin (k - 1) ↦ (-v r).toNat) (Finset.mem_univ j)
-          rw [hw_apply j]; omega
-        omega
-      · rw [abjNegDepth_def]
-        refine Finset.sup_le fun j _ ↦ ?_
-        have h1 : (-w j).toNat ≤ abjNegDepth w :=
-          Finset.le_sup (f := fun r : Fin (k - 1) ↦ (-w r).toNat) (Finset.mem_univ j)
-        rw [hw_apply j] at h1; omega
-    have hshift : ∀ j : Fin (k - 1), w j + (abjNegDepth w : ℤ) = v j + (abjNegDepth v : ℤ) :=
-      fun j ↦ by rw [hw_apply j]; omega
-    refine ⟨?_, by omega, fun j ↦ le_of_eq (hshift j)⟩
-    rw [abjPotential_def, abjPotential_def]; simp_rw [hshift]; omega
-
 /-- Sequence of intermediate vectors visited by the recursive Anderson–Bicknell-Johnson algorithm
 on input `v` before reaching `0` (so `v` is the head when `v ≠ 0`, and its length is
 `abjPotential v`). -/
 def abjPath (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) : List (Fin (k - 1) → ℤ) :=
-  if v = 0 then []
-  else v :: abjPath k hk (abjStep k v).1
+  if v = 0 then [] else v :: abjPath k hk (abjStep k v).1
 termination_by abjPotential v
-decreasing_by
-  have h := (abjStep_invariants hk ‹¬ v = 0›).1; omega
+decreasing_by have h := (abjStep_invariants hk ‹¬ v = 0›).1; omega
 
 /-- List of negative `k`-bonacci vector indices `{1, …, k}` accumulated along `abjPath k hk v`. -/
 def abjDecomp (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) : List ℕ :=
-  if v = 0 then []
-  else (abjStep k v).2 :: abjDecomp k hk (abjStep k v).1
+  if v = 0 then [] else (abjStep k v).2 :: abjDecomp k hk (abjStep k v).1
 termination_by abjPotential v
-decreasing_by
-  have h := (abjStep_invariants hk ‹¬ v = 0›).1; omega
+decreasing_by have h := (abjStep_invariants hk ‹¬ v = 0›).1; omega
+
+theorem abjPath_ne_zero {k : ℕ} (hk : 2 ≤ k) {v : Fin (k - 1) → ℤ} (hv : v ≠ 0) :
+    abjPath k hk v = v :: abjPath k hk (abjStep k v).1 := by
+  rw [abjPath, ite_eq_right hv]
 
 theorem abjPath_length {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
     (abjPath k hk v).length = abjPotential v := by
@@ -743,8 +585,7 @@ theorem abjPath_length {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
   | succ n ih =>
     have hv : v ≠ 0 := fun h0 ↦ by rw [h0, (abjPotential_eq_zero_iff 0).mpr rfl] at hp; omega
     rw [abjPath, ite_eq_right hv, List.length_cons]
-    have hdrop := (abjStep_invariants hk hv).1
-    rw [ih (abjStep k v).1 (by omega)]
+    have hdrop := (abjStep_invariants hk hv).1; rw [ih (abjStep k v).1 (by omega)]
 
 theorem sum_abjDecomp {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
     ((abjDecomp k hk v).map fun m : ℕ ↦ kbonacciVec k (-(m : ℤ))).sum = v := by
@@ -784,8 +625,7 @@ theorem abjPotential_le_mul_vecL1NormNat {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 
       rw [← Finset.add_sum_erase _ _ (Finset.mem_univ im), him_zero, zero_add]
     have hsum_bound : ∑ i ∈ Finset.univ.erase im, (v i + (abjNegDepth v : ℤ)).toNat ≤
         (∑ i ∈ Finset.univ.erase im, (v i).natAbs) + (k - 2) * abjNegDepth v := by
-      calc
-        ∑ i ∈ Finset.univ.erase im, (v i + (abjNegDepth v : ℤ)).toNat
+      calc ∑ i ∈ Finset.univ.erase im, (v i + (abjNegDepth v : ℤ)).toNat
           ≤ ∑ i ∈ Finset.univ.erase im, ((v i).natAbs + abjNegDepth v) :=
             Finset.sum_le_sum fun i _ ↦ by omega
         _ = (∑ i ∈ Finset.univ.erase im, (v i).natAbs) +
@@ -794,23 +634,21 @@ theorem abjPotential_le_mul_vecL1NormNat {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 
         _ = (∑ i ∈ Finset.univ.erase im, (v i).natAbs) + (k - 2) * abjNegDepth v := by
             rw [Finset.card_erase_of_mem (Finset.mem_univ im), Finset.card_univ, Fintype.card_fin,
               show k - 1 - 1 = k - 2 by omega]
-    have herase_add : (v im).natAbs + ∑ i ∈ Finset.univ.erase im, (v i).natAbs =
-        vecL1NormNat v := by
+    have herase_add :
+        (v im).natAbs + ∑ i ∈ Finset.univ.erase im, (v i).natAbs = vecL1NormNat v := by
       rw [vecL1NormNat_def]
-      exact Finset.add_sum_erase Finset.univ (fun i : Fin (k - 1) ↦ (v i).natAbs)
-        (Finset.mem_univ im)
+      exact Finset.add_sum_erase Finset.univ
+        (fun i : Fin (k - 1) ↦ (v i).natAbs) (Finset.mem_univ im)
     have hdm_abs : abjNegDepth v = (v im).natAbs := by omega
     have hk_eq : (k - 1) * vecL1NormNat v = vecL1NormNat v + (k - 2) * vecL1NormNat v := by
       obtain ⟨k', rfl⟩ : ∃ k', k = k' + 2 := ⟨k - 2, by omega⟩; simp [Nat.succ_mul]; ring
-    have hmul : (k - 2) * abjNegDepth v ≤ (k - 2) * vecL1NormNat v :=
-      Nat.mul_le_mul_left _ hd_le_l1
+    have hmul : (k - 2) * abjNegDepth v ≤ (k - 2) * vecL1NormNat v := Nat.mul_le_mul_left _ hd_le_l1
     rw [abjPotential_def, hsum_erase]; omega
 
 theorem vecInfNorm_le_two_mul_of_mem_abjPath {k : ℕ} (hk : 2 ≤ k) {v w : Fin (k - 1) → ℤ}
     (hw : w ∈ abjPath k hk v) : vecInfNorm w ≤ 2 * vecInfNorm v := by
   suffices hinv : ∀ (n : ℕ) (u : Fin (k - 1) → ℤ), abjPotential u = n →
-      ∀ z ∈ abjPath k hk u,
-        abjNegDepth z ≤ abjNegDepth u ∧
+      ∀ z ∈ abjPath k hk u, abjNegDepth z ≤ abjNegDepth u ∧
         ∀ j : Fin (k - 1), z j + (abjNegDepth z : ℤ) ≤ u j + (abjNegDepth u : ℤ) by
     obtain ⟨hd_le, hc_le⟩ := hinv (abjPotential v) v rfl w hw
     rw [vecInfNorm_def, pi_norm_le_iff_of_nonneg (by linarith [vecInfNorm_nonneg v])]
@@ -822,8 +660,8 @@ theorem vecInfNorm_le_two_mul_of_mem_abjPath {k : ℕ} (hk : 2 ≤ k) {v w : Fin
           ⟨⟨0, by omega⟩, Finset.mem_univ _⟩ (fun i : Fin (k - 1) ↦ (-v i).toNat)
         have hdm : abjNegDepth v = (-v im).toNat := by rw [abjNegDepth_def]; exact him
         have habs : (abjNegDepth v : ℝ) ≤ |(v im : ℝ)| := by
-          have h1 : (abjNegDepth v : ℤ) ≤ |v im| := by rw [hdm, abs_of_nonpos (by omega)]; omega
-          exact_mod_cast h1
+          exact_mod_cast (by rw [hdm, abs_of_nonpos (by omega)]; omega :
+            (abjNegDepth v : ℤ) ≤ |v im|)
         exact le_trans habs (abs_le_vecInfNorm v im)
     have hlo' : -(abjNegDepth v : ℝ) ≤ (w j : ℝ) := by
       have := neg_le_abjNegDepth w j; exact_mod_cast (by omega : -(abjNegDepth v : ℤ) ≤ w j)
@@ -833,8 +671,7 @@ theorem vecInfNorm_le_two_mul_of_mem_abjPath {k : ℕ} (hk : 2 ≤ k) {v w : Fin
     rw [abs_le]; exact ⟨by linarith [vecInfNorm_nonneg v], by linarith [(abs_le.mp hvj).2]⟩
   intro n; induction n with
   | zero =>
-    intro u hu z hz
-    have hu0 : u = 0 := (abjPotential_eq_zero_iff u).mp hu
+    intro u hu z hz; have hu0 : u = 0 := (abjPotential_eq_zero_iff u).mp hu
     subst hu0; rw [abjPath, ite_eq_left rfl] at hz; cases hz
   | succ n ih =>
     intro u hu z hz
@@ -851,8 +688,7 @@ def abjMaxSummands (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) : ℕ :=
   ((abjPath k hk v).map (srSummandCount k hk)).foldr max 0
 
 theorem abjMaxSummands_def (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
-    abjMaxSummands k hk v =
-      ((abjPath k hk v).map (srSummandCount k hk)).foldr max 0 := by rfl
+    abjMaxSummands k hk v = ((abjPath k hk v).map (srSummandCount k hk)).foldr max 0 := by rfl
 
 /-- Worst-case operation count of the recursive Anderson–Bicknell-Johnson algorithm (`main.tex`
 Appendix A): at each visited vector `w` on the path from `v` to `0`, normalizing the NSR/almost-SR
@@ -883,10 +719,8 @@ private theorem list_sum_le_length_mul_bound {α : Type*} (L : List α) (f : α 
 /-- Nonnegative-orthant complexity bound for the recursive Anderson–Bicknell-Johnson algorithm:
 when all coordinates of `v` are nonnegative, `abjAlgSteps` is at most
 `k * (L_max + 1) * ‖v‖₁`. -/
-theorem abjAlgSteps_le_nonneg {k : ℕ} (hk : 2 ≤ k) {v : Fin (k - 1) → ℤ}
-    (hv : ∀ i, 0 ≤ v i) :
-    (abjAlgSteps k hk v : ℝ) ≤
-      (k : ℝ) * ((abjMaxSummands k hk v : ℝ) + 1) * vecL1Norm v := by
+theorem abjAlgSteps_le_nonneg {k : ℕ} (hk : 2 ≤ k) {v : Fin (k - 1) → ℤ} (hv : ∀ i, 0 ≤ v i) :
+    (abjAlgSteps k hk v : ℝ) ≤ (k : ℝ) * ((abjMaxSummands k hk v : ℝ) + 1) * vecL1Norm v := by
   have hnat : abjAlgSteps k hk v ≤ k * (abjMaxSummands k hk v + 1) * vecL1NormNat v := by
     rw [abjAlgSteps_def, ← abjPotential_of_nonneg hv, ← abjPath_length hk v, mul_comm]
     exact list_sum_le_length_mul_bound (abjPath k hk v) _ _ fun w hw ↦
@@ -900,18 +734,14 @@ accounting for non-positive orthant steps (`v ↦ v - X_{-k}`), `abjAlgSteps` is
 theorem abjAlgSteps_le {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
     (abjAlgSteps k hk v : ℝ) ≤
       (k : ℝ) * ((k - 1 : ℕ) : ℝ) * ((abjMaxSummands k hk v : ℝ) + 1) * vecL1Norm v := by
-  have hnat : abjAlgSteps k hk v ≤
-      k * (k - 1) * (abjMaxSummands k hk v + 1) * vecL1NormNat v := by
+  have hnat : abjAlgSteps k hk v ≤ k * (k - 1) * (abjMaxSummands k hk v + 1) * vecL1NormNat v := by
     have h1 : abjAlgSteps k hk v ≤ abjPotential v * (k * (abjMaxSummands k hk v + 1)) := by
       rw [abjAlgSteps_def, ← abjPath_length hk v]
       exact list_sum_le_length_mul_bound (abjPath k hk v) _ _ fun w hw ↦
         Nat.mul_le_mul_left k (Nat.add_le_add_right
           (list_le_foldr_max (List.mem_map.mpr ⟨w, hw, rfl⟩)) 1)
-    calc
-      abjAlgSteps k hk v ≤ abjPotential v * (k * (abjMaxSummands k hk v + 1)) := h1
-      _ ≤ ((k - 1) * vecL1NormNat v) * (k * (abjMaxSummands k hk v + 1)) :=
-          Nat.mul_le_mul_right _ (abjPotential_le_mul_vecL1NormNat hk v)
-      _ = k * (k - 1) * (abjMaxSummands k hk v + 1) * vecL1NormNat v := by ring
+    exact le_trans h1 (le_trans (Nat.mul_le_mul_right _ (abjPotential_le_mul_vecL1NormNat hk v))
+      (le_of_eq (by ring)))
   rw [vecL1Norm_eq_natCast]; exact_mod_cast hnat
 
 /-- Concrete sign check for negative-direction steps at `k = 3` and `v = (-1, 0)`: `v + X_{-3} =
@@ -919,16 +749,102 @@ theorem abjAlgSteps_le {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
 (0, 1)` has strictly larger entries and satisfies `w + X_{-3} = v`. -/
 theorem abj_case2_sign_check :
     let v : Fin 2 → ℤ := ![-1, 0]
-    v + kbonacciVec 3 (-3) = ![-2, -1] ∧
-      vecL1NormNat v < vecL1NormNat (v + kbonacciVec 3 (-3)) ∧
-      v - kbonacciVec 3 (-3) = ![0, 1] ∧
-      (v - kbonacciVec 3 (-3)) + kbonacciVec 3 (-3) = v := by
-  dsimp only
-  have h3 : kbonacciVec 3 (-3) = ![-1, -1] := kbonacciVec_three_examples.2.2.1
+    v + kbonacciVec 3 (-3) = ![-2, -1] ∧ vecL1NormNat v < vecL1NormNat (v + kbonacciVec 3 (-3)) ∧
+      v - kbonacciVec 3 (-3) = ![0, 1] ∧ (v - kbonacciVec 3 (-3)) + kbonacciVec 3 (-3) = v := by
+  dsimp only; have h3 : kbonacciVec 3 (-3) = ![-1, -1] := kbonacciVec_three_examples.2.2.1
   refine ⟨?_, ?_, ?_, sub_add_cancel _ _⟩
   · ext i; fin_cases i <;> simp [h3]
   · rw [vecL1NormNat_def, vecL1NormNat_def, Fin.sum_univ_two, Fin.sum_univ_two]; simp [h3]
   · ext i; fin_cases i <;> simp [h3]
+
+/-- Outside the nonnegative orthant, the recursive path length attains `(k - 1) * ‖v‖₁`: for
+`v = (-M, 0, …, 0)`, `vecL1NormNat v = M` and `(abjPath k hk v).length = (k - 1) * M`. -/
+theorem abjPath_length_neg_single_coord {k : ℕ} (hk : 2 ≤ k) (M : ℕ) :
+    let v : Fin (k - 1) → ℤ := Pi.single ⟨0, by omega⟩ (-(M : ℤ))
+    vecL1NormNat v = M ∧ (abjPath k hk v).length = (k - 1) * M := by
+  dsimp only; set i₀ : Fin (k - 1) := ⟨0, by omega⟩
+  set v : Fin (k - 1) → ℤ := Pi.single i₀ (-(M : ℤ))
+  have hl1 : vecL1NormNat v = M := by
+    rw [vecL1NormNat_def, ← Finset.add_sum_erase _ _ (Finset.mem_univ i₀)]
+    have hrest : ∑ i ∈ Finset.univ.erase i₀, (v i).natAbs = 0 := Finset.sum_eq_zero fun i hi ↦ by
+      simp [v, Pi.single_eq_of_ne (Finset.mem_erase.mp hi).1]
+    rw [hrest, add_zero]; simp [v]
+  have hd : abjNegDepth v = M := le_antisymm
+    (by
+      rw [abjNegDepth_def]
+      exact Finset.sup_le fun i _ ↦ by by_cases hi : i = i₀ <;> simp [v, hi])
+    (by
+      have h := Finset.le_sup (f := fun i : Fin (k - 1) ↦ (-v i).toNat) (Finset.mem_univ i₀)
+      rw [← abjNegDepth_def] at h; simpa [v] using h)
+  refine ⟨hl1, ?_⟩
+  rw [abjPath_length hk v, abjPotential_def, hd, ← Finset.add_sum_erase _ _ (Finset.mem_univ i₀)]
+  have hi₀ : (v i₀ + (M : ℤ)).toNat = 0 := by simp [v]
+  have hrest : ∑ i ∈ Finset.univ.erase i₀, (v i + (M : ℤ)).toNat = (k - 2) * M := by
+    rw [Finset.sum_congr rfl fun i hi ↦ show (v i + (M : ℤ)).toNat = M by
+      simp [v, Pi.single_eq_of_ne (Finset.mem_erase.mp hi).1]]
+    rw [Finset.sum_const, Finset.card_erase_of_mem (Finset.mem_univ i₀), Finset.card_univ,
+      Fintype.card_fin, smul_eq_mul, show k - 1 - 1 = k - 2 by omega]
+  rw [hi₀, zero_add, hrest]
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 2 := ⟨k - 2, by omega⟩; simp [Nat.succ_mul]; ring
+
+/-- Along the recursive ABJ path from `v`, an intermediate vector can have strictly more SR
+summands than `v`: at `k = 3`, `v = (5, 1) = X_{-7}` has `L(v) = 1`, while `(4, 1) = X_{-7} +
+X_{-3} + X_{-2}` lies on `abjPath 3 _ v` and has `3` summands (`L(v) < L_max`). -/
+theorem abjMaxSummands_gt_srSummandCount_example :
+    let v : Fin 2 → ℤ := ![5, 1]
+    let w : Fin 2 → ℤ := ![4, 1]
+    srSummandCount 3 (by decide) v = 1 ∧ w ∈ abjPath 3 (by decide) v ∧
+      srSummandCount 3 (by decide) w = 3 ∧
+      srSummandCount 3 (by decide) v < abjMaxSummands 3 (by decide) v := by
+  dsimp only; obtain ⟨_, hx2, hx3, _, _, _, hx7, _⟩ := kbonacciVec_three_examples
+  have hsr_v : satisfyingRep 3 (by decide) ![5, 1] = Finsupp.single 7 1 := by
+    symm; refine eq_satisfyingRep_of_isSatisfyingRepOf (by decide) ⟨?_, ?_⟩
+    · rw [isSatisfyingRep_iff]
+      refine ⟨fun i hi ↦ by rw [Finsupp.mem_support_iff] at hi; by_cases h : i = 7 <;> simp_all,
+        fun i ↦ by rw [Finsupp.single_apply]; split_ifs <;> omega, fun m _ hall ↦ ?_⟩
+      have h0 := hall 0 (by decide); have h1 := hall 1 (by decide); have h2 := hall 2 (by decide)
+      simp only [add_zero, Finsupp.single_apply] at h0 h1 h2; split_ifs at h0 h1 h2; omega
+    · rw [vecRepEval_def, Finsupp.support_single 7 (by decide), Finset.sum_singleton]; simp [hx7]
+  have hLv : srSummandCount 3 (by decide) ![5, 1] = 1 := by
+    rw [srSummandCount_def, hsr_v, Finsupp.support_single 7 (by decide), Finset.card_singleton]
+  have hstep : (abjStep 3 ![5, 1]).1 = ![4, 1] := by
+    rw [abjStep_def]; set S := Finset.univ.filter fun j : Fin 2 ↦ 0 < (![5, 1] : Fin 2 → ℤ) j
+    have hne : S.Nonempty := ⟨0, Finset.mem_filter.mpr ⟨Finset.mem_univ 0, by norm_num⟩⟩
+    have hmin : S.min' hne = 0 :=
+      le_antisymm (Finset.min'_le _ _ (Finset.mem_filter.mpr ⟨Finset.mem_univ 0, by norm_num⟩))
+        (Fin.zero_le _)
+    rw [dite_eq_left hne, hmin]; ext i; fin_cases i <;> simp
+  have hw_mem : (![4, 1] : Fin 2 → ℤ) ∈ abjPath 3 (by decide) ![5, 1] := by
+    have hv0 : (![5, 1] : Fin 2 → ℤ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
+    have hw0 : (![4, 1] : Fin 2 → ℤ) ≠ 0 := fun h ↦ by have := congrFun h 0; norm_num at this
+    rw [abjPath, ite_eq_right hv0, List.mem_cons]; right
+    rw [hstep, abjPath, ite_eq_right hw0, List.mem_cons]; left; rfl
+  let c : ℕ →₀ ℕ := Finsupp.single 7 1 + Finsupp.single 3 1 + Finsupp.single 2 1
+  have hsupp : c.support = {2, 3, 7} := by
+    ext i; simp only [c, Finsupp.mem_support_iff, Finsupp.coe_add, Pi.add_apply,
+      Finsupp.single_apply, Finset.mem_insert, Finset.mem_singleton]
+    by_cases h2 : i = 2 <;> by_cases h3 : i = 3 <;> by_cases h7 : i = 7 <;> simp_all; omega
+  have hsr_w : satisfyingRep 3 (by decide) ![4, 1] = c := by
+    symm; refine eq_satisfyingRep_of_isSatisfyingRepOf (by decide) ⟨?_, ?_⟩
+    · rw [isSatisfyingRep_iff]
+      refine ⟨fun i hi ↦ by rw [hsupp] at hi; simp only [Finset.mem_insert,
+          Finset.mem_singleton] at hi; rcases hi with rfl | rfl | rfl <;> omega,
+        fun i ↦ by
+          simp only [c, Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply]; split_ifs <;> omega,
+        fun m _ hall ↦ ?_⟩
+      have h0 := hall 0 (by decide); have h1 := hall 1 (by decide); have h2 := hall 2 (by decide)
+      simp only [c, add_zero, Finsupp.coe_add, Pi.add_apply, Finsupp.single_apply] at h0 h1 h2
+      split_ifs at h0 h1 h2 <;> omega
+    · rw [vecRepEval_def, hsupp, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+        Finset.sum_singleton]
+      have hc : c 2 = 1 ∧ c 3 = 1 ∧ c 7 = 1 := by simp [c]
+      simp only [hc.1, hc.2.1, hc.2.2, Nat.cast_one, one_smul]; norm_num
+      rw [hx2, hx3, hx7]; ext i; fin_cases i <;> norm_num
+  have hLw : srSummandCount 3 (by decide) ![4, 1] = 3 := by
+    rw [srSummandCount_def, hsr_w, hsupp]; decide
+  have hle : srSummandCount 3 (by decide) ![4, 1] ≤ abjMaxSummands 3 (by decide) ![5, 1] := by
+    rw [abjMaxSummands_def]; exact list_le_foldr_max (List.mem_map.mpr ⟨![4, 1], hw_mem, rfl⟩)
+  exact ⟨hLv, hw_mem, hLw, by omega⟩
 
 private theorem srSummandCount_le_maxKbonacciIndex {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
     srSummandCount k hk v ≤ maxKbonacciIndex k hk v := by
@@ -945,14 +861,13 @@ private theorem foldr_max_le_of_forall {L : List ℕ} {B : ℕ} (h : ∀ x ∈ L
   | nil => simp
   | cons a L ih => exact max_le (h a (by simp)) (ih fun x hx ↦ h x (by simp [hx]))
 
-private theorem sSup_shell_isBigO {α : Type*} (f : α → ℕ) (N : α → ℝ) (P : α → Prop)
+theorem sSup_shell_isBigO {α : Type*} (f : α → ℕ) (N : α → ℝ) (P : α → Prop)
     (g : ℝ → ℝ) (hex : ∃ u₀, P u₀ ∧ N u₀ ≤ 1)
     {C x₀ : ℝ} (hC : 0 < C) (hx₀ : 1 ≤ x₀) (hg_pos : ∀ x ≥ x₀, 0 < g x)
     (hb : ∀ x ≥ x₀, ∀ u, P u → N u ≤ x → (f u : ℝ) ≤ C * g x) :
     IsBigOReal (fun x : ℝ ↦ sSup {(f u : ℝ) | u ∈ {u : α | P u ∧ N u ≤ x}}) g := by
   obtain ⟨u₀, hu₀P, hu₀N⟩ := hex
-  rw [isBigOReal_def]
-  refine ⟨C, hC, x₀, fun x hx ↦ ?_⟩
+  rw [isBigOReal_def]; refine ⟨C, hC, x₀, fun x hx ↦ ?_⟩
   let S : Set ℝ := {(f u : ℝ) | u ∈ {u : α | P u ∧ N u ≤ x}}
   have hupper : ∀ y ∈ S, y ≤ C * g x := by rintro _ ⟨u, ⟨huP, hux⟩, rfl⟩; exact hb x hx u huP hux
   have hmem : (f u₀ : ℝ) ∈ S := ⟨u₀, ⟨hu₀P, by linarith⟩, rfl⟩
@@ -960,7 +875,7 @@ private theorem sSup_shell_isBigO {α : Type*} (f : α → ℕ) (N : α → ℝ)
   rw [abs_of_nonneg hsSup_nn, abs_of_pos (hg_pos x hx)]
   exact csSup_le ⟨_, hmem⟩ hupper
 
-private theorem unit_vec_inf_witness {k : ℕ} (hk : 2 ≤ k) :
+theorem unit_vec_inf_witness {k : ℕ} (hk : 2 ≤ k) :
     ∃ u₀ : Fin (k - 1) → ℤ, u₀ ≠ 0 ∧ vecInfNorm u₀ ≤ 1 := by
   refine ⟨Pi.single ⟨0, by omega⟩ 1, fun h ↦ by have := congrFun h ⟨0, by omega⟩; simp at this, ?_⟩
   rw [vecInfNorm_def, pi_norm_le_iff_of_nonneg zero_le_one]
@@ -972,8 +887,7 @@ private theorem one_le_sqrt_sub_one {k : ℕ} (hk : 2 ≤ k) : (1 : ℝ) ≤ √
 
 private theorem log_vecEuclidNorm_le_sqrt {k : ℕ} (hk : 2 ≤ k) {v : Fin (k - 1) → ℤ} (hv : v ≠ 0) :
     Real.log (vecEuclidNorm v) ≤ Real.log (√((k - 1 : ℕ) : ℝ)) + Real.log (vecInfNorm v) := by
-  have hsq := one_le_sqrt_sub_one hk
-  have hinf := one_le_vecInfNorm_of_ne_zero hv
+  have hsq := one_le_sqrt_sub_one hk; have hinf := one_le_vecInfNorm_of_ne_zero hv
   rw [← Real.log_mul (by linarith) (by linarith)]
   exact Real.log_le_log (vecEuclidNorm_pos_iff.mpr hv) (vecEuclidNorm_le_sqrt_mul_vecInfNorm v)
 
@@ -983,6 +897,44 @@ private theorem le_div_log2_mul_log {A x : ℝ} (hA : 0 ≤ A) (hx : 2 ≤ x) :
   rw [div_mul_eq_mul_div, le_div_iff₀ hlog2]
   exact mul_le_mul_of_nonneg_left (Real.log_le_log (by norm_num) hx) hA
 
+theorem exists_abjMaxSummands_add_one_le_of_conjecture {k : ℕ} (hk : 3 ≤ k)
+    (hconj : LargeStepsLogBoundConjecture k) :
+    ∃ A > 0, ∀ x : ℝ, 2 ≤ x → ∀ v : Fin (k - 1) → ℤ, vecInfNorm v ≤ x →
+      (abjMaxSummands k (by omega) v : ℝ) + 1 ≤ A * Real.log x := by
+  obtain ⟨c, hc, d, hd, hlog_euc⟩ := (largeStepsLogBoundConjecture_def k).mp hconj hk
+  have hsq : (1 : ℝ) ≤ √((k - 1 : ℕ) : ℝ) := one_le_sqrt_sub_one (by omega)
+  have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
+  have hlog2sq : 0 ≤ Real.log (2 * √((k - 1 : ℕ) : ℝ)) := Real.log_nonneg (by linarith)
+  let D : ℝ := c * Real.log (2 * √((k - 1 : ℕ) : ℝ)) + d + 1
+  have hD_pos : 0 < D := by dsimp [D]; nlinarith
+  refine ⟨c + D / Real.log 2, by positivity, fun x hx v hvx ↦ ?_⟩
+  have hlogx_ge : Real.log 2 ≤ Real.log x := Real.log_le_log (by norm_num) hx
+  have hnat_bound : abjMaxSummands k (by omega) v ≤ Nat.floor (c * Real.log x + D - 1) := by
+    rw [abjMaxSummands_def]; refine foldr_max_le_of_forall fun y hy ↦ ?_
+    rw [List.mem_map] at hy; obtain ⟨w, hw, rfl⟩ := hy
+    by_cases hw0 : w = 0
+    · subst hw0
+      have := srSummandCount_le_maxKbonacciIndex (by omega : 2 ≤ k) (0 : Fin (k - 1) → ℤ)
+      rw [maxKbonacciIndex_zero] at this; omega
+    · refine Nat.le_floor ?_
+      have h1 : (srSummandCount k (by omega) w : ℝ) ≤ (largeStepsBound k (by omega) w : ℝ) := by
+        exact_mod_cast le_trans (srSummandCount_le_maxKbonacciIndex (by omega) w)
+          (maxKbonacciIndex_le_largeStepsBound (by omega) hw0)
+      have h2 := hlog_euc w hw0
+      have h3 : vecEuclidNorm w ≤ 2 * √((k - 1 : ℕ) : ℝ) * x := by
+        have hw_inf := vecInfNorm_le_two_mul_of_mem_abjPath (by omega) hw
+        have hwe := vecEuclidNorm_le_sqrt_mul_vecInfNorm w; nlinarith
+      have hlog_w : Real.log (vecEuclidNorm w) ≤
+          Real.log (2 * √((k - 1 : ℕ) : ℝ)) + Real.log x := by
+        rw [← Real.log_mul (by linarith) (by linarith)]
+        exact Real.log_le_log (vecEuclidNorm_pos_iff.mpr hw0) h3
+      dsimp [D]; nlinarith
+  have hnn : 0 ≤ c * Real.log x + D - 1 := by dsimp [D]; nlinarith
+  have hcast : (abjMaxSummands k (by omega) v : ℝ) ≤ (Nat.floor (c * Real.log x + D - 1) : ℝ) :=
+    by exact_mod_cast hnat_bound
+  have hD_le := le_div_log2_mul_log hD_pos.le hx
+  linarith [Nat.floor_le hnn]
+
 /-- Fixed-`k` complexity of the Anderson–Bicknell-Johnson recursive algorithm: assuming
 `LargeStepsLogBoundConjecture k`, `abjAlgSteps k` over `{v ≠ 0 | ‖v‖_∞ ≤ x}` is `O(x log x)`. -/
 theorem abjAlgSteps_sup_isBigO_inf_mul_log_of_conjecture {k : ℕ} (hk : 3 ≤ k)
@@ -991,55 +943,24 @@ theorem abjAlgSteps_sup_isBigO_inf_mul_log_of_conjecture {k : ℕ} (hk : 3 ≤ k
       (fun x : ℝ ↦ sSup {(abjAlgSteps k (by omega) v : ℝ) | v ∈
         {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}})
       (fun x : ℝ ↦ x * Real.log x) := by
-  obtain ⟨c, hc, d, hd, hlog_euc⟩ := (largeStepsLogBoundConjecture_def k).mp hconj hk
-  have hsq : (1 : ℝ) ≤ √((k - 1 : ℕ) : ℝ) := one_le_sqrt_sub_one (by omega)
-  have hkm : (0 : ℝ) < ((k - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < k - 1)
+  obtain ⟨A, hA, hmax_le⟩ := exists_abjMaxSummands_add_one_le_of_conjecture hk hconj
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  have hlog2sq : 0 ≤ Real.log (2 * √((k - 1 : ℕ) : ℝ)) := Real.log_nonneg (by linarith)
-  let D : ℝ := c * Real.log (2 * √((k - 1 : ℕ) : ℝ)) + d + 1
-  have hD_pos : 0 < D := by dsimp [D]; nlinarith
-  let K : ℝ := (k : ℝ) * ((k - 1 : ℕ) : ℝ) ^ 2 * (c + D / Real.log 2)
-  refine sSup_shell_isBigO (abjAlgSteps k (by omega)) vecInfNorm (· ≠ 0)
-    (fun x ↦ x * Real.log x) (unit_vec_inf_witness (by omega)) (C := K)
-    (by dsimp [K]; positivity) (by norm_num : (1 : ℝ) ≤ 2)
+  let K : ℝ := (k : ℝ) * ((k - 1 : ℕ) : ℝ) ^ 2 * A
+  have hk_pos : (0 : ℝ) < k := by exact_mod_cast (by omega : 0 < k)
+  have hk1_pos : (0 : ℝ) < ((k - 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 0 < k - 1)
+  refine sSup_shell_isBigO (abjAlgSteps k (by omega)) vecInfNorm (· ≠ 0) (fun x ↦ x * Real.log x)
+    (unit_vec_inf_witness (by omega)) (C := K) (by dsimp [K]; positivity) (by norm_num)
     (fun x hx ↦ mul_pos (by linarith) (lt_of_lt_of_le hlog2_pos (Real.log_le_log (by norm_num) hx)))
     (fun x hx v _ hvx ↦ ?_)
-  have hlogx_ge : Real.log 2 ≤ Real.log x := Real.log_le_log (by norm_num) hx
-  have hmax_le : (abjMaxSummands k (by omega) v : ℝ) + 1 ≤ c * Real.log x + D := by
-    have hnat_bound : abjMaxSummands k (by omega) v ≤ Nat.floor (c * Real.log x + D - 1) := by
-      rw [abjMaxSummands_def]
-      refine foldr_max_le_of_forall fun y hy ↦ ?_
-      rw [List.mem_map] at hy; obtain ⟨w, hw, rfl⟩ := hy
-      by_cases hw0 : w = 0
-      · subst hw0
-        have := srSummandCount_le_maxKbonacciIndex (by omega : 2 ≤ k) (0 : Fin (k - 1) → ℤ)
-        rw [maxKbonacciIndex_zero] at this; omega
-      · refine Nat.le_floor ?_
-        have h1 : (srSummandCount k (by omega) w : ℝ) ≤ (largeStepsBound k (by omega) w : ℝ) := by
-          exact_mod_cast le_trans (srSummandCount_le_maxKbonacciIndex (by omega) w)
-            (maxKbonacciIndex_le_largeStepsBound (by omega) hw0)
-        have h2 := hlog_euc w hw0
-        have h3 : vecEuclidNorm w ≤ 2 * √((k - 1 : ℕ) : ℝ) * x := by
-          have hw_inf := vecInfNorm_le_two_mul_of_mem_abjPath (by omega) hw
-          have hwe := vecEuclidNorm_le_sqrt_mul_vecInfNorm w; nlinarith
-        have hlog_w : Real.log (vecEuclidNorm w) ≤
-            Real.log (2 * √((k - 1 : ℕ) : ℝ)) + Real.log x := by
-          rw [← Real.log_mul (by linarith) (by linarith)]
-          exact Real.log_le_log (vecEuclidNorm_pos_iff.mpr hw0) h3
-        dsimp [D]; nlinarith
-    have hnn : 0 ≤ c * Real.log x + D - 1 := by dsimp [D]; nlinarith
-    have hcast : (abjMaxSummands k (by omega) v : ℝ) ≤
-        (Nat.floor (c * Real.log x + D - 1) : ℝ) := by exact_mod_cast hnat_bound
-    linarith [Nat.floor_le hnn]
-  have hD_le := le_div_log2_mul_log hD_pos.le hx
+  have hlogx_nn : 0 ≤ Real.log x := le_trans hlog2_pos.le (Real.log_le_log (by norm_num) hx)
   have hL1 : vecL1Norm v ≤ ((k - 1 : ℕ) : ℝ) * x :=
     le_trans (vecL1Norm_le_mul_vecInfNorm v) (mul_le_mul_of_nonneg_left hvx (Nat.cast_nonneg _))
   have hstep := abjAlgSteps_le (by omega : 2 ≤ k) v
   have hprod : ((abjMaxSummands k (by omega) v : ℝ) + 1) * vecL1Norm v ≤
-      ((c + D / Real.log 2) * Real.log x) * (((k - 1 : ℕ) : ℝ) * x) :=
-    mul_le_mul (by linarith) hL1 (vecL1Norm_nonneg v) (by nlinarith)
-  have hmul :=
-    mul_le_mul_of_nonneg_left hprod (by positivity : (0 : ℝ) ≤ (k : ℝ) * ((k - 1 : ℕ) : ℝ))
+      (A * Real.log x) * (((k - 1 : ℕ) : ℝ) * x) :=
+    mul_le_mul (hmax_le x hx v hvx) hL1 (vecL1Norm_nonneg v) (mul_nonneg hA.le hlogx_nn)
+  have hmul := mul_le_mul_of_nonneg_left hprod
+    (by positivity : (0 : ℝ) ≤ (k : ℝ) * ((k - 1 : ℕ) : ℝ))
   dsimp [K]; linarith
 
 /-- Unconditional `O(‖v‖_∞ log ‖v‖_∞)` complexity bound for the Anderson–Bicknell-Johnson
@@ -1051,7 +972,7 @@ theorem abjAlgSteps_sup_isBigO_inf_mul_log_k3 :
       (fun x : ℝ ↦ x * Real.log x) :=
   abjAlgSteps_sup_isBigO_inf_mul_log_of_conjecture (by decide) largeStepsLogBoundConjecture_three
 
-/-! ### Section 6: Proposition 2.5 (`\label{prop:complexity-small-steps}`) — Small Steps -/
+/-! ### Section 6: Proposition 2.5 — Small Steps -/
 
 /-- Dot-product magnitude bound: for `k ≥ 2` and `n ≥ 2`,
 `|v · (x_{n-1}, …, x_{n-(k-1)})| ≤ ‖v‖_∞ · x_n`. -/
@@ -1063,8 +984,7 @@ theorem abs_kbonacciDot_le_vecInfNorm_mul_kbonacci {k : ℕ} (hk : 2 ≤ k) {n :
       |(v r : ℝ) * (kbonacci k (n - 1 - r.1) : ℝ)| ≤
         vecInfNorm v * (kbonacci k (n - 1 - r.1) : ℝ) := fun r ↦ by
     have hnn : 0 ≤ (kbonacci k (n - 1 - r.1) : ℝ) := by exact_mod_cast kbonacci_nonneg hk (by omega)
-    rw [abs_mul, abs_of_nonneg hnn]
-    exact mul_le_mul_of_nonneg_right (abs_le_vecInfNorm v r) hnn
+    rw [abs_mul, abs_of_nonneg hnn]; exact mul_le_mul_of_nonneg_right (abs_le_vecInfNorm v r) hnn
   have hsum_k : ∑ r : Fin (k - 1), (kbonacci k (n - 1 - r.1) : ℝ) ≤ (kbonacci k n : ℝ) := by
     suffices h : ∑ r : Fin (k - 1), kbonacci k (n - 1 - r.1) ≤ kbonacci k n by exact_mod_cast h
     rw [kbonacci_recurrence (by omega) n]
@@ -1078,8 +998,7 @@ theorem abs_kbonacciDot_le_vecInfNorm_mul_kbonacci {k : ℕ} (hk : 2 ≤ k) {n :
     rw [hbij]
     exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.Icc_subset_Icc_right (by omega))
       fun i hi _ ↦ kbonacci_nonneg hk (by rw [Finset.mem_Icc] at hi; omega)
-  calc
-    |∑ r : Fin (k - 1), ((v r * kbonacci k (n - 1 - r.1) : ℤ) : ℝ)|
+  calc |∑ r : Fin (k - 1), ((v r * kbonacci k (n - 1 - r.1) : ℤ) : ℝ)|
       ≤ ∑ r : Fin (k - 1), |(v r : ℝ) * (kbonacci k (n - 1 - r.1) : ℝ)| := by
         simpa only [Int.cast_mul] using Finset.abs_sum_le_sum_abs
           (fun r : Fin (k - 1) ↦ (v r : ℝ) * (kbonacci k (n - 1 - r.1) : ℝ)) Finset.univ
@@ -1095,11 +1014,9 @@ theorem natAbs_kbonacciDot_div_kbonacciNat_le {k n : ℕ} (hk : 2 ≤ k) (hn : 2
   have hpos : (0 : ℝ) < (kbonacciNat k n : ℝ) := by exact_mod_cast kbonacciNat_pos hk (by omega)
   have hdiv_le : (((kbonacciDot k n v).natAbs / kbonacciNat k n : ℕ) : ℝ) ≤
       ((kbonacciDot k n v).natAbs : ℝ) / (kbonacciNat k n : ℝ) := by
-    rw [le_div_iff₀ hpos]
-    exact_mod_cast Nat.div_mul_le_self (kbonacciDot k n v).natAbs (kbonacciNat k n)
+    rw [le_div_iff₀ hpos]; exact_mod_cast Nat.div_mul_le_self _ (kbonacciNat k n)
   have hkn : (kbonacciNat k n : ℝ) = (kbonacci k n : ℝ) := by exact_mod_cast kbonacciNat_cast_int hk
-  refine le_trans hdiv_le ?_
-  rw [div_le_iff₀ hpos, natAbs_cast_real, hkn]
+  refine le_trans hdiv_le ?_; rw [div_le_iff₀ hpos, natAbs_cast_real, hkn]
   exact abs_kbonacciDot_le_vecInfNorm_mul_kbonacci hk (by omega) v
 
 /-- Operations in step (i) of the Small Steps algorithm: computing `j_{ssb}` (`O(k)` ops). -/
@@ -1128,8 +1045,7 @@ theorem vecGreedyOps_le {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) (j : 
     (vecGreedyOps k v j : ℝ) ≤ ((k : ℝ) + 2) * (j : ℝ) + 3 * (k : ℝ) + vecInfNorm v + 1 := by
   rw [vecGreedyOps_def, vecGreedyProjectionOps_def]
   have hdiv := natAbs_kbonacciDot_div_kbonacciNat_le hk (n := j + 2) (by omega) v
-  rw [show (((j + 2 : ℕ) : ℤ)) = (j : ℤ) + 2 by push_cast; ring] at hdiv
-  push_cast; linarith
+  rw [show (((j + 2 : ℕ) : ℤ)) = (j : ℤ) + 2 by push_cast; ring] at hdiv; push_cast; linarith
 
 /-- Total operation count of the Small Steps algorithm. -/
 def smallStepsAlgSteps (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) : ℕ :=
@@ -1162,16 +1078,15 @@ theorem smallStepsAlgSteps_le_mul_cube_vecInfNorm :
 /-- Fixed-`k` Big-`O` time complexity of the Small Steps algorithm: worst-case
 `smallStepsAlgSteps` over `{v ≠ 0 | ‖v‖_∞ ≤ x}` is `O(x)`. -/
 theorem smallStepsAlgSteps_sup_isBigO_id {k : ℕ} (hk : 2 ≤ k) :
-    IsBigOReal
-      (fun x : ℝ ↦ sSup {(smallStepsAlgSteps k hk v : ℝ) | v ∈
-        {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) id := by
+    IsBigOReal (fun x : ℝ ↦ sSup {(smallStepsAlgSteps k hk v : ℝ) | v ∈
+      {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) id := by
   obtain ⟨C, hC, hb⟩ := smallStepsAlgSteps_le_mul_cube_vecInfNorm
   refine sSup_shell_isBigO (smallStepsAlgSteps k hk) vecInfNorm (· ≠ 0) id
     (unit_vec_inf_witness hk) (C := C * (k : ℝ) ^ 3) (by positivity) le_rfl
     (fun x hx ↦ by dsimp [id]; linarith) (fun x _ v hv hvx ↦ ?_)
   exact le_trans (hb k hk v hv) (mul_le_mul_of_nonneg_left hvx (by positivity))
 
-/-! ### Section 7: Proposition 2.8 (`\label{prop:complexity-large-steps}`) & Section 2.4 -/
+/-! ### Section 7: Proposition 2.8 & Section 2.4 -/
 
 /-- Set of negative `k`-bonacci vector indices `n ≥ 1` satisfying `‖X_{-n}‖₂ ≤ 2 ‖v‖₂` in the
 Large Steps precomputation table. -/
@@ -1208,9 +1123,8 @@ def largeStepsBoundComputeOps (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ)
     largeStepsIterCount k hk v * (k * largeStepsTableSize k v + 2 * k)
 
 theorem largeStepsBoundComputeOps_def (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
-    largeStepsBoundComputeOps k hk v =
-      k * largeStepsMaxTableIndex k v +
-        largeStepsIterCount k hk v * (k * largeStepsTableSize k v + 2 * k) := by rfl
+    largeStepsBoundComputeOps k hk v = k * largeStepsMaxTableIndex k v +
+      largeStepsIterCount k hk v * (k * largeStepsTableSize k v + 2 * k) := by rfl
 
 /-- Total operation count of the Large Steps algorithm (`main.tex` Appendix A, steps (i)–(iii)). -/
 def largeStepsAlgSteps (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) : ℕ :=
@@ -1221,9 +1135,8 @@ theorem largeStepsAlgSteps_def (k : ℕ) (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ
       largeStepsBoundComputeOps k hk v + vecGreedyOps k v (largeStepsBound k hk v) := by rfl
 
 private theorem largeStepsBoundComputeOps_cast_eq {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
-    (largeStepsBoundComputeOps k hk v : ℝ) =
-      (k : ℝ) * ((largeStepsMaxTableIndex k v : ℝ) +
-        (largeStepsIterCount k hk v : ℝ) * ((largeStepsTableSize k v : ℝ) + 2)) := by
+    (largeStepsBoundComputeOps k hk v : ℝ) = (k : ℝ) * ((largeStepsMaxTableIndex k v : ℝ) +
+      (largeStepsIterCount k hk v : ℝ) * ((largeStepsTableSize k v : ℝ) + 2)) := by
   rw [largeStepsBoundComputeOps_def]; push_cast; ring
 
 /-- Key structural lower bound: for every `k ≥ 2` and `n ≥ 1`, `n = J(X_{-n}) ≤ j_{lsb}(X_{-n})`. -/
@@ -1234,8 +1147,8 @@ theorem le_largeStepsBound_kbonacciVec_neg {k n : ℕ} (hk : 2 ≤ k) (hn : 1 �
   have hle := maxKbonacciIndex_le_largeStepsBound hk hne
   rwa [maxKbonacciIndex_kbonacciVec_neg hk hn] at hle
 
-theorem largeStepsIterCount_le_largeStepsBound_add_one {k : ℕ} (hk : 2 ≤ k)
-    (v : Fin (k - 1) → ℤ) : largeStepsIterCount k hk v ≤ largeStepsBound k hk v + 1 := by
+theorem largeStepsIterCount_le_largeStepsBound_add_one {k : ℕ} (hk : 2 ≤ k) (v : Fin (k - 1) → ℤ) :
+    largeStepsIterCount k hk v ≤ largeStepsBound k hk v + 1 := by
   rw [largeStepsIterCount_def, largeStepsBound_def]
   have h1 : (largeStepsDecomp k hk v).length - 1 ≤
       k * ((largeStepsDecomp k hk v).length - 1) := Nat.le_mul_of_pos_left _ (by omega)
@@ -1249,8 +1162,7 @@ private theorem exists_largeStepsBound_le_log_inf_of_conjecture {k : ℕ} (hk : 
   have hsq : (1 : ℝ) ≤ √((k - 1 : ℕ) : ℝ) := one_le_sqrt_sub_one (by omega)
   let d' : ℝ := c * Real.log (√((k - 1 : ℕ) : ℝ)) + d
   refine ⟨c, hc, d', by dsimp [d']; nlinarith [Real.log_nonneg hsq], fun v hv ↦ ?_⟩
-  have h1 := hlog v hv
-  have h2 := log_vecEuclidNorm_le_sqrt (by omega : 2 ≤ k) hv
+  have h1 := hlog v hv; have h2 := log_vecEuclidNorm_le_sqrt (by omega : 2 ≤ k) hv
   dsimp [d']; nlinarith
 
 /-- Under `LargeStepsLogBoundConjecture k`, every index `n` in `largeStepsTableSet k v` is
@@ -1287,11 +1199,8 @@ theorem largeStepsTableSize_le_maxTableIndex {k : ℕ} {v : Fin (k - 1) → ℤ}
   let M := sSup (largeStepsTableSet k v)
   have hsub : largeStepsTableSet k v ⊆ (Finset.Icc 1 M : Set ℕ) := fun n hn ↦ by
     rw [Finset.mem_coe, Finset.mem_Icc]; exact ⟨hn.1, le_csSup hbdd hn⟩
-  calc
-    (largeStepsTableSet k v).ncard ≤ ((Finset.Icc 1 M : Finset ℕ) : Set ℕ).ncard :=
-      Set.ncard_le_ncard hsub (Finset.finite_toSet _)
-    _ = (Finset.Icc 1 M).card := Set.ncard_coe_finset _
-    _ = M := by simp
+  exact (Set.ncard_le_ncard hsub (Finset.finite_toSet _)).trans_eq
+    (by rw [Set.ncard_coe_finset]; simp [M])
 
 theorem exists_largeStepsTable_bounds_of_conjecture {k : ℕ} (hk : 3 ≤ k)
     (hconj : LargeStepsLogBoundConjecture k) :
@@ -1308,19 +1217,17 @@ theorem exists_largeStepsTable_bounds_of_conjecture {k : ℕ} (hk : 3 ≤ k)
   rw [largeStepsMaxTableIndex_def]
   rcases (largeStepsTableSet k v).eq_empty_or_nonempty with hemp | hne
   · rw [hemp, csSup_empty]; simpa using hnn
-  · have hle : sSup (largeStepsTableSet k v) ≤ Nat.floor (c * Real.log (vecInfNorm v) + d) :=
-      csSup_le hne fun n hn ↦ Nat.le_floor (hmem v hv n hn)
-    exact le_trans (by exact_mod_cast hle) (Nat.floor_le hnn)
+  · exact le_trans (by exact_mod_cast csSup_le hne fun n hn ↦ Nat.le_floor (hmem v hv n hn))
+      (Nat.floor_le hnn)
 
-private theorem exists_largeStepsBoundComputeOps_small_bound {k : ℕ} (hk : 3 ≤ k)
+theorem exists_largeStepsBoundComputeOps_small_bound {k : ℕ} (hk : 3 ≤ k)
     (hconj : LargeStepsLogBoundConjecture k) :
     ∃ M₀ > 0, ∀ v : Fin (k - 1) → ℤ, v ≠ 0 → vecInfNorm v ≤ 2 →
       (largeStepsBoundComputeOps k (by omega) v : ℝ) ≤ M₀ := by
   obtain ⟨c₁, hc₁, d₁, hd₁, hjb⟩ := exists_largeStepsBound_le_log_inf_of_conjecture hk hconj
   obtain ⟨c₂, hc₂, d₂, hd₂, htab⟩ := exists_largeStepsTable_bounds_of_conjecture hk hconj
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  let B₁ : ℝ := c₁ * Real.log 2 + d₁ + 1
-  let B₂ : ℝ := c₂ * Real.log 2 + d₂ + 2
+  let B₁ : ℝ := c₁ * Real.log 2 + d₁ + 1; let B₂ : ℝ := c₂ * Real.log 2 + d₂ + 2
   have hB₁ : 0 < B₁ := by dsimp [B₁]; nlinarith
   have hB₂ : 0 < B₂ := by dsimp [B₂]; nlinarith
   refine ⟨(k : ℝ) * (B₂ + B₁ * B₂), by positivity, fun v hv hv2 ↦ ?_⟩
@@ -1346,8 +1253,7 @@ theorem exists_largeStepsBoundComputeOps_le_log_sq_of_conjecture {k : ℕ} (hk :
   obtain ⟨c₁, hc₁, d₁, hd₁, hjb⟩ := exists_largeStepsBound_le_log_inf_of_conjecture hk hconj
   obtain ⟨c₂, hc₂, d₂, hd₂, htab⟩ := exists_largeStepsTable_bounds_of_conjecture hk hconj
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  let A₁ : ℝ := c₁ + (d₁ + 1) / Real.log 2
-  let A₂ : ℝ := c₂ + (d₂ + 2) / Real.log 2
+  let A₁ : ℝ := c₁ + (d₁ + 1) / Real.log 2; let A₂ : ℝ := c₂ + (d₂ + 2) / Real.log 2
   have hA₁ : 0 < A₁ := by dsimp [A₁]; positivity
   have hA₂ : 0 < A₂ := by dsimp [A₂]; positivity
   let C : ℝ := (k : ℝ) * (A₂ / Real.log 2 + A₁ * A₂)
@@ -1379,52 +1285,54 @@ theorem exists_largeStepsBoundComputeOps_le_log_sq_of_conjecture {k : ℕ} (hk :
       (A₂ / Real.log 2 + A₁ * A₂) * (Real.log (vecInfNorm v)) ^ 2) (Nat.cast_nonneg k)
   dsimp [C]; linarith
 
-/-- Assuming `LargeStepsLogBoundConjecture k`, worst-case `largeStepsBoundComputeOps` over
-`{v ≠ 0 | ‖v‖_∞ ≤ x}` is `O((log x)²)`. -/
-theorem largeStepsBoundComputeOps_sup_isBigO_log_sq_of_conjecture {k : ℕ} (hk : 3 ≤ k)
-    (hconj : LargeStepsLogBoundConjecture k) :
-    IsBigOReal
-      (fun x : ℝ ↦ sSup {(largeStepsBoundComputeOps k (by omega) v : ℝ) | v ∈
-        {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}})
-      (fun x : ℝ ↦ (Real.log x) ^ 2) := by
-  obtain ⟨C, hC, h2⟩ := exists_largeStepsBoundComputeOps_le_log_sq_of_conjecture hk hconj
-  obtain ⟨M₀, hM₀, hsmall⟩ := exists_largeStepsBoundComputeOps_small_bound hk hconj
+theorem sSup_shell_log_sq_isBigO {k : ℕ} (hk : 3 ≤ k) (f : (Fin (k - 1) → ℤ) → ℕ)
+    {C M₀ : ℝ} (hC : 0 < C) (hM₀ : 0 < M₀)
+    (h2 : ∀ v : Fin (k - 1) → ℤ, 2 ≤ vecInfNorm v →
+      (f v : ℝ) ≤ C * (Real.log (vecInfNorm v)) ^ 2)
+    (hsmall : ∀ v : Fin (k - 1) → ℤ, v ≠ 0 → vecInfNorm v ≤ 2 → (f v : ℝ) ≤ M₀) :
+    IsBigOReal (fun x : ℝ ↦ sSup {(f v : ℝ) | v ∈
+      {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) (fun x : ℝ ↦ (Real.log x) ^ 2) := by
   have hlog2 : 0 < Real.log 2 := Real.log_pos (by norm_num)
-  let C' : ℝ := max C (M₀ / (Real.log 2) ^ 2)
-  refine sSup_shell_isBigO (largeStepsBoundComputeOps k (by omega)) vecInfNorm (· ≠ 0)
-    (fun x ↦ (Real.log x) ^ 2) (unit_vec_inf_witness (by omega))
-    (C := C') (lt_of_lt_of_le hC (le_max_left _ _)) (by norm_num : (1 : ℝ) ≤ 2)
+  refine sSup_shell_isBigO f vecInfNorm (· ≠ 0) (fun x ↦ (Real.log x) ^ 2)
+    (unit_vec_inf_witness (by omega)) (C := max C (M₀ / (Real.log 2) ^ 2))
+    (lt_of_lt_of_le hC (le_max_left _ _)) (by norm_num : (1 : ℝ) ≤ 2)
     (fun x hx ↦ sq_pos_of_pos (lt_of_lt_of_le hlog2 (Real.log_le_log (by norm_num) hx)))
     (fun x hx v hv hvx ↦ ?_)
   by_cases hv2 : 2 ≤ vecInfNorm v
-  · have hsq : (Real.log (vecInfNorm v)) ^ 2 ≤ (Real.log x) ^ 2 :=
-      pow_le_pow_left₀ (Real.log_nonneg (by linarith)) (Real.log_le_log (by linarith) hvx) 2
+  · have hsq := pow_le_pow_left₀ (Real.log_nonneg (by linarith))
+      (Real.log_le_log (by linarith) hvx) 2
     exact le_trans (h2 v hv2) (mul_le_mul (le_max_left _ _) hsq (sq_nonneg _)
       (le_trans hC.le (le_max_left _ _)))
-  · have hsq_ge : (Real.log 2) ^ 2 ≤ (Real.log x) ^ 2 :=
-      pow_le_pow_left₀ hlog2.le (Real.log_le_log (by norm_num) hx) 2
+  · have hsq_ge := pow_le_pow_left₀ hlog2.le (Real.log_le_log (by norm_num) hx) 2
     have hM0_le : M₀ ≤ (M₀ / (Real.log 2) ^ 2) * (Real.log x) ^ 2 := by
       rw [div_mul_eq_mul_div, le_div_iff₀ (sq_pos_of_pos hlog2)]
       exact mul_le_mul_of_nonneg_left hsq_ge hM₀.le
     exact le_trans (hsmall v hv (le_of_not_ge hv2))
       (le_trans hM0_le (mul_le_mul_of_nonneg_right (le_max_right _ _) (sq_nonneg _)))
 
+/-- Assuming `LargeStepsLogBoundConjecture k`, worst-case `largeStepsBoundComputeOps` over
+`{v ≠ 0 | ‖v‖_∞ ≤ x}` is `O((log x)²)`. -/
+theorem largeStepsBoundComputeOps_sup_isBigO_log_sq_of_conjecture {k : ℕ} (hk : 3 ≤ k)
+    (hconj : LargeStepsLogBoundConjecture k) :
+    IsBigOReal (fun x : ℝ ↦ sSup {(largeStepsBoundComputeOps k (by omega) v : ℝ) | v ∈
+      {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) (fun x : ℝ ↦ (Real.log x) ^ 2) := by
+  obtain ⟨C, hC, h2⟩ := exists_largeStepsBoundComputeOps_le_log_sq_of_conjecture hk hconj
+  obtain ⟨M₀, hM₀, hsmall⟩ := exists_largeStepsBoundComputeOps_small_bound hk hconj
+  exact sSup_shell_log_sq_isBigO hk _ hC hM₀ h2 hsmall
+
 /-- Unconditional `O((log ‖v‖_∞)²)` bound on computing `j_{lsb}` for `k = 3`. -/
 theorem largeStepsBoundComputeOps_sup_isBigO_log_sq_k3 :
-    IsBigOReal
-      (fun x : ℝ ↦ sSup {(largeStepsBoundComputeOps 3 (by decide) v : ℝ) | v ∈
-        {u : Fin 2 → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}})
-      (fun x : ℝ ↦ (Real.log x) ^ 2) :=
+    IsBigOReal (fun x : ℝ ↦ sSup {(largeStepsBoundComputeOps 3 (by decide) v : ℝ) | v ∈
+      {u : Fin 2 → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) (fun x : ℝ ↦ (Real.log x) ^ 2) :=
   largeStepsBoundComputeOps_sup_isBigO_log_sq_of_conjecture (by decide)
     largeStepsLogBoundConjecture_three
 
 private theorem log_sq_le_four_mul {x : ℝ} (hx : 1 ≤ x) : (Real.log x) ^ 2 ≤ 4 * x := by
   have hx_pos : 0 < x := by linarith
-  have h1 : Real.log (√x) ≤ √x := by
-    linarith [Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hx_pos)]
+  have h1 : Real.log (√x) ≤ √x :=
+    by linarith [Real.log_le_sub_one_of_pos (Real.sqrt_pos.mpr hx_pos)]
   have h2 : Real.log x = 2 * Real.log (√x) := by rw [Real.log_sqrt hx_pos.le]; ring
-  have h3 : (Real.log x) ^ 2 ≤ (2 * √x) ^ 2 :=
-    pow_le_pow_left₀ (Real.log_nonneg hx) (by linarith) 2
+  have h3 : (Real.log x) ^ 2 ≤ (2 * √x) ^ 2 := pow_le_pow_left₀ (Real.log_nonneg hx) (by linarith) 2
   nlinarith [Real.sq_sqrt hx_pos.le]
 
 /-- Conditional linear time-complexity bound for the Large Steps algorithm: for any fixed `k ≥ 3`
@@ -1446,8 +1354,7 @@ theorem exists_largeStepsAlgSteps_le_vecInfNorm_of_conjecture {k : ℕ} (hk : 3 
       nlinarith
     · have := hsmall v hv (le_of_not_ge hv2); have := le_max_right (4 * C₁) M₀; nlinarith
   have hj_le : (largeStepsBound k (by omega) v : ℝ) ≤ (c₁ + d₁) * vecInfNorm v := by
-    have := hjb v hv
-    have := Real.log_le_sub_one_of_pos (by linarith : 0 < vecInfNorm v); nlinarith
+    have := hjb v hv; have := Real.log_le_sub_one_of_pos (by linarith : 0 < vecInfNorm v); nlinarith
   have hgreedy := vecGreedyOps_le (by omega : 2 ≤ k) v (largeStepsBound k (by omega) v)
   rw [largeStepsAlgSteps_def, Nat.cast_add]; dsimp [C]; nlinarith
 
@@ -1456,17 +1363,14 @@ theorem exists_largeStepsAlgSteps_le_vecInfNorm_of_conjecture {k : ℕ} (hk : 3 
 `O(x)`. -/
 theorem largeStepsAlgSteps_sup_isBigO_id_of_conjecture {k : ℕ} (hk : 3 ≤ k)
     (hconj : LargeStepsLogBoundConjecture k) :
-    IsBigOReal
-      (fun x : ℝ ↦ sSup {(largeStepsAlgSteps k (by omega) v : ℝ) | v ∈
-        {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) id := by
+    IsBigOReal (fun x : ℝ ↦ sSup {(largeStepsAlgSteps k (by omega) v : ℝ) | v ∈
+      {u : Fin (k - 1) → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) id := by
   obtain ⟨C, hC, hb⟩ := exists_largeStepsAlgSteps_le_vecInfNorm_of_conjecture hk hconj
   refine sSup_shell_isBigO (largeStepsAlgSteps k (by omega)) vecInfNorm (· ≠ 0) id
     (unit_vec_inf_witness (by omega)) hC le_rfl (fun x hx ↦ by dsimp [id]; linarith)
-    (fun x _ v hv hvx ↦ ?_)
-  exact le_trans (hb v hv) (mul_le_mul_of_nonneg_left hvx hC.le)
+    (fun x _ v hv hvx ↦ le_trans (hb v hv) (mul_le_mul_of_nonneg_left hvx hC.le))
 
-/-- Unconditional pointwise linear time-complexity bound for the Large Steps algorithm at
-`k = 3`. -/
+/-- Unconditional pointwise linear time bound for the Large Steps algorithm at `k = 3`. -/
 theorem exists_largeStepsAlgSteps_le_vecInfNorm_k3 :
     ∃ C > 0, ∀ v : Fin 2 → ℤ, v ≠ 0 →
       (largeStepsAlgSteps 3 (by decide) v : ℝ) ≤ C * vecInfNorm v :=
@@ -1476,9 +1380,8 @@ theorem exists_largeStepsAlgSteps_le_vecInfNorm_k3 :
 /-- Unconditional Big-`O` linear time complexity for the Large Steps algorithm at `k = 3`: worst-
 case `largeStepsAlgSteps` over `{v ≠ 0 | ‖v‖_∞ ≤ x}` is `O(x)`. -/
 theorem largeStepsAlgSteps_sup_isBigO_id_k3 :
-    IsBigOReal
-      (fun x : ℝ ↦ sSup {(largeStepsAlgSteps 3 (by decide) v : ℝ) | v ∈
-        {u : Fin 2 → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) id :=
+    IsBigOReal (fun x : ℝ ↦ sSup {(largeStepsAlgSteps 3 (by decide) v : ℝ) | v ∈
+      {u : Fin 2 → ℤ | u ≠ 0 ∧ vecInfNorm u ≤ x}}) id :=
   largeStepsAlgSteps_sup_isBigO_id_of_conjecture (by decide) largeStepsLogBoundConjecture_three
 
 end Papers.arxiv_2510_15923

@@ -13,7 +13,6 @@ module
 public import Papers.arxiv_2511_03708.LowerBound.RegretLowerBound
 
 import Mathlib.MeasureTheory.Integral.Prod
-import all Papers.arxiv_2511_03708.ProblemSetup
 
 /-!
 # General-`K` Lower-Bound Schedules and Fixed-Grid Determinism
@@ -39,9 +38,9 @@ fixed-grid determinism for general nonempty compact margin knowledge sets `K ⊆
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
-- Section 6.2 (`\label{thm:general-K-adaptive}`, lines 1899–1920): general-`K` schedule.
-- Section 6.2 (`\label{thm:general-K-fixed}`, lines 1923–1940): fixed-grid deterministic worst-case
+From `main.tex` (`arXiv:2511.03708v2`):
+- Section 6.2 (`Theorem 3`, lines 1899–1920): general-`K` schedule.
+- Section 6.2 (`Theorem 4`, lines 1923–1940): fixed-grid deterministic worst-case
   bad-batch level `iStar`.
 -/
 

@@ -1,5 +1,7 @@
 # Discrepancy And Fair Division For Non-Additive Valuations (`arXiv:2509.16802`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Max Dupre la Tour and Kaito Fujii,
 *Discrepancy And Fair Division For Non-Additive Valuations* (`arXiv:2509.16802`).
 All definitions and theorems are formalized under standard Lean axioms (`propext`,

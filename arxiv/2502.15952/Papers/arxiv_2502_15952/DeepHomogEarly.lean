@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 
 Unit-direction derivative identity, orthogonal-projection norm bound, and Stage-1 rescaled
 approximation between `gfSol (δ • w₀)` and `ncfSol w₀` up to finite NCF time `T₁` (used in
-Lemma `\label{init_align_Lhm}`) from Kumar & Haupt, `arXiv:2502.15952v1`.
+Lemma `\label{init_align_Lhm}`) from Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

@@ -50,10 +50,10 @@ symmetry `H = a₀ * σ₀(H) * c ^ (p - 1)` (`a₀ = ±1`):
 ## Source correspondence
 
 `apery.tex`:
-* Section 2, `\label{lem:extsigma}` (L422–430): involution criterion for `σ` on `𝔽_p(x, h^2)`.
-* Section 2, `\label{prop:Galh}` (L431–454): structure of `Gal(𝔽_p(x, h^2) / 𝔽_p(t))` and its
+* Section 2, Lemma 9 (L422–430): involution criterion for `σ` on `𝔽_p(x, h^2)`.
+* Section 2, Proposition 10 (L431–454): structure of `Gal(𝔽_p(x, h^2) / 𝔽_p(t))` and its
   involutions.
-* Section 2, `\label{thm:apery}` (L456–475) and Sections 3.1–3.2 (L497–547): reusable two-step
+* Section 2 (Theorem 1, L456–475) and Sections 3.1–3.2 (L497–547): reusable two-step
   tower arguments specialized in `Apery.lean`, `Domb.lean`, and `AlmkvistZudilin.lean`.
 
 ## Formalization notes

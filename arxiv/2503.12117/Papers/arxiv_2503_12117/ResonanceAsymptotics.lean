@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: William Cook, "The Resonance Bias
-   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v1),
+   Framework: Resonance, Structure, and Arithmetic in Quadrature Error", arXiv:2503.12117 (v3),
    https://arxiv.org/abs/2503.12117. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Fine Structure, Taylor Expansion, Totient Zeros, and $P \to \infty$ Asymptotics of $\chi_P$
 
 This module formalizes Section 4.6 of William Cook, *The Resonance Bias Framework: Resonance,
-Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
+Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v3`):
 
 1. **Smoothness and derivatives near integer resonances**: $C^\infty$ smoothness of $\chi_P$,
    vanishing first derivative $\chi_P'(k) = 0$, second derivative
@@ -50,7 +50,7 @@ Structure, and Arithmetic in Quadrature Error* (`arXiv:2503.12117v1`):
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2503.12117v1`, Section 4.6):
+* `main.tex` (`arXiv:2503.12117v3`, Section 4.6):
   * `\label{eq:taylor_near_resonance}`: `deriv_realResonance_int`,
     `deriv_deriv_realResonance_int`, `realResonance_taylor_near_int`.
   * Primitive zeros and Farey denominators: `primitiveRationalZeros`, `card_primitiveRationalZeros`,

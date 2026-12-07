@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nurbek Tastan, Stefanos Laskaridis, Martin
    Takac, Karthik Nandakumar, Samuel Horvath, "LoFT: Low-Rank Adaptation That Behaves Like Full
-   Fine-Tuning", arXiv:2505.21289 (v1), https://arxiv.org/abs/2505.21289. Original paper
+   Fine-Tuning", arXiv:2505.21289 (v2), https://arxiv.org/abs/2505.21289. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Tactic.NormNum
 
 This module formalizes the row-wise Khatri–Rao (face-splitting) product and the two Slyusar (1999)
 mixed-product identities used in Section 2.3 (eq. `eq:kronecker`, Remarks 4–5) of Tastan et al.,
-*"LoFT: Low-Rank Adaptation That Behaves Like Full Fine-Tuning"* (`arXiv:2505.21289v1`), built on
+*"LoFT: Low-Rank Adaptation That Behaves Like Full Fine-Tuning"* (`arXiv:2505.21289v2`), built on
 the canonical column-wise Khatri–Rao product `Matrix.khatriRao` and Kronecker mixed-product law
 `Matrix.kronecker_mul_khatriRao`.
 

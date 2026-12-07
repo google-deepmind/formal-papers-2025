@@ -1,10 +1,12 @@
-# Formalization of *Generalization Guarantees for Representation Learning via Data-Dependent Gaussian Mixture Priors* (`arXiv:2502.15540v1`)
+# Formalization of *Generalization Guarantees for Representation Learning via Data-Dependent Gaussian Mixture Priors* (`arXiv:2502.15540v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The following discrepancies were identified while formalizing compiled LaTeX claims from Milad
 Sefidgaran, Abdellatif Zaidi, and Piotr Krasnowski, *Generalization Guarantees for Representation
-Learning via Data-Dependent Gaussian Mixture Priors* (`arXiv:2502.15540v1`, `main.tex`).
+Learning via Data-Dependent Gaussian Mixture Priors* (`arXiv:2502.15540v2`, `main.tex`).
 In each case, an explicit counterexample on genuine continuous-feature or Gaussian-mixture spaces
 and a sharp amended theorem are proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
@@ -54,7 +56,7 @@ and a sharp amended theorem are proved under standard Lean axioms (`propext`, `C
 - **Title**: *Generalization Guarantees for Representation Learning via Data-Dependent Gaussian Mixture Priors*
 - **Author(s)**: Milad Sefidgaran, Abdellatif Zaidi, Piotr Krasnowski
 - **Copyright**: Copyright © 2025 Milad Sefidgaran, Abdellatif Zaidi, Piotr Krasnowski (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.15540 (`arXiv:2502.15540v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2502.15540 (`arXiv:2502.15540v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -62,13 +64,13 @@ and a sharp amended theorem are proved under standard Lean axioms (`propext`, `C
 ## Scope
 
 This formalization covers all compiled mathematical definitions, constructions, lemmas,
-propositions, theorems, and corollaries of `arXiv:2502.15540v1` (`main.tex`
+propositions, theorems, and corollaries of `arXiv:2502.15540v2` (`main.tex`
 and `defs.tex`, including the encoder–decoder Markov chain setup in Figure 1 `Fig/CRL.png`) under
 standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Experimental tables and
 training curves (`main.tex`, Section 5 and Appendix E) are empirical reports and carry no theorem
 statements.
 
-Where compiled statements in `arXiv:2502.15540v1` contain scaling, indexing, positivity, or
+Where compiled statements in `arXiv:2502.15540v2` contain scaling, indexing, positivity, or
 stationarity discrepancies—most notably the omitted bit-to-nat factor $2 / \ln 2$ in Theorems 1–2,
 Appendix A, and Propositions 1–2, the constant-normalizer EM surrogate vs. raw derivative in
 lossless and lossy Gaussian mixture updates, the split between independent and coupled lossy priors,

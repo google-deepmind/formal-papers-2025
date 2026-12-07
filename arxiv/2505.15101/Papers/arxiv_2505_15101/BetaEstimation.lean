@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Eray Can Elumar, Cem Tekin, Osman Yagan,
-   "Cost-aware LLM-based Online Dataset Annotation", arXiv:2505.15101 (v1),
-   https://arxiv.org/abs/2505.15101v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Cost-aware LLM-based Online Dataset Annotation", arXiv:2505.15101 (v2),
+   https://arxiv.org/abs/2505.15101v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Beta.Basic
 # Beta Shape Parameter Estimation and Bayesian Beta-Mixture Posterior
 
 This module formalizes the statistical estimation and Bayesian posterior inference procedures for
-Beta distributions developed in `arXiv:2505.15101v1`, verified under standard Lean axioms:
+Beta distributions developed in `arXiv:2505.15101v2`, verified under standard Lean axioms:
 
 1. **Maximum-Likelihood Score Equations**: Defines the finite-sample Beta log-likelihood
    `betaLogLikelihood`, equates it to the sum of log-densities of `ProbabilityTheory.betaPDFReal`
@@ -64,7 +64,7 @@ Beta distributions developed in `arXiv:2505.15101v1`, verified under standard Le
 
 ## Source correspondence
 
-* `arxiv.tex`, `arXiv:2505.15101v1`:
+* `arxiv.tex`, `arXiv:2505.15101v2`:
   - Section `sec:alg` (Bayesian Estimation of Label Correctness): `betaMixturePosterior`,
     `betaMixtureDenom_pos`, `betaMixturePosterior_mem_Icc`,
     `integral_betaMixturePosterior_eq_joint`.

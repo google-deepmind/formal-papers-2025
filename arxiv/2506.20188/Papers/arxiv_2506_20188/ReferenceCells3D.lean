@@ -51,7 +51,7 @@ and unifies all seven DefElement reference cell types via `CellType.toPolytopeCe
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -89,7 +89,7 @@ instance instFintypeTetrahedronEntity : Fintype TetrahedronEntity where
   complete e := by cases e <;> simp
 
 /-- Geometric subset of `Fin 3 → ℝ` for each sub-entity of the reference tetrahedron. -/
-def tetrahedronEntitySet : TetrahedronEntity → Set (Fin 3 → ℝ)
+@[expose] def tetrahedronEntitySet : TetrahedronEntity → Set (Fin 3 → ℝ)
   | .v0 => {x | x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v1 => {x | x 0 = 1 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v2 => {x | x 0 = 0 ∧ x 1 = 1 ∧ x 2 = 0}
@@ -107,14 +107,14 @@ def tetrahedronEntitySet : TetrahedronEntity → Set (Fin 3 → ℝ)
   | .vol0 => refTetrahedron
 
 /-- Topological dimension of each sub-entity of the reference tetrahedron. -/
-def tetrahedronEntityDim : TetrahedronEntity → ℕ
+@[expose] def tetrahedronEntityDim : TetrahedronEntity → ℕ
   | .v0 | .v1 | .v2 | .v3 => 0
   | .e0 | .e1 | .e2 | .e3 | .e4 | .e5 => 1
   | .f0 | .f1 | .f2 | .f3 => 2
   | .vol0 => 3
 
 /-- Closure sub-entity finset of each sub-entity of the reference tetrahedron. -/
-def tetrahedronClosureSet : TetrahedronEntity → Finset TetrahedronEntity
+@[expose] def tetrahedronClosureSet : TetrahedronEntity → Finset TetrahedronEntity
   | .v0 => {.v0}
   | .v1 => {.v1}
   | .v2 => {.v2}
@@ -148,7 +148,7 @@ private lemma tetrahedronClosureSet_sub (e e' : TetrahedronEntity)
 
 /-- The reference tetrahedron `{(x, y, z) | 0 ≤ x, 0 ≤ y, 0 ≤ z, x + y + z ≤ 1}` as a
 `PolytopeCell 3`. -/
-def tetrahedronCell : PolytopeCell 3 where
+@[expose] def tetrahedronCell : PolytopeCell 3 where
   refCell := refTetrahedron
   Entity := TetrahedronEntity
   entitySet := tetrahedronEntitySet
@@ -232,7 +232,7 @@ instance instFintypeHexahedronEntity : Fintype HexahedronEntity where
   complete e := by cases e <;> simp
 
 /-- Geometric subset of `Fin 3 → ℝ` for each sub-entity of the reference hexahedron. -/
-def hexahedronEntitySet : HexahedronEntity → Set (Fin 3 → ℝ)
+@[expose] def hexahedronEntitySet : HexahedronEntity → Set (Fin 3 → ℝ)
   | .v0 => {x | x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v1 => {x | x 0 = 1 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v2 => {x | x 0 = 0 ∧ x 1 = 1 ∧ x 2 = 0}
@@ -262,14 +262,14 @@ def hexahedronEntitySet : HexahedronEntity → Set (Fin 3 → ℝ)
   | .vol0 => refHexahedron
 
 /-- Topological dimension of each sub-entity of the reference hexahedron. -/
-def hexahedronEntityDim : HexahedronEntity → ℕ
+@[expose] def hexahedronEntityDim : HexahedronEntity → ℕ
   | .v0 | .v1 | .v2 | .v3 | .v4 | .v5 | .v6 | .v7 => 0
   | .e0 | .e1 | .e2 | .e3 | .e4 | .e5 | .e6 | .e7 | .e8 | .e9 | .e10 | .e11 => 1
   | .f0 | .f1 | .f2 | .f3 | .f4 | .f5 => 2
   | .vol0 => 3
 
 /-- Closure sub-entity finset of each sub-entity of the reference hexahedron. -/
-def hexahedronClosureSet : HexahedronEntity → Finset HexahedronEntity
+@[expose] def hexahedronClosureSet : HexahedronEntity → Finset HexahedronEntity
   | .v0 => {.v0}
   | .v1 => {.v1}
   | .v2 => {.v2}
@@ -316,7 +316,7 @@ private lemma hexahedronClosureSet_sub (e e' : HexahedronEntity)
     (repeat' (first | (rcases he' with rfl | he') | rcases he' with rfl)) <;> decide
 
 /-- The reference hexahedron `[0, 1]³` as a `PolytopeCell 3`. -/
-def hexahedronCell : PolytopeCell 3 where
+@[expose] def hexahedronCell : PolytopeCell 3 where
   refCell := refHexahedron
   Entity := HexahedronEntity
   entitySet := hexahedronEntitySet
@@ -395,7 +395,7 @@ instance instFintypePrismEntity : Fintype PrismEntity where
   complete e := by cases e <;> simp
 
 /-- Geometric subset of `Fin 3 → ℝ` for each sub-entity of the reference prism. -/
-def prismEntitySet : PrismEntity → Set (Fin 3 → ℝ)
+@[expose] def prismEntitySet : PrismEntity → Set (Fin 3 → ℝ)
   | .v0 => {x | x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v1 => {x | x 0 = 1 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v2 => {x | x 0 = 0 ∧ x 1 = 1 ∧ x 2 = 0}
@@ -419,14 +419,14 @@ def prismEntitySet : PrismEntity → Set (Fin 3 → ℝ)
   | .vol0 => refPrism
 
 /-- Topological dimension of each sub-entity of the reference prism. -/
-def prismEntityDim : PrismEntity → ℕ
+@[expose] def prismEntityDim : PrismEntity → ℕ
   | .v0 | .v1 | .v2 | .v3 | .v4 | .v5 => 0
   | .e0 | .e1 | .e2 | .e3 | .e4 | .e5 | .e6 | .e7 | .e8 => 1
   | .f0 | .f1 | .f2 | .f3 | .f4 => 2
   | .vol0 => 3
 
 /-- Closure sub-entity finset of each sub-entity of the reference prism. -/
-def prismClosureSet : PrismEntity → Finset PrismEntity
+@[expose] def prismClosureSet : PrismEntity → Finset PrismEntity
   | .v0 => {.v0}
   | .v1 => {.v1}
   | .v2 => {.v2}
@@ -467,7 +467,7 @@ private lemma prismClosureSet_sub (e e' : PrismEntity)
 
 /-- The reference triangular prism `{(x, y, z) | 0 ≤ x, 0 ≤ y, x + y ≤ 1, 0 ≤ z ≤ 1}` as a
 `PolytopeCell 3`. -/
-def prismCell : PolytopeCell 3 where
+@[expose] def prismCell : PolytopeCell 3 where
   refCell := refPrism
   Entity := PrismEntity
   entitySet := prismEntitySet
@@ -544,7 +544,7 @@ instance instFintypePyramidEntity : Fintype PyramidEntity where
   complete e := by cases e <;> simp
 
 /-- Geometric subset of `Fin 3 → ℝ` for each sub-entity of the reference pyramid. -/
-def pyramidEntitySet : PyramidEntity → Set (Fin 3 → ℝ)
+@[expose] def pyramidEntitySet : PyramidEntity → Set (Fin 3 → ℝ)
   | .v0 => {x | x 0 = 0 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v1 => {x | x 0 = 1 ∧ x 1 = 0 ∧ x 2 = 0}
   | .v2 => {x | x 0 = 0 ∧ x 1 = 1 ∧ x 2 = 0}
@@ -566,14 +566,14 @@ def pyramidEntitySet : PyramidEntity → Set (Fin 3 → ℝ)
   | .vol0 => refPyramid
 
 /-- Topological dimension of each sub-entity of the reference pyramid. -/
-def pyramidEntityDim : PyramidEntity → ℕ
+@[expose] def pyramidEntityDim : PyramidEntity → ℕ
   | .v0 | .v1 | .v2 | .v3 | .v4 => 0
   | .e0 | .e1 | .e2 | .e3 | .e4 | .e5 | .e6 | .e7 => 1
   | .f0 | .f1 | .f2 | .f3 | .f4 => 2
   | .vol0 => 3
 
 /-- Closure sub-entity finset of each sub-entity of the reference pyramid. -/
-def pyramidClosureSet : PyramidEntity → Finset PyramidEntity
+@[expose] def pyramidClosureSet : PyramidEntity → Finset PyramidEntity
   | .v0 => {.v0}
   | .v1 => {.v1}
   | .v2 => {.v2}
@@ -612,7 +612,7 @@ private lemma pyramidClosureSet_sub (e e' : PyramidEntity)
 
 /-- The reference square-based pyramid
 `{(x, y, z) | 0 ≤ x, 0 ≤ y, 0 ≤ z ≤ 1, x + z ≤ 1, y + z ≤ 1}` as a `PolytopeCell 3`. -/
-def pyramidCell : PolytopeCell 3 where
+@[expose] def pyramidCell : PolytopeCell 3 where
   refCell := refPyramid
   Entity := PyramidEntity
   entitySet := pyramidEntitySet
@@ -667,7 +667,7 @@ section UnifiedPolytopeCell
 @[simp, grind =] theorem card_quadrilateralEntity : Fintype.card QuadrilateralEntity = 9 := rfl
 
 /-- The canonical DefElement `PolytopeCell c.topDim` associated with each `c : CellType`. -/
-def CellType.toPolytopeCell : (c : CellType) → PolytopeCell c.topDim
+@[expose] def CellType.toPolytopeCell : (c : CellType) → PolytopeCell c.topDim
   | .interval => intervalCell
   | .triangle => triangleCell
   | .quadrilateral => quadrilateralCell
@@ -698,7 +698,7 @@ def CellType.toPolytopeCell : (c : CellType) → PolytopeCell c.topDim
   cases c <;> rfl
 
 /-- Total number of sub-entities of all dimensions for each DefElement reference cell type. -/
-def CellType.entityCount : CellType → ℕ
+@[expose] def CellType.entityCount : CellType → ℕ
   | .interval => 3
   | .triangle => 7
   | .quadrilateral => 9

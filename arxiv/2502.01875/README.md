@@ -1,5 +1,7 @@
 # On a Formula of the $q$-Series ${}_{2k+4}\phi_{2k+3}$ and Its Applications (`arXiv:2502.01875v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of George E. Andrews and Mohamed El Bachraoui, *On a formula of the $q$-series ${}_{2k+4}\phi_{2k+3}$ and its applications* (`arXiv:2502.01875v1`, `main.tex`), verified strictly **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero custom axioms.
 
 All declarations lie inside `namespace Papers.arxiv_2502_01875` and are built directly on canonical shared carriers (`TauCeti.qPochhammer`, `TauCeti.qPochhammerInf`, `Nat.Partition`, `Nat.Partition.overpartitions`, `Nat.Partition.distinctBipartitions`, `Nat.Partition.overpartitionSeries`, `Nat.Partition.distinctBipartitionSeries`, and `QCalculus` hypergeometric/theta summation lemmas).

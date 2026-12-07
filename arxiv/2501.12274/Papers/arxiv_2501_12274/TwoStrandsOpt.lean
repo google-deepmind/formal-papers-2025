@@ -26,7 +26,7 @@ import Papers.arxiv_2501_12274.ProblemBridge
 # Optimal Two-Strand Random Access Expectation (`k = 2`)
 
 Formalizes Lemmas 2 and 3, the
-average-expectation remark, Equation `(4)`, Theorem 1, and the analytic
+average-expectation remark, Equation `(5)` (`main.tex:388`), Theorem 1, and the analytic
 limit and numerical bound for Corollary 1 from Section 3 of Boruchovsky et al.,
 "Making It to First: The Random Access Problem in DNA Storage" (`arXiv:2501.12274v2`).
 
@@ -440,9 +440,9 @@ theorem exists_equal_slopeCount {F : Type*} [Field F] {n : ℕ}
       fun i ↦ by fin_cases i <;> [exact le_max_left _ _; exact le_max_right _ _]⟩
   exact ⟨G', hG', hcol', hbal, hTmax_lt, ENNReal.div_le_div_right (add_le_add h0_lt.le h1_lt.le) 2⟩
 
-/-! ### Equation (4), optimal value `twoStrandOptVal`, and `TbarField_two_eq` -/
+/-! ### Equation (5), optimal value `twoStrandOptVal`, and `TbarField_two_eq` -/
 
-/-- Equation `(4)` (`main.tex:389`): worst-case expectation for a balanced rank-2 matrix with
+/-- Equation `(5)` (`main.tex:388`): worst-case expectation for a balanced rank-2 matrix with
 `x1Count G = x2Count G` and constant slope count `slopeCount G c = a`. -/
 theorem toReal_TmaxMatrix_symmetric {F : Type*} [Field F] [Fintype F] {n a : ℕ}
     {G : Matrix (Fin 2) (Fin n) F} (hG : G.rank = 2) (hcol : ∀ j : Fin n, G.col j ≠ 0)

@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthieu Cornillault, Samuel Belliard,
    "Modified rational six vertex model on a rectangular lattice : new formula, homogeneous and
-   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v1, DOI:
+   thermodynamic limits", arXiv:2509.11797, https://arxiv.org/abs/2509.11797v3, DOI:
    https://doi.org/10.21468/SciPostPhys.20.3.076. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -34,7 +34,7 @@ import Mathlib.Topology.MetricSpace.Basic
 
 This module formalizes the normalized homogeneous determinant representation (Eqs `(551)`–`(565)`
 of Section 2.1) and the finite completely homogeneous canonical ensemble (Section 2.2) of
-Cornillault–Belliard (`arXiv:2509.11797v1`, lines 549–615) in Lean under standard Lean axioms:
+Cornillault–Belliard (`arXiv:2509.11797v3`, lines 549–615) in Lean under standard Lean axioms:
 
 1. **Factored `homogNormZ` and singularity-free `homogRankOneZ`** (Section 2.1, Eqs `(551)`–
    `(557)`, `(565)`): `homogWronskianDet_eq_homogNormZ`,
@@ -52,12 +52,12 @@ Cornillault–Belliard (`arXiv:2509.11797v1`, lines 549–615) in Lean under sta
 
 ## Source correspondence
 
-- Section 2.1 (`arXiv:2509.11797v1`, lines 549–570):
+- Section 2.1 (`arXiv:2509.11797v3`, lines 549–570):
   - Eqs `(551)`–`(557)`: `homogWronskianDet_eq_homogNormZ`,
     `partitionFn_homog_eq_rankOnePrefactor_mul_homogNormZ`, `homogRankOneZ`,
     `partitionFn_homog_eq_homogRankOneZ`.
   - Eq `(565)`: `partitionFn_homog_diag`.
-- Section 2.2 (`arXiv:2509.11797v1`, lines 572–615):
+- Section 2.2 (`arXiv:2509.11797v3`, lines 572–615):
   - Eq `(578)`: `finiteDimlessPartitionFn`, `finiteHomogPartitionFnReal`,
     `finiteDimlessPartitionFn_zero_eq`.
   - Eq `(581)`: `finiteFreeEnergy`, `finiteFreeEnergy_eq`.

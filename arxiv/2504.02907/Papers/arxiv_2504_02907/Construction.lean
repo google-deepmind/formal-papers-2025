@@ -85,9 +85,12 @@ Source: `Circular-isoptics-final.tex` (`arXiv:2504.02907v1`).
   $\theta''(P_1) = \theta''(P_2) = 0$ without noting $\theta'(\pi/q) = -\theta'(0)$ at the arc
   junctions. Here `isCircularIsoptic_of_odd_reflection_chordAngle` is stated cleanly on the
   support-line normal angle $\psi$ for $2\pi$-periodic $C^2$ odd-periodic perturbations
-  $\theta(\psi + \pi/q) = -\theta(\psi)$ (which automatically satisfy
-  $\theta(0) = \theta(\pi/q) = 0$, $\theta'(\pi/q) = -\theta'(0)$, and
-  $\theta''(0) = \theta''(\pi/q) = 0$). See `README.md#formalization-notes`.
+  $\theta(\psi + \pi/q) = -\theta(\psi)$ (which automatically ensure $C^2$ junction matching
+  $\theta(\pi/q) = -\theta(0)$, $\theta'(\pi/q) = -\theta'(0)$, and
+  $\theta''(\pi/q) = -\theta''(0)$ everywhere; the specific Fourier modes
+  $\theta(\psi) = k \sin(q\psi)$ of Example 2.7 additionally satisfy
+  $\theta(0) = \theta(\pi/q) = 0$ and $\theta''(0) = \theta''(\pi/q) = 0$).
+  See `README.md#formalization-notes`.
 -/
 
 public section
@@ -123,6 +126,11 @@ private lemma rat_mul_pi_lt_pi {p q : ℕ} (hpq : p < q) :
 bounds and positive support curvature. -/
 noncomputable def oddReflectionBound (α : ℝ) : ℝ :=
   min (α / 4) (min ((Real.pi - α) / 4) (min (1 / 2) ((3 * Real.sin (α / 4)) / 4)))
+
+/-- Definitional unfolding of `oddReflectionBound`. -/
+theorem oddReflectionBound_def (α : ℝ) :
+    oddReflectionBound α =
+      min (α / 4) (min ((Real.pi - α) / 4) (min (1 / 2) ((3 * Real.sin (α / 4)) / 4))) := (rfl)
 
 /-- Positivity of `oddReflectionBound α` for `0 < α < π`. -/
 theorem oddReflectionBound_pos {α : ℝ} (hα0 : 0 < α) (hαpi : α < Real.pi) :
@@ -388,9 +396,19 @@ $\beta_k(\psi) = \frac{\alpha}{2} + k \sin(q \psi)$ for $\alpha = \frac{p}{q} \p
 noncomputable def analyticChordProfile (p q : ℕ) (k ψ : ℝ) : ℝ :=
   ((p : ℝ) / (q : ℝ) * Real.pi) / 2 + k * Real.sin ((q : ℝ) * ψ)
 
+/-- Definitional unfolding of `analyticChordProfile`. -/
+theorem analyticChordProfile_def (p q : ℕ) (k ψ : ℝ) :
+    analyticChordProfile p q k ψ =
+      ((p : ℝ) / (q : ℝ) * Real.pi) / 2 + k * Real.sin ((q : ℝ) * ψ) := (rfl)
+
 /-- Explicit positive amplitude bound for `analyticChordProfile`. -/
 noncomputable def analyticFourierBound (p q : ℕ) : ℝ :=
   oddReflectionBound ((p : ℝ) / (q : ℝ) * Real.pi) / ((q : ℝ) ^ 2 + 1)
+
+/-- Definitional unfolding of `analyticFourierBound`. -/
+theorem analyticFourierBound_def (p q : ℕ) :
+    analyticFourierBound p q =
+      oddReflectionBound ((p : ℝ) / (q : ℝ) * Real.pi) / ((q : ℝ) ^ 2 + 1) := (rfl)
 
 /-- Positivity of `analyticFourierBound p q` when `0 < p` and `p < q`. -/
 theorem analyticFourierBound_pos {p q : ℕ} (hp : 0 < p) (hpq : p < q) :
@@ -506,6 +524,12 @@ $\gamma(\psi) = O + u(\psi) e(\psi) + u'(\psi) e'(\psi)$ for
 $u(\psi) = r \sin(\frac{\alpha}{2} + k \sin(q \psi))$. -/
 noncomputable def analyticFourierBoundaryCurve (O : Plane) (r : ℝ) (p q : ℕ) (k ψ : ℝ) : Plane :=
   O + ConvexBody.planarSupportCurve (fun t ↦ r * Real.sin (analyticChordProfile p q k t)) ψ
+
+/-- Definitional unfolding of `analyticFourierBoundaryCurve`. -/
+theorem analyticFourierBoundaryCurve_def (O : Plane) (r : ℝ) (p q : ℕ) (k ψ : ℝ) :
+    analyticFourierBoundaryCurve O r p q k ψ =
+      O + ConvexBody.planarSupportCurve (fun t ↦ r * Real.sin (analyticChordProfile p q k t)) ψ :=
+  (rfl)
 
 private lemma analyticAt_planarUnitVec (ψ : ℝ) :
     AnalyticAt ℝ ConvexBody.planarUnitVec ψ := by

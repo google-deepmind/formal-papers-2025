@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Maciej Demianowicz, "Progress in the study
-   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v1),
+   of the (non)existence of genuinely unextendible product bases", arXiv:2509.26135 (v3),
    https://arxiv.org/abs/2509.26135, DOI: https://doi.org/10.1007/s11128-026-05072-w. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -20,13 +20,13 @@ public import Papers.arxiv_2509_26135.Defs
 
 Formalization of Section II.A, binary/multipartite tensor-product equivalences, the equivalence
 between `HasOR` and `PaperLib`'s `SimpleGraph.HasOrthogonalRep`, and qubit UPB/GUPB
-impossibility from `arXiv:2509.26135v1` under standard Lean axioms.
+impossibility from `arXiv:2509.26135v3` under standard Lean axioms.
 
 ## Source correspondence
 
 * Section II, Section II.A, Eq. (1), CES orthocomplement non-converse,
   `SimpleGraph.HasOrthogonalRep` bridge (`hasOR_iff_hasOrthogonalRep`), and qubit UPB/GUPB
-  impossibility in `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v1`).
+  impossibility in `GUPB-forbidden-induced-arXiv-v2.tex` (`arXiv:2509.26135v3`).
 
 ## Formalization Notes
 

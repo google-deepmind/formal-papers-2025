@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Steven Bleiler, Shanyan Chen, Emma O'Neil,
    J. Eliot Reich, Julia Rezvani, Elijah Whitham-Powell, Ali Al-Bayaty, Jerzy Jegier, Sonia
    Yang, Marek Perkowski, "Visualizing the state space and transformations of higher order
-   quantum logics via toric geometry", arXiv:2510.01455 (v1), https://arxiv.org/abs/2510.01455v1.
+   quantum logics via toric geometry", arXiv:2510.01455 (v3), https://arxiv.org/abs/2510.01455v3.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -30,7 +30,7 @@ Toffoli gate from Section 2.2 (Figures 21–22), the ternary Łukasiewicz, Post,
 operations and 4-multiplexer `MIN`/`MAX` circuits from Section 2.4 (Figures 27–28), and the
 ququadit versus two-qubit state-space identification, proper subgroup inclusion
 `SU(2) ⊗ SU(2) < SU(4)`, and `CNOT = (23)` toric reflections from Section 3 (Figures 29–30) of
-Bleiler et al. (`arXiv:2510.01455v1`), under standard Lean axioms.
+Bleiler et al. (`arXiv:2510.01455v3`), under standard Lean axioms.
 
 ## Main declarations
 
@@ -63,19 +63,19 @@ Bleiler et al. (`arXiv:2510.01455v1`), under standard Lean axioms.
 
 ## Source correspondence
 
-* Section 2.2 (`manuscript.tex`, `arXiv:2510.01455v1`, lines 725–747), Figure 21, and Figure 22:
+* Section 2.2 (`manuscript.tex`, `arXiv:2510.01455v3`, lines 725–747), Figure 21, and Figure 22:
   `toffoliTemplateUnitary`,
   `toffoliTemplateUnitary_mulVec_embedState3`, `toffoliInstance1`, `toffoliInstance2`,
   `ternaryToffoliCircuit`, `gf3ToffoliUnitary`, `ternaryToffoliCircuit_eq_gf3ToffoliUnitary`,
   `ternaryToffoliCircuit_multiplier`, and `ternaryToffoliCircuit_adder`.
-* Section 2.4 (`manuscript.tex`, `arXiv:2510.01455v1`, lines 794–835), Figure 27, and Figure 28:
+* Section 2.4 (`manuscript.tex`, `arXiv:2510.01455v3`, lines 794–835), Figure 27, and Figure 28:
   `lukasiewiczNeg`,
   `lukasiewiczImp`, `kleeneImp`, `postBiconditional`, `muxWire1To3`, `muxWire2To3`,
   `fig27DisplayedCircuit`, `fig28DisplayedCircuit`, `fig27DisplayedCircuit_eq_controlledGates`,
   `fig28DisplayedCircuit_eq_controlledGates`, `fig27DisplayedCircuit_not_min`,
   `fig28DisplayedCircuit_not_max`, `fig27DisplayedCircuit_computes_max`,
   `fig28DisplayedCircuit_computes_min`, and `threeQutritCtrlChZ3Subgroup`.
-* Section 3 (`manuscript.tex`, `arXiv:2510.01455v1`, lines 837–858), Figure 29, and Figure 30:
+* Section 3 (`manuscript.tex`, `arXiv:2510.01455v3`, lines 837–858), Figure 29, and Figure 30:
   `twoQubitEquivFin4`,
   `twoQubitHilbertIso`, `twoQubitKroneckerSUHom`, `twoQubitKroneckerSUHom_range_lt_top`,
   `permUnitary_swap_two_three_not_kronecker`, `twoQubitCnotPerm`,
@@ -85,16 +85,16 @@ Bleiler et al. (`arXiv:2510.01455v1`), under standard Lean axioms.
 
 ## Formalization Notes
 
-* In Section 2.4 (`manuscript.tex`, lines 813–829, `arXiv:2510.01455v1`), the 4-multiplexer
-  circuits displayed in Figure 27 (`\label{fig:mingate}`, captioned for the `MIN` operator) and
-  Figure 28 (`\label{fig:maxgate}`, captioned for the `MAX` operator) are interchanged: on input
+* In Section 2.4 (`manuscript.tex`, lines 813–829, `arXiv:2510.01455v3`), the 4-multiplexer
+  circuits displayed in Figure 27 (captioned for the `MIN` operator) and
+  Figure 28 (captioned for the `MAX` operator) are interchanged: on input
   `(a, b) = (2, 0)` with ancilla `0`, the Figure 27 circuit produces `|2, 0, 2⟩ ≠ |2, 0, min(2, 0)⟩`
   (`fig27DisplayedCircuit_not_min`) and realizes `|a, b, max(a, b)⟩` for all `a, b ∈ Fin 3`
   (`fig27DisplayedCircuit_computes_max`), whereas the Figure 28 circuit produces
   `|2, 0, 0⟩ ≠ |2, 0, max(2, 0)⟩` (`fig28DisplayedCircuit_not_max`) and realizes
   `|a, b, min(a, b)⟩` for all `a, b ∈ Fin 3` (`fig28DisplayedCircuit_computes_min`).
 * In the summary list of multi-valued logic operators in Section 2.4 (`manuscript.tex`, lines
-  806–807, `arXiv:2510.01455v1`), the `[0, 1]` formula `max(1 - A, B)` printed for Łukasiewicz
+  806–807, `arXiv:2510.01455v3`), the `[0, 1]` formula `max(1 - A, B)` printed for Łukasiewicz
   implication corresponds on `{0, 1, 2}` to Kleene's strong implication `kleeneImp`
   (`max(2 - a, b)`), which fails reflexivity at the intermediate value `1`
   (`kleeneImp_one_one`, `kleeneImp_one_one_ne_lukasiewiczImp`), whereas classical Łukasiewicz

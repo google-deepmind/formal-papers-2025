@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Alice C. Quillen, Nathan Skerrett,
 Damian R. Sowinski, and Abobakar Sediq Miakhel, "Notions of Adiabatic Drift in the Quantized
-Harper model", arXiv:2507.11696 (v1), https://arxiv.org/abs/2507.11696.
+Harper model", arXiv:2507.11696 (v2), https://arxiv.org/abs/2507.11696.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Analysis.Complex.Trigonometric
 This module formalizes the exact coefficient evaluations (`d_0`, `d_{N-2}`, `c_0`, `c_2`, `c_4`,
 `c_N`, `c_{N-1}`, `c_{N-2}`), leading-balance eigenvalue splitting scalings (`eqn:matche`,
 `eqn:matcho`), and genuine-carrier algebraic discrepancy counterexamples from Appendix A.9
-(`ap:min_spacing`) of Quillen, Skerrett, Sowinski, and Miakhel (arXiv:2507.11696v1). All proofs
+(`ap:min_spacing`) of Quillen, Skerrett, Sowinski, and Miakhel (arXiv:2507.11696v2). All proofs
 use only standard Lean axioms.
 
 ## Main declarations

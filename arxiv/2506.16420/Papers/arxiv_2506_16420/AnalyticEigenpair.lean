@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -36,7 +36,7 @@ import TauCeti.Analysis.Normed.Algebra.SquareRoot
 
 Real-analytic perturbation theory for simple eigenvalues and normalized eigenvectors of Hermitian
 and real-symmetric matrix families, Hellmann–Feynman first derivatives, and local continuity of
-commuting orthogonal projectors, under standard Lean axioms (`arXiv:2506.16420v1`, Section 4).
+commuting orthogonal projectors, under standard Lean axioms (`arXiv:2506.16420v2`, Section 4).
 
 ## Main declarations
 
@@ -51,7 +51,7 @@ commuting orthogonal projectors, under standard Lean axioms (`arXiv:2506.16420v1
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 4.1
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 4.1
   (lines 720–734), Section 4.2 (lines 760–766), and Appendix A.1 (lines 1023–1038).
 
 ## Formalization Notes

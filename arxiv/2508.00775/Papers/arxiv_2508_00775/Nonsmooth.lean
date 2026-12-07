@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Andrea Martin, Ian R. Manchester, Luca
    Furieri, "Learning to optimize with guarantees: a complete characterization of linearly
-   convergent algorithms", arXiv:2508.00775 (v1), https://arxiv.org/abs/2508.00775. Original
+   convergent algorithms", arXiv:2508.00775 (v2), https://arxiv.org/abs/2508.00775. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -34,7 +34,7 @@ the nonsmooth convex Polyak–Łojasiewicz class $\mathcal{F}_{\mathrm{cPL}}^{\i
 proximal point algorithm characterization and literal-rate counterexample, and the polyhedral
 projected gradient descent characterization with guaranteed iterate feasibility from Andrea Martin,
 Ian R. Manchester, and Luca Furieri, *Learning to Optimize with Guarantees: A Complete
-Characterization of Linearly Convergent Algorithms* (`arXiv:2508.00775v1`), in Lean with standard
+Characterization of Linearly Convergent Algorithms* (`arXiv:2508.00775v2`), in Lean with standard
 axioms.
 
 ## Main declarations

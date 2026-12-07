@@ -1,5 +1,7 @@
 # Formalization of *A General Version of Carathéodory's Existence and Uniqueness Theorem* (`arXiv:2505.24516v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 All line and label references below refer to `Fract_Carath10.tex` (`arXiv:2505.24516v1`, submitted 2025-05-30). Every counterexample and amended statement cited below is proved under standard Lean axioms in `namespace Papers.arxiv_2505_24516`.

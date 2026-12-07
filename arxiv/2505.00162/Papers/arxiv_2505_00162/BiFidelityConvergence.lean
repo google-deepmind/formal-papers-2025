@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nuojin Cheng, Alireza Doostan, Stephen
    Becker, "Stochastic Subspace Descent Accelerated via Bi-fidelity Line Search",
-   arXiv:2505.00162 (v1), https://arxiv.org/abs/2505.00162. Original paper copyright (c) 2025
+   arXiv:2505.00162 (v2), https://arxiv.org/abs/2505.00162. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -64,7 +64,7 @@ high-fidelity evaluation complexity on `EuclideanSpace ℝ (Fin D)`.
 
 ## Source correspondence
 
-Read against `main.tex` (arXiv:2505.00162v1):
+Read against `main.tex` (arXiv:2505.00162v2):
 
 * `\label{ssec:algorithm}`,
   `\label{rmk:gd_N}`:

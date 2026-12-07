@@ -1,21 +1,23 @@
 # Robust Information Selection for Hypothesis Testing with Misclassification Penalties
 
-Lean 4 formalization of the mathematical theory in **Jayanth Bhargav, Shreyas Sundaram, and Mahsa Ghasemi**, *"Robust Information Selection for Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v1` (2025).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical theory in **Jayanth Bhargav, Shreyas Sundaram, and Mahsa Ghasemi**, *"Robust Information Selection for Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v2` (2025).
 
 ## Source & Attribution
 
 - **Title**: *Robust Information Selection for Hypothesis Testing with Misclassification Penalties*
 - **Author(s)**: Jayanth Bhargav, Shreyas Sundaram, Mahsa Ghasemi
 - **Copyright**: Copyright © 2025 Jayanth Bhargav, Shreyas Sundaram, Mahsa Ghasemi (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.14738 (`arXiv:2502.14738v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2502.14738 (`arXiv:2502.14738v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Formalized mathematical scope**: Covers Sections 2–4 of `arXiv:2502.14738v1` (`main.tex`), including Assumption 1, Equation (1), Definition 1 (observational equivalence, Equations (2)–(4)), Theorem 1 (asymptotic Bayesian belief convergence), Assumption 2, Problem 1 (R-MPIS) and Problem 2 (M-RMPIS) min-max/max-min formulations, Definitions 2–7, Remarks 1–3, Lemmas 1–4, Proposition 1, Algorithms 1–2, Theorems 2–3, and the analytical note on $h(K, A)$.
-- **Statement discrepancies and repairs**: Six compiled statements in Sections 3–4 of `arXiv:2502.14738v1` require mathematical refinements (inequality directions where finite-sum or ratio bounds are strict, active-marginal non-degeneracy in Lemma 2(i), exact ceiling-rounded stage counts in Theorem 2, row-sum normalization in Lemma 4, and the $2/(K+1)$ vs. $2/(K+2)$ minimum and monotonicity intervals in the Note on $h(K, A)$). Both the sharp repaired theorems and explicit finite counterexamples on genuine observation and penalty models are proved; see [Formalization Notes](#formalization-notes).
+- **Formalized mathematical scope**: Covers Sections 2–4 of `arXiv:2502.14738v2` (`main.tex`), including Assumption 1, Equation (1), Definition 1 (observational equivalence, Equations (2)–(4)), Theorem 1 (asymptotic Bayesian belief convergence), Assumption 2, Problem 1 (R-MPIS) and Problem 2 (M-RMPIS) min-max/max-min formulations, Definitions 2–7, Remarks 1–3, Lemmas 1–4, Proposition 1, Algorithms 1–2, Theorems 2–3, and the analytical note on $h(K, A)$.
+- **Statement discrepancies and repairs**: Six compiled statements in Sections 3–4 of `arXiv:2502.14738v2` require mathematical refinements (inequality directions where finite-sum or ratio bounds are strict, active-marginal non-degeneracy in Lemma 2(i), exact ceiling-rounded stage counts in Theorem 2, row-sum normalization in Lemma 4, and the $2/(K+1)$ vs. $2/(K+2)$ minimum and monotonicity intervals in the Note on $h(K, A)$). Both the sharp repaired theorems and explicit finite counterexamples on genuine observation and penalty models are proved; see [Formalization Notes](#formalization-notes).
 - **Empirical evaluation boundary**: Section 5 (`Empirical Evaluation`, `main.tex:675–793`) reports numerical brute-force benchmark ratios and plots on a 10-class maritime surveillance case study and randomly sampled synthetic instances rather than mathematical theorems, and is outside the theorem scope. Concrete non-degenerate finite instances verifying joint hypothesis satisfiability and strict positivity of the resulting bounds are proved in `BayesianConvergence.lean`, `MaxPenaltyGreedy.lean`, and `SurrogateGreedy.lean`.
 
 ## Module Map
@@ -41,7 +43,7 @@ Paper-independent curvature definitions and general robust greedy approximation 
 
 ## Source-to-Lean Summary
 
-| Paper Item (`arXiv:2502.14738v1`) | Primary Lean Declarations |
+| Paper Item (`arXiv:2502.14738v2`) | Primary Lean Declarations |
 | :--- | :--- |
 | Assumption 1 & i.i.d. trajectory model (`main.tex:140–145`) | `ObservationModel`, `subsetLikelihood`, `subsetPMF`, `obsMeasure` |
 | Equation (1) (`main.tex:147–151`) | `uniformPrior`, `bayesianBelief`, `bayesianBelief_succ_eq_bayes_full`, `bayesianBelief_succ_rec` |
@@ -62,7 +64,7 @@ Paper-independent curvature definitions and general robust greedy approximation 
 
 ## Formalization Notes
 
-This section records six mathematical statement discrepancies identified while formalizing Jayanth Bhargav, Shreyas Sundaram, and Mahsa Ghasemi, *"Robust Information Selection for Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v1` (`main.tex`). For each item, both an explicit finite counterexample satisfying all standing and local assumptions of the preprint and the corresponding sharp repaired statement are proved in `namespace Papers.arxiv_2502_14738` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This section records six mathematical statement discrepancies identified while formalizing Jayanth Bhargav, Shreyas Sundaram, and Mahsa Ghasemi, *"Robust Information Selection for Hypothesis Testing with Misclassification Penalties"*, `arXiv:2502.14738v2` (`main.tex`). For each item, both an explicit finite counterexample satisfying all standing and local assumptions of the preprint and the corresponding sharp repaired statement are proved in `namespace Papers.arxiv_2502_14738` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ---
 

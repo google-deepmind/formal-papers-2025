@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malte Londschien, "The exact distribution
    of the conditional likelihood-ratio test in instrumental variables regression",
-   arXiv:2509.04144 (v1), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
+   arXiv:2509.04144 (v2), https://arxiv.org/abs/2509.04144. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ Formalization of the joint weak convergence of the whitened structural error vec
 `W_X = (Zᵀ Z)⁻¹/² Zᵀ X̃(β₀) Ω̂̃_{V_X}⁻¹/²` to independent Gaussian limits
 `N(0, σ_ε² I_k) × N(Q^{1/2} Π₀ Ω̃_{V_X}^{-1/2}, I_{km})` (`main.tex:191-198`) from Malte Londschien,
 *The exact distribution of the conditional likelihood-ratio test in instrumental variables
-regression* (`arXiv:2509.04144v1`).
+regression* (`arXiv:2509.04144v2`).
 
 ## Main declarations & source correspondence (`main.tex`)
 

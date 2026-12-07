@@ -1,5 +1,7 @@
 # Enumerating Vector Parking Functions and their Outcomes Based on Specified Lucky Cars
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *Enumerating Vector Parking Functions and their Outcomes Based on Specified Lucky Cars* by Melanie Ferreri, Pamela E. Harris, Lucy Martinez, and Eric Swartz (`arXiv:2508.13917v2`, dated `2025-09-10`).
 
 ## Formalization Notes

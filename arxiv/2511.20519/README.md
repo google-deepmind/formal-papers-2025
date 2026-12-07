@@ -1,5 +1,7 @@
 # High-dimensional limits arising from hyperbolic Poisson $k$-plane processes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *High-dimensional limits arising from hyperbolic Poisson $k$-plane processes* by Tillmann Bühler, Daniel Hug, and Christoph Thäle (`arXiv:2511.20519`, DOI `10.1214/26-ecp794`), derived from `main.tex`.
 
 ## Formalization Notes
@@ -25,7 +27,7 @@ Two minor local proof-step discrepancies were encountered in the compiled LaTeX 
 - **Title**: *High-dimensional limits arising from hyperbolic Poisson $k$-plane processes*
 - **Author(s)**: Tillmann Bühler, Daniel Hug, Christoph Thäle
 - **Copyright**: Copyright © 2026 Tillmann Bühler, Daniel Hug, Christoph Thäle (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.20519 (`arXiv:2511.20519`); DOI: https://doi.org/10.1214/26-ecp794; Electronic Communications in Probability (2026)
+- **Source**: https://arxiv.org/abs/2511.20519 (`arXiv:2511.20519v1`); DOI: https://doi.org/10.1214/26-ecp794; Electronic Communications in Probability (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source paper. No endorsement by or affiliation with the original authors or copyright holders is implied.

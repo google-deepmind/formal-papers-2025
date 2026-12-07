@@ -73,15 +73,15 @@ together with the Kadec–Snobar sharpness remark.
 ## Source correspondence
 
 `Norms_partial_sums_for_F-basis.tex` (Section 5):
-- `\label{defsum-fil}`: `Papers.arxiv_2509_20002.summableFilter` (1:1 recall of
+- Definition 5.1: `Papers.arxiv_2509_20002.summableFilter` (1:1 recall of
   `Filter.summableFilter` from `PaperLib.Order.Filter.Summable`).
-- `\label{prop-sum-acc}`: `Papers.arxiv_2509_20002.isPAdmissible_one_summableFilter_iff`,
+- Proposition 5.2: `Papers.arxiv_2509_20002.isPAdmissible_one_summableFilter_iff`,
   `Papers.arxiv_2509_20002.isPAdmissible_one_summableFilter_iff_bddAbove`.
-- `\label{prop-sum-fil++}`: `Papers.arxiv_2509_20002.isPAdmissible_one_iff_le_summableFilter`,
+- Proposition 5.3: `Papers.arxiv_2509_20002.isPAdmissible_one_iff_le_summableFilter`,
   `Papers.arxiv_2509_20002.le_summableFilter_inv_norm_partialSumCLM`.
-- `\label{thm-sum-fil1}`: `Papers.arxiv_2509_20002.isFree_summableFilter_inv_of_not_summable`,
+- Theorem 5.4: `Papers.arxiv_2509_20002.isFree_summableFilter_inv_of_not_summable`,
   `Papers.arxiv_2509_20002.exists_isFilterBasis_norm_partialSumCLM_tfae`.
-- `\label{defslowfil}` and Remark (line 738): `Papers.arxiv_2509_20002.IsSlowFilter`,
+- Definition 5.5 and Remark (line 738): `Papers.arxiv_2509_20002.IsSlowFilter`,
   `Papers.arxiv_2509_20002.isSlowFilter_def`, `Papers.arxiv_2509_20002.isSlowFilter_iff`,
   `Papers.arxiv_2509_20002.isSlowFilter_iff_iInf_eq_zero`,
   `Papers.arxiv_2509_20002.isSlowFilter_summableFilter_nat_rpow_neg`,
@@ -90,7 +90,7 @@ together with the Kadec–Snobar sharpness remark.
   `Papers.arxiv_2509_20002.not_isSlowFilter_summableFilter_nat_rpow_neg`,
   `Papers.arxiv_2509_20002.not_isSlowFilter_summableFilter_harmonic`,
   `Papers.arxiv_2509_20002.not_isSlowFilter_hyperfilter_nat`.
-- `\label{thm-slowfil}`:
+- Theorem 5.6:
   `Papers.arxiv_2509_20002.no_isSlowFilter_basis_of_hasSqrtProjectionLowerBound`,
   `Papers.arxiv_2509_20002.exists_separable_banach_no_isSlowFilter_basis`.
 - Kadec–Snobar sharpness remark (line 758):
@@ -115,7 +115,7 @@ together with the Kadec–Snobar sharpness remark.
   norms in `ℓ₁`, whereas `(n : ℝ) + 2` cannot be realized for any slow filter.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2509_20002
 
@@ -126,7 +126,7 @@ open scoped ENNReal
 nonnegative sequence `s : ℕ → ℝ`. -/
 public abbrev summableFilter {α : Type*} (s : α → ℝ) : Filter α := Filter.summableFilter s
 
-/-! ### 1. `(F^s, 1)`-admissibility and summable-filter dominance (`\label{prop-sum-acc}`, etc.) -/
+/-! ### 1. `(F^s, 1)`-admissibility and summable-filter dominance (Propositions 5.2–5.3) -/
 
 section SummableFilterCriteria
 
@@ -466,6 +466,7 @@ section SlowFilters
 /-- A filter `F` on `ℕ` is *slow* (`IsSlowFilter`) if it is free and analytic, and for every
 `(F, 1)`-admissible sequence `a : ℕ → ℝ` bounded below by `1`, `a n / √(n + 1)` comes arbitrarily
 close to `0`. -/
+@[expose]
 def IsSlowFilter (F : Filter ℕ) : Prop :=
   F.IsFree ∧ F.IsAnalytic ∧
     ∀ a : ℕ → ℝ, (∀ n, 1 ≤ a n) → IsPAdmissible F 1 a →

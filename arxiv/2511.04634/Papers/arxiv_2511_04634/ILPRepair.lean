@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Koki Okada, Kenta Kasai, "Random
-   Construction of Quantum LDPC Codes", arXiv:2511.04634 (v1), https://arxiv.org/abs/2511.04634.
+   Construction of Quantum LDPC Codes", arXiv:2511.04634 (v2), https://arxiv.org/abs/2511.04634.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.InformationTheory.Coding.Binary.Basic
 # Integer Linear Program Local Repair Formulation and Soundness
 
 Formalizes Sections II-E and II-F of Okada and Kasai,
-*Random Construction of Quantum LDPC Codes* (`arXiv:2511.04634v1`).
+*Random Construction of Quantum LDPC Codes* (`arXiv:2511.04634v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Formalizes Sections II-E and II-F of Okada and Kasai,
 
 ## Source correspondence
 
-* `main.tex` (`arXiv:2511.04634v1`), Sections II-E and II-F:
+* `main.tex` (`arXiv:2511.04634v2`), Sections II-E and II-F:
   `IsBinaryVec`, `parity_mod_two_iff_exists_nat_slack`, `ilpParityMatrix`, `ilpParityRhs`,
   `IsLocalRepairILPFeasible`, `isLocalRepairILPFeasible_iff_repair`, `repairedCSSCode`,
   `sum_ilpVec_eq_hammingDist`, `exists_min_flip_repair_of_feasible`,

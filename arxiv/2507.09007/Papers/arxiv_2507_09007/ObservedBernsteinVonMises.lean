@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Matrix.Sqrt
 
 This module proves observed Fisher information consistency under `IsRegularIIDModel` and
 `HasTwiceDiffLikelihood`, together with Display 2 of the possibilistic Bernstein-von Mises theorem
-in `arXiv:2507.09007`:
+in `arXiv:2507.09007v2`:
 
 1. **Observed Fisher consistency and positive definiteness**:
    `tendsto_prob_observedFisher_div`, `tendsto_prob_observedFisher_posDef`,
@@ -37,18 +37,18 @@ in `arXiv:2507.09007`:
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».tendsto_prob_observedFisher_div`
-- `Papers.«arxiv-2507.09007».tendsto_prob_observedFisher_posDef`
-- `Papers.«arxiv-2507.09007».tendsto_prob_cfc_sqrt_mul_inv_cfc_sqrt_observedFisher`
-- `Papers.«arxiv-2507.09007».tendsto_prob_cfc_sqrt_observedFisher_mul_inv_cfc_sqrt`
-- `Papers.«arxiv-2507.09007».tendsto_prob_observed_shift_notMem_paramSet`
-- `Papers.«arxiv-2507.09007».possibilistic_bernstein_von_mises_observed`
-- `Papers.«arxiv-2507.09007».possibilistic_bernstein_von_mises_observed_sSup`
+- `Papers.arxiv_2507_09007.tendsto_prob_observedFisher_div`
+- `Papers.arxiv_2507_09007.tendsto_prob_observedFisher_posDef`
+- `Papers.arxiv_2507_09007.tendsto_prob_cfc_sqrt_mul_inv_cfc_sqrt_observedFisher`
+- `Papers.arxiv_2507_09007.tendsto_prob_cfc_sqrt_observedFisher_mul_inv_cfc_sqrt`
+- `Papers.arxiv_2507_09007.tendsto_prob_observed_shift_notMem_paramSet`
+- `Papers.arxiv_2507_09007.possibilistic_bernstein_von_mises_observed`
+- `Papers.arxiv_2507_09007.possibilistic_bernstein_von_mises_observed_sSup`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- `\label{thm:bvm}` Display 2 (`imreview.tex:535-537`):
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Theorem 3 Display 2 (`imreview.tex:530-532`):
   `tendsto_prob_observedFisher_div`, `tendsto_prob_observedFisher_posDef`,
   `possibilistic_bernstein_von_mises_observed`,
   `possibilistic_bernstein_von_mises_observed_sSup`.
@@ -658,7 +658,7 @@ variable {Z : Type*} [MeasurableSpace Z] {d : ℕ}
   {score : EuclideanSpace ℝ (Fin d) → Z → EuclideanSpace ℝ (Fin d)}
   {fisherInfo : EuclideanSpace ℝ (Fin d) → Matrix (Fin d) (Fin d) ℝ}
 
-/-- **Possibilistic Bernstein-von Mises Theorem (Display 2 of Theorem 3, `arXiv:2507.09007`)**:
+/-- **Possibilistic Bernstein-von Mises Theorem (Display 2 of Theorem 3, `arXiv:2507.09007v2`)**:
 under `IsRegularIIDModel` and `HasTwiceDiffLikelihood` at `θ₀ ∈ TT`, for any compact set
 `𝒰 ⊆ ℝ^d`, `possibilisticIMContourOnTT TT P p (n + 1) z (θ̂_{z^{n+1}} + J_{z^{n+1}}^{-1/2} u)`
 converges in `iidLaw P (n + 1) θ₀`-probability uniformly over `u ∈ 𝒰` to

@@ -1,12 +1,12 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kuehn, Pascal Sedlmeier,
-   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349,
-   https://arxiv.org/abs/2502.08349. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349v1,
+   https://arxiv.org/abs/2502.08349v1. Original paper copyright (c) 2025 Christian Kuehn,
+   Pascal Sedlmeier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Dynamics.Flow.TwistedHeteroclinic.Melnikov
@@ -36,7 +36,7 @@ import Mathlib.LinearAlgebra.Matrix.ToLin
 This module formalizes in Lean with standard axioms the fast-subsystem heteroclinic front and back
 profiles, explicit derivative identities, asymptotic Wronskian determinants, and planar fast
 adjoint variational solutions for Christian Kuehn and Pascal Sedlmeier, *"Stability of $N$-front
-and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349`:
+and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349v1`:
 
 1. **Barkley fast kinetic map and logistic wave profile**: `barkleyFastPhi` and `barkleyPhi`,
    smoothness, positivity, reflection symmetry, first and second derivative identities, and
@@ -81,30 +81,29 @@ and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349`:
 
 ## Source correspondence
 
-* Section 3.1, `(R5)`–`(R10)`, Eq. `\eqref{defphi}`: `barkleyFastPhi`, `barkleyPhi`,
+* Section 3.1, `(R5)`–`(R10)`, Eq. (26): `barkleyFastPhi`, `barkleyPhi`,
   `contDiff_barkleyPhi`, `deriv_barkleyPhi`, `deriv_deriv_barkleyPhi`.
-* Section 3.8, Eqs. `\eqref{Con1}`, `\eqref{Con2}`, `\eqref{gammafxi}`, `\eqref{la}`:
+* Section 3.8, Eqs. (105)–(108):
   `barkleyQfProfile`, `barkleyQbProfile`, `barkleySfProfile`, `barkleySbProfile`, `barkleyXf`,
   `barkleyXb`, `barkleyY1`, `barkleyY2`, `isHeteroclinicConnectionOn_barkleyXf`,
   `isHeteroclinicConnectionOn_barkleyXb`.
-* Section 3.8, Lemma 3.12 (`\label{Lemma derivatives}`), Eqs. `\eqref{li0}`, `\eqref{limA1}`,
-  `\eqref{lim0}`, and Appendix A, Eqs. `\eqref{li}`, `\eqref{limits194}`, `\eqref{lim100}`:
+* Section 3.8, Lemma 3.12, Eqs. (111), (117), (118), and Appendix A, Eqs. (195), (199), (200):
   `barkleySfProfile_eq_exp`, `deriv_barkleySfProfile_eq_exp`, `barkleySbProfile_eq_exp`,
   `deriv_barkleySbProfile_eq_exp`, `barkleyD0BMinus`, `barkleyD0FMinus`,
   `tendsto_barkleyD0BMinus_atTop`, `tendsto_barkleyD0FMinus_atTop`.
-* Section 3.6, Eq. `\eqref{expressionpsifb}` and Theorem 3.11 (planar adjoint convergence):
+* Section 3.6, Eq. (92) and Theorem 3.11 (planar adjoint convergence):
   `barkleyPsiFLiteral3D`, `barkleyPsiBLiteral3D`, `tendsto_barkleyPsiFLiteral3D_atTop`,
   `tendsto_barkleyPsiBLiteral3D_atTop`.
 
 ## Formalization notes
 
-* In Section 3.6, Eq. `\eqref{expressionpsifb}` (line 851 of `main.tex`), $\psi_f(\xi; r)$ is
+* In Section 3.6, Eq. (92) (line 851 of `main.tex`), $\psi_f(\xi; r)$ is
   written in $\mathbb{R}^3$ with vanishing third coordinate; while its $(q, s)$ components solve
   the two-dimensional planar fast adjoint variational equation, in the full three-dimensional
   $\varepsilon = 0$ system the off-diagonal coupling $\partial_u \Phi = (s - q) / D$ gives a
   nonzero right-hand side for the third adjoint component at $\xi = 0$
   (`not_isAdjointVariationalSol_barkleyPsiFLiteral3D_seven_tenths`).
-* In Section 3.8, Eq. `\eqref{li0}` (line 1007 of `main.tex`), the literal $\varepsilon = 0$
+* In Section 3.8, Eq. (111) (line 1007 of `main.tex`), the literal $\varepsilon = 0$
   expression $\exp((2 \lambda_3(X_2) - (\mu_0(r) + 2) / D_0(r)) \xi) d^0_{b^-}(\xi)$ converges to
   $0$ as $\xi \to +\infty$ (`tendsto_barkleyLiteralEpsZeroBMinus_atTop`), because $X_f(\xi)$
   approaches $Y_1(r)$ at rate $\lambda_1^0(Y_1) = -\alpha q_{f,+}(r)$ and the net exponent
@@ -112,7 +111,7 @@ and $N$-back solutions in the Barkley model"*, `arXiv:2502.08349`:
   (`README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_08349
 
@@ -123,28 +122,29 @@ open scoped Topology RealInnerProductSpace
 
 /-- Barkley planar fast kinetic acceleration
 $\Phi_r(q, s, u, D, \mu) = ((u + \mu) s - f(q, u; r)) / D$. -/
+@[expose]
 noncomputable def barkleyFastPhi (r q s u D μ : ℝ) : ℝ :=
   ((u + μ) * s - barkleyF q u r) / D
 
 theorem barkleyFastPhi_def (r q s u D μ : ℝ) :
-    barkleyFastPhi r q s u D μ = ((u + μ) * s - barkleyF q u r) / D := rfl
+    barkleyFastPhi r q s u D μ = ((u + μ) * s - barkleyF q u r) / D := by rfl
 
 /-- `barkleyFastVecField` expressed via `barkleyFastPhi`. -/
 theorem barkleyFastVecField_eq_barkleyFastPhi (D μ r : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
-    barkleyFastVecField D μ r X = !₂[X 1, barkleyFastPhi r (X 0) (X 1) (X 2) D μ, 0] := rfl
+    barkleyFastVecField D μ r X = !₂[X 1, barkleyFastPhi r (X 0) (X 1) (X 2) D μ, 0] := by rfl
 
 /-- `PaperLib.Dynamics.planarFastVecField` on `barkleyFastPhi r` agrees with
 `barkleyFastLayerVecField`. -/
 theorem planarFastVecField_barkleyFastPhi_eq (r u D μ : ℝ) :
     PaperLib.Dynamics.planarFastVecField (fun q s ↦ barkleyFastPhi r q s u D μ) =
-      barkleyFastLayerVecField D μ r u := rfl
+      barkleyFastLayerVecField D μ r u := by rfl
 
 /-- Logistic traveling-wave profile $\phi(\chi) = (1 + \exp(-(\sqrt{2}/2)\chi))^{-1}$. -/
 noncomputable def barkleyPhi (χ : ℝ) : ℝ :=
   (1 + Real.exp (-(Real.sqrt 2 / 2) * χ))⁻¹
 
 theorem barkleyPhi_def (χ : ℝ) :
-    barkleyPhi χ = (1 + Real.exp (-(Real.sqrt 2 / 2) * χ))⁻¹ := rfl
+    barkleyPhi χ = (1 + Real.exp (-(Real.sqrt 2 / 2) * χ))⁻¹ := by rfl
 
 private lemma barkleyPhi_denom_pos (χ : ℝ) :
     0 < 1 + Real.exp (-(Real.sqrt 2 / 2) * χ) := by
@@ -282,7 +282,7 @@ noncomputable def barkleyQfProfile (r D ξ : ℝ) : ℝ :=
 
 theorem barkleyQfProfile_def (r D ξ : ℝ) :
     barkleyQfProfile r D ξ =
-      barkleyQfPlus r * barkleyPhi (barkleyQfPlus r * Real.sqrt ((r + 1 / 10) / D) * ξ) := rfl
+      barkleyQfPlus r * barkleyPhi (barkleyQfPlus r * Real.sqrt ((r + 1 / 10) / D) * ξ) := by rfl
 
 /-- Singular fast-back $q$-profile
 $q_b(\xi; r, D) = q_{b,+}(r) \phi\big(-q_{b,+}(r) \sqrt{(r + 1/10) / D}\, \xi\big)$. -/
@@ -291,69 +291,71 @@ noncomputable def barkleyQbProfile (r D ξ : ℝ) : ℝ :=
 
 theorem barkleyQbProfile_def (r D ξ : ℝ) :
     barkleyQbProfile r D ξ =
-      barkleyQbPlus r * barkleyPhi (-barkleyQbPlus r * Real.sqrt ((r + 1 / 10) / D) * ξ) := rfl
+      barkleyQbPlus r * barkleyPhi (-barkleyQbPlus r * Real.sqrt ((r + 1 / 10) / D) * ξ) := by rfl
 
 /-- Singular fast-front slope profile $s_f(\xi; r, D) = \dot{q}_f(\xi; r, D)$. -/
+@[expose]
 noncomputable def barkleySfProfile (r D ξ : ℝ) : ℝ :=
   deriv (barkleyQfProfile r D) ξ
 
 theorem barkleySfProfile_def (r D ξ : ℝ) :
-    barkleySfProfile r D ξ = deriv (barkleyQfProfile r D) ξ := rfl
+    barkleySfProfile r D ξ = deriv (barkleyQfProfile r D) ξ := by rfl
 
 /-- Singular fast-back slope profile $s_b(\xi; r, D) = \dot{q}_b(\xi; r, D)$. -/
+@[expose]
 noncomputable def barkleySbProfile (r D ξ : ℝ) : ℝ :=
   deriv (barkleyQbProfile r D) ξ
 
 theorem barkleySbProfile_def (r D ξ : ℝ) :
-    barkleySbProfile r D ξ = deriv (barkleyQbProfile r D) ξ := rfl
+    barkleySbProfile r D ξ = deriv (barkleyQbProfile r D) ξ := by rfl
 
 /-- Three-dimensional singular fast-front curve $X_f(\xi) = (q_f(\xi), s_f(\xi), 2)$. -/
 noncomputable def barkleyXf (r D ξ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   !₂[barkleyQfProfile r D ξ, barkleySfProfile r D ξ, 2]
 
 theorem barkleyXf_def (r D ξ : ℝ) :
-    barkleyXf r D ξ = !₂[barkleyQfProfile r D ξ, barkleySfProfile r D ξ, 2] := rfl
+    barkleyXf r D ξ = !₂[barkleyQfProfile r D ξ, barkleySfProfile r D ξ, 2] := by rfl
 
 @[simp, grind =] theorem barkleyXf_zero (r D ξ : ℝ) :
-    barkleyXf r D ξ 0 = barkleyQfProfile r D ξ := rfl
+    barkleyXf r D ξ 0 = barkleyQfProfile r D ξ := by rfl
 @[simp, grind =] theorem barkleyXf_one (r D ξ : ℝ) :
-    barkleyXf r D ξ 1 = barkleySfProfile r D ξ := rfl
+    barkleyXf r D ξ 1 = barkleySfProfile r D ξ := by rfl
 @[simp, grind =] theorem barkleyXf_two (r D ξ : ℝ) :
-    barkleyXf r D ξ 2 = 2 := rfl
+    barkleyXf r D ξ 2 = 2 := by rfl
 
 /-- Three-dimensional singular fast-back curve $X_b(\xi) = (q_b(\xi), s_b(\xi), u_b(r))$. -/
 noncomputable def barkleyXb (r D ξ : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   !₂[barkleyQbProfile r D ξ, barkleySbProfile r D ξ, barkleyUb r]
 
 theorem barkleyXb_def (r D ξ : ℝ) :
-    barkleyXb r D ξ = !₂[barkleyQbProfile r D ξ, barkleySbProfile r D ξ, barkleyUb r] := rfl
+    barkleyXb r D ξ = !₂[barkleyQbProfile r D ξ, barkleySbProfile r D ξ, barkleyUb r] := by rfl
 
 @[simp, grind =] theorem barkleyXb_zero (r D ξ : ℝ) :
-    barkleyXb r D ξ 0 = barkleyQbProfile r D ξ := rfl
+    barkleyXb r D ξ 0 = barkleyQbProfile r D ξ := by rfl
 @[simp, grind =] theorem barkleyXb_one (r D ξ : ℝ) :
-    barkleyXb r D ξ 1 = barkleySbProfile r D ξ := rfl
+    barkleyXb r D ξ 1 = barkleySbProfile r D ξ := by rfl
 @[simp, grind =] theorem barkleyXb_two (r D ξ : ℝ) :
-    barkleyXb r D ξ 2 = barkleyUb r := rfl
+    barkleyXb r D ξ 2 = barkleyUb r := by rfl
 
 /-- Upper-layer fast corner saddle equilibrium $Y_1(r) = (q_{f,+}(r), 0, 2)$. -/
 noncomputable def barkleyY1 (r : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   !₂[barkleyQfPlus r, 0, 2]
 
-theorem barkleyY1_def (r : ℝ) : barkleyY1 r = !₂[barkleyQfPlus r, 0, 2] := rfl
+theorem barkleyY1_def (r : ℝ) : barkleyY1 r = !₂[barkleyQfPlus r, 0, 2] := by rfl
 
-@[simp, grind =] theorem barkleyY1_zero (r : ℝ) : barkleyY1 r 0 = barkleyQfPlus r := rfl
-@[simp, grind =] theorem barkleyY1_one (r : ℝ) : barkleyY1 r 1 = 0 := rfl
-@[simp, grind =] theorem barkleyY1_two (r : ℝ) : barkleyY1 r 2 = 2 := rfl
+@[simp, grind =] theorem barkleyY1_zero (r : ℝ) : barkleyY1 r 0 = barkleyQfPlus r := by rfl
+@[simp, grind =] theorem barkleyY1_one (r : ℝ) : barkleyY1 r 1 = 0 := by rfl
+@[simp, grind =] theorem barkleyY1_two (r : ℝ) : barkleyY1 r 2 = 2 := by rfl
 
 /-- Lower-layer fast corner saddle equilibrium $Y_2(r) = (0, 0, u_b(r))$. -/
 noncomputable def barkleyY2 (r : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   !₂[0, 0, barkleyUb r]
 
-theorem barkleyY2_def (r : ℝ) : barkleyY2 r = !₂[0, 0, barkleyUb r] := rfl
+theorem barkleyY2_def (r : ℝ) : barkleyY2 r = !₂[0, 0, barkleyUb r] := by rfl
 
-@[simp, grind =] theorem barkleyY2_zero (r : ℝ) : barkleyY2 r 0 = 0 := rfl
-@[simp, grind =] theorem barkleyY2_one (r : ℝ) : barkleyY2 r 1 = 0 := rfl
-@[simp, grind =] theorem barkleyY2_two (r : ℝ) : barkleyY2 r 2 = barkleyUb r := rfl
+@[simp, grind =] theorem barkleyY2_zero (r : ℝ) : barkleyY2 r 0 = 0 := by rfl
+@[simp, grind =] theorem barkleyY2_one (r : ℝ) : barkleyY2 r 1 = 0 := by rfl
+@[simp, grind =] theorem barkleyY2_two (r : ℝ) : barkleyY2 r 2 = barkleyUb r := by rfl
 
 /-- `barkleyQfProfile r D` is $C^\infty$-smooth on $\mathbb{R}$. -/
 theorem contDiff_barkleyQfProfile (r D : ℝ) : ContDiff ℝ ⊤ (barkleyQfProfile r D) := by
@@ -853,7 +855,7 @@ noncomputable def barkleyD0BMinus (r D ξ : ℝ) : ℝ :=
 theorem barkleyD0BMinus_def (r D ξ : ℝ) :
     barkleyD0BMinus r D ξ =
       deriv (barkleySfProfile r D) ξ * barkleySbProfile r D (-ξ) -
-        barkleySfProfile r D ξ * deriv (barkleySbProfile r D) (-ξ) := rfl
+        barkleySfProfile r D ξ * deriv (barkleySbProfile r D) (-ξ) := by rfl
 
 /-- Singular Wronskian helper
 $d^0_{f^-}(\xi; r, D) = \dot{s}_b(\xi) s_f(-\xi) - s_b(\xi) \dot{s}_f(-\xi)$. -/
@@ -864,7 +866,7 @@ noncomputable def barkleyD0FMinus (r D ξ : ℝ) : ℝ :=
 theorem barkleyD0FMinus_def (r D ξ : ℝ) :
     barkleyD0FMinus r D ξ =
       deriv (barkleySbProfile r D) ξ * barkleySfProfile r D (-ξ) -
-        barkleySbProfile r D ξ * deriv (barkleySfProfile r D) (-ξ) := rfl
+        barkleySbProfile r D ξ * deriv (barkleySfProfile r D) (-ξ) := by rfl
 
 private lemma exp_cubic_sign {A t : ℝ} (hA : 0 < A) :
     (t < 0 → A * Real.exp t * ((Real.exp t - 1) / (1 + Real.exp t) ^ 3) < 0) ∧
@@ -1012,7 +1014,7 @@ noncomputable def barkleyPsiFLiteral3D (r ξ : ℝ) : EuclideanSpace ℝ (Fin 3)
 theorem barkleyPsiFLiteral3D_def (r ξ : ℝ) :
     barkleyPsiFLiteral3D r ξ =
       Real.exp (-((barkleyMu0 r + 2) / barkleyD0 r) * ξ) •
-        !₂[deriv (barkleySfProfile r (barkleyD0 r)) ξ, -barkleySfProfile r (barkleyD0 r) ξ, 0] :=
+        !₂[deriv (barkleySfProfile r (barkleyD0 r)) ξ, -barkleySfProfile r (barkleyD0 r) ξ, 0] := by
   rfl
 
 /-- Three-dimensional literal back adjoint profile
@@ -1024,7 +1026,7 @@ noncomputable def barkleyPsiBLiteral3D (r ξ : ℝ) : EuclideanSpace ℝ (Fin 3)
 theorem barkleyPsiBLiteral3D_def (r ξ : ℝ) :
     barkleyPsiBLiteral3D r ξ =
       Real.exp (-((barkleyMu0 r + barkleyUb r) / barkleyD0 r) * ξ) •
-        !₂[deriv (barkleySbProfile r (barkleyD0 r)) ξ, -barkleySbProfile r (barkleyD0 r) ξ, 0] :=
+        !₂[deriv (barkleySbProfile r (barkleyD0 r)) ξ, -barkleySbProfile r (barkleyD0 r) ξ, 0] := by
   rfl
 
 /-- Explicit exponential formula for `PaperLib.Dynamics.abelIntegratingFactor` on

@@ -25,7 +25,7 @@ Noureddine and Carole Rosier, *"A Direct Approach for Detection of Bottom Topogr
 Water"*, `arXiv:2510.03505v1`, under standard Lean axioms.
 
 Building on `Papers.«arxiv-2510.03505».AppendixEstimates`, we prove:
-1. The Appendix A bathymetry perturbation inequality (`\eqref{st4}`) and canonical
+1. The Appendix A bathymetry perturbation inequality (Equation (60)) and canonical
    `TauCeti.W1p.value` equivalences for `stabilityErrorTerm`.
 2. Unconditional Lipschitz `L¹` stability across all free surfaces `ζ, ζ̃ ∈ W^{1,∞}(I)` together
    with Proposition 3.1's exact algebraic quotient `C_{1,2} = (e^{C₂ (a₂ - a₁)} - 1) / C₁` and
@@ -54,9 +54,8 @@ Building on `Papers.«arxiv-2510.03505».AppendixEstimates`, we prove:
 ## Source correspondence
 
 * `Inverse_p_SW.tex`, `arXiv:2510.03505v1`:
-  - Proposition 3.1 (`\label{propositionstability}`, `\label{stability}`, `\label{C11}`,
-    `\label{E}`, `\label{stabilitycanst}`, L467–492) & Appendix A `\eqref{st4}` (L1033–1046).
-  - Remark 3.7 (`\label{stability problm}`, L497–499).
+  - Proposition 3.1 (Equations (29)–(32), L467–492) & Appendix A Equation (60) (L1033–1046).
+  - Remark 3.7 (L497–499).
 -/
 
 public section
@@ -96,7 +95,7 @@ private lemma memLp_top_gradient_mul_continuous {a₁ a₂ : ℝ}
 
 /-! ### Bathymetry `L¹` reduction and canonical `TauCeti.W1p.value` bridge for `E` -/
 
-/-- Canonical `TauCeti.W1p.value` representation of `stabilityErrorTerm` (`\eqref{E}`), replacing
+/-- Canonical `TauCeti.W1p.value` representation of `stabilityErrorTerm` (Equation (31)), replacing
 `channelRep` in the interior `L¹` norms by `TauCeti.W1p.value`. -/
 theorem stabilityErrorTerm_eq_value {a₁ a₂ : ℝ} (hab : a₁ < a₂) (g β : ℝ)
     (b bTilde q qTilde qt qtTilde : TauCeti.W1p volume (channelOpens a₁ a₂) 1)
@@ -119,7 +118,7 @@ theorem stabilityErrorTerm_eq_value {a₁ a₂ : ℝ} (hab : a₁ < a₂) (g β 
   rw [stabilityErrorTerm_def, lpNorm_value_sub_eq_lpNorm_channelRep_sub hab q qTilde 1,
     lpNorm_value_sub_eq_lpNorm_channelRep_sub hab qt qtTilde 1]
 
-/-- Appendix A bathymetry perturbation estimate (`\eqref{st4}`), bounding `‖b - b̃‖_{L¹(I)}` in
+/-- Appendix A bathymetry perturbation estimate (Equation (60)), bounding `‖b - b̃‖_{L¹(I)}` in
 terms of `‖φ - φ̃‖_{L¹(I)}`, `‖q - q̃‖_{L¹(I)}`, and `‖ζ - ζ̃‖_{L¹(I)}`. -/
 theorem bottom_l1Norm_le_phi {a₁ a₂ g β : ℝ} (hab : a₁ < a₂) (hβ : 0 < β)
     {b bTilde q qTilde qt qtTilde φ φTilde : TauCeti.W1p volume (channelOpens a₁ a₂) 1}
@@ -285,7 +284,7 @@ private lemma le_lpNorm_top_of_forall_Ioo {a₁ a₂ c : ℝ} (hab : a₁ < a₂
     ((ae_restrict_mem measurableSet_Ioo).and (ae_le_lpNorm_exponent_top hf)).exists
   exact (hfc x hx).trans ((le_abs_self _).trans (Real.norm_eq_abs (f x) ▸ hle))
 
-/-- Unconditional form of Proposition 3.1 (`\label{propositionstability}`, `\eqref{stability}`),
+/-- Unconditional form of Proposition 3.1 (Equation (29)),
 establishing `C₁, C₂, C₃ ≥ 0`, `C₄ > 0`, and Lipschitz `L¹` stability of the reconstructed bed
 across all free surfaces `ζ, ζ̃ ∈ W^{1,∞}(I)` via `stabilityAmplification`. -/
 theorem proposition_stability_unconditional {a₁ a₂ g ε β : ℝ} (hab : a₁ < a₂) (hg : 0 < g)
@@ -413,7 +412,7 @@ theorem proposition_stability_unconditional {a₁ a₂ g ε β : ℝ} (hab : a�
       lpNorm_value_sub_eq_lpNorm_channelRep_sub hab b bTilde 1]
   exact ⟨hC₁_nn, hC₂_nn, hC₃_nn, hC₄_pos, hmain, hnorm ▸ hmain⟩
 
-/-- Proposition 3.1 (`\label{propositionstability}`, `\eqref{stability}`) for non-flat free surface
+/-- Proposition 3.1 (Equation (29)) for non-flat free surface
 `0 < ‖∂_x ζ‖_{L^∞(I)}`: establishes `C₁ > 0`, `C₂ > 0`, `C₃ ≥ 0` (with
 `C₃ > 0 ↔ 0 < ‖∂_x ζ̃‖_{L^∞(I)}`), `C₄ > 0`, and the exact paper Lipschitz bound with
 `stabilityAmplificationPaper`. -/
@@ -561,7 +560,7 @@ private lemma tendsto_exp_sub_one_div_atTop :
   have hdiv := div_le_div_of_nonneg_right hnum hu_pos.le
   rwa [show (u ^ 2 / 2) / u = u / 2 by field_simp] at hdiv
 
-/-- Remark 3.7 (`\label{stability problm}`): for `a₁ < a₂`, `g > 0`, `β > 0`, and `H > 0`, the
+/-- Remark 3.7 (L497–499): for `a₁ < a₂`, `g > 0`, `β > 0`, and `H > 0`, the
 stability amplification factor `roughnessAmplification a₁ a₂ g β H` is strictly increasing on
 `(0, ∞)` as a function of free-surface slope norm `M = ‖∂_x ζ‖_{L^∞(I)}`. -/
 theorem strictMonoOn_roughnessAmplification {a₁ a₂ g β H : ℝ} (hab : a₁ < a₂) (hg : 0 < g)
@@ -583,7 +582,7 @@ theorem strictMonoOn_roughnessAmplification {a₁ a₂ g β H : ℝ} (hab : a₁
       (mul_lt_mul_of_pos_left h12 hα))
     (div_pos hα hg)
 
-/-- Remark 3.7 (`\label{stability problm}`): as free-surface roughness `M = ‖∂_x ζ‖_{L^∞(I)} → +∞`,
+/-- Remark 3.7 (L497–499): as free-surface roughness `M = ‖∂_x ζ‖_{L^∞(I)} → +∞`,
 the stability amplification factor `roughnessAmplification a₁ a₂ g β H M` tends to `+∞`. -/
 theorem tendsto_roughnessAmplification_atTop {a₁ a₂ g β H : ℝ} (hab : a₁ < a₂) (hg : 0 < g)
     (hβ : 0 < β) (hH : 0 < H) :

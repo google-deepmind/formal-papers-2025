@@ -46,10 +46,10 @@ Houska, *Feedback Synthesis for Nonlinear Systems Via Convex Control Lyapunov Fu
 ## Source correspondence
 
 In `CLF.tex` (`arXiv:2512.11256v2`, Section 3.2):
-- `\label{thm::CLF}` (product-norm facet-diameter and star-radius forms):
+- Theorem 1 (product-norm facet-diameter and star-radius forms):
   `vertex_dissipation_implies_clf`, `vertex_dissipation_star_radius_implies_clf`,
   `vertex_dissipation_star_radius_1d_implies_clf`.
-- `\label{thm::CLF}` (unscaled Euclidean $\ell_2$ star-radius forms for Lipschitz and $C^2$ maps):
+- Theorem 1 (unscaled Euclidean $\ell_2$ star-radius forms for Lipschitz and $C^2$ maps):
   `vertex_dissipation_star_radius_lipschitz_implies_clf`,
   `vertex_dissipation_star_radius_c2_implies_clf`,
   `vertex_dissipation_star_radius_c2_convex_implies_clf`.

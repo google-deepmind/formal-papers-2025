@@ -18,7 +18,7 @@ public import Papers.arxiv_2501_15331.ErrorAnalysis
 
 This module formalizes the base results for the dimension-dependence and tractability analysis of
 the randomized median rank-1 lattice `L_2`-approximation algorithm on weighted Korobov spaces
-(`arXiv:2501.15331v2`): finite and infinite weight sums `G_d` and `G_∞`, exponential
+(`arXiv:2501.15331v3`): finite and infinite weight sums `G_d` and `G_∞`, exponential
 product-factor bounds under `τ = η / G_d`, high-probability `L_2` error bounds in terms of `G_d`,
 dimension-independent strong polynomial tractability under `∑_j γ_j^{1/(2α)} < ∞`, the
 logarithmic weight-sum growth lemma for the `limsup` regime, and uniform `O(N^η)` bounds on

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tara Mina, Lindsey Marinello, John
    Christian, "Remarks on stochastic cloning and delayed-state filtering", arXiv:2508.21260
-   (v1), https://arxiv.org/abs/2508.21260v1. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2508.21260v2. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Ring
 # Computational Complexity and Memory Bounds for Stochastic Cloning and DSKF
 
 Formalization of Section 9 (`sections/9_computationsMemory.tex`: Tables 1–2, Eqs. (84)–(89),
-Figs. 1–2) of `arXiv:2508.21260v1`, using standard Lean axioms.
+Figs. 1–2) of `arXiv:2508.21260v2`, using standard Lean axioms.
 
 ## Formalization Notes
 

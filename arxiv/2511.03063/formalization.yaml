@@ -25,9 +25,9 @@ sources:
     url: "https://arxiv.org/abs/2511.03063"
     source_category: "arxiv"
     arxiv: "2511.03063"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-11-04"
-    updated_date: "2025-11-04"
+    updated_date: "2026-09-15"
     doi: "10.1109/ICASSP55912.2026.11461540"
     venue: "M. Geleta, D. M. Montserrat and A. G. Ioannidis, \"A Tsallis-Entropy Lens on Genetic Variation,\" ICASSP 2026 - 2026 IEEE International Conference on Acoustics, Speech and Signal Processing (ICASSP), Barcelona, Spain, 2026, pp. 7447-7451"
 

@@ -22,7 +22,7 @@ sources:
     url: "https://arxiv.org/abs/2510.10834"
     source_category: "arxiv"
     arxiv: "2510.10834"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-10-19"
     updated_date: "2025-10-21"
     venue: "arXiv cs.FL (2025)"

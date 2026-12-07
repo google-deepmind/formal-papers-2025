@@ -1,16 +1,18 @@
-# A Generalisation of Diophantine Tuples (`arXiv:2508.18550v2`)
+# A Generalisation of Diophantine Tuples (`arXiv:2508.18550v5`)
 
-Lean 4 formalization of **Zijie Gu**, *A Generalisation of Diophantine Tuples* (`arXiv:2508.18550v2`, staged revision dated `2025-12-02`).
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **Zijie Gu**, *A Generalisation of Diophantine Tuples* (`arXiv:2508.18550v5`, staged revision dated `2025-12-02`).
 
 ## Formalization Notes
 
-The notes below record three minor mathematical discrepancies encountered when formalizing **Zijie Gu**, *A Generalisation of Diophantine Tuples* (`arXiv:2508.18550v2`, staged revision dated `2025-12-02`, `A_Generalization_of_Diophantine_Tuples.tex`), together with their Lean 4 counterexamples/disproofs under the paper's standing assumptions and the amended statements proved in this formalization. None of these discrepancies affects the truth or hypotheses of the main result (Theorem 1.5).
+The notes below record three minor mathematical discrepancies encountered when formalizing **Zijie Gu**, *A Generalisation of Diophantine Tuples* (`arXiv:2508.18550v5`, staged revision dated `2025-12-02`, `A_Generalization_of_Diophantine_Tuples.tex`), together with their Lean 4 counterexamples/disproofs under the paper's standing assumptions and the amended statements proved in this formalization. None of these discrepancies affects the truth or hypotheses of the main result (Theorem 1.5).
 
 ---
 
 ### 1. Complement Bound $\mathrm{Card}(\mathbb{F}_q^m \setminus \mathrm{Conf}_m(\mathbb{F}_q)) = O(q^{m - 1})$ in Section 3 (line 198)
 
-- **Source location**: `A_Generalization_of_Diophantine_Tuples.tex`, Section 3 (lines 178–180 and 198–199; `arXiv:2508.18550v2`, staged revision dated `2025-12-02`).
+- **Source location**: `A_Generalization_of_Diophantine_Tuples.tex`, Section 3 (lines 178–180 and 198–199; `arXiv:2508.18550v5`, staged revision dated `2025-12-02`).
 - **Note**: Lines 178–180 define $\mathrm{Conf}_m(\mathbb{F}_q) \subset \mathbb{F}_q^m$ as the subset of injective $m$-tuples lying in $\pi(D)$, and line 189 sets $D^* = \pi^{-1}(\mathrm{Conf}_m(\mathbb{F}_q))$. Line 198 then writes *"Since $\mathrm{Card}(\mathbb{F}_q^m \setminus \mathrm{Conf}_m(\mathbb{F}_q)) = O(q^{m - 1})$"* to pass from $\mathrm{Card}(D^*)$ to $\mathrm{Card}(D)$. Because $\mathrm{Conf}_m(\mathbb{F}_q) \subseteq \pi(D)$ has cardinality $m!\, N_f^{\binom{[m]}{d}}(q) = 2^{-\binom{m}{d}} q^m + O(q^{m - 1/2})$ (with $2^{-\binom{m}{d}} \le 1/4$ for $1 \le d < m$), its complement $\mathbb{F}_q^m \setminus \mathrm{Conf}_m(\mathbb{F}_q)$ has cardinality $\bigl(1 - 2^{-\binom{m}{d}}\bigr) q^m + O(q^{m - 1/2}) = \Theta(q^m)$, not $O(q^{m - 1})$. The intended $O(q^{m - 1})$ bound applies to the complement of the full configuration space of injective $m$-tuples in $\mathbb{F}_q^m$ (i.e., the non-injective diagonal $\{a \in \mathbb{F}_q^m \mid \neg\mathrm{Injective}\, a\}$), which bounds $\mathrm{Card}(D \setminus D^*) \le 2^{\binom{m}{d}} \binom{m}{2} q^{m - 1}$.
 - **Lean 4 counterexample and formalization**: `Papers.arxiv_2508_18550.not_exists_const_card_compl_genDiophantineConfSet_le` (`Papers/arxiv_2508_18550/MainAsymptotic.lean`) proves under standard Lean axioms that at $d = 2$, $m = 3$, and the admissible polynomial $f(X) = X + 1$, there is no constant $C \in \mathbb{R}$ such that $\mathrm{Card}(F^3 \setminus \mathrm{Conf}_3(F)) \le C |F|^2$ across all finite fields $F$ of odd characteristic with $3 \le |F|$ (verified via arbitrarily large prime fields $\mathbb{Z}/p\mathbb{Z}$).
 - **Amended statements proved**: `Papers/arxiv_2508_18550/CharacterConversion.lean` proves the sharp diagonal bound `Papers.arxiv_2508_18550.card_filter_not_injective_le` ($\le \binom{m}{2} |F|^{m - 1}$), the resulting solution-count difference bound `Papers.arxiv_2508_18550.abs_genDiophantineSolCount_sub_strictSolCount_le` ($|\mathrm{Card}(D) - \mathrm{Card}(D^*)| \le 2^{\binom{m}{d}} \binom{m}{2} |F|^{m - 1}$), and the full Section 3 reduction `Papers.arxiv_2508_18550.abs_genDiophantineTupleCount_sub_mainTerm_le`.
@@ -19,7 +21,7 @@ The notes below record three minor mathematical discrepancies encountered when f
 
 ### 2. Ambient Parameter Domain $K^t$ versus $\mathbb{F}_q^t$ in Corollary 4.6
 
-- **Source location**: `A_Generalization_of_Diophantine_Tuples.tex`, Section 4, Corollary 4.6 (lines 297–303 and proof lines 322–327; `arXiv:2508.18550v2`, staged revision dated `2025-12-02`).
+- **Source location**: `A_Generalization_of_Diophantine_Tuples.tex`, Section 4, Corollary 4.6 (lines 297–303 and proof lines 322–327; `arXiv:2508.18550v5`, staged revision dated `2025-12-02`).
 - **Note**: Corollary 4.6 sets $K = \overline{\mathbb{F}_q}$, defines
   $$A = \{(l_1, \ldots, l_t) \in K^t \mid g(l_1, \ldots, l_t; x) \text{ is a square polynomial over } K\},$$
   writes $\overline{A} \ne \varnothing$ for nonemptiness of the complement $K^t \setminus A$, and states $\mathrm{Card}(A) = O(q^{t - 1})$, deducing this on lines 324–326 from the Zariski dimension bound $\dim(V \cap Z) \le t - 1$. Because $K = \overline{\mathbb{F}_q}$ is algebraically closed and therefore infinite, a positive-dimensional subset $A \subseteq K^t$ can be infinite even when $K^t \setminus A \ne \varnothing$. In the downstream application in the proof of Lemma 4.4 (lines 388–398 and 411), the outer sum runs over $(a_2, \ldots, a_m) \in \mathbb{F}_q^t$, so the cardinality bound actually needed is on the $\mathbb{F}_q$-rational slice $A \cap \mathbb{F}_q^t$.
@@ -32,7 +34,7 @@ The notes below record three minor mathematical discrepancies encountered when f
 
 ### 3. $\{0, 1\}$ Parameter Specialization in the Proof of Lemma 4.4 When $f(0) = 0$
 
-- **Source location**: `A_Generalization_of_Diophantine_Tuples.tex`, Section 4, Proof of Lemma 4.4 (lines 399–409; `arXiv:2508.18550v2`, staged revision dated `2025-12-02`).
+- **Source location**: `A_Generalization_of_Diophantine_Tuples.tex`, Section 4, Proof of Lemma 4.4 (lines 399–409; `arXiv:2508.18550v5`, staged revision dated `2025-12-02`).
 - **Proof-step discrepancy**: To verify the non-emptiness hypothesis of Corollary 4.6 for $\mathscr{D}$ and $\mathscr{E}$, lines 399–409 pick $A_F \in \mathscr{B}$ (resp. $A_G \in \mathscr{C}$) and set $a_i = 1$ for $i \in A_F \setminus \{1\}$ (resp. $i \in A_G$) and $a_i = 0$ outside, yielding
   $$F(a) = f(a) \cdot f(0)^{\mathrm{Card}(\mathscr{B}) - 1}, \qquad G(b) = f(b^d) \cdot f(0)^{\mathrm{Card}(\mathscr{C}) - 1},$$
   and asserting that both polynomials are non-squares over $\overline{\mathbb{F}_q}$. Definition 1.3 (lines 75–81) explicitly includes admissible polynomials with $f(0) = 0$ (via the factorization $f(x) = x^r h(x)$ with $r \ge 1$ and $h(0) \ne 0$ non-square, such as $f(x) = x(x + 1)$). Whenever $f(0) = 0$ and $\mathrm{Card}(\mathscr{B}) \ge 2$ (or $\mathrm{Card}(\mathscr{C}) \ge 2$), the factor $f(0)^{\mathrm{Card}(\mathscr{B}) - 1}$ (or $f(0)^{\mathrm{Card}(\mathscr{C}) - 1}$) equals $0$, so the specialized polynomial is identically $0 = 0^2$, which is a square in $\overline{\mathbb{F}_q}[x]$.
@@ -43,7 +45,7 @@ The notes below record three minor mathematical discrepancies encountered when f
 
 - **Title**: *A Generalisation of Diophantine Tuples* (listed as *A Generalization of Diophantine Tuples* in the arXiv metadata record)
 - **Author**: Zijie Gu
-- **Source**: [https://arxiv.org/abs/2508.18550](https://arxiv.org/abs/2508.18550) (`arXiv:2508.18550v2`, `math.NT`, staged revision dated `2025-12-02`)
+- **Source**: [https://arxiv.org/abs/2508.18550](https://arxiv.org/abs/2508.18550) (`arXiv:2508.18550v5`, `math.NT`, staged revision dated `2025-12-02`)
 - **Copyright**: Copyright © 2025 Zijie Gu (retained under CC BY 4.0)
 - **License**: Creative Commons Attribution 4.0 International ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); full legal code at [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Provided without warranties of any kind, as set forth in Section 5 of CC BY 4.0.
@@ -52,7 +54,7 @@ The notes below record three minor mathematical discrepancies encountered when f
 
 ## Mathematical Scope
 
-Every compiled definition, lemma, claim, theorem, corollary, and quantitative remark of `A_Generalization_of_Diophantine_Tuples.tex` (`arXiv:2508.18550v2`, staged revision dated `2025-12-02`) is formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` declarations and zero custom or `megatheorem` axioms (all paper-specific declarations reside in `namespace Papers.arxiv_2508_18550`):
+Every compiled definition, lemma, claim, theorem, corollary, and quantitative remark of `A_Generalization_of_Diophantine_Tuples.tex` (`arXiv:2508.18550v5`, staged revision dated `2025-12-02`) is formalized **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry` declarations and zero custom or `megatheorem` axioms (all paper-specific declarations reside in `namespace Papers.arxiv_2508_18550`):
 
 1. **Admissible polynomials and generalised Diophantine tuples**: Let $F$ be a finite field of odd characteristic (`ringChar F ≠ 2`), let $1 \le d < m$, and let $f \in F[X]$ be an *admissible* polynomial — non-constant, not a square in $\overline{F}[X]$, and such that in $f(X) = X^r h(X)$ with $h(0) \ne 0$, the trailing quotient $h$ is not a square in $\overline{F}[X]$. A *$d$-$f$-Diophantine $m$-tuple* is an $m$-element subset $S \subseteq F$ such that $f\bigl(\prod_{a \in A} a\bigr)$ is a square in $F$ for every $d$-element subset $A \subseteq S$.
 2. **Weil's polynomial multiplicative character sum bound**: Section 2's external input — Weil's bound $\bigl|\sum_{x \in F} \chi(f(x))\bigr| \le (\deg f - 1)\sqrt{|F|}$ for a multiplicative character $\chi$ of order $e$ when $f$ is not an $e$-th power over $\overline{F}$ (Iwaniec–Kowalski, Theorem 11.23) — is proved unconditionally under standard Lean axioms in `PaperLib/NumberTheory/ExponentialSum/MulCharPoly.lean` from the function-field Riemann Hypothesis via Kummer extensions and twisted monic $L$-series, and recalled in `namespace Papers.arxiv_2508_18550` as `weil_mulChar_eval_bound`.

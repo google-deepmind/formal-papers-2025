@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Liqian Qin, Yuchao Tang, Jigen Peng,
    "Nonlinear forward-backward-half forward splitting with momentum for monotone inclusions",
-   arXiv:2510.24489 (arXiv:2510.24489v1), https://arxiv.org/abs/2510.24489. Original paper
+   arXiv:2510.24489 (arXiv:2510.24489v2), https://arxiv.org/abs/2510.24489. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -30,7 +30,7 @@ import TauCeti.Topology.Algebra.Module.WeakSpace
 # Stochastic Quasi-Fejér Convergence, Variance-Reduced Oracles, and Algorithm 4.1
 
 Formalizes the stochastic preliminary framework and Section 4.0–4.1 algorithmic setup of Qin,
-Tang, and Peng (`arXiv:2510.24489v1`, Lemma 2.4 L321–333 and Section 4 L646–716):
+Tang, and Peng (`arXiv:2510.24489v2`, Lemma 2.4 L321–333 and Section 4 L646–716):
 
 - Warped-resolvent Lipschitz and continuity properties (`metricNorm_warpedResolvent_sub_le`,
   `continuous_warpedResolvent`).

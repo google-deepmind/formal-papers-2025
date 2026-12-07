@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kevin Fung, Johnny Lim, "On the spectrum
-   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v1),
+   and energy of digraphs with self-loops", arXiv:2508.07004 (arXiv:2508.07004v2),
    https://arxiv.org/abs/2508.07004. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,7 +16,7 @@ public import Papers.arxiv_2508_07004.SpectralRadiusBounds
 # Complement Spectral Radius and Energy Sum Bounds for Digraphs with Self-Loops
 
 Complement bounds from Section 5 of *On the Spectrum and Energy of Digraphs with Self-Loops*
-(`arXiv:2508.07004v1`, `v4_Digraph_loop.tex` lines 1151–1216)
+(`arXiv:2508.07004v2`, `v4_Digraph_loop.tex` lines 1151–1216)
 inside `namespace Papers.«arxiv-2508.07004»`:
 
 1. **Complement spectral radius sum bounds** (`\label{ul_bounds_p+p-}`,

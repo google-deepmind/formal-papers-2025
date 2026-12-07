@@ -11,8 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2505_18633.FlrwScale
+public import Papers.arxiv_2505_18633.Defs
+import Papers.arxiv_2505_18633.FlrwScale
+import Mathlib.Analysis.Calculus.Deriv.Mul
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
@@ -44,7 +48,7 @@ expanding, and contracting FLRW regimes, together with the algebraic reductions 
 
 ## Source correspondence
 
-* `arXiv:2505.18633v1`, Section 1 (`(p0)`), and Section 3 (`\eqref{Cor-3-2-p}`, `(A1)–(A6)`,
+* `arXiv:2505.18633v1`, Section 1 (`(1.22)`), and Section 3 (`(1.21)`, `(A1)–(A6)`,
   `(B1)–(B6)`).
 
 ## Formalization Notes
@@ -52,7 +56,7 @@ expanding, and contracting FLRW regimes, together with the algebraic reductions 
 None in this module.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2505_18633
 
@@ -79,7 +83,7 @@ private lemma affine_rpow_le_rpow_mul {c R e : ℝ} (hc : 0 ≤ c) (hR : 1 ≤ R
 
 /-- Bundle of the curved-mass sign conditions, threshold boundedness ($S < \infty$), and
 test-function decay limits required for nonexistence of global weak solutions. -/
-def FlrwAsymptoticConditions (n : ℕ) (lam p c r₀ θ N : ℝ)
+@[expose] def FlrwAsymptoticConditions (n : ℕ) (lam p c r₀ θ N : ℝ)
     (a MsqReal : ℝ → ℝ) : Prop :=
   (∀ t ≥ 0, MsqReal t ≤ 0) ∧
   (∀ t ≥ 0, 0 ≤ N ^ 2 + MsqReal t) ∧

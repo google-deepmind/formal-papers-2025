@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Mircea Merca, Ken Ono, and Wei-Lun Tsai,
-"Do perfect powers repel partition numbers?", arXiv:2501.03754,
-https://arxiv.org/abs/2501.03754. Original paper copyright (c) 2025 Mircea Merca, Ken Ono,
+"Do perfect powers repel partition numbers?", arXiv:2501.03754v2,
+https://arxiv.org/abs/2501.03754v2. Original paper copyright (c) 2025 Mircea Merca, Ken Ono,
 and Wei-Lun Tsai, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
 provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Papers.arxiv_2501_03754.PartitionValues
 # Nearest-Power Distance, Extremal Thresholds, and Power-Repulsion Conjectures for Partitions
 
 This module formalizes the second half of Mircea Merca, Ken Ono, and Wei-Lun Tsai, *Do perfect
-powers repel partition numbers?* (`arXiv:2501.03754`), establishing unconditional identities,
+powers repel partition numbers?* (`arXiv:2501.03754v2`), establishing unconditional identities,
 bounds, multiplicity laws, and sample evaluations under standard Lean axioms alongside canonical
 `Prop` formulations of the authors' four open power-repulsion and large-exponent stabilization
 conjectures and proved logical implications among them:
@@ -63,112 +63,118 @@ conjectures and proved logical implications among them:
 
 ## Main declarations
 
-- `Nat.Partition.nearestPowerDist`, `Nat.Partition.nearestPowerDist_def`,
-  `Nat.Partition.exists_natAbs_sub_pow_eq_nearestPowerDist`,
-  `Nat.Partition.exists_abs_sub_pow_eq_nearestPowerDist`,
-  `Nat.Partition.nearestPowerDist_le_natAbs`, `Nat.Partition.le_nearestPowerDist_iff`,
-  `Nat.Partition.nearestPowerDist_le_iff`, `Nat.Partition.nearestPowerDist_eq_zero_iff`,
-  `Nat.Partition.nearestPowerDist_zero_right`, `Nat.Partition.nearestPowerDist_one_right`,
-  `Nat.Partition.nearestPowerDist_one_left`
-- `Nat.Partition.nearestPowerDist_le_card_partition_sub_one`,
-  `Nat.Partition.nearestPowerDist_eq_card_partition_sub_one_of_two_mul_le_two_pow`,
-  `Nat.Partition.nearestPowerDist_eq_min_of_pow_le_of_le_pow`,
-  `Nat.Partition.nearestPowerDist_two_thirteen`,
-  `Nat.Partition.nearestPowerDist_two_thirty_five`, `Nat.Partition.nearestPowerDist_table_one`
-- `Nat.Partition.PowerRepulsionFiniteAt`, `Nat.Partition.powerRepulsionFiniteAt_def`,
-  `Nat.Partition.PowerRepulsionFinitenessConjecture`,
-  `Nat.Partition.powerRepulsionFinitenessConjecture_def`,
-  `Nat.Partition.powerRepulsionFinitenessConjecture_iff_real`,
-  `Nat.Partition.not_powerRepulsionFiniteAt_one`
-- `Nat.Partition.lastNearPowerIndex`, `Nat.Partition.lastNearPowerIndex_def`,
-  `Nat.Partition.isGreatest_lastNearPowerIndex`, `Nat.Partition.one_le_lastNearPowerIndex`,
-  `Nat.Partition.nearestPowerDist_lastNearPowerIndex_le`,
-  `Nat.Partition.le_lastNearPowerIndex_of_nearestPowerDist_le`,
-  `Nat.Partition.lastNearPowerIndex_mono_right`, `Nat.Partition.lastNearPowerIndex_zero_eq_one_iff`
-- `Nat.Partition.PowerRepulsionGrowthConjecture`,
-  `Nat.Partition.powerRepulsionGrowthConjecture_def`,
-  `Nat.Partition.forall_lastNearPowerIndex_zero_eq_one_iff_sunPowerConjecture`,
-  `Nat.Partition.isLittleO_lastNearPowerIndex_iff_tendsto`,
-  `Nat.Partition.PowerRepulsionGrowthConjecture.powerRepulsionFinitenessConjecture`,
-  `Nat.Partition.PowerRepulsionGrowthConjecture.sunPowerConjecture`
-- `Nat.Partition.PowerRepulsionStabilizationConjecture`,
-  `Nat.Partition.powerRepulsionStabilizationConjecture_def`,
-  `Nat.Partition.powerRepulsionStabilizationConjecture_iff_int`
-- `Nat.Partition.cumulativeUnitlessCount`, `Nat.Partition.cumulativeUnitlessCount_def`,
-  `Nat.Partition.cumulativeUnitlessCount_zero`, `Nat.Partition.cumulativeUnitlessCount_one`,
-  `Nat.Partition.cumulativeUnitlessCount_succ`, `Nat.Partition.cumulativeUnitlessCount_mono`,
-  `Nat.Partition.cumulativeUnitlessCount_eq_card_sigma`,
-  `Nat.Partition.cumulativeUnitlessCount_eq_card_partition_sub_one`,
-  `Nat.Partition.cumulativeUnitlessCount_add_one`,
-  `Nat.Partition.cumulativeUnitlessSeries`, `Nat.Partition.cumulativeUnitlessSeries_def`,
-  `Nat.Partition.coeff_cumulativeUnitlessSeries`,
-  `Nat.Partition.constantCoeff_cumulativeUnitlessSeries`,
-  `Nat.Partition.map_cumulativeUnitlessSeries`,
-  `Nat.Partition.hasSum_cumulativeUnitlessSeries`,
-  `Nat.Partition.cumulativeUnitlessCount_small_table`
-- `Nat.Partition.unitlessThresholdIndex`, `Nat.Partition.unitlessThresholdIndex_def`,
-  `Nat.Partition.nonempty_setOf_cumulativeUnitlessCount_le`,
-  `Nat.Partition.finite_setOf_cumulativeUnitlessCount_le`,
-  `Nat.Partition.unitlessThresholdIndex_eq_sSup_card_partition_sub_one`,
-  `Nat.Partition.isGreatest_unitlessThresholdIndex`,
-  `Nat.Partition.cumulativeUnitlessCount_unitlessThresholdIndex_le`,
-  `Nat.Partition.le_unitlessThresholdIndex_iff`, `Nat.Partition.one_le_unitlessThresholdIndex`,
-  `Nat.Partition.unitlessThresholdIndex_mono`, `Nat.Partition.unitlessThresholdIndex_eq_iff`,
-  `Nat.Partition.setOf_unitlessThresholdIndex_eq`,
-  `Nat.Partition.ncard_setOf_unitlessThresholdIndex_eq`,
-  `Nat.Partition.unitlessThresholdIndex_small_table`
-- `Nat.Partition.unitlessThresholdIndex_le_lastNearPowerIndex`,
-  `Nat.Partition.PowerRepulsionStabilizationToLConjecture`,
-  `Nat.Partition.powerRepulsionStabilizationToLConjecture_def`,
-  `Nat.Partition.finite_of_lastNearPowerIndex_eq_unitlessThresholdIndex`,
-  `Nat.Partition.powerRepulsionStabilizationToLConjecture_iff_finite_and_eq`,
-  `Nat.Partition.PowerRepulsionStabilizationToLConjecture.powerRepulsionStabilizationConjecture`,
-  `Nat.Partition.PowerRepulsionStabilizationToLConjecture.exists_forall_ge_sunPowerConjectureAt`
+- `Papers.arxiv_2501_03754.nearestPowerDist`, `Papers.arxiv_2501_03754.nearestPowerDist_def`,
+  `Papers.arxiv_2501_03754.exists_natAbs_sub_pow_eq_nearestPowerDist`,
+  `Papers.arxiv_2501_03754.exists_abs_sub_pow_eq_nearestPowerDist`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_le_natAbs`,
+  `Papers.arxiv_2501_03754.le_nearestPowerDist_iff`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_le_iff`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_eq_zero_iff`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_zero_right`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_one_right`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_one_left`
+- `Papers.arxiv_2501_03754.nearestPowerDist_le_card_partition_sub_one`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_eq_card_partition_sub_one_of_two_mul_le_two_pow`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_eq_min_of_pow_le_of_le_pow`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_two_thirteen`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_two_thirty_five`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_table_one`
+- `Papers.arxiv_2501_03754.PowerRepulsionFiniteAt`,
+  `Papers.arxiv_2501_03754.powerRepulsionFiniteAt_def`,
+  `Papers.arxiv_2501_03754.PowerRepulsionFinitenessConjecture`,
+  `Papers.arxiv_2501_03754.powerRepulsionFinitenessConjecture_def`,
+  `Papers.arxiv_2501_03754.powerRepulsionFinitenessConjecture_iff_real`,
+  `Papers.arxiv_2501_03754.not_powerRepulsionFiniteAt_one`
+- `Papers.arxiv_2501_03754.lastNearPowerIndex`, `Papers.arxiv_2501_03754.lastNearPowerIndex_def`,
+  `Papers.arxiv_2501_03754.isGreatest_lastNearPowerIndex`,
+  `Papers.arxiv_2501_03754.one_le_lastNearPowerIndex`,
+  `Papers.arxiv_2501_03754.nearestPowerDist_lastNearPowerIndex_le`,
+  `Papers.arxiv_2501_03754.le_lastNearPowerIndex_of_nearestPowerDist_le`,
+  `Papers.arxiv_2501_03754.lastNearPowerIndex_mono_right`,
+  `Papers.arxiv_2501_03754.lastNearPowerIndex_zero_eq_one_iff`
+- `Papers.arxiv_2501_03754.PowerRepulsionGrowthConjecture`,
+  `Papers.arxiv_2501_03754.powerRepulsionGrowthConjecture_def`,
+  `Papers.arxiv_2501_03754.forall_lastNearPowerIndex_zero_eq_one_iff_sunPowerConjecture`,
+  `Papers.arxiv_2501_03754.isLittleO_lastNearPowerIndex_iff_tendsto`,
+  `Papers.arxiv_2501_03754.PowerRepulsionGrowthConjecture.powerRepulsionFinitenessConjecture`,
+  `Papers.arxiv_2501_03754.PowerRepulsionGrowthConjecture.sunPowerConjecture`
+- `Papers.arxiv_2501_03754.PowerRepulsionStabilizationConjecture`,
+  `Papers.arxiv_2501_03754.powerRepulsionStabilizationConjecture_def`,
+  `Papers.arxiv_2501_03754.powerRepulsionStabilizationConjecture_iff_int`
+- `Papers.arxiv_2501_03754.cumulativeUnitlessCount`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_def`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_zero`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_one`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_succ`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_mono`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_eq_card_sigma`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_eq_card_partition_sub_one`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_add_one`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessSeries`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessSeries_def`,
+  `Papers.arxiv_2501_03754.coeff_cumulativeUnitlessSeries`,
+  `Papers.arxiv_2501_03754.constantCoeff_cumulativeUnitlessSeries`,
+  `Papers.arxiv_2501_03754.map_cumulativeUnitlessSeries`,
+  `Papers.arxiv_2501_03754.hasSum_cumulativeUnitlessSeries`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_small_table`
+- `Papers.arxiv_2501_03754.unitlessThresholdIndex`,
+  `Papers.arxiv_2501_03754.unitlessThresholdIndex_def`,
+  `Papers.arxiv_2501_03754.nonempty_setOf_cumulativeUnitlessCount_le`,
+  `Papers.arxiv_2501_03754.finite_setOf_cumulativeUnitlessCount_le`,
+  `Papers.arxiv_2501_03754.unitlessThresholdIndex_eq_sSup_card_partition_sub_one`,
+  `Papers.arxiv_2501_03754.isGreatest_unitlessThresholdIndex`,
+  `Papers.arxiv_2501_03754.cumulativeUnitlessCount_unitlessThresholdIndex_le`,
+  `Papers.arxiv_2501_03754.le_unitlessThresholdIndex_iff`,
+  `Papers.arxiv_2501_03754.one_le_unitlessThresholdIndex`,
+  `Papers.arxiv_2501_03754.unitlessThresholdIndex_mono`,
+  `Papers.arxiv_2501_03754.unitlessThresholdIndex_eq_iff`,
+  `Papers.arxiv_2501_03754.setOf_unitlessThresholdIndex_eq`,
+  `Papers.arxiv_2501_03754.ncard_setOf_unitlessThresholdIndex_eq`,
+  `Papers.arxiv_2501_03754.unitlessThresholdIndex_small_table`
+- `Papers.arxiv_2501_03754.unitlessThresholdIndex_le_lastNearPowerIndex`,
+  `Papers.arxiv_2501_03754.PowerRepulsionStabilizationToLConjecture`,
+  `Papers.arxiv_2501_03754.powerRepulsionStabilizationToLConjecture_def`,
+  `Papers.arxiv_2501_03754.finite_of_lastNearPowerIndex_eq_unitlessThresholdIndex`,
+  `Papers.arxiv_2501_03754.powerRepulsionStabilizationToLConjecture_iff_finite_and_eq`, and
+  projections `PowerRepulsionStabilizationToLConjecture.powerRepulsionStabilizationConjecture` and
+  `PowerRepulsionStabilizationToLConjecture.exists_forall_ge_sunPowerConjectureAt`
 
 ## Source correspondence
 
-Source file: `main.tex` (`arXiv:2501.03754`):
+Source file: `main.tex` (`arXiv:2501.03754v2`, declarations in `namespace Papers.arxiv_2501_03754`):
 - Section "Further Conjectures", near-miss scan, eq. (1) defining $\Delta_k(n)$, and Table 1
   (lines 262, 370, 373–395):
-  `Nat.Partition.nearestPowerDist`, `Nat.Partition.exists_abs_sub_pow_eq_nearestPowerDist`,
-  `Nat.Partition.nearestPowerDist_le_card_partition_sub_one`,
-  `Nat.Partition.nearestPowerDist_eq_card_partition_sub_one_of_two_mul_le_two_pow`,
-  `Nat.Partition.nearestPowerDist_eq_min_of_pow_le_of_le_pow`,
-  `Nat.Partition.nearestPowerDist_two_thirteen`, `Nat.Partition.nearestPowerDist_two_thirty_five`,
-  `Nat.Partition.nearestPowerDist_table_one`.
+  `nearestPowerDist`, `exists_abs_sub_pow_eq_nearestPowerDist`,
+  `nearestPowerDist_le_card_partition_sub_one`,
+  `nearestPowerDist_eq_card_partition_sub_one_of_two_mul_le_two_pow`,
+  `nearestPowerDist_eq_min_of_pow_le_of_le_pow`, `nearestPowerDist_two_thirteen`,
+  `nearestPowerDist_two_thirty_five`, `nearestPowerDist_table_one`.
 - Conjecture 1 (line 402) and eq. (2) defining $M_k(d)$ (lines 405–409):
-  `Nat.Partition.PowerRepulsionFiniteAt`, `Nat.Partition.PowerRepulsionFinitenessConjecture`,
-  `Nat.Partition.powerRepulsionFinitenessConjecture_iff_real`,
-  `Nat.Partition.not_powerRepulsionFiniteAt_one`, `Nat.Partition.lastNearPowerIndex`,
-  `Nat.Partition.isGreatest_lastNearPowerIndex`, `Nat.Partition.lastNearPowerIndex_zero_eq_one_iff`.
+  `PowerRepulsionFiniteAt`, `PowerRepulsionFinitenessConjecture`,
+  `powerRepulsionFinitenessConjecture_iff_real`, `not_powerRepulsionFiniteAt_one`,
+  `lastNearPowerIndex`, `isGreatest_lastNearPowerIndex`, `lastNearPowerIndex_zero_eq_one_iff`.
 - Conjecture 2 and following Remark (lines 444–458):
-  `Nat.Partition.PowerRepulsionGrowthConjecture`,
-  `Nat.Partition.forall_lastNearPowerIndex_zero_eq_one_iff_sunPowerConjecture`,
-  `Nat.Partition.isLittleO_lastNearPowerIndex_iff_tendsto`,
-  `Nat.Partition.PowerRepulsionGrowthConjecture.powerRepulsionFinitenessConjecture`,
-  `Nat.Partition.PowerRepulsionGrowthConjecture.sunPowerConjecture`.
+  `PowerRepulsionGrowthConjecture`, `forall_lastNearPowerIndex_zero_eq_one_iff_sunPowerConjecture`,
+  `isLittleO_lastNearPowerIndex_iff_tendsto`,
+  `PowerRepulsionGrowthConjecture.powerRepulsionFinitenessConjecture`,
+  `PowerRepulsionGrowthConjecture.sunPowerConjecture`.
 - Conjecture 3 (lines 705–710):
-  `Nat.Partition.PowerRepulsionStabilizationConjecture`,
-  `Nat.Partition.powerRepulsionStabilizationConjecture_iff_int`.
+  `PowerRepulsionStabilizationConjecture`, `powerRepulsionStabilizationConjecture_iff_int`.
 - Auxiliary function $\psi(n)$ (eq. (3), lines 718–722) and generating series $\Psi(q)$ together
   with $\psi(n) = p(n) - 1$ (lines 723–727):
-  `Nat.Partition.cumulativeUnitlessCount`, `Nat.Partition.cumulativeUnitlessCount_eq_card_sigma`,
-  `Nat.Partition.cumulativeUnitlessCount_eq_card_partition_sub_one`,
-  `Nat.Partition.cumulativeUnitlessSeries`, `Nat.Partition.hasSum_cumulativeUnitlessSeries`,
-  `Nat.Partition.cumulativeUnitlessCount_small_table`.
+  `cumulativeUnitlessCount`, `cumulativeUnitlessCount_eq_card_sigma`,
+  `cumulativeUnitlessCount_eq_card_partition_sub_one`, `cumulativeUnitlessSeries`,
+  `hasSum_cumulativeUnitlessSeries`, `cumulativeUnitlessCount_small_table`.
 - Threshold function $L(d)$ (eq. (4), line 730) and multiplicity table/law (lines 732–745):
-  `Nat.Partition.unitlessThresholdIndex`,
-  `Nat.Partition.unitlessThresholdIndex_eq_sSup_card_partition_sub_one`,
-  `Nat.Partition.unitlessThresholdIndex_eq_iff`, `Nat.Partition.setOf_unitlessThresholdIndex_eq`,
-  `Nat.Partition.ncard_setOf_unitlessThresholdIndex_eq`,
-  `Nat.Partition.unitlessThresholdIndex_small_table`.
+  `unitlessThresholdIndex`, `unitlessThresholdIndex_eq_sSup_card_partition_sub_one`,
+  `unitlessThresholdIndex_eq_iff`, `setOf_unitlessThresholdIndex_eq`,
+  `ncard_setOf_unitlessThresholdIndex_eq`, `unitlessThresholdIndex_small_table`.
 - Lower bound $L(d) \le M_k(d)$ and Conjecture 4 (lines 745–752):
-  `Nat.Partition.unitlessThresholdIndex_le_lastNearPowerIndex`,
-  `Nat.Partition.PowerRepulsionStabilizationToLConjecture`,
-  `Nat.Partition.finite_of_lastNearPowerIndex_eq_unitlessThresholdIndex`,
-  `Nat.Partition.powerRepulsionStabilizationToLConjecture_iff_finite_and_eq`,
-  `Nat.Partition.PowerRepulsionStabilizationToLConjecture.powerRepulsionStabilizationConjecture`,
-  `Nat.Partition.PowerRepulsionStabilizationToLConjecture.exists_forall_ge_sunPowerConjectureAt`.
+  `unitlessThresholdIndex_le_lastNearPowerIndex`, `PowerRepulsionStabilizationToLConjecture`,
+  `finite_of_lastNearPowerIndex_eq_unitlessThresholdIndex`,
+  `powerRepulsionStabilizationToLConjecture_iff_finite_and_eq`,
+  `PowerRepulsionStabilizationToLConjecture.powerRepulsionStabilizationConjecture`,
+  `PowerRepulsionStabilizationToLConjecture.exists_forall_ge_sunPowerConjectureAt`.
 
 ## Formalization Notes
 
@@ -178,8 +184,9 @@ None.
 public section
 
 open scoped BigOperators Finset PowerSeries PowerSeries.WithPiTopology Topology
+open Nat.Partition
 
-namespace Nat.Partition
+namespace Papers.arxiv_2501_03754
 
 /-! ### 1. Nearest $k$-th Power Distance $\Delta_k(n)$ and Sample Evaluations -/
 
@@ -188,7 +195,7 @@ $p(n)$ and the nearest integer $k$-th power. -/
 noncomputable def nearestPowerDist (k n : ℕ) : ℕ :=
   sInf (Set.range fun m : ℤ ↦ ((Fintype.card n.Partition : ℤ) - m ^ k).natAbs)
 
-/-- Definitional unfolding of `Nat.Partition.nearestPowerDist`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.nearestPowerDist`. -/
 theorem nearestPowerDist_def (k n : ℕ) :
     nearestPowerDist k n =
       sInf (Set.range fun m : ℤ ↦ ((Fintype.card n.Partition : ℤ) - m ^ k).natAbs) := by
@@ -404,7 +411,7 @@ $\Delta_k(n) \le d$. -/
 def PowerRepulsionFiniteAt (k : ℕ) : Prop :=
   ∀ d : ℕ, {n : ℕ | nearestPowerDist k n ≤ d}.Finite
 
-/-- Definitional unfolding of `Nat.Partition.PowerRepulsionFiniteAt`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.PowerRepulsionFiniteAt`. -/
 theorem powerRepulsionFiniteAt_def (k : ℕ) :
     PowerRepulsionFiniteAt k = ∀ d : ℕ, {n : ℕ | nearestPowerDist k n ≤ d}.Finite := by
   rfl
@@ -413,11 +420,11 @@ theorem powerRepulsionFiniteAt_def (k : ℕ) :
 non-negative threshold $d$, at most finitely many $n \in \mathbb{N}$ satisfy $\Delta_k(n) \le d$.
 
 Reference: Mircea Merca, Ken Ono, and Wei-Lun Tsai, *Do perfect powers repel partition numbers?*,
-`arXiv:2501.03754` (2025). -/
+`arXiv:2501.03754v2` (2025). -/
 def PowerRepulsionFinitenessConjecture : Prop :=
   ∀ k : ℕ, 1 < k → PowerRepulsionFiniteAt k
 
-/-- Definitional unfolding of `Nat.Partition.PowerRepulsionFinitenessConjecture`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.PowerRepulsionFinitenessConjecture`. -/
 theorem powerRepulsionFinitenessConjecture_def :
     PowerRepulsionFinitenessConjecture = ∀ k : ℕ, 1 < k → PowerRepulsionFiniteAt k := by
   rfl
@@ -463,7 +470,7 @@ finite). -/
 noncomputable def lastNearPowerIndex (k d : ℕ) : ℕ :=
   sSup {n : ℕ | nearestPowerDist k n ≤ d}
 
-/-- Definitional unfolding of `Nat.Partition.lastNearPowerIndex`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.lastNearPowerIndex`. -/
 theorem lastNearPowerIndex_def (k d : ℕ) :
     lastNearPowerIndex k d = sSup {n : ℕ | nearestPowerDist k n ≤ d} := by
   rfl
@@ -548,7 +555,7 @@ each sublevel set $\{n : \Delta_k(n) \le d\}$ is finite, $M_k(0) = 1$, and for e
 $\varepsilon > 0$ we have $M_k(d) = o(d^\varepsilon)$ as $d \to +\infty$.
 
 Reference: Mircea Merca, Ken Ono, and Wei-Lun Tsai, *Do perfect powers repel partition numbers?*,
-`arXiv:2501.03754` (2025). -/
+`arXiv:2501.03754v2` (2025). -/
 def PowerRepulsionGrowthConjecture : Prop :=
   ∀ k : ℕ, 1 < k →
     PowerRepulsionFiniteAt k ∧
@@ -556,7 +563,7 @@ def PowerRepulsionGrowthConjecture : Prop :=
       ∀ ε : ℝ, 0 < ε →
         (fun d : ℕ ↦ (lastNearPowerIndex k d : ℝ)) =o[Filter.atTop] (fun d : ℕ ↦ (d : ℝ) ^ ε)
 
-/-- Definitional unfolding of `Nat.Partition.PowerRepulsionGrowthConjecture`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.PowerRepulsionGrowthConjecture`. -/
 theorem powerRepulsionGrowthConjecture_def :
     PowerRepulsionGrowthConjecture =
       (∀ k : ℕ, 1 < k →
@@ -606,12 +613,12 @@ there exists $L_d \in \mathbb{N}$ such that for all sufficiently large $k$, the 
 $\{n : \Delta_k(n) \le d\}$ is finite and $M_k(d) = L_d$.
 
 Reference: Mircea Merca, Ken Ono, and Wei-Lun Tsai, *Do perfect powers repel partition numbers?*,
-`arXiv:2501.03754` (2025). -/
+`arXiv:2501.03754v2` (2025). -/
 def PowerRepulsionStabilizationConjecture : Prop :=
   ∀ d : ℕ, ∃ L_d : ℕ, ∀ᶠ k in Filter.atTop,
     {n : ℕ | nearestPowerDist k n ≤ d}.Finite ∧ lastNearPowerIndex k d = L_d
 
-/-- Definitional unfolding of `Nat.Partition.PowerRepulsionStabilizationConjecture`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.PowerRepulsionStabilizationConjecture`. -/
 theorem powerRepulsionStabilizationConjecture_def :
     PowerRepulsionStabilizationConjecture =
       (∀ d : ℕ, ∃ L_d : ℕ, ∀ᶠ k in Filter.atTop,
@@ -641,7 +648,7 @@ partitions of positive integers $\le n$ with no parts of size $1$. -/
 def cumulativeUnitlessCount (n : ℕ) : ℕ :=
   ∑ j ∈ Finset.Icc 1 n, unitlessCount j
 
-/-- Definitional unfolding of `Nat.Partition.cumulativeUnitlessCount`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.cumulativeUnitlessCount`. -/
 theorem cumulativeUnitlessCount_def (n : ℕ) :
     cumulativeUnitlessCount n = ∑ j ∈ Finset.Icc 1 n, unitlessCount j := by
   rfl
@@ -691,7 +698,7 @@ theorem cumulativeUnitlessCount_add_one (n : ℕ) :
 noncomputable def cumulativeUnitlessSeries (R : Type*) [Semiring R] : R⟦X⟧ :=
   PowerSeries.mk fun n ↦ (cumulativeUnitlessCount n : R)
 
-/-- Definitional unfolding of `Nat.Partition.cumulativeUnitlessSeries`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.cumulativeUnitlessSeries`. -/
 theorem cumulativeUnitlessSeries_def (R : Type*) [Semiring R] :
     cumulativeUnitlessSeries R = PowerSeries.mk fun n ↦ (cumulativeUnitlessCount n : R) := by
   rfl
@@ -750,7 +757,7 @@ theorem cumulativeUnitlessCount_small_table :
 noncomputable def unitlessThresholdIndex (d : ℕ) : ℕ :=
   sSup {n : ℕ | cumulativeUnitlessCount n ≤ d}
 
-/-- Definitional unfolding of `Nat.Partition.unitlessThresholdIndex`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.unitlessThresholdIndex`. -/
 theorem unitlessThresholdIndex_def (d : ℕ) :
     unitlessThresholdIndex d = sSup {n : ℕ | cumulativeUnitlessCount n ≤ d} := by
   rfl
@@ -906,12 +913,12 @@ theorem unitlessThresholdIndex_le_lastNearPowerIndex {k d : ℕ}
 positive integer $N_d \ge 1$ such that $M_k(d) = L(d)$ for all $k \ge N_d$.
 
 Reference: Mircea Merca, Ken Ono, and Wei-Lun Tsai, *Do perfect powers repel partition numbers?*,
-`arXiv:2501.03754` (2025). -/
+`arXiv:2501.03754v2` (2025). -/
 def PowerRepulsionStabilizationToLConjecture : Prop :=
   ∀ d : ℕ, ∃ N_d : ℕ, 1 ≤ N_d ∧ ∀ k : ℕ, N_d ≤ k →
     lastNearPowerIndex k d = unitlessThresholdIndex d
 
-/-- Definitional unfolding of `Nat.Partition.PowerRepulsionStabilizationToLConjecture`. -/
+/-- Definitional unfolding of `Papers.arxiv_2501_03754.PowerRepulsionStabilizationToLConjecture`. -/
 theorem powerRepulsionStabilizationToLConjecture_def :
     PowerRepulsionStabilizationToLConjecture =
       (∀ d : ℕ, ∃ N_d : ℕ, 1 ≤ N_d ∧ ∀ k : ℕ, N_d ≤ k →
@@ -971,4 +978,4 @@ theorem PowerRepulsionStabilizationToLConjecture.exists_forall_ge_sunPowerConjec
   refine ⟨N₀, hN₀, fun k hle ↦ ?_⟩
   rw [← lastNearPowerIndex_zero_eq_one_iff, hk k hle, hl0]
 
-end Nat.Partition
+end Papers.arxiv_2501_03754

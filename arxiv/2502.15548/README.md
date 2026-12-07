@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2502.15548v3`: Modal Analysis of a Domain Decomposition Method for Maxwell's Equations in a Waveguide
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of Victorita Dolean, Antoine Tonnoir, and Pierre-Henri Tournier, *Modal analysis of a domain decomposition method for Maxwell's equations in a waveguide* (`arXiv:2502.15548v3`, `paper_SciComp.tex`, Section 2 and Section 3).
 
 ## Formalization Notes

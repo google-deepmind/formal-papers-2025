@@ -1,12 +1,12 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Christian Kuehn, Pascal Sedlmeier,
-   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349,
-   https://arxiv.org/abs/2502.08349. Original paper copyright (c) 2025 the author(s), licensed
-   under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
-   (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
-   statements and proofs translated and formalized in Lean 4; no endorsement by the original
-   authors is implied. See README.md.
+   "Stability of N-front and N-back solutions in the Barkley model", arXiv:2502.08349v1,
+   https://arxiv.org/abs/2502.08349v1. Original paper copyright (c) 2025 Christian Kuehn,
+   Pascal Sedlmeier, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
+   provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
+   Modifications: mathematical statements and proofs translated and formalized in Lean 4;
+   no endorsement by the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Analysis.ODE.RouthHurwitz
@@ -44,7 +44,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module formalizes in Lean with standard axioms Sections 1, 2, and 3.1 (`(R1)`–`(R4)`) of
 Christian Kuehn and Pascal Sedlmeier, *"Stability of $N$-front and $N$-back solutions in the
-Barkley model"*, `arXiv:2502.08349`:
+Barkley model"*, `arXiv:2502.08349v1`:
 
 1. **Model and traveling-wave reduction**: `pipeReynoldsNumber`, `barkleyF`, `barkleyG`,
    `barkleyMu`, `IsBarkleyPDESolution`, `IsBarkleyComovingPDESolution`, `barkleyODEVecField`,
@@ -74,25 +74,24 @@ Barkley model"*, `arXiv:2502.08349`:
 ## Source correspondence
 
 * Section 1, Eq. (1): `pipeReynoldsNumber`.
-* Section 2 (`\label{Section 1}`), Eqs. `\eqref{primary}`, (3)–(4), `\eqref{formtilde}`,
-  `\eqref{form}`, `\eqref{eqdiff}`: `barkleyF`, `barkleyFLiteralOuterSq`, `barkleyG`, `barkleyMu`,
+* Section 2, Eqs. (2)–(7): `barkleyF`, `barkleyFLiteralOuterSq`, `barkleyG`, `barkleyMu`,
   `IsBarkleyPDESolution`, `IsBarkleyComovingPDESolution`, `barkleyODEVecField`,
   `IsBarkleyODESolution.isBarkleyPDESolution_travelingWave`.
-* Section 3.1 (`\label{summary results EKR22}`), `(R1)`–`(R4)`: `barkleyM0`, `barkleyM1`,
+* Section 3.1, `(R1)`–`(R4)`: `barkleyM0`, `barkleyM1`,
   `barkleyM2`, `barkleyH0`, `barkleyX1`, `barkleyRFromU`, `barkleyUb`, `barkleyX2`,
   `barkleyHomogeneous_bistable`, `deriv_barkleySlow_neg_iff`, `barkleyFastLayer_saddles`.
 
 ## Formalization notes
 
 * In Section 2, Eq. (3) (line 116 of `main.tex`), $f(q, u; r)$ is printed with an outer exponent as
-  $q(r + u - 2 - (r + 0.1)(q - 1))^2$, whereas `\eqref{M1M2}` (line 190) and lines 857, 1806, 1862,
-  1878, 1882 use the cubic $q(r + u - 2 - (r + 0.1)(q - 1)^2)$. Formalized in
+  $q(r + u - 2 - (r + 0.1)(q - 1))^2$, whereas Eq. (12) (line 190), Eq. (93) (line 857), and lines
+  1806, 1862, 1878, 1882 use the cubic $q(r + u - 2 - (r + 0.1)(q - 1)^2)$. Formalized in
   `barkleyFLiteralOuterSq_qfPlus_ne_zero` and `det_barkleyFastLiteralJacobian_pos`: at $r = 7/10$,
   `barkleyFLiteralOuterSq` is nonzero at $(q_{f,+}(r), 2)$ and gives positive fast-layer Jacobian
   determinant $(2r + 1/10)^2 / D > 0$ at $(0, 0)$ in $u = 2$ (`README.md#formalization-notes`).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_08349
 
@@ -124,7 +123,7 @@ lemma hasFDerivAt_div_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ 
 /-- Pipe-flow Reynolds number $\mathrm{Re} = U D / \nu$. -/
 noncomputable def pipeReynoldsNumber (U D ν : ℝ) : ℝ := U * D / ν
 
-theorem pipeReynoldsNumber_def (U D ν : ℝ) : pipeReynoldsNumber U D ν = U * D / ν := rfl
+theorem pipeReynoldsNumber_def (U D ν : ℝ) : pipeReynoldsNumber U D ν = U * D / ν := by rfl
 
 /-- Under physical positivity $U > 0$, $D > 0$, and $\nu > 0$, `pipeReynoldsNumber` is positive. -/
 theorem pipeReynoldsNumber_pos {U D ν : ℝ} (hU : 0 < U) (hD : 0 < D) (hν : 0 < ν) :
@@ -140,10 +139,11 @@ theorem pipeReynoldsNumber_strictMono_velocity {D ν : ℝ} (hD : 0 < D) (hν : 
   div_lt_div_of_pos_right (mul_lt_mul_of_pos_right h₁₂ hD) hν
 
 /-- Cubic Barkley turbulence reaction term $f(q, u; r) = q (r + u - 2 - (r + 1/10)(q - 1)^2)$. -/
+@[expose]
 noncomputable def barkleyF (q u r : ℝ) : ℝ := q * (r + u - 2 - (r + 1 / 10) * (q - 1) ^ 2)
 
 theorem barkleyF_def (q u r : ℝ) :
-    barkleyF q u r = q * (r + u - 2 - (r + 1 / 10) * (q - 1) ^ 2) := rfl
+    barkleyF q u r = q * (r + u - 2 - (r + 1 / 10) * (q - 1) ^ 2) := by rfl
 
 @[simp, grind =]
 theorem barkleyF_zero_left (u r : ℝ) : barkleyF 0 u r = 0 := by simp [barkleyF]
@@ -153,25 +153,28 @@ noncomputable def barkleyFLiteralOuterSq (q u r : ℝ) : ℝ :=
   q * (r + u - 2 - (r + 1 / 10) * (q - 1)) ^ 2
 
 theorem barkleyFLiteralOuterSq_def (q u r : ℝ) :
-    barkleyFLiteralOuterSq q u r = q * (r + u - 2 - (r + 1 / 10) * (q - 1)) ^ 2 := rfl
+    barkleyFLiteralOuterSq q u r = q * (r + u - 2 - (r + 1 / 10) * (q - 1)) ^ 2 := by rfl
 
 /-- Barkley centerline-velocity reaction term $g(q, u) = 2 - u + 2 q (1 - u)$. -/
+@[expose]
 noncomputable def barkleyG (q u : ℝ) : ℝ := 2 - u + 2 * q * (1 - u)
 
-theorem barkleyG_def (q u : ℝ) : barkleyG q u = 2 - u + 2 * q * (1 - u) := rfl
+theorem barkleyG_def (q u : ℝ) : barkleyG q u = 2 - u + 2 * q * (1 - u) := by rfl
 
 @[simp, grind =]
 theorem barkleyG_zero_two : barkleyG 0 2 = 0 := by norm_num [barkleyG]
 
 /-- Relative advection parameter $\mu = -(\zeta + c)$. -/
+@[expose]
 noncomputable def barkleyMu (ζ c : ℝ) : ℝ := -(ζ + c)
 
-theorem barkleyMu_def (ζ c : ℝ) : barkleyMu ζ c = -(ζ + c) := rfl
+theorem barkleyMu_def (ζ c : ℝ) : barkleyMu ζ c = -(ζ + c) := by rfl
 
 /-- Classical pointwise solution predicate for the Barkley pipe-flow PDE system
 $q_t = D q_{xx} + (\zeta - u) q_x + f(q, u; r)$ and $u_t = -u u_x + \varepsilon g(q, u)$ on
 $\mathbb{R} \times \mathbb{R}$, bundling pointwise differentiability guards on all partial
 derivatives. -/
+@[expose]
 def IsBarkleyPDESolution (D ζ r ε : ℝ) (q u : ℝ → ℝ → ℝ) : Prop :=
   ∀ x t : ℝ,
     DifferentiableAt ℝ (fun τ ↦ q x τ) t ∧ DifferentiableAt ℝ (fun y ↦ q y t) x ∧
@@ -192,10 +195,11 @@ theorem isBarkleyPDESolution_iff {D ζ r ε : ℝ} {q u : ℝ → ℝ → ℝ} :
         D * deriv (deriv fun y ↦ q y t) x + (ζ - u x t) * deriv (fun y ↦ q y t) x +
           barkleyF (q x t) (u x t) r ∧
       deriv (fun τ ↦ u x τ) t =
-        -u x t * deriv (fun y ↦ u y t) x + ε * barkleyG (q x t) (u x t) := Iff.rfl
+        -u x t * deriv (fun y ↦ u y t) x + ε * barkleyG (q x t) (u x t) := by exact Iff.rfl
 
 /-- Classical pointwise solution predicate for the Barkley PDE in the co-moving frame
 $(\xi, t) = (x - c t, t)$. -/
+@[expose]
 def IsBarkleyComovingPDESolution (D ζ c r ε : ℝ) (q u : ℝ → ℝ → ℝ) : Prop :=
   ∀ ξ t : ℝ,
     DifferentiableAt ℝ (fun τ ↦ q ξ τ) t ∧ DifferentiableAt ℝ (fun y ↦ q y t) ξ ∧
@@ -219,9 +223,10 @@ theorem isBarkleyComovingPDESolution_iff {D ζ c r ε : ℝ} {q u : ℝ → ℝ 
           (ζ - u ξ t) * deriv (fun y ↦ q y t) ξ + barkleyF (q ξ t) (u ξ t) r ∧
       deriv (fun τ ↦ u ξ τ) t =
         -u ξ t * deriv (fun y ↦ u y t) ξ + c * deriv (fun y ↦ u y t) ξ +
-          ε * barkleyG (q ξ t) (u ξ t) := Iff.rfl
+          ε * barkleyG (q ξ t) (u ξ t) := by exact Iff.rfl
 
 /-- Three-dimensional traveling-wave ODE vector field on $(q, s, u) \in \mathbb{R}^3$. -/
+@[expose]
 noncomputable def barkleyODEVecField (D μ r ε c : ℝ)
     (X : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   !₂[X 1, ((X 2 + μ) * X 1 - barkleyF (X 0) (X 2) r) / D,
@@ -230,21 +235,22 @@ noncomputable def barkleyODEVecField (D μ r ε c : ℝ)
 theorem barkleyODEVecField_def (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
     barkleyODEVecField D μ r ε c X =
       !₂[X 1, ((X 2 + μ) * X 1 - barkleyF (X 0) (X 2) r) / D,
-        (ε / (X 2 - c)) * barkleyG (X 0) (X 2)] := rfl
+        (ε / (X 2 - c)) * barkleyG (X 0) (X 2)] := by rfl
 
 @[simp, grind =]
 theorem barkleyODEVecField_apply_zero (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
-    barkleyODEVecField D μ r ε c X 0 = X 1 := rfl
+    barkleyODEVecField D μ r ε c X 0 = X 1 := by rfl
 
 @[simp, grind =]
 theorem barkleyODEVecField_apply_one (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
-    barkleyODEVecField D μ r ε c X 1 = ((X 2 + μ) * X 1 - barkleyF (X 0) (X 2) r) / D := rfl
+    barkleyODEVecField D μ r ε c X 1 = ((X 2 + μ) * X 1 - barkleyF (X 0) (X 2) r) / D := by rfl
 
 @[simp, grind =]
 theorem barkleyODEVecField_apply_two (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
-    barkleyODEVecField D μ r ε c X 2 = (ε / (X 2 - c)) * barkleyG (X 0) (X 2) := rfl
+    barkleyODEVecField D μ r ε c X 2 = (ε / (X 2 - c)) * barkleyG (X 0) (X 2) := by rfl
 
 /-- Fast-subsystem vector field obtained by setting $\varepsilon = 0$ in `barkleyODEVecField`. -/
+@[expose]
 noncomputable def barkleyFastVecField (D μ r : ℝ)
     (X : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   !₂[X 1, ((X 2 + μ) * X 1 - barkleyF (X 0) (X 2) r) / D, 0]
@@ -257,6 +263,7 @@ theorem barkleyODEVecField_zero_eps (D μ r c : ℝ) (X : EuclideanSpace ℝ (Fi
 
 /-- Rescaled slow-time vector field in stretched spatial coordinate
 $\widehat{\xi} = \varepsilon\xi$. -/
+@[expose]
 noncomputable def barkleyRescaledVecField (D μ r ε c : ℝ)
     (X : EuclideanSpace ℝ (Fin 3)) : EuclideanSpace ℝ (Fin 3) :=
   !₂[X 1 / ε, ((X 2 + μ) * X 1 - barkleyF (X 0) (X 2) r) / (ε * D),
@@ -265,7 +272,7 @@ noncomputable def barkleyRescaledVecField (D μ r ε c : ℝ)
 theorem barkleyRescaledVecField_def (D μ r ε c : ℝ) (X : EuclideanSpace ℝ (Fin 3)) :
     barkleyRescaledVecField D μ r ε c X =
       !₂[X 1 / ε, ((X 2 + μ) * X 1 - barkleyF (X 0) (X 2) r) / (ε * D),
-        barkleyG (X 0) (X 2) / (X 2 - c)] := rfl
+        barkleyG (X 0) (X 2) / (X 2 - c)] := by rfl
 
 /-- For $\varepsilon \neq 0$, `barkleyRescaledVecField` equals $\varepsilon^{-1}$ times
 `barkleyODEVecField`. -/
@@ -279,15 +286,18 @@ theorem barkleyRescaledVecField_eq_inv_smul (D μ r : ℝ) {ε : ℝ} (hε : ε 
     field_simp [hε]
 
 /-- Global classical solution predicate for the Barkley traveling-wave ODE away from $u = c$. -/
+@[expose]
 def IsBarkleyODESolution (D μ r ε c : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin 3)) : Prop :=
   (∀ ξ, γ ξ 2 ≠ c) ∧ ∀ ξ, HasDerivAt γ (barkleyODEVecField D μ r ε c (γ ξ)) ξ
 
 @[simp, grind =]
 theorem isBarkleyODESolution_iff {D μ r ε c : ℝ} {γ : ℝ → EuclideanSpace ℝ (Fin 3)} :
     IsBarkleyODESolution D μ r ε c γ ↔
-      (∀ ξ, γ ξ 2 ≠ c) ∧ ∀ ξ, HasDerivAt γ (barkleyODEVecField D μ r ε c (γ ξ)) ξ := Iff.rfl
+      (∀ ξ, γ ξ 2 ≠ c) ∧ ∀ ξ, HasDerivAt γ (barkleyODEVecField D μ r ε c (γ ξ)) ξ := by
+  exact Iff.rfl
 
 /-- Differential-algebraic slow-subsystem solution predicate. -/
+@[expose]
 def IsBarkleySlowSolution (D μ r c : ℝ) (γ : ℝ → EuclideanSpace ℝ (Fin 3)) : Prop :=
   (∀ ξ, γ ξ 1 = 0) ∧
   (∀ ξ, ((γ ξ 2 + μ) * γ ξ 1 - barkleyF (γ ξ 0) (γ ξ 2) r) / D = 0) ∧
@@ -300,7 +310,7 @@ theorem isBarkleySlowSolution_iff {D μ r c : ℝ} {γ : ℝ → EuclideanSpace 
       (∀ ξ, γ ξ 1 = 0) ∧
       (∀ ξ, ((γ ξ 2 + μ) * γ ξ 1 - barkleyF (γ ξ 0) (γ ξ 2) r) / D = 0) ∧
       (∀ ξ, DifferentiableAt ℝ (fun τ ↦ γ τ 2) ξ) ∧
-      ∀ ξ, (γ ξ 2 - c) * deriv (fun τ ↦ γ τ 2) ξ = barkleyG (γ ξ 0) (γ ξ 2) := Iff.rfl
+      ∀ ξ, (γ ξ 2 - c) * deriv (fun τ ↦ γ τ 2) ξ = barkleyG (γ ξ 0) (γ ξ 2) := by exact Iff.rfl
 
 private lemma hasDerivAt_coord_of_hasDerivAt {γ : ℝ → EuclideanSpace ℝ (Fin 3)}
     {v : EuclideanSpace ℝ (Fin 3)} {ξ : ℝ} (hγ : HasDerivAt γ v ξ) (i : Fin 3) :
@@ -374,35 +384,39 @@ theorem IsBarkleyODESolution.isBarkleyPDESolution_travelingWave
 /-! ### Critical Manifold $M_0 = M_1 \cup M_2$ and Slow Nullcline $H_0$ -/
 
 /-- Critical manifold $M_0(r) = \{(q, 0, u) \in \mathbb{R}^3 : f(q, u; r) = 0\}$. -/
+@[expose]
 def barkleyM0 (r : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {X | X 1 = 0 ∧ barkleyF (X 0) (X 2) r = 0}
 
 @[simp, grind =]
 theorem mem_barkleyM0_iff {r : ℝ} {X : EuclideanSpace ℝ (Fin 3)} :
-    X ∈ barkleyM0 r ↔ X 1 = 0 ∧ barkleyF (X 0) (X 2) r = 0 := Iff.rfl
+    X ∈ barkleyM0 r ↔ X 1 = 0 ∧ barkleyF (X 0) (X 2) r = 0 := by exact Iff.rfl
 
 /-- Laminar line component $M_1 = \{(0, 0, u) : u \in \mathbb{R}\}$ of the critical manifold. -/
+@[expose]
 def barkleyM1 : Set (EuclideanSpace ℝ (Fin 3)) := {X | X 0 = 0 ∧ X 1 = 0}
 
 @[simp, grind =]
 theorem mem_barkleyM1_iff {X : EuclideanSpace ℝ (Fin 3)} :
-    X ∈ barkleyM1 ↔ X 0 = 0 ∧ X 1 = 0 := Iff.rfl
+    X ∈ barkleyM1 ↔ X 0 = 0 ∧ X 1 = 0 := by exact Iff.rfl
 
 /-- Turbulent parabola component
 $M_2(r) = \{(q, 0, 2 - r + (r + 1/10)(q - 1)^2) : q \in \mathbb{R}\}$. -/
+@[expose]
 def barkleyM2 (r : ℝ) : Set (EuclideanSpace ℝ (Fin 3)) :=
   {X | X 1 = 0 ∧ X 2 = 2 - r + (r + 1 / 10) * (X 0 - 1) ^ 2}
 
 @[simp, grind =]
 theorem mem_barkleyM2_iff {r : ℝ} {X : EuclideanSpace ℝ (Fin 3)} :
-    X ∈ barkleyM2 r ↔ X 1 = 0 ∧ X 2 = 2 - r + (r + 1 / 10) * (X 0 - 1) ^ 2 := Iff.rfl
+    X ∈ barkleyM2 r ↔ X 1 = 0 ∧ X 2 = 2 - r + (r + 1 / 10) * (X 0 - 1) ^ 2 := by exact Iff.rfl
 
 /-- Slow velocity nullcline $H_0 = \{(q, 0, u) \in \mathbb{R}^3 : g(q, u) = 0\}$. -/
+@[expose]
 def barkleyH0 : Set (EuclideanSpace ℝ (Fin 3)) := {X | X 1 = 0 ∧ barkleyG (X 0) (X 2) = 0}
 
 @[simp, grind =]
 theorem mem_barkleyH0_iff {X : EuclideanSpace ℝ (Fin 3)} :
-    X ∈ barkleyH0 ↔ X 1 = 0 ∧ barkleyG (X 0) (X 2) = 0 := Iff.rfl
+    X ∈ barkleyH0 ↔ X 1 = 0 ∧ barkleyG (X 0) (X 2) = 0 := by exact Iff.rfl
 
 /-- Critical manifold decomposition $M_0(r) = M_1 \cup M_2(r)$. -/
 theorem barkleyM0_eq_union (r : ℝ) : barkleyM0 r = barkleyM1 ∪ barkleyM2 r := by
@@ -453,11 +467,12 @@ theorem barkleyODEVecField_eq_zero_iff {D μ r ε c : ℝ} (hD : D ≠ 0) (hε :
 /-! ### 2. Laminar and Turbulent Equilibria, Slow/Fast Subsystems, and Erratum 1 -/
 
 /-- Parabolic laminar-flow equilibrium $X_1 = (0, 0, 2)$. -/
+@[expose]
 noncomputable def barkleyX1 : EuclideanSpace ℝ (Fin 3) := !₂[0, 0, 2]
 
-@[simp, grind =] theorem barkleyX1_zero : barkleyX1 0 = 0 := rfl
-@[simp, grind =] theorem barkleyX1_one : barkleyX1 1 = 0 := rfl
-@[simp, grind =] theorem barkleyX1_two : barkleyX1 2 = 2 := rfl
+@[simp, grind =] theorem barkleyX1_zero : barkleyX1 0 = 0 := by rfl
+@[simp, grind =] theorem barkleyX1_one : barkleyX1 1 = 0 := by rfl
+@[simp, grind =] theorem barkleyX1_two : barkleyX1 2 = 2 := by rfl
 
 /-- `barkleyX1` lies in $M_1 \cap H_0$. -/
 theorem barkleyX1_mem_barkleyM1_inter_barkleyH0 : barkleyX1 ∈ barkleyM1 ∩ barkleyH0 := by
@@ -475,7 +490,7 @@ noncomputable def barkleyRFromU (u : ℝ) : ℝ :=
 
 theorem barkleyRFromU_def (u : ℝ) :
     barkleyRFromU u =
-      ((1 / 10) * (4 - 3 * u) ^ 2 + 4 * (2 - u) * (u - 1) ^ 2) / ((5 * u - 6) * (2 - u)) := rfl
+      ((1 / 10) * (4 - 3 * u) ^ 2 + 4 * (2 - u) * (u - 1) ^ 2) / ((5 * u - 6) * (2 - u)) := by rfl
 
 /-- Partial-fraction decomposition of `barkleyRFromU`. -/
 theorem barkleyRFromU_eq_add_terms {u : ℝ} (h1 : 5 * u - 6 ≠ 0) (h2 : 2 - u ≠ 0) :
@@ -595,7 +610,7 @@ noncomputable def barkleyUb (r : ℝ) : ℝ :=
 
 theorem barkleyUb_def (r : ℝ) :
     barkleyUb r =
-      if hr : 2 / 3 < r then Classical.choose (bijOn_barkleyRFromU.surjOn hr) else 4 / 3 := rfl
+      if hr : 2 / 3 < r then Classical.choose (bijOn_barkleyRFromU.surjOn hr) else 4 / 3 := by rfl
 
 /-- For every $r > 2/3$, $u_b(r) \in (6/5, 4/3)$ and $\mathrm{barkleyRFromU}(u_b(r)) = r$. -/
 theorem barkleyUb_spec {r : ℝ} (hr : 2 / 3 < r) :
@@ -695,36 +710,41 @@ theorem tendsto_barkleyUb_atTop : Tendsto barkleyUb atTop (𝓝 (6 / 5)) := by
 /-! ### Turbulent Equilibrium $X_2$, Homogeneous Bistability, Slow/Fast Geometry, and Erratum 1 -/
 
 /-- Upper turbulence coordinate $q_{b,+}(r) = 1 + \sqrt{(r + u_b(r) - 2) / (r + 1/10)}$ of $X_2$. -/
+@[expose]
 noncomputable def barkleyQbPlus (r : ℝ) : ℝ :=
   1 + Real.sqrt ((r + barkleyUb r - 2) / (r + 1 / 10))
 
 theorem barkleyQbPlus_def (r : ℝ) :
-    barkleyQbPlus r = 1 + Real.sqrt ((r + barkleyUb r - 2) / (r + 1 / 10)) := rfl
+    barkleyQbPlus r = 1 + Real.sqrt ((r + barkleyUb r - 2) / (r + 1 / 10)) := by rfl
 
 /-- Lower fast-layer coordinate $q_{b,-}(r) = 1 - \sqrt{(r + u_b(r) - 2) / (r + 1/10)}$. -/
+@[expose]
 noncomputable def barkleyQbMinus (r : ℝ) : ℝ :=
   1 - Real.sqrt ((r + barkleyUb r - 2) / (r + 1 / 10))
 
 theorem barkleyQbMinus_def (r : ℝ) :
-    barkleyQbMinus r = 1 - Real.sqrt ((r + barkleyUb r - 2) / (r + 1 / 10)) := rfl
+    barkleyQbMinus r = 1 - Real.sqrt ((r + barkleyUb r - 2) / (r + 1 / 10)) := by rfl
 
 /-- Upper fast-layer coordinate $q_{f,+}(r) = 1 + \sqrt{r / (r + 1/10)}$ in layer $u = 2$. -/
+@[expose]
 noncomputable def barkleyQfPlus (r : ℝ) : ℝ := 1 + Real.sqrt (r / (r + 1 / 10))
 
-theorem barkleyQfPlus_def (r : ℝ) : barkleyQfPlus r = 1 + Real.sqrt (r / (r + 1 / 10)) := rfl
+theorem barkleyQfPlus_def (r : ℝ) : barkleyQfPlus r = 1 + Real.sqrt (r / (r + 1 / 10)) := by rfl
 
 /-- Lower fast-layer coordinate $q_{f,-}(r) = 1 - \sqrt{r / (r + 1/10)}$ in layer $u = 2$. -/
+@[expose]
 noncomputable def barkleyQfMinus (r : ℝ) : ℝ := 1 - Real.sqrt (r / (r + 1 / 10))
 
-theorem barkleyQfMinus_def (r : ℝ) : barkleyQfMinus r = 1 - Real.sqrt (r / (r + 1 / 10)) := rfl
+theorem barkleyQfMinus_def (r : ℝ) : barkleyQfMinus r = 1 - Real.sqrt (r / (r + 1 / 10)) := by rfl
 
 /-- Turbulent steady-state equilibrium $X_2(r) = (q_{b,+}(r), 0, u_b(r))$. -/
+@[expose]
 noncomputable def barkleyX2 (r : ℝ) : EuclideanSpace ℝ (Fin 3) :=
   !₂[barkleyQbPlus r, 0, barkleyUb r]
 
-@[simp, grind =] theorem barkleyX2_zero (r : ℝ) : barkleyX2 r 0 = barkleyQbPlus r := rfl
-@[simp, grind =] theorem barkleyX2_one (r : ℝ) : barkleyX2 r 1 = 0 := rfl
-@[simp, grind =] theorem barkleyX2_two (r : ℝ) : barkleyX2 r 2 = barkleyUb r := rfl
+@[simp, grind =] theorem barkleyX2_zero (r : ℝ) : barkleyX2 r 0 = barkleyQbPlus r := by rfl
+@[simp, grind =] theorem barkleyX2_one (r : ℝ) : barkleyX2 r 1 = 0 := by rfl
+@[simp, grind =] theorem barkleyX2_two (r : ℝ) : barkleyX2 r 2 = barkleyUb r := by rfl
 
 private lemma barkleyUb_quad_rel {r : ℝ} (hr : 2 / 3 < r) :
     4 * (barkleyUb r - 1) ^ 2 * (r + barkleyUb r - 2) =
@@ -971,13 +991,16 @@ theorem barkleyHomogeneous_bistable {r ε : ℝ} (hr : 2 / 3 < r) (hε : 0 < ε)
   ext i; fin_cases i <;> simp [barkleyHomogeneousVecField, hf, hg]
 
 /-- Reduced slow-subsystem vector field $u \mapsto g(0, u) / (u - c)$ on $M_1$. -/
+@[expose]
 noncomputable def barkleySlowM1 (c u : ℝ) : ℝ := barkleyG 0 u / (u - c)
 
 /-- Right branch $q_2(u) = 1 + \sqrt{(r + u - 2) / (r + 1/10)}$ of $M_2(r)$. -/
+@[expose]
 noncomputable def barkleyRightBranchQ (r u : ℝ) : ℝ :=
   1 + Real.sqrt ((r + u - 2) / (r + 1 / 10))
 
 /-- Reduced slow-subsystem vector field on the right branch of $M_2(r)$. -/
+@[expose]
 noncomputable def barkleySlowM2Right (r c u : ℝ) : ℝ :=
   barkleyG (barkleyRightBranchQ r u) u / (u - c)
 
@@ -1053,6 +1076,7 @@ theorem lt_barkleyUb_of_lt_max {r c : ℝ} (hr : 2 / 3 < r) (hc : c < max (2 - r
   lt_trans hc (max_lt (by linarith [barkleyUb_shift_pos hr]) (barkleyUb_mem_Ioo hr).1)
 
 /-- Planar fast-subsystem vector field $(q, s) \mapsto (s, ((u + \mu) s - f(q, u; r)) / D)$. -/
+@[expose]
 noncomputable def barkleyFastLayerVecField (D μ r u : ℝ)
     (Y : EuclideanSpace ℝ (Fin 2)) : EuclideanSpace ℝ (Fin 2) :=
   !₂[Y 1, ((u + μ) * Y 1 - barkleyF (Y 0) u r) / D]

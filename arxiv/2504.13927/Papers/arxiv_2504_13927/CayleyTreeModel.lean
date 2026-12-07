@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 This module formalizes the geometric tree framework, bilayer spin configuration spaces,
 Hamiltonians, and finite-volume Boltzmann–Gibbs distributions of F. Herrera, U. A. Rozikov, and
 M. V. Velasco, *Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference
-in Machine Learning* (`arXiv:2504.13927v1`, Sections 2–3):
+in Machine Learning* (`arXiv:2504.13927v2`, Sections 2–3):
 
 1. **Rooted tree geometry (`volumeBall`, `boundarySphere`, `directSuccessors`)**: closed root
    balls $V_n$, spheres $W_n$, and direct successor sets $S(x)$ on any locally finite rooted tree
@@ -57,7 +57,7 @@ in Machine Learning* (`arXiv:2504.13927v1`, Sections 2–3):
 
 ## Source correspondence
 
-Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v1`):
+Compiled source `HRV-GibbsML-revised.tex` (`arXiv:2504.13927v2`):
 * `\label{lp*}`, `\label{sx}` (Section 2): `volumeBall`, `boundarySphere`, `directSuccessors`,
   `volumeBall_succ`, `boundarySphere_succ_eq_biUnion`, `cayleyTreeGraph`.
 * `\label{Ha}`, `\label{Hag}` (Section 2): `generalBilayerHamiltonian`, `bilayerHamiltonian`.

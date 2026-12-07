@@ -11,10 +11,16 @@ module
 -/
 
 public import Papers.arxiv_2507_04015.MarkovLukacs
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Data.Fin.VecNotation
 
 import Mathlib.Algebra.BigOperators.Field
+import Mathlib.Algebra.BigOperators.Fin
+import Mathlib.Algebra.Polynomial.Degree.Lemmas
+import Mathlib.Algebra.Polynomial.Degree.Operations
 import Mathlib.Data.Finset.Sort
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
@@ -191,12 +197,14 @@ lemma stepDelta_eq {M : ℕ} (T : Fin M → ℝ) (s : EPGStep M) (i j : Fin M) :
 lemma stepDelta_horiz {M : ℕ} (T : Fin M → ℝ) (s : EPGStep M) (h : s.isHoriz = true)
     (i j : Fin M) :
     stepDelta T s i j = if j = s.line then moveDelta1D T s.move i else 0 := by
-  simp only [stepDelta, h, ite_true]
+  have hs : s.isHoriz = true := h
+  simp only [stepDelta, hs, ite_true]
 
 lemma stepDelta_vert {M : ℕ} (T : Fin M → ℝ) (s : EPGStep M) (h : s.isHoriz = false)
     (i j : Fin M) :
     stepDelta T s i j = if i = s.line then moveDelta1D T s.move j else 0 := by
-  simp only [stepDelta, h, Bool.false_eq_true, ite_false]
+  have hs : s.isHoriz = false := h
+  simp only [stepDelta, hs, Bool.false_eq_true, ite_false]
 
 /-- Apply a list of EPG steps sequentially to a 2D distribution `μ`. -/
 @[expose] noncomputable def applySteps {M : ℕ} (T : Fin M → ℝ)

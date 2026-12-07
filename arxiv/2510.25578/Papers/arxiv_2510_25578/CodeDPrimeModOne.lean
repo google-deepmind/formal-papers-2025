@@ -25,7 +25,7 @@ table definitions and distinctness from `CodeDPrimeModOneBase`.
 
 ## Source correspondence
 
-* `main.tex`: `\label{sec4}`, `\label{Th2}(1)–(2)`, `\label{Table2}` (L1202–1259, L1344–1410).
+* `main.tex`: Section 4, Theorem 2(1)–(2), Tables 8–9 (L1202–1259, L1344–1410).
 -/
 
 public section

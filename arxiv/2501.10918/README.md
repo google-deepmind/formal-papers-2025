@@ -1,5 +1,7 @@
 # Packing Dijoins in Weighted Chordal Digraphs (`arXiv:2501.10918v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *A Min–Max Relation on Dicuts and Dijoins in Weighted Chordal Digraphs* (arXiv preprint title: *Packing Dijoins in Weighted Chordal Digraphs*)

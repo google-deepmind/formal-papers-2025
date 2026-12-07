@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesco Orabona, Ryan D'Orazio, "New
    Perspectives on the Polyak Stepsize: Surrogate Functions and Negative Results",
-   arXiv:2505.20219 (v1), https://arxiv.org/abs/2505.20219v1. Original paper copyright (c) 2026
+   arXiv:2505.20219 (v2), https://arxiv.org/abs/2505.20219v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Probability.Independence.InfinitePi
 # Stochastic Generalized Polyak Stepsize, `SPS` Variants, and Convergence Bounds
 
 Formalizes Section 5.1 (`sec:stoch`) and Appendix C (`sec:proofs_stoch_surrogate`) of Orabona and
-D'Orazio (`arXiv:2505.20219v1`): measurability, history-prefix independence, and conditional
+D'Orazio (`arXiv:2505.20219v2`): measurability, history-prefix independence, and conditional
 expectation factorization for Algorithm 1 (`genPolyakIter`); Theorem 3 (`thm:generalized_polyak`)
 in the `L`-self-bounded, `G`-Lipschitz, and `μ`-quadratic-growth regimes (including the
 counterexample and sharp repair for bullet 3); the `SPS_max`, `SPS_max^ℓ`, and `SPS_+` algorithmic
@@ -59,7 +59,7 @@ specializations; and Remarks 1 and 2.
 
 ## Source correspondence & errata
 
-Read against `main.tex` (`arXiv:2505.20219v1`, lines 441–537 and
+Read against `main.tex` (`arXiv:2505.20219v2`, lines 441–537 and
 1057–1230). Theorem 3 bullet 3 (`main.tex:495, 1097, 1227`) writes `a ^ {T + 1}` and `(1 - a)` in
 the denominator when unrolling `E_{t+1} ≤ (1 - a) E_t + b H(xStar)`; this is disproved by
 `not_genPolyak_stoch_quadGrowth_literal` and repaired in `genPolyak_stoch_quadGrowth` (logged in

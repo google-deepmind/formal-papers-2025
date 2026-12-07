@@ -20,8 +20,6 @@ public import Papers.arxiv_2511_03708.LowerBound.Schedule
 import Mathlib.MeasureTheory.Integral.Prod
 import Mathlib.MeasureTheory.Measure.GiryMonad
 import Mathlib.Probability.Kernel.Composition.Prod
-import all Papers.arxiv_2511_03708.LowerBound.HardInstances
-import all Papers.arxiv_2511_03708.ProblemSetup
 
 /-!
 # Mixture Indistinguishability, Bad-Batch Level Existence, and Single-Coordinate TV Bound
@@ -41,7 +39,7 @@ establishes existence of a bad-batch level `iStar`.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 - Section 5.3 Step 4 and Section 5.3: `lemma_consecutive_family_tv`,
   `lemma_consecutive_family_obs_tv`, `lemma_exist_i`.
 
@@ -666,8 +664,7 @@ private lemma coinParamRound_bind_stepRound {d M : ℕ} (S_lay : StripeLayout d 
             (Function.update p.2 m σ_m) m x,
           S_lay.hardPosReward_mem_Icc hβ0 hL _ _ m x⟩).prod
           (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩) := by
-      dsimp [P_m]; rw [StripeLayout.hardBandit_rewardKernel]
-      exact (Kernel.prod_apply _ _ x).trans (by rw [Kernel.const_apply]; rfl)
+      dsimp [P_m]; rw [StripeLayout.hardBandit_rewardKernel, StripeLayout.hardRewardKernel_apply]
     rw [hrk]
     refine congrArg (fun q ↦ ((bernoulliMeasure (1 : ℝ) 0 q).prod
       (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩)) (Prod.mk x ⁻¹' E)) ?_
@@ -690,7 +687,9 @@ private lemma coinParamRound_bind_stepRound {d M : ℕ} (S_lay : StripeLayout d 
         have hpre : Prod.mk x ⁻¹' (E ∩ (B_mᶜ ×ˢ Set.univ)) = ∅ := by
           ext y; simp [hx]
         rw [hpre, measure_empty]
-    rw [hrew, lintegral_indicator hBm.compl]
+    rw [hrew, lintegral_indicator hBm.compl,
+      show P_i.covariateLaw = S_lay.hardCovariateLaw from
+        S_lay.hardBandit_covariateLaw hβ0 hL p.1 p.2 i]
     refine setLIntegral_congr_fun_ae hBm.compl ?_
     have hsupp : ∀ᵐ x ∂S_lay.hardCovariateLaw, x ∈ S_lay.supportUnion := by
       rw [ae_iff, StripeLayout.hardCovariateLaw_def]
@@ -709,15 +708,13 @@ private lemma coinParamRound_bind_stepRound {d M : ℕ} (S_lay : StripeLayout d 
         (bernoulliMeasure (1 : ℝ) 0 ⟨S_lay.hardPosReward β L_lip p.1 p.2 i x,
           S_lay.hardPosReward_mem_Icc hβ0 hL p.1 p.2 i x⟩).prod
           (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩) := by
-      dsimp [P_i]; rw [StripeLayout.hardBandit_rewardKernel]
-      exact (Kernel.prod_apply _ _ x).trans (by rw [Kernel.const_apply]; rfl)
+      dsimp [P_i]; rw [StripeLayout.hardBandit_rewardKernel, StripeLayout.hardRewardKernel_apply]
     have hrk_m : P_m.rewardKernel x =
         (bernoulliMeasure (1 : ℝ) 0 ⟨S_lay.hardPosReward β L_lip (Function.update p.1 m S_m)
             (Function.update p.2 m σ_m) m x,
           S_lay.hardPosReward_mem_Icc hβ0 hL _ _ m x⟩).prod
           (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩) := by
-      dsimp [P_m]; rw [StripeLayout.hardBandit_rewardKernel]
-      exact (Kernel.prod_apply _ _ x).trans (by rw [Kernel.const_apply]; rfl)
+      dsimp [P_m]; rw [StripeLayout.hardBandit_rewardKernel, StripeLayout.hardRewardKernel_apply]
     congr 1
     rw [hrk_i, hrk_m]
     congr 2
@@ -1002,14 +999,12 @@ theorem probTvDist_mixPrefixSampleLaw_succ_le_coin {d M : ℕ} (S_lay : StripeLa
               (Function.update p.2 m (p.2 m)) m x,
             S_lay.hardPosReward_mem_Icc hβ0 hL _ _ m x⟩).prod
             (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩) := by
-        rw [StripeLayout.hardBandit_rewardKernel]
-        exact (Kernel.prod_apply _ _ x).trans (by rw [Kernel.const_apply]; rfl)
+        rw [StripeLayout.hardBandit_rewardKernel, StripeLayout.hardRewardKernel_apply]
       have h2 : (S_lay.hardBandit hβ0 hL p.1 p.2 i).rewardKernel x =
           (bernoulliMeasure (1 : ℝ) 0 ⟨S_lay.hardPosReward β L_lip p.1 p.2 i x,
             S_lay.hardPosReward_mem_Icc hβ0 hL p.1 p.2 i x⟩).prod
             (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩) := by
-        rw [StripeLayout.hardBandit_rewardKernel]
-        exact (Kernel.prod_apply _ _ x).trans (by rw [Kernel.const_apply]; rfl)
+        rw [StripeLayout.hardBandit_rewardKernel, StripeLayout.hardRewardKernel_apply]
       rw [h1, h2]
       refine congrArg (fun q ↦ (bernoulliMeasure (1 : ℝ) 0 q).prod
         (bernoulliMeasure (1 : ℝ) 0 ⟨1 / 2, by norm_num, by norm_num⟩)) ?_

@@ -10,17 +10,19 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2504_14912.ContinuumStates
-public import Mathlib.MeasureTheory.Measure.Dirac.Def
-public import Mathlib.MeasureTheory.Measure.Dirac.Basic
-public import Mathlib.MeasureTheory.Measure.Prod
-public import Mathlib.MeasureTheory.Measure.WithDensity
+public import Mathlib.Analysis.Complex.Exponential
+public import Mathlib.MeasureTheory.Integral.Bochner.Basic
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
+import Papers.arxiv_2504_14912.ContinuumStates
+import Papers.arxiv_2504_14912.Model
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
-import Mathlib.MeasureTheory.Integral.Bochner.Basic
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Mathlib.MeasureTheory.Measure.Dirac.Basic
+import Mathlib.MeasureTheory.Measure.Prod
+import Mathlib.MeasureTheory.Measure.WithDensity
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
@@ -30,12 +32,12 @@ import Mathlib.Tactic.Ring
 # Continuum Limit: $x$-Antiphase Sync State
 
 Formalizes Section III.B.4 of Ghosh, O'Keeffe, Sar, and Ghosh on the continuum $x$-antiphase
-sync state (`\eqref{tt1}`), under standard Lean axioms.
+sync state (Eq. (47)), under standard Lean axioms.
 
 ## Main declarations
 
 - `continuumVelocityXMeasure`, `continuumVelocityThetaMeasure`: measure-theoretic continuum
-  spatial and phase velocity functionals $(v_x[\mu], v_\theta[\mu])$ (`\eqref{eq40}` / line 435).
+  spatial and phase velocity functionals $(v_x[\mu], v_\theta[\mu])$ (Eq. (30) / line 435).
 - `xAntiphaseMeasure`, `xAntiphaseVelocityTheta`: two-cluster spatial Dirac measure
   $\rho(x, \theta) = p\,\delta_0(x) P_p(\theta) + q\,\delta_\pi(x) P_q(\theta)$ on
   $\{0\} \times [\pi, 2\pi] \cup \{\pi\} \times [0, \pi]$ and the explicit phase velocity
@@ -48,21 +50,23 @@ sync state (`\eqref{tt1}`), under standard Lean axioms.
   `xAntiphase_equilibrium_iff`: exact phase velocity formula
   $v_\theta(x, \theta) = -K \sin\theta \cos x [p(1 + I_p) - q(1 + I_q)]$, stationarity of the
   two spatial clusters $x \in \{0, \pi\}$ for all $J$, and the equilibrium characterization
-  $p(1 + I_p) - q(1 + I_q) = 0$ (`\eqref{tt1}`, line 448).
+  $p(1 + I_p) - q(1 + I_q) = 0$ (Eq. (47), line 448).
 - `continuumOrderXMeasure`, `continuumOrder2XMeasure`, `continuumOrder2XMeasure_xAntiphase`,
   `continuumOrderXMeasure_xAntiphase`: continuum spatial order parameters $R_{2x} = 1$
   ($r_{2x} = 1$) and $R_x = p - q$ (line 142).
 - `symmetricAntiphaseDensityP`, `symmetricAntiphaseDensityQ`,
   `symmetricAntiphase_equilibrium`, `asymmetricAntiphaseDensityP`,
-  `asymmetricAntiphaseDensityQ`, `asymmetricAntiphase_equilibrium`: explicit symmetric
-  ($p = q = 1/2$) and asymmetric ($p = 3/5 \ne 2/5 = q$) solutions of `\eqref{tt1}` demonstrating
-  non-uniqueness of continuum $x$-antiphase equilibria (line 461).
+  `asymmetricAntiphaseDensityQ`, `asymmetricAntiphase_equilibrium`,
+  `xAntiphase_prose_moment_ne_asymmetric`: explicit symmetric
+  ($p = q = 1/2$) and asymmetric ($p = 3/5 \ne 2/5 = q$) solutions of Eq. (47) demonstrating
+  non-uniqueness of continuum $x$-antiphase equilibria (line 461), together with a
+  counterexample to the line-446 prose typo $I_{p,q} = \int P_{p,q}(\theta)\,d\theta$.
 
 ## Source correspondence
 
 - `main_v2-arxiv.tex` (`arXiv:2504.14912v1`), Section III.A
   (line 142, $x$-antiphase order parameters) and Section III.B.4
-  (`x (antiphase) sync state`, lines 418–473, `\eqref{tt1}`).
+  (`x (antiphase) sync state`, lines 418–473, Eq. (47)).
 
 ## Source clarificatory notes
 
@@ -73,7 +77,7 @@ sync state (`\eqref{tt1}`), under standard Lean axioms.
   $I_p = \int_\pi^{2\pi} \cos\theta'\,P_p(\theta')\,d\theta'$ and
   $I_q = \int_0^\pi \cos\theta'\,P_q(\theta')\,d\theta'$.
 - Line 435 sets $K = 1$ when writing $v_\theta$; `continuumVelocityThetaMeasure` retains the
-  general coupling $K$ from `\eqref{eq40}` and specializes to line 435 at $K = 1$.
+  general coupling $K$ from Eq. (30) and specializes to line 435 at $K = 1$.
 -/
 
 public section
@@ -86,7 +90,7 @@ open MeasureTheory
 /-! ### Measure-Valued Continuum Velocities and Order Parameters -/
 
 /-- Measure-theoretic continuum spatial velocity functional $v_x[\mu](x, \theta)$
-(`\eqref{eq40}`). -/
+(Eq. (30)). -/
 noncomputable def continuumVelocityXMeasure (J : ℝ) (μ : Measure (ℝ × ℝ)) (x θ : ℝ) : ℝ :=
   J * ∫ z : ℝ × ℝ, Real.sin (z.1 - x) * Real.cos (z.2 - θ) ∂μ
 
@@ -97,7 +101,7 @@ lemma continuumVelocityXMeasure_apply (J : ℝ) (μ : Measure (ℝ × ℝ)) (x �
   rfl
 
 /-- Measure-theoretic continuum phase velocity functional $v_\theta[\mu](x, \theta)$
-(`\eqref{eq40}` / line 435 with $R(\theta) = -\sin\theta$ and $P(\theta') = 1 + \cos\theta'$). -/
+(Eq. (30) / line 435 with $R(\theta) = -\sin\theta$ and $P(\theta') = 1 + \cos\theta'$). -/
 noncomputable def continuumVelocityThetaMeasure (K : ℝ) (μ : Measure (ℝ × ℝ))
     (x θ : ℝ) : ℝ :=
   K * ∫ z : ℝ × ℝ,
@@ -388,7 +392,7 @@ theorem continuumVelocityXMeasure_xAntiphase_pi (J p q : ℝ)
     integral_xAntiphaseMeasure hp hq hPp_meas hPp_nonneg hPp_int hPq_meas hPq_nonneg hPq_int hf]
   simp
 
-/-- Exact equilibrium characterization for the continuum $x$-antiphase sync state (`\eqref{tt1}`,
+/-- Exact equilibrium characterization for the continuum $x$-antiphase sync state (Eq. (47),
 line 448): for $K \ne 0$, the phase velocity $v_\theta$ vanishes everywhere on the two spatial
 clusters $x \in \{0, \pi\}$ iff $p(1 + I_p) - q(1 + I_q) = 0$. -/
 theorem xAntiphase_equilibrium_iff (K p q : ℝ) (hK : K ≠ 0) (hp : 0 ≤ p) (hq : 0 ≤ q)
@@ -670,5 +674,55 @@ theorem asymmetricAntiphase_equilibrium (J K : ℝ) :
         (by norm_num) _ _ hPp_meas hPp_nonneg hPp_int hPq_meas hPq_nonneg hPq_int θ
   · rw [continuumVelocityThetaMeasure_xAntiphase K (3 / 5) (2 / 5) (by norm_num) (by norm_num)
       _ _ hPp_meas hPp_nonneg hPp_int hPp_norm hPq_meas hPq_nonneg hPq_int hPq_norm, hbal, mul_zero]
+
+/-- Counterexample to the line-446 prose restatement $I_{p,q} = \int P_{p,q}(\theta)\,d\theta$:
+for normalized densities ($\int P_p = \int P_q = 1$), substituting $I_p = \int P_p = 1$ and
+$I_q = \int P_q = 1$ into Eq. (47) forces $p = q$, ruling out asymmetric equilibria such as
+`asymmetricAntiphaseDensityP`/`asymmetricAntiphaseDensityQ` ($p = 3/5 \ne 2/5 = q$), whereas
+the cosine dipole moment satisfies `xAntiphaseMomentP asymmetricAntiphaseDensityP = -1/3 ≠ 1`. -/
+theorem xAntiphase_prose_moment_ne_asymmetric :
+    (∫ θ' in Real.pi..(2 * Real.pi), asymmetricAntiphaseDensityP θ') = 1 ∧
+    xAntiphaseMomentP asymmetricAntiphaseDensityP = -(1 / 3) ∧
+    xAntiphaseMomentP asymmetricAntiphaseDensityP ≠
+      ∫ θ' in Real.pi..(2 * Real.pi), asymmetricAntiphaseDensityP θ' ∧
+    ∀ p q : ℝ,
+      p * (1 + ∫ θ' in Real.pi..(2 * Real.pi), asymmetricAntiphaseDensityP θ') -
+        q * (1 + ∫ θ' in (0 : ℝ)..Real.pi, asymmetricAntiphaseDensityQ θ') = 0 →
+      p = q := by
+  have hpi : Real.pi ≠ 0 := Real.pi_ne_zero
+  have hPp_norm : (∫ θ' in Real.pi..(2 * Real.pi), asymmetricAntiphaseDensityP θ') = 1 := by
+    unfold asymmetricAntiphaseDensityP
+    rw [intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_sub intervalIntegrable_const
+        (Continuous.intervalIntegrable (by fun_prop) _ _),
+      intervalIntegral.integral_const_mul, integral_cos, Real.sin_two_pi, Real.sin_pi,
+      intervalIntegral.integral_const, smul_eq_mul]
+    have hlen : 2 * Real.pi - Real.pi = Real.pi := by ring
+    rw [hlen]
+    field_simp
+    ring
+  have hPq_norm : (∫ θ' in (0 : ℝ)..Real.pi, asymmetricAntiphaseDensityQ θ') = 1 := by
+    dsimp only [asymmetricAntiphaseDensityQ]
+    rw [intervalIntegral.integral_const, sub_zero, smul_eq_mul]
+    field_simp
+  have hIp : xAntiphaseMomentP asymmetricAntiphaseDensityP = -(1 / 3) := by
+    dsimp [xAntiphaseMomentP, asymmetricAntiphaseDensityP]
+    have hfun : (fun θ' : ℝ => Real.cos θ' * ((1 / Real.pi) * (1 - (2 / 3) * Real.cos θ'))) =
+        fun θ' : ℝ => (1 / Real.pi) * (Real.cos θ' - (2 / 3) * Real.cos θ' ^ 2) := by
+      ext θ'
+      ring
+    rw [hfun, intervalIntegral.integral_const_mul,
+      intervalIntegral.integral_sub (Continuous.intervalIntegrable (by fun_prop) _ _)
+        (Continuous.intervalIntegrable (by fun_prop) _ _),
+      intervalIntegral.integral_const_mul, integral_cos, Real.sin_two_pi, Real.sin_pi,
+      integral_cos_sq_pi_two_pi]
+    field_simp
+    ring
+  refine ⟨hPp_norm, hIp, ?_, ?_⟩
+  · rw [hIp, hPp_norm]
+    norm_num
+  · intro p q hbal
+    rw [hPp_norm, hPq_norm] at hbal
+    linarith
 
 end Papers.arxiv_2504_14912

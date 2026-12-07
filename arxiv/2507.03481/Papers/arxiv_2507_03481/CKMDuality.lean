@@ -15,14 +15,14 @@ public import Papers.arxiv_2507_03481.SingleClassCoding
 import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 
 /-!
-# CKM Variational Duality and $E_{J,1}^{\mathrm{ex}}$ Equivalence (`arXiv:2507.03481v1`)
+# CKM Variational Duality and $E_{J,1}^{\mathrm{ex}}$ Equivalence (`arXiv:2507.03481v3`)
 
 Exact variational characterization and Fenchel–Moreau strong duality for Csiszár–Körner–Marton's
 (CKM) channel expurgated exponent $E_{\mathrm{x}}(Q, \rho)$ and $E_{\mathrm{ex}}(Q, R)$ and
 equality with Csiszár's first expurgated JSCC exponent $E_{J,1}^{\mathrm{ex}}(t, P_V)$ for Moeini
 and Guillén i Fàbregas,
 *Class-Based Expurgation Attains Csiszár's Expurgated Source-Channel Exponent*
-(`arXiv:2507.03481v1`, Sections II and IV; see `ConcaveHullSeparation` for the concave-hull
+(`arXiv:2507.03481v3`, Sections II and IV; see `ConcaveHullSeparation` for the concave-hull
 separation between $E_{\mathrm{x}}(\lambda)$ and
 $\mathrm{concHull}_{[1,\infty)}(E_{\mathrm{x}}')(\lambda)$):
 

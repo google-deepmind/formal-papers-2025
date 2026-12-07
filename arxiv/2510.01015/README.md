@@ -1,5 +1,7 @@
 # Quantifying the Noise Sensitivity of the Wasserstein Metric for Images (`arXiv:2510.01015v3`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, propositions, theorems, and remarks of Erik
 Lager, Gilles Mordant, and Amit Moscovich, *"Quantifying the noise sensitivity of the Wasserstein
 metric for images"*, `arXiv:2510.01015v3` (`2026-08-12` source; compiled TeX file

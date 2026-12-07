@@ -11,10 +11,10 @@ module
 -/
 
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
-public import Mathlib.Analysis.SpecialFunctions.Log.Summable
 
 import Mathlib.Analysis.PSeries
 import Mathlib.Analysis.SpecialFunctions.ImproperIntegrals
+import Mathlib.Analysis.SpecialFunctions.Log.Summable
 import Mathlib.Analysis.SumIntegralComparisons
 
 /-!
@@ -42,18 +42,18 @@ absolutely convergent complex infinite products.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 2):
-  - : `tsum_one_div_lt_of_rpow_le`.
-  - : `infinite_jump_one_add_inv_sq`, `exists_minimal_jump_on_Ico`.
-  - : `norm_one_sub_tprod_one_add_le`.
+  - Lemma 8 (`lem:series_upper_bound`): `tsum_one_div_lt_of_rpow_le`.
+  - Lemma 9 (`lem:aN+1_lower_bound`): `infinite_jump_one_add_inv_sq`, `exists_minimal_jump_on_Ico`.
+  - Lemma 14 (`lem:size_of_product`): `norm_one_sub_tprod_one_add_le`.
 
 ## Formalization notes
 
-- In  (`main.tex:277`), the factor is `1 + 1 / N^2` rather than
+- In Lemma 9 (`lem:aN+1_lower_bound`, `main.tex:277`), the factor is `1 + 1 / N^2` rather than
   `1 + 1 / k^2` with fixed `k`; see `Papers.arxiv_2502_03154.not_infinite_jump_fixed_k` in
   `Counterexamples.lean` and `Papers/arxiv_2502_03154/README.md`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yujun Huang, Marius Furter, Gioele Zardini,
-   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v1),
+   "On Composable and Parametric Uncertainty in Systems Co-Design", arXiv:2504.02766 (v2),
    https://arxiv.org/abs/2504.02766. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -14,10 +14,10 @@ public import PaperLib.Order.UpperLower.DesignProblem
 public import Mathlib.Order.UpperLower.Closure
 
 /-!
-# Monotone Co-Design Theory and Interval Uncertainty (`arXiv:2504.02766v1`, Section 2)
+# Monotone Co-Design Theory and Interval Uncertainty (`arXiv:2504.02766v2`, Section 2)
 
 This module formalizes Section 2 (`chapters/dp_background.tex`) of
-*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v1`):
+*On Composable and Parametric Uncertainty in Systems Co-Design* (`arXiv:2504.02766v2`):
 - **Order-theoretic preliminaries**: opposite posets (`OrderDual`),
   product posets (`Prod`), upper closures (`upperClosure`), upper sets (`UpperSet`) ordered by
   reverse inclusion (`U ≤ U' ↔ (U' : Set P) ⊆ U`), and closure of monotone maps under
@@ -51,7 +51,7 @@ This module formalizes Section 2 (`chapters/dp_background.tex`) of
 
 ## Source correspondence
 
-Compiled source `chapters/dp_background.tex` (`arXiv:2504.02766v1`):
+Compiled source `chapters/dp_background.tex` (`arXiv:2504.02766v2`):
 - Section 2.1: `opposite_poset_le_iff`, `product_poset_le_iff`,
   `mem_upperClosure_iff`, `upperClosure_eq_self_iff_isUpperSet`, `upperSet_le_iff_superset`,
   `monotone_comp_preserved`, `monotone_prod_preserved`.

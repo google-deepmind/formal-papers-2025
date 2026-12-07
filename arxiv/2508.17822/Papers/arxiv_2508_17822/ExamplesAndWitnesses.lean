@@ -16,8 +16,8 @@ public import Papers.arxiv_2508_17822.Defs
 public import Papers.arxiv_2508_17822.SnrSensitivity
 public import Papers.arxiv_2508_17822.SensitivityBounds
 public import Papers.arxiv_2508_17822.GcnSensitivityBounds
-public import Papers.arxiv_2508_17822.PoissonAndEnsembles
-public import Papers.arxiv_2508_17822.OptimalConnectivity
+import Papers.arxiv_2508_17822.PoissonAndEnsembles
+import Papers.arxiv_2508_17822.OptimalConnectivity
 public import Papers.arxiv_2508_17822.SbmHomophily
 public import Papers.arxiv_2508_17822.SbmBounds
 public import Papers.arxiv_2508_17822.PlantedPartition
@@ -478,14 +478,15 @@ section MpnnSensitivityWitnesses
 noncomputable def witnessWeightMat : Matrix (Fin 2) (Fin 2) ℝ := Matrix.of ![![1, 1 / 2], ![0, 1]]
 
 /-- Positive-bias isotropic ReLU MPNN on `path5Graph` avoiding kinks at `X = 0` for `ℓ = 2`. -/
-noncomputable def biasedReluMPNN (Ahat : Matrix (Fin 5) (Fin 5) ℝ) : MPNNModel (Fin 5) 2 where
+noncomputable def biasedReluMPNN (Ahat : Matrix (Fin 5) (Fin 5) ℝ) :
+    MPNNModel (Fin 5) (fun _ ↦ 2) (fun _ ↦ 2) where
   shift := Ahat
   updateFun _ _ m := reluVec (WithLp.toLp 2 fun p ↦ (∑ q : Fin 2, m q * witnessWeightMat q p) + 1)
   msgFun _ _ h' := h'
 
 /-- Smooth anisotropic linear MPNN on `path5Graph` with strictly positive `α₁, α₂, β₁, β₂`. -/
 noncomputable def anisotropicWitnessMPNN (Ahat : Matrix (Fin 5) (Fin 5) ℝ) :
-    MPNNModel (Fin 5) 2 where
+    MPNNModel (Fin 5) (fun _ ↦ 2) (fun _ ↦ 2) where
   shift := Ahat
   updateFun _ h m := (1 / 2 : ℝ) • h + (1 / 3 : ℝ) • m
   msgFun _ h h' := (1 / 4 : ℝ) • h + (1 / 2 : ℝ) • h'
@@ -751,6 +752,71 @@ theorem path5Graph_ell2_mpnn_sensitivity_witnesses :
       abs_avgSignalSensitivity_mpnnEval_anisotropic_le_of_isSymm Ma 2 (1 / 3) (1 / 2) (by norm_num)
         (by norm_num) hA_nn hMa_U_diff hMa_M_diff hMa_U₂ (1 / 2) (by norm_num) hMa_U₁ hMa_M₁
         hMa_M₂ hSymm fig1GoodLabels
+
+/-- Non-uniform layer-width schedule `2 → 3 → 1` for a 2-layer ReLU GCN witness. -/
+def witnessDims : ℕ → ℕ
+  | 0 => 2
+  | 1 => 3
+  | _ => 1
+
+/-- Graded weight matrices `(2 × 3)` then `(3 × 1)` matching `witnessDims`. -/
+noncomputable def witnessGradedW :
+    ∀ r : ℕ, Matrix (Fin (witnessDims (r - 1))) (Fin (witnessDims r)) ℝ
+  | 0 => 0
+  | 1 => Matrix.of fun q p ↦ if q.val = 0 ∧ p.val ≠ 1 ∨ q.val = 1 ∧ p.val ≠ 0 then 1 else 0
+  | 2 => Matrix.of fun _ _ ↦ 1
+  | _ + 3 => 0
+
+/-- Positive per-layer biases matching `witnessDims` to avoid ReLU kinks at `X = 0`. -/
+noncomputable def witnessGradedB : ∀ r : ℕ, EuclideanSpace ℝ (Fin (witnessDims r))
+  | r => WithLp.toLp 2 (fun _ : Fin (witnessDims r) ↦ (1 : ℝ))
+
+/-- Non-uniform-width (`2 → 3 → 1`) 2-layer ReLU GCN sensitivity witness on `path5Graph`
+(`fig1GoodLabels`), jointly exercising `reluGcnMPNN_pos_bias_hnz`,
+`abs_signalSensitivity_reluGcnMPNN_le`, and `abs_avgSignalSensitivity_reluGcnMPNN_le_of_isSymm`. -/
+theorem path5Graph_ell2_graded_reluGcn_witness :
+    let A := path5Graph.normSymmAdjMatrix
+    let β := max ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (witnessGradedW 1)).toContinuousLinearMap‖
+      ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (witnessGradedW 2)).toContinuousLinearMap‖
+    (∀ i : Fin 5, ∀ p : Fin (witnessDims 2), ∀ q r : Fin (witnessDims 0),
+      |signalSensitivity (mpnnEval (reluGcnMPNN A witnessGradedW witnessGradedB) 2)
+          fig1GoodLabels i p q r| ≤
+        β ^ 4 * classBottleneckScore A 2 2 fig1GoodLabels i) ∧
+    (∀ p : Fin (witnessDims 2), ∀ q r : Fin (witnessDims 0),
+      |avgSignalSensitivity (mpnnEval (reluGcnMPNN A witnessGradedW witnessGradedB) 2)
+          fig1GoodLabels p q r| ≤
+        β ^ 4 * higherOrderHomophily A 4 fig1GoodLabels) := by
+  dsimp only
+  set A := path5Graph.normSymmAdjMatrix
+  set β := max ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (witnessGradedW 1)).toContinuousLinearMap‖
+    ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (witnessGradedW 2)).toContinuousLinearMap‖
+  have hSymm : A.IsSymm := path5Graph.isSymm_normSymmAdjMatrix
+  have hA_nn : ∀ i l : Fin 5, 0 ≤ A i l := path5Graph_normSymmAdjMatrix_nonneg
+  have hβ : 0 ≤ β := le_max_of_le_left (norm_nonneg _)
+  have hW : ∀ r < 2,
+      ‖(Matrix.toEuclideanLin (𝕜 := ℝ) (witnessGradedW (r + 1))).toContinuousLinearMap‖ ≤ β := by
+    intro r hr
+    rcases r with _ | _ | _
+    · exact le_max_left _ _
+    · exact le_max_right _ _
+    · omega
+  have hW_nn : ∀ r < 2, ∀ q : Fin (witnessDims r), ∀ p : Fin (witnessDims (r + 1)),
+      0 ≤ witnessGradedW (r + 1) q p := by
+    intro r hr q p
+    rcases r with _ | _ | _
+    · dsimp [witnessGradedW]; split_ifs <;> norm_num
+    · dsimp [witnessGradedW]; norm_num
+    · omega
+  have hb_pos : ∀ r < 2, ∀ p : Fin (witnessDims (r + 1)), 0 < witnessGradedB (r + 1) p := by
+    intro _ _ _; norm_num [witnessGradedB]
+  have hnz := reluGcnMPNN_pos_bias_hnz A witnessGradedW witnessGradedB 2 hA_nn hW_nn hb_pos
+  refine ⟨fun i p q r ↦ ?_, fun p q r ↦ ?_⟩
+  · simpa [show (2 * 2 : ℕ) = 4 by norm_num] using
+      abs_signalSensitivity_reluGcnMPNN_le A witnessGradedW witnessGradedB 2 β hβ hW hA_nn hnz
+        fig1GoodLabels i p q r
+  · simpa [show (2 * 2 : ℕ) = 4 by norm_num] using
+      abs_avgSignalSensitivity_reluGcnMPNN_le_of_isSymm A witnessGradedW witnessGradedB 2 β hβ hW
+        hA_nn hnz hSymm fig1GoodLabels p q r
 
 end MpnnSensitivityWitnesses
 
@@ -1103,16 +1169,10 @@ theorem sbmWitness_first_and_second_order_bounds :
     rw [show (fun n ↦ sbmMeanDegree (sbmWitnessB n) (π n)) = sbmWitnessD from
       funext sbmWitnessMeanDegree]
     exact sbmWitness_mean_isLittleO
-  refine ⟨sbm_homophily_order_one_le hB π sbmWitnessY sbmWitnessY sbmWitness_card_tendsto hB_nn
-    hB_le hπ_pos hπ_emp hd_pos hB_deg hdeg_cmp hmean_o, ?_⟩
-  obtain ⟨ε₀, ε₂, θ, hε₀, hε₂, hθ, hθnn, hev2⟩ :=
+  exact ⟨sbm_homophily_order_one_le hB π sbmWitnessY sbmWitnessY sbmWitness_card_tendsto hB_nn
+    hB_le hπ_pos hπ_emp hd_pos hB_deg hdeg_cmp hmean_o,
     sbm_homophily_order_two_le hB π sbmWitnessY sbmWitnessY sbmWitness_card_tendsto hB_nn hB_le
-      hπ_pos hπ_emp hd_pos hB_deg hdeg_cmp hmean_o (sbmWitness_deg_pow_isLittleO 4)
-  refine ⟨ε₀, ε₂, θ, hε₀, hε₂, hθ, hθnn, ?_⟩
-  filter_upwards [hev2] with n hn
-  refine hn fun u ↦ ?_
-  rw [show sbmDegreeVec (sbmWitnessB n) (π n) u = sbmWitnessD n from sbmWitnessDegreeVec n u]
-  exact (two_lt_sbmWitnessD n).le
+      hπ_pos hπ_emp hd_pos hB_deg hdeg_cmp hmean_o (sbmWitness_deg_pow_isLittleO 4)⟩
 
 end SbmWitness
 
@@ -1126,7 +1186,7 @@ when the graph shift matrix `M.shift` is allowed negative entries: with `M.shift
 `α₁ = 0`, `α₂ = 1`, `β₁ = 0`, `β₂ = 1`, yet `(K ^ 1) 0 1 = -1 < 1 = nodeMapPartial (mpnnEval M 1)
 0 1 0 0`. -/
 theorem full_jacobian_neg_shift_counterexample :
-    let M : MPNNModel (Fin 2) 1 := {
+    let M : MPNNModel (Fin 2) (fun _ ↦ 1) (fun _ ↦ 1) := {
       shift := Matrix.of ![![0, (-1 : ℝ)], ![-1, 0]]
       updateFun := fun _ _ m ↦ m
       msgFun := fun _ _ h' ↦ (-1 : ℝ) • h' }
@@ -1147,7 +1207,7 @@ theorem full_jacobian_neg_shift_counterexample :
     nodeMapPartial (mpnnEval M 1) 0 1 0 0 = 1 ∧
     (mpnnJacobianBoundMatrix M 0 1 0 1 ^ 1) 0 1 < nodeMapPartial (mpnnEval M 1) 0 1 0 0 := by
   dsimp only
-  let M : MPNNModel (Fin 2) 1 := {
+  let M : MPNNModel (Fin 2) (fun _ ↦ 1) (fun _ ↦ 1) := {
     shift := Matrix.of ![![0, (-1 : ℝ)], ![-1, 0]]
     updateFun := fun _ _ m ↦ m
     msgFun := fun _ _ h' ↦ (-1 : ℝ) • h' }
@@ -1202,7 +1262,7 @@ applied at `main.tex:1569, 1585`: on a 1-node self-loop `shift = 1` with `msgFun
 `|nodeMapPartial| = 2 = (mpnnJacobianBoundMatrix M 0 1 0 2 ^ 1) 0 0 > 1` and
 `nodeMapPartial ^ 2 = 4 > 1`. -/
 theorem full_jacobian_omitted_abs_witness :
-    let M : MPNNModel (Fin 1) 1 := {
+    let M : MPNNModel (Fin 1) (fun _ ↦ 1) (fun _ ↦ 1) := {
       shift := 1
       updateFun := fun _ _ m ↦ m
       msgFun := fun _ _ h' ↦ (-2 : ℝ) • h' }
@@ -1212,7 +1272,7 @@ theorem full_jacobian_omitted_abs_witness :
       1 < nodeMapPartial (mpnnEval M 1) 0 0 0 0 ^ 2 ∧
       |nodeMapPartial (mpnnEval M 1) 0 0 0 0| = (mpnnJacobianBoundMatrix M 0 1 0 2 ^ 1) 0 0 := by
   dsimp only
-  let M : MPNNModel (Fin 1) 1 := {
+  let M : MPNNModel (Fin 1) (fun _ ↦ 1) (fun _ ↦ 1) := {
     shift := 1
     updateFun := fun _ _ m ↦ m
     msgFun := fun _ _ h' ↦ (-2 : ℝ) • h' }

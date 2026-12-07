@@ -205,7 +205,9 @@ private theorem exists_facet_collar_local_data {F : Type*} {n : ℕ} [Fintype F]
         · by_cases hlt : P.slack (π_f y) g < η {f}
           · have hdot := hcoh.small_slack_orth {f} hf_nerve hf_card (π_f y) hπr.1 g
               (by simp [hgf]) hins hlt f (Finset.mem_singleton_self f)
-            have hsy := slack_add (P := P) (π_f y) (P.slack y f • e {f} f (π_f y)) g
+            have hsy : P.slack (π_f y + P.slack y f • e {f} f (π_f y)) g =
+                P.slack (π_f y) g - P.normal g ⬝ᵥ (P.slack y f • e {f} f (π_f y)) := by
+              simp [GeomHPolytope.slack_apply, dotProduct_add]; ring
             rw [← hy_dec, dotProduct_smul, smul_eq_mul, hdot, mul_zero, sub_zero] at hsy
             rw [← hsy]
             exact GeomHPolytope.slack_nonneg_iff_mem_carrier.mpr hy.2 g
@@ -265,7 +267,8 @@ private theorem exists_facet_collar_local_data {F : Type*} {n : ℕ} [Fintype F]
     have hπ_eq := (hπ_ray x hx_aff t hWt).2
     have hsl_f : P.slack (φ_f x t) f = t := by
       have hx_sl : P.slack x f = 0 := mem_faceAffine_iff.mp hx_aff f (Finset.mem_singleton_self f)
-      rw [show φ_f x t = x + t • e {f} f x from rfl, slack_add, hx_sl, dotProduct_smul,
+      rw [show φ_f x t = x + t • e {f} f x from rfl, GeomHPolytope.slack_apply, dotProduct_add,
+        ← sub_sub, ← GeomHPolytope.slack_apply, hx_sl, dotProduct_smul,
         smul_eq_mul, hdot_neg1 x hx]
       ring
     exact ⟨Prod.ext hπ_eq hsl_f, hsl_f⟩
@@ -281,7 +284,8 @@ private theorem exists_facet_collar_local_data {F : Type*} {n : ℕ} [Fintype F]
       · have hdot := hcoh.small_slack_orth {f} hf_nerve hf_card x
           (hcoh.face_subset {f} hf_nerve hf_card (hfacet ▸ hx)) g (by simp [hgf]) hsmall.1
           hsmall.2 f (Finset.mem_singleton_self f)
-        rw [show φ_f x t = x + t • e {f} f x from rfl, slack_add, dotProduct_smul,
+        rw [show φ_f x t = x + t • e {f} f x from rfl, GeomHPolytope.slack_apply, dotProduct_add,
+          ← sub_sub, ← GeomHPolytope.slack_apply, dotProduct_smul,
           smul_eq_mul, hdot, mul_zero, sub_zero]
         exact hxn
       · have hc_min_le : c_min ≤ P.slack x g := by
@@ -307,7 +311,8 @@ private theorem exists_facet_collar_local_data {F : Type*} {n : ℕ} [Fintype F]
             _ ≤ |t| * N_f := mul_le_mul_of_nonneg_left hle_N (abs_nonneg _)
             _ < (c_min / N_f) * N_f := mul_lt_mul_of_pos_right ht_abs hNf_pos
             _ = c_min := div_mul_cancel₀ _ hNf_pos.ne'
-        rw [show φ_f x t = x + t • e {f} f x from rfl, slack_add, dotProduct_smul, smul_eq_mul]
+        rw [show φ_f x t = x + t • e {f} f x from rfl, GeomHPolytope.slack_apply, dotProduct_add,
+          ← sub_sub, ← GeomHPolytope.slack_apply, dotProduct_smul, smul_eq_mul]
         linarith [(abs_lt.mp hbnd).2]
   refine ⟨U_f, Ω₀, ψ_f, b_f, hU_op, hfacet ▸ hU_fac, hΩ₀_op, hΩ₀_fac, hbf_pos, hφ_diff,
     hψ_diff, hψ_left, fun y hy ↦ ⟨hπ_facet y hy, rfl, ?_⟩, fun x hx t ht ↦ ?_, ?_⟩
@@ -340,7 +345,8 @@ private theorem exists_facet_collar_local_data {F : Type*} {n : ℕ} [Fintype F]
       (by rw [GeomHPolytope.slack_apply, (GeomHPolytope.mem_faceSet_iff.mp hx.1).2 g hgτ,
         sub_self]; exact hcoh.eta_pos {f} hf_nerve hf_card)
       f (Finset.mem_singleton_self f)
-    have hsl := slack_add (P := P) x (t • e {f} f x) g
+    have hsl : P.slack (x + t • e {f} f x) g = P.slack x g - P.normal g ⬝ᵥ (t • e {f} f x) := by
+      simp [GeomHPolytope.slack_apply, dotProduct_add]; ring
     rw [dotProduct_smul, smul_eq_mul, hdot, mul_zero, sub_zero] at hsl
     have hxg : P.slack x g = 0 := by
       rw [GeomHPolytope.slack_apply, (GeomHPolytope.mem_faceSet_iff.mp hx.1).2 g hgτ, sub_self]

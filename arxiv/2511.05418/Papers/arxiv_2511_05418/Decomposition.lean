@@ -20,12 +20,12 @@ import Mathlib.Tactic.Ring
 /-!
 # Scenario-Spatial Consensus Decomposition of the CHPP-vRES Bidding Problem
 
-Formalizes Section 2.3 of Santosuosso et al. (`arXiv:2511.05418`), reformulating the centralized
-stochastic MILP bidding problem `\eqref{eq:cen_optim_problem}` as the scenario-spatial consensus
-problem `\eqref{eq:decomposed_optim_problem}` over the global power balancing subproblem `\Xi`,
-local hydropower scheduling subproblems `\Gamma_{n,\omega}`, duplicated coupling vectors
-`\boldsymbol{z}^{B,H}_{n,\omega}` and `\boldsymbol{\bar{z}}^{B,H}_{n,\omega}`, dual
-multipliers `\boldsymbol{\lambda}_{n,\omega}`, and the block-projection matrix `\mathbf{A}`.
+Formalizes Section 2.3 of Santosuosso et al. (`arXiv:2511.05418v1`), reformulating the centralized
+stochastic MILP bidding problem (Eq. `(19)`) as the scenario-spatial consensus problem (Eq. `(20)`)
+over the global power balancing subproblem `\Xi`, local hydropower scheduling subproblems
+`\Gamma_{n,\omega}`, duplicated coupling vectors `\boldsymbol{z}^{B,H}_{n,\omega}` and
+`\boldsymbol{\bar{z}}^{B,H}_{n,\omega}`, dual multipliers `\boldsymbol{\lambda}_{n,\omega}`, and
+the block-projection matrix `\mathbf{A}`.
 
 ## Main declarations
 
@@ -41,20 +41,20 @@ multipliers `\boldsymbol{\lambda}_{n,\omega}`, and the block-projection matrix `
 - `CascadeVPP.toDecomposed`, `CascadeVPP.toCentralized`,
   `CascadeVPP.centralizedFeasible_nonempty_iff_decomposedFeasible_nonempty`,
   `CascadeVPP.centralizedOptVal_eq_decomposedOptVal`: exact objective-preserving equivalence
-  between the centralized MILP `\eqref{eq:cen_optim_problem}` and the decomposed consensus
-  problem `\eqref{eq:decomposed_optim_problem}`.
+  between the centralized MILP (Eq. `(19)`) and the decomposed consensus problem (Eq. `(20)`).
 
 ## Source correspondence
 
-- `bare_jrnl_new_sample4.tex` (`\eqref{eq:decomposed_optim_problem}`–
-  `\eqref{eq:lambda_def}`, and definition of `\mathbf{A}` in Section 2.4).
+- `bare_jrnl_new_sample4.tex:374–426` (Eqs. `(20)`–`(25)`, and definition of `\mathbf{A}` in
+  Section 2.4).
 
 ## Formalization Notes
 
-None for Section 2.3.
+- At `n = 0`, `IsHydroSubFeasible` ignores the upstream discharge copies `(qTrTildeUp, qBrTildeUp)`
+  in `localInflow`, and consensus enforces `qTrTildeUp = 0` and `qBrTildeUp = 0`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_05418
 
@@ -214,7 +214,7 @@ def blockMaskMatrix (T : ℕ) : Matrix (Fin 6 × Fin T) (Fin 6 × Fin T) ℝ :=
   Matrix.diagonal fun p ↦ if p.1.val < 5 then (1 : ℝ) else 0
 
 lemma blockMaskMatrix_def (T : ℕ) :
-    blockMaskMatrix T = Matrix.diagonal fun p ↦ if p.1.val < 5 then (1 : ℝ) else 0 := rfl
+    blockMaskMatrix T = Matrix.diagonal fun p ↦ if p.1.val < 5 then (1 : ℝ) else 0 := by rfl
 
 lemma blockMaskMatrix_mulVec_apply {T : ℕ} (v : Fin 6 × Fin T → ℝ) (p : Fin 6 × Fin T) :
     (blockMaskMatrix T).mulVec v p = if p.1.val < 5 then v p else 0 := by
@@ -242,6 +242,7 @@ theorem blockMaskMatrix_dualVec_dotProduct_global {N T Ω : ℕ} (lam : DualMult
           else 0) +
          lam.barTr n ω t * zG.qTr n ω t +
          lam.barBr n ω t * zG.qBr n ω t) := by
+  cases lam; cases zG
   rw [dotProduct, Fintype.sum_prod_type, sum_fin6]
   simp only [blockMaskMatrix_mulVec_apply, dualVec, globalCouplingVec]
   have h0 : (0 : Fin 6).val < 5 := by decide
@@ -268,6 +269,7 @@ theorem blockMaskMatrix_dualVec_dotProduct_local {N T Ω : ℕ} {sOc : Fin N →
          lam.tildeBrUp n ω t * zH.qBrTildeUp t +
          lam.barTr n ω t * zH.qTrBar t +
          lam.barBr n ω t * zH.qBrBar t) := by
+  cases lam
   rw [dotProduct, Fintype.sum_prod_type, sum_fin6]
   simp only [blockMaskMatrix_mulVec_apply, dualVec, localCopyVec]
   have h0 : (0 : Fin 6).val < 5 := by decide
@@ -301,7 +303,7 @@ lemma isBalancingFeasible_def (zB : BalancingVar N T Ω) :
       (∀ n ω t, M.SatisfiesPowerLimits (zB.pHBar n ω t) n ω t) ∧
       (∀ ω t, M.SatisfiesPowerBalance (fun n ↦ zB.pHBar n ω t) (zB.e ω t)
         (zB.deltaUp ω t) (zB.deltaDown ω t) ω t) ∧
-      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ zB.e ω t) t) := Iff.rfl
+      (∀ t, M.SatisfiesBiddingCurveMonotonicity (fun ω ↦ zB.e ω t) t) := by rfl
 
 /-- Feasible set `\boldsymbol{\Gamma}_{n,\omega}(\boldsymbol{\theta}_{n,\omega})` of the local
 hydropower scheduling subproblem for plant `n` and scenario `\omega`, enforcing hydraulic head,
@@ -316,7 +318,7 @@ lemma isHydroSubFeasible_def [NeZero T] (n : Fin N) (ω : Fin Ω) (zH : HydroSub
     M.IsHydroSubFeasible n ω zH ↔
       (∀ t : Fin T, zH.h t = zH.zFbl t - M.zTlr n) ∧
       M.SatisfiesLocalHydroPlant n ω zH.qBrTildeUp zH.qTrTildeUp zH.qBrBar zH.qTrBar zH.zFbl
-        zH.pHTilde zH.bBr zH.bOc := Iff.rfl
+        zH.pHTilde zH.bBr zH.bOc := by rfl
 
 /-- Full feasible set of the decomposed consensus optimization problem. -/
 noncomputable def IsDecomposedFeasible [NeZero T] (zB : BalancingVar N T Ω)
@@ -330,7 +332,7 @@ lemma isDecomposedFeasible_def [NeZero T] (zB : BalancingVar N T Ω)
     M.IsDecomposedFeasible zB zH zG ↔
       M.IsBalancingFeasible zB ∧
       (∀ n ω, M.IsHydroSubFeasible n ω (zH n ω)) ∧
-      (∀ n ω, globalCouplingVec zG n ω = localCopyVec zB n (zH n ω) ω) := Iff.rfl
+      (∀ n ω, globalCouplingVec zG n ω = localCopyVec zB n (zH n ω) ω) := by rfl
 
 /-- Optimal objective value of the decomposed consensus optimization problem. -/
 noncomputable def decomposedOptVal [NeZero T] : ℝ :=
@@ -340,7 +342,7 @@ noncomputable def decomposedOptVal [NeZero T] : ℝ :=
 lemma decomposedOptVal_def [NeZero T] :
     M.decomposedOptVal =
       sInf {val : ℝ | ∃ zB zH zG,
-        M.IsDecomposedFeasible zB zH zG ∧ val = M.objective zB.e zB.deltaUp zB.deltaDown} := rfl
+        M.IsDecomposedFeasible zB zH zG ∧ val = M.objective zB.e zB.deltaUp zB.deltaDown} := by rfl
 
 /-- Canonical embedding of a centralized decision vector `z` into the decomposed consensus
 variables `(zB, zH, zG)`. -/
@@ -390,49 +392,49 @@ lemma toDecomposed_def (z : CentralizedVar N T Ω sOc) :
             pHTilde := z.pH n ω }),
         { qTr := z.qTr
           qBr := z.qBr
-          pH := z.pH } ) := rfl
+          pH := z.pH } ) := by rfl
 
 @[simp]
 lemma toDecomposed_fst_e (z : CentralizedVar N T Ω sOc) :
-    (M.toDecomposed z).1.e = z.e := rfl
+    (M.toDecomposed z).1.e = z.e := by rfl
 
 @[simp]
 lemma toDecomposed_fst_deltaUp (z : CentralizedVar N T Ω sOc) :
-    (M.toDecomposed z).1.deltaUp = z.deltaUp := rfl
+    (M.toDecomposed z).1.deltaUp = z.deltaUp := by rfl
 
 @[simp]
 lemma toDecomposed_fst_deltaDown (z : CentralizedVar N T Ω sOc) :
-    (M.toDecomposed z).1.deltaDown = z.deltaDown := rfl
+    (M.toDecomposed z).1.deltaDown = z.deltaDown := by rfl
 
 @[simp]
 lemma toDecomposed_fst_pHBar (z : CentralizedVar N T Ω sOc) :
-    (M.toDecomposed z).1.pHBar = z.pH := rfl
+    (M.toDecomposed z).1.pHBar = z.pH := by rfl
 
 @[simp]
 lemma toDecomposed_snd_qTrBar (z : CentralizedVar N T Ω sOc) (n : Fin N) (ω : Fin Ω) :
-    ((M.toDecomposed z).2.1 n ω).qTrBar = z.qTr n ω := rfl
+    ((M.toDecomposed z).2.1 n ω).qTrBar = z.qTr n ω := by rfl
 
 @[simp]
 lemma toDecomposed_snd_qBrBar (z : CentralizedVar N T Ω sOc) (n : Fin N) (ω : Fin Ω) :
-    ((M.toDecomposed z).2.1 n ω).qBrBar = z.qBr n ω := rfl
+    ((M.toDecomposed z).2.1 n ω).qBrBar = z.qBr n ω := by rfl
 
 @[simp]
 lemma toDecomposed_snd_qTrTildeUp (z : CentralizedVar N T Ω sOc) (n : Fin N) (ω : Fin Ω) :
     ((M.toDecomposed z).2.1 n ω).qTrTildeUp =
       if _hn : 0 < n.val then
         z.qTr ⟨n.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) n.isLt⟩ ω
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp]
 lemma toDecomposed_snd_qBrTildeUp (z : CentralizedVar N T Ω sOc) (n : Fin N) (ω : Fin Ω) :
     ((M.toDecomposed z).2.1 n ω).qBrTildeUp =
       if _hn : 0 < n.val then
         z.qBr ⟨n.val - 1, Nat.lt_of_le_of_lt (Nat.sub_le _ _) n.isLt⟩ ω
-      else 0 := rfl
+      else 0 := by rfl
 
 @[simp]
 lemma toDecomposed_snd_pHTilde (z : CentralizedVar N T Ω sOc) (n : Fin N) (ω : Fin Ω) :
-    ((M.toDecomposed z).2.1 n ω).pHTilde = z.pH n ω := rfl
+    ((M.toDecomposed z).2.1 n ω).pHTilde = z.pH n ω := by rfl
 
 /-- Canonical projection from decomposed variables `(zB, zH)` back to centralized variables `z`. -/
 def toCentralized (zB : BalancingVar N T Ω)
@@ -458,7 +460,7 @@ lemma toCentralized_def (zB : BalancingVar N T Ω)
         zFbl := fun n ω ↦ (zH n ω).zFbl
         pH := zB.pHBar
         bBr := fun n ω ↦ (zH n ω).bBr
-        bOc := fun n ω ↦ (zH n ω).bOc } := rfl
+        bOc := fun n ω ↦ (zH n ω).bOc } := by rfl
 
 /-- Every centralized feasible solution maps to a decomposed consensus feasible solution with the
 same objective value. -/
@@ -466,10 +468,11 @@ theorem IsCentralizedFeasible.toDecomposed [NeZero T] {z : CentralizedVar N T Ω
     (hz : M.IsCentralizedFeasible z) :
     M.IsDecomposedFeasible (M.toDecomposed z).1 (M.toDecomposed z).2.1
       (M.toDecomposed z).2.2 := by
+  rw [isCentralizedFeasible_def] at hz
   rcases hz with ⟨hDyn, hRamp, hOc, hBr, hTrBnd, hMc, hP, hBin, hBal, hMon⟩
   refine ⟨⟨hP, hBal, hMon⟩, ?_, ?_⟩
   · intro n ω
-    refine ⟨fun t ↦ rfl, ?_⟩
+    refine ⟨fun t ↦ M.head_def z.zFbl n ω t, ?_⟩
     have hInflowEq :
         (fun t ↦ M.localInflow
             (fun _ ↦ ((M.toDecomposed z).2.1 n ω).qBrTildeUp)
@@ -481,6 +484,7 @@ theorem IsCentralizedFeasible.toDecomposed [NeZero T] {z : CentralizedVar N T Ω
       split_ifs with hn
       · simp only [localInflow_def, hn, ↓reduceDIte, delayedUpstreamBr_def, delayedUpstreamTr_def]
       · simp only [localInflow_def, hn, ↓reduceDIte]
+    rw [satisfiesLocalHydroPlant_def]
     refine ⟨?_, hRamp n ω, fun t ↦ ?_⟩
     · rw [hInflowEq]
       exact hDyn n ω
@@ -492,6 +496,7 @@ theorem IsCentralizedFeasible.toDecomposed [NeZero T] {z : CentralizedVar N T Ω
         congrFun hInflowEq t
       rw [hInVal]
       dsimp only [CascadeVPP.toDecomposed]
+      rw [← M.head_def z.zFbl n ω t]
       exact ⟨hOc n ω t, hBr n ω t, hTrBnd n ω t, hMc n ω t, hP n ω t,
         (hBin n ω t).1, (hBin n ω t).2⟩
   · intro n ω
@@ -563,6 +568,8 @@ theorem IsDecomposedFeasible.toCentralized [NeZero T] {zB : BalancingVar N T Ω}
       · rw [hqTrUp n ω _ hn]
       · rfl
     · simp only [localInflow_def, hn, ↓reduceDIte]
+  simp only [isHydroSubFeasible_def, satisfiesLocalHydroPlant_def] at hSub
+  rw [isCentralizedFeasible_def]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, hP, ?_, hBal, hMon⟩
   · intro n ω
     have hDyn := (hSub n ω).2.1

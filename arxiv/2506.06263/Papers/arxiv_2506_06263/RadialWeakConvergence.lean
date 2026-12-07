@@ -25,7 +25,7 @@ import TauCeti.Probability.Quantile
 
 Establishes the radial empirical weak-convergence theorem and finite-cloud Lévy–Prokhorov
 perturbation estimates used in the proof of Theorem 4.1 Part 1 from
-`Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`, lines 850–986).
+`Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`, lines 850–986).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ perturbation estimates used in the proof of Theorem 4.1 Part 1 from
 
 ## Source correspondence
 
-- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v1`, lines 850–986).
+- `Dynamicsofrootsets.tex` (`arXiv:2506.06263v2`, lines 850–986).
 -/
 
 public section

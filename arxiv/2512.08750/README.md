@@ -1,10 +1,12 @@
 # Vacuum Energy and Topological Mass in Interacting Elko and Scalar Field Theories
 
-Lean 4 (`v4.36.0`, `module` system) formalization of `arXiv:2512.08750v1` (*Vacuum Energy and Topological Mass in Interacting Elko and Scalar Field Theories*).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 (`v4.36.0`, `module` system) formalization of `arXiv:2512.08750v3` (*Vacuum Energy and Topological Mass in Interacting Elko and Scalar Field Theories*).
 
 ## Formalization Notes
 
-All references below are to the compiled TeX manuscript `Elko-Dirichlet-Dirichlet-v9.tex` (`arXiv:2512.08750v1`, *Vacuum Energy and Topological Mass in Interacting Elko and Scalar Field Theories*).
+All references below are to the compiled TeX manuscript `Elko-Dirichlet-Dirichlet-v9.tex` (`arXiv:2512.08750v3`, *Vacuum Energy and Topological Mass in Interacting Elko and Scalar Field Theories*).
 
 1. **Missing $1/2$ factor on $m_{\mathrm{R}}^2 \Phi^2$ in Eq. `(v0)` (lines 287–291)**:
    - *Printed statement*: $V^{(0)}(\bar{\Psi}, \Psi, \Phi) = m_{\mathrm{E}}^2 \bar{\Psi}\Psi + m_{\mathrm{R}}^2 \Phi^2 + \frac{\lambda_\varphi}{4!}\Phi^4 + g\Phi^2\bar{\Psi}\Psi + \xi$.
@@ -51,14 +53,14 @@ All references below are to the compiled TeX manuscript `Elko-Dirichlet-Dirichle
 - **Title**: *Vacuum Energy and Topological Mass in Interacting Elko and Scalar Field Theories*
 - **Author(s)**: A. J. D. Farias Junior, A. Smirnov, Herondy F. Santana Mota, E. R. Bezerra de Mello
 - **Copyright**: Copyright © 2025 A. J. D. Farias Junior, A. Smirnov, Herondy F. Santana Mota, E. R. Bezerra de Mello (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.08750 (`arXiv:2512.08750v1`); arXiv hep-th (2025)
+- **Source**: https://arxiv.org/abs/2512.08750 (`arXiv:2512.08750v3`); arXiv hep-th (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All formalized definitions, constructions, lemmas, propositions, and theorems from the compiled manuscript (`Elko-Dirichlet-Dirichlet-v9.tex`, `arXiv:2512.08750v1`) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized pillars.
+All formalized definitions, constructions, lemmas, propositions, and theorems from the compiled manuscript (`Elko-Dirichlet-Dirichlet-v9.tex`, `arXiv:2512.08750v3`) are proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero external axiomatized pillars.
 
 All declarations for the paper reside inside `namespace Papers.arxiv_2512_08750`. Numerical plot profiles in Figs. 2–5 are verified analytically via sign, monotonicity, small-mass, large-mass, and large-separation theorems rather than raw floating-point grid generation. Note also that the source switches notation in Sec. IV B and Appendix A from $m_{\mathrm{R}}$ to $m_{\mathrm{H}}$ (and between $\zeta_{\mathrm{E}}$ and $\zeta_\eta$), which is unified consistently as `m_R` throughout the Lean modules. See `## Formalization Notes` for typographical and statement discrepancies identified in the source preprint together with compiling counterexamples.
 

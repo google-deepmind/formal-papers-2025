@@ -1,4 +1,6 @@
-# Formalization of `arXiv:2502.00882v1`
+# Formalization of `arXiv:2502.00882v3`
+
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 formalization of *Worth Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing* under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero extra axioms.
 
@@ -7,7 +9,7 @@ Lean 4 formalization of *Worth Their Weight: Randomized and Regularized Block Ka
 - **Title**: *Worth Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing*
 - **Author(s)**: Gil Goldshlager, Jiang Hu, Lin Lin
 - **Copyright**: Copyright © 2025 Gil Goldshlager, Jiang Hu, Lin Lin (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2502.00882 (`arXiv:2502.00882v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2502.00882 (`arXiv:2502.00882v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of *Worth Their Weight: Randomized and Regularized Block Ka
 
 All declarations reside inside `namespace Papers.arxiv_2502_00882` and use canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`Matrix`, `EuclideanSpace ℝ`, `Matrix.pinv`, `Matrix.PosDef`, `Matrix.PosSemidef`, `Matrix.minPosSingularValue`, `Matrix.l2CondNumber`, `Matrix.pinvL2CondNumber`, `Matrix.rowSubmatrix`, `Matrix.uniformSubsetSketchPMF`, `stdGaussianMatrix`, `multivariateGaussian`, `matrixNormalMeasure`, `nonsingularWishartMeasure`, `wishartMinEigenvalue`, `gramSym`).
 
-The formalization covers Sections 2–5 and Appendices A–E of `arXiv:2502.00882v1`:
+The formalization covers Sections 2–5 and Appendices A–E of `arXiv:2502.00882v3`:
 - **Section 2 & Appendix A**: Generalized randomized block iteration (`alg:gen`), weighted least-squares target `x^{(ρ)}` and residual `r^{(ρ)}` (`eq:xrh`), error recursion (`eq:it_nice`), row-space invariance (`lemma:range`), `P̄` contraction (`lemma:P`), residual and bias bounds (`lemma:res`), filtration adaptedness and conditional expectation contraction (`lemma:expect`), and tail-averaged mean-square bounds (`lemma:tail`).
 - **Section 3 & Appendix B**: Uniform Randomized Block Kaczmarz without preprocessing (`thm:rbk`, `lemma:rbk`), including convergence in expectation, `O(1 / (T - T_b))` tail-averaged MSE (for `A ≠ 0`, ensuring `0 < α`), general-position bounds on `κ(W̄)`, `‖r^{(ρ)}‖`, `‖x^{(ρ)} - x^*‖`, and `V`, plus the `3 × 2` isosceles counterexample (`prop:rbk_fail`, `eq:isosceles`, `thm:no-go`) demonstrating fourfold divergence as `ε → 0⁺`.
 - **Section 4 & Appendix B**: Statistical least squares with Gaussian data (`eq:stat_ls`, `thm:rbk_gaussian`), spectral lower bound `eq:alpha-bound` (with `C_{n,k} → 1`), inverse-Wishart variance bound `eq:variance-gauss`, polynomial-decay comparison against mSGD (`coro:gauss`), and an explicit `n = 12, k = 6, β = 2` intended-domain witness. In the formalization:
@@ -57,4 +59,4 @@ lake exe axioms --module 'Papers.arxiv_2502_00882'
 
 ## Formalization Notes
 
-Formalization of Gil Goldshlager, Jiang Hu, and Lin Lin, *Worth Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing* (`arXiv:2502.00882v1`).
+Formalization of Gil Goldshlager, Jiang Hu, and Lin Lin, *Worth Their Weight: Randomized and Regularized Block Kaczmarz Algorithms without Preprocessing* (`arXiv:2502.00882v3`).

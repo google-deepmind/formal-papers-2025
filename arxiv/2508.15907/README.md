@@ -1,8 +1,10 @@
 # Uniform-in-Temperature Locality Estimates for Weakly Interacting Quantum Systems
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Arka Adhikari, Joscha Henheik, Marius Lemm, and Tom Wessel,
 *Uniform-in-temperature locality estimates for weakly interacting quantum systems*
-(`arXiv:2508.15907v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2508.15907v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`) with no additional axioms or external postulates.
 
 ## Formalization Notes
@@ -10,7 +12,7 @@ Lean 4 formalization of Arka Adhikari, Joscha Henheik, Marius Lemm, and Tom Wess
 None.
 
 *Formalization notes (standard conventions and proof refinements; not mathematical discrepancies in
-the compiled theorem statements of `arXiv:2508.15907v1`):*
+the compiled theorem statements of `arXiv:2508.15907v2`):*
 
 - In `thm:LI` (`sec:mainres`, line 563), the support `Y` of the local observable `B` is taken to
   satisfy `Y ⊆ Λ'` (matching the hypothesis `Y ⊂ Λ'` stated in `thm:LI_swap`, line 1711, and in
@@ -32,14 +34,14 @@ the compiled theorem statements of `arXiv:2508.15907v1`):*
 - **Title**: *Uniform-in-temperature locality estimates for weakly interacting quantum systems*
 - **Author(s)**: Arka Adhikari, Joscha Henheik, Marius Lemm, Tom Wessel
 - **Copyright**: Copyright © 2026 Arka Adhikari, Joscha Henheik, Marius Lemm, Tom Wessel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2508.15907 (`arXiv:2508.15907v1`); arXiv math-ph (2026)
+- **Source**: https://arxiv.org/abs/2508.15907 (`arXiv:2508.15907v2`); arXiv math-ph (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope & Mathematical Overview
 
-All formalizable definitions, lemmas, theorems, corollaries, and examples from `arXiv:2508.15907v1`
+All formalizable definitions, lemmas, theorems, corollaries, and examples from `arXiv:2508.15907v2`
 are formalized under standard Lean axioms on canonical `TauCeti.QuantumSpin` local matrix algebras
 and the quasi-local $C^*$-algebra `CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D) (Fin q)`:
 
@@ -68,7 +70,7 @@ and the quasi-local $C^*$-algebra `CStarAlgebra.QuasiLocalSpinAlgebra (Lattice D
 
 ## Section-to-Module Map
 
-| Source section / item (`arXiv:2508.15907v1`) | Lean module | Main declarations |
+| Source section / item (`arXiv:2508.15907v2`) | Lean module | Main declarations |
 |:--- |:--- |:--- |
 | §2.1 `sec:setup`, `def:connected-sets-setup`, `def:connected-to-each-other`, `def:connected-sets` | `Papers/arxiv_2508_15907/LatticeGeometry.lean` | `Lattice`, `l1Dist`, `setDist`, `latticeBall`, `regionInterior`, `regionClosure`, `IsRConnectedPair`, `IsRConnectedSets`, `rConnGraph`, `IsRConnected` |
 | §2.1 `sec:setup`, `eq:relative-boundedness-assumption`, `eq:partition-function`, `eq:Gibbs-state` | `Papers/arxiv_2508_15907/Defs.lean` | `LocalAlg`, `siteOp`, `H0`, `V`, `H`, `Z0`, `Z`, `gibbsExp`, `toInteraction`, `IsGappedOnSite`, `IsRelFormBounded` |

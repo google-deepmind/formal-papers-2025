@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2502.08329"
     source_category: "arxiv"
     arxiv: "2502.08329"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     venue: "arXiv math.AP (2025)"
 
 related_formalizations:
@@ -39,9 +39,9 @@ automation:
 
 status:
   axioms:
-    - "propext"
-    - "Classical.choice"
-    - "Quot.sound"
+    - propext
+    - Classical.choice
+    - Quot.sound
   sorry_count: 0
   sorry_in_definitions: 0
 

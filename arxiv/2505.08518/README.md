@@ -1,11 +1,13 @@
 # SPP-SBL: Space-Power Prior Sparse Bayesian Learning for Block Sparse Recovery
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *SPP-SBL: Space-Power Prior Sparse Bayesian Learning for Block Sparse Recovery*
 - **Author(s)**: Yanhao Zhang, Zhihan Zhu, Yong Xia
 - **Copyright**: Copyright © 2026 Yanhao Zhang, Zhihan Zhu, Yong Xia (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.08518 (`arXiv:2505.08518v1`, preprint May 2025); DOI: https://doi.org/10.1109/TSP.2026.3671631; IEEE Transactions on Signal Processing, vol. 74, pp. 1293–1308, 2026
+- **Source**: https://arxiv.org/abs/2505.08518 (`arXiv:2505.08518v2`, preprint May 2025); DOI: https://doi.org/10.1109/TSP.2026.3671631; IEEE Transactions on Signal Processing, vol. 74, pp. 1293–1308, 2026
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Scope & Verification
 
 This directory formalizes the mathematical definitions, Bayesian model, derivations, theorems,
-algorithmic invariants, and complexity analysis of `arXiv:2505.08518v1`
+algorithmic invariants, and complexity analysis of `arXiv:2505.08518v2`
 (`SPP_SBL.tex`), entirely under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and zero extra axioms.
 
@@ -54,12 +56,12 @@ Formalized mathematical content covers Sections II–V and Appendix B:
 Empirical simulation benchmarks, synthetic/real-world datasets, plots, and runtime tables in
 Section VI and Appendices A, C, and D contain no mathematical theorems to prove and are outside
 formalization scope. Three minor statement discrepancies in intermediate derivations of
-`arXiv:2505.08518v1` are documented with formal counterexamples and exact repairs under
+`arXiv:2505.08518v2` are documented with formal counterexamples and exact repairs under
 [Formalization Notes](#formalization-notes) below.
 
 ## Formalization Notes
 
-1. **Space-Power Prior Product-of-Powers Equality (Eq. (21), `SPP_SBL.tex:402-406`, `arXiv:2505.08518v1`)**:
+1. **Space-Power Prior Product-of-Powers Equality (Eq. (21), `SPP_SBL.tex:402-406`, `arXiv:2505.08518v2`)**:
    - **Compiled statement**: Equations (20)–(21) write an equality of densities
      $$\mathcal{N}\!\left(0, (\alpha_i + \beta_{i-1}\alpha_{i-1} + \beta_i\alpha_{i+1})^{-1}\right)
        = \mathcal{N}(0, \alpha_i^{-1}) \cdot \mathcal{N}(0, \alpha_{i-1}^{-1})^{\beta_{i-1}}
@@ -73,7 +75,7 @@ formalization scope. Three minor statement discrepancies in intermediate derivat
      positive normalizing factor independent of $x_i$ (`Papers.arxiv_2505_08518.spp_power_product_proportional`).
      All subsequent derivations in the paper use the normalized density Eq. (20) / Eq. (22).
 
-2. **EM Lower-Bound Identity and Tangency of $Q(\Theta \mid \Theta^{(t-1)})$ (Eq. (30), `SPP_SBL.tex:488-494`, `arXiv:2505.08518v1`)**:
+2. **EM Lower-Bound Identity and Tangency of $Q(\Theta \mid \Theta^{(t-1)})$ (Eq. (30), `SPP_SBL.tex:488-494`, `arXiv:2505.08518v2`)**:
    - **Compiled statement**: Equation (30) writes
      $$\log p(\Theta \mid \mathbf{y})
        = \log \int p(\Theta \mid \mathbf{x}, \mathbf{y})\,
@@ -103,7 +105,7 @@ formalization scope. Three minor statement discrepancies in intermediate derivat
      (`em_monotonicity`, instantiated on the continuous SPP-SBL model in `spp_em_monotonicity` and
      `spp_em_monotonicity_gamma_step`).
 
-3. **Noise-Precision Surrogate $Q(\gamma)$ and Update Rule (Eq. (37), `SPP_SBL.tex:539-540`; Eq. (55), `SPP_SBL.tex:689`, `arXiv:2505.08518v1`)**:
+3. **Noise-Precision Surrogate $Q(\gamma)$ and Update Rule (Eq. (37), `SPP_SBL.tex:539-540`; Eq. (55), `SPP_SBL.tex:689`, `arXiv:2505.08518v2`)**:
    - **Compiled statement**: With prior $p(\gamma) = \mathrm{Gamma}(\gamma \mid g, h) \propto \gamma^{g-1}e^{-h\gamma}$
      in Eq. (26) (`SPP_SBL.tex:451`), Eq. (37) writes $Q(\gamma \mid \gamma^{(t-1)}) = -\frac{\gamma}{2}\mathbb{E}[\|\mathbf{y}-\boldsymbol{\Phi}\mathbf{x}\|_2^2] + (\frac{M}{2}+g)\log\gamma - h\gamma$, yielding Eq. (55): $\gamma = (M + 2g)/(\mathbb{E}[\|\mathbf{y}-\boldsymbol{\Phi}\mathbf{x}\|_2^2] + 2h)$.
    - **Observation & Counterexample**: Since $\log p(\gamma) = (g-1)\log\gamma - h\gamma + \mathrm{const}$,

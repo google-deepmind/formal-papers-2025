@@ -1,5 +1,7 @@
 # $2$-Strong Uniqueness in Complex Polytope Norms, Their Duals, and Minimal Projections (`arXiv:2504.03542`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Tomasz Kobos and Grzegorz Lewicki, *"$2$-strong uniqueness of a best approximation and of minimal projections in complex polytope norms and their duals"*, `arXiv:2504.03542`, *Journal of Approximation Theory* (2026), DOI [`10.1016/j.jat.2025.106245`](https://doi.org/10.1016/j.jat.2025.106245).
 
 ## Formalization Notes
@@ -13,7 +15,7 @@ All compiled theorem, lemma, observation, and example statements in `2StrongUniq
 - **Title**: *$2$-strong uniqueness of a best approximation and of minimal projections in complex polytope norms and their duals*
 - **Author(s)**: Tomasz Kobos, Grzegorz Lewicki
 - **Copyright**: Copyright © 2026 Tomasz Kobos, Grzegorz Lewicki (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.03542 (`arXiv:2504.03542`); DOI: https://doi.org/10.1016/j.jat.2025.106245; Journal of Approximation Theory (Rank #169)
+- **Source**: https://arxiv.org/abs/2504.03542 (`arXiv:2504.03542v3`); DOI: https://doi.org/10.1016/j.jat.2025.106245; Journal of Approximation Theory (Rank #169)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

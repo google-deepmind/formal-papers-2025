@@ -1,10 +1,12 @@
-# Adaptive Tail Index Estimation: Minimal Assumptions and Non-Asymptotic Guarantees (`arXiv:2505.22371v1`)
+# Adaptive Tail Index Estimation: Minimal Assumptions and Non-Asymptotic Guarantees (`arXiv:2505.22371v2`)
 
-Lean 4 formalization of the mathematical definitions, conditions, lemmas, propositions, theorems, corollaries, analytical remarks, and heavy-tailed distribution constructions of `arXiv:2505.22371v1` inside `namespace Papers.arxiv_2505_22371`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, conditions, lemmas, propositions, theorems, corollaries, analytical remarks, and heavy-tailed distribution constructions of `arXiv:2505.22371v2` inside `namespace Papers.arxiv_2505_22371`.
 
 ## Formalization Notes
 
-The notes below record statement discrepancies observed during the Lean 4 formalization of Johannes Lederer, Anne Sabourin, and Mahsa Taheri, *"Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees"*, `arXiv:2505.22371v1` (https://arxiv.org/abs/2505.22371). Each item refers to compiled LaTeX in the source archive and is accompanied by both a compiling counterexample theorem on canonical probability and measure spaces and the amended theorem proved under standard Lean axioms inside `namespace Papers.arxiv_2505_22371`.
+The notes below record statement discrepancies observed during the Lean 4 formalization of Johannes Lederer, Anne Sabourin, and Mahsa Taheri, *"Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees"*, `arXiv:2505.22371v2` (https://arxiv.org/abs/2505.22371). Each item refers to compiled LaTeX in the source archive and is accompanied by both a compiling counterexample theorem on canonical probability and measure spaces and the amended theorem proved under standard Lean axioms inside `namespace Papers.arxiv_2505_22371`.
 
 ---
 
@@ -69,7 +71,7 @@ The notes below record statement discrepancies observed during the Lean 4 formal
 - **Title**: *Adaptive tail index estimation: minimal assumptions and non-asymptotic guarantees*
 - **Author(s)**: Johannes Lederer, Anne Sabourin, Mahsa Taheri
 - **Copyright**: Copyright © 2025 Johannes Lederer, Anne Sabourin, Mahsa Taheri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.22371 (`arXiv:2505.22371v1`); arXiv stat.OT (2025)
+- **Source**: https://arxiv.org/abs/2505.22371 (`arXiv:2505.22371v2`); arXiv stat.OT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -78,7 +80,7 @@ The notes below record statement discrepancies observed during the Lean 4 formal
 
 - **Mathematical coverage**: Covers Sections 1–4 (`Contents2/Introduction.tex`, `Contents2/SectionAV.tex`, `Contents2/SectionHill.tex`, `Contents2/SecondOrder.tex`), all deferred proofs in Appendix 1 (`Contents2/Proofs.tex`, §A.1–A.5), and both heavy-tailed analytical constructions in Appendix 2 (`Contents2/Appendix.tex`, §A.6–A.7), together with the pure and shifted Pareto models referenced in Sections 4–5. Monte-Carlo simulation plots and empirical RMSE tables in Section 5 (`Contents2/Simulations.tex`) and Appendix 2 (`Contents/Addsim.tex`, §A.8) are numerical benchmarks rather than mathematical theorems.
 - **Shared mathematical foundations**: Statements are formulated directly on shared probability, order-statistic, regular-variation, and extreme-value definitions (`ProbabilityTheory.cdf`, `ProbabilityTheory.survivalFun`, `MeasureTheory.Measure.quantile`, `TauCeti.orderStatistic`, `ProbabilityTheory.thresholdOrderStat`, `ProbabilityTheory.upperOrderStats`, `ProbabilityTheory.hillEstimator`, `ProbabilityTheory.logSurvivalSpacingStat`, `ProbabilityTheory.InMaxDomainOfAttraction`, `Asymptotics.IsRegularlyVarying`, `Asymptotics.IsKaramataRepresentation`, `ProbabilityTheory.paretoMeasure`, `ProbabilityTheory.gammaMeasure`, `TauCeti.Probability.uniformMeasure`).
-- **Statement discrepancies**: Six minor statement discrepancies in `arXiv:2505.22371v1` (such as grid-restricted pairwise deviations in Proposition 3, logarithmic Karamata prefactors in Lemma 2 / Theorem 2, floor-rounding grid ratios in Remark 5, the $\sqrt{\log(4/\delta)}$ factor and $V^* < 1/6$ threshold in Theorem 3 / Corollary 3, and display typos in Appendix 2, §A.6–A.7) are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
+- **Statement discrepancies**: Six minor statement discrepancies in `arXiv:2505.22371v2` (such as grid-restricted pairwise deviations in Proposition 3, logarithmic Karamata prefactors in Lemma 2 / Theorem 2, floor-rounding grid ratios in Remark 5, the $\sqrt{\log(4/\delta)}$ factor and $V^* < 1/6$ threshold in Theorem 3 / Corollary 3, and display typos in Appendix 2, §A.6–A.7) are documented with compiling counterexamples and amended statements in `## Formalization Notes`.
 
 ## Module Map
 
@@ -99,7 +101,7 @@ The notes below record statement discrepancies observed during the Lean 4 formal
 
 ## Key Correspondence Table
 
-| Source Item (`arXiv:2505.22371v1`) | Lean Declaration(s) in `Papers.arxiv_2505_22371` |
+| Source Item (`arXiv:2505.22371v2`) | Lean Declaration(s) in `Papers.arxiv_2505_22371` |
 |:--- |:--- |
 | Condition 1 (Bias-Variance Decomposition) | `IsVarianceProfile`, `IsBiasProfile`, `HasBiasVarianceDecompOn`, `HasBiasVarianceDecomp` |
 | Condition 2 (Sufficiently Wide Grid) | `IsWideGrid`, `eventually_isWideGrid_Icc` |

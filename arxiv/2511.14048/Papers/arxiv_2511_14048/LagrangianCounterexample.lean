@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 This module formalizes the $p = 2$ counterexample to Lemma 2 in
 Section 2 of Zifan Wang, Georgios Pantazis, Sergio Grammatico, Michael M. Zavlanos, and Karl H.
 Johansson, *Wasserstein Distributionally Robust Nash Equilibrium Seeking with Heterogeneous Data: A
-Lagrangian Approach* (`arXiv:2511.14048v1`), in Lean with standard axioms:
+Lagrangian Approach* (`arXiv:2511.14048v2`), in Lean with standard axioms:
 
 - **Smooth strongly convex-concave game instance**: compact strategy set
   `counterexampleX` ($[2, 3]$), compact uncertainty support `counterexampleSupport` ($[0, 2]$),

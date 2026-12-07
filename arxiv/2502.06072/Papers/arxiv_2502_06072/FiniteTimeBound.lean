@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Xiangcheng Zhang, Yige Hong, Weina Wang,
    "Projection-based Lyapunov method for fully heterogeneous weakly-coupled MDPs",
-   arXiv:2502.06072 (v1), https://arxiv.org/abs/2502.06072v1. Original paper copyright (c) 2026
+   arXiv:2502.06072 (v6), https://arxiv.org/abs/2502.06072v6. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,7 +18,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 # Finite-Time Bound, Vacuous-Budget Exact Optimality, and Constant Growth
 
 This module builds on `OptimalityGap` to formalize the remaining main analytical conclusions of
-Section 4 and Appendices H–I of `arXiv:2502.06072v1`:
+Section 4 and Appendices H–I of `arXiv:2502.06072v6`:
 
 * **Proposition 1 (`prop:finite-time-bound`)**: finite-time optimality gap
   $R^*(N, \bm{S}_0) - \frac{1}{T N}\sum_{t=0}^{T-1}\sum_{i=1}^N \mathbb{E}[r_i(S_{i,t}^\pi,
@@ -46,7 +46,7 @@ Section 4 and Appendices H–I of `arXiv:2502.06072v1`:
 ## Source correspondence
 
 Corresponds to Section 4 (`\label{prop:finite-time-bound}`, inline bound on $C_{\mathrm{ID}}$)
-and Appendices H–I of `arXiv:2502.06072v1`.
+and Appendices H–I of `arXiv:2502.06072v6`.
 
 ## Formalization Notes
 

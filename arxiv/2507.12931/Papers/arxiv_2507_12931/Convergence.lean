@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hongze Tan, Yuchen Li, "Improving DAPO from
-   a Mixed-Policy Perspective", arXiv:2507.12931 (v1), https://arxiv.org/abs/2507.12931v1.
+   a Mixed-Policy Perspective", arXiv:2507.12931 (v3), https://arxiv.org/abs/2507.12931v3.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 
 This module connects the policy-gradient convergence theory in `Foundations.lean` (Section 2,
 Theorem 1 of Hongze Tan and Yuchen Li, *"Improving DAPO from a Mixed-Policy Perspective"*,
-`arXiv:2507.12931v1`) to the mixed-policy objectives of `Method1.lean` (Section 3.1) and
+`arXiv:2507.12931v3`) to the mixed-policy objectives of `Method1.lean` (Section 3.1) and
 `Method2.lean` (Section 3.2), under standard Lean axioms. The joint intended-domain non-vacuity
 witness for `mixedObjective2` is formalized in `Papers/arxiv_2507_12931/JointWitness.lean`.
 
@@ -54,7 +54,7 @@ witness for `mixedObjective2` is formalized in `Papers/arxiv_2507_12931/JointWit
 
 ## Source correspondence
 
-Anchored to `main.tex` (`arXiv:2507.12931v1`):
+Anchored to `main.tex` (`arXiv:2507.12931v3`):
 - Section 2 (Theorem 1, lines 71–80) and Section 3.1.1 (lines 119–133):
   `isLipschitzSmooth_offPolicyObjective`, `isLipschitzSmooth_mixedObjective1`,
   `offPolicyObjective_min_expected_grad_norm_sq_le`, `offPolicyObjective_min_grad_norm_sq_le`,

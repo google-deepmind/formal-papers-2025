@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su
-   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v2),
+   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v1),
    https://arxiv.org/abs/2509.02037, DOI: https://doi.org/10.3934/krm.2026018. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -25,7 +25,7 @@ import Mathlib.Topology.Order.IntermediateValue
 /-!
 # Existence and Classification of Reactive Jüttner Attractors and Intended-Domain Witnesses
 
-This module completes Section 3 of `arXiv:2509.02037v2` under standard Lean axioms, establishing
+This module completes Section 3 of `arXiv:2509.02037v1` under standard Lean axioms, establishing
 existence in the non-generic case `ξ(β#) = 0`, uniqueness of the coupled parameter pair in the
 generic case `ξ(β#) ≠ 0`, the full existence and classification theorem for the reactive Jüttner
 attractor, concrete 3D relativistic non-vacuity witnesses with strict entropy dissipation, and

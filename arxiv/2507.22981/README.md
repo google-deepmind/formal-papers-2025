@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2507.22981v1`: *An $N$-independent tensor decomposition for SU($N$)*
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of *An $N$-independent tensor decomposition for SU($N$)* (`arXiv:2507.22981v1`) by Stefan Keppeler, Malin Sjodahl, and Bernanda Telalovic. All declarations live inside `namespace Papers.arxiv_2507_22981` and are proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) using canonical Young diagram, Littlewood–Richardson, symmetric function, and classical-group representation carriers from `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Source & Attribution

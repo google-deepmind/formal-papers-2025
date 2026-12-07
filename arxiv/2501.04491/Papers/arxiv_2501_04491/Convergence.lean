@@ -11,7 +11,7 @@ module
    endorsement by the original authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2501_04491.AbstractInertialKL
+import Papers.arxiv_2501_04491.AbstractInertialKL
 public import Papers.arxiv_2501_04491.ConvergenceLemmas
 public import Papers.arxiv_2501_04491.LyapunovKL
 
@@ -21,34 +21,34 @@ public import Papers.arxiv_2501_04491.LyapunovKL
 This module completes the convergence analysis of the `FITS³` algorithm (Section 4 of
 `FITS3-group.tex`):
 
-1. **Lemma 4.3**: explicit relative-error subgradient
+1. **Lemma 5**: explicit relative-error subgradient
    bounds on `∂ℰ(x^{k+1})` and `∂ℋ(x^{k+1}, x^k)` with the paper's exact constants
    `Γ₁`, `Γ₂`, `Γ₃`, covering both `p > 1` and `p = 1` (including the coordinatewise clamping
    construction for inactive coordinates inside active groups when `p = 1`).
-2. **Lemma 4.4**: every accumulation point of a `FITS³`
+2. **Lemma 6**: every accumulation point of a `FITS³`
    sequence is a limiting-subdifferential stationary point of `ℰ`.
-3. **Theorem 4.1**: global convergence of the entire `FITS³`
+3. **Theorem 2**: global convergence of the entire `FITS³`
    sequence `{x^k}` to a stationary point `x⋆` of `ℰ` with finite trajectory length
    `∑_{k=0}^∞ ‖x^{k+1} - x^k‖₂ < ∞` under the Kurdyka–Łojasiewicz property of `ℋ`.
-4. **Remark 4.2 unconditional convergence corollaries and joint non-vacuity**: unconditional global
+4. **Remark 4 unconditional convergence corollaries and joint non-vacuity**: unconditional global
    convergence for semialgebraic objectives and rational `ℓ₂`–`ℓ_{p,q}` models (in particular the
    exact closed-form `p = 1` and `p = 2` `FITS³` sequences), plus an explicit non-degenerate
    intended-domain witness instantiating all hypotheses jointly.
 
 ## Main declarations
 
-* Relative error constants and Lemma 4.3:
+* Relative error constants and Lemma 5:
   `Papers.arxiv_2501_04491.relErrGamma1`,
   `Papers.arxiv_2501_04491.relErrGamma2`,
   `Papers.arxiv_2501_04491.relErrGamma3`,
   `Papers.arxiv_2501_04491.lemma_relative_error_condition`.
-* Lemma 4.4:
+* Lemma 6:
   `Papers.arxiv_2501_04491.lemma_stationary_point`,
   `Papers.arxiv_2501_04491.exists_stationary_cluster_point`.
-* Theorem 4.1:
+* Theorem 2:
   `Papers.arxiv_2501_04491.thm_global_convergence`,
   `Papers.arxiv_2501_04491.thm_global_convergence_withLp`.
-* Remark 4.2 unconditional corollaries and joint non-vacuity:
+* Remark 4 unconditional corollaries and joint non-vacuity:
   `Papers.arxiv_2501_04491.thm_global_convergence_of_isSemialgebraicEReal`,
   `Papers.arxiv_2501_04491.thm_global_convergence_rat_rpow`,
   `Papers.arxiv_2501_04491.thm_global_convergence_exactSeqL1_rat_rpow`,
@@ -60,14 +60,13 @@ This module completes the convergence analysis of the `FITS³` algorithm (Sectio
 Anchored to `FITS3-group.tex` (`arXiv:2501.04491v1`, submitted
 2025-01-08):
 
-* `\label{eq:grad-Lip-cond-K}` and Lemma 4.3 (`\label{lem-relative-error-condition}`, lines
-  1366–1651): `relErrGamma1`, `relErrGamma2`,
+* Eq. (36) and Lemma 5 (`FITS3-group.tex`, lines 1366–1651): `relErrGamma1`, `relErrGamma2`,
   `relErrGamma3`, `lemma_relative_error_condition`.
-* Lemma 4.4 (`\label{lemma_stationary_point}`, lines 1653–1662): `lemma_stationary_point`,
+* Lemma 6 (`FITS3-group.tex`, lines 1653–1662): `lemma_stationary_point`,
   `exists_stationary_cluster_point`.
-* Theorem 4.1 (`\label{thm-global-convergence}`, lines 1668–1674): `thm_global_convergence`,
+* Theorem 2 (`FITS3-group.tex`, lines 1668–1674): `thm_global_convergence`,
   `thm_global_convergence_withLp`.
-* Remark 4.2 (lines 1775–1781): `thm_global_convergence_of_isSemialgebraicEReal`,
+* Remark 4 (`FITS3-group.tex`, lines 1775–1781): `thm_global_convergence_of_isSemialgebraicEReal`,
   `thm_global_convergence_rat_rpow`, `thm_global_convergence_exactSeqL1_rat_rpow`,
   `thm_global_convergence_exactSeqL2_rat_rpow`.
 
@@ -85,25 +84,24 @@ open scoped Matrix RealInnerProductSpace
 
 namespace Papers.arxiv_2501_04491
 
-/-! ### 1. Relative Error Constants and Lemma 4.3 -/
+/-! ### 1. Relative Error Constants and Lemma 5 -/
 
 section Lemma4_3
 
-/-- Relative-error constant `Γ₁` of Lemma 4.3 (`\label{lem-relative-error-condition}`,
-`FITS3-group.tex`, line 1385). -/
+/-- Relative-error constant `Γ₁` of Lemma 5 (`FITS3-group.tex`, line 1385). -/
 def relErrGamma1 {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (α p β ε Lc : ℝ) : ℝ :=
   max
     ((gramOpNorm A + β + α * normSuccConst n (p - 1) ^ (p - 1) * Lc + β * ε / 2) *
       Real.sqrt (n : ℝ))
     ((gramOpNorm A + β + β * ε / 2 + (n : ℝ) * α * Lc) * Real.sqrt (n : ℝ))
 
-/-- Relative-error constant `Γ₂ = (‖Aᵀ A‖₂ + β) √n` of Lemma 4.3
-(`\label{lem-relative-error-condition}`, `FITS3-group.tex`, line 1386). -/
+/-- Relative-error constant `Γ₂ = (‖Aᵀ A‖₂ + β) √n` of Lemma 5
+(`FITS3-group.tex`, line 1386). -/
 def relErrGamma2 {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (β : ℝ) : ℝ :=
   (gramOpNorm A + β) * Real.sqrt (n : ℝ)
 
-/-- Relative-error constant `Γ₃ = Γ₁ + √2 β (1 - ε)` of Lemma 4.3
-(`\label{lem-relative-error-condition}`, `FITS3-group.tex`, line 1386). -/
+/-- Relative-error constant `Γ₃ = Γ₁ + √2 β (1 - ε)` of Lemma 5
+(`FITS3-group.tex`, line 1386). -/
 def relErrGamma3 {m n : ℕ} (A : Matrix (Fin m) (Fin n) ℝ) (α p β ε Lc : ℝ) : ℝ :=
   relErrGamma1 A α p β ε Lc + Real.sqrt 2 * β * (1 - ε)
 
@@ -263,7 +261,7 @@ private lemma sum_group_lam_l1_le {n r : ℕ} (G : GroupPartition n r) (S : Fins
   rw [hw_l1]
   exact (norm_l1_le_sqrt_mul_norm w).trans (mul_le_mul_of_nonneg_left hw_norm (Real.sqrt_nonneg _))
 
-/-- Lemma 4.3 (`\label{lem-relative-error-condition}`, `FITS3-group.tex`, lines 1373–1651):
+/-- Lemma 5 (`FITS3-group.tex`, lines 1373–1651):
 there exists `L_{\underline{c}} > 0` such that for every `k ≥ K + 1`, there exist subgradients
 `ν^{k+1} ∈ ∂ℰ(x^{k+1})` and `γ^{k+1} ∈ ∂ℋ(x^{k+1}, x^k)` satisfying the explicit relative-error
 bounds with constants `relErrGamma1`, `relErrGamma2`, `relErrGamma3`. -/
@@ -735,11 +733,11 @@ theorem lemma_relative_error_condition {m n r : ℕ} (G : GroupPartition n r)
 
 end Lemma4_3
 
-/-! ### 2. Stationarity of Accumulation Points (Lemma 4.4) -/
+/-! ### 2. Stationarity of Accumulation Points (Lemma 6) -/
 
-section Lemma4_4
+section Lemma6
 
-/-- Lemma 4.4 (`\label{lemma_stationary_point}`, `FITS3-group.tex`, lines 1653–1662): every
+/-- Lemma 6 (`FITS3-group.tex`, lines 1653–1662): every
 cluster point of a `FITS³` sequence `{x^k}` is a stationary point of `ℰ`. -/
 theorem lemma_stationary_point {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α p : ℝ} (hα : 0 < α)
@@ -747,7 +745,7 @@ theorem lemma_stationary_point {m n r : ℕ} (G : GroupPartition n r)
     {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) {t : ℕ → ℝ} (ht0 : ∀ k, 0 ≤ t k)
     (ht_lt : ∀ k, t k < tBar A β ε) (ht_sup : ⨆ j, t j < tBar A β ε)
     {x : ℕ → EuclideanSpace ℝ (Fin n)} (hseq : IsFITS3Sequence G A b α p ψ β τ ε t x)
-    {x_hat : EuclideanSpace ℝ (Fin n)} (hx_hat : x_hat ∈ TauCeti.omegaLimitSet x) :
+    {x_hat : EuclideanSpace ℝ (Fin n)} (hx_hat : x_hat ∈ PaperLib.Optimization.omegaLimitSet x) :
     IsStationaryPoint G A b α p ψ x_hat := by
   have hp0 : 0 < p := by linarith
   obtain ⟨K, hstab⟩ := exists_isSupportStabilized hseq
@@ -801,26 +799,26 @@ theorem lemma_stationary_point {m n r : ℕ} (G : GroupPartition n r)
     hval_lim hν_zero
 
 /-- Existence of a stationary accumulation point of any `FITS³` sequence
-(boundedness + Lemma 4.4). -/
+(boundedness + Lemma 6). -/
 theorem exists_stationary_cluster_point {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α p : ℝ} (hα : 0 < α)
     (hp : 1 ≤ p) (ψ : ℝ → ℝ) (hψ : IsRegularizer ψ) {β : ℝ} (hβ : gramOpNorm A < β) (τ : ℝ)
     {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε < 1) {t : ℕ → ℝ} (ht0 : ∀ k, 0 ≤ t k)
     (ht_lt : ∀ k, t k < tBar A β ε) (ht_sup : ⨆ j, t j < tBar A β ε)
     {x : ℕ → EuclideanSpace ℝ (Fin n)} (hseq : IsFITS3Sequence G A b α p ψ β τ ε t x) :
-    ∃ x_hat ∈ TauCeti.omegaLimitSet x, IsStationaryPoint G A b α p ψ x_hat := by
+    ∃ x_hat ∈ PaperLib.Optimization.omegaLimitSet x, IsStationaryPoint G A b α p ψ x_hat := by
   have hbdd := isBounded_range_of_fits3 G A b hα hp ψ hψ hβ τ hε0 hε1 ht0 ht_lt hseq
   obtain ⟨x_hat, hx_hat⟩ := PaperLib.Optimization.nonempty_omegaLimitSet_of_isBounded hbdd
   exact ⟨x_hat, hx_hat, lemma_stationary_point G A b hα hp ψ hψ hβ τ hε0 hε1 ht0 ht_lt ht_sup
     hseq hx_hat⟩
 
-end Lemma4_4
+end Lemma6
 
-/-! ### 3. Global Convergence (Theorem 4.1) and Remark 4.2 Corollaries -/
+/-! ### 3. Global Convergence (Theorem 2) and Remark 4 Corollaries -/
 
-section Theorem4_1
+section Theorem2
 
-/-- Theorem 4.1 (`\label{thm-global-convergence}`, `FITS3-group.tex`, lines 1668–1674), Hilbert
+/-- Theorem 2 (`FITS3-group.tex`, lines 1668–1674), Hilbert
 `L²`-product KL formulation: if `lyapunovHWithLp` is a KL function, `β > ‖Aᵀ A‖₂`, and
 `sup_k t_k < tBar A β ε`, then `{x^k}` has finite length `∑_k ‖x^k - x^{k-1}‖₂ < ∞` and converges
 globally to a stationary point `x⋆` of `ℰ`. -/
@@ -898,7 +896,7 @@ theorem thm_global_convergence_withLp {m n r : ℕ} (G : GroupPartition n r)
     simpa only [Nat.add_sub_cancel] using hsumm_succ
   exact ⟨⟨x_star, hx_lim, hstat⟩, hsumm⟩
 
-/-- Theorem 4.1 (`\label{thm-global-convergence}`, `FITS3-group.tex`, lines 1668–1674):
+/-- Theorem 2 (`FITS3-group.tex`, lines 1668–1674):
 if `lyapunovH` is a Kurdyka–Łojasiewicz function on `ℝⁿ × ℝⁿ`, `β > ‖Aᵀ A‖₂`, and
 `sup_k t_k < tBar A β ε`, then every `FITS³` sequence `{x^k}` converges globally to a stationary
 point of `ℰ` with finite length `∑_{k=0}^∞ ‖x^k - x^{k-1}‖₂ < ∞`. -/
@@ -924,7 +922,7 @@ theorem thm_global_convergence {m n r : ℕ} (G : GroupPartition n r)
     exact isSubdiffKLFun_withLp_iff.mpr hkl
   exact thm_global_convergence_withLp G A b hα hp ψ hψ hβ τ hε0 hε1 ht0 ht_lt ht_sup hkl_lp hseq
 
-/-- Remark 4.2 (`FITS3-group.tex`, lines 1775–1781): whenever `ℰ` is semialgebraic, `ℋ` is
+/-- Remark 4 (`FITS3-group.tex`, lines 1775–1781): whenever `ℰ` is semialgebraic, `ℋ` is
 automatically a KL function, so every `FITS³` sequence converges globally to a stationary point of
 `ℰ` with finite length. -/
 theorem thm_global_convergence_of_isSemialgebraicEReal {m n r : ℕ} (G : GroupPartition n r)
@@ -942,7 +940,7 @@ theorem thm_global_convergence_of_isSemialgebraicEReal {m n r : ℕ} (G : GroupP
     (isSubdiffKLFun_lyapunovH_of_isSemialgebraicEReal_objective hsa β ε) hseq
 
 /-- Unconditional global convergence for rational-exponent `ℓ₂`–`ℓ_{p, q}` models
-(`1 ≤ p_den ≤ p_num`, `0 < q_num < q_den`) combining Theorem 4.1 with Remark 4.2. -/
+(`1 ≤ p_den ≤ p_num`, `0 < q_num < q_den`) combining Theorem 2 with Remark 4. -/
 theorem thm_global_convergence_rat_rpow {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α : ℝ} (hα : 0 < α)
     {p_num p_den q_num q_den : ℕ} (hp_den : 1 ≤ p_den) (hp_le : p_den ≤ p_num)
@@ -965,7 +963,7 @@ theorem thm_global_convergence_rat_rpow {m n r : ℕ} (G : GroupPartition n r)
 
 /-- Unconditional global convergence of the exact closed-form `p = 1` `FITS³` sequence
 `fits3ExactSeqL1` for any rational `q = q_num / q_den ∈ (0, 1)` and extrapolation sequence
-`sup_k t_k < 1` (Remark 4.1 + Theorem 4.1 + Remark 4.2). -/
+`sup_k t_k < 1` (Remark 3 + Theorem 2 + Remark 4). -/
 theorem thm_global_convergence_exactSeqL1_rat_rpow {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α : ℝ} (hα : 0 < α)
     {q_num q_den : ℕ} (hq_pos : 0 < q_num) (hq_lt : q_num < q_den)
@@ -991,7 +989,7 @@ theorem thm_global_convergence_exactSeqL1_rat_rpow {m n r : ℕ} (G : GroupParti
 
 /-- Unconditional global convergence of the exact closed-form `p = 2` `FITS³` sequence
 `fits3ExactSeqL2` for any rational `q = q_num / q_den ∈ (0, 1)` and extrapolation sequence
-`sup_k t_k < 1` (Remark 4.1 + Theorem 4.1 + Remark 4.2). -/
+`sup_k t_k < 1` (Remark 3 + Theorem 2 + Remark 4). -/
 theorem thm_global_convergence_exactSeqL2_rat_rpow {m n r : ℕ} (G : GroupPartition n r)
     (A : Matrix (Fin m) (Fin n) ℝ) (b : EuclideanSpace ℝ (Fin m)) {α : ℝ} (hα : 0 < α)
     {q_num q_den : ℕ} (hq_pos : 0 < q_num) (hq_lt : q_num < q_den)
@@ -1018,7 +1016,7 @@ theorem thm_global_convergence_exactSeqL2_rat_rpow {m n r : ℕ} (G : GroupParti
 /-! ### 4. Joint Non-Vacuity Witness on a Non-Degenerate Group-Sparse Domain Instance -/
 
 /-- Non-degenerate intended-domain witness verifying joint satisfiability of all hypotheses of
-Theorem 4.1 (`thm_global_convergence`): `m = 2 < n = 4`, `r = 2` non-singleton groups of size `2`,
+Theorem 2 (`thm_global_convergence`): `m = 2 < n = 4`, `r = 2` non-singleton groups of size `2`,
 nonzero sensing matrix `A`, nonzero observation `b`, `p = 2`, `ψ(t) = √t`, `α = 1`, `β > ‖Aᵀ A‖₂`,
 strictly positive extrapolation `t_k = 1/2`, and a concrete recursively generated `FITS³` sequence
 `fits3ExactSeqL2` starting at a nonzero `x₀`. -/
@@ -1075,6 +1073,6 @@ theorem exists_nontrivial_fits3_global_convergence_witness :
     by norm_num, fun _ ↦ ⟨by norm_num, by rw [htbar]; norm_num⟩, htsup, hreg, hkl, hseq,
     hconv.1, hconv.2⟩
 
-end Theorem4_1
+end Theorem2
 
 end Papers.arxiv_2501_04491

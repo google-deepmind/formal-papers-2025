@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Hammerl, Ravi Seshadri, Thomas
    Kjær Rasmussen, Otto Anker Nielsen, "Travel Time Reliability in Stochastic Kinematic Flow
-   Models", arXiv:2502.17359 (v1), https://arxiv.org/abs/2502.17359v1. Original paper copyright
+   Models", arXiv:2502.17359 (v2), https://arxiv.org/abs/2502.17359v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -35,8 +35,8 @@ import Mathlib.Topology.Homeomorph.Lemmas
 This module formalizes positive proofs of Lemma 3.21 and
 Lemma 3.22 from Alexander Hammerl, Ravi Seshadri, Thomas Kjær
 Rasmussen, and Otto Anker Nielsen, *Travel Time Reliability in Stochastic Kinematic Wave Models*
-(`Reliability_KinematicFlow.tex:749-760`), under the paper's standing assumptions of a strictly
-concave fundamental diagram `Q`, aggressive driving (`v''(k) ≤ 0` on `(0, k_crit)`), positive
+(`Reliability_KinematicFlow.tex:749-760`), under the paper's standing assumptions of a concave
+fundamental diagram `Q`, aggressive driving (`v''(k) ≤ 0` on `(0, k_crit)`), positive
 baseline flow `q_b > 0`, and the physical travel-time lower bound `τ ≥ k'(0) = 1 / v₀`
 (`Reliability_KinematicFlow.tex:144`).
 
@@ -344,33 +344,13 @@ theorem lemma_3_21_lambda_incr_pre_of_aggressive
 
 private theorem avgSpeed_pos_of_mem_Ioo (D : FundamentalDiagramData)
     {x : ℝ} (hx : x ∈ Set.Ioo 0 D.kCrit) : 0 < D.avgSpeed x := by
-  have hx_full : x ∈ Set.Ioo 0 D.kj := ⟨hx.1, hx.2.trans D.hk.fluxMaximizer_mem_Ioo.2⟩
+  have hx_full : x ∈ Set.Ioo 0 D.kj := ⟨hx.1, hx.2.trans D.kCrit_mem_Ioo.2⟩
   rw [FundamentalDiagramData.avgSpeed_def]
   exact div_pos (D.hk.pos_of_mem_Ioo hx_full) hx.1
 
-private theorem avgSpeed_strictAntiOn (D : FundamentalDiagramData) :
-    StrictAntiOn D.avgSpeed (Set.Ioo 0 D.kCrit) := by
-  intro x hx y hy hxy
-  have hkc_lt := D.hk.fluxMaximizer_mem_Ioo.2
-  have hy_full : y ∈ Set.Icc 0 D.kj := ⟨hy.1.le, (hy.2.trans hkc_lt).le⟩
-  have h0_mem : (0 : ℝ) ∈ Set.Icc 0 D.kj := ⟨le_rfl, D.hk.pos.le⟩
-  let t : ℝ := x / y
-  have ht_pos : 0 < t := div_pos hx.1 hy.1
-  have ht_lt : t < 1 := (div_lt_one hy.1).mpr hxy
-  have hcomb : (1 - t) • (0 : ℝ) + t • y = x := by
-    simp only [smul_eq_mul, mul_zero, zero_add, t]
-    exact div_mul_cancel₀ x hy.1.ne'
-  have hconc := D.hk.strictConcaveOn.2 h0_mem hy_full hy.1.ne (sub_pos.mpr ht_lt) ht_pos
-    (sub_add_cancel 1 t)
-  rw [hcomb, D.hk.map_zero, smul_eq_mul, smul_eq_mul, mul_zero, zero_add] at hconc
-  rw [FundamentalDiagramData.avgSpeed_def, FundamentalDiagramData.avgSpeed_def]
-  have hlt : D.q y * x < D.q x * y := by
-    have hmul : (t * D.q y) * y < D.q x * y := mul_lt_mul_of_pos_right hconc hy.1
-    have heq : (t * D.q y) * y = D.q y * x := by
-      dsimp only [t]
-      field_simp [hy.1.ne']
-    linarith
-  exact (div_lt_div_iff₀ hy.1 hx.1).mpr hlt
+private theorem avgSpeed_antitoneOn (D : FundamentalDiagramData) :
+    AntitoneOn D.avgSpeed (Set.Ioo 0 D.kCrit) :=
+  D.antitoneOn_avgSpeed.mono fun _ hx ↦ ⟨hx.1, hx.2.trans D.kCrit_mem_Ioo.2⟩
 
 private theorem avgSpeed_hasDerivAt (D : FundamentalDiagramData) (hagg : IsAggressiveDriving D)
     {x : ℝ} (hx : x ∈ Set.Ioo 0 D.kCrit) :
@@ -399,12 +379,12 @@ private theorem deriv_avgSpeed_hasDerivAt (D : FundamentalDiagramData)
 private theorem deriv_avgSpeed_nonpos (D : FundamentalDiagramData) (hagg : IsAggressiveDriving D)
     {x : ℝ} (hx : x ∈ Set.Ioo 0 D.kCrit) :
     deriv D.avgSpeed x ≤ 0 := by
-  have hanti := avgSpeed_strictAntiOn D
+  have hanti := avgSpeed_antitoneOn D
   have hle : ∀ᶠ y in 𝓝[>] x, slope D.avgSpeed x y ≤ 0 := by
     filter_upwards [Ioo_mem_nhdsGT hx.2] with y hy
     rw [slope_def_field]
     have hy_mem : y ∈ Set.Ioo 0 D.kCrit := ⟨hx.1.trans hy.1, hy.2⟩
-    have hnum : D.avgSpeed y - D.avgSpeed x ≤ 0 := sub_nonpos.mpr (hanti hx hy_mem hy.1).le
+    have hnum : D.avgSpeed y - D.avgSpeed x ≤ 0 := sub_nonpos.mpr (hanti hx hy_mem hy.1.le)
     exact div_nonpos_of_nonpos_of_nonneg hnum (sub_pos.mpr hy.1).le
   have htend : Tendsto (slope D.avgSpeed x) (𝓝[>] x) (𝓝 (deriv D.avgSpeed x)) :=
     (avgSpeed_hasDerivAt D hagg hx).tendsto_slope.mono_left
@@ -437,13 +417,13 @@ private theorem flux_deriv_pos (D : FundamentalDiagramData) (hagg : IsAggressive
     {x : ℝ} (hx : x ∈ Set.Ioo 0 D.kCrit) :
     0 < D.avgSpeed x + x * deriv D.avgSpeed x := by
   have hdrv := flux_hasDerivAt_formula D hagg hx
-  have hconc : ConcaveOn ℝ (Set.Icc 0 D.kj) D.q := D.hk.strictConcaveOn.concaveOn
-  have hkc_mem : D.kCrit ∈ Set.Icc 0 D.kj := D.hk.fluxMaximizer_mem_Icc
-  have hx_full : x ∈ Set.Icc 0 D.kj := ⟨hx.1.le, (hx.2.trans D.hk.fluxMaximizer_mem_Ioo.2).le⟩
+  have hconc : ConcaveOn ℝ (Set.Icc 0 D.kj) D.q := D.hk.concaveOn
+  have hkc_mem : D.kCrit ∈ Set.Icc 0 D.kj := D.kCrit_mem_Icc
+  have hx_full : x ∈ Set.Icc 0 D.kj := ⟨hx.1.le, (hx.2.trans D.kCrit_mem_Ioo.2).le⟩
   have hslope := hconc.slope_le_deriv hx_full hkc_mem hx.2 hdrv.differentiableAt
   rw [slope_def_field, hdrv.deriv] at hslope
   have hlt : D.q x < D.q D.kCrit :=
-    D.hk.strictMonoOn_left ⟨hx.1.le, hx.2.le⟩ ⟨D.hk.fluxMaximizer_mem_Ioo.1.le, le_rfl⟩ hx.2
+    D.strictMonoOn_freeFlow ⟨hx.1.le, hx.2.le⟩ ⟨D.kCrit_mem_Ioo.1.le, le_rfl⟩ hx.2
   have hpos : 0 < (D.q D.kCrit - D.q x) / (D.kCrit - x) :=
     div_pos (sub_pos.mpr hlt) (sub_pos.mpr hx.2)
   exact hpos.trans_le hslope
@@ -460,15 +440,15 @@ private theorem freeFlowDensity_continuousOn (D : FundamentalDiagramData) :
     ContinuousOn D.freeFlowDensity (Set.Ico 0 D.qMax) := by
   have : CompactSpace (Set.Icc (0 : ℝ) D.kCrit) :=
     isCompact_iff_compactSpace.mp isCompact_Icc
-  have hkc_mem := D.hk.fluxMaximizer_mem_Icc
+  have hkc_mem := D.kCrit_mem_Icc
   let e : Set.Icc (0 : ℝ) D.kCrit ≃ Set.Icc (0 : ℝ) D.qMax :=
     { toFun := fun x ↦
         ⟨D.q x.1,
           D.hk.nonneg_of_mem_Icc ⟨x.2.1, x.2.2.trans hkc_mem.2⟩,
-          D.hk.le_fluxMaximizer ⟨x.2.1, x.2.2.trans hkc_mem.2⟩⟩
-      invFun := fun q ↦ ⟨D.freeFlowDensity q.1, D.hk.freeFlowInv_mem_Icc q.2⟩
-      left_inv := fun x ↦ Subtype.ext (D.hk.freeFlowInv_apply x.2)
-      right_inv := fun q ↦ Subtype.ext (D.hk.apply_freeFlowInv q.2) }
+          D.le_qMax ⟨x.2.1, x.2.2.trans hkc_mem.2⟩⟩
+      invFun := fun q ↦ ⟨D.freeFlowDensity q.1, D.freeFlowDensity_mem_Icc q.2⟩
+      left_inv := fun x ↦ Subtype.ext (D.freeFlowDensity_apply x.2)
+      right_inv := fun q ↦ Subtype.ext (D.apply_freeFlowDensity q.2) }
   have hcont_e : Continuous e := by
     refine Continuous.subtype_mk ?_ _
     have hc : ContinuousOn D.q (Set.Icc 0 D.kCrit) :=
@@ -483,15 +463,13 @@ private theorem freeFlowDensity_mem_Ioo (D : FundamentalDiagramData) {q : ℝ}
     (hq : q ∈ Set.Ioo 0 D.qMax) :
     D.freeFlowDensity q ∈ Set.Ioo 0 D.kCrit := by
   have hq_icc : q ∈ Set.Icc 0 D.qMax := ⟨hq.1.le, hq.2.le⟩
-  have hk_icc := D.hk.freeFlowInv_mem_Icc hq_icc
-  have hqk := D.hk.apply_freeFlowInv hq_icc
+  have hk_icc := D.freeFlowDensity_mem_Icc hq_icc
+  have hqk := D.apply_freeFlowDensity hq_icc
   refine ⟨lt_of_le_of_ne hk_icc.1 ?_, lt_of_le_of_ne hk_icc.2 ?_⟩
   · intro h0
-    rw [FundamentalDiagramData.freeFlowDensity_def] at h0
     have h0' : q = 0 := by rw [← hqk, ← h0]; exact D.hk.map_zero
     linarith [hq.1]
   · intro hmax
-    rw [FundamentalDiagramData.freeFlowDensity_def] at hmax
     have hmax' : q = D.qMax := by rw [← hqk, hmax]; rfl
     linarith [hq.2]
 
@@ -501,7 +479,7 @@ private theorem freeFlowDensity_hasDerivAt (D : FundamentalDiagramData)
       (1 / (D.avgSpeed (D.freeFlowDensity q) +
         D.freeFlowDensity q * deriv D.avgSpeed (D.freeFlowDensity q))) q := by
   have hk_ioo := freeFlowDensity_mem_Ioo D hq
-  have hqk : D.q (D.freeFlowDensity q) = q := D.hk.apply_freeFlowInv ⟨hq.1.le, hq.2.le⟩
+  have hqk : D.q (D.freeFlowDensity q) = q := D.apply_freeFlowDensity ⟨hq.1.le, hq.2.le⟩
   have hq_drv := flux_hasDerivAt_formula D hagg hk_ioo
   have hq_cd : ContDiffAt ℝ 2 D.q (D.freeFlowDensity q) :=
     (flux_contDiffOn D hagg).contDiffAt (isOpen_Ioo.mem_nhds hk_ioo)
@@ -524,11 +502,11 @@ private theorem freeFlowDensity_hasDerivAt (D : FundamentalDiagramData)
     refine HasStrictFDerivAt.localInverse_unique
       (hf := hstrict.hasStrictFDerivAt_equiv hne) ?_
     exact Filter.eventually_of_mem (isOpen_Ioo.mem_nhds hk_ioo) fun x hx ↦
-      D.hk.freeFlowInv_apply ⟨hx.1.le, hx.2.le⟩
+      D.freeFlowDensity_apply ⟨hx.1.le, hx.2.le⟩
   rw [hqk] at hloc hev
   simpa only [one_div] using (hloc.hasDerivAt.congr_of_eventuallyEq hev)
 
-/-- Lemma 3.21 (`\label{lemma:lambda_incr_pre}`, `Reliability_KinematicFlow.tex:752-755`): under
+/-- Lemma 3.21 (`Reliability_KinematicFlow.tex:752-755`): under
 concavity of `Q`, aggressive driving (`v''(k) ≤ 0`), `q_b > 0`, and the physical travel-time lower
 bound `1 / v₀ ≤ τ`, the residual travel-time function `q ↦ Λ(q, τ)` is monotone increasing on
 `[0, q_max - q_b)`. -/
@@ -550,13 +528,13 @@ theorem lemma_3_21_lambda_incr_pre (D : FundamentalDiagramData) {v₀ qb tau : �
     (fun q hq ↦ by
       have hk_ioo := freeFlowDensity_mem_Ioo D hq
       rw [FundamentalDiagramData.avgSpeed_def, mul_div_cancel₀ _ hk_ioo.1.ne']
-      exact D.hk.apply_freeFlowInv ⟨hq.1.le, hq.2.le⟩)
+      exact D.apply_freeFlowDensity ⟨hq.1.le, hq.2.le⟩)
     (fun q hq ↦ by
       have hd := freeFlowDensity_hasDerivAt D hagg hq
       exact hd.congr_deriv hd.deriv.symm)
     (fun q hq ↦ (freeFlowDensity_hasDerivAt D hagg hq).deriv)
 
-/-- Lemma 3.22 (`\label{lemma:lambda_incr}`, `Reliability_KinematicFlow.tex:757-760`): under
+/-- Lemma 3.22 (`Reliability_KinematicFlow.tex:757-760`): under
 concavity of `Q`, aggressive driving (`v''(k) ≤ 0`), `q_b > 0`, and the physical free-flow travel
 time lower bound `1 / v₀ ≤ τ_A`, the residual travel-time function `Λ(q, τ)` is jointly monotone
 in `(q, τ)` for `0 ≤ q_A ≤ q_B` with `q_B + q_b < q_max` and `τ_A ≤ τ_B`. -/
@@ -582,7 +560,8 @@ theorem lemma_3_22_greenshields_witness :
     let D : FundamentalDiagramData :=
       { kj := 1
         q := TrafficNetwork.greenshieldsFlux 1 1
-        hk := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
+        hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux
+          (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)
         l := 1
         hl := zero_lt_one
         qbn := 1 / 4
@@ -603,9 +582,10 @@ theorem lemma_3_22_greenshields_witness :
         denormResidual D.freeFlowDensity (deriv D.freeFlowDensity) (27 / 784) (10 / 49) (3 / 2) :=
   by
   intro D
-  have hkCrit : D.kCrit = 1 / 2 := by
-    simp [FundamentalDiagramData.kCrit_def, D,
-      TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one]
+  have hkCrit : D.kCrit = 1 / 2 :=
+    (D.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   have hqMax : D.qMax = 1 / 4 := by
     rw [FundamentalDiagramData.qMax_def, hkCrit]
     simp [D, TrafficNetwork.greenshieldsFlux_apply]
@@ -637,7 +617,7 @@ theorem lemma_3_22_greenshields_witness :
       D.freeFlowDensity q = k := by
     intro q k hk0 hk1 hqk
     have hk_mem : k ∈ Set.Icc 0 D.kCrit := ⟨hk0, by linarith⟩
-    have happ := D.hk.freeFlowInv_apply hk_mem
+    have happ := D.freeFlowDensity_apply hk_mem
     have hqk' : D.q k = q := by
       simp only [D, TrafficNetwork.greenshieldsFlux_apply]
       linarith

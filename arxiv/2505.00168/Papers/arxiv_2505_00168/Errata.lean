@@ -207,27 +207,58 @@ theorem counterexample_literalPrintedAlgebraicEst :
 denominator. -/
 noncomputable def literalPrintedPsiFinal
     (β : ℝ) (z_ref : PlanarFlatTrajectory) (w : BrunovskyControl) (t : ℝ) : ℝ :=
-  Real.arctan ((w.w_y t + β * z_ref.dx t) / (w.w_x t + β * z_ref.dy t))
+  Real.arctan ((w.wy t + β * z_ref.dx t) / (w.wx t + β * z_ref.dy t))
+
+/-- Definitional equality for `literalPrintedPsiFinal`. -/
+theorem literalPrintedPsiFinal_def :
+    literalPrintedPsiFinal = fun β z_ref w t ↦
+      Real.arctan ((w.wy t + β * z_ref.dx t) / (w.wx t + β * z_ref.dy t)) := by
+  rfl
+
+/-- Evaluation formula for `literalPrintedPsiFinal`. -/
+@[simp]
+theorem literalPrintedPsiFinal_apply
+    (β : ℝ) (z_ref : PlanarFlatTrajectory) (w : BrunovskyControl) (t : ℝ) :
+    literalPrintedPsiFinal β z_ref w t =
+      Real.arctan ((w.wy t + β * z_ref.dx t) / (w.wx t + β * z_ref.dy t)) := by rfl
 
 /-- Literal printed surge force from `eq:reconstruct_final` (line 608 of
 `2025-ifac-flat-mfc-usv.tex`), with `\dot{x}^*` paired with `w_x` and `\dot{y}^*` paired with
 `w_y` (matching `eq:reconstruct`, inconsistent with line 607). -/
 noncomputable def literalPrintedFuFinal
     (β : ℝ) (z_ref : PlanarFlatTrajectory) (w : BrunovskyControl) (ψ : ℝ → ℝ) (t : ℝ) : ℝ :=
-  (w.w_x t + β * z_ref.dx t) * Real.cos (ψ t) + (w.w_y t + β * z_ref.dy t) * Real.sin (ψ t)
+  (w.wx t + β * z_ref.dx t) * Real.cos (ψ t) + (w.wy t + β * z_ref.dy t) * Real.sin (ψ t)
+
+/-- Definitional equality for `literalPrintedFuFinal`. -/
+theorem literalPrintedFuFinal_def :
+    literalPrintedFuFinal = fun β z_ref w ψ t ↦
+      (w.wx t + β * z_ref.dx t) * Real.cos (ψ t) +
+        (w.wy t + β * z_ref.dy t) * Real.sin (ψ t) := by
+  rfl
+
+/-- Evaluation formula for `literalPrintedFuFinal`. -/
+@[simp]
+theorem literalPrintedFuFinal_apply
+    (β : ℝ) (z_ref : PlanarFlatTrajectory) (w : BrunovskyControl) (ψ : ℝ → ℝ) (t : ℝ) :
+    literalPrintedFuFinal β z_ref w ψ t =
+      (w.wx t + β * z_ref.dx t) * Real.cos (ψ t) +
+        (w.wy t + β * z_ref.dy t) * Real.sin (ψ t) := by rfl
 
 /-- Counterexample for `eq:reconstruct_final` (lines 607–608): for the hovercraft benchmark
 damping `β = 10`, constant diagonal reference velocity `(\dot{x}^*, \dot{y}^*) = (2, 1)`, and
 nominal acceleration `(w_x, w_y) = (0, 0)`, the literal printed angle `\psi` of line 607 has
-`F_u \sin \psi - \beta \dot{y}^* = 20 \cdot (2 / \sqrt{5}) - 10 ≠ 0 = w_y` and fails to invert the
-Brunovský input map, whereas the repaired heading formula yields exact inversion. -/
+`F_u = 40 / \sqrt{5}` and
+`F_u \sin \psi - \beta \dot{y}^* = (40 / \sqrt{5}) \cdot (2 / \sqrt{5}) - 10 = 6 ≠ 0 = w_y`
+and fails to invert the Brunovský input map, whereas the repaired heading formula yields exact
+inversion. -/
 theorem counterexample_literalPrintedPsiFinal :
     ∃ (z_ref : PlanarFlatTrajectory) (w : BrunovskyControl) (t : ℝ),
       z_ref.IsC2 ∧
-      0 < w.w_x t + 10 * z_ref.dx t ∧
+      0 < w.wx t + 10 * z_ref.dx t ∧
+      0 < w.wx t + 10 * z_ref.dy t ∧
       let ψ_lit := literalPrintedPsiFinal 10 z_ref w
       let Fu_lit := literalPrintedFuFinal 10 z_ref w ψ_lit
-      Fu_lit t * Real.sin (ψ_lit t) - 10 * z_ref.dy t ≠ w.w_y t := by
+      Fu_lit t * Real.sin (ψ_lit t) - 10 * z_ref.dy t ≠ w.wy t := by
   let z_ref : PlanarFlatTrajectory :=
     { x := fun t ↦ 2 * t
       dx := fun _ ↦ 2
@@ -235,8 +266,8 @@ theorem counterexample_literalPrintedPsiFinal :
       y := fun t ↦ t
       dy := fun _ ↦ 1
       ddy := fun _ ↦ 0 }
-  let w : BrunovskyControl := { w_x := fun _ ↦ 0, w_y := fun _ ↦ 0 }
-  refine ⟨z_ref, w, 0, ?_, ?_, ?_⟩
+  let w : BrunovskyControl := { wx := fun _ ↦ 0, wy := fun _ ↦ 0 }
+  refine ⟨z_ref, w, 0, ?_, ?_, ?_, ?_⟩
   · rw [PlanarFlatTrajectory.isC2_iff]
     intro t
     refine ⟨?_, ?_, ?_, ?_⟩
@@ -244,6 +275,7 @@ theorem counterexample_literalPrintedPsiFinal :
     · simpa [z_ref] using hasDerivAt_const t (2 : ℝ)
     · exact hasDerivAt_id t
     · simpa [z_ref] using hasDerivAt_const t (1 : ℝ)
+  · norm_num [z_ref, w]
   · norm_num [z_ref, w]
   · dsimp only [literalPrintedPsiFinal, literalPrintedFuFinal, z_ref, w]
     norm_num
@@ -282,13 +314,13 @@ theorem counterexample_ipd_sign_mismatch :
       Fhat = (fun _ ↦ 5) ∧
       e = (fun _ ↦ 0) ∧
       de = (fun _ ↦ 0) ∧
-      (∀ t : ℝ, w_printed t = z_ref.ddx t + g.K_d * de t + g.K_p * e t - Fhat t) ∧
+      (∀ t : ℝ, w_printed t = z_ref.ddx t + g.kd * de t + g.kp * e t - Fhat t) ∧
       ¬ Dynamics.IsSecondOrderUltraLocal F 1 (fun t ↦ z_ref.ddx t - w_printed t) e de ∧
       Dynamics.IsSecondOrderUltraLocal F 1
         (fun t ↦ z_ref.ddx t -
           (heolBrunovskyControl g z_ref e de (fun _ ↦ 0) (fun _ ↦ 0) Fhat
-            (fun _ ↦ 0)).w_x t) e de := by
-  let g : IPDGains := { K_p := 1, K_d := 2 }
+            (fun _ ↦ 0)).wx t) e de := by
+  let g : IPDGains := { kp := 1, kd := 2 }
   let z_ref : PlanarFlatTrajectory :=
     { x := fun _ ↦ 0, dx := fun _ ↦ 0, ddx := fun _ ↦ 0
       y := fun _ ↦ 0, dy := fun _ ↦ 0, ddy := fun _ ↦ 0 }
@@ -296,7 +328,7 @@ theorem counterexample_ipd_sign_mismatch :
   let de : ℝ → ℝ := fun _ ↦ 0
   let F : ℝ → ℝ := fun _ ↦ 5
   let Fhat : ℝ → ℝ := fun _ ↦ 5
-  let w_printed : ℝ → ℝ := fun t ↦ z_ref.ddx t + g.K_d * de t + g.K_p * e t - Fhat t
+  let w_printed : ℝ → ℝ := fun t ↦ z_ref.ddx t + g.kd * de t + g.kp * e t - Fhat t
   have hg : g.IsHurwitz := (IPDGains.isHurwitz_iff_pos g).mpr ⟨by norm_num [g], by norm_num [g]⟩
   have hz : z_ref.IsC2 := by
     rw [PlanarFlatTrajectory.isC2_iff]

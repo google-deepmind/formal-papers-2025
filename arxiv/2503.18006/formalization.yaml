@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2503.18006"
     source_category: "arxiv"
     arxiv: "2503.18006"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     updated_date: "2026-01-15"
     doi: "10.1109/CDC57313.2025.11312233"
     venue: "2025 IEEE 64th Conference on Decision and Control (CDC), pp. 7507-7512"

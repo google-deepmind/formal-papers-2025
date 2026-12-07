@@ -20,7 +20,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 # Label-Agnostic Bernoulli Coarsening, Mixed Derivative, and MLR Property
 
 This module formalizes the first part of Appendix B.3 ("Label Agnostic Bernoulli",
-`\label{eq:agnostic.bernoulli}`) of Grünwald and Koolen (`arXiv:2502.04208v1`) in Lean with
+`\label{eq:agnostic.bernoulli}`) of Grünwald and Koolen (`arXiv:2502.04208v2`) in Lean with
 standard axioms:
 
 1. **Label-flip coarsening and sufficient statistic**: `agnosticObs`, `agnosticPrefixObs`,
@@ -64,7 +64,7 @@ standard axioms:
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`, Appendix B.3, Eq. (13)):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`, Appendix B.3, Eq. (13)):
 
 - Coarsening `U_i = 1_{Y_i = Y_1}`, majority count `T_n = max {∑ U_i, n - ∑ U_i}`, and joint PMF
   `f_θ(u^n)`: `agnosticObs`, `agnosticMajCount`, `agnosticJointPMF`, `sum_agnosticJointPMF_eq_one`.
@@ -446,7 +446,7 @@ private lemma hasDerivAt_odds {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) :
   field_simp [h2.ne']; ring
 
 /-- Exact mixed partial derivative `(d/dθ)(d/dt) log f_θ(t)` from Appendix B.3 of
-`arXiv:2502.04208v1`, expressed in terms of `φ = θ / (1 - θ)`. -/
+`arXiv:2502.04208v2`, expressed in terms of `φ = θ / (1 - θ)`. -/
 theorem hasDerivAt_deriv_log_agnosticStatPMF_theta (m : ℕ) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1)
     (t : ℝ) :
     HasDerivAt (fun θ' ↦ deriv (fun t' ↦ Real.log (agnosticStatPMF m θ' t')) t)
@@ -469,7 +469,7 @@ theorem hasDerivAt_deriv_log_agnosticStatPMF_theta (m : ℕ) {θ : ℝ} (hθ : �
   refine ((hasDerivAt_phi_log_ratio s (θ / (1 - θ)) hφ).comp θ (hasDerivAt_odds hθ)).congr_deriv ?_
   dsimp only [s]; ring
 
-/-- Exact `deriv` identity for `(d/dθ)(d/dt) log f_θ(t)` in Appendix B.3 of `arXiv:2502.04208v1`.
+/-- Exact `deriv` identity for `(d/dθ)(d/dt) log f_θ(t)` in Appendix B.3 of `arXiv:2502.04208v2`.
 -/
 theorem deriv_theta_deriv_t_log_agnosticStatPMF (m : ℕ) {θ : ℝ} (hθ : θ ∈ Ioo (0 : ℝ) 1) (t : ℝ) :
     deriv (fun θ' ↦ deriv (fun t' ↦ Real.log (agnosticStatPMF m θ' t')) t) θ =

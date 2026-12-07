@@ -22,13 +22,13 @@ import Mathlib.Tactic.Ring
 /-!
 # Iterated Contraction and Fixed Point for Variable-Scaling Hölderian RB Operators
 
-Completes the formalization of Section 4 (`\label{sec4}`, Theorem 4.1 `\label{Thml}`,
+Completes the formalization of Section 4 (Theorem 4.1,
 lines 533–581) of Bhat, Khan, and Mursaleen (`arXiv:2505.06229v2`) on top of
 `HolderVarRBOp.lean`, establishing $k$-level cylinder representations for iterates $T^{[k]}$
 (`holderVarRBOpIter`), supremum and Hölder seminorm contraction bounds for $T^{[k]}$, and
 existence and uniqueness of the fixed point $f_n^\alpha \in \mathcal{H}^{0,\mu}_{f(p_0), f(p_N)}$
 for all variable scaling functions $\alpha_i \in \mathcal{H}^{0,\mu}$ satisfying
-$\max_i (\|\alpha_i\|_\infty / a_i^\mu) < 1$ (Eq. (`\ref{scale}`), line 543).
+$\max_i (\|\alpha_i\|_\infty / a_i^\mu) < 1$ (Eq. (26), line 543).
 
 ## Main declarations
 
@@ -39,6 +39,8 @@ $\max_i (\|\alpha_i\|_\infty / a_i^\mu) < 1$ (Eq. (`\ref{scale}`), line 543).
 - `Papers.arxiv_2505_06229.norm_toBoundedContinuousFunction_varRBOpIter_sub_le`,
   `Papers.arxiv_2505_06229.holderPaperSeminorm_varRBOpIter_sub_le`.
 - `Papers.arxiv_2505_06229.existsUnique_holderNNAlphaFractal_fixedPoint`,
+  `Papers.arxiv_2505_06229.existsUnique_holderNNAlphaFractal_functionalEq`,
+  `Papers.arxiv_2505_06229.counterexample_theorem4_1_unrestricted_rbOp_discontinuous`,
   `Papers.arxiv_2505_06229.holderNNAlphaFractal`,
   `Papers.arxiv_2505_06229.holderNNAlphaFractal_mem_endpointInterpSpace`,
   `Papers.arxiv_2505_06229.holderNNAlphaFractal_fixedPoint`,
@@ -47,21 +49,27 @@ $\max_i (\|\alpha_i\|_\infty / a_i^\mu) < 1$ (Eq. (`\ref{scale}`), line 543).
 ## Source correspondence
 
 - `AA_AK_MI_Fractal_2026.tex` (`arXiv:2505.06229v2`, Section 4):
-  - Theorem 4.1 (`\label{Thml}`, lines 533–581; Eq. (`\ref{scale}`) line 543, iterated
+  - Theorem 4.1 (lines 533–581; Eq. (26) line 543, iterated
     contraction & fixed point):
     `Papers.arxiv_2505_06229.norm_toBoundedContinuousFunction_varRBOpIter_sub_le`,
     `Papers.arxiv_2505_06229.holderPaperSeminorm_varRBOpIter_sub_le`,
     `Papers.arxiv_2505_06229.existsUnique_holderNNAlphaFractal_fixedPoint`,
+    `Papers.arxiv_2505_06229.existsUnique_holderNNAlphaFractal_functionalEq`,
+    `Papers.arxiv_2505_06229.counterexample_theorem4_1_unrestricted_rbOp_discontinuous`,
     `Papers.arxiv_2505_06229.holderNNAlphaFractal`.
 
 ## Formalization Notes
 
-- Whenever $M = \max_i (\|\alpha_i\|_\infty / a_i^\mu) < 1$ (Eq. (`\ref{scale}`), line 543),
+- Whenever $M = \max_i (\|\alpha_i\|_\infty / a_i^\mu) < 1$ (Eq. (26), line 543),
   choosing $m \ge 1$ with $2 M^m < 1/2$ makes $T^{[m]}$ a strict contraction in the equivalent
   weighted norm $\max\{\|\phi\|_\infty, w |\phi|_\mu\}$, establishing existence and uniqueness of
   $f_n^\alpha \in \mathcal{H}^{0,\mu}_{f(p_0), f(p_N)}$ for all variable scaling functions
   $\alpha_i \in \mathcal{H}^{0,\mu}$ with $M < 1$ (without smallness restrictions on
-  $|\alpha_i|_\mu$). See `Papers/arxiv_2505_06229/README.md` and `Counterexamples.lean`.
+  $|\alpha_i|_\mu$). Moreover, `existsUnique_holderNNAlphaFractal_functionalEq` establishes
+  existence and uniqueness over the full unrestricted space $\mathcal{H}^{0,\mu}$, while
+  `counterexample_theorem4_1_unrestricted_rbOp_discontinuous` shows that restricting the domain of
+  $T$ to $\mathcal{H}^{0,\mu}_{f(p_0), f(p_N)}$ is necessary for continuity of $T\phi$ across
+  interior nodes. See `Papers/arxiv_2505_06229/README.md` and `Counterexamples.lean`.
 -/
 
 public section
@@ -1000,6 +1008,222 @@ theorem holderNNAlphaFractal_eq_of_mem {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : �
             ⟨fifSubInvMap p i x.1, fifSubInvMap_mem_Icc hp i hx⟩) := by
   conv_lhs => rw [← holderNNAlphaFractal_fixedPoint hσ hσ_holder hμ0 hμ1 hp α hα hn f]
   exact holderVarRBOp_apply_of_mem hσ hσ_holder hμ0 hp α hn f _ _ hx
+
+/-- Unrestricted full-space uniqueness and existence for Theorem 4.1: over the entire
+Hölder space $\mathcal{H}^{0,\mu}([p_0, p_N])$ (with no `holderEndpointInterpSpace` hypothesis),
+there exists a unique $\varphi \in \mathcal{H}^{0,\mu}([p_0, p_N])$ satisfying the variable-scaling
+Read–Bajraktarević functional equation on all subintervals $[p_i, p_{i+1}]$. Any such $\varphi$
+automatically interpolates $f$ at $p_0$ and $p_N$ because $|\alpha_0(p_0)| < 1$ and
+$|\alpha_{N-1}(p_N)| < 1$. -/
+theorem existsUnique_holderNNAlphaFractal_functionalEq {m : ℝ} {σ : ℝ → ℝ} {Kσ μ : ℝ≥0}
+    (hσ : InSigmoidalClass m σ) (hσ_holder : HolderWith Kσ μ σ) (hμ0 : 0 < μ) (hμ1 : μ ≤ 1)
+    {N : ℕ} [NeZero N] {p : Fin (N + 1) → ℝ} (hp : StrictMono p)
+    (α : Fin N → TauCeti.HolderSpace μ (Set.Icc (p 0) (p (Fin.last N))) ℝ)
+    (hα : holderVarScaleSupBound μ p α < 1)
+    {n : ℕ} (hn : 0 < n)
+    (f : TauCeti.HolderSpace μ (Set.Icc (p 0) (p (Fin.last N))) ℝ) :
+    ∃! φ : TauCeti.HolderSpace μ (Set.Icc (p 0) (p (Fin.last N))) ℝ,
+      ∀ (i : Fin N) (x : Set.Icc (p 0) (p (Fin.last N))),
+        ∀ hx : x.1 ∈ Set.Icc (p i.castSucc) (p i.succ),
+          φ x = f x + α i ⟨fifSubInvMap p i x.1, fifSubInvMap_mem_Icc hp i hx⟩ *
+            (φ ⟨fifSubInvMap p i x.1, fifSubInvMap_mem_Icc hp i hx⟩ -
+              nnInterpHolder (m := m) hσ_holder hμ0
+                (hp (Fin.lt_def.mpr (NeZero.pos N))) n f
+                ⟨fifSubInvMap p i x.1, fifSubInvMap_mem_Icc hp i hx⟩) := by
+  have hab : p 0 < p (Fin.last N) := hp (Fin.lt_def.mpr (NeZero.pos N))
+  refine ⟨holderNNAlphaFractal hσ hσ_holder hμ0 hμ1 hp α hα hn f,
+    fun i x hx ↦ holderNNAlphaFractal_eq_of_mem hσ hσ_holder hμ0 hμ1 hp α hα hn f hx, ?_⟩
+  intro φ hφ_eq
+  have ha : p 0 ∈ Set.Icc (p 0) (p (Fin.last N)) := left_mem_Icc.mpr hab.le
+  have hb : p (Fin.last N) ∈ Set.Icc (p 0) (p (Fin.last N)) := right_mem_Icc.mpr hab.le
+  have hφ_left : φ ⟨p 0, ha⟩ = f ⟨p 0, ha⟩ := by
+    let i0 : Fin N := ⟨0, NeZero.pos N⟩
+    have hi0_cast : p i0.castSucc = p 0 := rfl
+    have hmem0 : p 0 ∈ Set.Icc (p i0.castSucc) (p i0.succ) := by
+      rw [hi0_cast]
+      exact ⟨le_rfl, (hp i0.castSucc_lt_succ).le⟩
+    have hinv0 : (⟨fifSubInvMap p i0 (p 0), fifSubInvMap_mem_Icc hp i0 hmem0⟩ :
+        Set.Icc (p 0) (p (Fin.last N))) = ⟨p 0, ha⟩ := by
+      ext
+      simpa [hi0_cast] using fifSubInvMap_castSucc p i0
+    have hnn0 : nnInterpHolder (m := m) hσ_holder hμ0 hab n f ⟨p 0, ha⟩ = f ⟨p 0, ha⟩ := by
+      rw [nnInterpHolder_apply, nnInterpMap_left hσ (hσ_holder.continuous hμ0) hab hn]
+      exact TauCeti.HolderSpace.toBoundedContinuousFunction_apply f ⟨p 0, ha⟩
+    have heq := hφ_eq i0 ⟨p 0, ha⟩ hmem0
+    rw [hinv0, hnn0] at heq
+    have hα0_lt : |α i0 ⟨p 0, ha⟩| < 1 := by
+      have h1 : |α i0 ⟨p 0, ha⟩| ≤ ‖(α i0).toBoundedContinuousFunction‖ := by
+        rw [← TauCeti.HolderSpace.toBoundedContinuousFunction_apply, ← Real.norm_eq_abs]
+        exact (α i0).toBoundedContinuousFunction.norm_coe_le_norm _
+      exact (h1.trans (norm_alpha_le_holderVarScaleSupBound μ hp α i0)).trans_lt hα
+    have hne : 1 - α i0 ⟨p 0, ha⟩ ≠ 0 := by linarith [(abs_lt.mp hα0_lt).2]
+    have hprod : (1 - α i0 ⟨p 0, ha⟩) * (φ ⟨p 0, ha⟩ - f ⟨p 0, ha⟩) = 0 := by linarith
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_left hne)
+  have hφ_right : φ ⟨p (Fin.last N), hb⟩ = f ⟨p (Fin.last N), hb⟩ := by
+    let iN : Fin N := ⟨N - 1, Nat.sub_lt (NeZero.pos N) Nat.zero_lt_one⟩
+    have hiN_succ : iN.succ = Fin.last N := Fin.ext (Nat.sub_add_cancel (NeZero.pos N))
+    have hmemN : p (Fin.last N) ∈ Set.Icc (p iN.castSucc) (p iN.succ) := by
+      rw [hiN_succ]
+      exact ⟨(hp iN.castSucc_lt_succ).le.trans_eq (congrArg p hiN_succ), le_rfl⟩
+    have hinvN : (⟨fifSubInvMap p iN (p (Fin.last N)), fifSubInvMap_mem_Icc hp iN hmemN⟩ :
+        Set.Icc (p 0) (p (Fin.last N))) = ⟨p (Fin.last N), hb⟩ := by
+      refine Subtype.ext ?_
+      have harg : p (Fin.last N) = fifSubMap p iN (p (Fin.last N)) :=
+        (congrArg p hiN_succ).symm.trans (fifSubMap_last hp iN).symm
+      calc
+        fifSubInvMap p iN (p (Fin.last N)) =
+            fifSubInvMap p iN (fifSubMap p iN (p (Fin.last N))) := congrArg _ harg
+        _ = p (Fin.last N) := fifSubInvMap_fifSubMap hp iN (p (Fin.last N))
+    have hnnN : nnInterpHolder (m := m) hσ_holder hμ0 hab n f ⟨p (Fin.last N), hb⟩ =
+        f ⟨p (Fin.last N), hb⟩ := by
+      rw [nnInterpHolder_apply, nnInterpMap_right hσ (hσ_holder.continuous hμ0) hab hn]
+      exact TauCeti.HolderSpace.toBoundedContinuousFunction_apply f ⟨p (Fin.last N), hb⟩
+    have heq := hφ_eq iN ⟨p (Fin.last N), hb⟩ hmemN
+    rw [hinvN, hnnN] at heq
+    have hαN_lt : |α iN ⟨p (Fin.last N), hb⟩| < 1 := by
+      have h1 : |α iN ⟨p (Fin.last N), hb⟩| ≤ ‖(α iN).toBoundedContinuousFunction‖ := by
+        rw [← TauCeti.HolderSpace.toBoundedContinuousFunction_apply, ← Real.norm_eq_abs]
+        exact (α iN).toBoundedContinuousFunction.norm_coe_le_norm _
+      exact (h1.trans (norm_alpha_le_holderVarScaleSupBound μ hp α iN)).trans_lt hα
+    have hne : 1 - α iN ⟨p (Fin.last N), hb⟩ ≠ 0 := by linarith [(abs_lt.mp hαN_lt).2]
+    have hprod : (1 - α iN ⟨p (Fin.last N), hb⟩) *
+        (φ ⟨p (Fin.last N), hb⟩ - f ⟨p (Fin.last N), hb⟩) = 0 := by linarith
+    exact sub_eq_zero.mp ((mul_eq_zero.mp hprod).resolve_left hne)
+  have hφ_mem : φ ∈ holderEndpointInterpSpace μ (p 0) (p (Fin.last N))
+      (f ⟨p 0, left_mem_Icc.mpr (hp.monotone (Fin.zero_le _))⟩)
+      (f ⟨p (Fin.last N), right_mem_Icc.mpr (hp.monotone (Fin.zero_le _))⟩) :=
+    ⟨fun _ ↦ hφ_left, fun _ ↦ hφ_right⟩
+  have hfix : holderVarRBOp hσ hσ_holder hμ0 hp α hn f φ hφ_mem = φ := by
+    refine TauCeti.HolderSpace.ext fun x ↦ ?_
+    have hxU : x.1 ∈ ⋃ i : Fin N, Set.Icc (p i.castSucc) (p i.succ) := by
+      rw [iUnion_Icc_eq_Icc hp.monotone]
+      exact x.2
+    obtain ⟨i, hi⟩ := mem_iUnion.mp hxU
+    rw [holderVarRBOp_apply_of_mem hσ hσ_holder hμ0 hp α hn f φ hφ_mem hi]
+    exact (hφ_eq i x hi).symm
+  have hu := existsUnique_holderNNAlphaFractal_fixedPoint hσ hσ_holder hμ0 hμ1 hp α hα hn f
+  have h1 : φ = Classical.choose hu := hu.unique ⟨hφ_mem, hfix⟩ (Classical.choose_spec hu).1
+  exact h1
+
+private lemma holderWith_rampSigmoidal_one_iter : HolderWith 2 1 (rampSigmoidal 1) := by
+  let half : ℝ≥0 := ⟨1 / 2, by norm_num⟩
+  have hlin : LipschitzWith half (fun x : ℝ ↦ (x + 1) / (2 * (1 : ℝ))) :=
+    LipschitzWith.of_dist_le_mul fun x y ↦ by
+      rw [Real.dist_eq, Real.dist_eq]
+      change |(x + 1) / (2 * 1) - (y + 1) / (2 * 1)| ≤ (1 / 2 : ℝ) * |x - y|
+      rw [show (x + 1) / (2 * 1) - (y + 1) / (2 * 1) = (x - y) / 2 by ring,
+        abs_div, show |(2 : ℝ)| = 2 from abs_of_pos two_pos]
+      linarith [abs_nonneg (x - y)]
+  have hmin : LipschitzWith (1 * half) (fun x : ℝ ↦ min 1 ((x + 1) / (2 * (1 : ℝ)))) :=
+    (LipschitzWith.id.const_min 1).comp hlin
+  have hmax : LipschitzWith (1 * (1 * half)) (rampSigmoidal 1) :=
+    (LipschitzWith.id.const_max 0).comp hmin
+  exact (hmax.weaken (by
+    rw [← NNReal.coe_le_coe]
+    change (1 : ℝ) * (1 * (1 / 2)) ≤ 2
+    norm_num)).holderWith
+
+/-- Counterexample showing why the Read–Bajraktarević operator $T$ in Theorem 4.1
+(`AA_AK_MI_Fractal_2026.tex`, lines 533–539) cannot be defined as a map on the unrestricted space
+$\mathcal{H}^{0,\mu}([a, b])$: for $\mu = 1$ on $[0, 1]$ with $N = 2$ ($p = (0, 1/2, 1)$),
+$f = 0$, $\alpha_0 \equiv 1/4$, $\alpha_1 \equiv 0$ ($M = 1/2 < 1$), and
+$\phi \equiv 1 \in \mathcal{H}^{0,1}([0, 1])$ (outside $\mathcal{H}^{0,1}_{0,0}([0, 1])$),
+no function $g : [0, 1] \to \mathbb{R}$ satisfies the piecewise Read–Bajraktarević branch formula
+on both subintervals because the two branches disagree at the interior node $p_1 = 1/2$
+($1/4 \ne 0$). -/
+theorem counterexample_theorem4_1_unrestricted_rbOp_discontinuous :
+    ∃ (p : Fin 3 → ℝ)
+      (α : Fin 2 → TauCeti.HolderSpace 1 (Set.Icc (p 0) (p (Fin.last 2))) ℝ)
+      (f φ : TauCeti.HolderSpace 1 (Set.Icc (p 0) (p (Fin.last 2))) ℝ)
+      (hp : StrictMono p) (hσ_holder : HolderWith 2 1 (rampSigmoidal 1)),
+      p 0 = 0 ∧ p 1 = 1 / 2 ∧ p (Fin.last 2) = 1 ∧
+      holderVarScaleSupBound 1 p α = 1 / 2 ∧
+      ¬ ∃ g : Set.Icc (p 0) (p (Fin.last 2)) → ℝ,
+        ∀ (i : Fin 2) (x : Set.Icc (p 0) (p (Fin.last 2))),
+          ∀ hx : x.1 ∈ Set.Icc (p i.castSucc) (p i.succ),
+            g x = f x + α i ⟨fifSubInvMap p i x.1, fifSubInvMap_mem_Icc hp i hx⟩ *
+              (φ ⟨fifSubInvMap p i x.1, fifSubInvMap_mem_Icc hp i hx⟩ -
+                nnInterpHolder (m := 1) hσ_holder zero_lt_one
+                  (hp (Fin.lt_def.mpr (by norm_num))) 1 f
+                  ⟨fifSubInvMap p i x.1, fifSubInvMap_mem_Icc hp i hx⟩) := by
+  let p : Fin 3 → ℝ := fun i ↦ (i : ℝ) / 2
+  have hp : StrictMono p := Fin.strictMono_iff_lt_succ.mpr fun i ↦ by
+    fin_cases i <;> norm_num [p]
+  have hσ_holder : HolderWith 2 1 (rampSigmoidal 1) := holderWith_rampSigmoidal_one_iter
+  have hconst_lip : ∀ c : ℝ,
+      HolderOnWith 0 1 (fun _ : ℝ ↦ c) (Set.Icc (p 0) (p (Fin.last 2))) :=
+    fun c ↦ (LipschitzOnWith.of_dist_le_mul fun x _ y _ ↦ by simp).holderOnWith
+  let α : Fin 2 → TauCeti.HolderSpace 1 (Set.Icc (p 0) (p (Fin.last 2))) ℝ :=
+    fun i ↦ if i = 0 then holderSpaceOfHolderOnWith zero_lt_one (hconst_lip (1 / 4)) else 0
+  let f : TauCeti.HolderSpace 1 (Set.Icc (p 0) (p (Fin.last 2))) ℝ := 0
+  let φ : TauCeti.HolderSpace 1 (Set.Icc (p 0) (p (Fin.last 2))) ℝ :=
+    holderSpaceOfHolderOnWith zero_lt_one (hconst_lip 1)
+  have ha_eq : ∀ i : Fin 2, fifScaleCoeff p i = 1 / 2 := fun i ↦ by
+    fin_cases i <;> norm_num [fifScaleCoeff_apply, p]
+  have hα0_norm : ‖(α 0).toBoundedContinuousFunction‖ = 1 / 4 := by
+    refine le_antisymm ?_ ?_
+    · rw [BoundedContinuousFunction.norm_le (by norm_num)]
+      intro x
+      rw [TauCeti.HolderSpace.toBoundedContinuousFunction_apply, Real.norm_eq_abs]
+      simp only [α, ↓reduceIte, holderSpaceOfHolderOnWith_apply]
+      norm_num
+    · have h0 : (0 : ℝ) ∈ Set.Icc (p 0) (p (Fin.last 2)) := ⟨by norm_num [p], by norm_num [p]⟩
+      have hval : (α 0) ⟨0, h0⟩ = 1 / 4 := by
+        simp only [α, ↓reduceIte, holderSpaceOfHolderOnWith_apply]
+      calc
+        (1 / 4 : ℝ) = |(α 0) ⟨0, h0⟩| := by rw [hval]; norm_num
+        _ ≤ ‖(α 0).toBoundedContinuousFunction‖ := by
+          rw [← TauCeti.HolderSpace.toBoundedContinuousFunction_apply, ← Real.norm_eq_abs]
+          exact (α 0).toBoundedContinuousFunction.norm_coe_le_norm _
+  have hα1_norm : ‖(α 1).toBoundedContinuousFunction‖ = 0 := by
+    dsimp only [α]; simp
+  have hM : holderVarScaleSupBound 1 p α = 1 / 2 := by
+    refine le_antisymm ?_ ?_
+    · rw [holderVarScaleSupBound_def]
+      refine Finset.sup'_le Finset.univ_nonempty _ fun i _ ↦ ?_
+      rw [ha_eq i, NNReal.coe_one, Real.rpow_one]
+      fin_cases i
+      · change ‖(α 0).toBoundedContinuousFunction‖ / (1 / 2) ≤ 1 / 2
+        rw [hα0_norm]; norm_num
+      · change ‖(α 1).toBoundedContinuousFunction‖ / (1 / 2) ≤ 1 / 2
+        rw [hα1_norm]; norm_num
+    · calc
+        (1 / 2 : ℝ) =
+            ‖(α 0).toBoundedContinuousFunction‖ /
+              (fifScaleCoeff p 0) ^ ((1 : ℝ≥0) : ℝ) := by
+          rw [ha_eq 0, hα0_norm, NNReal.coe_one, Real.rpow_one]; norm_num
+        _ ≤ holderVarScaleSupBound 1 p α := by
+          rw [holderVarScaleSupBound_def]
+          exact Finset.le_sup' (fun i : Fin 2 ↦
+            ‖(α i).toBoundedContinuousFunction‖ / (fifScaleCoeff p i) ^ ((1 : ℝ≥0) : ℝ))
+            (Finset.mem_univ 0)
+  refine ⟨p, α, f, φ, hp, hσ_holder, by norm_num [p], by norm_num [p], by norm_num [p], hM, ?_⟩
+  rintro ⟨g, hg⟩
+  have hmid : (1 / 2 : ℝ) ∈ Set.Icc (p 0) (p (Fin.last 2)) :=
+    ⟨by norm_num [p], by norm_num [p]⟩
+  have hsub0 : (1 / 2 : ℝ) ∈ Set.Icc (p (0 : Fin 2).castSucc) (p (0 : Fin 2).succ) :=
+    ⟨by norm_num [p], by norm_num [p]⟩
+  have hsub1 : (1 / 2 : ℝ) ∈ Set.Icc (p (1 : Fin 2).castSucc) (p (1 : Fin 2).succ) :=
+    ⟨by norm_num [p], by norm_num [p]⟩
+  have hg0 := hg 0 ⟨1 / 2, hmid⟩ hsub0
+  have hg1 := hg 1 ⟨1 / 2, hmid⟩ hsub1
+  have hsn0 : ∀ u : Set.Icc (p 0) (p (Fin.last 2)),
+      nnInterpHolder (m := 1) hσ_holder zero_lt_one (hp (Fin.lt_def.mpr (by norm_num))) 1 f u =
+        0 := fun u ↦ by
+    rw [nnInterpHolder_apply, nnInterpMap_apply, nnInterpEval_apply]
+    refine Finset.sum_eq_zero fun k _ ↦ ?_
+    dsimp [f]; simp
+  rw [hsn0] at hg0 hg1
+  have hα0_val : α 0 ⟨fifSubInvMap p 0 (1 / 2), fifSubInvMap_mem_Icc hp 0 hsub0⟩ = 1 / 4 := by
+    simp only [α, ↓reduceIte, holderSpaceOfHolderOnWith_apply]
+  have hα1_val : α 1 ⟨fifSubInvMap p 1 (1 / 2), fifSubInvMap_mem_Icc hp 1 hsub1⟩ = 0 := by
+    dsimp only [α]; simp
+  have hφ_val : φ ⟨fifSubInvMap p 0 (1 / 2), fifSubInvMap_mem_Icc hp 0 hsub0⟩ = 1 := by
+    dsimp only [φ]; rw [holderSpaceOfHolderOnWith_apply]
+  have hf_val : f ⟨1 / 2, hmid⟩ = 0 := rfl
+  rw [hα0_val, hφ_val, hf_val] at hg0
+  rw [hα1_val, hf_val] at hg1
+  linarith
 
 end HolderVarRBOpIter
 

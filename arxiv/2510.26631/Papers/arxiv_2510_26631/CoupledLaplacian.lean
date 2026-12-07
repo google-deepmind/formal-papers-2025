@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mikhail S. Arbatskiy, Maksim V. Kukushkin,
    Dmitriy E. Balandin, Alexey V. Churov, "Natural methods of unsupervised topological
-   alignment", arXiv:2510.26631v1, https://arxiv.org/abs/2510.26631v1. Original paper copyright (c)
+   alignment", arXiv:2510.26631v2, https://arxiv.org/abs/2510.26631v2. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -24,7 +24,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 This module formalizes Section 3.1 (Coupled Laplacian mapping, Lemma 1, and Theorem 1), the
 quadratic-form and kernel/range decompositions of Subsection 3.1.1, and Subsection 3.1.3
 (Characteristic of the mapping) of *Natural methods of unsupervised topological alignment*
-(`arXiv:2510.26631v1`) under standard Lean axioms.
+(`arXiv:2510.26631v2`) under standard Lean axioms.
 
 ## Main declarations
 
@@ -93,14 +93,14 @@ quadratic-form and kernel/range decompositions of Subsection 3.1.1, and Subsecti
 
 ## Formalization Notes
 
-- Section 3.1 intro (line 274 of `Aligh-arXive.tex`, `arXiv:2510.26631v1`) remarks that because
+- Section 3.1 intro (line 274 of `Aligh-arXive.tex`, `arXiv:2510.26631v2`) remarks that because
   `D` is a diagonal matrix it commutes with an arbitrary `n × n` matrix. A diagonal matrix `D`
   commutes with every diagonal matrix (`commute_coupledDegree_diagonal`), and commutes with every
   matrix in `Matrix n n ℂ` if and only if all diagonal degrees coincide
   (`forall_commute_coupledDegree_iff_diag_eq`); `not_commute_coupledDegree_witness` exhibits a
   connected `3 × 3` symmetric nonnegative-weight graph with nonzero degrees where `D * W ≠ W * D`.
   No downstream proof in the paper uses `D M = M D`.
-- Subsection 3.1.1 (line 380 of `Aligh-arXive.tex`, `arXiv:2510.26631v1`) writes
+- Subsection 3.1.1 (line 380 of `Aligh-arXive.tex`, `arXiv:2510.26631v2`) writes
   `\arg(L x, x)_{\mathbb{C}^n} \in (0, \pi / 2)` for `x \in \mathbb{C}^n`. Under nonnegative real
   and imaginary weights, `(L x, x)` lies in the closed first quadrant (`\arg \in [0, \pi / 2]`,
   `arg_cInner_coupledLaplacian_mem_Icc`), and lies strictly in `(0, \pi / 2)` precisely when both

@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mattes Mollenhauer, Christian Fiedler,
    "Fuk-Nagaev inequality in smooth Banach spaces: Optimum bounds for distributions of
-   heavy-tailed martingales", arXiv:2512.10012, https://arxiv.org/abs/2512.10012. Original paper
-   copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   heavy-tailed martingales", arXiv:2512.10012v2, https://arxiv.org/abs/2512.10012v2. Original
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -17,15 +17,16 @@ public import Papers.arxiv_2512_10012.Definitions
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
-public import TauCeti.MeasureTheory.Function.Lp.Norm
+
 import Mathlib.MeasureTheory.Integral.Prod
+import TauCeti.MeasureTheory.Function.Lp.Norm
 
 /-!
-# Source Discrepancy Witnesses (arXiv:2512.10012)
+# Source Discrepancy Witnesses (arXiv:2512.10012v2)
 
 Formal Lean 4 witnesses backing the items documented under `## Formalization Notes` in
 `Papers/arxiv_2512_10012/README.md` for Mollenhauer–Fiedler (2025), *"Fuk–Nagaev inequality in
-smooth Banach spaces"* (`arXiv:2512.10012`):
+smooth Banach spaces"* (`arXiv:2512.10012v2`):
 
 1. **Section 2 (lines 229–235)**: Under Definition 2.1 (`‖x + y‖ ^ 2 + ‖x - y‖ ^ 2 ≤ 2 * ‖x‖ ^ 2 +
    2 * D * ‖y‖ ^ 2`), the optimal smoothness constant for `L ^ p` (`2 ≤ p < ∞`) is `p - 1` rather
@@ -40,6 +41,8 @@ smooth Banach spaces"* (`arXiv:2512.10012`):
    $c_{q,D} = \frac{1}{2q} + \min\{1/q, 1/5\} + 1 + \mathbf{1}_{q > 3}\frac{D^2 q}{3}$ whenever
    $q > 0$ and $D > 1$ (whereas $D = 1$ recovers $c_{q,1}$); concretely at $q = 5/2$ and $D = 3$,
    `fnConst (5 / 2) 3 = 7 / 5 < 9 / 5 = fnLinConst (5 / 2) 3 < 3 = fnSmoothConst (5 / 2) 3`.
+   (Nevertheless, Theorem 2.2 / Corollary 2.3 hold unconditionally verbatim with `fnConst q D`
+   for all `2 < q`, `1 ≤ D` via `SmallQBounds.lean` and `MainTheorems.lean`.)
 4. **Section 3.1 (lines 649–663)**: The symmetrization bound
    $\mathbb{E}[d(Z, \hat{Z})^p] \leq 2^p \mathbb{E}[\|Z\|^p]$ requires $p \geq 1$; at $p = 1/2$ it
    fails on a two-point space, so applying it with exponent $2\alpha$ genuinely requires

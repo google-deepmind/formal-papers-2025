@@ -1,5 +1,7 @@
 # Unions of Randomly Digitally Shifted Korobov Polynomial Lattice Point Sets (`arXiv:2509.15877v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 * **Title:** *The star discrepancy of a union of randomly digitally shifted Korobov polynomial lattice point sets depends polynomially on the dimension* (published in *Journal of Complexity*, DOI `10.1016/j.jco.2026.102032`, 2026)
 * **Authors:** Josef Dick and Friedrich Pillichshammer
 * **Source:** `arXiv:2509.15877v2` (`Lat_Star_Dis_acc.tex`)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Leighton Barnes, Alex Dytso, "Functional
-   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v1),
+   uniqueness and stability of Gaussian priors in optimal L1 estimation", arXiv:2511.16864 (v2),
    https://arxiv.org/abs/2511.16864. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -18,7 +18,7 @@ public import Papers.arxiv_2511_16864.GaussianMoments
 
 This module completes Section 2.3 (Scaled Hermite Functions, Eqs. (14)–(16)) of Barnes and Dytso,
 *Functional uniqueness and stability of Gaussian priors in optimal $L^1$ estimation*
-(`arXiv:2511.16864v1`), establishing orthonormality, $L^2(\mathbb{R})$ packaging, Parseval's
+(`arXiv:2511.16864v2`), establishing orthonormality, $L^2(\mathbb{R})$ packaging, Parseval's
 identity, the $L^2(\mathbb{R})$ Hilbert-basis expansion for `{scaledHermite a n}`, and the
 square-integrability criterion for bounded prior densities, under standard Lean axioms.
 

@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Borna Khodabandeh, Amirabbas Afzali,
    Amirhossein Afsharrad, Seyed Shahabeddin Mousavi, Sanjay Lall, Sajjad Amini, Seyed-Mohsen
    Moosavi-Dezfooli, "LORE: Lagrangian-Optimized Robust Embeddings for Visual Encoders",
-   arXiv:2505.18884 (v1), https://arxiv.org/abs/2505.18884v1. Original paper copyright (c) 2025
+   arXiv:2505.18884 (v2), https://arxiv.org/abs/2505.18884v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 # Core Definitions, Constant-Multiplier Relaxation, and KL Variant for LORE
 
 This module formalizes the core definitions and structural properties for LORE
-("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v1`):
+("Lagrangian-Optimized Robust Embeddings for Visual Encoders", `arXiv:2505.18884v2`):
 
 1. **Perturbation sets, squared-$\ell_2$ geometry, and FARE/LORE losses**: the $\ell_\infty$
    perturbation ball `lInfBall`, scale-invariant squared-$\ell_2$ divergence `sqL2Dist` and

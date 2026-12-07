@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import TauCeti.Analysis.Convex.Extrema
 # Stability of Transformers under Layer Normalization: Mean-Field Control and HJB Analysis
 
 Discrete-time mean-field control (MFC) formulation, pointwise reduction, Bellman dynamic
-programming, and Hamilton-Jacobi-Bellman (HJB) optimality from `arXiv:2510.09904v1` (Kan et al.).
+programming, and Hamilton-Jacobi-Bellman (HJB) optimality from `arXiv:2510.09904v2` (Kan et al.).
 
 ## Main declarations
 

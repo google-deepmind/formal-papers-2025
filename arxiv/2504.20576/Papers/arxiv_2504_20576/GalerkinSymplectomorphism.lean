@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Calculus.Deriv.Pow
 
 This module specializes the finite-dimensional canonical symplectic normal-form theorem of
 `OscFreeSymplectic` to the `N`-mode orthonormal Schwartz Galerkin truncation of the real
-Klein--Gordon--Wave (KGW) Hamiltonian `kgwRealHam` under standard Lean axioms (`arXiv:2504.20576v1`,
+Klein--Gordon--Wave (KGW) Hamiltonian `kgwRealHam` under standard Lean axioms (`arXiv:2504.20576v2`,
 Marangon, Ponno, and Zanelli).
 
 ## Main declarations
@@ -38,7 +38,7 @@ Marangon, Ponno, and Zanelli).
 
 ## Source correspondence
 
-Corresponds to `main.tex` (`arXiv:2504.20576v1`):
+Corresponds to `main.tex` (`arXiv:2504.20576v2`):
 - Subsection 3.3 (`\label{sec:harmOscFreeParti}`, `\eqref{eq:KGW_basisFuncNotation}`,
   lines 619--636): finite-mode `L²`-orthonormal Galerkin cutoff of `H_\varepsilon` on coupled
   harmonic-oscillator and free-particle coordinates.

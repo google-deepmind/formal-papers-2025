@@ -1,18 +1,20 @@
 # Test Set Sizing for the Ridge Regression (*Test Set Sizing for Regularized Models*)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Test Set Sizing for the Ridge Regression* (compiled manuscript title: *Test Set Sizing for Regularized Models*)
 - **Author(s)**: Alexander Dubbs
 - **Copyright**: Dedicated to the public domain under CC0 1.0 Universal (CC0 1.0) Public Domain Dedication.
-- **Source**: https://arxiv.org/abs/2504.19231 (`arXiv:2504.19231v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2504.19231 (`arXiv:2504.19231v2`); arXiv stat.ML (2025)
 - **Source Paper License**: CC0 1.0 Universal (CC0 1.0) Public Domain Dedication (https://creativecommons.org/publicdomain/zero/1.0/, legal code: https://creativecommons.org/publicdomain/zero/1.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 4(b) of CC0 1.0; see https://creativecommons.org/publicdomain/zero/1.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` file are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
-This directory formalizes `arXiv:2504.19231v1` in Lean 4 inside `namespace Papers.arxiv_2504_19231` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+This directory formalizes `arXiv:2504.19231v2` in Lean 4 inside `namespace Papers.arxiv_2504_19231` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 In the source model, an $m \times n$ Gaussian design matrix $X$ has independent centered rows with positive-definite covariance matrix $\Sigma$, the regression parameter is $b \sim \mathcal{N}(0, c^2 I_n)$, the observation noise is $\epsilon \sim \mathcal{N}(0, I_m)$, and the response is $y = X b + \sigma \epsilon$ with $\sigma > 0$. Splitting the $m$ observations into $p$ training rows $X_{1:p,:}$ and $q = m - p$ test rows $X_{p+1:m,:}$, the ridge estimator with tuning parameter $\alpha > 0$ is
 $$

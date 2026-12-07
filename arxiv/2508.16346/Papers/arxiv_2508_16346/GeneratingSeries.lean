@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. C. Ajeyakashi, H. S. Sumanth Bharadwaj,
    S. Chandankumar, "Extending Recent Congruence Results on $t$-Schur overpartitions",
-   arXiv:2508.16346, https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
+   arXiv:2508.16346 (v1), https://arxiv.org/abs/2508.16346. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,7 +20,7 @@ import Mathlib.Combinatorics.Enumerative.Partition.Glaisher
 
 Infinite-product and denominator-free Euler-product identities for `schurSeries`,
 `schurDistinctsSeries`, `schurOverpartitionSeries`, and `schurOverpartitionTupleSeries`,
-formalizing `\eqref{tsp}` and `\eqref{tspr}` under standard Lean axioms.
+formalizing Eq. (1.2) and Eq. (1.3) under standard Lean axioms.
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ formalizing `\eqref{tsp}` and `\eqref{tspr}` under standard Lean axioms.
 ## Source correspondence
 
 - `t-_Schur_Overpartions.tex`, Section 1 (`Introduction`,
-  lines 74–100): generating function for $S_t(n)$, `\eqref{tsp}`, and `\eqref{tspr}`.
+  lines 74–100): generating function for $S_t(n)$, Eq. (1.2), and Eq. (1.3).
 
 ## Formalization Notes
 
@@ -461,7 +461,7 @@ theorem hasProd_schurOverpartitionSeries_filter {t : ℕ} (ht_odd : Odd t)
   rw [hterm, ← schurOverpartitionSeries_eq_schurDistinctsSeries_mul_schurSeries] at hmul
   exact eventually_coeff_of_hasProd_discrete hmul d
 
-/-- Infinite product representation matching `\eqref{tsp}` (odd `t ≥ 3`):
+/-- Infinite product representation matching Eq. (1.2) (odd `t ≥ 3`):
 `∏_{n ≥ 0} (1 + X^{2n + 1}) (1 - X^{t(2n + 1)}) ((1 + X^{t(2n + 1)})(1 - X^{2n + 1}))^{-1}`
 equals `schurOverpartitionSeries t R`. -/
 theorem hasProd_schurOverpartitionSeries {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t)
@@ -507,7 +507,7 @@ theorem hasProd_schurOverpartitionSeries {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ 
     rw [hinv]; ring
   rw [hterm] at hmul; exact eventually_coeff_of_hasProd_discrete hmul d
 
-/-- Equality `tprod` form matching `\eqref{tsp}` for odd `t ≥ 3` over a Hausdorff ring `R`. -/
+/-- Equality `tprod` form matching Eq. (1.2) for odd `t ≥ 3` over a Hausdorff ring `R`. -/
 theorem schurOverpartitionSeries_eq_tprod {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t)
     (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     schurOverpartitionSeries t R =
@@ -515,7 +515,7 @@ theorem schurOverpartitionSeries_eq_tprod {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤
         Ring.inverse ((1 + X ^ (t * (2 * n + 1))) * (1 - X ^ (2 * n + 1) : R⟦X⟧)) :=
   (hasProd_schurOverpartitionSeries ht_odd ht R).tprod_eq.symm
 
-/-- Quotient of `tprod`s form matching `\eqref{tsp}` for odd `t ≥ 3` over a Hausdorff ring `R`. -/
+/-- Quotient of `tprod`s form matching Eq. (1.2) for odd `t ≥ 3` over a Hausdorff ring `R`. -/
 theorem schurOverpartitionSeries_eq_tprod_mul_ringInverse {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t)
     (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     schurOverpartitionSeries t R =
@@ -562,7 +562,7 @@ theorem schurOverpartitionSeries_eq_tprod_inv {t : ℕ} (ht_odd : Odd t) (ht : 3
   rw [schurOverpartitionSeries_eq_tprod_mul_ringInverse ht_odd ht K,
     ringInverse_eq_inv_of_mul_eq_one (PowerSeries.inv_mul_cancel _ hu)]
 
-/-- Denominator-free Euler-product identity `\eqref{tsp}` for `t`-Schur overpartitions (odd
+/-- Denominator-free Euler-product identity Eq. (1.2) for `t`-Schur overpartitions (odd
 `t ≥ 3`) over any commutative ring `R`. -/
 theorem schurOverpartitionSeries_mul_euler {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t)
     (R : Type*) [CommRing R] :
@@ -607,7 +607,7 @@ theorem schurOverpartitionSeries_mul_euler {t : ℕ} (ht_odd : Odd t) (ht : 3 �
       _ = _ := by rw [hodd, ← hoddt]; ring
   exact (PowerSeries.isUnit_iff_constantCoeff.mpr (by simp)).mul_right_cancel hmul
 
-/-- `Ring.inverse` Euler-product identity `\eqref{tsp}` for `schurOverpartitionSeries t R` (odd
+/-- `Ring.inverse` Euler-product identity Eq. (1.2) for `schurOverpartitionSeries t R` (odd
 `t ≥ 3`). -/
 theorem schurOverpartitionSeries_eq_euler_ringInverse {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t)
     (R : Type*) [CommRing R] :
@@ -632,7 +632,7 @@ theorem schurOverpartitionSeries_eq_euler_ringInverse {t : ℕ} (ht_odd : Odd t)
       expand (2 * t) (by omega) (pentagonalSeries R) ^ 3)) h'
   rwa [mul_assoc (schurOverpartitionSeries t R), Ring.mul_inverse_cancel _ hu, mul_one] at h
 
-/-- Infinite product representation matching `\eqref{tspr}` for `r`-tuples of `t`-Schur
+/-- Infinite product representation matching Eq. (1.3) for `r`-tuples of `t`-Schur
 overpartitions (odd `t ≥ 3`). -/
 theorem hasProd_schurOverpartitionTupleSeries {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t) (r : ℕ)
     (R : Type*) [CommRing R] [TopologicalSpace R] :
@@ -646,7 +646,7 @@ theorem hasProd_schurOverpartitionTupleSeries {t : ℕ} (ht_odd : Odd t) (ht : 3
   rw [← schurOverpartitionTupleSeries_eq_pow] at hp
   exact eventually_coeff_of_hasProd_discrete hp d
 
-/-- Equality `tprod` form matching `\eqref{tspr}` for odd `t ≥ 3` over a Hausdorff ring `R`. -/
+/-- Equality `tprod` form matching Eq. (1.3) for odd `t ≥ 3` over a Hausdorff ring `R`. -/
 theorem schurOverpartitionTupleSeries_eq_tprod {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t) (r : ℕ)
     (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     schurOverpartitionTupleSeries t r R =
@@ -654,7 +654,7 @@ theorem schurOverpartitionTupleSeries_eq_tprod {t : ℕ} (ht_odd : Odd t) (ht : 
         Ring.inverse ((1 + X ^ (t * (2 * n + 1))) * (1 - X ^ (2 * n + 1) : R⟦X⟧))) ^ r :=
   (hasProd_schurOverpartitionTupleSeries ht_odd ht r R).tprod_eq.symm
 
-/-- Quotient of `tprod`s form matching `\eqref{tspr}` for odd `t ≥ 3` over a Hausdorff ring `R`. -/
+/-- Quotient of `tprod`s form matching Eq. (1.3) for odd `t ≥ 3` over a Hausdorff ring `R`. -/
 theorem schurOverpartitionTupleSeries_eq_tprod_mul_ringInverse {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t)
     (r : ℕ) (R : Type*) [CommRing R] [TopologicalSpace R] [T2Space R] :
     schurOverpartitionTupleSeries t r R =
@@ -675,7 +675,7 @@ theorem schurOverpartitionTupleSeries_eq_tprod_inv {t : ℕ} (ht_odd : Odd t) (h
           (∏' n : ℕ, (1 - X ^ (2 * n + 1) : K⟦X⟧)))⁻¹) ^ r := by
   rw [schurOverpartitionTupleSeries_eq_pow, schurOverpartitionSeries_eq_tprod_inv ht_odd ht K]; ring
 
-/-- Denominator-free Euler-product identity `\eqref{tspr}` for `r`-tuples of `t`-Schur
+/-- Denominator-free Euler-product identity Eq. (1.3) for `r`-tuples of `t`-Schur
 overpartitions (odd `t ≥ 3`) over any commutative ring `R`. -/
 theorem schurOverpartitionTupleSeries_mul_euler {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t) (r : ℕ)
     (R : Type*) [CommRing R] :
@@ -688,7 +688,7 @@ theorem schurOverpartitionTupleSeries_mul_euler {t : ℕ} (ht_odd : Odd t) (ht :
   have h := congrArg (· ^ r) (schurOverpartitionSeries_mul_euler ht_odd ht R)
   rw [schurOverpartitionTupleSeries_eq_pow]; simpa only [mul_pow, ← pow_mul] using h
 
-/-- `Ring.inverse` Euler-product identity `\eqref{tspr}` for `schurOverpartitionTupleSeries t r R`
+/-- `Ring.inverse` Euler-product identity Eq. (1.3) for `schurOverpartitionTupleSeries t r R`
 (odd `t ≥ 3`). -/
 theorem schurOverpartitionTupleSeries_eq_euler_ringInverse {t : ℕ} (ht_odd : Odd t) (ht : 3 ≤ t)
     (r : ℕ) (R : Type*) [CommRing R] :

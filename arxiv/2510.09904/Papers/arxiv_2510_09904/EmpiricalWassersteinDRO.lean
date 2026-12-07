@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.Pushforward
 
 This module formalizes the finite-sample empirical `L¹` partition discrepancy bounds, nested dyadic
 hypercube multiscale partitions on `Matrix (Fin d) (Fin n) ℝ`, and Fournier-Guillin compact-domain
-`1`-Wasserstein expectation rates underlying Appendix I (`arXiv:2510.09904v1`):
+`1`-Wasserstein expectation rates underlying Appendix I (`arXiv:2510.09904v2`):
 
 1. **Partition Cauchy-Schwarz empirical `L¹` bound
    (`integral_abs_empiricalMeasure_sub_le_sqrt`,

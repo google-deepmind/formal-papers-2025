@@ -33,6 +33,10 @@ Formalization of Sections 1 and 2 of Bryan Castro Herrejón and Frédéric Mynar
 * `prop:S0xiTxi` (`isConnectedSubset_iff_topologicalModification_of_defectOne`,
   `isConnectedSubset_iff_topologicalModification_of_eq`): when `S₀ ξ = T ξ`,
   `ξ`-connected and `T ξ`-connected subsets coincide.
+* **Remark 1** (`piLimit`, `prodLimit`, `isConnected_piLimit_iff`, `isConnected_prodLimit_iff`,
+  `topologicalModification_piLimit_le`, `topologicalModification_prodLimit_ne`): product
+  convergence, non-commutativity of `T` with products, and the equivalence between connectedness
+  of a nonempty product convergence space and connectedness of each factor.
 * Whyburn's accessibility spaces (`IsAccessibilitySpace`), Dolecki–Greco topologically maximal
   pretopologies (`IsTopologicallyMaximalPretopology`), the implication from accessibility to
   topological maximality (`isTopologicallyMaximalPretopology_of_isAccessibilitySpace`), the
@@ -44,7 +48,7 @@ Formalization of Sections 1 and 2 of Bryan Castro Herrejón and Frédéric Mynar
 
 namespace Papers.arxiv_2506_10939
 
-@[expose] public section
+public section
 
 open Filter Set FilterConvergence
 open scoped Topology
@@ -56,7 +60,7 @@ variable {X : Type*}
 /-- A convergence space `(X, L)` has *topological defect 1* when the principal adherence operator
 coincides with the closure operator of its topological modification (`adh_L A = cl_L A` for all
 `A ⊆ X`). -/
-def HasTopologicalDefectOne (L : Filter X → Set X) : Prop :=
+@[expose] def HasTopologicalDefectOne (L : Filter X → Set X) : Prop :=
   ∀ A : Set X, adherence L A = FilterConvergence.closure L A
 
 private lemma pretopologicalModification_eq_adherenceLimit (M : Filter X → Set X) :
@@ -466,6 +470,620 @@ theorem isConnectedSubset_iff_topologicalModification_of_t2_frechetUrysohn {L : 
     isAccessibilitySpace_of_frechetUrysohn_t2 A
 
 end AccessibilityAndFrechetUrysohn
+
+section ProductConnectedness
+
+/-- Product filter limit operator `piLimit L` on `∀ i : ι, X i`, defined as the initial
+convergence along all coordinate projections `fun x : ∀ i, X i ↦ x i`
+(Castro Herrejón & Mynard, Section 1 and Remark 1). -/
+@[expose] def piLimit {ι : Type*} {X : ι → Type*} (L : ∀ i : ι, Filter (X i) → Set (X i))
+    (F : Filter (∀ i : ι, X i)) : Set (∀ i : ι, X i) :=
+  {x : ∀ i : ι, X i | ∀ i : ι, x i ∈ L i (Filter.map (fun y ↦ y i) F)}
+
+/-- Definitional unfolding of `piLimit`. -/
+lemma piLimit_def {ι : Type*} {X : ι → Type*} (L : ∀ i : ι, Filter (X i) → Set (X i))
+    (F : Filter (∀ i : ι, X i)) :
+    piLimit L F = {x : ∀ i : ι, X i | ∀ i : ι, x i ∈ L i (Filter.map (fun y ↦ y i) F)} :=
+  rfl
+
+/-- Membership characterization for `piLimit`. -/
+@[simp, grind =]
+lemma mem_piLimit_iff {ι : Type*} {X : ι → Type*} {L : ∀ i : ι, Filter (X i) → Set (X i)}
+    {F : Filter (∀ i : ι, X i)} {x : ∀ i : ι, X i} :
+    x ∈ piLimit L F ↔ ∀ i : ι, x i ∈ L i (Filter.map (fun y ↦ y i) F) :=
+  Iff.rfl
+
+/-- Any product of Kent convergence spaces is a Kent convergence space. -/
+theorem isKentSpace_piLimit {ι : Type*} {X : ι → Type*}
+    {L : ∀ i : ι, Filter (X i) → Set (X i)} (hL : ∀ i, IsKentSpace (L i)) :
+    IsKentSpace (piLimit L) := by
+  refine ⟨fun F G hFG x hx i ↦ (hL i).1 (Filter.map_mono hFG) (hx i), fun x i ↦ ?_⟩
+  rw [Filter.map_pure]
+  exact (hL i).2 (x i)
+
+/-- Binary product filter limit operator `prodLimit L₁ L₂` on `X × Y`
+(Castro Herrejón & Mynard, Section 1 and Remark 1). -/
+@[expose] def prodLimit {X Y : Type*} (L₁ : Filter X → Set X) (L₂ : Filter Y → Set Y)
+    (F : Filter (X × Y)) : Set (X × Y) :=
+  {p : X × Y | p.1 ∈ L₁ (Filter.map Prod.fst F) ∧ p.2 ∈ L₂ (Filter.map Prod.snd F)}
+
+/-- Definitional unfolding of `prodLimit`. -/
+lemma prodLimit_def {X Y : Type*} (L₁ : Filter X → Set X) (L₂ : Filter Y → Set Y)
+    (F : Filter (X × Y)) :
+    prodLimit L₁ L₂ F =
+      {p : X × Y | p.1 ∈ L₁ (Filter.map Prod.fst F) ∧ p.2 ∈ L₂ (Filter.map Prod.snd F)} :=
+  rfl
+
+/-- Membership characterization for `prodLimit`. -/
+@[simp, grind =]
+lemma mem_prodLimit_iff {X Y : Type*} {L₁ : Filter X → Set X} {L₂ : Filter Y → Set Y}
+    {F : Filter (X × Y)} {p : X × Y} :
+    p ∈ prodLimit L₁ L₂ F ↔
+      p.1 ∈ L₁ (Filter.map Prod.fst F) ∧ p.2 ∈ L₂ (Filter.map Prod.snd F) :=
+  Iff.rfl
+
+/-- The binary product of Kent convergence spaces is a Kent convergence space. -/
+theorem isKentSpace_prodLimit {X Y : Type*} {L₁ : Filter X → Set X} {L₂ : Filter Y → Set Y}
+    (h₁ : IsKentSpace L₁) (h₂ : IsKentSpace L₂) :
+    IsKentSpace (prodLimit L₁ L₂) := by
+  refine ⟨fun F G hFG p ⟨hp1, hp2⟩ ↦ ⟨h₁.1 (Filter.map_mono hFG) hp1,
+    h₂.1 (Filter.map_mono hFG) hp2⟩, fun p ↦ ?_⟩
+  simp only [mem_prodLimit_iff, Filter.map_pure]
+  exact ⟨h₁.2 p.1, h₂.2 p.2⟩
+
+private lemma isClosed_preimage_of_isContinuous {X Y : Type*}
+    {L_X : Filter X → Set X} {L_Y : Filter Y → Set Y} {f : X → Y}
+    (hf : IsContinuous L_X L_Y f) {C : Set Y} (hC : FilterConvergence.IsClosed L_Y C) :
+    FilterConvergence.IsClosed L_X (f ⁻¹' C) := by
+  intro F hCF x hx
+  have hmap : C ∈ (Filter.map f F).grill := by
+    intro S hS
+    obtain ⟨w, hw1, hw2⟩ := hCF (f ⁻¹' S) hS
+    exact ⟨f w, hw1, hw2⟩
+  exact hC hmap (hf hx)
+
+private lemma isClopen_preimage_of_isContinuous {X Y : Type*}
+    {L_X : Filter X → Set X} {L_Y : Filter Y → Set Y} {f : X → Y}
+    (hf : IsContinuous L_X L_Y f) {U : Set Y} (hU : IsClopen L_Y U) :
+    IsClopen L_X (f ⁻¹' U) := by
+  refine ⟨isClosed_preimage_of_isContinuous hf hU.1, fun F ⟨x, hxF, hxU⟩ ↦ ?_⟩
+  exact hU.2 ⟨f x, hf hxF, hxU⟩
+
+/-- For any family of convergence spaces, the topological modification of the product is finer than
+the product of the topological modifications (`T(∏ ξᵢ) ≥ ∏ T(ξᵢ)`). -/
+theorem topologicalModification_piLimit_le {ι : Type*} {X : ι → Type*}
+    (L : ∀ i : ι, Filter (X i) → Set (X i)) :
+    IsFiner (topologicalModification (piLimit L))
+      (piLimit fun i ↦ topologicalModification (L i)) := by
+  intro F x hx i A hAF hAclosed
+  have hproj : IsContinuous (piLimit L) (L i) (fun y : ∀ j, X j ↦ y i) :=
+    fun _ _ hy ↦ hy i
+  have hpre_grill : (fun y : ∀ j, X j ↦ y i) ⁻¹' A ∈ F.grill := by
+    intro S hS
+    obtain ⟨w, hw1, hw2⟩ := hAF ((fun y : ∀ j, X j ↦ y i) '' S) (Filter.image_mem_map hS)
+    obtain ⟨y, hyS, rfl⟩ := hw1
+    exact ⟨y, hyS, hw2⟩
+  exact hx _ hpre_grill (isClosed_preimage_of_isContinuous hproj hAclosed)
+
+/-- Binary version: the topological modification of a binary product is finer than the product of
+the topological modifications (`T(ξ₁ × ξ₂) ≥ T(ξ₁) × T(ξ₂)`). -/
+theorem topologicalModification_prodLimit_le {X Y : Type*}
+    (L₁ : Filter X → Set X) (L₂ : Filter Y → Set Y) :
+    IsFiner (topologicalModification (prodLimit L₁ L₂))
+      (prodLimit (topologicalModification L₁) (topologicalModification L₂)) := by
+  intro F p hp
+  refine ⟨fun A hAF hAclosed ↦ ?_, fun B hBF hBclosed ↦ ?_⟩
+  · have hfst : IsContinuous (prodLimit L₁ L₂) L₁ Prod.fst := fun _ _ hq ↦ hq.1
+    have hpre : Prod.fst ⁻¹' A ∈ F.grill := fun S hS ↦ by
+      obtain ⟨w, ⟨q, hqS, rfl⟩, hwA⟩ := hAF (Prod.fst '' S) (Filter.image_mem_map hS)
+      exact ⟨q, hqS, hwA⟩
+    exact hp _ hpre (isClosed_preimage_of_isContinuous hfst hAclosed)
+  · have hsnd : IsContinuous (prodLimit L₁ L₂) L₂ Prod.snd := fun _ _ hq ↦ hq.2
+    have hpre : Prod.snd ⁻¹' B ∈ F.grill := fun S hS ↦ by
+      obtain ⟨w, ⟨q, hqS, rfl⟩, hwB⟩ := hBF (Prod.snd '' S) (Filter.image_mem_map hS)
+      exact ⟨q, hqS, hwB⟩
+    exact hp _ hpre (isClosed_preimage_of_isContinuous hsnd hBclosed)
+
+/-- **Remark 1** (Castro Herrejón & Mynard, Section 2): a nonempty product convergence space is
+connected if and only if each factor is connected. -/
+theorem isConnected_piLimit_iff {ι : Type*} {X : ι → Type*} [Nonempty (∀ i, X i)]
+    {L : ∀ i : ι, Filter (X i) → Set (X i)} (hL : ∀ i, IsKentSpace (L i)) :
+    IsConnected (piLimit L) ↔ ∀ i : ι, IsConnected (L i) := by
+  classical
+  constructor
+  · intro hconn i U hU
+    have hproj : IsContinuous (piLimit L) (L i) (fun y : ∀ j, X j ↦ y i) :=
+      fun _ _ hy ↦ hy i
+    rcases hconn _ (isClopen_preimage_of_isContinuous hproj hU) with hemp | huniv
+    · left
+      ext y
+      simp only [Set.mem_empty_iff_false, iff_false]
+      intro hyU
+      let a := Classical.arbitrary (∀ j, X j)
+      have hmem : Function.update a i y ∈ (fun z : ∀ j, X j ↦ z i) ⁻¹' U := by
+        simpa using hyU
+      rw [hemp] at hmem
+      exact hmem
+    · right
+      refine Set.eq_univ_of_forall fun y ↦ ?_
+      let a := Classical.arbitrary (∀ j, X j)
+      have hmem : Function.update a i y ∈ (Set.univ : Set (∀ j, X j)) := trivial
+      rw [← huniv] at hmem
+      simpa using hmem
+  · intro hconn U hU
+    rcases Set.eq_empty_or_nonempty U with rfl | ⟨a, haU⟩
+    · exact Or.inl rfl
+    · right
+      refine Set.eq_univ_of_forall fun b ↦ ?_
+      have hupd : ∀ (c : ∀ j, X j) (i : ι) (y : X i),
+          c ∈ U → Function.update c i y ∈ U := by
+        intro c i y hcU
+        let s : X i → ∀ j, X j := Function.update c i
+        have hs : IsContinuous (L i) (piLimit L) s := by
+          intro G z hz j
+          rw [Filter.map_map]
+          by_cases hj : j = i
+          · subst hj
+            have hcomp : ((fun w : ∀ k, X k ↦ w j) ∘ s) = id := by
+              ext w
+              simp [s]
+            rw [hcomp, Filter.map_id]
+            simpa [s] using hz
+          · have hcomp : ((fun w : ∀ k, X k ↦ w j) ∘ s) = fun _ ↦ c j := by
+              ext w
+              simp [s, hj]
+            have hmap : Filter.map ((fun w : ∀ k, X k ↦ w j) ∘ s) G ≤ pure (c j) := by
+              rw [hcomp]
+              intro T hT
+              simp only [Filter.mem_map, Filter.mem_pure] at hT ⊢
+              exact Filter.Eventually.of_forall fun _ ↦ hT
+            simpa [s, hj] using (hL j).1 hmap ((hL j).2 (c j))
+        have hclopen : IsClopen (L i) (s ⁻¹' U) := isClopen_preimage_of_isContinuous hs hU
+        rcases hconn i (s ⁻¹' U) hclopen with hemp | huniv
+        · exfalso
+          have hmem : c i ∈ s ⁻¹' U := by simpa [s] using hcU
+          rw [hemp] at hmem
+          exact hmem
+        · have hmem : y ∈ (Set.univ : Set (X i)) := trivial
+          rw [← huniv] at hmem
+          exact hmem
+      let patch : Finset ι → ∀ i, X i := fun J i ↦ if i ∈ J then b i else a i
+      have hpatch : ∀ J : Finset ι, patch J ∈ U := by
+        intro J
+        induction J using Finset.induction with
+        | empty => simpa [patch] using haU
+        | @insert i J hi ih =>
+          have heq : patch (insert i J) = Function.update (patch J) i (b i) := by
+            ext j
+            by_cases hj : j = i
+            · subst hj; simp [patch]
+            · simp [patch, hj]
+          rw [heq]
+          exact hupd (patch J) i (b i) ih
+      let F : Filter (∀ i, X i) := Filter.map patch Filter.atTop
+      have hFne : F.NeBot := Filter.map_neBot
+      have hUF : U ∈ F := Filter.mem_map.mpr (Filter.Eventually.of_forall hpatch)
+      have hUgrill : U ∈ F.grill := by
+        rw [Filter.mem_grill_iff_compl_notMem]
+        intro hUc
+        exact hFne.ne (Filter.empty_mem_iff_bot.mp (by
+          simpa using Filter.inter_mem hUF hUc))
+      have hbF : b ∈ piLimit L F := by
+        intro i
+        have hmap : Filter.map (fun y : ∀ j, X j ↦ y i) F ≤ pure (b i) := by
+          intro T hT
+          simp only [F, Filter.mem_map, Filter.mem_pure] at hT ⊢
+          rw [Filter.mem_atTop_sets]
+          refine ⟨{i}, fun J hJ ↦ ?_⟩
+          have hiJ : i ∈ J := hJ (Finset.mem_singleton_self i)
+          simpa [patch, hiJ] using hT
+        exact (hL i).1 hmap ((hL i).2 (b i))
+      exact hU.1 hUgrill hbF
+
+/-- Binary version of **Remark 1**: a nonempty product of two convergence spaces is connected
+if and only if both factors are connected. -/
+theorem isConnected_prodLimit_iff {X Y : Type*} [Nonempty X] [Nonempty Y]
+    {L₁ : Filter X → Set X} {L₂ : Filter Y → Set Y}
+    (h₁ : IsKentSpace L₁) (h₂ : IsKentSpace L₂) :
+    IsConnected (prodLimit L₁ L₂) ↔ IsConnected L₁ ∧ IsConnected L₂ := by
+  constructor
+  · intro hconn
+    constructor
+    · intro U hU
+      have hfst : IsContinuous (prodLimit L₁ L₂) L₁ Prod.fst := fun _ _ hp ↦ hp.1
+      rcases hconn _ (isClopen_preimage_of_isContinuous hfst hU) with hemp | huniv
+      · left
+        ext x
+        simp only [Set.mem_empty_iff_false, iff_false]
+        intro hxU
+        let y := Classical.arbitrary Y
+        have hmem : (x, y) ∈ Prod.fst ⁻¹' U := hxU
+        rw [hemp] at hmem
+        exact hmem
+      · right
+        refine Set.eq_univ_of_forall fun x ↦ ?_
+        let y := Classical.arbitrary Y
+        have hmem : (x, y) ∈ (Set.univ : Set (X × Y)) := trivial
+        rw [← huniv] at hmem
+        exact hmem
+    · intro V hV
+      have hsnd : IsContinuous (prodLimit L₁ L₂) L₂ Prod.snd := fun _ _ hp ↦ hp.2
+      rcases hconn _ (isClopen_preimage_of_isContinuous hsnd hV) with hemp | huniv
+      · left
+        ext y
+        simp only [Set.mem_empty_iff_false, iff_false]
+        intro hyV
+        let x := Classical.arbitrary X
+        have hmem : (x, y) ∈ Prod.snd ⁻¹' V := hyV
+        rw [hemp] at hmem
+        exact hmem
+      · right
+        refine Set.eq_univ_of_forall fun y ↦ ?_
+        let x := Classical.arbitrary X
+        have hmem : (x, y) ∈ (Set.univ : Set (X × Y)) := trivial
+        rw [← huniv] at hmem
+        exact hmem
+  · rintro ⟨hc₁, hc₂⟩ U hU
+    rcases Set.eq_empty_or_nonempty U with rfl | ⟨⟨a, b⟩, habU⟩
+    · exact Or.inl rfl
+    · right
+      refine Set.eq_univ_of_forall fun ⟨x, y⟩ ↦ ?_
+      have hslice₁ : IsContinuous L₁ (prodLimit L₁ L₂) (fun z : X ↦ (z, b)) := by
+        intro F z hz
+        refine ⟨?_, ?_⟩
+        · have hfst : (Prod.fst ∘ fun z : X ↦ (z, b)) = id := rfl
+          rw [Filter.map_map, hfst, Filter.map_id]
+          exact hz
+        · rw [Filter.map_map]
+          have hmap : Filter.map (Prod.snd ∘ fun z : X ↦ (z, b)) F ≤ pure b := by
+            intro T hT
+            simp only [Filter.mem_map, Filter.mem_pure] at hT ⊢
+            exact Filter.Eventually.of_forall fun _ ↦ hT
+          exact h₂.1 hmap (h₂.2 b)
+      have hx_slice : x ∈ (fun z : X ↦ (z, b)) ⁻¹' U := by
+        rcases hc₁ _ (isClopen_preimage_of_isContinuous hslice₁ hU) with hemp | huniv
+        · exfalso
+          have hmem : a ∈ (fun z : X ↦ (z, b)) ⁻¹' U := habU
+          rw [hemp] at hmem
+          exact hmem
+        · rw [huniv]
+          trivial
+      have hslice₂ : IsContinuous L₂ (prodLimit L₁ L₂) (fun w : Y ↦ (x, w)) := by
+        intro F w hw
+        refine ⟨?_, ?_⟩
+        · rw [Filter.map_map]
+          have hmap : Filter.map (Prod.fst ∘ fun w : Y ↦ (x, w)) F ≤ pure x := by
+            intro T hT
+            simp only [Filter.mem_map, Filter.mem_pure] at hT ⊢
+            exact Filter.Eventually.of_forall fun _ ↦ hT
+          exact h₁.1 hmap (h₁.2 x)
+        · have hsnd : (Prod.snd ∘ fun w : Y ↦ (x, w)) = id := rfl
+          rw [Filter.map_map, hsnd, Filter.map_id]
+          exact hw
+      rcases hc₂ _ (isClopen_preimage_of_isContinuous hslice₂ hU) with hemp | huniv
+      · exfalso
+        have hmem : b ∈ (fun w : Y ↦ (x, w)) ⁻¹' U := hx_slice
+        rw [hemp] at hmem
+        exact hmem
+      · have hmem : y ∈ (Set.univ : Set Y) := trivial
+        rw [← huniv] at hmem
+        exact hmem
+
+/-- Subtype of `ℝ` omitting `{1 / (n + 1) | n : ℕ}`, used in `topologicalModification_prodLimit_ne`
+to witness that `topologicalModification` does not commute with products. -/
+abbrev NonLocallyCompactReal : Type :=
+  {x : ℝ // ∀ n : ℕ, x ≠ 1 / ((n : ℝ) + 1)}
+
+/-- Carrier `(ℕ × ℕ) ⊕ Unit` for the finite-column sequential fan convergence `seqFanLimit`. -/
+abbrev SeqFanPt : Type := (ℕ × ℕ) ⊕ Unit
+
+/-- Finite-column sequential fan convergence on `SeqFanPt`: filters converge to `Sum.inr ()` iff
+they are finer than the supremum of finitely many column tails together with `pure (Sum.inr ())`. -/
+def seqFanLimit (F : Filter SeqFanPt) : Set SeqFanPt :=
+  {y : SeqFanPt |
+    (∃ nk : ℕ × ℕ, y = Sum.inl nk ∧ F ≤ pure (Sum.inl nk)) ∨
+    (y = Sum.inr () ∧ ∃ s : Finset ℕ,
+      F ≤ (⨆ n ∈ s, Filter.map (fun k : ℕ ↦ Sum.inl (n, k)) Filter.atTop) ⊔
+        pure (Sum.inr ()))}
+
+/-- `seqFanLimit` is a Kent convergence space. -/
+theorem isKentSpace_seqFanLimit : IsKentSpace seqFanLimit := by
+  refine ⟨fun F G hFG y hy ↦ ?_, fun y ↦ ?_⟩
+  · rcases hy with ⟨nk, rfl, hle⟩ | ⟨rfl, s, hle⟩
+    · exact Or.inl ⟨nk, rfl, hFG.trans hle⟩
+    · exact Or.inr ⟨rfl, s, hFG.trans hle⟩
+  · cases y with
+    | inl nk => exact Or.inl ⟨nk, rfl, le_rfl⟩
+    | inr u => exact Or.inr ⟨rfl, ∅, le_sup_right⟩
+
+private noncomputable def nonLocCompactSeqVal (n k : ℕ) : ℝ :=
+  1 / ((n : ℝ) + 1) + 1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2))
+
+private lemma nonLocCompactSeqVal_mem (n k : ℕ) :
+    ∀ m : ℕ, nonLocCompactSeqVal n k ≠ 1 / ((m : ℝ) + 1) := by
+  intro m h
+  have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+  have hn2 : (0 : ℝ) < (n : ℝ) + 2 := by positivity
+  have hk2 : (2 : ℝ) ≤ (k : ℝ) + 2 := by linarith
+  have hlt1 : (1 : ℝ) / ((n : ℝ) + 1) < nonLocCompactSeqVal n k := by
+    unfold nonLocCompactSeqVal
+    have hpos : (0 : ℝ) < 1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2)) := by positivity
+    linarith
+  have hlt2 : nonLocCompactSeqVal n k < 1 / (n : ℝ) ∨ n = 0 := by
+    rcases Nat.eq_zero_or_pos n with rfl | hn
+    · exact Or.inr rfl
+    · left
+      unfold nonLocCompactSeqVal
+      have hn0 : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+      have hdiff : (1 : ℝ) / (n : ℝ) - 1 / ((n : ℝ) + 1) =
+          1 / ((n : ℝ) * ((n : ℝ) + 1)) := by
+        field_simp
+        ring
+      have hsmall : 1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2)) <
+          1 / ((n : ℝ) * ((n : ℝ) + 1)) := by
+        apply one_div_lt_one_div_of_lt (by positivity)
+        have h1 : (n : ℝ) * ((n : ℝ) + 1) < ((n : ℝ) + 1) * ((n : ℝ) + 2) := by nlinarith
+        have h2 : ((n : ℝ) + 1) * ((n : ℝ) + 2) ≤
+            ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2) :=
+          le_mul_of_one_le_right (by positivity) (by linarith)
+        linarith
+      linarith
+  by_cases hm : m < n
+  · rcases hlt2 with hlt2 | rfl
+    · have hm1 : ((m : ℝ) + 1) ≤ (n : ℝ) := by exact_mod_cast hm
+      have hle : (1 : ℝ) / (n : ℝ) ≤ 1 / ((m : ℝ) + 1) :=
+        one_div_le_one_div_of_le (by positivity) hm1
+      linarith
+    · omega
+  · have hmn : n ≤ m := Nat.le_of_not_lt hm
+    have hm1 : ((n : ℝ) + 1) ≤ (m : ℝ) + 1 := by exact_mod_cast Nat.succ_le_succ hmn
+    have hle : 1 / ((m : ℝ) + 1) ≤ 1 / ((n : ℝ) + 1) :=
+      one_div_le_one_div_of_le hn1 hm1
+    linarith
+
+private noncomputable def nonLocCompactSeq (n k : ℕ) : NonLocallyCompactReal :=
+  ⟨nonLocCompactSeqVal n k, nonLocCompactSeqVal_mem n k⟩
+
+/-- **Remark 1** (first sentence): `topologicalModification` does not commute with products in
+general. On `NonLocallyCompactReal = {x : ℝ // ∀ n : ℕ, x ≠ 1 / (n + 1)}` with the subspace
+Euclidean topology and `SeqFanPt = (ℕ × ℕ) ⊕ Unit` with the finite-column sequential fan
+convergence `seqFanLimit`, `topologicalModification (prodLimit L₁ L₂) ≠
+prodLimit (topologicalModification L₁) (topologicalModification L₂)`. -/
+theorem topologicalModification_prodLimit_ne :
+    let L₁ := topologicalLimit NonLocallyCompactReal
+    let L₂ := seqFanLimit
+    topologicalModification (prodLimit L₁ L₂) ≠
+      prodLimit (topologicalModification L₁) (topologicalModification L₂) := by
+  classical
+  intro L₁ L₂ heq
+  let C : Set (NonLocallyCompactReal × SeqFanPt) :=
+    {p | ∃ n k : ℕ, p = (nonLocCompactSeq n k, Sum.inl (n, k))}
+  let x₀ : NonLocallyCompactReal :=
+    ⟨0, fun n h ↦ by
+      have hpos : (0 : ℝ) < 1 / ((n : ℝ) + 1) := by positivity
+      linarith⟩
+  have hCclosed : FilterConvergence.IsClosed (prodLimit L₁ L₂) C := by
+    intro F hCF ⟨x, y⟩ ⟨hxF, hyF⟩
+    rcases hyF with ⟨nk, rfl, hle⟩ | ⟨rfl, s, hle⟩
+    · let G : Filter (NonLocallyCompactReal × SeqFanPt) := F ⊓ 𝓟 C
+      have hG_ne : G.NeBot := Filter.inf_principal_neBot_iff.mpr hCF
+      have hG_fst_ne : (Filter.map Prod.fst G).NeBot := hG_ne.map Prod.fst
+      have hle_pure : Filter.map Prod.fst G ≤ pure (nonLocCompactSeq nk.1 nk.2) := by
+        intro S hS
+        rw [Filter.mem_map]
+        have h1 : Prod.snd ⁻¹' ({Sum.inl nk} : Set SeqFanPt) ∈ G :=
+          Filter.mem_inf_of_left (hle (Filter.mem_pure.mpr rfl))
+        have h2 : C ∈ G := Filter.mem_inf_of_right (Filter.mem_principal_self C)
+        refine Filter.mem_of_superset (Filter.inter_mem h1 h2) ?_
+        rintro ⟨z, w⟩ ⟨hw, n, k, hzw⟩
+        simp only [Set.mem_preimage, Set.mem_singleton_iff] at hw
+        subst hw
+        simp only [Prod.mk.injEq] at hzw
+        rcases hzw with ⟨rfl, hw_eq⟩
+        have hnk : (n, k) = nk := Sum.inl.inj hw_eq.symm
+        have hn_eq : n = nk.1 := congrArg Prod.fst hnk
+        have hk_eq : k = nk.2 := congrArg Prod.snd hnk
+        rw [hn_eq, hk_eq]
+        exact hS
+      have hG_nhds : Filter.map Prod.fst G ≤ 𝓝 x :=
+        isKentSpace_topologicalLimit.1 (Filter.map_mono inf_le_left) hxF
+      have hnhds : x = nonLocCompactSeq nk.1 nk.2 := by
+        by_contra hne
+        have hne_val : x.1 ≠ nonLocCompactSeqVal nk.1 nk.2 := fun h ↦
+          hne (Subtype.ext h)
+        let ε : ℝ := |nonLocCompactSeqVal nk.1 nk.2 - x.1| / 2
+        have hε : 0 < ε := half_pos (abs_pos.mpr (sub_ne_zero.mpr hne_val.symm))
+        have hball : Subtype.val ⁻¹' Metric.ball x.1 ε ∈ Filter.map Prod.fst G := by
+          apply hG_nhds
+          rw [nhds_subtype_eq_comap]
+          exact Filter.preimage_mem_comap (Metric.ball_mem_nhds x.1 hε)
+        have hsing : ({nonLocCompactSeq nk.1 nk.2} : Set NonLocallyCompactReal) ∈
+            Filter.map Prod.fst G := hle_pure (Filter.mem_pure.mpr rfl)
+        obtain ⟨z, hz_ball, hz_eq⟩ := hG_fst_ne.nonempty_of_mem (Filter.inter_mem hball hsing)
+        simp only [Set.mem_singleton_iff] at hz_eq
+        subst hz_eq
+        rw [Set.mem_preimage, Metric.mem_ball, Real.dist_eq] at hz_ball
+        dsimp [nonLocCompactSeq] at hz_ball
+        have h0 : 0 < |nonLocCompactSeqVal nk.1 nk.2 - x.1| :=
+          abs_pos.mpr (sub_ne_zero.mpr hne_val.symm)
+        dsimp [ε] at hz_ball
+        linarith [h0]
+      subst hnhds
+      exact ⟨nk.1, nk.2, rfl⟩
+    · exfalso
+      have hdelta : ∀ n : ℕ, ∃ δ : ℝ, 0 < δ ∧ 2 * δ = |x.1 - 1 / ((n : ℝ) + 1)| := by
+        intro n
+        have hne : x.1 - 1 / ((n : ℝ) + 1) ≠ 0 := sub_ne_zero.mpr (x.2 n)
+        exact ⟨|x.1 - 1 / ((n : ℝ) + 1)| / 2, half_pos (abs_pos.mpr hne), by ring⟩
+      choose δ hδ_pos hδ_eq using hdelta
+      have hK : ∀ n : ℕ, ∃ K : ℕ,
+          1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((K : ℝ) + 2)) < δ n := by
+        intro n
+        obtain ⟨K, hK⟩ := exists_nat_gt (1 / δ n)
+        refine ⟨K, ?_⟩
+        have hn1 : (1 : ℝ) ≤ (n : ℝ) + 1 := by linarith
+        have hn2 : (1 : ℝ) ≤ (n : ℝ) + 2 := by linarith
+        have hK2 : (K : ℝ) < ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((K : ℝ) + 2) := by
+          have h1 : (1 : ℝ) ≤ ((n : ℝ) + 1) * ((n : ℝ) + 2) := by nlinarith
+          nlinarith
+        have hpos : (0 : ℝ) < ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((K : ℝ) + 2) := by positivity
+        rw [div_lt_iff₀ hpos]
+        have h1 : 1 < δ n * (K : ℝ) := by
+          have := (div_lt_iff₀ (hδ_pos n)).mp hK
+          linarith
+        nlinarith [hδ_pos n]
+      choose K hK_lt using hK
+      let U : Set NonLocallyCompactReal :=
+        ⋂ n ∈ s, Subtype.val ⁻¹' Metric.ball x.1 (δ n)
+      have hU_mem : U ∈ 𝓝 x := by
+        rw [nhds_subtype_eq_comap]
+        exact (Filter.biInter_finset_mem s).mpr fun n _ ↦
+          Filter.preimage_mem_comap (Metric.ball_mem_nhds x.1 (hδ_pos n))
+      let V : Set SeqFanPt :=
+        insert (Sum.inr ()) (⋃ n ∈ s, {w : SeqFanPt | ∃ k ≥ K n, w = Sum.inl (n, k)})
+      have hV_mem : V ∈ Filter.map Prod.snd F := by
+        apply hle
+        rw [Filter.mem_sup]
+        refine ⟨?_, ?_⟩
+        · rw [Filter.mem_iSup]
+          intro n
+          rw [Filter.mem_iSup]
+          intro hns
+          rw [Filter.mem_map, Filter.mem_atTop_sets]
+          refine ⟨K n, fun k hk ↦ Or.inr ?_⟩
+          exact Set.mem_iUnion₂.mpr ⟨n, hns, k, hk, rfl⟩
+        · exact Filter.mem_pure.mpr (Or.inl rfl)
+      have hmemF : Prod.fst ⁻¹' U ∩ Prod.snd ⁻¹' V ∈ F :=
+        Filter.inter_mem (hxF hU_mem) hV_mem
+      obtain ⟨⟨z, w⟩, ⟨hzU, hwV⟩, n, k, hzw⟩ := hCF _ hmemF
+      simp only [Prod.mk.injEq] at hzw
+      rcases hzw with ⟨rfl, rfl⟩
+      rcases hwV with h_eq | hwU
+      · cases h_eq
+      · obtain ⟨n', hn's, k', hk', heq_inl⟩ := Set.mem_iUnion₂.mp hwU
+        simp only [Sum.inl.injEq, Prod.mk.injEq] at heq_inl
+        rcases heq_inl with ⟨rfl, rfl⟩
+        have hz_lt : |nonLocCompactSeqVal n k - x.1| < δ n := by
+          have hball := Set.mem_iInter₂.mp hzU n hn's
+          rwa [Set.mem_preimage, Metric.mem_ball, Real.dist_eq] at hball
+        have hdiff_val :
+            |nonLocCompactSeqVal n k - 1 / ((n : ℝ) + 1)| =
+              1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2)) := by
+          unfold nonLocCompactSeqVal
+          rw [add_sub_cancel_left, abs_of_pos (by positivity)]
+        have hk_le : 1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2)) ≤
+            1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((K n : ℝ) + 2)) := by
+          apply one_div_le_one_div_of_le (by positivity)
+          have hkR : (K n : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk'
+          have hn12 : (0 : ℝ) < ((n : ℝ) + 1) * ((n : ℝ) + 2) := by positivity
+          nlinarith
+        have hval_lt : |nonLocCompactSeqVal n k - 1 / ((n : ℝ) + 1)| < δ n := by
+          rw [hdiff_val]
+          exact lt_of_le_of_lt hk_le (hK_lt n)
+        have htri : |x.1 - 1 / ((n : ℝ) + 1)| ≤
+            |nonLocCompactSeqVal n k - x.1| +
+              |nonLocCompactSeqVal n k - 1 / ((n : ℝ) + 1)| := by
+          have : x.1 - 1 / ((n : ℝ) + 1) =
+              -(nonLocCompactSeqVal n k - x.1) +
+                (nonLocCompactSeqVal n k - 1 / ((n : ℝ) + 1)) := by ring
+          rw [this]
+          calc |-(nonLocCompactSeqVal n k - x.1) +
+                (nonLocCompactSeqVal n k - 1 / ((n : ℝ) + 1))|
+              ≤ |-(nonLocCompactSeqVal n k - x.1)| +
+                |nonLocCompactSeqVal n k - 1 / ((n : ℝ) + 1)| := abs_add_le _ _
+            _ = |nonLocCompactSeqVal n k - x.1| +
+                |nonLocCompactSeqVal n k - 1 / ((n : ℝ) + 1)| := by rw [abs_neg]
+        linarith [hδ_eq n]
+  let WType := {W : Set SeqFanPt // FilterConvergence.IsOpen L₂ W ∧ Sum.inr () ∈ W}
+  let N₂ : Filter SeqFanPt := ⨅ W : WType, 𝓟 W.1
+  let F : Filter (NonLocallyCompactReal × SeqFanPt) := (𝓝 x₀ ×ˢ N₂) ⊓ 𝓟 C
+  have hF_neBot : F.NeBot := by
+    rw [Filter.inf_principal_neBot_iff]
+    intro S hS
+    rw [Filter.mem_prod_iff] at hS
+    obtain ⟨U, hU, V, hV, hUVS⟩ := hS
+    have hU_ball : ∃ ε : ℝ, 0 < ε ∧
+        ∀ z : NonLocallyCompactReal, |z.1| < ε → z ∈ U := by
+      rw [nhds_subtype_eq_comap, Filter.mem_comap] at hU
+      obtain ⟨U', hU', hU'sub⟩ := hU
+      obtain ⟨ε, hε, hball⟩ := Metric.mem_nhds_iff.mp hU'
+      refine ⟨ε, hε, fun z hz ↦ hU'sub (hball ?_)⟩
+      simpa [x₀, Real.dist_eq] using hz
+    obtain ⟨ε, hε, hε_sub⟩ := hU_ball
+    have hV_open : ∃ W : Set SeqFanPt, FilterConvergence.IsOpen L₂ W ∧ Sum.inr () ∈ W ∧ W ⊆ V := by
+      have : Nonempty WType := ⟨⟨Set.univ, fun _ _ ↦ Filter.univ_mem, trivial⟩⟩
+      have hdir : Directed (fun x₁ x₂ : Filter SeqFanPt ↦ x₁ ≥ x₂) (fun W : WType ↦ 𝓟 W.1) := by
+        intro W₁ W₂
+        refine ⟨⟨W₁.1 ∩ W₂.1, ?_, ⟨W₁.2.2, W₂.2.2⟩⟩,
+          Filter.principal_mono.mpr Set.inter_subset_left,
+          Filter.principal_mono.mpr Set.inter_subset_right⟩
+        intro G ⟨w, hwG, hw1, hw2⟩
+        exact Filter.inter_mem (W₁.2.1 ⟨w, hwG, hw1⟩) (W₂.2.1 ⟨w, hwG, hw2⟩)
+      obtain ⟨I, hI⟩ := (Filter.mem_iInf_of_directed hdir V).mp hV
+      exact ⟨I.1, I.2.1, I.2.2, Filter.mem_principal.mp hI⟩
+    obtain ⟨W, hW_open, hW_inr, hWV⟩ := hV_open
+    obtain ⟨n, hn⟩ := exists_nat_gt (2 / ε)
+    have hW_col : W ∈ Filter.map (fun k : ℕ ↦ Sum.inl (n, k)) Filter.atTop := by
+      refine hW_open ⟨Sum.inr (), ?_, hW_inr⟩
+      refine Or.inr ⟨rfl, {n}, le_sup_of_le_left ?_⟩
+      exact le_iSup₂ (f := fun m (_ : m ∈ ({n} : Finset ℕ)) ↦
+        Filter.map (fun k : ℕ ↦ Sum.inl (m, k)) Filter.atTop) n (Finset.mem_singleton_self n)
+    rw [Filter.mem_map, Filter.mem_atTop_sets] at hW_col
+    obtain ⟨k, hk⟩ := hW_col
+    have hkW : Sum.inl (n, k) ∈ W := hk k le_rfl
+    have hval_lt : |nonLocCompactSeqVal n k| < ε := by
+      have hn1 : (0 : ℝ) < (n : ℝ) + 1 := by positivity
+      have hn2 : (1 : ℝ) ≤ (n : ℝ) + 2 := by linarith
+      have hk2 : (2 : ℝ) ≤ (k : ℝ) + 2 := by linarith
+      have hpos : 0 < nonLocCompactSeqVal n k := by unfold nonLocCompactSeqVal; positivity
+      rw [abs_of_pos hpos]
+      have hle : nonLocCompactSeqVal n k ≤ 2 / ((n : ℝ) + 1) := by
+        unfold nonLocCompactSeqVal
+        have hpart : 1 / (((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2)) ≤
+            1 / ((n : ℝ) + 1) := by
+          apply one_div_le_one_div_of_le hn1
+          have h1 : (n : ℝ) + 1 ≤ ((n : ℝ) + 1) * ((n : ℝ) + 2) :=
+            le_mul_of_one_le_right hn1.le hn2
+          have h2 : ((n : ℝ) + 1) * ((n : ℝ) + 2) ≤
+              ((n : ℝ) + 1) * ((n : ℝ) + 2) * ((k : ℝ) + 2) :=
+            le_mul_of_one_le_right (by positivity) (by linarith)
+          exact h1.trans h2
+        linarith [show (1 : ℝ) / ((n : ℝ) + 1) + 1 / ((n : ℝ) + 1) = 2 / ((n : ℝ) + 1) by ring]
+      have hlt2 : 2 / ((n : ℝ) + 1) < ε := by
+        rw [div_lt_iff₀ hn1]
+        have h1 : 2 < (n : ℝ) * ε := (div_lt_iff₀ hε).mp hn
+        nlinarith
+      exact lt_of_le_of_lt hle hlt2
+    exact ⟨(nonLocCompactSeq n k, Sum.inl (n, k)),
+      ⟨hUVS ⟨hε_sub _ hval_lt, hWV hkW⟩, ⟨n, k, rfl⟩⟩⟩
+  have hmem_rhs :
+      (x₀, Sum.inr ()) ∈ prodLimit (topologicalModification L₁) (topologicalModification L₂) F := by
+    refine ⟨?_, ?_⟩
+    · intro A hAF hAclosed
+      have hfst_le : Filter.map Prod.fst F ≤ 𝓝 x₀ :=
+        (Filter.map_mono inf_le_left).trans Filter.tendsto_fst
+      exact hAclosed hAF hfst_le
+    · intro B hBF hBclosed
+      by_contra hnot
+      have hsnd_le : Filter.map Prod.snd F ≤ N₂ :=
+        (Filter.map_mono inf_le_left).trans Filter.tendsto_snd
+      have hBc_open : FilterConvergence.IsOpen L₂ Bᶜ :=
+        isOpen_iff_isClosed_compl.mpr (by simpa using hBclosed)
+      have hBc_N₂ : Bᶜ ∈ N₂ :=
+        (iInf_le (fun W : WType ↦ 𝓟 W.1) ⟨Bᶜ, hBc_open, hnot⟩) (Filter.mem_principal_self Bᶜ)
+      have hBc_snd : Bᶜ ∈ Filter.map Prod.snd F := hsnd_le hBc_N₂
+      exact (Filter.mem_grill_iff_compl_notMem.mp hBF) (by simpa using hBc_snd)
+  rw [← heq] at hmem_rhs
+  have hCgrill : C ∈ F.grill := by
+    rw [Filter.mem_grill_iff_compl_notMem]
+    intro hCc
+    have hCmem : C ∈ F := Filter.mem_inf_of_right (Filter.mem_principal_self C)
+    exact hF_neBot.ne (Filter.empty_mem_iff_bot.mp (by simpa using Filter.inter_mem hCmem hCc))
+  obtain ⟨n, k, hnk⟩ := hmem_rhs C hCgrill hCclosed
+  have h_eq := congrArg Prod.snd hnk
+  cases h_eq
+
+end ProductConnectedness
 
 end
 

@@ -1,20 +1,22 @@
 # Covariance matrix estimation in the singular case using regularized Cholesky factor
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the analytical definitions, derivations, and optimality results in Olivier
 Besson, *"Covariance matrix estimation in the singular case using regularized Cholesky factor"*
-(`arXiv:2505.16302v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+(`arXiv:2505.16302v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
 
 ## Formalization Notes
 
 Notes on typographical discrepancies between the compiled source preprint
-`reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v1`) and the
+`reg_chol_singular_arxiv.tex` (`arXiv:2505.16302v2`) and the
 formalized definitions and statements.
 
 ### 1. Missing Transpose on `H₁₁` in the Rightmost Block Matrix of Equation (18)
 
 - **Source location**: `reg_chol_singular_arxiv.tex`
-  (`arXiv:2505.16302v1`), Section 2.4 (`\subsection{Practical scheme}`), equation (18) (line 171).
+  (`arXiv:2505.16302v2`), Section 2.4 (`\subsection{Practical scheme}`), equation (18) (line 171).
 - **Description**: In the text immediately preceding equation (18) (line 169), the practical
   covariance matrix estimator is defined as `Π H̃ D H̃ᵀ Πᵀ`, where
   `H̃ = [[H₁₁, 0], [H₂₁, α I_{p-n}]]` (equation (17)) and `H₁₁` is lower triangular with positive
@@ -40,7 +42,7 @@ formalized definitions and statements.
 - **Title**: *Covariance matrix estimation in the singular case using regularized Cholesky factor*
 - **Author(s)**: Olivier Besson
 - **Copyright**: Copyright © 2025 Olivier Besson (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2505.16302 (`arXiv:2505.16302v1`); arXiv math.ST (2025)
+- **Source**: https://arxiv.org/abs/2505.16302 (`arXiv:2505.16302v2`); arXiv math.ST (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -49,7 +51,7 @@ formalized definitions and statements.
 
 This formalization covers all analytical mathematical statements and derivations in Section 2
 (Subsections 2.1–2.4, equations (1)–(18)) of `reg_chol_singular_arxiv.tex`
-(`arXiv:2505.16302v1`) under standard Lean axioms, together with concrete finite-dimensional
+(`arXiv:2505.16302v2`) under standard Lean axioms, together with concrete finite-dimensional
 witnesses verifying positive definiteness and clarifying a typographical transpose omission in
 equation (18) (detailed in `## Formalization Notes`). Section 3 reports empirical Monte Carlo simulation figures
 comparing estimators across condition numbers and spectral shapes, which are outside the analytical

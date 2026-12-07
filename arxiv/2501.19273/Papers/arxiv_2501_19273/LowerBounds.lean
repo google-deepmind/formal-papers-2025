@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Millen Kanabar, Michael Gastpar, "Model
    Non-Collapse: Minimax Bounds for Recursive Discrete Distribution Estimation",
-   arXiv:2501.19273, https://arxiv.org/abs/2501.19273, DOI:
+   arXiv:2501.19273v4, https://arxiv.org/abs/2501.19273v4, DOI:
    https://doi.org/10.1109/tit.2025.3649611. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -17,44 +17,43 @@ import Papers.arxiv_2501_19273.MomentBounds
 /-!
 # Self-Consuming KL Perturbation Bound and Minimax Lower Bounds
 
-Formalization of KL-bound-to-risk bridges, Lemma `\label{lem:lower-bound-partial}` for
-self-consuming sample laws, the self-consuming KL perturbation upper bound
-(`\label{eq:upper-bound-kl}`), and Theorem `\label{thm:lower-bound}` (with $k = 1$ sharpness
-disproofs) for `self-consumption_arxiv.tex`.
+Formalization of KL-bound-to-risk bridges, Lemma 7 for self-consuming sample laws, the
+self-consuming KL perturbation upper bound (Appendix A), and Theorem 1 (with $k = 1$ sharpness
+disproofs) for `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`).
 
 ## Main declarations
 
-All declarations reside in `namespace Papers.«arxiv-2501.19273»`:
+All declarations reside in `namespace Papers.arxiv_2501_19273`:
 
 * `assouadDelta_mem_Icc_quarter`, `iSup_integral_l2SqLoss_ge_of_klDiv_le`,
   `iSup_integral_l1Loss_ge_of_klDiv_le`, `iSup_integral_l2SqLoss_ge_of_klDiv_le_quarter`: reusable
   KL-bound-to-risk lower bound bridges for accumulation, oracle, and data-replacement analyses.
 * `klDiv_selfConsumingMeasure_assouad_ne_top`, `minimaxL2SqRisk_ge_assouad_kl`,
-  `minimaxL1Risk_ge_assouad_kl`: unconditional KL finiteness on $\delta \in [0, 1)$ and Lemma
-  `\label{lem:lower-bound-partial}` for self-consuming estimation.
+  `minimaxL1Risk_ge_assouad_kl`: unconditional KL finiteness on $\delta \in [0, 1)$ and Lemma 7
+  for self-consuming estimation.
 * `klDiv_selfConsumingMeasure_assouad_le`, `toReal_klDiv_selfConsumingMeasure_assouad_le`:
   chain-rule KL upper bound for Assouad-perturbed self-consuming laws in terms of
   $\sum_{i=0}^t n_i \alpha_i^2 + h_t(1/(4k))$.
-* `minimaxL2SqRisk_ge`, `minimaxL1Risk_ge`, `minimaxL2SqRisk_ge_of_le_quarter`: Theorem
-  `\label{thm:lower-bound}` for $\ell_2^2$ and $\ell_1$ minimax risks when $k \ge 2$ and the
-  effective sample size plus cumulative error term is at least $k / 4$ (and the complementary
-  $1 / (128 k)$ bound when $\le k / 4$).
+* `minimaxL2SqRisk_ge`, `minimaxL1Risk_ge`, `minimaxL2SqRisk_ge_of_le_quarter`: Theorem 1 for
+  $\ell_2^2$ and $\ell_1$ minimax risks when $k \ge 2$ and the effective sample size plus
+  cumulative error term is at least $k / 4$ (and the complementary $1 / (128 k)$ bound when
+  $\le k / 4$).
 * `not_minimaxL2SqRisk_ge_of_eq_one`, `not_minimaxL1Risk_ge_of_eq_one`: sharpness disproofs
-  showing that Theorem `\label{thm:lower-bound}` requires $k \ge 2$.
+  showing that Theorem 1 requires $k \ge 2$.
 
 ## Source correspondence
 
-Anchored to `self-consumption_arxiv.tex`:
+Anchored to `self-consumption_final_arxiv.tex` (`arXiv:2501.19273v4`):
 
-* Lemma `\label{lem:lower-bound-partial}` (lines 382–388, 603–634):
+* Lemma 7 (lines 449–455, 668–701):
   `minimaxL2SqRisk_ge_assouad_kl`, `minimaxL1Risk_ge_assouad_kl`.
-* Theorem `\label{thm:lower-bound}` KL perturbation step (lines 400–428):
+* Theorem 1 KL perturbation step (lines 466–492):
   `klDiv_selfConsumingMeasure_assouad_le`, `toReal_klDiv_selfConsumingMeasure_assouad_le`.
-* Theorem `\label{thm:lower-bound}` (lines 170–177, 429–433): `minimaxL2SqRisk_ge`,
+* Theorem 1 (lines 194–201, 493–496): `minimaxL2SqRisk_ge`,
   `minimaxL1Risk_ge`, `minimaxL2SqRisk_ge_of_le_quarter`.
 -/
 
-@[expose] public section
+public section
 
 open scoped ENNReal NNReal
 
@@ -264,7 +263,7 @@ theorem klDiv_selfConsumingMeasure_assouad_ne_top {k : ℕ} [NeZero k] (n : ℕ 
       (lintegral_klDiv_mixStdSimplex_ne_top n (α (t + 1))
         (hα (t + 1) (Nat.succ_pos t) le_rfl) (pHat (Fin.last t)) hδ v w _)⟩
 
-/-- Lemma 6 (`\label{lem:lower-bound-partial}`) for $\ell_2^2$ minimax risk in the self-consuming
+/-- Lemma 7 for $\ell_2^2$ minimax risk in the self-consuming
 estimation model (`2 ≤ k`, `δ ∈ [0, 1)`). -/
 theorem minimaxL2SqRisk_ge_assouad_kl {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
     (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
@@ -283,7 +282,7 @@ theorem minimaxL2SqRisk_ge_assouad_kl {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ)
     (fun j v _ ↦ klDiv_selfConsumingMeasure_assouad_ne_top n α t hα pHat hδ v (assouadFlip v j))
     (measurable_of_finite est)
 
-/-- Lemma 6 (`\label{lem:lower-bound-partial}`) for $\ell_1$ minimax risk in the self-consuming
+/-- Lemma 7 for $\ell_1$ minimax risk in the self-consuming
 estimation model (`2 ≤ k`, `δ ∈ [0, 1)`). -/
 theorem minimaxL1Risk_ge_assouad_kl {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α : ℕ → ℝ) (t : ℕ)
     (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
@@ -577,7 +576,7 @@ theorem toReal_klDiv_selfConsumingMeasure_assouad_le {k : ℕ} (hk : 2 ≤ k) (n
           rw [hcumul_succ, Finset.sum_range_succ (f := fun i ↦ (n i : ℝ) * α i ^ 2) (t + 1)]; ring
 
 /-- Extended-nonnegative-real KL perturbation upper bound for Assouad-perturbed self-consuming
-laws (`\label{eq:upper-bound-kl}`). -/
+laws (Appendix A, line 491). -/
 theorem klDiv_selfConsumingMeasure_assouad_le {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α : ℕ → ℝ)
     (t : ℕ) (hα₀ : α 0 = 1) (hα : ∀ i, 1 ≤ i → i ≤ t → α i ∈ Set.Icc (0 : ℝ) 1)
     (pHat : ∀ i : Fin t, StageEstimator n k i.1) {δ : ℝ} (hδ : δ ∈ Set.Icc (0 : ℝ) (1 / 4))
@@ -595,9 +594,9 @@ theorem klDiv_selfConsumingMeasure_assouad_le {k : ℕ} (hk : 2 ≤ k) (n : ℕ 
   exact ENNReal.ofReal_le_ofReal
     (toReal_klDiv_selfConsumingMeasure_assouad_le hk n α t hα₀ hα pHat hδ j v hv)
 
-/-! ### 4. Theorem `\label{thm:lower-bound}` and `k = 1` Sharpness Disproofs -/
+/-! ### 4. Theorem 1 and `k = 1` Sharpness Disproofs -/
 
-/-- Theorem 1 (`\label{thm:lower-bound}`) for $\ell_2^2$ minimax risk: for `2 ≤ k`, `α 0 = 1`,
+/-- Theorem 1 for $\ell_2^2$ minimax risk: for `2 ≤ k`, `α 0 = 1`,
 and `(k : ℝ) / 4 ≤ ∑ i ≤ t, n i * α i ^ 2 + cumulErrorTerm n α t hα pHat (1 / (4 * k))`,
 `(1 / 512) / (∑ i ≤ t, n i * α i ^ 2 + cumulErrorTerm n α t hα pHat (1 / (4 * k))) ≤
 minimaxL2SqRisk n α t hα pHat`. -/
@@ -614,7 +613,7 @@ theorem minimaxL2SqRisk_ge {k : ℕ} (hk : 2 ≤ k) (n : ℕ → ℕ) (α : ℕ 
     (fun j v hv ↦ klDiv_selfConsumingMeasure_assouad_le hk n α t hα₀ hα pHat
       (assouadDelta_mem_Icc_quarter hk hthresh) j v hv) (measurable_of_finite est)
 
-/-- Theorem 1 (`\label{thm:lower-bound}`) for $\ell_1$ minimax risk: for `2 ≤ k`, `α 0 = 1`,
+/-- Theorem 1 for $\ell_1$ minimax risk: for `2 ≤ k`, `α 0 = 1`,
 and `(k : ℝ) / 4 ≤ ∑ i ≤ t, n i * α i ^ 2 + cumulErrorTerm n α t hα pHat (1 / (4 * k))`,
 `√((k / 4096) / (∑ i ≤ t, n i * α i ^ 2 + cumulErrorTerm n α t hα pHat (1 / (4 * k)))) ≤
 minimaxL1Risk n α t hα pHat`. -/
@@ -646,7 +645,7 @@ theorem minimaxL2SqRisk_ge_of_le_quarter {k : ℕ} (hk : 2 ≤ k) (n : ℕ → �
     (fun j v hv ↦ klDiv_selfConsumingMeasure_assouad_le hk n α t hα₀ hα pHat ⟨by norm_num, le_rfl⟩
       j v hv) (measurable_of_finite est)
 
-/-- Sharpness of `2 ≤ k` in Theorem `\label{thm:lower-bound}` ($\ell_2^2$ bound): at `k = 1`,
+/-- Sharpness of `2 ≤ k` in Theorem 1 ($\ell_2^2$ bound): at `k = 1`,
 `t = 0`, `n _ = 1`, `α _ = 1`, the threshold `(k : ℝ) / 4 ≤ ∑ n_i α_i² + h_t(1/(4k))` holds
 (`1 / 4 ≤ 1`), yet `(1 / 512) / (∑ n_i α_i² + h_t(1/(4k))) > minimaxL2SqRisk = 0`. -/
 theorem not_minimaxL2SqRisk_ge_of_eq_one :
@@ -664,7 +663,7 @@ theorem not_minimaxL2SqRisk_ge_of_eq_one :
   rw [minimaxL2SqRisk_eq_zero_of_eq_one rfl (fun _ ↦ 1) (fun _ ↦ 1) 0 hα pHat]
   simp [cumulErrorTerm_zero]
 
-/-- Sharpness of `2 ≤ k` in Theorem `\label{thm:lower-bound}` ($\ell_1$ bound): at `k = 1`,
+/-- Sharpness of `2 ≤ k` in Theorem 1 ($\ell_1$ bound): at `k = 1`,
 `t = 0`, `n _ = 1`, `α _ = 1`, the threshold `(k : ℝ) / 4 ≤ ∑ n_i α_i² + h_t(1/(4k))` holds
 (`1 / 4 ≤ 1`), yet `√((k / 4096) / (∑ n_i α_i² + h_t(1/(4k)))) > minimaxL1Risk = 0`. -/
 theorem not_minimaxL1Risk_ge_of_eq_one :

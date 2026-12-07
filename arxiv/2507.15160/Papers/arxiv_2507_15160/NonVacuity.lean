@@ -11,9 +11,11 @@ module
 -/
 
 public import Papers.arxiv_2507_15160.PartialTheta
-public import Papers.arxiv_2507_15160.QHypergeometric
 public import Papers.arxiv_2507_15160.BilateralKronecker
+public import PaperLib.Analysis.QCalculus.Basic
+public import PaperLib.Analysis.QCalculus.RamanujanPsi
 
+import Papers.arxiv_2507_15160.QHypergeometric
 import PaperLib.NumberTheory.ModularForms.JacobiTheta.TrigTheta
 import Mathlib.Analysis.SpecificLimits.Basic
 import Mathlib.Tactic
@@ -104,7 +106,7 @@ $\lambda$-derivative power and product-Leibniz rules, Partial Theta monomial and
 identities, generalized Lambert, Mehler, and Rogers formulas, and the weighted classical Lambert
 specialization hold simultaneously. -/
 theorem nonvacuity_partialTheta_and_lambert :
-    let x : ℂ := 1
+    (let x : ℂ := 1
     let y : ℂ := 1 / 3
     let z : ℂ := 1 / 4
     let w : ℂ := 1 / 5
@@ -139,7 +141,7 @@ theorem nonvacuity_partialTheta_and_lambert :
     (genLambertRogers a a x y t s q =
       partialTheta y q (fun u ↦ f (t * u) * f (s * u)) x) ∧
     ((∑' m : ℕ, a (m + 1) * (q ^ (m + 2) / (q - q ^ (m + 1) * q))) =
-      weightedClassicalLambert a q) := by
+      weightedClassicalLambert a q)) := by
   intro x y z w t s q a f R n nz k fv
   obtain ⟨hx0, hq0, hk, hy, hw, hxz, htxz, hxt, hsx, hq, hny⟩ :
       x ≠ 0 ∧ q ≠ 0 ∧ 1 ≤ k ∧ ‖y‖ < ‖x‖ ∧ ‖w‖ < ‖z‖ ∧ ‖x * z‖ < R ∧ ‖t * x * z‖ < R ∧
@@ -170,7 +172,7 @@ theorem, Heine's $q$-Gauss summation, Ramanujan's ${}_1\psi_1$ bilateral summati
 Cauchy generalized Lambert, Lambert–Mehler, and Lambert–Rogers corollaries hold
 simultaneously. -/
 theorem nonvacuity_qhypergeometric_identities :
-    let q : ℂ := 1 / 4
+    (let q : ℂ := 1 / 4
     let a : ℂ := 2 / 3
     let b : ℂ := 1 / 3
     let c : ℂ := 1 / 6
@@ -216,7 +218,7 @@ theorem nonvacuity_qhypergeometric_identities :
           (x ^ (n + m + 1) / (x - q ^ (n + m) * y)) * t ^ n * s ^ m) =
       (TauCeti.qPochhammerInf (a * t * x) q * TauCeti.qPochhammerInf (b * s * x) q) /
         (TauCeti.qPochhammerInf (t * x) q * TauCeti.qPochhammerInf (s * x) q) *
-        QCalculus.phi32 (t * x) (s * x) q (a * t * x) (b * s * x) q (y / x)) := by
+        QCalculus.phi32 (t * x) (s * x) q (a * t * x) (b * s * x) q (y / x))) := by
   intro q a b c x y z w t s
   obtain ⟨hq0, ha0, hb0, hq, hz, hcab, hbz, hy, hw, hxz, htxz, hxt, hsx⟩ :
       q ≠ 0 ∧ a ≠ 0 ∧ b ≠ 0 ∧ ‖q‖ < 1 ∧ ‖z‖ < 1 ∧ ‖c / (a * b)‖ < 1 ∧
@@ -258,7 +260,7 @@ $0 < \mathrm{Im}\,y < \pi\,\mathrm{Im}\,\tau$, $\theta_1(z \mid \tau) \neq 0$,
 $\theta_1(y \mid \tau) \neq 0$, the series and infinite-product formulas for $\theta_1$, the
 Kronecker kernel evaluation, and Kronecker's bilateral identity hold simultaneously. -/
 theorem nonvacuity_kronecker_identities :
-    let τ : ℂ := Complex.I * ((Real.log 4 : ℝ) : ℂ) / (2 * (Real.pi : ℂ))
+    (let τ : ℂ := Complex.I * ((Real.log 4 : ℝ) : ℂ) / (2 * (Real.pi : ℂ))
     let y : ℂ := Complex.I * ((Real.log 2 : ℝ) : ℂ) / 2
     let z : ℂ := Complex.I * ((Real.log 3 : ℝ) : ℂ) / 2
     let q : ℂ := Complex.exp (2 * Real.pi * Complex.I * τ)
@@ -284,7 +286,7 @@ theorem nonvacuity_kronecker_identities :
         (TauCeti.qPochhammerInf a q * TauCeti.qPochhammerInf (q / a) q *
           TauCeti.qPochhammerInf wy q * TauCeti.qPochhammerInf (q / wy) q)) ∧
     ((∑' n : ℤ, Complex.exp (2 * (n : ℂ) * Complex.I * y) / (1 - q ^ n * a)) =
-      Complex.I / 2 * kroneckerFunction y z τ) := by
+      Complex.I / 2 * kroneckerFunction y z τ)) := by
   intro τ y z q wy a
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos (by norm_num)
   have hlog3_pos : 0 < Real.log 3 := Real.log_pos (by norm_num)

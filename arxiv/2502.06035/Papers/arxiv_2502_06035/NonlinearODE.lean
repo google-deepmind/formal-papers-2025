@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yun Yang, "Geometric flows and
-   space-periodic solitons on the light-cone", arXiv:2502.06035,
+   space-periodic solitons on the light-cone", arXiv:2502.06035v1,
    https://arxiv.org/abs/2502.06035, DOI: https://doi.org/10.1016/j.jde.2026.114666. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -39,9 +39,9 @@ import Mathlib.Tactic.Ring
 /-!
 # General Solutions of the Soliton Nonlinear ODEs (Theorem 1.4 and Corollary 1.5)
 
-Formalization of Theorem 1.4 (`\label{thm-ode}`, Section 4.4 `\label{subsec-ode}`) and
+Formalization of Theorem 1.4 (`thm-ode`, Section 4.4 `subsec-ode`) and
 Corollary 1.5 (`cfc250204.tex:402-413`) in Yun Yang, *Geometric flows and space-periodic solitons
-on the light-cone* (`arXiv:2502.06035`), under standard Lean axioms.
+on the light-cone* (`arXiv:2502.06035v1`), under standard Lean axioms.
 -/
 
 public section
@@ -299,7 +299,7 @@ theorem thm14_converse_representation {x₁ x₂ x₃ : ℝ} {ψ : ℝ → ℝ}
     (satisfiesSolitonCurvatureODE_jacobiSolitonCurvature hsum h12 h23)
   exact ⟨_, _, _, by rw [lorentzInner3_apply] at hvv; linarith, fun s ↦ hpol s⟩
 
-/-- Section 4.4 substitution (`\label{subsec-ode}`, `cfc250204.tex:1270-1277`): substituting
+/-- Section 4.4 substitution (`subsec-ode`, `cfc250204.tex:1270-1277`): substituting
 `ψ(s) = f(s) G(θ(s))` with `θ'(s) = ψ(s)⁻¹` at a point `s₀` where `f(s₀) ≠ 0` yields
 `G_{θθ} - 3 G_θ² / (2 G) - G / 2 + G³ (x₁ x₂ x₃) / 2 = 0` at `θ₀ = θ(s₀)`. -/
 theorem thm14_section44_G_ode {x₁ x₂ x₃ s₀ : ℝ} {ψ θ G : ℝ → ℝ}

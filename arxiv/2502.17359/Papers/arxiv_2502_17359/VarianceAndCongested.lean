@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Alexander Hammerl, Ravi Seshadri, Thomas
    Kjær Rasmussen, Otto Anker Nielsen, "Travel Time Reliability in Stochastic Kinematic Flow
-   Models", arXiv:2502.17359 (v1), https://arxiv.org/abs/2502.17359v1. Original paper copyright
+   Models", arXiv:2502.17359 (v2), https://arxiv.org/abs/2502.17359v2. Original paper copyright
    (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ the congested-regime queueing delay difference monotonicity (Lemma 3.2) derived 
 `repairedCumInflow`, `FundamentalDiagramData`, and downstream bottleneck counts `Ndown`, and the
 unconditional counterclockwise mean-variance inequality for stochastic queueing delays from
 Alexander Hammerl, Ravi Seshadri, Thomas Kjær Rasmussen, and Otto Anker Nielsen,
-*Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v1`).
+*Travel Time Reliability in Stochastic Kinematic Wave Models* (`arXiv:2502.17359v2`).
 
 All results are proved with zero `sorry` under standard Lean axioms.
 -/
@@ -98,7 +98,7 @@ theorem single_crossing_cov_nonneg_of_prod_nonneg
   rw [hmean_zero, mul_zero, sub_zero]
   exact hbound
 
-/-- Lemma 3.1 (`\label{lemma:characterization}`, covariance bound,
+/-- Lemma 3.1 (covariance bound,
 `Reliability_KinematicFlow.tex:210-224`): if `tau₁` is monotone, `tau₁ ∘ qp` and `tau₂ ∘ qp`
 have equal expectations in `L²(μ)`, and `tau₂ - tau₁` crosses zero strictly from negative to
 positive at `x₀`, then `cov[tau₁ ∘ qp, tau₂ ∘ qp - tau₁ ∘ qp; μ] ≥ 0`. -/
@@ -139,7 +139,7 @@ theorem lemma_3_1_characterization_nonneg
   rw [hdecomp, variance_add h1 hdiff]
   linarith
 
-/-- Lemma 3.1 (`\label{lemma:characterization}`, `Reliability_KinematicFlow.tex:210-216`):
+/-- Lemma 3.1 (`Reliability_KinematicFlow.tex:210-216`):
 if `tau₁` is monotone, `tau₁ ∘ qp` and `tau₂ ∘ qp` have equal expectations in `L²(μ)`, and
 there exists `x₀` such that `tau₂ x - tau₁ x < 0` for `x < x₀` and `tau₂ x - tau₁ x > 0` for
 `x > x₀`, then `Var[tau₁ ∘ qp; μ] ≤ Var[tau₂ ∘ qp; μ]`. -/
@@ -300,19 +300,19 @@ private lemma repairedTrapezoidalInflow_le_of_le {P : TrapezoidalDemandParams}
 
 /-- Strict monotonicity of the cumulative upstream inflow increment
 `qp ↦ repairedCumInflow P qp t₂ - repairedCumInflow P qp t₁` on `[qMin, qMax]` whenever
-`P.qb ≤ qMin`, `P.qe < qMin`, `(qMax - P.qb) / P.a ≤ P.tpe`, `t₁ < t₂`, and
+`P.qb ≤ qMin`, `P.qe ≤ qMin`, `(qMax - P.qb) / P.a ≤ P.tpe`, `t₁ < t₂`, and
 `t₁ ≤ P.tpe ≤ t₂`. -/
 theorem repairedCumInflow_diff_strictMonoOn {P : TrapezoidalDemandParams}
     {qMin qMax t₁ t₂ : ℝ}
-    (hqb : P.qb ≤ qMin) (hqe : P.qe < qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
+    (hqb : P.qb ≤ qMin) (hqe : P.qe ≤ qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
     (ht_lt : t₁ < t₂) (ht₁ : t₁ ≤ P.tpe) (ht₂ : P.tpe ≤ t₂) :
     StrictMonoOn (fun qp ↦ repairedCumInflow P qp t₂ - repairedCumInflow P qp t₁)
       (Set.Icc qMin qMax) := by
   intro qM hqM qP hqP hlt
   have hqbM : P.qb ≤ qM := hqb.trans hqM.1
   have hqbP : P.qb ≤ qP := hqb.trans hqP.1
-  have hqeM : P.qe ≤ qM := (hqe.trans_le hqM.1).le
-  have hqeP : P.qe ≤ qP := (hqe.trans_le hqP.1).le
+  have hqeM : P.qe ≤ qM := hqe.trans hqM.1
+  have hqeP : P.qe ≤ qP := hqe.trans hqP.1
   have ht1P : (qP - P.qb) / P.a ≤ P.tpe :=
     (div_le_div_of_nonneg_right (sub_le_sub_right hqP.2 P.qb) P.ha.le).trans ht1_le
   have ht1M : (qM - P.qb) / P.a ≤ P.tpe :=
@@ -356,7 +356,7 @@ theorem repairedCumInflow_diff_strictMonoOn {P : TrapezoidalDemandParams}
       exact lt_min hlt hqM_lt_ramp
     · push Not at ht1_tpe
       have htpe_t2 : P.tpe < t₂ := ht1_tpe.trans_lt ht_lt
-      have hqe_lt_qP : P.qe < qP := (hqe.trans_le hqM.1).trans hlt
+      have hqe_lt_qP : P.qe < qP := (hqe.trans hqM.1).trans_lt hlt
       let t2P : ℝ := P.tpe + (qP - P.qe) / P.b
       have htpe_t2P : P.tpe < t2P := by
         have hdiv_pos : 0 < (qP - P.qe) / P.b := div_pos (sub_pos.mpr hqe_lt_qP) P.hb
@@ -405,7 +405,7 @@ theorem repairedCumInflow_diff_strictMonoOn {P : TrapezoidalDemandParams}
 using `repairedCumInflow P` and `D.qbn > 0` (`Reliability_KinematicFlow.tex:320-327`). -/
 theorem lemma_3_2_c_final_trapezoidal {P : TrapezoidalDemandParams} {D : FundamentalDiagramData}
     {qMin qMax t₁ t₂ qpMinus qpPlus : ℝ}
-    (hqb : P.qb ≤ qMin) (hqe : P.qe < qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
+    (hqb : P.qb ≤ qMin) (hqe : P.qe ≤ qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
     (ht_lt : t₁ < t₂) (ht₁ : t₁ ≤ P.tpe) (ht₂ : P.tpe ≤ t₂)
     (hqMinus : qpMinus ∈ Set.Icc qMin qMax) (hqPlus : qpPlus ∈ Set.Icc qMin qMax)
     (hlt : qpMinus < qpPlus)
@@ -419,15 +419,15 @@ theorem lemma_3_2_c_final_trapezoidal {P : TrapezoidalDemandParams} {D : Fundame
   have hlt_diff := hmono hqMinus hqPlus hlt
   linarith
 
-/-- Lemma 3.2 (`\label{lemma:c_final}`, `Reliability_KinematicFlow.tex:320-327`):
+/-- Lemma 3.2 (`Reliability_KinematicFlow.tex:320-327`):
 when two vehicles entering at `t₁ < t₂` (`t₁ ≤ P.tpe ≤ t₂`) both encounter an active downstream
 bottleneck queue discharging at `D.qbn > 0` with cumulative conservation against the repaired
 trapezoidal inflow `repairedCumInflow P`, if `qpMinus < qpPlus` in `[qMin, qMax]` (`P.qb ≤ qMin`,
-`P.qe < qMin`, `(qMax - P.qb) / P.a ≤ P.tpe`) and `tau₂ qpMinus - tau₁ qpMinus = 0`, then
+`P.qe ≤ qMin`, `(qMax - P.qb) / P.a ≤ P.tpe`) and `tau₂ qpMinus - tau₁ qpMinus = 0`, then
 `0 < tau₂ qpPlus - tau₁ qpPlus`. -/
 theorem lemma_3_2_c_final {P : TrapezoidalDemandParams} {D : FundamentalDiagramData}
     {Ndown : ℝ → ℝ → ℝ} {tau₁ tau₂ : ℝ → ℝ} {qMin qMax t₁ t₂ qpMinus qpPlus : ℝ}
-    (hqb : P.qb ≤ qMin) (hqe : P.qe < qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
+    (hqb : P.qb ≤ qMin) (hqe : P.qe ≤ qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
     (ht_lt : t₁ < t₂) (ht₁ : t₁ ≤ P.tpe) (ht₂ : P.tpe ≤ t₂)
     (hqMinus : qpMinus ∈ Set.Icc qMin qMax) (hqPlus : qpPlus ∈ Set.Icc qMin qMax)
     (hlt : qpMinus < qpPlus)
@@ -538,7 +538,7 @@ theorem congested_regime_counterclockwise_variance_trapezoidal
     {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
     {P : TrapezoidalDemandParams} {D : FundamentalDiagramData}
     {Ndown : ℝ → ℝ → ℝ} {tau₁ tau₂ : ℝ → ℝ} {qp : Ω → ℝ} {qMin qMax t₁ t₂ x₀ : ℝ}
-    (hqb : P.qb ≤ qMin) (hqe : P.qe < qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
+    (hqb : P.qb ≤ qMin) (hqe : P.qe ≤ qMin) (ht1_le : (qMax - P.qb) / P.a ≤ P.tpe)
     (ht_lt : t₁ < t₂) (ht₁ : t₁ ≤ P.tpe) (ht₂ : P.tpe ≤ t₂)
     (hx₀S : x₀ ∈ Set.Icc qMin qMax) (hqp_mem : ∀ ω, qp ω ∈ Set.Icc qMin qMax)
     (hcons₁ : ∀ q ∈ Set.Icc qMin qMax, Ndown q (t₁ + tau₁ q) = repairedCumInflow P q t₁)
@@ -655,7 +655,8 @@ theorem congested_variance_witness :
   let D : FundamentalDiagramData :=
     { kj := 1
       q := TrafficNetwork.greenshieldsFlux 1 1
-      hk := TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one
+      hk := isConcaveDiagramFlux_of_isConcaveTrafficFlux
+        (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)
       l := 1
       hl := zero_lt_one
       qbn := 1 / 8
@@ -670,9 +671,10 @@ theorem congested_variance_witness :
   let tau₂ : ℝ → ℝ := fun q ↦
     tau₁ q + congestedTravelTimeDiff (fun t q' ↦ repairedCumInflow P q' t) D.qbn t₁ t₂ q
   let Ndown : ℝ → ℝ → ℝ := fun q t ↦ repairedCumInflow P q t₁ + D.qbn * (t - (t₁ + tau₁ q))
-  have hkCrit : D.kCrit = 1 / 2 := by
-    simp [FundamentalDiagramData.kCrit_def, D,
-      TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one]
+  have hkCrit : D.kCrit = 1 / 2 :=
+    (D.kCrit_eq_fluxMaximizer
+      (TrafficNetwork.isConcaveTrafficFlux_greenshieldsFlux zero_lt_one zero_lt_one)).trans
+      (TrafficNetwork.fluxMaximizer_greenshieldsFlux zero_lt_one zero_lt_one)
   have hqmax : D.qMax = 1 / 4 := by
     rw [FundamentalDiagramData.qMax_def, hkCrit]
     simp [D, TrafficNetwork.greenshieldsFlux_apply]

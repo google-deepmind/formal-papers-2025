@@ -31,7 +31,7 @@ import TauCeti.MeasureTheory.OptimalTransport.Wasserstein.WeakConvergence
 
 Velocity Lipschitz/boundedness estimates (Lemmas `\ref{lip}` & `\ref{lip2}`) and the unified
 Banach--Picard contraction and characteristic-flow solver for time-delayed continuity equations
-supporting `Papers/arxiv-2508.08157/MeanFieldExistence.lean` (`arXiv:2508.08157v2`).
+supporting `Papers/arxiv-2508.08157/MeanFieldExistence.lean` (`arXiv:2508.08157v1`).
 
 ## Main declarations
 

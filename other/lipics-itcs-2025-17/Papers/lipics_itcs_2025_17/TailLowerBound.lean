@@ -36,6 +36,8 @@ Formalizes Section 6.1 and the beginning of Section 6.2 of `lipics-itcs-2025-17`
   `[0, 1]`-valued degree-`d` functions `g` when `f` has degree `≤ k` and is far from juntas.
 * `theorem28_fourier_tail_lower_bound`: repaired Theorem 28 (`θ = μ² / (d^C C^k)`) improving
   the DFKO Fourier tail bound for `[0, 1]`-valued degree-`d` functions.
+* `theorem9_low_degree_dfko_junta`: Theorem 9 (`(ε, ε⁻² d^C C^k)`-junta approximation for
+  `[0, 1]`-valued degree-`d` functions with small Fourier tail above level `k`).
 -/
 
 namespace Papers.lipics_itcs_2025_17
@@ -713,6 +715,102 @@ public theorem theorem28_fourier_tail_lower_bound :
     gcongr
   rw [htail_eq] at hdist
   exact hcomp.trans hdist
+
+/-- **Theorem 9 (Improved DFKO junta bound for low-degree functions, `paper.md:189`)**:
+there exists a universal constant `C ≥ 2` such that for any `[0, 1]`-valued degree-`d` polynomial
+`f` and any `ε > 0`, if `∑_{|S| > k} f̂(S)² ≤ ε / (C^k d^C)`, then `f` is an
+`(ε, ε⁻² d^C C^k)`-junta. -/
+public theorem theorem9_low_degree_dfko_junta :
+    ∃ C : ℕ, 2 ≤ C ∧ ∀ {ι : Type u} [Fintype ι] [DecidableEq ι] {k d : ℕ},
+      ∀ {f : (ι → Bool) → ℝ}, f ∈ lowDegree ℝ ι d → (∀ x, f x ∈ Set.Icc (0 : ℝ) 1) →
+      ∀ {ε : ℝ}, 0 < ε →
+      (∑ S with k < #S, fourierCoeff f S ^ 2) ≤ ε / ((C : ℝ) ^ k * (d : ℝ) ^ C) →
+        IsApproxJunta f ε ((ε ^ 2)⁻¹ * (d : ℝ) ^ C * (C : ℝ) ^ k) := by
+  obtain ⟨C₀, hC₀_ge, h28⟩ := theorem28_fourier_tail_lower_bound
+  refine ⟨C₀ + 1, by omega, fun {ι} _ _ {k d} {f} hf_deg hf_rng {ε} hε htail => ?_⟩
+  by_cases hd0 : d = 0
+  · subst hd0
+    refine isApproxJunta_of_sum_not_subset_le hf_rng (J := ∅) (by simp) ?_
+    have hzero : ∑ S with ¬S ⊆ (∅ : Finset ι), fourierCoeff f S ^ 2 = 0 :=
+      Finset.sum_eq_zero fun S hS => by
+        have hSne : S ≠ ∅ := by simpa using (Finset.mem_filter.1 hS).2
+        have hScard : 0 < #S := Finset.card_pos.2 (Finset.nonempty_iff_ne_empty.2 hSne)
+        rw [fourierCoeff_eq_zero_of_mem_lowDegree hf_deg hScard, zero_pow two_ne_zero]
+    rw [hzero]
+    exact hε.le
+  have hd_pos : 1 ≤ d := Nat.pos_of_ne_zero hd0
+  by_cases hk0 : k = 0
+  · subst hk0
+    have hden_ge : (1 : ℝ) ≤ ((C₀ + 1 : ℕ) : ℝ) ^ 0 * (d : ℝ) ^ (C₀ + 1) := by
+      have hd1 : (1 : ℝ) ≤ (d : ℝ) ^ (C₀ + 1) := one_le_pow₀ (by exact_mod_cast hd_pos)
+      simpa using hd1
+    have hsum_eq :
+        (∑ S with ¬S ⊆ (∅ : Finset ι), fourierCoeff f S ^ 2) =
+          ∑ S with 0 < #S, fourierCoeff f S ^ 2 := by
+      refine Finset.sum_congr (by ext S; simp [Finset.card_pos, Finset.nonempty_iff_ne_empty])
+        fun _ _ => rfl
+    refine isApproxJunta_of_sum_not_subset_le hf_rng (J := ∅)
+      (by simp only [Finset.card_empty, CharP.cast_eq_zero]; positivity) ?_
+    rw [hsum_eq]
+    calc ∑ S with 0 < #S, fourierCoeff f S ^ 2
+        ≤ ε / (((C₀ + 1 : ℕ) : ℝ) ^ 0 * (d : ℝ) ^ (C₀ + 1)) := htail
+      _ ≤ ε / 1 := div_le_div_of_nonneg_left hε.le (by positivity) hden_ge
+      _ = ε := div_one ε
+  have hk_pos : 1 ≤ k := Nat.pos_of_ne_zero hk0
+  set θ : ℝ := ε ^ 2 / ((d : ℝ) ^ C₀ * (C₀ : ℝ) ^ k)
+  let J : Finset ι := Finset.univ.filter fun j => θ ≤ influence j f
+  have hθ_pos : 0 < θ := by
+    have hdR : (0 : ℝ) < d := by exact_mod_cast hd_pos
+    have hC0R : (0 : ℝ) < C₀ := by exact_mod_cast (by omega : 0 < C₀)
+    positivity
+  have hnot_sub : ∑ S with ¬S ⊆ J, fourierCoeff f S ^ 2 ≤ ε := by
+    by_contra hgt
+    push Not at hgt
+    have hlow := h28 hk_pos hd_pos hf_deg hf_rng hε hgt.le
+    have hd1 : (1 : ℝ) ≤ (d : ℝ) ^ C₀ := one_le_pow₀ (by exact_mod_cast hd_pos)
+    have hC0_lt : (C₀ : ℝ) < ((C₀ + 1 : ℕ) : ℝ) := by exact_mod_cast Nat.lt_succ_self C₀
+    have hCk_lt : (C₀ : ℝ) ^ k < ((C₀ + 1 : ℕ) : ℝ) ^ k :=
+      pow_lt_pow_left₀ hC0_lt (by positivity) hk0
+    have hd_pow_le : (d : ℝ) ^ C₀ ≤ (d : ℝ) ^ (C₀ + 1) :=
+      pow_le_pow_right₀ (by exact_mod_cast hd_pos) (Nat.le_succ C₀)
+    have hden_lt :
+        (d : ℝ) ^ C₀ * (C₀ : ℝ) ^ k < ((C₀ + 1 : ℕ) : ℝ) ^ k * (d : ℝ) ^ (C₀ + 1) := by
+      calc (d : ℝ) ^ C₀ * (C₀ : ℝ) ^ k
+          < (d : ℝ) ^ C₀ * ((C₀ + 1 : ℕ) : ℝ) ^ k := by gcongr
+        _ ≤ (d : ℝ) ^ (C₀ + 1) * ((C₀ + 1 : ℕ) : ℝ) ^ k := by gcongr
+        _ = ((C₀ + 1 : ℕ) : ℝ) ^ k * (d : ℝ) ^ (C₀ + 1) := mul_comm _ _
+    have hfrac_lt :
+        ε / (((C₀ + 1 : ℕ) : ℝ) ^ k * (d : ℝ) ^ (C₀ + 1)) <
+          ε / ((d : ℝ) ^ C₀ * (C₀ : ℝ) ^ k) :=
+      div_lt_div_of_pos_left hε (by positivity) hden_lt
+    linarith
+  have hJ_card : (#J : ℝ) ≤ (ε ^ 2)⁻¹ * (d : ℝ) ^ (C₀ + 1) * ((C₀ + 1 : ℕ) : ℝ) ^ k := by
+    have htot := totalInfluence_le_mul_variance_of_mem_lowDegree hf_deg
+    have hvar_le : 𝔼 x, (f x - 𝔼 z, f z) ^ 2 ≤ 1 :=
+      (variance_le_one_fourth_of_mem_Icc hf_rng).trans (by norm_num)
+    have hsum_J : (#J : ℝ) * θ ≤ (d : ℝ) := by
+      calc (#J : ℝ) * θ
+          = ∑ _j ∈ J, θ := by rw [Finset.sum_const, nsmul_eq_mul]
+        _ ≤ ∑ j ∈ J, influence j f := Finset.sum_le_sum fun j hj => (Finset.mem_filter.1 hj).2
+        _ ≤ ∑ j : ι, influence j f :=
+            Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ J) fun j _ _ =>
+              influence_nonneg j f
+        _ = totalInfluence f := rfl
+        _ ≤ (d : ℝ) * 𝔼 x, (f x - 𝔼 z, f z) ^ 2 := htot
+        _ ≤ (d : ℝ) * 1 := mul_le_mul_of_nonneg_left hvar_le (by positivity)
+        _ = (d : ℝ) := mul_one _
+    have hdiv : (#J : ℝ) ≤ (d : ℝ) / θ := (le_div_iff₀ hθ_pos).2 hsum_J
+    have hd_pow_eq : (d : ℝ) * (d : ℝ) ^ C₀ = (d : ℝ) ^ (C₀ + 1) := by
+      rw [pow_succ']
+    have hCk_le : (C₀ : ℝ) ^ k ≤ ((C₀ + 1 : ℕ) : ℝ) ^ k :=
+      pow_le_pow_left₀ (by positivity) (by exact_mod_cast Nat.le_succ C₀) k
+    calc (#J : ℝ) ≤ (d : ℝ) / θ := hdiv
+      _ = (ε ^ 2)⁻¹ * (d : ℝ) ^ (C₀ + 1) * (C₀ : ℝ) ^ k := by
+          dsimp only [θ]
+          rw [← hd_pow_eq]
+          field_simp [hε.ne']
+      _ ≤ (ε ^ 2)⁻¹ * (d : ℝ) ^ (C₀ + 1) * ((C₀ + 1 : ℕ) : ℝ) ^ k := by gcongr
+  exact isApproxJunta_of_sum_not_subset_le hf_rng hJ_card hnot_sub
 
 end
 

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Roger Lidón, Darío Martínez, Patrick
    Morris, Miquel Ortega, "Monochromatic products in random integer sets",
-   arXiv:2512.04916 (v1), https://arxiv.org/abs/2512.04916v1. Original paper copyright (c) 2026
+   arXiv:2512.04916 (v2), https://arxiv.org/abs/2512.04916v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 
 This module formalizes the small-color `(0)`-improvements (`r ∈ {3, 4}`) for the `r`-product-Schur
 property of binomial random subsets `[n]_p` from *Monochromatic products in random integer sets*
-(`arXiv:2512.04916v1`), proved under standard Lean axioms:
+(`arXiv:2512.04916v2`), proved under standard Lean axioms:
 
 1. **Nearly double-sum-free colorings (`IsNearlyDoubleSumFree`)**: allowing `1 + 1 = 2` as the sole
    monochromatic sum or shifted sum in `{1, ..., M}` only permits monochromatic products inside
@@ -52,11 +52,11 @@ asymptotically almost surely produce monochromatic products.
 ## Source correspondence
 
 Formalizes Remark 4.2 (`\label{rmrk}`, `main.tex:295--297, 1187--1192`) of
-`main.tex` (`arXiv:2512.04916v1`) under standard Lean axioms.
+`main.tex` (`arXiv:2512.04916v2`) under standard Lean axioms.
 
 ## Formalization Notes
 
-- In `arXiv:2512.04916v1`, Section 1 (`main.tex:289`) writes `S'(3) = S(3) = 15`, and Remark 4.2
+- In `arXiv:2512.04916v2`, Section 1 (`main.tex:289`) writes `S'(3) = S(3) = 15`, and Remark 4.2
   (`\label{rmrk}`, `main.tex:1191`) writes parenthetically `(while S'(3) = 13)` and
   `(when S'(4) = 40)` in place of the maximum double-sum-free interval lengths `S'(r) - 1`. In fact
   `S(3) = S'(3) = 14` (`schurNumber_three`, `doubleSumSchurNumber_three` in `Defs.lean`) and

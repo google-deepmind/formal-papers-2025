@@ -1,5 +1,7 @@
 # Using Data Redundancy Techniques to Detect and Correct Errors in Logical Data (`arXiv:2503.15881`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 (`v4.36.0`) formalization of the mathematical models, algorithms, equations (1)–(8), and
 numerical tables (Tables 1–4) from Sharuvan and Abdul Hadee, *Using Data Redundancy Techniques to
 Detect and Correct Errors in Logical Data* (`arXiv:2503.15881`), proved unconditionally under
@@ -10,7 +12,7 @@ standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 - **Title**: *Using Data Redundancy Techniques to Detect and Correct Errors in Logical Data*
 - **Author(s)**: Ahmed Sharuvan, Ahmed Naufal Abdul Hadee
 - **Copyright**: Copyright © 2025 Ahmed Sharuvan, Ahmed Naufal Abdul Hadee (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.15881 (`arXiv:2503.15881`); DOI: https://doi.org/10.1109/ICEST65883.2025.11428699
+- **Source**: https://arxiv.org/abs/2503.15881 (`arXiv:2503.15881v1`); DOI: https://doi.org/10.1109/ICEST65883.2025.11428699
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

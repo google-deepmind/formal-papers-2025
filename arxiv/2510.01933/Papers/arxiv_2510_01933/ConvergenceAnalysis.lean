@@ -38,7 +38,7 @@ Tasik, and Testa, *Central Path Art* (`arXiv:2510.01933v1`):
    `exists_dualOptimal_strictlyComplementary_of_zero`, and `exists_tendsto_primalSlackPath_atTop`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_01933
 
@@ -68,7 +68,7 @@ structure AffineConvexSystem (m n : ℕ) where
 variable {m n : ℕ}
 
 /-- Constraint map $G(x) = A x - b$ associated with `L : AffineConvexSystem m n`. -/
-def AffineConvexSystem.G (L : AffineConvexSystem m n) (x : Fin n → ℝ) : Fin m → ℝ :=
+@[expose] def AffineConvexSystem.G (L : AffineConvexSystem m n) (x : Fin n → ℝ) : Fin m → ℝ :=
   L.A *ᵥ x - L.b
 
 @[simp]
@@ -77,7 +77,7 @@ theorem AffineConvexSystem.G_apply (L : AffineConvexSystem m n) (x : Fin n → �
   rfl
 
 /-- Conversion of `L : AffineConvexSystem m n` into a `SmoothConvexSystem m n`. -/
-def AffineConvexSystem.toSmoothConvexSystem (L : AffineConvexSystem m n) :
+@[expose] def AffineConvexSystem.toSmoothConvexSystem (L : AffineConvexSystem m n) :
     SmoothConvexSystem m n where
   G := L.G
   contDiff_G := by
@@ -217,7 +217,7 @@ private lemma isBounded_range_of_tendsto_atTop {α : Type*} [SeminormedAddCommGr
     have hmem : k ∈ Finset.range (N + 1) := Finset.mem_range.mpr (by omega)
     exact (Finset.single_le_sum (fun j _ ↦ norm_nonneg (u j)) hmem).trans (le_max_right _ _)
 
-/-- **Theorem 3 (`\label{thm-boundedCP}`, lines 456–485)**: For any $M \in \mathbb{R}$, the
+/-- **Theorem 3** (lines 456–485): For any $M \in \mathbb{R}$, the
 primal-dual level set
 $\mathcal{B}(M) = \{(x, y, s) : A x + s = b, \, A^T y = c, \, y > 0, \, s > 0, \, s^T y \le M\}$
 is bounded. -/
@@ -276,7 +276,7 @@ theorem isBounded_primalDualLevelSet (L : AffineConvexSystem m n) (c : Fin n →
     rw [hempty]
     exact Bornology.isBounded_empty
 
-/-- **Corollary 1 (`\label{cor-boundedLevelSet}`, lines 488–491)**: If $\mu^k > 0$ and
+/-- **Corollary 1** (lines 488–491): If $\mu^k > 0$ and
 $\mu^k \to 0$ as $k \to \infty$, then the sequence of primal-dual central path iterates
 $(x(\mu^k), y(\mu^k), s(\mu^k))$ is bounded. -/
 theorem isBounded_range_along_tendsto_zero (L : AffineConvexSystem m n) (c : Fin n → ℝ)
@@ -646,7 +646,12 @@ private lemma cluster_zero_properties (L : AffineConvexSystem m n) (c : Fin n �
       (∀ x s, IsPrimalLPOptimal L c x s → supportSet s ⊆ supportSet s_star) ∧
       Disjoint (supportSet s_star) (supportSet y_star) ∧
       supportSet s_star ∪ supportSet y_star = Finset.univ ∧
-      IsFaceAnalyticCenter L c (supportSet s_star) x_star s_star := by
+      IsFaceAnalyticCenter L c (supportSet s_star) x_star s_star ∧
+      (∀ y_bar : Fin m → ℝ, L.Aᵀ *ᵥ y_bar = c →
+        (∀ i ∈ supportSet y_star, 0 < y_bar i) →
+        (∀ i ∉ supportSet y_star, y_bar i = 0) →
+        ∑ i ∈ supportSet y_star, Real.log (y_bar i) ≤
+          ∑ i ∈ supportSet y_star, Real.log (y_star i)) := by
   let S := L.toSmoothConvexSystem
   have hx_lim : Tendsto (fun k ↦ primalPath S c (μs k)) atTop (𝓝 x_star) :=
     continuous_fst.continuousAt.tendsto.comp hconv
@@ -826,40 +831,118 @@ private lemma cluster_zero_properties (L : AffineConvexSystem m n) (c : Fin n �
     have hi_union : i ∈ supportSet s_star ∪ supportSet y_star := by
       rw [hunion]; exact Finset.mem_univ i
     exact (Finset.mem_union.mp hi_union).resolve_right hi_not_y
-  refine ⟨hp_opt, hd_opt, hmax_supp, hdisj, hunion, hp_opt, rfl, hs_pos_supp, ?_⟩
-  intro x_bar s_bar hxp_bar hpos_bar hzero_bar _
-  have hlog_le : ∀ k : ℕ,
-      ∑ i ∈ supportSet s_star, Real.log (s_bar i / slackPath S c (μs k) i) +
-        ∑ i ∈ supportSet y_star, Real.log (y_star i / dualPath S c (μs k) i) ≤ 0 := fun k ↦ by
-    refine sum_log_div_le_of_sum_div_eq hpos_bar (fun i _ ↦ (hkkt k).2.2.2.1 i)
-      hy_pos_supp (fun i _ ↦ (hkkt k).2.2.2.2 i) ?_
-    rw [hortho_id x_bar s_bar hxp_bar hzero_bar k, ← Nat.cast_add, hcard_sum]
-  have hlog_lim : Tendsto (fun k : ℕ ↦
-      ∑ i ∈ supportSet s_star, Real.log (s_bar i / slackPath S c (μs k) i) +
-        ∑ i ∈ supportSet y_star, Real.log (y_star i / dualPath S c (μs k) i))
-      atTop (𝓝 (∑ i ∈ supportSet s_star, Real.log (s_bar i / s_star i) +
-        ∑ i ∈ supportSet y_star, Real.log (y_star i / y_star i))) := by
-    refine (tendsto_finset_sum_real _ fun i hi ↦ ?_).add
-      (tendsto_finset_sum_real _ fun i hi ↦ ?_)
-    · exact (Real.continuousAt_log (div_pos (hpos_bar i hi) (hs_pos_supp i hi)).ne').tendsto.comp
-        (tendsto_const_nhds.div ((continuous_apply i).continuousAt.tendsto.comp hs_lim)
-          (hs_pos_supp i hi).ne')
-    · exact (Real.continuousAt_log (div_pos (hy_pos_supp i hi) (hy_pos_supp i hi)).ne').tendsto.comp
-        (tendsto_const_nhds.div ((continuous_apply i).continuousAt.tendsto.comp hy_lim)
-          (hy_pos_supp i hi).ne')
-  have hlim_nonpos : ∑ i ∈ supportSet s_star, Real.log (s_bar i / s_star i) +
-      ∑ i ∈ supportSet y_star, Real.log (y_star i / y_star i) ≤ 0 :=
-    le_of_tendsto_of_tendsto hlog_lim tendsto_const_nhds (Eventually.of_forall hlog_le)
-  have hy_log0 : ∑ i ∈ supportSet y_star, Real.log (y_star i / y_star i) = 0 :=
-    Finset.sum_eq_zero fun i hi ↦ by rw [div_self (hy_pos_supp i hi).ne', Real.log_one]
-  rw [hy_log0, add_zero] at hlim_nonpos
-  have hsplit_log : ∑ i ∈ supportSet s_star, Real.log (s_bar i / s_star i) =
-      ∑ i ∈ supportSet s_star, Real.log (s_bar i) -
-        ∑ i ∈ supportSet s_star, Real.log (s_star i) := by
-    rw [← Finset.sum_sub_distrib]
-    refine Finset.sum_congr rfl fun i hi ↦
-      Real.log_div (hpos_bar i hi).ne' (hs_pos_supp i hi).ne'
-  linarith
+  refine ⟨hp_opt, hd_opt, hmax_supp, hdisj, hunion, ⟨hp_opt, rfl, hs_pos_supp, ?_⟩, ?_⟩
+  · intro x_bar s_bar hxp_bar hpos_bar hzero_bar _
+    have hlog_le : ∀ k : ℕ,
+        ∑ i ∈ supportSet s_star, Real.log (s_bar i / slackPath S c (μs k) i) +
+          ∑ i ∈ supportSet y_star, Real.log (y_star i / dualPath S c (μs k) i) ≤ 0 := fun k ↦ by
+      refine sum_log_div_le_of_sum_div_eq hpos_bar (fun i _ ↦ (hkkt k).2.2.2.1 i)
+        hy_pos_supp (fun i _ ↦ (hkkt k).2.2.2.2 i) ?_
+      rw [hortho_id x_bar s_bar hxp_bar hzero_bar k, ← Nat.cast_add, hcard_sum]
+    have hlog_lim : Tendsto (fun k : ℕ ↦
+        ∑ i ∈ supportSet s_star, Real.log (s_bar i / slackPath S c (μs k) i) +
+          ∑ i ∈ supportSet y_star, Real.log (y_star i / dualPath S c (μs k) i))
+        atTop (𝓝 (∑ i ∈ supportSet s_star, Real.log (s_bar i / s_star i) +
+          ∑ i ∈ supportSet y_star, Real.log (y_star i / y_star i))) := by
+      refine (tendsto_finset_sum_real _ fun i hi ↦ ?_).add
+        (tendsto_finset_sum_real _ fun i hi ↦ ?_)
+      · exact (Real.continuousAt_log
+            (div_pos (hpos_bar i hi) (hs_pos_supp i hi)).ne').tendsto.comp
+          (tendsto_const_nhds.div ((continuous_apply i).continuousAt.tendsto.comp hs_lim)
+            (hs_pos_supp i hi).ne')
+      · exact (Real.continuousAt_log
+            (div_pos (hy_pos_supp i hi) (hy_pos_supp i hi)).ne').tendsto.comp
+          (tendsto_const_nhds.div ((continuous_apply i).continuousAt.tendsto.comp hy_lim)
+            (hy_pos_supp i hi).ne')
+    have hlim_nonpos : ∑ i ∈ supportSet s_star, Real.log (s_bar i / s_star i) +
+        ∑ i ∈ supportSet y_star, Real.log (y_star i / y_star i) ≤ 0 :=
+      le_of_tendsto_of_tendsto hlog_lim tendsto_const_nhds (Eventually.of_forall hlog_le)
+    have hy_log0 : ∑ i ∈ supportSet y_star, Real.log (y_star i / y_star i) = 0 :=
+      Finset.sum_eq_zero fun i hi ↦ by rw [div_self (hy_pos_supp i hi).ne', Real.log_one]
+    rw [hy_log0, add_zero] at hlim_nonpos
+    have hsplit_log : ∑ i ∈ supportSet s_star, Real.log (s_bar i / s_star i) =
+        ∑ i ∈ supportSet s_star, Real.log (s_bar i) -
+          ∑ i ∈ supportSet s_star, Real.log (s_star i) := by
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i hi ↦
+        Real.log_div (hpos_bar i hi).ne' (hs_pos_supp i hi).ne'
+    linarith
+  · intro y_bar hy_bar hy_pos_bar hy_zero_bar
+    have hortho_dual_id : ∀ k : ℕ,
+        ∑ i ∈ supportSet s_star, s_star i / slackPath S c (μs k) i +
+          ∑ i ∈ supportSet y_star, y_bar i / dualPath S c (μs k) i = (m : ℝ) := fun k ↦ by
+      have hortho := ortho_slack_dual (hkkt k).2.1 hp_star (hkkt k).1 hy_bar
+      have hsy_bar0 : ∀ i : Fin m, s_star i * y_bar i = 0 := fun i ↦ by
+        by_cases hi : i ∈ supportSet y_star
+        · have hnot : i ∉ supportSet s_star := Finset.disjoint_right.mp hdisj hi
+          rw [mem_supportSet_iff, not_not] at hnot; simp [hnot]
+        · simp [hy_zero_bar i hi]
+      have hsum_s : ∑ i : Fin m, s_star i * dualPath S c (μs k) i =
+          ∑ i ∈ supportSet s_star, s_star i * dualPath S c (μs k) i :=
+        (Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦ by
+          rw [mem_supportSet_iff, not_not] at hi; simp [hi]).symm
+      have hsum_y : ∑ i : Fin m, slackPath S c (μs k) i * y_bar i =
+          ∑ i ∈ supportSet y_star, slackPath S c (μs k) i * y_bar i :=
+        (Finset.sum_subset (Finset.subset_univ _) fun i _ hi ↦ by
+          simp [hy_zero_bar i hi]).symm
+      have hexp : ∑ i ∈ supportSet s_star, s_star i * dualPath S c (μs k) i +
+          ∑ i ∈ supportSet y_star, slackPath S c (μs k) i * y_bar i = (m : ℝ) * μs k := by
+        have hsum_eq : (slackPath S c (μs k) - s_star) ⬝ᵥ (dualPath S c (μs k) - y_bar) =
+            ∑ i : Fin m, (μs k - s_star i * dualPath S c (μs k) i -
+              slackPath S c (μs k) i * y_bar i) :=
+          Finset.sum_congr rfl fun i _ ↦ by
+            have hsy := (hkkt k).2.2.1 i
+            have h0 := hsy_bar0 i
+            simp only [Pi.sub_apply]; linear_combination hsy + h0
+        rw [hortho, Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_const,
+          Finset.card_fin, nsmul_eq_mul, hsum_s, hsum_y] at hsum_eq
+        linarith
+      have hdiv_eq : ∀ i, s_star i / slackPath S c (μs k) i =
+          (s_star i * dualPath S c (μs k) i) / μs k := fun i ↦ by
+        have hsy := (hkkt k).2.2.1 i
+        field_simp [((hkkt k).2.2.2.1 i).ne', (hpos k).ne']
+        linear_combination -s_star i * hsy
+      have hdiv_eq2 : ∀ i, y_bar i / dualPath S c (μs k) i =
+          (slackPath S c (μs k) i * y_bar i) / μs k := fun i ↦ by
+        have hsy := (hkkt k).2.2.1 i
+        field_simp [((hkkt k).2.2.2.2 i).ne', (hpos k).ne']
+        linear_combination -y_bar i * hsy
+      simp only [hdiv_eq, hdiv_eq2, div_eq_mul_inv, ← Finset.sum_mul, ← add_mul, hexp]
+      exact mul_inv_cancel_right₀ (hpos k).ne' (m : ℝ)
+    have hlog_le : ∀ k : ℕ,
+        ∑ i ∈ supportSet s_star, Real.log (s_star i / slackPath S c (μs k) i) +
+          ∑ i ∈ supportSet y_star, Real.log (y_bar i / dualPath S c (μs k) i) ≤ 0 := fun k ↦ by
+      refine sum_log_div_le_of_sum_div_eq hs_pos_supp (fun i _ ↦ (hkkt k).2.2.2.1 i)
+        hy_pos_bar (fun i _ ↦ (hkkt k).2.2.2.2 i) ?_
+      rw [hortho_dual_id k, ← Nat.cast_add, hcard_sum]
+    have hlog_lim : Tendsto (fun k : ℕ ↦
+        ∑ i ∈ supportSet s_star, Real.log (s_star i / slackPath S c (μs k) i) +
+          ∑ i ∈ supportSet y_star, Real.log (y_bar i / dualPath S c (μs k) i))
+        atTop (𝓝 (∑ i ∈ supportSet s_star, Real.log (s_star i / s_star i) +
+          ∑ i ∈ supportSet y_star, Real.log (y_bar i / y_star i))) := by
+      refine (tendsto_finset_sum_real _ fun i hi ↦ ?_).add
+        (tendsto_finset_sum_real _ fun i hi ↦ ?_)
+      · exact (Real.continuousAt_log
+            (div_pos (hs_pos_supp i hi) (hs_pos_supp i hi)).ne').tendsto.comp
+          (tendsto_const_nhds.div ((continuous_apply i).continuousAt.tendsto.comp hs_lim)
+            (hs_pos_supp i hi).ne')
+      · exact (Real.continuousAt_log
+            (div_pos (hy_pos_bar i hi) (hy_pos_supp i hi)).ne').tendsto.comp
+          (tendsto_const_nhds.div ((continuous_apply i).continuousAt.tendsto.comp hy_lim)
+            (hy_pos_supp i hi).ne')
+    have hlim_nonpos : ∑ i ∈ supportSet s_star, Real.log (s_star i / s_star i) +
+        ∑ i ∈ supportSet y_star, Real.log (y_bar i / y_star i) ≤ 0 :=
+      le_of_tendsto_of_tendsto hlog_lim tendsto_const_nhds (Eventually.of_forall hlog_le)
+    have hs_log0 : ∑ i ∈ supportSet s_star, Real.log (s_star i / s_star i) = 0 :=
+      Finset.sum_eq_zero fun i hi ↦ by rw [div_self (hs_pos_supp i hi).ne', Real.log_one]
+    rw [hs_log0, zero_add] at hlim_nonpos
+    have hsplit_log : ∑ i ∈ supportSet y_star, Real.log (y_bar i / y_star i) =
+        ∑ i ∈ supportSet y_star, Real.log (y_bar i) -
+          ∑ i ∈ supportSet y_star, Real.log (y_star i) := by
+      rw [← Finset.sum_sub_distrib]
+      refine Finset.sum_congr rfl fun i hi ↦
+        Real.log_div (hy_pos_bar i hi).ne' (hy_pos_supp i hi).ne'
+    linarith
 
 private lemma cluster_atTop_isAnalyticCenter (L : AffineConvexSystem m n) (c : Fin n → ℝ)
     {μs : ℕ → ℝ} (hpos : ∀ k : ℕ, 0 < μs k) (htend : Tendsto μs atTop atTop)
@@ -1046,7 +1129,7 @@ private lemma cluster_atTop_isAnalyticCenter (L : AffineConvexSystem m n) (c : F
       Real.log_div (hpos_bar j).ne' (hsc_pos j).ne'
   linarith
 
-/-- **Theorem 4, Part 1 (`\label{thm-converge}`, lines 518–622)**: As $\mu \downarrow 0$,
+/-- **Theorem 4, Part 1** (lines 518–622): As $\mu \downarrow 0$,
 $(x(\mu), s(\mu))$ converges to a unique limit $(x^*, s^*)$ which solves the primal linear
 program $\max \{c^T x : A x + s = b, \, s \ge 0\}$ and is the unique analytic center of the
 optimal face (`IsFaceAnalyticCenter L c (supportSet s^*) x^* s^*`). -/
@@ -1074,7 +1157,7 @@ theorem exists_tendsto_primalSlackPath_zero (L : AffineConvexSystem m n) (c : Fi
       exact hR.2 (seq₀ k) ⟨k, rfl⟩)
   have hφ_pos : ∀ k, 0 < (μ₀ ∘ φ) k := fun k ↦ hμ₀_pos (φ k)
   have hφ_tend : Tendsto (μ₀ ∘ φ) atTop (𝓝 0) := hμ₀_tend.comp hφ_mono.tendsto_atTop
-  obtain ⟨hp_opt, _, hmax_supp, _, _, hface_ac⟩ :=
+  obtain ⟨hp_opt, _, hmax_supp, _, _, hface_ac, _⟩ :=
     cluster_zero_properties L c hφ_pos hφ_tend hφ_conv
   refine ⟨x_star, s_star, hp_opt, hface_ac, ?_⟩
   rw [tendsto_iff_seq_tendsto]
@@ -1103,7 +1186,7 @@ theorem exists_tendsto_primalSlackPath_zero (L : AffineConvexSystem m n) (c : Fi
   have hsub_pos : ∀ k, 0 < ((μs ∘ ψs) ∘ θ) k := fun k ↦ hμs_pos (θ k)
   have hsub_tend : Tendsto ((μs ∘ ψs) ∘ θ) atTop (𝓝 0) :=
     hμs_sub0.comp hθ_mono.tendsto_atTop
-  obtain ⟨hp_opt', _, hmax_supp', _, _, hface_ac'⟩ :=
+  obtain ⟨hp_opt', _, hmax_supp', _, _, hface_ac', _⟩ :=
     cluster_zero_properties L c hsub_pos hsub_tend hθ_conv
   have hsupp_eq : supportSet s' = supportSet s_star :=
     Finset.Subset.antisymm (hmax_supp x' s' hp_opt') (hmax_supp' x_star s_star hp_opt)
@@ -1115,9 +1198,9 @@ theorem exists_tendsto_primalSlackPath_zero (L : AffineConvexSystem m n) (c : Fi
     (continuous_fst.prodMk (continuous_snd.comp continuous_snd)).continuousAt.tendsto.comp hθ_conv
   rwa [hx_eq, hs_eq] at hxs_conv
 
-/-- **Theorem 4, Dual Optimality & Strict Complementarity (`\label{thm-converge}`, lines
-518–622)**: As $\mu \downarrow 0$, `(primalPath, slackPath)` converges to `(x_star, s_star)`,
-and there exists a dual LP optimal `y_star` satisfying strict complementarity
+/-- **Theorem 4, Dual Optimality, Strict Complementarity & Dual Convergence** (lines 518–622):
+As $\mu \downarrow 0$, `(primalPath, slackPath)` converges to `(x_star, s_star)` and `dualPath`
+converges to a unique dual LP optimal `y_star` satisfying strict complementarity
 (`Disjoint (supportSet s_star) (supportSet y_star)` and
 `supportSet s_star ∪ supportSet y_star = Finset.univ`) as well as the maximal optimal primal
 support property. -/
@@ -1131,6 +1214,7 @@ theorem exists_dualOptimal_strictlyComplementary_of_zero (L : AffineConvexSystem
       Tendsto (fun μ : ℝ ↦
         (primalPath L.toSmoothConvexSystem c μ, slackPath L.toSmoothConvexSystem c μ))
         (𝓝[>] 0) (𝓝 (x_star, s_star)) ∧
+      Tendsto (dualPath L.toSmoothConvexSystem c) (𝓝[>] 0) (𝓝 y_star) ∧
       ∀ x s, IsPrimalLPOptimal L c x s → supportSet s ⊆ supportSet s_star := by
   obtain ⟨x_star, s_star, hp_opt, _, hlim⟩ := exists_tendsto_primalSlackPath_zero L c
   let S := L.toSmoothConvexSystem
@@ -1150,7 +1234,7 @@ theorem exists_dualOptimal_strictlyComplementary_of_zero (L : AffineConvexSystem
       exact hR.2 (seq₀ k) ⟨k, rfl⟩)
   have hφ_pos : ∀ k, 0 < (μ₀ ∘ φ) k := fun k ↦ hμ₀_pos (φ k)
   have hφ_tend : Tendsto (μ₀ ∘ φ) atTop (𝓝 0) := hμ₀_tend.comp hφ_mono.tendsto_atTop
-  obtain ⟨_, hd_opt, hmax_supp, hdisj, hunion, _⟩ :=
+  obtain ⟨_, hd_opt, hmax_supp, hdisj, hunion, _, hdual_ac⟩ :=
     cluster_zero_properties L c hφ_pos hφ_tend hφ_conv
   have hxs_sub : Tendsto (fun k ↦
       (primalPath S c ((μ₀ ∘ φ) k), slackPath S c ((μ₀ ∘ φ) k))) atTop (𝓝 (x', s')) :=
@@ -1160,9 +1244,115 @@ theorem exists_dualOptimal_strictlyComplementary_of_zero (L : AffineConvexSystem
   have hs_eq : s' = s_star :=
     congr_arg Prod.snd (tendsto_nhds_unique hxs_sub (hlim.comp hφ_nhdsWithin))
   rw [hs_eq] at hmax_supp hdisj hunion
-  exact ⟨x_star, s_star, y_star, hp_opt, hd_opt, hdisj, hunion, hlim, hmax_supp⟩
+  refine ⟨x_star, s_star, y_star, hp_opt, hd_opt, hdisj, hunion, hlim, ?_, hmax_supp⟩
+  rw [tendsto_iff_seq_tendsto]
+  intro μs hμs_tend
+  have hμs_tend0 : Tendsto μs atTop (𝓝 0) := (tendsto_nhdsWithin_iff.mp hμs_tend).1
+  obtain ⟨N₀, hN₀⟩ :=
+    Filter.eventually_atTop.mp (tendsto_nhdsWithin_iff.mp hμs_tend).2
+  refine tendsto_of_subseq_tendsto fun ψ hψ_tend ↦ ?_
+  obtain ⟨M₀, hM₀⟩ := Filter.eventually_atTop.mp (tendsto_atTop.mp hψ_tend N₀)
+  let ψs : ℕ → ℕ := fun k ↦ ψ (k + M₀)
+  have hψs_tend : Tendsto ψs atTop atTop := hψ_tend.comp (tendsto_add_atTop_nat M₀)
+  have hμs_pos : ∀ k : ℕ, 0 < (μs ∘ ψs) k := fun k ↦
+    hN₀ (ψ (k + M₀)) (hM₀ (k + M₀) (Nat.le_add_left M₀ k))
+  have hμs_sub0 : Tendsto (μs ∘ ψs) atTop (𝓝 0) := hμs_tend0.comp hψs_tend
+  obtain ⟨R', hR'⟩ :=
+    (isBounded_range_along_tendsto_zero L c hμs_pos hμs_sub0).exists_pos_norm_le
+  have hcomp' : IsCompact (Metric.closedBall
+      (0 : (Fin n → ℝ) × (Fin m → ℝ) × (Fin m → ℝ)) R') :=
+    isCompact_closedBall _ _
+  let seq' : ℕ → (Fin n → ℝ) × (Fin m → ℝ) × (Fin m → ℝ) := fun k ↦
+    (primalPath S c ((μs ∘ ψs) k), dualPath S c ((μs ∘ ψs) k), slackPath S c ((μs ∘ ψs) k))
+  obtain ⟨⟨x'', y'', s''⟩, _, θ, hθ_mono, hθ_conv⟩ :=
+    hcomp'.tendsto_subseq (x := seq') (fun k ↦ by
+      rw [Metric.mem_closedBall, dist_zero_right]
+      exact hR'.2 (seq' k) ⟨k, rfl⟩)
+  have hsub_pos : ∀ k, 0 < ((μs ∘ ψs) ∘ θ) k := fun k ↦ hμs_pos (θ k)
+  have hsub_tend : Tendsto ((μs ∘ ψs) ∘ θ) atTop (𝓝 0) :=
+    hμs_sub0.comp hθ_mono.tendsto_atTop
+  obtain ⟨_, hd_opt'', _, hdisj'', hunion'', _, hdual_ac''⟩ :=
+    cluster_zero_properties L c hsub_pos hsub_tend hθ_conv
+  have hxs_sub'' : Tendsto (fun k ↦
+      (primalPath S c (((μs ∘ ψs) ∘ θ) k), slackPath S c (((μs ∘ ψs) ∘ θ) k)))
+      atTop (𝓝 (x'', s'')) :=
+    (continuous_fst.prodMk (continuous_snd.comp continuous_snd)).continuousAt.tendsto.comp hθ_conv
+  have hsub_nhdsWithin : Tendsto ((μs ∘ ψs) ∘ θ) atTop (𝓝[>] 0) :=
+    tendsto_nhdsWithin_iff.mpr ⟨hsub_tend, Eventually.of_forall hsub_pos⟩
+  have hs_eq'' : s'' = s_star :=
+    congr_arg Prod.snd (tendsto_nhds_unique hxs_sub'' (hlim.comp hsub_nhdsWithin))
+  rw [hs_eq''] at hdisj'' hunion''
+  have hysupp_eq : supportSet y'' = supportSet y_star := by
+    ext i
+    constructor
+    · intro hi
+      have hi_not_s : i ∉ supportSet s_star := Finset.disjoint_right.mp hdisj'' hi
+      have hi_u : i ∈ supportSet s_star ∪ supportSet y_star := hunion ▸ Finset.mem_univ i
+      exact (Finset.mem_union.mp hi_u).resolve_left hi_not_s
+    · intro hi
+      have hi_not_s : i ∉ supportSet s_star := Finset.disjoint_right.mp hdisj hi
+      have hi_u : i ∈ supportSet s_star ∪ supportSet y'' := hunion'' ▸ Finset.mem_univ i
+      exact (Finset.mem_union.mp hi_u).resolve_left hi_not_s
+  have hy_pos : ∀ i ∈ supportSet y_star, 0 < y_star i := fun i hi ↦ by
+    rw [mem_supportSet_iff] at hi
+    exact lt_of_le_of_ne (hd_opt.1.2 i) hi.symm
+  have hy''_pos : ∀ i ∈ supportSet y_star, 0 < y'' i := fun i hi ↦ by
+    rw [← hysupp_eq, mem_supportSet_iff] at hi
+    exact lt_of_le_of_ne (hd_opt''.1.2 i) hi.symm
+  have hy_zero : ∀ i ∉ supportSet y_star, y_star i = 0 := fun i hi ↦ by
+    rwa [mem_supportSet_iff, not_not] at hi
+  have hy''_zero : ∀ i ∉ supportSet y_star, y'' i = 0 := fun i hi ↦ by
+    rw [← hysupp_eq, mem_supportSet_iff, not_not] at hi
+    exact hi
+  have hle1 : ∑ i ∈ supportSet y_star, Real.log (y'' i) ≤
+      ∑ i ∈ supportSet y_star, Real.log (y_star i) :=
+    hdual_ac y'' hd_opt''.1.1 hy''_pos hy''_zero
+  have hle2 : ∑ i ∈ supportSet y_star, Real.log (y_star i) ≤
+      ∑ i ∈ supportSet y_star, Real.log (y'' i) := by
+    have := hdual_ac'' y_star hd_opt.1.1 (by rwa [hysupp_eq]) (by rwa [hysupp_eq])
+    rwa [hysupp_eq] at this
+  have hsum_eq : ∑ i ∈ supportSet y_star, Real.log (y'' i) =
+      ∑ i ∈ supportSet y_star, Real.log (y_star i) :=
+    le_antisymm hle1 hle2
+  let y_mid : Fin m → ℝ := (1 / 2 : ℝ) • y'' + (1 / 2 : ℝ) • y_star
+  have hy_mid_dual : L.Aᵀ *ᵥ y_mid = c := by
+    dsimp only [y_mid]
+    rw [Matrix.mulVec_add, Matrix.mulVec_smul, Matrix.mulVec_smul, hd_opt''.1.1, hd_opt.1.1,
+      ← add_smul]
+    norm_num
+  have hy_mid_pos : ∀ i ∈ supportSet y_star, 0 < y_mid i := fun i hi ↦ by
+    dsimp only [y_mid, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    linarith [hy''_pos i hi, hy_pos i hi]
+  have hy_mid_zero : ∀ i ∉ supportSet y_star, y_mid i = 0 := fun i hi ↦ by
+    dsimp only [y_mid, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
+    rw [hy''_zero i hi, hy_zero i hi]
+    ring
+  have hmid_le : ∑ i ∈ supportSet y_star, Real.log (y_mid i) ≤
+      ∑ i ∈ supportSet y_star, Real.log (y_star i) :=
+    hdual_ac y_mid hy_mid_dual hy_mid_pos hy_mid_zero
+  have hy_eq : y'' = y_star := by
+    ext i
+    by_cases hi : i ∈ supportSet y_star
+    · by_contra hne
+      have hlt : ∑ j ∈ supportSet y_star,
+          ((1 / 2 : ℝ) * Real.log (y'' j) + (1 / 2 : ℝ) * Real.log (y_star j)) <
+          ∑ j ∈ supportSet y_star, Real.log (y_mid j) :=
+        Finset.sum_lt_sum
+          (fun j hj ↦ log_midpoint_le_conv (hy''_pos j hj) (hy_pos j hj))
+          ⟨i, hi, log_midpoint_lt_conv (hy''_pos i hi) (hy_pos i hi) hne⟩
+      have hlhs : ∑ j ∈ supportSet y_star,
+          ((1 / 2 : ℝ) * Real.log (y'' j) + (1 / 2 : ℝ) * Real.log (y_star j)) =
+          ∑ j ∈ supportSet y_star, Real.log (y_star j) := by
+        rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hsum_eq]
+        ring
+      linarith
+    · rw [hy''_zero i hi, hy_zero i hi]
+  refine ⟨fun k ↦ θ k + M₀, ?_⟩
+  have hy_conv : Tendsto (fun k ↦ dualPath S c (((μs ∘ ψs) ∘ θ) k)) atTop (𝓝 y'') :=
+    (continuous_fst.comp continuous_snd).continuousAt.tendsto.comp hθ_conv
+  rwa [hy_eq] at hy_conv
 
-/-- **Theorem 4, Part 2 (`\label{thm-converge}`, lines 521–534 & 624–666)**: As
+/-- **Theorem 4, Part 2** (lines 521–534 & 624–666): As
 $\mu \uparrow \infty$, $(x(\mu), s(\mu))$ converges to the unique interior analytic center
 $(x^c, s^c)$ maximizing $\sum_{i=1}^m \ln(s_i)$ over $\{A x + s = b, \, s > 0\}$. -/
 theorem exists_tendsto_primalSlackPath_atTop (L : AffineConvexSystem m n) (c : Fin n → ℝ) :

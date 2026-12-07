@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kanata Oowada, Hideaki Iiduka, "Faster
    Convergence of Riemannian Stochastic Gradient Descent with Increasing Batch Size",
-   arXiv:2501.18164 (v1), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
+   arXiv:2501.18164 (v6), https://arxiv.org/abs/2501.18164. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -28,7 +28,7 @@ import Mathlib.Tactic.Ring
 Formalization of all constant and increasing batch-size schedules (equations (5)–(6) in Section 3.2)
 and reciprocal batch-size summation bounds (Appendix A.1 and Appendix D.3 equations (9)–(10)) of
 Kanata Oowada and Hideaki Iiduka, *Faster Convergence of Riemannian Stochastic Gradient Descent
-with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean axioms:
+with Increasing Batch Size*, `arXiv:2501.18164v6`, proved under standard Lean axioms:
 
 1. **Block-indicator ceiling identity and batch-size schedules**:
    * `div_eq_of_mem_Ico` and `mul_ceil_div_eq_of_mem_Ico`
@@ -82,7 +82,7 @@ with Increasing Batch Size*, `arXiv:2501.18164v1`, proved under standard Lean ax
 
 ## Formalization notes
 
-* In Appendix D.3 (`arXiv:2501.18164v1`, `main.tex:848`), the bound replacing $(\min(a, b_0))^c$
+* In Appendix D.3 (`arXiv:2501.18164v6`, `main.tex:848`), the bound replacing $(\min(a, b_0))^c$
   by $(\min(a, b_0))^{\lfloor c \rfloor}$ holds when $1 \leq \min(a, b_0)$
   (`sum_range_inv_polyGrowthBS_le_natFloor`) and fails when $0 < \min(a, b_0) < 1$ and
   $c \notin \mathbb{Z}$ (disproved in `appendixD3_floor_exponent_counterexample` in

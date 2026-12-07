@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arka Adhikari, Joscha Henheik, Marius Lemm,
    Tom Wessel, "Uniform-in-temperature locality estimates for weakly interacting quantum
-   systems", arXiv:2508.15907 (v1), https://arxiv.org/abs/2508.15907v1. Original paper copyright
+   systems", arXiv:2508.15907 (v2), https://arxiv.org/abs/2508.15907v2. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ import TauCeti.Analysis.Normed.Algebra.MatrixExponential
 Cluster operators `T_op` ($T_{I_1}^{I_2}$) and `T_tilde_op` ($\tilde{T}_{I_1}^{I_2}$),
 factorization across disjoint regions, trace factorization on complementary subregions, and
 positivity / lower bounds for `Z0` and `Z`, matching Sections 3.2–3.3 and Section 4.1 of
-`arXiv:2508.15907v1`.
+`arXiv:2508.15907v2`.
 
 ## Main declarations
 
@@ -32,7 +32,7 @@ positivity / lower bounds for `Z0` and `Z`, matching Sections 3.2–3.3 and Sect
 
 ## Source correspondence
 
-Formalizes `arXiv:2508.15907v1`:
+Formalizes `arXiv:2508.15907v2`:
 * `sec:analytic` ($T_{I_1}^{I_2}$ factorization), `sec:cluster` (trace factorization),
   and `sec:proof-LPPL` ($\tilde{T}_{I_1}^{I_2}$ factorization).
 

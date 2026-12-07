@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Askin Altinoklu, Leila Musavian,
 "Lorentzian-Constrained Holographic Beamforming Optimization in Multi-user Networks with
-Dynamic Metasurface Antennas", arXiv:2505.08356 (v1), https://arxiv.org/abs/2505.08356
+Dynamic Metasurface Antennas", arXiv:2505.08356 (v2), https://arxiv.org/abs/2505.08356
 (DOI: 10.1109/TWC.2026.3651852; IEEE Trans. Wireless Communication., vol. 25,
 pp. 10225-10240, 2026). Original paper copyright (c) 2025 Askin Altinoklu, Leila Musavian,
 licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
@@ -91,7 +91,7 @@ unconstrained weights $\mathbf{q}^\star \in \mathbb{C}^N$ onto physically realiz
 
 ## Formalization Notes
 
-* Section IV-B, Equation (29) (`\label{eq:34}`, `main.tex:509` of `arXiv:2505.08356v1`): the
+* Section IV-B, Equation (29) (`\label{eq:34}`, `main.tex:509` of `arXiv:2505.08356v2`): the
   printed minimization objective writes lowercase $d$ in $f(\phi, d)$ where the fixed diameter
   $D^*$ from Eq. (28) and Algorithm 2 Step 6 is
   intended (formalized with the parameter $D$ in `arlchLineResidual` and `arlchOptimalPhase`).

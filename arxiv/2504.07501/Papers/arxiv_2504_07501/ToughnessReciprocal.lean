@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
   Adapted (AI-generated Lean 4 formalization) from: Xiangge Liu, Yong Lu, Caili Jia, Qiannan
   Zhou, Yue Cui, "Distance signless Laplacian spectral radius and tough graphs involving
-  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v1. Public domain dedication
+  minimun degree", arXiv:2504.07501, https://arxiv.org/abs/2504.07501v2. Public domain dedication
   under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
   warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
   formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -50,7 +50,7 @@ under standard Lean axioms:
   vertex-promotion spectral monotonicity and concrete non-complete witnesses for both disjuncts.
 
 ## Source correspondence
-- `arXiv:2504.07501v1` (`lu.tex`, Theorem 1.2 lines 134–137 and
+- `arXiv:2504.07501v2` (`lu.tex`, Theorem 1.2 lines 134–137 and
   Section 3 proof lines 875–972).
 
 ## Formalization Notes

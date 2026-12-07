@@ -212,6 +212,161 @@ theorem pathCounterexample_sigma (r L : ℕ) (hr : 3 ≤ r) (hL : 1 ≤ L) :
   rw [sigma_eq_sum]
   simp [heach]
 
+private lemma pathCounterexampleMetric_isBoundedSemiMetric (r L : ℕ) (hL : 1 ≤ L) :
+    IsBoundedSemiMetric (pathCounterexampleMetric r L) :=
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
+  { self_eq_zero := fun u ↦ by simp [pathCounterexampleMetric]
+    symm := fun u v ↦ by
+      simp only [pathCounterexampleMetric]
+      rw [abs_sub_comm]
+    nonneg := fun u v ↦ le_min (div_nonneg (abs_nonneg _) hL_pos.le) zero_le_one
+    le_one := fun u v ↦ min_le_right _ _
+    triangle := fun u v w ↦ by
+      simp only [pathCounterexampleMetric]
+      rcases le_total (|(u.1 : ℝ) - (v.1 : ℝ)| / (L : ℝ)) 1 with huv | huv <;>
+        rcases le_total (|(v.1 : ℝ) - (w.1 : ℝ)| / (L : ℝ)) 1 with hvw | hvw
+      · rw [min_eq_left huv, min_eq_left hvw]
+        refine (min_le_left _ _).trans ?_
+        rw [← add_div]
+        exact div_le_div_of_nonneg_right (abs_sub_le (u.1 : ℝ) (v.1 : ℝ) (w.1 : ℝ)) hL_pos.le
+      · rw [min_eq_left huv, min_eq_right hvw]
+        have hnn := div_nonneg (abs_nonneg ((u.1 : ℝ) - (v.1 : ℝ))) hL_pos.le
+        exact (min_le_right _ _).trans (by linarith)
+      · rw [min_eq_right huv, min_eq_left hvw]
+        have hnn := div_nonneg (abs_nonneg ((v.1 : ℝ) - (w.1 : ℝ))) hL_pos.le
+        exact (min_le_right _ _).trans (by linarith)
+      · rw [min_eq_right huv, min_eq_right hvw]
+        exact (min_le_right _ _).trans (by norm_num) }
+
+private lemma pathCounterexampleMetric_term_one (r L : ℕ) (hr : 3 ≤ r) (hL : 1 ≤ L)
+    (i : Fin 3) (a b : (pathCounterexampleInstance r L hr hL).terminals i) (hab : a ≠ b) :
+    pathCounterexampleMetric r L a.1 b.1 = 1 := by
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
+  have hne : a.1 ≠ b.1 := fun h ↦ hab (Subtype.ext h)
+  have hL_le : (L : ℝ) ≤ |(a.1.1 : ℝ) - (b.1.1 : ℝ)| := by
+    have hmul_diff :
+        ∀ x y : ℕ, x ≠ y → (L : ℝ) ≤ |((x * L : ℕ) : ℝ) - ((y * L : ℕ) : ℝ)| := by
+      intro x y hxy
+      push_cast
+      rw [← sub_mul, abs_mul, abs_of_pos hL_pos]
+      have h1 : (1 : ℝ) ≤ |(x : ℝ) - (y : ℝ)| := by
+        rcases lt_or_gt_of_ne hxy with hlt | hgt
+        · have : (x : ℝ) + 1 ≤ (y : ℝ) := by exact_mod_cast hlt
+          rw [abs_of_neg (by linarith)]; linarith
+        · have : (y : ℝ) + 1 ≤ (x : ℝ) := by exact_mod_cast hgt
+          rw [abs_of_pos (by linarith)]; linarith
+      nlinarith
+    fin_cases i
+    · obtain ⟨ja, _, ha⟩ := Finset.mem_image.mp a.2
+      obtain ⟨jb, _, hb⟩ := Finset.mem_image.mp b.2
+      have hja : a.1.1 = ja.1 * L := congrArg Fin.val ha.symm
+      have hjb : b.1.1 = jb.1 * L := congrArg Fin.val hb.symm
+      have hjne : ja.1 ≠ jb.1 := by
+        intro h; apply hne; apply Fin.ext; rw [hja, hjb, h]
+      rw [hja, hjb]
+      exact hmul_diff ja.1 jb.1 hjne
+    · have ha := Finset.mem_insert.mp a.2
+      have hb := Finset.mem_insert.mp b.2
+      rcases ha with ha | ha <;> rcases hb with hb | hb
+      · exfalso; exact hne (ha.trans hb.symm)
+      · rw [Finset.mem_singleton] at hb
+        have ha0 : a.1.1 = 0 := congrArg Fin.val ha
+        have hbL : b.1.1 = L := congrArg Fin.val hb
+        rw [ha0, hbL]; simp [abs_of_pos hL_pos]
+      · rw [Finset.mem_singleton] at ha
+        have haL : a.1.1 = L := congrArg Fin.val ha
+        have hb0 : b.1.1 = 0 := congrArg Fin.val hb
+        rw [haL, hb0]; simp [abs_of_pos hL_pos]
+      · rw [Finset.mem_singleton] at ha hb
+        exfalso; exact hne (ha.trans hb.symm)
+    · have ha := Finset.mem_insert.mp a.2
+      have hb := Finset.mem_insert.mp b.2
+      rcases ha with ha | ha <;> rcases hb with hb | hb
+      · exfalso; exact hne (ha.trans hb.symm)
+      · rw [Finset.mem_singleton] at hb
+        have haL : a.1.1 = L := congrArg Fin.val ha
+        have hb2L : b.1.1 = 2 * L := congrArg Fin.val hb
+        rw [haL, hb2L]; push_cast
+        have hsub : (L : ℝ) - 2 * (L : ℝ) = -(L : ℝ) := by ring
+        rw [hsub, abs_neg, abs_of_pos hL_pos]
+      · rw [Finset.mem_singleton] at ha
+        have ha2L : a.1.1 = 2 * L := congrArg Fin.val ha
+        have hbL : b.1.1 = L := congrArg Fin.val hb
+        rw [ha2L, hbL]; push_cast
+        have hsub : 2 * (L : ℝ) - (L : ℝ) = (L : ℝ) := by ring
+        rw [hsub, abs_of_pos hL_pos]
+      · rw [Finset.mem_singleton] at ha hb
+        exfalso; exact hne (ha.trans hb.symm)
+  dsimp only [pathCounterexampleMetric]
+  exact min_eq_right ((one_le_div hL_pos).mpr hL_le)
+
+private lemma pathCounterexampleInstance_edgeFinset (r L : ℕ) (hr : 3 ≤ r) (hL : 1 ≤ L)
+    [Fintype (pathCounterexampleInstance r L hr hL).G.edgeSet] :
+    (pathCounterexampleInstance r L hr hL).G.edgeFinset =
+      Finset.univ.image (fun k : Fin ((r - 1) * L) ↦
+        s((⟨k.1, by omega⟩ : Fin ((r - 1) * L + 1)),
+          (⟨k.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1)))) := by
+  ext e
+  induction e using Sym2.ind with
+  | _ a b =>
+    rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
+    dsimp only [pathCounterexampleInstance]
+    simp only [Finset.mem_image, Finset.mem_univ, true_and, SimpleGraph.pathGraph_adj]
+    constructor
+    · rintro (h | h)
+      · refine ⟨⟨a.1, by omega⟩, ?_⟩
+        have ha' : (⟨a.1, by omega⟩ : Fin ((r - 1) * L + 1)) = a := Fin.ext rfl
+        have hb' : (⟨a.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1)) = b := Fin.ext h
+        rw [ha', hb']
+      · refine ⟨⟨b.1, by omega⟩, ?_⟩
+        have hb' : (⟨b.1, by omega⟩ : Fin ((r - 1) * L + 1)) = b := Fin.ext rfl
+        have ha' : (⟨b.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1)) = a := Fin.ext h
+        rw [hb', ha', Sym2.eq_swap]
+    · rintro ⟨k, heq⟩
+      rcases Sym2.eq_iff.mp heq with ⟨ha, hb⟩ | ⟨ha, hb⟩
+      · left; have h1 := congrArg Fin.val ha; have h2 := congrArg Fin.val hb
+        dsimp at h1 h2; omega
+      · right; have h1 := congrArg Fin.val ha; have h2 := congrArg Fin.val hb
+        dsimp at h1 h2; omega
+
+private lemma pathCounterexampleInstance_edge_inj (r L : ℕ) :
+    ∀ k₁ ∈ (Finset.univ : Finset (Fin ((r - 1) * L))),
+    ∀ k₂ ∈ (Finset.univ : Finset (Fin ((r - 1) * L))),
+      s((⟨k₁.1, by omega⟩ : Fin ((r - 1) * L + 1)),
+        (⟨k₁.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1))) =
+      s((⟨k₂.1, by omega⟩ : Fin ((r - 1) * L + 1)),
+        (⟨k₂.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1))) → k₁ = k₂ := by
+  intro k₁ _ k₂ _ heq
+  rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, h2⟩
+  · exact Fin.ext (congrArg (Fin.val (n := (r - 1) * L + 1)) h1)
+  · have h1' : k₁.1 = k₂.1 + 1 := congrArg (Fin.val (n := (r - 1) * L + 1)) h1
+    have h2' : k₁.1 + 1 = k₂.1 := congrArg (Fin.val (n := (r - 1) * L + 1)) h2
+    omega
+
+private lemma pathCounterexampleMetric_lpObj (r L : ℕ) (hr : 3 ≤ r) (hL : 1 ≤ L) :
+    lpObj (pathCounterexampleInstance r L hr hL) (pathCounterexampleMetric r L) =
+      ((r - 1 : ℕ) : ℝ) := by
+  classical
+  let I := pathCounterexampleInstance r L hr hL
+  let d := pathCounterexampleMetric r L
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
+  have hd_met := pathCounterexampleMetric_isBoundedSemiMetric r L hL
+  change lpObj I d = ((r - 1 : ℕ) : ℝ)
+  rw [lpObj_eq_sum, pathCounterexampleInstance_edgeFinset r L hr hL,
+    Finset.sum_image (pathCounterexampleInstance_edge_inj r L)]
+  have heach : ∀ k : Fin ((r - 1) * L),
+      I.cost s(⟨k.1, by omega⟩, ⟨k.1 + 1, by omega⟩) *
+        sym2Dist d s(⟨k.1, by omega⟩, ⟨k.1 + 1, by omega⟩) = 1 / (L : ℝ) := by
+    intro k
+    rw [hd_met.sym2Dist_mk]
+    change 1 * min (|(k.1 : ℝ) - ((k.1 + 1 : ℕ) : ℝ)| / (L : ℝ)) 1 = 1 / (L : ℝ)
+    have hsub : (k.1 : ℝ) - ((k.1 : ℝ) + 1) = -1 := by ring
+    rw [one_mul, Nat.cast_add, Nat.cast_one, hsub, abs_neg, abs_one]
+    exact min_eq_left ((div_le_one hL_pos).mpr (by exact_mod_cast hL))
+  simp_rw [heach, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+    Nat.cast_mul]
+  field_simp
+
 /-- `pathCounterexampleMetric r L` is an exact optimal solution of `Relaxed LP` on
 `pathCounterexampleInstance r L` with objective value `r - 1`. -/
 theorem pathCounterexampleMetric_isRelaxedLPOptimal (r L : ℕ) (hr : 3 ≤ r) (hL : 1 ≤ L) :
@@ -221,89 +376,9 @@ theorem pathCounterexampleMetric_isRelaxedLPOptimal (r L : ℕ) (hr : 3 ≤ r) (
   classical
   let I := pathCounterexampleInstance r L hr hL
   let d := pathCounterexampleMetric r L
-  have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
-  have hd_met : IsBoundedSemiMetric d :=
-    { self_eq_zero := fun u ↦ by simp [d, pathCounterexampleMetric]
-      symm := fun u v ↦ by
-        simp only [d, pathCounterexampleMetric]
-        rw [abs_sub_comm]
-      nonneg := fun u v ↦ le_min (div_nonneg (abs_nonneg _) hL_pos.le) zero_le_one
-      le_one := fun u v ↦ min_le_right _ _
-      triangle := fun u v w ↦ by
-        simp only [d, pathCounterexampleMetric]
-        rcases le_total (|(u.1 : ℝ) - (v.1 : ℝ)| / (L : ℝ)) 1 with huv | huv <;>
-          rcases le_total (|(v.1 : ℝ) - (w.1 : ℝ)| / (L : ℝ)) 1 with hvw | hvw
-        · rw [min_eq_left huv, min_eq_left hvw]
-          refine (min_le_left _ _).trans ?_
-          rw [← add_div]
-          exact div_le_div_of_nonneg_right (abs_sub_le (u.1 : ℝ) (v.1 : ℝ) (w.1 : ℝ)) hL_pos.le
-        · rw [min_eq_left huv, min_eq_right hvw]
-          have hnn := div_nonneg (abs_nonneg ((u.1 : ℝ) - (v.1 : ℝ))) hL_pos.le
-          exact (min_le_right _ _).trans (by linarith)
-        · rw [min_eq_right huv, min_eq_left hvw]
-          have hnn := div_nonneg (abs_nonneg ((v.1 : ℝ) - (w.1 : ℝ))) hL_pos.le
-          exact (min_le_right _ _).trans (by linarith)
-        · rw [min_eq_right huv, min_eq_right hvw]
-          exact (min_le_right _ _).trans (by norm_num) }
-  have hd_term_one : ∀ (i : Fin 3) (a b : I.terminals i), a ≠ b → d a.1 b.1 = 1 := by
-    intro i a b hab
-    have hne : a.1 ≠ b.1 := fun h ↦ hab (Subtype.ext h)
-    have hL_le : (L : ℝ) ≤ |(a.1.1 : ℝ) - (b.1.1 : ℝ)| := by
-      have hmul_diff :
-          ∀ x y : ℕ, x ≠ y → (L : ℝ) ≤ |((x * L : ℕ) : ℝ) - ((y * L : ℕ) : ℝ)| := by
-        intro x y hxy
-        push_cast
-        rw [← sub_mul, abs_mul, abs_of_pos hL_pos]
-        have h1 : (1 : ℝ) ≤ |(x : ℝ) - (y : ℝ)| := by
-          rcases lt_or_gt_of_ne hxy with hlt | hgt
-          · have : (x : ℝ) + 1 ≤ (y : ℝ) := by exact_mod_cast hlt
-            rw [abs_of_neg (by linarith)]; linarith
-          · have : (y : ℝ) + 1 ≤ (x : ℝ) := by exact_mod_cast hgt
-            rw [abs_of_pos (by linarith)]; linarith
-        nlinarith
-      fin_cases i
-      · obtain ⟨ja, _, ha⟩ := Finset.mem_image.mp a.2
-        obtain ⟨jb, _, hb⟩ := Finset.mem_image.mp b.2
-        have hja : a.1.1 = ja.1 * L := congrArg Fin.val ha.symm
-        have hjb : b.1.1 = jb.1 * L := congrArg Fin.val hb.symm
-        have hjne : ja.1 ≠ jb.1 := by
-          intro h; apply hne; apply Fin.ext; rw [hja, hjb, h]
-        rw [hja, hjb]
-        exact hmul_diff ja.1 jb.1 hjne
-      · have ha := Finset.mem_insert.mp a.2
-        have hb := Finset.mem_insert.mp b.2
-        rcases ha with ha | ha <;> rcases hb with hb | hb
-        · exfalso; exact hne (ha.trans hb.symm)
-        · rw [Finset.mem_singleton] at hb
-          have ha0 : a.1.1 = 0 := congrArg Fin.val ha
-          have hbL : b.1.1 = L := congrArg Fin.val hb
-          rw [ha0, hbL]; simp [abs_of_pos hL_pos]
-        · rw [Finset.mem_singleton] at ha
-          have haL : a.1.1 = L := congrArg Fin.val ha
-          have hb0 : b.1.1 = 0 := congrArg Fin.val hb
-          rw [haL, hb0]; simp [abs_of_pos hL_pos]
-        · rw [Finset.mem_singleton] at ha hb
-          exfalso; exact hne (ha.trans hb.symm)
-      · have ha := Finset.mem_insert.mp a.2
-        have hb := Finset.mem_insert.mp b.2
-        rcases ha with ha | ha <;> rcases hb with hb | hb
-        · exfalso; exact hne (ha.trans hb.symm)
-        · rw [Finset.mem_singleton] at hb
-          have haL : a.1.1 = L := congrArg Fin.val ha
-          have hb2L : b.1.1 = 2 * L := congrArg Fin.val hb
-          rw [haL, hb2L]; push_cast
-          have hsub : (L : ℝ) - 2 * (L : ℝ) = -(L : ℝ) := by ring
-          rw [hsub, abs_neg, abs_of_pos hL_pos]
-        · rw [Finset.mem_singleton] at ha
-          have ha2L : a.1.1 = 2 * L := congrArg Fin.val ha
-          have hbL : b.1.1 = L := congrArg Fin.val hb
-          rw [ha2L, hbL]; push_cast
-          have hsub : 2 * (L : ℝ) - (L : ℝ) = (L : ℝ) := by ring
-          rw [hsub, abs_of_pos hL_pos]
-        · rw [Finset.mem_singleton] at ha hb
-          exfalso; exact hne (ha.trans hb.symm)
-    dsimp only [d, pathCounterexampleMetric]
-    exact min_eq_right ((one_le_div hL_pos).mpr hL_le)
+  have hd_met : IsBoundedSemiMetric d := pathCounterexampleMetric_isBoundedSemiMetric r L hL
+  have hd_term_one : ∀ (i : Fin 3) (a b : I.terminals i), a ≠ b → d a.1 b.1 = 1 :=
+    pathCounterexampleMetric_term_one r L hr hL
   have hd_feas : IsRelaxedLPFeasible I d := by
     rw [isRelaxedLPFeasible_iff]
     refine ⟨hd_met, fun i T hT ↦ ?_⟩
@@ -340,58 +415,9 @@ theorem pathCounterexampleMetric_isRelaxedLPOptimal (r L : ℕ) (hr : 3 ≤ r) (
       rw [Fintype.card_coe] at hcard
       omega
     rw [hT_eq]
-  have hedge_list : I.G.edgeFinset =
-      Finset.univ.image (fun k : Fin ((r - 1) * L) ↦
-        s((⟨k.1, by omega⟩ : Fin ((r - 1) * L + 1)),
-          (⟨k.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1)))) := by
-    ext e
-    induction e using Sym2.ind with
-    | _ a b =>
-      rw [SimpleGraph.mem_edgeFinset, SimpleGraph.mem_edgeSet]
-      dsimp only [I, pathCounterexampleInstance]
-      simp only [Finset.mem_image, Finset.mem_univ, true_and, SimpleGraph.pathGraph_adj]
-      constructor
-      · rintro (h | h)
-        · refine ⟨⟨a.1, by omega⟩, ?_⟩
-          have ha' : (⟨a.1, by omega⟩ : Fin ((r - 1) * L + 1)) = a := Fin.ext rfl
-          have hb' : (⟨a.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1)) = b := Fin.ext h
-          rw [ha', hb']
-        · refine ⟨⟨b.1, by omega⟩, ?_⟩
-          have hb' : (⟨b.1, by omega⟩ : Fin ((r - 1) * L + 1)) = b := Fin.ext rfl
-          have ha' : (⟨b.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1)) = a := Fin.ext h
-          rw [hb', ha', Sym2.eq_swap]
-      · rintro ⟨k, heq⟩
-        rcases Sym2.eq_iff.mp heq with ⟨ha, hb⟩ | ⟨ha, hb⟩
-        · left; have h1 := congrArg Fin.val ha; have h2 := congrArg Fin.val hb
-          dsimp at h1 h2; omega
-        · right; have h1 := congrArg Fin.val ha; have h2 := congrArg Fin.val hb
-          dsimp at h1 h2; omega
-  have hedge_inj : ∀ k₁ ∈ (Finset.univ : Finset (Fin ((r - 1) * L))),
-      ∀ k₂ ∈ (Finset.univ : Finset (Fin ((r - 1) * L))),
-      s((⟨k₁.1, by omega⟩ : Fin ((r - 1) * L + 1)),
-        (⟨k₁.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1))) =
-      s((⟨k₂.1, by omega⟩ : Fin ((r - 1) * L + 1)),
-        (⟨k₂.1 + 1, by omega⟩ : Fin ((r - 1) * L + 1))) → k₁ = k₂ := by
-    intro k₁ _ k₂ _ heq
-    rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, h2⟩
-    · exact Fin.ext (congrArg (Fin.val (n := (r - 1) * L + 1)) h1)
-    · have h1' : k₁.1 = k₂.1 + 1 := congrArg (Fin.val (n := (r - 1) * L + 1)) h1
-      have h2' : k₁.1 + 1 = k₂.1 := congrArg (Fin.val (n := (r - 1) * L + 1)) h2
-      omega
-  have hobj : lpObj I d = ((r - 1 : ℕ) : ℝ) := by
-    rw [lpObj_eq_sum, hedge_list, Finset.sum_image hedge_inj]
-    have heach : ∀ k : Fin ((r - 1) * L),
-        I.cost s(⟨k.1, by omega⟩, ⟨k.1 + 1, by omega⟩) *
-          sym2Dist d s(⟨k.1, by omega⟩, ⟨k.1 + 1, by omega⟩) = 1 / (L : ℝ) := by
-      intro k
-      rw [hd_met.sym2Dist_mk]
-      change 1 * min (|(k.1 : ℝ) - ((k.1 + 1 : ℕ) : ℝ)| / (L : ℝ)) 1 = 1 / (L : ℝ)
-      have hsub : (k.1 : ℝ) - ((k.1 : ℝ) + 1) = -1 := by ring
-      rw [one_mul, Nat.cast_add, Nat.cast_one, hsub, abs_neg, abs_one]
-      exact min_eq_left ((div_le_one hL_pos).mpr (by exact_mod_cast hL))
-    simp_rw [heach, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
-      Nat.cast_mul]
-    field_simp
+  have hedge_list := pathCounterexampleInstance_edgeFinset r L hr hL
+  have hedge_inj := pathCounterexampleInstance_edge_inj r L
+  have hobj : lpObj I d = ((r - 1 : ℕ) : ℝ) := pathCounterexampleMetric_lpObj r L hr hL
   have hopt : ∀ d', IsRelaxedLPFeasible I d' → lpObj I d ≤ lpObj I d' := by
     intro d' hd'
     obtain ⟨hd'_met, hd'_trees⟩ := (isRelaxedLPFeasible_iff I d').mp hd'
@@ -530,6 +556,80 @@ theorem pathCounterexampleMetric_isRelaxedLPOptimal (r L : ℕ) (hr : 3 ≤ r) (
     rw [hT0_sum] at hLP0
     exact hLP0.trans (Finset.sum_le_sum fun j _ ↦ htri_seg j)
   exact ⟨(isRelaxedLPOptimal_iff I d).mpr ⟨hd_feas, hopt⟩, hobj⟩
+
+/-- `pathCounterexampleMetric r L` is also an exact optimal solution of the literal `Relaxed LP`
+(`IsLiteralRelaxedLPOptimal`, `main.tex:399`) on `pathCounterexampleInstance r L` with objective
+value `r - 1`. -/
+theorem pathCounterexampleMetric_isLiteralRelaxedLPOptimal (r L : ℕ) (hr : 3 ≤ r) (hL : 1 ≤ L) :
+    IsLiteralRelaxedLPOptimal (pathCounterexampleInstance r L hr hL)
+        (pathCounterexampleMetric r L) ∧
+      lpObj (pathCounterexampleInstance r L hr hL) (pathCounterexampleMetric r L) =
+        ((r - 1 : ℕ) : ℝ) := by
+  classical
+  let I := pathCounterexampleInstance r L hr hL
+  let d := pathCounterexampleMetric r L
+  have hL_pos : (0 : ℝ) < (L : ℝ) := by exact_mod_cast hL
+  have hd_met : IsBoundedSemiMetric d := pathCounterexampleMetric_isBoundedSemiMetric r L hL
+  have hd_feas : IsLiteralRelaxedLPFeasible I d := by
+    rw [isLiteralRelaxedLPFeasible_iff]
+    refine ⟨hd_met, fun i T hT ↦ ?_⟩
+    rw [← T.coe_edgeFinset, finsum_mem_coe_finset]
+    have hedge_ge : ∀ e ∈ T.edgeFinset, 1 / (L : ℝ) ≤ sym2Dist d e := by
+      intro e he
+      induction e using Sym2.ind with
+      | _ u v =>
+        have huv : (cliqueGraph I.G (I.terminals i)).Adj u v :=
+          hT.1 (SimpleGraph.mem_edgeFinset.mp he)
+        rw [cliqueGraph_adj_iff] at huv
+        rw [hd_met.sym2Dist_mk]
+        rcases huv with huvG | ⟨hu, hv, huv_ne⟩
+        · have hpath : u.1 + 1 = v.1 ∨ v.1 + 1 = u.1 := by
+            simpa [I, pathCounterexampleInstance, SimpleGraph.pathGraph_adj] using huvG
+          have habs : |(u.1 : ℝ) - (v.1 : ℝ)| = 1 := by
+            rcases hpath with h | h
+            · have : (v.1 : ℝ) = (u.1 : ℝ) + 1 := by exact_mod_cast h.symm
+              rw [this]; norm_num
+            · have : (u.1 : ℝ) = (v.1 : ℝ) + 1 := by exact_mod_cast h.symm
+              rw [this]; norm_num
+          dsimp only [d, pathCounterexampleMetric]
+          rw [habs]
+          exact le_min le_rfl ((div_le_one hL_pos).mpr (by exact_mod_cast hL))
+        · have h1 := pathCounterexampleMetric_term_one r L hr hL i ⟨u, hu⟩ ⟨v, hv⟩
+            (fun h ↦ huv_ne (congrArg Subtype.val h))
+          change d u v = 1 at h1
+          rw [h1]
+          exact (div_le_one hL_pos).mpr (by exact_mod_cast hL)
+    have hsum_ge : (T.edgeFinset.card : ℝ) * (1 / (L : ℝ)) ≤
+        ∑ e ∈ T.edgeFinset, sym2Dist d e := by
+      calc (T.edgeFinset.card : ℝ) * (1 / (L : ℝ))
+          = ∑ _e ∈ T.edgeFinset, (1 / (L : ℝ)) := by simp [nsmul_eq_mul]
+        _ ≤ ∑ e ∈ T.edgeFinset, sym2Dist d e := Finset.sum_le_sum hedge_ge
+    have hcard : T.edgeFinset.card = (r - 1) * L := by
+      have := hT.2.card_edgeFinset
+      simp only [Fintype.card_fin] at this
+      omega
+    have hprod : (T.edgeFinset.card : ℝ) * (1 / (L : ℝ)) = ((r - 1 : ℕ) : ℝ) := by
+      rw [hcard, Nat.cast_mul]
+      field_simp
+    have hreq_le : I.req i - 1 ≤ r - 1 := by
+      fin_cases i <;> dsimp [I, pathCounterexampleInstance] <;> omega
+    exact ((Nat.cast_le (α := ℝ)).mpr hreq_le).trans (hprod ▸ hsum_ge)
+  have hobj : lpObj I d = ((r - 1 : ℕ) : ℝ) := pathCounterexampleMetric_lpObj r L hr hL
+  have hopt : ∀ d', IsLiteralRelaxedLPFeasible I d' → lpObj I d ≤ lpObj I d' := by
+    intro d' hd'
+    obtain ⟨hd'_met, hd'_trees⟩ := (isLiteralRelaxedLPFeasible_iff I d').mp hd'
+    have htree : (cliqueGraph I.G (I.terminals ⟨0, by omega⟩)).IsSpanningTree I.G :=
+      ⟨le_cliqueGraph _ _, SimpleGraph.isTree_pathGraph_add_one ((r - 1) * L)⟩
+    have hLP0 := hd'_trees ⟨0, by omega⟩ I.G htree
+    have hobj_eq : lpObj I d' = ∑ᶠ e ∈ I.G.edgeSet, sym2Dist d' e := by
+      rw [lpObj_eq_sum, ← I.G.coe_edgeFinset, finsum_mem_coe_finset]
+      apply Finset.sum_congr rfl
+      intro e _
+      change (1 : ℝ) * sym2Dist d' e = sym2Dist d' e
+      exact one_mul _
+    rw [hobj, hobj_eq]
+    simpa [I, pathCounterexampleInstance] using hLP0
+  exact ⟨(isLiteralRelaxedLPOptimal_iff I d).mpr ⟨hd_feas, hopt⟩, hobj⟩
 
 /-- **Exact Failure Probability Lower Bound on the Path Counterexample**: For any threshold
 `0 < α ≤ 1`, scaling factor `κ ∈ {1, 2}` (covering both `d = d*` and `d = min (2 · d*) 1`),
@@ -980,6 +1080,34 @@ theorem lem_anygroupsat_disproof {c : ℝ} (hc : 4 ≤ c) (κ : ℝ) (hκ : κ =
   · have hcast3 : ((3 : ℕ) : ℝ) = (3 : ℝ) := by norm_num
     rw [hcast3]
     linarith [hfail]
+
+/-- **Refutation of Lemma `lem:anygroupsat` under the Literal `Relaxed LP` (`main.tex:399`)**:
+The exact same path counterexample witness `d* = pathCounterexampleMetric r L` is also optimal for
+`IsLiteralRelaxedLPOptimal` (`G_{S_i}` spanning trees), so the failure probability lower bound holds
+under both the literal and repaired LP formulations. -/
+theorem lem_anygroupsat_disproof_literal_lp {c : ℝ} (hc : 4 ≤ c) (κ : ℝ) (hκ : κ = 1 ∨ κ = 2)
+    {ε : ℝ} (hε : 0 < ε) :
+    ∃ (r L : ℕ) (hr : 3 ≤ r) (hL : 1 ≤ L),
+      let I := pathCounterexampleInstance r L hr hL
+      let _ : Fintype I.G.edgeSet := Fintype.ofFinite _
+      let d_star := pathCounterexampleMetric r L
+      let d_used : Sym2 (Fin ((r - 1) * L + 1)) → ℝ :=
+        if κ = 1 then sym2Dist d_star else sym2Dist (scaledMetric d_star)
+      let σ : ℕ := sigma I.G I.terminals
+      let α : ℝ := 1 / (c * Real.log (σ : ℝ))
+      I.G.Connected ∧
+      spanningTreeCount I.G = 1 ∧
+      σ = 3 ∧
+      IsLiteralRelaxedLPOptimal I d_star ∧
+      1 - ε < pmfProb (roundingDist I.G d_used α)
+        {ω | terminalComponentCount I.G (cutOfOutcome I.G ω : Set (Sym2 _))
+          (I.terminals ⟨0, by omega⟩) < I.req ⟨0, by omega⟩} ∧
+      1 / (σ : ℝ) ^ (c / 2 - 1) < pmfProb (roundingDist I.G d_used α)
+        {ω | terminalComponentCount I.G (cutOfOutcome I.G ω : Set (Sym2 _))
+          (I.terminals ⟨0, by omega⟩) < I.req ⟨0, by omega⟩} := by
+  obtain ⟨r, L, hr, hL, hconn, htau, hsig, _, h1, h2⟩ := lem_anygroupsat_disproof hc κ hκ hε
+  exact ⟨r, L, hr, hL, hconn, htau, hsig,
+    (pathCounterexampleMetric_isLiteralRelaxedLPOptimal r L hr hL).1, h1, h2⟩
 
 /-- **Non-Vacuity Witness for the Standing Hypotheses of `lem:anygroupsat`**:
 The path counterexample at `r = 3`, `L = 1`, `c = 4` concretely satisfies every standing

@@ -18,7 +18,7 @@ public import Mathlib.Probability.Distributions.Gaussian.Real
 # Monotone Likelihood Ratio Property and Fixed-Sample One-Sided E-Variables
 
 This module formalizes Definition 1, Proposition 2, and Appendix A of Grünwald and Koolen
-(`arXiv:2502.04208v1`) under standard Lean axioms:
+(`arXiv:2502.04208v2`) under standard Lean axioms:
 
 1. **Monotone likelihood ratio property and statistic likelihood ratios**: `HasMLRProperty`,
    `HasMLRStatistic`, and `statLR`, together with positivity, monotonicity/antitonicity on the
@@ -57,7 +57,7 @@ This module formalizes Definition 1, Proposition 2, and Appendix A of Grünwald 
 
 ## Source correspondence
 
-From `arxivsubmission.tex` (`arXiv:2502.04208v1`):
+From `arxivsubmission.tex` (`arXiv:2502.04208v2`):
 
 - `\label{def:mlr}` (Definition 1): `HasMLRProperty`, `HasMLRStatistic`, `statLR`.
 - `\label{prop:monotoneb}` and `\label{appx:proofs}` (Proposition 2 and Appendix A):

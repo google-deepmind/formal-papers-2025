@@ -68,9 +68,7 @@ engine for multi-subsystem integro-differential kinetic equations under standard
 
 ## Source correspondence
 
-- `main.tex`, Sections 2.1–2.3 (`\label{sec: Func Subsystems}`,
-  `\label{sec:micscale}`, `\label{sec:IDE}`, `\eqref{eq:integrodiff}`,
-  Theorem 1 `\label{Th:wellpos}`) and Appendix A (`\label{app:prf}`).
+- `main.tex`, Sections 2.1–2.3 (Equation (1), Theorem 1) and Appendix A.
 
 ## Formalization notes
 

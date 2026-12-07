@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -23,7 +23,7 @@ harmonic subdivision identity, harmonic extensions, and the Kigami energy space
 $\mathrm{dom}(\mathcal{E}) = \{g \in C(SG, \mathbb{R}) \mid \mathcal{E}(g) < \infty\}$ as an
 infinite-dimensional real Banach space from Section 3.3 of Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, *Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket* (`arXiv:2508.14436v1`).
+Sierpiński gasket* (`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -46,7 +46,7 @@ Sierpiński gasket* (`arXiv:2508.14436v1`).
 - Level-$n$ graph adjacency $x \sim_n y$, graph energy $\mathcal{E}_n(f) = (5/3)^n \sum_{x \sim_n y}
   (f(x) - f(y))^2$, monotonicity, energy $\mathcal{E}(f) = \lim_{n \to \infty} \mathcal{E}_n(f)$,
   harmonic functions, and Banach space $\mathrm{dom}(\mathcal{E})$
-  (`main2.tex`, Section 3.3, lines 450–477, `arXiv:2508.14436v1`):
+  (`main2.tex`, Section 3.3, lines 450–477, `arXiv:2508.14436v2`):
   `sgGraphAdj`, `sgCellEnergy`, `sgGraphEnergy`, `sgGraphEnergy_eq_sum_sgGraphEdges`,
   `sgGraphEnergy_step_le`, `sgEnergy`, `IsHarmonicOnSG`, `sgHarmonicExt`, `EnergySpace`,
   `not_finiteDimensional_energySpace`.

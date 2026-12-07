@@ -1,13 +1,15 @@
-# Personalized Federated Learning for Cellular VR: Online Learning and Dynamic Caching (`arXiv:2501.11745v1`)
+# Personalized Federated Learning for Cellular VR: Online Learning and Dynamic Caching (`arXiv:2501.11745v2`)
 
-Lean 4 formalization of the mathematical definitions, algorithms, lemmas, and theorems in *Personalized Federated Learning for Cellular VR: Online Learning and Dynamic Caching* (`arXiv:2501.11745v1`), including verified repairs and formal counterexamples for statement and proof discrepancies documented in [Formalization Notes](#formalization-notes).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the mathematical definitions, algorithms, lemmas, and theorems in *Personalized Federated Learning for Cellular VR: Online Learning and Dynamic Caching* (`arXiv:2501.11745v2`), including verified repairs and formal counterexamples for statement and proof discrepancies documented in [Formalization Notes](#formalization-notes).
 
 ## Source & Attribution
 
 - **Title**: *Personalized Federated Learning for Cellular VR: Online Learning and Dynamic Caching*
 - **Author(s)**: Krishnendu S. Tharakan, Hayssam Dahrouj, Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri
 - **Copyright**: Copyright © 2025 Krishnendu S. Tharakan, Hayssam Dahrouj, Nour Kouzayha, Hesham ElSawy, Tareq Y. Al-Naffouri (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.11745 (`arXiv:2501.11745v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.11745 (`arXiv:2501.11745v2`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion [Formalization Notes](#formalization-notes) files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -16,7 +18,7 @@ Lean 4 formalization of the mathematical definitions, algorithms, lemmas, and th
 
 All formalized definitions, theorems, lemmas, repaired statements, intended-domain non-vacuity witnesses, and source-discrepancy counterexamples are proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2501_11745`.
 
-- **Formalized mathematical content (`single_main.tex`, `arXiv:2501.11745v1`)**:
+- **Formalized mathematical content (`single_main.tex`, `arXiv:2501.11745v2`)**:
   - **Section II & Section III**: MSE, logarithmic tile utility and cache hit objective, storage budget, simplex weights, three-tier temporal/intra-BS/inter-BS aggregation (`temporalStrategy`, `userStrategy`, `bsStrategy`), wireless multicast/unicast signals, SINR transmission rates, edge GPU rendering delay, compressed transmission/fronthaul delays, and delay-aware feasibility constraints (`SatisfiesDelayAwareConstraints`), together with **Definitions 1–4** (`disparity`/`bsDisparity`, `divergence`/`userDivergence`, `temporalVariance`/`historyShiftVariance`, `regret`).
   - **Section IV & Appendices A–C**:
     - **Theorem 1 (`pac_lower_bound_prob`, `pac_lower_bound_caching`)**: high-probability PAC lower bound on conditional average cache hit, proved via the Appendix A decomposition and Azuma–Hoeffding concentration (incorporating the sharp `√(2 log(1/δ))` Azuma radius, oriented disparity/divergence sign, and temporal variance conditioning repairs documented in [Formalization Notes](#formalization-notes)).
@@ -43,9 +45,9 @@ All formalized definitions, theorems, lemmas, repaired statements, intended-doma
 
 ## Formalization Notes
 
-### Source Notes and Discrepancy Analysis (`arXiv:2501.11745v1`)
+### Source Notes and Discrepancy Analysis (`arXiv:2501.11745v2`)
 
-This document records statement discrepancies, missing hypotheses, and proof-step gaps encountered when formalizing *Personalized Federated Learning for Cellular VR: Online Learning and Dynamic Caching* (`single_main.tex`, `arXiv:2501.11745v1`). Every item below is accompanied by a compiling formal counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2501.11745/ErrataCounterexamples.lean` (Items 1–3) or `Papers/arxiv-2501.11745/OptimizationErrata.lean` (Items 4–8), and by the repaired formal result in the corresponding `Papers.arxiv_2501_11745` module.
+This document records statement discrepancies, missing hypotheses, and proof-step gaps encountered when formalizing *Personalized Federated Learning for Cellular VR: Online Learning and Dynamic Caching* (`single_main.tex`, `arXiv:2501.11745v2`). Every item below is accompanied by a compiling formal counterexample under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) in `Papers/arxiv-2501.11745/ErrataCounterexamples.lean` (Items 1–3) or `Papers/arxiv-2501.11745/OptimizationErrata.lean` (Items 4–8), and by the repaired formal result in the corresponding `Papers.arxiv_2501_11745` module.
 
 ---
 

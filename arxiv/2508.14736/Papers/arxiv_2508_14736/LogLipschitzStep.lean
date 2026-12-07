@@ -29,7 +29,7 @@ import Papers.arxiv_2508_14736.L2ToLInfty
 
 This module formalizes Lemma 3.1 (`\label{flatland log lip}`) and the dyadic affine approximation
 iteration (`\eqref{control of coefs}`, lines 372–457) in Section 3 of *Borderline regularity in
-singular free boundary problems* (`arXiv:2508.14736v2`, `ASTU4-FINAL.tex`), under standard Lean
+singular free boundary problems* (`arXiv:2508.14736v1`, `ASTU4-FINAL.tex`), under standard Lean
 axioms.
 
 Given a local energy minimizer `u ∈ W^{1,2}(B_1(0))` of a bounded jointly measurable potential
@@ -53,7 +53,7 @@ universal single-step `L²` affine approximation, combine with the `L² → L^�
 
 ## Source correspondence
 
-Corresponds to Section 3 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v2`):
+Corresponds to Section 3 of `ASTU4-FINAL.tex` (`arXiv:2508.14736v1`):
 * Lemma 3.1 (`\label{flatland log lip}`, `lines 372–413`):
   `exists_affine_approx_of_ae_abs_le_one`.
 * Proof of Proposition 3.2, dyadic affine iteration and `\eqref{control of coefs}`

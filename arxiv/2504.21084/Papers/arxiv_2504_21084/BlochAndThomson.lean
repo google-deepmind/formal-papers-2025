@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Sebastián Roca-Jerat, Juan Román-Roche, "A
    genetic algorithm to generate maximally orthogonal frames in complex space", arXiv:2504.21084
-   (v1), https://arxiv.org/abs/2504.21084v1, DOI: https://doi.org/10.1088/2632-2153/adf53d.
+   (v2), https://arxiv.org/abs/2504.21084v2, DOI: https://doi.org/10.1088/2632-2153/adf53d.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ public import PaperLib.Analysis.Matrix.NumericalRangeTwo
 
 This module formalizes Section 2.2.6 (line 274) and Section 3.1 (Eq. (17)) from Sebastián
 Roca-Jerat and Juan Román-Roche, *A genetic algorithm to generate maximally orthogonal frames in
-complex space* (`arXiv:2504.21084v1` / `main_v2.tex`), proved under standard Lean axioms:
+complex space* (`arXiv:2504.21084v2` / `main_v2.tex`), proved under standard Lean axioms:
 
 - **Bloch sphere map (`d = 2`) & canonical bridges**: `blochVector : ℂ^2 → ℝ^3` sending
   `(φ₀, φ₁) ∈ ℂ^2` to `(2 Re(φ₀ φ₁*), 2 Im(φ₀ φ₁*), |φ₀|^2 - |φ₁|^2) ∈ ℝ^3`, bridged directly

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -20,12 +20,12 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
-# `CAMOO` Convergence Theorems (`arXiv:2502.14096v1`)
+# `CAMOO` Convergence Theorems (`arXiv:2502.14096v2`)
 
 Convergence analysis of weighted gradient descent with the Curvature-Aligned Multi-Objective
 Optimizer (`CAMOO`) in both the exact aligned (`AMOO`) and approximate (`ε-AAMOO`) settings from
 Yonathan Efroni, Ben Kretzu, Daniel Jiang, Jalaj Bhandari, Zheqing (Bill) Zhu, and Karen Ullrich,
-*"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v1`).
+*"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v2`).
 
 ## Main declarations
 
@@ -40,7 +40,7 @@ Yonathan Efroni, Ben Kretzu, Daniel Jiang, Jalaj Bhandari, Zheqing (Bill) Zhu, a
 ## Source correspondence
 
 Read against `main_paper.tex` and `appendix.tex`
-(`arXiv:2502.14096v1`):
+(`arXiv:2502.14096v2`):
 
 * `\label{thm:exact_amoo_convergence}`: `exact_amoo_convergence`.
 * `\label{thm:epsilon_camoo_convergence}`: `epsilon_camoo_convergence`.
@@ -48,7 +48,7 @@ Read against `main_paper.tex` and `appendix.tex`
 
 ## Formalization Notes
 
-In `appendix.tex` (lines 351 and 480 of `arXiv:2502.14096v1`), substituting
+In `appendix.tex` (lines 351 and 480 of `arXiv:2502.14096v2`), substituting
 `ω(t) ≥ t ^ 2 / (2 * (1 + t))` into the intermediate descent bound drops a factor of `1 / 2`.
 The theorem statements `\label{thm:exact_amoo_convergence}` and
 `\label{thm:epsilon_camoo_convergence}` nevertheless hold verbatim and are proved below via a

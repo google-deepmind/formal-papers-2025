@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Seung-Yeon Cho, Byung-Hoon Hwang, Myeong-Su
-   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v2),
+   Lee, Seok-Bae Yun, "Relativistic BGK model for reactive gas mixtures", arXiv:2509.02037 (v1),
    https://arxiv.org/abs/2509.02037, DOI: https://doi.org/10.3934/krm.2026018. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 
 This module proves Proposition 3.2 parts (ii)–(iii) and the unique-solution result Proposition
 `JF2` for the reduced mass-action function `phiFun` on the feasible inverse-temperature domain
-`feasibleBetaDomain` (`arXiv:2509.02037v2`, Section 3), verified under standard Lean axioms.
+`feasibleBetaDomain` (`arXiv:2509.02037v1`, Section 3), verified under standard Lean axioms.
 
 ## Main declarations
 

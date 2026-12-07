@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2504.19751`
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of *On the Relation Between Treewidth, Tree-Independence Number, and Tree-Chromatic Number of Graphs* by Alex Koutsoutis, Kilian Krause, Chun-Hung Liu, Mirza Redzic, and Torsten Ueckerdt (`arXiv:2504.19751`, 2026-01-18 source).
 
 ## Formalization Notes
@@ -22,7 +24,7 @@ The notes below record a minor boundary-index discrepancy observed while formali
 - **Title**: *On the Relation Between Treewidth, Tree-Independence Number, and Tree-Chromatic Number of Graphs*
 - **Author(s)**: Alex Koutsoutis, Kilian Krause, Chun-Hung Liu, Mirza Redzic, Torsten Ueckerdt
 - **Copyright**: Copyright © 2026 Alex Koutsoutis, Kilian Krause, Chun-Hung Liu, Mirza Redzic, Torsten Ueckerdt (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.19751 (`arXiv:2504.19751`, 2026-01-18 revision); arXiv math.CO (2026)
+- **Source**: https://arxiv.org/abs/2504.19751 (`arXiv:2504.19751v2`, 2026-01-18 revision); arXiv math.CO (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

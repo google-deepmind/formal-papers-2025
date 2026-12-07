@@ -33,36 +33,35 @@ Formalizes:
    `\underline{m} = 1 > 0` and `\underline{m} = 0`, respectively, together with full Algorithm
    mFISTA trajectories.
 3. A concrete 1-dimensional counterexample on `EuclideanSpace ℝ (Fin 1)`
-   (`key_inequality_printed_counterexample`) demonstrating that Lemma 4.1
-   (`\label{lem:keyinequality}`, line 641) and Equation (26) (`\label{ineq:convexityfk8}`,
-   line 726) in `NonconvexFISTA_Ver6.tex` do not hold as printed with `\|y^\ast - y_k\|^2` and
-   hold with the repaired `\|y^\ast - x_k\|^2` term.
+   (`key_inequality_printed_counterexample`) demonstrating that Lemma 4.1 (line 641) and
+   Equation (26) (line 726) in `NonconvexFISTA_Ver6.tex` do not hold as printed with
+   `\|y^\ast - y_k\|^2` and hold with the repaired `\|y^\ast - x_k\|^2` term.
 
 ## Main declarations
 
-* `Papers.«arxiv-2508.13302».exists_isMinOn_of_finiteDimensional`: existence of a global minimizer
+* `Papers.arxiv_2508_13302.exists_isMinOn_of_finiteDimensional`: existence of a global minimizer
   `yStar ∈ dom h` in finite-dimensional Hilbert spaces.
-* `Papers.«arxiv-2508.13302».exists_isMFISTASeq`: existence of an infinite Algorithm mFISTA
+* `Papers.arxiv_2508_13302.exists_isMFISTASeq`: existence of an infinite Algorithm mFISTA
   trajectory `(y, x, v, Lseq)` from any initial point `y₀ ∈ dom h`.
-* `Papers.«arxiv-2508.13302».nonconvex_iteration_complexity_of_finiteDimensional`,
-  `Papers.«arxiv-2508.13302».convex_iteration_complexity_of_finiteDimensional`,
-  `Papers.«arxiv-2508.13302».convex_objective_gap_iteration_complexity_of_finiteDimensional`,
-  `Papers.«arxiv-2508.13302».convex_asymptotic_iteration_complexity_of_finiteDimensional`:
+* `Papers.arxiv_2508_13302.nonconvex_iteration_complexity_of_finiteDimensional`,
+  `Papers.arxiv_2508_13302.convex_iteration_complexity_of_finiteDimensional`,
+  `Papers.arxiv_2508_13302.convex_objective_gap_iteration_complexity_of_finiteDimensional`,
+  `Papers.arxiv_2508_13302.convex_asymptotic_iteration_complexity_of_finiteDimensional`:
   finite-dimensional complexity corollaries discharging global minimizer existence automatically.
-* `Papers.«arxiv-2508.13302».euclidean_nonconvex_composite_witness`,
-  `Papers.«arxiv-2508.13302».euclidean_convex_composite_witness`,
-  `Papers.«arxiv-2508.13302».euclidean_convex_mfista_witness`,
-  `Papers.«arxiv-2508.13302».euclidean_nonconvex_mfista_convergent_witness`: joint non-vacuity
+* `Papers.arxiv_2508_13302.euclidean_nonconvex_composite_witness`,
+  `Papers.arxiv_2508_13302.euclidean_convex_composite_witness`,
+  `Papers.arxiv_2508_13302.euclidean_convex_mfista_witness`,
+  `Papers.arxiv_2508_13302.euclidean_nonconvex_mfista_convergent_witness`: joint non-vacuity
   witnesses on `EuclideanSpace ℝ (Fin 2)`.
-* `Papers.«arxiv-2508.13302».key_inequality_printed_counterexample`: counterexample for
-  `Papers/arxiv-2508.13302/README.md` (`## Formalization Notes`) refuting the printed
-  `\|y^\ast - y_k\|^2` formula in Lemma 4.1 and Equation (26) at `k = 2`.
+* `Papers.arxiv_2508_13302.key_inequality_printed_counterexample`: counterexample for
+  `README.md` (`## Formalization Notes`) refuting the printed `\|y^\ast - y_k\|^2` formula in
+  Lemma 4.1 and Equation (26) at `k = 2`.
 
 ## Source correspondence
 
 Read against `NonconvexFISTA_Ver6.tex`:
 
-* `\label{CNO}` (existence of `y^\ast` and Algorithm mFISTA iterates):
+* Problem (3) (line 242; existence of `y^\ast` and Algorithm mFISTA iterates):
   `exists_isMinOn_of_finiteDimensional`, `exists_isMFISTASeq`,
   `nonconvex_iteration_complexity_of_finiteDimensional`,
   `convex_iteration_complexity_of_finiteDimensional`,
@@ -70,12 +69,12 @@ Read against `NonconvexFISTA_Ver6.tex`:
   `convex_asymptotic_iteration_complexity_of_finiteDimensional`,
   `euclidean_nonconvex_composite_witness`, `euclidean_convex_composite_witness`,
   `euclidean_convex_mfista_witness`, `euclidean_nonconvex_mfista_convergent_witness`.
-* `\label{lem:keyinequality}` (line 641), `\label{ineq:convexityfk8}` (line 726):
+* Lemma 4.1 (line 641), Equation (26) (line 726):
   `key_inequality_printed_counterexample`.
 
 ## Formalization notes
 
-See `Papers/arxiv-2508.13302/README.md` (`## Formalization Notes`). The 1-dimensional instance
+See `README.md` (`## Formalization Notes`). The 1-dimensional instance
 `key_inequality_printed_counterexample` on `EuclideanSpace ℝ (Fin 1)` (`f(y) = -(1/2)‖y‖^2`,
 `h = I_{[-10, 10]}`, `L = 1`, `C = 10`, `y_0 = 1`, `y^\ast = 10`) yields `y_1 = 5/4`,
 `x_2 = 5/4`, `y_2 = 25/16`, `L_2 = 0`, and `\underline{m} = 1`, refuting the printed
@@ -130,9 +129,11 @@ theorem exists_isMinOn_of_finiteDimensional {f : H → ℝ} {h : H → EReal} {�
     (hp : IsSmoothCompositeProblem f h Ω L C) :
     ∃ yStar : H, h yStar ≠ ⊤ ∧
       ∀ z : H, h z ≠ ⊤ → TauCeti.compositeObj f h yStar ≤ TauCeti.compositeObj f h z := by
+  have hf_lsc : LowerSemicontinuousOn f {z : H | h z ≠ ⊤} :=
+    ContinuousOn.lowerSemicontinuousOn fun z hz ↦
+      (hp.differentiableAt (hp.dom_subset hz)).continuousAt.continuousWithinAt
   have hlsc : LowerSemicontinuousOn (TauCeti.compositeObj f h) {z : H | h z ≠ ⊤} :=
-    (hp.differentiable.continuous.lowerSemicontinuous.lowerSemicontinuousOn
-      {z : H | h z ≠ ⊤}).add (lowerSemicontinuousOn_toReal hp)
+    hf_lsc.add (lowerSemicontinuousOn_toReal hp)
   obtain ⟨yStar, hyStar, hmin⟩ := hlsc.exists_isMinOn (nonempty_dom hp) (isCompact_dom hp)
   exact ⟨yStar, hyStar, fun z hz ↦ hmin hz⟩
 
@@ -347,7 +348,7 @@ private lemma isSmoothCompositeProblem_neg_half_norm_sq {R : ℝ} (hR : 0 < R) :
       Metric.closedBall (0 : E) R := by
     ext y; simp
   refine ⟨Metric.isClosed_closedBall, convex_closedBall (0 : E) R,
-    differentiable_const_mul_norm_sq (-(1 / 2 : ℝ)), zero_le_one, ?_,
+    fun u _ ↦ differentiable_const_mul_norm_sq (-(1 / 2 : ℝ)) u, zero_le_one, ?_,
     isProper_erealIndicator hne, lowerSemicontinuous_erealIndicator Metric.isClosed_closedBall,
     convex_epigraph_erealIndicator (convex_closedBall (0 : E) R), ?_, ?_, hR, ?_⟩
   · intro u₁ _ u₂ _
@@ -370,7 +371,7 @@ private lemma isSmoothCompositeProblem_half_norm_sq {R : ℝ} (hR : 0 < R) :
       Metric.closedBall (0 : E) R := by
     ext y; simp
   refine ⟨Metric.isClosed_closedBall, convex_closedBall (0 : E) R,
-    differentiable_const_mul_norm_sq (1 / 2 : ℝ), zero_le_one, ?_,
+    fun u _ ↦ differentiable_const_mul_norm_sq (1 / 2 : ℝ) u, zero_le_one, ?_,
     isProper_erealIndicator hne, lowerSemicontinuous_erealIndicator Metric.isClosed_closedBall,
     convex_epigraph_erealIndicator (convex_closedBall (0 : E) R), ?_, ?_, hR, ?_⟩
   · intro u₁ _ u₂ _
@@ -392,7 +393,8 @@ private lemma lowerCurvatureModulus_neg_half_norm_sq {Ω : Set E} (hΩ : Convex 
     rw [linearization_const_mul_norm_sq]
   · obtain ⟨u₁, hu₁, u₂, hu₂, hne12⟩ := hne
     have hmem := lowerCurvatureModulus_mem hΩ
-      (differentiable_const_mul_norm_sq (-(1 / 2 : ℝ))) zero_le_one (fun x₁ _ x₂ _ ↦ by
+      (fun u _ ↦ differentiable_const_mul_norm_sq (-(1 / 2 : ℝ)) u) zero_le_one
+      (fun x₁ _ x₂ _ ↦ by
         rw [gradient_const_mul_norm_sq, gradient_const_mul_norm_sq, one_mul]
         have h1 : (2 * -(1 / 2 : ℝ)) • x₁ - (2 * -(1 / 2 : ℝ)) • x₂ = -(x₁ - x₂) := by module
         rw [h1, norm_neg])
@@ -479,8 +481,8 @@ theorem euclidean_convex_composite_witness :
       linarith
     linarith
   have hm0 : lowerCurvatureModulus f Ω = 0 :=
-    (lowerCurvatureModulus_eq_zero_iff_convexOn hp.convex_set hp.differentiable hp.lip_nonneg
-      hp.2.2.2.2.1).2 hconv
+    (lowerCurvatureModulus_eq_zero_iff_convexOn hp.convex_set (fun _ ↦ hp.differentiableAt)
+      hp.lip_nonneg hp.2.2.2.2.1).2 hconv
   have h0_mem : (0 : E) ∈ Ω := Metric.mem_closedBall_self zero_le_one
   refine ⟨hp, hconv, hm0, by simp [h, h0_mem], fun z hz ↦ ?_⟩
   dsimp only [f, h] at hz ⊢
@@ -679,9 +681,9 @@ private lemma unique_quad_step_cePt {r : ℝ} {w : E1}
   exact sub_eq_zero.1 (norm_eq_zero.1 hnorm_zero)
 
 /-- Concrete 1-dimensional counterexample on `EuclideanSpace ℝ (Fin 1)` refuting the printed
-`\|y^\ast - y_k\|^2` curvature remainder in Lemma 4.1 (`\label{lem:keyinequality}`, line 641)
-and Equation (26) (`\label{ineq:convexityfk8}`, line 726) at `k = 2` (`n = 2`), while confirming
-that the repaired `\|y^\ast - x_k\|^2` inequality holds. -/
+`\|y^\ast - y_k\|^2` curvature remainder in Lemma 4.1 (`NonconvexFISTA_Ver6.tex:641`) and
+Equation (26) (`NonconvexFISTA_Ver6.tex:726`) at `k = 2` (`n = 2`), while confirming that the
+repaired `\|y^\ast - x_k\|^2` inequality holds. -/
 theorem key_inequality_printed_counterexample :
     let Ω : Set (EuclideanSpace ℝ (Fin 1)) := Metric.closedBall 0 10
     let f : EuclideanSpace ℝ (Fin 1) → ℝ := fun y ↦ -(1 / 2 : ℝ) * ‖y‖ ^ 2

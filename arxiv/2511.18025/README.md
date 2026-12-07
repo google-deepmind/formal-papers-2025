@@ -1,5 +1,7 @@
 # Correlated-Sequence Differential Privacy (`arXiv:2511.18025v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Correlated-Sequence Differential Privacy** by Yifan Luo, Meng Zhang, Jin Xu, Junting Chen, and Jianwei Huang (`arXiv:2511.18025v1`, *Proceedings of the 34th International Conference on Computer Communications and Networks (ICCCN 2025)*, IEEE, pp. 1–9, 2025; DOI: `10.1109/ICCCN65249.2025.11133721`).
 
 ## Source & Attribution

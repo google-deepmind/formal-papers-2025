@@ -18,7 +18,7 @@ public import Papers.arxiv_2511_03708.Variational.GeomPoly
 
 Defines the exponent-grid domain `uGrid M`, its interior `uGridInterior M`, the variational payoff
 `payoff`, the worst-case exponent objective `psiObj`, and the optimal regret-inflation exponent
-`optExp` (`Section 3.1`, `Section 3.3`, and `Appendix B` of `arXiv:2511.03708v1`). Establishes
+`optExp` (`Section 3.1`, `Section 3.3`, and `Appendix B` of `arXiv:2511.03708v2`). Establishes
 convexity, continuity, minimizer existence on `uGrid M`, and strict positivity `0 < optExp` when
 `#K ≥ 2`.
 
@@ -37,11 +37,11 @@ convexity, continuity, minimizer existence on `uGrid M`, and strict positivity `
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2511.03708v1`):
+From `main.tex` (`arXiv:2511.03708v2`):
 
 - Section 3.1: variational problem on `U_M × K`.
-- Section 3.3 (`\label{proposition:opt-prop}` part 1: convexity, existence, strict positivity) and
-  Appendix B (`Convexity`, `Existence of minimizer`, `Positive optimal value`).
+- Section 3.3 (`Proposition 3` part 1, `main.tex:561–574`: convexity, existence, strict positivity)
+  and Appendix B (`Convexity`, `Existence of minimizer`, `Positive optimal value`).
 
 ## Formalization Notes
 
@@ -634,7 +634,7 @@ private lemma convexOn_branchPayoff {d M : ℕ} (β : ℝ) (p : Fin M × ℝ≥0
     linarith [show a * oracleExponent d M β p.2 + b * oracleExponent d M β p.2 =
       oracleExponent d M β p.2 by linear_combination oracleExponent d M β p.2 * hab]
 
-/-- Convexity of `psiObj` on `ℝ^{M-1}` (`\label{proposition:opt-prop}` part 1). -/
+/-- Convexity of `psiObj` on `ℝ^{M-1}` (`Proposition 3` part 1, `main.tex:561–574`). -/
 theorem convexOn_psiObj {d M : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M) {β : ℝ} (hβ0 : 0 < β)
     {K : Set ℝ≥0∞} (hK_ne : K.Nonempty) (hK_comp : IsCompact K)
     (hK_sub : K ⊆ marginKnowledgeSet d β) :
@@ -659,7 +659,7 @@ theorem continuous_psiObj {d M : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M) {β : ℝ} (
     (fun u ↦ continuousOn_branchPayoff hd hM hβ0 hK_sub u)
 
 /-- Existence of a minimizer `u⋆ ∈ uGrid M` achieving `optExp`
-(`\label{proposition:opt-prop}` part 1). -/
+(`Proposition 3` part 1, `main.tex:561–574`). -/
 theorem exists_isMinOn_psiObj {d M : ℕ} (hd : 1 ≤ d) (hM : 1 ≤ M) {β : ℝ} (hβ0 : 0 < β)
     {K : Set ℝ≥0∞} (hK_ne : K.Nonempty) (hK_comp : IsCompact K)
     (hK_sub : K ⊆ marginKnowledgeSet d β) :
@@ -799,7 +799,7 @@ theorem payoff_nonneg_of_mem_uGrid {d M : ℕ} (hd : 1 ≤ d) (hM : 2 ≤ M) {β
     exact hdiv
 
 /-- Different margin parameters cannot share a zero-payoff oracle schedule when `2 ≤ M`
-(`\label{proposition:opt-prop}` part 1). -/
+(`Proposition 3` part 1, `main.tex:561–574`). -/
 theorem payoff_zero_unique_alpha {d M : ℕ} (hd : 1 ≤ d) (hM : 2 ≤ M) {β : ℝ} (hβ0 : 0 < β)
     {u : EuclideanSpace ℝ (Fin (M - 1))} (_hu : u ∈ uGrid M)
     {α₁ α₂ : ℝ≥0∞} (h₁ : α₁ ∈ marginKnowledgeSet d β) (h₂ : α₂ ∈ marginKnowledgeSet d β)
@@ -870,7 +870,7 @@ theorem payoff_zero_unique_alpha {d M : ℕ} (hd : 1 ≤ d) (hM : 2 ≤ M) {β :
     exact (ENNReal.toReal_eq_toReal_iff' h1 h2).mp htr
 
 /-- Strict positivity `0 < optExp d M β K` whenever `#K ≥ 2` and `K ⊆ [0, d/β] ∪ {∞}`
-(`\label{proposition:opt-prop}` part 1). -/
+(`Proposition 3` part 1, `main.tex:561–574`). -/
 theorem optExp_pos_of_nontrivial {d M : ℕ} (hd : 1 ≤ d) (hM : 2 ≤ M) {β : ℝ} (hβ0 : 0 < β)
     {K : Set ℝ≥0∞} (hK_nontriv : ∃ α₁ ∈ K, ∃ α₂ ∈ K, α₁ ≠ α₂)
     (hK_comp : IsCompact K) (hK_sub : K ⊆ marginKnowledgeSet d β) :

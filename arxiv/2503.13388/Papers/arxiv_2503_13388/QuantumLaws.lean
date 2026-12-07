@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Antonio Falcó, Daniela Falcó--Pomares, and Hermann G. Matthies, "A mathematical model for a
 universal digital quantum computer with an application to the Grover-Rudolph algorithm",
-arXiv:2503.13388 (v1), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
+arXiv:2503.13388 (v5), https://arxiv.org/abs/2503.13388. Original paper copyright (c) 2025 the
 authors, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
 statements and proofs translated and formalized in Lean 4; no endorsement by the original authors
@@ -16,7 +16,7 @@ public import Papers.arxiv_2503_13388.AlgebraicProbability
 
 Formalization of Section 2.1.4 (lines 486--623) of Antonio Falcó, Daniela Falcó--Pomares, and
 Hermann G. Matthies, *"A mathematical model for a universal digital quantum computer with an
-application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v1`).
+application to the Grover-Rudolph algorithm"* (`arXiv:2503.13388v5`).
 
 All results in this module are proved under standard Lean axioms.
 
@@ -36,7 +36,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Source correspondence
 
-`article_v5.tex` (`arXiv:2503.13388v1`), Section 2.1.4
+`article_v5.tex` (`arXiv:2503.13388v5`), Section 2.1.4
 (lines 486--623):
 - Definitions of random variables, spectral events, orthogonality, and laws (lines 486--547):
   `IsQuantumRandomVariable`, `spectralEvent`, `spectralEventLt`, `spectralEventGt`,
@@ -49,7 +49,7 @@ All results in this module are proved under standard Lean axioms.
 
 ## Formalization Notes
 
-1. **Bernoulli observable hypotheses** (`arXiv:2503.13388v1`, Sec. 2.1.4, lines 554--575): the
+1. **Bernoulli observable hypotheses** (`arXiv:2503.13388v5`, Sec. 2.1.4, lines 554--575): the
    preprint takes $A = \ket{u}\bra{u} \in \mathcal{M}_1(\mathbb{M}_N(\mathbb{C}))$ without assuming
    $\|u\| = 1$ or $N \ge 2$, writes $\sigma(A) = \{0, 1\}$, and sets
    $P_{\{A = 1\}} = \ket{u}\bra{u} / \|u\|^2$. When $\|u\| \neq 1$, $1 \notin \sigma(A)$ and

@@ -25,8 +25,8 @@ import Mathlib.Topology.MetricSpace.Bounded
 
 Formalization of concrete 2D polyhedral CLF templates, joint NLP feasibility and Corollary 1
 witnesses in both the ergodic ($d^\star > 0$) and classical ($d^\star \le 0$) regimes, and
-2D necessity and sharpness counterexamples for Section 3.2 Theorem 1 (`\label{thm::CLF}`,
-`CLF.tex:366–408`) of Villanueva, Oravec, Paulen, and Houska, *Feedback Synthesis for Nonlinear
+2D necessity and sharpness counterexamples for Section 3.2 Theorem 1 (`CLF.tex:366–408`) of
+Villanueva, Oravec, Paulen, and Houska, *Feedback Synthesis for Nonlinear
 Systems Via Convex Control Lyapunov Functions* (`arXiv:2512.11256v2`), under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`). In `arXiv:2512.11256v2`, Theorem 1 formulates the
 vertex error set $\mathcal{E}_i$ as the full $\ell_\infty$ ball (`linfErrorBall`) scaled by the
@@ -52,12 +52,13 @@ the Section 4 Van der Pol oscillator RK4 model and regularity proofs.
   counterexample showing that restricting the full $\ell_\infty$ error ball $\mathcal{E}_i$
   (`linfErrorBall`) of `arXiv:2512.11256v2` Theorem 1 to a symmetric diagonal
   ray fails `SatisfiesCLFDissipation`.
-- `Papers.arxiv_2512_11256.exists_ray_error_set_counterexample_2d` and
-  `Papers.arxiv_2512_11256.exists_unscaled_starRadius_counterexample_2d`: 2D sharpness
+- `Papers.arxiv_2512_11256.exists_ray_error_set_counterexample_2d`,
+  `Papers.arxiv_2512_11256.exists_unscaled_starRadius_counterexample_2d`, and
+  `Papers.arxiv_2512_11256.exists_unscaled_starRadius_fails_theorem1_vertex_2d`: 2D sharpness
   counterexamples showing that simplex Jensen error vectors escape the diagonal ray inside
-  `linfErrorBall` and that the factor-of-$2$ gap between pairwise `facetDiameter`
-  ($\max_{j,k \in \mathcal{N}_i}$) and `starRadius` (`facetDiameter_le_two_mul_starRadius`) is
-  tight in $n_{\mathrm{x}} = 2$.
+  `linfErrorBall`, that the factor-of-$2$ gap between pairwise `facetDiameter` and `starRadius`
+  is tight in $n_{\mathrm{x}} = 2$, and that unscaled `IsDesignProblemFeasible` can fail
+  Theorem 1's `facetDiameter` vertex-dissipation inequality in $n_{\mathrm{x}} = 2$.
 -/
 
 public section
@@ -451,6 +452,23 @@ private theorem pyr_disturbanceSupport_le {w_max : ℝ} (hw : 0 ≤ w_max) (r : 
     fin_cases r₂ <;> simp [pyramidTemplate2D, pyrG₂] <;>
       linarith [hw_mem.1.1, hw_mem.1.2, hw_mem.2.1, hw_mem.2.2]
 
+private theorem pyr_z0_cone :
+    ∀ r, (pyramidTemplate2D.E *ᵥ ![1, 1, 1, 1, 0, 0, 0, 0]) r ≤ 0 := fun r ↦ by
+  fin_cases r <;> dsimp <;>
+    simp [pyramidTemplate2D, pyrE, mulVec, dotProduct, Fin.sum_univ_eight]
+
+private theorem pyr_z0_vertex (i : Fin 5) :
+    pyramidTemplate2D.vertex ![1, 1, 1, 1, 0, 0, 0, 0] i =
+      (![![0, 0], ![1, 1], ![1, -1], ![-1, 1], ![-1, -1]] : Fin 5 → Fin 2 → ℝ) i := by
+  rw [PolyhedralEpigraphTemplate.vertex_def]
+  fin_cases i <;> ext k <;> fin_cases k <;>
+    simp [pyramidTemplate2D, pyrV, mulVec, dotProduct, Fin.sum_univ_eight]
+
+private theorem pyr_z0_s (i : Fin 5) :
+    dotProduct (pyramidTemplate2D.s i) ![1, 1, 1, 1, 0, 0, 0, 0] =
+      (![0, 2, 2, 2, 2] : Fin 5 → ℝ) i := by
+  fin_cases i <;> simp [pyramidTemplate2D, pyrs, dotProduct, Fin.sum_univ_eight] <;> norm_num
+
 private theorem pyr_feasible_common
     {L : (Fin 2 → ℝ) → (Fin 1 → ℝ) → ℝ} {w_max d : ℝ} {y : Fin 5 → ℝ}
     (hw : 0 ≤ w_max) (hw_le : w_max ≤ 1 / 4)
@@ -465,19 +483,7 @@ private theorem pyr_feasible_common
       0 1 0 2 pyramidTemplate2D
       d ![![0], ![-1], ![-1], ![1], ![1]] y
       ![1, 1, 1, 1, 0, 0, 0, 0] ![0, 0, 0, 0, 0] ![0, 0, 0, 0, 0] := by
-  have hz : ∀ r, (pyramidTemplate2D.E *ᵥ ![1, 1, 1, 1, 0, 0, 0, 0]) r ≤ 0 := fun r ↦ by
-    fin_cases r <;> dsimp <;>
-      simp [pyramidTemplate2D, pyrE, mulVec, dotProduct, Fin.sum_univ_eight]
-  have hv_eval : ∀ i : Fin 5,
-      pyramidTemplate2D.vertex ![1, 1, 1, 1, 0, 0, 0, 0] i =
-        (![![0, 0], ![1, 1], ![1, -1], ![-1, 1], ![-1, -1]] : Fin 5 → Fin 2 → ℝ) i := fun i ↦ by
-    rw [PolyhedralEpigraphTemplate.vertex_def]
-    fin_cases i <;> ext k <;> fin_cases k <;>
-      simp [pyramidTemplate2D, pyrV, mulVec, dotProduct, Fin.sum_univ_eight]
-  have hs_eval : ∀ i : Fin 5,
-      dotProduct (pyramidTemplate2D.s i) ![1, 1, 1, 1, 0, 0, 0, 0] =
-        (![0, 2, 2, 2, 2] : Fin 5 → ℝ) i := fun i ↦ by
-    fin_cases i <;> simp [pyramidTemplate2D, pyrs, dotProduct, Fin.sum_univ_eight] <;> norm_num
+  have hz := pyr_z0_cone; have hv_eval := pyr_z0_vertex; have hs_eval := pyr_z0_s
   have hf_vert : ∀ i : Fin 5,
       pyrLinearDyn (pyramidTemplate2D.vertex ![1, 1, 1, 1, 0, 0, 0, 0] i)
           ((![![0], ![-1], ![-1], ![1], ![1]] : Fin 5 → Fin 1 → ℝ) i) =
@@ -520,9 +526,8 @@ private theorem pyr_quad_convexOn (c : ℝ) :
         a * b * ((x₁ 0 - x₂ 0) ^ 2 + (x₁ 1 - x₂ 1) ^ 2 + (u₁ 0 - u₂ 0) ^ 2) =
       a * ((x₁ 0 - c) ^ 2 + (x₁ 1) ^ 2 + (u₁ 0) ^ 2) +
         b * ((x₂ 0 - c) ^ 2 + (x₂ 1) ^ 2 + (u₂ 0) ^ 2) := by rw [ha']; ring
-  have hsq : 0 ≤ a * b * ((x₁ 0 - x₂ 0) ^ 2 + (x₁ 1 - x₂ 1) ^ 2 + (u₁ 0 - u₂ 0) ^ 2) := by
-    positivity
-  linarith
+  linarith [show 0 ≤ a * b * ((x₁ 0 - x₂ 0) ^ 2 + (x₁ 1 - x₂ 1) ^ 2 + (u₁ 0 - u₂ 0) ^ 2) by
+    positivity]
 
 private theorem pyr_quad_concavityDefect (c : ℝ) :
     HasStageCostConcavityDefectBound
@@ -536,30 +541,15 @@ private theorem pyr_z0_pwaCLF_nonneg (x : Fin 2 → ℝ) :
   let z₀ : Fin (4 + 4) → ℝ := ![1, 1, 1, 1, 0, 0, 0, 0]
   by_cases hx : x ∈ pwaDomain pyramidTemplate2D.G₁ z₀
   · rw [pwaCLF_of_mem hx, EReal.coe_nonneg, pwaVal_def]
-    let g : Fin 4 → ℝ :=
-      fun j ↦ (z₀ (Fin.natAdd 4 j) - (pyramidTemplate2D.G₂ *ᵥ x) j) / pyramidTemplate2D.h₂ j
-    have h0 : g 0 ≤ Finset.sup' Finset.univ Finset.univ_nonempty g :=
-      Finset.le_sup' g (Finset.mem_univ (0 : Fin 4))
-    have h1 : g 1 ≤ Finset.sup' Finset.univ Finset.univ_nonempty g :=
-      Finset.le_sup' g (Finset.mem_univ (1 : Fin 4))
-    have hg0 : g 0 = 2 * x 0 := by
-      dsimp only [g, pyramidTemplate2D]
-      rw [pyrG₂_mulVec]
-      have hz4 : z₀ (Fin.natAdd 4 0) = 0 := rfl
-      have hp0 : pyrh₂ 0 = -1 := rfl
-      have hvec0 : (![2 * x 0, -2 * x 0, 2 * x 1, -2 * x 1] : Fin 4 → ℝ) 0 = 2 * x 0 := rfl
-      rw [hz4, hp0, hvec0]
-      ring
-    have hg1 : g 1 = -2 * x 0 := by
-      dsimp only [g, pyramidTemplate2D]
-      rw [pyrG₂_mulVec]
-      have hz5 : z₀ (Fin.natAdd 4 1) = 0 := rfl
-      have hp1 : pyrh₂ 1 = -1 := rfl
-      have hvec1 : (![2 * x 0, -2 * x 0, 2 * x 1, -2 * x 1] : Fin 4 → ℝ) 1 = -2 * x 0 := rfl
-      rw [hz5, hp1, hvec1]
-      ring
-    change 0 ≤ Finset.sup' Finset.univ Finset.univ_nonempty g
-    linarith
+    let g : Fin 4 → ℝ := fun j ↦ (z₀ (Fin.natAdd 4 j) - (pyramidTemplate2D.G₂ *ᵥ x) j) /
+      pyramidTemplate2D.h₂ j
+    have h0 : 2 * x 0 ≤ Finset.sup' Finset.univ Finset.univ_nonempty g := by
+      have hg : g 0 = 2 * x 0 := by simp [g, z₀, pyramidTemplate2D, pyrG₂_mulVec, pyrh₂]
+      exact hg ▸ Finset.le_sup' g (Finset.mem_univ (0 : Fin 4))
+    have h1 : -2 * x 0 ≤ Finset.sup' Finset.univ Finset.univ_nonempty g := by
+      have hg : g 1 = -2 * x 0 := by simp [g, z₀, pyramidTemplate2D, pyrG₂_mulVec, pyrh₂]; ring
+      exact hg ▸ Finset.le_sup' g (Finset.mem_univ (1 : Fin 4))
+    change 0 ≤ Finset.sup' Finset.univ Finset.univ_nonempty g; linarith
   · rw [pwaCLF_of_notMem hx]; exact le_top
 
 private theorem pyr_witness_cor_and_clf {w_max d : ℝ} (hw : 0 ≤ w_max)
@@ -648,7 +638,7 @@ theorem exists_joint_2d_ergodic_witness :
     hcor⟩
 
 /-- Joint non-degenerate $n_{\mathrm{x}} = 2, n_{\mathrm{u}} = 1$ witness for the classical
-stabilization regime $d^\star = 0$ (`\label{cor::DesignProblem}` item 5): with non-negative
+stabilization regime $d^\star = 0$ (Corollary 1 item 5): with non-negative
 quadratic stage cost $L(x, u) = \frac{1}{4}(x_0^2 + x_1^2 + u_0^2) \ge 0$, the design NLP is
 feasible, $M_z$ is a convex radially unbounded classical CLF (`d = 0`), $\mathrm{dom}(M_z)$ is
 robust control invariant, and $\lim_{k \to \infty} J_k(x)/k = 0$ on $\mathrm{dom}(M_z)$. -/
@@ -860,18 +850,7 @@ theorem exists_joint_2d_ergodic_l2_witness :
   let lam : Fin 5 → ℝ := ![1 / 10, 1 / 10, 1 / 10, 1 / 10, 1 / 10]
   let kap : Fin 5 → ℝ := 0
   have hL_nn : ∀ x u', 0 ≤ L x u' := fun x u' ↦ by dsimp [L]; positivity
-  have hz : ∀ r, (pyramidTemplate2D.E *ᵥ z) r ≤ 0 := fun r ↦ by
-    fin_cases r <;> dsimp <;>
-      simp [pyramidTemplate2D, pyrE, z, mulVec, dotProduct, Fin.sum_univ_eight]
-  have hv_eval : ∀ i : Fin 5,
-      pyramidTemplate2D.vertex z i =
-        (![![0, 0], ![1, 1], ![1, -1], ![-1, 1], ![-1, -1]] : Fin 5 → Fin 2 → ℝ) i := fun i ↦ by
-    rw [PolyhedralEpigraphTemplate.vertex_def]
-    fin_cases i <;> ext k <;> fin_cases k <;>
-      simp [pyramidTemplate2D, pyrV, z, mulVec, dotProduct, Fin.sum_univ_eight]
-  have hs_eval : ∀ i : Fin 5,
-      dotProduct (pyramidTemplate2D.s i) z = (![0, 2, 2, 2, 2] : Fin 5 → ℝ) i := fun i ↦ by
-    fin_cases i <;> simp [pyramidTemplate2D, pyrs, z, dotProduct, Fin.sum_univ_eight] <;> norm_num
+  have hz := pyr_z0_cone; have hv_eval := pyr_z0_vertex; have hs_eval := pyr_z0_s
   have hf_vert : ∀ i : Fin 5,
       pyrNonlinearSys.f (pyramidTemplate2D.vertex z i) (u i) =
         (![![0, 0], ![1 / 200, 1 / 2], ![1 / 200, 0],
@@ -1228,7 +1207,7 @@ private theorem diamondSystem_jensen :
 
 /-- 2D necessity counterexample for the full $\ell_\infty$ error ball $\mathcal{E}_i$
 (`linfErrorBall`) and pairwise `facetDiameter` ($\max_{j,k \in \mathcal{N}_i}$) in
-`arXiv:2512.11256v2` Theorem 1 (`\label{thm::CLF}`, `CLF.tex:366–408`): on the 4-vertex diamond
+`arXiv:2512.11256v2` Theorem 1 (`CLF.tex:366–408`): on the 4-vertex diamond
 template `diamondTemplate2D` over $D = \{x \mid |x_0 + x_1| \le 1 \wedge |x_0 - x_1| \le 1\}$ with
 $f(x, u) = (\frac{1}{2} + \frac{1}{4} x_0 x_1, -\frac{1}{2} - \frac{1}{4} x_0 x_1)$, $L = 0$,
 $d = 0$, $\mathbb{U} = \{0\}$, $\mathbb{W} = \{0\}$, Assumptions 1 and 2 hold with
@@ -1342,7 +1321,7 @@ theorem exists_ray_error_set_clf_counterexample_2d :
 /-- Sharpness counterexample in $n_{\mathrm{x}} = 2$ showing that the simplex Jensen error vector
 $\varepsilon = \sum_{a} \theta_a f(v_a, u_a) - f(\sum_{a} \theta_a v_a, \sum_{a} \theta_a u_a)$
 lies in the full $\ell_\infty$ ball `linfErrorBall 1` ($\{\epsilon \mid \|\epsilon\|_\infty \le
-1\}$), matching $\mathcal{E}_i$ in `arXiv:2512.11256v2` Theorem 1 (`\label{thm::CLF}`,
+1\}$), matching $\mathcal{E}_i$ in `arXiv:2512.11256v2` Theorem 1 (
 `CLF.tex:366–408`), yet need not lie on the symmetric diagonal ray
 $\{e \cdot \mathbf{1} \mid e \in [-1, 1]\}$. -/
 theorem exists_ray_error_set_counterexample_2d :
@@ -1356,22 +1335,18 @@ theorem exists_ray_error_set_counterexample_2d :
   let v : Fin 3 → (Fin 2 → ℝ) := ![![1, 0], ![-1, 0], ![0, 1]]
   let u : Fin 3 → (Fin 1 → ℝ) := ![0, 0, 0]
   let θ : Fin 3 → ℝ := ![1 / 2, 1 / 2, 0]
-  have hε :
-      (∑ a : Fin 3, θ a • f (v a) (u a)) -
+  have hε : (∑ a : Fin 3, θ a • f (v a) (u a)) -
         f (∑ a : Fin 3, θ a • v a) (∑ a : Fin 3, θ a • u a) = ![1, 0] := by
-    ext k; fin_cases k
-    · simp [Fin.sum_univ_three, f, v, θ]; norm_num
-    · simp [Fin.sum_univ_three, f, v, θ]
+    ext k; fin_cases k <;> simp [Fin.sum_univ_three, f, v, θ]; norm_num
   refine ⟨f, v, u, θ, mem_unitSimplex_iff.mpr ⟨fun a ↦ by fin_cases a <;> simp [θ],
     by simp [Fin.sum_univ_three, θ]; norm_num⟩, ?_, ?_⟩
   · rw [hε, mem_linfErrorBall_iff, pi_norm_le_iff_of_nonneg zero_le_one]
     intro k; fin_cases k <;> simp
-  · intro e he
-    have h0 := congrFun he 0; have h1 := congrFun he 1
+  · intro e he; have h0 := congrFun he 0; have h1 := congrFun he 1
     simp [Fin.sum_univ_three, f, v, θ] at h0 h1; linarith
 
 /-- Sharpness counterexample in $n_{\mathrm{x}} = 2$ for the pairwise `facetDiameter`
-($\max_{j,k \in \mathcal{N}_i}$) used in `arXiv:2512.11256v2` Theorem 1 (`\label{thm::CLF}`,
+($\max_{j,k \in \mathcal{N}_i}$) used in `arXiv:2512.11256v2` Theorem 1 (
 `CLF.tex:366–408`): on a triangular facet with vertices $v_0 = (0, 0)$, $v_1 = (1, 0)$,
 $v_2 = (-1, 1)$ and $u = 0$, the `starRadius` around $v_0$ is $\max_j \|v_0 - v_j\|_\infty = 1$,
 while the pairwise `facetDiameter` attains $\|v_1 - v_2\|_\infty = 2 = 2 \cdot 1$, showing that
@@ -1385,17 +1360,139 @@ theorem exists_unscaled_starRadius_counterexample_2d :
   · rw [Finset.sup'_le_iff]; intro j _
     fin_cases j <;>
       (rw [pi_norm_le_iff_of_nonneg zero_le_one]; intro k; fin_cases k <;> simp [v])
-  · have hk := norm_le_pi_norm (v 0 - v 1) 0
-    rw [Real.norm_eq_abs] at hk
+  · have hk := norm_le_pi_norm (v 0 - v 1) 0; rw [Real.norm_eq_abs] at hk
     have hv01 : |(v 0 - v 1) 0| = 1 := by simp [v]
     exact le_trans (by linarith)
       (Finset.le_sup' (fun j : Fin 3 ↦ ‖v 0 - v j‖) (Finset.mem_univ (1 : Fin 3)))
-  · rw [pi_norm_le_iff_of_nonneg (by norm_num)]; intro k; fin_cases k
-    · simp [v]; norm_num
-    · simp [v]
-  · have hk := norm_le_pi_norm (v 1 - v 2) 0
-    rw [Real.norm_eq_abs] at hk
+  · rw [pi_norm_le_iff_of_nonneg (by norm_num)]; intro k; fin_cases k <;> simp [v]; norm_num
+  · have hk := norm_le_pi_norm (v 1 - v 2) 0; rw [Real.norm_eq_abs] at hk
     have hv12 : |(v 1 - v 2) 0| = 2 := by simp [v]; norm_num
     linarith
 
+/-- Sharpness counterexample in $n_{\mathrm{x}} = 2$ showing why `design_problem_corollary1`
+cannot pass literal unscaled $(\gamma, \sigma)$ through Theorem 1
+(`vertex_dissipation_implies_clf`) in $n_{\mathrm{x}} \ge 2$: on `pyramidTemplate2D` with
+$f(x, u) = (\frac{1}{2} - \frac{1}{2} x_0^2, 0)$ ($\gamma = 1/4, \alpha = 2$),
+`IsDesignProblemFeasible` is feasible unscaled at $z_0 = (1,1,1,1,0,0,0,0)$, yet Theorem 1's
+`facetDiameter` inequality fails at vertex $0$. -/
+theorem exists_unscaled_starRadius_fails_theorem1_vertex_2d :
+    ∃ (f : (Fin 2 → ℝ) → (Fin 1 → ℝ) → (Fin 2 → ℝ))
+      (L : (Fin 2 → ℝ) → (Fin 1 → ℝ) → ℝ) (𝕏 𝕎 : Set (Fin 2 → ℝ)) (𝕌 : Set (Fin 1 → ℝ))
+      (d : ℝ) (u : Fin 5 → (Fin 1 → ℝ)) (y : Fin 5 → ℝ)
+      (z : Fin (4 + 4) → ℝ) (lam kap : Fin 5 → ℝ),
+      HasSimplexJensenErrorBound f 𝕏 𝕌 (1 / 4) 2 ∧
+      HasStageCostConcavityDefectBound L 𝕏 𝕌 0 2 ∧
+      IsDesignProblemFeasible f L 𝕏 𝕌 𝕎 (1 / 4) 2 0 2 pyramidTemplate2D d u y z lam kap ∧
+      ¬ (⨆ δ ∈ disturbanceInflation
+            ((1 / 4) * (facetDiameter pyramidTemplate2D z u 0) ^ (2 : ℝ)) 𝕎,
+          ((L (pyramidTemplate2D.vertex z 0) (u 0) +
+              0 * (facetDiameter pyramidTemplate2D z u 0) ^ (2 : ℝ) : ℝ) : EReal) +
+            indicatorEReal 𝕏 (pyramidTemplate2D.vertex z 0) +
+            pwaCLF pyramidTemplate2D.G₁ pyramidTemplate2D.G₂ pyramidTemplate2D.h₂ z
+              (f (pyramidTemplate2D.vertex z 0) (u 0) + δ) ≤
+          pwaCLF pyramidTemplate2D.G₁ pyramidTemplate2D.G₂ pyramidTemplate2D.h₂ z
+            (pyramidTemplate2D.vertex z 0) + (d : EReal)) := by
+  let f : (Fin 2 → ℝ) → (Fin 1 → ℝ) → (Fin 2 → ℝ) := fun x _ ↦ ![1 / 2 - (1 / 2) * (x 0) ^ 2, 0]
+  let z₀ : Fin (4 + 4) → ℝ := ![1, 1, 1, 1, 0, 0, 0, 0]
+  let lam : Fin 5 → ℝ := ![1 / 4, 1, 1, 1, 1]
+  have hf_b : HasSimplexJensenErrorBound f (box2D 1)
+      {u : Fin 1 → ℝ | u 0 ∈ Set.Icc (-1) 1} (1 / 4) 2 := by
+    rw [hasSimplexJensenErrorBound_def]; refine ⟨by norm_num, by norm_num, fun v _ u' _ θ hθ ↦ ?_⟩
+    obtain ⟨hθ_nn, hθ_sum⟩ := mem_unitSimplex_iff.mp hθ; rw [Fin.sum_univ_three] at hθ_sum
+    have hD_nn := simplexPairDiameter_nonneg v u'
+    have hd_ij : ∀ a b : Fin 3, (v a 0 - v b 0) ^ 2 ≤ (simplexPairDiameter v u') ^ 2 := fun a b ↦ by
+      have h1 : |v a 0 - v b 0| ≤ simplexPairDiameter v u' := by
+        rw [simplexPairDiameter_def, ← Real.norm_eq_abs]
+        exact (norm_le_pi_norm (v a - v b) 0).trans ((le_max_left _ _).trans (Finset.le_sup'
+          (fun p : Fin 3 × Fin 3 ↦ ‖(v p.1 - v p.2, u' p.1 - u' p.2)‖) (Finset.mem_univ (a, b))))
+      rw [← sq_abs (v a 0 - v b 0)]; exact pow_le_pow_left₀ (abs_nonneg _) h1 2
+    rw [pi_norm_le_iff_of_nonneg (mul_nonneg (by norm_num) (Real.rpow_nonneg hD_nn _))]
+    intro k; fin_cases k
+    · change |((∑ i : Fin 3, θ i • f (v i) (u' i)) -
+          f (∑ i : Fin 3, θ i • v i) (∑ i : Fin 3, θ i • u' i)) 0| ≤ _
+      have h0 : ((∑ i : Fin 3, θ i • f (v i) (u' i)) -
+          f (∑ i : Fin 3, θ i • v i) (∑ i : Fin 3, θ i • u' i)) 0 =
+          -(1 / 2) * (θ 0 * θ 1 * (v 0 0 - v 1 0) ^ 2 + θ 0 * θ 2 * (v 0 0 - v 2 0) ^ 2 +
+            θ 1 * θ 2 * (v 1 0 - v 2 0) ^ 2) := by
+        simp only [Fin.sum_univ_three, Pi.sub_apply, Pi.add_apply, Pi.smul_apply, smul_eq_mul,
+          f, Matrix.cons_val_zero]; rw [show θ 2 = 1 - θ 0 - θ 1 by linarith]; ring
+      have hpos : 0 ≤ θ 0 * θ 1 * (v 0 0 - v 1 0) ^ 2 + θ 0 * θ 2 * (v 0 0 - v 2 0) ^ 2 +
+          θ 1 * θ 2 * (v 1 0 - v 2 0) ^ 2 := by
+        have := hθ_nn 0; have := hθ_nn 1; have := hθ_nn 2; positivity
+      rw [h0, abs_mul, abs_neg, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 1 / 2), abs_of_nonneg hpos,
+        Real.rpow_two]
+      nlinarith [mul_nonneg (hθ_nn 0) (hθ_nn 1), mul_nonneg (hθ_nn 0) (hθ_nn 2),
+        mul_nonneg (hθ_nn 1) (hθ_nn 2),
+        show θ 0 * θ 1 + θ 0 * θ 2 + θ 1 * θ 2 ≤ 1 / 2 by
+          nlinarith [sq_nonneg (θ 0), sq_nonneg (θ 1), sq_nonneg (θ 2)],
+        hd_ij 0 1, hd_ij 0 2, hd_ij 1 2]
+    · change ‖((∑ i : Fin 3, θ i • f (v i) (u' i)) -
+          f (∑ i : Fin 3, θ i • v i) (∑ i : Fin 3, θ i • u' i)) 1‖ ≤ _
+      rw [Real.norm_eq_abs, show ((∑ i : Fin 3, θ i • f (v i) (u' i)) -
+          f (∑ i : Fin 3, θ i • v i) (∑ i : Fin 3, θ i • u' i)) 1 = 0 from by simp [f], abs_zero]
+      positivity
+  have hfeas : IsDesignProblemFeasible f (fun _ _ ↦ 0) (box2D 1)
+      {u : Fin 1 → ℝ | u 0 ∈ Set.Icc (-1) 1} (box2D 0) (1 / 4) 2 0 2
+      pyramidTemplate2D 2 (fun _ ↦ 0) ![3 / 2, 2, 2, 2, 2] z₀ lam 0 := by
+    refine ⟨fun i ↦ by rw [pyr_z0_s]; fin_cases i <;> norm_num, fun i r ↦ ?_,
+      fun i ↦ by fin_cases i <;> norm_num [lam], fun i j hj ↦ ?_, fun _ ↦ le_rfl,
+      fun _ _ _ ↦ by simp, pyr_z0_cone,
+      fun i ↦ by rw [pyr_z0_vertex]; fin_cases i <;> simp [box2D], fun _ ↦ by simp⟩
+    · have hsr := pyr_disturbanceSupport_le le_rfl r
+      rw [show f (pyramidTemplate2D.vertex z₀ i) 0 =
+          (![![1 / 2, 0], ![0, 0], ![0, 0], ![0, 0], ![0, 0]] : Fin 5 → Fin 2 → ℝ) i from by
+        rw [pyr_z0_vertex]; fin_cases i <;> ext k <;> fin_cases k <;> norm_num [f],
+        linfRowNorm_def, Fin.sum_univ_two]
+      cases r using Fin.addCases with
+      | left r₁ =>
+        simp only [mulVec, dotProduct, Fin.sum_univ_two, augmentedNormalMatrix_castAdd,
+          augmentedHeightVec_castAdd, pyramidTemplate2D] at hsr ⊢
+        fin_cases i <;> fin_cases r₁ <;> simp [pyrG₁, lam, z₀] at hsr ⊢ <;> linarith
+      | right r₂ =>
+        simp only [mulVec, dotProduct, Fin.sum_univ_two, augmentedNormalMatrix_natAdd,
+          augmentedHeightVec_natAdd, pyramidTemplate2D] at hsr ⊢
+        fin_cases i <;> fin_cases r₂ <;> simp [pyrG₂, pyrh₂, lam, z₀] at hsr ⊢ <;> linarith
+    · have hdiam : ‖pyramidTemplate2D.vertex z₀ i - pyramidTemplate2D.vertex z₀ j‖ ≤
+          (![1, 2, 2, 2, 2] : Fin 5 → ℝ) i := by
+        rw [pyr_z0_vertex i, pyr_z0_vertex j,
+          pi_norm_le_iff_of_nonneg (by fin_cases i <;> norm_num)]
+        intro k; fin_cases i <;> fin_cases j <;> first
+          | exact absurd hj (by decide) | (fin_cases k <;> norm_num)
+      rw [Prod.norm_def, sub_self, norm_zero, max_eq_left (norm_nonneg _), Real.rpow_two]
+      have hsq := pow_le_pow_left₀ (norm_nonneg _) hdiam 2
+      fin_cases i <;> dsimp [lam] at hsq ⊢ <;> linarith
+  refine ⟨f, fun _ _ ↦ 0, box2D 1, box2D 0, _, 2, fun _ ↦ 0, ![3 / 2, 2, 2, 2, 2], z₀, lam, 0,
+    hf_b, hasStageCostConcavityDefectBound_of_convex
+      (convexOn_const 0 ((convex_box2D 1).prod convex_unitInterval1D)) (by norm_num),
+    hfeas, fun hbad ↦ by
+    have h14 : (2 : ℝ) ≤ facetDiameter pyramidTemplate2D z₀ (fun _ ↦ (0 : Fin 1 → ℝ)) 0 := by
+      have hk := norm_le_pi_norm (pyramidTemplate2D.vertex z₀ 1 - pyramidTemplate2D.vertex z₀ 4) 0
+      rw [Real.norm_eq_abs, show |(pyramidTemplate2D.vertex z₀ 1 -
+          pyramidTemplate2D.vertex z₀ 4) 0| = 2 from by
+        rw [pyr_z0_vertex 1, pyr_z0_vertex 4]; norm_num] at hk
+      rw [facetDiameter_def]
+      refine (hk.trans (le_max_left _ _)).trans (le_trans (Finset.le_sup' (fun b : Fin 5 ↦
+        ‖(pyramidTemplate2D.vertex z₀ 1 - pyramidTemplate2D.vertex z₀ b, (0 : Fin 1 → ℝ) - 0)‖)
+        (Finset.mem_insert_of_mem (by decide : (4 : Fin 5) ∈ pyramidTemplate2D.facetNbr 0)))
+        (Finset.le_sup' (fun a : Fin 5 ↦ Finset.sup'
+          (insert 0 (pyramidTemplate2D.facetNbr 0)) (Finset.insert_nonempty 0 _) fun b : Fin 5 ↦
+          ‖(pyramidTemplate2D.vertex z₀ a - pyramidTemplate2D.vertex z₀ b, (0 : Fin 1 → ℝ) - 0)‖)
+          (Finset.mem_insert_of_mem (by decide : (1 : Fin 5) ∈ pyramidTemplate2D.facetNbr 0))))
+    have hrad : (1 : ℝ) ≤ (1 / 4) *
+        (facetDiameter pyramidTemplate2D z₀ (fun _ ↦ (0 : Fin 1 → ℝ)) 0) ^ (2 : ℝ) := by
+      rw [Real.rpow_two]; nlinarith
+    have hδ_mem : (![1, 0] : Fin 2 → ℝ) ∈ disturbanceInflation ((1 / 4) *
+        (facetDiameter pyramidTemplate2D z₀ (fun _ ↦ (0 : Fin 1 → ℝ)) 0) ^ (2 : ℝ)) (box2D 0) :=
+      mem_disturbanceInflation_iff.mpr ⟨![1, 0],
+        ((pi_norm_le_iff_of_nonneg zero_le_one).mpr fun k ↦ by
+          rw [Real.norm_eq_abs]; fin_cases k <;> norm_num).trans hrad, 0, by simp, by simp⟩
+    have hle := le_trans (le_iSup₂_of_le (![1, 0]) hδ_mem le_rfl) hbad
+    have hnot_dom : f (pyramidTemplate2D.vertex z₀ 0) 0 + ![1, 0] ∉
+        pwaDomain pyramidTemplate2D.G₁ z₀ := by
+      rw [pyr_z0_vertex 0]; dsimp only [pyramidTemplate2D]
+      rw [pyr_mem_domain_iff pyr_z0_cone]; simp [f]
+    rw [indicatorEReal_of_mem (hfeas.vertex_in_stateSet 0), pwaCLF_of_notMem hnot_dom,
+      pwaCLF_of_mem (pyramidTemplate2D.vertex_mem_domain pyr_z0_cone 0).1,
+      add_zero, EReal.coe_add_top, ← EReal.coe_add] at hle
+    exact EReal.coe_ne_top _ (top_le_iff.mp hle)⟩
 end Papers.arxiv_2512_11256

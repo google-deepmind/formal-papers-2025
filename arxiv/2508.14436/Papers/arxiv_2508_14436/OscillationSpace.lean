@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ and the oscillation Banach spaces $\mathcal{C}^\beta(SG)$ on the Sierpiński gas
 their infinite dimensionality for $0 < \beta < \log 3 / \log 2$ and one-dimensionality at the upper
 endpoint $\beta = \log 3 / \log 2$, from Section 3.1 of Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, *Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket* (`arXiv:2508.14436v1`).
+Sierpiński gasket* (`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ Sierpiński gasket* (`arXiv:2508.14436v1`).
 
 - Cell oscillation $R_g[L_w(SG)]$, total oscillation $R(n, g)$, and the oscillation Banach space
   $\mathcal{C}^\beta(SG)$ (`main2.tex`, Section 3.1,
-  lines 187–250 and 413, `arXiv:2508.14436v1`): `sgCellOsc`, `sgTotalOsc`, `sgOscExponent`,
+  lines 187–250 and 413, `arXiv:2508.14436v2`): `sgCellOsc`, `sgTotalOsc`, `sgOscExponent`,
   `sgOscWeight`, `OscillationSpace`, `sgOscSeminorm`, `not_finiteDimensional_oscillationSpace`,
   `eq_constOscillationSpace_of_log_three_div_log_two`,
   `oscillationSpaceEndpointLinearIsometryEquiv`,

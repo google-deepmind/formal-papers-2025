@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mark J. Meyer, "Sign and signed rank tests
-   for paired functions", arXiv:2509.24170 (v1), https://arxiv.org/abs/2509.24170. Original
+   for paired functions", arXiv:2509.24170 (v2), https://arxiv.org/abs/2509.24170. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import TauCeti.Probability.Distributions.Binomial.Basic
 # Crossover Flight Study Reanalysis and Joint Continuous-Curve Witness
 
 This module formalizes Section 6 of Mark J. Meyer, *Sign and signed rank tests for paired
-functions* (`arXiv:2509.24170v1`, `signed_drt.tex`, lines 467–495)
+functions* (`arXiv:2509.24170v2`, `signed_drt.tex`, lines 467–495)
 and re-exports Section 5 (`EmpiricalStudy`) under standard Lean axioms:
 
 1. **Flight study design and null moments (lines 467–495)**:
@@ -69,7 +69,7 @@ and re-exports Section 5 (`EmpiricalStudy`) under standard Lean axioms:
 
 ## Source correspondence
 
-From `signed_drt.tex` (`arXiv:2509.24170v1`, lines 467–495):
+From `signed_drt.tex` (`arXiv:2509.24170v2`, lines 467–495):
 
 - Section 6 (`\label{s:data}`, lines 467–495): `flightStudySampleSize`, `flightStudyGridCount`,
   `odd_flightStudyGridCount`, `evenGridPosProb_flightStudy`, `flightStudy_wilcoxonPlus_null_mean`,

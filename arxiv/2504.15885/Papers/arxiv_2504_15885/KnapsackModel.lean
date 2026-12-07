@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Koppány István Encz, Monaldo Mastrolilli,
    Eleonora Vercesi, "Branch-and-Bound Algorithms as Polynomial-time Approximation Schemes",
-   arXiv:2504.15885 (v1), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
+   arXiv:2504.15885 (v3), https://arxiv.org/abs/2504.15885. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -61,7 +61,7 @@ Formalizes Section 2.1 of `knapsack.tex`:
 
 ## Formalization Notes
 
-In `knapsack.tex` (`arXiv:2504.15885v1`), the displayed equality for
+In `knapsack.tex` (`arXiv:2504.15885v3`), the displayed equality for
 $\bm{p} \cdot \bm{x}'$ writes the floor-solution profit $\bm{p} \cdot \lfloor \bm{x}^* \rfloor$ as
 $\sum_{k=1}^m \sum_{j = s_{k-1}+1}^{s_k - 1} p_j$. This double-sum formula omits integrally
 assigned items when no item overflows the last knapsack ($\sum_{j=1}^n w_j \le \sum_{i=1}^m C_i$)

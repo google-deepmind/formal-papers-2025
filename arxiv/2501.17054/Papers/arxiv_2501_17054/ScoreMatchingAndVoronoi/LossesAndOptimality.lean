@@ -25,10 +25,10 @@ and loss function" and MSE optimality) of `reverse_diff.tex`:
 1. **Score-matching losses and ansatz equivalence**: `scoreAnsatz`, `scoreWeightC`,
    `uniformTimeMeasure`, pointwise and $(t_{\min}, T_*]$-averaged losses (`pointwiseScoreLoss`,
    `pointwiseOriginLoss`, `pointwiseTotalLoss`, `intervalScoreLoss`, `intervalOriginLoss`,
-   `intervalTotalLoss`), and `\eqref{eq:loss}` = `\eqref{eq:loss2}`
+   `intervalTotalLoss`), and Eq. (4.26) = Eq. (4.28)
    (`pointwiseScoreLoss_scoreAnsatz`, `intervalScoreLoss_scoreAnsatz`).
 2. **Conditional bias--variance decomposition and MSE optimality**: orthogonal cross-term
-   vanishing (`integral_inner_sub_ouExpectedOrigin_eq_zero`), repaired `\eqref{eq:loss3}`
+   vanishing (`integral_inner_sub_ouExpectedOrigin_eq_zero`), repaired Eq. (4.29)
    (`pointwiseOriginLoss_eq_pointwiseTotalLoss_sub`,
    `intervalOriginLoss_eq_intervalTotalLoss_sub`), and uniqueness of $\overline{\mathbf{x}}_0$
    (`pointwiseTotalLoss_ouExpectedOrigin_le`, `pointwiseTotalLoss_eq_ouExpectedOrigin_iff`,
@@ -58,21 +58,25 @@ and loss function" and MSE optimality) of `reverse_diff.tex`:
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (compiled Section 4):
-  * `\eqref{eq:loss}`--`\eqref{eq:loss2}`, `\eqref{eq:ansatz_s}`: Section 4.4.
-  * `\eqref{eq:loss3}`, `\eqref{eq:loss_total}` (Section 4.4) and MSE optimality (line 1068,
+* Section 4.4--4.5:
+  * Eq. (4.26)--Eq. (4.28), Eq. (4.27): Section 4.4.
+  * Eq. (4.29), Eq. (4.30) (Section 4.4) and MSE optimality (line 1068,
     Section 4.5).
 
 ## Formalization Notes
 
-* The bias--variance identity `\eqref{eq:loss3}` (`reverse_diff.tex`, line 1024) subtracts the
+* The bias--variance identity Eq. (4.29) (`reverse_diff.tex`, line 1024) subtracts the
   unconditional variance $\mathrm{Var}[c(t)\,\overline{\mathbf{x}}_0(X_t, t)]$ rather than the
   expected conditional variance $\mathbb{E}[c^2(t)\,\|X_0 - \overline{\mathbf{x}}_0(X_t, t)\|^2]$;
   `pointwiseOriginLoss_eq_pointwiseTotalLoss_sub` and
   `intervalOriginLoss_eq_intervalTotalLoss_sub` formalize the repaired conditional-variance form.
+* Because $c(t)^2 \sim (4t^2)^{-1}$ is non-integrable at $t = 0$, the time-averaged losses
+  `intervalScoreLoss`, `intervalOriginLoss`, and `intervalTotalLoss` integrate over
+  $(t_{\min}, T_*]$ for arbitrary $0 < t_{\min} < T_*$, while the pointwise identities and
+  optimality theorems hold for every $t > 0$.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -87,7 +91,7 @@ local notation3 "Euc(" k ")" => EuclideanSpace ℝ (Fin k)
 
 section ScoreMatchingLosses
 
-/-- Score-prediction ansatz (`\eqref{eq:ansatz_s}`):
+/-- Score-prediction ansatz (Eq. (4.27)):
 $\mathbf{s}_\theta(x, t) = \frac{\mathrm{e}^{-t}\,\overline{\mathbf{x}}_\theta(x, t) - x}
 {1 - \mathrm{e}^{-2t}}$. -/
 def scoreAnsatz {d : ℕ} (xbar_θ : Euc(d) → ℝ → Euc(d)) (x : Euc(d)) (t : ℝ) : Euc(d) :=
@@ -95,22 +99,26 @@ def scoreAnsatz {d : ℕ} (xbar_θ : Euc(d) → ℝ → Euc(d)) (x : Euc(d)) (t 
 
 /-- Definitional unfolding of `scoreAnsatz`. -/
 theorem scoreAnsatz_def {d : ℕ} (xbar_θ : Euc(d) → ℝ → Euc(d)) (x : Euc(d)) (t : ℝ) :
-    scoreAnsatz xbar_θ x t = (ouVariance t)⁻¹ • (Real.exp (-t) • xbar_θ x t - x) := rfl
+    scoreAnsatz xbar_θ x t = (ouVariance t)⁻¹ • (Real.exp (-t) • xbar_θ x t - x) := by
+  unfold scoreAnsatz; rfl
 
 /-- Evaluation of `scoreAnsatz`. -/
 @[simp, grind =]
 theorem scoreAnsatz_apply {d : ℕ} (xbar_θ : Euc(d) → ℝ → Euc(d)) (x : Euc(d)) (t : ℝ) :
-    scoreAnsatz xbar_θ x t = (ouVariance t)⁻¹ • (Real.exp (-t) • xbar_θ x t - x) := rfl
+    scoreAnsatz xbar_θ x t = (ouVariance t)⁻¹ • (Real.exp (-t) • xbar_θ x t - x) := by
+  unfold scoreAnsatz; rfl
 
-/-- Time weight $c(t) = \frac{\mathrm{e}^{-t}}{1 - \mathrm{e}^{-2t}}$ in `\eqref{eq:loss2}`. -/
+/-- Time weight $c(t) = \frac{\mathrm{e}^{-t}}{1 - \mathrm{e}^{-2t}}$ in Eq. (4.28). -/
 def scoreWeightC (t : ℝ) : ℝ := Real.exp (-t) / ouVariance t
 
 /-- Definitional unfolding of `scoreWeightC`. -/
-theorem scoreWeightC_def (t : ℝ) : scoreWeightC t = Real.exp (-t) / ouVariance t := rfl
+theorem scoreWeightC_def (t : ℝ) : scoreWeightC t = Real.exp (-t) / ouVariance t := by
+  unfold scoreWeightC; rfl
 
 /-- Evaluation of `scoreWeightC`. -/
 @[simp, grind =]
-theorem scoreWeightC_apply (t : ℝ) : scoreWeightC t = Real.exp (-t) / ouVariance t := rfl
+theorem scoreWeightC_apply (t : ℝ) : scoreWeightC t = Real.exp (-t) / ouVariance t := by
+  unfold scoreWeightC; rfl
 
 /-- Strict positivity of `scoreWeightC t` for `t > 0`. -/
 theorem scoreWeightC_pos {t : ℝ} (ht : 0 < t) : 0 < scoreWeightC t :=
@@ -131,7 +139,8 @@ def uniformTimeMeasure (a b : ℝ) : Measure ℝ :=
 
 /-- Definitional unfolding of `uniformTimeMeasure`. -/
 theorem uniformTimeMeasure_def (a b : ℝ) :
-    uniformTimeMeasure a b = (ENNReal.ofReal (b - a)⁻¹) • volume.restrict (Ioc a b) := rfl
+    uniformTimeMeasure a b = (ENNReal.ofReal (b - a)⁻¹) • volume.restrict (Ioc a b) := by
+  unfold uniformTimeMeasure; rfl
 
 /-- Identification of `uniformTimeMeasure a b` with the conditional Lebesgue probability measure on
 `Ioc a b`. -/
@@ -155,7 +164,7 @@ theorem integral_uniformTimeMeasure {a b : ℝ} (hab : a < b) (f : ℝ → ℝ) 
   rw [uniformTimeMeasure_def, integral_smul_measure, smul_eq_mul,
     ENNReal.toReal_ofReal (inv_nonneg.mpr (sub_pos.mpr hab).le)]
 
-/-- Pointwise-in-`t` score-matching loss (`\eqref{eq:loss}` integrand). -/
+/-- Pointwise-in-`t` score-matching loss (Eq. (4.26) integrand). -/
 def pointwiseScoreLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (s_θ : Euc(d) → ℝ → Euc(d))
     (t : ℝ) : ℝ :=
   ∫ x : Euc(d), ‖s_θ x t - eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ t z)) x‖ ^ 2
@@ -166,9 +175,10 @@ theorem pointwiseScoreLoss_def {d : ℕ} (μ₀ : Measure (Euc(d))) (s_θ : Euc(
     (t : ℝ) :
     pointwiseScoreLoss μ₀ s_θ t =
       ∫ x : Euc(d), ‖s_θ x t - eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ t z)) x‖ ^ 2
-        ∂(ouForwardMeasure μ₀ t) := rfl
+        ∂(ouForwardMeasure μ₀ t) := by
+  unfold pointwiseScoreLoss; rfl
 
-/-- Pointwise-in-`t` conditional-origin loss (`\eqref{eq:loss2}` integrand). -/
+/-- Pointwise-in-`t` conditional-origin loss (Eq. (4.28) integrand). -/
 def pointwiseOriginLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (xbar_θ : Euc(d) → ℝ → Euc(d))
     (t : ℝ) : ℝ :=
   scoreWeightC t ^ 2 *
@@ -180,9 +190,10 @@ theorem pointwiseOriginLoss_def {d : ℕ} (μ₀ : Measure (Euc(d)))
     pointwiseOriginLoss μ₀ xbar_θ t =
       scoreWeightC t ^ 2 *
         ∫ x : Euc(d), ‖xbar_θ x t - ouExpectedOrigin μ₀ t x‖ ^ 2
-          ∂(ouForwardMeasure μ₀ t) := rfl
+          ∂(ouForwardMeasure μ₀ t) := by
+  unfold pointwiseOriginLoss; rfl
 
-/-- Pointwise-in-`t` total loss (`\eqref{eq:loss_total}` integrand). -/
+/-- Pointwise-in-`t` total loss (Eq. (4.30) integrand). -/
 def pointwiseTotalLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (xbar_θ : Euc(d) → ℝ → Euc(d))
     (t : ℝ) : ℝ :=
   scoreWeightC t ^ 2 * ∫ p : Euc(d) × Euc(d), ‖xbar_θ p.2 t - p.1‖ ^ 2 ∂(ouJointLaw μ₀ t)
@@ -192,9 +203,10 @@ theorem pointwiseTotalLoss_def {d : ℕ} (μ₀ : Measure (Euc(d)))
     (xbar_θ : Euc(d) → ℝ → Euc(d)) (t : ℝ) :
     pointwiseTotalLoss μ₀ xbar_θ t =
       scoreWeightC t ^ 2 *
-        ∫ p : Euc(d) × Euc(d), ‖xbar_θ p.2 t - p.1‖ ^ 2 ∂(ouJointLaw μ₀ t) := rfl
+        ∫ p : Euc(d) × Euc(d), ‖xbar_θ p.2 t - p.1‖ ^ 2 ∂(ouJointLaw μ₀ t) := by
+  unfold pointwiseTotalLoss; rfl
 
-/-- Time-averaged score-matching loss `\eqref{eq:loss}` on `(t_min, T_star]`. -/
+/-- Time-averaged score-matching loss Eq. (4.26) on `(t_min, T_star]`. -/
 def intervalScoreLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
     (s_θ : Euc(d) → ℝ → Euc(d)) : ℝ :=
   (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseScoreLoss μ₀ s_θ t ∂volume
@@ -203,9 +215,10 @@ def intervalScoreLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
 theorem intervalScoreLoss_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
     (s_θ : Euc(d) → ℝ → Euc(d)) :
     intervalScoreLoss μ₀ t_min T_star s_θ =
-      (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseScoreLoss μ₀ s_θ t ∂volume := rfl
+      (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseScoreLoss μ₀ s_θ t ∂volume := by
+  unfold intervalScoreLoss; rfl
 
-/-- Time-averaged conditional-origin loss `\eqref{eq:loss2}` on `(t_min, T_star]`. -/
+/-- Time-averaged conditional-origin loss Eq. (4.28) on `(t_min, T_star]`. -/
 def intervalOriginLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
     (xbar_θ : Euc(d) → ℝ → Euc(d)) : ℝ :=
   (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseOriginLoss μ₀ xbar_θ t ∂volume
@@ -214,9 +227,10 @@ def intervalOriginLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
 theorem intervalOriginLoss_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
     (xbar_θ : Euc(d) → ℝ → Euc(d)) :
     intervalOriginLoss μ₀ t_min T_star xbar_θ =
-      (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseOriginLoss μ₀ xbar_θ t ∂volume := rfl
+      (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseOriginLoss μ₀ xbar_θ t ∂volume := by
+  unfold intervalOriginLoss; rfl
 
-/-- Time-averaged total loss `\eqref{eq:loss_total}` on `(t_min, T_star]`. -/
+/-- Time-averaged total loss Eq. (4.30) on `(t_min, T_star]`. -/
 def intervalTotalLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
     (xbar_θ : Euc(d) → ℝ → Euc(d)) : ℝ :=
   (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseTotalLoss μ₀ xbar_θ t ∂volume
@@ -225,7 +239,8 @@ def intervalTotalLoss {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
 theorem intervalTotalLoss_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t_min T_star : ℝ)
     (xbar_θ : Euc(d) → ℝ → Euc(d)) :
     intervalTotalLoss μ₀ t_min T_star xbar_θ =
-      (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseTotalLoss μ₀ xbar_θ t ∂volume := rfl
+      (T_star - t_min)⁻¹ * ∫ t in Ioc t_min T_star, pointwiseTotalLoss μ₀ xbar_θ t ∂volume := by
+  unfold intervalTotalLoss; rfl
 
 /-- At `xbar_θ = ouExpectedOrigin`, `scoreAnsatz` recovers $\nabla_x \log \rho(x, t)$. -/
 theorem scoreAnsatz_ouExpectedOrigin_eq {d : ℕ} (μ₀ : Measure (Euc(d)))
@@ -234,7 +249,7 @@ theorem scoreAnsatz_ouExpectedOrigin_eq {d : ℕ} (μ₀ : Measure (Euc(d)))
       eucGrad (fun z ↦ Real.log (ouForwardDensity μ₀ t z)) x :=
   (eucGrad_log_ouForwardDensity_eq μ₀ ht x).symm
 
-/-- **Loss equivalence `\eqref{eq:loss}` = `\eqref{eq:loss2}` (pointwise in $t > 0$)**. -/
+/-- **Loss equivalence Eq. (4.26) = Eq. (4.28) (pointwise in $t > 0$)**. -/
 theorem pointwiseScoreLoss_scoreAnsatz {d : ℕ} (μ₀ : Measure (Euc(d)))
     [IsProbabilityMeasure μ₀] (xbar_θ : Euc(d) → ℝ → Euc(d)) {t : ℝ} (ht : 0 < t) :
     pointwiseScoreLoss μ₀ (scoreAnsatz xbar_θ) t = pointwiseOriginLoss μ₀ xbar_θ t := by
@@ -456,7 +471,7 @@ theorem integral_sub_ouExpectedOrigin_sq_eq {d : ℕ} (μ₀ : Measure (Euc(d)))
           rw [integral_inner_sub_ouExpectedOrigin_eq_zero μ₀ hμ₀_sq ht h_eo_fwd, mul_zero,
             add_zero, integral_fst_ouJointLaw μ₀ t h_m_fst, integral_snd_ouJointLaw μ₀ t h_m_snd]
 
-/-- **Repaired bias--variance decomposition (`\eqref{eq:loss3}`) at fixed `t > 0`**. -/
+/-- **Repaired bias--variance decomposition (Eq. (4.29)) at fixed `t > 0`**. -/
 theorem pointwiseOriginLoss_eq_pointwiseTotalLoss_sub {d : ℕ} (μ₀ : Measure (Euc(d)))
     [IsProbabilityMeasure μ₀] (hμ₀_sq : Integrable (fun y : Euc(d) ↦ ‖y‖ ^ 2) μ₀)
     (xbar_θ : Euc(d) → ℝ → Euc(d)) {t : ℝ} (ht : 0 < t)
@@ -642,8 +657,9 @@ theorem integrableOn_pointwiseConditionalVariance {d : ℕ} (μ₀ : Measure (Eu
   have h_den_sm := StronglyMeasurable.integral_prod_right' (ν := μ₀) hm_dens.stronglyMeasurable
   have h_int_sm : StronglyMeasurable (fun t : ℝ ↦
       ∫ x : Euc(d), (ouForwardDensity μ₀ t x)⁻¹ *
-        ‖∫ y : Euc(d), ouTransitionDensity t y x • y ∂μ₀‖ ^ 2 ∂volume) :=
-    StronglyMeasurable.integral_prod_right (ν := (volume : Measure (Euc(d))))
+        ‖∫ y : Euc(d), ouTransitionDensity t y x • y ∂μ₀‖ ^ 2 ∂volume) := by
+    simp_rw [ouForwardDensity_apply]
+    exact StronglyMeasurable.integral_prod_right (ν := (volume : Measure (Euc(d))))
       (h_den_sm.measurable.inv.mul (h_num_sm.measurable.norm.pow_const 2)).stronglyMeasurable
   have h_c_meas : Measurable (fun t : ℝ ↦ scoreWeightC t ^ 2) := by
     have : (fun t ↦ scoreWeightC t ^ 2) =

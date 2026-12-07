@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yicheng Tang, Pradip Kattel, J. H. Pixley,
    Natan Andrei, "Two Channel Kondo behavior in the quantum XX chain with a boundary defect",
-   arXiv:2501.16415 (v1), https://arxiv.org/abs/2501.16415v1, DOI:
+   arXiv:2501.16415 (v2), https://arxiv.org/abs/2501.16415v2, DOI:
    https://doi.org/10.1103/t78z-pyfr. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
 Core definitions, integration-by-parts identities, temperature-derivative relations
 ($S_{\mathrm{imp}} = -\partial_T F_{\mathrm{imp}}$), and finite-$N$ / $N = 2M$ mode-sum free
 energies for the boundary-defect quantum $XX$ chain (Eqs. (7)–(8) and `main.tex:279–290` of
-Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v1`).
+Tang–Kattel–Pixley–Andrei, `arXiv:2501.16415v2`).
 
 All definitions and theorems use only standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).

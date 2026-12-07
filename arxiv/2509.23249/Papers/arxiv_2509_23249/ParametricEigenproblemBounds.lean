@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vladimir Fanaskov, Vladislav Trifonov,
    Alexander Rudikov, Ekaterina Muravleva, Ivan Oseledets, "Deep Learning for Subspace
-   Regression", arXiv:2509.23249 (v1), https://arxiv.org/abs/2509.23249. Original paper
-   copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   Regression", arXiv:2509.23249 (v4), https://arxiv.org/abs/2509.23249. Original paper
+   copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -23,7 +23,7 @@ import Mathlib.Tactic
 /-!
 # Theorem 3 Parts 4 and 5: Fixed-`k` Upper Bound and Fixed-`D` Lower Bound
 
-This module formalizes Parts 4 and 5 of Theorem 3 in `arXiv:2509.23249v1` (`subreg.tex`),
+This module formalizes Parts 4 and 5 of Theorem 3 in `arXiv:2509.23249v4` (`subreg.tex`),
 establishing `#_F(k, D) ≤ k D^{log_2 k}` and `#_G(k, D) ≥ k^{D - 1} / (D - 1)!` under
 standard Lean axioms.
 

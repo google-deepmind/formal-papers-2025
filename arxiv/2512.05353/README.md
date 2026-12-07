@@ -1,5 +1,7 @@
 # A Kinematic and Geometric Analysis of Trochoidal Waves (`arXiv:2512.05353v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of Andrew D. Irving and Ebrahim L. Patel, *"A Kinematic and Geometric Analysis of Trochoidal Waves"* ([arXiv:2512.05353v1](https://arxiv.org/abs/2512.05353), version `v1`, `Gerstnerarx.tex`).
 
 All definitions, intermediate calculations, geometric characterizations, remarks, tables (Tables 1 and 2), and mathematical claims illustrated in Figures 1–9 are proved in Lean 4 inside `namespace Papers.arxiv_2512_05353` strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), using canonical shared carriers from `Mathlib`, `TauCeti`, and `PaperLib` (`EuclideanSpace ℝ (Fin 2)`, `EuclideanSpace ℝ (Fin 3)`, `InnerProductGeometry.{curveTangent, curveNormalAccel, frenetCurvature, principalNormal}`, `Manifold.curveArcLength`, `Real.sinc`, and `TauCeti.Real.{ellipticEParam, legendreEc}`). Four minor source statement discrepancies in `Gerstnerarx.tex` (`arXiv:2512.05353v1`) are documented with formal counterexamples and sharp repairs under [Formalization Notes](#formalization-notes) below.

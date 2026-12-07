@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Luca Cassia, Kiril Hristov, "Constant maps
-   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v1),
-   https://arxiv.org/abs/2502.20444v1, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
+   in equivariant topological strings and geometric modeling of fluxes", arXiv:2502.20444 (v4),
+   https://arxiv.org/abs/2502.20444v4, DOI: https://doi.org/10.1088/1751-8121/ae22ac. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -17,7 +17,7 @@ public import Papers.arxiv_2502_20444.SpindleFibrations
 # $\mathbb{C}^d$ Fibrations over the Spindle and the Lens-Cone Fibration
 
 Formalizes Section 5.1 of Luca Cassia and Kiril Hristov, *Constant maps in equivariant topological
-strings and geometric modeling of fluxes* (`arXiv:2502.20444v1`): rank-one $\mathbb{C}^d$ vector
+strings and geometric modeling of fluxes* (`arXiv:2502.20444v4`): rank-one $\mathbb{C}^d$ vector
 bundles over $\mathbb{WP}^1_{a,b}$ with toric charge matrix $Q = (-n_1, \dots, -n_d, a, b)$, their
 equivariant volume and intersection generating function decompositions in unshifted and shifted
 variables, equivariant constant-map contributions in all genera ($N_{0,0}$, $N_{1,0}$, and
@@ -42,7 +42,7 @@ the $d = 1, a = b = 1, n = (2)$ lens-cone specialization matching $\mathbb{C}^2 
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2502.20444v1`, Section 5.1):
+- `main.tex` (`arXiv:2502.20444v4`, Section 5.1):
   `main.tex` lines 1644–1656, `main.tex` lines 1689–1690, `main.tex` lines 1719–1725, and
   `main.tex` lines 1754–1760 (lens-cone fibration).
 

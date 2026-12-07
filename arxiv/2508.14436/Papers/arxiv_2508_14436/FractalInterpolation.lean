@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Asheesh Kumar Yadav, Himanshu Kumar,
 Saurabh Verma, and Bilel Selmi, "Barnsley-Navascués fractal operators on Banach spaces on the
-Sierpiński gasket", arXiv:2508.14436 (v1), https://arxiv.org/abs/2508.14436.
+Sierpiński gasket", arXiv:2508.14436 (v2), https://arxiv.org/abs/2508.14436.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see Section 5 of https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -20,7 +20,7 @@ This module formalizes continuous fractal interpolation functions (FIFs), their 
 graph self-similarity, and Navascués $\alpha$-fractal functions
 $f^\alpha_{N,b} \in C(SG, \mathbb{R})$ on the Sierpiński gasket from Section 2 of Asheesh Kumar
 Yadav, Himanshu Kumar, Saurabh Verma, and Bilel Selmi, *Barnsley-Navascués fractal operators on
-Banach spaces on the Sierpiński gasket* (`arXiv:2508.14436v1`).
+Banach spaces on the Sierpiński gasket* (`arXiv:2508.14436v2`).
 
 ## Main declarations
 
@@ -53,12 +53,12 @@ Banach spaces on the Sierpiński gasket* (`arXiv:2508.14436v1`).
 - Skew-product IFS $W_w(x, z) = (L_w(x), \alpha_w(x) z + q_w(x))$ and existence and uniqueness of
   the fractal interpolation function $g_* : SG \to \mathbb{R}$ matching $B : V_N \to \mathbb{R}$
   (`main2.tex`, Section 2, lines 153–180, Theorem 2.1,
-  `arXiv:2508.14436v1`): `sgSupNorm`, `sgSkewMap`, `existsUnique_sgFIF`, `sgFIF`,
+  `arXiv:2508.14436v2`): `sgSupNorm`, `sgSkewMap`, `existsUnique_sgFIF`, `sgFIF`,
   `sgFIF_sgVertexSet`, `sgFIF_eq_on_sgCell`, `sgFIF_sgSubMap`, `sgFIFGraph`,
   `iUnion_sgSkewMap_sgFIFGraph_eq`.
 - Navascués $\alpha$-fractal function $f^\alpha_{N,b} : SG \to \mathbb{R}$ and self-referential
   equation (`main2.tex`, Section 2, lines 181–185,
-  `arXiv:2508.14436v1`): `existsUnique_sgAlphaFractal`, `sgAlphaFractal`,
+  `arXiv:2508.14436v2`): `existsUnique_sgAlphaFractal`, `sgAlphaFractal`,
   `sgAlphaFractal_sgVertexSet`, `sgAlphaFractal_eq_on_sgCell`, `sgAlphaFractal_sgSubMap`,
   `eq_sgAlphaFractal_of_selfReferential`, `sgAlphaFractal_add`, `sgAlphaFractal_smul`,
   `norm_sgAlphaFractal_sub_le_mul`, `norm_sgAlphaFractal_sub_le`.

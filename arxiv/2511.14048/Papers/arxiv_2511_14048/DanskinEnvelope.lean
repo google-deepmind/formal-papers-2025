@@ -20,7 +20,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 This module formalizes Assumption 7 and Lemma 8 in Section 3.1 of Zifan Wang, Georgios Pantazis,
 Sergio Grammatico, Michael M. Zavlanos, and Karl H. Johansson, *Wasserstein Distributionally
 Robust Nash Equilibrium Seeking with Heterogeneous Data: A Lagrangian Approach*
-(`arXiv:2511.14048v1`), in Lean with standard axioms:
+(`arXiv:2511.14048v2`), in Lean with standard axioms:
 
 1. **Cross-gradient Lipschitz regularity and inner-maximizer stability (Assumption 7, Lemma 8(b))**:
    $x$-Lipschitz continuity of $\nabla_{\xi_i} f_i(x, \xi)$ (`IsCrossGradientLipschitz`),

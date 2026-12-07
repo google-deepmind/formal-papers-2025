@@ -13,7 +13,7 @@ module
 
 public import Papers.arxiv_2506_10939.Basic
 public import Papers.arxiv_2506_10939.FiniteDigraph
-public import Mathlib.Tactic.FinCases
+import Mathlib.Tactic.FinCases
 
 /-!
 # T-Subspaces of Convergence Spaces (Section 6)
@@ -23,7 +23,7 @@ Formalization of Section 6 of Bryan Castro Herrejón and Frédéric Mynard,
 
 * Definition of a `T`-subspace (`IsTSubspace L A`: `(T ξ)|_A = T(ξ|_A)`) and equivalent
   characterizations via closed sets (`isTSubspace_iff_isClosed`) and adherence/closure
-  (`isTSubspace_iff_adherence_inter_eq`, Equations (3), (10), and (11)).
+  (`isTSubspace_iff_adherence_inter_eq`, Equations (2.1), (6.1), and (6.2)).
 * `prop:Tsubconnected` (`IsTSubspace.isConnectedSubset_iff`): a `T`-subspace `A` is `ξ`-connected
   if and only if it is `T ξ`-connected.
 * `exa:nonTsubfinite` (`not_isTSubspace_fin3_endpoints`): on `Fin 3` with the directed-step
@@ -44,7 +44,7 @@ Formalization of Section 6 of Bryan Castro Herrejón and Frédéric Mynard,
 
 namespace Papers.arxiv_2506_10939
 
-@[expose] public section
+public section
 
 open Filter Set FilterConvergence
 
@@ -62,7 +62,7 @@ private lemma isPreconvergence_topologicalModification (L : Filter X → Set X) 
 def IsTSubspace (L : Filter X → Set X) (A : Set X) : Prop :=
   subspace (topologicalModification L) A = topologicalModification (subspace L A)
 
-/-- Equation (3) / (10): for any preconvergence `L`, `A` is a `T`-subspace if and only if
+/-- Equations (2.1) and (6.1): for any preconvergence `L`, `A` is a `T`-subspace if and only if
 `(T L)|_A` is finer than `T(L|_A)`. -/
 theorem isTSubspace_iff_isFiner {L : Filter X → Set X} (hL : IsPreconvergence L) (A : Set X) :
     IsTSubspace L A ↔
@@ -73,7 +73,7 @@ theorem isTSubspace_iff_isFiner {L : Filter X → Set X} (hL : IsPreconvergence 
   exact ⟨fun ha ↦ h F ha, fun ha ↦ topologicalModification_subspace_le hL A F ha⟩
 
 /-- A subset `A` of a preconvergence `(X, L)` is a `T`-subspace if and only if every
-`L|_A`-closed subset of `A` is `(T L)|_A`-closed (Equation (10)). -/
+`L|_A`-closed subset of `A` is `(T L)|_A`-closed (Equation (6.1)). -/
 theorem isTSubspace_iff_isClosed {L : Filter X → Set X} (hL : IsPreconvergence L) (A : Set X) :
     IsTSubspace L A ↔
       ∀ C : Set A, FilterConvergence.IsClosed (subspace L A) C →
@@ -87,7 +87,7 @@ theorem isTSubspace_iff_isClosed {L : Filter X → Set X} (hL : IsPreconvergence
     intro F a ha C hCF hC
     exact h C hC hCF ha
 
-/-- **Equation (11)**: a subset `A` of a Kent convergence space `(X, L)` is a `T`-subspace if and
+/-- **Equation (6.2)**: a subset `A` of a Kent convergence space `(X, L)` is a `T`-subspace if and
 only if `adh_L B ∩ A = B → cl_L B ∩ A = B` for every subset `B ⊆ X` (equivalently, every
 `B ⊆ A`). -/
 theorem isTSubspace_iff_adherence_inter_eq {L : Filter X → Set X} (hL : IsKentSpace L)
@@ -349,16 +349,16 @@ point `x_∞` (`inr (inr ())`). -/
 abbrev BiseqPoint : Type := (ℕ × ℕ) ⊕ ℕ ⊕ Unit
 
 /-- Isolated point `x_{n,k}` of the bisequence space. -/
-def biseqIsolated (n k : ℕ) : BiseqPoint := Sum.inl (n, k)
+@[expose] def biseqIsolated (n k : ℕ) : BiseqPoint := Sum.inl (n, k)
 
 /-- Column limit point `x_n` of the bisequence space. -/
-def biseqCol (n : ℕ) : BiseqPoint := Sum.inr (Sum.inl n)
+@[expose] def biseqCol (n : ℕ) : BiseqPoint := Sum.inr (Sum.inl n)
 
 /-- Top limit point `x_∞` of the bisequence space. -/
-def biseqTop : BiseqPoint := Sum.inr (Sum.inr ())
+@[expose] def biseqTop : BiseqPoint := Sum.inr (Sum.inr ())
 
 /-- Principal adherence operator of the standard bisequence pretopology on `BiseqPoint`. -/
-def biseqAdherence (S : Set BiseqPoint) : Set BiseqPoint :=
+@[expose] def biseqAdherence (S : Set BiseqPoint) : Set BiseqPoint :=
   S ∪ {p : BiseqPoint |
     (∃ n : ℕ, p = biseqCol n ∧ Set.Infinite {k : ℕ | biseqIsolated n k ∈ S}) ∨
     (p = biseqTop ∧ Set.Infinite {n : ℕ | biseqCol n ∈ S})}
@@ -455,6 +455,111 @@ theorem isT1_biseqLimit : IsT1 biseqLimit := by
           intro n hn
           simp [biseqCol] at hn
         exact (Set.finite_empty.subset hsub).not_infinite hinf
+
+private lemma biseqLimit_not_both_mem {F : Filter BiseqPoint} (hF : F.NeBot)
+    {x y : BiseqPoint} (hx : x ∈ biseqLimit F) (hy : y ∈ biseqLimit F)
+    {S : Set BiseqPoint} (hxS : x ∉ biseqAdherence Sᶜ) (hyS : y ∉ biseqAdherence S) :
+    False := by
+  by_cases hmem : S ∈ F.grill
+  · exact hyS (hy S hmem)
+  · have hcmem : Sᶜ ∈ F.grill := by
+      rw [Filter.mem_grill_iff_compl_notMem] at hmem ⊢
+      intro hSS
+      rw [compl_compl] at hSS
+      exact hF.ne (Filter.empty_mem_iff_bot.mp (by
+        simpa using Filter.inter_mem hSS (not_not.mp hmem)))
+    exact hxS (hx Sᶜ hcmem)
+
+/-- `biseqLimit` is Hausdorff (`IsHausdorff`). -/
+theorem isHausdorff_biseqLimit : IsHausdorff biseqLimit := by
+  intro F hF x y hx hy
+  by_contra hne
+  have hcol_sep : ∀ (n : ℕ) (z : BiseqPoint), biseqCol n ≠ z →
+      ∃ S : Set BiseqPoint, biseqCol n ∉ biseqAdherence Sᶜ ∧ z ∉ biseqAdherence S := by
+    intro n z hnz
+    let S : Set BiseqPoint := {p | p = biseqCol n ∨ ∃ k : ℕ, p = biseqIsolated n k} \ {z}
+    refine ⟨S, ?_, ?_⟩
+    · rintro (hxc | ⟨m, hm, hinf⟩ | ⟨hm, _⟩)
+      · exact hxc ⟨Or.inl rfl, hnz⟩
+      · have hmn : m = n := by
+          simpa [biseqCol] using hm.symm
+        subst hmn
+        have hsub : {k : ℕ | biseqIsolated m k ∈ Sᶜ} ⊆ {k : ℕ | biseqIsolated m k = z} := by
+          intro k hk
+          by_contra hkz
+          exact hk ⟨Or.inr ⟨k, rfl⟩, hkz⟩
+        have hfin : {k : ℕ | biseqIsolated m k = z}.Finite := by
+          cases z with
+          | inl nk =>
+            refine (Set.finite_singleton nk.2).subset fun k hk ↦ ?_
+            simp only [Set.mem_ofPred_eq, biseqIsolated, Sum.inl.injEq] at hk
+            exact congrArg Prod.snd hk
+          | inr r =>
+            refine Set.finite_empty.subset fun k hk ↦ ?_
+            simp [biseqIsolated] at hk
+        exact (hfin.subset hsub).not_infinite hinf
+      · cases hm
+    · rintro (hzS | ⟨m, hm, hinf⟩ | ⟨rfl, hinf⟩)
+      · exact hzS.2 rfl
+      · have hmn : m ≠ n := by
+          intro heq
+          subst heq
+          exact hnz hm.symm
+        have hsub : {k : ℕ | biseqIsolated m k ∈ S} ⊆ ∅ := by
+          rintro k ⟨hk1, _⟩
+          rcases hk1 with h | ⟨k', hk'⟩
+          · simp [biseqIsolated, biseqCol] at h
+          · simp only [biseqIsolated, Sum.inl.injEq, Prod.mk.injEq] at hk'
+            exact hmn hk'.1
+        exact (Set.finite_empty.subset hsub).not_infinite hinf
+      · have hsub : {m : ℕ | biseqCol m ∈ S} ⊆ {n} := by
+          rintro m ⟨hm1, _⟩
+          rcases hm1 with h | ⟨k, hk⟩
+          · simpa [biseqCol] using h
+          · simp [biseqCol, biseqIsolated] at hk
+        exact ((Set.finite_singleton n).subset hsub).not_infinite hinf
+  have hiso_sep : ∀ (nk : ℕ × ℕ) (z : BiseqPoint), biseqIsolated nk.1 nk.2 ≠ z →
+      ∃ S : Set BiseqPoint,
+        biseqIsolated nk.1 nk.2 ∉ biseqAdherence Sᶜ ∧ z ∉ biseqAdherence S := by
+    intro nk z hnz
+    refine ⟨{biseqIsolated nk.1 nk.2}, ?_, ?_⟩
+    · rintro (hxc | ⟨_, hm, _⟩ | ⟨hm, _⟩)
+      · exact hxc rfl
+      · cases hm
+      · cases hm
+    · rintro (hz | ⟨m, _, hinf⟩ | ⟨_, hinf⟩)
+      · exact hnz hz.symm
+      · have hsub : {k : ℕ | biseqIsolated m k ∈ ({biseqIsolated nk.1 nk.2} : Set BiseqPoint)} ⊆
+            {nk.2} := by
+          intro k hk
+          simp only [Set.mem_ofPred_eq, Set.mem_singleton_iff, biseqIsolated, Sum.inl.injEq] at hk
+          exact congrArg Prod.snd hk
+        exact ((Set.finite_singleton nk.2).subset hsub).not_infinite hinf
+      · have hsub : {m : ℕ | biseqCol m ∈ ({biseqIsolated nk.1 nk.2} : Set BiseqPoint)} ⊆ ∅ := by
+          intro m hm
+          simp [biseqCol, biseqIsolated] at hm
+        exact (Set.finite_empty.subset hsub).not_infinite hinf
+  cases x with
+  | inl nk =>
+    obtain ⟨S, hxS, hyS⟩ := hiso_sep nk y hne
+    exact biseqLimit_not_both_mem hF hx hy hxS hyS
+  | inr rx =>
+    cases rx with
+    | inl n =>
+      obtain ⟨S, hxS, hyS⟩ := hcol_sep n y hne
+      exact biseqLimit_not_both_mem hF hx hy hxS hyS
+    | inr ux =>
+      cases y with
+      | inl nk =>
+        obtain ⟨S, hyS, hxS⟩ := hiso_sep nk (Sum.inr (Sum.inr ux)) (Ne.symm hne)
+        exact biseqLimit_not_both_mem hF hy hx hyS hxS
+      | inr ry =>
+        cases ry with
+        | inl m =>
+          obtain ⟨S, hyS, hxS⟩ := hcol_sep m (Sum.inr (Sum.inr ux)) (Ne.symm hne)
+          exact biseqLimit_not_both_mem hF hy hx hyS hxS
+        | inr uy =>
+          cases ux; cases uy; exact hne rfl
 
 /-- **Example `exa:noTsubinfinite`** (Castro Herrejón & Mynard, Section 6): in the Hausdorff/T₁
 bisequence pretopology `biseqLimit`, the subset `A = {x_{n,k} : n, k ∈ ℕ} ∪ {x_∞}` is not a
@@ -858,16 +963,15 @@ section FiniteTSubspaces
 variable {X : Type*}
 
 /-- **Proposition** (Castro Herrejón & Mynard, Section 6): if `(X, ξ)` is a finite convergence
-space (of finite depth), then `A ⊆ X` is a `T`-subspace if and only if for every `a, b ∈ A`,
-whenever there is a directed path from `a` to `b`, there is also a directed path from `a` to `b`
-in `A`. -/
+space, then `A ⊆ X` is a `T`-subspace if and only if for every `a, b ∈ A`, whenever there is a
+directed path from `a` to `b`, there is also a directed path from `a` to `b` in `A`. -/
 theorem isTSubspace_iff_forall_isDirectedPathIn [Finite X] {L : Filter X → Set X}
-    (hL : IsLimitSpace L) (A : Set X) :
+    (hL : IsKentSpace L) (A : Set X) :
     IsTSubspace L A ↔
       ∀ a ∈ A, ∀ b ∈ A,
         (∃ l : List X, IsDirectedPath L l ∧ l.head? = some a ∧ l.getLast? = some b) →
         (∃ l : List X, IsDirectedPathIn L A l ∧ l.head? = some a ∧ l.getLast? = some b) := by
-  have hsub : IsLimitSpace (subspace L A) := hL.subspace A
+  have hsub : IsKentSpace (subspace L A) := hL.subspace A
   have hadj_sub : ∀ x y : A, digraphAdj (subspace L A) x y ↔ digraphAdj L x.1 y.1 := by
     intro x y
     simp [digraphAdj_iff, mem_subspace_iff, Filter.map_pure]
@@ -914,7 +1018,7 @@ theorem isTSubspace_iff_forall_isDirectedPathIn [Finite X] {L : Filter X → Set
     rw [hT] at hy_sub
     exact (mem_topologicalModification_pure_iff_reflTransGen hsub).mp hy_sub
   · intro hpath
-    rw [isTSubspace_iff_isClosed hL.1.1 A]
+    rw [isTSubspace_iff_isClosed hL.1 A]
     intro C hC
     rw [isClosed_iff_digraphAdj hsub] at hC
     intro F hCF x hx

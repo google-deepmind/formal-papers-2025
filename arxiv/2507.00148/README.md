@@ -1,15 +1,17 @@
-# Sensitivity and Query Complexity under Uncertainty (`arXiv:2507.00148`)
+# Sensitivity and Query Complexity under Uncertainty (`arXiv:2507.00148v1`)
+
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 Lean 4 (`v4.36.0`) formalization of Deepu Benson, Balagopal Komarath, Nikhil Mande, Sai Soumya
 Nalli, Jayalal Sarma, and Karteek Sreenivasaiah, *Sensitivity and Query Complexity under
-Uncertainty* (`arXiv:2507.00148`).
+Uncertainty* (`arXiv:2507.00148v1`).
 
 ## Source & Attribution
 
 - **Title**: *Sensitivity and Query Complexity under Uncertainty*
 - **Author(s)**: Deepu Benson, Balagopal Komarath, Nikhil Mande, Sai Soumya Nalli, Jayalal Sarma, Karteek Sreenivasaiah
 - **Copyright**: Copyright © 2025 Deepu Benson, Balagopal Komarath, Nikhil Mande, Sai Soumya Nalli, Jayalal Sarma, Karteek Sreenivasaiah (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.00148 (`arXiv:2507.00148`)
+- **Source**: https://arxiv.org/abs/2507.00148 (`arXiv:2507.00148v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -40,7 +42,7 @@ Uncertainty* (`arXiv:2507.00148`).
 | Thm 1.9 (`thm:andsize`) | `thm_andsize` (`size_u(AND_n) = 2^{n+1} - 1`) | `TreeSize.lean` |
 | Thm 5.2 (`thm:pisize`), Claim 5.3 & `cm_{3k}` | `thm_pisize`, `cmFun_uSize_lower_bound` | `TreeSize.lean` |
 | Thm 1.10 (`thm:dttoudt`) & tightness | `thm_dttoudt`, `andFun_dtSize_tight`, `parityFun_uSize_tight` | `TreeSize.lean` |
-| Thm 1.12 (`thm:kbitsize`; see Formalization Notes) | `kBitTree`, `thm_kbitsize` (`size ≤ s^{2^{k+1}-1}`, `depth ≤ 2^k d` for `k ≥ 1`) | `TreeSizeExt.lean` |
+| Thm 1.12 (`thm:kbitsize`) | `PartialTernaryTree`, `kBitTree`, `thm_kbitsize`, `thm_kbitsize_ternary` (`size ≤ s^{2^{k+1}-1}`, `depth ≤ 2^k d`) | `TreeSizeExt.lean` |
 | Lemma 7.1 (`lem:neighbors`) & Thm 1.11 (`thm:senball`) | `lem_neighbors`, `thm_senball` | `LearningAndPRAM.lean` |
 | Appendix A (Thm A.3, Lemmas A.4–A.5, `app:cooknisanun`) | `CREWPRAM`, `pramK_pramL_closed_form`, `lem_pram_KL_bound`, `thm_crew_pram_lower_bound`, `crewPRAM_nonvacuity` | `LearningAndPRAM.lean` |
 
@@ -68,7 +70,7 @@ Uncertainty* (`arXiv:2507.00148`).
    In the Introduction, Theorem 1.3 informally lists `D_u(f)` among the parameters stated to be
    "linearly equivalent" to `s_u(f)`. In Section 3.1, the formal restatement (Theorem 3.1,
    `thm:sbscc`, lines 354–360) omits `D_u(f)`, and Theorem 3.6 (`thm: algo upper bound`,
-   lines 422–432) proves the quadratic bound `D_u(f) ≤ cc_u(f) · bs_u(f) ≤ 2 · s_u(f)^2`.
+   lines 461–469) proves the quadratic bound `D_u(f) ≤ cc_u(f) · bs_u(f) ≤ 2 · s_u(f)^2`.
    In `Sensitivity.lean`, `tribes_depth_quadratic_gap` verifies on standard Lean axioms that for
    every `m ≥ 1`, `s_u(Tribes_m) ≤ 2m` while `D_u(Tribes_m) ≥ m^2`, showing that `D_u(f)` cannot
    be bounded linearly in `s_u(f)`, while `uDepth_le_two_mul_uSensitivity_sq` proves the sharp
@@ -96,10 +98,10 @@ Uncertainty* (`arXiv:2507.00148`).
    and `Q_u(MUX_n) ≤ n + 96 · (⌊√(2^n)⌋ + 1)` in `lemm_muxRandQuant` (matching the asymptotic
    `O(Q(f))` and `O(2^{n/2})` bounds).
 
-4. **Limited-uncertainty hypothesis in Theorem 1.12 (`thm:kbitsize`, `arXiv:2507.00148`)**:
-   In `TreeSizeExt.lean`, `thm_kbitsize` includes the hypothesis `hk : 1 ≤ k` when constructing a
-   ternary decision tree (`kBitTree`) of size at most `s^{2^{k+1} - 1}` and depth at most `2^k · d`
-   from a Boolean decision tree `t` of size `s` and depth `d`. For `k = 0`, the original Boolean
-   decision tree `t` itself already computes `f̃` on Boolean (`0`-uncertainty) inputs with size `s`
-   and depth `d`, whereas a `TernaryTree` (whose internal nodes each have three outgoing branches)
-   requires `2s - 1` leaves, which exceeds `s^{2^{0+1} - 1} = s` whenever `s > 1`.
+4. **Decision tree model for Theorem 1.12 (`thm:kbitsize`, `main.tex:284-286,957`, `arXiv:2507.00148`)**:
+   In `TreeSizeExt.lean`, `PartialTernaryTree` models decision trees over `{0, u, 1}` whose
+   internal nodes may omit `u`-branches (`node2`), unifying Boolean decision trees (`ofBoolTree`,
+   with `T^0 = T` having size `s` and depth `d` on `0`-uncertainty inputs) and full ternary trees
+   (`ofTernaryTree`, used by `kBitTree` for `k ≥ 1`). Thus `thm_kbitsize` holds unconditionally
+   for all `k : ℕ` (with `thm_kbitsize_ternary` additionally recording the full `TernaryTree`
+   witness for `k ≥ 1`).

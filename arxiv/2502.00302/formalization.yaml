@@ -28,9 +28,9 @@ sources:
     url: "https://arxiv.org/abs/2502.00302"
     source_category: "arxiv"
     arxiv: "2502.00302"
-    arxiv_version: "v1"
+    arxiv_version: "v3"
     submitted_date: "2025-02-01"
-    updated_date: "2025-02-01"
+    updated_date: "2025-08-03"
 
 classification:
   arxiv:

@@ -16,8 +16,8 @@ public import Papers.arxiv_2511_13499.ConverseSafety
 /-!
 # Uniform CBF Thresholds for Soft-Min Barriers on Compact Sets
 
-Formalization of Section III.B (`Compact Sets`, Lemma 1, Theorem 3, Eq. (40), and Remark 4
-`\label{rem:computability}`) of Anil Alan and Bart De Schutter, "Uniform Feasibility For Smoothed
+Formalization of Section III.B (`Compact Sets`, Lemma 1, Theorem 3, Eq. (40), and Remark 4,
+`ECC2025.tex` lines 457–632) of Anil Alan and Bart De Schutter, "Uniform Feasibility For Smoothed
 Backup Control Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with standard axioms
 (`propext`, `Classical.choice`, `Quot.sound`) by reusing the canonical `Dynamics.*` theory from
 `PaperLib.Optimization.Control.SoftMinBarrier`:
@@ -88,8 +88,8 @@ Backup Control Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with st
 
 ## Formalization Notes
 
-1. Strict safety (`def:safety`) plus MFCQ yields $L_F h_i(x) \ge 0$ rather than $L_F h_i(x) > 0$
-   on $\partial \hat{\mathcal{S}}$.
+1. Strict safety (Definition 3, lines 381–388) plus MFCQ yields $L_F h_i(x) \ge 0$ rather than
+   $L_F h_i(x) > 0$ on $\partial \hat{\mathcal{S}}$.
 2. `T_ε = {x | 0 ≤ ĥ(x) ≤ ε}` shrinks to `{x | ĥ(x) = 0}` rather than `∂ Ŝ`, requiring
    `StrictLieBoundaryOnZeroSet`.
 3. At boundary corners where multiple constraints vanish simultaneously,
@@ -98,9 +98,9 @@ Backup Control Barrier Functions" (`arXiv:2511.13499v2`), proved in Lean with st
    Partitioning indices by $L_F h_i(x) \ge r$ versus $L_F h_i(x) < r$ repairs Lemma 1 and
    preserves Theorem 3 verbatim. See `Papers.arxiv_2511_13499.CompactCounterexamples` for the
    corresponding Section III.B counterexamples and `EuclideanSpace ℝ (Fin 2)` joint witness.
-4. In Eq. (40) (`\label{eq:gamma_star}`, lines 616–619) and Remark 4 `\label{rem:computability}`
-   (lines 626–632), the literal gain threshold $\gamma^* = L_{\max} / \varepsilon$ can fail at
-   interior points in $\tilde{\mathcal{S}}_\theta \setminus T_\varepsilon$ where
+4. In Eq. (40) (lines 616–619) and Remark 4 (lines 626–632), the literal gain threshold
+   $\gamma^* = L_{\max} / \varepsilon$ can fail at interior points in
+   $\tilde{\mathcal{S}}_\theta \setminus T_\varepsilon$ where
    $\tilde{h}_\theta(x) < \varepsilon$ when $N \ge 2$ and $L_{\max} > 0$, because
    $x \notin T_\varepsilon$ only guarantees $\hat{h}(x) > \varepsilon$ and hence
    $\tilde{h}_\theta(x) > \varepsilon - \frac{\log N}{\theta}$. The bound is repaired sharply
@@ -246,11 +246,11 @@ theorem lieDeriv_softMin_pos_of_literalBounds {N : ℕ} [NeZero N]
     ⟨hinact_M j hj, hinact_d j hj⟩
 
 omit [FiniteDimensional ℝ E] in
-/-- **Repaired Lemma 1 (`lem:compact`)**: on a compact pointwise-minimum safe set with `C¹`
-constraints `h_i`, continuous vector field `F`, and strictly positive active Lie derivatives on
-`{x | pointwiseMin h x = 0}`, there exist `ε, M, r, d > 0` such that at every `x ∈ epsTube h ε`,
-some index subset `I ⊇ activeSet h x` satisfies `lieDeriv (h i) (F x) x ≥ r` on `I` and
-`|lieDeriv (h j) (F x) x| ≤ M`, `gap h j x ≥ d` outside `I`. -/
+/-- **Repaired Lemma 1 (`ECC2025.tex`, lines 488–552)**: on a compact pointwise-minimum safe set
+with `C¹` constraints `h_i`, continuous vector field `F`, and strictly positive active Lie
+derivatives on `{x | pointwiseMin h x = 0}`, there exist `ε, M, r, d > 0` such that at every
+`x ∈ epsTube h ε`, some index subset `I ⊇ activeSet h x` satisfies `lieDeriv (h i) (F x) x ≥ r` on
+`I` and `|lieDeriv (h j) (F x) x| ≤ M`, `gap h j x ≥ d` outside `I`. -/
 theorem exists_epsTube_partitionBounds {N : ℕ} [NeZero N]
     {h : Fin N → E → ℝ} {F : E → E}
     (hcomp : IsCompact {x : E | 0 ≤ pointwiseMin h x})
@@ -321,7 +321,7 @@ theorem isCBF_softMin_compact {N : ℕ} [NeZero N]
       IsCBF (fun x (_ : Unit) ↦ F x) univ (softMin h θ) :=
   Dynamics.isCBF_softMin_compact hF hh hcomp hpos
 
-/-- **Theorem 3 (`\label{theo:compact}`, open-loop control system `\eqref{eq:system}`)**: if
+/-- **Theorem 3 (`ECC2025.tex`, lines 559–567, open-loop control system Eq. (1))**: if
 `safeSet (pointwiseMin h)` is compact, each `h i` is `C¹`, `k : E → U` maps
 `safeSet (pointwiseMin h)` into `Uset` such that `F x = f x (k x)` is locally Lipschitz, and
 `StrictLieBoundaryOnZeroSet h F` holds, then there exists `θ_star > 0` such that for every
@@ -348,7 +348,7 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 omit [FiniteDimensional ℝ E] in
 /-- Worst-case non-positive Lie-derivative rate bound
 $L_{\max} = \sup_{x \in \tilde{\mathcal{S}}_\theta} \max(0, -L_F \tilde{h}_\theta(x))$ on the
-smoothed safe set (`ECC2025.tex`, Eq. (40) `\label{eq:gamma_star}`). -/
+smoothed safe set (`ECC2025.tex`, Eq. (40)). -/
 @[expose] public noncomputable def softMinNegRateBound {N : ℕ} (h : Fin N → E → ℝ) (F : E → E)
     (θ : ℝ) : ℝ :=
   sSup ((fun x ↦ max (0 : ℝ) (-lieDeriv (softMin h θ) (F x) x)) '' safeSet (softMin h θ))
@@ -361,7 +361,7 @@ theorem softMinNegRateBound_def {N : ℕ} (h : Fin N → E → ℝ) (F : E → E
   rfl
 
 /-- Literal linear class-$\mathcal{K}$ gain threshold $\gamma^* = L_{\max} / \varepsilon$
-(`ECC2025.tex`, Eq. (40) `\label{eq:gamma_star}`). -/
+(`ECC2025.tex`, Eq. (40)). -/
 @[expose] public noncomputable def gammaStarLiteral (ε Lmax : ℝ) : ℝ := Lmax / ε
 
 /-- Defining equality for `gammaStarLiteral`. -/
@@ -470,11 +470,12 @@ theorem sub_log_div_pos_of_gt_thetaStarCompact {N : ℕ} (hN : 1 ≤ N) {ε r M 
     have h2 : Real.log N / θ < ε := (div_lt_iff₀ hθ_pos).mpr (by linarith)
     exact sub_pos.mpr h2
 
-/-- **Linear class-$\mathcal{K}$ CBF inequality from tube partition bounds (repaired Eq. (40)
-`\label{eq:gamma_star}`)**: for any continuous closed-loop vector field `F`, `θ > thetaStarCompact`,
-and `γ > 0` satisfying `γ ≥ gammaStarRepaired N ε θ (softMinNegRateBound h F θ)`, the linear map
-`s ↦ γ * s` is class $\mathcal{K}$ and satisfies `-(γ * softMin h θ x) ≤ lieDeriv (softMin h θ)
-(F x) x` for every `x ∈ safeSet (softMin h θ)`. -/
+/-- **Linear class-$\mathcal{K}$ CBF inequality from tube partition bounds (repaired Eq. (40),
+`ECC2025.tex`, lines 616–623)**: for any continuous closed-loop vector field `F`,
+`θ > thetaStarCompact`, and `γ > 0` satisfying
+`γ ≥ gammaStarRepaired N ε θ (softMinNegRateBound h F θ)`, the linear map `s ↦ γ * s` is class
+$\mathcal{K}$ and satisfies `-(γ * softMin h θ x) ≤ lieDeriv (softMin h θ) (F x) x` for every
+`x ∈ safeSet (softMin h θ)`. -/
 theorem linearCBF_ineq_of_partitionBounds {N : ℕ} [NeZero N]
     {h : Fin N → E → ℝ} {F : E → E} {ε M r d : ℝ}
     (hF : Continuous F) (hh : ∀ i : Fin N, ContDiff ℝ 1 (h i))
@@ -645,7 +646,7 @@ theorem isCBF_softMin_linear_of_partitionBounds_openLoop {U : Type*} {N : ℕ} [
     (fun x hx ↦ hk_mem x (softMinSet_subset_pointwiseSafeSet hθ_pos h hx)) hlie
 
 /-- **A priori feasibility of the linear-gain CBF safety filter (`ECC2025.tex`, Remark 4
-`\label{rem:computability}` and Eq. (5))**: for any `θ > thetaStarCompact N ε r M d` and `γ > 0`
+and Eq. (5))**: for any `θ > thetaStarCompact N ε r M d` and `γ > 0`
 exceeding `gammaStarRepaired N ε θ (softMinNegRateBound h (fun x ↦ f x (k x)) θ)`, the backup
 feedback control `k x` lies in `cbfSafetyFilterSet f Uset (softMin h θ) (fun s ↦ γ * s) x` for
 every `x ∈ safeSet (softMin h θ)`, ensuring uniform safety-filter feasibility. -/

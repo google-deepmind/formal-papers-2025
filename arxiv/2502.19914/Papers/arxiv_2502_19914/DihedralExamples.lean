@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Basit Auyoob Mir, Fouzul Atik, Priti
    Prasanna Mondal, "On the Spectral Analysis of Power Graph of Dihedral Groups",
-   arXiv:2502.19914 (v1), https://arxiv.org/abs/2502.19914v1. Original paper copyright (c) 2025
+   arXiv:2502.19914 (v2), https://arxiv.org/abs/2502.19914v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,14 +17,14 @@ public import Papers.arxiv_2502_19914.MainSpectra
 
 This module formalizes the explicit $D_{12}$ (`DihedralGroup 6`, $p = 2, q = 3$) spectral
 computations in Section 3 (Examples 3.1–3.3) of `main.tex`
-(`arXiv:2502.19914v1`), disproving the generic dihedral power graph formulas claimed by
+(`arXiv:2502.19914v2`), disproving the generic dihedral power graph formulas claimed by
 Romdhini et al. [2024], and provides compiling counterexamples for the two printed polynomial
 coefficient typos in Section 4 (Theorems 4.1 and 4.3).
 
 ## Source correspondence
 
 Formalizes Section 3, Examples 3.1–3.3 of
-`main.tex` (`arXiv:2502.19914v1`).
+`main.tex` (`arXiv:2502.19914v2`).
 
 ## Formalization Notes
 
@@ -145,7 +145,7 @@ theorem charpoly_dihedralPowerSignlessLapMatrix_6_ne_romdhini :
   simp at heval
   norm_num at heval
 
-/-- **Counterexample to unadjusted Theorem 4.1 (`arXiv:2502.19914v1`)**: for the distinct primes
+/-- **Counterexample to unadjusted Theorem 4.1 (`arXiv:2502.19914v2`)**: for the distinct primes
 `p = 2` and `q = 3`, using the printed cubic coefficient `7 - p * q - p - q` instead of
 `7 - 3 * p * q - p - q` disagrees with `(dihedralPowerAdjMatrix (2 * 3) ℝ).charpoly`. -/
 theorem erratum_theorem4_1_counterexample :
@@ -170,7 +170,7 @@ theorem erratum_theorem4_1_counterexample :
     Polynomial.eval_ofNat] at heval
   norm_num at heval
 
-/-- **Counterexample to unadjusted Theorem 4.3 (`arXiv:2502.19914v1`)**: for the distinct primes
+/-- **Counterexample to unadjusted Theorem 4.3 (`arXiv:2502.19914v2`)**: for the distinct primes
 `p = 2` and `q = 3`, omitting `+ 2 * p ^ 2 * q ^ 3` from the constant term `Z` disagrees with
 `(dihedralPowerSignlessLapMatrix (2 * 3) ℝ).charpoly`. -/
 theorem erratum_theorem4_3_counterexample :

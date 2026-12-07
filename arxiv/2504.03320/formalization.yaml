@@ -23,6 +23,7 @@ sources:
     url: "https://arxiv.org/abs/2504.03320"
     source_category: "arxiv"
     arxiv: "2504.03320"
+    arxiv_version: "v4"
     updated_date: "2025-11-20"
     doi: "10.46298/lmcs-21(4:23)2025"
     venue: "Logical Methods in Computer Science, Volume 21, Issue 4 (November 21, 2025) lmcs:15468"

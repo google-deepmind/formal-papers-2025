@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Aristotelis Epanomeritakis, Davide Viviano,
    "Learning What to Learn: Experimental Design when Combining Experimental with Observational
-   Evidence", arXiv:2510.23434 (v1), https://arxiv.org/abs/2510.23434v1. Public domain dedication
+   Evidence", arXiv:2510.23434 (v6), https://arxiv.org/abs/2510.23434v6. Public domain dedication
    under CC0 1.0 (https://creativecommons.org/publicdomain/zero/1.0/), provided without
    warranties (see https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications:
    formalized in Lean 4; no endorsement by the original authors is implied. See
@@ -39,7 +39,7 @@ import TauCeti.Topology.Instances.Matrix
 
 This module formalizes the Bayesian audience communication model and proves that the profiled
 worst-case Bayes risk over directional second-moment prior classes coincides with the minimum
-linear risk curve (`arXiv:2510.23434v1`):
+linear risk curve (`arXiv:2510.23434v6`):
 
 1. **Constrained quadratic minimization and Woodbury precision limit**:
    `posDef_transpose_mul_inv_mul` proves positive definiteness of `\Lambda_{\mathcal{E}}^\top
@@ -81,7 +81,7 @@ linear risk curve (`arXiv:2510.23434v1`):
 
 ## Source correspondence
 
-* `paper_v3.tex` (`arXiv:2510.23434v1`):
+* `paper_v3.tex` (`arXiv:2510.23434v6`):
   - Audience communication channel, Bayes risk, and prior class: `audienceJointMeasure`,
     `audienceReport`, `audienceBayesRisk`, `worstCaseAudienceRisk`, `IsAdmissiblePrior`.
   - Profiled worst-case Bayes risk characterization: `covarianceHull`, `liftObsCov`,

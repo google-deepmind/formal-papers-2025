@@ -24,7 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2504.16744"
     source_category: "arxiv"
     arxiv: "2504.16744"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     doi: "10.4230/LIPIcs.ISAAC.2025.32"
     language: "en"
     note: "arXiv open-access under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)."

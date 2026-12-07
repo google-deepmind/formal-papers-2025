@@ -13,8 +13,8 @@ module
 
 public import PaperLib.Probability.Combinatorics.BinomialRandomGraph.SparseGeodesic
 public import Papers.arxiv_2508_17822.Defs
-public import Papers.arxiv_2508_17822.PoissonAndEnsembles
-public import Papers.arxiv_2508_17822.OptimalConnectivity
+import Papers.arxiv_2508_17822.PoissonAndEnsembles
+import Papers.arxiv_2508_17822.OptimalConnectivity
 public import Papers.arxiv_2508_17822.SbmHomophily
 
 import PaperLib.Probability.Combinatorics.BinomialRandomGraph.WalkPatternBounds

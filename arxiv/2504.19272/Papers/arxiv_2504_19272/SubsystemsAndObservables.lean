@@ -21,6 +21,7 @@ import Mathlib.Analysis.InnerProductSpace.PiL2
 import Mathlib.MeasureTheory.Function.StronglyMeasurable.AEStronglyMeasurable
 import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
 import TauCeti.Analysis.InnerProductSpace.GramSchmidtOrtho
+import TauCeti.Analysis.OperatorIdeal.ApproximationNumber.Positive
 import TauCeti.MeasureTheory.Function.SpecialFunctions.GramSchmidt
 
 /-!
@@ -129,8 +130,7 @@ theorem Subsystem.proj_def {H H_aux : Type*} [NormedAddCommGroup H] [InnerProduc
     [CompleteSpace H_aux] {aux : AuxiliaryHilbertSpace H H_aux} (sub : Subsystem aux)
     [sub.subspace.HasOrthogonalProjection] :
     sub.proj = sub.subspace.starProjection := by
-  unfold Subsystem.proj
-  congr 1
+  rw [show sub.proj = _ from by unfold Subsystem.proj; congr 1]
 
 /-- The **total system** $(\mathcal{H}, \Omega)$ (`main.tex:475-490`). -/
 def totalSystem {H H_aux : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
@@ -144,8 +144,8 @@ def totalSystem {H H_aux : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ 
 theorem totalSystem_subspace {H H_aux : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [NormedAddCommGroup H_aux] [InnerProductSpace ℂ H_aux]
     [CompleteSpace H_aux] (aux : AuxiliaryHilbertSpace H H_aux) :
-    (totalSystem aux).subspace = aux.physicalSubspace := by
-  rw [totalSystem]
+    (totalSystem aux).subspace = aux.physicalSubspace :=
+  show (totalSystem aux).subspace = aux.physicalSubspace from by rw [totalSystem]
 
 /-- One-particle subsystem $(\mathbb{C} u, |u\rangle\langle u|)$ for `u ∈ aux.physicalSubspace`
 (`main.tex:493`). -/
@@ -166,8 +166,8 @@ def particleNumber {H H_aux : Type*} [NormedAddCommGroup H] [InnerProductSpace �
 theorem particleNumber_def {H H_aux : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [NormedAddCommGroup H_aux] [InnerProductSpace ℂ H_aux]
     [CompleteSpace H_aux] {aux : AuxiliaryHilbertSpace H H_aux} (sub : Subsystem aux) :
-    particleNumber sub = sub.proj.operatorTrace := by
-  rw [particleNumber]
+    particleNumber sub = sub.proj.operatorTrace :=
+  show particleNumber sub = sub.proj.operatorTrace from by rw [particleNumber]
 
 /-- In finite dimension, an auxiliary Hilbert space strictly increases dimension:
 `Module.finrank ℂ H < Module.finrank ℂ H_aux` (`main.tex:462`). -/
@@ -228,8 +228,8 @@ def occupationNumber {H H_aux : Type*} [NormedAddCommGroup H] [InnerProductSpace
 theorem occupationNumber_def {H H_aux : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [NormedAddCommGroup H_aux] [InnerProductSpace ℂ H_aux]
     [CompleteSpace H_aux] {aux : AuxiliaryHilbertSpace H H_aux} (sub : Subsystem aux)
-    (u : H_aux) : occupationNumber sub u = (⟪u, sub.proj u⟫_ℂ).re := by
-  rw [occupationNumber]
+    (u : H_aux) : occupationNumber sub u = (⟪u, sub.proj u⟫_ℂ).re :=
+  show occupationNumber sub u = (⟪u, sub.proj u⟫_ℂ).re from by rw [occupationNumber]
 
 /-- **Pauli Exclusion Principle** (`main.tex:537-552`): for any unit (or sub-unit) vector
 `u : H_aux` with `‖u‖ ≤ 1`, its occupation number in any subsystem satisfies `0 ≤ n_A(u) ≤ 1`.
@@ -348,8 +348,8 @@ def positionObservable [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n 
 
 theorem positionObservable_def [CompleteSpace H] [TopologicalSpace.SeparableSpace H] {n : ℕ}
     (cfs : CausalFermionSystem H n) (U : Set (H →L[ℂ] H)) :
-    positionObservable cfs U = ∫ x in U, spinProjection x ∂cfs.measure := by
-  rw [positionObservable]
+    positionObservable cfs U = ∫ x in U, spinProjection x ∂cfs.measure :=
+  show positionObservable cfs U = _ from by rw [positionObservable]
 
 /-- **Expectation value**
 $(1/(2n))\,\mathrm{tr}_{\mathcal{H}}(\omega_A \mathcal{O})$
@@ -557,19 +557,136 @@ theorem isPositive_positionObservable [CompleteSpace H]
   rw [hpow, hreal, Complex.zero_le_real]
   exact MeasureTheory.integral_nonneg fun _ ↦ sq_nonneg _
 
-/-- **Positivity of position observables on every finite-rank (and trace-class) subsystem**
+private lemma countable_of_orthonormal_of_separableSpace' [TopologicalSpace.SeparableSpace H]
+    {ι : Type*} {v : ι → H} (hv : Orthonormal ℂ v) : Countable ι := by
+  refine Pairwise.countable_of_isOpen_disjoint (s := fun i ↦ Metric.ball (v i) (1 / 2))
+    (fun i j hij ↦ Metric.ball_disjoint_ball ?_) (fun _ ↦ Metric.isOpen_ball)
+    (fun _ ↦ Metric.nonempty_ball.2 (by positivity))
+  have hsq : ‖v i - v j‖ ^ 2 = 2 := by
+    rw [norm_sub_sq (𝕜 := ℂ), hv.1 i, hv.1 j, hv.2 hij, map_zero]; ring
+  rw [dist_eq_norm]; nlinarith [norm_nonneg (v i - v j)]
+
+/-- Whenever `cfs.measure U < ⊤`, `positionObservable cfs U` is trace-class with nuclear norm
+bounded by `2 * n * cfs.measure.real U`. -/
+theorem positionObservable_mem_traceClass [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
+    {n : ℕ} (cfs : CausalFermionSystem H n) {U : Set (H →L[ℂ] H)} (hU : cfs.measure U < ⊤) :
+    positionObservable cfs U ∈
+      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
+  let T := positionObservable cfs U
+  have hpos := isPositive_positionObservable cfs hU
+  have hbound : ∀ k : ℕ, (T.kyFanGauge k : ℝ) ≤ (2 * (n : ℝ)) * cfs.measure.real U := by
+    intro k
+    rw [ContinuousLinearMap.IsPositive.kyFanGauge_le_iff hpos]
+    intro m _ v hv
+    have hdiag : ∀ i : Fin m,
+        RCLike.re ⟪v i, T (v i)⟫_ℂ =
+          ∫ x in U, ‖physicalWaveFunction (v i) x‖ ^ 2 ∂cfs.measure := fun i ↦ by
+      rw [RCLike.re_to_complex, inner_positionObservable_eq_integral cfs hU (v i)]
+      have hpow : (fun x : H →L[ℂ] H ↦ (‖physicalWaveFunction (v i) x‖ ^ 2 : ℂ)) =
+          fun x ↦ ((‖physicalWaveFunction (v i) x‖ ^ 2 : ℝ) : ℂ) := by ext x; simp
+      have hreal : (∫ x in U, ((‖physicalWaveFunction (v i) x‖ ^ 2 : ℝ) : ℂ) ∂cfs.measure) =
+          ((∫ x in U, ‖physicalWaveFunction (v i) x‖ ^ 2 ∂cfs.measure : ℝ) : ℂ) :=
+        integral_ofReal
+      rw [hpow, hreal, Complex.ofReal_re]
+    have hint_sq : ∀ i : Fin m,
+        Integrable (fun x : H →L[ℂ] H ↦ ‖physicalWaveFunction (v i) x‖ ^ 2)
+          (cfs.measure.restrict U) := fun i ↦ by
+      have hint := integrableOn_spinProjection_of_finiteMeasure cfs hU
+      have hsm : AEStronglyMeasurable (fun x : H →L[ℂ] H ↦ physicalWaveFunction (v i) x)
+          (cfs.measure.restrict U) := by
+        simp_rw [physicalWaveFunction_def]
+        exact (ContinuousLinearMap.apply ℂ H (v i)).continuous.comp_aestronglyMeasurable
+          (aeStronglyMeasurable_spinProjection cfs).restrict
+      refine IntegrableOn.of_bound hU (hsm.norm.pow 2) (‖v i‖ ^ 2) ?_
+      filter_upwards with x
+      rw [Real.norm_of_nonneg (sq_nonneg _), physicalWaveFunction_def, spinProjection_def]
+      have hle : ‖x.rangeStarProjection (v i)‖ ≤ ‖v i‖ := by
+        simpa using (ContinuousLinearMap.norm_rangeStarProjection_le_one x |>
+          fun h ↦ (x.rangeStarProjection.le_opNorm (v i)).trans (mul_le_of_le_one_left
+            (norm_nonneg _) h))
+      exact sq_le_sq' (by linarith [norm_nonneg (x.rangeStarProjection (v i)), norm_nonneg (v i)])
+        hle
+    rw [show (∑ i : Fin m, RCLike.re ⟪v i, T (v i)⟫_ℂ) =
+        ∑ i : Fin m, ∫ x in U, ‖physicalWaveFunction (v i) x‖ ^ 2 ∂cfs.measure from
+        Finset.sum_congr rfl fun i _ ↦ hdiag i,
+      ← MeasureTheory.integral_finsetSum Finset.univ (fun i _ ↦ hint_sq i)]
+    have hpt : (fun x : H →L[ℂ] H ↦ ∑ i : Fin m, ‖physicalWaveFunction (v i) x‖ ^ 2) ≤ᵐ[
+        cfs.measure.restrict U] fun _ ↦ (2 * (n : ℝ)) := by
+      have hae : ∀ᵐ x ∂(cfs.measure.restrict U), x ∈ cfsOperatorSet H n := by
+        have hnull : (cfs.measure.restrict U) (cfsOperatorSet H n)ᶜ = 0 :=
+          le_antisymm ((Measure.restrict_apply_le _ _).trans_eq cfs.measure_compl_cfsOperatorSet)
+            bot_le
+        exact ae_iff.mpr hnull
+      filter_upwards [hae] with x hx
+      let _ := finiteDimensional_range_of_mem_cfsOperatorSet hx
+      let _ := hasOrthogonalProjection_range_of_mem_cfsOperatorSet hx
+      let V := LinearMap.range x.toLinearMap
+      let e := stdOrthonormalBasis ℂ V
+      have hnorm_sq : ∀ i : Fin m, ‖physicalWaveFunction (v i) x‖ ^ 2 =
+          ∑ j : Fin (Module.finrank ℂ V), ‖⟪(e j : H), v i⟫_ℂ‖ ^ 2 := fun i ↦ by
+        rw [physicalWaveFunction_def, spinProjection_def,
+          ContinuousLinearMap.rangeStarProjection_eq_starProjection
+            ((mem_cfsOperatorSet_iff H n x).mp hx).2.1,
+          e.starProjection_eq_sum_rankOne, sum_apply]
+        simp_rw [InnerProductSpace.rankOne_apply]
+        have horth : Orthonormal ℂ (fun j : Fin (Module.finrank ℂ V) ↦ (e j : H)) := by
+          rw [orthonormal_iff_ite]
+          intro a b
+          simpa [Submodule.coe_inner] using orthonormal_iff_ite.mp e.orthonormal a b
+        rw [← Complex.ofReal_inj]
+        calc ((‖∑ i_1, ⟪(e i_1 : H), v i⟫_ℂ • (e i_1 : H)‖ ^ 2 : ℝ) : ℂ)
+            = ⟪∑ i_1, ⟪(e i_1 : H), v i⟫_ℂ • (e i_1 : H),
+                ∑ i_1, ⟪(e i_1 : H), v i⟫_ℂ • (e i_1 : H)⟫_ℂ := by
+              rw [inner_self_eq_norm_sq_to_K]; push_cast; rfl
+          _ = ∑ j, (starRingEnd ℂ) ⟪(e j : H), v i⟫_ℂ * ⟪(e j : H), v i⟫_ℂ :=
+              horth.inner_sum _ _ Finset.univ
+          _ = ((∑ j, ‖⟪(e j : H), v i⟫_ℂ‖ ^ 2 : ℝ) : ℂ) := by
+              push_cast
+              refine Finset.sum_congr rfl fun j _ ↦ ?_
+              rw [RCLike.conj_mul]; rfl
+      simp_rw [hnorm_sq]
+      rw [Finset.sum_comm]
+      have hbessel : ∀ j : Fin (Module.finrank ℂ V),
+          (∑ i : Fin m, ‖⟪(e j : H), v i⟫_ℂ‖ ^ 2) ≤ ‖(e j : H)‖ ^ 2 := fun j ↦ by
+        have h1 := hv.sum_inner_products_le (s := Finset.univ) (e j : H)
+        have hcongr : (∑ i : Fin m, ‖⟪v i, (e j : H)⟫_ℂ‖ ^ 2) =
+            ∑ i : Fin m, ‖⟪(e j : H), v i⟫_ℂ‖ ^ 2 := by
+          refine Finset.sum_congr rfl fun i _ ↦ ?_
+          rw [← inner_conj_symm, RCLike.norm_conj]
+        simpa [hcongr] using h1
+      have hsum_le : (∑ j : Fin (Module.finrank ℂ V), ∑ i : Fin m, ‖⟪(e j : H), v i⟫_ℂ‖ ^ 2) ≤
+          ∑ j : Fin (Module.finrank ℂ V), ‖(e j : H)‖ ^ 2 :=
+        Finset.sum_le_sum fun j _ ↦ hbessel j
+      have hnorm_e : ∀ j : Fin (Module.finrank ℂ V), ‖(e j : H)‖ ^ 2 = 1 := fun j ↦ by
+        rw [show ‖(e j : H)‖ = ‖e j‖ from rfl, e.orthonormal.norm_eq_one j, one_pow]
+      simp_rw [hnorm_e, Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul,
+        mul_one] at hsum_le
+      have hdim : Module.finrank ℂ V ≤ 2 * n := finrank_range_le_two_mul_of_mem_cfsOperatorSet hx
+      exact hsum_le.trans (by exact_mod_cast hdim)
+    have hint_sum : Integrable (fun x : H →L[ℂ] H ↦
+        ∑ i : Fin m, ‖physicalWaveFunction (v i) x‖ ^ 2) (cfs.measure.restrict U) :=
+      MeasureTheory.integrable_finsetSum Finset.univ fun i _ ↦ hint_sq i
+    have hconst_int : Integrable (fun _ : H →L[ℂ] H ↦ (2 * (n : ℝ))) (cfs.measure.restrict U) :=
+      integrableOn_const (hs := hU.ne)
+    refine (integral_mono_ae hint_sum hconst_int hpt).trans_eq ?_
+    simp [Measure.real_def, mul_comm]
+  have hlt : T.nuclearENorm < ⊤ := by
+    rw [ContinuousLinearMap.nuclearENorm_eq_iSup_kyFanGauge]
+    refine lt_of_le_of_lt (iSup_le fun k ↦ ?_)
+      (ENNReal.ofReal_lt_top (r := (2 * (n : ℝ)) * cfs.measure.real U))
+    rw [← ENNReal.ofReal_coe_nnreal]
+    exact ENNReal.ofReal_le_ofReal (hbound k)
+  rwa [TauCeti.OperatorGauge.mem_finiteSubmodule, TauCeti.OperatorIdealFamily.operatorGauge_apply,
+    TauCeti.OperatorIdealFamily.gauge_traceClass]
+
+/-- **Positivity of position observables on every subsystem**
 (`prop:positivity-of-the-spacetime-observables` part 1, `main.tex:622, 627-633`):
-for `0 < n` (`n : ℕ`), a closed subspace `P` that is trace-class (e.g. `FiniteDimensional ℂ P`
-or `P = ℂ ∙ u`), and `cfs.measure U < ⊤`, we have
-`0 ≤ (expectationValue n P (positionObservable cfs U)).re` and its imaginary part is `0`.
-Note the finite-rank / trace-class hypothesis on `P` matches the paper's `N`-particle sum
-`P = ∑_{i=1}^N |u_i⟩⟨u_i|` (`main.tex:497, 633`). -/
+for `0 < n` (`n : ℕ`), any closed subspace `P`, and `cfs.measure U < ⊤`, we have
+`0 ≤ (expectationValue n P (positionObservable cfs U)).re` and its imaginary part is `0`. -/
 theorem prop_positivity_of_spacetime_observables_one [CompleteSpace H]
     [TopologicalSpace.SeparableSpace H] {n : ℕ} (hn : 0 < n)
     (cfs : CausalFermionSystem H n) {U : Set (H →L[ℂ] H)} (hU : cfs.measure U < ⊤)
-    (P : Submodule ℂ H) [P.HasOrthogonalProjection]
-    (hP_tc : P.starProjection ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule) :
+    (P : Submodule ℂ H) [P.HasOrthogonalProjection] :
     0 ≤ (expectationValue n P (positionObservable cfs U)).re ∧
       (expectationValue n P (positionObservable cfs U)).im = 0 := by
   have hpos := isPositive_positionObservable cfs hU
@@ -585,14 +702,13 @@ theorem prop_positivity_of_spacetime_observables_one [CompleteSpace H]
     exact ⟨hle.1, hle.2.symm⟩
   let _ := exists_hilbertBasis ℂ H
   let b := (exists_hilbertBasis ℂ H).choose_spec.choose
+  have hT_tc := positionObservable_mem_traceClass cfs hU
+  have hT_fin : (positionObservable cfs U).nuclearENorm < ⊤ := by
+    rwa [TauCeti.OperatorGauge.mem_finiteSubmodule, TauCeti.OperatorIdealFamily.operatorGauge_apply,
+      TauCeti.OperatorIdealFamily.gauge_traceClass] at hT_tc
   have hcomp_tc : P.starProjection ∘L positionObservable cfs U ∈
-      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
-    rw [TauCeti.OperatorGauge.mem_finiteSubmodule,
-      TauCeti.OperatorIdealFamily.operatorGauge_apply,
-      TauCeti.OperatorIdealFamily.gauge_traceClass] at hP_tc ⊢
-    simpa using (ContinuousLinearMap.nuclearENorm_comp_comp_le
-      (ContinuousLinearMap.id ℂ H) P.starProjection (positionObservable cfs U)).trans_lt
-      (ENNReal.mul_lt_top (ENNReal.mul_lt_top eNorm_lt_top hP_tc) eNorm_lt_top)
+      ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
+    ContinuousLinearMap.comp_left_mem_traceClass_of_nuclearENorm_lt_top hT_fin P.starProjection
   have htriple_tc :
       P.starProjection ∘L positionObservable cfs U ∘L P.starProjection ∈
         ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
@@ -699,7 +815,7 @@ theorem cor_expectationValue_inter_spacetime [CompleteSpace H]
     (U : Set (H →L[ℂ] H)) (P : Submodule ℂ H) [P.HasOrthogonalProjection] :
     expectationValue n P (positionObservable cfs U) =
       expectationValue n P (positionObservable cfs (U ∩ cfs.spacetime)) := by
-  rw [positionObservable_eq_inter_spacetime]
+  rw [positionObservable_eq_inter_spacetime cfs U]
 
 /-- Pointwise trace identity for regular operators: for `x ∈ cfsRegularSet H n`,
 `(spinProjection x).operatorTrace = 2 * n`. -/
@@ -733,83 +849,114 @@ theorem operatorTrace_spinProjection_of_mem_cfsRegularSet [CompleteSpace H] {n :
     exact ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass
       (ContinuousLinearMap.rankOne_mem_traceClass _ _) _
 
-/-- **Total-system spacetime volume law** (`main.tex:681-694`): on a measurable subset
-`U ⊆ cfsRegularSet H n` with finite measure `cfs.measure U < ⊤` and `0 < n` on a finite-dimensional
-total system (`FiniteDimensional ℂ H`, where `id = ⊤.starProjection` is trace-class),
-`expectationValue n ⊤ (positionObservable cfs U) = (cfs.measure.real U : ℂ)`. -/
+/-- **Total-system spacetime volume law** (`main.tex:681-694`): on any separable Hilbert space
+`H`, for a measurable subset `U ⊆ cfsRegularSet H n` with finite measure `cfs.measure U < ⊤` and
+`0 < n`, `expectationValue n ⊤ (positionObservable cfs U) = (cfs.measure.real U : ℂ)`. -/
 theorem prop_total_volume_of_subset_regular [CompleteSpace H]
-    [TopologicalSpace.SeparableSpace H] [FiniteDimensional ℂ H] {n : ℕ} (hn : 0 < n)
+    [TopologicalSpace.SeparableSpace H] {n : ℕ} (hn : 0 < n)
     (cfs : CausalFermionSystem H n) {U : Set (H →L[ℂ] H)} (hU_meas : MeasurableSet U)
     (hU_sub : U ⊆ cfsRegularSet H n) (hU_fin : cfs.measure U < ⊤) :
     expectationValue n ⊤ (positionObservable cfs U) = (cfs.measure.real U : ℂ) := by
-  have hint := integrableOn_spinProjection_of_finiteMeasure cfs hU_fin
-  let bFin := stdOrthonormalBasis ℂ H
-  let bH := bFin.toHilbertBasis
-  have htr_fin : ∀ A : H →L[ℂ] H, A.operatorTrace =
-      ∑ i : Fin (Module.finrank ℂ H), ⟪bFin i, A (bFin i)⟫_ℂ := fun A ↦ by
-    have hA_tc : A ∈
-        ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule :=
-      ContinuousLinearMap.IsHilbertSchmidt.comp_mem_traceClass
-        (ContinuousLinearMap.isHilbertSchmidt_of_finiteDimensional A)
-        (ContinuousLinearMap.isHilbertSchmidt_of_finiteDimensional (ContinuousLinearMap.id ℂ H))
-    rw [← ContinuousLinearMap.tsum_inner_apply_eq_operatorTrace_of_mem_traceClass hA_tc bH,
-      tsum_fintype]
-    exact Finset.sum_congr rfl fun i _ ↦ by rw [OrthonormalBasis.coe_toHilbertBasis]
-  rw [expectationValue_def, Submodule.starProjection_top, ContinuousLinearMap.id_comp,
-    positionObservable_def, htr_fin]
-  have hterm : ∀ i : Fin (Module.finrank ℂ H),
-      ⟪bFin i, (∫ x in U, spinProjection x ∂cfs.measure) (bFin i)⟫_ℂ =
-        ∫ x in U, ⟪bFin i, spinProjection x (bFin i)⟫_ℂ ∂cfs.measure := fun i ↦ by
-    rw [ContinuousLinearMap.integral_apply hint (bFin i)]
-    have hint_u : Integrable (fun x : H →L[ℂ] H ↦ spinProjection x (bFin i))
-        (cfs.measure.restrict U) :=
-      (ContinuousLinearMap.apply ℂ H (bFin i)).integrable_comp hint
-    exact (ContinuousLinearMap.integral_comp_comm (innerSL ℂ (bFin i)) hint_u).symm
-  simp_rw [hterm]
-  have hint_diag : ∀ i ∈ (Finset.univ : Finset (Fin (Module.finrank ℂ H))),
-      Integrable (fun x : H →L[ℂ] H ↦ ⟪bFin i, spinProjection x (bFin i)⟫_ℂ)
-        (cfs.measure.restrict U) := fun i _ ↦
-    ((innerSL ℂ (bFin i)).comp (ContinuousLinearMap.apply ℂ H (bFin i))).integrable_comp hint
-  have hsum_int :
-      (∑ i : Fin (Module.finrank ℂ H),
-        ∫ x in U, ⟪bFin i, spinProjection x (bFin i)⟫_ℂ ∂cfs.measure) =
-        ∫ x in U, ∑ i : Fin (Module.finrank ℂ H),
-          ⟪bFin i, spinProjection x (bFin i)⟫_ℂ ∂cfs.measure := by
-    classical
-    let sUniv : Finset (Fin (Module.finrank ℂ H)) := Finset.univ
-    change (∑ i ∈ sUniv, ∫ x in U, ⟪bFin i, spinProjection x (bFin i)⟫_ℂ ∂cfs.measure) =
-      ∫ x in U, ∑ i ∈ sUniv, ⟪bFin i, spinProjection x (bFin i)⟫_ℂ ∂cfs.measure
-    induction sUniv using Finset.induction_on with
-    | empty => simp
-    | insert a s ha ih =>
-      have hint_s : Integrable
-          (fun x : H →L[ℂ] H ↦ ∑ i ∈ s, ⟪bFin i, spinProjection x (bFin i)⟫_ℂ)
-          (cfs.measure.restrict U) := by
-        clear ih ha
-        induction s using Finset.induction_on with
-        | empty => simp
-        | insert b t hb iht =>
-          have heq : (fun x : H →L[ℂ] H ↦
-              ∑ i ∈ insert b t, ⟪bFin i, spinProjection x (bFin i)⟫_ℂ) =
-              (fun x ↦ ⟪bFin b, spinProjection x (bFin b)⟫_ℂ) +
-                fun x ↦ ∑ i ∈ t, ⟪bFin i, spinProjection x (bFin i)⟫_ℂ := by
-            ext x; simp [Finset.sum_insert hb]
-          rw [heq]
-          exact (hint_diag b (Finset.mem_univ b)).add iht
-      rw [Finset.sum_insert ha, ih, ← integral_add (hint_diag a (Finset.mem_univ a)) hint_s]
-      exact integral_congr_ae (Filter.Eventually.of_forall fun x ↦ by
-        simp [Finset.sum_insert ha])
-  rw [hsum_int]
-  have hcongr : (fun x : H →L[ℂ] H ↦ ∑ i : Fin (Module.finrank ℂ H),
-      ⟪bFin i, spinProjection x (bFin i)⟫_ℂ) =ᵐ[cfs.measure.restrict U] fun _ ↦ (2 * n : ℂ) := by
-    filter_upwards [ae_restrict_mem hU_meas] with x hx
-    rw [← htr_fin (spinProjection x)]
-    exact operatorTrace_spinProjection_of_mem_cfsRegularSet (hU_sub hx)
-  rw [integral_congr_ae hcongr, integral_const]
-  simp only [Measure.real_def, MeasurableSet.univ, Measure.restrict_apply, Set.univ_inter,
-    Complex.real_smul]
+  let T := positionObservable cfs U
+  have hT_tc := positionObservable_mem_traceClass cfs hU_fin
+  let _ := exists_hilbertBasis ℂ H
+  let b := (exists_hilbertBasis ℂ H).choose_spec.choose
+  let _ : Countable _ := countable_of_orthonormal_of_separableSpace' b.orthonormal
+  have hdiag : ∀ i, ⟪b i, T (b i)⟫_ℂ =
+      ((∫ x in U, ‖physicalWaveFunction (b i) x‖ ^ 2 ∂cfs.measure : ℝ) : ℂ) := fun i ↦ by
+    rw [inner_positionObservable_eq_integral cfs hU_fin (b i)]
+    have hpow : (fun x : H →L[ℂ] H ↦ (‖physicalWaveFunction (b i) x‖ ^ 2 : ℂ)) =
+        fun x ↦ ((‖physicalWaveFunction (b i) x‖ ^ 2 : ℝ) : ℂ) := by ext x; simp
+    rw [hpow]; exact integral_ofReal
+  have hs_diag := ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass hT_tc b
+  rw [ContinuousLinearMap.hasSummableDiagonalTrace_iff] at hs_diag
+  have hs_re : Summable fun i ↦ ∫ x in U, ‖physicalWaveFunction (b i) x‖ ^ 2 ∂cfs.measure := by
+    have h := Complex.reCLM.summable (hs_diag.congr hdiag)
+    simpa [Complex.reCLM_apply, Complex.ofReal_re] using h
+  have hint_fn : ∀ i, Integrable (fun x : H →L[ℂ] H ↦ ‖physicalWaveFunction (b i) x‖ ^ 2)
+      (cfs.measure.restrict U) := fun i ↦ by
+    have hsm : AEStronglyMeasurable (fun x : H →L[ℂ] H ↦ physicalWaveFunction (b i) x)
+        (cfs.measure.restrict U) := by
+      simp_rw [physicalWaveFunction_def]
+      exact (ContinuousLinearMap.apply ℂ H (b i)).continuous.comp_aestronglyMeasurable
+        (aeStronglyMeasurable_spinProjection cfs).restrict
+    refine IntegrableOn.of_bound hU_fin (hsm.norm.pow 2) (‖b i‖ ^ 2) ?_
+    filter_upwards with x
+    rw [Real.norm_of_nonneg (sq_nonneg _), physicalWaveFunction_def, spinProjection_def]
+    have hle : ‖x.rangeStarProjection (b i)‖ ≤ ‖b i‖ := by
+      simpa using (ContinuousLinearMap.norm_rangeStarProjection_le_one x |>
+        fun h ↦ (x.rangeStarProjection.le_opNorm (b i)).trans (mul_le_of_le_one_left
+          (norm_nonneg _) h))
+    exact sq_le_sq' (by linarith [norm_nonneg (x.rangeStarProjection (b i)), norm_nonneg (b i)]) hle
+  have hae_meas : ∀ i, AEMeasurable (fun x : H →L[ℂ] H ↦
+      ENNReal.ofReal (‖physicalWaveFunction (b i) x‖ ^ 2)) (cfs.measure.restrict U) := fun i ↦
+    (hint_fn i).aestronglyMeasurable.aemeasurable.ennreal_ofReal
+  have henn : ENNReal.ofReal
+      (∑' i, ∫ x in U, ‖physicalWaveFunction (b i) x‖ ^ 2 ∂cfs.measure) =
+      ENNReal.ofReal ((2 * (n : ℝ)) * cfs.measure.real U) := by
+    rw [ENNReal.ofReal_tsum_of_nonneg
+      (fun i ↦ integral_nonneg fun _ ↦ sq_nonneg _) hs_re]
+    have hstep : ∀ i, ENNReal.ofReal (∫ x in U, ‖physicalWaveFunction (b i) x‖ ^ 2 ∂cfs.measure) =
+        ∫⁻ x in U, ENNReal.ofReal (‖physicalWaveFunction (b i) x‖ ^ 2) ∂cfs.measure := fun i ↦
+      ofReal_integral_eq_lintegral_ofReal (hint_fn i) (Filter.Eventually.of_forall fun _ ↦
+        sq_nonneg _)
+    simp_rw [hstep]
+    rw [← lintegral_tsum hae_meas]
+    have hcongr : (fun x : H →L[ℂ] H ↦
+        ∑' i, ENNReal.ofReal (‖physicalWaveFunction (b i) x‖ ^ 2)) =ᵐ[
+        cfs.measure.restrict U] fun _ ↦ ENNReal.ofReal (2 * (n : ℝ)) := by
+      filter_upwards [ae_restrict_mem hU_meas] with x hx
+      have hmem := cfsRegularSet_subset_cfsOperatorSet H n (hU_sub hx)
+      let _ := finiteDimensional_range_of_mem_cfsOperatorSet hmem
+      let _ := hasOrthogonalProjection_range_of_mem_cfsOperatorSet hmem
+      let V := LinearMap.range x.toLinearMap
+      let e := stdOrthonormalBasis ℂ V
+      have hpi_tc : spinProjection x ∈
+          ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge H H).finiteSubmodule := by
+        rw [spinProjection_def, ContinuousLinearMap.rangeStarProjection_eq_starProjection
+            ((mem_cfsOperatorSet_iff H n x).mp hmem).2.1,
+          e.starProjection_eq_sum_rankOne]
+        exact Submodule.sum_mem _ fun j _ ↦ ContinuousLinearMap.rankOne_mem_traceClass _ _
+      have hdiag_x := ContinuousLinearMap.hasSummableDiagonalTrace_of_mem_traceClass hpi_tc b
+      rw [ContinuousLinearMap.hasSummableDiagonalTrace_iff] at hdiag_x
+      have hterm_x : ∀ i, ⟪b i, spinProjection x (b i)⟫_ℂ =
+          (‖physicalWaveFunction (b i) x‖ ^ 2 : ℂ) := fun i ↦ by
+        rw [physicalWaveFunction_def, spinProjection_def,
+          ContinuousLinearMap.inner_rangeStarProjection_self]
+      have hsum_sc : Summable fun i ↦ ‖physicalWaveFunction (b i) x‖ ^ 2 := by
+        have hre := Complex.reCLM.summable (hdiag_x.congr hterm_x)
+        simpa [Complex.reCLM_apply, ← Complex.ofReal_pow, Complex.ofReal_re] using hre
+      have htr_x : (∑' i, ⟪b i, spinProjection x (b i)⟫_ℂ) = (2 * n : ℂ) := by
+        rw [ContinuousLinearMap.tsum_inner_apply_eq_operatorTrace_of_mem_traceClass hpi_tc b,
+          operatorTrace_spinProjection_of_mem_cfsRegularSet (hU_sub hx)]
+      have hre_x : (∑' i, ‖physicalWaveFunction (b i) x‖ ^ 2) = 2 * (n : ℝ) := by
+        have h := congrArg Complex.re htr_x
+        rw [Complex.re_tsum hdiag_x] at h
+        simpa [hterm_x, ← Complex.ofReal_pow, Complex.ofReal_re] using h
+      rw [← ENNReal.ofReal_tsum_of_nonneg (fun i ↦ sq_nonneg _) hsum_sc, hre_x]
+    rw [lintegral_congr_ae hcongr, lintegral_const,
+      Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Measure.real_def]
+    conv_rhs =>
+      rw [ENNReal.ofReal_mul (mul_nonneg zero_le_two (Nat.cast_nonneg n)),
+        ENNReal.ofReal_toReal hU_fin.ne]
+  have hreal_eq : ∑' i, ∫ x in U, ‖physicalWaveFunction (b i) x‖ ^ 2 ∂cfs.measure =
+      (2 * (n : ℝ)) * cfs.measure.real U := by
+    have h1 := congrArg ENNReal.toReal henn
+    rw [ENNReal.toReal_ofReal (tsum_nonneg fun _ ↦ integral_nonneg fun _ ↦ sq_nonneg _),
+      ENNReal.toReal_ofReal (mul_nonneg (mul_nonneg zero_le_two (Nat.cast_nonneg n))
+        MeasureTheory.measureReal_nonneg)] at h1
+    exact h1
+  have htr : T.operatorTrace = (((2 * (n : ℝ)) * cfs.measure.real U : ℝ) : ℂ) := by
+    rw [← ContinuousLinearMap.tsum_inner_apply_eq_operatorTrace_of_mem_traceClass hT_tc b]
+    have hcongr_diag : ∑' i, ⟪b i, T (b i)⟫_ℂ =
+        ∑' i, ((∫ x in U, ‖physicalWaveFunction (b i) x‖ ^ 2 ∂cfs.measure : ℝ) : ℂ) :=
+      tsum_congr hdiag
+    rw [hcongr_diag, ← Complex.ofReal_tsum, hreal_eq]
+  rw [expectationValue_def, Submodule.starProjection_top, ContinuousLinearMap.id_comp]
+  change (1 / (2 * (n : ℂ))) * T.operatorTrace = (cfs.measure.real U : ℂ)
+  rw [htr]
   have hn0 : (n : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr hn.ne'
-  rw [← mul_assoc, mul_comm (1 / (2 * (n : ℂ))) ((cfs.measure U).toReal : ℂ), mul_assoc]
+  push_cast
   field_simp [hn0]
 
 end PositionObservables
@@ -824,6 +971,9 @@ claimed implication `𝒪(U) = 0 → M ∩ U = ∅`. -/
 theorem errata_positivity_two_disproof_zero_op :
     ∃ (cfs : CausalFermionSystem (EuclideanSpace ℂ (Fin 2)) 1)
       (U : Set (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))),
+      IsProbabilityMeasure cfs.measure ∧
+      MeasurableSet U ∧ U ⊆ cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1 ∧
+      cfs.measure U < ⊤ ∧ IntegrableOn spinProjection U cfs.measure ∧
       U.Nonempty ∧ (cfs.spacetime ∩ U).Nonempty ∧ positionObservable cfs U = 0 := by
   let E := EuclideanSpace ℂ (Fin 2)
   let cfs : CausalFermionSystem E 1 :=
@@ -838,12 +988,23 @@ theorem errata_positivity_two_disproof_zero_op :
                 measure_mono (Set.compl_subset_compl.mpr
                   (Set.singleton_subset_iff.mpr (zero_mem_cfsOperatorSet E 1)))
           _ = 0 := hzero }
+  have hprob : IsProbabilityMeasure cfs.measure := by
+    change IsProbabilityMeasure (Measure.dirac (0 : E →L[ℂ] E))
+    infer_instance
   have hsp : (0 : E →L[ℂ] E) ∈ cfs.spacetime := by
     rw [CausalFermionSystem.spacetime_def, Measure.mem_support_iff_forall]
     intro s hs
     rw [Measure.dirac_apply_of_mem (mem_of_mem_nhds hs)]
     exact one_pos
-  refine ⟨cfs, {0}, Set.singleton_nonempty _, ⟨0, hsp, rfl⟩, ?_⟩
+  have hint : IntegrableOn spinProjection ({0} : Set (E →L[ℂ] E)) cfs.measure :=
+    IntegrableOn.of_bound (measure_lt_top cfs.measure {0})
+      (aeStronglyMeasurable_spinProjection cfs).restrict 1
+      (Filter.Eventually.of_forall fun x ↦ by
+        rw [spinProjection_def]
+        exact ContinuousLinearMap.norm_rangeStarProjection_le_one x)
+  refine ⟨cfs, {0}, hprob, measurableSet_singleton _,
+    Set.singleton_subset_iff.mpr (zero_mem_cfsOperatorSet E 1),
+    measure_lt_top cfs.measure {0}, hint, Set.singleton_nonempty _, ⟨0, hsp, rfl⟩, ?_⟩
   classical
   rw [positionObservable_def, setIntegral_dirac]
   have hpi : spinProjection (0 : E →L[ℂ] E) = 0 := by
@@ -859,9 +1020,13 @@ theorem errata_positivity_two_disproof_zero_op :
 theorem errata_positivity_two_disproof_non_atomic_point :
     ∃ (cfs : CausalFermionSystem (EuclideanSpace ℂ (Fin 2)) 1)
       (U : Set (EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2))),
+      IsProbabilityMeasure cfs.measure ∧
+      MeasurableSet U ∧ U ⊆ cfsOperatorSet (EuclideanSpace ℂ (Fin 2)) 1 ∧
+      cfs.measure U < ⊤ ∧ IntegrableOn spinProjection U cfs.measure ∧
+      (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) ∉ cfs.spacetime ∧
       (cfs.spacetime ∩ U).Nonempty ∧
-        (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) ∉ U ∧
-        positionObservable cfs U = 0 := by
+      (0 : EuclideanSpace ℂ (Fin 2) →L[ℂ] EuclideanSpace ℂ (Fin 2)) ∉ U ∧
+      positionObservable cfs U = 0 := by
   let E := EuclideanSpace ℂ (Fin 2)
   let e₀ : E := EuclideanSpace.basisFun (Fin 2) ℂ 0
   let F : ℝ → E →L[ℂ] E := fun t ↦ ((1 + t : ℝ) : ℂ) • InnerProductSpace.rankOne ℂ e₀ e₀
@@ -904,6 +1069,11 @@ theorem errata_positivity_two_disproof_non_atomic_point :
     exact ⟨hSA, hFR, by omega, by omega⟩
   let μ₀ : Measure ℝ := volume.restrict (Set.Icc 0 1)
   let ρ : Measure (E →L[ℂ] E) := Measure.map F μ₀
+  have hprob_ρ : IsProbabilityMeasure ρ := by
+    refine ⟨?_⟩
+    rw [Measure.map_apply hF_meas MeasurableSet.univ, Set.preimage_univ,
+      Measure.restrict_apply MeasurableSet.univ, Set.univ_inter, Real.volume_Icc]
+    norm_num
   have hcompl_supp : ρ (F '' Set.Icc 0 1)ᶜ = 0 := by
     have hcompact : IsCompact (F '' Set.Icc 0 1) := isCompact_Icc.image hF_cont
     rw [Measure.map_apply hF_meas hcompact.isClosed.measurableSet.compl]
@@ -918,6 +1088,30 @@ theorem errata_positivity_two_disproof_non_atomic_point :
   let cfs : CausalFermionSystem E 1 :=
     { measure := ρ
       measure_compl_cfsOperatorSet := hcompl_cfs }
+  have hzero_not_sp : (0 : E →L[ℂ] E) ∉ cfs.spacetime := by
+    have hball0 : cfs.measure (Metric.ball (0 : E →L[ℂ] E) 1) = 0 := by
+      change ρ (Metric.ball (0 : E →L[ℂ] E) 1) = 0
+      rw [Measure.map_apply hF_meas Metric.isOpen_ball.measurableSet,
+        Measure.restrict_apply (hF_meas Metric.isOpen_ball.measurableSet)]
+      have hinter_empty : (F ⁻¹' Metric.ball (0 : E →L[ℂ] E) 1) ∩ Set.Icc 0 1 = ∅ := by
+        ext t
+        simp only [Set.mem_inter_iff, Set.mem_preimage, Metric.mem_ball, dist_zero_right,
+          Set.mem_Icc, Set.mem_empty_iff_false, iff_false, not_and]
+        intro hlt ht0 _
+        have hnorm1 : 1 ≤ ‖F t‖ := by
+          have happly : ‖F t e₀‖ ≤ ‖F t‖ := by
+            simpa [he₀] using ContinuousLinearMap.le_opNorm (F t) e₀
+          have hfe : F t e₀ = ((1 + t : ℝ) : ℂ) • e₀ := by
+            simp [F, InnerProductSpace.rankOne_apply, he₀]
+          rw [hfe, norm_smul, Complex.norm_real, Real.norm_of_nonneg (by linarith), he₀,
+            mul_one] at happly
+          linarith
+        linarith
+      rw [hinter_empty, measure_empty]
+    intro h0
+    rw [CausalFermionSystem.spacetime_def, Measure.mem_support_iff_forall] at h0
+    exact absurd (h0 (Metric.ball 0 1) (Metric.ball_mem_nhds 0 one_pos))
+      (by rw [hball0]; exact lt_irrefl 0)
   have hsp : F (1 / 2) ∈ cfs.spacetime := by
     rw [CausalFermionSystem.spacetime_def, Measure.mem_support_iff_forall]
     intro V hV
@@ -965,7 +1159,13 @@ theorem errata_positivity_two_disproof_non_atomic_point :
     rw [zero_apply, inner_zero_right] at h1
     have hre := congrArg Complex.re h1
     norm_num at hre
-  refine ⟨cfs, {F (1 / 2)}, ⟨F (1 / 2), hsp, rfl⟩, ?_, ?_⟩
+  have hint : IntegrableOn spinProjection ({F (1 / 2)} : Set (E →L[ℂ] E)) cfs.measure := by
+    rw [IntegrableOn, Measure.restrict_eq_zero.mpr hU_zero_meas]
+    exact integrable_zero_measure
+  refine ⟨cfs, {F (1 / 2)}, hprob_ρ, measurableSet_singleton _,
+    Set.singleton_subset_iff.mpr (hF_mem (1 / 2)),
+    measure_lt_top cfs.measure {F (1 / 2)}, hint, hzero_not_sp,
+    ⟨F (1 / 2), hsp, rfl⟩, ?_, ?_⟩
   · simp only [Set.mem_singleton_iff]
     exact hF_ne0.symm
   · rw [positionObservable_def]
@@ -1097,14 +1297,13 @@ section BornsRuleConjecture
 
 /-- **Born's Rule Conjecture (`main.tex:669-674`, citing Finster–Reintjes, *Adv. Theor. Math. Phys.*
 19 (2015), 761–803)**:
-Given a `(3 + 1)`-dimensional globally hyperbolic spacetime `(X, g, τ)`, a Cauchy surface
-`N : Set X`, and compact simply connected subsets `B ⊆ N` with domain of dependence
-`U = Lorentzian.cauchyDevelopment τ B`, the spacetime position observable
-`positionObservable cfs (F '' U)` pulls back to a spatial observable localized on `B ⊆ N`, i.e.,
-there exist a Borel hypersurface measure `μ_N` supported on `N` (`μ_N Nᶜ = 0`) and a
-positive-operator-valued spatial density `K_N : X → H →L[ℂ] H` on `N` whose Bochner integral over
-`B` equals `positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B)` for every compact
-simply connected region `B ⊆ N`. -/
+Given a `(3 + 1)`-dimensional globally hyperbolic spacetime `(X, g, τ)`, a fixed hypersurface
+measure assignment `μ : Set X → Measure X`, a Cauchy surface `N : Set X`, and compact simply
+connected subsets `B ⊆ N` with domain of dependence `U = Lorentzian.cauchyDevelopment τ B`, the
+spacetime position observable `positionObservable cfs (F '' U)` pulls back to a spatial observable
+on `N` with respect to `μ N` via a single positive-operator-valued spatial density
+`K : X → H →L[ℂ] H` (independent of `B`) whose Bochner integral over every compact simply
+connected `B ⊆ N` equals `positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B)`. -/
 def BornsRuleConjecture
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {G : Type*} [TopologicalSpace G] {I : ModelWithCorners ℝ E G}
@@ -1114,14 +1313,15 @@ def BornsRuleConjecture
     (τ : TauCeti.Manifold.TimeOrientation g)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (cfs : CausalFermionSystem H 2) (F : X → H →L[ℂ] H) : Prop :=
+    (cfs : CausalFermionSystem H 2) (F : X → H →L[ℂ] H)
+    (μ : Set X → Measure X) : Prop :=
   TauCeti.Manifold.IsGloballyHyperbolic 3 g τ →
     ∀ N : Set X, TauCeti.Manifold.IsCauchySurface τ N →
-      ∃ (μ_N : Measure X) (K_N : X → H →L[ℂ] H),
-        μ_N Nᶜ = 0 ∧ (∀ p ∈ N, (K_N p).IsPositive) ∧
+      ∃ K : X → H →L[ℂ] H,
+        (∀ p ∈ N, (K p).IsPositive) ∧
         ∀ B : Set X, B ⊆ N → IsCompact B → SimplyConnectedSpace B →
-          IntegrableOn K_N B μ_N ∧
-          (∫ p in B, K_N p ∂μ_N) =
+          IntegrableOn K B (μ N) ∧
+          (∫ p in B, K p ∂(μ N)) =
             positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B)
 
 theorem bornsRuleConjecture_def
@@ -1133,20 +1333,21 @@ theorem bornsRuleConjecture_def
     (τ : TauCeti.Manifold.TimeOrientation g)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (cfs : CausalFermionSystem H 2) (F : X → H →L[ℂ] H) :
-    BornsRuleConjecture τ cfs F =
+    (cfs : CausalFermionSystem H 2) (F : X → H →L[ℂ] H)
+    (μ : Set X → Measure X) :
+    BornsRuleConjecture τ cfs F μ =
       (TauCeti.Manifold.IsGloballyHyperbolic 3 g τ →
         ∀ N : Set X, TauCeti.Manifold.IsCauchySurface τ N →
-          ∃ (μ_N : Measure X) (K_N : X → H →L[ℂ] H),
-            μ_N Nᶜ = 0 ∧ (∀ p ∈ N, (K_N p).IsPositive) ∧
+          ∃ K : X → H →L[ℂ] H,
+            (∀ p ∈ N, (K p).IsPositive) ∧
             ∀ B : Set X, B ⊆ N → IsCompact B → SimplyConnectedSpace B →
-              IntegrableOn K_N B μ_N ∧
-              (∫ p in B, K_N p ∂μ_N) =
+              IntegrableOn K B (μ N) ∧
+              (∫ p in B, K p ∂(μ N)) =
                 positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B)) := by
   rw [BornsRuleConjecture]
 
 /-- Definitional equivalence for `BornsRuleConjecture`. -/
-@[simp, grind =]
+@[grind =]
 theorem bornsRuleConjecture_iff
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     {G : Type*} [TopologicalSpace G] {I : ModelWithCorners ℝ E G}
@@ -1156,22 +1357,22 @@ theorem bornsRuleConjecture_iff
     (τ : TauCeti.Manifold.TimeOrientation g)
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    (cfs : CausalFermionSystem H 2) (F : X → H →L[ℂ] H) :
-    BornsRuleConjecture τ cfs F ↔
+    (cfs : CausalFermionSystem H 2) (F : X → H →L[ℂ] H)
+    (μ : Set X → Measure X) :
+    BornsRuleConjecture τ cfs F μ ↔
       (TauCeti.Manifold.IsGloballyHyperbolic 3 g τ →
         ∀ N : Set X, TauCeti.Manifold.IsCauchySurface τ N →
-          ∃ (μ_N : Measure X) (K_N : X → H →L[ℂ] H),
-            μ_N Nᶜ = 0 ∧ (∀ p ∈ N, (K_N p).IsPositive) ∧
+          ∃ K : X → H →L[ℂ] H,
+            (∀ p ∈ N, (K p).IsPositive) ∧
             ∀ B : Set X, B ⊆ N → IsCompact B → SimplyConnectedSpace B →
-              IntegrableOn K_N B μ_N ∧
-              (∫ p in B, K_N p ∂μ_N) =
+              IntegrableOn K B (μ N) ∧
+              (∫ p in B, K p ∂(μ N)) =
                 positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B)) :=
   Iff.rfl
 
-/-- Conditional consequence of `BornsRuleConjecture` (`main.tex:669-676`): under
-`BornsRuleConjecture`, for every Cauchy surface `N` there exist a hypersurface measure `μ_N`
-supported on `N` and a kernel `K_N` such that any compact simply connected region `B ⊆ N` of zero
-hypersurface measure `μ_N B = 0` has vanishing Cauchy-development position observable
+/-- Conditional consequence of `BornsRuleConjecture` (`main.tex:669-676`): for the fixed
+hypersurface measure `μ N` on a Cauchy surface `N`, any compact simply connected region `B ⊆ N`
+of zero hypersurface measure `(μ N) B = 0` has vanishing Cauchy-development position observable
 `positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B) = 0`. -/
 theorem exists_hypersurface_null_vanishing_of_bornsRuleConjecture
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -1182,16 +1383,49 @@ theorem exists_hypersurface_null_vanishing_of_bornsRuleConjecture
     {τ : TauCeti.Manifold.TimeOrientation g}
     {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
     [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
-    {cfs : CausalFermionSystem H 2} {F : X → H →L[ℂ] H}
-    (hconj : BornsRuleConjecture τ cfs F)
+    {cfs : CausalFermionSystem H 2} {F : X → H →L[ℂ] H} {μ : Set X → Measure X}
+    (hconj : BornsRuleConjecture τ cfs F μ)
     (hgh : TauCeti.Manifold.IsGloballyHyperbolic 3 g τ)
-    {N : Set X} (hN : TauCeti.Manifold.IsCauchySurface τ N) :
-    ∃ μ_N : Measure X, μ_N Nᶜ = 0 ∧
-      ∀ B : Set X, B ⊆ N → IsCompact B → SimplyConnectedSpace B → μ_N B = 0 →
-        positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B) = 0 := by
-  obtain ⟨μ_N, K_N, hsupp, _, hpull⟩ := hconj hgh N hN
-  refine ⟨μ_N, hsupp, fun B hBN hcomp hsc hnull ↦ ?_⟩
-  rw [← (hpull B hBN hcomp hsc).2, MeasureTheory.setIntegral_measure_zero K_N hnull]
+    {N : Set X} (hN : TauCeti.Manifold.IsCauchySurface τ N)
+    {B : Set X} (hBN : B ⊆ N) (hcomp : IsCompact B) (hsc : SimplyConnectedSpace B)
+    (hnull : (μ N) B = 0) :
+    positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B) = 0 := by
+  obtain ⟨K, _, hpull⟩ := hconj hgh N hN
+  obtain ⟨_, heq⟩ := hpull B hBN hcomp hsc
+  rw [← heq, MeasureTheory.setIntegral_measure_zero K hnull]
+
+/-- Conditional finite additivity under `BornsRuleConjecture` (`main.tex:669-676`): for the fixed
+hypersurface measure `μ N` on a Cauchy surface `N`, if `B₁, B₂ ⊆ N` are compact simply connected
+regions with `(μ N) (B₁ ∩ B₂) = 0` whose union `B₁ ∪ B₂` is simply connected, then their
+Cauchy-development position observables add over `B₁ ∪ B₂`. -/
+theorem hypersurface_union_add_of_bornsRuleConjecture
+    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {G : Type*} [TopologicalSpace G] {I : ModelWithCorners ℝ E G}
+    {X : Type*} [TopologicalSpace X] [ChartedSpace G X] [IsManifold I ∞ X]
+    [T2Space X] [MeasurableSpace X] [BorelSpace X]
+    {g : TauCeti.Manifold.ContMDiffNondegenerateMetric (I := I) (M := X)}
+    {τ : TauCeti.Manifold.TimeOrientation g}
+    {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℂ H]
+    [CompleteSpace H] [TopologicalSpace.SeparableSpace H]
+    {cfs : CausalFermionSystem H 2} {F : X → H →L[ℂ] H} {μ : Set X → Measure X}
+    (hconj : BornsRuleConjecture τ cfs F μ)
+    (hgh : TauCeti.Manifold.IsGloballyHyperbolic 3 g τ)
+    {N : Set X} (hN : TauCeti.Manifold.IsCauchySurface τ N)
+    {B₁ B₂ : Set X} (hB₁N : B₁ ⊆ N) (hB₂N : B₂ ⊆ N)
+    (hcomp₁ : IsCompact B₁) (hcomp₂ : IsCompact B₂)
+    (hsc₁ : SimplyConnectedSpace B₁) (hsc₂ : SimplyConnectedSpace B₂)
+    (hscU : SimplyConnectedSpace ↥(B₁ ∪ B₂))
+    (hdisj : (μ N) (B₁ ∩ B₂) = 0) :
+    positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ (B₁ ∪ B₂)) =
+      positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B₁) +
+        positionObservable cfs (F '' Lorentzian.cauchyDevelopment τ B₂) := by
+  obtain ⟨K, _, hpull⟩ := hconj hgh N hN
+  obtain ⟨hi₁, heq₁⟩ := hpull B₁ hB₁N hcomp₁ hsc₁
+  obtain ⟨hi₂, heq₂⟩ := hpull B₂ hB₂N hcomp₂ hsc₂
+  obtain ⟨_, heqU⟩ := hpull (B₁ ∪ B₂) (Set.union_subset hB₁N hB₂N) (hcomp₁.union hcomp₂) hscU
+  rw [← heq₁, ← heq₂, ← heqU]
+  exact MeasureTheory.setIntegral_union₀ hdisj hcomp₂.isClosed.measurableSet.nullMeasurableSet
+    hi₁ hi₂
 
 /-- Unconditional positivity of the pullback target `positionObservable cfs (F '' U)` whenever
 the region `F '' U` has finite measure `cfs.measure (F '' U) < ⊤`. -/

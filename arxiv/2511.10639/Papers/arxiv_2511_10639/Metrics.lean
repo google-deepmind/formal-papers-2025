@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vitor Gelsleichter Probst Curtarelli,
    Stephan Paul, and Anderson Wedderhoff Spengler, "Direction-of-Arrival and Noise Covariance
-   Matrix joint estimation for beamforming", arXiv:2511.10639 (v1),
+   Matrix joint estimation for beamforming", arXiv:2511.10639 (v4),
    https://arxiv.org/abs/2511.10639. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -19,7 +19,7 @@ import Mathlib.Analysis.Real.Pi.Bounds
 # Simulation Geometries, Benchmark DoA Estimators, and Beamforming Metrics
 
 Formalizes Section 5 of Curtarelli, Paul, and Spengler, *"Direction-of-Arrival and Noise
-Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v1`), together with exact
+Covariance Matrix joint estimation for beamforming"* (`arXiv:2511.10639v4`), together with exact
 bridges to the array geometries (`SignalModel.lean`) and optimal beamformers (`Filtering.lean`),
 proved under standard Lean axioms:
 
@@ -73,7 +73,7 @@ proved under standard Lean axioms:
 
 ## Source correspondence
 
-- `parts/5.Simulations.tex` (`arXiv:2511.10639v1`): `4 × 4` uniform rectangular array, `8`-source
+- `parts/5.Simulations.tex` (`arXiv:2511.10639v4`): `4 × 4` uniform rectangular array, `8`-source
   correlated circle, and `1458 = 6 * 3^5` parameter sweep (lines 8–19;
   `input/figures/fig_room_layout.tex` lines 2–59;
   `input/tables/table_parameters_simulations.tex` lines 1–16), broadband MUSIC and wMUSIC phasor

@@ -11,6 +11,7 @@ module
 -/
 
 public import Papers.arxiv_2510_20781.FirstOrderWKBJ
+public import Papers.arxiv_2510_20781.LaplaceFamilies
 public import Papers.arxiv_2510_20781.LinearStability
 
 import Mathlib.Analysis.Asymptotics.Lemmas
@@ -52,15 +53,18 @@ of the second-order mean autoinducer amplitude $c_{20}$ from Ridgway, Dalwadi, P
 - `Papers.arxiv_2510_20781.exactRBar`,
   `Papers.arxiv_2510_20781.integral_wkbjEta20_exactRBar_eq_zero`,
   `Papers.arxiv_2510_20781.integral_secondOrderDensityMode_exactRBar_eq_zero`,
+  `Papers.arxiv_2510_20781.isExpSmall_exactRBar_sub_family`,
   `Papers.arxiv_2510_20781.isExpSmall_exactRBar_sub`,
+  `Papers.arxiv_2510_20781.exactRBar_mul_eps_family_isBigO`,
   `Papers.arxiv_2510_20781.exactRBar_mul_eps_isBigO`
 - `Papers.arxiv_2510_20781.c20Lead`, `Papers.arxiv_2510_20781.c20Lead_denom_pos`,
-  `Papers.arxiv_2510_20781.c20Lead_golden_eq`, `Papers.arxiv_2510_20781.c20_laplace_isBigO`
+  `Papers.arxiv_2510_20781.c20Lead_golden_eq`, `Papers.arxiv_2510_20781.c20_laplace_family_isBigO`,
+  `Papers.arxiv_2510_20781.c20_laplace_isBigO`
 
 ## Source correspondence
 
-- `\label{sec:Odelta2}` (`main.tex`, lines 447–501):
-  `\label{eqn:wna_eta2_c2_mode}`, and `\label{eqn:wna_c20_val}`.
+- Section 4.2 (`main.tex`, lines 447–501):
+  Eq. (4.29), and Eq. (4.33).
 
 ## Formalization Notes
 
@@ -627,7 +631,7 @@ theorem isExpSmall_wkbjEta20_stateFlux_zero_family (rhoStar gp gpp : ℝ) {lam u
       ε * deriv (wkbjEta20 rhoStar lam uStar ε gp gpp (c20 ε) (rBar ε) (q ε)) 0 +
         lam * (0 - uStar) * wkbjEta20 rhoStar lam uStar ε gp gpp (c20 ε) (rBar ε) (q ε) 0) := by
   have hK0 : IsExpSmall (fun ε ↦ gaussKernel lam uStar ε 0) :=
-    (show IsExpSmall (fun ε ↦ Real.exp (-(lam * uStar ^ 2 / 2) / ε)) from
+    (show IsExpSmall (fun ε ↦ Real.exp (-(lam * uStar ^ 2 / 2) / ε)) from (isExpSmall_iff _).mpr
       ⟨1, zero_lt_one, lam * uStar ^ 2 / 2, by positivity,
         Eventually.of_forall fun _ ↦ by simp⟩).congr
       (Eventually.of_forall fun ε ↦ by dsimp only; rw [gaussKernel_def]; congr 1; ring)
@@ -876,46 +880,50 @@ private lemma eventually_half_le_unitGaussian_Ioi {lam uStar : ℝ}
     simpa using (isExpSmall_unitGaussian_Ioi_sub_one hlam huStar).tendsto_zero.add_const (1 : ℝ)
     ).eventually (Ici_mem_nhds (by norm_num : (1 / 2 : ℝ) < 1))
 
-private lemma isExpSmall_mul_JQ {lam uStar : ℝ} {q0 q1 r : ℝ → ℝ}
-    (hlam : 0 < lam) (hq0_cont : Continuous q0) (hq1_cont : Continuous q1)
-    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
-    (hr : IsExpSmall r) :
+private lemma isExpSmall_mul_JQ_family {lam uStar : ℝ} {q : ℝ → ℝ → ℝ} {r : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar)
+    (hq_cont : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Continuous (q ε))
+    (hq_ord : IsPolyBoundedOrderOnIoi q uStar 0) (hr : IsExpSmall r) :
     IsExpSmall (fun ε ↦ (∫ u in Ioi (0 : ℝ),
-      antiderivFrom uStar (fun u' ↦ q0 u' + ε * q1 u') u * gaussKernel lam uStar ε u) * r ε) := by
-  have h0 := isExpSmall_mul_of_isBigO (isBigO_rpow_zero_integral_Ioi_mul_gaussKernel hlam
-    (continuous_antiderivFrom uStar hq0_cont).aestronglyMeasurable
-    (isPolyBoundedOnIoi_antiderivFrom uStar hq0_cont hq0_poly)) hr
-  have h1 := isExpSmall_mul_of_isBigO (isBigO_rpow_zero_integral_Ioi_mul_gaussKernel hlam
-    (continuous_antiderivFrom uStar hq1_cont).aestronglyMeasurable
-    (isPolyBoundedOnIoi_antiderivFrom uStar hq1_cont hq1_poly)) (hr.mul_rpow 1)
-  refine (h0.add h1).congr ?_
+      antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u) * r ε) := by
+  have hQ_ord : IsPolyBoundedOrderOnIoi (fun ε u ↦ antiderivFrom uStar (q ε) u) uStar 0 := by
+    simpa only [antiderivFrom_def] using
+      isPolyBoundedOrderOnIoi_intervalIntegral huStar hq_cont hq_ord
+  have hQ_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+      AEStronglyMeasurable (fun u ↦ antiderivFrom uStar (q ε) u) (volume.restrict (Ioi (0 : ℝ))) :=
+    hq_cont.mono fun ε hq ↦ (continuous_antiderivFrom uStar hq).aestronglyMeasurable
+  have hJQ_bigO : (fun ε ↦ ε ^ (1 / 2 : ℝ) *
+        ∫ u in Ioi (0 : ℝ), antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u)
+      =O[𝓝[>] (0 : ℝ)] (fun ε ↦ ε ^ (0 : ℝ)) := by
+    have h0 := hQ_ord.isBigO_rpow_mul_integral_gaussKernel hlam hQ_meas
+    rw [show (1 / 2 - 0 : ℝ) = 1 / 2 by norm_num] at h0
+    have hid1 : id =O[𝓝[>] (0 : ℝ)] (fun ε : ℝ ↦ ε ^ (0 : ℝ)) :=
+      IsBigO.of_bound 1 (by
+        filter_upwards [Ioo_mem_nhdsGT (zero_lt_one : (0 : ℝ) < 1)] with ε ⟨hε, h1⟩
+        simp [Real.norm_eq_abs, abs_of_pos hε, h1.le])
+    exact h0.trans hid1
+  refine (isExpSmall_mul_of_isBigO hJQ_bigO (hr.mul_rpow (-(1 / 2 : ℝ)))).congr ?_
   filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  have hi0 := integrableOn_mul_gaussKernel_Ioi hlam hε
-    (continuous_antiderivFrom uStar hq0_cont).aestronglyMeasurable
-    (isPolyBoundedOnIoi_antiderivFrom uStar hq0_cont hq0_poly)
-  have hi1 := integrableOn_mul_gaussKernel_Ioi hlam hε
-    (continuous_antiderivFrom uStar hq1_cont).aestronglyMeasurable
-    (isPolyBoundedOnIoi_antiderivFrom uStar hq1_cont hq1_poly)
-  have hsplit : (∫ u in Ioi (0 : ℝ),
-      antiderivFrom uStar (fun u' ↦ q0 u' + ε * q1 u') u * gaussKernel lam uStar ε u) =
-      (∫ u in Ioi (0 : ℝ), antiderivFrom uStar q0 u * gaussKernel lam uStar ε u) +
-        ε * ∫ u in Ioi (0 : ℝ), antiderivFrom uStar q1 u * gaussKernel lam uStar ε u := by
-    rw [← integral_const_mul, ← integral_add hi0 (hi1.const_mul ε)]
-    exact setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by
-      rw [antiderivFrom_add uStar hq0_cont (hq1_cont.const_mul ε), antiderivFrom_const_mul]; ring
-  rw [rpow_one, hsplit]; ring
+  have hp : ε ^ (1 / 2 : ℝ) * ε ^ (-(1 / 2 : ℝ)) = 1 := by
+    rw [← rpow_add hε, add_neg_cancel, rpow_zero]
+  rw [show (ε ^ (1 / 2 : ℝ) * ∫ u in Ioi (0 : ℝ),
+        antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u) *
+      (ε ^ (-(1 / 2 : ℝ)) * r ε) =
+    (ε ^ (1 / 2 : ℝ) * ε ^ (-(1 / 2 : ℝ))) * ((∫ u in Ioi (0 : ℝ),
+      antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u) * r ε) by ring, hp, one_mul]
 
-/-- Exponentially small reduction of `exactRBar` to
-$-g'_c / (2 \varepsilon^{5/2}) \int_0^\infty Q_\varepsilon(u) K_\varepsilon(u)\,\mathrm{d}u$. -/
-theorem isExpSmall_exactRBar_sub (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
-    {c20 : ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+/-- Family-level exponentially small reduction of `exactRBar` to
+$-g'_c / (2 \varepsilon^{5/2}) \int_0^\infty Q_\varepsilon(u) K_\varepsilon(u)\,\mathrm{d}u$
+for any $\varepsilon$-dependent continuous polynomially-bounded family $q(\varepsilon, u)$. -/
+theorem isExpSmall_exactRBar_sub_family (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
+    {c20 : ℝ → ℝ} {q : ℝ → ℝ → ℝ}
     (hlam : 0 < lam) (huStar : 0 < uStar) (hc20 : c20 =O[𝓝[>] (0 : ℝ)] (fun ε ↦ ε ^ p))
-    (hq0_cont : Continuous q0) (hq1_cont : Continuous q1)
-    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar) :
+    (hq_cont : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Continuous (q ε))
+    (hq_ord : IsPolyBoundedOrderOnIoi q uStar 0) :
     IsExpSmall (fun ε ↦
-      exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (fun u ↦ q0 u + ε * q1 u) -
+      exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (q ε) -
         (-gp / (2 * ε ^ (5 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ),
-          antiderivFrom uStar (fun u' ↦ q0 u' + ε * q1 u') u * gaussKernel lam uStar ε u)) := by
+          antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u)) := by
   let D : ℝ → ℝ := fun ε ↦
     Real.sqrt (lam / (2 * Real.pi * ε)) * ∫ u in Ioi (0 : ℝ), gaussKernel lam uStar ε u
   have hD_exp : IsExpSmall (fun ε ↦ D ε - 1) := isExpSmall_unitGaussian_Ioi_sub_one hlam huStar
@@ -932,9 +940,8 @@ theorem isExpSmall_exactRBar_sub (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
     have hs := sqrt_lam_div_two_pi_eps_pow hlam hε 3
     simp only [Nat.cast_ofNat] at hs; rw [hs]; ring
   have hIQ_exp : IsExpSmall (fun ε ↦ (-gp / (2 * ε ^ (5 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ),
-      antiderivFrom uStar (fun u' ↦ q0 u' + ε * q1 u') u * gaussKernel lam uStar ε u) *
-      (1 - D ε)) := by
-    refine ((isExpSmall_mul_JQ hlam hq0_cont hq1_cont hq0_poly hq1_poly
+      antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u) * (1 - D ε)) := by
+    refine ((isExpSmall_mul_JQ_family hlam huStar hq_cont hq_ord
       (hD_exp.neg.mul_rpow (-(5 / 2 : ℝ)))).const_mul (-(gp / 2))).congr ?_
     filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
     rw [rpow_neg hε.le]; field_simp [(rpow_pos_of_pos hε (5 / 2 : ℝ)).ne']; ring
@@ -950,6 +957,78 @@ theorem isExpSmall_exactRBar_sub (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
   rw [exactRBar_def]; change (D ε)⁻¹ * _ = _ / D ε - _
   rw [rpow_neg hε.le]; field_simp [hD_pos.ne', (rpow_pos_of_pos hε (5 / 2 : ℝ)).ne']; ring
 
+/-- Exponentially small reduction of `exactRBar` to
+$-g'_c / (2 \varepsilon^{5/2}) \int_0^\infty Q_\varepsilon(u) K_\varepsilon(u)\,\mathrm{d}u$. -/
+theorem isExpSmall_exactRBar_sub (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
+    {c20 : ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (hc20 : c20 =O[𝓝[>] (0 : ℝ)] (fun ε ↦ ε ^ p))
+    (hq0_cont : Continuous q0) (hq1_cont : Continuous q1)
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar) :
+    IsExpSmall (fun ε ↦
+      exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (fun u ↦ q0 u + ε * q1 u) -
+        (-gp / (2 * ε ^ (5 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ),
+          antiderivFrom uStar (fun u' ↦ q0 u' + ε * q1 u') u * gaussKernel lam uStar ε u)) :=
+  isExpSmall_exactRBar_sub_family rhoStar gp gpp hlam huStar hc20
+    (Eventually.of_forall fun ε ↦ hq0_cont.add (hq1_cont.const_mul ε))
+    (IsPolyBoundedOrderOnIoi.twoTerm_order_zero (p := 2) (by norm_num) hq0_poly hq1_poly
+      (by simpa only [sub_self] using IsPolyBoundedOrderOnIoi.zero uStar 2))
+
+/-- Family-level leading $\mathcal{O}(\varepsilon^{-1})$ asymptotic expansion of `exactRBar` for any
+$\varepsilon$-dependent family $q_\varepsilon(u) = q_0(u) + \varepsilon q_1(u) +
+\mathcal{O}(\varepsilon^2 (1 + |u - u^*|^N))$. -/
+theorem exactRBar_mul_eps_family_isBigO (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
+    {c20 : ℝ → ℝ} {q : ℝ → ℝ → ℝ} {q0 q1 : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (hc20 : c20 =O[𝓝[>] (0 : ℝ)] (fun ε ↦ ε ^ p))
+    (hq_cont : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Continuous (q ε))
+    (hq0_cont : Continuous q0) (hq1_cont : Continuous q1)
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq0_cd : ContDiffAt ℝ 3 q0 uStar) (hq1_cd : ContDiffAt ℝ 1 q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2) :
+    (fun ε ↦ ε * exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (q ε) -
+      (-(gp / 4) * deriv q0 uStar * Real.sqrt (2 * Real.pi / lam ^ 3))) =O[𝓝[>] (0 : ℝ)] id := by
+  have hq_ord : IsPolyBoundedOrderOnIoi q uStar 0 :=
+    IsPolyBoundedOrderOnIoi.twoTerm_order_zero (by norm_num) hq0_poly hq1_poly hq_rem
+  have hexp := ((isExpSmall_exactRBar_sub_family rhoStar gp gpp hlam huStar hc20 hq_cont
+    hq_ord).mul_rpow 1).isBigO_id
+  have hQ0_2 : iteratedDeriv 2 (antiderivFrom uStar q0) uStar = deriv q0 uStar := by
+    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ_antiderivFrom uStar hq0_cont 1 uStar,
+      iteratedDeriv_one]
+  have hR_cont : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Continuous (fun u ↦ q ε u - (q0 u + ε * q1 u)) :=
+    hq_cont.mono fun ε hε ↦ hε.sub (hq0_cont.add (hq1_cont.const_mul ε))
+  have hQ_rem : IsPolyBoundedOrderOnIoi
+      (fun ε u ↦ antiderivFrom uStar (q ε) u -
+        (antiderivFrom uStar q0 u + ε * antiderivFrom uStar q1 u)) uStar 2 := by
+    have h0 := isPolyBoundedOrderOnIoi_intervalIntegral huStar hR_cont hq_rem
+    refine h0.congr ?_
+    filter_upwards [hq_cont] with ε hε u _
+    have hiq : IntervalIntegrable (q ε) volume uStar u := hε.intervalIntegrable uStar u
+    have hi0 : IntervalIntegrable q0 volume uStar u := hq0_cont.intervalIntegrable uStar u
+    have hi1 : IntervalIntegrable q1 volume uStar u := hq1_cont.intervalIntegrable uStar u
+    simp only [antiderivFrom_def]
+    rw [intervalIntegral.integral_sub hiq (hi0.add (hi1.const_mul ε)),
+      intervalIntegral.integral_add hi0 (hi1.const_mul ε), intervalIntegral.integral_const_mul]
+  have hlap := (laplace_Ioi_rpow_neg_three_halves_family hlam huStar
+    (contDiffAt_antiderivFrom uStar hq0_cont hq0_cd)
+    (contDiffAt_antiderivFrom uStar hq1_cont hq1_cd)
+    (hq_cont.mono fun ε hε ↦ (continuous_antiderivFrom uStar hε).aestronglyMeasurable)
+    (continuous_antiderivFrom uStar hq0_cont).aestronglyMeasurable
+    (continuous_antiderivFrom uStar hq1_cont).aestronglyMeasurable
+    (isPolyBoundedOnIoi_antiderivFrom uStar hq0_cont hq0_poly)
+    (isPolyBoundedOnIoi_antiderivFrom uStar hq1_cont hq1_poly)
+    hQ_rem (antiderivFrom_self uStar q0)).const_mul_left (-(gp / 2))
+  refine (hexp.add hlap).congr' ?_ EventuallyEq.rfl
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+  have hrpow : ε * (-gp / (2 * ε ^ (5 / 2 : ℝ))) = -(gp / 2) * ε ^ (-(3 / 2 : ℝ)) := by
+    have h1 : ε ^ (1 : ℝ) * (ε ^ (5 / 2 : ℝ))⁻¹ = ε ^ (-(3 / 2 : ℝ)) := by
+      rw [← rpow_neg hε.le, ← rpow_add hε]; norm_num
+    rw [rpow_one] at h1
+    calc ε * (-gp / (2 * ε ^ (5 / 2 : ℝ))) = -(gp / 2) * (ε * (ε ^ (5 / 2 : ℝ))⁻¹) := by ring
+      _ = -(gp / 2) * ε ^ (-(3 / 2 : ℝ)) := by rw [h1]
+  change ε ^ (1 : ℝ) * _ + -(gp / 2) * _ = _
+  rw [rpow_one, hQ0_2, antiderivFrom_self uStar q1]
+  linear_combination -(∫ u in Ioi (0 : ℝ),
+    antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u) * hrpow
+
 /-- Leading $\mathcal{O}(\varepsilon^{-1})$ asymptotic expansion of `exactRBar`. -/
 theorem exactRBar_mul_eps_isBigO (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
     {c20 : ℝ → ℝ} {q0 q1 : ℝ → ℝ}
@@ -958,39 +1037,11 @@ theorem exactRBar_mul_eps_isBigO (rhoStar gp gpp : ℝ) {lam uStar p : ℝ}
     (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
     (hq0_cd : ContDiffAt ℝ 3 q0 uStar) (hq1_cd : ContDiffAt ℝ 1 q1 uStar) :
     (fun ε ↦ ε * exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (fun u ↦ q0 u + ε * q1 u) -
-      (-(gp / 4) * deriv q0 uStar * Real.sqrt (2 * Real.pi / lam ^ 3))) =O[𝓝[>] (0 : ℝ)] id := by
-  have hexp := ((isExpSmall_exactRBar_sub rhoStar gp gpp hlam huStar hc20 hq0_cont hq1_cont
-    hq0_poly hq1_poly).mul_rpow 1).isBigO_id
-  have hQ0_2 : iteratedDeriv 2 (antiderivFrom uStar q0) uStar = deriv q0 uStar := by
-    rw [show (2 : ℕ) = 1 + 1 from rfl, iteratedDeriv_succ_antiderivFrom uStar hq0_cont 1 uStar,
-      iteratedDeriv_one]
-  have hlap := (laplace_Ioi_rpow_neg_three_halves hlam huStar
-    (contDiffAt_antiderivFrom uStar hq0_cont hq0_cd)
-    (contDiffAt_antiderivFrom uStar hq1_cont hq1_cd)
-    (continuous_antiderivFrom uStar hq0_cont).aestronglyMeasurable
-    (continuous_antiderivFrom uStar hq1_cont).aestronglyMeasurable
-    (isPolyBoundedOnIoi_antiderivFrom uStar hq0_cont hq0_poly)
-    (isPolyBoundedOnIoi_antiderivFrom uStar hq1_cont hq1_poly)
-    (antiderivFrom_self uStar q0)).const_mul_left (-(gp / 2))
-  refine (hexp.add hlap).congr' ?_ EventuallyEq.rfl
-  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  have hQ_eq : (∫ u in Ioi (0 : ℝ),
-      antiderivFrom uStar (fun u' ↦ q0 u' + ε * q1 u') u * gaussKernel lam uStar ε u) =
-      ∫ u in Ioi (0 : ℝ),
-        (antiderivFrom uStar q0 u + ε * antiderivFrom uStar q1 u) * gaussKernel lam uStar ε u :=
-    setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by
-      rw [antiderivFrom_add uStar hq0_cont (hq1_cont.const_mul ε), antiderivFrom_const_mul]
-  have hrpow : ε * (-gp / (2 * ε ^ (5 / 2 : ℝ))) = -(gp / 2) * ε ^ (-(3 / 2 : ℝ)) := by
-    have h1 : ε ^ (1 : ℝ) * (ε ^ (5 / 2 : ℝ))⁻¹ = ε ^ (-(3 / 2 : ℝ)) := by
-      rw [← rpow_neg hε.le, ← rpow_add hε]; norm_num
-    rw [rpow_one] at h1
-    calc
-      ε * (-gp / (2 * ε ^ (5 / 2 : ℝ))) = -(gp / 2) * (ε * (ε ^ (5 / 2 : ℝ))⁻¹) := by ring
-      _ = -(gp / 2) * ε ^ (-(3 / 2 : ℝ)) := by rw [h1]
-  change ε ^ (1 : ℝ) * _ + -(gp / 2) * _ = _
-  rw [rpow_one, hQ_eq, hQ0_2, antiderivFrom_self uStar q1]
-  linear_combination -(∫ u in Ioi (0 : ℝ),
-    (antiderivFrom uStar q0 u + ε * antiderivFrom uStar q1 u) * gaussKernel lam uStar ε u) * hrpow
+      (-(gp / 4) * deriv q0 uStar * Real.sqrt (2 * Real.pi / lam ^ 3))) =O[𝓝[>] (0 : ℝ)] id :=
+  exactRBar_mul_eps_family_isBigO rhoStar gp gpp hlam huStar hc20
+    (Eventually.of_forall fun ε ↦ hq0_cont.add (hq1_cont.const_mul ε))
+    hq0_cont hq1_cont hq0_poly hq1_poly hq0_cd hq1_cd
+    (by simpa only [sub_self] using IsPolyBoundedOrderOnIoi.zero uStar 2)
 
 /-! ### Part 4: Laplace Asymptotic Formula for $c_{20}$ -/
 
@@ -1057,35 +1108,41 @@ private lemma iteratedDeriv_succ_sub_const_mul {F : ℝ → ℝ} {uStar : ℝ} {
   rw [Finset.sum_eq_single 1 (fun i _ hi ↦ by simp [hid i, hi])
     (fun hmem ↦ by simp [Finset.mem_range] at hmem)]; simp [hid]
 
-/-- Rigorous $\mathcal{O}(\varepsilon)$ Jet-Laplace asymptotic expansion of $c_{20}(\varepsilon)$
-solving $\beta c_{20}(\varepsilon) = \alpha_0 \int_0^\infty u \eta_{20}(u)\,\mathrm{d}u$ with
-zero-mass constant $\bar{r} = \mathrm{exactRBar}$. -/
-theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoStar gp gpp : ℝ}
-    {q0 q1 c20 : ℝ → ℝ}
+/-- Family-level $\mathcal{O}(\varepsilon)$ Jet-Laplace asymptotic expansion of
+$c_{20}(\varepsilon)$ for any $\varepsilon$-dependent WKBJ family $q(\varepsilon, u) = q_0(u) +
+\varepsilon q_1(u) + \mathcal{O}(\varepsilon^2 (1 + |u - u^*|^N))$ solving
+$\beta c_{20}(\varepsilon) = \alpha_0 \int_0^\infty u \eta_{20}(u)\,\mathrm{d}u$ with zero-mass
+constant $\bar{r} = \mathrm{exactRBar}$. -/
+theorem c20_laplace_family_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoStar gp gpp : ℝ}
+    {q : ℝ → ℝ → ℝ} {q0 q1 c20 : ℝ → ℝ}
     (hlam : 0 < lam) (huStar : 0 < uStar) (halpha0 : 0 < alpha0)
     (hrho : 0 < rhoStar) (hgp : gp < lam * beta / (alpha0 * rhoStar))
+    (hq_cont : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Continuous (q ε))
     (hq0_cont : Continuous q0) (hq1_cont : Continuous q1)
     (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
     (hq0_cd : ContDiffAt ℝ 5 q0 uStar) (hq1_cd : ContDiffAt ℝ 3 q1 uStar)
+    (hq_rem : IsPolyBoundedOrderOnIoi (fun ε u ↦ q ε u - (q0 u + ε * q1 u)) uStar 2)
     (hq0_0 : q0 uStar = 0)
     (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
     (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0)
     (hc20_eq : ∀ᶠ ε in 𝓝[>] (0 : ℝ), beta * c20 ε =
       alpha0 * ∫ u in Ioi (0 : ℝ), u *
         wkbjEta20 rhoStar lam uStar ε gp gpp (c20 ε)
-          (exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (fun u' ↦ q0 u' + ε * q1 u'))
-          (fun u' ↦ q0 u' + ε * q1 u') u) :
+          (exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (q ε)) (q ε) u) :
     (fun ε ↦ c20 ε - c20Lead D0Jet k lam beta alpha0 rhoStar gp gpp) =O[𝓝[>] (0 : ℝ)] id := by
+  have hq_ord : IsPolyBoundedOrderOnIoi q uStar 0 :=
+    IsPolyBoundedOrderOnIoi.twoTerm_order_zero (by norm_num) hq0_poly hq1_poly hq_rem
+  have hq_poly : ∀ᶠ ε in 𝓝[>] (0 : ℝ), IsPolyBoundedOnIoi (q ε) uStar :=
+    hq_ord.eventually_isPolyBoundedOnIoi
   let J0 : ℝ → ℝ := fun ε ↦ ∫ u in Ioi (0 : ℝ), gaussKernel lam uStar ε u
   let J1 : ℝ → ℝ := fun ε ↦ ∫ u in Ioi (0 : ℝ), (u - uStar) * gaussKernel lam uStar ε u
   let J2 : ℝ → ℝ := fun ε ↦ ∫ u in Ioi (0 : ℝ), (u - uStar) ^ 2 * gaussKernel lam uStar ε u
-  let qFam : ℝ → ℝ → ℝ := fun ε u' ↦ q0 u' + ε * q1 u'
   let JQ : ℝ → ℝ := fun ε ↦
-    ∫ u in Ioi (0 : ℝ), antiderivFrom uStar (qFam ε) u * gaussKernel lam uStar ε u
+    ∫ u in Ioi (0 : ℝ), antiderivFrom uStar (q ε) u * gaussKernel lam uStar ε u
   let M : ℝ → ℝ := fun ε ↦
     rhoStar * Real.sqrt (lam / (2 * Real.pi * ε ^ 3)) * (J2 ε - J1 ε ^ 2 / J0 ε)
   let T2 : ℝ → ℝ := fun ε ↦ (gp / 2) * (ε ^ (-(5 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ),
-    ((u - uStar) * antiderivFrom uStar (qFam ε) u) * gaussKernel lam uStar ε u)
+    ((u - uStar) * antiderivFrom uStar (q ε) u) * gaussKernel lam uStar ε u)
   let EQ : ℝ → ℝ := fun ε ↦ -(gp / 2) * ε ^ (-(5 / 2 : ℝ)) * JQ ε * (J1 ε / J0 ε)
   have hJ1_exp : IsExpSmall J1 := isExpSmall_integral_Ioi_sub_gaussKernel hlam huStar
   have hD_half := eventually_half_le_unitGaussian_Ioi hlam huStar
@@ -1138,15 +1195,13 @@ theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoSta
       simp only [Nat.cast_ofNat] at hs3; rw [hs3]; ring
     exact (hJ2_exp.sub hsub2).congr (Eventually.of_forall fun ε ↦ by dsimp only [M]; ring)
   have hEQ_exp : IsExpSmall EQ :=
-    ((isExpSmall_mul_JQ hlam hq0_cont hq1_cont hq0_poly hq1_poly
+    ((isExpSmall_mul_JQ_family hlam huStar hq_cont hq_ord
       (hJ1_div_J0_exp.mul_rpow (-(5 / 2 : ℝ)))).const_mul (-(gp / 2))).congr
-      (Eventually.of_forall fun ε ↦ by dsimp only [EQ, JQ, qFam]; ring)
+      (Eventually.of_forall fun ε ↦ by dsimp only [EQ, JQ]; ring)
   let Q0 := antiderivFrom uStar q0; let Q1 := antiderivFrom uStar q1
   let ϕ₀ : ℝ → ℝ := fun u ↦ (u - uStar) * Q0 u; let ϕ₁ : ℝ → ℝ := fun u ↦ (u - uStar) * Q1 u
   have hQ0_cd : ContDiffAt ℝ 6 Q0 uStar := contDiffAt_antiderivFrom uStar hq0_cont hq0_cd
   have hQ1_cd : ContDiffAt ℝ 4 Q1 uStar := contDiffAt_antiderivFrom uStar hq1_cont hq1_cd
-  have hϕ₀_cd : ContDiffAt ℝ 6 ϕ₀ uStar := (contDiffAt_id.sub contDiffAt_const).mul hQ0_cd
-  have hϕ₁_cd : ContDiffAt ℝ 4 ϕ₁ uStar := (contDiffAt_id.sub contDiffAt_const).mul hQ1_cd
   have hsub_poly : IsPolyBoundedOnIoi (fun u ↦ u - uStar) uStar := by
     simpa only [pow_one] using IsPolyBoundedOnIoi.sub_pow 1 uStar
   have hϕ₀_2 : iteratedDeriv 2 ϕ₀ uStar = 0 := by
@@ -1165,44 +1220,95 @@ theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoSta
   have hT2_bigO : (fun ε ↦ T2 ε - (1 / (4 * lam)) * Real.sqrt (8 * Real.pi / lam ^ 3) * gp *
       (lam * qCoeff D0Jet k lam rhoStar gp 1 0 + qCoeff D0Jet k lam rhoStar gp 0 2)) =O[𝓝[>] 0]
       id := by
-    have hlap := (laplace_Ioi_rpow_neg_five_halves hlam huStar hϕ₀_cd hϕ₁_cd
-      (contDiffAt_const (c := (0 : ℝ)))
+    have hlap := (laplace_Ioi_rpow_neg_five_halves hlam huStar
+      ((contDiffAt_id.sub contDiffAt_const).mul hQ0_cd)
+      ((contDiffAt_id.sub contDiffAt_const).mul hQ1_cd) (contDiffAt_const (c := (0 : ℝ)))
       ((continuous_id.sub continuous_const).mul
         (continuous_antiderivFrom uStar hq0_cont)).aestronglyMeasurable
       ((continuous_id.sub continuous_const).mul
         (continuous_antiderivFrom uStar hq1_cont)).aestronglyMeasurable aestronglyMeasurable_const
       (hsub_poly.mul (isPolyBoundedOnIoi_antiderivFrom uStar hq0_cont hq0_poly))
       (hsub_poly.mul (isPolyBoundedOnIoi_antiderivFrom uStar hq1_cont hq1_poly))
-      (IsPolyBoundedOnIoi.const 0 uStar) (by simp [ϕ₀]) hϕ₀_2 (by simp [ϕ₁])).const_mul_left
-      (gp / 2)
+      (IsPolyBoundedOnIoi.const 0 uStar)
+      (by change (uStar - uStar) * Q0 uStar = 0; rw [sub_self, zero_mul]) hϕ₀_2
+      (by change (uStar - uStar) * Q1 uStar = 0; rw [sub_self, zero_mul])).const_mul_left (gp / 2)
+    let R : ℝ → ℝ → ℝ := fun ε u ↦ q ε u - (q0 u + ε * q1 u)
+    let F : ℝ → ℝ → ℝ := fun ε u ↦ (u - uStar) * ∫ t in uStar..u, R ε t
+    have hR_cont : ∀ᶠ ε in 𝓝[>] (0 : ℝ), Continuous (R ε) :=
+      hq_cont.mono fun ε hε ↦ hε.sub (hq0_cont.add (hq1_cont.const_mul ε))
+    have hF_meas : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
+        AEStronglyMeasurable (F ε) (volume.restrict (Ioi (0 : ℝ))) :=
+      hR_cont.mono fun ε hε ↦
+        ((continuous_id.sub continuous_const).mul
+          (continuous_antiderivFrom uStar hε)).aestronglyMeasurable
+    have hF_bd : ∃ C ≥ 0, ∃ N : ℕ, ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ u > 0,
+        |F ε u| ≤ C * ε ^ (2 : ℝ) * |u - uStar| ^ 2 * (1 + |u - uStar| ^ N) := by
+      obtain ⟨C, hC, N, hbd⟩ := intervalIntegral_abs_le_sub_mul huStar hR_cont hq_rem
+      refine ⟨C, hC, N, hbd.mono fun ε hε u hu ↦ ?_⟩
+      rw [show F ε u = (u - uStar) * ∫ t in uStar..u, R ε t from rfl, abs_mul, rpow_two]
+      have h1 := mul_le_mul_of_nonneg_left (hε u hu) (abs_nonneg (u - uStar))
+      simp only [rpow_two] at h1
+      exact h1.trans_eq (by rw [sq]; ring)
+    have hT2_rem := (isBigO_id_rpow_neg_five_halves_sq_sub_mul_gaussKernel hlam hF_meas
+      hF_bd).const_mul_left (gp / 2)
     have hs5 : Real.sqrt (2 * Real.pi / lam ^ 5) = Real.sqrt (2 * Real.pi / lam ^ 3) / lam := by
       rw [show 2 * Real.pi / lam ^ 5 = (2 * Real.pi / lam ^ 3) / lam ^ 2 by field_simp [hlam.ne'],
         Real.sqrt_div (by positivity), Real.sqrt_sq hlam.le]
     have hs8 : Real.sqrt (8 * Real.pi / lam ^ 3) = 2 * Real.sqrt (2 * Real.pi / lam ^ 3) := by
       rw [show 8 * Real.pi / lam ^ 3 = (2 : ℝ) ^ 2 * (2 * Real.pi / lam ^ 3) by ring,
         Real.sqrt_mul (by positivity), Real.sqrt_sq zero_le_two]
-    refine hlap.congr' ?_ EventuallyEq.rfl
-    filter_upwards [self_mem_nhdsWithin] with ε _
-    have hint_eq : (∫ u in Ioi (0 : ℝ),
-        (ϕ₀ u + ε * ϕ₁ u + ε ^ 2 * 0) * gaussKernel lam uStar ε u) = ∫ u in Ioi (0 : ℝ),
-          ((u - uStar) * antiderivFrom uStar (qFam ε) u) * gaussKernel lam uStar ε u :=
-      setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ by
-        dsimp only [ϕ₀, ϕ₁, Q0, Q1, qFam]
-        rw [antiderivFrom_add uStar hq0_cont (hq1_cont.const_mul ε), antiderivFrom_const_mul]; ring
+    refine (hlap.add hT2_rem).congr' ?_ EventuallyEq.rfl
+    filter_upwards [self_mem_nhdsWithin, hq_cont, hq_poly] with ε (hε : 0 < ε) hqc hqp
+    have hi01 : IntegrableOn
+        (fun u ↦ (ϕ₀ u + ε * ϕ₁ u + ε ^ 2 * 0) * gaussKernel lam uStar ε u) (Ioi (0 : ℝ)) :=
+      integrableOn_mul_gaussKernel_Ioi hlam hε
+        ((((continuous_id.sub continuous_const).mul
+            (continuous_antiderivFrom uStar hq0_cont)).aestronglyMeasurable.add
+          (((continuous_id.sub continuous_const).mul
+            (continuous_antiderivFrom uStar hq1_cont)).aestronglyMeasurable.const_mul ε)).add
+          (aestronglyMeasurable_const.const_mul (ε ^ 2)))
+        (((hsub_poly.mul (isPolyBoundedOnIoi_antiderivFrom uStar hq0_cont hq0_poly)).add
+          ((hsub_poly.mul (isPolyBoundedOnIoi_antiderivFrom uStar hq1_cont hq1_poly)).const_mul
+            ε)).add ((IsPolyBoundedOnIoi.const 0 uStar).const_mul (ε ^ 2)))
+    have hiF : IntegrableOn (fun u ↦ F ε u * gaussKernel lam uStar ε u) (Ioi (0 : ℝ)) := by
+      have hRc := hqc.sub (hq0_cont.add (hq1_cont.const_mul ε))
+      have hRp := (hqp.sub (hq0_poly.add (hq1_poly.const_mul ε)))
+      exact integrableOn_mul_gaussKernel_Ioi hlam hε
+        ((continuous_id.sub continuous_const).mul
+          (continuous_antiderivFrom uStar hRc)).aestronglyMeasurable
+        (hsub_poly.mul (isPolyBoundedOnIoi_antiderivFrom uStar hRc hRp))
+    have hT2_split : T2 ε = (gp / 2) * (ε ^ (-(5 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ),
+          (ϕ₀ u + ε * ϕ₁ u + ε ^ 2 * 0) * gaussKernel lam uStar ε u) +
+        (gp / 2) * (ε ^ (-(5 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ),
+          F ε u * gaussKernel lam uStar ε u) := by
+      dsimp only [T2]
+      rw [← mul_add, ← mul_add, ← integral_add hi01 hiF]
+      congr 2; refine setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ ?_
+      have hiq := hqc.intervalIntegrable (μ := volume) uStar u
+      have hi0 := hq0_cont.intervalIntegrable (μ := volume) uStar u
+      have hi1 := hq1_cont.intervalIntegrable (μ := volume) uStar u
+      have hQR : antiderivFrom uStar (q ε) u =
+          Q0 u + ε * Q1 u + ∫ t in uStar..u, R ε t := by
+        simp only [antiderivFrom_def, Q0, Q1, R]
+        rw [intervalIntegral.integral_sub hiq (hi0.add (hi1.const_mul ε)),
+          intervalIntegral.integral_add hi0 (hi1.const_mul ε),
+          intervalIntegral.integral_const_mul]; ring
+      dsimp only [ϕ₀, ϕ₁, F]; rw [hQR]; ring
     change (gp / 2) * ((ε ^ (-(5 / 2 : ℝ)) *
         ∫ u in Ioi (0 : ℝ), (ϕ₀ u + ε * ϕ₁ u + ε ^ 2 * 0) * gaussKernel lam uStar ε u) -
       (Real.sqrt (2 * Real.pi / lam ^ 5) * (iteratedDeriv 4 ϕ₀ uStar / 8) +
         Real.sqrt (2 * Real.pi / lam ^ 3) * (iteratedDeriv 2 ϕ₁ uStar / 2) +
-        Real.sqrt (2 * Real.pi / lam) * 0)) = T2 ε - _
-    dsimp only [T2]; rw [hint_eq, hϕ₀_4, hϕ₁_2, hs5, hs8]; field_simp [hlam.ne']; ring
+        Real.sqrt (2 * Real.pi / lam) * 0)) +
+      (gp / 2) * (ε ^ (-(5 / 2 : ℝ)) * ∫ u in Ioi (0 : ℝ), F ε u * gaussKernel lam uStar ε u) =
+      T2 ε - _
+    rw [hT2_split, hϕ₀_4, hϕ₁_2, hs5, hs8]; field_simp [hlam.ne']; ring
   have hlin_ev : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
       4 * (lam * beta - alpha0 * gp * (lam * M ε)) * c20 ε =
         4 * lam * alpha0 * ((gpp / 4) * M ε + T2 ε + EQ ε) := by
-    filter_upwards [self_mem_nhdsWithin, hc20_eq] with ε (hε : 0 < ε) hc
-    let rBarε := exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (qFam ε)
-    let η20ε := wkbjEta20 rhoStar lam uStar ε gp gpp (c20 ε) rBarε (qFam ε)
-    have hqε_cont : Continuous (qFam ε) := hq0_cont.add (hq1_cont.const_mul ε)
-    have hqε_poly : IsPolyBoundedOnIoi (qFam ε) uStar := hq0_poly.add (hq1_poly.const_mul ε)
+    filter_upwards [self_mem_nhdsWithin, hc20_eq, hq_cont, hq_poly] with
+      ε (hε : 0 < ε) hc hqε_cont hqε_poly
+    let rBarε := exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (q ε)
+    let η20ε := wkbjEta20 rhoStar lam uStar ε gp gpp (c20 ε) rBarε (q ε)
     have hη_int := integrableOn_wkbjEta20_Ioi rhoStar gp gpp (c20 ε) rBarε hlam hε hqε_cont hqε_poly
     have hsub_int : IntegrableOn (fun u ↦ (u - uStar) * η20ε u) (Ioi (0 : ℝ)) :=
       integrableOn_mul_wkbjEta20_Ioi rhoStar gp gpp (c20 ε) rBarε hlam hε
@@ -1217,7 +1323,7 @@ theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoSta
       simpa only [pow_one] using (integrable_sub_pow_gaussKernel hlam hε uStar 1).integrableOn
     have hi2 := (integrable_sub_pow_gaussKernel hlam hε uStar 2).integrableOn (s := Ioi (0 : ℝ))
     have hiQ : IntegrableOn
-        (fun u ↦ ((u - uStar) * antiderivFrom uStar (qFam ε) u) * gaussKernel lam uStar ε u)
+        (fun u ↦ ((u - uStar) * antiderivFrom uStar (q ε) u) * gaussKernel lam uStar ε u)
         (Ioi (0 : ℝ)) :=
       integrableOn_mul_gaussKernel_Ioi hlam hε ((continuous_id.sub continuous_const).mul
         (continuous_antiderivFrom uStar hqε_cont)).aestronglyMeasurable
@@ -1225,7 +1331,7 @@ theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoSta
     let a1 := (c20 ε * gp + gpp / 4) * rhoStar * Real.sqrt (lam / (2 * Real.pi * ε ^ 3))
     let a2 := ε ^ (-(5 / 2 : ℝ)) * (gp / 2); let a3 := rBarε * Real.sqrt (lam / (2 * Real.pi * ε))
     have hi23 : IntegrableOn
-        (fun u ↦ a2 * (((u - uStar) * antiderivFrom uStar (qFam ε) u) * gaussKernel lam uStar ε u) +
+        (fun u ↦ a2 * (((u - uStar) * antiderivFrom uStar (q ε) u) * gaussKernel lam uStar ε u) +
           a3 * ((u - uStar) * gaussKernel lam uStar ε u)) (Ioi (0 : ℝ)) :=
       IntegrableOn.congr_fun ((hiQ.const_mul a2).add (hi1.const_mul a3))
         (fun _ _ ↦ rfl) measurableSet_Ioi
@@ -1233,7 +1339,7 @@ theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoSta
         a1 * J2 ε + T2 ε + a3 * J1 ε := by
       rw [setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ show
           (u - uStar) * η20ε u = a1 * ((u - uStar) ^ 2 * gaussKernel lam uStar ε u) +
-            (a2 * (((u - uStar) * antiderivFrom uStar (qFam ε) u) * gaussKernel lam uStar ε u) +
+            (a2 * (((u - uStar) * antiderivFrom uStar (q ε) u) * gaussKernel lam uStar ε u) +
               a3 * ((u - uStar) * gaussKernel lam uStar ε u)) by
           dsimp only [η20ε, a1, a2, a3]; rw [wkbjEta20_def, eta20Amp_def]; ring,
         integral_add (hi2.const_mul a1) hi23, integral_add (hiQ.const_mul a2) (hi1.const_mul a3),
@@ -1280,5 +1386,30 @@ theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoSta
   change (D_c ε)⁻¹ * ((N_c ε - D0 * cLead) - cLead * (D_c ε - D0)) = c20 ε - cLead
   have hc_val : D_c ε * c20 ε = N_c ε := hlin
   rw [← hc_val]; field_simp [hDc_pos.ne']; ring
+
+/-- Rigorous $\mathcal{O}(\varepsilon)$ Jet-Laplace asymptotic expansion of $c_{20}(\varepsilon)$
+solving $\beta c_{20}(\varepsilon) = \alpha_0 \int_0^\infty u \eta_{20}(u)\,\mathrm{d}u$ with
+zero-mass constant $\bar{r} = \mathrm{exactRBar}$. -/
+theorem c20_laplace_isBigO {D0Jet : ℕ → ℝ} {k lam uStar beta alpha0 rhoStar gp gpp : ℝ}
+    {q0 q1 c20 : ℝ → ℝ}
+    (hlam : 0 < lam) (huStar : 0 < uStar) (halpha0 : 0 < alpha0)
+    (hrho : 0 < rhoStar) (hgp : gp < lam * beta / (alpha0 * rhoStar))
+    (hq0_cont : Continuous q0) (hq1_cont : Continuous q1)
+    (hq0_poly : IsPolyBoundedOnIoi q0 uStar) (hq1_poly : IsPolyBoundedOnIoi q1 uStar)
+    (hq0_cd : ContDiffAt ℝ 5 q0 uStar) (hq1_cd : ContDiffAt ℝ 3 q1 uStar)
+    (hq0_0 : q0 uStar = 0)
+    (hq0_2 : iteratedDeriv 2 q0 uStar = 2 * qCoeff D0Jet k lam rhoStar gp 0 2)
+    (hq1_0 : q1 uStar = qCoeff D0Jet k lam rhoStar gp 1 0)
+    (hc20_eq : ∀ᶠ ε in 𝓝[>] (0 : ℝ), beta * c20 ε =
+      alpha0 * ∫ u in Ioi (0 : ℝ), u *
+        wkbjEta20 rhoStar lam uStar ε gp gpp (c20 ε)
+          (exactRBar rhoStar lam uStar ε gp gpp (c20 ε) (fun u' ↦ q0 u' + ε * q1 u'))
+          (fun u' ↦ q0 u' + ε * q1 u') u) :
+    (fun ε ↦ c20 ε - c20Lead D0Jet k lam beta alpha0 rhoStar gp gpp) =O[𝓝[>] (0 : ℝ)] id :=
+  c20_laplace_family_isBigO (q := fun ε u' ↦ q0 u' + ε * q1 u') hlam huStar halpha0 hrho hgp
+    (Eventually.of_forall fun ε ↦ hq0_cont.add (hq1_cont.const_mul ε))
+    hq0_cont hq1_cont hq0_poly hq1_poly hq0_cd hq1_cd
+    (by simpa only [sub_self] using IsPolyBoundedOrderOnIoi.zero uStar 2)
+    hq0_0 hq0_2 hq1_0 hc20_eq
 
 end Papers.arxiv_2510_20781

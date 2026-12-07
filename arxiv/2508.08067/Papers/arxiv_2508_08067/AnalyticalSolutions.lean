@@ -74,14 +74,14 @@ standard axioms:
 `paper.tex`:
 * Section 4:
   `bagleyTorvikOp`, `bagleyTorvikVarOp`, `BagleyTorvikBVP`, `BagleyTorvikVarBVP`, `BagleyTorvikIVP`.
-* Section 6.2: `\label{example_BVP_1}` (`bvpExample1`, `ivpUnitLinear`),
-  `\label{example_BVP_2}` (`bvpExample2`, `bvpExample2Poly`), `\label{example_BVP_3}`
-  (`bvpExample3`, `bvpExample3Poly`), `\label{example_BVP_5}` (`bvpExample5`, `bvpExample5Poly`),
-  `\label{example_BVP_4}` (`bvpExample4`, `bvpExample4Sol`), `\label{example_BVP_6}` (`bvpExample6`,
+* Section 6.2: Example 4 (`bvpExample1`, `ivpUnitLinear`),
+  Example 5 (`bvpExample2`, `bvpExample2Poly`), Example 6
+  (`bvpExample3`, `bvpExample3Poly`), Example 7 (`bvpExample5`, `bvpExample5Poly`),
+  Example 8 (`bvpExample4`, `bvpExample4Sol`), Example 9 (`bvpExample6`,
   `bvpExample6Sol`, `bvpExample6Literal`, `not_bvpExample6Literal_isSolution`).
-* Section 6.3: `\label{example_IVP1}` (`ivpExample1Sol`, `ivpExample1Repaired`,
-  `ivpExample1Literal`, `ivpExample1Literal_op_ne`), `\label{example_IVP2}` (`dawsonReal`,
-  `dawsonImag`, `dawsonImag_div_I_sqrt_pi`, `ivpExample2`), `\label{Example_IVP3}` (`paperFresnelS`,
+* Section 6.3: Example 10 (`ivpExample1Sol`, `ivpExample1Repaired`,
+  `ivpExample1Literal`, `ivpExample1Literal_op_ne`), Example 11 (`dawsonReal`,
+  `dawsonImag`, `dawsonImag_div_I_sqrt_pi`, `ivpExample2`), Example 12 (`paperFresnelS`,
   `paperFresnelC`, `ivpExample3Normalized`, `ivpExample3Repaired`, `ivpExample3Literal`,
   `ivpExample3Literal_op_ne_at_one_half`).
 
@@ -98,7 +98,7 @@ standard axioms:
   `ivpExample3Repaired_isSolution`.
 -/
 
-@[expose] public section
+public section
 
 open Set
 open scoped Polynomial Topology
@@ -109,7 +109,7 @@ namespace Papers.arxiv_2508_08067
 
 /-- Constant-coefficient continuous Bagley–Torvik differential operator
 $\rho y''(x) + \lambda ({}^C D_{0^+}^{m, \alpha} y)(x) + \sigma y(x)$. -/
-noncomputable def bagleyTorvikOp (ρ lam σ : ℝ) (m : ℕ) (α : ℝ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
+@[expose] noncomputable def bagleyTorvikOp (ρ lam σ : ℝ) (m : ℕ) (α : ℝ) (y : ℝ → ℝ) (x : ℝ) : ℝ :=
   ρ * iteratedDeriv 2 y x + lam * MeasureTheory.caputoDerivOrder m α 0 y x + σ * y x
 
 /-- Definitional unfolding of `bagleyTorvikOp`. -/
@@ -119,7 +119,7 @@ theorem bagleyTorvikOp_def (ρ lam σ : ℝ) (m : ℕ) (α : ℝ) (y : ℝ → �
 
 /-- Variable-coefficient continuous Bagley–Torvik differential operator
 $\rho y''(x) + \lambda ({}^C D_{0^+}^{m, \alpha} y)(x) + \sigma(x) y(x)$. -/
-noncomputable def bagleyTorvikVarOp (ρ lam : ℝ) (σ : ℝ → ℝ) (m : ℕ) (α : ℝ)
+@[expose] noncomputable def bagleyTorvikVarOp (ρ lam : ℝ) (σ : ℝ → ℝ) (m : ℕ) (α : ℝ)
     (y : ℝ → ℝ) (x : ℝ) : ℝ :=
   ρ * iteratedDeriv 2 y x + lam * MeasureTheory.caputoDerivOrder m α 0 y x + σ x * y x
 
@@ -146,7 +146,7 @@ values $y(0) = \gamma_1$ and $y(T) = \gamma_2$. -/
   h : ℝ → ℝ
 
 /-- Solution predicate for a constant-coefficient Bagley–Torvik BVP on $(0, T)$. -/
-def BagleyTorvikBVP.IsSolution (P : BagleyTorvikBVP) (y : ℝ → ℝ) : Prop :=
+@[expose] def BagleyTorvikBVP.IsSolution (P : BagleyTorvikBVP) (y : ℝ → ℝ) : Prop :=
   (∀ x ∈ Ioo 0 P.T, bagleyTorvikOp P.ρ P.lam P.σ P.m P.α y x = P.h x) ∧ y 0 = P.γ₁ ∧ y P.T = P.γ₂
 
 /-- Definitional unfolding of `BagleyTorvikBVP.IsSolution`. -/
@@ -176,7 +176,7 @@ Dirichlet boundary values $y(0) = \gamma_1$ and $y(T) = \gamma_2$. -/
   h : ℝ → ℝ
 
 /-- Solution predicate for a variable-coefficient Bagley–Torvik BVP on $(0, T)$. -/
-def BagleyTorvikVarBVP.IsSolution (P : BagleyTorvikVarBVP) (y : ℝ → ℝ) : Prop :=
+@[expose] def BagleyTorvikVarBVP.IsSolution (P : BagleyTorvikVarBVP) (y : ℝ → ℝ) : Prop :=
   (∀ x ∈ Ioo 0 P.T, bagleyTorvikVarOp P.ρ P.lam P.σ P.m P.α y x = P.h x) ∧
     y 0 = P.γ₁ ∧ y P.T = P.γ₂
 
@@ -203,7 +203,7 @@ $y(0) = \gamma_1$ and $y'(0) = \gamma_2$. -/
   h : ℝ → ℝ
 
 /-- Solution predicate for a Bagley–Torvik IVP on $(0, T]$. -/
-def BagleyTorvikIVP.IsSolution (P : BagleyTorvikIVP) (y : ℝ → ℝ) : Prop :=
+@[expose] def BagleyTorvikIVP.IsSolution (P : BagleyTorvikIVP) (y : ℝ → ℝ) : Prop :=
   (∀ x ∈ Ioc 0 P.T, bagleyTorvikOp P.ρ P.lam P.σ P.m P.α y x = P.h x) ∧
     y 0 = P.γ₁ ∧ deriv y 0 = P.γ₂
 
@@ -629,7 +629,7 @@ private lemma bagleyTorvikOp_one_add_X (x : ℝ) :
 
 /-- First constant-coefficient Bagley–Torvik BVP benchmark:
 $y'' + D^{3/2} y + y = 1 + x$ on $(0, 1)$ with $y(0) = 1, y(1) = 2$. -/
-noncomputable def bvpExample1 : BagleyTorvikBVP :=
+@[expose] noncomputable def bvpExample1 : BagleyTorvikBVP :=
   { ρ := 1, lam := 1, σ := 1, T := 1, γ₁ := 1, γ₂ := 2, m := 2, α := 3 / 2, h := fun x ↦ 1 + x }
 
 /-- The affine polynomial $1 + X$ solves `bvpExample1`. -/
@@ -650,7 +650,7 @@ theorem bvpExample1_existsUnique_poly :
 
 /-- Companion constant-coefficient Bagley–Torvik IVP on $(0, 1]$ with $y'' + D^{3/2} y + y = 1 + x$
 and $y(0) = 1, y'(0) = 1$. -/
-noncomputable def ivpUnitLinear : BagleyTorvikIVP :=
+@[expose] noncomputable def ivpUnitLinear : BagleyTorvikIVP :=
   { ρ := 1, lam := 1, σ := 1, T := 1, γ₁ := 1, γ₂ := 1, m := 2, α := 3 / 2, h := fun x ↦ 1 + x }
 
 /-- The affine polynomial $1 + X$ solves `ivpUnitLinear`. -/
@@ -673,7 +673,7 @@ theorem ivpUnitLinear_existsUnique_poly :
 
 /-- Second constant-coefficient Bagley–Torvik BVP benchmark:
 $y'' + \frac{8}{17} D^{3/2} y + \frac{13}{51} y = h(x)$ on $(0, 1)$ with $y(0) = y(1) = 0$. -/
-noncomputable def bvpExample2 : BagleyTorvikBVP where
+@[expose] noncomputable def bvpExample2 : BagleyTorvikBVP where
   ρ := 1; lam := 8 / 17; σ := 13 / 51; T := 1; γ₁ := 0; γ₂ := 0; m := 2; α := 3 / 2
   h x := (1 / (89250 * Real.sqrt Real.pi)) *
     (96 * Real.sqrt x * (-2373 + 10640 * x - 16240 * x ^ 2 + 8000 * x ^ 3) +
@@ -682,7 +682,7 @@ noncomputable def bvpExample2 : BagleyTorvikBVP where
 
 /-- Exact degree-$5$ polynomial solution of `bvpExample2`:
 $\frac{27}{125} X - \frac{339}{250} X^2 + \frac{76}{25} X^3 - \frac{29}{10} X^4 + X^5$. -/
-noncomputable def bvpExample2Poly : ℝ[X] :=
+@[expose] noncomputable def bvpExample2Poly : ℝ[X] :=
   Polynomial.C (27 / 125) * Polynomial.X - Polynomial.C (339 / 250) * Polynomial.X ^ 2 +
     Polynomial.C (76 / 25) * Polynomial.X ^ 3 - Polynomial.C (29 / 10) * Polynomial.X ^ 4 +
     Polynomial.X ^ 5
@@ -732,12 +732,12 @@ theorem bvpExample2_existsUnique_poly : ∃! P : ℝ[X], bvpExample2.IsSolution 
 
 /-- Third constant-coefficient Bagley–Torvik BVP benchmark:
 $D^{3/2} y + y = \frac{2 x^{1/2}}{\Gamma(3/2)} + x^2 - x$ on $(0, 1)$ with $y(0) = y(1) = 0$. -/
-noncomputable def bvpExample3 : BagleyTorvikBVP where
+@[expose] noncomputable def bvpExample3 : BagleyTorvikBVP where
   ρ := 0; lam := 1; σ := 1; T := 1; γ₁ := 0; γ₂ := 0; m := 2; α := 3 / 2
   h x := 2 * x ^ (1 / 2 : ℝ) / Real.Gamma (3 / 2) + x ^ 2 - x
 
 /-- Exact quadratic polynomial solution $X^2 - X$ of `bvpExample3`. -/
-noncomputable def bvpExample3Poly : ℝ[X] := Polynomial.X ^ 2 - Polynomial.X
+@[expose] noncomputable def bvpExample3Poly : ℝ[X] := Polynomial.X ^ 2 - Polynomial.X
 
 /-- `bvpExample3Poly` solves `bvpExample3`. -/
 theorem bvpExample3_isSolution : bvpExample3.IsSolution (fun x ↦ bvpExample3Poly.eval x) := by
@@ -762,7 +762,7 @@ theorem bvpExample3_existsUnique_poly : ∃! P : ℝ[X], bvpExample3.IsSolution 
 
 /-- Polynomial Bagley–Torvik BVP benchmark with transcendental zeroth-order coefficient
 $\sigma = e^{-3\pi}/\sqrt{\pi}$ on $(0, 1)$ and boundary conditions $y(0) = 0, y(1) = -1/40$. -/
-noncomputable def bvpExample5 : BagleyTorvikBVP where
+@[expose] noncomputable def bvpExample5 : BagleyTorvikBVP where
   ρ := 0; lam := 1; σ := Real.exp (-3 * Real.pi) / Real.sqrt Real.pi
   T := 1; γ₁ := 0; γ₂ := -1 / 40; m := 2; α := 3 / 2
   h x := (Real.exp (-3 * Real.pi) / (40 * Real.sqrt Real.pi)) * x ^ 2 * (40 * x ^ 3 - 74 * x + 33) +
@@ -770,7 +770,7 @@ noncomputable def bvpExample5 : BagleyTorvikBVP where
 
 /-- Exact degree-$5$ polynomial solution $(X^3 - \frac{37}{20} X + \frac{33}{40}) X^2$ of
 `bvpExample5`. -/
-noncomputable def bvpExample5Poly : ℝ[X] :=
+@[expose] noncomputable def bvpExample5Poly : ℝ[X] :=
   (Polynomial.X ^ 3 - Polynomial.C (37 / 20) * Polynomial.X + Polynomial.C (33 / 40)) *
     Polynomial.X ^ 2
 
@@ -809,13 +809,13 @@ theorem bvpExample5_existsUnique_poly : ∃! P : ℝ[X], bvpExample5.IsSolution 
 $D^\alpha y + \frac{3}{57} y = (\alpha + 1) x +
 \frac{3}{57} \frac{x^{\alpha + 1}}{\Gamma(\alpha + 1)}$ on $(0, 1)$ with $y(0) = 0$ and
 $y(1) = \frac{1}{\Gamma(\alpha + 1)}$. -/
-noncomputable def bvpExample4 (α : ℝ) : BagleyTorvikBVP where
+@[expose] noncomputable def bvpExample4 (α : ℝ) : BagleyTorvikBVP where
   ρ := 0; lam := 1; σ := 3 / 57; T := 1; γ₁ := 0; γ₂ := 1 / Real.Gamma (α + 1); m := 2; α := α
   h x := (α + 1) * x + (3 / 57) * (x ^ (α + 1) / Real.Gamma (α + 1))
 
 /-- Exact non-polynomial solution $y(x) = \frac{x^{\alpha + 1}}{\Gamma(\alpha + 1)}$ of
 `bvpExample4 α`. -/
-noncomputable def bvpExample4Sol (α x : ℝ) : ℝ := x ^ (α + 1) / Real.Gamma (α + 1)
+@[expose] noncomputable def bvpExample4Sol (α x : ℝ) : ℝ := x ^ (α + 1) / Real.Gamma (α + 1)
 
 /-- For $1 < \alpha < 2$, `bvpExample4Sol α` solves `bvpExample4 α`. -/
 theorem bvpExample4_isSolution {α : ℝ} (hα₁ : 1 < α) (hα₂ : α < 2) :
@@ -946,7 +946,7 @@ theorem caputoDerivOrder_two_three_halves_inv_one_add_sq {x : ℝ} (hx : 0 < x) 
 
 /-- Variable-coefficient Bagley–Torvik BVP benchmark on $(0, 1)$ with exact solution
 $y(x) = (1 + x)^{-2}$ and repaired left boundary value $y(0) = 1$. -/
-noncomputable def bvpExample6 : BagleyTorvikVarBVP where
+@[expose] noncomputable def bvpExample6 : BagleyTorvikVarBVP where
   ρ := 0; lam := 1; σ x := -(1 - x) / (1 + x) ^ 2; T := 1; γ₁ := 1; γ₂ := 1 / 4; m := 2; α := 3 / 2
   h x := (x - 1) / (1 + x) ^ 4 +
     (Real.sqrt x * Real.sqrt (1 + x) * (33 + 26 * x + 8 * x ^ 2) +
@@ -954,7 +954,7 @@ noncomputable def bvpExample6 : BagleyTorvikVarBVP where
       (4 * Real.sqrt Real.pi * (1 + x) ^ (7 / 2 : ℝ))
 
 /-- Exact rational solution $y(x) = (1 + x)^{-2}$ of `bvpExample6`. -/
-noncomputable def bvpExample6Sol (x : ℝ) : ℝ := 1 / (1 + x) ^ 2
+@[expose] noncomputable def bvpExample6Sol (x : ℝ) : ℝ := 1 / (1 + x) ^ 2
 
 /-- `bvpExample6Sol` solves `bvpExample6`. -/
 theorem bvpExample6_isSolution : bvpExample6.IsSolution bvpExample6Sol := by
@@ -969,7 +969,7 @@ theorem bvpExample6_isSolution : bvpExample6.IsSolution bvpExample6Sol := by
     (Real.rpow_pos_of_pos (by linarith [hx.1] : 0 < 1 + x) (7 / 2 : ℝ)).ne']; ring
 
 /-- Literal variable-coefficient BVP with the printed left boundary condition $y(0) = 0$. -/
-noncomputable def bvpExample6Literal : BagleyTorvikVarBVP := { bvpExample6 with γ₁ := 0 }
+@[expose] noncomputable def bvpExample6Literal : BagleyTorvikVarBVP := { bvpExample6 with γ₁ := 0 }
 
 /-- Discrepancy witness for `bvpExample6Literal`: $(1 + x)^{-2}$ evaluates to $1 \ne 0$ at $x = 0$,
 so `bvpExample6Sol` does not solve `bvpExample6Literal`. -/
@@ -1007,7 +1007,7 @@ theorem caputoDerivOrder_two_three_halves_ivpExample1Sol {x : ℝ} (hx : 0 < x) 
 
 /-- Repaired first IVP benchmark on $(0, 1]$ with exact forcing term
 $\frac{1}{200} x^{5/2} + \frac{3\sqrt{\pi}}{160} x + \frac{15}{4}\sqrt{x}$. -/
-noncomputable def ivpExample1Repaired : BagleyTorvikIVP where
+@[expose] noncomputable def ivpExample1Repaired : BagleyTorvikIVP where
   ρ := 1; lam := 1 / 100; σ := 1 / 200; T := 1; γ₁ := 0; γ₂ := 0; m := 2; α := 3 / 2
   h x := (1 / 200) * x ^ (5 / 2 : ℝ) + (3 * Real.sqrt Real.pi / 160) * x + (15 / 4) * Real.sqrt x
 
@@ -1030,7 +1030,7 @@ theorem ivpExample1Repaired_isSolution : ivpExample1Repaired.IsSolution ivpExamp
     simp [ivpExample1Repaired]
 
 /-- Literal first IVP benchmark with the printed coefficient $\frac{3}{40\sqrt{\pi}} x$. -/
-noncomputable def ivpExample1Literal : BagleyTorvikIVP where
+@[expose] noncomputable def ivpExample1Literal : BagleyTorvikIVP where
   ρ := 1; lam := 1 / 100; σ := 1 / 200; T := 1; γ₁ := 0; γ₂ := 0; m := 2; α := 3 / 2
   h x := (1 / 200) * x ^ (5 / 2 : ℝ) + (3 / (40 * Real.sqrt Real.pi)) * x + (15 / 4) * Real.sqrt x
 
@@ -1054,7 +1054,8 @@ theorem not_ivpExample1Literal_isSolution : ¬ ivpExample1Literal.IsSolution ivp
   fun h ↦ ivpExample1Literal_op_ne ⟨by norm_num, le_rfl⟩ (h.1 1 ⟨by norm_num, le_rfl⟩)
 
 /-- Real Dawson function $D(x) = e^{-x^2} \int_0^x e^{t^2}\,\mathrm{d}t$. -/
-noncomputable def dawsonReal (x : ℝ) : ℝ := Real.exp (-x ^ 2) * ∫ t in (0 : ℝ)..x, Real.exp (t ^ 2)
+@[expose] noncomputable def dawsonReal (x : ℝ) : ℝ :=
+  Real.exp (-x ^ 2) * ∫ t in (0 : ℝ)..x, Real.exp (t ^ 2)
 
 /-- Definitional unfolding of `dawsonReal`. -/
 theorem dawsonReal_def (x : ℝ) :
@@ -1062,7 +1063,7 @@ theorem dawsonReal_def (x : ℝ) :
 
 /-- Complex Dawson evaluation along the positive imaginary axis $z = \mathrm{i} u$ ($u \ge 0$):
 $D(\mathrm{i} u) = e^{-(\mathrm{i} u)^2} \mathrm{i} \int_0^u e^{-s^2}\,\mathrm{d}s$. -/
-noncomputable def dawsonImag (u : ℝ) : ℂ :=
+@[expose] noncomputable def dawsonImag (u : ℝ) : ℂ :=
   Complex.exp (-(Complex.I * (u : ℂ)) ^ 2) * Complex.I * ↑(∫ s in (0 : ℝ)..u, Real.exp (-s ^ 2))
 
 /-- Definitional unfolding of `dawsonImag`. -/
@@ -1122,7 +1123,7 @@ theorem caputoDerivOrder_two_three_halves_exp {x : ℝ} (hx : 0 < x) :
 $y'' + \frac{1}{2} D^{3/2} y + \frac{1}{2} y =
 \frac{3}{2} e^x + \frac{e^x}{\sqrt{\pi}} \int_0^{\sqrt{x}} e^{-s^2}\,\mathrm{d}s$
 with $y(0) = 1, y'(0) = 1$. -/
-noncomputable def ivpExample2 : BagleyTorvikIVP where
+@[expose] noncomputable def ivpExample2 : BagleyTorvikIVP where
   ρ := 1; lam := 1 / 2; σ := 1 / 2; T := 1; γ₁ := 1; γ₂ := 1; m := 2; α := 3 / 2
   h x := (3 / 2) * Real.exp x +
     (Real.exp x / Real.sqrt Real.pi) * ∫ s in (0 : ℝ)..Real.sqrt x, Real.exp (-s ^ 2)
@@ -1136,14 +1137,14 @@ theorem ivpExample2_isSolution_exp : ivpExample2.IsSolution Real.exp := by
 
 /-- Unnormalized Fresnel sine integral $S_{\mathrm{unnorm}}(x) = \int_0^x \sin(t^2)\,\mathrm{d}t$.
 -/
-noncomputable def paperFresnelS (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.sin (t ^ 2)
+@[expose] noncomputable def paperFresnelS (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.sin (t ^ 2)
 
 /-- Definitional unfolding of `paperFresnelS`. -/
 theorem paperFresnelS_def (x : ℝ) : paperFresnelS x = ∫ t in (0 : ℝ)..x, Real.sin (t ^ 2) := rfl
 
 /-- Unnormalized Fresnel cosine integral $C_{\mathrm{unnorm}}(x) = \int_0^x \cos(t^2)\,\mathrm{d}t$.
 -/
-noncomputable def paperFresnelC (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.cos (t ^ 2)
+@[expose] noncomputable def paperFresnelC (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, Real.cos (t ^ 2)
 
 /-- Definitional unfolding of `paperFresnelC`. -/
 theorem paperFresnelC_def (x : ℝ) : paperFresnelC x = ∫ t in (0 : ℝ)..x, Real.cos (t ^ 2) := rfl
@@ -1267,7 +1268,7 @@ theorem caputoDerivOrder_two_three_halves_sin_fresnel {ω x : ℝ} (hω : 0 ≤ 
 
 /-- Third IVP benchmark on $(0, 1]$ using the standard normalized Fresnel integrals `Real.fresnelS`
 and `Real.fresnelC`. -/
-noncomputable def ivpExample3Normalized (ω : ℝ) : BagleyTorvikIVP where
+@[expose] noncomputable def ivpExample3Normalized (ω : ℝ) : BagleyTorvikIVP where
   ρ := 1; lam := 1; σ := 1; T := 1; γ₁ := 0; γ₂ := ω; m := 2; α := 3 / 2
   h x := Real.sin (ω * x) - ω ^ 2 * Real.sin (ω * x) +
     Real.sqrt 2 * ω ^ (3 / 2 : ℝ) *
@@ -1276,7 +1277,7 @@ noncomputable def ivpExample3Normalized (ω : ℝ) : BagleyTorvikIVP where
 
 /-- Repaired third IVP benchmark on $(0, 1]$ using `paperFresnelS` and `paperFresnelC` with the
 consistent prefactor $\frac{2}{\sqrt{\pi}} \omega^{3/2}$ and argument $(\omega x)^{1/2}$. -/
-noncomputable def ivpExample3Repaired (ω : ℝ) : BagleyTorvikIVP where
+@[expose] noncomputable def ivpExample3Repaired (ω : ℝ) : BagleyTorvikIVP where
   ρ := 1; lam := 1; σ := 1; T := 1; γ₁ := 0; γ₂ := ω; m := 2; α := 3 / 2
   h x := Real.sin (ω * x) - ω ^ 2 * Real.sin (ω * x) +
     (2 / Real.sqrt Real.pi) * ω ^ (3 / 2 : ℝ) *
@@ -1305,7 +1306,7 @@ theorem ivpExample3Normalized_isSolution {ω : ℝ} (hω : 0 ≤ ω) :
 
 /-- Literal third IVP benchmark combining the normalized-Fresnel formula with the unnormalized
 integrals `paperFresnelS` and `paperFresnelC`. -/
-noncomputable def ivpExample3Literal (ω : ℝ) : BagleyTorvikIVP where
+@[expose] noncomputable def ivpExample3Literal (ω : ℝ) : BagleyTorvikIVP where
   ρ := 1; lam := 1; σ := 1; T := 1; γ₁ := 0; γ₂ := ω; m := 2; α := 3 / 2
   h x := Real.sin (ω * x) - ω ^ 2 * Real.sin (ω * x) +
     Real.sqrt 2 * ω ^ (3 / 2 : ℝ) *

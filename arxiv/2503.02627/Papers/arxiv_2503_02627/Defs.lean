@@ -39,16 +39,16 @@ statistics of independently perturbed lattices*, `arXiv:2503.02627v1`.
 - `Papers.arxiv_2503_02627.paperStableMeasure`: the symmetric $\alpha$-stable law on $\mathbb{R}$
   whose $2\pi$-characteristic function at scale $s$ is $k \mapsto e^{-|s k|^\alpha}$.
 - `Papers.arxiv_2503_02627.diagCumulant_eq_sum_card_parts`: equivalence between
-  `ProbabilityTheory.diagCumulant` and equation `\eqref{eq_kappa_m}` grouped by block count
+  `ProbabilityTheory.diagCumulant` and Eq. (4) grouped by block count
   $n \in \{1, \dots, m\}$.
 
 ## Source correspondence
 
 - `main.tex`:
-  - `\label{sec:summary}`, `\label{eq:def_phi}`:
+  - Section 1.2, Eq. (2):
     `nonStatLinearStat`, `statLinearStat`, `linearStat`, `nonStatLinearStat1D`,
     `statLinearStat1D`, `paperStableMeasure`, `perturbationCharFun1D_id_paperStableMeasure`.
-  - `\label{sec_notations}`, `\label{eq_kappa_m}`:
+  - Section 1.4, Eq. (4):
     `diagCumulant_eq_sum_card_parts`.
 -/
 
@@ -88,7 +88,7 @@ theorem statLinearStat_def {d : ℕ} {Ω : Type*}
     statLinearStat f ξ U r ω =
       ∑' x : Fin d → ℤ, f (r⁻¹ • (intLatticeVec x + U ω + ξ x ω)) := by rfl
 
-/-- Unified family $T_r^i$ ($i \in \{0, 1\}$ via `Fin 2`) from equation `\eqref{eq:Tr}`. -/
+/-- Unified family $T_r^i$ ($i \in \{0, 1\}$ via `Fin 2`) from Eq. (1). -/
 noncomputable def linearStat {d : ℕ} {Ω : Type*} (i : Fin 2)
     (f : 𝓢(EuclideanSpace ℝ (Fin d), ℝ))
     (ξ : (Fin d → ℤ) → Ω → EuclideanSpace ℝ (Fin d))
@@ -267,8 +267,8 @@ theorem perturbationCharFun1D_id_paperStableMeasure {α : ℝ} (hα : α ∈ Ioc
 
 /-! ### 3. Cumulant Partition Grouping (`n = 1..m` Blocks) -/
 
-/-- Equivalence between `ProbabilityTheory.diagCumulant m X P` and the paper's equation
-`\eqref{def_kappa}`–`\eqref{eq_kappa_m}` grouped by block count $n \in \{1, \dots, m\}$. -/
+/-- Equivalence between `ProbabilityTheory.diagCumulant m X P` and the paper's
+Eq. (3)–(4) grouped by block count $n \in \{1, \dots, m\}$. -/
 theorem diagCumulant_eq_sum_card_parts {Ω : Type*} [MeasurableSpace Ω] {m : ℕ} (hm : 1 ≤ m)
     (X : Ω → ℝ) (P : Measure Ω) :
     diagCumulant m X P =

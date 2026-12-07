@@ -1,5 +1,0 @@
-✔ [11396/11402] Built Papers.arxiv_2503_23206.KochenSpeckerGenExactOne (25s)
-Build completed successfully (11402 jobs).
-duplicate-declarations: checked 20 local modules and 8095 dependency modules; no duplicate declarations.
-axioms: audited 2468 declaration(s) in [Papers]; all within foundational axioms [propext, Classical.choice, Quot.sound] + 1 valid PaperLib megatheorem(s).
-axioms-used: ["propext","Classical.choice","Quot.sound","PaperLib.Computability.khotHuangKowz_clique_pow_isPromiseNPHard"]

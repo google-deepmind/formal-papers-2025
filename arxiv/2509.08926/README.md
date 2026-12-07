@@ -1,13 +1,15 @@
 # Similarity-based Outlier Detection for Noisy Object Re-Identification Using Beta Mixtures
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Waqar Ahmad, Evan Murphy, Vladimir A. Krylov
-- **Source**: [`arXiv:2509.08926v1`](https://arxiv.org/abs/2509.08926)
+- **Source**: [`arXiv:2509.08926v3`](https://arxiv.org/abs/2509.08926)
 
 ## Overview and Scope
 
 This directory contains a complete Lean 4 formalization of the mathematical definitions, lemmas,
 propositions, and theorems of *"Similarity-based Outlier Detection for Noisy Object
-Re-Identification Using Beta Mixtures"* (`arXiv:2509.08926v1`), verified in Lean under standard Lean
+Re-Identification Using Beta Mixtures"* (`arXiv:2509.08926v3`), verified in Lean under standard Lean
 axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 The formalization covers:
@@ -140,7 +142,7 @@ experimental tables, and future-work discussion, which contain no formal mathema
 
 - **Title**: *Similarity-based Outlier Detection for Noisy Object Re-Identification Using Beta Mixtures*
 - **Authors**: Waqar Ahmad, Evan Murphy, Vladimir A. Krylov
-- **Source**: [https://arxiv.org/abs/2509.08926](https://arxiv.org/abs/2509.08926) (formalized version: `arXiv:2509.08926v1`)
+- **Source**: [https://arxiv.org/abs/2509.08926](https://arxiv.org/abs/2509.08926) (formalized version: `arXiv:2509.08926v3`)
 - **Copyright**: Copyright © 2025 Waqar Ahmad, Evan Murphy, and Vladimir A. Krylov, retained under CC BY 4.0.
 - **License**: [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/) (full legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Disclaimer of Warranties**: The original work is provided "as-is" and "as-available" without warranties of any kind, as set forth in Section 5 of the [CC BY 4.0 Legal Code](https://creativecommons.org/licenses/by/4.0/legalcode).

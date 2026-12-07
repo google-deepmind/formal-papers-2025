@@ -28,7 +28,7 @@ import TauCeti.Analysis.Sobolev.Mollification.Lipschitz
 
 Smooth approximation infrastructure for the $L^1$ adjoint-method error estimates in
 Alessio Basti and Fabio Camilli, *"$L^p$ error estimates for numerical approximation of convex
-Hamilton–Jacobi equations"* (`arXiv:2512.24051v1`, Sections 4 and 5).
+Hamilton–Jacobi equations"* (`arXiv:2512.24051v2`, Sections 4 and 5).
 
 ## Main declarations
 
@@ -53,7 +53,7 @@ Hamilton–Jacobi equations"* (`arXiv:2512.24051v1`, Sections 4 and 5).
 
 ## Source correspondence
 
-- `error_et_adjoint_6.tex` (`arXiv:2512.24051v1`):
+- `error_et_adjoint_6.tex` (`arXiv:2512.24051v2`):
   - Section 4 (`\label{thm:stima_L1_finitediff}`, lines 384–496): smooth regularization of the
     Hamiltonian, terminal sign datum `\eqref{adjoint_d}`, and space-time Lipschitz trajectories.
   - Section 5 (`\label{thm:stima_L1_semilag}`, lines 723–827): smooth regularization for the

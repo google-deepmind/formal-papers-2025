@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ashot Djrbashian, Milena Safaryan, "An
    Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations",
-   arXiv:2503.07616 (v1), https://arxiv.org/abs/2503.07616. Original paper copyright (c) 2025
+   arXiv:2503.07616 (v2), https://arxiv.org/abs/2503.07616. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 Formalizes Sections 1 and 2 of Ashot Djrbashian and Milena Safaryan,
 *An Alternate Method for Finding Particular Solutions of Nonhomegeneous Differential Equations*
-(`arXiv:2503.07616v1`), developing the Differential Operator Approach (DOA) over any `RCLike`
+(`arXiv:2503.07616v2`), developing the Differential Operator Approach (DOA) over any `RCLike`
 scalar field `𝕜` (covering both `ℝ` and `ℂ`).
 
 ## Main declarations

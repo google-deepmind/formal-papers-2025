@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Daniele Iannotti, Gianluca Esposito,
    Lorenzo Campos Venuti, Alioscia Hamma, "Entanglement and Stabilizer entropies of random
-   bipartite pure quantum states", arXiv:2501.19261 (v1), https://arxiv.org/abs/2501.19261v1, DOI:
+   bipartite pure quantum states", arXiv:2501.19261 (v4), https://arxiv.org/abs/2501.19261v4, DOI:
    https://doi.org/10.22331/q-2025-07-21-1797. Original paper copyright (c) 2025 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -41,7 +41,7 @@ bipartite Pauli-$Q$ factorization over local unitaries $\mathrm{U}(d_A) \times \
 
 ## Source correspondence
 
-- `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v1`):
+- `IEVH_quantum_ACCEPTED.tex` (`arXiv:2501.19261v4`):
   - Section 4 (lines 439–480, Eqs. 18, 21, 23–24, 27): Schmidt orbits, non-local magic extrema,
     and bipartite Haar factorization.
 

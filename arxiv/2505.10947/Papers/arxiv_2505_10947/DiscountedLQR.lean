@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kehan Long, Jorge Cortés, Nikolay Atanasov,
    "Certifying Stability of Reinforcement Learning Policies using Generalized Lyapunov
-   Functions", arXiv:2505.10947 (v1), https://arxiv.org/abs/2505.10947. Original paper copyright
+   Functions", arXiv:2505.10947 (v4), https://arxiv.org/abs/2505.10947. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Papers.arxiv_2505_10947.Defs
 Formalization of the discounted discrete-time linear quadratic regulator (LQR) problem, its
 stabilizing algebraic Riccati equation (ARE), Bellman equation and infinite-horizon optimality,
 and Loewner monotonicity $P_\gamma \preceq P_1$ from Section 3 of *Certifying Stability of
-Reinforcement Learning Policies using Generalized Lyapunov Functions* (`arXiv:2505.10947v1`), proved
+Reinforcement Learning Policies using Generalized Lyapunov Functions* (`arXiv:2505.10947v4`), proved
 under standard Lean axioms on canonical `Mathlib` and `PaperLib` matrix-control carriers.
 
 ## Main declarations
@@ -40,7 +40,7 @@ under standard Lean axioms on canonical `Mathlib` and `PaperLib` matrix-control 
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2505.10947v1`):
+Compiled source `main.tex` (`arXiv:2505.10947v4`):
 - Eq. (2), Eq. (5) (repaired), Eq. (6), Eq. (40) (Appendix C): `discountedRiccatiStep`,
   `discountedLqrGain`, `discountedClosedLoop`, `IsStabilizingDiscountedDARE`,
   `existsUnique_isStabilizingDiscountedDARE`, `le_discountedBellman`, `discountedBellman_eq`,

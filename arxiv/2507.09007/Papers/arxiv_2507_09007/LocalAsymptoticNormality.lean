@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,20 +35,20 @@ single-observation regularity conditions (`IsRegularIIDModel`) without twice dif
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».localLogLikRatio`, `Papers.«arxiv-2507.09007».lanQuadApprox`
-- `Papers.«arxiv-2507.09007».tendsto_unif_lan_ball`
-- `Papers.«arxiv-2507.09007».tendsto_unif_mle_ball_and_exists`
-- `Papers.«arxiv-2507.09007».tendsto_unif_sqrt_mle_tight_ball`
-- `Papers.«arxiv-2507.09007».tendsto_unif_deviance_and_mle_linear_ball`
-- `Papers.«arxiv-2507.09007».tendsto_unif_mle_exists_and_close_compact`
-- `Papers.«arxiv-2507.09007».tendsto_unif_sampleDeviance_sub_whitened_score`
-- `Papers.«arxiv-2507.09007».tendsto_prob_sqrt_mle_sub_efficientScoreSeq`
-- `Papers.«arxiv-2507.09007».tendsto_prob_sampleDeviance_local_shift`
+- `Papers.arxiv_2507_09007.localLogLikRatio`, `Papers.arxiv_2507_09007.lanQuadApprox`
+- `Papers.arxiv_2507_09007.tendsto_unif_lan_ball`
+- `Papers.arxiv_2507_09007.tendsto_unif_mle_ball_and_exists`
+- `Papers.arxiv_2507_09007.tendsto_unif_sqrt_mle_tight_ball`
+- `Papers.arxiv_2507_09007.tendsto_unif_deviance_and_mle_linear_ball`
+- `Papers.arxiv_2507_09007.tendsto_unif_mle_exists_and_close_compact`
+- `Papers.arxiv_2507_09007.tendsto_unif_sampleDeviance_sub_whitened_score`
+- `Papers.arxiv_2507_09007.tendsto_prob_sqrt_mle_sub_efficientScoreSeq`
+- `Papers.arxiv_2507_09007.tendsto_prob_sampleDeviance_local_shift`
 
 ## Source correspondence
 
-Corresponds to `imreview.tex` (`arXiv:2507.09007`):
-- `\label{SSS:efficiency}`, `\label{thm:bvm}` (`imreview.tex:526-537`): uniform LAN, MLE
+Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
+- Section 3.3.2, Theorem 3 (`imreview.tex:523-536`): uniform LAN, MLE
   existence and $\sqrt{n}$-consistency, linear expansion of `mleSeq`, and Wilks deviance quadratic
   expansion under first-order regularity `IsRegularIIDModel`.
 

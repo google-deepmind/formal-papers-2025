@@ -30,7 +30,7 @@ import TauCeti.Analysis.SpecialFunctions.Complex.Arg
 /-!
 # Vertex Chart Atlas for Real and Complex Moment-Angle Manifolds (`arXiv:2503.00446`, Ex. 2.5)
 
-Formalizes Section 2 Example 2.5 (`\label{def:Sv}`, `main.tex` lines 276–358) on canonical
+Formalizes Section 2 Example 2.5 (`main.tex` lines 276–358) on canonical
 `GeomHPolytope` carriers under standard Lean axioms:
 - Vertex submatrix `vertexMatrix`, invertibility `isUnit_vertexMatrix_det`, affine slack
   coefficients `aTilde` / `bTilde`, active-slack domain `vertexSlackDomain`, and homeomorphisms

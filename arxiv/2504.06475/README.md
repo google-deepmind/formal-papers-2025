@@ -1,18 +1,20 @@
-# Successive Randomized Compression (`arXiv:2504.06475v1`)
+# Successive Randomized Compression (`arXiv:2504.06475v2`)
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Successive randomized compression: A randomized algorithm for the compressed MPO-MPS product*
 - **Author(s)**: Chris Camaño, Ethan N. Epperly, Joel A. Tropp
 - **Copyright**: Copyright © 2026 Chris Camaño, Ethan N. Epperly, Joel A. Tropp (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.06475 (`arXiv:2504.06475v1`); DOI: https://doi.org/10.22331/q-2026-03-10-2022; *Quantum* 10, 2022 (2026)
+- **Source**: https://arxiv.org/abs/2504.06475 (`arXiv:2504.06475v2`); DOI: https://doi.org/10.22331/q-2026-03-10-2022; *Quantum* 10, 2022 (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory formalizes the mathematical definitions, algorithms, theorems, propositions, and proofs of Chris Camaño, Ethan N. Epperly, and Joel A. Tropp, *Successive randomized compression: A randomized algorithm for the compressed MPO-MPS product* (`arXiv:2504.06475v1`, `report.tex` lines 1–1365). Every declaration resides in `namespace Papers.arxiv_2504_06475`, compiles with zero `sorry`s, and depends strictly on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external literature megatheorems or conjecture axioms.
+This directory formalizes the mathematical definitions, algorithms, theorems, propositions, and proofs of Chris Camaño, Ethan N. Epperly, and Joel A. Tropp, *Successive randomized compression: A randomized algorithm for the compressed MPO-MPS product* (`arXiv:2504.06475v2`, `report.tex` lines 1–1365). Every declaration resides in `namespace Papers.arxiv_2504_06475`, compiles with zero `sorry`s, and depends strictly on **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`) with zero external literature megatheorems or conjecture axioms.
 
 The formalization builds directly on canonical shared mathematical carriers from `Mathlib`, `TauCeti`, and `PaperLib`, including `Matrix.colProj`, `Matrix.matrixFrobNorm`, `Matrix.bestRankApprox` (`PaperLib.Analysis.Matrix.LowRankTangent`), `Matrix.khatriRao` / `Matrix.piKhatriRao` (`PaperLib.LinearAlgebra.Matrix.CrossApproximation`), `TensorTrain.TTDecomposition` / `TensorTrain.AdmitsTTWithRanks` (`PaperLib.NumericalAnalysis.LinearAlgebra.TensorTrain`), `TensorTrain.TTOperator` (`PaperLib.NumericalAnalysis.LinearAlgebra.TensorTrain.Operator`), `Matrix.exists_unitary_mul_isUpperTriangularRect` (`PaperLib.Analysis.Matrix.MatrixQR`), Gaussian/Wishart laws (`PaperLib.Probability.RandomMatrix.{GaussianComparison,ComplexGaussianMatrix,ComplexWishartInverse}` and `TauCeti.Probability.Distributions.Wishart.Inverse.Moments`), and polynomial zero-locus nullity (`TauCeti.MeasureTheory.Measure.MvPolynomialZeroLocus`).
 

@@ -30,16 +30,16 @@ smooth counterexamples to the unguarded stratum-persistence and rigidity claims 
 
 ## Main declarations
 
-- **Erratum 1 counterexamples (`\ref{formular}`)**: `aff2DBridgeDeformation`,
+- **Erratum 1 counterexamples (Proposition 4.2)**: `aff2DBridgeDeformation`,
   `aff2DBridgeDeformation_atTime_mem_gamma3`, `aff2DBridgeShiftDeformation`,
   `refute_formular_gamma1`, `refute_formular_gamma2_neg_one`.
 - **Cocycle and coboundary calculus on `Aff2D`**: `aff2D_infinitesimalCocycleFun_eq`,
   `aff2D_twistedCoboundary_eq`, `coboundary_gamma1`, `coboundary_gamma2`, `coboundary_gamma3`.
-- **Case 1 (`\ref{def1}`) and Erratum 2 on `Γ₁`**: `infinitesimalCocycle_gamma1`,
+- **Case 1 (Theorem 4.3) and Erratum 2 on `Γ₁`**: `infinitesimalCocycle_gamma1`,
   `gamma1_exists_smooth_primitive_of_ne_zero`, `gamma1_isTrivial_of_ne_zero`,
   `gamma1_not_exists_smooth_primitive_of_zero`, `gamma1_not_isPointwiseTrivial_of_zero`,
   `gamma1_not_isTrivial_of_zero`, `not_isWeaklyRigid_aff2DGamma1`, `not_isRigid_aff2DGamma1`.
-- **Case 2 (`\ref{def3}`) and Remark on `Γ₂`**: `infinitesimalCocycle_gamma2`,
+- **Case 2 (Theorem 4.4) and Remark 4.5 on `Γ₂`**: `infinitesimalCocycle_gamma2`,
   `gamma2_exists_smooth_primitive_of_ne_neg_one`, `gamma2_isTrivial_of_ne_neg_one`,
   `isRigid_aff2DGamma2_of_ne_neg_one`, `gamma2_not_exists_smooth_primitive_of_neg_one_not_flat`,
   `gamma2_not_isPointwiseTrivial_of_neg_one_not_flat`, `gamma2_not_isTrivial_of_neg_one_not_flat`,
@@ -48,7 +48,7 @@ smooth counterexamples to the unguarded stratum-persistence and rigidity claims 
   `flatGamma2_ode_sol_eq_neg_inv_cube`, `flatGamma2_not_exists_continuous_ode_sol`,
   `flatGamma2TrivialDeformation`, `isTrivialOnUniv_flatGamma2TrivialDeformation`,
   `isTrivial_flatGamma2TrivialDeformation`.
-- **Case 3 (`\ref{def2}`) and Erratum 3 on `Γ₃`**: `infinitesimalCocycle_gamma3`,
+- **Case 3 (Theorem 4.6) and Erratum 3 on `Γ₃`**: `infinitesimalCocycle_gamma3`,
   `gamma3_exists_smooth_primitive_of_locally_const`, `gamma3_isTrivial_of_locally_const`,
   `gamma3_not_exists_smooth_primitive_of_not_locally_const`,
   `gamma3_not_isPointwiseTrivial_of_not_locally_const`, `gamma3_not_isTrivial_of_not_locally_const`,
@@ -58,12 +58,12 @@ smooth counterexamples to the unguarded stratum-persistence and rigidity claims 
 
 ## Formalization Notes
 
-- **Errata 1 & 2 (`\ref{formular}` and `Γ₁` summary table)**: `aff2DBridgeDeformation q` leaves `Γ₁`
+- **Errata 1 & 2 (Proposition 4.2 and `Γ₁` summary table)**: `aff2DBridgeDeformation q` leaves `Γ₁`
   into `Γ₃` for all `s ∉ {0, 1}`, refuting local stratum persistence on `Γ₁` (and on `μ = -1` in
   `Γ₂` via `aff2DBridgeShiftDeformation q`) and showing every `aff2DGamma1 q` is non-rigid.
-- **Erratum 3 (`\ref{def2}`)**: `erratum3Deformation` satisfies `g'(s) = 0` on `(1/2, 1)` yet is
+- **Erratum 3 (Theorem 4.6)**: `erratum3Deformation` satisfies `g'(s) = 0` on `(1/2, 1)` yet is
   nontrivial; the open interval `I` where `g' = 0` must contain `0` (`gamma3_isTrivial_iff`).
-- **Sign in `τ(s)` for `μ < -1` (`\ref{def3}` proof, line 1512)**: Writing the denominator of
+- **Sign in `τ(s)` for `μ < -1` (Theorem 4.4 proof, line 1512)**: Writing the denominator of
   `τ(s)_{0,1}` as `2 √((k(0)+1)(k(s)+1))` flips the sign when `k(0) = μ < -1`; the unsimplified
   denominator `2 (μ + 1) √((k(s)+1)/(μ+1))` in `gamma2_isTrivial_of_ne_neg_one` holds for all
   `μ ≠ -1`.
@@ -81,7 +81,7 @@ namespace Papers.arxiv_2512_12973
 attribute [local instance] LieGroup.minSmoothness_of_isRCLikeNormedField
 attribute [local instance] ContMDiffMul.boundarylessManifold
 
-/-! ### 1. Erratum 1 counterexamples to Proposition `\ref{formular}` -/
+/-! ### 1. Erratum 1 counterexamples to Proposition 4.2 -/
 
 /-- Smooth deformation of `aff2DGamma1 q ∈ Γ₁` given by `aff2DBridge q`, leaving `Γ₁` into `Γ₃`
 for every `s ∉ {0, 1}`. -/
@@ -461,7 +461,7 @@ private theorem iteratedDeriv_const_of_pos (c : ℝ) {n : ℕ} (hn : 1 ≤ n) (x
       funext fun y ↦ deriv_const y c]
     exact ih 0 x
 
-/-! ### 3. Case 1 (`Theorem \ref{def1}`) and Erratum 2 on `Γ₁` -/
+/-! ### 3. Case 1 (Theorem 4.3) and Erratum 2 on `Γ₁` -/
 
 /-- Infinitesimal `1`-cocycle of a deformation staying in `Γ₁` with parameter `f(s)`:
 `\hat{D}_s(g) = (f'(s) * Real.log g.diag) • e2`. -/
@@ -620,7 +620,7 @@ theorem not_isWeaklyRigid_aff2DGamma1 (q : ℝ) : ¬ IsWeaklyRigid (aff2DGamma1 
 theorem not_isRigid_aff2DGamma1 (q : ℝ) : ¬ IsRigid (aff2DGamma1 q) :=
   fun hr ↦ not_isWeaklyRigid_aff2DGamma1 q hr.isWeaklyRigid
 
-/-! ### 4. Case 2 (`Theorem \ref{def3}`) and Flat-Boundary Remark on `Γ₂` -/
+/-! ### 4. Case 2 (Theorem 4.4) and Remark 4.5 on `Γ₂` -/
 
 /-- Infinitesimal `1`-cocycle of a deformation staying in `Γ₂` with smooth parameters `k(s), m(s)`:
 `\hat{D}_s(g) = (k'(s) * g.diag * g.offDiag + (m'(s) / 2) * (g.diag ^ 2 - 1)) • e2`. -/
@@ -987,7 +987,7 @@ theorem isTrivial_flatGamma2TrivialDeformation (lam : ℝ) (m : ℝ → ℝ) (hm
     (flatGamma2TrivialDeformation lam m hm hm0).IsTrivial :=
   (isTrivialOnUniv_flatGamma2TrivialDeformation lam m hm hm0).isTrivial
 
-/-! ### 5. Case 3 (`Theorem \ref{def2}`) and Erratum 3 on `Γ₃` -/
+/-! ### 5. Case 3 (Theorem 4.6) and Erratum 3 on `Γ₃` -/
 
 /-- Infinitesimal `1`-cocycle of a deformation staying in `Γ₃` with smooth parameters `g(s), h(s)`
 (`g(s) ≠ 0, -1`). -/

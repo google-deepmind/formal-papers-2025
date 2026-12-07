@@ -1,5 +1,7 @@
 # Noncommutative Equiangular Lines: van Lint-Seidel Relative and Gerzon Universal Bounds (`arXiv:2507.18635v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Noncommutative Equiangular Lines: van Lint-Seidel Relative and Gerzon Universal Bounds*
@@ -15,16 +17,9 @@
 This formalization covers Section 1 and Section 2 of `MODEQU.tex` (`arXiv:2507.18635v1`) in Lean 4 strictly under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no `sorry`s and no additional axioms or external megatheorems.
 
 - All sound definitions, classical bounds, commutative modular relative bounds, noncommutative special modular `γ`-norm-equiangular relative bounds, rank-one operator `A`-linear independence over general unital `C*`-algebras, commutative modular Gerzon bounds, and the `A = ℂ` equivalence between the modular Zauner problem (Problem 2.11) and `Projectivization.ZaunerConjecture` are proved directly.
-- **Refuted key results (disproved under standard Lean axioms)**: the two general noncommutative Modular Gerzon Universal Bounds (Theorem 2.7 / Eq. (4), `MODEQU.tex:257-262`, and Theorem 2.10, `MODEQU.tex:320-325`) fail for general noncommutative unital `C*`-algebras with invariant basis number (IBN) and are formally refuted using five pairwise anticommuting Dirac matrices in `M₄(ℂ)²` (`d = 2`, `n = 5 > 4`); see [`## Refuted Key Results`](#refuted-key-results) and [Formalization Notes](#formalization-notes).
+- **Negated general bounds (disproved under standard Lean axioms)**: the two general noncommutative Modular Gerzon Universal Bounds (Theorem 2.7 / Eq. (4), `MODEQU.tex:257-262`, and Theorem 2.10, `MODEQU.tex:320-325`) fail for general noncommutative unital `C*`-algebras with invariant basis number (IBN) and are formally disproved using five pairwise anticommuting Dirac matrices in `M₄(ℂ)²` (`d = 2`, `n = 5 > 4`); see [Formalization Notes](#formalization-notes).
 - **Repaired local discrepancies**: the classical Gerzon bounds (Theorem 1.4, `MODEQU.tex:123-139`) require `γ < 1`, the fractional modular van Lint–Seidel bound (Theorem 2.3, `MODEQU.tex:181-184`) requires positivity `0 ≤ 1 - d • a` (`IsStrictlyPositive (1 - d • a)`), and the modular `(a, b)` relative bound (Theorem 2.9, `MODEQU.tex:309-319`) requires `d • (b ^ 2 - a)` in place of `d • (b - a)` together with `IsStrictlyPositive (b ^ 2 - d • a)` in the fractional part; see [Formalization Notes](#formalization-notes).
 - **Standard non-degeneracy hypotheses**: `IsModularEquiangular.isModularNormEquiangular` assumes `2 ≤ n` (or `‖a‖ ≤ 1`), the commutative/noncommutative relative bounds use `1 ≤ n` (or `[Nontrivial A]`), and the commutative Gerzon specializations use `[Nontrivial A]`.
-
-## Refuted Key Results
-
-1. **Theorem 2.7** (Eq. (4), `MODEQU.tex:257-262`, Modular Gerzon Universal Bound, `arXiv:2507.18635v1`): refuted under all standing and local hypotheses (unital `C*`-algebra with IBN, `1 ≤ d`, `1 ≤ n`, modular `a`-equiangular lines, `IsUnit (1 - a)`, and `0 ≤ 1 - a`) by `Papers.arxiv_2507_18635.not_modularGerzonBound` using `diracLines` in `C⋆ᵐᵒᵈ(Matrix (Fin 4) (Fin 4) ℂ, Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)` (`d = 2`, `n = 5 > 4`), paired with standing non-vacuity witness `Papers.arxiv_2507_18635.standing_hypotheses_nonvacuous_noncomm`. See [Formalization Notes](#formalization-notes).
-2. **Theorem 2.10** (`MODEQU.tex:320-325`, Modular `(a, b)` Gerzon Universal Bound, `arXiv:2507.18635v1`): refuted under all standing and local hypotheses (including `IsUnit b`, `IsUnit (b ^ 2 - a)`, `0 ≤ b ^ 2 - a`, and `IsUnit ((n - 1 : ℕ) • a + b ^ 2)`) by `Papers.arxiv_2507_18635.not_modularABGerzonBound`, paired with standing non-vacuity witness `Papers.arxiv_2507_18635.standing_hypotheses_nonvacuous_noncomm`. See [Formalization Notes](#formalization-notes).
-
-Downstream results omitted (depend on refuted Theorem 2.7 / Theorem 2.10): None (every subsequent compiled item in `MODEQU.tex` is formalized in full; Problem 2.11 at `MODEQU.tex:327-330` mentions equality in Eq. (4) only when phrasing its open existence question and is formalized directly via `Papers.arxiv_2507_18635.ModularZaunerFor`).
 
 ## Canonical Carriers & Module Map
 
@@ -45,14 +40,14 @@ Downstream results omitted (depend on refuted Theorem 2.7 / Theorem 2.10): None 
 
 These notes document statement discrepancies observed while formalizing K. Mahesh Krishna, *Noncommutative Equiangular Lines: van Lint-Seidel Relative and Gerzon Universal Bounds*, `arXiv:2507.18635v1` (`MODEQU.tex`), under standard Lean axioms.
 
-### Refuted Statements (Noncommutative Modular Gerzon Universal Bounds)
+### Noncommutative Modular Gerzon Universal Bounds
 
 ### 1. Theorem 2.7 / Eq. (4): Modular Gerzon Universal Bound (`MODEQU.tex:257-262`, `arXiv:2507.18635v1`)
 
 - **Compiled claim**: Let $\mathcal{A}$ be a unital $C^*$-algebra with the invariant basis number (IBN) property, and let $\{\tau_j\}_{j=1}^n$ be modular $a$-equiangular lines in $\mathcal{A}^d$. If $1 - a$ is invertible, then $n \le d^2$ (Eq. (4)).
 - **Discrepancy**: The conclusion $n \le d^2$ fails in general when $\mathcal{A}$ is noncommutative, even when $1 - a$ is both invertible and strictly positive.
-- **Formal refutation & non-vacuity**:
-  - `Papers.arxiv_2507_18635.not_modularGerzonBound` (`Papers/arxiv_2507_18635/ModularGerzonRefutation.lean`): constructs $\mathcal{A} = M_4(\mathbb{C})$ (which satisfies `InvariantBasisNumber`), $d = 2$, $n = 5$, five pairwise anticommuting Hermitian unitary Dirac matrices `diracGamma j` ($0 \le j \le 4$), and
+- **Formal counterexample & non-vacuity**:
+  - `Papers.arxiv_2507_18635.not_modularGerzonBound` (`Papers/arxiv_2507_18635/ModularGerzonRefutation.lean`) disproves the universal statement under all standing and local hypotheses (unital `C*`-algebra with IBN, `1 ≤ d`, `1 ≤ n`, modular `a`-equiangular lines, `IsUnit (1 - a)`, and `0 ≤ 1 - a`): it constructs $\mathcal{A} = M_4(\mathbb{C})$ (which satisfies `InvariantBasisNumber`), $d = 2$, $n = 5$, five pairwise anticommuting Hermitian unitary Dirac matrices `diracGamma j` ($0 \le j \le 4$), and `diracLines` in `C⋆ᵐᵒᵈ(Matrix (Fin 4) (Fin 4) ℂ, Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)` given by
     $$\tau_j = \left(\tfrac{3}{5} I_4,\; \tfrac{4}{5} \gamma_j\right) \in M_4(\mathbb{C})^2.$$
     Then $\langle \tau_j, \tau_j \rangle = I_4$ and for $j \neq k$,
     $$\langle \tau_j, \tau_k \rangle \langle \tau_k, \tau_j \rangle = \left(\tfrac{9}{25} I_4 + \tfrac{16}{25} \gamma_j \gamma_k\right)\left(\tfrac{9}{25} I_4 + \tfrac{16}{25} \gamma_k \gamma_j\right) = \tfrac{337}{625} I_4 = a \ge 0,$$
@@ -63,10 +58,12 @@ These notes document statement discrepancies observed while formalizing K. Mahes
 ### 2. Theorem 2.10: Modular `(a, b)` Gerzon Universal Bound (`MODEQU.tex:320-325`, `arXiv:2507.18635v1`)
 
 - **Compiled claim**: Under the same setting for modular $(a, b)$-equiangular lines in $\mathcal{A}^d$, if $b^2 - a$ and $(n - 1)a + b^2$ are invertible, then $n \le d^2$.
-- **Discrepancy**: For $b = 1$, this reduces to the refuted bound above and likewise fails for noncommutative unital $C^*$-algebras with IBN.
-- **Formal refutation & commutative specialization**:
-  - `Papers.arxiv_2507_18635.not_modularABGerzonBound` (`Papers/arxiv_2507_18635/ModularGerzonRefutation.lean`) refutes the universal statement while retaining every hypothesis (including `IsUnit b`, `IsUnit (b ^ 2 - a)`, `0 ≤ b ^ 2 - a`, and `IsUnit ((n - 1 : ℕ) • a + b ^ 2)`).
+- **Discrepancy**: For $b = 1$, this reduces to the bound above and likewise fails for noncommutative unital $C^*$-algebras with IBN.
+- **Formal counterexample & commutative specialization**:
+  - `Papers.arxiv_2507_18635.not_modularABGerzonBound` (`Papers/arxiv_2507_18635/ModularGerzonRefutation.lean`) disproves the universal statement while retaining every hypothesis (including `IsUnit b`, `IsUnit (b ^ 2 - a)`, `0 ≤ b ^ 2 - a`, and `IsUnit ((n - 1 : ℕ) • a + b ^ 2)`), paired with standing non-vacuity witness `Papers.arxiv_2507_18635.standing_hypotheses_nonvacuous_noncomm`.
   - `Papers.arxiv_2507_18635.linearIndependent_rankOneOp_ab` proves the left $\mathcal{A}$-linear independence step over arbitrary unital $C^*$-algebras, and `Papers.arxiv_2507_18635.commutative_modularABGerzonBound` proves $n \le d^2$ when $\mathcal{A}$ is commutative and nontrivial.
+
+Downstream results omitted: None (every subsequent compiled item in `MODEQU.tex` is formalized in full; Problem 2.11 at `MODEQU.tex:327-330` mentions equality in Eq. (4) only when phrasing its open existence question and is formalized directly via `Papers.arxiv_2507_18635.ModularZaunerFor`).
 
 ---
 

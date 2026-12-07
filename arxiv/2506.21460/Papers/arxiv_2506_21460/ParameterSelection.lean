@@ -18,7 +18,7 @@ public import Papers.arxiv_2506_21460.GeneralNoiseGuarantees
 
 This module formalizes, under standard Lean axioms, oracle tuning parameter selection and
 wild-risk tuning parameter selection from Section 4.2
-of Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v1`):
+of Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:2506.21460v2`):
 
 1. **Oracle tuning parameter selection (`IsOracleTuningParam`)**: minimizing the true fixed-design
    population excess risk $\|\widehat{f}_\gamma - f^*\|_n^2$ over a candidate set $\Gamma$, with
@@ -43,7 +43,7 @@ of Martin J. Wainwright, *"Wild refitting for black box prediction"* (`arXiv:250
 
 ## Source correspondence
 
-- `final_wild_refitting.tex` (`arXiv:2506.21460v1`):
+- `final_wild_refitting.tex` (`arXiv:2506.21460v2`):
   - Section 4.2: oracle tuning parameter $\gamma^*$
     and wild-selected tuning parameter minimizing the wild risk surrogate over $\Gamma$.
 

@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2502_03154.Theorem2UpperAux
 
+import Papers.arxiv_2502_03154.DoubleLogAux
+
 /-!
 # Upper Bound for Theorem 2: Eventually Superexponential Regime (Cases 1 and 2)
 
@@ -38,11 +40,11 @@ divergence) and in Case 2 (no `δ ∈ (0, 1)` gives Gamma-weighted divergence).
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 4):
-  -  (lines 1097–1210): `thm2Z`, `lemma_upper_bound_2_case1` (Case 1,
+  - Lemma 19 (`lem:upper bound 2`, lines 1097–1210): `thm2Z`, `lemma_upper_bound_2_case1` (Case 1,
     lines 1113–1168), `lemma_upper_bound_2_case2` (Case 2, lines 1170–1210).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

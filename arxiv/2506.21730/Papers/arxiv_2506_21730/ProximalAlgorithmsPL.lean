@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Zepeng Wang and Juan Peypouquet, "Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v1 (2025-07-17),
+asymptotically vanishing viscosity and Hessian-driven damping", arXiv:2506.21730v2 (2025-07-17),
 https://arxiv.org/abs/2506.21730. Original paper copyright (c) 2025 Zepeng Wang and Juan
 Peypouquet, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
 without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -21,7 +21,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 
 Formalization of Section 4.2 (Theorem 4.4, Eq. (4.4), and boundary-stepsize analysis at
 `s = 1 / L`) of Zepeng Wang and Juan Peypouquet, *Fast convex optimization via inertial systems with
-asymptotically vanishing viscosity and Hessian-driven damping* (`arXiv:2506.21730v1`, `2025-07-17`),
+asymptotically vanishing viscosity and Hessian-driven damping* (`arXiv:2506.21730v2`, `2025-07-17`),
 verified under standard Lean axioms.
 
 For a real Hilbert space `H`, a convex `L`-smooth function `f : H → ℝ` (`0 < L`), and a proper,
@@ -56,7 +56,7 @@ this module establishes:
 
 ## Source correspondence
 
-Read against `main.tex` (`arXiv:2506.21730v1`, `2025-07-17`,
+Read against `main.tex` (`arXiv:2506.21730v2`, `2025-07-17`,
 Section 4.2, lines 735–774):
 
 * Turning index `K` and two-regime / `o(1 / k ^ (2 * α))` convergence (Theorem 4.4,

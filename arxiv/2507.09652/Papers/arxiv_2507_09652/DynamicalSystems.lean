@@ -26,7 +26,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 # Chaotic Dynamical Systems Benchmark Models
 
 Formalization of the three continuous-time autonomous ordinary differential equation benchmark
-models studied in `arXiv:2507.09652v1` (*"Machine-Precision Prediction of Low-Dimensional Chaotic
+models studied in `arXiv:2507.09652v2` (*"Machine-Precision Prediction of Low-Dimensional Chaotic
 Systems from Noise-Free Data"* by Christof Schötz and Niklas Boers), proved under standard Lean
 axioms:
 

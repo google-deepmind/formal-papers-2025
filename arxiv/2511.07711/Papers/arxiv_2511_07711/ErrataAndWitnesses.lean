@@ -4,7 +4,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Felipe Arenas-Uribe, Hasan A. Poonawala,
    Jesse B. Hoagg, "Geometric Conditions for Lossless Convexification in Linear Optimal Control
    with Discrete-Valued Inputs: Real-Time Implementation for Spacecraft Rendezvous",
-   arXiv:2511.07711 (v1), https://arxiv.org/abs/2511.07711v1. Original paper copyright (c) 2026
+   arXiv:2511.07711 (v3), https://arxiv.org/abs/2511.07711v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Linter.Style
 This module formalizes:
 1. **Explicit counterexamples** substantiating the four formalization notes in
    `Papers/arxiv_2511_07711/README.md` (`## Formalization Notes`) for
-   `main.tex` (`arXiv:2511.07711v1`):
+   `main.tex` (`arXiv:2511.07711v3`):
    - `erratum1_augmentedInputSetNonneg_ne`: the literal `[0, \bar{u}]` upper-bound interval in
      $\mathcal{U}_e$ (`main.tex` line 206, `augmentedInputSetNonneg`) excludes $(u, \psi(u))$
      whenever $\underline{u} < 0$, breaking Lemma 1 and Problem 2
@@ -57,7 +57,7 @@ This module formalizes:
 
 ## Source correspondence
 
-- `main.tex` (`arXiv:2511.07711v1`), Section 2 (`main.tex:130, 133`), Section 3 (`main.tex:206`),
+- `main.tex` (`arXiv:2511.07711v3`), Section 2 (`main.tex:130, 133`), Section 3 (`main.tex:206`),
   and Section 4 (Definition 1, Lemma 2, Lemma 3, Theorem 1; `main.tex:368, 374, 380, 420`).
 -/
 

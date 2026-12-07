@@ -33,7 +33,7 @@ import Mathlib.Analysis.InnerProductSpace.LinearMap
 # Ball Automorphisms, Vector Angular Derivatives, and Blaschke Extremals
 
 Foundational components for Section 2 of David Kalaj's *Boundary Schwarz lemmas for holomorphic
-and conformal minimal disks* (`arXiv:2509.09471v1`):
+and conformal minimal disks* (`arXiv:2509.09471v4`):
 
 1. **Vector-valued nontangential limits and angular derivatives** (`HasNontangentialLimitVec`,
    `HasAngularDerivAtVec`), extending `Complex.stolzRegion` and `Complex.HasAngularDerivAt`

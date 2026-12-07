@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -20,7 +20,7 @@ public import Mathlib.Probability.Moments.Variance
 
 This module formalizes the forward hidden-state growth analysis of Pre-LN and Peri-LN Transformers
 from Kelvin Kan et al., *Stability of Transformers under Layer Normalization*
-(`arXiv:2510.09904v1`), together with the `Δt`-scaled residual step generalizations:
+(`arXiv:2510.09904v2`), together with the `Δt`-scaled residual step generalizations:
 
 1. **Frobenius matrix bounds (`frobenius_norm_mul_le`, `attnWeightsMat_frobenius_le`,
    `rmsNormMat_frobenius_le`, `rmsNormMat_frobenius_le_mul_of_col_ge`)**: Frobenius norm

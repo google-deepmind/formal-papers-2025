@@ -22,7 +22,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 # Stage-2 Exit Estimates for Deep Homogeneous Near-Origin Alignment
 
 Auxiliary alignment-drop and Grönwall norm-difference estimates on `[0, τstar]` used in Stage 2
-of Lemma `\label{init_align_Lhm}` from Appendix C of Kumar & Haupt, `arXiv:2502.15952v1`.
+of Lemma `\label{init_align_Lhm}` from Appendix C of Kumar & Haupt, `arXiv:2502.15952v3`.
 
 ## Main declarations
 

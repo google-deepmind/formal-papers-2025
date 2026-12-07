@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Anup Kushwaha, Indibar Debnath, Om Prakash,
    Patrick Solé, "Classification of LCD and self-dual codes over a finite non-unital local
-   ring", arXiv:2501.03016 (v1), https://arxiv.org/abs/2501.03016. Original paper copyright (c)
+   ring", arXiv:2501.03016 (v3), https://arxiv.org/abs/2501.03016. Original paper copyright (c)
    2026 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -14,6 +14,8 @@ public import Papers.arxiv_2501_03016.DualAndEquiv
 public import PaperLib.InformationTheory.Coding.LCD
 
 import Mathlib.Algebra.Order.Floor.Defs
+import Mathlib.LinearAlgebra.Dimension.Finrank
+import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 import Mathlib.Tactic.Ring
 
 /-!
@@ -22,8 +24,9 @@ import Mathlib.Tactic.Ring
 This module formalizes Section 3 (before Subsection 3.1) of `arXiv:2501.03016`:
 
 - `IsLeftNice`, `IsRightNice`, `IsLeftLCD`, `IsRightLCD`, `IsFreeEpCode`: left and right nice
-  codes, left and right LCD codes, free $E_p$-linear codes ($\mathrm{Res}(C) = \mathrm{Tor}(C)$),
-  and direct-sum decompositions $C \oplus C^{\perp_L} = E_p^\iota$.
+  codes, left and right LCD codes, free $E_p$-linear codes (defined directly as a finite direct
+  sum of copies of $E_p$ as a left $E_p$-module, and shown equivalent via `isFreeEpCode_iff`
+  to $\mathrm{Res}(C) = \mathrm{Tor}(C)$), and direct sums $C \oplus C^{\perp_L} = E_p^\iota$.
 - `eq_bot_of_isRightLCD`: non-existence of nonzero right LCD codes over $E_p$.
 - `thm2` (`epSpanMatrix_liftMatrix_eq_of_isFree`), `thm1e` (`IsLeftLCD.isFreeEpCode`),
   `thm3` (`isLeftLCD_epSpanMatrix_liftMatrix`), `thm1a` / `thm4`
@@ -47,10 +50,10 @@ This module formalizes Section 3 (before Subsection 3.1) of `arXiv:2501.03016`:
 
 ## Source correspondence
 
-- Section 3 (`Classification_of_LCD_and_self-dual_codes.tex`,
-  lines 199–393): Definitions of left/right nice, left/right LCD, free codes; Remark on right LCD
-  codes; Theorems `thm2`, `thm1e`, `thm3`, `thm1a`, `thm4`, `thm5e`, `thm4E`, `thm7a`, ternary
-  lower bound theorem, `thm 5E`, `thm11`, and Examples 1–2.
+- Section 3 (`Classification_of_LCD_and_self-dual_codes_over_a_finite_non-unital_local_ring.tex`,
+  lines 180–371): Definitions of left/right nice, left/right LCD, free codes; Remark 3.1 on right
+  LCD codes; Theorems `thm2`, `thm1e`, `thm3`, `thm1a`, `thm4`, `thm5e`, `thm4E`, `thm7a`,
+  Theorem 3.10 (ternary lower bound), `thm 5E`, `thm11`, and Examples 1–2.
 
 ## Formalization Notes
 
@@ -89,14 +92,14 @@ $C \cap C^{\perp_R} = \{\boldsymbol{0}\}$. -/
 def IsRightLCD (C : EpCode p ι) : Prop :=
   IsRightNice C ∧ C ⊓ rightDual C = ⊥
 
-/-- An $E_p$-linear code $C$ is free if $\mathrm{Res}(C) = \mathrm{Tor}(C)$
-(equivalently $m_2 = 0$, so $C$ is a direct sum of $m_1$ cyclic free modules $E_p r$). -/
+/-- An $E_p$-linear code $C$ is free (Definition 7, line 202) if it is isomorphic as a left
+$E_p$-module to a finite direct sum $E_p^k = \bigoplus_{i=1}^k E_p$ of copies of $E_p$. -/
 def IsFreeEpCode (C : EpCode p ι) : Prop :=
-  resCode C = torCode C
-
-omit [Fintype ι] in
-@[simp] theorem isFreeEpCode_iff (C : EpCode p ι) :
-    IsFreeEpCode C ↔ resCode C = torCode C := Iff.rfl
+  ∃ (k : ℕ) (φ : (Fin k → Ep p) → (ι → Ep p)),
+    Function.Injective φ ∧
+    (∀ a b, φ (a + b) = φ a + φ b) ∧
+    (∀ (e : Ep p) (c : Fin k → Ep p), φ (fun i ↦ e * c i) = fun j ↦ e * φ c j) ∧
+    Set.range φ = (C : Set (ι → Ep p))
 
 end NiceLCDFreeDefs
 
@@ -105,7 +108,158 @@ section NiceLCDFree
 variable {p : ℕ} [Fact p.Prime] {ι : Type*} [Fintype ι]
 
 omit [Fintype ι] in
-theorem isFreeEpCode_ofResTor (D : LinearCode (ZMod p) ι) :
+private lemma isFreeEpCode_of_finite_res_eq_tor {C : EpCode p ι}
+    [Module.Finite (ZMod p) (resCode C)] (heq : resCode C = torCode C) :
+    IsFreeEpCode C := by
+  let k := Module.finrank (ZMod p) (resCode C)
+  let b : Module.Basis (Fin k) (ZMod p) (resCode C) := Module.finBasis (ZMod p) (resCode C)
+  let φ : (Fin k → Ep p) → (ι → Ep p) :=
+    fun c j ↦ ∑ i : Fin k, c i * ((b i : ι → ZMod p) j • Ep.rEp p)
+  refine ⟨k, φ, ?_, ?_, ?_, ?_⟩
+  · intro c₁ c₂ h12
+    have hdiff : φ (c₁ - c₂) = 0 := by
+      funext j
+      have hadd : ∀ x y : Fin k → Ep p, φ (x + y) = φ x + φ y := fun x y ↦ by
+        funext l
+        simp only [φ, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+      have h0 : φ (c₁ - c₂) + φ c₂ = φ c₂ := by
+        rw [← hadd, sub_add_cancel, h12]
+      exact add_eq_right.mp (congrFun h0 j)
+    have ha : ∀ i, Ep.alpha p ((c₁ - c₂) i) = 0 := by
+      have hlin : ∑ i : Fin k, Ep.alpha p ((c₁ - c₂) i) • (b i : resCode C) = 0 := by
+        apply Subtype.ext
+        funext j
+        have hj := congrArg (Ep.alpha p) (congrFun hdiff j)
+        simp only [φ, Pi.zero_apply, map_zero, map_sum, mul_smul_comm, Ep.mul_rEp,
+          Ep.alpha_smul, mul_comm, Submodule.coe_sum, Submodule.coe_smul,
+          Finset.sum_apply, Pi.smul_apply, smul_eq_mul, Submodule.coe_zero] at hj ⊢
+        exact hj
+      simpa using linearIndependent_iff'.mp b.linearIndependent Finset.univ
+        (fun i ↦ Ep.alpha p ((c₁ - c₂) i)) hlin
+    have hb : ∀ i, Ep.beta p ((c₁ - c₂) i) = 0 := by
+      have hlin : ∑ i : Fin k, Ep.beta p ((c₁ - c₂) i) • (b i : resCode C) = 0 := by
+        apply Subtype.ext
+        funext j
+        have hj := congrArg (Ep.beta p) (congrFun hdiff j)
+        simp only [φ, Pi.zero_apply, map_zero, map_sum, mul_smul_comm, Ep.mul_rEp,
+          map_smul, smul_eq_mul, mul_comm, Submodule.coe_sum, Submodule.coe_smul,
+          Finset.sum_apply, Pi.smul_apply, Submodule.coe_zero] at hj ⊢
+        exact hj
+      simpa using linearIndependent_iff'.mp b.linearIndependent Finset.univ
+        (fun i ↦ Ep.beta p ((c₁ - c₂) i)) hlin
+    funext i
+    have h0 : (c₁ - c₂) i = 0 := by
+      rw [Ep.tAdic_decomp ((c₁ - c₂) i), ha i, hb i]
+      simp
+    exact sub_eq_zero.mp h0
+  · intro x y
+    funext j
+    simp only [φ, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+  · intro e c
+    funext j
+    simp only [φ, Finset.mul_sum, mul_assoc]
+  · ext y
+    simp only [Set.mem_range, SetLike.mem_coe]
+    constructor
+    · rintro ⟨c, rfl⟩
+      rw [mem_iff_alpha_beta]
+      refine ⟨?_, ?_⟩
+      · have hmem : (∑ i : Fin k, Ep.alpha p (c i) • (b i : resCode C) : resCode C).1 ∈
+            resCode C := Submodule.coe_mem _
+        have heq_a : (fun j ↦ Ep.alpha p (φ c j)) =
+            (∑ i : Fin k, Ep.alpha p (c i) • (b i : resCode C) : resCode C).1 := by
+          funext j
+          simp only [φ, map_sum, mul_smul_comm, Ep.mul_rEp, Ep.alpha_smul, mul_comm,
+            Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
+        rwa [heq_a]
+      · rw [← heq]
+        have hmem : (∑ i : Fin k, Ep.beta p (c i) • (b i : resCode C) : resCode C).1 ∈
+            resCode C := Submodule.coe_mem _
+        have heq_b : (fun j ↦ Ep.beta p (φ c j)) =
+            (∑ i : Fin k, Ep.beta p (c i) • (b i : resCode C) : resCode C).1 := by
+          funext j
+          simp only [φ, map_sum, mul_smul_comm, Ep.mul_rEp, map_smul, smul_eq_mul, mul_comm,
+            Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply]
+        rwa [heq_b]
+    · intro hy
+      rcases (mem_iff_alpha_beta C y).mp hy with ⟨ha, hb⟩
+      rw [← heq] at hb
+      let ca := b.repr ⟨_, ha⟩
+      let cb := b.repr ⟨_, hb⟩
+      refine ⟨fun i ↦ ca i • Ep.rEp p + cb i • Ep.tEp p, ?_⟩
+      funext j
+      have ha_sum : ∑ i : Fin k, ca i * (b i : ι → ZMod p) j = Ep.alpha p (y j) := by
+        have h := congrFun (congrArg Subtype.val (b.sum_repr ⟨_, ha⟩)) j
+        simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
+          smul_eq_mul] at h
+        exact h
+      have hb_sum : ∑ i : Fin k, cb i * (b i : ι → ZMod p) j = Ep.beta p (y j) := by
+        have h := congrFun (congrArg Subtype.val (b.sum_repr ⟨_, hb⟩)) j
+        simp only [Submodule.coe_sum, Submodule.coe_smul, Finset.sum_apply, Pi.smul_apply,
+          smul_eq_mul] at h
+        exact h
+      rw [Ep.tAdic_decomp (y j), ← ha_sum, ← hb_sum, Finset.sum_smul, Finset.sum_smul,
+        ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun i _ ↦ ?_
+      simp [mul_smul_comm, Ep.mul_rEp, smul_add, smul_smul, mul_comm]
+
+omit [Fintype ι] in
+/-- A free $E_p$-linear code has $\mathrm{Res}(C) = \mathrm{Tor}(C)$. -/
+theorem IsFreeEpCode.resCode_eq_torCode {C : EpCode p ι} (hfree : IsFreeEpCode C) :
+    resCode C = torCode C := by
+  rcases hfree with ⟨k, φ, _, hadd, hmul, hrange⟩
+  refine le_antisymm (resCode_le_torCode C) ?_
+  intro v hv
+  have htv : (fun j ↦ v j • Ep.tEp p) ∈ (C : Set (ι → Ep p)) := mem_torCode_iff.mp hv
+  rw [← hrange] at htv
+  rcases htv with ⟨c, hfc⟩
+  let δ : Fin k → Fin k → Ep p := fun i i' ↦ if i' = i then Ep.rEp p else 0
+  have hsum_add : ∀ (s : Finset (Fin k)) (g : Fin k → Fin k → Ep p),
+      φ (∑ i ∈ s, g i) = ∑ i ∈ s, φ (g i) := by
+    intro s g
+    classical
+    induction s using Finset.induction with
+    | empty =>
+      have h0 : φ 0 = 0 := by
+        have hself : φ 0 + φ 0 = φ 0 := by rw [← hadd, add_zero]
+        funext j
+        exact add_eq_right.mp (congrFun hself j)
+      simpa using h0
+    | @insert i s hi ih =>
+      rw [Finset.sum_insert hi, hadd, ih, Finset.sum_insert hi]
+  have hc_decomp : c = ∑ i : Fin k, fun i' ↦ c i * δ i i' := by
+    funext i'
+    simp [δ]
+  have hfc_sum : φ c = ∑ i : Fin k, fun j ↦ c i * φ (δ i) j := by
+    conv_lhs => rw [hc_decomp, hsum_add]
+    refine Finset.sum_congr rfl fun i _ ↦ ?_
+    exact hmul (c i) (δ i)
+  have hx_mem : ∀ i : Fin k, φ (δ i) ∈ C := fun i ↦ by
+    change φ (δ i) ∈ (C : Set (ι → Ep p))
+    rw [← hrange]
+    exact Set.mem_range_self (δ i)
+  have hv_eq : v = (∑ i : Fin k, Ep.beta p (c i) •
+      (⟨fun j ↦ Ep.alpha p (φ (δ i) j),
+        mem_resCode_iff.mpr ⟨φ (δ i), hx_mem i, rfl⟩⟩ : resCode C) : resCode C).1 := by
+    funext j
+    have hj := congrArg (Ep.beta p) (congrFun hfc j)
+    rw [hfc_sum] at hj
+    simp only [Finset.sum_apply, map_sum, Ep.mul_eq_alpha_smul, map_smul, smul_eq_mul,
+      Ep.beta_tEp, mul_one, mul_comm, Submodule.coe_sum, Submodule.coe_smul,
+      Pi.smul_apply] at hj ⊢
+    exact hj.symm
+  rw [hv_eq]
+  exact Submodule.coe_mem _
+
+omit [Fintype ι] in
+/-- Equivalence between the direct-sum definition of a free $E_p$-linear code (Definition 7,
+line 202) and $\mathrm{Res}(C) = \mathrm{Tor}(C)$ (paper line 205). -/
+@[simp] theorem isFreeEpCode_iff [Finite ι] (C : EpCode p ι) :
+    IsFreeEpCode C ↔ resCode C = torCode C :=
+  ⟨IsFreeEpCode.resCode_eq_torCode, isFreeEpCode_of_finite_res_eq_tor⟩
+
+omit [Fintype ι] in
+theorem isFreeEpCode_ofResTor [Finite ι] (D : LinearCode (ZMod p) ι) :
     IsFreeEpCode (ofResTor D D le_rfl) := by
   rw [isFreeEpCode_iff, resCode_ofResTor, torCode_ofResTor]
 
@@ -126,7 +280,7 @@ theorem resCode_ne_bot_iff_of_isFree
     apply hne
     ext x
     change x ∈ C ↔ x ∈ (⊥ : EpCode p ι)
-    rw [mem_iff_alpha_beta, mem_bot, hbot, ← (isFreeEpCode_iff C).mp hfree, hbot,
+    rw [mem_iff_alpha_beta, mem_bot, hbot, ← hfree.resCode_eq_torCode, hbot,
       Submodule.mem_bot, Submodule.mem_bot]
     constructor
     · rintro ⟨ha, hb⟩
@@ -149,9 +303,9 @@ theorem isLeftNice_iff_isFreeEpCode (C : EpCode p ι) :
       omega
     have hdim : Module.finrank (ZMod p) (resCode C) = Module.finrank (ZMod p) (torCode C) := by
       omega
-    exact Submodule.eq_of_le_of_finrank_eq (resCode_le_torCode C) hdim
+    exact (isFreeEpCode_iff C).mpr (Submodule.eq_of_le_of_finrank_eq (resCode_le_torCode C) hdim)
   · intro h
-    rw [IsFreeEpCode] at h
+    rw [isFreeEpCode_iff] at h
     rw [h, Nat.sub_self, add_zero]
 
 /-- A code is right nice if and only if $\mathrm{Res}(C) = \bot$. -/
@@ -213,7 +367,7 @@ theorem isLeftLCD_iff_sup_inf (C : EpCode p ι) :
         _ = (u₁ i • Ep.rEp p + v₁ i • Ep.tEp p) + (u₂ i • Ep.rEp p + v₂ i • Ep.tEp p) := by
             simp only [add_smul]; abel
     have hmemC : (fun i ↦ u₁ i • Ep.rEp p) + (fun i ↦ v₁ i • Ep.tEp p) ∈ C := by
-      rw [hfree] at hv₁
+      rw [(isFreeEpCode_iff C).mp hfree] at hv₁
       exact C.add_mem
         (mem_toZModSubmodule.mp (rSubmodule_resCode_le C (mem_rSubmodule_iff.mpr ⟨u₁, hu₁, rfl⟩)))
         (mem_torCode_iff.mp hv₁)
@@ -249,7 +403,7 @@ theorem isLeftLCD_iff_sup_inf (C : EpCode p ι) :
       simpa using hi
     have hres_lcd : (resCode C).IsLCD := Submodule.isLCD_iff_inf_eq_bot.mpr hres_inf
     have hres_sup : resCode C ⊔ (resCode C).euclideanDual = ⊤ := hres_lcd.sup_euclideanDual_eq_top
-    rw [isLeftNice_iff_isFreeEpCode, IsFreeEpCode]
+    rw [isLeftNice_iff_isFreeEpCode, isFreeEpCode_iff]
     refine le_antisymm (resCode_le_torCode C) ?_
     intro v hv
     have hv_sup : v ∈ resCode C ⊔ (resCode C).euclideanDual := by
@@ -277,7 +431,7 @@ theorem isLeftLCD_iff_sup_inf (C : EpCode p ι) :
     rw [hu₂0, add_zero]
     exact hu₁
 
-/-- Remark (Section 3, line 230): there exists no nonzero right LCD code over $E_p$. -/
+/-- Remark 3.1 (Section 3, line 209): there exists no nonzero right LCD code over $E_p$. -/
 theorem eq_bot_of_isRightLCD {C : EpCode p ι} (hC : IsRightLCD C) : C = ⊥ := by
   have hres : resCode C = ⊥ := (isRightNice_iff_resCode_eq_bot C).mp hC.1
   rw [eq_bot_iff]
@@ -324,7 +478,7 @@ theorem isLeftLCD_iff_isFree_and_resCode_isLCD (C : EpCode p ι) :
     rw [eq_bot_iff]
     intro x ⟨hxC, hxD⟩
     rcases (mem_iff_alpha_beta C x).mp hxC with ⟨haC, hbC⟩
-    rw [← hfree] at hbC
+    rw [← (isFreeEpCode_iff C).mp hfree] at hbC
     rcases mem_leftDual_iff_alpha_beta.mp hxD with ⟨haD, hbD⟩
     have ha0 : (fun i ↦ Ep.alpha p (x i)) = 0 :=
       (Submodule.mem_bot (ZMod p)).mp (hres_inf ▸ ⟨haC, haD⟩)
@@ -393,7 +547,11 @@ omit [Fintype ι] in
 theorem isFreeEpCode_epSpanMatrix_liftMatrix {κ : Type*} [Fintype κ]
     (G : Matrix κ ι (ZMod p)) :
     IsFreeEpCode (epSpanMatrix (liftMatrix p G)) := by
-  rw [IsFreeEpCode, resCode_epSpanMatrix_liftMatrix, torCode_epSpanMatrix_liftMatrix]
+  have : Module.Finite (ZMod p) (resCode (epSpanMatrix (liftMatrix p G))) := by
+    rw [resCode_epSpanMatrix_liftMatrix, Matrix.generatedBy_def]
+    exact Module.Finite.range G.vecMulLinear
+  exact isFreeEpCode_of_finite_res_eq_tor
+    (by rw [resCode_epSpanMatrix_liftMatrix, torCode_epSpanMatrix_liftMatrix])
 
 /-- Theorem `thm2` of the paper: if $C$ is a free $E_p$-linear code, $G$ is a generator matrix of
 $\mathrm{Res}(C)$, and $H$ is a parity-check matrix of $\mathrm{Res}(C)$, then
@@ -411,7 +569,7 @@ theorem epSpanMatrix_liftMatrix_eq_of_isFree {κ ρ : Type*} [Fintype κ] [Finty
   · ext x
     change x ∈ C ↔ x ∈ epSpanMatrix (liftMatrix p G)
     rw [epSpanMatrix_liftMatrix_eq_ofResTor, mem_iff_alpha_beta, mem_iff_alpha_beta,
-      resCode_ofResTor, torCode_ofResTor, ← hfree, hG]
+      resCode_ofResTor, torCode_ofResTor, ← (isFreeEpCode_iff C).mp hfree, hG]
   · ext x
     change x ∈ leftDual C ↔ x ∈ epSpanMatrix (liftMatrix p H)
     rw [epSpanMatrix_liftMatrix_eq_ofResTor, mem_iff_alpha_beta, mem_iff_alpha_beta,
@@ -441,7 +599,7 @@ theorem exists_generatorMatrix_liftMatrix_of_isLeftLCD {C : EpCode p ι}
     ext x
     change x ∈ C ↔ x ∈ epSpanMatrix (liftMatrix p G)
     rw [epSpanMatrix_liftMatrix_eq_ofResTor, mem_iff_alpha_beta, mem_iff_alpha_beta,
-      resCode_ofResTor, torCode_ofResTor, ← hfree,
+      resCode_ofResTor, torCode_ofResTor, ← (isFreeEpCode_iff C).mp hfree,
       (TauCeti.LinearCode.isGeneratorMatrix_def _ _).mp hG]
   refine ⟨Module.finrank (ZMod p) (resCode C), G, ?_, hG, hLCD⟩
   have hgen : (epSpanMatrix (liftMatrix p G)).IsGeneratorMatrix (liftMatrix p G) :=
@@ -507,7 +665,7 @@ theorem isEpMonomialEquivalent_iff_resCode_isMonomialEquivalent
     · intro hxB
       have haB : (fun i ↦ Ep.alpha p (x i)) ∈ resCode B := mem_resCode_iff.mpr ⟨x, hxB, rfl⟩
       have hbB : (fun i ↦ Ep.beta p (x i)) ∈ resCode B := by
-        rw [hB]
+        rw [(isFreeEpCode_iff B).mp hB]
         exact ((mem_iff_alpha_beta B x).mp hxB).2
       let y : ι → Ep p := epMonomialAction u e x
       have hyC : y ∈ C := by
@@ -518,7 +676,7 @@ theorem isEpMonomialEquivalent_iff_resCode_isMonomialEquivalent
           funext j
           simp [TauCeti.monomialEquiv_apply, epMonomialAction_apply, y]
         have hb_y : (fun j ↦ Ep.beta p (y j)) ∈ torCode C := by
-          rw [← hC, ← hmap]
+          rw [← (isFreeEpCode_iff C).mp hC, ← hmap]
           refine Submodule.mem_map.mpr ⟨fun i ↦ Ep.beta p (x i), hbB, ?_⟩
           funext j
           simp [TauCeti.monomialEquiv_apply, epMonomialAction_apply, y]
@@ -529,7 +687,7 @@ theorem isEpMonomialEquivalent_iff_resCode_isMonomialEquivalent
         ← mul_smul, Units.inv_mul, one_smul]
     · rintro ⟨y, hyC, rfl⟩
       rcases (mem_iff_alpha_beta C y).mp hyC with ⟨haC, hbC⟩
-      rw [← hC] at hbC
+      rw [← (isFreeEpCode_iff C).mp hC] at hbC
       rw [← hmap] at haC hbC
       rcases Submodule.mem_map.mp haC with ⟨u₀, hu₀, hu_eq⟩
       rcases Submodule.mem_map.mp hbC with ⟨v₀, hv₀, hv_eq⟩
@@ -546,7 +704,7 @@ theorem isEpMonomialEquivalent_iff_resCode_isMonomialEquivalent
         rwa [heq]
       have hb_map : (fun i ↦ Ep.beta p (epMonomialAction (fun k ↦ (u (e.symm k))⁻¹) e.symm y i)) ∈
           torCode B := by
-        rw [← hB]
+        rw [← hB.resCode_eq_torCode]
         have heq : (fun i ↦ Ep.beta p (epMonomialAction (fun k ↦ (u (e.symm k))⁻¹) e.symm y i)) =
             v₀ := by
           funext i
@@ -604,11 +762,11 @@ def leftLCDQuotientEquiv (p : ℕ) [Fact p.Prime] (ι : Type*) [Fintype ι] :
   invFun := Quotient.map
     (fun D ↦ ⟨ofResTor D.1 D.1 le_rfl,
       (isLeftLCD_iff_isFree_and_resCode_isLCD (ofResTor D.1 D.1 le_rfl)).mpr
-        ⟨by simp [IsFreeEpCode], by simp [D.2]⟩⟩)
+        ⟨isFreeEpCode_ofResTor D.1, by simp [D.2]⟩⟩)
     (fun D₁ D₂ h ↦ by
       change IsEpMonomialEquivalent (ofResTor D₁.1 D₁.1 le_rfl) (ofResTor D₂.1 D₂.1 le_rfl)
       exact (isEpMonomialEquivalent_iff_resCode_isMonomialEquivalent
-        (by simp [IsFreeEpCode]) (by simp [IsFreeEpCode])).mpr
+        (isFreeEpCode_ofResTor D₁.1) (isFreeEpCode_ofResTor D₂.1)).mpr
         (by simpa [resCode_ofResTor] using (show TauCeti.IsMonomialEquivalent D₁.1 D₂.1 from h)))
   left_inv q := by
     induction q using Quotient.ind with
@@ -619,7 +777,8 @@ def leftLCDQuotientEquiv (p : ℕ) [Fact p.Prime] (ι : Type*) [Fintype ι] :
       have heq : ofResTor (resCode C.1) (resCode C.1) le_rfl = C.1 := by
         ext x
         change x ∈ ofResTor (resCode C.1) (resCode C.1) le_rfl ↔ x ∈ C.1
-        rw [mem_iff_alpha_beta, mem_iff_alpha_beta, resCode_ofResTor, torCode_ofResTor, ← hfree]
+        rw [mem_iff_alpha_beta, mem_iff_alpha_beta, resCode_ofResTor, torCode_ofResTor,
+          ← (isFreeEpCode_iff C.1).mp hfree]
       rw [heq]
       exact (leftLCDSetoid p ι).refl C
   right_inv q := by
@@ -648,7 +807,8 @@ theorem IsFreeEpCode.hammingMinDist_eq_resCode {p : ℕ} [Fact p.Prime] {ι : Ty
     apply hne
     ext x
     change x ∈ C ↔ x ∈ (⊥ : EpCode p ι)
-    rw [mem_iff_alpha_beta, mem_bot, hbot, ← hfree, hbot, Submodule.mem_bot, Submodule.mem_bot]
+    rw [mem_iff_alpha_beta, mem_bot, hbot, ← (isFreeEpCode_iff C).mp hfree, hbot,
+      Submodule.mem_bot, Submodule.mem_bot]
     constructor
     · rintro ⟨ha, hb⟩
       funext i
@@ -695,7 +855,7 @@ theorem IsFreeEpCode.hammingMinDist_eq_resCode {p : ℕ} [Fact p.Prime] {ι : Ty
     rw [← hwt]
     have hzC : z ∈ C := mem_toZModSubmodule.mp hz
     rcases (mem_iff_alpha_beta C z).mp hzC with ⟨hz1, hz2⟩
-    rw [← hfree] at hz2
+    rw [← (isFreeEpCode_iff C).mp hfree] at hz2
     by_cases h1 : (fun i ↦ Ep.alpha p (z i)) = 0
     · have h2 : (fun i ↦ Ep.beta p (z i)) ≠ 0 := by
         intro h20
@@ -783,7 +943,7 @@ def leftLCDWithDistQuotientEquiv (p : ℕ) [Fact p.Prime] (ι : Type*) [Fintype 
   invFun := Quotient.map
     (fun ⟨D, hLCD, hd⟩ ↦ ⟨ofResTor D D le_rfl,
       ⟨(isLeftLCD_iff_isFree_and_resCode_isLCD (ofResTor D D le_rfl)).mpr
-        ⟨by simp [IsFreeEpCode], by simp [hLCD]⟩, by
+        ⟨isFreeEpCode_ofResTor D, by simp [hLCD]⟩, by
         by_cases hbot : D = ⊥
         · have hCbot : ofResTor D D le_rfl = ⊥ := by
             rw [hbot]
@@ -814,13 +974,12 @@ def leftLCDWithDistQuotientEquiv (p : ℕ) [Fact p.Prime] (ι : Type*) [Fintype 
             simp only [mem_resCode_iff, mem_bot, Submodule.mem_bot]
             exact ⟨by rintro ⟨_, rfl, rfl⟩; funext i; simp,
               by rintro rfl; exact ⟨0, rfl, by funext i; simp⟩⟩
-          rw [(by simp [IsFreeEpCode] :
-              IsFreeEpCode (ofResTor D D le_rfl)).hammingMinDist_eq_resCode hCne,
+          rw [(isFreeEpCode_ofResTor D).hammingMinDist_eq_resCode hCne,
             resCode_ofResTor, hd]⟩⟩)
     (fun D₁ D₂ h ↦ by
       change IsEpMonomialEquivalent (ofResTor D₁.1 D₁.1 le_rfl) (ofResTor D₂.1 D₂.1 le_rfl)
       exact (isEpMonomialEquivalent_iff_resCode_isMonomialEquivalent
-        (by simp [IsFreeEpCode]) (by simp [IsFreeEpCode])).mpr
+        (isFreeEpCode_ofResTor D₁.1) (isFreeEpCode_ofResTor D₂.1)).mpr
         (by simpa [resCode_ofResTor] using (show TauCeti.IsMonomialEquivalent D₁.1 D₂.1 from h)))
   left_inv q := by
     induction q using Quotient.ind with
@@ -831,7 +990,8 @@ def leftLCDWithDistQuotientEquiv (p : ℕ) [Fact p.Prime] (ι : Type*) [Fintype 
       have heq : ofResTor (resCode C.1) (resCode C.1) le_rfl = C.1 := by
         ext x
         change x ∈ ofResTor (resCode C.1) (resCode C.1) le_rfl ↔ x ∈ C.1
-        rw [mem_iff_alpha_beta, mem_iff_alpha_beta, resCode_ofResTor, torCode_ofResTor, ← hfree]
+        rw [mem_iff_alpha_beta, mem_iff_alpha_beta, resCode_ofResTor, torCode_ofResTor,
+          ← (isFreeEpCode_iff C.1).mp hfree]
       rw [heq]
       exact (leftLCDSetoid p ι).refl ⟨C.1, C.2.1⟩
   right_inv q := by
@@ -854,11 +1014,11 @@ end Quotients
 
 section TernaryLowerBoundAndCounterexamples
 
-/-- Ternary LCD lower bound theorem (Section 3, line 345): if $\phi(n, m)$ denotes the number of
-ternary LCD codes of length $n \ge 1$ and dimension $m$, then there exist at least
+/-- Ternary LCD lower bound theorem (Theorem 3.10, Section 3, line 326): if $\phi(n, m)$ denotes
+the number of ternary LCD codes of length $n$ and dimension $m$, then there exist at least
 $\sum_{m=0}^n \lceil \phi(n, m) / (2^{n-1} n!) \rceil$ monomial inequivalent $E_3$-LCD codes of
 length $n$. -/
-theorem sum_ceil_phi_le_natCard_leftLCDQuotient_three (n : ℕ) [NeZero n] :
+theorem sum_ceil_phi_le_natCard_leftLCDQuotient_three (n : ℕ) :
     (∑ m ∈ Finset.range (n + 1),
       Nat.ceil ((Nat.card { D : LinearCode (ZMod 3) (Fin n) //
         D.IsLCD ∧ Module.finrank (ZMod 3) D = m } : ℚ) /
@@ -870,59 +1030,64 @@ theorem sum_ceil_phi_le_natCard_leftLCDQuotient_three (n : ℕ) [NeZero n] :
   have hParamCard : Fintype.card Param = 2 ^ n * Nat.factorial n := by
     simp [Param, Fintype.card_prod, ZMod.card_units_eq_totient,
       Nat.totient_prime Nat.prime_three, Fintype.card_perm]
-  have h2pow : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr (NeZero.ne n)
-    conv_lhs => rw [← Nat.sub_add_cancel hn1, pow_succ']
   let act : LinearCode (ZMod 3) (Fin n) → Param → LinearCode (ZMod 3) (Fin n) :=
     fun D g ↦ D.map (TauCeti.monomialEquiv g.1 g.2).toLinearMap
-  have hact_flip : ∀ (D : LinearCode (ZMod 3) (Fin n)) (g : Param),
-      act D (-g.1, g.2) = act D g := by
-    intro D g
-    ext x
-    simp only [act, Submodule.mem_map, LinearEquiv.coe_coe]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨-y, D.neg_mem hy, ?_⟩
-      funext j
-      simp [TauCeti.monomialEquiv_apply]
-    · rintro ⟨y, hy, rfl⟩
-      refine ⟨-y, D.neg_mem hy, ?_⟩
-      funext j
-      simp [TauCeti.monomialEquiv_apply]
-  have hflip_ne : ∀ g : Param, (-g.1, g.2) ≠ g := by
-    intro g h
-    have hu : -g.1 = g.1 := congrArg Prod.fst h
-    have hn1 : 0 < n := Nat.pos_of_ne_zero (NeZero.ne n)
-    have h0 : -(g.1 ⟨0, hn1⟩) = g.1 ⟨0, hn1⟩ := congrFun hu ⟨0, hn1⟩
-    have hval : (-1 : ZMod 3) * (g.1 ⟨0, hn1⟩ : ZMod 3) =
-        1 * (g.1 ⟨0, hn1⟩ : ZMod 3) := by
-      simpa using congrArg Units.val h0
-    have hcancel : (-1 : ZMod 3) = 1 := mul_right_cancel₀ (g.1 ⟨0, hn1⟩).ne_zero hval
-    revert hcancel
-    decide
   have horbit_card : ∀ D : LinearCode (ZMod 3) (Fin n),
       (Finset.univ.image (act D)).card ≤ 2 ^ (n - 1) * Nat.factorial n := by
     intro D
-    have h2le : 2 * (Finset.univ.image (act D)).card ≤ Fintype.card Param := by
-      rw [← Finset.card_univ, Finset.card_eq_sum_card_image (act D) Finset.univ]
-      have hfib : ∀ c ∈ Finset.univ.image (act D),
-          2 ≤ (Finset.univ.filter fun g : Param ↦ act D g = c).card := by
-        intro c hc
-        rcases Finset.mem_image.mp hc with ⟨g, _, rfl⟩
-        have hsub : ({(-g.1, g.2), g} : Finset Param) ⊆
-            Finset.univ.filter fun g' : Param ↦ act D g' = act D g := by
-          intro g' hg'
-          simp only [Finset.mem_insert, Finset.mem_singleton] at hg'
-          simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-          rcases hg' with rfl | rfl
-          · exact hact_flip D g
-          · rfl
-        calc 2 = ({(-g.1, g.2), g} : Finset Param).card := (Finset.card_pair (hflip_ne g)).symm
-          _ ≤ (Finset.univ.filter fun g' : Param ↦ act D g' = act D g).card :=
-            Finset.card_le_card hsub
-      simpa [Finset.sum_const, smul_eq_mul, mul_comm] using Finset.sum_le_sum hfib
-    rw [hParamCard, h2pow] at h2le
-    exact Nat.le_of_mul_le_mul_left (by simpa [mul_assoc] using h2le) (by decide : 0 < 2)
+    by_cases hn : n = 0
+    · subst hn
+      calc (Finset.univ.image (act D)).card
+          ≤ Finset.univ.card := Finset.card_image_le
+        _ = Fintype.card Param := Finset.card_univ
+        _ = 2 ^ (0 - 1) * Nat.factorial 0 := by simp [hParamCard]
+    · have h2pow : 2 ^ n = 2 * 2 ^ (n - 1) := by
+        have hn1 : 1 ≤ n := Nat.one_le_iff_ne_zero.mpr hn
+        conv_lhs => rw [← Nat.sub_add_cancel hn1, pow_succ']
+      have hact_flip : ∀ (g : Param), act D (-g.1, g.2) = act D g := by
+        intro g
+        ext x
+        simp only [act, Submodule.mem_map, LinearEquiv.coe_coe]
+        constructor
+        · rintro ⟨y, hy, rfl⟩
+          refine ⟨-y, D.neg_mem hy, ?_⟩
+          funext j
+          simp [TauCeti.monomialEquiv_apply]
+        · rintro ⟨y, hy, rfl⟩
+          refine ⟨-y, D.neg_mem hy, ?_⟩
+          funext j
+          simp [TauCeti.monomialEquiv_apply]
+      have hflip_ne : ∀ g : Param, (-g.1, g.2) ≠ g := by
+        intro g h
+        have hu : -g.1 = g.1 := congrArg Prod.fst h
+        have hn1 : 0 < n := Nat.pos_of_ne_zero hn
+        have h0 : -(g.1 ⟨0, hn1⟩) = g.1 ⟨0, hn1⟩ := congrFun hu ⟨0, hn1⟩
+        have hval : (-1 : ZMod 3) * (g.1 ⟨0, hn1⟩ : ZMod 3) =
+            1 * (g.1 ⟨0, hn1⟩ : ZMod 3) := by
+          simpa using congrArg Units.val h0
+        have hcancel : (-1 : ZMod 3) = 1 := mul_right_cancel₀ (g.1 ⟨0, hn1⟩).ne_zero hval
+        revert hcancel
+        decide
+      have h2le : 2 * (Finset.univ.image (act D)).card ≤ Fintype.card Param := by
+        rw [← Finset.card_univ, Finset.card_eq_sum_card_image (act D) Finset.univ]
+        have hfib : ∀ c ∈ Finset.univ.image (act D),
+            2 ≤ (Finset.univ.filter fun g : Param ↦ act D g = c).card := by
+          intro c hc
+          rcases Finset.mem_image.mp hc with ⟨g, _, rfl⟩
+          have hsub : ({(-g.1, g.2), g} : Finset Param) ⊆
+              Finset.univ.filter fun g' : Param ↦ act D g' = act D g := by
+            intro g' hg'
+            simp only [Finset.mem_insert, Finset.mem_singleton] at hg'
+            simp only [Finset.mem_filter, Finset.mem_univ, true_and]
+            rcases hg' with rfl | rfl
+            · exact hact_flip g
+            · rfl
+          calc 2 = ({(-g.1, g.2), g} : Finset Param).card := (Finset.card_pair (hflip_ne g)).symm
+            _ ≤ (Finset.univ.filter fun g' : Param ↦ act D g' = act D g).card :=
+              Finset.card_le_card hsub
+        simpa [Finset.sum_const, smul_eq_mul, mul_comm] using Finset.sum_le_sum hfib
+      rw [hParamCard, h2pow] at h2le
+      exact Nat.le_of_mul_le_mul_left (by simpa [mul_assoc] using h2le) (by decide : 0 < 2)
   let X (m : ℕ) := { D : LinearCode (ZMod 3) (Fin n) // D.IsLCD ∧ Module.finrank (ZMod 3) D = m }
   let toLCD {m : ℕ} (D : X m) : { D : LinearCode (ZMod 3) (Fin n) // D.IsLCD } := ⟨D.1, D.2.1⟩
   let R (m : ℕ) : Setoid (X m) := Setoid.comap toLCD (fpLCDSetoid 3 (Fin n))
@@ -985,7 +1150,7 @@ theorem sum_ceil_phi_le_natCard_leftLCDQuotient_three (n : ℕ) [NeZero n] :
     _ ≤ Fintype.card (Quotient (fpLCDSetoid 3 (Fin n))) := Fintype.card_le_of_injective inj hinj
     _ = Nat.card (Quotient (fpLCDSetoid 3 (Fin n))) := (Nat.card_eq_fintype_card).symm
 
-/-- Examples 1 and 2 of the paper (lines 297–299 and 380–382): the $E_2$-linear codes
+/-- Examples 1 and 2 of the paper (lines 279–281 and 361–363): the $E_2$-linear codes
 $B = \{000, rr0, ss0, tt0, 0t0, rs0, sr0, t00\}$ and
 $C = \{000, r0r, s0s, t0t, 0t0, rtr, sts, ttt\}$ are non-free ($m_2 = 1 > 0$), have monomial
 equivalent residue codes over $\mathbb{F}_2$, yet are not monomial equivalent over $E_2$
@@ -1023,7 +1188,7 @@ theorem example_nonFree_counterexamples :
   have hresC : resCode C = resC := resCode_ofResTor _ _ _
   have htorC : torCode C = torC := torCode_ofResTor _ _ _
   have hnotFreeB : ¬ IsFreeEpCode B := by
-    rw [IsFreeEpCode, hresB, htorB]
+    rw [isFreeEpCode_iff, hresB, htorB]
     intro h
     have hmem : (![(0 : ZMod 2), 1, 0]) ∈ resB := by
       rw [h]
@@ -1035,7 +1200,7 @@ theorem example_nonFree_counterexamples :
     rw [h0] at h1
     exact zero_ne_one h1
   have hnotFreeC : ¬ IsFreeEpCode C := by
-    rw [IsFreeEpCode, hresC, htorC]
+    rw [isFreeEpCode_iff, hresC, htorC]
     intro h
     have hmem : (![(0 : ZMod 2), 1, 0]) ∈ resC := by
       rw [h]

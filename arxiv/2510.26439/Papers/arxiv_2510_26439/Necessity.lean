@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hongliang Lai, Mengyu Luo, and Jie Zhang,
 "When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?",
-arXiv:2510.26439 (v1), https://arxiv.org/abs/2510.26439.
+arXiv:2510.26439 (v2), https://arxiv.org/abs/2510.26439.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -15,11 +15,11 @@ no endorsement by the original authors is implied. See README.md.
 public import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 
 /-!
-# Necessity of Conditions for $\tau_{T, L}$ to Be a Triangle Function (`arXiv:2510.26439v1`)
+# Necessity of Conditions for $\tau_{T, L}$ to Be a Triangle Function (`arXiv:2510.26439v2`)
 
 This module formalizes the necessity direction of the main characterization theorem from
 Hongliang Lai, Mengyu Luo, and Jie Zhang, *"When is the operation $\tau_{_{T,L}}$ a triangle
-function on $\Delta^+$?"* (`arXiv:2510.26439v1`, Section 3): whenever $T \in \mathcal{T}$
+function on $\Delta^+$?"* (`arXiv:2510.26439v2`, Section 3): whenever $T \in \mathcal{T}$
 (`IsTNormPreOp T`), $L \in \mathcal{L}$ (`IsTConormPreOp L`), and the supremum convolution
 $\tau_{T, L}$ (`tauOp T L`) defines a triangle function on $\Delta^+$ (`IsRawTriangleFunction`),
 necessarily:

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Arian L. von Blanckenburg, Domenico
    Giulini, Philip K. Schwartz, "The trace-free Einstein tensor is not variational for the
-   metric as field variable", arXiv:2509.02490 (v1), https://arxiv.org/abs/2509.02490v1, DOI:
+   metric as field variable", arXiv:2509.02490 (v2), https://arxiv.org/abs/2509.02490v2, DOI:
    https://doi.org/10.1088/1361-6382/ae4709. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -30,7 +30,7 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Formalization of the extended Vainberg--Tonti Lagrangian, the variational completion theorem
 (Hohmann--Pfeifer--Voicu 2021, Theorem 1), and its non-variationality contrapositive from
-von Blanckenburg, Giulini, and Schwartz (`arXiv:2509.02490v1`).
+von Blanckenburg, Giulini, and Schwartz (`arXiv:2509.02490v2`).
 
 ## Main declarations
 
@@ -40,11 +40,11 @@ von Blanckenburg, Giulini, and Schwartz (`arXiv:2509.02490v1`).
 * `not_isLocallyVariationalAlongRay_of_vainbergTonti_zero`,
   `not_isLocallyVariationalOn_of_vainbergTonti_zero`,
   `not_isLocallyVariationalOn_of_vainbergTonti_ne`: variational completion contrapositive
-  (`arXiv:2509.02490v1`).
+  (`arXiv:2509.02490v2`).
 
 ## Source correspondence
 
-* `arXiv:2509.02490v1`, `trace-free_Einstein_not_variational.tex`, lines 271--319:
+* `arXiv:2509.02490v2`, `trace-free_Einstein_not_variational.tex`, lines 271--319:
   extended Vainberg--Tonti Lagrangian, variational completion theorem, and
   `\label{thm:var_compl_contrap}`.
 
@@ -309,7 +309,7 @@ private lemma integrable_uncurry_prod_of_bound {α β : Type*} [TopologicalSpace
   filter_upwards [ae_restrict_mem (hs.prod ht)] with p hp; exact hbound p.1 hp.1 p.2 hp.2
 
 /-- **Extended Vainberg--Tonti Variational Completion Theorem** (Hohmann--Pfeifer--Voicu 2021,
-Theorem 1; `arXiv:2509.02490v1`, lines 300--306): if `P` is locally variational along the scaling
+Theorem 1; `arXiv:2509.02490v2`, lines 300--306): if `P` is locally variational along the scaling
 ray `a` of `y` and admits convergent dominated Vainberg--Tonti data at `y`, then the first
 variation of the extended Vainberg--Tonti action `∫_Ω L_{VT}[y]` equals `∫_Ω ⟪P[y], η⟫_ℝ`. -/
 theorem vainbergTonti_firstVariation [CompleteSpace V]
@@ -676,7 +676,7 @@ theorem vainbergTonti_firstVariation [CompleteSpace V]
       congrArg (fun v ↦ P.toFun (x, v)) (jetProlong_congr_of_eventuallyEq (hyε_eq.const_smul u)))
 
 /-- **Variational Completion Non-Variationality Contrapositive (Localized Ray Version)**
-(`arXiv:2509.02490v1`, lines 312--319): if `P` admits convergent
+(`arXiv:2509.02490v2`, lines 312--319): if `P` admits convergent
 dominated Vainberg--Tonti data at `y` along scaling ray `a`, the associated Vainberg--Tonti
 Lagrangian vanishes near `y` under compactly supported variations, and `P[y]` is nonzero at some
 `x₀ ∈ Ω`, then `P` is not locally variational along the ray of `y`. -/
@@ -699,7 +699,7 @@ theorem not_isLocallyVariationalAlongRay_of_vainbergTonti_zero [CompleteSpace V]
     dsimp only; rw [hε x hx, h0, sub_self]; rfl)
 
 /-- **Variational Completion Non-Variationality Contrapositive (Vanishing Vainberg--Tonti
-Lagrangian)** (`arXiv:2509.02490v1`, lines 312--319): if `P`
+Lagrangian)** (`arXiv:2509.02490v2`, lines 312--319): if `P`
 admits convergent dominated Vainberg--Tonti data at `y` along scaling ray `a`, the associated
 Vainberg--Tonti Lagrangian vanishes near `y`, and `P[y]` is nonzero at some `x₀ ∈ Ω`, then `P` is
 not locally variational on `Ω ×ˢ jetDomain E V W m`. -/
@@ -714,7 +714,7 @@ theorem not_isLocallyVariationalOn_of_vainbergTonti_zero [CompleteSpace V]
     (hP.isLocallyVariationalAlongRay a hVT.isSmoothFieldOn.contDiffOn)
 
 /-- **Variational Completion Non-Variationality Contrapositive (General Discrepancy Version)**
-(`arXiv:2509.02490v1`, lines 312--319): if the first variation
+(`arXiv:2509.02490v2`, lines 312--319): if the first variation
 of the Vainberg--Tonti action of `P` at `y` is represented by a local differential operator `Q`
 with `Q[y](x₀) ≠ P[y](x₀)` for some `x₀ ∈ Ω`, then `P` is not locally variational on
 `Ω ×ˢ jetDomain E V W m`. -/

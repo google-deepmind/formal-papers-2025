@@ -1,5 +1,7 @@
 # A Semantics for Belief in Simplicial Complexes (`arXiv:2512.14647v2`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Adam Bjorndahl and Philip Sink, *"A Semantics for Belief in Simplicial
 Complexes"*, `arXiv:2512.14647v2` (`AIML26Submission6.25.26.tex`; *Electronic Proceedings in
 Theoretical Computer Science* 447, 2026, pp. 173–188, DOI `10.4204/EPTCS.447.10`), proved under

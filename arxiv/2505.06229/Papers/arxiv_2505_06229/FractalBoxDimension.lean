@@ -27,7 +27,7 @@ import Papers.arxiv_2505_06229.SigmoidalKernel
 # Box-Counting Dimension of $\alpha$-Fractal Graphs
 
 Formalizes the box-counting dimension analysis for graphs of Barnsley–Navascués $\alpha$-fractal
-interpolation functions $f^\alpha$ from Section 4 (`\label{sec4}`, Proposition 4.1) of Bhat,
+interpolation functions $f^\alpha$ from Section 4 (Proposition 4.1) of Bhat,
 Khan, and Mursaleen (`arXiv:2505.06229v2`).
 
 Specifically, using the canonical `Metric.lowerBoxDim` and `Metric.upperBoxDim` invariants on
@@ -67,7 +67,7 @@ $\mathbb{R}$ and on $\mathbb{R} \times \mathbb{R}$ (equipped with the sup metric
 ## Source correspondence
 
 - `AA_AK_MI_Fractal_2026.tex` (`arXiv:2505.06229v2`, Section 4):
-  - Repaired Proposition 4.1 (`\label{naseem}`, lines 503–512):
+  - Repaired Proposition 4.1 (lines 503–512):
     `Papers.arxiv_2505_06229.one_le_lowerBoxDim_alphaFractalGraph`,
     `Papers.arxiv_2505_06229.one_le_upperBoxDim_alphaFractalGraph`,
     `Papers.arxiv_2505_06229.upperBoxDim_alphaFractalGraph_le_of_le`,
@@ -79,7 +79,7 @@ $\mathbb{R}$ and on $\mathbb{R} \times \mathbb{R}$ (equipped with the sup metric
 ## Formalization Notes
 
 - In `AA_AK_MI_Fractal_2026.tex` (`arXiv:2505.06229v2`),
-  Proposition 4.1 (`\label{naseem}`, lines 503–512) asserts the exact equality
+  Proposition 4.1 (lines 503–512) asserts the exact equality
   $D = 1 + \log_N \kappa$ for $\kappa > 1$ (and $D = 1$ otherwise) without requiring a uniform
   partition, without requiring Lipschitz ($\mu = 1$) regularity of $f, \ss$ (for $0 < \mu < 1$, a
   Hölder function $f$ alone can have graph box dimension $> 1$ even at $\alpha = 0$), and without

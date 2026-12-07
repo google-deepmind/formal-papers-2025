@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Muhammad Bilal, "Network-Optimised Spiking
-   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v1),
-   https://arxiv.org/abs/2509.23516v1. Original paper copyright (c) 2026 the author(s), licensed
+   Neural Network for Event-Driven Networking", arXiv:2509.23516 (v4),
+   https://arxiv.org/abs/2509.23516v4. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -49,15 +49,15 @@ regimes, and the directed four-cycle counterexample for NOS under standard Lean 
 
 ## Source correspondence
 
-- `references.tex` (`arXiv:2509.23516v1`): `\ref{app:dI-G}`
-  (L1422--1440), `\eqref{eq:blockJ_app}`--`\eqref{eq:additive_proxy_app}` (L1474--1516),
-  `\ref{app:stability-threshold}` (L1792--1844), and `\ref{sec:bifurcationOP}` (L1930--1951).
+- `references.tex` (`arXiv:2509.23516v4`): Appendix K.2 (`L1422`--`1440`), Equations (67)--(71)
+  (`L1474`--`1516`), Appendix K.6 (`L1792`--`1844`), and Appendix L (`L1930`--`1951`,
+  Corollary 1.2).
 
 ## Formalization notes
 
-See `## Formalization Notes` in `Papers/arxiv_2509_23516/README.md` for Item 7 (necessity of
-$g\,\rho(W) < k^\star$, symmetric and damped equivalences, Bilharz--Frank characterization, and
-directed $C_4$ counterexample).
+See `## Formalization Notes` in `README.md` for Item 7 (necessity of $g\,\rho(W) < k^\star$,
+symmetric and damped equivalences, Bilharz--Frank characterization, and directed $C_4$
+counterexample).
 -/
 
 public section

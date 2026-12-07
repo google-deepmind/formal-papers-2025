@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: K. L. Kozlov, A. G. Leiderman, "On two
    methods of constructing compactifications of topological groups", arXiv:2507.10353,
-   https://arxiv.org/abs/2507.10353v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.10353v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -24,7 +24,7 @@ import Mathlib.Topology.Compactification.StoneCech
 # Equivariant, Uniform, and Roelcke Hierarchy of Group Compactifications
 
 Formalization of Section 3.1 of K. L. Kozlov and A. G. Leiderman, *"On two
-methods of constructing compactifications of topological groups"* (`arXiv:2507.10353v1`), under
+methods of constructing compactifications of topological groups"* (`arXiv:2507.10353v2`), under
 standard Lean axioms: the equivariant/uniform hierarchy,
 maximality of the Roelcke compactification $b_r G$ in $\mathbb{G}^{\leftrightarrow}(G)$ and
 $\mathbb{G}^*(G)$, SIN and commutative group behavior,
@@ -49,14 +49,14 @@ and closed-remainder Stone--Čech quotient separations on $\mathbb{Z}$ and `Dihe
 
 ## Source correspondence
 
-- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v1`), §3.1:
+- `versionArchivKozLiedII.tex` (`arXiv:2507.10353v2`), §3.1:
   Proposition `\label{compinv}`, Proposition `\label{coinunif}`, Proposition `\label{blrlck}`,
   Remark `\label{examp36}`, and Example `\label{examp36}`.
 
 ## Formalization Notes
 
 - **SIN-group remark (`\label{examp36}`, `versionArchivKozLiedII.tex` L501--505,
-  `arXiv:2507.10353v1`)**: On SIN groups, $\forall bG \in \mathbb{G}(G),\ bG \le b_r G$ holds
+  `arXiv:2507.10353v2`)**: On SIN groups, $\forall bG \in \mathbb{G}(G),\ bG \le b_r G$ holds
   (`le_roelcke_of_isGCompactification_of_isSINGroup`), while $\mathbb{G}^{\leftrightarrow}(G) =
   \mathbb{G}(G)$ holds for commutative and precompact groups
   (`isGBiCompactification_iff_isGCompactification_of_commGroup`), but fails on discrete

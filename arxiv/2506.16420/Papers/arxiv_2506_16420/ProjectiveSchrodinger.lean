@@ -3,7 +3,7 @@ module
    Adapted (AI-generated Lean 4 formalization) from: Laura Grazioli, Yukuan Hu, Eric Cancès,
    "Critical point search and linear response theory for computing electronic excitation
    energies of molecular systems. Part I: General framework, application to Hartree-Fock and
-   DFT", arXiv:2506.16420 (v1), https://arxiv.org/abs/2506.16420, DOI:
+   DFT", arXiv:2506.16420 (v2), https://arxiv.org/abs/2506.16420, DOI:
    https://doi.org/10.1063/5.0302841. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -37,7 +37,7 @@ Formalization under standard Lean axioms of rank-one Hermitian projectors `ψ ψ
 bijection with complex projective space `ℙ ℂ (EuclideanSpace ℂ (Fin n))`, the linear FCI energy
 functional and Rayleigh quotient, and the equivalence between the time-dependent Schrödinger
 equation (in normalized and unnormalized gauges) and the quantum Liouville equation
-`dΓ/dt = -i [H, Γ]` (`arXiv:2506.16420v1`, Section 3.3, lines 551–578).
+`dΓ/dt = -i [H, Γ]` (`arXiv:2506.16420v2`, Section 3.3, lines 551–578).
 
 ## Main declarations
 
@@ -49,7 +49,7 @@ equation (in normalized and unnormalized gauges) and the quantum Liouville equat
 
 ## Source correspondence
 
-* `LR_Kahler_v2.tex` (`arXiv:2506.16420v1`), Section 3.3
+* `LR_Kahler_v2.tex` (`arXiv:2506.16420v2`), Section 3.3
   (`\label{subsec:linear_functionals}`, lines 551–578).
 
 ## Formalization Notes

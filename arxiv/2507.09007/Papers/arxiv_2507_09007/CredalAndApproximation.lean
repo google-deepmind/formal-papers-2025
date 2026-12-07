@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -29,7 +29,8 @@ results of `arXiv:2507.09007v2`:
    positive-likelihood MLE, and Walley no-sure-loss coherence for finite indicator portfolios.
 2. **Alpha-cut confidence distributions and inner probabilistic approximations**: equivalence of
    $Q_z \in \mathcal{C}(\pi_z)$ with weak-cut (`imConfidenceSet`) and strong-cut (`imStrongCut`)
-   $(1 - \alpha)$-credibility bounds, `IsInnerProbabilisticApprox`, uniform contour pushforward
+   $(1 - \alpha)$-credibility bounds, `IsInnerProbabilisticApprox` (and its strong-cut equivalence
+   `isInnerProbabilisticApprox_iff_imStrongCut`), uniform contour pushforward
    $Q_z^\star \circ \pi_z^{-1} = \mathrm{Unif}(0, 1)$, exact credibility–confidence probability
    matching, a continuous witness on $\mathbb{R}$, and conservative outer-bound coverage.
 3. **Kernel mixture characterization of the credal set and level-set concentration**: sufficiency
@@ -48,6 +49,7 @@ results of `arXiv:2507.09007v2`:
   `exists_nonneg_netPayoff_possibilisticIM`, `exists_pos_netPayoff_possibilisticIM`
 - `mem_imCredalSet_iff_imConfidenceSet`, `mem_imCredalSet_iff_imStrongCut`,
   `IsInnerProbabilisticApprox`, `IsInnerProbabilisticApprox.imStrongCut_eq`,
+  `isInnerProbabilisticApprox_iff_imStrongCut`,
   `IsInnerProbabilisticApprox.map_contour_eq_uniformMeasure`,
   `innerProbabilisticApprox_credibility_confidence_matching`,
   `exists_isInnerProbabilisticApprox_real`, `coverage_outerBound_of_imConfidenceSet_subset`
@@ -61,21 +63,21 @@ results of `arXiv:2507.09007v2`:
 ## Source correspondence
 
 Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
-- `\label{SS:conditional}`, `\label{eq:general.credal}` (`imreview.tex:560-576`):
+- Section 3.4, Eq. (8), and Appendix D (`imreview.tex:541-544`, `563-566`, `1079-1111`):
   `possibilisticIMLower_eq_conjugateNecessity`, `mem_possibilisticCredalSet_possibilisticIM_iff`,
   `nonempty_possibilisticCredalSet_possibilisticIM`, `exists_nonneg_netPayoff_possibilisticIM`,
   `exists_pos_netPayoff_possibilisticIM`.
-- `\label{SS:computation}`, `\label{eq:poss.credal}`, `\label{eq:imcd}`, `\label{eq:char}`, and
-  Section 4.2 (`imreview.tex:599-621`, `725`): `mem_imCredalSet_iff_imConfidenceSet`,
-  `mem_imCredalSet_iff_imStrongCut`, `IsInnerProbabilisticApprox`,
-  `IsInnerProbabilisticApprox.imStrongCut_eq`,
+- Section 3.5, Eqs. (9)–(11), and Section 4.2 (`imreview.tex:568-589`, `689`):
+  `mem_imCredalSet_iff_imConfidenceSet`, `mem_imCredalSet_iff_imStrongCut`,
+  `IsInnerProbabilisticApprox`, `IsInnerProbabilisticApprox.imStrongCut_eq`,
+  `isInnerProbabilisticApprox_iff_imStrongCut`,
   `IsInnerProbabilisticApprox.map_contour_eq_uniformMeasure`,
   `innerProbabilisticApprox_credibility_confidence_matching`,
   `bind_mem_possibilisticCredalSet_of_kernel_confidenceSet`,
   `mem_possibilisticCredalSet_iff_exists_mixture`, `isInnerProbabilisticApprox_bind_iff`,
   `isInnerProbabilisticApprox_bind_iff_ae_levelSet`,
   `coverage_outerBound_of_imConfidenceSet_subset`.
-- `\label{A:possibility}`, `\label{eq:credal}` (`imreview.tex:967-990`):
+- Appendix A and Eq. (16) (`imreview.tex:929-954`):
   `one_sub_le_necessity_imConfidenceSet`, `necessity_imConfidenceSet_eq_one_sub`,
   `exists_strict_gt_necessity_imConfidenceSet`, `probToPoss_mem_credalSet_and_subset_comonotone`,
   `not_probToPoss_credalSet_subset_all_contours`,
@@ -83,7 +85,7 @@ Corresponds to `imreview.tex` (`arXiv:2507.09007v2`):
 
 ## Formalization Notes
 
-1. **Appendix A (`imreview.tex:986`, `arXiv:2507.09007v2`)**: Credal minimality
+1. **Appendix A (`imreview.tex:950`, `arXiv:2507.09007v2`)**: Credal minimality
    $\mathcal{C}(\overline{\Pi}) \subseteq \mathcal{C}(\overline{\Pi}')$ for
    $\pi(z) = P\{f(Z) \le f(z)\}$ requires $f(w) \le f(z) \implies \pi'(w) \le \pi'(z)$
    (`probToPoss_mem_credalSet_and_subset_comonotone`), refuted without comonotonicity by
@@ -240,6 +242,36 @@ theorem IsInnerProbabilisticApprox.imStrongCut_eq {Z TT : Type*} [MeasurableSpac
   have hsub : imStrongCut π α z ⊆ imConfidenceSet π α z := fun θ hθ ↦
     mem_imConfidenceSet_iff.mpr (le_of_lt (mem_imStrongCut_iff.mp hθ))
   exact le_antisymm ((measureReal_mono hsub).trans_eq (h.2 α hα)) hge
+
+/-- Equivalence between `IsInnerProbabilisticApprox` (weak cuts `imConfidenceSet`) and the
+corresponding strong-cut probability-matching property (`imStrongCut`) for measurable
+`[0, 1]`-valued contours, reconciling Eqs. (5) and (9)–(10) of `imreview.tex`. -/
+theorem isInnerProbabilisticApprox_iff_imStrongCut {Z TT : Type*} [MeasurableSpace TT]
+    {π : Z → TT → ℝ} {z : Z} (hπ : Measurable (π z))
+    (h01 : ∀ θ : TT, 0 ≤ π z θ ∧ π z θ ≤ 1) {Q_star : Measure TT} :
+    IsInnerProbabilisticApprox π z Q_star ↔
+      Q_star ∈ possibilisticCredalSet (π z) ∧
+        ∀ α ∈ Icc (0 : ℝ) 1, Q_star.real (imStrongCut π α z) = 1 - α := by
+  refine ⟨fun h ↦ ⟨h.1, fun α hα ↦ h.imStrongCut_eq hπ h01 hα⟩, fun ⟨hcred, hstrong⟩ ↦ ?_⟩
+  refine ⟨hcred, fun α hα ↦ ?_⟩
+  have hQ_prob : IsProbabilityMeasure Q_star := (mem_possibilisticCredalSet_iff.mp hcred).1
+  have hge : 1 - α ≤ Q_star.real (imConfidenceSet π α z) :=
+    (mem_imCredalSet_iff_imConfidenceSet hπ h01).mp hcred α hα
+  refine le_antisymm ?_ hge
+  rcases hα.1.eq_or_lt with rfl | hα_pos
+  · have huniv : imConfidenceSet π 0 z = univ :=
+      eq_univ_of_forall fun θ ↦ mem_imConfidenceSet_iff.mpr (h01 θ).1
+    rw [huniv, probReal_univ, sub_zero]
+  · refine le_of_forall_pos_lt_add fun ε hε ↦ ?_
+    let β : ℝ := max 0 (α - min (α / 2) (ε / 2))
+    have hmin_pos : 0 < min (α / 2) (ε / 2) := lt_min (by linarith) (by linarith)
+    have hβ_lt : β < α := max_lt hα_pos (by linarith)
+    have hβ_mem : β ∈ Icc (0 : ℝ) 1 := ⟨le_max_left _ _, hβ_lt.le.trans hα.2⟩
+    have hsub : imConfidenceSet π α z ⊆ imStrongCut π β z := fun θ hθ ↦
+      mem_imStrongCut_iff.mpr (hβ_lt.trans_le (mem_imConfidenceSet_iff.mp hθ))
+    have hle_strong : Q_star.real (imConfidenceSet π α z) ≤ 1 - β :=
+      (measureReal_mono hsub).trans_eq (hstrong β hβ_mem)
+    linarith [le_max_right (0 : ℝ) (α - min (α / 2) (ε / 2)), min_le_right (α / 2) (ε / 2)]
 
 private lemma prob_eq_one_of_ae_mem {X : Type*} [MeasurableSpace X] {μ : Measure X}
     [IsProbabilityMeasure μ] {s : Set X} (h : ∀ᵐ x ∂μ, x ∈ s) : μ s = 1 := by

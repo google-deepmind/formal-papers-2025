@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Juraj Bodik, Yaxuan Huang, Bin Yu,
    "Cross-World Assumption and Refining Prediction Intervals for Individual Treatment Effects",
-   arXiv:2507.12581 (v1), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
+   arXiv:2507.12581 (v2), https://arxiv.org/abs/2507.12581. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,9 +22,9 @@ import TauCeti.Probability.Distributions.Exponential.Basic
 # Summary Theorem (`theorem_summary`) and $CW^{+CI}(\rho)$ Validity (`theorem_CI`)
 
 Formalization of:
-* Theorem 4+5 (`\label{theorem_summary}`, `sections/4.tex:40-52`): unified shortest-width
+* Theorem 4+5 (`theorem_summary`, `sections/4.tex:40-52`): unified shortest-width
   ($\rho = 1$) and largest-width ($\rho = -1$) marginal coverage synthesis and tightness witness.
-* Theorem~\ref{theorem_CI} (`sections/4.tex:81-103`, `sections/Theorem_CI.tex:1-104`): conditional
+* Theorem 3 (`theorem_CI`, `sections/4.tex:81-103`, `sections/Theorem_CI.tex:1-104`): conditional
   and marginal validity of $CW^{+CI}(\tilde\rho)$ prediction intervals at $\rho = 1$ in both the
   equal-variance branch ($\beta$-level confidence guarantee) and the repaired unequal-variance
   branch (with symmetric centered conditional distribution around its mean), together with an
@@ -32,29 +32,30 @@ Formalization of:
 
 ## Main declarations
 
-* `Papers.«arxiv-2507.12581».theorem_summary`,
-  `Papers.«arxiv-2507.12581».theorem_summary_tightness`: synthesis of the $\rho = 1$ and $\rho = -1$
+* `Papers.arxiv_2507_12581.theorem_summary`,
+  `Papers.arxiv_2507_12581.theorem_summary_tightness`: synthesis of the $\rho = 1$ and $\rho = -1$
   coverage regimes and tightness (`sections/4.tex:40-52`).
-* `Papers.«arxiv-2507.12581».theorem_CI_equal_var`,
-  `Papers.«arxiv-2507.12581».theorem_CI_unequal_var`,
-  `Papers.«arxiv-2507.12581».theorem_CI_marginal`: conditional and marginal validity of
+* `Papers.arxiv_2507_12581.theorem_CI_equal_var`,
+  `Papers.arxiv_2507_12581.theorem_CI_unequal_var`,
+  `Papers.arxiv_2507_12581.theorem_CI_marginal`: conditional and marginal validity of
   $CW^{+CI}(\tilde\rho)$ at $\rho = 1$ (`sections/4.tex:81-103`, `sections/Theorem_CI.tex`).
-* `Papers.«arxiv-2507.12581».theorem_CI_asymmetric_counterexample`: shifted-exponential
+* `Papers.arxiv_2507_12581.theorem_CI_asymmetric_counterexample`: shifted-exponential
   counterexample showing that symmetry around the conditional mean is necessary in the unequal-
-  variance branch of Theorem~\ref{theorem_CI}.
+  variance branch of Theorem 3 (`theorem_CI`).
 
 ## Source correspondence
 
-* `\label{theorem_summary}` (`sections/4.tex:40-52`): `theorem_summary`,
+* Theorem 4+5 / `theorem_summary` (`sections/4.tex:40-52`): `theorem_summary`,
   `theorem_summary_tightness`.
-* `\label{theorem_CI}` (`sections/4.tex:81-103`, `sections/Theorem_CI.tex:1-104`):
+* Theorem 3 / `theorem_CI` (`sections/4.tex:81-103`, `sections/Theorem_CI.tex:1-104`):
   `theorem_CI_equal_var`, `theorem_CI_unequal_var`, `theorem_CI_marginal`,
   `theorem_CI_asymmetric_counterexample`.
 
 ## Formalization notes
 
 * In Theorem 3 (`sections/4.tex:90-98`, `sections/Theorem_CI.tex:72-91`), the unequal-variance
-  branch implicitly assumes symmetry of the centered conditional outcome around its mean and
+  branch implicitly assumes symmetry of the centered conditional outcome around its mean together
+  with uniqueness of the `(1 - α)`-quantile (level-set injectivity of the CDF at `1 - α`), and
   writes `-2 * max` in place of `-2 * min`; `theorem_CI_unequal_var` states the repaired theorem
   and `theorem_CI_asymmetric_counterexample` exhibits the failure without symmetry.
 -/
@@ -72,14 +73,14 @@ namespace Papers.arxiv_2507_12581
 
 section TheoremSummary
 
-/-- **Theorem 4+5 (`\label{theorem_summary}`, `sections/4.tex:40-50`)**: given marginally valid
+/-- **Theorem 4+5 (`theorem_summary`, `sections/4.tex:40-50`)**: given marginally valid
 `9 / 10` arm bounds `μHat₀ - l₀ ≤ Y₀` and `Y₁ ≤ μHat₁ + u₁` (with `l₀, u₁ ≥ 0`), the
 $CW(\tilde\rho)$ upper prediction interval achieves `9 / 10` marginal coverage under either:
 1. **Shortest-width scenario** (`ρ = 1`): `SmallBiasAt` holds a.e. alongside one of the four
    compatibility regimes (`b_x ≤ 1`, `1 ≤ b_x`, conditional coverage `≥ 9 / 10`, or `φ₀ = φ₁`);
 2. **Largest-width scenario** (`ρ = -1`, `ρTilde ≤ -1`): at least one of conditional coverage
    `≥ 9 / 10`, equal conditional coverage `φ₀ = φ₁`, `95 / 100` marginal arm coverage, or convex
-   conditional quantile tails with constant variance ratio `b > 0` holds. -/
+   `(-Y₀)` conditional quantile tails with constant SD ratio `b > 0` and floor `δ > 0` holds. -/
 theorem theorem_summary {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α]
     {P : Measure Ω} [IsProbabilityMeasure P] {X : Ω → α} {Y₀ Y₁ : Ω → ℝ}
     {μHat₀ μHat₁ l₀ u₁ : α → ℝ} {ρTilde : ℝ}
@@ -142,7 +143,7 @@ theorem theorem_summary {Ω α : Type*} [MeasurableSpace Ω] [MeasurableSpace α
     · exact theorem_sum_convex_quantile hX.aemeasurable hY₀.aemeasurable hY₁.aemeasurable hμHat₀
         hμHat₁ hl₀_m hu₁_m hl₀_nn hu₁_nn hb hδ hcorr hsd hmarg₀ hmarg₁ hδ0 hδ1 hconv
 
-/-- **Theorem 4+5 tightness clause (`\label{theorem_summary}`, `sections/4.tex:50`)**:
+/-- **Theorem 4+5 tightness clause (`theorem_summary`, `sections/4.tex:50`)**:
 simultaneous satisfaction of conditional coverage, similarity, naive `95 / 100` calibration, and
 quantile convexity achieves `≥ 9 / 10` marginal coverage at `CW(-1)` while admitting zero coverage
 under any uniform slack `ε > 0` (and hence strictly `< 9 / 10`). -/
@@ -235,7 +236,7 @@ private lemma condDistrib_unit_eq_map {Ω β : Type*} [MeasurableSpace Ω] [Meas
   by_contra hne
   exact hpos (measure_mono_null (fun x hx ↦ by rcases hx with rfl; exact hne) (ae_iff.mp hae))
 
-/-- **Theorem `\label{theorem_CI}` (Case 1: equal conditional variances,
+/-- **Theorem `theorem_CI` (Case 1: equal conditional variances,
 `sections/4.tex:81-89`, `sections/Theorem_CI.tex:51-56`)**: on a product space `P_est.prod μ_x`
 modelling independent training-estimator randomness `P_est` and conditional outcome distribution
 `μ_x = condDistrib (Y₀, Y₁) X P x`, if $\rho(x) = 1$, $\mathrm{Var}(Y(0)\mid X=x) =
@@ -293,14 +294,15 @@ private lemma abs_sub_add_le_of_ci_bounds {d₀ d₁ l₀ u₁ r : ℝ}
   have hd_abs : |d₀ - d₁| ≤ d₀ + d₁ + r := by rw [abs_le]; constructor <;> linarith
   linarith [abs_add_le (d₀ - d₁) (l₀ - u₁)]
 
-/-- **Theorem `\label{theorem_CI}` (Case 2: unequal conditional variances, repaired with
+/-- **Theorem `theorem_CI` (Case 2: unequal conditional variances, repaired with
 symmetry around the conditional mean, `sections/4.tex:90-98`, `sections/Theorem_CI.tex:58-104`)**:
 when $\rho(x) = 1$, the centered conditional outcome $Y(0) - \mu_0(x)$ is symmetric around $0$
-with strictly increasing CDF, both conditional-on-estimator arm bounds satisfy exact $(1 - \alpha)$
-calibration for `P_est`-a.e. draw, and the half-width confidence bounds
-$\hat\mu_0 - \tfrac{1}{2} r \le \mu_0$ and $\mu_1 \le \hat\mu_1 + \tfrac{1}{2} r$ each hold with
-probability at least $1 - \beta / 2$, then for every $\tilde\rho \le 1$ with $l_0, u_1 \ge 0$,
-$CW^{+CI}(\tilde\rho)$ achieves conditional coverage at least $(1 - \alpha)(1 - \beta)$. -/
+with unique $(1 - \alpha)$-quantile (level-set injectivity of the CDF at `1 - alpha`), both
+conditional-on-estimator arm bounds satisfy exact $(1 - \alpha)$ calibration for `P_est`-a.e.
+draw, and the half-width confidence bounds $\hat\mu_0 - \tfrac{1}{2} r \le \mu_0$ and
+$\mu_1 \le \hat\mu_1 + \tfrac{1}{2} r$ each hold with probability at least $1 - \beta / 2$, then
+for every $\tilde\rho \le 1$ with $l_0, u_1 \ge 0$, $CW^{+CI}(\tilde\rho)$ achieves conditional
+coverage at least $(1 - \alpha)(1 - \beta)$. -/
 theorem theorem_CI_unequal_var {Ω_est Ω α : Type*} [MeasurableSpace Ω_est] [MeasurableSpace Ω]
     [MeasurableSpace α] {P_est : Measure Ω_est} [IsProbabilityMeasure P_est]
     (P : Measure Ω) [IsFiniteMeasure P] (X : Ω → α) (Y₀ Y₁ : Ω → ℝ) (x : α)
@@ -316,8 +318,12 @@ theorem theorem_CI_unequal_var {Ω_est Ω α : Type*} [MeasurableSpace Ω_est] [
         (fun p ↦ p.1 - ∫ q, q.1 ∂condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x) =
       (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).map
         (fun p ↦ -(p.1 - ∫ q, q.1 ∂condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x)))
-    (hstrict : StrictMono (fun t : ℝ ↦ (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real
-      {p | p.1 - (∫ q, q.1 ∂condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x) ≤ t}))
+    (huniq : ∀ s t : ℝ,
+      (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real
+        {p | p.1 - (∫ q, q.1 ∂condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x) ≤ s} = 1 - alpha →
+      (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real
+        {p | p.1 - (∫ q, q.1 ∂condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x) ≤ t} = 1 - alpha →
+      s = t)
     (hcal : ∀ᵐ ω ∂P_est,
       (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | μHat₀ ω - l₀ ω ≤ p.1} = 1 - alpha ∧
       (condDistrib (fun ω ↦ (Y₀ ω, Y₁ ω)) X P x).real {p | p.2 ≤ μHat₁ ω + u₁ ω} = 1 - alpha)
@@ -385,7 +391,7 @@ theorem theorem_CI_unequal_var {Ω_est Ω α : Type*} [MeasurableSpace Ω_est] [
         dsimp only [d₁]
         exact ⟨fun h ↦ by linarith, fun h ↦ by linarith⟩
       rwa [← measureReal_congr hae_set]
-    have hq_eq : d₀ + l₀ ω = (d₁ + u₁ ω) / b := hstrict.injective (hcal0'.trans hcal1'.symm)
+    have hq_eq : d₀ + l₀ ω = (d₁ + u₁ ω) / b := huniq _ _ hcal0' hcal1'
     have hbm : b * (d₀ + l₀ ω) = d₁ + u₁ ω := by
       have hb_ne : b ≠ 0 := hb_pos.ne'
       rw [hq_eq]; field_simp [hb_ne]
@@ -454,7 +460,7 @@ theorem theorem_CI_unequal_var {Ω_est Ω α : Type*} [MeasurableSpace Ω_est] [
         rw [integral_indicator_const _ (hE₀.inter hE₁), smul_eq_mul, mul_comm]
     _ ≤ ∫ ω, μ_x.real (Prod.mk ω ⁻¹' S) ∂P_est := hmono
 
-/-- **Marginal validity corollary of `\label{theorem_CI}` (`sections/4.tex:103`)**:
+/-- **Marginal validity corollary of `theorem_CI` (`sections/4.tex:103`)**:
 integrating the conditional coverage guarantee of `theorem_CI` over the covariate distribution
 `P.map X` yields marginal coverage of $CW^{+CI}(\tilde\rho)$ on the joint space `P_est.prod P`. -/
 theorem theorem_CI_marginal {Ω_est Ω α : Type*} [MeasurableSpace Ω_est] [MeasurableSpace Ω]
@@ -558,13 +564,13 @@ theorem theorem_CI_marginal {Ω_est Ω α : Type*} [MeasurableSpace Ω_est] [Mea
   calc q = ∫ _ : α, q ∂(P.map X) := by simp
     _ ≤ _ := integral_mono_ae (integrable_const q) hint_rhs hcond
 
-/-- **Counterexample to unpatched `\label{theorem_CI}` without symmetry (`sections/4.tex:90-98`,
+/-- **Counterexample to unpatched `theorem_CI` without symmetry (`sections/4.tex:90-98`,
 `sections/Theorem_CI.tex:72-80`)**: with shifted standard exponential $Y(0) = E - 1$ and
 $Y(1) = \tfrac{1}{2}(E - 1)$ where $E \sim \mathrm{Exp}(1)$ ($\rho = 1$, $\mathrm{Var}(Y(0)) = 1 \ne
 1/4 = \mathrm{Var}(Y(1))$, $\mu_0 = \mu_1 = 0$), deterministic unbiased estimators
 $\hat\mu_0 = \hat\mu_1 = 0$, $r = 0$, $\alpha = 1/10$, $\beta = 1/100$, $\tilde\rho = 1$, and exact
 $(1 - \alpha)$-calibrated bounds $l_0 = 1 + \log(9/10)$ and $u_1 = \tfrac{1}{2}(\log 10 - 1)$, all
-source hypotheses of Case 2 of `\label{theorem_CI}` hold, yet $CW^{+CI}(1)$ coverage is strictly
+source hypotheses of Case 2 of `theorem_CI` hold, yet $CW^{+CI}(1)$ coverage is strictly
 below $(1 - \alpha)(1 - \beta) = 891 / 1000$. -/
 theorem theorem_CI_asymmetric_counterexample :
     ∃ (P_est : Measure Unit) (_ : IsProbabilityMeasure P_est)

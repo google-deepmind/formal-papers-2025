@@ -1,7 +1,7 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Oliver Schnetz, "Graphical functions with
-   spin", arXiv:2504.05850 (v1), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
+   spin", arXiv:2504.05850 (v2), https://arxiv.org/abs/2504.05850. Original paper copyright (c)
    2025 the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Mathlib.NumberTheory.LSeries.RiemannZeta
 /-!
 # Primitive Scalar Feynman Integrals in Yukawa-$\phi^4$ Theory
 
-Formalizes Section 11 of `arXiv:2504.05850v1` (`gft2.tex:1941--2183`) and Figures
+Formalizes Section 11 of `arXiv:2504.05850v2` (`gft2.tex:1941--2183`) and Figures
 `fig:yukawaphi4`, `fig:Y4completion`, `fig:Y4ids1`, `fig:Y4ids2`, `fig:Y4factor`, `fig:smallex`,
 and `fig:largeex` (`G8_614`). The 4D Yukawa star-triangle uniqueness proof and `fig:Y4ids2`
 graphical spin reductions live in `Papers.«arxiv-2504.05850».YukawaStarTriangle` and
@@ -46,7 +46,7 @@ graphical spin reductions live in `Papers.«arxiv-2504.05850».YukawaStarTriangl
 
 ## Source correspondence
 
-Corresponds to `gft2.tex` (`arXiv:2504.05850v1`), Section 11
+Corresponds to `gft2.tex` (`arXiv:2504.05850v2`), Section 11
 (lines 1941--2183), and source figures `Yukawaphi4.pdf`, `Y4completion.pdf`, `Y4ids1.pdf`,
 `Y4ids2.pdf`, `Y4factor.pdf`, `Y4examples.pdf`, and `G8_614.pdf`.
 

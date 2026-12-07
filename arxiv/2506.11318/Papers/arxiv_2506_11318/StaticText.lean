@@ -29,9 +29,10 @@ Santos, *"String Matching with a Dynamic Pattern"* (`arXiv:2506.11318`, Sections
 * **Section 6 Substring Editions** (`main.tex:544-570`): `PartTree.deleteSub`,
   `PartTree.transposeSub`, and persistent `PartTree.copySub` all run in `O(log |P| + log |T|)`
   (`O(log |T|)` under `|P| ≤ |T|`), independent of substring length `ℓ`.
-* **Problem 1 Engine** (`stepStatic`, `tab:complexities_static`): unified handler for all
-  `PatternOp` operations (including `search` in `O(|P| + |P|_T log |T|)`), with a joint
-  non-vacuity witness (`staticText_nonvacuity_witness`).
+* **Problem 1 Engine** (`ofGreedySearch`, `ofChildTableSearch`, `stepStatic`,
+  `tab:complexities_static`): unified handler for all `PatternOp` operations (including `search` in
+  `O(|P| + |P|_T log |T|)` or `O(|P| log |Σ|)`), with a joint non-vacuity witness
+  (`staticText_nonvacuity_witness`).
 -/
 
 public section
@@ -636,6 +637,47 @@ theorem ofGreedySearch_numPieces {T P : List α} (hT : T ≠ []) :
   have hlen := congrArg List.length hmap
   rw [List.length_map, hgp] at hlen
   rw [havl.numPieces_eq, hent, hlen]
+
+/-- Build a valid balanced `PartTree` for pattern `P` via Section 5's `O(|P| log |Σ|)`
+child-table greedy search (`main.tex:542`, `tab:complexities_static`), returning
+`(tree, totalSteps)`. Handles both occurring and non-occurring patterns `P`. -/
+def ofChildTableSearch [Fintype α] (T P : List α) : PartTree α × ℕ :=
+  let g := greedyChildSearch T P
+  (ofEntries g.1, g.2 + g.1.length)
+
+/-- Specification of `ofChildTableSearch` (`main.tex:542`, `tab:complexities_static`):
+constructs a valid balanced `PartTree` of minimum size `|P|_T` for any pattern `P` (occurring or
+non-occurring) in at most `(2 * Nat.log 2 |Σ| + 3) * |P|` steps (`O(|P| log |Σ|)`). -/
+theorem ofChildTableSearch_spec [Fintype α] (T P : List α) :
+    let res := ofChildTableSearch T P
+    Valid T P res.1 ∧
+      res.1.queryCount T = occurrenceCount P T ∧
+      res.1.numPieces = minPartitionSize T P ∧
+      res.2 ≤ (2 * Nat.log 2 (Fintype.card α) + 3) * P.length := by
+  dsimp only [ofChildTableSearch]
+  obtain ⟨hmap, hranges⟩ := greedyChildSearch_spec T P
+  have hbound := greedyChildSearch_bound T P
+  obtain ⟨havl, hent, _⟩ := ofEntries_spec (greedyChildSearch T P).1
+  have hgp := greedyPartition_isOccurrencePartition T P
+  have hgp_len := greedyPartition_length_eq_minPartitionSize T P
+  have hent_len : (greedyChildSearch T P).1.length = minPartitionSize T P := by
+    have := congrArg List.length hmap
+    rw [List.length_map, hgp_len] at this
+    exact this
+  have hpart : IsRangePartition T P (ofEntries (greedyChildSearch T P).1).toEntries := by
+    rw [hent]
+    exact ⟨hmap ▸ hgp, hranges⟩
+  have hv : Valid T P (ofEntries (greedyChildSearch T P).1) := ⟨havl, hpart⟩
+  refine ⟨hv, hv.queryCount_eq, ?_, ?_⟩
+  · rw [havl.numPieces_eq, hent, hent_len]
+  · have hle : minPartitionSize T P ≤ P.length := minPartitionSize_le_length T P
+    have hmul : (2 * Nat.log 2 (Fintype.card α) + 3) * P.length =
+        2 * P.length * (Nat.log 2 (Fintype.card α) + 1) + P.length := by
+      rw [show 2 * Nat.log 2 (Fintype.card α) + 3 =
+          2 * (Nat.log 2 (Fintype.card α) + 1) + 1 by omega,
+        Nat.add_mul, Nat.one_mul, Nat.mul_assoc, Nat.mul_comm (Nat.log 2 (Fintype.card α) + 1),
+        ← Nat.mul_assoc]
+    omega
 
 /-- Unified step function solving **Problem 1** (`prob:dyn_pattern_static_text`,
 `main.tex:205-227, 544-570`): applies `op` to the current partition tree `t`, returning

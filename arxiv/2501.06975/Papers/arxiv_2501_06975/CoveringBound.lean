@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tongseok Lim, Kyeongsik Nam, Jinwon Sohn,
-   "Monotone Curve Estimation via Convex Duality", arXiv:2501.06975 (v1),
-   https://arxiv.org/abs/2501.06975v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Monotone Curve Estimation via Convex Duality", arXiv:2501.06975 (v2),
+   https://arxiv.org/abs/2501.06975v2. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -27,7 +27,7 @@ import Mathlib.Topology.MetricSpace.Lipschitz
 # Covering Bounds, Proximal Estimates, and Gaussian Tail Expectations
 
 Analytical tools for the statistical error analysis of *Monotone Curve Estimation via Convex
-Duality* (`arXiv:2501.06975v1`), proved under standard Lean axioms (`propext`, `Classical.choice`,
+Duality* (`arXiv:2501.06975v2`), proved under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`):
 
 - The simple inverse-root bound `\eqref{simplefact}` for $1$-strongly monotone functions and

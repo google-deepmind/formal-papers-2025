@@ -20,7 +20,7 @@ import Mathlib.Topology.MetricSpace.HausdorffDistance
 
 Formalization of Section 2 (`prop:2.1`, `prop:2.2`) of Bufetov's paper *Uniform Continuity in
 Distribution for Borel Transformations of Random Fields* (`arXiv:2512.24441`), providing the
-countable-coordinate reduction used in `Papers/arxiv-2512.24441/MainTheorem.lean` (`thm:main`).
+countable-coordinate reduction used in `Papers/arxiv_2512_24441/MainTheorem.lean` (`thm:main`).
 
 ## Main declarations
 
@@ -48,7 +48,7 @@ a $1$-Lipschitz topological embedding into $(\mathbb{C}^{\mathbb{N}}, d)$
 (`prop2_1_counterexample`).
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory Metric Set Topology
 open scoped BoundedContinuousFunction ENNReal NNReal

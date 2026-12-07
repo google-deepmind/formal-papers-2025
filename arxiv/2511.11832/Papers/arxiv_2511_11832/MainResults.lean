@@ -19,7 +19,7 @@ import Mathlib.Tactic.Ring
 /-!
 # Main Sumset Theorems and Optimality Example for Laurent Series
 
-This module completes the formalization of Gayfulin–Nesharim (`arXiv:2511.11832v1`), proving:
+This module completes the formalization of Gayfulin–Nesharim (`arXiv:2511.11832v2`), proving:
 
 1. **Sumsets of series with strictly increasing partial-quotient degrees
    (`\ref{thm:Gprime_analogue}`)**: for every field $\mathbb{K}$,
@@ -48,7 +48,7 @@ This module completes the formalization of Gayfulin–Nesharim (`arXiv:2511.1183
 
 ## Source correspondence
 
-In `shulga_analogue.tex` (`arXiv:2511.11832v1`):
+In `shulga_analogue.tex` (`arXiv:2511.11832v2`):
 
 * Section 1: `laurentGPrimeSet_add_self`.
 * Section 1: `laurentGSet_add_self`.

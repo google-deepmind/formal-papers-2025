@@ -1,17 +1,19 @@
 # Functional Uniqueness and Stability of Gaussian Priors in Optimal $L^1$ Estimation
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of the paper:
 
 - **Authors**: Leighton P. Barnes and Alex Dytso
 - **Title**: *Functional uniqueness and stability of Gaussian priors in optimal $L^1$ estimation*
-- **Source Version**: `arXiv:2511.16864v1` (https://arxiv.org/abs/2511.16864)
+- **Source Version**: `arXiv:2511.16864v2` (https://arxiv.org/abs/2511.16864)
 
 ## Source & Attribution
 
 - **Title**: *Functional uniqueness and stability of Gaussian priors in optimal L1 estimation*
 - **Author(s)**: Leighton Barnes, Alex Dytso
 - **Copyright**: Copyright © 2026 Leighton Barnes, Alex Dytso (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.16864 (`arXiv:2511.16864v1`); arXiv cs.IT (2026)
+- **Source**: https://arxiv.org/abs/2511.16864 (`arXiv:2511.16864v2`); arXiv cs.IT (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -26,7 +28,7 @@ This directory contains a Lean 4 formalization of the paper:
 
 ## Scope & Mathematical Overview
 
-All definitions, lemmas, propositions, theorems, and corollaries in `arXiv:2511.16864v1` (Sections 1–3 and Appendix A) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2511_16864`:
+All definitions, lemmas, propositions, theorems, and corollaries in `arXiv:2511.16864v2` (Sections 1–3 and Appendix A) are formalized under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2511_16864`:
 
 1. **Bayesian Estimation Under Additive Gaussian Noise & Monotonicity of the Conditional Median (Sections 1 & 2.1, Lemma 1)**:
    - For a prior density $f$ on $\mathbb{R}$ (`IsPriorDensity f`) and observation $Y = X + Z$ with $Z \sim \mathcal{N}(0, 1)$ independent of $X$, `posteriorDensity f y x`, `posteriorMeasure f y`, `condCdf f y x`, `condQuantile f p y`, `condMedian f y`, and `condMedianInv f x` formalize the posterior density, posterior probability measure, conditional CDF $F_{X \mid Y}(x \mid y)$, conditional $p$-quantile $\gamma_p(y)$, conditional median $\mathrm{med}(X \mid Y = y)$, and canonical generalized inverse $\psi^{-1}(x)$.

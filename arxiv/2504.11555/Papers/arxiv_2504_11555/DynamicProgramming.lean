@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Sunmook Choi, Yassir Jedra,
    Maryam Fazel, Sarah Dean, "Sub-optimality of the Separation Principle for Quadratic Control
-   from Bilinear Observations", arXiv:2504.11555, https://arxiv.org/abs/2504.11555. Original
+   from Bilinear Observations", arXiv:2504.11555v2, https://arxiv.org/abs/2504.11555. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -16,28 +16,29 @@ public import Papers.arxiv_2504_11555.Defs
 /-!
 # Dynamic Programming, Sub-Optimality of Affine Policies, and Optimal Nonlinear Control
 
-Formalization of Section 3.1 (Eq. `(5)`, Theorem 1, Theorem 2) and Sections 4.1, 4.2, and 4.4 of
-Sattar, Choi, Jedra, Fazel, and Dean (`arXiv:2504.11555`):
+Formalization of Section 3.1 (Eq. `(3.3)`, Theorem 1, Theorem 2) and Sections 4.1, 4.2, and 4.4 of
+Sattar, Choi, Jedra, Fazel, and Dean (`arXiv:2504.11555v2`):
 
-1. **Last-stage Bellman optimality and stage-$(T-2)$ DP decomposition (Section 4.4 & Eq. `(5)`)**:
+1. **Last-stage Bellman optimality and stage-$(T-2)$ DP decomposition (Section 4.4 & Eq. `(3.3)`)**:
    completion-of-squares optimality of $u_{T-1}^\star = u_{T-1}^{\mathrm{LQG}}$ at stage $T-1$
-   (Eqs. `(25)`–`(26)`), Woodbury precision covariance $\Sigma_{T-1|T-2}(u_{T-2})$ (Eq. `(27)`),
-   and $J_{T-2}(\hat{x}, \Sigma, u) = f_{\mathrm{LQG}}(u) + g(u) + c_0(\hat{x}, \Sigma)$
-   (Eq. `(5)` / Eq. `(31)`).
+   (`newfile.tex:1580-1587`), Woodbury precision covariance $\Sigma_{T-1|T-2}(u_{T-2})$
+   (`newfile.tex:1607-1612`), and
+   $J_{T-2}(\hat{x}, \Sigma, u) = f_{\mathrm{LQG}}(u) + g(u) + c_0(\hat{x}, \Sigma)$
+   (Eq. `(3.3)` / `newfile.tex:1621-1624`).
 2. **Non-optimality of affine policies and the separation principle (Theorem 1 & Section 4.1)**:
-   scalar 1D reduction `scalarTwoStepObj` (Eq. `(10)`), exact first derivative and 5th-order
-   stationary polynomial `scalarStationaryPoly` (Eq. `(11)`), polynomial-coefficient contradiction
-   (Eqs. `(12)`–`(17)`), absence of affine global minimizers, and a concrete well-posed witness
+   scalar 1D reduction `scalarTwoStepObj` (Eq. `(4.11)`), exact first derivative and 5th-order
+   stationary polynomial `scalarStationaryPoly` (Eq. `(4.15)`), polynomial-coefficient contradiction
+   (Eqs. `(4.17)`–`(4.26)`), absence of affine global minimizers, and a concrete well-posed witness
    where every affine policy is strictly sub-optimal.
 3. **Analytical nonlinear optimal controller for $T = 2$ (Theorem 2 & Section 4.2)**:
-   closed-form $1 \times 1$ Riccati recursion (Eq. `(9)`), second derivative test showing
+   closed-form $1 \times 1$ Riccati recursion (Eq. `(3.5)`), second derivative test showing
    $u_0^{\mathrm{LQG}}$ is a strict local maximizer when $\alpha \kappa^2 < \gamma C_1^2$, and
-   dual-branch nonlinear global minimizers $u_{0,\pm}^\star$ (Eq. `(8)`) via an exact
+   dual-branch nonlinear global minimizers $u_{0,\pm}^\star$ (Eq. `(3.4)`) via an exact
    sum-of-squares factorization.
 
 ## Main declarations
 
-- Last-stage Bellman & Eq. `(5)`: `lastStageStepValue`, `lastStageValue`,
+- Last-stage Bellman & Eq. `(3.3)`: `lastStageStepValue`, `lastStageValue`,
   `lastStageStepValue_eq_add_quad`, `lastStageValue_le_lastStageStepValue`,
   `lastStageStepValue_eq_lastStageValue_iff`, `bilinearKalmanCovStep_eq_woodbury`,
   `bellmanTwoStepLQGPart`, `bellmanTwoStepInfoPart`, `bellmanTwoStepConst`,
@@ -54,15 +55,17 @@ Sattar, Choi, Jedra, Fazel, and Dean (`arXiv:2504.11555`):
 
 ## Source correspondence
 
-Formalized from `newfile.tex` (`arXiv:2504.11555`):
-- `\label{eqn:u_Tm2_Bellman}` & Sec. 4.4: `lastStageStepValue`, `lastStageValue`,
-  `bilinearKalmanCovStep_eq_woodbury`, `bellmanTwoStepObj`, `bellmanTwoStepObj_eq_add`.
-- `\label{thrm:negative result}` & Sec. 4.1: `scalarTwoStepObj`, `scalarStationaryPoly`,
-  `affine_policy_stationary_poly_contradiction`, `exists_no_affine_minimizer_scalarTwoStepObj`,
-  `separation_principle_suboptimal`.
-- `\label{thrm:nonlinear special case}` & Sec. 4.2: `scalar_twoStep_riccati_and_stage1`,
-  `scalarTwoStepObj_lqg_strict_local_max`, `scalarNonlinearOptPlus`, `scalarNonlinearOptMinus`,
-  `scalarNonlinearOpt_eq_factored`, `scalarTwoStepObj_nonlinear_minimizers`.
+Formalized from `newfile.tex` (`arXiv:2504.11555v2`):
+- Eq. `(3.3)` (`newfile.tex:1324`) & Sec. 4.4 (`newfile.tex:1577-1624`): `lastStageStepValue`,
+  `lastStageValue`, `bilinearKalmanCovStep_eq_woodbury`, `bellmanTwoStepObj`,
+  `bellmanTwoStepObj_eq_add`.
+- Theorem 1 (`newfile.tex:1337-1339`) & Sec. 4.1 (`newfile.tex:1401-1495`): `scalarTwoStepObj`,
+  `scalarStationaryPoly`, `affine_policy_stationary_poly_contradiction`,
+  `exists_no_affine_minimizer_scalarTwoStepObj`, `separation_principle_suboptimal`.
+- Theorem 2 (`newfile.tex:1342-1356`) & Sec. 4.2 (`newfile.tex:1497-1551`):
+  `scalar_twoStep_riccati_and_stage1`, `scalarTwoStepObj_lqg_strict_local_max`,
+  `scalarNonlinearOptPlus`, `scalarNonlinearOptMinus`, `scalarNonlinearOpt_eq_factored`,
+  `scalarTwoStepObj_nonlinear_minimizers`.
 -/
 
 public section
@@ -102,7 +105,7 @@ variable [DecidableEq p]
 
 /-- Optimal stage-$(T-1)$ Bellman value
 $J_{T-1}^\star(\hat{x}, \Sigma) = \hat{x}^\top K_{T-1} \hat{x} + \mathrm{tr}(Q_T \Sigma_w) +
-\mathrm{tr}((K_{T-1} + P_{T-1}) \Sigma)$ (Eq. `(26)`). -/
+\mathrm{tr}((K_{T-1} + P_{T-1}) \Sigma)$ (`newfile.tex:1584-1587`). -/
 noncomputable def lastStageValue (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     (Q Q_T : Matrix n n ℝ) (R : Matrix p p ℝ) (covW : Matrix n n ℝ)
     (T : ℕ) (xhat : n → ℝ) (covX : Matrix n n ℝ) : ℝ :=
@@ -166,7 +169,8 @@ theorem lastStageValue_le_lastStageStepValue (A : Matrix n n ℝ) (B : Matrix n 
   have hS := (Matrix.posDef_lqrControlHessian B hCost'.2.2 hCost'.1.posSemidef).posSemidef
   exact le_add_of_nonneg_right (by simpa only [star_trivial] using hS.dotProduct_mulVec_nonneg _)
 
-/-- Unique optimality of $u_{T-1}^\star = u_{T-1}^{\mathrm{LQG}}$ at stage $T-1$ (Eq. `(25)`). -/
+/-- Unique optimality of $u_{T-1}^\star = u_{T-1}^{\mathrm{LQG}}$ at stage $T-1$
+(`newfile.tex:1580-1583`). -/
 theorem lastStageStepValue_eq_lastStageValue_iff (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     {Q Q_T : Matrix n n ℝ} {R : Matrix p p ℝ}
     (hCost : IsWellPosedCostMatrices Q Q_T R) (covW : Matrix n n ℝ)
@@ -190,7 +194,7 @@ section WoodburyCovariance
 variable {m n p : Type*} [Fintype n] [Fintype p] [Fintype m] [DecidableEq m] [DecidableEq n]
 
 /-- Sherman–Morrison–Woodbury precision representation of the one-step bilinear Kalman error
-covariance $\Sigma_{T-1|T-2}(u)$ (Eq. `(27)`). -/
+covariance $\Sigma_{T-1|T-2}(u)$ (`newfile.tex:1607-1612`). -/
 theorem bilinearKalmanCovStep_eq_woodbury (A : Matrix n n ℝ) (C₀ : Matrix m n ℝ)
     (C : p → Matrix m n ℝ) (covW : Matrix n n ℝ) {covZ : Matrix m m ℝ} {covX : Matrix n n ℝ}
     (hCovZ : covZ.PosDef) (hCovX : covX.PosDef) (u : p → ℝ) :
@@ -207,7 +211,7 @@ section TwoStageBellman
 variable {m n p : Type*} [Fintype n] [Fintype p] [Fintype m] [DecidableEq p] [DecidableEq m]
 
 /-- Quadratic LQG component $f_{\mathrm{LQG}}(u) = u^\top \mathcal{A} u +
-2 \hat{x}^\top \mathcal{B}^\top u$ in Eq. `(5)` with $\mathcal{A} = B^\top K_{T-1} B + R$ and
+2 \hat{x}^\top \mathcal{B}^\top u$ in Eq. `(3.3)` with $\mathcal{A} = B^\top K_{T-1} B + R$ and
 $\mathcal{B} = B^\top K_{T-1} A$. -/
 noncomputable def bellmanTwoStepLQGPart (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     (Q Q_T : Matrix n n ℝ) (R : Matrix p p ℝ) (T : ℕ) (xhat : n → ℝ) (u : p → ℝ) : ℝ :=
@@ -222,7 +226,7 @@ lemma bellmanTwoStepLQGPart_def (A : Matrix n n ℝ) (B : Matrix n p ℝ)
         2 * (xhat ⬝ᵥ ((Bᵀ * lqgRiccatiK A B Q Q_T R T (T - 1) * A)ᵀ *ᵥ u)) := by rfl
 
 /-- Information-gathering estimation-error cost
-$g(u) = \mathrm{tr}(\mathcal{G} (\Sigma^{-1} + C(u)^\top \Sigma_z^{-1} C(u))^{-1})$ in Eq. `(5)`
+$g(u) = \mathrm{tr}(\mathcal{G} (\Sigma^{-1} + C(u)^\top \Sigma_z^{-1} C(u))^{-1})$ in Eq. `(3.3)`
 with $\mathcal{G} = A^\top P_{T-1} A$. -/
 noncomputable def bellmanTwoStepInfoPart [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     (C₀ : Matrix m n ℝ) (C : p → Matrix m n ℝ) (Q Q_T : Matrix n n ℝ) (R : Matrix p p ℝ)
@@ -263,7 +267,7 @@ lemma bellmanTwoStepConst_def (A : Matrix n n ℝ) (B : Matrix n p ℝ)
 
 /-- Stage-$(T-2)$ Bellman expected cost-to-go $J_{T-2}(\hat{x}, \Sigma, u)$ obtained by
 substituting the optimal stage-$(T-1)$ value $J_{T-1}^\star$ into the two-stage dynamic
-programming recursion (Eq. `(28)`). -/
+programming recursion (Eq. `(4.46)`). -/
 noncomputable def bellmanTwoStepObj (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     (C₀ : Matrix m n ℝ) (C : p → Matrix m n ℝ) (Q Q_T : Matrix n n ℝ) (R : Matrix p p ℝ)
     (covW : Matrix n n ℝ) (covZ : Matrix m m ℝ) (T : ℕ)
@@ -304,7 +308,7 @@ private lemma mulVec_dotProduct_mulVec {k : Type*} [Fintype k]
   rw [← Matrix.mulVec_mulVec, Matrix.dotProduct_mulVec x Aᵀ, Matrix.vecMul_transpose]
 
 /-- Stage-$(T-2)$ Bellman decomposition $J_{T-2}(\hat{x}, \Sigma, u) =
-f_{\mathrm{LQG}}(u) + g(u) + c_0(\hat{x}, \Sigma)$ (Eq. `(5)` / Eq. `(31)`). -/
+f_{\mathrm{LQG}}(u) + g(u) + c_0(\hat{x}, \Sigma)$ (Eq. `(3.3)` / `newfile.tex:1621-1624`). -/
 theorem bellmanTwoStepObj_eq_add [DecidableEq n] (A : Matrix n n ℝ) (B : Matrix n p ℝ)
     (C₀ : Matrix m n ℝ) (C : p → Matrix m n ℝ) {Q Q_T : Matrix n n ℝ} {R : Matrix p p ℝ}
     (hCost : IsWellPosedCostMatrices Q Q_T R) (covW : Matrix n n ℝ)
@@ -369,7 +373,7 @@ private lemma inv_finOneMat {x : ℝ} (hx : x ≠ 0) : (finOneMat x)⁻¹ = finO
 
 /-- Scalar 1D stage-$(T-2)$ objective
 $f_{T-2}(u) = \alpha u^2 + 2 \beta \hat{x} u + \frac{\gamma}{(C_0 + C_1 u)^2 + \kappa}$
-(Eq. `(10)`). -/
+(Eq. `(4.11)`). -/
 noncomputable def scalarTwoStepObj (α β γ κ C₀ C₁ xhat u : ℝ) : ℝ :=
   α * u ^ 2 + 2 * β * xhat * u + γ / ((C₀ + C₁ * u) ^ 2 + κ)
 
@@ -379,7 +383,7 @@ lemma scalarTwoStepObj_def (α β γ κ C₀ C₁ xhat u : ℝ) :
       α * u ^ 2 + 2 * β * xhat * u + γ / ((C₀ + C₁ * u) ^ 2 + κ) := by rfl
 
 /-- Exact equivalence between the control-dependent part of `bellmanTwoStepObj` in dimension
-$n = m = p = 1$ and `scalarTwoStepObj` (Eq. `(10)`). -/
+$n = m = p = 1$ and `scalarTwoStepObj` (Eq. `(4.11)`). -/
 theorem bellmanTwoStepObj_finOne_eq_scalarTwoStepObj (A B C₀ C₁ Q Q_T R covZ covX : ℝ)
     (hCovZ : 0 < covZ) (hCovX : 0 < covX) (T : ℕ) (xhat u : ℝ) :
     let AM := finOneMat A; let BM := finOneMat B; let QM := finOneMat Q
@@ -458,7 +462,7 @@ theorem hasDerivAt_scalarTwoStepObj (α β γ : ℝ) {κ : ℝ} (hκ : 0 < κ) (
   convert (h1.add h2).add hfrac using 1; ring
 
 /-- Left-hand side of the 5th-order stationary polynomial equation in $\bar{u} = C_0 + C_1 u$
-(Eq. `(11)`). -/
+(Eq. `(4.15)`). -/
 def scalarStationaryPoly (α β γ κ C₀ C₁ xhat ubar : ℝ) : ℝ :=
   α * ubar ^ 5 + (C₁ * β * xhat - C₀ * α) * ubar ^ 4 + 2 * κ * α * ubar ^ 3 +
     2 * κ * (C₁ * β * xhat - C₀ * α) * ubar ^ 2 + (α * κ ^ 2 - γ * C₁ ^ 2) * ubar +
@@ -472,7 +476,7 @@ lemma scalarStationaryPoly_def (α β γ κ C₀ C₁ xhat ubar : ℝ) :
         κ ^ 2 * (C₁ * β * xhat - C₀ * α) := by rfl
 
 /-- Equivalence between $f'_{T-2}(u) = 0$ and the 5th-order polynomial equation in
-$\bar{u} = C_0 + C_1 u$ (Eq. `(11)`). -/
+$\bar{u} = C_0 + C_1 u$ (Eq. `(4.15)`). -/
 theorem hasDerivAt_scalarTwoStepObj_eq_zero_iff (α β γ : ℝ) {κ : ℝ} (hκ : 0 < κ)
     {C₁ : ℝ} (hC₁ : C₁ ≠ 0) (C₀ xhat u : ℝ) :
     2 * α * u + 2 * β * xhat - 2 * γ * C₁ * (C₀ + C₁ * u) / ((C₀ + C₁ * u) ^ 2 + κ) ^ 2 = 0 ↔
@@ -522,9 +526,9 @@ private lemma scalarStationaryPoly_affine_expand (α β γ κ C₀ C₁ Lbar dba
           2 * κ * α * C₀ * dbar ^ 2 + κ ^ 2 * α * dbar - κ ^ 2 * α * C₀ - C₁ ^ 2 * dbar * γ) := by
   dsimp only [scalarStationaryPoly, affinePolyCoeff5, affinePolyCoeff4, affinePolyCoeff1]; ring
 
-/-- Polynomial-coefficient contradiction for Theorem 1 (Eqs. `(12)`–`(17)`): when $\alpha > 0$,
+/-- Polynomial-coefficient contradiction for Theorem 1 (Eqs. `(4.17)`–`(4.26)`): when $\alpha > 0$,
 $\beta \neq 0$, $\gamma > 0$, $\kappa > 0$, and $C_1 \neq 0$, no affine law
-$\bar{u}(\hat{x}) = \bar{L}\hat{x} + \bar{d}$ satisfies Eq. `(11)` for all
+$\bar{u}(\hat{x}) = \bar{L}\hat{x} + \bar{d}$ satisfies Eq. `(4.15)` for all
 $\hat{x} \in \mathbb{R}$. -/
 theorem affine_policy_stationary_poly_contradiction {α β γ κ C₀ C₁ : ℝ}
     (hα : 0 < α) (hβ : β ≠ 0) (hγ : 0 < γ) (hκ : 0 < κ) (hC₁ : C₁ ≠ 0)
@@ -597,7 +601,7 @@ theorem posDef_finOneMat {c : ℝ} (hc : 0 < c) : (finOneMat c).PosDef := by
   rw [← mul_assoc, mul_comm (v 0) c, mul_assoc]
   exact mul_pos hc (mul_self_pos.mpr hv0)
 
-/-- Concrete witness for Theorem 1 (`\label{thrm:negative result}`): on a well-posed scalar
+/-- Concrete witness for Theorem 1 (`newfile.tex:1337-1339`): on a well-posed scalar
 $\mathrm{LDS\text{-}BO}$ with $T = 2$ ($A = B = Q = Q_T = R = \Sigma_0 = \Sigma_w = C_1 = 1$,
 $C_0 = 0$, $\Sigma_z = 1/10$), every affine policy $u_0(\hat{x}_0) = L \hat{x}_0 + d$ is strictly
 sub-optimal for the stage-$0$ Bellman cost-to-go. -/
@@ -653,7 +657,7 @@ end ScalarReductionAndTheorem1
 section NonlinearSpecialCaseTheorem2
 
 /-- Closed-form $1 \times 1$ Riccati matrices $P_1, K_1$ and optimal stage-$1$ input
-$u_1^\star = u_1^{\mathrm{LQG}}$ for $T = 2$ (Theorem 2, Eq. `(9)`). -/
+$u_1^\star = u_1^{\mathrm{LQG}}$ for $T = 2$ (Theorem 2, Eq. `(3.5)`). -/
 theorem scalar_twoStep_riccati_and_stage1 (A B Q Q_T R xhat₁ : ℝ)
     (hden : B ^ 2 * Q_T + R ≠ 0) :
     let AM := finOneMat A; let BM := finOneMat B; let QM := finOneMat Q
@@ -780,8 +784,8 @@ lemma scalarNonlinearOptMinus_def (α β γ κ C₁ xhat₀ : ℝ) :
       -(β * xhat₀ / α) - (1 / C₁) * Real.sqrt (-κ + |C₁| * Real.sqrt (γ / α)) := by rfl
 
 /-- Equivalence of `scalarNonlinearOptPlus` and `scalarNonlinearOptMinus` with the paper's
-literal $C_0$-factored representation (Eq. `(8)`) when $C_0 = \frac{\beta \hat{x}_0}{\alpha} C_1$,
-$C_1 > 0$, and $\alpha, \beta, \hat{x}_0 \neq 0$ (since Eq. `(8)` omits $|C_1|$ and divides by
+literal $C_0$-factored representation (Eq. `(3.4)`) when $C_0 = \frac{\beta \hat{x}_0}{\alpha} C_1$,
+$C_1 > 0$, and $\alpha, \beta, \hat{x}_0 \neq 0$ (since Eq. `(3.4)` omits $|C_1|$ and divides by
 $C_0$, $\beta$, and $\hat{x}_0$). -/
 theorem scalarNonlinearOpt_eq_factored {α β γ κ C₀ C₁ xhat₀ : ℝ}
     (hα : α ≠ 0) (hβ : β ≠ 0) (hxhat₀ : xhat₀ ≠ 0) (hC₁ : 0 < C₁)

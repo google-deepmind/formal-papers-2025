@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryan Martin, "Possibilistic inferential
-   models: a review", arXiv:2507.09007, https://arxiv.org/abs/2507.09007, DOI:
-   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2025 the
+   models: a review", arXiv:2507.09007 (v2), https://arxiv.org/abs/2507.09007, DOI:
+   https://doi.org/10.1080/01621459.2025.2606127. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,24 +27,23 @@ import TauCeti.Probability.Moments.Pi
 Gaussian possibility contours (`gaussianIMContour`, `stdGaussianIMContour`, built on
 `ProbabilityTheory.gaussianPossibilityContour`) and single-observation parametric regularity classes
 (`IsRegularIIDModel`, `HasTwiceDiffLikelihood`) for the possibilistic Bernstein-von Mises
-asymptotics (`imreview.tex`, `arXiv:2507.09007`,
-`\label{SSS:efficiency}`, `\label{thm:bvm}`).
+asymptotics (`imreview.tex`, `arXiv:2507.09007v2`, Section 3.3.2, Theorem 3).
 
 ## Main declarations
 
-- `Papers.«arxiv-2507.09007».gaussianIMContour`, `Papers.«arxiv-2507.09007».stdGaussianIMContour`,
-  `Papers.«arxiv-2507.09007».gaussianIMContour_eq_one_sub_cdf_chiSquared`,
-  `Papers.«arxiv-2507.09007».stdGaussianIMContour_eq_one_sub_cdf_chiSquared`,
-  `Papers.«arxiv-2507.09007».uniformContinuous_one_sub_cdf_chiSquared`
-- `Papers.«arxiv-2507.09007».iidLaw`, `Papers.«arxiv-2507.09007».sampleDensity`,
-  `Papers.«arxiv-2507.09007».sampleLogLik`, `Papers.«arxiv-2507.09007».sampleDeviance`,
-  `Papers.«arxiv-2507.09007».mleSeq`, `Papers.«arxiv-2507.09007».possibilisticIMContourOnTT`
-- `Papers.«arxiv-2507.09007».IsRegularIIDModel`, `Papers.«arxiv-2507.09007».HasTwiceDiffLikelihood`
-- `Papers.«arxiv-2507.09007».possibilisticIMContour_eq_measureReal_sampleDeviance_ge`,
-  `Papers.«arxiv-2507.09007».isStronglyValidContour_possibilisticIM_iid`,
-  `Papers.«arxiv-2507.09007».abs_log_density_increment_sub_score_le`,
-  `Papers.«arxiv-2507.09007».abs_integral_log_density_sub_score_add_quad_le`,
-  `Papers.«arxiv-2507.09007».integral_obsInfoOne_eq_fisherInfo`
+- `Papers.arxiv_2507_09007.gaussianIMContour`, `Papers.arxiv_2507_09007.stdGaussianIMContour`,
+  `Papers.arxiv_2507_09007.gaussianIMContour_eq_one_sub_cdf_chiSquared`,
+  `Papers.arxiv_2507_09007.stdGaussianIMContour_eq_one_sub_cdf_chiSquared`,
+  `Papers.arxiv_2507_09007.uniformContinuous_one_sub_cdf_chiSquared`
+- `Papers.arxiv_2507_09007.iidLaw`, `Papers.arxiv_2507_09007.sampleDensity`,
+  `Papers.arxiv_2507_09007.sampleLogLik`, `Papers.arxiv_2507_09007.sampleDeviance`,
+  `Papers.arxiv_2507_09007.mleSeq`, `Papers.arxiv_2507_09007.possibilisticIMContourOnTT`
+- `Papers.arxiv_2507_09007.IsRegularIIDModel`, `Papers.arxiv_2507_09007.HasTwiceDiffLikelihood`
+- `Papers.arxiv_2507_09007.possibilisticIMContour_eq_measureReal_sampleDeviance_ge`,
+  `Papers.arxiv_2507_09007.isStronglyValidContour_possibilisticIM_iid`,
+  `Papers.arxiv_2507_09007.abs_log_density_increment_sub_score_le`,
+  `Papers.arxiv_2507_09007.abs_integral_log_density_sub_score_add_quad_le`,
+  `Papers.arxiv_2507_09007.integral_obsInfoOne_eq_fisherInfo`
 
 ## Formalization notes
 

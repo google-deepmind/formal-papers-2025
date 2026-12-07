@@ -25,27 +25,27 @@ import TauCeti.MeasureTheory.Function.Lp.ApproximateIdentity
 # Weighted Sobolev Spaces $\widehat{H}^s$ and Intersection Spaces $X_s$
 
 This module formalizes the Fourier-side weighted $L^2$ Sobolev spaces $\widehat{H}^s(E)$
-(`\label{eq4.1}`) and the intersection Banach spaces $X_s(E) = \widehat{H}^1(E) \cap B_s(E)$
-(`\label{eq4.7}`), including completeness and density of Schwartz functions
-(`paper.tex:804–860`), from Harry Yserentant, *The regularity of electronic wave functions in
+(eq. `(4.1)`) and the intersection Banach spaces $X_s(E) = \widehat{H}^1(E) \cap B_s(E)$
+(eq. `(4.7)`), including completeness and density of Schwartz functions
+(`paper.tex:829–885`), from Harry Yserentant, *The regularity of electronic wave functions in
 Barron spaces* (`arXiv:2502.17950`, ESAIM: M2AN 60, 2026, 689–699).
 
 ## Main declarations
 
-* `Papers.«arxiv-2502.17950».WeightedL2`: the weighted $L^2$ Sobolev space $\widehat{H}^s(E)$
-  (`\label{eq4.1}`) with isometric identification `weightedL2EquivL2` and dense Schwartz embedding
+* `Papers.arxiv_2502_17950.WeightedL2`: the weighted $L^2$ Sobolev space $\widehat{H}^s(E)$
+  (eq. `(4.1)`) with isometric identification `weightedL2EquivL2` and dense Schwartz embedding
   `schwartzToWeightedL2`.
-* `Papers.«arxiv-2502.17950».InterSpace`: the intersection Banach space
-  $X_s(E) = \widehat{H}^1(E) \cap B_s(E)$ (`\label{eq4.7}`) with norm
+* `Papers.arxiv_2502_17950.InterSpace`: the intersection Banach space
+  $X_s(E) = \widehat{H}^1(E) \cap B_s(E)$ (eq. `(4.7)`) with norm
   $\|u\|_{2,1} + \|u\|_{1,s}$, completeness (`CompleteSpace`), and density of Schwartz functions
   (`denseRange_schwartzToInterSpace`).
 
 ## Source correspondence
 
-* `paper.tex` (`\label{sec4}`):
-  * `\label{eq4.1}`: `WeightedL2`, `weightedL2_norm_sq_eq_integral`,
+* `paper.tex` (Section 4):
+  * Eq. `(4.1)`: `WeightedL2`, `weightedL2_norm_sq_eq_integral`,
     `denseRange_schwartzToWeightedL2`.
-  * `\label{eq4.7}` and Lemma 4.3 (`\label{lm4.3}`, `paper.tex:804–860`): `InterSpace`,
+  * Eq. `(4.7)` and Lemma 4.3 (`paper.tex:829–885`): `InterSpace`,
     `InterSpace.norm_def`, `instCompleteSpaceInterSpace`, `schwartzToInterSpace`,
     `denseRange_schwartzToInterSpace`.
 -/
@@ -60,7 +60,7 @@ open Filter MeasureTheory Module Real Set Topology
 open scoped Convolution ENNReal FourierTransform InnerProductSpace Pointwise
   RealInnerProductSpace SchwartzMap
 
-/-! ### Weighted $L^2$ Space $\widehat{H}^s(E)$ (`\label{eq4.1}`) -/
+/-! ### Weighted $L^2$ Space $\widehat{H}^s(E)$ (Eq. `(4.1)`) -/
 
 /-- The weighted $L^2$ space $\widehat{H}^s(E)$ of complex-valued measurable functions on `E`
 with finite norm $(\int_E (1 + \|\omega\|^2)^s |u(\omega)|^2\,d\omega)^{1/2}$. -/
@@ -385,7 +385,7 @@ theorem denseRange_schwartzToWeightedL2 (s : ℝ) :
 
 end WeightedL2API
 
-/-! ### Intersection Banach Space $X_s(E) = \widehat{H}^1(E) \cap B_s(E)$ (`\label{eq4.7}`) -/
+/-! ### Intersection Banach Space $X_s(E) = \widehat{H}^1(E) \cap B_s(E)$ (Eq. `(4.7)`) -/
 
 /-- The intersection Banach space $X_s(E) = \widehat{H}^1(E) \cap B_s(E)$ equipped with the
 sum norm `‖u‖ = ‖u.toH1‖ + ‖u.toBs‖`. -/

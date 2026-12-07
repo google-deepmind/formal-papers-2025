@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Mingyao Cui, Qunsong Zeng, Zhanwei Wang,
    Kaibin Huang, "Realizing Quantum Wireless Sensing Without Extra Reference Sources:
-   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v1),
+   Architecture, Algorithm, and Sensitivity Maximization", arXiv:2504.21234 (v2),
    https://arxiv.org/abs/2504.21234. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -28,7 +28,7 @@ import Mathlib.Topology.Order.Compact
 # Self-Heterodyne Quantum Wireless Sensing: Sensitivity Maximization
 
 Formalizes Section V and Appendices B, C, and D of Cui, Zeng, Wang, and Huang
-(`arXiv:2504.21234v1`), under standard Lean axioms: `kappaSensitivity`, `kappaSensitivity_eq`
+(`arXiv:2504.21234v2`), under standard Lean axioms: `kappaSensitivity`, `kappaSensitivity_eq`
 (`eq:appendix1`), surrogate kernels `xiKernel` and `zetaKernel` with derivatives (`(1760)`) and
 strict unimodality (`xOptOffResonant`, `xOptResonant`), Theorems 1 and 2 (`theorem1`, `theorem2`),
 ITN-limited trajectory `itnOptPower` (`eq:heuristic`), `practicalPowerFeasible`, existence of a

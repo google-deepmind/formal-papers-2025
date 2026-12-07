@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Georg Schildbach,
    "Contingency Model-based Control (CMC) for Communicationless Cooperative
-   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v1),
+   Collision Avoidance in Robot Swarms", arXiv:2512.20391 (v3),
    https://arxiv.org/abs/2512.20391. Original paper copyright (c) 2025
    Georg Schildbach, licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -19,7 +19,7 @@ public import Mathlib.Geometry.Euclidean.PerpBisector
 # Contingency Plans and Perpendicular Bisecting Hyperplane Collision Avoidance
 
 Formalization of Section IV of Georg Schildbach, *Contingency Model-based Control (CMC) for
-Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v1`), proved
+Communicationless Cooperative Collision Avoidance in Robot Swarms* (`arXiv:2512.20391v3`), proved
 under standard Lean axioms:
 
 1. **Contingency horizon and constant-deceleration contingency trajectories**: stopping horizon
@@ -62,7 +62,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v1`):
+In `MultiAgentMPC_vf.tex` (`arXiv:2512.20391v3`):
 - Section IV (`MultiAgentMPC_vf.tex:329-384`) and Remark 6 (`MultiAgentMPC_vf.tex:381-383`):
   `contingencyHorizon`, `maxContingencyHorizon`, `contingencySignedAccel`, `contingencyStepAccel`,
   `contingencyAccel`, `contingencySignedAccel_div_norm_smul_eq`, `norm_contingencyStepAccel_le`,

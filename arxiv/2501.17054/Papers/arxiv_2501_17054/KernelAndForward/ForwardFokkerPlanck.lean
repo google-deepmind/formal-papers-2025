@@ -45,16 +45,16 @@ $t \to 0^+$ from `reverse_diff.tex`.
 ## Source correspondence
 
 `reverse_diff.tex`:
-*  (`\eqref{eq:forward_PDE}`): `ouForwardMeasure`, `ouForwardDensity`,
+* Section 2.1 (Eq. (2.1)): `ouForwardMeasure`, `ouForwardDensity`,
   `hasDerivAt_ouForwardDensity`, `tendsto_ouForwardDensity_zero`.
-*  (`\eqref{eq:joint_law}`, `\eqref{eq:joint_law_at_0}`): `ouJointLaw`.
+* Section 2.2.2 (Eq. (2.23), Eq. (2.24)): `ouJointLaw`.
 
 ## Formalization Notes
 
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -76,7 +76,8 @@ def ouForwardMeasure {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) : Measure (E
 
 /-- Definitional unfolding of `ouForwardMeasure`. -/
 theorem ouForwardMeasure_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) :
-    ouForwardMeasure μ₀ t = μ₀.bind (ouTransitionKernel t) := rfl
+    ouForwardMeasure μ₀ t = μ₀.bind (ouTransitionKernel t) := by
+  unfold ouForwardMeasure; rfl
 
 /-- `ouForwardMeasure μ₀ t` is a finite measure whenever `μ₀` is. -/
 instance instIsFiniteMeasure_ouForwardMeasure {d : ℕ} (μ₀ : Measure (Euc(d)))
@@ -110,12 +111,14 @@ def ouForwardDensity {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) (x : Euc(d))
 
 /-- Definitional unfolding of `ouForwardDensity`. -/
 theorem ouForwardDensity_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) :
-    ouForwardDensity μ₀ t = fun x ↦ ∫ y : Euc(d), ouTransitionDensity t y x ∂μ₀ := rfl
+    ouForwardDensity μ₀ t = fun x ↦ ∫ y : Euc(d), ouTransitionDensity t y x ∂μ₀ := by
+  unfold ouForwardDensity; rfl
 
 /-- Pointwise evaluation of `ouForwardDensity`. -/
 @[simp, grind =]
 theorem ouForwardDensity_apply {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) (x : Euc(d)) :
-    ouForwardDensity μ₀ t x = ∫ y : Euc(d), ouTransitionDensity t y x ∂μ₀ := rfl
+    ouForwardDensity μ₀ t x = ∫ y : Euc(d), ouTransitionDensity t y x ∂μ₀ := by
+  unfold ouForwardDensity; rfl
 
 /-- Nonnegativity of `ouForwardDensity μ₀ t x`. -/
 theorem ouForwardDensity_nonneg {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) (x : Euc(d)) :
@@ -250,7 +253,8 @@ def ouWeightedIntegral {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) (φ : Euc(
 
 /-- Definitional unfolding of `ouWeightedIntegral`. -/
 theorem ouWeightedIntegral_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) (φ : Euc(d) → ℝ) :
-    ouWeightedIntegral μ₀ t φ = ∫ x : Euc(d), φ x ∂(ouForwardMeasure μ₀ t) := rfl
+    ouWeightedIntegral μ₀ t φ = ∫ x : Euc(d), φ x ∂(ouForwardMeasure μ₀ t) := by
+  unfold ouWeightedIntegral; rfl
 
 /-- At `t = 0`, `ouWeightedIntegral μ₀ 0 φ = ∫ y, φ y ∂μ₀`. -/
 @[simp]
@@ -276,7 +280,8 @@ def ouJointLaw {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) : Measure (Euc(d) 
 
 /-- Definitional unfolding of `ouJointLaw`. -/
 theorem ouJointLaw_def {d : ℕ} (μ₀ : Measure (Euc(d))) (t : ℝ) :
-    ouJointLaw μ₀ t = μ₀ ⊗ₘ ouTransitionKernel t := rfl
+    ouJointLaw μ₀ t = μ₀ ⊗ₘ ouTransitionKernel t := by
+  unfold ouJointLaw; rfl
 
 /-- First marginal of `ouJointLaw μ₀ t` is `μ₀`. -/
 @[simp]
@@ -506,7 +511,7 @@ theorem ouFokkerPlanckOp_ouForwardDensity {d : ℕ} (μ₀ : Measure (Euc(d))) [
     ← eucPartial_ouForwardDensity μ₀ ht i x, ← hhess_eq i]
   ring
 
-/-- **Forward Fokker--Planck PDE for `ouForwardDensity`** (`\eqref{eq:forward_PDE}`):
+/-- **Forward Fokker--Planck PDE for `ouForwardDensity`** (Eq. (2.1)):
 for every `t > 0`, `x : Euc(d)`, and finite initial measure `μ₀`,
 $\partial_t \rho(x, t) = L^*[\rho(\cdot, t)](x)$. -/
 theorem hasDerivAt_ouForwardDensity {d : ℕ} (μ₀ : Measure (Euc(d))) [IsFiniteMeasure μ₀]
@@ -939,9 +944,8 @@ theorem tendsto_integral_ouForwardMeasure_zero {d : ℕ} (μ₀ : Measure (Euc(d
         simpa [Real.norm_eq_abs] using hbdd _)
       (integrable_const M) (.of_forall fun p ↦ ?_)
     have hv0 : Filter.Tendsto (fun t : ℝ ↦ Real.sqrt (ouVariance t)) (𝓝[>] 0) (𝓝 0) := by
-      have hc : Continuous (fun t : ℝ ↦ Real.sqrt (ouVariance t)) :=
-        Real.continuous_sqrt.comp (continuous_const.sub (Real.continuous_exp.comp
-          (continuous_const.mul continuous_id)))
+      have hc : Continuous (fun t : ℝ ↦ Real.sqrt (ouVariance t)) := by
+        simp only [ouVariance_apply]; fun_prop
       have ht0 : Filter.Tendsto (fun t : ℝ ↦ Real.sqrt (ouVariance t)) (𝓝 0) (𝓝 0) := by
         simpa [ouVariance_zero] using hc.continuousAt (x := (0 : ℝ)) |>.tendsto
       exact ht0.mono_left nhdsWithin_le_nhds

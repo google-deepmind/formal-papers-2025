@@ -1,5 +1,7 @@
 # Deterministic Diffusion in Dynamical Systems with a Tiled Phase Space (`arXiv:2501.00182v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 1. **Section 3 (`main.tex`, lines 238–239): Remainder order in the `Λ = 4` triangular-tiling Fourier kernel Taylor expansion (`O(λ⁴)` vs. `O(‖λ‖³)`).**

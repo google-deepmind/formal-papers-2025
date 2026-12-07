@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Suvam Pal, Leonardo Dagdug, Dibakar Ghosh,
    Denis Boyer, Arnab Pal, "Universal criterion for selective outcomes under stochastic
-   resetting", arXiv:2502.09127 (v1), https://arxiv.org/abs/2502.09127, DOI:
+   resetting", arXiv:2502.09127 (v2), https://arxiv.org/abs/2502.09127, DOI:
    https://doi.org/10.1103/p3yc-kmt1. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -43,7 +43,7 @@ import TauCeti.Probability.Process.StoppingApproximation
 
 Exact unconditional and conditional first and second moments and third-moment integrability
 (`Eqs. (C5)`--`(C6)`) for one-dimensional Brownian diffusion in an absorbing interval `[0, l]`
-(`arXiv:2502.09127v1`, Appendix C).
+(`arXiv:2502.09127v2`, Appendix C).
 
 All proofs use standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 -/

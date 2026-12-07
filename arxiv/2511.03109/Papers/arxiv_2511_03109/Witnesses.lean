@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Abraham Khan, Chao Chen, Vishwas Rao,
    Arvind K. Saibaba, "Parametric Hierarchical Matrix Approximations to Kernel Matrices",
-   arXiv:2511.03109v1, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
+   arXiv:2511.03109v2, https://arxiv.org/abs/2511.03109. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -17,7 +17,7 @@ public import Papers.arxiv_2511_03109.Complexity
 # Concrete Spatial-Parameter Configurations and Source-Errata Counterexamples
 
 Concrete kernel configurations and source-errata counterexamples accompanying
-`main_draft.tex` (`arXiv:2511.03109v1`,
+`main_draft.tex` (`arXiv:2511.03109v2`,
 *Parametric Hierarchical Matrix Approximations to Kernel Matrices*) under standard Lean axioms.
 
 ## Main declarations
@@ -46,12 +46,12 @@ Concrete kernel configurations and source-errata counterexamples accompanying
 
 ## Source correspondence
 
-Corresponds to `main_draft.tex` (`arXiv:2511.03109v1`), Sections
+Corresponds to `main_draft.tex` (`arXiv:2511.03109v2`), Sections
 3–6 and 8.7.2.
 
 ## Formalization Notes
 
-Concrete counterexamples under the standing assumptions of `arXiv:2511.03109v1` paired with the
+Concrete counterexamples under the standing assumptions of `arXiv:2511.03109v2` paired with the
 repaired statements proved in this formalization: `errata_lem_transfer_literal_counterexample`
 (`main_draft.tex` line 507 and `\label{lem:transfer}`),
 `errata_ff_h2_approx_untransposed_counterexample` (`\label{eqn:ff_h2_approx}` line 619 and line

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ryu Sasaki, "Exactly solvable
-   multicomponent spinless fermions", arXiv:2502.05455 (v1), https://arxiv.org/abs/2502.05455v1.
+   multicomponent spinless fermions", arXiv:2502.05455 (v2), https://arxiv.org/abs/2502.05455v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -42,7 +42,7 @@ perturbations `diagonal d ± vecMulVec a b` (`a k * b k = w k > 0`).
 
 Supports the eigenvalue/eigenvector analysis of `F(p)` in `(I.3.14)` (`main.tex:246`), `F(c)` in
 `(I.4.15)` (`main.tex:431`), `F^(1)(α, β)` in `(II.3.7)` (`main.tex:683`), and `F^(2)(α, β)`
-in `(II.3.12)` (`main.tex:793`) of `arXiv:2502.05455v1`.
+in `(II.3.12)` (`main.tex:793`) of `arXiv:2502.05455v2`.
 
 ## Formalization Notes
 

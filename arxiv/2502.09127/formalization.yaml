@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2502.09127"
     source_category: "arxiv"
     arxiv: "2502.09127"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     submitted_date: "2025-12-09"
     updated_date: "2025-12-10"
     doi: "10.1103/p3yc-kmt1"

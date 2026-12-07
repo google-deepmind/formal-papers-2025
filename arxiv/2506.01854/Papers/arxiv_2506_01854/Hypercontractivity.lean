@@ -261,7 +261,7 @@ private theorem correlatedMatchProb_eq_tsum {n : ℕ} {Y : Type*} [DecidableEq Y
   refine tsum_congr fun y => ?_
   rw [Fintype.expect_eq_sum_div_card, Finset.sum_div]
 
-/-- **Lemma 2 (`\label{lem:main}`, `03-prelims.tex:164-171`)**: For `α > 0` and randomized
+/-- **Lemma 2 (`03-prelims.tex:164-171`)**: For `α > 0` and randomized
 functions `f, g : {0,1}^n → PMF Y` such that `Pr_{x}[f(x) = g(x*)] ≤ α` for all `x* ∈ {0,1}^n`,
 the correlated agreement probability under the `ρ`-noise channel (`ρ ∈ [0, 1]`) satisfies
 `Pr_{x, x̃ ~ N_ρ(x)}[f(x̃) = g(x)] ≤ α ^ ((1 / 2) * ((1 - ρ^2) / (1 + ρ^2)))`. -/

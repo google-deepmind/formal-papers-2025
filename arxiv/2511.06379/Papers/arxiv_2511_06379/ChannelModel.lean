@@ -71,7 +71,7 @@ channel realizations—from Weber, Strachan, and Ebenbauer (`arXiv:2511.06379v1`
 None.
 -/
 
-@[expose] public section
+public section
 
 noncomputable section
 
@@ -227,8 +227,8 @@ theorem generalChannelPostJumpState_zero {E_j E_ji : Type*} [NormedAddCommGroup 
     [NormedSpace ℝ E_ji] [CompleteSpace E_ji]
     (f : E_ji → E_ji) (g : E_j → E_ji → E_ji)
     (x_j_left : ℝ → E_j) (M : ℝ≥0 → ℕ) (t₀ T : ℝ≥0) (z₀ : E_ji) :
-    generalChannelPostJumpState f g x_j_left M t₀ T z₀ 0 = z₀ :=
-  rfl
+    generalChannelPostJumpState f g x_j_left M t₀ T z₀ 0 = z₀ := by
+  unfold generalChannelPostJumpState; rfl
 
 /-- Step recurrence of `generalChannelPostJumpState` from $k$ to $k + 1$. -/
 theorem generalChannelPostJumpState_succ {E_j E_ji : Type*} [NormedAddCommGroup E_ji]
@@ -240,8 +240,8 @@ theorem generalChannelPostJumpState_succ {E_j E_ji : Type*} [NormedAddCommGroup 
       let τPrev : ℝ := (jumpTimeSeq M t₀ T k : ℝ)
       let τNext : ℝ := (jumpTimeSeq M t₀ T (k + 1) : ℝ)
       let zMinus := timeDepODEFlow (fun _ z ↦ f z) τPrev zPrev τNext
-      zMinus + g (x_j_left τNext) zMinus :=
-  rfl
+      zMinus + g (x_j_left τNext) zMinus := by
+  conv_lhs => unfold generalChannelPostJumpState
 
 private lemma generalChannelPostJumpState_congr_horizon {E_j E_ji : Type*} [NormedAddCommGroup E_ji]
     [NormedSpace ℝ E_ji] [CompleteSpace E_ji]
@@ -373,8 +373,8 @@ def generalChannelOutput {E_ji Y_ji : Type*} (h : E_ji → Y_ji) (z : E_ji) : Y_
 /-- Evaluation of `generalChannelOutput`. -/
 @[simp]
 theorem generalChannelOutput_apply {E_ji Y_ji : Type*} (h : E_ji → Y_ji) (z : E_ji) :
-    generalChannelOutput h z = h z :=
-  rfl
+    generalChannelOutput h z = h z := by
+  unfold generalChannelOutput; rfl
 
 /-- Stochastic channel state process $z_{(j,i)}(t, \omega) \in \mathbb{R}^{d_{(j,i)}}$ on
 `EuclideanSpace` driven by an $\{\mathcal{F}_t\}$-Poisson process $N_{(j,i)}$ of rate
@@ -417,8 +417,8 @@ def idealSampleAndHoldDrift {E : Type*} [Zero E] : ℝ → E → E :=
 /-- Evaluation of `idealSampleAndHoldDrift`. -/
 @[simp]
 theorem idealSampleAndHoldDrift_apply {E : Type*} [Zero E] (t : ℝ) (z : E) :
-    idealSampleAndHoldDrift t z = 0 :=
-  rfl
+    idealSampleAndHoldDrift t z = 0 := by
+  unfold idealSampleAndHoldDrift; rfl
 
 /-- Jump update map $g(x_j(t^-), z) = x_j(t^-) - z$ for the ideal sample-and-hold channel. -/
 def idealSampleAndHoldJump {E : Type*} [Sub E] (x_j : ℝ → E) (t : ℝ) (z : E) : E :=
@@ -427,8 +427,8 @@ def idealSampleAndHoldJump {E : Type*} [Sub E] (x_j : ℝ → E) (t : ℝ) (z : 
 /-- Evaluation of `idealSampleAndHoldJump`. -/
 @[simp]
 theorem idealSampleAndHoldJump_apply {E : Type*} [Sub E] (x_j : ℝ → E) (t : ℝ) (z : E) :
-    idealSampleAndHoldJump x_j t z = x_j t - z :=
-  rfl
+    idealSampleAndHoldJump x_j t z = x_j t - z := by
+  unfold idealSampleAndHoldJump; rfl
 
 /-- Identity output map $h(z) = z$ for the ideal sample-and-hold channel. -/
 def idealSampleAndHoldOutput {E : Type*} : E → E :=
@@ -437,8 +437,8 @@ def idealSampleAndHoldOutput {E : Type*} : E → E :=
 /-- Evaluation of `idealSampleAndHoldOutput`. -/
 @[simp]
 theorem idealSampleAndHoldOutput_apply {E : Type*} (z : E) :
-    idealSampleAndHoldOutput z = z :=
-  rfl
+    idealSampleAndHoldOutput z = z := by
+  unfold idealSampleAndHoldOutput; rfl
 
 /-- Joint continuity of `idealSampleAndHoldDrift`. -/
 theorem continuous_idealSampleAndHoldDrift {E : Type*} [Zero E] [TopologicalSpace E] :
@@ -569,8 +569,8 @@ def leakyIntegratorDrift {E : Type*} [SMul ℝ E] (a : ℝ) : ℝ → E → E :=
 /-- Evaluation of `leakyIntegratorDrift`. -/
 @[simp]
 theorem leakyIntegratorDrift_apply {E : Type*} [SMul ℝ E] (a t : ℝ) (z : E) :
-    leakyIntegratorDrift a t z = a • z :=
-  rfl
+    leakyIntegratorDrift a t z = a • z := by
+  unfold leakyIntegratorDrift; rfl
 
 /-- Jump update map $g(x_j(t^-), z) = x_j(t^-) - z$ for the leaky integrator channel. -/
 def leakyIntegratorJump {E : Type*} [Sub E] (x_j : ℝ → E) (t : ℝ) (z : E) : E :=
@@ -579,8 +579,8 @@ def leakyIntegratorJump {E : Type*} [Sub E] (x_j : ℝ → E) (t : ℝ) (z : E) 
 /-- Evaluation of `leakyIntegratorJump`. -/
 @[simp]
 theorem leakyIntegratorJump_apply {E : Type*} [Sub E] (x_j : ℝ → E) (t : ℝ) (z : E) :
-    leakyIntegratorJump x_j t z = x_j t - z :=
-  rfl
+    leakyIntegratorJump x_j t z = x_j t - z := by
+  unfold leakyIntegratorJump; rfl
 
 /-- Identity output map $h(z) = z$ for the leaky integrator channel. -/
 def leakyIntegratorOutput {E : Type*} : E → E :=
@@ -589,8 +589,8 @@ def leakyIntegratorOutput {E : Type*} : E → E :=
 /-- Evaluation of `leakyIntegratorOutput`. -/
 @[simp]
 theorem leakyIntegratorOutput_apply {E : Type*} (z : E) :
-    leakyIntegratorOutput z = z :=
-  rfl
+    leakyIntegratorOutput z = z := by
+  unfold leakyIntegratorOutput; rfl
 
 /-- Joint continuity of `leakyIntegratorDrift a`. -/
 theorem continuous_leakyIntegratorDrift {E : Type*} [AddCommGroup E] [Module ℝ E]

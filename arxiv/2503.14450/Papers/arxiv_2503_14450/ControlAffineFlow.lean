@@ -35,7 +35,7 @@ This module formalizes under standard Lean axioms the $L^2([0, 1], \mathbb{R}^3)
 Carathéodory ordinary differential equation on $\mathbb{T} = \mathbb{R}/2\pi\mathbb{Z}$, global
 smooth terminal circle diffeomorphisms $\Phi_u^1 \in \mathrm{Diff}^0(\mathbb{T})$, and Liouville's
 Jacobian formula for $L^2$ controls in Eugenio Pozzoli and Alessandro Scagliotti, *Approximation of
-diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
+diffeomorphisms for quantum state transfers* (`arXiv:2503.14450v3`).
 
 ## Main declarations
 
@@ -55,8 +55,8 @@ diffeomorphisms for quantum state transfers* (`arXiv:2503.14450`).
 
 ## Source correspondence
 
-* `main.tex`, Section 2 (lines 264–274) and Section 3
-  (`\label{sec:Ensemble_OC}`, `\eqref{eq:ctrl_ODE}`, lines 283–289).
+* `main.tex`, Section 2 (lines 284–294) and Section 3
+  (Eq. (3.1), lines 300–308).
 -/
 
 public section

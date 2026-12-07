@@ -14,7 +14,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from:
 Bijan Bagchi and Sauvik Sen, "Painlevé-Gullstrand coordinates for Kiselev black holes",
-arXiv:2510.07263v1, https://arxiv.org/abs/2510.07263
+arXiv:2510.07263v2, https://arxiv.org/abs/2510.07263
 (J. Theor. Exp. Appl. Phys. 2(3), 01-14, 2026).
 Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
@@ -46,7 +46,7 @@ import Mathlib.Topology.Algebra.Order.Field
 Formalization of the analytic, dynamical, asymptotic, and Lorentzian-chart properties of the
 radiation-dominated ($\omega = 1/3$) electrically charged Kiselev black hole in conventional and
 modified Painlevé–Gullstrand coordinates from Subsection 2.1 and Section 4 of Bijan Bagchi and
-Sauvik Sen, *"Painlevé-Gullstrand coordinates for Kiselev black holes"* (`arXiv:2510.07263v1`).
+Sauvik Sen, *"Painlevé-Gullstrand coordinates for Kiselev black holes"* (`arXiv:2510.07263v2`).
 
 ## Main results
 

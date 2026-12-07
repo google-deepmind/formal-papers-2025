@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Swantje Mahncke, Malte Ott, Lars C.
    Reining, Thomas S. A. Wallis, "Ideal Observer for Segmentation of Dead Leaves Images",
-   arXiv:2512.05539 (v1), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
+   arXiv:2512.05539 (v3), https://arxiv.org/abs/2512.05539. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,10 +18,10 @@ import Mathlib.Probability.Independence.Integration
 /-!
 # Joint Dead Leaves Distribution Instantiation and Bridge Theorems
 
-Concrete instantiation of `DeadLeavesDistribution` (`\label{def:model}`, `dead_leaves_model.tex`)
+Concrete instantiation of `DeadLeavesDistribution` (Definition 6, `dead_leaves_model.tex`)
 and `HasDeadLeavesDistribution` for the Gaussian color/texture power-law disk process, together
 with endogenous-to-conditional bridge theorems connecting `HasDeadLeavesDistribution` to
-`orderedPosterior_eq_prod` and `gaussianDeadLeaves_hasPDF` (`arXiv:2512.05539v1`), proved under
+`orderedPosterior_eq_prod` and `gaussianDeadLeaves_hasPDF` (`arXiv:2512.05539v3`), proved under
 standard Lean axioms.
 
 ## Main declarations
@@ -56,7 +56,7 @@ section DeadLeavesDistributionRealization
 
 /-- Concrete `DeadLeavesDistribution ℝ` family for power-law disk shapes on `boundedSquare s rMax`
 with Gaussian leaf colors `N(μC, σC^2)` and Gaussian pixel textures `N(0, σT^2)`
-(`\label{def:model}`, `dead_leaves_model.tex`, `likelihood.tex`). -/
+(Definition 6, `dead_leaves_model.tex`, `likelihood.tex`). -/
 noncomputable def powerLawGaussianDistribution (s rMin rMax μC σC σT : ℝ) (hs : 0 < s)
     (h0 : 0 < rMin) (hlt : rMin < rMax) : DeadLeavesDistribution ℝ where
   boundSet := boundedSquare s rMax
@@ -236,7 +236,7 @@ private lemma powerLawGaussianFullEnv_leaf (s rMin rMax μC σC σT : ℝ) (hs :
 
 /-- Full joint specification of `powerLawGaussianFullEnv` against `powerLawGaussianDistribution`:
 `IsDeadLeavesPartition`, `HasDeadLeavesDistribution`, and full independence of leaves, colors,
-and textures (`\label{def:model}`, `\label{def:partition}`, `\label{def:image}`). -/
+and textures (Definitions 3, 5, and 6). -/
 theorem powerLawGaussianFullEnv_spec (s rMin rMax μC σC σT : ℝ) (hs : 0 < s) (h0 : 0 < rMin)
     (hlt : rMin < rMax) :
     let env := powerLawGaussianFullEnv s rMin rMax μC σC σT hs h0 hlt

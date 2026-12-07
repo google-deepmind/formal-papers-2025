@@ -12,9 +12,8 @@ module
 -/
 
 public import PaperLib.NumericalAnalysis.TimeIntegration.GegenbauerStabilized
-public import PaperLib.NumericalAnalysis.TimeIntegration.ButcherSeries
-public import Mathlib.Analysis.InnerProductSpace.PiL2
 
+import PaperLib.NumericalAnalysis.TimeIntegration.ButcherSeries
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 
 /-!
@@ -65,7 +64,7 @@ the stiff decay ODE test problem, and literal source-formula discrepancy checks 
 * Appendix B (`app:stiffness`, `eqn:stiff_ODE`, `eqn:test_problem`): `stiffDecaySol`,
   `hasDerivAt_stiffDecaySol`, `eulerStabilityRegion_eq_closedBall`,
   `not_eulerStabilityRegion_eq_ball_one`.
-* `arXiv:2505.24210v1` Appendix D (`F(ε, t)` shorthand, removed in `v2`): `dmRhs`,
+* Initial `v1` preprint Appendix D (`F(ε, t)` shorthand, removed in `v2`): `dmRhs`,
   `dmRhs_omitted_x_ne`. See `README.md` (`## Formalization Notes`) for details.
 -/
 
@@ -162,8 +161,8 @@ lemma cfgField_one {E C : Type*} [AddCommGroup E] [Module ℝ E]
   simp [cfgField_apply]
 
 /-- When `scale ≠ 0` and `uCond x t c ≠ uUncond x t`, classifier-free guidance differs from
-the pure unconditional evaluation `uUncond x t` (noting `main.tex:339` prints `ε(x_t, t, ∅)`
-where `ε̃(x_t, t, c)` from `main.tex:336` is intended). -/
+the pure unconditional evaluation `uUncond x t` (noting `iclr2026_conference.tex:451` prints
+`ε(x_t, t, ∅)` where `ε̃(x_t, t, c)` from `iclr2026_conference.tex:448` is intended). -/
 lemma cfgField_ne_uncond {E C : Type*} [AddCommGroup E] [Module ℝ E]
     {scale : ℝ} {uCond : E → ℝ → C → E} {uUncond : E → ℝ → E} {x : E} {t : ℝ} {c : C}
     (hs : scale ≠ 0) (hne : uCond x t c ≠ uUncond x t) :
@@ -450,9 +449,9 @@ theorem stiffDecaySol_unique {y : ℝ → ℝ} (hy : ∀ t : ℝ, HasDerivAt y (
           simp
     _ = stiffDecaySol t := by rw [hmul, one_mul, stiffDecaySol_apply]
 
-/-- **Erratum 1 (`appendix.tex:38`)**: Forward Euler's closed stability region for `R(z) = 1 + z`
-is `Metric.closedBall (-1 : ℂ) 1` centered at `-1`, and `{z : ℂ | ‖(1 : ℂ) + z‖ < 1}` is
-`Metric.ball (-1 : ℂ) 1`. -/
+/-- **Erratum 1 (`iclr2026_conference.tex:875`)**: Forward Euler's closed stability region for
+`R(z) = 1 + z` is `Metric.closedBall (-1 : ℂ) 1` centered at `-1`, and
+`{z : ℂ | ‖(1 : ℂ) + z‖ < 1}` is `Metric.ball (-1 : ℂ) 1`. -/
 theorem eulerStabilityRegion_eq_closedBall :
     Dahlquist.stabilityRegion (fun z : ℂ ↦ 1 + z) = Metric.closedBall (-1 : ℂ) 1 ∧
       {z : ℂ | ‖(1 : ℂ) + z‖ < 1} = Metric.ball (-1 : ℂ) 1 := by
@@ -463,7 +462,7 @@ theorem eulerStabilityRegion_eq_closedBall :
   · ext z
     simp [Metric.mem_ball, Complex.dist_eq, sub_neg_eq_add, add_comm]
 
-/-- **Erratum 1 refutation (`appendix.tex:38`)**: `{z : ℂ | ‖(1 : ℂ) + z‖ < 1}` is NOT
+/-- **Erratum 1 refutation (`iclr2026_conference.tex:875`)**: `{z : ℂ | ‖(1 : ℂ) + z‖ < 1}` is NOT
 `Metric.ball (1 : ℂ) 1`, witnessed by `(1 : ℂ) ∈ Metric.ball 1 1` with `‖(1 : ℂ) + 1‖ = 2`. -/
 theorem not_eulerStabilityRegion_eq_ball_one :
     ¬ ({z : ℂ | ‖(1 : ℂ) + z‖ < 1} = Metric.ball (1 : ℂ) 1) := by
@@ -475,8 +474,8 @@ theorem not_eulerStabilityRegion_eq_ball_one :
     norm_num
   linarith [Set.mem_ofPred_eq.mp hmem]
 
-/-- **Erratum 2a (`main.tex:398-400`)**: literal formula for the RKG2 coefficient `b_j` from the
-paper without the boundary convention `b₀ = b₁ = b₂ = 1 / 15`. -/
+/-- **Erratum 2a (`iclr2026_conference.tex:569,914`)**: literal formula for the RKG2 coefficient
+`b_j` from the paper without the boundary convention `b₀ = b₁ = b₂ = 1 / 15`. -/
 noncomputable def literalRkg2B (j : ℕ) : ℝ :=
   4 * ((j : ℝ) - 1) * ((j : ℝ) + 4) /
     (3 * (j : ℝ) * ((j : ℝ) + 1) * ((j : ℝ) + 2) * ((j : ℝ) + 3))
@@ -549,8 +548,8 @@ theorem rkg2Mu_two_eq :
   exact ⟨hmu2, NumericalAnalysis.rkg2B_one, literalRkg2MuTwo_undefined.1,
     literalRkg2MuTwo_undefined.2.2.2.2⟩
 
-/-- **Erratum 2b (`main.tex:509`)**: literal stage-1 update from Algorithm 2 (`STORK-2`), using
-`NumericalAnalysis.rkg2Mu 1` in place of `NumericalAnalysis.rkg2MuTilde s 1`. -/
+/-- **Erratum 2b (`iclr2026_conference.tex:990`)**: literal stage-1 update from Algorithm 1
+(`STORK-2`), using `NumericalAnalysis.rkg2Mu 1` in place of `NumericalAnalysis.rkg2MuTilde s 1`. -/
 noncomputable def literalAlg2Stage1 {E : Type*} [AddCommGroup E] [Module ℝ E]
     (v : ℝ → E → E) (t₀ h : ℝ) (y₀ : E) : E :=
   y₀ - (h * NumericalAnalysis.rkg2Mu 1) • v t₀ y₀
@@ -648,9 +647,10 @@ private lemma literalAlg2Stages_linear_zero (t₀ : ℝ) :
       simp only [smul_eq_mul, mul_one, zero_mul, sub_zero]
       ring
 
-/-- **Erratum 2b (`main.tex:509`)**: substituting `literalAlg2Stage1` into `s = 4` Algorithm 2
-produces a first-order slope `-8 / 5 ≠ -1` at `h = 0` on `dx/dt = -x` (`x(0) = 1`), violating
-first-order consistency (while `NumericalAnalysis.rkg2Step 4` has the consistent slope `-1`). -/
+/-- **Erratum 2b (`iclr2026_conference.tex:990`)**: substituting `literalAlg2Stage1` into `s = 4`
+Algorithm 1 produces a first-order slope `-8 / 5 ≠ -1` at `h = 0` on `dx/dt = -x` (`x(0) = 1`),
+violating first-order consistency (while `NumericalAnalysis.rkg2Step 4` has the consistent slope
+`-1`). -/
 theorem hasDerivAt_literalAlg2Step_four (t₀ : ℝ) :
     HasDerivAt (fun h : ℝ ↦ literalAlg2Step 4 (fun _ (y : ℝ) ↦ y) t₀ h 1) (-8 / 5) 0 ∧
       HasDerivAt (fun h : ℝ ↦ NumericalAnalysis.rkg2Step 4 (fun _ (y : ℝ) ↦ -y) t₀ h 1)

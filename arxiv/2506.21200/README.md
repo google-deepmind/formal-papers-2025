@@ -1,5 +1,7 @@
 # A Lebesgue Variant of the Additive Square Problem
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Ingrid Vukusic**, *"A Lebesgue variant of the additive square problem"* (`arXiv:2506.21200v1`, June 2025).
 
 ## Source & Attribution

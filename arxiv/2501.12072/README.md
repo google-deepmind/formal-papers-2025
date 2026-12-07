@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2501.12072v4`
 
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: Harsh Gupta, Mainak Bhattacharyya, Ritik Jain, Ankur Raina
 - **Title**: *Bare-ancilla fault-tolerant syndrome extraction: General extensions of distance-three codes and structural criteria for graph codes*
 - **Source version**: [`arXiv:2501.12072v4`](https://arxiv.org/abs/2501.12072) (`revised4_arxiv.tex`, `2,489` lines)

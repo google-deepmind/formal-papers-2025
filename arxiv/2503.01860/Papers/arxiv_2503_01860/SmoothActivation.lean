@@ -30,12 +30,13 @@ activation functions `σ : ℝ → ℝ`:
    quasidifferential of `maxDeviation σ T f` at `W` via the Chebyshev envelope rule
    `Optimization.HasQuasidifferentialAt.compact_abs_max`.
 2. `Papers.arxiv_2503_01860.isInfStationaryAt_maxDeviation_smooth_iff_zero_mem`: zero-in-hull
-   inf-stationarity criterion (`\eqref{eq:noc}` / `\eqref{eq:noc1}`).
+   inf-stationarity criterion (`Eq. (8)` / `Eq. (9)`).
 3. `Papers.arxiv_2503_01860.isInfStationaryAt_maxDeviation_smooth_iff_exists_nonneg_weights`:
-   nonnegative active-multiplier characterization (`\eqref{eq:noc_original}`).
+   nonnegative active-multiplier characterization (`Eq. (11)`).
 4. `Papers.arxiv_2503_01860.thm_smooth`: convex-hull intersection characterization of
    inf-stationarity for `C¹` activations with positive derivative on active points (`Theorem
-   5.1`), together with `thm_smooth_grad_sufficient` and
+   5.1`, repaired from the paper's literal scaled-gradient hulls to unscaled augmented feature
+   hulls), together with `thm_smooth_grad_sufficient` and
    `thm_smooth_grad_iff_of_const_deriv`.
 5. `Papers.arxiv_2503_01860.thm_smooth_of_pos_maxDeviation`,
    `Papers.arxiv_2503_01860.thm_smooth_necessary_of_localMin`, and
@@ -102,7 +103,7 @@ private lemma exists_weights_of_mem_convexHull_image {N : ℕ} {E : Type*} [AddC
     rw [hfib, Finset.sum_attach t (fun x ↦ w x • x)]
     exact hsum_v
 
-/-! ### Quasidifferential and Zero-in-Hull Inf-Stationarity (`\eqref{eq:noc}`, `\eqref{eq:noc1}`) -/
+/-! ### Quasidifferential and Zero-in-Hull Inf-Stationarity (`Eq. (8)`, `Eq. (9)`) -/
 
 /-- Exact Demyanov–Rubinov quasidifferential `[∂̲ Δ(W), {0}]` of the single-piece uniform
 approximation objective `maxDeviation σ T f` for a `C¹` activation function `σ : ℝ → ℝ` on a
@@ -181,7 +182,7 @@ theorem hasQuasidifferentialAt_maxDeviation_of_contDiff {N d : ℕ} (hN : 0 < N)
   rw [hpos_eq, hneg_eq] at hmain
   exact hmain
 
-/-- Zero-in-convex-hull inf-stationarity characterization (`\eqref{eq:noc}` / `\eqref{eq:noc1}`):
+/-- Zero-in-convex-hull inf-stationarity characterization (`Eq. (8)` / `Eq. (9)`):
 `W` is inf-stationary for `maxDeviation σ T f` if and only if `0` lies in the convex hull of the
 active positive-branch gradients `{σ'(⟪W, E_j⟫) E_j : j ∈ 𝓡(W)}` and negated active
 negative-branch gradients `{-σ'(⟪W, E_j⟫) E_j : j ∈ 𝒬(W)}`. -/
@@ -198,9 +199,9 @@ theorem isInfStationaryAt_maxDeviation_smooth_iff_zero_mem {N d : ℕ} (hN : 0 <
   rw [(hasQuasidifferentialAt_maxDeviation_of_contDiff hN hσ T f W).isInfStationaryAt_iff]
   simp
 
-/-! ### Nonnegative Active-Multiplier Characterization (`\eqref{eq:noc_original}`) -/
+/-! ### Nonnegative Active-Multiplier Characterization (`Eq. (11)`) -/
 
-/-- Nonnegative active-multiplier characterization (`\eqref{eq:noc_original}`): `W` is
+/-- Nonnegative active-multiplier characterization (`Eq. (11)`): `W` is
 inf-stationary for `maxDeviation σ T f` if and only if there exist nonnegative weights `α` on
 `posActiveSet σ T f W` and `β` on `negActiveSet σ T f W`, not all zero, balancing the weighted
 positive-branch and negative-branch gradients. -/
@@ -317,11 +318,15 @@ theorem isInfStationaryAt_maxDeviation_smooth_iff_exists_nonneg_weights {N d : �
 
 /-! ### Convex-Hull Intersection Theorem (`Theorem 5.1`) -/
 
-/-- **Theorem 5.1**: for a `C¹` activation function `σ : ℝ → ℝ` with
+/-- **Theorem 5.1** (repaired statement): for a `C¹` activation function `σ : ℝ → ℝ` with
 strictly positive derivative `0 < deriv σ ⟪W, augFeature (T j)⟫` on all active maximal-deviation
 points `j ∈ activeMaxSet σ T f W`, `W` is inf-stationary in the sense of Demyanov–Rubinov if and
 only if the convex hulls of the active positive-branch and negative-branch augmented feature
-vectors `augFeature (T j) = (1, T_j)^T` intersect. -/
+vectors `augFeature (T j) = (1, T_j)^T` intersect. (In `main.tex:305-312`, the literal statement
+uses scaled gradients `deriv σ ... • augFeature (T j)`, which can be disjoint at an
+inf-stationary point even for strictly increasing `σ` when `deriv σ` varies across active points;
+the proof in `main.tex:314-315` absorbs `deriv σ` into the weights to yield the unscaled hulls
+here, while `thm_smooth_grad_iff_of_const_deriv` covers the constant-derivative case.) -/
 theorem thm_smooth {N d : ℕ} (hN : 0 < N) {σ : ℝ → ℝ} (hσ : ContDiff ℝ 1 σ)
     (T : Fin N → EuclideanSpace ℝ (Fin d)) (f : Fin N → ℝ)
     (W : EuclideanSpace ℝ (Fin (d + 1)))

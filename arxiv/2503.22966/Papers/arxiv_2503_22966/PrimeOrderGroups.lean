@@ -76,7 +76,7 @@ non-nilpotent finite groups in which every nontrivial element has prime order:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped TensorProduct
 
@@ -88,7 +88,7 @@ section PrimeOrderElementsAPI
 
 /-- A group $G$ has *all nontrivial elements of prime order* if every $g \ne 1$ has prime
 multiplicative order. -/
-def HasPrimeOrderElements (G : Type*) [Group G] : Prop :=
+@[expose] def HasPrimeOrderElements (G : Type*) [Group G] : Prop :=
   ∀ g : G, g ≠ 1 → (orderOf g).Prime
 
 /-- Definitional equality unfolding `HasPrimeOrderElements`. -/

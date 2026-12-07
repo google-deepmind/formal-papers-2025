@@ -59,11 +59,9 @@ standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to formalization notes for `main.tex`
-(`arXiv:2512.22042v1`): Section 3 prose on $\eta X$ (line 389), Definition 4.1(3) & Theorem 4.2
-(`\label{def: continuously ordered}`, lines 585, 597–607), Fact 4.6(3)
-(`\label{fact: Condition for being a continuous p-morphism}`, lines 667–678), and Theorem 4.17
-(`\label{prop: cont ordered}`, lines 976–1011).
+Corresponds to formalization notes for `main.tex` (`arXiv:2512.22042v1`): Section 3 prose on
+$\eta X$ (line 389), Definition 4.1(3) & Theorem 4.2 (lines 585, 597–607), Fact 4.6(3)
+(lines 667–678), and Theorem 4.17 (lines 976–1011).
 -/
 
 public section

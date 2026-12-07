@@ -3,8 +3,8 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Shunpu Tang, Yuanyuan Jia, Qianqian Yang,
    Ruichen Zhang, Jihong Park, and Dusit Niyato, "Enabling Training-Free Semantic Communication
-   Systems with Generative Diffusion Models", arXiv:2505.01209 (v1),
-   https://arxiv.org/abs/2505.01209v1. Original paper copyright (c) 2026 the author(s), licensed
+   Systems with Generative Diffusion Models", arXiv:2505.01209 (v3),
+   https://arxiv.org/abs/2505.01209v3. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -19,7 +19,7 @@ public import Papers.arxiv_2505_01209.SystemModel
 This module formalizes the probabilistic and deterministic diffusion dynamics in Section II-B of
 Shunpu Tang, Yuanyuan Jia, Qianqian Yang, Ruichen Zhang, Jihong Park, and Dusit Niyato,
 *"Enabling Training-Free Semantic Communication Systems with Generative Diffusion Models"*
-(`arXiv:2505.01209v1`), covering:
+(`arXiv:2505.01209v3`), covering:
 
 1. **Isotropic Multivariate Gaussian Measures**:
    - `isotropicGaussian μ v = multivariateGaussian μ (v • 1)` on `EuclideanSpace ℝ ι`, together

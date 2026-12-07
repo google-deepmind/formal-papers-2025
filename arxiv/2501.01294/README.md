@@ -1,5 +1,7 @@
 # Minimum Degree in Simplicial Complexes (`arXiv:2501.01294v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Christian Reiher and Bjarne Schülke, *Minimum degree in simplicial
 complexes* (`arXiv:2501.01294v1`). Every definition, construction, fact, lemma, claim, remark,
 example, corollary, and theorem of Sections 1–6 is formalized under standard Lean axioms (`propext`,

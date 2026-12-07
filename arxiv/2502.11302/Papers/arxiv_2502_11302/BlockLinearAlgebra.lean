@@ -3,9 +3,9 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Frank E. Curtis, Shima Dezfulian, Andreas
    Waechter, "An interior-point algorithm for continuous nonlinearly constrained optimization
-   with noisy function and derivative evaluations", arXiv:2502.11302,
+   with noisy function and derivative evaluations", arXiv:2502.11302 (v1),
    https://arxiv.org/abs/2502.11302, DOI: https://doi.org/10.1007/s10107-026-02433-2. Original
-   paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -42,11 +42,11 @@ Constrained Optimization with Noisy Function and Derivative Evaluations*).
 
 ## Source correspondence
 
-* `body.tex`, Sections `\ref{sec.problem}` and
-  `\ref{sec.convergence}` (`eq.sigma_J`, `eq.orange0`).
+* `body.tex`, Sections 2 and
+  4.3 (`Eq. (24)`, `Eq. (28c)`).
 -/
 
-@[expose] public section
+public section
 
 open Filter Matrix Set
 open scoped BigOperators InnerProductSpace Matrix.Norms.L2Operator MatrixOrder Topology
@@ -97,27 +97,27 @@ def unscaleDir (s : EuclideanSpace ℝ (Fin q)) (d : EuclideanSpace ℝ (Fin n �
   mkPrimal (primalX d) ((diagMat s).toEuclideanLin (primalS d))
 
 theorem mkPrimal_def (x : EuclideanSpace ℝ (Fin n)) (s : EuclideanSpace ℝ (Fin q)) :
-    mkPrimal x s = WithLp.toLp 2 (Sum.elim x.ofLp s.ofLp) := rfl
+    mkPrimal x s = WithLp.toLp 2 (Sum.elim x.ofLp s.ofLp) := by rfl
 
 theorem primalX_def (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    primalX z = WithLp.toLp 2 (z.ofLp ∘ Sum.inl) := rfl
+    primalX z = WithLp.toLp 2 (z.ofLp ∘ Sum.inl) := by rfl
 
 theorem primalS_def (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    primalS z = WithLp.toLp 2 (z.ofLp ∘ Sum.inr) := rfl
+    primalS z = WithLp.toLp 2 (z.ofLp ∘ Sum.inr) := by rfl
 
-theorem onesVec_def (q : ℕ) : onesVec q = WithLp.toLp 2 (fun _ : Fin q ↦ (1 : ℝ)) := rfl
+theorem onesVec_def (q : ℕ) : onesVec q = WithLp.toLp 2 (fun _ : Fin q ↦ (1 : ℝ)) := by rfl
 
 theorem diagMat_def (s : EuclideanSpace ℝ (Fin q)) :
-    diagMat s = Matrix.diagonal s.ofLp := rfl
+    diagMat s = Matrix.diagonal s.ofLp := by rfl
 
 theorem combinedGrad_def (g0 : EuclideanSpace ℝ (Fin n)) (μ : ℝ) :
-    combinedGrad g0 μ = mkPrimal g0 ((-μ) • onesVec q) := rfl
+    combinedGrad g0 μ = mkPrimal g0 ((-μ) • onesVec q) := by rfl
 
 theorem combinedJac_def (J0 : Matrix (Fin q) (Fin n) ℝ) (s : EuclideanSpace ℝ (Fin q)) :
-    combinedJac J0 s = Matrix.fromCols J0 (diagMat s) := rfl
+    combinedJac J0 s = Matrix.fromCols J0 (diagMat s) := by rfl
 
 theorem unscaleDir_def (s : EuclideanSpace ℝ (Fin q)) (d : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
-    unscaleDir s d = mkPrimal (primalX d) ((diagMat s).toEuclideanLin (primalS d)) := rfl
+    unscaleDir s d = mkPrimal (primalX d) ((diagMat s).toEuclideanLin (primalS d)) := by rfl
 
 @[simp, grind =]
 theorem primalX_mkPrimal (x : EuclideanSpace ℝ (Fin n)) (s : EuclideanSpace ℝ (Fin q)) :
@@ -198,10 +198,10 @@ theorem primalS_smul (a : ℝ) (z : EuclideanSpace ℝ (Fin n ⊕ Fin q)) :
     primalS (a • z) = a • primalS z := by ext i; rfl
 
 @[simp, grind =]
-theorem onesVec_apply (i : Fin q) : onesVec q i = 1 := rfl
+theorem onesVec_apply (i : Fin q) : onesVec q i = 1 := by rfl
 
-@[simp, grind =]
-theorem onesVec_ofLp (q : ℕ) (i : Fin q) : (onesVec q).ofLp i = 1 := rfl
+@[grind =]
+theorem onesVec_ofLp (q : ℕ) (i : Fin q) : (onesVec q).ofLp i = 1 := by rfl
 
 theorem norm_onesVec (q : ℕ) : ‖onesVec q‖ = Real.sqrt q := by
   refine (sq_eq_sq₀ (norm_nonneg _) (Real.sqrt_nonneg _)).mp ?_
@@ -454,7 +454,7 @@ def minRowSingularValue {q : ℕ} {col : Type*} [Fintype col] [DecidableEq col]
 
 theorem minRowSingularValue_def {q : ℕ} {col : Type*} [Fintype col] [DecidableEq col]
     (A : Matrix (Fin q) col ℝ) :
-    minRowSingularValue A = if q = 0 then 0 else A.singularValue (q - 1) := rfl
+    minRowSingularValue A = if q = 0 then 0 else A.singularValue (q - 1) := by rfl
 
 theorem minRowSingularValue_nonneg {q : ℕ} {col : Type*} [Fintype col] [DecidableEq col]
     (A : Matrix (Fin q) col ℝ) : 0 ≤ minRowSingularValue A := by

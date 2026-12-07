@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yingying Yu, Yashu Liu, Jiaxuan Li, Xin Li,
    Ye Ji, Chungang Zhu, "Regularity analysis and verification of Coons volume mappings",
-   arXiv:2512.21656, https://arxiv.org/abs/2512.21656. Original paper copyright (c) 2025 the
+   arXiv:2512.21656v1, https://arxiv.org/abs/2512.21656. Original paper copyright (c) 2025 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,8 +22,8 @@ import Mathlib.Tactic.Ring
 /-!
 # First-Order Partial Derivatives and Jacobian Determinant of Coons Volume Mappings
 
-Formalizes Eq. (7) of `arXiv:2512.21656`: the first-order partial derivatives `∂_u T`, `∂_v T`, and
-`∂_w T` of a Coons volume mapping decomposed as `F₁'(·) • λ_i + φ_i`, the Jacobian determinant
+Formalizes Eq. (7) of `arXiv:2512.21656v1`: the first-order partial derivatives `∂_u T`, `∂_v T`,
+and `∂_w T` of a Coons volume mapping decomposed as `F₁'(·) • λ_i + φ_i`, the Jacobian determinant
 `jacobianDet`, and a constructive counterexample witnessing the `S₅ ↔ S₆` swap in the printed
 Eq. (9) formulas for `φ₂` and `φ₃`.
 
@@ -37,7 +37,7 @@ Eq. (9) formulas for `φ₂` and `φ₃`.
 
 ## Source correspondence
 
-From `manuscript_elsevier.tex` (`arXiv:2512.21656`):
+From `manuscript_elsevier.tex` (`arXiv:2512.21656v1`):
 - Section 2.1: Eq. (7).
 
 ## Formalization Notes
@@ -260,7 +260,7 @@ theorem hasDerivAt_coonsMap_w (B : BlendingPair) (S : BoundarySurfaces)
   ring
 
 /-- Counterexample witnessing the `S₅ ↔ S₆` swap in the printed Eq. (9) formulas for `φ₂` and `φ₃`
-in `arXiv:2512.21656`: taking a compatible hexahedron whose right face `S₅` has a bubble
+in `arXiv:2512.21656v1`: taking a compatible hexahedron whose right face `S₅` has a bubble
 `b(v, w) = v(1 - v)w(1 - w)` vanishing on all four edges (`S₅(v, w) = (1, v + b, w + b)`) while
 the other five faces match the identity cube, at `(0, 1/4, 1/4)` the true partial derivatives of
 `T = coonsMap linearBlending S` match the repaired `φ₂, φ₃` (`(0, 1, 0)` and `(0, 0, 1)`) while

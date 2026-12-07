@@ -17,17 +17,16 @@ public import PaperLib.Optimization.NonlinearProgramming.QuadraticProgram
 /-!
 # Multi-ECBF Output Box Constraints, Quadratic Program, and Compatibility (Lemma 2)
 
-Formalizes the first half of Section 3.1 (`\label{sec:main}`, lines 171–307) of Cohen,
+Formalizes the first half of Section 3.1 (lines 171–307) of Cohen,
 Lavretsky, and Ames (`arXiv:2509.04220v1`):
 
-1. **Output box constraints and paired ECBFs
-   (`\eqref{eq:output-constraints}`–`\eqref{eq:S-multi}`)**: `outputBoxSet`,
+1. **Output box constraints and paired ECBFs (Eqs. (14)–(17))**: `outputBoxSet`,
    `lowerOutputBarrier`, `upperOutputBarrier`, and the combined safe intersection
    `multiECBFSafeSet` together with inclusion `multiECBFSafeSet_subset_outputBoxSet`.
-2. **Multi-ECBF quadratic program (`\eqref{eq:ecbf-qp-multi-1}`, `\eqref{eq:ecbf-qp-multi-2}`,
-   `\eqref{eq:ai-bi}`)**: drift coefficient `multiECBFDriftCoeff`, affine constraint vectors
-   `multiECBFConstraintVec` and `multiECBFConstraintDir`, equivalence between the two QP
-   formulations (`multiECBF_qp1_iff_qp2`), and QP optimality predicate `IsMultiECBFQPMinimizer`.
+2. **Multi-ECBF quadratic program (Eqs. (18), (20), (21))**: drift coefficient
+   `multiECBFDriftCoeff`, affine constraint vectors `multiECBFConstraintVec` and
+   `multiECBFConstraintDir`, equivalence between the two QP formulations
+   (`multiECBF_qp1_iff_qp2`), and QP optimality predicate `IsMultiECBFQPMinimizer`.
 3. **Compatibility of multiple ECBFs (Lemma 2)**:
    `multiECBF_constraints_compatible` and explicit strict Slater interior point
    `exists_strictly_feasible_multiECBF`.
@@ -38,27 +37,25 @@ Lavretsky, and Ames (`arXiv:2509.04220v1`):
 ## Source correspondence
 
 - `main.tex` (Section 3.1, lines 171–313):
-  - Eq. `\eqref{eq:output-constraints}`–`\eqref{eq:S-multi}`: `outputBoxSet`,
-    `lowerOutputBarrier`, `upperOutputBarrier`, `multiECBFSafeSet`,
-    `multiECBFSafeSet_subset_outputBoxSet`.
-  - Eq. `\eqref{eq:ecbf-qp-multi-1}`–`\eqref{eq:ai-bi}`: `multiECBFDriftCoeff`,
-    `multiECBFConstraintVec`, `multiECBFConstraintDir`, `multiECBF_qp1_iff_qp2`,
-    `IsMultiECBFQPMinimizer`.
-  - Lemma 2 (`\label{lemma:ECBF-compat}`, lines 270–307): `multiECBF_constraints_compatible`,
+  - Eqs. (14)–(17): `outputBoxSet`, `lowerOutputBarrier`, `upperOutputBarrier`,
+    `multiECBFSafeSet`, `multiECBFSafeSet_subset_outputBoxSet`.
+  - Eqs. (18)–(21): `multiECBFDriftCoeff`, `multiECBFConstraintVec`,
+    `multiECBFConstraintDir`, `multiECBF_qp1_iff_qp2`, `IsMultiECBFQPMinimizer`.
+  - Lemma 2 (lines 270–307): `multiECBF_constraints_compatible`,
     `exists_strictly_feasible_multiECBF`.
-  - Existence/uniqueness part of Lemma 3 (`\label{lemma:lipschitz}`, lines 311–317):
+  - Existence/uniqueness part of Lemma 3 (lines 311–317):
     `existsUnique_isMultiECBFQPMinimizer`, `multiECBFQPController`.
 
 ## Formalization Notes
 
-- In Eq. `\eqref{eq:output-constraints}` (`main.tex:187`), the upper bound underbrace is typeset
+- In Eq. (14) (`main.tex:187`), the upper bound underbrace is typeset
   as `\underline{\mathbf{y}}` instead of `\overline{\mathbf{y}}`; `outputBoxSet` uses
   `yMin i ≤ (y x).ofLp i ∧ (y x).ofLp i ≤ yMax i` as stated in the text.
 - In `main.tex:225` and `248-251`, the order index `r_i` is occasionally written `r` without
   subscript; all definitions here use componentwise `r : Fin m → ℕ`.
 -/
 
-@[expose] public section
+public section
 
 open Dynamics Filter Matrix Optimization Set Topology
 open scoped RealInnerProductSpace
@@ -72,8 +69,8 @@ section OutputBox
 variable {n m : ℕ}
 
 /-- Output box constraint set $\mathcal{C} = \{x \in \mathbb{R}^n : \underline{y} \le y(x) \le
-\overline{y}\}$ (`\eqref{eq:output-constraints}`, `\eqref{eq:state-constraint-set}`). -/
-def outputBoxSet (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
+\overline{y}\}$ (Eqs. (14), (16)). -/
+@[expose] def outputBoxSet (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (yMin yMax : Fin m → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
   {x | ∀ i : Fin m, yMin i ≤ (y x).ofLp i ∧ (y x).ofLp i ≤ yMax i}
 
@@ -83,8 +80,8 @@ theorem mem_outputBoxSet_iff {y : EuclideanSpace ℝ (Fin n) → EuclideanSpace 
     x ∈ outputBoxSet y yMin yMax ↔
       ∀ i : Fin m, yMin i ≤ (y x).ofLp i ∧ (y x).ofLp i ≤ yMax i := Iff.rfl
 
-/-- Lower output barrier $\underline{h}_i(x) = y_i(x) - \underline{y}_i$
-(`\eqref{eq:ECBF-pairs}`). -/
+/-- Lower output barrier $\underline{h}_i(x) = y_i(x) - \underline{y}_i$ (Eq. (15)). -/
+@[expose]
 noncomputable def lowerOutputBarrier (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (yMin : Fin m → ℝ) (i : Fin m) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   (y x).ofLp i - yMin i
@@ -98,8 +95,8 @@ theorem lowerOutputBarrier_eq (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace
     (yMin : Fin m → ℝ) (i : Fin m) :
     lowerOutputBarrier y yMin i = fun x ↦ (y x).ofLp i - yMin i := rfl
 
-/-- Upper output barrier $\overline{h}_i(x) = \overline{y}_i - y_i(x)$
-(`\eqref{eq:ECBF-pairs}`). -/
+/-- Upper output barrier $\overline{h}_i(x) = \overline{y}_i - y_i(x)$ (Eq. (15)). -/
+@[expose]
 noncomputable def upperOutputBarrier (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (yMax : Fin m → ℝ) (i : Fin m) (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   yMax i - (y x).ofLp i
@@ -115,8 +112,8 @@ theorem upperOutputBarrier_eq (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace
 
 /-- Combined multi-ECBF safe set
 $\mathcal{S} = \left(\bigcap_{i=1}^m \underline{\mathcal{S}}_i\right) \cap
-\left(\bigcap_{i=1}^m \overline{\mathcal{S}}_i\right)$ (`\eqref{eq:S-multi}`). -/
-noncomputable def multiECBFSafeSet (sys : ControlAffineSystem n m)
+\left(\bigcap_{i=1}^m \overline{\mathcal{S}}_i\right)$ (Eq. (17)). -/
+@[expose] noncomputable def multiECBFSafeSet (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (ν : ∀ i : Fin m, Fin (r i) → ℝ)
     (yMin yMax : Fin m → ℝ) : Set (EuclideanSpace ℝ (Fin n)) :=
@@ -140,7 +137,7 @@ theorem mem_multiECBFSafeSet_iff {sys : ControlAffineSystem n m}
         (∀ i : Fin m, x ∈ ecbfSafeSet sys.f (r i) (ν i) (upperOutputBarrier y yMax i)) := by
   simp [multiECBFSafeSet]
 
-/-- Inclusion $\mathcal{S} \subseteq \mathcal{C}$ (`\eqref{eq:S-multi}`). -/
+/-- Inclusion $\mathcal{S} \subseteq \mathcal{C}$ (Eq. (17)). -/
 theorem multiECBFSafeSet_subset_outputBoxSet {sys : ControlAffineSystem n m}
     {y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m)}
     {r : Fin m → ℕ} (hr : ∀ i : Fin m, 0 < r i) (ν : ∀ i : Fin m, Fin (r i) → ℝ)
@@ -243,8 +240,8 @@ theorem lieDeriv_controlCol_upperOutputBarrier (sys : ControlAffineSystem n m)
     simp [lieDeriv_def, fderiv_neg]
 
 /-- Drift term $a_i(x) := L_f^{r_i} y_i(x) + \sum_{j=1}^{r_i - 1} \alpha_{j+1}^i L_f^j y_i(x)$
-(`\eqref{eq:ai-bi}`). -/
-noncomputable def multiECBFDriftCoeff (sys : ControlAffineSystem n m)
+(Eq. (21)). -/
+@[expose] noncomputable def multiECBFDriftCoeff (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (α : ∀ i : Fin m, Fin (r i) → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (i : Fin m) : ℝ :=
@@ -263,8 +260,8 @@ theorem multiECBFDriftCoeff_def (sys : ControlAffineSystem n m)
             iteratedLieDeriv sys.f (j.1 + 1) (fun z ↦ (y z).ofLp i) x := rfl
 
 /-- Affine constraint constant vector $c(x) \in \mathbb{R}^{m \oplus m}$
-(`\eqref{eq:ecbf-qp-multi-2}`, `\eqref{eq:cj-dj}`). -/
-noncomputable def multiECBFConstraintVec (sys : ControlAffineSystem n m)
+(Eqs. (20), (22)). -/
+@[expose] noncomputable def multiECBFConstraintVec (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
@@ -292,9 +289,8 @@ theorem multiECBFConstraintVec_inr (sys : ControlAffineSystem n m)
     multiECBFConstraintVec sys y r hr α yMin yMax x (Sum.inr i) =
       -multiECBFDriftCoeff sys y r α x i - α i ⟨0, hr i⟩ * ((y x).ofLp i - yMax i) := rfl
 
-/-- Affine constraint direction vectors $d(x) \in (\mathbb{R}^m)^{m \oplus m}$
-(`\eqref{eq:cj-dj}`). -/
-noncomputable def multiECBFConstraintDir (sys : ControlAffineSystem n m)
+/-- Affine constraint direction vectors $d(x) \in (\mathbb{R}^m)^{m \oplus m}$ (Eq. (22)). -/
+@[expose] noncomputable def multiECBFConstraintDir (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     Fin m ⊕ Fin m → EuclideanSpace ℝ (Fin m)
@@ -313,8 +309,8 @@ theorem multiECBFConstraintDir_inr (sys : ControlAffineSystem n m)
     (r : Fin m → ℕ) (x : EuclideanSpace ℝ (Fin n)) (i : Fin m) :
     multiECBFConstraintDir sys y r x (Sum.inr i) = -decouplingRow sys y r x i := rfl
 
-/-- Equivalence between the expanded ECBF QP constraints (`\eqref{eq:ecbf-qp-multi-1}`) and the
-canonical form (`\eqref{eq:ecbf-qp-multi-2}`). -/
+/-- Equivalence between the expanded ECBF QP constraints (Eq. (18)) and the
+canonical form (Eq. (20)). -/
 theorem multiECBF_qp1_iff_qp2 (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
@@ -424,9 +420,8 @@ theorem multiECBF_qp1_iff_qp2 (sys : ControlAffineSystem n m)
         mul_neg, Finset.sum_neg_distrib, hinner_pos i]
       linarith
 
-/-- Quadratic objective $\frac{1}{2} \|u - k_{\mathrm{d}}(x)\|_{G(x)}^2$
-(`\eqref{eq:ecbf-qp-multi-1}`). -/
-noncomputable def multiECBFQPObj (G : EuclideanSpace ℝ (Fin n) → Matrix (Fin m) (Fin m) ℝ)
+/-- Quadratic objective $\frac{1}{2} \|u - k_{\mathrm{d}}(x)\|_{G(x)}^2$ (Eq. (18)). -/
+@[expose] noncomputable def multiECBFQPObj (G : EuclideanSpace ℝ (Fin n) → Matrix (Fin m) (Fin m) ℝ)
     (kd : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (x : EuclideanSpace ℝ (Fin n)) (u : EuclideanSpace ℝ (Fin m)) : ℝ :=
   (1 / 2 : ℝ) * ((u.ofLp - (kd x).ofLp) ⬝ᵥ (G x *ᵥ (u.ofLp - (kd x).ofLp)))
@@ -437,8 +432,8 @@ theorem multiECBFQPObj_def (G : EuclideanSpace ℝ (Fin n) → Matrix (Fin m) (F
     multiECBFQPObj G kd x u =
       (1 / 2 : ℝ) * ((u.ofLp - (kd x).ofLp) ⬝ᵥ (G x *ᵥ (u.ofLp - (kd x).ofLp))) := rfl
 
-/-- Global primal optimality for the multi-ECBF QP at state `x` (`\eqref{eq:ecbf-qp-multi-1}`). -/
-def IsMultiECBFQPMinimizer (sys : ControlAffineSystem n m)
+/-- Global primal optimality for the multi-ECBF QP at state `x` (Eq. (18)). -/
+@[expose] def IsMultiECBFQPMinimizer (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
     (α : ∀ i : Fin m, Fin (r i) → ℝ) (yMin yMax : Fin m → ℝ)
@@ -456,7 +451,7 @@ def IsMultiECBFQPMinimizer (sys : ControlAffineSystem n m)
 
 /-- Constraint matrix $J(x) \in \mathbb{R}^{(m \oplus m) \times m}$ with rows
 $d_j(x)^\top$ (`A = -J` in `Optimization.IsQPPrimalOpt`). -/
-noncomputable def multiECBFConstraintMatrix (sys : ControlAffineSystem n m)
+@[expose] noncomputable def multiECBFConstraintMatrix (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (x : EuclideanSpace ℝ (Fin n)) :
     Matrix (Fin m ⊕ Fin m) (Fin m) ℝ :=
@@ -541,8 +536,8 @@ variable {n m : ℕ}
 /-- **Lemma 2**:
 If $y : \mathbb{R}^n \to \mathbb{R}^m$ has vector relative degree $r = (r_1, \dots, r_m)$ on
 $E_{\mathrm{set}}$, $\alpha_1^i > 0$, and $\overline{y}_i > \underline{y}_i$ for all
-$i \in \{1, \dots, m\}$, then the multi-ECBF QP constraints (`\eqref{eq:ecbf-qp-multi-1}` /
-`\eqref{eq:ecbf-qp-multi-2}`) are compatible at every $x \in E_{\mathrm{set}}$. -/
+$i \in \{1, \dots, m\}$, then the multi-ECBF QP constraints (Eqs. (18), (20))
+are compatible at every $x \in E_{\mathrm{set}}$. -/
 theorem multiECBF_constraints_compatible (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
     (r : Fin m → ℕ) (hr : ∀ i : Fin m, 0 < r i)
@@ -697,7 +692,7 @@ theorem existsUnique_isMultiECBFQPMinimizer (sys : ControlAffineSystem n m)
     ext i
     exact congrFun hveq i
 
-/-- Optimal multi-ECBF QP feedback controller $u^*(x)$ (`\eqref{eq:ecbf-qp-multi-1}`), defined via
+/-- Optimal multi-ECBF QP feedback controller $u^*(x)$ (Eq. (18)), defined via
 `Classical.choose` on `E_set` and defaulting to `0` outside `E_set`. -/
 noncomputable def multiECBFQPController (sys : ControlAffineSystem n m)
     (y : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))

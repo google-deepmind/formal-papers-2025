@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Thi Kim Nhung Dang, Benedikt Peterseim,
    Milan Lopuhaä-Zwakenberg, Mariëlle Stoelinga, "Fuzzy Fault Trees: the Fast and the Formal",
-   arXiv:2507.02886 (v1), https://arxiv.org/abs/2507.02886v1, DOI:
+   arXiv:2507.02886 (v2), https://arxiv.org/abs/2507.02886v2, DOI:
    https://doi.org/10.1007/978-3-032-05792-1_14. Original paper copyright (c) 2026 the
    author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided
    without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -22,7 +22,7 @@ import Mathlib.Topology.Semicontinuity.Basic
 # Alpha-Cuts, Regular Fuzzy Numbers, and Zadeh Extensions via Alpha-Cuts
 
 This module formalizes Section 6.1 and Appendix A.1 of *Fuzzy Fault Trees: the Fast and the Formal*
-(`arXiv:2507.02886v1`) under standard Lean axioms:
+(`arXiv:2507.02886v2`) under standard Lean axioms:
 
 1. **$\alpha$-cuts and trapezoidal/triangular/interval cut formulas**:
    `FuzzyElem.alphaCut` (defined directly via `FuzzySet.LFuzzySet.weakCut`), extensionality across
@@ -84,7 +84,7 @@ This module formalizes Section 6.1 and Appendix A.1 of *Fuzzy Fault Trees: the F
 ## Formalization Notes
 
 In `sections/calculation.tex`, `\label{lemma:zadeh-extension-via-alpha-cuts}`
-(`arXiv:2507.02886v1`):
+(`arXiv:2507.02886v2`):
 1. Item 1 quantifies over $\alpha \in [0, 1]$ rather than $\alpha \in (0, 1]$. At $\alpha = 0$,
    $\widetilde{f}(\vec{\mathsf{x}})^{(0)} = \mathbb{R}$ whereas
    $f[\mathsf{x}_1^{(0)} \times \dots \times \mathsf{x}_n^{(0)}] = f[I^n]$, so equality holds at

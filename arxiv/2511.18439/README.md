@@ -1,5 +1,7 @@
 # Overlap Distribution of Spherical Spin Glass Models with General Eigenvalue Distribution of the Interaction Matrix (`arXiv:2511.18439`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Debapratim Banerjee and Debabrata Jana, *Overlap distribution of spherical spin glass models with general eigenvalue distribution of the interaction matrix* (`arXiv:2511.18439v1`, submitted `2025-11-23`, updated `2025-11-25`; September 2025 manuscript).
 
 ## Formalization Notes

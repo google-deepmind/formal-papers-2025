@@ -81,18 +81,18 @@ axioms.
 ## Source correspondence
 
 * `main.tex` (`arXiv:2511.18663v1`):
-  - Section 2 (`\label{SM}`, Fig. 1): `gridPoint2D`, `elementArea`, `totalAperture`,
+  - Section 2 (Fig. 1): `gridPoint2D`, `elementArea`, `totalAperture`,
     `surfaceCandidateGrid`, `subareaBlock`, `subareaByIndex`, `IsFeasiblePositionConfig`.
-  - Section 2, Eq. (1) (`\eqref{eq1}`): `phaseShiftMatrix`, `effectiveChannel`, `receivedSignal`.
-  - Section 2, Eq. (2) (`\eqref{eq4}`): `paperGridCoord`, `rowMajorGridCoord`, `jakesCorrMatrix`,
+  - Section 2, Eq. (1): `phaseShiftMatrix`, `effectiveChannel`, `receivedSignal`.
+  - Section 2, Eq. (2): `paperGridCoord`, `rowMajorGridCoord`, `jakesCorrMatrix`,
     `jakesCorrMatrixComplex`, `frisUserChannelLaw`, `bsFrisColumnLaw`.
-  - Section 2, Eq. (3) (`\eqref{eqsnr}`): `receivedSNR`, `receivedSNR_nonneg`,
+  - Section 2, Eq. (3): `receivedSNR`, `receivedSNR_nonneg`,
     `receivedSNR_eq_div`.
-  - Section 5 (`\label{sect:numericals}`): `conventionalRisConfig`, `compactRisConfig`.
+  - Section 5: `conventionalRisConfig`, `compactRisConfig`.
 
 ## Formalization notes
 
-* Section 2, Eq. (2) (`\eqref{eq4}` in `main.tex`,
+* Section 2, Eq. (2) (`main.tex`, lines 220–224,
   `arXiv:2511.18663v1`): the 3D array coordinate vector for index `ζ ∈ {1, ..., M_h M_v}` is
   written as `u_ζ = [0, mod(ζ - 1, M_h) d_H, ⌊(ζ - 1) / M_v⌋ d_V]^T`, dividing by `M_v` rather
   than `M_h` in the vertical coordinate. When `M_h ≠ M_v`, distinct indices collide (formalized for

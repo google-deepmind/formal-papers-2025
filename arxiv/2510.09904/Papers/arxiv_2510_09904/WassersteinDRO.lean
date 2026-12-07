@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kelvin Kan, Xingjian Li, Benjamin J. Zhang,
    Tuhin Sahai, Stanley Osher, Krishna Kumar, Markos A. Katsoulakis, "Stability of Transformers
-   under Layer Normalization", arXiv:2510.09904 (v1), https://arxiv.org/abs/2510.09904. Original
+   under Layer Normalization", arXiv:2510.09904 (v2), https://arxiv.org/abs/2510.09904. Original
    paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
 This module formalizes the Pre-LN `p`-Wasserstein unboundedness contrast, deterministic
 Wasserstein-1 distributionally robust optimization (DRO) generalization bounds, non-degenerate
 Peri-LN witnesses, and `p = 1` entrywise `ℓ_1` counterexamples from Kelvin Kan et al., *Stability
-of Transformers under Layer Normalization* (`arXiv:2510.09904v1`), under standard Lean axioms:
+of Transformers under Layer Normalization* (`arXiv:2510.09904v2`), under standard Lean axioms:
 
 1. **Pre-LN rollout measurability and Wasserstein unboundedness (`measurable_preLNRollout`,
    `exists_preLN_wasserstein_unbounded`)**: Borel measurability of depth-`D` Pre-LN rollouts and
@@ -62,7 +62,7 @@ of Transformers under Layer Normalization* (`arXiv:2510.09904v1`), under standar
 
 ## Formalization notes
 
-- In `arXiv:2510.09904v1` Section 3.4 (`thm:uq`, `\label{eq:stable_forward_propagation_discrete}`),
+- In `arXiv:2510.09904v2` Section 3.4 (`thm:uq`, `\label{eq:stable_forward_propagation_discrete}`),
   Section 5 (`\label{eq:forward_stable_improved}`), and Appendix I (`main.tex:1299-1333`,
   `\label{eq:DRO_deter_bound}`), the Wasserstein ground norm is defined entrywise as
   `‖X‖_p = (∑_{i,j} |X_{ij}|^p)^{1/p}` (`main.tex:1301`). For `1 ≤ p < 2`, converting the

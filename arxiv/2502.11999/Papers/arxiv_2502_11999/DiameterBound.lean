@@ -136,7 +136,7 @@ theorem kappa_le_totalNegEdges [Fintype V] (adj : V → List (V × ℤ)) :
     exact Finset.sum_le_sum_of_subset (Finset.subset_univ _)
   exact h1.trans h2
 
-/-! ### Lemma 1: Diameter upper bound (`\label{lem:diam_ub}`, `main.tex:450-468`) -/
+/-! ### Lemma 1: Diameter upper bound (`lem:diam_ub`, `main.tex:450-468`) -/
 
 /-- Generalized form of **Lemma 1 (`lem:diam_ub`)**: requiring only `HasMinCycleMeanGeOne`
 (without `w(e) ≥ -1`) and strong connectivity already implies `κ(G) ≤ diam(G_{≥ 0})`. -/

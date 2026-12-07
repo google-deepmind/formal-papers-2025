@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chloe Ngo, Christian Parkinson, Weinan
    Wang, "Optimal Control of an SIR Model with Noncompliance as a Social Contagion",
-   arXiv:2509.09075 (v1), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
+   arXiv:2509.09075 (v3), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -19,7 +19,7 @@ import Mathlib.Analysis.SpecialFunctions.Sqrt
 Autonomous constant-control reduction, disease-free state embedding, complete classification of
 nonnegative disease-free equilibria (`\eqref{eq:DFEs12}`–`\eqref{eq:DFEs3}`), $\xi \to 0^+$
 asymptotics, worst-case values, and $\xi$-derivative/monotonicity of $s_3^*$ for Section 2
-(`\label{sec:OurModel}`) of Ngo, Parkinson, and Wang (`arXiv:2509.09075v1`), formalized under
+(`\label{sec:OurModel}`) of Ngo, Parkinson, and Wang (`arXiv:2509.09075v3`), formalized under
 standard Lean axioms.
 
 ## Main declarations

@@ -1,5 +1,7 @@
 # PDE-Free Mass-Constrained Learning of Complex Systems with Hidden States
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the crowd-dynamics mathematical framework from **Gianmaria Viola, Alessandro Della Pia, Ioannis Kevrekidis, Lucia Russo, and Constantinos Siettos**, *PDE-Free Mass-Constrained Learning of Complex Systems with Hidden States* (`arXiv:2510.17657v3`, `main_revised.tex`).
 
 ## Formalization Notes

@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Laurenţiu Leuştean, Dafina Trufaş,
-   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v1),
-   https://arxiv.org/abs/2506.13801v1. Original paper copyright (c) 2025 the author(s), licensed
+   "Matching logic -- a new axiomatization", arXiv:2506.13801 (v3),
+   https://arxiv.org/abs/2506.13801v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -14,11 +14,11 @@ public import Papers.arxiv_2506_13801.GcFirstOrderApp
 public import Papers.arxiv_2506_13801.TdefSubstitution
 
 /-!
-# Membership Derived Connective and Deductive Inclusion `𝒢ᶜ ≲ 𝒯_def` (`arXiv:2506.13801v1`)
+# Membership Derived Connective and Deductive Inclusion `𝒢ᶜ ≲ 𝒯_def` (`arXiv:2506.13801v3`)
 
 Formalizes Chapter 2, Subsection 2.2.10 (`membership.tex`, `membership-singleton.tex`) and
 Section 2.3 (`Gc-weaker-new-system.tex`) of Laurenţiu Leuştean and Dafina Trufaş,
-*"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v1`), over the canonical shared
+*"Matching logic -- a new axiomatization"* (`arXiv:2506.13801v3`), over the canonical shared
 carriers `MatchingLogic.Pattern` and `MatchingLogic.HilbertCalculus`, under standard Lean axioms.
 
 Specifically, we prove:

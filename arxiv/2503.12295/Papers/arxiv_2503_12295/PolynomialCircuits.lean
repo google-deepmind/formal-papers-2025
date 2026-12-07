@@ -968,7 +968,7 @@ private theorem unpackState_colBitWidth {N D P : ℕ} (hD : 1 ≤ D) (u : Matrix
   · have hnsat : ¬ unpackCond N D (colBitWidth D) r.1 c.1 := fun h ↦ hcond ⟨h.1, hc0.mp h.2.2.1⟩
     rw [dite_eq_right hnsat, dite_eq_right hcond]
 
-private theorem exists_layers_for_unpack {N D r : ℕ} (hN : 1 ≤ N) (hD : 1 ≤ D)
+theorem exists_layers_for_unpack {N D r : ℕ} (hN : 1 ≤ N) (hD : 1 ≤ D)
     (hND : N * D ≤ 2 ^ r) :
     ∃ ls : List (CyclicBaseConvLayer (32 * 2 ^ r) D),
       ls.length ≤ 7 * r ∧ (∀ L ∈ ls, InKaleidoscope 1 2 L.W) ∧
@@ -1015,7 +1015,7 @@ private theorem exists_layers_for_unpack {N D r : ℕ} (hN : 1 ≤ N) (hD : 1 �
       rw [dite_eq_right hnot, dite_eq_right hnot']
   rw [hEval0, hp0, hES, unpackState_colBitWidth hD]
 
-private theorem exists_layers_for_pack {N D r : ℕ} (hN : 1 ≤ N) (hD : 1 ≤ D)
+theorem exists_layers_for_pack {N D r : ℕ} (hN : 1 ≤ N) (hD : 1 ≤ D)
     (hND : N * D ≤ 2 ^ r) :
     ∃ ls : List (CyclicBaseConvLayer (32 * 2 ^ r) D),
       ls.length ≤ 8 * r ∧ (∀ L ∈ ls, InKaleidoscope 1 2 L.W) ∧

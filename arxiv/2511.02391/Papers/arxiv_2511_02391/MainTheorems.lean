@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: N. T. Dung, H. T. P. Thao, "Total variation
-   bounds in the Lindeberg central limit theorem", arXiv:2511.02391,
+   bounds in the Lindeberg central limit theorem", arXiv:2511.02391v2,
    https://arxiv.org/abs/2511.02391. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
@@ -21,21 +21,24 @@ import TauCeti.Probability.Independence.DisjointBlocks
 import TauCeti.Probability.Independence.InfinitePi
 
 /-!
-# Main Theorems and Joint Non-Vacuity Witness (`arXiv:2511.02391`)
+# Main Theorems, Joint Non-Vacuity Witness, and `n ≥ 2` Domain Sharpness (`arXiv:2511.02391v2`)
 
-Re-exports Corollaries 1.1 (`LindebergEquivalence`) and 1.2 (`ClassicalCLT`) from *Total variation
-bounds in the Lindeberg central limit theorem* (`arXiv:2511.02391` by N. T. Dung and H. T. P. Thao)
-and establishes an explicit joint non-vacuity witness on Gaussian-smoothed Rademacher random
-variables under standard Lean axioms.
+Formalization of Corollaries 1.1 (`LindebergEquivalence`) and 1.2 (`ClassicalCLT`) from *Total
+variation bounds in the Lindeberg central limit theorem* (`arXiv:2511.02391v2` by N. T. Dung and
+H. T. P. Thao), establishing an explicit joint non-vacuity witness on Gaussian-smoothed Rademacher
+random variables and denominator-nonvanishing domain-singularity theorems at `n = 1` vs. `2 ≤ n`
+under standard Lean axioms.
 
 ## Main declarations
 
 - `Papers.arxiv_2511_02391.lindeberg_iff_tendsto_totalVariationDist_and_feller` (re-exported)
 - `Papers.arxiv_2511_02391.lindeberg_clt_of_totalVariationBound` (re-exported)
 - `Papers.arxiv_2511_02391.exists_nonvacuous_totalVariationBound_witness`
+- `Papers.arxiv_2511_02391.theorem1_1_domain_singularity`
+- `Papers.arxiv_2511_02391.lemma2_2_domain_singularity`
 -/
 
-@[expose] public section
+public section
 
 open Filter MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Topology
@@ -194,39 +197,44 @@ private lemma iIndepFun_fst_add_snd_infinitePi
   filter_upwards [hae] with q hq
   simp [hq]
 
-/-- **Joint non-vacuity witness**: there exists a probability space `(Ω, P)` and an i.i.d.
-sequence `X : ℕ → Ω → ℝ` of Gaussian-smoothed Rademacher random variables (`X_k = R_k + N_k`,
-`R_k ~ Rademacher`, `N_k ~ N(0, 1)`) satisfying every hypothesis of Step 1
-(`totalVariationDist_partialNormSum_le_of_ordConnected`), Theorem 1.1
-(`totalVariationDist_partialNormSum_le`), and Corollary 1.1
-(`lindeberg_iff_tendsto_totalVariationDist_and_feller`) jointly, with strictly positive upper bound
-in Theorem 1.1 at `n = 2`. -/
-theorem exists_nonvacuous_totalVariationBound_witness :
-    ∃ (Ω : Type) (_mΩ : MeasurableSpace Ω) (P : Measure Ω) (_hP : IsProbabilityMeasure P)
-      (X : ℕ → Ω → ℝ) (p : ℕ → ℝ → ℝ),
-      iIndepFun X P ∧
-      (∀ i, MemLp (X i) 2 P) ∧
-      (∀ i, ∫ ω, X i ω ∂P = 0) ∧
-      (∀ i, 0 < ∫ ω, X i ω ^ 2 ∂P) ∧
-      (∀ i, P.map (X i) = volume.withDensity fun x ↦ ENNReal.ofReal (p i x)) ∧
-      (∀ i, InformationTheory.IsLocallyAC (p i)) ∧
-      (∀ i x, 0 ≤ p i x) ∧
-      (∀ i, Set.OrdConnected {x : ℝ | 0 < p i x}) ∧
-      (∀ i, ∫ x, p i x = 1) ∧
-      (∀ i, Integrable (fun x ↦ (deriv (p i) x) ^ 2 / p i x) volume) ∧
-      BddAbove (Set.range fun k ↦ fisherInfoIndex (P.map (X k))) ∧
-      (let b : ℝ := partialNormStd P X 2
-       let maxJ : ℝ := (Finset.range 2).fold max 0 (fun k ↦ fisherInfoIndex (P.map (X k)))
-       let maxRatio : ℝ :=
-         (Finset.range 2).fold max 0 (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / b ^ 2)
-       0 < √((8 * Real.pi * maxJ) / (1 - maxRatio)) *
-         ((∑ k ∈ Finset.range 2, ∫ ω, |X k ω| ^ 2 * min b |X k ω| ∂P) / b ^ 3)) := by
+private noncomputable def smoothedRademacherMeasure : Measure ((ℕ → ℝ) × (ℕ → ℝ)) :=
+  (Measure.infinitePi (fun _ ↦ TauCeti.Probability.rademacherMeasure)).prod
+    (Measure.infinitePi (fun _ ↦ gaussianReal 0 1))
+
+private instance : IsProbabilityMeasure smoothedRademacherMeasure := by
+  dsimp only [smoothedRademacherMeasure]
+  infer_instance
+
+private noncomputable def smoothedRademacherVar (k : ℕ) (q : (ℕ → ℝ) × (ℕ → ℝ)) : ℝ :=
+  q.1 k + q.2 k
+
+private noncomputable def smoothedRademacherDensity (_ : ℕ) (x : ℝ) : ℝ :=
+  InformationTheory.gaussianConvPDF TauCeti.Probability.rademacherMeasure 1 x
+
+private lemma smoothedRademacher_facts :
+    let P := smoothedRademacherMeasure
+    let X := smoothedRademacherVar
+    let p := smoothedRademacherDensity
+    iIndepFun X P ∧
+    (∀ i, MemLp (X i) 2 P) ∧
+    (∀ i, ∫ ω, X i ω ∂P = 0) ∧
+    (∀ i, ∫ ω, X i ω ^ 2 ∂P = 2) ∧
+    (∀ i, 0 < ∫ ω, X i ω ^ 2 ∂P) ∧
+    (∀ i, P.map (X i) = TauCeti.Probability.rademacherMeasure ∗ gaussianReal 0 1) ∧
+    (∀ i, P.map (X i) = volume.withDensity fun x ↦ ENNReal.ofReal (p i x)) ∧
+    (∀ i, InformationTheory.IsLocallyAC (p i)) ∧
+    (∀ i x, 0 ≤ p i x) ∧
+    (∀ i, Set.OrdConnected {x : ℝ | 0 < p i x}) ∧
+    (∀ i, ∫ x, p i x = 1) ∧
+    (∀ i, Integrable (fun x ↦ (deriv (p i) x) ^ 2 / p i x) volume) ∧
+    (∀ i, 0 < fisherInfoIndex (P.map (X i))) ∧
+    (∀ i, fisherInfoIndex (P.map (X i)) ≤ 2) ∧
+    BddAbove (Set.range fun k ↦ fisherInfoIndex (P.map (X k))) := by
   let μR : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ ↦ TauCeti.Probability.rademacherMeasure)
   let μN : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ ↦ gaussianReal 0 1)
   let P : Measure ((ℕ → ℝ) × (ℕ → ℝ)) := μR.prod μN
-  let X : ℕ → (ℕ → ℝ) × (ℕ → ℝ) → ℝ := fun k q ↦ q.1 k + q.2 k
-  let p : ℕ → ℝ → ℝ := fun _ x ↦
-    InformationTheory.gaussianConvPDF TauCeti.Probability.rademacherMeasure 1 x
+  let X : ℕ → (ℕ → ℝ) × (ℕ → ℝ) → ℝ := smoothedRademacherVar
+  let p : ℕ → ℝ → ℝ := smoothedRademacherDensity
   have hR_law (k : ℕ) : HasLaw (fun z : ℕ → ℝ ↦ z k) TauCeti.Probability.rademacherMeasure μR :=
     ⟨(measurable_pi_apply k).aemeasurable, Measure.infinitePi_map_eval _ k⟩
   have hN_law (k : ℕ) : HasLaw (fun z : ℕ → ℝ ↦ z k) (gaussianReal 0 1) μN :=
@@ -349,6 +357,7 @@ theorem exists_nonvacuous_totalVariationBound_witness :
   have hX_map (k : ℕ) : P.map (X k) = volume.withDensity fun x ↦ ENNReal.ofReal (p k x) := by
     rw [hX_map_conv k,
       InformationTheory.conv_gaussianReal_eq_withDensity _ (one_ne_zero : (1 : ℝ≥0) ≠ 0)]
+    rfl
   have hJ_le_two (k : ℕ) : fisherInfoIndex (P.map (X k)) ≤ 2 := by
     have hvar : ProbabilityTheory.variance id (P.map (X k)) = 2 := by
       rw [ProbabilityTheory.variance_map aemeasurable_id
@@ -380,21 +389,57 @@ theorem exists_nonvacuous_totalVariationBound_witness :
     have hcr := hs.one_le_locationFisherInfo_mul_variance hmem_id
     rw [fisherInfoIndex_eq, mul_comm]
     linarith
-  refine ⟨(ℕ → ℝ) × (ℕ → ℝ), inferInstance, P, inferInstance, X, p,
-    hX_indep, hX_mem, hX_mean, hX_pos, hX_map,
+  refine ⟨hX_indep, hX_mem, hX_mean, hX_sq, hX_pos, hX_map_conv, hX_map,
     fun _ ↦ InformationTheory.isLocallyAC_gaussianConvPDF _ 1,
     fun _ x ↦ InformationTheory.gaussianConvPDF_nonneg _ 1 x,
-    fun _ ↦ by
-      have huniv : {x : ℝ | 0 < p 0 x} = Set.univ := by
+    fun i ↦ by
+      have huniv : {x : ℝ | 0 < p i x} = Set.univ := by
         ext x
-        simp only [p, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
+        simp only [p, smoothedRademacherDensity, Set.mem_ofPred_eq, Set.mem_univ, iff_true]
         exact InformationTheory.gaussianConvPDF_pos _ (one_ne_zero : (1 : ℝ≥0) ≠ 0) x
       rw [huniv]
       exact Set.ordConnected_univ,
     fun _ ↦ InformationTheory.integral_gaussianConvPDF_eq_one _ (one_ne_zero : (1 : ℝ≥0) ≠ 0),
     fun _ ↦
       InformationTheory.integrable_sq_deriv_div_gaussianConvPDF _ (one_ne_zero : (1 : ℝ≥0) ≠ 0),
-    ⟨2, by rintro _ ⟨k, rfl⟩; exact hJ_le_two k⟩, ?_⟩
+    hJ_pos, hJ_le_two, ⟨2, by rintro _ ⟨k, rfl⟩; exact hJ_le_two k⟩⟩
+
+/-- **Joint non-vacuity witness**: there exists a probability space `(Ω, P)` and an i.i.d.
+sequence `X : ℕ → Ω → ℝ` of Gaussian-smoothed Rademacher random variables (`X_k = R_k + N_k`,
+`R_k ~ Rademacher`, `N_k ~ N(0, 1)`) satisfying every hypothesis of Step 1
+(`totalVariationDist_partialNormSum_le_of_ordConnected`), Theorem 1.1
+(`totalVariationDist_partialNormSum_le`), and Corollary 1.1
+(`lindeberg_iff_tendsto_totalVariationDist_and_feller`) jointly, with strictly positive upper bound
+in Theorem 1.1 at `n = 2`. -/
+theorem exists_nonvacuous_totalVariationBound_witness :
+    ∃ (Ω : Type) (_mΩ : MeasurableSpace Ω) (P : Measure Ω) (_hP : IsProbabilityMeasure P)
+      (X : ℕ → Ω → ℝ) (p : ℕ → ℝ → ℝ),
+      iIndepFun X P ∧
+      (∀ i, MemLp (X i) 2 P) ∧
+      (∀ i, ∫ ω, X i ω ∂P = 0) ∧
+      (∀ i, 0 < ∫ ω, X i ω ^ 2 ∂P) ∧
+      (∀ i, P.map (X i) = volume.withDensity fun x ↦ ENNReal.ofReal (p i x)) ∧
+      (∀ i, InformationTheory.IsLocallyAC (p i)) ∧
+      (∀ i x, 0 ≤ p i x) ∧
+      (∀ i, Set.OrdConnected {x : ℝ | 0 < p i x}) ∧
+      (∀ i, ∫ x, p i x = 1) ∧
+      (∀ i, Integrable (fun x ↦ (deriv (p i) x) ^ 2 / p i x) volume) ∧
+      BddAbove (Set.range fun k ↦ fisherInfoIndex (P.map (X k))) ∧
+      (let b : ℝ := partialNormStd P X 2
+       let maxJ : ℝ := (Finset.range 2).fold max 0 (fun k ↦ fisherInfoIndex (P.map (X k)))
+       let maxRatio : ℝ :=
+         (Finset.range 2).fold max 0 (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / b ^ 2)
+       0 < √((8 * Real.pi * maxJ) / (1 - maxRatio)) *
+         ((∑ k ∈ Finset.range 2, ∫ ω, |X k ω| ^ 2 * min b |X k ω| ∂P) / b ^ 3)) := by
+  let P := smoothedRademacherMeasure
+  let X := smoothedRademacherVar
+  let p := smoothedRademacherDensity
+  rcases smoothedRademacher_facts with
+    ⟨hX_indep, hX_mem, hX_mean, hX_sq, hX_pos, _, hX_map, hp_ac, hp_nn, hp_conn, hp_mass,
+      hJ_int, hJ_pos, _, hJ_bdd⟩
+  refine ⟨(ℕ → ℝ) × (ℕ → ℝ), inferInstance, P, inferInstance, X, p,
+    hX_indep, hX_mem, hX_mean, hX_pos, hX_map, hp_ac, hp_nn, hp_conn, hp_mass, hJ_int,
+    hJ_bdd, ?_⟩
   dsimp only
   have hb2 : partialNormStd P X 2 = 2 := by
     rw [partialNormStd_eq, Finset.sum_range_succ, Finset.sum_range_one, hX_sq 0, hX_sq 1,
@@ -452,6 +497,83 @@ theorem exists_nonvacuous_totalVariationBound_witness :
       (Finset.range 2).fold max 0 (fun k ↦ fisherInfoIndex (P.map (X k)))) / (1 - 1 / 2)) :=
     Real.sqrt_pos.mpr (by positivity)
   exact mul_pos hsqrt_pos (div_pos hsum_pos (by norm_num))
+
+/-- **Domain-singularity and sharpness (`n = 1` vs. `2 ≤ n`, Theorem 1.1, `EntTV.tex:104-106`)**:
+for every measure space `(Ω, P)` and sequence `X` satisfying the `L²`, positive-variance, and
+finite location Fisher information hypotheses of Theorem 1.1, at `n = 1` the denominator
+`1 - max_{k < 1} (σ_k² / b_1²)` vanishes while the numerator `8π max_{k < 1} J(X_k)` is strictly
+positive, whereas for every `n ≥ 2` the denominator `1 - max_{k < n} (σ_k² / b_n²)` is strictly
+positive. -/
+theorem theorem1_1_domain_singularity
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω}
+    {X : ℕ → Ω → ℝ}
+    (hmem : ∀ i, MemLp (X i) 2 P)
+    (hpos : ∀ i, 0 < ∫ ω, X i ω ^ 2 ∂P)
+    (hJ_fin : ∀ i, InformationTheory.locationFisherInfo (P.map (X i)) ≠ ∞) :
+    (let b₁ : ℝ := partialNormStd P X 1
+     let maxJ₁ : ℝ := (Finset.range 1).fold max 0 (fun k ↦ fisherInfoIndex (P.map (X k)))
+     let maxRatio₁ : ℝ :=
+       (Finset.range 1).fold max 0 (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / b₁ ^ 2)
+     1 - maxRatio₁ = 0 ∧ 0 < 8 * Real.pi * maxJ₁) ∧
+    (∀ {n : ℕ}, 2 ≤ n →
+      let b : ℝ := partialNormStd P X n
+      let maxRatio : ℝ :=
+        (Finset.range n).fold max 0 (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / b ^ 2)
+      0 < 1 - maxRatio) := by
+  refine ⟨?_, ?_⟩
+  · dsimp only
+    have hb₁_sq : partialNormStd P X 1 ^ 2 = ∫ ω, X 0 ω ^ 2 ∂P := by
+      rw [partialNormStd_sq, Finset.sum_range_one]
+    have hmaxRatio₁_eq : (Finset.range 1).fold max 0
+        (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / partialNormStd P X 1 ^ 2) = 1 := by
+      rw [Finset.range_one, Finset.fold_singleton, hb₁_sq, div_self (hpos 0).ne',
+        max_eq_left zero_le_one]
+    have hden0 : 1 - (Finset.range 1).fold max 0
+        (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / partialNormStd P X 1 ^ 2) = 0 := by
+      rw [hmaxRatio₁_eq, sub_self]
+    have hmem_id : MemLp id 2 (P.map (X 0)) :=
+      (memLp_map_measure_iff aestronglyMeasurable_id
+        (hmem 0).aestronglyMeasurable.aemeasurable).mpr (hmem 0)
+    have hJ0_pos : 0 < fisherInfoIndex (P.map (X 0)) :=
+      fisherInfoIndex_pos (hJ_fin 0) hmem_id
+    have hmaxJ₁_pos : 0 < (Finset.range 1).fold max 0
+        (fun k ↦ fisherInfoIndex (P.map (X k))) := by
+      rw [Finset.range_one, Finset.fold_singleton]
+      exact lt_max_of_lt_left hJ0_pos
+    exact ⟨hden0, by positivity⟩
+  · intro n hn
+    dsimp only
+    have hb_pos : 0 < partialNormStd P X n :=
+      partialNormStd_pos P X (by omega) (fun i _ ↦ hpos i)
+    have hlt : ∀ k ∈ Finset.range n,
+        (∫ ω, X k ω ^ 2 ∂P) / partialNormStd P X n ^ 2 < 1 := fun k hk ↦ by
+      rw [div_lt_one (sq_pos_of_pos hb_pos)]
+      have hdecomp := partialNormStd_sq_eq_leaveOneOutStd_sq_add P X (Finset.mem_range.mp hk)
+      have hb_kn_pos := leaveOneOutStd_pos P X hn (Finset.mem_range.mp hk) (fun i _ ↦ hpos i)
+      nlinarith [sq_pos_of_pos hb_kn_pos]
+    have h_ind (S : Finset ℕ)
+        (hS : ∀ k ∈ S, (∫ ω, X k ω ^ 2 ∂P) / partialNormStd P X n ^ 2 < 1) :
+        S.fold max 0 (fun k ↦ (∫ ω, X k ω ^ 2 ∂P) / partialNormStd P X n ^ 2) < 1 := by
+      induction S using Finset.induction with
+      | empty => simp
+      | insert a s _ ih =>
+        rw [Finset.fold_insert_idem]
+        exact max_lt (hS a (Finset.mem_insert_self a s))
+          (ih fun k hk ↦ hS k (Finset.mem_insert_of_mem hk))
+    exact sub_pos.mpr (h_ind (Finset.range n) hlt)
+
+/-- **Domain-singularity and sharpness (`n = 1` vs. `2 ≤ n`, Lemma 2.2, `EntTV.tex:142-150`)**:
+for every measure space `(Ω, P)` and sequence `X` with positive second moments, at `n = 1` and
+`k = 0` the leave-one-out standard deviation `leaveOneOutStd P X 1 0` vanishes, whereas for all
+`2 ≤ n` and `k < n` the leave-one-out standard deviation `leaveOneOutStd P X n k` is strictly
+positive. -/
+theorem lemma2_2_domain_singularity
+    {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {X : ℕ → Ω → ℝ}
+    (hpos : ∀ i, 0 < ∫ ω, X i ω ^ 2 ∂P) :
+    leaveOneOutStd P X 1 0 = 0 ∧
+    ∀ {n k : ℕ}, 2 ≤ n → k < n → 0 < leaveOneOutStd P X n k := by
+  refine ⟨?_, fun {n k} hn hk ↦ leaveOneOutStd_pos P X hn hk (fun i _ ↦ hpos i)⟩
+  rw [leaveOneOutStd_eq, partialNormStd_sq, Finset.sum_range_one, sub_self, Real.sqrt_zero]
 
 end NonVacuityWitness
 

@@ -26,7 +26,7 @@ sources:
     url: "https://arxiv.org/abs/2510.17580"
     source_category: "arxiv"
     arxiv: "2510.17580"
-    arxiv_version: "v1"
+    arxiv_version: "v2"
     note: "source_tarball_sha256=9b92a3ce2724416312de980539c4105ee8d77ed708e3e4f4381f0f56901e6dba"
 
 classification:

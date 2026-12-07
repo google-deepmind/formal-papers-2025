@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Chloe Ngo, Christian Parkinson, Weinan
    Wang, "Optimal Control of an SIR Model with Noncompliance as a Social Contagion",
-   arXiv:2509.09075 (v1), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
+   arXiv:2509.09075 (v3), https://arxiv.org/abs/2509.09075. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ import TauCeti.Analysis.Distribution.TestFunction.Divergence
 # Source Discrepancy Counterexamples: Reproductive Ratio and Weak Formulation
 
 Genuine-carrier counterexamples under all standing assumptions of Ngo, Parkinson, and Wang
-(`arXiv:2509.09075v1`) witnessing the first two statement discrepancies in
+(`arXiv:2509.09075v3`) witnessing the first two statement discrepancies in
 `Revised_Manuscript1_clean.tex`, plus the `M = 0` BV constancy
 lemma used in `Papers/arxiv-2509.09075/ErrataSQH.lean`:
 

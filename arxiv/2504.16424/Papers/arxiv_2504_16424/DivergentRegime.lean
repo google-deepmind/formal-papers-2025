@@ -23,7 +23,7 @@ import Mathlib.Tactic.LinearCombination
 
 Formalization of Subsection 4.3, Example 2 (`\label{expedi}`, lines 1244–1280) of Miloslav Znojil,
 *Complex tridiagonal quantum Hamiltonians and matrix continued fractions*, Physics Letters A 551
-(2025) 130604 (`arXiv:2504.16424v1`).
+(2025) 130604 (`arXiv:2504.16424v2`).
 
 At $\alpha = 1$ and $(\sigma, \gamma, \beta) = (1, 1/2, 2)$, the fixed-point quartic admits no real
 roots: its cleared-denominator multiple $4 + 12 u^4 + 24 u^3 + 15 u^2 + 3 u = -4 P(u)$ is bounded

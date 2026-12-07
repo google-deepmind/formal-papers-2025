@@ -1,5 +1,7 @@
 # Dynamic Basis Function Generation for Network Revenue Management
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **Daniel Adelman, Christiane Barz, and Alba V. Olivares-Nadal**, *"Dynamic Basis Function Generation for Network Revenue Management"*, `arXiv:2502.16830v1` (`math.OC`, 2025).
 
 ## Formalization Notes

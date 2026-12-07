@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yahya Sattar, Yassir Jedra, Maryam Fazel,
    Sarah Dean, "Finite Sample Identification of Partially Observed Bilinear Dynamical Systems",
-   arXiv:2501.07652 (v1), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
+   arXiv:2501.07652 (v2), https://arxiv.org/abs/2501.07652. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,14 +18,14 @@ import PaperLib.Analysis.Matrix.Cholesky
 import PaperLib.Statistics.HighDimensional.MatrixRegression
 
 /-!
-# Markov-like Parameters, Least-Squares Estimation, and Ho–Kalman Extraction (`arXiv:2501.07652v1`)
+# Markov-like Parameters, Least-Squares Estimation, and Ho–Kalman Extraction (`arXiv:2501.07652v2`)
 
 Formalizes the Markov-like parameter blocks and stacked parameter matrix `G = [D, G_1, …, G_L]`,
 the linearized input-output output trajectory identity, the minimum-norm Moore–Penrose
 least-squares estimator `\hat{G}`, its empirical risk optimality and minimal Frobenius norm
 properties, the exact estimation error decomposition into excitation, multiplier process, and
 truncation bias terms, eigenvalue inverse bounds via `Matrix.lambdaMin`, and single-mode
-submatrix and block Hankel observability-controllability extraction from `arXiv:2501.07652v1`
+submatrix and block Hankel observability-controllability extraction from `arXiv:2501.07652v2`
 (`sec:markov_intro`, `eqn:unrolled dynamics`, `eq:input-output form`,
 `eqn:ERM_Ghat`, `eq:estimation error`, `rem:param recov`,
 `eq:error decomposition`) under standard Lean axioms.

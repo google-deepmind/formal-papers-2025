@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Haoyue Liu, Sheng Liu, Mingyao Qi,
    "Recommend-to-Match with Random Supply Rejections: Formulation, Approximation, and Analysis",
-   arXiv:2510.19122 (v2), https://arxiv.org/abs/2510.19122v2. Original paper copyright (c) 2026
+   arXiv:2510.19122 (v3), https://arxiv.org/abs/2510.19122v3. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Counterexamples for Unreduced `[DIMP]` (Proposition 2) and Supply-Scarce `[ECA-SP]_ε`
 
 Compiling counterexamples on canonical carriers satisfying every standing assumption of Liu, Liu,
-and Qi (`arXiv:2510.19122v2`), proved strictly under standard Lean axioms (`propext`,
+and Qi (`arXiv:2510.19122v3`), proved strictly under standard Lean axioms (`propext`,
 `Classical.choice`, `Quot.sound`):
 
 1. **`[DIMP]` vs `[DIMP-LP]` optimal solution sets (`Proposition 2`, Section 3.2.2)**:

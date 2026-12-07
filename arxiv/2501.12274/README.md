@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2501.12274v2`: Making It to First: The Random Access Problem in DNA Storage
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Boruchovsky, Elishco, Gabrys, Gruica, Tamo, and Yaakobi, *"Making It to First: The Random Access Problem in DNA Storage"* (`arXiv:2501.12274v2`, compiled `main.tex`).
 
 ## Scope
@@ -31,17 +33,24 @@ amended statements and all downstream results in the paper hold and are formaliz
      cannot be the cardinality of any finite field (and for $k = 2, x = 1$, $x\binom{k}{2} - 1 = 0$,
      where $\log_2 0$ is undefined as a real logarithm).
    - **Formalization & counterexample**:
-     - Disproofs: `Papers.arxiv_2501_12274.disproof_literal_lemma4_ceil_eq_zero` and
-       `Papers.arxiv_2501_12274.disproof_literal_lemma4_no_field`
+     - Disproofs: `Papers.arxiv_2501_12274.disproof_literal_lemma4_ceil_eq_zero`,
+       `Papers.arxiv_2501_12274.disproof_literal_lemma4_no_field`, and
+       `Papers.arxiv_2501_12274.disproof_literal_lemma4_k2_x1`
        (`Papers/arxiv_2501_12274/ErrataDisproofs.lean`).
      - Non-vacuity witness & adjusted formulation: enforcing $1 \le t$, i.e.
        $t = \max\{1, \lceil \log_2(x\binom{k}{2} - 1) \rceil\}$ (`Nat.clog 2 (x * k.choose 2 - 1)`),
        gives $t = 1$, $q = 4$, and a verified recovery-complete $G_2(2, 1)$ matrix over
        $\mathbb{F}_4$ in `Papers.arxiv_2501_12274.exists_recoveryComplete_g2Rep_2_1`, with the
        general amended Lemma 4 proved in
-       `Papers.arxiv_2501_12274.exists_gkRepMatrix_isRecoveryComplete` and
-       `Papers.arxiv_2501_12274.exists_gkRepMatrix_isRecoveryComplete_clog`
-       (`Papers/arxiv_2501_12274/GkConstruction.lean`).
+       `Papers.arxiv_2501_12274.exists_gkRepMatrix_isRecoveryComplete`,
+       `Papers.arxiv_2501_12274.exists_gkRepMatrix_isRecoveryComplete_clog`,
+       `Papers.arxiv_2501_12274.exists_gkMatrix_isRecoveryComplete_clog`, and
+       `Papers.arxiv_2501_12274.exists_gkMatrix_construction1_clog`
+       (`Papers/arxiv_2501_12274/GkConstruction.lean`). For all $3 \le x\binom{k}{2}$, the
+       unmodified exponent $t = \lceil \log_2(x\binom{k}{2} - 1) \rceil$ already satisfies $1 \le t$
+       and is verified directly in
+       `Papers.arxiv_2501_12274.exists_gkMatrix_isRecoveryComplete_literal` and
+       `Papers.arxiv_2501_12274.exists_gkMatrix_isRecoveryComplete_ceil_logb`.
 
 2. **Corollary 2 (`main.tex:784`, `arXiv:2501.12274v2`) — Missing $\lim_{x \to \infty}$**
    - **Compiled statement**: Corollary 2 writes literally
@@ -96,7 +105,9 @@ amended statements and all downstream results in the paper hold and are formaliz
      - Discrepancy & proximity proofs:
        `Papers.arxiv_2501_12274.four_mul_086375_lt_generalStrandBound_four_095` and
        `Papers.arxiv_2501_12274.abs_generalStrandBound_four_095_sub_lt`
-       (`Papers/arxiv_2501_12274/GeneralStrands.lean`).
+       (`Papers/arxiv_2501_12274/GeneralStrands.lean`), and
+       `Papers.arxiv_2501_12274.disproof_literal_theorem3_k4_alpha095`
+       (`Papers/arxiv_2501_12274/ErrataDisproofs.lean`).
      - Sharp valid bound: `Papers.arxiv_2501_12274.generalStrandBound_four_095_lt` and
        `Papers.arxiv_2501_12274.TAsymp_four_le_0863755` establish $T(4) \le 0.863755 \cdot 4$
        (`Papers/arxiv_2501_12274/GeneralStrands.lean`).
@@ -127,8 +138,6 @@ amended statements and all downstream results in the paper hold and are formaliz
 
 ## Module Architecture & Result Map
 
-Root umbrella module: `Papers/arxiv_2501_12274.lean` (`Papers.arxiv_2501_12274`).
-
 ### Shared Mathematical Infrastructure (`PaperLib`)
 
 - `PaperLib.Combinatorics.Additive.BoseChowlaExtra` (`PaperLib/Combinatorics/Additive/BoseChowlaExtra.lean`): Modular Bose–Chowla theorem (`FiniteField.exists_boseChowla_finset`, `ZMod.exists_boseChowla_finset_of_isPrimePow`, `ZMod.exists_boseChowla_finset_two_pow`) and signed-sum avoidance for $B_h[1]$ sets containing $0$ (`Set.IsAddSidonOfOrder.sum_signed_ne_zero`), built on `PaperLib.Combinatorics.Additive.HigherSidon`.
@@ -145,28 +154,62 @@ Root umbrella module: `Papers/arxiv_2501_12274.lean` (`Papers.arxiv_2501_12274`)
 | `TwoStrands.lean` | Sec. 3: Notation 1, Claim 1 (Eq. (3)) | `projE0`, `projE1`, `projSlope`, `x1Count`, `x2Count`, `slopeCount`, `toReal_tauExpMatrix_zero_eq`, `toReal_tauExpMatrix_one_eq`, `tauExpDist_zero_eq_ennreal`, `tauExpDist_one_eq_ennreal` |
 | `TwoStrandsOpt.lean` | Sec. 3: Lemmas 2–3, Eq. (5), Theorem 1, Corollary 1 | `exists_balance_x1_x2`, `exists_equal_slopeCount`, `toReal_TmaxMatrix_symmetric`, `twoStrandOptVal`, `TbarField_two_eq`, `Tq_two_eq`, `tendsto_twoStrandOptVal`, `TAsymp_two_eq`, `abs_twoStrandAsymp_sub_lt` |
 | `RecoveryComplete.lean` | Sec. 4 & 4.1: Definition 1, Claim 2 ($G_3(x)$) | `weightTwoColSet`, `IsRecoveryComplete`, `isRecoveryComplete_append_single`, `g3Matrix`, `isRecoveryComplete_g3Matrix` |
-| `GkConstruction.lean` | Sec. 4.1: Construction 1, Theorem 2, amended Lemma 4, $G_k(x, y)$ | `PairIdx`, `gkColEquiv`, `gkRepMatrix`, `gkMatrix`, `rank_gkRepMatrix_of_pos`, `isRecoveryComplete_gkRepMatrix`, `exists_boseChowla_two_pow`, `exists_gkRepMatrix_isRecoveryComplete`, `exists_gkRepMatrix_isRecoveryComplete_clog` |
+| `GkConstruction.lean` | Sec. 4.1: Construction 1, Theorem 2, amended Lemma 4, $G_k(x, y)$ | `PairIdx`, `gkColEquiv`, `gkRepMatrix`, `gkMatrix`, `rank_gkRepMatrix_of_pos`, `isRecoveryComplete_gkRepMatrix`, `exists_boseChowla_two_pow`, `exists_gkRepMatrix_isRecoveryComplete`, `exists_gkRepMatrix_isRecoveryComplete_clog`, `exists_gkMatrix_isRecoveryComplete_clog`, `exists_gkMatrix_isRecoveryComplete_literal`, `exists_gkMatrix_construction1_clog` |
 | `RecoveryGraph.lean` | Sec. 4.2: Claim 3, Figures 2 & 3 | `colSubsetGraph`, `hasVertexInSubset`, `hasDoubleEdge`, `HasRecoveryCycle`, `mem_recoveryFamilyMatrix_gkRepMatrix_iff`, `figK3_case1`–`figK3_case6`, `figK4_case1`–`figK4_case6` |
 | `ThreeStrands.lean` | Sec. 4.2.1 & Appendix A: Lemma 5, `[BLLLRS25]` limit, amended Corollary 2 | `betaCount_g3Rep`, `toReal_TmaxMatrix_g3Rep`, `toReal_TmaxMatrix_g3Rep_appendixA`, `threeStrandBLLLRS`, `threeStrandLemma5Bound`, `threeStrandBLLLRS_eq_lemma5Bound`, `exists_g3Rep_tendsto_lemma5`, `TAsymp_three_le`, `tendsto_g3Rep_0834_lt` |
 | `FourStrands.lean` | Sec. 4.2.2: Lemma 6, exact $G_4(x,y)$, Proposition 1 | `betaCount_g4Rep`, `alphaCount_g4Rep_one`–`alphaCount_g4Rep_of_three_mul_add_one_le`, `sum_Ico_choose_sub_div_choose`, `toReal_tauExpMatrix_g4Rep`, `toReal_TmaxMatrix_g4Rep`, `TmaxMatrix_g4Rep_witness_lt`, `TAsymp_four_le` |
 | `GeneralTreeBound.lean` | Sec. 4.2.3 (Part 1): Observation 1, Theorem 3 tree bound at finite $(x, y)$ | `caseIExp`, `caseIIU`, `caseIIExp`, `generalStrandBound`, `tsum_choose_add_pow`, `tsum_caseIExp_eq`, `tsum_caseIIExp_eq`, `toReal_tauExpMatrix_gkRep_le_generalStrandBound_add`, `toReal_TmaxMatrix_gkRep_le_generalStrandBound_add` |
 | `GeneralStrands.lean` | Sec. 4.2.3 (Part 2): Theorem 3, $k=4, \alpha=0.95$, Corollary 3 | `one_le_generalStrandBound`, `continuousOn_generalStrandBound`, `TAsymp_le_generalStrandBound`, `TAsymp_le_iInf_generalStrandBound`, `TAsymp_four_le_0863755`, `symGeneralStrandBound`, `generalStrandBound_sym_eq`, `TAsymp_le_symGeneralStrandBound`, `tendsto_symGeneralStrandBound_div`, `liminf_toReal_TAsymp_div_le`, `liminf_TAsymp_div_le` |
-| `ErrataDisproofs.lean` | Counterexamples, non-vacuity witnesses, and amended identities ([Formalization Notes](#formalization-notes)) | `disproof_literal_lemma4_ceil_eq_zero`, `disproof_literal_lemma4_no_field`, `exists_recoveryComplete_g2Rep_2_1`, `disproof_literal_corollary2`, `exists_recoveryComplete_g3Rep_500_417`, `lemma3_diff_identity_repaired`, `disproof_literal_lemma3_proof_matrix`, `disproof_literal_appendixA_limit_typo` |
+| `ErrataDisproofs.lean` | Counterexamples, non-vacuity witnesses, and amended identities ([Formalization Notes](#formalization-notes)) | `disproof_literal_lemma4_ceil_eq_zero`, `disproof_literal_lemma4_no_field`, `disproof_literal_lemma4_k2_x1`, `exists_gkMatrix_isRecoveryComplete_ceil_logb`, `exists_recoveryComplete_g2Rep_2_1`, `disproof_literal_corollary2`, `exists_recoveryComplete_g3Rep_500_417`, `lemma3_diff_identity_repaired`, `disproof_literal_lemma3_proof_matrix`, `disproof_literal_theorem3_k4_alpha095`, `disproof_literal_appendixA_limit_typo` |
 
 ## Verification
 
 On the frozen repository commit, run:
 ```bash
-lake build \
-  PaperLib.Combinatorics.Additive.BoseChowlaExtra \
-  PaperLib.Probability.CoveringHittingTimes.MonotoneFamily
+lake build
 lake exe runLinter --no-build \
-  PaperLib.Combinatorics.Additive.BoseChowlaExtra \
-  PaperLib.Probability.CoveringHittingTimes.MonotoneFamily
-lake exe module-system Papers.arxiv_2501_12274 \
-  PaperLib.Combinatorics.Additive.BoseChowlaExtra \
-  PaperLib.Probability.CoveringHittingTimes.MonotoneFamily
-lake exe axioms --module Papers.arxiv_2501_12274 \
-  PaperLib.Combinatorics.Additive.BoseChowlaExtra \
-  PaperLib.Probability.CoveringHittingTimes.MonotoneFamily
+  Papers.arxiv_2501_12274.Defs \
+  Papers.arxiv_2501_12274.HittingFormula \
+  Papers.arxiv_2501_12274.MatrixReductions \
+  Papers.arxiv_2501_12274.ProblemBridge \
+  Papers.arxiv_2501_12274.TwoStrands \
+  Papers.arxiv_2501_12274.TwoStrandsOpt \
+  Papers.arxiv_2501_12274.RecoveryComplete \
+  Papers.arxiv_2501_12274.GkConstruction \
+  Papers.arxiv_2501_12274.RecoveryGraph \
+  Papers.arxiv_2501_12274.ThreeStrands \
+  Papers.arxiv_2501_12274.FourStrands \
+  Papers.arxiv_2501_12274.GeneralTreeBound \
+  Papers.arxiv_2501_12274.GeneralStrands \
+  Papers.arxiv_2501_12274.ErrataDisproofs
+lake exe module-system \
+  Papers.arxiv_2501_12274.Defs \
+  Papers.arxiv_2501_12274.HittingFormula \
+  Papers.arxiv_2501_12274.MatrixReductions \
+  Papers.arxiv_2501_12274.ProblemBridge \
+  Papers.arxiv_2501_12274.TwoStrands \
+  Papers.arxiv_2501_12274.TwoStrandsOpt \
+  Papers.arxiv_2501_12274.RecoveryComplete \
+  Papers.arxiv_2501_12274.GkConstruction \
+  Papers.arxiv_2501_12274.RecoveryGraph \
+  Papers.arxiv_2501_12274.ThreeStrands \
+  Papers.arxiv_2501_12274.FourStrands \
+  Papers.arxiv_2501_12274.GeneralTreeBound \
+  Papers.arxiv_2501_12274.GeneralStrands \
+  Papers.arxiv_2501_12274.ErrataDisproofs
+lake exe axioms \
+  --module Papers.arxiv_2501_12274.Defs \
+  --module Papers.arxiv_2501_12274.HittingFormula \
+  --module Papers.arxiv_2501_12274.MatrixReductions \
+  --module Papers.arxiv_2501_12274.ProblemBridge \
+  --module Papers.arxiv_2501_12274.TwoStrands \
+  --module Papers.arxiv_2501_12274.TwoStrandsOpt \
+  --module Papers.arxiv_2501_12274.RecoveryComplete \
+  --module Papers.arxiv_2501_12274.GkConstruction \
+  --module Papers.arxiv_2501_12274.RecoveryGraph \
+  --module Papers.arxiv_2501_12274.ThreeStrands \
+  --module Papers.arxiv_2501_12274.FourStrands \
+  --module Papers.arxiv_2501_12274.GeneralTreeBound \
+  --module Papers.arxiv_2501_12274.GeneralStrands \
+  --module Papers.arxiv_2501_12274.ErrataDisproofs
 ```

@@ -1,5 +1,7 @@
 # Chordal Signed Graphs and Signed Bigraphs (`arXiv:2512.14886`)
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete formalization in Lean 4 of Jing Huang and Ying Ying Ye, *"Chordal signed graphs and signed bigraphs"* (`arXiv:2512.14886v3`), proved entirely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no external axioms or `megatheorem` dependencies.
 
 ## Source & Attribution

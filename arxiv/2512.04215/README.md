@@ -1,10 +1,12 @@
-# Formalization of `arXiv:2512.04215v1`
+# Formalization of `arXiv:2512.04215v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
 The notes below record mathematical inaccuracies identified in the compiled LaTeX source of
 Marzia Mazzotta, Paola Stefanelli, and Magdalena Wiertel, *Quasi racks, quasi bijective and quasi
-non-degenerate set-theoretic solutions of the Yang–Baxter equation* (`arXiv:2512.04215v1`,
+non-degenerate set-theoretic solutions of the Yang–Baxter equation* (`arXiv:2512.04215v2`,
 `Manuscript.tex`). Each item is paired with a compiling
 counterexample and a sharp amended theorem in `Papers/arxiv_2512_04215/`.
 
@@ -146,16 +148,17 @@ counterexample and a sharp amended theorem in `Papers/arxiv_2512_04215/`.
 - **Title**: *Quasi racks, quasi bijective and quasi non-degenerate set-theoretic solutions of the Yang–Baxter equation*
 - **Author(s)**: Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel
 - **Copyright**: Copyright © 2026 Marzia Mazzotta, Paola Stefanelli, Magdalena Wiertel (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.04215 (`arXiv:2512.04215v1`); DOI: https://doi.org/10.1142/s0219498827501982; *Journal of Algebra and Its Applications*
+- **Source**: https://arxiv.org/abs/2512.04215 (`arXiv:2512.04215v2`); DOI: https://doi.org/10.1142/s0219498827501982; *Journal of Algebra and Its Applications*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` constitute an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Overview & Scope
 
-This directory contains a formalization in Lean 4 of the definitions, propositions, lemmas, theorems, corollaries, examples, remarks, and open questions in `arXiv:2512.04215v1` (`Manuscript.tex`). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms or megatheorems.
+This directory contains a formalization in Lean 4 of the definitions, propositions, lemmas, theorems, corollaries, examples, remarks, and open questions in `arXiv:2512.04215v2` (`Manuscript.tex`). Every theorem is proved under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with no additional axioms or megatheorems.
 
 - **Table 1**: The paper reports computer-assisted (GAP) isomorphism-class counts of racks, quasi racks, derived YBE solutions, and quasi racks satisfying ($\ast$), ($\ast\ast$), and ($\ast\ast\ast$) for sizes $n \in \{2, 3, 4\}$. In `QuasiBijectiveDerived.lean`, the $n = 2$ row `(2, 5, 4, 4, 4, 3)` is formally verified together with semantic soundness of the Boolean classifiers against `Rack`, `QuasiRack`, `IsYBESolution`, `CondStar`, `CondDoubleStar`, and `CondTripleStar` (`table1_size2_classifiers_sound`, `table1_size2_counts`); the larger GAP search counts for $n = 3, 4$ are not recomputed in Lean.
+- **Płonka sum projection (`Manuscript.tex:2331`)**: Following the standard universal-algebra convention that the component racks $(X_\alpha, \triangleright_\alpha)$ in Definition 5.1 (`Manuscript.tex:2314–2326`) are nonempty, `plonkaSum_proj_surjective` (`PlonkaSums.lean`) explicitly assumes `[∀ α, Nonempty (X α)]` (without which `Shelf.PlonkaSum.proj` cannot hit an index whose fiber is empty).
 - **Open questions**: Questions 2.27 and 3.12 are formalized as universe-polymorphic `Prop` definitions (`QuasiNondegenerateImpliesQuasiBijective` and `DerivedShelfQuasiRackQuestion`).
 - **Formalization notes**: Five compiled mathematical inaccuracies identified during formalization (in Remark 2.2 / proof of Theorem 2.22, Example 2.12, Remark 3.7, Definition 4.2 / Theorem 4.3, and Remark 4.4) are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
@@ -170,7 +173,7 @@ Paper-independent algebraic prerequisites added in `PaperLib/`:
 
 ## Module Map (`Papers/arxiv_2512_04215/`)
 
-All declarations live strictly inside `namespace Papers.arxiv_2512_04215` and are exported by `Papers/arxiv_2512_04215.lean`:
+All declarations live strictly inside `namespace Papers.arxiv_2512_04215` across the concrete modules in `Papers/arxiv_2512_04215/`:
 
 | Module | Paper Coverage | Key Declarations |
 | --- | --- | --- |
@@ -180,7 +183,7 @@ All declarations live strictly inside `namespace Papers.arxiv_2512_04215` and ar
 | `QuasiRackExamples.lean` | Section 2, first half (Rems 2.2, 2.4, 2.9; Lem 2.5; Exs 2.6, 2.7, 2.10, 2.11, 2.12; Lem 2.13) | `exists_ybeSolution_hasRelInv_not_isYBESolution_relInv`, `isYBESolution_of_isRelInv_of_comm_map_idem`, `leftProjSol`, `relInv_unique`, `quasiLyubashenkoSol`, `LeftZeroShelf`, `IdemMapQuasiRack`, `CliffordConjQuasiQuandle`, `CliffordDeformedQuasiRack`, `CliffordCoreQuasiQuandle`, `CocycleShelf.quasiRackOfFinite`, `not_hasRelInv_leftMul_shiftCocycle`, `QuasiRack.leftMulIdem_comp_leftMul_eq` |
 | `QuasiRackDerived.lean` | Section 2, middle (Thms 2.15, 2.16; Cors 2.17, 2.21; Rems 2.18, 2.19, 2.20) | `QuasiRack.isYBESolution_derivedMap_of_condStar`, `QuasiRack.isYBESolution_derivedMap_of_condDoubleStar`, `QuasiRack.condDoubleStar_of_condTripleStar`, `not_condTripleStar_deformed_infSemigroup_bool`, `Rem218Two`, `Rem218Three`, `Rem219Four`, `QuasiRack.act_eq_derivedShelfOp_of_condDoubleStar`, `QuasiRack.isYBESolution_and_isLeftNondegenerate_derivedMap_iff` |
 | `QuasiBijectiveDerived.lean` | Section 2, second half (Thm 2.22, Lem 2.23, Rem 2.24, Cor 2.25, Ex 2.26, Q 2.27, Table 1 $n = 2$) | `swapConj`, `InvQuasiRack`, `RightInvQuasiRack`, `QuasiRack.derivedMapInv`, `QuasiRack.isQuasiBijective_derivedMap_of_condTripleStar`, `QuasiRack.isQuasiNondegenerate_derivedMap_of_condDoubleStar`, `QuasiQuandle.isQuasiBijective_derivedMap`, `CliffordConjQuasiQuandle.derivedMap_eq_trivialDualWeakBrace`, `CliffordDeformedQuasiRack.isQuasiBijective_derivedMap`, `QuasiNondegenerateImpliesQuasiBijective`, `table1_size2_classifiers_sound`, `table1_size2_counts` |
-| `DerivedShelfIdentities.lean` | Section 3, first half (Props 3.1–3.5, Rem 3.4, Lem 3.6, Rem 3.7) | `ybeLeftIdem_comp_ybeLeft_eq`, `ybeLeftInv_comp_ybeLeft_eq`, `ybeLeftIdem_comm_derivedShelfOp`, `ybeLeft_derivedShelfOp_of_y1_y2`, `exists_isQuasiLeftRegularY1_not_hom_derivedShelfOp` |
+| `DerivedShelfIdentities.lean` | Section 3, first half (Props 3.1–3.5, Rem 3.4, Lem 3.6, Rem 3.7) | `condA_iff_ybeLeft_eq_of_y1`, `ybeRight_eq_relIdem_of_y1`, `ybeLeft_relIdem_apply_of_y1`, `relInv_ybeLeft_comp_ybeLeft_of_y1`, `ybeRight_relIdem_relInv_of_condABC`, `ybeLeft_derivedShelfOp_of_y1_y2`, `ybeLeft_derivedShelfOp_of_condAB`, `exists_isQuasiLeftRegularY1_not_hom_derivedShelfOp` |
 | `DerivedShelves.lean` | Section 3, second half (Thm 3.8, Ex 3.9, Cor 3.10, Ex 3.11, Q 3.12) | `derivedShelfOp_self_distrib`, `DerivedShelf.shelfOfCondABC`, `fin3NotCondBSol`, `constLeftTwistSol`, `instQuasiQuandleDerivedShelfDualWeakBrace`, `exists_nontrivial_non_skew_derivedShelf`, `DerivedShelfQuasiRackQuestion` |
 | `GTwists.lean` | Section 4 (Lem 4.1, Def 4.2, Thm 4.3, Rem 4.4) | `relIdemHom`, `relInvHom`, `IsGTwistPrecond`, `IsGTwist`, `gTwistMap`, `exists_unamended_gtwist_not_isQuasiLeftNondegenerate`, `isQuasiLeftNondegenerate_condABC_gTwistMap_iff`, `exists_gTwist_of_condABC`, `QuasiRack.isGTwist_leftMul`, `QuasiRack.gTwistMap_leftMul_ne_derivedMap_dihedral3`, `QuasiRack.gTwistMap_leftMulIdem_eq_derivedMap` |
 | `PlonkaSums.lean` | Section 5 (Def 5.1, Thm 5.2, Rem 5.3, Thm 5.4, Ex 5.5, Rem 5.6, Thm 5.7) | `plonkaSum_proj_surjective`, `instQuasiRackPlonkaSum`, `plonkaSum_condTripleStar`, `plonkaSum_condStar`, `instQuasiQuandlePlonkaSum`, `PlonkaIndex`, `PlonkaFiber`, `plonkaDecompBundle`, `plonkaDecompEquiv`, `exists_plonkaSum_of_condStar_condTripleStar`, `conjPlonkaBundle`, `corePlonkaBundle`, `conjPlonkaEquiv`, `corePlonkaEquiv`, `not_exists_plonkaSum_idemMapQuasiRack`, `not_exists_plonkaSum_cliffordDeformed`, `not_exists_plonkaSum_rem218Three`, `plonkaDerivedSolBundle`, `plonkaSum_derivedMap_eq_strongSemilatticeSol`, `plonkaSum_derivedMap_formula` |

@@ -1,5 +1,7 @@
 # Local Superderivations and Super-biderivations on Generalized Quaternion Algebras (`arXiv:2511.12555v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Hassan Oubba, *"Local superderivation and super-biderivation on generalized quaternion algebra"* (`arXiv:2511.12555v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2511_12555`.
 
 ## Formalization Notes

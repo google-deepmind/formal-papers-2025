@@ -11,12 +11,12 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating
 public import Mathlib.Analysis.VonNeumannAlgebra.Basic
-public import Papers.arxiv_2509_12911.IsometryApprox
-public import Papers.arxiv_2509_12911.PartialIsometryOrder
 public import TauCeti.Analysis.InnerProductSpace.PartialIsometry
 
+import PaperLib.Analysis.VonNeumannAlgebra.CyclicSeparating
+import Papers.arxiv_2509_12911.IsometryApprox
+import Papers.arxiv_2509_12911.PartialIsometryOrder
 import TauCeti.Analysis.InnerProductSpace.InvariantSubspace
 
 /-!
@@ -35,7 +35,7 @@ Wilming (`arXiv:2509.12911v1`):
 * `Papers.arxiv_2509_12911.wot_approx_partialIsometry_by_unitary`
 -/
 
-@[expose] public section
+public section
 
 open Filter Topology
 open scoped InnerProductSpace InnerProduct ComplexOrder

@@ -1,5 +1,7 @@
 # `arXiv:2509.03532`: Bohr-Type Inequalities for Vector-Valued Holomorphic Functions with Lacunary Series in Complex Banach Spaces
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Sabir Ahammed, Molla Basir Ahamed, and Rajesh Hossain, *The Bohr
 inequality for vector-valued holomorphic functions with lacunary series in complex Banach spaces*
 (`arXiv:2509.03532v1`).
@@ -8,63 +10,24 @@ inequality for vector-valued holomorphic functions with lacunary series in compl
 Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s. The independent main
 results **Theorem 2.1** (Section 2.1, with unique root characterization and sharpness) and
 **Corollary 2.1** (Section 2.1, with sharpness), together with all sound upstream lemmas (generalized
-Schwarz lemma from Section 1.4, Lemma A with sharpness, Lemma B, Lemma C, Fréchet Taylor expansion,
-Wiener vector coefficient bound `(4.1)`, and difference estimate `(4.2)`) and the repaired $n = 1$
-case of Lemma 3.1, are formally proved in full generality. **However**, **Lemma 3.1** (Section 3)
-and its four dependent multi-dimensional claims (**Theorem 2.2**, **Theorem 2.3**, **Corollary 2.2**,
-and **Theorem 2.4**) do not hold as stated for any dimension $n \ge 2$ and $1 \le t \le \infty$; each
-is formally disproved under all standing and local hypotheses below, and no conditional
-multi-dimensional proofs are included. The remaining unformalized positive downstream cases are the
-one-dimensional ($n = 1$) specializations of Theorem 2.2, Theorem 2.3, Corollary 2.2, and
-Theorem 2.4 (which follow from the repaired $n = 1$ Lemma 3.1).
-
-## Refuted Key Results
-
-All standing hypotheses of Sections 2–3 (holomorphicity on $B_{\ell_t^n}$, values in
-$\overline{\mathbb{D}}^n$, balanced constant term $|f(0)_j| = \|f(0)\|_\infty$ for all $j$, and
-Schwarz mappings of exact orders $m_1, m_2 \ge 1$) are jointly inhabited on non-constant mappings
-for every $n \ge 1$ and $1 \le t \le \infty$
-(`Papers.arxiv_2509_03532.standing_hypotheses_nonvacuous`).
-
-- **Lemma 3.1 — printed denominator (Section 3, `Aha-Aha-Hos-26-08-2025.tex:656-662`, `arXiv:2509.03532v1`)**:
-  literal printed statement (denominator $1 - \|z\|_t^2$) disproved for every $n \ge 1$ and
-  $1 \le t \le \infty$ in `Papers.arxiv_2509_03532.lemma_3_1_printed_false` (repaired for
-  $n = 1$ with denominator $1 - \|z\|_t$ in
-  `Papers.arxiv_2509_03532.lemma_3_1_dim_one_repaired`).
-- **Lemma 3.1 — multi-dimensional case (Section 3, `Aha-Aha-Hos-26-08-2025.tex:656-662`, `arXiv:2509.03532v1`)**:
-  intended statement (denominator $1 - \|z\|_t$) disproved for every $n \ge 2$ and
-  $1 \le t \le \infty$ in `Papers.arxiv_2509_03532.lemma_3_1_false_of_two_le`.
-- **Theorem 2.2 (Section 2.1, `Aha-Aha-Hos-26-08-2025.tex:560-570`, `arXiv:2509.03532v1`)**:
-  disproved for every $n \ge 2$ and $1 \le t \le \infty$ in
-  `Papers.arxiv_2509_03532.theorem_2_2_false_of_two_le`.
-- **Theorem 2.3 (Section 2.1, `Aha-Aha-Hos-26-08-2025.tex:581-597`, `arXiv:2509.03532v1`)**:
-  disproved for every $n \ge 2$ and $1 \le t \le \infty$ in
-  `Papers.arxiv_2509_03532.theorem_2_3_false_of_two_le`.
-- **Corollary 2.2 (Section 2.1, `Aha-Aha-Hos-26-08-2025.tex:610-615`, `arXiv:2509.03532v1`)**:
-  disproved for every $n \ge 2$ and $1 \le t \le \infty$ in
-  `Papers.arxiv_2509_03532.corollary_2_2_false_of_two_le`.
-- **Theorem 2.4 (Section 2.1, `Aha-Aha-Hos-26-08-2025.tex:618-628`, `arXiv:2509.03532v1`)**:
-  disproved for every $n \ge 2$ and $1 \le t \le \infty$ in
-  `Papers.arxiv_2509_03532.theorem_2_4_false_of_two_le`.
-
-See [Formalization Notes](#formalization-notes) for the mathematical explanation of the
-coordinate-maximum error in the proof of Lemma 3.1 and explicit counterexamples.
-
-**Unformalized 1D downstream cases:** For $n \ge 2$, Theorem 2.2, Theorem 2.3, Corollary 2.2, and
-Theorem 2.4 are formally refuted above (and Remark 2.3 relies on Theorem 2.3). The unformalized
-positive downstream cases are the one-dimensional ($n = 1$) versions of Theorem 2.2, Theorem 2.3,
-Corollary 2.2, Remark 2.3, and Theorem 2.4, which hold via the repaired one-dimensional Lemma 3.1
-(`Papers.arxiv_2509_03532.lemma_3_1_dim_one_repaired`) and reduce to classical scalar results on the
-unit disc.
+Schwarz lemma from Section 1.4, Lemma A with full $[0, 1]$ sharpness, Lemma B, Lemma C, Fréchet
+Taylor expansion, Wiener vector coefficient bound `(4.1)`, and difference estimate `(4.2)`), the
+repaired $n = 1$ case of **Lemma 3.1**, and all surviving one-dimensional ($n = 1$) positive
+specializations (**Theorem 2.2**, **Theorem 2.3**, **Corollary 2.2**, and **Theorem 2.4**, each
+with root uniqueness where applicable and sharpness), are formally proved. **However**, **Lemma 3.1**
+(Section 3) and its four dependent multi-dimensional claims (**Theorem 2.2**, **Theorem 2.3**,
+**Corollary 2.2**, and **Theorem 2.4**) do not hold as stated for any dimension $n \ge 2$ and
+$1 \le t \le \infty$; each is formally disproved under all standing and local hypotheses below, and
+no conditional multi-dimensional proofs are included.
 
 ## Module Map
 
 | File | Contents |
 | --- | --- |
-| `Papers/arxiv_2509_03532.lean` | Top-level export module |
 | `Papers/arxiv_2509_03532/Defs.lean` | Bounded holomorphic & balanced constant-term predicates, functionals `bohrFunctionalN1`, `areaFunctionalS`, `bohrFunctionalMN`, weight polynomial `weightPolyW`, and characteristic equations `xiEq`, `thm22Eq`, `thm24Eq` on `PiLp t (fun _ : Fin n ↦ ℂ)` |
 | `Papers/arxiv_2509_03532/Lemmas.lean` | Generalized Schwarz lemma (`schwarz_order_bound`), Lemma A (`lemma_A`, `lemma_A_sharp`), Lemma B (`lemma_B`), Lemma C (`lemma_C`), Fréchet Taylor expansion (`hasSum_taylorHomogPoly`), Wiener vector coefficient bound (`norm_taylorHomogPoly_le_one_sub_sq`), difference bound (`norm_comp_sub_zero_le`), witness builders, and non-vacuity (`standing_hypotheses_nonvacuous`) |
 | `Papers/arxiv_2509_03532/MainTheorems.lean` | Unique root of `xiEq` (`existsUnique_root_xiEq`), Theorem 2.1 (`theorem_2_1`, `theorem_2_1_sharp`), Corollary 2.1 (`corollary_2_1`, `corollary_2_1_sharp`), and repaired $n = 1$ Lemma 3.1 (`lemma_3_1_dim_one_repaired`) |
+| `Papers/arxiv_2509_03532/DimOneTheorems.lean` | Surviving one-dimensional ($n = 1$) positive specializations and sharpness proofs for Theorem 2.2 (`existsUnique_root_thm22Eq`, `theorem_2_2_dim_one`, `theorem_2_2_dim_one_sharp`), Theorem 2.3 (`theorem_2_3_dim_one`, `theorem_2_3_dim_one_sharp`), Corollary 2.2 (`corollary_2_2_dim_one`, `corollary_2_2_dim_one_sharp`), and Theorem 2.4 (`existsUnique_root_thm24Eq`, `theorem_2_4_dim_one`, `theorem_2_4_dim_one_sharp`) |
 | `Papers/arxiv_2509_03532/Refutations.lean` | Formal disproofs `lemma_3_1_printed_false`, `lemma_3_1_false_of_two_le`, `theorem_2_2_false_of_two_le`, `corollary_2_2_false_of_two_le`, `theorem_2_3_false_of_two_le`, and `theorem_2_4_false_of_two_le` |
 
 ## Formalization Notes
@@ -75,6 +38,12 @@ and Rajesh Hossain, *The Bohr inequality for vector-valued holomorphic functions
 series in complex Banach spaces* (`arXiv:2509.03532v1`). All disproofs and non-vacuity witnesses
 below are formally proved in Lean 4 under standard Lean axioms (`propext`, `Classical.choice`,
 `Quot.sound`).
+
+All standing hypotheses of Sections 2–3 (holomorphicity on $B_{\ell_t^n}$, values in
+$\overline{\mathbb{D}}^n$, balanced constant term $|f(0)_j| = \|f(0)\|_\infty$ for all $j$, and
+Schwarz mappings of exact orders $m_1, m_2 \ge 1$) are jointly inhabited on non-constant mappings
+for every $n \ge 1$ and $1 \le t \le \infty$
+(`Papers.arxiv_2509_03532.standing_hypotheses_nonvacuous`).
 
 ### 1. Lemma 3.1 (Section 3, `Aha-Aha-Hos-26-08-2025.tex:656-662`)
 
@@ -109,7 +78,9 @@ $m_1 = 2$ (where the minimal root in $(0, 1)$ of $r/(1-r) + r^2/(1-r^2) - 1 = 0$
 $R_2(2) = (\sqrt{13} - 1)/6$), $f(z) = (z_1, z_1^2, 0, \dots, 0)$, $v_1(z) = (z_1^2, 0, \dots, 0)$,
 and $z = (2/5, 0, \dots, 0)$ (with $\|z\|_t = 2/5 < R_2(2)$) gives
 $\|f(0)\|_\infty^2 + \mathcal{N}_f^1(\|z\|_t) + \|f(v_1(z)) - f(0)\|_\infty = 386/375 > 1$.
-- Formal disproof: `Papers.arxiv_2509_03532.theorem_2_2_false_of_two_le`.
+- Formal disproof ($n \ge 2$): `Papers.arxiv_2509_03532.theorem_2_2_false_of_two_le`.
+- Surviving $n = 1$ theorem & sharpness: `Papers.arxiv_2509_03532.theorem_2_2_dim_one` and
+  `Papers.arxiv_2509_03532.theorem_2_2_dim_one_sharp`.
 
 ### 3. Theorem 2.3 (Section 2.1, `Aha-Aha-Hos-26-08-2025.tex:581-597`) and Corollary 2.2 (Section 2.1, `Aha-Aha-Hos-26-08-2025.tex:610-615`)
 
@@ -121,8 +92,12 @@ $b = 7/10$, $f(z) = ((b - z_1)/(1 - b z_1), (b - z_1^2)/(1 - b z_1^2), b, \dots,
 $|a_j| = \|a\|_\infty = b$ for all $j$), and $z = (1/3, 0, \dots, 0)$ (with
 $\|z\|_t = 1/3 = R_3(1)$), the partial sum through degree $s = 3$ alone already gives
 $\|f(0)\|_\infty + \mathcal{N}_f^1(1/3) + (8/9) S_z > 1$.
-- Formal disproofs: `Papers.arxiv_2509_03532.corollary_2_2_false_of_two_le` and
+- Formal disproofs ($n \ge 2$): `Papers.arxiv_2509_03532.corollary_2_2_false_of_two_le` and
   `Papers.arxiv_2509_03532.theorem_2_3_false_of_two_le`.
+- Surviving $n = 1$ theorems & sharpness: `Papers.arxiv_2509_03532.theorem_2_3_dim_one`,
+  `Papers.arxiv_2509_03532.theorem_2_3_dim_one_sharp`,
+  `Papers.arxiv_2509_03532.corollary_2_2_dim_one`, and
+  `Papers.arxiv_2509_03532.corollary_2_2_dim_one_sharp`.
 
 ### 4. Theorem 2.4 (Section 2.1, `Aha-Aha-Hos-26-08-2025.tex:618-628`)
 
@@ -132,7 +107,9 @@ false for every $n \ge 2$ and every $1 \le t \le \infty$. Taking $p = 2$, $m_1 =
 $9/20 < R^2_{3,1} < 1/2$), $f(z) = (z_1, z_1^2, 0, \dots, 0)$, $v_1(z) = (z_1^3, 0, \dots, 0)$,
 and $z = (9/20, 0, \dots, 0)$ gives
 $\|f(v_1(z))\|_\infty^2 + \mathcal{M}_f^1(9/20) \ge 96381/88000 > 1$.
-- Formal disproof: `Papers.arxiv_2509_03532.theorem_2_4_false_of_two_le`.
+- Formal disproof ($n \ge 2$): `Papers.arxiv_2509_03532.theorem_2_4_false_of_two_le`.
+- Surviving $n = 1$ theorem & sharpness: `Papers.arxiv_2509_03532.theorem_2_4_dim_one` and
+  `Papers.arxiv_2509_03532.theorem_2_4_dim_one_sharp`.
 
 ### 5. Minor Typographical & Proof-Witness Discrepancies in Sound Results
 

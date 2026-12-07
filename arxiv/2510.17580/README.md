@@ -1,10 +1,12 @@
-# Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in Particle-in-Cell Simulations (`arXiv:2510.17580v1`)
+# Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in Particle-in-Cell Simulations (`arXiv:2510.17580v2`)
 
-Lean 4 formalization of the embedded finite-difference error analysis, particle-in-cell (PIC) cloud-in-cell right-hand-side (RHS) sampling properties, truncation-error asymptotics, scheme comparisons, and RHS calibration theorems from `arXiv:2510.17580v1`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of the embedded finite-difference error analysis, particle-in-cell (PIC) cloud-in-cell right-hand-side (RHS) sampling properties, truncation-error asymptotics, scheme comparisons, and RHS calibration theorems from `arXiv:2510.17580v2`.
 
 ## Formalization Notes
 
-All mathematical formulas and analytical derivations in `KaiZhang_MainTEXT.tex` (`arXiv:2510.17580v1`) are consistent as stated; the formalization accounts for two minor sign/orientation conventions in the prose:
+All mathematical formulas and analytical derivations in `KaiZhang_MainTEXT.tex` (`arXiv:2510.17580v2`) are consistent as stated; the formalization accounts for two minor sign/orientation conventions in the prose:
 
 1. **1D boundary coordinate sign convention (`KaiZhang_MainTEXT.tex`, Section 3.1, line 297)**:
    The text orders the grid points as $a = x_0 < x_L < x_1 < \dots < x_{N-1} < x_R < b = x_N$ with $\theta_L, \theta_R \in (0, 1)$ and $\Delta_x > 0$, while writing $x_L - x_1 = \theta_L \Delta_x$ and $x_{N-1} - x_R = \theta_R \Delta_x$ in prose. Throughout the subsequent flux definitions and Taylor expansions (Eqs. (16)–(17), (24)–(25), and Sections 3.1.1–3.1.2), the positive distances $x_1 - x_L = \theta_L \Delta_x$ and $x_R - x_{N-1} = \theta_R \Delta_x$ are used; the formalization adopts this consistent positive-distance convention.
@@ -16,7 +18,7 @@ All mathematical formulas and analytical derivations in `KaiZhang_MainTEXT.tex` 
 - **Title**: *Numerical Error Analysis of the Poisson Equation under RHS Inaccuracies in Particle-in-Cell Simulations*
 - **Author(s)**: Kai Zhang, Xiao Tao, Weizong Wang, Bijiao He
 - **Copyright**: Copyright © 2025 Kai Zhang, Xiao Tao, Weizong Wang, Bijiao He (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2510.17580 (`arXiv:2510.17580v1`)
+- **Source**: https://arxiv.org/abs/2510.17580 (`arXiv:2510.17580v2`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

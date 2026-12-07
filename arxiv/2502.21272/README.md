@@ -1,5 +1,7 @@
 # Formalization of `arxiv-2502.21272`: *$B_h$-sets of real and complex numbers*
 
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Author**: Melvyn B. Nathanson
 - **Publication**: *Canadian Mathematical Bulletin* **69** (2026), 137–141 (`arXiv:2502.21272`)
 - **Lean Umbrella**: `Papers.arxiv_2502_21272` (`Papers/arxiv-2502.21272.lean`)

@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Robert C. Helling, "Bohmian Mechanics fails
-   to compute multi-time correlations", arXiv:2502.14449 (v1), https://arxiv.org/abs/2502.14449v1.
+   to compute multi-time correlations", arXiv:2502.14449 (v2), https://arxiv.org/abs/2502.14449v2.
    Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -23,7 +23,7 @@ import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 /-!
 # Three-Particle Box GHZ System, 3D PDE, and Correlations
 
-Section 3 (`GHZbohm.tex`, L382–490, `arXiv:2502.14449v1`) three-particle box GHZ state, Fubini
+Section 3 (`GHZbohm.tex`, L382–490, `arXiv:2502.14449v2`) three-particle box GHZ state, Fubini
 $L^2([-\pi/2, \pi/2]^3)$ realization, 3D time-dependent Schrödinger solution, non-stationarity,
 non-local guiding velocity, multi-time Heisenberg triple correlations, and equal-time `boxCube`
 integral agreement, proved under standard Lean axioms. Equal-time Bohmian flow equivariance, the
@@ -48,7 +48,7 @@ multi-time Mermin no-go theorem, and Erratum #4 live in `BohmianNoGo.lean`.
 
 ## Source correspondence
 
-* `GHZbohm.tex` (`arXiv:2502.14449v1`, L382–490, Figs. 2–4): `\label{ghzstate}`, and
+* `GHZbohm.tex` (`arXiv:2502.14449v2`, L382–490, Figs. 2–4): `\label{ghzstate}`, and
   `\label{eq:xyycorrelation}`.
 
 ## Formalization Notes

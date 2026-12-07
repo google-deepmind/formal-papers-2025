@@ -44,20 +44,20 @@ three-dimensional axisymmetric cones under standard Lean axioms.
 
 ## Source correspondence
 
-Corresponds to `arXiv:2508.16909v1` (`Main-v6.tex`):
+Corresponds to `arXiv:2508.16909v2` (`Main-v6.tex`):
 - Sections 3.1–3.2 (`Main-v6.tex:440–497, 688–734`): `\label{df:2.2}`, `\label{df:2.4}`.
 - Sections 4.3–4.4 (`Main-v6.tex:1175–1217, 1433–1465`): axisymmetric cylindrical solution
   definitions (`\label{3.25}`–`\label{3.28}`, `\label{3.46}`–`\label{3.49}`).
 
 ## Formalization Notes
 
-- **Hoop-stress reference measure in Sections 4.3–4.4 (`arXiv:2508.16909v1`,
+- **Hoop-stress reference measure in Sections 4.3–4.4 (`arXiv:2508.16909v2`,
   `Main-v6.tex:1214, 1462`)**: The axisymmetric radial momentum equations pair $\wp'$ against
   $\phi$ without a radial factor $r$, requiring $\mathrm{d}\wp' / \mathrm{d}\mathcal{L}^2
   = p = \mathrm{d}\wp / \mathrm{d}\mathcal{L}_{as}^2$ rather than $\mathrm{d}\wp' /
   \mathrm{d}\mathcal{L}_{as}^2 = p$. Both the repaired predicates (`...SolutionWith`) and
   the printed predicates (`...SolutionPrintedWith`) are exported.
-- **Boundary influx typo in `\label{3.46}` (`arXiv:2508.16909v1`, `Main-v6.tex:1440`)**: The
+- **Boundary influx typo in `\label{3.46}` (`arXiv:2508.16909v2`, `Main-v6.tex:1440`)**: The
   oncoming pressure coefficient in the scaled axisymmetric momentum equation is printed as
   $\bar{p}_0$ in place of $\bar{p}_\infty = 1 / (\gamma K^2)$.
 -/

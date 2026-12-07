@@ -29,16 +29,15 @@ Fischer and Paganini (arXiv:2504.19272v1):
 * `fermionicProjector`, `closedChain`, basis expansions, `prop_properties_of_closed_chain_one`/
   `two`, and `paddedCharpoly_closedChain_eq`.
 * `causalCorrelationOperator`, `oneParticleCorrelationStrength`, Errata Item 3 disproofs and sharp
-  repairs of Lemma 3.17, `totalCorrelationStrength`, and `lemma_totalCorrelationStrength_real`.
+  repairs of Lemma 3.18, `totalCorrelationStrength`, and `lemma_totalCorrelationStrength_real`.
 
 ## Source correspondence
 
-* `main.tex`, Section 3.3
-  (`\label{sec:causalcorrelations}`, L831-1003).
+* `main.tex`, Section 3.3 (`L831-1003`).
 
 ## Formalization Notes
 
-* Lemma 3.17 (`main.tex:952-975`): both parts disproved and sharply repaired below.
+* Lemma 3.18 (`main.tex:952-975`): both parts disproved and sharply repaired below.
 -/
 
 public section
@@ -584,7 +583,7 @@ theorem oneParticleCorrelationStrength_eq_inner_physicalWaveFunction [CompleteSp
     closedChain_apply, ← symm_inner_of_isSelfAdjoint (isSelfAdjoint_spinProjection x) u
       (y (x (spinProjection x u))), physicalWaveFunction_def]
 
-/-- **Errata Item 3, disproof 1** (Lemma 3.17 part 1, `main.tex:955, 960-969`):
+/-- **Errata Item 3, disproof 1** (Lemma 3.18 part 1, `main.tex:955, 960-969`):
 `(b_u(x, y))^* = b_u(y, x)` fails in general for timelike `x, y ∈ cfs.spacetime` and `‖u‖ = 1`:
 for `x = |e₀⟩⟨e₀|`, `y = |v⟩⟨v|` (`v = (e₀ + e₁)/√2`), `u = v`,
 `b_v(x, y) = 1/8 ≠ 1/4 = b_v(y, x)`. -/
@@ -638,7 +637,7 @@ theorem errata_oneParticleCorrelation_conj_disproof :
   · rw [CausalFermionSystem.spacetime_def]; exact mem_support_dirac_add_left _ _
   · rw [CausalFermionSystem.spacetime_def]; exact mem_support_dirac_add_right _ _
 
-/-- **Errata Item 3, disproof 2** (Lemma 3.17 part 2, `main.tex:956, 971-975`):
+/-- **Errata Item 3, disproof 2** (Lemma 3.18 part 2, `main.tex:956, 971-975`):
 `b_u(x, y) ∈ ℝ` fails in general even when `x, y ∈ cfsRegularSet E 1 ∩ cfs.spacetime`,
 `IsTimelike 1 x y`, and `closedChain x y` is diagonalizable (`IsSemisimple`, eigenspaces span `⊤`,
 and admits an eigenbasis). Taking `x = diag(1, -1)`, `y = [[4, i], [-i, -1]]`, `u = (e₀ + e₁)/√2`
@@ -802,7 +801,7 @@ theorem oneParticleCorrelationStrength_conj_eq [CompleteSpace H] {n : ℕ}
       Complex.star_def, inner_conj_symm, symm_inner_of_isSelfAdjoint hy_SA,
       symm_inner_of_isSelfAdjoint hx_SA]
 
-/-- **Sharp repair 1 for Lemma 3.17 part 1**: if
+/-- **Sharp repair 1 for Lemma 3.18 part 1**: if
 `physicalWaveFunction u x = physicalWaveFunction u y`, then `(b_u(x, y))^* = b_u(y, x)`. -/
 theorem oneParticleCorrelationStrength_conj_eq_swap_of_waveFunction_eq [CompleteSpace H] {n : ℕ}
     {x y : H →L[ℂ] H} (hx : x ∈ cfsOperatorSet H n) (hy : y ∈ cfsOperatorSet H n) {u : H}
@@ -822,7 +821,7 @@ theorem oneParticleCorrelationStrength_im_eq_zero_of_isSpacelike [CompleteSpace 
     (oneParticleCorrelationStrength n u x y).im = 0 := by
   rw [oneParticleCorrelationStrength_eq_inner, causalCorrelationOperator_of_isSpacelike hs]; simp
 
-/-- **Sharp repair 2 for Lemma 3.17 (commuting case)**. -/
+/-- **Sharp repair 2 for Lemma 3.18 (commuting case)**. -/
 theorem oneParticleCorrelationStrength_comm_of_commute [CompleteSpace H] {n : ℕ}
     {x y : H →L[ℂ] H} (hx : x ∈ cfsOperatorSet H n) (hy : y ∈ cfsOperatorSet H n)
     (hcomm : Commute x y) (u : H) :
@@ -861,7 +860,7 @@ theorem oneParticleCorrelationStrength_comm_of_commute [CompleteSpace H] {n : �
         ← Complex.ofReal_mul, Complex.ofReal_im]
     exact ⟨heq, by rw [← heq, Complex.star_def, Complex.conj_eq_iff_im.mpr him], him⟩
 
-/-- **Sharp repair 3 for Lemma 3.17 part 2 (eigenvector case)**. -/
+/-- **Sharp repair 3 for Lemma 3.18 part 2 (eigenvector case)**. -/
 theorem oneParticleCorrelationStrength_im_eq_zero_of_eigenvector [CompleteSpace H] {n : ℕ}
     {x y : H →L[ℂ] H} (hx : x ∈ cfsOperatorSet H n) (hy : y ∈ cfsOperatorSet H n)
     (ht : IsTimelike n x y) {u : H} {μ : ℂ} (heig : closedChain x y u = μ • u) :

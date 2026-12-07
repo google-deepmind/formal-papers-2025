@@ -1,10 +1,12 @@
 # Gaussian Behaviors: Representations and Data-Driven Control
 
-Lean 4 formalization of **András Sasfi, Ivan Markovsky, Alberto Padoan, and Florian Dörfler**, *"Gaussian behaviors: representations and data-driven control"* (`arXiv:2504.15838v1`, Proc. IEEE 64th Conference on Decision and Control, 2025, pp. 1993–1998).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of **András Sasfi, Ivan Markovsky, Alberto Padoan, and Florian Dörfler**, *"Gaussian behaviors: representations and data-driven control"* (`arXiv:2504.15838v2`, Proc. IEEE 64th Conference on Decision and Control, 2025, pp. 1993–1998).
 
 ## Formalization Notes
 
-The notes below record four typographical discrepancies in `main.tex` (`arXiv:2504.15838v1`) identified during formalization, together with their corrected statements and compiling counterexamples in `Papers/arxiv_2504_15838/Counterexamples.lean`.
+The notes below record four typographical discrepancies in `main.tex` (`arXiv:2504.15838v2`) identified during formalization, together with their corrected statements and compiling counterexamples in `Papers/arxiv_2504_15838/Counterexamples.lean`.
 
 1. **Missing square in the weighted quadratic form notation (`main.tex:137`, Section II.A)**
    - **Preprint statement**: Defines the weighted (semi-)norm of `x` by `‖x‖_M = xᵀ M x` for `M ∈ 𝕊_{> 0}` (`𝕊_{≥ 0}`), omitting the square on the left-hand side, whereas the rest of the paper (e.g., Section IV.A, Section IV.B, the proof of Theorem 1, and Eq. `(15)` in Section IV.C) writes `‖x‖_M² = xᵀ M x`.
@@ -31,14 +33,14 @@ The notes below record four typographical discrepancies in `main.tex` (`arXiv:25
 - **Title**: *Gaussian behaviors: representations and data-driven control*
 - **Author(s)**: András Sasfi, Ivan Markovsky, Alberto Padoan, Florian Dörfler
 - **Copyright**: Copyright © 2025 András Sasfi, Ivan Markovsky, Alberto Padoan, Florian Dörfler (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.15838 (`arXiv:2504.15838v1`); DOI: https://doi.org/10.1109/CDC57313.2025.11312426; Proc. IEEE 64th Conference on Decision and Control, Rio de Janeiro, Brazil, 2025, pp. 1993-1998
+- **Source**: https://arxiv.org/abs/2504.15838 (`arXiv:2504.15838v2`); DOI: https://doi.org/10.1109/CDC57313.2025.11312426; Proc. IEEE 64th Conference on Decision and Control, Rio de Janeiro, Brazil, 2025, pp. 1993-1998
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, lemmas, propositions, and theorems in `arXiv:2504.15838v1` (`main.tex`) are formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Informal remarks describing empirical numerical experiments (`main.tex:612–613`) and optional semidefinite programming duality under Slater's condition (`main.tex:424–431`, `616–621`) are non-theorem prose commentary. Four minor typographical discrepancies in the preprint are documented with compiling counterexamples and corrected statements in `## Formalization Notes`.
+All definitions, lemmas, propositions, and theorems in `arXiv:2504.15838v2` (`main.tex`) are formalized and proved under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`). Informal remarks describing empirical numerical experiments (`main.tex:612–613`) and optional semidefinite programming duality under Slater's condition (`main.tex:424–431`, `616–621`) are non-theorem prose commentary. Four minor typographical discrepancies in the preprint are documented with compiling counterexamples and corrected statements in `## Formalization Notes`.
 
 ## Module Overview
 

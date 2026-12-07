@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jiaqi Wang, Rong Ma, "On a kind of
-   generalized multi-harmonic sums", arXiv:2511.23308v1, https://arxiv.org/abs/2511.23308.
+   generalized multi-harmonic sums", arXiv:2511.23308v2, https://arxiv.org/abs/2511.23308.
    Copyright (c) 2025 Jiaqi Wang, Rong Ma, licensed under Creative Commons Attribution 4.0
    International (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -26,7 +26,7 @@ $p_1$-integrality (`isModIntegral_divZSum`), and establishes the prime-power lif
 $\mathrm{divZSum}(p_1^{\alpha + 1} K, p_1, d_1, d_2, d_3) \equiv
 p_1^\alpha \mathrm{divZSum}(p_1 K, p_1, d_1, d_2, d_3) \pmod{p_1^{\alpha + 1}}$
 for all odd primes $p_1 \ge 3$ and $d_1, d_2, d_3 \mid K$, from Jiaqi Wang and Rong Ma, *On a kind
-of generalized multiharmonic sums* (`arXiv:2511.23308v1`), proved under standard Lean axioms.
+of generalized multiharmonic sums* (`arXiv:2511.23308v2`), proved under standard Lean axioms.
 
 ## Main declarations
 

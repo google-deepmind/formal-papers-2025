@@ -1,10 +1,12 @@
 # The Exact Distribution of the Conditional Likelihood-Ratio Test in Instrumental Variables Regression
 
-Complete Lean 4 formalization of Malte Londschien, *"The exact distribution of the conditional likelihood-ratio test in instrumental variables regression"* (`arXiv:2509.04144v1`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Complete Lean 4 formalization of Malte Londschien, *"The exact distribution of the conditional likelihood-ratio test in instrumental variables regression"* (`arXiv:2509.04144v2`), proved unconditionally under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 ## Scope
 
-- Every mathematical definition, lemma, theorem, and corollary in the compiled LaTeX source (`main.tex`, `arXiv:2509.04144v1`) is formalized and proved with zero `sorry` placeholders and zero custom axioms, relying solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Five typographical/algebraic slips in the source LaTeX are documented with compiling Lean counterexamples and adjusted formulations in `## Formalization Notes`.
+- Every mathematical definition, lemma, theorem, and corollary in the compiled LaTeX source (`main.tex`, `arXiv:2509.04144v2`) is formalized and proved with zero `sorry` placeholders and zero custom axioms, relying solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`). Five typographical/algebraic slips in the source LaTeX are documented with compiling Lean counterexamples and adjusted formulations in `## Formalization Notes`.
 - Numerical critical-value and simulation plots (`clr.pdf`, `figure_clr_size.pdf`, `figure_clr_power.pdf` in Section 4) are numerical illustrations rather than mathematical theorems and are outside theorem scope.
 
 ## Module Map
@@ -18,11 +20,11 @@ Complete Lean 4 formalization of Malte Londschien, *"The exact distribution of t
 - [`Papers/arxiv-2509.04144/AsymptoticJointGaussian.lean`](Papers/arxiv_2509_04144/AsymptoticJointGaussian.lean): joint asymptotic normality of the whitened structural error vector and nuisance-adjusted whitened regressor matrix.
 - [`Papers/arxiv-2509.04144/ExactConditionalLimit.lean`](Papers/arxiv_2509_04144/ExactConditionalLimit.lean): Cochran's chi-squared decomposition, joint convergence $(\hat{\lambda}, \mathrm{LR}(\beta_0)) \to_d \Lambda \otimes_m \mathrm{clrLimitKernel}$ and regular conditional distribution (Theorem 1), Moreira specialization (Corollary 1), Kleibergen upper bound (Corollary 2), Section 4 rotational invariance in terms of $k$, $m$, and the eigenvalues of $\tilde{\mu} = \tilde{\Omega}_{V_X}^{-1} \Pi_0^T Q \Pi_0$, and the Cochran scaling counterexample (`main.tex:201`).
 - [`Papers/arxiv-2509.04144/GaussianWitness.lean`](Papers/arxiv_2509_04144/GaussianWitness.lean): concrete Gaussian linear IV witness for arbitrary dimensions $0 < m \leq k$ (with explicit instances $(k, m) = (2, 1)$ and $(3, 2)$) proving joint non-vacuity of `WeakIVModel` and `WeakIVAssumption`.
-- `## Formalization Notes`: detailed log of the five verified formalization notes in `arXiv:2509.04144v1` with counterexample declarations and amended statements.
+- `## Formalization Notes`: detailed log of the five verified formalization notes in `arXiv:2509.04144v2` with counterexample declarations and amended statements.
 
 ## Formalization Notes
 
-The notes below record typographical and mathematical slips found in the compiled LaTeX source (`main.tex`, `arXiv:2509.04144v1`) of Malte Londschien, *"The exact distribution of the conditional likelihood-ratio test in instrumental variables regression"*, together with compiling Lean 4 counterexamples under all standing assumptions and the amended statements proved in this formalization.
+The notes below record typographical and mathematical slips found in the compiled LaTeX source (`main.tex`, `arXiv:2509.04144v2`) of Malte Londschien, *"The exact distribution of the conditional likelihood-ratio test in instrumental variables regression"*, together with compiling Lean 4 counterexamples under all standing assumptions and the amended statements proved in this formalization.
 
 1. **Proof of Theorem 1 (`main.tex:172`): repeated index in product factor**
    - **Printed text**: In the determinant expansion of $\mu \cdot \mathrm{Id}_{m+1} - \Sigma$, the trailing product is printed as
@@ -60,7 +62,7 @@ The notes below record typographical and mathematical slips found in the compile
 
 - **Title**: The exact distribution of the conditional likelihood-ratio test in instrumental variables regression
 - **Author / Creator**: Malte Londschien
-- **Source & Version**: [`arXiv:2509.04144v1`](https://arxiv.org/abs/2509.04144) (`arXiv:2509.04144`, version `v1`, submitted 2025-09-07, updated 2025-09-09)
+- **Source & Version**: [`arXiv:2509.04144v2`](https://arxiv.org/abs/2509.04144) (`arXiv:2509.04144`, version `v1`, submitted 2025-09-07, updated 2025-09-09)
 - **Copyright Notice**: Copyright © 2025 Malte Londschien
 - **License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties**: The original work is provided as-is without warranties or representations of any kind, as set forth in Section 5 of the CC BY 4.0 license (<https://creativecommons.org/licenses/by/4.0/legalcode>).

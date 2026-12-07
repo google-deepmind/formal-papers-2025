@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Gaia Marangon, Antonio Ponno, Lorenzo
    Zanelli, "From Klein-Gordon-Wave to Schrödinger-Wave: a Normal Form Approach",
-   arXiv:2504.20576 (v1), https://arxiv.org/abs/2504.20576, DOI:
+   arXiv:2504.20576 (v2), https://arxiv.org/abs/2504.20576, DOI:
    https://doi.org/10.1088/1751-8121/ae31c4. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -19,7 +19,7 @@ import TauCeti.Analysis.Distribution.SchwartzSpace.Deriv
 
 This module constructs the differential algebra `IsDiffFieldPoly` of polynomial local Schwartz
 fields and the Poisson algebra `IsLocalPolyFunctional` of polynomial local Schwartz functionals on
-`BirkhoffPhaseSpace E` under standard Lean axioms (`arXiv:2504.20576v1`, Marangon, Ponno, and
+`BirkhoffPhaseSpace E` under standard Lean axioms (`arXiv:2504.20576v2`, Marangon, Ponno, and
 Zanelli), proving closure under `fieldPoissonBracket`, `lieDeriv`, `(lieDeriv K)^[n] F`, and
 `lieSeries` together with `HasVarGrad` for the Klein--Gordon--Wave normal-form hierarchy.
 
@@ -33,7 +33,7 @@ Zanelli), proving closure under `fieldPoissonBracket`, `lieDeriv`, `(lieDeriv K)
   `isLocalPolyFunctional_kgw{H,K,H0,H1,Ham,Z1,G1,F2,Z2,G2}`
 
 ## Source correspondence
-`main.tex` (`arXiv:2504.20576v1`): Subsection 2.1
+`main.tex` (`arXiv:2504.20576v2`): Subsection 2.1
 (`\label{def:lieDeriv}`, `\label{lem:flowComposition}`), Section 3 (`\label{thm:normalForm}`),
 and Section 4 (`\label{sec:normalFormComputation}`, `\eqref{eq:KGW_transformedHam}`).
 

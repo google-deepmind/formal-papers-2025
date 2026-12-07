@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Kehan Long, Jorge Cortés, Nikolay Atanasov,
    "Certifying Stability of Reinforcement Learning Policies using Generalized Lyapunov
-   Functions", arXiv:2505.10947 (v1), https://arxiv.org/abs/2505.10947. Original paper copyright
+   Functions", arXiv:2505.10947 (v4), https://arxiv.org/abs/2505.10947. Original paper copyright
    (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Topology.Order.Compact
 This module formalizes the region-of-attraction inner-approximation theory, formal verification
 criterion, training stability loss characterization, and a concrete two-dimensional non-monotonic
 witness from Section 6 and Appendix E of *Certifying Stability of Reinforcement Learning Policies
-using Generalized Lyapunov Functions* (`arXiv:2505.10947v1`).
+using Generalized Lyapunov Functions* (`arXiv:2505.10947v4`).
 
 Unlike classical one-step Lyapunov decrease, the generalized $M$-step weighted residual inequality
 $F(x) \le 0$ does not render the sublevel set $\mathcal{S} = \{x \mid V(x) \le \rho\}$ forward
@@ -75,7 +75,7 @@ discrete-time asymptotic stability relative to $\mathcal{S}$:
 
 ## Source correspondence
 
-Compiled source `main.tex` (`arXiv:2505.10947v1`):
+Compiled source `main.tex` (`arXiv:2505.10947v4`):
 - Definition 6.1: reused canonical `Dynamics.discreteBasin`
   (`PaperLib.Dynamics.FixedPoint.MonotoneMap.OrthantOrder`).
 - Theorem 6.2 (Eqs. (17a)–(17c), Eq. (18)): `sublevelSet_subset_discreteBasin_of_isCompact`,

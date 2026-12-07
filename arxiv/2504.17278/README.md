@@ -1,5 +1,7 @@
 # An Upper Bound on Generalized Cospectral Mates of Oriented Graphs Using Skew-Walk Matrices
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 This directory contains a Lean 4 formalization of Raza, Ahmad, Shabbir, Koutsoukos, and Abbas,
 *An upper bound on generalized cospectral mates of oriented graphs using skew-walk matrices*
 (`arXiv:2504.17278v2`, DOI: `10.1016/j.laa.2026.06.009`, source file `simple.tex`).

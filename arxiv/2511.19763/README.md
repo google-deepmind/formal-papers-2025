@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2511.19763`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of **A quadratic form of $p = 3k + 1$ primes** by Bat-Od Battseren and Bayarmagnai Gombodorj (`arXiv:2511.19763`, dated `2025-11-24`).
 
 ## Formalization Notes
@@ -53,7 +55,7 @@ The notes below record statement and formula discrepancies observed while formal
 - **Title**: *A quadratic form of $p = 3k + 1$ primes*
 - **Authors**: Bat-Od Battseren, Bayarmagnai Gombodorj
 - **Copyright**: Copyright © 2025 the authors (no explicit copyright notice appears in the compiled LaTeX source; original authorship and copyright are retained under the license below)
-- **Source**: [https://arxiv.org/abs/2511.19763](https://arxiv.org/abs/2511.19763) (`arXiv:2511.19763`, dated `2025-11-24`; provenance recorded in `SOURCE_LICENSE.txt`; no separate `arxiv_metadata.json` or DOI is supplied in the staged source directory)
+- **Source**: [https://arxiv.org/abs/2511.19763](https://arxiv.org/abs/2511.19763) (`arXiv:2511.19763v1`, dated `2025-11-24`; provenance recorded in `SOURCE_LICENSE.txt`; no separate `arxiv_metadata.json` or DOI is supplied in the staged source directory)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) ([legal code](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: Both the original preprint and this formalization are provided as-is without warranties of any kind (see Section 5 of the [CC BY 4.0 legal code](https://creativecommons.org/licenses/by/4.0/legalcode)).
 - **Modifications / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2511_19763.lean`, `Papers/arxiv_2511_19763/*.lean`, and `README.md`) is an AI-generated adaptation translating and formalizing the mathematical definitions, proofs, and table of prime examples from `prime_numbers_in_a_quadratic_form.tex` into Lean 4. It incorporates repairs to four typographical formula discrepancies documented in `## Formalization Notes` and explicit fixed-point elimination for regions $S_7$ and $S_9$. No endorsement by or affiliation with the original authors or copyright holders is implied.

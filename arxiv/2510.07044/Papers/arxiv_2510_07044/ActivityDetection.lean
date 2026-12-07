@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Hendrik Bernd Zarucha, Peter Jung, Giuseppe
    Caire, "Robustness of Covariance Estimators with Application in Activity Detection",
-   arXiv:2510.07044 (v1), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
+   arXiv:2510.07044 (v2), https://arxiv.org/abs/2510.07044. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ Establishes operator-norm robustness (`skcRobustDelta`) and exact infinite-anten
 equivalence for the relaxed ML estimator under the signed kernel condition (SKC), non-asymptotic
 sample-complexity guarantees for NNLS and relaxed ML activity detection, support recovery via
 magnitude and top-$k$ thresholding, $O(\varepsilon^{-2})$ antenna-threshold scaling, and a joint
-non-vacuity witness for `arXiv:2510.07044v1`.
+non-vacuity witness for `arXiv:2510.07044v2`.
 
 ## Source correspondence
 

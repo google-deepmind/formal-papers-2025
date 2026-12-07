@@ -9,7 +9,10 @@ https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathemati
 statements, and proofs translated and formalized in Lean 4; no endorsement by the original
 authors is implied. See README.md. -/
 
-public import Papers.arxiv_2503_23221.Preliminaries
+public import Mathlib.Order.Interval.Finset.Nat
+public import Mathlib.Topology.Algebra.InfiniteSum.Real
+
+import Papers.arxiv_2503_23221.Preliminaries
 
 /-!
 # Piecewise Deterministic Record Process: Path Construction and Lemma 1 (`arXiv:2503.23221`, §2.2)
@@ -35,13 +38,13 @@ with Piecewise Deterministic Markov Processe in Capital Markets* (`arXiv:2503.23
 - Section 2.2, Assumption 1: piecewise-constant paths between jump times
   `T_n`, relative jump sizes `\Delta_n = \rho(1 - r_{n-1})` with `\rho \sim G_i` on `[0, 1]`, and
   exponential holding rates `\lambda_i > 0`.
-- Equation `\label{eq.1.2}`: series representation
+- Eq. (5): series representation
   `R_t = r + \sum_{k \ge 1} \Delta_k \mathbf{1}_{t \ge T_k}`.
 - Lemma 1: affine scaling
   `R_t = R_0 + (1 - R_0) R_t^0`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Finset Function Set
 open scoped BigOperators Topology
@@ -54,7 +57,7 @@ section PathwiseRecordProcess
 
 /-- Post-jump record value `r + ρ * (1 - r)` when the current record is `r` and the relative
 remaining-drawdown jump fraction is `ρ` (Assumption 1(ii)). -/
-def recordUpdate (r ρ : ℝ) : ℝ :=
+@[expose] def recordUpdate (r ρ : ℝ) : ℝ :=
   r + ρ * (1 - r)
 
 /-- Definitional unfolding of `recordUpdate`. -/
@@ -100,7 +103,7 @@ theorem recordUpdate_le_one {r ρ : ℝ} (hr : r ≤ 1) (hρ : ρ ≤ 1) :
 
 /-- Discrete jump-epoch record sequence `r_n = R_{T_n}` starting from `r_0 = r` and updated via
 `r_{n+1} = r_n + ρ_{n+1} (1 - r_n)` (Assumption 1(i)–(ii)). -/
-def recordState (r : ℝ) (ρ : ℕ → ℝ) : ℕ → ℝ
+@[expose] def recordState (r : ℝ) (ρ : ℕ → ℝ) : ℕ → ℝ
   | 0 => r
   | n + 1 => recordUpdate (recordState r ρ n) (ρ (n + 1))
 
@@ -114,7 +117,7 @@ theorem recordState_succ (r : ℝ) (ρ : ℕ → ℝ) (n : ℕ) :
     recordState r ρ (n + 1) = recordUpdate (recordState r ρ n) (ρ (n + 1)) := rfl
 
 /-- Record jump size `Δ_k = ρ_k (1 - r_{k-1})` at jump epoch `k ≥ 1` (and `0` at `k = 0`). -/
-def recordJumpSize (r : ℝ) (ρ : ℕ → ℝ) : ℕ → ℝ
+@[expose] def recordJumpSize (r : ℝ) (ρ : ℕ → ℝ) : ℕ → ℝ
   | 0 => 0
   | k + 1 => ρ (k + 1) * (1 - recordState r ρ k)
 
@@ -209,9 +212,9 @@ theorem recordState_mono {r : ℝ} {ρ : ℕ → ℝ} (hr : r ≤ 1)
 
 /-! ### 2. Continuous-Time Record Process and Lemma 1 -/
 
-/-- Continuous-time **record process** `(R_t)_{t ∈ ℝ_+}` defined by Equation `\label{eq.1.2}`:
+/-- Continuous-time **record process** `(R_t)_{t ∈ ℝ_+}` defined by Eq. (5):
 `R_t = r + ∑_{k ≥ 1} Δ_k 1_{t ≥ T_k}`. -/
-noncomputable def recordProcess (r : ℝ) (ρ : ℕ → ℝ) (T : ℕ → ℝ) (t : ℝ) : ℝ :=
+@[expose] noncomputable def recordProcess (r : ℝ) (ρ : ℕ → ℝ) (T : ℕ → ℝ) (t : ℝ) : ℝ :=
   r + ∑' k : ℕ, if 1 ≤ k ∧ T k ≤ t then recordJumpSize r ρ k else 0
 
 /-- Definitional unfolding of `recordProcess`. -/
@@ -220,8 +223,8 @@ theorem recordProcess_def (r : ℝ) (ρ : ℕ → ℝ) (T : ℕ → ℝ) (t : �
       r + ∑' k : ℕ, if 1 ≤ k ∧ T k ≤ t then recordJumpSize r ρ k else 0 := rfl
 
 /-- Zero-initial-record process `(R_t^0)_{t ∈ ℝ_+}` obtained when `R_0^0 = 0`
-(`Lemma 1`, Equation `\label{ProcessLemma2}`). -/
-noncomputable def zeroRecordProcess (ρ : ℕ → ℝ) (T : ℕ → ℝ) (t : ℝ) : ℝ :=
+(Lemma 1, Eq. (7)). -/
+@[expose] noncomputable def zeroRecordProcess (ρ : ℕ → ℝ) (T : ℕ → ℝ) (t : ℝ) : ℝ :=
   recordProcess 0 ρ T t
 
 /-- Definitional unfolding of `zeroRecordProcess`. -/
@@ -270,7 +273,7 @@ private lemma summable_jumpProd_indicator {ρ : ℕ → ℝ}
   · exact jumpProd_nonneg hρ hk.1
   · exact le_rfl
 
-/-- Summability of the infinite series in Equation `\label{eq.1.2}` for all `r : ℝ` and
+/-- Summability of the infinite series in Eq. (5) for all `r : ℝ` and
 `ρ_k ∈ [0, 1]`. -/
 theorem summable_recordJumpSize_indicator {r : ℝ} {ρ : ℕ → ℝ}
     (hρ : ∀ k ≥ 1, ρ k ∈ Set.Icc (0 : ℝ) 1) (T : ℕ → ℝ) (t : ℝ) :
@@ -310,7 +313,7 @@ theorem lemma1_recordProcess_decomposition (r : ℝ) (ρ : ℕ → ℝ) (T : ℕ
   · exact recordJumpSize_eq_prod r ρ hk.1
   · simp
 
-/-- Piecewise-constant path identity before `\label{eq.1.2}`: for monotone jump times `T`, on the
+/-- Piecewise-constant path identity preceding Eq. (5): for monotone jump times `T`, on the
 inter-jump interval `[T_n, T_{n+1})` the continuous-time record process equals
 `r_n = r + ∑_{k=1}^n Δ_k`. -/
 theorem recordProcess_eq_of_mem_Ico (r : ℝ) (ρ : ℕ → ℝ) {T : ℕ → ℝ} (hmono : Monotone T)

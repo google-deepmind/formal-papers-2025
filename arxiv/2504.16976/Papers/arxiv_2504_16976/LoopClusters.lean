@@ -28,7 +28,7 @@ import TauCeti.Probability.Independence.InfinitePi
 # Poisson Loop Process, Primitive Loop Ensemble, and Cluster Partitions
 
 This module formalizes the probabilistic loop-soup constructions and partition identities of
-Section 1 of Yves Le Jan, *Loop clusters on complete graphs* (`arXiv:2504.16976v1`):
+Section 1 of Yves Le Jan, *Loop clusters on complete graphs* (`arXiv:2504.16976v2`):
 
 1. **The Poisson loop ensemble `DL_α`**: realized canonically as the countable independent product
    `poissonLoopEnsemble G C κ α` on `DiscreteLoop G → ℕ` with marginal rate

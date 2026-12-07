@@ -25,21 +25,21 @@ imported definitions.
 ## Main declarations
 
 - **§2 Closure theory definitions**:
-  - `Papers.«arxiv-2506.10951».ContractionUnit`,
-    `Papers.«arxiv-2506.10951».lowerHull`,
-    `Papers.«arxiv-2506.10951».thetaLevel`,
-    `Papers.«arxiv-2506.10951».tauEpsilonLimit`,
-    `Papers.«arxiv-2506.10951».approachClosure`,
-    `Papers.«arxiv-2506.10951».approachReflect`,
-    `Papers.«arxiv-2506.10951».IsDevelopment`: unit-interval contractions, lower-hull closure
+  - `Papers.arxiv_2506_10951.ContractionUnit`,
+    `Papers.arxiv_2506_10951.lowerHull`,
+    `Papers.arxiv_2506_10951.thetaLevel`,
+    `Papers.arxiv_2506_10951.tauEpsilonLimit`,
+    `Papers.arxiv_2506_10951.approachClosure`,
+    `Papers.arxiv_2506_10951.approachReflect`,
+    `Papers.arxiv_2506_10951.IsDevelopment`: unit-interval contractions, lower-hull closure
     operator, level-$\varepsilon$ indicator functions and preconvergence $\tau_\varepsilon$,
     approach closure function `cl A`, approach reflection `T X`, and finite developments.
 - **§3 Pointfree definitions**:
-  - `Papers.«arxiv-2506.10951».ptFunLimit`,
-    `Papers.«arxiv-2506.10951».thm7Limit`,
-    `Papers.«arxiv-2506.10951».frameGrill`,
-    `Papers.«arxiv-2506.10951».lambdaOfFrame`,
-    `Papers.«arxiv-2506.10951».pushFilter`: transported convergence operators on `X × [0, 1)`
+  - `Papers.arxiv_2506_10951.ptFunLimit`,
+    `Papers.arxiv_2506_10951.thm7Limit`,
+    `Papers.arxiv_2506_10951.frameGrill`,
+    `Papers.arxiv_2506_10951.lambdaOfFrame`,
+    `Papers.arxiv_2506_10951.pushFilter`: transported convergence operators on `X × [0, 1)`
     and `X × [0, 1]`, frame grills, induced convergence-approach functions `λ_lim`, and
     pushforward filters `f⋆ G`.
 

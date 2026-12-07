@@ -37,8 +37,9 @@ continued fractions and beta expansions*, by David Lambert, David Simmons, and J
 - `badlyApproxUnitInterval`, `badlyApproxUnitInterval_eq_compl_shrinkingTargetSet_zero`: the set
   `𝔅𝔄 ⊆ [0, 1]` of badly approximable numbers on `[0, 1]`, bridged to `TauCeti.BadlyApproximable`
   and shown equal to `(𝔄(0))ᶜ` under `systemIIMap`.
-- `secgameprop1`, `secgameprop2`, `secgameprop3`, `secgameprop4`: the four game-theoretic
-  propositions of Section 1 (`secgame`), instantiated from
+- `secgameprop1`, `secgameprop2`, `secgameprop3`, `secgameprop4`, `secgameprop4_Icc`,
+  `secgameprop4_real`, `secgameprop4_euclidean`: the four game-theoretic propositions of Section 1
+  (`secgame`), instantiated from
   `PaperLib.MeasureTheory.Geometric.{MetricSchmidtGame,MetricSchmidtDim,McMullenGame}`.
 - `IsOrderVertex`, `IsStarVertex`, `starVerticesUpTo`: `$n$-th order vertices` (`T^[n] z = 0`)
   and `$*$-vertices` (`T^[n-1] z = f (n - 1) c`) from Section 2.1 (`secproof1`).
@@ -55,7 +56,7 @@ continued fractions and beta expansions*, by David Lambert, David Simmons, and J
 
 ## Formalization notes
 
-See `Papers/arxiv-2512.04236/README.md` (`## Formalization Notes`) for full details and
+See `README.md` (`## Formalization Notes`) for full details and
 `Errata.lean` for concrete counterexamples.
 -/
 
@@ -478,13 +479,33 @@ theorem secgameprop3 {X : Type*} [MetricSpace X] [CompleteSpace X] [MeasurableSp
     dimH S = ENNReal.ofReal s :=
   hS.dimH_eq_of_isAhlforsRegularUpTo hs hμ (measure_ne_top μ Set.univ)
 
-/-- Proposition 4 (`main-4.tex:280-282`): on `[0, 1]` (as well as `[a, b]`, `ℝ`, and `ℝ^d` via
-`McMullenGame`), if `S ⊆ [0, 1]` is `β`-absolute winning in McMullen's game for all
-`β ∈ (0, 1/3)`, then `S` is `α`-winning in Schmidt's game for all `α ∈ (0, 1/2)`. -/
+/-- Proposition 4 (`main-4.tex:280-282`): on `[0, 1]` (`UnitInterval`), if `S ⊆ [0, 1]` is
+`β`-absolute winning in McMullen's game for all `β ∈ (0, 1/3)`, then `S` is `α`-winning in
+Schmidt's game for all `α ∈ (0, 1/2)` (see also `secgameprop4_Icc`, `secgameprop4_real`, and
+`secgameprop4_euclidean` for `[a, b]`, `ℝ`, and `ℝ^d`). -/
 theorem secgameprop4 {S : Set UnitInterval} (hS : McMullenGame.IsAbsWinning S)
     {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1 / 2) :
     MetricSchmidtGame.IsAlphaWinning α S :=
   McMullenGame.isAlphaWinning_of_isAbsWinning_unitInterval hS hα0 hα1
+
+/-- Proposition 4 (`main-4.tex:280-282`) on any nondegenerate compact interval `[a, b]`
+(`a < b`). -/
+theorem secgameprop4_Icc {a b : ℝ} (hab : a < b) {S : Set (Set.Icc a b)}
+    (hS : McMullenGame.IsAbsWinning S) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1 / 2) :
+    MetricSchmidtGame.IsAlphaWinning α S :=
+  McMullenGame.isAlphaWinning_of_isAbsWinning_Icc hab hS hα0 hα1
+
+/-- Proposition 4 (`main-4.tex:280-282`) on `ℝ`. -/
+theorem secgameprop4_real {S : Set ℝ} (hS : McMullenGame.IsAbsWinning S)
+    {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1 / 2) :
+    MetricSchmidtGame.IsAlphaWinning α S :=
+  McMullenGame.isAlphaWinning_of_isAbsWinning_real hS hα0 hα1
+
+/-- Proposition 4 (`main-4.tex:280-282`) on `ℝ^d` (`EuclideanSpace ℝ (Fin d)`, `d ≥ 1`). -/
+theorem secgameprop4_euclidean {d : ℕ} (hd : 0 < d) {S : Set (EuclideanSpace ℝ (Fin d))}
+    (hS : McMullenGame.IsAbsWinning S) {α : ℝ} (hα0 : 0 < α) (hα1 : α < 1 / 2) :
+    MetricSchmidtGame.IsAlphaWinning α S :=
+  McMullenGame.isAlphaWinning_of_isAbsWinning_euclidean hd hS hα0 hα1
 
 /-! ### Section 2.1 (`secproof1`): Order-$n$ vertices and $*$-vertices -/
 

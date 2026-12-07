@@ -386,8 +386,7 @@ noncomputable def TwoPartyProtocol.initState (P : TwoPartyProtocol OutA OutB) :
   prodState P.initA (prodState P.initM P.initB)
 
 theorem TwoPartyProtocol.initState_eq (P : TwoPartyProtocol OutA OutB) :
-    P.initState = prodState P.initA (prodState P.initM P.initB) := by
-  rfl
+    P.initState = prodState P.initA (prodState P.initM P.initB) := by rfl
 
 theorem TwoPartyProtocol.norm_initState (P : TwoPartyProtocol OutA OutB) :
     ‖P.initState‖ = 1 := by
@@ -400,8 +399,7 @@ noncomputable def TwoPartyProtocol.finalState (P : TwoPartyProtocol OutA OutB) :
   runRounds P.rounds P.unitaryA P.unitaryB P.initState
 
 theorem TwoPartyProtocol.finalState_eq (P : TwoPartyProtocol OutA OutB) :
-    P.finalState = runRounds P.rounds P.unitaryA P.unitaryB P.initState := by
-  rfl
+    P.finalState = runRounds P.rounds P.unitaryA P.unitaryB P.initState := by rfl
 
 theorem TwoPartyProtocol.norm_finalState (P : TwoPartyProtocol OutA OutB) :
     ‖P.finalState‖ = 1 := by
@@ -418,7 +416,7 @@ theorem TwoPartyProtocol.honestProb_eq (P : TwoPartyProtocol OutA OutB) (a : Out
 
 theorem TwoPartyProtocol.honestProb_nonneg (P : TwoPartyProtocol OutA OutB)
     (a : OutA) (b : OutB) : 0 ≤ P.honestProb a b :=
-  jointProb_nonneg _ _ _ _ _
+  jointProb_nonneg (M := P.M) P.measA P.measB P.finalState a b
 
 theorem TwoPartyProtocol.sum_honestProb (P : TwoPartyProtocol OutA OutB) :
     ∑ a : OutA, ∑ b : OutB, P.honestProb a b = 1 := by
@@ -462,8 +460,8 @@ noncomputable def TwoPartyProtocol.aliceCheatState (P : TwoPartyProtocol OutA Ou
 theorem TwoPartyProtocol.aliceCheatState_eq (P : TwoPartyProtocol OutA OutB)
     {OutA' : Type} [Fintype OutA'] (S : CheatingAlice P OutA') :
     P.aliceCheatState S =
-      runRounds P.rounds S.unitaryA P.unitaryB (prodState S.initA (prodState P.initM P.initB)) := by
-  rfl
+      runRounds P.rounds S.unitaryA P.unitaryB
+        (prodState S.initA (prodState P.initM P.initB)) := by rfl
 
 theorem TwoPartyProtocol.norm_aliceCheatState (P : TwoPartyProtocol OutA OutB)
     {OutA' : Type} [Fintype OutA'] (S : CheatingAlice P OutA') :
@@ -485,13 +483,13 @@ theorem TwoPartyProtocol.aliceCheatProb_eq (P : TwoPartyProtocol OutA OutB)
 theorem TwoPartyProtocol.aliceCheatProb_nonneg (P : TwoPartyProtocol OutA OutB)
     {OutA' : Type} [Fintype OutA'] (S : CheatingAlice P OutA') (a' : OutA') (b : OutB) :
     0 ≤ P.aliceCheatProb S a' b :=
-  jointProb_nonneg _ _ _ _ _
+  jointProb_nonneg (M := P.M) S.measA P.measB (P.aliceCheatState S) a' b
 
 theorem TwoPartyProtocol.sum_aliceCheatProb (P : TwoPartyProtocol OutA OutB)
     {OutA' : Type} [Fintype OutA'] (S : CheatingAlice P OutA') :
     ∑ a' : OutA', ∑ b : OutB, P.aliceCheatProb S a' b = 1 := by
   simp_rw [aliceCheatProb]
-  rw [sum_jointProb, P.norm_aliceCheatState, one_pow]
+  rw [sum_jointProb, P.norm_aliceCheatState S, one_pow]
 
 /-- Honest Bob's marginal output probability `b` under Alice's cheating strategy `S`. -/
 noncomputable def TwoPartyProtocol.aliceCheatBobMarg (P : TwoPartyProtocol OutA OutB)
@@ -500,8 +498,7 @@ noncomputable def TwoPartyProtocol.aliceCheatBobMarg (P : TwoPartyProtocol OutA 
 
 theorem TwoPartyProtocol.aliceCheatBobMarg_eq (P : TwoPartyProtocol OutA OutB)
     {OutA' : Type} [Fintype OutA'] (S : CheatingAlice P OutA') (b : OutB) :
-    P.aliceCheatBobMarg S b = ∑ a' : OutA', P.aliceCheatProb S a' b := by
-  rfl
+    P.aliceCheatBobMarg S b = ∑ a' : OutA', P.aliceCheatProb S a' b := by rfl
 
 theorem TwoPartyProtocol.aliceCheatBobMarg_nonneg (P : TwoPartyProtocol OutA OutB)
     {OutA' : Type} [Fintype OutA'] (S : CheatingAlice P OutA') (b : OutB) :
@@ -528,8 +525,8 @@ noncomputable def TwoPartyProtocol.bobCheatState (P : TwoPartyProtocol OutA OutB
 theorem TwoPartyProtocol.bobCheatState_eq (P : TwoPartyProtocol OutA OutB)
     {OutB' : Type} [Fintype OutB'] (S : CheatingBob P OutB') :
     P.bobCheatState S =
-      runRounds P.rounds P.unitaryA S.unitaryB (prodState P.initA (prodState P.initM S.initB)) := by
-  rfl
+      runRounds P.rounds P.unitaryA S.unitaryB
+        (prodState P.initA (prodState P.initM S.initB)) := by rfl
 
 theorem TwoPartyProtocol.norm_bobCheatState (P : TwoPartyProtocol OutA OutB)
     {OutB' : Type} [Fintype OutB'] (S : CheatingBob P OutB') :
@@ -551,13 +548,13 @@ theorem TwoPartyProtocol.bobCheatProb_eq (P : TwoPartyProtocol OutA OutB)
 theorem TwoPartyProtocol.bobCheatProb_nonneg (P : TwoPartyProtocol OutA OutB)
     {OutB' : Type} [Fintype OutB'] (S : CheatingBob P OutB') (a : OutA) (b' : OutB') :
     0 ≤ P.bobCheatProb S a b' :=
-  jointProb_nonneg _ _ _ _ _
+  jointProb_nonneg (M := P.M) P.measA S.measB (P.bobCheatState S) a b'
 
 theorem TwoPartyProtocol.sum_bobCheatProb (P : TwoPartyProtocol OutA OutB)
     {OutB' : Type} [Fintype OutB'] (S : CheatingBob P OutB') :
     ∑ a : OutA, ∑ b' : OutB', P.bobCheatProb S a b' = 1 := by
   simp_rw [bobCheatProb]
-  rw [sum_jointProb, P.norm_bobCheatState, one_pow]
+  rw [sum_jointProb, P.norm_bobCheatState S, one_pow]
 
 /-- Honest Alice's marginal output probability `a` under Bob's cheating strategy `S`. -/
 noncomputable def TwoPartyProtocol.bobCheatAliceMarg (P : TwoPartyProtocol OutA OutB)
@@ -566,8 +563,7 @@ noncomputable def TwoPartyProtocol.bobCheatAliceMarg (P : TwoPartyProtocol OutA 
 
 theorem TwoPartyProtocol.bobCheatAliceMarg_eq (P : TwoPartyProtocol OutA OutB)
     {OutB' : Type} [Fintype OutB'] (S : CheatingBob P OutB') (a : OutA) :
-    P.bobCheatAliceMarg S a = ∑ b' : OutB', P.bobCheatProb S a b' := by
-  rfl
+    P.bobCheatAliceMarg S a = ∑ b' : OutB', P.bobCheatProb S a b' := by rfl
 
 theorem TwoPartyProtocol.bobCheatAliceMarg_nonneg (P : TwoPartyProtocol OutA OutB)
     {OutB' : Type} [Fintype OutB'] (S : CheatingBob P OutB') (a : OutA) :
@@ -902,8 +898,7 @@ noncomputable def rotAliceSuccessProb (P : ROTProtocol) (S : CheatingAlice P Boo
   ∑ y : Bool, P.aliceCheatProb S y y
 
 theorem rotAliceSuccessProb_eq (P : ROTProtocol) (S : CheatingAlice P Bool) :
-    rotAliceSuccessProb P S = ∑ y : Bool, P.aliceCheatProb S y y := by
-  rfl
+    rotAliceSuccessProb P S = ∑ y : Bool, P.aliceCheatProb S y y := by rfl
 
 theorem rotAliceSuccessProb_nonneg (P : ROTProtocol) (S : CheatingAlice P Bool) :
     0 ≤ rotAliceSuccessProb P S :=
@@ -928,8 +923,7 @@ noncomputable def rotBobSuccessProb (P : ROTProtocol) (S : CheatingBob P Bool) :
   ∑ a : Option Bool, P.bobCheatProb S a (assertBit a)
 
 theorem rotBobSuccessProb_eq (P : ROTProtocol) (S : CheatingBob P Bool) :
-    rotBobSuccessProb P S = ∑ a : Option Bool, P.bobCheatProb S a (assertBit a) := by
-  rfl
+    rotBobSuccessProb P S = ∑ a : Option Bool, P.bobCheatProb S a (assertBit a) := by rfl
 
 theorem rotBobSuccessProb_nonneg (P : ROTProtocol) (S : CheatingBob P Bool) :
     0 ≤ rotBobSuccessProb P S :=

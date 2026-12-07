@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2509.01240v1`
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Viet Hai Le, Thanh Phong Pham, Tuan Thanh Nguyen, Kui Cai, and Kees A. Schouhamer Immink, *From One-Dimensional Codes to Two-Dimensional Codes: A Universal Framework for the Bounded-Weight Constraint* (`arXiv:2509.01240v1`).
 
 ## Formalization Notes

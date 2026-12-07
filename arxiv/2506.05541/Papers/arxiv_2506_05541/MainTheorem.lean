@@ -29,7 +29,7 @@ together with convergence of the logarithmic dyadic mesh, continuous-scale mesh,
 covering-number quotients, exact evaluations at the classical right-angle curve $\theta = \pi / 2$
 ($3 / 2$) and degenerate segment $\theta = \pi$ ($1$, matching Hausdorff dimension), and the general
 Hausdorff dimension upper bound (Section 5, Problem 1). It also records formal counterexamples on
-genuine dragon-curve objects showing why two statements in `arXiv:2506.05541v1` require the
+genuine dragon-curve objects showing why two statements in `arXiv:2506.05541v2` require the
 repaired formulations used here.
 
 ## Main declarations
@@ -87,11 +87,11 @@ repaired formulations used here.
 
 ## Formalization Notes
 
-- Section 2 (line 151, `dragoncurve.tex`, `arXiv:2506.05541v1`):
+- Section 2 (line 151, `dragoncurve.tex`, `arXiv:2506.05541v2`):
   `erratum_angle_alphabet_nonneg_false` witnesses that
   `dragonAngle (dragonAlpha (π / 2)) 1 1 = -π / 4 ∉ {nα : n ∈ ℕ}`, repaired by signed integer
   multiples (`mem_dragonAngles_int_mul`).
-- Section 4 (lines 716–771, `dragoncurve.tex`, `arXiv:2506.05541v1`):
+- Section 4 (lines 716–771, `dragoncurve.tex`, `arXiv:2506.05541v2`):
   `erratum_irrational_lower_transfer_false` and `erratum_irrational_upper_transfer_false` witness at
   $\theta_0 = 6 - \pi$ that a fixed-$m$ uniform approximation $\|x_{\theta_m} - x_\theta\|_\infty <
   2^{-(m+1)}$ does not yield the claimed $k \ge m$ $2^{-k}$-mesh covering or dimension comparison
@@ -1045,7 +1045,7 @@ end BenchmarksAndHausdorff
 
 section SourceErrataCounterexamples
 
-/-- Counterexample for Section 2 (line 151, `dragoncurve.tex`, `arXiv:2506.05541v1`):
+/-- Counterexample for Section 2 (line 151, `dragoncurve.tex`, `arXiv:2506.05541v2`):
 at $\theta = \pi / 2$ ($\alpha = \pi / 4$), the second angle of $b_1$ is
 $b_{1,1} = -\pi / 4 \notin \{n\alpha : n \in \mathbb{N}\}$ (repaired by signed integer multiples in
 `mem_dragonAngles_int_mul`). -/
@@ -1161,7 +1161,7 @@ private lemma eventually_le_of_tendsto_log_div_lt {u v : ℕ → ℕ} {L₁ L₂
         (Nat.cast_pos.mpr (Nat.pos_of_ne_zero hv_ne))).mp hlog_lt
     exact (by exact_mod_cast huv_real.le : u k ≤ v k)
 
-/-- Counterexample for Section 4 (lines 716–747, `dragoncurve.tex`, `arXiv:2506.05541v1`):
+/-- Counterexample for Section 4 (lines 716–747, `dragoncurve.tex`, `arXiv:2506.05541v2`):
 at the irrational angle $\theta_0 = 6 - \pi \in (\pi / 3, \pi)$ (with $\alpha_0 = \pi - 3$ and
 $\alpha_0 / (2\pi)$ both irrational), for every $m \in \mathbb{N}$ there exist coprime $p, q$ with
 $0 < 6p < q$ whose rational angle $\theta_1 = \pi - 2\alpha_1$ ($\alpha_1 = 2\pi p / q$) satisfies
@@ -1314,7 +1314,7 @@ theorem erratum_irrational_lower_transfer_false (m : ℕ) :
   filter_upwards [huv, eventually_ge_atTop 1] with k hk_uv hk1
   exact (hasMeshCover_dragonGraphX hθ₀_Ioo hk1).mono_count hk_uv
 
-/-- Counterexample for Section 4 (lines 749–771, `dragoncurve.tex`, `arXiv:2506.05541v1`):
+/-- Counterexample for Section 4 (lines 749–771, `dragoncurve.tex`, `arXiv:2506.05541v2`):
 at the irrational angle $\theta_0 = 6 - \pi \in (\pi / 3, \pi)$, for every $m \in \mathbb{N}$ there
 exist coprime $p, q$ with $0 < 6p < q$ whose rational angle $\theta_2 = \pi - 2\alpha_2$
 ($\alpha_2 = 2\pi p / q$) satisfies $\|x_{\theta_2} - x_{\theta_0}\|_\infty < 2^{-(m+1)}$, yet

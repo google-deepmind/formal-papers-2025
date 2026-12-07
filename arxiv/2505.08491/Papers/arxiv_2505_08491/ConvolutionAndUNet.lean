@@ -16,8 +16,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 Multi-channel $d$-dimensional discrete convolution, zero-padded finite-grid convolutional layers,
 recursive skip-connection U-Net evaluation, and inductive input/parameter continuity from
-Section 4.2 (`\label{sec:unet}`, Fig. 3 `\label{fig:unet-arch}`) of Dimola, Franco, and Zunino
-(`arXiv:2505.08491v1`):
+Section 4.2 (Fig. 3) of Dimola, Franco, and Zunino (`arXiv:2505.08491v1`):
 
 1. **Multi-channel $d$-D lattice and finite-grid convolution (`convLattice`, `convGrid`,
    `convGridCLM`)**:
@@ -53,7 +52,7 @@ Section 4.2 (`\label{sec:unet}`, Fig. 3 `\label{fig:unet-arch}`) of Dimola, Fran
 ## Source correspondence
 
 - `preprint.tex` (`arXiv:2505.08491v1`):
-  - Section 4.2 (`\label{sec:unet}`, pp. 13–14): `convLattice`, `convLattice_translate`,
+  - Section 4.2 (pp. 13–14): `convLattice`, `convLattice_translate`,
     `GridTensor`, `extendZero`, `restrictGrid`, `convGrid`, `convGridCLM`, `channelStack`,
     `continuous_channelStack`, `MultiLevelUNet`, `MultiLevelUNet.eval`, `MultiLevelUNet.encode`,
     `MultiLevelUNet.continuous_eval`, `MultiLevelUNet.ofConvGrid`, `MultiLevelUNet.toEuclidPrecond`,
@@ -65,7 +64,7 @@ public section
 
 namespace Papers.arxiv_2505_08491
 
-/-! ### 1. Multi-Channel $d$-D Lattice and Grid Convolution (`\label{sec:unet}`) -/
+/-! ### 1. Multi-Channel $d$-D Lattice and Grid Convolution (Section 4.2) -/
 
 section MultiChannelConvolution
 
@@ -308,7 +307,7 @@ def convGridCLM {d cIn cOut : ℕ} (S : Finset (Fin d → ℤ))
 
 end MultiChannelConvolution
 
-/-! ### 2. Recursive Multi-Level U-Net and Hypothesis Space (`\label{sec:unet}`) -/
+/-! ### 2. Recursive Multi-Level U-Net and Hypothesis Space (Section 4.2) -/
 
 section MultiLevelUNetTheory
 
@@ -378,7 +377,7 @@ def HasContinuousLayers {M : ℕ → Type u} [∀ j, TopologicalSpace (M j)]
     {cEnc cOut : ℕ → ℕ} (U : MultiLevelUNet M cEnc cOut) : Prop :=
   Continuous U.phi0 ∧ Continuous U.psi0 ∧
     (∀ j : ℕ, Continuous (U.phiSucc j)) ∧ (∀ j : ℕ, Continuous (U.psiSucc j))
-@[simp, grind =] theorem hasContinuousLayers_iff {M : ℕ → Type u} [∀ j, TopologicalSpace (M j)]
+@[grind =] theorem hasContinuousLayers_iff {M : ℕ → Type u} [∀ j, TopologicalSpace (M j)]
     {cEnc cOut : ℕ → ℕ} {U : MultiLevelUNet M cEnc cOut} :
     U.HasContinuousLayers ↔
       Continuous U.phi0 ∧ Continuous U.psi0 ∧

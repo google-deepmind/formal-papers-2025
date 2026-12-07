@@ -1,5 +1,7 @@
 # Generalized Jordan Derivations of Unital Algebras (`arXiv:2501.19078`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete Lean 4 formalization of Dominik Benkovič and Mateja Grašič, *Generalized Jordan derivations of unital algebras* (`arXiv:2501.19078`), covering all definitions, lemmas, propositions, theorems, corollaries, remarks, and counterexamples across Sections 1–4.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Complete Lean 4 formalization of Dominik Benkovič and Mateja Grašič, *General
 - **Title**: *Generalized Jordan derivations of unital algebras*
 - **Author(s)**: Dominik Benkovič, Mateja Grašič
 - **Copyright**: Copyright © 2025 Dominik Benkovič, Mateja Grašič (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.19078 (`arXiv:2501.19078`); arXiv math.RA (2025)
+- **Source**: https://arxiv.org/abs/2501.19078 (`arXiv:2501.19078v1`); arXiv math.RA (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

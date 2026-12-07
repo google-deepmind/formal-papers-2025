@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Taizo Sadahiro, "A quotient-lifting
    approach to the Hamiltonicity of the cylindrical 5-puzzle graph", arXiv:2507.03926,
-   https://arxiv.org/abs/2507.03926v1. Original paper copyright (c) 2025 the author(s), licensed
+   https://arxiv.org/abs/2507.03926v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -21,7 +21,7 @@ import Mathlib.Data.Fintype.Prod
 
 This module formalizes the general quotient-lifting framework on $K \backslash \mathrm{Cay}(H, S)$
 from Section 5 and Remark 1 of Taizo Sadahiro's *"A quotient-lifting approach to the Hamiltonicity
-of the cylindrical 5-puzzle graph"* (`arXiv:2507.03926v1`,
+of the cylindrical 5-puzzle graph"* (`arXiv:2507.03926v3`,
 `hamiltonrevise.tex`, lines 595–630, 654–656, 700–703):
 
 1. **Left-quotient Cayley graphs and covering projection (`hamiltonrevise.tex` lines 602–630)**:

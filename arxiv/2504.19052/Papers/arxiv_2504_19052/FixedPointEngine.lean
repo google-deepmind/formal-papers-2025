@@ -52,14 +52,13 @@ numbers* (`arXiv:2504.19052v1`).
 
 ## Source correspondence
 
-Supports Section 2.3 (`\label{sec2.3}`, `\label{lem2.6p}`) and Section 4 (`\label{Sec4}`,
-`\label{eq4.1p}`, `\label{eq4.2p}`, `\label{eq4.3p}`) of `arXiv:2504.19052v1`:
+Supports Section 2.3 (Lemma 2.2) and Section 4 (equations (4.2)–(4.4)) of `arXiv:2504.19052v1`:
 - Certified binary fixed-point power and logarithm primitives for $\alpha(k)$ and Machin-type prime
-  logarithm enclosures (`\label{Sec4}`): `powFixedLo`, `powFixedHi`, `powFixedLo_le`,
+  logarithm enclosures (Section 4): `powFixedLo`, `powFixedHi`, `powFixedLo_le`,
   `le_powFixedHi`, `le_powFixedHi_of_lt_two_pow`, `atanhNatLo`, `atanhNatHi`,
   `atanhNatLo_le`, `le_atanhNatHi`.
-- Certified inhomogeneous simultaneous-approximation lower bounds (`\label{lem2.6p}`,
-  `\label{eq4.1p}`, `\label{eq4.2p}`, `\label{eq4.3p}`): `checkInhomogCert`,
+- Certified inhomogeneous simultaneous-approximation lower bounds (Lemma 2.2,
+  equations (4.2)–(4.4)): `checkInhomogCert`,
   `le_abs_inhomog_of_checkInhomogCert`.
 
 ## Formalization notes
@@ -67,7 +66,7 @@ Supports Section 2.3 (`\label{sec2.3}`, `\label{lem2.6p}`) and Section 4 (`\labe
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2504_19052
 
@@ -106,7 +105,7 @@ theorem nat_div_eq (a b : ℕ) : Nat.div a b = a / b := rfl
 theorem nat_pow_eq (a b : ℕ) : Nat.pow a b = a ^ b := rfl
 
 /-- Exact power of two `2 ^ sh` computed via `Nat.shiftLeft 1 sh`. -/
-def twoPowNat (sh : ℕ) : ℕ := Nat.shiftLeft 1 sh
+@[expose] def twoPowNat (sh : ℕ) : ℕ := Nat.shiftLeft 1 sh
 
 /-- Definitional formula for `twoPowNat`. -/
 theorem twoPowNat_def (sh : ℕ) : twoPowNat sh = Nat.shiftLeft 1 sh := rfl
@@ -116,7 +115,7 @@ theorem twoPowNat_eq_pow (sh : ℕ) : twoPowNat sh = 2 ^ sh := by
   rw [twoPowNat_def, nat_shiftLeft_eq, one_mul]
 
 /-- Assemble a natural number from big-endian 64-bit limbs. -/
-def natOfWords : List ℕ → ℕ :=
+@[expose] def natOfWords : List ℕ → ℕ :=
   List.foldl (fun acc w ↦ Nat.add (Nat.shiftLeft acc 64) w) 0
 
 /-- Definitional formula for `natOfWords`. -/
@@ -125,18 +124,18 @@ theorem natOfWords_def :
   rfl
 
 /-- Fixed-point squaring lower bound `⌊x^2 / 2^sh⌋`. -/
-def sqShLo (sh x : ℕ) : ℕ := Nat.shiftRight (Nat.pow x 2) sh
+@[expose] def sqShLo (sh x : ℕ) : ℕ := Nat.shiftRight (Nat.pow x 2) sh
 
 /-- Fixed-point squaring upper bound `⌊x^2 / 2^sh⌋ + 1`. -/
-def sqShHi (sh x : ℕ) : ℕ := Nat.add (Nat.shiftRight (Nat.pow x 2) sh) 1
+@[expose] def sqShHi (sh x : ℕ) : ℕ := Nat.add (Nat.shiftRight (Nat.pow x 2) sh) 1
 
 /-- Iterated fixed-point squaring lower bound (`w^(2^d)`). -/
-def sqIterLo (sh : ℕ) : ℕ → ℕ → ℕ
+@[expose] def sqIterLo (sh : ℕ) : ℕ → ℕ → ℕ
   | 0, w => w
   | Nat.succ d, w => sqIterLo sh d (sqShLo sh w)
 
 /-- Iterated fixed-point squaring upper bound (`w^(2^d)`). -/
-def sqIterHi (sh : ℕ) : ℕ → ℕ → ℕ
+@[expose] def sqIterHi (sh : ℕ) : ℕ → ℕ → ℕ
   | 0, w => w
   | Nat.succ d, w => sqIterHi sh d (sqShHi sh w)
 
@@ -206,7 +205,7 @@ theorem le_sqIterHi (sh d w : ℕ) {r : ℝ} (hr : 0 ≤ r) (hw : r ≤ (w : ℝ
       ((pow_le_pow_left₀ hr hw 2).trans (le_sqShHi_cast sh w).le)
 
 /-- Fixed-point power lower bound `(xLo / 2^sh)^e * 2^sh`. -/
-def powFixedLo (sh : ℕ) : ℕ → ℕ → ℕ → ℕ
+@[expose] def powFixedLo (sh : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => 0
   | Nat.succ fuel, e, xLo =>
     if Nat.beq e 0 then Nat.shiftLeft 1 sh
@@ -232,7 +231,7 @@ theorem powFixedLo_def (sh fuel e xLo : ℕ) :
   cases fuel <;> rfl
 
 /-- Fixed-point power upper bound `(xHi / 2^sh)^e * 2^sh`. -/
-def powFixedHi (sh : ℕ) : ℕ → ℕ → ℕ → ℕ
+@[expose] def powFixedHi (sh : ℕ) : ℕ → ℕ → ℕ → ℕ
   | 0, _, _ => Nat.shiftLeft 1 sh
   | Nat.succ fuel, e, xHi =>
     if Nat.beq e 0 then Nat.shiftLeft 1 sh
@@ -400,7 +399,7 @@ theorem le_powFixedHi_of_lt_two_pow (sh fuel e xHi : ℕ) {r : ℝ} (hr : 0 ≤ 
 /-! ### Dyadic `atanh` Series Engine and `Complex.LogBounds` Certification -/
 
 /-- Partial sum lower bound `2^sh * ∑_{j=0}^{2^d - 1} w^j / (2(a + j) + 1)`. -/
-def atanhSumLo (sh wLo : ℕ) : ℕ → ℕ → ℕ
+@[expose] def atanhSumLo (sh wLo : ℕ) : ℕ → ℕ → ℕ
   | 0, a => Nat.div (Nat.shiftLeft 1 sh) (Nat.add (Nat.mul 2 a) 1)
   | Nat.succ d, a =>
     Nat.add (atanhSumLo sh wLo d a)
@@ -420,7 +419,7 @@ theorem atanhSumLo_def (sh wLo d a : ℕ) :
   cases d <;> rfl
 
 /-- Partial sum upper bound for `2^sh * ∑_{j=0}^{2^d - 1} w^j / (2(a + j) + 1)`. -/
-def atanhSumHi (sh wHi : ℕ) : ℕ → ℕ → ℕ
+@[expose] def atanhSumHi (sh wHi : ℕ) : ℕ → ℕ → ℕ
   | 0, a => Nat.add (Nat.div (Nat.shiftLeft 1 sh) (Nat.add (Nat.mul 2 a) 1)) 1
   | Nat.succ d, a =>
     Nat.add (atanhSumHi sh wHi d a)
@@ -440,7 +439,7 @@ theorem atanhSumHi_def (sh wHi d a : ℕ) :
   cases d <;> rfl
 
 /-- Certified lower bound for `2^sh * atanh(u)` given `uLo / 2^sh ≤ u ≤ uHi / 2^sh < 1`. -/
-def atanhNatLo (sh depth uLo uHi : ℕ) : ℕ :=
+@[expose] def atanhNatLo (sh depth uLo uHi : ℕ) : ℕ :=
   let one := Nat.shiftLeft 1 sh
   if Nat.ble one uHi then 0
   else
@@ -452,7 +451,7 @@ def atanhNatLo (sh depth uLo uHi : ℕ) : ℕ :=
     Nat.sub mainLo rem
 
 /-- Certified upper bound for `2^sh * atanh(u)` given `u ≤ uHi / 2^sh < 1`. -/
-def atanhNatHi (sh depth uHi : ℕ) : ℕ :=
+@[expose] def atanhNatHi (sh depth uHi : ℕ) : ℕ :=
   let one := Nat.shiftLeft 1 sh
   if Nat.ble one uHi then 0
   else
@@ -830,7 +829,7 @@ theorem le_atanhNatHi (sh depth uHi : ℕ) {u : ℝ} (hu0 : 0 ≤ u)
 $|a x_2 + b x_3 + c x_5 + d x_7 - m_5 x_{\mathrm{5th}} + x_{\mathrm{inhom}}| \ge
 c_3 / 2^{\mathrm{twoPowExp}}$ via a dyadic multiplier $q / 2^{\mathrm{qSh}}$ when
 $a + b + c + d \le 2^{\mathrm{abcdBits}}$ and $m_5 \le 2^{\mathrm{coef5Bits}}$. -/
-def checkInhomogCert (sh qSh abcdBits coef5Bits c3Num twoPowExp
+@[expose] def checkInhomogCert (sh qSh abcdBits coef5Bits c3Num twoPowExp
     l2Lo l2Hi l3Lo l3Hi l5Lo l5Hi l7Lo l7Hi l5thLo l5thHi linhomLo linhomHi q : ℕ) : Bool :=
   if Nat.beq q 0 then false
   else

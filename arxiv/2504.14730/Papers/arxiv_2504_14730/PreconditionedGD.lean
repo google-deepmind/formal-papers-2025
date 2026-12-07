@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Atefeh Gilani, Juan Felipe Gomez, Shahab
    Asoodeh, Flavio P. Calmon, Oliver Kosut, Lalitha Sankar, "Optimizing Noise Distributions for
-   Differential Privacy", arXiv:2504.14730 (v1), https://arxiv.org/abs/2504.14730. Original
+   Differential Privacy", arXiv:2504.14730 (v2), https://arxiv.org/abs/2504.14730. Original
    paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ This module formalizes the projected gradient operator, positivity step-size upp
 $\mu^{\mathrm{ub}}$, dyadic backtracking line search, and $K$-iteration invariants of Algorithm 3
 (`alg:one-step-GD`) in Section 4, together with the end-to-end optimal noise algorithm
 pipeline of Algorithm 1 (`alg:optimal_noise`) in Section 1 of Gilani et al.
-(`arXiv:2504.14730v1`).
+(`arXiv:2504.14730v2`).
 
 ## Main declarations
 
@@ -42,7 +42,7 @@ pipeline of Algorithm 1 (`alg:optimal_noise`) in Section 1 of Gilani et al.
 
 ## Source correspondence
 
-From `main.tex` (`arXiv:2504.14730v1`):
+From `main.tex` (`arXiv:2504.14730v2`):
 - Algorithm 1 (`alg:optimal_noise`, `main.tex:159-178, 684`): `algOptimalNoise`,
   `algOptimalNoise_invariants`, `algOptimalNoise_continuous_dp`, `algOptimalNoise_discrete_dp`.
 - Projected gradient, $\mu^{\mathrm{ub}}$, and Algorithm 3 (`alg:one-step-GD`,

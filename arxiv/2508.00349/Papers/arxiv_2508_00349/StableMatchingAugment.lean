@@ -24,7 +24,7 @@ Formalizes the popularity-to-optimization equivalence and the direct combinatori
 the graph-structural characterization from maximum-weight optimality for the Stable Matching
 problem with Incomplete lists (SMI) in Yuga Kanaya and Kenjiro Takazawa, *On the Equivalence of
 the Graph-Structural and Optimization-Based Characterizations of Popular Matchings*
-(`arXiv:2508.00349v1`), under standard Lean axioms.
+(`arXiv:2508.00349v2`), under standard Lean axioms.
 
 ## Main declarations
 

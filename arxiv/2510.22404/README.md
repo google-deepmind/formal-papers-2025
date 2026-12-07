@@ -1,5 +1,7 @@
 # Efficient $k$-mer Dataset Compression Using Eulerian Covers of de Bruijn Graphs and BWT
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 - **Authors**: H. Z. Q. Chen, S. Kitaev, X. Lang, A. Pyatkin, R. Tang
 - **Source**: `arXiv:2510.22404v1` (`arXiv:2510.22404v1`, compiled LaTeX source `compression-final.tex`)
 - **Entry module**: [`Papers/arxiv_2510_22404.lean`](Papers/arxiv_2510_22404/) (`namespace Papers.arxiv_2510_22404`)

@@ -1,5 +1,7 @@
 # Non-Convex Global Optimization as an Optimal Stabilization Problem: Convergence Rates (`arXiv:2511.11122`)
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yuyang Huang, Dante Kalise, and Hicham Kouhkouh, *Non-Convex Global Optimization as an Optimal Stabilization Problem: Convergence Rates* (`arXiv:2511.11122`, dated 2026-03-29), compiled under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) with zero `sorry`s and all project declarations placed strictly inside `namespace Papers.arxiv_2511_11122`.
 
 ## Source & Attribution
@@ -7,7 +9,7 @@ Lean 4 formalization of Yuyang Huang, Dante Kalise, and Hicham Kouhkouh, *Non-Co
 - **Title**: *Non-Convex Global Optimization as an Optimal Stabilization Problem: Convergence Rates*
 - **Author(s)**: Yuyang Huang, Dante Kalise, Hicham Kouhkouh
 - **Copyright**: Copyright © 2026 Yuyang Huang, Dante Kalise, Hicham Kouhkouh (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2511.11122 (`arXiv:2511.11122`); arXiv math.OC (2025; revised 2026)
+- **Source**: https://arxiv.org/abs/2511.11122 (`arXiv:2511.11122v2`); arXiv math.OC (2025; revised 2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md`/`formalization.yaml` files are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

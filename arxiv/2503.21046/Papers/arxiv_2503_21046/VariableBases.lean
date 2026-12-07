@@ -10,6 +10,7 @@ module
 -/
 
 public import Papers.arxiv_2503_21046.TowersAndProjections
+import Mathlib.Analysis.PSeries
 
 /-!
 # Variable Alpert Bases: Completeness and $L^2(\mu)$ Expansion (`arXiv:2503.21046`, Section 5)
@@ -612,10 +613,9 @@ theorem isHilbertSum_variableAlpert {n : ℕ} (μ : Measure (Fin n → ℝ)) [Is
       u.2 v v.2
   · rw [iSup_variableAlpert_topologicalClosure_eq_top μ hD hU]
 
-/-- Theorem 3 $L^2(\mu)$ Unconditional Orthogonal Series Expansion
-(`\label{thm:variable-alpert-bases}`, `main.tex` lines 331–332): every $f \in L^2(\mu)$ is the
-unconditionally convergent $L^2(\mu)$-sum of its projections onto the variable Alpert subspaces.
--/
+/-- Theorem 3 $L^2(\mu)$ Unconditional Orthogonal Series Expansion (`main.tex` lines 331–332):
+every $f \in L^2(\mu)$ is the unconditionally convergent $L^2(\mu)$-sum of its projections onto
+the variable Alpert subspaces. -/
 theorem variable_alpert_hasSum_L2 {n : ℕ} (μ : Measure (Fin n → ℝ)) [IsLocallyFiniteMeasure μ] {D
     : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {U : Set (Fin n → ℝ) → Set ((Fin n → ℝ) → ℝ)}
     (hU : IsVariableAlpertFamily μ D U) (f : Lp ℝ 2 μ) : HasSum (fun i : VariableAlpertIndex D =>
@@ -640,8 +640,8 @@ theorem variable_alpert_hasSum_L2 {n : ℕ} (μ : Measure (Fin n → ℝ)) [IsLo
     rw [hite] at hmap; exact hmap.unique (hasSum_ite_eq i (w i : Lp ℝ 2 μ))
   rwa [hterm]
 
-/-- Three-sum $L^2(\mu)$ decomposition of Theorem 3 (`\label{thm:variable-alpert-bases}`,
-`main.tex` line 331): $$f = \sum_{Q \in D} \triangle^\mu_{Q, U_Q, U_Q} f + \sum_{Q \in D}
+/-- Three-sum $L^2(\mu)$ decomposition of Theorem 3 (`main.tex` line 331):
+$$f = \sum_{Q \in D} \triangle^\mu_{Q, U_Q, U_Q} f + \sum_{Q \in D}
 (\mathbb{E}^\mu_{Q, U_Q} - \mathbb{E}^\mu_{Q, U_{P(Q)}}) f + \sum_{T \in \tau(D)}
 \mathbb{E}^\mu_{T, U_T} f.$$ -/
 theorem variable_alpert_tsum_decomposition {n : ℕ} (μ : Measure (Fin n → ℝ))
@@ -668,8 +668,12 @@ theorem variable_alpert_tsum_decomposition {n : ℕ} (μ : Measure (Fin n → �
     _ = _ := by rw [add_assoc]; rfl
 
 /-- Simultaneous $L^2(\mu)$ and pointwise $\mu$-almost everywhere convergence of the variable
-Alpert series expansion along an exhausting sequence of finite index sets (`main.tex` lines
-331–332). -/
+Alpert series expansion along an $f$-dependent exhausting sequence of finite index sets
+(`main.tex` lines 331–332). Because `main.tex` leaves the summation order unspecified and
+unconditional $\mu$-a.e. convergence fails in general (see
+`erratum_line332_unconditional_ae_counterexample`), passing to an $f$-dependent subsequence via
+`exists_seq_tendsto_ae` captures the sharp $\mu$-a.e. conclusion derivable from $L^2(\mu)$
+convergence. -/
 theorem variable_alpert_exists_exhaustion_tendsto_L2_and_ae {n : ℕ} (μ : Measure (Fin n → ℝ))
     [IsLocallyFiniteMeasure μ] {D : Set (Set (Fin n → ℝ))} (hD : IsDyadicGrid D) {U : Set (Fin n →
     ℝ) → Set ((Fin n → ℝ) → ℝ)} (hU : IsVariableAlpertFamily μ D U) (f : Lp ℝ 2 μ) : ∃ F : ℕ →
@@ -778,7 +782,7 @@ theorem variable_alpert_exists_three_exhaustion_tendsto_L2_and_ae {n : ℕ}
   · filter_upwards [hF_ae] with x hx
     simpa only [hsum_eq] using hx
 
-/-- Theorem 3 (`\label{thm:variable-alpert-bases}`, `main.tex` lines 321–336):
+/-- Theorem 3 (`main.tex` lines 321–336):
 For a locally finite Borel measure $\mu$, a dyadic grid $D$ on $\mathbb{R}^n$, and a nested
 family $\{U_Q\}_{Q \in D}$ of finite subsets of $L^2_{\mathrm{loc}}(\mu)$ containing $1$, the
 projections $\{\triangle^\mu_{Q, U_Q, U_Q}\}_{Q \in D}$,
@@ -1043,7 +1047,7 @@ private theorem one_mem_monomialFunctions (n : ℕ) {k : ℕ} (hk : 1 ≤ k) : (
   refine mem_monomialFunctions_iff.mpr ⟨0, mem_monomialExponents.mpr (by simp; omega), ?_⟩
   ext x; simp
 
-/-- Joint non-vacuity witness for Theorem 3 (`\label{thm:variable-alpert-bases}`): on
+/-- Joint non-vacuity witness for Theorem 3 (`main.tex` lines 321–336): on
 $\mathbb{R}^n$ ($n \ge 1$) equipped with the standard dyadic grid `standardDyadicGrid n` and
 Lebesgue measure `volume`, `variableAlpertWitnessFamily n` satisfies all hypotheses of Theorem 3,
 genuinely varies across scales ($U_{Q_{\mathrm{coarse}}} \ne U_{Q_{\mathrm{fine}}}$), and yields a
@@ -1099,5 +1103,346 @@ theorem isVariableAlpertFamily_witness (n : ℕ) [NeZero n] : IsDyadicGrid (stan
   subst hβ0
   have heval := congrFun hfun (fun _ => (2 : ℝ))
   simp [α, MvPolynomial.eval_monomial] at heval
+
+/-! ## Counterexample for Unconditional $\mu$-a.e. Convergence (`main.tex` lines 331–332) -/
+
+private noncomputable def unitHaarLeft (k j : ℕ) : Set (Fin 1 → ℝ) :=
+  TauCeti.dyadicCube (-(k + 1 : ℤ)) (fun _ => 2 * (j : ℤ))
+
+private noncomputable def unitHaarRight (k j : ℕ) : Set (Fin 1 → ℝ) :=
+  TauCeti.dyadicCube (-(k + 1 : ℤ)) (fun _ => 2 * (j : ℤ) + 1)
+
+private noncomputable def unitHaarCube (k j : ℕ) : Set (Fin 1 → ℝ) :=
+  TauCeti.dyadicCube (-(k : ℤ)) (fun _ => (j : ℤ))
+
+private lemma unitHaar_mem_grid (k j : ℕ) :
+    unitHaarLeft k j ∈ standardDyadicGrid 1 ∧ unitHaarRight k j ∈ standardDyadicGrid 1 ∧
+      unitHaarCube k j ∈ standardDyadicGrid 1 :=
+  ⟨mem_standardDyadicGrid_iff.mpr ⟨_, _, rfl⟩, mem_standardDyadicGrid_iff.mpr ⟨_, _, rfl⟩,
+    mem_standardDyadicGrid_iff.mpr ⟨_, _, rfl⟩⟩
+
+private lemma unitHaar_pow_two (k : ℕ) :
+    (2 : ℝ) ^ (-(k : ℤ)) = 2 * (2 : ℝ) ^ (-(k + 1 : ℤ)) := by
+  rw [show (-(k : ℤ)) = -(k + 1 : ℤ) + 1 by omega, zpow_add₀ (by norm_num), zpow_one, mul_comm]
+
+private lemma unitHaar_children_spec (k j : ℕ) :
+    unitHaarLeft k j ∈ children (standardDyadicGrid 1) (unitHaarCube k j) ∧
+      unitHaarRight k j ∈ children (standardDyadicGrid 1) (unitHaarCube k j) ∧
+      Disjoint (unitHaarLeft k j) (unitHaarRight k j) ∧
+      unitHaarCube k j = unitHaarLeft k j ∪ unitHaarRight k j := by
+  have hp := unitHaar_pow_two k
+  have hpos : (0 : ℝ) < (2 : ℝ) ^ (-(k + 1 : ℤ)) := by positivity
+  have hLsub : unitHaarLeft k j ⊆ unitHaarCube k j := fun x hx => by
+    simp only [unitHaarLeft, unitHaarCube, dyadicCube_eq_cube, mem_cube_iff] at hx ⊢
+    intro i; have hxi := hx i; rw [hp]; push_cast at hxi ⊢; constructor <;> linarith
+  have hRsub : unitHaarRight k j ⊆ unitHaarCube k j := fun x hx => by
+    simp only [unitHaarRight, unitHaarCube, dyadicCube_eq_cube, mem_cube_iff] at hx ⊢
+    intro i; have hxi := hx i; rw [hp]; push_cast at hxi ⊢; constructor <;> linarith
+  have hside : (2 : ℝ) ^ (-(k + 1 : ℤ)) = (2 : ℝ) ^ (-(k : ℤ)) / 2 := by linarith
+  rw [mem_children_iff, mem_children_iff]
+  refine ⟨⟨(unitHaar_mem_grid k j).1, hLsub, ?_⟩, ⟨(unitHaar_mem_grid k j).2.1, hRsub, ?_⟩,
+      ?_, ?_⟩
+  · simp only [unitHaarLeft, unitHaarCube, dyadicCube_eq_cube]
+    rw [sideLength_cube _ (by positivity), sideLength_cube _ (by positivity)]
+    exact hside
+  · simp only [unitHaarRight, unitHaarCube, dyadicCube_eq_cube]
+    rw [sideLength_cube _ (by positivity), sideLength_cube _ (by positivity)]
+    exact hside
+  · rw [Set.disjoint_left]; intro x hxL hxR
+    simp only [unitHaarLeft, unitHaarRight, dyadicCube_eq_cube, mem_cube_iff] at hxL hxR
+    have hL := hxL 0; have hR := hxR 0; push_cast at hL hR; linarith
+  · refine Subset.antisymm ?_ (Set.union_subset hLsub hRsub)
+    intro x hx
+    simp only [unitHaarCube, unitHaarLeft, unitHaarRight, dyadicCube_eq_cube, Set.mem_union,
+      mem_cube_iff] at hx ⊢
+    have hx0 := hx 0
+    by_cases hmid : x 0 < ((2 * (j : ℝ) + 1) * (2 : ℝ) ^ (-(k + 1 : ℤ)))
+    · left; intro i; fin_cases i; push_cast at hx0 ⊢
+      have hj2 : (j : ℝ) * (2 : ℝ) ^ (-(k : ℤ)) =
+          2 * (j : ℝ) * (2 : ℝ) ^ (-(k + 1 : ℤ)) := by rw [hp]; ring
+      constructor <;> linarith
+    · right; intro i; fin_cases i; push_cast at hx0 ⊢
+      have hj2 : (j : ℝ) * (2 : ℝ) ^ (-(k : ℤ)) =
+          2 * (j : ℝ) * (2 : ℝ) ^ (-(k + 1 : ℤ)) := by rw [hp]; ring
+      have hmid' : (2 * (j : ℝ) + 1) * (2 : ℝ) ^ (-(k + 1 : ℤ)) + (2 : ℝ) ^ (-(k + 1 : ℤ)) =
+          2 * (j : ℝ) * (2 : ℝ) ^ (-(k + 1 : ℤ)) + 2 * (2 : ℝ) ^ (-(k + 1 : ℤ)) := by ring
+      constructor <;> linarith
+
+private noncomputable def unitHaarVec (k j : ℕ) : Lp ℝ 2 (volume : Measure (Fin 1 → ℝ)) :=
+  restrictToLp volume (unitHaarLeft k j) 1 - restrictToLp volume (unitHaarRight k j) 1
+
+private lemma inner_restrictToLp_unitCube (a : Fin 1 → ℝ) {l : ℝ} (hl : 0 < l) :
+    ‖restrictToLp (volume : Measure (Fin 1 → ℝ)) (cube a l) 1‖ ^ 2 = l := by
+  have h1 := (memL2Loc_one (volume : Measure (Fin 1 → ℝ))).memLp_indicator_cube (isCube_cube a hl)
+  rw [← real_inner_self_eq_norm_sq, inner_restrictToLp _ (measurableSet_cube a l) h1,
+    ← integral_indicator (measurableSet_cube a l)]
+  simp only [Pi.one_apply, mul_one]
+  have hae : (cube a l).indicator
+      (fun x => (restrictToLp (volume : Measure (Fin 1 → ℝ)) (cube a l) 1) x) =ᵐ[volume]
+      (cube a l).indicator 1 := by
+    filter_upwards [coeFn_restrictToLp h1] with x hx
+    by_cases hxc : x ∈ cube a l <;> simp [hxc, hx]
+  rw [integral_congr_ae hae, integral_indicator (measurableSet_cube a l)]
+  simp only [Pi.one_apply]
+  rw [setIntegral_const, Measure.real, volume_cube a hl.le,
+    ENNReal.toReal_ofReal (pow_nonneg hl.le 1), pow_one, smul_eq_mul, mul_one]
+
+private lemma unitHaarVec_mem (k j : ℕ) :
+    unitHaarVec k j ∈ alpertSpace (volume : Measure (Fin 1 → ℝ)) (standardDyadicGrid 1)
+      (unitHaarCube k j) {(1 : (Fin 1 → ℝ) → ℝ)} {(1 : (Fin 1 → ℝ) → ℝ)} := by
+  have hD := isDyadicGrid_standardDyadicGrid 1
+  have hQcube := hD.isCube _ (unitHaar_mem_grid k j).2.2
+  have hspec := unitHaar_children_spec k j
+  rw [mem_alpertSpace_iff_inner]
+  refine ⟨Submodule.sub_mem _ ?_ ?_, fun q hq => ?_⟩
+  · rw [alpertAmbientSpace_def]
+    exact le_iSup₂ (f := fun Q' _ => componentSpace (volume : Measure (Fin 1 → ℝ)) Q' {1})
+      (unitHaarLeft k j) hspec.1 (restrictToLp_mem_componentSpace (Set.mem_singleton _))
+  · rw [alpertAmbientSpace_def]
+    exact le_iSup₂ (f := fun Q' _ => componentSpace (volume : Measure (Fin 1 → ℝ)) Q' {1})
+      (unitHaarRight k j) hspec.2.1 (restrictToLp_mem_componentSpace (Set.mem_singleton _))
+  · rw [Set.mem_singleton_iff] at hq; subst hq
+    have h1Q := (memL2Loc_one (volume : Measure (Fin 1 → ℝ))).memLp_indicator_cube hQcube
+    have hinner_child : ∀ C ∈ children (standardDyadicGrid 1) (unitHaarCube k j),
+        inner ℝ (restrictToLp (volume : Measure (Fin 1 → ℝ)) C 1)
+          (restrictToLp (volume : Measure (Fin 1 → ℝ)) (unitHaarCube k j) 1) =
+          (2 : ℝ) ^ (-(k + 1 : ℤ)) := by
+      intro C hC
+      have hC' := mem_children_iff.mp hC
+      have hCcube := hD.isCube _ hC'.1
+      have h1C := (memL2Loc_one (volume : Measure (Fin 1 → ℝ))).memLp_indicator_cube hCcube
+      rw [inner_restrictToLp _ hQcube.measurableSet h1Q, ← integral_indicator hQcube.measurableSet]
+      simp only [Pi.one_apply, mul_one]
+      have hae : (unitHaarCube k j).indicator
+          (fun x => (restrictToLp (volume : Measure (Fin 1 → ℝ)) C 1) x) =ᵐ[volume]
+          C.indicator 1 := by
+        filter_upwards [coeFn_restrictToLp h1C] with x hx
+        by_cases hxC : x ∈ C
+        · simp [hxC, hC'.2.1 hxC, hx]
+        · by_cases hxQ : x ∈ unitHaarCube k j <;> simp [hxC, hxQ, hx]
+      rw [integral_congr_ae hae, integral_indicator hCcube.measurableSet]
+      simp only [Pi.one_apply]
+      rw [setIntegral_const, smul_eq_mul, mul_one, Measure.real]
+      rcases isCube_iff.mp hCcube with ⟨a, l, hl, rfl⟩
+      have hlen : l = (2 : ℝ) ^ (-(k + 1 : ℤ)) := by
+        have hlen' := hC'.2.2
+        rw [sideLength_cube a hl] at hlen'
+        simp only [unitHaarCube, dyadicCube_eq_cube] at hlen'
+        rw [sideLength_cube _ (by positivity)] at hlen'
+        linarith [unitHaar_pow_two k]
+      rw [volume_cube a hl.le, ENNReal.toReal_ofReal (pow_nonneg hl.le 1), pow_one, hlen]
+    dsimp only [unitHaarVec]
+    rw [inner_sub_left, hinner_child _ hspec.1, hinner_child _ hspec.2.1, sub_self]
+
+private lemma norm_sq_unitHaarVec (k j : ℕ) :
+    ‖unitHaarVec k j‖ ^ 2 = (2 : ℝ) ^ (-(k : ℤ)) := by
+  have horth : inner ℝ (restrictToLp (volume : Measure (Fin 1 → ℝ)) (unitHaarLeft k j) 1)
+      (restrictToLp (volume : Measure (Fin 1 → ℝ)) (unitHaarRight k j) 1) = 0 :=
+    (Submodule.isOrtho_iff_inner_eq.mp (L2Cube_isOrtho_of_disjoint
+      (unitHaar_children_spec k j).2.2.1)) _
+      (componentSpace_le_L2Cube (restrictToLp_mem_componentSpace (Set.mem_singleton _))) _
+      (componentSpace_le_L2Cube (restrictToLp_mem_componentSpace (Set.mem_singleton _)))
+  dsimp only [unitHaarVec]
+  rw [norm_sub_sq_real, horth, mul_zero, sub_zero]
+  simp only [unitHaarLeft, unitHaarRight, dyadicCube_eq_cube]
+  rw [inner_restrictToLp_unitCube _ (by positivity), inner_restrictToLp_unitCube _ (by positivity)]
+  linarith [unitHaar_pow_two k]
+
+private lemma unitHaarCube_injective :
+    Function.Injective (fun p : Σ k : ℕ, Fin (2 ^ k) => unitHaarCube p.1 p.2.1) := by
+  rintro ⟨k₁, j₁⟩ ⟨k₂, j₂⟩ heq
+  simp only [unitHaarCube, dyadicCube_eq_cube] at heq
+  obtain ⟨horigin, hlen⟩ := cube_origin_and_length_unique (by positivity) (by positivity) heq
+  have hk : k₁ = k₂ := by
+    have hinj := Real.strictMono_rpow_of_base_gt_one (by norm_num : (1 : ℝ) < 2) |>.injective
+    have h' : (-(k₁ : ℤ) : ℝ) = (-(k₂ : ℤ) : ℝ) := hinj (by simpa [Real.rpow_intCast] using hlen)
+    have h'' : (k₁ : ℤ) = k₂ := Int.cast_injective (by linarith : ((k₁ : ℤ) : ℝ) = ((k₂ : ℤ) : ℝ))
+    omega
+  subst hk
+  have hpos : (0 : ℝ) < (2 : ℝ) ^ (-(k₁ : ℤ)) := by positivity
+  have hjr : (j₁.1 : ℝ) = (j₂.1 : ℝ) :=
+    mul_right_cancel₀ hpos.ne' (by simpa using congrFun horigin 0)
+  exact Sigma.ext rfl (heq_of_eq (Fin.ext (Nat.cast_injective hjr)))
+
+/-- Counterexample showing that unconditional pointwise $\mu$-almost everywhere convergence of the
+Theorem 3 series (`main.tex` lines 331–332) fails in general, even on $\mathbb{R}^1$ with
+Lebesgue measure `volume`, `standardDyadicGrid 1`, and the constant family $U_Q = \{1\}$:
+there exists $f \in L^2(\mathrm{volume})$ whose Theorem 3 projection series fails to be summable
+(and hence fails to converge unconditionally via `HasSum`) at $\mathrm{volume}$-almost every
+$x \in [0, 1)$. -/
+theorem erratum_line332_unconditional_ae_counterexample :
+    ∃ (U : Set (Fin 1 → ℝ) → Set ((Fin 1 → ℝ) → ℝ)),
+      IsVariableAlpertFamily (volume : Measure (Fin 1 → ℝ)) (standardDyadicGrid 1) U ∧
+      ∃ f : Lp ℝ 2 (volume : Measure (Fin 1 → ℝ)),
+        ¬ (∀ᵐ x ∂(volume : Measure (Fin 1 → ℝ)),
+          Summable (fun i : VariableAlpertIndex (standardDyadicGrid 1) =>
+            (variableAlpertProj (volume : Measure (Fin 1 → ℝ)) (standardDyadicGrid 1) U i f) x)) ∧
+        ¬ (∀ᵐ x ∂(volume : Measure (Fin 1 → ℝ)),
+          HasSum (fun i : VariableAlpertIndex (standardDyadicGrid 1) =>
+            (variableAlpertProj (volume : Measure (Fin 1 → ℝ)) (standardDyadicGrid 1) U i f) x)
+            (f x)) := by
+  classical
+  let μ : Measure (Fin 1 → ℝ) := volume
+  let D : Set (Set (Fin 1 → ℝ)) := standardDyadicGrid 1
+  let U : Set (Fin 1 → ℝ) → Set ((Fin 1 → ℝ) → ℝ) := fun _ => {(1 : (Fin 1 → ℝ) → ℝ)}
+  have hD := isDyadicGrid_standardDyadicGrid 1
+  have hU : IsVariableAlpertFamily μ D U :=
+    ⟨fun _ _ => Set.finite_singleton _,
+      fun _ _ => Set.singleton_subset_iff.mpr (mem_l2Loc_iff.mpr (memL2Loc_one _)),
+      fun _ _ => Set.mem_singleton _, fun _ _ _ _ => Subset.rfl⟩
+  let emb : (Σ k : ℕ, Fin (2 ^ k)) ↪ VariableAlpertIndex D :=
+    ⟨fun p => Sum.inl ⟨unitHaarCube p.1 p.2.1, (unitHaar_mem_grid p.1 p.2.1).2.2⟩, fun p₁ p₂ h =>
+      unitHaarCube_injective (by injection h with h'; exact congrArg Subtype.val h')⟩
+  have hw_mem_emb : ∀ p : Σ k : ℕ, Fin (2 ^ k),
+      unitHaarVec p.1 p.2.1 ∈ variableAlpertSubspace μ D U (emb p) :=
+    fun p => unitHaarVec_mem p.1 p.2.1
+  let wFun : ∀ i : VariableAlpertIndex D, variableAlpertSubspace μ D U i := fun i =>
+    if h : ∃ p : Σ k : ℕ, Fin (2 ^ k), emb p = i then
+      ((h.choose.1 + 1 : ℝ)⁻¹) •
+        ⟨unitHaarVec h.choose.1 h.choose.2.1,
+          (congrArg (fun idx => unitHaarVec h.choose.1 h.choose.2.1 ∈
+            variableAlpertSubspace μ D U idx) h.choose_spec).mp (hw_mem_emb h.choose)⟩
+    else 0
+  have hwFun_emb : ∀ p : Σ k : ℕ, Fin (2 ^ k),
+      (wFun (emb p) : Lp ℝ 2 μ) = ((p.1 + 1 : ℝ)⁻¹) • unitHaarVec p.1 p.2.1 := fun p => by
+    have hex : ∃ q, emb q = emb p := ⟨p, rfl⟩
+    dsimp only [wFun]
+    rw [dite_eq_left_of_eq_true (eq_true hex), SetLike.val_smul]
+    change ((hex.choose.1 + 1 : ℝ)⁻¹) • unitHaarVec hex.choose.1 hex.choose.2.1 = _
+    have hch : hex.choose = p := emb.injective hex.choose_spec
+    rw [hch]
+  have hw_mem : Memℓp wFun 2 := by
+    rw [memℓp_gen_iff (by norm_num : (0 : ℝ) < (2 : ℝ≥0∞).toReal)]
+    simp only [ENNReal.toReal_ofNat]
+    have hsum_nat : Summable (fun k : ℕ => ((k + 1 : ℝ)⁻¹) ^ (2 : ℝ)) := by
+      have h2 := (Real.summable_nat_pow_inv (p := 2)).mpr (by norm_num)
+      refine ((summable_nat_add_iff (f := fun k : ℕ => ((k : ℝ) ^ 2)⁻¹) 1).mpr h2).congr
+        fun k => ?_
+      rw [Real.rpow_two, inv_pow]; norm_cast
+    have hsum_sigma : Summable (fun p : Σ k : ℕ, Fin (2 ^ k) => ‖wFun (emb p)‖ ^ (2 : ℝ)) := by
+      refine (summable_sigma_of_nonneg (fun _ => by positivity)).mpr
+        ⟨fun _ => (hasSum_fintype _).summable, ?_⟩
+      refine hsum_nat.congr fun k => ?_
+      have hterm : ∀ j : Fin (2 ^ k),
+          ‖wFun (emb ⟨k, j⟩)‖ ^ (2 : ℝ) = ((k + 1 : ℝ)⁻¹) ^ (2 : ℝ) * (2 : ℝ) ^ (-(k : ℤ)) :=
+        fun j => by
+          change ‖(wFun (emb ⟨k, j⟩) : Lp ℝ 2 μ)‖ ^ (2 : ℝ) = _
+          rw [hwFun_emb ⟨k, j⟩, norm_smul, Real.norm_of_nonneg (by positivity), Real.rpow_two,
+            mul_pow, Real.rpow_two, norm_sq_unitHaarVec k j]
+      simp_rw [hterm, tsum_fintype, Finset.sum_const, Finset.card_fin, nsmul_eq_mul]
+      have hpow : ((2 ^ k : ℕ) : ℝ) * (2 : ℝ) ^ (-(k : ℤ)) = 1 := by
+        push_cast
+        rw [← Real.rpow_natCast, ← Real.rpow_intCast, ← Real.rpow_add (by norm_num)]
+        simp
+      rw [mul_left_comm, hpow, mul_one]
+    refine (Function.Injective.summable_iff (f := fun i => ‖wFun i‖ ^ (2 : ℝ)) emb.injective
+      fun i hi => ?_).mp hsum_sigma
+    have hno : ¬∃ p, emb p = i := fun ⟨p, hp⟩ => hi ⟨p, hp⟩
+    dsimp only [wFun]
+    rw [dite_eq_right_of_eq_false (eq_false hno)]
+    simp
+  let w : lp (fun i : VariableAlpertIndex D => variableAlpertSubspace μ D U i) 2 := ⟨wFun, hw_mem⟩
+  let hH := isHilbertSum_variableAlpert μ hD hU
+  let f : Lp ℝ 2 μ := hH.linearIsometryEquiv.symm w
+  have hw_hasSum : HasSum (fun i : VariableAlpertIndex D => (w i : Lp ℝ 2 μ)) f :=
+    hH.hasSum_linearIsometryEquiv_symm w
+  have hproj : ∀ i : VariableAlpertIndex D, variableAlpertProj μ D U i f = (w i : Lp ℝ 2 μ) :=
+    fun i => by
+      have hmap := hw_hasSum.mapL (variableAlpertProj μ D U i)
+      have hite : (fun j => variableAlpertProj μ D U i (w j : Lp ℝ 2 μ)) =
+          fun j => if j = i then (w i : Lp ℝ 2 μ) else 0 := funext fun j => by
+        have := hasOrthogonalProjection_variableAlpertSubspace μ hD hU i
+        rw [variableAlpertProj_eq_orthoProj]
+        split_ifs with hji
+        · subst hji; exact orthoProj_eq_self_of_mem _ (w j).2
+        · rw [orthoProj_eq_zero_iff]
+          exact (Submodule.isOrtho_iff_le.mp (pairwise_orthogonal_variableAlpert μ hD hU hji))
+            (w j).2
+      rw [hite] at hmap; exact hmap.unique (hasSum_ite_eq i (w i : Lp ℝ 2 μ))
+  have hae_haar : ∀ᵐ x ∂μ, ∀ (k : ℕ) (j : Fin (2 ^ k)),
+      (variableAlpertProj μ D U (emb ⟨k, j⟩) f) x =
+        ((k + 1 : ℝ)⁻¹) * ((unitHaarLeft k j).indicator 1 x -
+          (unitHaarRight k j).indicator 1 x) := by
+    rw [ae_all_iff]; intro k; rw [ae_all_iff]; intro j
+    have heq_vec : variableAlpertProj μ D U (emb ⟨k, j⟩) f =
+        ((k + 1 : ℝ)⁻¹) • unitHaarVec k j := by
+      rw [hproj (emb ⟨k, j⟩)]; exact hwFun_emb ⟨k, j⟩
+    have h1L := (memL2Loc_one μ).memLp_indicator_cube (hD.isCube _ (unitHaar_mem_grid k j).1)
+    have h1R := (memL2Loc_one μ).memLp_indicator_cube (hD.isCube _ (unitHaar_mem_grid k j).2.1)
+    have hsub : ⇑(unitHaarVec k j) =ᵐ[μ]
+        fun x => (unitHaarLeft k j).indicator 1 x - (unitHaarRight k j).indicator 1 x := by
+      filter_upwards [Lp.coeFn_sub (restrictToLp μ (unitHaarLeft k j) 1)
+          (restrictToLp μ (unitHaarRight k j) 1),
+        coeFn_restrictToLp h1L, coeFn_restrictToLp h1R] with x hsub hxL hxR
+      dsimp only [unitHaarVec]; rw [hsub, Pi.sub_apply, hxL, hxR]
+    filter_upwards [Lp.coeFn_smul ((k + 1 : ℝ)⁻¹) (unitHaarVec k j), hsub] with x hsmul hxLR
+    rw [heq_vec, hsmul, Pi.smul_apply, smul_eq_mul, hxLR]
+  let Q₀ : Set (Fin 1 → ℝ) := TauCeti.dyadicCube (0 : ℤ) (0 : Fin 1 → ℤ)
+  have hQ₀_pos : μ Q₀ ≠ 0 := by
+    dsimp [μ, Q₀]; rw [dyadicCube_eq_cube, volume_cube _ (by norm_num)]; simp
+  have hnot_summable : ¬ (∀ᵐ x ∂μ, Summable (fun i : VariableAlpertIndex D =>
+      (variableAlpertProj μ D U i f) x)) := by
+    intro hsum_ae
+    have hboth := hae_haar.and hsum_ae
+    let good : Set (Fin 1 → ℝ) := {x | (∀ (k : ℕ) (j : Fin (2 ^ k)),
+        (variableAlpertProj μ D U (emb ⟨k, j⟩) f) x =
+          ((k + 1 : ℝ)⁻¹) * ((unitHaarLeft k j).indicator 1 x -
+            (unitHaarRight k j).indicator 1 x)) ∧
+        Summable (fun i : VariableAlpertIndex D => (variableAlpertProj μ D U i f) x)}
+    have hne : (Q₀ ∩ good).Nonempty := by
+      by_contra hempty; rw [Set.not_nonempty_iff_eq_empty] at hempty
+      have hsub : Q₀ ⊆ {x | x ∉ good} := fun x hxQ hxGood =>
+        (Set.eq_empty_iff_forall_notMem.mp hempty) x ⟨hxQ, hxGood⟩
+      exact hQ₀_pos (measure_mono_null hsub (ae_iff.mp hboth))
+    rcases hne with ⟨x, hxQ₀, hx_haar, hx_sum⟩
+    have hx_bounds : 0 ≤ x 0 ∧ x 0 < 1 := by
+      simp only [Q₀, dyadicCube_eq_cube, mem_cube_iff] at hxQ₀; simpa using hxQ₀ 0
+    have hj_lt : ∀ k : ℕ, Nat.floor (x 0 * (2 : ℝ) ^ k) < 2 ^ k := fun k => by
+      rw [Nat.floor_lt (mul_nonneg hx_bounds.1 (by positivity))]
+      calc x 0 * (2 : ℝ) ^ k < 1 * (2 : ℝ) ^ k :=
+            mul_lt_mul_of_pos_right hx_bounds.2 (by positivity)
+        _ = ((2 ^ k : ℕ) : ℝ) := by simp
+    let idx : ℕ → VariableAlpertIndex D := fun k =>
+      emb ⟨k, ⟨Nat.floor (x 0 * (2 : ℝ) ^ k), hj_lt k⟩⟩
+    have hidx_inj : Function.Injective idx := fun _ _ h => congrArg Sigma.fst (emb.injective h)
+    have hterm_abs : ∀ k : ℕ, |(variableAlpertProj μ D U (idx k) f) x| = (k + 1 : ℝ)⁻¹ :=
+      fun k => by
+        let j : Fin (2 ^ k) := ⟨Nat.floor (x 0 * (2 : ℝ) ^ k), hj_lt k⟩
+        have hx_cube : x ∈ unitHaarCube k j := by
+          simp only [unitHaarCube, dyadicCube_eq_cube, mem_cube_iff, Fin.forall_fin_one]
+          push_cast
+          have hfl : (Nat.floor (x 0 * (2 : ℝ) ^ k) : ℝ) ≤ x 0 * (2 : ℝ) ^ k :=
+            Nat.floor_le (mul_nonneg hx_bounds.1 (pow_nonneg (by norm_num : (0 : ℝ) ≤ 2) k))
+          have hfl_lt := Nat.lt_floor_add_one (x 0 * (2 : ℝ) ^ k)
+          have h2pos : (0 : ℝ) < (2 : ℝ) ^ (-(k : ℤ)) := by positivity
+          have h2inv : (2 : ℝ) ^ k * (2 : ℝ) ^ (-(k : ℤ)) = 1 := by
+            rw [← Real.rpow_natCast, ← Real.rpow_intCast, ← Real.rpow_add (by norm_num)]; simp
+          have hj_eq : ((j : ℕ) : ℝ) = (Nat.floor (x 0 * (2 : ℝ) ^ k) : ℝ) := rfl
+          rw [hj_eq]
+          constructor
+          · calc (Nat.floor (x 0 * (2 : ℝ) ^ k) : ℝ) * (2 : ℝ) ^ (-(k : ℤ))
+                ≤ (x 0 * (2 : ℝ) ^ k) * (2 : ℝ) ^ (-(k : ℤ)) :=
+                  mul_le_mul_of_nonneg_right hfl h2pos.le
+              _ = x 0 := by rw [mul_assoc, h2inv, mul_one]
+          · calc x 0 = (x 0 * (2 : ℝ) ^ k) * (2 : ℝ) ^ (-(k : ℤ)) := by
+                  rw [mul_assoc, h2inv, mul_one]
+              _ < ((Nat.floor (x 0 * (2 : ℝ) ^ k) : ℝ) + 1) * (2 : ℝ) ^ (-(k : ℤ)) :=
+                  mul_lt_mul_of_pos_right hfl_lt h2pos
+              _ = (Nat.floor (x 0 * (2 : ℝ) ^ k) : ℝ) * (2 : ℝ) ^ (-(k : ℤ)) +
+                    (2 : ℝ) ^ (-(k : ℤ)) := by ring
+        have hx_lr : x ∈ unitHaarLeft k j ∨ x ∈ unitHaarRight k j := by
+          rw [(unitHaar_children_spec k j).2.2.2] at hx_cube; exact hx_cube
+        change |(variableAlpertProj μ D U (emb ⟨k, j⟩) f) x| = (k + 1 : ℝ)⁻¹
+        rw [hx_haar k j, abs_mul, abs_of_pos (by positivity : (0 : ℝ) < (k + 1 : ℝ)⁻¹)]
+        rcases hx_lr with hxL | hxR
+        · simp [hxL, (Set.disjoint_left.mp (unitHaar_children_spec k j).2.2.1) hxL]
+        · simp [hxR, (Set.disjoint_right.mp (unitHaar_children_spec k j).2.2.1) hxR]
+    have hsum_abs : Summable (fun k : ℕ => (k + 1 : ℝ)⁻¹) :=
+      (hx_sum.abs.comp_injective hidx_inj).congr (fun k => hterm_abs k)
+    exact Real.not_summable_natCast_inv
+      ((summable_nat_add_iff (f := fun k : ℕ => (k : ℝ)⁻¹) 1).mp
+        (hsum_abs.congr fun k => by norm_cast))
+  refine ⟨U, hU, f, hnot_summable, fun hhas => hnot_summable ?_⟩
+  filter_upwards [hhas] with x hx; exact hx.summable
 
 end Papers.arxiv_2503_21046

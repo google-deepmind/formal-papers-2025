@@ -2,7 +2,7 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Tanmoy Bera, E. Malavika, "Metric
-   Poissonian pair correlation and additive energy", arXiv:2506.15274,
+   Poissonian pair correlation and additive energy", arXiv:2506.15274 (v2),
    https://arxiv.org/abs/2506.15274. Original paper copyright (c) 2026 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -25,7 +25,7 @@ import Papers.arxiv_2506_15274.PairCorrelationVariance
 # Main Additive Energy Criterion and Garaev MPPC Corollary
 
 This module establishes the main results of Section 1 and Section 4 of Bera–Malavika
-(*Metric Poissonian pair correlation and additive energy*, `arXiv:2506.15274`), all proved under
+(*Metric Poissonian pair correlation and additive energy*, `arXiv:2506.15274v2`), all proved under
 standard Lean axioms:
 
 - **Numerical enclosure and Remark 1 threshold**: `betaConst_lt_170319`,
@@ -33,41 +33,49 @@ standard Lean axioms:
   $(\beta + 1) + 4 + 2\sqrt{2(\beta + 1) + 5} < 13.155$ and prove the equivalence
   $C - \beta - 2\sqrt{2C + 1} > 1 \iff C > (\beta + 1) + 4 + 2\sqrt{2(\beta + 1) + 5}$.
 - **Main MPPC criterion (Theorem 1.1 and Remark 1)**: `main_theorem_of_energy_bound`,
-  `main_theorem_remark`, and `main_theorem` combine the variance–GCD estimate
-  (`pairCorrelationVar_le_eventually`), the representation-function GCD-sum bound
-  (`gcdSumReal_repFun_le_const`), and the Borel–Cantelli criterion
-  (`hasMPPC_of_pairCorrelationVar_decay_real`).
-- **Garaev corollary (Corollary 1.2)**: `garaev_cor2_mppc_shifted` proves `HasMPPC` for
-  $n \mapsto \lfloor (n + 2) (\log (n + 2))^K \rfloor$ ($K \ge 14.155$), and `garaev_cor2_mppc`
-  deduces `HasMPPC` for $n \mapsto \lfloor n (\log n)^K \rfloor$ ($K \ge 14.155$).
-- **Intended-domain witness**: `exists_main_theorem_witness` confirms joint satisfiability of all
-  hypotheses of `main_theorem` on `garaevSeqShifted 16`.
+  `main_theorem_remark`, `main_theorem` establish the ceiling-free bounds (`C ≥ 13.155`), and
+  `main_theorem_remark_v2`, `main_theorem_v2` deduce the `arXiv:2506.15274v2` ceiling and
+  `C ≥ 14.71` forms.
+- **Garaev corollary (Corollary 1.2)**: `garaev_cor2_mppc_shifted` (`K ≥ 14.155`),
+  `garaev_cor2_mppc` (`K ≥ 14.155`), `garaev_cor2_mppc_shifted_v2` (`K ≥ 15.71`), and
+  `garaev_cor2_mppc_v2` (`K ≥ 15.71`) prove `HasMPPC` for $\lfloor (n+2)(\log(n+2))^K \rfloor$ and
+  $\lfloor n(\log n)^K \rfloor$.
+- **Intended-domain witnesses**: `exists_main_theorem_witness` and
+  `exists_main_theorem_witness_v2` confirm joint satisfiability of all hypotheses of `main_theorem`
+  and `main_theorem_v2` on `garaevSeqShifted 16`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2506.15274».betaConst_lt_170319`
-- `Papers.«arxiv-2506.15274».remark1_threshold_lt`
-- `Papers.«arxiv-2506.15274».remark1_threshold_iff`
-- `Papers.«arxiv-2506.15274».main_theorem_of_energy_bound`
-- `Papers.«arxiv-2506.15274».main_theorem_remark`
-- `Papers.«arxiv-2506.15274».main_theorem`
-- `Papers.«arxiv-2506.15274».garaev_cor2_mppc_shifted`
-- `Papers.«arxiv-2506.15274».garaev_cor2_mppc`
-- `Papers.«arxiv-2506.15274».exists_main_theorem_witness`
+- `Papers.arxiv_2506_15274.betaConst_lt_170319`
+- `Papers.arxiv_2506_15274.remark1_threshold_lt`
+- `Papers.arxiv_2506_15274.remark1_threshold_iff`
+- `Papers.arxiv_2506_15274.main_theorem_of_energy_bound`
+- `Papers.arxiv_2506_15274.main_theorem_remark`
+- `Papers.arxiv_2506_15274.main_theorem`
+- `Papers.arxiv_2506_15274.main_theorem_remark_v2`
+- `Papers.arxiv_2506_15274.main_theorem_v2`
+- `Papers.arxiv_2506_15274.garaev_cor2_mppc_shifted`
+- `Papers.arxiv_2506_15274.garaev_cor2_mppc`
+- `Papers.arxiv_2506_15274.garaev_cor2_mppc_shifted_v2`
+- `Papers.arxiv_2506_15274.garaev_cor2_mppc_v2`
+- `Papers.arxiv_2506_15274.exists_main_theorem_witness`
+- `Papers.arxiv_2506_15274.exists_main_theorem_witness_v2`
 
 ## Source correspondence
 
-- Section 1 (`MPPC_and_additive_energy.tex`, lines 137–140, `\label{main theorem}`):
-  `main_theorem`, `main_theorem_of_energy_bound`.
-- Section 1 (`MPPC_and_additive_energy.tex`, lines 141–143, Remark 1):
-  `betaConst_lt_170319`, `remark1_threshold_lt`, `remark1_threshold_iff`, `main_theorem_remark`.
-- Section 1 (`MPPC_and_additive_energy.tex`, lines 144–147, Corollary 1.2):
-  `garaev_cor2_mppc_shifted`, `garaev_cor2_mppc`.
-- Section 4 (`MPPC_and_additive_energy.tex`, lines 344–349): assembly of
+- Section 1 (`MPPC_and_additive_energy.tex`, lines 140–144, Theorem 1.1):
+  `main_theorem`, `main_theorem_v2`, `main_theorem_of_energy_bound`.
+- Section 1 (`MPPC_and_additive_energy.tex`, lines 147–153, Remark 1):
+  `betaConst_lt_170319`, `remark1_threshold_lt`, `remark1_threshold_iff`, `main_theorem_remark`,
+  `main_theorem_remark_v2`.
+- Section 1 (`MPPC_and_additive_energy.tex`, lines 160–163, Corollary 1.2):
+  `garaev_cor2_mppc_shifted`, `garaev_cor2_mppc`, `garaev_cor2_mppc_shifted_v2`,
+  `garaev_cor2_mppc_v2`.
+- Section 4 (`MPPC_and_additive_energy.tex`, lines 360–393): assembly of
   `main_theorem_of_energy_bound`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Combinatorics.Additive
@@ -356,5 +364,74 @@ theorem exists_main_theorem_witness :
           field_simp [(Real.rpow_pos_of_pos hlog_pos _).ne', hpow_pos.ne']
   exact ⟨garaevSeqShifted 16, 13.155, garaevSeqShifted_strictMono (by norm_num), le_rfl, hE,
     main_theorem (garaevSeqShifted_strictMono (by norm_num)) le_rfl hE⟩
+
+/-- **Main MPPC criterion (`arXiv:2506.15274v2` Remark 1, ceiling condition)**: if `a : ℕ → ℕ`
+is strictly increasing, `C` satisfies `1 < C - β - 4 ⌈√(2C + 1 + 10⁻¹⁸)/2⌉`, and
+`E[prefixSet a N] ≤ N³ / (log N)^C` for all sufficiently large `N`, then `HasMPPC a`. -/
+theorem main_theorem_remark_v2 {a : ℕ → ℕ} (ha : StrictMono a) {C : ℝ}
+    (hC : 1 < C - betaConst -
+      4 * (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ))
+    (hE : ∀ᶠ N in atTop, (E[prefixSet a N] : ℝ) ≤ (N : ℝ) ^ 3 / (Real.log (N : ℝ)) ^ C) :
+    HasMPPC a := by
+  have hsqrt_le : 2 * Real.sqrt (2 * C + 1) ≤
+      4 * (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ) := by
+    have h1 : Real.sqrt (2 * C + 1) ≤ Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) :=
+      Real.sqrt_le_sqrt (by linarith [show (0 : ℝ) ≤ 1 / (10 : ℝ) ^ 18 by positivity])
+    have h2 : Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2 ≤
+        (Nat.ceil (Real.sqrt (2 * C + 1 + 1 / (10 : ℝ) ^ 18) / 2) : ℝ) := Nat.le_ceil _
+    linarith
+  exact main_theorem_remark ha (by linarith) hE
+
+/-- **Main additive energy criterion (`arXiv:2506.15274v2` Theorem 1.1, `14.71 ≤ C`)**: if
+`a : ℕ → ℕ` is strictly increasing, `14.71 ≤ C`, and `E[prefixSet a N] ≤ N³ / (log N)^C` for
+all sufficiently large `N`, then `a` has metric Poissonian pair correlation (`HasMPPC a`). -/
+theorem main_theorem_v2 {a : ℕ → ℕ} (ha : StrictMono a) {C : ℝ} (hC : 14.71 ≤ C)
+    (hE : ∀ᶠ N in atTop, (E[prefixSet a N] : ℝ) ≤ (N : ℝ) ^ 3 / (Real.log (N : ℝ)) ^ C) :
+    HasMPPC a :=
+  main_theorem ha (by linarith) hE
+
+/-- **Garaev corollary (`arXiv:2506.15274v2` shifted form, `15.71 ≤ K`)**: for any `K ≥ 15.71`,
+$n \mapsto \lfloor (n + 2) (\log (n + 2))^K \rfloor$ has `HasMPPC`. -/
+theorem garaev_cor2_mppc_shifted_v2 {K : ℝ} (hK : 15.71 ≤ K) :
+    HasMPPC (garaevSeqShifted K) :=
+  garaev_cor2_mppc_shifted (by linarith)
+
+/-- **Garaev corollary (`arXiv:2506.15274v2` Corollary 1.2, `15.71 ≤ K`)**: for any `K ≥ 15.71`,
+$n \mapsto \lfloor n (\log n)^K \rfloor$ has metric Poissonian pair correlation (`HasMPPC`). -/
+theorem garaev_cor2_mppc_v2 {K : ℝ} (hK : 15.71 ≤ K) : HasMPPC (garaevSeq K) :=
+  garaev_cor2_mppc (by linarith)
+
+/-- **Intended-domain non-vacuity witness for `main_theorem_v2`**: the hypotheses of
+`main_theorem_v2` are jointly satisfied by `a = garaevSeqShifted 16` and `C = 14.71`. -/
+theorem exists_main_theorem_witness_v2 :
+    ∃ (a : ℕ → ℕ) (C : ℝ), StrictMono a ∧ 14.71 ≤ C ∧
+      (∀ᶠ N in atTop, (E[prefixSet a N] : ℝ) ≤ (N : ℝ) ^ 3 / (Real.log (N : ℝ)) ^ C) ∧
+      HasMPPC a := by
+  obtain ⟨CG, _, hCG⟩ := garaev_cor2_addEnergy_shifted_le (K := 16) (by norm_num)
+  have hlog :
+      Tendsto (fun N : ℕ ↦ (Real.log (N : ℝ)) ^ ((16 - 1 : ℝ) - 14.71)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num)).comp
+      (Real.tendsto_log_atTop.comp tendsto_natCast_atTop_atTop)
+  have hE : ∀ᶠ N in atTop,
+      (E[prefixSet (garaevSeqShifted 16) N] : ℝ) ≤
+        (N : ℝ) ^ 3 / (Real.log (N : ℝ)) ^ (14.71 : ℝ) := by
+    filter_upwards [eventually_ge_atTop 3, hlog.eventually_ge_atTop CG] with N hN3 hNlog
+    have hE_N := hCG N (by omega)
+    have hN3' : (3 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN3
+    have hlog_pos : 0 < Real.log (N : ℝ) := Real.log_pos (by linarith)
+    have hpow_pos : 0 < (Real.log (N : ℝ)) ^ (14.71 : ℝ) := Real.rpow_pos_of_pos hlog_pos _
+    have hpow_eq : (Real.log (N : ℝ)) ^ (16 - 1 : ℝ) =
+        (Real.log (N : ℝ)) ^ ((16 - 1 : ℝ) - 14.71) * (Real.log (N : ℝ)) ^ (14.71 : ℝ) := by
+      rw [← Real.rpow_add hlog_pos]
+      congr 1; ring
+    calc (E[prefixSet (garaevSeqShifted 16) N] : ℝ)
+        ≤ CG * (N : ℝ) ^ 3 / (Real.log (N : ℝ)) ^ (16 - 1 : ℝ) := hE_N
+      _ ≤ (Real.log (N : ℝ)) ^ ((16 - 1 : ℝ) - 14.71) * (N : ℝ) ^ 3 /
+            (Real.log (N : ℝ)) ^ (16 - 1 : ℝ) := by gcongr
+      _ = (N : ℝ) ^ 3 / (Real.log (N : ℝ)) ^ (14.71 : ℝ) := by
+          rw [hpow_eq]
+          field_simp [(Real.rpow_pos_of_pos hlog_pos _).ne', hpow_pos.ne']
+  exact ⟨garaevSeqShifted 16, 14.71, garaevSeqShifted_strictMono (by norm_num), le_rfl, hE,
+    main_theorem_v2 (garaevSeqShifted_strictMono (by norm_num)) le_rfl hE⟩
 
 end Papers.arxiv_2506_15274

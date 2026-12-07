@@ -1,6 +1,8 @@
-# Deep Spatio-Temporal Point Processes: Advances and New Directions (`arXiv:2504.06364v1`)
+# Deep Spatio-Temporal Point Processes: Advances and New Directions (`arXiv:2504.06364v2`)
 
-Lean 4 formalization of Xiuyuan Cheng, Zheng Dong, and Yao Xie, *Deep Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v1`, compiled source `final.tex`).
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Xiuyuan Cheng, Zheng Dong, and Yao Xie, *Deep Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v2`, compiled source `final.tex`).
 
 All definitions, intermediate constructions, Assumption 1, Lemma 4.1, Theorem 2, and mathematical examples are formalized strictly inside `namespace Papers.arxiv_2504_06364` **under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s, zero custom axioms, and zero external megatheorems. Empirical dataset benchmarks and visual plots in Section 5 (`SCEDC` earthquake data, Atlanta police crime reports, PhysioNet sepsis ICU data) are non-theorem empirical experiments and are captured structurally via their mathematical intensity/kernel/predictor formulations and explicit non-degenerate witnesses. One minor exact-arithmetic discrepancy in the Section 3.3 discrete-grid rank example (`199` vs reported numerical rank `197`) is documented with a verified counterexample and sharp rank formula in [Formalization Notes](#formalization-notes).
 
@@ -9,16 +11,15 @@ All definitions, intermediate constructions, Assumption 1, Lemma 4.1, Theorem 2,
 - **Title**: *Deep spatio-temporal point processes: Advances and new directions*
 - **Author(s)**: Xiuyuan Cheng, Zheng Dong, Yao Xie
 - **Copyright**: Copyright © 2025 Xiuyuan Cheng, Zheng Dong, Yao Xie (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2504.06364 (`arXiv:2504.06364v1`); arXiv stat.ML (2025)
+- **Source**: https://arxiv.org/abs/2504.06364 (`arXiv:2504.06364v2`); arXiv stat.ML (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Module Map
 
-- [`Papers/arxiv_2504_06364.lean`](Papers/arxiv_2504_06364/): root module re-exporting all eight paper submodules.
 - [`ClassicalIntensity.lean`](Papers/arxiv_2504_06364/ClassicalIntensity.lean) (Sections 2 and 3.1): event histories `causalHistory`, empirical counting measure `countingMeasure`, instantaneous conditional intensity rate limit for inhomogeneous Poisson random measures (`tendsto_conditionalIntensity_poissonRandomMeasure`) and continuous rate functions (`tendsto_conditionalIntensity_ratio`), temporal Hawkes (`temporalHawkesIntensity`), general-kernel (`generalKernelIntensity`), and spatio-temporal ETAS (`etasIntensity`, `stationaryETASIntensity`) models, plus `[Nontrivial]` 2D Gaussian-exponential witness `etas_gaussian_witness`.
-- [`CausalCompensator.lean`](Papers/arxiv_2504_06364/CausalCompensator.lean) (Sections 2, 4.2.2, and 4.3): strict causal processes (`IsCausalProcess`), Papangelou–Brémaud causal conditional intensity compensators (`HasCausalConditionalIntensity`), automatic almost-sure finiteness (`HasCausalConditionalIntensity.ae_univ_lt_top`), signed Bochner compensator transfer (`HasCausalConditionalIntensity.integral_eq`), and history-conditioned rate limit (`tendsto_conditionalIntensity_of_hasCausalConditionalIntensity`).
+- [`CausalCompensator.lean`](Papers/arxiv_2504_06364/CausalCompensator.lean) (Sections 2, 4.2.2, and 4.3): strict causal processes (`IsCausalProcess`), Papangelou–Brémaud causal conditional intensity compensators (`HasCausalConditionalIntensity`), automatic almost-sure finiteness (`HasCausalConditionalIntensity.ae_univ_lt_top`), signed Bochner compensator transfer (`HasCausalConditionalIntensity.integral_eq`), history-conditioned rate limits (`tendsto_conditionalIntensity_of_hasCausalConditionalIntensity`, `tendsto_conditionalIntensity_of_hasCausalConditionalIntensity_eq`), and the continuous-time self-exciting 2-arrival witness (`tendsto_conditionalIntensity_selfExciting_witness`).
 - [`MarkedLowRankKernels.lean`](Papers/arxiv_2504_06364/MarkedLowRankKernels.lean) (Sections 3.3, 3.5, and 4.2.1): low-rank spatio-temporal kernels (`spatioTemporalLowRankKernel`, `causalSpatioTemporalLowRankKernel`), stationary/shift-invariant reductions, marked low-rank kernels (`markedLowRankKernel`, `markedConditionalIntensity`, mode factorization and separability), and the explicit Section 4.2.1 $2 \times 2$ non-stationary mixture kernel (`mixture2x2Kernel`, `mixture2x2Kernel_witness`).
 - [`MercerAndNeuralKernels.lean`](Papers/arxiv_2504_06364/MercerAndNeuralKernels.lean) (Sections 3.2, 3.3, and 3.4): Mercer finite-rank uniform kernel expansion on compact metric spaces and compact Euclidean boxes (`exists_mercer_finiteRank_uniform_approx`, `exists_mercer_finiteRank_uniform_approx_box`), indefinite/asymmetric finite-rank kernels (`finiteRankKernel_asymmetric_inhibitory_witness`), discrete-grid synthetic kernel rank analysis (`syntheticReparamKernelMatrix_rank_200`, `syntheticCausalKernelMatrix_rank`, `syntheticCausalKernelMatrix_rank_200_ne_197`, `exists_causal_completion_rank_lt`), and smooth Softplus MLP deep basis kernels (`softplusMLPTrunk`, `deepSpatioTemporalBasisKernel`, `contDiff_deepSpatioTemporalBasisKernel`, `deepSpatioTemporalBasisKernel_witness`).
 - [`GraphKernels.lean`](Papers/arxiv_2504_06364/GraphKernels.lean) (Sections 3.6 and 5.3): graph point-process conditional intensities (`graphConditionalIntensity`, `decoupledGraphKernel`, `temporalGraphKernel`), graph convolution (`graphConv`, `gnnLayer`), Laplacian quadratic form and conservation laws, spectral filters (`spectralGraphFilterGL`, `spectralGraphFilter`) and polynomial filters (`polyGraphFilter`, `polyGraphFilterOne`), bidirectional spectral/Lagrange filter equivalences (`polyGraphFilter_eq_spectralGraphFilterGL`, `spectralGraphFilterGL_eq_polyGraphFilter`), and directed dynamic-graph witness (`graphKernel_asymmetric_and_filter_witness`).
@@ -30,9 +31,7 @@ Supporting reusable multivariate Mercer theory on `Convex.euclideanBox` (with re
 
 ## Formalization Notes
 
-- Section 3.3 (`final.tex:380`, `arXiv:2504.06364v1`) reports matrix rank `197` for the zero-filled $200 \times 200$ causal grid matrix of $k(t, t') = 0.3 \sin(1.2 t')\,g(t - t')$; over exact real arithmetic, the algebraic rank is `N - 1 = 199` (`syntheticCausalKernelMatrix_rank_200`, `syntheticCausalKernelMatrix_rank_200_ne_197`). See [Formalization Notes](#formalization-notes).
-
-Formalized source: Xiuyuan Cheng, Zheng Dong, and Yao Xie, *Deep Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v1`, `final.tex`).
+Formalized source: Xiuyuan Cheng, Zheng Dong, and Yao Xie, *Deep Spatio-temporal Point Processes: Advances and New Directions* (`arXiv:2504.06364v2`, `final.tex`).
 
 ### 1. Exact Algebraic Rank of the Discrete-Grid Causal Matrix (Section 3.3, `final.tex:374–381`)
 

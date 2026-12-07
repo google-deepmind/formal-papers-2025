@@ -1,5 +1,7 @@
 # Automorphism Groups of the Abdón–Torres Function Field and Its Algebraic Geometry Codes
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Xubin Hu and Liming Ma, *"The automorphism groups of a maximal function field with the second largest genus and its algebraic geometry codes"* (`arXiv:2511.21292v1`, `Automorphism_group_of_Abdon-Torres_curve.tex`).
 
 ## Source & Attribution

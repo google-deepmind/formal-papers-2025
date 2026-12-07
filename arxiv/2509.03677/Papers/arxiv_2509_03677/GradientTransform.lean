@@ -1,8 +1,8 @@
 module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Vincent-Daniel Yun, "Insights from Gradient
-   Dynamics: Gradient Autoscaled Normalization", arXiv:2509.03677 (v1),
-   https://arxiv.org/abs/2509.03677v1. Public domain dedication under CC0 1.0
+   Dynamics: Gradient Autoscaled Normalization", arXiv:2509.03677 (v2),
+   https://arxiv.org/abs/2509.03677v2. Public domain dedication under CC0 1.0
    (https://creativecommons.org/publicdomain/zero/1.0/), provided without warranties (see
    https://creativecommons.org/publicdomain/zero/1.0/legalcode). Modifications: formalized in
    Lean 4; no endorsement by the original authors is implied. See
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Ring
 
 Formalization of the two-stage gradient transformation and optimizer update rule in Section 3.2
 of Vincent-Daniel Yun, *"Insights from Gradient Dynamics: Gradient Autoscaled Normalization"*
-(`arXiv:2509.03677v1`).
+(`arXiv:2509.03677v2`).
 
 ## Main declarations
 

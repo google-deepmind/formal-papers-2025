@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Guyon, Thibault Jeannin, Benjamin
    Jourdain, "On the surjectivity of the conditional expectation given a real random variable",
-   arXiv:2508.02416 (v1), https://arxiv.org/abs/2508.02416v1. Original paper copyright (c) 2025
+   arXiv:2508.02416 (v2), https://arxiv.org/abs/2508.02416v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Papers.arxiv_2508_02416.Preliminary
 /-!
 # Counterexample Law Construction, Marginal Densities, and Disintegration
 
-Constructs the probability measure `conterLaw` on `ℝ × ℝ` from Section 2.6 of `arXiv:2508.02416v1`,
+Constructs the probability measure `conterLaw` on `ℝ × ℝ` from Section 2.6 of `arXiv:2508.02416v2`,
 proves absolute continuity of both marginals with respect to Lebesgue measure, proves `ν(D) = 0`
 (hence `¬ HasDiracCond conterLaw`), establishes the first-marginal density `conterMuDensity`
 (eq. `\label{eq:fmu-density}`) and the repaired conditional law `conterKernelX`
@@ -56,11 +56,11 @@ proves absolute continuity of both marginals with respect to Lebesgue measure, p
 ## Source correspondence
 
 Corresponds to Section 2.6 (construction of `π`, eqs. `\label{eq:mu-density}`, and repaired
-`\label{eq:pi-conditional}`) of `arXiv:2508.02416v1`.
+`\label{eq:pi-conditional}`) of `arXiv:2508.02416v2`.
 
 ## Formalization Notes
 
-In `arXiv:2508.02416v1`, Section 2.6, eq. `\label{eq:pi-conditional}`, the printed RHS omits the
+In `arXiv:2508.02416v2`, Section 2.6, eq. `\label{eq:pi-conditional}`, the printed RHS omits the
 factor `15` from `ν(dy) = 15 1_{⋃ J_m}(y) dy` and writes `[0, 1 - 4^{-(m+1)}]` and `[4^{-(m+1)}, 1]`
 instead of `[0, 1 - 4^{-m}]` and `[4^{-m}, 1]`. Consequently, at `x = 1/2` its total mass is
 `1/15 ≠ 1` (`eq_pi_conditional_printed_mass_ne_one`). The repaired kernel is `conterKernelX`.
@@ -1140,7 +1140,7 @@ end MarginalDensityAndCondX
 
 section ErrataCounterexample
 
-/-- The printed RHS of eq. `\label{eq:pi-conditional}` in `arXiv:2508.02416v1` (lines 989–995),
+/-- The printed RHS of eq. `\label{eq:pi-conditional}` in `arXiv:2508.02416v2` (lines 989–995),
 which omits the factor `15` and writes `[0, 1 - 4⁻⁽ᵐ⁺¹⁾]` and `[4⁻⁽ᵐ⁺¹⁾, 1]` instead of
 `[0, 1 - 4⁻ᵐ]` and `[4⁻ᵐ, 1]`. -/
 noncomputable def conterKernelXPrinted (x : ℝ) : Measure ℝ :=
@@ -1151,7 +1151,7 @@ noncomputable def conterKernelXPrinted (x : ℝ) : Measure ℝ :=
         ((1 / 2 : ℝ≥0∞) * (Icc ((4 : ℝ)⁻¹ ^ (n + 2)) 1).indicator 1 x) •
           Measure.dirac (conterBInv (n + 1) x))
 
-/-- Errata counterexample for eq. `\label{eq:pi-conditional}` (`arXiv:2508.02416v1`, Section 2.6):
+/-- Errata counterexample for eq. `\label{eq:pi-conditional}` (`arXiv:2508.02416v2`, Section 2.6):
 for every `x ∈ (1 / 4, 3 / 4)` (a set of `μ`-measure `5 / 8 > 0`), the printed RHS has total mass
 `1 / 15 ≠ 1` and is not a probability measure; consequently the printed `μ`-a.e. formula for
 `π_{X=x}` fails. -/

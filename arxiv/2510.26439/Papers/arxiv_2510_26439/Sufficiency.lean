@@ -4,7 +4,7 @@ module
 Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Hongliang Lai, Mengyu Luo, and Jie Zhang,
 "When is the operation $\tau_{_{T,L}}$ a triangle function on $\Delta^+$?",
-arXiv:2510.26439 (v1), https://arxiv.org/abs/2510.26439.
+arXiv:2510.26439 (v2), https://arxiv.org/abs/2510.26439.
 Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
 (see https://creativecommons.org/licenses/by/4.0/legalcode).
@@ -18,11 +18,11 @@ public import PaperLib.Probability.ProbabilisticMetric.TriangleFunction
 import PaperLib.Probability.ProbabilisticMetric.TriangleConvolution
 
 /-!
-# Sufficiency of Conditions for $\tau_{T, L}$ to Be a Triangle Function (`arXiv:2510.26439v1`)
+# Sufficiency of Conditions for $\tau_{T, L}$ to Be a Triangle Function (`arXiv:2510.26439v2`)
 
 This module formalizes the sufficiency direction of the characterization theorem in
 Hongliang Lai, Mengyu Luo, and Jie Zhang, *"When is the operation $\tau_{_{T,L}}$ a triangle
-function on $\Delta^+$?"* (`arXiv:2510.26439v1`, Section 3):
+function on $\Delta^+$?"* (`arXiv:2510.26439v2`, Section 3):
 1. **Strict-level attainment lemma** (`exists_eq_and_tauOp_le_of_lt`): for any t-norm `T`, any
    continuous Archimedean t-conorm `L` on `[0, ∞]`, any `f, g ∈ Δ⁺`, and any `y < ∞` and
    `y < x`, there exist `u, v ∈ [0, ∞]` with `L u v = x` and `tauOp T L f g y ≤ T (f u) (g v)`.
@@ -77,7 +77,7 @@ function on $\Delta^+$?"* (`arXiv:2510.26439v1`, Section 3):
 
 ## Formalization Notes
 
-* In `main.tex`, lines 1022–1024 (`arXiv:2510.26439v1`), the statement omits
+* In `main.tex`, lines 1022–1024 (`arXiv:2510.26439v2`), the statement omits
   the hypothesis that `L` satisfies condition `(LCS)` (which holds automatically in the Archimedean
   branch by `satisfiesLCS_of_isArchimedeanTConorm`, and is used in the proof of Part II on line
   1125, where the final sentence also contains a slip writing "Archimedean" in place of

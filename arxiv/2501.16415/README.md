@@ -1,10 +1,12 @@
 # Two-Channel Kondo Behavior in the Quantum XX Chain with a Boundary Defect
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Formalization in Lean 4 of the analytical results of:
 
 > Yicheng Tang, Pradip Kattel, J. H. Pixley, Natan Andrei,
 > *Two-Channel Kondo behavior in the quantum XX chain with a boundary defect*,
-> `arXiv:2501.16415v1`, *Phys. Rev. B* **112**, L020303 (2025),
+> `arXiv:2501.16415v2`, *Phys. Rev. B* **112**, L020303 (2025),
 > DOI: `https://doi.org/10.1103/t78z-pyfr`.
 
 ## Source & Attribution
@@ -12,7 +14,7 @@ Formalization in Lean 4 of the analytical results of:
 - **Title**: *Two Channel Kondo behavior in the quantum XX chain with a boundary defect*
 - **Author(s)**: Yicheng Tang, Pradip Kattel, J. H. Pixley, Natan Andrei
 - **Copyright**: Copyright © 2025 Yicheng Tang, Pradip Kattel, J. H. Pixley, Natan Andrei (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.16415 (`arXiv:2501.16415v1`); DOI: https://doi.org/10.1103/t78z-pyfr; Phys.Rev.B 112, L020303, 2025
+- **Source**: https://arxiv.org/abs/2501.16415 (`arXiv:2501.16415v2`); DOI: https://doi.org/10.1103/t78z-pyfr; Phys.Rev.B 112, L020303, 2025
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -37,7 +39,7 @@ All definitions and theorems in `Papers/arxiv_2501_16415/` live inside `namespac
 
 ## Formalization Notes
 
-This document records statement discrepancies found while formalizing the compiled LaTeX source `main.tex` (`arXiv:2501.16415v1`, *Two-Channel Kondo behavior in the quantum XX chain with a boundary defect* by Yicheng Tang, Pradip Kattel, J. H. Pixley, and Natan Andrei). Every item below refers strictly to the compiled body text up to `\end{document}` (`Eq. (1)`–`Eq. (12)`) and is accompanied by a compiling genuine-carrier counterexample in [ErrataCounterexamples.lean](Papers/arxiv_2501_16415/ErrataCounterexamples.lean).
+This document records statement discrepancies found while formalizing the compiled LaTeX source `main.tex` (`arXiv:2501.16415v2`, *Two-Channel Kondo behavior in the quantum XX chain with a boundary defect* by Yicheng Tang, Pradip Kattel, J. H. Pixley, and Natan Andrei). Every item below refers strictly to the compiled body text up to `\end{document}` (`Eq. (1)`–`Eq. (12)`) and is accompanied by a compiling genuine-carrier counterexample in [ErrataCounterexamples.lean](Papers/arxiv_2501_16415/ErrataCounterexamples.lean).
 
 ### 1. Majorana Index Range and Overall Sign Between $H_s$ and $H_m$ (Eqs. (1)–(3))
 

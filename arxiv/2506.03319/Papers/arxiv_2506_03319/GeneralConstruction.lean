@@ -18,8 +18,8 @@ import Mathlib.Tactic.Ring
 /-!
 # General $K_{3,r}$-Minor-Free Kernel Construction and $\mathcal{C}_2'$ Size Bound
 
-Formalizes Construction `\label{G'const}`, Proposition (L497--499), Remark `\label{rem:allgraal}`,
-and Lemma `\label{lem:minor2vertices}` of Section 2.3 of Nicolas Bousquet and Daniel W. Cranston,
+Formalizes Construction 13, Proposition 14 (L501--510), Remark 15,
+and Lemma 16 of Section 2.3 of Nicolas Bousquet and Daniel W. Cranston,
 *A Linear Kernel for Independent Set Reconfiguration in Planar Graphs* (`arXiv:2506.03319v2`),
 strictly under standard Lean axioms.
 
@@ -30,18 +30,17 @@ strictly under standard Lean axioms.
 
 ## Main results
 
-- `tokenJumpReachableWithin_of_isHelpful`: Remark `rem:allgraal`.
-- `lem_minor2vertices`, `card_pair_neighbors_in_other_twoClass_le`: Lemma `lem:minor2vertices` and
+- `tokenJumpReachableWithin_of_isHelpful`: Remark 15.
+- `lem_minor2vertices`, `card_pair_neighbors_in_other_twoClass_le`: Lemma 16 and
   its pair-neighborhood corollary.
-- `subset_generalKernelSet_nonC2`, `card_generalKernelSet_classC2_le`: Construction `G'const` and
-  Proposition (L497--499).
+- `subset_generalKernelSet_nonC2`, `card_generalKernelSet_classC2_le`: Construction 13 and
+  Proposition 14 (L501--510).
 
 ## Source correspondence
 
 Citing `linear-kernel-planar-SIDMA-revised2.tex`
 (`arXiv:2506.03319v2`):
-- Section 2.3 (`C2:sec`, L473--530): Construction `G'const`, Proposition L497, Remark
-  `rem:allgraal`, Lemma `lem:minor2vertices`.
+- Section 2.3 (L478--537): Construction 13, Proposition 14, Remark 15, Lemma 16.
 -/
 
 public section
@@ -50,7 +49,7 @@ namespace Papers.arxiv_2506_03319
 
 open PaperLib PaperLib.SimpleGraph _root_.SimpleGraph Finset
 
-/-! ### 1. Big $2$-Classes, Helpful Independent Sets, and Remark `rem:allgraal` -/
+/-! ### 1. Big $2$-Classes, Helpful Independent Sets, and Remark 15 -/
 
 section BigClassesAndHelpful
 
@@ -99,7 +98,7 @@ theorem isHelpful_def (G : SimpleGraph V) (I J : Finset V) (k : ℕ) :
 theorem isHelpful_iff {G : SimpleGraph V} {I J : Finset V} {k : ℕ} :
     IsHelpful G I J k ↔ G.IsIndepSet (I : Set V) ∧ J ⊆ I ∧ J.card = k := by rfl
 
-/-- **Remark `rem:allgraal`**: any two helpful independent sets relative to a common independent
+/-- **Remark 15**: any two helpful independent sets relative to a common independent
 set `I` are token-jump reachable within `I`. -/
 theorem tokenJumpReachableWithin_of_isHelpful {G : SimpleGraph V} {I J₁ J₂ : Finset V} {k : ℕ}
     (h₁ : IsHelpful G I J₁ k) (h₂ : IsHelpful G I J₂ k) :
@@ -109,13 +108,13 @@ theorem tokenJumpReachableWithin_of_isHelpful {G : SimpleGraph V} {I J₁ J₂ :
 
 end BigClassesAndHelpful
 
-/-! ### 2. Lemma `lem:minor2vertices` and Neighbor Bounds -/
+/-! ### 2. Lemma 16 and Neighbor Bounds -/
 
 section MinorTwoVertices
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- **Lemma `lem:minor2vertices`**: for a $2$-class $C = \mathcal{C}_Y$ (`Y.card = 2`) in a
+/-- **Lemma 16**: for a $2$-class $C = \mathcal{C}_Y$ (`Y.card = 2`) in a
 $K_{3,r}$-minor-free graph `G`, any nonempty connected vertex subset `A` disjoint from $C \cup Y$
 has at most `r - 1` neighbors in $C$. -/
 theorem lem_minor2vertices {G : SimpleGraph V} [DecidableRel G.Adj] {X Y : Finset V} {r : ℕ}
@@ -216,7 +215,7 @@ theorem card_pair_neighbors_in_other_twoClass_le
 
 end MinorTwoVertices
 
-/-! ### 3. Construction `G'const` and Proposition (L479) -/
+/-! ### 3. Construction 13 and Proposition 14 -/
 
 section SmallHelpers
 
@@ -469,7 +468,7 @@ theorem keptInBigClass_eq_inter_of_ge {c r k : ℕ} {G : SimpleGraph V} [Decidab
     keptInBigClass c r k G X Y = projClass G X Y ∩ generalRawIndepSet c r k G X := by
   simp [keptInBigClass, hge]
 
-/-- **Proposition (L479--481)**: in Construction `G'const`, the reduced $\mathcal{C}_2$ part
+/-- **Proposition 14 (L501--510)**: in Construction 13, the reduced $\mathcal{C}_2$ part
 `generalKernelSet c r k G X ∩ classC2 G X` has cardinality at most
 `c * (numTwoClasses G X * (4 * r - 1) + k)`. -/
 theorem card_generalKernelSet_classC2_le {c r k : ℕ} {G : SimpleGraph V} [DecidableRel G.Adj]

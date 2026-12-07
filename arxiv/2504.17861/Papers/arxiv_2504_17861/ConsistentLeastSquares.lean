@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Malihe Nobakht Kooshkghazi, Salman
    Ahmadi-Asl, Hamidreza Afshin, "Efficient iterative techniques for solving tensor problems
-   with the T-product", arXiv:2504.17861, https://arxiv.org/abs/2504.17861. Original paper
+   with the T-product", arXiv:2504.17861v1, https://arxiv.org/abs/2504.17861. Original paper
    copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -19,7 +19,7 @@ import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
 # Iterative Algorithms for Consistent and Least-Squares Tensor Equations
 
 Sections 4, 5, and 6 of *Efficient iterative techniques for solving tensor problems with the
-T-product* (`arXiv:2504.17861`), formalizing under standard Lean axioms:
+T-product* (`arXiv:2504.17861v1`), formalizing under standard Lean axioms:
 - Normal-equation equivalence and the iterative solver for consistent general tensor equations
   `C ⋆ X = D`, together with residual recurrence, error-direction trace identity, orthogonality of
   residuals and search directions, finite-step exact convergence in at most `n₁ * l * n₃` steps,
@@ -52,32 +52,32 @@ T-product* (`arXiv:2504.17861`), formalizing under standard Lean axioms:
 ## Source correspondence
 
 - `Revised-Final.tex`:
-  - Section 4, normal equation & Algorithm 3 (`\label{algo2}`, lines 556–584):
+  - Section 4, normal equation & Algorithm 3 (lines 517–544):
     `consistent_tProd_iff_normal_eq`, `Algo2State`, `algo2Init`, `algo2Step`, `algo2Iter`.
-  - Section 4, Lemma 4.1 (`\label{m15}`, lines 585–601): `algo2Iter_inner_R_succ`.
-  - Section 4, Lemma 4.2 (`\label{m19}`, Eqs. `\label{m12}`, lines 602–637):
+  - Section 4, Lemma 4.1 (lines 545–561): `algo2Iter_inner_R_succ`.
+  - Section 4, Lemma 4.2 (Eq. (4.1), lines 563–597):
     `algo2Iter_firstSliceTrace_sub_Q`, `algo2Iter_firstSliceTrace_sub_succ_Q_eq_zero`,
     `algo2Iter_R_eq_zero_of_Q_eq_zero`.
-  - Section 4, Lemma 4.3 (`\label{m20}`, Eq. `\label{m14}`, lines 640–683):
+  - Section 4, Lemma 4.3 (Eq. (4.3), lines 600–643):
     `algo2Iter_orthog_of_R_ne_zero_and_Q_ne_zero`, `algo2Iter_orthog_of_consistent`.
-  - Section 4, Theorem 4.4 (`\label{m21}`, lines 685–691): `algo2Iter_converges_consistent`,
+  - Section 4, Theorem 4.4 (lines 645–651): `algo2Iter_converges_consistent`,
     `algo2Iter_converges_consistent_succ`.
-  - Section 4, Corollary 4.5 (lines 692–697): `inconsistent_iff_exists_R_ne_zero_and_Q_eq_zero`.
-  - Section 4, Theorem 4.6 (`\label{m40}`, Eqs. `\label{m25}`,
-    lines 698–731): `tProd_eq_iff_kronecker_bdiag_vec`,
+  - Section 4, Corollary 4.5 (lines 652–657): `inconsistent_iff_exists_R_ne_zero_and_Q_eq_zero`.
+  - Section 4, Theorem 4.6 (Eq. (4.5), lines 663–691):
+    `tProd_eq_iff_kronecker_bdiag_vec`,
     `eq_tTranspose_tProd_iff_kronecker_bdiag_vec`, `algo2Iter_X_in_range_tTranspose`,
     `algo2Iter_minimal_frobenius_norm`, `algo2Iter_minimal_frobenius_norm_zero`.
-  - Section 5, Lemma 5.1 (`\label{m32}`, Eqs. `\label{m30}`, lines 735–769):
+  - Section 5, Lemma 5.1 (Eqs. (5.1)–(5.2), lines 695–729):
     `IsTLeastSquaresSol`, `normal_eq_of_isMin_residual_sq`, `IsTLeastSquaresSol.normal_eq`.
-  - Section 5, Remark 5.2 (`\label{m35}`, lines 770–772): `isTLeastSquaresSol_iff_normal_eq`,
+  - Section 5, Remark 5.2 (lines 730–732): `isTLeastSquaresSol_iff_normal_eq`,
     `exists_normal_eq_sol`, `exists_isTLeastSquaresSol`.
-  - Section 5, Algorithm 4 (`\label{algo3}`, lines 775–798): `algo3Init`, `algo3Step`,
+  - Section 5, Algorithm 4 (lines 735–758): `algo3Init`, `algo3Step`,
     `algo3Iter`, `algo3Iter_eq_algo2Iter_normal`.
-  - Section 5, Remark 5.3 (lines 799–801): `isTLeastSquaresSol_of_tProd_eq`,
+  - Section 5, Remark 5.3 (lines 759–761): `isTLeastSquaresSol_of_tProd_eq`,
     `algo3Iter_solves_consistent`.
-  - Section 5, Theorem 5.4 (lines 802–807): `algo3Iter_converges_leastSquares`,
+  - Section 5, Theorem 5.4 (lines 762–767): `algo3Iter_converges_leastSquares`,
     `algo3Iter_minimal_frobenius_leastSquares`, `algo3Iter_minimal_frobenius_leastSquares_zero`.
-  - Section 6, error metrics & numerical benchmarks (lines 830–1017): `residualNorm`,
+  - Section 6, error metrics & numerical benchmarks (lines 794–1003): `residualNorm`,
     `relativeError`, `tensorMSE`, `tensorPSNR`, `benchmark_consistent_minNorm_2x3x3`,
     `benchmark_inconsistent_leastSquares_3x2x3`.
 
@@ -86,7 +86,7 @@ T-product* (`arXiv:2504.17861`), formalizing under standard Lean axioms:
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped BigOperators Matrix Kronecker InnerProductSpace
 
@@ -136,27 +136,27 @@ theorem algo2Init_def {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
     algo2Init C D X₁ =
       ⟨X₁, D - tProd C X₁, tProd (tTranspose C) (D - tProd C X₁),
-        tProd (tTranspose C) (D - tProd C X₁)⟩ := rfl
+        tProd (tTranspose C) (D - tProd C X₁)⟩ := by rfl
 
 /-- Initial iterate field `X` of `algo2Init`. -/
 @[simp, grind =] theorem algo2Init_X {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    (algo2Init C D X₁).X = X₁ := rfl
+    (algo2Init C D X₁).X = X₁ := by rfl
 
 /-- Initial residual field `R` of `algo2Init`. -/
 @[simp, grind =] theorem algo2Init_R {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    (algo2Init C D X₁).R = D - tProd C X₁ := rfl
+    (algo2Init C D X₁).R = D - tProd C X₁ := by rfl
 
 /-- Initial projected residual field `P` of `algo2Init`. -/
 @[simp, grind =] theorem algo2Init_P {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    (algo2Init C D X₁).P = tProd (tTranspose C) (D - tProd C X₁) := rfl
+    (algo2Init C D X₁).P = tProd (tTranspose C) (D - tProd C X₁) := by rfl
 
 /-- Initial search direction field `Q` of `algo2Init`. -/
 @[simp, grind =] theorem algo2Init_Q {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    (algo2Init C D X₁).Q = tProd (tTranspose C) (D - tProd C X₁) := rfl
+    (algo2Init C D X₁).Q = tProd (tTranspose C) (D - tProd C X₁) := by rfl
 
 /-- Single exact-arithmetic step of the consistent tensor equation solver, halting when
 `R_k = 0 ∨ Q_k = 0`. -/
@@ -227,12 +227,12 @@ noncomputable def algo2Iter {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ 
 /-- Evaluation of `algo2Iter` at `0`. -/
 @[simp, grind =] theorem algo2Iter_zero {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    algo2Iter C D X₁ 0 = algo2Init C D X₁ := rfl
+    algo2Iter C D X₁ 0 = algo2Init C D X₁ := by rfl
 
 /-- Step recurrence of `algo2Iter` at `k + 1`. -/
 @[simp, grind =] theorem algo2Iter_succ {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) (k : ℕ) :
-    algo2Iter C D X₁ (k + 1) = algo2Step C D (algo2Iter C D X₁ k) := rfl
+    algo2Iter C D X₁ (k + 1) = algo2Step C D (algo2Iter C D X₁ k) := by rfl
 
 /-- Unconditional recurrence for the primal tensor iterate `(algo2Iter C D X₁ (k + 1)).X`. -/
 theorem algo2Iter_succ_X {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
@@ -520,8 +520,9 @@ theorem algo2Iter_R_eq_zero_consistent {n₁ n₂ l n₃ : ℕ}
     exact hRN (by rw [hstat, hRi])
   have horth := algo2Iter_orthog_of_consistent hcons hR_all
   have hfin : IsFiniteOrthogonalTensorSeq (fun i : Fin (N + 1) ↦ (algo2Iter C D X₁ i).R) :=
-    ⟨fun i ↦ hR_all i i.isLt,
-      fun j i hji ↦ (horth i i.isLt j j.isLt (Fin.val_ne_of_ne hji).symm).1⟩
+    isFiniteOrthogonalTensorSeq_iff.mpr
+      ⟨fun i ↦ hR_all i i.isLt,
+        fun j i hji ↦ (horth i i.isLt j j.isLt (Fin.val_ne_of_ne hji).symm).1⟩
   have hle := card_le_of_isFiniteOrthogonalTensorSeq _ hfin
   omega
 
@@ -571,11 +572,11 @@ theorem inconsistent_iff_exists_R_ne_zero_and_Q_eq_zero {n₁ n₂ l n₃ : ℕ}
     by_contra hnone
     push Not at hnone
     have hQ_ne : ∀ k : ℕ, (algo2Iter C D X₁ k).Q ≠ 0 := fun k ↦ hnone k (hR_ne k)
-    have horth : IsOrthogonalTensorSeq (fun k : ℕ ↦ (algo2Iter C D X₁ k).R) := by
-      refine ⟨hR_ne, fun j k hjk ↦ ?_⟩
-      have hsub := algo2Iter_orthog_of_R_ne_zero_and_Q_ne_zero' (k := max j k + 1)
-        (fun i _ ↦ ⟨hR_ne i, hQ_ne i⟩)
-      exact (hsub k (by omega) j (by omega) hjk.symm).1
+    have horth : IsOrthogonalTensorSeq (fun k : ℕ ↦ (algo2Iter C D X₁ k).R) :=
+      isOrthogonalTensorSeq_iff.mpr ⟨hR_ne, fun j k hjk ↦ by
+        have hsub := algo2Iter_orthog_of_R_ne_zero_and_Q_ne_zero' (k := max j k + 1)
+          (fun i _ ↦ ⟨hR_ne i, hQ_ne i⟩)
+        exact (hsub k (by omega) j (by omega) hjk.symm).1⟩
     exact not_isOrthogonalTensorSeq _ horth
   · rintro ⟨k, hRk, hQk⟩ ⟨X_star, hX⟩
     exact hRk (algo2Iter_R_eq_zero_of_Q_eq_zero hX hQk)
@@ -586,9 +587,9 @@ private lemma matrix_vec_injective {R m n : Type*} :
   ext i j
   exact congrFun h (j, i)
 
-/-- Kronecker-vectorization characterization of `C ⋆ X = D` in the Fourier block-diagonal domain
-for `n₃ ≠ 0`: `(I_{n₃ × l} ⊗ₖ bdiag(Ĉ)) *ᵥ vec(bdiag(X̂)) = vec(bdiag(D̂))`. -/
-theorem tProd_eq_iff_kronecker_bdiag_vec {n₁ n₂ l n₃ : ℕ} [NeZero n₃]
+/-- Kronecker-vectorization characterization of `C ⋆ X = D` in the Fourier block-diagonal domain:
+`(I_{n₃ × l} ⊗ₖ bdiag(Ĉ)) *ᵥ vec(bdiag(X̂)) = vec(bdiag(D̂))`. -/
+theorem tProd_eq_iff_kronecker_bdiag_vec {n₁ n₂ l n₃ : ℕ}
     (C : Tensor3 ℝ n₁ n₂ n₃) (X : Tensor3 ℝ n₂ l n₃) (D : Tensor3 ℝ n₁ l n₃) :
     tProd C X = D ↔
       ((1 : Matrix (Fin n₃ × Fin l) (Fin n₃ × Fin l) ℂ) ⊗ₖ bdiag (fft3Real C)) *ᵥ
@@ -600,8 +601,8 @@ theorem tProd_eq_iff_kronecker_bdiag_vec {n₁ n₂ l n₃ : ℕ} [NeZero n₃]
   rw [eq_comm, eq_tProd_iff_bdiag_fft3Real, eq_comm, ← matrix_vec_injective.eq_iff, hvec]
 
 /-- Kronecker-vectorization characterization of `X_tilde = Cᵀ ⋆ Y` in the Fourier block-diagonal
-domain for `n₃ ≠ 0`: `vec(bdiag(X̃̂)) = (I_{n₃ × l} ⊗ₖ bdiag(Cᵀ̂)) *ᵥ vec(bdiag(Ŷ))`. -/
-theorem eq_tTranspose_tProd_iff_kronecker_bdiag_vec {n₁ n₂ l n₃ : ℕ} [NeZero n₃]
+domain: `vec(bdiag(X̃̂)) = (I_{n₃ × l} ⊗ₖ bdiag(Cᵀ̂)) *ᵥ vec(bdiag(Ŷ))`. -/
+theorem eq_tTranspose_tProd_iff_kronecker_bdiag_vec {n₁ n₂ l n₃ : ℕ}
     (C : Tensor3 ℝ n₁ n₂ n₃) (X_tilde : Tensor3 ℝ n₂ l n₃) (Y : Tensor3 ℝ n₁ l n₃) :
     X_tilde = tProd (tTranspose C) Y ↔
       Matrix.vec (bdiag (fft3Real X_tilde)) =
@@ -714,8 +715,8 @@ theorem isTLeastSquaresSol_def {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n�
     IsTLeastSquaresSol C D X_tilde ↔
       ∀ X : Tensor3 ℝ n₂ l n₃, ‖tProd C X_tilde - D‖ ≤ ‖tProd C X - D‖ := Iff.rfl
 
-/-- Simp characterization of `IsTLeastSquaresSol`. -/
-@[simp, grind =] theorem isTLeastSquaresSol_iff {n₁ n₂ l n₃ : ℕ}
+/-- Characterization of `IsTLeastSquaresSol`. -/
+@[grind =] theorem isTLeastSquaresSol_iff {n₁ n₂ l n₃ : ℕ}
     {C : Tensor3 ℝ n₁ n₂ n₃} {D : Tensor3 ℝ n₁ l n₃} {X_tilde : Tensor3 ℝ n₂ l n₃} :
     IsTLeastSquaresSol C D X_tilde ↔
       ∀ X : Tensor3 ℝ n₂ l n₃, ‖tProd C X_tilde - D‖ ≤ ‖tProd C X - D‖ := Iff.rfl
@@ -828,31 +829,31 @@ theorem algo3Init_def {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     algo3Init C D X₁ =
       let R₁ := tProd (tTranspose C) D - tProd (tProd (tTranspose C) C) X₁
       let P₁ := tProd (tProd (tTranspose C) C) R₁
-      ⟨X₁, R₁, P₁, P₁⟩ := rfl
+      ⟨X₁, R₁, P₁, P₁⟩ := by rfl
 
 /-- Initial iterate field `X` of `algo3Init`. -/
 @[simp, grind =] theorem algo3Init_X {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    (algo3Init C D X₁).X = X₁ := rfl
+    (algo3Init C D X₁).X = X₁ := by rfl
 
 /-- Initial residual field `R` of `algo3Init`. -/
 @[simp, grind =] theorem algo3Init_R {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    (algo3Init C D X₁).R = tProd (tTranspose C) D - tProd (tProd (tTranspose C) C) X₁ := rfl
+    (algo3Init C D X₁).R = tProd (tTranspose C) D - tProd (tProd (tTranspose C) C) X₁ := by rfl
 
 /-- Initial projected residual field `P` of `algo3Init`. -/
 @[simp, grind =] theorem algo3Init_P {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
     (algo3Init C D X₁).P =
       tProd (tProd (tTranspose C) C)
-        (tProd (tTranspose C) D - tProd (tProd (tTranspose C) C) X₁) := rfl
+        (tProd (tTranspose C) D - tProd (tProd (tTranspose C) C) X₁) := by rfl
 
 /-- Initial search direction field `Q` of `algo3Init`. -/
 @[simp, grind =] theorem algo3Init_Q {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
     (algo3Init C D X₁).Q =
       tProd (tProd (tTranspose C) C)
-        (tProd (tTranspose C) D - tProd (tProd (tTranspose C) C) X₁) := rfl
+        (tProd (tTranspose C) D - tProd (tProd (tTranspose C) C) X₁) := by rfl
 
 /-- Single exact-arithmetic step of the least-squares solver, halting when `R_k = 0`. -/
 noncomputable def algo3Step {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
@@ -909,12 +910,12 @@ noncomputable def algo3Iter {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ 
 /-- Evaluation of `algo3Iter` at `0`. -/
 @[simp, grind =] theorem algo3Iter_zero {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) :
-    algo3Iter C D X₁ 0 = algo3Init C D X₁ := rfl
+    algo3Iter C D X₁ 0 = algo3Init C D X₁ := by rfl
 
 /-- Step recurrence of `algo3Iter` at `k + 1`. -/
 @[simp, grind =] theorem algo3Iter_succ {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X₁ : Tensor3 ℝ n₂ l n₃) (k : ℕ) :
-    algo3Iter C D X₁ (k + 1) = algo3Step C D (algo3Iter C D X₁ k) := rfl
+    algo3Iter C D X₁ (k + 1) = algo3Step C D (algo3Iter C D X₁ k) := by rfl
 
 /-- Exact equivalence of `algo3Iter C D X₁` with `algo2Iter` applied to the consistent normal
 system `(Cᵀ ⋆ C) ⋆ X = Cᵀ ⋆ D`. -/
@@ -1000,7 +1001,7 @@ noncomputable def residualNorm {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n�
 /-- Unfolding equation for `residualNorm`. -/
 theorem residualNorm_def {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X : Tensor3 ℝ n₂ l n₃) :
-    residualNorm C D X = ‖tProd C X - D‖ := rfl
+    residualNorm C D X = ‖tProd C X - D‖ := by rfl
 
 /-- Nonnegativity of `residualNorm`. -/
 theorem residualNorm_nonneg {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
@@ -1022,7 +1023,7 @@ noncomputable def relativeError {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n
 /-- Unfolding equation for `relativeError`. -/
 theorem relativeError_def {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
     (D : Tensor3 ℝ n₁ l n₃) (X : Tensor3 ℝ n₂ l n₃) :
-    relativeError C D X = ‖tProd C X - D‖ / ‖D‖ := rfl
+    relativeError C D X = ‖tProd C X - D‖ / ‖D‖ := by rfl
 
 /-- Nonnegativity of `relativeError`. -/
 theorem relativeError_nonneg {n₁ n₂ l n₃ : ℕ} (C : Tensor3 ℝ n₁ n₂ n₃)
@@ -1043,7 +1044,7 @@ noncomputable def tensorMSE {n₁ n₂ n₃ : ℕ} (X Y : Tensor3 ℝ n₁ n₂ 
 
 /-- Unfolding equation for `tensorMSE`. -/
 theorem tensorMSE_def {n₁ n₂ n₃ : ℕ} (X Y : Tensor3 ℝ n₁ n₂ n₃) :
-    tensorMSE X Y = ‖X - Y‖ ^ 2 / ((n₁ * n₂ * n₃ : ℕ) : ℝ) := rfl
+    tensorMSE X Y = ‖X - Y‖ ^ 2 / ((n₁ * n₂ * n₃ : ℕ) : ℝ) := by rfl
 
 /-- Nonnegativity of `tensorMSE`. -/
 theorem tensorMSE_nonneg {n₁ n₂ n₃ : ℕ} (X Y : Tensor3 ℝ n₁ n₂ n₃) :
@@ -1081,7 +1082,7 @@ noncomputable def tensorPSNR {n₁ n₂ n₃ : ℕ} (X Y : Tensor3 ℝ n₁ n₂
 
 /-- Unfolding equation for `tensorPSNR`. -/
 theorem tensorPSNR_def {n₁ n₂ n₃ : ℕ} (X Y : Tensor3 ℝ n₁ n₂ n₃) :
-    tensorPSNR X Y = 10 * Real.logb 10 (255 ^ 2 / tensorMSE X Y) := rfl
+    tensorPSNR X Y = 10 * Real.logb 10 (255 ^ 2 / tensorMSE X Y) := by rfl
 
 /-- Symmetry of `tensorPSNR`. -/
 theorem tensorPSNR_symm {n₁ n₂ n₃ : ℕ} (X Y : Tensor3 ℝ n₁ n₂ n₃) :

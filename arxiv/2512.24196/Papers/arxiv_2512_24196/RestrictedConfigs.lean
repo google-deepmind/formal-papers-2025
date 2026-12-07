@@ -16,7 +16,7 @@ public import PaperLib.AlgebraicGeometry.DonaldsonThomas.InterlacingMaya
 # Restricted Pyramid Configurations and Signed Slice Interlacing
 
 Formalization of Section 3.1 of Yijie Lin, *On the 1-leg Donaldson-Thomas
-$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex* (`arXiv:2512.24196v1`), together with the $l$-shifted
+$\mathbb{Z}_2\times\mathbb{Z}_2$-vertex* (`arXiv:2512.24196v2`), together with the $l$-shifted
 grids, restricted pyramid configurations, and slice-realization results from Section 3.3, under
 standard Lean axioms.
 

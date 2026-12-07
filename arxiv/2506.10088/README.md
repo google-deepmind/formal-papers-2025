@@ -1,24 +1,26 @@
-# Applicative Matching Logic (`arXiv:2506.10088v1`)
+# Applicative Matching Logic (`arXiv:2506.10088v3`)
 
-Lean 4 formalization of Laurenţiu Leuştean's *Notes on applicative matching logic* (`arXiv:2506.10088v1`), verified with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2506_10088`.
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Laurenţiu Leuştean's *Notes on applicative matching logic* (`arXiv:2506.10088v3`), verified with zero `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) inside `namespace Papers.arxiv_2506_10088`.
 
 ## Source & Attribution
 
 - **Title**: *Notes on applicative matching logic*
 - **Author(s)**: Laurenţiu Leuştean
 - **Copyright**: Copyright © 2025 Laurenţiu Leuştean (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2506.10088 (`arXiv:2506.10088v1`); arXiv cs.LO (2025)
+- **Source**: https://arxiv.org/abs/2506.10088 (`arXiv:2506.10088v3`); arXiv cs.LO (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Scope**: Formalizes all compiled definitions, lemmas, propositions, theorems, corollaries, and proofs across the main text (Language, Semantics, Proof System, Soundness, and Definedness/Equality/Totality/Membership) and Appendices A–B (`AML.tex` and its 41 `\input` files in `arXiv:2506.10088v1`).
+- **Scope**: Formalizes all compiled definitions, lemmas, propositions, theorems, corollaries, and proofs across the main text (Language, Semantics, Proof System, Soundness, and Definedness/Equality/Totality/Membership) and Appendices A–B (`AML.tex` and its 41 `\input` files in `arXiv:2506.10088v3`).
 
 ## Formalization Notes
 
-All notes below refer strictly to the compiled LaTeX source (`AML.tex` and its `\input` files) of Laurenţiu Leuştean, *Notes on applicative matching logic* (`arXiv:2506.10088v1`):
+All notes below refer strictly to the compiled LaTeX source (`AML.tex` and its `\input` files) of Laurenţiu Leuştean, *Notes on applicative matching logic* (`arXiv:2506.10088v3`):
 
 1. **Set-theoretic distributivity identity (`appendix-set-theory.tex:52`)**: The compiled source prints $(A \cup D) \cap (B \cup C) = (A \cap B) \cup (B \cap C) \cup (D \cap B) \cup (D \cap C)$, omitting the cross-term $A \cap C$ and duplicating $B \cap C$. Formalized counterexample under all hypotheses: `Papers.arxiv_2506_10088.union_inter_union_source_erratum` in [`SetTheoryAndFixpoints.lean`](Papers/arxiv_2506_10088/SetTheoryAndFixpoints.lean); repaired identity used downstream: `Papers.arxiv_2506_10088.union_inter_union_eq`.
 2. **Subpattern binder-slot exclusion (`AML-language-subpatterns.tex:5, 20-21`, `appendix-set-theory.tex:34-35`)**: The prose definition states that a subpattern of $\varphi$ is a pattern $\psi$ that occurs in $\varphi$ (an $(i,j)$-subexpression), which literally includes the bound variable slot $v_0$ at index $1$ in $\exists v_0.\,v_1$ and $V_0$ at index $1$ in $\mu V_0.\,v_1$, whereas the recursive characterization (`lines 20–21`) gives $\mathrm{SubPattern}(\exists x\,\varphi) = \mathrm{SubPattern}(\varphi) \cup \{\exists x\,\varphi\}$ and $\mathrm{SubPattern}(\mu X\,\varphi) = \mathrm{SubPattern}(\varphi) \cup \{\mu X\,\varphi\}$. Formalized counterexamples to the unguarded literal expression-occurrence reading: `Papers.arxiv_2506_10088.subpattern_literal_ex_binder_slot_erratum` and `Papers.arxiv_2506_10088.subpattern_literal_mu_binder_slot_erratum` in [`Subpatterns.lean`](Papers/arxiv_2506_10088/Subpatterns.lean); positional `OccursSubpatAt` excludes binder-variable slots immediately after $\exists$ or $\mu$ to match `subpatterns` (`Papers.arxiv_2506_10088.mem_subpatterns_iff_occursSubpatAt`).

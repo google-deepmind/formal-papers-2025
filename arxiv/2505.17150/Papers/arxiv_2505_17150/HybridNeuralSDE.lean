@@ -34,11 +34,13 @@ standard Lean axioms:
    Ornstein–Uhlenbeck prior SDE when the residual terms vanish ($b_\theta = 0, \sigma_\theta = 0$).
 2. **Hybrid control decomposition (Section 3.2, Eq. (13))**:
    $$u(\tilde{X}(t), t) = u_c(\tilde{X}(t), t) + u_\phi(\tilde{X}(t), t)$$
-   where $u_c$ is the analytical linear optimal control (`linearOptimalControl1DVec`,
-   Proposition 2, Eqs. (4)–(5)) depending on $(\lambda_\theta, \eta_\theta, \varsigma_\theta)$
-   (Eqs. (9) and (11)) and $u_\phi$ is a residual
-   non-linear control term (`Papers.arxiv_2505_17150.hybridControl`,
-   `Papers.arxiv_2505_17150.hybridControl1DVec`,
+   where $u_c$ is the future-filtered analytical linear optimal control
+   (`linearOptimalControl1DFutureVec`, Eq. (3), Proposition 2, Eqs. (4)–(5)) depending on
+   $(\lambda_\theta, \eta_\theta, \varsigma_\theta)$ (Eqs. (9) and (11)) over the active future
+   observations $\{i \in \iota \mid T_i > t\}$, and $u_\phi$ is a residual non-linear control term
+   (`Papers.arxiv_2505_17150.hybridControl`, `Papers.arxiv_2505_17150.hybridControl1DVec`,
+   `Papers.arxiv_2505_17150.hybridControl1DVec_eq_of_lt`,
+   `Papers.arxiv_2505_17150.hybridControl1DVec_eq_residual_of_le`,
    `Papers.arxiv_2505_17150.IsHybridPosteriorBMSDE1D`):
    - Coordinate decomposition of the controlled hybrid posterior drift
      (`Papers.arxiv_2505_17150.hybridPosteriorDrift1D_ofLp`).
@@ -88,8 +90,10 @@ standard Lean axioms:
   `Papers.arxiv_2505_17150.hybridPriorDiffusion1D`,
   `Papers.arxiv_2505_17150.IsHybridPriorBMSDE1D`: Eq. (12) hybrid prior SDE.
 - `Papers.arxiv_2505_17150.hybridControl`, `Papers.arxiv_2505_17150.hybridControl1DVec`,
-  `Papers.arxiv_2505_17150.IsHybridPosteriorBMSDE1D`: Eq. (13) hybrid control decomposition
-  and controlled posterior SDE.
+  `Papers.arxiv_2505_17150.hybridControl1DVec_eq_of_lt`,
+  `Papers.arxiv_2505_17150.hybridControl1DVec_eq_residual_of_le`,
+  `Papers.arxiv_2505_17150.IsHybridPosteriorBMSDE1D`: Eq. (13) hybrid control decomposition with
+  dynamic future-observation filtering and controlled posterior SDE.
 - `Papers.arxiv_2505_17150.isHybridPosteriorBMSDE1D_zero_residual_iff`,
   `Papers.arxiv_2505_17150.bmsdeELBO_hybridControl_zero_residual`: reduction and initialization
   at the analytical linear optimal control when residual networks vanish.
@@ -112,7 +116,8 @@ standard Lean axioms:
 - `main.tex` (Section 3.2 and Section 4):
   - Eq. (12) (line 225): `hybridPriorDrift1D`, `hybridPriorDiffusion1D`,
     `hybridPriorDrift1DVec`, `hybridPriorDiffusion1DMat`, `IsHybridPriorBMSDE1D`.
-  - Eq. (13) (line 231): `hybridControl`, `hybridControl1DVec`, `IsHybridPosteriorBMSDE1D`,
+  - Eq. (13) (line 231): `hybridControl`, `hybridControl1DVec`, `hybridControl1DVec_eq_of_lt`,
+    `hybridControl1DVec_eq_residual_of_le`, `IsHybridPosteriorBMSDE1D`,
     `hybridPosteriorDrift1D_ofLp`, `isHybridPosteriorBMSDE1D_zero_residual_iff`,
     `norm_sq_hybridControl_eq`, `bmsdeControlEnergy_hybridControl_zero_residual`,
     `bmsdeELBO_hybridControl_zero_residual`.
@@ -214,7 +219,7 @@ theorem hybridPriorDiffusion1DMat_apply (ς_θ : ℝ) (σ_θ : ℝ → ℝ)
 $$\mathrm{d}X(t) = \bigl(-\lambda_\theta X(t) + \eta_\theta + b_\theta(X(t))\bigr)\,\mathrm{d}t
   + \bigl(\varsigma_\theta + \sigma_\theta(X(t))\bigr)\,\mathrm{d}W(t).$$ -/
 def IsHybridPriorBMSDE1D (ℱ : Filtration ℝ≥0 mΩ) (W : Fin 1 → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
-    (hW : ∀ k : Fin 1, IsFilteredPreBrownianReal ℱ (W k) P)
+    (hW : IsFilteredIndepPreBrownian ℱ W P)
     (lam_θ η_θ ς_θ : ℝ) (b_θ σ_θ : ℝ → ℝ)
     (X : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 1)) (X₀ : Ω → EuclideanSpace ℝ (Fin 1)) : Prop :=
   IsPriorBMSDE ℱ W P hW
@@ -251,14 +256,15 @@ theorem hybridControl_zero_residual (u_c : EuclideanSpace ℝ D → ℝ≥0 → 
   ext x t i
   simp [hybridControl]
 
-/-- **1D hybrid control vector (Section 3.2, Eq. (13))** combining the
-closed-form 1D linear optimal control `linearOptimalControl1DVec lam_θ η_θ ς_θ T S₀ O` with a
+/-- **1D hybrid control vector (Section 3.2, Eq. (13))** combining the dynamically
+future-filtered 1D linear optimal control `linearOptimalControl1DFutureVec lam_θ η_θ ς_θ T S₀ O`
+(restricting at each time $t$ to observations $\{i \in \iota \mid T_i > t\}$ per Eq. (3)) with a
 scalar residual non-linear control `u_φ : ℝ → ℝ≥0 → ℝ`. -/
 def hybridControl1DVec [Fintype ι] [DecidableEq ι]
     (lam_θ η_θ ς_θ : ℝ) (T : ι → ℝ) (S₀ : Matrix ι ι ℝ) (O : EuclideanSpace ℝ ι)
     (u_φ : ℝ → ℝ≥0 → ℝ) (x : EuclideanSpace ℝ (Fin 1)) (t : ℝ≥0) :
     EuclideanSpace ℝ (Fin 1) :=
-  hybridControl (linearOptimalControl1DVec lam_θ η_θ ς_θ T S₀ O)
+  hybridControl (linearOptimalControl1DFutureVec lam_θ η_θ ς_θ T S₀ O)
     (fun y s ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ u_φ (y.ofLp 0) s)) x t
 
 @[simp]
@@ -266,16 +272,39 @@ theorem hybridControl1DVec_ofLp [Fintype ι] [DecidableEq ι]
     (lam_θ η_θ ς_θ : ℝ) (T : ι → ℝ) (S₀ : Matrix ι ι ℝ) (O : EuclideanSpace ℝ ι)
     (u_φ : ℝ → ℝ≥0 → ℝ) (x : EuclideanSpace ℝ (Fin 1)) (t : ℝ≥0) (k : Fin 1) :
     (hybridControl1DVec lam_θ η_θ ς_θ T S₀ O u_φ x t).ofLp k =
-      linearOptimalControl1D lam_θ η_θ ς_θ (t : ℝ) T S₀ O (x.ofLp 0) +
+      linearOptimalControl1DFuture lam_θ η_θ ς_θ T S₀ O t (x.ofLp 0) +
         u_φ (x.ofLp 0) t := by
   simp [hybridControl1DVec]
+
+/-- Whenever all observations lie strictly in the future ($t < T_i$ for all $i$),
+`hybridControl1DVec` agrees with `linearOptimalControl1DVec + u_φ`. -/
+theorem hybridControl1DVec_eq_of_lt [Fintype ι] [DecidableEq ι]
+    (lam_θ η_θ ς_θ : ℝ) (T : ι → ℝ) (S₀ : Matrix ι ι ℝ) (O : EuclideanSpace ℝ ι)
+    (u_φ : ℝ → ℝ≥0 → ℝ) (x : EuclideanSpace ℝ (Fin 1)) {t : ℝ≥0}
+    (hT : ∀ i : ι, (t : ℝ) < T i) :
+    hybridControl1DVec lam_θ η_θ ς_θ T S₀ O u_φ x t =
+      hybridControl (linearOptimalControl1DVec lam_θ η_θ ς_θ T S₀ O)
+        (fun y s ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ u_φ (y.ofLp 0) s)) x t := by
+  rw [hybridControl1DVec, hybridControl_apply, hybridControl_apply,
+    linearOptimalControl1DFutureVec_eq_linearOptimalControl1DVec lam_θ η_θ ς_θ T S₀ O x hT]
+
+/-- Once all observation times have elapsed ($T_i \le t$ for all $i$), the analytical linear
+control vanishes and `hybridControl1DVec` reduces to the residual control $u_\phi$. -/
+theorem hybridControl1DVec_eq_residual_of_le [Fintype ι] [DecidableEq ι]
+    (lam_θ η_θ ς_θ : ℝ) (T : ι → ℝ) (S₀ : Matrix ι ι ℝ) (O : EuclideanSpace ℝ ι)
+    (u_φ : ℝ → ℝ≥0 → ℝ) (x : EuclideanSpace ℝ (Fin 1)) {t : ℝ≥0}
+    (hT : ∀ i : ι, T i ≤ (t : ℝ)) :
+    hybridControl1DVec lam_θ η_θ ς_θ T S₀ O u_φ x t =
+      WithLp.toLp 2 (fun _ : Fin 1 ↦ u_φ (x.ofLp 0) t) := by
+  rw [hybridControl1DVec, hybridControl_apply,
+    linearOptimalControl1DFutureVec_eq_zero_of_le lam_θ η_θ ς_θ T S₀ O x hT, zero_add]
 
 /-- **Hybrid 1D controlled posterior BMSDE (Section 3.2, Eqs. (12)–(13))**:
 the variational posterior SDE associated with the hybrid prior (Eq. (12)) steered by the
 decomposed hybrid control $u = u_c + u_\phi$ (Eq. (13)). -/
 def IsHybridPosteriorBMSDE1D [Fintype ι] [DecidableEq ι]
     (ℱ : Filtration ℝ≥0 mΩ) (W : Fin 1 → ℝ≥0 → Ω → ℝ) (Q : Measure Ω)
-    (hW : ∀ k : Fin 1, IsFilteredPreBrownianReal ℱ (W k) Q)
+    (hW : IsFilteredIndepPreBrownian ℱ W Q)
     (lam_θ η_θ ς_θ : ℝ) (b_θ σ_θ : ℝ → ℝ)
     (T : ι → ℝ) (S₀ : Matrix ι ι ℝ) (O : EuclideanSpace ℝ ι)
     (u_φ : ℝ → ℝ≥0 → ℝ)
@@ -301,7 +330,7 @@ theorem hybridPosteriorDrift1D_ofLp [Fintype ι] [DecidableEq ι]
         (hybridControl1DVec lam_θ η_θ ς_θ T S₀ O u_φ) x t).ofLp i =
       (-lam_θ * x.ofLp 0 + η_θ + b_θ (x.ofLp 0)) +
         (ς_θ + σ_θ (x.ofLp 0)) *
-          (linearOptimalControl1D lam_θ η_θ ς_θ (t : ℝ) T S₀ O (x.ofLp 0) +
+          (linearOptimalControl1DFuture lam_θ η_θ ς_θ T S₀ O t (x.ofLp 0) +
             u_φ (x.ofLp 0) t) := by
   rw [bmsdePosteriorDrift_ofLp, Finset.univ_unique, Fin.default_eq_zero, Finset.sum_singleton]
   simp
@@ -309,10 +338,10 @@ theorem hybridPosteriorDrift1D_ofLp [Fintype ι] [DecidableEq ι]
 /-- **Zero-residual reduction of the hybrid posterior SDE (Section 3.2)**:
 when the residual neural networks vanish ($b_\theta = 0, \sigma_\theta = 0, u_\phi = 0$), the
 hybrid posterior SDE reduces to the purely linear Ornstein–Uhlenbeck prior SDE steered by the
-analytical optimal control $u_c = \mathrm{linearOptimalControl1DVec}$. -/
+future-filtered analytical optimal control $u_c = \mathrm{linearOptimalControl1DFutureVec}$. -/
 theorem isHybridPosteriorBMSDE1D_zero_residual_iff [Fintype ι] [DecidableEq ι]
     {ℱ : Filtration ℝ≥0 mΩ} {W : Fin 1 → ℝ≥0 → Ω → ℝ} {Q : Measure Ω}
-    {hW : ∀ k : Fin 1, IsFilteredPreBrownianReal ℱ (W k) Q}
+    {hW : IsFilteredIndepPreBrownian ℱ W Q}
     {lam_θ η_θ ς_θ : ℝ} {T : ι → ℝ} {S₀ : Matrix ι ι ℝ} {O : EuclideanSpace ℝ ι}
     {X_tilde : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin 1)}
     {X₀ : Ω → EuclideanSpace ℝ (Fin 1)} :
@@ -320,7 +349,7 @@ theorem isHybridPosteriorBMSDE1D_zero_residual_iff [Fintype ι] [DecidableEq ι]
       IsPosteriorBMSDE ℱ W Q hW
         (fun x _ ↦ WithLp.toLp 2 (fun _ : Fin 1 ↦ linearPriorDrift1D lam_θ η_θ (x.ofLp 0)))
         (fun _ _ ↦ (fun _ _ ↦ ς_θ : Matrix (Fin 1) (Fin 1) ℝ))
-        (linearOptimalControl1DVec lam_θ η_θ ς_θ T S₀ O)
+        (linearOptimalControl1DFutureVec lam_θ η_θ ς_θ T S₀ O)
         X_tilde X₀ := by
   unfold IsHybridPosteriorBMSDE1D
   have hdrift : hybridPriorDrift1DVec lam_θ η_θ 0 =
@@ -330,7 +359,7 @@ theorem isHybridPosteriorBMSDE1D_zero_residual_iff [Fintype ι] [DecidableEq ι]
       fun _ _ ↦ (fun _ _ ↦ ς_θ : Matrix (Fin 1) (Fin 1) ℝ) := by
     ext x t i j; simp [hybridPriorDiffusion1DMat]
   have hctrl : hybridControl1DVec lam_θ η_θ ς_θ T S₀ O 0 =
-      linearOptimalControl1DVec lam_θ η_θ ς_θ T S₀ O := by
+      linearOptimalControl1DFutureVec lam_θ η_θ ς_θ T S₀ O := by
     ext x t i; simp [hybridControl1DVec]
   rw [hdrift, hdiff, hctrl]
 
@@ -490,7 +519,7 @@ $W : \mathrm{Fin}\;1 \to \mathbb{R}_{\ge 0} \to \Omega \to \mathbb{R}$
 is a standard `IsPriorBMSDE` with $D = \mathrm{Fin}\;K$ and $B = \mathrm{Fin}\;1$. -/
 def IsMaFbmHybridPriorBMSDE {K : ℕ}
     (ℱ : Filtration ℝ≥0 mΩ) (W : Fin 1 → ℝ≥0 → Ω → ℝ) (P : Measure Ω)
-    (hW : ∀ k : Fin 1, IsFilteredPreBrownianReal ℱ (W k) P)
+    (hW : IsFilteredIndepPreBrownian ℱ W P)
     (A_θ : Matrix (Fin K) (Fin K) ℝ) (η_θ ς_θ : EuclideanSpace ℝ (Fin K))
     (b_θ σ_θ : EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K))
     (Y : ℝ≥0 → Ω → EuclideanSpace ℝ (Fin K))
@@ -505,7 +534,7 @@ steers the enlarged $K$-dimensional MA-fBM process via the decomposed shared-BM 
 $u = u_c + u_\phi : \mathbb{R}^K \to \mathbb{R}_{\ge 0} \to \mathbb{R}^1$. -/
 def IsMaFbmHybridPosteriorBMSDE {K : ℕ}
     (ℱ : Filtration ℝ≥0 mΩ) (W : Fin 1 → ℝ≥0 → Ω → ℝ) (Q : Measure Ω)
-    (hW : ∀ k : Fin 1, IsFilteredPreBrownianReal ℱ (W k) Q)
+    (hW : IsFilteredIndepPreBrownian ℱ W Q)
     (A_θ : Matrix (Fin K) (Fin K) ℝ) (η_θ ς_θ : EuclideanSpace ℝ (Fin K))
     (b_θ σ_θ : EuclideanSpace ℝ (Fin K) → EuclideanSpace ℝ (Fin K))
     (u_c u_φ : EuclideanSpace ℝ (Fin K) → ℝ≥0 → EuclideanSpace ℝ (Fin 1))
@@ -572,15 +601,17 @@ theorem threeLayerTanhEval1D_zero_output (H : ℕ)
 
 /-- **Joint non-vacuity witness for the hybrid neural SDE, analytical linear optimal control, and
 Section 4 experimental parameters**:
-On canonical 1-channel Wiener space `MultiWienerSpace (Fin 1)` with filtered Brownian motion
-`multiWienerCoord`, together with a continuous fractional Brownian motion of Hurst index
+On canonical 1-channel Wiener space `MultiWienerSpace (Fin 1)` with independent filtered Brownian
+motion `multiWienerCoord`, together with a continuous fractional Brownian motion of Hurst index
 $H = 65/100 \in (0, 1)$, experimental observation noise scale $\sigma_{\mathrm{obs}} = 1/10$
 ($\boldsymbol{\Sigma}_0 = 0.1^2 \mathbf{I}$), 128-neuron 3-layer $\tanh$ residual network
 `threeLayerTanhMLPSpec 1 128 1`, and linear prior parameters $\lambda = 1, \eta = 0, \varsigma = 1$
 with observation at $T_0 = 1$:
 1. The marginal observation covariance $\mathbf{C} + \boldsymbol{\Sigma}_0$ is strictly positive
    definite.
-2. The exact HJBE posterior control coincides with `hybridControl1DVec` at zero residual output.
+2. On future times ($t < 1$), the exact HJBE posterior control coincides with `hybridControl1DVec`
+   at zero residual output; once $t \ge 1$, `hybridControl1DVec` drops past observations and
+   vanishes.
 3. A pathwise-continuous fractional Brownian motion of Hurst index $H = 0.65$ exists. -/
 theorem exists_hybrid_neural_sde_optimal_control_witness :
     ∃ (θ : (threeLayerTanhMLPSpec 1 128 1).Parameters)
@@ -591,22 +622,24 @@ theorem exists_hybrid_neural_sde_optimal_control_witness :
       (T : Fin 1 → ℝ)
       (S₀ : Matrix (Fin 1) (Fin 1) ℝ)
       (O : EuclideanSpace ℝ (Fin 1)),
-      IsFilteredPreBrownianReal (multiWienerFiltration (Fin 1))
-        (multiWienerCoord (κ := Fin 1) 0) (multiWienerMeasure (Fin 1)) ∧
+      IsFilteredIndepPreBrownian (multiWienerFiltration (Fin 1))
+        (multiWienerCoord (κ := Fin 1)) (multiWienerMeasure (Fin 1)) ∧
       hurst = 65 / 100 ∧ hurst ∈ Set.Ioo (0 : ℝ) 1 ∧
       IsFractionalBrownianMotion hurst B_H P_H ∧
       (∀ ω, Continuous (fun t ↦ B_H t ω)) ∧
       S₀ = isotropicObsCov (1 / 10 : ℝ) ∧
       (linearPriorCov 1 1 0 T + S₀).PosDef ∧
       (∀ x : ℝ, threeLayerTanhEval1D 128 θ x = 0) ∧
-      (∀ x : EuclideanSpace ℝ (Fin 1),
+      (∀ (t : ℝ≥0), (t : ℝ) < 1 → ∀ x : EuclideanSpace ℝ (Fin 1),
         hjbeExactControl
           (fun _ _ ↦ Matrix.of fun (_ _ : Fin 1) ↦ (1 : ℝ))
           (fun y s ↦ multivariateGaussianPDFReal
             (linearPriorMeanVec 1 0 (s : ℝ) T (y.ofLp 0))
             (linearPriorCov 1 1 (s : ℝ) T + S₀) O)
-          x 0 =
-        hybridControl1DVec 1 0 1 T S₀ O (fun y _ ↦ threeLayerTanhEval1D 128 θ y) x 0) := by
+          x t =
+        hybridControl1DVec 1 0 1 T S₀ O (fun y _ ↦ threeLayerTanhEval1D 128 θ y) x t) ∧
+      (∀ (t : ℝ≥0), 1 ≤ (t : ℝ) → ∀ x : EuclideanSpace ℝ (Fin 1),
+        hybridControl1DVec 1 0 1 T S₀ O (fun y _ ↦ threeLayerTanhEval1D 128 θ y) x t = 0) := by
   obtain ⟨P_H, hP_H, B_H, hFBm, hFBm_cont, -⟩ :=
     exists_continuous_isFractionalBrownianMotion (H := (65 / 100 : ℝ))
       (by norm_num) (by norm_num)
@@ -614,18 +647,26 @@ theorem exists_hybrid_neural_sde_optimal_control_witness :
   let T : Fin 1 → ℝ := fun _ ↦ 1
   let S₀ : Matrix (Fin 1) (Fin 1) ℝ := isotropicObsCov (1 / 10 : ℝ)
   let O : EuclideanSpace ℝ (Fin 1) := WithLp.toLp 2 (fun _ : Fin 1 ↦ (1 : ℝ))
-  have hT : ∀ i : Fin 1, ((0 : ℝ≥0) : ℝ) ≤ T i := fun _ ↦ by simp [T]
   have hS₀ : S₀.PosDef := posDef_isotropicObsCov (by norm_num : (1 / 10 : ℝ) ≠ 0)
   have hCS : (linearPriorCov 1 1 0 T + S₀).PosDef :=
     posDef_linearPriorCov_add_isotropicObsCov one_ne_zero 1 0 T
       (fun _ ↦ by simp [T]) (by norm_num : (1 / 10 : ℝ) ≠ 0)
   refine ⟨θ, 65 / 100, P_H, hP_H, B_H, T, S₀, O,
-    isFilteredPreBrownianReal_multiWienerCoord (κ := Fin 1) 0,
+    isFilteredIndepPreBrownian_of_subsingleton inferInstance
+      isFilteredPreBrownianReal_multiWienerCoord,
     rfl, ⟨by norm_num, by norm_num⟩, hFBm, hFBm_cont, rfl, hCS,
-    fun x ↦ threeLayerTanhEval1D_zero_output 128 rfl x, fun x ↦ ?_⟩
-  rw [linearOptimalControl1D_eq_hjbe one_ne_zero 0 1 T 0 hT hS₀ O x]
-  ext k
-  simp [hybridControl1DVec, θ, threeLayerTanhEval1D_zero_output]
+    fun x ↦ threeLayerTanhEval1D_zero_output 128 rfl x, ?_, ?_⟩
+  · intro t ht x
+    have hT : ∀ i : Fin 1, (t : ℝ) < T i := fun _ ↦ by simpa [T] using ht
+    rw [linearOptimalControl1D_eq_hjbe one_ne_zero 0 1 T t (fun i ↦ (hT i).le) hS₀ O x,
+      hybridControl1DVec_eq_of_lt _ _ _ _ _ _ _ _ hT]
+    ext k
+    simp [hybridControl, θ, threeLayerTanhEval1D_zero_output]
+  · intro t ht x
+    have hT : ∀ i : Fin 1, T i ≤ (t : ℝ) := fun _ ↦ by simpa [T] using ht
+    rw [hybridControl1DVec_eq_residual_of_le _ _ _ _ _ _ _ _ hT]
+    ext k
+    simp [θ, threeLayerTanhEval1D_zero_output]
 
 end MaFbmAndExperiments
 

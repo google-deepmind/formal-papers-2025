@@ -1,11 +1,13 @@
 # Certified Lower Bounds and Efficient Estimation of Minimum Accuracy in Quantum Kernel Methods (`arXiv:2512.20588`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Source & Attribution
 
 - **Title**: *Certified Lower Bounds and Efficient Estimation of Minimum Accuracy in Quantum Kernel Methods*
 - **Author(s)**: Demerson N. Gonçalves, Tharso D. Fernandes, Andrias M. M. Cordeiro, Pedro H. G. Lugao, João T. Dias
 - **Copyright**: Copyright © 2025 Demerson N. Gonçalves, Tharso D. Fernandes, Andrias M. M. Cordeiro, Pedro H. G. Lugao, João T. Dias (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2512.20588 (`arXiv:2512.20588`)
+- **Source**: https://arxiv.org/abs/2512.20588 (`arXiv:2512.20588v1`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.

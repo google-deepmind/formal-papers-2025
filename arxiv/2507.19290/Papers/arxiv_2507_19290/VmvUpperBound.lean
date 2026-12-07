@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Noah Amsel, Pratyush Avi, Tyler Chen, Feyza
    Duman Keles, Chinmay Hegde, Cameron Musco, Christopher Musco, David Persson, "Query Efficient
-   Structured Matrix Learning", arXiv:2507.19290 (v1), https://arxiv.org/abs/2507.19290.
+   Structured Matrix Learning", arXiv:2507.19290 (v2), https://arxiv.org/abs/2507.19290.
    Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import TauCeti.Probability.Moments.Pi
 /-!
 # Vector-Matrix-Vector Query Upper Bound for Finite Matrix Families
 
-Formalizes Appendix A.1 of `arXiv:2507.19290v1`:
+Formalizes Appendix A.1 of `arXiv:2507.19290v2`:
 
 1. **Rademacher bilinear-form moments (`vmvSingleEst`)**: For independent Rademacher vectors
    `x, y ∈ {-1, 1}^n` and any `C : Matrix (Fin n) (Fin n) ℝ`, the estimator `(xᵀ C y)^2` is

@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yonathan Efroni, Ben Kretzu, Daniel Jiang,
    Jalaj Bhandari, Zheqing, Zhu, Karen Ullrich, "Aligned Multi Objective Optimization",
-   arXiv:2502.14096 (v1), https://arxiv.org/abs/2502.14096v1. Original paper copyright (c) 2025
+   arXiv:2502.14096 (v2), https://arxiv.org/abs/2502.14096v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -18,12 +18,12 @@ import TauCeti.Analysis.Matrix.Eigenvalues.Basic
 import TauCeti.Analysis.Matrix.Eigenvalues.OperatorNorm
 
 /-!
-# Core Definitions and Matrix Eigenvalue API (`arXiv:2502.14096v1`)
+# Core Definitions and Matrix Eigenvalue API (`arXiv:2502.14096v2`)
 
 Canonical formalization of the problem setup, extremal Hessian eigenvalue API, structural
 curvature parameters, and weight-optimizer specifications from Yonathan Efroni, Ben Kretzu,
 Daniel Jiang, Jalaj Bhandari, Zheqing (Bill) Zhu, and Karen Ullrich,
-*"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v1`).
+*"Aligned Multi Objective Optimization"* (`arXiv:2502.14096v2`).
 
 ## Main declarations
 
@@ -45,7 +45,7 @@ Daniel Jiang, Jalaj Bhandari, Zheqing (Bill) Zhu, and Karen Ullrich,
 ## Source correspondence
 
 Read against `main_paper.tex` and `appendix.tex`
-(`arXiv:2502.14096v1`):
+(`arXiv:2502.14096v2`):
 
 * `\label{eq:aligned_functions}`: `IsCommonMinimizer`.
 * `\label{alg:Weighted-GD}`: `weightedGDStep`.
@@ -60,7 +60,7 @@ Read against `main_paper.tex` and `appendix.tex`
 ## Formalization Notes
 
 None in this module; see `README.md#formalization-notes` for discrepancies elsewhere in
-`arXiv:2502.14096v1`.
+`arXiv:2502.14096v2`.
 -/
 
 @[expose] public section

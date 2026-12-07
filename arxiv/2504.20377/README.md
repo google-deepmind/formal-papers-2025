@@ -1,5 +1,7 @@
 # On Column Sufficiency and Extended Horizontal Linear Complementarity Problem (`arXiv:2504.20377v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 ## Formalization Notes
 
 The notes below record statement discrepancies and implicit hypotheses encountered while formalizing `main.tex` (`arXiv:2504.20377v1`), together with the corresponding Lean counterexamples and amended formulations inside `namespace Papers.arxiv_2504_20377`.

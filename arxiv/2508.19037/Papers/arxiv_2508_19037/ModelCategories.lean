@@ -67,7 +67,7 @@ cofibrancy and colimit computation for sequential diagrams `ℕ ⥤ M`.
 None.
 -/
 
-@[expose] public section
+public section
 
 universe v v₁ u u₁
 

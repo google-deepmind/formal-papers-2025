@@ -1,5 +1,7 @@
 # Dynamical Structure of AGM over Finite Fields with Order Congruent to $5 \bmod 8$
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Daniel A. N. Vargas, *"Dynamical structure of AGM over finite fields with
 order congruent to $5 \bmod 8$"* (`arXiv:2504.07973`).
 
@@ -105,7 +107,7 @@ version.
 - **Author**: Daniel A. N. Vargas (Department of Mathematics, Harvey Mudd College)
 - **Copyright**: Copyright © 2025 Daniel A. N. Vargas (retained under the Creative Commons
   Attribution 4.0 International license)
-- **Source**: <https://arxiv.org/abs/2504.07973> (`arXiv:2504.07973`, compiled source
+- **Source**: <https://arxiv.org/abs/2504.07973> (`arXiv:2504.07973v1`, compiled source
   `submission-with-bbl.tex`, dated `2025-03-25`)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (`CC BY 4.0`,
   <https://creativecommons.org/licenses/by/4.0/>; legal code at

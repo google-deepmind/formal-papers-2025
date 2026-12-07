@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ke He, Le He, Lisheng Fan, Xianfu Lei,
    Thang X. Vu, George K. Karagiannidis, Symeon Chatzinotas, "SCA-LLM: Spectral-Attentive
-   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v1),
+   LLM-Based Wireless World Modeling for Agentic Communications", arXiv:2509.08139 (v2),
    https://arxiv.org/abs/2509.08139. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -24,7 +24,7 @@ import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 This module formalizes the physical wireless channel model, time-division duplexing (TDD)
 channel reciprocity, uplink pilot reception and least-squares (LS) channel estimation,
 historical/future channel state information (CSI) time-series windows, and complex-to-real
-matrix vectorization for `arXiv:2509.08139v1` under standard Lean axioms.
+matrix vectorization for `arXiv:2509.08139v2` under standard Lean axioms.
 
 ## Main declarations
 
@@ -64,20 +64,24 @@ matrix vectorization for `arXiv:2509.08139v1` under standard Lean axioms.
 * Section II-A (`manuscript.tex`, lines 157–164) and Section IV (`manuscript.tex`, lines 261–263):
   OFDM bandwidth $B = K \Delta f$, orthogonal subcarriers $k = 0, \dots, K - 1$, and parallel
   subcarrier batching.
-* Section II-B, Eq. (1) `\label{eq:channel_model_formatted}` (`manuscript.tex`, lines 165–187):
+* Section II-B, Eq. (1) (`manuscript.tex`, lines 165–187):
   3GPP TR 38.901 GSCM uplink channel matrix $\mathbf{H}_{\mathrm{UL}}(t, f)$.
-* Section III-A, Eq. (2) `\label{eq:reciprocity}` (`manuscript.tex`, lines 193–200): TDD channel
+* Section III-A, Eq. (2) (`manuscript.tex`, lines 193–200): TDD channel
   reciprocity $\mathbf{H}_{\mathrm{DL}} = \mathbf{H}_{\mathrm{UL}}^T$.
-* Section III-B, Eqs. (3)–(7) `\label{eq:channel_estimation_model}`, `\label{eq:dl_prediction}`
-  (`manuscript.tex`, lines 202–237): uplink pilot signal model, LS estimation, historical and
-  future CSI windows, and reciprocal downlink prediction.
-* Section IV, Eq. (8) `\label{eq:vectorization}` (`manuscript.tex`, lines 254–263) and Section V-A
+* Section III-B, Eqs. (3)–(7) (`manuscript.tex`, lines 202–237): uplink pilot signal model,
+  LS estimation, historical and future CSI windows, and reciprocal downlink prediction.
+* Section IV, Eq. (8) (`manuscript.tex`, lines 254–263) and Section V-A
   (`manuscript.tex`, lines 414–420): real-valued CSI vectorization $\mathbf{h}(t) \in \mathbb{R}^N$
   with $N = 2 N_{\mathrm{BS}} N_{\mathrm{UE}}$ and $4 \times 4$ MIMO-OFDM benchmark parameters.
 
 ## Formalization Notes
 
-None in the sections formalized here.
+- In the concrete analytic non-vacuity witness `benchmarkOFDMGrid`, `fBase = 2.4 GHz` sets
+  subcarrier `k = 0` at `2,400,000,000 Hz` (with `12` subcarriers spaced by `120 kHz` for
+  `1.44 MHz` bandwidth) rather than centering the band around `2.4 GHz` (`fBase = 2,399,340,000 Hz`
+  for symmetric `(f_0 + f_11) / 2 = 2.4 GHz`), so that `f_0 * tau = 240` gives an exact integer
+  phase cycle in `benchmarkGSCMChannel4x4_uplinkCSI_fBase_zero_zero`. All general OFDM and GSCM
+  theorems quantify over an arbitrary `OFDMGrid`.
 -/
 
 public section
@@ -108,22 +112,22 @@ def OFDMGrid.subcarrierFreq (G : OFDMGrid) (k : Fin G.numSubcarriers) : ℝ :=
 
 theorem OFDMGrid.subcarrierFreq_def (G : OFDMGrid) (k : Fin G.numSubcarriers) :
     G.subcarrierFreq k = G.fBase + (k : ℝ) * G.deltaF := by
-  rfl
+  cases G; rfl
 
 @[simp, grind =]
 theorem OFDMGrid.subcarrierFreq_zero (G : OFDMGrid) (hK : 0 < G.numSubcarriers) :
     G.subcarrierFreq ⟨0, hK⟩ = G.fBase := by
-  simp [OFDMGrid.subcarrierFreq]
+  simp [G.subcarrierFreq_def]
 
 theorem OFDMGrid.subcarrierFreq_sub (G : OFDMGrid) (k k' : Fin G.numSubcarriers) :
     G.subcarrierFreq k - G.subcarrierFreq k' = (((k : ℤ) - (k' : ℤ) : ℤ) : ℝ) * G.deltaF := by
-  simp only [OFDMGrid.subcarrierFreq, Int.cast_sub, Int.cast_natCast]
+  simp only [G.subcarrierFreq_def, Int.cast_sub, Int.cast_natCast]
   ring
 
 theorem OFDMGrid.subcarrierFreq_strictMono (G : OFDMGrid) (hΔ : 0 < G.deltaF) :
     StrictMono G.subcarrierFreq := by
   intro k k' hkk'
-  simp only [OFDMGrid.subcarrierFreq]
+  simp only [G.subcarrierFreq_def]
   have hk : (k : ℝ) < (k' : ℝ) := Nat.cast_lt.mpr hkk'
   linarith [mul_lt_mul_of_pos_right hk hΔ]
 
@@ -137,7 +141,7 @@ def OFDMGrid.totalBandwidth (G : OFDMGrid) : ℝ :=
 
 theorem OFDMGrid.totalBandwidth_def (G : OFDMGrid) :
     G.totalBandwidth = (G.numSubcarriers : ℝ) * G.deltaF := by
-  rfl
+  cases G; rfl
 
 theorem OFDMGrid.totalBandwidth_nonneg (G : OFDMGrid) (hΔ : 0 ≤ G.deltaF) :
     0 ≤ G.totalBandwidth :=
@@ -145,8 +149,8 @@ theorem OFDMGrid.totalBandwidth_nonneg (G : OFDMGrid) (hΔ : 0 ≤ G.deltaF) :
 
 theorem OFDMGrid.totalBandwidth_pos (G : OFDMGrid)
     (hK : 0 < G.numSubcarriers) (hΔ : 0 < G.deltaF) :
-    0 < G.totalBandwidth :=
-  mul_pos (Nat.cast_pos.mpr hK) hΔ
+    0 < G.totalBandwidth := by
+  rw [G.totalBandwidth_def]; exact mul_pos (Nat.cast_pos.mpr hK) hΔ
 
 /-- Continuous-time complex exponential waveform $t \mapsto e^{2\pi i f_k t}$ of the $k$-th
 OFDM subcarrier. -/
@@ -155,12 +159,12 @@ def subcarrierWave (G : OFDMGrid) (k : Fin G.numSubcarriers) (t : ℝ) : ℂ :=
 
 theorem subcarrierWave_def (G : OFDMGrid) (k : Fin G.numSubcarriers) (t : ℝ) :
     subcarrierWave G k t = Complex.exp (2 * Real.pi * Complex.I * G.subcarrierFreq k * t) := by
-  rfl
+  cases G; rfl
 
 @[simp, grind =]
 theorem subcarrierWave_zero_time (G : OFDMGrid) (k : Fin G.numSubcarriers) :
     subcarrierWave G k 0 = 1 := by
-  simp [subcarrierWave]
+  simp [subcarrierWave_def G]
 
 @[simp, grind =]
 theorem norm_subcarrierWave (G : OFDMGrid) (k : Fin G.numSubcarriers) (t : ℝ) :
@@ -175,8 +179,9 @@ theorem norm_subcarrierWave (G : OFDMGrid) (k : Fin G.numSubcarriers) (t : ℝ) 
   exact Complex.norm_exp_ofReal_mul_I _
 
 theorem subcarrierWave_contDiff (G : OFDMGrid) (k : Fin G.numSubcarriers) :
-    ContDiff ℝ ⊤ (subcarrierWave G k) :=
-  Complex.contDiff_exp.comp (contDiff_const.mul Complex.ofRealCLM.contDiff)
+    ContDiff ℝ ⊤ (subcarrierWave G k) := by
+  rw [funext (subcarrierWave_def G k)]
+  exact Complex.contDiff_exp.comp (contDiff_const.mul Complex.ofRealCLM.contDiff)
 
 /-- Pointwise Hermitian product of two OFDM subcarrier waveforms as a complex exponential at the
 integer harmonic difference $(k - k') \Delta f$. -/
@@ -371,32 +376,32 @@ theorem rayPhase_def (R : RayPath) (t f : ℝ) :
     rayPhase R t f =
       Complex.exp (-Complex.I * (2 * Real.pi * f * R.tau)) *
         Complex.exp (Complex.I * (2 * Real.pi * R.doppler * t)) := by
-  rfl
+  cases R; rfl
 
 theorem rayPhase_eq_exp (R : RayPath) (t f : ℝ) :
     rayPhase R t f =
       Complex.exp (((2 * Real.pi * (R.doppler * t - f * R.tau) : ℝ) : ℂ) * Complex.I) := by
-  rw [rayPhase, ← Complex.exp_add]
+  rw [rayPhase_def R, ← Complex.exp_add]
   congr 1
   push_cast
   ring
 
 @[simp, grind =]
 theorem rayPhase_zero_zero (R : RayPath) : rayPhase R 0 0 = 1 := by
-  simp [rayPhase]
+  simp [rayPhase_def R]
 
 @[simp, grind =]
 theorem norm_rayPhase (R : RayPath) (t f : ℝ) : ‖rayPhase R t f‖ = 1 := by
-  rw [rayPhase_eq_exp]
+  rw [rayPhase_eq_exp R]
   exact Complex.norm_exp_ofReal_mul_I _
 
 theorem rayPhase_of_doppler_zero (R : RayPath) (h : R.doppler = 0) (t f : ℝ) :
     rayPhase R t f = rayPhase R 0 f := by
-  simp [rayPhase, h]
+  simp [rayPhase_def R, h]
 
 theorem rayPhase_of_tau_zero (R : RayPath) (h : R.tau = 0) (t f : ℝ) :
     rayPhase R t f = rayPhase R t 0 := by
-  simp [rayPhase, h]
+  simp [rayPhase_def R, h]
 
 theorem rayPhase_contDiff (R : RayPath) :
     ContDiff ℝ ⊤ (fun p : ℝ × ℝ ↦ rayPhase R p.1 p.2) := by
@@ -463,7 +468,7 @@ theorem GSCMChannel.uplinkCSI_def {nBS nUE nClusters nRays : ℕ}
         ((C.rays n m).alpha * rayPhase (C.rays n m) t f) •
           Matrix.vecMulVec (C.aBS (C.rays n m).zoa (C.rays n m).aoa)
             (star (C.aUE (C.rays n m).zod (C.rays n m).aod)) := by
-  rfl
+  cases C; rfl
 
 @[simp, grind =]
 theorem GSCMChannel.uplinkCSI_apply {nBS nUE nClusters nRays : ℕ}
@@ -473,7 +478,7 @@ theorem GSCMChannel.uplinkCSI_apply {nBS nUE nClusters nRays : ℕ}
         (C.rays n m).alpha * rayPhase (C.rays n m) t f *
           (C.aBS (C.rays n m).zoa (C.rays n m).aoa i *
             star (C.aUE (C.rays n m).zod (C.rays n m).aod j)) := by
-  simp [GSCMChannel.uplinkCSI, Matrix.sum_apply, Matrix.vecMulVec_apply]
+  simp [C.uplinkCSI_def, Matrix.sum_apply, Matrix.vecMulVec_apply]
 
 /-- Joint $C^\infty$ smoothness of the GSCM uplink channel response $(t, f) \mapsto
 \mathbf{H}_{\mathrm{UL}}(t, f)$. -/
@@ -526,7 +531,7 @@ theorem GSCMChannel.frobenius_norm_uplinkCSI_le {nBS nUE nClusters nRays : ℕ}
         ‖(C.rays n m).alpha‖ *
           ‖WithLp.toLp 2 (C.aBS (C.rays n m).zoa (C.rays n m).aoa)‖ *
           ‖WithLp.toLp 2 (C.aUE (C.rays n m).zod (C.rays n m).aod)‖ := by
-  unfold GSCMChannel.uplinkCSI
+  rw [C.uplinkCSI_def]
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun n _ ↦ ?_)
   refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun m _ ↦ ?_)
   rw [norm_smul, norm_mul, norm_rayPhase, mul_one, frobenius_norm_vecMulVec_star, mul_assoc]
@@ -1300,7 +1305,9 @@ theorem norm_toLp_ulaSteeringVec (nAnt : ℕ) (zoa aoa : ℝ) :
   simp
 
 /-- Benchmark $2.4\;\mathrm{GHz}$, $12$-subcarrier, $120\;\mathrm{kHz}$-spaced OFDM grid with
-$1.44\;\mathrm{MHz}$ total bandwidth. -/
+$1.44\;\mathrm{MHz}$ total bandwidth, placing subcarrier $k = 0$ at `fBase = 2.4 GHz` for
+closed-form phase cancellation in the analytic non-vacuity witness (whereas Section V-A centers the
+band at `2.4 GHz`, corresponding to `fBase = 2,399,340,000 Hz`). -/
 @[expose]
 def benchmarkOFDMGrid : OFDMGrid where
   fBase := 2400000000
@@ -1336,6 +1343,19 @@ def benchmarkGSCMChannel4x4 : GSCMChannel 4 4 2 2 where
       aoa := (c.val : ℝ) * (Real.pi / 4)
       zod := Real.pi / 4
       aod := (r.val : ℝ) * (Real.pi / 6) }
+
+lemma benchmarkGSCMChannel4x4_def :
+    benchmarkGSCMChannel4x4 =
+      { aBS := ulaSteeringVec 4
+        aUE := ulaSteeringVec 4
+        rays := fun c r ↦
+          { alpha := if c.val = 0 ∧ r.val = 0 then 1 else (1 / 2 : ℂ)
+            tau := (c.val + 1 : ℝ) * 1e-7
+            doppler := (r.val + 1 : ℝ) * 50
+            zoa := Real.pi / 3
+            aoa := (c.val : ℝ) * (Real.pi / 4)
+            zod := Real.pi / 4
+            aod := (r.val : ℝ) * (Real.pi / 6) } } := by rfl
 
 @[simp, grind =]
 lemma benchmarkGSCMChannel4x4_aBS : benchmarkGSCMChannel4x4.aBS = ulaSteeringVec 4 := by rfl

@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2502_03154.Theorem1UpperAux
 
+import Papers.arxiv_2502_03154.SeriesAux
+
 /-!
 # Large-Growth Cases of the Single-Sequence Upper Bound
 
@@ -27,10 +29,10 @@ which `x_n ≥ 2 ^ n` eventually, verified under standard Lean axioms:
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 3):
-  Cases 1 and 2 in the proof of  (lines 445–851).
+  Cases 1 and 2 in the proof of Lemma 16 (`lem:upper bound 1`, lines 445–851).
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 

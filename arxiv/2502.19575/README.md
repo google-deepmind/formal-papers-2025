@@ -1,5 +1,7 @@
 # Formalization of *Polynomial Continued Fractions for Algebraic Numbers* (`arXiv:2502.19575v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 A complete, `sorry`-free Lean 4 formalization of Henri Cohen's *Polynomial Continued Fractions for Algebraic Numbers* (`arXiv:2502.19575v1`, 2025-02-26). Every compiled definition, lemma, proposition, theorem, corollary, and worked example in `main.tex` is formalized inside `namespace Papers.arxiv_2502_19575` and proved **solely under standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with zero additional axioms.
 
 Minor typographical discrepancies and one intermediate inequality in the proof of Theorem 3.1(1) in the source preprint (`arXiv:2502.19575v1`) are repaired directly in the proofs and documented with formal counterexamples under [Formalization Notes](#formalization-notes).

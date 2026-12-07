@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Omer Luxembourg, Haim Permuter, Eliya
    Nachmani, "Plan for Speed: Dilated Scheduling for Masked Diffusion Language Models",
-   arXiv:2506.19037 (v1), https://arxiv.org/abs/2506.19037v1. Original paper copyright (c) 2026
+   arXiv:2506.19037 (v5), https://arxiv.org/abs/2506.19037v5. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -35,7 +35,7 @@ import TauCeti.Probability.MarkovChain.Stationary
 # Primitive Finite Markov Mixing, Bi-Infinite Stationary Laws, and Cylinder Factorization
 
 This module establishes the finite-state Markov chain foundations needed for Assumption
-`assump:fast_mixing_vlmc` and Lemma `lemma:mi_bound` (`arXiv:2506.19037v1`):
+`assump:fast_mixing_vlmc` and Lemma `lemma:mi_bound` (`arXiv:2506.19037v5`):
 
 1. **Finite primitive Markov geometric & ψ-mixing**: strict positivity and uniqueness of the
    stationary distribution, Doeblin minorization of a strictly positive power `T ^ K`, and
@@ -58,7 +58,7 @@ This module establishes the finite-state Markov chain foundations needed for Ass
 ## Source correspondence
 
 - `assump:fast_mixing_vlmc`, `lemma:mi_bound`, and Appendix `app:mi_decay`
-  (`arXiv:2506.19037v1`, lines 473–480, 917–977).
+  (`arXiv:2506.19037v5`, lines 473–480, 917–977).
 -/
 
 public section

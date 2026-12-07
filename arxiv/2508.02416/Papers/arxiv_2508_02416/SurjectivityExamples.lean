@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Julien Guyon, Thibault Jeannin, Benjamin
    Jourdain, "On the surjectivity of the conditional expectation given a real random variable",
-   arXiv:2508.02416 (v1), https://arxiv.org/abs/2508.02416v1. Original paper copyright (c) 2025
+   arXiv:2508.02416 (v2), https://arxiv.org/abs/2508.02416v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -59,11 +59,11 @@ separation between open-ball and closed-ball images of the conditional expectati
 ## Source correspondence
 
 Corresponds to Section 3 (Remark after Proposition `\label{corball}`, Example `\label{remark24}`,
-Remark after Proposition `\label{kkk}`, and Corollary `\label{cor2}`) of `arXiv:2508.02416v1`.
+Remark after Proposition `\label{kkk}`, and Corollary `\label{cor2}`) of `arXiv:2508.02416v2`.
 
 ## Formalization Notes
 
-In the proof of Corollary `\label{cor2}` (ii) in `arXiv:2508.02416v1`, the discrete probability
+In the proof of Corollary `\label{cor2}` (ii) in `arXiv:2508.02416v2`, the discrete probability
 measure is printed as `ν = ∑_{m ∈ ℕ} 2^{-m} δ_{q_m}`, whose weights sum to `2` when `0 ∈ ℕ`
 (`cor2_printed_weights_sum_eq_two`); `cor2_part_ii` uses the normalized weights `2^{-(m + 1)}`.
 -/

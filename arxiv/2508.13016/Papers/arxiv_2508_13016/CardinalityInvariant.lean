@@ -72,9 +72,9 @@ cardinal functions* (`arXiv:2508.13016`, lines 602–725), inside
 
 ## Formalization Notes
 
-- Section 5 Example (`Bounded-ranges-of-cardinal-functions-FIN.tex`, line 635): omits `x₁ < 1`
-  (`a < 1`) needed for `1 ∈ cis (consSeq a dyadicSeq)` (for `a = 4 / 3`, `1 ∉ cis`). See
-  `README.md#formalization-notes` and `Papers/arxiv_2508_13016/Errata.lean`.
+- Section 5, Example 5.4 (`Bounded-ranges-of-cardinal-functions-FIN.tex:635`, unlabelled in TeX):
+  omits `x₁ < 1` (`a < 1`) needed for `1 ∈ cis (consSeq a dyadicSeq)` (for `a = 4 / 3`,
+  `1 ∉ cis`). See `README.md#formalization-notes` and `Papers/arxiv_2508_13016/Errata.lean`.
 -/
 
 public section

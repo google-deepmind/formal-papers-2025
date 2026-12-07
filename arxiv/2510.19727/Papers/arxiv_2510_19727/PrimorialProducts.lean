@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
 Adapted (AI-generated Lean 4 formalization) from: Stijn Cambie and Wouter van Doorn,
 "Resolution of two conjectures by Erdős and Hall concerning separable numbers",
-arXiv:2510.19727 (v1), https://arxiv.org/abs/2510.19727.
+arXiv:2510.19727 (v2), https://arxiv.org/abs/2510.19727.
 Original paper copyright (c) 2025-2026 the author(s), licensed under CC BY 4.0
 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see Section 5 of
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -22,7 +22,7 @@ import Mathlib.NumberTheory.PrimeCounting
 # Interlocking Pairs Multiplying to the Product of the First $k$ Primes
 
 This module formalizes the resolution of the second conjecture of Erdős and Hall (1978) by Cambie
-and van Doorn (`arXiv:2510.19727v1`): there are only finitely many interlocking pairs $(m, n)$
+and van Doorn (`arXiv:2510.19727v2`): there are only finitely many interlocking pairs $(m, n)$
 whose product $m n$ equals the product $P_k$ of the first $k$ primes, and in fact $k \le 8$ for
 every such pair.
 
@@ -60,14 +60,14 @@ Specifically, we define $P_k$ (`firstPrimesProd`) and prove:
 
 ## Source correspondence
 
-* Abstract (`arXiv:2510.19727v1`, line 73) and Section 1 (`\label{sec:intro}`, line 85):
+* Abstract (`arXiv:2510.19727v2`, line 73) and Section 1 (line 85):
   `finite_interlocking_mul_eq_firstPrimesProd`.
-* Section 2 (`\label{sec:results}`, line 221): `firstPrimesProd`,
+* Section 2 (line 221): `firstPrimesProd`,
   `two_pow_le_abs_card_divisors_sub_of_mul_eq_firstPrimesProd_odd`,
   `not_areInterlocking_of_mul_eq_firstPrimesProd_odd`.
-* Section 2, Theorem 9 (`\label{thm:onlyfewproducts}`, lines 223–229):
+* Section 2, Theorem 9 (lines 223–229):
   `le_eight_of_areInterlocking_of_mul_eq_firstPrimesProd`.
-* Section 2, concluding remark (`arXiv:2510.19727v1`, lines 231–232):
+* Section 2, concluding remark (`arXiv:2510.19727v2`, lines 231–232):
   `exists_areInterlocking_mul_eq_firstPrimesProd_of_even_le_eight`.
 
 ## Formalization notes

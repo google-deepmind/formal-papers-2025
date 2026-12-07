@@ -1,5 +1,7 @@
 # Formalization of `arXiv:2508.20997v1`: Sensing Capacity of Gaussian "Beam-Pointing" Channels with Block Memory and Feedback
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical definitions, identities, dynamic programming outer bound,
 memoryless single-slot reductions, and posterior coded beam acquisition inner bound in
 `arXiv:2508.20997v1`, verified under standard Lean axioms (`propext`, `Classical.choice`,
@@ -14,8 +16,7 @@ memoryless single-slot reductions, and posterior coded beam acquisition inner bo
 > adaptive-feedback entropy identity (`lines 266–268`) for $\mathsf{Q} \ge 2$, the
 > alignment-indicator data-processing inequality (`line 332`) for unequal per-beam powers, and the
 > zero-mean Gaussian-input miss-detection distribution claim (`line 702`). See
-> [Refuted Key Results](#refuted-key-results) below and `## Formalization Notes` for exact theorem
-> statements and source line references.
+> `## Formalization Notes` below for exact theorem statements and source line references.
 
 ## Formalization Notes
 
@@ -60,10 +61,10 @@ standard Lean axioms.
     `blockSensingRate_singleSlot_eq_log_sub_condEntropy`, and `blockJointPMF_indep_of_openLoop`
     establish exact equality whenever $\underline{S} \perp \underline{X}^{\mathsf{Q}}$ (in
     particular for $\mathsf{Q} = 1$ and for open-loop policies).
-  - `exists_adaptive_blockSensingRate_lt_log_sub_condEntropy` constructs a physical GBP AWGN
-    two-slot ($M = 2$, $\mathsf{Q} = 2$, $q = 1$, $\nu = 3$, $B = 16$, $0 < P_{\mathrm{FA}},
-    P_{\mathrm{MD}} < 1/2$) codebook and admissible adaptive causal feedback policy on
-    `gbpMatrixFeedbackPMF 3` and `gbpMatrixPower` where $I(\underline{S}; Z^2 \mid
+  - `Papers.arxiv_2508_20997.exists_adaptive_blockSensingRate_lt_log_sub_condEntropy` constructs a
+    physical GBP AWGN two-slot ($M = 2$, $\mathsf{Q} = 2$, $q = 1$, $\nu = 3$, $B = 16$, $0 <
+    P_{\mathrm{FA}}, P_{\mathrm{MD}} < 1/2$) codebook and admissible adaptive causal feedback policy
+    on `gbpMatrixFeedbackPMF 3` and `gbpMatrixPower` where $I(\underline{S}; Z^2 \mid
     \underline{X}^2) < \log 2 - H(\underline{S} \mid \underline{X}^2, Z^2)$.
 
 ### 3. True Alignment Indicator Data-Processing Inequality (`GBP-ISIT2025-v3.tex:332`)
@@ -81,11 +82,12 @@ standard Lean axioms.
 - **Formalization (`ChannelIdentities.lean`)**:
   - `condMutualInfo_le_indicator_of_markov` and `blockSensingRate_le_indicator_of_factor` prove the
     inequality whenever the feedback channel factors through $(\underline{X}_j, T_j)$.
-  - `exists_unequal_power_dpi_counterexample` exhibits a single-slot ($M = 2$, $\mathsf{Q} = 1$,
-    $q = 1$, $\nu = 3$, $P_{\mathrm{FA}} < 1/2$) matrix $\underline{X}_1$ assigning distinct
-    nonzero amplitudes ($1$ and $4$) to the two beams on `gbpMatrixFeedbackPMF 3`, so that
-    $T_1 \equiv 1$ gives $I(\underline{S}; T_1 \mid \underline{X}_1) = 0$ while the energy-threshold
-    feedback satisfies $I(\underline{S}; Z_1 \mid \underline{X}_1) > 0$.
+  - `Papers.arxiv_2508_20997.exists_unequal_power_dpi_counterexample` exhibits a single-slot ($M =
+    2$, $\mathsf{Q} = 1$, $q = 1$, $\nu = 3$, $P_{\mathrm{FA}} < 1/2$) matrix $\underline{X}_1$
+    assigning distinct nonzero amplitudes ($1$ and $4$) to the two beams on
+    `gbpMatrixFeedbackPMF 3`, so that $T_1 \equiv 1$ gives $I(\underline{S}; T_1 \mid
+    \underline{X}_1) = 0$ while the energy-threshold feedback satisfies $I(\underline{S}; Z_1 \mid
+    \underline{X}_1) > 0$.
 
 ### 4. Complex AWGN Normalization and Gaussian-Input Chi-Squared Law (`GBP-ISIT2025-v3.tex:181`, `GBP-ISIT2025-v3.tex:336`, `GBP-ISIT2025-v3.tex:343`, `GBP-ISIT2025-v3.tex:702`)
 
@@ -107,16 +109,18 @@ standard Lean axioms.
   - `map_two_mul_normSq_properComplexGaussianMeasure_zero`,
     `map_two_mul_normSq_shift_properComplexGaussianMeasure`, `falseAlarmProb_eq_one_sub_cdf`, and
     `missDetectionProb_eq_cdf` establish the exact $2\|\underline{Y}\|^2$ central and noncentral
-    chi-squared identities on `properComplexGaussianMeasure`, while
-    `falseAlarmProb_ne_unscaled_chiSquared_cdf` ($q = 1$, $\nu = 3$, $P_{\mathrm{FA}} < 1/2$)
-    verifies the strict discrepancy from the unscaled expression $1 - F_{\chi^2_{2q}}(\nu)$.
+    chi-squared identities on `properComplexGaussianMeasure` and `noncentralChiSquaredMeasure`,
+    while `Papers.arxiv_2508_20997.falseAlarmProb_ne_unscaled_chiSquared_cdf` ($q = 1$, $\nu = 3$,
+    $P_{\mathrm{FA}} < 1/2$) verifies the strict discrepancy from the unscaled expression $1 -
+    F_{\chi^2_{2q}}(\nu)$.
   - `map_two_mul_normSq_gaussianInput_eq` and `map_two_mul_normSq_gaussianInput_conv_eq` derive the
     scaled central law $(1 + \frac{\sigma_m^2}{q})\chi^2_{2q}$ for zero-mean Gaussian inputs plus
-    independent AWGN, and `gaussianInput_chiSquared_variance_ne_noncentral` together with
-    `gaussianInput_chiSquared_cdf_ne_noncentral_witness` ($q = 1$, $\nu = 3$, $2\nu = 6$,
-    $P_{\mathrm{FA}} < 1/2$, comparing $\chi^2_2(32)$ against both unscaled $\sigma_m^2 = 32$ and
-    equal-mean $2\sigma_m^2$-repaired $\sigma_m^2 = 16$) prove that its variance and CDF differ
-    strictly from $\chi^2_{2q}(\sigma_m^2)$.
+    independent AWGN, and
+    `Papers.arxiv_2508_20997.gaussianInput_chiSquared_variance_ne_noncentral` together with
+    `Papers.arxiv_2508_20997.gaussianInput_chiSquared_cdf_ne_noncentral_witness` ($q = 1$, $\nu =
+    3$, $2\nu = 6$, $P_{\mathrm{FA}} < 1/2$, comparing $\chi^2_2(32)$ against both unscaled
+    $\sigma_m^2 = 32$ and equal-mean $2\sigma_m^2$-repaired $\sigma_m^2 = 16$) prove that its
+    variance and CDF differ strictly from $\chi^2_{2q}(\sigma_m^2)$.
 
 ### 5. Marginal vs. Per-Belief Power Constraints in Dynamic Programming (`GBP-ISIT2025-v3.tex:262` vs. `GBP-ISIT2025-v3.tex:613`, `GBP-ISIT2025-v3.tex:637`, `GBP-ISIT2025-v3.tex:651`)
 
@@ -135,19 +139,22 @@ standard Lean axioms.
   - `dpBellmanValue`, `sSup_dpMarkovPolicyValue_eq_dpBellmanValue`,
     `sSup_dpHistoryPolicyValue_eq_dpBellmanValue`,
     `exists_optimal_stagePolicy_of_admissibleStagePolicies`, and
-    `exists_optimal_markovPolicy_eq_dpBellmanValue` formalize the backward Bellman recursion and
-    prove exact optimality and attainment by an optimal belief-Markov policy sequence
-    $\underline{\pi}^\star$ over all per-belief admissible history-dependent and belief-Markov
-    policies.
+    `Papers.arxiv_2508_20997.exists_optimal_markovPolicy_eq_dpBellmanValue` formalize the backward
+    Bellman recursion and prove exact optimality and attainment by an optimal belief-Markov policy
+    sequence $\underline{\pi}^\star$ over all per-belief admissible history-dependent and
+    belief-Markov policies.
   - `admissibleHistoryPolicies_subset_admissibleMarginalPolicies` proves that per-belief
     admissibility implies marginal admissibility, and `sensingCapacity_singleSlot_eq_dpBellmanValue`
     proves that the two optima coincide when $\mathsf{Q} = 1$.
-  - `exists_marginalPolicy_strictly_beats_dpBellmanValue` ($M = 3$, $\mathsf{Q} = 2$, $B = 1$) and
-    `exists_physical_marginalPolicy_strictly_beats_dpBellmanValue` ($M = 2$, $\mathsf{Q} = 2$,
-    $q = 1$, $\nu = 3$, $B = 8$, $0 < P_{\mathrm{FA}}, P_{\mathrm{MD}} < 1/2$ on
+  - For $\mathsf{Q} \ge 2$,
+    `Papers.arxiv_2508_20997.exists_marginalPolicy_strictly_beats_dpBellmanValue` ($M = 3$,
+    $\mathsf{Q} = 2$, $B = 1$) and
+    `Papers.arxiv_2508_20997.exists_physical_marginalPolicy_strictly_beats_dpBellmanValue` ($M = 2$,
+    $\mathsf{Q} = 2$, $q = 1$, $\nu = 3$, $B = 8$, $0 < P_{\mathrm{FA}}, P_{\mathrm{MD}} < 1/2$ on
     `gbpMatrixFeedbackPMF 3` and `gbpMatrixPower`) construct marginally admissible open-loop
     policies whose `blockSensingRate` (and `sensingCapacity`) strictly exceeds the per-belief
-    Bellman value `dpBellmanValue`.
+    Bellman value `dpBellmanValue`. Downstream results not formalized (depending on Algorithm 1's
+    marginal-constraint equivalence for $\mathsf{Q} \ge 2$): None.
 
 ### 6. Detection Inequality Direction at $\nu \ge 2q$ (`GBP-ISIT2025-v3.tex:736` vs. `GBP-ISIT2025-v3.tex:339`, `GBP-ISIT2025-v3.tex:786`)
 
@@ -159,15 +166,15 @@ standard Lean axioms.
   Equation (16) (lines 745, 749) writes $d_{z^j}$ for the
   previous candidate count $d_{z^{j-1}}$.
 - **Formalization (`PosteriorCoding.lean`)**:
-  - `binaryFeedbackTransition_true_false_lt_one_half_of_two_mul_le` proves via the Chen–Rubin gamma
-    median inequality that for every integer $q \ge 1$ and threshold $\nu \ge 2q$,
-    $P_{\mathrm{FA}} = 1 - F_{\chi^2_{2q}}(\nu) < 1/2$.
+  - `Papers.arxiv_2508_20997.binaryFeedbackTransition_true_false_lt_one_half_of_two_mul_le` proves
+    via the Chen–Rubin gamma median inequality that for every integer $q \ge 1$ and threshold $\nu
+    \ge 2q$, $P_{\mathrm{FA}} = 1 - F_{\chi^2_{2q}}(\nu) < 1/2$.
   - `posterior_strictly_maximized_on_matching_branch` and `eq_trueAlignmentCandidateSet_of_max_posterior`
     prove that $P_{Z_k \mid T_k}(t_k \mid t_k) > 1/2$ strictly maximizes the posterior beam
     probability on the matching candidate branch $t^j = z^j$ (yielding $\mathcal{B}_{z^j} =
     \mathcal{B}_{t^j = z^j}$ and $\mathcal{B}_{z^j}^{t^j} = \emptyset$ for $t^j \ne z^j$), whereas
-    `prod_binaryFeedbackTransition_reversed_of_gt_one_half` shows that $P_{\mathrm{FA}} > 1/2$ and
-    $P_{\mathrm{MD}} > 1/2$ strictly reverse this ordering.
+    `Papers.arxiv_2508_20997.prod_binaryFeedbackTransition_reversed_of_gt_one_half` shows that
+    $P_{\mathrm{FA}} > 1/2$ and $P_{\mathrm{MD}} > 1/2$ strictly reverse this ordering.
 
 ### 7. Multi-Slot ($\mathsf{Q} \ge 2$) Off-Branch Cardinalities and Sensing Rate in Proposition 1 (`GBP-ISIT2025-v3.tex:804`, `GBP-ISIT2025-v3.tex:817`)
 
@@ -201,14 +208,17 @@ standard Lean axioms.
   - For $\mathsf{Q} \ge 2$, `card_trueAlignmentCandidateSet_active_branch`,
     `card_trueAlignmentCandidateSet_off_branch_true`,
     `card_trueAlignmentCandidateSet_off_branch_false`, and
-    `exists_off_branch_card_ne_candidateCountSeq` formalize the active vs. off-branch cardinalities,
-    while `blockSensingRate_twoSlot_le_log_two_of_disjoint_support`,
-    `exists_multiSlot_closedLoop_lt_posteriorCodedSensingRate`, and
-    `exists_multiSlot_uniformClosedLoop_lt_posteriorCodedSensingRate` ($M = 4$, $q = 1$,
-    $\mathsf{Q} = 2$, $\nu = 6$, $B = 64$, $n_0 = 2$, $b \equiv 32$, realized on
-    `gbpMatrixFeedbackPMF 3` via `beamProbingMatrix (q := 1) E 16`) prove that under all standing
-    assumptions `blockSensingRate` is at most $\log 2$ whereas `posteriorCodedSensingRate` strictly
-    exceeds $\log 2$.
+    `Papers.arxiv_2508_20997.exists_off_branch_card_ne_candidateCountSeq` formalize the active vs.
+    off-branch cardinalities, while `blockSensingRate_twoSlot_le_log_two_of_disjoint_support`,
+    `Papers.arxiv_2508_20997.exists_multiSlot_closedLoop_lt_posteriorCodedSensingRate`, and
+    `Papers.arxiv_2508_20997.exists_multiSlot_uniformClosedLoop_lt_posteriorCodedSensingRate` ($M =
+    4$, $q = 1$, $\mathsf{Q} = 2$, $\nu = 6$, $B = 64$, $n_0 = 2$, $b \equiv 32$, realized on
+    `gbpMatrixFeedbackPMF 3` via `beamProbingMatrix (q := 1) E 16`, with non-vacuity witness
+    `Papers.arxiv_2508_20997.exists_nondegenerate_posteriorCodedScheme`) prove that under all
+    standing assumptions `blockSensingRate` is at most $\log 2$ whereas `posteriorCodedSensingRate`
+    strictly exceeds $\log 2$. Downstream results not formalized (depending on Proposition 1 for
+    $\mathsf{Q} \ge 2$): None (Section IV contains only concluding prose with no additional theorem
+    statements).
 
 ## Source & Attribution
 
@@ -317,50 +327,3 @@ mathematical definitions, figures, or theorem statements):
      inhabitation and multi-slot separation (`exists_nondegenerate_posteriorCodedScheme`,
      `exists_multiSlot_closedLoop_lt_posteriorCodedSensingRate`,
      `exists_multiSlot_uniformClosedLoop_lt_posteriorCodedSensingRate`).
-
-## Refuted Key Results
-
-The following compiled claims in `arXiv:2508.20997v1` are formally refuted in their stated
-generality under standard Lean axioms (see `## Formalization Notes` for full mathematical analysis
-and valid special cases/repairs):
-
-- **Proposition 1 (`GBP-ISIT2025-v3.tex:804–832`, `arXiv:2508.20997v1`)
-  for $\mathsf{Q} \ge 2$**: For $\mathsf{Q} = 1$, Proposition 1 holds exactly. For $\mathsf{Q} \ge
-  2$, off-branch candidate cardinalities $|\mathcal{B}_{t^j}(\underline{x}^j)|$ do not satisfy the
-  symmetric tree recurrence $m_{t^j}$
-  (`Papers.arxiv_2508_20997.exists_off_branch_card_ne_candidateCountSeq`), and both the
-  deterministic and literal randomized uniform semi-bisection probing policies satisfy
-  $I(\underline{S}; Z^2 \mid \underline{X}^2) \le \log 2 < \text{Proposition 1 objective}$ on
-  valid high-SNR parameters (`Papers.arxiv_2508_20997.exists_multiSlot_closedLoop_lt_posteriorCodedSensingRate`,
-  `Papers.arxiv_2508_20997.exists_multiSlot_uniformClosedLoop_lt_posteriorCodedSensingRate`, with
-  non-vacuity witness `Papers.arxiv_2508_20997.exists_nondegenerate_posteriorCodedScheme`).
-  Downstream results not formalized (depend on refuted Proposition 1 for $\mathsf{Q} \ge 2$): None
-  (Section IV contains only concluding prose with no additional theorem statements).
-- **Algorithm 1 (`GBP-ISIT2025-v3.tex:613–663`,
-  `arXiv:2508.20997v1`) equivalence to Definition 2 marginal-constraint sensing capacity for
-  $\mathsf{Q} \ge 2$**: Algorithm 1 solves the per-belief constrained DP objective exactly
-  (`Papers.arxiv_2508_20997.exists_optimal_markovPolicy_eq_dpBellmanValue`, coinciding with
-  `sensingCapacity` for $\mathsf{Q} = 1$), but for $\mathsf{Q} \ge 2$ a marginally admissible
-  open-loop policy on the physical GBP AWGN channel strictly exceeds the per-belief Bellman value
-  (`Papers.arxiv_2508_20997.exists_marginalPolicy_strictly_beats_dpBellmanValue`,
-  `Papers.arxiv_2508_20997.exists_physical_marginalPolicy_strictly_beats_dpBellmanValue`).
-  Downstream results not formalized (depend on refuted Algorithm 1 marginal-constraint equivalence
-  for $\mathsf{Q} \ge 2$): None.
-- **Adaptive-feedback conditional-entropy identity (`GBP-ISIT2025-v3.tex:266–268`,
-  `arXiv:2508.20997v1`) for $\mathsf{Q} \ge 2$**: Under strictly causal adaptive feedback with
-  $\mathsf{Q} \ge 2$, $\underline{S}$ and $\underline{X}^{\mathsf{Q}}$ need not be independent, and
-  $I(\underline{S}; Z^2 \mid \underline{X}^2) < \log M - H(\underline{S} \mid \underline{X}^2,
-  Z^2)$ occurs strictly on the physical GBP AWGN channel
-  (`Papers.arxiv_2508_20997.exists_adaptive_blockSensingRate_lt_log_sub_condEntropy`).
-- **True alignment indicator data-processing inequality (`GBP-ISIT2025-v3.tex:332`,
-  `arXiv:2508.20997v1`) for unequal per-beam powers**: Refuted on the physical GBP AWGN channel
-  when two active beams have distinct nonzero amplitudes
-  (`Papers.arxiv_2508_20997.exists_unequal_power_dpi_counterexample`).
-- **Zero-mean Gaussian-input miss-detection distribution (`GBP-ISIT2025-v3.tex:702`,
-  `arXiv:2508.20997v1`) and unscaled $\chi^2$ / reversed FA inequality (`lines 336, 736`)**:
-  Refuted on `properComplexGaussianMeasure` and `noncentralChiSquaredMeasure`
-  (`Papers.arxiv_2508_20997.gaussianInput_chiSquared_variance_ne_noncentral`,
-  `Papers.arxiv_2508_20997.gaussianInput_chiSquared_cdf_ne_noncentral_witness`,
-  `Papers.arxiv_2508_20997.falseAlarmProb_ne_unscaled_chiSquared_cdf`,
-  `Papers.arxiv_2508_20997.binaryFeedbackTransition_true_false_lt_one_half_of_two_mul_le`,
-  `Papers.arxiv_2508_20997.prod_binaryFeedbackTransition_reversed_of_gt_one_half`).

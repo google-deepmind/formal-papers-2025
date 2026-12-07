@@ -1,10 +1,12 @@
 # On the difference of the intersection power graph and the power graph of a finite group
 
-Lean 4 formalization of Sudip Bera and Peter J. Cameron, *"On the difference of the intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919`, DOI `10.1016/j.disc.2026.115387`, *Discrete Mathematics*), built on `Mathlib`, `TauCeti`, and `PaperLib`.
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of Sudip Bera and Peter J. Cameron, *"On the difference of the intersection power graph and the power graph of a finite group"* (`arXiv:2509.03919v2`, DOI `10.1016/j.disc.2026.115387`, *Discrete Mathematics*), built on `Mathlib`, `TauCeti`, and `PaperLib`.
 
 ## Formalization Notes
 
-Source analyzed: `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919`, DOI `10.1016/j.disc.2026.115387`, *Discrete Mathematics*). All counterexamples and amended statements below compile without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
+Source analyzed: `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919v2`, DOI `10.1016/j.disc.2026.115387`, *Discrete Mathematics*). All counterexamples and amended statements below compile without `sorry` under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`).
 
 1. **Section 3, Lemma 3.5 — disjointness of the 4-way case split**:
    - **Note**: The lemma concludes that *exactly one* of four cases holds: (1) $x = e$, (2) $G$ is cyclic and $x$ is a generator, (3) $G$ is a cyclic $p$-group and $x$ is arbitrary, or (4) $G$ is generalized quaternion and $\mathrm{o}(x) = 2$. Whenever $G$ is a cyclic $p$-group (e.g., $G = \mathbb{Z}_2$), the identity element $x = e$ satisfies both (1) and (3), and any generator satisfies both (2) and (3).
@@ -48,15 +50,15 @@ Source analyzed: `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919`, DOI `10.1016/j.
 
 - **Title**: *On the difference of the intersection power graph and the power graph of a finite group*
 - **Author(s)**: Sudip Bera, Peter J. Cameron
-- **Copyright**: Copyright © 2026 Sudip Bera, Peter J. Cameron (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2509.03919 (`arXiv:2509.03919`); DOI: https://doi.org/10.1016/j.disc.2026.115387; *Discrete Mathematics*
+- **Copyright**: Copyright © 2025 Sudip Bera, Peter J. Cameron (retained under CC BY 4.0).
+- **Source**: https://arxiv.org/abs/2509.03919v2 (`arXiv:2509.03919v2`); DOI: https://doi.org/10.1016/j.disc.2026.115387; *Discrete Mathematics*
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Compiled source**: `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919`, 1,447 lines up to `\end{document}`), excluding uncompiled `\begin{comment}` blocks.
+- **Compiled source**: `Diff-R2_DM_-Unmarked.tex` (`arXiv:2509.03919v2`, 1,447 lines up to `\end{document}`), excluding uncompiled `\begin{comment}` blocks.
 - **Non-theorem expository, historical, computational, and open-problem sections**:
   - **Section 8 (historical classification outline)**: All original structural claims stated in the paper for a group $G$ with a unique involution — the even-order set $F$, $|G| \le 2|F|$, $F$ forming a clique in $\mathcal{G}_I(G)$, power-graph adjacency $g \sim gz$ for $g \notin F$, the repaired adjacency $(g, g^d z)$ in $\mathcal{D}(G)$, and the Sylow $2$-subgroup dichotomies for $G$ and $G/\langle z\rangle$ — are proved in `PGroups.lean`. The succeeding prose paragraph outlining historical background results (Gorenstein–Walter 1964 on groups with dihedral Sylow $2$-subgroups, Burnside's transfer theorem, and Glauberman's cohomological uniqueness cited via Babai–Cameron 2000) and the concluding binary-polyhedral remark are literary citations not framed as theorems of the paper.
   - **Section 9 (computational $M_{11}$ example)**: Reports empirical twin-reduction graph counts ($825 = 165 + 660$ vertices, valency $5$, diameter $9$, girth $3$, automorphism group $M_{11}$) without any formal theorem or proof in the source.

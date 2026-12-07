@@ -23,7 +23,7 @@ import Mathlib.Analysis.Complex.AbsMax
 # Boundary Behavior of Schur--Agler Functions on the Polydisc
 
 Formalizes Section 3 (`singularitiesSAd.tex:180-445`) of Agler--Evans--Lykova--Young,
-*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`),
+*Boundary behavior of functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`),
 under standard Lean axioms:
 
 * `\label{prop4.2generalized}` (Proposition 3.1): `exists_mem_modelClusterSet_norm_sq_le_of_seq`,
@@ -45,7 +45,7 @@ under standard Lean axioms:
   `tendsto_juliaQuotient_radial_eq_juliaLiminf`, `tendsto_radial_quotient_eq_juliaLiminf`.
 
 Compiled-source discrepancy (`singularitiesSAd.tex:373-384`,
-`arXiv:2508.13742v1`): for the unimodular constant `φ ≡ 1 ∈ SA_d` (`α = 0`), `horocycle ω 0 = ∅`
+`arXiv:2508.13742v2`): for the unimodular constant `φ ≡ 1 ∈ SA_d` (`α = 0`), `horocycle ω 0 = ∅`
 whereas `φ(horosphere τ R) = {1}` is nonempty (`horocyclecorollary_literal_counterexample`). The
 sharp repair holds under `0 < α` (`mapsTo_horosphere_horocycle`), and unconditionally with
 `insert ω (horocycle ω (α * R))` (`mapsTo_horosphere_insert_horocycle`).

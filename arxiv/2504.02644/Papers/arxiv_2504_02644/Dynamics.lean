@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann, "Solving the Paint Shop Problem
 with Flexible Management of Multi-Lane Buffers Using Reinforcement Learning and Action Masking",
-arXiv:2504.02644 (v1), https://arxiv.org/abs/2504.02644v1 (DOI: 10.1016/j.ejor.2025.12.017).
+arXiv:2504.02644 (v2), https://arxiv.org/abs/2504.02644v2 (DOI: 10.1016/j.ejor.2025.12.017).
 Original paper copyright (c) 2026 Mirko Stappert, Bernhard Lutz, Janis Brammer, and Dirk Neumann,
 licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
 warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -21,7 +21,7 @@ import Mathlib.Tactic.Linarith
 Formalization of multi-step trajectories, the RL reward function, downstream sequences, color-change
 counting, complete episodes, exact reward--color-change equivalence, and finite-horizon and
 episodic optimality criteria from Sections 3.1, 4.1, 4.4, and 4.5 of Stappert, Lutz, Brammer, and
-Neumann (`arXiv:2504.02644v1`).
+Neumann (`arXiv:2504.02644v2`).
 
 ## Main declarations
 
@@ -38,7 +38,7 @@ Neumann (`arXiv:2504.02644v1`).
 
 ## Source correspondence
 
-Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v1`):
+Corresponds to `ps_ejor_arxiv_2.tex` (`arXiv:2504.02644v2`):
 - Section 3.1 (color changes $z_t$ and $2N$-step episodes);
 - Section 4.1 & 4.4 (RL trajectories and reward function Equation (28) `reward-function`);
 - Section 4.5 (cumulative reward Equation (30) `eqn:cum_reward` and finite-horizon optimality

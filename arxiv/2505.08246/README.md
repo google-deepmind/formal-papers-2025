@@ -1,17 +1,19 @@
 # Identifying Memorization of Diffusion Models through $p$-Laplace Analysis: Estimators, Bounds and Applications
 
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of the mathematical theory, differential and integral operators, score-based
 $p$-Laplace estimators, diffusion score identities, Gaussian convolution regularity, analytical
-Gaussian mixture formulas, and boundary flux error bounds from `arXiv:2505.08246v1`.
+Gaussian mixture formulas, and boundary flux error bounds from `arXiv:2505.08246v2`.
 
 ## Formalization Notes
 
 All citations below refer to the compiled LaTeX source `jmiv_submission.tex`
-of `arXiv:2505.08246v1`.
+of `arXiv:2505.08246v2`.
 
 ### 1. Normalization and Scaling of the Induced Noisy Density (Section 3.4, lines 393–397)
 
-- **Source location (`arXiv:2505.08246v1`):** Section 3.4, paragraph *Regularity for Applying the
+- **Source location (`arXiv:2505.08246v2`):** Section 3.4, paragraph *Regularity for Applying the
   Divergence Theorem*, `jmiv_submission.tex` lines 393–397.
 - **Printed statement:** The display equation writes the density induced by the forward perturbation
   $x = \sqrt{1 - \alpha}\, x_0 + \sqrt{\alpha}\, \varepsilon$ (Eq. `\ref{eq:alpha_perturb}`) as
@@ -41,7 +43,7 @@ of `arXiv:2505.08246v1`.
 
 ### 2. Equality vs. Inequality in the Multivariable Mean Value Theorem Step (Appendix A, lines 685–687)
 
-- **Source location (`arXiv:2505.08246v1`):** Appendix A, *Proof of Proposition 1*,
+- **Source location (`arXiv:2505.08246v2`):** Appendix A, *Proof of Proposition 1*,
   `jmiv_submission.tex` lines 685–687.
 - **Printed statement:** For $F(x) = \|x\|^k (x \cdot n)$ on $B_M(0)$ and $u, v$ satisfying
   Assumptions `(a)–(c)` of Proposition 1, the proof states that by the Mean Value Theorem there
@@ -69,10 +71,10 @@ of `arXiv:2505.08246v1`.
 - **Title:** Identifying Memorization of Diffusion Models through $p$-Laplace Analysis: Estimators, Bounds and Applications
 - **Authors:** Jonathan Brokman, Itay Gershon, Amit Giloni, Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa
 - **Copyright:** Copyright © 2025–2026 Jonathan Brokman, Itay Gershon, Amit Giloni, Omer Hofman, Roman Vainshtein, Hisashi Kojima, Guy Gilboa (retained under CC BY 4.0)
-- **Source:** <https://arxiv.org/abs/2505.08246> (`arXiv:2505.08246v1`)
+- **Source:** <https://arxiv.org/abs/2505.08246> (`arXiv:2505.08246v2`)
 - **Source Paper License:** Creative Commons Attribution 4.0 International (CC BY 4.0) — <https://creativecommons.org/licenses/by/4.0/> (full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>)
 - **Disclaimer of Warranties:** The original work is licensed under CC BY 4.0 without warranties of any kind, as set forth in Section 5 (Disclaimer of Warranties and Limitation of Liability) of the CC BY 4.0 Legal Code (<https://creativecommons.org/licenses/by/4.0/legalcode>).
-- **Modifications / Adaptation Notice:** The Lean 4 modules in `Papers/arxiv_2505_08246.lean` and `Papers/arxiv_2505_08246/` together with this `README.md` constitute an AI-generated formalization adapted from `arXiv:2505.08246v1`, translating the paper's mathematical definitions, identities, estimators, and proofs into machine-checked Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
+- **Modifications / Adaptation Notice:** The Lean 4 modules in `Papers/arxiv_2505_08246.lean` and `Papers/arxiv_2505_08246/` together with this `README.md` constitute an AI-generated formalization adapted from `arXiv:2505.08246v2`, translating the paper's mathematical definitions, identities, estimators, and proofs into machine-checked Lean 4. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Mathematical Scope
 
@@ -96,13 +98,13 @@ $0$-homogeneity / magnitude-error invariance of the $1$-Laplace boundary estimat
 replication-induced mixture weights, Classifier-Free Guidance (CFG) and promptless score-magnitude
 baselines, and concrete 2D intended-domain verifications of Proposition 1—are formalized.
 
-Two minor discrepancies in the printed text of `arXiv:2505.08246v1` (Section 3.4 lines 393–397 and
+Two minor discrepancies in the printed text of `arXiv:2505.08246v2` (Section 3.4 lines 393–397 and
 Appendix A lines 685–687) are documented with compiling Lean counterexamples and repaired
 statements in `## Formalization Notes`.
 
 ## Section-to-Module Mapping
 
-| Paper Section (`arXiv:2505.08246v1`) | Lean 4 Module | Key Formalized Declarations (`Papers.arxiv_2505_08246.*`) |
+| Paper Section (`arXiv:2505.08246v2`) | Lean 4 Module | Key Formalized Declarations (`Papers.arxiv_2505_08246.*`) |
 |:--- |:--- |:--- |
 | Section 1: Introduction & Section 3.4 Geometry | `Papers.arxiv_2505_08246.PLaplaceOperators` | `scoreField`, `pLaplaceField`, `pLaplace`, `pLaplaceVec_smul_real`, `pLaplaceField_smul`, `pLaplace_smul`, `euclideanPDirichletEnergy`, `euclideanPDirichletEnergy_eq_integral_inner_pLaplaceVec`, `euclideanPDirichletEnergy_eq_integral_neg_pLaplace_mul`, `integral_neg_pLaplace_mul_self_nonneg`, `ballVolume`, `sphereSurfaceArea`, `outwardUnitNormal`, `ballVolume_eq_pi_rpow_div_gamma`, `sphereSurfaceArea_eq_two_mul_pi_rpow_div_gamma`, `sphereSurfaceArea_div_ballVolume` |
 | Section 3.1: Hypothesis & Section 3.4: $p$-Laplace Estimation | `Papers.arxiv_2505_08246.PLaplaceEstimators` | `avgVolumePLaplace`, `avgBoundaryPLaplace`, `avgVolumePLaplace_eq_avgBoundaryPLaplace`, `avgVolumePLaplace_eq_avgBoundaryPLaplace_of_ne_zero`, `mcVolumePLaplace`, `mcBoundaryPLaplace`, `unnormalizedMcBoundaryPLaplace`, `mcBoundaryPLaplace_eq_dim_div_radius_mul_unnormalized`, `avgBoundaryPLaplace_one_congr_pos_smul`, `mcBoundaryPLaplace_one_congr_pos_smul`, `avgBoundaryPLaplace_neg_of_inward`, `mcBoundaryPLaplace_neg_of_inward` |

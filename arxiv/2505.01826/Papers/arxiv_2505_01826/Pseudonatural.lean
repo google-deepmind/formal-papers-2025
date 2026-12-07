@@ -1,7 +1,7 @@
 module
 
 /- Source paper attribution (adapted work): Adapted (AI-generated Lean 4 formalization) from:
-Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v1 (2025),
+Noah Lanier, "Anomalous Actions of Groups on Tensor Categories", arXiv:2505.01826v2 (2025),
 https://arxiv.org/abs/2505.01826. Original paper copyright (c) 2025 Noah Lanier, licensed under
 CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
 https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical statements
@@ -16,7 +16,7 @@ import Mathlib.CategoryTheory.Monoidal.CoherenceLemmas
 # Pseudonatural Composition and Unit 2-Cells on Twisted Crossed Products
 
 Formalizes Definition 3.4 and Lemma 3.5 of Noah Lanier, "Anomalous Actions of Groups on Tensor
-Categories" (`arXiv:2505.01826v1`). For the monoidal autoequivalences `anomalousAutoequiv` (`q_*`)
+Categories" (`arXiv:2505.01826v2`). For the monoidal autoequivalences `anomalousAutoequiv` (`q_*`)
 on `anomalousHomogCrossedProduct A π ρ ω hω`, we construct the invertible representing objects
 `anomalousUnitObj` (`U_{q, r}`), the monoidal pseudonatural composition isomorphisms
 `anomalousComp` (`(U_{q, r}, χ̃_{q, r}) : q_* ∘ r_* ⇒ (q * r)_*`) twisted by `chiScalar`, and the
@@ -34,7 +34,7 @@ unit coherence 2-cell `anomalousUnit` (`1_* ⇒ Id`) for a unital section `sec 1
 ## Source correspondence
 
 * `Anomalous_Actions_of_Groups_on_Tensor_Categories.tex`
-  (`arXiv:2505.01826v1`): Section 3, Definition 3.4 and Lemma 3.5.
+  (`arXiv:2505.01826v2`): Section 3, Definition 3.4 and Lemma 3.5.
 
 ## Formalization Notes
 

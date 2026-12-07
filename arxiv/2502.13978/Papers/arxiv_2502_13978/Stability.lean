@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Allen Lobo, Saravanan Arumugam, "On the
    dynamical evolution of randomness Part A: Random experiments as dynamical systems",
-   arXiv:2502.13978 (v1), https://arxiv.org/abs/2502.13978v1. Original paper copyright (c) 2025
+   arXiv:2502.13978 (v2), https://arxiv.org/abs/2502.13978v2. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -27,7 +27,7 @@ import Mathlib.Tactic.Ring
 # Dynamical Behaviour and Linearized Stability Analysis
 
 This module formalizes the dynamical systems and stability analysis in Section 4 of Lobo and
-Arumugam (`arXiv:2502.13978v1`): the reduction of the Malthusian `Λ`-entropy growth equation
+Arumugam (`arXiv:2502.13978v2`): the reduction of the Malthusian `Λ`-entropy growth equation
 `dΛ_σ/dn = h(f, n) Λ_σ` in the two-outcome case `P_H + P_T = 1` to the nonlinear ODE
 `dP_H/dn = h(f, n) P_H (1 - P_H)/(1 - 2 P_H)` away from the singularity `P_H = 1/2`, the
 equilibrium classification (`P_H^* ∈ {0, 1}` when `h ≠ 0`, and `ln ∏ᵢ fᵢ = m ln n + C` when

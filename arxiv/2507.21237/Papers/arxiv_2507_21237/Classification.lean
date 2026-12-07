@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: François Arnault, Philippe Gaborit, Nicolas
    Saussay, "(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes",
-   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v2, DOI:
+   arXiv:2507.21237, https://arxiv.org/abs/2507.21237v1, DOI:
    https://doi.org/10.1109/tit.2026.3691161. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 
 This module formalizes Section 6 (`L2344–2712`) and Section 7 (`L2713–3051`) of Arnault, Gaborit,
 and Saussay, *"(2,2)-GB Codes: Classification and Comparison With Weight-4 Surface Codes"*
-(`arXiv:2507.21237v2`):
+(`arXiv:2507.21237v1`):
 
 1. **Direct-sum coset decomposition (`L2350`)**: every `(2,2)`-GB code $GB(1 + X^a, 1 + X^b, n)$
    has exact logical dimension $k = 2 \gcd(a, b, n)$ (`cssDim_gbTwoTerm_eq_two_mul_gcd`),

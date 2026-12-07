@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Phanindra Tallapragada, "Flow primitives
    and infinitesimal generators of Perron-Frobenius and Koopman operators", arXiv:2511.07832
-   (v1), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
+   (v2), https://arxiv.org/abs/2511.07832. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -27,7 +27,7 @@ import TauCeti.Analysis.Normed.Operator.Exponential
 
 This module formalizes the operator-exponential cubic expansion and symmetric splitting estimates
 of Section 3.2 (`\label{sec:approx}`, lines 371–397) of Phanindra Tallapragada, *"Flow primitives
-and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v1`),
+and infinitesimal generators of Perron-Frobenius and Koopman operators"* (`arXiv:2511.07832v2`),
 under standard Lean axioms:
 
 1. **Fourth-order Taylor remainder for operator exponentials**:
@@ -67,7 +67,7 @@ under standard Lean axioms:
 
 ## Source correspondence
 
-Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v1`), Section 3.2
+Corresponds to `PFK_tallapragada_srep.tex` (`arXiv:2511.07832v2`), Section 3.2
 (`\label{sec:approx}`), unnumbered displays on lines 372 and 377–379, Eq. `\eqref{eq:nested}` on
 line 387, and the unnumbered display on lines 393–396.
 -/

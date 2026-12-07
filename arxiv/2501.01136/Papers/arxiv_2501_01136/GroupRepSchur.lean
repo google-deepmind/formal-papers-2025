@@ -2,7 +2,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Nikolaos Bousias, Stefanos Pertigkiozoglou,
    Kostas Daniilidis, George Pappas, "Symmetries-enhanced Multi-Agent Reinforcement Learning",
-   arXiv:2501.01136 (v1), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
+   arXiv:2501.01136 (v2), https://arxiv.org/abs/2501.01136. Original paper copyright (c) 2025
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -22,7 +22,7 @@ import TauCeti.RingTheory.KrullSchmidt.Uniqueness
 
 Formalizes the first three parts of Appendix IV (`Group Representation Theory`,
 `files/Appendix.tex:161-215`) of Nikolaos Bousias, Stefanos Pertigkiozoglou, Kostas Daniilidis,
-and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v1`,
+and George Pappas, *Symmetries-enhanced Multi-Agent Reinforcement Learning*, `arXiv:2501.01136v2`,
 under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 - Representations, intertwiners, subrepresentations, irreducibility, complete reducibility, and
   matrix similarity (`files/Appendix.tex:164-199`).
@@ -56,7 +56,7 @@ under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`):
 
 ## Source correspondence
 
-Corresponds to `arXiv:2501.01136v1`, `files/Appendix.tex:161-215`:
+Corresponds to `arXiv:2501.01136v2`, `files/Appendix.tex:161-215`:
 * `files/Appendix.tex:164-199` (including block-diagonalization at `files/Appendix.tex:196`):
   `exists_noncomm_group_pair`, `representationDegree`, `IsRepInvariant`,
   `isIntertwiningMap_iff_equivariant`, `isRepInvariant_linearMap_iff_isIntertwiningMap_trivial`,

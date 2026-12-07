@@ -1,10 +1,12 @@
 # Federated Structured Sparse PCA for Anomaly Detection in IoT Networks
 
-Formalization in Lean 4 of the optimization formulations, Riemannian conjugate gradient Stiefel-manifold subproblem solver, nonconvex $\ell_q$ and $\ell_{2,p}$ proximal updates, proximal alternating minimization (PAM) convergence analysis, and anomaly detection evaluation metrics from Chenyi Huang and Xianchao Xiu, *"Federated Structured Sparse PCA for Anomaly Detection in IoT Networks"* (`arXiv:2503.23981v1`).
+> This formalization is of v3 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Formalization in Lean 4 of the optimization formulations, Riemannian conjugate gradient Stiefel-manifold subproblem solver, nonconvex $\ell_q$ and $\ell_{2,p}$ proximal updates, proximal alternating minimization (PAM) convergence analysis, and anomaly detection evaluation metrics from Chenyi Huang and Xianchao Xiu, *"Federated Structured Sparse PCA for Anomaly Detection in IoT Networks"* (`arXiv:2503.23981v3`).
 
 ## Formalization Notes
 
-The notes below record five mathematical discrepancies identified in the compiled LaTeX source `FedSSP.tex` of Chenyi Huang and Xianchao Xiu, *"Federated Structured Sparse PCA for Anomaly Detection in IoT Networks"* (`arXiv:2503.23981v1`), together with compiling Lean counterexamples and amended statements in [`ErrataAndWitnesses.lean`](Papers/arxiv_2503_23981/ErrataAndWitnesses.lean), [`PAMAlgorithm.lean`](Papers/arxiv_2503_23981/PAMAlgorithm.lean), [`WSubproblem.lean`](Papers/arxiv_2503_23981/WSubproblem.lean), and [`Model.lean`](Papers/arxiv_2503_23981/Model.lean).
+The notes below record five mathematical discrepancies identified in the compiled LaTeX source `FedSSP.tex` of Chenyi Huang and Xianchao Xiu, *"Federated Structured Sparse PCA for Anomaly Detection in IoT Networks"* (`arXiv:2503.23981v3`), together with compiling Lean counterexamples and amended statements in [`ErrataAndWitnesses.lean`](Papers/arxiv_2503_23981/ErrataAndWitnesses.lean), [`PAMAlgorithm.lean`](Papers/arxiv_2503_23981/PAMAlgorithm.lean), [`WSubproblem.lean`](Papers/arxiv_2503_23981/WSubproblem.lean), and [`Model.lean`](Papers/arxiv_2503_23981/Model.lean).
 
 ---
 
@@ -73,22 +75,22 @@ The notes below record five mathematical discrepancies identified in the compile
 - **Title**: *Federated Structured Sparse PCA for Anomaly Detection in IoT Networks*
 - **Author(s)**: Chenyi Huang, Xianchao Xiu
 - **Copyright**: Copyright © 2025 Chenyi Huang, Xianchao Xiu (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.23981 (`arXiv:2503.23981v1`); arXiv cs.LG (2025)
+- **Source**: https://arxiv.org/abs/2503.23981 (`arXiv:2503.23981v3`); arXiv cs.LG (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` is an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-- **Source Version**: `arXiv:2503.23981v1` (`FedSSP.tex`).
+- **Source Version**: `arXiv:2503.23981v3` (`FedSSP.tex`).
 - **Mathematical Scope**:
-  - Formalizes all mathematical models, reformulations, subproblem optimality results, closed-form proximal characterizations, PAM descent and step-norm convergence guarantees, PCA reconstruction anomaly scores, and binary intrusion detection metrics across Sections 1–3 of `FedSSP.tex` (`arXiv:2503.23981v1`).
-  - Five mathematical discrepancies in the compiled preprint (`arXiv:2503.23981v1`) are documented in `## Formalization Notes` with compiling Lean counterexamples and amended statements in [`ErrataAndWitnesses.lean`](Papers/arxiv_2503_23981/ErrataAndWitnesses.lean).
+  - Formalizes all mathematical models, reformulations, subproblem optimality results, closed-form proximal characterizations, PAM descent and step-norm convergence guarantees, PCA reconstruction anomaly scores, and binary intrusion detection metrics across Sections 1–3 of `FedSSP.tex` (`arXiv:2503.23981v3`).
+  - Five mathematical discrepancies in the compiled preprint (`arXiv:2503.23981v3`) are documented in `## Formalization Notes` with compiling Lean counterexamples and amended statements in [`ErrataAndWitnesses.lean`](Papers/arxiv_2503_23981/ErrataAndWitnesses.lean).
   - Empirical TON-IoT intrusion detection dataset experiments (Tables I–II and Figs. 1–2 in Section 3) are empirical benchmarks rather than deductive theorems and are not executed as dataset proofs; the mathematical formulas for the reconstruction anomaly score and all five binary evaluation metrics are formalized and verified.
 
 ## Module Overview & Source Correspondence
 
-| Module | Source Section (`FedSSP.tex`, `arXiv:2503.23981v1`) | Main Formalized Results |
+| Module | Source Section (`FedSSP.tex`, `arXiv:2503.23981v3`) | Main Formalized Results |
 |:--- |:--- |:--- |
 | [`Model.lean`](Papers/arxiv_2503_23981/Model.lean) | Section 1, Section 2 intro, Section 3 | `distributedPCAObj`, `fedPGObj`, `fedSSPObj`, `fedSSPConsensusObj`, `fedSSPSplittingObj`, `stiefelIndicator`, `fedSSPLocalPenaltyObj`, `fedSSPPenaltyObj`, `fedSSPPenaltyExtendedObj`, `wSubproblemObj`, formulation equivalences (`fedPGObj_eq_distributedPCAObj_of_consensus`, `fedSSPObj_zero_reg_eq_distributedPCAObj`, `fedSSPConsensusObj_eq_scaled`, `fedSSPConsensusObj_div_eq`, `fedSSPSplittingObj_eq_consensus`, `fedSSPPenaltyObj_eq_splitting_of_feasible`, `fedSSPSplittingObj_le_fedSSPPenaltyObj`, `fedSSPPenaltyExtendedObj_eq_coe_of_stiefel`, `fedSSPPenaltyExtendedObj_eq_top_of_not_stiefel`), `anomalyReconScore` (Pythagorean identity and $O(m)$ invariance), and `binaryAccuracy`, `binaryPrecision`, `binaryRecall`, `binaryFNR`, `binaryF1` |
 | [`WSubproblem.lean`](Papers/arxiv_2503_23981/WSubproblem.lean) | Subsection 2.1, Algorithm 2 | `wSubproblemRestrictedObj`, `wSubproblemObj_eq_restricted_of_stiefel`, `wSubproblemEucGrad`, `wSubproblemUnconstrainedEucGrad`, `wSubproblemRiemGrad`, `wSubproblemRiemGrad_eq_sub_symPart`, `isInWeightedStiefelTangent_wSubproblemRiemGrad`, `weightedStiefelProj_unconstrainedEucGrad_eq_wSubproblemRiemGrad`, `hasFDerivAt_wSubproblemRestrictedObj`, `hasFDerivAt_wSubproblemObj`, `hasDerivAt_wSubproblemObj_stiefelExpCurve`, `stiefelExpCurve_mem_stiefelMatrixSet`, `grassmannCGWeight`, `grassmannVectorTransport`, `grassmannCGSearchDir`, `isInWeightedStiefelTangent_grassmannCGSearchDir`, `exists_armijo_step_stiefelExpCurve` |

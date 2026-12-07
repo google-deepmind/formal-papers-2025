@@ -1,14 +1,16 @@
 # Privacy Amplification of Arbitrary Channels via $f_\alpha$-Divergence Contraction
 
-Lean 4 formalization of `arXiv:2501.11473v1`:
+> This formalization is of v4 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
+Lean 4 formalization of `arXiv:2501.11473v4`:
 
 > Leonhard Grosse, Sara Saeidian, Tobias J. Oechtering, and Mikael Skoglund,
 > *"Bounds on the Privacy Amplification of Arbitrary Channels via the Contraction of $f_\alpha$-Divergence"*,
-> `arXiv:2501.11473v1` (2025).
+> `arXiv:2501.11473v4` (2025).
 
 ## Formalization Notes
 
-The notes below record three minor statement discrepancies and two boundary clarifications encountered while formalizing Leonhard Grosse, Sara Saeidian, Tobias J. Oechtering, and Mikael Skoglund, *"Bounds on the Privacy Amplification of Arbitrary Channels via the Contraction of $f_\alpha$-Divergence"*, `arXiv:2501.11473v1` (2025). None of these items affects the main contraction, Pinsker, or privacy amplification theorems of Sections III–VI under their intended hypotheses ($\alpha > 1$ or general disjoint-support channels). Each item is accompanied by compiling Lean 4 statements (and counterexamples where applicable) in `Papers.arxiv_2501_11473`.
+The notes below record three minor statement discrepancies and two boundary clarifications encountered while formalizing Leonhard Grosse, Sara Saeidian, Tobias J. Oechtering, and Mikael Skoglund, *"Bounds on the Privacy Amplification of Arbitrary Channels via the Contraction of $f_\alpha$-Divergence"*, `arXiv:2501.11473v4` (2025). None of these items affects the main contraction, Pinsker, or privacy amplification theorems of Sections III–VI under their intended hypotheses ($\alpha > 1$ or general disjoint-support channels). Each item is accompanied by compiling Lean 4 statements (and counterexamples where applicable) in `Papers.arxiv_2501_11473`.
 
 ### 1. Subcritical ($0 < \alpha < 1$) Sign in the Rényi–$f_\alpha$ Conversion (`sections/prelim.tex`, Definition 1, Eq. (4))
 
@@ -67,16 +69,16 @@ The notes below record three minor statement discrepancies and two boundary clar
 - **Title**: *Bounds on the privacy amplification of arbitrary channels via the contraction of $f_\alpha$-divergence*
 - **Author(s)**: Leonhard Grosse, Sara Saeidian, Tobias J. Oechtering, Mikael Skoglund
 - **Copyright**: Copyright © 2025 Leonhard Grosse, Sara Saeidian, Tobias J. Oechtering, Mikael Skoglund (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2501.11473 (`arXiv:2501.11473v1`); arXiv cs.IT (2025)
+- **Source**: https://arxiv.org/abs/2501.11473 (`arXiv:2501.11473v4`); arXiv cs.IT (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-All definitions, propositions, theorems, corollaries, mathematical remarks, analytic examples, and appendix proofs compiled in `arXiv:2501.11473v1` are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiomatized pillars or unproved conjecture hypotheses.
+All definitions, propositions, theorems, corollaries, mathematical remarks, analytic examples, and appendix proofs compiled in `arXiv:2501.11473v4` are formalized in Lean 4 under **standard Lean axioms** (`propext`, `Classical.choice`, `Quot.sound`), with no external axiomatized pillars or unproved conjecture hypotheses.
 
-Numerical curves plotted in Figure 1 and Figure 2 are graphical illustrations of the analytical bounds formalized here; in addition to the general theorems, we prove exact attainment and strictness benchmarks for the joint-range bound and a concrete strict privacy-amplification certificate (`strict_privacy_amplification_fig2d`) at the Figure 2(d) parameter setting ($N = 100$, $m = 2$, $k = 50$, $\varepsilon = \log 10$, $\alpha = 2$). Commented-out draft blocks (`\begin{comment}...\end{comment}`) in `sections/intro.tex`, `sections/sdpiviapinsker.tex`, `sections/privacyexample.tex`, and `sections/appendix.tex` are not part of the compiled preprint and are excluded. Three minor statement discrepancies and two boundary clarifications in `arXiv:2501.11473v1` are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
+Numerical curves plotted in Figure 1 and Figure 2 are graphical illustrations of the analytical bounds formalized here; in addition to the general theorems, we prove exact attainment and strictness benchmarks for the joint-range bound and a concrete strict privacy-amplification certificate (`strict_privacy_amplification_fig2d`) at the Figure 2(d) parameter setting ($N = 100$, $m = 2$, $k = 50$, $\varepsilon = \log 10$, $\alpha = 2$). Commented-out draft blocks (`\begin{comment}...\end{comment}`) in `sections/intro.tex`, `sections/sdpiviapinsker.tex`, `sections/privacyexample.tex`, and `sections/appendix.tex` are not part of the compiled preprint and are excluded. Three minor statement discrepancies and two boundary clarifications in `arXiv:2501.11473v4` are documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`.
 
 ## Module Map
 

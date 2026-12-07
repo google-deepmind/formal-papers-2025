@@ -1,12 +1,14 @@
-# Quantum dual extended Hamming code immune to collective coherent errors (`arXiv:2503.05249v1`)
+# Quantum dual extended Hamming code immune to collective coherent errors (`arXiv:2503.05249v5`)
+
+> This formalization is of v5 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Formalization Notes
 
-All citations below refer to the compiled LaTeX source `arxiv.tex` of `arXiv:2503.05249v1` (*"Quantum dual extended Hamming code immune to collective coherent errors"* by En-Jui Chang, Phys. Rev. A **112**, 052410 (2025)). Each discrepancy is accompanied by a compiling Lean 4 counterexample and a repaired formalization proved under standard Lean axioms.
+All citations below refer to the compiled LaTeX source `arxiv.tex` of `arXiv:2503.05249v5` (*"Quantum dual extended Hamming code immune to collective coherent errors"* by En-Jui Chang, Phys. Rev. A **112**, 052410 (2025)). Each discrepancy is accompanied by a compiling Lean 4 counterexample and a repaired formalization proved under standard Lean axioms.
 
 ### 1. Outer and Concatenated Parity-Check Index Bounds (Section II.B Eqs. (4b), (5b) and Section III Eq. (7b))
 
-- **Source location**: `arXiv:2503.05249v1`, Section II.B Eqs. (4b) and (5b) (`arxiv.tex`, lines 273 and 280), and Section III Eq. (7b) (`arxiv.tex`, lines 301–302).
+- **Source location**: `arXiv:2503.05249v5`, Section II.B Eqs. (4b) and (5b) (`arxiv.tex`, lines 273 and 280), and Section III Eq. (7b) (`arxiv.tex`, lines 301–302).
 - **Note**: Eq. (4b) defines
   $$g_i^X = \bigotimes_{j=0}^{2^i - 1} \bigotimes_{k=0}^{2^{r-i} - 1} X_{j(2^{r-i}) + k}, \quad i \in \{1, \dots, r\},$$
   and Eqs. (5b) and (7b) use the same index loop. Because $(j, k) \mapsto j \cdot 2^{r-i} + k$ maps $\{0, \dots, 2^i - 1\} \times \{0, \dots, 2^{r-i} - 1\}$ surjectively onto $\{0, \dots, 2^r - 1\}$ whenever $i \le r$, the literal index bounds hit every physical qubit $0 \le q < 2^r$ for all $1 \le i \le r$. In particular, for all $r \ge 2$, the resulting operators $g_1^X, \dots, g_r^X$ collapse to the identical all-$X$ operator $X^{\otimes 2^r}$, failing linear independence and failing to yield $2^r - (r + 1)$ logical qubits.
@@ -18,7 +20,7 @@ All citations below refer to the compiled LaTeX source `arxiv.tex` of `arXiv:250
 
 ### 2. Parameter `r` for the Smallest `[[8, 1, 3]]` Instance (Section III.A, line 314)
 
-- **Source location**: `arXiv:2503.05249v1`, Section III.A (`arxiv.tex`, line 314).
+- **Source location**: `arXiv:2503.05249v5`, Section III.A (`arxiv.tex`, line 314).
 - **Note**: Line 314 states that the smallest `[[8, 1, 3]]` code corresponds to $r = 3$. With $N = 2^{r+1}$ physical qubits and $K = 2^r - (r + 1)$ logical qubits from Section III, the `[[8, 1, 3]]` instance requires $r = 2$ (as written in the outer/concatenated state definitions on lines 348–357 and Eq. (10)), whereas $r = 3$ yields a `[[16, 4, 3]]` code.
 - **Lean witness (`Papers/arxiv_2503_05249/FidelityThreshold.lean`)**:
   - `erratum2_dualCode_two_vs_three`: proves `∀ r : ℕ, 2 ^ (r + 1) = 8 ↔ r = 2`, proves `Module.finrank ℂ (dualCode 2 _).codespace = 2` (`K = 1`) with `dualCodeRate 2 = 1 / 8`, and proves `dualCode 3 _` has `2 ^ (3 + 1) = 16`, `finrank = 16` (`K = 4`), `codeDistance = 3`, and `dualCodeRate 3 = 1 / 4`.
@@ -26,7 +28,7 @@ All citations below refer to the compiled LaTeX source `arxiv.tex` of `arXiv:250
 
 ### 3. Quadratic Coefficient and Threshold Estimate in Eqs. (11)–(13) (Section III.A, lines 382–399)
 
-- **Source location**: `arXiv:2503.05249v1`, Section III.A, Eqs. (11)–(13) (`arxiv.tex`, lines 382–395).
+- **Source location**: `arXiv:2503.05249v5`, Section III.A, Eqs. (11)–(13) (`arxiv.tex`, lines 382–395).
 - **Note**: Eqs. (11)–(13) write the weight-$\le 2$ binomial tail sum as
   $$\mathcal{F}(p) = (1 - p)^8 + \binom{8}{1} p (1 - p)^7 + \binom{8}{2} p^2 (1 - p)^6 + O(p^3) = 1 - 48 p^2 + O(p^3)$$
   and deduce from $\sum_{i=0}^{2} \binom{n}{i} p^i (1 - p)^{n-i} + O(p^3) \ge 1 - p$ that $p_{\text{th}} \le \frac{1}{n(n-2)}$ ($1/48$ at $n = 8$). In fact, including the $\binom{n}{2} p^2 (1 - p)^{n-2}$ term cancels the $p^2$ term completely:
@@ -46,14 +48,14 @@ All citations below refer to the compiled LaTeX source `arxiv.tex` of `arXiv:250
 - **Title**: *Quantum dual extended Hamming code immune to collective coherent errors*
 - **Author(s)**: En-Jui Chang
 - **Copyright**: Copyright © 2025 En-Jui Chang (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2503.05249 (`arXiv:2503.05249v1`); DOI: https://doi.org/10.1103/qzd2-b2mx; Phys. Rev. A 112, 052410 (2025)
+- **Source**: https://arxiv.org/abs/2503.05249 (`arXiv:2503.05249v5`); DOI: https://doi.org/10.1103/qzd2-b2mx; Phys. Rev. A 112, 052410 (2025)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
 
 ## Scope
 
-This formalization covers all definitions, constructions, lemmas, propositions, tables, and figures of `arXiv:2503.05249v1` completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero imported megatheorems or conditional hypotheses:
+This formalization covers all definitions, constructions, lemmas, propositions, tables, and figures of `arXiv:2503.05249v5` completely under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), with zero `sorry`s and zero imported megatheorems or conditional hypotheses:
 
 1. **Composite Error Model & Collective Coherent (CC) Immunity (Section II.A, Eqs. (1)–(3))**: Defines constant-excitation (CE) subspaces `ceSubspace n w` and CE density matrices `IsCEDensityMatrix` on `QuantumInformation.QubitSpace` and `CStarMatrix`, constructs the intrinsic Hamiltonian $\hat{H}_0$, the CC unitary/channel `ccChannel`, the $N$-qubit depolarizing channel `depolarizingChannel`, and the composite channel `compositeErrorChannel`, proves exact CC invariance on CE codewords, and proves `cc_comp_pauli_mem_span` / `ccChannel_depolarizingKraus_pureState_mem_span` showing post-CC weight-$\le 1$ Pauli error states remain inside $\mathrm{span}\{\psi, X_m \psi, Y_m \psi, Z_m \psi\}$.
 2. **Outer Extended Hamming Code (Section II.B, Eqs. (4)–(6))**: Formalizes the $[[2^r, 2^r - (r+1), 2]]$ outer code `outerCode r hr` (`2 ≤ r`), links it via `finPowTwoEquivBitVec` and `outerXMaskBitVec` to the dual of `TauCeti.extendedBinaryHammingCode r`, proves its distance is `2` with weight-2 logical witness $X_{2^{r-1}-1}Z_{2^{r-1}}$, and exhibits the counterexample to the literal Eq. (4b) index bound alongside the repaired $j < 2^{i-1}$ mask.
@@ -61,7 +63,7 @@ This formalization covers all definitions, constructions, lemmas, propositions, 
 4. **Smallest Code `[[8, 1, 3]]` (Section III.A, Eqs. (8)–(10), Fig. 1, Table II)**: Proves the `[[8, 1, 3]]` instance `code813 := dualCode 2`, exact generator identities (8a)–(8g), valid `IsLogicalPauliBasis` `(logX813, logZ813)` (9a)–(9b), stabilization, logical action, orthonormality, and normalization of the encoded states (Eq. (10)), exact correctness of the Figure 1 encoding circuit (`encodingCircuit813_eq_encodedLogicalState`), verification of all 24 Table II syndromes, `Z`-coset degeneracy `Z_q Z_{q+4} ∈ code813.phaseStabilizer`, single-error recovery (`code813_weight_le_one_recovery`), and pairwise syndrome orthogonality (`code813_syndrome_orthogonality`).
 5. **Code Rates, Table I Comparisons & Thresholds (Section I Table I, Section III.A Eqs. (11)–(13))**: Proves the closed-form rate $\frac{1}{2} - \frac{r+1}{2^{r+1}} \in [\frac{1}{8}, \frac{1}{2})$, limit $\frac{1}{2}$, Table I comparisons against `[[15, 1, 4]]` and `w`-codes, the `r = 2` vs `r = 3` parameter check, exact polynomial counterexamples for Eqs. (11)–(13), and the repaired weight-$\le 1$ non-asymptotic lower bound $1 - \frac{n(n-1)}{2}p^2$ giving threshold $p \le \frac{2}{n(n-1)}$ ($\frac{1}{28}$ at $n = 8$).
 
-Three statement discrepancies in `arXiv:2503.05249v1` (with compiling Lean counterexamples and amended formulations) are documented in `## Formalization Notes`.
+Three statement discrepancies in `arXiv:2503.05249v5` (with compiling Lean counterexamples and amended formulations) are documented in `## Formalization Notes`.
 
 ## Module Map
 

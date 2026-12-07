@@ -71,7 +71,7 @@ Lean axioms: restriction (trace) spaces on polytope sub-entities, uncontrolled t
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2506_20188
 
@@ -87,7 +87,7 @@ section TraceAndUncontrolled
 variable {d : ℕ} {W : Type*} [AddCommGroup W] [Module ℝ W]
 
 /-- Linear restriction map `p ↦ p|_E` from functions on `ℝ^d` to functions on `E ⊆ ℝ^d`. -/
-def restrictLinearMap (E : Set (Fin d → ℝ)) : ((Fin d → ℝ) → W) →ₗ[ℝ] (E → W) :=
+@[expose] def restrictLinearMap (E : Set (Fin d → ℝ)) : ((Fin d → ℝ) → W) →ₗ[ℝ] (E → W) :=
   { toFun := E.domRestrict, map_add' := fun _ _ ↦ rfl, map_smul' := fun _ _ ↦ rfl }
 
 theorem restrictLinearMap_def (E : Set (Fin d → ℝ)) :
@@ -98,7 +98,7 @@ theorem restrictLinearMap_def (E : Set (Fin d → ℝ)) :
     (p : (Fin d → ℝ) → W) (x : E) : restrictLinearMap E p x = p x.1 := rfl
 
 /-- The trace (restriction) space `V|_E = { p|_E : p ∈ V }` of `V` onto `E ⊆ ℝ^d`. -/
-def traceSpace (space : Submodule ℝ ((Fin d → ℝ) → W)) (E : Set (Fin d → ℝ)) :
+@[expose] def traceSpace (space : Submodule ℝ ((Fin d → ℝ) → W)) (E : Set (Fin d → ℝ)) :
     Submodule ℝ (E → W) := space.map (restrictLinearMap E)
 
 theorem traceSpace_def (space : Submodule ℝ ((Fin d → ℝ) → W)) (E : Set (Fin d → ℝ)) :
@@ -111,7 +111,7 @@ theorem traceSpace_def (space : Submodule ℝ ((Fin d → ℝ) → W)) (E : Set 
   exact ⟨fun ⟨p, hp, hpf⟩ ↦ ⟨⟨p, hp⟩, hpf⟩, fun ⟨⟨p, hp⟩, hpf⟩ ↦ ⟨p, hp, hpf⟩⟩
 
 /-- Restriction of an element of `space` into `traceSpace space E` as a bundled linear map. -/
-def toTraceSpace (space : Submodule ℝ ((Fin d → ℝ) → W)) (E : Set (Fin d → ℝ)) :
+@[expose] def toTraceSpace (space : Submodule ℝ ((Fin d → ℝ) → W)) (E : Set (Fin d → ℝ)) :
     space →ₗ[ℝ] traceSpace space E :=
   { toFun := fun p ↦ ⟨E.domRestrict p.1, mem_traceSpace_iff.mpr ⟨p, rfl⟩⟩,
     map_add' := fun _ _ ↦ Subtype.ext rfl, map_smul' := fun _ _ ↦ Subtype.ext rfl }
@@ -143,7 +143,7 @@ theorem finite_traceSpace (L : CiarletDualBasis cell space) (E : Set (Fin d → 
 
 /-- The **uncontrolled trace space** `γ^⊥(V, E, L)`: restrictions `p|_E` of functions `p ∈ V`
 for which every DOF in the closure of `E` vanishes (`∀ l_i ∈ L|_{cl(E)}, l_i(p) = 0`). -/
-def uncontrolledTrace (L : CiarletDualBasis cell space) (e : cell.Entity) :
+@[expose] def uncontrolledTrace (L : CiarletDualBasis cell space) (e : cell.Entity) :
     Submodule ℝ (cell.entitySet e → W) :=
   (⨅ i ∈ L.closureDofIndices e, LinearMap.ker (L.dofs i)).map
     ((restrictLinearMap (cell.entitySet e)).comp space.subtype)
@@ -170,7 +170,7 @@ theorem uncontrolledTrace_le_traceSpace (L : CiarletDualBasis cell space) (e : c
   exact mem_traceSpace_iff.mpr ⟨p, rfl⟩
 
 /-- The nodal basis function `φ_i` restricted to `E` bundled in `traceSpace space (entitySet e)`. -/
-noncomputable def basisFunTrace (L : CiarletDualBasis cell space)
+@[expose] noncomputable def basisFunTrace (L : CiarletDualBasis cell space)
     (e : cell.Entity) (i : Fin L.dim) : traceSpace space (cell.entitySet e) :=
   toTraceSpace space (cell.entitySet e) (L.basisFun i)
 
@@ -219,7 +219,7 @@ section ControlledTrace
 variable {d : ℕ} {W : Type*} [NormedAddCommGroup W] [InnerProductSpace ℝ W]
 
 /-- The `L²(E, μ)` inner product `⟨f, g⟩_E = ∫ x : E, ⟪f x, g x⟫_ℝ ∂μ` on `E → W`. -/
-noncomputable def traceInner {E : Set (Fin d → ℝ)} (μ : Measure E) (f g : E → W) : ℝ :=
+@[expose] noncomputable def traceInner {E : Set (Fin d → ℝ)} (μ : Measure E) (f g : E → W) : ℝ :=
   ∫ x : E, ⟪f x, g x⟫_ℝ ∂μ
 
 theorem traceInner_def {E : Set (Fin d → ℝ)} (μ : Measure E) (f g : E → W) :
@@ -232,7 +232,7 @@ theorem traceInner_comm {E : Set (Fin d → ℝ)} (μ : Measure E) (f g : E → 
   exact integral_congr_ae (ae_of_all _ fun x ↦ real_inner_comm (g x) (f x))
 
 /-- Convert an ambient Borel measure on `ℝ^d` into a measure on `E` by comap along `Subtype.val`. -/
-noncomputable def traceMeasureOfAmbient (E : Set (Fin d → ℝ)) (ν : Measure (Fin d → ℝ)) :
+@[expose] noncomputable def traceMeasureOfAmbient (E : Set (Fin d → ℝ)) (ν : Measure (Fin d → ℝ)) :
     Measure E := Measure.comap Subtype.val ν
 
 theorem traceMeasureOfAmbient_def (E : Set (Fin d → ℝ)) (ν : Measure (Fin d → ℝ)) :
@@ -261,7 +261,7 @@ variable {cell : PolytopeCell d} {space : Submodule ℝ ((Fin d → ℝ) → W)}
 
 /-- The **controlled trace space** `γ^∥(V, E, L)` with respect to `μ`: the `L²(E, μ)`-orthogonal
 complement of `γ^⊥(V, E, L)` inside `V|_E`. -/
-noncomputable def controlledTrace (L : CiarletDualBasis cell space) (e : cell.Entity)
+@[expose] noncomputable def controlledTrace (L : CiarletDualBasis cell space) (e : cell.Entity)
     (μ : Measure (cell.entitySet e)) : Submodule ℝ (cell.entitySet e → W) where
   carrier :=
     { f | f ∈ traceSpace space (cell.entitySet e) ∧ ∀ g ∈ uncontrolledTrace L e,
@@ -305,7 +305,7 @@ theorem mem_controlledTrace_iff_of_faithful {L : CiarletDualBasis cell space}
 theorem controlledTrace_le_traceSpace (L : CiarletDualBasis cell space) (e : cell.Entity)
     (μ : Measure (cell.entitySet e)) :
     controlledTrace L e μ ≤ traceSpace space (cell.entitySet e) :=
-  fun _ hf ↦ (mem_controlledTrace_iff.mp hf).1
+  fun _ hf ↦ (mem_controlledTrace_iff (L := L).mp hf).1
 
 /-! ### 3. Direct-Sum Decomposition and Orthogonal Projection -/
 
@@ -380,7 +380,7 @@ private noncomputable instance {E : Set (Fin d → ℝ)} (U : Submodule ℝ (E �
   InnerProductSpace.ofCore _
 
 /-- The uncontrolled trace `γ^⊥(V, E, L)` as a submodule of `traceSpace space (entitySet e)`. -/
-def uncontrolledTraceSub (L : CiarletDualBasis cell space) (e : cell.Entity) :
+@[expose] def uncontrolledTraceSub (L : CiarletDualBasis cell space) (e : cell.Entity) :
     Submodule ℝ (traceSpace space (cell.entitySet e)) :=
   (uncontrolledTrace L e).comap (traceSpace space (cell.entitySet e)).subtype
 
@@ -389,7 +389,7 @@ def uncontrolledTraceSub (L : CiarletDualBasis cell space) (e : cell.Entity) :
     f ∈ uncontrolledTraceSub L e ↔ f.1 ∈ uncontrolledTrace L e := Iff.rfl
 
 /-- The controlled trace `γ^∥(V, E, L)` as a submodule of `traceSpace space (entitySet e)`. -/
-noncomputable def controlledTraceSub (L : CiarletDualBasis cell space) (e : cell.Entity)
+@[expose] noncomputable def controlledTraceSub (L : CiarletDualBasis cell space) (e : cell.Entity)
     (μ : Measure (cell.entitySet e)) : Submodule ℝ (traceSpace space (cell.entitySet e)) :=
   (controlledTrace L e μ).comap (traceSpace space (cell.entitySet e)).subtype
 
@@ -419,7 +419,8 @@ theorem disjoint_uncontrolledTrace_controlledTrace (L : CiarletDualBasis cell sp
     (e : cell.Entity) (μ : Measure (cell.entitySet e))
     [IsFaithfulTraceMeasure (traceSpace space (cell.entitySet e)) μ] :
     Disjoint (uncontrolledTrace L e) (controlledTrace L e μ) := by
-  rw [Submodule.disjoint_def]; intro f hfu hfc; rw [mem_controlledTrace_iff_of_faithful] at hfc
+  rw [Submodule.disjoint_def]; intro f hfu hfc
+  rw [mem_controlledTrace_iff_of_faithful (L := L)] at hfc
   have hnorm : ∫ x : cell.entitySet e, ‖f x‖ ^ 2 ∂μ = 0 := by
     simpa [traceInner_def, real_inner_self_eq_norm_sq] using hfc.2 f hfu
   exact IsFaithfulTraceMeasure.eq_zero_of_integral_norm_sq_eq_zero f hfc.1 hnorm
@@ -466,7 +467,7 @@ theorem isCompl_uncontrolledTraceSub_controlledTraceSub (L : CiarletDualBasis ce
 
 /-- The **orthogonal trace projection** `P_E : V|_E →ₗ[ℝ] γ^∥(V, E, L)` onto the controlled trace
 space along the uncontrolled trace space. -/
-noncomputable def traceProj (L : CiarletDualBasis cell space) (e : cell.Entity)
+@[expose] noncomputable def traceProj (L : CiarletDualBasis cell space) (e : cell.Entity)
     (μ : Measure (cell.entitySet e))
     [IsFaithfulTraceMeasure (traceSpace space (cell.entitySet e)) μ] :
     traceSpace space (cell.entitySet e) →ₗ[ℝ] controlledTrace L e μ where
@@ -479,7 +480,7 @@ noncomputable def traceProj (L : CiarletDualBasis cell space) (e : cell.Entity)
   map_smul' _ _ := Subtype.ext (by simp)
 
 /-- The trace projection `P_E` viewed as a linear endomorphism `V|_E →ₗ[ℝ] V|_E`. -/
-noncomputable def traceProjVal (L : CiarletDualBasis cell space) (e : cell.Entity)
+@[expose] noncomputable def traceProjVal (L : CiarletDualBasis cell space) (e : cell.Entity)
     (μ : Measure (cell.entitySet e))
     [IsFaithfulTraceMeasure (traceSpace space (cell.entitySet e)) μ] :
     traceSpace space (cell.entitySet e) →ₗ[ℝ] traceSpace space (cell.entitySet e) :=
@@ -575,18 +576,28 @@ theorem mem_uncontrolledTrace_iff_traceInner_eq_zero {L : CiarletDualBasis cell 
     rwa [hv0, sub_zero] at hu
 
 /-- **Unique orthogonal decomposition**: every `f ∈ V|_E` decomposes uniquely as `f = f^⊥ + f^∥`
-with `f^⊥ ∈ γ^⊥(V, E, L)`, `f^∥ ∈ γ^∥(V, E, L)`, and `f^∥ = P_E f`. -/
+with `f^⊥ ∈ γ^⊥(V, E, L)` and `f^∥ ∈ γ^∥(V, E, L)`. -/
 theorem existsUnique_decomp_traceSpace (L : CiarletDualBasis cell space) (e : cell.Entity)
     (μ : Measure (cell.entitySet e))
     [IsFaithfulTraceMeasure (traceSpace space (cell.entitySet e)) μ]
     (f : traceSpace space (cell.entitySet e)) :
     ∃! pair : uncontrolledTrace L e × controlledTrace L e μ,
-      f.1 = pair.1.1 + pair.2.1 ∧ pair.2 = traceProj L e μ f := by
+      f.1 = pair.1.1 + pair.2.1 := by
   refine ⟨⟨⟨f.1 - (traceProj L e μ f).1, sub_traceProj_mem_uncontrolledTrace L e μ f⟩,
-      traceProj L e μ f⟩, ⟨(sub_add_cancel _ _).symm, rfl⟩, ?_⟩
-  rintro ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ ⟨hsum, hproj⟩
-  dsimp only at hsum hproj
-  have hv_eq : v = (traceProj L e μ f).1 := congrArg Subtype.val hproj
+      traceProj L e μ f⟩, (sub_add_cancel _ _).symm, ?_⟩
+  rintro ⟨⟨u, hu⟩, ⟨v, hv⟩⟩ hsum
+  dsimp only at hsum
+  have hdiff : v - (traceProj L e μ f).1 =
+      (f.1 - (traceProj L e μ f).1) - u := by
+    rw [hsum]; abel
+  have hv_unc : v - (traceProj L e μ f).1 ∈ uncontrolledTrace L e := by
+    rw [hdiff]
+    exact Submodule.sub_mem _ (sub_traceProj_mem_uncontrolledTrace L e μ f) hu
+  have hv_ctrl : v - (traceProj L e μ f).1 ∈ controlledTrace L e μ :=
+    Submodule.sub_mem _ hv (traceProj L e μ f).2
+  have hv0 : v - (traceProj L e μ f).1 = 0 :=
+    Submodule.disjoint_def.mp (disjoint_uncontrolledTrace_controlledTrace L e μ) _ hv_unc hv_ctrl
+  have hv_eq : v = (traceProj L e μ f).1 := sub_eq_zero.mp hv0
   subst hv_eq
   ext x
   · exact congrFun (eq_sub_of_add_eq hsum.symm) x
@@ -658,7 +669,7 @@ private lemma choose_traceSpace_dof_eq (L : CiarletDualBasis cell space)
 
 /-- Factor a closure DOF `l_i` (`i ∈ L.closureDofIndices e`) through the trace space `V|_E`.
 This is well-defined because `entitySet (L.entityOf i) ⊆ entitySet e` and `L.dof_local` holds. -/
-noncomputable def entityClosureDof (L : CiarletDualBasis cell space) (e : cell.Entity)
+@[expose] noncomputable def entityClosureDof (L : CiarletDualBasis cell space) (e : cell.Entity)
     (i : L.closureDofIndices e) : traceSpace space (cell.entitySet e) →ₗ[ℝ] ℝ where
   toFun f := L.dofs i.1 (Classical.choose (mem_traceSpace_iff.mp f.2))
   map_add' f g := by
@@ -737,7 +748,7 @@ theorem controlledTrace_linearIndependent (L : CiarletDualBasis cell space) (e :
 
 /-- **Basis of `γ^∥(V, E, L)`**: `{ P_E(φ_i|_E) : l_i ∈ L|_{cl(E)} }` forms a `Module.Basis`
 of the controlled trace space `γ^∥(V, E, L)`. -/
-noncomputable def controlledTraceBasis (L : CiarletDualBasis cell space) (e : cell.Entity)
+@[expose] noncomputable def controlledTraceBasis (L : CiarletDualBasis cell space) (e : cell.Entity)
     (μ : Measure (cell.entitySet e))
     [IsFaithfulTraceMeasure (traceSpace space (cell.entitySet e)) μ] :
     Module.Basis (L.closureDofIndices e) ℝ (controlledTrace L e μ) :=

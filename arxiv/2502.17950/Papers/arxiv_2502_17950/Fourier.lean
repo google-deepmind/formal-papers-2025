@@ -48,11 +48,11 @@ used throughout Harry Yserentant, *The regularity of electronic wave functions i
 
 ## Source correspondence
 
-* `paper.tex` (`\label{sec1}`):
-  * `\label{eq1.4}`: `Papers.«arxiv-2502.17950».unitaryFourier`,
-    `Papers.«arxiv-2502.17950».unitaryFourierInv`,
-    `Papers.«arxiv-2502.17950».unitaryFourierInv_unitaryFourier`,
-    `Papers.«arxiv-2502.17950».unitaryFourierL2`.
+* `paper.tex` (Section 1):
+  * Eq. `(1.4)`: `Papers.arxiv_2502_17950.unitaryFourier`,
+    `Papers.arxiv_2502_17950.unitaryFourierInv`,
+    `Papers.arxiv_2502_17950.unitaryFourierInv_unitaryFourier`,
+    `Papers.arxiv_2502_17950.unitaryFourierL2`.
 -/
 
 public section

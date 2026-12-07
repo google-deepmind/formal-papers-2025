@@ -24,6 +24,7 @@ sources:
     url: "https://arxiv.org/abs/2503.03121"
     source_category: "arxiv"
     arxiv: "2503.03121"
+    arxiv_version: "v2"
     submitted_date: "2025-07-31"
     doi: "10.1007/s11139-025-01186-4"
     venue: "The Ramanujan Journal (Rank #211)"

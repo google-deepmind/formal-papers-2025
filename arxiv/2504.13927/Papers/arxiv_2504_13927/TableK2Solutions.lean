@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: F. Herrera, U. A. Rozikov, M. V. Velasco,
    "Ising Models with Hidden Markov Structure: Applications to Probabilistic Inference in
-   Machine Learning", arXiv:2504.13927 (v1), https://arxiv.org/abs/2504.13927. Original paper
+   Machine Learning", arXiv:2504.13927 (v2), https://arxiv.org/abs/2504.13927. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -26,7 +26,7 @@ import Mathlib.Topology.Order.IntermediateValue
 Formalizes the complete solution structure, certified rational box enclosures, splitting Gibbs
 measure (SGM) multiplicity regimes, unconditional $\mu_3$ posterior bounds, and numerical-table
 discrepancy for the five $(k = 2, \theta, a)$ parameter rows at the end of Subsection 4.3 (lines
-558–585) of F. Herrera, U. A. Rozikov, and M. V. Velasco (`arXiv:2504.13927v1`).
+558–585) of F. Herrera, U. A. Rozikov, and M. V. Velasco (`arXiv:2504.13927v2`).
 -/
 
 public section

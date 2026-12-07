@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Jingyi Zhang, James C. Spall,
    "Autocovariance and Optimal Design for Random Walk Metropolis-Hastings Algorithm",
-   arXiv:2511.10967 (v1), https://arxiv.org/abs/2511.10967v1. Original paper copyright (c) 2026
+   arXiv:2511.10967 (v2), https://arxiv.org/abs/2511.10967v2. Original paper copyright (c) 2026
    the author(s), licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/),
    provided without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
    Modifications: mathematical statements and proofs translated and formalized in Lean 4; no
@@ -23,7 +23,7 @@ public import TauCeti.Probability.Distributions.Gaussian.Symmetry
 This module formalizes Section 4 Part 2 (Theorem 4.3 `\label{0.23}`, Equation (14)
 `\label{formula high dim}`, Weyl perturbation positive-definiteness analysis, and Roberts et al.
 efficiency maximization, `root.tex:486-593`) and Section 5 (`\section{Numerical Study}`,
-`root.tex:595-677`) of `arXiv:2511.10967v1`:
+`root.tex:595-677`) of `arXiv:2511.10967v2`:
 
 1. **High-dimensional product target density and unit-lag covariance matrix identity**:
    product target density `productTargetDensity`, average component variance `avgTargetVar`,

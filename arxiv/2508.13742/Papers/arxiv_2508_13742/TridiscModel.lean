@@ -26,12 +26,12 @@ import TauCeti.Analysis.Matrix.EuclideanLin
 
 Formalizes the Section 11 unitary colligation construction and printed-matrix disproof from
 `model.tex` of Agler--Evans--Lykova--Young, *Boundary behavior of
-functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v1`), and re-exports
+functions in the Schur-Agler class of the polydisc* (`arXiv:2508.13742v2`), and re-exports
 `TridiscModelBase`, `TridiscModelInner`, and `TridiscModelPath`.
 
 ## Source correspondence
 
-Corresponds to `model.tex` (`arXiv:2508.13742v1`):
+Corresponds to `model.tex` (`arXiv:2508.13742v2`):
 * `\label{varphiinknese}`, `\label{formphi-3}`:
   `phi3Beta`, `phi3Gamma`, `phi3_eq_inner_beta`, `one_eq_inner_gamma`, `phi3DPrinted`,
   `phi3DPrinted_state_eq`, `not_isometry_phi3ColligationPrinted`,

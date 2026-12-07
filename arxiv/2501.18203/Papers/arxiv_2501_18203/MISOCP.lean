@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yajing Chen, Yanrong Li, Xiao-Lin Wang,
    Zhi-Sheng Ye, "Joint Bundle Design and Pricing for Extended Warranty Providers Servicing
-   Multi-Tier Products", arXiv:2501.18203v1, https://arxiv.org/abs/2501.18203v1. Original paper
+   Multi-Tier Products", arXiv:2501.18203v2, https://arxiv.org/abs/2501.18203v2. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -31,7 +31,7 @@ import Mathlib.Tactic.Ring
 Formalizes the exact mixed-integer second-order cone programming (`JDPEW-MISOCP`) reformulation of
 the joint extended-warranty bundle design and pricing model (`JDPEW`) from Section 4.1 and the
 problem-scale complexity formulas from Section 4.3 (Table 2) of Chen, Li, Wang, and Ye
-(`arXiv:2501.18203v1`):
+(`arXiv:2501.18203v2`):
 
 - **Inverse-denominator bounds**: `tLower`, `tUpper`, positivity, ordering, and
   `inv_choiceDenom_mem_Icc`.
@@ -51,7 +51,7 @@ problem-scale complexity formulas from Section 4.3 (Table 2) of Chen, Li, Wang, 
 
 ## Source correspondence
 
-Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v1`):
+Corresponds to `IISE-Trans.tex` (`arXiv:2501.18203v2`):
 - Section 4.1 (`IISE-Trans.tex:401–479`): `JDPEW-1`, `JDPEW-2`, McCormick constraints
   Eqs. (19)–(22) (`IISE-Trans.tex:431–435`), Eqs. (27)–(30) (`IISE-Trans.tex:462–465`),
   Eqs. (31)–(34) (`IISE-Trans.tex:466–469`), rotated cone Eq. (25) (`IISE-Trans.tex:450–452`),

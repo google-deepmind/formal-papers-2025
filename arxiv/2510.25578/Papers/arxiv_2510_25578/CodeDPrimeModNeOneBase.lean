@@ -24,7 +24,7 @@ pairwise weight distinctness (`weights_distinct_definingSetD2_case3_{eq,neg}`) f
 
 ## Source correspondence
 
-* `main.tex`: Section 4 (`\label{Th2}` part `(3)`, lines 1263–1316).
+* `main.tex`: Section 4 (Theorem 2 part `(3)`, lines 1263–1316).
 -/
 
 public section

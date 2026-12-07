@@ -1,5 +1,7 @@
 # A Coq Formalization of Unification Modulo Exclusive-Or (`arXiv:2502.09225`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Yichi Xu, Daniel J. Dougherty, and Rose Bohrer, *A Coq Formalization of Unification Modulo Exclusive-Or* (`arXiv:2502.09225`, published in EPTCS 416, 2025, pp. 267–273, `doi:10.4204/EPTCS.416.23`).
 
 ## Formalization Notes
@@ -12,7 +14,7 @@ None.
 
 - **Title**: A Coq Formalization of Unification Modulo Exclusive-Or
 - **Authors**: Yichi Xu, Daniel J. Dougherty, and Rose Bohrer (Worcester Polytechnic Institute)
-- **Source**: `arXiv:2502.09225` ([https://arxiv.org/abs/2502.09225](https://arxiv.org/abs/2502.09225)), EPTCS 416, 2025, pp. 267–273, DOI: [10.4204/EPTCS.416.23](https://doi.org/10.4204/EPTCS.416.23), publication date `2025-02-13` (staged source without a version-pinned metadata file; corresponds to the published EPTCS 416 / `arXiv:2502.09225` TeX)
+- **Source**: `arXiv:2502.09225v1` ([https://arxiv.org/abs/2502.09225](https://arxiv.org/abs/2502.09225)), EPTCS 416, 2025, pp. 267–273, DOI: [10.4204/EPTCS.416.23](https://doi.org/10.4204/EPTCS.416.23), publication date `2025-02-13` (staged source without a version-pinned metadata file; corresponds to the published EPTCS 416 / `arXiv:2502.09225` TeX)
 - **Copyright**: Copyright © 2025 Yichi Xu, Daniel J. Dougherty, and Rose Bohrer (retained by the authors under the license)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) — [https://creativecommons.org/licenses/by/4.0/](https://creativecommons.org/licenses/by/4.0/) (legal code: [https://creativecommons.org/licenses/by/4.0/legalcode](https://creativecommons.org/licenses/by/4.0/legalcode))
 - **Disclaimer of Warranties**: The original work and this adaptation are provided as-is and without warranties of any kind (see Section 5 of CC BY 4.0).

@@ -1,11 +1,13 @@
-# Lean 4 Formalization of `arXiv:2507.15471v1`
+# Lean 4 Formalization of `arXiv:2507.15471v2`
+
+> This formalization is of v2 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
 
 ## Source & Attribution
 
 - **Title**: *Multiple Hypothesis Testing To Estimate The Number Of Communities in Stochastic Block Models*
 - **Author(s)**: Chetkar Jha, Mingyao Li, Ian Barnett
 - **Copyright**: Copyright © 2026 Chetkar Jha, Mingyao Li, Ian Barnett (retained under CC BY 4.0).
-- **Source**: https://arxiv.org/abs/2507.15471 (`arXiv:2507.15471v1`); arXiv stat.ME (2026)
+- **Source**: https://arxiv.org/abs/2507.15471 (`arXiv:2507.15471v2`); arXiv stat.ME (2026)
 - **Source Paper License**: Creative Commons Attribution 4.0 International (CC BY 4.0) (https://creativecommons.org/licenses/by/4.0/, legal code: https://creativecommons.org/licenses/by/4.0/legalcode)
 - **Disclaimer of Warranties**: Provided as-is without warranties of any kind (Section 5 of CC BY 4.0; see https://creativecommons.org/licenses/by/4.0/legalcode).
 - **Modifications / Adaptation Notice**: These Lean 4 modules and companion `README.md` are an AI-generated mathematical formalization adapted from the source preprint. No endorsement by or affiliation with the original authors or copyright holders is implied.
@@ -13,7 +15,7 @@
 ## Scope
 
 This formalization covers the compiled mathematical definitions, probability measures, algorithm
-statistics, structural lemmas, and theoretical claims of `arXiv:2507.15471v1`
+statistics, structural lemmas, and theoretical claims of `arXiv:2507.15471v2`
 (`main.tex`) strictly under **standard Lean axioms**
 (`propext`, `Classical.choice`, `Quot.sound`), with zero custom axioms, zero megatheorems, and zero
 conjecture axioms.
@@ -28,55 +30,11 @@ Lean 4. Empirical simulation tables (Section 4, Tables 1–7), biological datase
 Tables 8–9 and empirical t-SNE plot in Figure 1, `A_17_65_ggplot3_new_24Aug_4.pdf`), and the
 prose conclusion (Section 6) carry no additional mathematical theorems.
 
-Five key asymptotic claims in `arXiv:2507.15471v1` (Theorem 2.1, Theorem 3.1,
+Five key asymptotic claims in `arXiv:2507.15471v2` (Theorem 2.1, Theorem 3.1,
 Corollary 3.2, Theorem 3.3, and Corollary 3.4) are mathematically refuted as
 compiled under all standing hypotheses; each is disproved directly under standard Lean axioms in
 `Papers.arxiv_2507_15471`, and no positive or conditional proofs of those refuted claims are
 included (see [Formalization Notes](#formalization-notes)).
-
-## Refuted Key Results
-
-- **Theorem 2.1 (`main.tex:266`, `arXiv:2507.15471v1`) — disproved by `Papers.arxiv_2507_15471.refutes_TW_thm`** (see [Formalization Notes](#formalization-notes)):
-  On $G(N, 1/2)$, the density condition $N^{1/3} \le N/2$ holds for all $N \ge 3$, yet rank-1
-  interlacing plus the zero-diagonal shift $-N^{-1/2}$ forces
-  $N^{2/3}(\lambda_2(M) - 2 - 1/\mu) \to -\infty$ in probability, precluding convergence in
-  distribution to any probability law.
-  Downstream results not formalized (depend on refuted Theorem 2.1, and independently refuted
-  below): Theorem 3.1, Corollary 3.2, Theorem 3.3, Corollary 3.4.
-
-- **Theorem 3.1 (`main.tex:348`, `arXiv:2507.15471v1`) — disproved by `Papers.arxiv_2507_15471.refutes_est_TW_thm`** (see [Formalization Notes](#formalization-notes)):
-  For balanced assortative SBMs with $K_\star^{(n)} = O(\log n)$, $G(k, k) = 1/2$, and $G(k, k') = 1/4$,
-  a genuine graph-only community estimator (`commonNeighborEstimator`) consistently recovers the
-  blocks and all empirical diagonal densities satisfy $\hat{G}_{\rho_n}(i,i) \ge (n/K_\star^{(n)})^{-2/3}$
-  with probability tending to $1$, yet for every consistent community estimator $\hat{g}$,
-  `estNullBlockStat` diverges to $-\infty$ in probability.
-  Downstream results not formalized (depend on refuted Theorem 3.1, and independently
-  refuted below): Corollary 3.2, Theorem 3.3, Corollary 3.4.
-
-- **Corollary 3.2 (`main.tex:364`, `arXiv:2507.15471v1`) — disproved by `Papers.arxiv_2507_15471.refutes_cor_est_TW`** (see [Formalization Notes](#formalization-notes)):
-  For every $\tau \in (0, 1/4)$, on balanced assortative SBMs with $K_\star^{(n)} = O(n^{1/4 - \tau})$,
-  $G(k, k) = 1/2$, and $G(k, k') = 1/4$ (admitting genuine common-neighbor recovery), `estNullBlockStat`
-  diverges to $-\infty$ in probability for every consistent community estimator $\hat{g}$.
-  Downstream results not formalized (depend on refuted Corollary 3.2, and independently
-  refuted below): Theorem 3.3, Corollary 3.4.
-
-- **Theorem 3.3 (`main.tex:380`, `arXiv:2507.15471v1`) — disproved by `Papers.arxiv_2507_15471.refutes_asm_power`** (see [Formalization Notes](#formalization-notes)):
-  On the dense balanced assortative 2-community SBM with within-block probability `0.9` and
-  between-block probability `0.6` (where `commonNeighborEstimator` consistently recovers `gAlt` at
-  $K = 2$), testing at $K = 1 < 2$ triggers the complement branch $A^c$ (whose block probability
-  matrix is disassortative, `0.1` diagonal and `0.4` off-diagonal), driving $T_{n,1} \to -\infty$
-  and asymptotic rejection probability to $0$ instead of $1$.
-  Downstream results not formalized (depend on refuted Theorem 3.3, and independently refuted
-  below): Corollary 3.4.
-
-- **Corollary 3.4 (`main.tex:432`, `arXiv:2507.15471v1`) — disproved by `Papers.arxiv_2507_15471.refutes_hatk_dense`** (see [Formalization Notes](#formalization-notes)):
-  In dense regime (i) on `G_dense` (`0.9` diagonal, `0.6` off-diagonal, where $K_\star^{(n)} = 2 =
-  O(n^{1/4 - \tau})$, $G_{\rho_n}(i,i) = O(1)$, and `commonNeighborEstimator` consistently recovers
-  the communities at $K = 2$), `smtTestStat` at $k = 1$ diverges to $-\infty$, forcing
-  $P(\hat{K} = 1) \to 1$ and $P(\hat{K} = 2) \to 0$ for every reference measure $\mu_{TW}$,
-  significance level $\alpha$, and estimator sequence.
-  Downstream results not formalized (depend on refuted Corollary 3.4): None (no subsequent compiled
-  theorems or corollaries in `main.tex`).
 
 ## Module Map
 
@@ -120,7 +78,7 @@ included (see [Formalization Notes](#formalization-notes)).
 
 Statement discrepancies and formalization notes recorded during the Lean 4 formalization of
 Chetkar Jha, Mingyao Li, and Ian Barnett, *"Multiple Hypothesis Testing To Estimate The Number Of
-Communities in Stochastic Block Models"* (`arXiv:2507.15471v1`,
+Communities in Stochastic Block Models"* (`arXiv:2507.15471v2`,
 `main.tex`), proved under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`).
 
@@ -135,7 +93,7 @@ each refutation theorem below.
 ### Statement Discrepancies (Refuted Claims)
 
 1. **Theorem 2.1 (`main.tex:266-274`, Eq. (2) and Eq. (3),
-   `arXiv:2507.15471v1`)**
+   `arXiv:2507.15471v2`)**
    - *Compiled claim*: For an Erdős–Rényi graph $A_\star^{(i)}$ on $N_i$ nodes with
      $N_i p_{ii} \ge N_i^{1/3}$ and $\mu_i = N_i p_{ii}$, the uncentered scaled adjacency matrix
      $M^{(i)}$ of Eq. (2) (`main.tex:254-259`) — whose entries are
@@ -154,10 +112,12 @@ each refutation theorem below.
      universality results where the edge expectation $p_{ii}$ is subtracted off the off-diagonal
      entries.)
    - *Formalization*: Disproved under standard Lean axioms in
-     `Papers.arxiv_2507_15471.refutes_TW_thm`.
+     `Papers.arxiv_2507_15471.refutes_TW_thm`. Downstream results not formalized (depend on
+     Theorem 2.1, and independently disproved below): Theorem 3.1, Corollary 3.2, Theorem 3.3,
+     Corollary 3.4.
 
 2. **Theorem 3.1 (`main.tex:348-356`, Eq. (10),
-   `arXiv:2507.15471v1`)**
+   `arXiv:2507.15471v2`)**
    - *Compiled claim*: Under Assumption A1 (balanced communities), for a consistent
      community estimator $\hat{g}$ and $K_\star^{(n)} = O(\log n)$, whenever
      $\hat{G}_{\rho_n}(i,i) \ge (n/K_\star^{(n)})^{-2/3}$ for all $i$, the plug-in statistic
@@ -173,9 +133,10 @@ each refutation theorem below.
      consistent community estimator $\hat{g}$ the statistic `estNullBlockStat` diverges to $-\infty$
      in probability and fails to converge in distribution to any probability law.
    - *Formalization*: Disproved under standard Lean axioms in
-     `Papers.arxiv_2507_15471.refutes_est_TW_thm`.
+     `Papers.arxiv_2507_15471.refutes_est_TW_thm`. Downstream results not formalized (depend on
+     Theorem 3.1, and independently disproved below): Corollary 3.2, Theorem 3.3, Corollary 3.4.
 
-3. **Corollary 3.2 (`main.tex:364-371`, Eq. (11), `arXiv:2507.15471v1`)**
+3. **Corollary 3.2 (`main.tex:364-371`, Eq. (11), `arXiv:2507.15471v2`)**
    - *Compiled claim*: For dense graphs ($\hat{G}_{\rho_n}(i,i) = O(1)$) with
      $K_\star^{(n)} = O(n^{1/4 - \tau})$ ($\tau > 0$), the same plug-in statistic
      $(n/K_\star^{(n)})^{2/3}(\lambda_2(\hat{M}^{(i)}) - 2 - 1/\hat{\mu}_i)$ converges in
@@ -188,9 +149,10 @@ each refutation theorem below.
      consistent community estimator $\hat{g}$ the statistic `estNullBlockStat` diverges to $-\infty$
      in probability and cannot converge in distribution to any probability measure.
    - *Formalization*: Disproved under standard Lean axioms in
-     `Papers.arxiv_2507_15471.refutes_cor_est_TW`.
+     `Papers.arxiv_2507_15471.refutes_cor_est_TW`. Downstream results not formalized (depend on
+     Corollary 3.2, and independently disproved below): Theorem 3.3, Corollary 3.4.
 
-4. **Theorem 3.3 (`main.tex:380-386`, Eq. (13), `arXiv:2507.15471v1`)**
+4. **Theorem 3.3 (`main.tex:380-386`, Eq. (13), `arXiv:2507.15471v2`)**
    - *Compiled claim*: When testing at an under-fitted block count $K < K_\star^{(n)}$, the
      asymptotic power $P_{H_1}(T_{n,K} \ge t_{1 - \alpha/K})$ converges to $1$.
    - *Discrepancy*: In Step 6 of Algorithm 1 (`main.tex:319-324`), whenever $\hat{G}(i,i) > 0.5$,
@@ -207,9 +169,10 @@ each refutation theorem below.
      $t \in \mathbb{R}$ and *every* estimator $\hat{g}$, the rejection probability
      $P(T_{n,1} \ge t) \to 0$ instead of $1$.
    - *Formalization*: Disproved under standard Lean axioms in
-     `Papers.arxiv_2507_15471.refutes_asm_power`.
+     `Papers.arxiv_2507_15471.refutes_asm_power`. Downstream results not formalized (depend on
+     Theorem 3.3, and independently disproved below): Corollary 3.4.
 
-5. **Corollary 3.4 (`main.tex:432-437`, Eq. (14), `arXiv:2507.15471v1`)**
+5. **Corollary 3.4 (`main.tex:432-437`, Eq. (14), `arXiv:2507.15471v2`)**
    - *Compiled claim*: The sequential estimator $\hat{K}$ of Eq. (12) satisfies
      $P(\hat{K} = K_\star^{(n)}) \to 1$ under Assumption A1 whenever a consistent
      community estimator exists at $K_\star^{(n)}$ and either
@@ -224,7 +187,8 @@ each refutation theorem below.
      $k = 1$, yielding $P(\hat{K} = 1) \to 1$ and $P(\hat{K} = 2) \to 0$. (Regime (ii) additionally
      relies directly on the refuted Theorem 3.1 and Theorem 3.3.)
    - *Formalization*: Disproved under standard Lean axioms in
-     `Papers.arxiv_2507_15471.refutes_hatk_dense`.
+     `Papers.arxiv_2507_15471.refutes_hatk_dense`. Downstream results not formalized (depend on
+     Corollary 3.4): None (no subsequent compiled theorems or corollaries in `main.tex`).
 
 ### Formalization Notes (Minor Source Typographical Discrepancies)
 

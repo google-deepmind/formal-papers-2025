@@ -2,9 +2,9 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Francesca Lisi, Luca Sabatini, "Sylow
-   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222,
-   https://arxiv.org/abs/2505.21222, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
-   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   subgroups for distinct primes and intersection of nilpotent subgroups", arXiv:2505.21222v3,
+   https://arxiv.org/abs/2505.21222v3, DOI: https://doi.org/10.1016/j.jalgebra.2025.12.028.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -26,14 +26,13 @@ This module formalizes Section 4.2 and Theorem 1.5 of
 `Syl_Sync_Small.tex` under standard Lean axioms
 (`propext`, `Classical.choice`, `Quot.sound`):
 
-1. **Key Lemma for Hall Fitting subgroups (`\label{lem:key}`, Lemma 4.3)**:
+1. **Key Lemma for Hall Fitting subgroups (Lemma 4.3)**:
    Let $G$ be a finite group of odd order such that $F(G)$ is a Hall subgroup and $G / F(G)$ is
    nilpotent. If $(P_i)_{i \in \iota}$ are non-normal Sylow $p_i$-subgroups for pairwise distinct
    primes $p_i$, and $A \trianglelefteq G$ is an abelian normal subgroup satisfying
    $A N_G(P_i) = G$ for all $i \in \iota$, then there exists $x \in A$ such that
    $P_i \cap (x \cdot P_i) = \bot$ for all $i \in \iota$.
-2. **Simultaneous core-synchronization for odd-order metanilpotent groups (`\label{thMetaNilp}`,
-   Theorem 1.5)**:
+2. **Simultaneous core-synchronization for odd-order metanilpotent groups (Theorem 1.5)**:
    Let $G$ be a finite metanilpotent group of odd order and $(P_i)_{i \in \iota}$ be Sylow
    $p_i$-subgroups for pairwise distinct primes $p_i$. Then there exists $x \in F(G)$ such that
    $P_i \cap (x \cdot P_i) = O_{p_i}(G)$ for all $i \in \iota$.
@@ -56,9 +55,9 @@ This module formalizes Section 4.2 and Theorem 1.5 of
 ## Source correspondence
 
 - `Syl_Sync_Small.tex`:
-  - `\label{lem:key}` (Lemma 4.3, lines 660–692):
+  - Lemma 4.3 (lines 660–692):
     `exists_fitting_smul_inf_eq_bot_of_isHallSubgroup_fittingSubgroup_of_odd`.
-  - `\label{thMetaNilp}` (Theorem 1.5, lines 264–268 and 699–782):
+  - Theorem 1.5 (lines 264–268 and 699–782):
     `Group.IsMetanilpotent.exists_mem_fittingSubgroup_smul_inf_eq_pCore_of_odd` and corollaries
     `coreSylowSynchronizationFor_of_odd`, `sylowSynchronizationFor_of_odd`.
 
@@ -67,7 +66,7 @@ This module formalizes Section 4.2 and Theorem 1.5 of
 None.
 -/
 
-@[expose] public section
+public section
 
 open scoped Pointwise
 
@@ -296,11 +295,11 @@ private lemma fittingSubgroup_map_of_normal_of_le {G : Type*} [Group G] [Finite 
 
 end Helpers
 
-/-! ### 2. Lemma 4.3 (`\label{lem:key}`) -/
+/-! ### 2. Lemma 4.3 -/
 
 section KeyLemma
 
-/-- **Key Lemma (`\label{lem:key}`, Lemma 4.3)**:
+/-- **Key Lemma (Lemma 4.3)**:
 Let $G$ be a finite group of odd order such that $F(G)$ is a Hall subgroup and $G / F(G)$ is
 nilpotent. Let $(P_i)_{i \in \iota}$ be non-normal Sylow $p_i$-subgroups for pairwise distinct
 primes $p_i$. If $A \trianglelefteq G$ is abelian and $A N_G(P_i) = G$ for all $i \in \iota$, then
@@ -1373,14 +1372,13 @@ private lemma metanilpotent_frattini_eq_bot_step
 
 end MainTheoremHelpers
 
-/-! ### 4. Theorem 1.5 (`\label{thMetaNilp}`) and synchronization corollaries -/
+/-! ### 4. Theorem 1.5 and synchronization corollaries -/
 
 section MainTheorem
 
 universe u v
 
-/-- **Simultaneous Core-Synchronization for Odd-Order Metanilpotent Groups (`\label{thMetaNilp}`,
-Theorem 1.5)**:
+/-- **Simultaneous Core-Synchronization for Odd-Order Metanilpotent Groups (Theorem 1.5)**:
 Let $G$ be a finite metanilpotent group of odd order and let $(P_i)_{i \in \iota}$ be Sylow
 $p_i$-subgroups for pairwise distinct primes $p_i$. Then there exists $x \in F(G)$ such that
 $P_i \cap (x \cdot P_i) = O_{p_i}(G)$ for all $i \in \iota$. -/

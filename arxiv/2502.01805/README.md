@@ -1,5 +1,7 @@
 # Incidence Gain Graphs and Generalized Quadrangles (`arXiv:2502.01805v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Lean 4 formalization of Ryan McCulloch, *"Incidence Gain Graphs and Generalized Quadrangles"* (`arXiv:2502.01805v1`, Feb 3, 2025; `main.tex`).
 
 ## Source & Attribution

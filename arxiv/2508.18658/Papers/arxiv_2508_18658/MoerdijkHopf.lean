@@ -19,7 +19,7 @@ import Mathlib.Tactic.Abel
 /-!
 # Moerdijk Hopf Algebras, Combinatorial Antipode, and Goncharov Rota-Baxter Property
 
-This module formalizes Section 3 (`\label{sec:idc}`) of Foissy, Peng, Xie, and Zhang in Lean with
+This module formalizes Section 3 of Foissy, Peng, Xie, and Zhang in Lean with
 standard axioms:
 
 1. **Connected graded cocommutative Hopf algebra at $\mu = 0$**: `weightSubmodule R 0 X Ω` equips
@@ -64,13 +64,13 @@ standard axioms:
 ## Source correspondence
 
 - `MHopfalgebra-26Aug26.tex` (`arXiv:2508.18658v1`):
-  - Section 3.1, Theorem 3.1 (`\mlabel{cor:hopf}`, lines 1780–1788):
+  - Section 3.1, Theorem 3.1 (lines 1780–1788):
     `instIsConnectedGradedWeightSubmodule`, `isTakeuchiConilpotent_moerdijkZero`,
     `instHopfAlgebraMoerdijkZero`, `isCocomm_moerdijkZero`,
     `antipode_moerdijkZero_eq_takeuchiAntipode`.
-  - Section 3.1, Theorem 3.2 (`\mlabel{thm:comantipode}`, `\mlabel{eq:comantipode}`, lines
-    1792–1819): `orderedSetPartitions`, `augEndConvPow_basisForest_zero`,
-    `antipode_basisForest_zero_eq_sum`, `antipode_basisForest_zero_one`.
+  - Section 3.1, Theorem 3.2 (lines 1792–1819): `orderedSetPartitions`,
+    `augEndConvPow_basisForest_zero`, `antipode_basisForest_zero_eq_sum`,
+    `antipode_basisForest_zero_one`.
   - Section 3.1, Example 3.3 (lines 1863–1881):
     `example_antipode_leafXForest_mul_graftForest_leafXForest`,
     `example_antipode_graftForest_leafXForest_mul_leafΩForest`, and 13-term partition expansions.
@@ -78,8 +78,8 @@ standard axioms:
     `isUnit_one_add_smul_jX_iff`, `isTakeuchiConilpotent_of_isNilpotent`,
     `hopfAlgebraOfIsNilpotent`, `exists_hopfAlgebra_moerdijkBialg_iff`,
     `counterexample_remark_nonzero_nilpotent_hopf`.
-  - Section 3.2, Definition 3.5, Lemma 3.6, Proposition 3.7 (`\mlabel{prop:comantipode}`, lines
-    1890–1910): `isHopfRotaBaxterOp_moerdijkZero_antipode`.
+  - Section 3.2, Definition 3.5, Lemma 3.6, Proposition 3.7 (lines 1890–1910):
+    `isHopfRotaBaxterOp_moerdijkZero_antipode`.
 
 ## Formalization notes
 

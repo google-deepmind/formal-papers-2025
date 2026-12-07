@@ -66,7 +66,7 @@ Anchored to `SimTARK.tex` (arXiv:2511.22390):
 None.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2511_22390
 
@@ -77,7 +77,7 @@ section ConjAgents
 variable {P A : Type u} [Nonempty P] [Fintype A]
 
 /-- Finite conjunction $\bigwedge_{a \in A} f(a)$ over all agents in a finite type `A`. -/
-noncomputable def conjAgents (f : A → Formula P A) : Formula P A :=
+@[expose] noncomputable def conjAgents (f : A → Formula P A) : Formula P A :=
   Formula.conjList (Finset.univ.toList.map f)
 
 theorem conjAgents_def (f : A → Formula P A) :
@@ -143,7 +143,7 @@ inductive DerivesML {P A : Type u} : Formula P A → Prop where
 
 /-- Syntactic **ML**-consistency of a basic modal formula $\varphi \in \mathcal{L}^\Box$:
 $\varphi \in \mathcal{L}^\Box$ and $\not\vdash_{\mathbf{ML}} \neg\varphi$. -/
-def ConsistentML {P A : Type u} (φ : Formula P A) : Prop :=
+@[expose] def ConsistentML {P A : Type u} (φ : Formula P A) : Prop :=
   φ.IsBasicModal ∧ ¬ DerivesML φ.neg
 
 theorem consistentML_def {P A : Type u} (φ : Formula P A) :

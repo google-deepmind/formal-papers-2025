@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matisse Teuwen, Mathijs Schuurmans,
    Panagiotis Patrinos, "Probabilistic Safety under Arbitrary Disturbance Distributions using
-   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194,
+   Piecewise-Affine Control Barrier Functions", arXiv:2512.04194v1,
    https://arxiv.org/abs/2512.04194. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -12,12 +12,12 @@ module
 -/
 
 public import Mathlib.Data.Finset.Sort
-public import Mathlib.Order.Prod.Lex.Basic
 public import Papers.arxiv_2512_04194.ExitProbability
 
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.MeasureTheory.Measure.Dirac.Basic
 import Mathlib.MeasureTheory.Measure.Dirac.Def
+import Mathlib.Order.Prod.Lex.Basic
 import Mathlib.Probability.BorelCantelli
 import Mathlib.Probability.Independence.InfinitePi
 import TauCeti.Probability.Quantile.Map
@@ -26,7 +26,7 @@ import TauCeti.Probability.Quantile.Map
 # Probabilistic Safety Filter Design and Index Search for Piecewise-Affine CBFs
 
 This module formalizes Section 3.2, Algorithm 1, and the corridor barrier geometry from Section 5
-of Teuwen, Schuurmans, and Patrinos (`arXiv:2512.04194`).
+of Teuwen, Schuurmans, and Patrinos (`arXiv:2512.04194v1`).
 
 ## Main declarations
 
@@ -85,7 +85,6 @@ def PiecewiseAffineBarrier.quantileShift [NeZero d] [∀ i, NeZero (p i)]
     (x : EuclideanSpace ℝ (Fin n)) : ℝ :=
   B.bTilde α i j x - (Pξ.map (fun ξ ↦ ⟪B.c i j, g x ξ⟫_ℝ)).quantile (δi i)
 
-@[simp]
 theorem PiecewiseAffineBarrier.quantileShift_def [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p)
     (Pξ : Measure (EuclideanSpace ℝ (Fin nXi)))
@@ -121,7 +120,6 @@ theorem PiecewiseAffineBarrier.exactFilterSet_def [NeZero d] [∀ i, NeZero (p i
           (fun j ↦ ⟪B.c i j, f x u⟫_ℝ - B.quantileShift Pξ g α δi i j x)} := by
   rfl
 
-@[simp]
 theorem PiecewiseAffineBarrier.mem_exactFilterSet_iff [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p)
     (Pξ : Measure (EuclideanSpace ℝ (Fin nXi)))
@@ -159,7 +157,6 @@ theorem PiecewiseAffineBarrier.exactFilterArgmin_def [NeZero d] [∀ i, NeZero (
         ∀ v ∈ B.exactFilterSet Pξ f g U α δi x, ‖u - u_bar‖ ^ 2 ≤ ‖v - u_bar‖ ^ 2} := by
   rfl
 
-@[simp]
 theorem PiecewiseAffineBarrier.mem_exactFilterArgmin_iff [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p)
     (Pξ : Measure (EuclideanSpace ℝ (Fin nXi)))
@@ -179,8 +176,9 @@ theorem exactFilterArgmin_subset_exactFilterSet [NeZero d] [∀ i, NeZero (p i)]
     (g : EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin nXi) → EuclideanSpace ℝ (Fin n))
     (U : Set (EuclideanSpace ℝ (Fin m))) (α : ℝ) (δi : Fin d → ℝ)
     (x : EuclideanSpace ℝ (Fin n)) (u_bar : EuclideanSpace ℝ (Fin m)) :
-    B.exactFilterArgmin Pξ f g U α δi x u_bar ⊆ B.exactFilterSet Pξ f g U α δi x :=
-  fun _ hu ↦ hu.1
+    B.exactFilterArgmin Pξ f g U α δi x u_bar ⊆ B.exactFilterSet Pξ f g U α δi x := by
+  intro u hu
+  exact ((B.mem_exactFilterArgmin_iff Pξ f g U α δi x u_bar u).mp hu).1
 
 /-- Membership in `exactFilterSet` holds if and only if `u ∈ U` and each polyhedron `i` admits
 at least one facet `j` satisfying the quantile-tightened linear inequality. -/
@@ -393,7 +391,6 @@ theorem PiecewiseAffineBarrier.assignFilterSet_def [NeZero d] [∀ i, NeZero (p 
         B.quantileShift Pξ g α δi i (jAssign i) x ≤ ⟪B.c i (jAssign i), f x u⟫_ℝ} := by
   rfl
 
-@[simp]
 theorem PiecewiseAffineBarrier.mem_assignFilterSet_iff [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p)
     (Pξ : Measure (EuclideanSpace ℝ (Fin nXi)))
@@ -432,7 +429,6 @@ theorem PiecewiseAffineBarrier.assignFilterArgmin_def [NeZero d] [∀ i, NeZero 
         ∀ v ∈ B.assignFilterSet Pξ f g U α δi x jAssign, ‖u - u_bar‖ ^ 2 ≤ ‖v - u_bar‖ ^ 2} := by
   rfl
 
-@[simp]
 theorem PiecewiseAffineBarrier.mem_assignFilterArgmin_iff [NeZero d] [∀ i, NeZero (p i)]
     (B : PiecewiseAffineBarrier n d p)
     (Pξ : Measure (EuclideanSpace ℝ (Fin nXi)))
@@ -519,7 +515,7 @@ theorem isProbCBF_and_exitProb_le_of_assignFilter [NeZero d] [∀ i, NeZero (p i
     (hf : Measurable (Function.uncurry f))
     (hg : Measurable (Function.uncurry g))
     (U : Set (EuclideanSpace ℝ (Fin m)))
-    (N : ℕ) (hN : 0 < N) {ε δ α : ℝ}
+    (N : ℕ) {ε δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (hδ_le : δ ≤ 1 - (1 - ε) ^ ((N : ℝ)⁻¹))
     (δi : Fin d → ℝ)
@@ -534,15 +530,18 @@ theorem isProbCBF_and_exitProb_le_of_assignFilter [NeZero d] [∀ i, NeZero (p i
     intro k hk x hx
     obtain ⟨jAssign, hj⟩ := hπ_assign k hk x hx
     exact hj.1
-  have hπ_quant : ∀ k < N, ∀ x ∈ B.safeSet, ∀ i : Fin d, ∃ j : Fin (p i),
-      -(Pξ.map (fun ξ ↦ ⟪B.c i j, g x ξ⟫_ℝ)).quantile (δi i) ≤
-        ⟪B.c i j, f x (π k x)⟫_ℝ - B.bTilde α i j x := by
+  have hπ_quant : ∀ k < N, ∀ x ∈ B.safeSet,
+      ∃ δi' : Fin d → ℝ, (∀ i, δi' i ∈ Set.Ioo (0 : ℝ) 1) ∧ ∑ i : Fin d, δi' i ≤ δ ∧
+        ∀ i : Fin d, ∃ j : Fin (p i),
+          -(Pξ.map (fun ξ ↦ ⟪B.c i j, g x ξ⟫_ℝ)).quantile (δi' i) ≤
+            ⟪B.c i j, f x (π k x)⟫_ℝ - B.bTilde α i j x := by
     intro k hk x hx
     obtain ⟨jAssign, hj⟩ := hπ_assign k hk x hx
-    exact ((mem_exactFilterSet_iff_exists_facet B Pξ f g U α δi x (π k x)).mp
-      (assignFilterSet_subset_exactFilterSet B Pξ f g U α δi x jAssign hj)).2
-  exact isProbCBF_and_exitProb_le ℱ hξ_meas hξ_indep hξ_law B hf hg U N hN hε hδ hα
-    hδ_le δi hδi hδ_sum π hπ_meas hπ_U hπ_quant
+    exact ⟨δi, hδi, hδ_sum,
+      ((mem_exactFilterSet_iff_exists_facet B Pξ f g U α δi x (π k x)).mp
+        (assignFilterSet_subset_exactFilterSet B Pξ f g U α δi x jAssign hj)).2⟩
+  exact isProbCBF_and_exitProb_le ℱ hξ_meas hξ_indep hξ_law B hf hg U N hε hδ hα
+    hδ_le π hπ_meas hπ_U hπ_quant
 
 end IndexAssignmentFilter
 
@@ -953,7 +952,7 @@ theorem algorithm1_exitProb_le [NeZero d] [∀ i, NeZero (p i)]
     (hf : Measurable (Function.uncurry f))
     (hg : Measurable (Function.uncurry g))
     (U : Set (EuclideanSpace ℝ (Fin m)))
-    (N : ℕ) (hN : 0 < N) {ε δ α : ℝ}
+    (N : ℕ) {ε δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (hδ_le : δ ≤ 1 - (1 - ε) ^ ((N : ℝ)⁻¹))
     (π_bar : ℕ → EuclideanSpace ℝ (Fin n) → EuclideanSpace ℝ (Fin m))
@@ -967,7 +966,7 @@ theorem algorithm1_exitProb_le [NeZero d] [∀ i, NeZero (p i)]
       π k x ∈ B.assignFilterArgmin Pξ f g U α (uniformRiskAlloc d δ) x (π_bar k x) jAssign) :
     IsProbCBF Pξ f g U B.barrier δ ∧
       ∀ x ∈ B.safeSet, exitProb P f g ξ B.safeSet N x π ≤ ε := by
-  refine isProbCBF_and_exitProb_le_of_assignFilter ℱ hξ_meas hξ_indep hξ_law B hf hg U N hN
+  refine isProbCBF_and_exitProb_le_of_assignFilter ℱ hξ_meas hξ_indep hξ_law B hf hg U N
     hε hδ hα hδ_le (uniformRiskAlloc d δ) (uniformRiskAlloc_mem_Ioo hδ)
     (sum_uniformRiskAlloc_eq δ).le π hπ_meas fun k hk x hx ↦ ?_
   have hsome : (B.firstFeasibleArgminAssign Pξ f g U α (uniformRiskAlloc d δ) x
@@ -994,7 +993,7 @@ theorem algorithm1_set_exitProb_le [NeZero d] [∀ i, NeZero (p i)]
     (hf : Measurable (Function.uncurry f))
     (hg : Measurable (Function.uncurry g))
     (U : Set (EuclideanSpace ℝ (Fin m)))
-    (N : ℕ) (hN : 0 < N) {ε δ α : ℝ}
+    (N : ℕ) {ε δ α : ℝ}
     (hε : ε ∈ Set.Ioo (0 : ℝ) 1) (hδ : δ ∈ Set.Ioo (0 : ℝ) 1) (hα : α ∈ Set.Icc (0 : ℝ) 1)
     (hδ_le : δ ≤ 1 - (1 - ε) ^ ((N : ℝ)⁻¹))
     (hdom : ∀ x ∈ B.safeSet,
@@ -1006,7 +1005,7 @@ theorem algorithm1_set_exitProb_le [NeZero d] [∀ i, NeZero (p i)]
       π k x ∈ B.assignFilterSet Pξ f g U α (uniformRiskAlloc d δ) x jAssign) :
     IsProbCBF Pξ f g U B.barrier δ ∧
       ∀ x ∈ B.safeSet, exitProb P f g ξ B.safeSet N x π ≤ ε := by
-  refine isProbCBF_and_exitProb_le_of_assignFilter ℱ hξ_meas hξ_indep hξ_law B hf hg U N hN
+  refine isProbCBF_and_exitProb_le_of_assignFilter ℱ hξ_meas hξ_indep hξ_law B hf hg U N
     hε hδ hα hδ_le (uniformRiskAlloc d δ) (uniformRiskAlloc_mem_Ioo hδ)
     (sum_uniformRiskAlloc_eq δ).le π hπ_meas fun k hk x hx ↦ ?_
   have hsome : (B.firstFeasibleSetAssign Pξ f g U α (uniformRiskAlloc d δ) x).isSome = true :=
@@ -1025,6 +1024,16 @@ def corridorBarrier : PiecewiseAffineBarrier 3 2 (fun _ ↦ 1) where
     let e := (EuclideanSpace.equiv (Fin 3) ℝ).symm
     if i = 0 then e ![0, -1, 0] else e ![0, 1, 0]
   b _ _ := -(1 / 2 : ℝ)
+
+theorem corridorBarrier_c (i : Fin 2) (j : Fin 1) :
+    corridorBarrier.c i j =
+      if i = 0 then (EuclideanSpace.equiv (Fin 3) ℝ).symm ![0, -1, 0]
+      else (EuclideanSpace.equiv (Fin 3) ℝ).symm ![0, 1, 0] := by
+  rfl
+
+theorem corridorBarrier_b (i : Fin 2) (j : Fin 1) :
+    corridorBarrier.b i j = -(1 / 2 : ℝ) := by
+  rfl
 
 /-- The safe set of `corridorBarrier` is `{x ∈ ℝ³ | |x 1| ≤ 1 / 2}`. -/
 theorem corridorBarrier_safeSet_eq :
@@ -1439,7 +1448,7 @@ theorem nonvacuity_algorithm1_corridor_3D :
     rw [hc, hb, h0_1, abs_zero] at hq_0
     norm_num at hq_0
   have hmain := algorithm1_exitProb_le ℱ hξ_meas hξ_indep hξ_law corridorBarrier hf hg U 2
-    (by norm_num) hε hδ hα hδ_le π_bar hdom π hπ_meas hπ_alg
+    hε hδ hα hδ_le π_bar hdom π hπ_meas hπ_alg
   exact ⟨Pξ, hPξ, U, f, g, π_bar, π, h0_safe, hbar_unsafe, hdom, hπ_alg, hmain.1, hmain.2⟩
 
 end CorridorDomainExample

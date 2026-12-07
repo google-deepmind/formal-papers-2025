@@ -2,8 +2,8 @@ module
 
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Yvain Bruned, Yingtong Hou, "Renormalising
-   Feynman diagrams with multi-indices", arXiv:2501.08151 (v1),
-   https://arxiv.org/abs/2501.08151v1. Original paper copyright (c) 2025 the author(s), licensed
+   Feynman diagrams with multi-indices", arXiv:2501.08151 (v3),
+   https://arxiv.org/abs/2501.08151v3. Original paper copyright (c) 2025 the author(s), licensed
    under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties
    (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
    statements and proofs translated and formalized in Lean 4; no endorsement by the original
@@ -25,7 +25,7 @@ import Mathlib.Tactic.Ring
 # Section 5.3 Diagrams: Four-Vertex `\Phi^4_3` Multigraphs and Automorphisms
 
 Formalizes the three 4-vertex 4-regular `\Phi^4_3` Feynman diagrams from Section 5.3 of Bruned and
-Hou (`arXiv:2501.08151v1`, `multi_indices_QFT.tex` L507–584 and L3227–3240) under standard Lean
+Hou (`arXiv:2501.08151v3`, `multi_indices_QFT.tex` L507–584 and L3227–3240) under standard Lean
 axioms:
 
 - Edge-multiplicity API (`pairEdges`, `edgeMult`, `arity_eq_sum_edgeMult`, `edgeMult_map`,

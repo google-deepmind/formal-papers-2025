@@ -3,7 +3,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Ulrich Langer, Richard Löscher, Olaf
    Steinbach, Huidong Yang, "State-based nested iteration solution of optimal control problems
-   with PDE constraints", arXiv:2505.19062, https://arxiv.org/abs/2505.19062. Original paper
+   with PDE constraints", arXiv:2505.19062v1, https://arxiv.org/abs/2505.19062. Original paper
    copyright (c) 2025 the author(s), licensed under CC BY 4.0
    (https://creativecommons.org/licenses/by/4.0/), provided without warranties (see
    https://creativecommons.org/licenses/by/4.0/legalcode). Modifications: mathematical
@@ -52,13 +52,13 @@ triples `X ↪ H_X ↪ X*` and `Y ↪ H_Y ↪ Y*`:
 ## Source correspondence
 
 * `LLSY2024MCRF.tex` (`arXiv:2505.19062`), Section 2.1
-  (`\label{Subsection:AbstractOCP:Setting}`, `\eqref{Eqn:AbstractOCP:AbstractOCP}`,
-  `\eqref{Eqn:AbstractOCP:Abstract reduced cost functional}`,
-  `\eqref{Eqn:AbstractOCP:Abstract gradient equation}`,
-  `\eqref{Eqn:AbstractOCP:Norm equivalence}`,
-  `\eqref{Eqn:AbstractOCP:Abstract regularity Su}`,
-  `\eqref{Eqn:AbstractOCP:AbstractFunctionalD}`, `\eqref{Eqn:AbstractOCP:Abstract VF}`) and
-  Section 2.2 (`\eqref{Eqn:AbstractOCP:GalerkinVF}`).
+  (Eq. (2.1),
+  Eq. (2.2),
+  Eq. (2.3),
+  Eq. (2.4),
+  Eq. (2.5),
+  Eq. (2.6), Eq. (2.7)) and
+  Section 2.2 (Eq. (2.12)).
 
 ## Formalization Notes
 
@@ -373,13 +373,13 @@ theorem reducedOperator_symm {A : X →L[ℝ] StrongDual ℝ X} (hA : IsCoercive
   rw [← hA.apply_solutionOfFunctional_eq (B z) (hA.solutionOfFunctional (B y)),
     hAsym, hA.apply_solutionOfFunctional_eq (B y) (hA.solutionOfFunctional (B z))]
 
-/-- Norm identity `\eqref{Eqn:AbstractOCP:Norm equivalence}`: `‖y‖_S² = ‖B y‖_{A⁻¹}²`. -/
+/-- Norm identity Eq. (2.4): `‖y‖_S² = ‖B y‖_{A⁻¹}²`. -/
 theorem reducedOperator_self_eq_dualEnergyNorm_sq (A : X →L[ℝ] StrongDual ℝ X) (hA : IsCoercive A)
     (B : Y →L[ℝ] StrongDual ℝ X) (y : Y) :
     reducedOperator A hA B y y = dualEnergyNorm A hA (B y) ^ 2 := by
   rw [reducedOperator_apply, dualEnergyNorm_sq]
 
-/-- Norm identity `\eqref{Eqn:AbstractOCP:Norm equivalence}`: `‖y‖_S = ‖B y‖_{A⁻¹}`. -/
+/-- Norm identity Eq. (2.4): `‖y‖_S = ‖B y‖_{A⁻¹}`. -/
 theorem energyNorm_reducedOperator_eq_dualEnergyNorm (A : X →L[ℝ] StrongDual ℝ X)
     (hA : IsCoercive A) (B : Y →L[ℝ] StrongDual ℝ X) (y : Y) :
     energyNorm (reducedOperator A hA B) y = dualEnergyNorm A hA (B y) := by
@@ -518,7 +518,7 @@ variable {X H_Y Y : Type*}
   [NormedAddCommGroup H_Y] [NormedSpace ℝ H_Y]
   [NormedAddCommGroup Y] [NormedSpace ℝ Y]
 
-/-- The abstract tracking-type cost functional `\eqref{Eqn:AbstractOCP:AbstractOCP}`:
+/-- The abstract tracking-type cost functional Eq. (2.1):
 `J(y, u) = (1/2) ‖ι_Y y - yBar‖_{H_Y}² + (1/2) ρ ‖u‖_{A⁻¹}²`. -/
 def abstractCost (ι_Y : Y →L[ℝ] H_Y) (A : X →L[ℝ] StrongDual ℝ X) (hA : IsCoercive A)
     (ρ : ℝ) (yBar : H_Y) (y : Y) (u : StrongDual ℝ X) : ℝ :=
@@ -531,7 +531,7 @@ theorem abstractCost_def (ι_Y : Y →L[ℝ] H_Y) (A : X →L[ℝ] StrongDual �
       (1 / 2 : ℝ) * ‖ι_Y y - yBar‖ ^ 2 + (1 / 2 : ℝ) * ρ * dualEnergyNorm A hA u ^ 2 := by
   rfl
 
-/-- The reduced state-based cost functional `\eqref{Eqn:AbstractOCP:AbstractFunctionalD}`:
+/-- The reduced state-based cost functional Eq. (2.6):
 `J̌(y) = (1/2) ‖ι_Y y - yBar‖_{H_Y}² + (1/2) ρ ‖y‖_D²`. -/
 def reducedCost (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (ρ : ℝ) (yBar : H_Y) (y : Y) : ℝ :=
@@ -561,7 +561,7 @@ variable {H_Y Y : Type*}
   [NormedAddCommGroup Y] [InnerProductSpace ℝ Y]
 
 /-- The state-based regularized bilinear form
-`a_ρ(u, v) = ⟨ι_Y u, ι_Y v⟩_{H_Y} + ρ ⟨D u, v⟩_{Y*, Y}` from `\eqref{Eqn:AbstractOCP:Abstract VF}`.
+`a_ρ(u, v) = ⟨ι_Y u, ι_Y v⟩_{H_Y} + ρ ⟨D u, v⟩_{Y*, Y}` from Eq. (2.7).
 -/
 def regularizedBilin (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y) (ρ : ℝ) :
     Y →L[ℝ] StrongDual ℝ Y :=
@@ -630,8 +630,8 @@ theorem reducedCost_sub_eq (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] StrongDual 
   linarith
 
 /-- Characterization of the unconstrained minimizer of `reducedCost`
-`\eqref{Eqn:AbstractOCP:AbstractFunctionalD}`: `y_ρ` minimizes `J̌` over `Y` iff `y_ρ` solves
-`\eqref{Eqn:AbstractOCP:Abstract VF}`. -/
+Eq. (2.6): `y_ρ` minimizes `J̌` over `Y` iff `y_ρ` solves
+Eq. (2.7). -/
 theorem isMinOn_reducedCost_iff_vf (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] StrongDual ℝ Y}
     (hDsym : ∀ u v : Y, D u v = D v u) (hDpos : ∀ u : Y, 0 ≤ D u u)
     {ρ : ℝ} (hρ : 0 ≤ ρ) (yBar : H_Y) (y_ρ : Y) :
@@ -671,7 +671,7 @@ theorem isMinOn_reducedCost_iff_vf (ι_Y : Y →L[ℝ] H_Y) {D : Y →L[ℝ] Str
     linarith
 
 /-- The unique discrete Galerkin state solution `y_{ρh} ∈ Y_h` of
-`\eqref{Eqn:AbstractOCP:GalerkinVF}` for a complete (e.g. finite-dimensional) subspace `Y_h ≤ Y`,
+Eq. (2.12) for a complete (e.g. finite-dimensional) subspace `Y_h ≤ Y`,
 as a continuous linear map `H_Y →L[ℝ] Y_h`. -/
 def galerkinStateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) (Y_h : Submodule ℝ Y) [CompleteSpace Y_h] :
@@ -686,7 +686,7 @@ theorem galerkinStateSolution_def (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] Stro
       (isCoercive_regularizedBilin ι_Y hD hρ).galerkinSolution Y_h (ι_Y.gelfandDual yBar) := by
   rfl
 
-/-- Galerkin variational identity `\eqref{Eqn:AbstractOCP:GalerkinVF}` satisfied by
+/-- Galerkin variational identity Eq. (2.12) satisfied by
 `galerkinStateSolution`. -/
 theorem galerkinStateSolution_vf (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) (Y_h : Submodule ℝ Y) [CompleteSpace Y_h]
@@ -698,7 +698,7 @@ theorem galerkinStateSolution_vf (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] Stron
   rw [galerkinStateSolution_def]
   simpa only [regularizedBilin_apply, ContinuousLinearMap.gelfandDual_apply] using h
 
-/-- Uniqueness of the discrete Galerkin state solution `\eqref{Eqn:AbstractOCP:GalerkinVF}`. -/
+/-- Uniqueness of the discrete Galerkin state solution Eq. (2.12). -/
 theorem eq_galerkinStateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) (Y_h : Submodule ℝ Y) [CompleteSpace Y_h]
     {yBar : H_Y} {y_h : Y_h}
@@ -709,7 +709,7 @@ theorem eq_galerkinStateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] Stron
     exact (hvf v hv).trans (ContinuousLinearMap.gelfandDual_apply ι_Y yBar v).symm)
 
 /-- Existence and uniqueness for the Galerkin variational problem
-`\eqref{Eqn:AbstractOCP:GalerkinVF}`. -/
+Eq. (2.12). -/
 theorem existsUnique_galerkinStateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) (Y_h : Submodule ℝ Y) [CompleteSpace Y_h]
     (yBar : H_Y) :
@@ -721,7 +721,7 @@ theorem existsUnique_galerkinStateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[
 variable [CompleteSpace Y]
 
 /-- The unique continuous state solution `y_ρ ∈ Y` of the unconstrained variational formulation
-`\eqref{Eqn:AbstractOCP:Abstract VF}` as a continuous linear map of the target `yBar ∈ H_Y`. -/
+Eq. (2.7) as a continuous linear map of the target `yBar ∈ H_Y`. -/
 def stateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) : H_Y →L[ℝ] Y :=
   (isCoercive_regularizedBilin ι_Y hD hρ).solutionOfFunctional.comp ι_Y.gelfandDual
@@ -733,7 +733,7 @@ theorem stateSolution_def (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual �
       (isCoercive_regularizedBilin ι_Y hD hρ).solutionOfFunctional (ι_Y.gelfandDual yBar) := by
   rfl
 
-/-- Variational identity `\eqref{Eqn:AbstractOCP:Abstract VF}` satisfied by `stateSolution`:
+/-- Variational identity Eq. (2.7) satisfied by `stateSolution`:
 `⟨ι_Y y_ρ, ι_Y y⟩_{H_Y} + ρ ⟨D y_ρ, y⟩_{Y*, Y} = ⟨yBar, ι_Y y⟩_{H_Y}` for all `y ∈ Y`. -/
 theorem stateSolution_vf (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) (yBar : H_Y) (y : Y) :
@@ -744,7 +744,7 @@ theorem stateSolution_vf (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual �
   rw [stateSolution_def]
   simpa only [regularizedBilin_apply, ContinuousLinearMap.gelfandDual_apply] using h
 
-/-- Uniqueness of the solution to `\eqref{Eqn:AbstractOCP:Abstract VF}`. -/
+/-- Uniqueness of the solution to Eq. (2.7). -/
 theorem eq_stateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) {yBar : H_Y} {y_ρ : Y}
     (hvf : ∀ y : Y, ⟪ι_Y y_ρ, ι_Y y⟫_ℝ + ρ * D y_ρ y = ⟪yBar, ι_Y y⟫_ℝ) :
@@ -753,14 +753,14 @@ theorem eq_stateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual �
     rw [regularizedBilin_apply]
     exact (hvf y).trans (ContinuousLinearMap.gelfandDual_apply ι_Y yBar y).symm)
 
-/-- Existence and uniqueness for `\eqref{Eqn:AbstractOCP:Abstract VF}`. -/
+/-- Existence and uniqueness for Eq. (2.7). -/
 theorem existsUnique_stateSolution (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) (yBar : H_Y) :
     ∃! y_ρ : Y, ∀ y : Y, ⟪ι_Y y_ρ, ι_Y y⟫_ℝ + ρ * D y_ρ y = ⟪yBar, ι_Y y⟫_ℝ :=
   ⟨stateSolution ι_Y D hD ρ hρ yBar, stateSolution_vf ι_Y D hD ρ hρ yBar,
     fun _ hy ↦ eq_stateSolution ι_Y D hD ρ hρ hy⟩
 
-/-- Regularity equation `\eqref{Eqn:AbstractOCP:Abstract regularity Su}`:
+/-- Regularity equation Eq. (2.5):
 `D y_ρ = ρ⁻¹ (yBar - ι_Y y_ρ)` in `Y*` (via the Gelfand embedding `H_Y ↪ Y*`). -/
 theorem operator_stateSolution_eq_gelfandDual (ι_Y : Y →L[ℝ] H_Y) (D : Y →L[ℝ] StrongDual ℝ Y)
     (hD : IsCoercive D) (ρ : ℝ) (hρ : 0 < ρ) (yBar : H_Y) :

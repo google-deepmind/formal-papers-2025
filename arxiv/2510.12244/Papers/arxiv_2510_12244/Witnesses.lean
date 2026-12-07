@@ -7,7 +7,7 @@ module
 /- Source paper attribution (adapted work):
    Adapted (AI-generated Lean 4 formalization) from: Matthew S. Scott, "Bilateral facial
    reduction: qualification-free subdifferential calculus and exact duality", arXiv:2510.12244
-   (v1), https://arxiv.org/abs/2510.12244v1. Original paper copyright (c) 2026 the author(s),
+   (v5), https://arxiv.org/abs/2510.12244v5. Original paper copyright (c) 2026 the author(s),
    licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), provided without
    warranties (see https://creativecommons.org/licenses/by/4.0/legalcode). Modifications:
    mathematical statements and proofs translated and formalized in Lean 4; no endorsement by the
@@ -22,7 +22,7 @@ import TauCeti.Analysis.Convex.EffectiveDomain
 /-!
 # Structural Bridges, Counterexample Negations, and Non-Degenerate Witnesses
 
-Companion verification and bridge theorems for `arXiv:2510.12244v1`:
+Companion verification and bridge theorems for `arXiv:2510.12244v5`:
 
 1. Point nested normal cone formula `N_C^U(x) = N_{C ∩ (U + {x})}(x) ∩ U`
    (`pointNestedNormalCone_eq_normalCone_inter`).
@@ -41,7 +41,7 @@ Companion verification and bridge theorems for `arXiv:2510.12244v1`:
 ## Source correspondence
 
 Read against `Longform_calculus_of_sub-differentials_output.tex`
-(`arXiv:2510.12244v1`):
+(`arXiv:2510.12244v5`):
 
 * Section 1 (boundary counterexample, lines 55–85):
   `negSqrtRay_nonposIndicator_naive_sum_rule_fails`.
@@ -71,7 +71,7 @@ namespace Papers.arxiv_2510_12244
 
 section Bridges
 
-/-- Point nested normal cone formula (`arXiv:2510.12244v1`, line 789):
+/-- Point nested normal cone formula (`arXiv:2510.12244v5`, line 789):
 `N_C^U(x) = N_{C ∩ (U + {x})}(x) ∩ U`. -/
 theorem pointNestedNormalCone_eq_normalCone_inter
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
@@ -239,7 +239,7 @@ theorem exact_fenchel_rockafellar_dual_min
   exact ereal_neg_le_of_neg_le hle
 
 /-- **Universal negation of the unrepaired Section 5.3 KKT conditions**
-(`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}` of `arXiv:2510.12244v1`):
+(`\label{loc:optimality_condition_for_the_exact_fr_dual.statement}` of `arXiv:2510.12244v5`):
 the printed equivalence with `+y` in the dual subdifferential fails for composite convex programs
 even on `ℝ`. -/
 theorem not_kkt_conditions_exact_dual_unrepaired :
@@ -285,7 +285,7 @@ private lemma subdifferential_erealIndicator_singleton_zero :
   · rw [TauCeti.erealIndicator_of_notMem (mem_singleton_iff.not.2 hx)]; exact le_top
 
 /-- **Failure of the naive subdifferential sum rule vs. localized restoration**
-(`arXiv:2510.12244v1`, Section 1): for `f = TauCeti.negSqrtRay` and `g = TauCeti.nonposIndicator`,
+(`arXiv:2510.12244v5`, Section 1): for `f = TauCeti.negSqrtRay` and `g = TauCeti.nonposIndicator`,
 `∂f(0) = ∅`, `∂g(0) = [0, ∞)`, `∂f(0) + ∂g(0) = ∅`, while `∂(f + g)(0) = ℝ` and both localized
 subdifferentials `∂(f + ι_{{0}})(0)` and `∂(g + ι_{{0}})(0)` equal `ℝ`. -/
 theorem negSqrtRay_nonposIndicator_naive_sum_rule_fails :

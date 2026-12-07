@@ -1,5 +1,7 @@
 # Topological $(\mathscr{F}, \mathscr{G})$-Shadowing Property (`arXiv:2507.03982v1`)
 
+> This formalization is of v1 of the paper on arXiv — see [`formalization.yaml`](formalization.yaml) for details. The author(s) may have revised or updated the work since then on arXiv or elsewhere, e.g. a journal publication. Any remarks here refer only to our attempt to formalize this specific version.
+
 Complete, `sorry`-free Lean 4 (`v4.36.0`) formalization under standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`) of
 Shital H. Joshi and Ekta Shah, *Topological $(\mathscr{F}, \mathscr{G})$-shadowing property*
 (`arXiv:2507.03982v1`), exported via [`Papers/arxiv_2507_03982.lean`](Papers/arxiv_2507_03982/).

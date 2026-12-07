@@ -10,13 +10,16 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2502_03154.Theorem1UpperAux
-public import Papers.arxiv_2502_03154.Theorem1UpperLarge
+public import Mathlib.Analysis.SpecialFunctions.Log.Base
+public import Papers.arxiv_2502_03154.Defs
 public import TauCeti.NumberTheory.Height.House
 
 import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecificLimits.Basic
+import Papers.arxiv_2502_03154.SeriesAux
+import Papers.arxiv_2502_03154.Theorem1UpperAux
+import Papers.arxiv_2502_03154.Theorem1UpperLarge
 
 /-!
 # Upper Bound Estimate for Single-Sequence Infinite Products
@@ -43,11 +46,11 @@ extraction on intervals `[k₂, k₁)` and splitting the tail at `k₁`.
 ## Source correspondence
 
 - `main.tex` (`arXiv:2502.03154v1`, Section 3):
-  -  (lines 445–851): `lemma_upper_bound_1_abs`,
+  - Lemma 16 (`lem:upper bound 1`, lines 445–851): `lemma_upper_bound_1_abs`,
     `liminf_upper_bound_1_abs`, `lemma_upper_bound_1_lt`, `lemma_upper_bound_1`.
 -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2502_03154
 
