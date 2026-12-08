@@ -23,7 +23,7 @@ The following discrepancies between the compiled source preprint `kronpd-v1.tex`
   $$E(u) = \lVert X - u^1 \otimes \cdots \otimes u^d \rVert_2^2$$
   is convex quadratic in each individual mode vector $u^s$ when all other modes are held fixed, whereas the joint multilinear objective $E(u)$ over $(u^1, \ldots, u^d)$ simultaneously is non-convex in general and can admit non-optimal stationary saddle points for single-variable alternating (SVA) sweeps.
 - **Counterexample & Lean formalization**:
-  - `Matrix.exists_svaSweep_fixed_saddle_fin_two` (imported from `PaperLib.LinearAlgebra.SemiTensorProduct.AlternatingLS`) constructs an explicit $2 \times 2$ rank-1 approximation instance admitting a stationary saddle fixed point of the SVA sweep that is not a global minimizer.
+  - `Matrix.exists_svaSweep_fixed_saddle_fin_two` (imported from `Papers.arxiv_2509_22373.Prerequisites.LinearAlgebra.SemiTensorProduct.AlternatingLS`) constructs an explicit $2 \times 2$ rank-1 approximation instance admitting a stationary saddle fixed point of the SVA sweep that is not a global minimizer.
   - In [`VectorKPD.lean`](Papers/arxiv_2509_22373/VectorKPD.lean), `monicApproxError_mode_quadratic` proves exact single-mode quadratic convexity, `exists_best_vec_approx` proves unconditional existence of a global least-squares minimizer, and `cyclic_sva_monotone_convergent` proves monotone residual convergence of cyclic modewise minimization.
 
 ---

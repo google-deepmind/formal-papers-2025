@@ -17,7 +17,7 @@ import PaperLib.GroupTheory.Finite.Carter
 import PaperLib.GroupTheory.Finite.Gaschutz.FrattiniSplitting
 import PaperLib.GroupTheory.Finite.Hall.Solvable
 import PaperLib.GroupTheory.PGroup.Frattini
-import PaperLib.GroupTheory.SylowIntersection.OddOrderHall
+import Papers.arxiv_2505_21222.Prerequisites.GroupTheory.SylowIntersection.OddOrderHall
 
 /-!
 # Simultaneous Sylow Core-Synchronization in Finite Metanilpotent Groups of Odd Order

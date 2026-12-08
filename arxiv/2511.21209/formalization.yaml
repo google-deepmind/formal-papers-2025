@@ -32,6 +32,10 @@ sources:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2511.21209"
+    name: "Original Agda formalization (Yee-Jian Tan, Andreas Nuyts, Dominique Devriese)"
+    relationship: "independent"
+    note: "Original Agda formalization described in arXiv:2511.21209; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

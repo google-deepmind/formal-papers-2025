@@ -9,7 +9,7 @@ without warranties (see https://creativecommons.org/licenses/by/4.0/legalcode).
 Modifications: mathematical statements and proofs translated and formalized in Lean 4;
 no endorsement by the original authors is implied. See README.md. -/
 
-public import PaperLib.Combinatorics.SimpleGraph.FairTolerantColoring
+public import Papers.arxiv_2512_11153.Prerequisites.Combinatorics.SimpleGraph.FairTolerantColoring
 public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Order.Setoid.Partition
 

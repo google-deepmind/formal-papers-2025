@@ -10,8 +10,8 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofTheory.MatchingLogic.Semantics
-public import PaperLib.Logic.ProofTheory.MatchingLogic.Substitution
+public import Papers.arxiv_2506_13801.Prerequisites.Logic.ProofTheory.MatchingLogic.Semantics
+public import Papers.arxiv_2506_13801.Prerequisites.Logic.ProofTheory.MatchingLogic.Substitution
 
 /-!
 # Proof Systems and Abstract Preliminaries for Applicative Matching Logic (`arXiv:2506.13801v3`)

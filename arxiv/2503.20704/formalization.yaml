@@ -37,6 +37,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "companion-arxiv-2503.20704"
+    name: "Companion Rocq/Coq formalization (Mario Carneiro, Emily Riehl)"
+    relationship: "independent"
+    url: "https://github.com/UniMath/UniMath"
+    note: "Original Rocq/Coq formalization reported in arXiv:2503.20704 (referencing https://github.com/UniMath/UniMath); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

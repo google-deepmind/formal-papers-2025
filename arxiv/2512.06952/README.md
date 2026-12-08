@@ -92,3 +92,7 @@ All counterexamples and repaired metatheoretic constructions below are formalize
 - **Source discrepancy**: In the illustrative `binarySearch` snippet, the `.gt` branch returns `binarySearch (arr.slice (mid + 1) arr.size) target` directly without adding `mid + 1` to convert the slice-relative index back into an index of `arr`.
 - **Counterexample**: `Papers.arxiv_2512_06952.paperBinarySearch_index_counterexample` (`BinarySearch.lean`) verifies that `paperBinarySearch #[10, 20, 30] 30 = some 0`, whereas `#[10, 20, 30][0] = 10 ≠ 30` and `30` lies at index `2`.
 - **Formalized repair**: `binarySearch` (`BinarySearch.lean`) shifts upper-branch results via `Option.map (mid + 1 + ·)` and satisfies full functional correctness on sorted arrays (`binarySearch_eq_some_iff_of_sorted`) alongside the polymorphic (`binarySearchResourceGen`), single-dimensional, and multi-dimensional logarithmic cost bounds (`binarySearchCost_bound_log`, `binarySearchCost_bound_clog`, `binarySearchMultiDimCost_le`).
+
+## Related formalizations
+
+- **CoreyThuro/RB-TT (Lean 4 formalization by Mirco A. Mannucci and Corey Thuro)** ([https://github.com/CoreyThuro/RB-TT](https://github.com/CoreyThuro/RB-TT)) — Authors' original Lean 4 mechanization (STLC resource-bounded core, scaffolds, and examples) accompanying arXiv:2512.06952 (2025); this Lean 4 package is an independent AI-generated formalization from the paper.

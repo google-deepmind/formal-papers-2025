@@ -18,7 +18,7 @@ public import PaperLib.GroupTheory.SylowIntersection.MazurovZenkov
 
 import PaperLib.GroupTheory.Finite.Fitting
 import PaperLib.GroupTheory.FiniteSimpleGroup.OddOrder
-import PaperLib.GroupTheory.SylowIntersection.OddOrderHall
+import Papers.arxiv_2505_21222.Prerequisites.GroupTheory.SylowIntersection.OddOrderHall
 
 /-!
 # Hypercenter Reduction and Nilpotent Subgroup Intersections in Odd-Order Groups

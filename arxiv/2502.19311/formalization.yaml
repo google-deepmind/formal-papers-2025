@@ -38,6 +38,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2502.19311"
+    name: "Original Rocq/Coq/Isabelle/AFP formalization (Christoph Benzmüller)"
+    relationship: "independent"
+    note: "Original Rocq/Coq/Isabelle/AFP formalization described in arXiv:2502.19311; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

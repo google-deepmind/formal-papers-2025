@@ -185,3 +185,7 @@ monad distributive laws (`CategoryTheory.Monad.DistributiveLaw` from
   `compatibleComposite_direction_counterexample`), and non-vacuity witnesses
   (`composite_s3_coprod_list_witness`, `composite_s3_list_reader_witness`,
   `too_many_constants_list_maybe_witness`).
+
+## Related formalizations
+
+- **chrisjpurdy/distr-laws-of-monadic-containers (Cubical Agda formalization by Chris Purdy and Stefania Damato)** ([https://github.com/chrisjpurdy/distr-laws-of-monadic-containers](https://github.com/chrisjpurdy/distr-laws-of-monadic-containers)) — Authors' original Cubical Agda formalization accompanying arXiv:2503.17191 (CALCO 2025, LIPIcs 342); this Lean 4 package is an independent AI-generated formalization from the paper.

@@ -44,3 +44,7 @@ lake build
 lake exe runLinter --no-build
 lake env .lake/build/bin/module-system 'Papers.arxiv_2508_13612'
 ```
+
+## Related formalizations
+
+- **Companion Rocq/Coq/Twelf/Abella/Beluga formalization (Gabriele Cecilia)** ([https://github.com/CinRC/A-Beluga-Formalization-of-CCSKP](https://github.com/CinRC/A-Beluga-Formalization-of-CCSKP)) — Original Rocq/Coq/Twelf/Abella/Beluga formalization referenced in arXiv:2508.13612; this Lean 4 package is an independent AI-generated formalization from the paper.

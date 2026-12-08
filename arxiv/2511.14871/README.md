@@ -32,7 +32,7 @@
   cited structural results of Beers and Mulas (`arXiv:2510.18494`)—including the parameter relation
   $\beta + (k - 1)\alpha = 1$, the connected minimum-degree bound $\chi^{\mathrm{FAT}}(G) \le
   \delta(G) + 1$, and the trichotomy between $\chi^{\mathrm{FAT}}$ and $\chi$—are proved from first
-  principles in `PaperLib.Combinatorics.SimpleGraph.FairTolerantColoring`.
+  principles in `Papers.arxiv_2511_14871.Prerequisites.Combinatorics.SimpleGraph.FairTolerantColoring`.
 
 ## Formalization Notes
 
@@ -42,7 +42,7 @@ None.
 
 | Module | Source Coverage | Mathematical Contents |
 | :--- | :--- | :--- |
-| `PaperLib.Combinatorics.SimpleGraph.FairTolerantColoring` | Section 1 (`lines 166–243`) & Beers–Mulas (`arXiv:2510.18494`) | Paper-independent theory of Fair and Tolerant vertex colorings and partitions (`SimpleGraph.IsFairTolerantColoringWith`, `SimpleGraph.IsFairTolerantPartitionWith`), FAT $k$-colorability (`SimpleGraph.IsFairTolerantColorable`), FAT chromatic number `SimpleGraph.fatChromaticNumber`, parameter relation $\beta + (k - 1)\alpha = 1$, proper-coloring specialization at $\beta = 0$, component bounds, connected minimum-degree bound $\chi^{\mathrm{FAT}}(G) \le \delta(G) + 1$, exact values on $\overline{K}_V$ and $K_V$, and trichotomy witnesses. |
+| `Papers.arxiv_2511_14871.Prerequisites.Combinatorics.SimpleGraph.FairTolerantColoring` | Section 1 (`lines 166–243`) & Beers–Mulas (`arXiv:2510.18494`) | Paper-independent theory of Fair and Tolerant vertex colorings and partitions (`SimpleGraph.IsFairTolerantColoringWith`, `SimpleGraph.IsFairTolerantPartitionWith`), FAT $k$-colorability (`SimpleGraph.IsFairTolerantColorable`), FAT chromatic number `SimpleGraph.fatChromaticNumber`, parameter relation $\beta + (k - 1)\alpha = 1$, proper-coloring specialization at $\beta = 0$, component bounds, connected minimum-degree bound $\chi^{\mathrm{FAT}}(G) \le \delta(G) + 1$, exact values on $\overline{K}_V$ and $K_V$, and trichotomy witnesses. |
 | [`Defs.lean`](Papers/arxiv_2511_14871/Defs.lean) | Section 1 (`lines 166–243`) & graph families | Paper-scoped abbreviations and Beers–Mulas prerequisites inside `namespace Papers.arxiv_2511_14871`, plus the five canonical graph families (`uniformDisjointCliquesGraph`, `splitDisjointCliquesGraph`, `crownBipartiteGraph`, `cliquePendantTrianglesGraph`, `cliquePendantEdgeGraph`) instantiated on `SimpleGraph.sigmaGraph`, `SimpleGraph.sum`, `SimpleGraph.crownGraph`, `SimpleGraph.corona`, and `SimpleGraph.cliqueWithPendant`. |
 | [`Disconnected.lean`](Papers/arxiv_2511_14871/Disconnected.lean) | Section 2.1 (`lines 301–556`) | Disjoint-clique analyses for `Papers.arxiv_2511_14871.uniformDisjointCliquesGraph` and `Papers.arxiv_2511_14871.splitDisjointCliquesGraph`, Theorems 2.1 and 2.2, Remark 2 (resolutions of Questions 1–5 within disconnected graphs), and Remark 3 (negative resolution of Question 6 via $\chi^{\mathrm{FAT}}(G) > 1$ for finite nonempty disconnected graphs). |
 | [`Connected.lean`](Papers/arxiv_2511_14871/Connected.lean) | Section 2.2 (`lines 561–784`) | Crown bipartite graphs `Papers.arxiv_2511_14871.crownBipartiteGraph` ($K_{n,n} - M$) and pendant-triangle clique graphs `Papers.arxiv_2511_14871.cliquePendantTrianglesGraph` ($K_n$ with $\frac{n - 1}{2}$ pendant triangles per vertex), Theorem 2.3, and Remark 4 (resolutions of Questions 1–5 within connected graphs). |

@@ -38,7 +38,7 @@ Mathematical Programming with Complementarity Constraints: Convergence Analysis"
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.05181».MPCCPoint`, `MPCCProblem`, `IsComplementarity`,
+- `Papers.arxiv_2503_05181.MPCCPoint`, `MPCCProblem`, `IsComplementarity`,
   `MPCCProblem.IsFeasible`, `activeLambda`, `activeEta`, `biactiveSet`.
 - `MPCCProblem.IsWeaklyStationary`, `MPCCProblem.IsClarkeStationary`,
   `MPCCProblem.IsStronglyStationary`, `MPCCProblem.HasMPCCLICQ`, `MPCCProblem.HasULSC`.
@@ -48,26 +48,23 @@ Mathematical Programming with Complementarity Constraints: Convergence Analysis"
 
 ## Source correspondence
 
-- `root.tex`, eq. `(1)` (`\label{equation: MPCC}`): `MPCCPoint`, `MPCCProblem`,
+- `root.tex`, eq. `(1)` (`root.tex:123-129`): `MPCCPoint`, `MPCCProblem`,
   `IsComplementarity`, `MPCCProblem.IsFeasible`.
-- `root.tex`, eq. `(2)` (`\label{equation: MPCC index set}`): `activeLambda`, `activeEta`,
-  `biactiveSet`.
-- `root.tex`, Definition (MPCC-tailored stationarity,
-  `\label{equation: weak stationary definition}`): `MPCCProblem.IsWeaklyStationary`,
+- `root.tex`, eq. `(2)` (`root.tex:137-143`): `activeLambda`, `activeEta`, `biactiveSet`.
+- `root.tex`, Definition 1 (`root.tex:145-160`, eq. `(3)`): `MPCCProblem.IsWeaklyStationary`,
   `MPCCProblem.IsClarkeStationary`, `MPCCProblem.IsStronglyStationary`.
-- `root.tex`, Definition (MPCC-tailored constraint qualification): `MPCCProblem.HasMPCCLICQ`.
-- `root.tex`, Definition (MPCC-tailored strict complementarity condition): `MPCCProblem.HasULSC`.
-- `root.tex`, Definition (D-gap function, `\label{equation: definition of the D gap function}`,
-  `\label{equation: elements of the D gap function}`,
-  `\label{equation: scalar D gap function explicit expression}`): `phiElement`, `dGap`,
-  `scalarDGap`.
-- `root.tex`, eq. `(9)` (`\label{equation: MPCC gap penalty reformulation}`):
-  `MPCCProblem.gapPenaltyNLP`, `MPCCProblem.IsGapStationary`.
-- `root.tex`, Definition (Directional derivatives) & eqs. `(15)`–`(17)`: `HasFirstDirDeriv`,
-  `firstDirDeriv`, `HasSecondDirDeriv`, `secondDirDeriv`, `criticalCone`, `IsLC1`, `IsLC2`.
+- `root.tex`, Definition 2 (`root.tex:162-164`): `MPCCProblem.HasMPCCLICQ`.
+- `root.tex`, Definition 3 (`root.tex:166-168`): `MPCCProblem.HasULSC`.
+- `root.tex`, Definition 4 (`root.tex:179-196`, eqs. `(4)`–`(5)`) and eq. `(8)`
+  (`root.tex:231-236`): `phiElement`, `dGap`, `scalarDGap`.
+- `root.tex`, eq. `(9)` (`root.tex:241-245`): `MPCCProblem.gapPenaltyNLP`,
+  `MPCCProblem.IsGapStationary`.
+- `root.tex`, Definition 5 (`root.tex:262-277`, eqs. `(10)`–`(11)`) and eq. `(18)` (`root.tex:337`):
+  `HasFirstDirDeriv`, `firstDirDeriv`, `HasSecondDirDeriv`, `secondDirDeriv`, `criticalCone`,
+  `IsLC1`, `IsLC2`.
 -/
 
-@[expose] public section
+public section
 
 open Filter Set
 open scoped Topology BigOperators NNReal
@@ -84,23 +81,23 @@ section Projections
 variable {nx nLam : ℕ}
 
 /-- Continuous linear projection onto the `x` block of `MPCCPoint nx nLam`. -/
-noncomputable def projX : MPCCPoint nx nLam →L[ℝ] EuclideanSpace ℝ (Fin nx) :=
+@[expose] noncomputable def projX : MPCCPoint nx nLam →L[ℝ] EuclideanSpace ℝ (Fin nx) :=
   ContinuousLinearMap.fst ℝ _ _
 
 /-- Continuous linear projection onto the `λ` block of `MPCCPoint nx nLam`. -/
-noncomputable def projLam : MPCCPoint nx nLam →L[ℝ] EuclideanSpace ℝ (Fin nLam) :=
+@[expose] noncomputable def projLam : MPCCPoint nx nLam →L[ℝ] EuclideanSpace ℝ (Fin nLam) :=
   (ContinuousLinearMap.fst ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)
 
 /-- Continuous linear projection onto the `η` block of `MPCCPoint nx nLam`. -/
-noncomputable def projEta : MPCCPoint nx nLam →L[ℝ] EuclideanSpace ℝ (Fin nLam) :=
+@[expose] noncomputable def projEta : MPCCPoint nx nLam →L[ℝ] EuclideanSpace ℝ (Fin nLam) :=
   (ContinuousLinearMap.snd ℝ _ _).comp (ContinuousLinearMap.snd ℝ _ _)
 
 /-- Continuous linear functional extracting `λ_i` from `z = (x, λ, η)`. -/
-noncomputable def projLamCoord (i : Fin nLam) : StrongDual ℝ (MPCCPoint nx nLam) :=
+@[expose] noncomputable def projLamCoord (i : Fin nLam) : StrongDual ℝ (MPCCPoint nx nLam) :=
   (EuclideanSpace.proj i).comp projLam
 
 /-- Continuous linear functional extracting `η_i` from `z = (x, λ, η)`. -/
-noncomputable def projEtaCoord (i : Fin nLam) : StrongDual ℝ (MPCCPoint nx nLam) :=
+@[expose] noncomputable def projEtaCoord (i : Fin nLam) : StrongDual ℝ (MPCCPoint nx nLam) :=
   (EuclideanSpace.proj i).comp projEta
 
 @[simp, grind =] theorem projX_apply (z : MPCCPoint nx nLam) : projX z = z.1 := rfl
@@ -116,14 +113,15 @@ noncomputable def projEtaCoord (i : Fin nLam) : StrongDual ℝ (MPCCPoint nx nLa
     projEtaCoord i z = z.2.2 i := rfl
 
 /-- Basis perturbation in the `x` block. -/
+@[expose]
 noncomputable def singleX (dx : EuclideanSpace ℝ (Fin nx)) : MPCCPoint nx nLam := (dx, 0, 0)
 
 /-- Basis perturbation in the `i`-th `λ` coordinate. -/
-noncomputable def singleLam (i : Fin nLam) : MPCCPoint nx nLam :=
+@[expose] noncomputable def singleLam (i : Fin nLam) : MPCCPoint nx nLam :=
   (0, EuclideanSpace.single i (1 : ℝ), 0)
 
 /-- Basis perturbation in the `i`-th `η` coordinate. -/
-noncomputable def singleEta (i : Fin nLam) : MPCCPoint nx nLam :=
+@[expose] noncomputable def singleEta (i : Fin nLam) : MPCCPoint nx nLam :=
   (0, 0, EuclideanSpace.single i (1 : ℝ))
 
 @[simp] theorem singleX_fst (dx : EuclideanSpace ℝ (Fin nx)) :
@@ -152,7 +150,7 @@ noncomputable def singleEta (i : Fin nLam) : MPCCPoint nx nLam :=
 end Projections
 
 /-- Complementarity condition `0 ≤ λ ⊥ η ≥ 0` between `λ, η ∈ ℝ^{n_λ}`. -/
-def IsComplementarity {nLam : ℕ} (lam eta : EuclideanSpace ℝ (Fin nLam)) : Prop :=
+@[expose] def IsComplementarity {nLam : ℕ} (lam eta : EuclideanSpace ℝ (Fin nLam)) : Prop :=
   ∀ i : Fin nLam, 0 ≤ lam i ∧ 0 ≤ eta i ∧ lam i * eta i = 0
 
 /-- Definitional unfolding of `IsComplementarity`. -/
@@ -185,7 +183,7 @@ section Feasibility
 variable {nx nLam nh : ℕ}
 
 /-- A point `z = (x, λ, η)` is feasible for `P` if `h(z) = 0` and `0 ≤ λ ⊥ η ≥ 0`. -/
-def IsFeasible (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
+@[expose] def IsFeasible (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
   P.h z = 0 ∧ IsComplementarity z.2.1 z.2.2
 
 /-- Definitional unfolding of `MPCCProblem.IsFeasible`. -/
@@ -196,6 +194,7 @@ theorem isFeasible_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) :
     P.IsFeasible z ↔ P.h z = 0 ∧ IsComplementarity z.2.1 z.2.2 := Iff.rfl
 
 /-- The feasible set `{z | P.IsFeasible z}` of `P`. -/
+@[expose]
 def feasibleSet (P : MPCCProblem nx nLam nh) : Set (MPCCPoint nx nLam) := {z | P.IsFeasible z}
 
 @[simp, grind =] theorem mem_feasibleSet_iff (P : MPCCProblem nx nLam nh) {z : MPCCPoint nx nLam} :
@@ -211,15 +210,15 @@ section IndexSets
 variable {nx nLam : ℕ}
 
 /-- Index set `I_λ(z) = {i | λ_i = 0, η_i > 0}`. -/
-noncomputable def activeLambda (z : MPCCPoint nx nLam) : Finset (Fin nLam) :=
+@[expose] noncomputable def activeLambda (z : MPCCPoint nx nLam) : Finset (Fin nLam) :=
   Finset.univ.filter fun i ↦ z.2.1 i = 0 ∧ 0 < z.2.2 i
 
 /-- Index set `I_η(z) = {i | λ_i > 0, η_i = 0}`. -/
-noncomputable def activeEta (z : MPCCPoint nx nLam) : Finset (Fin nLam) :=
+@[expose] noncomputable def activeEta (z : MPCCPoint nx nLam) : Finset (Fin nLam) :=
   Finset.univ.filter fun i ↦ 0 < z.2.1 i ∧ z.2.2 i = 0
 
 /-- Biactive index set `I_{λη}(z) = {i | λ_i = 0, η_i = 0}`. -/
-noncomputable def biactiveSet (z : MPCCPoint nx nLam) : Finset (Fin nLam) :=
+@[expose] noncomputable def biactiveSet (z : MPCCPoint nx nLam) : Finset (Fin nLam) :=
   Finset.univ.filter fun i ↦ z.2.1 i = 0 ∧ z.2.2 i = 0
 
 @[simp, grind =] theorem mem_activeLambda_iff (z : MPCCPoint nx nLam) (i : Fin nLam) :
@@ -281,8 +280,10 @@ variable {nx nLam nh : ℕ}
 /-- Weak stationarity of a feasible point `z` for `P`: existence of multipliers `(u, v, w)`
 satisfying `∇_z J(z) + u^T ∇_z h(z) - v^T ∇_z λ - w^T ∇_z η = 0` with `w_i = 0` on `I_λ(z)` and
 `v_i = 0` on `I_η(z)`. -/
-def IsWeaklyStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
+@[expose] def IsWeaklyStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
   P.IsFeasible z ∧
+    DifferentiableAt ℝ P.J z ∧
+    (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
     ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
       fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
         (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -290,8 +291,10 @@ def IsWeaklyStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Pr
       (∀ i ∈ activeEta z, v i = 0)
 
 /-- Clarke stationarity of `z` for `P`: weak stationarity with `v_i w_i ≥ 0` on `I_{λη}(z)`. -/
-def IsClarkeStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
+@[expose] def IsClarkeStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
   P.IsFeasible z ∧
+    DifferentiableAt ℝ P.J z ∧
+    (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
     ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
       fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
         (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -301,8 +304,10 @@ def IsClarkeStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Pr
 
 /-- Strong stationarity of `z` for `P`: weak stationarity with `v_i ≥ 0` and `w_i ≥ 0` on
 `I_{λη}(z)`. -/
-def IsStronglyStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
+@[expose] def IsStronglyStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
   P.IsFeasible z ∧
+    DifferentiableAt ℝ P.J z ∧
+    (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
     ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
       fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
         (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -312,8 +317,10 @@ def IsStronglyStationary (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : 
 
 /-- Upper-level strict complementarity (ULSC) at `z`: existence of weak-stationarity multipliers
 with `v_i w_i ≠ 0` for all `i ∈ I_{λη}(z)`. -/
-def HasULSC (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
+@[expose] def HasULSC (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
   P.IsFeasible z ∧
+    DifferentiableAt ℝ P.J z ∧
+    (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
     ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
       fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
         (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -322,7 +329,7 @@ def HasULSC (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
       (∀ i ∈ biactiveSet z, v i * w i ≠ 0)
 
 /-- MPCC linear independence constraint qualification (MPCC-LICQ) at `z`. -/
-def HasMPCCLICQ (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
+@[expose] def HasMPCCLICQ (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
   LinearIndependent ℝ
     (Sum.elim (fun j : Fin nh ↦ fderiv ℝ (fun y ↦ P.h y j) z)
       (Sum.elim
@@ -333,6 +340,8 @@ def HasMPCCLICQ (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) : Prop :=
 
 theorem isWeaklyStationary_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) :
     P.IsWeaklyStationary z = (P.IsFeasible z ∧
+      DifferentiableAt ℝ P.J z ∧
+      (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
       ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
         fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
           (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -341,6 +350,8 @@ theorem isWeaklyStationary_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nL
 
 theorem isClarkeStationary_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) :
     P.IsClarkeStationary z = (P.IsFeasible z ∧
+      DifferentiableAt ℝ P.J z ∧
+      (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
       ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
         fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
           (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -350,6 +361,8 @@ theorem isClarkeStationary_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nL
 
 theorem isStronglyStationary_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) :
     P.IsStronglyStationary z = (P.IsFeasible z ∧
+      DifferentiableAt ℝ P.J z ∧
+      (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
       ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
         fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
           (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -359,6 +372,8 @@ theorem isStronglyStationary_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx 
 
 theorem hasULSC_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) :
     P.HasULSC z = (P.IsFeasible z ∧
+      DifferentiableAt ℝ P.J z ∧
+      (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
       ∃ (u : EuclideanSpace ℝ (Fin nh)) (v w : EuclideanSpace ℝ (Fin nLam)),
         fderiv ℝ P.J z + (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) -
           (∑ i : Fin nLam, v i • projLamCoord i) - (∑ i : Fin nLam, w i • projEtaCoord i) = 0 ∧
@@ -378,14 +393,14 @@ theorem hasMPCCLICQ_def (P : MPCCProblem nx nLam nh) (z : MPCCPoint nx nLam) :
 /-- Strong stationarity implies Clarke stationarity. -/
 theorem IsStronglyStationary.isClarkeStationary {P : MPCCProblem nx nLam nh} {z : MPCCPoint nx nLam}
     (hs : P.IsStronglyStationary z) : P.IsClarkeStationary z := by
-  rcases hs with ⟨hf, u, v, w, hstat, hw, hv, hbi⟩
-  exact ⟨hf, u, v, w, hstat, hw, hv, fun i hi ↦ mul_nonneg (hbi i hi).1 (hbi i hi).2⟩
+  rcases hs with ⟨hf, hJ, hh, u, v, w, hstat, hw, hv, hbi⟩
+  exact ⟨hf, hJ, hh, u, v, w, hstat, hw, hv, fun i hi ↦ mul_nonneg (hbi i hi).1 (hbi i hi).2⟩
 
 /-- Clarke stationarity implies weak stationarity. -/
 theorem IsClarkeStationary.isWeaklyStationary {P : MPCCProblem nx nLam nh} {z : MPCCPoint nx nLam}
     (hc : P.IsClarkeStationary z) : P.IsWeaklyStationary z := by
-  rcases hc with ⟨hf, u, v, w, hstat, hw, hv, _⟩
-  exact ⟨hf, u, v, w, hstat, hw, hv⟩
+  rcases hc with ⟨hf, hJ, hh, u, v, w, hstat, hw, hv, _⟩
+  exact ⟨hf, hJ, hh, u, v, w, hstat, hw, hv⟩
 
 /-- Under MPCC-LICQ, weak-stationarity multipliers `(u, v, w)` are unique. -/
 theorem HasMPCCLICQ.unique_multipliers {P : MPCCProblem nx nLam nh} {z : MPCCPoint nx nLam}
@@ -469,15 +484,16 @@ end MPCCProblem
 /-! ### 3. D-Gap Function and Gap Penalty Reformulation -/
 
 /-- The building-block function `φ^c(λ, η) = (1 / (2c)) (‖η‖² - ‖max(0, η - cλ)‖²)`. -/
+@[expose]
 noncomputable def phiElement {nLam : ℕ} (c : ℝ) (lam eta : EuclideanSpace ℝ (Fin nLam)) : ℝ :=
   (1 / (2 * c)) * (‖eta‖ ^ 2 - ∑ i : Fin nLam, (max (0 : ℝ) (eta i - c * lam i)) ^ 2)
 
 /-- The D-gap function `φ^{ab}(λ, η) = φ^a(λ, η) - φ^b(λ, η)` for `0 < a < b`. -/
-noncomputable def dGap {nLam : ℕ} (a b : ℝ) (lam eta : EuclideanSpace ℝ (Fin nLam)) : ℝ :=
+@[expose] noncomputable def dGap {nLam : ℕ} (a b : ℝ) (lam eta : EuclideanSpace ℝ (Fin nLam)) : ℝ :=
   phiElement a lam eta - phiElement b lam eta
 
 /-- The scalar D-gap function `δ^{ab}(λ_i, η_i)`. -/
-noncomputable def scalarDGap (a b x y : ℝ) : ℝ :=
+@[expose] noncomputable def scalarDGap (a b x y : ℝ) : ℝ :=
   ((b - a) / (2 * a * b)) * y ^ 2 - (1 / (2 * a)) * (max (0 : ℝ) (y - a * x)) ^ 2 +
     (1 / (2 * b)) * (max (0 : ℝ) (y - b * x)) ^ 2
 
@@ -500,7 +516,7 @@ variable {nx nLam nh : ℕ}
 
 /-- The parameterized nonlinear program `P_{gap}(μ)` minimizing `J(z) + μ φ^{ab}(λ, η)`
 subject to `h(z) = 0`. -/
-noncomputable def gapPenaltyNLP (P : MPCCProblem nx nLam nh) (a b μ : ℝ) :
+@[expose] noncomputable def gapPenaltyNLP (P : MPCCProblem nx nLam nh) (a b μ : ℝ) :
     Optimization.NonlinearProgram (MPCCPoint nx nLam) (Fin nh) Empty where
   obj := fun z ↦ P.J z + μ * dGap a b z.2.1 z.2.2
   eqCon := fun j z ↦ P.h z j
@@ -522,33 +538,41 @@ theorem gapPenaltyNLP_def (P : MPCCProblem nx nLam nh) (a b μ : ℝ) :
 
 /-- `z` is a stationary point of `P_{gap}(μ)` if it is the primal part of a KKT point of
 `P.gapPenaltyNLP a b μ`. -/
+@[expose]
 def IsGapStationary (P : MPCCProblem nx nLam nh) (a b μ : ℝ) (z : MPCCPoint nx nLam) : Prop :=
+  DifferentiableAt ℝ (fun y ↦ P.J y + μ * dGap a b y.2.1 y.2.2) z ∧
+  (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
   ∃ u : Fin nh → ℝ, (P.gapPenaltyNLP a b μ).IsKKTPoint z u Empty.elim
 
 theorem isGapStationary_def (P : MPCCProblem nx nLam nh) (a b μ : ℝ) (z : MPCCPoint nx nLam) :
     P.IsGapStationary a b μ z =
-      ∃ u : Fin nh → ℝ, (P.gapPenaltyNLP a b μ).IsKKTPoint z u Empty.elim := rfl
+      (DifferentiableAt ℝ (fun y ↦ P.J y + μ * dGap a b y.2.1 y.2.2) z ∧
+      (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
+      ∃ u : Fin nh → ℝ, (P.gapPenaltyNLP a b μ).IsKKTPoint z u Empty.elim) := rfl
 
 /-- Characterization of `IsGapStationary` using the paper's positive-multiplier convention
 `∇_z J(z) + u^T ∇_z h(z) + μ ∇_z φ^{ab}(z) = 0`. -/
 theorem isGapStationary_iff_fderiv (P : MPCCProblem nx nLam nh) (a b μ : ℝ)
     (z : MPCCPoint nx nLam) :
     P.IsGapStationary a b μ z ↔ P.h z = 0 ∧
+      DifferentiableAt ℝ (fun y ↦ P.J y + μ * dGap a b y.2.1 y.2.2) z ∧
+      (∀ j : Fin nh, DifferentiableAt ℝ (fun y ↦ P.h y j) z) ∧
       ∃ u : EuclideanSpace ℝ (Fin nh),
         fderiv ℝ (fun y ↦ P.J y + μ * dGap a b y.2.1 y.2.2) z +
           (∑ j : Fin nh, u j • fderiv ℝ (fun y ↦ P.h y j) z) = 0 := by
   have hobj : (P.gapPenaltyNLP a b μ).obj = fun y ↦ P.J y + μ * dGap a b y.2.1 y.2.2 := rfl
   have heq : ∀ j, (P.gapPenaltyNLP a b μ).eqCon j = fun y ↦ P.h y j := fun _ ↦ rfl
   constructor
-  · rintro ⟨u₀, hfeas, _, _, hstat⟩
+  · rintro ⟨hobjd, hhd, u₀, hfeas, _, _, hstat⟩
     rw [hobj] at hstat
     simp only [heq, Finset.univ_eq_empty, Finset.sum_empty, sub_zero] at hstat
-    refine ⟨?_, WithLp.toLp 2 (-u₀), ?_⟩
+    refine ⟨?_, hobjd, hhd, WithLp.toLp 2 (-u₀), ?_⟩
     · ext j; exact hfeas.1 j
     · simpa [sub_eq_add_neg, neg_smul, Finset.sum_neg_distrib] using hstat
-  · rintro ⟨hh, u, hstat⟩
-    refine ⟨-u.ofLp, ⟨fun j ↦ by simpa using congr_fun (congrArg WithLp.ofLp hh) j,
-      fun j ↦ j.elim⟩, fun j ↦ j.elim, fun j ↦ j.elim, ?_⟩
+  · rintro ⟨hh, hobjd, hhd, u, hstat⟩
+    refine ⟨hobjd, hhd, -u.ofLp,
+      ⟨fun j ↦ by simpa using congr_fun (congrArg WithLp.ofLp hh) j,
+        fun j ↦ j.elim⟩, fun j ↦ j.elim, fun j ↦ j.elim, ?_⟩
     rw [hobj]
     simp only [heq, Finset.univ_eq_empty, Finset.sum_empty, sub_zero, Pi.neg_apply]
     simpa [sub_eq_add_neg, neg_smul, Finset.sum_neg_distrib] using hstat
@@ -565,21 +589,21 @@ variable {E F : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 
 /-- `v` is the first-order one-sided directional derivative
 `D(f(x); d) = lim_{t ↓ 0} (f(x+td)-f(x))/t`. -/
-def HasFirstDirDeriv (f : E → ℝ) (x d : E) (v : ℝ) : Prop :=
+@[expose] def HasFirstDirDeriv (f : E → ℝ) (x d : E) (v : ℝ) : Prop :=
   Tendsto (fun t : ℝ ↦ (f (x + t • d) - f x) / t) (𝓝[>] 0) (𝓝 v)
 
 /-- Value of the first-order directional derivative `D(f(x); d)` when it exists. -/
-noncomputable def firstDirDeriv (f : E → ℝ) (x d : E) : ℝ :=
+@[expose] noncomputable def firstDirDeriv (f : E → ℝ) (x d : E) : ℝ :=
   limUnder (𝓝[>] (0 : ℝ)) (fun t : ℝ ↦ (f (x + t • d) - f x) / t)
 
 /-- `w` is the second-order parabolic directional derivative
 `D^2(f(x); d, p) = lim_{t ↓ 0} (f(x + td + t^2 p) - f(x) - t D(f(x); d)) / t^2`. -/
-def HasSecondDirDeriv (f : E → ℝ) (x d p : E) (w : ℝ) : Prop :=
+@[expose] def HasSecondDirDeriv (f : E → ℝ) (x d p : E) (w : ℝ) : Prop :=
   ∃ v : ℝ, HasFirstDirDeriv f x d v ∧
     Tendsto (fun t : ℝ ↦ (f (x + t • d + (t ^ 2) • p) - f x - t * v) / t ^ 2) (𝓝[>] 0) (𝓝 w)
 
 /-- Value of the second-order parabolic directional derivative `D^2(f(x); d, p)` when it exists. -/
-noncomputable def secondDirDeriv (f : E → ℝ) (x d p : E) : ℝ :=
+@[expose] noncomputable def secondDirDeriv (f : E → ℝ) (x d p : E) : ℝ :=
   limUnder (𝓝[>] (0 : ℝ))
     (fun t : ℝ ↦ (f (x + t • d + (t ^ 2) • p) - f x - t * firstDirDeriv f x d) / t ^ 2)
 
@@ -611,7 +635,7 @@ theorem HasFirstDirDeriv.unique {f : E → ℝ} {x d : E} {v₁ v₂ : ℝ}
 theorem HasSecondDirDeriv.secondDirDeriv_eq {f : E → ℝ} {x d p : E} {w : ℝ}
     (h : HasSecondDirDeriv f x d p w) : secondDirDeriv f x d p = w := by
   rcases h with ⟨v, hv, hw⟩
-  rw [secondDirDeriv_def, hv.firstDirDeriv_eq]
+  rw [secondDirDeriv, hv.firstDirDeriv_eq]
   exact hw.limUnder_eq
 
 theorem HasSecondDirDeriv.unique {f : E → ℝ} {x d p : E} {w₁ w₂ : ℝ}
@@ -619,22 +643,23 @@ theorem HasSecondDirDeriv.unique {f : E → ℝ} {x d p : E} {w₁ w₂ : ℝ}
   h₁.secondDirDeriv_eq.symm.trans h₂.secondDirDeriv_eq
 
 /-- Critical cone `C(x) = {d | ∇_x h(x) d = 0}` for an equality-constrained program. -/
+@[expose]
 noncomputable def criticalCone {m : ℕ} (h : E → EuclideanSpace ℝ (Fin m)) (x : E) : Set E :=
-  {d | fderiv ℝ h x d = 0}
+  {d | DifferentiableAt ℝ h x ∧ fderiv ℝ h x d = 0}
 
 theorem criticalCone_def {m : ℕ} (h : E → EuclideanSpace ℝ (Fin m)) (x : E) :
-    criticalCone h x = {d | fderiv ℝ h x d = 0} := rfl
+    criticalCone h x = {d | DifferentiableAt ℝ h x ∧ fderiv ℝ h x d = 0} := rfl
 
 @[simp, grind =] theorem mem_criticalCone_iff {m : ℕ} (h : E → EuclideanSpace ℝ (Fin m))
-    (x d : E) : d ∈ criticalCone h x ↔ fderiv ℝ h x d = 0 := Iff.rfl
+    (x d : E) : d ∈ criticalCone h x ↔ DifferentiableAt ℝ h x ∧ fderiv ℝ h x d = 0 := Iff.rfl
 
 /-- `IsLC1 f`: `f` is Fréchet differentiable everywhere with locally Lipschitz Fréchet
 derivative. -/
-def IsLC1 (f : E → F) : Prop :=
+@[expose] def IsLC1 (f : E → F) : Prop :=
   Differentiable ℝ f ∧ LocallyLipschitz (fderiv ℝ f)
 
 /-- `IsLC2 f`: `f` is `C^2` with locally Lipschitz second Fréchet derivative. -/
-def IsLC2 (f : E → F) : Prop :=
+@[expose] def IsLC2 (f : E → F) : Prop :=
   ContDiff ℝ 2 f ∧ LocallyLipschitz (fderiv ℝ (fderiv ℝ f))
 
 theorem isLC1_def (f : E → F) :

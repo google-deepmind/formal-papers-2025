@@ -42,6 +42,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://zenodo.org/records/21240014"
+    name: "JustAct Rocq Specification and Rust Implementation (Rocq formalization by Christopher A. Esterhuyse, Tim Muller, and L. Thomas van Binsbergen)"
+    relationship: "independent"
+    url: "https://zenodo.org/records/21240014"
+    note: "Authors' original Rocq specification accompanying arXiv:2502.00138 (LMCS 2026, doi:10.46298/lmcs-22(3:9)2026); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -51,9 +56,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

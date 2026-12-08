@@ -41,6 +41,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/LieLean/LowDimSolvClassification"
+    name: "Companion Lean formalization (Viviana del Barco, Gustavo Infanti, Exequiel Rivas et al.)"
+    relationship: "independent"
+    url: "https://github.com/LieLean/LowDimSolvClassification"
+    note: "Original Lean formalization referenced in arXiv:2505.19975; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

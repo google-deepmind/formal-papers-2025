@@ -12,7 +12,7 @@ module
 
 public import PaperLib.LinearAlgebra.SemiTensorProduct.Basic
 public import PaperLib.LinearAlgebra.SemiTensorProduct.LexUnfolding
-public import PaperLib.LinearAlgebra.SemiTensorProduct.HeadIndexMDA
+public import Papers.arxiv_2509_22373.Prerequisites.LinearAlgebra.SemiTensorProduct.HeadIndexMDA
 
 /-!
 # Preliminaries on Semi-Tensor Product, Index Monoid, and Hypermatrices

@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -35,6 +36,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/Woett/Lean-files"
+    name: "Companion Lean formalization (Stijn Cambie, Wouter van Doorn)"
+    relationship: "independent"
+    url: "https://github.com/Woett/Lean-files"
+    note: "Original Lean formalization referenced in arXiv:2510.19727; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -44,11 +50,11 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
-    - PaperLib.Chebyshev.cullyHugill_dudek_theta_lt_add_two_thirds
-    - PaperLib.Nat.dusart_exists_prime_Icc
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+    - "PaperLib.Chebyshev.cullyHugill_dudek_theta_lt_add_two_thirds"
+    - "PaperLib.Nat.dusart_exists_prime_Icc"
   sorry_count: 0
   sorry_in_definitions: 0
 

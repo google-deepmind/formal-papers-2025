@@ -168,7 +168,7 @@ Paper-independent algebraic prerequisites added in `PaperLib/`:
 
 - `PaperLib.GroupTheory.Semigroup.RelativeInverse`: commuting relative inverses (`Semigroup.IsRelInv`, `Function.IsRelInv`, `Function.relInv`, `Function.relIdem`) and additive inverse semigroups (`AddSemigroup.AddInverseSemigroup`).
 - `PaperLib.Algebra.YangBaxter.WeakBrace`: weak braces and dual weak braces (`YangBaxter.WeakBrace`, `YangBaxter.DualWeakBrace`, `WeakBrace.lambdaFun`, `WeakBrace.rhoFun`, `WeakBrace.toBraidSolution`, and `SkewLeftBraceAsWeakBrace`).
-- `PaperLib.Algebra.YangBaxter.DualWeakBrace`: Clifford semigroups of $\lambda_a$ and $\rho_a$ maps (`DualWeakBrace.LambdaSubsemigroup`, `DualWeakBrace.RhoSubsemigroup`), trivial dual weak braces on Clifford semigroups (`TrivialDualWeakBrace`), and strong semilattices of skew left braces (`StrongSemilatticeSkewBrace`).
+- `Papers.arxiv_2512_04215.Prerequisites.Algebra.YangBaxter.DualWeakBrace`: Clifford semigroups of $\lambda_a$ and $\rho_a$ maps (`DualWeakBrace.LambdaSubsemigroup`, `DualWeakBrace.RhoSubsemigroup`), trivial dual weak braces on Clifford semigroups (`TrivialDualWeakBrace`), and strong semilattices of skew left braces (`StrongSemilatticeSkewBrace`).
 - `PaperLib.Algebra.YangBaxter.StrongSemilattice`: Płonka sums of shelves (`Shelf.PlonkaBundle`, `Shelf.PlonkaSum`), the `(Y1)`/`(Y2)`/`(Y3)` characterization of set-theoretic YBE solutions, and strong semilattices of set-theoretic YBE solutions (`StrongSemilatticeSol`).
 
 ## Module Map (`Papers/arxiv_2512_04215/`)

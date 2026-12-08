@@ -46,6 +46,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/auto-res/lean-rademacher"
+    name: "Companion Lean/Rocq/Coq formalization (Sho Sonoda, Kazumi Kasaura, Yuma Mizuno et al.)"
+    relationship: "independent"
+    url: "https://github.com/auto-res/lean-rademacher"
+    note: "Original Lean/Rocq/Coq formalization referenced in arXiv:2503.19605; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -55,9 +60,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

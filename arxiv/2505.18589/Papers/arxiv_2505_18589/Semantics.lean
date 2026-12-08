@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofTheory.SequentCalculus.MultiplicativeClassical
+public import Papers.arxiv_2505_18589.Prerequisites.Logic.ProofTheory.SequentCalculus.MultiplicativeClassical
 public import Papers.arxiv_2505_18589.Support
 
 import Mathlib.Data.Fintype.Option

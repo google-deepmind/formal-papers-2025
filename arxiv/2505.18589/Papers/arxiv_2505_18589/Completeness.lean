@@ -11,7 +11,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.ProofTheory.SequentCalculus.MultiplicativeCut
+public import Papers.arxiv_2505_18589.Prerequisites.Logic.ProofTheory.SequentCalculus.MultiplicativeCut
 public import Papers.arxiv_2505_18589.Support
 public import Mathlib.Data.Fintype.Card
 

@@ -10,13 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_11806.NonSolvability
 public import Papers.arxiv_2512_11806.Representations
 
 import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 import Mathlib.Analysis.Normed.Operator.Extend
 import Mathlib.Topology.Algebra.Module.ContinuousLinearMap.Extend
+import Papers.arxiv_2512_11806.NonSolvability
 import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Basic
 
 /-!
@@ -24,7 +24,7 @@ import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Basic
 
 This module establishes three results for `Invariant_DOP_Hn.tex` §3 (`arXiv:2512.11806`):
 1. The Schrödinger representation errata (`L167` and `L185–186`, `(3.7)`): Egwe's literal `L167`
-   formula `paperPi_L167` fails the homomorphism identity under `CRHeisenberg n` multiplication,
+   formula `paperPiL167` fails the homomorphism identity under `CRHeisenberg n` multiplication,
    and Egwe's literal `(3.7)` infinitesimal operators satisfy `[D_Y, D_X] \phi = -i\lambda \phi`
    rather than `4 i \lambda \phi`.
 2. Uniform `L^2` lower bound and global bounded left inverse for the unsolvable homogeneous
@@ -38,7 +38,7 @@ This module establishes three results for `Invariant_DOP_Hn.tex` §3 (`arXiv:251
 
 ## Main declarations
 
-- `paperPi_L167`, `erratum_L167_pi_not_hom`, `erratum_L185_commutator_mismatch`:
+- `paperPiL167`, `erratum_L167_pi_not_hom`, `erratum_L185_commutator_mismatch`:
   verified errata for `L167` and `L185–186` (`(3.7)`).
 - `norm_schrodingerSchwartzOp_lewyFactorP_ge`, `HasSchrodingerBoundedLeftInverse`,
   `exists_boundedLeftInverse_lewyFactorP`, `hasSchrodingerBoundedLeftInverse_lewyFactorP`:
@@ -79,26 +79,26 @@ section SchrodingerErrata
 /-- Egwe's literal `L167` Schrödinger formula
 `[\pi_\lambda(x, y, t)\phi](u) = e^{i\lambda(t + \langle u + x/2, y\rangle)}\phi(u + x)`
 (`Invariant_DOP_Hn.tex`, `L167`). -/
-def paperPi_L167 (n : ℕ) (lam : ℝ) (p : CRHeisenberg n) (φ : EuclidRn n → ℂ)
+def paperPiL167 (n : ℕ) (lam : ℝ) (p : CRHeisenberg n) (φ : EuclidRn n → ℂ)
     (u : EuclidRn n) : ℂ :=
   Complex.exp (Complex.I *
     ((lam * (p.vert + inner ℝ (u + (1 / 2 : ℝ) • horizRe p) (horizIm p)) : ℝ) : ℂ)) *
     φ (u + horizRe p)
 
-private lemma paperPi_L167_def_aux (n : ℕ) (lam : ℝ) (p : CRHeisenberg n) (φ : EuclidRn n → ℂ)
+private lemma paperPiL167_def_aux (n : ℕ) (lam : ℝ) (p : CRHeisenberg n) (φ : EuclidRn n → ℂ)
     (u : EuclidRn n) :
-    paperPi_L167 n lam p φ u =
+    paperPiL167 n lam p φ u =
       Complex.exp (Complex.I *
         ((lam * (p.vert + inner ℝ (u + (1 / 2 : ℝ) • horizRe p) (horizIm p)) : ℝ) : ℂ)) *
         φ (u + horizRe p) := rfl
 
-theorem paperPi_L167_def (n : ℕ) (lam : ℝ) (p : CRHeisenberg n) (φ : EuclidRn n → ℂ)
+theorem paperPiL167_def (n : ℕ) (lam : ℝ) (p : CRHeisenberg n) (φ : EuclidRn n → ℂ)
     (u : EuclidRn n) :
-    paperPi_L167 n lam p φ u =
+    paperPiL167 n lam p φ u =
       Complex.exp (Complex.I *
         ((lam * (p.vert + inner ℝ (u + (1 / 2 : ℝ) • horizRe p) (horizIm p)) : ℝ) : ℂ)) *
         φ (u + horizRe p) :=
-  paperPi_L167_def_aux n lam p φ u
+  paperPiL167_def_aux n lam p φ u
 
 private lemma hermitePiSchwartz_zero_ne_zero (n : ℕ) (u : EuclidRn n) :
     hermitePiSchwartz n (fun _ ↦ 0) u ≠ 0 := by
@@ -109,12 +109,12 @@ private lemma hermitePiSchwartz_zero_ne_zero (n : ℕ) (u : EuclidRn n) :
     (Real.sqrt_pos.mpr (Real.sqrt_pos.mpr Real.pi_pos)).ne'
 
 /-- Erratum for `Invariant_DOP_Hn.tex` `L167`: for `n ≥ 1` and `lam ≠ 0`, Egwe's literal
-Schrödinger formula `paperPi_L167` fails `U(p * q) = U(p) ∘ U(q)` under `CRHeisenberg n`
+Schrödinger formula `paperPiL167` fails `U(p * q) = U(p) ∘ U(q)` under `CRHeisenberg n`
 multiplication. -/
 theorem erratum_L167_pi_not_hom (n : ℕ) [NeZero n] {lam : ℝ} (hlam : lam ≠ 0) :
     ∃ (p q : CRHeisenberg n) (φ : 𝓢(EuclidRn n, ℂ)) (u : EuclidRn n),
-      paperPi_L167 n lam (p * q) φ u ≠
-        paperPi_L167 n lam p (paperPi_L167 n lam q φ) u := by
+      paperPiL167 n lam (p * q) φ u ≠
+        paperPiL167 n lam p (paperPiL167 n lam q φ) u := by
   let r : ℝ := 2 * Real.pi / (5 * lam)
   let p : CRHeisenberg n := ⟨EuclideanSpace.single 0 (r : ℂ), 0⟩
   let q : CRHeisenberg n := ⟨EuclideanSpace.single 0 Complex.I, 0⟩
@@ -137,22 +137,22 @@ theorem erratum_L167_pi_not_hom (n : ℕ) [NeZero n] {lam : ℝ} (hlam : lam ≠
       (EuclideanSpace.single (0 : Fin n) (1 : ℝ)) = 1 := by
     rw [PiLp.inner_apply, Finset.sum_eq_single 0 (fun j _ hj ↦ by simp [hj]) (by simp)]
     simp
-  have hLHS : paperPi_L167 n lam (p * q) φ 0 =
+  have hLHS : paperPiL167 n lam (p * q) φ 0 =
       Complex.exp (Complex.I * ((-3 * Real.pi / 5 : ℝ) : ℂ)) *
         φ (r • EuclideanSpace.single 0 (1 : ℝ)) := by
-    rw [paperPi_L167_def, horizRe_mul, horizIm_mul, hr_p, hr_q, hi_p, hi_q, add_zero, zero_add,
+    rw [paperPiL167_def, horizRe_mul, horizIm_mul, hr_p, hr_q, hi_p, hi_q, add_zero, zero_add,
       zero_add, hpq_vert, smul_smul, inner_smul_left, hinn, mul_one]
     simp only [starRingEnd_apply, star_trivial, zero_add]
     have hang : lam * (-2 * r + 1 / 2 * r) = -3 * Real.pi / 5 := by
       dsimp only [r]; field_simp [hlam]; ring
     rw [hang]
-  have hRHS : paperPi_L167 n lam p (paperPi_L167 n lam q φ) 0 =
+  have hRHS : paperPiL167 n lam p (paperPiL167 n lam q φ) 0 =
       Complex.exp (Complex.I * ((2 * Real.pi / 5 : ℝ) : ℂ)) *
         φ (r • EuclideanSpace.single 0 (1 : ℝ)) := by
-    rw [paperPi_L167_def, hr_p, hi_p]
+    rw [paperPiL167_def, hr_p, hi_p]
     dsimp only [p]
     simp only [inner_zero_right, add_zero, mul_zero, Complex.ofReal_zero, Complex.exp_zero, one_mul]
-    rw [paperPi_L167_def, hr_q, hi_q, smul_zero, add_zero, zero_add, zero_add,
+    rw [paperPiL167_def, hr_q, hi_q, smul_zero, add_zero, zero_add, zero_add,
       inner_smul_left, hinn, mul_one]
     simp only [starRingEnd_apply, star_trivial]
     have hang : lam * r = 2 * Real.pi / 5 := by
@@ -636,6 +636,15 @@ theorem egwe_literal_theorem_false (n : ℕ) [NeZero n] :
       (hasSchrodingerBoundedLeftInverse_lewyFactorP n))
 
 end Counterexample
+
+/-- Preserved alias for `paperPiL167_def`. -/
+theorem paperPi_L167_def (n : ℕ) (lam : ℝ) (p : CRHeisenberg n) (φ : EuclidRn n → ℂ)
+    (u : EuclidRn n) :
+    paperPiL167 n lam p φ u =
+      Complex.exp (Complex.I *
+        ((lam * (p.vert + inner ℝ (u + (1 / 2 : ℝ) • horizRe p) (horizIm p)) : ℝ) : ℂ)) *
+        φ (u + horizRe p) :=
+  paperPiL167_def_aux n lam p φ u
 
 end Papers.arxiv_2512_11806
 

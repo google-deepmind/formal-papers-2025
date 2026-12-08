@@ -41,6 +41,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2503.00959"
+    name: "Original Lean/Isabelle/AFP formalization (David Loeffler, Michael Stoll)"
+    relationship: "independent"
+    note: "Original Lean/Isabelle/AFP formalization described in arXiv:2503.00959; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

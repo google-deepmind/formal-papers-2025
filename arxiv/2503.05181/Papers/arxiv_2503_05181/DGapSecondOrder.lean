@@ -26,24 +26,24 @@ Lean axioms:
 - `hasSecondDirDeriv_scalarDGap`, `secondDirDeriv_scalarDGap_sub_firstDirDeriv`: general formula
   for `D^2(δ^{ab}(x, y); (dx, dy), (dx, dy)) - D(δ^{ab}(x, y); (dx, dy))` via Proposition 3.
 - `secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_gt`, `_eq_gt`, `_gt_eq`, `_lt_gt`, `_lt_lt`,
-  `_eq_lt`, `_lt_eq`, `_gt_lt`: all eight branches of `root.tex`, eq. `(41)`.
+  `_eq_lt`, `_lt_eq`, `_gt_lt`: all eight branches of `root.tex`, eq. `(40)`.
 - `wedge2_quad_neg`, `wedge4_quad_nonneg`: strict negativity in the open wedge `a x < y < b x` when
   `dx * dy < 0` and nonnegativity in the open wedge `b x < y < a x` (`root.tex`, Section IV.C).
 - `hasSecondDirDeriv_dGap`, `secondDirDeriv_dGap_sub_firstDirDeriv`, `secondDirDeriv_gapObj`:
-  coordinatewise expansion `root.tex`, eq. `(40)`.
+  coordinatewise expansion `root.tex`, eq. `(39)`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.05181».hasSecondDirDeriv_scalarDGap`
-- `Papers.«arxiv-2503.05181».secondDirDeriv_scalarDGap_sub_firstDirDeriv`
-- `Papers.«arxiv-2503.05181».wedge2_quad_neg`
-- `Papers.«arxiv-2503.05181».wedge4_quad_nonneg`
-- `Papers.«arxiv-2503.05181».secondDirDeriv_dGap_sub_firstDirDeriv`
-- `Papers.«arxiv-2503.05181».secondDirDeriv_gapObj`
+- `Papers.arxiv_2503_05181.hasSecondDirDeriv_scalarDGap`
+- `Papers.arxiv_2503_05181.secondDirDeriv_scalarDGap_sub_firstDirDeriv`
+- `Papers.arxiv_2503_05181.wedge2_quad_neg`
+- `Papers.arxiv_2503_05181.wedge4_quad_nonneg`
+- `Papers.arxiv_2503_05181.secondDirDeriv_dGap_sub_firstDirDeriv`
+- `Papers.arxiv_2503_05181.secondDirDeriv_gapObj`
 
 ## Source correspondence
 
-- `root.tex`, eqs. `(40)`–`(41)` and Section IV.C quadratic inequalities:
+- `root.tex`, eqs. `(39)`–`(40)` (`root.tex:601-631`) and Section IV.C quadratic inequalities:
   `hasSecondDirDeriv_scalarDGap`, `secondDirDeriv_scalarDGap_sub_firstDirDeriv`,
   `secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_gt` through `_gt_lt`,
   `wedge2_quad_neg`, `wedge4_quad_nonneg`, `secondDirDeriv_dGap_sub_firstDirDeriv`,
@@ -167,7 +167,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv {a b : ℝ} (ha : a ≠ 0) (
   rw [hmax_a, hmax_b]
   split_ifs <;> · field_simp [ha, hb]; ring
 
-/-- Branch 1 of eq. `(41)`: `y > b x` and `y > a x`. -/
+/-- Branch 1 of eq. `(40)`: `y > b x` and `y > a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_gt {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : b * x < y) (hay : a * x < y) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -176,7 +176,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_gt {a b : ℝ} (ha : a �
   rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv ha hb (x, y) (dx, dy)]
   split_ifs <;> · first | linarith | (field_simp [ha, hb]; ring)
 
-/-- Branch 2 of eq. `(41)`: `y = b x` and `y > a x`. -/
+/-- Branch 2 of eq. `(40)`: `y = b x` and `y > a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_eq_gt {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : y = b * x) (hay : a * x < y) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -189,7 +189,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_eq_gt {a b : ℝ} (ha : a �
   field_simp [ha, hb]
   ring
 
-/-- Branch 3 of eq. `(41)`: `y > b x` and `y = a x`. -/
+/-- Branch 3 of eq. `(40)`: `y > b x` and `y = a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_eq {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : b * x < y) (hay : y = a * x) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -202,7 +202,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_eq {a b : ℝ} (ha : a �
   field_simp [ha, hb]
   ring
 
-/-- Branch 4 of eq. `(41)`: `y < b x` and `y > a x`. -/
+/-- Branch 4 of eq. `(40)`: `y < b x` and `y > a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_gt {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : y < b * x) (hay : a * x < y) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -211,7 +211,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_gt {a b : ℝ} (ha : a �
   rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv ha hb (x, y) (dx, dy)]
   split_ifs <;> · first | linarith | (field_simp [ha, hb]; ring)
 
-/-- Branch 5 of eq. `(41)`: `y < b x` and `y < a x`. -/
+/-- Branch 5 of eq. `(40)`: `y < b x` and `y < a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_lt {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : y < b * x) (hay : y < a * x) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -220,7 +220,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_lt {a b : ℝ} (ha : a �
   rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv ha hb (x, y) (dx, dy)]
   split_ifs <;> linarith
 
-/-- Branch 6 of eq. `(41)`: `y = b x` and `y < a x`. -/
+/-- Branch 6 of eq. `(40)`: `y = b x` and `y < a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_eq_lt {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : y = b * x) (hay : y < a * x) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -232,7 +232,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_eq_lt {a b : ℝ} (ha : a �
   simp only [sub_self, lt_irrefl, ↓reduceIte, hneg, hne]
   ring
 
-/-- Branch 7 of eq. `(41)`: `y < b x` and `y = a x`. -/
+/-- Branch 7 of eq. `(40)`: `y < b x` and `y = a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_eq {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : y < b * x) (hay : y = a * x) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -244,7 +244,7 @@ theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_eq {a b : ℝ} (ha : a �
   simp only [sub_self, lt_irrefl, ↓reduceIte, hneg, hne]
   ring
 
-/-- Branch 8 of eq. `(41)`: `y > b x` and `y < a x`. -/
+/-- Branch 8 of eq. `(40)`: `y > b x` and `y < a x`. -/
 theorem secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_lt {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0)
     {x y dx dy : ℝ} (hby : b * x < y) (hay : y < a * x) :
     secondDirDeriv (fun p : ℝ × ℝ ↦ scalarDGap a b p.1 p.2) (x, y) (dx, dy) (dx, dy) -
@@ -330,7 +330,7 @@ theorem secondDirDeriv_dGap_sub_firstDirDeriv {nLam : ℕ} {a b : ℝ} (ha : a �
     (d.1 i, d.2 i)).firstDirDeriv_eq
   rw [h1, fderiv_scalarDGap_apply ha hb (q.1 i, q.2 i) (d.1 i, d.2 i)]
 
-/-- Expansion of `D^2(J(z) + μ φ^{ab}(λ, η); d, d)` (`root.tex`, eq. `(40)`):
+/-- Expansion of `D^2(J(z) + μ φ^{ab}(λ, η); d, d)` (`root.tex`, eq. `(39)`):
 when `∇_z(J(z) + μ φ^{ab}(λ, η)) d = 0` (in particular for `d ∈ C(z)` at a stationary point `z`),
 `D^2(J(z) + μ φ^{ab}(λ, η); d, d) = μ ∑ i, (D^2(δ^{ab}(λ_i, η_i)) - D(δ^{ab}(λ_i, η_i))) +
 (1 / 2) D^2 J(z)(d, d)`. -/

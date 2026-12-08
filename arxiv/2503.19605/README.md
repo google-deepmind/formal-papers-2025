@@ -31,3 +31,7 @@ This directory contains a complete, `sorry`-free Lean 4 formalization of all mat
 
 - **McDiarmid's inequality (`Concentration.lean`)**: Following Section 7 of `main-itp2026camera.tex`, `mcdiarmid_inequality` is stated for independent (not necessarily identically distributed) random variables `X : Fin n → Ω → α` with per-coordinate bounded-difference constants `c : Fin n → ℝ`, generalized from `ℝ`-valued variables to an arbitrary measurable space `α` so that `uniformDeviation_sub_expectation_tail_bound` applies it directly via `iIndepFun_eval_comp_pi`. Rather than re-proving Hoeffding's lemma from scratch, the proof combines `ProbabilityTheory.iIndepFun_iff_map_fun_eq_pi_map` with `TauCeti.Probability.hasSubgaussianMGF_of_bounded_differences`.
 - **Open-ball covering numbers (`Dudley.lean`)**: Following Section 6 of `main-itp2026camera.tex`, `coveringNumber` is defined via `Nat.find` over finite subsets `T ⊆ A` whose open `ε`-balls (`Metric.ball`) cover `A`, totalized to `0` for `ε ≤ 0` (outside the positive integration interval `(ε, c / 2)`).
+
+## Related formalizations
+
+- **Companion Lean/Rocq/Coq formalization (Sho Sonoda, Kazumi Kasaura, Yuma Mizuno et al.)** ([https://github.com/auto-res/lean-rademacher](https://github.com/auto-res/lean-rademacher)) — Original Lean/Rocq/Coq formalization referenced in arXiv:2503.19605; this Lean 4 package is an independent AI-generated formalization from the paper.

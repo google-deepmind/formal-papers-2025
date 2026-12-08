@@ -41,6 +41,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/RemyDegenne/brownian-motion"
+    name: "brownian-motion (Lean 4 formalization by Degenne, Ledvinka, et al.)"
+    relationship: "independent"
+    url: "https://github.com/RemyDegenne/brownian-motion"
+    note: "Authors' original Lean 4 formalization of Brownian motion described in arXiv:2511.20118."
 
 automation:
   methods:

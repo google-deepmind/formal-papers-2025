@@ -101,7 +101,7 @@ theorem mem_traceClass_integratedSchrodinger {n : ℕ} {lam : ℝ} (hlam : lam �
       simpa [TauCeti.OperatorGauge.mem_finiteSubmodule,
         TauCeti.OperatorIdealFamily.operatorGauge_apply,
         TauCeti.OperatorIdealFamily.gauge_traceClass] using
-        invLaplacianPowOp_mem_traceClass n (Real.sign lam) (n + 1)
+        invLaplacianPowOp_mem_traceClass n (Real.sign lam) (n + 1) (Nat.lt_succ_self n)
     rw [hrew]
     exact ContinuousLinearMap.comp_left_mem_traceClass_of_nuclearENorm_lt_top hinv_lt (c • A)
 

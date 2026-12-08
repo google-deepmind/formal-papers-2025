@@ -22,7 +22,7 @@ See README.md.
 -/
 
 public import PaperLib.Algebra.MVStarAlgebra.QuasiWajsbergStar
-public import PaperLib.Logic.ManyValued.ChangStarLogic
+public import Papers.arxiv_2503_14081.Prerequisites.Logic.ManyValued.ChangStarLogic
 
 /-!
 # Deductive Calculus of the Logic $\mathrm{q}\mathcal{L}^*$

@@ -68,3 +68,7 @@ None.
 - `lake build`
 - `lake exe runLinter --no-build`
 - `lake env .lake/build/bin/module-system 'Papers.arxiv_2507_19008'`
+
+## Related formalizations
+
+- **Companion ACL2 formalization (Grant Jurgensen)** ([https://github.com/acl2/acl2](https://github.com/acl2/acl2)) — Original ACL2 formalization referenced in arXiv:2507.19008; this Lean 4 package is an independent AI-generated formalization from the paper.

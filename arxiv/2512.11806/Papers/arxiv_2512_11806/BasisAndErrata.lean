@@ -12,6 +12,8 @@ module
 
 public import Papers.arxiv_2512_11806.Solvability
 
+import Papers.arxiv_2512_11806.NonSolvability
+
 /-!
 # Generating Basis Linear Independence & Additional Source Discrepancies
 

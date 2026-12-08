@@ -28,24 +28,24 @@ Analysis"* (`arXiv:2503.05181`), proved under standard Lean axioms:
 - First- and second-order directional derivatives of $C^1$ and $C^2$ functions
   (`hasFirstDirDeriv_of_differentiableAt`, `hasSecondDirDeriv_of_contDiffAt_two`).
 - Second-order remainder expansion along `x + t d + t^2 p` (`tendsto_secondDirDeriv_remainder`,
-  `root.tex`, eq. `(17)`).
+  `root.tex`, eq. `(14)`).
 - Linearity, sum, and continuous-linear-composition rules for first- and second-order directional
   derivatives (`HasFirstDirDeriv.add`, `HasSecondDirDeriv.add`, `HasSecondDirDeriv.comp_clm`, etc.).
 - $LC^1$ regularity and explicit second-order directional derivative of `(max (g x) 0) ^ 2` for
-  affine `g` (`isLC1_max_affine_sq`, `hasSecondDirDeriv_max_affine_sq`, `root.tex`, eq. `(18)`).
+  affine `g` (`isLC1_max_affine_sq`, `hasSecondDirDeriv_max_affine_sq`, `root.tex`, eq. `(15)`).
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.05181».hasFirstDirDeriv_of_differentiableAt`
-- `Papers.«arxiv-2503.05181».hasSecondDirDeriv_of_contDiffAt_two`
-- `Papers.«arxiv-2503.05181».tendsto_secondDirDeriv_remainder`
-- `Papers.«arxiv-2503.05181».isLC1_max_affine_sq`
-- `Papers.«arxiv-2503.05181».hasSecondDirDeriv_max_affine_sq`
+- `Papers.arxiv_2503_05181.hasFirstDirDeriv_of_differentiableAt`
+- `Papers.arxiv_2503_05181.hasSecondDirDeriv_of_contDiffAt_two`
+- `Papers.arxiv_2503_05181.tendsto_secondDirDeriv_remainder`
+- `Papers.arxiv_2503_05181.isLC1_max_affine_sq`
+- `Papers.arxiv_2503_05181.hasSecondDirDeriv_max_affine_sq`
 
 ## Source correspondence
 
-- `root.tex`, Proposition 3 (`\label{proposition: properties of the directional derivatives}`),
-  eqs. `(17)`–`(18)`: `hasFirstDirDeriv_of_differentiableAt`, `hasSecondDirDeriv_of_contDiffAt_two`,
+- `root.tex`, Proposition 3 (`root.tex:279-312`), eqs. `(12)`–`(15)`:
+  `hasFirstDirDeriv_of_differentiableAt`, `hasSecondDirDeriv_of_contDiffAt_two`,
   `tendsto_secondDirDeriv_remainder`, `isLC1_max_affine_sq`, `hasSecondDirDeriv_max_affine_sq`.
 -/
 
@@ -342,7 +342,7 @@ theorem secondDirDeriv_of_contDiffAt_two {f : E → ℝ} {x : E}
       fderiv ℝ f x p + (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ f) x d d :=
   (hasSecondDirDeriv_of_contDiffAt_two hf d p).secondDirDeriv_eq
 
-/-- `Proposition 3`, Item 3 (eq. `(17)`): second-order `o(t^2)` expansion along
+/-- `Proposition 3`, Item 3 (eq. `(14)`): second-order `o(t^2)` expansion along
 `x + t d + t^2 p`. -/
 theorem tendsto_secondDirDeriv_remainder {f : E → ℝ} {x d p : E} {v w : ℝ}
     (hv : HasFirstDirDeriv f x d v) (hw : HasSecondDirDeriv f x d p w) :
@@ -487,7 +487,7 @@ theorem isLC1_max_affine_sq (L : E →L[ℝ] ℝ) (c : ℝ) :
         push_cast
         ring
 
-/-- `Proposition 3`, Item 4 (eq. `(18)`): explicit second-order directional derivative of
+/-- `Proposition 3`, Item 4 (eq. `(15)`): explicit second-order directional derivative of
 `f(x) = (max (g x) 0) ^ 2` for affine `g y = L y + c` along `(d, d)`. -/
 theorem hasSecondDirDeriv_max_affine_sq (L : E →L[ℝ] ℝ) (c : ℝ) (x d : E) :
     HasSecondDirDeriv (fun y : E ↦ (max (L y + c) (0 : ℝ)) ^ 2) x d d

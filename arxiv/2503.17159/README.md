@@ -88,3 +88,7 @@ Several minor typographical slips in `DeakinShillito.tex` are resolved directly 
 - **Zig-zag construction bound (Definition 4.23, line 2016)**: upper bound `n` vs `2n` for `≤_i` in `xmasLightsM` (formalized with the full `2n`-bisimilarity bound in `xmasLightsM_nbisim`).
 - **Theorem 4.27 exponent (line 2164)**: prints `(¬~)^n` where `(¬~)^{n+1}` is required in the induction step.
 - **Theorem 5.7 side conditions**: the informal statement omits the standard standing assumptions (finitary, finitely algebraizable logic over an equational variety), which are made explicit in `FirstOrder.Language.IsEquationalVariety.hasRightDeductiveUniformInterpolation_iff_zero`.
+
+## Related formalizations
+
+- **algbiint (Rocq mechanization by Deakin and Shillito)** ([https://github.com/ianshil/algbiint](https://github.com/ianshil/algbiint)) — Authors' original Rocq/Coq mechanization accompanying arXiv:2503.17159; this Lean 4 package is an independent AI-generated formalization from the paper.

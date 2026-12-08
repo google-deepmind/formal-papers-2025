@@ -14,8 +14,8 @@ Disclaimer: Provided "as is" without warranty of any kind (CC BY 4.0 §5).
 No endorsement by the original authors is implied.
 -/
 
-public import PaperLib.Logic.QuantumAlgebra.LAlgebraSemidirect
-public import PaperLib.Logic.QuantumAlgebra.SelfSimilarClosure
+public import Papers.arxiv_2512_08579.Prerequisites.Logic.QuantumAlgebra.LAlgebraSemidirect
+public import Papers.arxiv_2512_08579.Prerequisites.Logic.QuantumAlgebra.SelfSimilarClosure
 
 /-!
 # Semidirect Products and Self-Similarity of L-Algebras

@@ -147,3 +147,7 @@ using standard Lean axioms only (`#print axioms`), with the following explicit d
 - [UpperBound.lean](Papers/arxiv_2510_06993/UpperBound.lean) — Sector Phragmén–Lindelöf theorem (`phragmenLindelof_sector`),
   shifted-sector bound for `natWam n`, comparison showing `wamUpperBound` is strictly tighter on
   the interior, and boundary holomorphicity obstruction when `s₀.re < aCrit n`.
+
+## Related formalizations
+
+- **Companion Lean formalization (Viktor Mirjanić, Daattavya Aggarwal, Challenger Mishra)** ([https://github.com/mirjanic/wam_lean](https://github.com/mirjanic/wam_lean)) — Original Lean formalization referenced in arXiv:2510.06993; this Lean 4 package is an independent AI-generated formalization from the paper.

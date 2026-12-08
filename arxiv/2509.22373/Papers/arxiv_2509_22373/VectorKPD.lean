@@ -12,8 +12,8 @@ module
 
 public import PaperLib.LinearAlgebra.SemiTensorProduct.Basic
 public import PaperLib.LinearAlgebra.SemiTensorProduct.LexUnfolding
-public import PaperLib.LinearAlgebra.SemiTensorProduct.HeadIndexMDA
-public import PaperLib.LinearAlgebra.SemiTensorProduct.AlternatingLS
+public import Papers.arxiv_2509_22373.Prerequisites.LinearAlgebra.SemiTensorProduct.HeadIndexMDA
+public import Papers.arxiv_2509_22373.Prerequisites.LinearAlgebra.SemiTensorProduct.AlternatingLS
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 import Mathlib.Analysis.Calculus.Deriv.Add
 import Mathlib.Analysis.Calculus.Deriv.Mul

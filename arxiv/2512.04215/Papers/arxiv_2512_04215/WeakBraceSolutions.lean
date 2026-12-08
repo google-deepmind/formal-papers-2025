@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2512_04215.Defs
-public import PaperLib.Algebra.YangBaxter.DualWeakBrace
+public import Papers.arxiv_2512_04215.Prerequisites.Algebra.YangBaxter.DualWeakBrace
 
 /-!
 # Preliminaries on Weak Braces, Dual Weak Braces, and Quasi Bijective Braid Solutions

@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -35,6 +36,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/CinRC/A-Beluga-Formalization-of-CCSKP"
+    name: "Companion Rocq/Coq/Twelf/Abella/Beluga formalization (Gabriele Cecilia)"
+    relationship: "independent"
+    url: "https://github.com/CinRC/A-Beluga-Formalization-of-CCSKP"
+    note: "Original Rocq/Coq/Twelf/Abella/Beluga formalization referenced in arXiv:2508.13612; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

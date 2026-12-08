@@ -12,8 +12,9 @@ module
 -/
 
 public import Papers.arxiv_2503_05181.DirectionalOpt
-public import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 public import Mathlib.Analysis.Calculus.LocalExtr.Basic
+
+import Mathlib.Analysis.Calculus.InverseFunctionTheorem.ContDiff
 
 /-!
 # Optimality Conditions for $LC^1$-Perturbed Nonlinear Programs (`Theorem 1`, `Remark 1`)
@@ -23,40 +24,41 @@ Toshiyuki Ohtsuka, *"A Gap Penalty Reformulation for Mathematical Programming wi
 Constraints: Convergence Analysis"* (`arXiv:2503.05181`), proved under standard Lean axioms:
 
 - `lc1NLP`, `IsLC1NLPKKT`: equality-constrained nonlinear program with smooth part `J` and $LC^1$
-  part `g`, and its first-order KKT condition (`root.tex`, eqs. `(19)`–`(22)`).
+  part `g`, and its first-order KKT condition (`root.tex`, eqs. `(16)`–`(19)`).
 - `lc1_nlp_first_order_necessary` (`Theorem 1`, Item 1): existence and uniqueness of KKT
   multipliers `γ*` under full row rank of `∇_x h(x*)`.
 - `lc1_nlp_second_order_necessary_lagrangian` (`Theorem 1`, Item 2, general nonlinear constraints):
   second-order necessary condition `D^2(J(x*) + g(x*) + ∑ j, γ*_j h_j(x*); d, d) ≥ 0` on
   `criticalCone h x*` along a `C^2` feasible curve `γ(t) = x* + t d + t^2 p + o(t^2)`.
 - `lc1_nlp_second_order_necessary`, `lc1_nlp_second_order_necessary_of_affine`: specialization to
-  `D^2(J(x*) + g(x*); d, d) ≥ 0` (`root.tex`, eq. `(23)`) when the constraint curvature term
+  `D^2(J(x*) + g(x*); d, d) ≥ 0` (`root.tex`, eq. `(20)`) when the constraint curvature term
   `∑ j, γ*_j D^2(h_j(x*); d, d)` vanishes (in particular when `h` is affine).
 - `lc1_unconstrained_second_order_necessary` (`Remark 1`, Ben-Tal & Zowe 1982 Theorem 2.1):
   unconstrained specialization `D^2(J(x*) + g(x*); d, d) ≥ 0` for all `d`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.05181».lc1NLP`
-- `Papers.«arxiv-2503.05181».IsLC1NLPKKT`
-- `Papers.«arxiv-2503.05181».lc1_nlp_first_order_necessary`
-- `Papers.«arxiv-2503.05181».lc1_nlp_second_order_necessary_lagrangian`
-- `Papers.«arxiv-2503.05181».lc1_nlp_second_order_necessary`
-- `Papers.«arxiv-2503.05181».lc1_unconstrained_second_order_necessary`
+- `Papers.arxiv_2503_05181.lc1NLP`
+- `Papers.arxiv_2503_05181.IsLC1NLPKKT`
+- `Papers.arxiv_2503_05181.lc1_nlp_first_order_necessary`
+- `Papers.arxiv_2503_05181.lc1_nlp_second_order_necessary_lagrangian`
+- `Papers.arxiv_2503_05181.lc1_nlp_second_order_necessary`
+- `Papers.arxiv_2503_05181.lc1_unconstrained_second_order_necessary`
 
 ## Source correspondence
 
-- `root.tex`, eqs. `(19)`–`(23)`, Theorem 1, Remark 1, and Appendix A:
-  `lc1NLP`, `IsLC1NLPKKT`, `lc1_nlp_first_order_necessary`,
+- `root.tex`, eqs. `(16)`–`(20)`, Theorem 1 (`root.tex:340-358`), Remark 1 (`root.tex:364-368`),
+  and Appendix A (`root.tex:705-750`): `lc1NLP`, `IsLC1NLPKKT`, `lc1_nlp_first_order_necessary`,
   `lc1_nlp_second_order_necessary_lagrangian`, `lc1_nlp_second_order_necessary`,
   `lc1_unconstrained_second_order_necessary`.
 
 ## Formalization notes
 
-- In `arXiv:2503.05181v2`, Theorem 1 (`root.tex`, eq. `(23)`) states
+- In `arXiv:2503.05181v2`, Theorem 1 (`root.tex:354-356`, eq. `(20)`) states
   `D^2(J(x^*) + g(x^*); d, d) ≥ 0` on `C(x^*)` for general $LC^2$ equality constraints `h(x) = 0`,
-  and Appendix A (`root.tex`, eqs. `(43)`–`(48)`) expands along `x^* + t d + t^2 d`. That arc is
-  only feasible to second order when `h` is affine (or `∑ j, γ^*_j D^2(h_j(x^*); d, d) = 0`).
+  and Appendix A (`root.tex:705-750`, eqs. `(44)`–`(45)`) expands along `x^* + t d + t^2 d`. That
+  arc is only feasible to second order when `h` is affine (or
+  `∑ j, γ^*_j D^2(h_j(x^*); d, d) = 0`).
   For general nonlinear `C^2` constraints `h(x) = 0`, expanding along a feasible curve
   `γ(t) = x^* + t d + t^2 p + o(t^2)` yields `lc1_nlp_second_order_necessary_lagrangian`, which
   reduces to `lc1_nlp_second_order_necessary` when the constraint curvature term vanishes.
@@ -74,17 +76,27 @@ section Theorem1
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
 /-- Equality-constrained nonlinear program with smooth part `J`, $LC^1$ term `g`, and equality
-constraints `h(x) = 0` (`root.tex`, eq. `(19)`). -/
-noncomputable def lc1NLP {m : ℕ} (J g : E → ℝ) (h : E → EuclideanSpace ℝ (Fin m)) :
+constraints `h(x) = 0` (`root.tex`, eq. `(16)`). -/
+@[expose] noncomputable def lc1NLP {m : ℕ} (J g : E → ℝ) (h : E → EuclideanSpace ℝ (Fin m)) :
     Optimization.NonlinearProgram E (Fin m) Empty where
   obj := fun y ↦ J y + g y
   eqCon := fun j y ↦ h y j
   ineqCon := Empty.elim
 
-/-- First-order KKT condition for `lc1NLP J g h` at `(x*, γ*)` (`root.tex`, eq. `(22)`). -/
+omit [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E] in
+theorem lc1NLP_def {m : ℕ} (J g : E → ℝ) (h : E → EuclideanSpace ℝ (Fin m)) :
+    lc1NLP J g h =
+      { obj := fun y ↦ J y + g y
+        eqCon := fun j y ↦ h y j
+        ineqCon := Empty.elim } := rfl
+
+/-- First-order KKT condition for `lc1NLP J g h` at `(x*, γ*)` (`root.tex`, eq. `(19)`). -/
 def IsLC1NLPKKT {m : ℕ} (J g : E → ℝ) (h : E → EuclideanSpace ℝ (Fin m))
     (xStar : E) (gammaStar : EuclideanSpace ℝ (Fin m)) : Prop :=
   h xStar = 0 ∧
+    DifferentiableAt ℝ J xStar ∧
+    DifferentiableAt ℝ g xStar ∧
+    (∀ j : Fin m, DifferentiableAt ℝ (fun y ↦ h y j) xStar) ∧
     fderiv ℝ J xStar + fderiv ℝ g xStar +
       ∑ j : Fin m, gammaStar j • fderiv ℝ (fun y ↦ h y j) xStar = 0
 
@@ -92,10 +104,13 @@ omit [CompleteSpace E] in
 theorem isLC1NLPKKT_iff {m : ℕ} (J g : E → ℝ) (h : E → EuclideanSpace ℝ (Fin m))
     (xStar : E) (gammaStar : EuclideanSpace ℝ (Fin m)) :
     IsLC1NLPKKT J g h xStar gammaStar ↔ (h xStar = 0 ∧
+      DifferentiableAt ℝ J xStar ∧
+      DifferentiableAt ℝ g xStar ∧
+      (∀ j : Fin m, DifferentiableAt ℝ (fun y ↦ h y j) xStar) ∧
       fderiv ℝ J xStar + fderiv ℝ g xStar +
         ∑ j : Fin m, gammaStar j • fderiv ℝ (fun y ↦ h y j) xStar = 0) := Iff.rfl
 
-/-- `Theorem 1`, Item 1 (`root.tex`, eq. `(22)`): if `x*` is a local minimizer of `J + g` subject
+/-- `Theorem 1`, Item 1 (`root.tex`, eq. `(19)`): if `x*` is a local minimizer of `J + g` subject
 to `h(x) = 0` and `{∇_x h_j(x*)}` is linearly independent (full row rank), there exists a unique
 Lagrange multiplier `γ*` satisfying the KKT condition. -/
 theorem lc1_nlp_first_order_necessary {m : ℕ} {J g : E → ℝ}
@@ -135,7 +150,7 @@ theorem lc1_nlp_first_order_necessary {m : ℕ} {J g : E → ℝ}
     Q.existsUnique_isKKTPoint_of_isLocalMinOn_contDiffAt_hasLICQ hQ_feas hQ_min
       (hJ.add hg) hh (fun j ↦ j.elim) hQ_licq
   refine ⟨WithLp.toLp 2 (-μ₀), ?_, ?_⟩
-  · refine ⟨hfeas, ?_⟩
+  · refine ⟨hfeas, hJ, hg, fun j ↦ (hh j).differentiableAt one_ne_zero, ?_⟩
     have hstat := hkkt₀.stationarity
     simp only [Q, lc1NLP, Finset.univ_eq_empty, Finset.sum_empty, sub_zero] at hstat
     rw [fderiv_fun_add hJ hg] at hstat
@@ -150,7 +165,7 @@ theorem lc1_nlp_first_order_necessary {m : ℕ} {J g : E → ℝ}
       refine ⟨hQ_feas, fun j ↦ j.elim, fun j ↦ j.elim, ?_⟩
       simp only [Q, lc1NLP, Finset.univ_eq_empty, Finset.sum_empty, sub_zero, Pi.neg_apply]
       rw [fderiv_fun_add hJ hg]
-      have hstat := hkkt.2
+      have hstat := hkkt.2.2.2.2
       have hsum : (∑ j : Fin m, (-gamma.ofLp j) • fderiv ℝ (fun y ↦ h y j) xStar) =
           -(∑ j : Fin m, gamma j • fderiv ℝ (fun y ↦ h y j) xStar) := by
         rw [← Finset.sum_neg_distrib]
@@ -268,7 +283,7 @@ theorem lc1_nlp_second_order_necessary_lagrangian {m : ℕ} {J g : E → ℝ}
     have hfd : fderiv ℝ (fun y ↦ h y j) xStar = pj.comp (fderiv ℝ h xStar) :=
       (pj.hasFDerivAt.comp xStar hh_diff.hasFDerivAt).fderiv
     rw [mem_criticalCone_iff] at hd
-    simp [DF, F, hfd, hd, pj]
+    simp [DF, F, hfd, hd.2, pj]
   have hγ_feas : ∀ᶠ t : ℝ in 𝓝[>] (0 : ℝ), h (γ t) = 0 := by
     have htend : Tendsto line (𝓝 (0 : ℝ)) (𝓝 (prodFun xStar)) := by
       simpa [hline0] using hline_deriv.continuousAt.tendsto
@@ -533,7 +548,7 @@ theorem lc1_nlp_second_order_necessary_lagrangian {m : ℕ} {J g : E → ℝ}
       convert hSd.add (hg_lc1.1 xStar).hasFDerivAt using 1
       · ext y; simp [Lag, S]; ring
       · abel
-    rw [hLd.fderiv, hkkt.2]
+    rw [hLd.fderiv, hkkt.2.2.2.2]
   have hLag_dd_val : secondDirDeriv Lag xStar d d =
       secondDirDeriv S xStar d d + secondDirDeriv g xStar d d := by
     have h1 := hasSecondDirDeriv_of_contDiffAt_two hS_c2 d d
@@ -584,7 +599,7 @@ theorem lc1_nlp_second_order_necessary_lagrangian {m : ℕ} {J g : E → ℝ}
     exact div_nonneg (by linarith) (sq_nonneg t)
   exact ge_of_tendsto hLag_lim hnonneg
 
-/-- `Theorem 1`, Item 2 (`root.tex`, eq. `(23)`): when the constraint curvature term
+/-- `Theorem 1`, Item 2 (`root.tex`, eq. `(20)`): when the constraint curvature term
 `∑ j, γ*_j h_j''(x*)(d, d)` vanishes along `d ∈ C(x*)` (in particular for affine equality
 constraints), `D^2(J(x*) + g(x*); d, d) ≥ 0`. -/
 theorem lc1_nlp_second_order_necessary {m : ℕ} {J g : E → ℝ}
@@ -630,7 +645,7 @@ theorem lc1_nlp_second_order_necessary {m : ℕ} {J g : E → ℝ}
     have hfd : fderiv ℝ (fun y ↦ h y j) xStar = pj.comp (fderiv ℝ h xStar) :=
       (pj.hasFDerivAt.comp xStar hh_diff.hasFDerivAt).fderiv
     rw [mem_criticalCone_iff] at hd
-    simp [hfd, hd, pj]
+    simp [hfd, hd.2, pj]
   have h3_zero : (∑ j : Fin m, gammaStar j *
       (fderiv ℝ (fun z ↦ h z j) xStar d +
         (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ (fun z ↦ h z j)) xStar d d)) = 0 := by
@@ -645,7 +660,7 @@ theorem lc1_nlp_second_order_necessary {m : ℕ} {J g : E → ℝ}
   rw [hobj.secondDirDeriv_eq]
   linarith
 
-/-- Specialization of `Theorem 1`, Item 2 (`root.tex`, eq. `(23)`) to affine equality constraints
+/-- Specialization of `Theorem 1`, Item 2 (`root.tex`, eq. `(20)`) to affine equality constraints
 `h(x) = A x + b`. -/
 theorem lc1_nlp_second_order_necessary_of_affine {m : ℕ} {J g : E → ℝ}
     (A : E →L[ℝ] EuclideanSpace ℝ (Fin m)) (b : EuclideanSpace ℝ (Fin m))
@@ -690,12 +705,13 @@ theorem lc1_unconstrained_second_order_necessary {J g : E → ℝ} {xStar : E}
   have hminOn : IsLocalMinOn (fun y ↦ J y + g y) {y | h0 y = 0} xStar :=
     hmin.isLocalMinOn {y | h0 y = 0}
   have hkkt : IsLC1NLPKKT J g h0 xStar 0 := by
-    refine ⟨rfl, ?_⟩
+    refine ⟨rfl, hJ.differentiableAt (by norm_num), hg_lc1.1 xStar, fun j ↦ j.elim0, ?_⟩
     simp only [Finset.univ_eq_empty, Finset.sum_empty, add_zero]
     exact IsLocalMin.hasFDerivAt_eq_zero hmin
       ((hJ.differentiableAt (by norm_num)).hasFDerivAt.add (hg_lc1.1 xStar).hasFDerivAt)
   exact lc1_nlp_second_order_necessary hminOn hkkt hJ hg_lc1 (fun j ↦ j.elim0)
-    (linearIndependent_empty_type) (by ext j; exact j.elim0) hg_d2 (by simp)
+    (linearIndependent_empty_type) ⟨differentiableAt_const _, by ext j; exact j.elim0⟩
+    hg_d2 (by simp)
 
 end Theorem1
 

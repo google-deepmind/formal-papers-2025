@@ -49,3 +49,7 @@ This formalization covers every formalizable definition, lemma, theorem, and pol
 | `Papers.arxiv_2502_00138.SlickSemantics` | Sections 3.1, 4.4–4.6 | `Atom.subst`, `Cond.Holds`, `Rule.Applicable`, `wfsEval`, `egPolicy1`–`egPolicy5`, `cyclicNegPolicy`, `wfsEval_infiniteChainPolicy` |
 | `Papers.arxiv_2502_00138.Runtime` | Section 5 | `runtimeEnumEffectsOf`, `runtimeDecPermitted`, `reconfigs_grow`, `reachable_implies_accurate`, `updates_grow`, `exists_literalUpdateStep_unstated_foreign_message`, `enact_pre_sourced_of_accurate_view` |
 | `Papers.arxiv_2502_00138.CaseStudy` | Sections 3 & 6 | `egBobAction`, `consortium1Policy`, Scenarios 1, 2, 5, emergency pause/resume, `brane_end_to_end_trace_nonvacuous` |
+
+## Related formalizations
+
+- **JustAct Rocq Specification and Rust Implementation (Rocq formalization by Christopher A. Esterhuyse, Tim Muller, and L. Thomas van Binsbergen)** ([https://zenodo.org/records/21240014](https://zenodo.org/records/21240014)) — Authors' original Rocq specification accompanying arXiv:2502.00138 (LMCS 2026, doi:10.46298/lmcs-22(3:9)2026); this Lean 4 package is an independent AI-generated formalization from the paper.

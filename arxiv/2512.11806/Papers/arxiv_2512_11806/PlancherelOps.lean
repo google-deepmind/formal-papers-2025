@@ -31,8 +31,9 @@ identity, and factorization through `invLaplacianPowOp`.
 
 - `hnSplitEquiv`, `measurePreserving_hnSplitEquiv`, `hnSplitToEuclidCLE`:
   measure-preserving splitting `CRHeisenberg n ≃ₜ EuclidRn n × EuclidRn n × ℝ`.
-- `flipHn`, `starFlipHn`, `flipHn_haarConv`:
-  group-inversion involution and convolution conjugation on `CRHeisenberg n`.
+- `flipHn`, `starFlipHn`, `measurePreserving_inv_haarMeasure`, `flipHn_haarConv`:
+  group-inversion involution, inversion-invariance of Haar measure, and convolution conjugation
+  on `CRHeisenberg n`.
 - `integratedSchrodinger`, `integratedSchrodinger_apply`, `adjoint_integratedSchrodinger`,
   `integratedSchrodinger_haarConv`, `integratedSchrodinger_transposePDO_apply`,
   `integratedSchrodinger_pdoT_pow`, `integratedSchrodinger_eq_comp_invLaplacianPowOp`:
@@ -457,7 +458,8 @@ theorem integratedSchrodinger_apply {n : ℕ} (lam : ℝ) {f : CRHeisenberg n �
   exact (measurePreserving_inv_haarMeasure n).integral_comp' (f := e)
     (fun g : CRHeisenberg n ↦ f g • schrodingerRep n lam g v)
 
-theorem opNorm_integratedSchrodinger_le {n : ℕ} (lam : ℝ) (f : CRHeisenberg n → ℂ) :
+theorem opNorm_integratedSchrodinger_le {n : ℕ} (lam : ℝ) {f : CRHeisenberg n → ℂ}
+    (_hf : Integrable f (HomogeneousGroup.haarMeasure (CRHeisenberg n))) :
     ‖integratedSchrodinger n lam f‖ ≤
       ∫ g : CRHeisenberg n, ‖f g‖ ∂HomogeneousGroup.haarMeasure (CRHeisenberg n) := by
   rw [integratedSchrodinger_def_aux]

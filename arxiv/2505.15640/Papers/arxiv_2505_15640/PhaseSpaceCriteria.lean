@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Analysis.Matrix.CompanionLyapunov
+public import Papers.arxiv_2505_15640.Prerequisites.Analysis.Matrix.CompanionLyapunov
 public import PaperLib.Analysis.Matrix.HurwitzLyapunov
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 

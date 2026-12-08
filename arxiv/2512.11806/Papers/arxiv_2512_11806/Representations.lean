@@ -14,6 +14,7 @@ public import Papers.arxiv_2512_11806.Distributions
 public import Papers.arxiv_2512_11806.RepresentationsBargmann
 public import PaperLib.Analysis.Distribution.SchwartzSpace.Nuclear
 public import PaperLib.Analysis.OperatorIdeal.NuclearTraceClass
+public import PaperLib.Analysis.SeipSamplingInterpolation.BargmannFock
 public import Mathlib.Basic.Real.Sign
 public import TauCeti.Analysis.SpecialFunctions.Hermite.Function.Pi.Basis
 
@@ -1420,7 +1421,7 @@ theorem invLaplacianPowOp_hermitePiBasis (n : ℕ) [NeZero n] (s : ℝ) {N' : �
     Real.mul_self_sqrt (by positivity : 0 ≤ ((8 * (∑ j : Fin n, a j) + 4 * n : ℕ) : ℝ) ^ N')]
 
 /-- For `n < N'`, `invLaplacianPowOp n s N'` belongs to the trace-class ideal (`L211–213`). -/
-theorem invLaplacianPowOp_mem_traceClass (n : ℕ) [NeZero n] (s : ℝ) (N' : ℕ) :
+theorem invLaplacianPowOp_mem_traceClass (n : ℕ) [NeZero n] (s : ℝ) (N' : ℕ) (_hn : n < N') :
     invLaplacianPowOp n s N' ∈
       ((TauCeti.OperatorIdealFamily.traceClass ℂ).operatorGauge
         (SchrodingerHilbert n) (SchrodingerHilbert n)).finiteSubmodule :=

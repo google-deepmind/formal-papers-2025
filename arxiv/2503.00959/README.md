@@ -60,3 +60,7 @@ lake exe axioms --module 'Papers.arxiv_2503_00959'
 - **Disclaimer of Warranties**: The original work and this adapted formalization are provided as-is without warranties of any kind (see Section 5, Disclaimer of Warranties and Limitation of Liability, of the CC BY 4.0 Legal Code).
 - **Modification / Adaptation Notice**: This Lean 4 formalization (`Papers/arxiv_2503_00959.lean`, `Papers/arxiv_2503_00959/*.lean`, and `Papers/arxiv_2503_00959/README.md`) is an AI-generated mathematical formalization adapted from the source article cited above.
 - **Non-Endorsement Notice**: Adaptation and release under CC BY 4.0 does not imply that the original authors, licensors, or *Annals of Formalized Mathematics* endorse this formalization or its maintainers.
+
+## Related formalizations
+
+- **Original Lean/Isabelle/AFP formalization (David Loeffler, Michael Stoll)** — Original Lean/Isabelle/AFP formalization described in arXiv:2503.00959; this Lean 4 package is an independent AI-generated formalization from the paper.

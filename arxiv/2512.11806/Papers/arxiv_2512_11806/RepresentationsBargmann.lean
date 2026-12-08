@@ -10,11 +10,13 @@ module
    authors is implied. See README.md.
 -/
 
-public import Papers.arxiv_2512_11806.VectorFields
+public import Mathlib.Analysis.InnerProductSpace.Reproducing
 public import PaperLib.Analysis.HomogeneousGroup.RocklandSpectral
-public import PaperLib.Analysis.SeipSamplingInterpolation.BargmannFock
+public import PaperLib.Geometry.SubRiemannian.CayleyHeisenberg.Basic
 
 import Mathlib.MeasureTheory.Integral.Prod
+import PaperLib.Analysis.SeipSamplingInterpolation.BargmannFock
+import Papers.arxiv_2512_11806.VectorFields
 import TauCeti.Analysis.Complex.HolomorphicFunctions.Lp.Estimates
 import TauCeti.Analysis.Complex.UniformLimit
 import TauCeti.MeasureTheory.Measure.Haar.InnerProductSpace

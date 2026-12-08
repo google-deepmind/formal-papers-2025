@@ -113,3 +113,7 @@ mathematical context:
 4. `final.tex:331`: formula $F_5$ carries an unmatched closing parenthesis.
 5. `final.tex:346`: the count of formula–logic pairs in the modal cube is printed as $3^2 \times 10$
    rather than $2^3 \times 10 = 80$.
+
+## Related formalizations
+
+- **Original Rocq/Coq/Isabelle/AFP formalization (Christoph Benzmüller)** — Original Rocq/Coq/Isabelle/AFP formalization described in arXiv:2502.19311; this Lean 4 package is an independent AI-generated formalization from the paper.

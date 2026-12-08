@@ -14,7 +14,7 @@ module
 public import PaperLib.Combinatorics.Domination.Product
 public import PaperLib.Combinatorics.ExtremalGraphTheory.HamiltonianExtremal
 public import PaperLib.Combinatorics.FailedZeroForcing.Products
-public import PaperLib.Combinatorics.SimpleGraph.FairTolerantColoring
+public import Papers.arxiv_2511_14871.Prerequisites.Combinatorics.SimpleGraph.FairTolerantColoring
 public import PaperLib.Combinatorics.WeightedSpectrum.Graphs
 public import Mathlib.Combinatorics.SimpleGraph.Sum
 

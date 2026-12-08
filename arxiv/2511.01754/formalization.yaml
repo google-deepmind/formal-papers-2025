@@ -33,6 +33,10 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/leanprover/cslib"
     relationship: "builds-on"
+  - id: "prior-mechanization-arxiv-2511.01754-agda"
+    name: "Companion Agda formalization (Arnold Beckmann, Anton Setzer)"
+    relationship: "independent"
+    note: "Authors' companion Agda formalization described in arXiv:2511.01754 (no separate public repository URL); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:
@@ -42,9 +46,9 @@ automation:
 
 status:
   axioms:
-    - propext
-    - Classical.choice
-    - Quot.sound
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
   sorry_count: 0
   sorry_in_definitions: 0
 

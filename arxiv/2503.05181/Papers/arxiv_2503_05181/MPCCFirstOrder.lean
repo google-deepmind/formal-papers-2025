@@ -27,11 +27,11 @@ Constraints: Convergence Analysis"* (`arXiv:2503.05181`), proved under standard 
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.05181».mpcc_localMin_isStronglyStationary_of_mpccLICQ`.
+- `Papers.arxiv_2503_05181.mpcc_localMin_isStronglyStationary_of_mpccLICQ`.
 
 ## Source correspondence
 
-- `root.tex`, Proposition 1 (`Theorem 11.1` in Biegler 2010):
+- `root.tex`, Proposition 1 (`Theorem 11.1` in Biegler 2010, `root.tex:171-173`):
   `mpcc_localMin_isStronglyStationary_of_mpccLICQ`.
 -/
 
@@ -471,7 +471,8 @@ theorem mpcc_localMin_isStronglyStationary_of_mpccLICQ {nx nLam nh : ℕ}
     tightenedEtaNLP_exists_multipliers hfeas hmin hJ hh hlicq
   obtain ⟨_, hv_eq, _⟩ :=
     hlicq.unique_multipliers hfeas hstat₁ hw₁ hv₁ hstat₂ hw₂ hv₂
-  refine ⟨hfeas, u₁, v₁, w₁, hstat₁, hw₁, hv₁, fun i hi ↦ ?_⟩
+  refine ⟨hfeas, hJ, fun j ↦ (hh j).differentiableAt one_ne_zero, u₁, v₁, w₁, hstat₁, hw₁, hv₁,
+    fun i hi ↦ ?_⟩
   exact ⟨hv_eq ▸ hv_bi i hi, hw_bi i hi⟩
 
 end MPCCNecessity

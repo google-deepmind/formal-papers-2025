@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -37,6 +38,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/CoreyThuro/RB-TT"
+    name: "CoreyThuro/RB-TT (Lean 4 formalization by Mirco A. Mannucci and Corey Thuro)"
+    relationship: "independent"
+    url: "https://github.com/CoreyThuro/RB-TT"
+    note: "Authors' original Lean 4 mechanization (STLC resource-bounded core, scaffolds, and examples) accompanying arXiv:2512.06952 (2025); this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

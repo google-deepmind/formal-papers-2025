@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -33,6 +34,11 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://borisalexeev.com/papers/Erdos707.lean"
+    name: "Erdos707.lean (Lean 4 formalization by Boris Alexeev and Dustin G. Mixon)"
+    relationship: "independent"
+    url: "https://borisalexeev.com/papers/Erdos707.lean"
+    note: "Authors' original ChatGPT-assisted Lean 4 formalization accompanying arXiv:2510.19804 (PNAS 123(21) e2531760123, 2026), also distributed as arXiv v2 ancillary files (https://arxiv.org/src/2510.19804v2/anc/Erdos707.lean) and in https://github.com/plby/lean-proofs/blob/main/src/v4.24.0/ErdosProblems/Erdos707.lean; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

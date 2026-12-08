@@ -14,8 +14,8 @@ Disclaimer: Provided "as is" without warranty of any kind (CC BY 4.0 §5).
 No endorsement by the original authors is implied.
 -/
 
-public import PaperLib.Logic.QuantumAlgebra.LAlgebraIdeal
-public import PaperLib.Logic.QuantumAlgebra.LAlgebraSemidirect
+public import Papers.arxiv_2512_08579.Prerequisites.Logic.QuantumAlgebra.LAlgebraIdeal
+public import Papers.arxiv_2512_08579.Prerequisites.Logic.QuantumAlgebra.LAlgebraSemidirect
 public import Mathlib.Data.List.TFAE
 public import Mathlib.SetTheory.Cardinal.Finite
 

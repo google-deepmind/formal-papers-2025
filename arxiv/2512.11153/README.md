@@ -30,7 +30,7 @@ Theorem 2.1 (formalized as `Papers.arxiv_2512_11153.exists_seq_regular_isFairTol
 
 ### Canonical Upstream Carriers
 
-- `PaperLib.Combinatorics.SimpleGraph.FairTolerantColoring`: `SimpleGraph.neighborInterCard`, `SimpleGraph.IsFairTolerantColoringWith`, `SimpleGraph.IsFairTolerantColoring`, `SimpleGraph.IsFairTolerantColorable`, `SimpleGraph.fatChromaticNumber`.
+- `Papers.arxiv_2512_11153.Prerequisites.Combinatorics.SimpleGraph.FairTolerantColoring`: `SimpleGraph.neighborInterCard`, `SimpleGraph.IsFairTolerantColoringWith`, `SimpleGraph.IsFairTolerantColoring`, `SimpleGraph.IsFairTolerantColorable`, `SimpleGraph.fatChromaticNumber`.
 - `PaperLib.Combinatorics.SimpleGraph.HomomorphicEquivalence`: `SimpleGraph.HomEquiv`, `SimpleGraph.cliqueNum_boxProd`, `SimpleGraph.cliqueNum_uniformDisjointCliques`.
 - `PaperLib.Combinatorics.SimpleGraph.DisjointCliques`: `SimpleGraph.uniformDisjointCliques`.
 - `Mathlib`: `SimpleGraph.completeEquipartiteGraph`, `SimpleGraph.boxProd`.

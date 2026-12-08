@@ -67,10 +67,10 @@ Every item below cites the exact compiled location in `Invariant_DOP_Hn.tex` (`a
 ### 6. Literal Schrödinger representation formula `L167` fails homomorphism law (`Invariant_DOP_Hn.tex:167`, `arXiv:2512.11806`)
 
 - **Source statement (`L167`)**:
-  $$[\pi_\lambda(x, y, t)\phi](u) = e^{i\lambda(t + (u + x/2) y)} \phi(u + x).$$
+  $$\bigl(\pi_\lambda(x, y, t)\phi\bigr)(u) = e^{i\lambda(t + (u + x/2) y)} \phi(u + x).$$
 - **Note**: For the group law $(z, t)(z', t') = (z + z', t + t' + 2\operatorname{Im}\langle z', z\rangle)$ (`L76`, corresponding to $[Y_j, X_k] = 4 \delta_{jk} T$ at `L84`), the exponent's spatial scaling and cross-term factor do not satisfy $\pi_\lambda(p q) = \pi_\lambda(p)\pi_\lambda(q)$ on `CRHeisenberg n`.
 - **Counterexample and formalization**: `Papers.arxiv_2512_11806.erratum_L167_pi_not_hom` (`Papers/arxiv_2512_11806/Counterexample.lean:112`).
-- **Sharp corrected representation**: `Papers.arxiv_2512_11806.schrodingerRep` (`Papers/arxiv_2512_11806/Representations.lean`), with $[\pi_\lambda(x,y,t)\phi](u) = \exp(i(\lambda t - 2\operatorname{sgn}(\lambda)\sqrt{|\lambda|}\langle u, y\rangle - 2\lambda\langle x, y\rangle))\phi(u + 2\sqrt{|\lambda|} x)$, which is proved to be a strongly continuous unitary representation (`isStronglyContinuousUnitary_schrodingerRep`) with infinitesimal generators $\pi_\lambda(X_j) = 2\sqrt{|\lambda|}\partial_{u_j}$, $\pi_\lambda(Y_j) = -2i\operatorname{sgn}(\lambda)\sqrt{|\lambda|} u_j$, $\pi_\lambda(T) = i\lambda$.
+- **Sharp corrected representation**: `Papers.arxiv_2512_11806.schrodingerRep` (`Papers/arxiv_2512_11806/Representations.lean`), with $\bigl(\pi_\lambda(x,y,t)\phi\bigr)(u) = \exp(i(\lambda t - 2\operatorname{sgn}(\lambda)\sqrt{|\lambda|}\langle u, y\rangle - 2\lambda\langle x, y\rangle))\phi(u + 2\sqrt{|\lambda|} x)$, which is proved to be a strongly continuous unitary representation (`isStronglyContinuousUnitary_schrodingerRep`) with infinitesimal generators $\pi_\lambda(X_j) = 2\sqrt{|\lambda|}\partial_{u_j}$, $\pi_\lambda(Y_j) = -2i\operatorname{sgn}(\lambda)\sqrt{|\lambda|} u_j$, $\pi_\lambda(T) = i\lambda$.
 
 ### 7. Literal infinitesimal operators `(3.7)` fail `[Y_j, X_k] = 4 \delta_{jk} T` (`Invariant_DOP_Hn.tex:185–186`, `arXiv:2512.11806`)
 
@@ -157,7 +157,6 @@ Relative to the prose of `Invariant_DOP_Hn.tex`:
 
 | Module | Role |
 |---|---|
-| `Papers/arxiv_2512_11806.lean` | Root entry module re-exporting all 16 submodules |
 | `Papers/arxiv_2512_11806/VectorFields.lean` | Euclidean coordinates, `IsSmoothHn`, left-invariant vector fields $X_j, Y_j, T, Z_j, \bar Z_j$, Lie brackets |
 | `Papers/arxiv_2512_11806/PDOAlgebra.lean` | `PDOExpr`, `LeftInvariantPDO`, `subLaplacian`, `heisenbergLaplacian`, `lewyFactorP`, `IsHomogeneous` |
 | `Papers/arxiv_2512_11806/Distributions.lean` | `testPDOExpr`, `transposePDO`, `formalAdjointPDO`, `distribEval`, `ofHnFun`, `IsLocallySolvableAt` |

@@ -12,7 +12,7 @@ module
 -/
 
 public import Papers.arxiv_2512_04215.Defs
-public import PaperLib.Algebra.YangBaxter.DualWeakBrace
+public import Papers.arxiv_2512_04215.Prerequisites.Algebra.YangBaxter.DualWeakBrace
 public import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.Group
 

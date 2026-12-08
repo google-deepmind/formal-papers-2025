@@ -10,7 +10,7 @@ module
    authors is implied. See README.md.
 -/
 
-public import PaperLib.Logic.QuantumAlgebra.LAlgebra
+public import Papers.arxiv_2512_08579.Prerequisites.Logic.QuantumAlgebra.LAlgebra
 public import Mathlib.Algebra.Field.Rat
 public import Mathlib.Algebra.Order.Ring.Rat
 import Mathlib.Tactic.NormNum

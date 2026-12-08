@@ -1,4 +1,5 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
 version: "v0.4"
 
 project:
@@ -35,6 +36,11 @@ classification:
 related_formalizations:
   - id: "https://github.com/leanprover-community/mathlib4"
     relationship: "builds-on"
+  - id: "https://github.com/acl2/acl2"
+    name: "Companion ACL2 formalization (Grant Jurgensen)"
+    relationship: "independent"
+    url: "https://github.com/acl2/acl2"
+    note: "Original ACL2 formalization referenced in arXiv:2507.19008; this Lean 4 package is an independent AI-generated formalization from the paper."
 
 automation:
   methods:

@@ -25,25 +25,31 @@ Convergence Analysis"* (`arXiv:2503.05181`), proved under standard Lean axioms:
 - `limitPoint_isFeasible` (`Lemma 1`, Section IV.A): feasibility of limit points `z̄` of
   stationary points `{z^k}` of `P_{gap}(μ^k)` as `μ^k → +∞`.
 - `gapMultLam`, `gapMultEta`, `limitPoint_clarke_multipliers`, `limitPoint_isClarkeStationary`
-  (`Theorem 2`, Section IV.B): boundedness of the induced multiplier sequence `(u^k, v^k, w^k)`
-  and Clarke stationarity of `z̄` under `MPCC-LICQ`.
-- `limitPoint_isStronglyStationary` (`Theorem 3`, Section IV.C): strong stationarity of `z̄`
-  under `MPCC-LICQ`, `ULSC`, and the second-order necessary condition of `P_{gap}(μ^k)`.
+  (`Theorem 2`, Section IV.B): boundedness of the induced multiplier sequence
+  `(u^{φ(m)}, v^{φ(m)}, w^{φ(m)})` along the convergent subsequence `φ` and Clarke stationarity
+  of `z̄` under `MPCC-LICQ`.
+- `limitPoint_isStronglyStationary`, `limitPoint_isStronglyStationary_lagrangian`, and
+  `limitPoint_isStronglyStationary_of_localMin` (`Theorem 3`, Section IV.C): strong stationarity
+  of `z̄` under `MPCC-LICQ`, `ULSC`, and the second-order condition (or local optimality) of
+  `P_{gap}(μ^k)`.
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.05181».limitPoint_isFeasible`
-- `Papers.«arxiv-2503.05181».limitPoint_clarke_multipliers`
-- `Papers.«arxiv-2503.05181».limitPoint_isClarkeStationary`
-- `Papers.«arxiv-2503.05181».limitPoint_isStronglyStationary`
+- `Papers.arxiv_2503_05181.limitPoint_isFeasible`
+- `Papers.arxiv_2503_05181.limitPoint_clarke_multipliers`
+- `Papers.arxiv_2503_05181.limitPoint_isClarkeStationary`
+- `Papers.arxiv_2503_05181.limitPoint_isStronglyStationary`
+- `Papers.arxiv_2503_05181.limitPoint_isStronglyStationary_lagrangian`
+- `Papers.arxiv_2503_05181.limitPoint_isStronglyStationary_of_localMin`
 
 ## Source correspondence
 
-- `root.tex`, Lemma 1 (`lemma: feasibility of limit point`): `limitPoint_isFeasible`.
-- `root.tex`, Theorem 2 (`theorem: Clarke stationarity of limit point`):
+- `root.tex`, Lemma 1 (`root.tex:392-397`, eq. `(21)`): `limitPoint_isFeasible`.
+- `root.tex`, Theorem 2 (`root.tex:414-566`, eqs. `(22)`–`(37)`):
   `gapMultLam`, `gapMultEta`, `limitPoint_clarke_multipliers`, `limitPoint_isClarkeStationary`.
-- `root.tex`, Theorem 3 (`theorem: strong stationarity of limit point`):
-  `limitPoint_isStronglyStationary`.
+- `root.tex`, Theorem 3 (`root.tex:572-693`, eqs. `(38)`–`(43)`):
+  `limitPoint_isStronglyStationary`, `limitPoint_isStronglyStationary_lagrangian`,
+  `limitPoint_isStronglyStationary_of_localMin`.
 -/
 
 public section
@@ -57,7 +63,7 @@ namespace Papers.arxiv_2503_05181
 
 section FeasibilityLimit
 
-/-- **Feasibility of limit points** (`Lemma 1`, `root.tex`, eqs. `(29)`–`(30)`):
+/-- **Feasibility of limit points** (`Lemma 1`, `root.tex:392-397`, eq. `(21)`):
 if `0 < a < b`, `μ^k → +∞`, `z^k` satisfies `h(z^k) = 0` and the boundedness assumption
 `|J(z^k) + μ^k φ^{ab}(z^k)| ≤ M`, and `zBar` is a limit point of `{z^k}` at which `J` and `h`
 are continuous, then `zBar` is feasible for `P`. -/
@@ -111,12 +117,12 @@ end FeasibilityLimit
 
 section ClarkeLimit
 
-/-- Induced `λ`-multiplier `v^k_i = -μ^k ∂_{λ_i} δ^{ab}(λ^k_i, η^k_i)` (`root.tex`, eq. `(37)`). -/
+/-- Induced `λ`-multiplier `v^k_i = -μ^k ∂_{λ_i} δ^{ab}(λ^k_i, η^k_i)` (`root.tex`, eq. `(29)`). -/
 noncomputable def gapMultLam {nx nLam : ℕ} (a b μ : ℝ) (z : MPCCPoint nx nLam) :
     EuclideanSpace ℝ (Fin nLam) :=
   WithLp.toLp 2 fun i : Fin nLam ↦ -μ * scalarDGapGradLam a b (z.2.1 i) (z.2.2 i)
 
-/-- Induced `η`-multiplier `w^k_i = -μ^k ∂_{η_i} δ^{ab}(λ^k_i, η^k_i)` (`root.tex`, eq. `(37)`). -/
+/-- Induced `η`-multiplier `w^k_i = -μ^k ∂_{η_i} δ^{ab}(λ^k_i, η^k_i)` (`root.tex`, eq. `(29)`). -/
 noncomputable def gapMultEta {nx nLam : ℕ} (a b μ : ℝ) (z : MPCCPoint nx nLam) :
     EuclideanSpace ℝ (Fin nLam) :=
   WithLp.toLp 2 fun i : Fin nLam ↦ -μ * scalarDGapGradEta a b (z.2.1 i) (z.2.2 i)
@@ -383,10 +389,12 @@ private lemma tendsto_finset_sum_of_add {ι V : Type*} [AddCommMonoid V] [Topolo
     exact (hf a (Finset.mem_insert_self a s)).add
       (ih fun i hi ↦ hf i (Finset.mem_insert_of_mem hi))
 
-/-- **Convergent subsequence of multipliers and Clarke stationarity** (`Theorem 2`, `root.tex`,
-eqs. `(31)`–`(39)`): under `MPCC-LICQ` at `zBar` and the assumptions of `Lemma 1`, the induced
-multiplier sequence `(u^{φ(m)}, v^{φ(m)}, w^{φ(m)})` admits a convergent subsequence `(uBar, vBar,
-wBar)` that satisfies the Clarke stationarity conditions at `zBar`. -/
+/-- **Boundedness and subsequential convergence of multipliers to Clarke stationarity**
+(`Theorem 2`, `root.tex`, eqs. `(22)`–`(37)`): under `MPCC-LICQ` at `zBar` and the assumptions of
+`Lemma 1`, there exist per-iterate KKT multipliers `u^k` for `P_{gap}(μ^k)` such that the induced
+multiplier sequence `(u^{φ(m)}, v^{φ(m)}, w^{φ(m)})` along the convergent subsequence `φ` is
+bounded and admits a convergent subsequence `(uBar, vBar, wBar)` satisfying the Clarke stationarity
+conditions at `zBar`. -/
 theorem limitPoint_clarke_multipliers {nx nLam nh : ℕ} {P : MPCCProblem nx nLam nh}
     {a b : ℝ} (ha : 0 < a) (hab : a < b)
     {μ : ℕ → ℝ} (hμ_pos : ∀ k, 0 < μ k) (hμ_tend : Tendsto μ atTop atTop)
@@ -399,6 +407,10 @@ theorem limitPoint_clarke_multipliers {nx nLam nh : ℕ} {P : MPCCProblem nx nLa
     (hlicq : P.HasMPCCLICQ zBar) :
     ∃ (u : ℕ → EuclideanSpace ℝ (Fin nh)) (ψ : ℕ → ℕ)
       (uBar : EuclideanSpace ℝ (Fin nh)) (vBar wBar : EuclideanSpace ℝ (Fin nLam)),
+      (∀ k : ℕ, IsLC1NLPKKT P.J (fun y : MPCCPoint nx nLam ↦ μ k * dGap a b y.2.1 y.2.2)
+        P.h (z k) (u k)) ∧
+      Bornology.IsBounded (Set.range fun m : ℕ ↦
+        (u (φ m), gapMultLam a b (μ (φ m)) (z (φ m)), gapMultEta a b (μ (φ m)) (z (φ m)))) ∧
       StrictMono ψ ∧
       Tendsto (fun m ↦ u (φ (ψ m))) atTop (𝓝 uBar) ∧
       Tendsto (fun m ↦ gapMultLam a b (μ (φ (ψ m))) (z (φ (ψ m)))) atTop (𝓝 vBar) ∧
@@ -423,7 +435,18 @@ theorem limitPoint_clarke_multipliers {nx nLam nh : ℕ} {P : MPCCProblem nx nLa
     limitPoint_isFeasible ha hab hμ_pos hμ_tend
       (fun k ↦ ((P.isGapStationary_iff_fderiv a b (μ k) (z k)).mp (hstat k)).1)
       hbdd hφ hz_sub hJ.continuous.continuousAt hh_cont
-  choose u hu_eq using fun k ↦ ((P.isGapStationary_iff_fderiv a b (μ k) (z k)).mp (hstat k)).2
+  choose u hu_eq using fun k ↦ ((P.isGapStationary_iff_fderiv a b (μ k) (z k)).mp (hstat k)).2.2.2
+  have hu_kkt : ∀ k : ℕ, IsLC1NLPKKT P.J
+      (fun y : MPCCPoint nx nLam ↦ μ k * dGap a b y.2.1 y.2.2) P.h (z k) (u k) := fun k ↦ by
+    have hk := (P.isGapStationary_iff_fderiv a b (μ k) (z k)).mp (hstat k)
+    have hJ_d : DifferentiableAt ℝ P.J (z k) := (hJ.differentiable one_ne_zero) (z k)
+    have hpen_d : DifferentiableAt ℝ
+        (fun y : MPCCPoint nx nLam ↦ μ k * dGap a b y.2.1 y.2.2) (z k) :=
+      (((hasFDerivAt_dGap ha.ne' hb.ne' (z k).2).differentiableAt).comp (z k)
+        differentiableAt_snd).const_mul (μ k)
+    rw [isLC1NLPKKT_iff]
+    refine ⟨hk.1, hJ_d, hpen_d, hk.2.2.1, ?_⟩
+    simpa only [fderiv_fun_add hJ_d hpen_d] using hu_eq k
   have hweak_k : ∀ k : ℕ,
       fderiv ℝ P.J (z k) + (∑ j : Fin nh, u k j • fderiv ℝ (fun y ↦ P.h y j) (z k)) -
         (∑ i : Fin nLam, gapMultLam a b (μ k) (z k) i • projLamCoord i) -
@@ -474,36 +497,26 @@ theorem limitPoint_clarke_multipliers {nx nLam nh : ℕ} {P : MPCCProblem nx nLa
       have hterm_h : Tendsto
           (fun r ↦ ∑ j : Fin nh,
             ((‖seq (ψ₁ (χ r))‖)⁻¹ • u (idx r)) j • fderiv ℝ (fun y ↦ P.h y j) (z (idx r)))
-          atTop (𝓝 (∑ j : Fin nh, uHat j • fderiv ℝ (fun y ↦ P.h y j) zBar)) := by
-        refine tendsto_finset_sum_of_add Finset.univ fun j _ ↦ ?_
-        have hcj : Tendsto (fun r ↦ ((‖seq (ψ₁ (χ r))‖)⁻¹ • u (idx r)) j) atTop (𝓝 (uHat j)) :=
-          (EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp hu_tend
-        have hfdj : Tendsto (fun r ↦ fderiv ℝ (fun y ↦ P.h y j) (z (idx r))) atTop
-            (𝓝 (fderiv ℝ (fun y ↦ P.h y j) zBar)) :=
-          (((hh j).continuous_fderiv one_ne_zero).continuousAt.tendsto).comp hidx_sub
-        exact hcj.smul hfdj
+          atTop (𝓝 (∑ j : Fin nh, uHat j • fderiv ℝ (fun y ↦ P.h y j) zBar)) :=
+        tendsto_finset_sum_of_add Finset.univ fun j _ ↦
+          ((EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp hu_tend).smul
+            ((((hh j).continuous_fderiv one_ne_zero).continuousAt.tendsto).comp hidx_sub)
       have hterm_v : Tendsto
           (fun r ↦ ∑ i : Fin nLam,
             ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultLam a b (μ (idx r)) (z (idx r))) i •
               projLamCoord (nx := nx) i)
-          atTop (𝓝 (∑ i : Fin nLam, vHat i • projLamCoord i)) := by
-        refine tendsto_finset_sum_of_add Finset.univ fun i _ ↦ ?_
-        have hci : Tendsto
-            (fun r ↦ ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultLam a b (μ (idx r)) (z (idx r))) i)
-            atTop (𝓝 (vHat i)) :=
-          (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hv_tend
-        exact hci.smul tendsto_const_nhds
+          atTop (𝓝 (∑ i : Fin nLam, vHat i • projLamCoord i)) :=
+        tendsto_finset_sum_of_add Finset.univ fun i _ ↦
+          ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hv_tend).smul
+            tendsto_const_nhds
       have hterm_w : Tendsto
           (fun r ↦ ∑ i : Fin nLam,
             ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultEta a b (μ (idx r)) (z (idx r))) i •
               projEtaCoord (nx := nx) i)
-          atTop (𝓝 (∑ i : Fin nLam, wHat i • projEtaCoord i)) := by
-        refine tendsto_finset_sum_of_add Finset.univ fun i _ ↦ ?_
-        have hci : Tendsto
-            (fun r ↦ ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultEta a b (μ (idx r)) (z (idx r))) i)
-            atTop (𝓝 (wHat i)) :=
-          (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hw_tend
-        exact hci.smul tendsto_const_nhds
+          atTop (𝓝 (∑ i : Fin nLam, wHat i • projEtaCoord i)) :=
+        tendsto_finset_sum_of_add Finset.univ fun i _ ↦
+          ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hw_tend).smul
+            tendsto_const_nhds
       have htot := ((hJ_tend.add hterm_h).sub hterm_v).sub hterm_w
       rw [zero_add] at htot
       have hzero_seq : ∀ r : ℕ,
@@ -521,32 +534,26 @@ theorem limitPoint_clarke_multipliers {nx nLam nh : ℕ} {P : MPCCProblem nx nLa
         simp only [smul_zero, smul_add, smul_sub, Finset.smul_sum, smul_smul] at hscaled ⊢
         exact hscaled
       exact tendsto_nhds_unique htot (tendsto_const_nhds.congr fun r ↦ (hzero_seq r).symm)
-    have hwHat_zero : ∀ i ∈ activeLambda zBar, wHat i = 0 := by
-      intro i hi
-      have hci : Tendsto
-          (fun r ↦ ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultEta a b (μ (idx r)) (z (idx r))) i)
-          atTop (𝓝 (wHat i)) :=
-        (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hw_tend
+    have hwHat_zero : ∀ i ∈ activeLambda zBar, wHat i = 0 := fun i hi ↦ by
       have hev0 : ∀ᶠ r in atTop,
           ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultEta a b (μ (idx r)) (z (idx r))) i = 0 := by
         filter_upwards [(hψ₁.tendsto_atTop.comp hχ.tendsto_atTop).eventually (hw_ev i hi)] with r hr
         change ‖seq (ψ₁ (χ r))‖⁻¹ *
           (gapMultEta a b (μ (φ ((ψ₁ ∘ χ) r))) (z (φ ((ψ₁ ∘ χ) r)))).ofLp i = 0
         rw [hr, mul_zero]
-      exact tendsto_nhds_unique hci (tendsto_const_nhds.congr' (hev0.mono fun _ h ↦ h.symm))
-    have hvHat_zero : ∀ i ∈ activeEta zBar, vHat i = 0 := by
-      intro i hi
-      have hci : Tendsto
-          (fun r ↦ ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultLam a b (μ (idx r)) (z (idx r))) i)
-          atTop (𝓝 (vHat i)) :=
-        (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hv_tend
+      exact tendsto_nhds_unique
+        ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hw_tend)
+        (tendsto_const_nhds.congr' (hev0.mono fun _ h ↦ h.symm))
+    have hvHat_zero : ∀ i ∈ activeEta zBar, vHat i = 0 := fun i hi ↦ by
       have hev0 : ∀ᶠ r in atTop,
           ((‖seq (ψ₁ (χ r))‖)⁻¹ • gapMultLam a b (μ (idx r)) (z (idx r))) i = 0 := by
         filter_upwards [(hψ₁.tendsto_atTop.comp hχ.tendsto_atTop).eventually (hv_ev i hi)] with r hr
         change ‖seq (ψ₁ (χ r))‖⁻¹ *
           (gapMultLam a b (μ (φ ((ψ₁ ∘ χ) r))) (z (φ ((ψ₁ ∘ χ) r)))).ofLp i = 0
         rw [hr, mul_zero]
-      exact tendsto_nhds_unique hci (tendsto_const_nhds.congr' (hev0.mono fun _ h ↦ h.symm))
+      exact tendsto_nhds_unique
+        ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hv_tend)
+        (tendsto_const_nhds.congr' (hev0.mono fun _ h ↦ h.symm))
     obtain ⟨hu0, hv0, hw0⟩ := eq_zero_of_licq_limit hfeas hlicq hlim_stat hwHat_zero hvHat_zero
     rw [Metric.mem_sphere, dist_zero_right, hu0, hv0, hw0] at hunit_mem
     simp at hunit_mem
@@ -563,63 +570,50 @@ theorem limitPoint_clarke_multipliers {nx nLam nh : ℕ} {P : MPCCProblem nx nLa
     (continuous_snd.comp continuous_snd).continuousAt.tendsto.comp hlim
   have hz_sub2 : Tendsto (fun m ↦ z (φ (ψ m))) atTop (𝓝 zBar) :=
     hz_sub.comp hψ.tendsto_atTop
-  refine ⟨u, ψ, uBar, vBar, wBar, hψ, huBar_tend, hvBar_tend, hwBar_tend, hfeas, ?_, ?_, ?_, ?_⟩
+  refine ⟨u, ψ, uBar, vBar, wBar, hu_kkt, hseq_bdd, hψ, huBar_tend, hvBar_tend, hwBar_tend,
+    hfeas, ?_, ?_, ?_, ?_⟩
   · have hJ_fd := ((hJ.continuous_fderiv one_ne_zero).continuousAt.tendsto).comp hz_sub2
     have hh_fd : Tendsto
         (fun m ↦ ∑ j : Fin nh, u (φ (ψ m)) j • fderiv ℝ (fun y ↦ P.h y j) (z (φ (ψ m))))
-        atTop (𝓝 (∑ j : Fin nh, uBar j • fderiv ℝ (fun y ↦ P.h y j) zBar)) := by
-      refine tendsto_finset_sum_of_add Finset.univ fun j _ ↦ ?_
-      have hcj := (EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp huBar_tend
-      have hfdj := (((hh j).continuous_fderiv one_ne_zero).continuousAt.tendsto).comp hz_sub2
-      exact hcj.smul hfdj
+        atTop (𝓝 (∑ j : Fin nh, uBar j • fderiv ℝ (fun y ↦ P.h y j) zBar)) :=
+      tendsto_finset_sum_of_add Finset.univ fun j _ ↦
+        ((EuclideanSpace.proj j).continuous.continuousAt.tendsto.comp huBar_tend).smul
+          ((((hh j).continuous_fderiv one_ne_zero).continuousAt.tendsto).comp hz_sub2)
     have hv_fd : Tendsto
         (fun m ↦ ∑ i : Fin nLam,
           gapMultLam a b (μ (φ (ψ m))) (z (φ (ψ m))) i • projLamCoord (nx := nx) i)
-        atTop (𝓝 (∑ i : Fin nLam, vBar i • projLamCoord i)) := by
-      refine tendsto_finset_sum_of_add Finset.univ fun i _ ↦
+        atTop (𝓝 (∑ i : Fin nLam, vBar i • projLamCoord i)) :=
+      tendsto_finset_sum_of_add Finset.univ fun i _ ↦
         ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend).smul
           tendsto_const_nhds
     have hw_fd : Tendsto
         (fun m ↦ ∑ i : Fin nLam,
           gapMultEta a b (μ (φ (ψ m))) (z (φ (ψ m))) i • projEtaCoord (nx := nx) i)
-        atTop (𝓝 (∑ i : Fin nLam, wBar i • projEtaCoord i)) := by
-      refine tendsto_finset_sum_of_add Finset.univ fun i _ ↦
+        atTop (𝓝 (∑ i : Fin nLam, wBar i • projEtaCoord i)) :=
+      tendsto_finset_sum_of_add Finset.univ fun i _ ↦
         ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend).smul
           tendsto_const_nhds
-    have htot := ((hJ_fd.add hh_fd).sub hv_fd).sub hw_fd
-    exact tendsto_nhds_unique htot (tendsto_const_nhds.congr fun m ↦ (hweak_k (φ (ψ m))).symm)
+    exact tendsto_nhds_unique (((hJ_fd.add hh_fd).sub hv_fd).sub hw_fd)
+      (tendsto_const_nhds.congr fun m ↦ (hweak_k (φ (ψ m))).symm)
   · intro i hi
-    have hci := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend
-    have hev0 := hψ.tendsto_atTop.eventually (hw_ev i hi)
-    exact tendsto_nhds_unique hci (tendsto_const_nhds.congr' (hev0.mono fun _ h ↦ h.symm))
+    exact tendsto_nhds_unique
+      ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend)
+      (tendsto_const_nhds.congr' ((hψ.tendsto_atTop.eventually (hw_ev i hi)).mono fun _ h ↦ h.symm))
   · intro i hi
-    have hci := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend
-    have hev0 := hψ.tendsto_atTop.eventually (hv_ev i hi)
-    exact tendsto_nhds_unique hci (tendsto_const_nhds.congr' (hev0.mono fun _ h ↦ h.symm))
+    exact tendsto_nhds_unique
+      ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend)
+      (tendsto_const_nhds.congr' ((hψ.tendsto_atTop.eventually (hv_ev i hi)).mono fun _ h ↦ h.symm))
   · intro i _
-    have hci_v := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend
-    have hci_w := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend
-    refine ge_of_tendsto' (hci_v.mul hci_w) fun m ↦ ?_
-    dsimp only [Function.comp_apply]
-    have hv_val : (EuclideanSpace.proj i) (gapMultLam a b (μ (φ (ψ m))) (z (φ (ψ m)))) =
-        -μ (φ (ψ m)) * scalarDGapGradLam a b
-          ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i) := rfl
-    have hw_val : (EuclideanSpace.proj i) (gapMultEta a b (μ (φ (ψ m))) (z (φ (ψ m)))) =
-        -μ (φ (ψ m)) * scalarDGapGradEta a b
-          ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i) := rfl
-    rw [hv_val, hw_val]
-    have hsq : 0 ≤ μ (φ (ψ m)) * μ (φ (ψ m)) := mul_self_nonneg _
+    refine ge_of_tendsto'
+      (((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend).mul
+        ((EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend)) fun m ↦ ?_
+    change 0 ≤ (-μ (φ (ψ m)) * scalarDGapGradLam a b ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i)) *
+      (-μ (φ (ψ m)) * scalarDGapGradEta a b ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i))
     have hprod := scalarDGapGradLam_mul_gradEta_nonneg ha hab
       (x := (z (φ (ψ m))).2.1 i) (y := (z (φ (ψ m))).2.2 i)
-    calc 0 ≤ (μ (φ (ψ m)) * μ (φ (ψ m))) *
-            (scalarDGapGradLam a b ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i) *
-              scalarDGapGradEta a b ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i)) :=
-          mul_nonneg hsq hprod
-      _ = (-μ (φ (ψ m)) * scalarDGapGradLam a b ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i)) *
-            (-μ (φ (ψ m)) * scalarDGapGradEta a b ((z (φ (ψ m))).2.1 i) ((z (φ (ψ m))).2.2 i)) := by
-          ring
+    nlinarith [mul_nonneg (mul_self_nonneg (μ (φ (ψ m)))) hprod]
 
-/-- **Clarke stationarity of limit points** (`Theorem 2`, `root.tex`, eqs. `(31)`–`(39)`):
+/-- **Clarke stationarity of limit points** (`Theorem 2`, `root.tex`, eqs. `(22)`–`(37)`):
 for `0 < a < b` and `μ^k → +∞`, any limit point `zBar` of stationary points `{z^k}` of
 `P_{gap}(μ^k)` satisfying the boundedness condition of `Lemma 1` and `MPCC-LICQ` at `zBar` is a
 Clarke stationary point of `P`. -/
@@ -634,9 +628,11 @@ theorem limitPoint_isClarkeStationary {nx nLam nh : ℕ} {P : MPCCProblem nx nLa
     (hh : ∀ j : Fin nh, ContDiff ℝ 1 (fun y ↦ P.h y j))
     (hlicq : P.HasMPCCLICQ zBar) :
     P.IsClarkeStationary zBar := by
-  obtain ⟨_, _, uBar, vBar, wBar, _, _, _, _, hfeas, hstat_bar, hw_bar, hv_bar, hbi_bar⟩ :=
+  obtain ⟨_, _, uBar, vBar, wBar, _, _, _, _, _, _, hfeas, hstat_bar, hw_bar, hv_bar, hbi_bar⟩ :=
     limitPoint_clarke_multipliers ha hab hμ_pos hμ_tend hstat hbdd hφ hz_sub hJ hh hlicq
-  exact ⟨hfeas, uBar, vBar, wBar, hstat_bar, hw_bar, hv_bar, hbi_bar⟩
+  exact ⟨hfeas, (hJ.differentiable one_ne_zero) zBar,
+    fun j ↦ ((hh j).differentiable one_ne_zero) zBar,
+    uBar, vBar, wBar, hstat_bar, hw_bar, hv_bar, hbi_bar⟩
 
 end ClarkeLimit
 
@@ -848,11 +844,236 @@ private lemma exists_uniform_rightInverse_of_mpccLICQ {nx nLam nh : ℕ}
       rfl
     exact congr_fun hsol (Sum.inr (Sum.inr i))
 
-/-- **Strong stationarity of limit points** (`Theorem 3`, `root.tex`, eqs. `(40)`–`(47)`):
-if `0 < a < b`, `μ^k → +∞`, `z^k` satisfies both first-order stationarity and the second-order
-necessary condition of `P_{gap}(μ^k)`, the boundedness condition of `Lemma 1` holds, and both
-`MPCC-LICQ` and `ULSC` hold at a limit point `zBar`, then `zBar` is a strongly stationary point
-of `P`. -/
+private noncomputable def projLamEta {nx nLam : ℕ} :
+    MPCCPoint nx nLam →L[ℝ] EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) :=
+  ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin nx))
+    (EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam))
+
+private lemma eventually_hessian_quad_bdd {nx nLam : ℕ} {f : MPCCPoint nx nLam → ℝ}
+    (hf : ContDiff ℝ 2 f) {zSeq : ℕ → MPCCPoint nx nLam} {zBar : MPCCPoint nx nLam}
+    (hz : Tendsto zSeq atTop (𝓝 zBar)) (C : ℝ) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ᶠ m in atTop, ∀ d : MPCCPoint nx nLam, ‖d‖ ≤ C →
+      |fderiv ℝ (fderiv ℝ f) (zSeq m) d d| ≤ M := by
+  let B := ‖fderiv ℝ (fderiv ℝ f) zBar‖ + 1
+  refine ⟨B * max C 0 ^ 2, mul_nonneg (by positivity) (sq_nonneg _), ?_⟩
+  have hcont : ContinuousAt (fderiv ℝ (fderiv ℝ f)) zBar :=
+    ((hf.fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero).continuousAt
+  have hbdd := ((hcont.tendsto.comp hz).norm).eventually (Iic_mem_nhds (by linarith : _ < B))
+  filter_upwards [hbdd] with m hm d hd
+  have hd_le : ‖d‖ ≤ max C 0 := hd.trans (le_max_left C 0)
+  calc |fderiv ℝ (fderiv ℝ f) (zSeq m) d d|
+      ≤ ‖fderiv ℝ (fderiv ℝ f) (zSeq m) d‖ * ‖d‖ := (fderiv ℝ (fderiv ℝ f) (zSeq m) d).le_opNorm d
+    _ ≤ (‖fderiv ℝ (fderiv ℝ f) (zSeq m)‖ * ‖d‖) * ‖d‖ :=
+        mul_le_mul_of_nonneg_right ((fderiv ℝ (fderiv ℝ f) (zSeq m)).le_opNorm d) (norm_nonneg d)
+    _ = ‖fderiv ℝ (fderiv ℝ f) (zSeq m)‖ * ‖d‖ ^ 2 := by ring
+    _ ≤ B * max C 0 ^ 2 :=
+        mul_le_mul hm (sq_le_sq' (by linarith [norm_nonneg d]) hd_le) (sq_nonneg _) (by positivity)
+
+private lemma strongLimit_contradiction_setup {nx nLam nh : ℕ} {P : MPCCProblem nx nLam nh}
+    {a b : ℝ} (ha : 0 < a) (hab : a < b)
+    {μ : ℕ → ℝ} (hμ_pos : ∀ k, 0 < μ k) (hμ_tend : Tendsto μ atTop atTop)
+    {z : ℕ → MPCCPoint nx nLam} (hstat : ∀ k, P.IsGapStationary a b (μ k) (z k))
+    (hbdd : ∃ M : ℝ, ∀ k, |P.J (z k) + μ k * dGap a b (z k).2.1 (z k).2.2| ≤ M)
+    {zBar : MPCCPoint nx nLam} {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    (hz_sub : Tendsto (z ∘ φ) atTop (𝓝 zBar))
+    (hJ : ContDiff ℝ 2 P.J)
+    (hh : ∀ j : Fin nh, ContDiff ℝ 1 (fun y ↦ P.h y j))
+    (hlicq : P.HasMPCCLICQ zBar)
+    (hulsc : P.HasULSC zBar)
+    (hnot_strong : ¬ P.IsStronglyStationary zBar) :
+    ∃ (ρ : ℕ → ℕ) (vBar wBar : EuclideanSpace ℝ (Fin nLam))
+      (J2 : Finset (Fin nLam)) (i₀ : Fin nLam) (C M_J : ℝ),
+      i₀ ∈ J2 ∧
+      Tendsto (fun m ↦ z (ρ m)) atTop (𝓝 zBar) ∧
+      Tendsto (fun m ↦ μ (ρ m)) atTop atTop ∧
+      Tendsto (fun m ↦ gapMultLam a b (μ (ρ m)) (z (ρ m))) atTop (𝓝 vBar) ∧
+      Tendsto (fun m ↦ gapMultEta a b (μ (ρ m)) (z (ρ m))) atTop (𝓝 wBar) ∧
+      0 ≤ M_J ∧
+      ∀ᶠ m in atTop, ∃ d : MPCCPoint nx nLam,
+        d ∈ criticalCone P.h (z (ρ m)) ∧
+        ‖d‖ ≤ C ∧
+        (∀ j : Fin nh, fderiv ℝ (fun y ↦ P.h y j) (z (ρ m)) d = 0) ∧
+        (∑ i : Fin nLam,
+          (secondDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
+              ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i) (d.2.1 i, d.2.2 i) -
+            firstDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
+              ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i)) =
+          (J2.card : ℝ) *
+            (-(a / 2) * (1 : ℝ) ^ 2 + (1 : ℝ) * (-1 : ℝ) - (1 / (2 * b)) * (-1 : ℝ) ^ 2)) ∧
+        |fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d| ≤ M_J := by
+  classical
+  have hb : 0 < b := lt_trans ha hab
+  obtain ⟨_, ψ, uBar, vBar, wBar, _, _, hψ, _, hvBar_tend, hwBar_tend,
+    hfeas, hstat_bar, hw_bar, hv_bar, hbi_bar⟩ :=
+    limitPoint_clarke_multipliers ha hab hμ_pos hμ_tend hstat hbdd hφ hz_sub
+      (hJ.of_le (by norm_num)) hh hlicq
+  rcases hulsc with ⟨_, _, _, uU, vU, wU, hstatU, hwU, hvU, hbiU⟩
+  obtain ⟨_, hv_eq, hw_eq⟩ :=
+    hlicq.unique_multipliers hfeas hstat_bar hw_bar hv_bar hstatU hwU hvU
+  have hbi_ne : ∀ i ∈ biactiveSet zBar, vBar i * wBar i ≠ 0 := by
+    intro i hi; rw [hv_eq, hw_eq]; exact hbiU i hi
+  have hex_neg : ∃ i₀ ∈ biactiveSet zBar, vBar i₀ < 0 ∧ wBar i₀ < 0 := by
+    by_contra hall
+    push Not at hall
+    apply hnot_strong
+    refine ⟨hfeas, (hJ.differentiable (by norm_num)) zBar,
+      fun j ↦ ((hh j).differentiable one_ne_zero) zBar,
+      uBar, vBar, wBar, hstat_bar, hw_bar, hv_bar, fun i hi ↦ ?_⟩
+    have hprod_nonneg : 0 ≤ vBar i * wBar i := hbi_bar i hi
+    have hprod_ne : vBar i * wBar i ≠ 0 := hbi_ne i hi
+    rcases lt_or_gt_of_ne (left_ne_zero_of_mul hprod_ne) with hv_neg | hv_pos
+    · have hw_nonneg : 0 ≤ wBar i := hall i hi hv_neg
+      exact absurd (le_antisymm (mul_nonpos_of_nonpos_of_nonneg hv_neg.le hw_nonneg) hprod_nonneg)
+        hprod_ne
+    · have hw_nonneg : 0 ≤ wBar i := by
+        by_contra hw_lt; push Not at hw_lt
+        linarith [mul_neg_of_pos_of_neg hv_pos hw_lt]
+      exact ⟨hv_pos.le, hw_nonneg⟩
+  obtain ⟨i₀, hi₀_bi, hv₀_neg, hw₀_neg⟩ := hex_neg
+  let J2 : Finset (Fin nLam) := (biactiveSet zBar).filter fun i ↦ vBar i < 0 ∧ wBar i < 0
+  let J4 : Finset (Fin nLam) := (biactiveSet zBar).filter fun i ↦ 0 < vBar i ∧ 0 < wBar i
+  have hi₀_J2 : i₀ ∈ J2 := Finset.mem_filter.mpr ⟨hi₀_bi, hv₀_neg, hw₀_neg⟩
+  have hbi_split : ∀ i ∈ biactiveSet zBar, i ∈ J2 ∨ i ∈ J4 := by
+    intro i hi
+    have hprod_pos : 0 < vBar i * wBar i := lt_of_le_of_ne (hbi_bar i hi) (hbi_ne i hi).symm
+    rcases pos_and_pos_or_neg_and_neg_of_mul_pos hprod_pos with ⟨hv, hw⟩ | ⟨hv, hw⟩
+    · exact Or.inr (Finset.mem_filter.mpr ⟨hi, hv, hw⟩)
+    · exact Or.inl (Finset.mem_filter.mpr ⟨hi, hv, hw⟩)
+  let ρ : ℕ → ℕ := fun m ↦ φ (ψ m)
+  have hz_ρ : Tendsto (fun m ↦ z (ρ m)) atTop (𝓝 zBar) := hz_sub.comp hψ.tendsto_atTop
+  have hμ_ρ : Tendsto (fun m ↦ μ (ρ m)) atTop atTop :=
+    hμ_tend.comp (hφ.comp hψ).tendsto_atTop
+  let IBar := Fin nh ⊕
+    ({i : Fin nLam // i ∈ activeLambda zBar ∪ biactiveSet zBar} ⊕
+      {i : Fin nLam // i ∈ activeEta zBar ∪ biactiveSet zBar})
+  let rhs : IBar → ℝ :=
+    Sum.elim (fun _ ↦ 0)
+      (Sum.elim (fun i ↦ if i.1 ∈ J2 then 1 else 0) (fun i ↦ if i.1 ∈ J2 then -1 else 0))
+  obtain ⟨C, hd_ev⟩ := exists_uniform_rightInverse_of_mpccLICQ hlicq hh hz_ρ rhs
+  have hJ2_reg : ∀ᶠ m in atTop, ∀ i ∈ J2,
+      (z (ρ m)).2.2 i < b * (z (ρ m)).2.1 i ∧ a * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i := by
+    rw [eventually_all_finset]; intro i hi
+    obtain ⟨_, hv_lt, hw_lt⟩ := Finset.mem_filter.mp hi
+    have hvi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend
+    have hwi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend
+    filter_upwards [hvi.eventually (Iio_mem_nhds hv_lt),
+      hwi.eventually (Iio_mem_nhds hw_lt)] with m hvm hwm
+    exact (neg_mul_scalarDGapGrad_lt_zero_iff ha hab (hμ_pos (ρ m))).mp ⟨hvm, hwm⟩
+  have hJ4_reg : ∀ᶠ m in atTop, ∀ i ∈ J4,
+      b * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i ∧ (z (ρ m)).2.2 i < a * (z (ρ m)).2.1 i := by
+    rw [eventually_all_finset]; intro i hi
+    obtain ⟨_, hv_gt, hw_gt⟩ := Finset.mem_filter.mp hi
+    have hvi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend
+    have hwi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend
+    filter_upwards [hvi.eventually (Ioi_mem_nhds hv_gt),
+      hwi.eventually (Ioi_mem_nhds hw_gt)] with m hvm hwm
+    exact (neg_mul_scalarDGapGrad_pos_iff ha hab (hμ_pos (ρ m))).mp ⟨hvm, hwm⟩
+  have hIL_reg : ∀ᶠ m in atTop, ∀ i ∈ activeLambda zBar,
+      b * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i ∧ a * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i := by
+    rw [eventually_all_finset]; intro i hi
+    obtain ⟨hlam0, heta_pos⟩ := (mem_activeLambda_iff zBar i).mp hi
+    have hlam_t : Tendsto (fun m ↦ (z (ρ m)).2.1 i) atTop (𝓝 0) := by
+      rw [← hlam0]; exact (projLamCoord i).continuous.continuousAt.tendsto.comp hz_ρ
+    have heta_t := (projEtaCoord i).continuous.continuousAt.tendsto.comp hz_ρ
+    have hb_t : Tendsto (fun m ↦ (z (ρ m)).2.2 i - b * (z (ρ m)).2.1 i) atTop (𝓝 (zBar.2.2 i)) := by
+      simpa using heta_t.sub (tendsto_const_nhds.mul hlam_t)
+    have ha_t : Tendsto (fun m ↦ (z (ρ m)).2.2 i - a * (z (ρ m)).2.1 i) atTop (𝓝 (zBar.2.2 i)) := by
+      simpa using heta_t.sub (tendsto_const_nhds.mul hlam_t)
+    filter_upwards [hb_t.eventually (Ioi_mem_nhds heta_pos),
+      ha_t.eventually (Ioi_mem_nhds heta_pos)] with m hbm ham
+    exact ⟨sub_pos.mp hbm, sub_pos.mp ham⟩
+  have hIE_reg : ∀ᶠ m in atTop, ∀ i ∈ activeEta zBar,
+      (z (ρ m)).2.2 i < b * (z (ρ m)).2.1 i ∧ (z (ρ m)).2.2 i < a * (z (ρ m)).2.1 i := by
+    rw [eventually_all_finset]; intro i hi
+    obtain ⟨hlam_pos, heta0⟩ := (mem_activeEta_iff zBar i).mp hi
+    have hlam_t := (projLamCoord i).continuous.continuousAt.tendsto.comp hz_ρ
+    have heta_t : Tendsto (fun m ↦ (z (ρ m)).2.2 i) atTop (𝓝 0) := by
+      rw [← heta0]; exact (projEtaCoord i).continuous.continuousAt.tendsto.comp hz_ρ
+    have hb_t : Tendsto (fun m ↦ b * (z (ρ m)).2.1 i - (z (ρ m)).2.2 i) atTop
+        (𝓝 (b * zBar.2.1 i)) := by
+      simpa using (tendsto_const_nhds.mul hlam_t).sub heta_t
+    have ha_t : Tendsto (fun m ↦ a * (z (ρ m)).2.1 i - (z (ρ m)).2.2 i) atTop
+        (𝓝 (a * zBar.2.1 i)) := by
+      simpa using (tendsto_const_nhds.mul hlam_t).sub heta_t
+    filter_upwards [hb_t.eventually (Ioi_mem_nhds (mul_pos hb hlam_pos)),
+      ha_t.eventually (Ioi_mem_nhds (mul_pos ha hlam_pos))] with m hbm ham
+    exact ⟨sub_pos.mp hbm, sub_pos.mp ham⟩
+  obtain ⟨M_J, hMJ_nonneg, hJ_quad_ev⟩ := eventually_hessian_quad_bdd hJ hz_ρ C
+  refine ⟨ρ, vBar, wBar, J2, i₀, C, M_J, hi₀_J2, hz_ρ, hμ_ρ, hvBar_tend, hwBar_tend,
+    hMJ_nonneg, ?_⟩
+  filter_upwards [hd_ev, hJ2_reg, hJ4_reg, hIL_reg, hIE_reg, hJ_quad_ev] with
+    m ⟨d, hd_norm, hd_h, hd_lam, hd_eta⟩ hJ2m hJ4m hILm hIEm hJm
+  refine ⟨d, ?_, hd_norm, fun j ↦ by simpa [rhs] using hd_h j, ?_, hJm d hd_norm⟩
+  · rw [mem_criticalCone_iff]
+    have hh_pi : DifferentiableAt ℝ (fun y ↦ (P.h y).ofLp) (z (ρ m)) :=
+      ((contDiff_pi.mpr fun k ↦ hh k).differentiable one_ne_zero) (z (ρ m))
+    have hh_diff : DifferentiableAt ℝ P.h (z (ρ m)) :=
+      ((WithLp.linearEquiv 2 ℝ (Fin nh → ℝ)).symm.toContinuousLinearMap.differentiableAt.comp
+        (z (ρ m)) hh_pi)
+    refine ⟨hh_diff, ?_⟩
+    ext j
+    let projEucl : EuclideanSpace ℝ (Fin nh) →L[ℝ] ℝ :=
+      (ContinuousLinearMap.proj (R := ℝ) j).comp
+        (WithLp.linearEquiv 2 ℝ (Fin nh → ℝ)).toContinuousLinearMap
+    have hcomp : HasFDerivAt (fun y ↦ (P.h y).ofLp j)
+        (projEucl.comp (fderiv ℝ P.h (z (ρ m)))) (z (ρ m)) :=
+      projEucl.hasFDerivAt.comp (z (ρ m)) hh_diff.hasFDerivAt
+    have hj := hd_h j
+    rw [hcomp.fderiv, ContinuousLinearMap.comp_apply] at hj
+    simpa [projEucl, rhs] using hj
+  · have hterm : ∀ i : Fin nLam,
+        (secondDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
+            ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i) (d.2.1 i, d.2.2 i) -
+          firstDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
+            ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i)) =
+        if i ∈ J2 then -(a / 2) * (1 : ℝ) ^ 2 + (1 : ℝ) * (-1 : ℝ) - (1 / (2 * b)) * (-1 : ℝ) ^ 2
+        else 0 := by
+      intro i
+      rcases hfeas.2.mem_active_or_biactive i with hiL | hiE | hiB
+      · have hi_notJ2 : i ∉ J2 := fun hm ↦ by
+          have hbi := (Finset.mem_filter.mp hm).1
+          linarith [((mem_activeLambda_iff zBar i).mp hiL).2,
+            ((mem_biactiveSet_iff zBar i).mp hbi).2]
+        have hd0 : d.2.1 i = 0 := by
+          simpa [rhs, hi_notJ2] using hd_lam ⟨i, Finset.mem_union_left _ hiL⟩
+        obtain ⟨hbm, ham⟩ := hILm i hiL
+        rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_gt ha.ne' hb.ne' hbm ham, hd0]
+        simp [hi_notJ2]
+      · have hi_notJ2 : i ∉ J2 := fun hm ↦ by
+          have hbi := (Finset.mem_filter.mp hm).1
+          linarith [((mem_activeEta_iff zBar i).mp hiE).1,
+            ((mem_biactiveSet_iff zBar i).mp hbi).1]
+        have hd0 : d.2.2 i = 0 := by
+          simpa [rhs, hi_notJ2] using hd_eta ⟨i, Finset.mem_union_left _ hiE⟩
+        obtain ⟨hbm, ham⟩ := hIEm i hiE
+        rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_lt ha.ne' hb.ne' hbm ham, hd0]
+        simp [hi_notJ2]
+      · rcases hbi_split i hiB with hi2 | hi4
+        · have hd1 : d.2.1 i = 1 := by
+            simpa [rhs, hi2] using hd_lam ⟨i, Finset.mem_union_right _ hiB⟩
+          have hd2 : d.2.2 i = -1 := by
+            simpa [rhs, hi2] using hd_eta ⟨i, Finset.mem_union_right _ hiB⟩
+          obtain ⟨hbm, ham⟩ := hJ2m i hi2
+          rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_gt ha.ne' hb.ne' hbm ham, hd1, hd2]
+          simp [hi2]
+        · have hi_notJ2 : i ∉ J2 := fun hm ↦ by
+            linarith [(Finset.mem_filter.mp hm).2.1, (Finset.mem_filter.mp hi4).2.1]
+          have hd1 : d.2.1 i = 0 := by
+            simpa [rhs, hi_notJ2] using hd_lam ⟨i, Finset.mem_union_right _ hiB⟩
+          have hd2 : d.2.2 i = 0 := by
+            simpa [rhs, hi_notJ2] using hd_eta ⟨i, Finset.mem_union_right _ hiB⟩
+          obtain ⟨hbm, ham⟩ := hJ4m i hi4
+          rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_lt ha.ne' hb.ne' hbm ham, hd1, hd2]
+          simp [hi_notJ2]
+    simp_rw [hterm]
+    rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
+
+/-- **Strong stationarity of limit points** (`Theorem 3`, `root.tex:572-693`, eqs. `(38)`–`(43)`):
+if `0 < a < b`, `μ^k → +∞`, `z^k` satisfies both first-order stationarity and the objective-only
+second-order necessary condition of `P_{gap}(μ^k)` (`root.tex`, eq. `(39)`), the boundedness
+condition of `Lemma 1` holds, and both `MPCC-LICQ` and `ULSC` hold at a limit point `zBar`, then
+`zBar` is a strongly stationary point of `P`. See `limitPoint_isStronglyStationary_lagrangian` for
+the repaired Lagrangian second-order condition on general nonlinear `C^2` constraints. -/
 theorem limitPoint_isStronglyStationary {nx nLam nh : ℕ} {P : MPCCProblem nx nLam nh}
     {a b : ℝ} (ha : 0 < a) (hab : a < b)
     {μ : ℕ → ℝ} (hμ_pos : ∀ k, 0 < μ k) (hμ_tend : Tendsto μ atTop atTop)
@@ -868,211 +1089,24 @@ theorem limitPoint_isStronglyStationary {nx nLam nh : ℕ} {P : MPCCProblem nx n
     (hlicq : P.HasMPCCLICQ zBar)
     (hulsc : P.HasULSC zBar) :
     P.IsStronglyStationary zBar := by
-  classical
   have hb : 0 < b := lt_trans ha hab
-  obtain ⟨u, ψ, uBar, vBar, wBar, hψ, huBar_tend, hvBar_tend, hwBar_tend,
-    hfeas, hstat_bar, hw_bar, hv_bar, hbi_bar⟩ :=
-    limitPoint_clarke_multipliers ha hab hμ_pos hμ_tend hstat hbdd hφ hz_sub
-      (hJ.of_le (by norm_num)) hh hlicq
-  rcases hulsc with ⟨_, uU, vU, wU, hstatU, hwU, hvU, hbiU⟩
-  obtain ⟨_, hv_eq, hw_eq⟩ :=
-    hlicq.unique_multipliers hfeas hstat_bar hw_bar hv_bar hstatU hwU hvU
-  have hbi_ne : ∀ i ∈ biactiveSet zBar, vBar i * wBar i ≠ 0 := by
-    intro i hi
-    rw [hv_eq, hw_eq]
-    exact hbiU i hi
   by_contra hnot_strong
-  have hex_neg : ∃ i₀ ∈ biactiveSet zBar, vBar i₀ < 0 ∧ wBar i₀ < 0 := by
-    by_contra hall
-    push Not at hall
-    apply hnot_strong
-    refine ⟨hfeas, uBar, vBar, wBar, hstat_bar, hw_bar, hv_bar, fun i hi ↦ ?_⟩
-    have hprod_nonneg : 0 ≤ vBar i * wBar i := hbi_bar i hi
-    have hprod_ne : vBar i * wBar i ≠ 0 := hbi_ne i hi
-    rcases lt_or_gt_of_ne (left_ne_zero_of_mul hprod_ne) with hv_neg | hv_pos
-    · have hw_nonneg : 0 ≤ wBar i := hall i hi hv_neg
-      have hnonpos : vBar i * wBar i ≤ 0 := mul_nonpos_of_nonpos_of_nonneg hv_neg.le hw_nonneg
-      exact absurd (le_antisymm hnonpos hprod_nonneg) hprod_ne
-    · have hw_nonneg : 0 ≤ wBar i := by
-        by_contra hw_lt
-        push Not at hw_lt
-        have hneg : vBar i * wBar i < 0 := mul_neg_of_pos_of_neg hv_pos hw_lt
-        linarith
-      exact ⟨hv_pos.le, hw_nonneg⟩
-  obtain ⟨i₀, hi₀_bi, hv₀_neg, hw₀_neg⟩ := hex_neg
-  let J2 : Finset (Fin nLam) := (biactiveSet zBar).filter fun i ↦ vBar i < 0 ∧ wBar i < 0
-  let J4 : Finset (Fin nLam) := (biactiveSet zBar).filter fun i ↦ 0 < vBar i ∧ 0 < wBar i
-  have hi₀_J2 : i₀ ∈ J2 := Finset.mem_filter.mpr ⟨hi₀_bi, hv₀_neg, hw₀_neg⟩
-  have hbi_split : ∀ i ∈ biactiveSet zBar, i ∈ J2 ∨ i ∈ J4 := by
-    intro i hi
-    have hprod_pos : 0 < vBar i * wBar i := lt_of_le_of_ne (hbi_bar i hi) (hbi_ne i hi).symm
-    rcases pos_and_pos_or_neg_and_neg_of_mul_pos hprod_pos with ⟨hv, hw⟩ | ⟨hv, hw⟩
-    · exact Or.inr (Finset.mem_filter.mpr ⟨hi, hv, hw⟩)
-    · exact Or.inl (Finset.mem_filter.mpr ⟨hi, hv, hw⟩)
-  let ρ : ℕ → ℕ := fun m ↦ φ (ψ m)
-  have hρ_mono : StrictMono ρ := hφ.comp hψ
-  have hz_ρ : Tendsto (fun m ↦ z (ρ m)) atTop (𝓝 zBar) := hz_sub.comp hψ.tendsto_atTop
-  have hμ_ρ : Tendsto (fun m ↦ μ (ρ m)) atTop atTop := hμ_tend.comp hρ_mono.tendsto_atTop
-  let IBar := Fin nh ⊕
-    ({i : Fin nLam // i ∈ activeLambda zBar ∪ biactiveSet zBar} ⊕
-      {i : Fin nLam // i ∈ activeEta zBar ∪ biactiveSet zBar})
-  let rhs : IBar → ℝ :=
-    Sum.elim (fun _ ↦ 0)
-      (Sum.elim (fun i ↦ if i.1 ∈ J2 then 1 else 0) (fun i ↦ if i.1 ∈ J2 then -1 else 0))
-  obtain ⟨C, hd_ev⟩ := exists_uniform_rightInverse_of_mpccLICQ hlicq hh hz_ρ rhs
-  have hJ2_reg : ∀ᶠ m in atTop, ∀ i ∈ J2,
-      (z (ρ m)).2.2 i < b * (z (ρ m)).2.1 i ∧ a * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i := by
-    rw [eventually_all_finset]
-    intro i hi
-    obtain ⟨_, hv_lt, hw_lt⟩ := Finset.mem_filter.mp hi
-    have hvi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend
-    have hwi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend
-    filter_upwards [hvi.eventually (Iio_mem_nhds hv_lt),
-      hwi.eventually (Iio_mem_nhds hw_lt)] with m hvm hwm
-    exact (neg_mul_scalarDGapGrad_lt_zero_iff ha hab (hμ_pos (ρ m))).mp ⟨hvm, hwm⟩
-  have hJ4_reg : ∀ᶠ m in atTop, ∀ i ∈ J4,
-      b * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i ∧ (z (ρ m)).2.2 i < a * (z (ρ m)).2.1 i := by
-    rw [eventually_all_finset]
-    intro i hi
-    obtain ⟨_, hv_gt, hw_gt⟩ := Finset.mem_filter.mp hi
-    have hvi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend
-    have hwi := (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend
-    filter_upwards [hvi.eventually (Ioi_mem_nhds hv_gt),
-      hwi.eventually (Ioi_mem_nhds hw_gt)] with m hvm hwm
-    exact (neg_mul_scalarDGapGrad_pos_iff ha hab (hμ_pos (ρ m))).mp ⟨hvm, hwm⟩
-  have hIL_reg : ∀ᶠ m in atTop, ∀ i ∈ activeLambda zBar,
-      b * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i ∧ a * (z (ρ m)).2.1 i < (z (ρ m)).2.2 i := by
-    rw [eventually_all_finset]
-    intro i hi
-    obtain ⟨hlam0, heta_pos⟩ := (mem_activeLambda_iff zBar i).mp hi
-    have hlam_t : Tendsto (fun m ↦ (z (ρ m)).2.1 i) atTop (𝓝 0) := by
-      rw [← hlam0]
-      exact (projLamCoord i).continuous.continuousAt.tendsto.comp hz_ρ
-    have heta_t : Tendsto (fun m ↦ (z (ρ m)).2.2 i) atTop (𝓝 (zBar.2.2 i)) :=
-      (projEtaCoord i).continuous.continuousAt.tendsto.comp hz_ρ
-    have hb_t : Tendsto (fun m ↦ (z (ρ m)).2.2 i - b * (z (ρ m)).2.1 i) atTop (𝓝 (zBar.2.2 i)) := by
-      simpa using heta_t.sub (tendsto_const_nhds.mul hlam_t)
-    have ha_t : Tendsto (fun m ↦ (z (ρ m)).2.2 i - a * (z (ρ m)).2.1 i) atTop (𝓝 (zBar.2.2 i)) := by
-      simpa using heta_t.sub (tendsto_const_nhds.mul hlam_t)
-    filter_upwards [hb_t.eventually (Ioi_mem_nhds heta_pos),
-      ha_t.eventually (Ioi_mem_nhds heta_pos)] with m hbm ham
-    exact ⟨sub_pos.mp hbm, sub_pos.mp ham⟩
-  have hIE_reg : ∀ᶠ m in atTop, ∀ i ∈ activeEta zBar,
-      (z (ρ m)).2.2 i < b * (z (ρ m)).2.1 i ∧ (z (ρ m)).2.2 i < a * (z (ρ m)).2.1 i := by
-    rw [eventually_all_finset]
-    intro i hi
-    obtain ⟨hlam_pos, heta0⟩ := (mem_activeEta_iff zBar i).mp hi
-    have hlam_t : Tendsto (fun m ↦ (z (ρ m)).2.1 i) atTop (𝓝 (zBar.2.1 i)) :=
-      (projLamCoord i).continuous.continuousAt.tendsto.comp hz_ρ
-    have heta_t : Tendsto (fun m ↦ (z (ρ m)).2.2 i) atTop (𝓝 0) := by
-      rw [← heta0]
-      exact (projEtaCoord i).continuous.continuousAt.tendsto.comp hz_ρ
-    have hb_t : Tendsto (fun m ↦ b * (z (ρ m)).2.1 i - (z (ρ m)).2.2 i) atTop
-        (𝓝 (b * zBar.2.1 i)) := by
-      simpa using (tendsto_const_nhds.mul hlam_t).sub heta_t
-    have ha_t : Tendsto (fun m ↦ a * (z (ρ m)).2.1 i - (z (ρ m)).2.2 i) atTop
-        (𝓝 (a * zBar.2.1 i)) := by
-      simpa using (tendsto_const_nhds.mul hlam_t).sub heta_t
-    filter_upwards [hb_t.eventually (Ioi_mem_nhds (mul_pos hb hlam_pos)),
-      ha_t.eventually (Ioi_mem_nhds (mul_pos ha hlam_pos))] with m hbm ham
-    exact ⟨sub_pos.mp hbm, sub_pos.mp ham⟩
-  let Idx := Fin nx ⊕ (Fin nLam ⊕ Fin nLam)
-  let basis : Idx → MPCCPoint nx nLam :=
-    Sum.elim (fun k ↦ (EuclideanSpace.single k 1, 0, 0))
-      (Sum.elim (fun i ↦ (0, EuclideanSpace.single i 1, 0))
-        (fun i ↦ (0, 0, EuclideanSpace.single i 1)))
-  let coord : Idx → MPCCPoint nx nLam → ℝ :=
-    Sum.elim (fun k v ↦ v.1 k) (Sum.elim (fun i v ↦ v.2.1 i) (fun i v ↦ v.2.2 i))
-  have hv_decomp : ∀ v : MPCCPoint nx nLam, v = ∑ α : Idx, coord α v • basis α := by
-    intro v
-    rcases v with ⟨vx, vlam, veta⟩
-    rw [Fintype.sum_sum_type, Fintype.sum_sum_type]
-    simp only [coord, basis, Sum.elim_inl, Sum.elim_inr]
-    ext i
-    · simp [Prod.fst_sum, EuclideanSpace.single, Pi.single_apply]
-    · simp [Prod.snd_sum, Prod.fst_sum, EuclideanSpace.single, Pi.single_apply]
-    · simp [Prod.snd_sum, EuclideanSpace.single, Pi.single_apply]
-  have hcoord_le : ∀ (α : Idx) (v : MPCCPoint nx nLam), |coord α v| ≤ ‖v‖ := by
-    intro α v
-    rcases α with k | i | i
-    · calc |v.1 k| = ‖v.1 k‖ := (Real.norm_eq_abs _).symm
-        _ ≤ ‖v.1‖ := PiLp.norm_apply_le v.1 k
-        _ ≤ ‖v‖ := norm_fst_le v
-    · calc |v.2.1 i| = ‖v.2.1 i‖ := (Real.norm_eq_abs _).symm
-        _ ≤ ‖v.2.1‖ := PiLp.norm_apply_le v.2.1 i
-        _ ≤ ‖v.2‖ := norm_fst_le v.2
-        _ ≤ ‖v‖ := norm_snd_le v
-    · calc |v.2.2 i| = ‖v.2.2 i‖ := (Real.norm_eq_abs _).symm
-        _ ≤ ‖v.2.2‖ := PiLp.norm_apply_le v.2.2 i
-        _ ≤ ‖v.2‖ := norm_snd_le v.2
-        _ ≤ ‖v‖ := norm_snd_le v
-  let M_J : ℝ := ∑ α : Idx, ∑ β : Idx,
-    (|fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β)| + 1)
-  have hhess_bdd : ∀ᶠ m in atTop, ∀ α β : Idx,
-      |fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β)| ≤
-        |fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β)| + 1 := by
-    have hcont : ContinuousAt (fderiv ℝ (fderiv ℝ P.J)) zBar :=
-      ((hJ.fderiv_right (m := 1) (by norm_num)).continuous_fderiv one_ne_zero).continuousAt
-    rw [eventually_all]
-    intro α
-    rw [eventually_all]
-    intro β
-    have hentry : Tendsto (fun m ↦ fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β))
-        atTop (𝓝 (fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β))) :=
-      ((ContinuousLinearMap.apply ℝ ℝ (basis β)).continuous.continuousAt.tendsto).comp
-        (((ContinuousLinearMap.apply ℝ (MPCCPoint nx nLam →L[ℝ] ℝ)
-          (basis α)).continuous.continuousAt.tendsto).comp
-          (hcont.tendsto.comp hz_ρ))
-    filter_upwards [hentry.eventually (Ioo_mem_nhds
-      (by linarith : fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β) - 1 <
-        fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β))
-      (by linarith : fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β) <
-        fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β) + 1))] with m hm
-    rcases hm with ⟨hm1, hm2⟩
-    rw [abs_le]
-    constructor
-    · linarith [neg_abs_le (fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β))]
-    · linarith [le_abs_self (fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β))]
+  obtain ⟨ρ, _, _, J2, i₀, C, M_J, hi₀_J2, _, hμ_ρ, _, _, _, hev⟩ :=
+    strongLimit_contradiction_setup ha hab hμ_pos hμ_tend hstat hbdd hφ hz_sub hJ hh hlicq
+      hulsc hnot_strong
   let c₀ : ℝ := -(a / 2) * (1 : ℝ) ^ 2 + (1 : ℝ) * (-1 : ℝ) - (1 / (2 * b)) * (-1 : ℝ) ^ 2
   have hc₀_neg : c₀ < 0 := wedge2_quad_neg ha hab (by norm_num)
-  let B : ℝ := (1 / 2 : ℝ) * M_J * max C 0 ^ 2
-  have hcontra_ev : ∀ᶠ m in atTop, μ (ρ m) * c₀ + B < 0 := by
-    have hlim : Tendsto (fun m ↦ μ (ρ m) * c₀ + B) atTop atBot :=
-      (Tendsto.atTop_mul_const_of_neg hc₀_neg hμ_ρ).atBot_add tendsto_const_nhds
-    exact hlim.eventually (eventually_lt_atBot (0 : ℝ))
-  have hall_ev := (hd_ev.and (hJ2_reg.and (hJ4_reg.and
-    (hIL_reg.and (hIE_reg.and (hhess_bdd.and hcontra_ev)))))).exists
-  obtain ⟨m, ⟨d, hd_norm, hd_h, hd_lam, hd_eta⟩, hJ2m, hJ4m, hILm, hIEm, hhessm, hnegm⟩ := hall_ev
-  have hd_cone : d ∈ criticalCone P.h (z (ρ m)) := by
-    rw [mem_criticalCone_iff]
-    ext j
-    have hh_pi : DifferentiableAt ℝ (fun y ↦ (P.h y).ofLp) (z (ρ m)) :=
-      ((contDiff_pi.mpr fun k ↦ hh k).differentiable one_ne_zero) (z (ρ m))
-    have hh_diff : DifferentiableAt ℝ P.h (z (ρ m)) := by
-      have heq : P.h = (WithLp.linearEquiv 2 ℝ (Fin nh → ℝ)).symm.toContinuousLinearMap ∘
-          (fun y ↦ (P.h y).ofLp) := rfl
-      rw [heq]
-      exact (WithLp.linearEquiv 2 ℝ (Fin nh → ℝ)).symm.toContinuousLinearMap.differentiableAt.comp
-        (z (ρ m)) hh_pi
-    let projEucl : EuclideanSpace ℝ (Fin nh) →L[ℝ] ℝ :=
-      (ContinuousLinearMap.proj (R := ℝ) j).comp
-        (WithLp.linearEquiv 2 ℝ (Fin nh → ℝ)).toContinuousLinearMap
-    have hcomp : HasFDerivAt (fun y ↦ (P.h y).ofLp j)
-        (projEucl.comp (fderiv ℝ P.h (z (ρ m)))) (z (ρ m)) :=
-      projEucl.hasFDerivAt.comp (z (ρ m)) hh_diff.hasFDerivAt
-    have hj := hd_h j
-    rw [hcomp.fderiv, ContinuousLinearMap.comp_apply] at hj
-    simpa [projEucl, rhs] using hj
+  have hcontra_ev : ∀ᶠ m in atTop, μ (ρ m) * c₀ + (1 / 2 : ℝ) * M_J < 0 :=
+    ((Tendsto.atTop_mul_const_of_neg hc₀_neg hμ_ρ).atBot_add tendsto_const_nhds).eventually
+      (eventually_lt_atBot (0 : ℝ))
+  obtain ⟨m, ⟨d, hd_cone, _, hhd_zero, hsum_eq, hJm⟩, hnegm⟩ := (hev.and hcontra_ev).exists
   have hstat_d : fderiv ℝ P.J (z (ρ m)) d +
       μ (ρ m) * fderiv ℝ (fun y : MPCCPoint nx nLam ↦ dGap a b y.2.1 y.2.2) (z (ρ m)) d = 0 := by
-    obtain ⟨_, uk, huk⟩ := (P.isGapStationary_iff_fderiv a b (μ (ρ m)) (z (ρ m))).mp (hstat (ρ m))
+    obtain ⟨_, _, _, uk, huk⟩ :=
+      (P.isGapStationary_iff_fderiv a b (μ (ρ m)) (z (ρ m))).mp (hstat (ρ m))
     have hpen_diff : DifferentiableAt ℝ
-        (fun y : MPCCPoint nx nLam ↦ dGap a b y.2.1 y.2.2) (z (ρ m)) := by
-      let projLamEta : MPCCPoint nx nLam →L[ℝ]
-          EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) :=
-        ContinuousLinearMap.snd ℝ (EuclideanSpace ℝ (Fin nx))
-          (EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam))
-      exact ((hasFDerivAt_dGap ha.ne' hb.ne' (z (ρ m)).2).differentiableAt).comp (z (ρ m))
+        (fun y : MPCCPoint nx nLam ↦ dGap a b y.2.1 y.2.2) (z (ρ m)) :=
+      ((hasFDerivAt_dGap ha.ne' hb.ne' (z (ρ m)).2).differentiableAt).comp (z (ρ m))
         projLamEta.differentiableAt
     have h0 := congrArg (fun L : StrongDual ℝ (MPCCPoint nx nLam) ↦ L d) huk
     simp only [add_apply, sum_apply, smul_apply, zero_apply, smul_eq_mul] at h0
@@ -1080,126 +1114,371 @@ theorem limitPoint_isStronglyStationary {nx nLam nh : ℕ} {P : MPCCProblem nx n
         (hpen_diff.const_mul (μ (ρ m))),
       fderiv_const_mul hpen_diff, add_apply, smul_apply, smul_eq_mul] at h0
     have hsum0 : (∑ j : Fin nh, uk j * fderiv ℝ (fun y ↦ P.h y j) (z (ρ m)) d) = 0 :=
-      Finset.sum_eq_zero fun j _ ↦ by simp [hd_h j, rhs]
-    linarith
-  have hsum_eq : ∑ i : Fin nLam,
-      (secondDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
-          ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i) (d.2.1 i, d.2.2 i) -
-        firstDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
-          ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i)) =
-      (J2.card : ℝ) * c₀ := by
-    have hterm : ∀ i : Fin nLam,
-        (secondDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
-            ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i) (d.2.1 i, d.2.2 i) -
-          firstDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
-            ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i)) =
-        if i ∈ J2 then c₀ else 0 := by
-      intro i
-      rcases hfeas.2.mem_active_or_biactive i with hiL | hiE | hiB
-      · have hi_notJ2 : i ∉ J2 := by
-          intro hmem
-          have hbi := (Finset.mem_filter.mp hmem).1
-          linarith [((mem_activeLambda_iff zBar i).mp hiL).2,
-            ((mem_biactiveSet_iff zBar i).mp hbi).2]
-        have hd0 : d.2.1 i = 0 := by
-          simpa [rhs, hi_notJ2] using hd_lam ⟨i, Finset.mem_union_left _ hiL⟩
-        obtain ⟨hbm, ham⟩ := hILm i hiL
-        rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_gt ha.ne' hb.ne' hbm ham, hd0]
-        simp [hi_notJ2]
-      · have hi_notJ2 : i ∉ J2 := by
-          intro hmem
-          have hbi := (Finset.mem_filter.mp hmem).1
-          linarith [((mem_activeEta_iff zBar i).mp hiE).1,
-            ((mem_biactiveSet_iff zBar i).mp hbi).1]
-        have hd0 : d.2.2 i = 0 := by
-          simpa [rhs, hi_notJ2] using hd_eta ⟨i, Finset.mem_union_left _ hiE⟩
-        obtain ⟨hbm, ham⟩ := hIEm i hiE
-        rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_lt ha.ne' hb.ne' hbm ham, hd0]
-        simp [hi_notJ2]
-      · rcases hbi_split i hiB with hi2 | hi4
-        · have hd1 : d.2.1 i = 1 := by
-            simpa [rhs, hi2] using hd_lam ⟨i, Finset.mem_union_right _ hiB⟩
-          have hd2 : d.2.2 i = -1 := by
-            simpa [rhs, hi2] using hd_eta ⟨i, Finset.mem_union_right _ hiB⟩
-          obtain ⟨hbm, ham⟩ := hJ2m i hi2
-          rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_lt_gt ha.ne' hb.ne' hbm ham, hd1, hd2]
-          simp [hi2, c₀]
-        · have hi_notJ2 : i ∉ J2 := by
-            intro hmem
-            linarith [(Finset.mem_filter.mp hmem).2.1, (Finset.mem_filter.mp hi4).2.1]
-          have hd1 : d.2.1 i = 0 := by
-            simpa [rhs, hi_notJ2] using hd_lam ⟨i, Finset.mem_union_right _ hiB⟩
-          have hd2 : d.2.2 i = 0 := by
-            simpa [rhs, hi_notJ2] using hd_eta ⟨i, Finset.mem_union_right _ hiB⟩
-          obtain ⟨hbm, ham⟩ := hJ4m i hi4
-          rw [secondDirDeriv_scalarDGap_sub_firstDirDeriv_gt_lt ha.ne' hb.ne' hbm ham, hd1, hd2]
-          simp [hi_notJ2]
-    simp_rw [hterm]
-    rw [Finset.sum_ite_mem, Finset.univ_inter, Finset.sum_const, nsmul_eq_mul]
-  have hquad_le : (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d ≤ B := by
-    have hd_nonneg : 0 ≤ max C 0 := le_max_right C 0
-    have hd_le_max : ‖d‖ ≤ max C 0 := le_trans hd_norm (le_max_left C 0)
-    have hdecomp_val : fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d =
-        ∑ α : Idx, ∑ β : Idx,
-          coord α d * coord β d * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β) := by
-      have hd_eq := hv_decomp d
-      calc fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d
-          = fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (∑ α : Idx, coord α d • basis α) d := by
-              rw [← hd_eq]
-        _ = ∑ α : Idx, coord α d * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) d := by
-              rw [map_sum, FunLike.coe_sum, Finset.sum_apply]
-              refine Finset.sum_congr rfl fun α _ ↦ ?_
-              rw [map_smul, smul_apply, smul_eq_mul]
-        _ = ∑ α : Idx, ∑ β : Idx,
-              coord α d * coord β d * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β) := by
-              refine Finset.sum_congr rfl fun α _ ↦ ?_
-              rw [show fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) d =
-                fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (∑ β : Idx, coord β d • basis β) from
-                congrArg _ hd_eq]
-              rw [map_sum, Finset.mul_sum]
-              refine Finset.sum_congr rfl fun β _ ↦ ?_
-              rw [map_smul, smul_eq_mul]
-              ring
-    have hnorm_val : fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d ≤ M_J * max C 0 ^ 2 := by
-      rw [hdecomp_val]
-      calc ∑ α : Idx, ∑ β : Idx,
-              coord α d * coord β d * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β)
-          ≤ ∑ α : Idx, ∑ β : Idx,
-              (|fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β)| + 1) * max C 0 ^ 2 := by
-            refine Finset.sum_le_sum fun α _ ↦ Finset.sum_le_sum fun β _ ↦ ?_
-            have hα : |coord α d| ≤ max C 0 := le_trans (hcoord_le α d) hd_le_max
-            have hβ : |coord β d| ≤ max C 0 := le_trans (hcoord_le β d) hd_le_max
-            have h1 : coord α d * coord β d *
-                fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β) ≤
-                |coord α d| * |coord β d| *
-                  |fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β)| := by
-              calc coord α d * coord β d *
-                    fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β)
-                  ≤ |coord α d * coord β d *
-                      fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β)| := le_abs_self _
-                _ = |coord α d| * |coord β d| *
-                      |fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β)| := by
-                    rw [abs_mul, abs_mul]
-            have h2 : |coord α d| * |coord β d| *
-                |fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) (basis α) (basis β)| ≤
-                max C 0 * max C 0 *
-                  (|fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β)| + 1) := by
-              exact mul_le_mul (mul_le_mul hα hβ (abs_nonneg _) hd_nonneg) (hhessm α β)
-                (abs_nonneg _) (mul_nonneg hd_nonneg hd_nonneg)
-            linarith [show max C 0 * max C 0 *
-                (|fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β)| + 1) =
-              (|fderiv ℝ (fderiv ℝ P.J) zBar (basis α) (basis β)| + 1) * max C 0 ^ 2 by ring]
-        _ = M_J * max C 0 ^ 2 := by
-            simp only [M_J, Finset.sum_mul]
-    dsimp [B]
+      Finset.sum_eq_zero fun j _ ↦ by rw [hhd_zero j, mul_zero]
     linarith
   have hcard_ge1 : (1 : ℝ) ≤ (J2.card : ℝ) :=
     Nat.one_le_cast.mpr (Finset.card_pos.mpr ⟨i₀, hi₀_J2⟩)
   have hsum_le_c0 : (J2.card : ℝ) * c₀ ≤ c₀ := by nlinarith
+  have hquad_J : (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d ≤ (1 / 2 : ℝ) * M_J := by
+    linarith [(abs_le.mp hJm).2]
   have h2nd := hsonc (ρ m) d hd_cone
   rw [secondDirDeriv_gapObj ha.ne' hb.ne' hJ.contDiffAt hstat_d, hsum_eq] at h2nd
   have hμ_nonneg : 0 ≤ μ (ρ m) := (hμ_pos (ρ m)).le
+  dsimp [c₀] at hnegm hsum_le_c0
   nlinarith
+
+private lemma eventually_linearIndependent_fderiv_h_of_mpccLICQ {nx nLam nh : ℕ}
+    {P : MPCCProblem nx nLam nh} {zBar : MPCCPoint nx nLam}
+    (hlicq : P.HasMPCCLICQ zBar)
+    (hh : ∀ j : Fin nh, ContDiff ℝ 1 (fun y ↦ P.h y j))
+    {zSeq : ℕ → MPCCPoint nx nLam} (hz_tend : Tendsto zSeq atTop (𝓝 zBar)) :
+    ∀ᶠ m in atTop,
+      LinearIndependent ℝ (fun j : Fin nh ↦ fderiv ℝ (fun y ↦ P.h y j) (zSeq m)) := by
+  classical
+  have hdual : ∀ j : Fin nh, ∀ᶠ m in atTop, ∃ d : MPCCPoint nx nLam,
+      ∀ k : Fin nh,
+        fderiv ℝ (fun y ↦ P.h y k) (zSeq m) d = (Pi.single j (1 : ℝ) : Fin nh → ℝ) k := by
+    intro j
+    let rhs : Fin nh ⊕
+        ({i : Fin nLam // i ∈ activeLambda zBar ∪ biactiveSet zBar} ⊕
+          {i : Fin nLam // i ∈ activeEta zBar ∪ biactiveSet zBar}) → ℝ :=
+      Sum.elim (Pi.single j (1 : ℝ)) (Sum.elim (fun _ ↦ 0) (fun _ ↦ 0))
+    obtain ⟨_, hd_ev⟩ := exists_uniform_rightInverse_of_mpccLICQ hlicq hh hz_tend rhs
+    filter_upwards [hd_ev] with m ⟨d, _, hd_h, _, _⟩
+    exact ⟨d, fun k ↦ hd_h k⟩
+  rw [← eventually_all] at hdual
+  filter_upwards [hdual] with m hm
+  rw [Fintype.linearIndependent_iff]
+  intro c hc j
+  obtain ⟨d, hd⟩ := hm j
+  have h0 := congrArg (fun L : StrongDual ℝ (MPCCPoint nx nLam) ↦ L d) hc
+  simp only [FunLike.coe_sum, Finset.sum_apply, smul_apply, smul_eq_mul, zero_apply] at h0
+  have hsum : (∑ k : Fin nh, c k * fderiv ℝ (fun y ↦ P.h y k) (zSeq m) d) = c j := by
+    calc (∑ k : Fin nh, c k * fderiv ℝ (fun y ↦ P.h y k) (zSeq m) d)
+        = ∑ k : Fin nh, c k * (Pi.single j (1 : ℝ) : Fin nh → ℝ) k :=
+            Finset.sum_congr rfl fun k _ ↦ by rw [hd k]
+      _ = c j := by simp [Pi.single_apply]
+  exact hsum.symm.trans h0
+
+private lemma isLC1_const_mul_dGap {nx nLam : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) (μ : ℝ) :
+    IsLC1 (fun y : MPCCPoint nx nLam ↦ μ * dGap a b y.2.1 y.2.2) := by
+  have hbase := isLC1_dGap (nLam := nLam) ha hb
+  have hdiff : Differentiable ℝ (fun y : MPCCPoint nx nLam ↦ μ * dGap a b y.2.1 y.2.2) :=
+    (hbase.1.comp projLamEta.differentiable).const_mul μ
+  refine ⟨hdiff, ?_⟩
+  let post : (EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) →L[ℝ] ℝ) →L[ℝ]
+      (MPCCPoint nx nLam →L[ℝ] ℝ) :=
+    μ • ((ContinuousLinearMap.compL ℝ (MPCCPoint nx nLam)
+      (EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam)) ℝ).flip projLamEta)
+  have hfd : fderiv ℝ (fun y : MPCCPoint nx nLam ↦ μ * dGap a b y.2.1 y.2.2) =
+      post ∘ fderiv ℝ (fun p : EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) ↦
+        dGap a b p.1 p.2) ∘ projLamEta := by
+    funext y
+    exact (((hbase.1 (projLamEta y)).hasFDerivAt.comp y projLamEta.hasFDerivAt).const_mul μ).fderiv
+  rw [hfd]
+  exact post.lipschitzWith.locallyLipschitz.comp
+    (hbase.2.comp projLamEta.lipschitzWith.locallyLipschitz)
+
+private lemma eventually_lagrangian_mult_bdd {nx nLam nh : ℕ} {P : MPCCProblem nx nLam nh}
+    {a b : ℝ} (ha : 0 < a) (hab : a < b)
+    {μ : ℕ → ℝ} {z : ℕ → MPCCPoint nx nLam} {u : ℕ → EuclideanSpace ℝ (Fin nh)}
+    (hkkt : ∀ k, IsLC1NLPKKT P.J (fun y : MPCCPoint nx nLam ↦ μ k * dGap a b y.2.1 y.2.2)
+      P.h (z k) (u k))
+    {zBar : MPCCPoint nx nLam} {ρ : ℕ → ℕ}
+    (hz_ρ : Tendsto (fun m ↦ z (ρ m)) atTop (𝓝 zBar))
+    {vBar wBar : EuclideanSpace ℝ (Fin nLam)}
+    (hvBar_tend : Tendsto (fun m ↦ gapMultLam a b (μ (ρ m)) (z (ρ m))) atTop (𝓝 vBar))
+    (hwBar_tend : Tendsto (fun m ↦ gapMultEta a b (μ (ρ m)) (z (ρ m))) atTop (𝓝 wBar))
+    (hJ : ContDiff ℝ 1 P.J)
+    (hh : ∀ j : Fin nh, ContDiff ℝ 1 (fun y ↦ P.h y j))
+    (hlicq : P.HasMPCCLICQ zBar) :
+    ∃ U : Fin nh → ℝ, (∀ j, 0 ≤ U j) ∧
+      ∀ᶠ m in atTop, ∀ j : Fin nh, |u (ρ m) j| ≤ U j := by
+  have hb : 0 < b := lt_trans ha hab
+  let IBar := Fin nh ⊕
+    ({i : Fin nLam // i ∈ activeLambda zBar ∪ biactiveSet zBar} ⊕
+      {i : Fin nLam // i ∈ activeEta zBar ∪ biactiveSet zBar})
+  have hJ_fd_bdd : ∀ᶠ m in atTop, ‖fderiv ℝ P.J (z (ρ m))‖ ≤ ‖fderiv ℝ P.J zBar‖ + 1 :=
+    (((hJ.continuous_fderiv one_ne_zero).continuousAt.tendsto.comp hz_ρ).norm).eventually
+      (Iic_mem_nhds (by linarith))
+  have hv_bdd : ∀ᶠ m in atTop, ∀ i : Fin nLam,
+      |gapMultLam a b (μ (ρ m)) (z (ρ m)) i| ≤ |vBar i| + 1 := by
+    rw [eventually_all]; intro i
+    have hvi : Tendsto (fun m ↦ gapMultLam a b (μ (ρ m)) (z (ρ m)) i) atTop (𝓝 (vBar i)) :=
+      (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hvBar_tend
+    filter_upwards [hvi.eventually (Ioo_mem_nhds
+      (sub_one_lt (vBar i)) (lt_add_one (vBar i)))] with m ⟨h1, h2⟩
+    rw [abs_le]
+    exact ⟨by linarith [neg_abs_le (vBar i)], by linarith [le_abs_self (vBar i)]⟩
+  have hw_bdd : ∀ᶠ m in atTop, ∀ i : Fin nLam,
+      |gapMultEta a b (μ (ρ m)) (z (ρ m)) i| ≤ |wBar i| + 1 := by
+    rw [eventually_all]; intro i
+    have hwi : Tendsto (fun m ↦ gapMultEta a b (μ (ρ m)) (z (ρ m)) i) atTop (𝓝 (wBar i)) :=
+      (EuclideanSpace.proj i).continuous.continuousAt.tendsto.comp hwBar_tend
+    filter_upwards [hwi.eventually (Ioo_mem_nhds
+      (sub_one_lt (wBar i)) (lt_add_one (wBar i)))] with m ⟨h1, h2⟩
+    rw [abs_le]
+    exact ⟨by linarith [neg_abs_le (wBar i)], by linarith [le_abs_self (wBar i)]⟩
+  have hcoord_bdd : ∀ j : Fin nh, ∃ Uj : ℝ, 0 ≤ Uj ∧
+      ∀ᶠ m in atTop, |u (ρ m) j| ≤ Uj := by
+    intro j
+    let rhsj : IBar → ℝ := Sum.elim (Pi.single j (1 : ℝ)) (Sum.elim (fun _ ↦ 0) (fun _ ↦ 0))
+    obtain ⟨Cj, hdj_ev⟩ := exists_uniform_rightInverse_of_mpccLICQ hlicq hh hz_ρ rhsj
+    let Cj0 := max Cj 0
+    let Uj : ℝ := (‖fderiv ℝ P.J zBar‖ + 1) * Cj0 +
+      (∑ i : Fin nLam, (|vBar i| + 1) * Cj0) +
+      (∑ i : Fin nLam, (|wBar i| + 1) * Cj0)
+    have hC0 : 0 ≤ Cj0 := le_max_right _ _
+    have hUj_nonneg : 0 ≤ Uj := add_nonneg (add_nonneg (mul_nonneg (by positivity) hC0)
+      (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (by positivity) hC0))
+      (Finset.sum_nonneg fun _ _ ↦ mul_nonneg (by positivity) hC0)
+    refine ⟨Uj, hUj_nonneg, ?_⟩
+    filter_upwards [hdj_ev, hJ_fd_bdd, hv_bdd, hw_bdd] with m ⟨dj, hdj_norm, hdj_h, _, _⟩
+      hJ_m hv_m hw_m
+    have hpen_diff : DifferentiableAt ℝ
+        (fun y : MPCCPoint nx nLam ↦ μ (ρ m) * dGap a b y.2.1 y.2.2) (z (ρ m)) :=
+      (((hasFDerivAt_dGap ha.ne' hb.ne' (z (ρ m)).2).differentiableAt).comp (z (ρ m))
+        projLamEta.differentiableAt).const_mul (μ (ρ m))
+    have hkkt_m := (isLC1NLPKKT_iff _ _ _ _ _).mp (hkkt (ρ m))
+    have hstat_m : fderiv ℝ (fun y ↦ P.J y + μ (ρ m) * dGap a b y.2.1 y.2.2) (z (ρ m)) +
+        (∑ k : Fin nh, u (ρ m) k • fderiv ℝ (fun y ↦ P.h y k) (z (ρ m))) = 0 := by
+      rw [fderiv_fun_add ((hJ.differentiable one_ne_zero) (z (ρ m))) hpen_diff]
+      exact hkkt_m.2.2.2.2
+    have hweak := gap_stationarity_eq_weak_form ha.ne' hb.ne' hstat_m
+      ((hJ.differentiable one_ne_zero) (z (ρ m)))
+    have happ := congrArg (fun L : StrongDual ℝ (MPCCPoint nx nLam) ↦ L dj) hweak
+    simp only [sub_apply, add_apply, sum_apply, smul_apply, smul_eq_mul, zero_apply] at happ
+    have hsum_h : (∑ k : Fin nh, u (ρ m) k * fderiv ℝ (fun y ↦ P.h y k) (z (ρ m)) dj) =
+        u (ρ m) j := by
+      have hterm : ∀ k : Fin nh,
+          u (ρ m) k * fderiv ℝ (fun y ↦ P.h y k) (z (ρ m)) dj =
+            u (ρ m) k * (Pi.single j (1 : ℝ) : Fin nh → ℝ) k := fun k ↦ by
+        have hk := hdj_h k
+        dsimp [rhsj] at hk
+        rw [hk]
+      simp_rw [hterm, Pi.single_apply, mul_ite, mul_one, mul_zero, Finset.sum_ite_eq']
+      simp
+    rw [hsum_h] at happ
+    have hu_eq : u (ρ m) j =
+        (∑ i : Fin nLam, gapMultLam a b (μ (ρ m)) (z (ρ m)) i * dj.2.1 i) +
+        (∑ i : Fin nLam, gapMultEta a b (μ (ρ m)) (z (ρ m)) i * dj.2.2 i) -
+        fderiv ℝ P.J (z (ρ m)) dj := by
+      simp only [projLamCoord_apply, projEtaCoord_apply] at happ; linarith
+    have hdj_le : ‖dj‖ ≤ Cj0 := le_trans hdj_norm (le_max_left _ _)
+    have hJ_le : |fderiv ℝ P.J (z (ρ m)) dj| ≤ (‖fderiv ℝ P.J zBar‖ + 1) * Cj0 :=
+      ((fderiv ℝ P.J (z (ρ m))).le_opNorm dj).trans
+        (mul_le_mul hJ_m hdj_le (norm_nonneg _) (by positivity))
+    have hv_le : |∑ i : Fin nLam, gapMultLam a b (μ (ρ m)) (z (ρ m)) i * dj.2.1 i| ≤
+        ∑ i : Fin nLam, (|vBar i| + 1) * Cj0 := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+      rw [abs_mul]
+      have hd_i : |dj.2.1 i| ≤ Cj0 :=
+        (((Real.norm_eq_abs _).symm.trans_le (PiLp.norm_apply_le dj.2.1 i)).trans
+          (norm_fst_le dj.2)).trans ((norm_snd_le dj).trans hdj_le)
+      exact mul_le_mul (hv_m i) hd_i (abs_nonneg _) (by positivity)
+    have hw_le : |∑ i : Fin nLam, gapMultEta a b (μ (ρ m)) (z (ρ m)) i * dj.2.2 i| ≤
+        ∑ i : Fin nLam, (|wBar i| + 1) * Cj0 := by
+      refine (Finset.abs_sum_le_sum_abs _ _).trans (Finset.sum_le_sum fun i _ ↦ ?_)
+      rw [abs_mul]
+      have hd_i : |dj.2.2 i| ≤ Cj0 :=
+        (((Real.norm_eq_abs _).symm.trans_le (PiLp.norm_apply_le dj.2.2 i)).trans
+          (norm_snd_le dj.2)).trans ((norm_snd_le dj).trans hdj_le)
+      exact mul_le_mul (hw_m i) hd_i (abs_nonneg _) (by positivity)
+    rw [hu_eq]
+    have h1 := abs_sub ((∑ i : Fin nLam, gapMultLam a b (μ (ρ m)) (z (ρ m)) i * dj.2.1 i) +
+      (∑ i : Fin nLam, gapMultEta a b (μ (ρ m)) (z (ρ m)) i * dj.2.2 i))
+      (fderiv ℝ P.J (z (ρ m)) dj)
+    have h2 := abs_add_le
+      (∑ i : Fin nLam, gapMultLam a b (μ (ρ m)) (z (ρ m)) i * dj.2.1 i)
+      (∑ i : Fin nLam, gapMultEta a b (μ (ρ m)) (z (ρ m)) i * dj.2.2 i)
+    dsimp [Uj]; linarith
+  choose U hU_nonneg hU_ev using hcoord_bdd
+  exact ⟨U, hU_nonneg, eventually_all.mpr hU_ev⟩
+
+/-- **Strong stationarity of limit points with Lagrangian SONC** (`Theorem 3` repaired for general
+nonlinear `C^2` constraints; `root.tex:572-693`, eqs. `(38)`–`(43)`):
+if `0 < a < b`, `μ^k → +∞`, `(z^k, u^k)` satisfies the first-order KKT condition and the
+Lagrangian second-order necessary condition of `P_{gap}(μ^k)`
+(`lc1_nlp_second_order_necessary_lagrangian`), the boundedness condition of `Lemma 1` holds, and
+both `MPCC-LICQ` and `ULSC` hold at a limit point `zBar`, then `zBar` is a strongly stationary
+point of `P`. -/
+theorem limitPoint_isStronglyStationary_lagrangian {nx nLam nh : ℕ} {P : MPCCProblem nx nLam nh}
+    {a b : ℝ} (ha : 0 < a) (hab : a < b)
+    {μ : ℕ → ℝ} (hμ_pos : ∀ k, 0 < μ k) (hμ_tend : Tendsto μ atTop atTop)
+    {z : ℕ → MPCCPoint nx nLam} {u : ℕ → EuclideanSpace ℝ (Fin nh)}
+    (hkkt : ∀ k, IsLC1NLPKKT P.J (fun y : MPCCPoint nx nLam ↦ μ k * dGap a b y.2.1 y.2.2)
+      P.h (z k) (u k))
+    (hsonc : ∀ k : ℕ, ∀ d ∈ criticalCone P.h (z k),
+      0 ≤ secondDirDeriv
+        (fun y : MPCCPoint nx nLam ↦ P.J y + μ k * dGap a b y.2.1 y.2.2 +
+          ∑ j : Fin nh, u k j * P.h y j)
+        (z k) d d)
+    (hbdd : ∃ M : ℝ, ∀ k, |P.J (z k) + μ k * dGap a b (z k).2.1 (z k).2.2| ≤ M)
+    {zBar : MPCCPoint nx nLam} {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    (hz_sub : Tendsto (z ∘ φ) atTop (𝓝 zBar))
+    (hJ : ContDiff ℝ 2 P.J)
+    (hh : ∀ j : Fin nh, ContDiff ℝ 2 (fun y ↦ P.h y j))
+    (hlicq : P.HasMPCCLICQ zBar)
+    (hulsc : P.HasULSC zBar) :
+    P.IsStronglyStationary zBar := by
+  have hb : 0 < b := lt_trans ha hab
+  have hh1 : ∀ j : Fin nh, ContDiff ℝ 1 (fun y ↦ P.h y j) := fun j ↦ (hh j).of_le (by norm_num)
+  have hstat : ∀ k, P.IsGapStationary a b (μ k) (z k) := by
+    intro k
+    have hkkt_k := (isLC1NLPKKT_iff _ _ _ _ _).mp (hkkt k)
+    have hpen_diff : DifferentiableAt ℝ
+        (fun y : MPCCPoint nx nLam ↦ μ k * dGap a b y.2.1 y.2.2) (z k) :=
+      (((hasFDerivAt_dGap ha.ne' hb.ne' (z k).2).differentiableAt).comp (z k)
+        projLamEta.differentiableAt).const_mul (μ k)
+    have hJ_diff : DifferentiableAt ℝ P.J (z k) := (hJ.differentiable (by norm_num)) (z k)
+    rw [P.isGapStationary_iff_fderiv]
+    refine ⟨hkkt_k.1, hJ_diff.add hpen_diff, hkkt_k.2.2.2.1, u k, ?_⟩
+    rw [fderiv_fun_add hJ_diff hpen_diff]
+    exact hkkt_k.2.2.2.2
+  by_contra hnot_strong
+  obtain ⟨ρ, vBar, wBar, J2, i₀, C, M_J, hi₀_J2, hz_ρ, hμ_ρ, hvBar_tend, hwBar_tend,
+    hMJ_nonneg, hev⟩ :=
+    strongLimit_contradiction_setup ha hab hμ_pos hμ_tend hstat hbdd hφ hz_sub hJ hh1 hlicq
+      hulsc hnot_strong
+  obtain ⟨U, hU_nonneg, hu_ev⟩ :=
+    eventually_lagrangian_mult_bdd ha hab hkkt hz_ρ hvBar_tend hwBar_tend
+      (hJ.of_le (by norm_num)) hh1 hlicq
+  have hh_quad : ∀ j : Fin nh, ∃ Mh : ℝ, 0 ≤ Mh ∧
+      ∀ᶠ m in atTop, ∀ d : MPCCPoint nx nLam, ‖d‖ ≤ C →
+        |fderiv ℝ (fderiv ℝ (fun y ↦ P.h y j)) (z (ρ m)) d d| ≤ Mh :=
+    fun j ↦ eventually_hessian_quad_bdd (hh j) hz_ρ C
+  choose Mh hMh_nonneg hMh_ev using hh_quad
+  have hMh_all_ev := eventually_all.mpr hMh_ev
+  let c₀ : ℝ := -(a / 2) * (1 : ℝ) ^ 2 + (1 : ℝ) * (-1 : ℝ) - (1 / (2 * b)) * (-1 : ℝ) ^ 2
+  have hc₀_neg : c₀ < 0 := wedge2_quad_neg ha hab (by norm_num)
+  let B : ℝ := (1 / 2 : ℝ) * M_J + (1 / 2 : ℝ) * ∑ j : Fin nh, U j * Mh j
+  have hcontra_ev : ∀ᶠ m in atTop, μ (ρ m) * c₀ + B < 0 :=
+    ((Tendsto.atTop_mul_const_of_neg hc₀_neg hμ_ρ).atBot_add tendsto_const_nhds).eventually
+      (eventually_lt_atBot (0 : ℝ))
+  obtain ⟨m, ⟨d, hd_cone, hd_norm, hhd_zero, hsum_eq, hJm⟩, hum, hhm, hnegm⟩ :=
+    (hev.and (hu_ev.and (hMh_all_ev.and hcontra_ev))).exists
+  have hstat_d : fderiv ℝ P.J (z (ρ m)) d +
+      μ (ρ m) * fderiv ℝ (fun y : MPCCPoint nx nLam ↦ dGap a b y.2.1 y.2.2) (z (ρ m)) d = 0 := by
+    have hkkt_m := (isLC1NLPKKT_iff _ _ _ _ _).mp (hkkt (ρ m))
+    have h0 := congrArg (fun L : StrongDual ℝ (MPCCPoint nx nLam) ↦ L d) hkkt_m.2.2.2.2
+    simp only [add_apply, sum_apply, smul_apply, zero_apply, smul_eq_mul] at h0
+    have hdgap_diff : DifferentiableAt ℝ
+        (fun y : MPCCPoint nx nLam ↦ dGap a b y.2.1 y.2.2) (z (ρ m)) :=
+      ((hasFDerivAt_dGap ha.ne' hb.ne' (z (ρ m)).2).differentiableAt).comp (z (ρ m))
+        projLamEta.differentiableAt
+    rw [fderiv_const_mul hdgap_diff, smul_apply, smul_eq_mul] at h0
+    have hsum0 : (∑ j : Fin nh, u (ρ m) j * fderiv ℝ (fun y ↦ P.h y j) (z (ρ m)) d) = 0 :=
+      Finset.sum_eq_zero fun j _ ↦ by rw [hhd_zero j, mul_zero]
+    linarith
+  have hobj_d2 : HasSecondDirDeriv
+      (fun y : MPCCPoint nx nLam ↦ P.J y + μ (ρ m) * dGap a b y.2.1 y.2.2) (z (ρ m)) d d
+      ((fderiv ℝ P.J (z (ρ m)) d + (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d) +
+        μ (ρ m) * ∑ i : Fin nLam,
+          secondDirDeriv (fun r : ℝ × ℝ ↦ scalarDGap a b r.1 r.2)
+            ((z (ρ m)).2.1 i, (z (ρ m)).2.2 i) (d.2.1 i, d.2.2 i) (d.2.1 i, d.2.2 i)) :=
+    (hasSecondDirDeriv_of_contDiffAt_two hJ.contDiffAt (x := z (ρ m)) d d).add
+      (((hasSecondDirDeriv_dGap ha.ne' hb.ne' (z (ρ m)).2 d.2).comp_clm
+        projLamEta).const_mul (μ (ρ m)))
+  have hcon_d2 : HasSecondDirDeriv
+      (fun y : MPCCPoint nx nLam ↦ ∑ j : Fin nh, u (ρ m) j * P.h y j) (z (ρ m)) d d
+      (∑ j : Fin nh, u (ρ m) j *
+        (fderiv ℝ (fun y ↦ P.h y j) (z (ρ m)) d +
+          (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ (fun y ↦ P.h y j)) (z (ρ m)) d d)) :=
+    HasSecondDirDeriv.sum Finset.univ fun j _ ↦
+      (hasSecondDirDeriv_of_contDiffAt_two (hh j).contDiffAt (x := z (ρ m)) d d).const_mul
+        (u (ρ m) j)
+  have h2nd := hsonc (ρ m) d hd_cone
+  rw [secondDirDeriv_add hobj_d2 hcon_d2,
+    secondDirDeriv_gapObj ha.ne' hb.ne' hJ.contDiffAt hstat_d, hsum_eq,
+    hcon_d2.secondDirDeriv_eq] at h2nd
+  have hquad_J : (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ P.J) (z (ρ m)) d d ≤ (1 / 2 : ℝ) * M_J := by
+    linarith [(abs_le.mp hJm).2]
+  have hquad_h : (∑ j : Fin nh, u (ρ m) j *
+      (fderiv ℝ (fun y ↦ P.h y j) (z (ρ m)) d +
+        (1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ (fun y ↦ P.h y j)) (z (ρ m)) d d)) ≤
+      (1 / 2 : ℝ) * ∑ j : Fin nh, U j * Mh j := by
+    simp_rw [hhd_zero, zero_add]
+    have hsum_rew : (∑ j : Fin nh, u (ρ m) j *
+        ((1 / 2 : ℝ) * fderiv ℝ (fderiv ℝ (fun y ↦ P.h y j)) (z (ρ m)) d d)) =
+        (1 / 2 : ℝ) * ∑ j : Fin nh, u (ρ m) j *
+          fderiv ℝ (fderiv ℝ (fun y ↦ P.h y j)) (z (ρ m)) d d := by
+      rw [Finset.mul_sum]; exact Finset.sum_congr rfl fun j _ ↦ by ring
+    rw [hsum_rew]
+    refine mul_le_mul_of_nonneg_left (Finset.sum_le_sum fun j _ ↦ ?_) (by norm_num)
+    have hmul : |u (ρ m) j| * |fderiv ℝ (fderiv ℝ (fun y ↦ P.h y j)) (z (ρ m)) d d| ≤
+        U j * Mh j :=
+      mul_le_mul (hum j) (hhm j d hd_norm) (abs_nonneg _) (hU_nonneg j)
+    exact (le_abs_self _).trans ((abs_mul (u (ρ m) j) _).trans_le hmul)
+  have hcard_ge1 : (1 : ℝ) ≤ (J2.card : ℝ) :=
+    Nat.one_le_cast.mpr (Finset.card_pos.mpr ⟨i₀, hi₀_J2⟩)
+  have hsum_le_c0 : (J2.card : ℝ) * c₀ ≤ c₀ := by nlinarith
+  have hμ_le : μ (ρ m) * ((J2.card : ℝ) * c₀) ≤ μ (ρ m) * c₀ :=
+    mul_le_mul_of_nonneg_left hsum_le_c0 (hμ_pos (ρ m)).le
+  dsimp [c₀, B] at hnegm hμ_le
+  linarith
+
+/-- **Strong stationarity of limit points of local minimizers** (`Theorem 3`, end-to-end
+corollary for general nonlinear `C^2` constraints): if `0 < a < b`, `μ^k → +∞`, `z^k` is a
+local minimizer of `P_{gap}(μ^k)` satisfying `h(z^k) = 0`, the boundedness condition of `Lemma 1`
+holds, `J` and `h` are `C^2`, and both `MPCC-LICQ` and `ULSC` hold at a limit point `zBar`,
+then `zBar` is a strongly stationary point of `P`. -/
+theorem limitPoint_isStronglyStationary_of_localMin {nx nLam nh : ℕ} {P : MPCCProblem nx nLam nh}
+    {a b : ℝ} (ha : 0 < a) (hab : a < b)
+    {μ : ℕ → ℝ} (hμ_pos : ∀ k, 0 < μ k) (hμ_tend : Tendsto μ atTop atTop)
+    {z : ℕ → MPCCPoint nx nLam}
+    (hfeas_gap : ∀ k, P.h (z k) = 0)
+    (hmin : ∀ k, IsLocalMinOn (P.gapPenaltyNLP a b (μ k)).obj {y | P.h y = 0} (z k))
+    (hbdd : ∃ M : ℝ, ∀ k, |P.J (z k) + μ k * dGap a b (z k).2.1 (z k).2.2| ≤ M)
+    {zBar : MPCCPoint nx nLam} {φ : ℕ → ℕ} (hφ : StrictMono φ)
+    (hz_sub : Tendsto (z ∘ φ) atTop (𝓝 zBar))
+    (hJ : ContDiff ℝ 2 P.J)
+    (hh : ∀ j : Fin nh, ContDiff ℝ 2 (fun y ↦ P.h y j))
+    (hlicq : P.HasMPCCLICQ zBar)
+    (hulsc : P.HasULSC zBar) :
+    P.IsStronglyStationary zBar := by
+  have hb : 0 < b := lt_trans ha hab
+  have hh1 : ∀ j : Fin nh, ContDiff ℝ 1 (fun y ↦ P.h y j) := fun j ↦ (hh j).of_le (by norm_num)
+  obtain ⟨M₀, hM₀⟩ := eventually_atTop.mp
+    (eventually_linearIndependent_fderiv_h_of_mpccLICQ hlicq hh1 hz_sub)
+  let φ' : ℕ → ℕ := fun m ↦ φ (m + M₀)
+  have hshift_mono : StrictMono (fun m : ℕ ↦ m + M₀) := fun _ _ h ↦ Nat.add_lt_add_right h M₀
+  have hφ' : StrictMono φ' := hφ.comp hshift_mono
+  let μ' : ℕ → ℝ := fun m ↦ μ (φ' m)
+  let z' : ℕ → MPCCPoint nx nLam := fun m ↦ z (φ' m)
+  have hμ'_pos : ∀ m, 0 < μ' m := fun m ↦ hμ_pos (φ' m)
+  have hμ'_tend : Tendsto μ' atTop atTop := hμ_tend.comp hφ'.tendsto_atTop
+  have hz'_sub : Tendsto (z' ∘ id) atTop (𝓝 zBar) := hz_sub.comp hshift_mono.tendsto_atTop
+  have hbdd' : ∃ M : ℝ, ∀ m, |P.J (z' m) + μ' m * dGap a b (z' m).2.1 (z' m).2.2| ≤ M := by
+    obtain ⟨M, hM⟩ := hbdd; exact ⟨M, fun m ↦ hM (φ' m)⟩
+  have hrank' : ∀ m : ℕ,
+      LinearIndependent ℝ (fun j : Fin nh ↦ fderiv ℝ (fun y ↦ P.h y j) (z' m)) :=
+    fun m ↦ hM₀ (m + M₀) (Nat.le_add_left M₀ m)
+  have hkkt_ex : ∀ m : ℕ, ∃ u : EuclideanSpace ℝ (Fin nh),
+      IsLC1NLPKKT P.J (fun y : MPCCPoint nx nLam ↦ μ' m * dGap a b y.2.1 y.2.2)
+        P.h (z' m) u := fun m ↦ by
+    have hg_lc1 := isLC1_const_mul_dGap (nx := nx) (nLam := nLam) ha hb (μ' m)
+    obtain ⟨u, hu, _⟩ := lc1_nlp_first_order_necessary (hfeas_gap (φ' m))
+      (hmin (φ' m)) ((hJ.differentiable (by norm_num)) (z' m))
+      (hg_lc1.1 (z' m)) (fun j ↦ (hh1 j).contDiffAt) (hrank' m)
+    exact ⟨u, hu⟩
+  choose u' hu'_kkt using hkkt_ex
+  have hsonc' : ∀ m : ℕ, ∀ d ∈ criticalCone P.h (z' m),
+      0 ≤ secondDirDeriv
+        (fun y : MPCCPoint nx nLam ↦ P.J y + μ' m * dGap a b y.2.1 y.2.2 +
+          ∑ j : Fin nh, u' m j * P.h y j)
+        (z' m) d d := fun m d hd ↦ by
+    have hg_lc1 := isLC1_const_mul_dGap (nx := nx) (nLam := nLam) ha hb (μ' m)
+    have hg_d2_raw := ((hasSecondDirDeriv_dGap ha.ne' hb.ne' (z' m).2 d.2).comp_clm
+      projLamEta).const_mul (μ' m)
+    have hg_d2 : HasSecondDirDeriv
+        (fun y : MPCCPoint nx nLam ↦ μ' m * dGap a b y.2.1 y.2.2) (z' m) d d
+        (secondDirDeriv (fun y : MPCCPoint nx nLam ↦ μ' m * dGap a b y.2.1 y.2.2)
+          (z' m) d d) :=
+      hg_d2_raw.secondDirDeriv_eq.symm ▸ hg_d2_raw
+    exact lc1_nlp_second_order_necessary_lagrangian (hmin (φ' m)) (hu'_kkt m)
+      hJ.contDiffAt hg_lc1 (fun j ↦ (hh j).contDiffAt) (hrank' m) hd hg_d2
+  exact limitPoint_isStronglyStationary_lagrangian ha hab hμ'_pos hμ'_tend
+    hu'_kkt hsonc' hbdd' strictMono_id hz'_sub hJ hh hlicq hulsc
 
 end StrongLimit
 

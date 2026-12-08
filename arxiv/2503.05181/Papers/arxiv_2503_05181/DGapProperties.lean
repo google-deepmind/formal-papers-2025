@@ -37,25 +37,23 @@ Analysis"* (`arXiv:2503.05181`):
 
 ## Main declarations
 
-- `Papers.«arxiv-2503.05181».dGap_eq_sum_scalarDGap`.
+- `Papers.arxiv_2503_05181.dGap_eq_sum_scalarDGap`.
 - `scalarDGap_nonneg`, `scalarDGap_eq_zero_iff`, `dGap_nonneg`,
   `dGap_eq_zero_iff_isComplementarity`.
 - `hasDerivAt_half_max_zero_sq`, `lipschitzWith_max_zero`, `scalarDGapGradLam`,
-  `scalarDGapGradEta`, `hasFDerivAt_scalarDGap`, `fderiv_scalarDGap_apply`, `isLC1_scalarDGap`,
-  `hasFDerivAt_dGap`, `fderiv_dGap_apply`, `isLC1_dGap`.
+  `scalarDGapGradEta`, `hasFDerivAt_scalarDGap`, `fderiv_scalarDGap_apply`,
+  `exists_lipschitzWith_fderiv_scalarDGap`, `isLC1_scalarDGap`, `hasFDerivAt_dGap`,
+  `fderiv_dGap_apply`, `exists_lipschitzWith_fderiv_dGap`, `isLC1_dGap`.
 - `scalarDGapGradLam_mul_gradEta_nonneg`, `neg_mul_scalarDGapGrad_lt_zero_iff`,
   `neg_mul_scalarDGapGrad_pos_iff`, `neg_mul_scalarDGapGradEta_eq_zero_of_gt`,
   `neg_mul_scalarDGapGradLam_eq_zero_of_lt`.
 
 ## Source correspondence
 
-- `root.tex`, eq. `(8)` (`\label{equation: explicit expression of D gap gradient}`),
-  Proposition 2 (`\label{proposition: properties of D gap function}`), and eqs. `(10)`–`(11)`
-  (`\label{equation: reformulate D gap function as the sum of scalar functions}`,
-  `\label{equation: scalar D gap function explicit expression}`): Sections 1–3.
-- `root.tex`, eqs. `(25)`–`(26)` (`\label{equation: expand scalar D gap grad wrt lambda}`,
-  `\label{equation: expand scalar D gap grad wrt eta}`) and Figure 1
-  (`\label{fig:sign of multiplier}`): Section 4.
+- `root.tex`, Proposition 2 (`root.tex:200-224`, eq. `(6)`) and eqs. `(7)`–`(8)`
+  (`root.tex:227-236`): Sections 1–3.
+- `root.tex`, eqs. `(30)`–`(31)` (`root.tex:470-488`) and Figure 1 (`root.tex:492-497`):
+  Section 4.
 -/
 
 public section
@@ -372,10 +370,9 @@ private lemma lipschitzWith_max_linear (c : ℝ) :
     lipschitzWith_max_zero.comp hlin
   simpa [Function.comp_def] using hcomp
 
-/-- The scalar D-gap function `(x, y) ↦ δ^{ab}(x, y)` is `LC^1` (with globally Lipschitz
-gradient). -/
-theorem isLC1_scalarDGap {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    IsLC1 (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) := by
+/-- The Fréchet derivative of `(x, y) ↦ δ^{ab}(x, y)` is globally Lipschitz for `a, b ≠ 0`. -/
+theorem exists_lipschitzWith_fderiv_scalarDGap {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    ∃ K : ℝ≥0, LipschitzWith K (fderiv ℝ (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2)) := by
   have hfderiv : fderiv ℝ (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) = fun p : ℝ × ℝ ↦
       scalarDGapGradLam a b p.1 p.2 • ContinuousLinearMap.fst ℝ ℝ ℝ +
         scalarDGapGradEta a b p.1 p.2 • ContinuousLinearMap.snd ℝ ℝ ℝ :=
@@ -404,6 +401,13 @@ theorem isLC1_scalarDGap {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
   have hLip := (lipschitzWith_smul_const hLam (ContinuousLinearMap.fst ℝ ℝ ℝ)).add
     (lipschitzWith_smul_const hEta (ContinuousLinearMap.snd ℝ ℝ ℝ))
   rw [← hfderiv] at hLip
+  exact ⟨_, hLip⟩
+
+/-- The scalar D-gap function `(x, y) ↦ δ^{ab}(x, y)` is `LC^1` (with globally Lipschitz
+gradient). -/
+theorem isLC1_scalarDGap {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    IsLC1 (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) := by
+  obtain ⟨_, hLip⟩ := exists_lipschitzWith_fderiv_scalarDGap ha hb
   exact IsLC1.of_lipschitzWith
     (fun p ↦ (hasFDerivAt_scalarDGap ha hb p).differentiableAt) hLip
 
@@ -470,18 +474,18 @@ theorem fderiv_dGap_single_eta {nLam : ℕ} {a b : ℝ} (ha : a ≠ 0) (hb : b �
   rw [fderiv_dGap_apply ha hb (lam, eta) (0, EuclideanSpace.single i (1 : ℝ))]
   simp [EuclideanSpace.single]
 
-/-- The D-gap function `(λ, η) ↦ φ^{ab}(λ, η)` is `LC^1` for all `a > 0, b > 0`. -/
-theorem isLC1_dGap {nLam : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    IsLC1 (fun p : EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) ↦
-      dGap a b p.1 p.2) := by
-  refine ⟨fun p ↦ (hasFDerivAt_dGap ha.ne' hb.ne' p).differentiableAt, ?_⟩
+/-- The Fréchet derivative of `(λ, η) ↦ φ^{ab}(λ, η)` is globally Lipschitz for `a, b ≠ 0`. -/
+theorem exists_lipschitzWith_fderiv_dGap {nLam : ℕ} {a b : ℝ} (ha : a ≠ 0) (hb : b ≠ 0) :
+    ∃ K : ℝ≥0, LipschitzWith K
+      (fderiv ℝ (fun p : EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) ↦
+        dGap a b p.1 p.2)) := by
   have hfun : (fun p : EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) ↦
       dGap a b p.1 p.2) =
       fun p ↦ ∑ i : Fin nLam,
         (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) (coordPairCLM i p) := by
     ext p
-    exact dGap_eq_sum_scalarDGap ha.ne' hb.ne' p.1 p.2
-  have hloc := (isLC1_scalarDGap ha.ne' hb.ne').2
+    exact dGap_eq_sum_scalarDGap ha hb p.1 p.2
+  obtain ⟨K, hK⟩ := exists_lipschitzWith_fderiv_scalarDGap ha hb
   have hfderiv : fderiv ℝ
       (fun p : EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) ↦ dGap a b p.1 p.2) =
       fun p ↦ ∑ i : Fin nLam,
@@ -491,21 +495,17 @@ theorem isLC1_dGap {nLam : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     rw [hfun, fderiv_fun_sum]
     · refine Finset.sum_congr rfl fun i _ ↦ ?_
       exact (fderiv_comp p
-        ((hasFDerivAt_scalarDGap ha.ne' hb.ne' (coordPairCLM i p)).differentiableAt)
+        ((hasFDerivAt_scalarDGap ha hb (coordPairCLM i p)).differentiableAt)
         (coordPairCLM i).differentiableAt).trans (by rw [(coordPairCLM i).fderiv])
     · intro i _
-      exact ((hasFDerivAt_scalarDGap ha.ne' hb.ne' (coordPairCLM i p)).differentiableAt).comp p
+      exact ((hasFDerivAt_scalarDGap ha hb (coordPairCLM i p)).differentiableAt).comp p
         (coordPairCLM i).differentiableAt
   rw [hfderiv]
-  have hterm : ∀ i : Fin nLam, LocallyLipschitz (fun p ↦
+  have hterm : ∀ i : Fin nLam, LipschitzWith (‖coordPairCLM i‖₊ * K * ‖coordPairCLM i‖₊) (fun p ↦
       (fderiv ℝ (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) (coordPairCLM i p)).comp
         (coordPairCLM i)) := by
-    intro i p
-    obtain ⟨K, U, hU, hLip⟩ := hloc (coordPairCLM i p)
-    refine ⟨‖coordPairCLM i‖₊ * K * ‖coordPairCLM i‖₊, (coordPairCLM i) ⁻¹' U,
-      (coordPairCLM i).continuous.continuousAt.preimage_mem_nhds hU, ?_⟩
-    rw [lipschitzOnWith_iff_dist_le_mul]
-    intro p₁ hp₁ p₂ hp₂
+    intro i
+    refine LipschitzWith.of_dist_le_mul fun p₁ p₂ ↦ ?_
     have hdist : dist
         ((fderiv ℝ (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) (coordPairCLM i p₁)).comp
           (coordPairCLM i))
@@ -516,8 +516,7 @@ theorem isLC1_dGap {nLam : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
           ‖coordPairCLM i‖ := by
       rw [dist_eq_norm, dist_eq_norm, ← ContinuousLinearMap.sub_comp]
       exact ContinuousLinearMap.opNorm_comp_le _ _
-    have h1 := (lipschitzOnWith_iff_dist_le_mul.mp hLip) (coordPairCLM i p₁) hp₁
-      (coordPairCLM i p₂) hp₂
+    have h1 := hK.dist_le_mul (coordPairCLM i p₁) (coordPairCLM i p₂)
     have h2 := (coordPairCLM i).lipschitzWith.dist_le_mul p₁ p₂
     calc dist _ _
         ≤ dist _ _ * ‖coordPairCLM i‖ := hdist
@@ -528,16 +527,24 @@ theorem isLC1_dGap {nLam : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
       _ = ↑(‖coordPairCLM i‖₊ * K * ‖coordPairCLM i‖₊) * dist p₁ p₂ := by
           push_cast
           ring
-  suffices hsum : ∀ s : Finset (Fin nLam), LocallyLipschitz (fun p ↦ ∑ i ∈ s,
-      (fderiv ℝ (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) (coordPairCLM i p)).comp
-        (coordPairCLM i)) from hsum Finset.univ
+  suffices hsum : ∀ s : Finset (Fin nLam),
+      ∃ L : ℝ≥0, LipschitzWith L (fun p ↦ ∑ i ∈ s,
+        (fderiv ℝ (fun q : ℝ × ℝ ↦ scalarDGap a b q.1 q.2) (coordPairCLM i p)).comp
+          (coordPairCLM i)) from hsum Finset.univ
   intro s
   induction s using Finset.induction_on with
-  | empty =>
-    simpa using (LipschitzWith.const (0 : (EuclideanSpace ℝ (Fin nLam) ×
-      EuclideanSpace ℝ (Fin nLam)) →L[ℝ] ℝ)).locallyLipschitz
+  | empty => exact ⟨0, by simp⟩
   | @insert a s ha ih =>
-    simpa only [Finset.sum_insert ha] using (hterm a).add ih
+    obtain ⟨L, hL⟩ := ih
+    exact ⟨_, by simpa only [Finset.sum_insert ha] using (hterm a).add hL⟩
+
+/-- The D-gap function `(λ, η) ↦ φ^{ab}(λ, η)` is `LC^1` for all `a > 0, b > 0`. -/
+theorem isLC1_dGap {nLam : ℕ} {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    IsLC1 (fun p : EuclideanSpace ℝ (Fin nLam) × EuclideanSpace ℝ (Fin nLam) ↦
+      dGap a b p.1 p.2) := by
+  obtain ⟨_, hLip⟩ := exists_lipschitzWith_fderiv_dGap (nLam := nLam) ha.ne' hb.ne'
+  exact IsLC1.of_lipschitzWith
+    (fun p ↦ (hasFDerivAt_dGap ha.ne' hb.ne' p).differentiableAt) hLip
 
 end Differentiability
 
@@ -545,13 +552,13 @@ end Differentiability
 
 section PiecewiseGradients
 
-/-- Branch 1 of eq. `(25)`: when `y ≥ b * x` and `y ≥ a * x`, `∂_x δ^{ab}(x, y) = (b - a) * x`. -/
+/-- Branch 1 of eq. `(30)`: when `y ≥ b * x` and `y ≥ a * x`, `∂_x δ^{ab}(x, y) = (b - a) * x`. -/
 theorem scalarDGapGradLam_of_ge_of_ge {a b x y : ℝ} (hb : b * x ≤ y) (ha : a * x ≤ y) :
     scalarDGapGradLam a b x y = (b - a) * x := by
   rw [scalarDGapGradLam_apply, max_eq_right (sub_nonneg.mpr ha), max_eq_right (sub_nonneg.mpr hb)]
   ring
 
-/-- Branch 1 of eq. `(26)`: when `y ≥ b * x` and `y ≥ a * x`, `∂_y δ^{ab}(x, y) = 0`. -/
+/-- Branch 1 of eq. `(31)`: when `y ≥ b * x` and `y ≥ a * x`, `∂_y δ^{ab}(x, y) = 0`. -/
 theorem scalarDGapGradEta_of_ge_of_ge {a b x y : ℝ} (ha0 : a ≠ 0) (hb0 : b ≠ 0)
     (hb : b * x ≤ y) (ha : a * x ≤ y) :
     scalarDGapGradEta a b x y = 0 := by
@@ -559,13 +566,13 @@ theorem scalarDGapGradEta_of_ge_of_ge {a b x y : ℝ} (ha0 : a ≠ 0) (hb0 : b �
   field_simp [ha0, hb0]
   ring
 
-/-- Branch 2 of eq. `(25)`: when `y ≤ b * x` and `y ≥ a * x`, `∂_x δ^{ab}(x, y) = y - a * x`. -/
+/-- Branch 2 of eq. `(30)`: when `y ≤ b * x` and `y ≥ a * x`, `∂_x δ^{ab}(x, y) = y - a * x`. -/
 theorem scalarDGapGradLam_of_le_of_ge {a b x y : ℝ} (hb : y ≤ b * x) (ha : a * x ≤ y) :
     scalarDGapGradLam a b x y = y - a * x := by
   rw [scalarDGapGradLam_apply, max_eq_right (sub_nonneg.mpr ha), max_eq_left (sub_nonpos.mpr hb)]
   ring
 
-/-- Branch 2 of eq. `(26)`: when `y ≤ b * x` and `y ≥ a * x`,
+/-- Branch 2 of eq. `(31)`: when `y ≤ b * x` and `y ≥ a * x`,
 `∂_y δ^{ab}(x, y) = (b * x - y) / b`. -/
 theorem scalarDGapGradEta_of_le_of_ge {a b x y : ℝ} (ha0 : a ≠ 0) (hb0 : b ≠ 0)
     (hb : y ≤ b * x) (ha : a * x ≤ y) :
@@ -574,26 +581,26 @@ theorem scalarDGapGradEta_of_le_of_ge {a b x y : ℝ} (ha0 : a ≠ 0) (hb0 : b �
   field_simp [ha0, hb0]
   ring
 
-/-- Branch 3 of eq. `(25)`: when `y ≤ b * x` and `y ≤ a * x`, `∂_x δ^{ab}(x, y) = 0`. -/
+/-- Branch 3 of eq. `(30)`: when `y ≤ b * x` and `y ≤ a * x`, `∂_x δ^{ab}(x, y) = 0`. -/
 theorem scalarDGapGradLam_of_le_of_le {a b x y : ℝ} (hb : y ≤ b * x) (ha : y ≤ a * x) :
     scalarDGapGradLam a b x y = 0 := by
   rw [scalarDGapGradLam_apply, max_eq_left (sub_nonpos.mpr ha), max_eq_left (sub_nonpos.mpr hb),
     sub_self]
 
-/-- Branch 3 of eq. `(26)`: when `y ≤ b * x` and `y ≤ a * x`,
+/-- Branch 3 of eq. `(31)`: when `y ≤ b * x` and `y ≤ a * x`,
 `∂_y δ^{ab}(x, y) = (1 / a - 1 / b) * y`. -/
 theorem scalarDGapGradEta_of_le_of_le {a b x y : ℝ} (hb : y ≤ b * x) (ha : y ≤ a * x) :
     scalarDGapGradEta a b x y = (1 / a - 1 / b) * y := by
   rw [scalarDGapGradEta_apply, max_eq_left (sub_nonpos.mpr ha), max_eq_left (sub_nonpos.mpr hb)]
   ring
 
-/-- Branch 4 of eq. `(25)`: when `y ≥ b * x` and `y ≤ a * x`, `∂_x δ^{ab}(x, y) = b * x - y`. -/
+/-- Branch 4 of eq. `(30)`: when `y ≥ b * x` and `y ≤ a * x`, `∂_x δ^{ab}(x, y) = b * x - y`. -/
 theorem scalarDGapGradLam_of_ge_of_le {a b x y : ℝ} (hb : b * x ≤ y) (ha : y ≤ a * x) :
     scalarDGapGradLam a b x y = b * x - y := by
   rw [scalarDGapGradLam_apply, max_eq_left (sub_nonpos.mpr ha), max_eq_right (sub_nonneg.mpr hb)]
   ring
 
-/-- Branch 4 of eq. `(26)`: when `y ≥ b * x` and `y ≤ a * x`,
+/-- Branch 4 of eq. `(31)`: when `y ≥ b * x` and `y ≤ a * x`,
 `∂_y δ^{ab}(x, y) = (y - a * x) / a`. -/
 theorem scalarDGapGradEta_of_ge_of_le {a b x y : ℝ} (ha0 : a ≠ 0) (hb0 : b ≠ 0)
     (hb : b * x ≤ y) (ha : y ≤ a * x) :
