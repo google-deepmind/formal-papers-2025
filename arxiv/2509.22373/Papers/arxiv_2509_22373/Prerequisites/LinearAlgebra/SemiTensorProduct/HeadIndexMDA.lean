@@ -1,10 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Daizhan Cheng, Zhengping Ji, "On Universal Eigenvalues and Eigenvectors of Hypermatrices", arXiv:2310.14266, https://arxiv.org/abs/2310.14266.
-   Original paper copyright (c) 2023 the author(s), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
-   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement
-   by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization; shared prerequisite from arXiv:2310.14266
+   imported by arxiv:2509.22373) from: Daizhan Cheng, Zhengping Ji, "On Universal Eigenvalues
+   and Eigenvectors of Hypermatrices", arXiv:2310.14266, https://arxiv.org/abs/2310.14266v2.
+   Original paper copyright (c) 2023 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
+   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement by
+   the original authors is implied. See README.md.
 -/
 
 public import PaperLib.LinearAlgebra.PiTensorProduct.SegreCone

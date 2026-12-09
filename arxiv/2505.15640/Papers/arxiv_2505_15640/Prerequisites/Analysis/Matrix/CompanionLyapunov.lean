@@ -6,10 +6,13 @@ Authors: The PaperLib contributors
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Augusto Ferrante, "On the Lyapunov equation with the state matrix in companion form", arXiv:2606.16492, https://arxiv.org/abs/2606.16492.
-   Original paper copyright (c) 2026 the author(s), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
-   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement
-   by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization; shared prerequisite from arXiv:2606.16492
+   imported by arxiv:2505.15640) from: Augusto Ferrante, "On the Lyapunov equation with the
+   state matrix in companion form", arXiv:2606.16492, https://arxiv.org/abs/2606.16492v1.
+   Original paper copyright (c) 2026 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
+   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement by
+   the original authors is implied. See README.md.
 -/
 
 public import PaperLib.LinearAlgebra.Matrix.CompanionMatrix

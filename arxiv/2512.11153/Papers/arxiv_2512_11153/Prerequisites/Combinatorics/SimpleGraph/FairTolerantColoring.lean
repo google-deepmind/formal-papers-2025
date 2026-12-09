@@ -1,10 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Saeed Shaebani, "On Fair and Tolerant Colorings of Graphs", arXiv:2511.14871, https://arxiv.org/abs/2511.14871.
-   Original paper copyright (c) 2025 the author(s), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
-   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement
-   by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization; shared prerequisite from arXiv:2511.14871
+   imported by arxiv:2512.11153) from: Saeed Shaebani, "On Fair and Tolerant Colorings of
+   Graphs", arXiv:2511.14871, https://arxiv.org/abs/2511.14871v2.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
+   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement by
+   the original authors is implied. See README.md.
 -/
 
 public import Mathlib.Basic.Real.Basic

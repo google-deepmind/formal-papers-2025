@@ -1,10 +1,13 @@
 module
 
 /- Source paper attribution (adapted work):
-   Adapted (AI-generated Lean 4 formalization) from: Lei Cai, Wenjuan Chen, "Strong quasi-MV* algebras and their logics", arXiv:2503.13887, https://arxiv.org/abs/2503.13887.
-   Original paper copyright (c) 2025 the author(s), licensed under CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
-   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement
-   by the original authors is implied. See README.md.
+   Adapted (AI-generated Lean 4 formalization; shared prerequisite from arXiv:2503.13887
+   imported by arxiv:2503.14081) from: Lei Cai, Wenjuan Chen, "Strong quasi-MV* algebras and
+   their logics", arXiv:2503.13887, https://arxiv.org/abs/2503.13887v1.
+   Original paper copyright (c) 2025 the author(s), licensed under CC BY 4.0
+   (https://creativecommons.org/licenses/by/4.0/), provided without warranties.
+   Modifications: mathematical statements and proofs formalized in Lean 4; no endorsement by
+   the original authors is implied. See README.md.
 -/
 
 public import PaperLib.Algebra.MVStarAlgebra.WajsbergStar
