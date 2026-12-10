@@ -1,0 +1,75 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2510.22886"
+  description: "Recursive game coalgebras, normal play, and the unital Bouton monoid."
+  authors:
+    - "Ryuya Hora (project direction)"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Games as recursive coalgebras: A categorical view on the Nim-sum"
+    authors:
+      - "Ryuya Hora"
+    id: "arxiv:2510.22886"
+    type: "article"
+    location: "Sections 2–5 and Appendices A–C, unital case"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "participated"
+    year: 2025
+    url: "https://arxiv.org/abs/2510.22886v3"
+    source_category: "arxiv"
+    arxiv: "2510.22886"
+    arxiv_version: "v3"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "OpenAI Codex (GPT-6)"
+
+status:
+  scope: "The unital theory, including the correction to Theorem 4.8. See README.md for the section map."
+  main_results:
+    - declaration: "Papers.arxiv_2510_22886.gamesEquivalence"
+      file: "Papers/arxiv_2510_22886/Main.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.bouton_nim"
+      file: "Papers/arxiv_2510_22886/Nim.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.grundy_conwaySum"
+      file: "Papers/arxiv_2510_22886/Play.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.unitalBoutonExists"
+      file: "Papers/arxiv_2510_22886/Bouton.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.boutonNimEquiv"
+      file: "Papers/arxiv_2510_22886/Nim.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.cofreeAdjunction"
+      file: "Papers/arxiv_2510_22886/Cofree.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.gameCategoryProperties"
+      file: "Papers/arxiv_2510_22886/Closed.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.bouton_algebra_rule"
+      file: "Papers/arxiv_2510_22886/AlgebraRule.lean"
+      sorry_count: 0
+    - declaration: "Papers.arxiv_2510_22886.partisanTerminal"
+      file: "Papers/arxiv_2510_22886/Partisan.lean"
+      sorry_count: 0
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
