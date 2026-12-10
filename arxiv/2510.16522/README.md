@@ -53,3 +53,7 @@ The paper's informal/computational remarks—specifically the exhaustive verific
 - `Papers.arxiv_2510_16522.localMaxInt_six_Icc_41`: $\Delta_{6,0}([0, 41]) = 12$.
 - `Papers.arxiv_2510_16522.exists_avoidSet_of_dvd`: composite-modulus periodic sets of density $(q+1)/(4q)$ avoiding $A + A - 2A = \mathbb{Z}_m$ whenever $q \mid m$ and $q \equiv 3 \pmod 4$.
 - `Papers.arxiv_2510_16522.autocorr_eq_cosine_sum`, `fourier_lp_constraint`: positive-definite cosine expansion of $\delta(A \cap (A - x))$ and coupling to $\overline{a}_X(\{i, j\})$.
+
+## Related formalizations
+
+- [https://github.com/danielvarga/kravitz_sets](https://github.com/danielvarga/kravitz_sets) — Independent Lean 4 formalization referencing arXiv:2510.16522.

@@ -43,6 +43,9 @@ related_formalizations:
     relationship: "builds-on"
   - id: "https://github.com/TauCetiProject/TauCeti"
     relationship: "builds-on"
+  - id: "https://github.com/djalilchafai/cutoff-fastdiff"
+    relationship: "independent"
+    note: "Independent Lean 4 formalization referencing arXiv:2503.11770."
 
 automation:
   methods:

@@ -48,3 +48,7 @@ None.
 | Section 4, Theorem 4.4 (`th2wor`) | `worTermCov_diag`, `worTermCov_offDiag`, `variance_averagePrecisionAtMin_wor`, `variance_averagePrecisionAtMin_perm` |
 | Section 5, Theorem 5.1, Equation (5.1) (`th1wr`, `eq5`) | `integral_averagePrecisionAt_wr`, `mean_integral_averagePrecisionAt_wr` |
 | Section 5, Theorem 5.2 (`th2wr`) | `wrTermCov_diag`, `wrTermCov_offDiag`, `variance_averagePrecisionAt_wr` |
+
+## Related formalizations
+
+- [https://github.com/shntnu/expected_ap](https://github.com/shntnu/expected_ap) — Independent Lean 4 formalization referencing arXiv:2511.02571.

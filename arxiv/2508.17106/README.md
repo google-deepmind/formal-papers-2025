@@ -70,3 +70,7 @@ During formalization of `2509010Revision.tex` (`arXiv:2508.17106v2`), two mathem
 lake build
 lake exe runLinter --no-build
 ```
+
+## Related formalizations
+
+- [https://github.com/na0b/superposition-lean](https://github.com/na0b/superposition-lean) — Independent Lean 4 formalization referencing arXiv:2508.17106.

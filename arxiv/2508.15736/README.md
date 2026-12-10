@@ -78,3 +78,7 @@ All formalizations are exported from [`Papers/arxiv_2508_15736/`](Papers/arxiv_2
 | `MorseFunctionComplex.lean` | Section 4 Definition 4.1 (`tildeMorseComplex`, `augMorseComplexEquiv`), Lemma 4.2 (`cover_birthDeathTransition`), Example 4.3 (`∂Δ²`, Figure 2), Lemma 4.4 (`singleton_birthDeathTransition`), Example 4.5 (`Δ¹`, Figures 3–4), and Theorem 4.6 (`morse_birthDeathSequence`). |
 | `FormanAndTopology.lean` | Section 5 Theorem 5.1 (`morseHomologyLinearEquivSimplicialRat` and arbitrary-ring/integral versions per Remark 5.3), Theorem 5.2 (`morse_equality_rat`), Definition 5.4 (`TransitivelyConnected`), Proposition 5.5, Theorem 5.6 (`unique_morseFunction_quotient`), and Corollary 5.7 (Alexandrov and order-complex connectedness). |
 | `ErrataCounterexamples.lean` | Standard-Lean-axioms counterexamples for every source discrepancy logged in `## Formalization Notes`. |
+
+## Related formalizations
+
+- [https://github.com/ChongZheng-work/discrete-morse-lean](https://github.com/ChongZheng-work/discrete-morse-lean) — Independent Lean 4 formalization referencing arXiv:2508.15736.
