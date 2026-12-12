@@ -6,11 +6,10 @@ module
 public import Papers.arxiv_2510_22886.Closed
 public import Mathlib.Combinatorics.Enumerative.Stirling
 import Mathlib.Tactic.Ring
-import Mathlib.Tactic.NormNum
 
 /-! # Products of star games -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -65,7 +64,7 @@ noncomputable abbrev starProduct (A B : Type u) : Game.{u} where
       exact Finset.notMem_empty _ h'⟩
 
 /-- First coordinate in the categorical product of stars. -/
-def starFst : starProduct A B ⟶ star A where
+@[expose] def starFst : starProduct A B ⟶ star A where
   fn
     | .inl _ => none
     | .inr p => some p.1
@@ -79,14 +78,14 @@ def starFst : starProduct A B ⟶ star A where
     cases p with
     | inl r =>
       cases q with
-      | none => exact False.elim (((star_move _ _).mp h).2 rfl)
+      | none => exact False.elim (((star_move _ _).mp h).right rfl)
       | some a =>
-        obtain ⟨b, hb⟩ := r.property.1 a
+        obtain ⟨b, hb⟩ := r.property.left a
         exact ⟨.inr (a, b), Finset.mem_map.mpr ⟨_, hb, rfl⟩, rfl⟩
     | inr p => exact False.elim (Finset.notMem_empty _ h)
 
 /-- Second coordinate in the categorical product of stars. -/
-def starSnd : starProduct A B ⟶ star B where
+@[expose] def starSnd : starProduct A B ⟶ star B where
   fn
     | .inl _ => none
     | .inr p => some p.2
@@ -100,9 +99,9 @@ def starSnd : starProduct A B ⟶ star B where
     cases p with
     | inl r =>
       cases q with
-      | none => exact False.elim (((star_move _ _).mp h).2 rfl)
+      | none => exact False.elim (((star_move _ _).mp h).right rfl)
       | some b =>
-        obtain ⟨a, ha⟩ := r.property.2 b
+        obtain ⟨a, ha⟩ := r.property.right b
         exact ⟨.inr (a, b), Finset.mem_map.mpr ⟨_, ha, rfl⟩, rfl⟩
     | inr p => exact False.elim (Finset.notMem_empty _ h)
 
@@ -114,10 +113,10 @@ theorem star_root_iff {G : Game.{u}} [Nonempty A] (f : G ⟶ star A) (x) :
     obtain ⟨t, ht, _⟩ := f.liftMove x (some a) ((star_move _ _).mpr ⟨h, Option.some_ne_none _⟩)
     exact ⟨t, ht⟩
   · rintro ⟨t, ht⟩
-    exact ((star_move _ _).mp (f.preserve _ _ ht)).1
+    exact ((star_move _ _).mp (f.preserve _ _ ht)).left
 
 /-- The equivalence between star morphisms and surjections of leaf sets. -/
-noncomputable def starHomEquiv [Nonempty A] [Nonempty B] :
+@[expose] noncomputable def starHomEquiv [Nonempty A] [Nonempty B] :
     (star A ⟶ star B) ≃ {f : A → B // Function.Surjective f} := by
   classical
   let leaf (f : star A ⟶ star B) (a : A) : B :=
@@ -138,14 +137,14 @@ noncomputable def starHomEquiv [Nonempty A] [Nonempty B] :
         have h : x = none := by simpa using hx
         subst x
         cases y with
-        | none => exact False.elim (((star_move _ _).mp hy).2 rfl)
+        | none => exact False.elim (((star_move _ _).mp hy).right rfl)
         | some b =>
           obtain ⟨a, rfl⟩ := f.property b
           exact ⟨some a, (star_move _ _).mpr ⟨rfl, by simp⟩, rfl⟩ }
   refine ⟨fun f => ⟨leaf f, fun b => ?_⟩, mk, fun f => ?_, fun f => ?_⟩
   · obtain ⟨x, hx, e⟩ := f.liftMove none (some b) ((star_move _ _).mpr ⟨root f, by simp⟩)
     cases x with
-    | none => exact False.elim (((star_move _ _).mp hx).2 rfl)
+    | none => exact False.elim (((star_move _ _).mp hx).right rfl)
     | some a => exact ⟨a, Option.some.inj ((hv f a).trans e)⟩
   · apply GameHom.ext
     funext t
@@ -197,7 +196,7 @@ noncomputable def starLift : G ⟶ starProduct A B := by
     rw [Finset.map_eq_image, Finset.image_image]
     apply Finset.image_congr
     intro y hy
-    exact dite_eq_right ((star_move _ _).mp (f.preserve x y hy)).2
+    exact dite_eq_right ((star_move _ _).mp (f.preserve x y hy)).right
   · have he := Finset.not_nonempty_iff_eq_empty.mp (fun hn => h ((star_root_iff f x).mpr hn))
     rw [he, Finset.image_empty, show F x = Sum.inr _ from dite_eq_right h]
 
@@ -207,7 +206,7 @@ theorem starLift_fst : starLift f g ≫ starFst = f := by
   change starFst.fn ((starLift f g).fn x) = f.fn x
   by_cases h : f.fn x = none
   · simp [starLift, ofImage, h, starFst]
-  · simpa [starLift, ofImage, h, starFst] using (nonroot_coords f g h).1
+  · simpa [starLift, ofImage, h, starFst] using (nonroot_coords f g h).left
 
 theorem starLift_snd : starLift f g ≫ starSnd = g := by
   apply GameHom.ext
@@ -216,7 +215,7 @@ theorem starLift_snd : starLift f g ≫ starSnd = g := by
   by_cases h : f.fn x = none
   · have hg := (star_root_iff g x).mpr ((star_root_iff f x).mp h)
     simpa [starLift, ofImage, h, starSnd] using hg.symm
-  · simpa [starLift, ofImage, h, starSnd] using (nonroot_coords f g h).2
+  · simpa [starLift, ofImage, h, starSnd] using (nonroot_coords f g h).right
 
 end Product
 
@@ -256,24 +255,27 @@ private theorem stirling_aux (n : ℕ) :
   | zero => decide
   | succ n ih =>
     let s := Nat.stirlingSecond (n + 1)
-    obtain ⟨h, k⟩ := ih
-    change s 2 * s 2 = _ at h
-    change s 2 * s 3 = _ at k
-    change (2*s 2+s 1)*(2*s 2+s 1) = _ ∧ (2*s 2+s 1)*(3*s 3+s 2) = _
+    have h : s 2 * s 2 = 6 * s 4 + 6 * s 3 + s 2 := ih.left
+    have k : s 2 * s 3 = 60 * s 6 + 60 * s 5 + 24 * s 4 + 3 * s 3 := ih.right
+    dsimp only
+    rw [Nat.stirlingSecond_succ_succ (n + 1) 1,
+      Nat.stirlingSecond_succ_succ (n + 1) 2,
+      Nat.stirlingSecond_succ_succ (n + 1) 3,
+      Nat.stirlingSecond_succ_succ (n + 1) 4,
+      Nat.stirlingSecond_succ_succ (n + 1) 5]
+    -- Fold the previous row back into the abbreviation used by the induction hypothesis.
+    rw [show Nat.stirlingSecond (n + 1) = s from rfl]
     rw [show s 1 = 1 from Nat.stirlingSecond_one_right _]
     constructor
     · calc
         _ = 4*(s 2*s 2)+4*s 2+1 := by ring
         _ = _ := by
           rw [h]
-          change _ = 6*(4*s 4+s 3)+6*(3*s 3+s 2)+(2*s 2+s 1)
-          rw [show s 1 = 1 from Nat.stirlingSecond_one_right _]
           ring
     · calc
         _ = 2*(s 2*s 2)+6*(s 2*s 3)+s 2+3*s 3 := by ring
         _ = _ := by
           rw [h, k]
-          change _ = 60*(6*s 6+s 5)+60*(5*s 5+s 4)+24*(4*s 4+s 3)+3*(3*s 3+s 2)
           ring
 
 /-- The numerical Stirling identity from the product of the two- and three-leaf stars. -/
@@ -287,6 +289,6 @@ theorem star_stirling_identity (n : ℕ) :
     change (2*s 2)*(6*s 3) = _
     calc
       _ = 12*(s 2*s 3) := by ring
-      _ = _ := by rw [(stirling_aux n).2]; ring
+      _ = _ := by rw [(stirling_aux n).right]; ring
 
 end Papers.arxiv_2510_22886

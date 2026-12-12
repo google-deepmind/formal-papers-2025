@@ -7,7 +7,7 @@ public import Papers.arxiv_2510_22886.Selective
 
 /-! # Examples of natural game values and adjoints to the nim move map -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -56,7 +56,8 @@ theorem remotenessStep_singleton (n : ℕ) : remotenessStep {n} = n + 1 := by
   unfold remotenessStep
   split
   · rename_i h
-    exact congrArg (· + 1) (Finset.mem_singleton.mp (Finset.mem_filter.mp (Finset.min'_mem _ h)).1)
+    exact congrArg (· + 1)
+      (Finset.mem_singleton.mp (Finset.mem_filter.mp (Finset.min'_mem _ h)).left)
   · simp [xem]
 
 /-- Example 2.7. Exactly one petal may be removed. -/
@@ -66,7 +67,7 @@ abbrev petals : Game.{0} where
     | 0 => ∅
     | n + 1 => {n}
   finiteTime := (wellFounded_iff_isEmpty_descending_chain (r := fun y x : ℕ =>
-    y ∈ (match x with | 0 => ∅ | n + 1 => {n} : Finset ℕ))).1 (by
+    y ∈ (match x with | 0 => ∅ | n + 1 => {n} : Finset ℕ))).mp (by
     apply Subrelation.wf (r := (· < ·)) _ Nat.lt_wfRel.wf
     intro y x h
     cases x <;> simp_all)
@@ -88,7 +89,8 @@ theorem outcome_petals (n : ℕ) : previousWins.eval petals n = decide (n % 2 = 
   | zero => simp [petals]
   | succ n =>
     apply Bool.eq_iff_iff.mpr
-    simp [petals]
+    simp only [petals, Finset.image_singleton, Finset.mem_singleton, Bool.true_eq,
+      decide_eq_true_eq]
     omega
 
 theorem birthday_heap (n : ℕ) : birthday.eval nimHeap n = n := by
@@ -100,6 +102,7 @@ theorem birthday_heap (n : ℕ) : birthday.eval nimHeap n = n := by
   exact (xem_range_eq k).symm
 
 /-- Example 2.5. The legal moves subtract one, two or three. -/
+@[expose]
 def subtractionMoves (n : ℕ) : Finset ℕ := (Finset.range n).filter (fun m => n ≤ m + 3)
 
 /-- Subtraction nim with subtraction set {1, 2, 3}. -/
@@ -107,8 +110,8 @@ abbrev subtractionGame : Game.{0} where
   Position := ℕ
   options := subtractionMoves
   finiteTime := (wellFounded_iff_isEmpty_descending_chain
-    (r := fun y x => y ∈ subtractionMoves x)).1
-    (Subrelation.wf (fun h => Finset.mem_range.mp (Finset.mem_filter.mp h).1) Nat.lt_wfRel.wf)
+    (r := fun y x => y ∈ subtractionMoves x)).mp
+    (Subrelation.wf (fun h => Finset.mem_range.mp (Finset.mem_filter.mp h).left) Nat.lt_wfRel.wf)
 
 theorem subtraction_mod_four (k : ℕ) :
     k % 4 = 0 ↔ ∀ m ∈ subtractionMoves k, m % 4 ≠ 0 := by
@@ -190,18 +193,17 @@ private theorem binaryOutcome_correct (k n : ℕ) (h : n < k) :
     simp only [binaryOutcome, List.all_eq_true, Bool.not_eq_true']
     constructor
     · intro ha i hi he
-      change i ∈ n.bitIndices.toFinset.map Equiv.ulift.symm.toEmbedding at hi
-      obtain ⟨j, hj, rfl⟩ := Finset.mem_map.mp hi
-      have hj' := List.mem_toFinset.mp hj
-      have hjn := j.lt_two_pow_self.trans_le (Nat.two_pow_le_of_mem_bitIndices hj')
+      obtain ⟨j⟩ := i
+      have hbit : j ∈ n.bitIndices := mem_hfOptions_iff.mp hi
+      have hlt : j < n := hfOption_lt hi
       have eq := ih j (by omega)
-      simpa [ha j hj'] using eq.trans he
+      simpa [ha j hbit] using eq.trans he
     · intro ha i hi
       have hin := i.lt_two_pow_self.trans_le (Nat.two_pow_le_of_mem_bitIndices hi)
       rw [ih i (by omega)]
       apply Bool.eq_false_iff.mpr
       apply ha
-      exact Finset.mem_map.mpr ⟨i, List.mem_toFinset.mpr hi, rfl⟩
+      exact mem_hfOptions_iff.mpr hi
 
 /-- At 10000, precisely moves to 8 and 10 leave a previous-player winning position. -/
 theorem binary_winning_moves (y : ULift.{0} ℕ) :

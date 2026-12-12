@@ -8,7 +8,7 @@ public import Mathlib.CategoryTheory.Monad.Comonadicity
 
 /-! # Comonadicity of the position functor -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 

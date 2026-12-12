@@ -7,7 +7,7 @@ public import Papers.arxiv_2510_22886.Closed
 
 /-! # Selective addition and its outcome monoid -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -20,7 +20,7 @@ noncomputable abbrev selectiveSum (G H : Game.{u}) : Game.{u} where
   Position := G.Position × H.Position
   options p := (conwaySum G H).options p ∪ ((G.options p.1) ×ˢ (H.options p.2))
   finiteTime := (wellFounded_iff_isEmpty_descending_chain (r := fun q p : G.Position × H.Position =>
-    q ∈ (conwaySum G H).options p ∪ ((G.options p.1) ×ˢ (H.options p.2)))).1 (by
+    q ∈ (conwaySum G H).options p ∪ ((G.options p.1) ×ˢ (H.options p.2)))).mp (by
     apply Subrelation.wf _ (measure
       (fun p : G.Position × H.Position => G.height p.1 + H.height p.2)).wf
     intro q p h
@@ -43,7 +43,7 @@ theorem selective_move (G H : Game.{u}) (p q : G.Position × H.Position) :
 
 open Classical in
 /-- Selective addition on game morphisms. -/
-def selectiveMap {G G' H H' : Game.{u}} (f : GameHom G G') (g : GameHom H H') :
+@[expose] def selectiveMap {G G' H H' : Game.{u}} (f : GameHom G G') (g : GameHom H H') :
     GameHom (selectiveSum G H) (selectiveSum G' H') where
   fn p := (f.fn p.1, g.fn p.2)
   preserve p q h := by

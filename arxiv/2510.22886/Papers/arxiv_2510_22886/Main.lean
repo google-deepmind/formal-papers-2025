@@ -12,7 +12,7 @@ public import Mathlib.Order.WellFounded
 
 /-! # Games as recursive finite-powerset coalgebras (Theorem 3.14) -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -43,7 +43,7 @@ structure Game where
   finiteTime : IsEmpty {p : ℕ → Position // ∀ n, p (n + 1) ∈ options (p n)}
 
 /-- The underlying finite-powerset coalgebra. -/
-def Game.coalgebra (G : Game) : Endofunctor.Coalgebra finitePowerset :=
+@[expose] def Game.coalgebra (G : Game) : Endofunctor.Coalgebra finitePowerset :=
   ⟨G.Position, ↾G.options⟩
 
 open Classical in
@@ -130,7 +130,7 @@ abbrev RecCoalg := ObjectProperty.FullSubcategory (C := Endofunctor.Coalgebra fi
 
 /-- Send a game to its neighborhood coalgebra and a game morphism to its underlying function. -/
 noncomputable abbrev comparison : Game.{u} ⥤ RecCoalg.{u} where
-  obj G := ⟨G.coalgebra, (recursive_iff_wellFounded _).2
+  obj G := ⟨G.coalgebra, (recursive_iff_wellFounded _).mpr
     (wellFounded_iff_isEmpty_descending_chain.2 G.finiteTime)⟩
   map f := ObjectProperty.homMk
     { f := ↾f.fn
@@ -162,7 +162,7 @@ instance : comparison.{u}.Full where
 instance : comparison.{u}.EssSurj where
   mem_essImage C := by
     let G : Game := ⟨C.obj.V, C.obj.str,
-      wellFounded_iff_isEmpty_descending_chain.1 ((recursive_iff_wellFounded _).1 C.property)⟩
+      wellFounded_iff_isEmpty_descending_chain.mp ((recursive_iff_wellFounded _).mp C.property)⟩
     refine ⟨G, ⟨eqToIso ?_⟩⟩
     rfl
 
@@ -178,7 +178,7 @@ example : ∃ (G : Game.{0}) (x y : G.Position), y ∈ G.options x ∧ x ≠ y :
     apply Subrelation.wf (r := fun y x => y.toNat < x.toNat) _ (measure Bool.toNat).wf
     intro y x hy
     cases x <;> cases y <;> simp_all [moves, Bool.toNat]
-  exact ⟨⟨Bool, moves, wellFounded_iff_isEmpty_descending_chain.1 wf⟩, true, false,
+  exact ⟨⟨Bool, moves, wellFounded_iff_isEmpty_descending_chain.mp wf⟩, true, false,
     by simp [moves], Bool.noConfusion⟩
 
 end Papers.arxiv_2510_22886

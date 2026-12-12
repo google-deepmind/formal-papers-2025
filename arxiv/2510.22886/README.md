@@ -12,7 +12,7 @@ All names below belong to `Papers.arxiv_2510_22886`.
 
 | Source | Checked declarations | Module |
 |---|---|---|
-| Theorems 2.9 and 2.17, Proposition 2.15, Definitions 2.10–2.16 | `bouton_nim`, `grundy_conwaySum`, `previousWins_eq`, `conwaySum`, `mex`, `grundy` | [Nim](Papers/arxiv_2510_22886/Nim.lean), [Play](Papers/arxiv_2510_22886/Play.lean) |
+| Theorems 2.9 and 2.17, Proposition 2.15, Definitions 2.10, 2.13, 2.14 and 2.16 | `bouton_nim`, `grundy_conwaySum`, `previousWins_eq`, `conwaySum`, `mex`, `grundy` | [Nim](Papers/arxiv_2510_22886/Nim.lean), [Play](Papers/arxiv_2510_22886/Play.lean) |
 | Definitions 3.4–3.5, Lemma 3.6, Proposition 3.7 | `IsHylo`, `IsRecursive`, `hylo_pre`, `hylo_post`, `reverseInitialTerminal` | [Recursion](Papers/arxiv_2510_22886/Recursion.lean) |
 | Proposition 3.10, Definition 3.12, Theorem 3.14 | `recursive_iff_wellFounded`, `GameHom`, `gamesEquivalence` | [Main](Papers/arxiv_2510_22886/Main.lean) |
 | Definition 3.17, Propositions 3.18, 3.26 and 3.31, Lemma 3.36 | `GameValue`, `algebraValue`, `fold_fusion`, `hfInitial`, `hfTerminal`, `natural_iff_algebra` | [Values](Papers/arxiv_2510_22886/Values.lean), [Recursion](Papers/arxiv_2510_22886/Recursion.lean) |
@@ -43,6 +43,6 @@ We treat the unital case. In Definition 4.6, read submonoids as containing the a
 
 The nullary condition matters even for normal-play outcome under Conway addition. One may adjoin a fresh identity to any candidate and assign either outcome to this new element. Actual moves and values are unchanged, and binary decomposability still holds. A unital comparison from a submonoid must carry that new identity to the same identity in the proposed minimum. The two readouts are incompatible. The checked statements are `noMinimumWithoutUnitLaw` and its concrete instance `conway_noMinimum_v3`. [Definition 4.6 and Theorem 4.8](https://arxiv.org/html/2510.22886v3#S4.SS2.SSS1)
 
-The category of games, its option maps, and labelled-tree models are particular to the paper. The code uses Mathlib's finite-set functor, endofunctor (co)algebras, monoidal categories and functors, monoid objects, congruence quotients, finite sets, and bitwise xor. The implementation uses classical choice. The xor calculation is for ordinary natural numbers. Proposition 4.14 is instantiated in the universe of small games. Each positive number of heaps in Theorem 2.9 and also the empty tuple are covered.
+The category of games, its option maps, and labelled-tree models are particular to the paper. The code uses Mathlib's finite-set functor, endofunctor (co)algebras, monoidal categories and functors, monoid objects, congruence quotients, finite sets, and bitwise xor. The implementation uses only the standard Lean axioms. The xor calculation is for ordinary natural numbers. Proposition 4.14 is instantiated in the universe of small games. Each positive number of heaps in Theorem 2.9 and also the empty tuple are covered.
 
 The non-unital operations of Examples 4.4 and 4.16 are outside the unital scope. Section 5's questions are research questions. The positive assertions checked in that section include its two propositions, the mex identity and the circular Nim subgame. Literature comparisons, historical remarks and suggested generalizations are discussed in the paper.

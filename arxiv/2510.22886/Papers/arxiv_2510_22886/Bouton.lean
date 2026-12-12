@@ -10,7 +10,7 @@ public import Mathlib.Algebra.Group.WithOne.Defs
 
 /-! # The unital Bouton monoid -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -53,13 +53,14 @@ noncomputable abbrev terminalMonObj : MonObj hfGame.{u} where
   mul_one := hfTerminal.hom_ext _ _
   mul_assoc := hfTerminal.hom_ext _ _
 
-/-- Definition 4.11: the image of the terminal monoid object under the lax monoidal functor. -/
-noncomputable def miniature : MonCat.{u} :=
+/-- Section 4.2.2 (after Fact 4.10): the lax monoidal image of the terminal monoid object. -/
+@[expose] noncomputable def miniature : MonCat.{u} :=
   letI : MonObj hfGame.{u} := terminalMonObj
   letI := positions.monObjObj hfGame.{u}
   @MonCat.of (positions.obj hfGame.{u}) (MonTypeEquivalenceMon.monMonoid _)
 
 /-- Collapse with its codomain bundled as the miniature monoid. -/
+@[expose]
 noncomputable def toMiniature (G : Game.{u}) (x : G.Position) : miniature.{u} := (collapse G).fn x
 
 theorem collapse_combine {G H : Game.{u}} (x : G.Position) (y : H.Position) :
@@ -67,6 +68,7 @@ theorem collapse_combine {G H : Game.{u}} (x : G.Position) (y : H.Position) :
   let f : G ⟶ hfGame := collapse G
   let g : H ⟶ hfGame := collapse H
   have h := types_congr_hom (μ_natural positions f g) (x, y)
+  -- Multiplication in the lax image is the terminal collapse applied to the combined state.
   change _ = (collapse (hfGame ⊗ hfGame)).fn
     (combine hfGame hfGame ((collapse G).fn x) ((collapse H).fn y))
   exact (congrArg (fun k : G ⊗ H ⟶ hfGame => k.fn (combine G H x y))
@@ -84,17 +86,18 @@ structure Decomposition {A : Type u} (v : GameValue.{u} A) (B : Type u) [Monoid 
     value.eval G x * value.eval H y
 
 /-- The state selected by the lax unit evaluates to the target monoid's unit. -/
-def Decomposition.Unital {A B : Type u} {v : GameValue.{u} A} [Monoid B]
+@[expose] def Decomposition.Unital {A B : Type u} {v : GameValue.{u} A} [Monoid B]
     (d : Decomposition v B) : Prop := d.value.eval _ unitPosition = 1
 
 /-- The comparison diagram through a submonoid, including commutation on all of its elements. -/
-def Dominates {A B D : Type u} {v : GameValue.{u} A} [Monoid B] [Monoid D]
+@[expose] def Dominates {A B D : Type u} {v : GameValue.{u} A} [Monoid B] [Monoid D]
     (d : Decomposition v D) (b : Decomposition v B) : Prop :=
   ∃ (S : Submonoid D) (q : S →* B), Function.Surjective q ∧
     (∀ G x, ∃ z : S, z.val = d.value.eval G x ∧ q z = b.value.eval G x) ∧
     ∀ z, b.readout (q z) = d.readout z.val
 
 /-- The homomorphism from the miniature monoid induced by a unital decomposition. -/
+@[expose]
 noncomputable def Decomposition.terminalHom {A D : Type u} {v : GameValue.{u} A} [Monoid D]
     (d : Decomposition v D) (hd : d.Unital) : miniature.{u} →* D where
   toFun := d.value.eval hfGame
@@ -107,7 +110,7 @@ noncomputable abbrev boutonCon {A : Type u} (v : GameValue.{u} A) : Con miniatur
   contextCon (M := miniature.{u}) (v.eval hfGame)
 
 /-- The canonical decomposition in the proof of Theorem 4.8. -/
-noncomputable def canonicalBouton {A : Type u} (v : GameValue.{u} A) :
+@[expose] noncomputable def canonicalBouton {A : Type u} (v : GameValue.{u} A) :
     Decomposition v (boutonCon v).Quotient where
   value.eval G x := (boutonCon v).mk' (toMiniature G x)
   value.natural {G H} f x := congrArg (boutonCon v).mk'

@@ -5,12 +5,13 @@ module
 
 public import Papers.arxiv_2510_22886.Presentable
 public import Papers.arxiv_2510_22886.Classifier
+public import Papers.arxiv_2510_22886.Conway
 public import Mathlib.CategoryTheory.Monoidal.Closed.Types
-public import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
+import Mathlib.CategoryTheory.Adjunction.AdjointFunctorTheorems
 
 /-! # Completeness and closed monoidal structures on games -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -51,6 +52,13 @@ theorem gameCategoryProperties : IsLocallyFinitelyPresentable.{u} Game.{u} ∧
     Nonempty (ComonadicLeftAdjoint positions.{u}) ∧ Nonempty (Subobject.Classifier Game.{u}) :=
   ⟨locallyFinitelyPresentableGames, ⟨positionsComonadic⟩, ⟨gameClassifier⟩⟩
 
+/-- On games, a colimit-preserving left tensor admits a right adjoint. -/
+theorem tensorLeft_isLeftAdjoint [MonoidalCategory Game.{u}] (X : Game.{u})
+    [PreservesColimitsOfSize.{u, u} (tensorLeft X)] : (tensorLeft X).IsLeftAdjoint := by
+  obtain ⟨P, _, hP⟩ := HasCardinalFilteredGenerator.exists_small_generator
+    Game.{u} Cardinal.aleph0
+  exact isLeftAdjoint_of_preservesColimits_of_isSeparating hP.isStrongGenerator.isSeparating _
+
 /-- Corollary B.11. A tensor lifting cartesian product on positions is closed. -/
 noncomputable abbrev closedOfProductLift [MonoidalCategory Game.{u}]
     (c : ∀ X : Game.{u}, positions ⋙ tensorLeft X.Position ≅ tensorLeft X ⋙ positions) :
@@ -60,10 +68,7 @@ noncomputable abbrev closedOfProductLift [MonoidalCategory Game.{u}]
       ⟨fun {_} _ => preservesColimitsOfShape_of_natIso (c X)⟩
     have _ : PreservesColimitsOfSize.{u, u} (tensorLeft X) :=
       ⟨fun {_} _ => preservesColimitsOfShape_of_reflects_of_preserves _ positions⟩
-    have _ : (tensorLeft X).IsLeftAdjoint := by
-      obtain ⟨P, _, hP⟩ := HasCardinalFilteredGenerator.exists_small_generator
-        Game.{u} Cardinal.aleph0
-      exact isLeftAdjoint_of_preservesColimits_of_isSeparating hP.isStrongGenerator.isSeparating _
+    have _ : (tensorLeft X).IsLeftAdjoint := tensorLeft_isLeftAdjoint X
     exact ⟨_, Adjunction.ofIsLeftAdjoint (tensorLeft X)⟩
 
 attribute [local instance] conwayMonoidal

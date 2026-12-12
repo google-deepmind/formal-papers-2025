@@ -4,11 +4,12 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Papers.arxiv_2510_22886.Finite
-public import Papers.arxiv_2510_22886.Conway
+public import Mathlib.CategoryTheory.Presentable.LocallyPresentable
+import Papers.arxiv_2510_22886.Conway
 
 /-! # The category of games is locally finitely presentable -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 

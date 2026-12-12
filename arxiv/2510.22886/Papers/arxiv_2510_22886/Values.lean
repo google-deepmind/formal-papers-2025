@@ -8,7 +8,7 @@ public import Mathlib.Combinatorics.Colex
 
 /-! # Game values and the game of hereditarily finite sets -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -25,9 +25,10 @@ open Classical in
 /-- The recursion principle specialized to a game. -/
 theorem Game.existsUnique_fold (G : Game.{u}) {A : Type v} (a : Finset A → A) :
     ∃! f : G.Position → A, ∀ x, f x = a ((G.options x).image f) :=
-  unique_fold_of_wf G.options (wellFounded_iff_isEmpty_descending_chain.2 G.finiteTime) a
+  unique_fold_of_wf G.options (wellFounded_iff_isEmpty_descending_chain.mpr G.finiteTime) a
 
 /-- Evaluate an algebra by recursion over the moves. -/
+@[expose]
 noncomputable def Game.fold (G : Game.{u}) {A : Type v} (a : Finset A → A) : G.Position → A :=
   (G.existsUnique_fold a).exists.choose
 
@@ -42,7 +43,7 @@ theorem Game.fold_unique (G : Game.{u}) {A : Type v} (a : Finset A → A) (f : G
   (G.existsUnique_fold a).unique h (G.fold_eq a)
 
 /-- Proposition 3.18: evaluating an algebra gives a natural game value. -/
-noncomputable def algebraValue {A : Type v} (a : Finset A → A) : GameValue.{u} A where
+@[expose] noncomputable def algebraValue {A : Type v} (a : Finset A → A) : GameValue.{u} A where
   eval G := G.fold a
   natural {G H} f x := by
     classical
@@ -61,22 +62,37 @@ theorem fold_fusion {A B : Type v} (a : Finset A → A) (b : Finset B → B) (h 
   rw [G.fold_eq, comm, Finset.image_image]
 
 /-- Ackermann coding of hereditarily finite sets, lifted to the universe of positions. -/
-def hfOptions : ULift.{u} ℕ ≃ Finset (ULift.{u} ℕ) :=
+@[expose] def hfOptions : ULift.{u} ℕ ≃ Finset (ULift.{u} ℕ) :=
   Equiv.ulift.trans (Finset.equivBitIndices.trans Equiv.ulift.symm.finsetCongr)
+
+/-- An option in the membership game is a set bit of the Ackermann code. -/
+theorem mem_hfOptions_iff {x y : ULift.{u} ℕ} :
+    y ∈ hfOptions x ↔ y.down ∈ x.down.bitIndices := by
+  -- The lifted equivalence maps the finite set of set-bit indices along ULift.up.
+  change y ∈ x.down.bitIndices.toFinset.map Equiv.ulift.symm.toEmbedding ↔ _
+  constructor
+  · intro h
+    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp h
+    exact List.mem_toFinset.mp hi
+  · intro h
+    exact Finset.mem_map.mpr ⟨y.down, List.mem_toFinset.mpr h, by cases y; rfl⟩
+
+/-- An option has strictly smaller Ackermann code. -/
+theorem hfOption_lt {x y : ULift.{u} ℕ} (h : y ∈ hfOptions x) : y.down < x.down :=
+  y.down.lt_two_pow_self.trans_le (Nat.two_pow_le_of_mem_bitIndices (mem_hfOptions_iff.mp h))
 
 /-- The finite membership graph of hereditarily finite sets. -/
 abbrev hfGame : Game.{u} where
   Position := ULift.{u} ℕ
   options := hfOptions
-  finiteTime := (wellFounded_iff_isEmpty_descending_chain (r := fun y x => y ∈ hfOptions x)).1 (by
+  finiteTime := (wellFounded_iff_isEmpty_descending_chain (r := fun y x => y ∈ hfOptions x)).mp (by
     apply Subrelation.wf (r := fun y x : ULift.{u} ℕ => y.down < x.down) _ (measure ULift.down).wf
     intro y x hy
-    change y ∈ x.down.bitIndices.toFinset.map Equiv.ulift.symm.toEmbedding at hy
-    obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp hy
-    exact i.lt_two_pow_self.trans_le (Nat.two_pow_le_of_mem_bitIndices (List.mem_toFinset.mp hi)))
+    exact hfOption_lt hy)
 
 open Classical in
 /-- A graph homomorphism commuting with successor sets, in the sense of Definition 3.12. -/
+@[expose]
 def ofImage {G H : Game.{u}} (f : G.Position → H.Position)
     (h : ∀ x, (G.options x).image f =
       H.options (f x)) : GameHom G H where
@@ -89,7 +105,7 @@ def ofImage {G H : Game.{u}} (f : G.Position → H.Position)
     exact hz
 
 /-- The unique recursive collapse map. -/
-noncomputable def collapse (G : Game.{u}) : GameHom G hfGame.{u} :=
+@[expose] noncomputable def collapse (G : Game.{u}) : GameHom G hfGame.{u} :=
   ofImage (G.fold hfOptions.symm) (fun x => by
     change _ = hfOptions (G.fold hfOptions.symm x)
     rw [G.fold_eq, Equiv.apply_symm_apply])

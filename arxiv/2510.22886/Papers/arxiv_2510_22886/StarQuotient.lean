@@ -7,7 +7,7 @@ public import Papers.arxiv_2510_22886.Stars
 
 /-! # The product with a two-leaf star does not preserve coequalizers -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 

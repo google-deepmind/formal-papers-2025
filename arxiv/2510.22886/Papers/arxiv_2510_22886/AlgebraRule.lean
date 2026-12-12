@@ -7,7 +7,7 @@ public import Papers.arxiv_2510_22886.Nim
 
 /-! # The Rota–Baxter equation for Conway-sum Bouton monoids -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 

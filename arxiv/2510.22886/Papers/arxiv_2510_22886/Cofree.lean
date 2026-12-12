@@ -9,7 +9,7 @@ public import Mathlib.Data.Fintype.EquivFin
 
 /-! # Labelled hereditarily finite sets and the cofree game -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -22,16 +22,16 @@ inductive LabelTree (A : Type u) where
   | node (label : A) (arity : ℕ) (child : Fin arity → LabelTree A)
 
 /-- The label at the root. -/
-def LabelTree.label : LabelTree A → A
+@[expose] def LabelTree.label : LabelTree A → A
   | .node a _ _ => a
 
 open Classical in
 /-- The set of one-step subtrees. -/
-noncomputable def LabelTree.options : LabelTree A → Finset (LabelTree A)
+@[expose] noncomputable def LabelTree.options : LabelTree A → Finset (LabelTree A)
   | .node _ _ f => Finset.univ.image f
 
 /-- A natural bound on the length of a branch. -/
-def LabelTree.height : LabelTree A → ℕ
+@[expose] def LabelTree.height : LabelTree A → ℕ
   | .node _ _ f => Finset.univ.sup (fun i => (f i).height) + 1
 
 theorem LabelTree.height_lt {t s : LabelTree A} (h : s ∈ t.options) : s.height < t.height := by
@@ -61,7 +61,7 @@ noncomputable abbrev treeGame (A : Type u) : Game.{u} where
   Position := LabelTree A
   options := LabelTree.options
   finiteTime := (wellFounded_iff_isEmpty_descending_chain
-    (r := fun y x : LabelTree A => y ∈ x.options)).1
+    (r := fun y x : LabelTree A => y ∈ x.options)).mp
     (Subrelation.wf (r := fun y x : LabelTree A => y.height < x.height)
       (fun h => LabelTree.height_lt h) (measure LabelTree.height).wf)
 
@@ -72,6 +72,7 @@ theorem decorate_unique (G : Game.{u}) (l : G.Position → A) :
     (fun x => makeNode (l x))
 
 /-- Recursively decorate every accessible position and canonicalize its set of children. -/
+@[expose]
 noncomputable def decorate (G : Game.{u}) (l : G.Position → A) : G.Position → LabelTree A :=
   (decorate_unique G l).exists.choose
 
@@ -84,6 +85,7 @@ theorem decorate_eq (G : Game.{u}) (l : G.Position → A) (x) :
     (decorate G l x).label = l x := by rw [decorate_eq]; rfl
 
 /-- The labelled unfolding as a game morphism. -/
+@[expose]
 noncomputable def treeDecoration (G : Game.{u}) (l : G.Position → A) : GameHom G (treeGame A) :=
   ofImage (decorate G l) (fun x => by
     change _ = (decorate G l x).options
@@ -116,6 +118,7 @@ theorem normalize_fixed (t : (cofreeGame A).Position) : (normalizeTree A).fn t.v
   exact e
 
 /-- Extend a labelling uniquely to a morphism of games. -/
+@[expose]
 noncomputable def cofreeLift (G : Game.{u}) (l : G.Position → A) : GameHom G (cofreeGame A) :=
   restrictRange _ (treeDecoration G l) (fun x => by
     refine ⟨decorate G l x, ?_⟩
@@ -134,6 +137,7 @@ theorem cofreeLift_unique (G : Game.{u}) (f : G ⟶ cofreeGame A) :
   exact (congrFun (decorate_comp (f ≫ j) LabelTree.label) x).symm.trans (normalize_fixed (f.fn x))
 
 /-- The hom-set bijection of Proposition B.14. -/
+@[expose]
 noncomputable def cofreeEquiv (G : Game.{u}) (A : Type u) :
     (positions.obj G ⟶ A) ≃ (G ⟶ cofreeGame A) where
   toFun f := cofreeLift G f

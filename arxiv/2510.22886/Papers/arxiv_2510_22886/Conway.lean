@@ -8,7 +8,7 @@ public import Papers.arxiv_2510_22886.Bouton
 
 /-! # The symmetric monoidal structure of disjunctive sum -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -29,7 +29,7 @@ theorem sum_move (G H : Game.{u}) (p q : G.Position × H.Position) :
   simp [conwaySum, eq_comm, and_comm]
 
 /-- A bijection preserving and reflecting the one-step move relation is a game isomorphism. -/
-def moveIso {G H : Game.{u}} (e : G.Position ≃ H.Position)
+@[expose] def moveIso {G H : Game.{u}} (e : G.Position ≃ H.Position)
     (h : ∀ p q, q ∈ G.options p ↔ e q ∈ H.options (e p)) : G ≅ H where
   hom := ⟨e, fun p q => (h p q).mp, fun p y hy => ⟨e.symm y,
     (h p _).mpr (by simpa using hy), e.apply_symm_apply _⟩⟩
@@ -39,7 +39,7 @@ def moveIso {G H : Game.{u}} (e : G.Position ≃ H.Position)
   inv_hom_id := GameHom.ext (funext e.right_inv)
 
 /-- Disjunctive sum on morphisms. -/
-def conwayMap {G G' H H' : Game.{u}} (f : GameHom G G') (g : GameHom H H') :
+@[expose] def conwayMap {G G' H H' : Game.{u}} (f : GameHom G G') (g : GameHom H H') :
     GameHom (conwaySum G H) (conwaySum G' H') where
   fn p := (f.fn p.1, g.fn p.2)
   preserve p q h := (sum_move _ _ _ _).mpr (by

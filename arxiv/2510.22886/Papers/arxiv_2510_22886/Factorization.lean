@@ -7,7 +7,7 @@ public import Mathlib.GroupTheory.Congruence.Basic
 
 /-! # Minimum monoid factorizations (Appendix A) -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -15,14 +15,14 @@ universe u
 variable {M : Type u} {N A : Type*} [Monoid M] [Monoid N]
 
 /-- Indistinguishability in every two-sided multiplicative context. -/
-def contextCon (v : M → A) : Con M where
+@[expose] def contextCon (v : M → A) : Con M where
   r x y := ∀ l r, v (l * x * r) = v (l * y * r)
   iseqv := ⟨fun _ _ _ => rfl, fun h l r => (h l r).symm, fun h k l r => (h l r).trans (k l r)⟩
   mul' {x y z w} h k l r := by
     simpa only [mul_assoc] using (h l (z * r)).trans (by simpa only [mul_assoc] using k (l * y) r)
 
 /-- The label induced on the syntactic quotient. -/
-def quotientValue (v : M → A) (x : (contextCon v).Quotient) : A :=
+@[expose] def quotientValue (v : M → A) (x : (contextCon v).Quotient) : A :=
   (contextCon v).liftOn x v (fun _ _ h => by simpa using h 1 1)
 
 private theorem respects_context (v : M → A) (g : M →* N) (a : N → A)

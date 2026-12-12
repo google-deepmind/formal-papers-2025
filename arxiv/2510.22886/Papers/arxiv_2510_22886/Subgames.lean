@@ -9,7 +9,7 @@ public import Mathlib.CategoryTheory.Limits.Shapes.Equalizers
 
 /-! # Subgames, finite generation and equalizers -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -17,7 +17,7 @@ open CategoryTheory Limits
 universe u
 
 /-- Definition B.3. A subset closed under all legal moves. -/
-def IsSubgame (G : Game.{u}) (S : Set G.Position) : Prop :=
+@[expose] def IsSubgame (G : Game.{u}) (S : Set G.Position) : Prop :=
   ∀ ⦃x⦄, x ∈ S → ∀ ⦃y⦄, y ∈ G.options x → y ∈ S
 
 theorem range_isSubgame {G H : Game.{u}} (f : GameHom G H) : IsSubgame H (Set.range f.fn) := by
@@ -111,6 +111,7 @@ theorem restrict_move {G : Game.{u}} {S : Set G.Position} (h : IsSubgame G S) (x
     exact Finset.mem_image.mpr ⟨⟨y, hy⟩, Finset.mem_attach .., Subtype.ext rfl⟩
 
 /-- Inclusion of the inherited subgame. -/
+@[expose]
 noncomputable def subgameInclusion {G : Game.{u}} {S : Set G.Position} (h : IsSubgame G S) :
     GameHom (restrictGame G S h) G where
   fn := Subtype.val
@@ -118,7 +119,7 @@ noncomputable def subgameInclusion {G : Game.{u}} {S : Set G.Position} (h : IsSu
   liftMove x y hy := ⟨⟨y, h x.property hy⟩, (restrict_move h _ _).mpr hy, rfl⟩
 
 /-- Factor through any subgame containing the image. -/
-noncomputable def restrictRange {G H : Game.{u}} {S : Set H.Position} (h : IsSubgame H S)
+@[expose] noncomputable def restrictRange {G H : Game.{u}} {S : Set H.Position} (h : IsSubgame H S)
     (f : GameHom G H) (hf : ∀ x, f.fn x ∈ S) : GameHom G (restrictGame H S h) where
   fn x := ⟨f.fn x, hf x⟩
   preserve x y hy := (restrict_move h _ _).mpr (f.preserve x y hy)
@@ -127,7 +128,7 @@ noncomputable def restrictRange {G H : Game.{u}} {S : Set H.Position} (h : IsSub
     exact ⟨t, ht, Subtype.ext e⟩
 
 /-- Lemma B.22. The equalizer removes all positions from which the two maps may disagree. -/
-noncomputable def gameEqualizer {G H : Game.{u}} (f g : G ⟶ H) :
+@[expose] noncomputable def gameEqualizer {G H : Game.{u}} (f g : G ⟶ H) :
     LimitCone (parallelPair f g) := by
   let S : Set G.Position := {x | f.fn x = g.fn x}
   let h := interior_subgame G S

@@ -8,7 +8,7 @@ public import Mathlib.Order.Interval.Finset.Defs
 
 /-! # The four-heap subgame of circular Nim on six heaps -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -77,7 +77,7 @@ noncomputable def circularSubgame : fourHeapSubgame ⟶ circularSix where
     classical
     obtain ⟨a,d,c,e⟩ := p
     obtain ⟨i,j,k,l,m,n⟩ := q
-    have hle := Finset.mem_Iic.mp (Finset.mem_filter.mp h).1
+    have hle := Finset.mem_Iic.mp (Finset.mem_filter.mp h).left
     obtain ⟨_, h₂, _, _, _, h₆⟩ := hle
     have e₂ : j = 0 := Nat.le_zero.mp h₂
     have e₆ : n = 0 := Nat.le_zero.mp h₆

@@ -9,7 +9,7 @@ public import Mathlib.Algebra.FreeMonoid.Basic
 
 /-! # Imaginary parts and syntactic monoids -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -28,11 +28,13 @@ theorem imaginary_context (x y : Multiplicative ℂ) :
   · intro h
     have e := h 1 (Multiplicative.ofAdd (-x.toAdd))
     simp only [one_mul] at e
+    -- In Multiplicative ℂ, multiplication computes addition before taking the imaginary part.
     change ((x.toAdd + -x.toAdd).im = 0) = ((y.toAdd + -x.toAdd).im = 0) at e
     have hy : y.toAdd.im + -x.toAdd.im = 0 := e.mp (by simp)
     change x.toAdd.im = y.toAdd.im
     exact (eq_of_sub_eq_zero (by simpa only [sub_eq_add_neg] using hy)).symm
   · intro h l r
+    -- The homomorphism imaginary is the imaginary part with its multiplicative tag.
     change x.toAdd.im = y.toAdd.im at h
     change ((l.toAdd + x.toAdd + r.toAdd).im = 0) = ((l.toAdd + y.toAdd + r.toAdd).im = 0)
     simp [h]

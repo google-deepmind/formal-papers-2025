@@ -9,7 +9,7 @@ public import Mathlib.Data.Finset.Lattice.Fold
 
 /-! # Conway addition, Grundy numbers and the nim-sum rule -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -61,7 +61,7 @@ theorem previousWins_eq (G : Game.{u}) (x) :
   simp [h, Finset.mem_image]
 
 /-- A strictly decreasing natural-number measure for moves. -/
-noncomputable def Game.height (G : Game.{u}) : G.Position → ℕ :=
+@[expose] noncomputable def Game.height (G : Game.{u}) : G.Position → ℕ :=
   G.fold fun s => s.sup id + 1
 
 theorem Game.height_decreases (G : Game.{u}) {x y} (h : y ∈ G.options x) :
@@ -82,7 +82,7 @@ noncomputable abbrev conwaySum (G H : Game.{u}) : Game.{u} where
     ((H.options p.2).image (fun t => (p.1, t)))
   finiteTime := (wellFounded_iff_isEmpty_descending_chain (r := fun q p : G.Position × H.Position =>
     q ∈ ((G.options p.1).image (fun t => (t, p.2))) ∪
-      ((H.options p.2).image (fun t => (p.1, t))))).1 (by
+      ((H.options p.2).image (fun t => (p.1, t))))).mp (by
     apply Subrelation.wf _ (measure
       (fun p : G.Position × H.Position => G.height p.1 + H.height p.2)).wf
     intro y x hy

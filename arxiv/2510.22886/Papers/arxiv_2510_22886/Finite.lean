@@ -5,12 +5,12 @@ module
 
 public import Papers.arxiv_2510_22886.Comonadic
 public import Mathlib.CategoryTheory.Monad.Limits
-public import Mathlib.CategoryTheory.Presentable.Type
+import Mathlib.CategoryTheory.Presentable.Type
 public import Mathlib.CategoryTheory.Presentable.Finite
 
 /-! # Finite games and filtered colimits -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 

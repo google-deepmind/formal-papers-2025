@@ -7,7 +7,7 @@ public import Papers.arxiv_2510_22886.Values
 
 /-! # Hylomorphisms, initial algebras and terminal recursive coalgebras -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -16,11 +16,11 @@ universe v u w
 variable {C : Type u} [Category.{v} C] {F : C ⥤ C}
 
 /-- Definition 3.4. A coalgebra-to-algebra morphism. -/
-def IsHylo (X : Coalgebra F) (A : Algebra F) (f : X.V ⟶ A.a) : Prop :=
+@[expose] def IsHylo (X : Coalgebra F) (A : Algebra F) (f : X.V ⟶ A.a) : Prop :=
   f = X.str ≫ F.map f ≫ A.str
 
 /-- Definition 3.5 for an arbitrary endofunctor. -/
-def IsRecursive (X : Coalgebra F) : Prop := ∀ A : Algebra F, ∃! f, IsHylo X A f
+@[expose] def IsRecursive (X : Coalgebra F) : Prop := ∀ A : Algebra F, ∃! f, IsHylo X A f
 
 theorem hylo_pre {X Y : Coalgebra F} {A : Algebra F} (k : Y ⟶ X) {f : X.V ⟶ A.a}
     (h : IsHylo X A f) : IsHylo Y A (k.f ≫ f) := by
@@ -40,7 +40,7 @@ theorem hylo_id_iff (a : C) (θ : a ⟶ F.obj a) (α : F.obj a ⟶ a) :
   simp [IsHylo, eq_comm]
 
 /-- Reverse the structure isomorphism of an initial algebra. -/
-noncomputable def reverseInitial (A : Algebra F) (h : Limits.IsInitial A) : Coalgebra F :=
+@[expose] noncomputable def reverseInitial (A : Algebra F) (h : Limits.IsInitial A) : Coalgebra F :=
   letI := Algebra.Initial.str_isIso h
   ⟨A.a, inv A.str⟩
 

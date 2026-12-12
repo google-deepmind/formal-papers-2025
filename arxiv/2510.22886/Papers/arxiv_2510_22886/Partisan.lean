@@ -8,7 +8,7 @@ public import Mathlib.Data.Nat.Pairing
 
 /-! # The terminal recursive coalgebra for short partisan games -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -17,7 +17,7 @@ universe u
 
 open Classical in
 /-- The two independent finite option sets, for Left and Right. -/
-noncomputable def partisanFunctor : Type u ⥤ Type u where
+@[expose] noncomputable def partisanFunctor : Type u ⥤ Type u where
   obj X := Finset X × Finset X
   map f := ↾(fun p => (p.1.image f, p.2.image f))
   map_id _ := by ext ⟨a, b⟩ <;> simp
@@ -29,11 +29,6 @@ noncomputable def partisanOptions :
     ULift.{u} ℕ ≃ Finset (ULift.{u} ℕ) × Finset (ULift.{u} ℕ) :=
   Equiv.ulift.trans (Nat.pairEquiv.symm.trans
     ((Equiv.ulift.symm.trans hfOptions).prodCongr (Equiv.ulift.symm.trans hfOptions)))
-
-theorem hfOption_lt {x y : ULift.{u} ℕ} (h : y ∈ hfOptions x) : y.down < x.down := by
-  change y ∈ x.down.bitIndices.toFinset.map Equiv.ulift.symm.toEmbedding at h
-  obtain ⟨i, hi, rfl⟩ := Finset.mem_map.mp h
-  exact i.lt_two_pow_self.trans_le (Nat.two_pow_le_of_mem_bitIndices (List.mem_toFinset.mp hi))
 
 theorem partisan_left_lt {x y : ULift.{u} ℕ} (h : y ∈ (partisanOptions x).1) : y.down < x.down :=
   (hfOption_lt (x := ⟨(Nat.unpair x.down).1⟩) h).trans_le (Nat.unpair_left_le x.down)

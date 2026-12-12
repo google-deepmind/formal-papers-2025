@@ -8,7 +8,7 @@ public import Mathlib.CategoryTheory.Subobject.Classifier.Defs
 
 /-! # The subobject classifier of games -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -79,27 +79,22 @@ theorem factors_truth_iff {G : Game.{u}} (f : G ⟶ omegaGame) :
   ⟨fun e _ => e ▸ observes_gameTruth _, fun h =>
     omega_hom_ext (fun x => ⟨fun _ => observes_gameTruth _, fun _ => h x⟩)⟩
 
-/-- A mono is isomorphic to the subgame on its image. -/
-noncomputable def monoRangeIso {G H : Game.{u}} (m : G ⟶ H) [Mono m] :
-    G ≅ restrictGame H _ (range_isSubgame m) := by
-  let e := restrictRange (range_isSubgame m) m (fun x => Set.mem_range_self x)
-  have bij : Function.Bijective e.fn := ⟨fun _ _ h =>
-    (mono_iff_injective m).mp inferInstance (congrArg Subtype.val h), by
-    rintro ⟨_, x, rfl⟩
-    exact ⟨x, rfl⟩⟩
-  exact isoOfBijective e bij
-
 /-- Existence in the pullback square for a monomorphism. -/
 noncomputable def monoRangeLift {G H W : Game.{u}} (m : G ⟶ H) [Mono m] (f : W ⟶ H)
     (hf : ∀ x, f.fn x ∈ Set.range m.fn) : W ⟶ G :=
-  restrictRange _ f hf ≫ (monoRangeIso m).inv
+  restrictRange _ f hf ≫ (monoImageIso m).inv
 
 theorem monoRangeLift_fac {G H W : Game.{u}} (m : G ⟶ H) [Mono m] (f : W ⟶ H)
     (hf : ∀ x, f.fn x ∈ Set.range m.fn) : monoRangeLift m f hf ≫ m = f := by
-  let i := monoRangeIso m
-  change (_ ≫ i.inv) ≫ (i.hom ≫ subgameInclusion _) = _
-  rw [Category.assoc, i.inv_hom_id_assoc]
-  rfl
+  unfold monoRangeLift
+  calc
+    _ = (restrictRange (range_isSubgame m) f hf ≫ (monoImageIso m).inv) ≫
+        ((monoImageIso m).hom ≫ subgameInclusion (range_isSubgame m)) :=
+      congrArg (fun k => (restrictRange (range_isSubgame m) f hf ≫ (monoImageIso m).inv) ≫ k)
+        (monoImageIso_fac m).symm
+    _ = f := by
+      rw [Category.assoc, Iso.inv_hom_id_assoc]
+      rfl
 
 theorem classifier_pullback {G H : Game.{u}} (m : G ⟶ H) [Mono m] :
     IsPullback m (hfTerminal.from G) (classifierMap (range_isSubgame m)) gameTruth := by

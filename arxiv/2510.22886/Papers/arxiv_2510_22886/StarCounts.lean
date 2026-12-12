@@ -5,12 +5,12 @@ module
 
 public import Papers.arxiv_2510_22886.Stars
 public import Mathlib.SetTheory.Cardinal.Finite
-public import Mathlib.Logic.Equiv.Fin.Basic
+import Mathlib.Logic.Equiv.Fin.Basic
 import Mathlib.Tactic.Ring
 
 /-! # Counting the maps between two star games -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 

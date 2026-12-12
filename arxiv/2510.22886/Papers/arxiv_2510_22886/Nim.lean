@@ -7,7 +7,7 @@ public import Papers.arxiv_2510_22886.Conway
 
 /-! # Bouton's theorem and the outcome Bouton monoid -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 

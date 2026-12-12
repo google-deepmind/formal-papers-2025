@@ -4,12 +4,11 @@ Released under Apache 2.0 license as described in the file LICENSE.
 module
 
 public import Papers.arxiv_2510_22886.Cofree
-public import Papers.arxiv_2510_22886.Play
 public import Mathlib.Data.Finset.Prod
 
 /-! # Monomorphisms, epimorphisms and factorization through the image -/
 
-@[expose] public section
+public section
 
 namespace Papers.arxiv_2510_22886
 
@@ -22,7 +21,7 @@ noncomputable abbrev pairedGame {G H : Game.{u}} (f : G ⟶ H) : Game.{u} where
   Position := {p : G.Position × G.Position // f.fn p.1 = f.fn p.2}
   options p := ((G.options p.val.1) ×ˢ (G.options p.val.2)).subtype (fun q => f.fn q.1 = f.fn q.2)
   finiteTime := ⟨fun p => G.finiteTime.false ⟨fun n => (p.val n).val.1, fun n =>
-    (Finset.mem_product.mp (Finset.mem_subtype.mp (p.property n))).1⟩⟩
+    (Finset.mem_product.mp (Finset.mem_subtype.mp (p.property n))).left⟩⟩
 
 theorem paired_move {G H : Game.{u}} (f : G ⟶ H) (p q : (pairedGame f).Position) :
     q ∈ (pairedGame f).options p ↔ q.val.1 ∈ G.options p.val.1 ∧ q.val.2 ∈ G.options p.val.2 := by
@@ -32,7 +31,7 @@ theorem paired_move {G H : Game.{u}} (f : G ⟶ H) (p q : (pairedGame f).Positio
 /-- Projection onto the first of two synchronized positions. -/
 noncomputable def pairedLeft {G H : Game.{u}} (f : G ⟶ H) : pairedGame f ⟶ G where
   fn p := p.val.1
-  preserve p q h := ((paired_move f p q).mp h).1
+  preserve p q h := ((paired_move f p q).mp h).left
   liftMove p x hx := by
     have hi := f.preserve _ _ hx
     rw [p.property] at hi
@@ -42,7 +41,7 @@ noncomputable def pairedLeft {G H : Game.{u}} (f : G ⟶ H) : pairedGame f ⟶ G
 /-- Projection onto the second of two synchronized positions. -/
 noncomputable def pairedRight {G H : Game.{u}} (f : G ⟶ H) : pairedGame f ⟶ G where
   fn p := p.val.2
-  preserve p q h := ((paired_move f p q).mp h).2
+  preserve p q h := ((paired_move f p q).mp h).right
   liftMove p y hy := by
     have hi := f.preserve _ _ hy
     rw [← p.property] at hi
@@ -83,6 +82,7 @@ theorem epi_iff_surjective {G H : Game.{u}} (f : G ⟶ H) : Epi f ↔ Function.S
       exact congrArg (fun t => t.fn x) h))⟩
 
 /-- A bijective game morphism has a game-morphism inverse. -/
+@[expose]
 noncomputable def isoOfBijective {G H : Game.{u}} (f : G ⟶ H) (hf : Function.Bijective f.fn) :
     G ≅ H := by
   let e := Equiv.ofBijective f.fn hf
@@ -101,6 +101,7 @@ noncomputable def isoOfBijective {G H : Game.{u}} (f : G ⟶ H) (hf : Function.B
   exact ⟨f, g, GameHom.ext (funext e.left_inv), GameHom.ext (funext e.right_inv)⟩
 
 /-- The canonical inclusion of the image of a monomorphism, as in B.18(3). -/
+@[expose]
 noncomputable def monoImageIso {G H : Game.{u}} (f : G ⟶ H) [Mono f] :
     G ≅ restrictGame H _ (range_isSubgame f) :=
   isoOfBijective (restrictRange (range_isSubgame f) f (fun x => Set.mem_range_self x))
