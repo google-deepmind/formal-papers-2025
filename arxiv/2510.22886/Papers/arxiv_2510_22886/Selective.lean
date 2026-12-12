@@ -18,13 +18,14 @@ open Classical in
 /-- Example 4.3. Either player can move in one component or in both. -/
 noncomputable abbrev selectiveSum (G H : Game.{u}) : Game.{u} where
   Position := G.Position × H.Position
-  options p := (conwaySum G H).options p ∪ ((G.options p.1) ×ˢ (H.options p.2))
+  options p := (conwaySum G H).options p ∪ ((G.options p.fst) ×ˢ (H.options p.snd))
   finiteTime := (wellFounded_iff_isEmpty_descending_chain (r := fun q p : G.Position × H.Position =>
-    q ∈ (conwaySum G H).options p ∪ ((G.options p.1) ×ˢ (H.options p.2)))).mp (by
+    q ∈ (conwaySum G H).options p ∪ ((G.options p.fst) ×ˢ (H.options p.snd)))).mp (by
     apply Subrelation.wf _ (measure
-      (fun p : G.Position × H.Position => G.height p.1 + H.height p.2)).wf
+      (fun p : G.Position × H.Position => G.height p.fst + H.height p.snd)).wf
     intro q p h
-    change G.height q.1 + H.height q.2 < G.height p.1 + H.height p.2
+    -- The measure relation compares the sums of the two heights.
+    change G.height q.fst + H.height q.snd < G.height p.fst + H.height p.snd
     rcases Finset.mem_union.mp h with h | h
     · rcases (sum_move _ _ _ _).mp h with ⟨hl, e⟩ | ⟨e, hr⟩
       · rw [e]
@@ -37,15 +38,15 @@ noncomputable abbrev selectiveSum (G H : Game.{u}) : Game.{u} where
 open Classical in
 theorem selective_move (G H : Game.{u}) (p q : G.Position × H.Position) :
     q ∈ (selectiveSum G H).options p ↔
-      ((q.1 ∈ G.options p.1 ∧ q.2 = p.2) ∨ (q.1 = p.1 ∧ q.2 ∈ H.options p.2)) ∨
-      (q.1 ∈ G.options p.1 ∧ q.2 ∈ H.options p.2) :=
+      ((q.fst ∈ G.options p.fst ∧ q.snd = p.snd) ∨ (q.fst = p.fst ∧ q.snd ∈ H.options p.snd)) ∨
+      (q.fst ∈ G.options p.fst ∧ q.snd ∈ H.options p.snd) :=
   Finset.mem_union.trans (or_congr (sum_move _ _ _ _) Finset.mem_product)
 
 open Classical in
 /-- Selective addition on game morphisms. -/
 @[expose] def selectiveMap {G G' H H' : Game.{u}} (f : GameHom G G') (g : GameHom H H') :
     GameHom (selectiveSum G H) (selectiveSum G' H') where
-  fn p := (f.fn p.1, g.fn p.2)
+  fn p := (f.fn p.fst, g.fn p.snd)
   preserve p q h := by
     rcases Finset.mem_union.mp h with h | h
     · exact Finset.mem_union_left _ ((conwayMap f g).preserve p q h)
@@ -94,6 +95,7 @@ attribute [local instance] selectiveMonoidal
 /-- Symmetry of selective sum. -/
 noncomputable abbrev selectiveSymmetric : SymmetricCategory Game.{u} where
   braiding G H := moveIso (Equiv.prodComm _ _) (fun p q => by
+    -- The braiding swaps the two positions of a selective sum.
     change q ∈ (selectiveSum G H).options p ↔ q.swap ∈ (selectiveSum H G).options p.swap
     rw [selective_move G H, selective_move H G]
     simp only [Prod.snd_swap, Prod.fst_swap]
@@ -123,11 +125,8 @@ noncomputable abbrev selectiveClosed : MonoidalClosed Game.{u} :=
 theorem outcome_true_iff (G : Game.{u}) (x) : previousWins.eval G x = true ↔
     ∀ y ∈ G.options x, previousWins.eval G y ≠ true := by
   classical
-  let a (s : Finset Bool) := decide (true ∉ s)
-  have e := G.fold_eq a x
-  change G.fold a x = true ↔ _
-  rw [e]
-  change decide (true ∉ _) = true ↔ ∀ y ∈ G.options x, G.fold a y ≠ true
+  dsimp only [previousWins, algebraValue]
+  rw [G.fold_eq _ x]
   simp only [decide_eq_true_eq, Finset.mem_image, not_exists, not_and]
 
 theorem exists_winning_move (G : Game.{u}) (x) (h : previousWins.eval G x ≠ true) :
@@ -142,7 +141,7 @@ theorem selective_outcome (G H : Game.{u}) (x : G.Position) (y : H.Position) :
       (previousWins.eval G x && previousWins.eval H y) := by
   classical
   symm
-  let p (z : G.Position × H.Position) := previousWins.eval G z.1 && previousWins.eval H z.2
+  let p (z : G.Position × H.Position) := previousWins.eval G z.fst && previousWins.eval H z.snd
   apply congrFun ((selectiveSum G H).fold_unique (fun s => decide (true ∉ s)) p ?_) (x, y)
   intro (x, y)
   apply Bool.eq_iff_iff.mpr
@@ -201,8 +200,8 @@ noncomputable def selectiveBoutonEquiv :
     constructor
     · intro h
       apply SelectiveOutcome.ext
-      change previousWins.eval hfGame x = previousWins.eval hfGame y
-      simpa using h 1 1
+      exact (show previousWins.eval hfGame x = previousWins.eval hfGame y by
+        simpa using h 1 1)
     · intro e l r
       exact congrArg SelectiveOutcome.isP (show f (l * x * r) = f (l * y * r) by simp [e])
   let c := boutonCon previousWins.{0}
@@ -216,6 +215,7 @@ noncomputable def selectiveBoutonEquiv :
   · rintro ⟨p⟩
     let n := if p then 0 else 1
     refine ⟨c.mk' (toMiniature nimHeap n), SelectiveOutcome.ext ?_⟩
+    -- The quotient map reads the outcome at the collapsed heap.
     change previousWins.eval hfGame ((collapse nimHeap).fn n) = p
     rw [previousWins.natural, previousWins_eq, grundy_nimHeap]
     cases p <;> rfl
@@ -227,6 +227,7 @@ theorem selectiveSum_miniature_options (x y z : miniature.{u}) :
         (((a ∈ hfOptions x ∧ b = y) ∨ (a = x ∧ b ∈ hfOptions y)) ∨
         (a ∈ hfOptions x ∧ b ∈ hfOptions y)) ∧ a * b = z := by
   let f := collapse (selectiveSum hfGame.{u} hfGame)
+  -- Multiplication in the miniature monoid collapses the selective sum.
   change z ∈ hfGame.options (f.fn (x, y)) ↔ _
   constructor
   · intro h

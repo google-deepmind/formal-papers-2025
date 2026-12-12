@@ -32,7 +32,7 @@ noncomputable abbrev ended : GameValue.{u} Bool := algebraValue (fun s => decide
 
 theorem ended_iff (G : Game.{u}) (x) : ended.eval G x = true ↔ G.options x = ∅ := by
   have e := G.fold_eq (fun s : Finset Bool => decide (s = ∅)) x
-  change G.fold (fun s : Finset Bool => decide (s = ∅)) x = true ↔ _
+  dsimp only [ended, algebraValue]
   rw [e]
   simp
 
@@ -129,8 +129,7 @@ theorem subtraction_outcome (n : ℕ) :
   symm
   apply congrFun (subtractionGame.fold_unique (fun s => decide (true ∉ s))
     (fun n : ℕ => decide (n % 4 = 0)) ?_) n
-  intro k
-  change ℕ at k
+  intro (k : ℕ)
   apply Bool.eq_iff_iff.mpr
   constructor
   · intro hk
@@ -152,7 +151,7 @@ theorem birthday_move {G : Game.{u}} {x y} (h : y ∈ G.options x) :
     birthday.eval G y < birthday.eval G x := by
   classical
   let _ : DecidableEq ℕ := fun a b => Classical.propDecidable (a = b)
-  change G.fold xem y < G.fold xem x
+  dsimp only [birthday, algebraValue]
   rw [G.fold_eq xem x]
   exact Finset.le_sup (f := Nat.succ) (Finset.mem_image_of_mem (G.fold xem) h)
 

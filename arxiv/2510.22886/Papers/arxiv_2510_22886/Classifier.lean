@@ -44,6 +44,7 @@ noncomputable def classifierMap {G : Game.{u}} {S : Set G.Position} (hs : IsSubg
   rintro _ ⟨z, rfl⟩
   intro hz t ht
   obtain ⟨y, hy, rfl⟩ := f.liftMove _ _ ht
+  -- In the restricted cofree game both observations read root labels.
   change (decorate G l y).label.down = true
   change (decorate G l z).label.down = true at hz
   rw [decorate_label] at hz ⊢
@@ -52,6 +53,7 @@ noncomputable def classifierMap {G : Game.{u}} {S : Set G.Position} (hs : IsSubg
 @[simp] theorem classifier_observe {G : Game.{u}} {S : Set G.Position} (hs : IsSubgame G S) (x) :
     observesTrue ((classifierMap hs).fn x) ↔ x ∈ S := by
   classical
+  -- The classifier decorates each position with its membership test.
   change (decorate G (fun y => (⟨decide (y ∈ S)⟩ : ULift Bool)) x).label.down = true ↔ _
   simp
 
@@ -103,8 +105,7 @@ theorem classifier_pullback {G H : Game.{u}} (m : G ⟶ H) [Mono m] :
     (fun x => (classifier_observe (range_isSubgame m) _).mpr (Set.mem_range_self x))
   have labels (s : PullbackCone χ gameTruth) (x : s.pt.Position) : s.fst.fn x ∈ Set.range m.fn := by
     apply (classifier_observe (range_isSubgame m) _).mp
-    change observesTrue ((s.fst ≫ χ).fn x)
-    rw [s.condition]
+    rw [← GameHom.comp_apply, s.condition]
     exact observes_gameTruth _
   refine ⟨⟨w⟩, ⟨PullbackCone.IsLimit.mk w (fun s => monoRangeLift m s.fst (labels s))
     (fun s => monoRangeLift_fac _ _ _) (fun _ => hfTerminal.hom_ext _ _) ?_⟩⟩
@@ -146,6 +147,6 @@ theorem epi_mono_orthogonal {A B X Y : Game.{u}} (e : A ⟶ B) [Epi e] (m : X �
   let d := monoRangeLift m b cover
   have h : d ≫ m = b := monoRangeLift_fac m b cover
   exact ⟨d, ⟨(cancel_mono m).mp (by rw [Category.assoc, h, sq]), h⟩,
-    fun g hg => (cancel_mono m).mp (hg.2.trans h.symm)⟩
+    fun g hg => (cancel_mono m).mp (hg.right.trans h.symm)⟩
 
 end Papers.arxiv_2510_22886

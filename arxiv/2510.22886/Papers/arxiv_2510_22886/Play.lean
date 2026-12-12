@@ -68,7 +68,7 @@ theorem Game.height_decreases (G : Game.{u}) {x y} (h : y ∈ G.options x) :
     G.height y < G.height x := by
   classical
   let _ : DecidableEq ℕ := fun a b => Classical.propDecidable (a = b)
-  change G.height y < G.fold _ x
+  conv_rhs => unfold Game.height
   rw [Game.fold_eq]
   apply Nat.lt_succ_of_le
   apply Finset.le_sup (b := G.height y) (f := id)
@@ -78,13 +78,13 @@ open Classical in
 /-- Definition 2.10. A move in a disjunctive sum changes exactly one component. -/
 noncomputable abbrev conwaySum (G H : Game.{u}) : Game.{u} where
   Position := G.Position × H.Position
-  options p := ((G.options p.1).image (fun t => (t, p.2))) ∪
-    ((H.options p.2).image (fun t => (p.1, t)))
+  options p := ((G.options p.fst).image (fun t => (t, p.snd))) ∪
+    ((H.options p.snd).image (fun t => (p.fst, t)))
   finiteTime := (wellFounded_iff_isEmpty_descending_chain (r := fun q p : G.Position × H.Position =>
-    q ∈ ((G.options p.1).image (fun t => (t, p.2))) ∪
-      ((H.options p.2).image (fun t => (p.1, t))))).mp (by
+    q ∈ ((G.options p.fst).image (fun t => (t, p.snd))) ∪
+      ((H.options p.snd).image (fun t => (p.fst, t))))).mp (by
     apply Subrelation.wf _ (measure
-      (fun p : G.Position × H.Position => G.height p.1 + H.height p.2)).wf
+      (fun p : G.Position × H.Position => G.height p.fst + H.height p.snd)).wf
     intro y x hy
     rcases Finset.mem_union.mp hy with hl | hr
     · obtain ⟨z, hz, rfl⟩ := Finset.mem_image.mp hl
@@ -120,11 +120,10 @@ theorem grundy_conwaySum (G H : Game.{u}) (x : G.Position) (y : H.Position) :
   classical
   symm
   apply congrFun ((conwaySum G H).fold_unique mex
-    (fun p => G.fold mex p.1 ^^^ H.fold mex p.2) ?_) (x, y)
+    (fun p => G.fold mex p.fst ^^^ H.fold mex p.snd) ?_) (x, y)
   intro (x, y)
   let _ : DecidableEq ℕ := fun a b => Classical.propDecidable (a = b)
-  change G.fold mex x ^^^ H.fold mex y =
-    mex (Finset.image _ ((_ ∪ _) : Finset (G.Position × H.Position)))
+  dsimp only [conwaySum]
   rw [Finset.image_union, Finset.image_image, Finset.image_image]
   have h := (mex_xor ((G.options x).image (G.fold mex)) ((H.options y).image (H.fold mex))).symm
   simp only [Finset.image_image, ← Game.fold_eq] at h
@@ -136,7 +135,7 @@ theorem grundy_conwaySum (G H : Game.{u}) (x : G.Position) (y : H.Position) :
 abbrev nimHeap : Game.{0} where
   Position := ℕ
   options := Finset.range
-  finiteTime := wellFounded_iff_isEmpty_descending_chain.1
+  finiteTime := wellFounded_iff_isEmpty_descending_chain.mp
     (Subrelation.wf (fun h => Finset.mem_range.mp h) Nat.lt_wfRel.wf)
 
 @[simp] theorem grundy_nimHeap (n : ℕ) : grundy.eval nimHeap n = n := by

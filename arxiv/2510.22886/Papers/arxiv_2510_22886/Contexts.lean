@@ -27,17 +27,13 @@ theorem imaginary_context (x y : Multiplicative ℂ) :
   constructor
   · intro h
     have e := h 1 (Multiplicative.ofAdd (-x.toAdd))
-    simp only [one_mul] at e
-    -- In Multiplicative ℂ, multiplication computes addition before taking the imaginary part.
-    change ((x.toAdd + -x.toAdd).im = 0) = ((y.toAdd + -x.toAdd).im = 0) at e
+    simp only [one_mul, isReal, toAdd_mul, toAdd_ofAdd] at e
     have hy : y.toAdd.im + -x.toAdd.im = 0 := e.mp (by simp)
-    change x.toAdd.im = y.toAdd.im
-    exact (eq_of_sub_eq_zero (by simpa only [sub_eq_add_neg] using hy)).symm
+    have hxy : y.toAdd.im = x.toAdd.im := eq_of_sub_eq_zero (by rwa [sub_eq_add_neg])
+    exact congrArg Multiplicative.ofAdd hxy.symm
   · intro h l r
-    -- The homomorphism imaginary is the imaginary part with its multiplicative tag.
-    change x.toAdd.im = y.toAdd.im at h
-    change ((l.toAdd + x.toAdd + r.toAdd).im = 0) = ((l.toAdd + y.toAdd + r.toAdd).im = 0)
-    simp [h]
+    have he : x.toAdd.im = y.toAdd.im := congrArg Multiplicative.toAdd h
+    simp only [isReal, toAdd_mul, Complex.add_im, he]
 
 /-- Example A.2. The minimum for testing reality under addition is the imaginary coordinate. -/
 noncomputable def imaginaryQuotientEquiv : (contextCon isReal).Quotient ≃* Multiplicative ℝ := by

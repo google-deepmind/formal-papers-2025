@@ -49,7 +49,7 @@ theorem reverseInitial_recursive (A : Algebra F) (h : Limits.IsInitial A) :
   let _ := Algebra.Initial.str_isIso h
   intro B
   have prop (f : A.a ⟶ B.a) : IsHylo (reverseInitial A h) B f ↔ F.map f ≫ B.str = A.str ≫ f := by
-    change (f = inv A.str ≫ F.map f ≫ B.str) ↔ _
+    dsimp only [IsHylo, reverseInitial]
     rw [← cancel_epi A.str, IsIso.hom_inv_id_assoc]
     exact eq_comm
   refine ⟨(h.to B).f, (prop _).mpr (h.to B).h, fun f hf => ?_⟩
@@ -83,10 +83,9 @@ noncomputable def hfInitial : Limits.IsInitial hfAlgebra.{u} := by
   refine Limits.IsInitial.ofUniqueHom (fun A => (⟨↾(hfGame.fold (fun s => A.str s)), ?_⟩ :
     hfAlgebra ⟶ A)) ?_
   · apply ConcreteCategory.hom_ext
-    intro s
-    change Finset (ULift ℕ) at s
+    intro (s : Finset (ULift ℕ))
     have e := hfGame.fold_eq (fun s => A.str s) (hfOptions.symm s)
-    change _ = A.str ((hfOptions (hfOptions.symm s)).image _) at e
+    dsimp only [hfGame] at e
     rw [Equiv.apply_symm_apply] at e
     exact e.symm
   · intro A f
@@ -96,6 +95,7 @@ noncomputable def hfInitial : Limits.IsInitial hfAlgebra.{u} := by
     apply congrFun (hfGame.fold_unique (fun s => A.str s) _ ?_) x
     intro z
     have e := ConcreteCategory.congr_hom f.h (hfOptions z)
+    -- The structure map of the finite-set algebra decodes a set of options.
     change _ = f.f (hfOptions.symm (hfOptions z)) at e
     rw [Equiv.symm_apply_apply] at e
     exact e.symm

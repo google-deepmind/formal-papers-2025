@@ -68,7 +68,7 @@ noncomputable abbrev treeGame (A : Type u) : Game.{u} where
 open Classical in
 theorem decorate_unique (G : Game.{u}) (l : G.Position → A) :
     ∃! f : G.Position → LabelTree A, ∀ x, f x = makeNode (l x) ((G.options x).image f) :=
-  unique_foldWith_of_wf _ (wellFounded_iff_isEmpty_descending_chain.2 G.finiteTime)
+  unique_foldWith_of_wf _ (wellFounded_iff_isEmpty_descending_chain.mpr G.finiteTime)
     (fun x => makeNode (l x))
 
 /-- Recursively decorate every accessible position and canonicalize its set of children. -/
@@ -88,7 +88,7 @@ theorem decorate_eq (G : Game.{u}) (l : G.Position → A) (x) :
 @[expose]
 noncomputable def treeDecoration (G : Game.{u}) (l : G.Position → A) : GameHom G (treeGame A) :=
   ofImage (decorate G l) (fun x => by
-    change _ = (decorate G l x).options
+    dsimp only [treeGame]
     rw [decorate_eq G l x, makeNode_options])
 
 theorem decorate_comp {G H : Game.{u}} (f : GameHom G H) (l : H.Position → A) :
@@ -96,7 +96,7 @@ theorem decorate_comp {G H : Game.{u}} (f : GameHom G H) (l : H.Position → A) 
   classical
   apply (decorate_unique G _).unique _ (decorate_eq G _)
   intro x
-  change decorate H l (f.fn x) = _
+  rw [Function.comp_apply]
   rw [decorate_eq H l (f.fn x), ← f.image_options, Finset.image_image]
   rfl
 

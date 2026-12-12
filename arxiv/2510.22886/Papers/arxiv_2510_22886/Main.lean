@@ -57,10 +57,10 @@ theorem unique_foldWith_of_wf {X : Type u} {A : Type v} (opts : X → Finset X)
   have eqn (x : X) : fold x = alg x ((opts x).image fold) := by
     unfold fold
     rw [WellFounded.fix_eq]
-    change alg x ((opts x).attach.image (fun y => fold y.val)) = _
+    dsimp only [step]
     congr 1
     ext a
-    simp [fold, Finset.mem_image]
+    simp [Finset.mem_image]
   refine ⟨fold, eqn, ?_⟩
   intro other ho
   funext x
@@ -116,6 +116,9 @@ instance : Category Game.{u} where
     obtain ⟨y, hy, rfl⟩ := f.liftMove _ _ hw
     exact ⟨y, hy, rfl⟩⟩
 
+theorem GameHom.comp_apply {G H K : Game.{u}} (f : G ⟶ H) (g : H ⟶ K) (x : G.Position) :
+    (f ≫ g).fn x = g.fn (f.fn x) := rfl
+
 open Classical in
 /-- Edge preservation and lifting together say that successor sets commute with direct image. -/
 theorem GameHom.image_options {G H : Game} (f : GameHom G H) (x : G.Position) :
@@ -131,7 +134,7 @@ abbrev RecCoalg := ObjectProperty.FullSubcategory (C := Endofunctor.Coalgebra fi
 /-- Send a game to its neighborhood coalgebra and a game morphism to its underlying function. -/
 noncomputable abbrev comparison : Game.{u} ⥤ RecCoalg.{u} where
   obj G := ⟨G.coalgebra, (recursive_iff_wellFounded _).mpr
-    (wellFounded_iff_isEmpty_descending_chain.2 G.finiteTime)⟩
+    (wellFounded_iff_isEmpty_descending_chain.mpr G.finiteTime)⟩
   map f := ObjectProperty.homMk
     { f := ↾f.fn
       h := by

@@ -26,7 +26,7 @@ def heapPosition : (l : List ℕ) → (manyHeaps l.length).Position
   | n :: l => (n, heapPosition l)
 
 theorem grundy_zeroGame (p : zeroGame.{u}.Position) : grundy.eval zeroGame p = 0 := by
-  change zeroGame.fold mex p = _
+  dsimp only [grundy, algebraValue]
   rw [Game.fold_eq]
   exact mex_eq (by simp [zeroGame]) (by simp)
 
@@ -83,6 +83,7 @@ theorem outcome_context_iff (x y : miniature.{0}) :
   · intro h
     have e := h 1 x
     simp only [one_mul, readout, map_mul] at e
+    -- Multiplication of Nim numbers takes the xor of their heap sizes.
     change decide (_ ^^^ _ = 0) = decide (_ ^^^ _ = 0) at e
     have k : (miniatureGrundy y).heap ^^^ (miniatureGrundy x).heap = 0 := by
       simpa [Nat.xor_self] using e.symm
@@ -116,6 +117,7 @@ theorem conwaySum_miniature_options (x y z : miniature.{u}) :
       ∃ a b : miniature.{u},
         ((a ∈ hfOptions x ∧ b = y) ∨ (a = x ∧ b ∈ hfOptions y)) ∧ a * b = z := by
   let f := collapse (conwaySum hfGame.{u} hfGame)
+  -- Multiplication in the miniature monoid collapses the Conway sum.
   change z ∈ hfGame.options (f.fn (x, y)) ↔ _
   constructor
   · intro h

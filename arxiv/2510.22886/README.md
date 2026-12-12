@@ -39,7 +39,9 @@ All names below belong to `Papers.arxiv_2510_22886`.
 
 ## Formalization Notes
 
-We treat the unital case. In Definition 4.6, read submonoids as containing the ambient identity and monoid homomorphisms as preserving it. We impose the nullary counterpart of decomposability on every candidate: the value at the state selected by the lax unit is the target identity. Then evaluation at the terminal game is a monoid homomorphism. The context quotient gives a surjection from the image submonoid of each competitor, with both the state map and the readout commuting as in the minimum diagram.
+We treat the unital case. In Definition 4.6, read submonoids as containing the ambient identity and monoid homomorphisms as preserving it. Condition (3) requires the comparison map $q$ to be surjective. Conditions (1) and (2) do not require the competing game value to be surjective. The two paths from the intermediate submonoid to the output set agree on the whole submonoid, including elements that no game position realizes. This is the last clause of `Dominates`.
+
+For Theorem 4.8 we impose the nullary counterpart of decomposability on every candidate: the value at the state selected by the lax unit is the target identity. Then evaluation at the terminal game is a monoid homomorphism. The context quotient gives a surjection from the image submonoid of each competitor, with both the state map and the readout commuting as in the minimum diagram.
 
 The nullary condition matters even for normal-play outcome under Conway addition. One may adjoin a fresh identity to any candidate and assign either outcome to this new element. Actual moves and values are unchanged, and binary decomposability still holds. A unital comparison from a submonoid must carry that new identity to the same identity in the proposed minimum. The two readouts are incompatible. The checked statements are `noMinimumWithoutUnitLaw` and its concrete instance `conway_noMinimum_v3`. [Definition 4.6 and Theorem 4.8](https://arxiv.org/html/2510.22886v3#S4.SS2.SSS1)
 

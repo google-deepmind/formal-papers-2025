@@ -35,6 +35,7 @@ theorem cofreeCoseparator : IsCoseparator (cofreeGame (ULift.{u} Bool)) := by
   let l (y : H.Position) : ULift.{u} Bool := ⟨decide (f.fn x = y)⟩
   have e := congrArg (fun k : G ⟶ cofreeGame (ULift Bool) => (k.fn x).val.label.down)
     (h (cofreeLift H l))
+  -- A cofree lift records the chosen label at the root of each decorated tree.
   change (decorate H l (f.fn x)).label.down = (decorate H l (g.fn x)).label.down at e
   simpa [l] using e
 

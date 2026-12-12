@@ -48,10 +48,10 @@ private noncomputable def starCoequalizer : IsColimit (Cofork.ofπ forgetLeaf fl
 def rightImage {A B C : Type} [DecidableEq A] [DecidableEq C]
     (f : B → C) (hf : Function.Surjective f) (r : CoverRelation A B) : CoverRelation A C :=
   ⟨r.val.image (Prod.map id f), fun a => by
-    obtain ⟨b, hb⟩ := r.property.1 a
+    obtain ⟨b, hb⟩ := r.property.left a
     exact ⟨_, Finset.mem_image_of_mem _ hb⟩, fun c => by
     obtain ⟨b, rfl⟩ := hf c
-    obtain ⟨a, ha⟩ := r.property.2 b
+    obtain ⟨a, ha⟩ := r.property.right b
     exact ⟨_, Finset.mem_image_of_mem _ ha⟩⟩
 
 private noncomputable def rightMap {A B C : Type}
@@ -63,6 +63,7 @@ private noncomputable def rightMap {A B C : Type}
   intro x
   cases x with
   | inl r =>
+    -- At a root the options are the pairs in the relation, embedded as leaves.
     change Finset.image _ (Finset.map _ _) = Finset.map _ (Finset.image _ _)
     simp only [Finset.map_eq_image, Finset.image_image]
     rfl
@@ -82,11 +83,13 @@ private theorem right_natural {A B C : Type} [Fintype A] [Fintype B] [Fintype C]
     rightMap (A := A) f hf ≫ (starIso A C).hom =
       (starIso A B).hom ≫ (prod.functor.obj (star A)).map (leafMap f hf) := by
   apply prod.hom_ext
+  -- The first projection of the comparison uses the product lift and the product map.
   · change (_ ≫ prod.lift _ _) ≫ prod.fst = (_ ≫ prod.map _ _) ≫ prod.fst
     simp only [Category.assoc, prod.lift_fst, prod.map_fst, Category.comp_id, starIso]
     apply GameHom.ext
     funext x
     cases x <;> rfl
+  -- Use the same description for the second projection.
   · change (_ ≫ prod.lift _ _) ≫ prod.snd = (_ ≫ prod.map _ _) ≫ prod.snd
     simp only [Category.assoc, prod.lift_snd, prod.map_snd, starIso, prod.lift_snd_assoc]
     apply GameHom.ext
@@ -108,6 +111,7 @@ private theorem mark_flip (x : (starProduct Bool Bool).Position) :
   cases x with
   | inr _ => rfl
   | inl r =>
+    -- On a root the flip takes the image of the relation under the right swap.
     change decide ((r.val.image (Prod.map id Bool.not)) = Finset.univ) = _
     have aux : ∀ s : Finset (Bool × Bool),
         decide (s.image (Prod.map id Bool.not) = Finset.univ) = decide (s = Finset.univ) := by
@@ -163,7 +167,7 @@ def rawOrbit (x : RawStar) : ℕ :=
 theorem rawOrbit_eq (x y : RawStar) : rawOrbit x = rawOrbit y ↔ x = y ∨ rawFlip x = y := by
   let c := Encodable.encode ∘ starBits
   have inj : Function.Injective c := Encodable.encode_injective.comp starBits_injective
-  change min (c x) (c (rawFlip x)) = min (c y) (c (rawFlip y)) ↔ _
+  unfold rawOrbit
   constructor
   · intro h
     simp only [min_def] at h
@@ -225,6 +229,7 @@ theorem star_product_not_left_adjoint : ¬ (prod.functor.obj (star Bool)).IsLeft
     let x := i.inv.fn t
     have ht : i.hom.fn x = t :=
       congrArg (fun k : prod (star Bool) (star Bool) ⟶ _ => k.fn t) i.inv_hom_id
+    -- The cofork map reads the root marker through the inverse product isomorphism.
     change markRoot x = markRoot (i.inv.fn ((P.map flipLeaf).fn t))
     rw [← ht, flip, unmap, mark_flip]
   obtain ⟨k, hk⟩ := Cofork.IsColimit.desc' c d e

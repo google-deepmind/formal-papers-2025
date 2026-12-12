@@ -80,7 +80,7 @@ theorem minimum_unique {v : M → A} {g : M →* N} {r : N → A}
     ∃! e : (contextCon v).Quotient ≃* N,
       (∀ x, e ((contextCon v).mk' x) = g x) ∧ ∀ z, r (e z) = quotientValue v z := by
   let c := contextCon v
-  obtain ⟨S, q, hq, hg, hr⟩ := hm.2 c.Quotient c.mk' (quotientValue v) (fun _ => rfl)
+  obtain ⟨S, q, hq, hg, hr⟩ := hm.right c.Quotient c.mk' (quotientValue v) (fun _ => rfl)
   have allmem (z : c.Quotient) : z ∈ S := by
     obtain ⟨x, rfl⟩ := c.mk'_surjective z
     obtain ⟨t, ht, _⟩ := hg x
@@ -97,7 +97,7 @@ theorem minimum_unique {v : M → A} {g : M →* N} {r : N → A}
       obtain ⟨y, rfl⟩ := c.mk'_surjective b
       intro h
       rw [eqn, eqn] at h
-      exact c.eq.mpr (respects_context v g r hm.1 h)
+      exact c.eq.mpr (respects_context v g r hm.left h)
     · intro z
       obtain ⟨s, rfl⟩ := hq z
       exact ⟨s.val, congrArg q (Subtype.ext rfl : j s.val = s)⟩
@@ -105,6 +105,6 @@ theorem minimum_unique {v : M → A} {g : M →* N} {r : N → A}
   intro e he
   ext z
   obtain ⟨x, rfl⟩ := c.mk'_surjective z
-  exact (he.1 x).trans (eqn x).symm
+  exact (he.left x).trans (eqn x).symm
 
 end Papers.arxiv_2510_22886

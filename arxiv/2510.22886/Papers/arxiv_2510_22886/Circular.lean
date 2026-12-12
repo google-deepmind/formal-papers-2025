@@ -62,7 +62,7 @@ theorem insert_move (p q : fourHeapSubgame.Position) :
     insertZeros q ∈ circularSix.options (insertZeros p) ↔ q ∈ fourHeapSubgame.options p := by
   obtain ⟨a,d,c,e⟩ := p
   obtain ⟨i,l,k,m⟩ := q
-  change _ ∈ circularOptions _ ↔ _
+  conv_lhs => dsimp only [circularSix]
   rw [circular_move_iff, sum_move, selective_move, sum_move]
   simp only [insertZeros, Prod.le_def, ne_eq, Prod.mk.injEq, adjacentChanges,
     nimHeap, Finset.mem_range]

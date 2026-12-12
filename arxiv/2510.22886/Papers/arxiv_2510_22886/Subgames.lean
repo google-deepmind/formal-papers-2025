@@ -71,7 +71,7 @@ theorem le_interior {G : Game.{u}} {S T : Set G.Position} (hT : IsSubgame G T) :
 /-- Finite branching and finite time imply finiteness of every accessible cone. -/
 theorem reachable_finite (G : Game.{u}) (x : G.Position) : {y | Reach G x y}.Finite := by
   have wf : WellFounded (fun y x => y ∈ G.options x) :=
-    wellFounded_iff_isEmpty_descending_chain.2 G.finiteTime
+    wellFounded_iff_isEmpty_descending_chain.mpr G.finiteTime
   induction x using wf.induction with
   | h x ih =>
     have hu := (G.options x).finite_toSet.biUnion (t := fun z => {y | Reach G z y}) ih
@@ -95,6 +95,7 @@ noncomputable abbrev restrictGame (G : Game.{u}) (S : Set G.Position) (h : IsSub
   options x := (G.options x.val).attach.image (fun y => ⟨y.val, h x.property y.property⟩)
   finiteTime := ⟨fun p => G.finiteTime.false ⟨fun n => (p.val n).val, fun n => by
     obtain ⟨y, _, hy⟩ := Finset.mem_image.mp (p.property n)
+    -- Project the descending chain in the subtype to the ambient positions.
     change (p.val (n + 1)).val ∈ G.options _
     rw [← hy]
     exact y.property⟩⟩
@@ -102,7 +103,7 @@ noncomputable abbrev restrictGame (G : Game.{u}) (S : Set G.Position) (h : IsSub
 theorem restrict_move {G : Game.{u}} {S : Set G.Position} (h : IsSubgame G S) (x y : S) :
     y ∈ (restrictGame G S h).options x ↔ y.val ∈ G.options x.val := by
   classical
-  change _ ∈ Finset.image _ _ ↔ _
+  dsimp only [restrictGame]
   constructor
   · intro hy
     obtain ⟨t, _, rfl⟩ := Finset.mem_image.mp hy

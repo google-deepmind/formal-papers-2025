@@ -23,7 +23,7 @@ abbrev zeroGame : Game.{u} where
 
 theorem sum_move (G H : Game.{u}) (p q : G.Position × H.Position) :
     q ∈ (conwaySum G H).options p ↔
-      (q.1 ∈ G.options p.1 ∧ q.2 = p.2) ∨ (q.1 = p.1 ∧ q.2 ∈ H.options p.2) := by
+      (q.fst ∈ G.options p.fst ∧ q.snd = p.snd) ∨ (q.fst = p.fst ∧ q.snd ∈ H.options p.snd) := by
   obtain ⟨a, b⟩ := p
   obtain ⟨c, d⟩ := q
   simp [conwaySum, eq_comm, and_comm]
@@ -41,7 +41,7 @@ theorem sum_move (G H : Game.{u}) (p q : G.Position × H.Position) :
 /-- Disjunctive sum on morphisms. -/
 @[expose] def conwayMap {G G' H H' : Game.{u}} (f : GameHom G G') (g : GameHom H H') :
     GameHom (conwaySum G H) (conwaySum G' H') where
-  fn p := (f.fn p.1, g.fn p.2)
+  fn p := (f.fn p.fst, g.fn p.snd)
   preserve p q h := (sum_move _ _ _ _).mpr (by
     rcases (sum_move _ _ _ _).mp h with ⟨h, e⟩ | ⟨e, h⟩
     · exact Or.inl ⟨f.preserve _ _ h, congrArg g.fn e⟩
@@ -50,9 +50,9 @@ theorem sum_move (G H : Game.{u}) (p q : G.Position × H.Position) :
     obtain ⟨a, b⟩ := q
     rcases (sum_move _ _ _ _).mp h with ⟨h, rfl⟩ | ⟨rfl, h⟩
     · obtain ⟨t, ht, rfl⟩ := f.liftMove _ _ h
-      exact ⟨(t, p.2), (sum_move _ _ _ _).mpr (Or.inl ⟨ht, rfl⟩), rfl⟩
+      exact ⟨(t, p.snd), (sum_move _ _ _ _).mpr (Or.inl ⟨ht, rfl⟩), rfl⟩
     · obtain ⟨t, ht, rfl⟩ := g.liftMove _ _ h
-      exact ⟨(p.1, t), (sum_move _ _ _ _).mpr (Or.inr ⟨rfl, ht⟩), rfl⟩
+      exact ⟨(p.fst, t), (sum_move _ _ _ _).mpr (Or.inr ⟨rfl, ht⟩), rfl⟩
 
 /-- Proposition 4.2, the monoidal structure. -/
 noncomputable abbrev conwayMonoidal : MonoidalCategory Game.{u} where
@@ -87,6 +87,7 @@ attribute [local instance] conwayMonoidal
 /-- Proposition 4.2, symmetry of disjunctive sum. -/
 noncomputable abbrev conwaySymmetric : SymmetricCategory Game.{u} where
   braiding G H := moveIso (Equiv.prodComm _ _) (fun p q => by
+    -- The braiding swaps the two positions of a Conway sum.
     change q ∈ (conwaySum G H).options p ↔ q.swap ∈ (conwaySum H G).options p.swap
     rw [sum_move G H, sum_move H G]
     simp only [Prod.snd_swap, Prod.fst_swap]

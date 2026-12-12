@@ -75,6 +75,7 @@ noncomputable abbrev FiniteCode.game (d : FiniteCode) : Game.{u} where
   options x := (d.moves x.down).image ULift.up
   finiteTime := ⟨fun p => d.finiteTime.false ⟨fun n => (p.val n).down, fun n => by
     obtain ⟨i, hi, e⟩ := Finset.mem_image.mp (p.property n)
+    -- Project the lifted chain back to the finite code.
     change (p.val (n + 1)).down ∈ d.moves _
     rw [← e]
     exact hi⟩⟩
@@ -93,6 +94,7 @@ theorem finiteCode_rep (G : Game.{u}) [Finite G.Position] :
         apply (rel _ _).mp
         simpa using p.property n⟩⟩ }
   refine ⟨d, ⟨moveIso (e.trans Equiv.ulift.symm) (fun x y => ?_)⟩⟩
+  -- The representation maps each index to its lift in the coded game.
   change _ ↔ ULift.up (e y) ∈ (mv (e x)).image ULift.up
   simpa using (rel x y).symm
 

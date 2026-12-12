@@ -43,26 +43,23 @@ theorem conway_algebra_rule {B : Type u} [Monoid B] (a : Finset B → B)
   rw [mul, val, val] at step
   refine step.trans (congrArg a ?_)
   ext b
+  dsimp only [hfGame] at opt
   simp only [Finset.mem_union, Finset.mem_image]
   constructor
   · rintro ⟨q, (⟨x, hx, rfl⟩ | ⟨y, hy, rfl⟩), rfl⟩
-    · change x ∈ hfGame.options (lift S) at hx
-      rw [opt] at hx
+    · rw [opt] at hx
       obtain ⟨s, hs, rfl⟩ := Finset.mem_image.mp hx
       exact Or.inl ⟨s, hs, by rw [mul, ev, val]⟩
-    · change y ∈ hfGame.options (lift T) at hy
-      rw [opt] at hy
+    · rw [opt] at hy
       obtain ⟨t, ht, rfl⟩ := Finset.mem_image.mp hy
       exact Or.inr ⟨t, ht, by rw [mul, ev, val]⟩
   · rintro (⟨s, hs, rfl⟩ | ⟨t, ht, rfl⟩)
     · refine ⟨(p s, lift T), Or.inl ⟨p s, ?_, rfl⟩, ?_⟩
-      · change p s ∈ hfGame.options (lift S)
-        rw [opt]
+      · rw [opt]
         exact Finset.mem_image_of_mem _ hs
       · rw [mul, ev, val]
     · refine ⟨(lift S, p t), Or.inr ⟨p t, ?_, rfl⟩, ?_⟩
-      · change p t ∈ hfGame.options (lift T)
-        rw [opt]
+      · rw [opt]
         exact Finset.mem_image_of_mem _ ht
       · rw [mul, ev, val]
 

@@ -49,7 +49,7 @@ theorem Game.fold_unique (G : Game.{u}) {A : Type v} (a : Finset A → A) (f : G
     classical
     apply congrFun (G.fold_unique a (H.fold a ∘ f.fn) ?_) x
     intro t
-    change H.fold a (f.fn t) = _
+    rw [Function.comp_apply]
     rw [H.fold_eq, ← f.image_options, Finset.image_image]
 
 open Classical in
@@ -58,7 +58,7 @@ theorem fold_fusion {A B : Type v} (a : Finset A → A) (b : Finset B → B) (h 
     (comm : ∀ s, h (a s) = b (s.image h)) (G : Game.{u}) : h ∘ G.fold a = G.fold b := by
   apply G.fold_unique
   intro x
-  change h (G.fold a x) = _
+  rw [Function.comp_apply]
   rw [G.fold_eq, comm, Finset.image_image]
 
 /-- Ackermann coding of hereditarily finite sets, lifted to the universe of positions. -/
@@ -107,7 +107,7 @@ def ofImage {G H : Game.{u}} (f : G.Position → H.Position)
 /-- The unique recursive collapse map. -/
 @[expose] noncomputable def collapse (G : Game.{u}) : GameHom G hfGame.{u} :=
   ofImage (G.fold hfOptions.symm) (fun x => by
-    change _ = hfOptions (G.fold hfOptions.symm x)
+    dsimp only [hfGame]
     rw [G.fold_eq, Equiv.apply_symm_apply])
 
 /-- Proposition 3.31: the membership game is terminal. -/

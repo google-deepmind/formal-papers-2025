@@ -19,7 +19,7 @@ open Classical in
 /-- The two independent finite option sets, for Left and Right. -/
 @[expose] noncomputable def partisanFunctor : Type u ⥤ Type u where
   obj X := Finset X × Finset X
-  map f := ↾(fun p => (p.1.image f, p.2.image f))
+  map f := ↾(fun p => (p.fst.image f, p.snd.image f))
   map_id _ := by ext ⟨a, b⟩ <;> simp
   map_comp f g := by ext ⟨a, b⟩ <;> simp [Finset.image_image]
 
@@ -30,11 +30,11 @@ noncomputable def partisanOptions :
   Equiv.ulift.trans (Nat.pairEquiv.symm.trans
     ((Equiv.ulift.symm.trans hfOptions).prodCongr (Equiv.ulift.symm.trans hfOptions)))
 
-theorem partisan_left_lt {x y : ULift.{u} ℕ} (h : y ∈ (partisanOptions x).1) : y.down < x.down :=
-  (hfOption_lt (x := ⟨(Nat.unpair x.down).1⟩) h).trans_le (Nat.unpair_left_le x.down)
+theorem partisan_left_lt {x y : ULift.{u} ℕ} (h : y ∈ (partisanOptions x).fst) : y.down < x.down :=
+  (hfOption_lt (x := ⟨(Nat.unpair x.down).fst⟩) h).trans_le (Nat.unpair_left_le x.down)
 
-theorem partisan_right_lt {x y : ULift.{u} ℕ} (h : y ∈ (partisanOptions x).2) : y.down < x.down :=
-  (hfOption_lt (x := ⟨(Nat.unpair x.down).2⟩) h).trans_le (Nat.unpair_right_le x.down)
+theorem partisan_right_lt {x y : ULift.{u} ℕ} (h : y ∈ (partisanOptions x).snd) : y.down < x.down :=
+  (hfOption_lt (x := ⟨(Nat.unpair x.down).snd⟩) h).trans_le (Nat.unpair_right_le x.down)
 
 /-- The algebra forming a position from its two finite sets of followers. -/
 noncomputable abbrev partisanAlgebra : Algebra partisanFunctor.{u} :=
@@ -43,16 +43,17 @@ noncomputable abbrev partisanAlgebra : Algebra partisanFunctor.{u} :=
 open Classical in
 theorem partisan_fold_exists (A : Algebra partisanFunctor.{u}) :
     ∃! f : ULift.{u} ℕ → A.a, ∀ x, f x = A.str
-      (((partisanOptions x).1.image f), ((partisanOptions x).2.image f)) := by
+      (((partisanOptions x).fst.image f), ((partisanOptions x).snd.image f)) := by
   let step (x : ULift.{u} ℕ) (rec : ∀ y : ULift.{u} ℕ, y.down < x.down → A.a) :=
-    A.str (((partisanOptions x).1.attach.image (fun y => rec y.val (partisan_left_lt y.property))),
-      ((partisanOptions x).2.attach.image (fun y => rec y.val (partisan_right_lt y.property))))
+    A.str
+      (((partisanOptions x).fst.attach.image (fun y => rec y.val (partisan_left_lt y.property))),
+      ((partisanOptions x).snd.attach.image (fun y => rec y.val (partisan_right_lt y.property))))
   let wf := (measure (ULift.down : ULift.{u} ℕ → ℕ)).wf
   let f := wf.fix step
-  have eqn (x) : f x = A.str ((partisanOptions x).1.image f, (partisanOptions x).2.image f) := by
+  have eqn (x) :
+      f x = A.str ((partisanOptions x).fst.image f, (partisanOptions x).snd.image f) := by
     unfold f
     rw [WellFounded.fix_eq]
-    change A.str (_, _) = _
     apply congrArg (fun p => A.str p)
     apply Prod.ext <;> ext b <;> simp [step, Finset.mem_image]
   refine ⟨f, eqn, ?_⟩
@@ -71,9 +72,8 @@ noncomputable def partisanInitial : Limits.IsInitial partisanAlgebra.{u} := by
   refine Limits.IsInitial.ofUniqueHom (fun A => (⟨↾(partisan_fold_exists A).exists.choose, ?_⟩ :
     partisanAlgebra ⟶ A)) ?_
   · apply ConcreteCategory.hom_ext
-    intro s
+    intro (s : Finset (ULift ℕ) × Finset (ULift ℕ))
     have e := (partisan_fold_exists A).exists.choose_spec (partisanOptions.symm s)
-    change Finset (ULift ℕ) × Finset (ULift ℕ) at s
     rw [Equiv.apply_symm_apply] at e
     exact e.symm
   · intro A g
@@ -83,6 +83,7 @@ noncomputable def partisanInitial : Limits.IsInitial partisanAlgebra.{u} := by
     apply congrFun ((partisan_fold_exists A).unique _ (partisan_fold_exists A).exists.choose_spec) x
     intro t
     have h := ConcreteCategory.congr_hom g.h (partisanOptions t)
+    -- The structure map of the initial algebra decodes the pair of option sets.
     change _ = g.f (partisanOptions.symm (partisanOptions t)) at h
     rwa [Equiv.symm_apply_apply, eq_comm] at h
 

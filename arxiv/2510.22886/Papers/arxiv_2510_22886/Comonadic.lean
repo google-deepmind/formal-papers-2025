@@ -25,7 +25,7 @@ instance : HasCoreflexiveEqualizers Game.{u} where
 theorem coreflexive_closed {G H : Game.{u}} (f g : G ⟶ H) [IsCoreflexivePair f g] :
     IsSubgame G {x | f.fn x = g.fn x} := by
   intro x hx y hy
-  change f.fn x = g.fn x at hx
+  rw [Set.mem_ofPred_eq] at hx
   have hm := g.preserve _ _ hy
   rw [← hx] at hm
   obtain ⟨z, _, e⟩ := f.liftMove x _ hm
@@ -52,7 +52,6 @@ instance : Comonad.PreservesLimitOfIsCoreflexivePair positions.{u} where
       apply ConcreteCategory.hom_ext
       intro x
       apply Subtype.ext
-      change (m x).val = s.ι x
       exact types_congr_hom h x
 
 /-- Proposition B.23. Beck's coreflexive equalizer criterion applies to the cofree adjunction. -/

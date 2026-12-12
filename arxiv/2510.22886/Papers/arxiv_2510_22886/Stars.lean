@@ -59,7 +59,7 @@ noncomputable abbrev starProduct (A B : Type u) : Game.{u} where
       rw [e] at h
       obtain ⟨z, _, hz⟩ := Finset.mem_map.mp h
       have h' := p.property 1
-      change Sum.inr z = p.val 1 at hz
+      dsimp only [Function.Embedding.coeFn_mk] at hz
       rw [← hz] at h'
       exact Finset.notMem_empty _ h'⟩
 
@@ -67,7 +67,7 @@ noncomputable abbrev starProduct (A B : Type u) : Game.{u} where
 @[expose] def starFst : starProduct A B ⟶ star A where
   fn
     | .inl _ => none
-    | .inr p => some p.1
+    | .inr p => some p.fst
   preserve p q h := by
     cases p with
     | inl r =>
@@ -88,7 +88,7 @@ noncomputable abbrev starProduct (A B : Type u) : Game.{u} where
 @[expose] def starSnd : starProduct A B ⟶ star B where
   fn
     | .inl _ => none
-    | .inr p => some p.2
+    | .inr p => some p.snd
   preserve p q h := by
     cases p with
     | inl r =>
@@ -163,7 +163,7 @@ noncomputable def coordinates (x : G.Position) : A × B :=
   ((f.fn x).getD (Classical.arbitrary A), (g.fn x).getD (Classical.arbitrary B))
 
 private theorem nonroot_coords {x : G.Position} (hx : f.fn x ≠ none) :
-    some (coordinates f g x).1 = f.fn x ∧ some (coordinates f g x).2 = g.fn x := by
+    some (coordinates f g x).fst = f.fn x ∧ some (coordinates f g x).snd = g.fn x := by
   have hg : g.fn x ≠ none := fun h => hx ((star_root_iff f x).mpr ((star_root_iff g x).mp h))
   cases h₁ : f.fn x <;> cases h₂ : g.fn x <;> simp_all [coordinates]
 
@@ -175,11 +175,11 @@ theorem coords_cover {x : G.Position} (hx : f.fn x = none) :
   constructor
   · intro a
     obtain ⟨y, hy, he⟩ := f.liftMove x (some a) ((star_move _ _).mpr ⟨hx, by simp⟩)
-    refine ⟨(coordinates f g y).2, Finset.mem_image.mpr ⟨y, hy, Prod.ext ?_ rfl⟩⟩
+    refine ⟨(coordinates f g y).snd, Finset.mem_image.mpr ⟨y, hy, Prod.ext ?_ rfl⟩⟩
     simp [coordinates, he]
   · intro b
     obtain ⟨y, hy, he⟩ := g.liftMove x (some b) ((star_move _ _).mpr ⟨hg, by simp⟩)
-    refine ⟨(coordinates f g y).1, Finset.mem_image.mpr ⟨y, hy, Prod.ext rfl ?_⟩⟩
+    refine ⟨(coordinates f g y).fst, Finset.mem_image.mpr ⟨y, hy, Prod.ext rfl ?_⟩⟩
     simp [coordinates, he]
 
 open Classical in
@@ -192,7 +192,7 @@ noncomputable def starLift : G ⟶ starProduct A B := by
   refine ofImage F (fun x => ?_)
   by_cases h : f.fn x = none
   · rw [show F x = Sum.inl ⟨_, coords_cover f g h⟩ from dite_eq_left h]
-    change _ = Finset.map _ _
+    dsimp only [starProduct]
     rw [Finset.map_eq_image, Finset.image_image]
     apply Finset.image_congr
     intro y hy
@@ -203,7 +203,7 @@ noncomputable def starLift : G ⟶ starProduct A B := by
 theorem starLift_fst : starLift f g ≫ starFst = f := by
   apply GameHom.ext
   funext x
-  change starFst.fn ((starLift f g).fn x) = f.fn x
+  rw [GameHom.comp_apply]
   by_cases h : f.fn x = none
   · simp [starLift, ofImage, h, starFst]
   · simpa [starLift, ofImage, h, starFst] using (nonroot_coords f g h).left
@@ -211,7 +211,7 @@ theorem starLift_fst : starLift f g ≫ starFst = f := by
 theorem starLift_snd : starLift f g ≫ starSnd = g := by
   apply GameHom.ext
   funext x
-  change starSnd.fn ((starLift f g).fn x) = g.fn x
+  rw [GameHom.comp_apply]
   by_cases h : f.fn x = none
   · have hg := (star_root_iff g x).mpr ((star_root_iff f x).mp h)
     simpa [starLift, ofImage, h, starSnd] using hg.symm
@@ -226,7 +226,7 @@ theorem star_joint {G : Game.{u}} {f g : G ⟶ starProduct A B}
   classical
   let _ : DecidableEq (starProduct A B).Position := fun a b => Classical.propDecidable (a = b)
   have wf : WellFounded (fun y x => y ∈ G.options x) :=
-    wellFounded_iff_isEmpty_descending_chain.2 G.finiteTime
+    wellFounded_iff_isEmpty_descending_chain.mpr G.finiteTime
   apply GameHom.ext
   funext x
   induction x using wf.induction with
@@ -234,8 +234,7 @@ theorem star_joint {G : Game.{u}} {f g : G ⟶ starProduct A B}
     have hh := (f.image_options x).symm.trans ((Finset.image_congr ih).trans (g.image_options x))
     have h₁ := congrArg (fun k : G ⟶ star A => k.fn x) hl
     have h₂ := congrArg (fun k : G ⟶ star B => k.fn x) hr
-    change starFst.fn (f.fn x) = starFst.fn (g.fn x) at h₁
-    change starSnd.fn (f.fn x) = starSnd.fn (g.fn x) at h₂
+    simp only [GameHom.comp_apply] at h₁ h₂
     cases e : f.fn x <;> cases e' : g.fn x <;>
       simp_all [starFst, starSnd, starProduct, Prod.ext_iff, Subtype.ext_iff]
 
@@ -286,7 +285,7 @@ theorem star_stirling_identity (n : ℕ) :
   | zero => decide
   | succ n =>
     let s := Nat.stirlingSecond (n + 1)
-    change (2*s 2)*(6*s 3) = _
+    dsimp only
     calc
       _ = 12*(s 2*s 3) := by ring
       _ = _ := by rw [(stirling_aux n).right]; ring
