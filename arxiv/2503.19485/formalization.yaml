@@ -1,0 +1,58 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.19485"
+  description: "Lean 4 formalization of \"A multiobjective approach to robust predictive control barrier functions for discrete-time systems\" (arXiv:2503.19485): continuity of the robust predictive control barrier function, robust asymptotic stability of the two-stage algorithm, and recursive feasibility and convergence of the single-stage multiobjective algorithm."
+  authors:
+    - "Formal Papers Contributor"
+  license: "Apache-2.0"
+
+sources:
+  - title: "A multiobjective approach to robust predictive control barrier functions for discrete-time systems"
+    authors:
+      - "Alexandre Didier"
+      - "Melanie N. Zeilinger"
+    id: "https://arxiv.org/abs/2503.19485"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "https://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "other"
+    note: "Contributed under the name of Alexandre Didier, one of the authors of the paper. The contributor states that they hold the rights to the paper. The other author was not contacted separately."
+    year: 2025
+    url: "https://arxiv.org/abs/2503.19485v1"
+    source_category: "arxiv"
+    arxiv: "2503.19485"
+    arxiv_version: "v1"
+    submitted_date: "2025-03-25"
+    updated_date: "2025-03-25"
+
+classification:
+  arxiv:
+    - "eess.SY"
+    - "cs.SY"
+    - "math.OC"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "claude-opus-5-5"
+      framework: "Claude Code"
+  notes: "AI-authored Lean 4 formalization, checked by the Lean 4 kernel and by the automated lint and axiom audits."
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
+  notes: "Statements were compared with the LaTeX source by the authoring agent. No human review has been recorded."
