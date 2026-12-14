@@ -69,8 +69,8 @@ $d \ge 2$ and recover the paper's exact constants in the $d \to \infty$ limit.
 - `witness_sphereCoord_and_scalarQuant_dim_three`: exact $d = 3$ values of Lemma 1 and Equation (4).
 - `witness_qjl_and_turboQuant_dim_three`: concrete $d = 3, b = 2$ joint witness for Lemma 4,
   Theorem 1, the Section 3.2 1-bit inner-product bias ($3/4 < 1$), and Theorem 2.
-- `witness_slb_and_repaired_lower_bound`: concrete $d = 2$ unit-ball SLB witness and $d = 3, b = 1$
-  repaired Theorem 3 witness.
+- `witness_slb_and_repaired_lower_bound`: concrete $d = 2$ unit-ball SLB witness and a repaired
+  Theorem 3 witness using a Haar-rotated square ($d = 2, b = 1$).
 -/
 
 public section
@@ -513,50 +513,129 @@ theorem counterexample_lemma_slb_random_sphere_dim_two {b : ℕ} (hb : 1 ≤ b) 
   rw [hM_cast, div_lt_div_iff₀ (by positivity) (by positivity)]
   nlinarith [pow_pos (by norm_num : (0 : ℝ) < 4) b]
 
-/-- Haar-rotated regular `4^b`-gon quantizer in `d = 2`: achieves uniform expected MSE
-`≤ π² / (3 * 16^b)` for every `x ∈ S¹`, and uniform inner-product distortion `≤ π² / (3 * 16^b)`
-for every `x, y ∈ S¹`. -/
-private lemma haarRotated_circleRegular_bounds (b : ℕ) [NeZero (4 ^ b)] :
-    let e : (Fin (b * 2) → Bool) ≃ Fin (4 ^ b) :=
-      Fintype.equivFinOfCardEq (by
-        simp [show 2 ^ (b * 2) = 4 ^ b by rw [mul_comm, pow_mul]; norm_num])
-    let Q : Matrix.orthogonalGroup (Fin 2) ℝ →
-        sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 → (Fin (b * 2) → Bool) :=
-      fun R x ↦ e.symm (circleRegularIdx (4 ^ b) (rotateUnitVec R x))
-    let QInv : Matrix.orthogonalGroup (Fin 2) ℝ →
-        (Fin (b * 2) → Bool) → EuclideanSpace ℝ (Fin 2) :=
-      fun R code ↦
-        (Matrix.UnitaryGroup.toLinearIsometryEquiv R).symm (circleRegularVertex (4 ^ b) (e code)).1
+private def circleRegularCode (b : ℕ) : (Fin (b * 2) → Bool) ≃ Fin (4 ^ b) :=
+  Fintype.equivFinOfCardEq (by
+    simp [show 2 ^ (b * 2) = 4 ^ b by rw [mul_comm, pow_mul]; norm_num])
+
+/-- Encode the nearest vertex of the regular `4^b`-gon after rotating the input by `R`. -/
+def circleRegularQuant (b : ℕ) (R : Matrix.orthogonalGroup (Fin 2) ℝ)
+    (x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) : Fin (b * 2) → Bool :=
+  (circleRegularCode b).symm (circleRegularIdx (4 ^ b) (rotateUnitVec R x))
+
+/-- Rotate the decoded vertex back to the original coordinates. -/
+def circleRegularDeQuant (b : ℕ) (R : Matrix.orthogonalGroup (Fin 2) ℝ)
+    (code : Fin (b * 2) → Bool) : EuclideanSpace ℝ (Fin 2) :=
+  (rotateUnitVec R⁻¹ (circleRegularVertex (4 ^ b) (circleRegularCode b code))).1
+
+private lemma continuous_rotateUnitVec_joint :
+    Continuous (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+      sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦ rotateUnitVec p.1 p.2) := by
+  apply continuous_induced_rng.2
+  simp only [Function.comp_def, coe_rotateUnitVec, Matrix.UnitaryGroup.toLinearIsometryEquiv_apply]
+  exact (PiLp.continuous_toLp 2 _).comp
+    ((continuous_subtype_val.comp continuous_fst).matrix_mulVec
+      ((PiLp.continuous_ofLp 2 _).comp (continuous_subtype_val.comp continuous_snd)))
+
+private lemma measurable_circleRegularQuant (b : ℕ) :
+    let Q := circleRegularQuant b
+    let QInv := circleRegularDeQuant b
+    (∀ R, Measurable (Q R)) ∧
+    Measurable (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+        sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦ QInv p.1 (Q p.1 p.2)) := by
+  dsimp only
+  have hidx := (measurable_circleRegularIdx (4 ^ b)).comp
+    continuous_rotateUnitVec_joint.measurable
+  constructor
+  · intro R
+    have hr : Measurable (rotateUnitVec R) :=
+      continuous_rotateUnitVec_joint.measurable.comp
+        ((measurable_const (a := R)).prodMk measurable_id)
+    change Measurable ((circleRegularCode b).symm ∘ (circleRegularIdx (4 ^ b) ∘ rotateUnitVec R))
+    exact (measurable_of_countable (circleRegularCode b).symm).comp
+      ((measurable_circleRegularIdx (4 ^ b)).comp hr)
+  · dsimp only [circleRegularQuant, circleRegularDeQuant]
+    simp_rw [Equiv.apply_symm_apply]
+    exact continuous_subtype_val.measurable.comp (continuous_rotateUnitVec_joint.measurable.comp
+      (continuous_fst.inv.measurable.prodMk
+        ((measurable_of_countable (circleRegularVertex (4 ^ b))).comp hidx)))
+
+-- The selected vertex can jump at ties, but its squared distance is continuous.
+private lemma circleRegular_error_eq (b : ℕ)
+    (R : Matrix.orthogonalGroup (Fin 2) ℝ)
+    (x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) :
+    ‖x.1 - circleRegularDeQuant b R (circleRegularQuant b R x)‖ ^ 2 =
+      circleRegularDist (4 ^ b) (rotateUnitVec R x) := by
+  unfold circleRegularDeQuant circleRegularQuant
+  rw [Equiv.apply_symm_apply, coe_rotateUnitVec,
+    Matrix.UnitaryGroup.toLinearIsometryEquiv_inv_apply,
+    ← (Matrix.UnitaryGroup.toLinearIsometryEquiv R).norm_map, map_sub,
+    LinearIsometryEquiv.apply_symm_apply, ← coe_rotateUnitVec]
+  exact sq_norm_sub_circleRegularVertex_eq (4 ^ b) (rotateUnitVec R x)
+
+/-- The Haar-rotated polygon satisfies the hypotheses of the repaired lower bound.
+Both pointwise errors are integrable and have expectation at most `π² / (3 * 16^b)`. -/
+private lemma haarRotated_circleRegular_bounds (b : ℕ) :
+    let Q := circleRegularQuant b
+    let QInv := circleRegularDeQuant b
+    (∀ R, Measurable (Q R)) ∧
+    Measurable (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+        sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦
+      QInv p.1 (Q p.1 p.2)) ∧
+    Integrable (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+        sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦
+      ‖p.2.1 - QInv p.1 (Q p.1 p.2)‖ ^ 2)
+      ((ProbabilityTheory.haarOrthogonalMeasure 2).prod
+        (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin 2)))) ∧
+    (∀ x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+      Integrable (fun R ↦ ‖x.1 - QInv R (Q R x)‖ ^ 2)
+        (ProbabilityTheory.haarOrthogonalMeasure 2)) ∧
+    (∀ x y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+      Integrable (fun R ↦ (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2)
+        (ProbabilityTheory.haarOrthogonalMeasure 2)) ∧
     ∀ x y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
       ∫ R, ‖x.1 - QInv R (Q R x)‖ ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 ≤
         Real.pi ^ 2 / (3 * (4 : ℝ) ^ (2 * b)) ∧
       ∫ R, (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 ≤
         Real.pi ^ 2 / (3 * (4 : ℝ) ^ (2 * b)) := by
-  dsimp only
-  let e : (Fin (b * 2) → Bool) ≃ Fin (4 ^ b) :=
-    Fintype.equivFinOfCardEq (by
-      simp [show 2 ^ (b * 2) = 4 ^ b by rw [mul_comm, pow_mul]; norm_num])
-  let Q : Matrix.orthogonalGroup (Fin 2) ℝ →
-      sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 → (Fin (b * 2) → Bool) :=
-    fun R x ↦ e.symm (circleRegularIdx (4 ^ b) (rotateUnitVec R x))
-  let QInv : Matrix.orthogonalGroup (Fin 2) ℝ →
-      (Fin (b * 2) → Bool) → EuclideanSpace ℝ (Fin 2) :=
-    fun R code ↦
-      (Matrix.UnitaryGroup.toLinearIsometryEquiv R).symm (circleRegularVertex (4 ^ b) (e code)).1
+  let Q := circleRegularQuant b
+  let QInv := circleRegularDeQuant b
+  obtain ⟨hQ, hrec⟩ := measurable_circleRegularQuant b
+  have hmse_pt : ∀ (R : Matrix.orthogonalGroup (Fin 2) ℝ)
+      (x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1),
+      ‖x.1 - QInv R (Q R x)‖ ^ 2 = circleRegularDist (4 ^ b) (rotateUnitVec R x) :=
+    circleRegular_error_eq b
+  have hint_mse : ∀ x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+      Integrable (fun R ↦ ‖x.1 - QInv R (Q R x)‖ ^ 2)
+        (ProbabilityTheory.haarOrthogonalMeasure 2) := by
+    intro x
+    simp_rw [hmse_pt]
+    exact ((continuous_circleRegularDist (4 ^ b)).comp
+      (continuous_rotateUnitVec x)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hdom : ∀ (x y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1) R,
+      (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2 ≤ ‖x.1 - QInv R (Q R x)‖ ^ 2 := by
+    intro x y R
+    rw [← inner_sub_right, ← sq_abs]
+    have hcs := abs_real_inner_le_norm y.1 (x.1 - QInv R (Q R x))
+    rw [mem_sphere_zero_iff_norm.mp y.2, one_mul] at hcs
+    exact pow_le_pow_left₀ (abs_nonneg _) hcs 2
+  have hint_prod : ∀ x y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+      Integrable (fun R ↦ (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2)
+        (ProbabilityTheory.haarOrthogonalMeasure 2) := by
+    intro x y
+    have hm : Measurable (fun R ↦ QInv R (Q R x)) :=
+      hrec.comp (measurable_id.prodMk measurable_const)
+    refine (hint_mse x).mono' ((measurable_const.sub
+      ((continuous_const.inner continuous_id).measurable.comp hm)).pow_const
+        2).aestronglyMeasurable (Eventually.of_forall fun R ↦ ?_)
+    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+    exact hdom x y R
+  refine ⟨hQ, hrec, ?_, hint_mse, hint_prod, ?_⟩
+  · simp_rw [circleRegular_error_eq]
+    exact ((continuous_circleRegularDist (4 ^ b)).comp
+      continuous_rotateUnitVec_joint).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
   intro x y
-  have hmse_pt : ∀ R : Matrix.orthogonalGroup (Fin 2) ℝ,
-      ‖x.1 - QInv R (Q R x)‖ ^ 2 = circleRegularDist (4 ^ b) (rotateUnitVec R x) := by
-    intro R
-    dsimp only [Q, QInv]
-    rw [Equiv.apply_symm_apply]
-    let U := Matrix.UnitaryGroup.toLinearIsometryEquiv R
-    have hnorm : ‖x.1 - U.symm (circleRegularVertex (4 ^ b)
-          (circleRegularIdx (4 ^ b) (rotateUnitVec R x))).1‖ =
-        ‖(rotateUnitVec R x).1 -
-          (circleRegularVertex (4 ^ b) (circleRegularIdx (4 ^ b) (rotateUnitVec R x))).1‖ := by
-      rw [← U.norm_map, map_sub, U.apply_symm_apply, coe_rotateUnitVec]
-    rw [hnorm]
-    exact sq_norm_sub_circleRegularVertex_eq (4 ^ b) (rotateUnitVec R x)
   have hmse_le : ∫ R, ‖x.1 - QInv R (Q R x)‖ ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 ≤
       Real.pi ^ 2 / (3 * (4 : ℝ) ^ (2 * b)) := by
     simp_rw [hmse_pt]
@@ -573,24 +652,7 @@ private lemma haarRotated_circleRegular_bounds (b : ℕ) [NeZero (4 ^ b)] :
     refine h1.trans_eq ?_
     push_cast
     rw [← pow_mul, mul_comm b 2]
-  have hprod_le :
-      ∫ R, (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 ≤
-        ∫ R, ‖x.1 - QInv R (Q R x)‖ ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 := by
-    have hint_mse : Integrable (fun R ↦ ‖x.1 - QInv R (Q R x)‖ ^ 2)
-        (ProbabilityTheory.haarOrthogonalMeasure 2) := by
-      simp_rw [hmse_pt]
-      exact ((continuous_circleRegularDist (4 ^ b)).comp
-        (continuous_rotateUnitVec x)).integrable_of_hasCompactSupport
-        (HasCompactSupport.of_compactSpace _)
-    refine integral_mono_of_nonneg (Eventually.of_forall fun _ ↦ sq_nonneg _) hint_mse
-      (Eventually.of_forall fun R ↦ ?_)
-    dsimp only
-    rw [← inner_sub_right]
-    have hcs := abs_real_inner_le_norm y.1 (x.1 - QInv R (Q R x))
-    rw [mem_sphere_zero_iff_norm.mp y.2, one_mul] at hcs
-    rw [← sq_abs]
-    exact pow_le_pow_left₀ (abs_nonneg _) hcs 2
-  exact ⟨hmse_le, hprod_le.trans hmse_le⟩
+  exact ⟨hmse_le, (integral_mono (hint_prod x y) (hint_mse x) (hdom x y)).trans hmse_le⟩
 
 /-- **Formal counterexample to literal Theorem 3 (MSE bound) in dimension `d = 2` for every
 `b ≥ 1`**: The Haar-rotated regular `4^b`-gon randomized quantizer achieves `D_mse < 1 / 4^b`
@@ -600,18 +662,28 @@ theorem counterexample_theorem_lower_bound_mse_dim_two {b : ℕ} (hb : 1 ≤ b) 
         sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 → (Fin (b * 2) → Bool))
       (QInv : Matrix.orthogonalGroup (Fin 2) ℝ →
         (Fin (b * 2) → Bool) → EuclideanSpace ℝ (Fin 2)),
+      (∀ R, Measurable (Q R)) ∧
+      Measurable (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+          sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦
+        QInv p.1 (Q p.1 p.2)) ∧
+      Integrable (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+          sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦
+        ‖p.2.1 - QInv p.1 (Q p.1 p.2)‖ ^ 2)
+        ((ProbabilityTheory.haarOrthogonalMeasure 2).prod
+          (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin 2)))) ∧
+      (∀ x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+        Integrable (fun R ↦ ‖x.1 - QInv R (Q R x)‖ ^ 2)
+          (ProbabilityTheory.haarOrthogonalMeasure 2)) ∧
+      (∀ x y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+        Integrable (fun R ↦ (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2)
+          (ProbabilityTheory.haarOrthogonalMeasure 2)) ∧
       ∀ x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
         ∫ R, ‖x.1 - QInv R (Q R x)‖ ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 <
           (1 : ℝ) / (4 : ℝ) ^ b := by
-  let e : (Fin (b * 2) → Bool) ≃ Fin (4 ^ b) :=
-    Fintype.equivFinOfCardEq (by
-      simp [show 2 ^ (b * 2) = 4 ^ b by rw [mul_comm, pow_mul]; norm_num])
-  let _ : NeZero (4 ^ b) := ⟨by positivity⟩
-  refine ⟨fun R x ↦ e.symm (circleRegularIdx (4 ^ b) (rotateUnitVec R x)),
-    fun R code ↦
-      (Matrix.UnitaryGroup.toLinearIsometryEquiv R).symm (circleRegularVertex (4 ^ b) (e code)).1,
+  obtain ⟨hQ, hrec, hint, hmse, hprod, hbounds⟩ := haarRotated_circleRegular_bounds b
+  refine ⟨circleRegularQuant b, circleRegularDeQuant b, hQ, hrec, hint, hmse, hprod,
     fun x ↦ ?_⟩
-  refine (haarRotated_circleRegular_bounds b x x).1.trans_lt ?_
+  refine (hbounds x x).1.trans_lt ?_
   have hpi_sq : Real.pi ^ 2 < 12 := by
     have hpi := Real.pi_lt_d2
     nlinarith [Real.pi_pos]
@@ -631,20 +703,30 @@ theorem counterexample_theorem_lower_bound_dim_two {b : ℕ} (hb : 2 ≤ b) :
         sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 → (Fin (b * 2) → Bool))
       (QInv : Matrix.orthogonalGroup (Fin 2) ℝ →
         (Fin (b * 2) → Bool) → EuclideanSpace ℝ (Fin 2)),
+      (∀ R, Measurable (Q R)) ∧
+      Measurable (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+          sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦
+        QInv p.1 (Q p.1 p.2)) ∧
+      Integrable (fun p : Matrix.orthogonalGroup (Fin 2) ℝ ×
+          sphere (0 : EuclideanSpace ℝ (Fin 2)) 1 ↦
+        ‖p.2.1 - QInv p.1 (Q p.1 p.2)‖ ^ 2)
+        ((ProbabilityTheory.haarOrthogonalMeasure 2).prod
+          (TauCeti.Probability.uniformSphereMeasure (EuclideanSpace ℝ (Fin 2)))) ∧
+      (∀ x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+        Integrable (fun R ↦ ‖x.1 - QInv R (Q R x)‖ ^ 2)
+          (ProbabilityTheory.haarOrthogonalMeasure 2)) ∧
+      (∀ x y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+        Integrable (fun R ↦ (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2)
+          (ProbabilityTheory.haarOrthogonalMeasure 2)) ∧
       ∀ x y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
         ∫ R, ‖x.1 - QInv R (Q R x)‖ ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 <
           (1 : ℝ) / (4 : ℝ) ^ b ∧
         ∫ R, (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 <
           (1 / (2 : ℝ)) * ((1 : ℝ) / (4 : ℝ) ^ b) := by
-  let e : (Fin (b * 2) → Bool) ≃ Fin (4 ^ b) :=
-    Fintype.equivFinOfCardEq (by
-      simp [show 2 ^ (b * 2) = 4 ^ b by rw [mul_comm, pow_mul]; norm_num])
-  let _ : NeZero (4 ^ b) := ⟨by positivity⟩
-  refine ⟨fun R x ↦ e.symm (circleRegularIdx (4 ^ b) (rotateUnitVec R x)),
-    fun R code ↦
-      (Matrix.UnitaryGroup.toLinearIsometryEquiv R).symm (circleRegularVertex (4 ^ b) (e code)).1,
+  obtain ⟨hQ, hrec, hint, hmse, hprod, hbounds⟩ := haarRotated_circleRegular_bounds b
+  refine ⟨circleRegularQuant b, circleRegularDeQuant b, hQ, hrec, hint, hmse, hprod,
     fun x y ↦ ?_⟩
-  have hboth := haarRotated_circleRegular_bounds b x y
+  have hboth := hbounds x y
   have hpi_sq : Real.pi ^ 2 < 24 := by
     have hpi := Real.pi_lt_four
     nlinarith [Real.pi_pos]
@@ -723,19 +805,19 @@ theorem witness_qjl_and_turboQuant_dim_three :
     refine h2.trans_eq ?_
     norm_num
 
-/-- **Non-vacuity witness (Lemma 2 unit-ball SLB in `d = 2, B = 1` and Repaired Theorem 3 in
-`d = 3, b = 1`)**:
-Verifies that both `lemma_slb_uniformBall` (strictly positive lower bound `1 / (2e) > 0` on the
-unit disk at `B = 1`) and `theorem_lower_bound_repaired` (positive lower bound `1 / 8` in `d = 3,
-b = 1` applied to a constant zero quantizer) are non-vacuous and non-degenerate. -/
+/-- **Non-vacuity witness for Lemma 2 and repaired Theorem 3**.
+The unit disk has a positive SLB at `B = 1`. For the Haar-rotated square (`d = 2, b = 1`),
+the repaired bounds are `1 / 12` for MSE and `1 / 24` for inner-product distortion. -/
 theorem witness_slb_and_repaired_lower_bound :
+    let Q := circleRegularQuant 1
+    let QInv := circleRegularDeQuant 1
     (1 / (2 * Real.exp 1) ≤ mseDistortionRate (uniformUnitBallMeasure 2) 1) ∧
     (0 < (1 : ℝ) / (2 * Real.exp 1)) ∧
-    (∃ x : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
-      (1 / 8 : ℝ) ≤ ∫ _ω, ‖x.1 - (0 : EuclideanSpace ℝ (Fin 3))‖ ^ 2 ∂(Measure.dirac ()) ∧
-      ∃ y : sphere (0 : EuclideanSpace ℝ (Fin 3)) 1,
-        (1 / 24 : ℝ) ≤ ∫ _ω, (⟪y.1, x.1⟫ - ⟪y.1, (0 : EuclideanSpace ℝ (Fin 3))⟫) ^ 2
-          ∂(Measure.dirac ())) := by
+    (∃ x : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+      (1 / 12 : ℝ) ≤ ∫ R, ‖x.1 - QInv R (Q R x)‖ ^ 2 ∂ProbabilityTheory.haarOrthogonalMeasure 2 ∧
+      ∃ y : sphere (0 : EuclideanSpace ℝ (Fin 2)) 1,
+        (1 / 24 : ℝ) ≤ ∫ R, (⟪y.1, x.1⟫ - ⟪y.1, QInv R (Q R x)⟫) ^ 2
+          ∂ProbabilityTheory.haarOrthogonalMeasure 2) := by
   refine ⟨?_, by positivity, ?_⟩
   · have h := lemma_slb_uniformBall (d := 2) (by norm_num) (B := 1) (by norm_num)
     refine le_trans ?_ h
@@ -746,16 +828,15 @@ theorem witness_slb_and_repaired_lower_bound :
     rw [h1, h2, Real.rpow_one, Real.rpow_neg_one]
     field_simp [Real.pi_pos.ne', (Real.exp_pos 1).ne']
     norm_num
-  · have h := theorem_lower_bound_repaired (P := Measure.dirac ()) (d := 3) (by norm_num)
-      (b := 1) (by norm_num) (Q := fun _ _ _ ↦ false) (QInv := fun _ _ ↦ 0)
-      (fun _ ↦ measurable_const) measurable_const
-      (Integrable.of_bound (by fun_prop) 1 (Eventually.of_forall fun p ↦ by
-        simp [mem_sphere_zero_iff_norm.mp p.2.2]))
+  · obtain ⟨hQ, hrec, hint, _⟩ := haarRotated_circleRegular_bounds 1
+    have h := theorem_lower_bound_repaired (P := ProbabilityTheory.haarOrthogonalMeasure 2)
+      (d := 2) (by norm_num) (b := 1) (by norm_num)
+      (circleRegularQuant 1) (circleRegularDeQuant 1) hQ hrec hint
     dsimp only at h
-    have hL : (((3 : ℕ) : ℝ) - 1) / (((3 : ℕ) : ℝ) + 1) *
-        (2 : ℝ) ^ (-(2 * (((1 : ℕ) : ℝ) - 1) / (((3 : ℕ) : ℝ) - 1))) / (4 : ℝ) ^ (1 : ℕ) =
-        (1 / 8 : ℝ) := by norm_num
-    rw [hL, show (1 / 8 : ℝ) / ((3 : ℕ) : ℝ) = 1 / 24 by norm_num] at h
+    have hL : (((2 : ℕ) : ℝ) - 1) / (((2 : ℕ) : ℝ) + 1) *
+        (2 : ℝ) ^ (-(2 * (((1 : ℕ) : ℝ) - 1) / (((2 : ℕ) : ℝ) - 1))) / (4 : ℝ) ^ (1 : ℕ) =
+        (1 / 12 : ℝ) := by norm_num
+    rw [hL, show (1 / 12 : ℝ) / ((2 : ℕ) : ℝ) = 1 / 24 by norm_num] at h
     exact h
 
 end Papers.arxiv_2504_19874
