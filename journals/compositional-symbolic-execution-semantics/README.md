@@ -41,6 +41,20 @@ The modules live in [`Papers/compositional_symbolic_execution_semantics/`](Paper
 
 Thus the conditional declarations record how the mechanization proceeds. They cannot establish Proposition 3(iii) or Theorem 4 unconditionally. The counterexamples concern raw tree equality. They leave open what can be proved by comparing residual programs up to reassociation and path conditions by their satisfying valuations. Theorem 3 already compares path conditions by denotation and needs neither premise. The program correspondence in Theorem 2 and the §8 results are independent of the operational completeness proof.
 
+## Verification
+
+Run these commands from `journals/compositional-symbolic-execution-semantics/` with the pinned Lean toolchain.
+
+```sh
+lake exe cache get
+lake build --no-ansi -q
+lake exe runLinter --no-build Papers.compositional_symbolic_execution_semantics
+lake exe module-system Papers.compositional_symbolic_execution_semantics
+lake exe axioms --root Papers
+```
+
+To review §7, start with the statements of `soundness` and `completeness` in [Operational.lean](Papers/compositional_symbolic_execution_semantics/Operational.lean). The axiom audit alone cannot detect an impossible local hypothesis. Compare the hypotheses with [Gap.lean](Papers/compositional_symbolic_execution_semantics/Gap.lean), then see [Examples.lean](Papers/compositional_symbolic_execution_semantics/Examples.lean) for a concrete witness to the independent results.
+
 ## Original Lean port
 
 ```text
