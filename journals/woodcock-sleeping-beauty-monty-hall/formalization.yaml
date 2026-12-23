@@ -1,0 +1,54 @@
+version: "v0.4"
+
+project:
+  name: "woodcock-sleeping-beauty-monty-hall"
+  description: "Exact conditional probabilities in Woodcock's six-face simulations of Monty Hall and Sleeping Beauty."
+  authors:
+    - "Yuanhongde Wang"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Let’s Make a Deal: Sleeping Beauty and Monty Hall Are the Same “Paradox”"
+    authors:
+      - "Stephen Woodcock"
+    id: "https://doi.org/10.3390/math13233758"
+    type: "article"
+    relationship: "formalizes"
+    license: "CC-BY-4.0"
+    license_url: "https://creativecommons.org/licenses/by/4.0/"
+    author_endorsement: "not-contacted"
+    year: 2025
+    url: "https://www.mdpi.com/2227-7390/13/23/3758"
+    source_category: "journals"
+    doi: "10.3390/math13233758"
+    venue: "Mathematics 13(23), 3758"
+    note: "Version of record published 23 November 2025. The finite experiments are formalized; the philosophical interpretation is not a theorem."
+
+related_formalizations:
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "autonomous"
+      models:
+        - "OpenAI GPT-6.2 Astra"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+  scope: "The finite models, exact conditional probabilities, and the scope of the day-preserving coding."
+  main_results:
+    - declaration: "Papers.woodcock_sleeping_beauty.observationEquiv"
+      file: "Papers/woodcock_sleeping_beauty/Main.lean"
+    - declaration: "Papers.woodcock_sleeping_beauty.contestant_frames"
+      file: "Papers/woodcock_sleeping_beauty/Main.lean"
+    - declaration: "Papers.woodcock_sleeping_beauty.figure_one_parity"
+      file: "Papers/woodcock_sleeping_beauty/Main.lean"
+    - declaration: "Papers.woodcock_sleeping_beauty.weekday_preserving_code"
+      file: "Papers/woodcock_sleeping_beauty/Main.lean"
+
+review:
+  status: "unchecked"
