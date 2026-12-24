@@ -131,7 +131,7 @@ are formalized in `namespace Papers.arxiv_2503_22043` under standard Lean axioms
   `Combinatorics.shuffleCuttingDist`) via `PaperLib.Combinatorics.Words.ShuffleSquare`, and
   ordered run multigraphs with loops and parallel edges via Mathlib's `Graph α β` on the run index
   order `Fin (runs w).length`.
-- **Open conjectures & conditional implications**: The four open conjectures discussed in Sections
+- **Conjectures & conditional implications**: The four conjectures posed in Sections
   1.2, 6.2, and 6.3 (`Combinatorics.HeHuangNamThaperConjecture`,
   `Combinatorics.BukhSqrtDeletionConjecture`, `Combinatorics.CuttingDistanceConjecture`, and
   `Combinatorics.KaryCuttingDistanceConjecture`) are formalized as `Prop` definitions in
@@ -144,6 +144,14 @@ are formalized in `namespace Papers.arxiv_2503_22043` under standard Lean axioms
   6.1's `IsDoublyBinaryWord` carrier, its complete Thue–Morse prefix characterization
   (`isShuffleSquare_infPrefix_thueMorse_iff`), and its Kolakoski prefix analysis
   (`DoublyBinary.lean`) are proved under standard Lean axioms.
+- **Additional result, not in the paper**: In §6.3, Conjecture 4 asks whether $k$ cuts suffice
+  for every even word on $k$ letters. `Papers.arxiv_2503_22043.not_karyCuttingDistanceConjecture`
+  refutes the imported statement: some length-512 even word using all eight letters needs more
+  than eight cuts. This does not settle the binary Conjecture 3. The counting idea also appears
+  in an [unreviewed model-generated comment on ProbXiv](https://probxiv.com/problems/more-variations-on-shuffle-squares-3).
+  The Lean proof gives a finite argument: extend any 488-letter prefix by correcting parity and
+  ensuring full support. The resulting $8^{488}$ words outnumber the at most
+  $8^{256} 2^{512} 513^{18}$ codes for a shuffle square root, its position mask and nine slices.
 - **Statement discrepancies (`## Formalization Notes`)**: Two statement discrepancies in `arXiv:2503.22043` are
   documented with compiling counterexamples and adjusted formulations in `## Formalization Notes`:
   1. **Section 3.2, Corollary 1**: when $a_3 = 0$ and $a_4$ is odd, the two
@@ -177,6 +185,7 @@ are formalized in `namespace Papers.arxiv_2503_22043` under standard Lean axioms
 | Sec. 5 | Run-length words and Equation (5.1), Proposition 6 ($g(O_{m, r}) \le 23$), $O_{47, 24}$, Claim 1, decreasing-tail benchmark examples | `Papers/arxiv_2503_22043/DeletionDistance.lean` |
 | Sec. 6.1 | Verified queue-automaton certificates, doubly binary words, Thue–Morse prefixes, Kolakoski prefixes & Question 1 | `Papers/arxiv_2503_22043/DoublyBinary.lean` |
 | Sec. 1.2, Sec. 6.2–6.4 | Parity bijections, conditional density theorem (Conjecture 2), cutting distance $c(W)$ (Conjectures 3–4), reverse shuffle squares, alignment-free necessity, 2-cut Necklace-Splitting bound | `Papers/arxiv_2503_22043/OpenProblems.lean` |
+| Sec. 6.3, Conjecture 4 (additional result) | Finite counting refutation for eight letters | `Papers/arxiv_2503_22043/CuttingCount.lean` |
 
 ---
 
