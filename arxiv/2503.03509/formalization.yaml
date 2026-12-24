@@ -1,0 +1,51 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+
+version: "v0.4"
+
+project:
+  name: "arxiv-2503.03509"
+  description: "Lean 4 formalization of Multi-Modal RRT/RRT*/PRM completeness and optimality, Eq. (4) transition heuristics, and partial shortcutting for arXiv:2503.03509v3."
+  authors:
+    - "Valentin N. Hartmann"
+  license: "Apache-2.0"
+
+sources:
+  - title: "Sampling-Based Multi-Modal Multi-Robot Multi-Goal Path Planning"
+    authors:
+      - "Valentin N. Hartmann"
+      - "Tirza Heinle"
+      - "Yijiang Huang"
+      - "Stelian Coros"
+    id: "arxiv:2503.03509"
+    type: "article"
+    relationship: "formalizes"
+    license: "LicenseRef-arXiv-nonexclusive-distrib-1.0"
+    license_url: "http://arxiv.org/licenses/nonexclusive-distrib/1.0/"
+    author_endorsement: "participated"
+    year: 2025
+    url: "https://arxiv.org/abs/2503.03509v3"
+    source_category: "arxiv"
+    arxiv: "2503.03509"
+    arxiv_version: "v3"
+
+classification:
+  arxiv:
+    - "cs.RO"
+
+related_formalizations:
+  - id: "https://github.com/google-deepmind/formal-papers"
+    relationship: "builds-on"
+  - id: "https://github.com/leanprover-community/mathlib4"
+    relationship: "builds-on"
+
+automation:
+  methods:
+    - method: "agent"
+      framework: "Antigravity"
+
+status:
+  sorry_count: 0
+  sorry_in_definitions: 0
+
+review:
+  status: "agent-reviewed"
